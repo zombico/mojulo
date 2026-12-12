@@ -22,6 +22,7 @@
  *   dungeonDress(plan, geom)    → the stage's dressing { faces, after, lights, pools, anchors, blends, cut, shadowSkip }
  *   sourceless(dress, reach?)   → the lights no self-lit face of it gives (the law 'light-has-a-source'; none, it holds)
  */
+import { dungeonBackdrop } from './dungeon-backdrop.js';
 import { P, r5, panel, hexRgb, lathe } from './geom.js';
 import { obox, wallSpots } from './props.js';
 import { lit } from './lab.js';
@@ -328,6 +329,30 @@ export function dungeonDress(plan, geom) {
   const ctx = (room) => ({ out, after, lights, M, L, room });
   const ch = chamberOf(plan), cx = (ch.x0 + ch.x1) / 2, cy = (ch.y0 + ch.y1) / 2, long = ch.x1 - ch.x0 >= ch.y1 - ch.y0, A = long ? [1, 0, 0] : [0, 1, 0];
   const span = long ? ch.x1 - ch.x0 : ch.y1 - ch.y0, across = long ? ch.y1 - ch.y0 : ch.x1 - ch.x0;
+  const focal = new Map(), cameras = [];
+  for (const r of plan.rooms) {
+    const q = plan.plot?.[r.id]?.dungeonWall;
+    if (!q) continue;
+    const wall = dungeonBackdrop(plan.kitId, r, q.side, plan.kit.door.frame + 0.85);
+    if (!wall) throw new Error(`stage: plot.${r.id}.dungeonWall needs a clear span of at least 4 m`);
+    focal.set(r.id, wall); out.push(...wall.faces);
+    anchors.push({ id: `dungeon-wall:${r.id}`, kind: 'wall-asset', asset: plan.kitId, side: q.side, room:r.id, at: wall.at, N: wall.F.N });
+    // In the grotto a growth at the base makes the rock catch green light.
+    // The light comes from the caps themselves, never a detached point.
+    if (plan.kitId === 'fungal-grotto') DUNGEON_DOODADS.glowcaps(ctx(r), wall.at, wall.F.N, wall.across, 0.5, 722);
+    const wide = Math.abs(wall.F.N[0]) > 0 ? r.x1-r.x0 : r.y1-r.y0;
+    // Tall foreground pieces obstruct a head-on proof shot. The forge and
+    // grotto deliberately look across the floor from the more spacious side.
+    const oblique = ['deep-forge','fungal-grotto'].includes(plan.kitId);
+    const slack = wall.u < wall.F.len / 2 ? wall.F.len - wall.u : -wall.u;
+    const offset = oblique ? Math.sign(slack) * Math.max(0, Math.min(6.2, Math.abs(slack) - 1.0)) : 0;
+    const delta = Math.min(wide * (oblique ? 0.79 : 0.69), oblique ? 14 : 12), aim = Math.min(2.7, wall.up * 0.43);
+    const from = add(add(wall.at, mul(wall.F.N, delta)), mul(wall.across, offset));
+    cameras.push({ name: r.id === ch.id ? 'Chamber study' : `Wall study: ${r.id}`, worldFraming: {
+      cameraPosition: P(add(from, [0, 0, 2.35])),
+      lookAt: P(add(wall.at, [0,0,aim])), horizontalFov: oblique ? 84 : 73,
+    } });
+  }
   // the set piece in the chamber's middle, kept clear of what stands by the walls
   const keepClear = [];
   // (a room made a fighting PIT, its plot's `pit`: the sand kept clear, nothing at its middle, on its floor or along its
@@ -355,7 +380,7 @@ export function dungeonDress(plan, geom) {
     const room = plan.rooms.find((r) => r.id === sp.room), spec = sp.corner ? D.corners : isHall(sp.room) ? D.hall : D.walls;
     if (!spec || !spec.kinds?.length || hash3(si, 0, 9301) > (spec.share ?? 0.6)) return;
     const kind = spec.kinds[Math.floor(hash3(si, 1, 9303) * spec.kinds.length)], it = sp.items[0];
-    if (FLOOR_KINDS.has(kind)) return;
+    if (FLOOR_KINDS.has(kind) || focal.get(sp.room)?.reserved(it.p)) return;
     DUNGEON_DOODADS[kind](ctx(room), it.p, it.N, it.U, hash3(si, 2, 9305), si * 13 + 7, {});
     anchors.push({ id: `thing-${si + 1}`, kind: 'thing', form: kind, room: room.id, at: P(it.p) });
   });
@@ -370,5 +395,5 @@ export function dungeonDress(plan, geom) {
       DUNGEON_DOODADS[C.kind](ctx(r), [x, y, 0], [0, 1, 0], [1, 0, 0], hash3(i, j, 9311), i * 31 + j * 17 + 3, C);
     }
   }
-  return { faces: out, after, lights, pools: [], anchors, blends: () => [], cut: () => false, shadowSkip: () => false };
+  return { faces: out, after, lights, pools: [], anchors, ...(cameras.length ? { cameras } : {}), blends: () => [], cut: () => false, shadowSkip: () => false };
 }

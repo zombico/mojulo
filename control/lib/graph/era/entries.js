@@ -95,6 +95,19 @@ const KIT_STARTERS = {
   ...Object.fromEntries(['military', 'utility', 'science', 'everyday', 'vernacular', 'gallery'].map((r) => [`bay-${r}`, { rooms: [{ id: 'corridor', x: 0, y: 0, w: 6, d: 12, h: 3.5 }, { id: 'bay', x: -6, y: 12, w: 18, d: 30, h: 12 }], links: [{ from: 'corridor', to: 'bay' }] }])),
 };
 
+// Starter composition, separate from the geometry kits so stored manifests
+// and custom room templates retain their previous lighting and dressing.
+const DUNGEON_STARTER_PLOTS = {
+  'gothic-ashlar': { shade: 0.24, plot: { hall: { fill: 0.77 }, sepulchre: { fill: 0.55,
+    walls: { direction: { side: 'east', feature: 'burial', asset: 'burial-wall' } } } } },
+  'gothic-stone': { shade: 0.24, plot: { nave: { fill: 0.66, lead: 1.08 }, sepulchre: { fill: 0.55, key: 1.3 } } },
+  catacomb: { shade: 0.25, plot: { crossing: { fill: 0.72, lead: 1.05 }, ossuary: { fill: 0.62, key: 1.25 } } },
+  'deep-forge': { shade: 0.27, plot: { adit: { fill: 0.6 }, forge: { fill: 0.66, dungeonWall: { side: 'north' } } } },
+  'fungal-grotto': { shade: 0.25, plot: { grotto: { dungeonWall: { side: 'north' } } } },
+  'drowned-shrine': { shade: 0.28, plot: { colonnade: { fill: 0.6 }, sanctum: { fill: 0.65, dungeonWall: { side: 'north' } } } },
+  'arcane-vault': { shade: 0.27, plot: { antechamber: { fill: 0.62 }, vault: { fill: 0.6, dungeonWall: { side: 'north' } } } },
+};
+
 /** How people ask for each kit, in plain words: the search line leads with these. */
 const KIT_WORDS = {
   'gothic-stone': ['castle interior', 'torch-lit stone halls', 'stone dungeon rooms'],
@@ -169,7 +182,7 @@ function kitSummary(kitId, kit) {
 
 export function starter(kitId) {
   const ref = refFor(kitId);
-  return { kind: 'stage', ...(ref ? { reference: ref } : {}), kit: kitId, ...(KIT_STARTERS[kitId] || {}) };
+  return { kind: 'stage', ...(ref ? { reference: ref } : {}), kit: kitId, ...(KIT_STARTERS[kitId] || {}), ...structuredClone(DUNGEON_STARTER_PLOTS[kitId] ?? {}) };
 }
 
 /** One kit's card. */

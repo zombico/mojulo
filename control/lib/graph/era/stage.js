@@ -48,6 +48,7 @@ const JAMB_COURSE = 0.6, JAMB_JOINT = 0.02;
 import { GOTHIC_NAVE } from './style/gothic-nave.js';
 import { naveDress } from './nave.js';
 import { cryptDress, tombSite } from './crypt.js';
+import { BACKDROP_KITS, readDungeonWall } from './dungeon-backdrop.js';
 import { dungeonDress } from './dungeon.js';
 import { DEEP_FORGE, FUNGAL_GROTTO, DROWNED_SHRINE, ARCANE_VAULT } from './style/dungeon-kits.js';
 import { carveFaces } from './carve.js';
@@ -703,6 +704,10 @@ export function planStage(m = {}) {
     if (kitId !== 'gothic-ashlar' || m.dress === false || m.rhythm === 'same' || storeyed || m._storey || q.window || q.pit) {
       throw new Error(`stage: plot.${id}.walls.direction is for dressed, single-storey gothic-ashlar rooms without a plotted window, pit or rhythm: 'same'`);
     }
+  }
+  for (const [id, q] of Object.entries(plotRooms ?? {})) if (q.dungeonWall) {
+    if (!byId.has(id) || !BACKDROP_KITS.includes(kitId) || storeyed || m._storey || q.pit || q.window || m.dress === false)
+      throw new Error(`stage: plot.${id}.dungeonWall needs a dressed single-storey RPG dungeon room without a pit or great window`);
   }
   const St = storeyed ? readStoreys(rooms) : null, stairLinks = [];
   const links = (m.links || []).filter((l) => {
@@ -1394,6 +1399,7 @@ function readPlot(v) {
         continue;
       }
       // (a fighting PIT, `pit`: the room a colosseum, its sand ringed by tiers, braziers its key: era/pit.js)
+      if (k === 'dungeonWall') { readDungeonWall(x, `plot.${id}.dungeonWall`); continue; }
       if (k === 'pit') { readPit(x, `plot.${id}.pit`); continue; }
       // (its FOCUS, `focus`: the set piece a room holds, where the crypt lays one (its last: era/crypt.js cryptTomb), in
       // place of the kit's)

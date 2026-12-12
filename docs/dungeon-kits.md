@@ -132,3 +132,20 @@ recess. It refuses a shared wall rather than cutting into a neighbouring
 room. The stage's door spans, floor, vault, spawn and colliders are unchanged.
 The recess is a memorial wall, not a passage. The geometry builder is
 `era/burial-wall.js`; it takes a wall frame and four existing bay lines.
+
+## Upscaled starters
+
+The Stage card's copyable starters now compose a focal room and approach,
+without changing a saved world already using the kit. The Ashlar crypt's final
+sepulchre uses the revised three-bay, pointed burial wall on its exterior east
+wall. The castle crypt and catacomb keep their different shells, and use a
+quieter entrance and stronger light at their final set piece.
+
+The four RPG starters give the chamber a different native backdrop: a stepped
+heat shield for the forge, irregular seep rock and live caps for the grotto,
+three tide-marked stelae for the shrine, and tall shelves flanking the orrery
+sightline for the vault. Use `plot.<room>.dungeonWall: { side: 'north' }`
+(or another cardinal side) to place the corresponding shape in a compatible
+RPG kit. It chooses a clear span at least four metres wide, stays off the
+doorway, and supplies a Chamber study camera. Keep the room keys in `plot`
+in sync if you rename rooms, or remove the plot to use the bare kit defaults.
