@@ -801,6 +801,24 @@ function checkPartScore(p, where, m, errors, warnings) {
   }
 }
 
+function checkPocket(m, errors) {
+  const p = m.pocket;
+  if (p === undefined) return;
+  if (m.kind !== 'beats-composition' || !isObj(p) || !isObj(p.roles) || !Object.keys(p.roles).length) {
+    errors.push('pocket requires a composition, a leader and a nonempty roles map');
+    return;
+  }
+  for (const k of Object.keys(p)) if (!['leader', 'amount', 'roles'].includes(k)) errors.push('unknown pocket setting ' + k);
+  const names = new Set((Array.isArray(m.parts) ? m.parts : []).filter(r => r && r.patch !== VOICE_PATCH &&
+    r.cue === undefined && r.gesture === undefined).map(r => r.name));
+  if (typeof p.leader !== 'string' || !names.has(p.leader)) errors.push('pocket.leader must name an instrumental part');
+  if (p.amount !== undefined && !inRange(p.amount, 0, 1)) errors.push('pocket.amount must be 0 to 1');
+  for (const [name, role] of Object.entries(p.roles)) {
+    if (!names.has(name) || name === p.leader) errors.push('pocket.roles.' + name + ' must name another instrumental part');
+    if (!['lock', 'behind', 'push', 'answer'].includes(role)) errors.push('pocket.roles.' + name + ' must be lock, behind, push or answer');
+  }
+}
+
 export function validateBeatsManifest(manifest) {
   const errors = [];
   const warnings = [];
@@ -823,6 +841,7 @@ export function validateBeatsManifest(manifest) {
   checkAuthoring(manifest, errors);
   if (errors.length > nBefore) return { ok: false, errors };
   manifest = expandBeatsManifest(manifest);
+  checkPocket(manifest, errors);
 
   if (kind === 'beats-ambient') {
     if (!Number.isFinite(manifest.bpm) || manifest.bpm < 20 || manifest.bpm > 300) errors.push('bpm must be a number in [20, 300]');

@@ -105,6 +105,7 @@ function collect(m, set) {
   if (!m || typeof m !== 'object') return;
   if (m.room || m.master) set.add('mix');
   if ((m.room && m.room.model === 'plate') || (m.master && m.master.style)) set.add('anthem');
+  if (m.kind === 'beats-composition' && m.pocket && m.pocket.amount !== 0) set.add('pocket');
   if (scored(m)) set.add('score');
   if (m.kind === 'beats-composition' && (m.parts || []).some(p => p && p.performance)) set.add('perform');
   if (m.kind === 'beats-composition' && Array.isArray(m.sweeps) && m.sweeps.length) set.add('anthem');
@@ -177,7 +178,7 @@ function addSustains(set, specs) {
   }
 }
 
-const ORDER = ['x', 'voice', 'strings', 'mix', 'sfx', 'ev', 'score', 'orch', 'perc', 'va', 'fx', 'anthem', 'timbre', 'loop', 'sfxmix', 'sustain', 'trace', 'syrinx', 'sampler', 'perform'];
+const ORDER = ['x', 'voice', 'strings', 'mix', 'sfx', 'ev', 'score', 'orch', 'perc', 'va', 'fx', 'anthem', 'timbre', 'loop', 'sfxmix', 'sustain', 'trace', 'syrinx', 'sampler', 'perform', 'pocket'];
 const sorted = (set) => {
   for (const f of [...set]) for (const g of IMPLIES[f] || []) set.add(g);
   return ORDER.filter((f) => set.has(f));

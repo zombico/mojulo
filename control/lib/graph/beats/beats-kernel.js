@@ -97,6 +97,8 @@ import { buildBeatsKernel as buildBeatsKernel21 } from './beats-kernel-2.1.js';
 //           decodes the library's bytes once, a hit plays its card's variant
 //           chosen by the note's key, to its end (a choke still cuts it), at
 //           playbackRate root→note; unloaded, the piece's `fallback` plays.
+//   perform  per-instrument phrasing and release timing
+//   pocket   ensemble timing and accents from a leader's resolved attacks
 // Regions nest: a region inside another region's new lines is resolved
 // first (innermost out), so a hook for a newer feature can sit inside an
 // older feature's lines. A nested feature implies its host (IMPLIES).
@@ -106,7 +108,7 @@ import { buildBeatsKernel as buildBeatsKernel21 } from './beats-kernel-2.1.js';
 // same transform a 2.1 page's did. A slice is syntax-checked once; if a
 // transform disturbed the markers (a minifier drops comments), the page gets
 // this whole function, whose markers are inert.
-export const BEATS_KERNEL_FEATURES = ['x', 'voice', 'strings', 'mix', 'sfx', 'ev', 'score', 'orch', 'perc', 'va', 'fx', 'anthem', 'timbre', 'loop', 'sfxmix', 'sustain', 'trace', 'syrinx', 'sampler', 'perform'];
+export const BEATS_KERNEL_FEATURES = ['x', 'voice', 'strings', 'mix', 'sfx', 'ev', 'score', 'orch', 'perc', 'va', 'fx', 'anthem', 'timbre', 'loop', 'sfxmix', 'sustain', 'trace', 'syrinx', 'sampler', 'perform', 'pocket'];
 export const IMPLIES = { perform: ['score', 'voice', 'ev'], ev: ['voice'], score: ['voice', 'ev'], orch: ['voice'], perc: ['voice', 'ev'], va: ['voice', 'ev'], fx: ['voice', 'ev', 'mix'], anthem: ['voice', 'ev', 'mix'], timbre: ['voice', 'ev', 'orch', 'mix'], sfxmix: ['sfx', 'mix'], sustain: ['sfxmix', 'sfx', 'mix'], trace: ['sfx'], syrinx: ['sfx'], sampler: ['voice'] };
 // an innermost region: no region marker inside either half.
 const REGION = /\/\*@(\w+)\{\*\/\n((?:(?!\/\*@)[\s\S])*?)\/\*\|\n((?:(?!\/\*@)[\s\S])*?)@\*\/\n/g;
@@ -245,7 +247,69 @@ export function buildBeatsKernel() {
   // Swing (B5.0): events landing EXACTLY on an offbeat sixteenth are delayed by
   // swing × sixteenth × 2/3 — the same feel model as the pulse channel. Events
   // off the sixteenth grid are the author's own micro-timing and stay put.
+/*@pocket{*/
+  // Listen after the existing shuffle, performance and kit passes. A kit
+  // may put a quiet hat on the grid and the main snare a little later.
   function compositionEvents(recipe) {
+    const flat = writtenComposition(recipe), p = recipe.pocket;
+    if (!p || p.amount === 0) return flat;
+    const amount = p.amount == null ? 1 : p.amount;
+    const beats = [], rows = new Map();
+    for (const e of flat.events) {
+      if (e.channel === p.leader && e.vel > 0) beats.push(e);
+      if (!Object.prototype.hasOwnProperty.call(p.roles, e.channel)) continue;
+      if (!rows.has(e.channel)) rows.set(e.channel, []);
+      const row = rows.get(e.channel), last = row[row.length - 1];
+      if (last && last.t === e.t) last.notes.push(e);
+      else row.push({ t: e.t, notes: [e] });
+    }
+    if (!beats.length) return flat;
+    // The two pointers maintain a sliding maximum by velocity. Chords,
+    // drum rolls and large arrangements stay linear before the final sort.
+    for (const [name, groups] of rows) {
+      const role = p.roles[name], queue = [];
+      let head = 0, cursor = 0;
+      for (let i = 0; i < groups.length; i++) {
+        const g = groups[i], t = g.t, prev = groups[i - 1], next = groups[i + 1];
+        while (cursor < beats.length && beats[cursor].t <= t + .050001) {
+          const b = beats[cursor++];
+          while (queue.length > head && queue[queue.length - 1].vel < b.vel) queue.pop();
+          queue.push(b);
+        }
+        while (head < queue.length && queue[head].t < t - .050001) head++;
+        const hit = queue[head];
+        const offset = role === 'behind' ? .024 : role === 'push' ? -.018 : 0;
+        const wanted = ((hit ? hit.t - t : 0) + offset) * amount;
+        // Leave space for neighbouring attacks, including fast grace notes.
+        const early = prev ? (t - prev.t) * .45 : t;
+        const late = Math.min(next ? (next.t - t) * .45 : Infinity, Math.max(0, (flat.duration - t) * .45));
+        g.shift = Math.max(-early, Math.min(late, wanted));
+        const accent = hit ? .64 + .54 * Math.min(1, hit.vel) : .83;
+        const gain = role === 'answer' ? 1 + amount * (hit ? -.26 * hit.vel : .16) : 1 + amount * (accent - 1);
+        for (const e of g.notes) e.vel = Math.min(1, e.vel * gain);
+      }
+      groups.forEach((g, i) => {
+        const next = groups[i + 1];
+        for (const e of g.notes) {
+          e.t += g.shift;
+          // Preserve a written gap when its neighbouring attack comes closer.
+          const closing = next && g.t + e.dur <= next.t + 1e-8 ? Math.max(0, g.shift - next.shift) : 0;
+          // Existing per-piece kit delays can already land past the
+          // written end. Do not turn such hits into zero-length notes.
+          if (e.dur > 0 && e.t < flat.duration) {
+            const span = closing ? next.t + next.shift - e.t : Infinity;
+            e.dur = Math.min(flat.duration - e.t, span, Math.max(e.dur * .25, e.dur - closing));
+          }
+        }
+      });
+    }
+    flat.events.sort((a, b) => a.t - b.t);
+    return flat;
+  }
+  function writtenComposition(recipe) {
+/*|
+  function compositionEvents(recipe) {
+@*/
 /*@score{*/
     if (scored(recipe)) return scoreEvents(recipe);
 /*|
