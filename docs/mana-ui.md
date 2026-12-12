@@ -405,11 +405,15 @@ In this example the first painting also becomes the preview for the level whose 
 | Slot | How the game uses it |
 |---|---|
 | `loading` or `loading.<level ref>` | A painting under the live loader. A specific level wins. Without a matching picture the staged title keeps its own loading transition. |
-| `preview.<level ref>` | The level picker follows focus. Supply this for a different crop or let it share the level's painting. |
+| `preview.<level ref>` | A row thumbnail and the focused preview. Without this slot, only the focused preview uses the loading painting. |
 | `screen.<screen id>` | A shaded background behind the named Mana screen. Examples include pause, options, result and gameover. |
 | `image.<label>` | The image component's named area. Use a stable label with localized words beside the picture. |
 | `portrait.<key>` | A portrait with `src: "art:nera"` uses `portrait.nera` even when its caption is hidden. A captioned portrait with no source can use its name. Existing explicit URLs take precedence. |
 | `icon.<id>` | A named Mana icon, including those in counters and inventory rows. Transparent artwork fits the original icon box. |
+
+In the illustrated play shell, the language table can name the picker with `levels`, rename the options heading with `options`, and add `about.<level ref>` for a short note. The active lock or completion message takes precedence. Row thumbnails are decorative, so the existing focus and disabled states stay on the row.
+
+Custom play-shell exports can append `ILLUSTRATED_MENU_CSS` from `control/lib/mana-ui/illustrated-menu.js` after their theme. The Warlords and Artesia demos provide contrasting examples of the variables on `#mana`, including a crest image, panel fill, heading font and meter gradient. The same module exports `installLevelHud(css)` for a trusted, game-owned stylesheet. Call it once after the level iframe exists and before its first load. It styles same-origin level documents only. Never pass untrusted recipe strings as stylesheets.
 
 For design_game, set `/ui/art` with the table above. Use `{ "path": "/absolute/path/to/bell.png" }`
 in place of a stash reference to file a local image. PNG, JPEG and WebP follow the existing picture intake.

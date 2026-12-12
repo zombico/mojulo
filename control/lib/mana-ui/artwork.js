@@ -44,7 +44,14 @@ export function withArtwork(ui, art, context = {}) {
         if (level && level.title === value) return word('level.' + level.ref, value);
       }
       if (path === 'ui.levelsTitle') return word('levels', value);
-      if (path === 'ui.levels' && Array.isArray(value)) return value.map(row => ({ ...row, name: word('level.' + row.id, row.name) }));
+      if (path === 'ui.optionsTitle') return word('options', value);
+      if (path === 'ui.menu' && Array.isArray(value)) return value.map(row => ({
+        ...row, label: row.then?.emit === 'levels' ? word('levels', row.label) : row.label,
+      }));
+      if (path === 'ui.levels' && Array.isArray(value)) return value.map(row => ({
+        ...row, name: word('level.' + row.id, row.name),
+        about: row.about || word('about.' + row.id, row.about),
+      }));
       return value;
     } });
     const nativeTree = rt.tree, failed = new Set();
@@ -70,6 +77,12 @@ export function withArtwork(ui, art, context = {}) {
         a = isLoad ? loading() : get('screen.' + screen);
         if (a) return [tag, { ...attrs, 'data-illustrated': isLoad ? 'loading' : 'screen' }, ...parts,
           ['div', { class: 'mana-scenery', 'aria-hidden': 'true' }, image(a, 'mana-paint')]];
+      }
+      // Only opt in to row art with an explicit preview. Keep the live row,
+      // its disabled state and its input key, including on a failed download.
+      if (screen === 'levels' && cls === 'mana-row' && attrs['data-id']) {
+        a = get('preview.' + attrs['data-id']);
+        if (a) return [tag, { ...attrs, 'data-thumbnail': 'yes' }, image(a, 'mana-thumb'), ...parts];
       }
       if (cls === 'mana-image') {
         const label = children[0]?.[2] || '';
@@ -112,6 +125,7 @@ export function withArtwork(ui, art, context = {}) {
 }
 
 export const ARTWORK_CSS = `
+.mana-root .mana-thumb{width:clamp(46px,8cqw,144px);height:clamp(32px,7cqh,88px);object-fit:cover;pointer-events:none;flex:none}
 .mana-root .mana-scenery{position:absolute;inset:0;pointer-events:none;z-index:-1;background:var(--mana-panel)}
 .mana-root .mana-paint{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
 .mana-root .mana-scenery::after{content:"";position:absolute;inset:0;background:color-mix(in srgb,var(--mana-panel) 63%,transparent)}

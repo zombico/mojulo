@@ -55,3 +55,23 @@ it('falls back to neutral art on a failed localized file and supports named load
   page.pictureFailed('broken.png');
   expect(page.view()).toContain('neutral.png');
 });
+
+it('keeps the level HUD sheet local to each loaded document', async () => {
+  const { JSDOM } = await import('jsdom');
+  const { installLevelHud } = await import('./illustrated-menu.js');
+  const dom = new JSDOM('<iframe id="frame" src="/one"></iframe>', { url: 'https://game.test/', runScripts: 'outside-only' });
+  try {
+    const { window } = dom, frame = window.document.getElementById('frame');
+    window.eval('(' + installLevelHud + ')(".mana-counter{color:red}")');
+    for (const url of ['/two', '/three']) {
+      frame.src = url;
+      const doc = frame.contentDocument;
+      doc.open();
+      doc.write('<title>Level</title>');
+      doc.close();
+      frame.dispatchEvent(new window.Event('load'));
+      expect(doc.querySelector('style[data-mana-hud]').textContent).toContain('.mana-counter');
+      expect(window.document.querySelector('style')).toBeNull();
+    }
+  } finally { dom.window.close(); }
+});

@@ -224,3 +224,26 @@ it.each([false, true])('draws the localized level loader, keeps progress and cle
     expect(rt.state().screen).toBeNull();
   } finally { dom.window.close(); }
 });
+
+it('keeps preview thumbnails decorative and localized journal notes tied to the selected ref', async () => {
+  const ui = { theme: 'adventure', languages: { en: { levels: 'Journal', 'about.vale': 'Follow the road' }, fr: { levels: 'Carnet', 'about.gate': 'La porte' } } };
+  const html = emitPlayShell(game({ ui, front: { menu: ['play','levels'] } }), REFS.map(ref => ({ ref, contract: contract(ref) })), {
+    uiArt: { 'preview.vale': { image: 'vale.webp' }, 'preview.gate': { image: 'gate.webp' } },
+  });
+  const dom = new JSDOM(html, { runScripts: 'dangerously', pretendToBeVisual: true, url: 'http://localhost/game.html' });
+  try {
+    const rt = dom.window.__mojManaUi;
+    expect(rt.view()).toContain('Journal');
+    rt.press('down');
+    rt.press('accept');
+    expect(rt.view()).toContain('Follow the road');
+    expect(rt.view().match(/class="mana-thumb"/g)).toHaveLength(2);
+    rt.press('down');
+    rt.language('fr');
+    expect(rt.view()).toContain('La porte');
+    expect(rt.view()).toContain('Carnet');
+    rt.pictureFailed('gate.webp');
+    expect(rt.view()).not.toContain('gate.webp');
+    expect(rt.view()).toContain('La porte');
+  } finally { dom.window.close(); }
+});
