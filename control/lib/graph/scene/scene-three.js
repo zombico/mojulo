@@ -602,7 +602,7 @@ export function emitThreeWorld({ cityMap = null, bagUi = null, phoneUi = null, j
   // them for what reads faces on the server (the handoff, the seabed, measures). No form land, as it was
   if (formDrops) for (const name of formDrops) groupMap.delete(name);
   const groups = [...groupMap].map(([name, fs]) => {
-    const gm = faceListToMesh(fs, { decollide: false }); // already de-collided globally above
+    const gm = faceListToMesh(fs, { decollide: false, withSpecNormals: true }); // already de-collided globally above
     const nf = fs.find((f) => Array.isArray(f.normal));
     const hideable = name.startsWith('shell:') && !name.endsWith('floor') && !!nf;
     // a group whose faces ask for it renders as a see-through edge cage (x-ray walls)
@@ -636,7 +636,7 @@ export function emitThreeWorld({ cityMap = null, bagUi = null, phoneUi = null, j
     const crystal = cryFace ? { gems: gm.cryGems, a: b64(gm.crys), cmu: Number.isFinite(cryFace.crystal.cmu) ? cryFace.crystal.cmu : 1 } : null;
     // per-vertex metal data (metal-surfaces S2) — the key is only present when the group carries a metal face
     const metal = gm.mets ? { surfaces: gm.metSurfaces, a: b64(gm.mets), ...(gm.metP ? { p: b64(gm.metP) } : {}) } : null;
-    return { name, ...(pack ? packGroupArrays(gm) : { pos: b64(gm.positions), col: b64(gm.colors) }), center: gm.center, normal: nf ? nf.normal : null, hideable, wireframe, tex, alpha, ...(gm.specs ? { spec: b64(gm.specs) } : {}), ...(singleSide ? { singleSide: true } : {}), ...(ink ? { ink } : {}), ...(crystal ? { crystal } : {}), ...(layerOf.has(name) ? { layer: layerOf.get(name) } : {}), ...(metal ? { metal } : {}), ...(creasesCfg && creaseOf(fs) ? { crease: creaseOf(fs) } : {}), ...(liveShadows && gm.suns ? { sun: b64(gm.suns) } : {}), ...(litPack && gm.lits ? { lt: b64(gm.lits) } : {}) };
+    return { name, ...(pack ? packGroupArrays(gm) : { pos: b64(gm.positions), col: b64(gm.colors) }), center: gm.center, normal: nf ? nf.normal : null, hideable, wireframe, tex, alpha, ...(gm.specs ? { spec: b64(gm.specs) } : {}), ...(gm.specNormals ? { specNrm: b64(gm.specNormals) } : {}), ...(singleSide ? { singleSide: true } : {}), ...(ink ? { ink } : {}), ...(crystal ? { crystal } : {}), ...(layerOf.has(name) ? { layer: layerOf.get(name) } : {}), ...(metal ? { metal } : {}), ...(creasesCfg && creaseOf(fs) ? { crease: creaseOf(fs) } : {}), ...(liveShadows && gm.suns ? { sun: b64(gm.suns) } : {}), ...(litPack && gm.lits ? { lt: b64(gm.lits) } : {}) };
   });
   const hasRepeatTextures = packedRepeats.some((r) => r.tex);
   const hasAxisScale = packedRepeats.some((r) => r.t.some((t) => t.length > 5));   // absent: the uniform line, byte-identical
@@ -691,7 +691,7 @@ export function emitThreeWorld({ cityMap = null, bagUi = null, phoneUi = null, j
   const anyRigSpec = Object.values(figures || {}).some((f) => f && f.rig
     && Array.isArray(f.parts) && f.parts.some((p) => p && p.spec));
   const specBlock = (anyRigSpec || groups.some((g) => g.spec || (g.tex || []).some((t) => t.spec)))
-    ? specularChannelScript(PL.toLight, finish && finish.reflect && !PL.indoor ? skyEnv(PL.sky) : null)
+    ? specularChannelScript(PL.toLight, finish && finish.reflect && !PL.indoor ? skyEnv(PL.sky) : null, groups.some((g) => g.specNrm))
     : '';
 
   // Shadow decals: the CSS-3D cast/contact shadows, realized as flat dark ground quads.

@@ -175,3 +175,23 @@ describe('through mint_solid, planWorkbench and the export ledger', () => {
   });
 });
 
+
+it('exports a stored code casing with crisp planar faces and opted-in bevel normals', async () => {
+  const source = "return ctx.solids.bevelBoxFaces({ center: [0,0,25], size: [120,68,50], radius: 3, segments: 4, face: { group: 'shell', tint: '#819166' } });";
+  const ref = 'code-bevel-casing';
+  const hardSurface = { shot: 'studio', finishes: { shell: 'enamel' } };
+  const minted = await mintSolidHandler({ kind: 'code', ref, spec: { source, units: 'mm', hardSurface } });
+  expect(minted.ok).toBe(true);
+  expect(minted.stats.ledger.closed).toBe(true);
+  expect(minted.stats.size).toMatchObject({ w: 120, d: 68, h: 50 });
+  const stored = SketchRepository.getByRef(ref).manifest;
+  expect(stored.hardSurface).toEqual(hardSurface);
+  const opted = expandWorkbenchProgram(stored);
+  const legacy = expandWorkbenchProgram({ ...stored, hardSurface: undefined });
+  expect(opted.faces.map((f) => f.corners)).toEqual(legacy.faces.map((f) => f.corners));
+  expect(opted.faces.some((f) => new Set(f.cornerFills).size > 1)).toBe(true);
+  expect(legacy.faces.some((f) => f.cornerNormals || f.cornerFills)).toBe(false);
+  const html = await exportModelHandler({ ref, format: 'html', write: true });
+  const { readFileSync } = await import('node:fs');
+  expect(readFileSync(html.path, 'utf8')).toContain('"specNrm":');
+});

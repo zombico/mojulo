@@ -543,6 +543,24 @@ cuts:   [{ id: 'bolts', from: 'flange', subtract: ['bore', 'b1', 'b2'], cells: 9
 
 ## Materials, units, framing
 
+For a product study, give the monomers render groups (e.g. `group: "case"` on an extrude)
+and put this optional setting in the workbench **spec**:
+
+```json
+{"hardSurface":{"shot":"studio","finishes":{"case":"enamel","knob":"brushed","feet":"rubber"}}}
+```
+
+- `shot`: `studio` (key + fill), `grazing` (low side light for edges) or `overcast` (soft contrast).
+  These light the whole object and add baked contact occlusion to World/GLB, not to unshaded exports.
+- `finishes` matches exact render group names, not monomer IDs. Use `enamel` (gloss paint),
+  `matte`, `brushed` (aluminium), `bare` (blasted steel), `rubber` or `glass` (gloss only, not transparency).
+  This adds World highlights and GLB material response without repainting the part.
+  Existing material tags win unless you set `replace: true` inside `hardSurface`; textures stay untouched.
+  For highlights on static opaque parts, authored corner normals are used where available;
+  `smooth: false` keeps the faceted response. No normals or bevels are generated here.
+  Omit either setting to keep its usual behaviour. For a targeted change, patch `/hardSurface/shot`
+  or `/hardSurface/finishes/knob` on the same recipe.
+
 > **DCC handoff caveat.** `material` presets bake a shading response (ambient /
 > diffuse / specular / opacity) INTO the exported vertex colours, because the
 > runtime is unlit. Re-lighting that mesh in Blender or another DCC therefore

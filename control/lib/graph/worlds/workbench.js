@@ -42,6 +42,7 @@ import { withEquipment, hasEquipment, equipmentReadout } from '../equipment/expa
 import { barkLathe, barkLoft, validateBark } from '../polygonizer/bark-skin.js';
 import { makeLight, withBands, resolveToon } from '../polygonizer/vexar.js';
 import { validateMaterialRef } from '../polygonizer/materials.js';
+import { applyHardSurface, checkHardSurface, hardSurfaceShot } from '../materials/hard-surface.js';
 import { auditClosure } from '../polygonizer/face-closure.js';
 import { rasterSampler, analyzeSkin, bakeSkinOntoFaces } from '../polygonizer/skin-projection.js';
 import { scaffoldViewBox } from '../polygonizer/faces-scaffold-svg.js';
@@ -414,12 +415,20 @@ export function assembleWorkbenchScene(opts = {}) {
   // neutral studio key, so the shaded path is byte-identical. Threaded through the object bake
   // AND the skin re-bake so a flat-albedo export carries no directional term.
   // `opts.toon` (world-scene ctx.toon) bands the key: withBands is a no-op on FLAT_LIGHT and absent bands.
-  const light = withBands(opts.light || WORKBENCH_LIGHT, resolveToon(opts.toon)?.bands);
-  const faces = bakeBoundSkinFaces(lowerObjectFaces(opts, light), opts.skin, opts, light);
+  const finish = opts.hardSurface;
+  const shot = finish?.shot != null ? hardSurfaceShot(finish.shot) : null;
+  const light = withBands(opts.light || shot?.light || WORKBENCH_LIGHT, resolveToon(opts.toon)?.bands);
+  const baked = bakeBoundSkinFaces(lowerObjectFaces(opts, light), opts.skin, opts, light);
+  // Apply response tags after the bound paint, before adding the grid. Don't
+  // shade again: the generator has already used this shot (or raw albedo).
+  const faces = finish ? applyHardSurface(baked, finish).faces : baked;
   // a frame's played teardown joins the authored movers; none → opts pass through untouched
   const played = Array.isArray(opts.frames) ? teardownMovers(opts.frames, faces) : [];
   // and the cameras and floor are framed to hold the piece both together and apart
-  return studioSceneFromFaces(faces, played.length ? { ...opts, movers: [...(Array.isArray(opts.movers) ? opts.movers : []), ...played], frameTo: [...faces, ...teardownReach(opts.frames, faces)] } : opts);
+  const studio = shot ? { ...opts, light } : opts;
+  const payload = studioSceneFromFaces(faces, played.length ? { ...studio, movers: [...(Array.isArray(opts.movers) ? opts.movers : []), ...played], frameTo: [...faces, ...teardownReach(opts.frames, faces)] } : studio);
+  if (shot && !light.flat && opts.ao == null) payload.ao = shot.ao;
+  return payload;
 }
 
 /** /scene + PNG path: CSS-3D preset-shot HTML. (The /world route calls assembleWorkbenchScene → emitThreeWorld.) */
@@ -447,6 +456,7 @@ export function persistedLedger(ledger) {
 }
 
 export function planWorkbench(manifest = {}) {
+  checkHardSurface(manifest.hardSurface);
   const t0 = performance.now();
   // the mint LEDGER (expressiveness.plan.md E5): what the recipe cost to say vs what it made —
   // recipe bytes (the honest proxy for the tokens the agent had to write), kernel wall-clock,
