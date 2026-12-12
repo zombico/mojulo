@@ -470,3 +470,9 @@ The camera pans slowly across the horizon, faster past the bridge cables and at 
 The combat view runs on side maps with a pilotable buster or a moveset with strike effects. Cel pilots use a coloured edge light on the existing normals, with the face mostly excluded. Other figures keep their ink. A buster shot pushes the arm back before the torso follows. Blade cuts wind up and follow through on their normalized swing time. The final cut has a longer trail.
 
 The rig writes a fresh pose before the view adds its offsets. A dash keeps two previous poses using the existing bone geometry. A shared triangle buffer draws projectile wakes, muzzle stars, hit sparks and fragments. The simulation clock drives their ages. All of this is presentation only. Keep contact windows, damage and floor probes in the movement and combat rules.
+
+### Powered attacks
+
+For pilots with a Crush meter, the power view uses one extra mesh. Charge bands follow the unlocked tiers. The top buster shot carries its own orbit. Lightning Step traces the dive angle before leaving a forked trail, and Moondragon spirals up from takeoff.
+
+Both ultimates use the same simulation event. Galaxy Crush pulls streaks into the disk and ejects two jets. A Star Saber pilot draws a seven-point seal and five alternating cuts. Their brightest frame follows the burst flag, 0.72 seconds into the default 1.6-second move. Change the rule's beat to retime both the hit and its visual cue.

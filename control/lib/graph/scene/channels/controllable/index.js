@@ -3512,7 +3512,7 @@ ${figDrag ? flailDragScript() : ''}${figLantern ? lanternScript() : ''}${faceIn 
     __fx.push({ obj: flash, born: __world.time, ttl: 0.14, kind: 'burst', base: 1.5, dim: 1 });
   }
 }
-${combat ? combatViewScript() : ''}${panoramas ? panoramaScript() : ''}${gantries ? gantryScript() : ''}${botTrim ? botTrimScript() : ''}function __syncEntity(e, dt) {
+${combat ? combatViewScript(crushOn) : ''}${panoramas ? panoramaScript() : ''}${gantries ? gantryScript() : ''}${botTrim ? botTrimScript() : ''}function __syncEntity(e, dt) {
   let m = __bodies[e.id]; if (!m) return;${figHasToon ? `
   if (m.userData.toonKey) __toonKeyOf(e, m);${botTrim ? ' __botTrim(THREE, e, m);' : ''}` : ''}
   if (e.gone${boardOn ? ' || e.aboard' : ''}) { if (m.visible) m.visible = false; return; }   // wreck finisher: the body detonated and is gone${boardOn ? '; a rider aboard its vehicle (board.js) is inside it' : ''}

@@ -1,3 +1,5 @@
+import { mountPower } from './power-view.js';
+
 // Presentation only. Timings follow the simulation clock, including hitstop.
 // Render after the rig writes fresh local matrices, before blade sampling.
 export function combatPose(e, now) {
@@ -20,7 +22,7 @@ export function combatPose(e, now) {
   };
 }
 
-export function mountCombat(THREE, scene, world, pose) {
+export function mountCombat(THREE, scene, world, pose, power) {
   const pilots = new Map();
   for (const e of world.entities) {
     const r = e.pilotRule || e.rule;
@@ -132,8 +134,13 @@ export function mountCombat(THREE, scene, world, pose) {
     const now=world.time, e=world.byId[world.pilotId], m=e && bodies[e.id];
     const rig=m?.userData.rigFig, color=pilots.get(e?.body?.figure);
     count=0; fx.visible=false;
+    if (power) power(e);
     if (!rig || !color) { for (const g of ghosts) g.root.visible=false; return; }
     if (!e.downed && !e.gone) applyPose(e,rig);
+    if (e.crush?.on) {
+      const u=e.crush.t/(e.rule.crush.seconds || 1.6);
+      m.position.z+=.38*Math.sin(Math.PI*u);
+    }
     echo(e,m,rig,color);
     if (e.dashT > 0 && !e.gone && !e.downed) {
       const [x,y,z]=e.transform.pos;
@@ -182,9 +189,10 @@ export function mountCombat(THREE, scene, world, pose) {
       geometry.setDrawRange(0,count); pos.needsUpdate=rgb.needsUpdate=true; fx.visible=true;
     }
   }
-  return {light,tick};
+  return {light,tick,power};
 }
 
-export function combatViewScript() {
-  return 'const __combat = ('+mountCombat.toString()+')(THREE, scene, __world, '+combatPose.toString()+');\n';
+export function combatViewScript(powered=false) {
+  const extra=powered ? ', ('+mountPower.toString()+')(THREE, scene, __world)' : '';
+  return 'const __combat = ('+mountCombat.toString()+')(THREE, scene, __world, '+combatPose.toString()+extra+');\n';
 }
