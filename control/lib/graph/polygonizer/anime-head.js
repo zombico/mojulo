@@ -468,7 +468,7 @@ function hairFormErrors(entry, at) {
     const v = entry[k]; if (v === undefined || v === null || v === false) continue;
     if (k === 'lift') { if (!fields(k, v, LIFT_KEYS, (f, x) => num(`lift.${f}`, x, 0, 0.5))) errs.push(`${at}.lift: { ${LIFT_KEYS.join(', ')} } (construction units off the skull, the head ≈ 2.2 tall), or false`); }
     else if (k === 'section') { if (!HAIR_SECTIONS.includes(v)) errs.push(`${at}.section: ${HAIR_SECTIONS.join(' | ')}`); }
-    else if (k === 'fineLocks') { if (v !== true) errs.push(`${at}.fineLocks: true or false`); }
+    else if (k === 'fineLocks') { if (v !== true && v !== 'sparse') errs.push(`${at}.fineLocks: true, false or sparse`); }
     else if (k === 'ridge') num(k, v, 0, 2);
     else if (k === 'flute') num(k, v, 0, 1);
     else if (k === 'veil') num(k, v, 0, 1);
@@ -573,7 +573,7 @@ export function animeHairForm(H) {
   const out = {};
   if (on('lift')) { const L = H.lift; out.lift = { crown: L.crown ?? 0, temple: L.temple ?? 0, front: L.fringe ?? 0, back: L.nape ?? 0 }; }
   if (on('section')) out.section = H.section;
-  if (on('fineLocks')) out.fineLocks = true;
+  if (on('fineLocks')) out.fineLocks = H.fineLocks;
   if (on('ridge')) out.ridge = H.ridge;
   if (on('flute')) out.flute = H.flute;
   if (on('crownAccents') && H.crownAccents !== 'grow') out.crown = H.crownAccents;

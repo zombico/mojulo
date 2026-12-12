@@ -35,3 +35,5 @@ New Z-Fighter, Shonen High and Modern Anime cuts carry a rising fan, broken swee
 - Added optional `hairline.split` and parted the signature fringes across all three registers. Rival cuts now allow one lock to cross an iris. Coverage checks still protect the other eye and face centre.
 
 - Separated fitted cuts from action hair. Only the Martial lead defaults to a complete carrot cut. Earlier signatures still replay on saved casts.
+
+- Reduced the fitted cuts to two or three secondary locks, varied the crown, hem and fringe across registers, and simplified the Martial lead from sixteen to twelve spikes. Use `hair.fineLocks: true` for the full secondary set.

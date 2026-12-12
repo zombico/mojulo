@@ -791,6 +791,8 @@ export function buildAnime(r, options = {}) {
   // Keep the roots buried together so the split shows forehead, not scalp.
   const split = !SB && !SP && !hime ? HF?.hairline?.split ?? 0 : 0;
   const boundary = h.part < 0 ? 3 : 4;
+  // Sparse cuts keep the centre return and the two cheek points.
+  const sparse = HF?.fineLocks === 'sparse';
   const accentRings = PLAY ? 4 : 7;
   for (let i = 0; i < fringe.length; i++) { const [x, y0, w] = fringe[i], y = hime ? 0.34 : y0, root = [(x * 0.52 + h.part) * vx, 0.94 * vy, -0.40 * depth], control = [(x * 0.94 + h.part * 0.5) * vx, 0.62 * vy, -0.86 * depth], tip = [(x + h.sweep * 0.22 + (short ? Math.sign(x) * 0.045 : 0)) * vx, 0.62 - (0.62 - y) * h.fringe + (short ? 0.08 : 0), -0.71 * depth];
     // Draw default bangs closer to the forehead. Longer centre lock, shorter
@@ -813,7 +815,7 @@ export function buildAnime(r, options = {}) {
       tip[0] += side * 0.19 * fan * vx;
       tip[1] += (rank === 0 ? 0.014 : -0.07) * fan;
     }
-    if (accents && (i === 1 || i === 3 || i === 5) && !r.locks?.['fringe-' + (i + 1)]) {
+    if (accents && (i === 3 || (!sparse && (i === 1 || i === 5))) && !r.locks?.['fringe-' + (i + 1)]) {
       const dir = split ? (i < boundary ? -1 : 1) : i === 3 ? (h.sweep + h.part < 0 ? -1 : 1) : Math.sign(x);
       const root2 = add(root, [-0.035 * dir, 0, 0]);
       // Follow the cut's forehead clearance on both the parent and
@@ -848,7 +850,7 @@ export function buildAnime(r, options = {}) {
   // sweepSides { amount, from, controlY, tipX, tipY, tipZ }: the temple clumps from index `from` swept back over the ear
   // (the swept-back cut's sides); the ones before it still fall as temple locks
   for (const side of [-1, 1]) for (let j = 0; j < 3; j++) { const z = -0.34 + j * 0.22, x = (0.80 + j * 0.025) * vx, baseY = short ? -0.25 - j * 0.07 : h.style === 'long' ? -1.30 - j * 0.09 : hime ? (j === 0 ? -0.66 : -1.30 - j * 0.09) : -0.80 - j * 0.08; const args = [(side < 0 ? 'left' : 'right') + '-temple-' + j, [side * 0.66 * vx, 0.76 * vy, z], [side * 0.94 * vx, 0.10, z - 0.07], [side * (x + 0.04 * j + h.sweep * 0.15), 0.3 + (baseY - 0.3) * h.length, z + 0.08], 0.14, [side, 0, 0]];
-    if (accents && !SS && !ST && !FP && j === 0 && !r.locks?.[args[0]]) {
+    if (accents && !sparse && !SS && !ST && !FP && j === 0 && !r.locks?.[args[0]]) {
       const bend = add(args[2], [(short ? 0.144 + side * 0.018 : 0.19) * side * vx, 0.22, -0.12 * depth]);
       const end = add(args[3], [(short ? 0.061 : -0.035) * side * vx, (short ? 0.088 - side * 0.046 : 0.23 + side * 0.075) * h.length, -0.09 * depth]);
       lock((side < 0 ? 'left' : 'right') + '-temple-3', args[1], bend, end, 0.14, [side, 0, -0.5], 1.34, 0.93, false, accentRings);
@@ -866,14 +868,17 @@ export function buildAnime(r, options = {}) {
     const temple = side < 0 ? 'left-temple-' : 'right-temple-';
     const long = h.style === 'long', loose = short && HF.crown !== 'none';
     const fall = short ? 0.29 : long ? 1.31 : 0.81;
+    const y = 0.3 - (fall + 0.3) * h.length;
     if (!r.locks?.[temple + 0]) {
       // A longer point splits from the face frame. Its neighbour
       // swings out, exposing a wedge of the background at the tips.
-      const y = 0.3 - (fall + 0.3) * h.length;
       lock(temple + 4, capPoint(side * 0.95, 0.52),
         [side * 1.02 * vx, 0.27, -0.63 * depth],
         [side * (short ? 0.86 : 0.70) * vx, y + 0.10 + 0.08 * sign, -0.53 * depth],
         0.082, [side, 0, -0.65], 1.35, 0.68, false, accentRings);
+    }
+    if (sparse) continue;
+    if (!r.locks?.[temple + 0]) {
       const tucked = short && r.locks?.[temple + 2]?.tz > 0;
       lock(temple + 5, capPoint(side * 1.62, 0.44),
         [side * 1.025 * vx, 0.16, (tucked ? 0.075 : -0.12) * depth],

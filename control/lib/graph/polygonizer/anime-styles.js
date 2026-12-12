@@ -197,15 +197,15 @@ export function resolveAnimeStyle(word) {
   // Store cut-specific guides alongside the facial profiles. Lock edits
   // are relative to the fitted cap, so the same cut follows head size.
   const cuts = bodyFit && {
-    heroine: { family: 'long', layer: { hairline: { front: 0.58, split: 0.83 }, veil: 0.4, fineLocks: true, lift: { fringe: 0.025 }, backNotch: 0.88, ridge: 0.65, flute: 0.28, clump: 1.06, taper: 0.88, part: -0.14,
+    heroine: { family: 'long', layer: { hairline: { front: 0.58, split: 0.83 }, veil: 0.4, fineLocks: 'sparse', lift: { fringe: 0.025 }, backNotch: 0.88, ridge: 0.65, flute: 0.28, clump: 1.06, taper: 0.88, part: -0.14,
       locks: { 'fringe-3': { tx: 0.10, ty: 0.07, tz: 0.10 }, 'fringe-5': { tx: -0.07, ty: -0.205, tz: 0.10 },
         'left-temple-1': { tx: 0.08, tz: -0.13 }, 'right-temple-1': { tx: -0.09, tz: -0.13 } } } },
-    lead: { family: 'short', layer: { hairline: { front: 0.60, split: 0.76 }, veil: 0.45, fineLocks: true, lift: { fringe: 0.024 }, crownAccents: 'grow', part: 0.12, sweep: -0.22, clump: 1.09, fringe: 1.06,
+    lead: { family: 'short', layer: { hairline: { front: 0.60, split: 0.76 }, veil: 0.45, fineLocks: 'sparse', lift: { fringe: 0.024 }, crownAccents: 'grow', part: 0.12, sweep: -0.22, clump: 1.09, fringe: 1.06,
       locks: { 'fringe-3': { tx: -0.10, ty: word === 'shonen-high' ? -0.195 : -0.09, tz: 0.13 }, 'fringe-5': { tx: -0.11, tz: 0.12 } } } },
-    rival: { family: 'bob', layer: { hairline: { front: 0.61, split: 0.85 }, veil: 0.72, fineLocks: true, lift: { fringe: 0.023 }, backNotch: 0.92, part: 0.18, sweep: -0.28, ridge: 0.31, flute: 0.21, fringeGroups: [[1, 2], [2, 3, 4], [5, 6, 7]], length: 1.06, clump: 1.10,
+    rival: { family: 'bob', layer: { hairline: { front: 0.61, split: 0.85 }, veil: 0.72, fineLocks: 'sparse', lift: { fringe: 0.023 }, backNotch: 0.92, part: 0.18, sweep: -0.28, ridge: 0.31, flute: 0.21, fringeGroups: [[1, 2], [2, 3, 4], [5, 6, 7]], length: 1.06, clump: 1.10,
       locks: { 'fringe-3': { cx: 0.18, cz: 0.04, tx: -0.05, ty: 0.051, tz: 0.04 }, 'fringe-5': { cx: 0.075, tx: 0.08, ty: 0.03, tz: 0.08 },
         'left-temple-1': { tx: 0.19, tz: -0.18 }, 'right-temple-1': { tx: -0.10, tz: -0.12 } } } },
-    stoic: { family: 'short', layer: { hairline: { front: 0.68, split: 1 }, fineLocks: true, lift: { fringe: 0.022 }, part: -0.10, sweep: 0.14, clump: 1.10, taper: 0.89, fringe: 0.88,
+    stoic: { family: 'short', layer: { hairline: { front: 0.68, split: 1 }, fineLocks: 'sparse', lift: { fringe: 0.022 }, part: -0.10, sweep: 0.14, clump: 1.10, taper: 0.89, fringe: 0.88,
       locks: { 'fringe-3': { tx: 0.07, tz: 0.12 }, 'fringe-5': { tx: -0.06, tz: 0.13 } } } },
   };
   // Leave a window for the ear between the sideburn and the back sweep.
@@ -226,12 +226,42 @@ export function resolveAnimeStyle(word) {
         : { tx: 0.045, ty: -0.075 + 0.04 * side, tz: 0.065, cx: 0.035 };
     }
   }
+  // Direct the existing guides. The long cut reads by the hem, the bob
+  // by its jaw line, and the crop by the height of its exposed brow.
+  if (cuts) {
+    const long = cuts.heroine.layer, bob = cuts.rival.layer, crop = cuts.stoic.layer;
+    if (word === 'shonen-high') {
+      Object.assign(long, { length: 0.91, part: -0.22, sweep: 0.19, backNotch: 0.98 });
+      Object.assign(bob, { length: 0.84, backNotch: 0.99, clump: 1.16 });
+      bob.locks['right-temple-1'].ty = 0.14;
+      Object.assign(crop, { part: -0.22, sweep: 0.29, fringe: 0.78 });
+      // Break the high side of the short cut into two staggered points.
+      Object.assign(cuts.lead.layer.locks['crown-1-1'], { tx: 0.25, ty: 0.04, cy: 0.12 });
+      Object.assign(cuts.lead.layer.locks['crown-1-2'], { tx: 0.19, ty: 0.15, cy: 0.24 });
+    } else if (word === 'modern-anime') {
+      Object.assign(long, { length: 1.09, backNotch: 0.91, clump: 1.12 });
+      long.locks['left-temple-1'].ty = 0.29;
+      long.locks['right-temple-1'].ty = 0.16;
+      bob.locks['left-temple-1'].ty = -0.19;
+      bob.locks['right-temple-1'].ty = 0.10;
+      Object.assign(crop, { fringe: 1.00, sweep: 0.05 });
+      cuts.lead.layer.locks['crown--1-1'] = { tx: -0.10, ty: 0.02, cy: 0.19 };
+    } else {
+      Object.assign(long, { sweep: -0.11, clump: 1.16, backNotch: 0.87 });
+      Object.assign(bob, { length: 0.98, backNotch: 0.89 });
+      Object.assign(crop, { fringe: 0.72, clump: 1.2, lift: { fringe: 0.022, crown: 0.16 } });
+    }
+  }
   // One complete action cut. Keep the fitted short cut available for shapes:false.
   if (word === 'z-fighter') {
     cuts.lead.action = structuredClone(ANIME_HAIR_MOVES.broku.hair);
     cuts.lead.action.shapes.scale = 0.85;
+    // Keep a short opposing point and remove three rear fillers.
+    cuts.lead.action.shapes.carrots = cuts.lead.action.shapes.carrots.filter(
+      spike => ![320, 130, 230, 150].includes(spike.at[0]));
     // Keep the lateral spike within the portrait and the nape above the chin.
     for (const spike of cuts.lead.action.shapes.carrots) {
+      if (spike.at[0] === 40) spike.length = 0.67;
       if (spike.dir[0] === -1) Object.assign(spike, { length: 1.03, dir: [-1, 0.32, 0.4] });
       if (spike.dir[1] === -1) spike.length = 0.32;
     }

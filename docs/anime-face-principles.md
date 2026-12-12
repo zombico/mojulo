@@ -127,7 +127,7 @@ Budget for close-ups. The four example rigs grow from 78 to 188 targets, includi
 
 ### Hair silhouettes and reflected light
 
-The modern style stores a cut layer per archetype. Heroine has a longer continuous back edge and a divided fringe. Lead grows six swept locks from the fitted crown. Rival combines five guides into one broad section over the brow, with a second section at the temple. Stoic keeps the crown close and wears a shorter fringe.
+The modern style stores a cut layer per archetype. Heroine has a longer continuous back edge and a divided fringe. Lead grows six swept locks from the fitted crown. Rival uses three fringe sections with one long point over the brow. Stoic keeps the crown close and wears a shorter fringe.
 
 The cut is applied when the look matches the stored hair family. Naming a replacement family in the hero's hair settings bypasses the cut. Individual hair controls still compose over it. The lead's extra locks use seven rings in close-up and four at play grade. They follow the same wind path as the other locks.
 
@@ -135,7 +135,11 @@ The default modern highlight uses the rest head's height and the key light's azi
 
 ### Fine locks
 
-New modern heroine, lead, rival and stoic cuts enable `hair.fineLocks`. Set it to `false` to keep the first cut's silhouette and lighting. Existing styles without this setting retain their previous meshes. Each of the four standard cuts adds two overlapping crown locks and two finer temple locks on each side. They add 896 triangles in close-up or 512 at play grade before lighting splits. Wind uses the same guides as the larger clumps. An edit to the front temple guide suppresses the two extra side locks on that side.
+New fitted cuts use `hair.fineLocks: 'sparse'`. Keep the centre return and the two cheek points. The rival's grouped fringe already has a leading point and needs only the two cheek accents. An edit to the parent guide suppresses its accent. All retained locks keep their wind guides and crest lighting.
+
+Use `true` for the full secondary set, including the small crown ridges and outer temple strands. Use `false` to disable the fine-lock pass. Saved boolean settings retain their earlier behaviour. Compared with the full set, the sparse lead, heroine and stoic each drop ten secondary locks, saving 1,120 triangles in close-up or 640 at play grade. The grouped rival drops six, saving 672 or 384 respectively. These counts precede lighting splits.
+
+Check the outline in flat colour before adding detail. The Martial lead keeps twelve large action pieces, including a high diagonal and an opposing point. The Shōnen lead breaks the outline on one side and the rival wears a short, nearly level bob. Fantasy uses a longer fall and staggered cheek lengths. The three stoic cuts differ primarily in the amount of exposed brow.
 
 The outer ridge of each lock carries a tapered highlight. Broad sections use alternating strengths on neighbouring ridges. The weld maps these weights to local vertex IDs in `hairCrest`, so they follow the same vertices through posing and wind. The default modern light interpolates the weights when it cuts a cel boundary. This adds vertex data without another texture.
 

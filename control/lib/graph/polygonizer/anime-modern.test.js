@@ -48,7 +48,8 @@ describe('modern-anime', () => {
       expect(validateAnimeHair(first)).toEqual([]);
       expect(hero.animeStyleResolved.cuts[look].signature).toBeUndefined();
       if (style === 'z-fighter' && look === 'lead') {
-        expect(first.shapes.carrots).toHaveLength(hair('broku').shapes.carrots.length);
+        expect(first.shapes.carrots).toHaveLength(12);
+        expect(hair('broku').shapes.carrots).toHaveLength(16);
         expect(first.shapes.replace).toEqual(['fringe', 'temple', 'back', 'crown']);
         expect(first.hairline).toBeUndefined();
       } else {
@@ -293,7 +294,7 @@ describe('modern-anime', () => {
       const hero = character(i % 2 ? 'male' : 'female', style, look);
       hero.hair = { shapes: false };
       const eff = animeHeroEffective(hero);
-      expect(eff.hair.fineLocks).toBe(true);
+      expect(eff.hair.fineLocks).toBe('sparse');
       expect(validateAnimeHair(eff.hair)).toEqual([]);
       const build = (h) => animeHead({ ...animeHeroEffective(h), preset: heroHeadPole(h), grade: 'play', paint: true });
       const recipe = build(hero);
@@ -333,12 +334,34 @@ describe('modern-anime', () => {
     }
   }, 90000);
 
+  it('keeps only the centre return and cheek points on sparse cuts', () => {
+    for (const [i, look] of ['heroine', 'lead', 'rival', 'stoic'].entries()) {
+      const h = character(i % 2 ? 'male' : 'female', 'modern-anime', look);
+      const eff = animeHeroEffective(h);
+      expect(eff.hair.fineLocks).toBe('sparse');
+      for (const grade of [undefined, 'play']) {
+        const head = animeHead({ ...eff, preset: heroHeadPole(h), grade });
+        const keys = Object.keys(head.parts).filter(p => /^hair(?:Crown[LR][34]|Temple[LR][345]|Fringe(?:8|9|10))$/.test(p));
+        const kept = ['hairTempleL4', 'hairTempleR4'];
+        if (look !== 'rival') kept.push('hairFringe9');
+        expect(keys.sort()).toEqual(kept.sort());
+        if (grade === 'play') {
+          const windy = animeHead({ ...eff, preset: heroHeadPole(h), grade, hair: { ...eff.hair, spine: { wind: { R: 0.4, dir: 60 } } } });
+          for (const name of kept) {
+            expect(windy.parts[name].faces).toEqual(head.parts[name].faces);
+            expect(windy.parts[name].offsets).not.toEqual(head.parts[name].offsets);
+          }
+        }
+      }
+    }
+  }, 60000);
+
   it('keeps fine locks optional, sealed and attached to their wind guides', () => {
     expect(validateAnimeHair({ fineLocks: true })).toEqual([]);
     expect(validateAnimeHair({ fineLocks: 'yes' })).toHaveLength(1);
     for (const [i, look] of ['heroine', 'lead', 'rival', 'stoic'].entries()) {
       const h = character(i % 2 ? 'male' : 'female', 'modern-anime', look), eff = animeHeroEffective(h);
-      const build = (grade, hair) => animeHead({ ...eff, preset: heroHeadPole(h), grade, hair: { ...eff.hair, ...hair } });
+      const build = (grade, hair) => animeHead({ ...eff, preset: heroHeadPole(h), grade, hair: { ...eff.hair, fineLocks: true, ...hair } });
       const still = build(), play = build('play'), wind = build('play', { spine: { wind: { R: 0.4, dir: 60 } } });
       const off = build('play', { fineLocks: false });
       const keys = Object.keys(still.parts).filter(p => /^hair(?:Crown[LR][34]|Temple[LR][45])$/.test(p));
@@ -361,7 +384,7 @@ describe('modern-anime', () => {
   it('fits secondary locks to their guides and carries them through wind', () => {
     const hero = character('female', 'modern-anime', 'heroine');
     const eff = animeHeroEffective(hero);
-    const build = (hair, grade) => animeHead({ ...eff, preset: heroHeadPole(hero), grade, hair: { ...eff.hair, ...hair } });
+    const build = (hair, grade) => animeHead({ ...eff, preset: heroHeadPole(hero), grade, hair: { ...eff.hair, fineLocks: true, ...hair } });
     const still = build({}), wind = build({ spine: { wind: { R: 0.6, dir: 90 } } });
     const play = build({}, 'play');
     for (const name of ['hairFringe8', 'hairFringe9', 'hairFringe10', 'hairTempleL3', 'hairTempleR3']) {
