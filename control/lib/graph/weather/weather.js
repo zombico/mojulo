@@ -13,7 +13,7 @@
  *              fall, so the weather is ON camera wherever it goes; `impactPoints(F, cam, t)`: where they land
  *              (rings, crowns, puffs), each slot re-rolled every cycle.
  *
- *   style.weather: { climate: { <state>: weight } | '<preset>', dwell?: [lo, hi] s, blend?: s, start?, surface? }
+ *   style.weather: { climate: { <state>: weight } | '<preset>', dwell?: [lo, hi] s, blend?: s, start?, surface?, rainLights? }
  */
 
 import { readAir, AIR } from '../era/air.js';
@@ -89,12 +89,30 @@ export const WEATHER = Object.freeze({
   dwell: 'how long one state holds, [lo, hi] seconds (each slot rolls its own)',
   blend: 'how long a change takes, seconds (the end of a slot eases into the next)',
   start: 'the state a level opens in (else the dice)',
+  rainLights: 'up to eight local rain lights: [{ at: [x,y,z] (z up), color: [r,g,b] bytes, radius: positive world units, strength?: 0..2 (default 1) }]',
   surface: `what the fall lands on: ${Object.keys(SURFACES).join(', ')} (its impacts and its sound)`,
   air: `how the style draws this air, tuned: { ${Object.keys(AIR).join(', ')} } (era/air.js; the style guide's own where left out)`,
 });
 const DWELL = [90, 240], BLEND = 20;
 
-/** A weather (a preset's name, or { climate, dwell?, blend?, start?, surface? }): read, filled, every word checked. */
+/** Static world-space pools; inactive lights cost nothing and an empty list is the original weather. */
+export function readRainLights(lights, where = 'weather.rainLights') {
+  if (!Array.isArray(lights) || lights.length > 8) throw new Error(`${where} is an array of at most 8 lights`);
+  const triple = (v, valid) => Array.isArray(v) && v.length === 3 && valid(v[0]) && valid(v[1]) && valid(v[2]);
+  return Array.from(lights, (light, i) => {
+    const path = `${where}[${i}]`;
+    if (!isObj(light)) throw new Error(`${path} needs { at, color, radius, strength? }`);
+    for (const key of Object.keys(light)) if (!['at', 'color', 'radius', 'strength'].includes(key)) throw new Error(`${path}.${key} is not a rain light setting`);
+    const { at, color, radius, strength = 1 } = light;
+    if (!triple(at, num)) throw new Error(`${path}.at is [x,y,z] in world units`);
+    if (!triple(color, v => Number.isInteger(v) && v >= 0 && v <= 255)) throw new Error(`${path}.color is three RGB bytes`);
+    if (!num(radius) || radius <= 0) throw new Error(`${path}.radius must be positive`);
+    if (!num(strength) || strength < 0 || strength > 2) throw new Error(`${path}.strength is 0 to 2`);
+    return { at: at.slice(), color: color.slice(), radius, strength };
+  }).filter(light => light.strength && light.color.some(Boolean));
+}
+
+/** A weather (a preset's name, or { climate, dwell?, blend?, start?, surface?, rainLights? }): read, filled, every word checked. */
 export function readWeather(w, where = 'weather') {
   if (typeof w === 'string') {
     if (own(CLIMATES, w)) return readWeather({ climate: w }, where);
@@ -123,6 +141,10 @@ export function readWeather(w, where = 'weather') {
   if (w.start !== undefined) {
     if (!own(STATES, w.start)) throw new Error(`${where}.start '${w.start}' is not a state (${STATE_NAMES.join(', ')})`);
     out.start = w.start;
+  }
+  if (w.rainLights !== undefined) {
+    const lights = readRainLights(w.rainLights, `${where}.rainLights`);
+    if (lights.length) out.rainLights = lights;
   }
   if (w.air !== undefined) out.air = readAir(w.air, `${where}.air`, STATE_NAMES);
   if (w.surface !== undefined) {

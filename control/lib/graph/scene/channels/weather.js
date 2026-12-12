@@ -1,5 +1,5 @@
 import { safeJson } from '../emit-util.js';
-import { STATES, FALL_BOX, IMPACT_LIFE, buildWeatherLib } from '../../weather/weather.js';
+import { STATES, FALL_BOX, IMPACT_LIFE, buildWeatherLib, readRainLights } from '../../weather/weather.js';
 import { GLYPHS_SRC } from './moment-channel.js';
 import { airColour, castOf, airFromHaze } from '../../era/air.js';
 
@@ -34,6 +34,12 @@ export const weatherForces = (events) => [...new Set(((events && events.reaction
 // heading as it always was, the page's bytes unchanged)
 export function weatherScript(input) {
   const cfg = { ...input, air: input.air || airFromHaze(input.fog, input.weather.air) };
+  // The low-level emitter can also be called with a hand-written weather, without readWeather.
+  if (cfg.weather.rainLights !== undefined) {
+    const { rainLights, ...weather } = cfg.weather, lights = readRainLights(rainLights);
+    cfg.weather = lights.length ? { ...weather, rainLights: lights } : weather;
+  }
+  const lit = !!cfg.weather.rainLights;
   const names = [...new Set([...weatherStates(cfg.weather, cfg.forces), ...(cfg.seasons || []).flatMap((w) => weatherStates(w))])], states = Object.fromEntries(names.map((n) => [n, STATES[n]]));
   return `
 // --- weather: the world's sky, from its climate (weather/weather.js) ---
@@ -121,7 +127,33 @@ let stepWeather = () => {};   // __mojStep(t) drives it
   // the fall: a pool for each state that has one
   const camP = [0, 0, 0], heading = ${cfg.heading !== undefined ? 'CFG.heading' : 'dice(SEED, 0, 99) * 6.283185307179586'};
   const spot = (F) => { const c = new THREE.Color(baseColor); const v = F.value; return [c.r * 0.35 + v * 0.65, c.g * 0.35 + v * 0.65, c.b * 0.35 + v * 0.65]; };
-  const pools = {};
+  ${lit ? `// Lamp colour is sRGB; the streak buffer holds linear RGB. Convert once, never per particle.
+  const lamps = W.rainLights.map(({ at, radius, strength, color }) => {
+    const rgb = color.map(v => v / 255).map(v => v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+    return { at, radius, strength, rgb };
+  });
+  // Both ends sample the head. A winding gust of dust is a streak too, but it isn't rain.
+  function lightDrop(P, i, p, w) {
+    let r = 0, g = 0, b = 0, sum = 0;
+    for (const L of lamps) {
+      const x = (p[0] - L.at[0]) / L.radius, y = (p[1] - L.at[1]) / L.radius, z = (p[2] - L.at[2]) / L.radius;
+      const u = 1 - x * x - y * y - z * z;
+      if (u <= 0) continue;
+      const k = L.strength * u * u;
+      r += k * L.rgb[0]; g += k * L.rgb[1]; b += k * L.rgb[2]; sum += k;
+    }
+    // Quiet the unlit veil; overlapping lights blend without blowing out the core.
+    const mix = Math.min(1, sum), base = 1 - 0.88 * mix, gain = 1 / Math.max(1, sum);
+    const alpha = w * (0.62 + 1.25 * mix);
+    for (let e = 0; e < 2; e++) {
+      const j = i * 8 + e * 4;
+      P.col[j] = Math.min(1, P.rgb[0] * base + r * gain);
+      P.col[j + 1] = Math.min(1, P.rgb[1] * base + g * gain);
+      P.col[j + 2] = Math.min(1, P.rgb[2] * base + b * gain);
+      P.col[j + 3] = alpha * (e ? 0.2 : 1);
+    }
+  }
+  ` : ''}const pools = {};
   for (const n of Object.keys(STATES)) {
     const F = STATES[n].fall; if (!F) continue;
     const count = fallCount(F), streak = F.glyph === 'streak', g = G[F.glyph === 'petal' ? 'leaf' : F.glyph] || G.soft;
@@ -150,7 +182,7 @@ ${cfg.roofs && cfg.roofs.length ? `      // (nothing falls under a roof: a drop 
         const sp = Math.hypot(q.v[0], q.v[1], q.v[2]) || 1, l = q.len;
         P.pos[i * 6] = q.p[0]; P.pos[i * 6 + 1] = q.p[1]; P.pos[i * 6 + 2] = q.p[2];
         P.pos[i * 6 + 3] = q.p[0] - q.v[0] / sp * l; P.pos[i * 6 + 4] = q.p[1] - q.v[1] / sp * l; P.pos[i * 6 + 5] = q.p[2] - q.v[2] / sp * l;
-        for (let e = 0; e < 2; e++) { const b = i * 8 + e * 4; P.col[b] = P.rgb[0]; P.col[b + 1] = P.rgb[1]; P.col[b + 2] = P.rgb[2]; P.col[b + 3] = w * (e ? 0.2 : 1); }
+        ${lit ? "if (STATES[name].family === 'wet') lightDrop(P, i, q.p, w); else " : ''}for (let e = 0; e < 2; e++) { const b = i * 8 + e * 4; P.col[b] = P.rgb[0]; P.col[b + 1] = P.rgb[1]; P.col[b + 2] = P.rgb[2]; P.col[b + 3] = w * (e ? 0.2 : 1); }
       } else {
         P.pos[i * 3] = q.p[0]; P.pos[i * 3 + 1] = q.p[1]; P.pos[i * 3 + 2] = q.p[2];
         P.col[i * 4] = P.rgb[0]; P.col[i * 4 + 1] = P.rgb[1]; P.col[i * 4 + 2] = P.rgb[2]; P.col[i * 4 + 3] = w;

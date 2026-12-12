@@ -774,7 +774,7 @@ export function emitThreeWorld({ cityMap = null, bagUi = null, phoneUi = null, j
   const HH = ${safeJson(hazeHeight)}, prevBR = scene.onBeforeRender;
   let __hzBase = scene.fog.density, __hzLast = -1;
   scene.onBeforeRender = function (r, s, cam, rt) {
-    if (prevBR) prevBR.call(this, r, s, cam, rt);
+    if (prevBR) prevBR.call(this, r, s, cam, rt);${wetRoad?.quads?.length ? '\n    // The wet-road mirror samples the main eye atmosphere; its virtual eye must not rewrite it.\n    if (cam !== camera) return;' : ''}
     if (!scene.fog || !scene.fog.isFogExp2) return;
     if (scene.fog.density !== __hzLast) __hzBase = scene.fog.density;
     scene.fog.density = __hzBase * HH / (HH + Math.max(0, cam.position.z));
