@@ -551,6 +551,25 @@ export function encodeWav(audioBuffer, { bitDepth = 16, dither = false, seed = 1
   return buf;
 }
 
+// Use the same tuned, transposed notes and post-feel velocities as playVoice.
+// Direct cards, unzoned samples and custom slices retain their usual behavior.
+export function renderScoreNotes(manifest, plan) {
+  const rows = new Map((manifest.channels || manifest.parts || manifest.tracks || []).map((r) => [r.name, r]));
+  const notes = new Map();
+  for (const e of plan.entries) {
+    if (e.type !== 'note') continue;
+    const row = rows.get(e.channel);
+    const patch = kernel.resolvePatch(PATCHES, { patch: e.patch, patchParams: row?.patchParams }, e.note);
+    const p = e.pp ? { ...patch, ...e.pp } : patch;
+    if (p?.voice !== 'sample' || !p.zones) continue;
+    const hz = p.pitch || kernel.noteHz(e.note) * ((manifest.a4 || 440) / 440) * Math.pow(2, (row?.transpose || 0) / 12);
+    const midi = 69 + 12 * Math.log2(hz / 440);
+    if (!notes.has(p.library)) notes.set(p.library, []);
+    notes.get(p.library).push({ midi, velocity: e.vel ?? 0.8 });
+  }
+  return notes;
+}
+
 /**
  * Render a normalized beats manifest to a WAV Buffer via the kernel's own
  * realizer on an OfflineAudioContext. Deterministic for the same
@@ -598,7 +617,7 @@ export async function renderWithKernel(K, manifest, opts = {}) {
   // installed library's); with none, each piece plays the synthesized piece it stands in for.
   if (engine.loadSamples) {
     const cards = sampleCards(manifest);
-    const slice = cards.length ? (opts.samples !== undefined ? opts.samples : sampleSlice(cards)) : null;
+    const slice = cards.length ? (opts.samples !== undefined ? opts.samples : sampleSlice(cards, { notesByInstrument: manifest.kind === 'beats-sfx' ? undefined : renderScoreNotes(manifest, plan) })) : null;
     if (slice) await engine.loadSamples({ cards: slice.cards, bytes: Object.fromEntries(Object.entries(slice.bytes).map(([id, b]) => [id, b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength)])), ...(slice.roots ? { roots: slice.roots } : {}), ...(slice.loops ? { loops: slice.loops } : {}), ...(slice.vels ? { vels: slice.vels } : {}), ...(slice.keyAt ? { keyAt: slice.keyAt } : {}), ...(slice.keyRoot ? { keyRoot: slice.keyRoot } : {}) });
   }
   // the SFX mixer (a beats-sfx manifest's `mix`): its bus and space, before any row routes.

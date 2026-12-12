@@ -35,6 +35,8 @@ export const USAGE = `Usage:
   mojulo tools                 list the connect surface (spine + packs)
   mojulo tools <pack_id>       list one pack's members
   mojulo packs                 list pack ids with their recognizers
+  mojulo sounds status         check local audio availability and delivery mode
+  mojulo sounds render <score.json> <mix.wav>    render a music recipe locally
   mojulo help <tool|pack>      full description + input schema
   mojulo call <tool> [args]    invoke a tool
   mojulo <pack_id>             open a pack (orientation + member menu)
