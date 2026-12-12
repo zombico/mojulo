@@ -307,3 +307,15 @@ Use the existing hero headgear slot with a tiered anime head. For example, `{ he
 The hat follows the skull and compresses the hair near the rim. Ties move below the hat. Half-up cuts keep the loose back. The fitted scalp takes over from sculpted action clumps, and an over-crown hairband is hidden while the hat is on. Set `headgear: null` to restore the original cut. The hero slot takes one word, so hats and eyewear are alternatives there.
 
 Override `Hat`, `HatTrim`, `HatSeam` or `HatBadge` in the palette. The first two colour the crown and its bill, band or cuff. The last two control cap seams and the enamel pin.
+
+## Chibi and child faces
+
+New structured heroes with `head: 'anime'` use these defaults from hero laws 25.
+
+| Selection | Drawing |
+| --- | --- |
+| `cast: { pole: 'male', build: 'chibi' }` | Wider cheeks, shorter lower face, lower eyes, larger pupils and highlights |
+| `cast: { pole: 'female', build: 'child' }` | More space below the mouth, a softer eye opening and a smaller highlight than chibi |
+| `look: 'kid'` | Child drawing with the look's own face, hair, expression and body adjustments. A chibi build keeps its chibi drawing. |
+
+Both builds accept either pole. They share the leaf-shaped lid, button nose and petal mouth. The default cuts are textured crop and bell cut. A named cut replaces the default. Style eye treatments and explicit face, sculpt and hair edits still compose over the drawing. Earlier saves retain their original heads. The build and body rules are unchanged.

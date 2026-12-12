@@ -158,8 +158,16 @@ export function heroFeatureAdvice(hero, features) {
  * form or the style set is the base's or the game's, not the hero's own) */
 /** and its sculpt base (the form's sculpt under its style's): the words a hero's own move off, which the comfortable
  * ranges are not read against (a style is its own canon, its words checked closed by its own tests) */
-export const animeSculptBase = (hero) => resolveAnimeSculpt([animeFormOf(hero), animeStyleOf(hero, castHeadPole(hero))?.sculpt].filter((x) => x !== undefined && x !== null));
-export const animeFaceBase = (hero) => { const { from: _f, ...B } = resolveAnimeFace([animeFormFaceOf(hero), animeStyleOf(hero, castHeadPole(hero))?.face].filter(Boolean)); return B; };
+function drawingBase(hero, channel, form) {
+  const style = animeStyleOf(hero, castHeadPole(hero));
+  const youth = youthDrawing(hero, hero.lookResolved, style);
+  return youth ? [youth[channel]] : [form(hero), style?.[channel]].filter(x => x != null);
+}
+export const animeSculptBase = hero => resolveAnimeSculpt(drawingBase(hero, 'sculpt', animeFormOf));
+export const animeFaceBase = hero => {
+  const { from: _f, ...base } = resolveAnimeFace(drawingBase(hero, 'face', animeFormFaceOf));
+  return base;
+};
 /** does this hero wear the anime head's form (ANIME_FORM): minted under laws 19, its face not the child's */
 export const animeFormed = (hero) => (hero.laws ?? 1) >= 19 && !childFaced(hero);
 /** does this child wear the ROUND child (laws 14: CHILD_FACE `round`, tiered-form.js CHILD_SHADE) */
@@ -180,30 +188,64 @@ function fitPhysique(tune, reference, weights) {
   return { jaw: 1 + weights.jaw * girth, cheekVolume: 1 + 0.2 * girth };
 }
 
+// A chibi exaggerates the lower-face compression and eye opening. The child
+// keeps more room below the mouth. Neither borrows an adult jaw from a style.
+function youthDrawing(hero, look, style) {
+  if (!(hero.laws >= 25) || hero.sculpt === false) return null;
+  const build = castOf(lawCast(hero.cast, hero.laws).cast)?.build;
+  const chibi = build === 'chibi', kid = look?.words?.includes('kid');
+  if (!chibi && build !== 'child' && !kid) return null;
+  const male = heroHeadPole(hero) === 'male';
+  const face = {
+    width: chibi ? 1.105 : 1.045, lower: (chibi ? .80 : .91) * (male ? 1.055 : 1),
+    chin: chibi ? 1.05 : .99, jaw: chibi ? 1.035 : .995, chinHeight: .95,
+    cheekVolume: 1.06, lowerCheekVolume: 1.08, chinProjection: .91, nose: chibi ? .72 : .85,
+    eyeWidth: (male ? 1.09 : 1) * (chibi ? 1.16 : 1.075),
+    eyeHeight: (male ? 1.14 : 1) * (chibi ? 1.15 : 1.06),
+    iris: (male ? 1.07 : 1) * (chibi ? 1.065 : 1.025),
+    tilt: (male ? -.033 : 0) + .28 * (style?.face?.tilt ?? 0),
+  };
+  const sculpt = {
+    finish: 'modern-soft', orbit: .012, jawHollow: .006, flatLips: 1,
+    eyeLevel: chibi ? -.028 : -.017, earLevel: .01, fissureShape: 'leaf-taper',
+    fissureHeight: (male ? 1.12 : 1) * (chibi ? 1.16 : 1.045),
+    lidFlat: chibi ? .31 : .49, lidWeight: male ? .97 : 1.04, lidTail: 1.08,
+    lidAngle: male ? 9 : 6, lidFlick: 12, irisOval: .94, pupil: chibi ? 1.16 : 1.06,
+    catchlight: chibi ? 1.38 : 1.18, irisSize: chibi ? 1.09 : 1.015,
+    browShape: 'taper', browThick: .79, browGap: 1.28, browClear: .055, browAngle: male ? -5 : -3,
+    noseShape: 'button', tipProjection: chibi ? .7 : .83, mouthShape: 'petal',
+    mouthWidth: (male ? .82 : 1) * (chibi ? .76 : .89),
+    ...(style?.sculpt?.eyeStyle ? { eyeStyle: style.sculpt.eyeStyle } : {}),
+  };
+  return { face, sculpt, cut: male ? 'textured-crop' : 'bell-cut' };
+}
+
 export function composeAnime(hero, defaultStyle, { hairBase = null } = {}) {
-  const L = hero.lookResolved ?? null, C = childFaced(hero) ? CHILD_FACE : null;
+  const L = hero.lookResolved ?? null, St = animeStyleOf(hero, castHeadPole(hero));
+  const youth = youthDrawing(hero, L, St);
+  const C = !youth && childFaced(hero) ? CHILD_FACE : null;
   // GENKI (anime-genki.js): one more layer over the look and the own layer, on every channel; none when absent or 0
   const G = genkiLayers(hero);
   // (the child's face its words in order, then the boy's own: a nested list would be read as one ratio object)
   const R = C && childRound(hero), boy = C && heroHeadPole(hero) === 'male';
   // THE STYLE POLE (anime-styles.js): the game's family of faces, over the head's form and under every other layer
-  const St = animeStyleOf(hero, castHeadPole(hero));
   // (a BODY codename, anime-bodies.js: its tune stands for the style's body, the style's head size kept)
   // (and the head fitted to the body: its style's head scaled toward the body's home head, anime-bodies.js headFit)
   const Bd = animeBodyOf(hero), F = Bd?.fit && St && Bd.fit.style === St.word ? Bd.fit : null;
   const fit = F && F.head !== 1 ? F.head : null, neck = F?.neck !== undefined && F.neck !== 1 ? F.neck : null;
   const bodyTune = Bd ? { ...(St?.tune ?? {}), ...Bd.tune, ...(fit ? { head: (St.tune?.head ?? 1) * fit } : {}), ...(neck ? { neckGirth: (Bd.tune.neckGirth ?? 1) * neck } : {}) } : St?.tune;
-  const weights = F && !C && Bd.word !== 'shonen-high' && hero.animeStyleResolved?.bodyFit;
+  const weights = F && !C && !youth && Bd.word !== 'shonen-high' && hero.animeStyleResolved?.bodyFit;
   const frame = weights && fitPhysique(bodyTune, St.tune, weights);
-  const { from: _f, ...face } = resolveAnimeFace([animeFormFaceOf(hero), St?.face, frame, ...(C ? C.face : []), R ? C.round : null, boy ? C.male : null, boy && R ? C.roundMale : null, L?.face, hero.face, G?.face].filter(Boolean));
-  const fromLook = table => St && animeFormed(hero) && table && L?.words?.map(w => table[w]).filter(Boolean).at(-1);
+  const { from: _f, ...face } = resolveAnimeFace([...(youth ? [youth.face] : [animeFormFaceOf(hero), St?.face, frame]), ...(C ? C.face : []), R ? C.round : null, boy ? C.male : null, boy && R ? C.roundMale : null, L?.face, hero.face, G?.face].filter(Boolean));
+  const fromLook = table => St && (youth || animeFormed(hero)) && table && L?.words?.map(w => table[w]).filter(Boolean).at(-1);
   const cut = fromLook(hero.animeStyleResolved?.cuts);
   const own = hero.hair === 'none' ? 'none' : hero.hair;
   // a layer may itself be a list (a family word and its controls): its entries join the layers in order, so its family is
   // read as named and its controls and lock edits compose like any other entry's
   const layers = own === 'none' ? [] : [L?.hair, own, G?.hair].flatMap((x) => (Array.isArray(x) ? x : [x])).filter((x) => x !== undefined && x !== null);
   const named = !!hairBase && own !== 'none' && resolveAnimeHair(layers).style !== null;
-  const base = hairBase && own !== 'none' ? [hairBase.form, ...(named ? [] : [hairBase.cut])] : [];
+  const defaultCut = youth?.cut ?? hairBase?.cut;
+  const base = hairBase && own !== 'none' ? [hairBase.form, ...(named ? [] : [defaultCut])] : [];
   // An explicit family, including a named hair override, replaces the
   // cut. Individual controls and hand-edited guides still compose over it.
   if (hairBase && cut && L.hair?.style === cut.family && own !== 'none' && !L.hair.shapes) {
@@ -216,15 +258,18 @@ export function composeAnime(hero, defaultStyle, { hairBase = null } = {}) {
       if (cut.signature && override.shapes === undefined) base.push({ shapes: cut.signature });
     }
   }
+  if (youth && hairBase && !cut && L?.words?.includes('kid') && own !== 'none' && !resolveAnimeHair(own).style)
+    base.push({ fineLocks: 'sparse', hairline: { fit: 1, split: .42 }, length: .88, fringe: .88 });
   const hair = own === 'none' ? 'none' : resolveAnimeHair([...base, ...layers]);
   if (hair !== 'none' && hair.style === null) hair.style = defaultStyle;
-  const hairWords = own === 'none' ? null : resolveAnimeHair([...base, ...(Array.isArray(L?.hair) ? L.hair : [L?.hair])].filter((x) => x !== undefined && x !== null)), hairCut = hairBase && own !== 'none' && !named ? hairBase.cut : null;
+  const hairWords = own === 'none' ? null : resolveAnimeHair([...base, ...(Array.isArray(L?.hair) ? L.hair : [L?.hair])].filter((x) => x !== undefined && x !== null)), hairCut = hairBase && own !== 'none' && !named ? defaultCut : null;
   const expression = genkiExpression(hero.expression !== undefined && hero.expression !== null ? resolveAnimeExpression(hero.expression) : L?.expression ?? resolveAnimeExpression('neutral'), hero);
   const { from: _t, ...tune } = resolveTune([bodyTune, L?.tune, hero.tune, G?.tune].filter(Boolean));
   // Last named archetype wins. The author's own sculpt still takes precedence.
   const noseShape = fromLook(hero.animeStyleResolved?.noses);
   const mouthShape = fromLook(hero.animeStyleResolved?.mouths);
-  const sculpt = hero.sculpt === false ? false : resolveAnimeSculpt([animeFormOf(hero), St?.sculpt, noseShape ? { noseShape } : null, mouthShape ? { mouthShape } : null, fromLook(hero.animeStyleResolved?.brows) || null, C?.sculpt, L?.sculpt, hero.sculpt, G?.sculpt].filter((x) => x !== undefined && x !== null));
+  const drawing = youth ? [youth.sculpt] : [animeFormOf(hero), St?.sculpt, noseShape ? { noseShape } : null, mouthShape ? { mouthShape } : null, fromLook(hero.animeStyleResolved?.brows) || null, C?.sculpt];
+  const sculpt = hero.sculpt === false ? false : resolveAnimeSculpt([...drawing, L?.sculpt, hero.sculpt, G?.sculpt].filter((x) => x !== undefined && x !== null));
   // (the chest: the anime form's body's (ANIME_FORM_BODY, its cast's pole), the cast's own words over it, its bust's
   // over the form's bust; hero-form.js heroPlan `chest`; neither, the plan's own)
   const FB = animeBodyFormed(hero) ? ANIME_FORM_BODY.chest[castHeadPole(hero)] : null, SC = St?.chest ?? null;

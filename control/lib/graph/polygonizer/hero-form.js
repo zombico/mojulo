@@ -368,8 +368,10 @@ export const HERO_BUILD_NAMES = Object.freeze(Object.keys(HERO_BUILDS));
  * the legs; laws 1 to 23 drew it as rigid parts, one bone a part, stepped past each other at every joint (the cape's
  * sawtooth, the panel broken open at the hip). Read where the page is drawn: no record, plan or recipe moves but the
  * stamp. Not the realistic form (its own physique laws 17).
+ * Laws 25 gives anime chibi and child builds and the kid look their own fitted face and hair defaults.
+ * The build, body tune and child coding are unchanged. Earlier drawings keep their original proportions.
  */
-export const HERO_LAWS_VERSION = 24;
+export const HERO_LAWS_VERSION = 25;
 /** THE ANIME FRAME (hero laws 22, the anime proportions on the structured core): the body the anime head wears, refined
  * where a fuller body read it thin or as boxes (the muscle shirt, musculature/, worn over it, takes each with it):
  *   wrist   the hand's section at the wrist and its palm's first ring deeper through the hand by this (its second by

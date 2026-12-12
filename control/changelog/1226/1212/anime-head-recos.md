@@ -53,3 +53,5 @@ Use `hair: ["bell-cut", "bandana-under"]` to wear the wrap beneath the bangs. Th
 Added seven arrangements for fitted anime cuts. High and low ponytails, twin tails and half-up falls use the existing hair wind solver. High buns, twin buns and topknots use a rolled section. Ribbons follow each gathering point. Use `hair: ['bell-cut', 'twin-tails', 'ribbon']` or append `{ arrangement: false }` to release the arrangement.
 
 Fitted hats now use the anime hero's headgear slot. Choose `baseballCap`, `backwardsCap`, `beanie` or `beret`. The crown compresses the hair and lowers high ties while worn. Removing the hat restores the original arrangement.
+
+Hero laws 25 gives new anime chibi and child builds distinct face proportions, modern eyes, fitted bangs and shorter nose profiles. The `kid` look uses the younger drawing too. Older saves keep their original faces.
