@@ -14,6 +14,9 @@ const live = directLevelScene(raw, W.seed);
 it('keeps the authored scene hook and dialogue while compiling every game level', () => {
   const g = readGameworld(W);
   expect(g.scenes['engineering-lab'].at(-1)).toEqual(live);
+  expect(JSON.stringify(lab)).not.toContain('field-cap');
+  const recovery = live.beats.findIndex(b => b.do?.[0]?.glide?.clip === 'recover');
+  expect(live.beats[recovery + 2].shot.on).toEqual(['krait']);
   expect(live.when.on).toBe('scene-end:terminal-3');
   expect(live.beats.filter((b) => b.line)).toHaveLength(7);
   expect(live.beats.some((b) => b.exchange)).toBe(false);
@@ -54,7 +57,7 @@ function run(skip) {
     when: { start: true },
     beats: [
       { do: [{ spawn: 'field-cap' }, { pin: { who: 'field-cap', target: 'krait', bone: 'head' } }] },
-      ...planExchange(spec, 11).beats,
+      ...planExchange({ ...spec, headgear: 'field-cap' }, 11).beats,
     ],
   };
   const program = sceneProgram({ scenes: [scene] });
@@ -115,7 +118,7 @@ it('keeps the full lab exit and the lift doors intact on skip', () => {
   const scene = { ...live, when: { start: true } };
   const R = buildSceneRunner(),
     program = sceneProgram({ scenes: [scene] });
-  const ids = ['hero', 'krait', 'field-cap', 'keycard', 'lift-leaf-a', 'lift-leaf-b'];
+  const ids = ['hero', 'krait', 'keycard', 'lift-leaf-a', 'lift-leaf-b'];
   const effects = new Map(
     program[0].beats.flatMap((beat, i) => {
       if (beat.kind !== 'fire') return [];
@@ -150,7 +153,7 @@ it('keeps the full lab exit and the lift doors intact on skip', () => {
         expect(world.byId.keycard.pin).toBeFalsy();
         expect(world.byId.keycard.gone).toBe(true);
         expect(world.byId.krait.gone).toBe(true);
-        return ['hero', 'field-cap', 'lift-leaf-a', 'lift-leaf-b'].map((id) => world.byId[id].transform.pos);
+        return ['hero', 'lift-leaf-a', 'lift-leaf-b'].map((id) => world.byId[id].transform.pos);
       }
     }
     throw Error('lab exit missing');
@@ -158,4 +161,17 @@ it('keeps the full lab exit and the lift doors intact on skip', () => {
   const final = play(null);
   expect(final[0].slice(0, 2)).toEqual(spec.departure[0]);
   for (const tick of [1, 300, 750, 925]) expect(play(tick)).toEqual(final);
+});
+
+it('keeps Krait’s swept blond hair in both cast grades', async () => {
+  const { readScalp } = await import('../epidermis/dermal-hair.js');
+  const { resolveHair } = await import('../polygonizer/humanoid-hair.js');
+  const cast = JSON.parse(readFileSync(new URL('../../../scripts/spikes/jericho/cast.json', import.meta.url)));
+  const krait = cast.garrison.commander.mint.spec;
+  expect(krait.headgear).toBeUndefined();
+  expect(krait.gear).toEqual({});
+  expect(resolveHair(krait.hair).style).toBe('windswept');
+  expect(krait.face.scalp.style).toBe(krait.hair.style);
+  expect(readScalp(krait.face.scalp).type).toBe('wavy');
+  expect(krait.skin.hairColour).toBe(krait.palette.Hair);
 });

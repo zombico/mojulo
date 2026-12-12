@@ -240,14 +240,13 @@ Run `node scripts/drama-preview.mjs study --still` from control for a contact co
 
 ### Direct a contested handoff in a game
 
-Place one `exchange` beat inside `levels[id].scenes[].beats` in a gameworld recipe. Steel Serpents uses this in Hidden Jericho's engineering lab after the last terminal. The cast order is giver, then taker. The prop and optional headgear are separate named bodies. Before the exchange, bring the actors to opposite marks facing each other and pin the headgear to the taker's head. The Steel Serpents recipe shows the entrance, dialogue and exit around this beat.
+Place one `exchange` beat inside `levels[id].scenes[].beats` in a gameworld recipe. Steel Serpents uses this in Hidden Jericho's engineering lab after the last terminal. The cast order is giver, then taker. The prop and optional headgear are separate named bodies. Before the exchange, bring the actors to opposite marks facing each other and, if using headgear, pin it to the taker's head. The Steel Serpents recipe shows the entrance, dialogue and exit around this beat.
 
 ```json
 {
   "exchange": {
     "cast": ["hero", "krait"],
     "prop": "keycard",
-    "headgear": "field-cap",
     "centre": [102.7, 51.1],
     "heading": 90,
     "departure": [[100, 52.2], [94.2, 53.9]],
@@ -257,7 +256,7 @@ Place one `exchange` beat inside `levels[id].scenes[].beats` in a gameworld reci
 }
 ```
 
-Use world metres on a flat set with clear sight lines. Heading in degrees points from the card toward the giver. Allow about two metres on either side of the card for the starting marks. Duration controls the reach through recovery (2.6–6 seconds). The slide, hesitation, separation and reveal have their own timing. The card follows the taker's left hand until its next glide, spawn or exit. The dropped headgear remains on set. A skip lands the final positions and prop state.
+Use world metres on a flat set with clear sight lines. Heading in degrees points from the card toward the giver. Allow about two metres on either side of the card for the starting marks. Duration controls the reach through recovery (2.6–6 seconds). The slide, hesitation, separation and reveal have their own timing. The card follows the taker's left hand until its next glide, spawn or exit. If you supply `headgear`, the dropped accessory remains on set. Without it, the camera catches the taker's reaction during recovery. A skip lands the final positions and prop state.
 
 Choose `suspense` for a longer hesitation, `impact` for a second contact angle, or `espionage` for a measured exchange. Set an integer `seed` to lock the coverage, otherwise the level or world supplies it. Check camera clearance in the final room. These are authored paths and joint attachments on Mojulo's rigged heroes. There is no contact physics or automatic set clearance.
 

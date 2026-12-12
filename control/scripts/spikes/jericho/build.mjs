@@ -27,6 +27,7 @@
  */
 import { registerMojuloLoader } from '../../register-loader.mjs';
 import fs from 'node:fs';
+import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
@@ -80,12 +81,14 @@ const castRefs = (() => {
   const memo = path.join(process.env.MOJULO_DATA_DIR, 'jericho-cast.json'), local = fs.existsSync(memo) ? JSON.parse(fs.readFileSync(memo, 'utf8')) : {};
   const sure = (role, E) => {
     if (E.ref && has(E.ref)) return E.ref;
-    if (local[role] && has(local[role])) return local[role];
+    // Recipe-only cast members have no stable sketch ref. Invalidate their cached look when the mint changes.
+    const key = E.ref ? role : role + '-' + createHash('sha256').update(JSON.stringify(E.mint)).digest('hex');
+    if (local[key] && has(local[key])) return local[key];
     console.log(`jericho: cast ${role} (${E.ref}) is not in ${process.env.SQLITE_PATH}: made again from its words`);
     const r = spawnSync(process.execPath, [path.join(here, '../../mcp-stdio.mjs'), 'call', 'create_character', '--json', JSON.stringify(E.mint)], { cwd: path.join(here, '../../..'), env: process.env, encoding: 'utf8', maxBuffer: 1 << 28 });
     const ref = (r.stdout ?? '').match(/"ref":\s*"([^"]+)"/)?.[1];
     if (!ref) throw new Error(`jericho: the cast's ${role} could not be made again: ${(r.stderr || r.stdout || '').slice(0, 400)}`);
-    local[role] = ref; fs.writeFileSync(memo, JSON.stringify(local, null, 2) + '\n');
+    local[key] = ref; fs.writeFileSync(memo, JSON.stringify(local, null, 2) + '\n');
     return ref;
   };
   return { hero: sure('hero', CAST.hero), garrison: Object.fromEntries(Object.entries(CAST.garrison ?? {}).map(([k, E]) => [k, sure(k, E)])) };

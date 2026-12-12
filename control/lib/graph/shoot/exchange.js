@@ -125,8 +125,15 @@ export function planExchange(spec, worldSeed = 0) {
   );
   wait(roll);
   if (headgear) lens(1.9, -1, 0.36, [headgear], 0.02);
+
   act(travel(giver, pt(0.22, -1.35), recover, 'recover'), travel(taker, pt(-0.22, 1.35), recover, 'recover'));
-  wait(recover);
+  if (!headgear) {
+    // Hold the crossing until the taker's head clears the bottom of the close-up.
+    const rise = r(recover * 0.29);
+    wait(rise);
+    lens(0.79, 0.12, 1.52, [taker], 1.42);
+    wait(r(recover - rise));
+  } else wait(recover);
   mark('separation');
   // Anchor the departing two-shot. A camera orbiting the widening pair can back through a wall.
   const [left, right] = departure;
@@ -147,7 +154,7 @@ export function planExchange(spec, worldSeed = 0) {
   mark('reveal');
   shot('close', [prop], { lookH: 0, far: 1.1, yaw: r(face + 180) });
   wait(0.74);
-  shot('close', [taker], { side: 1, far: 1.2, move: 'push' });
+  shot('close', [taker], { side: 1, far: 1, lookH: 1.5, move: 'push' });
   wait(0.85);
   return { beats, cues, seconds: clock, treatment, seed, arc };
 }

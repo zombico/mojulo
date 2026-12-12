@@ -2379,22 +2379,6 @@
               2.6
             ],
             "colour": "#5b6570"
-          },
-          {
-            "id": "field-cap",
-            "at": [
-              -9.3,
-              18.5
-            ],
-            "size": [
-              0.34,
-              0.37,
-              0.19
-            ],
-            "colour": "#424e58",
-            "z": 0.12,
-            "hidden": true,
-            "detail": "helmet"
           }
         ]
       },
@@ -2489,20 +2473,6 @@
             "start": true
           },
           "beats": [
-            {
-              "do": [
-                {
-                  "spawn": "field-cap"
-                },
-                {
-                  "pin": {
-                    "who": "field-cap",
-                    "target": "krait",
-                    "bone": "head"
-                  }
-                }
-              ]
-            },
             {
               "shot": {
                 "frame": "close",
@@ -2614,20 +2584,6 @@
                 },
                 {
                   "vanish": "backup-2"
-                }
-              ]
-            },
-            {
-              "do": [
-                {
-                  "spawn": "field-cap"
-                },
-                {
-                  "pin": {
-                    "who": "field-cap",
-                    "target": "krait",
-                    "bone": "head"
-                  }
                 }
               ]
             },
@@ -2816,7 +2772,6 @@
                   "krait"
                 ],
                 "prop": "keycard",
-                "headgear": "field-cap",
                 "centre": [
                   102.7,
                   51.1

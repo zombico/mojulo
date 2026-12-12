@@ -68,6 +68,7 @@ export const HAIR_LIBRARY = Object.freeze({
   quiff: { collection: 'male', base: 'cap', controls: ['volume', 'fringe', 'part', ...FORM, 'definition'], low: CAP, lifts: LIFTS, form: 'triangle', quiff: 0.030, note: 'the front swept up' },
   swept: { collection: 'male', base: 'cap', controls: ['volume', 'length', ...FORM, 'definition'], low: CAP, lifts: LIFTS, legacy: true, form: 'square', sweptFringe: true, channels: 0.004, note: 'swept back, the fringe to one side' },
   curtains: { collection: 'male', base: 'fall', controls: ['volume', 'length', 'part', 'definition'], low: CAP, lifts: LIFTS, part: true, fall: { drop: 0.06, frontGap: 5, front: 0.15, open: true }, note: 'a short fall parted at the middle' },
+  windswept: { collection: 'male', base: 'locks', controls: ['volume', 'length', 'part', 'wave', 'definition', 'lockWidth', 'taper'], low: [6.2, 6.2, 6.2, 6.2, 6.25, 5.9, 3.5, 1.7, 1.2], lifts: [-0.014, 0.009, 0.019, 0.022], parted: true, partOffset: 1, quiff: 0.021, ridges: 0.004, locks: { kind: 'sweep' }, note: 'a lifted off-centre wave with swept layers to the nape' },
   // ── the female collection: caps, falls, tails, the anime bob ──
   animeBob: { collection: 'female', base: 'locks', controls: ['volume', 'length', 'fringe', 'lockWidth', 'taper', 'bend', 'asymmetry', 'part', 'definition'], low: CAP, lifts: [-0.014, 0.005, 0.010, 0.012], parted: true, locks: { kind: 'bob' }, note: 'anime layered bob: pointed bangs, locks falling to the jaw' },
   pixie: { collection: 'female', base: 'cap', controls: ['volume', 'fringe', 'part', 'definition'], low: [5.9, 5.9, 6.0, 6.1, 6.2, 5.6, 3.2, 3.6, 3.4], lifts: [-0.014, 0.007, 0.014, 0.016], parted: true, partOffset: 1, sweptFringe: true, note: 'short, an asymmetric fringe, low sides' },
@@ -394,6 +395,32 @@ function buildLocks(carrier, style, c, anchors) {
     meshes[name] = flip ? { ...m, points: Object.fromEntries(Object.entries(m.points).map(([k, p]) => [k, mirrorX(p)])), faces: m.faces.map((f) => [...f].reverse()) } : m;
   };
   const browZ = anchors.glabella[2] + 0.003, chinZ = anchors.menton[2], eyeZ = anchors.eyeR[2];
+  if (K.kind === 'sweep') {
+    // A raised part fans out across the temples. The two outside tips curl down beside the brow.
+    for (let i = 0; i < 7; i++) {
+      const sign = i < 4 ? -1 : 1, side = sign < 0 ? 'L' : 'R';
+      const u = Math.abs(i - 3) / 3;
+      const root = at(6.65, u * 2.3, side, 0.006).p;
+      const mid = at(6.85, 1 + 3.6 * u, side, 0.036 * c.volume).p;
+      const end = at(6.3 - u * 1.3, 2.9 + u * 2.4, side, 0.025).p;
+      root[0] += 0.02 * c.part;
+      mid[2] += 0.02 * (1 - u) * c.wave;
+      end[2] -= (i === 0 || i === 6 ? 0.025 : 0.006) * c.wave;
+      lock('hairLock' + i, root, mid, end, 0.022, 0.011, side);
+    }
+    // Overlapping blades retreat behind the ear. Longer back sections break up the collar line.
+    for (let i = 0; i < 13; i++) {
+      const side = i < 6 ? 'L' : 'R', u = 1 - Math.abs(i - 6) / 6;
+      const t = 4.8 + u * (MID - 4.8);
+      const root = at(6.9, t, side, 0.006).p;
+      const mid = at(4.9, t, side, 0.039 * c.volume).p;
+      const tip = at(3.9, t + 0.6, side, 0.025).p;
+      tip[1] -= 0.023 * c.wave;
+      tip[2] -= (0.025 + 0.092 * u + (i % 2) * 0.023) * c.length;
+      lock('hairLock' + (7 + i), root, mid, tip, 0.023, 0.013, side);
+    }
+    return meshes;
+  }
   // the bangs: seven, fanned across the front, tips down toward the brow and forward of the forehead
   for (let i = 0; i < 7; i++) {
     const o = i - 3, t = Math.abs(o) * 1.1, side = o < 0 ? 'L' : 'R', sign = side === 'R' ? 1 : -1;
