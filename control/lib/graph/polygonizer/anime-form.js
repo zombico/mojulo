@@ -721,7 +721,9 @@ export function buildAnime(r, options = {}) {
   const burns = [];
   if (options.sideburnPatch) {
     parts.burn = [];
-    const earY = S?.ear ? fy(-0.24) + S.ear.lift : fy(-0.24), yBot = earY - 0.19, I = 6, J = 12;
+    // End the sideburn at the ear on a clipped cut. Longer cuts keep the cheek point.
+    const trim = short ? (HF?.hairline?.fit ?? 0) * clamp((1 - h.length) / 0.2) : 0;
+    const earY = S?.ear ? fy(-0.24) + S.ear.lift : fy(-0.24), yBot = earY - 0.19 + trim * 0.23, I = 6, J = 12;
     // its top edge follows the scalp's bottom (the cap's hairline at each column's azimuth) and tucks under it, so no skin
     // shows between the hair and the patch
     const top = (u) => { const q = surface(u, 0.2), a = dmath.atan2(q[0], -(q[2] - 0.07)); return capPoint(a, 0.94)[1] + 0.02; };
@@ -735,14 +737,29 @@ export function buildAnime(r, options = {}) {
       burns.push({ side, start, count: parts.burn.length - start });
     }
   }
+  // Follow the forehead on the falling fringe only. Both solid locks and
+  // joined sections read the same fitted guide before tessellation.
+  const fringeFit = FIT && !hime && !HF?.sweepBack && !HF?.spikes ? HF?.hairline?.fit ?? 0 : 0;
+  // Ease the sides of each ridge out from a narrow buried root.
+  const rootWidth = (t, follow) => 1 - follow * 0.78 * (1 - clamp(t / 0.45)) ** 2;
   function lock(name, root, control, tip, width, normal, taperK = h.taper, thick = 1, cut = false, ringsBase = PLAY ? 7 : 14, seated = false) {
     if (SH_REPLACED(name)) return;   // the shapes took this clump group over
     const edit = r.locks?.[name]; if (edit) { control = add(control, [edit.cx, edit.cy, edit.cz]); tip = add(tip, [edit.tx, edit.ty, edit.tz]); }
-    if (FIT && !cut) tip = FIT.drape(tip, 0.006);
+    const follow = name.startsWith('fringe-') ? fringeFit : 0;
+    // The short cheek accent shares the turn from forehead to temple.
+    if (short && fringeFit && name.endsWith('-temple-4')) {
+      control = FIT.drape(control, 0.045, fringeFit);
+      tip = FIT.drape(tip, 0.012, fringeFit);
+    }
+    if (follow) {
+      root = FIT.drape(add(root, [0, -0.068 * follow, 0]), -0.052, follow);
+      control = FIT.drape(control, 0.028, follow);
+    }
+    if (FIT && !cut) tip = FIT.drape(tip, 0.006, follow);
     if (FORMS?.members.has(name)) { FORMS.curves[name] = { root, control, tip, width, normal, taperK }; return; }   // (a member is never a thick clump)   // a section's member: skinned below
     const start = parts.hair.length; const rings = [], N = ringsOf(name, root, ringsBase), S = PLAY && !SEC ? 6 : 8;
     if (SPINE_LINES) SPINE_LINES.set(name, { line: Array.from({ length: N + 1 }, (_, j) => { const t = j / N; return add(add(mul(root, (1 - t) ** 2), mul(control, 2 * (1 - t) * t)), mul(tip, t * t)); }), depart: seated ? 0.55 : 0, seated });
-    for (let j = 0; j < N; j++) { const t = j / N; let center = add(add(mul(root, (1 - t) ** 2), mul(control, 2 * (1 - t) * t)), mul(tip, t * t)); const tangent = unit(add(mul(sub(control, root), 1 - t), mul(sub(tip, control), t))), across = unit(cross(tangent, normal)), thickDir = unit(cross(across, tangent)), taper = dmath.pow(Math.max(0.001, 1 - t), 0.60 * taperK) * (1 + 0.25 * dmath.sin(t * Math.PI)), w = width * h.clump * taper, th = (PINCH && !cut ? 0.040 * h.thickness * taper * PINCH(t) : 0.040 * h.thickness * taper) * thick; if (FIT && !cut) center = FIT.drape(center, SINK ? (th + 0.012 + w * w / 1.6) * SINK(t) : th + 0.012 + w * w / 1.6); rings.push(Array.from({ length: S }, (_, i) => { const a = i / S * 2 * Math.PI, q = SEC && !cut ? add(center, add(mul(across, SEC[i][0] * w), mul(thickDir, SEC[i][1] * th))) : add(center, add(mul(across, dmath.cos(a) * w), mul(thickDir, dmath.sin(a) * th))); return FIT && j > 0 && !cut ? FIT.drape(q, 0.004) : q; })); }
+    for (let j = 0; j < N; j++) { const t = j / N; let center = add(add(mul(root, (1 - t) ** 2), mul(control, 2 * (1 - t) * t)), mul(tip, t * t)); const tangent = unit(add(mul(sub(control, root), 1 - t), mul(sub(tip, control), t))), across = unit(cross(tangent, normal)), thickDir = unit(cross(across, tangent)), taper = dmath.pow(Math.max(0.001, 1 - t), 0.60 * taperK) * (1 + 0.25 * dmath.sin(t * Math.PI)), w = width * h.clump * taper * rootWidth(t, follow), th = (PINCH && !cut ? 0.040 * h.thickness * taper * PINCH(t) : 0.040 * h.thickness * taper) * thick; if (FIT && !cut) center = FIT.drape(center, SINK ? (th + 0.012 + w * w / 1.6) * SINK(t) : th + 0.012 + w * w / 1.6); rings.push(Array.from({ length: S }, (_, i) => { const a = i / S * 2 * Math.PI, q = SEC && !cut ? add(center, add(mul(across, SEC[i][0] * w), mul(thickDir, SEC[i][1] * th))) : add(center, add(mul(across, dmath.cos(a) * w), mul(thickDir, dmath.sin(a) * th))); return FIT && j > 0 && !cut ? FIT.drape(q, 0.004) : q; })); }
     // Remember the spine of the outward roof by triangle corner. Its
     // coordinates may change in the wind pass, but its indices do not.
     const crest = HF?.fineLocks && softLocks && SEC ? [] : null;
@@ -1151,10 +1168,11 @@ export function buildAnime(r, options = {}) {
   // mojulo: the consolidated sections, skinned across their members' curves
   if (FORMS) for (const g of FORMS.groups) {
     const members = g.members.map((n) => FORMS.curves[n]).filter(Boolean); if (members.length < 2) continue;
+    const follow = g.name.startsWith('formFringe') ? fringeFit : 0;
     const curveAt = (m, t) => {
       const c0 = add(add(mul(m.root, (1 - t) ** 2), mul(m.control, 2 * (1 - t) * t)), mul(m.tip, t * t)), tangent = unit(add(mul(sub(m.control, m.root), 1 - t), mul(sub(m.tip, m.control), t)));
       const across = unit(cross(tangent, m.normal)), thickDir = unit(cross(across, tangent)), taper = dmath.pow(Math.max(0.001, 1 - t), 0.60 * m.taperK) * (1 + 0.25 * dmath.sin(t * Math.PI));
-      const w = m.width * h.clump * taper, th = PINCH ? 0.040 * h.thickness * taper * PINCH(t) : 0.040 * h.thickness * taper;
+      const w = m.width * h.clump * taper * rootWidth(t, follow), th = PINCH ? 0.040 * h.thickness * taper * PINCH(t) : 0.040 * h.thickness * taper;
       return { center: FIT ? FIT.drape(c0, SINK ? (th + 0.012 + w * w / 1.6) * SINK(t) : th + 0.012 + w * w / 1.6) : c0, across, thickDir, w, th };
     };
     const k = members.length, half = (i, j) => curveAt(members[i], 0.5), side = (i, j) => (dot(half(i).across, sub(half(j).center, half(i).center)) > 0 ? -1 : 1);
@@ -1457,15 +1475,16 @@ function hairFit(surface, f, h, HF = null) {
     if (p[1] < 0.95) return p; const d = sub(p, DOME.c), r = dmath.hypot(...d), need = DOME.radius(d) + (HL ? HL.crown : 0) + margin;
     return r >= need ? p : add(DOME.c, mul(d, need / Math.max(r, 1e-9)));
   };
-  // a point inside the head (or within `margin` of it) is pushed out along its section's radius (by the lift too, when on)
-  const drape = (p, margin) => {
+  // Always push an inside point out. Fitted guides also pull an outside
+  // point back toward the same section, retaining its height and azimuth.
+  const drape = (p, margin, follow = 0) => {
     if (DOME) p = domed(p, margin);
     const Y = p[1]; if (Y > TOP || Y < -1.0) return p;
     const y = Y >= -0.2 ? Y : Math.max(-1.0, -0.2 + (Y + 0.2) / f.lower);
     const k0 = Math.floor(y * 200), u = y * 200 - k0, A = sectionAtKey(k0), B = sectionAtKey(k0 + 1), zc = A.zc + (B.zc - A.zc) * u;
     const dz = p[2] - zc, r = dmath.hypot(p[0], dz), phi = dmath.atan2(p[0], dz), need = HL ? radiusAt(A, phi) + (radiusAt(B, phi) - radiusAt(A, phi)) * u + margin + liftAt(dmath.atan2(p[0], -dz), (TOP - Y) / (TOP - bottom(dmath.atan2(p[0], -dz)))) : radiusAt(A, phi) + (radiusAt(B, phi) - radiusAt(A, phi)) * u + margin;
-    if (r >= need) return p;
-    const k = need / Math.max(r, 1e-9); return [p[0] * k, Y, zc + dz * k];
+    if (r >= need && !follow) return p;
+    const k = (r > need ? mix(r, need, follow) : need) / Math.max(r, 1e-9); return [p[0] * k, Y, zc + dz * k];
   };
   return { cap, crown, drape };
 }
@@ -1569,7 +1588,7 @@ export function hairFormOf(hairForm) {
     if (v === undefined || v === null || v === false) continue;
     if (k in HAIR_FORM_NEUTRAL && v === HAIR_FORM_NEUTRAL[k]) continue;
     if (k === 'sweepBack' || k === 'sweepSides' || k === 'flip' || k === 'sideTail' || k === 'spikes' || k === 'sideburns') { v = typeof v === 'number' ? { amount: v } : v; if (!v.amount && k !== 'sideburns') continue; if (k === 'sideburns' && (v.amount === 0 || v.length === 0)) continue; }
-    if (k === 'hairline' && !v.split && (v.front === undefined || v.front === 0.53)) continue;
+    if (k === 'hairline' && !v.split && !v.fit && (v.front === undefined || v.front === 0.53)) continue;
     out[k] = v;
   }
   return Object.keys(out).length ? out : null;

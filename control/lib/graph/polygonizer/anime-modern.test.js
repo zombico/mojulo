@@ -16,6 +16,34 @@ function character(cast, animeStyle = 'modern-anime', look = null) {
 }
 
 describe('modern-anime', () => {
+  it('fits falling bangs without changing the face or the zero-fit cut', () => {
+    expect(validateAnimeHair({ hairline: { fit: 1 } })).toEqual([]);
+    for (const fit of [-0.1, 1.1, 'high']) expect(validateAnimeHair({ hairline: { fit } })).toHaveLength(1);
+    const hero = character('male', 'modern-anime', 'lead');
+    const eff = animeHeroEffective(hero);
+    const draw = hairline => animeHead({ ...eff, preset: heroHeadPole(hero), grade: 'play', hair: { ...eff.hair, hairline } }).parts;
+    const { fit, ...old } = eff.hair.hairline;
+    expect(fit).toBe(1);
+    const base = draw(old), fitted = draw(eff.hair.hairline);
+    expect(draw({ ...old, fit: 0 }).hairFringe1).toEqual(base.hairFringe1);
+    expect(fitted.hairFringe1.offsets).not.toEqual(base.hairFringe1.offsets);
+    expect(fitted.face.offsets).toEqual(base.face.offsets);
+  }, 30000);
+
+  for (const hair of ['crew-cut', 'textured-crop', 'ivy-league', 'undercut']) it(hair + ' fits the short family at both budgets', () => {
+    const hero = { ...character('male', 'modern-anime', 'lead'), hair };
+    const eff = animeHeroEffective(hero);
+    expect(validateAnimeHair(eff.hair)).toEqual([]);
+    expect(eff.hair.style).toBe('short');
+    expect(eff.hair.shapes).toBeUndefined();
+    for (const grade of ['play', undefined]) {
+      const head = animeHead({ ...eff, preset: heroHeadPole(hero), grade });
+      expect(head.parts.hairTempleR4).toBeUndefined();
+      expect(animeFaceZoneWarnings(head.hairCoverage, eff.hair)).toEqual([]);
+      expect(Object.values(auditLayered(compileLayered(head))).every(r => r.pass)).toBe(true);
+    }
+  }, 30000);
+
   it('accepts a split alone and preserves the unsplit cut at zero', () => {
     expect(validateAnimeHair({ hairline: { split: 0.7 } })).toEqual([]);
     for (const split of [-0.1, 1.1, 'deep']) expect(validateAnimeHair({ hairline: { split } })).toHaveLength(1);

@@ -233,3 +233,18 @@ The four accent modifiers above remain explicit tools for hand-built combination
 Try `hair: { hairline: { split: 0.8 }, part: -0.1, veil: 0.4 }`. The sign of `part` chooses which bank carries the middle lock. A positive `split` opens two sections on long and bob cuts. Increasing it toward 1 fans the guides farther apart at the brow. Zero keeps the original construction. Explicit `fringeGroups` still determine section membership. Blunt hime cuts, swept-back fringes and short spike forms keep their own construction.
 
 Use length and sweep to place a point over one brow or iris. The existing `veil` allowance only affects coverage warnings. Check both turns as well as the front, keeping the opposite eye and the centre of the face readable.
+
+### Fitting the front and choosing short hair
+
+New fitted cast cuts use `hairline.fit: 1`. The falling fringe follows the horizontal sections of the head at its roots, bends and tips. The ridge narrows where it emerges from the cap. The short family's cheek accent follows the same surface around the temple. Values between 0 and 1 blend the guide projection. Zero or omission in a stored recipe preserves the previous outward-only clearance. A lower fit lets a hand-drawn lock stand farther off the forehead. Swept-back, spike and blunt hime guides keep their original construction.
+
+Select a cut with `{ head: 'anime', animeStyle: 'modern-anime', look: 'lead', hair: 'textured-crop' }`. All four words use the fitted short family, clear the ears and shorten the sideburn patch. The cut is independent of the cast.
+
+| Hair word | Main feature |
+| --- | --- |
+| `crew-cut` | High cropped edge, compact crown |
+| `textured-crop` | Broken fringe and short raised points |
+| `ivy-league` | Open side part and diagonal front |
+| `undercut` | High asymmetric crown and one longer bang |
+
+Use `hair: ['ivy-league', { hairline: { fit: 0.65 } }]` to loosen the front. Check the profile and both three-quarter views after changing a low bang.

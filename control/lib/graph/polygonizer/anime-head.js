@@ -103,9 +103,38 @@ export const ANIME_HAIR = ratioControls({
   ranges: { ...rangesOf(ANIME_HAIR_DEFS), ahoge: [0, 1.5], strands: [0, 1] },
   offsets: ['sweep', 'part', 'ahoge', 'strands'],
 });
+// The close cuts share a clipped nape and clear the ear. Move the existing
+// tips so the short family keeps its lock names, wind and per-lock edits.
+function closeCut(front, fringe, trim, controls) {
+  const locks = {};
+  for (const side of ['left', 'right']) for (let j = 0; j < 3; j++)
+    locks[side + '-temple-' + j] = { ty: trim + j * 0.05, tz: j ? 0.13 : 0.02, cy: 0.17,
+      cx: side === 'left' ? 0.15 : -0.15, tx: side === 'left' ? 0.13 : -0.13 };
+  for (let i = 0; i < 11; i++) locks['back-' + (i + 1)] = {
+    ty: trim * 0.65 - 0.12 * (1 - Math.abs(i - 5) / 5), tz: -0.13, cz: -0.13, tx: (i - 5) * 0.03, cx: (i - 5) * 0.025,
+  };
+  return { style: 'short', length: 0.8, fringe, fineLocks: 'sparse', crownAccents: 'none',
+    lift: { crown: 0.065, temple: 0.034, fringe: 0.012, nape: 0.03 },
+    hairline: { front, fit: 1 },
+    ...controls, locks: { ...locks, ...controls.locks } };
+}
+
 /** HAIR TRAITS (hero-looks): controls and, where the word is a direction, clump LOCK edits (studio construction units).
  * Words disjoint from the family names. `messy` is authored, not dice: five clumps, fixed offsets. */
 export const ANIME_HAIR_MOVES = Object.freeze({
+  'crew-cut': { note: 'a close cap and high cropped hairline with clear temples',
+    hair: closeCut(0.72, 0.75, 0.24, { thickness: 0.7, clump: 0.94, fringeNotch: 1,
+      locks: Object.fromEntries([0.09, 0.13, 0.29, 0.17, 0.26, 0.11, 0.09].map((ty, i) => ['fringe-' + (i + 1), { ty }])) }) },
+  'textured-crop': { note: 'short forward points with a broken edge and a small raised crown',
+    hair: closeCut(0.66, 0.81, 0.19, { crownAccents: 'grow', taper: 1.26, clump: 1.1,
+      locks: { 'fringe-3': { ty: 0.14 }, 'fringe-5': { ty: 0.10 }, 'crown--1-2': { ty: -0.045, cy: 0.035 } } }) },
+  'ivy-league': { note: 'a short side part combed diagonally across the forehead',
+    hair: closeCut(0.71, 0.89, 0.20, { part: -0.17, sweep: 0.29, hairline: { front: 0.71, fit: 1, split: 0.93 },
+      locks: { 'fringe-3': { ty: 0.19, tx: -0.08 }, 'fringe-4': { ty: 0.02, tx: 0.12 }, 'fringe-5': { ty: 0.05, tx: 0.11 } } }) },
+  'undercut': { note: 'cropped sides under a high asymmetric top and a single falling point',
+    hair: closeCut(0.75, 1.02, 0.25, { crownAccents: 'grow', part: 0.17, sweep: -0.26, hairline: { front: 0.75, fit: 1, split: 0.8 },
+      lift: { crown: 0.17, temple: 0.03, fringe: 0.018, nape: 0.03 },
+      locks: { 'fringe-3': { ty: -0.045, tx: -0.08 }, 'fringe-5': { ty: 0.22 }, 'crown--1-1': { tx: -0.075, cy: 0.12, ty: 0.035 } } }) },
   // Crown modifiers keep the underlying cut, including its fringe and ears.
   // A fixed focal lock, supporting masses and shorter echoes define the outline.
   'flare-crown': { note: 'a high diagonal crest of broad tapered spikes, with a lower counter-sweep', hair: { fineLocks: true, shapes: { replace: [], carrots: [
@@ -484,7 +513,7 @@ function hairFormErrors(entry, at) {
       })) errs.push(`${at}.${k}: an amount in [0, 1], { ${(k === 'sweepBack' ? SWEEP_BACK_KEYS : SWEEP_SIDES_KEYS).join(', ')} }, or false`);
       else if (!('amount' in v)) errs.push(`${at}.${k}: needs its amount (0 … 1)`);
     }
-    else if (k === 'hairline') { if (!fields(k, v, ['front', 'split'], (f, x) => num('hairline.' + f, x, f === 'front' ? 0.3 : 0, 1))) errs.push(`${at}.hairline: { front?, split? } (height 0.3–1, split 0–1), or false`); else if (!('front' in v || 'split' in v)) errs.push(`${at}.hairline: needs front or split`); }
+    else if (k === 'hairline') { if (!fields(k, v, ['front', 'split', 'fit'], (f, x) => num('hairline.' + f, x, f === 'front' ? 0.3 : 0, 1))) errs.push(`${at}.hairline: { front?, split?, fit? } (height 0.3–1, split and fit 0–1), or false`); else if (!('front' in v || 'split' in v || 'fit' in v)) errs.push(`${at}.hairline: needs front, split or fit`); }
     else if (k === 'fringeGroups') {
       const ok = Array.isArray(v) && v.length >= 1 && v.length <= 7 && v.every((g) => Array.isArray(g) && g.length >= 2 && g.every((n, i) => Number.isInteger(n) && n >= 1 && n <= 7 && (i === 0 || n === g[i - 1] + 1)));
       if (!ok) errs.push(`${at}.fringeGroups: a list of bang sections, each two or more neighbouring fringe clumps in order (e.g. [[1, 2, 3, 4, 5], [5, 6, 7]]), or false`);
@@ -579,7 +608,7 @@ export function animeHairForm(H) {
   if (on('crownAccents') && H.crownAccents !== 'grow') out.crown = H.crownAccents;
   for (const k of ['sweepBack', 'sweepSides', 'flip', 'spikes', 'sideTail']) if (on(k)) { const v = finite(H[k]) ? { amount: H[k] } : H[k]; if (v.amount) out[k] = v; }
   if (out.lift) out.dome = true;
-  if (on('hairline')) out.hairline = { front: H.hairline.front ?? 0.53, ...(H.hairline.split ? { split: H.hairline.split } : {}) };
+  if (on('hairline')) out.hairline = { front: H.hairline.front ?? 0.53, ...(H.hairline.fit ? { fit: H.hairline.fit } : {}), ...(H.hairline.split ? { split: H.hairline.split } : {}) };
   if (on('fringeGroups')) out.fringeGroups = H.fringeGroups;
   if (on('backNotch')) out.backNotch = H.backNotch;
   if (on('fringeNotch')) out.fringeNotch = H.fringeNotch;
