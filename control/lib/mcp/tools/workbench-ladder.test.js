@@ -1,7 +1,6 @@
 // The workbench ladder: the workbench card opens at what a first plain object needs (the spec, the quick start, the
 // lathes, extrudes and sweeps, assembly, materials and the candlestick) with a menu of its deeper families, and
-// `get_solid_vocab` reads one on request (a bookcase reads the base and `furniture`). The text moved; none was
-// rewritten. The loader and the read contract are scad-ladder.test.js's; this holds the workbench card to them.
+// `get_solid_vocab` reads one on request (a bookcase reads the base and `furniture`). The body is pinned across intentional editorial changes. The loader and the read contract are scad-ladder.test.js's; this holds the workbench card to them.
 
 process.env.SQLITE_PATH = ':memory:';
 process.env.MOJULO_SEMANTIC_INDEX_DISABLED = '1';
@@ -22,12 +21,13 @@ const SECTION_CAP = 8_000;
 const MARK = /^<!-- (section: .*|\/section) -->$/;
 
 describe('the workbench card', () => {
-  it('moved its text and rewrote none: the body is the card as it was before the marks', () => {
+  it('keeps the pinned card body when section markers are stripped', () => {
     // The pre-ladder card (76,695 bytes after its frontmatter). An intended edit to the card's text re-pins this.
     // 76_695 at the ladder; 76_972 with the furniture-fittings merge (the stagger and lone-cam dowel lines, in `furniture`);
     // 77_434 with the solid ladder's `ask` paragraph under Spec shape; 77_821 with a frame's `teardown` (the spec line
     // and its sentence after `explode` in `frames`); 77_685 with the retired Godot runtime's crystal-rig sentence cut (`light`).
-    expect(bytes(card.body)).toBe(77_685);
+    // The hard-surface option fragment now lives in `finishes`, not among the base worked examples.
+    expect(bytes(card.body)).toBe(78_860);
     expect(createHash('sha256').update(card.body).digest('hex').slice(0, 16)).toBe(BODY_SHA);
     // and the marks are the only lines the file adds
     const raw = readFileSync(join(process.cwd(), 'lib/graph/solid-vocab/workbench.md'), 'utf8');
@@ -172,4 +172,4 @@ describe('the worked examples', () => {
 
 // sha256 of the card's body: '8967727614d0f567' at the ladder (git show HEAD:…/workbench.md before it); re-pinned on
 // merging 1006-furniture-collisions, whose furniture-section edits are the only change. Re-pin only on a deliberate text edit.
-const BODY_SHA = '75b4b55095538c25';
+const BODY_SHA = 'c8f462b511997094';

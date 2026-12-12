@@ -543,12 +543,20 @@ cuts:   [{ id: 'bolts', from: 'flange', subtract: ['bore', 'b1', 'b2'], cells: 9
 
 ## Materials, units, framing
 
-For a product study, give the monomers render groups (e.g. `group: "case"` on an extrude)
-and put this optional setting in the workbench **spec**:
+> **DCC handoff caveat.** `material` presets bake a shading response (ambient /
+> diffuse / specular / opacity) INTO the exported vertex colours, because the
+> runtime is unlit. Re-lighting that mesh in Blender or another DCC therefore
+> DOUBLE-SHADES it — a `glass` drum exports as a dark navy band rather than a
+> pale one, and no amount of scene lighting recovers it. If the destination is
+> a lit external render, use a plain `tint` and let the DCC supply the response.
+> Verified by A/B: identical geometry and lighting, `material:'glass'` removed,
+> dark navy → bright pale.
 
-```json
-{"hardSurface":{"shot":"studio","finishes":{"case":"enamel","knob":"brushed","feet":"rubber"}}}
-```
+
+- `material` (any monomer) — a named finish, a `'#hex'` (satin-tinted), or `{ preset, ...overrides }`. Named rows: gold / steel / chrome / bronze / silver / copper / gunmetal (metals — live specular in /world, real PBR metallic in the model export) · matte / plaster / stone / wood / rubber / plastic / satin (soft) · glass / neon / cel (stylized). Plain words resolve to a row (ceramic / porcelain / glazed → satin, iron → gunmetal, aluminium → steel, brass → bronze, marble / concrete → stone, clay → plaster, fabric / cloth / paper → matte, leather → rubber); anything else is rejected at mint.
+<!-- section: finishes | Metal surfaces and toon | a part that must read as real metal (metal, finish, toolpath, oxide film, Damascus pattern-welding), cel shading with ink outlines, and studio lighting and group finishes for static hard-surface parts -->
+For a product study, give the monomers render groups (e.g. `group: "case"` on an extrude)
+and put this optional setting in the workbench **spec**: `{"hardSurface":{"shot":"studio","finishes":{"case":"enamel","knob":"brushed","feet":"rubber"}}}`
 
 - `shot`: `studio` (key + fill), `grazing` (low side light for edges) or `overcast` (soft contrast).
   These light the whole object and add baked contact occlusion to World/GLB, not to unshaded exports.
@@ -561,18 +569,6 @@ and put this optional setting in the workbench **spec**:
   Omit either setting to keep its usual behaviour. For a targeted change, patch `/hardSurface/shot`
   or `/hardSurface/finishes/knob` on the same recipe.
 
-> **DCC handoff caveat.** `material` presets bake a shading response (ambient /
-> diffuse / specular / opacity) INTO the exported vertex colours, because the
-> runtime is unlit. Re-lighting that mesh in Blender or another DCC therefore
-> DOUBLE-SHADES it — a `glass` drum exports as a dark navy band rather than a
-> pale one, and no amount of scene lighting recovers it. If the destination is
-> a lit external render, use a plain `tint` and let the DCC supply the response.
-> Verified by A/B: identical geometry and lighting, `material:'glass'` removed,
-> dark navy → bright pale.
-
-
-- `material` (any monomer) — a named finish, a `'#hex'` (satin-tinted), or `{ preset, ...overrides }`. Named rows: gold / steel / chrome / bronze / silver / copper / gunmetal (metals — live specular in /world, real PBR metallic in the model export) · matte / plaster / stone / wood / rubber / plastic / satin (soft) · glass / neon / cel (stylized). Plain words resolve to a row (ceramic / porcelain / glazed → satin, iron → gunmetal, aluminium → steel, brass → bronze, marble / concrete → stone, clay → plaster, fabric / cloth / paper → matte, leather → rubber); anything else is rejected at mint.
-<!-- section: finishes | Metal surfaces and toon | a part that must read as real metal (metal, finish, toolpath, oxide film, Damascus pattern-welding), and cel shading with ink outlines -->
 - `material: { metal, finish?, along?, film?, pattern?, seed? }` — a **metal surface**, for a part that must read as real metal. `metal`: steel / stainless / aluminium / titanium / copper / brass / bronze / zinc / nickel / chrome / gold / silver / bismuth (colours from measured optics). `finish`: mirror / polished / brushed / turned / blasted / planished, plus spangle (zinc), mill (steel scale) and hopper (bismuth terraces); each metal has a natural default. `along`: the toolpath — `'auto'` (a long face's length, else the part's x), `'x'` / `'y'` / `'z'` / `[x,y,z]` in the part's frame, or `'around'` (a lathe defaults to turning around its own axis). `film`: an oxide colour by what makes it — `{ temper: 290 }` (°C; steel, stainless, titanium), `{ anodize: 25 }` (volts; titanium), `{ age: 20 }` (years; copper, brass, bronze), or `{ nm: 60 }` / `{ nm: [40, 180] }`. In /world the part reflects a studio tinted by the scene's sky, with the highlight stretched along the toolpath and the film shifting with angle. Named shelf metals (`'steel'`, `'gold'`…) keep their old look; the spec is the opt-in. Example: `material: { metal: 'titanium', film: { anodize: 25 } }` is a blue anodized part. `pattern: { kind: 'damascus', type: 'random' | 'ladder' | 'raindrop' | 'twist', folds?: 1–8, scale?, layers?: 'y' }` (steel or stainless, no finish or film) is **pattern-welded**: a billet of 7·2^folds layers stacked through `layers`, deformed by the type and etched where the surface cuts them; it runs along `along` (default `'z'`). Drawn in the shader, so it resolves up close and reads as steel far off; `scale` multiplies every length of the pattern for a bolder read.
 - `toon` — the cel-shading dial for the WHOLE object: `true` (three tones + ink outlines) or `{ bands, ink }`. `bands` quantizes the baked Lambert term into N tones and therefore shows in the still, the CSS-3D shots, the World, the `.glb` and every engine pack alike; `ink` (World only) draws inverted-hull silhouettes + crease lines, tunable as `{ color: '#101015', width: 0.008 (× the object's bounding radius), crease: 35 (degrees) }`. A part's own `material: 'cel'` / `{ cel: N }` still wins for that part. Bands snap per face, so at `draft` LOD a lathe reads faceted — pair the dial with denser `crossSections` / `samples`. Edit in place: `update_sketch { ref, patch: [{ op: 'set', path: '/toon', value: true }] }`.
 <!-- /section -->

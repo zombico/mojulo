@@ -58,7 +58,9 @@ const KIT_PLACES = { 'gothic-stone': 'dungeon crypt', 'gothic-ashlar': 'dungeon 
   'bay-military': 'military hangar station', 'bay-utility': 'industrial warehouse station', 'bay-science': 'research lab',
   'bay-everyday': 'office building shop', 'bay-vernacular': 'town tavern shop', 'bay-gallery': 'museum gallery shop',
   // (the RPG dungeons, era/dungeon.js)
-  'deep-forge': 'dungeon forge mine', 'fungal-grotto': 'dungeon cave grotto', 'drowned-shrine': 'dungeon underwater temple', 'arcane-vault': 'dungeon arcane library' };
+  'deep-forge': 'dungeon forge mine', 'fungal-grotto': 'dungeon cave grotto', 'drowned-shrine': 'dungeon underwater temple', 'arcane-vault': 'dungeon arcane library',
+  'barrel-cistern': 'dungeon cistern', 'guard-hall': 'dungeon guard hall', 'ribbed-reliquary': 'chapel reliquary',
+  'timber-mine': 'dungeon mine', 'octagonal-well': 'dungeon well' };
 
 // ── the style: the orchestra (field) or electronic (club) ─────────────────────
 // A scene whose words say the future, a machine, a screen or a dance floor is scored electronic. The point the place

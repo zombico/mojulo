@@ -10,7 +10,14 @@ import { starter } from '@/lib/graph/era/entries.js';
 
 beforeEach(() => { closeDb(); });
 const create = withArtBoard(createSketchHandler), update = withArtBoard(updateSketchHandler);
-const ROOMS = { ...starter('gothic-stone'), reference: 'gothic-night', rooms: starter('gothic-stone').rooms.slice(0, 2), links: starter('gothic-stone').links.slice(0, 1) };
+const ROOMS = (() => {
+  const full = starter('gothic-stone');
+  const rooms = full.rooms.slice(0, 2);
+  // Retain only the room-specific directions for the cropped stage.
+  const plot = Object.fromEntries(rooms.filter(({ id }) => Object.hasOwn(full.plot ?? {}, id))
+    .map(({ id }) => [id, full.plot[id]]));
+  return { ...full, reference: 'gothic-night', rooms, links: full.links.slice(0, 1), plot };
+})();
 
 describe('the art gate through create_sketch / update_sketch', () => {
   it("art: 'propose' mints a direction as numbers and answers with the board and the gate's next move", async () => {

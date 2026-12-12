@@ -13,9 +13,18 @@ import { designGameHandler } from './design-game.js';
 import { designInteriorHandler } from './interior.js';
 import { pixelTheme } from './pixelizer-game.js';
 import { MEADOWMARK } from '@/lib/graph/gameworld/examples.js';
+import { starter } from '@/lib/graph/era/entries.js';
 import { STYLE_DEFAULTS } from '@/lib/graph/game/hud-widgets.js';
 
 beforeEach(() => { closeDb(); });
+const ROOMS = (() => {
+  const full = starter('gothic-stone');
+  const rooms = full.rooms.slice(0, 2);
+  // Retain only the room-specific directions for the cropped stage.
+  const plot = Object.fromEntries(rooms.filter(({ id }) => Object.hasOwn(full.plot ?? {}, id))
+    .map(({ id }) => [id, full.plot[id]]));
+  return { ...full, rooms, links: full.links.slice(0, 1), plot };
+})();
 // a world that names no kit and no look: the default a palette replaces
 const { kit: _kit, ...unkitted } = MEADOWMARK.style;
 const UNNAMED = { ...MEADOWMARK, style: unkitted };
@@ -106,8 +115,6 @@ describe('a room\'s palette, settled where it is written', () => {
 
 describe('a room stage\'s art palette from a palette', () => {
   it('art.palette { from } is solved where it is written into the ramps the build reads; the other items roll as ever', async () => {
-    const { starter } = await import('@/lib/graph/era/entries.js');
-    const ROOMS = { ...starter('gothic-stone'), rooms: starter('gothic-stone').rooms.slice(0, 2), links: starter('gothic-stone').links.slice(0, 1) };
     await createSketchHandler({ title: 'Crypt', ref: 'st-pal', manifest: { ...ROOMS, art: { palette: { from: { heat: -0.4, scheme: 'triad' } } } } });
     const A = SketchRepository.getByRef('st-pal').manifest.art;
     expect(A.palette.family).toMatch(/^palette pal-/);
@@ -124,9 +131,7 @@ describe('a room stage\'s art palette from a palette', () => {
 
 describe('a stage\'s tone from a palette', () => {
   it('tone { preset?, from } is solved where it is written into the preset\'s own ramps; the tone reads; its own fields win', async () => {
-    const { starter } = await import('@/lib/graph/era/entries.js');
     const { readTone, TONE_PRESETS } = await import('@/lib/graph/era/tone.js');
-    const ROOMS = { ...starter('gothic-stone'), rooms: starter('gothic-stone').rooms.slice(0, 2), links: starter('gothic-stone').links.slice(0, 1) };
     await createSketchHandler({ title: 'Toned', ref: 'st-tone', manifest: { ...ROOMS, tone: { preset: 'isekai', from: { seed: 12, key: 'low' }, steps: 3 } } });
     const T = SketchRepository.getByRef('st-tone').manifest.tone;
     expect(Object.keys(T.ramps).sort()).toEqual(Object.keys(TONE_PRESETS.isekai.ramps).sort());
