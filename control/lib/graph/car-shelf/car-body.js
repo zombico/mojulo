@@ -18,28 +18,12 @@
  * Vehicle space (+y forward, x across, +x the right side, z up), metres, the wheels' contact at z = 0; the body lifted
  * (or dropped) over its wheels by its ride. Pure and deterministic.
  */
+import { monotone, screenProfile, snapScreen } from '../roads/screen-profile.js';
 import { carParts } from './car-parts.js';
 import { CAR_HEX, FLARE, face } from './car-common.js';
 
 export { CAR_HEX, face };
 
-/** Monotone cubic (Fritsch–Carlson) through [[x, y]…], x increasing: no overshoot, so a peak stays the peak. */
-function monotone(P) {
-  const n = P.length, h = [], d = [], m = new Array(n);
-  for (let i = 0; i < n - 1; i++) { h[i] = P[i + 1][0] - P[i][0]; d[i] = (P[i + 1][1] - P[i][1]) / h[i]; }
-  m[0] = d[0]; m[n - 1] = d[n - 2];
-  for (let i = 1; i < n - 1; i++) {
-    if (d[i - 1] * d[i] <= 0) { m[i] = 0; continue; }
-    const w1 = 2 * h[i] + h[i - 1], w2 = h[i] + 2 * h[i - 1];
-    m[i] = (w1 + w2) / (w1 / d[i - 1] + w2 / d[i]);
-  }
-  return (x) => {
-    let i = 0;
-    while (i < n - 2 && x > P[i + 1][0]) i++;
-    const t = Math.min(1, Math.max(0, (x - P[i][0]) / h[i])), t2 = t * t, t3 = t2 * t;
-    return (2 * t3 - 3 * t2 + 1) * P[i][1] + (t3 - 2 * t2 + t) * h[i] * m[i] + (-2 * t3 + 3 * t2) * P[i + 1][1] + (t3 - t2) * h[i] * m[i + 1];
-  };
-}
 const ellipse = (t) => 1 - Math.sqrt(Math.max(0, 1 - t * t));
 
 /** What each run of the section loop is, from its point to the next (17 runs: the floor, up the right, over the roof,
@@ -72,9 +56,9 @@ export function bodyShape(D) {
   const axles = [wb / 2, -wb / 2], fAx = axles.map((a) => (yF - a) / Lb);
   // the profile's stations (body heights; the ride lifts the whole body after)
   const zHood = St.zHood * H, zDeck = St.zDeck * H, zBelt = St.zBelt * H;
-  // Everyday bodies have a stamped bonnet and a separate, nearly planar screen.
-  // Keep the other languages and open cockpits on their continuous profile.
+  // Open cars build their own glass. Preserve the deliberately rounded cartoon profile.
   const family = D.language === 'current' && ['sedan', 'hatchback', 'wagon', 'crossover', 'suv', 'minivan'].includes(D.body);
+  const screen = !St.open && D.language !== 'cute';
   const A = St.roofA + g.rake * (family ? 0.55 : 1), B = Math.max(A + 0.08, St.roofB - g.rakeRear), arcE = g.arc * H, peak = A + (B - A) * 0.4;
   const raw = open
     ? [[0, zHood - N.drop], [nl, zHood - 0.01], [St.hood, zHood + 0.02], [St.hood + 0.04, zBelt], [St.deck, zDeck]]
@@ -84,20 +68,9 @@ export function bodyShape(D) {
   raw.push([1, (St.deck < 0.999 ? zDeck : H) - T.drop]);
   const pts = [];
   for (const q of raw) if (!pts.length || q[0] > pts[pts.length - 1][0] + 0.005) pts.push(q);
-  let topAt = monotone(pts);
-  if (family) {
-    // Meet the side belt at the foot of the glass. A single spline through the
-    // bonnet and header rolls the paint uphill and shortens the visible screen.
-    const cowl = zBelt + g.beltRise * H * (St.hood - 0.35) + g.crown * H;
-    const bonnet = monotone([[0, zHood - N.drop], [nl, zHood], [St.hood, cowl]]);
-    const roof = topAt;
-    topAt = (f) => {
-      if (f <= St.hood) return bonnet(f);
-      if (f >= A) return roof(f);
-      const t = (f - St.hood) / (A - St.hood);
-      return cowl + (H - arcE - cowl) * t + 0.018 * 4 * t * (1 - t);
-    };
-  }
+  const cowl = zBelt + g.beltRise * H * (St.hood - 0.35) + g.crown * H;
+  const roof = monotone(pts);
+  const topAt = screen ? screenProfile(roof, { nose: nl, drop: N.drop, hood: St.hood, zHood, cowl, header: A }) : roof;
   const insetAt = (f) => (f < nl ? N.inset * ellipse(1 - f / nl) : f > 1 - tl ? T.inset * ellipse(1 - (1 - f) / tl) : 0);
   // the corners falling back from the end's middle, and the face raked back over its height: metres at the very end,
   // gone at the end's length
@@ -149,7 +122,7 @@ export function bodyShape(D) {
     const loop = [[-right[0][0], right[0][1]], ...right, centre, ...right.slice(1).reverse().map(([x, z]) => [-x, z])];
     return { f, y: y(f), z0, zs, belt, zt, top, g: gl, tub, right, loop, xAt: (z) => xAt(Math.max(z0, z)) };
   };
-  return { D, family, g, N, T, nl, tl, yF, yR, Lb, y, axles, fAx, A, B, peak, archR, hubZ, topAt, bowAt, sillAt, bottomAt, section, cockA, cockB, zTub, open, zBelt, crownZ };
+  return { D, family, screen, g, N, T, nl, tl, yF, yR, Lb, y, axles, fAx, A, B, peak, archR, hubZ, topAt, bowAt, sillAt, bottomAt, section, cockA, cockB, zTub, open, zBelt, crownZ };
 }
 
 /** The stations the loft is drawn through: an even run, dense at the ends and round each arch, the profile's own. */
@@ -161,11 +134,7 @@ function stationsOf(S) {
   for (const ax of axles) for (let i = 0; i <= 10; i++) { const f = (yF - (ax - archR * Math.cos((i / 10) * Math.PI))) / Lb; if (f > 0.003 && f < 0.997) fs.add(f); }
   for (const f of [St.hood, S.A, S.peak, S.B, St.deck]) if (f > 0.003 && f < 0.997) fs.add(f);
   if (S.open) for (const f of [S.cockA, S.cockA + 0.012, S.cockB - 0.012, S.cockB]) fs.add(f);
-  // Snap nearby sampling stations to both glass edges before thinning the loft.
-  if (S.family) for (const edge of [St.hood, S.A]) {
-    for (const f of fs) if (Math.abs(f - edge) < 0.0032) fs.delete(f);
-    fs.add(edge);
-  }
+  if (S.screen) snapScreen(fs, St.hood, S.A);
   const sorted = [...fs].map((f) => Math.round(f * 1e4) / 1e4).sort((a, b) => a - b), out = [];
   for (const f of sorted) if (!out.length || f - out[out.length - 1] > 0.003 || f === 1) out.push(f);
   if (out[out.length - 2] > 0.997) out.splice(out.length - 2, 1);
@@ -193,12 +162,12 @@ export function carBody(D) {
     if (run === 'glass') {
       if (tub) return k === 5 || k === 12 ? paint() : interior;
       // Leave a painted rear pillar rather than running the side glass into the tailgate.
-      if (S.family && b.f > S.B + (D.style.tail === 'boot' ? 0.09 : 0.045)) return paint();
+      if (S.screen && b.f > S.B + (D.style.tail === 'boot' ? 0.09 : 0.045)) return paint();
       return a.g > 0.05 && b.g > 0.05 ? { part: 'glass', material: 'glass', albedo: CAR_HEX.glass } : paint();
     }
     // the roof's runs: the tub's floor, the screen and the rear glass where the top slopes, else the roof (or a deck)
     if (tub) return interior;
-    if (S.family && a.f < S.A - 0.0001) {
+    if (S.screen && a.f < S.A - 0.0001) {
       return a.f < D.style.hood - 0.0001 ? paint() : { part: 'glass', material: 'glass', albedo: CAR_HEX.glass };
     }
     const slope = Math.abs(a.zt - b.zt) / Math.abs(a.y - b.y);

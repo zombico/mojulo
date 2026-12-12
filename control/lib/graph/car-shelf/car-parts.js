@@ -77,6 +77,10 @@ export function carParts(S, stations, { P, lift }) {
   const bumpZ = (sgn) => { const b = capBot(sgn); return bumper === 'chrome' ? [b + 0.05, b + 0.15] : bumper === 'steel' ? [b + 0.02, b + 0.2] : [b + 0.03, b + 0.19]; };
   for (const sgn of [1, -1]) {
     const [z0, z1] = bumpZ(sgn);
+    if (bumper === 'body' && S.screen) {
+      // The lower valance follows the bumper around the corner, below the intake.
+      endBand(sgn, z0 - 0.025, z0 + 0.018, 0.006, M('valance', 'carbon', C.plastic), { reach: 0.7 });
+    }
     if (bumper === 'chrome') endBand(sgn, z0, z1, barDepth, M('bumper', 'chrome', C.chrome), { reach: 0.75 });
     else if (bumper === 'steel') endBand(sgn, z0, z1, barDepth, M('bumper', 'steel', C.steel), { reach: 0.35 });
     else if (bumper === 'black') endBand(sgn, z0, z1, barDepth, M('bumper', 'carbon', C.plastic), { reach: 0.7 });
@@ -171,12 +175,14 @@ export function carParts(S, stations, { P, lift }) {
     for (const s of mid) { const zh = s.zs + (s.belt - s.zs) * (Pt.strip === 'chrome' ? 0.62 : 0.45); if (s.z0 < zh - h) run.push({ ...s, zh }); else flush(); }
     flush();
   });
-  if (Pt.flares) both((sx) => {
+  const archTrim = Pt.clad && S.screen;
+  if (Pt.flares || archTrim) both((sx) => {
     for (const ay of S.axles) {
       const run = stations.filter((s) => Math.abs(s.y - ay) < S.archR + 0.08);
       if (run.length < 2) continue;
-      const lo = run.map((s) => P(s, [sx * s.xAt(s.z0), s.z0])), hi = run.map((s) => P(s, [sx * s.xAt(s.z0 + 0.07), s.z0 + 0.07]));
-      band(sx > 0 ? lo : lo.slice().reverse(), sx > 0 ? hi : hi.slice().reverse(), FLARE, M('flare', 'carbon', C.plastic));
+      const lip = Pt.flares ? 0.07 : 0.045;
+      const lo = run.map((s) => P(s, [sx * s.xAt(s.z0), s.z0])), hi = run.map((s) => P(s, [sx * s.xAt(s.z0 + lip), s.z0 + lip]));
+      band(sx > 0 ? lo : lo.slice().reverse(), sx > 0 ? hi : hi.slice().reverse(), Pt.flares ? FLARE : 0.006, M('flare', 'carbon', C.plastic));
     }
   });
   // ── the top ─────────────────────────────────────────────────────────────────

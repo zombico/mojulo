@@ -60,7 +60,7 @@ export function cabPoolScript({ mayhem = false, patrol = false, coat = false, ga
   const CRASH = { speed: 7, every: 2500 };` : ''}
   function bodyOf(e) {
     const P = e.mount.pool; let b = made.get(e.id);
-    if (b && b.model === P.model && b.tint === P.tint) return b;
+    if (b && b.model === P.model && b.tint === P.tint && b.extra === P.extra) return b;
     if (b) scene.remove(b.g);
 ${gate ? `    // (its moving parts, where its pool says so and the page pooled them: the body without them, the tailgate on its
     // hinge, the lifter on its pivot inside it)
@@ -77,6 +77,9 @@ ${gate ? `    // (its moving parts, where its pool says so and the page pooled t
       gateG.add(new THREE.Mesh(__POOLS[P.model + '|gate-paint'], tinted));
       if (__POOLS[P.model + '|gate-trim']) gateG.add(new THREE.Mesh(__POOLS[P.model + '|gate-trim'], TRIM));
     }` : ''}
+    // A taxi or patrol vehicle taken from traffic keeps its roof and markings.
+    const kit = P.extra && __POOLS[P.model + '|' + P.extra];
+    if (kit) g.add(new THREE.Mesh(kit, TRIM));
     // (never footing: the ground probe is a ray down through the scene's meshes, and a car that found its own roof
     // under its nose would lie to that, and again the next frame: it wobbles)
     // (its hubcaps, channels/hub-disc.js: a disc on each wheel turned as it rolls)
@@ -84,7 +87,7 @@ ${gate ? `    // (its moving parts, where its pool says so and the page pooled t
     if (hubs) for (const h of hubs) { const d = new THREE.Mesh(__hubDisc(h.r), __hubMat); d.matrixAutoUpdate = false; __hubSpin(HUB_I, h, 0, d.matrix); g.add(d); discs.push({ d, h }); }
     g.traverse(function (o) { o.raycast = function () {}; });
     g.userData.g = 'cab:' + P.model; scene.add(g);
-    b = { g, model: P.model, tint: P.tint, discs, rolled: 0${gate ? ', gate: gateG, tip: moves ? moves.tip : 0' : ''} }; made.set(e.id, b); return b;
+    b = { g, model: P.model, tint: P.tint, extra: P.extra, discs, rolled: 0${gate ? ', gate: gateG, tip: moves ? moves.tip : 0' : ''} }; made.set(e.id, b); return b;
   }
 ${patrol ? `  // a police car: its model's body in its livery, a light bar over its roof (two lamps, red and blue)
   const patrols = new Map();
@@ -168,7 +171,7 @@ ${patrol ? `    // the law's cars: placed, turned, their lamps flashing turn abo
     if (prevN !== null && n !== prevN && W.trafficOffer && !window.__mojMenuOpen && !window.__mojReach) {
       const x = offer.x;
       (window.__mojTaken = window.__mojTaken || {})[x.id] = 1;
-      spare.mount.pool = { model: x.model, tint: x.tint }; spare.mount.hull = [x.hull[0], x.hull[1]]; spare.mount.stand = [-(x.hull[0] + 0.5), 0.25];
+      spare.mount.pool = { model: x.model, tint: x.tint, extra: x.extra }; spare.mount.hull = [x.hull[0], x.hull[1]]; spare.mount.stand = [-(x.hull[0] + 0.5), 0.25];
       // (its view framed by its size: its length its hull's, its height its own template's)
       const tp = __POOLS[x.model + '|paint']; if (tp && !tp.boundingBox) tp.computeBoundingBox();
       // (from the spare's own first view, kept: a spare a rig took before frames a hatchback as a hatchback)

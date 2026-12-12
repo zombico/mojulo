@@ -72,7 +72,7 @@ import { collectShops, shopWalkRepeats } from './shop-walk.js';
 import { frontageTemplates, polishedFrontTemplate, frontsOf, wallsOf, shopBays, shopRise, entriesOf, FRONTAGE, FACINGS } from './frontage.js';
 import { SLOT, slotOf, storeSlot, tenantOf } from '../retail/store-slot.js';
 import { parkCar, carRepeats, carModel } from '../geotown/cars.js';
-import { fleetOf, pickOf, YARDS } from './fleets.js';
+import { civilianFleet, fleetOf, pickOf, YARDS } from './fleets.js';
 import { flowOf, flowLaws, FLOW_LOD } from './flow.js';
 import { industryTemplates, industrialPlan, INDUSTRY_FAR, PYLON, INDUSTRY_FINISHES, finishOf } from './industry.js';
 import { INDUSTRY_SEGMENTS, CIVIC_SEGMENTS } from './segments.js';
@@ -86,7 +86,7 @@ import { PATTERNS } from '../geotown/pattern.js';
 import { outskirtsLook, OUTSKIRTS_LOOK } from './register.js';
 import { SPECIES } from '../vegetation/species.js';
 import { rowYards, shopYards, residentsLot, blockPark, schoolPitch, volunteers } from './backs.js';
-import { drawnGround, settleStamps, settleTrees, SETTLE } from './settle.js';
+import { drawnGround, settleStamps, settleTrees, settleVehicles, SETTLE } from './settle.js';
 import { materialContext, wordTile, MATERIAL_WORD_IDS } from '../era/arch-style.js';
 import { dressTownFace } from '../era/town-dress.js';
 import { plantPool, plantRepeats } from '../vegetation/pool.js';
@@ -479,10 +479,15 @@ export function assembleGeocityScene(m, ctx = {}) {
   counts.industry = {};
   // (a tipper the site's own waiting truck, SITE.truck: one template between them)
   const machineAt = (arch, pos, rotZ) => { counts.machines = (counts.machines ?? 0) + 1; if (arch === SITE.truck[0]) { siteNear('truck', pos, rotZ); return; } (machines.get(arch) ?? machines.set(arch, []).get(arch)).push({ pos: P3(pos), ...(rotZ ? { rotZ: r5(rotZ) } : {}) }); };
+  const civilians = civilianFleet(seed);
+  const localFleet = (x, y) => {
+    const region = d.regions.find(({ rect: [x0, y0, x1, y1] }) => x >= x0 && x <= x1 && y >= y0 && y <= y1);
+    return civilians(region?.industrial ? 'industrial' : region?.ring);
+  };
   // (its nose along `nose`, [dx, dy]; `back`: [x, y] its tail, its middle half its length out along its nose: a rig
   // backed to a dock)
   const vehicleAt = (role, x, y, z, nose, key, back = false) => {
-    const v = pickOf(fleetOf(role), streamOf(seed, 'fleet', key)), heading = Math.atan2(-nose[0], nose[1]);
+    const v = pickOf(role === 'civilian' ? localFleet(x, y) : fleetOf(role), streamOf(seed, 'fleet', key)), heading = Math.atan2(-nose[0], nose[1]);
     if (back && !v.model.startsWith('site:')) { const h = carModel(v.model).L / 2, n = Math.hypot(nose[0], nose[1]) || 1; x += (nose[0] / n) * h; y += (nose[1] / n) * h; }
     if (v.model.startsWith('site:')) machineAt(v.model.slice(5), [x, y, z], heading);
     else { parkCar(vehicles, { x, y, z, heading, paint: v.paint, model: v.model, ...(v.extra ? { extra: v.extra } : {}) }); counts.vehicles = (counts.vehicles ?? 0) + 1; }
@@ -3012,6 +3017,7 @@ export function assembleGeocityScene(m, ctx = {}) {
   // road and the walk under them are drapes, flat across each cell: each re-seated on the surface drawn under it
   {
     const ground = { carriage: drawnGround(faces, SETTLE.carriage), walked: drawnGround(faces, SETTLE.walked) };
+    settleVehicles(vehicles, ground.carriage);
     const st = settleStamps(stamps, ground), tr = settleTrees(trees, ground.walked);
     counts.settled = { pieces: st.seated, trees: tr.seated, left: st.left + tr.left };
     if (signRoads) for (const sign of signRoads.keys()) {

@@ -53,7 +53,7 @@ import { errandLegs, layErrand } from './errand.js';
 import { readGameworld, resolveLevel, looksOfKit } from './world.js';
 import { assembleGeotownScene, GEOTOWN_KEYS } from '../geotown/scene.js';
 import { assembleGeocityScene, GEOCITY_KEYS } from '../geocity/scene.js';
-import { fleetOf, pickOf } from '../geocity/fleets.js';
+import { civilianFleet, fleetOf, pickOf } from '../geocity/fleets.js';
 import { streamOf } from '../city/plan/dice.js';
 import { SURFACE_IDS as GEOTOWN_SURFACES } from '../geotown/pattern.js';
 import { rollArt, ART_KITS, ART_ITEMS } from '../era/art-direction.js';
@@ -1052,7 +1052,8 @@ const GIVER = Object.freeze({ off: 120, apart: 14, says: 'I have a job for you.'
 // The district's own cars stood at those spots: each one of its civilian fleet (geocity/fleets.js: the model and the
 // paint the city's dice pick for a car parked there), where no car of its lots stands within a walk of the start.
 function kerbCars(seed, spots) {
-  return spots.map((k, i) => { const v = pickOf(fleetOf('civilian'), streamOf(seed, 'fleet', `kerb:${i}`)); return { at: k.at, heading: k.heading, model: v.model, paint: v.paint }; }).filter((c) => !c.model.startsWith('site:'));
+  const fleet = civilianFleet(seed)();
+  return spots.map((k, i) => { const v = pickOf(fleet, streamOf(seed, 'fleet', `kerb:${i}`)); return { at: k.at, heading: k.heading, model: v.model, paint: v.paint }; }).filter((c) => !c.model.startsWith('site:'));
 }
 
 /** THE OFFICE TOWER'S DOOR (geocity/scene.js `office`): its zone just before its lobby's glass doors, the way back out on

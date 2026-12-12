@@ -178,3 +178,8 @@ describe('modern family bodywork', () => {
     expect(c.form.root.filter((f) => f.part === 'door.handle')).toHaveLength(4);
   });
 });
+
+it.each(['electricHatch', 'ninetiesHatch', 'eightiesSedan', 'sportsCoupe'])('%s leaves the quarter glass fixed behind the final door', (id) => {
+  const handles = compile(id).form.root.filter((f) => f.part === 'door.handle');
+  expect(handles).toHaveLength(id === 'sportsCoupe' ? 2 : 4);
+});
