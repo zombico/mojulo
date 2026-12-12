@@ -77,6 +77,7 @@
 import { assembleBoxCityScene, emitPreserve3dScene } from '../scene/scene-css3d.js';
 import { makeLight, scaleHex, FLAT_LIGHT, withBands, resolveToon } from '../polygonizer/vexar.js';
 import { closeShops, readStreetDetail } from './street-detail.js';
+import { fractalSignCrossings, placeStreetSigns, readStreetSigns, sidewalkSupport, streetSignFaces } from './street-signs.js';
 import { makeRowhouseFacade, faceFrame } from '../architecture/building-facade.js';
 import { buildSignals } from '../scene/channels/traffic-model.js';
 import { straightPath, sinePath, chainPaths, roadRibbons, groundStreet, offsetPath } from './roads.js';
@@ -4216,6 +4217,16 @@ function assembleFractalCitySceneIn(opts = {}) {
   let sources = unshaded ? [] : (night ? (opts.sources || plan.sources) : day ? [daySun(region)] : (opts.sources || []));
   const cap = opts.maxLamps ?? 20;                              // sample lamps down so the night bake stays bounded
   if (night && sources.length > cap) sources = Array.from({ length: cap }, (_, i) => sources[Math.floor(i * (sources.length / cap))]);
+  const signSpec = readStreetSigns(opts.streetSigns);
+  if (signSpec && !plan.stats.fidelity && opts.profile !== 'canal') {
+    const scale = opts.baseScale > 0 && Number.isFinite(opts.baseScale) ? opts.baseScale : 1;
+    const m = scale / CITY_METERS_PER_UNIT;
+    const crossings = fractalSignCrossings(grounds, ribbons, scale, boxes, opts.profile === 'metro');
+    const at = placeStreetSigns(crossings, signSpec, { seed: opts.seed, m, boxes, support: sidewalkSupport(grounds, m) });
+    const replace = new Set(at.flatMap(s => s.replace || []));
+    boxes = boxes.filter(b => !replace.has(b));
+    faces = [...faces, ...streetSignFaces(at, m)];
+  }
   // instanced street furniture (see extractFurnitureRepeats): opt-in + plain lighting mode only
   const plainLit = !night && !day && !sources.length && !opts.moonlight && !opts.groundShadows;
   let furniture = null;

@@ -11,6 +11,7 @@
  * each lot as a plain mass in its skin's colour instead: the plan judged as a plan.
  */
 import { closeShops } from '../street-detail.js';
+import { planSignCrossings, placeStreetSigns, streetSignFaces } from '../street-signs.js';
 import { designCity } from './design.js';
 import { CITY_KEYS, WORLD_CHANNELS } from './card.js';
 import { skinLot } from './facades.js';
@@ -285,7 +286,11 @@ function assembleIn(d, G, W, D, { paint, spec, lit, own, ox, oy, crop, eyePlan =
     const laid = ground.map(toUnits);
     // Selection in the board's metres, before the segment's origin is subtracted.
     const shops = d.plan.streetDetail ? closeShops(built, d.plan.streetDetail, { seed: d.plan.seed, units: U, entries: d.entries }) : null;
-    scene = assembleBoxCityScene({ boxes: built, shops, faces: [...laid, ...grown], cameras, viewBox: { width: 1280, height: 720 }, title: sheetTitle, light: LIT });
+    const signs = d.plan.streetSigns ? streetSignFaces(placeStreetSigns(planSignCrossings(whole.streets, whole.frame), d.plan.streetSigns, {
+      seed: d.plan.seed, crop,
+      boxes: [...boxes, ...plants.boxes].map(b => ({ x: b.x * U, y: b.y * U, w: b.w * U, d: b.d * U, z0: b.z0 * U, z1: b.z1 * U })),
+    })).map(toUnits) : [];
+    scene = assembleBoxCityScene({ boxes: built, shops, faces: [...laid, ...grown, ...signs], cameras, viewBox: { width: 1280, height: 720 }, title: sheetTitle, light: LIT });
     // the ground first: the World lifts a face stacked on another of its plane over it (face-mesh decollideFaces), so a
     // landmark's plinth (laid on the ground at z 0, ahead of it) would otherwise lift the whole ground over the streets
     const first = new Set(laid);
