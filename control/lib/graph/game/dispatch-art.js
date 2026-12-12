@@ -55,3 +55,10 @@ export function dispatchLogo(title) {
   }
 }`;
 }
+
+// One generated sheet shared by the phone and report desk. Each quadrant
+// carries only an illustration so headings and counts stay live.
+export function workSheet(civic = false) {
+  const image = picture(civic ? 'civic.webp' : 'apps.webp');
+  return image ? 'url("' + image + '")' : 'none';
+}

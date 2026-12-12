@@ -66,6 +66,7 @@ it('files two actual photos in another level, pays once and carries the approval
     await key('KeyP');
     await wait(()=>frames[0].document.querySelector('.mana-tablabel[data-st=active]')?.textContent==='Jobs');
     await key('KeyE');
+    await wait(()=>frames[0].document.querySelector('.moj-phone')?.dataset.app==='field');
     await wait(()=>frames[0].document.querySelector('.mana-tablabel[data-st=active]')?.textContent==='Field');
     await key('Enter');
     await wait(()=>frames[0].__mojField.rows()[0].state==='0/2');
@@ -89,6 +90,7 @@ it('files two actual photos in another level, pays once and carries the approval
       const c=doc.createElement('canvas'), ctx=c.getContext('2d'); ctx.drawImage(images[0],0,0,100,60);
       const cyan=ctx.getImageData(50,36,1,1).data[1];
       for (const n of [1,0]) doc.querySelector('[data-upload="'+n+'"]').click();
+      if (doc.querySelector('[data-count]').textContent !== '2 / 2 attached') throw Error('Attachment count out of sync');
       const sel=doc.querySelector('select'), note=doc.querySelector('[data-note]');
       sel.value='Construction'; note.value='Columns checked';
       for (const el of [sel,note]) el.dispatchEvent(new Event('input',{bubbles:true}));

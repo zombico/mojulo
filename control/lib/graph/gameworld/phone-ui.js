@@ -149,10 +149,19 @@ export function phoneThread(C, vars, W) {
 
 /** An app's rows as the flags stand: before it is subscribed to, the one row that subscribes; after, its tasks, each
  * what it asks step by step, what it pays and where it stands (open, active, paid). Inlined by the page. */
-export function phoneTasks(A, vars, W, cab) {
+export function phoneTasks(A, vars, W, cab, roles = false) {
   const on = (v) => !!v && Number(vars[v]) >= 1;
   // (a task a beat of the open world has not opened yet, `open`, gameworld/unlocks.js: not listed; an app with none open
   // is no tab at all, phoneOpen)
+  if (roles && !on(A.sub)) {
+    const pitch = {
+      jobsified:'Pick a shift or get in a work vehicle to see matching jobs first.',
+      taskfu:'Pick up passengers and drive them to their destination.',
+      placeholder:'Check in at Synergetics Tower and work a paid desk shift.',
+      cityline:'Get a work order at City Hall, collect supplies and fix a neighbourhood problem.',
+    }[A.id];
+    if (pitch) return [{ id:'sub:' + A.id, name:W.subscribe, state:'', lines:[{who:A.name,text:pitch}] }];
+  }
   if (!on(A.sub)) return [{ id: 'sub:' + A.id, name: W.subscribe, state: '', lines: [{ who: A.name, text: W.pitch }].concat(A.tags && A.tags.length ? [{ who: W.carries, text: A.tags.join(' · ') }] : []) }];
   const available = A.tasks.filter(T => !T.open || on(T.open));
   const here = t => t.cabs?.includes(cab) && (t.repeat || !on(t.done));
@@ -172,6 +181,17 @@ export function phoneTasks(A, vars, W, cab) {
     if (T.pays) lines.push({ who: W.pays, text: T.pays + (T.repeat ? ' each time' : '') });
     if (T.needs) lines.push({ who: W.needs, text: T.needs + (Number(vars[T.has]) >= 1 ? ' ✓' : ' · ' + W.forger) });
     if (took) { const next = T.steps.find((s) => !on(s.var)); if (next && !(done && !T.repeat)) lines.push({ who: A.name, text: W.next + next.say }); }
+    if (roles) {
+      const paid = done && !T.repeat;
+      const steps = T.steps.filter(s => !took || !on(s.var));
+      const details = lines.filter(line => line.who !== W.task && line.who !== A.name && (took || line.who !== W.pays));
+      const district = T.service ? details.shift() : null;
+      if (!paid) details.unshift(...steps.map((step,i) => ({
+        who: i ? 'Then' : took ? 'Next' : 'Start', text:step.say,
+      })));
+      if (district) details.unshift(district);
+      return { id:'task:' + T.id, name:here(T) ? T.name + ' · this vehicle' : T.name, state:paid ? W.paid : took ? W.active : T.pays || W.open, lines:details };
+    }
     return { id: 'task:' + T.id, name: cab && here(T) ? T.name + ' · this vehicle' : T.name, state: !took ? W.open : done && !T.repeat ? W.paid : W.active, lines };
   });
 }

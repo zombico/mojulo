@@ -92,3 +92,39 @@ export const dispatchPhone = `
 .moj-phone .mana-list .mana-row[data-st=focus]{background:#ffc447;color:#092631;text-shadow:none}
 .moj-phone .mana-list .mana-row[data-st=focus] .mana-text{color:inherit}
 `;
+
+export const workApps = `
+.moj-phone {--signal:#ffc447;--night:#002131;--tile:0 0}
+.moj-phone[data-app=taskfu]{--signal:#ff927c;--night:#36040f;--tile:100% 0}
+.moj-phone[data-app=cityline]{--signal:#ffab62;--work-art:var(--civic)}
+.moj-phone[data-app=contacts]{--signal:#ffad98;--night:#36040f;--tile:100% 0;--work-art:var(--civic)}
+.moj-phone[data-app=field]{--signal:#74e3bd;--night:#02311e;--tile:0 100%}
+.moj-phone[data-app=placeholder]{--signal:#c6a6ff;--night:#1d0b31;--tile:100% 100%}
+.moj-phone .mana-tabs>.mana-stack>[data-role=title] {
+  display:flex;align-items:center;position:relative;isolation:isolate;box-sizing:border-box;
+  min-height:clamp(68px,12cqh,106px);border-radius:7px;overflow:hidden;
+  color:var(--signal);background:var(--night);padding:0 40% 0 13px;
+  font:italic 950 clamp(18px,3.1cqh,27px)/1 system-ui;letter-spacing:-.04em;
+  white-space:normal;overflow-wrap:anywhere;text-transform:none;text-shadow:none
+}
+.moj-phone .mana-tabs>.mana-stack>[data-role=title]::after {
+  content:"";position:absolute;right:0;top:0;height:100%;aspect-ratio:1.78;z-index:-1;
+  background:var(--work-art) var(--tile)/201% 201% no-repeat;
+  mask-image:linear-gradient(90deg,transparent,#000 37%)
+}
+.moj-phone:not(:is([data-app=jobsified],[data-app=field],[data-app=placeholder],[data-app=taskfu],[data-app=contacts],[data-app=cityline])) .mana-tabs>.mana-stack>[data-role=title]{display:none}
+.moj-phone .mana-tabs .mana-list{max-height:clamp(90px,21cqh,208px);scrollbar-width:thin;scrollbar-color:var(--signal) transparent}
+.moj-phone .mana-tabs .mana-list .mana-row[data-st=focus]{background:var(--signal);box-shadow:none}
+.moj-phone .mana-tabs .mana-list .mana-row{font:600 14px/1.2 system-ui;padding:9px}
+.moj-phone .mana-tabs .mana-list .mana-row .mana-text{white-space:normal;overflow-wrap:anywhere}
+.moj-phone .mana-tabs .mana-tabstrip {position:sticky;top:0;z-index:2;background:#092631;flex-wrap:wrap;margin-bottom:8px}
+.moj-phone .mana-tabs .mana-tablabel {padding:6px;font-size:11px;letter-spacing:0}
+.moj-phone .mana-tabs .mana-tablabel[data-st=active]{color:var(--signal);box-shadow:inset 0 -3px var(--signal);border-color:transparent}
+.moj-phone .mana-tabs [data-role=heading]{color:var(--signal);font:800 15px system-ui}
+.moj-phone .mana-tabs .mana-each .mana-text{font-size:14px;line-height:1.25}
+.moj-phone .mana-tabs .mana-each [data-role=caption]{color:var(--signal);font:700 11px system-ui;letter-spacing:.07em;text-transform:uppercase;margin-top:5px}
+.moj-phone .mana-tabs>.mana-stack>.mana-stack{padding:0 6px 14px}
+@container (max-height:560px) {
+  .moj-phone .mana-tabs>.mana-stack>[data-role=title]{display:none}
+}
+`;

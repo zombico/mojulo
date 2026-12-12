@@ -10,7 +10,8 @@
  * key (`unread()`: the guide's key bar reads it). Its look is the theme's, never its own. Emitted only for a page with
  * a phone: absent, not one byte.
  */
-import { dispatchPhone } from '../../game/dispatch-ui.js';
+import { workSheet } from '../../game/dispatch-art.js';
+import { dispatchPhone, workApps } from '../../game/dispatch-ui.js';
 import { manaUi, manaUiSource } from '../../../mana-ui/kernel.js';
 import { manaCss } from '../../../mana-ui/css.js';
 import { themeCss } from '../../../mana-ui/theme.js';
@@ -27,8 +28,9 @@ const txt = (value, role) => ({ use: 'text', props: { value, ...(role ? { role }
 export function phoneSpec(G) {
   return { screens: { phone: { use: 'screen', props: { title: G.title, layer: 'modal', place: 'right', legend: 'none' }, children: [
     { use: 'window', children: [{ use: 'tabs', props: { pages: B('pages'), page: { use: 'stack', props: { gap: 'normal' }, children: [
+      ...(G.roles ? [txt(I('brand'), 'title')] : []),
       { use: 'list', id: 'rows', props: { rows: I('rows'), empty: I('empty'), row: { use: 'stack', props: { dir: 'row', gap: 'tight', align: 'center' }, children: [{ use: 'icon', props: { name: I('icon') } }, txt(I('name')), { use: 'badge', props: { value: I('state') } }] } }, on: { accept: { emit: 'pick', row: I('id') } } },
-      { use: 'stack', props: { gap: 'tight' }, children: [txt(K('rows.name'), 'heading'), { use: 'each', props: { rows: K('rows.lines'), row: { use: 'stack', props: { gap: 'tight' }, children: [txt(I('who'), 'caption'), txt(I('text'))] } } }] },
+      { use: 'stack', props: { gap: 'tight' }, children: [txt(K(G.roles ? 'rows.detail' : 'rows.name'), 'heading'), { use: 'each', props: { rows: K('rows.lines'), row: { use: 'stack', props: { gap: 'tight' }, children: [txt(I('who'), 'caption'), txt(I('text'))] } } }] },
     ] } } }] },
     { use: 'legend', props: { rows: [...((G.apps ?? []).length || (G.factions ?? []).length ? [{ actions: ['tabPrev', 'tabNext'], label: { word: 'tabs' } }, { action: 'accept', label: 'Take' }] : []), { action: 'back', label: { word: 'back' } }] } },
   ] } } };
@@ -52,6 +54,12 @@ const PHONE_CSS = '.moj-phone{position:absolute;inset:0;pointer-events:none;z-in
 export function phonePage(G, ui, spec, css, thread, tasks, board, W) {
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
   const root = document.createElement('div'); root.className = 'moj-phone'; (document.getElementById('wrap') || document.body).appendChild(root);
+  const symbols = {
+    'bin-round':'bag', 'heavy-haul':'gear', 'bus-route':'map', 'street-sweeping':'drop',
+    groundskeeping:'leaf', 'dig-and-load':'gear', movers:'home', 'ambulance-calls':'heart',
+    'fire-calls':'flame', 'courier-run':'box', 'mail-round':'pin', fare:'car',
+    'office-temp':'clock', pothole:'pin', fence:'gear', 'park-litter':'leaf',
+  };
   const S = { phone: { pages: [] } }, apps = G.apps || [];
   // (a row taken: an app subscribed to, a task taken; each an event on the level's bus, game/errand-mechanics.js lowerTask)
   function act(e) {
@@ -80,13 +88,20 @@ export function phonePage(G, ui, spec, css, thread, tasks, board, W) {
     });
     // (an app on the phone once a beat of the open world opens one of its tasks, gameworld/unlocks.js: always, with none)
     const cab = G.roles && window.__mojCtrl?.world?.pilotId;
-    const pages = apps.filter((a) => a.tasks.some((T) => !T.open || Number(vars[T.open]) >= 1)).map((a) => ({ label: a.name, empty: '', rows: tasks(a, vars, W, cab).map((r) => Object.assign({ icon: r.id.indexOf('sub:') === 0 ? 'star' : 'box' }, r)) }));
-    if (G.roles && window.__mojField) pages.splice(1,0,{ label:'Field', empty:'Loading briefs', rows:window.__mojField.rows() });
+    const pages = apps.filter((a) => a.tasks.some((T) => !T.open || Number(vars[T.open]) >= 1)).map((a) => ({ ...(G.roles ? { app:a.id, brand:a.name } : {}),
+      label: G.roles ? ({ jobsified:'Jobs', placeholder:'Office', cityline:'311' }[a.id] || a.name) : a.name,
+      empty: '', rows: tasks(a, vars, W, cab, G.roles).map((r) => Object.assign({ icon: r.id.indexOf('sub:') === 0 ? 'star' : 'box' }, r)) }));
+    if (G.roles && window.__mojField) pages.splice(1,0,{ app:'field', brand:'Field Notes', label:'Field', empty:'Loading briefs', rows:window.__mojField.rows() });
     // (the board of the faction the hero is with, after the apps: one at a time)
     (G.factions || []).forEach((f) => { if (Number(vars[f.in]) >= 1) pages.push({ label: f.name, empty: '', rows: board(f, vars, W).map((r) => Object.assign({ icon: r.id.indexOf('side:') === 0 ? 'star' : 'box' }, r)) }); });
     // (the contacts' tab where the level has someone to meet; the apps' after it)
-    if (G.contacts.length) pages.unshift({ label: 'Contacts', empty: G.roles ? 'Meet people around the district to add contacts.' : 'No one yet. Someone with a job stands where the light is.', rows: met });
+    if (G.contacts.length) pages.unshift({ ...(G.roles ? {app:'contacts',brand:'Contacts'} : {}), label: 'Contacts', empty: G.roles ? 'Meet people around the district to add contacts.' : 'No one yet. Someone with a job stands where the light is.', rows: met });
     metN = met.length;
+    if (G.roles) for (const page of pages) page.rows.forEach((row,i) => {
+      if (row.id.startsWith('task:')) row.icon = symbols[row.id.slice(5)] || row.icon;
+      if (row.id.startsWith('field:')) row.icon = 'eye';
+      row.detail = page.rows.length > 1 ? (i+1) + ' / ' + page.rows.length + '  ·  ' + row.name : row.name;
+    });
     lines = pages.reduce((n, pg) => n + pg.rows.reduce((k, r) => k + r.lines.length, 0), 0);
     if (open) seen = lines;
     const next = JSON.stringify(pages);
@@ -106,17 +121,35 @@ export function phonePage(G, ui, spec, css, thread, tasks, board, W) {
     if (ev.code === 'KeyP' && !ev.repeat) { ev.preventDefault(); show(!open); return; }
     if (!open) return;
     if (ev.code === 'Escape') { ev.preventDefault(); ev.stopImmediatePropagation(); show(false); }
-    else if (MOVE[ev.code]) { ev.preventDefault(); ev.stopImmediatePropagation(); rt.press(MOVE[ev.code]); view.paint(); }
+    else if (G.roles && (ev.code === 'PageDown' || ev.code === 'PageUp')) {
+      ev.preventDefault(); ev.stopImmediatePropagation();
+      const tabs = root.querySelector('.mana-tabs');
+      if (tabs) tabs.scrollTop += (ev.code === 'PageDown' ? 1 : -1) * tabs.clientHeight * .65;
+    } else if (MOVE[ev.code]) {
+      ev.preventDefault(); ev.stopImmediatePropagation(); rt.press(MOVE[ev.code]); view.paint();
+      if (G.roles) root.querySelector('.mana-row[data-st=focus]')?.scrollIntoView?.({ block:'nearest' });
+    }
   }, true);
   let n = 0;
-  (function tick() { requestAnimationFrame(tick); if (open || (n = (n + 1) % 20) === 0) read(); })();
+  (function tick() {
+    requestAnimationFrame(tick);
+    if (open || (n = (n + 1) % 20) === 0) read();
+    if (open && G.roles) {
+      const app = S.phone.pages[rt.state().tabs[0]]?.app || '';
+      if (root.dataset.app !== app) {
+        root.dataset.app = app;
+        const tabs = root.querySelector('.mana-tabs');
+        if (tabs) tabs.scrollTop = 0;
+      }
+    }
+  })();
   return { state: S, rt, open: () => show(true), close: () => show(false), isOpen: () => open, unread: () => Math.max(0, lines - seen), read: () => { sig = ''; read(); return S.phone; } };
 }
 
 /** The page's script ('' for none). `theme`: the look the level's HUD wears. */
 export function phoneScript(G, theme = null, { shared = null } = {}) {
   if (!G || !Array.isArray(G.contacts) || !(G.contacts.length || (G.apps ?? []).length || (G.factions ?? []).length)) return '';
-  const spec = phoneSpec(G), css = PHONE_CSS + (G.roles ? dispatchPhone : '');
+  const spec = phoneSpec(G), css = PHONE_CSS + (G.roles ? dispatchPhone + workApps + `.moj-phone{--work-art:${workSheet()};--civic:${workSheet(true)}}` : '');
   manaUi.readSpec(spec);
   return `
 // THE PHONE (scene/channels/phone-channel.js): the contacts met and their threads, on P; laid by gameworld/phone-ui.js

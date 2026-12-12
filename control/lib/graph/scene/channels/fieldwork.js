@@ -3,9 +3,16 @@ import { safeJson } from '../emit-util.js';
 
 export function streetCamera(cfg, album, assess, THREE, renderer, scene, camera) {
   const hud = document.createElement('div'), overlay = document.createElement('div');
-  hud.style.cssText = 'position:absolute;top:17%;left:50%;transform:translateX(-50%);z-index:15;background:#10272beb;color:white;border-radius:6px;padding:9px 16px;font:600 14px system-ui;pointer-events:none;text-align:center';
-  overlay.style.cssText = 'position:absolute;inset:0;z-index:45;background:#0b171d;display:grid;place-content:center;justify-items:center;color:white;font:14px system-ui;gap:12px';
-  overlay.innerHTML = '<strong></strong><div style="position:relative"><canvas width="640" height="400" style="display:block;width:min(88vw,106vh);height:auto"></canvas><div style="position:absolute;inset:33.33%;border:1px solid #fffd;box-shadow:0 0 0 1px #0004"></div></div><span></span><small>Arrows aim · + / − zoom · Enter photograph · A album · C close</small>';
+  hud.style.cssText = 'position:absolute;top:17%;left:50%;transform:translateX(-50%);z-index:15;background:#082c24ed;border-left:4px solid #74e3bd;color:white;border-radius:6px;padding:9px 16px;font:600 14px system-ui;pointer-events:none;text-align:center';
+  overlay.style.cssText = 'position:absolute;inset:0;z-index:45;background:#071d19;display:grid;place-content:center;justify-items:center;color:#f6fff8;font:14px system-ui;gap:clamp(4px,1.4vh,14px);text-align:center;padding:0 4vw';
+  overlay.innerHTML = `
+    <b style="color:#74e3bd;font:900 italic 18px system-ui;letter-spacing:.04em"></b>
+    <strong></strong>
+    <div style="position:relative;box-shadow:0 0 0 2px #74e3bd">
+      <canvas width="640" height="400" style="display:block;width:min(88vw,max(160px,calc(160vh - 280px)));height:auto"></canvas>
+      <div data-grid style="position:absolute;inset:0;background:linear-gradient(90deg,transparent calc(100% - 1px),#fff6 0),linear-gradient(transparent calc(100% - 1px),#fff6 0);background-size:33.333% 33.333%"></div>
+    </div>
+    <span style="color:#74e3bd;font-weight:650"></span><small></small>`;
   const canvas = overlay.querySelector('canvas'), ctx = canvas.getContext('2d');
   const lens = new THREE.PerspectiveCamera(54,1.6,.75,camera.far);
   lens.up.set(0,0,1);
@@ -78,6 +85,9 @@ export function streetCamera(cfg, album, assess, THREE, renderer, scene, camera)
   }
   function draw(capture) {
     const b = active(), a = album.data, status = overlay.querySelector('span');
+    overlay.querySelector('b').textContent = review < 0 ? 'Field Notes / Camera' : 'Field Notes / Album';
+    overlay.querySelector('[data-grid]').hidden = review >= 0;
+    overlay.querySelector('small').textContent = review < 0 ? 'Arrows aim · + / − zoom · Enter photograph · A album · C close' : 'C close';
     overlay.querySelector('strong').textContent = b.goal + ' · ' + a.photos.length+'/'+b.views;
     if (review >= 0) {
       const image = new Image(), current = a.photos[review];
