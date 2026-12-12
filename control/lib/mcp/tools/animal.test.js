@@ -350,3 +350,14 @@ it('combines the body with face, paws and motion on a quadruped', async () => {
     species: 'macaw', body: 'sculpted',
   } })).rejects.toThrow(/quadruped/);
 });
+
+it('stores a replayable dog build and rejects invalid dog styles', async () => {
+  const mint = spec => mintSolidHandler({ kind:'animal', title:'Scout', ref:'an_scout', spec:{species:'dog',dogStyle:'corgi',...spec} });
+  for (const spec of [{species:'wolf'},{dogStyle:'unknown'},{motion:false},{dogStyle:'constructor'}]) {
+    await expect(mint(spec)).rejects.toThrow(/dogStyle/);
+  }
+  await expect(mint({})).resolves.toMatchObject({ok:true,species:'dog'});
+  expect(SketchRepository.getByRef('an_scout').manifest.recipe.motion).toMatchObject({
+    species:'dog~corgi',surface:'natural-v1',bodyForm:'sculpted',gaits:['walk']
+  });
+},30000);

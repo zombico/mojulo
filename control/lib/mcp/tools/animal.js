@@ -1,3 +1,4 @@
+import { dogStyles } from '@/lib/graph/fauna/dog-styles.js';
 import { sculptBody } from "@/lib/graph/fauna/quadruped-form.js";
 import { roundedPaws, hasPaws } from '@/lib/graph/fauna/heads/paws.js';
 import { catStyles } from '@/lib/graph/fauna/cat-styles.js';
@@ -268,14 +269,19 @@ export async function createAnimalHandler(input) {
   if (oozed && !FAUNA[species]) throw new Error(`\`ooze\` and \`stylism\` mutate a ring-plan species; '${species}' is ${BUG_SPECIES[species] ? 'a bug' : 'a figure-body recipe'} and takes none yet`);
 
   if (winter && !hasWinterCoat(species)) throw new Error("coat: 'winter' requires a wolf, fox, lynx or brownBear");
+  const dog = input.dogStyle;
+  if (dog != null && (typeof dog !== 'string' || !Object.hasOwn(dogStyles,dog) || species !== 'dog' ||
+      maker || archetype || bug || oozed || setting || coatWorld || carved.statue || input.motion === false)) {
+    throw new Error('dogStyle requires a plain animated dog. Choose ' + Object.keys(dogStyles).join(', '));
+  }
   const style = input.catStyle;
   if (style != null && (typeof style !== 'string' || !Object.hasOwn(catStyles, style) || species !== 'houseCat' || oozed || setting || coatWorld || carved.statue || input.motion === false)) {
     throw new Error('catStyle requires a plain animated houseCat. Choose ' + Object.keys(catStyles).join(', '));
   }
-  const surface = input.surface ?? (style ? 'painted-v1' : null);
+  const surface = input.surface ?? (dog ? 'natural-v1' : style ? 'painted-v1' : null);
   if (input.paws != null && (input.paws !== "rounded" || !hasPaws(FAUNA[species]?.family) || oozed || winter)) throw new Error("Use rounded paws on a canine, feline, ursine, mustelid or leporid without mutation or winter coat");
   if (surface === 'natural-v1') {
-    if (!FAUNA[species] || style || oozed || setting || coatWorld || !input.motion || carved.statue) {
+    if (!FAUNA[species] || style || oozed || setting || coatWorld || (!input.motion && !dog) || carved.statue) {
       throw new Error('natural-v1 requires an animated fauna species without catStyle, mutation, setting, world coat or statue');
     }
   } else if (surface != null && (!["vertex-v1", "painted-v1"].includes(surface) || !(winter || species === "houseCat") || coatWorld || oozed || setting || (!input.motion && !style) || carved.statue)) {
@@ -319,14 +325,14 @@ export async function createAnimalHandler(input) {
     // species' own plan, byte-identical, and nothing stored. An oozed creature is a body of its own (mutagen/rig.js):
     // its skeleton follows its size and grows bones for its grafts, and its gaits are its own (grafted wings fly)
     const coatLedger = [], colors = coatWorld ? dressCoat(speciesParams(species).colors, setting, coatLedger) : null;
-    const B = oozed ? oozeBody(species, { ooze, seed, stylism, ...(setting ? { setting } : {}), ...(colors ? { colors } : {}) }) : null, M = B?.mutagen ?? null, rid = B?.rid ?? species;
+    const B = oozed ? oozeBody(species, { ooze, seed, stylism, ...(setting ? { setting } : {}), ...(colors ? { colors } : {}) }) : null, M = B?.mutagen ?? null, rid = dog ? 'dog~'+dog : B?.rid ?? species;
     const toon = settingToon(setting);
-    const motion = motionSpec(rid, input.motion ?? (style ? 'walk' : undefined));
+    const motion = motionSpec(rid, input.motion ?? (style || dog ? 'walk' : undefined));
     // Fit the body before fur is pinned to individual triangles.
-    const shapeBody = input.body === "sculpted" ? sculptBody : undefined;
-    const seat = B?.report ?? {}, plan = style ? catPlan(speciesParams(species), colors, style, shapeBody) : winter ? winterPlan(species, shapeBody) : sculpt ? sculptedPlan(species, colors) : M ? B.plan : colors ? buildFauna({ ...speciesParams(species), colors }) : speciesPlan(species);
+    const shapeBody = (dog || input.body === "sculpted") ? sculptBody : undefined;
+    const seat = B?.report ?? {}, plan = style ? catPlan(speciesParams(species), colors, style, shapeBody) : winter ? winterPlan(species, shapeBody) : (sculpt || dog) ? sculptedPlan(dog ? rid : species, colors) : M ? B.plan : colors ? buildFauna({ ...speciesParams(species), colors }) : speciesPlan(species);
     if (shapeBody && !style && !winter) shapeBody(plan, FAUNA[species].family);
-    if (style || input.paws === "rounded") roundedPaws(plan, FAUNA[species].family);
+    if (dog || style || input.paws === "rounded") roundedPaws(plan, FAUNA[species].family);
     const moved = motion ? withMotion(plan, rid, motion.gaits, motion.keys, motion) : plan;
     if (style) moved.motion.catStyle = style;
     if (surface != null) moved.motion.surface = surface;

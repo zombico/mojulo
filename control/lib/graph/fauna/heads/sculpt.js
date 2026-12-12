@@ -2,7 +2,8 @@ import { catPlan } from './cat.js';
 // Optional mammal portraits. Keep the species' ring indices, expression addresses,
 // nape, jaw hinge and body bindings. Dimensions below are in the family's head
 // frame, before headScale and the whole-animal scale.
-import { speciesParams } from '../species.js';
+import { bodyParams } from '../body.js';
+import { dogStyleOf, dogEars } from '../dog-styles.js';
 import { buildFauna } from '../build.js';
 import { shapeMouth } from './mouth.js';
 
@@ -73,9 +74,14 @@ function portrait(id, p) {
 }
 
 export function sculptedPlan(id, colors) {
-  const p = speciesParams(id);
+  const p = bodyParams(id), dog = dogStyleOf(id);
   if (id === 'houseCat') return catPlan(p, colors);
-  const [key,s] = portrait(id,p);
+  const [key,s] = portrait(dog ? 'dog' : id,p);
+  if (dog) {
+    // Round the forehead and seat the eye above the bridge of the nose.
+    Object.assign(s,{ eye:[2.58,2.29], chin:.003, dome:1.04, bridge:.76,
+      radius:.026, aperture:[.83,.71], gaze:14, pad:[.024,-.036,.031] });
+  }
   const c = colors || p.colors, k = p.headScale * (p.scale ?? 1);
   const hk = p.headRelative ? k / (p.headRelative === true ? 1 : p.headRelative) : 1;
   const rows = p.craniumRows;
@@ -100,9 +106,9 @@ export function sculptedPlan(id, colors) {
     row.jaw[0] += extra * .42;
   }
   p.jawCaps.tip[2] -= (s.chin ?? 0) * .5;
-  for (const point of p.browStrip) point[1] -= .20;
+  for (const point of p.browStrip) point[1] -= dog ? .52 : .20;
   const plan = buildFauna({ ...p, colors: c, eyeStyle: 'set', eyeAt: [...s.eye], eyeR: s.radius * k / hk,
-    eyeSet: { sink: .32, pupil: 27, open: [...s.aperture] }, nosePad: false, nostrilR: s.leather ? .001 * k / hk : .016,
+    eyeSet: { sink: dog ? .25 : .32, pupil: 27, open: [...s.aperture] }, nosePad: false, nostrilR: s.leather ? .001 * k / hk : .016,
     earR: p.earR.map(r => r * s.ear), orbitFallback: true });
   const head = plan.heads[0].plan;
   if (s.gaze) head.eye.gaze = [s.gaze, 0];
@@ -145,7 +151,21 @@ export function sculptedPlan(id, colors) {
   if (id === 'lynx') head.ornaments.push({ kind: 'sweep', name: 'earTuft', group: 'Nostrils',
     at: [1,2], space: 'head', m: 6, spine: [[.119,-.048,.143],[.126,-.05,.17],[.132,-.052,.2],[.136,-.057,.235]],
     radii: [.012*k,.009*k,.004*k] });
+  if (dog) {
+    plan.segments.find(s=>s.name==='tail').frame='keep';
+    dogEars(head,dog,k);
+  }
   shapeMouth(head, key);
+  if (dog) {
+    // Keep the tips behind the lip at rest, even on the shorter muzzles.
+    for (const o of head.ornaments.filter(o=>o.group==='Teeth')) {
+      const z = o.spine[0][2];
+      for (const v of o.spine) {
+        v[0]*=.87;
+        v[2]=z+.76*(v[2]-z);
+      }
+    }
+  }
   // seatOrbit expanded the old include. Give the edited head a fresh cache key.
   plan.heads[0] = { ...plan.heads[0] };
   return plan;

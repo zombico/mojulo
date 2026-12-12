@@ -1,3 +1,5 @@
+import { dogParams, dogStyleOf } from './dog-styles.js';
+import { buildFauna } from './build.js';
 // BODIES: what the rig is derived from. A species is its own body (its family's tables, its params, its plan). An oozed
 // creature (lib/graph/mutagen) is a body of its own: the params and the plan the mutagen built, its locomotion the
 // species' with an overlay for what it grew (a grafted tail's bones and swing, a pair of wings and their flight). It
@@ -24,10 +26,18 @@ export function registerBody(rid, { species, P, plan, over = null }) {
 
 export const isBody = (id) => BODIES.has(id);
 /** the species a rig id is made from (itself for a species) */
-export const bodySpecies = (id) => (BODIES.has(id) ? BODIES.get(id).species : SPECIES[id] ? id : null);
+export const bodySpecies = (id) => (BODIES.has(id) ? BODIES.get(id).species : dogStyleOf(id) ? "dog" : SPECIES[id] ? id : null);
 export const bodyFamily = (id) => { const s = bodySpecies(id); return s ? SPECIES[s].family : null; };
-export const bodyParams = (id) => (BODIES.has(id) ? BODIES.get(id).P : speciesParams(id));
-export const bodyPlan = (id) => (BODIES.has(id) ? structuredClone(BODIES.get(id).plan) : speciesPlan(id));
+// A named dog build must survive a fresh process with an empty body cache.
+export function bodyParams(id) {
+  if (BODIES.has(id)) return BODIES.get(id).P;
+  const style = dogStyleOf(id);
+  return style ? dogParams(speciesParams('dog'),style) : speciesParams(id);
+}
+export function bodyPlan(id) {
+  if (BODIES.has(id)) return structuredClone(BODIES.get(id).plan);
+  return dogStyleOf(id) ? buildFauna(bodyParams(id)) : speciesPlan(id);
+}
 
 /** A body's locomotion: the species' own, with the body's overlay merged over it (mergeLocomotion's grammar). */
 export function bodyLocomotion(id) {

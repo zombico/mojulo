@@ -1,3 +1,4 @@
+import { dogStyleOf, dogCoat } from './dog-styles.js';
 import { eyeMotion } from './eye-motion.js';
 import { expressionMotion } from './expression-motion.js';
 import { jointMotion } from './joint-motion.js';
@@ -235,8 +236,10 @@ export function packFaunaRig(mesh, skin, motion, opts = {}) {
   const stand = { joints: {}, bones: bones.map((b) => ({ id: b.id, head: `${b.id}:h`, tail: `${b.id}:t` })) };
   for (const b of bones) { stand.joints[`${b.id}:h`] = b.head; stand.joints[`${b.id}:t`] = b.tail; }
   if (deformation?.groups && deformation.groups !== mesh.groups) mesh = { ...mesh, groups:deformation.groups };
-  if (motion.surface === 'natural-v1') opts = naturalSurface(mesh, id, opts);
+  const dog = dogStyleOf(id);
+  if (motion.surface === 'natural-v1') opts = naturalSurface(mesh, dog ? 'dog' : id, opts);
   else if (motion.surface) opts = coatOptions(mesh, id, motion.surface, opts, motion.catStyle);
+  if (dog) ({mesh,opts}=dogCoat(mesh,dog,opts));
   const pack = packLayeredRig(mesh, deformation?.skin ?? skin, stand, { ...opts, clips: {} });
   const clips = {};
   const packed = (frames, loop) => {

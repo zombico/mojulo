@@ -11,6 +11,8 @@
 
 Add `surface: "natural-v1"` to a moving fauna species, for example `{ species: "salmon", motion: "swim", surface: "natural-v1" }`. The family selects the material, including feathers, scales, fur and shell plates. The animated preview and skinned GLB carry the finish. Static views retain the base palette. Requires plain fauna without setting, catStyle, statue, mutation or world coat. Bugs use a separate registry.
 
+For a domestic dog, try `{ species: "dog", dogStyle: "corgi" }`. Choose `corgi`, `goldenRetriever`, `husky`, `dachshund`, `borderCollie`, `beagle`, `shiba` or `germanShepherd`. Each includes its own proportions, sculpted head and body, rounded paws, natural fur and a walking rig. Use `motion: ["walk", "trot", "alert", "relax", "sleep", "eat"]` for the full set of demo clips. View coat markings in the animated preview or skinned GLB. Omit mutation, setting, world coat and statue.
+
 For a house cat, try `{ species: "houseCat", catStyle: "calico" }`. Choose `calico`, `tuxedo`, `sealPoint`, `blue`, `silverTabby`, `ginger`, `midnight` or `snow`. Each includes sculpted features, rounded paws and a painted walking rig. Override motion with another supported clip or use `surface: "vertex-v1"` for a simpler coat. View the markings in the animated preview or skinned GLB. Omit setting, mutation, statue and world coat.
 
 Use `{ species: "horse", body: "sculpted", motion: "walk" }` for shaped shoulders, chest, neck, waist and thighs. During motion, the shoulders and hips follow the stride and bent elbows and knees keep their shape. This works on horizontal quadrupeds in the canine, feline, equine, cervid, giraffid, bovid, ursine, pachyderm, suid, procyonid, rodent, leporid, monotreme and mustelid families (except meerkat), plus ceratopsians, hadrosaurs, sauropods and thyreophorans. Combine with supported face, paw or coat options. Omit body for ooze or stylism.
@@ -112,6 +114,7 @@ create_character({ as: 'animal', title: 'Anaconda', spec: { maker: 'serpent', pa
 spec: {
   maker?:     'fish'|'serpent', params?: { …maker params, see the maker door },
   species?:   <a species id or a common name — the roster is the 'animals' card>,
+  dogStyle?:  "corgi"|"goldenRetriever"|"husky"|"dachshund"|"borderCollie"|"beagle"|"shiba"|"germanShepherd",  // dog only
   motion?:    true | <word> | [<gait, behavior and reaction words>] | { gaits?, behaviors?, variants?, reactions?, keys? },   // species only
   archetype?: 'rodent'|'canine'|'feline'|'stumpy'|'equine'|'gazelle'|'sauropod'|
               'theropod'|'raptor'|'avian'|'ursine'|'raccoon',
