@@ -1739,7 +1739,7 @@ for (const k in __FIGSAME) __FIG[k] = __FIG[__FIGSAME[k]];` : '';
 const __FIG = ${safeJson(pooled.fig)};   // name → packed baked figure frames (pos/col b64 or {__p:i} into __FIGPOOL)
 (function __unpool(o) { for (const k in o) { const v = o[k]; if (v && typeof v === 'object') { if (v.__p != null) o[k] = __FIGPOOL[v.__p]; else __unpool(v); } } })(__FIG);${unclip}${again}`;
   })()}
-const __bodies = {};
+const __bodies = {};${shipSea?.harbor ? ' let __harbor;' : ''}
 // figure-frames body: re-expand baked frames (Uint16 corners + Uint8 colour) into raw Float32
 // position arrays, feet planted at the body's local z=0 (FOOT subtracted) — packFigureFrames'
 // compact encoding. The body owns ONE live BufferGeometry; each sync writes an INTERPOLATED pose
@@ -6908,7 +6908,7 @@ ${glide ? `  // Read the posed bone after both bodies sync. Keep the camera's wo
     }
     e.transform.pos = p.toArray();
   }
-` : ''}  if (__ctrlOwnsCamera${xr ? ' && !__xrCtl' : ''}) __driveCamera(dt);${seats && seats.frame === 'split' ? '\n  __splitDrive(dt);   // (a view a seat: its camera)' : ''}${xr ? '   // (in the headset the head is the camera)' : ''}${figPose ? `
+` : ''}  if (__ctrlOwnsCamera${xr ? ' && !__xrCtl' : ''}) __driveCamera(dt);${shipSea?.harbor ? " if (__harbor) __harbor(__world.camera);" : ""}${seats && seats.frame === 'split' ? '\n  __splitDrive(dt);   // (a view a seat: its camera)' : ''}${xr ? '   // (in the headset the head is the camera)' : ''}${figPose ? `
   __poseFrame();   // (the pose grade cut in on the figures a close shot is on)` : ''}${figFar ? `
   __farFrame();   // (a figure far off drawn as its far twin)` : ''}${tempoLook ? `
   // a moment's look over the world's grade (channels/grade.js), by the moment's weight; its impact frame hard for its
@@ -7076,7 +7076,7 @@ function __mojBackdrop(from, look, shift) {
     m.needsUpdate = true;
   };
   // the shadow: a body's twins on one plane, from points of its key lamp a penumbra apart (PEN m across the flame)
-  const SLOTS = 3, MAX = 4.2, PEN = 0.5, DEEP = 0.6;
+  const SLOTS = ${shipSea?.harbor ? 1 : 3}, MAX = 4.2, PEN = 0.5, DEEP = 0.6;
   // (each copy darkens a pixel once: it marks the stencil where it draws, its own value, and draws nowhere already marked;
   // a depth test between a silhouette's own triangles let some through in stripes, plain to see in a shadow this light.
   // The characters' rim marks 1 (effect-rim.js): the copies mark past it, and are drawn before the bodies that mark it)
@@ -7136,7 +7136,17 @@ function __mojBackdrop(from, look, shift) {
       for (let i = 0; i < K; i++) { const l = near[i] && near[i][0]; U.uRlP.value[i].set(...(l ? l.at : [0, 0, -100])); U.uRlK.value[i].set(...(l ? l.key : [0, 0, 0])); U.uRlR.value[i] = l ? l.r : 1; }
       // (a body keeps a deeper shade than the stone round it: its fill a share of the room's, so the lamps model it in a room
       // lit to be read, as the seventh generation lit its cast harder than its set)
-      U.uRlAmb.value.set(R.amb[0] * FILL, R.amb[1] * FILL, R.amb[2] * FILL); U.uRlFall.value = R.fall;
+      U.uRlAmb.value.set(R.amb[0] * FILL, R.amb[1] * FILL, R.amb[2] * FILL); U.uRlFall.value = R.fall;${shipSea?.harbor ? `
+      // Use an existing shader slot for the work light. Keep the deck readable
+      // when the six nearest indoor lamps are behind the ship's superstructure.
+      const deck = __world.byId.hero?.transform.pos;
+      if (deck) {
+        U.uRlP.value[K - 1].set(deck[0] + 3, deck[1] - 1, deck[2] + 3);
+        const pass = __harbor?.light || 0;
+        U.uRlK.value[K - 1].set(2.5 + 3 * pass, 1.8 + pass, 1.5);
+        U.uRlR.value[K - 1] = 16;
+        U.uRlAmb.value.addScalar(0.16);
+      }` : ''}
     }
     for (const id in __bodies) {
       const g = __bodies[id], e = __world.byId[id]; if (!g || !e || !e.transform) continue;
@@ -7152,7 +7162,7 @@ function __mojBackdrop(from, look, shift) {
       const sx = w ? -(w[0].at[1] - P[1]) : 0, sy = w ? w[0].at[0] - P[0] : 0, sl = Math.hypot(sx, sy) || 1;
       B.slots.forEach((S, i) => {
         S.mat.opacity = each; S.mat.visible = a > 0.02;
-        const o = ((i / Math.max(1, SLOTS - 1)) - 0.5) * PEN;
+        const o = SLOTS === 1 ? 0 : ((i / (SLOTS - 1)) - 0.5) * PEN;
         if (w) { S.mat.userData.S.uShL.value.set(w[0].at[0] + (sx / sl) * o, w[0].at[1] + (sy / sl) * o, Math.max(w[0].at[2], B.z + 2.2)); S.mat.userData.S.uShZ.value = B.z + i * 0.004; S.mat.userData.S.uShO.value.set(P[0], P[1]); }
       });
       B.feet.visible = live; B.feet.position.set(P[0], P[1], B.z + 0.012); const up = Math.max(0, (P[2] || 0) - B.z); B.feet.scale.setScalar(1 / (1 + up)); B.feet.material.opacity = Math.min(0.7, 0.25 + a);

@@ -145,7 +145,9 @@ function siteShipOf(P) {
   const deck = { faces: [...D.faces, ...cf].map((f) => ({ ...f, corners: f.corners.map(on) })), colliders: [...D.colliders, ...cc].map(box) };
   // (the figure stood from its keel: its deck `deckZ` over it, so the keel that far under the floor; ship-deck.js `at`)
   return { figure: D.figure, at: [at[0], at[1], r2(T.floor + D.at[2])], heading, deck,
-    shipSea: { at, heading, speed: 0, z: r2(T.floor + D.seaZ), ...(T.wells ? { dry: T.wells[0] } : {}), sea: { ...D.sea, swell: D.sea.swell.map((w) => ({ ...w, amp: Math.round(w.amp * MOORED.swell * 1000) / 1000 })) } } };
+    shipSea: { at, heading,
+      ...(P.building?.harbor ? { harbor: { seed: P.building.seed ?? 1, floor: T.floor, opening: T.opening, cargo: W.cargo || [] } } : {}),
+      speed: 0, z: r2(T.floor + D.seaZ), ...(T.wells ? { dry: T.wells[0] } : {}), sea: { ...D.sea, swell: D.sea.swell.map((w) => ({ ...w, amp: Math.round(w.amp * MOORED.swell * 1000) / 1000 })) } } };
 }
 // A GANGWAY'S FOOT KEPT CLEAR: a built stage's dressing (compose-dress.js, laid once as its `props`: compose-lay.js)
 // leaves out what stands where a moored ship's gangway comes down onto the quay, LANDING metres out from its end and to

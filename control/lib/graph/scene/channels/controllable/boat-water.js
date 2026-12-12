@@ -1,3 +1,4 @@
+import { buildHarbor } from './harbor.js';
 import { kelvinField } from '../../../craft-shelf/kelvin.js';
 import { aquaPatchScript } from '../aqua-glsl.js';
 
@@ -27,6 +28,7 @@ export function boatWaterScript(ship = null) {
   const __bwG = 9.81, kelvinField = ${kelvinField.toString()}, __bwShip = ${ship ? JSON.stringify(ship) : 'null'};
   // (a ship at sea: its place, heading and speed the level's, its clock the page's)
   const __bwShipG = __bwShip ? { rule: { type: 'boat' }, transform: { pos: __bwShip.at, heading: __bwShip.heading }, speed: __bwShip.speed, sailT: 0, turret: { range: { sea: __bwShip.sea } } } : null;
+  ${ship?.harbor ? `__harbor = (${buildHarbor.toString()})(THREE, scene, camera, __bodies, __bwShip, __bwShipG);` : ''}
   let BW = null;
   function __bwBuild(g) {
     const SEA = g.turret.range.sea, N = SEA.sheet.n, H0 = SEA.sheet.size / 2, E = 4500, du = 2 / (N - 1), d0 = SEA.sheet.size / (N - 1);
@@ -43,14 +45,14 @@ export function boatWaterScript(ship = null) {
     // (a ship's water kept out of a dry rect, \`dry\` [x0, y0, x1, y1]: four planes clipping only where all four do, inside it)
     if (__bwShip && Array.isArray(__bwShip.dry)) { const [x0, y0, x1, y1] = __bwShip.dry; renderer.localClippingEnabled = true; mat.clipIntersection = true; mat.clippingPlanes = [new THREE.Plane(new THREE.Vector3(-1, 0, 0), x0), new THREE.Plane(new THREE.Vector3(1, 0, 0), -x1), new THREE.Plane(new THREE.Vector3(0, -1, 0), y0), new THREE.Plane(new THREE.Vector3(0, 1, 0), -y1)]; }
     const UQ = __aqPatch(mat, SEA.look, { sun: [0.4, 0.3, 0.8], foamCol: SEA.foamCol || [0.94, 0.97, 0.98], refract: 0.04 });
-    const sheet = new THREE.Mesh(geo, mat); sheet.renderOrder = 1; sheet.raycast = () => {}; sheet.frustumCulled = false; __aqShared.meshes.push(sheet); scene.add(sheet);
+    const sheet = new THREE.Mesh(geo, mat); sheet.renderOrder = 1; sheet.raycast = () => {}; sheet.frustumCulled = false; ${ship?.harbor ? '' : '__aqShared.meshes.push(sheet);'} scene.add(sheet);${ship?.harbor ? " sheet.layers.enable(27);" : ""}
     const SW = SEA.swell.map((w) => ({ ...w, k: 2 * Math.PI / w.length, om: Math.sqrt(__bwG * 2 * Math.PI / w.length), dx: Math.cos(w.dir), dy: Math.sin(w.dir) }));
     const WL = SEA.waterline, LW = WL.length, BEAM = WL.beam;
     // spray: a fixed pool, seeded
     const NP = 700, sp = new Float32Array(NP * 3), sv = new Float32Array(NP * 3), sl = new Float32Array(NP);
     for (let i = 0; i < NP; i++) sp[3 * i + 2] = -1e4;
     const spray = new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(sp, 3)), new THREE.PointsMaterial({ color: 0xf2f6f7, size: Math.max(0.05, 0.012 * LW), transparent: true, opacity: 0.85, depthWrite: false }));
-    spray.frustumCulled = false; scene.add(spray);
+    spray.frustumCulled = false; scene.add(spray);${ship?.harbor ? " spray.layers.enable(27); spray.position.z = __bwShip.z;" : ""}
     // (a round's splash: a pool of its own, its droplets seen at a gun's range)
     const NQ = 900, qp = new Float32Array(NQ * 3), qv = new Float32Array(NQ * 3), ql = new Float32Array(NQ);
     for (let i = 0; i < NQ; i++) qp[3 * i + 2] = -1e4;
@@ -59,7 +61,12 @@ export function boatWaterScript(ship = null) {
     BW = { SEA, N, NN, off, d0, pos, nor, fa, Hh, geo, UQ, SW, LW, BEAM, sp, sv, sl, NP, spray, qp, qv, ql, NQ, column, qspawn: 0, spawn: 0, seed: 0x5eb0a7, trail: [], drop: 0, last: null, KP: { k0: 1, a0: 0, reach: 1, lw: LW, lifted: false, app: 0.34, cell: d0 } };
   }
   // (under a ship held still the water is read where it has come to, the ship making way: advected along its heading)
-  const __bwAdv = (t) => (__bwShip ? [Math.cos(__bwShip.heading) * __bwShip.speed * t, Math.sin(__bwShip.heading) * __bwShip.speed * t] : [0, 0]);
+  let __bwTravel = 0;
+  const __bwAdv = (t) => {
+    if (!__bwShip) return [0, 0];
+    const d = __bwShip.harbor ? __bwTravel : __bwShip.speed * t;
+    return [Math.cos(__bwShip.heading) * d, Math.sin(__bwShip.heading) * d];
+  };
   const swellAt = (x, y, t) => { const A = __bwAdv(t); x += A[0]; y += A[1]; let h = 0; for (const w of BW.SW) h += w.amp * Math.sin(w.k * (w.dx * x + w.dy * y) - w.om * t + (w.ph || 0)); return h; };
   const rnd = () => { let s = BW.seed = (BW.seed + 0x6d2b79f5) | 0, t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   // the foam near the hull at a rung of its wake, ξ behind the bow and η across (the seaway's, its stern's run short)
@@ -73,7 +80,7 @@ export function boatWaterScript(ship = null) {
     return f;
   }
   // (spray off a ship held still is thrown without the ship's way on it: it streams aft past the hull)
-  function emit(x, y, z, vx, vy, vz) { if (__bwShip) { vx -= Math.cos(__bwShip.heading) * __bwShip.speed; vy -= Math.sin(__bwShip.heading) * __bwShip.speed; } const i = BW.spawn++ % BW.NP; BW.sp[3 * i] = x; BW.sp[3 * i + 1] = y; BW.sp[3 * i + 2] = z; BW.sv[3 * i] = vx; BW.sv[3 * i + 1] = vy; BW.sv[3 * i + 2] = vz; BW.sl[i] = 1.2 + rnd(); }
+  function emit(x, y, z, vx, vy, vz) { if (__bwShip) { vx -= Math.cos(__bwShip.heading) * __bwShipG.speed; vy -= Math.sin(__bwShip.heading) * __bwShipG.speed; } const i = BW.spawn++ % BW.NP; BW.sp[3 * i] = x; BW.sp[3 * i + 1] = y; BW.sp[3 * i + 2] = z; BW.sv[3 * i] = vx; BW.sv[3 * i + 1] = vy; BW.sv[3 * i + 2] = vz; BW.sl[i] = 1.2 + rnd(); }
   function frame(tm) {
     requestAnimationFrame(frame);
     const g = __bwShipG || (__world.pilotId && __world.byId[__world.pilotId]);
@@ -83,6 +90,7 @@ export function boatWaterScript(ship = null) {
     const B = BW, SEA = B.SEA, t = g.sailT || 0, tr = g.transform, px = tr.pos[0], py = tr.pos[1], fx = Math.cos(tr.heading), fy = Math.sin(tr.heading);
     let dt = B.last == null ? 0 : (tm - B.last) / 1000; B.last = tm; if (!(dt > 0)) dt = 0; if (dt > 0.1) dt = 0.1;
     const U = Math.max(0, g.speed || 0);
+    ${ship?.harbor ? "__bwTravel += U * dt;" : ""}
     // (its wake at the rung of its speeds under its speed now)
     let W = SEA.wakes[0]; for (const w of SEA.wakes) if (w.speed <= U + 1e-6) W = w;
     const lifted = W.regime !== 'displacement', K = B.KP;

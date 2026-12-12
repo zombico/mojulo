@@ -84,8 +84,9 @@ export function readInfiltration(v, at = 'infiltration') {
   // moored in it; its places said from the middle of its hall on its floor, its cover its rooms' stock)
   let building = null;
   if (v.ground?.building !== undefined) {
-    const B = v.ground.building, BK = ['use', 'seed', 'look', 'scale', 'basement', 'in', 'fight', 'layouts', 'clear', 'shut', 'ship', 'parked', 'cage', 'line'];
+    const B = v.ground.building, BK = ['use', 'seed', 'look', 'scale', 'basement', 'in', 'fight', 'layouts', 'clear', 'shut', 'ship', 'harbor', 'parked', 'cage', 'line'];
     if (!isObj(B) || Object.keys(B).some((k) => !BK.includes(k)) || typeof B.use !== 'string') fail(`.ground.building is { ${BK.join(', ')} }: a building its program builds, played in its hall`);
+    if (B.harbor !== undefined && !(B.harbor === true && B.use === 'sea-pen' && B.ship)) fail('.ground.building.harbor needs a sea-pen with a ship');
     if (B.in !== undefined && !['hall', 'building'].includes(B.in)) fail(`.ground.building.in is 'hall' (played in its hall, places from its middle) or 'building' (the whole of it, places from its way in)`);
     if (B.scale !== undefined && !(Number.isFinite(B.scale) && B.scale >= 1 && B.scale <= 2)) fail('.ground.building.scale is 1 to 2 (laid larger for a third-person camera)');
     if (B.line !== undefined && !(B.line === true && B.parked !== undefined && B.cage === undefined)) fail('.ground.building.line is true: its parked vehicles a line down its hall\'s middle, each in its station, the line\'s console at its far end (it needs `parked`, and is not caged)');
