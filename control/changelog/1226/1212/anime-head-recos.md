@@ -31,3 +31,5 @@ Refined anime heads now carry a sculpted fold and a skin-relative ear shadow. Th
 Refined the side profile of named noses and lips. Added four optional hair modifiers built from carrots, peppers, bananas and peels. Explicit additive shapes can retain the fine locks, highlights and ear framing of the base cut.
 
 New Z-Fighter, Shonen High and Modern Anime cuts carry a rising fan, broken sweep and layered fall respectively. Stored cuts and explicit hair choices retain priority.
+
+- Added optional `hairline.split` and parted the signature fringes across all three registers. Rival cuts now allow one lock to cross an iris. Coverage checks still protect the other eye and face centre.

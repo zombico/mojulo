@@ -60,7 +60,7 @@
  * flatter underside, in place of the 8-gon ellipse, so a lock shades as two planes); on the consolidated sections a `ridge` (a spine along the section's centre) and
  * `flute` (a spine per member lock); the short family's crown accents (`crown: 'tuck' | 'none'`); and the cut's
  * words: `sweepBack` (the fringe re-aimed to rise off the hairline over the crown and point back), `hairline
- * { front }` (the front hairline raised), `sweepSides` (the temple clumps swept back over the ear), `fringeGroups` (the
+ * { front, split }` (the front height and fringe separation), `sweepSides` (the temple clumps swept back over the ear), `fringeGroups` (the
  * bang sections by member clump), `backNotch` (the back sections' hem), `fringeNotch` (the bang sections' hem), `flip` (the side
  * and back ends kicked out), `spikes` (the short family's clumps as broad radiating spikes) and `sideTail` (the back gathered to a tie behind one ear, one round tail over the shoulder,
  * its clump `tail`). Nothing here is written into the recipe.
@@ -787,6 +787,10 @@ export function buildAnime(r, options = {}) {
   // Secondary locks use the parent's guide and the same fitting and wind
   // path. Leave authored forms, grouped bangs and blunt cuts intact.
   const accents = softLocks && SEC && options.forms && !hime && !SB && !SP && !HF?.fringeGroups && HF?.fringeNotch === undefined;
+  // Separate the two banks at the brow, then curve their tips back inward.
+  // Keep the roots buried together so the split shows forehead, not scalp.
+  const split = !SB && !SP && !hime ? HF?.hairline?.split ?? 0 : 0;
+  const boundary = h.part < 0 ? 3 : 4;
   const accentRings = PLAY ? 4 : 7;
   for (let i = 0; i < fringe.length; i++) { const [x, y0, w] = fringe[i], y = hime ? 0.34 : y0, root = [(x * 0.52 + h.part) * vx, 0.94 * vy, -0.40 * depth], control = [(x * 0.94 + h.part * 0.5) * vx, 0.62 * vy, -0.86 * depth], tip = [(x + h.sweep * 0.22 + (short ? Math.sign(x) * 0.045 : 0)) * vx, 0.62 - (0.62 - y) * h.fringe + (short ? 0.08 : 0), -0.71 * depth];
     // Draw default bangs closer to the forehead. Longer centre lock, shorter
@@ -799,14 +803,30 @@ export function buildAnime(r, options = {}) {
       tip[1] += [0, 0.038, 0.014, -0.064, -0.035, 0.025, 0][i];
       tip[2] += 0.09 * depth;
     }
+    if (split) {
+      const side = i < boundary ? -1 : 1;
+      const rank = Math.abs(i + 0.5 - boundary) - 0.5;
+      const fan = split * ([1, 0.63, 0.25][rank] ?? 0);
+      root[0] = mix(root[0], (0.55 * h.part + 0.33 * x) * vx, fan);
+      control[0] += side * 0.085 * fan * vx;
+      control[1] += 0.087 * fan;
+      tip[0] += side * 0.19 * fan * vx;
+      tip[1] += (rank === 0 ? 0.014 : -0.07) * fan;
+    }
     if (accents && (i === 1 || i === 3 || i === 5) && !r.locks?.['fringe-' + (i + 1)]) {
-      const dir = i === 3 ? (h.sweep + h.part < 0 ? -1 : 1) : Math.sign(x);
+      const dir = split ? (i < boundary ? -1 : 1) : i === 3 ? (h.sweep + h.part < 0 ? -1 : 1) : Math.sign(x);
       const root2 = add(root, [-0.035 * dir, 0, 0]);
       // Follow the cut's forehead clearance on both the parent and
       // the finer lock, especially in profile.
       const standOff = Math.min(1, (HF.lift?.front ?? 0.05) / 0.05);
       const bend = add(control, [0.115 * dir * vx, 0.025, -0.183 * depth * standOff]);
       const end = add(tip, [0.12 * dir * vx, i === 3 ? 0.018 : (i === 1 ? -0.088 : -0.06) * h.fringe, -0.098 * depth * standOff]);
+      // A narrow return from the heavy side breaks the straight cap edge.
+      if (split && i === 3) {
+        bend[0] = mix(bend[0], (0.53 * h.part + 0.075 * dir) * vx, split);
+        end[0] = mix(end[0], (0.4 * h.part + 0.11 * dir) * vx, split);
+        end[1] -= 0.13 * h.fringe * split;
+      }
       lock('fringe-' + (8 + (i - 1) / 2), root2, bend, end, w * 0.65, [0, 0, -1], 1.12, 0.64, false, accentRings);
     }
     if (SB && !(SB.keep || []).includes('fringe-' + (i + 1))) {
@@ -1138,12 +1158,12 @@ export function buildAnime(r, options = {}) {
     const p = (k - 1) / 2, reach = (x) => 1 - (1 - g.notch) * Math.min(1, Math.abs(x - p) / (p + 0.5));
     const at = (col, s) => {
       // Recess the valley at the hem, preserving a straight hime cut.
-      const split = softLocks && h.style !== 'hime' && g.name.startsWith('formFringe') && HF?.fringeNotch === undefined && col.mid !== undefined ? (accents ? 0.074 * s * s * s : 0.032 * s * s) : 0;
+      const valley = softLocks && h.style !== 'hime' && g.name.startsWith('formFringe') && HF?.fringeNotch === undefined && col.mid !== undefined ? (split ? (0.09 + 0.09 * split) * s ** 4 : accents ? 0.074 * s * s * s : 0.032 * s * s) : 0;
       // Break the hem once per section, away from the shared outer edge.
       const notch = fine && col.mid === (g.name.endsWith('L') ? 1 : 0) &&
         (g.name.startsWith('formSide') || (g.name.startsWith('formBack') && HF.backNotch === undefined))
         ? 0.065 * s ** 5 : 0;
-      const t = s * reach(col.x) * (1 - split - notch);
+      const t = s * reach(col.x) * (1 - valley - notch);
       if (col.m !== undefined) { const c = curveAt(members[col.m], t); return { center: c.center, T: c.thickDir, th: c.th }; }
       if (col.mid !== undefined) { const a = curveAt(members[col.mid], t), b = curveAt(members[col.mid + 1], t), th = (a.th + b.th) / 2; const c = mul(add(a.center, b.center), 0.5); return { center: FIT ? FIT.drape(c, SINK ? (th + 0.012) * SINK(t) : th + 0.012) : c, T: unit(add(a.thickDir, b.thickDir)), th }; }
       const c = curveAt(members[col.edge], t); return { center: add(c.center, mul(c.across, c.w * col.dir)), T: c.thickDir, th: c.th * 0.6 };
@@ -1372,7 +1392,7 @@ export function drawingOf(d) {
  * centre outside the head's section at its height. `surface` is buildAnime's own (unpitched frame). */
 function hairFit(surface, f, h, HF = null) {
   // the studio's hairline; the hair form's `hairline { front }` raises its front edge (a swept-back cut shows the forehead)
-  const bottom = HF?.hairline ? (a) => 0.10 + (HF.hairline.front - 0.10) * Math.max(0, dmath.cos(a)) - 0.48 * Math.max(0, -dmath.cos(a)) : (a) => 0.10 + 0.43 * Math.max(0, dmath.cos(a)) - 0.48 * Math.max(0, -dmath.cos(a));   // the studio's hairline
+  const bottom = HF?.hairline ? (a) => 0.10 + ((HF.hairline.front ?? 0.53) - 0.10) * Math.max(0, dmath.cos(a)) - 0.48 * Math.max(0, -dmath.cos(a)) : (a) => 0.10 + 0.43 * Math.max(0, dmath.cos(a)) - 0.48 * Math.max(0, -dmath.cos(a));   // the studio's hairline
   const TOP = 1.185, lift0 = Math.max(0.014, 0.028 + 0.25 * (h.volume - 1));   // a floor: the cap's flat faces sag between samples
   const at = (a, y) => { const back = dmath.cos(a) < 0; return { p: surface(dmath.sin(a), y, back), back }; };
   // the outward normal: the cross of the surface's two tangents, turned away from the section's centre
@@ -1454,7 +1474,10 @@ function formGroupsOf(style, h, HF = null) {
   // the hair form's `fringeGroups` (the bang sections by member clump, e.g. one dominant bang [[1, 2, 3, 4, 5], [5, 6, 7]],
   // named formFringeA, B, …) and `backNotch` (the back sections' hem)
   const fringeSections = HF?.fringeGroups ? HF.fringeGroups.map((m, i) => ({ name: `formFringe${'ABCDEFG'[i]}`, members: m.map(F), notch: fringeNotch }))
-    : [{ name: 'formFringeL', members: [1, 2, 3].map(F), notch: fringeNotch }, { name: 'formFringeC', members: [3, 4, 5].map(F), notch: fringeNotch }, { name: 'formFringeR', members: [5, 6, 7].map(F), notch: fringeNotch }];
+    : HF?.hairline?.split && !HF.sweepBack && style !== 'hime' ? [
+      { name: 'formFringeL', members: (h.part < 0 ? [1, 2, 3] : [1, 2, 3, 4]).map(F), notch: fringeNotch },
+      { name: 'formFringeR', members: (h.part < 0 ? [4, 5, 6, 7] : [5, 6, 7]).map(F), notch: fringeNotch },
+    ] : [{ name: 'formFringeL', members: [1, 2, 3].map(F), notch: fringeNotch }, { name: 'formFringeC', members: [3, 4, 5].map(F), notch: fringeNotch }, { name: 'formFringeR', members: [5, 6, 7].map(F), notch: fringeNotch }];
   const backNotch = HF?.backNotch !== undefined ? HF.backNotch : notch;
   if (HF?.fringeNotch !== undefined) for (const g of fringeSections) g.notch = HF.fringeNotch;
   const groups = [
@@ -1541,7 +1564,7 @@ export function hairFormOf(hairForm) {
     if (v === undefined || v === null || v === false) continue;
     if (k in HAIR_FORM_NEUTRAL && v === HAIR_FORM_NEUTRAL[k]) continue;
     if (k === 'sweepBack' || k === 'sweepSides' || k === 'flip' || k === 'sideTail' || k === 'spikes' || k === 'sideburns') { v = typeof v === 'number' ? { amount: v } : v; if (!v.amount && k !== 'sideburns') continue; if (k === 'sideburns' && (v.amount === 0 || v.length === 0)) continue; }
-    if (k === 'hairline' && (v.front === undefined || v.front === 0.53)) continue;
+    if (k === 'hairline' && !v.split && (v.front === undefined || v.front === 0.53)) continue;
     out[k] = v;
   }
   return Object.keys(out).length ? out : null;

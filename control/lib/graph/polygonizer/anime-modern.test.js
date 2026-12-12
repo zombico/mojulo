@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { paintedNose } from './anime-nose.js';
-import { animeHead, animeRecipe, validateAnimeHair } from './anime-head.js';
+import { animeHead, animeRecipe, validateAnimeHair, animeFaceZoneWarnings } from './anime-head.js';
 import { animeHeroEffective, heroHeadPole, resolveLook, heroFeatureAdvice } from './anime-looks.js';
 import { resolveAnimeStyle, ANIME_STYLE_DEFAULT } from './anime-styles.js';
 import { validateAnimeSculpt } from './anime-sculpt.js';
@@ -16,6 +16,30 @@ function character(cast, animeStyle = 'modern-anime', look = null) {
 }
 
 describe('modern-anime', () => {
+  it('accepts a split alone and preserves the unsplit cut at zero', () => {
+    expect(validateAnimeHair({ hairline: { split: 0.7 } })).toEqual([]);
+    for (const split of [-0.1, 1.1, 'deep']) expect(validateAnimeHair({ hairline: { split } })).toHaveLength(1);
+    const draw = hairline => animeHead({ hair: { style: 'long', hairline }, grade: 'play' }).parts;
+    const base = draw(false), zero = draw({ split: 0 }), open = draw({ split: 0.8 });
+    expect(zero.hairFormFringeC).toEqual(base.hairFormFringeC);
+    expect(base.hairFormFringeC).toBeDefined();
+    expect(open.hairFormFringeC).toBeUndefined();
+    expect(open.hairFormFringeL).toBeDefined();
+    expect(open.hairFormFringeR).toBeDefined();
+    expect(open.face.offsets).toEqual(base.face.offsets);
+  });
+
+  for (const style of ['z-fighter', 'shonen-high', 'modern-anime']) it(style + ' lets the rival fringe cross one eye', () => {
+    const hero = character('female', style, 'rival'), eff = animeHeroEffective(hero);
+    const head = animeHead({ ...eff, preset: heroHeadPole(hero), grade: 'play' });
+    const views = Object.values(head.hairCoverage.face.views);
+    expect(views.some(v => v.eyeL > 0.15)).toBe(true);
+    expect(views.every(v => v.eyeR <= 0.15 && v.center <= 0.15)).toBe(true);
+    expect(animeFaceZoneWarnings(head.hairCoverage, eff.hair)).toEqual([]);
+    expect(animeFaceZoneWarnings(head.hairCoverage, { veil: 0 }).length).toBeGreaterThan(0);
+    expect(Object.values(auditLayered(compileLayered(head))).every(r => r.pass)).toBe(true);
+  }, 30000);
+
   for (const [style, families] of [
     ['z-fighter', ['carrots', 'peppers']],
     ['shonen-high', ['bananas', 'peppers']],

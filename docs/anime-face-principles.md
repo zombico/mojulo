@@ -225,3 +225,9 @@ New style records store a `signature` on each matching lead, heroine, rival and 
 | `modern-anime` | Rolled crown, curved temple locks and a shorter central hem | 2 bananas and 11 peels | 624 |
 
 For example, use `{ head: 'anime', animeStyle: 'shonen-high', look: 'rival' }` for the reversed sweep. Set `hair: { shapes: false }` for the fitted base alone. An authored shapes recipe or a named vegetable modifier replaces the signature. An explicit family such as `hair: 'bob'` bypasses the style cut. Earlier records without a signature keep their saved geometry until the style is reapplied.
+
+### Parting the fringe
+
+Try `hair: { hairline: { split: 0.8 }, part: -0.1, veil: 0.4 }`. The sign of `part` chooses which bank carries the middle lock. A positive `split` opens two sections on long and bob cuts. Increasing it toward 1 fans the guides farther apart at the brow. Zero keeps the original construction. Explicit `fringeGroups` still determine section membership. Blunt hime cuts, swept-back fringes and short spike forms keep their own construction.
+
+Use length and sweep to place a point over one brow or iris. The existing `veil` allowance only affects coverage warnings. Check both turns as well as the front, keeping the opposite eye and the centre of the face readable.

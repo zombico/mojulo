@@ -484,7 +484,7 @@ function hairFormErrors(entry, at) {
       })) errs.push(`${at}.${k}: an amount in [0, 1], { ${(k === 'sweepBack' ? SWEEP_BACK_KEYS : SWEEP_SIDES_KEYS).join(', ')} }, or false`);
       else if (!('amount' in v)) errs.push(`${at}.${k}: needs its amount (0 … 1)`);
     }
-    else if (k === 'hairline') { if (!fields(k, v, ['front'], (f, x) => num('hairline.front', x, 0.3, 1))) errs.push(`${at}.hairline: { front } (the front hairline's height, the studio's 0.53), or false`); else if (!('front' in v)) errs.push(`${at}.hairline: needs its front`); }
+    else if (k === 'hairline') { if (!fields(k, v, ['front', 'split'], (f, x) => num('hairline.' + f, x, f === 'front' ? 0.3 : 0, 1))) errs.push(`${at}.hairline: { front?, split? } (height 0.3–1, split 0–1), or false`); else if (!('front' in v || 'split' in v)) errs.push(`${at}.hairline: needs front or split`); }
     else if (k === 'fringeGroups') {
       const ok = Array.isArray(v) && v.length >= 1 && v.length <= 7 && v.every((g) => Array.isArray(g) && g.length >= 2 && g.every((n, i) => Number.isInteger(n) && n >= 1 && n <= 7 && (i === 0 || n === g[i - 1] + 1)));
       if (!ok) errs.push(`${at}.fringeGroups: a list of bang sections, each two or more neighbouring fringe clumps in order (e.g. [[1, 2, 3, 4, 5], [5, 6, 7]]), or false`);
@@ -579,7 +579,7 @@ export function animeHairForm(H) {
   if (on('crownAccents') && H.crownAccents !== 'grow') out.crown = H.crownAccents;
   for (const k of ['sweepBack', 'sweepSides', 'flip', 'spikes', 'sideTail']) if (on(k)) { const v = finite(H[k]) ? { amount: H[k] } : H[k]; if (v.amount) out[k] = v; }
   if (out.lift) out.dome = true;
-  if (on('hairline')) out.hairline = { front: H.hairline.front };
+  if (on('hairline')) out.hairline = { front: H.hairline.front ?? 0.53, ...(H.hairline.split ? { split: H.hairline.split } : {}) };
   if (on('fringeGroups')) out.fringeGroups = H.fringeGroups;
   if (on('backNotch')) out.backNotch = H.backNotch;
   if (on('fringeNotch')) out.fringeNotch = H.fringeNotch;
