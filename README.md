@@ -149,14 +149,14 @@ Each of these is a demo, a first level you can play in the browser, and a templa
 <table>
 <tr>
 <td width="33%" valign="top">
-<a href="https://zombico.github.io/TF-warlords-of-mars-mojulo-demo/"><img src="docs/images/warlords-of-mars.jpg" alt="Warlords of Mars: an assault frame on an asteroid crag" width="260"></a><br>
+<a href="https://zombico.github.io/TF-warlords-of-mars-mojulo-demo/"><img src="docs/images/warlords-of-mars-cover.jpg" alt="Cover art of the Vanguard watching sunrise over Mars from an asteroid" width="260"></a><br>
 <b><a href="https://zombico.github.io/TF-warlords-of-mars-mojulo-demo/">Warlords of Mars</a></b><br>
-<sub><i>Mech action, after Armored Core.</i> A frame built from parts, boost and quick boost, a gun in each hand and a weapon on each shoulder, fought in the air as much as on the ground.<br><a href="https://zombico.github.io/TF-warlords-of-mars-mojulo-demo/">Play</a> · <a href="https://github.com/zombico/TF-warlords-of-mars-mojulo-demo">Source</a></sub>
+<sub><i>Mech action, after Armored Core.</i> Pilot a mining company’s frame in the asteroid belt. Scan rocks, escort ore bound for Mars and refit your frame between missions.<br><a href="https://zombico.github.io/TF-warlords-of-mars-mojulo-demo/">Play</a> · <a href="docs/images/warlords-of-mars.jpg">Screenshot</a> · <a href="https://github.com/zombico/TF-warlords-of-mars-mojulo-demo">Source</a></sub>
 </td>
 <td width="33%" valign="top">
-<a href="https://zombico.github.io/galaxy-boy-astro-girl-mojulo-demo/"><img src="docs/images/galaxy-boy-astro-girl.jpg" alt="Galaxy Boy and Astro Girl: the two heroes either side of the title" width="260"></a><br>
+<a href="https://zombico.github.io/galaxy-boy-astro-girl-mojulo-demo/"><img src="docs/images/galaxy-boy-astro-girl-cover.jpg" alt="Astro Girl leading Galaxy Boy above an orbital city" width="260"></a><br>
 <b><a href="https://zombico.github.io/galaxy-boy-astro-girl-mojulo-demo/">Galaxy Boy &amp; Astro Girl</a></b><br>
-<sub><i>A side-scrolling run and gun or a metroidvania, after Mega Man X and Metroid.</i> The dash, the wall kick, a charged shot or a charged cut, a boss at the end, powers that open the map.<br><a href="https://zombico.github.io/galaxy-boy-astro-girl-mojulo-demo/">Play</a> · <a href="https://github.com/zombico/galaxy-boy-astro-girl-mojulo-demo">Source</a></sub>
+<sub><i>Side-scrolling action, after Mega Man X and Metroid.</i> Choose Galaxy Boy’s arm cannon or Astro Girl’s saber. Dash and wall-kick your way to Drake in Regular or Fully Powered mode.<br><a href="https://zombico.github.io/galaxy-boy-astro-girl-mojulo-demo/">Play</a> · <a href="docs/images/galaxy-boy-astro-girl.jpg">Screenshot</a> · <a href="https://github.com/zombico/galaxy-boy-astro-girl-mojulo-demo">Source</a></sub>
 </td>
 <td width="33%" valign="top">
 <a href="https://zombico.github.io/fallen-angel-mojulo-demo/"><img src="docs/images/fallen-angel-devils-neon.jpg" alt="Fallen Angel: Lucien, sword raised, surrounded by monsters in the Devil's Neon" width="260"></a><br>
@@ -166,9 +166,9 @@ Each of these is a demo, a first level you can play in the browser, and a templa
 </tr>
 <tr>
 <td width="33%" valign="top">
-<a href="https://zombico.github.io/fable-of-artesia-mojulo-demo/"><img src="docs/images/fable-of-artesia.jpg" alt="Fable of Artesia: Artesia, her sword drawn, faces the coast road as a goblin closes in" width="260"></a><br>
+<a href="https://zombico.github.io/fable-of-artesia-mojulo-demo/"><img src="docs/images/fable-of-artesia-cover.jpg" alt="Cover art of Artesia in a red cape above the harbour of Lagoona" width="260"></a><br>
 <b><a href="https://zombico.github.io/fable-of-artesia-mojulo-demo/">Fable of Artesia</a></b><br>
-<sub><i>An action adventure or an action RPG, after A Link to the Past.</i> Sword and shield, a world opened region by region, each in its own light, crossed on foot or on horseback.<br><a href="https://zombico.github.io/fable-of-artesia-mojulo-demo/">Play</a> · <a href="https://github.com/zombico/fable-of-artesia-mojulo-demo">Source</a></sub>
+<sub><i>An action adventure or an action RPG, after A Link to the Past.</i> Guide Artesia from the coast road to the Storm Drake’s lair. Explore on foot or horseback and fight with sword and shield.<br><a href="https://zombico.github.io/fable-of-artesia-mojulo-demo/">Play</a> · <a href="docs/images/fable-of-artesia.jpg">Screenshot</a> · <a href="https://github.com/zombico/fable-of-artesia-mojulo-demo">Source</a></sub>
 </td>
 <td width="33%" valign="top">
 <a href="https://zombico.github.io/steel-serpents-mojulo-game-demo/"><img src="docs/images/steel-serpents-hidden-jericho.jpg" alt="Steel Serpents: Coral crouched behind a cargo crate in the hangar, a guard ahead of him with his back turned" width="260"></a><br>

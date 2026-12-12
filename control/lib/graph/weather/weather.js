@@ -13,7 +13,7 @@
  *              fall, so the weather is ON camera wherever it goes; `impactPoints(F, cam, t)`: where they land
  *              (rings, crowns, puffs), each slot re-rolled every cycle.
  *
- *   style.weather: { climate: { <state>: weight } | '<preset>', dwell?: [lo, hi] s, blend?: s, start?, surface? }
+ *   style.weather: { climate: { <state>: weight } | '<preset>', dwell?: [lo, hi] s, blend?: s, start?, surface?, rainLights?, rainStyle? }
  */
 
 import { readAir, AIR } from '../era/air.js';
@@ -89,12 +89,31 @@ export const WEATHER = Object.freeze({
   dwell: 'how long one state holds, [lo, hi] seconds (each slot rolls its own)',
   blend: 'how long a change takes, seconds (the end of a slot eases into the next)',
   start: 'the state a level opens in (else the dice)',
+  rainStyle: "'fine' keeps wet streaks short and quiet near the eye (omit for standard rain)",
+  rainLights: 'up to eight local rain lights: [{ at: [x,y,z] (z up), color: [r,g,b] bytes, radius: positive world units, strength?: 0..2 (default 1) }]',
   surface: `what the fall lands on: ${Object.keys(SURFACES).join(', ')} (its impacts and its sound)`,
   air: `how the style draws this air, tuned: { ${Object.keys(AIR).join(', ')} } (era/air.js; the style guide's own where left out)`,
 });
 const DWELL = [90, 240], BLEND = 20;
 
-/** A weather (a preset's name, or { climate, dwell?, blend?, start?, surface? }): read, filled, every word checked. */
+/** Static world-space pools; inactive lights cost nothing and an empty list is the original weather. */
+export function readRainLights(lights, where = 'weather.rainLights') {
+  if (!Array.isArray(lights) || lights.length > 8) throw new Error(`${where} is an array of at most 8 lights`);
+  const triple = (v, valid) => Array.isArray(v) && v.length === 3 && valid(v[0]) && valid(v[1]) && valid(v[2]);
+  return Array.from(lights, (light, i) => {
+    const path = `${where}[${i}]`;
+    if (!isObj(light)) throw new Error(`${path} needs { at, color, radius, strength? }`);
+    for (const key of Object.keys(light)) if (!['at', 'color', 'radius', 'strength'].includes(key)) throw new Error(`${path}.${key} is not a rain light setting`);
+    const { at, color, radius, strength = 1 } = light;
+    if (!triple(at, num)) throw new Error(`${path}.at is [x,y,z] in world units`);
+    if (!triple(color, v => Number.isInteger(v) && v >= 0 && v <= 255)) throw new Error(`${path}.color is three RGB bytes`);
+    if (!num(radius) || radius <= 0) throw new Error(`${path}.radius must be positive`);
+    if (!num(strength) || strength < 0 || strength > 2) throw new Error(`${path}.strength is 0 to 2`);
+    return { at: at.slice(), color: color.slice(), radius, strength };
+  }).filter(light => light.strength && light.color.some(Boolean));
+}
+
+/** A weather (a preset's name, or { climate, dwell?, blend?, start?, surface?, rainLights?, rainStyle? }): read, filled, every word checked. */
 export function readWeather(w, where = 'weather') {
   if (typeof w === 'string') {
     if (own(CLIMATES, w)) return readWeather({ climate: w }, where);
@@ -123,6 +142,14 @@ export function readWeather(w, where = 'weather') {
   if (w.start !== undefined) {
     if (!own(STATES, w.start)) throw new Error(`${where}.start '${w.start}' is not a state (${STATE_NAMES.join(', ')})`);
     out.start = w.start;
+  }
+  if (w.rainStyle !== undefined) {
+    if (w.rainStyle !== 'fine') throw new Error(`${where}.rainStyle is 'fine' or omitted`);
+    out.rainStyle = w.rainStyle;
+  }
+  if (w.rainLights !== undefined) {
+    const lights = readRainLights(w.rainLights, `${where}.rainLights`);
+    if (lights.length) out.rainLights = lights;
   }
   if (w.air !== undefined) out.air = readAir(w.air, `${where}.air`, STATE_NAMES);
   if (w.surface !== undefined) {
@@ -280,4 +307,24 @@ export const { dice, draw, weatherAt, blendState, fallCount, fallPoints, impactP
 export function skyAt(W, seed, t) {
   const at = weatherAt(W, seed, t);
   return { ...at, state: blendState(at.is, at.next, at.mix) };
+}
+
+/** Rain impact slots in a world-space lattice. The eye selects the nearest copy
+ * of each slot; moving the eye never translates an active splash. Copies only
+ * wrap at the far edge of the footprint, where their visibility is already zero. */
+export function groundRainImpacts(F, cam, t, count, seed = 0, reach = 9) {
+  const out = [], span = 2 * reach, fr = (x) => x - Math.floor(x);
+  const hash = (i, n, channel) => fr(Math.sin(i * 12.9898 + n * 78.233 + channel * 37.719 + 2.3 + seed * 0.037) * 43758.5453);
+  const life = IMPACT_LIFE[F.impact] || 0.5;
+  for (let i = 0; i < count; i++) {
+    const cycle = life * (0.85 + 0.3 * hash(i, 1, 0)), phase = t / cycle + hash(i, 2, 0);
+    const turn = Math.floor(phase);
+    const anchor = [hash(i, turn, 3) * span, hash(i, turn, 4) * span];
+    const x = anchor[0] + Math.round((cam[0] - anchor[0]) / span) * span;
+    const y = anchor[1] + Math.round((cam[1] - anchor[1]) / span) * span;
+    const edge = Math.max(Math.abs(x - cam[0]), Math.abs(y - cam[1])) / reach;
+    const fade = Math.min(1, Math.max(0, (1 - edge) * 4));
+    out.push({ p: [x, y], u: phase - turn, s: 0.7 + 0.6 * hash(i, turn, 5), w: fade * fade * (3 - 2 * fade) });
+  }
+  return out;
 }

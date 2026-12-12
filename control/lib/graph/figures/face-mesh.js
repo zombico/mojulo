@@ -502,7 +502,19 @@ function faceTangent(c, ta) {
   const cs = Math.cos(ta), sn = Math.sin(ta); return [u[0] * cs + b[0] * sn, u[1] * cs + b[1] * sn, u[2] * cs + b[2] * sn].map((v) => +v.toFixed(5));
 }
 
-export function faceListToMesh(faces = [], { decollide = true, withNormals = false } = {}) {
+// Smooth highlights are explicit per face. A malformed or missing corner array falls
+// back to the derivative normal without poisoning an entire draw group.
+function smoothSpecCorners(f) {
+  const cn = f?.cornerNormals;
+  return f?.smoothSpec === true && Array.isArray(f.spec) && f.spec[0] > 0
+    && Array.isArray(f.corners) && Array.isArray(cn) && cn.length === f.corners.length
+    && cn.every((n) => Array.isArray(n) && n.length === 3 && n.every(Number.isFinite)
+      && Math.hypot(...n) > 1e-6 && Math.hypot(...n) < 1e6)
+    && !(typeof f.texture === 'string' && Array.isArray(f.uv))
+    && !f.clip && !f.radius ? cn : null;
+}
+
+export function faceListToMesh(faces = [], { decollide = true, withNormals = false, withSpecNormals = false } = {}) {
   const positions = [];
   const colors = [];
   // Per-vertex specular params (material-response.plan.md P2): a face carrying
@@ -605,6 +617,12 @@ export function faceListToMesh(faces = [], { decollide = true, withNormals = fal
   // vertex in place of the flat one, so a low-poly round is shaded smooth in the engine. Absent → as before.
   const anyNormal = withNormals && src.some((f) => f && (Array.isArray(f.outNormal) || Array.isArray(f.cornerNormals)) && !(typeof f.texture === 'string' && Array.isArray(f.uv)));
   const normals = anyNormal ? [] : null;
+  const specNormals = withSpecNormals && src.some(smoothSpecCorners) ? [] : null;
+  const pushSpecNormal = (normal) => {
+    const scale = normal ? 1 / Math.hypot(...normal) : 0;
+    if (normal) specNormals.push(normal[0] * scale, normal[1] * scale, normal[2] * scale);
+    else specNormals.push(0, 0, 0);
+  };
   for (const f of src) {
     const c = f && f.corners;
     // A 3-corner face is a TRIANGLE and bakes as one (relief caps are ear-clipped triangles; before this
@@ -613,6 +631,7 @@ export function faceListToMesh(faces = [], { decollide = true, withNormals = fal
     // clip / radius paths below keep their four-corner contract (they address the quad's (u,v) frame).
     if (!c || c.length < 3) continue;
     const isTri = c.length === 3;
+    if (specNormals) while (specNormals.length < positions.length) pushSpecNormal(null);
     // Baked per-corner ambient occlusion (effects/ao-bake.js): `vao` multiplies the face's
     // baked colour per corner, and the GPU interpolates the gradient across the face. Absent
     // (every pre-AO scene) → factor 1 everywhere, byte-identical output.
@@ -698,6 +717,7 @@ export function faceListToMesh(faces = [], { decollide = true, withNormals = fal
       const wn = fn ? windingNormal(c) : null;
       const rev = wn && (wn[0] * fn[0] + wn[1] * fn[1] + wn[2] * fn[2]) < 0;
       const tris = faceTris(c, !!rev);
+      const sn = specNormals ? smoothSpecCorners(f) : null;
       for (const tri of tris) {
         for (const idx of tri) {
           const p = c[idx], [a, al] = aoSplit(f, vao ? aoOf(idx) : 1);
@@ -705,6 +725,7 @@ export function faceListToMesh(faces = [], { decollide = true, withNormals = fal
           positions.push(p[0], p[1], p[2]);
           colors.push(cc[0] * a, cc[1] * a, cc[2] * a);
           pushLit(lits, f, idx, al);
+          if (specNormals) pushSpecNormal(sn?.[idx]);
         }
       }
       pushSpec(f, tris.length * 3);
@@ -717,6 +738,7 @@ export function faceListToMesh(faces = [], { decollide = true, withNormals = fal
     }
     for (let i = 0; i < c.length; i++) { cx += c[i][0]; cy += c[i][1]; cz += c[i][2]; n++; }
   }
+  if (specNormals) while (specNormals.length < positions.length) pushSpecNormal(null);
   const center = n ? [cx / n, cy / n, cz / n] : [0, 0, 0];
   let radius = 0;
   const bound = (arr) => {
@@ -750,6 +772,7 @@ export function faceListToMesh(faces = [], { decollide = true, withNormals = fal
     // (export-normals.plan.md §3). Emitted as the GLB NORMAL attribute so external GI bakes
     // (Blender) light mirror-built parts from the right side instead of guessing from winding.
     normals: normals && normals.length ? Float32Array.from(normals) : null,
+    ...(specNormals?.length ? { specNormals: Float32Array.from(specNormals) } : {}),
     // per-vertex [strength, power] — null unless some face carried `spec`
     specs: specs && specs.length ? Float32Array.from(specs) : null,
     // per-vertex [cx, cy, cz, r, ax, ay, az, slot] and the gems the slots index — null unless some face is a crystal

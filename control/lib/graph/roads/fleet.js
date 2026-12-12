@@ -181,6 +181,13 @@ export function buildVehicle(cls, yaw = 0, opts = {}) {
     const xb0 = L / 2 - spec.profile.deck * L, xb1 = -L / 2, zf = 0.95, zw = spec.profile.zDeck;
     for (const sy of [-1, 1]) box(paint, R, xb1, xb0, sy > 0 ? W / 2 - 0.08 : -W / 2, sy > 0 ? W / 2 : -W / 2 + 0.08, zf, zw, T.paint);
     box(paint, R, xb1, xb1 + 0.08, -W / 2, W / 2, zf, zw, T.paint);
+    if (spec.language === 'current') {
+      box(trim, R, xb0 - 0.045, xb0, -W / 2 + 0.08, W / 2 - 0.08, zf, zw, T.plastic);
+      for (const side of [-1, 1]) {
+        const y = side * (W / 2 - 0.055);
+        box(trim, R, xb1, xb0, y - 0.055, y + 0.055, zw, zw + 0.025, T.plastic);
+      }
+    }
     box(trim, R, xb1 + 0.08, xb0, -W / 2 + 0.08, W / 2 - 0.08, zf - 0.02, zf, T.plastic);
     wheelsFor(trim, R, spec, [wb / 2 + PICKUP_AXLE_SHIFT, -wb / 2 + PICKUP_AXLE_SHIFT], sink);
   } else if (spec.kind === 'straight') {

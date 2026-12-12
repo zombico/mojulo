@@ -1,5 +1,5 @@
 import { safeJson } from '../emit-util.js';
-import { STATES, FALL_BOX, IMPACT_LIFE, buildWeatherLib } from '../../weather/weather.js';
+import { STATES, FALL_BOX, IMPACT_LIFE, buildWeatherLib, readRainLights, groundRainImpacts } from '../../weather/weather.js';
 import { GLYPHS_SRC } from './moment-channel.js';
 import { airColour, castOf, airFromHaze } from '../../era/air.js';
 
@@ -34,7 +34,18 @@ export const weatherForces = (events) => [...new Set(((events && events.reaction
 // heading as it always was, the page's bytes unchanged)
 export function weatherScript(input) {
   const cfg = { ...input, air: input.air || airFromHaze(input.fog, input.weather.air) };
+  // The low-level emitter can also be called with a hand-written weather, without readWeather.
+  if (cfg.weather.rainLights !== undefined) {
+    const { rainLights, ...weather } = cfg.weather, lights = readRainLights(rainLights);
+    cfg.weather = lights.length ? { ...weather, rainLights: lights } : weather;
+  }
+  const lit = !!cfg.weather.rainLights;
+  if (cfg.weather.rainStyle !== undefined && cfg.weather.rainStyle !== 'fine') {
+    throw new Error("weather.rainStyle is 'fine' or omitted");
+  }
+  const fine = cfg.weather.rainStyle === 'fine';
   const names = [...new Set([...weatherStates(cfg.weather, cfg.forces), ...(cfg.seasons || []).flatMap((w) => weatherStates(w))])], states = Object.fromEntries(names.map((n) => [n, STATES[n]]));
+  const anchored = !cfg.surfaceRings && names.some((n) => STATES[n]?.family === 'wet' && ['rings', 'crowns'].includes(STATES[n]?.fall?.impact));
   return `
 // --- weather: the world's sky, from its climate (weather/weather.js) ---
 let stepWeather = () => {};   // __mojStep(t) drives it
@@ -43,7 +54,7 @@ let stepWeather = () => {};   // __mojStep(t) drives it
   let W = CFG.weather;
   const FALL_BOX = ${safeJson(FALL_BOX)}, IMPACT_LIFE = ${safeJson(IMPACT_LIFE)};
   const r4 = (v) => Math.round(v * 1e4) / 1e4, smooth = (u) => u * u * (3 - 2 * u), lerp = (a, b, u) => a + (b - a) * u;
-  ${LIB.replace(/\n/g, '\n  ')}
+  ${LIB.replace(/\n/g, '\n  ')}${anchored ? '\n  ' + groundRainImpacts.toString().replace(/\n/g, '\n  ') : ''}
   const G = ${GLYPHS_SRC};
   ${cfg.gallery ? "const GQ = new URLSearchParams(location.search), SPEED = Number(GQ.get('wxspeed')) || 1;\n  const clock = () => (window.__mojClock != null ? window.__mojClock : performance.now()) / 1000 * SPEED;" : 'const clock = () => (window.__mojClock != null ? window.__mojClock : performance.now()) / 1000;'}
   const at = (t) => { const a = weatherAt(W, SEED, t); return { ...a, state: blendState(STATES[a.is], STATES[a.next], a.mix) }; };
@@ -121,7 +132,33 @@ let stepWeather = () => {};   // __mojStep(t) drives it
   // the fall: a pool for each state that has one
   const camP = [0, 0, 0], heading = ${cfg.heading !== undefined ? 'CFG.heading' : 'dice(SEED, 0, 99) * 6.283185307179586'};
   const spot = (F) => { const c = new THREE.Color(baseColor); const v = F.value; return [c.r * 0.35 + v * 0.65, c.g * 0.35 + v * 0.65, c.b * 0.35 + v * 0.65]; };
-  const pools = {};
+  ${lit ? `// Lamp colour is sRGB; the streak buffer holds linear RGB. Convert once, never per particle.
+  const lamps = W.rainLights.map(({ at, radius, strength, color }) => {
+    const rgb = color.map(v => v / 255).map(v => v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+    return { at, radius, strength, rgb };
+  });
+  // Both ends sample the head. A winding gust of dust is a streak too, but it isn't rain.
+  function lightDrop(P, i, p, w) {
+    let r = 0, g = 0, b = 0, sum = 0;
+    for (const L of lamps) {
+      const x = (p[0] - L.at[0]) / L.radius, y = (p[1] - L.at[1]) / L.radius, z = (p[2] - L.at[2]) / L.radius;
+      const u = 1 - x * x - y * y - z * z;
+      if (u <= 0) continue;
+      const k = L.strength * u * u;
+      r += k * L.rgb[0]; g += k * L.rgb[1]; b += k * L.rgb[2]; sum += k;
+    }
+    // Quiet the unlit veil; overlapping lights blend without blowing out the core.
+    const mix = Math.min(1, sum), base = 1 - 0.88 * mix, gain = 1 / Math.max(1, sum);
+    const alpha = w * (0.62 + 1.25 * mix);
+    for (let e = 0; e < 2; e++) {
+      const j = i * 8 + e * 4;
+      P.col[j] = Math.min(1, P.rgb[0] * base + r * gain);
+      P.col[j + 1] = Math.min(1, P.rgb[1] * base + g * gain);
+      P.col[j + 2] = Math.min(1, P.rgb[2] * base + b * gain);
+      P.col[j + 3] = alpha * (e ? 0.2 : 1);
+    }
+  }
+  ` : ''}const pools = {};
   for (const n of Object.keys(STATES)) {
     const F = STATES[n].fall; if (!F) continue;
     const count = fallCount(F), streak = F.glyph === 'streak', g = G[F.glyph === 'petal' ? 'leaf' : F.glyph] || G.soft;
@@ -147,10 +184,15 @@ ${cfg.roofs && cfg.roofs.length ? `      // (nothing falls under a roof: a drop 
       const w = ROOFS.some((B) => q.p[0] > B[0] && q.p[0] < B[2] && q.p[1] > B[1] && q.p[1] < B[3] && q.p[2] < B[4]) ? 0 : q.w * op;
 ` : `      const w = q.w * op;
 `}      if (P.streak) {
-        const sp = Math.hypot(q.v[0], q.v[1], q.v[2]) || 1, l = q.len;
+${fine ? `        const fineWet = STATES[name].family === 'wet';
+        const distance = Math.hypot(q.p[0] - camP[0], q.p[1] - camP[1], q.p[2] - camP[2]);
+        const f = Math.min(1, Math.max(0, (distance - 0.65) / 1.85));
+        // Short filaments and an eased clearance around the eye, not fewer weather slots.
+        const exposure = fineWet ? w * 0.56 * f * f * (3 - 2 * f) : w;
+` : ''}        const sp = Math.hypot(q.v[0], q.v[1], q.v[2]) || 1, l = q.len${fine ? ' * (fineWet ? 0.65 : 1)' : ''};
         P.pos[i * 6] = q.p[0]; P.pos[i * 6 + 1] = q.p[1]; P.pos[i * 6 + 2] = q.p[2];
         P.pos[i * 6 + 3] = q.p[0] - q.v[0] / sp * l; P.pos[i * 6 + 4] = q.p[1] - q.v[1] / sp * l; P.pos[i * 6 + 5] = q.p[2] - q.v[2] / sp * l;
-        for (let e = 0; e < 2; e++) { const b = i * 8 + e * 4; P.col[b] = P.rgb[0]; P.col[b + 1] = P.rgb[1]; P.col[b + 2] = P.rgb[2]; P.col[b + 3] = w * (e ? 0.2 : 1); }
+        ${lit ? `if (STATES[name].family === 'wet') lightDrop(P, i, q.p, ${fine ? 'exposure' : 'w'}); else ` : ''}for (let e = 0; e < 2; e++) { const b = i * 8 + e * 4; P.col[b] = P.rgb[0]; P.col[b + 1] = P.rgb[1]; P.col[b + 2] = P.rgb[2]; P.col[b + 3] = ${fine ? 'exposure' : 'w'} * (e ? 0.2 : 1); }
       } else {
         P.pos[i * 3] = q.p[0]; P.pos[i * 3 + 1] = q.p[1]; P.pos[i * 3 + 2] = q.p[2];
         P.col[i * 4] = P.rgb[0]; P.col[i * 4 + 1] = P.rgb[1]; P.col[i * 4 + 2] = P.rgb[2]; P.col[i * 4 + 3] = w;
@@ -166,25 +208,36 @@ ${cfg.roofs && cfg.roofs.length ? `      // (nothing falls under a roof: a drop 
   const inst = (geo) => { const m = new THREE.InstancedMesh(geo, new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }), CAP); m.count = 0; m.frustumCulled = false; m.raycast = function () {}; m.setColorAt(0, tmpC.setRGB(0, 0, 0)); scene.add(m); return m; };
   // (a ring a thin line, its band a tenth of its spread: a drop's ripple, never a hoop painted on the ground)
   const rings = inst(new THREE.RingGeometry(0.9, 1, 28)), discs = inst(new THREE.CircleGeometry(1, 14));
-  const ground = (x, y) => (window.__mojGround ? window.__mojGround(x, y) : CFG.ground != null ? CFG.ground : camP[2] - 1.6);
+  const ground = (x, y) => (window.__mojGround ? window.__mojGround(x, y) : CFG.ground != null ? CFG.ground : camP[2] - 1.6);${anchored ? `
+  let firstRainGround;
+  const rainGround = (x, y) => {
+    const sampled = window.__mojGround?.(x, y);
+    if (Number.isFinite(sampled)) return sampled;
+    if (Number.isFinite(CFG.ground)) return CFG.ground;
+    if (firstRainGround === undefined) firstRainGround = camP[2] - 1.6;
+    return firstRainGround;
+  };` : ''}
   function land(name, k, t, used) {
     const P = pools[name]; if (!P || P.F.impact === 'none') return;
 ${cfg.surfaceRings ? `    // (a page whose wet surfaces are struck in their own material, channels/form.js: the rain's rings are theirs, lying
     // on the surface they strike; none are stood in the air here)
     if (P.F.impact === 'rings' || P.F.impact === 'crowns') return;
-` : ''}    const n = Math.round(impactCount(P.F) * k), pts = impactPoints(P.F, camP, t, n), im = P.F.impact, ring = im === 'rings' || im === 'crowns';
+` : ''}    ${anchored ? `const n = Math.round(impactCount(P.F) * k), im = P.F.impact, ring = im === 'rings' || im === 'crowns';
+    const wet = ring && STATES[name].family === 'wet';
+    const floorAt = wet ? rainGround : ground;
+    const pts = wet ? groundRainImpacts(P.F, camP, t, n, SEED) : impactPoints(P.F, camP, t, n);` : "const n = Math.round(impactCount(P.F) * k), pts = impactPoints(P.F, camP, t, n), im = P.F.impact, ring = im === 'rings' || im === 'crowns';"}
     const M = ring ? rings : discs, U = ring ? used.r : used.d;
     for (const q of pts) {
       if (U.n >= CAP) break;
-      const u = q.u; let s, b;
+      const u = q.u; let s, b;${anchored ? '\n      if (wet && q.w <= 0) continue;' : ''}
 ${cfg.roofs && cfg.roofs.length ? `      // (nor does anything land under a roof: a landing on a floor inside a roof's box is not drawn)
-      const gz = ground(q.p[0], q.p[1]);
+      const gz = ${anchored ? 'floorAt' : 'ground'}(q.p[0], q.p[1]);
       if (ROOFS.some((B) => q.p[0] > B[0] && q.p[0] < B[2] && q.p[1] > B[1] && q.p[1] < B[3] && gz < B[4])) continue;
 ` : ''}      if (im === 'rings') { s = (0.04 + 0.2 * u) * q.s; b = (1 - u) * 0.3; }
       else if (im === 'crowns') { s = (0.04 + 0.24 * u) * q.s; b = (1 - u) * 0.8; }
       else if (im === 'puffs') { s = (0.1 + 0.55 * u) * q.s; b = (1 - u) * 0.3; }
       else { s = P.F.size * 2.4 * q.s; b = (u < 0.15 ? u / 0.15 : Math.max(0, 1 - (u - 0.15) / 0.85)) * 0.8; }
-      dummy.position.set(q.p[0], q.p[1], ground(q.p[0], q.p[1]) + 0.02); dummy.scale.setScalar(Math.max(0.001, s)); dummy.updateMatrix();
+${anchored ? '      if (wet) b *= q.w;\n' : ''}      dummy.position.set(q.p[0], q.p[1], ${anchored ? 'floorAt' : 'ground'}(q.p[0], q.p[1]) + 0.02); dummy.scale.setScalar(Math.max(0.001, s)); dummy.updateMatrix();
       M.setMatrixAt(U.n, dummy.matrix); M.setColorAt(U.n, tmpC.setRGB(P.rgb[0] * b, P.rgb[1] * b, P.rgb[2] * b)); U.n++;
     }
   }

@@ -143,3 +143,34 @@ describe('the side map\'s camera', () => {
     expect(emissionSource({ sidemap: true })).toContain("'side-map'");
   });
 });
+
+describe('one-way gantries', () => {
+  const route = fragile => play([{ run: 'across', screens: 2, beat: 'rest',
+    gantry: [{ start: 4, end: 10, rise: 1.96, fragile }] }]);
+
+  it('passes upward, catches the descending pilot and releases on down', () => {
+    const G = route(false), top = G.P.camera.zones[0].gantry[0].top;
+    const st = world(G, [0, 6, top - 1.96]);
+    const height = () => st.byId.hero.transform.pos[2];
+    step(st, {}, 10);
+    expect(height()).toBeCloseTo(top - 1.96);
+    step(st, { jump: true, jumpHeld: true });
+    step(st, { jumpHeld: true }, 60);
+    expect(height()).toBeCloseTo(top);
+    step(st, { forward: -1 }, 45);
+    expect(height()).toBeCloseTo(top - 1.96);
+  });
+
+  it('breaks only after contact and restores without lifting a pilot below', () => {
+    const G = route(true), deck = G.P.camera.zones[0].gantry[0];
+    const st = world(G, [0, 6, deck.top + .04]);
+    step(st, {}, 30);
+    expect(cam(st)._deckTimes[deck.s0]).toBeDefined();
+    expect(st.byId.hero.transform.pos[2]).toBeCloseTo(deck.top);
+    step(st, {}, 70);
+    expect(st.byId.hero.transform.pos[2]).toBeCloseTo(deck.top - 1.96);
+    step(st, {}, 160);
+    expect(cam(st)._deckTimes[deck.s0]).toBeUndefined();
+    expect(st.byId.hero.transform.pos[2]).toBeCloseTo(deck.top - 1.96);
+  });
+});

@@ -174,7 +174,7 @@ export function sideMapLevelOrder(G, stage, { ref, heroRef, costar = null, heroG
     ...manifest0, title: name,
     // (the world's pixel look, as every other level carries it: levels.js; scene/pixel-lens.js)
     ...(G.style?.pixel ? { pixel: G.style.pixel } : {}),
-    figures, entities: [hero, ...(costarE ? [costarE] : []), ...fullEs, ...P.ladders, ...(X?.entities ?? []).map((e) => (e.team === 'foes' ? sideTouch(sideFoe(e, stature)) : e))], camera: lamped, events, colliders: P.colliders,
+    figures, entities: [hero, ...(costarE ? [costarE] : []), ...fullEs, ...P.ladders, ...(X?.entities ?? []).map((e) => (e.team === 'foes' ? sideTouch(sideFoe(e, stature, L)) : e))], camera: lamped, events, colliders: P.colliders,
     ...(mechanics?.play || X?.play ? { play: mergePlay(mechanics?.play ?? null, X?.play ?? null) } : {}),
     // (a cel body's line round each of its parts, the bodies' alone, CEL_INK px wide on the side map's screen: 720 rows)
     ...(light === 'cel' && !manifest0.toon ? { toon: { ink: { only: 'bodies', color: CEL_INK.color, widthAbs: r3((CEL_INK.px * L.screen.height) / 720), lines: false } } } : {}),

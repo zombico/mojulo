@@ -51,7 +51,7 @@ function checkedEvents(ev) {
   return ev;
 }
 
-export function mintWorkbench({ title, lathes, extrudes, sweeps, lofts, fields, drapes, reliefs, shells, frames, assembly, cuts, program, build, units, viewBox, facing, toon, grid, movers, crystalLight, events, fabricate, ask, ref, folderRef } = {}) {
+export function mintWorkbench({ title, lathes, extrudes, sweeps, lofts, fields, drapes, reliefs, shells, frames, signboards, graffiti, murals, assembly, cuts, program, build, units, viewBox, facing, toon, grid, hardSurface, movers, crystalLight, events, fabricate, ask, ref, folderRef } = {}) {
   // Relative composition: an `assembly` declares parts by size + how they connect; lower it to
   // absolute monomers and merge with any explicit arrays (e.g. an assembled body + a hand-placed sweep).
   let baseLathes = Array.isArray(lathes) ? lathes : [];
@@ -73,11 +73,16 @@ export function mintWorkbench({ title, lathes, extrudes, sweeps, lofts, fields, 
   const hasDrapes = Array.isArray(drapes) && drapes.length > 0;
   const hasReliefs = Array.isArray(reliefs) && reliefs.length > 0;
   const hasShells = Array.isArray(shells) && shells.length > 0;
+  if (signboards !== undefined && !Array.isArray(signboards)) throw new Error('signboards must be an array');
+  if (graffiti !== undefined && !Array.isArray(graffiti)) throw new Error('graffiti must be an array');
+  if (murals !== undefined && !Array.isArray(murals)) throw new Error('murals must be an array');
+  const hasPaint = graffiti?.length > 0;
+  const hasSigns = signboards?.length > 0;
   const hasFrames = Array.isArray(frames) && frames.length > 0;
   const hasProgram = program && typeof program === 'object';
   const hasBuild = build && typeof build === 'object' && !Array.isArray(build);
-  if (!hasLathes && !hasExtrudes && !hasSweeps && !hasLofts && !hasFields && !hasDrapes && !hasReliefs && !hasShells && !hasFrames && !hasProgram && !hasBuild) {
-    throw new Error('Provide at least one monomer — a non-empty `lathes`, `extrudes`, `sweeps`, `lofts`, `fields`, `drapes`, `reliefs`, `shells`, `frames`, or `assembly` (the polygomer) — or a `program` (the code kind) or an equipment or furniture `build`.');
+  if (!hasLathes && !hasExtrudes && !hasSweeps && !hasLofts && !hasFields && !hasDrapes && !hasReliefs && !hasShells && !hasFrames && !hasSigns && !hasPaint && !murals?.length && !hasProgram && !hasBuild) {
+    throw new Error('Provide at least one monomer — a non-empty `lathes`, `extrudes`, `sweeps`, `lofts`, `fields`, `drapes`, `reliefs`, `shells`, `frames`, `signboards`, `graffiti`, `murals`, or `assembly` (the polygomer) — or a `program` (the code kind) or an equipment or furniture `build`.');
   }
   const manifest = {
     kind: 'workbench',
@@ -98,6 +103,9 @@ export function mintWorkbench({ title, lathes, extrudes, sweeps, lofts, fields, 
     ...(hasDrapes ? { drapes } : {}),
     ...(hasReliefs ? { reliefs } : {}),
     ...(hasShells ? { shells } : {}),
+    ...(hasPaint ? { graffiti } : {}),
+    ...(murals?.length ? { murals } : {}),
+    ...(hasSigns ? { signboards } : {}),
     ...(hasFrames ? { frames } : {}),
     // parts-booleans B1: the cut is stored AS a cut (the monomers stay in their arrays); the
     // rewrite to a field happens on every render, so an edit to a bore re-cuts
@@ -105,6 +113,7 @@ export function mintWorkbench({ title, lathes, extrudes, sweeps, lofts, fields, 
     ...(typeof units === 'string' ? { units } : {}),
     ...(viewBox && typeof viewBox === 'object' ? { viewBox } : {}),
     ...(typeof facing === 'string' || Number.isFinite(facing) ? { facing } : {}),
+    ...(hardSurface != null ? { hardSurface } : {}),
     // toon dial (toon-shading): stored normalized (`true` → { bands: 3, ink: true }); a malformed
     // value is refused rather than silently dropped
     ...(toon != null ? { toon: normalizeToon(toon) } : {}),
@@ -178,12 +187,12 @@ export async function createCodeSolidHandler(input) {
   if (!input || typeof input !== 'object' || typeof input.source !== 'string') {
     throw new Error("The code kind needs `source` — the body of a function (params, ctx) that returns a workbench spec ({ lathes | extrudes | sweeps | lofts | fields | drapes | reliefs | shells | assembly }) or a face list ([{ corners, fill?, group? }]). Read get_solid_vocab({ id: 'code' }) for the realm API and worked programs.");
   }
-  const { title, source, params, seed, budgetMs, units, viewBox, facing, grid, movers, crystalLight, events, ask, ref, folder_ref: folderRef, lathes, extrudes, sweeps, lofts, fields, drapes, reliefs, shells, cuts } = input;
+  const { title, source, params, seed, budgetMs, units, viewBox, facing, grid, hardSurface, movers, crystalLight, events, ask, ref, folder_ref: folderRef, lathes, extrudes, sweeps, lofts, fields, drapes, reliefs, shells, cuts } = input;
   await ensureExactKernel(); // an `exact: true` field (from the program or beside it) needs Manifold loaded before the sync lowering
   return mintWorkbench({
     title, lathes, extrudes, sweeps, lofts, fields, drapes, reliefs, shells, cuts,
     program: { source, params, seed, budgetMs },
-    units, viewBox, facing, grid, movers, crystalLight, events, ask, ref, folderRef,
+    units, viewBox, facing, grid, hardSurface, movers, crystalLight, events, ask, ref, folderRef,
   });
 }
 
@@ -191,7 +200,7 @@ export async function createWorkbenchHandler(input) {
   if (!input || typeof input !== 'object') {
     throw new Error('mint_solid kind "workbench" requires a spec with a `lathes` array');
   }
-  const { title, lathes, extrudes, sweeps, lofts, fields, drapes, reliefs, shells, frames, assembly, cuts, program, build, units, viewBox, facing, toon, grid, movers, crystalLight, events, fabricate, ask, ref, folder_ref: folderRef } = input;
+  const { title, lathes, extrudes, sweeps, lofts, fields, drapes, reliefs, shells, frames, signboards, graffiti, murals, assembly, cuts, program, build, units, viewBox, facing, toon, grid, hardSurface, movers, crystalLight, events, fabricate, ask, ref, folder_ref: folderRef } = input;
   await ensureExactKernel(); // an `exact: true` field or cut, or a frame's joints, need Manifold loaded before the sync lowering
-  return mintWorkbench({ title, lathes, extrudes, sweeps, lofts, fields, drapes, reliefs, shells, frames, assembly, cuts, program, build, units, viewBox, facing, toon, grid, movers, crystalLight, events, fabricate, ask, ref, folderRef });
+  return mintWorkbench({ title, lathes, extrudes, sweeps, lofts, fields, drapes, reliefs, shells, frames, signboards, graffiti, murals, assembly, cuts, program, build, units, viewBox, facing, toon, grid, hardSurface, movers, crystalLight, events, fabricate, ask, ref, folderRef });
 }

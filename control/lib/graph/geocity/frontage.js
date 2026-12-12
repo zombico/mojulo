@@ -32,7 +32,8 @@
  *
  * Metres; a wall's frame `u` along it, `v` out of it, `z` up from its foot. Pure.
  */
-import { litFactor, scaleHex } from '../polygonizer/vexar.js';
+import { streetBevel } from '../city/street-finish.js';
+import { FLAT_LIGHT, litFactor, scaleHex } from '../polygonizer/vexar.js';
 import { strHash } from '../city/plan/dice.js';
 
 const r4 = (v) => Math.round(v * 1e4) / 1e4 + 0;
@@ -198,6 +199,22 @@ export function frontageTemplates(L, { frames = [], flat = false, panes = false 
   if (MEMO.size > 6) MEMO.delete(MEMO.keys().next().value);
   return out;
 }
+// Only bevel the tinted fascia/board, not glazing, door jambs, the blade's inlay
+// or the underlying building meshes. The existing transform keeps its color and scale.
+export function polishedFrontTemplate(key, light, flat = false) {
+  const [piece, facing] = key.split(':');
+  const kind = { 'shop-sign': 'shop', 'shopopen-sign': 'shopopen', 'blade-board': 'blade' }[piece];
+  if (!kind || !FACINGS[facing]) return null;
+  const part = kind === 'blade' ? 'blade' : 'sign', [nx, ny] = FACINGS[facing];
+  return PIECES[kind].filter(p => p.box && p.part === part).flatMap(({ box: [a, b, c, d, lo, hi] }) => {
+    const u = (a + b) / 2, v = (c + d) / 2;
+    const center = [-ny * u + nx * v, nx * u + ny * v, (lo + hi) / 2];
+    const size = nx ? [d - c, b - a, hi - lo] : [b - a, d - c, hi - lo];
+    return streetBevel(center, size, kind === 'blade' ? 0.014 : 0.026, '#ffffff',
+      { light: flat ? FLAT_LIGHT : light, spec: [0.085, 29] }).map(f => ({ ...f, normal: f.outNormal }));
+  });
+}
+
 /** The pieces' parts: which template keys a piece stamps, and which of them take its tint. */
 const partsOf = (piece) => [...new Set(Object.values(PART_OF_PIECE[piece]))].map((g) => ({ g, tinted: TINTED.has(g) }));
 
@@ -274,7 +291,7 @@ export function frontsOf(wall, spec, R) {
       // (an open shop's sign its store's own colour, `signs`, where it is told one)
       const frame = pick(P.shop), sign0 = pick(P.sign), sign = spec.signs?.[i] ?? sign0;
       // (a shop sunk under its row's pad, `sinks`: its front as far down, its door on its floor)
-      const zb = z0 - (spec.sinks?.[i] ?? 0);
+      const zb = z0 - (spec.sinks?.[i] ?? 0), first = out.length;
       put(pieceOf(i), u, zb, { frame, sign }, sc(w / FRONTAGE.shop.w, shopRise(floorH)));
       // (a blade sign over some, at the bay's end, in its sign's colour: by the place's own hash, so no other dice move)
       if (spec.blades && strHash(`${facing}:${pos0(u)}`) % 100 < FRONTAGE.blade * 100) put('blade', u + w / 2 - 0.45, zb, { board: sign }, sc(1, shopRise(floorH)));
@@ -294,6 +311,8 @@ export function frontsOf(wall, spec, R) {
         }
       }
       if (R() < FRONTAGE.shop.awning) put('awning', u, zb, { awning: pick(P.awning) }, sc(w / FRONTAGE.shop.w, shopRise(floorH)));
+      // Observe the settled bay as a unit, including its drawn shutter and entered floor.
+      spec.observeBay?.(i, w, out.slice(first));
     }
     // (a band over the shops, the storey's floor)
     put('band', 0, z0 + floorH - 0.18, { band: pick(P.shop) }, sc(L, 0.5));

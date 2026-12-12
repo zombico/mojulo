@@ -36,6 +36,10 @@ import { mergeableFigure, mergedFigureScript, oneDrawFigure, oneDrawScript, farF
 import { groundIndexScript } from './ground-index.js';
 import { groundGridScript } from './ground-grid.js';
 import { turretScript } from './turret-view.js';
+import { combatViewScript } from './combat-view.js';
+import { panoramaScript } from './panorama-view.js';
+import { gantryScript } from './gantry-view.js';
+import { botTrimScript } from './bot-trim.js';
 import { boatWaterScript } from './boat-water.js';
 import { crushViewScript } from './crush-view.js';
 import { shotLightScript } from './shot-light-view.js';
@@ -977,6 +981,10 @@ export function controllableChannelScript(entities, camera, figures0, { exposeBo
   // matching how specularChannelScript itself is gated in scene-three.js.
   // the TOUCH layer (touch.js): a game made for a screen draws a virtual pad, laid out for its pilot and camera
   const touchLayer = touch ? touchLayout(entities, camera, { runner: !!runner, course: courseTouch }) : null;
+  const combat = camera?.rule === 'side-map' && entities.some(e => e.pilotable && (e.rule?.buster || e.rule?.moveset && e.rule?.strikeFx));
+  const panoramas = camera?.rule === 'side-map' && camera.zones?.some(z => z.panorama);
+  const gantries = camera?.rule === 'side-map' && camera.zones?.some(z => z.gantry?.length);
+  const botTrim = camera?.rule === 'side-map' && entities.some(e => e?.team === 'foes' && typeof e.body?.figure === 'string' && /^(foe|mini|boss)-/.test(e.body.figure));
   // a shooter's carried arms (gunplay.js, gunplay-view.js): a body whose rule says gunplay; absent, nothing is emitted
   const gunplay = entities.some((e) => e && e.rule && e.rule.gunplay);
   // a grenade thrown (throw.js): a body whose loadout carries a thrown weapon; absent, nothing is emitted
@@ -1360,7 +1368,7 @@ function __updateGearLines() {
   // (and only a part's OUTLINED faces, its `inkFaces` (station-loft-rig.js: the marks after them, an eye's lenses, the
   // strokes, the mouth's interior, are never outlined, as the rig preview and the GLB's baked ink take them): a hull over
   // the marks put shards of ink round the eyes and doubled the mouth's line. A part without the count, all of it)
-  const rigInkHook = toonInk ? `\n    if (typeof __inkBuild === 'function') __inkRigPart(mesh, geo, fig, b.scale, part.inkFaces);` : '';
+  const rigInkHook = toonInk ? `\n    if (${combat ? '!__combat.light(mesh, b.figure) && ' : ''}typeof __inkBuild === 'function') __inkRigPart(mesh, geo, fig, b.scale, part.inkFaces);` : '';
   const rigInkBlock = toonInk ? `
 // toon ink on rig parts (Phase 4b): de-index the part, orient normals off its centroid, ink it.
 const __INKRIG = ${safeJson(toonInk)};
@@ -2092,7 +2100,7 @@ ${roomLit ? `    // (a body a room lights, the room's light below: its normals, 
     const mesh = new ${figSkinParts ? '(SK ? THREE.SkinnedMesh : THREE.Mesh)' : 'THREE.Mesh'}(geo, ${figHasCast ? `fig.cast ? __castMat(fig, { vertexColors: true, side: THREE.DoubleSide${figHasPaint ? (figHasMask ? ', ...(map ? { map, ...(fig.paintTex.alphaMask ? { alphaTest: 0.4 } : {}) } : {})' : ', ...(map ? { map } : {})') : ''}${figHasRelief ? ', ...(map ? __castRelief(fig) : {})' : ''} }) : ` : ''}new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide${figHasPaint ? (figHasMask ? ', ...(map ? { map, ...(fig.paintTex.alphaMask ? { alphaTest: 0.4 } : {}) } : {})' : ', ...(map ? { map } : {})') : ''} }));${figHasCast ? `
     if (fig.cast) mesh.receiveShadow = true;` : ''}${figHasFace ? `
     if (geo.morphAttributes.position) mesh.updateMorphTargets();` : ''}${toonHook}${figHasGalaxy ? `
-    if (fig.galaxy && mesh.material && mesh.material.userData && mesh.material.userData.cel) mesh.material.userData.galTint = fig.galaxy;` : ''}${rigSpecHook}${rigMetalHook}${rigRimHook}${rigInkHook}${figHasHeld ? `
+    if (fig.galaxy && mesh.material && mesh.material.userData && mesh.material.userData.cel) mesh.material.userData.galTint = fig.galaxy;` : ''}${rigSpecHook}${rigMetalHook}${rigRimHook}${rigInkHook}${combat && !toonInk ? '\n    __combat.light(mesh, b.figure);' : ''}${figHasHeld ? `
     if (mesh.userData.heldInk) (group.userData.heldInks || (group.userData.heldInks = [])).push(mesh.userData.heldInk);` : ''}${castHook}
 ${haloOn ? `    if (part.hc) __haloMat(mesh.material, fig);
 ` : ''}    mesh.matrixAutoUpdate = false;
@@ -3504,9 +3512,9 @@ ${figDrag ? flailDragScript() : ''}${figLantern ? lanternScript() : ''}${faceIn 
     __fx.push({ obj: flash, born: __world.time, ttl: 0.14, kind: 'burst', base: 1.5, dim: 1 });
   }
 }
-function __syncEntity(e, dt) {
+${combat ? combatViewScript(crushOn) : ''}${panoramas ? panoramaScript() : ''}${gantries ? gantryScript() : ''}${botTrim ? botTrimScript() : ''}function __syncEntity(e, dt) {
   let m = __bodies[e.id]; if (!m) return;${figHasToon ? `
-  if (m.userData.toonKey) __toonKeyOf(e, m);` : ''}
+  if (m.userData.toonKey) __toonKeyOf(e, m);${botTrim ? ' __botTrim(THREE, e, m);' : ''}` : ''}
   if (e.gone${boardOn ? ' || e.aboard' : ''}) { if (m.visible) m.visible = false; return; }   // wreck finisher: the body detonated and is gone${boardOn ? '; a rider aboard its vehicle (board.js) is inside it' : ''}
   // loadout swap: the rule changed e.body.figure — show that variant's group from here on. The
   // gait-mix state carries over so the new body continues the crossfade instead of snapping.
@@ -3561,7 +3569,7 @@ ${orbSync}  // POLYGOMER body (platformer.plan.md P2): a rig-less baked mesh. Fa
     return;
   }
   const rigFig = m.userData && m.userData.rigFig;
-  if (rigFig) { __applyWeaponShow(e, rigFig); __syncRigEntity(e, m, rigFig, dt); __applyShieldBreak(e, rigFig);${figDrag ? ' __flailDrag(e, m, rigFig, dt);' : ''}${figLantern ? ' __lantern(e, m, rigFig, dt);' : ''} return; }
+  if (rigFig) { __applyWeaponShow(e, rigFig); __syncRigEntity(e, m, rigFig, dt);${botTrim ? ' if (rigFig.fig.workbot) __workMotion(THREE, e, rigFig);' : ''} __applyShieldBreak(e, rigFig);${figDrag ? ' __flailDrag(e, m, rigFig, dt);' : ''}${figLantern ? ' __lantern(e, m, rigFig, dt);' : ''} return; }
   const fig = m.userData && m.userData.fig;
   if (fig) {
     m.rotation.set(0, 0, e.transform.heading + fig.yaw);
@@ -5843,7 +5851,7 @@ function __strandFx(e) {
   }
   // (its cut's trail: the blade kept through the cut's own window, its light's flare (not the wind-up before it), from the
   // hilt's top to the light's end)
-  if (e.mvMove) { const mv = e.rule.moveset && e.rule.moveset.moves[e.mvMove]; T.trail.life = mv && mv.arc >= 360 ? __TRAIL.wheel : __TRAIL.life; }
+  if (e.mvMove) { const mv = e.rule.moveset && e.rule.moveset.moves[e.mvMove]; T.trail.life = mv && mv.arc >= 360 ? __TRAIL.wheel : ${combat ? '(e.mvRole === "finisher" ? .29 : e.rule.starSaber ? .23 : .19)' : '__TRAIL.life'}; }
   if (live && (e.mvMove || e.saberOut)) { __stD.subVectors(__stB, __stA).normalize(); __trailKeep(T.trail, __stA, __stB.clone().addScaledVector(__stD, __STRAND.body * __STRAND.cap), __world.time); }
   __trailDraw(T.trail);
 }
@@ -6712,12 +6720,13 @@ ${hangarHook}  __msHookParams();${seats && seats.join === 'lobby' ? `
     const wdt = dt * __CW.tempoScale(__world);   // the world clock: the bodies and their effects on the world's step, the camera on the real one
     // a moment that fires cues the live shoot plan's shot waiting on it (on: 'tempo:<what fired it>'): the impact cam
     if (__world.tempo && __world.tempo.playing !== __tmLast) { __tmLast = __world.tempo.playing; if (__tmLast && window.__mojShoot && window.__mojShoot.cue) window.__mojShoot.cue('tempo:' + __tmLast.on); }` : ''}
+    ${gantries ? '__updateGantries();' : ''}
     ${keying ? `__keySync(dt, ${tempo ? 'wdt' : 'dt'});   // (keyed: each animated body posed on its layer's key, keying.js)` : `for (const e of __world.entities) __syncEntity(e, ${tempo ? 'wdt' : 'dt'});`}${driveSurface && driveSurface.items ? `
     __kiTick(dt);` : ''}${place ? '\n    __placeStep(dt);' : ''}${seats ? `
     __seatRings();
     __seatStrip();
     __seatsOver();` : ''}
-    __updateFx();
+    ${combat ? '__combat.tick(__bodies);\n    ' : ''}__updateFx();
     __updateChargeRings();
     __updateProjectiles();
     __updateClashes();

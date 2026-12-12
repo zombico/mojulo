@@ -8,7 +8,7 @@
  *
  *   CAB                      a cab's numbers: its reach, its door, how long getting in and out take, how slow it lets
  *                            its driver out, the camera behind a car (a bigger vehicle's framed by its size,
- *                            cab-pool.js cabView), its box, how many cars and how far from the start
+ *                            chase.js cabView), its box, how many cars and how far from the start
  *   levelCars(ends, { roles? }) → [{ at, heading, model, paint }]: the parked cars (`ends.parked`, levels.js) a level's
  *                            hero may get into, nearest its spawn first; then, for each fleet role in `roles` (a driving
  *                            job's, gameworld/jobsified.js), its depots' vehicles (`ends.depots`) not among them, so a
@@ -30,10 +30,10 @@
  *
  * Pure, no dice: a car's place, model and paint are its town's.
  */
-import { CAR_CARDS } from '../car-shelf/car-library.js';
+import { cityDrive } from '../vehicle-registry/city-drive.js';
 import { carModel } from '../geotown/cars.js';
 import { vehicleRule } from '../roads/vehicles.js';
-import { cabView, CAB_VIEW } from '../scene/channels/cab-pool.js';
+import { cabView, CAB_VIEW } from '../vehicle-registry/chase.js';
 
 const r3 = (v) => Math.round(v * 1000) / 1000;
 
@@ -58,11 +58,6 @@ export const CAB = Object.freeze({
 
 // a paint as the tint over a pale body (linear rgb, as the town's parked cars are tinted: geotown/cars.js)
 const lin = (h) => [1, 3, 5].map((k) => { const c = parseInt(h.slice(k, k + 2), 16) / 255; return Math.round((c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4) * 1e4) / 1e4; });
-// a parked vehicle's physics class: its card's, or its loft's own (`loft:<class>|<brief>`); a class the road's table
-// does not carry drives as a midsize car
-// (a site's machine, `site:<archetype>`, drives as its own class: roads/vehicles.js mixerTruck, wheelLoader, …)
-const ruleOf = (model) => { const cls = CAR_CARDS[model]?.class ?? (model.startsWith('loft:') ? model.slice(5).split('|')[0] : model.startsWith('site:') ? model.slice(5) : 'midsize'); try { return vehicleRule(cls, { tuning: 'arcade' }); } catch { return vehicleRule('midsize', { tuning: 'arcade' }); } };
-
 export function levelCars(ends, { roles = [], issue = [] } = {}) {
   const from = ends?.spawn, parked = ends?.parked ?? [];
   if (!from || !parked.length) return [];
@@ -84,8 +79,8 @@ export function depotCabs(ends, role, { roles = [role] } = {}) {
   return (ends?.depots ?? []).map((D) => ({ depot: D, ids: D.cabs.filter((v) => v.role === role && idOf.has(v.car)).map((v) => idOf.get(v.car)) })).filter((x) => x.ids.length);
 }
 
-// (its camera framed by its size, scene/channels/cab-pool.js cabView: a car's the CAB's, a truck's further back and higher)
-const cab = (hull, height = null) => ({ cab: true, hull, reach: Math.max(CAB.reach, hull[0] + 2), stand: [r3(-(hull[0] + CAB.door)), CAB.stand[1]], mount: { s: CAB.in }, dismount: { s: CAB.out }, slow: CAB.slow, camera: { ...CAB.camera, ...(height === null ? {} : cabView({ length: 2 * hull[1], height }, CAB.camera, CAB_VIEW)), pullIn: CAB.pullIn } });
+// (its camera framed by its size, vehicle-registry/chase.js cabView: a car's the CAB's, a truck's further back and higher)
+const cab = (hull, height = null) => ({ cab: true, hull, reach: Math.max(CAB.reach, hull[0] + 2), stand: [r3(-(hull[0] + CAB.door)), CAB.stand[1]], mount: { s: CAB.in }, dismount: { s: CAB.out }, slow: CAB.slow, camera: { ...CAB.camera, ...(height === null ? {} : cabView({ length: 2 * hull[1], width: 2 * hull[0], height }, CAB.camera, CAB_VIEW)), pullIn: CAB.pullIn } });
 const box = (rule) => ({ ...rule, eye: 0, collideRadius: CAB.radius, collideHeight: CAB.height, step: CAB.step });
 
 export function carsExtra({ roles = [], issue = null, operate = null } = {}) {
@@ -102,7 +97,7 @@ export function carsExtra({ roles = [], issue = null, operate = null } = {}) {
       // town's own template of its model, in its paint: scene/channels/cab-pool.js)
       const M = carModel(c.model), hull = [r3(M.W / 2), r3(M.L / 2)];
       part.entities.push({
-        id: `car-${i + 1}`, pilotable: false, rule: box(ruleOf(c.model)),
+        id: `car-${i + 1}`, pilotable: false, rule: box(cityDrive(c.model)),
         mount: { ...cab(hull, M.H), pool: { model: c.model, tint: lin(c.paint), ...(depot.has(c) && M.gate ? { gate: { pivot: M.gate.pivot, tip: M.gate.tip } } : {}) } },
         body: { type: 'none' },
         transform: { pos: [r3(c.at[0]), r3(c.at[1]), r3(c.at[2])], heading: r3(c.heading) },
@@ -113,7 +108,7 @@ export function carsExtra({ roles = [], issue = null, operate = null } = {}) {
     for (const O of typeof operate === 'function' ? operate(ends) : operate ?? []) {
       const M = carModel(`site:${O.archetype}`), T = carModel(O.truck.model), at = (p) => p.map(r3);
       part.entities.push({ id: O.cab, pilotable: false, rule: { type: 'static' }, mount: { ...cab([r3(M.W / 2), r3(M.L / 2)], M.H), operate: O.id }, body: { type: 'none' }, transform: { pos: at(O.at), heading: r3(O.heading) } });
-      part.entities.push({ id: O.truckCab, pilotable: false, rule: box(ruleOf(O.truck.model)), mount: { ...cab([r3(T.W / 2), r3(T.L / 2)], T.H), pool: { model: O.truck.model, tint: lin('#d8d4ca') } }, body: { type: 'none' }, transform: { pos: at(O.truck.at), heading: r3(O.truck.heading) } });
+      part.entities.push({ id: O.truckCab, pilotable: false, rule: box(cityDrive(O.truck.model)), mount: { ...cab([r3(T.W / 2), r3(T.L / 2)], T.H), pool: { model: O.truck.model, tint: lin('#d8d4ca') } }, body: { type: 'none' }, transform: { pos: at(O.truck.at), heading: r3(O.truck.heading) } });
     }
     // (the spares: out of the world until a vehicle is taken from the traffic, then that vehicle)
     const at = cars[0].at;
@@ -130,7 +125,7 @@ export function carsExtra({ roles = [], issue = null, operate = null } = {}) {
 export function patrolCar({ id, at, heading = 0, model, paint, target, roads, posts }) {
   const M = carModel(model), hull = [r3(M.W / 2), r3(M.L / 2)];
   return {
-    id, pilotable: false, rule: { ...box(ruleOf(model)), type: 'chaser', target, roads },
+    id, pilotable: false, rule: { ...box(cityDrive(model)), type: 'chaser', target, roads },
     carBody: { pool: { model, tint: lin(paint) }, lights: 'rb' }, carHull: hull, posts,
     body: { type: 'none' }, dormant: true, gone: true,
     transform: { pos: [r3(at[0]), r3(at[1]), r3(at[2])], heading: r3(heading) },

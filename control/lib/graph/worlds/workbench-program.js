@@ -59,7 +59,7 @@ function newellNormal(corners) {
 const isPoint = (c) => Array.isArray(c) && c.length >= 3 && c.slice(0, 3).every(Number.isFinite);
 
 /** Face-list return path → baked faces (shaded, tagged). Throws a teaching error on a bad face. */
-function facesFromProgram(list, light) {
+function facesFromProgram(list, light, allowSmooth = false) {
   return list.map((f, i) => {
     if (!f || typeof f !== 'object' || !Array.isArray(f.corners) || f.corners.length < 3 || !f.corners.every(isPoint)) {
       throw new Error(`face[${i}]: a returned face is { corners:[[x,y,z] × ≥3], fill?, tint?, material?, group? } — got ${JSON.stringify(f).slice(0, 80)}`);
@@ -70,7 +70,18 @@ function facesFromProgram(list, light) {
     const merr = f.material != null ? validateMaterialRef(f.material) : null; if (merr) throw new Error(`face[${i}]: ${merr}`);
     const mat = f.material != null ? resolveMaterial(f.material) : null;
     const fill = typeof f.fill === 'string' ? f.fill : shadeHexMat(typeof f.tint === 'string' ? f.tint : (mat ? mat.base : DEFAULT_TINT), n, mat, { light: light || DEFAULT_LIGHT });
+    const cornerNormals = allowSmooth && Array.isArray(f.cornerNormals) && f.cornerNormals.length === corners.length
+      && f.cornerNormals.every((v) => Array.isArray(v) && v.length === 3 && v.every(Number.isFinite)
+        && Math.hypot(...v) > 1e-6 && Math.hypot(...v) < 1e6)
+      ? f.cornerNormals.map((v) => v.map((x) => x / Math.hypot(...v))) : null;
     const face = { corners, fill, doubleSided: true, outNormal: n, group: typeof f.group === 'string' ? f.group : 'program' };
+    if (cornerNormals) {
+      face.cornerNormals = cornerNormals;
+      if (typeof f.fill !== 'string') {
+        const tint = typeof f.tint === 'string' ? f.tint : (mat ? mat.base : DEFAULT_TINT);
+        face.cornerFills = cornerNormals.map((nn) => shadeHexMat(tint, nn, mat, { light: light || DEFAULT_LIGHT }));
+      }
+    }
     return mat ? tagFacesWithMaterial([face], mat)[0] : face;
   });
 }
@@ -111,7 +122,7 @@ export function expandWorkbenchProgram(manifest = {}, opts = {}) {
     const own = Array.isArray(rest[k]) ? rest[k] : [];
     if (gen.length || own.length) merged[k] = [...gen, ...own];
   }
-  const faces = run.rawFaces.length ? facesFromProgram(run.rawFaces, opts.light) : [];
+  const faces = run.rawFaces.length ? facesFromProgram(run.rawFaces, opts.light, !!manifest.hardSurface && manifest.hardSurface.smooth !== false) : [];
   return { manifest: merged, faces, program: run.report };
 }
 

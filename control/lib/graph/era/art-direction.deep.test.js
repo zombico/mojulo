@@ -38,6 +38,9 @@ describe('art direction: every roll inside the rails keeps the kit\'s laws', () 
       // two rooms keep the sweep quick; the laws are read room by room
       const m = { ...starter(kitId), reference: 'gothic-night', art: rollArt(kitId, seed) };
       m.rooms = m.rooms.slice(0, 2); m.links = m.links.slice(0, 1);
+      // Keep directions for retained rooms only; some starters put their focal room later.
+      m.plot = Object.fromEntries(m.rooms.filter(({ id }) => Object.hasOwn(m.plot ?? {}, id))
+        .map(({ id }) => [id, m.plot[id]]));
       const r = checkStageLaws(assembleStageScene(m), { only: [...new Set(PRINCIPLE_LAWS[CARD[kitId]].flat())], plan: planStage(m) });
       for (const l of r.laws) expect(l.ok, `${l.law}: ${l.why} (${m.art.palette.family})`).toBe(true);
     }, 60000);

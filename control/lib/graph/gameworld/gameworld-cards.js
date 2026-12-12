@@ -1161,9 +1161,12 @@ function boxCard() {
 
 function hijackCityCard() {
   return lines(
-    'HIJACK CITY — the open city\'s crime game (rail `hijack-city`, genre `open-city-crime`): a district roamed on foot and in',
-    '  any car taken, a contact\'s missions, a wanted level and the police after it, a respray and a gun shop, the money in',
-    '  hand, a phone\'s fares, crews with turf. A STARTER for a person\'s own GTA-like: theirs to rename and grow, never the game.',
+    'HIJACK CITY — step into a job in an open city (rail `hijack-city`, genre `open-city-crime`). Press P to choose a shift.',
+    '  Field tab · C on foot opens the camera. Take photos outside, then return to the office desk to file a report.',
+    '  ui.phone with roles enabled accepts fieldwork, up to eight briefs. Target Construction, Transit or Property.',
+    '  Example `fieldwork: [{ target: "Construction", index: 0, role: "Surveyor", title: "Review", views: 2, pay: 120 }]`.',
+    '  Drive a bus, collect bins, make deliveries or try office work. Change guidance by picking another active job.',
+    '  Vince and the crews are optional. Use hijackCityWorld({ opening: "vince" }) for the original story progression.',
     '',
     'START design_game({ name, rail: { from: \'hijack-city\', locked: true } }): the starter laid whole (hijack-city.js), every',
     '  key the person wrote winning; then design_game({ ref, run: true }) builds it and export_game({ ref: \'<ref>-game\' })',
@@ -2104,7 +2107,7 @@ const CARDS = [
   ['gameworld-heroes', 'The superhero beat-em-up', 'a team of heroes, each its power on its own button with a few uses a life, against an army and a villain with powers: a beat-em-up tuned for heroes', 'a superhero beat em up, heroes with powers, mutants against an army, an X-Men style arcade brawler, a team of heroes', heroesCard],
   ['gameworld-villains', 'Supervillains', 'the bosses a superhero street ends on, each a row of the foe shelf\'s idioms (a summoner, a pair, a form it is defeated into, acts that call henchmen), and how to design one', 'a supervillain, a boss that summons, twin bosses, a boss with a second form, the villain at the end, henchmen', villainsCard],
   ['gameworld-track-language', 'The track\'s language', 'how a raced track looks: one design language for its way, kerbs, rail, flags, trees and sky, and the principles a new map starts from', 'design a race track, a new kart map, the look of the track, track theme, the barriers and kerbs, a candy track, decorate the circuit, track materials, make the road more interesting, the sky over the track', trackLanguageCard],
-  ['gameworld-hijack-city', 'Hijack City', 'the open city\'s crime game, a starter for a GTA-like: a district, cars to take, missions, the law, shops', 'a gta-like game, grand theft auto, an open world crime game, steal cars, a wanted level, police chases, a crime sandbox, hijack city, a city to drive around and cause trouble', hijackCityCard],
+  ['gameworld-hijack-city', 'Hijack City', 'an open district with playable jobs, vehicles, shops and optional crime missions', 'a gta-like game, grand theft auto, an open world crime game, steal cars, a wanted level, police chases, a crime sandbox, hijack city, a city to drive around and cause trouble', hijackCityCard],
   ['gameworld-box', 'The box', 'a metroidvania laid as one box of screens spiralling to a core: its words, its templates (a castle, a planet) and the geocube that dresses it', 'a metroidvania, a castle to explore, abilities that unlock the map, backtracking, a metroid-like planet, a castlevania-like game', boxCard],
   ['gameworld-mounts', 'The mounts', 'horses the hero gets on and rides: their coats, where they stand, the ride', 'a horse to ride, mount a horse, ride a horse, horseback, get on my horse, a stable of horses, cavalry, a car to drive, get in a car, a parked car, drive around town', mountsCard],
   ['gameworld-battles', 'The battles', 'party battles turn by turn: classes the party switches, packs along the way, carried level to level', 'a JRPG, turn-based battles, a party of classes, a job system, class switching, a skill tree, random encounters, a boss fight, minigames, a fishing minigame, an arcade in the inn', battlesCard],

@@ -204,3 +204,66 @@ describe('the play shell\'s screens in mana-ui', () => {
     P.close();
   });
 });
+
+it.each([false, true])('draws the localized level loader, keeps progress and clears on shown (stage %s)', async staged => {
+  const ui = { theme: 'adventure', languages: { fr: { loading: 'Chargement', 'level.vale': 'Vallée' } }, language: 'fr' };
+  const html = emitPlayShell(game({ ui, front: staged ? { stage: { composition: 'hero-pose' } } : {} }), REFS.map(ref => ({ ref, contract: contract(ref) })), {
+    uiArt: { 'loading.vale': { image: 'vale.png' } }, ...(staged ? { frontStage: { plates: [] } } : {}),
+  });
+  const dom = new JSDOM(html, { runScripts: 'dangerously', pretendToBeVisual: true, url: 'http://localhost/game.html' });
+  try {
+    const w = dom.window, d = w.document, rt = w.__mojManaUi;
+    const say = data => w.dispatchEvent(new w.MessageEvent('message', { data, source: d.getElementById('frame').contentWindow }));
+    rt.press('accept');
+    say({ moj: MSG_LOADING, progress: 62, step: 'En route' });
+    await wait(90);
+    expect(rt.state().screen).toBe('loading');
+    for (const word of ['Chargement', 'Vallée', 'vale.png', '62%']) expect(rt.view()).toContain(word);
+    say({ moj: MSG_SHOWN });
+    await wait(200);
+    expect(rt.state().screen).toBeNull();
+  } finally { dom.window.close(); }
+});
+
+it('keeps preview thumbnails decorative and localized journal notes tied to the selected ref', async () => {
+  const ui = { theme: 'adventure', languages: { en: { levels: 'Journal', 'about.vale': 'Follow the road' }, fr: { levels: 'Carnet', 'about.gate': 'La porte' } } };
+  const html = emitPlayShell(game({ ui, front: { menu: ['play','levels'] } }), REFS.map(ref => ({ ref, contract: contract(ref) })), {
+    uiArt: { 'preview.vale': { image: 'vale.webp' }, 'preview.gate': { image: 'gate.webp' } },
+  });
+  const dom = new JSDOM(html, { runScripts: 'dangerously', pretendToBeVisual: true, url: 'http://localhost/game.html' });
+  try {
+    const rt = dom.window.__mojManaUi;
+    expect(rt.view()).toContain('Journal');
+    rt.press('down');
+    rt.press('accept');
+    expect(rt.view()).toContain('Follow the road');
+    expect(rt.view().match(/class="mana-thumb"/g)).toHaveLength(2);
+    rt.press('down');
+    rt.language('fr');
+    expect(rt.view()).toContain('La porte');
+    expect(rt.view()).toContain('Carnet');
+    rt.pictureFailed('gate.webp');
+    expect(rt.view()).not.toContain('gate.webp');
+    expect(rt.view()).toContain('La porte');
+  } finally { dom.window.close(); }
+});
+
+it('opts into the illustrated dispatch menu by name only', () => {
+  expect(readShellUi({ menu:'dispatch' })).toEqual([]);
+  expect(readShellUi({ menu:'<style>' }).join(' ')).toContain('ui.menu');
+  expect(emit({ ui:{menu:'dispatch'} })).toContain('--crest:url(');
+  expect(emit({ ui:{} })).not.toContain('--crest:url(');
+});
+
+it('embeds both Dispatch illustrations offline and gives supplied pictures priority', () => {
+  const ui = { menu:'dispatch' };
+  const marker = /data:image\/webp;base64,/g;
+  expect(emit({ ui }).match(marker)).toHaveLength(2);
+  expect(emit({ title:'Hijack City', ui }).match(marker)).toHaveLength(3);
+  expect(emit({ ui:{} })).not.toMatch(marker);
+  const uiArt = { 'screen.title': { image:'local-title.png' }, 'screen.loading': { image:'local-load.png' } };
+  const html = emitPlayShell(game({ title:'Hijack City', ui }), REFS.map(ref => ({ ref, contract:contract(ref) })), { uiArt });
+  expect(html).not.toMatch(marker);
+  expect(html).toContain('local-title.png');
+  expect(html).toContain('local-load.png');
+});

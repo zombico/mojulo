@@ -37,6 +37,23 @@
 
 export function buildSideMap(E) {
   const { clamp, smooth } = E;
+  // Only a descending pilot can land on a gantry. A foot probe uses the
+  // swept origin before gravity, never the wall step or the head-height rescue.
+  E.gantryFloor = (body, world, input, foot, ground) => {
+    const cam = world?.byId?.__camera;
+    if (cam?.rule?.type !== 'side-map' || world.pilotId !== body.id || input.forward < -.5 || body.vel[2] > 0) return ground;
+    const s = body.transform.pos[1];
+    for (const zone of cam.rule.zones ?? []) {
+      if (!zone.gantry || s < zone.rect[0] || s > zone.rect[1]) continue;
+      for (const deck of zone.gantry) {
+        if (s < deck.s0 || s >= deck.s1 || foot + .001 < deck.top || (ground != null && deck.top <= ground)) continue;
+        const start = cam._deckTimes?.[deck.s0];
+        if (start != null && world.time - start >= deck.delay) continue;
+        return deck.top;
+      }
+    }
+    return ground;
+  };
   const inRect = (Z, s, z) => s >= Z.rect[0] && s <= Z.rect[1] && z >= Z.rect[2] && z <= Z.rect[3];
   // the target's zone: the next one along as soon as it is in it, else this one, else (never backward from a held one)
   // the nearest it stands in
@@ -52,6 +69,19 @@ export function buildSideMap(E) {
     const r = e.rule, tgt = world.byId[r.target], Zs = r.zones;
     if (!tgt || !Array.isArray(Zs) || !Zs.length || !Array.isArray(r.screen)) return;
     const W = r.screen[0], H = r.screen[1], lookH = r.lookH ?? H / 6, x = r.x ?? 0, eye = (tgt.rule && tgt.rule.eye) || 0;
+    // Arm on contact, never from a speculative ground probe. Time belongs
+    // to this world, not the camera recipe shared by multiple simulations.
+    if (e._deckTimes) for (const key in e._deckTimes) {
+      if (world.time - e._deckTimes[key] >= 4 || e._fell) delete e._deckTimes[key];
+    }
+    if (tgt.grounded && !e._fell) {
+      const [ , y, height] = tgt.transform.pos;
+      for (const zone of Zs) if (zone.gantry && y >= zone.rect[0] && y <= zone.rect[1]) {
+        for (const d of zone.gantry) if (d.delay && y >= d.s0 && y < d.s1 && Math.abs(height - eye - d.top) < .01) {
+          (e._deckTimes ||= {})[d.s0] ??= world.time;
+        }
+      }
+    }
     const place = () => {
       const C = e._zoneC, tilt = r.tilt ?? 0.05;
       e.frame = { zone: e._zoneAt, s0: C[0] - W / 2, s1: C[0] + W / 2, z0: C[1] - H / 2, z1: C[1] + H / 2 };

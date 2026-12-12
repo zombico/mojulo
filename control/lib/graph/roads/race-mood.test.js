@@ -50,7 +50,7 @@ describe('a race\'s mood', () => {
     expect(roadLuma(W)).toBeLessThan(roadLuma(scenes.night));
     expect(scenes.night.wetRoad).toBeUndefined();
     const page = emitThreeWorld({ faces: road.slice(0, 2), wetRoad: { ...W.wetRoad, quads: W.wetRoad.quads.slice(0, 2) } });
-    expect(page).toMatch(/wet road: the sky and the lamps/);
+    expect(page).toMatch(/wet road: patterned puddles and planar scene reflections/);
     expect(page).toMatch(/logdepthbuf_fragment/);
     expect(emitThreeWorld({ faces: road.slice(0, 2) })).not.toMatch(/wet road/);
   });

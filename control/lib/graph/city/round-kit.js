@@ -12,6 +12,7 @@
 // Stylized, not measured: the proportions are the city's own, rounded. No rng, no Date.
 import { litFactor, scaleHex } from '../polygonizer/vexar.js';
 import { resolveMaterial, tagFacesWithMaterial } from '../polygonizer/materials.js';
+import { finishStreetFace, streetBevel } from './street-finish.js';
 import * as dmath from '../../util/dmath.js';
 
 // ---------- the post-pass ----------
@@ -89,9 +90,28 @@ export function roundStreetKit(boxes, { profile = 'city' } = {}) {
   });
 }
 
+// Realizer-only focus: no authored box, street signal, source, or LOD is moved.
+export function polishStreetKit(boxes, detail, profile = 'city') {
+  if (!detail?.polish) return boxes;
+  const nearby = [];
+  for (const b of boxes) {
+    if (!['street-lamp', 'street-signal', 'street-sign', 'stop-sign', 'drop-off-bollard'].includes(b.kind)) continue;
+    const role = b.shape ? {} : kitRole(b, profile === 'metro', profile === 'canal');
+    const shape = b.shape || role?.shape;
+    const bevel = !shape && (b.kind === 'street-sign' || (b.kind === 'street-signal' && b.tint === '#26282b'));
+    if (!bevel && shape !== 'kit-pole' && shape !== 'kit-bollard') continue;
+    const [x, y] = detail.at;
+    const distance = dmath.hypot(b.x + b.w / 2 - x, b.y + b.d / 2 - y);
+    if (distance <= detail.radius) nearby.push({ b, role, distance, shape: bevel ? 'kit-bevel' : shape });
+  }
+  nearby.sort((a, b) => a.distance - b.distance);
+  const selected = new Map(nearby.slice(0, 32).map(({ b, role, shape }) => [b, { ...b, ...role, shape, streetPolish: true }]));
+  return boxes.map(b => selected.get(b) || b);
+}
+
 // ---------- the realizer ----------
 
-export const ROUND_KIT_SHAPES = new Set(['kit-pole', 'kit-arm', 'kit-head', 'kit-lantern', 'kit-lantern-roof', 'kit-lens', 'kit-octagon', 'kit-drum', 'kit-bollard', 'kit-pier', 'kit-tank']);
+export const ROUND_KIT_SHAPES = new Set(['kit-pole', 'kit-arm', 'kit-head', 'kit-lantern', 'kit-lantern-roof', 'kit-lens', 'kit-octagon', 'kit-drum', 'kit-bollard', 'kit-pier', 'kit-tank', 'kit-bevel']);
 export const isRoundKitShape = (s) => typeof s === 'string' && ROUND_KIT_SHAPES.has(s);
 
 const TAU = Math.PI * 2;
@@ -104,7 +124,7 @@ const r4 = (p) => p.map((v) => +v.toFixed(5));
 // an axis frame: `a` the axis, (p, q) the ring plane with p × q = a, so a CCW ring's tangent × a points outward
 const AXES = { z: { a: [0, 0, 1], p: [1, 0, 0], q: [0, 1, 0] }, x: { a: [1, 0, 0], p: [0, 1, 0], q: [0, 0, 1] }, y: { a: [0, 1, 0], p: [0, 0, 1], q: [1, 0, 0] } };
 
-function makeLathe(faces, L) {
+function makeLathe(faces, L, polish) {
   const at = (c, ax, r, t, ang) => add(add(c, mul(ax.a, t)), add(mul(ax.p, dmath.cos(ang) * r), mul(ax.q, dmath.sin(ang) * r)));
   const push = (corners, tint) => {
     const n = unit(cross(sub(corners[2], corners[0]), sub(corners[3], corners[1])));
@@ -115,8 +135,16 @@ function makeLathe(faces, L) {
     for (let k = 0; k + 1 < profile.length; k++) {
       const [r0, t0] = profile[k], [r1, t1] = profile[k + 1];
       for (let i = 0; i < n; i++) {
-        const a0 = phase + TAU * i / n, a1 = phase + TAU * (i + 1) / n;
-        push([at(c, ax, r0, t0, a0), at(c, ax, r0, t0, a1), at(c, ax, r1, t1, a1), at(c, ax, r1, t1, a0)], tint);
+        const a0 = phase + TAU * i / n, a1 = phase + TAU * (polish ? (i + 1) % n : i + 1) / n;
+        const corners = [at(c, ax, r0, t0, a0), at(c, ax, r0, t0, a1), at(c, ax, r1, t1, a1), at(c, ax, r1, t1, a0)];
+        if (polish) {
+          const sign = Math.sign(t1 - t0) || 1;
+          const atNormal = (angle) => unit(add(add(mul(ax.p, Math.abs(t1 - t0) * dmath.cos(angle)),
+            mul(ax.q, Math.abs(t1 - t0) * dmath.sin(angle))), mul(ax.a, (r0 - r1) * sign)));
+          const n0 = atNormal(a0), n1 = atNormal(a1);
+          faces.push(finishStreetFace({ corners: corners.map(r4), cornerNormals: [n0, n1, n1, n0],
+            outNormal: unit(add(n0, n1)), group: 'city:street-fixture' }, tint, L, [0.13, 29]));
+        } else push(corners, tint);
       }
     }
   };
@@ -140,17 +168,20 @@ export const KIT_METAL_GROUP = 'street-kit:metal';
 /** The faces of one `kit-*` box, lit by L. A box carrying `metal` wears it on its body (not on a lamp's glass). */
 export function roundKitFaces(b, L) {
   const faces = [];
-  const { lathe, disc } = makeLathe(faces, L);
+  const { lathe, disc } = makeLathe(faces, L, b.streetPolish);
   const z0 = b.z0 || 0, h = b.z1 - z0, cx = b.x + b.w / 2, cy = b.y + b.d / 2;
   const base = [cx, cy, z0], Z = AXES.z, rr = Math.min(b.w, b.d) / 2;
   const row = b.metal ? resolveMaterial(b.metal) : null;
-  const body = row ? row.base : b.tint;
-  const wear = (from, along) => { if (row) tagFacesWithMaterial(faces.slice(from), row, { along }); };
+  const body = b.streetPolish && row ? '#9aaba9' : row ? row.base : b.tint;
+  const wear = (from, along) => { if (row && !b.streetPolish) tagFacesWithMaterial(faces.slice(from), row, { along }); };
   switch (b.shape) {
+    case 'kit-bevel':
+      return streetBevel([cx, cy, z0 + h / 2], [b.w, b.d, h], Math.min(b.w, b.d, h) * 0.15, body,
+        { light: L, group: 'city:street-fixture', spec: [0.10, 28] });
     case 'kit-pole': {
       // a tapered shaft on an optional base collar (a lamp standard's plinth), capped round
       const { taper = 0.75, collar = 0 } = b.round || {};
-      const n = rr > 0.1 ? 12 : 8;
+      const n = b.streetPolish ? 16 : rr > 0.1 ? 12 : 8;
       let t0 = 0;
       if (collar > 1) {
         const ch = Math.min(h * 0.07, rr * 3.2);
@@ -238,9 +269,9 @@ export function roundKitFaces(b, L) {
     }
     case 'kit-bollard': {
       // a round post with a domed head
-      const dome = Math.min(rr * 0.9, h * 0.3);
-      lathe(base, Z, [[rr, 0], [rr, h - dome], [rr * 0.72, h - dome * 0.25]], 8, body);
-      disc(base, Z, rr * 0.72, h - dome * 0.25, scaleHex(body, 1.08));
+      const dome = Math.min(rr * 0.9, h * 0.3), n = b.streetPolish ? 16 : 8;
+      lathe(base, Z, [[rr, 0], [rr, h - dome], [rr * 0.72, h - dome * 0.25]], n, body);
+      disc(base, Z, rr * 0.72, h - dome * 0.25, scaleHex(body, 1.08), true, null, n);
       wear(0, 'z');
       break;
     }

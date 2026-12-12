@@ -12,21 +12,21 @@ import { SKY_ENV } from '../page-light.js';
 // With an environment (`env`, scene/page-light.js skyEnv: a page whose `light.finish` asks to reflect, under a painted
 // sky) a spec face also reflects the sky: the dome along its reflected view, weighted by Schlick's Fresnel from a
 // dielectric's 4% and by the face's own strength (page-light.js envAt is this law in JS). Absent ⇒ none of its bytes.
-export function specularChannelScript(toLight, env = null) {
+export function specularChannelScript(toLight, env = null, hasNormals = false) {
   const E = env ? { z: env.zenith, h: env.horizon, g: env.ground, k: SKY_ENV } : null, f = (v) => (+v).toFixed(4), v3 = (c) => `vec3(${c.map(f).join(', ')})`;
   return `
 // --- specular channel (material response): baked light dir + live camera highlight ---
 const SPEC_L = ${safeJson(toLight.map((v) => +v.toFixed(6)))};
-const __specPatch = (m) => {
+const __specPatch = (m${hasNormals ? ', authoredNormals = false' : ''}) => {
   m.material.onBeforeCompile = (sh) => {
     sh.uniforms.uSpecL = { value: new THREE.Vector3(SPEC_L[0], SPEC_L[1], SPEC_L[2]) };
-    sh.vertexShader = 'attribute vec2 aSpec;\\nvarying vec2 vSpec;\\nvarying vec3 vSpecWp;\\n' + sh.vertexShader.replace(
+    sh.vertexShader = ${hasNormals ? "(authoredNormals ? 'attribute vec3 aSpecNrm;\\n varying vec3 vSpecNrm;\\n' : '') + " : ''}'attribute vec2 aSpec;\\nvarying vec2 vSpec;\\nvarying vec3 vSpecWp;\\n' + sh.vertexShader.replace(
       '#include <begin_vertex>',
-      '#include <begin_vertex>\\nvSpec = aSpec;\\nvSpecWp = (modelMatrix * vec4(position, 1.0)).xyz;');
-    sh.fragmentShader = 'uniform vec3 uSpecL;\\nvarying vec2 vSpec;\\nvarying vec3 vSpecWp;\\n' + sh.fragmentShader.replace(
+      '#include <begin_vertex>\\nvSpec = aSpec;\\nvSpecWp = (modelMatrix * vec4(position, 1.0)).xyz;'${hasNormals ? " + (authoredNormals ? '\\nvSpecNrm = transpose(mat3(viewMatrix)) * normalMatrix * aSpecNrm;' : '')" : ''});
+    sh.fragmentShader = ${hasNormals ? "(authoredNormals ? 'varying vec3 vSpecNrm;\\n' : '') + " : ''}'uniform vec3 uSpecL;\\nvarying vec2 vSpec;\\nvarying vec3 vSpecWp;\\n' + sh.fragmentShader.replace(
       '#include <dithering_fragment>',
       'vec3 sN = normalize(cross(dFdx(vSpecWp), dFdy(vSpecWp)));\\n' +
-      'vec3 sV = normalize(cameraPosition - vSpecWp);\\n' +
+${hasNormals ? "      (authoredNormals ? 'if (dot(vSpecNrm, vSpecNrm) > 0.000001) sN = normalize(vSpecNrm);\\n' : '') +\n" : ''}      'vec3 sV = normalize(cameraPosition - vSpecWp);\\n' +
       'if (dot(sN, sV) < 0.0) sN = -sN;\\n' +
       'float sNdH = max(0.0, dot(sN, normalize(uSpecL + sV)));\\n' +
       'gl_FragColor.rgb += vSpec.x * pow(sNdH, max(vSpec.y, 1.0));\\n' +
@@ -35,12 +35,12 @@ ${E ? `      'vec3 sR = reflect(-sV, sN); float sF = 0.04 + 0.96 * pow(1.0 - max
       'gl_FragColor.rgb += vSpec.x * sF * sE;\\n' +
 ` : ''}      '#include <dithering_fragment>');
   };
-  m.material.needsUpdate = true;
+${hasNormals ? "  if (authoredNormals) m.material.customProgramCacheKey = () => 'mojulo-spec-normals:' + m.material.onBeforeCompile.toString();\n" : ''}  m.material.needsUpdate = true;
 };
 for (const grp of GROUPS) {
   if (grp.spec) {
     const sm = meshes[grp.name];
-    if (sm) { sm.geometry.setAttribute('aSpec', new THREE.BufferAttribute(decodeF32(grp.spec), 2)); __specPatch(sm); }
+    if (sm) { sm.geometry.setAttribute('aSpec', new THREE.BufferAttribute(decodeF32(grp.spec), 2)); ${hasNormals ? "if (grp.specNrm) sm.geometry.setAttribute('aSpecNrm', new THREE.BufferAttribute(decodeF32(grp.specNrm), 3)); " : ''}__specPatch(sm${hasNormals ? ', !!grp.specNrm' : ''}); }
   }
   // textured sub-meshes (texture × material — a marble floor that gleams): the static loop
   // gives them no name handle, so re-find each by its EXACT position buffer (both sides
