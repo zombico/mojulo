@@ -192,7 +192,10 @@ export function composeAnime(hero, defaultStyle, { hairBase = null } = {}) {
   const fit = F && F.head !== 1 ? F.head : null, neck = F?.neck !== undefined && F.neck !== 1 ? F.neck : null;
   const bodyTune = Bd ? { ...(St?.tune ?? {}), ...Bd.tune, ...(fit ? { head: (St.tune?.head ?? 1) * fit } : {}), ...(neck ? { neckGirth: (Bd.tune.neckGirth ?? 1) * neck } : {}) } : St?.tune;
   const { from: _t, ...tune } = resolveTune([bodyTune, L?.tune, hero.tune, G?.tune].filter(Boolean));
-  const sculpt = hero.sculpt === false ? false : resolveAnimeSculpt([animeFormOf(hero), St?.sculpt, C?.sculpt, L?.sculpt, hero.sculpt, G?.sculpt].filter((x) => x !== undefined && x !== null));
+  // Last named archetype wins. The author's own sculpt still takes precedence.
+  const noses = animeFormed(hero) && hero.animeStyleResolved?.noses;
+  const noseShape = St && noses && L?.words?.map(w => noses[w]).filter(Boolean).at(-1);
+  const sculpt = hero.sculpt === false ? false : resolveAnimeSculpt([animeFormOf(hero), St?.sculpt, noseShape ? { noseShape } : null, C?.sculpt, L?.sculpt, hero.sculpt, G?.sculpt].filter((x) => x !== undefined && x !== null));
   // (the chest: the anime form's body's (ANIME_FORM_BODY, its cast's pole), the cast's own words over it, its bust's
   // over the form's bust; hero-form.js heroPlan `chest`; neither, the plan's own)
   const FB = animeBodyFormed(hero) ? ANIME_FORM_BODY.chest[castHeadPole(hero)] : null, SC = St?.chest ?? null;

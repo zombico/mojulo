@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { paintedNose } from './anime-nose.js';
 import { animeHead, animeRecipe } from './anime-head.js';
 import { animeHeroEffective, heroHeadPole, resolveLook, heroFeatureAdvice } from './anime-looks.js';
 import { resolveAnimeStyle, ANIME_STYLE_DEFAULT } from './anime-styles.js';
@@ -15,6 +16,41 @@ function character(cast, animeStyle = 'modern-anime', look = null) {
 }
 
 describe('modern-anime', () => {
+  for (const [cast, look, profile] of [
+    ['female', 'heroine', 'button'], ['male', 'lead', 'wedge'],
+    ['female', 'rival', 'blade'], ['male', 'stoic', 'roman'],
+  ]) it(look + ' keeps its eyes, mouth and chin when switching nose profiles', () => {
+    const h = character(cast, 'modern-anime', look);
+    const eff = animeHeroEffective(h);
+    expect(eff.sculpt.noseShape).toBe(profile);
+    expect(paintedNose(eff.sculpt)).toEqual({});
+    expect(paintedNose(eff.sculpt, { width: 0.3 })).toEqual({ nose: { profile: 0.5, width: 0.3 } });
+    expect(validateAnimeSculpt({ noseShape: profile })).toEqual([]);
+    expect(animeHeroEffective({ ...h, sculpt: { noseShape: 'round' } }).sculpt.noseShape).toBe('round');
+    delete h.animeStyleResolved.noses;
+    const old = animeHeroEffective(h);
+    expect(old.sculpt.noseShape).toBe('pyramid');
+    expect(paintedNose(old.sculpt)).toEqual({ nose: { profile: 0.5, width: 0.5 } });
+    const build = options => animeHead({ ...options, preset: heroHeadPole(h), hair: 'none', paint: true });
+    const a = build(old), b = build(eff);
+    const layers = head => head.parts.face.paint.layers;
+    const other = head => layers(head).filter(l => l.kind !== 'noseUnder');
+    expect(layers(b).find(l => l.kind === 'noseUnder').profile).toBe(profile);
+    expect(other(b)).toEqual(other(a));
+    expect(heroFeatureAdvice(h, b.measures.features)).toEqual([]);
+    for (const key of ['eyeLevel', 'stomion', 'mouthWidth']) {
+      expect(b.measures.features[key]).toBe(a.measures.features[key]);
+    }
+    expect(b.measures.features.noseProjection).not.toBe(a.measures.features.noseProjection);
+    const chin = head => compileLayered(head).vertices.filter(p => p[2] < -0.01);
+    // Pin-local offsets are rounded to six decimals before reconstruction.
+    const before = chin(a).flat(), after = chin(b).flat();
+    expect(before.length).toBeGreaterThan(0);
+    expect(after.length).toBe(before.length);
+    expect(Math.max(...after.map((v, i) => Math.abs(v - before[i])))).toBeLessThan(0.000002);
+    expect(Object.values(auditLayered(compileLayered(b))).every(r => r.pass)).toBe(true);
+  }, 30000);
+
   it('keeps the classic default and validates the new sculpt words', () => {
     expect(ANIME_STYLE_DEFAULT).toBe('shonen-high');
     expect(validateAnimeSculpt({ finish: 'modern', fissureShape: 'petal' })).toEqual([]);
@@ -131,7 +167,7 @@ describe('modern-anime', () => {
   });
 
   it('moves painted shadows with the key and omits the fringe shadow on bare heads', () => {
-    const hero = character('female', 'modern-anime', 'heroine');
+    const hero = { ...character('female', 'modern-anime', 'heroine'), sculpt: { noseShape: 'wedge' } };
     const light = resolveCharacterLight({ hero: { ...hero, painterly: true } });
     const build = (options) => {
       const recipe = animeHead({ ...animeHeroEffective(hero), preset: heroHeadPole(hero), paint: true, ...options });

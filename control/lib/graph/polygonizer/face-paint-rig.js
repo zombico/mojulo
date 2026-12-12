@@ -25,7 +25,7 @@ import { faceRigOptions, faceKnots, faceState, drawEye, FACE_FPS } from './anime
 import { ANIME_POSES, resolveAnimeExpression } from './anime-head.js';
 import { heroClipFaces } from './hero-gesture.js';
 import { faceAtlas, facePaintDense, FACE_PAINT_SIZE, TILE_PAD } from './face-paint.js';
-import { NOSE_DEFAULTS } from './anime-nose.js';
+import { paintedNose } from './anime-nose.js';
 import { heroTarget } from '../era/cast-light.js';
 
 const Q = 4096, SIZE = FACE_PAINT_SIZE;
@@ -41,7 +41,7 @@ const r3 = (x) => Math.round(x * 1000) / 1000;
 /** the head-shaping words, with the painted face's own (as layered.js plans it) */
 export function paintRigOptions(hero) {
   const { opts, authored } = faceRigOptions(hero);
-  return { opts: { ...opts, facePaint: { dense: facePaintDense(heroTarget(hero)), nose: { ...NOSE_DEFAULTS, ...(hero.painterly?.nose ?? {}) } } }, authored };
+  return { opts: { ...opts, facePaint: { dense: facePaintDense(heroTarget(hero)), ...paintedNose(opts.sculpt, hero.painterly?.nose) } }, authored };
 }
 
 /** every face a hero draws: each word's, the authored one, each clip key's (heroClipFaces), as face states */

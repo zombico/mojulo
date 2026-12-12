@@ -45,6 +45,12 @@ For a mesh performance use `{ cast: 'male', head: 'anime', animeStyle: 'modern-a
 Shonen High stays the default. The new cast shares its body and head registration. Both design bases use the same
 underlying skull so the look, eye opening and contour controls can be compared directly.
 
+- Newly resolved adult Modern Anime looks pair the heroine with a button nose and tiny accent, the lead with a wedge
+  and angular shadow, the rival with a blade and fine stroke, and the stoic with a Roman bridge and longer side plane.
+  The last of those four look words wins. Override with `sculpt: { noseShape: 'blade' }` or select `button`, `wedge`,
+  `roman`, `pyramid` (previous shape) or `round`. Earlier stored styles retain their original shape.
+  The mesh carries the profile. Painted heads add the tip mark, and soft lighting shapes the moving shadow.
+  An explicit `nose: { profile, width }` retains its own silhouette and underside.
 - Modern Anime uses `sculpt: { fissureShape: 'leaf-taper' }` or `'hooded-taper'` for a flatter upper lid. The upper curve runs to a high shoulder, then turns down along a short outer wall. The lash follows the shoulder through blinks. Both lower the inner corner and extend the iris toward the nose while keeping the temple edge fixed. Use `'leaf-wall'` or `'hooded-wall'` for the prior shape or `'leaf'` and `'leaf-hooded'` for a rounded return.
   Change `face.tilt` to move the corners and `sculpt.lidCover` to change how much of the iris the upper lid hides.
 - The modern finish applies the face iris ratio on top of sculpt iris size before clipping. A turned gaze uses

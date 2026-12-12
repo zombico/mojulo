@@ -637,6 +637,10 @@ function paintedFaceLight(rest, key) {
     }
   });
   const tipZ = tip ? level(tip) : 0.29;
+  // The painted mark stays at the tip. The bridge plane follows the key.
+  const profile = rest.parts.face.paint.layers?.find(l => l.kind === 'noseUnder')?.profile;
+  const slope = { button: 1.2, blade: 0.65, wedge: 0.23, roman: 0.16 }[profile] ?? 0.48;
+  const soften = { button: 0.017, blade: 0.009 }[profile] ?? 0;
   const cache = new Map();
   return (vi) => {
     if (cache.has(vi)) return cache.get(vi);
@@ -651,7 +655,7 @@ function paintedFaceLight(rest, key) {
     const jaw = z - (0.025 + 2.45 * x * x - 0.25 * x * lateral) * overhead + 0.02 * (1 - overhead);
     const dy = z - tipZ + 0.015;
     const nose = Math.max(0.015 * (1 - lateral) - 0.011 - dy,
-      Math.abs(x + 0.015 * lateral) + 0.48 * Math.max(0, dy) + 0.008 - 0.026 * lateral);
+      Math.abs(x + 0.015 * lateral) + slope * Math.max(0, dy) + 0.008 - 0.026 * lateral + soften);
     const distance = Math.max(0.18 - (p[1] - axis[1]) / H, Math.min(bang, cheek, jaw, nose));
     cache.set(vi, distance);
     return distance;

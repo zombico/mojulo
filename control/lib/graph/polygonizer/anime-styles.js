@@ -177,7 +177,9 @@ export function resolveAnimeStyle(word) {
     const { from: _f, ...face } = resolveAnimeFace([H?.face, P.face].filter(Boolean)); const { from: _t, ...tune } = resolveTune([P.tune]);
     return { ...(P.head ? { head: P.head } : {}), ...(P.smooth ? { smooth: P.smooth } : {}), ...(P.chest ? { chest: structuredClone(P.chest) } : {}), ...(P.coreBands ? { coreBands: structuredClone(P.coreBands) } : {}), face, sculpt: resolveAnimeSculpt([H?.sculpt, P.sculpt].filter(Boolean)), tune, bands: structuredClone({ ...(H?.bands ?? {}), ...P.bands }) };
   };
-  return { word, male: pole(S.male), female: pole(S.female) };
+  // Keep the mapping on the stored style so earlier drawings retain their nose.
+  const noses = word === 'modern-anime' ? { heroine: 'button', lead: 'wedge', rival: 'blade', stoic: 'roman' } : null;
+  return { word, male: pole(S.male), female: pole(S.female), ...(noses ? { noses } : {}) };
 }
 /** a hero's style layer for its design base (`pole`): { face, sculpt, tune, bands, word } from its stamp, or null */
 export const animeStyleOf = (hero, pole) => (hero?.animeStyle && hero.animeStyleResolved?.[pole] ? { word: hero.animeStyleResolved.word, ...hero.animeStyleResolved[pole] } : null);

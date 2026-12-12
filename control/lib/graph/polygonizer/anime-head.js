@@ -1010,6 +1010,7 @@ export function animeHead({ preset = 'female', face = {}, hair, expression = 'ne
   for (let i = 0; i < faceEnd; i += 3) { const y = skinFlat[i + 1], z = skinFlat[i + 2]; if (y < yLo) yLo = y; if (y > yHi) yHi = y; if (z < zLo) zLo = z; if (z > zHi) zHi = z; }
   // (under the nose dials the jaw lifts the underside: the head is registered by the studio's extent, before the dials)
   if (model.nose && Number.isFinite(model.nose.floorY)) yLo = model.nose.floorY;
+  zLo = model.registrationFront ?? zLo;
   const R = REG, S = R.height / (yHi - yLo), TZ = R.menton - S * yLo, TY = R.midY - S * (-zLo + -zHi) / 2;
   const toM = (p) => [p[0] * S, -p[2] * S + TY, p[1] * S + TZ];
   const meshOf = (tris, labels) => { const m = weld(tris, labels); m.points = m.points.map(toM); return m; };
@@ -1051,7 +1052,7 @@ export function animeHead({ preset = 'female', face = {}, hair, expression = 'ne
     const visible = recipe.sculpt?.fissure?.innerDrop && E.blink >= 0.985
       ? { ...model.parts, sclera: null, iris: null, pupil: null, catch: null, ink: null }
       : model.parts;
-    return { size: FACE_PAINT_SIZE, faces, uv, layers: paintLayers(visible, (p) => unpitch(p), { noseWidth: model.nose?.width, modern: recipe.sculpt?.modern, soft: recipe.sculpt?.softContour }), ...(noseKeep ? { noseKeep } : {}) };
+    return { size: FACE_PAINT_SIZE, faces, uv, layers: paintLayers(visible, (p) => unpitch(p), { noseWidth: model.nose?.width, noseProfile: model.nose ? undefined : recipe.sculpt?.nose?.profile, modern: recipe.sculpt?.modern, soft: recipe.sculpt?.softContour }), ...(noseKeep ? { noseKeep } : {}) };
   })() : null;
   for (const ear of components(meshOf(trisOf(skinFlat, model.ears.start, model.ears.end), null))) { const m = outward(orientConsistently(ear)); m.groups = m.groups.map(() => 'Skin'); meshes[centroid(m)[0] > 0 ? 'earR' : 'earL'] = SCULPT ? animeEar(m, COARSE ? 'lowpoly' : register, toM(model.pivot), model.pitch) : m; }
   const lens = (part, group, depth) => {

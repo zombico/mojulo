@@ -35,6 +35,13 @@ export const NOSE_EDGES = Object.freeze({
 const STOP = 2, TIP = 5, SUB = 7;   // the edges' indices: the stop, the tip, the subnasal
 export const NOSE_DEFAULTS = Object.freeze({ profile: 0.5, width: 0.5 });
 
+// The still and every expression must agree on whether to reshape the
+// midline. A named local profile already supplies its own painted tip.
+export function paintedNose(sculpt, authored) {
+  if (!authored && ['button', 'wedge', 'blade', 'roman'].includes(sculpt?.noseShape)) return {};
+  return { nose: { ...NOSE_DEFAULTS, ...authored } };
+}
+
 /** Error lines for a nose dials object. */
 export function noseDialErrors(n, at = 'nose') {
   if (n === undefined || n === null) return [];

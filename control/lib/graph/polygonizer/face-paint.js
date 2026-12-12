@@ -46,13 +46,13 @@ export const texOf = ([x, y]) => [(x - W.x[0]) / (W.x[1] - W.x[0]), (y - W.y[0])
 /** The feature parts (flat xyz arrays, studio units) projected by `project(p) → [x, y]` onto the front plane: the
  * layers in PAINT_KINDS order, each `{ kind, tris }` (tris: flat [s, t] × 3 per triangle, × Q, integers); the nose's
  * underside carries the width dial (`noseWidth`), which sets how dark it is painted. */
-export function paintLayers(parts, project, { noseWidth, modern = false, soft = false } = {}) {
+export function paintLayers(parts, project, { noseWidth, noseProfile, modern = false, soft = false } = {}) {
   const out = [];
   for (const kind of PAINT_KINDS) {
     const a = parts[kind]; if (!a?.length) continue;
     const tris = [];
     for (let i = 0; i + 8 < a.length; i += 9) for (let k = 0; k < 3; k++) { const [s, t] = texOf(project([a[i + 3 * k], a[i + 3 * k + 1], a[i + 3 * k + 2]])); tris.push(Math.round(s * Q), Math.round(t * Q)); }
-    out.push({ kind, tris, ...(soft && (kind === 'sclera' || kind === 'noseUnder') ? { soft: true } : {}), ...(modern && kind === 'iris' ? { modern: true } : {}), ...(kind === 'noseUnder' && Number.isFinite(noseWidth) ? { width: noseWidth } : {}) });
+    out.push({ kind, tris, ...(soft && (kind === 'sclera' || kind === 'noseUnder') ? { soft: true } : {}), ...(modern && kind === 'iris' ? { modern: true } : {}), ...(kind === 'noseUnder' && noseProfile ? { profile: noseProfile } : {}), ...(kind === 'noseUnder' && Number.isFinite(noseWidth) ? { width: noseWidth } : {}) });
   }
   return out;
 }
@@ -200,7 +200,11 @@ function paintRgb(layers, size, C, { rect = null, blush = null } = {}) {
   // the WHITE, shaded under the lid: its top third toward a cool shade
   // the nose's UNDERSIDE (anime-nose.js): its quad, darker by the width dial (the layer carries it)
   const under = layers.find((l) => l.kind === 'noseUnder');
-  if (under?.soft && under.width === undefined) {
+  if (under?.profile) {
+    const strength = { button: 0.65, wedge: 0.63, blade: 0.82, roman: 0.68 }[under.profile];
+    const shade = mix(C.skin, C.nose, strength);
+    fill(under.tris, () => shade);
+  } else if (under?.soft && under.width === undefined) {
     // Read the underside in full atlas coordinates, even on a cropped tile.
     const xs = [], ys = [];
     for (let i = 0; i < under.tris.length; i += 2) {

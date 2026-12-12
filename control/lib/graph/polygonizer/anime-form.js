@@ -221,7 +221,7 @@ export function buildAnime(r, options = {}) {
     const [, , , F, , Bd] = rimAt(u);
     return D.socket.rise * smoother((y - F) / Math.max(SOCKET.ease, Bd - F)) * (1 - smoother((y - SKULL.top) / SKULL.fade)) * (1 - smoother((Math.abs(u) - SKULL.side[0]) / SKULL.side[1]));
   };
-  function surface0(u, y, back = false, noseOff = NOSE_OFF) {
+  function surface0(u, y, back = false, noseOff = NOSE_OFF, nose = S?.nose) {
     // (the skull's height: the drawing's slid mass, anime-sockets.js, the front only; the eye's terms read `y`)
     const yk = !back && D?.socket?.rise ? y - skullShift(u, y) : y;
     let x = u * width(y); const g = (v, c, w) => dmath.exp(-(((v - c) / w) ** 2)), arc = dmath.pow(Math.max(0, 1 - u * u), 0.45);
@@ -233,7 +233,7 @@ export function buildAnime(r, options = {}) {
     else if (S?.nose) {
       // the nose placed: the tip (pronasale) at its height with its own projection and width, the dorsum a ridge that
       // starts below the brow (dorsumStart) and ramps down to the tip; the muzzle bump follows the lip line
-      const N = S.nose, ramp = y > N.dorsumStart ? 0 : y > N.pronasale ? dmath.pow((N.dorsumStart - y) / (N.dorsumStart - N.pronasale), 1.3) : dmath.exp(-(((y - N.pronasale) / 0.05) ** 2));
+      const N = nose, ramp = y > N.dorsumStart ? 0 : y > N.pronasale ? dmath.pow((N.dorsumStart - y) / (N.dorsumStart - N.pronasale), 1.3) : dmath.exp(-(((y - N.pronasale) / 0.05) ** 2));
       // (`shape: 'pyramid'`, sculpt `noseShape`: the nose as a pyramid, pyramidNose)
       if (!noseOff) z -= f.nose * (N.shape === 'pyramid' ? pyramidNose(N, x, y, EYE_Y) : N.tip * 0.135 * g(x, 0, N.tipWidth[0]) * g(y, N.pronasale, N.tipWidth[1]) + N.dorsum * 0.072 * g(x, 0, N.dorsumWidth) * ramp);
       z -= 0.025 * g(x, 0, 0.18) * g(y, S.stomion !== undefined ? S.stomion + 0.035 : -0.50, 0.12);
@@ -368,7 +368,11 @@ export function buildAnime(r, options = {}) {
   // The separate nose dial supplies its own underside when present.
   if (!ND && options.paint && S?.modern && S.nose?.shape === 'pyramid') {
     const y = S.nose.pronasale, w = 0.048 * f.nose;
-    parts.noseUnder = [-w, fy(y), 0, w, fy(y), 0, 0, fy(y - 0.033), 0];
+    // Nose-local triangles for the tip accent or shaded bridge. Keep the
+    // entire mark in one paint layer for both static and animated faces.
+    const mark = NOSE_MARKS[S.nose.profile];
+    parts.noseUnder = mark ? mark.flatMap(([u, v]) => [u * w, fy(y + v), 0])
+      : [-w, fy(y), 0, w, fy(y), 0, 0, fy(y - 0.033), 0];
   }
 
   const xs0 = options.coarse ? [-1, -0.8, -0.63, -0.46, -0.29, -0.26, -0.12, -0.06, 0, 0.06, 0.12, 0.26, 0.29, 0.46, 0.63, 0.8, 1] : [-1, -0.95, -0.9, -0.85, -0.8, -0.715, -0.63, -0.545, -0.46, -0.375, -0.29, -0.26, -0.205, -0.16, -0.12, -0.08, -0.04, 0, 0.04, 0.08, 0.12, 0.16, 0.205, 0.26, 0.29, 0.375, 0.46, 0.545, 0.63, 0.715, 0.8, 0.85, 0.9, 0.95, 1];
@@ -393,6 +397,18 @@ export function buildAnime(r, options = {}) {
   // `paint` (the painted face, face-paint.js): the skin runs whole over the eyes and the mouth, and every feature below is
   // still built, into its own part, for the painter to project; no aperture bridges are cut
   const cut = options.paint ? [] : holes;
+  const pitch = (6 + 12 * ((f.headPitch ?? 1) - 1)) * Math.PI / 180, pivot = [0, fy(-0.38), 0.14];
+  // The depth centre also registers the hair and chin. Measure the
+  // original front grid so changing the tip cannot translate the head.
+  let registrationFront;
+  if (!ND && S?.nose?.profile) {
+    const base = { ...S.nose, profile: undefined };
+    registrationFront = Infinity;
+    for (const y of ys) for (const u of xs) {
+      if (cut.some(q => u > q.x0 && u < q.x1 && y > q.y0 && y < q.y1)) continue;
+      registrationFront = Math.min(registrationFront, pitched(surface0(u, y, false, false, base))[2]);
+    }
+  }
   for (let j = 0; j < ys.length - 1; j++) for (let i = 0; i < xs.length - 1; i++) { const u = (xs[i] + xs[i + 1]) / 2, y = (ys[j] + ys[j + 1]) / 2; if (cut.some((q) => u > q.x0 && u < q.x1 && y > q.y0 && y < q.y1)) continue; quad('skin', surface(xs[i], ys[j]), surface(xs[i + 1], ys[j]), surface(xs[i + 1], ys[j + 1]), surface(xs[i], ys[j + 1]), true); }
   // Rear shares the face's side seam. Caps close the top and bottom loops.
   for (let j = 0; j < ys.length - 1; j++) for (let i = 0; i < xs.length - 1; i++) quad('skin', surface(xs[i], ys[j], true), surface(xs[i], ys[j + 1], true), surface(xs[i + 1], ys[j + 1], true), surface(xs[i + 1], ys[j], true), j % 3 === 0 && i % 2 === 0);
@@ -800,6 +816,7 @@ export function buildAnime(r, options = {}) {
       // the registration anime-head will apply: the pitched face's extent → the pole's height, menton and depth centre
       let yLo = Infinity, yHi = -Infinity, zLo = Infinity, zHi = -Infinity;
       for (let i = 0; i < earsStart; i += 3) { const q = turn(parts.skin.slice(i, i + 3), headPitch); yLo = Math.min(yLo, q[1]); yHi = Math.max(yHi, q[1]); zLo = Math.min(zLo, q[2]); zHi = Math.max(zHi, q[2]); }
+      zLo = registrationFront ?? zLo;
       const { registration: RG, rings } = options.body, Sc = RG.height / (yHi - yLo), TZ = RG.menton - Sc * yLo, TY = RG.midY - Sc * (-zLo + -zHi) / 2;
       const toM = (p) => { const q = turn(p, headPitch); return [q[0] * Sc, -q[2] * Sc + TY, q[1] * Sc + TZ]; }, fromM = (m) => turn([m[0] / Sc, (m[2] - TZ) / Sc, -(m[1] - TY) / Sc], -headPitch);
       // each body part a stack of rings bottom → top: { z, cy, rx, ry, e } (its `clear` the clearance, metres), read between
@@ -1032,14 +1049,13 @@ export function buildAnime(r, options = {}) {
   const curled = SPINE && (SPINE.curl || Object.values(SPINE.regions ?? {}).some((o) => o?.curl) || Object.values(SPINE.locks ?? {}).some((o) => o?.curl));
   if (SPINE && (SPINE.wind?.R > 0 || curled)) windLocks(parts.hair, locks, SPINE_LINES, SPINE, FIT);
   // Six-degree chin-up resting pose; upper neck follows while shoulders remain anchored.
-  const pitch = (6 + 12 * ((f.headPitch ?? 1) - 1)) * Math.PI / 180, pivot = [0, fy(-0.38), 0.14];
   function pitched(p, weight = 1) { const a = pitch * weight, c = dmath.cos(a), s = dmath.sin(a), y = p[1] - pivot[1], z = p[2] - pivot[2]; return [p[0], pivot[1] + c * y - s * z, pivot[2] + s * y + c * z]; }
   for (const [name, array] of Object.entries(parts)) for (let i = 0; i < array.length; i += 3) { const p = array.slice(i, i + 3), neck = name === 'skin' && i >= neckStart && i < neckEnd; let weight = 1; if (neck) { const t = clamp((p[1] - fy(-1.25)) / (fy(-0.38) - fy(-1.25))); weight = t * t * (3 - 2 * t); } array.splice(i, 3, ...pitched(p, weight)); }
   for (const array of [cage, guides]) for (let i = 0; i < array.length; i += 3) array.splice(i, 3, ...pitched(array.slice(i, i + 3)));
   for (let i = 0; i < headPolygons.length; i++) headPolygons[i] = headPolygons[i].map((p) => pitched(p));
   for (const lk of locks) for (const key of ['root', 'control', 'tip']) lk[key] = pitched(lk[key]);
   for (const lk of locks) if (lk.line) lk.line = lk.line.map((p) => pitched(p));   // (a coated lock's centre line, pitched with it)
-  return { headPolygons, parts, cage, guides, locks, ...(options.sideburnPatch ? { burns } : {}), recipe: structuredClone(r), neck: { start: neckStart, end: neckEnd }, ears: { start: earsStart, end: neckStart }, cap: { start: capStart, end: capEnd }, pitch, pivot, ...(ND ? { nose: { box: ND.box, width: ND.width, keep: ND.keep, floorY: STUDIO.reduce((m, Y, i) => (i % 2 ? m : Math.min(m, pitched([0, Y, STUDIO[i + 1]])[1])), Infinity) } } : {}) };
+  return { headPolygons, parts, cage, guides, locks, ...(options.sideburnPatch ? { burns } : {}), recipe: structuredClone(r), neck: { start: neckStart, end: neckEnd }, ears: { start: earsStart, end: neckStart }, cap: { start: capStart, end: capEnd }, pitch, pivot, ...(registrationFront !== undefined ? { registrationFront } : {}), ...(ND ? { nose: { box: ND.box, width: ND.width, keep: ND.keep, floorY: STUDIO.reduce((m, Y, i) => (i % 2 ? m : Math.min(m, pitched([0, Y, STUDIO[i + 1]])[1])), Infinity) } } : {}) };
 }
 
 /** The SCULPT's neutral values (buildAnime's own units): a word equal to its neutral is dropped before the build, so an
@@ -1152,11 +1168,24 @@ export const JAW_LINE = Object.freeze({ seam: [[-1.02, -0.43], [-0.90, -0.30], [
  * (`fillet`). Its face is drawn with a row halfway in each gap wider than `rowGap` within `rows` (between the eyes' and
  * the mouth's openings), so the tip and its underside are rows, not one edge */
 export const PYRAMID = Object.freeze({ bridge: 0.02, tip: 0.38, lift: 0.035, curve: 1.7, root: 0.06, under: 0.11, rootWidth: 0.06, tipWidth: 0.1, nasion: 0.015, nasionUp: 0.12, nasionDown: 0.1, nasionWidth: 0.1, rootUpFlat: 0.2, rootBridge: 0.76, rows: [-0.4, -0.22], rowGap: 0.04 });
+// Local profiles use the same rows and lateral falloff as the pyramid.
+const NOSE_MARKS = {
+  button: [[-0.38, 0.01], [0.38, 0.01], [0, -0.009]],
+  wedge: [[-0.92, 0.017], [0.85, 0.012], [0, -0.026]],
+  blade: [[0, 0.105], [-0.42, 0.013], [-0.13, 0.002], [-0.42, 0.013], [0.32, -0.012], [-0.13, 0.002]],
+  roman: [[-1.12, 0.019], [1.12, 0.019], [0.06, -0.017]],
+};
+const NOSE_PROFILES = {
+  button: { ...PYRAMID, tip: 0.32, lift: 0.048, curve: 2.25, under: 0.125, tipWidth: 0.105 },
+  wedge: { ...PYRAMID, tip: 0.338, curve: 1.4, under: 0.132, tipWidth: 0.108 },
+  blade: { ...PYRAMID, tip: 0.42, curve: 1.26, lift: 0.029, tipWidth: 0.078 },
+  roman: { ...PYRAMID, tip: 0.33, curve: 1, lift: 0.023, under: 0.13, tipWidth: 0.115 },
+};
 function pyramidNose(N, x, y, rootY) {
   // (`N.rootUp`, sculpt `bridgeRoot`: the root raised toward the brow, so the bridge starts between the brows and runs
   // nearly straight from there to the tip; its dip shallower and its bridge higher by as much)
   rootY += N.rootUp ?? 0;
-  const P = PYRAMID, up = clamp((N.rootUp ?? 0) / P.rootUpFlat), B0 = N.dorsum * P.bridge * (1 + P.rootBridge * up), T = N.tip * P.tip, yt = N.pronasale + (P.lift ?? 0), cv = P.curve ?? 1, nasion = P.nasion * (1 - up);
+  const P = NOSE_PROFILES[N.profile] ?? PYRAMID, up = clamp((N.rootUp ?? 0) / P.rootUpFlat), B0 = N.dorsum * P.bridge * (1 + P.rootBridge * up), T = N.tip * P.tip, yt = N.pronasale + (P.lift ?? 0), cv = P.curve ?? 1, nasion = P.nasion * (1 - up);
   let proj, hw;
   if (y >= rootY) { proj = B0 * fillet(1 - (y - rootY) / P.root); hw = P.rootWidth; }
   else if (y >= yt) { const s = (rootY - y) / (rootY - yt); proj = B0 + (T - B0) * (cv === 1 ? s : dmath.pow(s, cv)); hw = P.rootWidth + (P.tipWidth - P.rootWidth) * s; }

@@ -4,7 +4,7 @@
  * The words are ratio-controls (ratio-controls.js): ratios about 1 = the design base's GRAPHIC BASE, composed by
  * product; OFFSETS about 0 (positions in fractions of the head height H, crown to chin; angles in degrees), composed by
  * sum; three shape words beside them (`fissureShape` round | almond | rect | tri, `browShape` block | taper, `noseShape`
- * round | pyramid; last wins).
+ * round | pyramid | button | wedge | blade | roman, last wins).
  * Every word is a standard anatomy or art term: the eye level, the nose tip (pronasale) and the start of the nasal dorsum,
  * the lip line (stomion) and the mouth width, the ear's level, the palpebral fissure's height and shape, the lateral canthus set back along
  * the globe, the upper-lid band's weight, tail, angle and flick and how far it covers the iris, the iris size and oval,
@@ -118,7 +118,7 @@ export const ANIME_SCULPT_KEYS = ANIME_SCULPT.KEYS;
 /** the shape words ride beside the ratios (last wins) */
 /** the nose's form: `round` the graphic base's (a ridge and a tip as soft bumps), `pyramid` a ridge between two flat
  * side planes, the bridge raised from its root and the tip pointing out over an underside cut back to the lip */
-export const NOSE_SHAPES = Object.freeze(['round', 'pyramid']);
+export const NOSE_SHAPES = Object.freeze(['round', 'pyramid', 'button', 'wedge', 'blade', 'roman']);
 export const SCULPT_SHAPE_KEYS = Object.freeze({ fissureShape: Object.freeze(Object.keys(FISSURE_SHAPES)), browShape: BROW_SHAPES, noseShape: NOSE_SHAPES, finish: Object.freeze(['classic', 'modern', 'modern-soft']) });
 
 /** Error strings (empty = valid): `false` (the studio's face), `true` (the graphic base), a move, an object of words and
@@ -178,12 +178,15 @@ export function sculptBuild(pole, resolved) {
   out.eyeLevel = r6(B.eyeLevel + h(R.eyeLevel)); out.stomion = r6(B.stomion + h(R.stomion)); out.mouthWidth = r6(B.mouthWidth * R.mouthWidth);
   out.nose = { ...B.nose, pronasale: r6(B.nose.pronasale + h(R.pronasale)), dorsumStart: r6(B.nose.dorsumStart + h(R.dorsumStart)), tip: r6(B.nose.tip * R.tipProjection), dorsum: r6(B.nose.dorsum * R.dorsumProjection) };
   // (the pyramid nose: its form named on the build's nose; the round one, the base's, adds nothing)
-  if (R.noseShape === 'pyramid') out.nose.shape = 'pyramid';
+  if (R.noseShape && R.noseShape !== 'round') {
+    out.nose.shape = 'pyramid';
+    if (R.noseShape !== 'pyramid') out.nose.profile = R.noseShape;
+  }
   // (the pyramid's root raised toward the brow, an offset of H; absent at 0)
-  if (R.noseShape === 'pyramid' && R.bridgeRoot > 0) out.nose.rootUp = r6(h(R.bridgeRoot));
+  if (out.nose.shape === 'pyramid' && R.bridgeRoot > 0) out.nose.rootUp = r6(h(R.bridgeRoot));
   // (the pyramid nose draws no line: its shade side's plane carries what the line drew on the round one)
   // (`noseLine` its length up the nose, `noseWeight` its stroke's width: the shade under and beside the tip read firmer)
-  if (R.noseLine > 0 && R.noseShape !== 'pyramid') out.noseLine = { ...B.noseLine, top: r6(B.noseLine.top * R.noseLine), ...(R.noseWeight !== 1 ? { width: r6(B.noseLine.width * R.noseWeight) } : {}) }; else delete out.noseLine;
+  if (R.noseLine > 0 && out.nose.shape !== 'pyramid') out.noseLine = { ...B.noseLine, top: r6(B.noseLine.top * R.noseLine), ...(R.noseWeight !== 1 ? { width: r6(B.noseLine.width * R.noseWeight) } : {}) }; else delete out.noseLine;
   const shape = FISSURE_SHAPES[R.fissureShape ?? B.fissureShape]; delete out.fissureShape;
   out.fissure = { ...B.fissure, ...structuredClone(shape), h: r6((B.fissure.h ?? 1) * R.fissureHeight) };
   if (shape?.upper?.wall) out.lidTailTaper = 1.45;
