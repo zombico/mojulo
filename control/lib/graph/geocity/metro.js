@@ -166,6 +166,8 @@
  *
  * Metres throughout. Anything off the card is refused by name; nothing here rolls a die.
  */
+import { readStreetDetail } from '../city/street-detail.js';
+import { readStreetSigns } from '../city/street-signs.js';
 import { WALKIN_USES } from './walkins.js';
 import { readExhibits } from '../era/exhibits.js';
 import { readEnter } from '../retail/store-enter.js';
@@ -544,9 +546,9 @@ export const EVOKE_IDS = Object.freeze(Object.keys(EVOKES));
 export const PLAY = Object.freeze({ real: null, game: Object.freeze({ pitch: 0.6, depth: 0.8 }) });
 export const DEFAULT_METRO = 'lakeshore';
 // what a recipe may say beside its metro: each a card's setting laid over the card's
-const KEYS = Object.freeze(['metro', 'extent', 'water', 'core', 'fall', 'hills', 'shore', 'heights', 'green', 'streets', 'segments', 'lively', 'civic', 'alleys', 'lamps', 'crowd', 'people', 'mix', 'industry', 'highways', 'waterfront', 'roads', 'grammar', 'outskirts', 'machi', 'estate', 'village', 'frontage', 'supertall', 'skybridge', 'landmarks', 'evoke', 'at', 'along', 'round', 'play', 'geotowns', 'under', 'subway', 'profile', 'slope', 'grades', 'shops', 'dump', 'dock', 'museum', 'office', 'cityhall', 'enter', 'beat', 'start', 'grass', 'junctions', 'ramps', 'suburbs']);
+const KEYS = Object.freeze(['metro', 'extent', 'water', 'core', 'fall', 'hills', 'shore', 'heights', 'green', 'streets', 'segments', 'lively', 'civic', 'alleys', 'lamps', 'crowd', 'people', 'mix', 'industry', 'highways', 'waterfront', 'roads', 'grammar', 'outskirts', 'machi', 'estate', 'village', 'frontage', 'supertall', 'skybridge', 'landmarks', 'evoke', 'at', 'along', 'round', 'play', 'geotowns', 'under', 'subway', 'profile', 'slope', 'grades', 'shops', 'dump', 'dock', 'museum', 'office', 'cityhall', 'enter', 'beat', 'start', 'grass', 'junctions', 'ramps', 'suburbs', 'streetDetail', 'streetSigns']);
 // (how the recipe is told, and what it composes, not a setting of its metro)
-const TOLD = Object.freeze(['evoke', 'at', 'along', 'round', 'play', 'geotowns', 'under', 'subway', 'profile', 'slope', 'shops', 'dump', 'dock', 'museum', 'office', 'cityhall', 'enter', 'beat', 'start', 'junctions', 'ramps', 'suburbs']);
+const TOLD = Object.freeze(['evoke', 'at', 'along', 'round', 'play', 'geotowns', 'under', 'subway', 'profile', 'slope', 'shops', 'dump', 'dock', 'museum', 'office', 'cityhall', 'enter', 'beat', 'start', 'junctions', 'ramps', 'suburbs', 'streetDetail', 'streetSigns']);
 // a subway line under an evocation's street (geocity/subway.js): its settings
 const SUBWAY_KEYS = Object.freeze(['along', 'stations', 'plan', 'line', 'depth', 'gap', 'tunnels', 'elevation']);
 const CITY_ELEVATIONS = Object.freeze(['deep', 'elevated']);
@@ -579,7 +581,7 @@ function readMetro(v) {
 export function readGeocity(spec = {}) {
   if (!isObj(spec)) no(`geocity is { ${KEYS.map((k) => `${k}?`).join(', ')} }`);
   for (const k of Object.keys(spec)) if (!KEYS.includes(k)) no(`'${k}' is not a setting of a geocity (${KEYS.join(', ')})`);
-  const M = readMetro(spec.metro);
+  const M = readMetro(spec.metro), streetDetail = readStreetDetail(spec.streetDetail), streetSigns = readStreetSigns(spec.streetSigns);
   // a recipe's own settings over its metro's (an object merged all the way down)
   for (const k of KEYS.slice(1)) if (spec[k] !== undefined && !TOLD.includes(k)) M[k] = merge(M[k], spec[k]);
   const evoke = spec.evoke ?? 'metro';
@@ -833,5 +835,5 @@ export function readGeocity(spec = {}) {
   if (spec.start !== undefined && spec.start !== 'far') no("start is 'far': the hero set down at one end of the district's widest stretch between two shops");
   // (its GRASS, read by the page's land, worlds/world-scene.js: false, none grown; unsaid, grown)
   if (spec.grass !== undefined && spec.grass !== false) no('grass is false: its soft ground grows no grass (unsaid, it does)');
-  return { metro: M, grammar, pattern, hills, evoke, play, geotowns, ...(under ? { under } : {}), ...(shops ? { shops } : {}), ...(spec.dump === true ? { dump: true } : {}), ...(spec.beat > 0 ? { beat: spec.beat } : {}), ...(spec.dock === true ? { dock: true } : {}), ...(museum ? { museum } : {}), ...(office ? { office } : {}), ...(cityhall ? { cityhall } : {}), ...(enter?.length ? { enter: [...enter] } : {}), ...(subway ? { subway } : {}), ...(spec.at !== undefined ? { at: spec.at } : {}), ...(spec.round > 1 ? { round: spec.round } : {}), ...(spec.junctions ? { junctions: spec.junctions } : {}), ...(spec.ramps ? { ramps: spec.ramps } : {}), ...(spec.suburbs ? { suburbs: spec.suburbs } : {}), ...(spec.along !== undefined ? { along: spec.along } : {}), ...(profile ? { profile } : {}), ...(slope ? { slope } : {}) };
+  return { metro: M, grammar, pattern, hills, evoke, play, geotowns, ...(under ? { under } : {}), ...(shops ? { shops } : {}), ...(spec.dump === true ? { dump: true } : {}), ...(spec.beat > 0 ? { beat: spec.beat } : {}), ...(spec.dock === true ? { dock: true } : {}), ...(museum ? { museum } : {}), ...(office ? { office } : {}), ...(cityhall ? { cityhall } : {}), ...(enter?.length ? { enter: [...enter] } : {}), ...(subway ? { subway } : {}), ...(spec.at !== undefined ? { at: spec.at } : {}), ...(spec.round > 1 ? { round: spec.round } : {}), ...(spec.junctions ? { junctions: spec.junctions } : {}), ...(spec.ramps ? { ramps: spec.ramps } : {}), ...(spec.suburbs ? { suburbs: spec.suburbs } : {}), ...(spec.along !== undefined ? { along: spec.along } : {}), ...(profile ? { profile } : {}), ...(slope ? { slope } : {}), ...(streetDetail ? { streetDetail } : {}), ...(streetSigns ? { streetSigns } : {}) };
 }

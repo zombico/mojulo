@@ -26,7 +26,7 @@
  *
  * Pure; no dice.
  */
-import { roundStreetKit, roundKitFaces, isRoundKitShape } from '../city/round-kit.js';
+import { polishStreetKit, roundStreetKit, roundKitFaces, isRoundKitShape } from '../city/round-kit.js';
 import { litFactor, scaleHex } from '../polygonizer/vexar.js';
 import { streetcarTrack } from '../city/roads.js';
 import { CITY_METERS_PER_UNIT } from '../city/fractal-city.js';
@@ -46,20 +46,24 @@ function boxFaces(b, L) {
   ];
 }
 /** A piece's boxes made round by the metro's kit and realized. */
-const realize = (boxes, L) => roundStreetKit(boxes, { profile: 'metro' }).flatMap((b) => (isRoundKitShape(b.shape) ? roundKitFaces(b, L) : boxFaces(b, L)));
+const realize = (boxes, L, polish = false) => {
+  const rounded = roundStreetKit(boxes, { profile: 'metro' });
+  const kit = polish ? polishStreetKit(rounded, { at: [0, 0], radius: 10, polish: true }, 'metro') : rounded;
+  return kit.flatMap(b => isRoundKitShape(b.shape) ? roundKitFaces(b, L) : boxFaces(b, L));
+};
 /** A box about a foot, its reach `a` metres along (dx, dy) from it, `w` across, z0…z1. */
 const reach = (kind, dx, dy, a0, a1, w, z0, z1, tint) => (dx ? { kind, x: Math.min(dx * a0, dx * a1), w: Math.abs(a1 - a0), y: -w / 2, d: w, z0, z1, tint } : { kind, y: Math.min(dy * a0, dy * a1), d: Math.abs(a1 - a0), x: -w / 2, w, z0, z1, tint });
 
 /** The kerb lamp (fractal-city.js kerbLamp at the metro's scale): a standard, its arm, its head over the road. */
-function lamp([dx, dy], L) {
+function lamp([dx, dy], L, polish = false) {
   return realize([
     { kind: 'street-lamp', x: -0.045 * U, y: -0.045 * U, w: 0.09 * U, d: 0.09 * U, z0: 0, z1: 2.35 * U, tint: '#555b62' },
     reach('street-lamp', dx, dy, 0, 0.46 * U, 0.07 * U, 2.18 * U, 2.26 * U, '#555b62'),
     reach('street-lamp', dx, dy, 0.37 * U, 0.55 * U, 0.16 * U, 2.06 * U, 2.22 * U, '#f0d982'),
-  ], L);
+  ], L, polish);
 }
 /** A signal (intersectionDoodads at the metro's scale): its pole, a mast arm over the lanes, a housing and three lenses. */
-function signal([dx, dy], L) {
+function signal([dx, dy], L, polish = false) {
   const top = 6.2, arm = 5.5;
   return realize([
     { kind: 'street-signal', x: -0.16, y: -0.16, w: 0.32, d: 0.32, z0: 0, z1: top, tint: '#3a3d42' },
@@ -67,7 +71,7 @@ function signal([dx, dy], L) {
     reach('tram-bracket', dx, dy, 0, arm, 0.16, top - 0.5, top - 0.32, '#3a3d42'),
     reach('street-signal', dx, dy, arm - 0.5, arm, 0.45, top - 1.55, top - 0.3, '#26282b'),
     ...['#e0463a', '#e3b13a', '#46c06a'].map((c, i) => ({ ...reach('street-signal', dx, dy, arm - 0.44, arm - 0.06, 0.3, top - 0.7 - i * 0.38, top - 0.42 - i * 0.38, c) })),
-  ], L);
+  ], L, polish);
 }
 /** A street-name sign at a corner: its galvanized post and its blade. */
 const sign = (L) => realize([
@@ -277,6 +281,12 @@ function railPiece(gauge, L) {
 }
 /** A flat piece along +x, `len` long, `w` across at offset `off`, at z 0. */
 const flat = (len, w, off, fill, L) => [quad([[0, off - w / 2, 0], [len, off - w / 2, 0], [len, off + w / 2, 0], [0, off + w / 2, 0]], [0, 0, 1], fill, L)];
+
+// Baked orientations, exactly like the stock kit: no randomized post or light position.
+export function polishedKitTemplates(L) {
+  const four = (make) => Object.fromEntries(Object.entries(FACE).map(([k, v]) => [k, make(v, L, true)]));
+  return { lamp: four(lamp), signal: four(signal) };
+}
 
 export function kitTemplates(L, { gauge = 1.495, poleReach = 4 } = {}) {
   const four = (f) => Object.fromEntries(Object.entries(FACE).map(([k, v]) => [k, f(v)]));

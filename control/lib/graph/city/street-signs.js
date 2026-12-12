@@ -72,8 +72,8 @@ export function fractalSignCrossings(grounds, ribbons, scale, boxes, metro) {
   });
 }
 
-function labels(crossings, axis, seed, mode) {
-  const lines = [...new Set(crossings.map(c => c[axis]))].sort(ordered);
+export function streetGridNames(coordinates, axis, seed, mode) {
+  const lines = [...new Set(coordinates)].sort(ordered);
   const suffix = axis === 'x' ? 'AVE' : 'ST';
   // A seeded rotation gives each grid its own vocabulary without consuming city dice.
   const offset = ((Math.imul((seed ?? 1) | 0, 2654435761) + (axis === 'x' ? 7 : 0)) >>> 0) % STEMS.length;
@@ -84,7 +84,7 @@ function labels(crossings, axis, seed, mode) {
 /** Positions and clearance are in the calling plan's units. m converts metres into those units. */
 export function placeStreetSigns(crossings, spec, { seed, m = 1, boxes = [], support, crop } = {}) {
   if (!spec) return [];
-  const namedX = labels(crossings, 'x', seed, spec.mode), namedY = labels(crossings, 'y', seed, spec.mode);
+  const namedX = streetGridNames(crossings.map(c => c.x), 'x', seed, spec.mode), namedY = streetGridNames(crossings.map(c => c.y), 'y', seed, spec.mode);
   const solid = boxes.filter(b => b.z0 < 2.9 * m && b.z1 > 0.03 * m).map(b => ({ ...bounds(b), box: b }));
   const near = crossings.map(c => ({ c, d: Math.hypot(c.x - spec.at[0], c.y - spec.at[1]) }))
     .filter(({ d }) => d <= spec.radius).sort((a, b) => a.d - b.d || a.c.x - b.c.x || a.c.y - b.c.y);

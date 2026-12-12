@@ -65,8 +65,9 @@ import { lowerAssemblerFaces } from '../worlds/workbench-assembler.js';
 import { nightFaces } from '../city/plan/night.js';
 import { ORGANIC_SHAPES } from '../city/plan/organic.js';
 import { assembleBoxCityScene } from '../scene/scene-css3d.js';
-import { kitTemplates } from './kit.js';
-import { frontageTemplates, frontsOf, wallsOf, shopBays, shopRise, entriesOf, FRONTAGE, FACINGS } from './frontage.js';
+import { kitTemplates, polishedKitTemplates } from './kit.js';
+import { labelGeoSigns, selectGeoPolish, splitGeoRepeat } from './street-detail.js';
+import { frontageTemplates, polishedFrontTemplate, frontsOf, wallsOf, shopBays, shopRise, entriesOf, FRONTAGE, FACINGS } from './frontage.js';
 import { SLOT, slotOf, storeSlot, tenantOf } from '../retail/store-slot.js';
 import { parkCar, carRepeats, carModel } from '../geotown/cars.js';
 import { fleetOf, pickOf, YARDS } from './fleets.js';
@@ -447,11 +448,17 @@ export function assembleGeocityScene(m, ctx = {}) {
   };
   // the street's kit stamped where it stands: each template's transforms, drawn near the camera only
   const KIT = kitTemplates(LIGHT, { gauge: d.metro.roads.streetcar.gauge }), stamps = new Map();
+  const signRoads = d.spec.streetSigns ? new Map() : null;
   // THE FRONTAGE (frontage.js): each building's walls as the street sees them, recorded as it is laid (its boxes, its
   // storeys, its use, the walls inside it), dressed once the cameras say which are near a person's eye
   const fronts = [], frontOf = (b, q, z0, storeys, floorH, use, { skip = [], only = null, ground = false, house = null, open = null, signs = null, sinks = null } = {}) => { if (storeys >= 1) fronts.push({ b, q, z0, storeys: Math.round(storeys), floorH, use, skip, only, ground, house, ...(open ? { open, signs, ...(sinks ? { sinks } : {}) } : {}) }); };
   // (`slope`, [dz/dx, dz/dy]: a flat piece laid on the road's own slope, never level across it: its paint, its rails)
-  const stamp = (key, pos, rotZ, scale = null, slope = null) => { if (!stamps.has(key)) stamps.set(key, []); stamps.get(key).push({ pos: P3(pos), ...(rotZ ? { rotZ: r5(rotZ) } : {}), ...(scale ? { scale } : {}), ...(slope && (slope[0] || slope[1]) ? { slope: slope.map(r5) } : {}) }); };
+  const stamp = (key, pos, rotZ, scale = null, slope = null) => {
+    const t = { pos: P3(pos), ...(rotZ ? { rotZ: r5(rotZ) } : {}), ...(scale ? { scale } : {}), ...(slope && (slope[0] || slope[1]) ? { slope: slope.map(r5) } : {}) };
+    if (!stamps.has(key)) stamps.set(key, []);
+    stamps.get(key).push(t);
+    return t;
+  };
   const templateOf = (key) => { const [k, f] = key.split(':'); return f ? KIT[k][f] : KIT[k]; };
   // a site's machines (SITE above): the crane drawn within its district's reach of the camera, the machines inside its
   // hoarding near the camera only, like the kit
@@ -1013,7 +1020,8 @@ export function assembleGeocityScene(m, ctx = {}) {
         stamp(`signal:${face}`, [px, py, S(px, py) + KERB], 0);
       }
       const gx = x + a.road / 2 + 1.6, gy = yy + b.road / 2 + 1.6;
-      stamp('sign', [gx, gy, S(gx, gy) + KERB], 0);
+      const sign = stamp('sign', [gx, gy, S(gx, gy) + KERB], 0);
+      if (signRoads) signRoads.set(sign, [x, yy]);
       // a streetcar line's stops, each way past the crossing (its right-of-way's on a platform beside its track)
       for (const l of [a, b]) {
         if (!l.tracks.length) continue;
@@ -3003,6 +3011,10 @@ export function assembleGeocityScene(m, ctx = {}) {
     const ground = { carriage: drawnGround(faces, SETTLE.carriage), walked: drawnGround(faces, SETTLE.walked) };
     const st = settleStamps(stamps, ground), tr = settleTrees(trees, ground.walked);
     counts.settled = { pieces: st.seated, trees: tr.seated, left: st.left + tr.left };
+    if (signRoads) for (const sign of signRoads.keys()) {
+      const drawn = ground.walked.at(...sign.pos, 0.02);
+      if (!drawn || !['geocity:walk', 'geocity:paving', 'geocity:promenade', 'geocity:platform'].includes(drawn.group)) signRoads.delete(sign);
+    }
   }
   // PLAYED, NOTHING STANDS ON A ROAD: what the street stands (a signal, a lamp, a pole, a hydrant, a bin, a bench, a
   // sign) and every tree is kept only off the carriageway: one found over road surface with no other ground under it
@@ -3015,7 +3027,17 @@ export function assembleGeocityScene(m, ctx = {}) {
     for (const [k, list] of stamps) if (STOOD.includes(k.split(':')[0])) stamps.set(k, list.filter((t) => !onRoad(t.pos[0], t.pos[1], t.pos[2])));
     for (const [k, list] of trees) trees.set(k, list.filter((t) => !onRoad(t.x, t.y, t.z0)));
   }
-  const repeats = E?.evoke === 'skyline' ? [] : [...stamps].map(([key, transforms]) => ({ group: `geocity:${key.split(':')[0]}`, template: templateOf(key), transforms, near: NEAR, ...kit }));
+  const closeKit = E?.evoke !== 'skyline' ? selectGeoPolish(stamps, d.spec.streetDetail) : null;
+  const closeFront = E?.evoke !== 'skyline' ? selectGeoPolish(frontStamps, d.spec.streetDetail, true) : null;
+  const named = E?.evoke !== 'skyline' && signRoads
+    ? labelGeoSigns(stamps.get('sign') ?? [], signRoads, d.lines, d.spec.streetSigns, seed, NEAR, kit) : null;
+  const PK = closeKit?.size ? polishedKitTemplates(LIGHT) : null;
+  const repeats = E?.evoke === 'skyline' ? [] : [...stamps].flatMap(([key, list]) => {
+    const [kind, facing] = key.split(':'), transforms = key === 'sign' && named?.named.length ? named.plain : list;
+    const base = { group: `geocity:${kind}`, template: templateOf(key), transforms, near: NEAR, ...kit };
+    return [...(key === 'sign' && named?.named.length && !transforms.length ? [] : splitGeoRepeat(base, closeKit, PK?.[kind]?.[facing])),
+      ...(key === 'sign' ? named?.named ?? [] : [])];
+  });
   if (E?.evoke !== 'skyline') {
     // (the shops' insides, each a template stamped at its doors, within its own ring)
     for (const [key, { template, transforms }] of [...cityStores].sort(([a], [b]) => a.localeCompare(b))) repeats.push({ group: `geocity:store-${key}`, template, transforms, near: ENTER.near, occlude: false, compact: true });
@@ -3071,7 +3093,13 @@ export function assembleGeocityScene(m, ctx = {}) {
     // template is one a facing and never turned, so the sky and the sun by its facing ride its own corners; the sun's
     // shadow is the page's, the hour's map)
     const FT = frontageTemplates(LIGHT, { frames: FRONT_PAINT.frame, ...(formB ? { flat: true, panes: true } : {}) }), frontLit = formB ? formFront() : null;
-    for (const [key, transforms] of [...frontStamps].sort(([a], [b]) => a.localeCompare(b))) { const fg = `geocity:front-${key.split(':')[0]}`; repeats.push({ group: fg, template: frontLit && !key.startsWith('interior-') ? frontLit(FT[key].map((f) => glazed(f, GLAZED, fg))) : FT[key], transforms, near: NEAR, occlude: false, ...kit }); counts.frontPieces = (counts.frontPieces ?? 0) + transforms.length; }
+    for (const [key, transforms] of [...frontStamps].sort(([a], [b]) => a.localeCompare(b))) {
+      const fg = `geocity:front-${key.split(':')[0]}`, bake = (tpl) => frontLit && !key.startsWith('interior-') ? frontLit(tpl.map(f => glazed(f, GLAZED, fg))) : tpl;
+      const better = closeFront?.size && transforms.some(t => closeFront.has(t)) ? polishedFrontTemplate(key, LIGHT, !!formB) : null;
+      repeats.push(...splitGeoRepeat({ group: fg, template: bake(FT[key]), transforms, near: NEAR, occlude: false, ...kit },
+        closeFront, better ? bake(better) : null));
+      counts.frontPieces = (counts.frontPieces ?? 0) + transforms.length;
+    }
   }
   // the street trees grown (vegetation/pool.js): a few variants a species, each at the detail the cameras see it at,
   // their crowns raised over the walk, drawn near the camera only like the kit
@@ -3231,6 +3259,7 @@ export function assembleGeocityScene(m, ctx = {}) {
     geocity: {
       metro: d.metro.id, grammar: G.label, frame: d.frame, land: d.land.range, seat: d.seat, evoke: d.spec.evoke, play: d.spec.play, ...(night ? { night: { ambient: NIGHT_CITY.ambient, moon: NIGHT_CITY.moon, lamps: d.metro.lamps ?? NIGHT_CITY.lamps } } : {}),
       ...(E ? { evoked: { ...(E.at ? { at: E.at } : {}), ...(E.along ? { along: E.along } : {}), detail: E.blocks.length, massing: E.regions.length } } : {}),
+      ...(closeKit || closeFront || named ? { streetDetail: { fixtureStamps: closeKit?.size ?? 0, frontageStamps: closeFront?.size ?? 0, signs: named?.signs ?? [] } } : {}),
       counts: { neighbourhoods: d.regions.length, blocks: Object.values(kinds).reduce((a, n) => a + n, 0), segments: kinds, ...counts, faces: faces.length },
       neighbourhoods: d.regions.map((r) => ({ id: r.id, ring: r.ring, builds: r.builds, ...(r.industrial ? { industrial: true } : {}), storeys: r.storeys.median, blocks: r.blocks.length, park: r.park || !!r.parkRect, ...(r.node ? { node: r.node } : {}), ...(r.beyond.length ? { beyond: r.beyond } : {}) })),
       graph: { nodes: d.graph.nodes.length, edges: d.graph.edges.length, beyond: d.graph.beyond },
