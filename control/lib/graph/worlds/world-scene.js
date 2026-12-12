@@ -684,6 +684,11 @@ export async function resolveWorldScene(sketch, viewOpts = {}) {
     payload.faces = payload.faces.concat(signboardFaces(sketch.manifest.signboards));
   }
 
+  if (kind !== 'workbench' && Array.isArray(payload?.faces) && sketch.manifest.graffiti !== undefined) {
+    const { graffitiFaces } = await import('../graffiti/mesh.js');
+    payload.faces = payload.faces.concat(graffitiFaces(sketch.manifest.graffiti));
+  }
+
   // placed room items by ref (floorplan `rooms[i].items[].ref`): the house plans the footprint
   // and emits a placement record; the ref resolves HERE, where the store is — its bound mesh
   // when it has one, else its own World faces (a solid, a workbench piece, another sketch) —

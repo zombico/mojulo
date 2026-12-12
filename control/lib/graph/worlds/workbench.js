@@ -37,6 +37,7 @@ import { fieldToFaces, validateFields, fieldGrid } from '../polygonizer/field-fa
 import { auditFieldContribution } from '../polygonizer/field-contribution.js';
 import { solidComponentsStable, componentWarnings } from '../polygonizer/solid-components.js';
 import { lowerCuts, validateCuts } from '../polygonizer/workbench-cuts.js';
+import { graffitiFaces } from '../graffiti/mesh.js';
 import { signboardFaces } from '../signboards/compose.js';
 import { expandWorkbenchProgram, hasProgram, MONOMER_KEYS } from './workbench-program.js';
 import { withEquipment, hasEquipment, equipmentReadout } from '../equipment/expand.js';
@@ -170,6 +171,7 @@ export function lowerObjectFaces(manifest, light) {
     ...shells.flatMap((spec, i) => shellToFaces(spec, { light, material: spec.material, index: i })),
     ...frames.flatMap((spec) => frameFaces(spec, light)),
     ...signboardFaces(manifest.signboards),
+    ...graffitiFaces(manifest.graffiti),
   ];
 }
 
@@ -509,9 +511,9 @@ export function planWorkbench(manifest = {}) {
   // a flange with holes IS one part now (parts-booleans.plan.md B1).
   manifest = canonicalizeMonomers(manifest);
   const src = arraysOf(manifest);
-  const signs = manifest.signboards ?? [];
-  if (!src.lathes.length && !src.extrudes.length && !src.sweeps.length && !src.drapes.length && !src.reliefs.length && !src.shells.length && !src.lofts.length && !src.fields.length && !src.frames.length && !signs.length && !programFaces.length && !furniture) {
-    throw new Error('A workbench needs at least one monomer — a non-empty `lathes`, `extrudes`, `sweeps`, `lofts`, `fields`, `drapes`, `reliefs`, `shells`, `signboards` and/or `frames` array (or a `program` that returns them).');
+  const signs = manifest.signboards ?? [], graffiti = manifest.graffiti ?? [];
+  if (!src.lathes.length && !src.extrudes.length && !src.sweeps.length && !src.drapes.length && !src.reliefs.length && !src.shells.length && !src.lofts.length && !src.fields.length && !src.frames.length && !signs.length && !graffiti.length && !programFaces.length && !furniture) {
+    throw new Error('A workbench needs at least one monomer — a non-empty `lathes`, `extrudes`, `sweeps`, `lofts`, `fields`, `drapes`, `reliefs`, `shells`, `signboards`, `graffiti` and/or `frames` array (or a `program` that returns them).');
   }
   const errors = [...validateLathes(src.lathes, []), ...validateExtrudes(src.extrudes, []), ...validateSweeps(src.sweeps, []), ...validateLofts(src.lofts, []), ...validateFields(src.fields, []), ...validateDrapes(src.drapes, []), ...validateReliefs(src.reliefs, []), ...validateShells(src.shells, []), ...validateFrames(src.frames)]; // endpoints are literal {x,y,z}
   // material refs fail LOUDLY at mint (resolveMaterial's fallback would silently steel a typo)
@@ -588,13 +590,14 @@ export function planWorkbench(manifest = {}) {
   ].filter(Boolean);
   // Artwork is deliberately a stack of open surfaces. Measure the finished
   // face group, without interpreting every glyph as an individual solid.
-  if (signs.length) {
-    closureWarnings.push('Signboard graphics are open display surfaces. Use a colour mesh export for the lettering.');
-    signs.forEach((board, index) => {
-      const group = 'signboard:' + (board.id ?? index);
+  for (const [kind,items] of [['signboard',signs], ['graffiti',graffiti]]) {
+    if (!items.length) continue;
+    closureWarnings.push(`${kind} graphics are open display surfaces. Use a colour mesh export for the artwork.`);
+    items.forEach((board, index) => {
+      const group = kind + ':' + (board.id ?? index);
       const b = boundsOf(faces.filter(f => f.group === group));
       const [w,d,h] = b.max.map((v,i) => round1(v-b.min[i]));
-      parts.push({ kind: 'signboard', index, ...(board.id ? { id: board.id } : {}),
+      parts.push({ kind, index, ...(board.id ? { id: board.id } : {}),
         size: { w,d,h }, base: round1(b.min[2]), top: round1(b.max[2]) });
     });
   }
@@ -684,7 +687,7 @@ export function planWorkbench(manifest = {}) {
     closed: closureWarnings.length === 0,
     ...(programReport ? { program_ms: programReport.ms } : {}),
   };
-  return { stats: { monomers: lathes.length + extrudes.length + sweeps.length + lofts.length + fields.length + drapes.length + reliefs.length + shells.length + frames.length + signs.length, ...(signs.length ? { signboards: signs.length } : {}), lathes: lathes.length, extrudes: extrudes.length, sweeps: sweeps.length, ...(lofts.length ? { lofts: lofts.length } : {}), ...(fields.length ? { fields: fields.length } : {}), ...(frames.length ? { frames: frameReports } : {}), drapes: drapes.length, reliefs: reliefs.length, shells: shells.length, faces: faces.length, units, size, parts, ...(cuts.length ? { cuts } : {}), ...(contribution.length ? { contribution } : {}), ...(components ? { components } : {}), ...(programReport ? { program: programReport } : {}), ...(equipment ? { equipment } : {}), ...(furniture ? { furniture } : {}), ledger, ...(warnings.length ? { warnings } : {}) } };
+  return { stats: { monomers: lathes.length + extrudes.length + sweeps.length + lofts.length + fields.length + drapes.length + reliefs.length + shells.length + frames.length + signs.length + graffiti.length, ...(graffiti.length ? { graffiti: graffiti.length } : {}), ...(signs.length ? { signboards: signs.length } : {}), lathes: lathes.length, extrudes: extrudes.length, sweeps: sweeps.length, ...(lofts.length ? { lofts: lofts.length } : {}), ...(fields.length ? { fields: fields.length } : {}), ...(frames.length ? { frames: frameReports } : {}), drapes: drapes.length, reliefs: reliefs.length, shells: shells.length, faces: faces.length, units, size, parts, ...(cuts.length ? { cuts } : {}), ...(contribution.length ? { contribution } : {}), ...(components ? { components } : {}), ...(programReport ? { program: programReport } : {}), ...(equipment ? { equipment } : {}), ...(furniture ? { furniture } : {}), ledger, ...(warnings.length ? { warnings } : {}) } };
 }
 
 export { WORKBENCH_LIGHT };

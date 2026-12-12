@@ -1,0 +1,9 @@
+{
+  "kind":"workbench",
+  "units":"m",
+  "graffiti":[
+    {"id":"crew","text":"MOJO","style":"bubble","seed":4,"width":4,"at":[0,0,4.9]},
+    {"id":"express","text":"METRO","style":"piece","seed":17,"crown":false,"width":4.9,"at":[0,0,2.65]},
+    {"id":"night","text":"AFTER 8","style":"tag","seed":8,"width":4.5,"at":[0,0,0]}
+  ]
+}

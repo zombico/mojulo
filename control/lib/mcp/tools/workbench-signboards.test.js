@@ -25,3 +25,17 @@ describe('physical signs in the studio', () => {
     expect(payload.faces.some(f => f.group === 'signboard:0')).toBe(true);
   });
 });
+
+it('mints a standalone graffiti recipe and composes it alongside a shop sign', async () => {
+  const graffiti = [{ id:'echo', style:'tag', text:'Echo', width:5 }];
+  const { ref, stats } = mintWorkbench({ title:'Studio tag', graffiti });
+  expect(stats.parts[0]).toMatchObject({kind:'graffiti',id:'echo'});
+  expect(stats.ledger.closed).toBe(false);
+  const stored = SketchRepository.getByRef(ref);
+  expect(stored.manifest.graffiti).toEqual(graffiti);
+  const {payload} = await resolveWorldScene(stored);
+  expect(payload.faces.some(f=>f.group==='graffiti:echo')).toBe(true);
+  const shop = await resolveWorldScene({manifest:{kind:'restaurant',seed:1,graffiti,signboards:[{text:'OPEN'}]}});
+  const groups = new Set(shop.payload.faces.map(f=>f.group));
+  expect(groups.has('graffiti:echo') && groups.has('signboard:0')).toBe(true);
+});
