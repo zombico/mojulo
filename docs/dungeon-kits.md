@@ -101,3 +101,31 @@ or where a door lands. Other rooms and other walls stay on the stock grammar.
 This is opt-in; it does not combine with the same room's authored banners,
 piers, great window or pit, or with stage-wide uniform rhythm. It does not apply
 to the organic chamber-and-tunnel dungeon builder.
+
+### Burial-wall asset
+
+For a burial feature with a stronger silhouette, opt into a replaceable,
+three-bay architectural module rather than the default single niche:
+
+```js
+plot: {
+  hall: { walls: { direction: {
+    side: 'west', feature: 'burial', asset: 'burial-wall', depth: 0.86
+  } } }
+}
+```
+
+The two lower blind arches, stratified central opening, upper blind arches,
+string course, masonry trim and internal memorial are one assembly. The centre
+recess is 0.86 m deep by default (0.70–1.02 m), while the lower flanks are
+0.14 m deep. The quiet ashlar replaces the wall skin under the three bays
+instead of layering over peeling plaster. The centre has its own supported
+candle; the assembly omits auto-seated wall torches on its face. Other
+torches keep the stage's existing light plot.
+
+It needs **three consecutive clear spans** (each at least 3 m and at least
+5.45 m of vertical room) on an outside wall with nothing behind the deep
+recess. It refuses a shared wall rather than cutting into a neighbouring
+room. The stage's door spans, floor, vault, spawn and colliders are unchanged.
+The recess is a memorial wall, not a passage. The geometry builder is
+`era/burial-wall.js`; it takes a wall frame and four existing bay lines.

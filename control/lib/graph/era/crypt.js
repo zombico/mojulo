@@ -12,6 +12,7 @@ import { P, r5, box, card as cardRaw, hexRgb, lathe } from './geom.js';
 import { blendsByCause } from './nave.js';
 import { cornerThings, skull, obox } from './props.js';
 import { tileFamilyOf } from './tile-specs.js';
+import { buildBurialWall, burialContains, externalWallSpace } from './burial-wall.js';
 import { carveFaces } from './carve.js';
 import { directBays, featureRecess, isDirectedSide, tideStain } from './dungeon-bays.js';
 import { wallOrder } from './wall-rhythm.js';
@@ -361,7 +362,7 @@ export function wallShield(out, F, um, cz, stone, gold) {
   crescentOn(out, F, um, cz + 0.05, 0.34, d + 0.05, gold, 0.3);
 }
 
-export function cryptNiches(plan, pilasters, accent, anchors = null, holes = null, featureCandles = [], wetWalls = []) {
+export function cryptNiches(plan, pilasters, accent, anchors = null, holes = null, featureCandles = [], wetWalls = [], burialWalls = []) {
   const N = plan.kit.dress.niches, pw = plan.kit.pilaster.w, out = [];
   const trimT = plan.kit.tiles.trim, trim = { key: trimT.family ? `${trimT.family}-a` : trimT.key, scale: trimT.scale, tint: plan.kit.tint.trim, group: 'stage:motif' };
   const back = { key: null, scale: 1, tint: N.dark, group: 'stage:niche' };
@@ -395,6 +396,24 @@ export function cryptNiches(plan, pilasters, accent, anchors = null, holes = nul
     });
     // The two opposing recesses must leave a solid web of masonry.
     const depthLimit = (plan.kit.wall - 0.06) / (sharesCut ? 2 : 1);
+    let relief = null, trio = -1;
+    if (directed && want.asset === 'burial-wall') {
+      trio = [...roles].find(([, role]) => role === 'feature')[0] - 1;
+      const piers = w.ps.slice(Math.max(0, trio), trio + 4);
+      const fail = (what) => { throw new Error(`stage: plot.${w.room}.walls.direction burial-wall ${what}`); };
+      if (trio < 0 || piers.length !== 4 || ![trio, trio + 1, trio + 2].every(bare)) fail('needs three consecutive clear bays');
+      const lines = piers.map((p) => p.u);
+      if (doorIn(plan, w.F, lines[0] - 0.26, lines[3] + 0.26)) fail('needs clear margins at its ends');
+      if (!externalWallSpace(w.F, [lines[0], lines[3]], plan, w.room)) fail('needs an external wall with room behind it');
+      relief = buildBurialWall(w.F, lines, Math.min(...piers.map((p) => p.top)), { archDepth: want.depth ?? 0.86 });
+      if (!relief || !holes) fail('does not fit the host wall');
+      burialWalls.push(relief);
+      holes.push(relief.cut);
+      out.push(...relief.faces);
+      featureCandles.push({ at: relief.lightAt, asset: true });
+      if (anchors) anchors.push({ id: `burial-wall:${w.room}:${want.side}`, kind: 'wall-asset', asset: 'burial-wall',
+        room: w.room, side: want.side, N: P(w.F.N), at: relief.at, depth: relief.archDepth, width: relief.width, height: relief.height });
+    }
     // (a hall's long walls in rhythm, its plot's `walls.piers`: WALL_PIERS above; its piers laid here, its bays below)
     const RP0 = plan.plot && plan.plot[w.room], RW0 = RP0 && RP0.walls, Pr = RW0 && RW0.piers ? { ...WALL_PIERS, ...(RW0.piers === true ? {} : RW0.piers) } : null;
     let bayKind = null;
@@ -430,7 +449,8 @@ export function cryptNiches(plan, pilasters, accent, anchors = null, holes = nul
       // course an upper register derived from the lower: one large blind arch a bay, shallow, where the niches below
       // are deep; a full bay's springs from an impost, a lesser bay's is the arch alone
       const St = plan.kit.storeys, zs = St ? plan.kit.plinth.h + (a.top - plan.kit.plinth.h) * St.at : Infinity;
-      if (St) {
+      const onAsset = relief && i >= trio && i <= trio + 2;
+      if (St && !onAsset) {
         const bu0 = a.u + pw / 2, bu1 = b.u - pw / 2, Sc = St.string, Ar = St.arch;
         wallBox(out, w.F, bu0, bu1, zs, zs + Sc.h, Sc.out, trim, 0.5, true);
         const aw = Ar ? (bu1 - bu0) * Ar.share : 0, au0 = um - aw / 2, au1 = um + aw / 2, zj = Ar ? zs + Sc.h + Ar.rise : 0, zt = Ar ? a.top - Ar.under - aw / 2 : 0;
@@ -445,7 +465,12 @@ export function cryptNiches(plan, pilasters, accent, anchors = null, holes = nul
       if (role) {
         // Preserve the stock urn draw indices in later, unmanaged walls.
         if (!(accent && w.room === accent.room && w.F === accent.F)) n += kind === 'A' ? tiers0 : Math.max(0, tiers0 - (N.rhythm.less ?? 1));
-        if (role === 'feature') {
+        if (onAsset) {
+          if (role === 'feature') found.add(w.room);
+          if (anchors) anchors.push({ id: `wall-bay:${w.room}:${want.side}:${i}`, kind: 'wall-bay', room: w.room, side: want.side,
+            role, ...(role === 'feature' ? { feature: want.feature, asset: want.asset, depth: relief.archDepth } : {}),
+            N: P(w.F.N), at: role === 'feature' ? relief.at : P(at(w.F, um, 0, z0)) });
+        } else if (role === 'feature') {
           const R = featureRecess(out, holes, w.F, [u0, u1], plan.kit.plinth.h, Math.min(zs, a.top), depthLimit, want, trim);
           if (!R) continue;
           found.add(w.room);
@@ -691,15 +716,25 @@ export function cryptDress(plan, geom) {
     { id: 'set-piece-lid', kind: 'part', of: 'set-piece', name: 'lid', room: tomb.room, at: tomb.at, solid: true },
     ...(accent ? [{ id: 'accent-wall', kind: 'accent-wall', room: accent.room, at: P(at(accent.F, accent.F.len / 2, 0, 0)), N: P(accent.F.N), length: r5(accent.F.len), ...(D.accent.skulls ? { form: 'ossuary' } : {}) }] : []),
   ];
-  const holes = [], featureCandles = [], wetWalls = [];
-  const niches = cryptNiches(plan, pil, accent, anchors, holes, featureCandles, wetWalls);
-  const ledges = cryptCandles(plan, featureCandles);
+  const holes = [], featureCandles = [], wetWalls = [], burialWalls = [];
+  const niches = cryptNiches(plan, pil, accent, anchors, holes, featureCandles, wetWalls, burialWalls);
+  const ledges = cryptCandles(plan, featureCandles.filter((p) => !p.asset));
+  for (const { at } of featureCandles.filter((p) => p.asset)) {
+    const C = { ...D.candles, color: '#ffcb8d', h: [0.18, 0.24], intensity: 2.15, radius: 6.2 };
+    const lamp = cryptCandles({ ...plan, kit: { ...plan.kit, dress: { ...D, candles: C } } }, [at]);
+    ledges.faces.push(...lamp.faces.map((f) => ({ ...f, group: 'stage:burial-candle' })));
+    ledges.lights.push(...lamp.lights);
+  }
+  const covers = (p, depth) => burialWalls.some((R) => burialContains(R, p, depth));
+  const replace = (faces) => burialWalls.length ? faces.filter((f) =>
+    !['stage:pillar', 'stage:pilaster', 'stage:plinth', 'stage:trim'].includes(f.group) || !f.corners.every((p) => covers(p))) : faces;
   const above = cryptAbove(plan, accent, D.above ? tombSite(plan) : null);
   const faces = [...tomb.faces, ...above.faces.filter((f) => f.tint), ...tideStain(carveFaces(accentFaces, holes, { groups: ['stage:accent'] }), wetWalls), ...(accent && D.accent.skulls ? ossuaryRows(plan, pil, accent) : []), ...niches, ...cryptCobwebs(plan, pil), ...(D.ivy && D.ivy.amount > 0 ? ivyGrowth(plan, pil, accent, D.ivy.amount, D.ivy.tint) : []), ...cornerThings(plan, pil, { stone: coffinStone(plan), ...D.props, ...(plan.skandart ? { leave: SKANDART_LAYS } : {}) }, keepClear, anchors)];
   return {
     cameras: [tombCamera(plan, tomb.corners)],
     faces, anchors,
     blends: (faces) => blendsByCause(plan, faces, D.moss, D.grime, D.earth),
-    after: [...candles.faces, ...ledges.faces, ...above.faces.filter((f) => !f.tint)], pools: above.pools, lights: [...candles.lights, ...ledges.lights, ...above.lights], cut: onAccent, carve: holes, ...(wetWalls.length ? { gradeWalls: (faces) => tideStain(faces, wetWalls) } : {}), shadowSkip: () => false,
+    after: [...candles.faces, ...ledges.faces, ...above.faces.filter((f) => !f.tint)], pools: above.pools, lights: [...candles.lights, ...ledges.lights, ...above.lights], cut: onAccent, carve: holes, ...((wetWalls.length || burialWalls.length) ? { gradeWalls: (faces) => tideStain(replace(faces), wetWalls) } : {}),
+    ...(burialWalls.length ? { allowSeat: (l) => !covers(l.at, 0.85) } : {}), shadowSkip: () => false,
   };
 }

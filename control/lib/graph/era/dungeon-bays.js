@@ -10,11 +10,13 @@ export const isDirectedSide = (F, direction) => !!direction && SIDES[direction.s
 
 export function readBayDirection(d, at) {
   if (!isObject(d) || !Object.hasOwn(SIDES, d.side) || !FEATURES.includes(d.feature) ||
-      Object.keys(d).some((k) => !['side', 'feature', 'seed', 'waterline', 'bay'].includes(k)) ||
+      Object.keys(d).some((k) => !['side', 'feature', 'seed', 'waterline', 'bay', 'asset', 'depth'].includes(k)) ||
+      (d.asset !== undefined && (d.asset !== 'burial-wall' || d.feature !== 'burial')) ||
+      (d.depth !== undefined && (d.asset !== 'burial-wall' || !Number.isFinite(d.depth) || d.depth < 0.70 || d.depth > 1.02)) ||
       (d.seed !== undefined && !Number.isSafeInteger(d.seed)) ||
       (d.bay !== undefined && (!Number.isInteger(d.bay) || d.bay < 1)) ||
       (d.waterline !== undefined && (d.feature !== 'flooded' || !Number.isFinite(d.waterline) || d.waterline < 0.65 || d.waterline > 1.3))) {
-    throw new Error(`stage: ${at} is { side: north | south | east | west, feature: burial | flooded | sealed, seed?: integer, bay?: positive integer, waterline?: 0.65–1.3 m (flooded only) }`);
+    throw new Error(`stage: ${at} is { side: north | south | east | west, feature: burial | flooded | sealed, seed?: integer, bay?: positive integer, asset?: 'burial-wall' (burial only), depth?: 0.70–1.02 m (asset only), waterline?: 0.65–1.3 m (flooded only) }`);
   }
 }
 
