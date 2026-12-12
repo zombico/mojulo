@@ -248,8 +248,9 @@ function gather(feats, k) {
  * With `M.uv` each point's place on the LOCK PAGE (hair-strands.js lockPage): [round its ring, mirrored so the ring's seam
  * never jumps, along its spine root to tip, its cell], a lock its own cell.
  */
-function loftLock(M, spine, { width, thick, grooves = 0, depth = 0, ring = 8, outAt, group, clear, twist = 0, rail = null, round = false, tipOut = 0 }) {
+function loftLock(M, spine, { width, thick, grooves = 0, depth = 0, ring = 8, outAt, group, clear, twist = 0, rail = null, round = false, tipOut = 0, flex = 0 }) {
   const N = spine.length - 1, base = M.vertices.length, rows = [];
+  if (flex > 0) (M.follow ??= []).push([base, N + 1, ring, flex]);
   const cell = M.uv ? LOCK_CELL0 + ((M.lofted = (M.lofted ?? 0) + 1) * 5 + 1) % LOCK_PAGE.cells : 0;
   for (let i = 0; i <= N; i++) {
     const u = i / N, t = unit(sub(spine[Math.min(N, i + 1)], spine[Math.max(0, i - 1)])), o0 = outAt(i, t);
@@ -407,7 +408,7 @@ function tuckSides(chart, S, mesh, cards, clear) {
           top + 0.034 - length * t]);
       });
       const taper = u => (0.54 + 0.46 * smooth(0, 0.28, u)) * (1 - 0.83 * smooth(0.43, 1, u));
-      loftLock(mesh, spine, { width: u => width * share * taper(u),
+      loftLock(mesh, spine, { flex: 0.28, width: u => width * share * taper(u),
         thick: u => Math.min(0.0045, width * share * 0.62) * taper(u), ring: side ? 4 : 6,
         outAt: () => [sign, 0, 0], group: () => LOCK_GROUPS.mass, clear });
     }
@@ -446,11 +447,20 @@ export function lockHair(chart, D, S, { level = 'L1', centre = [0, 0, 0], styliz
   // radial samples and follow the same guide with fewer stations.
   const graduated = isLayeredCut(S) && hairClass(S) === 'long';
   const economy = graduated && level === 'L1';
-  const s = readStylize(stylize), St = lockStyleAt(s), R = LOCK_RUNG[level] ?? LOCK_RUNG.L1, cls = lockClass(S);
+  const s = readStylize(S.stylize ?? stylize), St = lockStyleAt(s), R = LOCK_RUNG[level] ?? LOCK_RUNG.L1, cls = lockClass(S);
   // (the head's skin, then what the hero gives the hair to fall over: its neck, its shoulders, its back)
   // (a lock lies over the shell, never under it: the shell would hide it)
   const lockGap = LOCK_SHELL.height + HAIR_CLEAR.gap;
   const skin = surfaceClear(chart), body = colliders.map((C) => surfaceClear(C, 0.06)), clear = (p) => body.reduce((q, B) => B.out(q, HAIR_CLEAR.body), skin.out(p, lockGap));
+  // Scalp-only art direction leaves the face and other grooms on their own dial.
+  const sculpt = smooth(0.5, 1, S.stylize ?? 0);
+  if (sculpt) {
+    // Shorter side guides need more independent roots to cover the temples.
+    if (S.style === 'medium-layered') St.locks = Math.max(St.locks, 28);
+    St.cover += 0.23 * sculpt;
+    St.thick += 0.005 * sculpt;
+    St.depth *= 1 - 0.35 * sculpt;
+  }
   const counts = { class: cls, level, stylize: s, locks: 0, cards: 0 };
   // ── the guides (the comb's; a buzz has none: it lies on the scalp) ──
   const G = S.length < 0.02 && !S.ties.length ? null : growScalp(chart, D, S, { colliders: ['head'], strands: false });
@@ -648,6 +658,11 @@ export function lockHair(chart, D, S, { level = 'L1', centre = [0, 0, 0], styliz
             z + lift * hem + crown * (0.006 * rank * arc - 0.002 * part)];
         });
       }
+      if (sculpt && !tied && !trail) {
+        // Ease the angular changes between guide samples, retaining the root and the cut line.
+        spine = spine.map((p, i) => !i || i === spine.length - 1 ? p :
+          add(p, scl(sub(add(spine[i - 1], spine[i + 1]), scl(p, 2)), 0.24 * sculpt)));
+      }
       spine = spine.map(clear);
       // (a lying flow's root, walked or reached back along its first tangent, laid round the head at its first guide point's height: a
       // straight reach off a curved crown stands up off it)
@@ -702,8 +717,8 @@ export function lockHair(chart, D, S, { level = 'L1', centre = [0, 0, 0], styliz
       // (its thickness its width's share, at most the dial's `thick`: volume, never a slab)
       // (`flush`: a lock's root thinner and swelling the longer, so the locks' front lies on the forehead, HAIR_FLUSH.root)
       const lockThick = (u) => Math.min(St.thick, widthAt(u) * flat) * (flush ? HAIR_FLUSH.root[0] + (1 - HAIR_FLUSH.root[0]) * smooth(0, HAIR_FLUSH.root[1], u) : 0.25 + 0.75 * smooth(0, 0.3, u));
-      const ring = economy ? (trail ? 4 : 8) : R.ring;
-      loftLock(M, spine, { width: widthAt, thick: lockThick, grooves: ring >= 8 ? St.grooves : 0, depth: St.depth, ring, outAt, group, clear, rail });
+      const ring = economy ? (trail ? 4 : sculpt > 0.5 ? 10 : 8) : R.ring;
+      loftLock(M, spine, { flex: !tied && !stand && !cutEnd ? 0.54 * smooth(0.055, 0.17, centre[2] - spine.at(-1)[2] + 0.05) : 0, width: widthAt, thick: lockThick, grooves: ring >= 8 ? St.grooves : 0, depth: St.depth, ring, outAt, group, clear, rail });
       if (!trail) { locks.push({ guides: members.length, length: Lm, width: w0 }); flowGeom.set(members, { spine, rail, thick: lockThick, widthAt, outAt, cutEnd }); }
       // the TIP CARDS (the dial's share), on from the lock's last third (the hairline is the fade's)
       if (St.cards > 0) {
@@ -722,7 +737,7 @@ export function lockHair(chart, D, S, { level = 'L1', centre = [0, 0, 0], styliz
       const rad = (u) => rr[Math.min(n, Math.round(u * n))] * (T.kind === 'tail' ? tailEnd(u, St) : 1);
       const outAt = (i, t) => unit(perp(sub(spine[i], centre), t), unit(perp([0, 0, 1], t), [0, 1, 0]));
       // (the core: round, the tail's own radius; a rope's twist a groove spiralling round it)
-      loftLock(M, spine, { width: (u) => 2 * rad(u), thick: (u) => 2 * rad(u) * (rope ? 0.85 : 0.8), grooves: rope ? 1 : 0, depth: rope ? St.depth * 0.8 : 0, ring: T.kind === 'loc' || T.kind === 'row' ? 6 : Math.max(6, R.ring), outAt, group: () => LOCK_GROUPS.mass, clear, twist: turns, round: rope });
+      loftLock(M, spine, { flex: T.kind === 'bun' || T.kind === 'row' ? 0 : 0.95, width: (u) => 2 * rad(u), thick: (u) => 2 * rad(u) * (rope ? 0.85 : 0.8), grooves: rope ? 1 : 0, depth: rope ? St.depth * 0.8 : 0, ring: T.kind === 'loc' || T.kind === 'row' ? 6 : Math.max(6, R.ring), outAt, group: () => LOCK_GROUPS.mass, clear, twist: turns, round: rope });
       // (a ponytail's and a bun's locks round the core: the dial's few chunky or many fine)
       if (!rope) {
         const k = Math.max(3, Math.round(lerp(9, 4, s) * (level === 'L0' ? 0.6 : 1)));
@@ -731,7 +746,7 @@ export function lockHair(chart, D, S, { level = 'L1', centre = [0, 0, 0], styliz
           const lspine = spine.map((p, i) => { const t = unit(sub(spine[Math.min(n, i + 1)], spine[Math.max(0, i - 1)])), o = outAt(i, t), A = unit(cross(t, o)); return clear(add(p, add(scl(A, Math.cos(th) * ro * rad(i / n)), scl(o, Math.sin(th) * ro * rad(i / n))))); });
           const lw = (u) => 2 * rad(u) * Math.sin(Math.PI / k) * 2;
           const louts = (i, t) => unit(perp(sub(lspine[i], spine[i]), t), outAt(i, t));
-          loftLock(M, lspine, { width: lw, thick: (u) => lw(u) * St.flat * 1.2, grooves: R.ring >= 8 ? St.grooves : 0, depth: St.depth, ring: R.ring, outAt: louts, group: () => LOCK_GROUPS.mass, clear });
+          loftLock(M, lspine, { flex: T.kind === 'bun' ? 0 : 0.95, width: lw, thick: (u) => lw(u) * St.flat * 1.2, grooves: R.ring >= 8 ? St.grooves : 0, depth: St.depth, ring: R.ring, outAt: louts, group: () => LOCK_GROUPS.mass, clear });
           if (St.cards > 0 && T.kind === 'tail' && hash(q, k, 13, S.seed ?? 1) < St.cards) cards.push(...tipCards(lspine, { widthAt: lw, thick: (u) => lw(u) * St.flat * 1.2, outAt: louts, clear, L: arcOf(lspine).at(-1), St, group: LOCK_GROUPS.mass }));
         }
       }

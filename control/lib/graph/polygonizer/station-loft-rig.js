@@ -44,6 +44,7 @@
  * Pure, deterministic. Frames are flat (absolute rotation + posed head per bone), IBM = T(−restHead), the
  * contract scene-gltf's skinned writer already has.
  */
+import { followFrames, followSkin } from './hair-follow.js';
 import { articulate, TWIST_REF_NODES, twistPairFor, SCAPULA_POINTS } from './figure-vajra.js';
 import { resolvePose, aimsHead } from './figure-posing.js';
 import { matToQuat, frameQuat, twistQuat, b64f32, b64u8 } from '../figures/rig-bake.js';
@@ -644,7 +645,8 @@ export function bindLayered(mesh, recipe, R = validateRig(recipe.rig)) {
   }
   const joints = [], weights = [], dominant = [];
   for (let i = 0; i < n; i++) { const e = per[i]; if (!e) throw new Error(`station-loft-rig: vertex ${mesh.pointIds[i]} unbound`); const j = [0, 0, 0, 0], w = [0, 0, 0, 0]; e.forEach(([bi, ww], k) => { j[k] = bi; w[k] = ww; }); joints.push(j); weights.push(w); dominant.push(e.reduce((b, x) => (x[1] > b[1] ? x : b), e[0])[0]); }
-  return { joints, weights, dominant };
+  const hairFollow = recipe.parts.hair?.hairFollow;
+  return { joints, weights, dominant, ...(hairFollow ? { hairFollow } : {}) };
 }
 
 /** Linear-blend skin: every vertex through its bones' frames. At rest every frame is identity. */
@@ -934,6 +936,10 @@ export function packLayeredRig(mesh, skin, R, { marks = null, clips = {}, acts =
   // `surfaces` (recipe.surfaces: a hero wearing its cube's materials, the plain path): each part whose triangles include
   // a metal group's packs the metal channel's per-vertex data (`metal`, face-mesh.js), so the page's metal shades the
   // moving parts as it shades the static solid. No metal surface ⇒ nothing tracked, byte-identical
+  const head = R.bones.findIndex(b => b.id === 'head');
+  const follow = !!skin.hairFollow && head >= 0 && R.bones.length <= 254 && (Object.keys(clips).length || Object.keys(acts ?? {}).length);
+  const bones = follow ? [...R.bones, ...['hairMid', 'hairTip'].map(id => ({ ...R.bones[head], id }))] : R.bones;
+  if (follow) skin = followSkin(mesh, skin, R.bones.length);
   const metalOf = new Map();
   if (surfaces && typeof surfaces === 'object' && !character) for (const [g, spec] of Object.entries(surfaces)) { const m = resolveMaterial(spec); if (m?.surface) metalOf.set(g, m.surface); }
   // `fields` (field-paint.js fieldPaintOf, on the rest mesh; the plain path): a face an entry touches is packed as its
@@ -942,7 +948,7 @@ export function packLayeredRig(mesh, skin, R, { marks = null, clips = {}, acts =
   // `tint` (face-tint.js): per face, its corners' colour multipliers in sRGB, taken to linear here. Absent ⇒ byte-identical.
   const tk = (fi, k, c) => (tint?.[fi] ? tint[fi][k][c] ** 2.2 : 1);
   const rest = Object.fromEntries(Object.entries(R.joints).map(([k, v]) => [k, [v[0], v[1], v[2] + dz]]));
-  const L = unit(light); const parts = R.bones.map(() => ({ pos: [], col: [], jnt: [], wgt: [], faces: 0, ...(metalOf.size ? { tg: [] } : {}), ...(marks ? { tm: [] } : {}) }));
+  const L = unit(light); const parts = bones.map(() => ({ pos: [], col: [], jnt: [], wgt: [], faces: 0, ...(metalOf.size ? { tg: [] } : {}), ...(marks ? { tm: [] } : {}) }));
   const vN = hullShade && !character ? hullShadeNormals(mesh, hullShade === true ? {} : hullShade) : null;
   const rowAt = !character ? faceRowOf(face) : null, pp = !character ? paint : null;
   if (rowAt || pp) for (const P of parts) P.mph = [];
@@ -1045,7 +1051,9 @@ export function packLayeredRig(mesh, skin, R, { marks = null, clips = {}, acts =
     for (let k = 0; k < K; k++) { const { nodes } = rigNodesAt(R, fn(once ? k / (K - 1) : k / K)); if (cw) for (const c of correctives) cw.push(r4(correctiveWeight(c.driver, nodes))); const shifted = Object.fromEntries(Object.entries(nodes).map(([n, v]) => [n, [v[0], v[1], v[2] + dz]])); for (const m of ['$body', '$facing', '$legYaw']) if (nodes[m]) Object.defineProperty(shifted, m, { value: nodes[m], enumerable: false }); for (const f of boneFrames(R, rest, shifted)) flat.push(...f.q.map(r4), ...f.head.map(r4)); }
     // (an act's seconds and what it is are its own, `act`; a clip's from the maps)
     const isAct = into === packedActs, own = isAct && typeof clip === 'function' ? clip.act : null;
-    into[name] = { k: K, b: flat, ...(cw ? { cw } : {}), ...(own ? { s: own.seconds, act: own } : !isAct && seconds?.[name] > 0 ? { s: seconds[name] } : {}), ...(!isAct && speeds?.[name] > 0 ? { v: speeds[name] } : {}), ...(once ? { once: true } : {}), ...(typeof clip === 'function' && clip.air ? { air: clip.air } : {}), ...(typeof clip === 'function' && clip.roll ? { roll: clip.roll } : {}), ...(typeof clip === 'function' && clip.stop ? { stop: clip.stop } : {}), ...(typeof clip === 'function' && clip.move ? { move: clip.move } : {}), ...(typeof clip === 'function' && clip.rest ? { rest: clip.rest } : {}), ...(typeof clip === 'function' && clip.vault ? { vault: clip.vault } : {}), ...(typeof clip === 'function' && clip.held ? { held: clip.held } : {}) };
+    const duration = own?.seconds ?? seconds?.[name];
+    const frames = follow ? followFrames(flat, R.bones.length, head, duration > 0 ? duration : 1, once) : flat;
+    into[name] = { k: K, b: frames, ...(cw ? { cw } : {}), ...(own ? { s: own.seconds, act: own } : !isAct && seconds?.[name] > 0 ? { s: seconds[name] } : {}), ...(!isAct && speeds?.[name] > 0 ? { v: speeds[name] } : {}), ...(once ? { once: true } : {}), ...(typeof clip === 'function' && clip.air ? { air: clip.air } : {}), ...(typeof clip === 'function' && clip.roll ? { roll: clip.roll } : {}), ...(typeof clip === 'function' && clip.stop ? { stop: clip.stop } : {}), ...(typeof clip === 'function' && clip.move ? { move: clip.move } : {}), ...(typeof clip === 'function' && clip.rest ? { rest: clip.rest } : {}), ...(typeof clip === 'function' && clip.vault ? { vault: clip.vault } : {}), ...(typeof clip === 'function' && clip.held ? { held: clip.held } : {}) };
     // a held thing's PROPS (hero-motion.js: a hold's or a guard's things at rest on their hand's bone, raised by dz): each its
     // own record, the clip's, so the export draws it as a mesh of its own on the figure's skin
     if (typeof clip === 'function' && typeof clip.props === 'function') for (const pr of clip.props(dz, cast ?? character?.light ?? undefined)) if (pr.tris?.length) {
@@ -1064,7 +1072,7 @@ export function packLayeredRig(mesh, skin, R, { marks = null, clips = {}, acts =
   let mnz = Infinity, mxz = -Infinity; for (const v of mesh.vertices) { if (v[2] + dz < mnz) mnz = v[2] + dz; if (v[2] + dz > mxz) mxz = v[2] + dz; }
   return {
     rig: true, layered: true,
-    bones: R.bones.map((b) => ({ id: b.id, head: rest[b.head].map(r4), tail: rest[b.tail].map(r4) })),
+    bones: bones.map((b) => ({ id: b.id, head: rest[b.head].map(r4), tail: rest[b.tail].map(r4) })),
     parts: parts.map((P) => (P.faces ? { pos: b64f32(P.pos), col: b64u8(P.col), faces: P.faces, ...(P.tm && P.tm.some((c) => c) ? { hc: b64u8(P.tm.flatMap((c) => [c, c, c])) } : {}), jnt: Buffer.from(Uint8Array.from(P.jnt).buffer).toString('base64'), wgt: b64f32(P.wgt), ...(P.inkFaces !== undefined ? { inkFaces: P.inkFaces } : {}), ...(P.ranges ? { ranges: P.ranges } : {}), ...(P.mph?.length ? { morph: packMorph(P.mph) } : {}), ...(P.uv ? { uv: b64f32(P.uv) } : {}), ...(P.metal ? { metal: P.metal } : {}), ...(P.cph?.length ? { corrective: packMorph(P.cph) } : {}), ...(P.nrm ? { nrm: b64f32(P.nrm) } : {}), ...(P.tan ? { tan: b64f32(P.tan) } : {}) } : null)),
     clips: packedClips, ...(Object.keys(packedActs).length ? { acts: packedActs } : {}), figH: r4(mxz - mnz), ...(props.length ? { props } : {}),
     ...(paint ? { paintTex: { ...paint.atlas, white: paint.white, ...(paint.alphaMask ? { alphaMask: true } : {}), ...(paint.alphaBox ? { alphaBox: paint.alphaBox } : {}) } } : {}),

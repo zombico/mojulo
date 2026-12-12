@@ -178,7 +178,7 @@ export const SCALP_STYLES = Object.freeze({
   layers: { length: 0.6, front: 0.6, sides: 1, crown: 1, part: 'side', fringe: false, cut: { line: { at: 'collarbone', shape: 'u', drop: 0.04 }, layers: 0.24 } },
 });
 export const isLayeredCut = scalp => scalp?.style === 'medium-layered' || scalp?.style === 'shoulder-layered';
-const SCALP_KEYS = ['earTuck', 'templeLength', 'templeWidth', 'tuckStrength', 'earClearance', 'style', 'type', 'moves', 'locks', 'ties', 'length', 'front', 'sides', 'crown', 'part', 'fringe', 'stand', 'tousle', 'flip', 'flipBack', 'chunk', 'ragged', 'cut', 'spacing', 'strandGap', 'strandWidth', 'gel', 'seed', 'stiffness', 'volume', 'frizz', 'clump', 'streaks'];
+const SCALP_KEYS = ['sway', 'stylize', 'earTuck', 'templeLength', 'templeWidth', 'tuckStrength', 'earClearance', 'style', 'type', 'moves', 'locks', 'ties', 'length', 'front', 'sides', 'crown', 'part', 'fringe', 'stand', 'tousle', 'flip', 'flipBack', 'chunk', 'ragged', 'cut', 'spacing', 'strandGap', 'strandWidth', 'gel', 'seed', 'stiffness', 'volume', 'frizz', 'clump', 'streaks'];
 /** The dyes a STREAK takes beyond the hair's own colours (`HAIR_COLOURS`), or any '#rrggbb'. */
 export const STREAK_DYES = Object.freeze({
   platinum: '#e6dcc4', silver: '#c4c4c8', honey: '#b8823e', caramel: '#9a6234', copper: '#a8521f', burgundy: '#5e1626',
@@ -245,7 +245,7 @@ export function readScalp(spec = 'short') {
   for (const k of Object.keys(doc)) if (!SCALP_KEYS.includes(k)) throw new Error(`scalp: unknown key '${k}' (have ${SCALP_KEYS.join(', ')})`);
   if (doc.earTuck != null && !['left', 'right', 'both', 'none'].includes(doc.earTuck)) throw new Error('scalp.earTuck must be left, right, both or none');
   // Optional ear framing for layered cuts. The temple lock dimensions are in metres.
-  for (const [key, min, max] of [['templeLength', 0.06, 0.19], ['templeWidth', 0.004, 0.026], ['tuckStrength', 0, 1], ['earClearance', -0.015, 0.02]]) {
+  for (const [key, min, max] of [['sway', 0, 1], ['stylize', 0, 1], ['templeLength', 0.06, 0.19], ['templeWidth', 0.004, 0.026], ['tuckStrength', 0, 1], ['earClearance', -0.015, 0.02]]) {
     const value = doc[key];
     if (value !== undefined && !(Number.isFinite(value) && value >= min && value <= max)) throw new Error(`scalp.${key} must be between ${min} and ${max}`);
   }
@@ -731,9 +731,9 @@ export function growScalp(chart, D, scalp, { colliders = ['head', 'neck', 'trunk
   };
   const dyed = (o, at, key) => { if (!STK.length) return o; const sk = streakOf(at, key); return sk ? { ...o, streak: sk } : o; };
   // ── the comb at a root, then smoothed on its own side of the part ──
-  const pAround = S.part === 'side' ? 0.92 : 0;
+  const layered = isLayeredCut(S);
   // (a part runs over the top from the hairline toward the crown, never down the back: below it the comb is one field)
-  const sideOf = (a) => (S.part === 'none' || a.along < 0.66 || ad(a.around, 0) > 0.38 ? 0 : Math.sign(((a.around - pAround + 1.5) % 1) - 0.5) || 1);
+  const sideOf = (a) => (S.part === 'none' || a.along < 0.66 || ad(a.around, 0) > 0.38 ? 0 : Math.sign(((a.around - partAngle(a, S) + 1.5) % 1) - 0.5) || 1);
   const combAt = (at) => {
     const a = at.address, fd = ad(a.around, 0), u = a.along, down = scl(at.ta, -1);
     const top = smooth(0.62, 0.86, u) * (1 - smooth(0.3, 0.42, fd));
@@ -741,6 +741,16 @@ export function growScalp(chart, D, scalp, { colliders = ['head', 'neck', 'trunk
     const fringe = S.fringe && fd < 0.13 && u > HEAD_LEVELS.hairline - 0.12, wAway = Math.max(top, fringe ? 0 : 1 - smooth(0.16, 0.24, fd));
     let comb = fringe ? down : unit(add(scl(down, 1 - 0.75 * wAway), scl(away, wAway)));
     if (!fringe && fd < 0.22 && comb[1] > 0) comb = unit([comb[0], 0.15 * comb[1], comb[2]]);
+    // Fan out at the part, then turn rearward over the crown. Project onto
+    // the fitted scalp so the sweep follows the head as its proportions vary.
+    if (layered && !fringe && S.part !== 'none') {
+      const hand = sideOf(a);
+      const crown = smooth(0.65, 0.84, u);
+      const fan = 1 - smooth(0.035, 0.24, partDistance(a, S));
+      const flow = unit(perp([hand * (0.32 + 0.78 * fan), -0.88 + 0.54 * fan, -0.32], at.n), comb);
+      const weight = crown * (0.61 + 0.21 * smooth(0.82, 0.97, u));
+      comb = unit(add(scl(comb, 1 - weight), scl(flow, weight)), comb);
+    }
     return comb;
   };
   // (a tie's roots are a group of their own: no comb is smoothed across the edge of what a tie gathers)
@@ -1003,12 +1013,19 @@ export function growScalp(chart, D, scalp, { colliders = ['head', 'neck', 'trunk
  * strands. → [{ pts, half (half-width a station, 0 at the tip), streak? }], metres in the chart's frame.
  */
 export const GRASS_HAT = Object.freeze({ gap: 0.0045, width: 1.7 });
-/** how far (turns round the head) a point on the scalp lies from the groom's PART, the line the comb parts the top at
- * (growScalp's: a side part at 0.92, a centre at 0, over the top from the front to the crown); Infinity off it or with
- * none */
+// A side part softens toward the vertex. Use the same line for the
+// growth field and the narrow strip of exposed scalp.
+function partAngle(address, S) {
+  const base = S.part === 'side' ? 0.92 : 0;
+  if (!isLayeredCut(S)) return base;
+  const u = smooth(0.69, 0.96, address.along);
+  return base + (base ? 0.035 * u : 0.006 * Math.sin(u * Math.PI));
+}
+
+/** Angular distance in turns from the part, or Infinity outside the parted region. */
 export function partDistance(address, S) {
   if (S.part === 'none' || address.along < 0.66 || ad(address.around, 0) > 0.38) return Infinity;
-  return ad(address.around, S.part === 'side' ? 0.92 : 0);
+  return ad(address.around, partAngle(address, S));
 }
 /**
  * THE HAT'S LADDER (the grass's: vegetation/grass.js, fewer blades the smaller it stands on screen, the survivors wider so

@@ -215,7 +215,9 @@ export function corePoints(rel = RELATIONS) {
   const g = { x: 0, y: R.faceDepth, z: zG };
   const op = { x: 0, y: g.y - R.headLength, z: zG };
   const euX = (R.cephalic * R.headLength) / 2;
-  const zyX = (R.faceWidth * 2 * euX) / 2, goX = (R.jaw * 2 * zyX) / 2;
+  const zyX = (R.faceWidth * 2 * euX) / 2, jawBalance = R.jawBalance ?? 0;
+  // Laws 59. Taper broad angles more than narrow ones, retaining the jaw dial.
+  const goX = ((R.jaw - jawBalance * Math.max(0, R.jaw - 0.62) * 0.25) * 2 * zyX) / 2;
   const eye = R.fifths * 2 * zyX;                 // one eye's width
   const enX = (R.intercanthal * eye) / 2, exX = enX + eye, alX = (R.nasalIndex * (zN - zSn)) / 2, chX = R.mouthWidth * alX;
   // the profile, hung off the nasion
@@ -223,14 +225,17 @@ export function corePoints(rel = RELATIONS) {
   const sn = { x: 0, y: n.y + 0.01, z: zSn };
   const ns = 1 + R.noseSize;
   const prn = { x: 0, y: sn.y + R.noseProjection * (zN - zSn), z: zSn + 0.03 * ns };
-  const pg = { x: 0, y: n.y + R.chin, z: 0.06 };
+  // Ease the chin behind the lower lip. Fade out on already recessed profiles.
+  // The chin corners and underside follow pg. Leave the dental arch and hinge fixed.
+  const setback = jawBalance * Math.min(0.025, Math.max(0, 0.048 + R.chin - R.lipProjection) * 0.65);
+  const pg = { x: 0, y: n.y + R.chin - setback, z: 0.06 };
   const P = {
     vertex: { x: 0, y: (g.y + op.y) / 2 - 0.02, z: 1 }, trichion: { x: 0, y: g.y - 0.035, z: zTr },
     g, op, n, sn, prn,
     rhinion: { x: 0, y: n.y + 0.45 * (prn.y - n.y) + 0.008, z: zN - 0.55 * (zN - prn.z) },
     ls: { x: 0, y: sn.y + R.lipProjection, z: zSto + 0.6 * R.upperVermilion },
     sto: { x: 0, y: sn.y + R.lipProjection - 0.012, z: zSto },
-    li: { x: 0, y: sn.y + R.lipProjection - 0.006, z: zSto - 0.55 * R.lowerVermilion },
+    li: { x: 0, y: sn.y + R.lipProjection - 0.006 - setback * 0.22, z: zSto - 0.55 * R.lowerVermilion },
     pg, gn: { x: 0, y: pg.y - 0.03, z: 0.015 }, me: { x: 0, y: pg.y - 0.07, z: 0 },
     porionR: { x: euX * 0.88, y: 0, z: zEye - 0.045 },
   };
@@ -242,7 +247,7 @@ export function corePoints(rel = RELATIONS) {
   side('fz', exX + 0.01, eyeY - R.orbitRim, zG - 0.01);      // frontozygomatic: the brow's outer end
   side('condyle', zyX * 0.87, 0.045, zEye - 0.08);           // ahead of the ear canal, under the arch, inside the zygion
   side('go', goX, 0.07, zSto - (0.03 + R.gonionDrop));                        // the jaw's corner
-  side('ment', goX * (0.35 + R.chinWidth), pg.y - 0.035, 0.045);              // the mental tubercle: the chin's corners
+  side('ment', goX * (0.35 + R.chinWidth - 0.022 * jawBalance), pg.y - 0.035, 0.045);              // the mental tubercle: the chin's corners
   side('en', enX, eyeY + 0.025, zEye - R.tiltPivot * R.canthalTilt);
   side('ex', exX, eyeY - 0.02, zEye + (1 - R.tiltPivot) * R.canthalTilt);
   side('eye', (enX + exX) / 2 - R.globeShift * eye, eyeY - (R.restLids ? 0.004 : 0), zEye);
@@ -1573,7 +1578,9 @@ export function relationalHead({ sex = 'male', relations = {}, layer = 'skin', t
   const Pe = seat ? { ...Pt, ...Object.fromEntries(['L', 'R'].flatMap((s) => {
     const [share, behind] = seat === 2 ? SEAT.forwardOut[sex] ?? SEAT.forwardOut.male : SEAT.forward, y = Pt[`eye${s}`].y, dy = Math.max(0, Math.min(share * (Pt.prn.y - y), Pt.g.y - behind - y));
     const advance = wrap ? dy - Math.min(0.014, dy * 0.45) : dy;
-    return ['eye', 'en', 'ex'].map((k) => [`${k}${s}`, { ...Pt[`${k}${s}`], y: Pt[`${k}${s}`].y + advance }]);
+    // Apply projection after seating so the socket and corners stay fixed.
+    const projection = Math.min(rel.globeProjection ?? 0, Math.max(0, Pt.g.y - y - advance - 0.002));
+    return ['eye', 'en', 'ex'].map((k) => [`${k}${s}`, { ...Pt[`${k}${s}`], y: Pt[`${k}${s}`].y + advance + (k === 'eye' ? projection : 0) }]);
   })) } : Pt;
   const bridge = skin ? browBridge(Pe, { med: shift('c'), L: shift('a'), R: shift('b') }, { seat }) : null;
   const eyeRigs = skin ? ['L', 'R'].map((s) => {

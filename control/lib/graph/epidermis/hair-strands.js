@@ -117,7 +117,7 @@ export function lashCellUV(cell, [across, along]) {
  */
 export const LOCK_PAGE = Object.freeze({ cells: 4, strands: 96, value: [0.85, 1], band: 0, wave: 0.4, root: 0.18, w: 512, h: 128 });
 export const LOCK_CELL0 = 200;
-export function lockPage({ w = LOCK_PAGE.w, h = LOCK_PAGE.h, layered = false, beardSeed = null } = {}) {
+export function lockPage({ w = LOCK_PAGE.w, h = LOCK_PAGE.h, layered = false, scalpStylize = 0, sharedLocks = false, beardSeed = null } = {}) {
   const P = LOCK_PAGE, cw = w / P.cells, rgba = new Uint8Array(w * h * 4);
   for (let c = 0; c < P.cells; c++) for (let y = 0; y < h; y++) {
     const t = (y + 0.5) / h, root = 1 - 0.22 * (1 - smooth(0, P.root, t));
@@ -143,6 +143,16 @@ export function lockPage({ w = LOCK_PAGE.w, h = LOCK_PAGE.h, layered = false, be
         const glint = 1 - smooth(0, 0.21, Math.abs(t - crest));
         const sheen = glint * (0.06 + 0.14 * fibre + 0.09 * bundle);
         value = (0.53 + 0.32 * bundle + 0.23 * fibre + 0.13 * v + sheen) * root;
+      }
+      // Broad ridges along each lock. Leave cell zero for facial hair.
+      if (scalpStylize > 0.5 && c >= (sharedLocks ? 2 : 1)) {
+        const amount = smooth(0.5, 1, scalpStylize);
+        const across = x + 0.045 * Math.sin(t * 5 + c);
+        const ridge = Math.sin(Math.PI * across);
+        const groove = 1 - smooth(0, 0.085, Math.abs(across - 0.33 - 0.08 * c));
+        const light = 1 - smooth(0, 0.29, Math.abs(t - 0.32 - 0.09 * across));
+        const volume = (0.65 + 0.29 * ridge + 0.14 * light - 0.13 * groove) * root;
+        value += amount * (volume - value);
       }
       // Reserve a single cell for the full beard. Fibres sweep inward
       // toward the chin, with small bends shared by neighbouring hairs.

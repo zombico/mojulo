@@ -274,6 +274,8 @@ export function heroLockHair(recipe, dermis, scalp, { level = 'L1', budget = fal
     // (the cards' strands undyed, the mass's colour: dermal-hero.js heroSkinPaint reads `strands`)
     ...(H.cards ? { hairCards: { ...pinMesh(frame, toHero, H.cards, pin, 'Hair', hang(H.cards)), strands: 'plain' } } : {}),
   };
+  const strength = S.sway ?? (S.stylize > 0.5 ? 0.72 : 0);
+  if (strength && H.mesh?.follow?.length) parts.hair.hairFollow = { strength, ranges: H.mesh.follow };
   const palette = { Hair: linHex(hairMeanOf(D)), ...(H.streak ? { HairStreak: linHex(H.streak) } : {}) };
   // (`clip` the clipped hair the skin's paint shades, dermal-texture.js)
   return { parts, palette, counts: H.counts, ...(H.clip ? { clip: H.clip } : {}) };

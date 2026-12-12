@@ -455,7 +455,7 @@ function relationalHeadWorn(S, hero, physique) {
   // the hero's skin paint reads it, as it reads `hairClip`; the lock's mass before, a band that read as a plank. The lashes
   // a ribbon of alpha cards, their line the same paint: hero-head-layers.js lashRibbon)
   const faceHairPaint = one && laws >= 14;
-  if (faceHairPaint) out = { ...out, faceHairPaint: { epidermis, lashLine: true, beard: true, scalp: true, ...(laws >= 48 ? { skinFinish: true } : {}), ...(laws >= 49 ? { lipFinish: true } : {}), ...(laws >= 51 ? { groomFinish: true } : {}), ...(laws >= 52 ? { jawBeard: true } : {}), ...(laws >= 55 ? { beardGrain: true } : {}), ...(laws >= 56 ? { fullBeard: true } : {}), ...(layeredLocks && out.parts.hair ? { layeredLocks: true } : {}) } };
+  if (faceHairPaint) out = { ...out, faceHairPaint: { epidermis, lashLine: true, beard: true, scalp: true, ...(laws >= 48 ? { skinFinish: true } : {}), ...(laws >= 49 ? { lipFinish: true } : {}), ...(laws >= 51 ? { groomFinish: true } : {}), ...(laws >= 52 ? { jawBeard: true } : {}), ...(laws >= 55 ? { beardGrain: true } : {}), ...(laws >= 56 ? { fullBeard: true } : {}), ...(scalp?.stylize > 0.5 ? { scalpStylize: scalp.stylize } : {}), ...(layeredLocks && out.parts.hair ? { layeredLocks: true } : {}) } };
   wear(faceHairOf(H, dermis, { type: scalp ? readScalp(scalp).type : 'straight', epidermis, level, ...(one ? { budget: true } : {}), ...(laws >= 10 ? { locks: { stylize: hero.face?.stylize ?? null } } : laws >= 7 ? { cards: true } : {}), ...(faceHairPaint ? { faceHairPaint: true, lashCards: true, beardCoat: true, ...(laws >= 56 ? { fullBeard: true } : {}) } : {}) }));
   if (laws >= 19) {
     wear({ parts: {}, palette: { Iris: ancestryIris({ id: face.ancestry, sex: femaleOf(hero) ? 'female' : 'male', seed: hero.face.seed ?? 1 }).hex } });
@@ -560,15 +560,18 @@ function surfaceRelations(rel, sex, temple, planes, orbital, contours, frontal, 
   return { ...detailed, maleJowl: maleJowl === 2 ? 2 : 1, ...(maleNose ? { maleNose: 1 } : {}) };
 }
 /** which of the laws' relations a head under these realistic laws takes (lawRelations) */
-const headLawFlags = (laws) => ({ ear: laws >= 10, even: laws >= 14, squeeze: laws >= 15, periorbital: laws >= 16, temple: laws >= 23, planes: laws >= 24, orbital: laws >= 25, contours: laws >= 26, frontal: laws >= 27, lipSupport: laws >= 29, lidRoll: laws >= 50, templeFrame: laws >= 47, cheekPlane: laws >= 46, cropFlow: laws >= 44, earRelief: laws >= 43, restLids: laws >= 42, chinSweep: laws >= 41, chinShape: laws >= 40, lipShape: laws >= 39, maleNose: laws >= 38, maleJowl: laws >= 37 ? 2 : laws >= 36, lidDetail: laws >= 30 });
-function relationalHeadOn(S, sex, face = null, { oneSkin = false, rung = null, column = false, ear = false, seat = false, teeth = false, even = false, squeeze = false, periorbital = false, lidRoll = false, templeFrame = false, cheekPlane = false, cropFlow = false, earRelief = false, restLids = false, chinSweep = false, chinShape = false, lipShape = false, maleNose = false, maleJowl = false, lidDetail = false, lipSupport = false, frontal = false, contours = false, orbital = false, planes = false, temple = false, jawNeck = false, neckContour = false, base = false } = {}) {
+const headLawFlags = (laws) => ({ balanceJaw: laws >= 59, projectEyes: laws >= 58, ear: laws >= 10, even: laws >= 14, squeeze: laws >= 15, periorbital: laws >= 16, temple: laws >= 23, planes: laws >= 24, orbital: laws >= 25, contours: laws >= 26, frontal: laws >= 27, lipSupport: laws >= 29, lidRoll: laws >= 50, templeFrame: laws >= 47, cheekPlane: laws >= 46, cropFlow: laws >= 44, earRelief: laws >= 43, restLids: laws >= 42, chinSweep: laws >= 41, chinShape: laws >= 40, lipShape: laws >= 39, maleNose: laws >= 38, maleJowl: laws >= 37 ? 2 : laws >= 36, lidDetail: laws >= 30 });
+function relationalHeadOn(S, sex, face = null, { balanceJaw = false, projectEyes = false, oneSkin = false, rung = null, column = false, ear = false, seat = false, teeth = false, even = false, squeeze = false, periorbital = false, lidRoll = false, templeFrame = false, cheekPlane = false, cropFlow = false, earRelief = false, restLids = false, chinSweep = false, chinShape = false, lipShape = false, maleNose = false, maleJowl = false, lidDetail = false, lipSupport = false, frontal = false, contours = false, orbital = false, planes = false, temple = false, jawNeck = false, neckContour = false, base = false } = {}) {
   const own0 = face ? { relations: face.relations, eyes: face.eyes, ...(face.tune ? { tune: face.tune } : {}) } : {};
   const rel = lawRelations(own0.relations, sex, { ear, even, squeeze, periorbital, temple, planes, orbital, contours, frontal, lipSupport, lidRoll, templeFrame, cheekPlane, cropFlow, earRelief, restLids, chinSweep, chinShape, lipShape, maleNose, maleJowl, lidDetail }), own1 = rel === own0.relations ? own0 : { ...own0, relations: rel };
   // (`base`, realistic laws 22, hero-relational-head.js HEAD_BASE: a head with no face wears its sex's base whole, its
   // relations and its tune; a face with no tune of its own wears the base's tune)
   const B = base ? HEAD_BASE[sex] : null;
   // (laws 23 lays its relations on the base too: TEMPLE_LAW)
-  const own = B && !face ? { relations: surfaceRelations(B.relations, sex, temple, planes, orbital, contours, frontal, lipSupport, lidRoll, templeFrame, cheekPlane, cropFlow, earRelief, restLids, chinSweep, chinShape, lipShape, maleNose, maleJowl, lidDetail), tune: B.tune } : B && !own1.tune ? { ...own1, tune: B.tune } : own1;
+  const fitted = B && !face ? { relations: surfaceRelations(B.relations, sex, temple, planes, orbital, contours, frontal, lipSupport, lidRoll, templeFrame, cheekPlane, cropFlow, earRelief, restLids, chinSweep, chinShape, lipShape, maleNose, maleJowl, lidDetail), tune: B.tune } : B && !own1.tune ? { ...own1, tune: B.tune } : own1;
+  // Move only the corneal landmark in head-height units. Keep the orbital rim,
+  // cheek and both canthi fixed. Explicit face tuning takes precedence.
+  const own = projectEyes ? { ...fitted, relations: { ...(balanceJaw ? { jawBalance: sex === 'male' ? 1 : 0.7 } : {}), globeProjection: sex === 'male' ? 0.0076 : 0.0056, ...fitted.relations } } : fitted;
   const key = JSON.stringify([S.parts.neck, S.parts.cranium, S.parts.jaw, S.rig.joints, sex, own, oneSkin, rung, ...(column ? ['column'] : []), ...(seat ? [seat === true ? 'seat' : `seat${seat}`] : []), ...(teeth ? ['teeth'] : []), ...(jawNeck ? ['jawNeck32'] : []), ...(typeof neckContour === 'number' ? ['neck35', neckContour] : neckContour ? ['neckContour'] : [])]);
   let d = HEADS.get(key);
   if (d) { HEADS.delete(key); HEADS.set(key, d); }
@@ -1152,7 +1155,7 @@ export const STREAMLINED_DEPRECATED = "the streamlined core (core: 'streamlined'
  * 32: fit the upper neck behind the jaw angles.
  * 33: carry the neck muscles up to the jaw and incline the throat.
  * 34: carry the neck into the clavicles and upper trapezius. */
-export const REALISTIC_LAWS_VERSION = 57;
+export const REALISTIC_LAWS_VERSION = 59;
 export const HERO_FIELDS = ['cast', 'register', 'tune', 'body', 'girth', 'headScale', 'scale', 'palette', 'head', 'face', 'hair', 'expression', 'headPreset', 'look', 'proportions', 'detail', 'adorn', 'paint', 'outfit', 'gesture', 'sculpt', 'clips', 'blink', 'gear', 'core', 'statue', 'genki', 'motion', 'target', 'geocube', 'form', 'physique', 'skin', 'painterly', 'stylism', 'laws', 'headLaws', 'kit', 'headgear', 'name', 'emblem', 'undead', 'beast', 'perform', 'emote', 'acting', 'animeStyle', 'animeBody', 'muscleShirt', 'attach', 'reference', 'xenoHeaddress', 'xenoSpecies', 'stocking'];
 /** what the hero door takes beside a hero's own words: the mint's (the layered kind's top-level keys) and `vibe` */
 /** A named hero's name is its own on this machine: refused when another hero (any ref but `ref`) holds it, as names are

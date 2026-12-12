@@ -7,7 +7,7 @@ import { describe, it, expect } from 'vitest';
 import { relationalHead } from '../polygonizer/head-relational.js';
 import { relationalHeadChart } from './dermal-head.js';
 import { readDermis, CLIPPER, clipCover, sideburnOf, headXY } from './dermal-map.js';
-import { readScalp, growScalp, SCALP_STYLES } from './dermal-hair.js';
+import { readScalp, growScalp, SCALP_STYLES, partDistance } from './dermal-hair.js';
 import { hairClass } from './hair-depict.js';
 import { lockHair, lockStrands, beardShell, lockStyleAt, readStylize, surfaceClear, lockClass, HAIR_LOCKS, LOCK_GROUPS, LOCK_TIP, LOCK_FADE } from './hair-locks.js';
 import { overlapHair } from './hair-score.js';
@@ -201,4 +201,21 @@ it('staggers three textured temple locks only on the tucked side', () => {
   expect(() => readScalp({ templeWidth: 0 })).toThrow(/templeWidth/);
   expect(() => readScalp({ tuckStrength: 2 })).toThrow(/tuckStrength/);
   original.vertices.forEach((p, i) => { if (p[0] > 0) expect(left.vertices[i]).toEqual(p); });
+}, 30000);
+
+it('bends the layered side part toward the crown and preserves unparted and classic cuts', () => {
+  const side = readScalp('medium-layered');
+  expect(partDistance({ along: 0.69, around: 0.92 }, side)).toBeCloseTo(0);
+  expect(partDistance({ along: 0.96, around: 0.955 }, side)).toBeCloseTo(0);
+  expect(partDistance({ along: 0.96, around: 0.92 }, readScalp('bob'))).toBeCloseTo(0);
+  expect(partDistance({ along: 0.85, around: 0 }, { ...side, part: 'none' })).toBe(Infinity);
+});
+
+it('lets the scalp override facial stylization without tip cards', () => {
+  const S = readScalp({ style: 'medium-layered', spacing: 0.02, stylize: 1 });
+  const result = lockHair(chart, D, S, { centre, level: 'L1', stylize: 0, layeredLocks: true, flush: true });
+  expect(result.counts.stylize).toBe(1);
+  expect(result.counts.cards).toBe(0);
+  expect(result.counts.locks).toBeGreaterThan(0);
+  expect(() => readScalp({ stylize: 1.1 })).toThrow(/stylize/);
 }, 30000);

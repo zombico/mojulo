@@ -354,7 +354,11 @@ export function heroSkinPaint(mesh, recipe, opts = {}) {
       else px.set(S.rgba.subarray(row * SW * 4, (row + 1) * SW * 4), offset);
     }
   }
-  if (KH) { const S = lockPage({ w: SW, h: KH, layered: recipe.faceHairPaint?.layeredLocks, beardSeed: H.dermis.fullBeard ? H.dermis.seed : null }); for (let y = 0; y < KH; y++) px.set(S.rgba.subarray(y * SW * 4, (y + 1) * SW * 4), ((sy + SH + LH + y) * W + sx) * 4); }
+  const sculpt = recipe.faceHairPaint?.scalpStylize > 0.5;
+  // Keep facial locks in their own cells when the scalp has broader shading.
+  const sharedLocks = sculpt && [...cards].some(([fi, cs]) =>
+    kind(cs) === 'lock' && mesh.provenance[mesh.faces[fi][0]].part !== 'hair');
+  if (KH) { const S = lockPage({ w: SW, h: KH, layered: recipe.faceHairPaint?.layeredLocks, scalpStylize: recipe.faceHairPaint?.scalpStylize, sharedLocks, beardSeed: H.dermis.fullBeard ? H.dermis.seed : null }); for (let y = 0; y < KH; y++) px.set(S.rgba.subarray(y * SW * 4, (y + 1) * SW * 4), ((sy + SH + LH + y) * W + sx) * 4); }
   // (the clothes' PATTERNS on their page: each a grey its cloth's colour is multiplied by, white where none is)
   if (cloth) clothAlbedo(opts.cloth, cloth, px, { W, row: BH + HH + below, scale });
   // (a page's [s, t], t up, onto the atlas's)
@@ -370,8 +374,13 @@ export function heroSkinPaint(mesh, recipe, opts = {}) {
   const onLashes = ([s, t]) => [(sx + s * SW) / W, 1 - (sy + SH + lashPad + (1 - t) * (LH - 2 * lashPad)) / TH], onLocks = ([s, t]) => [(sx + s * SW) / W, 1 - (sy + SH + LH + (1 - t) * KH) / TH];
   const cardAt = (a, l, cell) => (cell >= LOCK_CELL0 ? onLocks(lockCellUV(cell - LOCK_CELL0, [a, l])) : cell >= LASH_CELL0 ? onLashes(lashCellUV(cell - LASH_CELL0, [a, l])) : onStrands(strandCellUV(cell, [a, l])));
   for (const [fi, cs] of cards) if (!fis.has(fi)) {
-    const scalp = H.dermis.fullBeard && !COAT.test(mesh.provenance[mesh.faces[fi][0]].part);
-    cardUVs.set(fi, cs.map(([a, l, cell]) => r5(cardAt(a, l, scalp && cell === LOCK_CELL0 ? cell + 1 : cell))));
+    const part = mesh.provenance[mesh.faces[fi][0]].part;
+    const lockCell = cell => {
+      if (cell < LOCK_CELL0 || COAT.test(part)) return cell;
+      if (sharedLocks) return part === 'hair' ? LOCK_CELL0 + 2 + (cell - LOCK_CELL0) % 2 : LOCK_CELL0 + 1;
+      return (H.dermis.fullBeard || sculpt) && cell === LOCK_CELL0 ? cell + 1 : cell;
+    };
+    cardUVs.set(fi, cs.map(([a, l, cell]) => r5(cardAt(a, l, lockCell(cell)))));
   }
   // (a cloth face's corners on the cloth page: its texels the map's, the page's the atlas's over the map's scale)
   const clothUVs = new Map();

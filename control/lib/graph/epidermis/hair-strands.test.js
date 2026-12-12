@@ -72,3 +72,10 @@ it('lights the upper bend of loose locks and preserves the reserved beard cell',
   expect(mean(48)).toBeGreaterThan(mean(0));
   expect(layers.every((v, i) => i % 1024 >= 256 || v === base[i])).toBe(true);
 });
+
+it('keeps facial texture cells unchanged when sculpting the scalp', () => {
+  const opts = { w: 256, h: 64, beardSeed: 4, layered: true, sharedLocks: true };
+  const base = lockPage(opts).rgba, sculpt = lockPage({ ...opts, scalpStylize: 1 }).rgba;
+  expect(sculpt.every((v, i) => i % 1024 >= 512 || v === base[i])).toBe(true);
+  expect(sculpt.some((v, i) => v !== base[i])).toBe(true);
+});

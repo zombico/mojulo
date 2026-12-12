@@ -205,3 +205,46 @@ describe('the flatter midface (realistic laws 22, the `midfaceFlat` relation)', 
     for (const k of ['a', 'c', 'b']) { expect(L[k].x).toBeCloseTo(-R[k].x, 9); expect(L[k].y).toBeCloseTo(R[k].y, 9); }
   });
 });
+
+describe('seated globe projection', () => {
+  for (const [sex, projection] of [['male', 0.0076], ['female', 0.0056]]) {
+    it('moves the ' + sex + ' globes forward while preserving spacing, corners, blink and gaze', () => {
+      const build = (globeProjection, actions) => relationalHead({
+        sex, seat: 2, ears: false, actions, eyes: { gazeYaw: 15 },
+        relations: { restLids: 1, orbitalWrap: 1, globeProjection },
+      });
+      const old = build(0), next = build(projection), blink = build(projection, { blink: 1 });
+      for (const [i, g] of next.globes.entries()) {
+        const prior = old.globes[i];
+        expect(g.centre.y - prior.centre.y).toBeCloseTo(projection * next.relational.V, 8);
+        expect(g.centre.x).toBe(prior.centre.x);
+        expect(g.centre.z).toBe(prior.centre.z);
+        expect(g.gaze).toEqual(prior.gaze);
+        expect(blink.eyes[i].open).toBe(0);
+        for (const key of ['en', 'ex', 'fz', 'malar']) {
+          const id = key + g.side;
+          expect(next.landmarks[id]).toEqual(old.landmarks[id]);
+        }
+      }
+    });
+  }
+});
+
+describe('resting jaw balance', () => {
+  it('sets the chin back more than the lip, keeping the mouth seam and hinge fixed', () => {
+    const old = corePoints(), next = corePoints({ jawBalance: 1 });
+    for (const k of ['ls', 'sto', 'condyleR', 'condyleL', 'sn']) expect(next[k]).toEqual(old[k]);
+    const shift = old.pg.y - next.pg.y;
+    expect(shift).toBeGreaterThan(old.li.y - next.li.y);
+    expect(next.li.y).toBeLessThan(old.li.y);
+    for (const k of ['me', 'gn', 'mentL', 'mentR']) expect(old[k].y - next[k].y).toBeCloseTo(shift, 9);
+    expect(corePoints({ chin: -0.04, jawBalance: 1 }).pg).toEqual(corePoints({ chin: -0.04 }).pg);
+  });
+  it('tapers wide angles while retaining width control and symmetry', () => {
+    const wide = corePoints({ jaw: 0.82, jawBalance: 1 });
+    expect(wide.goR.x).toBeLessThan(corePoints({ jaw: 0.82 }).goR.x);
+    expect(wide.goR.x).toBeGreaterThan(corePoints({ jaw: 0.7, jawBalance: 1 }).goR.x);
+    expect(wide.goR.x).toBe(-wide.goL.x);
+    expect(corePoints({ jaw: 0.62, jawBalance: 1 }).goR).toEqual(corePoints({ jaw: 0.62 }).goR);
+  });
+});
