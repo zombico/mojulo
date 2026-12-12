@@ -9,6 +9,8 @@
 }
 ---
 
+For a winter wolf, use `{ species: "wolf", coat: "winter", motion: "walk" }`. This includes the sculpted face and a rigged coat. Omit motion for a still. Winter is a wolf-only alternative to the world palette. It does not combine with ooze or stylism.
+
 For a sculpted mammal face, add `face: "sculpted"` to the animal spec with `species` set to `wolf`, `lion`, `brownBear`, `rabbit` or `horse`. This keeps the jawOpen dial, motion and world coat. Omit face for the original head or when using ooze or stylism.
 
 Mint an ANIMAL — a real quadruped or biped, standing, balanced and grounded, rendered to a sketch. This is the animal REALM of the figure system, not a separate creature generator: it is the SAME manji armature the human figure rides, with the spine reoriented HORIZONTAL, so the flesh model, the proto-skull, the proto-foot, the coat pelage and the mesher are all shared with the human protoform. Reach for it on framing like "a wolf", "a horse", "a deer with antlers", "make me a dog", "a four-legged creature", "a T. rex".

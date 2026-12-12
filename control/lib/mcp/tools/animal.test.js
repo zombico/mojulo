@@ -274,3 +274,12 @@ it('mints an opt-in sculpted face with motion and refuses unsupported species', 
   expect(plan.heads[0].plan.ornaments.some(o => o.name === 'muzzlePad')).toBe(true);
   expect(plan.motion.gaits).toEqual(['walk']);
 });
+
+it('mints a winter wolf with motion and reports unsupported coats', async () => {
+  const mint = species => mintSolidHandler({ kind: 'animal', title: 'Winter', ref: 'an_winter', spec: { species, coat: 'winter', motion: 'trot' } });
+  await expect(mint('fox')).rejects.toThrow(/requires a wolf/);
+  await expect(mint('wolf')).resolves.toMatchObject({ ok: true, species: 'wolf', coat: { in: 'winter' } });
+  const plan = SketchRepository.getByRef('an_winter').manifest.plan;
+  expect(plan.include.some(i => i.name === 'pelage')).toBe(true);
+  expect(plan.motion.gaits).toEqual(['trot']);
+});
