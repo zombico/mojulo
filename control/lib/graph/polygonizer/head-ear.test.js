@@ -2,6 +2,8 @@
 // than below, taller than wide), a thin plate angled off the head, the bowl dipping below the rim; closed on both heads,
 // both registers, both sides, the left the right's mirror; the anime head's studio-exact face keeps the studio's ear.
 import { describe, it, expect } from 'vitest';
+import { faceHex } from './face-hex.js';
+import { animeHead } from './anime-head.js';
 import { earMesh } from './head-ear.js';
 import { expandLayeredManifest, heroRecord } from '../../mcp/tools/layered.js';
 import { compileLayered, auditLayered } from './station-loft.js';
@@ -38,6 +40,25 @@ describe('the ear', () => {
     expect(m.points.bowl[0]).toBeLessThan(m.points.r2_2[0] - 0.05);
     expect(m.groups.filter((g) => g === 'EarInner').length).toBeGreaterThan(0);
   });
+
+  it('keeps the ear fold tied to the current skin unless explicitly coloured', () => {
+    expect(faceHex({ Skin: '#ffffff' }, 'EarFold')).toBe('#f0c2bd');
+    expect(faceHex({ Skin: '#643232' }, 'EarFold')).toBe('#5e2625');
+    expect(faceHex({ Skin: '#643232', EarFold: '#123456' }, 'EarFold')).toBe('#123456');
+  });
+
+  for (const finish of ['modern-soft', 'cel-taper']) it(finish + ' keeps both ear folds closed within the original budget', () => {
+    for (const grade of ['play', null]) {
+      const head = animeHead({ sculpt: { finish }, hair: 'none', grade });
+      const audit = auditLayered(compileLayered(head));
+      for (const name of ['earL', 'earR']) {
+        expect(audit[name].pass).toBe(true);
+        const groups = Object.values(head.parts[name].groups);
+        expect(new Set(groups)).toEqual(new Set(['Skin', 'EarFold']));
+        expect(groups.length).toBe(ear({ style: 'anime', sparse: !!grade }).faces.length);
+      }
+    }
+  }, 60000);
 
   it('the left ear is the right\'s mirror', () => {
     const R = ear(), L = ear({ side: -1 });

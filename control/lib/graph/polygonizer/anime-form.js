@@ -845,9 +845,10 @@ export function buildAnime(r, options = {}) {
         [side * 1.02 * vx, 0.27, -0.63 * depth],
         [side * (short ? 0.86 : 0.70) * vx, y + 0.10 + 0.08 * sign, -0.53 * depth],
         0.082, [side, 0, -0.65], 1.35, 0.68, false, accentRings);
+      const tucked = short && r.locks?.[temple + 2]?.tz > 0;
       lock(temple + 5, capPoint(side * 1.62, 0.44),
-        [side * 1.025 * vx, 0.16, -0.12 * depth],
-        [side * (loose ? 1.005 : 0.975) * vx, y + (short ? 0.15 : 0.025) - 0.07 * sign, 0.04 * depth],
+        [side * 1.025 * vx, 0.16, (tucked ? 0.075 : -0.12) * depth],
+        [side * (loose ? 1.005 : 0.975) * vx, y + (short ? 0.15 : 0.025) - 0.07 * sign, (tucked ? 0.225 : 0.04) * depth],
         0.092, [side, 0, -0.15], 1.14, 0.72, false, accentRings);
     }
     // Stagger the ridges around the part, keeping their roots buried.

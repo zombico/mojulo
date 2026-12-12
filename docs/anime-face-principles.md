@@ -188,3 +188,9 @@ New `z-fighter` and `shonen-high` styles select `sculpt.finish: 'cel-taper'`. Us
 The heroine, lead, rival and stoic inherit the same named nose and mouth profiles as Modern Anime. Select `sculpt: { finish: 'classic', noseShape: 'pyramid', mouthShape: 'classic' }` for the earlier treatment on a newly resolved adult look. Explicit nose dials retain their own geometry. Previously stored styles keep their saved choices.
 
 The adult jaw blends chin and jaw widths over the lower rings and eases the sides at their final height after the jaw lifts. Both shells round into the same tip as Modern Anime. The adult cheek and temple controls stay independent. Stored `cel` finishes retain the original geometry. Reapply the style to pick up the taper, or select `sculpt: { finish: 'cel' }` to keep the earlier jaw with painted lighting.
+
+### Ears and temple locks
+
+The `modern-soft` and `cel-taper` finishes seat the ear slightly forward and shape a light rim, recessed crescent and raised inner fold on the original ear rings. The `EarFold` group derives its colour from the current six-digit `Skin` swatch unless a palette override is supplied. Ear height and depth still respond to `earLevel` and `earBack`.
+
+The lead and stoic short cuts frame the ear with temple guides 1 and 2. Sweeping the second guide back also tucks its fine lock behind the ear. Longer cuts may cover it. Reapply the style to refresh stored cut guides.

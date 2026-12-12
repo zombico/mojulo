@@ -208,6 +208,11 @@ export function resolveAnimeStyle(word) {
     stoic: { family: 'short', layer: { fineLocks: true, lift: { fringe: 0.022 }, part: -0.10, sweep: 0.14, clump: 1.10, taper: 0.89, fringe: 0.88,
       locks: { 'fringe-3': { tx: 0.07, tz: 0.12 }, 'fringe-5': { tx: -0.06, tz: 0.13 } } } },
   };
+  // Leave a window for the ear between the sideburn and the back sweep.
+  if (cuts) for (const cut of [cuts.lead, cuts.stoic]) for (const side of ['left', 'right']) {
+    cut.layer.locks[side + '-temple-1'] = { cz: -0.22, tz: -0.33, ty: 0.09 };
+    cut.layer.locks[side + '-temple-2'] = { cz: 0.16, tz: 0.18, ty: 0.1 };
+  }
   // The fitted cap and secondary locks are common to all three casts.
   // Direct the lead's six primary locks with the existing guide offsets.
   if (cuts && word !== 'modern-anime') {

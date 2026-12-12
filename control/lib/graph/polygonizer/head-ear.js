@@ -35,6 +35,9 @@ export const EAR_HINGE = 0.19;
 const HINGE = EAR_HINGE;
 const FORM = {
   western: { rings: [[1, 0, false], [0.95, 0.05, false], [0.84, 0.015, true], [0.64, 0.04, true], [0.44, 0.005, true], [0.2, -0.03, true]], bowl: [0.06, -0.02, -0.035], lobe: -0.26, inner: 3 },
+  // A recessed line beneath the helix and a raised fold separating it from
+  // the bowl. Keep the anime ring count on both sampling grids.
+  cel: { rings: [[1, 0, false], [0.91, 0.055, false], [0.76, -0.012, true], [0.56, 0.026, true], [0.35, -0.024, true]], bowl: [0.045, 0.006, -0.044], lobe: -0.26 },
   // the anime ear: the rim, one fold, the bowl's wall and floor
   anime: { rings: [[1, 0, false], [0.94, 0.05, false], [0.72, 0.02, true], [0.48, -0.005, true], [0.22, -0.03, true]], bowl: [0.06, -0.02, -0.035], lobe: -0.26, inner: 2 },
 };
@@ -76,7 +79,10 @@ export function earMesh({ origin, side = 1, height, width = 1, style = 'western'
   points.root = at(centre, -0.05); points.bowl = at(centre, plate(bu) + bd);
   const R = F.rings.length + 1, tri = (a, b, c, g) => { faces.push([a, b, c]); groups.push(g); };
   for (let r = 0; r < R - 1; r++) for (let k = 0; k < n; k++) {
-    const k1 = (k + 1) % n, g = r >= R - 2 ? inner : skin;
+    const k1 = (k + 1) % n;
+    // Stop the crescent before the lobe and the open front.
+    const rimShadow = style === 'cel' && !lean && r === 2 && outline[k][1] > F.lobe && !outline[k][2];
+    const g = rimShadow || r >= R - 2 ? inner : skin;
     tri(`r${r}_${k}`, `r${r}_${k1}`, `r${r + 1}_${k1}`, g); tri(`r${r}_${k}`, `r${r + 1}_${k1}`, `r${r + 1}_${k}`, g);
   }
   for (let k = 0; k < n; k++) { const k1 = (k + 1) % n; tri(`r0_${k1}`, `r0_${k}`, 'root', skin); tri(`r${R - 1}_${k}`, `r${R - 1}_${k1}`, 'bowl', inner); }

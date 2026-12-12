@@ -25,3 +25,5 @@ New Z-Fighter and Shonen High lead, heroine, rival and stoic looks share the lay
 The painted Z-Fighter and Shonen High heads now use cel lighting across the cheek, jaw and fringe, with a lash shadow and a lower iris reflection. Their original face contours and eye openings remain in place. The four named adult looks also carry nose and mouth profiles.
 
 New Z-Fighter and Shonen High heads ease from the cheek through the jaw into a rounded chin tip. Saved cel heads retain their original contour.
+
+Refined anime heads now carry a sculpted fold and a skin-relative ear shadow. The lead and stoic short cuts part around the ear across all three styles.

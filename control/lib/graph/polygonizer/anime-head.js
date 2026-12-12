@@ -982,7 +982,7 @@ function scaleParts(parts, scale) {
  * with it: its root at the ellipsoid's centre (on the head's surface), its height and depth the ellipsoid's. The
  * studio-exact face (`sculpt: false`) keeps the ellipsoid. */
 const EAR_INSET = 0.09;   // of the ear's height
-function animeEar(studio, register, pivot, pitch) {
+function animeEar(studio, register, pivot, pitch, refined) {
   // the studio's pitch about x in hero metres (studio y up → hero z, studio z back → hero −y): (y, z) turned by `a`
   const turn = (a) => { const c = dmath.cos(a), sn = dmath.sin(a); return (p) => { const y = p[1] - pivot[1], z = p[2] - pivot[2]; return [p[0], pivot[1] + c * y - sn * z, pivot[2] + sn * y + c * z]; }; };
   const flat = studio.points.map(turn(-pitch)), back = turn(pitch);
@@ -990,7 +990,12 @@ function animeEar(studio, register, pivot, pitch) {
   const side = lo[0] + hi[0] > 0 ? 1 : -1, height = hi[2] - lo[2];
   // EAR_INSET: the graphic face's ear set a little closer in to the head than the studio's (its root sunk into the skull),
   // so it sits snug against the sideburn and the side of the face
-  const e = earMesh({ origin: [(lo[0] + hi[0]) / 2 - side * EAR_INSET * height, (lo[1] + hi[1]) / 2, (lo[2] + hi[2]) / 2], side, height, width: (hi[1] - lo[1]) / (height * 0.61), style: 'anime', sparse: register === 'lowpoly' });
+  const origin = [(lo[0] + hi[0]) / 2 - side * EAR_INSET * height, (lo[1] + hi[1]) / 2, (lo[2] + hi[2]) / 2];
+  // Seat the root ahead of the temple locks. Scale the shift with the ear,
+  // preserving the authored earLevel, earBack and the head's pitch.
+  if (refined) origin[1] += 0.26 * height;
+  const e = earMesh({ origin, side, height, width: (hi[1] - lo[1]) / (height * 0.61), style: refined ? 'cel' : 'anime', sparse: register === 'lowpoly',
+    ...(refined ? { inner: 'EarFold', angle: 0.39, lift: 0.17, tilt: 0.13 } : {}) });
   const ids = Object.keys(e.points), at = Object.fromEntries(ids.map((id, i) => [id, i]));
   return { points: ids.map((id) => back(e.points[id])), faces: e.faces.map((f) => f.map((id) => at[id])), groups: e.groups };
 }
@@ -1066,7 +1071,7 @@ export function animeHead({ preset = 'female', face = {}, hair, expression = 'ne
       : model.parts;
     return { size: FACE_PAINT_SIZE, faces, uv, ...(recipe.sculpt?.cel ? { cel: true } : {}), layers: paintLayers(visible, (p) => unpitch(p), { eyeStyle: recipe.sculpt?.eyeStyle, mouthShape: recipe.sculpt?.mouthShape, noseWidth: model.nose?.width, noseProfile: model.nose ? undefined : recipe.sculpt?.nose?.profile, modern: recipe.sculpt?.modern || recipe.sculpt?.cel, soft: recipe.sculpt?.softContour || recipe.sculpt?.cel }), ...(noseKeep ? { noseKeep } : {}) };
   })() : null;
-  for (const ear of components(meshOf(trisOf(skinFlat, model.ears.start, model.ears.end), null))) { const m = outward(orientConsistently(ear)); m.groups = m.groups.map(() => 'Skin'); meshes[centroid(m)[0] > 0 ? 'earR' : 'earL'] = SCULPT ? animeEar(m, COARSE ? 'lowpoly' : register, toM(model.pivot), model.pitch) : m; }
+  for (const ear of components(meshOf(trisOf(skinFlat, model.ears.start, model.ears.end), null))) { const m = outward(orientConsistently(ear)); m.groups = m.groups.map(() => 'Skin'); meshes[centroid(m)[0] > 0 ? 'earR' : 'earL'] = SCULPT ? animeEar(m, COARSE ? 'lowpoly' : register, toM(model.pivot), model.pitch, recipe.sculpt.softContour || recipe.sculpt.taperChin) : m; }
   const lens = (part, group, depth) => {
     for (const c of components(meshOf(trisOf(model.parts[part]), null))) {
       const o = orientConsistently(c); o.groups = o.groups.map(() => group);
