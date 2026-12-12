@@ -139,7 +139,7 @@ export function resolveCharacterLight(manifest, ctx = {}) {
   const softHair = anime && (manifest.recipe?.parts?.face
     ? !!manifest.recipe.parts.face.softContour || hasHairCrests(manifest.recipe.parts)
     : (hero.sculpt !== false && finish === 'modern-soft') ||
-      (hero.hair !== 'none' && !hero.hair?.shapes && (hero.hair?.fineLocks ?? guided)));
+      (hero.hair !== 'none' && (!hero.hair?.shapes || hero.hair.shapes.replace?.length === 0) && (hero.hair?.fineLocks ?? guided)));
   // (and keeps the painted face's brow block, the `Brow` group, unlit as the ink is)
   const brow = (l) => (!painterly || (l.unlit ?? []).includes('Brow') ? l : { ...l, unlit: [...(l.unlit ?? []), 'Brow'] });
   // a BUILT ANIMAL asking for the default light (`toon.light: true`: a game's anime setting, mutagen/setting.js) stands

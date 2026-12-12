@@ -106,6 +106,34 @@ export const ANIME_HAIR = ratioControls({
 /** HAIR TRAITS (hero-looks): controls and, where the word is a direction, clump LOCK edits (studio construction units).
  * Words disjoint from the family names. `messy` is authored, not dice: five clumps, fixed offsets. */
 export const ANIME_HAIR_MOVES = Object.freeze({
+  // Crown modifiers keep the underlying cut, including its fringe and ears.
+  // A fixed focal lock, supporting masses and shorter echoes define the outline.
+  'flare-crown': { note: 'a high diagonal crest of broad tapered spikes, with a lower counter-sweep', hair: { fineLocks: true, shapes: { replace: [], carrots: [
+    { at: [120, 80], dir: [0.27, 1, 0.66], length: 0.87, base: 0.48, sink: 0.33, curve: 0.14 },
+    { at: [234, 69], dir: [-0.76, 0.51, 0.62], length: 0.85, base: 0.43, sink: 0.31, curve: 0.12 },
+    { at: [95, 44], dir: [1, 0.42, 0.54], length: 0.59, base: 0.36, sink: 0.34, curve: 0.16 },
+    { at: [265, 42], dir: [-1, 0.12, 0.48], length: 0.57, base: 0.32, sink: 0.38 },
+    { at: [182, 41], dir: [0.24, 0.26, 1], length: 0.6, base: 0.38, sink: 0.35 },
+    { at: [48, 64], dir: [0.83, 0.6, -0.1], length: 0.74, base: 0.35, sink: 0.31 },
+  ] } } },
+  'razor-sweep': { note: 'a low asymmetric sweep of hooked pepper locks with a broken rear edge', hair: { fineLocks: true, shapes: { replace: [], peppers: [
+    { at: [322, 78], dir: [-1, 0.06, 0.15], length: 1.19, width: 0.29, bend: 0.41 },
+    { at: [290, 68], dir: [-1, -0.17, 0.3], length: 0.81, width: 0.26, bend: 0.34 },
+    { at: [245, 48], dir: [-0.97, -0.38, 0.41], length: 0.75, width: 0.205, bend: 0.24 },
+    { at: [273, 62], dir: [-1, -0.42, 0.58], length: 0.66, width: 0.23, bend: 0.21 },
+    { at: [228, 29], dir: [-0.74, -0.48, 0.65], length: 0.72, width: 0.15, bend: 0.18 },
+    { at: [165, 64], dir: [-0.52, -0.1, 1], length: 0.98, width: 0.23, bend: 0.21 },
+    { at: [104, 50], dir: [0.36, -0.35, 1], length: 0.75, width: 0.17, bend: 0.24 },
+  ] } } },
+  'comma-wave': { note: 'broad curved banana locks rolled to one side with a falling comma', hair: { fineLocks: true, shapes: { replace: [], bananas: [
+    { at: [315, 61], dir: [1, -0.43, -0.24], length: 1.53, width: 0.48, flat: 0.56, bend: 0.54 },
+    { at: [265, 73], dir: [1, -0.27, 0.12], length: 1.34, width: 0.37, flat: 0.61, bend: 0.46 },
+    { at: [16, 32], dir: [0.35, -1, -0.24], length: 0.84, width: 0.26, bend: 0.48 },
+    { at: [301, 39], dir: [-0.56, -0.77, 0.2], length: 0.74, width: 0.25, bend: 0.24 },
+  ] } } },
+  'ribbon-fall': { note: 'cupped peel ribbons fanning down behind the ears', hair: { fineLocks: true, shapes: { replace: [], layers: [
+    { shape: 'peel', az: [93, 267], el: [28, 45], rows: 1, count: 9, length: 1.18, width: 0.43, bend: 0.19, cup: 0.44, flat: 0.29, cap: 1, lift: 0.16, blunt: 0.09, vary: 0.12 },
+  ] } } },
   spiky: { note: 'thinner clumps drawn to sharper tips, a little more crown', hair: { taper: 1.25, thickness: 0.85, volume: 1.06 } },
   sleek: { note: 'a closer mass, softer tips, flatter narrower clumps', hair: { volume: 0.95, taper: 0.85, thickness: 0.8, clump: 0.95 } },
   messy: { note: 'fuller, wider clumps with a sweep and five tips pushed off the fall', hair: { volume: 1.08, clump: 1.06, sweep: 0.08,

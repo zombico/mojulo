@@ -194,3 +194,22 @@ The adult jaw blends chin and jaw widths over the lower rings and eases the side
 The `modern-soft` and `cel-taper` finishes seat the ear slightly forward and shape a light rim, recessed crescent and raised inner fold on the original ear rings. The `EarFold` group derives its colour from the current six-digit `Skin` swatch unless a palette override is supplied. Ear height and depth still respond to `earLevel` and `earBack`.
 
 The lead and stoic short cuts frame the ear with temple guides 1 and 2. Sweeping the second guide back also tucks its fine lock behind the ear. Longer cuts may cover it. Reapply the style to refresh stored cut guides.
+
+### Profile and silhouette
+
+The refined mouth uses the existing lip line as the centre of its depth relief. Upper and lower lip planes turn back into the chin near the centre of the face. The effect fades across the cheek. Custom nose dials keep their original surface. The named wedge, blade and Roman noses use distinct bridge slopes and returns under the tip.
+
+### Vegetable shapes as accents
+
+For an anime hero with `look: 'lead'`, choose one of these optional hair words. All four use the same fitted fringe and temple guides. The styles still control the underlying cut.
+
+| Hair word | Form | Silhouette decision |
+| --- | --- | --- |
+| `flare-crown` | 6 carrots | One tall diagonal, a lower counterweight and a staggered fan |
+| `razor-sweep` | 7 peppers | A long hooked sweep and a shorter broken edge at the back |
+| `comma-wave` | 4 bananas | A broad roll and a curved front tip |
+| `ribbon-fall` | 9 peels | A fitted row falling behind the ears with a staggered hem |
+
+Use `hair: ['flare-crown', { shapes: { scale: 0.85 } }]` for a smaller version. Set the main direction and reach first. Keep roots, piece order and counts stable between grades. The play mesh samples each path less densely. A layer's variation is a fixed function of its row and index, so changing the count can change neighbouring locks. Set `vary: 0` for an even row.
+
+For custom additions use `fineLocks: true` with `shapes: { replace: [], ... }`. The empty list retains fitted locks and their lighting. A replacement list still transfers the named regions to the shape builder. Choose one modifier at a time for a predictable silhouette. An explicit hair family continues to override the look's cut.

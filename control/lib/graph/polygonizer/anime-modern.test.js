@@ -16,6 +16,32 @@ function character(cast, animeStyle = 'modern-anime', look = null) {
 }
 
 describe('modern-anime', () => {
+  for (const [hair, family, count] of [
+    ['flare-crown', 'Carrot', 6], ['razor-sweep', 'Pepper', 7],
+    ['comma-wave', 'Banana', 4], ['ribbon-fall', 'Peel', 9],
+  ]) it(hair + ' repeats its silhouette and keeps the fitted front', () => {
+    const h = character('male', 'z-fighter', 'lead');
+    const draw = (word, grade) => {
+      const eff = animeHeroEffective({ ...h, hair: word });
+      expect(validateAnimeHair(eff.hair)).toEqual([]);
+      return animeHead({ ...eff, preset: heroHeadPole(h), grade, paint: true });
+    };
+    const base = draw(undefined, 'play'), a = draw(hair, 'play'), b = draw(hair, 'play');
+    const pieces = recipe => Object.keys(recipe.parts).filter(k => k.startsWith('hair' + family));
+    expect(pieces(a)).toHaveLength(count);
+    for (const name of pieces(a)) expect(a.parts[name].offsets).toEqual(b.parts[name].offsets);
+    for (const name of ['face', 'hairFringe9', 'hairTempleR4', 'hairCrownL0']) {
+      expect(a.parts[name]).toBeDefined();
+      expect(a.parts[name].offsets).toEqual(base.parts[name].offsets);
+    }
+    const close = draw(hair);
+    expect(pieces(close)).toEqual(pieces(a));
+    for (const recipe of [a, close]) {
+      const audit = auditLayered(compileLayered(recipe));
+      for (const name of pieces(recipe)) expect(audit[name].pass, name).toBe(true);
+    }
+  }, 60000);
+
   for (const cast of ['female', 'male']) it(cast + ' keeps eye drawing optional through paint and blinks', () => {
     const h = character(cast);
     const draw = (eyeStyle, expression = 'neutral') => {
@@ -44,7 +70,9 @@ describe('modern-anime', () => {
       const draw = (sculpt, expression = 'neutral') => animeHead({ ...animeHeroEffective({ ...h, sculpt }), expression, preset: heroHeadPole(h), hair: 'none', grade: 'play', paint: true });
       const next = draw(), prior = draw({ finish: 'cel' });
       expect(next.parts.face.paint.cel).toBe(true);
-      const a = compileLayered(next).vertices, b = compileLayered(prior).vertices;
+      // Ears extend beyond the jaw and have their own placement.
+      const shell = mesh => mesh.vertices.filter((_, i) => mesh.provenance[i].part === 'face');
+      const a = shell(compileLayered(next)), b = shell(compileLayered(prior));
       expect(Object.keys(next.parts.face.offsets)).toEqual(Object.keys(draw(undefined, 'blink').parts.face.offsets));
       // Measure the silhouette after jaw lift and pitch, from the actual chin floor.
       const span = (points, height) => {

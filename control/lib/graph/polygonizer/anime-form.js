@@ -246,7 +246,14 @@ export function buildAnime(r, options = {}) {
       const N = nose, ramp = y > N.dorsumStart ? 0 : y > N.pronasale ? dmath.pow((N.dorsumStart - y) / (N.dorsumStart - N.pronasale), 1.3) : dmath.exp(-(((y - N.pronasale) / 0.05) ** 2));
       // (`shape: 'pyramid'`, sculpt `noseShape`: the nose as a pyramid, pyramidNose)
       if (!noseOff) z -= f.nose * (N.shape === 'pyramid' ? pyramidNose(N, x, y, EYE_Y) : N.tip * 0.135 * g(x, 0, N.tipWidth[0]) * g(y, N.pronasale, N.tipWidth[1]) + N.dorsum * 0.072 * g(x, 0, N.dorsumWidth) * ramp);
-      z -= 0.025 * g(x, 0, 0.18) * g(y, S.stomion !== undefined ? S.stomion + 0.035 : -0.50, 0.12);
+      const lip = y - (S.stomion ?? -0.535);
+      if (S.mouthShape && (S.softContour || S.taperChin) && !NOSE_OFF) {
+        // Keep the lip break local to the centre of the face. The upper lip
+        // leads, the lower rolls back into the hollow above the chin.
+        const relief = 0.034 * g(lip, 0.033, 0.084) + 0.021 * g(lip, -0.056, 0.068)
+          - 0.009 * g(lip, -0.006, 0.029) - 0.002 * g(lip, -0.137, 0.063);
+        z -= relief * g(x, 0, 0.148) * (1 - u * u);
+      } else z -= 0.025 * g(x, 0, 0.18) * g(y, S.stomion !== undefined ? S.stomion + 0.035 : -0.50, 0.12);
     }
     else { if (!noseOff) z -= f.nose * (0.135 * g(x, 0, 0.092) * g(y, -0.18, 0.085) + 0.072 * g(x, 0, 0.075) * g(y, 0.02, 0.20)); z -= 0.025 * g(x, 0, 0.18) * g(y, S?.stomion !== undefined ? S.stomion + 0.035 : -0.50, 0.12); }
     // canthusSetback: the lateral canthus set back along the globe (eye-local; faded to zero at the side seam)
@@ -678,7 +685,9 @@ export function buildAnime(r, options = {}) {
   const vx = h.volume * f.width, vy = h.volume, depth = h.volume, short = h.style === 'short', hime = h.style === 'hime';
   // the HAIR FORM (see the header): a neutral word dropped first, so an absent, empty or all-neutral form runs the studio's
   const HF = hairFormOf(options.hairForm);
-  const softLocks = !!(S?.softContour || HF?.fineLocks) && !HF?.shapes;
+  // An additive ornament keeps the fitted fringe, temple locks and crests.
+  const additive = HF?.shapes?.replace?.length === 0;
+  const softLocks = !!(S?.softContour || HF?.fineLocks) && (!HF?.shapes || (additive && HF.fineLocks));
   // the spine law (hair-spine.js, `spine`): each lock's centre line kept by name, for the still wind below
   const SPINE = HF?.spine ?? null, SPINE_LINES = SPINE ? new Map() : null;
   // a curled lock is built with rings enough to draw its coil (eight a turn); every other lock keeps its count
@@ -1314,9 +1323,9 @@ const NOSE_MARKS = {
 };
 const NOSE_PROFILES = {
   button: { ...PYRAMID, tip: 0.32, lift: 0.048, curve: 2.25, under: 0.125, tipWidth: 0.105 },
-  wedge: { ...PYRAMID, tip: 0.338, curve: 1.4, under: 0.132, tipWidth: 0.108 },
-  blade: { ...PYRAMID, tip: 0.42, curve: 1.26, lift: 0.029, tipWidth: 0.078 },
-  roman: { ...PYRAMID, tip: 0.33, curve: 1, lift: 0.023, under: 0.13, tipWidth: 0.115 },
+  wedge: { ...PYRAMID, tip: 0.345, curve: 1.52, under: 0.141, tipWidth: 0.108 },
+  blade: { ...PYRAMID, tip: 0.366, curve: 1.38, lift: 0.029, tipWidth: 0.078 },
+  roman: { ...PYRAMID, tip: 0.338, curve: 1.08, lift: 0.023, under: 0.14, tipWidth: 0.115 },
 };
 function pyramidNose(N, x, y, rootY) {
   // (`N.rootUp`, sculpt `bridgeRoot`: the root raised toward the brow, so the bridge starts between the brows and runs
