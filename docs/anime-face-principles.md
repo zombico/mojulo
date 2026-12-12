@@ -270,5 +270,6 @@ Append one fastener to a fitted cut. For example, use `hair: ['bell-cut', 'clasp
 | `ribbon` | Gather the back into a side tail. A bob gets a shorter tail. The bow shares the tie point, including any authored `sideTail` side and height. | `Ribbon`, `HairTrim` |
 | `clasp` | Pull the outer fringe up on the right and sweep that temple behind the ear. | `HairTrim` |
 | `hairband` | Lift both outside edges of the fringe and sweep both temples back. | `HairBand` |
+| `bandana` | Raise the bangs, compress the side and rear sections under a folded forehead wrap and release the hair above the ears. The knot sits behind the right ear. | `Bandana` |
 
 The guide edits happen before section fitting. The hardware follows head pitch and can be hidden separately to inspect the silhouette. Use these with fitted locks. A sculpted cut that replaces a section owns its own outline.

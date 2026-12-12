@@ -65,7 +65,7 @@
  * and back ends kicked out), `spikes` (the short family's clumps as broad radiating spikes) and `sideTail` (the back gathered to a tie behind one ear, one round tail over the shoulder,
  * its clump `tail`). Nothing here is written into the recipe.
  */
-import { hairFasteners } from './anime-fasteners.js';
+import { hairFasteners, bandanaHeight } from './anime-fasteners.js';
 import * as dmath from '../../util/dmath.js';
 import { noseDial } from './anime-nose.js';
 import { lockSpine, lockB, spineFor, coilOffsets, coilSteps } from './hair-spine.js';
@@ -746,6 +746,11 @@ export function buildAnime(r, options = {}) {
   const rootWidth = (t, follow) => 1 - follow * 0.78 * (1 - clamp(t / 0.45)) ** 2;
   function lock(name, root, control, tip, width, normal, taperK = h.taper, thick = 1, cut = false, ringsBase = PLAY ? 7 : 14, seated = false) {
     if (SH_REPLACED(name)) return;   // the shapes took this clump group over
+    if (fastener === 'bandana' && name.startsWith('fringe-')) {
+      const lift = Math.max(0, .60 - tip[1]) * .89;
+      control = add(control, [0, lift * .55, .035]);
+      tip = add(tip, [tip[0] * .09, lift, .045]);
+    }
     // Pull the outside bangs and side panels together before fitting or skinning.
     if (fastener === 'clasp' || fastener === 'hairband') {
       const side = name.startsWith('left-') || tip[0] < 0 ? -1 : 1;
@@ -1272,6 +1277,26 @@ export function buildAnime(r, options = {}) {
   // a form shell waves in its plane instead (its members side by side would shear if they coiled)
   const curled = SPINE && (SPINE.curl || Object.values(SPINE.regions ?? {}).some((o) => o?.curl) || Object.values(SPINE.locks ?? {}).some((o) => o?.curl));
   if (SPINE && (SPINE.wind?.R > 0 || curled)) windLocks(parts.hair, locks, SPINE_LINES, SPINE, FIT);
+  // Compress the gathered locks against the skull under the cloth. Retain
+  // some depth between the inner and outer sheets, even at full tension.
+  const wrapFit = fastener === 'bandana' ? FIT ?? hairFit(surface, f, h, HF) : null;
+  if (wrapFit) {
+    const hair = parts.hair;
+    for (let i = capEnd; i < hair.length; i += 3) {
+      const y = hair[i + 1];
+      if (y < -.2 || y > 1) continue;
+      const a = dmath.atan2(hair[i], .07 - hair[i + 2]);
+      // Keep tension at the nape but release the panels beside the ear.
+      const ear = clamp((.53 - Math.abs(dmath.cos(a))) / .25);
+      const pull = clamp((.34 - Math.abs(y - bandanaHeight(a))) / .21)
+        * (1 - ear * clamp((.38 - y) / .21));
+      if (pull) {
+        const p = wrapFit.drape(hair.slice(i, i + 3), .012, .88 * pull);
+        hair[i] = p[0];
+        hair[i + 2] = p[2];
+      }
+    }
+  }
   // Six-degree chin-up resting pose; upper neck follows while shoulders remain anchored.
   function pitched(p, weight = 1) { const a = pitch * weight, c = dmath.cos(a), s = dmath.sin(a), y = p[1] - pivot[1], z = p[2] - pivot[2]; return [p[0], pivot[1] + c * y - s * z, pivot[2] + s * y + c * z]; }
   for (const [name, array] of Object.entries(parts)) for (let i = 0; i < array.length; i += 3) { const p = array.slice(i, i + 3), neck = name === 'skin' && i >= neckStart && i < neckEnd; let weight = 1; if (neck) { const t = clamp((p[1] - fy(-1.25)) / (fy(-0.38) - fy(-1.25))); weight = t * t * (3 - 2 * t); } array.splice(i, 3, ...pitched(p, weight)); }
@@ -1279,7 +1304,7 @@ export function buildAnime(r, options = {}) {
   for (let i = 0; i < headPolygons.length; i++) headPolygons[i] = headPolygons[i].map((p) => pitched(p));
   for (const lk of locks) for (const key of ['root', 'control', 'tip']) lk[key] = pitched(lk[key]);
   for (const lk of locks) if (lk.line) lk.line = lk.line.map((p) => pitched(p));   // (a coated lock's centre line, pitched with it)
-  return { headPolygons, parts, cage, guides, locks, ...(fastener ? { fasteners: hairFasteners(fastener, capPoint, tie, pitched) } : {}), ...(options.sideburnPatch ? { burns } : {}), recipe: structuredClone(r), neck: { start: neckStart, end: neckEnd }, ears: { start: earsStart, end: neckStart }, cap: { start: capStart, end: capEnd }, pitch, pivot, ...(registrationFront !== undefined ? { registrationFront } : {}), ...(ND ? { nose: { box: ND.box, width: ND.width, keep: ND.keep, floorY: STUDIO.reduce((m, Y, i) => (i % 2 ? m : Math.min(m, pitched([0, Y, STUDIO[i + 1]])[1])), Infinity) } } : {}) };
+  return { headPolygons, parts, cage, guides, locks, ...(fastener ? { fasteners: hairFasteners(fastener, capPoint, tie, pitched, wrapFit) } : {}), ...(options.sideburnPatch ? { burns } : {}), recipe: structuredClone(r), neck: { start: neckStart, end: neckEnd }, ears: { start: earsStart, end: neckStart }, cap: { start: capStart, end: capEnd }, pitch, pivot, ...(registrationFront !== undefined ? { registrationFront } : {}), ...(ND ? { nose: { box: ND.box, width: ND.width, keep: ND.keep, floorY: STUDIO.reduce((m, Y, i) => (i % 2 ? m : Math.min(m, pitched([0, Y, STUDIO[i + 1]])[1])), Infinity) } } : {}) };
 }
 
 /** The SCULPT's neutral values (buildAnime's own units): a word equal to its neutral is dropped before the build, so an

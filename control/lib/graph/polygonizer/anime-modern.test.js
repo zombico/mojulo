@@ -622,6 +622,21 @@ describe('modern-anime', () => {
 });
 
 describe('hair fasteners', () => {
+  for (const [cast, look, cut] of [['male', 'lead', 'textured-crop'], ['female', 'heroine', 'bell-cut']]) {
+    it('bandana lifts the fringe on the ' + cut, () => {
+      const hero = character(cast, 'modern-anime', look);
+      const draw = (hair, grade) => animeHead({ ...animeHeroEffective({ ...hero, hair }), preset: heroHeadPole(hero), grade });
+      for (const grade of ['play', undefined]) {
+        const head = draw([cut, 'bandana'], grade), loose = draw(cut, grade);
+        const fringe = Object.keys(loose.parts).find(k => /^hair(Form)?Fringe/.test(k));
+        expect(head.parts[fringe].offsets).not.toEqual(loose.parts[fringe].offsets);
+        expect(head.parts.bandanaWrap.group).toBe('Bandana');
+        expect(head.parts.bandanaKnot).toBeDefined();
+        expect(head.parts.face.offsets).toEqual(loose.parts.face.offsets);
+        expect(Object.values(auditLayered(compileLayered(head))).every(r => r.pass)).toBe(true);
+      }
+    }, 30000);
+  }
   it('can wear glasses with a pinned bell cut', () => {
     const head = animeHead({ hair: ['bell-cut', 'clasp'], eyewear: 'roundGlasses', grade: 'play', paint: true });
     expect(head.parts.frameRimR).toBeDefined();

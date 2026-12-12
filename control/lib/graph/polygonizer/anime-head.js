@@ -125,6 +125,7 @@ function closeCut(front, fringe, trim, controls) {
 export const ANIME_HAIR_MOVES = Object.freeze({
   ribbon: { note: 'gather the back into a bowed side tail', hair: { fastener: 'ribbon' } },
   clasp: { note: 'pin one temple back with paired slides', hair: { fastener: 'clasp' } },
+  bandana: { note: 'lift the bangs under a tied forehead wrap', hair: { fastener: 'bandana' } },
   hairband: { note: 'sweep both temples behind the ears under a fitted band', hair: { fastener: 'hairband' } },
   'crew-cut': { note: 'a close cap and high cropped hairline with clear temples',
     hair: closeCut(0.72, 0.75, 0.24, { thickness: 0.7, clump: 0.94, fringeNotch: 1,
@@ -513,7 +514,7 @@ function hairFormErrors(entry, at) {
     const v = entry[k]; if (v === undefined || v === null || v === false) continue;
     if (k === 'lift') { if (!fields(k, v, LIFT_KEYS, (f, x) => num(`lift.${f}`, x, 0, 0.5))) errs.push(`${at}.lift: { ${LIFT_KEYS.join(', ')} } (construction units off the skull, the head ≈ 2.2 tall), or false`); }
     else if (k === 'section') { if (!HAIR_SECTIONS.includes(v)) errs.push(`${at}.section: ${HAIR_SECTIONS.join(' | ')}`); }
-    else if (k === 'fastener') { if (!['ribbon', 'clasp', 'hairband'].includes(v)) errs.push(`${at}.fastener: ribbon, clasp, hairband or false`); }
+    else if (k === 'fastener') { if (!['ribbon', 'clasp', 'hairband', 'bandana'].includes(v)) errs.push(`${at}.fastener: ribbon, clasp, hairband, bandana or false`); }
     else if (k === 'fineLocks') { if (v !== true && v !== 'sparse') errs.push(`${at}.fineLocks: true, false or sparse`); }
     else if (k === 'ridge') num(k, v, 0, 2);
     else if (k === 'flute') num(k, v, 0, 1);
@@ -1196,7 +1197,7 @@ export function animeHead({ preset = 'female', face = {}, hair, eyewear, express
       if (lk.coat && lk.line?.length > 1) { const Fr = lockCoatFrame(m.points, lk.line.map(toM), capCentre ??= centroid(cap)); m.coat = { spec: resolveHairCoat(lk.coat), ...Fr }; }
       meshes[LOCK_PART(lk.name)] = m; }
     if (model.fasteners) {
-      palette = { Ribbon: '#cf345c', HairTrim: '#ffca62', HairBand: '#5088b9', ...palette };
+      palette = { ...(model.fasteners.bandanaWrap ? { Bandana: '#c73348' } : {}), Ribbon: '#cf345c', HairTrim: '#ffca62', HairBand: '#5088b9', ...palette };
       for (const [name, m] of Object.entries(model.fasteners))
         meshes[name] = outward(orientConsistently({ ...m, points: m.points.map(toM) }));
     }

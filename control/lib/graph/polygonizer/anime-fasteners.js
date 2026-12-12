@@ -1,7 +1,10 @@
 // Cross sections in the same unpitched space as the cap and lock guides.
 import { sin, cos } from '../../util/dmath.js';
 
-export function hairFasteners(kind, cap, tie, pitch) {
+// The cloth clears the eyebrows and slopes down toward the nape.
+export const bandanaHeight = a => .35 + .19*cos(a) + .022*sin(2*a);
+
+export function hairFasteners(kind, cap, tie, pitch, wrapFit) {
   const pieces = {};
   function loft(name, group, stations, point, n = 8) {
     const faces = [], points = [];
@@ -42,6 +45,27 @@ export function hairFasteners(kind, cap, tie, pitch) {
           const a = .96 + x, p = cap(a, .78 + d*.045 - x*.24), r = .097 + w*v;
           return [p[0] + r*sin(a), p[1] + w*u, p[2] - r*cos(a)];
         });
+    }
+  } else if (kind === 'bandana') {
+    const knot = 2.35;
+    const seat = (a, u, v) => {
+      const y = bandanaHeight(a) + (.14 + .025*cos(a))*u;
+      // A shallow crease in the outward face separates the folded lower edge.
+      const fold = v > .8 && u < -.35 ? .022 : 0;
+      const margin = .069 - .041*Math.max(0, cos(a)) + .054*v - fold;
+      return wrapFit.drape([2*sin(a), y, .07 - 2*cos(a)], margin, 1);
+    };
+    // Put both closed ends inside the knot, with a slight overlap.
+    const path = Array.from({ length: 49 }, (_, i) => knot - .025 + (2*Math.PI + .05)*i/48);
+    loft('bandanaWrap', 'Bandana', path, seat, 12);
+    const [x, y, z] = seat(knot, 0, 1);
+    loft('bandanaKnot', 'Bandana', [[-.14,.07],[0,.155],[.14,.07]],
+      ([h,r],u,v) => [x + r*u, y + h, z + r*v]);
+    for (const s of [-1, 1]) {
+      // Two unequal cloth ends flare out from the pinch and curl down.
+      loft(s > 0 ? 'bandanaLong' : 'bandanaShort', 'Bandana',
+        [[0,.038],[.24,.078],[.63,.115],[.89,.077],[1,.012]],
+        ([t,w],u,v) => [x + (.49 + s*.19)*t + w*u, y - (.55 - s*.14)*t*t + s*.135*t + w*u, z + .42*t + .034*v]);
     }
   } else if (kind === 'hairband') {
     const arc = Array.from({length: 33}, (_, i) => (i - 16) / 16);
