@@ -1,7 +1,7 @@
 // Street-name blades are static city faces, not a renderer feature or a traffic control.
 import { signPostFaces, streetBevel } from './street-finish.js';
-import { triangulateRings } from '../polygonizer/triangulate.js';
-import { SIGN_CAP_HEIGHT, SIGN_GLYPHS, SIGN_SPACE } from './street-sign-outlines.js';
+import { signInk } from '../signboards/ink.js';
+export { signInk } from '../signboards/ink.js';
 
 const KEYS = new Set(['mode', 'at', 'radius', 'limit']);
 const STEMS = ['ASH', 'BAY', 'BIRCH', 'CEDAR', 'DOCK', 'ELM', 'FIR', 'GROVE', 'HARBOR', 'IVY', 'JUNIPER', 'LAKE', 'MAPLE', 'MILL', 'OAK', 'PINE', 'QUAY', 'REED', 'SALT', 'SHORE', 'UNION', 'WATER', 'WILLOW'];
@@ -128,28 +128,6 @@ export function sidewalkSupport(grounds, m) {
   const cuts = grounds.filter(g => g.kind === 'curb-cut').map(bounds);
   return (x, y) => cuts.some(r => inside(r, x, y, -0.12 * m)) ? undefined :
     walks.find(r => inside(r, x, y, 0.045 * m))?.z;
-}
-
-// Only the small uppercase/digit character set ships. Lay it out by true
-// advances and tessellate each glyph once, keeping counters like O and 8 open.
-const signGlyphMesh = new Map();
-const TRACKING = 0.04;
-export function signInk(label, width, height, base, cap = 0.145) {
-  const placed = [];
-  let advance = 0;
-  for (const ch of label) {
-    const glyph = SIGN_GLYPHS[ch];
-    if (glyph) {
-      if (!signGlyphMesh.has(ch)) signGlyphMesh.set(ch, triangulateRings(glyph[1]));
-      placed.push({ x: advance, triangles: signGlyphMesh.get(ch) });
-    }
-    advance += (glyph?.[0] ?? SIGN_SPACE) + TRACKING;
-  }
-  const run = Math.max(0, advance - TRACKING);
-  const em = Math.min(cap / SIGN_CAP_HEIGHT, (width - 0.17) / (run || 1));
-  const baseline = base + (height - SIGN_CAP_HEIGHT * em) / 2;
-  return placed.flatMap(({ x, triangles }) => triangles.map(tri =>
-    tri.map(([u, v]) => [(u + x - run / 2) * em, v * em + baseline])));
 }
 
 export function streetSignFaces(signs, m = 1) {

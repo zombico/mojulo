@@ -2,7 +2,7 @@
 // across it; a standing piece's foot on the walk under it; a piece over no surface of its kind, or out of reach, is left;
 // trees' feet on the ground under them. And the metro: its street's paint on its road wherever it runs.
 import { describe, it, expect } from 'vitest';
-import { drawnGround, settleStamps, settleTrees, SETTLE } from './settle.js';
+import { drawnGround, settleStamps, settleTrees, settleVehicles, SETTLE } from './settle.js';
 import { assembleGeocityScene } from './scene.js';
 
 // a road drawn as one quad 40 m square, its corners off a plane (a drape's cell on a hill's crown: two flat triangles)
@@ -72,3 +72,10 @@ describe('a metro\'s street settled', () => {
     }
   });
 }, 300000);
+
+it('seats parked vehicles on the drawn road and leaves a vehicle on a separate level alone', () => {
+  const cars = [{ pos: [30, 10, 11.8] }, { pos: [30, 10, 30] }];
+  settleVehicles(cars, ground.carriage);
+  expect(cars[0]).toEqual({ pos: [30, 10, 11.9], slope: [0.05, 0.04] });
+  expect(cars[1]).toEqual({ pos: [30, 10, 30] });
+});

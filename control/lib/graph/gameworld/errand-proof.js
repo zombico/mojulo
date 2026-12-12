@@ -102,6 +102,22 @@ export function proveErrands(world, manifests) {
     const legs = [], assumed = [], missing = [];
     const solvable = E.laws.find((l) => l.law === 'solvable');
     const order = solvable.holds ? E.order : [];
+    // A local phone job needs one live bus from acceptance through hand-in.
+    // Starting a new visit at each trade would discard the subscription and task flags.
+    const local = manifests[E.giver]?.game?.mechanics ?? [];
+    const task = local.find(m => m.kind === 'task' && m.id === E.id);
+    const delivery = local.find(m => m.kind === 'deliver' && m.id === E.id);
+    if (task && delivery && order.length && E.list.every(n => n.at === E.giver && !n.from)) {
+      const route = order.map(item => local.find(m => m.kind === 'trade' && m.item === item)?.at);
+      if (route.every(Array.isArray)) {
+        const r = visit(manifests[E.giver], store, bag, [...route, delivery.at],
+          [{ type: `app:sub:${task.app}` }, { type: `app:take:${E.id}` }]);
+        const proved = r.log.includes(`errand:done:${E.id}`);
+        bag = r.bag;
+        return { errand: E.id, proved, legs: [{ item: proved ? 'delivered' : 'attempted', level: E.giver, bag: { ...bag } }],
+          assumed, arrives: [], says: `${task.app}: ${order.join(' → ')} → ${proved ? 'delivered' : 'unpaid'}` };
+      }
+    }
     for (const item of order) {
       const N = E.list.find((x) => x.item === item), M = manifests[N.at];
       if (!M) { missing.push(N.at); continue; }

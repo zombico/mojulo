@@ -78,3 +78,17 @@ describe('a body with a moving part (a refuse truck\'s tailgate)', () => {
     expect(keys([{ model: 'familySedan', gate: true }])).toEqual(['familySedan|paint', 'familySedan|trim']);
   });
 });
+
+it('shares service markings and roof fittings between parked cars and moving traffic', () => {
+  for (const [model, extra] of [['familySedan', 'taxi-sign'], ['crossover', 'lightbar-rb']]) {
+    const list = [];
+    parkCar(list, { model, extra, x: 1, y: 2, z: 0, paint: '#ffffff' });
+    parkCar(list, { model, x: 3, y: 2, z: 0, paint: '#cccccc' });
+    const repeat = carRepeats(list, { pool: [{ model, extra }] }).find((r) => r.pool === `${model}|${extra}`);
+    expect(repeat.transforms).toHaveLength(1);
+    const points = repeat.template.flatMap((f) => f.corners);
+    expect(points.flat().every(Number.isFinite)).toBe(true);
+    expect(points.some((p) => p[2] > carModel(model).H)).toBe(true);
+    for (const side of [-1, 1]) expect(points.some(([x, , z]) => side * x > 0.7 && z < 1)).toBe(true);
+  }
+});

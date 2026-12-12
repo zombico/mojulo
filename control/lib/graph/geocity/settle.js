@@ -102,6 +102,18 @@ export function settleStamps(stamps, ground) {
   return { seated, left };
 }
 
+/** Seat parked road vehicles on the same triangles as the bay markings.
+ *  Leave steep faces and elevated decks outside the road index alone. */
+export function settleVehicles(vehicles, carriage) {
+  for (const car of vehicles) {
+    const [x, y, z] = car.pos, hit = carriage.at(x, y, z);
+    if (!hit || Math.hypot(...hit.grad) > 0.18) continue;
+    car.pos = [x, y, r5(hit.z)];
+    if (hit.grad.some((v) => Math.abs(v) > 1e-5)) car.slope = hit.grad.map(r5);
+    else delete car.slope;
+  }
+}
+
 /** Each tree's foot (`z0`) on the walk, the lawn or the plaza drawn under it. */
 export function settleTrees(trees, ground) {
   let seated = 0, left = 0;

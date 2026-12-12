@@ -63,3 +63,11 @@ describe('a body language', () => {
     expect(() => bodyShape({ ...FLEET[CAR], language: 'nope' })).toThrow(/unknown language/);
   });
 });
+
+it.each(['pickup', 'van'])('%s has a rising bonnet with glass only above the cowl', (cls) => {
+  const S = spec(cls, 'current'), B = bodyShape(S), hood = S.profile.hood;
+  expect(B.section(hood).g).toBeCloseTo(0, 6);
+  expect(B.topAt(hood)).toBeGreaterThan(B.topAt(B.nl));
+  const mid = (hood + B.A) / 2;
+  expect(B.topAt(mid) - (B.topAt(hood) + B.topAt(B.A)) / 2).toBeCloseTo(0.018, 5);
+});

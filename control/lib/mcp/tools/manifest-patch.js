@@ -35,7 +35,7 @@ export const PATCH_OPS = Object.freeze(['set', 'remove', 'add']);
 export const MONOMER_ARRAYS = Object.freeze(Object.keys(MONOMER_KIND_OF_KEY));
 // the lists whose entries an op may name by id: the workbench's monomers, and a composed stage's things (`props`,
 // era/compose-dress.js: laid as a default, each the operator's to set, remove or add to)
-export const ID_ARRAYS = Object.freeze([...MONOMER_ARRAYS, 'props']);
+export const ID_ARRAYS = Object.freeze([...MONOMER_ARRAYS, 'signboards', 'graffiti', 'murals', 'props']);
 
 const isObject = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 const isId = (v) => typeof v === 'string' && v.length > 0;
@@ -112,6 +112,10 @@ function findById(doc, id, where) {
 /** The cut or mover that still names this monomer, or null. */
 function dependantOf(doc, key, spec) {
   const id = isId(spec.id) ? spec.id : null;
+  if (id && key === 'signboards') {
+    const dependent = doc.signboards.findIndex(b => b?.use === id);
+    if (dependent >= 0) return `signboards[${dependent}] still uses '${id}'`;
+  }
   if (id && Array.isArray(doc.cuts)) {
     for (let i = 0; i < doc.cuts.length; i += 1) {
       const c = doc.cuts[i];
@@ -129,7 +133,7 @@ function dependantOf(doc, key, spec) {
     const others = MONOMER_ARRAYS.flatMap((k) => (Array.isArray(doc[k]) ? doc[k] : []).filter((s) => s !== spec));
     const groups = new Set();
     if (isId(spec.group) && !others.some((s) => isObject(s) && s.group === spec.group)) groups.add(spec.group);
-    if (id) groups.add(id);
+    if (id) groups.add(key === 'signboards' ? 'signboard:' + id : key === 'murals' ? 'mural:' + id : key === 'graffiti' ? 'graffiti:' + id : id);
     for (let i = 0; i < doc.movers.length; i += 1) {
       const m = doc.movers[i];
       if (!isObject(m)) continue;
@@ -201,7 +205,7 @@ function applyRemove(doc, op, where, touched) {
   if (Array.isArray(parent)) {
     if (last === '-') throw new Error(`${where}: \`remove\` at '${path}' — '-' names the slot past the end; nothing is there`);
     const i = arrayIndex(parent, last, path, where, false);
-    if (segments.length === 2 && MONOMER_ARRAYS.includes(segments[0]) && isObject(parent[i])) {
+    if (segments.length === 2 && (segments[0] === 'murals' || segments[0] === 'graffiti' || segments[0] === 'signboards' || MONOMER_ARRAYS.includes(segments[0])) && isObject(parent[i])) {
       refuseIfDepended(doc, segments[0], parent[i], where, `'${path}'`);
       if (isId(parent[i].id)) touched.add(parent[i].id);
     }

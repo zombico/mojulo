@@ -73,12 +73,16 @@ import { collectShops, shopWalkRepeats } from './shop-walk.js';
 import { frontageTemplates, polishedFrontTemplate, frontsOf, wallsOf, shopBays, shopRise, entriesOf, FRONTAGE, FACINGS } from './frontage.js';
 import { SLOT, slotOf, storeSlot, tenantOf } from '../retail/store-slot.js';
 import { parkCar, carRepeats, carModel } from '../geotown/cars.js';
-import { fleetOf, pickOf, YARDS } from './fleets.js';
+import { civilianFleet, fleetOf, pickOf, YARDS } from './fleets.js';
 import { flowOf, flowLaws, FLOW_LOD } from './flow.js';
 import { industryTemplates, industrialPlan, INDUSTRY_FAR, PYLON, INDUSTRY_FINISHES, finishOf } from './industry.js';
 import { INDUSTRY_SEGMENTS, CIVIC_SEGMENTS } from './segments.js';
 import { sixesOf, crowdOf, CROWDS, SIX, SIX_WALK } from './crowd.js';
-import { HIGHWAY, deckAt, RAMP } from './highways.js';
+import { streetArt } from './street-art.js';
+import { SLAB, underDeck, aboveDeck } from './highway-structure.js';
+import { highwayDetail } from './highway-detail.js';
+import { highwayGuides } from './highway-guides.js';
+import { HIGHWAY, deckAt, RAMP, returnsAt } from './highways.js';
 import { WATERFRONT, WATERFRONT_PAINT, frameOf, waterfrontTemplates, shoreAt } from './waterfront.js';
 import { rooftopTemplates, rooftopPlan, lotRoofPlan, beaconsOf, BEACON, ROOFTOP } from './rooftop.js';
 import { assembleGeotownScene, coloursOf as townColoursOf } from '../geotown/scene.js';
@@ -87,7 +91,7 @@ import { PATTERNS } from '../geotown/pattern.js';
 import { outskirtsLook, OUTSKIRTS_LOOK } from './register.js';
 import { SPECIES } from '../vegetation/species.js';
 import { rowYards, shopYards, residentsLot, blockPark, schoolPitch, volunteers } from './backs.js';
-import { drawnGround, settleStamps, settleTrees, SETTLE } from './settle.js';
+import { drawnGround, settleStamps, settleTrees, settleVehicles, SETTLE } from './settle.js';
 import { materialContext, wordTile, MATERIAL_WORD_IDS } from '../era/arch-style.js';
 import { dressTownFace } from '../era/town-dress.js';
 import { plantPool, plantRepeats } from '../vegetation/pool.js';
@@ -451,6 +455,7 @@ export function assembleGeocityScene(m, ctx = {}) {
   };
   // the street's kit stamped where it stands: each template's transforms, drawn near the camera only
   const KIT = kitTemplates(LIGHT, { gauge: d.metro.roads.streetcar.gauge }), stamps = new Map();
+  const art = d.spec.streetArt ? streetArt(seed) : null;
   const signRoads = d.spec.streetSigns ? new Map() : null;
   // THE FRONTAGE (frontage.js): each building's walls as the street sees them, recorded as it is laid (its boxes, its
   // storeys, its use, the walls inside it), dressed once the cameras say which are near a person's eye
@@ -480,10 +485,15 @@ export function assembleGeocityScene(m, ctx = {}) {
   counts.industry = {};
   // (a tipper the site's own waiting truck, SITE.truck: one template between them)
   const machineAt = (arch, pos, rotZ) => { counts.machines = (counts.machines ?? 0) + 1; if (arch === SITE.truck[0]) { siteNear('truck', pos, rotZ); return; } (machines.get(arch) ?? machines.set(arch, []).get(arch)).push({ pos: P3(pos), ...(rotZ ? { rotZ: r5(rotZ) } : {}) }); };
+  const civilians = civilianFleet(seed);
+  const localFleet = (x, y) => {
+    const region = d.regions.find(({ rect: [x0, y0, x1, y1] }) => x >= x0 && x <= x1 && y >= y0 && y <= y1);
+    return civilians(region?.industrial ? 'industrial' : region?.ring);
+  };
   // (its nose along `nose`, [dx, dy]; `back`: [x, y] its tail, its middle half its length out along its nose: a rig
   // backed to a dock)
   const vehicleAt = (role, x, y, z, nose, key, back = false) => {
-    const v = pickOf(fleetOf(role), streamOf(seed, 'fleet', key)), heading = Math.atan2(-nose[0], nose[1]);
+    const v = pickOf(role === 'civilian' ? localFleet(x, y) : fleetOf(role), streamOf(seed, 'fleet', key)), heading = Math.atan2(-nose[0], nose[1]);
     if (back && !v.model.startsWith('site:')) { const h = carModel(v.model).L / 2, n = Math.hypot(nose[0], nose[1]) || 1; x += (nose[0] / n) * h; y += (nose[1] / n) * h; }
     if (v.model.startsWith('site:')) machineAt(v.model.slice(5), [x, y, z], heading);
     else { parkCar(vehicles, { x, y, z, heading, paint: v.paint, model: v.model, ...(v.extra ? { extra: v.extra } : {}) }); counts.vehicles = (counts.vehicles ?? 0) + 1; }
@@ -776,7 +786,15 @@ export function assembleGeocityScene(m, ctx = {}) {
   // street's kerbs, the carriageway between them laid as road, its corners still walk)
   const JUNCT = d.spec.junctions === 'road', kerbsNS = NS.map((l) => [l.at - l.road / 2, l.at + l.road / 2]);
   // (`ramps: 'diamond'`, highways.js diamondsOf: each ramp's SLIP ROAD cut out of the walks it runs over and laid as road)
-  const SLIPS = (d.slips ?? []).map((x) => x.rect), unslip = (q) => { let out = [q]; for (const h of SLIPS) out = out.flatMap((r) => (h[0] >= r[2] || h[2] <= r[0] || h[1] >= r[3] || h[3] <= r[1] ? [r] : [[r[0], r[1], h[0], r[3]], [h[2], r[1], r[2], r[3]], [Math.max(r[0], h[0]), r[1], Math.min(r[2], h[2]), h[1]], [Math.max(r[0], h[0]), h[3], Math.min(r[2], h[2]), r[3]]].filter((c) => c[2] - c[0] > 0.05 && c[3] - c[1] > 0.05))); return out; };
+  // Continue asphalt beneath the first ramp panel. A raised walk ending
+  // exactly at the foot otherwise protrudes through the incline on hills.
+  const SLIPS = (d.slips ?? []).map(slip => {
+    const r = d.ramps.find(x => x.id === slip.id), q = [...slip.rect];
+    const dir = Math.sign(r.u0 - r.u1);
+    q[(r.axis === 'x' ? 0 : 1) + (dir > 0 ? 2 : 0)] += dir * 12;
+    return q;
+  });
+  const unslip = (q) => { let out = [q]; for (const h of SLIPS) out = out.flatMap((r) => (h[0] >= r[2] || h[2] <= r[0] || h[1] >= r[3] || h[3] <= r[1] ? [r] : [[r[0], r[1], h[0], r[3]], [h[2], r[1], r[2], r[3]], [Math.max(r[0], h[0]), r[1], Math.min(r[2], h[2]), h[1]], [Math.max(r[0], h[0]), h[3], Math.min(r[2], h[2]), r[3]]].filter((c) => c[2] - c[0] > 0.05 && c[3] - c[1] > 0.05))); return out; };
   const laid = SLIPS.length ? (q, ...rest) => { for (const c of unslip(q)) drape(c, ...rest); } : drape;
   for (const l of d.lines) {
     const R2 = l.road / 2, M = MOUTHS.get(l.id) ?? [], X = JUNCT && l.axis === 'ew' ? kerbsNS : [];
@@ -1465,7 +1483,7 @@ export function assembleGeocityScene(m, ctx = {}) {
         box(a0, b0, a1, b1, z0, z1, famOf(brick, id)[1], roofs[strHash(id) % roofs.length], 'geocity:walkup');
         lights(a0, b0, a1, b1, z0, z1, resid, Rb);
       }
-    } else if (b.kind === 'construction') { if (Array.isArray(ctx.lots) && !far) ctx.lots.push({ id: b.id, kind: 'construction', rect: [r5(x0), r5(y0), r5(x1), r5(y1)], z: r5(zAt(cx, cy)) }); going(b, { x0, y0, x1, y1, longY, zAt, Rb, far }); }
+    } else if (b.kind === 'construction') { going(b, { x0, y0, x1, y1, longY, zAt, Rb, far }); }
     else if (b.kind === 'parking') parked(b, { x0, y0, x1, y1, longY, zAt, Rb });
     // (a vacant block by its neighbourhood's sites its contractor's yard, fleets.js: their machines staged on it)
     else if (b.kind === 'vacant' && d.yards?.[b.id]) { fenced(b, { x0, y0, x1, y1 }, zAt, 'fence'); yardOf(b, d.yards[b.id], { x0, y0, x1, y1, longY, zAt }); }
@@ -1516,6 +1534,8 @@ export function assembleGeocityScene(m, ctx = {}) {
     const w = x1 - x0, h = y1 - y0, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, zc = zAt(cx, cy), fh = b.ring === 'core' ? office : resid;
     const target = Math.max(3, Math.round(b.storeys.median)), n = Math.max(2, Math.round(target * b.progress)), top = zc + n * fh;
     const e = Math.min(w, h) * 0.18, q = [x0 + e, y0 + e, x1 - e, y1 - e], conc = '#9a9a96', yellow = '#e3b13a';
+    if (!far && Array.isArray(ctx.lots)) ctx.lots.push({ id: b.id, kind: 'construction', rect: [x0,y0,x1,y1].map(r5), z: r5(zc),
+      frame: { id: b.id, at: P3([cx,cy,top]), width: r5(q[2]-q[0]), depth: r5(q[3]-q[1]), floor: fh } });
     if (far) box(q[0], q[1], q[2], q[3], zc, top, conc, conc, 'geocity:frame');
     else {
       for (let k = 1; k <= n; k++) box(q[0], q[1], q[2], q[3], zc + k * fh - 0.3, zc + k * fh, conc, conc, 'geocity:frame');
@@ -1568,7 +1588,12 @@ export function assembleGeocityScene(m, ctx = {}) {
     const zf = typeof z === 'function' ? z : () => z;
     for (const [k, a, c, fixed, ax] of [['s', x0, x1, y0 + 0.4, 'x'], ['n', x0, x1, y1 - 0.4, 'x'], ['w', y0, y1, x0 + 0.4, 'y'], ['e', y0, y1, x1 - 0.4, 'y']]) {
       const kind = street === 'hoarding' && (b.sides[k]?.kind === 'street' || b.sides[k]?.kind === 'arterial') ? 'hoarding' : 'fence', len = kind === 'hoarding' ? 2.4 : 3.5;
-      for (let t = a + len / 2; t <= c - len / 2 + 1e-6; t += len) stamp(kind, ax === 'x' ? [t, fixed, zf(t, fixed)] : [fixed, t, zf(fixed, t)], ax === 'x' ? 0 : Math.PI / 2);
+      let index = 0;
+      for (let t = a + len / 2; t <= c - len / 2 + 1e-6; t += len) {
+        const pos = ax === 'x' ? [t, fixed, zf(t, fixed)] : [fixed, t, zf(fixed, t)];
+        stamp(kind, pos, ax === 'x' ? 0 : Math.PI / 2);
+        if (kind === 'hoarding') art?.panel(b, k, pos, index++);
+      }
     }
   }
   /** A RUN OF RAILING along a block's street sides (the kit's `railing`, its `gate` where `gates` name a place along a
@@ -2177,17 +2202,52 @@ export function assembleGeocityScene(m, ctx = {}) {
         put([[a[0], a[1], z0], [b[0], b[1], z1], [b[0], b[1], z1 + dz], [a[0], a[1], z0 + dz]], group, hex, neg);
         put([[e[0], e[1], z0], [c[0], c[1], z1], [c[0], c[1], z1 + dz], [e[0], e[1], z0 + dz]], group, hex, across);
       };
+      // Keep the far railing at a T junction. Open the near side and median
+      // across exactly the joining deck, even between grade stations.
+      const turns = returnsAt(d, h);
+      const mouths = hws.filter(j => j.joins?.includes(h.id)).map(j => ({
+        side: Math.sign((j.hi + j.lo) / 2 - h.at), lo: j.at - j.w / 2, hi: j.at + j.w / 2,
+      }));
+      const clear = [...mouths];
+      for (const dir of turns) {
+        const u = dir > 0 ? h.hi : h.lo;
+        clear.push({ side: 0, lo: Math.min(u, u - dir * 26), hi: Math.max(u, u - dir * 26) });
+        const a = P(u, -half), b = P(u, half), z = deckAt(h, u);
+        put([[...a, z], [...b, z], [...b, z + 1], [...a, z + 1]], 'geocity:barrier', barrier);
+      }
+      const merges = rampsOn.filter(r => r.highway === h.id).map(r => {
+        const tip = r.u0 + Math.sign(r.u0 - r.u1) * RAMP.open;
+        return { tip, side: r.side, lo: Math.min(tip, r.u0), hi: Math.max(tip, r.u0), outer: Math.abs(r.at - h.at) + r.w / 2 };
+      });
+      const slab = E?.evoke === 'skyline' ? D : SLAB;
+      const cuts = [...clear, ...merges].sort((a, b) => a.lo - b.lo);
       for (let i = 0; i + 2 < g.length; i += 2) {
         const u0 = g[i], u1 = g[i + 2], z0 = g[i + 1], z1 = g[i + 3], [a, b, c, e] = [P(u0, -half), P(u1, -half), P(u1, half), P(u0, half)];
         put([[a[0], a[1], z0], [b[0], b[1], z1], [c[0], c[1], z1], [e[0], e[1], z0]], 'geocity:highway', col.road);
-        put([[a[0], a[1], z0 - D], [b[0], b[1], z1 - D], [b[0], b[1], z1], [a[0], a[1], z0]], 'geocity:highway-side', conc, neg);
-        put([[e[0], e[1], z0 - D], [c[0], c[1], z1 - D], [c[0], c[1], z1], [e[0], e[1], z0]], 'geocity:highway-side', conc, across);
-        put([[a[0], a[1], z0 - D], [b[0], b[1], z1 - D], [c[0], c[1], z1 - D], [e[0], e[1], z0 - D]], 'geocity:highway-side', mix(conc, '#000000', 0.25), [0, 0, -1]);
+        put([[a[0], a[1], z0 - slab], [b[0], b[1], z1 - slab], [b[0], b[1], z1], [a[0], a[1], z0]], 'geocity:highway-side', conc, neg);
+        put([[e[0], e[1], z0 - slab], [c[0], c[1], z1 - slab], [c[0], c[1], z1], [e[0], e[1], z0]], 'geocity:highway-side', conc, across);
+        put([[a[0], a[1], z0 - slab], [b[0], b[1], z1 - slab], [c[0], c[1], z1 - slab], [e[0], e[1], z0 - slab]], 'geocity:highway-side', mix(conc, '#182234', 0.4), [0, 0, -1]);
         // (its barriers; an edge's left open where a ramp meets the deck, `dock`'s ramps)
         for (const [o0, o1] of [[-half, -half + 0.45], [half - 0.45, half], [-HIGHWAY.median / 2 + 0.2, HIGHWAY.median / 2 - 0.2]]) {
           const sg = o0 < -half + 1 ? -1 : o1 > half - 1 ? 1 : 0;
-          if (sg && rampsOn.some((r) => r.highway === h.id && r.side === sg && u1 > Math.min(r.u0, r.u0 + Math.sign(r.u1 - r.u0) * RAMP.open) && u0 < Math.max(r.u0, r.u0 + Math.sign(r.u1 - r.u0) * RAMP.open))) continue;
-          strip(u0, u1, o0, o1, 0.85, 'geocity:barrier', barrier);
+          let start = u0;
+          for (const cut of cuts) {
+            if (cut.hi <= start || cut.lo >= u1 || (sg ? sg !== cut.side : cut.outer)) continue;
+            if (cut.lo > start) strip(start, cut.lo, o0, o1, 0.85, 'geocity:barrier', barrier);
+            start = Math.max(start, cut.hi);
+          }
+          if (start < u1) strip(start, u1, o0, o1, 0.85, 'geocity:barrier', barrier);
+        }
+        for (const { tip, side, lo, hi, outer } of merges) {
+          const a = Math.max(lo, u0), b = Math.min(hi, u1);
+          if (b <= a) continue;
+          // The apron flares out of the shoulder and follows the deck grade.
+          const point = (u, offset, dz = 0) => [...P(u, side * offset), deckAt(h, u) + dz];
+          const edge = u => half + (outer - half) * Math.abs(u - tip) / RAMP.open;
+          const panel = (corners, group, color) => put((ax ? side : -side) > 0 ? corners : corners.reverse(), group, color);
+          panel([point(a, half - 0.4), point(b, half - 0.4), point(b, edge(b)), point(a, edge(a))], 'geocity:ramp', col.road);
+          panel([point(a, edge(a) - 0.4, 0.85), point(b, edge(b) - 0.4, 0.85), point(b, edge(b), 0.85), point(a, edge(a), 0.85)], 'geocity:barrier', barrier);
+          put([point(a, edge(a), -0.9), point(b, edge(b), -0.9), point(b, edge(b), 0.85), point(a, edge(a), 0.85)], 'geocity:barrier', barrier, side > 0 ? across : neg);
         }
       }
       // its piers: columns up to its underside, a cap beam across under it
@@ -2195,6 +2255,7 @@ export function assembleGeocityScene(m, ctx = {}) {
         const zt = deckAt(h, pr.u) - D, cw = h.water ? 2.4 : 1.6;
         for (const o of pr.cols) {
           const [x, y] = P(pr.u, o), zb = h.water ? zWater - 3 : S(x, y);
+          if (!h.water && zt - zb > 4.6) art?.pier([x, y, zb], h.axis, o);
           put([[x - cw / 2, y - cw / 2, zb], [x + cw / 2, y - cw / 2, zb], [x + cw / 2, y - cw / 2, zt], [x - cw / 2, y - cw / 2, zt]], 'geocity:highway-side', conc, [0, -1, 0]);
           put([[x + cw / 2, y - cw / 2, zb], [x + cw / 2, y + cw / 2, zb], [x + cw / 2, y + cw / 2, zt], [x + cw / 2, y - cw / 2, zt]], 'geocity:highway-side', conc, [1, 0, 0]);
           put([[x + cw / 2, y + cw / 2, zb], [x - cw / 2, y + cw / 2, zb], [x - cw / 2, y + cw / 2, zt], [x + cw / 2, y + cw / 2, zt]], 'geocity:highway-side', conc, [0, 1, 0]);
@@ -2202,22 +2263,32 @@ export function assembleGeocityScene(m, ctx = {}) {
           // (a walker's collider where the metro is walked: none on the skyline, an evocation's in what it masses)
           if (E?.evoke !== 'skyline' && (!massed || d.regions.some((r) => massed.has(r.id) && x >= r.rect[0] && x <= r.rect[2] && y >= r.rect[1] && y <= r.rect[3]))) colliders.push({ min: P3([x - cw / 2, y - cw / 2, zb]), max: P3([x + cw / 2, y + cw / 2, zt]), of: `${h.id}:pier` });
         }
+        // Keep the cap connected to the slab beyond the girder draw distance.
+        const top = zt + D - slab;
         const [p0, p1] = [P(pr.u - 1, -half + 1), P(pr.u + 1, half - 1)], q = [Math.min(p0[0], p1[0]), Math.min(p0[1], p1[1]), Math.max(p0[0], p1[0]), Math.max(p0[1], p1[1])];
-        put([[q[0], q[1], zt - 1.3], [q[2], q[1], zt - 1.3], [q[2], q[1], zt], [q[0], q[1], zt]], 'geocity:highway-side', conc, [0, -1, 0]);
-        put([[q[2], q[1], zt - 1.3], [q[2], q[3], zt - 1.3], [q[2], q[3], zt], [q[2], q[1], zt]], 'geocity:highway-side', conc, [1, 0, 0]);
-        put([[q[2], q[3], zt - 1.3], [q[0], q[3], zt - 1.3], [q[0], q[3], zt], [q[2], q[3], zt]], 'geocity:highway-side', conc, [0, 1, 0]);
-        put([[q[0], q[3], zt - 1.3], [q[0], q[1], zt - 1.3], [q[0], q[1], zt], [q[0], q[3], zt]], 'geocity:highway-side', conc, [-1, 0, 0]);
+        put([[q[0], q[1], zt - 1.3], [q[2], q[1], zt - 1.3], [q[2], q[1], top], [q[0], q[1], top]], 'geocity:highway-side', conc, [0, -1, 0]);
+        put([[q[2], q[1], zt - 1.3], [q[2], q[3], zt - 1.3], [q[2], q[3], top], [q[2], q[1], top]], 'geocity:highway-side', conc, [1, 0, 0]);
+        put([[q[2], q[3], zt - 1.3], [q[0], q[3], zt - 1.3], [q[0], q[3], top], [q[2], q[3], top]], 'geocity:highway-side', conc, [0, 1, 0]);
+        put([[q[0], q[3], zt - 1.3], [q[0], q[1], zt - 1.3], [q[0], q[1], top], [q[0], q[3], top]], 'geocity:highway-side', conc, [-1, 0, 0]);
         put([[q[0], q[1], zt - 1.3], [q[2], q[1], zt - 1.3], [q[2], q[3], zt - 1.3], [q[0], q[3], zt - 1.3]], 'geocity:highway-side', mix(conc, '#000000', 0.25), [0, 0, -1]);
       }
       // its lanes' lines (a dash between each two each way, a solid line at each shoulder) and its median's lamps
       if (E?.evoke !== 'skyline') {
         const lane = HIGHWAY.lane, inner = HIGHWAY.median / 2 + HIGHWAY.shoulder, rot = ax ? 0 : Math.PI / 2;
         for (let u = h.lo + 2; u + 10 <= h.hi; u += 12) for (const sg of [-1, 1]) {
-          const zz = Math.max(deckAt(h, u), deckAt(h, u + 10)) + 0.04;
-          for (let k = 1; k < h.lanes; k++) { const [x, y] = P(u, sg * (inner + k * lane)); stamp('dash', [x, y, zz], rot); }
-          for (const o of [inner - 0.15, inner + h.lanes * lane + 0.15]) { const [x, y] = P(u, sg * o); stamp('line', [x, y, zz], rot); }
+          if (clear.some(c => u + 10 > c.lo && u < c.hi)) continue;
+          const zz = deckAt(h, u) + 0.04;
+          const slope = len => {
+            const grade = (deckAt(h, u + len) - deckAt(h, u)) / len;
+            return ax ? [grade, 0] : [0, grade];
+          };
+          for (let k = 1; k < h.lanes; k++) { const [x, y] = P(u, sg * (inner + k * lane)); stamp('dash', [x, y, zz], rot, null, slope(3)); }
+          for (const o of [inner - 0.15, inner + h.lanes * lane + 0.15]) {
+            if (o > inner && merges.some(m => m.side === sg && u + 10 > m.lo && u < m.hi)) continue;
+            const [x, y] = P(u, sg * o); stamp('line', [x, y, zz], rot, null, slope(10));
+          }
         }
-        for (let u = h.lo + 20; u <= h.hi - 10; u += 48) { const [x, y] = P(u, 0); for (const f of ax ? ['n', 's'] : ['e', 'w']) stamp(`lamp:${f}`, [x, y, deckAt(h, u) + 0.85], 0); }
+        for (let u = h.lo + 20; u <= h.hi - 10; u += 48) { if (clear.some(c => u >= c.lo && u <= c.hi)) continue; const [x, y] = P(u, 0); for (const f of ax ? ['n', 's'] : ['e', 'w']) stamp(`lamp:${f}`, [x, y, deckAt(h, u) + 0.85], 0); }
       }
       // ITS RAMPS (`dock`, highways.js rampsOf): each a strip beside the deck from its top down to the street (the
       // port's down into the port), a fascia under its edges, a barrier along its outer one, columns where it stands
@@ -2228,15 +2299,33 @@ export function assembleGeocityScene(m, ctx = {}) {
         for (let k = 0; k < n; k++) {
           const ua = r.u0 + ((r.u1 - r.u0) * k) / n, ub = r.u0 + ((r.u1 - r.u0) * (k + 1)) / n, [a, b, c, e] = [Pr(ua, -hw2), Pr(ub, -hw2), Pr(ub, hw2), Pr(ua, hw2)];
           put([[a[0], a[1], zr(ua)], [b[0], b[1], zr(ub)], [c[0], c[1], zr(ub)], [e[0], e[1], zr(ua)]], 'geocity:ramp', col.road);
+          put([[...a, zr(ua)-.9], [...b, zr(ub)-.9], [...c, zr(ub)-.9], [...e, zr(ua)-.9]], 'geocity:highway-side', '#787e80', [0,0,-1]);
           for (const [p, q, nn] of [[a, b, neg], [e, c, across]]) put([[p[0], p[1], zr(ua) - 0.9], [q[0], q[1], zr(ub) - 0.9], [q[0], q[1], zr(ub)], [p[0], p[1], zr(ua)]], 'geocity:highway-side', conc, nn);
-          const [o0, o1] = outer > 0 ? [hw2 - 0.4, hw2] : [-hw2, -hw2 + 0.4], [ba, bb, bc, be] = [Pr(ua, o0), Pr(ub, o0), Pr(ub, o1), Pr(ua, o1)];
-          put([[ba[0], ba[1], zr(ua) + 0.85], [bb[0], bb[1], zr(ub) + 0.85], [bc[0], bc[1], zr(ub) + 0.85], [be[0], be[1], zr(ua) + 0.85]], 'geocity:barrier', barrier);
+          // A solid parapet on each exposed edge. Its inner end is behind
+          // the split marker, leaving the apron open all the way to the nose.
+          for (const side of r.slip ? [-1, 1] : [Math.sign(outer)]) {
+            const edge = side * hw2, inner = side * (hw2 - 0.4);
+            const point = (u, o, z) => [...Pr(u, o), zr(u) + z];
+            put([point(ua, inner, .85), point(ub, inner, .85), point(ub, edge, .85), point(ua, edge, .85)], 'geocity:barrier', barrier);
+            for (const u of [ua, ub]) if ((u === ua && k === 0) || (u === ub && k === n - 1)) {
+              const end = Math.sign(r.u1-r.u0) * (u === ua ? -1 : 1);
+              put([point(u, inner, 0), point(u, edge, 0), point(u, edge, .85), point(u, inner, .85)], 'geocity:barrier', barrier, ax ? [end,0,0] : [0,end,0]);
+            }
+            for (const o of [inner, edge]) {
+              const normal = (o === edge ? side : -side) > 0 ? across : neg;
+              put([point(ua, o, 0), point(ub, o, 0), point(ub, o, .85), point(ua, o, .85)], 'geocity:barrier', barrier, normal);
+            }
+          }
         }
         for (let u = r.u0 + Math.sign(r.u1 - r.u0) * 12; Math.sign(r.u1 - r.u0) * (r.u1 - u) > 0; u += Math.sign(r.u1 - r.u0) * 24) {
           const [x, y] = Pr(u, 0), zb = S(x, y), zt = zr(u) - 0.9;
           if (zt - zb < 2.2) continue;
           // (a diamond's column never in a carriageway it stands over: a crossing street's)
           if (r.slip && d.lines.some((l) => Math.abs((l.axis === 'ns' ? x : y) - l.at) < l.road / 2 + 0.8)) continue;
+          for (const side of [-1,1]) {
+            const xx = x + side*.6;
+            put([[xx,y-.6,zb],[xx,y+.6,zb],[xx,y+.6,zt],[xx,y-.6,zt]], 'geocity:highway-side', conc, [side,0,0]);
+          }
           put([[x - 0.6, y - 0.6, zb], [x + 0.6, y - 0.6, zb], [x + 0.6, y - 0.6, zt], [x - 0.6, y - 0.6, zt]], 'geocity:highway-side', conc, [0, -1, 0]);
           put([[x + 0.6, y + 0.6, zb], [x - 0.6, y + 0.6, zb], [x - 0.6, y + 0.6, zt], [x + 0.6, y + 0.6, zt]], 'geocity:highway-side', conc, [0, 1, 0]);
         }
@@ -3013,6 +3102,7 @@ export function assembleGeocityScene(m, ctx = {}) {
   // road and the walk under them are drapes, flat across each cell: each re-seated on the surface drawn under it
   {
     const ground = { carriage: drawnGround(faces, SETTLE.carriage), walked: drawnGround(faces, SETTLE.walked) };
+    settleVehicles(vehicles, ground.carriage);
     const st = settleStamps(stamps, ground), tr = settleTrees(trees, ground.walked);
     counts.settled = { pieces: st.seated, trees: tr.seated, left: st.left + tr.left };
     if (signRoads) for (const sign of signRoads.keys()) {
@@ -3067,6 +3157,12 @@ export function assembleGeocityScene(m, ctx = {}) {
       ...(key === 'sign' ? named?.named ?? [] : [])];
   });
   if (E?.evoke !== 'skyline') {
+    if (art) repeats.push(...art.repeats(NEAR, kit));
+    repeats.push(...underDeck(d, NEAR, kit));
+    if (d.spec.ramps === 'diamond') {
+      const guides = highwayGuides(d, seed, NEAR, kit);
+      repeats.push(...guides, ...highwayDetail(d, NEAR, kit), ...aboveDeck(d, guides, seed, NEAR, kit));
+    }
     // (the shops' insides, each a template stamped at its doors, within its own ring)
     for (const [key, { template, transforms }] of [...cityStores].sort(([a], [b]) => a.localeCompare(b))) repeats.push({ group: `geocity:store-${key}`, template, transforms, near: ENTER.near, occlude: false, compact: true });
     // (its vehicles: each model's paint and trim and its roof's extras, cars.js; its machines the shelf's assembly)

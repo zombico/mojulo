@@ -27,7 +27,8 @@ describe('the workbench card', () => {
     // 77_434 with the solid ladder's `ask` paragraph under Spec shape; 77_821 with a frame's `teardown` (the spec line
     // and its sentence after `explode` in `frames`); 77_685 with the retired Godot runtime's crystal-rig sentence cut (`light`).
     // The hard-surface option fragment now lives in `finishes`, not among the base worked examples.
-    expect(bytes(card.body)).toBe(78_860);
+    // The vehicle branch adds a street-art section with one complete signboard recipe.
+    expect(bytes(card.body)).toBe(84_326);
     expect(createHash('sha256').update(card.body).digest('hex').slice(0, 16)).toBe(BODY_SHA);
     // and the marks are the only lines the file adds
     const raw = readFileSync(join(process.cwd(), 'lib/graph/solid-vocab/workbench.md'), 'utf8');
@@ -38,7 +39,7 @@ describe('the workbench card', () => {
 
   it('splits into a short base and its deeper families, each line in exactly one place', () => {
     expect(Object.keys(card.sections)).toEqual([
-      'lofts', 'fields', 'expr', 'rocks', 'crystals', 'light', 'domain-ops', 'frames', 'furniture', 'upholstery',
+      'street-art', 'lofts', 'fields', 'expr', 'rocks', 'crystals', 'light', 'domain-ops', 'frames', 'furniture', 'upholstery',
       'drapes', 'reliefs', 'shells', 'cuts', 'finishes', 'composition', 'movers',
     ]);
     expect(bytes(card.base)).toBeLessThan(BASE_CAP);
@@ -166,10 +167,10 @@ describe('the worked examples', () => {
         expect(r.ok, `${name} example ${i}`).toBe(true);
       }
     }
-    expect(n).toBe(13);
+    expect(n).toBe(14);
   }, 240_000);
 });
 
 // sha256 of the card's body: '8967727614d0f567' at the ladder (git show HEAD:…/workbench.md before it); re-pinned on
 // merging 1006-furniture-collisions, whose furniture-section edits are the only change. Re-pin only on a deliberate text edit.
-const BODY_SHA = 'c8f462b511997094';
+const BODY_SHA = '9e32bf85e4df639f';

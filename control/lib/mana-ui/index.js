@@ -18,6 +18,8 @@
  *     the theme's set (`sounds`); without it the page is silent and carries no audio byte. words: the runtime's own
  *     words in the game's language (playscape/ui/mana-words.js manaWords(locale), handed in), English without them
  */
+import { ARTWORK_CSS, withArtwork } from './artwork.js';
+export { ARTWORK_CSS, withArtwork, readArtwork } from './artwork.js';
 import { manaUi, manaUiSource } from './kernel.js';
 import { manaCss } from './css.js';
 import { themeCss, readTheme } from './theme.js';
@@ -38,7 +40,7 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 /** A self-contained page: the spec (with the idioms) run over `state`. Throws, teaching, on a bad spec. */
 const soundsOf = (audio, set) => (audio ? `{ K: (${audio.source})(), sets: ${json(audio.sets)}, of: (${audio.of}), set: ${json(set)} }` : 'null');
 
-export function manaUiPage(spec, { state = {}, title = 'mana-ui', open = null, theme = 'greybox', host = null, glyphs = null, audio = null, words = null } = {}) {
+export function manaUiPage(spec, { state = {}, title = 'mana-ui', open = null, theme = 'greybox', host = null, glyphs = null, audio = null, words = null, art = null } = {}) {
   const full = withIdioms(spec);
   manaUi.readSpec(full);
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -46,9 +48,9 @@ export function manaUiPage(spec, { state = {}, title = 'mana-ui', open = null, t
 html,body{margin:0;height:100%;background:#ececec}
 .log{position:fixed;left:8px;bottom:8px;font:11px/1.3 ui-monospace,monospace;color:#555;z-index:50;white-space:pre}
 ${manaCss()}
-${themeCss(theme)}
+${themeCss(theme)}${art ? ARTWORK_CSS : ''}
 </style></head><body><div id="mana"></div><div class="log" id="log"></div><script>
-const manaUi = ${manaUiSource()};
+const manaUi = ${art ? `(${withArtwork.toString()})(${manaUiSource()},${json(art)})` : manaUiSource()};
 const STATE = window.__manaState = ${json(state)}, LOG = window.__manaLog = [];
 ${audio ? AUDIO_SCRIPT : ''}
 const SOUNDS = window.__manaSounds = ${soundsOf(audio, readTheme(theme).sounds)};${samplesScript(audio)}
@@ -76,3 +78,4 @@ ${host ? `window.__manaHost = (${host.source}).connect(rt, view, { keys: ${json(
 window.addEventListener('keydown', (ev) => (${previewKey.toString()})(rt, view, PREVIEW, ev));`}
 </script></body></html>`;
 }
+export { TITLE_LOOKS, titleLookCss } from './title-look.js';

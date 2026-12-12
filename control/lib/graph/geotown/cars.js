@@ -31,6 +31,7 @@ import { parkable } from '../vehicle-registry/parked.js';
 import { handlesOf } from '../vehicle-registry/roster.js';
 import { compileCar } from '../car-shelf/car-figure.js';
 import { bakeForm } from '../car-designer/road-form.js';
+import { cutPlane } from '../car-designer/road-glass.js';
 import { compileRealistic } from '../car-designer/realistic.js';
 import { rollVehicleSheet } from '../car-designer/sheet.js';
 import { MILITARY_CLASSES } from '../car-designer/road-military.js';
@@ -102,7 +103,7 @@ export function carModel(card, { coarse = false } = {}) {
   const loft = card.startsWith('loft:'), [cls, brief = ''] = loft ? card.slice(5).split('|') : [];
   // (a hull-kit body in a pale mono livery: its paint is the faces that wear it)
   const hull = loft && !!MILITARY_CLASSES[cls];
-  const c = loft ? compileRealistic(rollVehicleSheet({ brief, facets: { pole: 'realistic', class: cls }, seed: 1 }), { form: true, ...(hull ? { livery: HULL_PALE } : {}) }) : compileCar(card, { form: true });
+  const c = loft ? compileRealistic(rollVehicleSheet({ brief, facets: { pole: 'realistic', class: cls, ...(!brief && ['pickup', 'van'].includes(cls) ? { wear: 'used' } : {}) }, seed: 1 }), { form: true, ...(hull ? { livery: HULL_PALE } : {}) }) : compileCar(card, { form: true });
   const body = c.form.root, wheels = Object.entries(c.form).filter(([b]) => b !== 'root').flatMap(([, fs]) => fs);
   const painted = (f) => f.material === 'paint' || (hull && f.material === 'milPaint' && f.albedo === PALE);
   const paint = bakeForm(body.filter(painted).map((f) => ({ ...f, albedo: PALE, cornerAlbedo: undefined })));
@@ -161,11 +162,50 @@ const boxAt = ([x0, x1], [y0, y1], [z0, z1], hex) => [
   { corners: [[x0, y1, z0], [x0, y0, z0], [x0, y0, z1], [x0, y1, z1]], fill: tone(hex, SHADE.side) }, { corners: [[x1, y0, z0], [x1, y1, z0], [x1, y1, z1], [x1, y0, z1]], fill: tone(hex, SHADE.side) },
 ];
 export const ROOF_EXTRAS = Object.freeze({
-  'lightbar-rb': (y, z) => [...boxAt([-0.58, -0.02], [y - 0.14, y + 0.14], [z, z + 0.13], '#c42a2a'), ...boxAt([0.02, 0.58], [y - 0.14, y + 0.14], [z, z + 0.13], '#2a50c4'), ...boxAt([-0.62, 0.62], [y - 0.06, y + 0.06], [z - 0.02, z + 0.02], '#2b2b2b')],
+  'lightbar-rb': (y, z) => [
+    ...boxAt([-0.61, 0.61], [y - 0.115, y + 0.115], [z, z + 0.035], '#262a31'),
+    ...[-1, 1].flatMap((s) => [
+      ...boxAt([s * 0.38 - 0.045, s * 0.38 + 0.045], [y - 0.075, y + 0.075], [z - 0.08, z], '#25262a'),
+      ...[0.14, 0.33, 0.52].flatMap((x) => boxAt([s * x - 0.085, s * x + 0.085], [y - 0.1, y + 0.1], [z + 0.035, z + 0.11], s < 0 ? '#df3139' : '#2460ef')),
+    ]),
+  ],
   'lightbar-r': (y, z) => [...boxAt([-0.62, 0.62], [y - 0.14, y + 0.14], [z, z + 0.13], '#d23a2a')],
   beacon: (y, z) => boxAt([-0.12, 0.12], [y - 0.12, y + 0.12], [z, z + 0.16], '#e8a12a'),
-  'taxi-sign': (y, z) => [...boxAt([-0.32, 0.32], [y - 0.1, y + 0.1], [z, z + 0.24], '#f4e9b0'), ...boxAt([-0.34, 0.34], [y - 0.12, y + 0.12], [z - 0.02, z], '#2b2b2b')],
+  'taxi-sign': (y, z) => [
+    ...boxAt([-0.3, 0.3], [y - 0.1, y + 0.1], [z, z + 0.16], '#fff4bc'),
+    ...boxAt([-0.34, 0.34], [y - 0.12, y + 0.12], [z - 0.025, z], '#222329'),
+    ...[-1, 1].flatMap((s) => boxAt([s * 0.26 - 0.04, s * 0.26 + 0.04], [y - 0.105, y + 0.105], [z, z + 0.16], '#222329')),
+  ],
 });
+
+// The markings ride on the same instance as the roof kit. Cut from the actual
+// painted panels so the stripe follows the waist and stops at door seams.
+function serviceKit(M, ex) {
+  const patrol = ex === 'lightbar-rb' && M.card === 'crossover';
+  const taxi = ex === 'taxi-sign' && M.card === 'familySedan';
+  const kit = ROOF_EXTRAS[ex](r4(M.roof.y - (patrol ? 0 : 0.3)), M.roof.z);
+  if (!patrol && !taxi) return kit;
+  const stripe = (poly, z0, z1, fill) => {
+    const lo = cutPlane(poly, 2, z0)[1], q = lo && cutPlane(lo, 2, z1)[0];
+    if (q) kit.push({ corners: q.map(([x, y, z]) => [r4(x + Math.sign(x) * 0.005), r4(y), r4(z)]), fill });
+  };
+  for (const { corners } of M.paint) {
+    if (!corners.every(([x, y]) => Math.abs(y) < M.L * 0.44 && Math.abs(x) > M.W * 0.34 && Math.sign(x) === Math.sign(corners[0][0]))) continue;
+    if (patrol) {
+      stripe(corners, 0.78, 0.895, '#193759');
+      stripe(corners, 0.905, 0.93, '#407ab1');
+    } else {
+      // Two rows of checks, with a common pitch across neighbouring panels.
+      const ys = corners.map((p) => p[1]), pitch = 0.085;
+      for (let i = Math.floor(Math.min(...ys) / pitch); i < Math.ceil(Math.max(...ys) / pitch); i++) {
+        const a = cutPlane(corners, 1, i * pitch)[1], cell = a && cutPlane(a, 1, (i + 1) * pitch)[0];
+        const z = i % 2 ? 0.72 : 0.635;
+        if (cell) stripe(cell, z, z + pitch, '#242426');
+      }
+    }
+  }
+  return kit;
+}
 
 /** The parked cars as repeats: each model's paint (tinted by each car's paint) and its trim, one transform a car.
  *  `pool` (a metro's traffic, geocity/flow.js: [{ model, extra? }]): each of those models' paint, trim and extra keyed
@@ -180,12 +220,12 @@ export function carRepeats(list, { group = 'car', pool = null } = {}) {
   for (const k of pool ?? []) { if (!by.has(k.model)) by.set(k.model, []); (pooled.get(k.model) ?? pooled.set(k.model, new Set()).get(k.model)); if (k.extra) pooled.get(k.model).add(k.extra); if (k.gate) gated.add(k.model); }
   const out = [];
   for (const [card, cars] of [...by].sort(([a], [b]) => a.localeCompare(b))) {
-    const M = carModel(card), at = (c) => ({ pos: c.pos, ...(c.rotZ ? { rotZ: c.rotZ } : {}) }), P = pooled.get(card), key = (part) => (P ? { pool: `${card}|${part}` } : {});
+    const M = carModel(card), at = (c) => ({ pos: c.pos, ...(c.slope ? { slope: c.slope } : {}), ...(c.rotZ ? { rotZ: c.rotZ } : {}) }), P = pooled.get(card), key = (part) => (P ? { pool: `${card}|${part}` } : {});
     // (a body with no paint to tint, a site's machine, has none of it)
     if (M.paint.length) out.push({ group: `${group}-paint`, template: M.paint, transforms: cars.map((c) => ({ ...at(c), tint: TINTS.get(c.paint) ?? lin(c.paint) })), ...key('paint') });
     out.push({ group: `${group}-trim`, template: M.trim, transforms: cars.map(at), ...key('trim'), ...(P && M.hubs?.length ? { hubs: M.hubs } : {}) });
     // (its roof's extras, each on the same transforms: set back from the roof's top along its nose a little)
-    for (const ex of [...new Set([...cars.filter((c) => c.extra).map((c) => c.extra), ...(P ?? [])])].sort()) out.push({ group: `${group}-${ex}`, template: ROOF_EXTRAS[ex](r4(M.roof.y - 0.3), M.roof.z), transforms: cars.filter((c) => c.extra === ex).map(at), ...(P?.has(ex) ? { pool: `${card}|${ex}` } : {}) });
+    for (const ex of [...new Set([...cars.filter((c) => c.extra).map((c) => c.extra), ...(P ?? [])])].sort()) out.push({ group: `${group}-${ex}`, template: serviceKit(M, ex), transforms: cars.filter((c) => c.extra === ex).map(at), ...(P?.has(ex) ? { pool: `${card}|${ex}` } : {}) });
     // (its moving parts, for a body that moves them: pooled, none of them parked)
     if (gated.has(card) && M.gate) for (const [part, t] of [['body-paint', M.gate.bodyPaint], ['body-trim', M.gate.bodyTrim], ['gate-paint', M.gate.gatePaint], ['gate-trim', M.gate.gateTrim]]) out.push({ group: `${group}-${part}`, template: t, transforms: [], pool: `${card}|${part}` });
   }

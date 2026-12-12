@@ -69,6 +69,7 @@
  *
  * Pure, no dice.
  */
+import { lowerServices } from './city-services.js';
 import { lowerMove, heldVar, itemKey, NOWHERE } from '../playscape/ui/items.js';
 
 const BAG = 'bag';
@@ -414,6 +415,8 @@ export function lowerShift(p, ctx) {
   if (!['route', 'collect', 'haul', 'dig', 'sweep', 'mow', 'desk'].includes(mode)) fail('mode is route, collect, haul, dig, sweep, mow or desk');
   if (typeof p.id !== 'string' || !WORD.test(p.id)) fail('id is the job\'s name, lower-case');
   if (!isVec(p.depot)) fail('depot is [x, y, z]: the yard its vehicle is had from');
+  if (p.service !== undefined && !({ route: ['bus','courier'], collect: ['garbage'], haul: ['heavy'] })[mode]?.includes(p.service)) fail('service must match the shift mode');
+  if (p.service === 'bus' && p.stops?.some?.(q => q?.riders != null && (!Number.isInteger(q.riders) || q.riders < 0 || q.riders > 5))) fail('bus service supports up to five riders per stop');
   if (mode !== 'desk' && (!Array.isArray(p.cabs) || !p.cabs.length || p.cabs.some((c) => typeof c !== 'string' || !c))) fail('cabs is the ids of the vehicles it is done in, at least one');
   if ((mode === 'route' || mode === 'collect' || mode === 'sweep' || mode === 'mow') && (!Array.isArray(p.stops) || !p.stops.length || p.stops.some((q) => !q || !isVec(q.at)))) fail('stops is [{ at: [x, y, z] }], at least one: the round');
   // (a haul's CALLS: each a vehicle of its own (`cab`), where it is driven (`site`) and where it is taken back to (`back`),
@@ -509,12 +512,14 @@ export function lowerShift(p, ctx) {
     R.push({ on: ev('took'), if: { var: load, gte: L }, do: 'emit', type: ev('full') }, { on: ev('full'), do: 'set', var: `flag-${full}`, to: 1 }, { on: ev('full'), do: 'emit', type: `flag:${full}` });
     const where = p.unload ? 'the dump' : `the ${yard}`;
     frag.hud.push({ on: ev('full'), as: 'toast', text: `The ${vehicle} is full: take it to ${where}`, ttl: 3 }, { on: ev('isfull'), as: 'toast', text: `Full: take it to ${where}`, ttl: 1.2 });
-    // (every pile taken: the city has made more, all laid again; counted, `swept-<id>`, never a chain of the piles' flags,
-    // which runs past the bus's depth)
-    const swept = `swept-${id}`;
-    frag.vars[swept] = 0;
-    R.push({ on: ev('took'), do: 'inc', var: swept, by: 1 }, { on: ev('took'), if: { var: swept, gte: N }, do: 'emit', type: ev('swept') });
-    R.push({ on: ev('swept'), do: 'set', var: swept, to: 0 }, ...stops.map((_, k) => ({ on: ev('swept'), do: 'set', var: `flag-${stopFlag(k)}`, to: 0 })));
+    if (p.service !== 'garbage') {
+      // (every pile taken: the city has made more, all laid again; counted, `swept-<id>`, never a chain of the piles' flags,
+      // which runs past the bus's depth)
+      const swept = `swept-${id}`;
+      frag.vars[swept] = 0;
+      R.push({ on: ev('took'), do: 'inc', var: swept, by: 1 }, { on: ev('took'), if: { var: swept, gte: N }, do: 'emit', type: ev('swept') });
+      R.push({ on: ev('swept'), do: 'set', var: swept, to: 0 }, ...stops.map((_, k) => ({ on: ev('swept'), do: 'set', var: `flag-${stopFlag(k)}`, to: 0 })));
+    }
     // UNLOADED at the dump (the depot where there is none), in the vehicle, full: paid, emptied
     const U = p.unload && isVec(p.unload.at) ? p.unload : { at: p.depot, ...(Array.isArray(p.half) ? { half: p.half } : { radius: Number.isFinite(p.radius) ? p.radius : 9 }) }, uz = `shift-${id}-unload`, paid = ev('paid');
     zone(uz, U.at, U);
@@ -640,6 +645,7 @@ export function lowerShift(p, ctx) {
     R.push({ on: paid, do: 'set', var: load, to: 0 });
   }
 
+  if (p.service) lowerServices(p, frag);
   return {
     world: { ...frag, sources },
     produces: reward.length ? [{ type: 'grant', slice: BAG }] : [],

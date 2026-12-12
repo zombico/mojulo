@@ -1,0 +1,8 @@
+{
+  "kind":"workbench", "units":"m",
+  "murals":[
+    {"id":"flip","subject":"skater","palette":"tide","seed":17,"width":12,"at":[0,0,10.4]},
+    {"id":"groove","subject":"dancer","palette":"dusk","seed":28,"width":12,"at":[0,0,5.2]},
+    {"id":"block","subject":"crew","palette":"ink","seed":5,"width":12,"at":[0,0,0]}
+  ]
+}

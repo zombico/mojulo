@@ -4,7 +4,7 @@ import { FACINGS, FRONTAGE, TINT } from './frontage.js';
 import { streamOf, strHash } from '../city/plan/dice.js';
 import { tenantOf } from '../retail/store-enter.js';
 import { resolveCard } from '../retail/store-cards.js';
-import { signInk } from '../city/street-signs.js';
+import { signInk } from '../signboards/ink.js';
 import { litFactor, scaleHex } from '../polygonizer/vexar.js';
 
 export function readShopWalk(v) {

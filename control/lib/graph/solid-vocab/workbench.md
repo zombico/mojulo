@@ -24,7 +24,7 @@ The substrate stores ONLY the monomer recipe (`manifest.kind === 'workbench'`, n
 
 ## Spec shape
 
-`title`, `ref`, `folder_ref` are top-level mint params. Everything below lives in `spec`. Provide at least one monomer (any of `lathes` / `extrudes` / `sweeps` / `lofts` / `fields` / `drapes` / `reliefs` / `shells` / `frames` / `assembly`).
+`title`, `ref`, `folder_ref` are top-level mint params. Everything below lives in `spec`. Provide at least one monomer (any of `lathes` / `extrudes` / `sweeps` / `lofts` / `fields` / `drapes` / `reliefs` / `shells` / `frames` / `murals` / `graffiti` / `signboards` / `assembly`).
 
 **Size the ask** with `ask` in `spec`: `look` (it reads right), `fit` (true size and the print check, `measure_solid`), `function` (standard parts, strength, a bill of materials) or `engineered` (printed walls, coupons). The mint and `update_sketch` return `next`, the open steps capped at that rung; patch `/ask` to climb. Without `ask`, `next` appears once the recipe is meant to be made: frames, a fabricate plan, a strength spec, or mm units off a `build`.
 
@@ -42,6 +42,9 @@ The substrate stores ONLY the monomer recipe (`manifest.kind === 'workbench'`, n
   reliefs?:  [ { shape, size?, anchor, normal?, up?, style?, tint?, material? } ],
   shells?:   [ { solid, radius, center?, orient?, frequency?, tint?, material?,
                  group?, open?, ops? } ],
+  murals?: [ { id?, subject?, palette?, seed?, mirror?, scenery?, shapes?, width?, at?, yaw? } ],
+  graffiti?: [ { id?, text?, style?, seed?, strokes?, width?, at?, yaw? } ],
+  signboards?: [ { id?, use?, text?, detail?, style?, width?, height?, mount?, rise?, at?, yaw?, both?, layers? } ],
   frames?:   [ { members[], joints?, unit?, species?, finish?, tint?, cut?, figure?, seed?,
                  load?, explode?, teardown? } ],
   assembly?: { parts: [ { kind, height, profile | stations | terms, id?, on?, gap?, offset?,
@@ -76,6 +79,49 @@ That is a solid mug (a lathe is a body of revolution); a cup that holds coffee i
 shell with `wallThickness` (see Extrudes) or a lathe with a `fields` subtract for the bore.
 Both point spellings are accepted everywhere (`{x,y,z}` or `[x,y,z]`); the canonical form above
 is what the recipe stores.
+
+<!-- section: street-art | Signs and street art | physical signs, billboards, poster runs, graffiti and murals -->
+## Muralizer
+
+Use `{"murals":[{"id":"watch","subject":"fox","palette":"dusk","seed":28,"width":12,"at":[0,0,1]}]}` on a workbench or mesh world. A 12 m wide painting is 5 m tall. Place the bottom centre on the wall, facing −Y at zero yaw. Choose skater, dancer, runner or crew for urban figures, heron, fox or lotus for nature scenes, or none for custom artwork. Toggle scenery off for a cutout. Combine with graffiti by moving the lettering just in front of the painted surface. See `lib/graph/muralizer/README.md` for SVG export and custom polygons.
+
+## Graffiti
+
+Author lettering as text, then export a transparent SVG or put the paint on any vertical wall. For example, use `{"graffiti":[{"id":"crew","text":"MOJO","style":"bubble","seed":4,"width":4,"at":[0,0,1],"yaw":0}]}` as a workbench spec. The footprint starts at bottom centre, facing −Y. Yaw is in degrees. Reuse the same array on a mesh world. Set `style` to `piece`, `tag` or `bubble`. The palette keys are `fill`, `accent`, `outline` and `shine` in #RRGGBB. The `crown` and `drips` switches take booleans.
+
+For a text-only SVG export, run `node lib/graph/graffiti/render.mjs '{"text":"MOJO","style":"bubble","seed":4}' > mojo.svg` from the package root. The script also reads one design on stdin. Use `strokes` for custom absolute M/L/Q/C/Z pen paths. See `lib/graph/graffiti/README.md` for limits and examples. Mesh paint is an open display surface.
+
+## Signboards
+
+Use `mint_solid` with `kind: "workbench"` and the following `spec` for two physical signs that share a design.
+
+```json
+{
+  "units": "cm",
+  "signboards": [
+    {"id":"west","style":"guide","text":"Central","detail":"Line 4","arrow":"left","width":240,"height":85,"mount":"pair","rise":170,"at":[-160,0,0]},
+    {"id":"east","use":"west","text":"Harbour","arrow":"right","at":[160,0,0]}
+  ]
+}
+```
+
+- An `id` lets a later board `use` its design and mount. Each board supplies its own position and rotation. Overrides replace whole fields, including `layers`. A patch such as `{"op":"set","id":"west","background":"#194282"}` updates all boards that inherit that colour.
+- Choose `style` from `plain` (default), `shop`, `warning`, `guide`, `poster` and `pasteup` (see below). Supply `text` and optional `detail`, each up to 48 Latin letters A–Z, digits and spaces. Lowercase becomes uppercase. Guides put detail above the destination and default to an upward arrow. Choose `arrow` from `up`, `up-right`, `right`, `down-right`, `down`, `down-left`, `left`, `up-left`. Posters take a `symbol` of `peak`, `citrus` or `wave`. Use six-digit hex for `background`, `ink` and `accent`.
+- `width` and `height` size the panel in host units (default 3 by 1). `mount` is `wall`, `post`, `pair` or `hanging`. `rise` is the support length below the panel, or above it for hanging. Wall panels have zero rise. Position `at:[x,y,z]` at bottom centre of the entire object. The face looks along −Y at `yaw:0`, +X at 90 degrees. Set `both:true` for readable lettering on the back.
+- To design artwork from scratch, omit text on a plain board and supply `layers`. Each has a `kind` of `rect`, `ellipse`, `text` or `arrow`, optional hex `fill` and `box:[left,bottom,width,height]` in fractions of the board. Later layers draw on top. For example, `{"kind":"text","text":"08","box":[0.1,0.2,0.8,0.6]}`. Limit each board to 16 layers and a recipe to 64 boards.
+
+### Downtown poster runs
+
+For repeated paper flyers use `{"signboards":[{"id":"club","style":"pasteup","text":"ECHO","detail":"FRI 09","columns":6,"rows":2,"wear":0.7,"at":[0,0,0.4]}]}`. This wall-only style has no backing box, mount hardware, back print or extra layers. Anchor at bottom centre and orient with yaw. The run defaults to six columns and one row. Width and height control the whole footprint, defaulting to 0.62 × columns and 0.94 × rows in host units. Use a sheet aspect between 0.2 and 4.
+
+- Choose `graphic` from `record`, `burst` or `stairs`. Supply a title in `text` (1–16 characters) and optional `detail` (up to 24). Use A–Z, digits and spaces. Omit detail for a barcode motif.
+- For multiple campaigns supply `designs`, up to eight objects overriding text, detail, graphic, background, ink or accent. `block` copies of each print are pasted left to right starting in the bottom row before cycling to the next design. See `lib/graph/signboards/pasteups.json`.
+- `overlap` is a sheet fraction from 0 to 0.12 (default 0.035). Integer `seed` controls tilt and worn edges. `wear` ranges from 0 for clean aligned sheets to 1 (default 0.6). Limit runs to 32 sheets and the full signboards array to 96 sheets.
+- For standalone vector art call `pasteupSvg(board)` from `lib/graph/signboards/pasteup.js` on a single resolved board. Each paper has its own SVG group. Placement is ignored.
+
+For mesh worlds, put `signboards` on the host manifest in world coordinates. This adds static geometry without collision or automatic clearance checks. Screen overlays keep their separate `signage` channel. Use colour GLB for lettering. Print projects need solid reliefs. See `control/lib/graph/signboards/gallery.json` for six editable examples.
+
+<!-- /section -->
 
 ## Lathes — surfaces of revolution
 
