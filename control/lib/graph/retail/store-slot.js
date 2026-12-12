@@ -25,6 +25,7 @@
  */
 import { buildStandaloneStore } from './store-concept.js';
 import { assessStoreConcept } from './store-assess.js';
+import { dressStoreInterior } from './store-interior.js';
 import { resolveCard } from './store-cards.js';
 import { ENTER_CARDS, ENTER_NEAR, TENANCY, readEnter, tenantOf } from './store-enter.js';
 
@@ -98,8 +99,8 @@ function seenFaces(faces, W, D) {
 export function storeSlot(cardIn, slot, { seed } = {}) {
   const card0 = resolveCard(cardIn);
   if (!card0) throw new Error(`store-slot: unknown card '${cardIn}'`);
-  // (its shell plain: its floor one face and its walls bare, each told its part and its card's finish, for the client
-  // to lay its own tile on (a texture the client's page already carries) where it has one for that finish)
+  // Start with a plain shell and dress only its interior in slot coordinates.
+  // The host still owns the storefront, threshold and surrounding materials.
   const F = card0.finishes ?? {};
   const card = { ...card0, finishes: { ...F, floor: 'plain', wall: 'paint' }, entry: { ...(card0.entry ?? {}), at: slot.door.x / slot.w, width: slot.door.w / FT } };
   const key = `${card0.id}:${slot.key}`, hFt = slot.h / FT, Wf = slot.w / FT, Df = slot.d / FT;
@@ -143,11 +144,14 @@ export function storeSlot(cardIn, slot, { seed } = {}) {
   }
   const counter = s.fitOut.placements.find((p) => p.archetype === 'counter'), cq = counter ? rectIn(s.salesFrame, counter) : null;
   const A = assessStoreConcept(card, s), inv = A.findings.filter((f) => f.severity === 'invariant');
+  const inside = { x0: r5(-ex * FT), x1: r5((Wf - ex) * FT), y0: 0, y1: slot.d, h: r5(slot.h + SLOT.lift) };
+  const finished = dressStoreInterior(faces, { card: card0, inside, sales: r5(sw.y1 * FT), limit: SLOT.faces,
+    ceilingRows: s.fitOut.placements.some((p) => p.archetype === 'pendantRow') });
   return {
-    card: card0.id, key, faces, boxes, faceCount: faces.length, ...(card0.finishes?.sign ? { sign: card0.finishes.sign } : {}),
+    card: card0.id, key, faces: finished, boxes, faceCount: finished.length, ...(card0.finishes?.sign ? { sign: card0.finishes.sign } : {}),
     // (its card's finishes, for the client's tiles: floor floorboards | marble | plain, wall paint | wainscot | wallpaper | brick)
     finish: { floor: F.floor ?? 'floorboards', wall: F.wall ?? 'paint' },
-    inside: { x0: r5(-ex * FT), x1: r5((Wf - ex) * FT), y0: 0, y1: slot.d, h: r5(slot.h + SLOT.lift) },
+    inside,
     door: { x: 0, w: r5(s.entry.width * FT) },
     // (the till: before the counter, on the door's side of it; its keeper's place behind it, facing the till)
     ...(cq ? { till: at([(cq[0] + cq[2]) / 2, cq[1] - 2, 0]), keeper: at([(cq[0] + cq[2]) / 2, cq[3] + 1.2, 0]) } : {}),

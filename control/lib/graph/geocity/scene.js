@@ -628,10 +628,10 @@ export function assembleGeocityScene(m, ctx = {}) {
       const id = `${b.id}:${s}:${Math.round(wl.a[0])},${Math.round(wl.a[1])}:${i}`, card = tenantOf(b.kind === 'edge' ? 'avenue' : 'main-street', streamOf(seed, 'tenant', id), { cards: ENTER.cards, prev }), key = `${card}:${slot.key}`;
       prev = card;
       if (!cityStores.has(key)) {
-        // (its template: its floor laid in the walk's own tile where its card's floor is stone or plain, its walls in
-        // the row's own brick where its card's are brick: textures the metro's page already carries)
-        const S0 = storeSlot(card, slot), tileOf = (part) => (part === 'floor' ? (S0.finish.floor === 'floorboards' ? null : 'geocity:walk') : part === 'wall' && S0.finish.wall === 'brick' ? 'geocity:shops' : null);
-        cityStores.set(key, { S: S0, transforms: [], template: S0.faces.map(({ part, ...f }) => { const g = tileOf(part); return g && FIN[g] ? dressTownFace({ ...f, cornerFills: f.corners.map(() => f.fill) }, g, FIN) : f; }) });
+        // Store finish is independent of the sidewalk; a brick wall can still
+        // use the city's existing atlas without losing the room's corner colours.
+        const S0 = storeSlot(card, slot), brick = S0.finish.wall === 'brick' && FIN['geocity:shops'];
+        cityStores.set(key, { S: S0, transforms: [], template: S0.faces.map(({ part, ...f }) => part === 'wall' && brick ? dressTownFace(f, 'geocity:shops', FIN) : f) });
       }
       const { S: St, transforms } = cityStores.get(key), In = St.inside, o = [wl.a[0] + t[0] * ud - n[0] * 0.15, wl.a[1] + t[1] * ud - n[1] * 0.15, zf];
       const pt = (x, y) => [o[0] + t[0] * x - n[0] * y, o[1] + t[1] * x - n[1] * y];

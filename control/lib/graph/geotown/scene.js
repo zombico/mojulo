@@ -400,10 +400,9 @@ export function assembleGeotownScene(m, ctx = {}) {
     const card = tenantOf(street, streamOf(seed, 'tenant', pl.id), { cards: enter.cards, prev: tenantPrev.get(rk) ?? null }), key = `${card}:${slot.key}`;
     tenantPrev.set(rk, card);
     if (!stores.has(key)) {
-      // (its template: its floor laid in the walk's own tile where its card's floor is stone or plain, a texture the
-      // town's page already carries; the rest its own paint)
-      const S = storeSlot(card, slot), tile = S.finish.floor === 'floorboards' ? null : 'geotown:walk';
-      stores.set(key, { S, transforms: [], template: S.faces.map(({ part, ...f }) => (part === 'floor' && tile && finish[tile] ? dressTownFace({ ...f, cornerFills: f.corners.map(() => f.fill) }, tile, finish) : f)) });
+      // The template carries its own interior finishes, distinct from the sidewalk.
+      const S = storeSlot(card, slot);
+      stores.set(key, { S, transforms: [], template: S.faces.map(({ part, ...f }) => f) });
     }
     return { ...stores.get(key), key, sg };
   };

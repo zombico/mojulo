@@ -35,3 +35,17 @@ Off by default. Use `architecture: true` to inherit the town seed or supply
 rectangular window and wall forms in segment and neighbourhood plans; it does not
 add interiors, change roofs, or apply a generic vocabulary to round or tiered
 structures. It may be used alongside a pattern's `fronts: "broken"` option.
+
+## Walk-in shop interiors
+
+With `shops` enabled, GeoTown and GeoCity use the same furnished slot. Its
+selling floor now carries its own finish rather than borrowing the sidewalk:
+staggered boards for bookstores, checker tile and a painted lower wall for
+diners, and quiet square tiles and cooler strip fixtures for convenience stores.
+Dressing uses compact repeated geometry and baked corner colour, not live
+lights per shop. The material and lighting pass does not change tenancy, slot
+dimensions, doors, checkout points, fixtures, or their collision boxes.
+
+Interior extras use up to 250 faces and only spend room below the existing
+6,000-face advisory. Expensive explicitly selected cards that are already over
+the advisory do not gain extra geometry.
