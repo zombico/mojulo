@@ -884,6 +884,10 @@ export function validateBeatsManifest(manifest) {
       manifest.parts.forEach((p, i) => {
         const where = `parts[${i}]`;
         if (!p || typeof p.name !== 'string' || !p.name) errors.push(`${where}.name is required (string)`);
+        if (p && p.performance !== undefined && (!['wind', 'bow', 'keys', 'pluck'].includes(p.performance) ||
+            p.cue !== undefined || p.gesture !== undefined || p.patch === VOICE_PATCH)) {
+          errors.push(where + '.performance requires a pitched instrument part and wind, bow, keys or pluck');
+        }
         // a cue part (anthem styles): fires a gesture list at each event.
         if (p && (p.cue !== undefined || p.gesture !== undefined)) {
           const voices = ['patch', 'instrument', 'gesture', 'cue'].filter((k) => p[k] !== undefined);

@@ -106,8 +106,8 @@ import { buildBeatsKernel as buildBeatsKernel21 } from './beats-kernel-2.1.js';
 // same transform a 2.1 page's did. A slice is syntax-checked once; if a
 // transform disturbed the markers (a minifier drops comments), the page gets
 // this whole function, whose markers are inert.
-export const BEATS_KERNEL_FEATURES = ['x', 'voice', 'strings', 'mix', 'sfx', 'ev', 'score', 'orch', 'perc', 'va', 'fx', 'anthem', 'timbre', 'loop', 'sfxmix', 'sustain', 'trace', 'syrinx', 'sampler'];
-export const IMPLIES = { ev: ['voice'], score: ['voice', 'ev'], orch: ['voice'], perc: ['voice', 'ev'], va: ['voice', 'ev'], fx: ['voice', 'ev', 'mix'], anthem: ['voice', 'ev', 'mix'], timbre: ['voice', 'ev', 'orch', 'mix'], sfxmix: ['sfx', 'mix'], sustain: ['sfxmix', 'sfx', 'mix'], trace: ['sfx'], syrinx: ['sfx'], sampler: ['voice'] };
+export const BEATS_KERNEL_FEATURES = ['x', 'voice', 'strings', 'mix', 'sfx', 'ev', 'score', 'orch', 'perc', 'va', 'fx', 'anthem', 'timbre', 'loop', 'sfxmix', 'sustain', 'trace', 'syrinx', 'sampler', 'perform'];
+export const IMPLIES = { perform: ['score', 'voice', 'ev'], ev: ['voice'], score: ['voice', 'ev'], orch: ['voice'], perc: ['voice', 'ev'], va: ['voice', 'ev'], fx: ['voice', 'ev', 'mix'], anthem: ['voice', 'ev', 'mix'], timbre: ['voice', 'ev', 'orch', 'mix'], sfxmix: ['sfx', 'mix'], sustain: ['sfxmix', 'sfx', 'mix'], trace: ['sfx'], syrinx: ['sfx'], sampler: ['voice'] };
 // an innermost region: no region marker inside either half.
 const REGION = /\/\*@(\w+)\{\*\/\n((?:(?!\/\*@)[\s\S])*?)\/\*\|\n((?:(?!\/\*@)[\s\S])*?)@\*\/\n/g;
 export function sliceKernelText(text, keep) {
@@ -311,6 +311,10 @@ export function buildBeatsKernel() {
   const DYN = { ppp: 0.18, pp: 0.28, p: 0.4, mp: 0.52, mf: 0.64, f: 0.76, ff: 0.88, fff: 1 };
   const NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
   function scored(r) {
+/*@perform{*/
+    if (r && (r.parts || []).some(p => p.performance)) return true;
+/*|
+@*/
     return !!(r && (r.meter || r.meters || r.tempo || r.phrases || (r.parts || []).some((p) => p.form || p.dynamics || (p.events || []).some((e) => !Array.isArray(e) || e.length > 4))));
   }
   function meterQ(m) { const r = /^(\d+)\/(\d+)$/.exec(String(m || '4/4')); return r ? (4 * r[1]) / r[2] : 4; }
@@ -560,6 +564,91 @@ export function buildBeatsKernel() {
   }
 /*|
 @*/
+/*@perform{*/
+  // The score clock has already applied tempo changes. These are playing
+  // heuristics in seconds. Never move a written attack or fill a rest.
+  function performLine(evs, style) {
+    const line = evs.slice().sort((a, b) => a.t - b.t);
+    // Remember the next attack of each key across intervening notes.
+    // Chords keep a common release. Independent parts retain independent pedals.
+    const lifts = [];
+    if (style === 'keys') {
+      const keys = new Map();
+      for (let i = line.length - 1; i >= 0; i--) {
+        const e = line[i];
+        let at = Infinity;
+        for (const n of e.notes) {
+          const k = midiOf(n);
+          if (keys.has(k)) at = Math.min(at, keys.get(k));
+          keys.set(k, e.t);
+        }
+        lifts[i] = at - e.t;
+      }
+    }
+    const wind = style === 'wind', bow = style === 'bow';
+    const budget = wind ? 5.2 : 2.65, reset = wind ? .18 : .085;
+    let start = 0, stroke = 0, prior = null;
+    const out = [];
+    for (let i = 0; i < line.length; i++) {
+      const e = line[i], next = line[i + 1];
+      const pitched = e.notes.length === 1;
+      if (e.art || (!pitched && style !== 'keys') || (prior && e.t === prior.t) || (next && e.t === next.t)) {
+        out.push(e);
+        prior = e;
+        start = i;
+        stroke = 0;
+        continue;
+      }
+      const last = !prior || prior.art || prior.notes.length !== 1 ? null : prior;
+      const fresh = start === i || !last || e.t - (last.t + last.dur) >= reset - 1e-6;
+      if (fresh) { start = i; stroke = 0; }
+      const until = next ? next.t - e.t : Infinity;
+      const gap = until - e.dur;
+      const leap = next && pitched && next.notes.length === 1
+        ? Math.abs(midiOf(next.notes[0]) - midiOf(e.notes[0])) : 0;
+      let trim = 0, weight = 1, limit = until;
+      if (wind || bow) {
+        // Finish at a note boundary before the next note would exhaust
+        // the phrase. A natural rest already supplies the recovery time.
+        const age = e.t - line[start].t;
+        const change = next && gap < reset && age + until + next.dur > budget;
+        const ending = !next || gap >= reset || change;
+        if (wind) {
+          trim = change ? reset : ending ? .06 : leap > 7 ? .045 : .012;
+          weight = (fresh ? 1.07 : 1) * (ending ? .78 : 1 - .12 * Math.min(1, age / budget));
+        } else {
+          trim = change ? reset : leap >= 7 ? .034 : .008;
+          weight = (fresh ? 1.12 : 1) * (ending ? .88 : 1);
+        }
+        if (change) start = i + 1;
+      } else if (style === 'keys') {
+        const repeat = lifts[i] <= e.dur + .052;
+        limit = repeat ? lifts[i] : gap < -1e-6 ? Infinity : until;
+        trim = repeat ? .052 : leap > 9 ? .068 : .009;
+        weight = repeat ? .93 : leap > 9 ? .94 : 1;
+      } else if (style === 'pluck') {
+        trim = leap > 5 ? .066 : .026;
+        weight = stroke++ % 2 ? .81 : 1.07;
+      }
+      // On a long, unmarked solo sustain, rearticulate in equal lengths.
+      // Leave authored gain curves intact rather than replaying the curve.
+      const count = (wind || bow) && !e.pp && e.dur > budget && e.dur <= until
+        ? Math.min(64, Math.ceil(e.dur / budget)) : 1;
+      const length = e.dur / count;
+      const available = limit - (count - 1) * length;
+      const duration = Math.max(Math.min(.018, length, available * .5), Math.min(length, available - trim));
+      for (let j = 0; j < count; j++) {
+        const final = j === count - 1;
+        out.push(Object.assign({}, e, { t: e.t + j * length,
+          dur: final ? duration : length - reset,
+          vel: Math.min(1, e.vel * (final ? weight : j ? .95 : 1)) }));
+      }
+      prior = e;
+    }
+    return out;
+  }
+/*|
+@*/
   function scoreEvents(recipe) {
     const clock = scoreClock(recipe);
     const bpm = recipe.bpm, swing = recipe.swing || 0, sixteenth = 60 / bpm / 4;
@@ -590,6 +679,13 @@ export function buildBeatsKernel() {
         if (e.art) ev.art = e.art;
         evs.push(ev);
       }
+/*@perform{*/
+      if (part.performance) {
+        for (const e of evs) if (!e.art) end = Math.max(end, e.t + e.dur);
+        evs = performLine(evs, part.performance);
+      }
+/*|
+@*/
 /*@orch{*/
       evs = articulate(evs, part, recipe);
 /*|
