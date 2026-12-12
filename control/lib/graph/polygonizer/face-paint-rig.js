@@ -22,7 +22,7 @@
  */
 import { DRAWINGS } from './anime-drawings.js';
 import { animeHeadAt } from './humanoid-plan.js';
-import { faceRigOptions, faceKnots, faceState, drawEye, FACE_FPS } from './anime-face-rig.js';
+import { modernWords, faceRigOptions, faceKnots, faceState, drawEye, FACE_FPS } from './anime-face-rig.js';
 import { ANIME_POSES, resolveAnimeExpression } from './anime-head.js';
 import { heroClipFaces } from './hero-gesture.js';
 import { faceAtlas, facePaintDense, FACE_PAINT_SIZE, TILE_PAD } from './face-paint.js';
@@ -119,6 +119,29 @@ export function paintFaceRig(m, mesh, paint) {
     add('mouth.clench', draw({ mouth: { box: 0.8, up: 0.22, down: 0.27, corner: -0.55, wide: 0.96 } }));
   }
   regions.push({ name: 'mouth', keep: k => k === 'mouth', states });
+  // Paint each upper drawing once, then select its left and right halves
+  // independently. Keep the old numeric channels for authored clips.
+  const upper = {};
+  if (hero.animeStyleResolved?.brows && Object.keys(mouthDrawings).length) {
+    // Keep the arch visible beneath the fringe. Let the angry brow
+    // pull inward while its tail lifts away from the lid.
+    const shapes = {
+      'brows.raised': { brow: { lift: 0.78 } },
+      'brows.worried': { brow: { inner: 0.86 } },
+      'brows.angry': { brow: { knit: 1, lift: 0.3 } },
+    };
+    for (const [name, D] of Object.entries(DRAWINGS)) {
+      if (!D.words || !['brows', 'lids'].includes(D.layer)) continue;
+      const region = D.layer === 'brows' ? 'brow' : 'eye';
+      const layers = animeHeadAt(opts, {}, ['face'], shapes[name] ?? D.words).face.paint.layers;
+      upper[name] = {};
+      for (const R of regions.filter(r => r.name.startsWith(region))) {
+        const side = R.name.at(-1), target = name.replace('.', '_') + side;
+        upper[name][side] = target;
+        R.states.push({ name, layers, target });
+      }
+    }
+  }
   // each region's box: every one of its drawings, padded (Q units)
   for (const R of regions) {
     let b = null; for (const st of R.states) b = boxOf(trisOf(layersOf(st), R.keep), b);
@@ -160,18 +183,37 @@ export function paintFaceRig(m, mesh, paint) {
     const b = g.box, x0 = Math.floor(b[0] / Q * SIZE), x1 = Math.ceil(b[2] / Q * SIZE), y0 = Math.floor((1 - b[3] / Q) * SIZE), y1 = Math.ceil((1 - b[1] / Q) * SIZE);
     g.rect = [x0, y0, x1 - x0, y1 - y0];
     g.picks = g.members.reduce((acc, ri) => acc.flatMap((p) => live[ri].states.map((_, si) => [...p, si])), [[]]);
+    // A shut-specific numeric brow is selected only at full closure.
+    // Avoid baking those unreachable pairs across the entire lid vocabulary.
+    const [eye, brow] = g.members.map(ri => live[ri]);
+    if (Object.keys(upper).length && eye.name.startsWith('eye') && brow?.name === 'brow' + eye.name.at(-1)) {
+      const shutKeys = new Set(brow.states.filter(s => s.key?.[1]).map(s => s.key[0]));
+      g.picks = g.picks.filter(([e, b]) => {
+        const key = brow.states[b].key;
+        return !key || !shutKeys.has(key[0]) || key[1] === (eye.states[e].key === 1);
+      });
+    }
     g.tile = g.picks.map((picks) => tiles.push({ layers: compose(g.members, picks), rect: g.rect }) - 1);
   }
   const atlas = faceAtlas({ layers: face.layers }, tiles, m.recipe.palette, { blush: trisOf(neutral, (k) => k === 'sclera') });
 
-  // the targets, in the regions' order; a face state's weights (0 or 1 per target)
+  // Append new upper targets after all existing channels; a face state's weights (0 or 1 per target)
   const used = new Set(G.flatMap((g) => g.members)), shells = live.filter((_, ri) => used.has(ri));
-  const targets = shells.flatMap((R) => R.states.filter((st) => st.target).map((st) => st.target));
+  const original = shells.flatMap(R => R.states.filter(st => st.target && !(st.name && upper[st.name])).map(st => st.target));
+  const targets = [...original, ...Object.values(upper).flatMap(pair => Object.values(pair))];
   const stateOf = (R, Fd) => {
-    if (R.name.startsWith('eye')) return R.states.findIndex((st) => st.key === Fd[R.name === 'eyeL' ? 'eyeL' : 'eyeR']);
+    const side = R.name.at(-1);
+    if (R.name.startsWith('eye')) {
+      const name = Fd.lids?.[side];
+      if (!Fd[R.name] && name?.startsWith('lids.') && upper[name]) return R.states.findIndex(st => st.name === name);
+      return R.states.findIndex(st => st.key === Fd[R.name]);
+    }
     if (R.name.startsWith('brow')) {
       const shut = Fd[R.name === 'browL' ? 'eyeL' : 'eyeR'] >= 1, b = r3(Fd.brow);
-      let best = 0, bd = Infinity; R.states.forEach((st, i) => { const d = Math.abs(st.key[0] - b) + (st.key[1] === shut ? 0 : st.key[1] ? 10 : 0.5); if (d < bd) { bd = d; best = i; } }); return best;
+      const name = Fd.brows?.[side];
+      if (name?.startsWith('brows.') && upper[name]) return R.states.findIndex(st => st.name === name);
+      const value = name === 'brows.rest' ? 0 : b;
+      let best = 0, bd = Infinity; R.states.forEach((st, i) => { if (st.name) return; const d = Math.abs(st.key[0] - value) + (st.key[1] === shut ? 0 : st.key[1] ? 10 : 0.5); if (d < bd) { bd = d; best = i; } }); return best;
     }
     const name = Fd.mouth === 'mouth.smirk' ? Fd.mouth + (Fd.mouthSide ?? 'R')
       : Fd.mouth === 'mouth.small' && Fd.brow > 0.35 ? 'mouth.clench' : Fd.mouth;
@@ -186,7 +228,7 @@ export function paintFaceRig(m, mesh, paint) {
     targets: [...targets], weights: weigh(faceState(authored)), fps: FACE_FPS, eyeKnots: [...K0.eyeKnots], fixKnots: [],
     words: Object.fromEntries([...Object.keys(ANIME_POSES).map((w) => [w, weigh(faceState(resolveAnimeExpression(w)))]), ['authored', weigh(faceState(authored))]]),
     about: 'the PAINTED face: its eyes, brows and mouth are drawings on the texture, one copy of the face\'s triangles over each per drawing; POSITION shows the neutral drawings (every channel 0), a target opens its drawing and closes the neutral one, so a region takes one target at weight 1 at most; blinkDrawn<k><L|R> is that eye at closure k (k its decimals, two at least; 100 shut), browDrawn<i><L|R> and mouthDrawn<i> the brow and mouth drawings (drawings.brow: [brow, shut], drawings.mouth: [smile, open]); the default weights are the authored expression',
-    drawings: { brow: Object.fromEntries(shells.filter((R) => R.name.startsWith('brow')).flatMap((R) => R.states.filter((s) => s.target).map((s) => [s.target, s.key]))), mouth: Object.fromEntries(shells.filter((R) => R.name === 'mouth').flatMap((R) => R.states.filter((s) => s.target && !s.name).map((s) => [s.target, s.key]))) },
+    drawings: { brow: Object.fromEntries(shells.filter((R) => R.name.startsWith('brow')).flatMap((R) => R.states.filter((s) => s.target && !s.name).map((s) => [s.target, s.key]))), mouth: Object.fromEntries(shells.filter((R) => R.name === 'mouth').flatMap((R) => R.states.filter((s) => s.target && !s.name).map((s) => [s.target, s.key]))) },
     pairs: G.filter((g) => g.members.length > 1).map((g) => g.members.map((ri) => live[ri].name).join('+')),
   };
 
@@ -199,6 +241,14 @@ export function paintFaceRig(m, mesh, paint) {
     meta.words.delighted = pose('happy', 'mouth.beam');
     meta.words.contempt = pose('determined', 'mouth.smirkR');
     meta.words.shout = pose('angry', 'mouth.shout');
+  }
+  if (Object.keys(upper).length) {
+    K.upperDrawings = meta.drawings.upper = upper;
+    Object.assign(meta.words, modernWords(K, weigh));
+    const glare = { brows: { L: 'brows.angry', R: 'brows.angry' }, lids: { L: 'lids.angry', R: 'lids.angry' } };
+    meta.words.angry = weigh({ ...faceState({}), ...glare, mouth: 'mouth.clench' });
+    meta.words.shout = weigh({ ...faceState({}), ...glare, mouth: 'mouth.shout' });
+    meta.words.surprised = meta.words.shocked;
   }
   // what the pack carries: the atlas, each face's group, each group's drawings — its tile's UV map, whether it rests on the
   // face (the neutral one) or at the hidden point, and its targets' weights on (face − hidden). A single region's drawing

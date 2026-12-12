@@ -16,6 +16,15 @@ function character(cast, animeStyle = 'modern-anime', look = null) {
 }
 
 describe('modern-anime', () => {
+  it('keeps brow profiles in the style stamp and respects an explicit sculpt', () => {
+    const h = character('female', 'modern-anime', 'heroine');
+    expect(animeHeroEffective(h).sculpt.browShape).toBe('taper');
+    expect(animeHeroEffective({ ...h, sculpt: { browShape: 'block' } }).sculpt.browShape).toBe('block');
+    delete h.animeStyleResolved.brows;
+    expect(animeHeroEffective(h).sculpt.browShape).toBeUndefined();
+    expect(resolveAnimeStyle(ANIME_STYLE_DEFAULT).brows).toBeUndefined();
+  });
+
   it('stores four mouth families and lets the author restore the earlier closure', () => {
     for (const [i, look] of ['heroine', 'lead', 'rival', 'stoic'].entries()) {
       const h = character(i % 2 ? 'male' : 'female', 'modern-anime', look);

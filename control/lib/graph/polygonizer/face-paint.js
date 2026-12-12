@@ -382,16 +382,24 @@ export function faceAtlas(base, tiles, palette = {}, { blush = null } = {}) {
   const hit = ATLAS_MEMO.get(key); if (hit) return hit;
   // the layout: shelves of the tiles' padded boxes, tallest first, right of the face (x ≥ size) up to 2 × size wide,
   // then under the face across the whole width
-  const W = 2 * size, boxes = tiles.map((t, i) => ({ i, w: t.rect[2] + 2 * TILE_PAD, h: t.rect[3] + 2 * TILE_PAD })).concat([{ i: -1, w: WHITE, h: WHITE }]);
+  const boxes = tiles.map((t, i) => ({ i, w: t.rect[2] + 2 * TILE_PAD, h: t.rect[3] + 2 * TILE_PAD })).concat([{ i: -1, w: WHITE, h: WHITE }]);
   const order = [...boxes].sort((a, b) => b.h - a.h || a.i - b.i), at = new Array(tiles.length);
-  let white = null, x = size, y = 0, shelf = 0, x0 = size;
-  for (const b of order) {
-    if (x + b.w > W) { y += shelf; shelf = 0; x = x0; if (x0 === size && y + b.h > size) { x0 = 0; x = 0; y = Math.max(y, size); } }
-    if (x0 === size && y + b.h > size) { x0 = 0; x = 0; y = size; shelf = 0; }
-    if (b.i < 0) white = [x + WHITE / 2, y + WHITE / 2]; else at[b.i] = [x + TILE_PAD, y + TILE_PAD];
-    x += b.w; shelf = Math.max(shelf, b.h);
-  }
-  let H = size; while (H < y + shelf) H *= 2;
+  // Retain the existing shelf layout for small rigs. Widen tall sheets
+  // before rasterizing so a large acting vocabulary fits 4096px devices.
+  const layout = W => {
+    let white = null, x = size, y = 0, shelf = 0, x0 = size;
+    for (const b of order) {
+      if (x + b.w > W) { y += shelf; shelf = 0; x = x0; if (x0 === size && y + b.h > size) { x0 = 0; x = 0; y = Math.max(y, size); } }
+      if (x0 === size && y + b.h > size) { x0 = 0; x = 0; y = size; shelf = 0; }
+      if (b.i < 0) white = [x + WHITE / 2, y + WHITE / 2]; else at[b.i] = [x + TILE_PAD, y + TILE_PAD];
+      x += b.w; shelf = Math.max(shelf, b.h);
+    }
+    let H = size; while (H < y + shelf) H *= 2;
+    return { W, H, white };
+  };
+  let sheet = layout(2 * size);
+  while (sheet.H > 4096 && sheet.W < 4096) sheet = layout(sheet.W * 2);
+  const { W, H, white } = sheet;
   const img = Buffer.alloc(W * H * 3, 0);
   const blit = (rgb, w, h, ox, oy) => { for (let j = 0; j < h; j++) rgb.copy(img, ((oy + j) * W + ox) * 3, j * w * 3, (j + 1) * w * 3); };
   blit(paintRgb(base.layers, size, C, { blush }), size, size, 0, 0);

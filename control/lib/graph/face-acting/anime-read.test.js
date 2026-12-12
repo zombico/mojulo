@@ -94,6 +94,12 @@ describe('a take read as drawings', () => {
       expect(seen.at(-1)).toMatchObject({ mouth: 'mouth.smirk', mouthSide: side });
     }
   });
+  it('passes separate painted lids and brows through without adding a second squint', () => {
+    const take = perform(ACTED), seen = [];
+    animePerformanceTrack(take, { mouthDrawings: {}, upperDrawings: {}, weigh: F => { seen.push(F); return [0]; } });
+    const upper = ({ brows, lids, eyeL, eyeR }) => ({ brows, lids, eyeL, eyeR });
+    expect(seen.map(upper)).toEqual(animeRead(take, { paintedMouth: true }).frames.map(upper));
+  });
   it('lowers to the four channels', () => {
     expect(lowerFrame({ eyeL: 0, eyeR: 1, brows: { L: 'brows.angry', R: 'brows.angry' }, lids: { L: 'lids.angry', R: 'lids.open' }, mouth: 'mouth.a', smile: 0 }))
       .toEqual({ eyeL: 0.12, eyeR: 1, smile: 0, open: 0.8, brow: 1 });

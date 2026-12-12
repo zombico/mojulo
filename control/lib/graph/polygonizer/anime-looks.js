@@ -196,7 +196,7 @@ export function composeAnime(hero, defaultStyle, { hairBase = null } = {}) {
   const fromLook = table => St && animeFormed(hero) && table && L?.words?.map(w => table[w]).filter(Boolean).at(-1);
   const noseShape = fromLook(hero.animeStyleResolved?.noses);
   const mouthShape = fromLook(hero.animeStyleResolved?.mouths);
-  const sculpt = hero.sculpt === false ? false : resolveAnimeSculpt([animeFormOf(hero), St?.sculpt, noseShape ? { noseShape } : null, mouthShape ? { mouthShape } : null, C?.sculpt, L?.sculpt, hero.sculpt, G?.sculpt].filter((x) => x !== undefined && x !== null));
+  const sculpt = hero.sculpt === false ? false : resolveAnimeSculpt([animeFormOf(hero), St?.sculpt, noseShape ? { noseShape } : null, mouthShape ? { mouthShape } : null, fromLook(hero.animeStyleResolved?.brows) || null, C?.sculpt, L?.sculpt, hero.sculpt, G?.sculpt].filter((x) => x !== undefined && x !== null));
   // (the chest: the anime form's body's (ANIME_FORM_BODY, its cast's pole), the cast's own words over it, its bust's
   // over the form's bust; hero-form.js heroPlan `chest`; neither, the plan's own)
   const FB = animeBodyFormed(hero) ? ANIME_FORM_BODY.chest[castHeadPole(hero)] : null, SC = St?.chest ?? null;

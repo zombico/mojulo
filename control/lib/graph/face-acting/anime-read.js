@@ -154,10 +154,11 @@ export function animePerformanceTrack(take, K, { sevenG = false } = {}) {
   frames.forEach((F, f) => {
     // (drawn: the smile its own mouth, a vowel without it, a closure under a smile the smile's)
     const drawn = F.mouth === 'mouth.smile' ? { ...F, smile: 1, mouth: null } : VOWELS.has(F.mouth) ? { ...F, smile: 0 } : F.mouth === 'mouth.shut' && F.smile ? { ...F, mouth: null } : F;
-    // Painted mouth drawings keep the reader's vowel and side. The eyes
-    // and brows still use the painted rig's blink knots and brow channel.
+    // Named lids already include narrowing. Only real closure rides
+    // the blink knots. Older painted rigs still need the scalar fallback.
     const weights = sevenG ? drawingWeights(drawn, K) : faceWeights(painted
-      ? { ...lowerFrame(F), mouth: drawn.mouth, mouthSide: drawn.mouthSide }
+      ? { ...lowerFrame(F), mouth: drawn.mouth, mouthSide: drawn.mouthSide,
+          ...(K.upperDrawings ? { brows: F.brows, lids: F.lids, eyeL: F.eyeL, eyeR: F.eyeR } : {}) }
       : lowerFrame(F), K);
     if (w.length && weights.every((x, j) => x === w.at(-1)[j])) return;
     t.push(f === 0 ? 0 : +((f - 0.5) / fps).toFixed(6)); w.push(weights);

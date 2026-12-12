@@ -228,9 +228,9 @@ export function drawingWeights(F, K) {
 
 // Named performances use the full rig's existing drawing pairs, including
 // sided correctives. No new targets or changes to the basic pose vocabulary.
-function modernWords(K) {
+export function modernWords(K, weigh = drawingWeights) {
   const both = (name) => ({ L: name, R: name });
-  const pose = (brows, lids, gaze, mouth, extra = {}) => drawingWeights({
+  const pose = (brows, lids, gaze, mouth, extra = {}) => weigh({
     ...faceState({}), brows: typeof brows === 'string' ? both(brows) : brows,
     lids: typeof lids === 'string' ? both(lids) : lids, gaze, mouth, ...extra,
   }, K);

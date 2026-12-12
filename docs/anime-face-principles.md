@@ -103,3 +103,11 @@ The painted rig appends the new targets after the existing channel targets. Use
 For example, `mouth.i` stretches the lips, `mouth.smirkL` raises one corner and `delighted` combines
 the beam with closed eyes. Play the exported weights with STEP interpolation. Each mouth uses
 one atlas drawing at a time. Older painted looks without a mouth family keep their channel-based tracks.
+
+### Painted brows and lids
+
+New `modern-anime` style records store four brow profiles. Heroine and rival taper at both ends, with a rounder arch on the heroine. Lead keeps a strong incline, while stoic carries a longer, flatter line. The last named look with a profile supplies the brow before the author's sculpt. Older records without the brow table retain their original drawings.
+
+The modern painted rig appends 18 targets after the existing channels. `drawings.upper` maps each brow or lid drawing to its L and R targets. Use one per region at most. The open eye and resting brow need no named target. A blink takes priority over the lid drawing on that side. Use the rig's weights to select the matching brow at full closure.
+
+Try `suspicious` for a one-sided squint, `focused` for inner lid tension, and `vulnerable` for a raised inner brow over a drooping outer lid. The painted rig shares those poses with the mesh rig. Gaze remains fixed in the painted version. Performance tracks carry the two sides separately and preserve the mouth drawing during a blink.
