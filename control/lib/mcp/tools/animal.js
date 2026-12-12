@@ -1,5 +1,6 @@
+import { roundedPaws, hasPaws } from '@/lib/graph/fauna/heads/paws.js';
 import { catStyles } from '@/lib/graph/fauna/cat-styles.js';
-import { catPlan, felinePaws } from '@/lib/graph/fauna/heads/cat.js';
+import { catPlan } from '@/lib/graph/fauna/heads/cat.js';
 /**
  * The ANIMAL realm of the figure system — a quadruped/biped creature minted as a
  * sketch, the peer of the human protoform.
@@ -268,7 +269,7 @@ export async function createAnimalHandler(input) {
     throw new Error('catStyle requires a plain animated houseCat. Choose ' + Object.keys(catStyles).join(', '));
   }
   const surface = input.surface ?? (style ? 'painted-v1' : null);
-  if (input.paws != null && (input.paws !== "rounded" || FAUNA[species]?.family !== "feline" || oozed)) throw new Error("Use rounded paws on an unmutated feline");
+  if (input.paws != null && (input.paws !== "rounded" || !hasPaws(FAUNA[species]?.family) || oozed || winter)) throw new Error("Use rounded paws on a canine, feline, ursine, mustelid or leporid without mutation or winter coat");
   if (surface === 'natural-v1') {
     if (!FAUNA[species] || style || oozed || setting || coatWorld || !input.motion || carved.statue) {
       throw new Error('natural-v1 requires an animated fauna species without catStyle, mutation, setting, world coat or statue');
@@ -318,7 +319,7 @@ export async function createAnimalHandler(input) {
     const toon = settingToon(setting);
     const motion = motionSpec(rid, input.motion ?? (style ? 'walk' : undefined));
     const seat = B?.report ?? {}, plan = style ? catPlan(speciesParams(species), colors, style) : winter ? winterWolfPlan() : sculpt ? sculptedPlan(species, colors) : M ? B.plan : colors ? buildFauna({ ...speciesParams(species), colors }) : speciesPlan(species);
-    if (style || input.paws === "rounded") felinePaws(plan);
+    if (style || input.paws === "rounded") roundedPaws(plan, FAUNA[species].family);
     const moved = motion ? withMotion(plan, rid, motion.gaits, motion.keys, motion) : plan;
     if (style) moved.motion.catStyle = style;
     if (surface != null) moved.motion.surface = surface;

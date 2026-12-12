@@ -1,6 +1,8 @@
 // Skull and jaw are baked separately. Carry the return of the cheek on the
 // mandible itself, so its root remains embedded throughout the jaw hinge.
 const mouths = {
+  deer: { gape: .52, cheek: [.023,.057,.02,.007,.004], tongue: .036 },
+  otter: { gape: .85, cheek: [.018,.052,.018,.005,.004], fang: .019, tongue: .036 },
   wolf:      { cheek: [.024, .066, .019, .005, .004], fang: .028, tongue: .043 },
   lion:      { cheek: [.025, .068, .032, .007, .004], fang: .031, tongue: .047 },
   brownBear: { cheek: [.028, .078, .052, .008, .009], fang: .035, tongue: .058 },
@@ -60,7 +62,7 @@ export function shapeMouth(head, id) {
       tooth('incisor' + i, 'cranium', x * front.lip[0], tip - .017, front.palate + .002, fang * .31, front.lip[0] * .15);
     const [, ly, lr] = jaw.rows[last - 1];
     tooth('lowerCanine', 'jaw', lr.gumR[0] * .83, ly, lr.gum, fang * .58, fang * .19);
-  } else {
+  } else if (incisor) {
     const [, y, r] = cranium.rows[6];
     tooth('incisor', 'cranium', incisor * .4, y - .009, r.palate + .003, incisor, incisor * .39);
   }
@@ -78,4 +80,5 @@ export function shapeMouth(head, id) {
   jaw.bandGroups['corner-' + b] = [...groups];
   delete jaw.bandGroups[a + '-' + b];
   head.regions.tongue.to++;
+  if (id === 'deer') Object.assign(head.regions.tongue, { at: [1.12, .001], to: 4.52 });
 }

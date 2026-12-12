@@ -19,10 +19,63 @@ const profiles = {
     pad: [.025, -.036, .031], ear: 1, cup: [.057, -.065, .026, .143, .035, .036, -.126] },
 };
 
+// Only share a mouth between compatible row layouts. A family name alone
+// isn't enough: camel and llama have a different jaw from the horse.
+const templates = {
+  canine: 'wolf', feline: 'lion', ursine: 'brownBear', leporid: 'rabbit',
+  cervid: 'deer', mustelid: 'otter',
+};
+const extensions = {
+  deer: { chin: .008, cheek: 1.09, dome: 1.08, stop: 1.08, bridge: .94, eye: [2.49,2.5],
+    radius: .029, gaze: 5, aperture: [.81,.65], pad: [.017,-.029,.024], leather: [.033,-.006], ear: 1 },
+  otter: { chin: .006, cheek: 1.15, dome: 1.16, stop: 1.14, bridge: .94, eye: [2.39,2.34],
+    radius: .028, gaze: 12, aperture: [.81,.72], pad: [.029,-.024,.032], leather: [.032,.001], ear: 1 },
+};
+
+function portrait(id, p) {
+  if (profiles[id]) return [id, profiles[id]];
+  const key = ['donkey','zebra'].includes(id) ? 'horse' : templates[p?.family];
+  if (!key) throw new Error('Sculpted faces support canines, felines, ursines, deer, mustelids, leporids, horse, donkey and zebra');
+  const s = { ...(profiles[key] || extensions[key]) };
+  const rise = p.earH ?? 1;
+  switch (key) {
+    case 'wolf':
+      if (id === 'fox') Object.assign(s, { cheek: 1.24, radius: .026, leather: [.026,0], aperture: [.67,.51] });
+      if (id === 'dog') Object.assign(s, { dome: 1.19, radius: .027, aperture: [.78,.66], leather: [.038,0] });
+      if (id === 'hyena') s.cup = [.085,-.05,.056,.125,.041,.055];
+      break;
+    case 'lion':
+      s.cup = [.081,-.038,.042,.078*rise,.032,p.earR[1]*.87];
+      if (id === 'lynx') Object.assign(s, { cheek: 1.23, cup: [.081,-.038,.042,.131,.045,.037] });
+      if (id === 'cheetah') Object.assign(s, { cheek: 1, pad: [.028,-.033,.032], radius: .028 });
+      if (id === 'jaguar') s.cheek = 1.21;
+      break;
+    case 'brownBear':
+      s.cup = [.105,-.05,.073,.093*rise,.036,p.earR[1]];
+      if (id === 'giantPanda' || id === 'koala') Object.assign(s, { cheek: 1.19, dome: 1.16, radius: .026, aperture: [.84,.73] });
+      break;
+    case 'horse':
+      s.cup = [.057,-.065,.026,.143*rise,.035*rise,.043,-.126];
+      break;
+    case 'rabbit':
+      s.cup = [.039,-.044,.058,.36,.096,.057,-.06];
+      break;
+    case 'deer':
+      s.cup = [.068,-.056,.039,.132*rise,.113,.052,-.023];
+      if (id === 'moose') s.leather = [.048,-.008];
+      break;
+    case 'otter':
+      s.cup = [.085,-.046,.047,.065*rise,.028,p.earR[1]];
+      if (id === 'meerkat') s.radius = .034;
+      break;
+  }
+  return [key,s];
+}
+
 export function sculptedPlan(id, colors) {
-  const p = speciesParams(id), s = profiles[id];
+  const p = speciesParams(id);
   if (id === 'houseCat') return catPlan(p, colors);
-  if (!p || !s) throw new Error('Sculpted faces support ' + ['houseCat', ...Object.keys(profiles)].join(', '));
+  const [key,s] = portrait(id,p);
   const c = colors || p.colors, k = p.headScale * (p.scale ?? 1);
   const hk = p.headRelative ? k / (p.headRelative === true ? 1 : p.headRelative) : 1;
   const rows = p.craniumRows;
@@ -54,6 +107,7 @@ export function sculptedPlan(id, colors) {
   const head = plan.heads[0].plan;
   if (s.gaze) head.eye.gaze = [s.gaze, 0];
   head.palette.Brow = c.coat;
+  if (id === 'giantPanda') Object.assign(head.palette, { Brow: c.brow, Pad: c.brow, Lids: c.brow });
   head.palette.LidRim = c.ink;
   head.palette.EarInner = c.ashAlt;
   head.regions.brow.w = .008 * k;
@@ -88,7 +142,10 @@ export function sculptedPlan(id, colors) {
     volume('leather', 'NosePad', 0, tip, h, w, .61 * w, .76 * w, true);
     volume('naris', 'Nostrils', w * .49, tip + w * .60, h, .19 * w, .16 * w, w * .11);
   }
-  shapeMouth(head, id);
+  if (id === 'lynx') head.ornaments.push({ kind: 'sweep', name: 'earTuft', group: 'Nostrils',
+    at: [1,2], space: 'head', m: 6, spine: [[.119,-.048,.143],[.126,-.05,.17],[.132,-.052,.2],[.136,-.057,.235]],
+    radii: [.012*k,.009*k,.004*k] });
+  shapeMouth(head, key);
   // seatOrbit expanded the old include. Give the edited head a fresh cache key.
   plan.heads[0] = { ...plan.heads[0] };
   return plan;

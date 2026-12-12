@@ -268,7 +268,7 @@ describe("mint_solid kind 'animal' — the maker door", () => {
 
 it('mints an opt-in sculpted face with motion and refuses unsupported species', async () => {
   const mint = species => mintSolidHandler({ kind: 'animal', title: 'Portrait', ref: 'an_portrait', spec: { species, face: 'sculpted', motion: 'walk' } });
-  await expect(mint('fox')).rejects.toThrow(/Sculpted faces support/);
+  await expect(mint('elephant')).rejects.toThrow(/Sculpted faces support/);
   await expect(mint('wolf')).resolves.toMatchObject({ ok: true, species: 'wolf' });
   const plan = SketchRepository.getByRef('an_portrait').manifest.plan;
   expect(plan.heads[0].plan.ornaments.some(o => o.name === 'muzzlePad')).toBe(true);
@@ -295,7 +295,7 @@ it('combines the sculpted tabby, painted fur and rounded paws only on compatible
   const mint = species => mintSolidHandler({ kind: 'animal', title: 'Kit', ref: 'an_kit', spec: {
     species, paws: 'rounded', face: 'sculpted', motion: 'walk', surface: 'painted-v1',
   } });
-  await expect(mint('wolf')).rejects.toThrow(/feline/);
+  await expect(mint('horse')).rejects.toThrow(/feline/);
   await expect(mint('houseCat')).resolves.toMatchObject({ ok: true });
   const { plan } = SketchRepository.getByRef('an_kit').manifest;
   expect(plan.palette.Glint).toBe('#fffdf3');
@@ -318,4 +318,13 @@ it('mints a swimming fish with a family surface and rejects incompatible inputs'
   await expect(mint({species:'houseCat',catStyle:'blue',motion:'walk'})).rejects.toThrow(/natural-v1/);
   await expect(mint({species:'salmon',motion:'swim'})).resolves.toMatchObject({ ok:true });
   expect(SketchRepository.getByRef('an_river').manifest.recipe.motion.surface).toBe('natural-v1');
+});
+
+it('combines fox paws with a sculpted walking face', async () => {
+  await mintSolidHandler({ kind: 'animal', title: 'Fox', ref: 'an_redfox', spec: {
+    species: 'fox', paws: 'rounded', face: 'sculpted', motion: 'walk', surface: 'natural-v1',
+  } });
+  const { plan } = SketchRepository.getByRef('an_redfox').manifest;
+  expect(plan.include.at(-1).parts['fur.foreDigit0R'].pin.parent).toBe('forePawR');
+  expect(plan.heads[0].plan.ornaments.some(o => o.name === 'muzzlePad')).toBe(true);
 });
