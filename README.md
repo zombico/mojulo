@@ -154,7 +154,7 @@ Each of these is a demo, a first level you can play in the browser, and a templa
 <sub><i>Mech action, after Armored Core.</i> Pilot a mining company’s frame in the asteroid belt. Scan rocks, escort ore bound for Mars and refit your frame between missions.<br><a href="https://zombico.github.io/TF-warlords-of-mars-mojulo-demo/">Play</a> · <a href="docs/images/warlords-of-mars.jpg">Screenshot</a> · <a href="https://github.com/zombico/TF-warlords-of-mars-mojulo-demo">Source</a></sub>
 </td>
 <td width="33%" valign="top">
-<a href="https://zombico.github.io/galaxy-boy-astro-girl-mojulo-demo/"><img src="docs/images/galaxy-boy-astro-girl-cover.jpg" alt="Galaxy Boy and Astro Girl flying above an orbital city" width="260"></a><br>
+<a href="https://zombico.github.io/galaxy-boy-astro-girl-mojulo-demo/"><img src="docs/images/galaxy-boy-astro-girl-cover.jpg" alt="Astro Girl leading Galaxy Boy above an orbital city" width="260"></a><br>
 <b><a href="https://zombico.github.io/galaxy-boy-astro-girl-mojulo-demo/">Galaxy Boy &amp; Astro Girl</a></b><br>
 <sub><i>Side-scrolling action, after Mega Man X and Metroid.</i> Choose Galaxy Boy’s arm cannon or Astro Girl’s saber. Dash and wall-kick your way to Drake in Regular or Fully Powered mode.<br><a href="https://zombico.github.io/galaxy-boy-astro-girl-mojulo-demo/">Play</a> · <a href="docs/images/galaxy-boy-astro-girl.jpg">Screenshot</a> · <a href="https://github.com/zombico/galaxy-boy-astro-girl-mojulo-demo">Source</a></sub>
 </td>
