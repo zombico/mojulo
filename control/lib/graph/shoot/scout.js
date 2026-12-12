@@ -1,5 +1,7 @@
 // Compare complete cuts so the camera stays on one side of the action.
 // Return framing words that can be changed before committing the plan.
+import { actionCamera } from './action-camera.js';
+import { joints, placed } from './action-pose.js';
 import { normalizeShoot } from './plan.js';
 import { solveFraming } from './framing.js';
 import { projectPoint, frameRead, ASPECT, FIGURE_H } from './frame.js';
@@ -68,13 +70,41 @@ export function scoutShots(options = {}, { subjects, faces = [], metersPerUnit =
   const [fractions, ...beats] = sequences[preset];
   const { cuts, decisions } = timeCuts(subject, start, seconds, fractions, gestures, motion);
   const target = group ? { on: subject.at().pos, height: height * metersPerUnit, heading } : { on };
+  const action = options.action;
+  if (
+    action &&
+    (!figure ||
+      !Array.isArray(action.poses) ||
+      action.poses.length !== beats.length ||
+      (action.styles !== undefined && (!Array.isArray(action.styles) || action.styles.length !== beats.length)))
+  )
+    throw new Error('scout.action needs a figure, three poses and optionally three styles');
+  const points = action ? action.poses.map((p) => joints(p, height)) : [];
   const scene = { faces, subject, height, group, aspect, fill };
   // Don't allocate multiple projected copies of a whole metropolis.
   const visual = faces.length <= 30000 && aspect >= 0.25 && aspect <= 4;
   function evaluate(hand) {
     const sign = hand === 'left' ? 1 : -1;
+    const poses = [];
     const raw = {
       cameras: beats.map(([id, scale, angle, degrees], i) => {
+        if (action) {
+          const style = action.styles?.[i] ?? action.style ?? 'athletic';
+          const { read, key } = actionCamera({
+            pose: action.poses[i],
+            style,
+            height,
+            aspect,
+            sign,
+            subject,
+            t: (cuts[i] + cuts[i + 1]) / 2,
+            sight,
+            preferred: degrees,
+            previous: poses.at(-1)?.az,
+          });
+          poses.push({ ...read, style });
+          return { id, keys: [{ t: cuts[i], ...key }], ...(style === 'handheld' ? { shake: { style, amount: 0.5 } } : {}) };
+        }
         const size =
           !figure && preset === 'classic' ? ['ws', 'fs', 'mls'][i] : !figure && ['cu', 'mcu'].includes(scale) ? 'ms' : scale;
         const frame = { ...target, size, angle, side: sign * degrees, place: figure ? 'lead' : 'centre' };
@@ -88,7 +118,7 @@ export function scoutShots(options = {}, { subjects, faces = [], metersPerUnit =
     const composition = frameRead(plan, ctx);
     const blocked = [],
       readings = [];
-    for (const shot of plan.shots) {
+    for (const [index, shot] of plan.shots.entries()) {
       const track = compileCamera(
         plan.cameras.find((c) => c.id === shot.camera),
         ctx,
@@ -96,12 +126,12 @@ export function scoutShots(options = {}, { subjects, faces = [], metersPerUnit =
       for (const fraction of [0, 0.25, 0.5, 0.75, 0.999]) {
         const t = shot.span[0] + (shot.span[1] - shot.span[0]) * fraction;
         const cam = cameraAt(track, t);
-        const aim = [...subject.at(t).pos];
-        aim[2] += height * (figure ? 0.92 : 0.5);
+        const aim = action ? placed(points[index].chest, subject.at(t)) : [...subject.at(t).pos];
+        if (!action) aim[2] += height * (figure ? 0.92 : 0.5);
         const hit = sight(cam.pos, aim);
         if (hit >= 0 && hit < 0.9) blocked.push({ shot: shot.name, t });
         if (visual && fraction === 0.5) {
-          const m = boardFrame(cam, t, scene).metrics;
+          const m = boardFrame(cam, t, { ...scene, points: points[index] }).metrics;
           const score = m.coverage
             ? Math.round(
                 100 *
@@ -116,10 +146,17 @@ export function scoutShots(options = {}, { subjects, faces = [], metersPerUnit =
       }
     }
     const score = visual ? Math.round(readings.reduce((sum, r) => sum + r.score, 0) / readings.length) : null;
-    return { side: hand, blocked, notes: composition.notes, warnings, score, readings, plan: raw, composition };
+    return { side: hand, poses, blocked, notes: composition.notes, warnings, score, readings, plan: raw, composition };
   }
   const takes = (side ? [side] : ['left', 'right']).map(evaluate);
-  takes.sort((a, b) => a.blocked.length - b.blocked.length || a.notes.length - b.notes.length || b.score - a.score);
+  const poseScore = (take) => take.poses.reduce((n, p) => n + p.score, 0);
+  takes.sort(
+    (a, b) =>
+      a.blocked.length - b.blocked.length ||
+      (action ? poseScore(b) - poseScore(a) : 0) ||
+      a.notes.length - b.notes.length ||
+      b.score - a.score,
+  );
   const { plan, composition } = takes[0];
   return {
     side: takes[0].side,
@@ -127,7 +164,8 @@ export function scoutShots(options = {}, { subjects, faces = [], metersPerUnit =
     decisions,
     plan,
     composition,
-    comparisons: takes.map(({ side, blocked, notes, warnings, score, readings }) => ({
+    comparisons: takes.map(({ side, blocked, notes, warnings, score, readings, poses }) => ({
+      ...(action ? { poses } : {}),
       side,
       blocked,
       notes,
@@ -136,7 +174,9 @@ export function scoutShots(options = {}, { subjects, faces = [], metersPerUnit =
       readings,
     })),
     advice:
-      'Fewest blocked samples, then fewest composition notes, then highest midpoint score. Static faces only, live actors at spawn. ' +
+      (action
+        ? 'Chest clearance, then pose score, then standing-frame notes and midpoint contrast. Poses guide the camera only. Live actors at spawn. '
+        : 'Fewest blocked samples, then fewest composition notes, then highest midpoint score. Static faces only, live actors at spawn. ') +
       (visual
         ? group
           ? 'Flat colours.'
@@ -169,11 +209,24 @@ export async function scoutPreview(result, options, ctx) {
       best.blocked.some((b) => b.shot === shot.name) ||
       best.readings[i].score < 45 ||
       result.decisions.slice(Math.max(0, i - 1), i + 1).some((d) => d.reason !== 'rhythm');
-    const samples = group || subject.live ? [0.5] : risk ? [0, 0.5, 0.999] : [0, 0.999];
+    const samples = options.action || group || subject.live ? [0.5] : risk ? [0, 0.5, 0.999] : [0, 0.999];
     const frames = [];
     for (const fraction of samples) {
       const t = shot.span[0] + fraction * (shot.span[1] - shot.span[0]);
-      const f = boardFrame(cameraAt(track, t), t, { faces, subject, height, group, aspect, fill }, 480);
+      const f = boardFrame(
+        cameraAt(track, t),
+        t,
+        {
+          faces,
+          subject,
+          height,
+          group,
+          aspect,
+          fill,
+          points: options.action ? joints(options.action.poses[i], height) : undefined,
+        },
+        480,
+      );
       width = f.width;
       frameHeight = f.height;
       pngs.push(
@@ -185,7 +238,7 @@ export async function scoutPreview(result, options, ctx) {
     }
     rows.push({
       shot: shot.name,
-      camera: result.plan.cameras[i].keys[0].frame?.size ?? sequences[result.preset][i + 1][1],
+      camera: best.poses?.[i]?.style ?? result.plan.cameras[i].keys[0].frame?.size ?? sequences[result.preset][i + 1][1],
       frames,
       notes: [],
     });

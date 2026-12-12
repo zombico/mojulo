@@ -1,5 +1,6 @@
 // Flat-colour previsualization. Use the wire renderer's depth test, with near
 // clipping here because a world (unlike a single solid) surrounds the eye.
+import { dummyFaces } from './action-pose.js';
 import { rasterDepth } from '../scene/depth-raster.js';
 import { worldFramingCamera } from '../scene/wire-svg.js';
 import { frameOf } from './sample.js';
@@ -68,7 +69,7 @@ function proxy(subject, t, height, fill) {
   return out;
 }
 
-export function boardFrame(camera, t, { faces, subject, height, group, aspect, fill }, res = 96) {
+export function boardFrame(camera, t, { faces, subject, height, group, aspect, fill, points }, res = 96) {
   const width = Math.max(1, Math.round(res * Math.min(1, aspect)));
   const h = Math.max(1, Math.round(res * Math.min(1, 1 / aspect)));
   const cam = worldFramingCamera({ ...frameOf(camera), viewBox: { width, height: h } });
@@ -84,7 +85,9 @@ export function boardFrame(camera, t, { faces, subject, height, group, aspect, f
     colours.push(colour(f.fill));
     own.push(target);
   }
-  if (!group) for (const f of proxy(subject, t, height, fill || '#ff9045')) add(f, true);
+  if (points) {
+    for (const f of dummyFaces(points, subject.at(t), height, fill)) add(f, true);
+  } else if (!group) for (const f of proxy(subject, t, height, fill || '#ff9045')) add(f, true);
   for (const f of faces) add(f, !!group && f.group === group);
   const { face, depth } = rasterDepth({ vertices, faces: polygons }, cam, res);
   const rgb = Buffer.alloc(width * h * 3),

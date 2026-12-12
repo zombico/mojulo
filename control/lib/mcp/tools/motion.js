@@ -928,6 +928,14 @@ export function registerMotionTools() {
               motion: { type: 'boolean', description: 'Align cuts to turns and speed changes (default true).' },
               preview: { type: 'boolean', description: 'Write an adaptive flat-colour sheet of the recommended take.' },
               fill: { type: 'string', description: 'Proxy colour #rrggbb for moving subjects.' },
+              action: { type: 'object', required: ['poses'], description: 'Three articulated camera guides, one per shot. Does not animate the actor. See shoot vocabulary.', properties: {
+                poses: { type: 'array', minItems: 3, maxItems: 3, items: { anyOf: [
+                  { type: 'string', enum: ['sprint','anticipation','leap','twist','landing','recovery'] },
+                  { type: 'object', additionalProperties: true },
+                ] } },
+                style: { type: 'string', description: 'athletic, kinetic, heroic, acrobatic, spectacle, impact, intimate or handheld' },
+                styles: { type: 'array', minItems: 3, maxItems: 3, items: { type: 'string' } },
+              } },
               on: { type: 'string' }, start: { type: 'number', minimum: 0 }, seconds: { type: 'number', minimum: 1, maximum: 60 },
               side: { type: 'string', enum: ['left', 'right'] },
             }, description: 'Preview three cuts on a subject, comparing sides without changing the plan. Pass returned plan and size to shoot.' },

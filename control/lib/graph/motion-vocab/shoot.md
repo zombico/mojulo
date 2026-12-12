@@ -38,6 +38,20 @@ Use `on` for one moving subject or `group` for a static face group with height. 
 
 From control, run `node scripts/scout-examples.mjs` for the pier examples. The adaptive sheet uses a proxy. The movement strip places the sample mesh at each shot's midpoint using the same cameras.
 
+### Compose around an action
+
+For a running jump use a moving figure ID from `shoot: {}`. Supply one blocking pose per shot. The sequence sets cut times and preferred angles. Action framing fits the entire projected pose in place of the usual shot sizes.
+
+```json
+{"subject":{"world_ref":"sk_example"},"shoot":{"size":{"width":1280,"height":720},"scout":{"on":"walker:0","preset":"pursuit","action":{"poses":["anticipation","leap","landing"],"styles":["athletic","heroic","impact"]},"preview":true}}}
+```
+
+- Pick `sprint`, `anticipation`, `leap`, `twist`, `landing` or `recovery`. An individual entry can instead be a joint map with [x,y,z] positions relative to the subject's ground origin, in standing heights. +x is forward, +y left and +z up. Supply hips, chest, head and both sides of UpperArm, LowerArm, Hand, UpperLeg, LowerLeg, Foot and Toes (e.g. leftUpperArm). Use actual joint positions, not local bone rotations.
+- Use `style` across a cut or `styles` for three separate choices. Athletic favours a lateral view, kinetic a wide low lens, heroic a low three-quarter, acrobatic a raised angle, impact a close wide lens, spectacle more environment, intimate a front-biased longer lens and handheld a gentle camera shake. These are preferences. All keep the full pose.
+- Each candidate projects the joints, measures limb shortening, spacing, torso and head clearance, projected spine length and front-facing angle, then checks three sightlines through static geometry. The next shot favours a change of at least 30 degrees. Inspect `comparisons[].poses` for the chosen bearings (unsigned from front), elevation, metrics and blocked rays.
+- The preview draws one articulated dummy per shot at its midpoint. This is blocking. The resulting subject-relative keys move with the subject, but the poses do not write animation, extract live joint transforms or guarantee framing between beats. Check the actual performance with a rendered contact sheet. The separate composition notes still assume a standing subject.
+- From control, run `node scripts/action-studies.mjs` to compare the pursuit full-body camera with the action solver on identical geometry.
+
 ## After Effects → plan
 
 | After Effects | Plan |
