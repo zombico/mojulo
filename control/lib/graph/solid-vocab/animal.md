@@ -9,6 +9,8 @@
 }
 ---
 
+Add `surface: "natural-v1"` to a moving fauna species, for example `{ species: "salmon", motion: "swim", surface: "natural-v1" }`. The family selects the material, including feathers, scales, fur and shell plates. The animated preview and skinned GLB carry the finish. Static views retain the base palette. Requires plain fauna without setting, catStyle, statue, mutation or world coat. Bugs use a separate registry.
+
 For a house cat, try `{ species: "houseCat", catStyle: "calico" }`. Choose `calico`, `tuxedo`, `sealPoint`, `blue`, `silverTabby`, `ginger`, `midnight` or `snow`. Each includes sculpted features, rounded paws and a painted walking rig. Override motion with another supported clip or use `surface: "vertex-v1"` for a simpler coat. View the markings in the animated preview or skinned GLB. Omit setting, mutation, statue and world coat.
 
 For a winter wolf, use `{ species: "wolf", coat: "winter", motion: "walk" }`. This includes the sculpted face and a rigged coat. Omit motion for a still. Winter is a wolf-only alternative to the world palette. It does not combine with ooze or stylism.

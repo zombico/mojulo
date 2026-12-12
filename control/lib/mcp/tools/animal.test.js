@@ -311,3 +311,11 @@ it('a house cat style includes the rig, rejects unknown styles and respects expl
   await expect(mint('an_blue', { catStyle: 'blue', motion: 'trot', surface: 'vertex-v1' })).resolves.toMatchObject({ ok: true });
   expect(SketchRepository.getByRef('an_blue').manifest.recipe.motion).toMatchObject({ catStyle: 'blue', surface: 'vertex-v1', gaits: ['trot'] });
 });
+
+it('mints a swimming fish with a family surface and rejects incompatible inputs', async () => {
+  const mint = spec => mintSolidHandler({ kind: 'animal', ref: 'an_river', title: 'River', spec: { surface: 'natural-v1', ...spec } });
+  await expect(mint({species:'salmon'})).rejects.toThrow(/natural-v1/);
+  await expect(mint({species:'houseCat',catStyle:'blue',motion:'walk'})).rejects.toThrow(/natural-v1/);
+  await expect(mint({species:'salmon',motion:'swim'})).resolves.toMatchObject({ ok:true });
+  expect(SketchRepository.getByRef('an_river').manifest.recipe.motion.surface).toBe('natural-v1');
+});

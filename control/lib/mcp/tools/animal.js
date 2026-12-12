@@ -269,7 +269,11 @@ export async function createAnimalHandler(input) {
   }
   const surface = input.surface ?? (style ? 'painted-v1' : null);
   if (input.paws != null && (input.paws !== "rounded" || FAUNA[species]?.family !== "feline" || oozed)) throw new Error("Use rounded paws on an unmutated feline");
-  if (surface != null && (!["vertex-v1", "painted-v1"].includes(surface) || !(winter || species === "houseCat") || coatWorld || oozed || setting || (!input.motion && !style) || carved.statue)) {
+  if (surface === 'natural-v1') {
+    if (!FAUNA[species] || style || oozed || setting || coatWorld || !input.motion || carved.statue) {
+      throw new Error('natural-v1 requires an animated fauna species without catStyle, mutation, setting, world coat or statue');
+    }
+  } else if (surface != null && (!["vertex-v1", "painted-v1"].includes(surface) || !(winter || species === "houseCat") || coatWorld || oozed || setting || (!input.motion && !style) || carved.statue)) {
     throw new Error("Use vertex-v1 or painted-v1 with motion on a winter wolf or houseCat without setting, mutation or statue");
   }
   if (sculpt && !FAUNA[species]) throw new Error('Sculpted faces require a fauna species');
