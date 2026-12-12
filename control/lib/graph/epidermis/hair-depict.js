@@ -64,7 +64,7 @@ export const HAIR_CARD = Object.freeze({ tip: 0.75, cells: 8 });
  * lock hair's crop and coil volume, hair-locks.js); `smoothEdge` rounds of smoothing round its edge, its points then its `rim`. A point its edge would pass twice (a pinch) lets go of the faces that make it.
  * Null where none grows.
  */
-export function capMesh(chart, D, { tract = 'scalp', group = 'HairRoot', S = null, min = 0, where = null, height = HAT_CAP.height, edge = HAT_CAP.edge, smoothEdge = 0 } = {}) {
+export function capMesh(chart, D, { tract = 'scalp', group = 'HairRoot', S = null, min = 0, where = null, height = HAT_CAP.height, edge = HAT_CAP.edge, drape = null, smoothEdge = 0 } = {}) {
   const V0 = chart.vertices, N = chart.normals;
   let V = V0;
   const inside = chart.samples.map((s, i) => { if (!s || s.feature || (where && !where(V[i]))) return false; const H = dermisAt(s, D, { detail: false }).hair; return H.tract === tract && H.kind === 'terminal' && H.length >= min && !(S && partDistance(s, S) < HAT_CAP.part); });
@@ -107,7 +107,7 @@ export function capMesh(chart, D, { tract = 'scalp', group = 'HairRoot', S = nul
   for (const v of adj.keys()) {
     // (`height` a point's own where it is a function of it: a shell raised to the hair's reach, hair-locks.js)
     const n = unit(N[v]), h = (typeof height === 'function' ? height(V[v]) : height) * Math.min(1, (run.get(v) ?? 0) / edge);
-    top.set(v, vertices.push(V[v].map((x, q) => x + n[q] * h)) - 1); bot.set(v, vertices.push(V[v].map((x, q) => x - n[q] * HAT_CAP.sink)) - 1);
+    top.set(v, vertices.push(drape ? drape(V[v], n, h, Math.min(1, (run.get(v) ?? 0) / edge)) : V[v].map((x, q) => x + n[q] * h)) - 1); bot.set(v, vertices.push(V[v].map((x, q) => x - n[q] * HAT_CAP.sink)) - 1);
   }
   for (const t of F) { faces.push(t.map((v) => top.get(v))); faces.push([...t].reverse().map((v) => bot.get(v))); }
   // the wall round its edge, each edge's way round as the face that uses it runs

@@ -59,3 +59,16 @@ it('gives loose layers distinct opaque strands in the same strip', () => {
   expect(rgba).not.toEqual(lockPage({ ...opts, layered: false }).rgba);
   expect(rgba.every((v, i) => i % 4 !== 3 || v === 255)).toBe(true);
 });
+
+it('lights the upper bend of loose locks and preserves the reserved beard cell', () => {
+  const opts = { w: 256, h: 64, beardSeed: 4 };
+  const base = lockPage(opts).rgba, layers = lockPage({ ...opts, layered: true }).rgba;
+  const mean = y => {
+    let total = 0;
+    for (let x = 64; x < 256; x++) total += layers[4 * (256 * y + x)];
+    return total / 192;
+  };
+  expect(mean(22)).toBeGreaterThan(mean(48) + 8);
+  expect(mean(48)).toBeGreaterThan(mean(0));
+  expect(layers.every((v, i) => i % 1024 >= 256 || v === base[i])).toBe(true);
+});

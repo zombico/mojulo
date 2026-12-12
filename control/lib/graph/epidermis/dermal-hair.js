@@ -167,10 +167,18 @@ export const SCALP_STYLES = Object.freeze({
   // the EMO FRINGE (the 2000s): a long fringe swept across over one eye, the back short
   'emo-fringe': { length: 0.14, front: 1.1, sides: 0.7, crown: 0.8, part: 'side', fringe: true, cut: { fringe: { at: 'eye' }, taper: { min: 0.01, rise: [0.05, 0.4] } },
     locks: Object.fromEntries([1, 2, 3, 4, 5, 6, 7].map((k) => [`fringe-${k}`, { sweep: 60 }])) },
+  // Soft graduated cuts. Lengths in metres, measured from each guide root.
+  'medium-layered': { length: 0.3, front: 0.46, sides: 0.4, crown: 0.58, part: 'side', fringe: false,
+    volume: 0.048, tousle: 0.17, flip: 0.08, flipBack: 0.12, chunk: 0.4, ragged: 0.92,
+    cut: { line: { at: 'jaw', shape: 'u', drop: 0.015 }, taper: { min: 0.022, rise: [0, 0.37] }, layers: 0.139 } },
+  'shoulder-layered': { length: 0.43, front: 0.54, sides: 1, crown: 1, part: 'centre', fringe: false,
+    volume: 0.052, tousle: 0.11, flip: 0.3, flipBack: 0.13, chunk: 0.36, ragged: 0.74,
+    cut: { line: { at: 'shoulder', shape: 'u', drop: 0.026 }, layers: 0.255 } },
   // layered: a rounded perimeter, every lock no longer than the layer from its root (the top falls in shorter layers)
   layers: { length: 0.6, front: 0.6, sides: 1, crown: 1, part: 'side', fringe: false, cut: { line: { at: 'collarbone', shape: 'u', drop: 0.04 }, layers: 0.24 } },
 });
-const SCALP_KEYS = ['style', 'type', 'moves', 'locks', 'ties', 'length', 'front', 'sides', 'crown', 'part', 'fringe', 'stand', 'tousle', 'flip', 'flipBack', 'chunk', 'ragged', 'cut', 'spacing', 'strandGap', 'strandWidth', 'gel', 'seed', 'stiffness', 'volume', 'frizz', 'clump', 'streaks'];
+export const isLayeredCut = scalp => scalp?.style === 'medium-layered' || scalp?.style === 'shoulder-layered';
+const SCALP_KEYS = ['earTuck', 'templeLength', 'templeWidth', 'tuckStrength', 'earClearance', 'style', 'type', 'moves', 'locks', 'ties', 'length', 'front', 'sides', 'crown', 'part', 'fringe', 'stand', 'tousle', 'flip', 'flipBack', 'chunk', 'ragged', 'cut', 'spacing', 'strandGap', 'strandWidth', 'gel', 'seed', 'stiffness', 'volume', 'frizz', 'clump', 'streaks'];
 /** The dyes a STREAK takes beyond the hair's own colours (`HAIR_COLOURS`), or any '#rrggbb'. */
 export const STREAK_DYES = Object.freeze({
   platinum: '#e6dcc4', silver: '#c4c4c8', honey: '#b8823e', caramel: '#9a6234', copper: '#a8521f', burgundy: '#5e1626',
@@ -235,6 +243,12 @@ function cutErrors(c) {
 export function readScalp(spec = 'short') {
   const doc = typeof spec === 'string' ? { style: spec } : spec || {};
   for (const k of Object.keys(doc)) if (!SCALP_KEYS.includes(k)) throw new Error(`scalp: unknown key '${k}' (have ${SCALP_KEYS.join(', ')})`);
+  if (doc.earTuck != null && !['left', 'right', 'both', 'none'].includes(doc.earTuck)) throw new Error('scalp.earTuck must be left, right, both or none');
+  // Optional ear framing for layered cuts. The temple lock dimensions are in metres.
+  for (const [key, min, max] of [['templeLength', 0.06, 0.19], ['templeWidth', 0.004, 0.026], ['tuckStrength', 0, 1], ['earClearance', -0.015, 0.02]]) {
+    const value = doc[key];
+    if (value !== undefined && !(Number.isFinite(value) && value >= min && value <= max)) throw new Error(`scalp.${key} must be between ${min} and ${max}`);
+  }
   const st = SCALP_STYLES[doc.style || 'short'];
   if (!st) throw new Error(`scalp: unknown style '${doc.style}' (have ${Object.keys(SCALP_STYLES).join(', ')})`);
   const ty = HAIR_TYPES[doc.type || st.type || 'straight'];

@@ -124,7 +124,7 @@ import { placeSurfaceOffset, surfaceLocalOffset } from '@/lib/graph/polygonizer/
 import { relationalHeadRecipe, HEAD_BASE } from '@/lib/graph/polygonizer/hero-relational-head';
 import { ONE_SKIN_RUNGS } from '@/lib/graph/polygonizer/hero-one-skin';
 import { heroJewellery, heroHair, heroLockHair, heroFaceHair } from '@/lib/graph/polygonizer/hero-head-layers';
-import { readScalp, hairLevel } from '@/lib/graph/epidermis/dermal-hair';
+import { isLayeredCut, readScalp, hairLevel } from '@/lib/graph/epidermis/dermal-hair';
 import { hairClass } from '@/lib/graph/epidermis/hair-depict';
 import { heroDermisSpec } from '@/lib/graph/epidermis/dermal-hero';
 import { composeFace, FACE_BUCKETS, FACE_SHAPES, FACE_FEATURES, FACE_AGE, POLE_19_TUNE, POLE_19 } from '@/lib/graph/polygonizer/face-compose';
@@ -440,7 +440,8 @@ function relationalHeadWorn(S, hero, physique) {
   // (under laws 7 its blades as ALPHA CARDS on the strand texture, hair-depict.js stripMesh `card`: the grass hat before)
   // (under laws 10 the hair as LOCKS, one colour, its register the face's `stylize`: hair-locks.js; the blades before)
   // (the seated head, laws 14, one skin: the locks drawn with the lock page's hair, hair-strands.js lockPage)
-  const layeredLocks = one && laws >= 45 && femaleOf(hero) && !!scalp && hairClass(readScalp(scalp)) === 'long';
+  const layeredCut = laws >= 57 && isLayeredCut(scalp);
+  const layeredLocks = one && laws >= 45 && (femaleOf(hero) || layeredCut) && !!scalp && hairClass(readScalp(scalp)) === 'long';
   const scalpHair = scalp ? (laws >= 10 ? lockHairOf(H, dermis, scalp, level, hero.face?.stylize, laws >= 14, one && laws >= 14, layeredLocks) : hairOf(H, dermis, scalp, level, one, laws >= 7)) : null;
   if (scalpHair) wear(scalpHair);
   // (realistic laws 10: hair a clipper took under its shell, the scalp's and a stubble's, is the skin's paint, its shadow
@@ -454,8 +455,8 @@ function relationalHeadWorn(S, hero, physique) {
   // the hero's skin paint reads it, as it reads `hairClip`; the lock's mass before, a band that read as a plank. The lashes
   // a ribbon of alpha cards, their line the same paint: hero-head-layers.js lashRibbon)
   const faceHairPaint = one && laws >= 14;
-  if (faceHairPaint) out = { ...out, faceHairPaint: { epidermis, lashLine: true, beard: true, scalp: true, ...(laws >= 48 ? { skinFinish: true } : {}), ...(laws >= 49 ? { lipFinish: true } : {}), ...(laws >= 51 ? { groomFinish: true } : {}), ...(laws >= 52 ? { jawBeard: true } : {}), ...(layeredLocks && out.parts.hair ? { layeredLocks: true } : {}) } };
-  wear(faceHairOf(H, dermis, { type: scalp ? readScalp(scalp).type : 'straight', epidermis, level, ...(one ? { budget: true } : {}), ...(laws >= 10 ? { locks: { stylize: hero.face?.stylize ?? null } } : laws >= 7 ? { cards: true } : {}), ...(faceHairPaint ? { faceHairPaint: true, lashCards: true, beardCoat: true } : {}) }));
+  if (faceHairPaint) out = { ...out, faceHairPaint: { epidermis, lashLine: true, beard: true, scalp: true, ...(laws >= 48 ? { skinFinish: true } : {}), ...(laws >= 49 ? { lipFinish: true } : {}), ...(laws >= 51 ? { groomFinish: true } : {}), ...(laws >= 52 ? { jawBeard: true } : {}), ...(laws >= 55 ? { beardGrain: true } : {}), ...(laws >= 56 ? { fullBeard: true } : {}), ...(layeredLocks && out.parts.hair ? { layeredLocks: true } : {}) } };
+  wear(faceHairOf(H, dermis, { type: scalp ? readScalp(scalp).type : 'straight', epidermis, level, ...(one ? { budget: true } : {}), ...(laws >= 10 ? { locks: { stylize: hero.face?.stylize ?? null } } : laws >= 7 ? { cards: true } : {}), ...(faceHairPaint ? { faceHairPaint: true, lashCards: true, beardCoat: true, ...(laws >= 56 ? { fullBeard: true } : {}) } : {}) }));
   if (laws >= 19) {
     wear({ parts: {}, palette: { Iris: ancestryIris({ id: face.ancestry, sex: femaleOf(hero) ? 'female' : 'male', seed: hero.face.seed ?? 1 }).hex } });
     // (and the skin's islands joined at their seams, the lips' cut and the nostrils', dermal-texture.js faceUVs `joined`)
@@ -1151,7 +1152,7 @@ export const STREAMLINED_DEPRECATED = "the streamlined core (core: 'streamlined'
  * 32: fit the upper neck behind the jaw angles.
  * 33: carry the neck muscles up to the jaw and incline the throat.
  * 34: carry the neck into the clavicles and upper trapezius. */
-export const REALISTIC_LAWS_VERSION = 54;
+export const REALISTIC_LAWS_VERSION = 57;
 export const HERO_FIELDS = ['cast', 'register', 'tune', 'body', 'girth', 'headScale', 'scale', 'palette', 'head', 'face', 'hair', 'expression', 'headPreset', 'look', 'proportions', 'detail', 'adorn', 'paint', 'outfit', 'gesture', 'sculpt', 'clips', 'blink', 'gear', 'core', 'statue', 'genki', 'motion', 'target', 'geocube', 'form', 'physique', 'skin', 'painterly', 'stylism', 'laws', 'headLaws', 'kit', 'headgear', 'name', 'emblem', 'undead', 'beast', 'perform', 'emote', 'acting', 'animeStyle', 'animeBody', 'muscleShirt', 'attach', 'reference', 'xenoHeaddress', 'xenoSpecies', 'stocking'];
 /** what the hero door takes beside a hero's own words: the mint's (the layered kind's top-level keys) and `vibe` */
 /** A named hero's name is its own on this machine: refused when another hero (any ref but `ref`) holds it, as names are

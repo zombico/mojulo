@@ -22,6 +22,7 @@ import { HEAD_TUNES, oneSkinFollow } from '../polygonizer/hero-relational-head.j
 import { readDermis, skinBase, toSrgb, hairColourOf } from './dermal-map.js';
 import { vertexNormals } from './dermal-chart.js';
 import { headChartOf, headSphere, STAND_M } from './dermal-head.js';
+import { isFullBeard } from './dermal-volume.js';
 import { jawFadeOf } from './dermal-jaw.js';
 import { bodyDermis, neckTone, BODY_DERMIS } from './dermal-body.js';
 import { faceUVs, layoutDermis, paintDermis, AO_FLOOR } from './dermal-texture.js';
@@ -128,7 +129,8 @@ const HIDDEN = 0.0003;
 
 /** The realistic hero's skin: its pages and each face's page and UVs (see the head of this file). */
 export function heroDermis(mesh, recipe, { sex = recipe.headFit?.sex ?? 'male', dermis = null, page = 2048, headPage = 1024 } = {}) {
-  const D = dermis && Object.isFrozen(dermis) && 'seed' in dermis ? dermis : readDermis(dermis || { from: sex, ...BODY_DERMIS[sex] });
+  const baseDermis = dermis && Object.isFrozen(dermis) && 'seed' in dermis ? dermis : readDermis(dermis || { from: sex, ...BODY_DERMIS[sex] });
+  const D = recipe.faceHairPaint?.fullBeard && isFullBeard(baseDermis) ? Object.freeze({ ...baseDermis, fullBeard: true }) : baseDermis;
   const partOf = (vi) => mesh.provenance[vi].part, groupOf = (fi) => mesh.groups[fi];
   const head = recipe.headFit ? headSkin(mesh, recipe, D, headPage) : null;
   // the body's islands only where its skin shows: a part painted another group (the suit's Top, the feet's Shoes) or a
@@ -149,6 +151,7 @@ export function heroDermis(mesh, recipe, { sex = recipe.headFit?.sex ?? 'male', 
   const shell = (part) => (recipe.faceHairPaint?.beard && COAT.test(part)) || (recipe.faceHairPaint?.scalp && part === 'hairCap' && !recipe.parts?.hair);
   const faceOf = (fi) => {
     if (cropUV && partOf(mesh.faces[fi][0]) === 'hairCap') return { page: 'head', uv: cropUV(fi) };
+    if (D.fullBeard && COAT.test(partOf(mesh.faces[fi][0])) && mesh.provenance[mesh.faces[fi][0]].card) return null;
     if (coatUV && shell(partOf(mesh.faces[fi][0]))) { const uv = coatUV(fi); return uv ? { page: 'head', uv } : null; }
     if (groupOf(fi) !== 'Skin') return null;
     const tri = mesh.faces[fi], part = partOf(tri[0]);
@@ -276,6 +279,7 @@ function headSkin(mesh, recipe, D, page) {
   const moved = shut ? src.map((v, i) => { const q = shut[pointOf(mesh, v)]; if (!q) return vertices[i]; const s = stand(q); return [s.x * STAND_M, s.y * STAND_M, s.z * STAND_M]; }) : null;
   const chart = headChartOf(H, { vertices, faces, normals }, (vi) => skin[vi], undefined, { shownAt: (vi) => shown[vi], ...(earPart ? { earAt: (vi) => earPart[vi] } : {}), ...(moved ? { moved } : {}) });
   const skinFinish = recipe.faceHairPaint?.skinFinish;
+  if (one && recipe.faceHairPaint?.beardGrain) chart.parts.head.marks.beardGrain = true;
   if (one && recipe.faceHairPaint?.jawBeard && D.beard > 0) {
     const marks = chart.parts.head.marks;
     marks.jawFade = jawFadeOf(vertices.filter((_, i) => skin[i] && !earPart?.[i]), marks);
@@ -350,7 +354,7 @@ export function heroSkinPaint(mesh, recipe, opts = {}) {
       else px.set(S.rgba.subarray(row * SW * 4, (row + 1) * SW * 4), offset);
     }
   }
-  if (KH) { const S = lockPage({ w: SW, h: KH, layered: recipe.faceHairPaint?.layeredLocks }); for (let y = 0; y < KH; y++) px.set(S.rgba.subarray(y * SW * 4, (y + 1) * SW * 4), ((sy + SH + LH + y) * W + sx) * 4); }
+  if (KH) { const S = lockPage({ w: SW, h: KH, layered: recipe.faceHairPaint?.layeredLocks, beardSeed: H.dermis.fullBeard ? H.dermis.seed : null }); for (let y = 0; y < KH; y++) px.set(S.rgba.subarray(y * SW * 4, (y + 1) * SW * 4), ((sy + SH + LH + y) * W + sx) * 4); }
   // (the clothes' PATTERNS on their page: each a grey its cloth's colour is multiplied by, white where none is)
   if (cloth) clothAlbedo(opts.cloth, cloth, px, { W, row: BH + HH + below, scale });
   // (a page's [s, t], t up, onto the atlas's)
@@ -365,7 +369,10 @@ export function heroSkinPaint(mesh, recipe, opts = {}) {
   const onStrands = ([s, t]) => [(sx + s * SW) / W, 1 - (sy + (1 - t) * SH) / TH], cardUVs = new Map();
   const onLashes = ([s, t]) => [(sx + s * SW) / W, 1 - (sy + SH + lashPad + (1 - t) * (LH - 2 * lashPad)) / TH], onLocks = ([s, t]) => [(sx + s * SW) / W, 1 - (sy + SH + LH + (1 - t) * KH) / TH];
   const cardAt = (a, l, cell) => (cell >= LOCK_CELL0 ? onLocks(lockCellUV(cell - LOCK_CELL0, [a, l])) : cell >= LASH_CELL0 ? onLashes(lashCellUV(cell - LASH_CELL0, [a, l])) : onStrands(strandCellUV(cell, [a, l])));
-  for (const [fi, cs] of cards) if (!fis.has(fi)) cardUVs.set(fi, cs.map(([a, l, cell]) => r5(cardAt(a, l, cell))));
+  for (const [fi, cs] of cards) if (!fis.has(fi)) {
+    const scalp = H.dermis.fullBeard && !COAT.test(mesh.provenance[mesh.faces[fi][0]].part);
+    cardUVs.set(fi, cs.map(([a, l, cell]) => r5(cardAt(a, l, scalp && cell === LOCK_CELL0 ? cell + 1 : cell))));
+  }
   // (a cloth face's corners on the cloth page: its texels the map's, the page's the atlas's over the map's scale)
   const clothUVs = new Map();
   if (cloth) mesh.faces.forEach((tri, fi) => { if (fis.has(fi) || cardUVs.has(fi)) return; const c = cloth.faceUV(fi); if (c) clothUVs.set(fi, c.map(([x, y]) => r5([x / scale / W, 1 - (BH + HH + below + y / scale) / TH]))); });

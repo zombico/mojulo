@@ -30,6 +30,7 @@
  * Pure and deterministic: no dice outside the seeds, no clock. Faces whose corners lie on different parts, or off the
  * skin, take the white texel at the page's corner.
  */
+import { stubbleAt } from './dermal-stubble.js';
 import { dermisAt, dermalDetail, hairMeanOf, freckle, seedOf, toSrgb, DIRT_COLOUR, CLIPPER, clipCover, sideburnOf, headXY, headHairline } from './dermal-map.js';
 import { browAt } from './dermal-brow.js';
 import { skinRelief } from './skin-relief.js';
@@ -360,6 +361,10 @@ const mixc = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a
  * cut), at a texel of `mpt` mm. A texel finer than the lattice draws the dots; a coarser one their expected share.
  */
 function follicles(A, density, lengthMm, mpt, seed, flow = null) {
+  if (flow != null && A.marks?.beardGrain) {
+    const { X, Y } = headXY(A);
+    return stubbleAt(X, Y, density, lengthMm, mpt, seed, flow);
+  }
   const sp = Math.sqrt(100 / Math.max(density, 0.1)), r = 0.07 + 0.09 * Math.min(lengthMm, 5);
   const expect = Math.min(0.9, (Math.PI * r * r) / (sp * sp) * (1 + 0.15 * Math.min(lengthMm, 5)));
   if (mpt > sp * 0.7) return expect * (0.85 + 0.3 * vnoise(A.around * A.girth * 1000 / 3, A.along * A.length * 1000 / 3, seed));

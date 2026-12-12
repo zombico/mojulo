@@ -178,6 +178,10 @@ export function beardStyleAt(A, D) {
   // (a strap: only a band along the jaw; the cheek line lowered; the neckline under the jaw)
   if (B.strap) w.cheeks *= 1 - smooth(me + B.strap - 3, me + B.strap + 3, q.Y);
   let mask = Math.min(1, Math.max(...Object.values(w)));
+  if (D.fullBeard) {
+    const ear = Math.abs((q.X < 0 ? M.porionL : M.porionR).X);
+    mask *= smooth(me - 16, me - 6, q.Y) * smooth(ear - 17, ear - 32, x);
+  }
   if (B.neck !== undefined) mask *= smooth(me - B.neck - 3, me - B.neck + 3, q.Y);
   const L = B.lengths, ws = (w.moustache + w.corners * 0.5) + (w.chin + w.soul + w.corners * 0.5) + w.cheeks || 1;
   const by = (V) => ((w.moustache + w.corners * 0.5) * V.moustache + (w.chin + w.soul + w.corners * 0.5) * V.chin + w.cheeks * V.cheek) / ws;
@@ -681,7 +685,7 @@ export function hairTract(A, R, D) {
   // throat's, as most men's do)
   if (A.part === 'neck') {
     const whorl = 1.1 * Math.exp(-((ad(a, 0) - 0.09) ** 2 / 0.0025 + (u - 0.72) ** 2 / 0.02)) * (a < 0.5 ? 1 : -1);
-    return w('beard') > 0.05 && D.beard > 0 && !(D.beardStyle && beardStyleOf(D.beardStyle).neck !== undefined) ? T('beard', 40 * D.beard * w('beard') * smooth(0.05, 0.5, w('beard')), D.beardStyle ? beardStyleOf(D.beardStyle).lengths.chin * 0.6 : D.stubble, flowOf(-1, toward(a, 0) * 0.3) + whorl, 0.3) : vellus;
+    return !D.fullBeard && w('beard') > 0.05 && D.beard > 0 && !(D.beardStyle && beardStyleOf(D.beardStyle).neck !== undefined) ? T('beard', 40 * D.beard * w('beard') * smooth(0.05, 0.5, w('beard')), D.beardStyle ? beardStyleOf(D.beardStyle).lengths.chin * 0.6 : D.stubble, flowOf(-1, toward(a, 0) * 0.3) + whorl, 0.3) : vellus;
   }
   if (A.part === 'trunk') {
     if (w('axilla') > 0.4 && D.axilla > 0) return T('axilla', 35 * D.axilla, 14, flowOf(-1), 0.5);
