@@ -205,7 +205,7 @@ export function browBridge(P, pull = {}, { seat = false } = {}) {
  * at a surface point ('pupil' | 'iris' | 'sclera') or null, and `irisTone(p)` the iris's pattern there (a tone about 1);
  * `margins` are the lash lines (upper, lower) and the upper lid's crease as functions of t.
  */
-export function eyeRig(P, s, c, fissure, arc = browBridge(P).arcs[s], split = 0.6, { seat = false, wrap = false, contours = false, closed = null } = {}) {
+export function eyeRig(P, s, c, fissure, arc = browBridge(P).arcs[s], split = 0.6, { seat = false, wrap = false, contours = false, detail = false, closed = null } = {}) {
   const en = P[`en${s}`], ex = P[`ex${s}`], e = P[`eye${s}`];
   const gc = { x: e.x, y: e.y - GLOBE.back, z: e.z };
   // THE GAZE: the axis the cornea, iris and pupil turn to (+yaw toward the figure's right, +pitch up)
@@ -240,7 +240,14 @@ export function eyeRig(P, s, c, fissure, arc = browBridge(P).arcs[s], split = 0.
     return h * (1 - 0.82 * edge * edge);
   };
   const taper = (t) => DM.pow(DM.sin(Math.PI * t), 0.6);
-  const loZ = (t) => chordZ(t) - hl * margin(t, aL, c.lowerShape);
+  // Round the lower margin through its middle while keeping the peak,
+  // both corners and the shape channel. The blink follows this curve too.
+  const loZ = (t) => {
+    const h = margin(t, aL, c.lowerShape);
+    if (!detail) return chordZ(t) - hl * h;
+    const u = (t - aL) / (t < aL ? aL : 1 - aL);
+    return chordZ(t) - hl * h * (1 - 0.38 * u * u);
+  };
   // On closure the upper margin must meet the lower curve, whose peak is
   // offset. Account for the two rims' opposing lifts before the rig rolls
   // the upper skin over the globe. Leave the open shape and gaze intact.
@@ -276,7 +283,7 @@ export function eyeRig(P, s, c, fissure, arc = browBridge(P).arcs[s], split = 0.
   // ragged; the rim rounds it, as the upper's does)
   // (seated, each rim is a lid's edge at its own thickness, `RIM`: at the unseated sizes, ~2 mm in radius at the middle,
   // the rims ate into the opening, the visible eye 6 mm tall where a relaxed adult's is 9-11, the iris's top covered 3.4 mm)
-  const RU = seat ? RIM.upper : [0.0035, 0.006, 0.004, 0.004], RL = seat ? RIM.lower : [0.003, 0.004, -0.003, 0.003];
+  const RU = detail ? [0.0025, 0.0048, 0.003, 0.004] : seat ? RIM.upper : [0.0035, 0.006, 0.004, 0.004], RL = detail ? [0.0024, 0.0034, -0.0015, 0.0045] : seat ? RIM.lower : [0.003, 0.004, -0.003, 0.003];
   const rimAt = (upper, t) => (upper ? { c: pt(t, upZ(t), RU[2] * taper(t), RU[3]), r: RU[0] + RU[1] * taper(t) }
     : { c: pt(t, loZ(t), RL[2] * taper(t), RL[3]), r: RL[0] + RL[1] * taper(t) });
   const upperRim = ts.map((t) => rimAt(true, t)), lowerRim = ts.map((t) => rimAt(false, t));
@@ -335,7 +342,15 @@ export function eyeRig(P, s, c, fissure, arc = browBridge(P).arcs[s], split = 0.
   // to past]: each shrinks by up to `shrink` from `from` inside a canthus to `to` past it, so it ends in a ramp; held at
   // their depth to their ends, past the canthi each was a slot under a level ceiling at the crease's height, its roof facing
   // down, dark beside the eye's corners)
-  const closing = seat === 2 ? (p) => { const edge = (Math.abs((p.x - en.x) / span - 0.5) - 0.5) * Math.abs(span), [shrink, from, to] = SEAT.ends; return shrink * smooth01((edge + from) / (from + to)); } : () => 0;
+  // Ease the cut into the socket over a wider band. The medial end
+  // needs more support where the fold turns down beside the nose.
+  const closing = seat === 2 ? (p) => {
+    const t = (p.x - en.x) / span;
+    const edge = (Math.abs(t - 0.5) - 0.5) * Math.abs(span);
+    if (detail) return 0.037 * smooth01((edge + 0.018) / 0.033);
+    const [shrink, from, to] = SEAT.ends;
+    return shrink * smooth01((edge + from) / (from + to));
+  } : () => 0;
   const seatSpace = seat ? (p) => {
     const t = (p.x - en.x) / span, tc = clamp(t, 0, 1), out = Math.abs(t - tc) * Math.abs(span);
     const zu = upZ(tc), zl = loZ(tc);
@@ -387,7 +402,8 @@ export function eyeRig(P, s, c, fissure, arc = browBridge(P).arcs[s], split = 0.
     { c: { x: en.x + toNose * (0.01 + 0.006 * c.epicanthus), y: en.y + 0.002, z: en.z - 0.008 }, r: 0.004 + 0.003 * c.epicanthus },
   ]) : null;
   const full = c.fullness > 0.02 ? chainF(ts.map((t) => { const z = (upZ(t) + kneeZ(t)) / 2; return { c: { x: xAt(t), y: shellY(xAt(t), z) + 0.001 + 0.004 * c.fullness, z }, r: (0.002 + 0.006 * c.fullness) * taper(t) }; })) : null;
-  const rims = epi || full ? (p) => SM.min(chainF(upperRim)(p), chainF(lowerRim)(p), roll(p), epi ? epi(p) : Infinity, full ? full(p) : Infinity) : (p) => SM.min(chainF(upperRim)(p), chainF(lowerRim)(p), roll(p));
+  const upperEdge = chainF(upperRim), lowerEdge = chainF(lowerRim);
+  const rims = (p) => SM.min(upperEdge(p), lowerEdge(p), roll(p), epi ? epi(p) : Infinity, full ? full(p) : Infinity);
   // THE LIDS' MASS: a skin shell over the globe — and over the cornea's bulge, so a shut lid shows the gaze — across
   // the eye's region (an ellipse about it, the canthi's span and a fissure and a crease high), in front of the globe's
   // centre. The opening is carved through it; where the opening closes, the lid stays.
@@ -500,7 +516,7 @@ export function eyeRig(P, s, c, fissure, arc = browBridge(P).arcs[s], split = 0.
     if (!wrap) return base;
     const t = clamp((p.x - en.x) / span, 0, 1);
     const below = smooth01((loZ(t) - p.z - 0.004) / 0.024);
-    return base + (0.025 - base) * below;
+    return base + ((detail ? 0.034 : 0.025) - base) * below;
   } : null;
   return { opening, lidSpace, seat: seatSpace, lids, rims, crease, globe, paint, irisTone, bound, gaze: d, margins, ...(cover ? { cover, coverEnds, coverBlend } : {}) };
 }

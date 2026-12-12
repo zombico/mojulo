@@ -1516,10 +1516,11 @@ export function relationalHead({ sex = 'male', relations = {}, layer = 'skin', t
     // at a point there as they do at the inner corner; past the limb the corner had been filled sideways to the
     // canthus's depth, a pale wall standing at the end of the opening)
     const Pr = rel.outerClose || rel.innerClose ? closedEnds(Pe, s, rel.innerClose, rel.outerClose) : Pe;
-    const r = eyeRig(Pr, s, c, rel.fissure, bridge.arcs[s], rel.lidSplit, { seat, wrap, contours: !!rel.facialContours, closed: { inner: !!rel.innerClose, outer: !!rel.outerClose } });
+    const r = eyeRig(Pr, s, c, rel.fissure, bridge.arcs[s], rel.lidSplit, { seat, wrap, detail: seat === 2 && !!rel.lidDetail, contours: !!rel.facialContours, closed: { inner: !!rel.innerClose, outer: !!rel.outerClose } });
     const V = (p) => ({ x: p.x / sc, y: p.y / sc, z: p.z / sc });
     const near = (p) => Math.hypot(p.x / sc - r.bound.c.x, p.y / sc - r.bound.c.y, p.z / sc - r.bound.c.z) < r.bound.r;
-    return { side: s, near, channels: c, gaze: r.gaze, margins: r.margins, globeV: r.globe, lids: (p) => r.lids(V(p)) * sc,
+    const medial = seat === 2 && rel.lidDetail ? Math.abs(Pr[`en${s}`].x) * sc : null;
+    return { side: s, near, medial, channels: c, gaze: r.gaze, margins: r.margins, globeV: r.globe, lids: (p) => r.lids(V(p)) * sc,
       lidSpace: (p) => r.lidSpace(V(p)) * sc, cover: r.cover && ((p) => r.cover(V(p)) * sc), coverBlend: r.coverBlend && ((p) => r.coverBlend(V(p))), coverEnds: r.coverEnds && ((p) => r.coverEnds(V(p)) * sc), seat: r.seat && ((p) => r.seat(V(p)) * sc), opening: r.opening && ((p) => r.opening(V(p)) * sc), rims: (p) => r.rims(V(p)) * sc,
       crease: r.crease && ((p) => r.crease(V(p)) * sc), globe: (p) => r.globe(V(p)) * sc, paint: (p) => r.paint(V(p)), irisTone: (p) => r.irisTone(V(p)) };
   }) : [];
@@ -1581,13 +1582,18 @@ export function relationalHead({ sex = 'male', relations = {}, layer = 'skin', t
       const d0 = d;
       d = smax(d, -e.lidSpace(p), 0.005 * sc);
       if (e.seat) d = smax(d, -e.seat(p), (SEAT.blend + 0.01 * planes) * sc);
+      // Fade the socket cut into the nasal bridge before adding the moving rims.
+      if (e.medial != null && d !== d0 && Number.isFinite(d0)) {
+        const u = Math.max(0, Math.min(1, (Math.abs(p.x) - e.medial + 0.012 * sc) / (0.04 * sc)));
+        d = d0 + (d - d0) * u * u * (3 - 2 * u);
+      }
       if (tents[e.side]) d = smin(d, smax(d0, tents[e.side](p) - MEDIAL_TENT.hold * sc, MEDIAL_TENT.join * sc), MEDIAL_TENT.join * sc);
       d = smin(d, e.lids(p), (0.008 + 0.006 * planes) * sc);
       // (the globe covered by the skin all round, but through the opening: realistic laws 14, head-relational-eye.js)
       if (e.cover) d = smin(d, e.cover(p), (0.002 + e.coverBlend(p)) * sc);
       if (e.opening) d = smax(d, -e.opening(p), 0.0025 * sc);
       if (e.coverEnds) d = smin(d, e.coverEnds(p), 0.002 * sc);
-      d = smin(d, e.rims(p), 0.004 * sc);
+      d = smin(d, e.rims(p), (rel.lidDetail ? 0.007 : 0.004) * sc);
       if (e.crease) d = smax(d, -e.crease(p), 0.002 * sc);
       if (withGlobes) d = smin(d, e.globe(p), 0.0015 * sc);
     }

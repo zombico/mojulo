@@ -123,3 +123,26 @@ describe('realistic laws 29, lower lip support', () => {
     expect(next.points.pg).toEqual(old.points.pg);
   });
 });
+
+describe('realistic laws 30, lid detail', () => {
+  for (const sex of ['female', 'male']) it(`tapers the ${sex} rims and seals both eyes through a blink`, () => {
+    const build = (lidDetail, blink = 0) => relationalHead({
+      sex, seat: 2, relations: { facialPlanes: 1, orbitalWrap: 1, facialContours: 1, lidDetail }, actions: { blink },
+    });
+    const old = build(0), next = build(1), half = build(1, 0.5), shut = build(1, 1);
+    for (const [i, eye] of next.relational.eyeRigs.entries()) {
+      expect(next.globes[i].centre).toEqual(old.globes[i].centre);
+      const before = old.relational.eyeRigs[i].margins;
+      for (const t of [0, 1]) {
+        expect(eye.margins.lower(t).c.z).toBe(before.lower(t).c.z);
+        expect(eye.margins.lower(t).r).toBeLessThan(before.lower(t).r);
+      }
+      expect(eye.margins.lower(0.25).c.z).toBeGreaterThan(before.lower(0.25).c.z);
+      for (const t of [0.1, 0.25, 0.5, 0.75, 0.9]) {
+        const gap = ({ upper, lower }) => upper(t).c.z - lower(t).c.z;
+        expect(gap(shut.relational.eyeRigs[i].margins)).toBeCloseTo(0, 10);
+        expect(gap(half.relational.eyeRigs[i].margins)).toBeLessThan(gap(eye.margins));
+      }
+    }
+  });
+});
