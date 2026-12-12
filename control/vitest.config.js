@@ -87,6 +87,7 @@ export const E2E = [
   'lib/mcp/tools/table-rpg-portraits.live.test.js',
   'lib/graph/game/play-shell-final.live.test.js',
   'lib/graph/game/play-shell-atlas.live.test.js',
+  'lib/graph/game/fieldwork.live.test.js',
   // a zoned map's four zones built to a folder and walked gate by gate in headless Chrome (scripts/worldmap.mjs)
   'lib/graph/gameworld/worldmap-bed.live.test.js',
   // the JRPG starter's town played: a townsperson's talk in the talk box, the innkeeper's inn

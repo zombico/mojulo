@@ -202,7 +202,7 @@ export function cityGuide(manifest) {
     // (the game's name: a level's title is `<game> · <level> · <stage>`)
     ...(roles ? { roles: true, vehicles: M.game.mechanics.filter(m => m?.kind === 'shift' && m.cabs?.length &&
       jobs.some(j => j.id === m.id && j.app && !j.open)).map(m => ({ cabs: m.cabs, name: m.name || words(m.id) })) } : {}),
-    intro: `${M.title ? `${String(M.title).split(' · ')[0]}. ` : ''}${roles ? 'Who are you today? Press P to pick a shift, or explore on foot.' : job ? 'Take any car. A job waits where the light stands.' : 'Take any car. The city is open.'}`,
+    intro: `${M.title ? `${String(M.title).split(' · ')[0]}. ` : ''}${roles ? 'Who are you today? Press P for shifts or the Field tab for photo assignments.' : job ? 'Take any car. A job waits where the light stands.' : 'Take any car. The city is open.'}`,
     lessons: [...(roles ? [{ keys: 'P  phone · Q / E  apps · Enter  subscribe or take a shift' }] : []), ...CITY_GUIDE.lessons.map((l) => ({ ...l }))],
     steps,
     ...(loop !== null ? { loop } : {}),

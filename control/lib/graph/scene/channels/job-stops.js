@@ -1,3 +1,5 @@
+import { fieldBriefs } from '../../gameworld/fieldwork.js';
+import { fieldCameraScript } from './fieldwork.js';
 import { serviceKey, workSites } from '../../game/city-services.js';
 import { safeJson } from '../emit-util.js';
 import { JOB_MOTION } from './job-motion.js';
@@ -46,14 +48,15 @@ export function jobStopsOf(manifest) {
   // (a mow's shed at its park: its round a minigame, started at the door, minigame-channel.js; a shed and its sign here)
   const sheds = M.filter((m) => m && m.kind === 'shift' && m.mode === 'mow' && m.shed && Array.isArray(m.shed.at)).map((m) => ({ id: m.id, at: at3(m.shed.at), heading: r3(m.shed.heading ?? 0), half: (m.shed.half ?? [1.4, 1.1]).map(r3) }));
   const sites = M.filter(m => m?.kind === 'shift' && m.service === 'heavy').flatMap(workSites);
-  return jobs.length || sheds.length || sites.length ? { jobs, ...(sites.length ? { sites } : {}), ...(sheds.length ? { sheds } : {}) } : null;
+  const field = manifest?.manaHud?.phone?.roles ? fieldBriefs(M,sites,manifest.manaHud.phone.fieldwork) : null;
+  return jobs.length || sheds.length || sites.length ? { jobs, ...(field ? { field } : {}), ...(sites.length ? { sites } : {}), ...(sheds.length ? { sheds } : {}) } : null;
 }
 
 export function jobStopsScript(spec) {
   return `
 // --- the jobs' piles: bags at the kerb, held at with a key, the load said, the tailgate up as it is emptied (channels/job-stops.js) ---
 (function () {
-  const JS = ${safeJson(spec)}, JM = ${JSON.stringify(JOB_MOTION)}, KEY = ${JSON.stringify(JOB_KEY.key)};
+  const JS = ${safeJson({ ...spec, field: undefined })}, JM = ${JSON.stringify(JOB_MOTION)}, KEY = ${JSON.stringify(JOB_KEY.key)};
   const MAT = new THREE.MeshBasicMaterial({ vertexColors: true });
   // (a box shaded as the city's are, its light in its colours: top full, sides less, under least)
   function box(w, d, h, hex, o) {
@@ -279,6 +282,6 @@ export function jobStopsScript(spec) {
     if (h !== shown) { shown = h; line.innerHTML = h; line.style.display = h ? 'block' : 'none'; }
     window.__mojJobStops = { mown: lawns.filter((x) => x.was === 1).length, lawn: lawns.length, piles: piles.filter((x) => x.g.visible).length, of: piles.length, stops: stops.map((x) => x.state), waiting: stops.reduce((a, x) => a + x.folk.filter((f) => f.p.visible).length, 0), off: stops.reduce((a, x) => a + x.off.length, 0), held: held, line: shown.replace(/<[^>]+>/g, ''), tipped: tips, motion: JM.tip.s };
   })();
-})();
+})();${fieldCameraScript(spec.field)}
 `;
 }

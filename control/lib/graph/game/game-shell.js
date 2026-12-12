@@ -561,8 +561,9 @@ const storage = (function () {
   }
 })();
 
-let state, runLog;
+let state, runLog, fieldAlbum;
 function boot() {
+  fieldAlbum = null;
   const raw = storage.getItem(SAVE_KEY);
   if (raw) {
     const p = K.parseSave(raw);
@@ -1690,6 +1691,8 @@ function startLevel(lv, pickers, difficulty, arrive, carry) {
 window.addEventListener('message', (e) => {
   const d = e.data;
   if (!d || !session || e.source !== frame.contentWindow) return;
+  if (d.moj === 'field:read') { e.source.postMessage({ moj: 'field:album', album: fieldAlbum }, '*'); return; }
+  if (d.moj === 'field:save') { fieldAlbum = d.album; return; }
   if (d.moj === ${JSON.stringify(MSG_SEATS)}) { seatList = Array.isArray(d.seats) ? d.seats : []; return; }
   if (d.moj === ${JSON.stringify(MSG_CONTROLS)}) {
     ctlRows = Array.isArray(d.rows) && d.rows.length ? d.rows : null;

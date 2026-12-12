@@ -12,7 +12,13 @@ it('offers and guides civilian jobs on a fresh district without the contact chai
   const services = level.game.mechanics.filter(j => j.service);
   expect(services.map(j => j.service).sort()).toEqual(['bus','courier','garbage','heavy']);
   expect(services.find(j => j.service === 'bus').stops.some(q => q.customer)).toBe(true);
-  expect(jobStopsOf(level).sites.length).toBeGreaterThan(0);
+  const { sites, field } = jobStopsOf(level);
+  expect(sites.length).toBeGreaterThan(0);
+  expect(field.briefs.map(b => b.role)).toEqual(expect.arrayContaining(['Building inspector','Property agent','Local journalist']));
+  expect(field.home).toEqual(level.game.mechanics.find(m => m.id === 'office-temp' && m.kind === 'shift').depot);
+  const desk = steps.filter(x => x.key.startsWith('level-')).flatMap(x => x.order.manifest.play?.minigames ?? []).find(g => g.id === 'field-desk');
+  expect(desk).toMatchObject({ game:'deskwork', purse:'held:bag:coin' });
+  expect(desk.if).toBeUndefined();
   const phone = phoneUi(level, level.manaHud.phone), guide = cityGuide(level);
   expect(phone.apps[0].name).toBe('Jobsified');
   expect(guide.roles).toBe(true);

@@ -55,6 +55,7 @@ export function phonePage(G, ui, spec, css, thread, tasks, board, W) {
   // (a row taken: an app subscribed to, a task taken; each an event on the level's bus, game/errand-mechanics.js lowerTask)
   function act(e) {
     if (!e || e.emit !== 'pick' || typeof e.row !== 'string' || !window.__mojBus || !window.__mojBus.press) return;
+    if (e.row.startsWith('field:') && window.__mojField) { show(false); window.__mojField.choose(e.row.slice(6)); return; }
     if (e.row.indexOf('sub:') === 0) window.__mojBus.press('app:sub:' + e.row.slice(4));
     else if (e.row.indexOf('side:') === 0) window.__mojBus.press('app:leave:' + e.row.slice(5));
     else if (e.row.indexOf('task:') === 0) {
@@ -79,6 +80,7 @@ export function phonePage(G, ui, spec, css, thread, tasks, board, W) {
     // (an app on the phone once a beat of the open world opens one of its tasks, gameworld/unlocks.js: always, with none)
     const cab = G.roles && window.__mojCtrl?.world?.pilotId;
     const pages = apps.filter((a) => a.tasks.some((T) => !T.open || Number(vars[T.open]) >= 1)).map((a) => ({ label: a.name, empty: '', rows: tasks(a, vars, W, cab).map((r) => Object.assign({ icon: r.id.indexOf('sub:') === 0 ? 'star' : 'box' }, r)) }));
+    if (G.roles && window.__mojField) pages.splice(1,0,{ label:'Field', empty:'Loading briefs', rows:window.__mojField.rows() });
     // (the board of the faction the hero is with, after the apps: one at a time)
     (G.factions || []).forEach((f) => { if (Number(vars[f.in]) >= 1) pages.push({ label: f.name, empty: '', rows: board(f, vars, W).map((r) => Object.assign({ icon: r.id.indexOf('side:') === 0 ? 'star' : 'box' }, r)) }); });
     // (the contacts' tab where the level has someone to meet; the apps' after it)

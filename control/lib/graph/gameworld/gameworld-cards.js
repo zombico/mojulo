@@ -1162,6 +1162,9 @@ function boxCard() {
 function hijackCityCard() {
   return lines(
     'HIJACK CITY — step into a job in an open city (rail `hijack-city`, genre `open-city-crime`). Press P to choose a shift.',
+    '  Field tab · C on foot opens the camera. Take photos outside, then return to the office desk to file a report.',
+    '  ui.phone with roles enabled accepts fieldwork, up to eight briefs. Target Construction, Transit or Property.',
+    '  Example `fieldwork: [{ target: "Construction", index: 0, role: "Surveyor", title: "Review", views: 2, pay: 120 }]`.',
     '  Drive a bus, collect bins, make deliveries or try office work. Change guidance by picking another active job.',
     '  Vince and the crews are optional. Use hijackCityWorld({ opening: "vince" }) for the original story progression.',
     '',

@@ -36,6 +36,7 @@
  * Pure.
  */
 import { serviceKey, workSites } from '../game/city-services.js';
+import { fieldErrors } from './fieldwork.js';
 import { jobsOf, contactName, appName } from './city-guide.js';
 
 export const PHONE_UI = Object.freeze({ title: 'Phone', you: 'You', next: 'Next: ', done: 'Done. ', home: 'Bring it back to me when you have it.', again: 'There is always another.',
@@ -43,7 +44,7 @@ export const PHONE_UI = Object.freeze({ title: 'Phone', you: 'You', next: 'Next:
   pitch: 'Paid tasks around the city, sent to your phone. No one to meet: take one here, do it, get paid.', subscribe: 'Subscribe', open: 'Open', needs: 'Needs', forger: 'a forger sells them', active: 'Active', paid: 'Paid', task: 'Task', pays: 'Pays', tags: 'Tags', carries: 'Carries',
   // a faction's board
   standing: 'Standing', with: 'You are with ', job: 'Job', locked: ' more at higher standing', finished: 'Done', leave: 'Leave', leaving: 'Take this row to walk away. Your standing is kept, and any faction\'s contact will have you.' });
-const KEYS = ['title', 'apps', 'roles'];
+const KEYS = ['title', 'apps', 'roles', 'fieldwork'];
 const APP_KEYS = ['name', 'tags'], WORD = /^[a-z][a-z0-9-]{0,31}$/;
 /** The app every game has unless it names its own: it carries any tag no other app lists. */
 export const DEFAULT_APP = 'taskfu';
@@ -54,6 +55,10 @@ export function readPhoneUi(v, where = 'ui.phone') {
   if (!isObj(v)) return [`${where} is false (no phone) or { ${KEYS.join('?, ')}? }`];
   const errors = [];
   for (const k of Object.keys(v)) if (!KEYS.includes(k)) errors.push(`${where}.${k}: not a phone setting (${KEYS.join(', ')})`);
+  if (v.fieldwork !== undefined) {
+    if (v.roles !== true) errors.push(where + '.fieldwork requires roles enabled');
+    errors.push(...fieldErrors(v.fieldwork, where+'.fieldwork'));
+  }
   if (v.roles !== undefined && typeof v.roles !== 'boolean') errors.push(`${where}.roles must be boolean`);
   if (v.title !== undefined && !(typeof v.title === 'string' && v.title.trim() && v.title.length <= 40)) errors.push(`${where}.title is what the screen is called, in words`);
   if (v.apps !== undefined) {

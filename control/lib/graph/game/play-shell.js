@@ -365,7 +365,8 @@ export function playShellRuntime(cfg, K) {
   // beside the save and cleared with it
   let SEEN_KEY = SAVE_KEY + ':seen';
   let seenSteps = {};
-  function freshStore() { state = K.createStore(SCHEMA); runLog = []; }
+  let fieldAlbum = null;
+  function freshStore() { fieldAlbum = null; state = K.createStore(SCHEMA); runLog = []; }
   // a reset (the player's, the drawer's): the store anew, and what the flow has shown forgotten with it (a first boot's
   // fresh store keeps it: a player who has seen the opening and not yet finished a level has no save, and has seen it)
   // THE LEVEL'S OWN SAVE (level-contract.js MSG_SAVE, a level that keeps its progress: the open city, one long level):
@@ -742,6 +743,7 @@ export function playShellRuntime(cfg, K) {
   // (what the held level says before it is launched: its ready answered with a hold, its loading said on the title, its
   // first steady frame the music's cue)
   function preHeard(d) {
+    if (d.moj === 'field:read') { post({ moj: 'field:album', album: fieldAlbum }); return; }
     if (d.moj === W.ready) { pre.ready = true; post({ moj: W.hold }); return; }
     if (W.loading && d.moj === W.loading) { if (typeof d.progress === 'number') pre.pc = Math.max(0, Math.min(100, d.progress)); pre.step = typeof d.step === 'string' ? d.step : ''; if (!pre.shown) preTag('loading the game · ' + Math.round(pre.pc) + '%'); return; }
     if (d.moj === W.controls) { pre.controls = Array.isArray(d.rows) && d.rows.length ? d.rows : null; return; }
@@ -852,6 +854,8 @@ export function playShellRuntime(cfg, K) {
     const d = e.data;
     if (d && pre && !pre.used && pre.src && e.source === frame.contentWindow) { preHeard(d); return; }
     if (!d || !session || e.source !== frame.contentWindow) return;
+    if (d.moj === 'field:read') { e.source.postMessage({ moj: 'field:album', album: fieldAlbum }, '*'); return; }
+    if (d.moj === 'field:save') { fieldAlbum = d.album; return; }
     if (d.moj === W.seats) { seatList = Array.isArray(d.seats) ? d.seats : []; if (paused) renderPause(); return; }
     if (d.moj === W.controls) { ctlRows = Array.isArray(d.rows) && d.rows.length ? d.rows : null; if (paused && !(MANA && screen === 'level')) renderPause(); return; }
     // the menu asked for from inside the level (Esc there, or the captured mouse let go by it): the pause opens
