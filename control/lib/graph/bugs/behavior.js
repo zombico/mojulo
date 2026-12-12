@@ -14,7 +14,7 @@
  * Sources: Hölldobler & Wilson 1990 (antennal grooming); Wigglesworth 1972 (abdominal pumping); Atema & Voigt 1995
  * (lobster agonistic display); Polis 1990 (scorpion defence posture); Kaiser et al. 2014 (insect sleep postures).
  */
-import { I3, mm, rotX, rotY, rotZ } from '../fauna/vec.js';
+import { axisAngle, cross, sub, unit, I3, mm, rotX, rotY, rotZ } from '../fauna/vec.js';
 
 const TAU = 2 * Math.PI, DEG = Math.PI / 180;
 export const BUG_BEHAVIORS = ['relax', 'alert', 'eat', 'sleep'];
@@ -22,7 +22,7 @@ export const BUG_BEHAVIORS = ['relax', 'alert', 'eat', 'sleep'];
 /** what a bug's parts let it do: the strategy per behavior word and the line the readout says */
 export function bugRepertoire(ctx) {
   const ids = new Set(ctx.K.bones.map((b) => b.id)), raised = ctx.legs.filter((l) => !l.ground && l.side === 'R');
-  const chela = ctx.K.legs.some((l) => l.chela), meta = ids.has('metasoma0'), wings = ctx.K.bones.some((b) => b.role === 'wing');
+  const chela = ctx.K.bones.some((b) => b.id.endsWith('DactylR')), meta = ids.has('metasoma0'), wings = ctx.K.bones.some((b) => b.role === 'wing');
   const raptor = raised.length > 0 && !chela, mouth = ctx.K.bones.find((b) => b.role === 'mouth')?.id;
   const spider = ctx.ground.length === 4 && !chela && !meta;
   const alert = chela || meta ? 'claws-up' : raptor ? 'strike-ready' : spider ? 'forelegs-up' : wings ? 'wings-up' : 'stilt';
@@ -43,6 +43,15 @@ export function behaviorPose(ctx, word, t) {
   const antennae = (yaw, pitch) => { for (const id of ['antenna0R', 'antenna0L']) if (by[id]) local[id] = mm(rotZ(s(id) * yaw), rotX(pitch)); };
   const tails = ctx.K.bones.filter((b) => /^tail\d+$/.test(b.id));
   const pump = (amp) => { for (const b of tails) local[b.id] = rotX(amp * Math.sin(TAU * t) / Math.max(1, tails.length)); };
+  // The movable finger hinges across its own palm. Crab claws turn inward
+  // and scorpions carry the same joint on a palp rather than a walking leg.
+  const pinch = (degrees) => {
+    for (const b of ctx.K.bones) if (/Dactyl[RL]$/.test(b.id)) {
+      const palm = by[b.parent], d = sub(palm.tail, palm.head);
+      local[b.id] = axisAngle(unit(cross([0, 0, 1], d)), degrees * DEG);
+      if (b.id.startsWith('palp')) local['palpCoxa' + b.id.slice(-1)] = rotX((18 + degrees * .6) * DEG);
+    }
+  };
   let T = [0, 0, 0], Rr = I3;
   switch (R.strategy) {
     case 'groom': plant(); antennae(14 * DEG * Math.sin(TAU * t), 6 * DEG * Math.sin(TAU * t + 1)); pump(6 * DEG); break;
@@ -64,12 +73,13 @@ export function behaviorPose(ctx, word, t) {
       plant(); T = [0, 0, 0.12 * H];
       for (const l of ctx.legs.filter((x) => !x.ground)) {
         local[l.ids[0]] = rotX((30 + 6 * Math.sin(TAU * t)) * DEG);
-        const dac = `leg${l.pair}Dactyl${l.side}`; if (by[dac]) local[dac] = rotX(18 * DEG * (0.5 + 0.5 * Math.sin(TAU * t)));
       }
+      pinch(16 * (.5 + .5 * Math.sin(TAU * t)));
       // the scorpion's sting: its tail arched higher over the back, quivering
       for (const b of ctx.K.bones) if (/^metasoma\d+$/.test(b.id)) local[b.id] = rotX((-9 - 2 * Math.sin(TAU * t)) * DEG);
       break; }
     case 'chew': case 'claw-feed': case 'sip': {
+      if (R.strategy === 'claw-feed') pinch(-16 * (.5 + .5 * Math.sin(TAU * t)));
       plant();
       if (by.head) local.head = rotX((R.strategy === 'sip' ? 10 : 4) * DEG * Math.sin(TAU * t));
       for (const id of ['mandibleR', 'mandibleL', 'fangR', 'fangL']) if (by[id]) local[id] = rotZ(s(id) * 14 * DEG * (0.5 + 0.5 * Math.sin(2 * TAU * t)));
@@ -77,7 +87,6 @@ export function behaviorPose(ctx, word, t) {
       if (R.strategy === 'claw-feed') for (const l of ctx.legs.filter((x) => !x.ground)) {
         // the claw swings in toward the mouth and back
         local[l.ids[0]] = mm(rotZ(s(l.ids[0]) * 25 * DEG * (0.5 + 0.5 * Math.sin(TAU * t))), rotX(10 * DEG));
-        const dac = `leg${l.pair}Dactyl${l.side}`; if (by[dac]) local[dac] = rotX(-10 * DEG * Math.sin(TAU * t));
       }
       break; }
     case 'tuck': {

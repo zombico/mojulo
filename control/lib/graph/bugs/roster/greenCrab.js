@@ -6,7 +6,7 @@ const WALK_YAW = [70, 38, 12, -16, -48];   // the walking pairs fan from forward
 export const bug = {
   order: 'Brachyura', name: 'a green crab', length: 0.06, clearance: 0.07,
   head: 'fused',
-  trunk: { form: 'carapace', w: 0.78, h: 0.19, r0: 0.5, peak: 0.66, r1: 0.72, p: 0.6, q: 0.6, arch: 0.05 },
+  trunk: { form: 'carapace', teeth: true, w: 0.78, h: 0.19, r0: 0.5, peak: 0.66, r1: 0.72, p: 0.6, q: 0.6, arch: 0.05 },
   tail: { form: 'tucked', pitch: -170, len: 0.3, w: 0.16, h: 0.03 },
   legs: {
     form: 'crabwalker', socket: -40,

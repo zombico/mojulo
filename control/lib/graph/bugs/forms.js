@@ -37,19 +37,19 @@ export const TRUNK_FORMS = {
   // dragonfly, damselfly: a deep thorax slanted back, the legs bunched forward
   slanted: { len: 0.17, w: 0.075, h: 0.095, segments: 3, legsPer: 1, split: [0.2, 0.4, 0.4], dip: 0.03, r0: 0.65, peak: 0.55, r1: 0.7, p: 0.8, q: 0.8 },
   // spider, harvestman, mite: ONE fused segment carrying four pairs
-  cephalothorax: { len: 0.42, w: 0.17, h: 0.09, segments: 1, legsPer: 4, dip: 0, r0: 0.6, peak: 0.45, r1: 0.55, p: 0.7, q: 0.8, arch: 0.02 },
+  cephalothorax: { plates: true, len: 0.42, w: 0.17, h: 0.09, segments: 1, legsPer: 4, dip: 0, r0: 0.6, peak: 0.45, r1: 0.55, p: 0.7, q: 0.8, arch: 0.02 },
   // centipede: many flat segments of one pair each
-  centipede: { len: 0.82, w: 0.055, h: 0.022, segments: 15, legsPer: 1, dip: 0.18, r0: 0.85, peak: 0.5, r1: 0.8, p: 0.4, q: 0.4 },
+  centipede: { plates: true, samplesPerSeg: 2, len: 0.82, w: 0.055, h: 0.022, segments: 15, legsPer: 1, dip: 0.18, r0: 0.85, peak: 0.5, r1: 0.8, p: 0.4, q: 0.4 },
   // millipede: many round segments of two pairs each (the first few of one, set legsPer by segment with `legPairs`)
-  millipede: { len: 0.88, w: 0.04, h: 0.04, segments: 30, legsPer: 2, legFrom: 3, dip: 0.12, r0: 0.9, peak: 0.5, r1: 0.85, p: 0.3, q: 0.3 },
+  millipede: { plates: true, samplesPerSeg: 2, len: 0.88, w: 0.04, h: 0.04, segments: 30, legsPer: 2, legFrom: 3, dip: 0.12, r0: 0.9, peak: 0.5, r1: 0.85, p: 0.3, q: 0.3 },
   // scorpion (prosoma): a fused head-trunk, four walking pairs, the pedipalps (palps) at its front
-  prosoma: { len: 0.4, w: 0.12, h: 0.06, segments: 1, legsPer: 4, dip: 0, r0: 0.6, peak: 0.6, r1: 0.75, p: 0.8, q: 0.8, samples: 8 },
+  prosoma: { plates: true, len: 0.4, w: 0.12, h: 0.06, segments: 1, legsPer: 4, dip: 0, r0: 0.6, peak: 0.6, r1: 0.75, p: 0.8, q: 0.8, samples: 8 },
   // crab: a broad flat CARAPACE carrying five pairs (the first the chelipeds)
-  carapace: { len: 0.95, w: 0.72, h: 0.2, segments: 1, legsPer: 5, dip: 0, r0: 0.35, peak: 0.55, r1: 0.6, p: 0.55, q: 0.7, arch: 0.04, samples: 10 },
+  carapace: { plates: true, len: 0.95, w: 0.72, h: 0.2, segments: 1, legsPer: 5, dip: 0, r0: 0.35, peak: 0.55, r1: 0.6, p: 0.55, q: 0.7, arch: 0.04, samples: 10 },
   // lobster, crayfish: a long cylindrical carapace carrying five pairs
-  cylinder: { len: 0.45, w: 0.1, h: 0.1, segments: 1, legsPer: 5, dip: 0, r0: 0.55, peak: 0.6, r1: 0.7, p: 0.7, q: 0.8, samples: 10 },
+  cylinder: { plates: true, len: 0.45, w: 0.1, h: 0.1, segments: 1, legsPer: 5, dip: 0, r0: 0.55, peak: 0.6, r1: 0.7, p: 0.7, q: 0.8, samples: 10 },
   // woodlouse (pereon): seven broad plates of one pair each, domed
-  isopod: { len: 0.6, w: 0.27, h: 0.1, segments: 7, legsPer: 1, dip: 0.08, r0: 0.9, peak: 0.5, r1: 0.85, p: 0.5, q: 0.5 },
+  isopod: { plates: true, samplesPerSeg: 2, len: 0.6, w: 0.27, h: 0.1, segments: 7, legsPer: 1, dip: 0.08, r0: 0.9, peak: 0.5, r1: 0.85, p: 0.5, q: 0.5 },
 };
 
 /** THE TAIL: the section behind the trunk (an insect's abdomen, a spider's opisthosoma, a millipede's telson).
@@ -67,15 +67,15 @@ export const TAIL_FORMS = {
   // millipede, centipede: a short end piece
   telson: { len: 0.05, w: 0.035, h: 0.025, segments: 1, dip: 0, r0: 0.95, peak: 0.1, r1: 0.4, p: 1, q: 1, pitch: 0 },
   // scorpion (mesosoma): seven broad plates, the metasoma (an extra) curling up off its end
-  mesosoma: { len: 0.6, w: 0.14, h: 0.06, segments: 7, dip: 0.06, r0: 0.95, peak: 0.35, r1: 0.4, p: 0.6, q: 1, pitch: 0 },
+  mesosoma: { plates: true, samplesPerSeg: 2, len: 0.6, w: 0.14, h: 0.06, segments: 7, dip: 0.06, r0: 0.95, peak: 0.35, r1: 0.4, p: 0.6, q: 1, pitch: 0 },
   // horseshoe crab: ONE fused rear plate, flat and tapering
   opisthosoma: { len: 0.4, w: 0.3, h: 0.08, segments: 1, dip: 0, r0: 0.95, peak: 0.15, r1: 0.4, p: 1, q: 0.9, pitch: 0, samples: 8 },
   // crab: the abdomen folded flat under the carapace, a small plate
   tucked: { len: 0.12, w: 0.18, h: 0.04, segments: 1, dip: 0, r0: 0.9, peak: 0.2, r1: 0.6, p: 1, q: 1, pitch: -20 },
   // lobster, crayfish, shrimp: a segmented muscular tail ending in the fan (an extra)
-  muscle: { len: 0.5, w: 0.09, h: 0.075, segments: 6, dip: 0.07, r0: 0.95, peak: 0.15, r1: 0.55, p: 1, q: 0.8, pitch: -4 },
+  muscle: { plates: true, samplesPerSeg: 2, len: 0.5, w: 0.09, h: 0.075, segments: 6, dip: 0.07, r0: 0.95, peak: 0.15, r1: 0.55, p: 1, q: 0.8, pitch: -4 },
   // woodlouse (pleon): short tapering plates
-  pleon: { len: 0.2, w: 0.2, h: 0.07, segments: 5, dip: 0.06, r0: 0.95, peak: 0.05, r1: 0.4, p: 1, q: 0.9, pitch: 0 },
+  pleon: { plates: true, samplesPerSeg: 2, len: 0.2, w: 0.2, h: 0.07, segments: 5, dip: 0.06, r0: 0.95, peak: 0.05, r1: 0.4, p: 1, q: 0.9, pitch: 0 },
 };
 
 /** LEGS as MANJI CHAINS of PIECES: a leg is a planar chain of bars (coxa, femur, tibia, tarsus) in a vertical plane

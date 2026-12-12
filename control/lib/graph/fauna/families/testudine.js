@@ -79,9 +79,7 @@ export const family = {
   headTiles: [],
   // the coat colour is the SHELL's (the trunk); the head's skull bands are worn in the grey skin instead
   craniumBandGroups: Object.fromEntries(['st0-st1', 'st1-st2', 'st2-st3', 'st3-st4', 'st4-st5', 'st5-st6'].map((b) => [b, ['Cheek', 'Cheek', 'Cheek', 'Cheek', 'Jowl', 'Palate']])),
-  bodyTiles: [
-    { id: 'scutes', parts: ['torso'], s: [0.6, 4.6], t: [0.3, 2.6], grid: [4, 2], brick: true, sides: 6, coverage: 0.9, inset: 0.8, height: 0.015, lean: 0, edgeFade: 0, thin: 1, wobble: 0.1, jitter: 0.1, group: ['Horn', 'Hoof'] },
-  ],
+  carapace: { seam: '#291f19', edge: '#866842', centre: '#695035', relief: .052 },
   scale: 1,
 };
 
@@ -145,9 +143,7 @@ export const species = {
       { on: 'neck', kind: 'band', t: [0.55, 0.62], group: 'Stripe' },
       { on: 'neck', kind: 'band', t: [0.8, 1], group: 'Stripe' },
     ],
-    bodyTiles: [
-      { id: 'scutes', parts: ['torso'], s: [0.6, 4.6], t: [0.3, 2.6], grid: [4, 2], brick: true, sides: 6, coverage: 0.95, inset: 0.85, height: 0.006, lean: 0, edgeFade: 0, thin: 1, wobble: 0.05, jitter: 0.05, group: ['Horn', 'Hoof'] },
-    ],
+    carapace: { seam: '#28321e', edge: '#a39a46', centre: '#687037', relief: .029 },
     colors: { coat: '#4c5530', sock: '#3f5a2c', ash: '#4a6232', ashAlt: '#3f5a2c', brow: '#33461f', snout: '#4a6232', belly: '#d8c870', horn: '#56602f', hoof: '#4a5229', tip: '#3f5a2c', iris: '#c9a23a' },
   },
   // GREEN SEA TURTLE (Chelonia mydas). Thesis: a LOW, smooth, STREAMLINED teardrop shell, widest in front and
@@ -189,9 +185,7 @@ export const species = {
     // a small blunt rounded head
     headScale: 0.62, muzzleLen: 0.5, muzzleW: 1.05,
     headPalette: { Nostrils: '#4a4a38' },
-    bodyTiles: [
-      { id: 'scutes', parts: ['torso'], s: [0.6, 4.6], t: [0.3, 2.6], grid: [4, 2], brick: true, sides: 6, coverage: 0.95, inset: 0.85, height: 0.012, lean: 0, edgeFade: 0, thin: 1, wobble: 0.05, jitter: 0.05, group: ['Horn', 'Hoof'] },
-    ],
+    carapace: { seam: '#392d1e', edge: '#b49a60', centre: '#846236', relief: .019 },
     colors: { coat: '#5a4a2e', sock: '#6e6a50', ash: '#7c785c', ashAlt: '#6e6a50', brow: '#4e4a36', snout: '#7c785c', belly: '#e0d6a8', horn: '#7a6236', hoof: '#4a3a22', tip: '#6e6a50', iris: '#2a2218' },
   },
 };

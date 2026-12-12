@@ -13,8 +13,12 @@ export const bug = {
   wings: { pairs: [{ form: 'elytra', len: 0.6, w: 1.4, h: 1.0, r0: 0.6, peak: 0.5, r1: 0.45, p: 0.7, q: 0.8, seam: 0.4, lift: 0.35, stations: 24, slots: 'ring20' }] },
   colors: { body: '#141210', pronotum: '#141210', tail: '#c0281c', elytra: '#c0281c', legs: '#141210', eyes: '#0d0c0b' },
   markings: [
-    { on: 'elytron', kind: 'spots', spots: [[0.25, 0.55, 0.26, 0.08], [0.25, 0.55, 0.17, 0.28], [0.5, 0.2, 0.26, 0.18], [0.5, 0.2, 0.17, 0.36], [0.75, 0.55, 0.26, 0.08], [0.75, 0.55, 0.17, 0.28]], group: 'Spot', color: '#141210' },
-    { on: 'tail', kind: 'spots', spots: [[0.24, 0.08, 0.12, 0.16]], group: 'Spot', color: '#141210' },
+    { on: 'elytron', kind: 'spots', spots: [
+      [0.12, 0.1, 0.15, 0.2],
+      [0.29, 0.38, 0.21, 0.12], [0.29, 0.38, 0.14, 0.21],
+      [0.53, 0.23, 0.2, 0.12], [0.53, 0.23, 0.13, 0.22],
+      [0.76, 0.36, 0.19, 0.12], [0.76, 0.36, 0.12, 0.22],
+    ], group: 'Spot', color: '#141210' },
     { on: 'pronotum', kind: 'band', run: [0.5, 1], t: [0.34, 0.66], group: 'Patch', color: '#ece6d6' },
   ],
 };

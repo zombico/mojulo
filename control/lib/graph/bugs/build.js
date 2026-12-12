@@ -14,6 +14,7 @@ import { piece, chain } from './pieces.js';
 import { ringPart, barStations, profile, sub, add, mul, dot, cross, unit, norm, rotate, cosd, sind } from './ring.js';
 import { SLOT_FAMILIES } from '../polygonizer/station-loft-plan.js';
 import { HEAD_FORMS, TRUNK_FORMS, TAIL_FORMS, LEG_FORMS, ANTENNA_FORMS, MOUTH_FORMS, WING_FORMS, WING_POSES, EYE_FORMS } from './forms.js';
+import { finishChitin, wingCase } from './chitin.js';
 import * as dmath from '../../util/dmath.js';
 
 const clone = (v) => (v === undefined ? v : JSON.parse(JSON.stringify(v)));
@@ -130,9 +131,9 @@ function buildLeg(tag, F, socket, L, group) {
     parts.push(piece(`${tag}PalmR`, sub(P3, mul(d, 0.3 * pr)), P5, { shape: 'bulb', r: pr, r0: 0.55, peak: 0.55, end: 0.55, flat: ch.flat, up: Z, group, mirror: 'name' }));
     const fl = ch.finger * L * k, fr = ch.fr * L * th, across = acrossOf('tarsus');
     const fix = add(add(P5, mul(Z, 0.25 * pr)), mul(d, -0.25 * pr)), mov = add(add(P5, mul(Z, -0.3 * pr)), mul(d, -0.3 * pr));
-    parts.push(piece(`${tag}FingerR`, fix, add(fix, mul(rotate(d, across, ch.gape / 2), fl)), { shape: 'banana', r: fr, flat: 0.7, bend: 0.12, toward: mul(Z, -1), up: across, group: 'Claw', mirror: 'name' }));
-    parts.push(piece(`${tag}DactylR`, mov, add(mov, mul(rotate(d, across, -ch.gape / 2), fl * 1.05)), { shape: 'banana', r: fr, flat: 0.7, bend: 0.12, toward: Z, up: across, group: 'Claw', mirror: 'name' }));
-    P4 = add(P5, mul(d, fl)); extra.dactyl = [mov, add(mov, mul(rotate(d, across, -ch.gape / 2), fl * 1.05))];
+    parts.push(piece(`${tag}FingerR`, fix, add(fix, mul(rotate(d, across, -ch.gape * .5), fl)), { shape: 'banana', r: fr, flat: .82, bend: .34, toward: Z, up: across, group: 'Claw', mirror: 'name' }));
+    parts.push(piece(`${tag}DactylR`, mov, add(mov, mul(rotate(d, across, ch.gape * .5), fl * 1.05)), { shape: 'banana', r: fr, flat: .82, bend: .34, toward: mul(Z, -1), up: across, group: 'Claw', mirror: 'name' }));
+    P4 = add(P5, mul(d, fl)); extra.dactyl = [mov, add(mov, mul(rotate(d, across, ch.gape * .5), fl * 1.05))];
   } else if (Ts) {
     // the TARSUS: `tarsi` carrots, each tapering a little into the next, the radius falling to the foot's `end`
     const n = Math.max(1, F.tarsi || 1), d = dirB(at, 'tarsus'), seg = Ts.len / n, across = acrossOf('tarsus'), nrm = (a) => nrmB(a, 'tarsus');
@@ -246,13 +247,13 @@ function assembleAt(B, L) {
   const hl = (head ? HD.len : TR.len * 0.3) * L;
   if (EY && EY.count) {
     // simple eyes: a cluster over the front, right half (the left mirrors)
-    const half = Math.ceil(EY.count / 2), r = EY.size * hl * 0.5;
+    const half = Math.ceil(EY.count / 2), r = EY.size * hl * .72;
     for (let i = 0; i < half; i++) { const { p, n } = surfacePoint(H, i % 2 ? EY.at - 0.05 : EY.at, EY.elev + 18 * Math.floor(i / 2) + 12 * (i % 2), 0);
       const c = add(p, mul(n, r * (2 * EY.bulge - 1)));
       keep(ringPart(`eye${i}R`, [-0.9, 0, 0.9].map((v) => ({ c: add(c, mul(H.D, v * r)), r: r * Math.sqrt(1 - v * v * 0.8), up: n })), { group: 'Eye', slots: 'ring8', mirror: 'name', cap: [0.5, 0.5] })); }
   } else if (EY && EY.stalk) {
     // a STALKED eye (crabs, stalk-eyed flies): a carrot stalk off the front, a bulb on its end
-    const { p } = surfacePoint(H, EY.at, EY.elev, 0.1), d = heading(EY.yaw ?? 25, EY.rise ?? 55), sl = EY.stalk * hl, r = (EY.size * hl) / 2, e = add(p, mul(d, sl));
+    const { p } = surfacePoint(H, EY.at, EY.elev, 0.1), d = heading(EY.yaw ?? 25, EY.rise ?? 55), sl = EY.stalk * hl * 1.18, r = EY.size * hl * .82, e = add(p, mul(d, sl));
     keep(piece('eyeStalkR', p, e, { shape: 'carrot', r: r * 0.55, end: 0.8, group: 'Head', mirror: 'name' }));
     keep(piece('eyeR', sub(e, mul(d, 0.6 * r)), add(e, mul(d, 1.4 * r)), { shape: 'bulb', r, r0: 0.6, peak: 0.5, end: 0.3, group: 'Eye', mirror: 'name', n: 6 }));
   } else if (EY) {
@@ -340,7 +341,7 @@ function assembleAt(B, L) {
         st.push({ c: [we / 2, from.c[1] - u * len, a.c[2] + (W.lift ?? 0) * he], r: [we / 2 * 1.02, he], up: Z }); }
       // `seam` (opt-in, share): each case widened across the midline by that share, so the two meet flush (no valley)
       if (W.seam) for (const q of st) { const we = q.c[0] * 2; q.c = [we / 2 * (1 - W.seam), q.c[1], q.c[2]]; q.r = [we / 2 * (1 + W.seam) * 1.02, q.r[1]]; }
-      keep(ringPart(`elytron${i ? i : ''}R`, st, { group: W.group, slots: W.slots || 'ring12', mirror: 'name', cap: [0.5, 0.4] }));
+      keep(wingCase(ringPart(`elytron${i ? i : ''}R`, st, { group: W.group, slots: W.slots || 'ring12', mirror: 'name', cap: [0.5, 0.4] }), st));
       rig.wings.push({ name: `elytron${i ? i : ''}R`, root: st[0].c, tip: st[m].c, elytra: true });
       return;
     }
@@ -456,6 +457,7 @@ function assembleAt(B, L) {
     },
   };
   if (paint.length) plan.paint = paint;
+  finishChitin(plan, { trunk, tail });
   return { plan, rig, readout: { name: B.name || null, length: L, legPairs: legs.length, legs, grounded: legs.filter((g) => g.ground).length * 2, wings: (wings?.pairs || []).length } };
 }
 

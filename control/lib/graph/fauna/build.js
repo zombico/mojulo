@@ -12,6 +12,7 @@ import { expandPlan, segmentPart, loftPart, SLOT_FAMILIES, shapeId } from '../po
 import { compileLayered, pinFrame } from '../polygonizer/station-loft.js';
 import { surfaceLocalOffset } from '../polygonizer/surface-pin.js';
 import { wearWings } from './wing.js';
+import { carapace } from './carapace.js';
 import * as dmath from '../../util/dmath.js';
 
 const clone = (v) => JSON.parse(JSON.stringify(v));
@@ -183,7 +184,8 @@ export function buildFauna(params) {
     if (g.caps) for (const c of Object.keys(g.caps)) g.caps[c] = sv(g.caps[c]);
   }
   head.units.scale *= k;
-  if (P.torsoUp || P.torso.some((st) => st.top)) uprightTorso(torso);
+  if (P.carapace) Object.assign(plan.palette, carapace(torso, P.carapace));
+  else if (P.torsoUp || P.torso.some((st) => st.top)) uprightTorso(torso);
   // stable ring frames (opt-in): a leg row's { up }, `levelLegs: true` (+z for every near-level leg segment), an extra
   // loft's `up` ([x, y, z] or true = +z)
   for (let i = 0; i < plan.segments.length; i++) { const g = plan.segments[i];
