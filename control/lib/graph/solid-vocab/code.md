@@ -116,3 +116,24 @@ Three cars, eighteen wheels, one recipe; `params.cars` is the parts table. Every
 ## What this does not change
 
 The seam stays where it was: no mesh CSG, no B-rep, no host scripting, no live DCC driving — a program composes mojulo's own vocabulary and nothing else. The eyes gate stays human. Absent a `program`, every existing workbench re-renders byte-for-byte.
+
+### Angular casing with rounded edges
+
+For an enclosure, keep each panel/lid as a separate part and round only the edges
+that should catch light. The original material/defaults remain unchanged unless
+you opt in.
+
+```js
+return ctx.solids.bevelBoxFaces({
+  center: [0, 0, 25], size: [120, 68, 50], radius: 3, segments: 4,
+  face: { group: 'shell', tint: '#819166' },
+});
+```
+
+In the same `mint_solid` code spec, set
+`hardSurface: { shot: 'studio', finishes: { shell: 'enamel' } }`.
+The helper uses the recipe's z-up units. The size is the outside size; a
+positive radius comes out of the stock, with six flat panels retained.
+The rim uses 1–8 segments per quarter. Leave `fill` unset if you want the shot
+to shade the supplied raw `tint`; a supplied `fill` remains hand-baked. A
+workbench without `hardSurface` keeps its former face-list behavior.

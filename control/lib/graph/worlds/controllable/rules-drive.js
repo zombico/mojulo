@@ -95,8 +95,12 @@ export function buildRulesDrive(E) {
     if (boostOn) e.boostT = Math.max(0, e.boostT - dt);
 
     // ── longitudinal force: throttle / brake / reverse ──
+    // Player arcade inputs only. Rivals and police also call drive() but
+    // have their own braking and manoeuvre timing.
+    const assist = r.type === 'drive' && r.tuning === 'arcade';
     const throttle = clamp(input.forward, 0, 1);
     const brakeIn = clamp(-input.forward, 0, 1);
+    if (assist && e.reverseWait) e.reverseWait = brakeIn ? Math.max(0, e.reverseWait - dt) : 0;
     const engineF = (sign) => sign * Math.min(powerN / Math.max(Math.abs(v), vFloor), tractionCap);
     let F = 0;
     let braking = false;
@@ -106,24 +110,51 @@ export function buildRulesDrive(E) {
       else { F = brakeForce * throttle; braking = true; }           // W against reverse motion = brake
     } else if (brakeIn > 0) {
       if (v > 1e-3) { F = -brakeForce * brakeIn; braking = true; }  // brake the forward roll
+      else if (assist && e.reverseWait > 0) braking = true;
       else F = engineF(-1) * brakeIn;                               // standstill/rolling back → reverse drive
     }
     const resist = dragK * v * Math.abs(v) + (!airborne && Math.abs(v) > 1e-3 ? rollForce * Math.sign(v) : 0);
     const v0 = v;
     v += ((F - resist) / mass) * dt;
+    // Opposing input stops exactly at rest. Give the driver time to
+    // release the brake before a held S requests reverse. A fresh S at
+    // rest still backs out immediately.
+    if (assist && braking && v0 * v <= 0 && v0 !== 0) {
+      v = 0;
+      if (v0 > 0) e.reverseWait = 0.22;
+    }
     // resistive forces stop a coasting car — they never reverse it (no throttle → clamp at 0)
     if (F === 0 && v0 !== 0 && Math.sign(v) !== Math.sign(v0)) v = 0;
     if (F === 0 && Math.abs(v) < 0.15) v = 0;                       // rest deadband: a parked car stays parked
     // (a boost pushes on at `boostAccel` m/s² up to the raised top while the throttle is held: lifting for a bend spends it)
-    if (boostOn && throttle > 0 && v > -1e-3) { const top = (r.topSpeed > 0 ? r.topSpeed : 30) * (r.boostTop ?? 1.6); if (v < top) v = Math.min(top, v + (r.boostAccel ?? 18) * throttle * dt); }
+    if (boostOn && !(assist && braking) && throttle > 0 && v > -1e-3) { const top = (r.topSpeed > 0 ? r.topSpeed : 30) * (r.boostTop ?? 1.6); if (v < top) v = Math.min(top, v + (r.boostAccel ?? 18) * throttle * dt); }
     v = clamp(v, -reverseSpeed, r.topSpeed > 0 ? r.topSpeed * (boostOn ? (r.boostTop ?? 1.6) : 1) : Infinity);
 
     // ── steering: slewed bicycle model, tightened with speed ──
     let effMax = steerMax / (1 + Math.abs(v) * (r.steerTighten ?? 0.03));
     // LATERAL GRIP (opt-in): no tighter than the tyres hold at this speed (v² tan δ / wheelbase ≤ μ g): it understeers
     if (r.lateralGrip && Math.abs(v) > 1) effMax = Math.min(effMax, Math.atan((grip * G * wheelbase) / (v * v)));
-    const steerTarget = clamp(-input.turn, -1, 1) * effMax;         // A = steer left = heading+ (tank convention)
-    e.steerAngle = (e.steerAngle || 0) + clamp(steerTarget - (e.steerAngle || 0), -steerSpeed * dt, steerSpeed * dt);
+    const axis = clamp(-input.turn, -1, 1);
+    const fast = assist ? clamp((Math.abs(v) - 4) / 18, 0, 1) : 0;
+    // At highway speed the grip-limited angle can be smaller than one
+    // frame of steering. Slew by a fraction of available lock instead.
+    // Light stick inputs stay fine, full lock still uses all the grip.
+    const target = axis * (1 - fast * 0.35 * (1 - Math.abs(axis))) * effMax;
+    const prev = e.steerAngle || 0;
+    const centreRate = Math.min(steerSpeed * 1.6, effMax / 0.095);
+    const turnRate = Math.min(steerSpeed, effMax / (0.16 + fast * 0.1));
+    let next = prev;
+    let remaining = dt;
+    // Split at centre so a direction change never gets a free frame
+    // of fast return speed on the way out to the other side.
+    if (assist && prev * target < 0 && centreRate > 0) {
+      const unwind = Math.min(dt, Math.abs(prev) / centreRate);
+      next = Math.sign(prev) * Math.max(0, Math.abs(prev) - unwind * centreRate);
+      remaining -= unwind;
+    }
+    const rate = !assist ? steerSpeed : Math.abs(target) < Math.abs(next) ? centreRate : turnRate;
+    next += clamp(target - next, -rate * remaining, rate * remaining);
+    e.steerAngle = assist ? clamp(next, -effMax, effMax) : next;
     if (!airborne) t.heading = (t.heading + (v / wheelbase) * Math.tan(e.steerAngle) * dt) % TAU;
 
     // ── integrate + walls + ground ──

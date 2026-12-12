@@ -124,7 +124,10 @@ export function buildRulesPlatform(E) {
     // solid below, IGNORING any platform whose top sits higher than a step above the feet — so you JUMP
     // onto a ledge, you don't warp up by walking into its base. (The renderer's __ground probes from the
     // passed origin; passing feet+step here is what makes that true.)
-    const probe = (fz) => (world && world.ground ? world.ground([t.pos[0], t.pos[1], fz + step]) : null);
+    const probe = (fz) => {
+      const floor = world && world.ground ? world.ground([t.pos[0], t.pos[1], fz + step]) : null;
+      return E.gantryFloor ? E.gantryFloor(e, world, input, fz, floor) : floor;
+    };
 
     // BOOST GAUGE (opt-in `boostMax`, in SECONDS of continuous thrust): boosting drains it in
     // real time, jumps bite `jumpBoostCost` (default 0.8 — legs still jump at empty, the

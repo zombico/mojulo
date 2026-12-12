@@ -35,6 +35,8 @@
  *   phoneOpen(app, vars)           → whether the app is on the phone yet: any of its tasks open
  * Pure.
  */
+import { serviceKey, workSites } from '../game/city-services.js';
+import { fieldErrors } from './fieldwork.js';
 import { jobsOf, contactName, appName } from './city-guide.js';
 
 export const PHONE_UI = Object.freeze({ title: 'Phone', you: 'You', next: 'Next: ', done: 'Done. ', home: 'Bring it back to me when you have it.', again: 'There is always another.',
@@ -42,7 +44,7 @@ export const PHONE_UI = Object.freeze({ title: 'Phone', you: 'You', next: 'Next:
   pitch: 'Paid tasks around the city, sent to your phone. No one to meet: take one here, do it, get paid.', subscribe: 'Subscribe', open: 'Open', needs: 'Needs', forger: 'a forger sells them', active: 'Active', paid: 'Paid', task: 'Task', pays: 'Pays', tags: 'Tags', carries: 'Carries',
   // a faction's board
   standing: 'Standing', with: 'You are with ', job: 'Job', locked: ' more at higher standing', finished: 'Done', leave: 'Leave', leaving: 'Take this row to walk away. Your standing is kept, and any faction\'s contact will have you.' });
-const KEYS = ['title', 'apps'];
+const KEYS = ['title', 'apps', 'roles', 'fieldwork'];
 const APP_KEYS = ['name', 'tags'], WORD = /^[a-z][a-z0-9-]{0,31}$/;
 /** The app every game has unless it names its own: it carries any tag no other app lists. */
 export const DEFAULT_APP = 'taskfu';
@@ -53,6 +55,11 @@ export function readPhoneUi(v, where = 'ui.phone') {
   if (!isObj(v)) return [`${where} is false (no phone) or { ${KEYS.join('?, ')}? }`];
   const errors = [];
   for (const k of Object.keys(v)) if (!KEYS.includes(k)) errors.push(`${where}.${k}: not a phone setting (${KEYS.join(', ')})`);
+  if (v.fieldwork !== undefined) {
+    if (v.roles !== true) errors.push(where + '.fieldwork requires roles enabled');
+    errors.push(...fieldErrors(v.fieldwork, where+'.fieldwork'));
+  }
+  if (v.roles !== undefined && typeof v.roles !== 'boolean') errors.push(`${where}.roles must be boolean`);
   if (v.title !== undefined && !(typeof v.title === 'string' && v.title.trim() && v.title.length <= 40)) errors.push(`${where}.title is what the screen is called, in words`);
   if (v.apps !== undefined) {
     if (!isObj(v.apps) || !Object.keys(v.apps).length) errors.push(`${where}.apps is { <app>: { name?, tags?: [word] } }: the phone's apps, each a tab (taskfu: { name: 'TaskFu', tags: ['ride'] })`);
@@ -101,6 +108,11 @@ export function phoneUi(manifest, ui = undefined) {
     const hand = J.steps[J.steps.length - 1], D = M.find((m) => (m?.kind === 'deliver' || m?.kind === 'shift') && (m.id ?? 'errand') === J.id);
     const task = { id: J.id, name: J.name, took: `flag-${J.starts}`, ...(hand?.flag ? { done: `flag-${hand.flag}` } : {}), repeat: J.repeat, ...(J.tags?.length ? { tags: J.tags.slice() } : {}),
       pays: (D?.reward ?? []).map((r) => `${r.n ?? 1} ${String(r.item).replace(/-/g, ' ')}`).join(', '), ...(J.open ? { open: `flag-${J.open}` } : {}), ...(J.needs ? { needs: J.needs.name ?? J.needs.item, has: `held:bag:${J.needs.item}` } : {}), steps: J.steps.filter((x) => !x.take).map((x) => ({ say: x.say, ...(x.flag ? { var: `flag-${x.flag}` } : {}) })) };
+    if (D?.service) {
+      const keys = D.service === 'heavy' ? workSites(D).map(s => s.key) : D.stops.map((_,k) => serviceKey(D.id,k));
+      if (keys.length) task.service = { kind: D.service, keys };
+    }
+    if (ui?.roles && D?.cabs?.length) task.cabs = D.cabs.slice();
     // (a task is on each app its tags put it on, the same task: taken on one, it is taken)
     for (const id of J.apps ?? [J.app]) {
       let A = apps.find((a) => a.id === id);
@@ -113,7 +125,8 @@ export function phoneUi(manifest, ui = undefined) {
   const factions = M.filter((m) => m?.kind === 'join').map((Jn) => ({ id: Jn.faction, name: Jn.name ?? Jn.faction, in: `flag-in-${Jn.faction}`, standing: `standing-${Jn.faction}`,
     postings: M.filter((a) => a?.kind === 'act' && a.faction === Jn.faction).map((a) => ({ id: a.id, name: a.title ?? a.id, line: a.line ?? a.verb, took: `flag-${a.flag}`, done: `flag-${a.done}`, rank: a.rank ?? 0, standing: a.standing ?? 1, pays: pay(a.reward), ...(a.says ? { says: a.says } : {}) })) }));
   if (!contacts.length && !apps.length && !factions.length) return null;
-  return { title: (isObj(ui) ? ui.title : null) ?? PHONE_UI.title, contacts, apps, factions };
+  if (ui?.roles) apps.sort((a,b) => Number(b.id === 'jobsified') - Number(a.id === 'jobsified'));
+  return { ...(ui?.roles ? { roles: true } : {}), title: (isObj(ui) ? ui.title : null) ?? PHONE_UI.title, contacts, apps, factions };
 }
 
 /** A contact's thread as the flags stand (`vars`: the bus's): what they said as each job was taken (a call, after the
@@ -136,18 +149,50 @@ export function phoneThread(C, vars, W) {
 
 /** An app's rows as the flags stand: before it is subscribed to, the one row that subscribes; after, its tasks, each
  * what it asks step by step, what it pays and where it stands (open, active, paid). Inlined by the page. */
-export function phoneTasks(A, vars, W) {
+export function phoneTasks(A, vars, W, cab, roles = false) {
   const on = (v) => !!v && Number(vars[v]) >= 1;
   // (a task a beat of the open world has not opened yet, `open`, gameworld/unlocks.js: not listed; an app with none open
   // is no tab at all, phoneOpen)
+  if (roles && !on(A.sub)) {
+    const pitch = {
+      jobsified:'Pick a shift or get in a work vehicle to see matching jobs first.',
+      taskfu:'Pick up passengers and drive them to their destination.',
+      placeholder:'Check in at Synergetics Tower and work a paid desk shift.',
+      cityline:'Get a work order at City Hall, collect supplies and fix a neighbourhood problem.',
+    }[A.id];
+    if (pitch) return [{ id:'sub:' + A.id, name:W.subscribe, state:'', lines:[{who:A.name,text:pitch}] }];
+  }
   if (!on(A.sub)) return [{ id: 'sub:' + A.id, name: W.subscribe, state: '', lines: [{ who: A.name, text: W.pitch }].concat(A.tags && A.tags.length ? [{ who: W.carries, text: A.tags.join(' · ') }] : []) }];
-  return A.tasks.filter((T) => !T.open || on(T.open)).map((T) => {
+  const available = A.tasks.filter(T => !T.open || on(T.open));
+  const here = t => t.cabs?.includes(cab) && (t.repeat || !on(t.done));
+  if (cab) available.sort((a,b) => Number(!!here(b)) - Number(!!here(a)));
+  return available.map((T) => {
+
     const took = on(T.took), done = on(T.done), lines = [{ who: W.task, text: T.steps.map((s, i) => (i ? s.say[0].toLowerCase() + s.say.slice(1) : s.say)).join(', then ') }];
+    if (T.service) {
+      const { keys, kind } = T.service, total = keys.reduce((n,key) => n + (Number(vars[key]) || 0), 0);
+      const status = kind === 'bus' ? total + ' waiting · ' + (vars['riding-' + T.id] || 0) + ' aboard' :
+        kind === 'garbage' ? total + ' bags across ' + keys.length + ' pickups' :
+        kind === 'heavy' ? total + ' of ' + keys.length*3 + ' building stages complete' :
+        total + ' of ' + keys.length*3 + ' crates in stock · +2 coin per passenger sale';
+      lines.unshift({ who: 'District', text: status });
+    }
     if (T.tags && T.tags.length) lines.push({ who: W.tags, text: T.tags.join(' · ') });
     if (T.pays) lines.push({ who: W.pays, text: T.pays + (T.repeat ? ' each time' : '') });
     if (T.needs) lines.push({ who: W.needs, text: T.needs + (Number(vars[T.has]) >= 1 ? ' ✓' : ' · ' + W.forger) });
     if (took) { const next = T.steps.find((s) => !on(s.var)); if (next && !(done && !T.repeat)) lines.push({ who: A.name, text: W.next + next.say }); }
-    return { id: 'task:' + T.id, name: T.name, state: !took ? W.open : done && !T.repeat ? W.paid : W.active, lines };
+    if (roles) {
+      const paid = done && !T.repeat;
+      const steps = T.steps.filter(s => !took || !on(s.var));
+      const details = lines.filter(line => line.who !== W.task && line.who !== A.name && (took || line.who !== W.pays));
+      const district = T.service ? details.shift() : null;
+      if (!paid) details.unshift(...steps.map((step,i) => ({
+        who: i ? 'Then' : took ? 'Next' : 'Start', text:step.say,
+      })));
+      if (district) details.unshift(district);
+      return { id:'task:' + T.id, name:here(T) ? T.name + ' · this vehicle' : T.name, state:paid ? W.paid : took ? W.active : T.pays || W.open, lines:details };
+    }
+    return { id: 'task:' + T.id, name: cab && here(T) ? T.name + ' · this vehicle' : T.name, state: !took ? W.open : done && !T.repeat ? W.paid : W.active, lines };
   });
 }
 

@@ -677,6 +677,22 @@ export async function resolveWorldScene(sketch, viewOpts = {}) {
     }
   }
 
+  // Physical scenery uses the host world's units. Workbench already includes
+  // these faces in its measurements and framing. HUD signage stays separate.
+  if (kind !== 'workbench' && Array.isArray(payload?.faces) && sketch.manifest.signboards !== undefined) {
+    const { signboardFaces } = await import('../signboards/compose.js');
+    payload.faces = payload.faces.concat(signboardFaces(sketch.manifest.signboards));
+  }
+
+  if (kind !== 'workbench' && Array.isArray(payload?.faces) && sketch.manifest.graffiti !== undefined) {
+    const { graffitiFaces } = await import('../graffiti/mesh.js');
+    payload.faces = payload.faces.concat(graffitiFaces(sketch.manifest.graffiti));
+  }
+  if (kind !== 'workbench' && Array.isArray(payload?.faces) && sketch.manifest.murals !== undefined) {
+    const { muralFaces } = await import('../muralizer/mesh.js');
+    payload.faces = payload.faces.concat(muralFaces(sketch.manifest.murals));
+  }
+
   // placed room items by ref (floorplan `rooms[i].items[].ref`): the house plans the footprint
   // and emits a placement record; the ref resolves HERE, where the store is — its bound mesh
   // when it has one, else its own World faces (a solid, a workbench piece, another sketch) —

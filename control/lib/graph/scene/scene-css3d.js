@@ -22,6 +22,7 @@
  * cameras — Lambert depends on the face normal vs the world light, not the camera.
  */
 
+import { emitFloorBorder } from './floor-border.js';
 import { readableFaces } from './readable-rung.js';
 import { rockPool, rockRepeats, expandRepeats } from '../polygonizer/rock-pool.js';
 import { plantPool, plantRepeats, groveItems } from '../vegetation/pool.js';
@@ -35,6 +36,7 @@ import { planArchitectureMandala } from '../polygonizer/architecture-mandala-pla
 import { getFurnitureNet, getFurnitureFaceCard } from '../polygonizer/furniture-cards.js';
 import { bakeDiffusion3d, applyDiffusion, bakeDiffusionField, applyDiffusionSoft, emissiveFixture } from '../effects/light-diffusion-3d.js';
 import { bakeAmbientOcclusion } from '../effects/ao-bake.js';
+import { shopFaces } from '../city/street-detail.js';
 import { makeFacade, facadeCss, facadeHtml, facadeFloors, facadeBays, buildingExtras, faceFrame } from '../architecture/building-facade.js';
 import { canalHouseFaces, canalBridgeFaces } from '../architecture/canal-house.js';
 import { buildFacadeCard, facadeReadHex } from '../architecture/facade-card.js';
@@ -739,7 +741,7 @@ function polarDiscFaces({ cx, cy, R, baseZ = 0, heightAt, toward, base, shade, g
   return faces;
 }
 
-export function extractRoomSceneFaces({ elements = [], roomBasis = {}, presets, tabletop, lighting, light, lamps = [], tint = [1, 1, 1], gravityDarken = true, includeShell = true, shellOmit = ['frontWall'], wallSurface, deferDiffusion = false, bands, readable = null } = {}) {
+export function extractRoomSceneFaces({ elements = [], roomBasis = {}, presets, tabletop, lighting, light, lamps = [], tint = [1, 1, 1], gravityDarken = true, includeShell = true, shellOmit = ['frontWall'], wallSurface, floorBorder, deferDiffusion = false, bands, readable = null } = {}) {
   const plan = resolveRoomSceneElementPlan({ elements, roomBasis, presets, tabletop }, roomBasis);
   const surfaces = resolveRoomSurfaces(roomBasis);
   const { xRange, yRange, zRange } = surfaces.ranges;
@@ -766,7 +768,11 @@ export function extractRoomSceneFaces({ elements = [], roomBasis = {}, presets, 
     for (const s of surfaces.list) {
       if (shellOmit.includes(s.id) || !SURFACE_PALETTE[s.id]) continue;
       const c = surfaceCorners(s);
-      if (cave && CAVE_SURFACES.has(s.id)) {
+      if (s.id === 'floor' && floorBorder) {
+        emitFloorBorder(floorBorder, xRange, yRange, zRange[0], SURFACE_PALETTE.floor, (corners, base) => {
+          faces.push({ corners, fill: shadeT(base, corners, roomCenter), doubleSided: true, group: 'shell:floor', normal: normalToward(corners, roomCenter) });
+        });
+      } else if (cave && CAVE_SURFACES.has(s.id)) {
         faces.push(...caveWallFaces(c, SURFACE_PALETTE[s.id], roomCenter, shade, { id: s.id }));
       } else {
         faces.push({ corners: c, fill: shadeT(SURFACE_PALETTE[s.id], c, roomCenter), doubleSided: true, group: 'shell:' + s.id, normal: normalToward(c, roomCenter) });
@@ -870,8 +876,10 @@ export function extractRoomSceneFaces({ elements = [], roomBasis = {}, presets, 
  * `doorways` are { wall, u0, u1, v0, v1 } in that wall's normalized frame
  * (u = horizontal along the wall, v = up). One doorway per wall is split cleanly
  * into left / right / lintel / sill strips; pass at most one opening per wall.
+ * Optional floorBorder: { axis, centers, width, pitch, origin?, diamond, band? } in world units
+ * (floor-border.js). The same record lives on scene.floorBorder for stored two-point rooms.
  */
-export function buildRoomShellFaces({ xRange, yRange, zRange, omit = [], doorways = [], wallSurface, lighting, light, lamps = [], tint = [1, 1, 1], gravityDarken = true, palette = SURFACE_PALETTE } = {}) {
+export function buildRoomShellFaces({ xRange, yRange, zRange, omit = [], doorways = [], wallSurface, floorBorder, lighting, light, lamps = [], tint = [1, 1, 1], gravityDarken = true, palette = SURFACE_PALETTE } = {}) {
   const lit = resolveLighting(lighting || { light, tint, lamps, gravity: gravityDarken }, { xRange, yRange, zRange });
   const shade = makeShade({ light: lit.L, lamps: lit.lamps, tint: lit.tint, gravityDarken: lit.gravity });
   const [x0, x1] = xRange, [y0, y1] = yRange, [z0, z1] = zRange;
@@ -881,7 +889,8 @@ export function buildRoomShellFaces({ xRange, yRange, zRange, omit = [], doorway
   const push = (corners, base) => faces.push({ corners, fill: shade(base, corners, normalToward(corners, center)), doubleSided: true });
   // a wall quad pushes either flat or as a 'cave' wave mesh; floor + ceiling stay flat.
   const pushWall = (corners, base) => (cave ? faces.push(...caveWallFaces(corners, base, center, shade)) : push(corners, base));
-  push([[x0,y0,z0],[x1,y0,z0],[x1,y1,z0],[x0,y1,z0]], palette.floor);    // floor
+  if (floorBorder) emitFloorBorder(floorBorder, xRange, yRange, z0, palette.floor, push);
+  else push([[x0,y0,z0],[x1,y0,z0],[x1,y1,z0],[x0,y1,z0]], palette.floor);    // floor
   push([[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]], palette.ceiling);  // ceiling
   // each wall as a quad [a,b,c,d]: a→b is +u (horizontal), a→d is +v (up).
   const WALLS = {
@@ -1120,8 +1129,8 @@ ${viewportBlock}
 }
 
 /** Convenience: room scene plan + cameras → self-contained HTML. */
-export function renderRoomSceneToHtml({ elements, roomBasis, cameras, presets, viewBox, unitScale = 30, title = 'mojulo room', lighting, light, lamps, tint, gravityDarken, wallSurface } = {}) {
-  const { faces } = extractRoomSceneFaces({ elements, roomBasis, presets, lighting, light, lamps, tint, gravityDarken, wallSurface });
+export function renderRoomSceneToHtml({ elements, roomBasis, cameras, presets, viewBox, unitScale = 30, title = 'mojulo room', lighting, light, lamps, tint, gravityDarken, wallSurface, floorBorder } = {}) {
+  const { faces } = extractRoomSceneFaces({ elements, roomBasis, presets, lighting, light, lamps, tint, gravityDarken, wallSurface, floorBorder });
   return emitPreserve3dScene({ faces, cameras, viewBox, unitScale, title });
 }
 
@@ -1227,7 +1236,7 @@ export function extractRoomFacesFromManifest(manifest = {}, { light, lighting, s
   const wallSurface = manifest.scene?.wallSurface || pureMandala.room.surface;
   // toon dial: the manifest's `toon` (or scene.toon) bands the room's key, on either lighting path
   const bands = resolveToon(manifest.toon ?? manifest.scene?.toon)?.bands;
-  const base = { elements, roomBasis, shellOmit: omit, wallSurface };
+  const base = { elements, roomBasis, shellOmit: omit, wallSurface, floorBorder: manifest.scene?.floorBorder };
   const { faces, faceCount } = extractRoomSceneFaces(effLighting ? { ...base, lighting: bands ? { ...effLighting, bands } : effLighting } : { ...base, light, bands });
 
   const wf = cameraPrimitive.worldFraming;
@@ -2423,7 +2432,7 @@ function buildingExtrasOn(b, f, floors, bays, front) {
   };
 }
 
-export function assembleBoxCityScene({ boxes = [], grounds = [], ribbons = [], faces: extraFaces = [], sources = [], diffusion = {}, moonlight, cameras = DEFAULT_CITY_CAMERAS, viewBox = { width: 1120, height: 780 }, unitScale = 22, title = 'mojulo fractal city', light, bg = '#0e1014', sky, groundShadows = false, creaseSeams = false, organic = false } = {}) {
+export function assembleBoxCityScene({ boxes = [], shops, grounds = [], ribbons = [], faces: extraFaces = [], sources = [], diffusion = {}, moonlight, cameras = DEFAULT_CITY_CAMERAS, viewBox = { width: 1120, height: 780 }, unitScale = 22, title = 'mojulo fractal city', light, bg = '#0e1014', sky, groundShadows = false, creaseSeams = false, organic = false } = {}) {
   const L = light || makeLight({ direction: [0.34, 0.46, -0.82], ambient: 0.56, diffuse: 0.52 });
   const camHint = cameras[0]?.worldFraming?.cameraPosition || [-7, 31, 9];
   let faces = [];
@@ -2551,8 +2560,11 @@ export function assembleBoxCityScene({ boxes = [], grounds = [], ribbons = [], f
       const entranceFace = aware ? (b.entrance ? (b.lobby || null) : b.front) : '+y';
       // a portal owner's LOBBY face keeps the facade's door canopy (0.4 deep) but not the shop awning
       // (0.55 deep across 90 % of the face): a tower lobby has a canopy, not an awning
-      const awareFacade = aware && !entranceFace ? { ...exFacade, noEntrance: true, storefront: false, awning: false }
+      // A close shop replaces just the ground entrance program, not the floors or rooftop kit.
+      const shop = shops?.get(b);
+      const awareFacade = shop || (aware && !entranceFace) ? { ...exFacade, noEntrance: true, storefront: false, awning: false }
         : aware && b.entrance ? { ...exFacade, awning: false } : exFacade;
+      if (shop) faces.push(...shopFaces(b, shop, L));
       const extras = buildingExtrasOn(b, awareFacade, floors, bays, entranceFace || '+y');
       for (const e of extras.boxes) faces.push(...(isRoundKitShape(e.shape) ? roundKitFaces(e, L) : cityBox({ x: e.x, y: e.y, w: e.w, d: e.d }, e.z0, e.z1, { top: scaleHex(e.tint, 1.06), side: e.tint }, L, camHint)));
       for (const ef of extras.faces) faces.push(ef);     // tilted equipment (satellite dish)

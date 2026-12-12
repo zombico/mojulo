@@ -28,6 +28,9 @@
  * WebGL, a model that fails to load, or a reader who asks for less motion: the picture stays, nothing else changes.
  */
 
+import { TITLE_ART_CSS } from './title-art.js';
+import { directionCss } from './title-direction.js';
+
 const pct = (n) => `${+n.toFixed(3)}%`;
 const box = ([x, y, w, h]) => `left:${pct(x)};top:${pct(y)};width:${pct(w)};height:${pct(h)}`;
 const ALIGN = { start: ['flex-start', 'left'], center: ['center', 'center'], end: ['flex-end', 'right'] };
@@ -39,10 +42,11 @@ const yUp = ([x, y, z]) => [x, z, -y];
 // a module's address as an import takes it: a path beside the page is said from the page ('./…'), never bare
 const rel = (u) => (/^(https?:|\/|\.)/.test(u) ? u : `./${u}`);
 
-export function stageConfig(card, plates, { title, treatment = 'cutout', three = null, warm = null, background = null }) {
+export function stageConfig(card, plates, { title, treatment = 'cutout', three = null, warm = null, titleArt = null, background = null }) {
   const frame = (F) => ({ title: { box: F.title.box, align: F.title.align, size: F.title.size }, subjects: F.subjects });
   return {
     card: card.id,
+    ...(titleArt ? { titleArt } : {}),
     title: String(title || ''),
     ground: card.ground,
     behind: card.frames.wide.title.behind === true,
@@ -68,7 +72,7 @@ export function stageImportmap(three) {
 }
 
 /** The sheet: the layer, its parts placed by the card's frames, the menu moved into its box, the beats. */
-export function stageCss(card, { mana = false, arena = false, live = false, treatment = 'cutout', background = false } = {}) {
+export function stageCss(card, { mana = false, arena = false, live = false, treatment = 'cutout', background = false, titleArt = null } = {}) {
   const W = card.frames.wide, T = card.frames.tall;
   const beat = Object.fromEntries(card.motion.map((m) => [m.part, m]));
   const anim = (part) => { const m = beat[part]; return m ? `animation:st-${m.enter === 'letters' || m.enter === 'stagger' ? 'rise' : m.enter} .7s cubic-bezier(.2,.8,.2,1) ${m.at}ms both` : ''; };
@@ -106,6 +110,8 @@ export function stageCss(card, { mana = false, arena = false, live = false, trea
     // drawn round the canvas in the accent
     live ? `#stage .st-subj canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center bottom;opacity:0;transition:opacity .9s ease}#stage .st-subj[data-anchor=center] canvas{object-position:center center}#stage .st-subj canvas.on{opacity:1}#stage .st-subj img{transition:opacity .9s ease .3s}#stage .st-subj img.gone{opacity:0}${treatment === 'cutout' ? '#stage .st-subj canvas{filter:drop-shadow(4px 0 0 var(--accent)) drop-shadow(-4px 0 0 var(--accent)) drop-shadow(0 4px 0 var(--accent)) drop-shadow(0 -4px 0 var(--accent))}' : ''}` : '',
     ...parts(W),
+    titleArt ? TITLE_ART_CSS : '',
+    card.direction ? directionCss(card, mana, background, TALL) : '',
     `@media ${TALL}{${parts(T).join('')}}`,
     // the name is the stage's, so the screen's own copy is hidden (still read aloud); the menu as plain words
     arena

@@ -129,15 +129,15 @@ export function engagedColumn(out, F, u, { r, embed, sides, z0, top, baseH, gutt
  * at r.h. Transverse ribs at each bay line, a ridge rib along the apex; `ends` lists the end walls ('-y'/'+y' or
  * '-x'/'+x') that get a lunette (the wall filled up to the vault). Returns the section for callers that need it.
  */
-export function naveVault(out, r, { rise, seg, bay, rib, ends = [], round = false, maxRise = Infinity }, surf) {
+export function naveVault(out, r, { rise, seg, bay, rib, ends = [], round = false, maxRise = Infinity, section }, surf) {
   const alongY = (r.y1 - r.y0) >= (r.x1 - r.x0);
   const c0 = alongY ? r.x0 : r.y0, c1 = alongY ? r.x1 : r.y1, l0 = alongY ? r.y0 : r.x0, l1 = alongY ? r.y1 : r.x1;
   // `round`: a barrel vault struck from one centre (arches.js), a semicircle or, past `maxRise`, a segment of one
-  const span = c1 - c0, H = round ? Math.min(span / 2, rise * span, maxRise) : Math.max(rise * span, span / 2 * 1.02);
+  const span = c1 - c0, H = section ? Math.min(rise * span, maxRise) : round ? Math.min(span / 2, rise * span, maxRise) : Math.max(rise * span, span / 2 * 1.02);
   // a round vault is cut finely enough that no face outgrows the ceiling's light cell; its lunettes finer still (wall cell)
   const fine = (cell) => Math.max(seg, 2 * Math.ceil((Math.PI * span) / 4 / cell));
   if (round) seg = fine(surf.ceiling.cell);
-  const sec = round ? roundArch(c0, c1, r.h, H, seg) : pointedArch(c0, c1, r.h, H, seg);
+  const sec = section ? section(c0, c1, r.h, H, seg) : round ? roundArch(c0, c1, r.h, H, seg) : pointedArch(c0, c1, r.h, H, seg);
   const at = (c, z, l) => (alongY ? [c, l, z] : [l, c, z]);
   const n3 = (n) => (alongY ? [n[0], 0, n[1]] : [0, n[0], n[1]]);
   // arc length along the section for the tile's u

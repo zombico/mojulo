@@ -29,6 +29,7 @@ import { parseFieldExpr, compileFieldExpr } from '@/lib/graph/polygonizer/field-
 import { noise3, noise3Amplitude } from '@/lib/graph/polygonizer/fields';
 import { transportFrames } from '@/lib/graph/polygonizer/sweep-faces';
 import { mulberry32 } from '@/lib/graph/polygonizer/floorplan-glyphs';
+import { bevelBoxFaces } from '@/lib/graph/form/bevel-box';
 
 export const BOOK_TOOLKIT_VERSION = 2;
 
@@ -63,6 +64,7 @@ export function buildBookToolkit() {
       surfaceNet: surfaceNetFaces,
       fieldFaces: fieldToFaces,
       fieldGrid,
+      bevelBoxFaces,
       noise3, noise3Amplitude,
       mulberry32,
       transportFrames,

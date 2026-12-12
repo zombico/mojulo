@@ -18,7 +18,7 @@
 // templates, in their livery, a light bar on the roof flashing red and blue. Absent, not one byte.
 // THE VIEW FROM BEHIND IT (`cabView`): a cab's follow camera framed by its size, so a big vehicle never hides the road
 // it is driven down. Back far enough that its length sits in the frame (`back` metres behind its rear), high enough that
-// the eye's line over its roof's back edge, `clear` above it, lands on the road `see` metres ahead of its bumper, and
+// the eye's line over its roof's front edge, `clear` above it, lands on the road `see` metres ahead of its bumper, and
 // looking at a point over it in proportion to its height. A car under `base`'s numbers keeps them, so a hatchback is
 // framed as it always was and a box truck or a rig from further back and higher. A parked cab is given its view where
 // the level makes it (gameworld/cars.js); one taken from the traffic here, measured from its own template.
@@ -27,16 +27,10 @@
 // gameworld/cars.js): drawn from its model's body without its tailgate (`|body-paint`, `|body-trim`), the tailgate on its
 // hinge (`|gate-paint`, `|gate-trim`), swung up as a load is emptied from `e.tipAt` (the page's clock in seconds, set by
 // channels/job-stops.js; job-motion.js the timing). Absent, not one byte.
+import { cityDrive, cabMotion } from '../../vehicle-registry/city-drive.js';
 import { JOB_MOTION, jobEnv } from './job-motion.js';
-export const CAB_VIEW = Object.freeze({ see: 25, clear: 0.35, back: 3.5, look: 0.6 });
-/** A cab's follow camera by its size ({ length, height }, m) over a base ({ dist, height, lookH }): the base's numbers
- *  where they already frame it. Pure and import-free (the page runs its source). */
-export function cabView(size, base, V = { see: 25, clear: 0.35, back: 3.5, look: 0.6 }) {
-  const L = size.length, H = size.height, r3 = (v) => Math.round(v * 1000) / 1000;
-  const dist = Math.max(base.dist, L / 2 + V.back + L / 2), g = L / 2 + V.see;
-  const height = Math.max(base.height, ((H + V.clear) * (g + dist)) / (g + L / 2));
-  return { dist: r3(dist), height: r3(height), lookH: r3(Math.max(base.lookH, H * V.look)) };
-}
+import { cabView, CAB_VIEW } from '../../vehicle-registry/chase.js';
+export { cabView, CAB_VIEW };
 /** Is a carjack at `at` SEEN (cab-pool's \`witness\`): a beat patrol among the traffic's hulls (`police`, geocity/flow.js
  *  `beat`), or one of the law's bodies out (an officer, `police-<n>`, or a patrol car, a `carBody`), within `witness` m.
  *  Pure; the page runs this source. */
@@ -45,7 +39,9 @@ export function carjackSeen(hulls, entities, at, witness) {
   return (hulls || []).some((h) => h && h.police && near(h.p)) || (entities || []).some((e) => e && !e.gone && !e.dormant && (e.carBody || /^police-/.test(e.id)) && near(e.transform.pos));
 }
 
-export function cabPoolScript({ mayhem = false, patrol = false, coat = false, gate = false, witness = null } = {}) {
+export function cabPoolScript({ kinds, mayhem = false, patrol = false, coat = false, gate = false, witness = null } = {}) {
+  const models = [...new Set((Array.isArray(kinds) ? kinds : []).map(k => k?.model).filter(m => typeof m === 'string'))];
+  const rules = models.map(m => [m, cityDrive(m)]);
   return `
 // --- the city's cars as bodies: drawn from the pooled templates; one taken from the traffic ---
 (function () {
@@ -54,13 +50,15 @@ export function cabPoolScript({ mayhem = false, patrol = false, coat = false, ga
   const TRIM = ${coat ? '__carCoat(' : ''}new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide })${coat ? ", 'trim')" : ''}, made = new Map();
   const REACH = 3.6, SLOW = 2, FAR = 120, SEEN = 420, TILT = 90, TILT_EASE = 14;
   ${cabView.toString()}
+  ${cabMotion.toString()}
+  const driveByModel = new Map(${JSON.stringify(rules).replace(/</g, '\\u003c')});
   const CAB_VIEW = ${JSON.stringify(CAB_VIEW)};${gate ? `
   const JM = ${JSON.stringify(JOB_MOTION)};
   ${jobEnv.toString()}` : ''}${mayhem ? `
   const CRASH = { speed: 7, every: 2500 };` : ''}
   function bodyOf(e) {
     const P = e.mount.pool; let b = made.get(e.id);
-    if (b && b.model === P.model && b.tint === P.tint) return b;
+    if (b && b.model === P.model && b.tint === P.tint && b.extra === P.extra) return b;
     if (b) scene.remove(b.g);
 ${gate ? `    // (its moving parts, where its pool says so and the page pooled them: the body without them, the tailgate on its
     // hinge, the lifter on its pivot inside it)
@@ -77,6 +75,9 @@ ${gate ? `    // (its moving parts, where its pool says so and the page pooled t
       gateG.add(new THREE.Mesh(__POOLS[P.model + '|gate-paint'], tinted));
       if (__POOLS[P.model + '|gate-trim']) gateG.add(new THREE.Mesh(__POOLS[P.model + '|gate-trim'], TRIM));
     }` : ''}
+    // A taxi or patrol vehicle taken from traffic keeps its roof and markings.
+    const kit = P.extra && __POOLS[P.model + '|' + P.extra];
+    if (kit) g.add(new THREE.Mesh(kit, TRIM));
     // (never footing: the ground probe is a ray down through the scene's meshes, and a car that found its own roof
     // under its nose would lie to that, and again the next frame: it wobbles)
     // (its hubcaps, channels/hub-disc.js: a disc on each wheel turned as it rolls)
@@ -84,7 +85,7 @@ ${gate ? `    // (its moving parts, where its pool says so and the page pooled t
     if (hubs) for (const h of hubs) { const d = new THREE.Mesh(__hubDisc(h.r), __hubMat); d.matrixAutoUpdate = false; __hubSpin(HUB_I, h, 0, d.matrix); g.add(d); discs.push({ d, h }); }
     g.traverse(function (o) { o.raycast = function () {}; });
     g.userData.g = 'cab:' + P.model; scene.add(g);
-    b = { g, model: P.model, tint: P.tint, discs, rolled: 0${gate ? ', gate: gateG, tip: moves ? moves.tip : 0' : ''} }; made.set(e.id, b); return b;
+    b = { g, model: P.model, tint: P.tint, extra: P.extra, discs, rolled: 0${gate ? ', gate: gateG, tip: moves ? moves.tip : 0' : ''} }; made.set(e.id, b); return b;
   }
 ${patrol ? `  // a police car: its model's body in its livery, a light bar over its roof (two lamps, red and blue)
   const patrols = new Map();
@@ -131,7 +132,8 @@ ${patrol ? `  // a police car: its model's body in its livery, a light bar over 
       }
       // (its tilt eased to the road's, not snapped: the road's faces step, and a car that took each step at once shook)
       if (b.tp !== undefined && moving) { const k = 1 - Math.exp(-TILT_EASE * Math.max(0, dt || 0)); b.pitch += (b.tp - b.pitch) * k; b.roll += (b.tr - b.roll) * k; }
-      b.g.rotation.set(b.pitch || 0, -(b.roll || 0), e.transform.heading - Math.PI / 2, 'ZXY');${gate ? `
+      if (e.riderId || b.lastSpeed != null) cabMotion(b, e, Math.min(.1, Math.max(0, dt || 0)));
+      b.g.rotation.set((b.pitch || 0) + (b.dive || 0), -(b.roll || 0) + (b.lean || 0), e.transform.heading - Math.PI / 2, 'ZXY');${gate ? `
       // (its tailgate up and down as a load is emptied)
       if (b.gate) { const uT = e.tipAt != null ? (performance.now() / 1000 - e.tipAt) / JM.tip.s : 1; b.gate.rotation.x = b.tip * jobEnv(uT, JM.tip.up, JM.tip.down); }` : ''}
       // (its wheels turned by the ground it covered: each disc by that over its wheel's radius)
@@ -168,11 +170,36 @@ ${patrol ? `    // the law's cars: placed, turned, their lamps flashing turn abo
     if (prevN !== null && n !== prevN && W.trafficOffer && !window.__mojMenuOpen && !window.__mojReach) {
       const x = offer.x;
       (window.__mojTaken = window.__mojTaken || {})[x.id] = 1;
-      spare.mount.pool = { model: x.model, tint: x.tint }; spare.mount.hull = [x.hull[0], x.hull[1]]; spare.mount.stand = [-(x.hull[0] + 0.5), 0.25];
+      spare.mount.pool = { model: x.model, tint: x.tint, extra: x.extra }; spare.mount.hull = [x.hull[0], x.hull[1]]; spare.mount.stand = [-(x.hull[0] + 0.5), 0.25];
       // (its view framed by its size: its length its hull's, its height its own template's)
-      const tp = __POOLS[x.model + '|paint']; if (tp && !tp.boundingBox) tp.computeBoundingBox();
-      // (from the spare's own first view, kept: a spare a rig took before frames a hatchback as a hatchback)
-      if (spare.mount.camera) { spare.mount.base = spare.mount.base || { ...spare.mount.camera }; spare.mount.camera = Object.assign({}, spare.mount.base, cabView({ length: 2 * x.hull[1], height: tp && tp.boundingBox ? tp.boundingBox.max.z : 1.5 }, spare.mount.base, CAB_VIEW)); }
+      const size = { length: 2 * x.hull[1], width: 2 * x.hull[0], height: 0 };
+      for (const part of ['paint', 'trim']) {
+        const geo = __POOLS[x.model + '|' + part];
+        if (!geo) continue;
+        if (!geo.boundingBox) geo.computeBoundingBox();
+        const box = geo.boundingBox;
+        if (box && box.max.z > 0) {
+          size.height = Math.max(size.height, box.max.z);
+          size.width = Math.max(size.width, box.max.x - box.min.x);
+          size.length = Math.max(size.length, box.max.y - box.min.y);
+        }
+      }
+      if (!size.height) size.height = 1.5;
+      // Always start from the spare's original view, even after a truck.
+      if (spare.mount.camera) {
+        spare.mount.base = spare.mount.base || { ...spare.mount.camera };
+        spare.mount.camera = { ...spare.mount.base, ...cabView(size, spare.mount.base, CAB_VIEW) };
+      }
+      // Parked spares store their real drive rule in cabRule until boarded.
+      // Replace it wholesale so a recycled bus cannot donate its governor.
+      const original = spare.mount.baseRule || (spare.mount.baseRule = spare.cabRule || spare.rule);
+      if (original) {
+        const rule = { ...(driveByModel.get(x.model) || original), eye: original.eye,
+          step: original.step, collideHeight: original.collideHeight, collideRadius: original.collideRadius };
+        if (spare.cabRule) spare.cabRule = rule; else spare.rule = rule;
+      }
+      spare.mount.reach = Math.max(3.2, x.hull[0] + 2);
+      spare.steerAngle = 0; spare.reverseWait = 0; spare.braking = false;
       spare.transform.pos[0] = x.p[0]; spare.transform.pos[1] = x.p[1]; spare.transform.pos[2] = x.p[2]; spare.transform.heading = x.heading;
       spare.speed = 0; spare.gone = false; spare.riderId = null;
       W.mountPress = 1;${mayhem ? (witness ? `

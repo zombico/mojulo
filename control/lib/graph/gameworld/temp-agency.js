@@ -40,11 +40,12 @@ export function deskCast(G, stage, ends, T = TEMP) {
   const ground = Math.min(...rooms.map((q) => q.z ?? 0)), offices = rooms.filter((r) => /^office-/.test(r.id) && (r.z ?? 0) === ground);
   const R = offices.sort((a, b) => d2(mid(a)) - d2(mid(b)) || a.id.localeCompare(b.id))[0];
   if (!R) return null;
-  const at = mid(R).map(r3), lobby = rooms.find((r) => r.id === 'lobby'), D = T.desk;
+  const at = mid(R).map(r3), lobby = rooms.find((r) => r.id === 'lobby'), field = T === TEMP && G?.ui?.phone?.roles === true;
+  const D = field ? { ...T.desk, id: 'field-desk', prompt: 'open reports or start a shift' } : T.desk;
   const minigames = [{ id: D.id, game: 'deskwork', title: D.title, at: { at: [at[0], at[1]], r: D.reach }, prompt: D.prompt, gold: D.gold, purse: T.vars.coin, level: T.vars.merit, each: T.vars.each ?? T.vars.merit,
-    schedules: deskSchedules((G?.seed ?? 1) >>> 0, T.card ?? OFFICE), if: { var: T.vars.badge, gte: 1 }, locked: T.locked }];
+    schedules: deskSchedules((G?.seed ?? 1) >>> 0, T.card ?? OFFICE), ...(field ? {} : { if: { var: T.vars.badge, gte: 1 }, locked: T.locked }) }];
   const cues = [
-    ...(lobby ? [{ id: `${D.id}-reception-hello`, when: { near: { at: mid(lobby).slice(0, 2).map(r3), r: 4 } }, once: true, then: { say: T.reception.replace('{room}', roomNo(R.id)), as: 'toast', ttl: 6 } }] : []),
+    ...(lobby ? [{ id: `${D.id}-reception-hello`, when: { near: { at: mid(lobby).slice(0, 2).map(r3), r: 4 } }, once: true, then: { say: field ? 'Reports and temp shifts · desk ' + roomNo(R.id) : T.reception.replace('{room}', roomNo(R.id)), as: 'toast', ttl: 6 } }] : []),
     { id: `${D.id}-won`, when: { on: `minigame-won:${D.id}` }, then: { say: T.won, as: 'toast', ttl: 5 } },
     { id: `${D.id}-lost`, when: { on: `minigame-lost:${D.id}` }, then: { say: T.lost, as: 'toast', ttl: 5 } },
   ];

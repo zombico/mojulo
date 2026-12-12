@@ -50,6 +50,7 @@
  *                                                                   // each off it behind its apron
  *     blocks?:  { '<A1>': { use?: <segment type>, built?: false, access? } },   // a block by hand, on the grid's board
  *     margin?:  metres of the land drawn round the town, its border (0–120, 12)
+ *     architecture?: true | false | { seed?: integer },            // dimensional upper facades, opt-in on evocations
  *     shops?:   true | { cards?: [a seeded store card's id…], near?: metres },   // its shops walked into, each a store
  *                                                                   // from a card, its inside drawn near the camera only
  *   }
@@ -69,7 +70,7 @@ const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 const no = (msg) => { throw new Error(`geotown: ${msg}`); };
 /** how a shop row is broken up (pattern.js: the row's table of that name, and its `breaks`) */
 export const FRONTS = Object.freeze(['broken', 'rough']);
-const KEYS = ['evoke', 'segment', 'neighbourhood', 'pattern', 'streetscape', 'grid', 'hills', 'blocks', 'margin', 'profile', 'access', 'slope', 'fronts', 'shops'];
+const KEYS = ['evoke', 'segment', 'neighbourhood', 'pattern', 'streetscape', 'grid', 'hills', 'blocks', 'margin', 'profile', 'access', 'slope', 'fronts', 'shops', 'architecture'];
 const SIDES = Object.freeze(['n', 'e', 's', 'w']);
 // a houses block's ACCESS (pattern.js `access`): how its households reach their cars
 export const ACCESS_IDS = Object.freeze(['none', 'lane', 'mutual', 'compact', 'alley']);
@@ -287,5 +288,11 @@ export function readGeotown(spec = {}) {
   // (its shops walked into, retail/store-slot.js: each shop of a row a store from a card, entered by its own door)
   // (`shops`, not `enter`: a game's level keeps `enter` for the uses whose doors open on a scene of their own)
   const shops = readEnter(spec.shops, no);
-  return { evoke, pattern, grid, cells, mains, majors, bikes, hills, blocks, margin, ...(profile ? { profile } : {}), ...(spec.access !== undefined ? { access: spec.access } : {}), ...(slope ? { slope } : {}), ...(shops ? { shops } : {}), ...(spec.fronts ? { fronts: spec.fronts } : {}) };
+  const A = spec.architecture;
+  if (A !== undefined && typeof A !== 'boolean' && (!isObj(A) || Object.keys(A).some((k) => k !== 'seed') || (A.seed !== undefined && !Number.isSafeInteger(A.seed)))) {
+    no('architecture is true, false or { seed?: integer }');
+  }
+  if (A && evoke === 'metro') no("architecture is for segment and neighbourhood evocations, not the metro grid");
+  const architecture = A ? (A === true ? {} : { ...A }) : null;
+  return { evoke, pattern, grid, cells, mains, majors, bikes, hills, blocks, margin, ...(profile ? { profile } : {}), ...(spec.access !== undefined ? { access: spec.access } : {}), ...(slope ? { slope } : {}), ...(shops ? { shops } : {}), ...(architecture ? { architecture } : {}), ...(spec.fronts ? { fronts: spec.fronts } : {}) };
 }

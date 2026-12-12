@@ -40,11 +40,13 @@ import { SCHEMES } from '../controls/schemes.js';
 import { DEVICES } from '../controls/devices.js';
 import { FRONT_CSS, frontConfig, playFrontRuntime } from './play-front.js';
 import { stageConfig, stageCss, stageImportmap, playStageRuntime } from './front-stage-page.js';
+import { directCard, stageSource } from './title-direction.js';
 import { FRONT_CARDS } from '../playscape/ui/front-cards/loader.js';
 import { readScreen, screenPayload } from './screen.js';
 import { buildFlowKernel, defaultFlow, readFlow, withNaming } from './flow.js';
 import { buildTurnKernel, turnOf, TURN_KEYS } from './turn.js';
 import { playCineRuntime } from './play-cine.js';
+import { dispatchArt, dispatchLogo } from './dispatch-art.js';
 import { shellManaConfig, shellManaCss, shellManaScript } from './play-shell-mana.js';
 
 const CTL = buildControlsKernel();
@@ -78,7 +80,7 @@ const safeColor = (v, fallback) => (typeof v === 'string' && /^#[0-9a-fA-F]{3,8}
  * file), an image's address as it is, else a sketch's still from the server (game-resolve.js's portrait route). */
 export const pickArtSrc = (art, pickArt = null) => (pickArt && typeof pickArt[art] === 'string' ? pickArt[art] : /[/.:]/.test(art) ? art : `/api/sketches/${encodeURIComponent(art)}/png?inline=1`);
 
-export function emitPlayShell(manifest, levels = [], { playtest = false, startLevel = null, stingers = null, frontArt = null, frontStage = null, pickArt = null, warm = null, preload = false } = {}) {
+export function emitPlayShell(manifest, levels = [], { playtest = false, startLevel = null, stingers = null, frontArt = null, frontStage = null, pickArt = null, uiArt = null, warm = null, preload = false } = {}) {
   if (!manifest || manifest.kind !== 'game') throw new Error("emitPlayShell needs a validated game manifest (kind: 'game')");
   const byRef = new Map(levels.map((l) => [l.ref, l]));
   for (const lv of manifest.levels) {
@@ -135,12 +137,14 @@ export function emitPlayShell(manifest, levels = [], { playtest = false, startLe
   const ui = manifest.ui || (hasPicks || manifest.naming ? {} : null);
   // (a STORY SLIDESHOW in the flow, flow.js `slides`: mana-ui's story screen to draw it on, play-cine.js to play it)
   const slidesIn = Object.values(flow.steps || {}).some((s) => s && Array.isArray(s.slides));
-  const stageCard = manifest.front && manifest.front.stage && frontStage ? FRONT_CARDS[manifest.front.stage.composition] || null : null;
+  const stageCard = manifest.front && manifest.front.stage && frontStage ? directCard(FRONT_CARDS[manifest.front.stage.composition], manifest.front.stage.direction, frontStage.background) || null : null;
+  const logo = ui?.menu === 'dispatch' && !stageCard && !frontArt && !uiArt?.['screen.title'] ? dispatchLogo(manifest.title) : '';
+  if (ui?.menu === 'dispatch') uiArt = dispatchArt(uiArt, stageCard || frontArt);
   // (the screens in mana-ui, and their sounds where the game's ui names a set the recorded library voices: the sounds are
   // the page script's, play-shell-mana.js shellManaScript, never the cfg's)
   // (the pick screen too where the turns ask for picks, or the title asks which save: `slots`; the game over's screen,
   // a game's with gameOver; the name asked, a game's naming)
-  const manaAll = ui ? shellManaConfig(ui, { ...(hasPicks || (Number.isInteger(manifest.slots) && manifest.slots > 1) ? { picks: true } : {}), ...(stageCard ? { staged: true } : {}), ...(manifest.gameOver === true ? { gameOver: true } : {}), ...(manifest.naming ? { naming: manifest.naming } : {}), ...(slidesIn ? { slides: true } : {}), ...(Array.isArray(manifest.wardrobe) && manifest.wardrobe.length ? { wardrobe: true } : {}) }) : null;
+  const manaAll = ui ? shellManaConfig(ui, { uiArt, ...(hasPicks || (Number.isInteger(manifest.slots) && manifest.slots > 1) ? { picks: true } : {}), ...(stageCard ? { staged: true } : {}), ...(manifest.gameOver === true ? { gameOver: true } : {}), ...(manifest.naming ? { naming: manifest.naming } : {}), ...(slidesIn ? { slides: true } : {}), ...(Array.isArray(manifest.wardrobe) && manifest.wardrobe.length ? { wardrobe: true } : {}) }) : null;
   const { sounds: manaSounds = null, soundsK = null, soundsOf = null, ...manaRest } = manaAll || {};
   const cfg = {
     manifest,
@@ -161,7 +165,7 @@ export function emitPlayShell(manifest, levels = [], { playtest = false, startLe
     ...(manifest.front ? { front: frontConfig(manifest.front, stageCard ? null : frontArt, { levels: levelTable.length, run: !!manifest.run }) } : {}),
     // THE STAGE (front-stage-page.js): the start screen laid out by its card from the plates export_game baked; a
     // front with no stage, or a page no export baked one for, carries no key and none of its sheet or code
-    ...(stageCard ? { stage: stageConfig(stageCard, frontStage.plates || [], { title: manifest.title, treatment: manifest.front.stage.treatment || 'cutout', three: frontStage.three || null, warm: frontStage.warm || null, background: frontStage.background || null }) } : {}),
+    ...(stageCard ? { stage: stageConfig(stageCard, frontStage.plates || [], { title: manifest.title, treatment: manifest.front.stage.treatment || 'cutout', three: frontStage.three || null, warm: frontStage.warm || null, titleArt: frontStage.titleArt, background: frontStage.background || null }) } : {}),
     // THE RAMP WITHOUT A STAGE (export_game): the first level's page and the files it fetches, brought into the
     // browser's cache while the screens are up, so play starts from it; a staged front warms them itself; absent, no key
     ...(Array.isArray(warm) && warm.length && !stageCard ? { warm } : {}),
@@ -256,9 +260,9 @@ ${bareHud ? '  @media (hover:hover) and (pointer:fine){#pauseBtn{display:none!im
   #debug h4{margin:0;font:600 11px system-ui,sans-serif;text-transform:uppercase;letter-spacing:.1em;color:var(--dim)}${screen ? `
   ${SCREEN_CSS}` : ''}${front ? `
   ${FRONT_CSS}` : ''}${mana ? `
-  ${shellManaCss(ui, { slides: slidesIn })}` : ''}${mana && screen ? `
+  ${shellManaCss(ui, { slides: slidesIn, uiArt })}${logo}` : ''}${mana && screen ? `
   ${manaFrameCss(screen)}` : ''}${stageCard ? `
-  ${stageCss(stageCard, { mana, live: !!cfg.stage.three, treatment: cfg.stage.treatment, background: !!cfg.stage.background })}` : ''}
+  ${stageCss(stageCard, { mana, live: !!cfg.stage.three, treatment: cfg.stage.treatment, background: !!cfg.stage.background, titleArt: cfg.stage.titleArt })}` : ''}
 </style>${stageCard && cfg.stage.three ? `<script type="importmap">${stageImportmap(frontStage.three)}</script>` : ''}</head>
 <body>
 <main id="app"></main>${front ? `
@@ -273,8 +277,8 @@ ${bareHud ? '  @media (hover:hover) and (pointer:fine){#pauseBtn{display:none!im
 <div id="toast" role="status"></div>
 <script>${front ? `
 const __mojFront = (${playFrontRuntime.toString()});` : ''}${stageCard ? `
-const __mojStage = (${playStageRuntime.toString()});` : ''}${mana ? `
-${shellManaScript(manaSounds ? { sounds: manaSounds, soundsK, soundsOf } : null)}` : ''}${cine ? `
+const __mojStage = (${stageSource(playStageRuntime, stageCard, cfg.stage.background, cfg.stage.titleArt, mana && uiArt)});` : ''}${mana ? `
+${shellManaScript(manaSounds ? { sounds: manaSounds, soundsK, soundsOf } : null, uiArt)}` : ''}${cine ? `
 const __mojCine = (${playCineRuntime.toString()});` : ''}
 const K = (${buildGameStoreKernel.toString()})();
 const __mojFlowK = (${buildFlowKernel.toString()})();${hasTurns ? `
@@ -365,7 +369,8 @@ export function playShellRuntime(cfg, K) {
   // beside the save and cleared with it
   let SEEN_KEY = SAVE_KEY + ':seen';
   let seenSteps = {};
-  function freshStore() { state = K.createStore(SCHEMA); runLog = []; }
+  let fieldAlbum = null;
+  function freshStore() { fieldAlbum = null; state = K.createStore(SCHEMA); runLog = []; }
   // a reset (the player's, the drawer's): the store anew, and what the flow has shown forgotten with it (a first boot's
   // fresh store keeps it: a player who has seen the opening and not yet finished a level has no save, and has seen it)
   // THE LEVEL'S OWN SAVE (level-contract.js MSG_SAVE, a level that keeps its progress: the open city, one long level):
@@ -742,6 +747,7 @@ export function playShellRuntime(cfg, K) {
   // (what the held level says before it is launched: its ready answered with a hold, its loading said on the title, its
   // first steady frame the music's cue)
   function preHeard(d) {
+    if (d.moj === 'field:read') { post({ moj: 'field:album', album: fieldAlbum }); return; }
     if (d.moj === W.ready) { pre.ready = true; post({ moj: W.hold }); return; }
     if (W.loading && d.moj === W.loading) { if (typeof d.progress === 'number') pre.pc = Math.max(0, Math.min(100, d.progress)); pre.step = typeof d.step === 'string' ? d.step : ''; if (!pre.shown) preTag('loading the game · ' + Math.round(pre.pc) + '%'); return; }
     if (d.moj === W.controls) { pre.controls = Array.isArray(d.rows) && d.rows.length ? d.rows : null; return; }
@@ -852,6 +858,8 @@ export function playShellRuntime(cfg, K) {
     const d = e.data;
     if (d && pre && !pre.used && pre.src && e.source === frame.contentWindow) { preHeard(d); return; }
     if (!d || !session || e.source !== frame.contentWindow) return;
+    if (d.moj === 'field:read') { e.source.postMessage({ moj: 'field:album', album: fieldAlbum }, '*'); return; }
+    if (d.moj === 'field:save') { fieldAlbum = d.album; return; }
     if (d.moj === W.seats) { seatList = Array.isArray(d.seats) ? d.seats : []; if (paused) renderPause(); return; }
     if (d.moj === W.controls) { ctlRows = Array.isArray(d.rows) && d.rows.length ? d.rows : null; if (paused && !(MANA && screen === 'level')) renderPause(); return; }
     // the menu asked for from inside the level (Esc there, or the captured mouse let go by it): the pause opens

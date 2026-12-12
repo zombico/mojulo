@@ -31,6 +31,7 @@
  *                                        where its words and colours came from, and what its colours read like
  */
 import { readTheme, themeAdvice, THEMES } from '../../../mana-ui/theme.js';
+import { readArtwork } from '../../../mana-ui/artwork.js';
 import { manaUi } from '../../../mana-ui/kernel.js';
 import { THEME_CARDS, THEME_CARD_IDS, cardTheme } from './theme-cards/loader.js';
 import { solvePalette } from '../../color-theorist/solve.js';
@@ -41,7 +42,7 @@ import { readBagUi } from '../../gameworld/bag-ui.js';
 import { readPhoneUi } from '../../gameworld/phone-ui.js';
 
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
-const KEYS = ['theme', 'colour', 'languages', 'language', 'radar', 'map', 'inventory', 'phone'];
+const KEYS = ['theme', 'colour', 'languages', 'language', 'radar', 'map', 'inventory', 'phone', 'art', 'menu'];
 
 // the art director's register by the game's intent (gameworld/intent.js GENRES): where its look starts
 export const INTENT_LOOKS = Object.freeze({
@@ -121,7 +122,8 @@ function resolveTheme(t, G) {
 /** A `ui` as written: every fault said. */
 export function readUi(ui, where = 'ui') {
   if (!isObj(ui)) return [`${where} is { ${KEYS.join('?, ')}? }: the interface's look (a preset, a theme card, the world's, or a theme of its own), whose colours, and the game's languages`];
-  const errors = [];
+  const errors = ui.art === undefined ? [] : readArtwork(ui.art, where + '.art');
+  if (ui.menu !== undefined && ui.menu !== 'dispatch') errors.push(where + '.menu must be dispatch');
   for (const k of Object.keys(ui)) if (!KEYS.includes(k)) errors.push(`${where}.${k}: not an interface setting (${KEYS.join(', ')})`);
   const t = ui.theme;
   if (typeof t === 'string' && t !== 'world' && !THEMES[t] && !THEME_CARDS[t]) errors.push(`${where}.theme '${t}' is a preset (${Object.keys(THEMES).join(', ')}), a theme card (${THEME_CARD_IDS.join(', ')}), world, or a theme of its own ({ from?, …words })`);

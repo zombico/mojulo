@@ -82,7 +82,7 @@ function box(at, u, v, w, [hu, hv, hw], make) {
 }
 
 /** The panels: shut lines cut into the body's paint, the fittings set on it, a battered car's door in primer. */
-export function panels(faces, { body = '#8a8f96', chrome = false, battered = false, seed = 1, W = 1.8, kind = 'car' } = {}) {
+export function panels(faces, { body = '#8a8f96', chrome = false, battered = false, seed = 1, W = 1.8, kind = 'car', doorsPerSide = null, work = false } = {}) {
   let F = faces;
   const glass = F.filter((f) => f.material === 'glass');
   const added = [];
@@ -97,6 +97,8 @@ export function panels(faces, { body = '#8a8f96', chrome = false, battered = fal
     const y0 = Math.min(...ys), y1 = Math.max(...ys), belt = Math.min(...zs);
     // (the doors' joints are the glasshouse's own: road-glass.js paneJoints)
     const edges = [y1, ...paneJoints(y0, y1), y0];
+    // Panes behind the last door are fixed quarter glass.
+    if (doorsPerSide) edges.splice(doorsPerSide + 1);
     doorsBy[sx] = { edges, belt };
     for (const y of edges) F = cutStrip(F, (f) => isBody(f) && Math.sign(f.outNormal[0]) === sx && Math.abs(f.outNormal[0]) > 0.5 && centroid(f.corners)[2] < belt && centroid(f.corners)[2] > 0.18, 1, y);
     // a pull on each door, at its rear edge below the belt
@@ -109,14 +111,19 @@ export function panels(faces, { body = '#8a8f96', chrome = false, battered = fal
     // a mirror on the front door, at the screen's foot
     const my = y1 - 0.08, mz = belt + 0.07, at = sideAt(F, sx, my, belt - 0.03);
     if (at) {
-      const [mo, ml, mh] = PANELS.mirror, centre = [at.x + sx * (mo / 2), my, mz];
+      const [mo, ml, mh] = work ? [0.16, 0.11, 0.21] : PANELS.mirror, centre = [at.x + sx * (mo / 2), my, mz];
+      if (doorsPerSide || work) {
+        // Bridge the inward-leaning glass to the housing with a black door mount.
+        added.push(...box([at.x, my, belt + 0.015], [0, 1, 0], [sx, 0, 0], [0, 0, 1], [0.038, 0.05, 0.055],
+          (_, corners, outNormal) => ({ corners, part: 'mirror.mount', material: 'carbon', albedo: POCKET, outNormal })));
+      }
       added.push(...box(centre, [0, 1, 0], [sx, 0, 0], [0, 0, 1], [ml / 2, mo / 2, mh / 2], (s, corners, n) => (s === 'back'
         ? { corners, part: 'mirror.glass', material: 'alloy', albedo: MIRROR, outNormal: n }
         : { corners, part: 'mirror', material: 'paint', albedo: body, outNormal: n })));
     }
   }
   // ── the bonnet and the boot lid: a gap across at the screen's foot and the rear glass's, and along each fender
-  const top = (f) => isBody(f) && f.outNormal[2] > 0.45;
+  const top = (f) => isBody(f) && f.outNormal[2] > 0.45 && (!doorsPerSide || Math.abs(f.outNormal[0]) < 0.4);
   const screen = glass.filter((f) => f.outNormal[1] > 0.25 && f.outNormal[2] > 0.25), rear = glass.filter((f) => f.outNormal[1] < -0.25 && f.outNormal[2] > 0.25);
   const tops = F.filter(top), front = tops.length ? Math.max(...tops.flatMap((f) => f.corners.map((p) => p[1]))) : null, back = tops.length ? Math.min(...tops.flatMap((f) => f.corners.map((p) => p[1]))) : null;
   const lid = (from, to) => (f) => { const y = centroid(f.corners)[1]; return top(f) && y > Math.min(from, to) && y < Math.max(from, to); };
@@ -134,9 +141,20 @@ export function panels(faces, { body = '#8a8f96', chrome = false, battered = fal
       for (const sx of [-1, 1]) F = cutStrip(F, lid(sill, back), 0, sx * W * 0.4);
     }
   }
+  if (work && kind === 'box') {
+    // Sliding cargo door behind the cab and split rear doors.
+    const cab = doorsBy[1];
+    if (cab) {
+      const rearEdge = cab.edges.at(-1) - 1.45;
+      const panel = (f) => isBody(f) && f.outNormal[0] > 0.6;
+      F = cutStrip(F, panel, 1, rearEdge);
+      F = cutStrip(F, (f) => panel(f) && centroid(f.corners)[1] < rearEdge, 2, cab.belt, 0.035);
+    }
+    F = cutStrip(F, (f) => isBody(f) && f.outNormal[1] < -0.9, 0, 0);
+  }
   // ── a plate on each end, low and centred, just proud of it
   for (const sy of [1, -1]) {
-    const z = sy > 0 ? 0.36 : 0.52, y = endAt(F, sy, z);
+    const z = work ? 0.54 : sy > 0 ? 0.36 : 0.52, y = endAt(F, sy, z);
     if (y === null) continue;
     const [pw, ph] = PANELS.plate.map((v) => v / 2), yy = y + sy * 0.012;
     added.push({ corners: [[-pw, yy, z - ph], [pw, yy, z - ph], [pw, yy, z + ph], [-pw, yy, z + ph]], part: 'plate', material: 'plate', albedo: PLATE, outNormal: [0, sy, 0] });

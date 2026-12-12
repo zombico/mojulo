@@ -36,6 +36,18 @@ function __rockFrame() {
     const u = Math.min(1, R.t / R.lift), up = u < 0.35 ? 0 : (u - 0.35) / 0.65, s = up * up * (3 - 2 * up);
     m.visible = true;
     m.position.set(R.ground[0] + (R.hand[0] - R.ground[0]) * s, R.ground[1] + (R.hand[1] - R.ground[1]) * s, R.ground[2] + (R.hand[2] - R.ground[2]) * s);
+    // Follow the midpoint between the two raised clamps, returning to the
+    // simulation's exact launch point just before the projectile takes over.
+    const body = typeof __bodies !== 'undefined' && __bodies[e.id];
+    const rig = body && body.userData.rigFig;
+    const grip = rig && rig.fig.workbot?.card === 'bulwark' && rig.mechanism?.meshes.armR;
+    if (grip && u > .35) {
+      const w = Math.min(1, (u-.35)/.12, (1-u)/.1);
+      const point = m.userData.grip || (m.userData.grip = new THREE.Vector3());
+      point.set(1.08,1.72,1.42).applyMatrix4(grip.matrix);
+      point.x = 0;
+      m.position.lerp(body.localToWorld(point),w*w*(3-2*w));
+    }
     m.rotation.set(0, 0, u * 0.6);
   }
   // (thrown: a world's round marked rock, tumbling along its arc)

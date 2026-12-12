@@ -602,7 +602,7 @@ export function emitThreeWorld({ cityMap = null, bagUi = null, phoneUi = null, j
   // them for what reads faces on the server (the handoff, the seabed, measures). No form land, as it was
   if (formDrops) for (const name of formDrops) groupMap.delete(name);
   const groups = [...groupMap].map(([name, fs]) => {
-    const gm = faceListToMesh(fs, { decollide: false }); // already de-collided globally above
+    const gm = faceListToMesh(fs, { decollide: false, withSpecNormals: true }); // already de-collided globally above
     const nf = fs.find((f) => Array.isArray(f.normal));
     const hideable = name.startsWith('shell:') && !name.endsWith('floor') && !!nf;
     // a group whose faces ask for it renders as a see-through edge cage (x-ray walls)
@@ -636,7 +636,7 @@ export function emitThreeWorld({ cityMap = null, bagUi = null, phoneUi = null, j
     const crystal = cryFace ? { gems: gm.cryGems, a: b64(gm.crys), cmu: Number.isFinite(cryFace.crystal.cmu) ? cryFace.crystal.cmu : 1 } : null;
     // per-vertex metal data (metal-surfaces S2) — the key is only present when the group carries a metal face
     const metal = gm.mets ? { surfaces: gm.metSurfaces, a: b64(gm.mets), ...(gm.metP ? { p: b64(gm.metP) } : {}) } : null;
-    return { name, ...(pack ? packGroupArrays(gm) : { pos: b64(gm.positions), col: b64(gm.colors) }), center: gm.center, normal: nf ? nf.normal : null, hideable, wireframe, tex, alpha, ...(gm.specs ? { spec: b64(gm.specs) } : {}), ...(singleSide ? { singleSide: true } : {}), ...(ink ? { ink } : {}), ...(crystal ? { crystal } : {}), ...(layerOf.has(name) ? { layer: layerOf.get(name) } : {}), ...(metal ? { metal } : {}), ...(creasesCfg && creaseOf(fs) ? { crease: creaseOf(fs) } : {}), ...(liveShadows && gm.suns ? { sun: b64(gm.suns) } : {}), ...(litPack && gm.lits ? { lt: b64(gm.lits) } : {}) };
+    return { name, ...(pack ? packGroupArrays(gm) : { pos: b64(gm.positions), col: b64(gm.colors) }), center: gm.center, normal: nf ? nf.normal : null, hideable, wireframe, tex, alpha, ...(gm.specs ? { spec: b64(gm.specs) } : {}), ...(gm.specNormals ? { specNrm: b64(gm.specNormals) } : {}), ...(singleSide ? { singleSide: true } : {}), ...(ink ? { ink } : {}), ...(crystal ? { crystal } : {}), ...(layerOf.has(name) ? { layer: layerOf.get(name) } : {}), ...(metal ? { metal } : {}), ...(creasesCfg && creaseOf(fs) ? { crease: creaseOf(fs) } : {}), ...(liveShadows && gm.suns ? { sun: b64(gm.suns) } : {}), ...(litPack && gm.lits ? { lt: b64(gm.lits) } : {}) };
   });
   const hasRepeatTextures = packedRepeats.some((r) => r.tex);
   const hasAxisScale = packedRepeats.some((r) => r.t.some((t) => t.length > 5));   // absent: the uniform line, byte-identical
@@ -691,7 +691,7 @@ export function emitThreeWorld({ cityMap = null, bagUi = null, phoneUi = null, j
   const anyRigSpec = Object.values(figures || {}).some((f) => f && f.rig
     && Array.isArray(f.parts) && f.parts.some((p) => p && p.spec));
   const specBlock = (anyRigSpec || groups.some((g) => g.spec || (g.tex || []).some((t) => t.spec)))
-    ? specularChannelScript(PL.toLight, finish && finish.reflect && !PL.indoor ? skyEnv(PL.sky) : null)
+    ? specularChannelScript(PL.toLight, finish && finish.reflect && !PL.indoor ? skyEnv(PL.sky) : null, groups.some((g) => g.specNrm))
     : '';
 
   // Shadow decals: the CSS-3D cast/contact shadows, realized as flat dark ground quads.
@@ -774,7 +774,7 @@ export function emitThreeWorld({ cityMap = null, bagUi = null, phoneUi = null, j
   const HH = ${safeJson(hazeHeight)}, prevBR = scene.onBeforeRender;
   let __hzBase = scene.fog.density, __hzLast = -1;
   scene.onBeforeRender = function (r, s, cam, rt) {
-    if (prevBR) prevBR.call(this, r, s, cam, rt);
+    if (prevBR) prevBR.call(this, r, s, cam, rt);${wetRoad?.quads?.length ? '\n    // The wet-road mirror samples the main eye atmosphere; its virtual eye must not rewrite it.\n    if (cam !== camera) return;' : ''}
     if (!scene.fog || !scene.fog.isFogExp2) return;
     if (scene.fog.density !== __hzLast) __hzBase = scene.fog.density;
     scene.fog.density = __hzBase * HH / (HH + Math.max(0, cam.position.z));
@@ -844,7 +844,7 @@ export function emitThreeWorld({ cityMap = null, bagUi = null, phoneUi = null, j
   // a level's field fauna (channels/fauna.js: swarms, birds, ducks, a room's roaches and mice, a biocube's); absent ⇒ no bytes
   const faunaBlock = fauna && ['gnats', 'fireflies', 'butterflies', 'birds', 'ducks', 'roaches', 'mice'].some((k) => fauna[k]) ? faunaScript(fauna, (liveShadows && liveShadows.actors) ? { cast: true } : {}) : '';
   // a wet road (roads/race-mood.js): the sky and the lamps thrown back off the road's film; absent ⇒ not emitted
-  const wetRoadBlock = wetRoad && Array.isArray(wetRoad.quads) && wetRoad.quads.length ? wetRoadScript(wetRoad) : '';
+  const wetRoadBlock = wetRoad && Array.isArray(wetRoad.quads) && wetRoad.quads.length ? wetRoadScript(wetRoad, metersPerUnit) : '';
   // the air of a gen-7 page (channels/atmosphere.js): a fog by its visibility, lying low outside, the far softened; before the
   // weather's and the form's blocks, which thicken and recolour the fog it makes; absent ⇒ no bytes
   const airOn = !!(air && Number.isFinite(air.sigma) && air.sigma > 0), airBlock = airOn ? atmosphereScript(air) : '';
@@ -1146,6 +1146,7 @@ export function emitThreeWorld({ cityMap = null, bagUi = null, phoneUi = null, j
   // walkers that wait at signalled crossings (the planned city's) read the cars' signals; any other walks as before
   // (a played district's people react to the street, walkers.js `react`: where its pilot gets into cars, a played city)
   const walkersReact = !capture && walkerList.some((w) => w.blend) && (Array.isArray(entities) ? entities : []).some((e) => e && e.mount && e.mount.cab);
+  const walkerFollow = !capture && walkerList.some(w => w.follow);
   const walkersBlock = walkerList.length ? walkersChannelScript(walkerList, walkerBank, { cast: castsActors, capture: !!capture, ...(walkerList.some((w) => Array.isArray(w.holds)) ? { signals: Array.isArray(signals) ? signals : [] } : {}), ...(walkersReact ? { react: true } : {}) }) : '';
   // rig preview channel (rig-preview plan): a packed figure carrying `preview` plays its clips in place
   // on this page (the eyes gate for a rigged layered solid). The bank carries the figure once, without
@@ -1202,7 +1203,7 @@ export function emitThreeWorld({ cityMap = null, bagUi = null, phoneUi = null, j
   // whose finish asks to reflect; any other page draws them as it did)
   const coatEnv = hasPool && (flow || entityList.some((e) => e.mount && e.mount.cab)) && finish && finish.reflect && !PL.indoor ? skyEnv(PL.sky) : null;
   const carPaintBlock = coatEnv ? carPaintScript(coatEnv, PL.toLight) : '', coat = !!carPaintBlock;
-  const cabPoolBlock = hasPool && entityList.some((e) => e.mount && e.mount.cab && (e.mount.pool || e.mount.spare)) ? cabPoolScript({ ...(coat ? { coat } : {}), mayhem: hasEvents && events.reactions.some((r) => r && typeof r.on === 'string' && r.on.startsWith('mayhem:')), patrol: entityList.some((e) => e.carBody), ...(entityList.some((e) => e.mount && e.mount.pool && e.mount.pool.gate) ? { gate: true } : {}), ...(flow && Number.isFinite(flow.witness) ? { witness: flow.witness } : {}) }) : '';
+  const cabPoolBlock = hasPool && entityList.some((e) => e.mount && e.mount.cab && (e.mount.pool || e.mount.spare)) ? cabPoolScript({ kinds: flow?.kinds, ...(coat ? { coat } : {}), mayhem: hasEvents && events.reactions.some((r) => r && typeof r.on === 'string' && r.on.startsWith('mayhem:')), patrol: entityList.some((e) => e.carBody), ...(entityList.some((e) => e.mount && e.mount.pool && e.mount.pool.gate) ? { gate: true } : {}), ...(flow && Number.isFinite(flow.witness) ? { witness: flow.witness } : {}) }) : '';
   // what happens at a played city's jobs' stops (channels/job-stops.js): bins tipped into the truck, a passenger in and
   // out, a parcel handed over; none ⇒ ''
   const jobStopsBlock = jobStops && !capture ? jobStopsScript(jobStops) : '';
@@ -1653,8 +1654,8 @@ controls.addEventListener('start', () => { controls.autoRotate = false; });
 ` : ''}
 
 ${screen ? `let __camAt = 0;
-` : ''}function applyCam(i){
-  const c = CAMS[i];${screen ? ' __camAt = i;' : ''}
+` : ''}function applyCam(i${walkerFollow ? ', pin = false' : ''}){
+${walkerFollow ? '  if (pin) __releaseWalkerFollow();\n' : ''}  const c = CAMS[i];${screen ? ' __camAt = i;' : ''}
   camera.position.set(c.pos[0], c.pos[1], c.pos[2]);
   controls.target.set(c.target[0], c.target[1], c.target[2]);
   camera.fov = ${screen ? 'screenFov(c.vfov)' : 'c.vfov'}; camera.updateProjectionMatrix();
@@ -1697,7 +1698,7 @@ ${spin ? `  // showcase FIT (?spin=1): the preset shots frame tight (and target 
 ` : ''}  controls.update();
   [...hud.children].forEach((b, k) => b.classList.toggle('on', k === i));
 }
-CAMS.forEach((c, i) => { const b = document.createElement('button'); b.textContent = c.name; b.onclick = () => applyCam(i); hud.appendChild(b); });
+CAMS.forEach((c, i) => { const b = document.createElement('button'); b.textContent = c.name; b.onclick = () => applyCam(i${walkerFollow ? ', true' : ''}); hud.appendChild(b); });
 
 // Wireframe (construction) mode: hide the lit fills, show feature-edge lines built per group with
 // EdgesGeometry — coplanar quad diagonals are dropped (a clean ring/profile cage, not triangle

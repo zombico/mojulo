@@ -3,7 +3,7 @@
 // behind it (mount.js: only while something is ridden). One case per concept: a car as it was; a truck back and up, its eye line over its roof to the road ahead;
 // the parked cab framed by its own model; the chase pulled in, and as it was without the word.
 import { describe, it, expect } from 'vitest';
-import { cabView, CAB_VIEW } from './cab-pool.js';
+import { cabView, CAB_VIEW, cabPoolScript } from './cab-pool.js';
 import { CAB, carsExtra } from '../../gameworld/cars.js';
 import { carModel } from '../../geotown/cars.js';
 import { composeLive } from '../../worlds/controllable/compose.js';
@@ -52,4 +52,48 @@ describe('the view from behind a vehicle', () => {
     expect(pulled[0]).toBeGreaterThan(-5);
     expect(plain[0]).toBeLessThan(-5.4);
   });
+});
+
+it('budgets width, height and the far edge of a cargo box independently',()=>{
+  for(const size of [{length:5,width:2.4,height:4},{length:6,width:4,height:2},{length:12,width:2.6,height:3.5}]){
+    const v=cabView(size,CAB.camera);
+    const gap=v.dist-size.length/2;
+    expect(gap).toBeGreaterThanOrEqual(2.7*size.width-.001);
+    expect(gap).toBeGreaterThanOrEqual(3.6*size.height-.001);
+    expect(v.height*CAB_VIEW.see/(gap+size.length+CAB_VIEW.see)).toBeGreaterThanOrEqual(size.height+CAB_VIEW.clear-.001);
+  }
+});
+
+it('keeps the rear gap in reverse and progressively opens the view at speed',()=>{
+  const E=composeLive(), hooks={ground:()=>0};
+  const view=cabView({length:11,width:2.6,height:4},CAB.camera);
+  const w=E.createWorld({camera:{rule:'follow',target:'cab',...CAB.camera,...view,lead:4},
+    entities:[{id:'cab',rule:{type:'drive',tuning:'arcade',drag:0,rollResist:0},transform:{pos:[0,0,0],heading:0}}]});
+  const e=w.byId.cab, gap=()=>e.transform.pos[0]-w.camera.transform.pos[0];
+  e.speed=-5;
+  for(let i=0;i<90;i++) E.stepWorld(w,{},1/60,hooks);
+  expect(gap()).toBeCloseTo(view.dist,4);
+  e.speed=28;
+  E.stepWorld(w,{},1/60,hooks);
+  expect(gap()).toBeLessThan(view.dist+.15);
+  for(let i=0;i<180;i++) E.stepWorld(w,{},1/60,hooks);
+  expect(gap()).toBeCloseTo(view.dist+1.5,2);
+  expect(w.camera.lookAt[0]-e.transform.pos[0]).toBeCloseTo(6,2);
+});
+
+it('frames cargo in trim even when the traffic paint is only cab-high',()=>{
+  const spare={cabRule:{vehicle:'midsize',eye:1.25},mount:{spare:true,cab:true,camera:{...CAB.camera}},transform:{pos:[0,0,0]}};
+  const world={pilotId:'p',byId:{p:{transform:{pos:[0,0,0]}}},entities:[spare],
+    trafficHulls:[{id:'moving',model:'loft:straightBox',p:[1,0,0],hull:[1,3],v:0,heading:0}]};
+  const geo=z=>({computeBoundingBox(){this.boundingBox={min:{x:-1,y:-3,z:0},max:{x:1,y:3,z}};}});
+  const pools={'loft:straightBox|paint':geo(1.7),'loft:straightBox|trim':geo(4)};
+  let presses=0;
+  const window={__mojCtrl:{world,interacts:()=>presses}};
+  const step=new Function('window','__POOLS','THREE','camera','stepControllable',
+    cabPoolScript({kinds:[{model:'loft:straightBox'}]})+';return stepControllable;')(window,pools,{Matrix4:class {},MeshBasicMaterial:class {}},{position:{}},()=>{});
+  step(1/60);
+  presses++;
+  step(1/60);
+  expect(spare.cabRule).toMatchObject({vehicle:'straightBox',eye:1.25});
+  expect(spare.mount.camera).toEqual({...CAB.camera,...cabView({length:6,width:2,height:4},CAB.camera)});
 });
