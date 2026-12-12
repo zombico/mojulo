@@ -1,4 +1,4 @@
-## Galaxy Boy and Astro Girl
+### Galaxy Boy and Astro Girl
 
 Side maps can assign a station to each hatch. A charger looks for a clear approach on the floor, a drone can meet the player earlier and a sentry can cover the preceding encounter. Runs without stations keep their original placements.
 

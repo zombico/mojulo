@@ -1,5 +1,5 @@
-// Re-pinned 2026-12-12 for the 18 fixtures embedding the controllable runtime. The follow and drive builders now
-// include eased road tracking and arcade input response. All 94 hashes passed before the source change.
+// Re-pinned 2026-12-12 after the vehicle registry merge: 18 fixtures embed the changed controllable
+// client, including the follow/drive and side-map changes. The other output hashes are unchanged.
 // Re-pinned 2026-12-05 (a foe gun winds up, its tell rising; a saber's cut in the air carries the drift): every fixture
 // that embeds the controllable runtime. The page runs combat-ranged.js's, tell.js's and rules-platform.js's source, which
 // gained the `windup` branch (a gun without one fires as it did) and the `airCarry` word (a rule without it roots as it
