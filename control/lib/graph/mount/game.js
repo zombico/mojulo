@@ -37,7 +37,7 @@ export const RIDDEN_CLIPS = Object.freeze({ ride_idle: 'idle-breathe', ride_walk
 export const LOOSE_CLIPS = Object.freeze({ idle: 'idle-breathe' });
 export const RIDE_GAITS = Object.freeze(['walk', 'trot', 'canter', 'gallop']);
 /** the page's keys a second, and the jump's window about its flight (seconds before take-off, after landing) */
-export const MOUNT_PAGE = Object.freeze({ fps: 15, cells: 36, jumpBefore: 0.45, jumpAfter: 0.5, light: [0.35, -0.55, 0.75], ambient: 0.55 });
+export const MOUNT_PAGE = Object.freeze({ fps: 15, cells: 52, stylizedCells: 58, jumpBefore: 0.45, jumpAfter: 0.5, light: [0.35, -0.55, 0.75], ambient: 0.55 });
 
 const DEFAULT_CAL = Object.freeze({ leather: 0.35, out: 0.1, splay: 40 });
 const r4 = (x) => Math.round(x * 1e4) / 1e4;
@@ -60,9 +60,9 @@ export function lowered(pose, dz) {
   return out;
 }
 
-export function mountRide(rider = null, { register = 'realistic', coat = 'bay', coats = [coat], cells = MOUNT_PAGE.cells, fps = MOUNT_PAGE.fps, seed = 3, markings = {} } = {}) {
+export function mountRide(rider = null, { register = 'realistic', coat = 'bay', coats = [coat], cells = register === 'stylized' ? MOUNT_PAGE.stylizedCells : MOUNT_PAGE.cells, fps = MOUNT_PAGE.fps, seed = 3, markings = {} } = {}) {
   const B = resolveMount('horse', { register });
-  const mesh = bodyMesh(B, { cells });
+  const mesh = bodyMesh(B, { cells, gameDetail: true });
   const stand = standPose(B), rest = boneFrames(B, stand), anchors = tackPieces(B, { reins: false }).anchors;
   // the clips: the ridden set (its jump the flight's window), the loose
   const ridden0 = rider ? mountClips(B, { names: [...new Set(Object.values(RIDDEN_CLIPS))], ridden: true, seed }) : {};

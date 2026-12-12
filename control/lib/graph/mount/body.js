@@ -244,6 +244,9 @@ export function bodyField(B, { register, only } = {}) {
   const soft = (register ?? B.register) === 'stylized' ? 1.6 : 1;
   const k = B.scale, kN = BLEND.neck * k * soft, kNJ = BLEND.neckJoin * k * soft, kDk = BLEND.dock * k * soft, kDJ = BLEND.dockJoin * k * soft, kT = BLEND.trunk * k * soft, kH = BLEND.head * k * Math.sqrt(soft), kL = BLEND.leg * k * Math.sqrt(soft), kJ = BLEND.join * k * soft, kD = BLEND.detail * k;
   const sets = [...new Set(prims.map((q) => q.set))];
+  // Index once. The field is sampled thousands of times per body and hair simulation.
+  const groupsBySet = new Map(sets.map((set) => [set, prims.flatMap((q, i) => q.set === set ? [i] : [])]));
+  const legSets = sets.filter((s) => /^[RL][FH]$/.test(s));
   const distances = (p) => prims.map((q) => {
     // far from a mass its distance is bounded below by the distance to its bounding sphere: enough for the blend
     const far = len(sub(p, q.c)) - q.R;
@@ -252,12 +255,13 @@ export function bodyField(B, { register, only } = {}) {
   // the blend of the masses' distances (at a point p, the nostrils cut at pn: the same point at the stand, the head's
   // rest-frame point in a pose)
   const compose = (ds, pn) => {
-    const bySet = (set, kk) => softMin(prims.flatMap((q, i) => (q.set === set ? [ds[i]] : [])), kk);
-    const legs = sets.filter((s2) => /^[RL][FH]$/.test(s2)).map((s2) => bySet(s2, kL));
+    const members = (set) => (groupsBySet.get(set) ?? []).map((i) => ds[i]);
+    const bySet = (set, kk) => softMin(members(set), kk);
+    const legs = legSets.map((s2) => bySet(s2, kL));
     const tn = [bySet('trunk', kT), bySet('neck', kN)].filter((x) => Number.isFinite(x)), tnd = [tn.length ? softMin(tn, kNJ) : Infinity, bySet('dock', kDk)].filter((x) => Number.isFinite(x));
     const groups = [tnd.length ? softMin(tnd, kDJ) : Infinity, bySet('head', kH), ...legs].filter((x) => Number.isFinite(x));
     let d = groups.length ? softMin(groups, kJ) : Infinity;
-    const det = prims.flatMap((q, i) => (q.set === 'detail' ? [ds[i]] : []));
+    const det = members('detail');
     if (det.length) d = softMin([d, ...det].filter((x) => Number.isFinite(x)), kD);
     for (const n of nostrils) d = smax(d, -sdEgg(pn, n), 0.005 * k);
     return d;
@@ -304,9 +308,16 @@ function boundsOf(stand, pad) {
   return { min: { x: mn[0] - pad, y: mn[1] - pad, z: Math.min(-0.02, mn[2] - pad) }, max: { x: mx[0] + pad, y: mx[1] + pad, z: mx[2] + pad } };
 }
 
-export function bodyMesh(B, { cells = 96, register } = {}) {
-  const F = bodyField(B, { register });
+export function bodyMesh(B, { cells = 96, register, gameDetail = false } = {}) {
+  // At game density the eye and ear masses alias or disappear. Pack them as joint-local surfaces instead.
+  const F = bodyField(B, { register, only: gameDetail ? (p) => p.group !== 'eye' && p.group !== 'ear' : undefined });
   const bounds = boundsOf(F.stand, 0.12 * B.scale);
+  if (gameDetail) {
+    // Centre the sampling lattice on the sagittal plane and put a sample just above the hoof sole.
+    const h = Math.max(...Object.keys(bounds.min).map((a) => bounds.max[a] - bounds.min[a])) / cells;
+    bounds.min.x = -Math.ceil(-bounds.min.x / h) * h;
+    bounds.min.z = 0.012 * B.scale - Math.ceil(-bounds.min.z / h) * h;
+  }
   const faces = surfaceNetFaces(F.field, bounds, { cells });
   // index the shared corners (surface nets reuses one corner object per cell)
   const index = new Map(), vertices = [], quads = [];
@@ -317,6 +328,11 @@ export function bodyMesh(B, { cells = 96, register } = {}) {
     F.field([v[0], v[1] + e, v[2]]) - F.field([v[0], v[1] - e, v[2]]),
     F.field([v[0], v[1], v[2] + e]) - F.field([v[0], v[1], v[2] - e]),
   ]));
+  // Cell averages shrink narrow cannons and pasterns. Recover their radius along the field gradient.
+  if (gameDetail) vertices.forEach((v, i) => {
+    const lift = Math.min(0.024 * B.scale, Math.max(0, -F.field(v)));
+    vertices[i] = add(v, mul(normals[i], lift));
+  });
   // WEIGHTS from the blend, PARTS from the strongest mass. A vertex follows only the limbs of its own side (its
   // strongest mass's), or none (the axial bones): a vertex between the legs must not tear when they swing apart.
   // Then smoothed over the mesh (each vertex toward its neighbours' mix, a few rounds), so a weight changes across
@@ -381,5 +397,5 @@ export function bodyMesh(B, { cells = 96, register } = {}) {
   for (const q of quads) for (let i = 0; i < 4; i++) { const a = q[i], b = q[(i + 1) % 4], key = a < b ? `${a}:${b}` : `${b}:${a}`; edges.set(key, (edges.get(key) || 0) + 1); }
   let open = 0, nonManifold = 0;
   for (const c of edges.values()) { if (c === 1) open++; else if (c > 2) nonManifold++; }
-  return { vertices, quads, normals, weights, parts, bounds, stand: F.stand, prims: F.prims, stats: { vertices: vertices.length, quads: quads.length, triangles: quads.length * 2, open, nonManifold } };
+  return { gameDetail, vertices, quads, normals, weights, parts, bounds, stand: F.stand, prims: F.prims, stats: { vertices: vertices.length, quads: quads.length, triangles: quads.length * 2, open, nonManifold } };
 }

@@ -36,6 +36,7 @@ import { oneShot } from './motion.js';
 import { idleLayer, idleClip, grazeClip, IDLE_LAYERS } from './idle.js';
 import { boneFrames } from './skin.js';
 import { coatColor } from './coats.js';
+import { gameFace } from './game-face.js';
 import { correctiveWeights } from './correctives.js';
 import { quatOfRows } from '../fauna/rig.js';
 import { b64u8 } from '../figures/rig-bake.js';
@@ -171,8 +172,10 @@ export function mountPack(B, { mesh, coat = 'bay', markings = {}, set = null, cl
     });
   }
   // the tack (tack.js; `tack`: true or its options): each piece's quads on the joints it rides, its quads' own normals
-  if (tack) {
-    const pieces = tackPieces(B, tack === true ? {} : tack), skins = tackSkin(pieces, mesh);
+  if (tack || mesh.gameDetail) {
+    const pieces = tack ? tackPieces(B, tack === true ? {} : tack) : [];
+    if (mesh.gameDetail) pieces.push(...gameFace(B, stand, coat));
+    const skins = tackSkin(pieces, mesh);
     pieces.forEach((pc, k) => pc.quads.forEach((q, qi) => {
       const col = hexLinear(pc.colors[qi]), V = q.map((i) => pc.vertices[i]);
       const n = (() => { const u = [V[2][0] - V[0][0], V[2][1] - V[0][1], V[2][2] - V[0][2]], v = [V[3][0] - V[1][0], V[3][1] - V[1][1], V[3][2] - V[1][2]], c = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], l = Math.hypot(...c); return l > 1e-12 ? c.map((x) => x / l) : null; })();
