@@ -60,7 +60,7 @@ export function coatOptions(mesh, species, surface, opts) {
     palette[g] = '#ffffff';
     const part = mesh.pointIds[tri[0]].split('/')[0];
     const tail = part.startsWith('tail'), head = /^(head|cranium|jaw|snout|ear)/i.test(part);
-    const leg = /Arm|Paw|pastern|thigh|shin|meta/.test(part);
+    const leg = /Arm|Paw|Digit|pastern|thigh|shin|meta/.test(part);
     uv[i] = [];
     tint[i] = tri.map((vi, k) => {
       const [x, y, z] = mesh.vertices[vi], side = Math.abs(x);

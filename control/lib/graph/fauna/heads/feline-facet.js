@@ -97,6 +97,56 @@ function blob(E, m, n, group) {
   return { V: V.map((x) => x.p), F, G };
 }
 
+// A sequence of closed contours from the back to the centre of the visible
+// face. Depth can run backwards at a fold without adding an open boundary.
+function cup(back, rings, centre) {
+  const V = [back], F = [], G = [], n = rings[0][1].length;
+  const tri = (a,b,c,g) => { F.push([a,b,c]); G.push(g); };
+  for (const [group, points] of rings) {
+    const start = V.length;
+    V.push(...points);
+    for (let i=0; i<n; i++) {
+      const a = start+i, b = start+(i+1)%n;
+      if (start === 1) tri(0,b,a,group);
+      else { tri(a-n,b-n,b,group); tri(a-n,b,a,group); }
+    }
+  }
+  const end = V.length;
+  V.push(centre);
+  for (let i=0; i<n; i++) tri(end-n+i,end-n+(i+1)%n,end,rings.at(-1)[0]);
+  return { V,F,G };
+}
+
+function catDetails(pair) {
+  // Tilt the optical axis outwards and sweep the outer corner upward.
+  const at = (x,y,z) => [.46+x+.21*y,.201+.8*y-.33*x,.11+z+.17*x];
+  const ring = (g,w,h,y,power=1) => [g, Array.from({length:20}, (_,i) => {
+    const a = i*18*DEG, x = dmath.cos(a), z = dmath.sin(a);
+    return at(w*x,y,h*z*(1-(1-power)*x*x));
+  })];
+  pair(cup(at(0,-.25,0), [
+    ring('Skull',.345,.278,-.092,.68), ring('Rim',.311,.221,.018,.69),
+    ring('Rim',.282,.193,.047,.64), ring('Eyes',.21,.18,.101),
+    ring('IrisGold',.116,.155,.132), ring('Pupil',.069,.133,.147),
+  ], at(0,.16,0)));
+  const spot = (group,p,r) => pair(blob(ellipsoid([p,r]),8,5,()=>group));
+  spot('Glint',at(-.07,.153,.085),[.039,.024,.039]);
+  spot('Glint',at(.077,.148,-.074),[.015,.012,.015]);
+  // Rolled helix, recessed bowl and a thicker lower fold.
+  const edge = [[.25,.56],[.49,.389],[.88,.295],[1.049,.48],[1.092,.935],
+    [1.077,1.348],[1.04,1.45],[.966,1.443],[.674,1.19],[.439,.9]];
+  const ear = (g,s,d) => [g,edge.map(([x,z]) => [.757+(x-.757)*s,
+    -.205-.31*(x-.65)-.22*(z-.65)+d,.782+(z-.782)*s])];
+  pair(cup([.7,-1,.68], [ear('Ears',.88,-.27),ear('Ears',1,-.063),
+    ear('Skull',.94,.022),ear('Skull',.76,.047),ear('EarFold',.67,-.019),
+    ear('EarInset',.43,-.105)], [.78,-.49,.79]));
+  spot('Muzzle',[.192,.375,-.463],[.293,.251,.221]);
+  for (const [x,y,z] of [[.24,.623,-.424],[.31,.6,-.47],[.205,.619,-.526]]) {
+    spot('Freckle',[x,y,z],[.019,.013,.015]);
+  }
+  spot('Rim',[.079,.673,-.311],[.034,.023,.019]);
+}
+
 /** The feline head mesh: `{ vertices, faces, groups }`, closed parts, frame +y front, +z up. `over` retunes landmarks. */
 export function felineFacetHead(over = {}) {
   const L = { ...FELINE_FACE, ...over };
@@ -124,7 +174,7 @@ export function felineFacetHead(over = {}) {
     const skin = (d) => {
       let t = 0, g = 'Skull';
       for (const [name, E] of solids) { const h = E.hit(o, d); if (h && h[1] > t) { t = h[1]; g = name; } }
-      for (const S of carves) { const h = S.hit(o, d); if (h && h[0] > 0 && h[0] < t && h[1] > t) { t = h[0]; g = 'Socket'; } }
+      for (const S of carves) { const h = S.hit(o, d); if (h && h[0] > 0 && h[0] < t && h[1] > t) { t = h[0]; g = L.sculpt ? 'Skull' : 'Socket'; } }
       return { p: add(o, mul(d, t)).map(r6), g };
     };
     const V = [], F = [], G = [], put = (p) => { V.push(p); return V.length - 1; };
@@ -137,7 +187,7 @@ export function felineFacetHead(over = {}) {
     // a facet (the quad's two triangles together) is named at its middle: buried deep in the other shell, the mouth's
     // lining; a skin facet in a tabby band, a stripe
     const name = (ids, g) => { const m = mul(ids.reduce((acc, k) => add(acc, V[k]), [0, 0, 0]), 1 / ids.length);
-      return hidden && inside(hidden, m, 0.9) ? 'Mouth' : g === 'Skull' && striped(m) ? 'Stripe' : g; };
+      return hidden && inside(hidden, m, L.sculpt ? .73 : .9) ? 'Mouth' : g === 'Skull' && striped(m) ? 'Stripe' : g; };
     const tri = (f, g) => { F.push(f); G.push(g); };
     for (let i = 0; i + 1 < elevations.length; i++) for (let j = 0; j < nA; j++) {
       const j2 = (j + 1) % nA, a = gid[i][j], b = gid[i][j2], c = gid[i + 1][j2], d = gid[i + 1][j];
@@ -161,17 +211,20 @@ export function felineFacetHead(over = {}) {
   const mirrorPart = (P) => ({ V: P.V.map((p) => [-p[0], p[1], p[2]]), F: P.F.map((f) => [f[0], f[2], f[1]]), G: P.G });
 
   // the eyes: almond balls, the front an iris; the pupil a vertical slit on it, a thin shell of its own
-  const E = ellipsoid(L.eye);
-  const eye = blob(E, 12, 8, (l) => (l[1] > 0.35 ? 'Eyes' : 'Socket'));
-  { const [rx, ry, rz] = E.r, at = (v) => add(E.c, E.R(v)), f = ry * 1.01;
-    const P = { V: [at([0, f, 0.78 * rz]), at([0, f, -0.78 * rz]), at([-0.07 * rx, f, 0]), at([0.07 * rx, f, 0]), at([0, f + 0.03, 0]), at([0, f - 0.05, 0])],
-      F: [[4, 0, 3], [4, 3, 1], [4, 1, 2], [4, 2, 0], [5, 3, 0], [5, 1, 3], [5, 2, 1], [5, 0, 2]], G: Array(8).fill('Pupil') };
-    eye.V.push(...P.V.map((p) => p)); const b = eye.V.length - P.V.length; P.F.forEach((t) => { eye.F.push(t.map((x) => x + b)); eye.G.push('Pupil'); }); }
-  part(eye); part(mirrorPart(eye));
+  if (L.sculpt) catDetails(P => { part(P); part(mirrorPart(P)); });
+  else {
+    const E = ellipsoid(L.eye);
+    const eye = blob(E, 12, 8, (l) => (l[1] > 0.35 ? 'Eyes' : 'Socket'));
+    { const [rx, ry, rz] = E.r, at = (v) => add(E.c, E.R(v)), f = ry * 1.01;
+      const P = { V: [at([0, f, 0.78 * rz]), at([0, f, -0.78 * rz]), at([-0.07 * rx, f, 0]), at([0.07 * rx, f, 0]), at([0, f + 0.03, 0]), at([0, f - 0.05, 0])],
+        F: [[4, 0, 3], [4, 3, 1], [4, 1, 2], [4, 2, 0], [5, 3, 0], [5, 1, 3], [5, 2, 1], [5, 0, 2]], G: Array(8).fill('Pupil') };
+      eye.V.push(...P.V.map((p) => p)); const b = eye.V.length - P.V.length; P.F.forEach((t) => { eye.F.push(t.map((x) => x + b)); eye.G.push('Pupil'); }); }
+    part(eye); part(mirrorPart(eye));
+  }
   // the nose: a small inverted pyramid, its front plane proud of the muzzle
   { const n = L.nose, tl = [-n.top[0], n.top[1], n.top[2]], tr = n.top, P = { V: [tl, tr, n.tip, n.front, n.back], F: [[0, 1, 3], [1, 2, 3], [2, 0, 3], [1, 0, 4], [2, 1, 4], [0, 2, 4]], G: Array(6).fill('Nose') }; part(P); }
   // the ears: a wedge on the skull's top-side; its front a coat rim round the inner ear, recessed into the wedge
-  { const e = L.ear, A = e.inner, B = e.outer, T = e.tip, c = mul(add(add(A, B), T), 1 / 3), nrm = cross(sub(B, A), sub(T, A)), n0 = mul(nrm, 1 / Math.hypot(...nrm));
+  if (!L.sculpt) { const e = L.ear, A = e.inner, B = e.outer, T = e.tip, c = mul(add(add(A, B), T), 1 / 3), nrm = cross(sub(B, A), sub(T, A)), n0 = mul(nrm, 1 / Math.hypot(...nrm));
     const facing = dot(n0, [0, 1, 0]) >= 0 ? n0 : mul(n0, -1), inset = (q) => sub(add(q, mul(sub(c, q), 0.28)), mul(facing, e.recess));
     const a = inset(A), b = inset(B), t = inset(T);
     const P = { V: [A, B, e.back, T, a, b, t], F: [[0, 1, 5], [0, 5, 4], [1, 3, 6], [1, 6, 5], [3, 0, 4], [3, 4, 6], [4, 5, 6], [1, 2, 3], [2, 0, 3], [0, 2, 1]],

@@ -1,3 +1,4 @@
+import { catPlan } from './cat.js';
 // Optional mammal portraits. Keep the species' ring indices, expression addresses,
 // nape, jaw hinge and body bindings. Dimensions below are in the family's head
 // frame, before headScale and the whole-animal scale.
@@ -20,7 +21,8 @@ const profiles = {
 
 export function sculptedPlan(id, colors) {
   const p = speciesParams(id), s = profiles[id];
-  if (!p || !s) throw new Error('Sculpted faces support ' + Object.keys(profiles).join(', '));
+  if (id === 'houseCat') return catPlan(p, colors);
+  if (!p || !s) throw new Error('Sculpted faces support ' + ['houseCat', ...Object.keys(profiles)].join(', '));
   const c = colors || p.colors, k = p.headScale * (p.scale ?? 1);
   const hk = p.headRelative ? k / (p.headRelative === true ? 1 : p.headRelative) : 1;
   const rows = p.craniumRows;

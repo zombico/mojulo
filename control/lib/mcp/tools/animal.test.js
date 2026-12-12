@@ -290,3 +290,14 @@ it('stores just a surface key on a moving cat', async () => {
   await expect(mint('walk')).resolves.toMatchObject({ ok: true });
   expect(SketchRepository.getByRef('an_tabby').manifest.recipe.motion.surface).toBe('painted-v1');
 });
+
+it('combines the sculpted tabby, painted fur and rounded paws only on compatible animals', async () => {
+  const mint = species => mintSolidHandler({ kind: 'animal', title: 'Kit', ref: 'an_kit', spec: {
+    species, paws: 'rounded', face: 'sculpted', motion: 'walk', surface: 'painted-v1',
+  } });
+  await expect(mint('wolf')).rejects.toThrow(/feline/);
+  await expect(mint('houseCat')).resolves.toMatchObject({ ok: true });
+  const { plan } = SketchRepository.getByRef('an_kit').manifest;
+  expect(plan.palette.Glint).toBe('#fffdf3');
+  expect(plan.include.at(-1).parts['fur.foreDigit0R'].pin.parent).toBe('forePawR');
+});

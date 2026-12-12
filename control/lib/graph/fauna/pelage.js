@@ -12,12 +12,13 @@ const mix = (a, b, t) => add(a, mul(sub(b, a), t));
 
 const tapered = [[0, .61], [.28, 1], [.59, .69], [.83, .28]];
 const rounded = [[0, .65], [.37, 1], [.73, .95], [.93, .62]];
+const toeSection = [[1,0],[.88,.54],[.52,.88],[0,1],[-.52,.88],[-.88,.54],[-1,0],[-.86,-.49],[-.49,-.73],[.49,-.73],[.86,-.49]];
 function lock(root, tip, normal, width, depth, arch, round) {
   const delta = sub(tip, root), across = unit(cross(normal, delta)), out = unit(cross(delta, across));
   if (dot(out, out) < .99) throw new Error('pelage: growth direction parallel to surface normal');
   const rings = (round ? rounded : tapered).map(([t, w]) => {
     const center = add(mix(root, tip, t), mul(out, 4 * arch * t * (1 - t)));
-    return section.map(([x, y]) => add(center, add(mul(across, x * width * w), mul(out, y * depth * w))));
+    return (round === 'toe' ? toeSection : section).map(([x, y]) => add(center, add(mul(across, x * width * w), mul(out, y * depth * w))));
   });
   return loftParts(rings, mix(root, tip, -.14), tip);
 }

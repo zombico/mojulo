@@ -1,3 +1,4 @@
+import { felinePaws } from '@/lib/graph/fauna/heads/cat.js';
 /**
  * The ANIMAL realm of the figure system — a quadruped/biped creature minted as a
  * sketch, the peer of the human protoform.
@@ -262,6 +263,7 @@ export async function createAnimalHandler(input) {
 
   if (winter && species !== 'wolf') throw new Error("coat: 'winter' requires a wolf");
   const surface = input.surface;
+  if (input.paws != null && (input.paws !== "rounded" || FAUNA[species]?.family !== "feline" || oozed)) throw new Error("Use rounded paws on an unmutated feline");
   if (surface != null && (!["vertex-v1", "painted-v1"].includes(surface) || !(winter || species === "houseCat") || coatWorld || oozed || setting || !input.motion || carved.statue)) {
     throw new Error("Use vertex-v1 or painted-v1 with motion on a winter wolf or houseCat without setting, mutation or statue");
   }
@@ -307,6 +309,7 @@ export async function createAnimalHandler(input) {
     const toon = settingToon(setting);
     const motion = motionSpec(rid, input.motion);
     const seat = B?.report ?? {}, plan = winter ? winterWolfPlan() : sculpt ? sculptedPlan(species, colors) : M ? B.plan : colors ? buildFauna({ ...speciesParams(species), colors }) : speciesPlan(species);
+    if (input.paws === "rounded") felinePaws(plan);
     const moved = motion ? withMotion(plan, rid, motion.gaits, motion.keys, motion) : plan;
     if (surface != null) moved.motion.surface = surface;
     if (motion && M) moved.motion = oozeMotion(moved.motion, species, { oozes: M.oozes, seed: M.seed, stylism });

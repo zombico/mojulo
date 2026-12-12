@@ -13,7 +13,9 @@ For a winter wolf, use `{ species: "wolf", coat: "winter", motion: "walk" }`. Th
 For a moving house cat or winter wolf, add `surface: "vertex-v1"` for gradients or `surface: "painted-v1"` for brushwork and tabby markings on the cat. Example `{ species: "houseCat", motion: "walk", surface: "painted-v1" }`. These profiles target the plain animated rig and skinned GLB. Omit setting, mutations and statue. Static views retain the base palette.
 
 
-For a sculpted mammal face, add `face: "sculpted"` to the animal spec with `species` set to `wolf`, `lion`, `brownBear`, `rabbit` or `horse`. This keeps the jawOpen dial, motion and world coat. Omit face for the original head or when using ooze or stylism.
+For any feline species, add `paws: "rounded"` to fit four rounded digits to each paw. For a tabby try `{ species: "houseCat", face: "sculpted", paws: "rounded", motion: "walk", surface: "painted-v1" }`.
+
+For a sculpted mammal face, add `face: "sculpted"` to the animal spec with `species` set to `houseCat`, `wolf`, `lion`, `brownBear`, `rabbit` or `horse`. This keeps the jawOpen dial, motion and world coat. Omit face for the original head or when using ooze or stylism.
 
 Mint an ANIMAL — a real quadruped or biped, standing, balanced and grounded, rendered to a sketch. This is the animal REALM of the figure system, not a separate creature generator: it is the SAME manji armature the human figure rides, with the spine reoriented HORIZONTAL, so the flesh model, the proto-skull, the proto-foot, the coat pelage and the mesher are all shared with the human protoform. Reach for it on framing like "a wolf", "a horse", "a deer with antlers", "make me a dog", "a four-legged creature", "a T. rex".
 
