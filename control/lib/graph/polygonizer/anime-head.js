@@ -62,6 +62,7 @@ import { buildAnime, drawingOf, animeFresh, animeFaceDefs, ANIME_FACE_DEFS, ANIM
 import { rasterDepth, viewCamera } from '../scene/depth-raster.js';
 import { GRAPHIC_BASE, resolveAnimeSculpt, validateAnimeSculpt, sculptBuild, sculptFeatures } from './anime-sculpt.js';
 import * as dmath from '../../util/dmath.js';
+import { resolveFaceMarks } from './anime-marks.js';
 import { paintLayers, texOf, FACE_PAINT_SIZE, paintedBrow } from './face-paint.js';
 import { hairCoatFormErrors, resolveHairCoat, lockCoatFrame } from './hair-coat-words.js';
 import { drawingWordErrors } from './anime-drawings.js';
@@ -1081,10 +1082,12 @@ function animeEar(studio, register, pivot, pitch, refined) {
   const ids = Object.keys(e.points), at = Object.fromEntries(ids.map((id, i) => [id, i]));
   return { points: ids.map((id) => back(e.points[id])), faces: e.faces.map((f) => f.map((id) => at[id])), groups: e.groups };
 }
-export function animeHead({ preset = 'female', face = {}, hair, hat, eyewear, expression = 'neutral', register = 'round', scale = 1, skin, hairColor, palette = {}, hairFit = true, sculpt, only = null, body = null, paint = false, nose = null, drawing = null, grade = null } = {}) {
+export function animeHead({ preset = 'female', face = {}, hair, hat, eyewear, faceMarks, expression = 'neutral', register = 'round', scale = 1, skin, hairColor, palette = {}, hairFit = true, sculpt, only = null, body = null, paint = false, nose = null, drawing = null, grade = null } = {}) {
   if (!ANIME_PRESETS.includes(preset)) throw new Error(`anime head: unknown design base '${preset}' (have ${ANIME_PRESETS.join(', ')})`);
   if (!(Number.isFinite(scale) && scale > 0)) throw new Error('anime head: scale must be positive');
   const bald = hair === 'none';
+  const marks = resolveFaceMarks(faceMarks);
+  if (marks.length && !paint) paint = true;
   for (const [spec, errs] of [[face, validateAnimeFace(face)], [bald ? null : hair, validateAnimeHair(bald ? null : hair)], [expression, validateAnimeExpression(expression)], [sculpt, validateAnimeSculpt(sculpt)], [drawing, drawingWordErrors(drawing)]]) if (errs.length) throw new Error(`anime head: ${errs.join('; ')}`);
   const F = resolveAnimeFace(face), H = resolveAnimeHair(bald ? null : hair ?? null), E = resolveAnimeExpression(expression);
   if (H.style === null) H.style = animeDefaultStyle(preset);
@@ -1101,7 +1104,7 @@ export function animeHead({ preset = 'female', face = {}, hair, hat, eyewear, ex
   const HAIR_FORM = bald ? null : animeHairForm(H);
   // (the PLAY grade, figure-grades.js: the coarse sampling, the game lenses and the play hair, whatever the register)
   const PLAY = grade === 'play', COARSE = register === 'lowpoly' || PLAY;
-  const model = buildAnime(recipe, { hat, coarse: COARSE, weld: true, fitHair: hairFit, forms: !(H.strands > 0), ...(SCULPT ? { sculpt: recipe.sculpt, ...(COARSE ? { budget: 'game' } : {}) } : {}), ...(PLAY ? { grade: 'play' } : {}), ...(HAIR_FORM ? { hairForm: HAIR_FORM } : {}), ...(body && HAIR_FORM ? { body: { registration: REG, rings: body } } : {}), sideburnPatch: true, ...(paint ? { paint: typeof paint === 'object' ? paint : {} } : {}), ...(nose ? { nose } : {}), ...(drawing ? { drawing } : {}) });
+  const model = buildAnime(recipe, { hat, faceMarks: marks, coarse: COARSE, weld: true, fitHair: hairFit, forms: !(H.strands > 0), ...(SCULPT ? { sculpt: recipe.sculpt, ...(COARSE ? { budget: 'game' } : {}) } : {}), ...(PLAY ? { grade: 'play' } : {}), ...(HAIR_FORM ? { hairForm: HAIR_FORM } : {}), ...(body && HAIR_FORM ? { body: { registration: REG, rings: body } } : {}), sideburnPatch: true, ...(paint ? { paint: typeof paint === 'object' ? paint : {} } : {}), ...(nose ? { nose } : {}), ...(drawing ? { drawing } : {}) });
 
   // registration: the studio's pitched head → hero metres, by the fitted heads' numbers for this pole
   const skinFlat = model.parts.skin, faceEnd = model.ears.start;
@@ -1151,7 +1154,12 @@ export function animeHead({ preset = 'female', face = {}, hair, hat, eyewear, ex
     const visible = (recipe.sculpt?.fissure?.innerDrop || recipe.sculpt?.cel) && E.blink >= 0.985
       ? { ...model.parts, sclera: null, iris: null, pupil: null, catch: null, ink: null }
       : model.parts;
-    return { size: FACE_PAINT_SIZE, faces, uv, ...(recipe.sculpt?.cel ? { cel: true } : {}), layers: paintLayers(visible, (p) => unpitch(p), { eyeStyle: recipe.sculpt?.eyeStyle, mouthShape: recipe.sculpt?.mouthShape, noseWidth: model.nose?.width, noseProfile: model.nose ? undefined : recipe.sculpt?.nose?.profile, modern: recipe.sculpt?.modern || recipe.sculpt?.cel, soft: recipe.sculpt?.softContour || recipe.sculpt?.cel }), ...(noseKeep ? { noseKeep } : {}) };
+    const stamps = model.marks?.map(({ tris, ...style }) => {
+      const points = [];
+      for (let i = 0; i < tris.length; i += 2) points.push(...texOf([tris[i], tris[i+1]]).map(v => Math.round(v * 4096)));
+      return { ...style, tris: points };
+    });
+    return { size: FACE_PAINT_SIZE, faces, uv, ...(stamps ? { marks: stamps } : {}), ...(recipe.sculpt?.cel ? { cel: true } : {}), layers: paintLayers(visible, (p) => unpitch(p), { eyeStyle: recipe.sculpt?.eyeStyle, mouthShape: recipe.sculpt?.mouthShape, noseWidth: model.nose?.width, noseProfile: model.nose ? undefined : recipe.sculpt?.nose?.profile, modern: recipe.sculpt?.modern || recipe.sculpt?.cel, soft: recipe.sculpt?.softContour || recipe.sculpt?.cel }), ...(noseKeep ? { noseKeep } : {}) };
   })() : null;
   for (const ear of components(meshOf(trisOf(skinFlat, model.ears.start, model.ears.end), null))) { const m = outward(orientConsistently(ear)); m.groups = m.groups.map(() => 'Skin'); meshes[centroid(m)[0] > 0 ? 'earR' : 'earL'] = SCULPT ? animeEar(m, COARSE ? 'lowpoly' : register, toM(model.pivot), model.pitch, recipe.sculpt.softContour || recipe.sculpt.taperChin) : m; }
   const lens = (part, group, depth) => {

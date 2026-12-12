@@ -65,6 +65,7 @@
  * and back ends kicked out), `spikes` (the short family's clumps as broad radiating spikes) and `sideTail` (the back gathered to a tie behind one ear, one round tail over the shoulder,
  * its clump `tail`). Nothing here is written into the recipe.
  */
+import { drawFaceMarks } from './anime-marks.js';
 import { fitAnimeHat } from '../headgear/anime-hats.js';
 import { arrangeHair, arrangedHair } from './anime-arrangements.js';
 import { hairLoft, hairFasteners, bandanaHeight, bandanaTuck } from './anime-fasteners.js';
@@ -1366,7 +1367,12 @@ export function buildAnime(r, options = {}) {
   for (let i = 0; i < headPolygons.length; i++) headPolygons[i] = headPolygons[i].map((p) => pitched(p));
   for (const lk of locks) for (const key of ['root', 'control', 'tip']) lk[key] = pitched(lk[key]);
   for (const lk of locks) if (lk.line) lk.line = lk.line.map((p) => pitched(p));   // (a coated lock's centre line, pitched with it)
-  return { headPolygons, parts, cage, guides, locks, ...(hat ? { hat: hat.pieces } : {}), ...(fastener || arrangement ? { fasteners: hairFasteners(fastener, capPoint, tie, pitched, wrapFit, arrangement) } : {}), ...(options.sideburnPatch ? { burns } : {}), recipe: structuredClone(r), neck: { start: neckStart, end: neckEnd }, ears: { start: earsStart, end: neckStart }, cap: { start: capStart, end: capEnd }, pitch, pivot, ...(registrationFront !== undefined ? { registrationFront } : {}), ...(ND ? { nose: { box: ND.box, width: ND.width, keep: ND.keep, floorY: STUDIO.reduce((m, Y, i) => (i % 2 ? m : Math.min(m, pitched([0, Y, STUDIO[i + 1]])[1])), Infinity) } } : {}) };
+  const marks = options.faceMarks?.length ? drawFaceMarks(options.faceMarks, {
+    eye: .455 * f.spacing, level: EYE_Y, half: EYE0?.a ?? .285 * f.eyeWidth,
+    down: EYE0?.bDn ?? .108 * f.eyeHeight, lip: S?.stomion ?? -.535,
+    project: (u, y) => surface0(u, y).slice(0, 2),
+  }) : null;
+  return { ...(marks ? { marks } : {}), headPolygons, parts, cage, guides, locks, ...(hat ? { hat: hat.pieces } : {}), ...(fastener || arrangement ? { fasteners: hairFasteners(fastener, capPoint, tie, pitched, wrapFit, arrangement) } : {}), ...(options.sideburnPatch ? { burns } : {}), recipe: structuredClone(r), neck: { start: neckStart, end: neckEnd }, ears: { start: earsStart, end: neckStart }, cap: { start: capStart, end: capEnd }, pitch, pivot, ...(registrationFront !== undefined ? { registrationFront } : {}), ...(ND ? { nose: { box: ND.box, width: ND.width, keep: ND.keep, floorY: STUDIO.reduce((m, Y, i) => (i % 2 ? m : Math.min(m, pitched([0, Y, STUDIO[i + 1]])[1])), Infinity) } } : {}) };
 }
 
 /** The SCULPT's neutral values (buildAnime's own units): a word equal to its neutral is dropped before the build, so an

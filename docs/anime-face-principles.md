@@ -338,3 +338,41 @@ These are authored looks. The rig drives blink, smile, opening and brow as usual
 With hero laws 26, a structured chibi on anime proportions stands about 2.2 heads tall in the default cropped and twin-tail examples. The measurement divides standing height including shoes and hair by the vertical span of the face and cranium. Hats, hair, poses and explicit size controls can change it.
 
 Use `{ head: 'anime', cast: 'chibi' }` or `{ head: 'anime', cast: { pole: 'female', build: 'chibi' } }`. The skeleton sets the shorter torso and limbs before clothing and pose fitting. Wider sleeves, short hands and rounded shoes carry the silhouette. The clothed preset keeps cuffs and omits knee patches. The child build retains its longer proportions. Earlier records retain their original bodies.
+
+## Face markings
+
+Give an anime hero a single preset, a custom mark, or an ordered list. Marks enable the painted face. Later entries cover earlier ones. Eyes, brows, nose detail and lips draw above them. Hair and glasses can cover them. The renderer bakes marks into the base texture and the regions used during animation. They add no separate meshes. Use the same field on a direct `animeHead` call.
+
+```js
+{
+  head: 'anime', cast: 'female', animeStyle: 'modern-anime',
+  faceMarks: [
+    'cheek-stripes',
+    { motif: 'diamond', anchor: 'forehead', colour: '#b73852', scale: 0.8 }
+  ]
+}
+```
+
+Choose combinations deliberately. The style presets leave marks off by default.
+
+| Register | Suggested faceMarks |
+| --- | --- |
+| Action | `['scar-eye-left', 'scar-cheek']` |
+| Supernatural | `['cheek-tattoo', 'jaw-runes']` |
+| Fantasy | `['forehead-seal', 'star-dust']` |
+| Natural | `['freckles', 'beauty-mark']` |
+| Graphic | `['eye-mask', 'beauty-mark']` |
+| Chibi | `['cheek-stripes']` |
+
+Other presets include `scar-eye-right`, `scar-cross`, `scar-stitched` and `bridge-band`. Scars and freckles use the skin colour. Tattoos use the ink colour. Supply a custom object to change the colour, size, opacity or placement.
+
+| Control | Values |
+| --- | --- |
+| motif | slash, cross, stitches, dot, freckles, stripes, mask, band, diamond, seal, sweep, rune, star |
+| anchor | eye, under-eye, cheek, temple, bridge, forehead, jaw, chin |
+| side | left or right in the front view, both for a reflected pair, centre for the midline. Defaults to the right for paired landmarks. |
+| colour | Optional #rrggbb |
+| scale | 0.25 to 2, default 1 |
+| opacity | 0 to 1, default 1 |
+
+The anchors follow the neutral head, so blinks and speech leave the ink in place. Check large marks in three-quarter view. The painted area ends where the face turns away toward the ears. A hero remake keeps the existing list when omitted. Set `faceMarks: []` or `null` to clear it. Direct edits to `/hero/faceMarks` leave the painted finish enabled after clearing.

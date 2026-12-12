@@ -223,7 +223,7 @@ export function paintFaceRig(m, mesh, paint) {
     }
     g.tile = g.picks.map((picks) => tiles.push({ layers: compose(g.members, picks), rect: g.rect }) - 1);
   }
-  const atlas = faceAtlas({ layers: face.layers }, tiles, m.recipe.palette, { blush: trisOf(neutral, (k) => k === 'sclera') });
+  const atlas = faceAtlas(face, tiles, m.recipe.palette, { blush: trisOf(neutral, (k) => k === 'sclera') });
 
   // Append new upper targets after all existing channels; a face state's weights (0 or 1 per target)
   const used = new Set(G.flatMap((g) => g.members)), shells = live.filter((_, ri) => used.has(ri));
@@ -319,6 +319,6 @@ export function paintFaceRig(m, mesh, paint) {
 export function paintFaceBase(m, paint) {
   const face = m?.recipe?.parts?.face?.paint;
   if (!face?.layers || !paint) return null;
-  const atlas = faceAtlas({ layers: face.layers }, [], m.recipe.palette), toAtlas = (X, Y) => [X / atlas.w, 1 - Y / atlas.h];
+  const atlas = faceAtlas(face, [], m.recipe.palette), toAtlas = (X, Y) => [X / atlas.w, 1 - Y / atlas.h];
   return { atlas: { url: atlas.url, w: atlas.w, h: atlas.h }, painted: paint.painted, uvAt: paint.uvAt, light: paint.light, baseUV: ([s, t]) => toAtlas(s * SIZE, (1 - t) * SIZE), white: toAtlas(...atlas.white), regionOf: new Map(), regions: [], hidden: [0, 0, 0], targets: 0, pad: TILE_PAD };
 }

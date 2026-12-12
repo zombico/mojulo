@@ -134,10 +134,10 @@ function fnv(str) {
 /** The PNG of a face part's `paint` ({ size?, layers }) under `palette`: `{ key, url }`, memoized by key. */
 export function faceTexture(paint, palette = {}) {
   const size = paint.size ?? FACE_PAINT_SIZE, C = swatches(palette || {});
-  const key = `facepaint-${fnv(JSON.stringify([size, C, paint.layers]))}`;
+  const key = `facepaint-${fnv(JSON.stringify([size, C, paint.layers, ...(paint.marks ? [paint.marks] : [])]))}`;
   let url = MEMO.get(key);
   if (!url) {
-    url = `data:image/png;base64,${encodePng(paintRgb(paint.layers, size, C), size, size).toString('base64')}`;
+    url = `data:image/png;base64,${encodePng(paintRgb(paint.layers, size, C, { marks: paint.marks }), size, size).toString('base64')}`;
     if (MEMO.size >= MEMO_MAX) MEMO.delete(MEMO.keys().next().value);
     MEMO.set(key, url);
   }
@@ -196,7 +196,7 @@ function paintMouth({ tris, mouthShape, articulation }, C, N, set, left, right) 
  * ([x, y, w, h] in texels, y from the top) paints that window of the face alone, texel for texel the whole face's there;
  * `blush` (sclera triangles) places the blush from those eyes instead of the layers' own (a state's tile keeps the
  * neutral face's blush, so it meets the face around it without a seam). */
-function paintRgb(layers, size, C, { rect = null, blush = null } = {}) {
+function paintRgb(layers, size, C, { rect = null, blush = null, marks = null } = {}) {
   const N = size * SS, [rx0, ry0, rw, rh] = rect ? rect.map((v) => v * SS) : [0, 0, N, N], buf = new Float32Array(rw * rh * 3);
   for (let i = 0; i < rw * rh; i++) buf.set(C.skin, i * 3);
   // (sample space is the whole face's; the buffer holds the window: a sample outside it is skipped)
@@ -243,6 +243,18 @@ function paintRgb(layers, size, C, { rect = null, blush = null } = {}) {
     for (let y = Math.max(ry0, Math.floor(cy - ry)); y < Math.min(ry0 + rh, Math.ceil(cy + ry)); y++) for (let x = Math.max(rx0, Math.floor(cx - rx)); x < Math.min(rx0 + rw, Math.ceil(cx + rx)); x++) {
       const d = ((x + 0.5 - cx) / rx) ** 2 + ((y + 0.5 - cy) / ry) ** 2; if (d >= 1) continue;
       const k = (soft ? 0.68 : 0.42) * (1 - d) * (1 - d); set(x, y, mix(get(x, y), C.blush, k));
+    }
+  }
+  // Static ink belongs below the eyes and lips in every cropped animation tile.
+  if (marks?.length) {
+    const tones = {
+      ink: C.ink, paint: hex3('#ae2747'), scar: mul(C.skin, [.83,.5,.49]),
+      light: lift(C.skin,.42), freckles: mul(C.skin,[.7,.54,.51]), dot: C.ink,
+    };
+    for (const mark of marks) {
+      const colour = mark.colour ? hex3(mark.colour) : tones[mark.tone];
+      const tone = mark.colour && mark.tone === 'light' ? lift(colour,.55) : colour;
+      fill(mark.tris, (x,y) => mark.opacity === 1 ? tone : mix(get(x,y), tone, mark.opacity));
     }
   }
   // the WHITE, shaded under the lid: its top third toward a cool shade
@@ -408,7 +420,7 @@ export const TILE_PAD = 2;
  */
 export function faceAtlas(base, tiles, palette = {}, { blush = null } = {}) {
   const size = FACE_PAINT_SIZE, C = swatches(palette || {});
-  const key = `faceatlas-${fnv(JSON.stringify([size, C, base.layers, tiles.map((t) => [t.layers, t.rect]), blush]))}`;
+  const key = `faceatlas-${fnv(JSON.stringify([size, C, base.layers, tiles.map((t) => [t.layers, t.rect]), blush, ...(base.marks ? [base.marks] : [])]))}`;
   const hit = ATLAS_MEMO.get(key); if (hit) return hit;
   // the layout: shelves of the tiles' padded boxes, tallest first, right of the face (x ≥ size) up to 2 × size wide,
   // then under the face across the whole width
@@ -432,11 +444,11 @@ export function faceAtlas(base, tiles, palette = {}, { blush = null } = {}) {
   const { W, H, white } = sheet;
   const img = Buffer.alloc(W * H * 3, 0);
   const blit = (rgb, w, h, ox, oy) => { for (let j = 0; j < h; j++) rgb.copy(img, ((oy + j) * W + ox) * 3, j * w * 3, (j + 1) * w * 3); };
-  blit(paintRgb(base.layers, size, C, { blush }), size, size, 0, 0);
+  blit(paintRgb(base.layers, size, C, { blush, marks: base.marks }), size, size, 0, 0);
   tiles.forEach((t, i) => {
     // (the padded window, kept inside the face)
     const [rx, ry, rw, rh] = t.rect, px = Math.max(0, rx - TILE_PAD), py = Math.max(0, ry - TILE_PAD), qx = Math.min(size, rx + rw + TILE_PAD), qy = Math.min(size, ry + rh + TILE_PAD);
-    blit(paintRgb(t.layers, size, C, { rect: [px, py, qx - px, qy - py], blush }), qx - px, qy - py, at[i][0] - (rx - px), at[i][1] - (ry - py));
+    blit(paintRgb(t.layers, size, C, { marks: base.marks, rect: [px, py, qx - px, qy - py], blush }), qx - px, qy - py, at[i][0] - (rx - px), at[i][1] - (ry - py));
   });
   for (let j = 0; j < WHITE; j++) img.fill(255, ((white[1] - WHITE / 2 + j) * W + white[0] - WHITE / 2) * 3, ((white[1] - WHITE / 2 + j) * W + white[0] + WHITE / 2) * 3);
   const out = { key, url: `data:image/png;base64,${encodePng(img, W, H).toString('base64')}`, w: W, h: H, at, white };

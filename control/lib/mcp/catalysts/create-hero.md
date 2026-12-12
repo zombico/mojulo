@@ -126,6 +126,9 @@ through `create_character({ as: 'hero', spec: { cast, register, tune } })`; its 
             mentor / kid / stoic; face and hair traits; poses), then add or peel ONE word with
             `set /hero/look`, and fine-tune on top with `/hero/face/<control>`. For a shonen lead's energy set `/hero/genki` (0 … 1):
             one amount over the body, the face, the hair, the expression and the stand (the layered manual: GENKI).
+            For permanent anime markings use `faceMarks: ['scar-eye-left', 'cheek-stripes']` or a
+            mark like `{ motif: 'diamond', anchor: 'forehead', colour: '#b73852', scale: 0.8 }`.
+            Marks switch on the painted face. Replace `/hero/faceMarks` with [] to clear them.
             The head's CAST is `animeStyle`, Shonen High by default (`shonen-high`, high-school-sized and
             action-themed; `z-fighter`, a grown martial hero; `school-kid-hero`, a schoolkid), under the look and the
             own words; any game fields any cast (the layered manual: ANIME HEAD CASTS).
