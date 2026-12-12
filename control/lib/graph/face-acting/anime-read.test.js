@@ -71,6 +71,29 @@ describe('a take read as drawings', () => {
     expect(at(0.8).mouth).toBe('mouth.beam');
     expect(DRAWINGS['mouth.beam'].words.mouth.up).toBe(0);
   });
+  it('holds a painted smile before a sustained beam and keeps surprise off spoken vowels', () => {
+    const take = (curves, lines = []) => ({
+      fps: 30, frames: 31, seconds: 1, events: { lines },
+      curves: Object.fromEntries(curves.map(k => [k, Array(31).fill(0.85)])),
+    });
+    const read = t => animeRead(t, { paintedMouth: true }).frames.map(f => f.mouth);
+    const laugh = take(['AU12', 'AU26']);
+    expect(read(laugh).slice(0, HOLD + 1)).toEqual([...Array(HOLD).fill('mouth.smile'), 'mouth.beam']);
+    expect(animeRead(laugh).frames[0].mouth).toBe('mouth.beam');
+    const shock = ['AU1', 'AU5', 'AU26'];
+    expect(read(take(shock))[5]).toBe('mouth.o');
+    expect(read(take(shock, [{ t: 0, seconds: 1, phonemes: [{ t: 0, dur: 1, p: 'AA1' }] }]))[5]).toBe('mouth.a');
+  });
+  it('carries each painted vowel, closure and sided smirk into the weights track', () => {
+    const seen = [];
+    const K = { mouthDrawings: {}, weigh: f => { seen.push(f); return [0]; } };
+    animePerformanceTrack(said, K);
+    expect(seen.map(f => f.mouth)).toEqual(animeRead(said).frames.map(f => f.mouth));
+    for (const side of ['L', 'R']) {
+      animePerformanceTrack({ fps: 30, frames: 31, seconds: 1, curves: { ['AU12' + side]: Array(31).fill(1) } }, K);
+      expect(seen.at(-1)).toMatchObject({ mouth: 'mouth.smirk', mouthSide: side });
+    }
+  });
   it('lowers to the four channels', () => {
     expect(lowerFrame({ eyeL: 0, eyeR: 1, brows: { L: 'brows.angry', R: 'brows.angry' }, lids: { L: 'lids.angry', R: 'lids.open' }, mouth: 'mouth.a', smile: 0 }))
       .toEqual({ eyeL: 0.12, eyeR: 1, smile: 0, open: 0.8, brow: 1 });

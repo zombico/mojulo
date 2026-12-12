@@ -89,3 +89,17 @@ painted face adds warmth beneath the eyes and a small graded nose tip. An author
 
 The fitted play cap now closes with the same segment count as its top ring on every cast. This fixes the
 old 48-to-24 join. Full-size caps still use 48 segments.
+
+### Painted speech and acting
+
+Give a painted Modern Anime look a performance such as
+`perform: { line: { beats: [{ at: 0, face: 'neutral', say: 'Maybe we should move before the moon is up.' }], seed: 3 } }`.
+The reader keeps A, I, U, E and O distinct. M, B and P close the lips even under a smile.
+A sustained beam starts with a closed smile for two frames. A surprised gasp rounds into O,
+and a tight mouth under angry brows shows clenched teeth. A smirk can lift either corner.
+
+The painted rig appends the new targets after the existing channel targets. Use
+`meta.drawings.articulation` to look up a target by name or `meta.words` for its full weight vector.
+For example, `mouth.i` stretches the lips, `mouth.smirkL` raises one corner and `delighted` combines
+the beam with closed eyes. Play the exported weights with STEP interpolation. Each mouth uses
+one atlas drawing at a time. Older painted looks without a mouth family keep their channel-based tracks.

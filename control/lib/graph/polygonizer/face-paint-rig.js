@@ -20,6 +20,7 @@
  * `meta` what the GLB carries (anime-face-rig's shape), `K` the knots with `weigh` (anime-face-tracks draws the clips'
  * tracks through it), `pack` what station-loft-rig packs (the atlas, the shells, the UV maps). Pure and deterministic.
  */
+import { DRAWINGS } from './anime-drawings.js';
 import { animeHeadAt } from './humanoid-plan.js';
 import { faceRigOptions, faceKnots, faceState, drawEye, FACE_FPS } from './anime-face-rig.js';
 import { ANIME_POSES, resolveAnimeExpression } from './anime-head.js';
@@ -65,6 +66,7 @@ export function paintFaceRig(m, mesh, paint) {
   const { opts, authored } = paintRigOptions(hero);
   const builds = new Map();
   const layersAt = (E) => { const k = JSON.stringify(E); let L = builds.get(k); if (!L) builds.set(k, L = animeHeadAt(opts, E, ['face']).face?.paint?.layers ?? []); return L; };
+  const layersOf = st => st.layers ?? layersAt(st.E);
   // the row paints the face this hero builds now
   if (JSON.stringify(layersAt(authored)) !== JSON.stringify(face.layers)) return { skipped: STALE };
   const K0 = faceKnots(authored), neutral = layersAt({});
@@ -90,10 +92,36 @@ export function paintFaceRig(m, mesh, paint) {
     }
     regions.push({ name: `brow${side}`, keep, states });
   }
-  regions.push({ name: 'mouth', keep: (k) => k === 'mouth', states: mouths.map(([s, o], i) => ({ key: [s, o], E: { ...(s ? { smile: s } : {}), ...(o ? { open: o } : {}) }, target: s || o ? `mouthDrawn${i}` : null })) });
+  const states = mouths.map(([s, o], i) => ({ key: [s, o], E: { ...(s ? { smile: s } : {}), ...(o ? { open: o } : {}) }, target: s || o ? `mouthDrawn${i}` : null }));
+  const mouthDrawings = {};
+  if (neutral.some(l => l.kind === 'mouth' && l.mouthShape)) {
+    // Only the mouth layer is needed. Append after the original channel
+    // targets so existing clip indices and the neutral state stay stable.
+    const add = (name, layer) => {
+      const target = `mouthDrawn${states.length}`;
+      mouthDrawings[name] = target;
+      states.push({ name, layers: [{ ...layer, articulation: name }], target });
+    };
+    const draw = (words, E = {}) => animeHeadAt(opts, E, ['face'], words).face.paint.layers.find(l => l.kind === 'mouth');
+    for (const [name, D] of Object.entries(DRAWINGS)) {
+      if (D.layer !== 'mouth' || !D.words) continue;
+      // Hold the upper lip level and use the painted jaw's extra travel.
+      const layer = name === 'mouth.beam' ? draw(null, D.lower) : draw(D.words);
+      if (!D.sided) { add(name, layer); continue; }
+      // The two sides share the same centre. Ease the inactive half back
+      // onto a level line without changing the aperture or the vertex order.
+      const flat = draw({ mouth: { up: 0, down: 0 } });
+      for (const side of ['L', 'R']) {
+        const tris = layer.tris.map((v, i) => i % 2 && sideOf(layer.tris[i - 1]) !== side ? flat.tris[i] : v);
+        add(name + side, { ...layer, tris });
+      }
+    }
+    add('mouth.clench', draw({ mouth: { box: 0.8, up: 0.22, down: 0.27, corner: -0.55, wide: 0.96 } }));
+  }
+  regions.push({ name: 'mouth', keep: k => k === 'mouth', states });
   // each region's box: every one of its drawings, padded (Q units)
   for (const R of regions) {
-    let b = null; for (const st of R.states) b = boxOf(trisOf(layersAt(st.E), R.keep), b);
+    let b = null; for (const st of R.states) b = boxOf(trisOf(layersOf(st), R.keep), b);
     R.box = b && [b[0] - REGION_PAD / SIZE * Q, b[1] - REGION_PAD / SIZE * Q, b[2] + REGION_PAD / SIZE * Q, b[3] + REGION_PAD / SIZE * Q];
     // The lower lip shadow extends below the aperture.
     if (R.box && R.name === 'mouth' && neutral.some(l => l.mouthShape)) R.box[1] -= 22 / SIZE * Q;
@@ -114,12 +142,16 @@ export function paintFaceRig(m, mesh, paint) {
     G.faces.push(fi); G.box = boxOf([s0, t0, s1, t1], G.box);
   });
   // a drawing's layers over a group: each member region's paint from its drawing's build, the rest the neutral face's
-  const KINDS = [...new Set([...neutral.map((l) => l.kind), ...live.flatMap((R) => R.states.flatMap((st) => layersAt(st.E).map((l) => l.kind)))])];
+  const KINDS = [...new Set([...neutral.map((l) => l.kind), ...live.flatMap((R) => R.states.flatMap((st) => layersOf(st).map((l) => l.kind)))])];
   const compose = (members, picks) => KINDS.map((kind) => {
     const of = (L) => L.find((l) => l.kind === kind), n = of(neutral), keepAny = (c) => members.some((ri) => live[ri].keep(kind, c));
-    const tris = [...trisOf(n ? [n] : [], (k, c) => !keepAny(c)), ...members.flatMap((ri, i) => { const l = of(layersAt(live[ri].states[picks[i]].E)); return l ? trisOf([l], (k, c) => live[ri].keep(k, c)) : []; })];
+    const tris = [...trisOf(n ? [n] : [], (k, c) => !keepAny(c)), ...members.flatMap((ri, i) => { const l = of(layersOf(live[ri].states[picks[i]])); return l ? trisOf([l], (k, c) => live[ri].keep(k, c)) : []; })];
     // Preserve the finish on each drawing, including the modern iris
     // and soft lid shadow. A tile replaces only the triangle selection.
+    if (kind === 'mouth') {
+      const i = members.findIndex(ri => live[ri].name === 'mouth');
+      if (i >= 0) return of(layersOf(live[members[i]].states[picks[i]]));
+    }
     return tris.length ? { ...n, kind, tris } : null;
   }).filter(Boolean);
   // each group's window (texels, y from the top) is its faces' UV box; a tile per drawing (per pair of drawings)
@@ -141,19 +173,33 @@ export function paintFaceRig(m, mesh, paint) {
       const shut = Fd[R.name === 'browL' ? 'eyeL' : 'eyeR'] >= 1, b = r3(Fd.brow);
       let best = 0, bd = Infinity; R.states.forEach((st, i) => { const d = Math.abs(st.key[0] - b) + (st.key[1] === shut ? 0 : st.key[1] ? 10 : 0.5); if (d < bd) { bd = d; best = i; } }); return best;
     }
+    const name = Fd.mouth === 'mouth.smirk' ? Fd.mouth + (Fd.mouthSide ?? 'R')
+      : Fd.mouth === 'mouth.small' && Fd.brow > 0.35 ? 'mouth.clench' : Fd.mouth;
+    if (mouthDrawings[name]) return R.states.findIndex(st => st.name === name);
     const s = r3(Fd.smile), o = r3(Fd.open);
-    let best = 0, bd = Infinity; R.states.forEach((st, i) => { const d = Math.hypot(st.key[0] - s, st.key[1] - o); if (d < bd) { bd = d; best = i; } }); return best;
+    let best = 0, bd = Infinity; R.states.forEach((st, i) => { if (st.name) return; const d = Math.hypot(st.key[0] - s, st.key[1] - o); if (d < bd) { bd = d; best = i; } }); return best;
   };
   const weigh = (Fs) => { const Fd = { ...Fs, eyeL: drawEye(Fs.eyeL, K0.eyeKnots), eyeR: drawEye(Fs.eyeR, K0.eyeKnots) }, w = Object.fromEntries(targets.map((t) => [t, 0])); for (const R of shells) { const st = R.states[stateOf(R, Fd)]; if (st?.target) w[st.target] = 1; } return targets.map((t) => w[t]); };
   const K = { ...K0, fixKnots: [], targets, weigh };
+  if (Object.keys(mouthDrawings).length) K.mouthDrawings = mouthDrawings;
   const meta = {
     targets: [...targets], weights: weigh(faceState(authored)), fps: FACE_FPS, eyeKnots: [...K0.eyeKnots], fixKnots: [],
     words: Object.fromEntries([...Object.keys(ANIME_POSES).map((w) => [w, weigh(faceState(resolveAnimeExpression(w)))]), ['authored', weigh(faceState(authored))]]),
     about: 'the PAINTED face: its eyes, brows and mouth are drawings on the texture, one copy of the face\'s triangles over each per drawing; POSITION shows the neutral drawings (every channel 0), a target opens its drawing and closes the neutral one, so a region takes one target at weight 1 at most; blinkDrawn<k><L|R> is that eye at closure k (k its decimals, two at least; 100 shut), browDrawn<i><L|R> and mouthDrawn<i> the brow and mouth drawings (drawings.brow: [brow, shut], drawings.mouth: [smile, open]); the default weights are the authored expression',
-    drawings: { brow: Object.fromEntries(shells.filter((R) => R.name.startsWith('brow')).flatMap((R) => R.states.filter((s) => s.target).map((s) => [s.target, s.key]))), mouth: Object.fromEntries(shells.filter((R) => R.name === 'mouth').flatMap((R) => R.states.filter((s) => s.target).map((s) => [s.target, s.key]))) },
+    drawings: { brow: Object.fromEntries(shells.filter((R) => R.name.startsWith('brow')).flatMap((R) => R.states.filter((s) => s.target).map((s) => [s.target, s.key]))), mouth: Object.fromEntries(shells.filter((R) => R.name === 'mouth').flatMap((R) => R.states.filter((s) => s.target && !s.name).map((s) => [s.target, s.key]))) },
     pairs: G.filter((g) => g.members.length > 1).map((g) => g.members.map((ri) => live[ri].name).join('+')),
   };
 
+  if (K.mouthDrawings) {
+    meta.drawings.articulation = mouthDrawings;
+    for (const name of Object.keys(mouthDrawings)) meta.words[name] = weigh({ ...faceState({}), mouth: name });
+    const pose = (word, mouth) => weigh({ ...faceState(resolveAnimeExpression(word)), mouth });
+    meta.words.angry = pose('angry', 'mouth.clench');
+    meta.words.surprised = pose('surprised', 'mouth.o');
+    meta.words.delighted = pose('happy', 'mouth.beam');
+    meta.words.contempt = pose('determined', 'mouth.smirkR');
+    meta.words.shout = pose('angry', 'mouth.shout');
+  }
   // what the pack carries: the atlas, each face's group, each group's drawings — its tile's UV map, whether it rests on the
   // face (the neutral one) or at the hidden point, and its targets' weights on (face − hidden). A single region's drawing
   // rests hidden and its target opens it (1); the neutral one rests open and every other target closes it (−1). A pair's

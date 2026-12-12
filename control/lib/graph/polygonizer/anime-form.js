@@ -426,7 +426,7 @@ export function buildAnime(r, options = {}) {
       const sy = b ? Math.sign(si) * dmath.pow(Math.abs(si), 1 - 0.7 * b) : si;
       const up = M.up ?? e.open, down = M.down ?? e.open, smile = e.smile;
       // Ease the resting expression out for deliberate drawings or a wide opening.
-      const rest = (1 - smile) * (1 - Math.max(up, down)) * (M.corner || M.wave || M.omega ? 0 : 1);
+      const rest = (1 - smile) * (1 - Math.max(up, down)) * (M.corner || M.wave || M.omega || (M.up === 0 && M.down === 0) ? 0 : 1);
       const pose = MOUTH_POSES[S.mouthShape];
       const lift = pose.corner * rest + (pose.smile ?? 0.035) * smile + 0.035 * (M.corner ?? 0);
       const bend = lift * co * co + rest * pose.tilt * co;

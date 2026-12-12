@@ -147,7 +147,7 @@ export function faceTexture(paint, palette = {}) {
 // Each mouth triangle starts with a rim edge and ends at the fan centre.
 // Trace those edges directly so a curved closed smile stays a thin stroke.
 // Work in whole-face samples even when an atlas tile cuts through the lips.
-function paintMouth({ tris, mouthShape }, C, N, set, left, right) {
+function paintMouth({ tris, mouthShape, articulation }, C, N, set, left, right) {
   const top = new Float32Array(N).fill(Infinity), bottom = new Float32Array(N).fill(-Infinity);
   let lo = N, hi = 0, height = 0, floor = 0;
   for (let i = 0; i < tris.length; i += 6) {
@@ -164,7 +164,10 @@ function paintMouth({ tris, mouthShape }, C, N, set, left, right) {
   const strength = { petal: 0.08, confident: 0.62, knowing: 0.32, firm: 0.24 }[mouthShape];
   const teeth = mix(C.sclera, C.skin, 0.14), tongue = mix(C.skin, [0.78, 0.26, 0.32], 0.72);
   const deep = mix(C.mouth, C.ink, 0.34), warm = mix(C.mouth, tongue, 0.39);
-  const open = height / N, exposure = Math.min(1, Math.max(0, (open - 0.027) / 0.03));
+  const round = articulation === 'mouth.o' || articulation === 'mouth.u';
+  const clench = articulation === 'mouth.clench';
+  const open = height / N, exposure = round ? 0 : articulation === 'mouth.i' ? 1 : Math.min(1, Math.max(0, (open - 0.027) / 0.03));
+  const band = articulation === 'mouth.i' ? 0.32 : articulation === 'mouth.shout' ? 0.18 : 0.132;
   for (let x = Math.max(left, lo); x < Math.min(right, hi); x++) {
     const u = (2 * x + 1 - hi - lo) / (hi - lo), h = bottom[x] - top[x];
     const rim = N * 0.0035;
@@ -174,7 +177,8 @@ function paintMouth({ tris, mouthShape }, C, N, set, left, right) {
       if (open > 0.013 && d > rim && d < h - rim) {
         colour = mix(deep, warm, v);
         if (v > 0.52 + 0.38 * u * u) colour = mix(warm, tongue, Math.min(1, (v - 0.52 - 0.38 * u * u) * 12));
-        if (d < rim + exposure * height * (0.132 - 0.21 * u * u)) colour = teeth;
+        if (d < rim + exposure * height * (band - 0.21 * u * u)) colour = teeth;
+        if (clench) colour = Math.abs(d / h - 0.58) < 0.043 ? mix(teeth, C.mouth, 0.34) : teeth;
       }
       set(x, y, colour);
     }

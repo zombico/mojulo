@@ -19,6 +19,33 @@ const rig = paintFaceRig(female.m, female.mesh, paint);
 const groupOf = (t) => (t.startsWith('blink') ? `eye${t.at(-1)}` : t.startsWith('brow') ? `brow${t.at(-1)}` : 'mouth');
 
 describe('the painted face in motion', () => {
+  it('selects one named mouth tile while keeping the earlier painted vocabulary intact', () => {
+    expect(rig.K.mouthDrawings).toBeUndefined();
+    const { m, mesh } = built({ cast: 'female', look: 'heroine', animeStyle: 'modern-anime', painterly: true });
+    const modern = paintFaceRig(m, mesh, facePaintOf(mesh, m.recipe.palette));
+    const { meta, targets, K } = modern;
+    const mouths = w => targets.filter((name, i) => name.startsWith('mouthDrawn') && w[i]);
+    const vowels = ['a', 'i', 'u', 'e', 'o'].map(v => 'mouth.' + v);
+    expect(new Set(vowels.map(n => K.mouthDrawings[n])).size).toBe(5);
+    for (const name of vowels) {
+      const w = faceWeights({ ...faceState({ smile: 1 }), mouth: name }, K);
+      expect(mouths(w)).toEqual([meta.drawings.articulation[name]]);
+    }
+    for (const side of ['L', 'R']) {
+      const w = faceWeights({ ...faceState({}), mouth: 'mouth.smirk', mouthSide: side }, K);
+      expect(mouths(w)).toEqual([K.mouthDrawings['mouth.smirk' + side]]);
+    }
+    expect(mouths(meta.words.neutral)).toEqual([]);
+    expect(mouths(meta.words.delighted)).toEqual([K.mouthDrawings['mouth.beam']]);
+    expect(mouths(meta.words.angry)).toEqual([K.mouthDrawings['mouth.clench']]);
+    for (const w of Object.values(meta.words)) {
+      for (const group of modern.pack.regions) {
+        const visible = group.states.filter(st => st.deltas.reduce((v, [i, k]) => v + w[i] * k, +st.rest) === 1);
+        expect(visible).toHaveLength(1);
+      }
+    }
+  }, 300000);
+
   it('a target per drawing: each eye at every knot past open, each brow and the mouth at every drawing a word or the face draws', () => {
     expect(new Set(rig.targets).size).toBe(rig.targets.length);
     for (const s of ['L', 'R']) expect(rig.targets.filter((t) => t.startsWith('blinkDrawn') && t.endsWith(s))).toEqual(['10', '12', '18', '20', '50', '100'].map((k) => `blinkDrawn${k}${s}`));

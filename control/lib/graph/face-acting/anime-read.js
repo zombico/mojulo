@@ -66,7 +66,7 @@ function spokenMouth(lines, t) {
 }
 
 /** A take read as drawings, a face per frame at FACE_FPS (see the head of the file). */
-export function animeRead(take) {
+export function animeRead(take, { paintedMouth = false } = {}) {
   const fps = FACE_FPS, n = Math.floor(take.seconds * fps) + 1, lines = take.events?.lines ?? [], R = READ;
   const raw = [];
   for (let f = 0; f < n; f++) {
@@ -96,9 +96,23 @@ export function animeRead(take) {
     else if (both('AU15') > R.frown) face.mouth = 'mouth.frown';
     else if (both('AU18') + both('AU22') > R.pucker) face.mouth = 'mouth.u';
     else if (Math.max(both('AU20'), both('AU23'), both('AU24')) > R.press) face.mouth = 'mouth.small';
+    // A speech vowel owns its silhouette even under a surprised expression.
+    if (paintedMouth && !spoken && face.gaze === 'gaze.shock' && face.mouth === 'mouth.a') face.mouth = 'mouth.o';
     raw.push(face);
   }
-  return { fps, frames: holdOnTwos(raw) };
+  const frames = holdOnTwos(raw);
+  if (paintedMouth) {
+    // Spread before dropping the jaw. Borrow only from a sustained beam,
+    // never from a phoneme, and leave at least one hold for the open smile.
+    for (let i = 0; i < frames.length; i++) {
+      if (frames[i].mouth !== 'mouth.beam' || ['mouth.smile', 'mouth.beam'].includes(frames[i - 1]?.mouth)) continue;
+      let end = i + 1;
+      while (frames[end]?.mouth === 'mouth.beam') end++;
+      if (end - i >= 2 * HOLD) for (let j = i; j < i + HOLD; j++) frames[j].mouth = 'mouth.smile';
+      i = end - 1;
+    }
+  }
+  return { fps, frames };
 }
 
 /** every layer held at least HOLD frames (a shorter drawing gives way to the one before it), a spoken closure kept drawn
@@ -135,11 +149,16 @@ export function lowerFrame(F) {
 /** the vowels' drawings (kuchipaku's A I U E O), each the whole mouth */
 const VOWELS = new Set(['mouth.a', 'mouth.i', 'mouth.u', 'mouth.e', 'mouth.o']);
 export function animePerformanceTrack(take, K, { sevenG = false } = {}) {
-  const { fps, frames } = animeRead(take), t = [], w = [];
+  const painted = !!K.mouthDrawings && !sevenG;
+  const { fps, frames } = animeRead(take, { paintedMouth: painted }), t = [], w = [];
   frames.forEach((F, f) => {
     // (drawn: the smile its own mouth, a vowel without it, a closure under a smile the smile's)
     const drawn = F.mouth === 'mouth.smile' ? { ...F, smile: 1, mouth: null } : VOWELS.has(F.mouth) ? { ...F, smile: 0 } : F.mouth === 'mouth.shut' && F.smile ? { ...F, mouth: null } : F;
-    const weights = sevenG ? drawingWeights(drawn, K) : faceWeights(lowerFrame(F), K);
+    // Painted mouth drawings keep the reader's vowel and side. The eyes
+    // and brows still use the painted rig's blink knots and brow channel.
+    const weights = sevenG ? drawingWeights(drawn, K) : faceWeights(painted
+      ? { ...lowerFrame(F), mouth: drawn.mouth, mouthSide: drawn.mouthSide }
+      : lowerFrame(F), K);
     if (w.length && weights.every((x, j) => x === w.at(-1)[j])) return;
     t.push(f === 0 ? 0 : +((f - 0.5) / fps).toFixed(6)); w.push(weights);
   });
