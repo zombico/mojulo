@@ -11,6 +11,20 @@
 
 A shoot plan lives on a world's recipe (`manifest.shoot`). `forge_motion { subject: { world_ref }, shoot: { plan } }` writes it, `shoot: { ops }` edits it, `shot: { motion: 'plan' }` beside either renders it in the same call, and the World page (`/api/sketches/<ref>/world`) draws every camera as an object: its frustum at the lens's field of view, the line to its point of interest, its motion path with a dot per frame (the spacing is the ease, as in an AE motion path), a diamond per key (white for hold), and a panel with the shots, a scrubber and LOOK THROUGH.
 
+## Scout a sequence before writing
+
+For a first cut, ask `shoot: {}` for IDs. Then call:
+
+```json
+{"subject":{"world_ref":"sk_example"},"shoot":{"scout":{"on":"walker:0","seconds":6},"size":{"width":1280,"height":720}}}
+```
+
+This reads the world once and renders zero frames. It proposes a high wide view for geography, a side view for motion and a tighter finish for expression. The beats use 30%, 40% and 30% of the span. Both candidates stay on one side relative to the subject's heading. Five rays per beat test static faces toward the upper face or object centre, ignoring the last 10% near the subject. Fewer blocked samples wins, then fewer composition notes, with left breaking ties. Check both counts. Even the winner can be obstructed. Live actors are estimated at spawn and a turn can reverse screen direction.
+
+- For a quick result, send back `shoot: { plan: result.plan, size: result.size, contact: 3 }` to **replace** the stored plan and inspect nine frames. The scout alone never writes. Render with `shot: { motion: 'plan', params: result.size }` after review.
+- For direction, set `start` in world seconds, `seconds` from 1 to 60, or lock `side` to left or right. Change the returned framing words, swap a beat for a move or shift a cut to land on a gesture. Keep the same size when editing. Combined calls use shot dimensions over shoot.size. Stored camera positions stay fixed when exporting at another aspect.
+- Inspect silhouettes, competing background contrast, edge tangencies and the timing of reactions. A clear ray cannot judge those. For vehicles check the full width in particular. The solver measures height.
+
 ## After Effects → plan
 
 | After Effects | Plan |

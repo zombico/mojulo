@@ -459,7 +459,14 @@ export async function forgeMotionHandler(input) {
     // refused before anything is written: a plan and another motion in one call would write one and drop the other
     if (rest.shot !== undefined && rest.shot?.motion !== 'plan') throw new Error("beside `shoot`, a shot renders the plan (shot: { motion: 'plan' }); forge another motion in its own call");
     const { shootPlanHandler } = await import('@/lib/mcp/tools/shoot-plan');
-    const planned = await shootPlanHandler({ ...shoot, ref: rest.subject.world_ref });
+    if (shoot.scout !== undefined && rest.shot !== undefined) throw new Error('shoot.scout previews only. Pass the returned plan to render.');
+    if (rest.shot && shoot.size) {
+      rest.shot = { ...rest.shot, params: { width: shoot.size.width, height: shoot.size.height, ...rest.shot.params } };
+    }
+    const { width, height } = rest.shot?.params || {};
+    const size = width !== undefined || height !== undefined ? { width: width ?? 720, height: height ?? 540 } : shoot.size;
+    const planned = await shootPlanHandler({ ...shoot, size, ref: rest.subject.world_ref });
+    if (shoot.scout !== undefined) return planned;
     if (rest.shot === undefined) return { ...planned, render: "forge_motion({ subject: { world_ref }, shot: { motion: 'plan' } }) renders it" };
     const rendered = await forgeMotionCore(rest);
     return { ...rendered, shoot: planned };
@@ -913,6 +920,11 @@ export function registerMotionTools() {
           type: 'object',
           description: "WORLD: subject.world_ref's shoot plan, cameras as visible objects (get_motion_vocab({ id: 'shoot' })). { plan } writes, { ops } edits, {} lists what a key can follow; with shot.motion 'plan' it renders too.",
           properties: {
+            scout: { type: 'object', required: ['on'], properties: {
+              on: { type: 'string' }, start: { type: 'number', minimum: 0 }, seconds: { type: 'number', minimum: 1, maximum: 60 },
+              side: { type: 'string', enum: ['left', 'right'] },
+            }, description: 'Preview three cuts on a subject, comparing sides without writing. Pass returned plan and size to shoot.' },
+            size: { type: 'object', required: ['width', 'height'], properties: { width: { type: 'integer', minimum: 1 }, height: { type: 'integer', minimum: 1 } }, description: 'Framing and sheet dimensions. Match shot.params width and height for film.' },
             plan: { type: 'object', additionalProperties: true, description: "{ fps?, cameras: [{ id?, type?: 'two-node'|'one-node', lens?: '35mm', keys: [{ t, pos, poi?, ease? }] }], shots? }; replaces the plan" },
             ops: { type: 'array', items: { type: 'object', additionalProperties: true }, description: "{ op: 'set_key', camera, t, … }, in order" },
             subjects_at: { type: 'number', description: 'Where each followable subject is at t (s).' },

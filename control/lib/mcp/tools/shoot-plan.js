@@ -44,24 +44,24 @@ function subjectsSays(subjects, at) {
   return { counts: kinds, at_s: at, list };
 }
 
-async function commit({ ref, raw, world, note, notes = [] }) {
+async function commit({ ref, raw, world, aspect, note, notes = [] }) {
   const { normalizeShoot, shootReadout, liveNotes } = await import('@/lib/graph/shoot/plan');
   const { worldIsLive } = await import('@/lib/graph/shoot/subjects');
   const { shootClearance, shootTraffic } = await import('@/lib/graph/shoot/clearance');
   const { frameRead } = await import('@/lib/graph/shoot/frame');
   const mpu = world.payload.metersPerUnit ?? 1;
-  const { plan, warnings } = normalizeShoot(raw, { subjects: world.subjects, metersPerUnit: mpu });
+  const { plan, warnings } = normalizeShoot(raw, { subjects: world.subjects, metersPerUnit: mpu, aspect });
   if (!plan) throw new Error(`Nothing in the plan is a camera with a keyed position: ${warnings.join('; ')} — manual: get_motion_vocab({ id: 'shoot' })`);
   await updateSketchHandler({ ref, patch: [{ op: 'set', path: '/shoot', value: plan }], ...(note ? { note } : {}) });
   const clearance = shootClearance(plan, world.payload.faces, { subjects: world.subjects });
   const traffic = shootTraffic(plan, world.subjects);
-  const composition = frameRead(plan, { subjects: world.subjects, metersPerUnit: mpu });
+  const composition = frameRead(plan, { subjects: world.subjects, metersPerUnit: mpu, aspect });
   const framed = composition.shots.some((s) => s.about) || composition.notes.length;
   return {
     ok: true,
     ref,
     world_url: `/api/sketches/${encodeURIComponent(ref)}/world`,
-    readout: shootReadout(plan, { subjects: world.subjects, metersPerUnit: mpu }),
+    readout: shootReadout(plan, { subjects: world.subjects, metersPerUnit: mpu, aspect }),
     ...(framed ? { composition: { ...composition, note: 'advisory: each shot read at its start, middle and end on the subject it is about (size: ecu | cu | mcu | ms | mls | fs | ws | ews; headroom and eyes: shares of the frame from the top; across: 0 left, 1 right); the eyes gate is looking through the camera on the World page' } } : {}),
     ...(clearance.length || traffic.length ? { clearance: {
       ...(clearance.length ? { passes_through: clearance } : {}),
@@ -81,7 +81,7 @@ export async function createShootPlanHandler(input = {}) {
   if (plan === undefined) return { ok: true, ref, subjects: subjectsSays(world.subjects, subjectsAt ?? 0), note: 'no plan given: these are the things a key can follow' };
   if (!plan || typeof plan !== 'object') throw new Error('`plan` is { fps?, cameras: [{ id?, type?, lens?, keys: [{ t, pos, poi?, ease? }] }], shots? }');
   const had = world.sketch.manifest?.shoot ? 'replaced the plan that was there' : null;
-  const out = await commit({ ref, raw: plan, world, note, notes: had ? [had] : [] });
+  const out = await commit({ ref, raw: plan, world, aspect: input.aspect, note, notes: had ? [had] : [] });
   return { ...out, subjects: subjectsSays(world.subjects, subjectsAt) };
 }
 
@@ -97,17 +97,18 @@ export async function updateShootPlanHandler(input = {}) {
   const { normalizeShoot } = await import('@/lib/graph/shoot/plan');
   const { applyShootOp } = await import('@/lib/graph/shoot/ops');
   const mpu = world.payload.metersPerUnit ?? 1;
-  let plan = normalizeShoot(stored, { subjects: world.subjects, metersPerUnit: mpu }).plan;
+  const aspect = input.aspect;
+  let plan = normalizeShoot(stored, { subjects: world.subjects, metersPerUnit: mpu, aspect }).plan;
   if (!plan) throw new Error(`the stored plan on '${ref}' no longer reads; shoot: { plan } replaces it`);
   const notes = [];
   ops.forEach((op, i) => {
     let res;
     try { res = applyShootOp(plan, op); } catch (err) { throw new Error(`op ${i} (${op && op.op}): ${err.message}`); }
     notes.push(res.note);
-    plan = normalizeShoot(res.plan, { subjects: world.subjects, metersPerUnit: mpu }).plan;
+    plan = normalizeShoot(res.plan, { subjects: world.subjects, metersPerUnit: mpu, aspect }).plan;
     if (!plan) throw new Error(`op ${i} (${op.op}) left no camera with a keyed position`);
   });
-  const out = await commit({ ref, raw: plan, world, note, notes });
+  const out = await commit({ ref, raw: plan, world, aspect: input.aspect, note, notes });
   return { ...out, ...(Number.isFinite(subjectsAt) ? { subjects: subjectsSays(world.subjects, subjectsAt) } : {}) };
 }
 
@@ -147,6 +148,18 @@ export async function contactSheetHandler({ ref, contact, size = null }) {
  * either (or alone, on the plan there) renders the plan's contact sheet. */
 export async function shootPlanHandler(input = {}) {
   const { plan, ops, contact, ...rest } = input;
+  const size = rest.size ?? { width: 720, height: 540 };
+  if (![size.width, size.height].every(n => Number.isInteger(n) && n > 0)) throw new Error('shoot.size needs positive integer width and height');
+  rest.aspect = size.width / size.height;
+  if (rest.scout !== undefined) {
+    if (plan !== undefined || ops !== undefined || contact !== undefined || !rest.scout)
+      throw new Error('shoot.scout takes { on, start?, seconds?, side? } alone with optional size');
+    const world = await readWorld(rest.ref);
+    const { scoutShots } = await import('@/lib/graph/shoot/scout');
+    const result = scoutShots(rest.scout, { subjects: world.subjects, faces: world.payload.faces,
+      metersPerUnit: world.payload.metersPerUnit ?? 1, aspect: rest.aspect });
+    return { ok: true, ref: rest.ref, saved: false, size, ...result };
+  }
   if (plan !== undefined && ops !== undefined) throw new Error('shoot: `plan` writes a whole plan, `ops` edits the one there; pass one');
   const wants = contact !== undefined && contact !== false;
   if (wants && plan === undefined && ops === undefined) return { ok: true, ref: rest.ref, contact: await contactSheetHandler({ ref: rest.ref, contact, size: rest.size }) };
