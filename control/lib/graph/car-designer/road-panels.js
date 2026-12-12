@@ -82,7 +82,7 @@ function box(at, u, v, w, [hu, hv, hw], make) {
 }
 
 /** The panels: shut lines cut into the body's paint, the fittings set on it, a battered car's door in primer. */
-export function panels(faces, { body = '#8a8f96', chrome = false, battered = false, seed = 1, W = 1.8, kind = 'car' } = {}) {
+export function panels(faces, { body = '#8a8f96', chrome = false, battered = false, seed = 1, W = 1.8, kind = 'car', family = false } = {}) {
   let F = faces;
   const glass = F.filter((f) => f.material === 'glass');
   const added = [];
@@ -97,6 +97,8 @@ export function panels(faces, { body = '#8a8f96', chrome = false, battered = fal
     const y0 = Math.min(...ys), y1 = Math.max(...ys), belt = Math.min(...zs);
     // (the doors' joints are the glasshouse's own: road-glass.js paneJoints)
     const edges = [y1, ...paneJoints(y0, y1), y0];
+    // The last pane of a long family cabin is fixed quarter glass over the rear wheel.
+    if (family) edges.splice(3);
     doorsBy[sx] = { edges, belt };
     for (const y of edges) F = cutStrip(F, (f) => isBody(f) && Math.sign(f.outNormal[0]) === sx && Math.abs(f.outNormal[0]) > 0.5 && centroid(f.corners)[2] < belt && centroid(f.corners)[2] > 0.18, 1, y);
     // a pull on each door, at its rear edge below the belt
@@ -116,7 +118,7 @@ export function panels(faces, { body = '#8a8f96', chrome = false, battered = fal
     }
   }
   // ── the bonnet and the boot lid: a gap across at the screen's foot and the rear glass's, and along each fender
-  const top = (f) => isBody(f) && f.outNormal[2] > 0.45;
+  const top = (f) => isBody(f) && f.outNormal[2] > 0.45 && (!family || Math.abs(f.outNormal[0]) < 0.4);
   const screen = glass.filter((f) => f.outNormal[1] > 0.25 && f.outNormal[2] > 0.25), rear = glass.filter((f) => f.outNormal[1] < -0.25 && f.outNormal[2] > 0.25);
   const tops = F.filter(top), front = tops.length ? Math.max(...tops.flatMap((f) => f.corners.map((p) => p[1]))) : null, back = tops.length ? Math.min(...tops.flatMap((f) => f.corners.map((p) => p[1]))) : null;
   const lid = (from, to) => (f) => { const y = centroid(f.corners)[1]; return top(f) && y > Math.min(from, to) && y < Math.max(from, to); };

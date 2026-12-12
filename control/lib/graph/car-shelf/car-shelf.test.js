@@ -165,3 +165,16 @@ describe('the registry names the cards and every door draws them', () => {
     expect(() => readParked([{ vehicle: 'bus', car: BOOT, at: [0, 0, 0] }])).toThrow(/no car the car shelf builds/);
   });
 });
+
+describe('modern family bodywork', () => {
+  it.each(['familySedan', 'familyHatch', 'crossover', 'familySuv', 'estate', 'peopleCarrier'])('%s seats the windshield at the bonnet and keeps two doors per side', (id) => {
+    const c = compile(id), { style, frame } = c.design;
+    const glass = c.form.root.filter((f) => f.material === 'glass' && f.outNormal[1] > 0.25 && f.outNormal[2] > 0.25);
+    const foot = Math.max(...glass.flatMap((f) => f.corners.map((p) => p[1])));
+    // The rubber frame occupies the first few centimetres of the screen.
+    const gap = frame.L * (0.5 - style.hood) - foot;
+    expect(gap).toBeGreaterThanOrEqual(-0.001);
+    expect(gap).toBeLessThan(0.05);
+    expect(c.form.root.filter((f) => f.part === 'door.handle')).toHaveLength(4);
+  });
+});
