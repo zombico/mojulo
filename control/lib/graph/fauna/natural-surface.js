@@ -128,6 +128,16 @@ export function naturalSurface(mesh, id, opts) {
         if (kind==='wet') { level+=.15*(.5-z); warmth=.1*(1-z); }
         if (shell) level=1.24+.13*z;
         if (kind==='fur' && g==='Coat') { level+=.33*(.47-z); warmth+=.08*(.5-z); }
+        // Mirror a narrow dorsal stripe over a broader saddle. Sampling
+        // body coordinates keeps the edge fixed through a bend.
+        if (kind==='fur' && body && g==='Coat') {
+          const side = Math.abs(2*x-1);
+          const ridge = clamp((z-.55)*3)*clamp(1-side*1.6);
+          const saddle = clamp(1-((y-.48)/.39)**2)*clamp((z-.43)*3);
+          const strength = family==='canine' || family==='cervid' ? 1 : .48;
+          level -= strength*(.16*ridge+.12*saddle);
+          warmth += strength*.045*side*clamp(1-Math.abs(z-.48)*4);
+        }
         if (kind==='plume' && body) { level+=.34*(.5-z); warmth+=.075*(.5-z); }
         if (kind==='wet' || kind==='pebble' || kind==='scale') level+=.24*(.72-z);
       } else if (wing) level+=.24*(y-.45);

@@ -325,7 +325,12 @@ export function poseGait(id, gaitWord, t, ctx = prepare(id)) {
       const k0 = Math.min(2, bones.length - 1);
       const block = bones.slice(k0), top = block[0].head;
       // the swing curl folds the block's far end back and up (rotX(+a) would swing it forward)
-      let Rc = rotX(-curl * (bones[0].role.startsWith('fore') ? 55 : 35) * Math.PI / 180);
+      // A long horizontal hind foot sweeps a much larger arc than a
+      // compact paw. Limit heel lift in swing without changing toe targets.
+      const foreleg = bones[0].role.startsWith('fore');
+      const run = Math.max(0,restFoot[1]-top[1]);
+      const angle = foreleg ? 55*DEG : Math.min(35*DEG,Math.atan2(.16*h,run));
+      let Rc = rotX(-curl*angle);
       let footRel = mv(Rc, sub(restFoot, top));
       let blockTop = sub(foot, footRel);
       // two-link: root → knee → blockTop, bending as at rest

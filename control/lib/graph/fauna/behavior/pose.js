@@ -602,12 +602,22 @@ function tailTurns(ctx, r, t, turn) {
 
 // ── LOOP ────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
-/** The loops: small motions over the pose. No jaw or tongue bone yet: a chew is the head's grind, a tongue its flick. */
+/** The loops: small motions over the pose. The export rig adds jaw movement to the feeding loop. */
 function loopTurns(ctx, r, t, turn) {
   const { spine, neck } = ctx, s = Math.sin(TAU * t);
   const mid = spine[Math.floor(spine.length / 2)];
   switch (r.loop) {
-    case 'breathe': if (mid) turn(mid.id, rotX(0.8 * DEG * s)); break;
+    case 'breathe': {
+      if (mid) turn(mid.id, rotX(.8*DEG*s));
+      // In a resting stand the neck absorbs the rise of the trunk. A
+      // hanging tail follows in sequence. Leave supported poses alone.
+      if (r.support === 'stand' && ctx.limbs.RF && ctx.limbs.RH) {
+        neck.forEach((b,i) => turn(b.id,rotX(-.9*DEG*Math.sin(TAU*t-.3*i/neck.length)/neck.length)));
+        if (r.tail !== 'prop') ctx.tail.forEach((b,i) =>
+          turn(b.id,rotZ(5*DEG*Math.sin(TAU*t-.8*i/ctx.tail.length)/ctx.tail.length)));
+      }
+      break;
+    }
     case 'chew': turn('head', rotZ(4 * DEG * Math.sin(3 * TAU * t))); if (mid) turn(mid.id, rotX(0.6 * DEG * s)); break;
     case 'crop': turn('head', rotX(7 * DEG * Math.max(0, Math.sin(2 * TAU * t)))); break;
     case 'strip': if (neck.length) turn(neck[neck.length - 1].id, rotX(-6 * DEG * Math.max(0, Math.sin(2 * TAU * t)))); break;

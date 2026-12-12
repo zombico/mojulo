@@ -1,3 +1,4 @@
+import { expressionMotion } from './expression-motion.js';
 import { jointMotion } from './joint-motion.js';
 import { flightWings } from './flight-wings.js';
 import { naturalSurface } from './natural-surface.js';
@@ -145,6 +146,10 @@ export function withMotion(plan, id, gaits = motionGaits(id), keys = 24, { behav
   if (!gaits.length && !behaviors.length && !reactions.length && !struck) throw new Error('motion carries no clip: name a gait, a behavior, a reaction or the strike');
   const B = faunaBinds(id), out = structuredClone(plan);
   for (const s of out.segments) if (B.segments[s.name] !== undefined) s.bind = B.segments[s.name];
+  // The separate cat skull and lower jaw share a head frame at rest.
+  if (plan.bodyForm === "sculpted") for (const segment of out.segments) {
+    if (segment.name === "headCore" || segment.name === "jawCore") segment.bind = "head";
+  }
   if (out.heads?.length) out.heads[0] = { ...out.heads[0], bind: B.head };
   out.motion = { species: id, gaits: [...gaits], keys };
   if (plan.bodyForm === "sculpted") out.motion.bodyForm = plan.bodyForm;
@@ -222,7 +227,9 @@ export function behaviorSeconds(id, behavior, { variant } = {}) {
 export function packFaunaRig(mesh, skin, motion, opts = {}) {
   const { species: id, gaits = [], behaviors = [], variants = {}, reactions = [], strike, strikes, keys = 24 } = motion, dz = opts.dz || 0;
   const S = faunaSkeleton(id);
-  const deformation = motion.bodyForm === 'sculpted' ? jointMotion(mesh, skin, S.bones, quatOfRows) : gaits.some(g => g === 'fly' || g === 'glide') && flightWings(id, mesh, skin, S.bones);
+  const deformation = motion.bodyForm === 'sculpted'
+    ? expressionMotion(mesh, jointMotion(mesh, skin, S.bones, quatOfRows), behaviors)
+    : gaits.some(g => g === 'fly' || g === 'glide') && flightWings(id, mesh, skin, S.bones);
   const bones = deformation?.bones ?? S.bones;
   const stand = { joints: {}, bones: bones.map((b) => ({ id: b.id, head: `${b.id}:h`, tail: `${b.id}:t` })) };
   for (const b of bones) { stand.joints[`${b.id}:h`] = b.head; stand.joints[`${b.id}:t`] = b.tail; }
@@ -230,10 +237,10 @@ export function packFaunaRig(mesh, skin, motion, opts = {}) {
   else if (motion.surface) opts = coatOptions(mesh, id, motion.surface, opts, motion.catStyle);
   const pack = packLayeredRig(mesh, deformation?.skin ?? skin, stand, { ...opts, clips: {} });
   const clips = {};
-  const packed = (frames) => {
+  const packed = (frames, loop) => {
     const flat = [];
-    for (const f of frames) {
-      const posed = deformation ? deformation.pose(f) : f.bones;
+    for (const [i,f] of frames.entries()) {
+      const posed = deformation ? deformation.pose(f,loop,i/frames.length) : f.bones;
       for (const b of bones) {
         const p = posed[b.id];
         flat.push(...quatOfRows(p.m).map(r4), r4(p.head[0]), r4(p.head[1]), r4(p.head[2] + dz));
@@ -244,7 +251,8 @@ export function packFaunaRig(mesh, skin, motion, opts = {}) {
   for (const g of gaits) clips[g] = { k: keys, b: packed(gaitFrames(id, g, keys)), s: strideSeconds(id, g) };
   for (const w of behaviors) {
     const variant = variants?.[w];
-    clips[w] = { k: keys, b: packed(behaviorFrames(id, w, keys, { variant })), s: behaviorSeconds(id, w, { variant }) };
+    const loop = w === 'eat' ? resolveBehavior(id,w,{variant}).loop : w;
+    clips[w] = { k: keys, b: packed(behaviorFrames(id, w, keys, { variant }),loop), s: behaviorSeconds(id, w, { variant }) };
   }
   // a reaction (behavior/react.js): a one-shot, its keys 0 … 1 inclusive, at its own seconds
   for (const w of reactions) clips[w] = { k: keys, b: packed(reactionFrames(id, w, keys)), s: REACTION_SECONDS[w] };
