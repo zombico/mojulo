@@ -1,4 +1,5 @@
 import { dressPort } from './port-finish.js';
+import { buildCargoBay } from './cargo-bay.js';
 import { buildHarbor } from './harbor.js';
 import { kelvinField } from '../../../craft-shelf/kelvin.js';
 import { aquaPatchScript } from '../aqua-glsl.js';
@@ -29,7 +30,7 @@ export function boatWaterScript(ship = null) {
   const __bwG = 9.81, kelvinField = ${kelvinField.toString()}, __bwShip = ${ship ? JSON.stringify(ship) : 'null'};
   // (a ship at sea: its place, heading and speed the level's, its clock the page's)
   const __bwShipG = __bwShip ? { rule: { type: 'boat' }, transform: { pos: __bwShip.at, heading: __bwShip.heading }, speed: __bwShip.speed, sailT: 0, turret: { range: { sea: __bwShip.sea } } } : null;
-  ${ship?.harbor ? `__harbor = (${buildHarbor.toString()})(THREE, scene, camera, __bodies, __bwShip, __bwShipG, (${dressPort.toString()}), __world.colliders || []);` : ''}
+  ${ship?.harbor ? `__harbor = (${buildHarbor.toString()})(THREE, scene, camera, __bodies, __bwShip, __bwShipG, (${dressPort.toString()}), __world.colliders || []${ship.harbor.cargoBay ? `, (${buildCargoBay.toString()})` : ''});` : ''}
   let BW = null;
   function __bwBuild(g) {
     const SEA = g.turret.range.sea, N = SEA.sheet.n, H0 = SEA.sheet.size / 2, E = 4500, du = 2 / (N - 1), d0 = SEA.sheet.size / (N - 1);

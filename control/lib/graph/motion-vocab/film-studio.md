@@ -281,3 +281,9 @@ The individual planners live in `shoot/reveal.js`. Use world coordinates in metr
 - `destructionTransition` moves `subject` to `sinkTo` over `seconds` under a fixed camera at `from`. Give one to twelve `impacts` in order. The final smoke cue hides the original and spawns the dormant `successor` with smoke at `revealAt`. Follow this beat with a camera on the successor. Debris is visual and has no gameplay collisions.
 
 See the `aftermath` level of `scripts/spikes/jericho/world.json` for the complete sequence.
+
+### Blocking a vehicle boarding
+
+Set `handsFree: true` on a gameworld scene to let the pilot's acting clips control both arms during directed shots. A shot can override the scene default. Returning to gameplay restores the held prop without changing inventory.
+
+For a roll-on cargo conversion, set `ground.building.cargoBay` to the id of an `attackSub` machine in a sea pen with `harbor: true`. Keep `rampOpen: true` on each shot during boarding. Allow 1.65 seconds to lower the door before entry and another 1.65 to seal it once the passenger clears the threshold. The ramp is visual geometry. Author a glide through its marks, then move both actors by the same displacement on the same clock. The local hinge is 51 m forward and 10.55 m above the keel. The open lip is 59.195 m forward and 11.5 m above the keel. The passenger in Aftermath folds to roughly 6 m wide and 5 m high before crossing the 9.94 m ramp.

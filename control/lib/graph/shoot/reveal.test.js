@@ -32,8 +32,8 @@ it('stages a reaction and one replacement, then carries the passenger down with 
   expect(ops.filter(o => o.glide?.clip).map(o => o.glide.clip)).toEqual(['lookUp','lookUp','flinch','regret']);
   const [sub, rider] = beats.find(b => Array.isArray(b.do) && b.do[0].glide?.who === 'sub').do;
   expect(sub.glide.seconds).toBe(rider.glide.seconds);
-  expect(rider.glide.to[1]-sub.glide.to[1]).toBeCloseTo(103-70.6);
-  expect(rider.glide.to[2]-sub.glide.to[2]).toBeCloseTo(11.36-1);
+  expect(rider.glide.to[1]-sub.glide.to[1]).toBeCloseTo(109.5-70.6);
+  expect(rider.glide.to[2]-sub.glide.to[2]).toBeCloseTo(11.55-1);
   expect(() => destructionTransition({})).toThrow(/distinct/);
 });
 it('reuses a bounded debris pool and clears it on a skip', () => {
@@ -48,4 +48,19 @@ it('reuses a bounded debris pool and clears it on a skip', () => {
   expect(mesh.visible).toBe(false);
   step(true,.2,cue);
   expect(sc.children.length).toBe(1);
+});
+
+it('keeps hands free throughout the finale and leaves the handoff under its own direction', () => {
+  const shots = sceneProgram({scenes:[plan]})[0].beats.filter(b => b.shot).map(b => b.shot);
+  expect(shots.every(s => s.handsFree)).toBe(true);
+  expect(shots.filter(s => s.rampOpen)).toHaveLength(4);
+  const handoff = world.levels['engineering-lab'].scenes.find(s => s.id === 'hold-up');
+  expect(handoff.handsFree).toBeUndefined();
+  const fold = beats.findIndex(b => b.do?.some?.(o => o.form));
+  let t = 0;
+  for (const b of beats.slice(fold+1)) {
+    if (b.shot) break;
+    t += b.wait || 0;
+  }
+  expect(t).toBeGreaterThanOrEqual(3);
 });

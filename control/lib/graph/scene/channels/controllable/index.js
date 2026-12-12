@@ -3514,8 +3514,8 @@ ${figHasRide ? `      // (a ridden machine's front turns about the steering axis
   // e.invincible, so both shimmer; the topple FALL (not invincible) does not.
   // Restore full opacity when it ends.${entities.some((x) => x && x.rule && x.rule.dive && x.rule.dive.blink === false) ? `
   // (a dive whose rule says \`blink: false\`, dive.js: invincible through it, and drawn whole: no flicker while it rolls)
-  if (e.invincible && !(e.dodgeT != null && e.rule && e.rule.dive && e.rule.dive.blink === false)) {` : `
-  if (e.invincible) {`}
+  if (e.invincible && !e.transforming && !(e.dodgeT != null && e.rule && e.rule.dive && e.rule.dive.blink === false)) {` : `
+  if (e.invincible && !e.transforming) {`}
     const o = 0.45 + 0.35 * Math.sin(__world.time * 40);
     for (const bm of rig.skin ? [rig.skin] : ${figSkinParts ? '(rig.meshes || rig.boneMeshes)' : 'rig.boneMeshes'}) { if (bm && bm.material) { bm.material.transparent = true; bm.material.opacity = o; } }   // (a merged figure: its one skin)
     rig.__shimmered = true;
@@ -6908,7 +6908,7 @@ ${glide ? `  // Read the posed bone after both bodies sync. Keep the camera's wo
     }
     e.transform.pos = p.toArray();
   }
-` : ''}  if (__ctrlOwnsCamera${xr ? ' && !__xrCtl' : ''}) __driveCamera(dt);${shipSea?.harbor ? " if (__harbor) __harbor(__world.camera, __world.byId.ship);" : ""}${seats && seats.frame === 'split' ? '\n  __splitDrive(dt);   // (a view a seat: its camera)' : ''}${xr ? '   // (in the headset the head is the camera)' : ''}${figPose ? `
+` : ''}  if (__ctrlOwnsCamera${xr ? ' && !__xrCtl' : ''}) __driveCamera(dt);${shipSea?.harbor ? " if (__harbor) __harbor(__world.camera, __world.byId.ship, dt);" : ""}${seats && seats.frame === 'split' ? '\n  __splitDrive(dt);   // (a view a seat: its camera)' : ''}${xr ? '   // (in the headset the head is the camera)' : ''}${figPose ? `
   __poseFrame();   // (the pose grade cut in on the figures a close shot is on)` : ''}${figFar ? `
   __farFrame();   // (a figure far off drawn as its far twin)` : ''}${tempoLook ? `
   // a moment's look over the world's grade (channels/grade.js), by the moment's weight; its impact frame hard for its

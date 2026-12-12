@@ -357,6 +357,7 @@
       "scenes": [
         {
           "id": "arrival",
+          "handsFree": true,
           "when": {
             "start": true
           },
@@ -493,6 +494,7 @@
         },
         {
           "id": "card-reader",
+          "handsFree": true,
           "when": {
             "use": {
               "at": [
@@ -1108,6 +1110,7 @@
       "scenes": [
         {
           "id": "yard-arrival",
+          "handsFree": true,
           "when": {
             "start": true
           },
@@ -1152,6 +1155,7 @@
         },
         {
           "id": "wing-door",
+          "handsFree": true,
           "when": {
             "use": {
               "at": [
@@ -1459,6 +1463,7 @@
       "scenes": [
         {
           "id": "wing-door",
+          "handsFree": true,
           "when": {
             "start": true
           },
@@ -1477,6 +1482,7 @@
         },
         {
           "id": "freight-lift",
+          "handsFree": true,
           "when": {
             "use": {
               "at": [
@@ -1757,6 +1763,7 @@
       "scenes": [
         {
           "id": "bay-arrival",
+          "handsFree": true,
           "when": {
             "start": true
           },
@@ -1775,6 +1782,7 @@
         },
         {
           "id": "terminal-1",
+          "handsFree": true,
           "when": {
             "use": {
               "at": [
@@ -1832,6 +1840,7 @@
         },
         {
           "id": "bay-door",
+          "handsFree": true,
           "when": {
             "use": {
               "at": [
@@ -2136,6 +2145,7 @@
       "scenes": [
         {
           "id": "bay2-arrival",
+          "handsFree": true,
           "when": {
             "start": true
           },
@@ -2154,6 +2164,7 @@
         },
         {
           "id": "terminal-2",
+          "handsFree": true,
           "when": {
             "use": {
               "at": [
@@ -2211,6 +2222,7 @@
         },
         {
           "id": "far-door",
+          "handsFree": true,
           "when": {
             "use": {
               "at": [
@@ -2578,6 +2590,7 @@
       "scenes": [
         {
           "id": "lab-arrival",
+          "handsFree": true,
           "when": {
             "start": true
           },
@@ -2596,6 +2609,7 @@
         },
         {
           "id": "terminal-3",
+          "handsFree": true,
           "when": {
             "use": {
               "at": [
@@ -3092,6 +3106,7 @@
           "building": {
             "use": "sea-pen",
             "harbor": true,
+            "cargoBay": "sub",
             "seed": 1,
             "scale": 1.5,
             "look": {
@@ -3179,6 +3194,7 @@
       "scenes": [
         {
           "id": "aftermath",
+          "handsFree": true,
           "when": {
             "start": true
           },
@@ -3696,12 +3712,12 @@
                   "sub"
                 ],
                 "from": [
-                  115,
-                  120,
-                  17
+                  127,
+                  144,
+                  18
                 ],
-                "lookH": 10.8,
-                "fov": 46
+                "lookH": 13.3,
+                "fov": 55
               },
               "for": 2.25
             },
@@ -3712,12 +3728,12 @@
                   "siege"
                 ],
                 "from": [
-                  86,
-                  144,
-                  14.4
+                  81,
+                  128,
+                  15.25
                 ],
-                "lookH": 4.5,
-                "fov": 52
+                "lookH": 3.4,
+                "fov": 48
               },
               "for": 0.45
             },
@@ -3735,23 +3751,7 @@
               ]
             },
             {
-              "wait": 1.25
-            },
-            {
-              "shot": {
-                "frame": "wide",
-                "on": [
-                  "siege"
-                ],
-                "from": [
-                  87,
-                  131,
-                  13.6
-                ],
-                "lookH": 2.4,
-                "fov": 52
-              },
-              "for": 0.6
+              "wait": 1.6
             },
             {
               "do": [
@@ -3761,7 +3761,33 @@
               ]
             },
             {
-              "wait": 1.65
+              "wait": 1.85
+            },
+            {
+              "shot": {
+                "frame": "wide",
+                "on": [
+                  "sub"
+                ],
+                "from": [
+                  109,
+                  143,
+                  16.5
+                ],
+                "lookH": 11.75,
+                "fov": 47,
+                "rampOpen": true
+              }
+            },
+            {
+              "do": [
+                {
+                  "sound": "metal-creak"
+                }
+              ]
+            },
+            {
+              "wait": 1.95
             },
             {
               "shot": {
@@ -3770,12 +3796,13 @@
                   "siege"
                 ],
                 "from": [
-                  83,
-                  121,
-                  17.7
+                  90,
+                  115,
+                  19.4
                 ],
                 "lookH": 2,
-                "fov": 55
+                "fov": 54,
+                "rampOpen": true
               }
             },
             {
@@ -3785,17 +3812,70 @@
                     "who": "siege",
                     "to": [
                       [
-                        100,
-                        130,
+                        101,
+                        134,
+                        12.5
+                      ],
+                      [
+                        106,
+                        133,
                         12.5
                       ],
                       [
                         108,
-                        124,
+                        132,
+                        12.5
+                      ],
+                      [
+                        108,
+                        129.8,
                         12.5
                       ]
                     ],
-                    "seconds": 3.8,
+                    "seconds": 4.1,
+                    "walk": true,
+                    "face": -90
+                  }
+                }
+              ]
+            },
+            {
+              "wait": 4.1
+            },
+            {
+              "shot": {
+                "frame": "wide",
+                "on": [
+                  "siege"
+                ],
+                "from": [
+                  119,
+                  134,
+                  15.1
+                ],
+                "lookH": 2.05,
+                "fov": 54,
+                "rampOpen": true
+              }
+            },
+            {
+              "do": [
+                {
+                  "glide": {
+                    "who": "siege",
+                    "to": [
+                      [
+                        108,
+                        121.6,
+                        11.55
+                      ],
+                      [
+                        108,
+                        109.5,
+                        11.55
+                      ]
+                    ],
+                    "seconds": 5,
                     "walk": true,
                     "face": -90
                   }
@@ -3806,7 +3886,7 @@
               ]
             },
             {
-              "wait": 3.8
+              "wait": 2.18
             },
             {
               "shot": {
@@ -3815,43 +3895,42 @@
                   "siege"
                 ],
                 "from": [
-                  121,
-                  112,
-                  14.4
+                  106,
+                  133,
+                  15.3
                 ],
-                "lookH": 1.65,
-                "fov": 55
+                "lookH": 2.25,
+                "fov": 52,
+                "rampOpen": true
+              }
+            },
+            {
+              "wait": 2.95
+            },
+            {
+              "shot": {
+                "frame": "wide",
+                "on": [
+                  "siege"
+                ],
+                "from": [
+                  111,
+                  139,
+                  16
+                ],
+                "lookH": 3.2,
+                "fov": 43
               }
             },
             {
               "do": [
                 {
-                  "glide": {
-                    "who": "siege",
-                    "to": [
-                      [
-                        108,
-                        116,
-                        11.12
-                      ],
-                      [
-                        108,
-                        103,
-                        11.36
-                      ]
-                    ],
-                    "seconds": 4.1,
-                    "walk": true,
-                    "face": -90
-                  }
-                },
-                {
-                  "sound": "water-impact"
+                  "sound": "metal-creak"
                 }
               ]
             },
             {
-              "wait": 4.1
+              "wait": 1.7
             },
             {
               "do": [
@@ -3867,7 +3946,7 @@
               ]
             },
             {
-              "wait": 0.65
+              "wait": 0.55
             },
             {
               "shot": {
@@ -3876,11 +3955,11 @@
                   "siege"
                 ],
                 "from": [
-                  125,
-                  101,
-                  16.5
+                  130,
+                  139,
+                  18.5
                 ],
-                "lookH": 1.55,
+                "lookH": 3.2,
                 "fov": 54
               },
               "for": 0.55
@@ -3903,8 +3982,8 @@
                     "who": "siege",
                     "to": [
                       108,
-                      78.4,
-                      -7.64
+                      84.9,
+                      -7.45
                     ],
                     "seconds": 8,
                     "face": -90
@@ -3919,7 +3998,7 @@
               ]
             },
             {
-              "wait": 2.6
+              "wait": 4.8
             },
             {
               "shot": {
@@ -3929,13 +4008,13 @@
                 ],
                 "from": [
                   113.5,
-                  102,
-                  12.95
+                  114,
+                  13.95
                 ],
-                "lookH": 15,
+                "lookH": 22,
                 "fov": 53
               },
-              "for": 5.5
+              "for": 3.3
             },
             {
               "reactionChain": {

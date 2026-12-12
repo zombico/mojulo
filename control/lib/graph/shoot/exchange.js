@@ -256,6 +256,12 @@ export function planExchange(spec, worldSeed = 0) {
 }
 
 export function directLevelScene(scene, seed, levels) {
+  if (scene.handsFree !== undefined) {
+    const { handsFree, ...rest } = scene;
+    if (typeof handsFree !== 'boolean') throw Error('handsFree is a boolean');
+    const plan = directLevelScene(rest, seed, levels);
+    return { ...plan, beats: plan.beats.map(b => b?.shot ? { ...b, shot: { handsFree, ...b.shot } } : b) };
+  }
   scene = directReveals(scene, seed, levels);
   if (!Array.isArray(scene.beats) || !scene.beats.some((b) => b?.exchange !== undefined)) return scene;
   return {

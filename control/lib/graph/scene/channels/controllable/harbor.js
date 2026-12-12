@@ -2,7 +2,7 @@ import { dressPort } from './port-finish.js';
 
 // Serialized into the boat channel. Work in the vessel's frame so the playable
 // deck, collisions and actors never have to be transferred between levels.
-export function buildHarbor(THREE, scene, camera, bodies, sea, boat, finish = dressPort, colliders = []) {
+export function buildHarbor(THREE, scene, camera, bodies, sea, boat, finish = dressPort, colliders = [], buildBay) {
   const { opening, floor, cargo, seed } = sea.harbor;
   const layer = 27, gold = 0xffb354, hot = 0xffebaa, iron = 0x17202a;
   let state = seed >>> 0;
@@ -140,6 +140,7 @@ export function buildHarbor(THREE, scene, camera, bodies, sea, boat, finish = dr
   }
   const trim = [];
   finish({ trim, THREE, scene, sea, bodies, box, batch, random, layer, colliders });
+  const ramp = buildBay?.(THREE, bodies[sea.harbor.cargoBay], box, batch);
   cube.dispose();
 
   for (const root of [bodies.hero, bodies.ship]) root?.traverse(o => { if (!o.userData.rlTwin) o.layers.enable(layer); });
@@ -149,7 +150,8 @@ export function buildHarbor(THREE, scene, camera, bodies, sea, boat, finish = dr
   load.visible = false;
   let saved, keel;
   const berth = new THREE.Vector3(...sea.at, sea.z);
-  return function update(cam, ship) {
+  return function update(cam, ship, dt) {
+    ramp?.(cam?.rule, dt);
     // Live trim follows a moving or sinking hull. Quay fixtures stay behind.
     if (ship) {
       keel ??= ship.transform.pos[2];

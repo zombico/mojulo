@@ -201,3 +201,10 @@ describe('a stealth level in a building', () => {
     expect(() => buildingOf(readInfiltration({ ...v, ground: { building: { use: 'barracks' } } }))).toThrow(/no hall of its own/);
   });
 });
+
+it('passes a cargo conversion to the harbor only for the named submarine', () => {
+  const building = { use: 'sea-pen', ship: { vehicle: 'supply ship', at: [0,-5.6] }, harbor: true, cargoBay: 'carrier' };
+  const level = { ground: { building }, start: [0,-37.6], tasks: [{ act: 'x' }], machines: [{id:'carrier',craft:'attackSub',at:[0,0]}] };
+  expect(infiltrationStage({}, readInfiltration(level)).shipSea.harbor.cargoBay).toBe('carrier');
+  expect(() => readInfiltration({...level, machines:[]})).toThrow(/cargoBay/);
+});

@@ -150,7 +150,8 @@ function readCond(c, at) {
 
 function readShot(s, at) {
   if (!isObj(s)) throw err(`${at}.shot is { frame, on: [who], move?, side?, lerp?, cut? }`);
-  for (const k of Object.keys(s)) if (!['frame', 'on', 'move', 'side', 'lerp', 'cut', 'rate', 'fov', 'lookH', 'from', 'away', 'far', 'yaw', 'passage', 'breakup'].includes(k)) throw err(`${at}.shot.${k} is not part of a shot (frame, on, move, side, lerp, cut, rate, fov, lookH, from, away, far, yaw, passage)`);
+  for (const k of Object.keys(s)) if (!['frame', 'on', 'move', 'side', 'lerp', 'cut', 'rate', 'fov', 'lookH', 'from', 'away', 'far', 'yaw', 'passage', 'breakup', 'handsFree', 'rampOpen'].includes(k)) throw err(`${at}.shot.${k} is not part of a shot (frame, on, move, side, lerp, cut, rate, fov, lookH, from, away, far, yaw, passage)`);
+  for (const key of ['handsFree', 'rampOpen']) if (s[key] !== undefined && typeof s[key] !== 'boolean') throw err(at + '.shot.' + key + ' is a boolean');
   if (s.breakup !== undefined) {
     const c = s.breakup;
     if (!isObj(c) || !Number.isInteger(c.seed) || !Number.isFinite(c.seconds) || c.seconds <= 0 ||

@@ -1,3 +1,4 @@
+import { buildCargoBay } from "./cargo-bay.js";
 import { expect, it } from 'vitest';
 import * as THREE from '../../../../../public/vendor/three/three.module.min.js';
 import { sceneProgram } from '../../../playscape/ui/scenes.js';
@@ -77,4 +78,26 @@ it('keeps supply fittings on both sides of the cut and batches stacked cargo by 
   expect(fittings.visible).toBe(false);
   expect(scene.getObjectByName('Quay markings').visible).toBe(true);
   expect(scene.children).toHaveLength(count);
+});
+
+it('carries a folding ramp which reaches the quay, then seals on skip', () => {
+  const scene = new THREE.Scene(), sub = new THREE.Group();
+  scene.add(sub);
+  sub.position.set(108,70.6,1);
+  const tick = buildHarbor(THREE,scene,new THREE.PerspectiveCamera(),{ sub }, {
+    at:[108,70.6],heading:Math.PI/2,z:9.33,sea:{waterline:{beam:12}},
+    harbor:{seed:1,floor:12.5,opening:[98,11.6,118,129.6],cargo:[],cargoBay:'sub'}
+  },{},()=>{},[],buildCargoBay);
+  const ramp = sub.getObjectByName('Loading ramp'), open = {rule:{type:'shot',rampOpen:true}};
+  tick(open,null,.825);
+  expect(ramp.rotation.x).toBeGreaterThan(.7);
+  tick(open,null,.825);
+  const lip = ramp.localToWorld(new THREE.Vector3(0,8.25,0));
+  expect(lip.z).toBeCloseTo(12.5);
+  expect(lip.y).toBeGreaterThanOrEqual(129.6);
+  expect(sub.scale.x).toBeGreaterThan(1.5);
+  tick({rule:{type:'follow'}},null,0);
+  expect(ramp.rotation.x).toBeCloseTo(Math.PI/2);
+  sub.position.z = -18;
+  expect(new THREE.Box3().setFromObject(sub).max.z).toBeLessThan(9.33);
 });
