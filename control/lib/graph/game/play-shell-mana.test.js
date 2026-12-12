@@ -204,3 +204,23 @@ describe('the play shell\'s screens in mana-ui', () => {
     P.close();
   });
 });
+
+it.each([false, true])('draws the localized level loader, keeps progress and clears on shown (stage %s)', async staged => {
+  const ui = { theme: 'adventure', languages: { fr: { loading: 'Chargement', 'level.vale': 'Vallée' } }, language: 'fr' };
+  const html = emitPlayShell(game({ ui, front: staged ? { stage: { composition: 'hero-pose' } } : {} }), REFS.map(ref => ({ ref, contract: contract(ref) })), {
+    uiArt: { 'loading.vale': { image: 'vale.png' } }, ...(staged ? { frontStage: { plates: [] } } : {}),
+  });
+  const dom = new JSDOM(html, { runScripts: 'dangerously', pretendToBeVisual: true, url: 'http://localhost/game.html' });
+  try {
+    const w = dom.window, d = w.document, rt = w.__mojManaUi;
+    const say = data => w.dispatchEvent(new w.MessageEvent('message', { data, source: d.getElementById('frame').contentWindow }));
+    rt.press('accept');
+    say({ moj: MSG_LOADING, progress: 62, step: 'En route' });
+    await wait(90);
+    expect(rt.state().screen).toBe('loading');
+    for (const word of ['Chargement', 'Vallée', 'vale.png', '62%']) expect(rt.view()).toContain(word);
+    say({ moj: MSG_SHOWN });
+    await wait(200);
+    expect(rt.state().screen).toBeNull();
+  } finally { dom.window.close(); }
+});

@@ -726,6 +726,9 @@ export async function exportGameHandler(input, context = {}, deps = {}) {
         await write(background, buffer);
       } catch (err) { early.push(`front.stage.background: ${err.message}; the character is drawn on the card's graphic ground instead`); }
     }
+    const titleArt = stageOf.titleArt
+      ? await (await import('@/lib/graph/game/front-background')).exportTitleArt(stageOf.titleArt, write, early)
+      : null;
     const baked = background ? { plates: [null], says: [] } : await bakeFrontStage(stageOf, { getSketch, colours });
     const plates = baked.plates, says = [...early, ...baked.says];
     const srcOf = (p) => `assets/front/subject-${p.slot + 1}.png`, glbOf = (p) => `assets/front/subject-${p.slot + 1}.glb`;
@@ -744,6 +747,7 @@ export async function exportGameHandler(input, context = {}, deps = {}) {
       three = { module: 'assets/front/three/three.module.min.js', loader: 'assets/front/three/addons/loaders/GLTFLoader.js' };
     }
     frontStage = {
+      ...(titleArt ? { titleArt } : {}),
       plates: plates.map((p) => (p ? { src: srcOf(p), width: p.width, height: p.height, frame: p.frame, ...(p.live ? { live: { glb: glbOf(p), clip: p.live.clip } } : {}) } : null)),
       ...(three ? { three } : {}),
       ...(background ? { background } : {}),
@@ -768,7 +772,11 @@ export async function exportGameHandler(input, context = {}, deps = {}) {
       } catch { /* (no Chromium here: the option keeps the server's still) */ }
     }
   }
-  const writeShell = () => write('game.html', emitShellFor(resolved, { manifest: shellManifest, menu: shellMenu, frontArt, ...(frontStage ? { frontStage } : {}), ...(pickArt ? { pickArt } : {}), ...(shellWarm ? { warm: shellWarm, preload: true } : {}) }));
+  const artWarnings = [];
+  const uiArt = norm.shell === 'play' && norm.ui?.art
+    ? await (await import('@/lib/graph/game/front-background')).exportUiArt(norm.ui.art, write, artWarnings)
+    : null;
+  const writeShell = () => write('game.html', emitShellFor(resolved, { manifest: shellManifest, menu: shellMenu, frontArt, ...(uiArt ? { uiArt } : {}), ...(frontStage ? { frontStage } : {}), ...(pickArt ? { pickArt } : {}), ...(shellWarm ? { warm: shellWarm, preload: true } : {}) }));
   await writeRecipe('recipe/game.json', norm);
 
   // levels — the ?walk=1&hud=0&download=1 bake, one page per level, figure bank hoisted shared.
@@ -880,7 +888,8 @@ export async function exportGameHandler(input, context = {}, deps = {}) {
     ...(heavy.length ? {
       note: `Files over 25MB (${heavy.join(', ')}) exceed some static hosts' per-file limits (e.g. Cloudflare Pages) — GitHub Pages allows up to 100MB/file. Level weight is geometry; a lighter world recipe shrinks it.`,
     } : {}),
-    ...(frontStage ? { front_stage: { pictured: frontStage.plates.filter(Boolean).length, of: frontStage.plates.length, ...(frontStage.background ? { background: frontStage.background } : {}), ...(frontStage.three ? { live: frontStage.plates.filter((p) => p && p.live).length } : {}), ...(frontStage.warm ? { warms: frontStage.warm.length } : {}), ...(stageSays.length ? { says: stageSays } : {}) } } : {}),
+    ...(norm.ui?.art ? { ui_art: { slots: Object.keys(uiArt || {}), warnings: artWarnings } } : {}),
+    ...(frontStage ? { front_stage: { ...(frontStage.titleArt ? { titles: frontStage.titleArt.locales } : {}), pictured: frontStage.plates.filter(Boolean).length, of: frontStage.plates.length, ...(frontStage.background ? { background: frontStage.background } : {}), ...(frontStage.three ? { live: frontStage.plates.filter((p) => p && p.live).length } : {}), ...(frontStage.warm ? { warms: frontStage.warm.length } : {}), ...(stageSays.length ? { says: stageSays } : {}) } } : {}),
     ...(browserDownload ? { browser_download: browserDownload } : {}),
     ...(pluginBuild && cdnInput ? { cdn_note: '`cdn: true` was ignored: the Claude plugin build of mojulo writes only self-contained pages.' } : {}),
     ...(await desktopResult()),

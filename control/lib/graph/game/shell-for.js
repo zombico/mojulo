@@ -13,7 +13,7 @@ import { emitPlayShell } from './play-shell.js';
  * and, a play shell's with no stage, the first level's files its screens warm (`warm`: folder-relative paths), and
  * whether that level is opened ahead behind its title (`preload`: play-shell.js cfg.preload).
  */
-export function emitShellFor(resolved, { manifest = resolved.manifest, menu = resolved.menu, frontArt = resolved.frontArt || null, frontStage = null, pickArt = null, warm = null, preload = false } = {}) {
-  if (manifest.shell === 'play') return emitPlayShell(manifest, resolved.levels, { stingers: resolved.music, ...(frontArt ? { frontArt } : {}), ...(frontStage ? { frontStage } : {}), ...(pickArt ? { pickArt } : {}), ...(warm ? { warm, ...(preload ? { preload: true } : {}) } : {}) });
+export function emitShellFor(resolved, { manifest = resolved.manifest, menu = resolved.menu, frontArt = resolved.frontArt || null, frontStage = null, pickArt = null, uiArt = null, warm = null, preload = false } = {}) {
+  if (manifest.shell === 'play') return emitPlayShell(manifest, resolved.levels, { stingers: resolved.music, ...(frontArt ? { frontArt } : {}), ...(frontStage ? { frontStage } : {}), ...(pickArt ? { pickArt } : {}), ...(uiArt ? { uiArt } : {}), ...(warm ? { warm, ...(preload ? { preload: true } : {}) } : {}) });
   return emitGameShell(manifest, resolved.levels, menu, resolved.music, resolved.setup, frontStage ? { frontStage } : {});
 }

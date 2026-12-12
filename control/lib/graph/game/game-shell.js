@@ -53,6 +53,7 @@ import { FONTS, FONT_IDS, STYLE_TOKENS, hexToRgba } from './hud-widgets.js';
 import { buildControlsKernel } from '../controls/controls-kernel.js';
 import { SCHEMES } from '../controls/schemes.js';
 import { DEVICES } from '../controls/devices.js';
+import { directCard, stageSource } from './title-direction.js';
 import { FRONT_CARDS } from '../playscape/ui/front-cards/loader.js';
 import { stageConfig, stageCss, stageImportmap, playStageRuntime } from './front-stage-page.js';
 
@@ -131,8 +132,8 @@ ${art ? `  body,body.hud{background:#04070d url("${art}") center/cover no-repeat
   // menu.stage (front-stage-page.js): the start screen laid out by its front card from the plates export_game baked, its
   // column of words moved into the card's menu box; a menu without one, or a page no export baked one for, carries none
   // of its sheet or code
-  const stageCard = manifest.menu && manifest.menu.stage && frontStage ? FRONT_CARDS[manifest.menu.stage.composition] || null : null;
-  const stage = stageCard ? stageConfig(stageCard, frontStage.plates || [], { title: manifest.title, treatment: manifest.menu.stage.treatment || 'cutout', three: frontStage.three || null, background: frontStage.background || null }) : null;
+  const stageCard = manifest.menu && manifest.menu.stage && frontStage ? directCard(FRONT_CARDS[manifest.menu.stage.composition], manifest.menu.stage.direction, frontStage.background) || null : null;
+  const stage = stageCard ? stageConfig(stageCard, frontStage.plates || [], { title: manifest.title, treatment: manifest.menu.stage.treatment || 'cutout', three: frontStage.three || null, titleArt: frontStage.titleArt, background: frontStage.background || null }) : null;
 
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -331,7 +332,7 @@ ${art ? `  body,body.hud{background:#04070d url("${art}") center/cover no-repeat
   body.hud .load-panel::after{right:0;bottom:0;border-left:0;border-top:0}
   body.hud #loadPct{text-shadow:0 0 22px var(--accent)}${artCss}${fontCss}
 ${stage ? `
-  ${stageCss(stageCard, { arena: true, live: !!stage.three, treatment: stage.treatment, background: !!stage.background })}
+  ${stageCss(stageCard, { arena: true, live: !!stage.three, treatment: stage.treatment, background: !!stage.background, titleArt: stage.titleArt })}
 ` : ''}</style>${stage && stage.three ? `<script type="importmap">${stageImportmap(frontStage.three)}</script>` : ''}</head><body class="${hud ? 'hud' : ''}">
 <button id="gearBtn" title="settings" aria-label="settings">⚙</button>
 <button id="menuBtn" title="menu" aria-label="pause menu" style="display:none">☰</button>
@@ -419,7 +420,7 @@ for (const l of LEVELS) LEVEL_BY_REF[l.ref] = l;
 const MUSIC = ${JSON.stringify(music)};   // resolved score { menu: src|null, about: src|null, battle: [src,…], victory: src|null, defeat: src|null } or null
 const SETUP = ${JSON.stringify(setup)};   // resolved per-slice setup presentation (hangar/count) or null
 ${stage ? `// the start screen's stage (front-stage-page.js): behind the start screen alone
-const __mojStage = (${playStageRuntime.toString()});
+const __mojStage = (${stageSource(playStageRuntime, stageCard, stage.background, stage.titleArt)});
 const STAGE = __mojStage({ stage: ${JSON.stringify(stage)} });
 ` : ''}const THEME = ${JSON.stringify(themeForLevel)};   // the style tokens every level receives on game-init (presentation sidecar) or null
 // the DIFFICULTY pick (manifest.difficulty): engine ai-tuning tiers named in the game's own

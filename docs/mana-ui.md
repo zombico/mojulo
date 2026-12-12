@@ -293,6 +293,137 @@ The title screen's `bare` draws its menu as words with no window behind, for a s
 stage (the play shell's front stage, `game/front-stage-page.js`, where the stage draws the name behind its subjects and
 mana-ui draws the menu).
 
+### Directing a title screen
+
+Set `front.stage.direction` on the play shell or `menu.stage.direction` on the arena shell.
+Omit it to keep the original layout. For example, a play shell can use this fragment.
+
+```json
+{
+  "ui": { "theme": "arcade" },
+  "front": {
+    "stage": {
+      "composition": "champion",
+      "direction": { "style": "arcade", "focus": [0.29, 0.58] }
+    }
+  }
+}
+```
+
+The style sets the stage type and the Mana title menu cue. Adventure pairs serif type with a diamond,
+arcade pairs heavy type with a chevron and a colour bar, and terminal uses monospace and a prompt.
+Use the lower-case style names. Match the UI theme and shell colours for legible text.
+The arena keeps its native buttons.
+
+With no picture, the card keeps the subject in its original slot and paints a procedural ground.
+With a picture, set `focus` to the subject's coordinates measured from the top left as fractions of the image.
+In this example the car sits on the left, so the title and menu move right. A portrait viewport crops
+around the car and puts the name above and choices below it. The browser samples a 32 by 32 copy of
+the visible crop on load and resize. If canvas reads are blocked the reading area keeps a fixed shade.
+Check the longest translated title and menu at the intended text scale.
+
+Use the existing stage background path for supplied art. Only an agent with image generation available
+in this session should offer to paint new art. Keep the opposite half quiet and leave all words and controls
+to the game. On the machine running Mojulo, a design_game patch can set `/front/stage/background` to
+`{ "path": "/absolute/path/to/picture.png" }`. The recipe keeps the filed stash item and the export
+copies the picture. Reopening or playing the result needs no generator.
+
+### Transparent titles and language changes
+
+A stage can lay a transparent title over a picture or its own subject plates. The mark fits inside
+the title box. The text is still the accessible name, the loading label and the fallback.
+Use this fragment with the play shell. The stash IDs stand for already filed pictures.
+
+```json
+{
+  "ui": {
+    "theme": "adventure",
+    "languages": {
+      "en": { "gameTitle": "Ashen Vale" },
+      "fr": { "gameTitle": "Val de Cendre", "titleStart": "Jouer", "titleOptions": "Paramètres" },
+      "es": { "gameTitle": "Valle de Ceniza", "titleStart": "Jugar", "titleOptions": "Opciones" }
+    }
+  },
+  "front": {
+    "stage": {
+      "composition": "hero-pose",
+      "direction": { "style": "adventure" },
+      "titleArt": {
+        "locales": { "en": { "stash": "st_titles", "item": 1 }, "fr": { "stash": "st_titles", "item": 2 } },
+        "depth": "behind-subject",
+        "entrance": "impact",
+        "effect": "sheen"
+      }
+    }
+  }
+}
+```
+
+Use `front.stage.titleArt.locales` with an empty object for localized text alone. A design_game patch can
+set `/front/stage/titleArt/locales/fr` to `{ "path": "/absolute/path/to/fr.png" }` once titleArt and locales exist.
+A whole stage or titleArt patch can file several languages together. Export copies valid transparent PNG
+or WebP images up to 16 megapixels. Each failed asset produces a warning and leaves text available.
+When the session can generate images, give it the exact translated title, a wide transparent canvas and
+the first approved mark as a visual reference. Check the spelling and edges by eye. Never put menu
+items in that image. A session without generation can reuse any filed image or keep the text.
+
+The exact locale wins. A regional variant can share a base language image when its title matches.
+Spanish in the example uses live text. A missing gameTitle uses the manifest title.
+The title menu also reads titlePress, titleStart, titleNewGame, titleStartARun, titleNewRun, titleContinue,
+titleLevels, titleOptions and titleCredits from the active language table. Existing action bindings remain intact.
+The arena shell has no Mana language picker and uses the en slot.
+
+Depth follows the card unless set to front or behind-subject. A flattened background always stays behind
+the mark. Entrance accepts still, fade (default) or impact. Effect accepts none (default), sheen or glow.
+The sheen follows the image alpha. Reduced motion suppresses the entrance and sheen.
+
+### Loading and interface artwork
+
+Use `ui.art` on a gameworld or a play-shell game. The slot identifies a use. Each entry has
+a neutral `image`, translated `locales`, or both. The slot stays the same across translations.
+In this example the first painting also becomes the preview for the level whose ref is `bell`.
+
+```json
+{
+  "ui": {
+    "theme": "adventure",
+    "languages": {
+      "en": { "level.bell": "The Bell Crossing" },
+      "fr": { "level.bell": "Le pont de la cloche", "loading": "Chargement", "levels": "Chapitres" }
+    },
+    "art": {
+      "loading.bell": { "image": { "stash": "st_trip", "item": 1 }, "focus": [0.71, 0.34] },
+      "screen.result": { "image": { "stash": "st_trip", "item": 2 } },
+      "portrait.nera": { "image": { "stash": "st_trip", "item": 3 } },
+      "icon.sun": { "image": { "stash": "st_trip", "item": 4 } },
+      "image.letter": { "locales": { "fr": { "stash": "st_trip", "item": 5 } } }
+    }
+  }
+}
+```
+
+| Slot | How the game uses it |
+|---|---|
+| `loading` or `loading.<level ref>` | A painting under the live loader. A specific level wins. Without a matching picture the staged title keeps its own loading transition. |
+| `preview.<level ref>` | The level picker follows focus. Supply this for a different crop or let it share the level's painting. |
+| `screen.<screen id>` | A shaded background behind the named Mana screen. Examples include pause, options, result and gameover. |
+| `image.<label>` | The image component's named area. Use a stable label with localized words beside the picture. |
+| `portrait.<key>` | A portrait with `src: "art:nera"` uses `portrait.nera` even when its caption is hidden. A captioned portrait with no source can use its name. Existing explicit URLs take precedence. |
+| `icon.<id>` | A named Mana icon, including those in counters and inventory rows. Transparent artwork fits the original icon box. |
+
+For design_game, set `/ui/art` with the table above. Use `{ "path": "/absolute/path/to/bell.png" }`
+in place of a stash reference to file a local image. PNG, JPEG and WebP follow the existing picture intake.
+The export copies each referenced UI item once, reports failures under `ui_art.warnings`, and ships
+the adapter only when there is artwork. The player uses the exact locale, then the base language,
+then a shared picture, then native UI. The play shell owns its own screens. Separately hosted level
+HUDs need their own assets. For a standalone Mana view pass `art` to `manaUiPage` with the same slots
+and browser image addresses in place of stash items, or use `withArtwork(manaUi, art)`.
+
+Use existing or supplied assets on every host. Generate new ones only when the current agent has
+an image tool enabled. For loading art, keep the bottom third quiet and set focus as fractions from
+the upper left. For portraits and items, ask for a transparent cutout. Keep labels, progress, tips,
+player choices and counts in Mana. The runtime never calls an image model.
+
 ### Theme cards: a look is data
 
 A new look is a card, not code: one JSON file on the shelf (`control/lib/graph/playscape/ui/theme-cards/`), the way a

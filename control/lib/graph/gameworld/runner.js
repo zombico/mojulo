@@ -231,6 +231,7 @@ const composedAudits = (audits, C, composite) => (Array.isArray(composite) ? aud
 // front and its result as its briefing and its HUD are: mission-mana.js MISSION_LOOK)
 function shellUi(G) {
   const S = shellUiLook(G);
+  if (G.ui?.art && S.ui) S.ui.art = G.ui.art;
   // (and its menus' sound where the recorded library voices that set: the set its rail, its genre or its look asks for,
   // interface-look.js menuSoundSet; without the library its menus are as they were, silent)
   const set = S.ui ? menuSoundSet(G, S.ui.theme) : null;
