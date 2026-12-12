@@ -125,6 +125,7 @@ function closeCut(front, fringe, trim, controls) {
 export const ANIME_HAIR_MOVES = Object.freeze({
   ribbon: { note: 'gather the back into a bowed side tail', hair: { fastener: 'ribbon' } },
   clasp: { note: 'pin one temple back with paired slides', hair: { fastener: 'clasp' } },
+  'bandana-under': { note: 'tie the wrap beneath the falling fringe', hair: { fastener: 'bandana-under' } },
   bandana: { note: 'lift the bangs under a tied forehead wrap', hair: { fastener: 'bandana' } },
   hairband: { note: 'sweep both temples behind the ears under a fitted band', hair: { fastener: 'hairband' } },
   'crew-cut': { note: 'a close cap and high cropped hairline with clear temples',
@@ -514,7 +515,7 @@ function hairFormErrors(entry, at) {
     const v = entry[k]; if (v === undefined || v === null || v === false) continue;
     if (k === 'lift') { if (!fields(k, v, LIFT_KEYS, (f, x) => num(`lift.${f}`, x, 0, 0.5))) errs.push(`${at}.lift: { ${LIFT_KEYS.join(', ')} } (construction units off the skull, the head ≈ 2.2 tall), or false`); }
     else if (k === 'section') { if (!HAIR_SECTIONS.includes(v)) errs.push(`${at}.section: ${HAIR_SECTIONS.join(' | ')}`); }
-    else if (k === 'fastener') { if (!['ribbon', 'clasp', 'hairband', 'bandana'].includes(v)) errs.push(`${at}.fastener: ribbon, clasp, hairband, bandana or false`); }
+    else if (k === 'fastener') { if (!['ribbon', 'clasp', 'hairband', 'bandana', 'bandana-under'].includes(v)) errs.push(`${at}.fastener: ribbon, clasp, hairband, bandana, bandana-under or false`); }
     else if (k === 'fineLocks') { if (v !== true && v !== 'sparse') errs.push(`${at}.fineLocks: true, false or sparse`); }
     else if (k === 'ridge') num(k, v, 0, 2);
     else if (k === 'flute') num(k, v, 0, 1);

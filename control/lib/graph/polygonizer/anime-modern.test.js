@@ -623,7 +623,7 @@ describe('modern-anime', () => {
 
 describe('hair fasteners', () => {
   for (const [cast, look, cut] of [['male', 'lead', 'textured-crop'], ['female', 'heroine', 'bell-cut']]) {
-    it('bandana lifts the fringe on the ' + cut, () => {
+    it('bandana can sit above or beneath the fringe on the ' + cut, () => {
       const hero = character(cast, 'modern-anime', look);
       const draw = (hair, grade) => animeHead({ ...animeHeroEffective({ ...hero, hair }), preset: heroHeadPole(hero), grade });
       for (const grade of ['play', undefined]) {
@@ -632,6 +632,12 @@ describe('hair fasteners', () => {
         expect(head.parts[fringe].offsets).not.toEqual(loose.parts[fringe].offsets);
         expect(head.parts.bandanaWrap.group).toBe('Bandana');
         expect(head.parts.bandanaKnot).toBeDefined();
+        const under = draw([cut, 'bandana-under'], grade);
+        expect(under.parts.bandanaWrap.offsets).not.toEqual(head.parts.bandanaWrap.offsets);
+        expect(under.parts.bandanaKnot).toEqual(head.parts.bandanaKnot);
+        expect(under.parts[fringe].offsets).not.toEqual(head.parts[fringe].offsets);
+        expect(under.parts.face.offsets).toEqual(loose.parts.face.offsets);
+        expect(Object.values(auditLayered(compileLayered(under))).every(r => r.pass)).toBe(true);
         expect(head.parts.face.offsets).toEqual(loose.parts.face.offsets);
         expect(Object.values(auditLayered(compileLayered(head))).every(r => r.pass)).toBe(true);
       }

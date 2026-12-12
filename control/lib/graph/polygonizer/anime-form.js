@@ -65,7 +65,7 @@
  * and back ends kicked out), `spikes` (the short family's clumps as broad radiating spikes) and `sideTail` (the back gathered to a tie behind one ear, one round tail over the shoulder,
  * its clump `tail`). Nothing here is written into the recipe.
  */
-import { hairFasteners, bandanaHeight } from './anime-fasteners.js';
+import { hairFasteners, bandanaHeight, bandanaTuck } from './anime-fasteners.js';
 import * as dmath from '../../util/dmath.js';
 import { noseDial } from './anime-nose.js';
 import { lockSpine, lockB, spineFor, coilOffsets, coilSteps } from './hair-spine.js';
@@ -707,6 +707,8 @@ export function buildAnime(r, options = {}) {
   // the SHAPES (see shapePieces below): which studio clump groups a recipe takes over
   const SH = HF?.shapes ?? null, SH_GROUPS = { fringe: /^fringe-/, temple: /-temple-/, back: /^back-/, crown: /^crown-/ };
   const fastener = HF?.fastener;
+  const under = fastener === 'bandana-under';
+  const blendedWrap = under && HF?.hairline?.blend;
   const SH_REPLACED = (name) => !!SH?.replace && SH.replace.some((g) => SH_GROUPS[g]?.test(name));
   const capStart = parts.hair.length;
   // (the cap's grid: half each way on the play grade)
@@ -750,6 +752,9 @@ export function buildAnime(r, options = {}) {
       const lift = Math.max(0, .60 - tip[1]) * .89;
       control = add(control, [0, lift * .55, .035]);
       tip = add(tip, [tip[0] * .09, lift, .045]);
+    }
+    if (blendedWrap && name.startsWith('fringe-')) {
+      tip = add(tip, [0, .074 * blendedWrap, 0]);
     }
     // Pull the outside bangs and side panels together before fitting or skinning.
     if (fastener === 'clasp' || fastener === 'hairband') {
@@ -1279,19 +1284,29 @@ export function buildAnime(r, options = {}) {
   if (SPINE && (SPINE.wind?.R > 0 || curled)) windLocks(parts.hair, locks, SPINE_LINES, SPINE, FIT);
   // Compress the gathered locks against the skull under the cloth. Retain
   // some depth between the inner and outer sheets, even at full tension.
-  const wrapFit = fastener === 'bandana' ? FIT ?? hairFit(surface, f, h, HF) : null;
+  const wrapFit = under || fastener === 'bandana' ? FIT ?? hairFit(surface, f, h, HF) : null;
   if (wrapFit) {
     const hair = parts.hair;
-    for (let i = capEnd; i < hair.length; i += 3) {
+    // Move a blended fringe and the cap it grows out of together.
+    for (let i = blendedWrap ? capStart : capEnd; i < hair.length; i += 3) {
       const y = hair[i + 1];
       if (y < -.2 || y > 1) continue;
       const a = dmath.atan2(hair[i], .07 - hair[i + 2]);
       // Keep tension at the nape but release the panels beside the ear.
       const ear = clamp((.53 - Math.abs(dmath.cos(a))) / .25);
-      const pull = clamp((.34 - Math.abs(y - bandanaHeight(a))) / .21)
+      const pull = clamp((.34 - Math.abs(y - bandanaHeight(a, under))) / .21)
         * (1 - ear * clamp((.38 - y) / .21));
       if (pull) {
-        const p = wrapFit.drape(hair.slice(i, i + 3), .012, .88 * pull);
+        // Let the fringe fall across the cloth. Blend back into the gathered
+        // side panels at the temple so there is no hard boundary between locks.
+        const over = under ? bandanaTuck(a) : 0;
+        if (i < capEnd && !over) continue;
+        const p = i < capEnd || over === 1 ? hair.slice(i, i + 3)
+          : wrapFit.drape(hair.slice(i, i + 3), .012, .88 * pull * (1 - over));
+        if (over) {
+          p[0] += .056 * over * pull * dmath.sin(a);
+          p[2] -= .056 * over * pull * dmath.cos(a);
+        }
         hair[i] = p[0];
         hair[i + 2] = p[2];
       }

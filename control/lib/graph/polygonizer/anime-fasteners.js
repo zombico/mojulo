@@ -2,7 +2,10 @@
 import { sin, cos } from '../../util/dmath.js';
 
 // The cloth clears the eyebrows and slopes down toward the nape.
-export const bandanaHeight = a => .35 + .19*cos(a) + .022*sin(2*a);
+export const bandanaHeight = (a, under = false) => .35 + .19*cos(a) - (under ? .067*Math.max(0, cos(a)) : 0) + .022*sin(2*a);
+
+// The cloth and the hair use the same transition at the temples.
+export const bandanaTuck = a => Math.min(1, Math.max(0, 1.5*cos(a) + .35));
 
 export function hairFasteners(kind, cap, tie, pitch, wrapFit) {
   const pieces = {};
@@ -46,13 +49,15 @@ export function hairFasteners(kind, cap, tie, pitch, wrapFit) {
           return [p[0] + r*sin(a), p[1] + w*u, p[2] - r*cos(a)];
         });
     }
-  } else if (kind === 'bandana') {
+  } else if (wrapFit) {
+    const under = kind === 'bandana-under';
     const knot = 2.35;
     const seat = (a, u, v) => {
-      const y = bandanaHeight(a) + (.14 + .025*cos(a))*u;
+      const y = bandanaHeight(a, under) + (.14 + .025*cos(a))*u;
       // A shallow crease in the outward face separates the folded lower edge.
       const fold = v > .8 && u < -.35 ? .022 : 0;
-      const margin = .069 - .041*Math.max(0, cos(a)) + .054*v - fold;
+      const tuck = under ? bandanaTuck(a) : 0;
+      const margin = .069 - .041*Math.max(0, cos(a)) + .054*v - fold - tuck*(.024 + .015*v);
       return wrapFit.drape([2*sin(a), y, .07 - 2*cos(a)], margin, 1);
     };
     // Put both closed ends inside the knot, with a slight overlap.
