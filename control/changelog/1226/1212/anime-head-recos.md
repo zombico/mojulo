@@ -33,3 +33,5 @@ Refined the side profile of named noses and lips. Added four optional hair modif
 New Z-Fighter, Shonen High and Modern Anime cuts carry a rising fan, broken sweep and layered fall respectively. Stored cuts and explicit hair choices retain priority.
 
 - Added optional `hairline.split` and parted the signature fringes across all three registers. Rival cuts now allow one lock to cross an iris. Coverage checks still protect the other eye and face centre.
+
+- Separated fitted cuts from action hair. Only the Martial lead defaults to a complete carrot cut. Earlier signatures still replay on saved casts.

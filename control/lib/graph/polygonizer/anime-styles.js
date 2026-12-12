@@ -168,68 +168,6 @@ export function validateAnimeStyle(spec, label = 'animeStyle') {
   if (spec === undefined || spec === null) return [];
   return typeof spec === 'string' && ANIME_STYLES[spec] ? [] : [`${label}: one of ${ANIME_STYLE_NAMES.join(', ')} (a head cast, lit like every other, for any game; ${ANIME_STYLE_NAMES.map((n) => `${n}: ${ANIME_STYLES[n].note}`).join('; ')})`];
 }
-// Stamp each silhouette with its cut. Only the accent reach changes with
-// scale. Keep the fitted cap, eye clearance and ear guides independent.
-function signatureHair(word, look) {
-  const shapes = name => ANIME_HAIR_MOVES[name].hair.shapes;
-  const scale = { lead: 1, heroine: 0.84, rival: 0.92, stoic: 0.73 }[look];
-  const signature = { replace: [], scale };
-  if (word === 'z-fighter') {
-    // Spread the lead's fan across the crown. Gather it high on the long cut
-    // and slope it back on the close crop.
-    const fan = structuredClone(shapes('flare-crown').carrots);
-    if (look === 'heroine') for (const lock of fan) {
-      lock.at = [180 + (lock.at[0] - 180) * 0.46, 61];
-      lock.dir = [lock.dir[0] * 0.7, lock.dir[1] + 0.36, 0.78];
-    }
-    if (look === 'stoic') for (const lock of fan) lock.dir[2] += 0.76;
-    if (look === 'heroine') {
-      fan[0].at = [186, 78];
-      fan[0].dir = [0.17, 0.98, 0.62];
-      fan[0].length = 1.04;
-      fan[1].dir = [-0.86, 0.57, 0.63];
-    }
-    signature.carrots = fan;
-    signature.peppers = [
-      { at: [245, 78], dir: [-0.38, 0.86, 0.62], length: 0.71, width: 0.28, bend: 0.12 },
-      { at: [112, 61], dir: [0.85, 0.45, 0.68], length: 0.75, width: 0.29, bend: 0.14 },
-      { at: [225, 42], dir: [-0.69, 0.04, 0.86], length: 0.69, width: 0.26, bend: 0.15 },
-    ];
-  } else if (word === 'shonen-high') {
-    // Uneven steps under a long hook. Mirror the flow at the rival's part.
-    const hooks = structuredClone(shapes('razor-sweep').peppers);
-    hooks.splice(3, 1);
-    hooks[0].length = look === 'stoic' ? 0.99 : 1.12;
-    hooks[1].dir[1] = -0.34;
-    hooks[2].length = 0.67;
-    signature.peppers = hooks;
-    signature.bananas = [
-      { at: [24, 62], dir: [-1, -0.35, -0.25], length: 1.32, width: 0.34, bend: 0.37 },
-      { at: [75, 47], dir: [0.82, -0.69, 0.3], length: 0.59, width: 0.2, bend: 0.27 },
-    ];
-    if (look === 'rival') for (const lock of [...hooks, ...signature.bananas]) {
-      lock.at[0] = 360 - lock.at[0];
-      lock.dir[0] *= -1;
-    }
-  } else {
-    // A rolled crown leads into two face-framing arcs and a layered nape.
-    signature.bananas = structuredClone(shapes('comma-wave').bananas.slice(0, 2));
-    signature.peels = [-1, 1].map(side => ({
-      at: [side * 63, 38], dir: [side * 0.36, -1, -0.08], length: side < 0 ? 1.42 : 1.24,
-      width: 0.2, bend: 0.44, flat: 0.27, cup: 0.42,
-    }));
-    const length = { lead: 1.05, heroine: 1.88, rival: 1.28, stoic: 0.93 }[look];
-    const fall = { ...shapes('ribbon-fall').layers[0], length, bend: 0.22, lift: 0.14, droop: 1.38, vary: 0.12, blunt: 0.05 };
-    // A shorter central hem leaves the longer side pieces clear of the neck.
-    signature.layers = [
-      { ...fall, az: [84, 144], count: 3 },
-      { ...fall, az: [144, 216], count: 3, length: length * 0.59 },
-      { ...fall, az: [216, 276], count: 3, length: length * 0.95 },
-    ];
-  }
-  return signature;
-}
-
 /** The stamp the door stores beside the word: each design base's face, sculpt and tune resolved, and its bands */
 export function resolveAnimeStyle(word) {
   const S = ANIME_STYLES[word]; if (!S) throw new Error(validateAnimeStyle(word)[0]);
@@ -288,7 +226,16 @@ export function resolveAnimeStyle(word) {
         : { tx: 0.045, ty: -0.075 + 0.04 * side, tz: 0.065, cx: 0.035 };
     }
   }
-  if (cuts) for (const [look, cut] of Object.entries(cuts)) cut.signature = signatureHair(word, look);
+  // One complete action cut. Keep the fitted short cut available for shapes:false.
+  if (word === 'z-fighter') {
+    cuts.lead.action = structuredClone(ANIME_HAIR_MOVES.broku.hair);
+    cuts.lead.action.shapes.scale = 0.85;
+    // Keep the lateral spike within the portrait and the nape above the chin.
+    for (const spike of cuts.lead.action.shapes.carrots) {
+      if (spike.dir[0] === -1) Object.assign(spike, { length: 1.03, dir: [-1, 0.32, 0.4] });
+      if (spike.dir[1] === -1) spike.length = 0.32;
+    }
+  }
   return { word, ...(bodyFit ? { bodyFit, cuts } : {}), male: pole(S.male), female: pole(S.female), ...(noses ? { noses, ...(brows ? { brows, gaze: true } : {}), mouths: { heroine: 'petal', lead: 'confident', rival: 'knowing', stoic: 'firm' } } : {}) };
 }
 /** a hero's style layer for its design base (`pole`): { face, sculpt, tune, bands, word } from its stamp, or null */

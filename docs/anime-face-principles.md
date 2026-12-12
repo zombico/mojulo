@@ -214,17 +214,15 @@ Use `hair: ['flare-crown', { shapes: { scale: 0.85 } }]` for a smaller version. 
 
 For custom additions use `fineLocks: true` with `shapes: { replace: [], ... }`. The empty list retains fitted locks and their lighting. A replacement list still transfers the named regions to the shape builder. Choose one modifier at a time for a predictable silhouette. An explicit hair family continues to override the look's cut.
 
-### Signature silhouettes
+### Choosing a hair construction
 
-New style records store a `signature` on each matching lead, heroine, rival and stoic cut. The fitted fringe, temple guides and hair lighting remain active. These accents use the same shape recipes as the optional hair words.
+New Shōnen and Fantasy casts use the fitted cut for each look. Martial uses the same rule except for its lead, whose compact action cut takes over the fringe, temples, back and crown together. Its cap and sideburns still follow the head. No new style supplies a signature overlay.
 
-| Style | Outline | Accent pieces | Extra play triangles |
-| --- | --- | ---: | ---: |
-| `z-fighter` | Rising fan of broad spikes, gathered high on the heroine and leaning back on the stoic | 6 carrots and 3 peppers | 432 |
-| `shonen-high` | Uneven lateral sweep, reversed for the rival | 6 peppers and 2 bananas | 384 |
-| `modern-anime` | Rolled crown, curved temple locks and a shorter central hem | 2 bananas and 11 peels | 624 |
+- Use `{ animeStyle: 'z-fighter', look: 'lead', hair: { shapes: false } }` to select the fitted short cut with its part and lock guides.
+- Use `hair: 'broku'` to choose the full-size carrot cut explicitly on any register.
+- Use `hair: 'bob'` or another family to replace the look’s hairstyle.
 
-For example, use `{ head: 'anime', animeStyle: 'shonen-high', look: 'rival' }` for the reversed sweep. Set `hair: { shapes: false }` for the fitted base alone. An authored shapes recipe or a named vegetable modifier replaces the signature. An explicit family such as `hair: 'bob'` bypasses the style cut. Earlier records without a signature keep their saved geometry until the style is reapplied.
+The four accent modifiers above remain explicit tools for hand-built combinations. Saved records carrying a legacy signature replay their original geometry. Reapply the style to adopt the new defaults.
 
 ### Parting the fringe
 

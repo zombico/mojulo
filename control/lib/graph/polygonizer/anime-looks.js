@@ -209,8 +209,10 @@ export function composeAnime(hero, defaultStyle, { hairBase = null } = {}) {
   if (hairBase && cut && L.hair?.style === cut.family && own !== 'none' && !L.hair.shapes) {
     const override = resolveAnimeHair(own);
     if (!override.style) {
-      base.push(cut.layer);
-      // A supplied shape recipe, including shapes:false, owns the silhouette.
+      // Choose one construction. Only explicit accents request the fitted guides.
+      if (cut.action && override.shapes === undefined) base.push(cut.action);
+      else if (!override.shapes || override.shapes.replace?.length === 0 || cut.signature) base.push(cut.layer);
+      // Legacy stamps alone carried additive signatures. Replay saved drawings.
       if (cut.signature && override.shapes === undefined) base.push({ shapes: cut.signature });
     }
   }
