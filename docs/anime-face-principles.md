@@ -51,6 +51,10 @@ underlying skull so the look, eye opening and contour controls can be compared d
   the same radius as a centred one. Classic lenses keep their existing sizing.
 - With `painterly: true`, the `modern-soft` finish traces the upper lid to shade both the white and iris.\n  The lower crescent follows the gaze, the pupil fades toward the iris colour and the two glints differ in size. Setting
   `sculpt.catchlight` to zero suppresses both glints. The painted atlas and full mesh rig are separate paths.
+- Painted `modern-soft` heads with a soft, front-facing key also use shaped cheek and jaw steps, a nose shadow
+  located from the tip and an approximate fringe shadow projected from the rest locks. The boundaries are baked
+  when lighting is resolved. Rebuild the lit pieces for a different key. The source mesh is unchanged, though
+  splitting triangles along these boundaries adds shaded pieces.
 - A full modern mesh rig exposes seven additional weight vectors in `rig.meta.words`: `suspicious`, `shocked`,
   `focused`, `delighted`, `vulnerable`, `contempt` and `exhausted`. Apply them in the rig's target order.
   These are combinations of existing morphs, separate from the basic four-channel recipe expression names.

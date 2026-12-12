@@ -606,6 +606,58 @@ function mixLinear(a, b, k) {
   return rgbToHex(A.map((x, i) => 255 * srgbC(linC(x / 255) + (linC(B[i] / 255) - linC(x / 255)) * k)));
 }
 const tintMean = (hex, tt) => { const m = [0, 1, 2].map((c) => (tt[0][c] + tt[1][c] + tt[2][c]) / 3), c = hexToRgb(hex); return rgbToHex(c.map((x, k) => Math.max(0, Math.min(255, x * m[k])))); };
+// Paint-mode cel boundaries in fractions of rest head height. Positive
+// distance is lit. Feed them through the same splitter as the normal ramp.
+function paintedFaceLight(rest, key) {
+  const frame = bandFrame(rest, 'Skin');
+  if (!frame || key[1] <= 0) return null;
+  const { H, axis, top } = frame;
+  const lateral = clamp01(Math.abs(key[0]) * 2), overhead = clamp01(key[2] * 2);
+  const side = key[0] < 0 ? -1 : 1;
+  // Project just the lower silhouette of the front locks. A bounded
+  // stand-off keeps a grazing key from sweeping the fringe over the eyes.
+  const bins = 256, fringe = new Float64Array(bins).fill(Infinity);
+  const column = (p) => ((p[0] - axis[0]) / H - 0.048 * key[0] + 0.5) * bins;
+  const level = (p) => 1 + (p[2] - top) / H;
+  let tip = null;
+  rest.faces.forEach((tri, fi) => {
+    const part = partOf(rest, fi);
+    if (part === 'face') for (const vi of tri) {
+      const p = rest.vertices[vi];
+      if (level(p) > 0.2 && level(p) < 0.37 && (!tip || p[1] > tip[1])) tip = p;
+    }
+    if (!overhead || !HIGHLIGHT_PARTS_RE.fringe.test(part)) return;
+    for (let j = 0; j < 3; j++) {
+      const a = rest.vertices[tri[j]], b = rest.vertices[tri[(j + 1) % 3]];
+      const x0 = column(a), x1 = column(b), z0 = level(a), z1 = level(b);
+      const end = Math.min(bins, Math.max(x0, x1));
+      for (let i = Math.max(0, Math.ceil(Math.min(x0, x1))); i < end; i++) {
+        fringe[i] = Math.min(fringe[i], z0 + (z1 - z0) * (i - x0) / (x1 - x0));
+      }
+    }
+  });
+  const tipZ = tip ? level(tip) : 0.29;
+  const cache = new Map();
+  return (vi) => {
+    if (cache.has(vi)) return cache.get(vi);
+    const p = rest.vertices[vi], x = (p[0] - axis[0]) / H * side, z = level(p);
+    const edge = fringe[Math.round((0.5 + (p[0] - axis[0]) / H) * bins)] ?? Infinity;
+    const bang = Math.max(edge - 0.055 * key[2] - z, 0.415 - z);
+    // Keep the temple step outside the painted eye, then bend inward
+    // below the socket. Let the key-facing jaw keep its base tone.
+    const socket = clamp01((z - 0.335) / 0.066);
+    const cheek = 0.36 - 0.145 * lateral + x + 1.45 * (z - 0.325) ** 2
+      + 0.065 * socket * socket * (3 - 2 * socket);
+    const jaw = z - (0.025 + 2.45 * x * x - 0.25 * x * lateral) * overhead + 0.02 * (1 - overhead);
+    const dy = z - tipZ + 0.015;
+    const nose = Math.max(0.015 * (1 - lateral) - 0.011 - dy,
+      Math.abs(x + 0.015 * lateral) + 0.48 * Math.max(0, dy) + 0.008 - 0.026 * lateral);
+    const distance = Math.max(0.18 - (p[1] - axis[1]) / H, Math.min(bang, cheek, jaw, nose));
+    cache.set(vi, distance);
+    return distance;
+  };
+}
+
 export function characterLitPieces(mesh, { light = ANIME_CHARACTER_LIGHT, normals = null, palette = null, dz = 0, rest = mesh, neckShade = wearsAnimeFace(null, mesh), hairTop = wearsAnimeFace(null, mesh), glows = null, tint = null } = {}) {
   const N = normals || layeredShadingNormals(mesh);
   const pal = palette && typeof palette === 'object' ? palette : {};
@@ -615,6 +667,8 @@ export function characterLitPieces(mesh, { light = ANIME_CHARACTER_LIGHT, normal
   // width in N·L about its threshold instead of on one line: the band's two edges are cut as the highlight's line is
   // (conforming), and its pieces carry their corners' colours graded from the shade to the base by N·L (`soft`)
   const SOFT = Number.isFinite(light.soft) && light.soft > 0 ? light.soft : 0;
+  const faceLight = rest.parts?.face?.softContour && rest.parts.face.paint && SOFT && !unlit.has('Skin')
+    ? paintedFaceLight(rest, Lv) : null;
   const neckInShade = !!neckShade, top = hairTop ? HAIR_TOP_PLANES : 0;   // THE NECK OCCLUSION RULE, THE HAIR'S TOP PLANES (see above)
   // the jaw line on the structured core's neck (rest positions): the neck's axis, the chin (the face shell's lowest
   // point in front of it), each neck corner's height over the line
@@ -770,6 +824,9 @@ export function characterLitPieces(mesh, { light = ANIME_CHARACTER_LIGHT, normal
     const topLift = top && g === 'Hair', d0 = N[fi].map((c) => (topLift && c[2] > 0 ? dot(c, Lv) + top * c[2] : dot(c, Lv)));
     // the structured neck: in the jaw's shadow above its line, by N·L under it
     const St = ST.get(g), soft = SOFT && !HI.has(g) && !St && !jawNeck ? SOFT : 0;
+    if (faceLight && g === 'Skin' && partName === 'face') {
+      for (let j = 0; j < 3; j++) d0[j] = Math.min(d0[j], t + 22 * faceLight(tri[j]));
+    }
     const d = jawNeck ? d0.map((x, j) => Math.min(x, t + NECK_JAW_SHADOW.k * jaw(tri[j]))) : d0; const lit = d.map((x) => x > t - soft / 2);
     // the soft band's upper edge rides the highlight's machinery as a `gloss` line at the band's top: below it the band, above it the base
     const H = soft ? { R: { kind: 'gloss', threshold: t + soft / 2 } } : HI.get(g); let hi = H && lit.some(Boolean) && !(H.parts && !H.parts.test(partName)) ? H : null, colour = null;

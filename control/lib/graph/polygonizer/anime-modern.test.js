@@ -105,6 +105,33 @@ describe('modern-anime', () => {
     }
   });
 
+  it('moves painted shadows with the key and omits the fringe shadow on bare heads', () => {
+    const hero = character('female', 'modern-anime', 'heroine');
+    const light = resolveCharacterLight({ hero: { ...hero, painterly: true } });
+    const build = (options) => {
+      const recipe = animeHead({ ...animeHeroEffective(hero), preset: heroHeadPole(hero), paint: true, ...options });
+      const mesh = compileLayered(recipe);
+      // Flat, forward normals isolate the authored boundaries from ordinary N·L.
+      const normals = mesh.faces.map((tri) => tri.map(() => [0, 1, 0]));
+      return (side, soft = light.soft) => characterLitPieces(mesh, {
+        normals, palette: recipe.palette,
+        light: { ...light, soft, toLight: [side * 0.45, 0.72, 0.53], shade: { Skin: '#ab7755' } },
+      }).filter((c) => c.part === 'face' && c.fill === '#ab7755').flatMap((c) => c.refs.map((r) => r.p));
+    };
+    const forehead = ([x, y, z]) => Math.abs(x) < 0.045 && y > 0.06 && z > 0.07;
+    const shade = build({});
+    for (const side of [-1, 1]) {
+      const points = shade(side);
+      expect(points.some(forehead)).toBe(true);
+      expect(points.some(([, y, z]) => z < -0.034 && y > 0.055)).toBe(true);
+      const nose = points.filter(([x, y, z]) => Math.abs(x) < 0.012 && y > 0.08 && z > 0.013 && z < 0.035);
+      const cheek = points.filter(([x, y, z]) => Math.abs(x) > 0.04 && y > 0.05 && z > 0.015 && z < 0.045);
+      for (const region of [nose, cheek]) expect(region.reduce((sum, [x]) => sum + side * x, 0)).toBeLessThan(0);
+    }
+    expect(shade(1, 0)).toHaveLength(0);
+    expect(build({ hair: 'none' })(1).some(forehead)).toBe(false);
+  }, 60000);
+
   // Measure the actual painted aperture on both sides. Each vertical cut
   // intersects triangles of the eye white, including the part behind the iris.
   for (const [cast, previous, leaf] of [['female', 'petal', 'leaf'], ['male', 'hooded', 'leaf-hooded']]) {
