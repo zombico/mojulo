@@ -371,6 +371,33 @@ describe('the handoff as an Unreal project', () => {
     await expect(resolveHandoff(sk, { leaves: 0 })).rejects.toThrow(/leaves/);
   }, 240_000);
 
+  it('copies: \'list\' carries a set\'s copies beside the GLB, a row a copy, and the GLB one node a set', async () => {
+    const sk = { ref: 'sk_forest', title: 'forest', manifest: { kind: 'geocube', cube: 'valley-morning', show: 'path', seed: 1, biocube: 'forest' } };
+    const nodes = await resolveHandoff(sk), list = await resolveHandoff(sk, { copies: 'list' });
+    const scattered = (h) => glbJson(h.exported.bytes).nodes.filter((n) => /^form:(stones|flora):/.test(n.name ?? ''));
+    const sets = nodes.instances.filter((x) => /^form:(stones|flora):/.test(x.name) && x.transforms.length > 1);
+    expect(sets.length).toBeGreaterThan(0);
+    expect(list.listed).toEqual(sets.map((x) => x.name));
+    // (the GLB: a node a copy as it was; listed, each set's first copy alone)
+    const all = nodes.instances.filter((x) => /^form:(stones|flora):/.test(x.name));
+    expect(scattered(nodes).length).toBe(all.reduce((a, x) => a + x.transforms.length, 0));
+    expect(scattered(list).map((n) => n.name)).toEqual(all.map((x) => `${x.name}:0`));
+    // (the pack: copies.bin, every copy's place, rotation and scale in the order the record names)
+    const files = handoffUnrealFiles(list, { look: 'engine' }), bin = fileOf(files, 'mojulo/copies.bin').data;
+    const rec = JSON.parse(fileOf(files, 'mojulo/handoff.json').data).copies;
+    expect(rec).toMatchObject({ file: 'copies.bin', stride: 10 });
+    expect(rec.sets.map((s) => [s.name, s.n])).toEqual(sets.map((x) => [x.name, x.transforms.length]));
+    expect(bin.length).toBe(sets.reduce((a, x) => a + x.transforms.length, 0) * 10 * 4);
+    const last = rec.sets.at(-1), t = sets.at(-1).transforms.at(-1), row = Array.from({ length: 10 }, (_, k) => bin.readFloatLE(((last.at + last.n - 1) * 10 + k) * 4));
+    expect(last.at + last.n).toBe(bin.length / 40);
+    [...t.translation, ...(t.rotation ?? [0, 0, 0, 1]), ...(t.scale ?? [1, 1, 1])].forEach((v, k) => expect(row[k]).toBeCloseTo(v, 3));
+    // (unlisted: no list in the pack, no record of one)
+    const plain = handoffUnrealFiles(nodes, { look: 'engine' });
+    expect(fileOf(plain, 'mojulo/copies.bin')).toBeUndefined();
+    expect(JSON.parse(fileOf(plain, 'mojulo/handoff.json').data).copies).toBeUndefined();
+    await expect(resolveHandoff(sk, { copies: 'some' })).rejects.toThrow(/copies/);
+  }, 240_000);
+
   it('a trail\'s colour is the same at every hour: the hour\'s light is the engine\'s to cast, not the ground\'s to wear', async () => {
     const at = async (hour) => (await resolveHandoff({ ref: 'sk_forest', title: 'forest', manifest: { kind: 'geocube', cube: 'valley-morning', show: 'path', seed: 1, biocube: 'forest', ...(hour === null ? {} : { hour }) } })).payload.form.land.layers;
     const own = await at(null), night = await at(23);

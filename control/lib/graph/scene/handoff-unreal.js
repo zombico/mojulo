@@ -46,7 +46,7 @@
  */
 import path from 'node:path';
 import { fieldFiles } from './land-field.js';
-import { dataUrlBytes, fileKey, heightMaterials, terrainLayers, seaOf, handoffJson, sortedFiles, packSource, writePack } from './handoff-common.js';
+import { dataUrlBytes, fileKey, heightMaterials, terrainLayers, seaOf, handoffJson, sortedFiles, packSource, writePack, copyList } from './handoff-common.js';
 
 export const HANDOFF_UNREAL_VERSION = 'handoff-unreal/0';
 /** The project file a pack carries (written once and kept). */
@@ -157,9 +157,11 @@ export function handoffUnrealFiles(h, { title = null, look = 'page' } = {}) {
   // the land as a field (resolveHandoff's `land: 'field'`, scene/land-field.js): its heights, its solved colours and each
   // ground's weights and tile as images under mojulo/field/, laid by handoff_land.py on a Landscape as a patch of its own
   const Fd = h.field ? fieldFiles(h.field, 'field') : null;
+  const Cp = copyList(h, 'copies.bin');
   return [
     { file: at('level.glb'), data: Buffer.from(h.exported.bytes) },
-    { file: at('handoff.json'), data: handoffJson(h, HANDOFF_UNREAL_VERSION, { head: { title: title ?? h.level?.title ?? null, paths: HANDOFF_UNREAL_PATHS, ...(engine ? { look } : {}) }, materials, terrain, sea, field: Fd?.field ?? null }) },
+    { file: at('handoff.json'), data: handoffJson(h, HANDOFF_UNREAL_VERSION, { head: { title: title ?? h.level?.title ?? null, paths: HANDOFF_UNREAL_PATHS, ...(engine ? { look } : {}) }, materials, terrain, sea, field: Fd?.field ?? null, copies: Cp?.record ?? null }) },
+    ...(Cp ? [{ file: at('copies.bin'), data: Cp.data }] : []),
     ...sortedFiles(tex, at),
     ...[...(T?.files ?? []), ...(S ? [{ file: 'terrain/sea_depth.png', data: S.depth }] : []), ...(Fd?.files ?? [])].map((f) => ({ file: at(f.file), data: f.data })),
     { file: at('white.hdr'), data: whiteHdr() },

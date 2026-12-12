@@ -947,6 +947,43 @@ def collision(new, M):
 INSTANCES = os.environ.get('MOJULO_INSTANCES', '1') != '0'
 
 
+COPY_BATCH = 50000
+# (a quarter turn about x: a handoff's mesh is y-up in its own space, as glTF's)
+COPY_STAND = (math.sqrt(0.5), 0.0, 0.0, math.sqrt(0.5))
+
+
+def copy_place(row):
+    """A copy's place (mojulo's frame: translation, rotation quaternion, scale) as Unreal's transform of the set's mesh:
+    x, -y, z in cm; the rotation mirrored with the frame (-x, y, -z, w) and then the mesh stood (COPY_STAND); the scale
+    its y and z changed over. Measured against Interchange's own import of every copy of a forest path's sets in 5.8.2:
+    places to 0.0005 cm, turns to 7e-6, scales exact."""
+    x, y, z, qx, qy, qz, qw, sx, sy, sz = row
+    ax, ay, az, aw = -qx, qy, -qz, qw
+    bx, by, bz, bw = COPY_STAND
+    q = unreal.Quat(aw * bx + ax * bw + ay * bz - az * by, aw * by - ax * bz + ay * bw + az * bx, aw * bz + ax * by - ay * bx + az * bw, aw * bw - ax * bx - ay * by - az * bz)
+    t = unreal.Transform()
+    t.translation = unreal.Vector(x * CM, -y * CM, z * CM)
+    t.rotation = q
+    t.scale3d = unreal.Vector(sx, sz, sy)
+    return t
+
+
+def copy_list():
+    """The handoff's copies as a list (`copies`: copies.bin, a row a copy): { the label of a set's one node: [its
+    copies' transforms] }. No list: {}."""
+    C = H.get('copies')
+    if not isinstance(C, dict) or not C.get('sets'):
+        return {}
+    stride = int(C.get('stride', 10))
+    with open(rel(C['file']), 'rb') as f:
+        raw = f.read()
+    out = {}
+    for S in C['sets']:
+        at, n = int(S['at']), int(S['n'])
+        out[clean(S['name'] + ':0')] = [copy_place(struct.unpack_from('<10f', raw, (at + i) * stride * 4)) for i in range(n)]
+    return out
+
+
 def instance_sets(new):
     """THE INSTANCE SETS AS INSTANCES: the handoff's stones and plants (`instanced`: a mesh and a node a copy) come in
     as an actor a copy, thousands of them. Each set's copies become the instances of ONE component (a hierarchical
@@ -958,6 +995,7 @@ def instance_sets(new):
     if not INSTANCES or not prefixes:
         return new, stats
     groups, order = {}, []
+    listed = copy_list()
     for a in new:
         if not isinstance(a, unreal.StaticMeshActor) or not a.get_actor_label().startswith(prefixes):
             continue
@@ -967,9 +1005,12 @@ def instance_sets(new):
             continue
         k = mesh.get_path_name()
         if k not in groups:
-            groups[k] = (mesh, [])
+            groups[k] = (mesh, [], [])
             order.append(k)
         groups[k][1].append(a)
+        # (a listed set: its one node's actor names the mesh, the list places every copy)
+        if a.get_actor_label() in listed:
+            groups[k][2].extend(listed[a.get_actor_label()])
     if not groups:
         return new, stats
     eas = sub(unreal.EditorActorSubsystem)
@@ -979,8 +1020,9 @@ def instance_sets(new):
     bfl = unreal.SubobjectDataBlueprintFunctionLibrary
     gone = set()
     for k in order:
-        mesh, copies = groups[k]
-        if len(copies) < 2:
+        mesh, copies, places = groups[k]
+        places = places or [a.get_actor_transform() for a in copies]
+        if len(places) < 2:
             stats['kept'] += len(copies)
             continue
         try:
@@ -997,9 +1039,10 @@ def instance_sets(new):
             comp.set_collision_profile_name('NoCollision')
             first = copies[0].static_mesh_component
             comp.set_editor_property('cast_shadow', bool(first.get_editor_property('cast_shadow')))
-            comp.add_instances([a.get_actor_transform() for a in copies], False, True)
-            if comp.get_instance_count() != len(copies):
-                raise RuntimeError('%d instances of %d copies' % (comp.get_instance_count(), len(copies)))
+            for i in range(0, len(places), COPY_BATCH):
+                comp.add_instances(places[i:i + COPY_BATCH], False, True)
+            if comp.get_instance_count() != len(places):
+                raise RuntimeError('%d instances of %d copies' % (comp.get_instance_count(), len(places)))
         except Exception as e:  # noqa: BLE001 - a set this Unreal will not instance stays an actor a copy
             warn('instances', mesh.get_name(), e)
             stats['kept'] += len(copies)
@@ -1008,7 +1051,7 @@ def instance_sets(new):
             gone.add(a)
             eas.destroy_actor(a)
         stats['sets'] += 1
-        stats['instances'] += len(copies)
+        stats['instances'] += len(places)
     if not stats['sets']:
         eas.destroy_actor(host)
         return new, stats

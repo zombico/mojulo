@@ -115,6 +115,13 @@
   copy an actor. A forest path: 12 actors where there were 4,573, the picture the same. The GLB still carries a node a
   copy, so the import itself is no faster: a set's copies as a list an importer instances directly is what a city of
   a million stones waits on.
+- **A set's copies as a list.** `resolveHandoff(…, { copies: 'list' })` leaves each stone and plant set one GLB node
+  (its first copy, which names the mesh) and hands every copy's place, turn and scale to the adapter; the Unreal pack
+  writes them as `copies.bin` (a row a copy, mojulo's frame) with a record in `handoff.json`, and the importer
+  instances each set straight from its rows. The conversion to Unreal's transform is measured against Interchange's
+  own import of every copy of a forest path: the instances from the list and from the nodes are the same to rounding.
+  The forest's import went from 161 s to 116 s. The default is still a node a copy, and the export tools do not offer
+  the option yet. Not tried on a city.
 - **Tried, not in the pack: plants by PCG, through the editor's own MCP server** (Unreal 5.8.2, the valley-morning
   path's field). With `ModelContextProtocol`, `AllToolsets` and `PCG` enabled in the project, the full editor run
   offscreen with `-ModelContextProtocolStartServer` serves its tools over HTTP on this machine, and a client outside

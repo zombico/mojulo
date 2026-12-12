@@ -582,6 +582,12 @@ export function floraInstances(F, { leaves = 1 } = {}) {
 export const HANDOFF_CLOUDS = 'isekai:cloud';
 /** The most an engine's crown is thickened by (`leaves`: a trial, each clump standing that many times). */
 export const HANDOFF_LEAVES_MOST = 12;
+/** How an instance set's copies leave: a GLB node a copy, or a list beside the GLB (the adapter's to write). */
+export const HANDOFF_COPIES = Object.freeze(['nodes', 'list']);
+/** The sets whose copies a list carries (the scattered ones: the stones, the plants). */
+export const HANDOFF_LISTED = Object.freeze(['form:stones:', 'form:flora:']);
+/** Is this instance set one a list carries (a listed name, more than one copy)? */
+export const listedSet = (x) => HANDOFF_LISTED.some((p) => String(x?.name).startsWith(p)) && x.transforms?.length > 1;
 
 /** A field's grass (`land: 'field'` on a green land): ONE TUFT, a metre tall at scale one, standing where the grass is
  *  thickest, for an engine to scatter by the field's grass map (the page grows its blades in a shader, which no engine
@@ -610,7 +616,8 @@ export function grassTuft(field, base) {
   return [{ name: GRASS_TUFT, positions: Float32Array.from(pos.map(r5)), normals: Float32Array.from(nrm.map(r5)), colors: Float32Array.from(col), color: base.map((v) => r5(Math.min(1, v))), roughness: 0.8,
     transforms: [{ translation: [r5(field.x0 + i * field.dx), r5(field.y0 + j * field.dx), r5(field.z0 + (field.heights[best] / 65535) * (field.z1 - field.z0))], rotation: [0, 0, 0, 1], scale: [1, 1, 1] }] }];
 }
-export async function resolveHandoff(sketch, { what = 'level', land: landAs = 'mesh', clouds = true, leaves = 1 } = {}) {
+export async function resolveHandoff(sketch, { what = 'level', land: landAs = 'mesh', clouds = true, leaves = 1, copies = 'nodes' } = {}) {
+  if (!HANDOFF_COPIES.includes(copies)) throw new Error(`handoff: copies is ${HANDOFF_COPIES.join(' | ')} (got '${copies}')`);
   if (!(Number.isInteger(leaves) && leaves >= 1 && leaves <= HANDOFF_LEAVES_MOST)) throw new Error(`handoff: leaves is a whole multiple of a crown's clumps, 1 to ${HANDOFF_LEAVES_MOST} (got '${leaves}')`);
   if (!HANDOFF_WHATS.includes(what)) throw new Error(`handoff: what is ${HANDOFF_WHATS.join(' | ')} (got '${what}')`);
   if (!HANDOFF_LANDS.includes(landAs)) throw new Error(`handoff: land is ${HANDOFF_LANDS.join(' | ')} (got '${landAs}')`);
@@ -641,7 +648,11 @@ export async function resolveHandoff(sketch, { what = 'level', land: landAs = 'm
   const level = what === 'level' ? levelRecord(await levelSketch(sketch), handed) : null;
   // (the cast: a rigged body leaves as its figure, skinned, with every clip it plays; a primitive one as its mesh)
   const bodies = entityBodies(handed);
-  const exported = facesToGlb(handed, { generator: `mojulo handoff ${sketch?.ref ?? ''}`.trim(), lit: true, handoff: true, instances, materials,
+  // (`copies: 'list'`: an instance set's GLB carries its template and its FIRST copy's node only; every copy's place is
+  // in `instances` for an adapter to write as a list its importer instances from (a city's stones are a million nodes
+  // no importer should make). 'nodes', as it was: a node a copy)
+  const listed = copies === 'list';
+  const exported = facesToGlb(handed, { generator: `mojulo handoff ${sketch?.ref ?? ''}`.trim(), lit: true, handoff: true, instances: listed ? instances.map((x) => (listedSet(x) ? { ...x, transforms: x.transforms.slice(0, 1) } : x)) : instances, materials,
     clips: '_all', skinned: true, bodies,
     ...(level ? { sceneExtras: { 'moj:handoff': level } } : {}) });
   if (!exported) throw new Error(`handoff: '${sketch?.ref ?? sketch?.title ?? '?'}' has nothing to hand off`);
@@ -663,5 +674,5 @@ export async function resolveHandoff(sketch, { what = 'level', land: landAs = 'm
   const stands = figureStands(handed);
   // (the room's lamps by their GLB node names, scene-gltf.js addLightNode's `light:<name>`: their intensity is the solve's,
   // in a renderer's units, where a kind's own lights are glTF's candela; an adapter lights these by the list, not by name)
-  return { kind, payload, exported, instances, materials, level, ledger, stands, lamps: lamps.map((l) => `light:${l.name}`), ...(field ? { field } : {}) };
+  return { kind, payload, exported, instances, materials, level, ledger, stands, lamps: lamps.map((l) => `light:${l.name}`), ...(field ? { field } : {}), ...(listed ? { copies, listed: instances.filter(listedSet).map((x) => x.name) } : {}) };
 }
