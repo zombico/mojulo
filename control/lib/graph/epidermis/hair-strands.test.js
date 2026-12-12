@@ -2,7 +2,7 @@
 // laws 7): the page is the same page every time, filled at the root and open between its strands toward the tip; each
 // cell its own lay; a card is full width to its end, each point its place across and along it, its cell by its index.
 import { describe, it, expect } from 'vitest';
-import { strandPage, strandCellUV, STRAND_PAGE } from './hair-strands.js';
+import { lockPage, strandPage, strandCellUV, STRAND_PAGE } from './hair-strands.js';
 import { stripMesh, HAIR_CARD } from './hair-depict.js';
 
 describe('the strand page', () => {
@@ -50,4 +50,12 @@ describe('the alpha card', () => {
     // (two cards, two cells)
     expect(C.uv[0][2]).not.toBe(C.uv[8][2]);
   });
+});
+
+it('gives loose layers distinct opaque strands in the same strip', () => {
+  const opts = { w: 256, h: 64, layered: true };
+  const { rgba } = lockPage(opts);
+  expect(rgba).toEqual(lockPage(opts).rgba);
+  expect(rgba).not.toEqual(lockPage({ ...opts, layered: false }).rgba);
+  expect(rgba.every((v, i) => i % 4 !== 3 || v === 255)).toBe(true);
 });

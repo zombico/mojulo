@@ -23,7 +23,7 @@
  * netted whole, sealed to the same seam ring, the lips cut, the globes and a mouth their own parts) in place of the
  * cranium, the jaw, the visage, the nose and the eyes; `oneSkinFollow` moves its points for the face rig. Pure and
  * deterministic. */
-import { relationalHead, HEAD_V } from './head-relational.js';
+import { relationalHead, HEAD_V, lipContactLift } from './head-relational.js';
 import { compileLayered } from './station-loft.js';
 import { crossing, project } from './body-relational-field.js';
 import { ringSlots, mixW, four, mirrorPart } from './body-relational-resample.js';
@@ -566,7 +566,7 @@ export function relationalHeadRecipe(recipe, { sex = 'male', relations = null, e
     relaxFrom: Math.ceil((1 - C.inner) * C.rings), depth: C.depth, name: 'visage',
     sink: (q, i) => C.sink * ramp((1 - i / C.rings - C.inner) / (1 - C.inner)) + Math.max(C.eyeSink * (1 - ramp((Math.min(beyond(q), Nf.beyond(q)) - C.eyeUnder) / C.eyeRise)), underGlobe(q)),
   }), sto = toHero(P.sto);
-  const lipZ = (x) => { const u = Math.min(1, Math.abs(x) / Math.abs(ch[0])); return sto[2] + (ch[2] - sto[2]) * u * u + (zM - ch[2]) * ramp((Math.abs(x) - Math.abs(ch[0])) / 0.01); };
+  const lipZ = (x) => { const u = Math.min(1, Math.abs(x) / Math.abs(ch[0])); return sto[2] + (head.relations.lipShape ? k * HEAD_V * lipContactLift(u) : 0) + (ch[2] - sto[2]) * u * u + (zM - ch[2]) * ramp((Math.abs(x) - Math.abs(ch[0])) / 0.01); };
   const visW = (p) => {
     const a = DM.atan2(p[0] - O[0], p[1] - O[1]), s = shut(a), below = (1 - s) * ramp((lipZ(p[0]) - p[2] + 0.0005) / 0.001) + s * ramp((lipZ(p[0]) - p[2]) / 0.015);
     const wj = r6(ramp((ahead(p) + 0.006) / 0.018) * below);
@@ -624,7 +624,7 @@ function oneSkinRecipe(r, recipe, { sex, own, own_, head, k, ty, men, toHero, in
   const shut = (a) => ramp((Math.abs(a) - aCh) / ease);
   const go = toHero(P.goR), cd = toHero(P.condyleR), ry = cd[1] - go[1], rz = cd[2] - go[2], rl = Math.hypot(ry, rz);
   const ahead = (p) => ((p[1] - go[1]) * rz - (p[2] - go[2]) * ry) / rl;
-  const lipZ = (x) => { const u = Math.min(1, Math.abs(x) / Math.abs(ch[0])); return sto[2] + (ch[2] - sto[2]) * u * u + (zM - ch[2]) * ramp((Math.abs(x) - Math.abs(ch[0])) / 0.01); };
+  const lipZ = (x) => { const u = Math.min(1, Math.abs(x) / Math.abs(ch[0])); return sto[2] + (head.relations.lipShape ? k * HEAD_V * lipContactLift(u) : 0) + (ch[2] - sto[2]) * u * u + (zM - ch[2]) * ramp((Math.abs(x) - Math.abs(ch[0])) / 0.01); };
   // (`side`, the cut's: +1 the upper lip's, −1 the lower's, 0 a point the cut does not reach, its side by its height)
   const jawW = (p, side = 0) => {
     const a = DM.atan2(p[0] - O[0], p[1] - O[1]), s = shut(a), cut = side > 0 ? 0 : side < 0 ? 1 : ramp((lipZ(p[0]) - p[2] + 0.0005) / 0.001);
@@ -766,7 +766,10 @@ export function oneSkinFollow({ sex = 'male', relations = null, eyes = null, sea
   // `settleFrom[1]`: about the mouth, the nose and the cheeks beside them the skin folds back on itself (the lips' turn-in,
   // the nostrils, the alar creases) or is netted coarse, and a settled point stood out as a spike on the layer beside its own)
   const settles = (p) => ramp((p[2] - eyeC[2] + F.settleFrom[0]) / F.settleFrom[1]);
-  const apart = (id, p) => { if (!jawShare) return 0; const s = 1 - ramp((Math.abs(p[0]) - Math.abs(ch[0]) - LA[0]) / LA[2]), t = 1 - ramp((Math.abs(p[2] - sto[2]) - LA[1]) / LA[2]); return s * t * ((jawShare[id] ?? 0) >= 0.5 ? -1 : 1); };
+  // Closed smiles carry both sides together. Separate the drivers smoothly
+  // as the lips part, reaching full independence at the cavity threshold.
+  const separation = relations?.lipShape ? ramp(acted.lipGap / 0.004) : 1;
+  const apart = (id, p) => { if (!jawShare) return 0; const s = 1 - ramp((Math.abs(p[0]) - Math.abs(ch[0]) - LA[0]) / LA[2]), t = 1 - ramp((Math.abs(p[2] - sto[2]) - LA[1]) / LA[2]); return separation * s * t * ((jawShare[id] ?? 0) >= 0.5 ? -1 : 1); };
   const carry = (p, side = 0) => { const m = [0, 0, 0]; let s = 0; for (const b of beads) { const d2 = (p[0] - b.p[0]) ** 2 + (p[1] - b.p[1]) ** 2 + (p[2] - b.p[2]) ** 2; let w = DM.exp(-d2 / (b.r * b.r)); if (side && b.lip && Math.sign(side) !== b.lip) w *= 1 - Math.abs(side); if (w < 1e-4) continue; s += w; for (let a = 0; a < 3; a++) m[a] += w * b.d[a]; } const q = s > 1 ? 1 / s : 1; return m.map((x) => x * q); };
   // (to the depth it had: a point the rim let down under the cranium stays that far under)
   const settle = (p, n, depth, most = F.settle) => { let T = 0; for (let it = 0; it < 4; it++) { const q = p.map((x, a) => x + n[a] * T), g = gradA(q), gn = g[0] * n[0] + g[1] * n[1] + g[2] * n[2]; if (Math.abs(gn) < 1e-6) break; const t = (depth - fA(q)) / gn, T2 = Math.max(-most, Math.min(most, T + t)); if (Math.abs(T2 - T) < 1e-6) { T = T2; break; } T = T2; } return p.map((x, a) => x + n[a] * T); };
@@ -951,6 +954,13 @@ export function oneSkinFollow({ sex = 'male', relations = null, eyes = null, sea
     // has nothing to keep. A blink moves no bead, and settled, the skin over the lid followed the seat's cut down with the
     // shutting margin, the fold poured down the shut eye)
     const c = carry(p, apart(id, p)).map((x) => x * (1 - (1 - F.carryUnder) * under)), q = p.map((x, a) => x + c[a]), carried = c.some((x) => Math.abs(x) > 1e-9);
+    // The lower lip stretches flat as the mouth opens. Keep the bow
+    // on the upper rim while releasing it from the lower rim.
+    if (relations?.lipShape && separation && jawShare?.[id] >= 0.5 && p[1] > sto[1] - 0.012) {
+      const lift = k * HEAD_V * lipContactLift(Math.abs(p[0] / ch[0]));
+      const near = 1 - ramp(Math.abs(p[2] - sto[2] - lift) / 0.006);
+      q[2] -= lift * separation * near;
+    }
     const most = F.settle * (1 - (1 - F.settleIn) * inside) * settles(p), sq = n && carried && most > 1e-6 ? settle(q, n, f0(p), most) : q;
     out[id] = lid ? lid.q.map((x, a) => x + (1 - lid.w) * (sq[a] - p[a])) : sq;
   }

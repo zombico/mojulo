@@ -59,7 +59,7 @@ export function headMarks(head) {
   // (a RAISED ear's top, realistic laws 10 (head-relational.js EAR_RAISE: its relation over the head's own), the right's
   // mirrored: the hairline arches over it, dermal-map.js; an ear where it was carries none, so its hairline is as it was)
   if (L.earTopR && head.relations?.earTop > RELATIONS.earTop) { points.earTopR = at(L.earTopR); points.earTopL = { ...points.earTopR, X: -points.earTopR.X }; }
-  return { r0, length, cy, points };
+  return { r0, length, cy, points, ...(head.relations?.templeFrame ? { templeFrame: true } : {}), ...(head.relations?.cropFlow ? { cropFlow: true } : {}), ...(head.relations?.earRelief ? { earRelief: true } : {}) };
 }
 
 /**

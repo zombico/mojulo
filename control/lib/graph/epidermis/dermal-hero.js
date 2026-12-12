@@ -21,9 +21,9 @@ import { relationalHead } from '../polygonizer/head-relational.js';
 import { HEAD_TUNES, oneSkinFollow } from '../polygonizer/hero-relational-head.js';
 import { readDermis, skinBase, toSrgb, hairColourOf } from './dermal-map.js';
 import { vertexNormals } from './dermal-chart.js';
-import { headChartOf, STAND_M } from './dermal-head.js';
+import { headChartOf, headSphere, STAND_M } from './dermal-head.js';
 import { bodyDermis, neckTone, BODY_DERMIS } from './dermal-body.js';
-import { layoutDermis, paintDermis, AO_FLOOR } from './dermal-texture.js';
+import { faceUVs, layoutDermis, paintDermis, AO_FLOOR } from './dermal-texture.js';
 import { browStrokes } from './dermal-brow.js';
 import { encodePngRgba } from '../landscape/surface-textures.js';
 import { strandPage, strandCellUV, lashPage, lashCellUV, LASH_CELL0, LASH_PAGE, lockPage, lockCellUV, LOCK_CELL0, LOCK_PAGE } from './hair-strands.js';
@@ -60,6 +60,20 @@ const BODY = /^(torso|neck|pelvis|upperArm[RL]|foreArm[RL]|hand[RL]|thumb[RL]|in
 const COAT = /^hairBeardCoat(Jaw)?$/;
 /** a coat point takes the skin's place within this reach (m) */
 const COAT_REACH = 0.02;
+function cropOnSphere(mesh, { eyeFrame: { H, stand }, layout }, partOf) {
+  const sphere = headSphere(H), samples = [], faces = [];
+  mesh.faces.forEach((tri, fi) => {
+    if (partOf(tri[0]) !== 'hairCap') return;
+    faces[fi] = tri;
+    for (const v of tri) {
+      if (samples[v]) continue;
+      const p = stand(mesh.vertices[v]);
+      samples[v] = { key: 'head', ...sphere.of([p.x * STAND_M, p.y * STAND_M, p.z * STAND_M]) };
+    }
+  });
+  return faceUVs({ faces, samples }, layout);
+}
+
 /** each coat face's corners on the head's page: the skin's face nearest its middle (by the skin's point nearest it, then
  * that point's faces, the nearest by its middle), each corner projected onto that face's plane and read off its corners'
  * places by its barycentric weights; so a face's three corners come from one place on the page, never across its seam
@@ -124,11 +138,16 @@ export function heroDermis(mesh, recipe, { sex = recipe.headFit?.sex ?? 'male', 
   // skin's point nearest it, so the coat shows the beard the skin is painted with, its streaks, its colour, where it
   // was one flat colour; a game's shell beard)
   // (and the SCALP'S SHELL, `faceHairPaint.scalp`: a crop's whole hair, a long cut's base, as the beard's coat)
+  // Use the same sphere as the head so adjacent crop triangles share strand coordinates
+  // even across the back seam, where nearest-face projection can collapse a triangle.
+  const cropUV = head?.eyeFrame && recipe.headFit?.relations?.cropFlow && recipe.faceHairPaint?.scalp && recipe.parts.hairCap && !recipe.parts.hair
+    ? cropOnSphere(mesh, head, partOf) : null;
   const coatUV = head && (recipe.faceHairPaint?.beard || recipe.faceHairPaint?.scalp) ? coatOnSkin(mesh, head) : null;
   // (the scalp's shell only where it is the hair, a crop's: under a cut's locks it stays the hair's colour, or a parting
   // showed the scalp's paint through as a bald patch)
   const shell = (part) => (recipe.faceHairPaint?.beard && COAT.test(part)) || (recipe.faceHairPaint?.scalp && part === 'hairCap' && !recipe.parts?.hair);
   const faceOf = (fi) => {
+    if (cropUV && partOf(mesh.faces[fi][0]) === 'hairCap') return { page: 'head', uv: cropUV(fi) };
     if (coatUV && shell(partOf(mesh.faces[fi][0]))) { const uv = coatUV(fi); return uv ? { page: 'head', uv } : null; }
     if (groupOf(fi) !== 'Skin') return null;
     const tri = mesh.faces[fi], part = partOf(tri[0]);
@@ -311,8 +330,19 @@ export function heroSkinPaint(mesh, recipe, opts = {}) {
   const plain = Object.values(recipe.parts || {}).some((P) => P?.strands === 'plain');
   const dye = !plain && hairHex && pigment.every(Number.isFinite) ? { tint: hex3(hairHex).map(lin).map((m, i) => pigment[i] / Math.max(1e-6, m)), grey: H.dermis.grey ?? 0 } : null;
   if (SH) { const S = strandPage({ w: SW, h: SH, dye }); for (let y = 0; y < SH; y++) px.set(S.rgba.subarray(y * SW * 4, (y + 1) * SW * 4), ((sy + y) * W + sx) * 4); }
-  if (LH) { const S = lashPage({ w: SW, h: LH }); for (let y = 0; y < LH; y++) px.set(S.rgba.subarray(y * SW * 4, (y + 1) * SW * 4), ((sy + SH + y) * W + sx) * 4); }
-  if (KH) { const S = lockPage({ w: SW, h: KH }); for (let y = 0; y < KH; y++) px.set(S.rgba.subarray(y * SW * 4, (y + 1) * SW * 4), ((sy + SH + LH + y) * W + sx) * 4); }
+  // Mip levels at portrait distance otherwise sample the adjacent hair
+  // strip at lash tips. Reserve a transparent gutter inside the same page.
+  const lashPad = LH && recipe.headFit?.relations?.restLids ? 12 : 0;
+  if (LH) {
+    const S = lashPage({ w: SW, h: LH - 2 * lashPad });
+    for (let y = 0; y < LH; y++) {
+      const row = Math.min(S.h - 1, Math.max(0, y - lashPad));
+      const offset = ((sy + SH + y) * W + sx) * 4;
+      if (y >= LH - lashPad) px.fill(0, offset, offset + SW * 4);
+      else px.set(S.rgba.subarray(row * SW * 4, (row + 1) * SW * 4), offset);
+    }
+  }
+  if (KH) { const S = lockPage({ w: SW, h: KH, layered: recipe.faceHairPaint?.layeredLocks }); for (let y = 0; y < KH; y++) px.set(S.rgba.subarray(y * SW * 4, (y + 1) * SW * 4), ((sy + SH + LH + y) * W + sx) * 4); }
   // (the clothes' PATTERNS on their page: each a grey its cloth's colour is multiplied by, white where none is)
   if (cloth) clothAlbedo(opts.cloth, cloth, px, { W, row: BH + HH + below, scale });
   // (a page's [s, t], t up, onto the atlas's)
@@ -325,7 +355,7 @@ export function heroSkinPaint(mesh, recipe, opts = {}) {
   const eyes = eyeSize ? paintEyes(mesh, H.eyeFrame, recipe.palette ?? {}, px, W, TH, eyeSize, eyeRow, W - 2 * eyeSize) : null;
   if (eyes) for (const [fi, uv] of eyes) fis.set(fi, uv);
   const onStrands = ([s, t]) => [(sx + s * SW) / W, 1 - (sy + (1 - t) * SH) / TH], cardUVs = new Map();
-  const onLashes = ([s, t]) => [(sx + s * SW) / W, 1 - (sy + SH + (1 - t) * LH) / TH], onLocks = ([s, t]) => [(sx + s * SW) / W, 1 - (sy + SH + LH + (1 - t) * KH) / TH];
+  const onLashes = ([s, t]) => [(sx + s * SW) / W, 1 - (sy + SH + lashPad + (1 - t) * (LH - 2 * lashPad)) / TH], onLocks = ([s, t]) => [(sx + s * SW) / W, 1 - (sy + SH + LH + (1 - t) * KH) / TH];
   const cardAt = (a, l, cell) => (cell >= LOCK_CELL0 ? onLocks(lockCellUV(cell - LOCK_CELL0, [a, l])) : cell >= LASH_CELL0 ? onLashes(lashCellUV(cell - LASH_CELL0, [a, l])) : onStrands(strandCellUV(cell, [a, l])));
   for (const [fi, cs] of cards) if (!fis.has(fi)) cardUVs.set(fi, cs.map(([a, l, cell]) => r5(cardAt(a, l, cell))));
   // (a cloth face's corners on the cloth page: its texels the map's, the page's the atlas's over the map's scale)

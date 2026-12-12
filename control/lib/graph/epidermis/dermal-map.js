@@ -386,9 +386,16 @@ export function headHairline(A, D) {
   const rnd = D.round ?? 0, tmp = (D.temples ?? 0) + (mBald ? 38 * smooth(0, 0.6, mBald) : 0), sb = D.sideburn ?? 0, nape = D.nape ?? 0;
   const Hf = Ht + front;
   // (over the ear the line clears the ear's top by EAR_CLEAR mm: an ear set at the brow takes no hair's paint on its rim)
-  const earTop = P('earTop'), overEar = Math.max(por.Y + 34, earTop ? earTop.Y + EAR_CLEAR : -Infinity);
-  const hl0 = pwl([[0, Hf], [Math.abs(fz.X) * 0.7, Hf - 3 - 6 * rnd + 0.3 * tmp], [Math.abs(fz.X) + 6, Ht - (male ? 18 : 10) + tmp], [sideX - 6, M.g.Y - 8], [sideX, por.Y + (male ? -4 : 14) - sb],
-    [sideX + 2, overEar], [Math.abs(por.X) + 30, overEar], [Math.abs(por.X) + 42, por.Y - 6 - nape], [back * 0.85, por.Y - 38 - nape], [back, por.Y - 42 - nape]], x);
+  const earTop = P('earTop'), arch = male && earTop && A.marks.earRelief;
+  const overEar = arch ? earTop.Y + 6 : Math.max(por.Y + 34, earTop ? earTop.Y + EAR_CLEAR : -Infinity);
+  // Laws 47. Bring the female temple forward in chart millimetres. Leave
+  // the centre hairline and the clearance over the ear at their own marks.
+  const frame = !male && A.marks.templeFrame ? Math.min(8, Math.max(0, sideX - Math.abs(fz.X) - 18)) : 0;
+  const hl0 = pwl([[0, Hf], [Math.abs(fz.X) * 0.7, Hf - 3 - 6 * rnd + 0.3 * tmp], [Math.abs(fz.X) + 6, Ht - (male ? 18 : 10) + tmp], [sideX - 6 - frame, M.g.Y - 8 - frame * 0.5], [sideX - frame, por.Y + (male ? -4 : 14) - sb - frame],
+    // Follow the helix from the sideburn into the nape, in unwrapped scalp millimetres.
+    ...(arch ? [[sideX + 4, overEar - 16], [sideX + 9, overEar - 6], [sideX + 17, overEar - 1],
+      [sideX + 27, overEar], [sideX + 38, overEar - 2], [sideX + 46, overEar - 9], [sideX + 52, overEar - 22]]
+      : [[sideX + 2, overEar], [Math.abs(por.X) + 30, overEar]]), [Math.abs(por.X) + 42, por.Y - 6 - nape], [back * 0.85, por.Y - 38 - nape], [back, por.Y - 42 - nape]], x);
   // (a widow's peak: the line dips at the middle, over ~12 mm either side)
   // (a front receded by a man's loss takes its peak with it: no island of hair left on the crown)
   const pk = D.peak ? D.peak * (1 - smooth(0.25, 0.55, mBald)) : 0, hl = pk ? hl0 - pk * Math.max(0, 1 - x / 12) ** 2 : hl0;
@@ -398,7 +405,10 @@ export function headHairline(A, D) {
 }
 function relationalHeadRegions(A, D, put, R) {
   const { M, q, x, male, side, P, back, por, fz, tr, Ht, sideX, bald, mBald, front, rnd, tmp, sb, nape, Hf, earTop, overEar, hl0, pk, hl, wander } = headHairline(A, D);
-  let scalp = smooth(hl + wander - 5, hl + wander + 3, q.Y);
+  // Feather only behind the ear. Keep the temple and the barber's arch at their original widths.
+  const crop = male && A.marks.cropFlow;
+  const taper = crop ? smooth(Math.abs(por.X) + 42, back * 0.86, x) : 0;
+  let scalp = smooth(hl + wander - 5 - 2 * taper, hl + wander + 3 + 14 * taper, q.Y);
   // HAIR LOSS on the crown, as an angle on the head's sphere from a centre (the chart's X loses its meaning up there):
   // a man's from the back of the crown, growing and riding up toward the vertex until it meets the receding front (the
   // horseshoe); a woman's about the vertex and the part, thinned rather than cleared (the front line kept)
@@ -407,7 +417,7 @@ function relationalHeadRegions(A, D, put, R) {
     const crown = (el0, az0) => Math.acos(Math.max(-1, Math.min(1, Math.sin(el) * Math.sin(el0) + Math.cos(el) * Math.cos(el0) * Math.cos(az - az0))));
     if (male) {
       const r = 1.2 * smooth(0.2, 1.1, bald), d = crown((55 + 25 * bald) * Math.PI / 180, Math.PI);
-      scalp *= smooth(r - 0.12, r + 0.04, d);
+      scalp *= crop ? smooth(r - 0.19, r + 0.09, d) : smooth(r - 0.12, r + 0.04, d);
       // (the HORSESHOE: as the front's recession meets the crown's, what is left is a band round the sides and the back
       // with a level top about the parietal ridge, dipping toward the sideburn in front; no wedge left at the temple)
       const hs = smooth(0.35, 0.85, bald), top = por.Y + 60 + 220 * (1 - hs) - 58 * (1 - smooth(0.15, 0.35, ad(A.around, 0))) * hs;

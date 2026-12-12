@@ -117,7 +117,7 @@ export function lashCellUV(cell, [across, along]) {
  */
 export const LOCK_PAGE = Object.freeze({ cells: 4, strands: 96, value: [0.85, 1], band: 0, wave: 0.4, root: 0.18, w: 512, h: 128 });
 export const LOCK_CELL0 = 200;
-export function lockPage({ w = LOCK_PAGE.w, h = LOCK_PAGE.h } = {}) {
+export function lockPage({ w = LOCK_PAGE.w, h = LOCK_PAGE.h, layered = false } = {}) {
   const P = LOCK_PAGE, cw = w / P.cells, rgba = new Uint8Array(w * h * 4);
   for (let c = 0; c < P.cells; c++) for (let y = 0; y < h; y++) {
     const t = (y + 0.5) / h, root = 1 - 0.22 * (1 - smooth(0, P.root, t));
@@ -126,7 +126,19 @@ export function lockPage({ w = LOCK_PAGE.w, h = LOCK_PAGE.h } = {}) {
       // (a strand's value, its edges a touch darker: the gap between two strands)
       const v = P.value[0] + (P.value[1] - P.value[0]) * hash(c, k, 22) * (0.75 + 0.25 * Math.sin(Math.PI * f));
       const band = 1 + P.band * Math.sin(x * Math.PI * 2 * 1.5 + hash(c, 0, 23) * 6);
-      const g = Math.round(255 * Math.min(1, v * band * root)), o = (y * w + Math.floor(c * cw + px)) * 4;
+      // Long locks need groups of strands wide enough to survive the portrait mip levels.
+      // Vary the sweep across cells, keeping the strip opaque and the roots shaded.
+      let value = v * band * root;
+      if (layered) {
+        const phase = hash(c, 0, 45) * 2 * Math.PI;
+        const u = x + 0.024 * Math.sin(6 * t + phase + 2 * x) + 0.009 * Math.sin(13 * t + phase);
+        const wave = (n) => 0.5 + 0.5 * Math.cos(u * n * 2 * Math.PI + phase);
+        const bundle = 0.35 * wave(5) + 0.35 * wave(11) + 0.3 * wave(21);
+        const fibre = hash(c, Math.floor(u * 49), 46);
+        const sheen = 0.5 + 0.5 * Math.sin(10 * t + phase + u * 2);
+        value = (0.57 + 0.29 * bundle + 0.26 * fibre + 0.10 * sheen) * root;
+      }
+      const g = Math.round(255 * Math.min(1, value)), o = (y * w + Math.floor(c * cw + px)) * 4;
       rgba[o] = rgba[o + 1] = rgba[o + 2] = g; rgba[o + 3] = 255;
     }
   }

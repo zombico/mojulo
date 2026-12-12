@@ -205,7 +205,7 @@ export function browBridge(P, pull = {}, { seat = false } = {}) {
  * at a surface point ('pupil' | 'iris' | 'sclera') or null, and `irisTone(p)` the iris's pattern there (a tone about 1);
  * `margins` are the lash lines (upper, lower) and the upper lid's crease as functions of t.
  */
-export function eyeRig(P, s, c, fissure, arc = browBridge(P).arcs[s], split = 0.6, { seat = false, wrap = false, contours = false, detail = false, closed = null } = {}) {
+export function eyeRig(P, s, c, fissure, arc = browBridge(P).arcs[s], split = 0.6, { seat = false, wrap = false, relaxed = false, contours = false, detail = false, closed = null } = {}) {
   const en = P[`en${s}`], ex = P[`ex${s}`], e = P[`eye${s}`];
   const gc = { x: e.x, y: e.y - GLOBE.back, z: e.z };
   // THE GAZE: the axis the cornea, iris and pupil turn to (+yaw toward the figure's right, +pitch up)
@@ -224,7 +224,11 @@ export function eyeRig(P, s, c, fissure, arc = browBridge(P).arcs[s], split = 0.
   // pupil (the head's `lidSplit`), the lower's the rest under it; the upper closes onto the lower; the lids follow the
   // gaze's pitch.
   const follow = DM.sin(pitch) * GLOBE.r;
-  const huRest = split * fissure, hlRest = (1 - split) * fissure;
+  // Laws 42. Let the upper lid overlap the iris at rest. Release that
+  // overlap as the eye opens wide, keeping the canthi and gaze fixed.
+  const rest = relaxed ? 1 - smooth01((c.open - 1.05) / 0.3) : 0;
+  const huRest = split * fissure * (1 - 0.28 * rest);
+  const hlRest = (1 - split) * fissure * (1 - 0.09 * rest);
   const hl = hlRest * (1 - 0.85 * c.lower) - 0.3 * follow;
   const huOpen = c.open <= 1 ? -0.92 * hl + (huRest + 0.92 * hl) * c.open : huRest * c.open;
   const hu = huOpen + c.lidFollow * follow * Math.min(1, c.open);

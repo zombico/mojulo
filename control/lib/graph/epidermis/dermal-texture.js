@@ -204,9 +204,20 @@ export function paintIsland(P, r, D, mpt, { grid: gridAt, texel, scalp = true, s
       // (and on up through the scalp's edge, a clipper's fade: there its short hair's share is thin, a pale band between the
       // fringe and the shell; over the scalp's own hair the strokes are the hair over itself)
       const H = headHairline(A, D), below = H.hl + H.wander - H.q.Y, w = smooth(HAIR_FRINGE.from + HAIR_FRINGE.reach, HAIR_FRINGE.from, below);
-      if (w > 0.01) { const v = streakAt(H.q.X, H.q.Y, near.hair.flow, (D.seed ?? 1) + 13); col = mixc(col, hairLin.map((x) => x * 0.85), HAIR_FRINGE.share * w * smooth(0.42, 0.72, v)); }
+      if (w > 0.01) { const v = streakAt(H.q.X, H.q.Y, near.hair.flow, (D.seed ?? 1) + 13); col = mixc(col, hairLin.map((x) => x * 0.85), HAIR_FRINGE.share * w * smooth(0.42, 0.72, v) * (A.marks.cropFlow ? 1 - 0.8 * smooth(Math.abs(H.por.X) + 42, H.back * 0.86, H.x) : 1)); }
     }
-    if (scalpStreaks && A.marks && scalpW > 0.01 && !D.bareScalp) { const { X, Y } = headXY(A), v = streakAt(X, Y, near.hair.flow, (D.seed ?? 1) + 7); col = col.map((x) => x * (1 + BEARD_STREAK.contrast * (v - 0.5) * scalpW)); }
+    if (scalpStreaks && A.marks && scalpW > 0.01 && !D.bareScalp) {
+      const { X, Y } = headXY(A), seed = (D.seed ?? 1) + 7;
+      const v = streakAt(X, Y, near.hair.flow, seed);
+      if (A.marks.cropFlow && scalp) {
+        // Broader clumps survive minification. Bend them toward the back on either side of the part.
+        const sweep = Math.sin(A.around * Math.PI * 2), bend = X - sweep * (Y - 145) * 0.32 + 2.4 * vnoise(X / 14, Y / 19, seed);
+        const locks = vnoise(bend / 2.6, Y / 12, seed + 2), fibres = vnoise(bend / 0.74, Y / 6, seed + 3);
+        const glint = smooth(0.52, 0.91, 0.5 * locks + 0.3 * fibres + 0.2 * v);
+        const gain = 0.68 + 0.65 * v + 0.6 * (locks - 0.5);
+        col = col.map((x) => x + scalpW * (x * (gain - 1) + 0.029 * glint));
+      } else col = col.map((x) => x * (1 + BEARD_STREAK.contrast * (v - 0.5) * scalpW));
+    }
     if (beardD > 0.5 && D.stubble > 0) col = mixc(col, hairLin, follicles(A, beardD, D.stubble, mpt, D.seed + 23));
     // (under a styled beard, the skin in the hair's colour, as the scalp's under its groom: a gap between
     // the locks, foreshortened where they point at the eye, reads as beard, never as the shaven shadow's grey)

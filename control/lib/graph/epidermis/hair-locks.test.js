@@ -144,3 +144,14 @@ describe('the lock hair', () => {
     expect(h(at)).toBeGreaterThan(0.0005); expect(h(at)).toBeLessThan(0.012);
   });
 });
+
+it('drapes loose layers deterministically and leaves tied guides alone', () => {
+  const build = (style, layeredLocks) => lockHair(chart, D, style, { centre, layeredLocks, flush: true, level: 'L1' });
+  const loose = groom('long', { length: 0.3 });
+  const layered = build(loose, true);
+  expect(clearOf(layered)).toBe(true);
+  expect(layered.mesh.vertices).toEqual(build(loose, true).mesh.vertices);
+  expect(layered.mesh.vertices).not.toEqual(build(loose, false).mesh.vertices);
+  const tied = groom('tied');
+  expect(build(tied, true).mesh.vertices).toEqual(build(tied, false).mesh.vertices);
+}, 30000);
