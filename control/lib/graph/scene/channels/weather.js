@@ -40,6 +40,10 @@ export function weatherScript(input) {
     cfg.weather = lights.length ? { ...weather, rainLights: lights } : weather;
   }
   const lit = !!cfg.weather.rainLights;
+  if (cfg.weather.rainStyle !== undefined && cfg.weather.rainStyle !== 'fine') {
+    throw new Error("weather.rainStyle is 'fine' or omitted");
+  }
+  const fine = cfg.weather.rainStyle === 'fine';
   const names = [...new Set([...weatherStates(cfg.weather, cfg.forces), ...(cfg.seasons || []).flatMap((w) => weatherStates(w))])], states = Object.fromEntries(names.map((n) => [n, STATES[n]]));
   return `
 // --- weather: the world's sky, from its climate (weather/weather.js) ---
@@ -179,10 +183,15 @@ ${cfg.roofs && cfg.roofs.length ? `      // (nothing falls under a roof: a drop 
       const w = ROOFS.some((B) => q.p[0] > B[0] && q.p[0] < B[2] && q.p[1] > B[1] && q.p[1] < B[3] && q.p[2] < B[4]) ? 0 : q.w * op;
 ` : `      const w = q.w * op;
 `}      if (P.streak) {
-        const sp = Math.hypot(q.v[0], q.v[1], q.v[2]) || 1, l = q.len;
+${fine ? `        const fineWet = STATES[name].family === 'wet';
+        const distance = Math.hypot(q.p[0] - camP[0], q.p[1] - camP[1], q.p[2] - camP[2]);
+        const f = Math.min(1, Math.max(0, (distance - 0.65) / 1.85));
+        // Short filaments and an eased clearance around the eye, not fewer weather slots.
+        const exposure = fineWet ? w * 0.56 * f * f * (3 - 2 * f) : w;
+` : ''}        const sp = Math.hypot(q.v[0], q.v[1], q.v[2]) || 1, l = q.len${fine ? ' * (fineWet ? 0.65 : 1)' : ''};
         P.pos[i * 6] = q.p[0]; P.pos[i * 6 + 1] = q.p[1]; P.pos[i * 6 + 2] = q.p[2];
         P.pos[i * 6 + 3] = q.p[0] - q.v[0] / sp * l; P.pos[i * 6 + 4] = q.p[1] - q.v[1] / sp * l; P.pos[i * 6 + 5] = q.p[2] - q.v[2] / sp * l;
-        ${lit ? "if (STATES[name].family === 'wet') lightDrop(P, i, q.p, w); else " : ''}for (let e = 0; e < 2; e++) { const b = i * 8 + e * 4; P.col[b] = P.rgb[0]; P.col[b + 1] = P.rgb[1]; P.col[b + 2] = P.rgb[2]; P.col[b + 3] = w * (e ? 0.2 : 1); }
+        ${lit ? `if (STATES[name].family === 'wet') lightDrop(P, i, q.p, ${fine ? 'exposure' : 'w'}); else ` : ''}for (let e = 0; e < 2; e++) { const b = i * 8 + e * 4; P.col[b] = P.rgb[0]; P.col[b + 1] = P.rgb[1]; P.col[b + 2] = P.rgb[2]; P.col[b + 3] = ${fine ? 'exposure' : 'w'} * (e ? 0.2 : 1); }
       } else {
         P.pos[i * 3] = q.p[0]; P.pos[i * 3 + 1] = q.p[1]; P.pos[i * 3 + 2] = q.p[2];
         P.col[i * 4] = P.rgb[0]; P.col[i * 4 + 1] = P.rgb[1]; P.col[i * 4 + 2] = P.rgb[2]; P.col[i * 4 + 3] = w;

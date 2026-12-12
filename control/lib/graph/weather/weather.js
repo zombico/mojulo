@@ -13,7 +13,7 @@
  *              fall, so the weather is ON camera wherever it goes; `impactPoints(F, cam, t)`: where they land
  *              (rings, crowns, puffs), each slot re-rolled every cycle.
  *
- *   style.weather: { climate: { <state>: weight } | '<preset>', dwell?: [lo, hi] s, blend?: s, start?, surface?, rainLights? }
+ *   style.weather: { climate: { <state>: weight } | '<preset>', dwell?: [lo, hi] s, blend?: s, start?, surface?, rainLights?, rainStyle? }
  */
 
 import { readAir, AIR } from '../era/air.js';
@@ -89,6 +89,7 @@ export const WEATHER = Object.freeze({
   dwell: 'how long one state holds, [lo, hi] seconds (each slot rolls its own)',
   blend: 'how long a change takes, seconds (the end of a slot eases into the next)',
   start: 'the state a level opens in (else the dice)',
+  rainStyle: "'fine' keeps wet streaks short and quiet near the eye (omit for standard rain)",
   rainLights: 'up to eight local rain lights: [{ at: [x,y,z] (z up), color: [r,g,b] bytes, radius: positive world units, strength?: 0..2 (default 1) }]',
   surface: `what the fall lands on: ${Object.keys(SURFACES).join(', ')} (its impacts and its sound)`,
   air: `how the style draws this air, tuned: { ${Object.keys(AIR).join(', ')} } (era/air.js; the style guide's own where left out)`,
@@ -112,7 +113,7 @@ export function readRainLights(lights, where = 'weather.rainLights') {
   }).filter(light => light.strength && light.color.some(Boolean));
 }
 
-/** A weather (a preset's name, or { climate, dwell?, blend?, start?, surface?, rainLights? }): read, filled, every word checked. */
+/** A weather (a preset's name, or { climate, dwell?, blend?, start?, surface?, rainLights?, rainStyle? }): read, filled, every word checked. */
 export function readWeather(w, where = 'weather') {
   if (typeof w === 'string') {
     if (own(CLIMATES, w)) return readWeather({ climate: w }, where);
@@ -141,6 +142,10 @@ export function readWeather(w, where = 'weather') {
   if (w.start !== undefined) {
     if (!own(STATES, w.start)) throw new Error(`${where}.start '${w.start}' is not a state (${STATE_NAMES.join(', ')})`);
     out.start = w.start;
+  }
+  if (w.rainStyle !== undefined) {
+    if (w.rainStyle !== 'fine') throw new Error(`${where}.rainStyle is 'fine' or omitted`);
+    out.rainStyle = w.rainStyle;
   }
   if (w.rainLights !== undefined) {
     const lights = readRainLights(w.rainLights, `${where}.rainLights`);

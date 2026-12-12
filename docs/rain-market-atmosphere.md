@@ -41,6 +41,17 @@ density. A wet-road mirror pass reuses it rather than treating the
 virtual camera under the ground as another viewer and overwriting the
 main fog.
 
+## Fine rain
+
+Set `rainStyle: 'fine'` on the same `readWeather` input for a quieter
+rain treatment. It keeps the particles and their trajectories, draws
+each wet streak at 65% of its original length and 56% of its original
+opacity, and eases out streaks closest to the camera (0.65 to 2.5 scene
+units). Local lantern warmth still applies, but at the lower opacity.
+Fall speed, roofs, impact rings, haze, and the puddle
+surface are unaffected. Non-rain particles and recipes that omit the
+style keep their original rendering.
+
 ## Controlled check
 
 Compare stock, Gen-7 air only, and air plus local rain lights at the same

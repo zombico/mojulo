@@ -217,3 +217,54 @@ describe('local rain lights', () => {
     }
   });
 });
+
+describe('fine rain styling', () => {
+  const cfg = (state, fine, rainLights) => ({ seed: 17, weather: readWeather({ climate: { [state]: 1 },
+    ...(fine ? { rainStyle: 'fine' } : {}), ...(rainLights ? { rainLights } : {}) }) });
+  const buf = (r, name) => r.added[0].geometry.attributes[name].array;
+  const dist = (P, i, p) => Math.hypot(...p.map((v, j) => v - P[i + j]));
+  it('shortens and softens streaks without moving their heads, fog, pools, or impacts', () => {
+    const a = rig(cfg('rain', false)), b = rig(cfg('rain', true));
+    const pa = buf(a, 'position'), pb = buf(b, 'position'), ca = buf(a, 'color'), cb = buf(b, 'color');
+    expect(pa.length).toBe(pb.length);
+    expect(a.scene.fog.density).toBe(b.scene.fog.density);
+    expect(a.added.slice(1).map(m => m.count)).toEqual(b.added.slice(1).map(m => m.count));
+    let near = null, mid = null, far = null;
+    for (let i=0,j=0;i<pa.length;i+=6,j+=8) {
+      const head = Array.from(pa.slice(i, i+3));
+      expect(Array.from(pb.slice(i, i+3))).toEqual(head);
+      const d = dist(pa, i, [3,4,2]);
+      if (d < 1.2 && ca[j+3] > 0) near = j;
+      if (d > 1.3 && d < 2 && ca[j+3] > 0) mid = j;
+      if (d >= 2.5 && ca[j+3] > 0.4) far = [i,j,head];
+    }
+    expect(near).not.toBeNull(); expect(mid).not.toBeNull(); expect(far).not.toBeNull();
+    const [i,j,p] = far;
+    expect(dist(pb,i+3,p)).toBeCloseTo(dist(pa,i+3,p)*0.65);
+    expect(cb[j+3]/ca[j+3]).toBeCloseTo(0.56);
+    expect(cb[near+3]/ca[near+3]).toBeLessThan(cb[mid+3]/ca[mid+3]);
+    expect(cb[mid+3]/ca[mid+3]).toBeLessThan(0.56);
+    b.at(2); b.at(0);
+    expect(cb[j+3]/ca[j+3]).toBeCloseTo(0.56);
+  });
+  it('preserves local color, dims its peak, and cannot reveal a drop hidden by a roof', () => {
+    const P = buf(rig(cfg('rain', false)), 'position');
+    const stride = 6;
+    let i=0; while (i<P.length && dist(P,i,[3,4,2]) < 3) i+=stride;
+    const lights=[{at:Array.from(P.slice(i,i+3)),color:[255,150,65],radius:2,strength:1.4}];
+    const old=buf(rig(cfg('rain',false,lights)), 'color'), fine=buf(rig(cfg('rain',true,lights)), 'color');
+    const j=i/stride*8;
+    expect(fine.slice(j,j+3)).toEqual(old.slice(j,j+3));
+    expect(fine[j+3]).toBeCloseTo(old[j+3]*.56);
+    const roof=buf(rig({...cfg('rain',true,lights),roofs:[[-20,-20,20,20,20]]}),'color');
+    expect(roof.every((v,k)=>k%4!==3||v===0)).toBe(true);
+  });
+  it('does not restyle dust or snow and validates its opt-in', () => {
+    for (const s of ['duststorm','snow']) {
+      const a=rig(cfg(s,false)), b=rig(cfg(s,true));
+      for (const k of ['position','color']) expect(buf(a,k)).toEqual(buf(b,k));
+    }
+    expect(() => readWeather({ climate:{ rain: 1 }, rainStyle:'extreme' })).toThrow(/rainStyle/);
+    expect(() => weatherScript({ weather:{ ...readWeather('rain'), rainStyle:'extreme' } })).toThrow(/rainStyle/);
+  });
+});
