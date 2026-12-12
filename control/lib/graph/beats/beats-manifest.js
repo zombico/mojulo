@@ -16,6 +16,7 @@
  * self-contained form.
  */
 
+import { applyExpression, checkExpression } from './expression.js';
 import { PATCHES, TABLES, RECORDED_TWINS } from './audio-patches.js';
 import { INSTRUMENTS, FEEL_PRESETS, resolveInstrument, resolveFeel, rangeOfPatch } from './instruments.js';
 import { expandBeatsManifest, checkAuthoring } from './beats-authoring.js';
@@ -803,6 +804,7 @@ export function validateBeatsManifest(manifest) {
   const warnings = [];
   if (!manifest || typeof manifest !== 'object') return { ok: false, errors: ['manifest must be an object'] };
   const kind = manifest.kind;
+  checkExpression(manifest, errors);
   if (!KIND_SET.has(kind)) {
     return { ok: false, errors: [`manifest.kind must be one of: ${BEATS_KINDS.join(', ')}`] };
   }
@@ -1151,6 +1153,7 @@ export function normalizeBeatsManifest(manifest) {
       return lowerPlayers(out);
     });
     if (m.seating) m.parts = seatRows(m.parts, m.seating);
+    applyExpression(m);
   }
   if (m.kind === 'beats-pattern') {
     if (m.swing === undefined) m.swing = 0;

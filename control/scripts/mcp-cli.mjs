@@ -36,6 +36,7 @@ export const USAGE = `Usage:
   mojulo tools <pack_id>       list one pack's members
   mojulo packs                 list pack ids with their recognizers
   mojulo sounds status         check local audio availability and delivery mode
+  mojulo sounds arrange <theme.json> <setting> <score.json>    piano, journey, midnight, arcade, clearing, farewell
   mojulo sounds render <score.json> <mix.wav>    render a music recipe locally
   mojulo help <tool|pack>      full description + input schema
   mojulo call <tool> [args]    invoke a tool
