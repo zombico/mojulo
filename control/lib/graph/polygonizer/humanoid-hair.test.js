@@ -134,6 +134,13 @@ describe('what each control means', () => {
     const flat = humanoidHead({ preset, hair: ['crop', { volume: 0.85 }] }), big = humanoidHead({ preset, hair: ['crop', { volume: 1.35 }] });
     expect(zMax(world(big, 'hairCap'))).toBeGreaterThan(zMax(world(flat, 'hairCap')) + 0.005);
   });
+  on('longer slick-back hair extends the nape without changing the hairline', (preset) => {
+    const cap = (length) => world(humanoidHead({ preset, hair: ['slick-back', { length }] }), 'hairCap');
+    const short = cap(1), long = cap(1.44);
+    expect(zMin(long)).toBeLessThan(zMin(short) - 0.05);
+    const front = (points) => points.filter((p) => p[1] > 0.04);
+    expect(front(long)).toEqual(front(short));
+  });
   on(`fringe lowers the front hairline but never past the brow; fade raises the side hairline`, (preset, a) => {
     const front = (h) => Math.min(...world(h, 'hairCap').filter((p) => Math.abs(p[0]) < 0.012 && p[1] > a.glabella[1] - 0.01).map((p) => p[2]));
     const up = humanoidHead({ preset, hair: ['crop', { fringe: 0.6 }] }), down = humanoidHead({ preset, hair: ['crop', { fringe: 1.4 }] });

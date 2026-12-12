@@ -843,6 +843,7 @@
           "hair": {
             "style": "slick-back",
             "volume": 1.06,
+            "length": 1.44,
             "definition": 1.18
           },
           "palette": {
@@ -866,11 +867,15 @@
             "scalp": {
               "style": "slick-back",
               "type": "straight",
-              "length": 0.105,
+              "length": 0.21,
               "volume": 0.085,
               "tousle": 0,
               "ragged": 0,
-              "frizz": 0
+              "frizz": 0,
+              "front": 0.5,
+              "sides": 0.56,
+              "crown": 0.5,
+              "cut": null
             }
           },
           "skin": {

@@ -168,6 +168,11 @@ it('keeps Krait’s combed-back blond hair in both cast grades', async () => {
   const { resolveHair } = await import('../polygonizer/humanoid-hair.js');
   const cast = JSON.parse(readFileSync(new URL('../../../scripts/spikes/jericho/cast.json', import.meta.url)));
   const krait = cast.garrison.commander.mint.spec;
+  expect(krait.face).toMatchObject({ seed: 11, age: 39 });
+  expect(krait.hair.length).toBeGreaterThan(1);
+  const scalp = readScalp(krait.face.scalp);
+  expect(scalp.length * scalp.front).toBeCloseTo(0.105);
+  expect(scalp.cut?.shelf).toBeUndefined();
   expect(krait.headgear).toBeUndefined();
   expect(krait.gear).toEqual({});
   expect(resolveHair(krait.hair).style).toBe('slick-back');
