@@ -942,6 +942,79 @@ def collision(new, M):
     return blocks, still
 
 
+# ---- the instance sets ----------------------------------------------------------------------------------------------
+
+INSTANCES = os.environ.get('MOJULO_INSTANCES', '1') != '0'
+
+
+def instance_sets(new):
+    """THE INSTANCE SETS AS INSTANCES: the handoff's stones and plants (`instanced`: a mesh and a node a copy) come in
+    as an actor a copy, thousands of them. Each set's copies become the instances of ONE component (a hierarchical
+    instanced static mesh, the copies' own world transforms kept as imported) on one actor, 'MojuloInstances', and the
+    copies' actors leave. A set of one copy, and anything this Unreal will not instance, stays as imported.
+    `MOJULO_INSTANCES=0` keeps every copy an actor. → (the actors left, { sets, instances, actors_left })"""
+    stats = {'sets': 0, 'instances': 0, 'kept': 0}
+    prefixes = tuple(clean(p) for p in H.get('instanced', []))
+    if not INSTANCES or not prefixes:
+        return new, stats
+    groups, order = {}, []
+    for a in new:
+        if not isinstance(a, unreal.StaticMeshActor) or not a.get_actor_label().startswith(prefixes):
+            continue
+        c = a.static_mesh_component
+        mesh = c.get_editor_property('static_mesh') if c is not None else None
+        if mesh is None:
+            continue
+        k = mesh.get_path_name()
+        if k not in groups:
+            groups[k] = (mesh, [])
+            order.append(k)
+        groups[k][1].append(a)
+    if not groups:
+        return new, stats
+    eas = sub(unreal.EditorActorSubsystem)
+    host = spawn(unreal.StaticMeshActor, unreal.Vector(0, 0, 0), 'MojuloInstances', 'Mojulo/Level')
+    tag(host, 'mojulo:instances')
+    sds = unreal.get_engine_subsystem(unreal.SubobjectDataSubsystem)
+    bfl = unreal.SubobjectDataBlueprintFunctionLibrary
+    gone = set()
+    for k in order:
+        mesh, copies = groups[k]
+        if len(copies) < 2:
+            stats['kept'] += len(copies)
+            continue
+        try:
+            root = sds.k2_gather_subobject_data_for_instance(host)[0]
+            made = sds.add_new_subobject(unreal.AddNewSubobjectParams(parent_handle=root, new_class=unreal.HierarchicalInstancedStaticMeshComponent, blueprint_context=None))
+            handle = made[0] if isinstance(made, (tuple, list)) else made
+            data = bfl.get_data(handle)
+            # (get_object is deprecated in 5.8 for get_associated_object: the newer where this Unreal has it)
+            comp = bfl.get_associated_object(data) if hasattr(bfl, 'get_associated_object') else bfl.get_object(data)
+            if not isinstance(comp, unreal.InstancedStaticMeshComponent):
+                raise RuntimeError('no component made: ' + str(made))
+            comp.set_static_mesh(mesh)
+            comp.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
+            comp.set_collision_profile_name('NoCollision')
+            first = copies[0].static_mesh_component
+            comp.set_editor_property('cast_shadow', bool(first.get_editor_property('cast_shadow')))
+            comp.add_instances([a.get_actor_transform() for a in copies], False, True)
+            if comp.get_instance_count() != len(copies):
+                raise RuntimeError('%d instances of %d copies' % (comp.get_instance_count(), len(copies)))
+        except Exception as e:  # noqa: BLE001 - a set this Unreal will not instance stays an actor a copy
+            warn('instances', mesh.get_name(), e)
+            stats['kept'] += len(copies)
+            continue
+        for a in copies:
+            gone.add(a)
+            eas.destroy_actor(a)
+        stats['sets'] += 1
+        stats['instances'] += len(copies)
+    if not stats['sets']:
+        eas.destroy_actor(host)
+        return new, stats
+    return [a for a in new if a not in gone] + [host], stats
+
+
 # ---- the lights --------------------------------------------------------------------------------------------------
 
 def lamps(new, glb, names):
@@ -1269,6 +1342,7 @@ def build():
                 # (the sea is see-through and writes no depth: its depth goes to the custom depth, which the tone's
                 # haze reads, so the sea is hazed by its own distance as the page's is)
                 c.set_editor_property('render_custom_depth', True)
+    new, inst = instance_sets(new)
     nl, li = lamps(new, glb, H.get('lamps'))
     if isinstance(H.get('stands'), dict) and H['stands']:
         try:
@@ -1284,7 +1358,7 @@ def build():
     tag(info, 'mojulo:level', 'handoff:' + str(H.get('version', '')), 'ref:' + str((level or {}).get('ref')), 'look:' + LOOK)
     unreal.EditorLoadingAndSavingUtils.save_dirty_packages(True, True)
     EAL.save_directory(ROOT, only_if_is_dirty=False, recursive=True)
-    log('built', H.get('version'), 'look', LOOK, 'in', SUB, '-', len(new), 'imported actors,', nanite, 'meshes built without Nanite (Nanite here: ' + str(NANITE) + '),', slots, 'slots', json.dumps(M.stats, sort_keys=True), ';',
+    log('built', H.get('version'), 'look', LOOK, 'in', SUB, '-', len(new), 'actors (' + str(inst['instances']) + ' copies as instances in ' + str(inst['sets']) + ' sets, ' + str(inst['kept']) + ' kept as actors),', nanite, 'meshes built without Nanite (Nanite here: ' + str(NANITE) + '),', slots, 'slots', json.dumps(M.stats, sort_keys=True), ';',
         blocks, 'blocking,', still, 'without collision;', nl, 'lamps;', nm, 'markers,', ns, 'seats; ambient from', E.get('ambient_from'))
     if level:
         persistent()

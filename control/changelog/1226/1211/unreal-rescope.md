@@ -109,6 +109,12 @@
   and grass with it. Not done: the map's exits and gates as markers, the land past the map's rim (the backdrop's
   ridges and the map's haze show round it), and a map much larger than this one, which waits on its stones and
   plants standing as instances.
+- **The instance sets are instances.** The handoff's stones and plants came into Unreal as an actor a copy. The
+  importer now makes each set's copies the instances of one component (their transforms as imported) on one actor and
+  removes the copies' actors; a set Unreal will not instance stays as it came, and `MOJULO_INSTANCES=0` keeps every
+  copy an actor. A forest path: 12 actors where there were 4,573, the picture the same. The GLB still carries a node a
+  copy, so the import itself is no faster: a set's copies as a list an importer instances directly is what a city of
+  a million stones waits on.
 - **Tried, not in the pack: plants by PCG, through the editor's own MCP server** (Unreal 5.8.2, the valley-morning
   path's field). With `ModelContextProtocol`, `AllToolsets` and `PCG` enabled in the project, the full editor run
   offscreen with `-ModelContextProtocolStartServer` serves its tools over HTTP on this machine, and a client outside
