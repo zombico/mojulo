@@ -26,3 +26,5 @@ Direct a contested handoff from one gameworld exchange beat. The native scene ru
 Paced glides select walk, jog or sprint by travel speed. Steel Serpents uses these on the lab approach and separation. The rehearsal now retargets the same locomotion clips as the game.
 
 Commander Krait wears a neck-length slicked-back blond cut in both the rehearsal and realistic casts. The windswept option remains available for other characters. The exchange holds on his recovery when no headgear is supplied. The Jericho builder now refreshes recipe-only cast entries when their appearance changes.
+
+The exchange beat accepts an optional `approach` in seconds (1–4). In Steel Serpents, Krait takes 1.95 seconds to walk up to the keycard. Coral looks down, checks Krait, plants and springs forward. The shot cuts to the hands before the landing, and the card follows the winner's hand from contact. The approach precedes the timed scramble.

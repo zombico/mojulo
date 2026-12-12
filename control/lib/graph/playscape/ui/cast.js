@@ -306,7 +306,7 @@ export function readCastEffect(k, t, where, ctx = {}) {
   }
   if (k === 'glide') {
     if (o.clip !== undefined) {
-      if (!['offer','reach','rush','brace','recover','rollForward'].includes(o.clip) || o.walk || !o.seconds) throw new Error(w + ' needs a timed performance clip without walk');
+      if (!['offer','gather','reach','rush','snatch','brace','recover','rollForward'].includes(o.clip) || o.walk || !o.seconds) throw new Error(w + ' needs a timed performance clip without walk');
       out.clip = o.clip;
     }
     if (o.to === undefined) throw new Error(`${w}.to is a place or a list of places (a point [x, y, z] sets its height)`);

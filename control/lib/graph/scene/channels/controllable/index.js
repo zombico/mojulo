@@ -3217,12 +3217,18 @@ ${fires ? `  // (a hold is a clip played once and held: firing, it comes up over
   if (BW) mode = BW.mode;
   ` : ''}${glide ? `
   if (e.glide && e.glide.pace && mode === 'jog' && fig.clips.Jog_Fwd_Loop) mode = 'Jog_Fwd_Loop';
-  const action = e.glide && e.glide.clip;
+  // The scene clock can advance a frame after a timed glide lands. Bridge that gap on the
+  // planted key instead of mixing from idle when the next performance starts.
+  if (e.glide || !e.held) rig.plant = null;
+  else if (rig.plant && (rig.plant.left -= dt || 0) <= 0) rig.plant = null;
+  const action = e.glide ? e.glide.clip : rig.plant && rig.plant.clip;
+  if (action && e.glide && ['gather', 'reach', 'rush', 'brace', 'snatch'].includes(action))
+    rig.plant = { clip: action, left: 0.14 };
   const take = action && (action === 'rollForward' ? action : 'exchange_' + action);
   const performed = take && fig.clips[take];
   // A pose sequence normally loops back to its first key. Stop before that return.
   const phaseOfTake = performed && (action === 'rollForward' ? .16 + .68 * e.glide.phase
-    : e.glide.phase * (action === 'reach' ? .8 : action === 'offer' ? .75 : 2/3));
+    : (e.glide ? e.glide.phase : 1) * (['gather','reach','rush'].includes(action) ? .8 : action === 'offer' ? .75 : 2/3));
   if (performed) mode = take;
 ` : ''}  // A BODY STANDING BREATHES: its idle (or its fighting stance) a loop on its own clock, the clip's seconds (\`s\`, three
   // where it carries none), never the gait's phase, which stands still on a body that stands; a held idle stays held
@@ -6778,8 +6784,21 @@ ${glide ? `  // Read the posed bone after both bodies sync. Keep the camera's wo
     const p = new THREE.Vector3().fromArray(head ? bone.head : bone.tail || bone.head);
     if (head) p.z += (bone.tail[2] - bone.head[2]) * 1.46;
     rig.boneMeshes[i].localToWorld(p);
+    const actor = __world.byId[e.pin.target];
+    // Leave the card flat at first contact. Ease from the last floor position into the closing hand.
+    const pickup = !head && actor.glide && actor.glide.clip === 'snatch';
+    let tilt = 1;
+    if (pickup) {
+      if (prop.userData.grip !== e.pin) {
+        prop.userData.grip = e.pin;
+        prop.userData.restPoint = new THREE.Vector3().fromArray(e.transform.pos);
+      }
+      const u = Math.min(1, actor.glide.phase * 2.5);
+      tilt = u * u * (3 - 2 * u);
+      p.lerp(prop.userData.restPoint, 1 - tilt);
+    }
     prop.position.copy(p);
-    prop.rotation.set(head ? 0 : Math.PI/2,0,__world.byId[e.pin.target].transform.heading, 'ZXY');
+    prop.rotation.set(head ? 0 : tilt * Math.PI/2,0,tilt * actor.transform.heading, 'ZXY');
     e.transform.pos = p.toArray();
   }
 ` : ''}  if (__ctrlOwnsCamera${xr ? ' && !__xrCtl' : ''}) __driveCamera(dt);${seats && seats.frame === 'split' ? '\n  __splitDrive(dt);   // (a view a seat: its camera)' : ''}${xr ? '   // (in the headset the head is the camera)' : ''}${figPose ? `

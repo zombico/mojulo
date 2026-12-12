@@ -8,12 +8,36 @@ const fold = (crouch, hinge, left, right, elbowL, elbowR) => ({
   elbowR,
 });
 const low = fold(0.93, 57, 39, 30, 15, 42);
-const brace = fold(0.7, 38, 70, 67, 69, 64);
+// The same planted poses bookend consecutive takes so a cut can fall on either side of a footfall.
+const ready = { ...fold(0.48, 27, -22, 24, 38, 46), head: { pitch: 12 }, stagger: -0.38, stance: 1.45 };
+const grab = { ...fold(1, 72, 64, 21, 8, 56), head: { pitch: 10 }, stagger: 0.56, stance: 1.65 };
+const land = { ...fold(0.94, 62, 29, 72, 45, 12), stagger: -0.64, stance: 1.6, heelL: -30 };
+const brace = { ...fold(0.78, 43, 58, 54, 68, 63), stance: 1.6 };
 const poses = {
   offer: [{}, fold(0.6, 38, 15, 40, 60, 40), fold(0.93, 55, 12, 72, 32, 12), {}],
-  reach: [{}, fold(0.53, 28, 28, 15, 30, 45), low, low, low],
-  rush: [{}, fold(0.46, 38, 44, 60, 53, 72), brace],
-  brace: [brace, fold(0.84, 48, 48, 80, 88, 50), fold(0.95, 55, 46, 44, 63, 60)],
+  gather: [
+    {},
+    { head: { pitch: -19 }, hinge: 4 },
+    { head: { pitch: -19 }, hinge: 4 },
+    { ...fold(0.12, 10, -8, 12, 20, 32), head: { pitch: 10 }, stagger: -0.15 },
+    ready,
+  ],
+  reach: [
+    { head: { pitch: -16 } },
+    { ...fold(0.24, 21, 16, 4, 18, 30), stagger: 0.22 },
+    { ...fold(0.58, 42, 33, 10, 16, 46), stagger: 0.44 },
+    { ...fold(0.87, 61, 51, 18, 10, 55), stagger: 0.56 },
+    grab,
+  ],
+  rush: [
+    ready,
+    { ...fold(0.23, 36, -14, 55, 34, 27), stagger: -0.66, heelL: -38, head: { pitch: 15 } },
+    { ...fold(0.26, 48, -12, 76, 24, 13), lift: 0.13, support: 'none', hipR: { pitch: 57 }, kneeR: 76, hipL: { pitch: -21 }, kneeL: 34, head: { pitch: 16 } },
+    { ...fold(0.55, 55, 12, 77, 38, 10), stagger: -0.88, heelL: -42 },
+    land,
+  ],
+  snatch: [grab, { ...grab, elbowL: 25, shL: { pitch: 74 } }, brace],
+  brace: [land, fold(0.84, 48, 48, 80, 88, 50), brace],
   recover: [low, fold(0.55, 23, 28, 26, 56, 52), {}],
 };
 export function exchangeTakes(manifest) {

@@ -44,11 +44,34 @@ it('uses stable seeded coverage with a fixed crossing and a readable ownership c
     const q = planExchange({ ...spec, treatment }, 19);
     expect(q.cues[5].at - q.cues[2].at).toBeCloseTo(2.8, 3);
     expect(q.beats[0].for).toBeUndefined();
-    expect(q.beats[1].do[1].glide.who).toBe(spec.prop);
+    expect(q.beats[1].do[1].pin).toEqual({ who: spec.prop, target: spec.cast[0], bone: 'handR' });
+    expect(q.beats[4].do[0].glide.who).toBe(spec.prop);
     expect(q.beats.flatMap((b) => b.do ?? []).filter((op) => op.glide?.clip === 'rollForward')).toHaveLength(2);
   }
   expect(() => planExchange({ ...spec, cast: ['a', 'a'] })).toThrow(/distinct/);
   expect(() => planExchange({ ...spec, duration: 0 })).toThrow(/exchange/);
+});
+it('stages the decision during the last step and takes the card at the landing', () => {
+  for (const treatment of ['espionage', 'suspense', 'impact']) {
+    const plan = planExchange({ ...spec, treatment }, 23);
+    let at = 0;
+    const actions = plan.beats.flatMap((b) => {
+      at += b.wait || 0;
+      return (b.do || []).map((op) => ({ at, ...op }));
+    });
+    const take = (clip) => actions.find((a) => a.glide?.clip === clip);
+    const step = actions.find((a) => a.glide?.walk === 'paced');
+    expect(step.glide).toMatchObject({ who: 'krait', seconds: 1.95 });
+    expect(take('gather').at).toBeGreaterThan(step.at);
+    expect(take('gather').at).toBeLessThan(step.at + step.glide.seconds);
+    expect(take('reach').at).toBeCloseTo(step.at + step.glide.seconds);
+    expect(take('rush').at).toBeCloseTo(take('gather').at + take('gather').glide.seconds);
+    const grip = actions.find((a) => a.pin?.target === 'krait').at;
+    for (const clip of ['reach', 'rush']) expect(take(clip).at + take(clip).glide.seconds).toBeCloseTo(grip);
+    expect(take('snatch').at).toBe(grip);
+    expect(grip).toBeCloseTo(plan.cues.find((c) => c.id === 'contact').at);
+  }
+  expect(() => planExchange({ ...spec, approach: 0 })).toThrow(/approach/);
 });
 const E = composeLive();
 function run(skip) {

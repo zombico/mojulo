@@ -5,8 +5,8 @@ import { streamOf } from '../city/plan/dice.js';
 
 const r = (n) => Math.round(n * 1000) / 1000;
 const cards = {
-  espionage: ['escalation', 1.2, 0.42, 0.46, 0.32, 0.38, 0.74, 0.9],
-  suspense: ['suspense', 1.45, 0.85, 0.62, 0.29, 0.43, 0.76, 0.7],
+  espionage: ['escalation', 1.2, 0.42, 0.43, 0.44, 0.48, 0.67, 0.78],
+  suspense: ['suspense', 1.45, 0.85, 0.53, 0.44, 0.5, 0.66, 0.67],
   impact: ['sakuga', 0.87, 0.25, 0.31, 0.24, 0.48, 0.92, 0.75],
 };
 const validPoint = (p) => Array.isArray(p) && p.length === 2 && p.every(Number.isFinite);
@@ -21,6 +21,7 @@ export function planExchange(spec, worldSeed = 0) {
     seed = worldSeed,
     treatment = 'espionage',
     duration = 2.8,
+    approach,
   } = spec ?? {};
   if (
     !Array.isArray(cast) ||
@@ -35,15 +36,16 @@ export function planExchange(spec, worldSeed = 0) {
     !Number.isFinite(duration) ||
     duration < 2.6 ||
     duration > 6 ||
+    (approach !== undefined && (!Number.isFinite(approach) || approach < 1 || approach > 4)) ||
     !Array.isArray(departure) ||
     departure.length !== 2 ||
     !departure.every(validPoint) ||
     Object.keys(spec).some(
-      (k) => !['cast', 'prop', 'centre', 'heading', 'departure', 'headgear', 'seed', 'treatment', 'duration'].includes(k),
+      (k) => !['cast', 'prop', 'centre', 'heading', 'departure', 'headgear', 'seed', 'treatment', 'duration', 'approach'].includes(k),
     )
   )
     throw Error(
-      'exchange needs two distinct cast ids, prop, centre, two departure points, optional headgear, heading, integer seed, treatment (espionage, suspense, impact) and duration 2.6–6',
+      'exchange needs two distinct cast ids, prop, centre, two departure points, optional headgear, heading, integer seed, treatment (espionage, suspense, impact) approach 1–4 and duration 2.6–6',
     );
   const [giver, taker] = cast;
   const [arc, slide, pause, ...weights] = cards[treatment];
@@ -86,29 +88,47 @@ export function planExchange(spec, worldSeed = 0) {
   const [reach, dive, lock, roll] = weights.map((w) => r((duration * w) / sum));
   const recover = r(duration - reach - dive - lock - roll);
   mark('release');
-  lens(1.55, 1.32, 0.31, [prop], 0.03);
+  // Bring the card down with the offering hand. The slide takes over at its lowest key.
+  const lower = r(slide * 0.65);
+  lens(1.82, 1.04, 0.56, [giver], 0.59);
   act(
-    { spawn: { who: prop, at: pt(0, 1.6, 0.025) } },
-    travel(prop, pt(0, 0, 0.025), slide),
+    { spawn: { who: prop, at: pt(-0.29, 1.38, 0.2) } },
+    { pin: { who: prop, target: giver, bone: 'handR' } },
     travel(giver, pt(0, 2.05), slide, 'offer', heading - 180),
   );
-  wait(slide);
+  wait(lower);
+  lens(1.55, 1.32, 0.31, [prop], 0.03);
+  act(travel(prop, [pt(-0.24, 1.22, 0.025), pt(0, 0, 0.025)], r(slide * 0.69)));
+  wait(r(slide * 0.69));
   mark('anticipation');
-  shot('close', [taker], { move: 'push', far: 1.3, side: -1 });
-  wait(pause);
+  // Two measured steps. The final footfall carries across the cut to the giver.
+  const walk = approach ?? r(1 + pause * 1.4);
+  const glance = r(Math.min(0.64, walk * 0.4));
+  shot('two', cast, { from: pt(5.35 + 0.28 * rng(), -0.42, 0.74 + angle), fov: 48, lookH: 0.85 });
+  act({ glide: { who: taker, to: pt(0.19, -0.76), seconds: walk, walk: 'paced', face: heading } });
+  wait(r(walk - glance));
+  lens(0.63, 1.02, 1.52, [giver], 1.43);
+  act(travel(giver, pt(0, 2.05), r(glance + reach), 'gather', heading - 180));
+  wait(glance);
   mark('commitment');
-  lens(3.7, 0, 0.64, cast, 0.89);
-  act(travel(taker, pt(-0.08, -0.69), r(reach + dive), 'reach', heading));
-  wait(reach);
-  act(travel(giver, pt(0.08, 0.73), dive, 'rush', heading - 180));
-  wait(dive);
+  act(travel(taker, pt(0.27, -0.56), r(reach + dive), 'reach', heading));
+  // Stay on the decision through the glance back up, then show the plant and the whole leap.
+  const hold = r(reach * 0.41);
+  wait(hold);
+  lens(4.05, 0.48, 0.54, cast, 0.73);
+  wait(r(reach - hold));
+  act(travel(giver, pt(0.14, 0.81), dive, 'rush', heading - 180));
+  const insert = r(dive * 0.28);
+  wait(r(dive - insert));
+  // Cut on motion, while both hands are still above the card. Anchor on the actors as the prop rises.
+  lens(1.68, -0.32, 0.24, cast, 0.26);
+  wait(insert);
   mark('contact');
-  lens(2.5, -0.85, 1.49, cast, 1.03);
   act(
+    { pin: { who: prop, target: taker, bone: 'handL' } },
     travel(giver, pt(0.21, 0.59), lock, 'brace'),
-    travel(taker, pt(-0.21, -0.59), lock, 'brace'),
-    { shake: { k: treatment === 'impact' ? 0.45 : 0.15, for: 0.16 } },
-    { puff: { is: 'dust', at: pt(0, 0, 0.04) } },
+    travel(taker, pt(-0.21, -0.59), lock, 'snatch'),
+    { shake: { k: treatment === 'impact' ? 0.35 : 0.08, for: 0.12 } },
   );
   if (treatment === 'impact') {
     wait(r(lock * 0.5));
@@ -118,7 +138,6 @@ export function planExchange(spec, worldSeed = 0) {
   mark('reversal');
   lens(1.25, 1.75, 5.35, cast, 0.64);
   act(
-    { pin: { who: prop, target: taker, bone: 'handL' } },
     travel(giver, [pt(0.65, 0), pt(0.22, -1.23)], roll, 'rollForward', heading),
     travel(taker, [pt(-0.65, 0), pt(-0.22, 1.23)], roll, 'rollForward', heading - 180),
     ...(headgear ? [travel(headgear, [pt(0.66, 0.08, 1.32), pt(0.95, -0.23, 0.13), pt(1.28, -0.42, 0.09)], roll)] : []),
