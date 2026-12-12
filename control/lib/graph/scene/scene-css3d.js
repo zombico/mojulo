@@ -22,6 +22,7 @@
  * cameras — Lambert depends on the face normal vs the world light, not the camera.
  */
 
+import { emitFloorBorder } from './floor-border.js';
 import { readableFaces } from './readable-rung.js';
 import { rockPool, rockRepeats, expandRepeats } from '../polygonizer/rock-pool.js';
 import { plantPool, plantRepeats, groveItems } from '../vegetation/pool.js';
@@ -739,7 +740,7 @@ function polarDiscFaces({ cx, cy, R, baseZ = 0, heightAt, toward, base, shade, g
   return faces;
 }
 
-export function extractRoomSceneFaces({ elements = [], roomBasis = {}, presets, tabletop, lighting, light, lamps = [], tint = [1, 1, 1], gravityDarken = true, includeShell = true, shellOmit = ['frontWall'], wallSurface, deferDiffusion = false, bands, readable = null } = {}) {
+export function extractRoomSceneFaces({ elements = [], roomBasis = {}, presets, tabletop, lighting, light, lamps = [], tint = [1, 1, 1], gravityDarken = true, includeShell = true, shellOmit = ['frontWall'], wallSurface, floorBorder, deferDiffusion = false, bands, readable = null } = {}) {
   const plan = resolveRoomSceneElementPlan({ elements, roomBasis, presets, tabletop }, roomBasis);
   const surfaces = resolveRoomSurfaces(roomBasis);
   const { xRange, yRange, zRange } = surfaces.ranges;
@@ -766,7 +767,11 @@ export function extractRoomSceneFaces({ elements = [], roomBasis = {}, presets, 
     for (const s of surfaces.list) {
       if (shellOmit.includes(s.id) || !SURFACE_PALETTE[s.id]) continue;
       const c = surfaceCorners(s);
-      if (cave && CAVE_SURFACES.has(s.id)) {
+      if (s.id === 'floor' && floorBorder) {
+        emitFloorBorder(floorBorder, xRange, yRange, zRange[0], SURFACE_PALETTE.floor, (corners, base) => {
+          faces.push({ corners, fill: shadeT(base, corners, roomCenter), doubleSided: true, group: 'shell:floor', normal: normalToward(corners, roomCenter) });
+        });
+      } else if (cave && CAVE_SURFACES.has(s.id)) {
         faces.push(...caveWallFaces(c, SURFACE_PALETTE[s.id], roomCenter, shade, { id: s.id }));
       } else {
         faces.push({ corners: c, fill: shadeT(SURFACE_PALETTE[s.id], c, roomCenter), doubleSided: true, group: 'shell:' + s.id, normal: normalToward(c, roomCenter) });
@@ -870,8 +875,10 @@ export function extractRoomSceneFaces({ elements = [], roomBasis = {}, presets, 
  * `doorways` are { wall, u0, u1, v0, v1 } in that wall's normalized frame
  * (u = horizontal along the wall, v = up). One doorway per wall is split cleanly
  * into left / right / lintel / sill strips; pass at most one opening per wall.
+ * Optional floorBorder: { axis, centers, width, pitch, origin?, diamond, band? } in world units
+ * (floor-border.js). The same record lives on scene.floorBorder for stored two-point rooms.
  */
-export function buildRoomShellFaces({ xRange, yRange, zRange, omit = [], doorways = [], wallSurface, lighting, light, lamps = [], tint = [1, 1, 1], gravityDarken = true, palette = SURFACE_PALETTE } = {}) {
+export function buildRoomShellFaces({ xRange, yRange, zRange, omit = [], doorways = [], wallSurface, floorBorder, lighting, light, lamps = [], tint = [1, 1, 1], gravityDarken = true, palette = SURFACE_PALETTE } = {}) {
   const lit = resolveLighting(lighting || { light, tint, lamps, gravity: gravityDarken }, { xRange, yRange, zRange });
   const shade = makeShade({ light: lit.L, lamps: lit.lamps, tint: lit.tint, gravityDarken: lit.gravity });
   const [x0, x1] = xRange, [y0, y1] = yRange, [z0, z1] = zRange;
@@ -881,7 +888,8 @@ export function buildRoomShellFaces({ xRange, yRange, zRange, omit = [], doorway
   const push = (corners, base) => faces.push({ corners, fill: shade(base, corners, normalToward(corners, center)), doubleSided: true });
   // a wall quad pushes either flat or as a 'cave' wave mesh; floor + ceiling stay flat.
   const pushWall = (corners, base) => (cave ? faces.push(...caveWallFaces(corners, base, center, shade)) : push(corners, base));
-  push([[x0,y0,z0],[x1,y0,z0],[x1,y1,z0],[x0,y1,z0]], palette.floor);    // floor
+  if (floorBorder) emitFloorBorder(floorBorder, xRange, yRange, z0, palette.floor, push);
+  else push([[x0,y0,z0],[x1,y0,z0],[x1,y1,z0],[x0,y1,z0]], palette.floor);    // floor
   push([[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]], palette.ceiling);  // ceiling
   // each wall as a quad [a,b,c,d]: a→b is +u (horizontal), a→d is +v (up).
   const WALLS = {
@@ -1120,8 +1128,8 @@ ${viewportBlock}
 }
 
 /** Convenience: room scene plan + cameras → self-contained HTML. */
-export function renderRoomSceneToHtml({ elements, roomBasis, cameras, presets, viewBox, unitScale = 30, title = 'mojulo room', lighting, light, lamps, tint, gravityDarken, wallSurface } = {}) {
-  const { faces } = extractRoomSceneFaces({ elements, roomBasis, presets, lighting, light, lamps, tint, gravityDarken, wallSurface });
+export function renderRoomSceneToHtml({ elements, roomBasis, cameras, presets, viewBox, unitScale = 30, title = 'mojulo room', lighting, light, lamps, tint, gravityDarken, wallSurface, floorBorder } = {}) {
+  const { faces } = extractRoomSceneFaces({ elements, roomBasis, presets, lighting, light, lamps, tint, gravityDarken, wallSurface, floorBorder });
   return emitPreserve3dScene({ faces, cameras, viewBox, unitScale, title });
 }
 
@@ -1227,7 +1235,7 @@ export function extractRoomFacesFromManifest(manifest = {}, { light, lighting, s
   const wallSurface = manifest.scene?.wallSurface || pureMandala.room.surface;
   // toon dial: the manifest's `toon` (or scene.toon) bands the room's key, on either lighting path
   const bands = resolveToon(manifest.toon ?? manifest.scene?.toon)?.bands;
-  const base = { elements, roomBasis, shellOmit: omit, wallSurface };
+  const base = { elements, roomBasis, shellOmit: omit, wallSurface, floorBorder: manifest.scene?.floorBorder };
   const { faces, faceCount } = extractRoomSceneFaces(effLighting ? { ...base, lighting: bands ? { ...effLighting, bands } : effLighting } : { ...base, light, bands });
 
   const wf = cameraPrimitive.worldFraming;
