@@ -1,3 +1,4 @@
+import { syncWorkbot } from './workbot-motion.js';
 // Extra silhouette and readable wind-up on the side map's cel robots.
 // One unlit vertex-coloured mesh per rig, in bind space (+y forward, z up).
 // Kept independent of the hit body, the art packs and the simulation clock.
@@ -144,5 +145,5 @@ export function syncBotTrim(THREE, e, group) {
 }
 
 export function botTrimScript() {
-  return 'const __botTrim = ' + syncBotTrim.toString() + ';\n';
+  return 'const __workMotion = ' + syncWorkbot.toString() + ';\nconst __botTrim = ' + syncBotTrim.toString() + ';\n';
 }

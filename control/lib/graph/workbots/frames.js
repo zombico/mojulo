@@ -1,5 +1,5 @@
 // Draw the silhouette in the lane (y,z), then give each armour panel thickness
-// across the lane. Keep all detail on the same four dismantling bones.
+// across the lane. Moving panels are split from the four main bones during rig packing.
 function frame() {
   const parts = [];
   const put = (bone,kind,role,data) => parts.push({bone,kind,role,...data});
@@ -35,7 +35,13 @@ export function bulwark() {
     const arm=s>0?'armR':'armL';
     put('root','track','mouth',{at:[s*.72,0,.42],len:2.33,r:.42,w:.53});
     put('root','track','metal',{at:[s*.99,0,.42],len:2.14,r:.32,w:.04});
-    for(const y of [-.72,0,.72]) hub('root',s,1.02,y,.41,.305);
+    for(const [i,y] of [-.72,0,.72].entries()) {
+      const start=parts.length;
+      hub('root',s,1.02,y,.41,.305);
+      // One asymmetric alignment stripe makes the otherwise round hub legible in motion.
+      panel('root',s*1.23,.02,'plate',[[y-.04,.49],[y+.04,.49],[y+.04,.68],[y-.04,.68]],0);
+      for(const part of parts.slice(start)) part.motion='axle'+i;
+    }
     panel('root',s*.74,.76,'paint',[[-1.19,.67],[1.19,.67],[.9,1.01],[-.79,1.09]]);
     for(let i=0;i<3;i++){
       const y=-.81+.24*i;
@@ -62,6 +68,7 @@ export function bulwark() {
     for(const k of [-1,1]){
       const jaw=[[1.1,.1],[1.27,.39],[1.71,.31],[1.83,.08]];
       shell(.37,'metal',jaw.map(([y,h])=>[y,1.42+k*h]));
+      parts.at(-1).motion=arm+(k>0?'Upper':'Lower');
     }
   }
   return Object.freeze(parts);
@@ -92,7 +99,10 @@ export function drake() {
   spine(.25,'accent',[[-1.67,.62],[-1.91,.79],[-1.929,1.09],[-1.73,.82]]);
   const skull=(w,role,p)=>panel('head',0,w,role,p);
   skull(.89,'trim',[[-.24,3.71],[.83,3.39],[1.52,3.53],[1.34,3.85],[.29,4.2],[-.21,4.03]]);
+  skull(.65,'trim',[[.22,3.44],[1.31,3.35],[1.13,3.51],[.34,3.74]]);
+  parts.at(-1).motion='jaw';
   skull(.8,'plate',[[.28,3.44],[1.41,3.29],[1.57,3.42],[.49,3.64]]);
+  parts.at(-1).motion='jaw';
   skull(.88,'paint',[[.74,3.69],[1.59,3.55],[1.51,3.82],[.86,3.94]]);
   skull(1.03,'paint',[[-.4,4.17],[.69,3.97],[1.15,3.99],[.37,4.31],[-.17,4.33]]);
   for(const s of [-1,1]){
@@ -120,7 +130,9 @@ export function drake() {
       const fin=(x,w,role,p)=>panel('root',s*x,w,role,p);
       fin(.47,.23,'trim',[[-.45,2.83-i*.27],[-.81,3.53-i*.36],[y,z],[y+.31,z-.53]]);
       fin(.6,.07,'paint',[[-.61,3.09-i*.29],[-.84,3.53-i*.36],[y,z],[y+.4,z-.42]]);
+      parts.at(-1).motion='fin'+i;
       fin(.644,.03,'accent',[[-.84,3.46-i*.36],[y+.1,z-.045],[y+.42,z-.27]],0);
+      parts.at(-1).motion='fin'+i;
     }
     hub('root',s,.68,-.87,3.16,.21,'accent');
     const bracer=(w,role,p)=>panel(arm,s*.79,w,role,p);

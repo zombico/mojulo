@@ -984,7 +984,7 @@ export function controllableChannelScript(entities, camera, figures0, { exposeBo
   const combat = camera?.rule === 'side-map' && entities.some(e => e.pilotable && (e.rule?.buster || e.rule?.moveset && e.rule?.strikeFx));
   const panoramas = camera?.rule === 'side-map' && camera.zones?.some(z => z.panorama);
   const gantries = camera?.rule === 'side-map' && camera.zones?.some(z => z.gantry?.length);
-  const botTrim = camera?.rule === 'side-map' && entities.some(e => e?.team === 'foes' && typeof e.body?.figure === 'string' && e.body.figure.startsWith('foe-'));
+  const botTrim = camera?.rule === 'side-map' && entities.some(e => e?.team === 'foes' && typeof e.body?.figure === 'string' && /^(foe|mini|boss)-/.test(e.body.figure));
   // a shooter's carried arms (gunplay.js, gunplay-view.js): a body whose rule says gunplay; absent, nothing is emitted
   const gunplay = entities.some((e) => e && e.rule && e.rule.gunplay);
   // a grenade thrown (throw.js): a body whose loadout carries a thrown weapon; absent, nothing is emitted
@@ -3569,7 +3569,7 @@ ${orbSync}  // POLYGOMER body (platformer.plan.md P2): a rig-less baked mesh. Fa
     return;
   }
   const rigFig = m.userData && m.userData.rigFig;
-  if (rigFig) { __applyWeaponShow(e, rigFig); __syncRigEntity(e, m, rigFig, dt); __applyShieldBreak(e, rigFig);${figDrag ? ' __flailDrag(e, m, rigFig, dt);' : ''}${figLantern ? ' __lantern(e, m, rigFig, dt);' : ''} return; }
+  if (rigFig) { __applyWeaponShow(e, rigFig); __syncRigEntity(e, m, rigFig, dt);${botTrim ? ' if (rigFig.fig.workbot) __workMotion(THREE, e, rigFig);' : ''} __applyShieldBreak(e, rigFig);${figDrag ? ' __flailDrag(e, m, rigFig, dt);' : ''}${figLantern ? ' __lantern(e, m, rigFig, dt);' : ''} return; }
   const fig = m.userData && m.userData.fig;
   if (fig) {
     m.rotation.set(0, 0, e.transform.heading + fig.yaw);

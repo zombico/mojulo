@@ -35,7 +35,13 @@ describe.each(WORKBOT_IDS)('workbot %s', (id) => {
   it('its parts ride their bones: the body, the head, each arm', () => {
     const F = workbotFigure({ card: id });
     expect(F.rig).toBe(true);
-    expect(F.bones.map((b) => b.id)).toEqual(['root', 'head', 'armR', 'armL']);
+    expect(F.bones.slice(0,4).map((b) => b.id)).toEqual(['root', 'head', 'armR', 'armL']);
+    const moving = F.bones.slice(4);
+    expect(moving.map(b=>b.id)).toEqual(id==='drake'
+      ? ['fin0','fin1','fin2','jaw']
+      : ['axle0','axle1','axle2','armRLower','armRUpper','armLLower','armLUpper']);
+    expect(moving.every(b=>F.bones.slice(0,4).some(p=>p.id===b.mount))).toBe(true);
+    expect(F.parts.reduce((sum,p)=>sum+p.faces,0)).toBe(F.workbot.faces);
     expect(F.parts.every(Boolean)).toBe(true);
     expect(F.workbot).toMatchObject({ card: id });
   });

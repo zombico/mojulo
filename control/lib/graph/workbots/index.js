@@ -191,12 +191,16 @@ const shadeOf = (f, P) => { if (f.role === 'eye') return P.eye; const C = WORKBO
 export function workbotFaces(spec) {
   const S = readWorkbotSpec(spec), C = WORKBOTS[S.card], P = { ...C.palette, ...(S.palette ?? {}) };
   const by = new Map(BONES.map((b) => [b, []]));
-  for (const p of C.parts) by.get(p.bone).push(...PART[p.kind](p));
+  for (const p of C.parts) {
+    const faces=PART[p.kind](p);
+    if (p.motion) for (const f of faces) f.motion=p.motion;
+    by.get(p.bone).push(...faces);
+  }
   // (the head turned toward the camera's side about its neck: the face seen)
   by.set('head', turnZ(by.get('head'), C.joints.neck, C.glance ?? 0));
   const all = [...by.values()].flat(), z0 = Math.min(...all.flatMap((f) => f.corners.map((c) => c[2]))), z1 = Math.max(...all.flatMap((f) => f.corners.map((c) => c[2])));
   // (each face its preview's two-tone `fill`, and the cel's `lit` and `shade` tones and its `role`, for the page's toon)
-  const buckets = new Map([...by].map(([b, fs]) => [b, fs.map((f) => { const corners = f.corners.map(([x, y, z]) => [r4(x), r4(y), r4(z - z0)]), [a, bb, c] = corners; return { corners, normal: unit(cross(sub(bb, a), sub(c, a))).map(r4), fill: fillOf({ ...f, corners }, P), lit: litOf(f, P), shade: shadeOf(f, P), role: f.role }; })]));
+  const buckets = new Map([...by].map(([b, fs]) => [b, fs.map((f) => { const corners = f.corners.map(([x, y, z]) => [r4(x), r4(y), r4(z - z0)]), [a, bb, c] = corners; return { corners, normal: unit(cross(sub(bb, a), sub(c, a))).map(r4), fill: fillOf({ ...f, corners }, P), lit: litOf(f, P), shade: shadeOf(f, P), role: f.role, ...(f.motion ? {motion:f.motion} : {}) }; })]));
   const at = (p) => [p[0], p[1], r4(p[2] - z0)], J = C.joints;
   // (its VENTS: where a part marked `vent` ends, the way it points; the page puffs its steam there)
   const vents = C.parts.filter((q) => q.vent && q.kind === 'pipe').map((q) => ({ at: at(q.to), dir: unit(sub(q.to, q.from)).map(r4) }));
@@ -208,6 +212,25 @@ export const workbotHeight = (spec) => workbotFaces(spec).height;
 
 export function workbotFigure(spec) {
   const S = readWorkbotSpec(spec), { bones, buckets, height } = workbotFaces(S);
+  // Secondary parts share the parent's bind space. Split before packing so the
+  // normal rig, outline, cel bakes and wreck all use the same triangles.
+  const glance=WORKBOTS[S.card].glance;
+  for (const parent of BONES) {
+    const fixed=[];
+    for (const face of buckets.get(parent)) {
+      const id=face.motion;
+      if (!id) { fixed.push(face); continue; }
+      if (!buckets.has(id)) {
+        const head=id==='jaw' ? [-.28*Math.sin(glance),.12+.28*Math.cos(glance),3.55]
+          : id.startsWith('axle') ? [0,(Number(id.at(-1))-1)*.72,.41]
+          : id.startsWith('arm') ? [parent==='armR'?1.08:-1.08,1.14,1.42] : [0,0,0];
+        bones.push({id,head:head.map(r4),mount:parent});
+        buckets.set(id,[]);
+      }
+      buckets.get(id).push(face);
+    }
+    buckets.set(parent,fixed);
+  }
   // (drawn as every body on the map is: a CEL body, its lit bake its `col`, its shade bake `colS` on the same corners, its
   // eyes marked `sigM` (its SIGNAL, lit by its tell), `toon` set; the page steps between the two by its own key light and
   // inks it as it inks the rest)
@@ -215,7 +238,7 @@ export function workbotFigure(spec) {
   const L = pack((f) => f.lit), D = pack((f) => f.shade), M = pack((f) => (f.role === 'eye' ? '#ff00fe' : f.lit));
   const mask = (a, b) => { const x = Buffer.from(a, 'base64'), y = Buffer.from(b, 'base64'), m = Buffer.alloc(x.length / 3); for (let v = 0; v < m.length; v++) m[v] = x[v * 3] !== y[v * 3] || x[v * 3 + 1] !== y[v * 3 + 1] || x[v * 3 + 2] !== y[v * 3 + 2] ? 255 : 0; return m.some((q) => q) ? m.toString('base64') : null; };
   const parts = L.parts.map((p, i) => { if (!p) return p; const sig = mask(p.col, M.parts[i].col); return { ...p, colS: D.parts[i].col, ...(sig ? { sigM: sig } : {}) }; });
-  return { ...L, parts, toon: true, workbot: { card: S.card, height, faces: [...buckets.values()].reduce((a, fs) => a + fs.length, 0) } };
+  return { ...L, parts, toon: true, workbot: { card: S.card, height, glance, faces: [...buckets.values()].reduce((a, fs) => a + fs.length, 0) } };
 }
 
 /** A worker bot's VENTS ({ at, dir } in its own frame, grounded): where its steam leaves (the page's steam, body.steam). */
