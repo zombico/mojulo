@@ -1,3 +1,4 @@
+import { prepareScoreLoops } from './mixed-score.js';
 import { emitBeatsKernel } from '../../beats/beats-kernel.js';
 import { audioFeatures, gestureSampleCards, pagePatches, sampleCards } from '../../beats/beats-features.js';
 import { sampleSliceBase64 } from '../../sound-library/library.js';
@@ -73,7 +74,8 @@ if (typeof __BUS !== 'undefined') {
 window.__mojMusicTo = { get piece() { return __piece; }, get up() { return __scoreUp; }, has: (w) => !!(__AUDIO.pieces && __AUDIO.pieces[w]), to: (w) => __musicTo(w) };`;
 }
 
-export function audioChannelScript(audio) {
+export function audioChannelScript(audio, tracks = null) {
+  const baked = tracks && audio.combat && !audio.pieces;
   // adaptive music (audio.combat): the scores play on two engines of their own, crossfaded; the first engine keeps the
   // cues, footsteps and wind at a steady level. Without it every line below is as it was.
   const combat = !!audio.combat;
@@ -117,7 +119,7 @@ export function audioChannelScript(audio) {
   const pieces = !!audio.pieces;
   return `
 // ---- beats audio channel (opt-in, presentation-only) ----
-const __AUDIO = ${safeJson(audio)};
+const __AUDIO = ${safeJson(audio)};${baked ? '\nlet __playMix = null;' : ''}
 const __BEATS_PATCHES = ${safeJson(combat || pieces ? pagePatches(audio.soundtrack, ...(combat ? [audio.combat] : []), ...(bossOn ? [audio.boss] : []), ...Object.values(audio.pieces || {})) : pagePatches(audio.soundtrack))};
 const __BEATS = (${emitBeatsKernel(audioFeatures(audio))})();
 let __beatsCtx = null, __beatsEng = null, __beatsMuted = false, __beatsVol = 1, __beatsOut = null;
@@ -153,7 +155,7 @@ ${combat ? `    __engs = { explore: __beatsMakeEngine(), combat: __beatsMakeEngi
     __engs.explore.setSfx({}); __engs.combat.setSfx({}); __beatsEng.linkDuck(__engs.explore); __beatsEng.linkDuck(__engs.combat);   // a duck dips whichever score plays${bossOn ? '\n    __engs.boss.setSfx({}); __beatsEng.linkDuck(__engs.boss);' : ''}` : ''}
     __engs.combat.master.gain.value = 0;${bossOn ? ' __engs.boss.master.gain.value = 0;' : ''}${samples ? `
     for (const e of Object.values(__engs)) __samplesFor(e);   // the scores' recorded parts` : ''}
-    __startTrack(__engs.explore, __AUDIO.soundtrack);
+    ${baked ? `__playMix = (${prepareScoreLoops.toString()})(__beatsCtx, __AUDIO, ${safeJson(tracks)});\n    ` : ''}__startTrack(__engs.explore, __AUDIO.soundtrack);
     __musicT0 = __beatsCtx.currentTime + 0.08;   // the explore piece's t0: its bar lines are where a change may land` : `    if (__AUDIO.soundtrack.kind === 'beats-composition') __beatsEng.startComposition(__AUDIO.soundtrack, __BEATS_PATCHES);
     else if (__AUDIO.soundtrack.kind === 'beats-pattern') __beatsEng.startPattern(__AUDIO.soundtrack, __BEATS_PATCHES);
     else __beatsEng.startAmbient(__AUDIO.soundtrack, __BEATS_PATCHES);`}
@@ -190,7 +192,7 @@ if (typeof __BUS !== 'undefined') {
 // THE CHANGE: combat comes in when the tension reaches \`enter\`, on the playing piece's next bar line, crossfading over
 // one bar; it goes back once the tension has stayed under \`exit\` for \`hold\` bars. Both pieces share the game's key.
 let __engs = null, __music = { active: 'explore', below: 0 }, __musicT0 = null, __switching = false;
-function __startTrack(eng, r) {
+function __startTrack(eng, r) {${baked ? '\n  if (__playMix(eng, r)) return;' : ''}
   if (r.kind === 'beats-composition') eng.startComposition(r, __BEATS_PATCHES);
   else if (r.kind === 'beats-pattern') eng.startPattern(r, __BEATS_PATCHES);
   else eng.startAmbient(r, __BEATS_PATCHES);

@@ -41,6 +41,7 @@ import { emitShellFor } from '@/lib/graph/game/shell-for';
 import { gzipSync } from 'node:zlib';
 import { skinBakes } from '@/lib/graph/gameworld/hero-wardrobe';
 import { resolveWorldScene, WALK_KINDS } from '@/lib/graph/worlds/world-scene';
+import { adaptiveMix } from '@/lib/graph/beats/adaptive-mix';
 import { emitThreeWorld } from '@/lib/graph/scene/scene-three';
 import { renderBeatsOffline } from '@/lib/graph/beats/beats-render';
 import { rasterizeSketchToPng } from '@/lib/graph/sketch/sketch-png';
@@ -109,6 +110,7 @@ async function emitWorldPage(sketch, role, { cdn = false, era, reads = null } = 
     : (role === 'menu' || role === 'arena') && !exteriorView && (payload.walk || WALK_KINDS.has(kind));
   return emitThreeWorld({
     ...payload,
+    adaptiveTracks: role === 'level' ? await adaptiveMix(payload.audio) : null,
     wireframe: false,
     walk,
     spin: role === 'preview',

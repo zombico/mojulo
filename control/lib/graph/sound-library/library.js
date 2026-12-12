@@ -39,6 +39,8 @@ import { existsSync, readFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
+import { scoreZones } from './score-zones.js';
+
 const ID = /^[0-9a-f]{16}$/;
 
 export function libraryDir() {
@@ -47,7 +49,30 @@ export function libraryDir() {
 }
 
 const read = new Map();
+// A managed library may restrict its delivery in library.json. A process
+// may narrow that choice further, never widen it through the environment.
+export function audioMode() {
+  const lib = indexAtHome();
+  const modes = [lib?.delivery, process.env.MOJULO_AUDIO_MODE].filter((x) => x != null);
+  if (modes.includes('synth')) return 'synth';
+  if (modes.some((x) => !['synth', 'integrated', 'render-only'].includes(x))) return 'synth';
+  return modes.includes('render-only') ? 'render-only' : 'integrated';
+}
+
 export function readLibrary() {
+  return audioMode() === 'integrated' ? indexAtHome() : null;
+}
+
+export function soundStatus() {
+  const lib = indexAtHome();
+  const dir = libraryDir();
+  const cards = Object.values(lib?.cards || {});
+  const available = cards.filter((c) => c && held(dir, c).length);
+  return { mode: audioMode(), directory: dir, indexed: cards.length, available: available.length,
+    instruments: new Set(available.map((c) => c.instrument).filter(Boolean)).size };
+}
+
+function indexAtHome() {
   const dir = libraryDir();
   if (read.has(dir)) return read.get(dir);
   const file = path.join(dir, 'library.json');
@@ -124,8 +149,10 @@ export function recordedLoop(card) {
   return c && c.loop && held(libraryDir(), c).length ? card : null;
 }
 
-export function sampleSlice(cards, { compact = false } = {}) {
-  const lib = readLibrary();
+export function sampleSlice(cards, { compact = false, notesByInstrument } = {}) {
+  const mode = audioMode();
+  if (mode === 'synth' || (mode === 'render-only' && (compact || !notesByInstrument))) return null;
+  const lib = indexAtHome();
   if (!lib) return null;
   const dir = libraryDir(), out = { cards: {}, bytes: {} };
   const take = (v) => {
@@ -150,12 +177,22 @@ export function sampleSlice(cards, { compact = false } = {}) {
         if (card.loop) break;
       }
     } else {
-      // (an INSTRUMENT by its name: every take of every card that plays it, its notes, each with its root; and its
-      // key-offs, the release sounds, under `<name>~release`, each with the register it is for, `keyAt`)
-      const offs = [];
-      for (const k of Object.keys(lib.cards).sort()) if (lib.cards[k]?.instrument === name) for (const v of lib.cards[k].variants || []) {
-        if (lib.cards[k].keyOff) { if (Number.isFinite(v.keyAt) && take(v)) { offs.push(v.id); (out.keyAt ??= {})[v.id] = v.keyAt; if (Number.isFinite(v.keyRoot)) (out.keyRoot ??= {})[v.id] = v.keyRoot; } }
-        else if (Number.isFinite(v.root) && take(v)) ids.push(v.id);
+      // Exclude unavailable masters before finding the nearest playable zones.
+      const ons = [], releases = [], offs = [];
+      for (const k of Object.keys(lib.cards).sort()) {
+        const c = lib.cards[k];
+        if (c?.instrument !== name) continue;
+        for (const v of held(dir, c)) {
+          if (c.keyOff) { if (Number.isFinite(v.keyAt)) releases.push(v); }
+          else if (Number.isFinite(v.root)) ons.push(v);
+        }
+      }
+      const notes = notesByInstrument?.get(name);
+      for (const v of scoreZones(ons, notes, false)) if (take(v)) ids.push(v.id);
+      for (const v of scoreZones(releases, notes, true)) if (take(v)) {
+        offs.push(v.id);
+        (out.keyAt ??= {})[v.id] = v.keyAt;
+        if (Number.isFinite(v.keyRoot)) (out.keyRoot ??= {})[v.id] = v.keyRoot;
       }
       if (ids.length && offs.length) out.cards[`${name}~release`] = offs;
     }
