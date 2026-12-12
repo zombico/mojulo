@@ -56,6 +56,11 @@ describe('Game Bible Studio', () => {
     expect(dispatch).toContain('id="chapter-sound"');
     expect(dispatch).not.toContain('fonts.googleapis.com');
     expect(dispatch).toContain('@media print');
+    for (const book of [atelier, dispatch]) {
+      expect(book).toContain('.bible-studio .st-changed{color:var(--local)}');
+      expect(book).toContain('.bible-studio .st-auto{color:var(--ink)}');
+    }
+    expect(legacy).not.toContain('.bible-studio .st-changed');
     const plates = text => text.match(/<!--plate:[^>]+-->/g);
     expect(plates(dispatch)).toEqual(plates(legacy));
     const nav = navOf(dispatch);

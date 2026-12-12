@@ -16,3 +16,13 @@ The Production desk reads the existing chapter registry and review gates. “Wri
 - Keep a full visual or interactive section in its own module. Surface it with a stable anchor and only add it to the Bible directory when that section rendered. Leave existing anchors and plate markers alone.
 - Keep rich assets in their owning subsystem. Link a live companion view for playback rather than copying its media into the Bible. Keep the core HTML readable and printable without network access.
 - Test both a recipe that uses the feature and one without it. Registering a section should not turn it into a default, change existing review stamps, or affect play.
+
+### Soundtrack decisions
+
+The Score Book owns auditioning and tuning. When integrating the audio branch, keep
+Studio's existing live Score Book link, rather than inlining a second Score Book in
+the main Bible. The companion route passes the actual sketch reference to the score
+resolver, which matters for seed-stable cues. A portable Score Book can be exported
+separately; the main Bible download should not start or embed an audio player.
+Check that a cue decision exported by the companion resolves to the same parts and
+tempo in the built level, and that a game without music gets no score shortcut.

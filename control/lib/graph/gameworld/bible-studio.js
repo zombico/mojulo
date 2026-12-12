@@ -53,6 +53,8 @@ export const STUDIO_CSS = `
 .bible-studio .part{grid-template-columns:minmax(0,1fr);padding-top:clamp(36px,5vw,70px);scroll-margin-top:22px}
 .bible-studio :is(.part,[id^="chapter-"],#gate):target{outline:2px solid var(--c-trail);outline-offset:6px}
 .bible-studio :is(a,summary):focus-visible{outline:2px solid var(--c-trail);outline-offset:3px}
+/* Stamp colors follow the printed sheet, not map inks or the device theme. */
+.bible-studio .st-changed{color:var(--local)}.bible-studio .st-auto{color:var(--ink)}
 .bible-studio :is(.level-grid,.walk,.places,.local,.strip,.many){min-width:0}
 .bible-studio :is(.civ,.nature,.strips){grid-template-columns:minmax(0,1fr);min-width:0}
 .bible-studio :is(.civ>*,.nature>*,.land-hero,.strip-row,.fort,.things){min-width:0}

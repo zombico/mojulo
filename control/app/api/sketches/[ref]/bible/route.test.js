@@ -60,16 +60,23 @@ describe('GET /bible', () => {
   }, 120_000);
 
   it('keeps the Studio directory in a download but leaves the live companion directory out (and does not cache one as the other)', async () => {
-    SketchRepository.create({ ref: 'gw_studio', title: 'Studio example', manifest: { kind: 'gameworld', ...MEADOWMARK, book: { layout: 'studio', skin: 'dispatch' }, sound: {} } });
+    SketchRepository.create({ ref: 'gw_studio', title: 'Studio example', manifest: { kind: 'gameworld', ...MEADOWMARK, book: { layout: 'studio', skin: 'dispatch' }, sound: {}, music: {} } });
     const downloaded = await bible('gw_studio', '?download=1');
     expect(downloaded.status).toBe(200);
     expect(downloaded.headers.get('content-disposition')).toMatch(/attachment/);
     const downloadHtml = await downloaded.text();
     expect(downloadHtml).toContain('Production desk');
     expect(downloadHtml).not.toContain('Live companion books');
+    expect(downloadHtml).not.toContain('id="music-score"');
     const liveHtml = await (await bible('gw_studio')).text();
     expect(liveHtml).toContain('Live companion books');
     expect(liveHtml).toContain('href="?book=sound"');
+    expect(liveHtml).toContain('href="?book=score"');
+    const score = await bible('gw_studio', '?book=score');
+    expect(score.status).toBe(200);
+    expect(await score.text()).toContain('The cue sheet');
+    const scoreDownload = await bible('gw_studio', '?book=score&download=1');
+    expect(scoreDownload.headers.get('content-disposition')).toBe('attachment; filename="Studio-example-score.html"');
     expect(await (await bible('gw_studio', '?download=1')).text()).toBe(downloadHtml);
   }, 120000);
 
