@@ -265,3 +265,12 @@ describe("mint_solid kind 'animal' — the maker door", () => {
     await expect(mintSolidHandler({ kind: 'animal', title: 'x', spec: { maker: 'serpent', params: { girth: [5, 5] } } })).rejects.toThrow(/girth/);
   });
 });
+
+it('mints an opt-in sculpted face with motion and refuses unsupported species', async () => {
+  const mint = species => mintSolidHandler({ kind: 'animal', title: 'Portrait', ref: 'an_portrait', spec: { species, face: 'sculpted', motion: 'walk' } });
+  await expect(mint('fox')).rejects.toThrow(/Sculpted faces support/);
+  await expect(mint('wolf')).resolves.toMatchObject({ ok: true, species: 'wolf' });
+  const plan = SketchRepository.getByRef('an_portrait').manifest.plan;
+  expect(plan.heads[0].plan.ornaments.some(o => o.name === 'muzzlePad')).toBe(true);
+  expect(plan.motion.gaits).toEqual(['walk']);
+});

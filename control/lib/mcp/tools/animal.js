@@ -31,6 +31,7 @@ import { renderAnimalToSvg, ANIMAL_VIEWS } from '@/lib/graph/polygonizer/figure-
 import { ZOO_BUILDS } from '@/lib/graph/polygonizer/figure-animal-build';
 import { QUADRUPED_ARCHETYPES } from '@/lib/graph/polygonizer/figure-animal';
 import { groundedFeet } from '@/lib/graph/polygonizer/figure-animal-foot';
+import { sculptedPlan } from '@/lib/graph/fauna/heads/sculpt.js';
 import { SPECIES as FAUNA, speciesPlan, speciesParams, stanceOf } from '@/lib/graph/fauna/species';
 import { withMotion, motionGaits, motionBehaviors, motionReactions, checkBehaviors } from '@/lib/graph/fauna/rig';
 import { BEHAVIORS, resolveBehavior } from '@/lib/graph/fauna/behavior/index';
@@ -194,6 +195,9 @@ export async function createAnimalHandler(input) {
   const oozeErrs = mutagenErrors(ooze, seed, stylism);
   if (oozeErrs.length) throw new Error(`animal: ${oozeErrs.join('; ')} — read get_solid_vocab({ id: 'animal' }) (Oozes)`);
   const oozed = (ooze !== undefined && ooze !== null) || (stylism !== undefined && stylism !== null);
+  const sculpt = input.face === 'sculpted';
+  if (input.face != null && !sculpt) throw new Error("animal: use face: 'sculpted' or omit face");
+  if (sculpt && (!species || maker || archetype || bug || oozed)) throw new Error('Sculpted faces require an unmutated fauna species');
   if (oozed && (maker || archetype || bug)) throw new Error('`ooze` and `stylism` mutate a `species` (a ring plan from its family\'s tables); a maker body, an archetype or a bug takes none yet');
   // A GAME'S SETTING (mutagen/setting.js; gameworld/cast-setting.js settingOfGame hands it over): the tradition's light,
   // and what the oozes make dressed from the world's ramps. A ring-plan species only; absent ⇒ byte-identical
@@ -253,6 +257,7 @@ export async function createAnimalHandler(input) {
   }
   if (oozed && !FAUNA[species]) throw new Error(`\`ooze\` and \`stylism\` mutate a ring-plan species; '${species}' is ${BUG_SPECIES[species] ? 'a bug' : 'a figure-body recipe'} and takes none yet`);
 
+  if (sculpt && !FAUNA[species]) throw new Error('Sculpted faces require a fauna species');
   // An ARTHROPOD (lib/graph/bugs): a worked bug by `species` (or the name people say, resolved above), or one nobody
   // has built by `bug` (the closest worked bug with the asked part forms worn over it). Ring plans through the layered
   // plan door. MOTION (opt-in, bugs/rig.js): the plan bound to the skeleton its parts give, its gaits as clips.
@@ -293,7 +298,7 @@ export async function createAnimalHandler(input) {
     const B = oozed ? oozeBody(species, { ooze, seed, stylism, ...(setting ? { setting } : {}), ...(colors ? { colors } : {}) }) : null, M = B?.mutagen ?? null, rid = B?.rid ?? species;
     const toon = settingToon(setting);
     const motion = motionSpec(rid, input.motion);
-    const seat = B?.report ?? {}, plan = M ? B.plan : colors ? buildFauna({ ...speciesParams(species), colors }) : speciesPlan(species);
+    const seat = B?.report ?? {}, plan = sculpt ? sculptedPlan(species, colors) : M ? B.plan : colors ? buildFauna({ ...speciesParams(species), colors }) : speciesPlan(species);
     const moved = motion ? withMotion(plan, rid, motion.gaits, motion.keys, motion) : plan;
     if (motion && M) moved.motion = oozeMotion(moved.motion, species, { oozes: M.oozes, seed: M.seed, stylism });
     const res = await createLayeredPlanHandler({
