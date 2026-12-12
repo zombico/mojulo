@@ -85,7 +85,7 @@ is what the recipe stores.
 
 ## Muralizer
 
-Use `{"murals":[{"id":"watch","subject":"fox","palette":"dusk","seed":28,"width":12,"at":[0,0,1]}]}` on a workbench or mesh world. A 12 m wide painting is 5 m tall. Place the bottom centre on the wall, facing −Y at zero yaw. Choose heron, fox, lotus or none. Toggle scenery off for a cutout. Combine with graffiti by moving the lettering just in front of the painted surface. See `lib/graph/muralizer/README.md` for SVG export and custom polygons.
+Use `{"murals":[{"id":"watch","subject":"fox","palette":"dusk","seed":28,"width":12,"at":[0,0,1]}]}` on a workbench or mesh world. A 12 m wide painting is 5 m tall. Place the bottom centre on the wall, facing −Y at zero yaw. Choose skater, dancer, runner or crew for urban figures, heron, fox or lotus for nature scenes, or none for custom artwork. Toggle scenery off for a cutout. Combine with graffiti by moving the lettering just in front of the painted surface. See `lib/graph/muralizer/README.md` for SVG export and custom polygons.
 
 ## Graffiti
 

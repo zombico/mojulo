@@ -10,7 +10,7 @@ it('is deterministic and keeps paint editable',()=>{
   expect(svg).not.toMatch(/image|script|font/);
 });
 
-it.each(['heron','fox','lotus'])('keeps %s stencils convex and in frame',subject=>{
+it.each(['heron','fox','lotus','skater','runner','dancer','crew'])('keeps %s stencils convex and in frame',subject=>{
   for(const seed of [0,1,17,28,500]){
     for(const {points} of paintMural({subject,seed})){
       const turns=points.map(([x,y],i)=>{
@@ -39,4 +39,14 @@ it('rejects unsafe markup, invalid shapes and duplicate groups',()=>{
     expect(()=>muralFaces([spec])).toThrow();
   }
   expect(()=>muralFaces([{id:'a'},{id:'a'}])).toThrow();
+});
+
+it('keeps people as individual stencils in a group',()=>{
+  const options={subject:'crew',scenery:false};
+  const stamps=paintMural(options);
+  expect([...new Set(stamps.map(s=>s.layer))]).toEqual(['runner','dancer','skater']);
+  const faces=muralFaces([options]);
+  expect(faces.length).toBe(stamps.reduce((count,s)=>count+s.points.length-2,0));
+  expect(muralSvg({...options,seed:2})).toBe(muralSvg(options));
+  expect(muralSvg({subject:'crew'})).toContain('data-layer="blocks"');
 });

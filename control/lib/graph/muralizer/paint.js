@@ -13,7 +13,8 @@ function check(ok, message) {
 export function paintMural(spec={}) {
   check(spec && typeof spec==='object' && !Array.isArray(spec),'expected a recipe');
   const {subject='heron', palette='tide', seed=1, mirror=false, scenery=true, shapes=[]}=spec;
-  check(['heron','fox','lotus','none'].includes(subject),'unknown subject');
+  const urban=['skater','dancer','runner','crew'].includes(subject);
+  check(urban || ['heron','fox','lotus','none'].includes(subject),'unknown subject');
   check(Number.isSafeInteger(seed) && typeof mirror==='boolean' && typeof scenery==='boolean','invalid seed or switch');
   const hex=c=>typeof c==='string' && /^#[a-f0-9]{6}$/i.test(c);
   const colors=typeof palette==='string' && Object.hasOwn(palettes,palette)?palettes[palette]:palette;
@@ -23,8 +24,10 @@ export function paintMural(spec={}) {
   let state=seed>>>0;
   const rand=()=> (state=(Math.imul(state,1664525)+1013904223)>>>0)/4294967296;
   const stamps=[];
+  let transform=null;
   let layer='sky';
   function stamp(fill,points) {
+    if(transform) points=points.map(transform);
     stamps.push({layer,fill,points:points.map(([x,y])=>[+(mirror?1200-x:x).toFixed(3),+y.toFixed(3)])});
   }
   function poly(fill,...xy) {
@@ -41,7 +44,7 @@ export function paintMural(spec={}) {
     const d=Math.hypot(dx,dy), a=-dy*r/d,b=dx*r/d;
     stamp(fill,[[0,0],[.32,1],[.68,.77],[1,0],[.68,-.77],[.32,-1]].map(([t,k])=>[x+dx*t+a*k,y+dy*t+b*k]));
   }
-  if (scenery) {
+  if (scenery && !urban) {
     poly(sky,0,0,1200,0,1200,500,0,500);
     const sun=subject==='heron'?695:600;
     oval(hot,sun,218,200,200,0,64);
@@ -74,6 +77,165 @@ export function paintMural(spec={}) {
       const x=90+rand()*1020,y=384+rand()*108;
       leaf(Math.abs(x-sun)<150?gold:i%2?sky:light,x-80,y,55+rand()*110,0,1+rand()*4);
     }
+  }
+  // Urban backdrop. Broad diagonals leave space for the limbs to read.
+  if (urban && scenery) {
+    poly(sky,0,0,1200,0,1200,500,0,500);
+    oval(gold,622,241,226,226,0,64);
+    layer='blocks';
+    for(let i=0;i<20;i++){
+      const x=i*60, y=110+rand()*215;
+      poly(haze,x,y,x+60,y,x+60,500,x,500);
+      if(i%3===0) poly(haze,x+15,y-30,x+43,y-30,x+43,y,x+15,y);
+      for(let j=0;j<4;j++) {
+        const u=x+10+j%2*23, v=y+13+Math.floor(j/2)*24;
+        if(rand()<.65) poly(i%2?gold:sky,u,v,u+12,v,u+12,v+15,u,v+15);
+      }
+    }
+    layer='paste';
+    poly(subject==='runner'?light:jade,0,382,1200,143,1200,405,0,500);
+    poly(ink,0,460,1200,350,1200,500,0,500);
+    for(const side of [0,1]){
+      const x=side*912;
+      for(let i=0;i<5;i++){
+        const u=x+14+i*43,y=147+rand()*(subject==='crew'?52:230);
+        leaf(i%2?hot:gold,u,y,95,-130,24);
+      }
+      for(let i=0;i<45;i++){
+        const x0=x+11+rand()*262,y=38+rand()*400;
+        oval(i%3?light:hot,x0,y,1+rand()*5,undefined,0,8);
+      }
+      for(let i=0;i<3;i++) {
+        const u=x+42+i*51,v=(subject==='crew'?115:330)-i*13;
+        poly(light,u,v,u+17,v-4,u+58,v+24,u+40,v+29);
+        poly(light,u+40,v+29,u+58,v+24,u+30,v+72,u+12,v+76);
+      }
+    }
+    for(let i=0;i<24;i++) {
+      const x=rand()*980,y=464+rand()*30;
+      leaf(i%2?jade:haze,x,y,60+rand()*150,-10,2);
+    }
+  }
+  if (urban) {
+    // Local figure space is 500 units tall. Tapered segments use the
+    // convex hull of two round ends so even a tight elbow stays filled in SVG.
+    function person(pose,origin,scale){
+      layer=pose;
+      transform=([x,y])=>[origin+x*scale,470+(y-470)*scale];
+      const skate=pose==='skater', dance=pose==='dancer';
+      const skin=skate?'#bf6043':dance?'#713746':'#ef966a';
+      const shirt=skate?hot:dance?light:subject==='crew'?'#6835ac':jade, pants=dance?hot:ink;
+      const trim=skate?light:dance?jade:gold;
+      const hip=skate?[-33,219]:dance?[8,242]:[-20,233];
+      const shoulder=skate?[17,138]:dance?[-44,145]:[44,137];
+      const head=skate?[61,103]:dance?[-28,90]:[95,96];
+      const farLeg=skate?[[-151,266],[-112,371],-.16]:dance?[[-74,313],[-141,430],.08]:[[-114,305],[-240,248],-1.04];
+      const nearLeg=skate?[[112,217],[99,330],-.16]:dance?[[125,271],[198,176],.63]:[[119,258],[167,417],.13];
+      const farArm=skate?[[120,155],[221,93]]:dance?[[77,132],[135,45]]:[[133,190],[210,123]];
+      const nearArm=skate?[[-119,116],[-221,185]]:dance?[[-162,156],[-213,63]]:[[-73,133],[-152,204]];
+      function tube(fill,a,b,r,t=r){
+        const dir=Math.atan2(b[1]-a[1],b[0]-a[0]);
+        const angle=Math.acos((r-t)/Math.hypot(b[0]-a[0],b[1]-a[1]));
+        const pts=[];
+        for(const [p,radius,lo,hi] of [[b,t,-angle,angle],[a,r,angle,2*Math.PI-angle]]){
+          for(let i=0;i<=8;i++){
+            const u=dir+lo+(hi-lo)*i/8;
+            pts.push([p[0]+radius*Math.cos(u),p[1]+radius*Math.sin(u)]);
+          }
+        }
+        stamp(fill,pts);
+      }
+      function shoe([x,y],angle) {
+        const pt=(u,v)=>[x+u*Math.cos(angle)-v*Math.sin(angle),y+v*Math.cos(angle)+u*Math.sin(angle)];
+        tube(light,pt(-14,12),pt(44,13),17,13);
+        tube(hot,pt(-14,7),pt(32,10),13,10);
+        tube(light,pt(-10,22),pt(49,22),6);
+        tube(ink,pt(-13,28),pt(51,28),3);
+        for(let i=0;i<3;i++) tube(light,pt(8+i*7,1),pt(3+i*7,9),2);
+      }
+      function leg([knee,ankle,angle],fill){
+        const cuff=ankle.map((v,i)=>v*.78+knee[i]*.22);
+        tube(light,cuff,ankle,15,12);
+        shoe(ankle,angle);
+        tube(fill,hip,knee,52,43);
+        tube(fill,knee,cuff,43,26);
+        const dx=cuff[0]-knee[0],dy=cuff[1]-knee[1],d=Math.hypot(dx,dy);
+        for(const t of [.73,.86]){
+          const x=knee[0]+t*dx,y=knee[1]+t*dy;
+          tube(trim,[x-23*dy/d,y+23*dx/d],[x+23*dy/d,y-23*dx/d],3);
+        }
+      }
+      function arm([elbow,wrist]){
+        tube(skin,elbow,wrist,18,10);
+        const a=Math.atan2(wrist[1]-elbow[1],wrist[0]-elbow[0]);
+        const hand=(u,v)=>[wrist[0]+u*Math.cos(a)-v*Math.sin(a),wrist[1]+u*Math.sin(a)+v*Math.cos(a)];
+        tube(skin,wrist,hand(18,0),10,12);
+        for(let i=-1;i<=1;i++) tube(skin,hand(16,i*7),hand(38-5*Math.abs(i),i*11),4);
+        tube(skin,hand(8,4),hand(16,20),5);
+        tube(gold,hand(-8,-10),hand(-8,10),4);
+        tube(shirt,shoulder,elbow,35,26);
+        tube(shirt,elbow,hand(-66,0),26,22);
+      }
+      if(skate) {
+        const a=[-191,422],b=[198,347];
+        tube(light,a,b,10);
+        tube(jade,a,b,6);
+        tube(light,a,[-217,407],9);
+        tube(light,b,[225,324],9);
+        for(const [x,y] of [[-127,429],[147,376]]){
+          oval(ink,x,y,17); oval(gold,x,y,12); oval(ink,x,y,5);
+        }
+      }
+      const [x,y]=head;
+      if(dance) {
+        for(let i=0;i<8;i++) oval(ink,x-38-i*13,y-12+14*Math.sin(i*.7),32-i*1.8);
+        oval(ink,x-38,y+3,46);
+      } else if(!skate){
+        leaf(hot,x-9,y-12,-173,-36,16);
+        leaf(hot,x-9,y-12,-128,4,11);
+      }
+      arm(farArm);
+      leg(farLeg,dance?'#42305c':'#334374');
+      leg(nearLeg,pants);
+      tube(shirt,shoulder,hip,43,60);
+      tube(skin,shoulder,head,14,13);
+      oval(skin,x,y,24,30,-.26);
+      poly(skin,x+20,y-5,x+32,y+6,x+19,y+9);
+      oval(ink,x+14,y-2,2.6);
+      oval(ink,x-9,y-15,32,20,-.22);
+      oval(ink,x-21,y,13,17);
+      oval(skin,x-12,y+5,6);
+      oval(gold,x-12,y+12,4);
+      if(skate) {
+        oval(jade,x-5,y-25,32,20,-.15);
+        tube(ink,[x-32,y-14],[x+47,y-24],6);
+        oval(light,x+7,y-30,5);
+      } else if(dance) {
+        oval(ink,x-12,y-38,22);
+        tube(hot,[x-36,y-24],[x+5,y-35],4);
+      } else tube(hot,[x-32,y-11],[x+21,y-15],5);
+      arm(nearArm);
+      const u=hip[0]+13,v=hip[1]-28;
+      oval(ink,u,v,26);
+      if(dance){
+        oval(trim,u,v,18); oval(ink,u,v,10); oval(hot,u,v,4);
+      } else if (!skate) {
+        for(const dx of [-10,0,10]) leaf(trim,u+dx-6,v+13,12,-26,4);
+      } else {
+        poly(trim,u+9,v-22,u-16,v+4,u-2,v+4);
+        poly(trim,u-8,v+22,u+16,v-4,u+2,v-4);
+      }
+      for(let i=0;i<3;i++){
+        const a=-.9+i*.36;
+        leaf(light,x+51*Math.cos(a),y+51*Math.sin(a),31*Math.cos(a),31*Math.sin(a),4);
+      }
+    }
+    if(subject==='crew'){
+      person('runner',218,.71);
+      person('dancer',982,.71);
+      person('skater',600,.85);
+    } else person(subject,600,1);
+    transform=null;
   }
   layer=subject;
   if(subject==='heron') {
@@ -146,7 +308,7 @@ export function paintMural(spec={}) {
     oval(ink,600,332,46); oval(gold,600,332,36); oval(hot,600,332,22);
     leaf(light,600,302,0,60,12);
   }
-  if (scenery) {
+  if (scenery && !urban) {
     layer='garden';
     for(const side of [1,-1]){
       const x=side===1?0:1200;
