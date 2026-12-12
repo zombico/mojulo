@@ -46,7 +46,7 @@ import { readScreen, screenPayload } from './screen.js';
 import { buildFlowKernel, defaultFlow, readFlow, withNaming } from './flow.js';
 import { buildTurnKernel, turnOf, TURN_KEYS } from './turn.js';
 import { playCineRuntime } from './play-cine.js';
-import { dispatchArt } from './dispatch-art.js';
+import { dispatchArt, dispatchLogo } from './dispatch-art.js';
 import { shellManaConfig, shellManaCss, shellManaScript } from './play-shell-mana.js';
 
 const CTL = buildControlsKernel();
@@ -138,6 +138,7 @@ export function emitPlayShell(manifest, levels = [], { playtest = false, startLe
   // (a STORY SLIDESHOW in the flow, flow.js `slides`: mana-ui's story screen to draw it on, play-cine.js to play it)
   const slidesIn = Object.values(flow.steps || {}).some((s) => s && Array.isArray(s.slides));
   const stageCard = manifest.front && manifest.front.stage && frontStage ? directCard(FRONT_CARDS[manifest.front.stage.composition], manifest.front.stage.direction, frontStage.background) || null : null;
+  const logo = ui?.menu === 'dispatch' && !stageCard && !frontArt && !uiArt?.['screen.title'] ? dispatchLogo(manifest.title) : '';
   if (ui?.menu === 'dispatch') uiArt = dispatchArt(uiArt, stageCard || frontArt);
   // (the screens in mana-ui, and their sounds where the game's ui names a set the recorded library voices: the sounds are
   // the page script's, play-shell-mana.js shellManaScript, never the cfg's)
@@ -259,7 +260,7 @@ ${bareHud ? '  @media (hover:hover) and (pointer:fine){#pauseBtn{display:none!im
   #debug h4{margin:0;font:600 11px system-ui,sans-serif;text-transform:uppercase;letter-spacing:.1em;color:var(--dim)}${screen ? `
   ${SCREEN_CSS}` : ''}${front ? `
   ${FRONT_CSS}` : ''}${mana ? `
-  ${shellManaCss(ui, { slides: slidesIn, uiArt })}` : ''}${mana && screen ? `
+  ${shellManaCss(ui, { slides: slidesIn, uiArt })}${logo}` : ''}${mana && screen ? `
   ${manaFrameCss(screen)}` : ''}${stageCard ? `
   ${stageCss(stageCard, { mana, live: !!cfg.stage.three, treatment: cfg.stage.treatment, background: !!cfg.stage.background, titleArt: cfg.stage.titleArt })}` : ''}
 </style>${stageCard && cfg.stage.three ? `<script type="importmap">${stageImportmap(frontStage.three)}</script>` : ''}</head>

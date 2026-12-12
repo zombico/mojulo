@@ -259,9 +259,10 @@ it('embeds both Dispatch illustrations offline and gives supplied pictures prior
   const ui = { menu:'dispatch' };
   const marker = /data:image\/webp;base64,/g;
   expect(emit({ ui }).match(marker)).toHaveLength(2);
+  expect(emit({ title:'Hijack City', ui }).match(marker)).toHaveLength(3);
   expect(emit({ ui:{} })).not.toMatch(marker);
   const uiArt = { 'screen.title': { image:'local-title.png' }, 'screen.loading': { image:'local-load.png' } };
-  const html = emitPlayShell(game({ ui }), REFS.map(ref => ({ ref, contract:contract(ref) })), { uiArt });
+  const html = emitPlayShell(game({ title:'Hijack City', ui }), REFS.map(ref => ({ ref, contract:contract(ref) })), { uiArt });
   expect(html).not.toMatch(marker);
   expect(html).toContain('local-title.png');
   expect(html).toContain('local-load.png');
