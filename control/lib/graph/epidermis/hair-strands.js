@@ -76,8 +76,10 @@ export function strandPage({ w = 512, h = 256, cells = HAIR_CARD.cells, dye = nu
  */
 export const LASH_PAGE = Object.freeze({ cells: 4, strands: 9, root: 0.06, tip: 0.012, clump: 3, pull: 0.45, end: 0.55, fill: 0.07, w: 512, h: 128 });
 export const LASH_CELL0 = 100;
-export function lashPage({ w = LASH_PAGE.w, h = LASH_PAGE.h } = {}) {
-  const P = LASH_PAGE, cw = w / P.cells, rgba = new Uint8Array(w * h * 4);
+export function lashPage({ w = LASH_PAGE.w, h = LASH_PAGE.h, paintedRoots = false } = {}) {
+  // With roots supplied by the lid paint, a solid strip duplicates the
+  // margin and aliases under alpha testing. Keep only fine individual hairs.
+  const P = paintedRoots ? { ...LASH_PAGE, root: 0.033, tip: 0.007 } : LASH_PAGE, cw = w / P.cells, rgba = new Uint8Array(w * h * 4);
   for (let c = 0; c < P.cells; c++) {
     const lashes = Array.from({ length: P.strands }, (_, i) => {
       const x = ((i + 0.5 + (hash(c, i, 11) - 0.5) * 0.5) / P.strands) * cw, k = Math.floor((i * P.clump) / P.strands), cx = ((k + 0.5) / P.clump) * cw;
@@ -94,9 +96,9 @@ export function lashPage({ w = LASH_PAGE.w, h = LASH_PAGE.h } = {}) {
           const u = t / L.len, at = L.x + (L.cx - L.x) * P.pull * u * u, half = ((P.root + (P.tip - P.root) * u) * cw) / 2;
           a = Math.max(a, 1 - smooth(half - 0.5, half + 0.7, Math.abs(X - at)));
         }
-        a = Math.max(a, 1 - smooth(P.fill * 0.6, P.fill, t));
+        if (!paintedRoots) a = Math.max(a, 1 - smooth(P.fill * 0.6, P.fill, t));
         const o = (y * w + Math.floor(c * cw + px)) * 4, v = Math.round(255 * (0.86 + 0.14 * hash(c, px, y)));
-        rgba[o] = rgba[o + 1] = rgba[o + 2] = a > 0 ? v : 0; rgba[o + 3] = Math.round(255 * a);
+        rgba[o] = rgba[o + 1] = rgba[o + 2] = a > 0 ? v : paintedRoots ? 235 : 0; rgba[o + 3] = Math.round(255 * a);
       }
     }
   }

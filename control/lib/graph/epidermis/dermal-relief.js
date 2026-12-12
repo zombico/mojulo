@@ -27,6 +27,8 @@
  * null when the head is not one skin or its fit keeps no column (a hero minted before realistic laws 5). Pure and
  * deterministic.
  */
+import { reliefTile } from './dermal-texture.js';
+import { SKIN_REGIONS } from './skin-relief.js';
 import { bakeFieldNormals, meshTangents, axisTangent, FLAT } from '../polygonizer/normal-bake.js';
 import { encodePng } from '../landscape/surface-textures.js';
 import { oneSkinFields } from '../polygonizer/hero-relational-head.js';
@@ -85,6 +87,7 @@ export function heroRelief(mesh, recipe, paint, normals, { size = null, dilate =
   const S = size ?? RELIEF_SIZE[reliefRung(recipe)], scale = S / paint.pages.head[0];
   const width = Math.max(1, Math.round(paint.pages.W * scale)), height = Math.max(1, Math.round(paint.pages.H * scale));
   const bake = bakeFieldNormals({ V, F, uv, N, T, fieldOf: (i) => fieldOfF[i], width, height, dilate, trust: RELIEF_BAKE.trust, step: RELIEF_BAKE.step, trace });
+  if (paint.microSkin && S >= RELIEF_SIZE.L2) applySkinDetail(bake, paint.pages, paint.microSkin);
   // (the atlas's white texel, every unpainted corner's: flat about it, whatever a chart's dilation reached)
   const wx = Math.floor(paint.white[0] * width), wy = Math.floor((1 - paint.white[1]) * height);
   for (let y = Math.max(0, wy - 2); y <= Math.min(height - 1, wy + 2); y++) for (let x = Math.max(0, wx - 2); x <= Math.min(width - 1, wx + 2); x++) bake.rgb.set(FLAT, (y * width + x) * 3);
@@ -140,7 +143,7 @@ export function heroRelief(mesh, recipe, paint, normals, { size = null, dilate =
 
 // The head occupies the rows below the body. Reuse the cloth ORM when present.
 // Without cloth, a small RGB page suffices for these slowly varying zones.
-export function skinRoughness(rough, { W, TH, HW, HH, BH }) {
+export function skinRoughness(rough, { W, TH, HW, HH, BH }, ambient) {
   function write(rgb, w, h) {
     for (let y = Math.floor(BH * h / TH); y < h; y++) {
       const row = Math.floor((y + 0.5) * TH / h) - BH;
@@ -149,7 +152,9 @@ export function skinRoughness(rough, { W, TH, HW, HH, BH }) {
       for (let x = 0; x < w; x++) {
         const col = Math.floor((x + 0.5) * W / w);
         if (col >= HW) break;
-        rgb[(y * w + x) * 3 + 1] = rough[row * HW + col];
+        const dst = (y * w + x) * 3, src = row * HW + col;
+        if (ambient) rgb[dst] = ambient[src];
+        rgb[dst + 1] = rough[src];
       }
     }
   }
@@ -160,4 +165,30 @@ export function skinRoughness(rough, { W, TH, HW, HH, BH }) {
     return { url: 'data:image/png;base64,' + encodePng(rgb, w, h).toString('base64'), w, h, skin: true };
   }
   return { write, texture };
+}
+
+// The close-up normal atlas cannot resolve individual submillimetre pores.
+// Sample the existing skin relief as a filtered slope at texel scale. Leave
+// steep folds alone and keep the field normal's tangent frame and UVs.
+export function applySkinDetail({ rgb, width, height, covered }, pages, { mask, seed, age }) {
+  const [hw, hh] = pages.head, top = pages.body[1];
+  const tile = reliefTile(SKIN_REGIONS.cheek, { size: 12, px: 48, seed, age, strength: 0.32 });
+  for (let y = 0; y < height; y++) {
+    const row = Math.floor((y + 0.5) * pages.H / height) - top;
+    if (row < 0 || row >= hh) continue;
+    for (let x = 0; x < width; x++) {
+      const i = y * width + x, col = Math.floor((x + 0.5) * pages.W / width);
+      if (col >= hw || !covered[i]) continue;
+      const j = i * 3, z = rgb[j + 2] - 127.5;
+      const gain = mask[row * hw + col] / 255 * Math.min(1, (z - 95) / 28);
+      if (gain <= 0) continue;
+      const t = ((y % tile.px) * tile.px + x % tile.px) * 3;
+      const dx = rgb[j] - 127.5 + gain * (tile.normal[t] - 127.5);
+      const dy = rgb[j + 1] - 127.5 + gain * (tile.normal[t + 1] - 127.5);
+      const k = 127.5 / Math.hypot(dx, dy, z);
+      rgb[j] = Math.round(127.5 + dx * k);
+      rgb[j + 1] = Math.round(127.5 + dy * k);
+      rgb[j + 2] = Math.round(127.5 + z * k);
+    }
+  }
 }

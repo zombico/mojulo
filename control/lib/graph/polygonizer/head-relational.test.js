@@ -248,3 +248,46 @@ describe('resting jaw balance', () => {
     expect(corePoints({ jaw: 0.62, jawBalance: 1 }).goR).toEqual(corePoints({ jaw: 0.62 }).goR);
   });
 });
+
+describe('lower cheek bevel', () => {
+  for (const jaw of [0, 0.6]) {
+    it('follows the jaw at ' + jaw + ' without carving the lip, chin or hinge', () => {
+      const build = jowlBevel => relationalHead({
+        sex: 'male', actions: { jaw }, ears: false, relations: { jowlBevel },
+      });
+      const before = build(0), after = build(0.012), v = before.relational.V;
+      const delta = p => (after.bare(p) - before.bare(p)) / v;
+      for (const key of ['li', 'pg', 'goR', 'condyleR']) expect(delta(before.points[key])).toBe(0);
+      const corner = before.points.chR;
+      const p = { x: corner.x + 0.05 * v, y: corner.y - (0.035 + jaw * 0.06) * v,
+        z: corner.z - (0.04 + jaw * 0.1) * v };
+      expect(delta(p)).toBeGreaterThan(0.001);
+      expect(delta(p)).toBeLessThanOrEqual(0.012);
+      expect(delta({ ...p, x: -p.x })).toBeCloseTo(delta(p), 8);
+    });
+  }
+});
+
+describe('profile refinement', () => {
+  for (const sex of ['male', 'female']) {
+    it('inclines the ' + sex + ' ear while preserving its height span', () => {
+      const build = (earProfile, earDrop) => relationalHead({ sex, relations: {
+        ...raisedEar({}, sex), earRelief: 1, earProfile, earDrop,
+      } }).landmarks;
+      const drop = sex === 'male' ? 4 : 0;
+      const a = build(0, 0), b = build(1, drop / MM);
+      const mm = MM / sc;
+      expect(b.earTopR.y - b.tragionR.y).toBeLessThan(a.earTopR.y - a.tragionR.y);
+      for (const key of ['earTopR', 'tragionR']) {
+        expect(Math.abs((a[key].z - b[key].z) * mm - drop)).toBeLessThan(1);
+      }
+    });
+  }
+  it('advances the lips without moving the teeth, corners or chin', () => {
+    const a = corePoints({ jawBalance: 1 }), b = corePoints({ jawBalance: 1, lipAdvance: 0.009 });
+    expect(b.ls.y - a.ls.y).toBeCloseTo(0.009, 8);
+    expect(b.li.y).toBeGreaterThan(a.li.y);
+    expect(b.li.y).toBeLessThan(b.ls.y);
+    for (const k of ['inc', 'chR', 'chL', 'pg', 'me']) expect(b[k]).toEqual(a[k]);
+  });
+});

@@ -437,6 +437,16 @@ const pwl = (pts, x) => { if (x <= pts[0][0]) return pts[0][1]; for (let i = 0; 
  */
 /** how far over the ear's top (mm) the hairline over the ear stays at least */
 const EAR_CLEAR = 12;
+
+// Share the sideburn tip between the scalp, cheek line and clipper. Bound the
+// shift in chart mm so the temple stays in front of the helix on broad faces.
+function sideburnTip(por, tragion, male, drop) {
+  const base = Math.abs(por.X) - 16;
+  return {
+    X: Math.max(base - 12, Math.min(base, Math.abs(tragion.X) - (male ? 11 : 14))),
+    Y: Math.max(por.Y - 20, Math.min(por.Y - 6, tragion.Y)) + (male ? 3 : 19) - drop,
+  };
+}
 /** THE HAIRLINE at a head address: its height there (mm up the chart, the wander a hairline has along it in), and the
  * marks it is laid from (see relationalHeadRegions); the painted face's FRINGE reads how far under it a texel lies */
 export function headHairline(A, D) {
@@ -452,13 +462,17 @@ export function headHairline(A, D) {
   const bald = D.bald ?? 0, mBald = male ? bald : 0, front = mBald ? 50 * smooth(0.45, 1, mBald) : 0;
   const rnd = D.round ?? 0, tmp = (D.temples ?? 0) + (mBald ? 38 * smooth(0, 0.6, mBald) : 0), sb = D.sideburn ?? 0, nape = D.nape ?? 0;
   const Hf = Ht + front;
-  // (over the ear the line clears the ear's top by EAR_CLEAR mm: an ear set at the brow takes no hair's paint on its rim)
-  const earTop = P('earTop'), arch = male && earTop && A.marks.earRelief;
-  const overEar = arch ? earTop.Y + 6 : Math.max(por.Y + 34, earTop ? earTop.Y + EAR_CLEAR : -Infinity);
+  // Let the painted roots meet the inclined helix on both cuts. Ear texels
+  // are masked separately, so the feather can overlap the rim slightly.
+  const earTop = P('earTop'), fitted = earTop && A.marks.earProfile;
+  const arch = fitted || (male && earTop && A.marks.earRelief);
+  const overEar = fitted ? earTop.Y - 1 : arch ? earTop.Y + 6 : Math.max(por.Y + 34, earTop ? earTop.Y + EAR_CLEAR : -Infinity);
   // Laws 47. Bring the female temple forward in chart millimetres. Leave
   // the centre hairline and the clearance over the ear at their own marks.
   const frame = !male && A.marks.templeFrame ? Math.min(8, Math.max(0, sideX - Math.abs(fz.X) - 18)) : 0;
-  const hl0 = pwl([[0, Hf], [Math.abs(fz.X) * 0.7, Hf - 3 - 6 * rnd + 0.3 * tmp], [Math.abs(fz.X) + 6, Ht - (male ? 18 : 10) + tmp], [sideX - 6 - frame, M.g.Y - 8 - frame * 0.5], [sideX - frame, por.Y + (male ? -4 : 14) - sb - frame],
+  const tip = fitted && P('tragion') ? sideburnTip(por, P('tragion'), male, sb) : null;
+  const hl0 = pwl([[0, Hf], [Math.abs(fz.X) * 0.7, Hf - 3 - 6 * rnd + 0.3 * tmp], [Math.abs(fz.X) + 6, Ht - (male ? 18 : 10) + tmp], [(tip?.X ?? (sideX - frame)) - 6, M.g.Y - 8 - frame * 0.5],
+    ...(tip ? [[tip.X - 3, tip.Y + 3], [tip.X, tip.Y], [tip.X + 3, tip.Y + 4]] : [[sideX - frame, por.Y + (male ? -4 : 14) - sb - frame]]),
     // Follow the helix from the sideburn into the nape, in unwrapped scalp millimetres.
     ...(arch ? [[sideX + 4, overEar - 16], [sideX + 9, overEar - 6], [sideX + 17, overEar - 1],
       [sideX + 27, overEar], [sideX + 38, overEar - 2], [sideX + 46, overEar - 9], [sideX + 52, overEar - 22]]
@@ -468,10 +482,10 @@ export function headHairline(A, D) {
   const pk = D.peak ? D.peak * (1 - smooth(0.25, 0.55, mBald)) : 0, hl = pk ? hl0 - pk * Math.max(0, 1 - x / 12) ** 2 : hl0;
   // the edge broken as a hairline is (no hairline is a drawn line): a few millimetres of wander along it, soft over 5 mm
   const wander = 4 * (vnoise(q.X / 7, 0.5, D.seed + 41) - 0.5) + 2 * (vnoise(q.X / 2.2, 3.5, D.seed + 43) - 0.5);
-  return { M, q, x, male, side, P, back, por, fz, tr, Ht, sideX, bald, mBald, front, rnd, tmp, sb, nape, Hf, earTop, overEar, hl0, pk, hl, wander };
+  return { M, q, x, male, side, P, back, por, fz, tr, Ht, sideX, tip, bald, mBald, front, rnd, tmp, sb, nape, Hf, earTop, overEar, hl0, pk, hl, wander };
 }
 function relationalHeadRegions(A, D, put, R) {
-  const { M, q, x, male, side, P, back, por, fz, tr, Ht, sideX, bald, mBald, front, rnd, tmp, sb, nape, Hf, earTop, overEar, hl0, pk, hl, wander } = headHairline(A, D);
+  const { M, q, x, male, side, P, back, por, fz, tr, Ht, sideX, tip, bald, mBald, front, rnd, tmp, sb, nape, Hf, earTop, overEar, hl0, pk, hl, wander } = headHairline(A, D);
   // Feather only behind the ear. Keep the temple and the barber's arch at their original widths.
   const crop = male && A.marks.cropFlow;
   const taper = crop ? smooth(Math.abs(por.X) + 42, back * 0.86, x) : 0;
@@ -513,13 +527,16 @@ function relationalHeadRegions(A, D, put, R) {
   put('chin', face * blobQ(M.pg, 16, 1.2));
   // the beard: under the cheek line (the sideburn's foot → the mouth's corner), the moustache under the nose's base,
   // round the jaw and under the chin to the neck; never the lips
-  const foot = { X: sideX, Y: por.Y + (male ? -4 : 14) }, cor = { X: Math.abs(ch.X) + 6, Y: ch.Y + 6 };
+  const foot = tip ?? { X: sideX, Y: por.Y + (male ? -4 : 14) }, cor = { X: Math.abs(ch.X) + 6, Y: ch.Y + 6 };
   const cheekLine0 = x > cor.X ? cor.Y + ((x - cor.X) / Math.max(1, foot.X - cor.X)) * (foot.Y - cor.Y) : Math.min(M.sn.Y - 2, cor.Y + (cor.X - x) * 2);
   // (a style's lines over the tract: its cheek line lowered on the cheeks, its zones, its neckline; absent, as it was)
   const BS = D.beardStyle ? beardStyleAt(A, D) : null, cheekLine = BS && BS.cheek && x > cor.X ? cheekLine0 - BS.cheek * smooth(cor.X, cor.X + 20, x) : cheekLine0;
   const cut = CUTS[beardCutOf(D.beardCut, D.seed)];
   const u = (x - cor.X) / Math.max(1, foot.X - cor.X);
-  const edge = cut ? cheekLine + cheekOffset(cut, u) : cheekLine;
+  const line = cut ? cheekLine + cheekOffset(cut, u) : cheekLine;
+  // Let connected cuts overlap the soft scalp edge. Keep style masks intact.
+  const edge = tip && male && cut !== CUTS.detached
+    ? Math.max(line, foot.Y + 5 - 2 * Math.max(0, foot.X - x - 5)) : line;
   const feather = cut && u > 0 ? cut.feather : 6;
   const mouthHair = D.moustacheCut || D.beardConnection ? mouthHairMask(M, q.X, q.Y, D) : 1;
   const neckline = cut?.neck ? smooth(M.me.Y - cut.neck - 3, M.me.Y - cut.neck + 3, q.Y) : 1;
@@ -564,12 +581,15 @@ export function dermisAt(A, D, { detail = true } = {}) {
   const mel = Math.max(0, Math.min(1, 1 - lum(swatch) / lum(hexLin(MST[0]))));   // 0 the lightest swatch … ~1 the deepest
   let c = mulc(base0, UNDERTONE_TINT[D.undertone]);
   const Z = D.zones, show = 1 - 0.6 * mel;   // a deep skin shows its blood less
+  // The game material already shades the facial planes. Use one local
+  // pigment layer instead of stacking the midface band and contour tints.
+  const natural = A.part === 'head' && A.marks?.gameSkin;
   const blood = Math.max(w('cheek') * 0.55, w('nose') * 0.6, w('ear') * 0.7, w('knuckles') * 0.6, w('elbow') * 0.5, w('knee') * 0.5, w('fingertip') * 0.55, w('palm') * 0.25, w('sole') * 0.3, w('heel') * 0.4, w('underEye') * 0.15, w('lip') * 0.3, w('axilla') * 0.1);
   const middle = A.part === 'head' ? (A.marks ? band(headXY(A).Y, A.marks.points.sn.Y, A.marks.points.g.Y, 16) : band(A.along, HEAD_LEVELS.noseBase, HEAD_LEVELS.brow, 0.03)) * w('face') * 0.3 : 0;
-  c = tint(c, BLOOD, (blood + middle) * D.flush * Z * show);
-  c = tint(c, YELLOW, Math.max(w('forehead') * 0.5, w('shin') * 0.4, w('knee') * 0.25, w('elbow') * 0.25, w('heel') * 0.3, w('chin') * 0.2) * Z * (0.4 + 0.6 * D.age));
+  c = tint(c, BLOOD, (natural ? blood * 0.62 : blood + middle) * D.flush * Z * show);
+  c = tint(c, YELLOW, Math.max(w('forehead') * (natural ? 0.15 : 0.5), w('shin') * 0.4, w('knee') * 0.25, w('elbow') * 0.25, w('heel') * 0.3, w('chin') * (natural ? 0.06 : 0.2)) * Z * (0.4 + 0.6 * D.age));
   const shadow = D.sex === 'male' ? w('beard') * Math.min(1, D.beard) * (D.stubble > 0 ? 0.45 : 0.25) : 0;
-  c = tint(c, COOL, Math.max(shadow, w('underEye') * 0.3) * Z);
+  c = tint(c, COOL, Math.max(shadow, w('underEye') * (natural ? 0.06 : 0.3)) * Z);
   c = tint(c, VEIN, w('innerArm') * 0.6 * Z * (1 - mel) + w('wrist') * 0.4 * Z * (1 - mel));
   c = mixc(c, mulc(c, [1.08, 1.06, 1.05]), w('innerArm') * 0.5);   // the inner arm: paler, out of the sun
   // glabrous skin: less melanin, so lighter and pinker, the more so the deeper the skin
@@ -579,7 +599,7 @@ export function dermisAt(A, D, { detail = true } = {}) {
   // Laws 48. Pigment follows the tuned landmarks in the unwrapped head chart.
   // Keep the variation relative to the swatch and fade it before the neck seam.
   const finish = A.part === 'head' && A.marks?.skinFinish;
-  if (finish) {
+  if (finish && !natural) {
     const { X, Y } = headXY(A), M = A.marks.points, side = X < 0 ? 'L' : 'R';
     const temple = M['fz' + side], jaw = M['go' + side], malar = M['malar' + side];
     const spot = (p, dx, dy, rx, ry) => Math.exp(-(((Math.abs(X) - Math.abs(p.X) - dx) / rx) ** 2 + ((Y - p.Y - dy) / ry) ** 2));
@@ -590,7 +610,7 @@ export function dermisAt(A, D, { detail = true } = {}) {
     c = tint(c, [1.035, 0.91, 0.954], warm * D.flush * Z * (1 - 0.45 * mel) * (1 + (0.52 + 0.30 * D.age) * mottling));
     c = tint(c, [0.927, 0.954, 1.045], cool * Z * (1 - 0.35 * mel));
   }
-  if (w('lip')) c = mixc(c, mulc(base0, [0.8 - 0.1 * mel, 0.48 + 0.05 * mel, 0.5 + 0.05 * mel]), w('lip') * 0.75);
+  if (w('lip')) c = mixc(c, mulc(base0, [0.8 - 0.1 * mel, 0.48 + 0.05 * mel, 0.5 + 0.05 * mel]), w('lip') * (natural ? 0.70 : 0.75));
   const stick = D.lipstick === undefined ? null : typeof D.lipstick === 'string' ? { colour: D.lipstick } : D.lipstick;
   if (stick && w('lip')) c = mixc(c, hexLin(stick.colour), w('lip') * (stick.amount ?? 0.85));
   if (w('nail')) c = mixc(c, mixc(NAIL, base0, 0.3), w('nail') * 0.8);
@@ -598,6 +618,14 @@ export function dermisAt(A, D, { detail = true } = {}) {
   const m1 = ringNoise(A, 60, seed) - 0.5, m2 = ringNoise(A, 14, seed + 11) - 0.5;
   c = scale3(c, 1 + m1 * (0.06 + 0.06 * D.age));
   c = tint(c, BLOOD, Math.max(0, m2) * 0.25 * D.flush * show);
+  if (natural && A.marks.skinScatter) {
+    // Signed, seed-stable variation rather than another cheek colour band.
+    // Keep the changes relative to the swatch, off the scalp and lipstick.
+    const exposed = Math.max(w('face'), w('ear')) * (1 - w('scalp')) * (1 - w('lip'));
+    const grain = ringNoise(A, 5, seed + 119) - 0.5;
+    const warmth = (0.14 * grain + 0.07 * m2) * exposed * D.flush * show * Z;
+    c = mulc(c, [1 + warmth, 1 - 0.38 * warmth, 1 - 0.53 * warmth]);
+  }
   // freckles where the sun falls: the nose and the cheeks, the shoulders, the forearm's back
   const sun = Math.max(w('nose'), w('cheek'), w('shoulder') * 0.8, A.part === 'forearm' ? near(ad(A.around, 0.5), 0.3) * 0.6 : 0, w('forehead') * 0.3);
   const freckleMask = D.freckles > 0 ? sun * D.freckles * (1 - 0.7 * mel) : 0;
@@ -613,7 +641,17 @@ export function dermisAt(A, D, { detail = true } = {}) {
   rough = mix1(rough, 0.66, Math.max(GLABROUS(R), w('elbow') * 0.8, w('knee') * 0.8, w('heel')));
   if (finish) {
     const coverage = Math.max(w('face'), w('ear')) * (1 - w('scalp'));
-    rough = mix1(0.85, rough + 0.085 + 0.055 * w('cheek') - 0.10 * D.oil * tzone, coverage);
+    if (A.marks.gameSkin) {
+      // Oil concentrates on the nose. Break up the broad cheek highlight at
+      // the cheekbone and keep the lower cheek and beard comparatively dry.
+      const { X, Y } = headXY(A), malar = A.marks.points[X < 0 ? 'malarL' : 'malarR'];
+      const crest = Math.exp(-(((X - malar.X) / 22) ** 2 + ((Y - malar.Y) / 13) ** 2));
+      const sheen = 0.09 * crest + 0.09 * w('eyelid') + 0.055 * w('forehead')
+        + (0.065 + 0.075 * D.oil) * w('nose');
+      const skin = rough + 0.075 + 0.06 * w('cheek') - sheen;
+      const lips = mix1(skin, rough, w('lip'));
+      rough = mix1(0.85, mix1(lips, 0.78, w('beard') * Math.min(1, D.beard)), coverage);
+    } else rough = mix1(0.85, rough + 0.085 + 0.055 * w('cheek') - 0.10 * D.oil * tzone, coverage);
   }
   // ── thinness (the subsurface's reach) ──
   let tr = A.part === 'trunk' || A.part === 'pelvis' ? 0.1 : 0.15;
@@ -737,8 +775,12 @@ export function sideburnOf(A, D) {
   const BS = D.beardStyle ? beardStyleOf(D.beardStyle) : null;
   const mm = BS ? (BS.zones.cheeks || BS.strap ? BS.lengths.cheek : 0) : D.beard > 0 ? D.stubble ?? 0 : 0;
   if (!(mm > 0)) return null;
-  const M = A.marks.points, q = headXY(A), x = Math.abs(q.X), por = M[`porion${q.X >= 0 ? 'R' : 'L'}`] || M.porion, sideX = Math.abs(por.X) - 16;
-  const footY = por.Y - 4 - (D.sideburn ?? 0);
+  const M = A.marks.points, q = headXY(A), x = Math.abs(q.X), por = M[`porion${q.X >= 0 ? 'R' : 'L'}`] || M.porion;
+  const tragion = M[q.X >= 0 ? 'tragionR' : 'tragionL'];
+  const tip = A.marks.earProfile && tragion ? sideburnTip(por, tragion, true, D.sideburn ?? 0) : null;
+  if (tip && D.beardCut === 'detached') return null;
+  const footY = tip?.Y ?? (por.Y - 4 - (D.sideburn ?? 0));
+  const sideX = tip?.X ?? (Math.abs(por.X) - 16);
   const across = smooth(sideX - 6 - SIDEBURN.inner, sideX - 6, x) * (1 - smooth(sideX + 2, sideX + 2 + SIDEBURN.outer, x));
   const rise = 1 - smooth(footY + SIDEBURN.full, footY + SIDEBURN.up, q.Y);
   const band = across * smooth(footY - SIDEBURN.below - 6, footY - SIDEBURN.below, q.Y) * rise;
