@@ -27,6 +27,7 @@
  *
  * Pure: no dice. The same map, the same foes.
  */
+import { stationAt } from './encounters.js';
 const r3 = (v) => Math.round(v * 1000) / 1000;
 /** Facing the way in: down the lane toward the start (the hero faces +y, π/2). */
 export const FACING_IN = r3(-Math.PI / 2);
@@ -101,8 +102,17 @@ export function travellingWeapon(w, height) {
 }
 
 /** A foe as a side map stands it: grown to the game's scale (grownFoe), its gun firing travelling rounds. */
-export function sideFoe(e, stature) {
-  const g = grownFoe(e, stature);
+export function sideFoe(e, stature, layout) {
+  let g = grownFoe(e, stature);
+  // A diving drone waits above a catwalk rather than inside its fascia.
+  const dive = g.rule?.foe?.dive, join = g.rule?.rail?.join;
+  if (dive && join && layout) {
+    for (const zone of layout.zones) for (const span of zone.gantry ?? []) {
+      if (join[1] < span.s0 || join[1] >= span.s1) continue;
+      const altitude = r3(Math.max(dive.altitude, span.top + 1.35 - join[2]));
+      g = { ...g, rule: { ...g.rule, foe: { ...g.rule.foe, dive: { ...dive, altitude } } } };
+    }
+  }
   return g.weapon ? { ...g, weapon: travellingWeapon(g.weapon, g.rule?.collideHeight ?? stature) } : g;
 }
 
@@ -110,7 +120,12 @@ export function sideFoe(e, stature) {
 export function sideMapPlaced(layout, from) {
   if (!from?.length) return [];
   const S = [...layout.spawners].sort((a, b) => a.at[0] - b.at[0]);
-  return S.map((sp, k) => ({ id: `spawn-${k + 1}`, eid: from[k % from.length], at: [0, r3(sp.at[0]), r3(sp.at[1])], heading: FACING_IN, segment: sp.zone }));
+  let previous;
+  return S.map((sp, k) => {
+    const at = stationAt(layout, sp, previous, S[k + 1]?.at);
+    previous = at;
+    return { id: `spawn-${k + 1}`, eid: from[k % from.length], at: [0, r3(at[0]), r3(at[1])], heading: FACING_IN, segment: sp.zone };
+  });
 }
 
 /** What the foe cast reads of a side map: its placements, the hero's spawn, no trail beats, the lane's length. */

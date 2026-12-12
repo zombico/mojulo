@@ -433,7 +433,7 @@ const STARFIELD = [
 // (each layer drifts back a whole number of its own tiles in one loop, the near ones further: parallax, seamless)
 const STARFIELD_DRIFT = { seconds: 70, tiles: [1, 1, 1, 1, 2, 2, 2, 3, 4, 5] };
 // the stage: a shape behind everything a screen holds, in the theme's colours
-const STAGES = (k) => ({
+export const STAGES = (k) => ({
   none: 'none',
   band: [`linear-gradient(-14deg,transparent 0 53.5%,${alpha('#000000', 0.85)} 53.5% 59%,transparent 59%)`, `linear-gradient(-14deg,transparent 0 33%,${k.accent} 33% 53%,transparent 53%)`].join(','),
   burst: `repeating-conic-gradient(from 0deg at 14% 86%,${alpha(k.accent, 0.24)} 0 5deg,transparent 5deg 14deg)`,

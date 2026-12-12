@@ -33,6 +33,7 @@
  *
  * Pure and deterministic.
  */
+import { layGantry } from './gantries.js';
 import { coursePlan } from '../course.js';
 import { FPS } from '../feel/cards.js';
 import { sideMapCamera } from './screen.js';
@@ -213,7 +214,7 @@ export function layoutSideMap(map, { reach, stature }) {
       const floorAt = (u) => floors.find((f) => u >= f.s0 && u <= f.s1) ?? floors[0];
       // (one that falls over a gap stands on the nearest floor, a metre in from its edge: never in the air over a pit)
       const onFloor = (u) => { if (floors.some((f) => u >= f.s0 && u <= f.s1)) return u; const f = floors.reduce((a, b) => (Math.min(Math.abs(u - b.s0), Math.abs(u - b.s1)) < Math.min(Math.abs(u - a.s0), Math.abs(u - a.s1)) ? b : a)); return Math.max(f.s0 + Math.min(1, (f.s1 - f.s0) / 2), Math.min(f.s1 - Math.min(1, (f.s1 - f.s0) / 2), u)); };
-      for (let k = 0; k < (Z.spawners ?? 0); k++) { const u = onFloor((len * (k + 0.5)) / Z.spawners), f = floorAt(u); out.spawners.push({ zone: i, at: [r3(s + u), r3(z + f.z)] }); }
+      for (let k = 0; k < (Z.spawners ?? 0); k++) { const u = onFloor((len * (k + 0.5)) / Z.spawners), f = floorAt(u); out.spawners.push({ zone: i, ...(Z.stations ? { station: Z.stations[k] } : {}), at: [r3(s + u), r3(z + f.z)] }); }
       if (Z.beat === 'landing') out.pickups.push({ zone: i, at: [r3(s + len / 2), r3(z + floorAt(len / 2).z + 0.5)] });
       out.checkpoints.push({ zone: i, at: [r3(s + PAD / 2), r3(z)] });
       return { rect: [s, s + len, zb, zt], exit: [s + len, z + floors.at(-1).z], lock: 'z' };
@@ -332,6 +333,8 @@ export function layoutSideMap(map, { reach, stature }) {
   M.zones.forEach((Z, i) => {
     const F = LAY[Z.kind === 'room' ? 'room' : Z.run](Z, i, s, z);
     out.zones.push({ i, kind: Z.kind, ...(Z.mini ? { mini: Z.mini } : {}), ...(Z.run ? { run: Z.run } : {}), rect: F.rect.map(r3), exit: F.exit.map(r3), lock: F.lock, ...(Z.teach ? { teach: Z.teach } : {}), ...(Z.beat ? { beat: Z.beat } : {}), ...(Z.climb ? { climb: Z.climb } : {}), ...(Z.drop ? { drop: Z.drop } : {}) });
+    if (Z.panorama) out.zones[i].panorama = Z.panorama;
+    if (Z.gantry) out.zones[i].gantry = layGantry(Z.gantry, i, s, z, F.rect, out.solids, stature, reach.moves);
     [s, z] = F.exit;
   });
   // a zone's solids never stand in another zone's open space, nor over another zone's solids: each is cut to what is

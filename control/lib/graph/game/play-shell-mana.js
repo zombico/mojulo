@@ -19,7 +19,7 @@
  *                                  saveSettings, pushPrefs, reset, continueTo, runTitle(), pause: { resume, restart, where (the level, which of how many, the seconds played),
  *                                  quit, sound, rows(), owner(), homeWord(), open }, playing() }
  */
-import { manaUi, manaUiSource, withIdioms, manaCss, lettersCss, themeCss, readTheme, titleLetters } from '../../mana-ui/index.js';
+import { ARTWORK_CSS, readArtwork, withArtwork, manaUi, manaUiSource, withIdioms, manaCss, lettersCss, themeCss, readTheme, titleLetters } from '../../mana-ui/index.js';
 import { uiSoundAudio, UI_SOUND_SET_IDS } from '../beats/ui-sounds.js';
 import { immersiveCss } from './immersive-ui.js';
 import { manaControls, manaGlyphs, manaHostSource, padLayoutSource } from '../controls/mana-controls.js';
@@ -32,8 +32,8 @@ const B = (p) => ({ bind: `ui.${p}` });
 /** A game's `ui` as the shell takes it: every fault said. */
 export function readShellUi(ui, where = 'ui') {
   if (!isObj(ui)) return [`${where} is { theme, languages?, language? }: the look the game's screens are drawn in by mana-ui`];
-  const errors = [];
-  for (const k of Object.keys(ui)) if (!['theme', 'languages', 'language', 'immersive', 'sounds'].includes(k)) errors.push(`${where}.${k}: not part of a game's ui (theme, languages, language, immersive, sounds)`);
+  const errors = ui.art === undefined ? [] : readArtwork(ui.art, where + '.art');
+  for (const k of Object.keys(ui)) if (!['theme', 'languages', 'language', 'immersive', 'sounds', 'art'].includes(k)) errors.push(`${where}.${k}: not part of a game's ui (theme, languages, language, immersive, sounds, art)`);
   if (ui.sounds !== undefined && !(isObj(ui.sounds) && UI_SOUND_SET_IDS.includes(ui.sounds.set))) errors.push(`${where}.sounds: { set } a UI sound set its menus play (${UI_SOUND_SET_IDS.join(', ')})`);
   if (ui.immersive !== undefined && typeof ui.immersive !== 'boolean') errors.push(`${where}.immersive: true where the screens draw no box (a stylish action game's, immersive-ui.js)`);
   try { readTheme(ui.theme === undefined ? 'greybox' : ui.theme); } catch (e) { errors.push(`${where}.theme: ${e.message}`); }
@@ -44,7 +44,7 @@ export function readShellUi(ui, where = 'ui') {
 }
 
 /** The shell's screens as mana-ui draws them. */
-export function shellManaSpec(ui = {}, { picks = false, staged = false, gameOver = false, naming = null, slides = false, wardrobe = false } = {}) {
+export function shellManaSpec(ui = {}, { uiArt = null, picks = false, staged = false, gameOver = false, naming = null, slides = false, wardrobe = false } = {}) {
   const button = (word, emit) => ({ use: 'button', props: { label: { word } }, on: { accept: { emit } } });
   // the name enters letter by letter in its look's way (theme.js titleLetters; a look that says still: at once); on a
   // staged start screen the stage draws the name, and the menu is words with no window behind (front-stage-page.js)
@@ -112,6 +112,20 @@ export function shellManaSpec(ui = {}, { picks = false, staged = false, gameOver
     { use: 'region', props: { at: 'center', variant: 'bare' }, children: [{ use: 'moments', props: { rows: B('moments'), as: 'banner', hold: 1.6, read: 0.6 } }] },
     { use: 'region', props: { at: 'top-right', variant: 'bare' }, when: B('playing'), children: [{ use: 'button', props: { label: '☰' }, on: { accept: { emit: 'pause:open' } } }] },
   ] };
+  // Keep the preview keyed by level id, even for repeated or translated names.
+  if (uiArt && Object.keys(uiArt).some(key => /^(preview|loading)\./.test(key))) {
+    screens.levels = { use: 'screen', props: { place: 'full', title: B('levelsTitle') }, on: { back: { back: true } }, children: [
+      { use: 'split', children: [
+        { use: 'window', props: { variant: 'ghost' }, children: [{ use: 'list', id: 'modes', props: { rows: B('levels'), variant: 'menu' }, on: { accept: { item: 'then' } } }] },
+        { use: 'window', children: [{ use: 'stack', children: [
+          { use: 'image', props: { label: { pick: 'modes.id' } } },
+          { use: 'text', props: { value: { pick: 'modes.name' }, role: 'title' } },
+          { use: 'text', props: { value: { pick: 'modes.about' } } },
+        ] }] },
+      ] },
+      { use: 'button', props: { label: { word: 'back' } }, on: { accept: { back: true } } },
+    ] };
+  }
   const full = withIdioms({ screens, hud, ...(ui.languages ? { languages: ui.languages } : {}), ...(ui.language ? { language: ui.language } : {}) });
   full.defs = Object.fromEntries(Object.entries(full.defs || {}).filter(([k]) => USED.includes(k) || (picks && k === PICK)));
   manaUi.readSpec(full);
@@ -122,7 +136,7 @@ export function shellManaSpec(ui = {}, { picks = false, staged = false, gameOver
 // wireframe would; a backdrop keeps its ground, the theme's own)
 // (and the shell's own pause button gives way to mana-ui's: it stays in the page as the shell's word for whether a level
 // is the player's, never seen or pressed)
-export const shellManaCss = (ui = {}, { slides = false } = {}) => `${manaCss()}\n${lettersCss()}\n${themeCss(ui.theme === undefined ? 'greybox' : ui.theme)}\n#pauseBtn{visibility:hidden!important}\n#mana .mana-image:not([data-ratio=backdrop]){display:none}#mana .mana-image .mana-caption{display:none}#mana .mana-image[data-ratio=backdrop]{background-image:none!important}${ui.immersive === true ? immersiveCss('#mana') : ''}${slides ? '\n#mana .mana-root[data-open=story] .mana-screen::after{background:none}' : ''}`;
+export const shellManaCss = (ui = {}, { slides = false, uiArt = null } = {}) => `${manaCss()}\n${lettersCss()}\n${themeCss(ui.theme === undefined ? 'greybox' : ui.theme)}\n#pauseBtn{visibility:hidden!important}\n#mana .mana-image:not([data-ratio=backdrop]){display:none}#mana .mana-image .mana-caption{display:none}#mana .mana-image[data-ratio=backdrop]{background-image:none!important}${ui.immersive === true ? immersiveCss('#mana') : ''}${slides ? '\n#mana .mana-root[data-open=story] .mana-screen::after{background:none}' : ''}${uiArt ? ARTWORK_CSS : ''}`;
 export function shellManaConfig(ui = {}, opts = {}) {
   const C = manaControls();
   // (its menus' sounds, `ui.sounds`: the set, the recorded library's over it; none recorded here, none at all)
@@ -133,10 +147,19 @@ export function shellManaConfig(ui = {}, opts = {}) {
  *  picker, and the runtime's host wrapped so its sound effects (cues 'full') are heard, not passed on; the recordings
  *  decoded before the first. Muted with the game's sound (the shell's ui.settings.sound). Without, not a byte of it.
  *  (shellManaConfig's `sounds`, `soundsK` and `soundsOf` are this script's: the page's cfg.mana leaves them out) */
-export const shellManaScript = (mana = null) => `const __manaUi = ${manaUiSource()};
+// The current session is already established when the loader opens. Use
+// the level's stable ref even when the displayed place is a run count.
+function artHost(run, context) {
+  return (cfg, api) => {
+    context.current = () => cfg.levels[api.pause.where()?.at - 1];
+    context.preview = ref => cfg.levels.find(level => level.ref === ref);
+    return run(cfg, api);
+  };
+}
+export const shellManaScript = (mana = null, uiArt = null) => `${uiArt ? 'const __manaArt = {};\n' : ''}const __manaUi = ${uiArt ? `(${withArtwork.toString()})(${manaUiSource()}, ${JSON.stringify(uiArt).replace(/</g, '\\u003c')}, __manaArt)` : manaUiSource()};
 const __manaHostK = ${manaHostSource()};
 const __manaPadLayout = (${padLayoutSource()});
-const __mojMana = (${playShellManaRuntime.toString()});${mana && mana.sounds ? `
+const __mojMana = ${uiArt ? `(${artHost.toString()})(${playShellManaRuntime.toString()}, __manaArt)` : `(${playShellManaRuntime.toString()})`};${mana && mana.sounds ? `
 // THE MENUS' SOUNDS (play-shell-mana.js shellManaConfig: the set, the recorded library's over it)
 (function () {
   const S = { K: (${mana.soundsK})(), of: (${mana.soundsOf}), n: 0 };
@@ -281,7 +304,11 @@ export function playShellManaRuntime(cfg, api) {
     // untap: one pick of the turn, as the shell stands (what the pick-screen idiom reads)
     // (`fresh`: another pick than the one up, so the cursor starts at its first row)
     // (`focus`: the row to put the cursor on where the pick is drawn in place, a popup opened over the pick or closed)
-    pick(what, fresh, focus) { UI.ui.pick = what; api.app.textContent = ''; api.show('title'); if (up === 'pick' && !fresh) { if (focus >= 0) rt.focusAt(focus); view.paint(); } else { open('pick'); rt.focusAt(focus >= 0 ? focus : 0); view.paint(); } },
+    pick(what, fresh, focus) {
+      // Picks bypass drawScreen. Release the staged title's layout until
+      // drawScreen restores it on return, including when choosing a slot.
+      if (cfg.stage) document.body.dataset.screen = 'pick';
+      UI.ui.pick = what; api.app.textContent = ''; api.show('title'); if (up === 'pick' && !fresh) { if (focus >= 0) rt.focusAt(focus); view.paint(); } else { open('pick'); rt.focusAt(focus >= 0 ? focus : 0); view.paint(); } },
     // the pause over a held level, and off again; a moment over the play (a run's map cleared)
     pause() { fillPause(); open('pause'); },
     unpause() { if (up === 'pause' || up === 'controls') { hush(() => rt.close()); up = null; view.paint(); } },

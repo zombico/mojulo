@@ -405,3 +405,74 @@ The level's own page carries a small plan of its zones in their places' keys.
 Things that move beside the way (the benchmark says them missing), the boss's second form, the weapon its fall gives the hero, the boss's fight in
 its room, the hero's climb clip seen from behind. After them: a metroidvania (the zones as rooms on a grid, doors gated by powers, the map
 shown in the game; its box laid in greybox: [metroidvania-map.md](metroidvania-map.md)), and the 3D platformer's courses told the same way.
+
+## Guard stations
+
+An across run can specify one station per spawner. The opening's market uses
+`{ run: 'across', screens: 4, teach: 'advanced', spawners: 2, stations: ['rush', 'swoop'] }`.
+The first guard needs room to charge. The second moves forward to threaten the approach.
+The bestiary list still determines which foe fills each role.
+
+The level keeps its hatches, platform geometry and checkpoints. A guard can move up to
+0.6 screens from its hatch onto a nearby floor with a clear approach. The search splits
+floors at crates and leaves at least 0.55 screens between neighbouring guards when
+repositioning. A missing station or an impossible request keeps the hatch position.
+The side-map encounter table defines the distances in metres.
+
+| Station | Purpose |
+| --- | --- |
+| watch | Give a patroller room to turn. |
+| volley | Keep a clear approach to a stationary sentry. |
+| vault | Give a hopping enemy room on both sides. |
+| rush | Leave eight metres for the first charge. |
+| heavy | Leave ten metres for a heavy charge. |
+| swoop | Move the drone's join point toward the approach. |
+| cover | Move a rear sentry toward the preceding threat. |
+
+In the opening, the two chargers at the market and bridge can now meet a running
+hero on a stretch of level ground. Test the route with both a ranged and a melee
+pilot. A shot can interrupt a charge early, so measure actual travel separately
+from available floor.
+
+## Optional upper routes
+
+An across run can carry a `gantry` array. Measure each span in metres from the run entrance along the lane and above its starting floor. For example, on a flat rest run with a regular Galaxy Boy jump, try
+
+```js
+{ run: 'across', screens: 2, beat: 'rest', gantry: [
+  { start: 5, end: 10, rise: 1.96 },
+  { start: 10, end: 13, rise: 1.96, fragile: true },
+  { start: 15, end: 20, rise: 1.96 },
+] }
+```
+
+Keep spans ordered and at least a metre wide. Leave a takeoff floor at the first edge and headroom on the lower path. Layout checks the frame and estimates jump reach. Play the route with the intended pilots to check actual timing.
+
+The camera zone carries the resolved surfaces to both the renderer and the movement rule. Only the pilot lands on them, from above. Down drops through. Ground probes for walking foes still see the original floor. A fragile span needs a continuous floor beneath it. It shakes on landing, falls after 0.82 seconds and returns four seconds after contact. Each span has its own timer in the running world.
+
+## Outdoor panoramas
+
+Give an open horizontal run a skyline and a mechanical deck with a `panorama` on its zone.
+
+```js
+{ run: 'across', screens: 3, beat: 'rest', open: true,
+  panorama: { theme: 'relay' } }
+```
+
+Choose `relay` for the blue radio skyline or `sunrise` for clouds and a suspension bridge. The browser draws a deterministic sky for both. Keep that default on hosts without image generation unless the user supplies art.
+
+Where an agent has image generation, it can supply an optional painted horizon. For example, set `panorama: { theme: 'sunrise', image: 'sky/dawn.webp' }` and ship that file relative to the level HTML. Use a roughly 2:1 image with its main features inside the central two thirds. Leave out actors, platforms, foreground cables and UI. Use a relative path of simple directory and file names with a PNG, JPEG or WebP extension. The renderer keeps the procedural sky until the image loads.
+
+The camera pans slowly across the horizon, faster past the bridge cables and at full speed past the deck. The floor art follows the clipped floor spans. None of these visual layers participates in ground probes. A run without a panorama keeps its existing dressing.
+
+## Reading attacks at side-map scale
+
+The combat view runs on side maps with a pilotable buster or a moveset with strike effects. Cel pilots use a coloured edge light on the existing normals, with the face mostly excluded. Other figures keep their ink. A buster shot pushes the arm back before the torso follows. Blade cuts wind up and follow through on their normalized swing time. The final cut has a longer trail.
+
+The rig writes a fresh pose before the view adds its offsets. A dash keeps two previous poses using the existing bone geometry. A shared triangle buffer draws projectile wakes, muzzle stars, hit sparks and fragments. The simulation clock drives their ages. All of this is presentation only. Keep contact windows, damage and floor probes in the movement and combat rules.
+
+### Powered attacks
+
+For pilots with a Crush meter, the power view uses one extra mesh. Charge bands follow the unlocked tiers. The top buster shot carries its own orbit. Lightning Step traces the dive angle before leaving a forked trail, and Moondragon spirals up from takeoff.
+
+Both ultimates use the same simulation event. Galaxy Crush pulls streaks into the disk and ejects two jets. A Star Saber pilot draws a seven-point seal and five alternating cuts. Their brightest frame follows the burst flag, 0.72 seconds into the default 1.6-second move. Change the rule's beat to retime both the hit and its visual cue.
