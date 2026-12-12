@@ -25,4 +25,4 @@ Direct a contested handoff from one gameworld exchange beat. The native scene ru
 
 Paced glides select walk, jog or sprint by travel speed. Steel Serpents uses these on the lab approach and separation. The rehearsal now retargets the same locomotion clips as the game.
 
-Commander Krait wears the windswept blond cut in both the rehearsal and realistic casts. The exchange holds on his recovery when no headgear is supplied. The Jericho builder now refreshes recipe-only cast entries when their appearance changes.
+Commander Krait wears a slicked-back blond cut in both the rehearsal and realistic casts. The windswept option remains available for other characters. The exchange holds on his recovery when no headgear is supplied. The Jericho builder now refreshes recipe-only cast entries when their appearance changes.

@@ -65,6 +65,7 @@ export const HAIR_LIBRARY = Object.freeze({
   taper: { collection: 'male', base: 'cap', controls: ['volume', 'fringe', 'part', 'fade', ...FORM, 'definition'], low: CAP, lifts: LIFTS, form: 'square', part: true, note: 'a side part with tapered sides' },
   undercut: { collection: 'male', base: 'cap', controls: ['volume', 'fringe', 'part', 'fade', ...FORM, 'definition'], low: HIGH_SIDES, lifts: [-0.014, 0.008, 0.018, 0.022], form: 'square', part: true, shelf: 0.006, note: 'shaved sides, a full top on a shelf' },
   crop: { collection: 'male', base: 'cap', controls: ['volume', 'fringe', ...FORM, 'definition'], low: CAP, lifts: LIFTS, legacy: true, form: 'triangle', note: 'the short cap' },
+  'slick-back': { collection: 'male', base: 'cap', controls: ['volume', 'definition'], low: [6.1, 6.15, 6.2, 6.25, 6.35, 6.2, 4.1, 3.4, 2.8], lifts: [-0.014, 0.006, 0.014, 0.015], combBack: 0.02, note: 'a clean brow with a low crest combed back to a tapered nape' },
   quiff: { collection: 'male', base: 'cap', controls: ['volume', 'fringe', 'part', ...FORM, 'definition'], low: CAP, lifts: LIFTS, form: 'triangle', quiff: 0.030, note: 'the front swept up' },
   swept: { collection: 'male', base: 'cap', controls: ['volume', 'length', ...FORM, 'definition'], low: CAP, lifts: LIFTS, legacy: true, form: 'square', sweptFringe: true, channels: 0.004, note: 'swept back, the fringe to one side' },
   curtains: { collection: 'male', base: 'fall', controls: ['volume', 'length', 'part', 'definition'], low: CAP, lifts: LIFTS, part: true, fall: { drop: 0.06, frontGap: 5, front: 0.15, open: true }, note: 'a short fall parted at the middle' },
@@ -210,6 +211,13 @@ function buildCap(carrier, style, c) {
     if (style.form && fraction > 0) {
       const slope = style.form === 'triangle' ? 0.010 * rel(style, c.topSlope) * front * upper : 0.006 * (c.topSlope - 1) * (front - 0.4) * upper;
       p = add(p, [0, slope * 0.5, slope]);
+    }
+    if (style.combBack && fraction > 0) {
+      // Keep the hairline fixed. Raise the first ring, then sweep the crown toward the nape.
+      const arch = dmath.sin(Math.PI * fraction);
+      const lift = style.combBack * V * arch;
+      const grooves = 0.003 * D * dmath.cos(t * Math.PI) * arch;
+      p = add(p, [0, -lift * fraction, (lift + grooves) * front]);
     }
     if (style.quiff && fraction > 0) { const rise = style.quiff * D * V * front * gauss(fraction - 0.45, 0.35); p = add(p, [0, rise * 0.6, rise]); }
     return p;
@@ -417,7 +425,7 @@ function buildLocks(carrier, style, c, anchors) {
       const tip = at(3.9, t + 0.6, side, 0.025).p;
       tip[1] -= 0.023 * c.wave;
       tip[2] -= (0.025 + 0.092 * u + (i % 2) * 0.023) * c.length;
-      lock('hairLock' + (7 + i), root, mid, tip, 0.023, 0.013, side);
+      lock('hairLock' + (7 + i), root, mid, tip, 0.023 - 0.005 * u, 0.013, side);
     }
     return meshes;
   }

@@ -841,12 +841,9 @@
         "spec": {
           "gear": {},
           "hair": {
-            "style": "windswept",
-            "volume": 1.22,
-            "length": 1.12,
-            "part": 1.2,
-            "wave": 1.2,
-            "definition": 1.22
+            "style": "slick-back",
+            "volume": 1.06,
+            "definition": 1.18
           },
           "palette": {
             "Skin": "#a07e56",
@@ -867,9 +864,13 @@
             "seed": 11,
             "age": 39,
             "scalp": {
-              "style": "windswept",
-              "length": 0.197,
-              "type": "wavy"
+              "style": "slick-back",
+              "type": "straight",
+              "length": 0.105,
+              "volume": 0.085,
+              "tousle": 0,
+              "ragged": 0,
+              "frizz": 0
             }
           },
           "skin": {

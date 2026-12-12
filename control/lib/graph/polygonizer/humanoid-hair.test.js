@@ -29,7 +29,7 @@ const locksOf = (head) => Object.keys(head.parts).filter((k) => k.startsWith('ha
 // The library is data on a few builder paths: the base mass (none / cap / fall / tail / locks), the tail's or the locks'
 // own kind, and whether the style is a pinned legacy one (its controls read relative to 1). One style per path, the first
 // of each in library order, chosen here rather than by hand; a new style is covered by the path it runs through.
-const pathOf = (id) => { const s = HAIR_LIBRARY[id]; return [s.base, s.locks?.kind ?? s.tail?.kind ?? '', s.legacy ? 'legacy' : ''].join('/'); };
+const pathOf = (id) => { const s = HAIR_LIBRARY[id]; return [s.base, s.locks?.kind ?? s.tail?.kind ?? (s.combBack ? 'combBack' : ''), s.legacy ? 'legacy' : ''].join('/'); };
 const STYLE_SAMPLE = Object.values(Object.groupBy(HAIR_STYLE_NAMES, pathOf)).map((g) => g[0]);
 
 // the bytes `hairMass` grew on 2026-09-26, before the library: the same three styles at every control 1 must be these

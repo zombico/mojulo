@@ -163,15 +163,15 @@ it('keeps the full lab exit and the lift doors intact on skip', () => {
   for (const tick of [1, 300, 750, 925]) expect(play(tick)).toEqual(final);
 });
 
-it('keeps Krait’s swept blond hair in both cast grades', async () => {
+it('keeps Krait’s combed-back blond hair in both cast grades', async () => {
   const { readScalp } = await import('../epidermis/dermal-hair.js');
   const { resolveHair } = await import('../polygonizer/humanoid-hair.js');
   const cast = JSON.parse(readFileSync(new URL('../../../scripts/spikes/jericho/cast.json', import.meta.url)));
   const krait = cast.garrison.commander.mint.spec;
   expect(krait.headgear).toBeUndefined();
   expect(krait.gear).toEqual({});
-  expect(resolveHair(krait.hair).style).toBe('windswept');
+  expect(resolveHair(krait.hair).style).toBe('slick-back');
   expect(krait.face.scalp.style).toBe(krait.hair.style);
-  expect(readScalp(krait.face.scalp).type).toBe('wavy');
+  expect(readScalp(krait.face.scalp)).toMatchObject({ type: 'straight', fringe: false, tousle: 0, frizz: 0 });
   expect(krait.skin.hairColour).toBe(krait.palette.Hair);
 });
