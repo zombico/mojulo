@@ -35,12 +35,19 @@ export function carapace(torso, { seam, edge, centre, relief }) {
       if (k === arc.length - 1) break;
       const join = k < 3 ? phase === 0 : phase === 3 || (rim && phase === 0);
       const core = k < 2 ? phase === 2 || phase === 3 || phase === 4 : k === 5 && (phase < 2 || phase > 4);
+      // Stagger worn edges and darker growth bands along the existing rings.
+      const wear = (j * 5 + k * 3 + phase * 7) % 11;
+      const border = wear < 3 ? 'ShellWear' : 'ShellEdge';
+      const field = wear < 2 ? 'ShellPatina' : 'Coat';
       bands.push(k >= 14 ? 'Belly' : join || k === 3 || k === 9 || k === 13 ? 'ShellSeam'
-        : k === 2 || k === 8 || k === 12 ? 'ShellEdge' : core ? 'ShellCentre' : rim ? 'Horn' : 'Coat');
+        : k === 2 || k === 8 || k === 12 ? border : core ? (wear < 3 ? 'ShellEdge' : 'ShellCentre') : rim ? 'Horn' : field);
     }
     stations.push({ id: 'st' + i, points });
     if (i < count) bandGroups['st' + i + '-st' + (i + 1)] = bands;
   }
   Object.assign(torso, { kind: 'rings', slots: [...slots], mirror: null, stations, bandGroups });
-  return { ShellSeam: seam, ShellEdge: edge, ShellCentre: centre };
+  const blend = (a, b, t) => '#' + [1, 3, 5].map((i) => Math.round(mix(
+    parseInt(a.slice(i, i + 2), 16), parseInt(b.slice(i, i + 2), 16), t)).toString(16).padStart(2, '0')).join('');
+  return { ShellSeam: seam, ShellEdge: edge, ShellCentre: centre,
+    ShellWear: blend(edge, '#e8cb8b', .42), ShellPatina: blend(centre, seam, .58) };
 }

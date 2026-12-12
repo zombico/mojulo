@@ -27,9 +27,16 @@ export function wingCase(part, rings) {
   return part;
 }
 
-export function finishChitin(plan, sections) {
+export function finishChitin(plan, sections, wings, finish) {
   const palette = plan.palette;
   const paint = [];
+  // The thicker leading edge stays opaque against light backgrounds.
+  wings?.forEach((wing, i) => {
+    if (!['membrane', 'narrow'].includes(wing.form)) return;
+    const part = 'wing' + (i === 0 ? 'Fore' : i === 1 ? 'Hind' : i);
+    palette.WingSpar = tint(palette.Wing, palette.Leg, .56);
+    paint.push({ part, t: [0, .09], group: 'WingSpar' });
+  });
   function tone(group, suffix, colour, amount) {
     const name = 'Chitin' + group + suffix + Math.round(amount * 100);
     palette[name] = tint(palette[group], colour, amount);
@@ -66,11 +73,17 @@ export function finishChitin(plan, sections) {
     }
     if (/^elytron\d*R$/.test(name)) {
       const id = name.slice(0, -1);
+      if (finish === 'jewel') {
+        palette.CaseBlue = tint(palette[group], '#159baa', .67);
+        palette.CaseGold = tint(palette[group], '#b8bb43', .46);
+        paint.push({ part: id, t: [.22, .39], group: 'CaseBlue' },
+          { part: id, t: [.39, .56], group: 'CaseGold' });
+      }
       paint.push({ part: id, t: [0, .09], group: dark(group) },
         { part: id, t: [.13, .23], run: [.16, .74], group: light(group, .1) });
     }
     if (/^metasoma\d+$/.test(name)) paint.push({ part: name, run: [0, .2], group: dark(group) });
-    if (group === 'Eye') paint.push({ part: name.slice(0, -1), run: [.41, .58], t: [0, .14], group: light(group, .72) });
+    if (group === 'Eye') paint.push({ part: name.slice(0, -1), run: [.41, .5], t: [0, .14], group: light(group, .49) });
     if (/(Finger|Dactyl)R$/.test(name)) paint.push({ part: name.slice(0, -1), run: [.65, 1], group: dark(group) });
   }
   for (const [group, exp] of [['Leg', /(?:Femur|Tibia)R$/], ['Claw', /PalmR$/]]) {

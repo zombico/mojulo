@@ -36,6 +36,7 @@ import { BEHAVIORS, resolveBehavior, repertoire } from './behavior/index.js';
 import { posable, behaviorFrames, prepare as preparePose } from './behavior/pose.js';
 import { reactsOf, reactionFrames, REACTION_SECONDS } from './behavior/react.js';
 import { strikesOf, strikeWaysOf, strikeFrames, strikeSeconds, strikeTiming, STRIKE_WAYS } from './behavior/strike.js';
+import { shellFinish, withFinishes } from './animal-finish.js';
 import { packLayeredRig } from '../polygonizer/station-loft-rig.js';
 import { shapeId } from '../polygonizer/station-loft-plan.js';
 import { bodyPlan, bodyLocomotion } from './body.js';
@@ -240,7 +241,9 @@ export function packFaunaRig(mesh, skin, motion, opts = {}) {
   if (motion.surface === 'natural-v1') opts = naturalSurface(mesh, dog ? 'dog' : id, opts);
   else if (motion.surface) opts = coatOptions(mesh, id, motion.surface, opts, motion.catStyle);
   if (dog) ({mesh,opts}=dogCoat(mesh,dog,opts));
+  if (mesh.groups.includes('ShellSeam')) opts = { ...opts, finishAt: shellFinish };
   const pack = packLayeredRig(mesh, deformation?.skin ?? skin, stand, { ...opts, clips: {} });
+  if (opts.finishAt) withFinishes(pack);
   const clips = {};
   const packed = (frames, loop) => {
     const flat = [];

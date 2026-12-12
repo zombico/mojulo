@@ -949,6 +949,7 @@ class GlbBuilder {
     // (the engine skeleton writes them too when the figure carries its relief: rig-tpose.js re-rests them with the mesh)
     const carried = this.lit && (!parents || ntex !== null) && fig.parts.every((p) => !p || typeof p.nrm === 'string') && fig.parts.some(Boolean) ? [] : null;
     const tangents = carried && (ntex !== null || ctex) ? [] : null;
+    const finishes = this.lit && fig.finishes && !boxed && tex === null && !covered ? [] : null;
     fig.bones.forEach((bone, bi) => {
       const part = fig.parts[bi];
       if (!part) return;
@@ -996,6 +997,9 @@ class GlbBuilder {
         if (cd.length !== ci.length * W) throw new Error(`skinned export: rig '${name}' part ${bone.id} corrective rows do not match their vertices`);
         for (let k = 0; k < ci.length; k++) { corrAt.push(base + ci[k]); corrRow.push(cd.subarray(k * W, k * W + W)); }
       }
+      if (finishes && part.finishRuns) {
+        for (const [start, count, key] of part.finishRuns) finishes.push([triangles + start, count, key]);
+      }
       vertices += d.vertexCount;
       triangles += d.triangleCount;
     });
@@ -1033,6 +1037,24 @@ class GlbBuilder {
       const [u0, v0, u1, v1] = fig.paintTex.alphaBox, inBox = (v) => A.U[2 * v] >= u0 && A.U[2 * v] <= u1 && A.U[2 * v + 1] >= v0 && A.U[2 * v + 1] <= v1, body = [], cards = [];
       for (let t = 0; t < I.length; t += 3) (inBox(I[t]) && inBox(I[t + 1]) && inBox(I[t + 2]) ? cards : body).push(I[t], I[t + 1], I[t + 2]);
       if (cards.length) { I = body; cardIdx = cards; }
+    }
+    // A weld remaps vertices but preserves triangle order. Share attributes,
+    // skin and morph data across all surfaces, splitting only the indices.
+    const surfaces = new Map();
+    if (finishes?.length) {
+      const body = [];
+      let cursor = 0;
+      for (const [start, count, key] of finishes) {
+        if (!fig.finishes[key] || start < cursor / 3 || count < 1 || (start + count) * 3 > I.length ||
+            !Number.isInteger(start) || !Number.isInteger(count)) throw new Error('invalid rig finish run');
+        while (cursor < start * 3) body.push(I[cursor++]);
+        if (!surfaces.has(key)) surfaces.set(key, []);
+        const ids = surfaces.get(key);
+        while (cursor < (start + count) * 3) ids.push(I[cursor++]);
+      }
+      while (cursor < I.length) body.push(I[cursor++]);
+      if (body.length) I = body;
+      else surfaces.clear();
     }
     const prim = { attributes, mode: MODE_TRIANGLES, material, indices: this.indexAccessor(IndexArr.from(I)) };
     const prims = [prim];
@@ -1147,6 +1169,16 @@ class GlbBuilder {
       } } : {}) } };
     }
     // (the cards' primitive: the body's vertices, its morph targets with them (a lash blinks with its lid), the masked material)
+    for (const [key, ids] of surfaces) {
+      const { metallic, roughness, alpha, iridescence } = fig.finishes[key];
+      const slot = this.pbrMaterial({ name: `fig:${name}:${key}`, metallic, roughness, alpha });
+      if (iridescence) {
+        const ext = 'KHR_materials_iridescence';
+        if (!this.json.extensionsUsed.includes(ext)) this.json.extensionsUsed.push(ext);
+        this.json.materials[slot].extensions = { [ext]: { iridescenceFactor: iridescence } };
+      }
+      prims.push({ ...prim, material: slot, indices: this.indexAccessor(IndexArr.from(ids)) });
+    }
     if (cardIdx) prims.push({ attributes, mode: MODE_TRIANGLES, material: cardMaterial, indices: this.indexAccessor(IndexArr.from(cardIdx)), ...(prim.targets ? { targets: prim.targets } : {}) });
     const meshIdx = this.json.meshes.push({ name: `${name}:skinned`, primitives: prims, ...(faceMesh || {}) }) - 1;
 

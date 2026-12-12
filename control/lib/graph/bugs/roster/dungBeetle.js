@@ -5,6 +5,7 @@
 // · long slender curved mid and hind legs splayed back, the body carried off the ground · short antennae with a small
 // three-leaf club · matte black · 26–40 mm (Baraud, Coléoptères Scarabaeoidea d'Europe, 1992).
 export const bug = {
+  finish: 'matte',
   order: 'Coleoptera', name: 'a sacred scarab', length: 0.03, clearance: 0.12,
   head: { form: 'prognathous', len: 0.2, w: 0.27, h: 0.03, pitch: -18, r0: 0.65, peak: 0.65, r1: 0.2, p: 0.6, q: 0.45, overlap: 0.25 },
   trunk: { form: 'shield', len: 0.3, w: 0.2, h: 0.09, split: [0.55, 0.22, 0.23], belly: 0.6 },

@@ -930,7 +930,7 @@ const sub3 = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
  * patch) and its TANGENT (`cover.tangentAt(fi, k)`), the pack the maps (`coverTex`: { base, normal, orm, height, size,
  * depth }, each a PNG data URL).
  */
-export function packLayeredRig(mesh, skin, R, { marks = null, clips = {}, acts = null, keys = 12, dz = 0, light = [0.35, -0.55, 0.75], hullShade = null, normals = null, character = null, face = null, paint = null, seconds = null, speeds = null, gear = null, emissive = null, cast = null, tint = null, palette = null, fields = null, cellTint = null, surfaces = null, correctives = null, engineLit = false, relief = null, cover = null } = {}) {
+export function packLayeredRig(mesh, skin, R, { finishAt = null, marks = null, clips = {}, acts = null, keys = 12, dz = 0, light = [0.35, -0.55, 0.75], hullShade = null, normals = null, character = null, face = null, paint = null, seconds = null, speeds = null, gear = null, emissive = null, cast = null, tint = null, palette = null, fields = null, cellTint = null, surfaces = null, correctives = null, engineLit = false, relief = null, cover = null } = {}) {
   // `surfaces` (recipe.surfaces: a hero wearing its cube's materials, the plain path): each part whose triangles include
   // a metal group's packs the metal channel's per-vertex data (`metal`, face-mesh.js), so the page's metal shades the
   // moving parts as it shades the static solid. No metal surface ⇒ nothing tracked, byte-identical
@@ -1020,6 +1020,15 @@ export function packLayeredRig(mesh, skin, R, { marks = null, clips = {}, acts =
       }
       return;
     }
+    // Optional material runs in triangle order, local to the dominant bone.
+    if (finishAt) {
+      const key = finishAt(mesh.provenance[tri[0]].part, mesh.groups[fi]);
+      if (key) {
+        const runs = P.finishRuns ??= [], last = runs.at(-1);
+        if (last && last[2] === key && last[0] + last[1] === P.faces) last[1]++;
+        else runs.push([P.faces, 1, key]);
+      }
+    }
     P.faces++; if (P.tg) P.tg.push(mesh.groups[fi]); if (P.tm) P.tm.push(marks[mesh.groups[fi]] || marks[part?.group] || 0);
     // (a hair card's corners on the paint's strand strip, dermal-hero.js heroSkinPaint `cardUV`; its colour the band's)
     const card = !painted && pp?.cardUV ? pp.cardUV(fi) : null;
@@ -1065,7 +1074,7 @@ export function packLayeredRig(mesh, skin, R, { marks = null, clips = {}, acts =
   return {
     rig: true, layered: true,
     bones: R.bones.map((b) => ({ id: b.id, head: rest[b.head].map(r4), tail: rest[b.tail].map(r4) })),
-    parts: parts.map((P) => (P.faces ? { pos: b64f32(P.pos), col: b64u8(P.col), faces: P.faces, ...(P.tm && P.tm.some((c) => c) ? { hc: b64u8(P.tm.flatMap((c) => [c, c, c])) } : {}), jnt: Buffer.from(Uint8Array.from(P.jnt).buffer).toString('base64'), wgt: b64f32(P.wgt), ...(P.inkFaces !== undefined ? { inkFaces: P.inkFaces } : {}), ...(P.ranges ? { ranges: P.ranges } : {}), ...(P.mph?.length ? { morph: packMorph(P.mph) } : {}), ...(P.uv ? { uv: b64f32(P.uv) } : {}), ...(P.metal ? { metal: P.metal } : {}), ...(P.cph?.length ? { corrective: packMorph(P.cph) } : {}), ...(P.nrm ? { nrm: b64f32(P.nrm) } : {}), ...(P.tan ? { tan: b64f32(P.tan) } : {}) } : null)),
+    parts: parts.map((P) => (P.faces ? { pos: b64f32(P.pos), col: b64u8(P.col), faces: P.faces, ...(P.finishRuns ? { finishRuns: P.finishRuns } : {}), ...(P.tm && P.tm.some((c) => c) ? { hc: b64u8(P.tm.flatMap((c) => [c, c, c])) } : {}), jnt: Buffer.from(Uint8Array.from(P.jnt).buffer).toString('base64'), wgt: b64f32(P.wgt), ...(P.inkFaces !== undefined ? { inkFaces: P.inkFaces } : {}), ...(P.ranges ? { ranges: P.ranges } : {}), ...(P.mph?.length ? { morph: packMorph(P.mph) } : {}), ...(P.uv ? { uv: b64f32(P.uv) } : {}), ...(P.metal ? { metal: P.metal } : {}), ...(P.cph?.length ? { corrective: packMorph(P.cph) } : {}), ...(P.nrm ? { nrm: b64f32(P.nrm) } : {}), ...(P.tan ? { tan: b64f32(P.tan) } : {}) } : null)),
     clips: packedClips, ...(Object.keys(packedActs).length ? { acts: packedActs } : {}), figH: r4(mxz - mnz), ...(props.length ? { props } : {}),
     ...(paint ? { paintTex: { ...paint.atlas, white: paint.white, ...(paint.alphaMask ? { alphaMask: true } : {}), ...(paint.alphaBox ? { alphaBox: paint.alphaBox } : {}) } } : {}),
     ...(corr ? { correctives: corr.meta } : {}),

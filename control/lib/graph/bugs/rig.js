@@ -14,6 +14,7 @@
 import { prepareBug, bugGaitFrames, bugGaitSeconds, poseBones, wingbeat } from './gait.js';
 import { BUG_BEHAVIORS, bugRepertoire, behaviorPose, behaviorSeconds } from './behavior.js';
 import { quatOfRows } from '../fauna/rig.js';
+import { bugFinish, withFinishes } from '../fauna/animal-finish.js';
 import { packLayeredRig } from '../polygonizer/station-loft-rig.js';
 import { b64f32, b64u8 } from '../figures/rig-bake.js';
 import { faceColorLinear } from '../figures/face-mesh.js';
@@ -54,7 +55,7 @@ export function packBugRig(mesh, skin, motion, opts = {}) {
   const { gaits = [], behaviors = [], keys = 24, wingbeat: wb = 'auto' } = motion, dz = opts.dz || 0, ctx = prepareBug(motion.bug, motion.species || null), bones = ctx.K.bones;
   const stand = { joints: {}, bones: bones.map((b) => ({ id: b.id, head: `${b.id}:h`, tail: `${b.id}:t` })) };
   for (const b of bones) { stand.joints[`${b.id}:h`] = b.head; stand.joints[`${b.id}:t`] = b.tail; }
-  const pack = packLayeredRig(mesh, skin, stand, { ...opts, clips: {} });
+  const pack = withFinishes(packLayeredRig(mesh, skin, stand, { ...opts, clips: {}, finishAt: bugFinish(motion.bug) }));
   const clips = {};
   const packed = (frames) => { const flat = [];
     for (const f of frames) for (const b of bones) { const p = f.bones[b.id]; flat.push(...quatOfRows(p.m).map(r4), r4(p.head[0]), r4(p.head[1]), r4(p.head[2] + dz)); }

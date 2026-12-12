@@ -5,6 +5,7 @@
 // thread antennae about half the body · bronze legs · 12–16 mm (Wikipedia "Cicindela campestris"; Luff, The
 // Carabidae (ground beetles) of Britain and Ireland, RES Handbook 4/2, 2007).
 export const bug = {
+  finish: 'jewel',
   order: 'Coleoptera', name: 'a green tiger beetle', length: 0.014, clearance: 0.22,
   head: { form: 'prognathous', len: 0.14, w: 0.115, h: 0.075, pitch: -10, r0: 0.8, peak: 0.45, r1: 0.6, p: 0.8, q: 0.8, overlap: 0.15 },
   trunk: { form: 'shield', len: 0.27, w: 0.08, h: 0.075, split: [0.45, 0.27, 0.28], r0: 0.9, peak: 0.5, r1: 0.85 },

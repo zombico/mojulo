@@ -457,7 +457,7 @@ function assembleAt(B, L) {
     },
   };
   if (paint.length) plan.paint = paint;
-  finishChitin(plan, { trunk, tail });
+  finishChitin(plan, { trunk, tail }, wings?.pairs, B.finish);
   return { plan, rig, readout: { name: B.name || null, length: L, legPairs: legs.length, legs, grounded: legs.filter((g) => g.ground).length * 2, wings: (wings?.pairs || []).length } };
 }
 
