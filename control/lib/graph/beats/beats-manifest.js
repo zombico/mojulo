@@ -303,6 +303,9 @@ function checkMacros(node, where, errors) {
 // `patchParams` merges over the named patch (the shelf entry is never edited)
 // — the door to the voice-level opt-ins below on any patch or instrument.
 const PATCH_PARAM_CHECKS = {
+  sampleTouch: [(v) => ['wind','bow','pluck','keys','mute'].includes(v), 'wind, bow, pluck, keys or mute'],
+  maxSampleShift: [(v) => inRange(v, 0, 24), 'a semitone limit in [0,24]'],
+  synthLayerDb: [(v) => inRange(v, -60, 0), 'a synth layer level in [-60,0] dB'],
   curve: [(v) => v === 'exp' || v === 'linear', "'exp' (exponential decay/release) or 'linear'"],
   vary: [(v) => typeof v === 'boolean', 'true | false (per-hit noise variation)'],
   width: [(v) => Number.isFinite(v) && v >= 0 && v <= 1, 'a number in [0, 1] (unison/partial stereo spread)'],

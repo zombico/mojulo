@@ -211,3 +211,22 @@ export function hasInstrument(name) {
   const lib = name ? readLibrary() : null;
   return !!lib && Object.values(lib.cards).some((c) => c && c.instrument === name && (c.variants || []).some((v) => Number.isFinite(v.root)));
 }
+
+// Inventory the offline WAVs without making individual takes available to a page.
+export function instrumentInventory() {
+  const lib = indexAtHome(), dir = libraryDir(), groups = new Map();
+  for (const [key, card] of Object.entries(lib?.cards || {})) {
+    if (!card || (!card.instrument && card.role !== 'instrument')) continue;
+    const name = card.instrument || key;
+    if (!groups.has(name)) groups.set(name, { name, pitched: !!card.instrument, indexed: 0, available: 0, roots: [], releases: 0 });
+    const g = groups.get(name);
+    g.indexed += (card.variants || []).length;
+    for (const v of held(dir, card)) {
+      if (card.keyOff) { if (Number.isFinite(v.keyAt)) g.releases++; continue; }
+      if (g.pitched && !Number.isFinite(v.root)) continue;
+      g.available++;
+      if (g.pitched) g.roots.push(v.root);
+    }
+  }
+  return groups;
+}

@@ -611,7 +611,18 @@ export async function renderWithKernel(K, manifest, opts = {}) {
   // Lazy native import: create_beats / the player never load the audio backend.
   const { OfflineAudioContext } = await import('node-web-audio-api');
   const ctx = new OfflineAudioContext(2, Math.max(1, Math.ceil(total * sampleRate)), sampleRate);
-  const engine = K.createEngine(ctx);
+  // Count the sampler's decisions at voice scheduling time. A loaded
+  // kit or slice alone cannot tell us which notes used a recording.
+  const playback = new Map();
+  let current = null;
+  function onSample(library, source, shift, reason) {
+    if (!current) return;
+    current[source]++;
+    current.libraries[library] = (current.libraries[library] || 0) + 1;
+    if (reason) current.reasons[reason] = (current.reasons[reason] || 0) + 1;
+    if (source === 'recorded' || source === 'layered') current.maxShift = Math.max(current.maxShift, +shift.toFixed(2));
+  }
+  const engine = K.createEngine(ctx, opts.reportPlayback ? { onSample } : undefined);
   if (engine.setMaster) engine.setMaster(manifest.master);
   // recorded pieces (the sound library's): their samples decoded before a note is scheduled (`opts.samples`, else the
   // installed library's); with none, each piece plays the synthesized piece it stands in for.
@@ -685,12 +696,21 @@ export async function renderWithKernel(K, manifest, opts = {}) {
     } else {
       const row = rowFor[e.channel];
       const resolved = kernel.resolvePatch(PATCHES, { patch: e.patch, patchParams: row && row.patchParams }, e.note);
+      if (opts.reportPlayback) {
+        if (!playback.has(e.channel)) playback.set(e.channel, { part: e.channel, patch: e.patch,
+          recorded: 0, synthesized: 0, layered: 0, fallback: 0, missing: 0, maxShift: 0,
+          libraries: Object.create(null), reasons: Object.create(null) });
+        current = playback.get(e.channel);
+        if (!resolved) { current.missing++; current.reasons['unmapped kit note'] = (current.reasons['unmapped kit note'] || 0) + 1; current = null; }
+      }
       if (!resolved) continue; // a kit note with no piece
       const patch = e.pp ? { ...resolved, ...e.pp } : resolved;
       let p = e.pluck ? { ...patch, pick: clamp01((patch.pick || 0) + e.pluck) } : patch;
       if (e.glideFrom != null) p = { ...p, glide: row.glide, glideFrom: kernel.noteHz(e.glideFrom) * a4r * (transposeFor[e.channel] || 1) };
       const hz = kernel.noteHz(e.note) * a4r * (transposeFor[e.channel] || 1);
+      if (current && p.voice !== 'sample') current.synthesized++;
       engine.playVoice(p, hz, t, e.dur, e.vel, chains[e.channel], kernel.noteKey(manifest.seed, e.channel, e.t, hz));
+      current = null;
     }
   }
 
@@ -699,7 +719,7 @@ export async function renderWithKernel(K, manifest, opts = {}) {
   if (loop) rendered = foldLoop(rendered, loopSamples);
   const ex = { ...(manifest.export || {}) };
   for (const k of ['bitDepth', 'dither', 'normalize']) if (opts[k] !== undefined) ex[k] = opts[k];
-  let meta = plan.meta;
+  let meta = opts.reportPlayback ? { ...plan.meta, playback: [...playback.values()] } : plan.meta;
   const style = manifest.master && STYLE_TARGETS[manifest.master.style];
   let out = null;
   if (style && ex.normalize === undefined) {

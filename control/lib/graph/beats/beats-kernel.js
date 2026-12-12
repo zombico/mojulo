@@ -2702,7 +2702,41 @@ export function buildBeatsKernel() {
       if (voice === 'sample') {
         const Z = patch.zones ? sampleZone(patch, nk, hz, vel) : null;
         sbuf = Z ? Z.buf : patch.zones ? null : sampleBuf(patch, nk);
+        const shift = Z ? Math.abs(69 + 12 * Math.log2(hz / 440) - Z.root) : 0;
+        const far = Z && patch.maxSampleShift != null && shift > patch.maxSampleShift + 1e-7;
+        if (far) sbuf = null;
+        const layer = sbuf && patch.fallback && Number.isFinite(patch.synthLayerDb);
+        if (opts && opts.onSample) opts.onSample(patch.library,
+          sbuf ? (layer ? 'layered' : 'recorded') : patch.fallback ? 'fallback' : 'missing',
+          shift, sbuf ? null : far ? 'pitch limit' : 'no decoded take');
         if (!sbuf) return patch.fallback ? playVoice(patch.fallback, hz, t, dur, vel, dest, key) : undefined;
+        if (layer) {
+          const under = Object.assign({}, patch.fallback, { volume: (patch.fallback.volume || 0) + patch.synthLayerDb });
+          playVoice(under, hz, t, dur, vel, dest, key);
+        }
+        // Shape recorded notes without moving the written onset or
+        // modifying the shared patch. Short notes must reach their peak.
+        if (Z && patch.sampleTouch) {
+          const v = Math.min(1, Math.max(0, vel == null ? .8 : vel));
+          const low = Math.max(0, Math.min(1, (76 - (69 + 12 * Math.log2(hz / 440))) / 40));
+          const held = patch.sampleTouch === 'bow' || patch.sampleTouch === 'wind';
+          const muted = patch.sampleTouch === 'mute';
+          const attack = held ? (.012 + (1-v) * .085) * (1 + .5 * low) : .001 + .004 * (1-v);
+          const tail = held ? .09 + .23 * (1-v) : muted ? .024 : .055 + low * .13;
+          patch = Object.assign({}, patch, {
+            attack: Math.min(attack, dur * .25),
+            decay: Math.min(patch.decay || .05, dur * .5),
+            release: Math.min(tail, dur * .65),
+          });
+          if (muted) {
+            patch.sustain = .06 + .14 * v;
+            patch.decay = Math.min(dur * .5, .028 + .065 * v);
+          } else if (patch.sampleTouch === 'pluck') {
+            patch.sustain = .55 + .4 * v;
+          } else if (patch.sampleTouch === 'bow') {
+            patch.attack = Math.min(.35 * dur, patch.attack * 1.5);
+          }
+        }
         const root = Z ? Z.root : patch.root;
         srate = root ? hz / (440 * Math.pow(2, (root - 69) / 12)) : 1;
         sloop = patch.loop && Z && Z.loop ? Z.loop : null;
