@@ -41,6 +41,7 @@
  *
  * Pure.
  */
+import { readGantry } from './gantries.js';
 import { STATIONS } from './encounters.js';
 import { TEACH } from '../course.js';
 import { FILLS } from './fills.js';
@@ -50,7 +51,7 @@ export const SIDE_MAP_KEYS = Object.freeze(['premise', 'fill', 'crates', 'boss',
 /** how the tops are built (`ground`) and what hangs behind the open zones (`backdrop`) */
 export const GROUNDS = Object.freeze(['layered']);
 export const BACKDROPS = Object.freeze(['skyline']);
-export const ZONE_KEYS = Object.freeze(['run', 'screens', 'room', 'teach', 'beat', 'climb', 'rises', 'drop', 'place', 'fill', 'spawners', 'stations', 'pillars', 'ceiling', 'reveal', 'vista', 'open', 'mini']);
+export const ZONE_KEYS = Object.freeze(['run', 'screens', 'room', 'teach', 'beat', 'climb', 'rises', 'drop', 'place', 'fill', 'spawners', 'stations', 'gantry', 'pillars', 'ceiling', 'reveal', 'vista', 'open', 'mini']);
 export const RUN_AXES = Object.freeze(['across', 'up', 'down']);
 /** the beats that teach nothing new (a zone's `teach` is the first level's own words) */
 export const BEATS = Object.freeze({
@@ -112,6 +113,10 @@ function readZone(z, at) {
     if (d === 'chute' && out.beat === undefined && out.teach === undefined) out.beat = 'commit';
   }
   for (const k of ['spawners', 'pillars']) if (z[k] !== undefined) { if (!(Number.isInteger(z[k]) && z[k] >= 0)) throw new Error(`side map: ${at}.${k} is a count (0 or more)`); out[k] = z[k]; }
+  if (z.gantry !== undefined) {
+    only('gantry', 'across', 'an upper path');
+    out.gantry = readGantry(z.gantry, at);
+  }
   if (z.stations !== undefined) {
     only('stations', 'across', 'guard positions');
     if (!Array.isArray(z.stations) || z.stations.length !== out.spawners ||

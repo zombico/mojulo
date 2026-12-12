@@ -102,8 +102,17 @@ export function travellingWeapon(w, height) {
 }
 
 /** A foe as a side map stands it: grown to the game's scale (grownFoe), its gun firing travelling rounds. */
-export function sideFoe(e, stature) {
-  const g = grownFoe(e, stature);
+export function sideFoe(e, stature, layout) {
+  let g = grownFoe(e, stature);
+  // A diving drone waits above a catwalk rather than inside its fascia.
+  const dive = g.rule?.foe?.dive, join = g.rule?.rail?.join;
+  if (dive && join && layout) {
+    for (const zone of layout.zones) for (const span of zone.gantry ?? []) {
+      if (join[1] < span.s0 || join[1] >= span.s1) continue;
+      const altitude = r3(Math.max(dive.altitude, span.top + 1.35 - join[2]));
+      g = { ...g, rule: { ...g.rule, foe: { ...g.rule.foe, dive: { ...dive, altitude } } } };
+    }
+  }
   return g.weapon ? { ...g, weapon: travellingWeapon(g.weapon, g.rule?.collideHeight ?? stature) } : g;
 }
 

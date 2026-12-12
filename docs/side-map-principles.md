@@ -433,3 +433,19 @@ In the opening, the two chargers at the market and bridge can now meet a running
 hero on a stretch of level ground. Test the route with both a ranged and a melee
 pilot. A shot can interrupt a charge early, so measure actual travel separately
 from available floor.
+
+## Optional upper routes
+
+An across run can carry a `gantry` array. Measure each span in metres from the run entrance along the lane and above its starting floor. For example, on a flat rest run with a regular Galaxy Boy jump, try
+
+```js
+{ run: 'across', screens: 2, beat: 'rest', gantry: [
+  { start: 5, end: 10, rise: 1.96 },
+  { start: 10, end: 13, rise: 1.96, fragile: true },
+  { start: 15, end: 20, rise: 1.96 },
+] }
+```
+
+Keep spans ordered and at least a metre wide. Leave a takeoff floor at the first edge and headroom on the lower path. Layout checks the frame and estimates jump reach. Play the route with the intended pilots to check actual timing.
+
+The camera zone carries the resolved surfaces to both the renderer and the movement rule. Only the pilot lands on them, from above. Down drops through. Ground probes for walking foes still see the original floor. A fragile span needs a continuous floor beneath it. It shakes on landing, falls after 0.82 seconds and returns four seconds after contact. Each span has its own timer in the running world.

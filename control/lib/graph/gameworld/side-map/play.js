@@ -46,7 +46,7 @@ export function sideMapPlay(layout, { stature, target = 'hero' } = {}) {
     // (a mini boss's room's GATE: its far doorway, held shut while a foe stands in the room)
     const G = L.doors.find((d) => d.zone === Z.i && d.kind === 'gate');
     const gate = G ? { s: G.span[0], w: r3(G.span[1] - G.span[0]), z0: G.at[1], z1: G.top } : null;
-    return { rect: Z.rect, lock: Z.lock, ...(held.has(Z.i) ? { hold: true } : {}), ...(R ? { rise: R.pace } : {}), ...(cp ? { checkpoint: cp.at } : {}), ...(shut ? { shut } : {}), ...(gate ? { gate } : {}) };
+    return { rect: Z.rect, lock: Z.lock, ...(Z.gantry ? { gantry: Z.gantry } : {}), ...(held.has(Z.i) ? { hold: true } : {}), ...(R ? { rise: R.pace } : {}), ...(cp ? { checkpoint: cp.at } : {}), ...(shut ? { shut } : {}), ...(gate ? { gate } : {}) };
   });
   const ladders = L.ladders.map((l, i) => {
     const base = [0, l.foot[0], l.foot[1]], length = r3(l.lip[1] - l.foot[1]);
