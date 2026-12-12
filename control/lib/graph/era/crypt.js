@@ -12,6 +12,8 @@ import { P, r5, box, card as cardRaw, hexRgb, lathe } from './geom.js';
 import { blendsByCause } from './nave.js';
 import { cornerThings, skull, obox } from './props.js';
 import { tileFamilyOf } from './tile-specs.js';
+import { carveFaces } from './carve.js';
+import { directBays, featureRecess, isDirectedSide, tideStain } from './dungeon-bays.js';
 import { wallOrder } from './wall-rhythm.js';
 import { tubeAB } from './lab.js';
 import { panel, wallBox } from './geom.js';
@@ -359,7 +361,7 @@ export function wallShield(out, F, um, cz, stone, gold) {
   crescentOn(out, F, um, cz + 0.05, 0.34, d + 0.05, gold, 0.3);
 }
 
-export function cryptNiches(plan, pilasters, accent, anchors = null, holes = null) {
+export function cryptNiches(plan, pilasters, accent, anchors = null, holes = null, featureCandles = [], wetWalls = []) {
   const N = plan.kit.dress.niches, pw = plan.kit.pilaster.w, out = [];
   const trimT = plan.kit.tiles.trim, trim = { key: trimT.family ? `${trimT.family}-a` : trimT.key, scale: trimT.scale, tint: plan.kit.tint.trim, group: 'stage:motif' };
   const back = { key: null, scale: 1, tint: N.dark, group: 'stage:niche' };
@@ -367,8 +369,11 @@ export function cryptNiches(plan, pilasters, accent, anchors = null, holes = nul
   // back, a floor, a head and two sides, so it is hollow and what it holds stands inside it)
   const D = holes && N.depth ? N.depth : 0, side = { ...trim, tint: trim.tint.map((v) => r5(v * 0.62)), group: 'stage:niche-side' };
   let n = 0, wi = 0;
-  for (const w of wallsOf(pilasters)) {
-    if (accent && w.room === accent.room && w.F === accent.F) continue;
+  const found = new Set();
+  const walls = wallsOf(pilasters);
+  for (const w of walls) {
+    const want = plan.plot?.[w.room]?.walls?.direction, directed = isDirectedSide(w.F, want);
+    if (accent && w.room === accent.room && w.F === accent.F && !directed) continue;
     // A WALL'S RHYTHM (a card's `niches.rhythm`, era/wall-rhythm.js): along a wall never three bays alike and never a
     // pair followed by the same pair. Its second kind of bay is DERIVED: the same bay with less on it (`less` tiers of
     // niches fewer, and nothing in them). A recipe's `rhythm: 'same'` means a wall all alike, and then each bay is
@@ -376,7 +381,20 @@ export function cryptNiches(plan, pilasters, accent, anchors = null, holes = nul
     const bare = (i) => { const a = w.ps[i], b = w.ps[i + 1]; return b.k === a.k + 1 && !doorIn(plan, w.F, a.u + pw / 2, b.u - pw / 2); };
     const bays = N.rhythm ? Array.from({ length: Math.max(0, w.ps.length - 1) }, (_, i) => i).filter(bare) : null;
     const order = bays && bays.length ? wallOrder(bays.length, { order: plan.rhythm ?? N.rhythm.order ?? null, pick: hash3(wi, bays.length, 4409) }) : null;
-    wi++;
+    // Do not advance the stock dice for a wall which was previously accent-only.
+    if (!(accent && w.room === accent.room && w.F === accent.F)) wi++;
+    const roles = directed ? directBays(w, bays ?? [], pw, (a, b) => doorIn(plan, w.F, a - 1.25, b + 1.25), want.bay) : null;
+    if (directed && !roles) continue;
+    const sharesCut = directed && walls.some((v) => {
+      if (v.room === w.room || v.F.N[0] !== -w.F.N[0] || v.F.N[1] !== -w.F.N[1] ||
+          !isDirectedSide(v.F, plan.plot?.[v.room]?.walls?.direction)) return false;
+      const [dx, dy] = [w.F.o[0] - v.F.o[0], w.F.o[1] - v.F.o[1]];
+      if (Math.abs(dx * w.F.N[0] + dy * w.F.N[1] - plan.kit.wall) > 0.002) return false;
+      const u = -dx * w.F.U[0] - dy * w.F.U[1];
+      return u > 0 && u - v.F.len < w.F.len;
+    });
+    // The two opposing recesses must leave a solid web of masonry.
+    const depthLimit = (plan.kit.wall - 0.06) / (sharesCut ? 2 : 1);
     // (a hall's long walls in rhythm, its plot's `walls.piers`: WALL_PIERS above; its piers laid here, its bays below)
     const RP0 = plan.plot && plan.plot[w.room], RW0 = RP0 && RP0.walls, Pr = RW0 && RW0.piers ? { ...WALL_PIERS, ...(RW0.piers === true ? {} : RW0.piers) } : null;
     let bayKind = null;
@@ -404,7 +422,8 @@ export function cryptNiches(plan, pilasters, accent, anchors = null, holes = nul
       if (b.k !== a.k + 1) continue;   // a doorway lies between: not a bare run
       const u0 = a.u + pw / 2, u1 = b.u - pw / 2, wd = Math.min(N.w, (u1 - u0) * 0.6), um = (u0 + u1) / 2;
       if (doorIn(plan, w.F, u0, u1)) continue;   // a doorway inside the bay: not bare either
-      const kind = order ? order.order[bays.indexOf(i)] : 'A', lesser = kind !== 'A', clean = !!(order && order.clean);
+      const role = roles?.get(i), kind = order ? order.order[bays.indexOf(i)] : 'A';
+      const lesser = role ? role !== 'feature' : kind !== 'A', clean = !!(order && order.clean);
       // a round head (an arcosolium) rises half the niche's width over its jambs; a flat one is a loculus's slot
       const round = N.head === 'round', nh = N.h + (round ? wd / 2 : 0), z0 = plan.kit.plinth.h + N.sill;
       // A WALL HAS STOREYS (a kit's `storeys`, era/laws.js 'wall-has-storeys'): a string course divides it, and over the
@@ -421,6 +440,26 @@ export function cryptNiches(plan, pilasters, accent, anchors = null, holes = nul
           wallBox(out, w.F, au1, au1 + Ar.frame, zj, zt, Ar.out, trim, 0.5, true);
           if (!lesser) wallBox(out, w.F, au0 - Ar.frame - 0.06, au1 + Ar.frame + 0.06, zj - 0.1, zj, Ar.out + 0.03, trim, 0.5, true);   // the impost it springs from
         }
+      }
+      const tiers0 = Math.max(1, Math.min(N.tiers ?? 2, Math.floor((Math.min(a.top, zs) - z0 - 0.3 + N.gap) / (nh + N.gap))));
+      if (role) {
+        // Preserve the stock urn draw indices in later, unmanaged walls.
+        if (!(accent && w.room === accent.room && w.F === accent.F)) n += kind === 'A' ? tiers0 : Math.max(0, tiers0 - (N.rhythm.less ?? 1));
+        if (role === 'feature') {
+          const R = featureRecess(out, holes, w.F, [u0, u1], plan.kit.plinth.h, Math.min(zs, a.top), depthLimit, want, trim);
+          if (!R) continue;
+          found.add(w.room);
+          const { candle, ...feature } = R;
+          if (candle) featureCandles.push(candle);
+          if (feature.waterline) wetWalls.push({ F: w.F, height: feature.waterline });
+          if (anchors) anchors.push({ id: `wall-bay:${w.room}:${want.side}:${i}`, kind: 'wall-bay', room: w.room, side: want.side, role, feature: want.feature, N: P(w.F.N), ...feature });
+        } else {
+          // One continuous datum, no occupied niches on the supporting bays.
+          // At a linked doorway the nearby bay only picks up a thin sill.
+          if (role === 'threshold') wallBox(out, w.F, um - wd * 0.45, um + wd * 0.45, z0 - 0.07, z0, Math.min(0.04, N.out), trim, 0.5);
+          if (anchors) anchors.push({ id: `wall-bay:${w.room}:${want.side}:${i}`, kind: 'wall-bay', room: w.room, side: want.side, role, N: P(w.F.N), at: P(at(w.F, um, 0, z0)) });
+        }
+        continue;
       }
       // (a room hung with BANNERS, its plot's `walls`: a banner in each full bay of its rhythm, a lesser bay bare; no
       // niche, no sealed slot: a room that is not a crypt)
@@ -450,7 +489,6 @@ export function cryptNiches(plan, pilasters, accent, anchors = null, holes = nul
           if (zb + N.h > a.top - 0.3) break;
           wallBox(out, w.F, um - wd / 2 - f, um + wd / 2 + f, zb - f, zb + N.h + f, N.out * 0.6, trim, 0.5);
           panel(out, at(w.F, um - wd / 2, N.out * 0.6 + 0.012, zb), w.F.U, wd, [0, 0, 1], N.h, w.F.N, { ...trim, group: 'stage:motif', tint: N.slab || trim.tint }, 0.5); } }
-      const tiers0 = Math.max(1, Math.min(N.tiers ?? 2, Math.floor((Math.min(a.top, zs) - z0 - 0.3 + N.gap) / (nh + N.gap))));
       const tiers = lesser ? Math.max(0, tiers0 - (N.rhythm.less ?? 1)) : tiers0;
       for (let t = 0; t < tiers; t++) {
         const zb = z0 + t * (nh + N.gap), zt = zb + N.h, F = w.F, f = N.frame, u0 = um - wd / 2, u1 = um + wd / 2;
@@ -492,6 +530,9 @@ export function cryptNiches(plan, pilasters, accent, anchors = null, holes = nul
         }
       }
     }
+  }
+  for (const [id, room] of Object.entries(plan.plot ?? {})) if (room.walls?.direction && !found.has(id)) {
+    throw new Error(`stage: plot.${id}.walls.direction has no clear bay${room.walls.direction.bay ? ` ${room.walls.direction.bay}` : ''} on its ${room.walls.direction.side} wall`);
   }
   return out;
 }
@@ -650,13 +691,15 @@ export function cryptDress(plan, geom) {
     { id: 'set-piece-lid', kind: 'part', of: 'set-piece', name: 'lid', room: tomb.room, at: tomb.at, solid: true },
     ...(accent ? [{ id: 'accent-wall', kind: 'accent-wall', room: accent.room, at: P(at(accent.F, accent.F.len / 2, 0, 0)), N: P(accent.F.N), length: r5(accent.F.len), ...(D.accent.skulls ? { form: 'ossuary' } : {}) }] : []),
   ];
-  const holes = [];
+  const holes = [], featureCandles = [], wetWalls = [];
+  const niches = cryptNiches(plan, pil, accent, anchors, holes, featureCandles, wetWalls);
+  const ledges = cryptCandles(plan, featureCandles);
   const above = cryptAbove(plan, accent, D.above ? tombSite(plan) : null);
-  const faces = [...tomb.faces, ...above.faces.filter((f) => f.tint), ...accentFaces, ...(accent && D.accent.skulls ? ossuaryRows(plan, pil, accent) : []), ...cryptNiches(plan, pil, accent, anchors, holes), ...cryptCobwebs(plan, pil), ...(D.ivy && D.ivy.amount > 0 ? ivyGrowth(plan, pil, accent, D.ivy.amount, D.ivy.tint) : []), ...cornerThings(plan, pil, { stone: coffinStone(plan), ...D.props, ...(plan.skandart ? { leave: SKANDART_LAYS } : {}) }, keepClear, anchors)];
+  const faces = [...tomb.faces, ...above.faces.filter((f) => f.tint), ...tideStain(carveFaces(accentFaces, holes, { groups: ['stage:accent'] }), wetWalls), ...(accent && D.accent.skulls ? ossuaryRows(plan, pil, accent) : []), ...niches, ...cryptCobwebs(plan, pil), ...(D.ivy && D.ivy.amount > 0 ? ivyGrowth(plan, pil, accent, D.ivy.amount, D.ivy.tint) : []), ...cornerThings(plan, pil, { stone: coffinStone(plan), ...D.props, ...(plan.skandart ? { leave: SKANDART_LAYS } : {}) }, keepClear, anchors)];
   return {
     cameras: [tombCamera(plan, tomb.corners)],
     faces, anchors,
     blends: (faces) => blendsByCause(plan, faces, D.moss, D.grime, D.earth),
-    after: [...candles.faces, ...above.faces.filter((f) => !f.tint)], pools: above.pools, lights: [...candles.lights, ...above.lights], cut: onAccent, carve: holes, shadowSkip: () => false,
+    after: [...candles.faces, ...ledges.faces, ...above.faces.filter((f) => !f.tint)], pools: above.pools, lights: [...candles.lights, ...ledges.lights, ...above.lights], cut: onAccent, carve: holes, ...(wetWalls.length ? { gradeWalls: (faces) => tideStain(faces, wetWalls) } : {}), shadowSkip: () => false,
   };
 }

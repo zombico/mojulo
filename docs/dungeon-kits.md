@@ -71,3 +71,33 @@ A doodad is one kit's by its look, not by rule: any card may name any of them.
 - **A new thing:** a `DUNGEON_DOODADS` row; name it on a card. A floor feature joins `FLOOR_KINDS`.
 - **A new dungeon:** a style card in `style/dungeon-kits.js` (`id` its kit's, `dressing: 'dungeon'`), a kit card in
   `STAGE_KITS`, a starter in `KIT_STARTERS`, its words in `KIT_WORDS`, its principles' row in `PRINCIPLE_LAWS`. `era/dungeon.test.js` holds every card to doodads that exist.
+
+## Directing one ashlar crypt wall
+
+A dressed, single-storey `gothic-ashlar` room can give an existing wall a role in
+the composition. This extends the crypt's bays rather than replacing the plan:
+
+```js
+plot: {
+  hall: { walls: { direction: { side: 'west', feature: 'burial', seed: 2 } } }
+}
+```
+
+The nearest eligible bay to the wall's axis gets a true, larger arched recess.
+`bay: 1` (or another positive integer) explicitly picks among eligible bays in
+the wall's own order. Door spans are excluded. A supporting bay beside a doorway
+can pick up a quiet threshold sill; other supporting bays keep the upper
+architecture but give their lower register a rest. The stock wall rhythm,
+vault, foundations, floor, actual doorways and collision stay in place.
+
+- `burial`: a stone ledge and a cluster of real, light-emitting candles.
+- `sealed`: a fitted bronze grille set back inside the arch, not a new passage.
+- `flooded`: a past flood stain, not new standing water. `waterline` is one height
+  (0.65–1.3 m, default 1.02) through the wall faces and the lower jambs. Wall UVs
+  stay continuous through the grade.
+
+The local seed changes the opening's width and depth, not which bay it occupies
+or where a door lands. Other rooms and other walls stay on the stock grammar.
+This is opt-in; it does not combine with the same room's authored banners,
+piers, great window or pit, or with stage-wide uniform rhythm. It does not apply
+to the organic chamber-and-tunnel dungeon builder.

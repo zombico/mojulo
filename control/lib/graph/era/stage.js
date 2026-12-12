@@ -36,6 +36,7 @@ import { makeDirt, hash3, DIRT_DEFAULTS } from './dirt.js';
 import { LIQUID_IDS } from '../rupa/matter.js';
 import { liquidLook } from '../rupa/liquid-look.js';
 import { readWetness } from './wetness.js';
+import { readBayDirection } from './dungeon-bays.js';
 import { wallOrder } from './wall-rhythm.js';
 import { shadeTint } from './floor-shades.js';
 import { rockPool, rockRepeats, expandRepeats } from '../polygonizer/rock-pool.js';
@@ -697,6 +698,12 @@ export function planStage(m = {}) {
     byId.set(id, room);
     return room;
   });
+  for (const [id, q] of Object.entries(plotRooms ?? {})) if (q.walls?.direction) {
+    if (!byId.has(id)) throw new Error(`stage: plot.${id}.walls.direction names an unknown room`);
+    if (kitId !== 'gothic-ashlar' || m.dress === false || m.rhythm === 'same' || storeyed || m._storey || q.window || q.pit) {
+      throw new Error(`stage: plot.${id}.walls.direction is for dressed, single-storey gothic-ashlar rooms without a plotted window, pit or rhythm: 'same'`);
+    }
+  }
   const St = storeyed ? readStoreys(rooms) : null, stairLinks = [];
   const links = (m.links || []).filter((l) => {
     if (!storeyed) return true;
@@ -1372,14 +1379,18 @@ function readPlot(v) {
       // (its WALLS dressed, `walls: { banners: { cloth?, trim?, gold?, device?: 'crescent' | 'none' }, piers? }`: banners hung
       // in its bays in place of a crypt's niches: era/crypt.js wallBanner)
       if (k === 'walls') {
-        const hex = (v) => v === undefined || (typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v)), Bn = x && x.banners, Pr = x && x.piers;
+        const hex = (v) => v === undefined || (typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v)), Bn = x && x.banners, Pr = x && x.piers, direction = x && x.direction;
+        if (direction !== undefined) {
+          readBayDirection(direction, `plot.${id}.walls.direction`);
+          if (Bn !== undefined || Pr !== undefined) throw new Error(`stage: plot.${id}.walls.direction replaces banners and piers`);
+        }
         // (and its walls in RHYTHM, `piers: true | { w?, out?, gold? }`: piers tall and short by turns, each wall's middle bay
         // a sigil, banners and carved shields either side of it: era/crypt.js WALL_PIERS)
         const num = (v, lo, hi) => v === undefined || (typeof v === 'number' && v >= lo && v <= hi);
         if (Pr !== undefined && !(Pr === true || (Pr && typeof Pr === 'object' && !Array.isArray(Pr) && num(Pr.w, 0.5, 2) && num(Pr.out, 0.1, 0.9) && hex(Pr.gold) && Object.keys(Pr).every((q) => ['w', 'out', 'gold'].includes(q)))))
           throw new Error(`stage: plot.${id}.walls.piers is true or { w?: 0.5–2, out?: 0.1–0.9 (metres), gold?: '#rrggbb' }: its walls in rhythm, piers at its bay lines`);
-                if (!x || typeof x !== 'object' || Array.isArray(x) || Object.keys(x).some((q) => q !== 'banners' && q !== 'piers') || (Bn === undefined && Pr === undefined) || !(Bn === undefined || Bn === true || (Bn && typeof Bn === 'object' && hex(Bn.cloth) && (Bn.trim === 'none' || hex(Bn.trim)) && hex(Bn.gold) && (Bn.device === undefined || ['crescent', 'none'].includes(Bn.device)) && Object.keys(Bn).every((q) => ['cloth', 'trim', 'gold', 'device'].includes(q)))))
-          throw new Error(`stage: plot.${id}.walls is { banners: true | { cloth?, trim?: '#rrggbb' | 'none', gold?: '#rrggbb', device?: 'crescent' | 'none' }, piers? }: banners hung in its bays in place of niches`);
+                if (!x || typeof x !== 'object' || Array.isArray(x) || Object.keys(x).some((q) => q !== 'banners' && q !== 'piers' && q !== 'direction') || (Bn === undefined && Pr === undefined && direction === undefined) || !(Bn === undefined || Bn === true || (Bn && typeof Bn === 'object' && hex(Bn.cloth) && (Bn.trim === 'none' || hex(Bn.trim)) && hex(Bn.gold) && (Bn.device === undefined || ['crescent', 'none'].includes(Bn.device)) && Object.keys(Bn).every((q) => ['cloth', 'trim', 'gold', 'device'].includes(q)))))
+          throw new Error(`stage: plot.${id}.walls is { banners: true | { cloth?, trim?: '#rrggbb' | 'none', gold?: '#rrggbb', device?: 'crescent' | 'none' }, piers?, direction? }: banners hung in its bays in place of niches`);
         continue;
       }
       // (a fighting PIT, `pit`: the room a colosseum, its sand ringed by tiers, braziers its key: era/pit.js)
@@ -2009,7 +2020,8 @@ export function assembleStageScene(manifest = {}, ctx = {}) {
     : null;
   // (a room made a fighting pit, its plot's `pit`: its tiers, sand and braziers, lit with the room: era/pit.js)
   const pit = plan.plot && Object.values(plan.plot).some((R) => R && R.pit) ? pitOf(plan) : null;
-  const base0 = [...(pit ? pit.faces : []), ...(dress ? carveFaces(shell.filter((f) => !dress.cut(f)), dress.carve) : shell), ...sampleFaces(plan), ...stageRubble(plan, drains), ...dressFaces, ...grown, ...doorFaces(plan, ends), ...(taken ? taken.faces : []), ...(skV ? skV.faces : [])];
+  const carved = dress ? carveFaces(shell.filter((f) => !dress.cut(f)), dress.carve) : shell;
+  const base0 = [...(pit ? pit.faces : []), ...(dress?.gradeWalls ? dress.gradeWalls(carved) : carved), ...sampleFaces(plan), ...stageRubble(plan, drains), ...dressFaces, ...grown, ...doorFaces(plan, ends), ...(taken ? taken.faces : []), ...(skV ? skV.faces : [])];
   const base = windSpec ? base0.flatMap((f) => (hung(f) ? splitCard(f, Sw.grid[0], Sw.grid[1]) : [f])) : base0;
   // the night's placed lights (plaza-night.js): lanterns, the basin's glow, lit windows, baked like the torches
   // a composed room's light plot (compose-plot.js): the shell's lamps the fill, a key over each room's focus
