@@ -49,7 +49,7 @@ underlying skull so the look, eye opening and contour controls can be compared d
   Change `face.tilt` to move the corners and `sculpt.lidCover` to change how much of the iris the upper lid hides.
 - The modern finish applies the face iris ratio on top of sculpt iris size before clipping. A turned gaze uses
   the same radius as a centred one. Classic lenses keep their existing sizing.
-- Use `painterly: true` for the lower iris crescent, coloured upper shade and secondary glint. Setting
+- With `painterly: true`, the `modern-soft` finish traces the upper lid to shade both the white and iris.\n  The lower crescent follows the gaze, the pupil fades toward the iris colour and the two glints differ in size. Setting
   `sculpt.catchlight` to zero suppresses both glints. The painted atlas and full mesh rig are separate paths.
 - A full modern mesh rig exposes seven additional weight vectors in `rig.meta.words`: `suspicious`, `shocked`,
   `focused`, `delighted`, `vulnerable`, `contempt` and `exhausted`. Apply them in the rig's target order.

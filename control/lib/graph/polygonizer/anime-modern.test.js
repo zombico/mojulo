@@ -5,7 +5,8 @@ import { resolveAnimeStyle, ANIME_STYLE_DEFAULT } from './anime-styles.js';
 import { validateAnimeSculpt } from './anime-sculpt.js';
 import { buildAnime } from './anime-form.js';
 import { resolveCharacterLight, characterLitPieces } from './station-loft-shade.js';
-import { faceTexture } from './face-paint.js';
+import { inflateSync } from 'node:zlib';
+import { faceTexture, faceAtlas } from './face-paint.js';
 import { auditLayered, compileLayered } from './station-loft.js';
 
 function character(cast, animeStyle = 'modern-anime', look = null) {
@@ -77,6 +78,32 @@ describe('modern-anime', () => {
     delete classic.layers.find((l) => l.kind === 'iris').modern;
     expect(faceTexture(p, a.palette).url).not.toBe(faceTexture(classic, a.palette).url);
   }, 30000);
+
+  it('tracks a sloped lash and keeps the same shadow through a cropped atlas tile', () => {
+    // A sloping upper lid above a fixed iris. At y=160 only the right
+    // corner is still in shadow. The crop starts below the lid on the left.
+    const tris = (coords) => coords.map((v, i) => (i % 2 ? 512 - v : v) * 8);
+    const layers = [
+      { kind: 'sclera', soft: true, tris: tris([40,100, 220,150, 220,240, 40,100, 220,240, 40,240]) },
+      { kind: 'iris', modern: true, tris: tris([90,110, 170,110, 170,240, 90,110, 170,240, 90,240]) },
+    ];
+    const rect = [50, 154, 164, 70];
+    const atlas = faceAtlas({ layers }, [{ layers, rect }]);
+    // The project encoder writes one unfiltered RGB IDAT.
+    const png = Buffer.from(atlas.url.split(',')[1], 'base64');
+    const start = png.indexOf('IDAT') + 4;
+    const pixels = inflateSync(png.subarray(start, start + png.readUInt32BE(start - 8)));
+    const row = (x, y, width) => {
+      const i = y * (atlas.w * 3 + 1) + 1 + x * 3;
+      return pixels.subarray(i, i + width * 3);
+    };
+    expect(row(60, 160, 1)[0]).toBeGreaterThan(row(205, 160, 1)[0] + 30);
+    expect(row(130, 218, 1)[1]).toBeGreaterThan(row(130, 165, 1)[1] + 50);
+    const [[x, y]] = atlas.at;
+    for (let j = 0; j < rect[3]; j++) {
+      expect(row(x, y + j, rect[2]).equals(row(rect[0], rect[1] + j, rect[2]))).toBe(true);
+    }
+  });
 
   // Measure the actual painted aperture on both sides. Each vertical cut
   // intersects triangles of the eye white, including the part behind the iris.

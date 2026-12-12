@@ -218,7 +218,32 @@ function paintRgb(layers, size, C, { rect = null, blush = null } = {}) {
       }
     }
   } else if (under) fill(under.tris, () => C.under(under.width ?? 0.5));
-  if (by.sclera) fill(by.sclera, (x, y) => { const b = boxAt(whites, x), u = (y - b[1]) / Math.max(1, b[3] - b[1]); return u < 0.38 ? mix(mul(C.sclera, [0.80, 0.82, 0.90]), C.sclera, u / 0.38) : C.sclera; }, { mark: true });
+  const modern = layers.some((l) => l.kind === 'iris' && l.modern);
+  const illustrated = modern && soft;
+  // Trace the full aperture even when painting a cropped expression tile.
+  // A column's first intersection with the white follows its upper eyelid.
+  const top = illustrated ? new Float32Array(N).fill(Infinity) : null;
+  if (top) {
+    const t = by.sclera;
+    for (let i = 0; i + 5 < t.length; i += 6) for (const j of [0, 2, 4]) {
+      const a = i + j, b = i + (j + 2) % 6;
+      const x0 = t[a] / Q * N, x1 = t[b] / Q * N;
+      const end = Math.min(N, Math.max(x0, x1) - 0.5);
+      for (let x = Math.max(0, Math.ceil(Math.min(x0, x1) - 0.5)); x < end; x++) {
+        const y = t[a + 1] + (t[b + 1] - t[a + 1]) * (x + 0.5 - x0) / (x1 - x0);
+        top[x] = Math.min(top[x], (1 - y / Q) * N);
+      }
+    }
+  }
+  const sat = (v) => Math.min(1, Math.max(0, v));
+  const shadow = (x, y) => {
+    const b = boxAt(whites, x), h = Math.max(1, b[3] - b[1]);
+    return sat((0.21 - (y + 0.5 - top[x]) / h) * 18);
+  };
+  if (illustrated) {
+    const pearl = mix(C.sclera, C.iris, 0.035), shaded = mix(pearl, C.ink, 0.24);
+    fill(by.sclera, (x, y) => mix(pearl, shaded, shadow(x, y)), { mark: true });
+  } else if (by.sclera) fill(by.sclera, (x, y) => { const b = boxAt(whites, x), u = (y - b[1]) / Math.max(1, b[3] - b[1]); return u < 0.38 ? mix(mul(C.sclera, [0.80, 0.82, 0.90]), C.sclera, u / 0.38) : C.sclera; }, { mark: true });
   // (the iris, the pupil and the catchlight show through the eye's opening only, as the slab's lens behind the face does:
   // a closing lid crops them, a shut eye shows none)
   const lens = { within: !!by.sclera };
@@ -226,13 +251,24 @@ function paintRgb(layers, size, C, { rect = null, blush = null } = {}) {
   if (by.iris) {
     // Keep the finish with the iris layer so the texture cache and every
     // expression tile share the same treatment, including a cropped gaze.
-    const modern = layers.some((l) => l.kind === 'iris' && l.modern);
+    const night = mix(C.pupil, C.ink, 0.6), pool = lift(mul(C.iris, [1.02, 1.24, 1.08]), 0.14);
+    const shine = lift(mul(C.iris, [1.04, 1.45, 1.12]), 0.48);
     const irises = boxes(by.iris), dark = mul(C.iris, 0.5), light = lift(C.iris, 0.38);
     fill(by.iris, (x, y) => {
       const b = boxAt(irises, x), u = (y - b[1]) / Math.max(1, b[3] - b[1]), cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2;
       const r = Math.hypot((x - cx) / Math.max(1, (b[2] - b[0]) / 2), (y - cy) / Math.max(1, (b[3] - b[1]) / 2));
       if (modern) {
         const xNorm = (x - cx) / Math.max(1, (b[2] - b[0]) / 2);
+        if (illustrated) {
+          // The crescent travels with the gaze, the shadow stays with the lid.
+          const v = 2 * u - 1, arc = v + 0.36 * xNorm * xNorm + 0.09 * xNorm;
+          const body = mix(night, pool, sat((u - 0.15) * 1.85));
+          const crescent = sat((arc - 0.43) * 4.8) * sat((0.99 - r) * 5.5);
+          const lit = mix(body, shine, crescent);
+          const rim = mix(lit, night, sat((r - 0.88) * 8.5));
+          const colour = mix(rim, night, 0.52 * shadow(x, y));
+          return by.catch && Math.hypot(xNorm + 0.59, v - 0.26) < 0.078 ? lift(colour, 0.85) : colour;
+        }
         const shade = Math.min(1, Math.max(0, (u - 0.18) / 0.54));
         const band = Math.max(0, 1 - Math.abs(r - 0.68) * 5) * Math.max(0, 2 * u - 1);
         const base = mix(mul(C.iris, [0.32, 0.32, 0.48]), C.iris, shade);
@@ -244,8 +280,21 @@ function paintRgb(layers, size, C, { rect = null, blush = null } = {}) {
       return r > 0.8 ? mix(c, dark, Math.min(1, (r - 0.8) / 0.15)) : c;
     }, lens);
   }
-  if (by.pupil) fill(by.pupil, () => C.pupil, lens);
-  if (by.catch) fill(by.catch, () => [1, 1, 1], lens);
+  if (illustrated && by.pupil) {
+    const pupils = boxes(by.pupil), tint = mix(C.pupil, C.iris, 0.86);
+    fill(by.pupil, (x, y) => {
+      const b = boxAt(pupils, x), t = (y - b[1]) / Math.max(1, b[3] - b[1]);
+      return mix(C.pupil, tint, sat((t - 0.52) * 2.1));
+    }, lens);
+  } else if (by.pupil) fill(by.pupil, () => C.pupil, lens);
+  if (illustrated && by.catch) {
+    const lights = boxes(by.catch);
+    fill(by.catch, (x, y) => {
+      const b = boxAt(lights, x);
+      const u = (x - b[0]) / Math.max(1, b[2] - b[0]), v = (y - b[1]) / Math.max(1, b[3] - b[1]);
+      return Math.hypot((u - 0.48) / 0.41, (v - 0.56) / 0.27) < 1 ? [1, 1, 1] : get(x, y);
+    }, lens);
+  } else if (by.catch) fill(by.catch, () => [1, 1, 1], lens);
   if (by.ink) fill(by.ink, () => C.rim);
   if (by.lid) fill(by.lid, () => C.ink);
   if (by.brow) fill(by.brow, () => C.brow);
