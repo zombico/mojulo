@@ -1,3 +1,4 @@
+import { eyeMotion } from './eye-motion.js';
 import { expressionMotion } from './expression-motion.js';
 import { jointMotion } from './joint-motion.js';
 import { flightWings } from './flight-wings.js';
@@ -228,11 +229,12 @@ export function packFaunaRig(mesh, skin, motion, opts = {}) {
   const { species: id, gaits = [], behaviors = [], variants = {}, reactions = [], strike, strikes, keys = 24 } = motion, dz = opts.dz || 0;
   const S = faunaSkeleton(id);
   const deformation = motion.bodyForm === 'sculpted'
-    ? expressionMotion(mesh, jointMotion(mesh, skin, S.bones, quatOfRows), behaviors)
+    ? eyeMotion(mesh, expressionMotion(mesh, jointMotion(mesh, skin, S.bones, quatOfRows), behaviors), behaviors)
     : gaits.some(g => g === 'fly' || g === 'glide') && flightWings(id, mesh, skin, S.bones);
   const bones = deformation?.bones ?? S.bones;
   const stand = { joints: {}, bones: bones.map((b) => ({ id: b.id, head: `${b.id}:h`, tail: `${b.id}:t` })) };
   for (const b of bones) { stand.joints[`${b.id}:h`] = b.head; stand.joints[`${b.id}:t`] = b.tail; }
+  if (deformation?.groups && deformation.groups !== mesh.groups) mesh = { ...mesh, groups:deformation.groups };
   if (motion.surface === 'natural-v1') opts = naturalSurface(mesh, id, opts);
   else if (motion.surface) opts = coatOptions(mesh, id, motion.surface, opts, motion.catStyle);
   const pack = packLayeredRig(mesh, deformation?.skin ?? skin, stand, { ...opts, clips: {} });
@@ -240,7 +242,7 @@ export function packFaunaRig(mesh, skin, motion, opts = {}) {
   const packed = (frames, loop) => {
     const flat = [];
     for (const [i,f] of frames.entries()) {
-      const posed = deformation ? deformation.pose(f,loop,i/frames.length) : f.bones;
+      const posed = deformation ? deformation.pose(f,loop,i/frames.length,frames.length) : f.bones;
       for (const b of bones) {
         const p = posed[b.id];
         flat.push(...quatOfRows(p.m).map(r4), r4(p.head[0]), r4(p.head[1]), r4(p.head[2] + dz));
