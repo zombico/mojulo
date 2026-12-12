@@ -189,7 +189,7 @@ describe('the realistic hero at the door', () => {
     expect(realisticFaceOf(heroRecord({ ...spec, face: { ...spec.face, seed: 5 } })).tune).toEqual(HEAD_BASE.male.tune);
     // (under laws 22 the fit is solved over the relations the laws lay on the face's, the head it is drawn as: a stamp
     // printed for its bare relations, as laws 21 solved them, is not its own)
-    const laid = (rel) => ({ ...evenFace(raisedEar(rel, 'male'), 'male'), squeeze: 1, periorbital: 1 });
+    const laid = (rel) => ({ ...evenFace(raisedEar(rel, 'male'), 'male'), squeeze: 1, periorbital: 1, facialPlanes: 1, orbitalWrap: 1, facialContours: 1 });
     const print = (rel) => createHash('sha256').update(JSON.stringify(rel)).digest('hex').slice(0, 16);
     expect(spec.face.fit.of).toBe(print(laid(pole.relations)));
     const old = { ...spec.face, fit: { ...spec.face.fit, of: print(pole.relations) } };
@@ -218,9 +218,9 @@ describe('the realistic hero at the door', () => {
     const plain = at(null), a = at({ seed: 1, ethnicity: 'african' }), b = at({ seed: 2, ethnicity: 'african' });
     expect(a.parts.headSkin).not.toEqual(plain.parts.headSkin); expect(a.parts.headSkin).not.toEqual(b.parts.headSkin);
     // (a hero with no face carries only its raised ear, realistic laws 10, its even face, laws 14, its squint's squeeze,
-    // laws 15, relational-face-rig.js SQUINT_SQUEEZE, and its lateral periorbital fill, laws 16, head-relational.js, so
+    // laws 15, relational-face-rig.js SQUINT_SQUEEZE, its lateral periorbital fill, laws 16, the blends of laws 24 and the eyelids and contours of laws 25–26, so
     // whatever rebuilds its head rebuilds them)
-    expect(a.headFit.relations).toBeTruthy(); expect(plain.headFit.relations).toEqual({ ...evenFace(raisedEar(null, 'male'), 'male'), squeeze: 1, periorbital: 1 });
+    expect(a.headFit.relations).toBeTruthy(); expect(plain.headFit.relations).toEqual({ ...evenFace(raisedEar(null, 'male'), 'male'), squeeze: 1, periorbital: 1, facialPlanes: 1, orbitalWrap: 1, facialContours: 1 });
     // (the ancestry's deep tone, unless the hero's skin or palette names one)
     expect(a.dermis.tone).toBeGreaterThanOrEqual(6); expect(a.dermis.undertone).toBeTruthy();
     expect(at({ seed: 1, ethnicity: 'african' }, { skin: { tone: 2 } }).dermis.tone).toBe(2);

@@ -72,6 +72,26 @@ const rp = (p) => p.map(r6);
 const mean = (ps) => [0, 1, 2].map((k) => ps.reduce((s, p) => s + p[k], 0) / ps.length);
 const P3 = (q) => ({ x: q[0], y: q[1], z: q[2] });
 const wrap = (a) => DM.atan2(DM.sin(a), DM.cos(a));
+// Laws 26. Filter only along skin edges, before the lip strips are joined.
+// Weight by agreement with the field normal to preserve folds and undercuts.
+// Use a separate accumulator so a pass never reads its own updated normals.
+function contourNormals(V, F, normals, weight, upper, lower) {
+  const amount = V.map((p, i) => upper.has(i) || lower.has(i) ? 0 : ramp((weight(p) - 2) / 5));
+  const sum = normals.map((n) => n.slice());
+  for (const tri of F) for (let j = 0; j < 3; j++) {
+    const a = tri[j], b = tri[(j + 1) % 3];
+    if (!amount[a]) continue;
+    const u = normals[a], v = normals[b];
+    const dot = u[0] * v[0] + u[1] * v[1] + u[2] * v[2];
+    const w = amount[a] * ramp((dot - 0.25) / 0.6);
+    for (let i = 0; i < 3; i++) sum[a][i] += w * v[i];
+  }
+  return sum.map((n, i) => {
+    const length = Math.hypot(...n);
+    return amount[i] && length ? n.map((x) => x / length) : normals[i];
+  });
+}
+
 const n4 = (v) => v.map((x) => Math.round(x * 1e4) / 1e4);
 
 /** The seam ring read by azimuth about its middle: its height there, a point on its edges, the blend there (lerped
@@ -298,7 +318,8 @@ export function oneSkinHead({ head, k, toHero, inHead, S2, fN, join, seamPts, se
     const t = ramp((p[2] - zs) / (0.45 * Math.max(0.01, zM - zs)));
     return four(t >= 1 ? target : mixW(ring.wAt(a), target, t));
   };
-  const N0 = fieldNormals(V, (p) => fU([p.x, p.y, p.z]), 1e-5);
+  const rawNormals = fieldNormals(V, (p) => fU([p.x, p.y, p.z]), 1e-5);
+  const N0 = head.relations?.facialContours ? contourNormals(V, F, rawNormals, weight, isUp, isDn) : rawNormals;
   const points = {}, normals = {}, blend = {}, faces = {}, groups = {}, innerOf = new Map([...inner].filter(([v, w]) => v !== w).map(([v, w]) => [w, v]));
   V.forEach((p, v) => {
     const id = `v${v}`; points[id] = rp(p);

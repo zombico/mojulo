@@ -205,7 +205,7 @@ export function browBridge(P, pull = {}, { seat = false } = {}) {
  * at a surface point ('pupil' | 'iris' | 'sclera') or null, and `irisTone(p)` the iris's pattern there (a tone about 1);
  * `margins` are the lash lines (upper, lower) and the upper lid's crease as functions of t.
  */
-export function eyeRig(P, s, c, fissure, arc = browBridge(P).arcs[s], split = 0.6, { seat = false, closed = null } = {}) {
+export function eyeRig(P, s, c, fissure, arc = browBridge(P).arcs[s], split = 0.6, { seat = false, wrap = false, contours = false, closed = null } = {}) {
   const en = P[`en${s}`], ex = P[`ex${s}`], e = P[`eye${s}`];
   const gc = { x: e.x, y: e.y - GLOBE.back, z: e.z };
   // THE GAZE: the axis the cornea, iris and pupil turn to (+yaw toward the figure's right, +pitch up)
@@ -230,7 +230,27 @@ export function eyeRig(P, s, c, fissure, arc = browBridge(P).arcs[s], split = 0.
   const hu = huOpen + c.lidFollow * follow * Math.min(1, c.open);
   const aU = clamp(0.42 + 0.22 * c.upperPeak, 0.15, 0.85), aL = clamp(0.6 + 0.2 * c.lowerPeak, 0.15, 0.85);
   const chordZ = (t) => en.z + (ex.z - en.z) * t, xAt = (t) => en.x + (ex.x - en.x) * t;
-  const upZ = (t) => chordZ(t) + hu * bump(t, aU, c.upperShape), loZ = (t) => chordZ(t) - hl * bump(t, aL, c.lowerShape);
+  // The fissure narrows before the globe turns away at either corner. Use
+  // the same curve for the cut, the rim and the lash path. Keep the middle
+  // open and let a raised lower lid and a closing upper lid travel together.
+  const margin = (t, peak, shape) => {
+    const h = bump(t, peak, shape);
+    if (!wrap) return h;
+    const edge = Math.max(0, (Math.abs(t - 0.5) - 0.1) / 0.4);
+    return h * (1 - 0.82 * edge * edge);
+  };
+  const taper = (t) => DM.pow(DM.sin(Math.PI * t), 0.6);
+  const loZ = (t) => chordZ(t) - hl * margin(t, aL, c.lowerShape);
+  // On closure the upper margin must meet the lower curve, whose peak is
+  // offset. Account for the two rims' opposing lifts before the rig rolls
+  // the upper skin over the globe. Leave the open shape and gaze intact.
+  const seal = wrap ? smooth01(1 - c.open) : 0;
+  const upZ = (t) => {
+    const z = chordZ(t) + hu * margin(t, aU, c.upperShape);
+    if (!seal) return z;
+    const meet = loZ(t) - (RIM.upper[2] - RIM.lower[2]) * taper(t);
+    return z + seal * (meet - z);
+  };
   const shut = hu + hl < 0.003;
   // THE OPENING: between the curves, the canthi its corners, in front of the globe's centre
   const span = ex.x - en.x;
@@ -246,7 +266,6 @@ export function eyeRig(P, s, c, fissure, arc = browBridge(P).arcs[s], split = 0.
   // the curves as bead chains (ONE min each, so they do not bead): the margins on the ride, the upper thickest at
   // the lash line's middle; the pretarsal roll under the lower
   const N = 12, ts = Array.from({ length: N + 1 }, (_, i) => i / N);
-  const taper = (t) => DM.pow(DM.sin(Math.PI * t), 0.6);
   const pt = (t, z, lift, fwd) => ({ x: xAt(t), y: rideY(xAt(t), z) + fwd, z: z + lift });
   const chainF = (beads) => (p) => {
     let m = Infinity;
@@ -268,6 +287,9 @@ export function eyeRig(P, s, c, fissure, arc = browBridge(P).arcs[s], split = 0.
   // knee forward to the brow's front at the ARC (the bridge's, hung on its strings); the skin in front of that is cut back,
   // so the lid shows between the margin and the crease. Where the arc's feet meet the margin at the canthi the space
   // closes. The HOOD lowers the knee and draws the fold down toward the knee, toward a monolid's overhang.
+  // Round the change of curvature over the corneal bulge in both the
+  // cutting surface and the lid shell. A hard join splits their highlights.
+  const rounded = seat === 2 && contours;
   const LID_T = 0.012, lidR = GLOBE.r + LID_T, LIDC = GLOBE.cornea + LID_T;
   // (never deeper than just behind the canthi: past the shell's own reach its depth would fall to the globe's centre,
   // a pocket that left a plate of skin under it beside the eye)
@@ -275,6 +297,7 @@ export function eyeRig(P, s, c, fissure, arc = browBridge(P).arcs[s], split = 0.
   const shellY = (x, z) => {
     const sy = gc.y + Math.sqrt(Math.max(0, lidR ** 2 - (x - gc.x) ** 2 - (z - gc.z) ** 2));
     const r2 = LIDC ** 2 - (x - cc.x) ** 2 - (z - cc.z) ** 2;
+    if (rounded) return smax(yFloor, r2 > 0 ? smax(sy, cc.y + Math.sqrt(r2), 0.008) : sy, 0.005);
     return Math.max(yFloor, r2 > 0 ? Math.max(sy, cc.y + Math.sqrt(r2)) : sy);
   };
   const upMax = Math.max(...ts.map(upZ)), room = clamp(gc.z + 0.75 * lidR - upMax, 0.004, gap);
@@ -371,7 +394,7 @@ export function eyeRig(P, s, c, fissure, arc = browBridge(P).arcs[s], split = 0.
   const ax = Math.abs(span) / 2 + 0.012, az = fissure * 0.9 + 0.03, cx = (en.x + ex.x) / 2, cz = (en.z + ex.z) / 2 + 0.006;
   const lids = (p) => {
     const reg = (Math.hypot((p.x - cx) / ax, (p.z - cz) / az) - 1) * Math.min(ax, az);
-    const shell = SM.min(dist(p, gc) - lidR, dist(p, cc) - LIDC);
+    const shell = rounded ? smin(dist(p, gc) - lidR, dist(p, cc) - LIDC, 0.008) : SM.min(dist(p, gc) - lidR, dist(p, cc) - LIDC);
     return Math.max(shell, reg, gc.y + 0.01 - p.y);
   };
   // THE PAINT: about the gaze axis, on the globe's surface
@@ -470,6 +493,14 @@ export function eyeRig(P, s, c, fissure, arc = browBridge(P).arcs[s], split = 0.
     return ends ? smax(f, ends(p), COVER_CLOSED[1]) : f;
   } : null;
   // (and joined to the face the wider there, `COVER_RIM.blend`: the cheekbone's top rising into it, never a ledge)
-  const coverBlend = cover ? (p) => COVER_RIM.blend * rimW(p, Math.hypot(p.x - gc.x, p.y - gc.y, p.z - gc.z)) : null;
+  // Fade the globe shell into the cheek below the lower margin. Keep the
+  // opening and lash edge clear, including when the lid rises in a squint.
+  const coverBlend = cover ? (p) => {
+    const base = COVER_RIM.blend * rimW(p, Math.hypot(p.x - gc.x, p.y - gc.y, p.z - gc.z));
+    if (!wrap) return base;
+    const t = clamp((p.x - en.x) / span, 0, 1);
+    const below = smooth01((loZ(t) - p.z - 0.004) / 0.024);
+    return base + (0.025 - base) * below;
+  } : null;
   return { opening, lidSpace, seat: seatSpace, lids, rims, crease, globe, paint, irisTone, bound, gaze: d, margins, ...(cover ? { cover, coverEnds, coverBlend } : {}) };
 }

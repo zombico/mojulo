@@ -527,25 +527,33 @@ function jewelleryOf(S, piercings) {
 /** realistic laws 23, HER BROW'S CORNER INTO HER FOREHEAD (head-relational.js `temple`), by sex: absent, none (his brow
  * stands under a forehead that holds out over it, and from 3/4 his far edge was already one line) */
 const TEMPLE_LAW = Object.freeze({ female: Object.freeze({ temple: 1 }) });
-function lawRelations(rel, sex, { ear = false, even = false, squeeze = false, periorbital = false, temple = false } = {}) {
+function lawRelations(rel, sex, { ear = false, even = false, squeeze = false, periorbital = false, contours = false, orbital = false, planes = false, temple = false } = {}) {
   // (`ear`, realistic laws 10: the ear raised to the canon, head-relational.js EAR_RAISE, over the face's own relations)
   const r1 = ear ? raisedEar(rel, sex) : rel, r2 = even ? evenFace(r1, sex) : r1;
   // (`squeeze`, realistic laws 15: the squint slides the brow's mass down, relational-face-rig.js SQUINT_SQUEEZE)
   // (`periorbital`, realistic laws 16: the skin beside each eye brought forward to the canthus, head-relational.js)
   const r3 = squeeze || periorbital ? { ...(r2 ?? {}), ...(squeeze ? { squeeze: 1 } : {}), ...(periorbital ? { periorbital: 1 } : {}) } : r2;
   // (`temple`, realistic laws 23: her brow's outer end carried up into her forehead, TEMPLE_LAW)
-  return temple && TEMPLE_LAW[sex] ? { ...(r3 ?? {}), ...TEMPLE_LAW[sex] } : r3;
+  return surfaceRelations(r3, sex, temple, planes, orbital, contours);
+}
+
+// Apply the same surface rules to authored faces, fitted faces and the pinned bases.
+function surfaceRelations(rel, sex, temple, planes, orbital, contours) {
+  const r = temple && TEMPLE_LAW[sex] ? { ...rel, ...TEMPLE_LAW[sex] } : rel;
+  const face = planes ? { ...r, facialPlanes: 1 } : r;
+  const seated = orbital ? { ...face, orbitalWrap: 1 } : face;
+  return contours ? { ...seated, facialContours: 1 } : seated;
 }
 /** which of the laws' relations a head under these realistic laws takes (lawRelations) */
-const headLawFlags = (laws) => ({ ear: laws >= 10, even: laws >= 14, squeeze: laws >= 15, periorbital: laws >= 16, temple: laws >= 23 });
-function relationalHeadOn(S, sex, face = null, { oneSkin = false, rung = null, column = false, ear = false, seat = false, teeth = false, even = false, squeeze = false, periorbital = false, temple = false, base = false } = {}) {
+const headLawFlags = (laws) => ({ ear: laws >= 10, even: laws >= 14, squeeze: laws >= 15, periorbital: laws >= 16, temple: laws >= 23, planes: laws >= 24, orbital: laws >= 25, contours: laws >= 26 });
+function relationalHeadOn(S, sex, face = null, { oneSkin = false, rung = null, column = false, ear = false, seat = false, teeth = false, even = false, squeeze = false, periorbital = false, contours = false, orbital = false, planes = false, temple = false, base = false } = {}) {
   const own0 = face ? { relations: face.relations, eyes: face.eyes, ...(face.tune ? { tune: face.tune } : {}) } : {};
-  const rel = lawRelations(own0.relations, sex, { ear, even, squeeze, periorbital, temple }), own1 = rel === own0.relations ? own0 : { ...own0, relations: rel };
+  const rel = lawRelations(own0.relations, sex, { ear, even, squeeze, periorbital, temple, planes, orbital, contours }), own1 = rel === own0.relations ? own0 : { ...own0, relations: rel };
   // (`base`, realistic laws 22, hero-relational-head.js HEAD_BASE: a head with no face wears its sex's base whole, its
   // relations and its tune; a face with no tune of its own wears the base's tune)
   const B = base ? HEAD_BASE[sex] : null;
   // (laws 23 lays its relations on the base too: TEMPLE_LAW)
-  const own = B && !face ? { relations: temple && TEMPLE_LAW[sex] ? { ...B.relations, ...TEMPLE_LAW[sex] } : B.relations, tune: B.tune } : B && !own1.tune ? { ...own1, tune: B.tune } : own1;
+  const own = B && !face ? { relations: surfaceRelations(B.relations, sex, temple, planes, orbital, contours), tune: B.tune } : B && !own1.tune ? { ...own1, tune: B.tune } : own1;
   const key = JSON.stringify([S.parts.neck, S.parts.cranium, S.parts.jaw, S.rig.joints, sex, own, oneSkin, rung, ...(column ? ['column'] : []), ...(seat ? [seat === true ? 'seat' : `seat${seat}`] : []), ...(teeth ? ['teeth'] : [])]);
   let d = HEADS.get(key);
   if (d) { HEADS.delete(key); HEADS.set(key, d); }
@@ -1117,8 +1125,11 @@ export const STREAMLINED_DEPRECATED = "the streamlined core (core: 'streamlined'
  * mounds beside the mouth flatter, head-relational.js `midfaceFlat`), her faces rolled over it; 23: HER BROW'S CORNER
  * INTO HER FOREHEAD (TEMPLE_LAW: head-relational.js `temple`, a fill over the frontal bone's side from above the brow's
  * outer end up and in to the forehead, her profile kept), where laws 1 to 22 stood the side of her eye and her brow's corner ~10 mm proud of her forehead's side,
- * which turned back within 2 cm above them, so from 3/4 her far edge read as an L */
-export const REALISTIC_LAWS_VERSION = 23;
+ * which turned back within 2 cm above them, so from 3/4 her far edge read as an L.
+ * 24: landmark-relative tissue blending below the eyes, beside the mouth and above the outer brow (facialPlanes).
+ * 25: seat the globe and both lid margins deeper and blend the lower lid into the orbit (orbitalWrap).
+ * 26: round the upper fold, nasal sidewalls and upper lip and filter local skin normals (facialContours). */
+export const REALISTIC_LAWS_VERSION = 26;
 export const HERO_FIELDS = ['cast', 'register', 'tune', 'body', 'girth', 'headScale', 'scale', 'palette', 'head', 'face', 'hair', 'expression', 'headPreset', 'look', 'proportions', 'detail', 'adorn', 'paint', 'outfit', 'gesture', 'sculpt', 'clips', 'blink', 'gear', 'core', 'statue', 'genki', 'motion', 'target', 'geocube', 'form', 'physique', 'skin', 'painterly', 'stylism', 'laws', 'headLaws', 'kit', 'headgear', 'name', 'emblem', 'undead', 'beast', 'perform', 'emote', 'acting', 'animeStyle', 'animeBody', 'muscleShirt', 'attach', 'reference', 'xenoHeaddress', 'xenoSpecies', 'stocking'];
 /** what the hero door takes beside a hero's own words: the mint's (the layered kind's top-level keys) and `vibe` */
 /** A named hero's name is its own on this machine: refused when another hero (any ref but `ref`) holds it, as names are

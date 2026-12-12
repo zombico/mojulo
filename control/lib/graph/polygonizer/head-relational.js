@@ -753,7 +753,7 @@ export function coreVajras(P, rel = RELATIONS) {
   for (const s of ['L', 'R']) {
     const sg = Math.sign(P[`ch${s}`].x), ch = P[`ch${s}`];
     const pa = { ...philMid, x: sg * 0.014, y: philMid.y - 0.004 }, pb = { x: ch.x - sg * 0.022, y: ch.y - 0.022, z: ch.z + 0.012 };
-    v(`upperLipPlate${s}`, pa, at(mid(pa, pb), { y: LIP_ARCH.bow }), pb, [0.02, LIP_ARCH.r, 0.011], 'lipBody', [null, [`bow${s}`], [`corner${s}`]]);
+    v(`upperLipPlate${s}`, pa, at(mid(pa, pb), { y: LIP_ARCH.bow + (R.facialContours ? 0.002 : 0) }), pb, [0.02, LIP_ARCH.r, 0.011], 'lipBody', [null, [`bow${s}`], [`corner${s}`]]);
   }
   // THE LOWER LIP'S BODY — orbicularis oris below the mouth, behind and below the lower vermilion: corner → under the
   // lip's fullest → the centre above the mentolabial fold, each side; it rides the jaw as the lower lip does, so the
@@ -808,10 +808,13 @@ export function coreVajras(P, rel = RELATIONS) {
   // THE SIDEWALLS — from each wing up to the mid-bridge: angled cones, wide at the flare and narrowing as they rise,
   // so the nose is a pyramid (a ridge with two walls) and the wings read as wings where the walls meet them
   // (rooted in the lobule, a little above its centre and thinner than it, so the lobule is the wing's widest)
+  // Carry the nasal sidewall up to the bridge without a groove along the
+  // ridge. Keep the alar base, tip, nostril cuts and action drivers pinned.
+  const wallRadius = R.facialContours ? 0.016 : 0.014;
   const wallMid = {};
   for (const s of ['L', 'R']) {
     wallMid[s] = at(mid(P[`al${s}`], P.rhinion, 0.5), { x: -Math.sign(P[`al${s}`].x) * 0.016 * k, y: -0.022 * k });
-    v(`noseWall${s}`, at(lobule[s], { y: -0.004 * k, z: 0.008 * k }), wallMid[s], at(P.rhinion, { y: -0.022 - 0.012 * dd }), [0.015 * k, 0.014 * k, 0.012 * D], 'nose');
+    v(`noseWall${s}`, at(lobule[s], { y: -0.004 * k, z: 0.008 * k }), wallMid[s], at(P.rhinion, { y: -0.022 - 0.012 * dd }), [0.015 * k, wallRadius * k, 0.012 * D], 'nose');
   }
   // THE NOSE'S FLESH — one cone down the middle, narrow at the bridge and widening to the base over the wings: the
   // soft tissue over the cartilages, closing the grooves beside the ridge and the windows between each wing, its wall
@@ -1368,6 +1371,25 @@ export function relationalHead({ sex = 'male', relations = {}, layer = 'skin', t
   const depth = depthOf(markersV.map((m) => ({ p: S(m.p), t: m.t * sc })), (0.04 * sc) ** 2);
   const skin = layer !== 'skull';
   const kw = rel.skinWave * sc;
+  // Laws 24. Extend the soft tissue across the lower orbital rim and the hollow
+  // beside the mouth. These are changes in blend width, not extra masses. The
+  // compact support keeps the vault, neck and posterior jaw out of the solve.
+  // Work in fractions of head height and follow the tuned landmarks.
+  const planes = rel.facialPlanes || 0;
+  const pads = [];
+  if (planes) {
+    const pad = (a, dx, dy, dz, rx, ry, rz, gain) => pads.push({
+      x: (a.x + dx) * sc, y: (a.y + dy) * sc, z: (a.z + dz) * sc,
+      ix: 1 / (rx * sc), iy: 1 / (ry * sc), iz: 1 / (rz * sc), gain,
+    });
+    pad(Pt.eyeR, 0.022, 0.02, -0.045, 0.16, 0.17, 0.14, 0.17);
+    pad(Pt.chR, 0.037, -0.022, 0.012, 0.15, 0.17, 0.20, 0.18);
+    pad(Pt.fzR, -0.02, 0, 0.08, 0.15, 0.15, 0.17, 0.22);
+  }
+  const blend = rel.facialContours ? { ...BLEND, nose: 0.014, lips: 0.011 } : BLEND;
+  const join = planes ? { ...JOIN, nose: JOIN.nose + 0.01 * planes,
+    lipBody: JOIN.lipBody + 0.013 * planes, lips: JOIN.lips + 0.005 * planes,
+    cheekbone: JOIN.cheekbone + 0.012 * planes } : JOIN;
   const mouthF = mouth ? (() => {
     const chain = (ch) => { const q = ch.beads.map(S), r = ch.r.map((v) => v * sc); return (p) => { let d = Infinity; for (let i = 0; i < q.length - 1; i++) d = SM.min(d, sdRoundCone(p, q[i], q[i + 1], r[i], r[i + 1])); return d; }; };
     const lens = chain(mouth), oral = mouth.oral.map(chain);
@@ -1389,7 +1411,7 @@ export function relationalHead({ sex = 'male', relations = {}, layer = 'skin', t
       if (b.group === 'carve' || b.skullOnly || ((b.group === 'teeth' || b.group === 'tongue') && !nearTeeth)) continue;
       const e = b.f(p);
       if (b.group === 'bone' || b.group === 'soft') { const v = b.group === 'bone' ? e - t : e; es.push(v); if (v < lo) lo = v; }
-      else g[b.group] = g[b.group] === undefined ? e : smin(g[b.group], e, BLEND[b.group] * sc);
+      else g[b.group] = g[b.group] === undefined ? e : smin(g[b.group], e, blend[b.group] * sc);
     }
     // the wavelength at p: the skin's, shortened toward the features (Gaussian falloffs about the mouth and the eyes)
     let fall = 0;
@@ -1402,13 +1424,19 @@ export function relationalHead({ sex = 'male', relations = {}, layer = 'skin', t
     // (in exact arithmetic, squares and square roots: a power through the engine's pow differs in its last bit between
     // CPUs, and the skin netted on it moved a sample on arm64)
     const rF2 = rF * rF, rB2 = rB * rB;
-    const k = kw * (1 - (rB > 0 ? Math.sqrt(Math.sqrt(rF2 * rF2 + rB2 * rB2)) : rF));
+    let k = kw * (1 - (rB > 0 ? Math.sqrt(Math.sqrt(rF2 * rF2 + rB2 * rB2)) : rF));
+    if (planes) {
+      for (const f of pads) {
+        const q = ((Math.abs(p.x) - f.x) * f.ix) ** 2 + ((p.y - f.y) * f.iy) ** 2 + ((p.z - f.z) * f.iz) ** 2;
+        if (q < 1) k += kw * planes * f.gain * (1 - q) * (1 - q);
+      }
+    }
     let sum = 0;
     for (const v of es) sum += DM.exp(-(v - lo) / k);
     let d = lo - k * DM.log(sum);
     // (BARE: the skin wave alone, no feature joined and nothing cut: what the face's parts lie over)
     if (bare) return d;
-    for (const k of ['nose', 'lipBody', 'lips', 'cheekbone', 'temporalLine']) if (g[k] !== undefined) d = smin(d, g[k], JOIN[k] * sc);
+    for (const k of ['nose', 'lipBody', 'lips', 'cheekbone', 'temporalLine']) if (g[k] !== undefined) d = smin(d, g[k], join[k] * sc);
     // the grooves and the mouth cut from the skin (the eyes are their own rig, set in after)
     for (const c of carves) d = smax(d, -c.f(p), (c.blend ?? 0.003) * sc);
     if (mouthF) d = smax(d, -mouthF(p), 0.006 * sc);
@@ -1436,9 +1464,13 @@ export function relationalHead({ sex = 'male', relations = {}, layer = 'skin', t
   const shift = (k) => ({ x: Vn.browPad[k].x - Rn.browPad[k].x, z: Vn.browPad[k].z - Rn.browPad[k].z });
   // (seated, the eyes come `SEAT.forward` of the way from the cornea to the nose's tip, their corneas kept behind the
   // glabella: their globes, lids and lashes, not the socket or the skin about it, which the seat cuts back to the lids)
+  // Laws 25: take back part of the forward travel only. Deep-set eyes
+  // keep their native depth. The lash lines, gaze origin and lids follow Pe.
+  const wrap = seat === 2 && !!rel.orbitalWrap;
   const Pe = seat ? { ...Pt, ...Object.fromEntries(['L', 'R'].flatMap((s) => {
     const [share, behind] = seat === 2 ? SEAT.forwardOut[sex] ?? SEAT.forwardOut.male : SEAT.forward, y = Pt[`eye${s}`].y, dy = Math.max(0, Math.min(share * (Pt.prn.y - y), Pt.g.y - behind - y));
-    return ['eye', 'en', 'ex'].map((k) => [`${k}${s}`, { ...Pt[`${k}${s}`], y: Pt[`${k}${s}`].y + dy }]);
+    const advance = wrap ? dy - Math.min(0.014, dy * 0.45) : dy;
+    return ['eye', 'en', 'ex'].map((k) => [`${k}${s}`, { ...Pt[`${k}${s}`], y: Pt[`${k}${s}`].y + advance }]);
   })) } : Pt;
   const bridge = skin ? browBridge(Pe, { med: shift('c'), L: shift('a'), R: shift('b') }, { seat }) : null;
   const eyeRigs = skin ? ['L', 'R'].map((s) => {
@@ -1467,7 +1499,7 @@ export function relationalHead({ sex = 'male', relations = {}, layer = 'skin', t
     // at a point there as they do at the inner corner; past the limb the corner had been filled sideways to the
     // canthus's depth, a pale wall standing at the end of the opening)
     const Pr = rel.outerClose || rel.innerClose ? closedEnds(Pe, s, rel.innerClose, rel.outerClose) : Pe;
-    const r = eyeRig(Pr, s, c, rel.fissure, bridge.arcs[s], rel.lidSplit, { seat, closed: { inner: !!rel.innerClose, outer: !!rel.outerClose } });
+    const r = eyeRig(Pr, s, c, rel.fissure, bridge.arcs[s], rel.lidSplit, { seat, wrap, contours: !!rel.facialContours, closed: { inner: !!rel.innerClose, outer: !!rel.outerClose } });
     const V = (p) => ({ x: p.x / sc, y: p.y / sc, z: p.z / sc });
     const near = (p) => Math.hypot(p.x / sc - r.bound.c.x, p.y / sc - r.bound.c.y, p.z / sc - r.bound.c.z) < r.bound.r;
     return { side: s, near, channels: c, gaze: r.gaze, margins: r.margins, globeV: r.globe, lids: (p) => r.lids(V(p)) * sc,
@@ -1531,9 +1563,9 @@ export function relationalHead({ sex = 'male', relations = {}, layer = 'skin', t
       // (the medial tent's volume, `tent`, held from the cut: inside it, grown by `MEDIAL_TENT.hold`, the skin as summed)
       const d0 = d;
       d = smax(d, -e.lidSpace(p), 0.005 * sc);
-      if (e.seat) d = smax(d, -e.seat(p), SEAT.blend * sc);
+      if (e.seat) d = smax(d, -e.seat(p), (SEAT.blend + 0.01 * planes) * sc);
       if (tents[e.side]) d = smin(d, smax(d0, tents[e.side](p) - MEDIAL_TENT.hold * sc, MEDIAL_TENT.join * sc), MEDIAL_TENT.join * sc);
-      d = smin(d, e.lids(p), 0.008 * sc);
+      d = smin(d, e.lids(p), (0.008 + 0.006 * planes) * sc);
       // (the globe covered by the skin all round, but through the opening: realistic laws 14, head-relational-eye.js)
       if (e.cover) d = smin(d, e.cover(p), (0.002 + e.coverBlend(p)) * sc);
       if (e.opening) d = smax(d, -e.opening(p), 0.0025 * sc);
