@@ -208,3 +208,35 @@ describe('highway wayfinding', () => {
     expect(nextExit(D, [on, back], on)).toBe(back);
   });
 });
+
+describe('highway structures', () => {
+  it('fits the steelwork into the existing deck depth and keeps boards away from signs and merges', async () => {
+    const { aboveDeck, underDeck } = await import('./highway-structure.js');
+    const { highwayGuides } = await import('./highway-guides.js');
+    const { RAMP } = await import('./highways.js');
+    const city = designGeocity({ evoke: 'neighbourhood', ramps: 'diamond' }, { seed: 2 });
+    const spans = underDeck(city, 320, {}).filter(g => g.group.startsWith('geocity:girders-'));
+    expect(spans.flatMap(g => g.transforms)).toHaveLength(city.highways.reduce((n,h) => n+h.stations.length/2-1, 0));
+    for (const span of spans) {
+      const heights = span.template.flatMap(f => f.corners.map(p => p[2]));
+      expect(Math.min(...heights)).toBeCloseTo(-HIGHWAY.depth, 5);
+      expect(Math.max(...heights)).toBeLessThan(0);
+    }
+    const guides = highwayGuides(city, 2, 320, {});
+    const boards = aboveDeck(city, guides, 2, 320, {});
+    expect(boards.some(g => g.group.startsWith('geocity:billboard-'))).toBe(true);
+    expect(boards.some(g => g.group.startsWith('geocity:lane-gantry-'))).toBe(true);
+    const sites = [];
+    for (const { pos: [x,y,z] } of boards.flatMap(g => g.transforms)) {
+      for (const [a,b] of sites) expect(Math.hypot(x-a,y-b)).toBeGreaterThanOrEqual(120);
+      sites.push([x,y]);
+      for (const { pos: [a,b] } of guides.flatMap(g => g.transforms))
+        expect(Math.hypot(x-a,y-b)).toBeGreaterThan(60);
+      const road = city.highways.find(h => Math.abs(h.at-(h.axis === 'x' ? y : x)) <= h.w/2);
+      const u = road.axis === 'x' ? x : y;
+      expect(z).toBeCloseTo(deckAt(road,u), 5);
+      for (const r of city.ramps.filter(r => r.highway === road.id))
+        expect(Math.abs(r.u0-u)).toBeGreaterThanOrEqual(RAMP.open+30);
+    }
+  });
+});

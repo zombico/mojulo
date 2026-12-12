@@ -77,6 +77,7 @@ import { flowOf, flowLaws, FLOW_LOD } from './flow.js';
 import { industryTemplates, industrialPlan, INDUSTRY_FAR, PYLON, INDUSTRY_FINISHES, finishOf } from './industry.js';
 import { INDUSTRY_SEGMENTS, CIVIC_SEGMENTS } from './segments.js';
 import { sixesOf, crowdOf, CROWDS, SIX, SIX_WALK } from './crowd.js';
+import { SLAB, underDeck, aboveDeck } from './highway-structure.js';
 import { highwayDetail } from './highway-detail.js';
 import { highwayGuides } from './highway-guides.js';
 import { HIGHWAY, deckAt, RAMP, returnsAt } from './highways.js';
@@ -2208,13 +2209,14 @@ export function assembleGeocityScene(m, ctx = {}) {
         const tip = r.u0 + Math.sign(r.u0 - r.u1) * RAMP.open;
         return { tip, side: r.side, lo: Math.min(tip, r.u0), hi: Math.max(tip, r.u0), outer: Math.abs(r.at - h.at) + r.w / 2 };
       });
+      const slab = E?.evoke === 'skyline' ? D : SLAB;
       const cuts = [...clear, ...merges].sort((a, b) => a.lo - b.lo);
       for (let i = 0; i + 2 < g.length; i += 2) {
         const u0 = g[i], u1 = g[i + 2], z0 = g[i + 1], z1 = g[i + 3], [a, b, c, e] = [P(u0, -half), P(u1, -half), P(u1, half), P(u0, half)];
         put([[a[0], a[1], z0], [b[0], b[1], z1], [c[0], c[1], z1], [e[0], e[1], z0]], 'geocity:highway', col.road);
-        put([[a[0], a[1], z0 - D], [b[0], b[1], z1 - D], [b[0], b[1], z1], [a[0], a[1], z0]], 'geocity:highway-side', conc, neg);
-        put([[e[0], e[1], z0 - D], [c[0], c[1], z1 - D], [c[0], c[1], z1], [e[0], e[1], z0]], 'geocity:highway-side', conc, across);
-        put([[a[0], a[1], z0 - D], [b[0], b[1], z1 - D], [c[0], c[1], z1 - D], [e[0], e[1], z0 - D]], 'geocity:highway-side', mix(conc, '#000000', 0.25), [0, 0, -1]);
+        put([[a[0], a[1], z0 - slab], [b[0], b[1], z1 - slab], [b[0], b[1], z1], [a[0], a[1], z0]], 'geocity:highway-side', conc, neg);
+        put([[e[0], e[1], z0 - slab], [c[0], c[1], z1 - slab], [c[0], c[1], z1], [e[0], e[1], z0]], 'geocity:highway-side', conc, across);
+        put([[a[0], a[1], z0 - slab], [b[0], b[1], z1 - slab], [c[0], c[1], z1 - slab], [e[0], e[1], z0 - slab]], 'geocity:highway-side', mix(conc, '#182234', 0.4), [0, 0, -1]);
         // (its barriers; an edge's left open where a ramp meets the deck, `dock`'s ramps)
         for (const [o0, o1] of [[-half, -half + 0.45], [half - 0.45, half], [-HIGHWAY.median / 2 + 0.2, HIGHWAY.median / 2 - 0.2]]) {
           const sg = o0 < -half + 1 ? -1 : o1 > half - 1 ? 1 : 0;
@@ -2250,11 +2252,13 @@ export function assembleGeocityScene(m, ctx = {}) {
           // (a walker's collider where the metro is walked: none on the skyline, an evocation's in what it masses)
           if (E?.evoke !== 'skyline' && (!massed || d.regions.some((r) => massed.has(r.id) && x >= r.rect[0] && x <= r.rect[2] && y >= r.rect[1] && y <= r.rect[3]))) colliders.push({ min: P3([x - cw / 2, y - cw / 2, zb]), max: P3([x + cw / 2, y + cw / 2, zt]), of: `${h.id}:pier` });
         }
+        // Keep the cap connected to the slab beyond the girder draw distance.
+        const top = zt + D - slab;
         const [p0, p1] = [P(pr.u - 1, -half + 1), P(pr.u + 1, half - 1)], q = [Math.min(p0[0], p1[0]), Math.min(p0[1], p1[1]), Math.max(p0[0], p1[0]), Math.max(p0[1], p1[1])];
-        put([[q[0], q[1], zt - 1.3], [q[2], q[1], zt - 1.3], [q[2], q[1], zt], [q[0], q[1], zt]], 'geocity:highway-side', conc, [0, -1, 0]);
-        put([[q[2], q[1], zt - 1.3], [q[2], q[3], zt - 1.3], [q[2], q[3], zt], [q[2], q[1], zt]], 'geocity:highway-side', conc, [1, 0, 0]);
-        put([[q[2], q[3], zt - 1.3], [q[0], q[3], zt - 1.3], [q[0], q[3], zt], [q[2], q[3], zt]], 'geocity:highway-side', conc, [0, 1, 0]);
-        put([[q[0], q[3], zt - 1.3], [q[0], q[1], zt - 1.3], [q[0], q[1], zt], [q[0], q[3], zt]], 'geocity:highway-side', conc, [-1, 0, 0]);
+        put([[q[0], q[1], zt - 1.3], [q[2], q[1], zt - 1.3], [q[2], q[1], top], [q[0], q[1], top]], 'geocity:highway-side', conc, [0, -1, 0]);
+        put([[q[2], q[1], zt - 1.3], [q[2], q[3], zt - 1.3], [q[2], q[3], top], [q[2], q[1], top]], 'geocity:highway-side', conc, [1, 0, 0]);
+        put([[q[2], q[3], zt - 1.3], [q[0], q[3], zt - 1.3], [q[0], q[3], top], [q[2], q[3], top]], 'geocity:highway-side', conc, [0, 1, 0]);
+        put([[q[0], q[3], zt - 1.3], [q[0], q[1], zt - 1.3], [q[0], q[1], top], [q[0], q[3], top]], 'geocity:highway-side', conc, [-1, 0, 0]);
         put([[q[0], q[1], zt - 1.3], [q[2], q[1], zt - 1.3], [q[2], q[3], zt - 1.3], [q[0], q[3], zt - 1.3]], 'geocity:highway-side', mix(conc, '#000000', 0.25), [0, 0, -1]);
       }
       // its lanes' lines (a dash between each two each way, a solid line at each shoulder) and its median's lamps
@@ -2284,6 +2288,7 @@ export function assembleGeocityScene(m, ctx = {}) {
         for (let k = 0; k < n; k++) {
           const ua = r.u0 + ((r.u1 - r.u0) * k) / n, ub = r.u0 + ((r.u1 - r.u0) * (k + 1)) / n, [a, b, c, e] = [Pr(ua, -hw2), Pr(ub, -hw2), Pr(ub, hw2), Pr(ua, hw2)];
           put([[a[0], a[1], zr(ua)], [b[0], b[1], zr(ub)], [c[0], c[1], zr(ub)], [e[0], e[1], zr(ua)]], 'geocity:ramp', col.road);
+          put([[...a, zr(ua)-.9], [...b, zr(ub)-.9], [...c, zr(ub)-.9], [...e, zr(ua)-.9]], 'geocity:highway-side', '#787e80', [0,0,-1]);
           for (const [p, q, nn] of [[a, b, neg], [e, c, across]]) put([[p[0], p[1], zr(ua) - 0.9], [q[0], q[1], zr(ub) - 0.9], [q[0], q[1], zr(ub)], [p[0], p[1], zr(ua)]], 'geocity:highway-side', conc, nn);
           // A solid parapet on each exposed edge. Its inner end is behind
           // the split marker, leaving the apron open all the way to the nose.
@@ -2306,6 +2311,10 @@ export function assembleGeocityScene(m, ctx = {}) {
           if (zt - zb < 2.2) continue;
           // (a diamond's column never in a carriageway it stands over: a crossing street's)
           if (r.slip && d.lines.some((l) => Math.abs((l.axis === 'ns' ? x : y) - l.at) < l.road / 2 + 0.8)) continue;
+          for (const side of [-1,1]) {
+            const xx = x + side*.6;
+            put([[xx,y-.6,zb],[xx,y+.6,zb],[xx,y+.6,zt],[xx,y-.6,zt]], 'geocity:highway-side', conc, [side,0,0]);
+          }
           put([[x - 0.6, y - 0.6, zb], [x + 0.6, y - 0.6, zb], [x + 0.6, y - 0.6, zt], [x - 0.6, y - 0.6, zt]], 'geocity:highway-side', conc, [0, -1, 0]);
           put([[x + 0.6, y + 0.6, zb], [x - 0.6, y + 0.6, zb], [x - 0.6, y + 0.6, zt], [x + 0.6, y + 0.6, zt]], 'geocity:highway-side', conc, [0, 1, 0]);
         }
@@ -3135,7 +3144,11 @@ export function assembleGeocityScene(m, ctx = {}) {
       ...(key === 'sign' ? named?.named ?? [] : [])];
   });
   if (E?.evoke !== 'skyline') {
-    if (d.spec.ramps === 'diamond') repeats.push(...highwayGuides(d, seed, NEAR, kit), ...highwayDetail(d, NEAR, kit));
+    repeats.push(...underDeck(d, NEAR, kit));
+    if (d.spec.ramps === 'diamond') {
+      const guides = highwayGuides(d, seed, NEAR, kit);
+      repeats.push(...guides, ...highwayDetail(d, NEAR, kit), ...aboveDeck(d, guides, seed, NEAR, kit));
+    }
     // (the shops' insides, each a template stamped at its doors, within its own ring)
     for (const [key, { template, transforms }] of [...cityStores].sort(([a], [b]) => a.localeCompare(b))) repeats.push({ group: `geocity:store-${key}`, template, transforms, near: ENTER.near, occlude: false, compact: true });
     // (its vehicles: each model's paint and trim and its roof's extras, cars.js; its machines the shelf's assembly)
