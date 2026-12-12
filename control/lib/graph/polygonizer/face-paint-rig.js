@@ -116,7 +116,9 @@ export function paintFaceRig(m, mesh, paint) {
   const compose = (members, picks) => KINDS.map((kind) => {
     const of = (L) => L.find((l) => l.kind === kind), n = of(neutral), keepAny = (c) => members.some((ri) => live[ri].keep(kind, c));
     const tris = [...trisOf(n ? [n] : [], (k, c) => !keepAny(c)), ...members.flatMap((ri, i) => { const l = of(layersAt(live[ri].states[picks[i]].E)); return l ? trisOf([l], (k, c) => live[ri].keep(k, c)) : []; })];
-    return tris.length ? { kind, tris, ...(n?.width !== undefined ? { width: n.width } : {}) } : null;
+    // Preserve the finish on each drawing, including the modern iris
+    // and soft lid shadow. A tile replaces only the triangle selection.
+    return tris.length ? { ...n, kind, tris } : null;
   }).filter(Boolean);
   // each group's window (texels, y from the top) is its faces' UV box; a tile per drawing (per pair of drawings)
   const tiles = [], G = [...groups.values()];

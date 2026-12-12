@@ -486,8 +486,15 @@ export function buildAnime(r, options = {}) {
     // relative to this base, once, before clipping and gaze corrections.
     const span = S.modern ? (S.irisSpan ?? 1) * Math.max(0.1, f.iris + (r.source === 'male' ? 0.12 : 0)) : (S.irisSpan ?? 1);
     const Ry = span * (up + dn) / (2 * (1 - S.lidCover)), Rx = Ry * (0.13 / 0.138) * (S.irisOval ?? 1), cI = up - Ry * (1 - 2 * S.lidCover);
+    // Extend the nose side of the iris. Keep its temple edge fixed and
+    // move pupil and glint together, preserving their original dimensions.
+    const inset = (S.fissure?.irisInset ?? 0) * Rx;
     const at = (dx, dy) => eyePoint(centerU + dx, cy + dy + f.tilt * (Math.abs(centerU + dx) - Math.abs(centerU)));
     function disc(part, rx, ry, ox, oy, fwd, seg, rings) {
+      if (inset) {
+        ox -= side * inset;
+        if (part === 'iris') rx += inset;
+      }
       const G = [];
       for (let k = 0; k <= rings; k++) G.push(Array.from({ length: seg }, (_, i) => {
         const t = i / seg * 2 * Math.PI; let bx = ox + dmath.cos(t) * rx, by = oy + dmath.sin(t) * ry;
@@ -1079,11 +1086,26 @@ function eyeShapeOf(S, f, L = null) {
   // end (`outer`: sad), lowered whole (`low`: a squint) or raised whole (`wide`: surprise), never below LID.floor of the
   // studio's; the lower lid raised whole (`lower`: a squint) or most at its middle (`smile`: the smiling eye's half-moon,
   // its line flattened toward the corners'), never above LID.lowFloor of the studio's
-  const Yup0 = shape(F.upper), Ydn0 = shape(F.lower);
-  const Yup = L ? (lat) => Yup0(lat) * Math.max(LID.floor, 1 + (L.wide ?? 0) - (L.low ?? 0) - (L.inner ?? 0) * dmath.pow((1 - lat) / 2, LID.ease) - (L.outer ?? 0) * dmath.pow((1 + lat) / 2, LID.ease)) : Yup0;
-  const Ydn = L && (L.lower || L.smile) ? (lat) => Ydn0(lat) * Math.max(LID.lowFloor, 1 - (L.lower ?? 0) - (L.smile ?? 0) * dmath.pow(Math.max(0, 1 - lat * lat), LID.arc)) : Ydn0;
+  const upper = shape(F.upper), lower = shape(F.lower);
+  const upScale = (x) => L ? Math.max(LID.floor, 1 + (L.wide ?? 0) - (L.low ?? 0) - (L.inner ?? 0) * dmath.pow((1 - x) / 2, LID.ease) - (L.outer ?? 0) * dmath.pow((1 + x) / 2, LID.ease)) : 1;
+  const downScale = (x) => L && (L.lower || L.smile) ? Math.max(LID.lowFloor, 1 - (L.lower ?? 0) - (L.smile ?? 0) * dmath.pow(Math.max(0, 1 - x * x), LID.arc)) : 1;
+  // Share the medial endpoint across lids even when a drawing lowers
+  // only the upper lid. Blend the lower lid into a nearly flat return.
+  const drop = F.innerDrop ?? 0, floor = lower(0);
+  const up = (x, scale, offset) => drop && x < 0
+    ? upper(x) * (1 - 0.36 * x * x) * scale - offset * bDn / bUp * x * x
+    : upper(x) * scale;
+  const down = (x, scale, offset) => drop && x < 0
+    ? floor * scale * (1 + x * x * x) - offset * x * x * x
+    : lower(x) * scale;
+  const Yup0 = (x) => up(x, 1, drop), Ydn0 = (x) => down(x, 1, drop);
+  const offset = drop * downScale(0);
+  const Yup = L ? (x) => up(x, upScale(x), offset) : Yup0;
+  const Ydn = L ? (x) => down(x, downScale(x), offset) : Ydn0;
+  // The upper lid now crosses below the horizontal axis near the nose.
+  // Use the lower half's units there, just as norm does for the lens.
   const N = 720, tab = [];
-  for (let i = 0; i <= N; i++) { const lat = 1 - 2 * i / N, Y = Yup(lat); tab.push([dmath.atan2(Y, lat), dmath.hypot(lat, Y)]); }
+  for (let i = 0; i <= N; i++) { const lat = 1 - 2 * i / N, y = Yup(lat), Y = y < 0 ? y * bUp / bDn : y; tab.push([dmath.atan2(Y, lat), dmath.hypot(lat, Y)]); }
   for (let i = 1; i < N; i++) { const lat = -1 + 2 * i / N, Y = Ydn(lat); tab.push([dmath.atan2(-Y, lat), dmath.hypot(lat, Y)]); }
   tab.sort((A, B) => A[0] - B[0]);
   const rho = (th) => {

@@ -33,7 +33,9 @@ const H_STUDIO = 2.2;   // the studio head's height in construction units (crown
 export const FISSURE_SHAPES = Object.freeze({
   // Leaf openings carry more height toward the temple, mostly below the iris.
   // Keep the earlier petal and hooded curves available for stored casts.
+  'leaf-taper': Object.freeze({ innerDrop: 0.41, irisInset: 0.16, upper: { m: 2.25, p: 0.68, k: 0.22, wall: 0.95, shoulder: 0.86 }, lower: { m: 2.35, p: 0.73, k: -0.12, outer: 0.35 } }),
   'leaf-wall': Object.freeze({ upper: { m: 2.25, p: 0.68, k: 0.22, wall: 0.95, shoulder: 0.86 }, lower: { m: 2.35, p: 0.73, k: -0.12, outer: 0.35 } }),
+  'hooded-taper': Object.freeze({ innerDrop: 0.46, irisInset: 0.11, upper: { m: 2.85, p: 0.96, k: 0.16, wall: 0.95, shoulder: 0.93 }, lower: { m: 2.3, p: 0.85, k: -0.16, outer: 0.3 } }),
   'hooded-wall': Object.freeze({ upper: { m: 2.85, p: 0.96, k: 0.16, wall: 0.95, shoulder: 0.93 }, lower: { m: 2.3, p: 0.85, k: -0.16, outer: 0.3 } }),
   leaf: Object.freeze({ upper: { m: 2.25, p: 0.68, k: 0.22, outer: 0.50 }, lower: { m: 2.35, p: 0.73, k: -0.12, outer: 2.13 } }),
   'leaf-hooded': Object.freeze({ upper: { m: 2.85, p: 0.96, k: 0.16, outer: 0.43 }, lower: { m: 2.3, p: 0.85, k: -0.16, outer: 1.9 } }),

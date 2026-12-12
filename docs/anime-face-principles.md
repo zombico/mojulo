@@ -45,7 +45,7 @@ For a mesh performance use `{ cast: 'male', head: 'anime', animeStyle: 'modern-a
 Shonen High stays the default. The new cast shares its body and head registration. Both design bases use the same
 underlying skull so the look, eye opening and contour controls can be compared directly.
 
-- Modern Anime uses `sculpt: { fissureShape: 'leaf-wall' }` or `'hooded-wall'` for a flatter upper lid. The upper curve runs to a high shoulder, then turns down along a short outer wall. The lash follows the shoulder through blinks. Use `'leaf'` or `'leaf-hooded'` for the previous rounded return.
+- Modern Anime uses `sculpt: { fissureShape: 'leaf-taper' }` or `'hooded-taper'` for a flatter upper lid. The upper curve runs to a high shoulder, then turns down along a short outer wall. The lash follows the shoulder through blinks. Both lower the inner corner and extend the iris toward the nose while keeping the temple edge fixed. Use `'leaf-wall'` or `'hooded-wall'` for the prior shape or `'leaf'` and `'leaf-hooded'` for a rounded return.
   Change `face.tilt` to move the corners and `sculpt.lidCover` to change how much of the iris the upper lid hides.
 - The modern finish applies the face iris ratio on top of sculpt iris size before clipping. A turned gaze uses
   the same radius as a centred one. Classic lenses keep their existing sizing.

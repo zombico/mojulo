@@ -1046,7 +1046,12 @@ export function animeHead({ preset = 'female', face = {}, hair, expression = 'ne
     });
     // the nose's wedge keeps its own normals by this much (its sides take the light and the shade: a nose at an angle)
     const noseKeep = model.nose ? Object.fromEntries(flat.map((p, v) => [`v${v}`, Math.round(model.nose.keep(p) * 100) / 100]).filter(([, w]) => w >= 0.05)) : null;
-    return { size: FACE_PAINT_SIZE, faces, uv, layers: paintLayers(model.parts, (p) => unpitch(p), { noseWidth: model.nose?.width, modern: recipe.sculpt?.modern, soft: recipe.sculpt?.softContour }), ...(noseKeep ? { noseKeep } : {}) };
+    // A fully shut tapered eye is one curved lash. The 3D lens sits
+    // behind the lid, but projection would paint it through the slit.
+    const visible = recipe.sculpt?.fissure?.innerDrop && E.blink >= 0.985
+      ? { ...model.parts, sclera: null, iris: null, pupil: null, catch: null, ink: null }
+      : model.parts;
+    return { size: FACE_PAINT_SIZE, faces, uv, layers: paintLayers(visible, (p) => unpitch(p), { noseWidth: model.nose?.width, modern: recipe.sculpt?.modern, soft: recipe.sculpt?.softContour }), ...(noseKeep ? { noseKeep } : {}) };
   })() : null;
   for (const ear of components(meshOf(trisOf(skinFlat, model.ears.start, model.ears.end), null))) { const m = outward(orientConsistently(ear)); m.groups = m.groups.map(() => 'Skin'); meshes[centroid(m)[0] > 0 ? 'earR' : 'earL'] = SCULPT ? animeEar(m, COARSE ? 'lowpoly' : register, toM(model.pivot), model.pitch) : m; }
   const lens = (part, group, depth) => {

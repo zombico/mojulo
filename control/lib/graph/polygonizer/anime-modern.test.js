@@ -99,6 +99,9 @@ describe('modern-anime', () => {
     expect(p.layers.find((l) => l.kind === 'iris').modern).toBe(true);
     delete classic.layers.find((l) => l.kind === 'iris').modern;
     expect(faceTexture(p, a.palette).url).not.toBe(faceTexture(classic, a.palette).url);
+    const shut = animeHead({ ...eff, preset: heroHeadPole(h), hair: 'none', paint: true, expression: 'blink' }).parts.face.paint.layers.map(l => l.kind);
+    expect(shut).toContain('lid');
+    expect(shut.some(k => ['iris', 'sclera', 'pupil', 'catch', 'ink'].includes(k))).toBe(false);
   }, 30000);
 
   it('tracks a sloped lash and keeps the same shadow through a cropped atlas tile', () => {
@@ -157,16 +160,22 @@ describe('modern-anime', () => {
   // Measure the actual painted aperture on both sides. Each vertical cut
   // intersects triangles of the eye white, including the part behind the iris.
   for (const [cast, previous, leaf] of [['female', 'petal', 'leaf'], ['male', 'hooded', 'leaf-hooded']]) {
-    it(cast + ' keeps the inner lid and centre but opens the outer third', () => {
+    it(cast + ' lowers the inner corner while retaining the outer wall', () => {
       const h = character(cast), eff = animeHeroEffective(h);
       const wall = cast === 'female' ? 'leaf-wall' : 'hooded-wall';
-      expect(eff.sculpt.fissureShape).toBe(wall);
+      const taper = cast === 'female' ? 'leaf-taper' : 'hooded-taper';
+      expect(eff.sculpt.fissureShape).toBe(taper);
       const aperture = (fissureShape) => {
         const a = animeHead({ ...eff, preset: heroHeadPole(h), hair: 'none', paint: true, sculpt: { ...eff.sculpt, fissureShape } });
-        return a.parts.face.paint.layers.find((l) => l.kind === 'sclera').tris;
+        return Object.fromEntries(a.parts.face.paint.layers.map((l) => [l.kind, l.tris]));
       };
-      const before = aperture(previous), after = aperture(leaf), current = aperture(wall);
-      const height = (tris, side, fraction) => {
+      const before = aperture(previous).sclera, after = aperture(leaf).sclera;
+      const old = aperture(wall), next = aperture(taper), current = old.sclera;
+      const height = (...args) => {
+        const [bottom, top] = slice(...args);
+        return top - bottom;
+      };
+      const slice = (tris, side, fraction) => {
         const xs = tris.filter((_, i) => i % 2 === 0);
         const middle = (Math.min(...xs) + Math.max(...xs)) / 2;
         const eye = xs.map((x) => side * (x - middle)).filter((x) => x > 0);
@@ -178,9 +187,24 @@ describe('modern-anime', () => {
           const t = (cut - tris[a]) / (tris[b] - tris[a]);
           ys.push(tris[a + 1] + t * (tris[b + 1] - tris[a + 1]));
         }
-        return Math.max(...ys) - Math.min(...ys);
+        return [Math.min(...ys), Math.max(...ys)];
       };
       for (const side of [-1, 1]) {
+        const centre = height(current, side, 0.5);
+        const tip = (tris) => {
+          const [lo, hi] = slice(tris, side, 0.01);
+          return (lo + hi) / 2;
+        };
+        const shift = (tip(current) - tip(next.sclera)) / centre;
+        expect(shift).toBeGreaterThan(0.10);
+        expect(shift).toBeLessThan(0.22);
+        for (const at of [0.5, 0.83, 0.95]) {
+          const prior = slice(current, side, at);
+          slice(next.sclera, side, at).forEach((y, i) => expect(Math.abs(y - prior[i])).toBeLessThan(2));
+        }
+        const iris = (paint) => paint.iris.filter((_, i) => i % 2 === 0).map((x) => side * (x - 2048)).filter((x) => x > 0);
+        expect(Math.min(...iris(next))).toBeLessThan(Math.min(...iris(old)));
+        expect(Math.max(...iris(next))).toBeCloseTo(Math.max(...iris(old)), 0);
         // The new shoulder keeps the opening tall far beyond the iris.
         for (const at of [0.2, 0.5]) {
           expect(height(current, side, at) / height(after, side, at)).toBeCloseTo(1, 1);
