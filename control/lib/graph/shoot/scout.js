@@ -1,5 +1,6 @@
 // Compare complete cuts so the camera stays on one side of the action.
 // Return framing words that can be changed before committing the plan.
+import { fightScout, pairFaces } from './fight.js';
 import { actionCamera } from './action-camera.js';
 import { joints, placed } from './action-pose.js';
 import { normalizeShoot } from './plan.js';
@@ -55,7 +56,8 @@ function fitObject(frame, subject, aspect) {
 export function scoutShots(options = {}, { subjects, faces = [], metersPerUnit = 1, aspect = ASPECT } = {}) {
   const { on, group, heading = 0, start = 0, seconds = 6, side, preset = 'classic', gestures, motion, fill } = options;
   if (group && on !== undefined) throw new Error('scout takes one subject: on or group');
-  if (!Number.isFinite(heading) || !Object.hasOwn(sequences, preset)) throw new Error('invalid scout heading or preset');
+  if (!Number.isFinite(heading) || (preset !== 'fight' && !Object.hasOwn(sequences, preset)))
+    throw new Error('invalid scout heading or preset');
   if (fill !== undefined && !/^#[0-9a-f]{6}$/i.test(fill)) throw new Error('scout.fill expects #rrggbb');
   if (group !== undefined && (typeof group !== 'string' || !group)) throw new Error('scout.group expects a name');
   const subject = group ? fixedGroup(faces, group, heading) : subjects?.get(on);
@@ -63,6 +65,7 @@ export function scoutShots(options = {}, { subjects, faces = [], metersPerUnit =
   if (!Number.isFinite(start) || start < 0 || !Number.isFinite(seconds) || seconds < 1 || seconds > 60)
     throw new Error('scout needs a nonnegative start and 1–60 seconds');
   if (side !== undefined && !['left', 'right'].includes(side)) throw new Error('scout.side is left or right');
+  if (preset === 'fight') return fightScout(options, { subjects, faces, metersPerUnit, aspect });
   const sight = faceSight(group ? faces.filter((f) => f.group !== group) : faces);
   const ctx = { subjects, metersPerUnit, aspect };
   const figure = ['walker', 'entity', 'figure'].includes(subject.kind);
@@ -191,6 +194,9 @@ export async function scoutPreview(result, options, ctx) {
   const { group, heading = 0, on, fill } = options;
   const { faces = [], subjects, metersPerUnit = 1, aspect = ASPECT } = ctx;
   const best = result.comparisons[0];
+  const fight = result.preset === 'fight';
+  if (fight && (faces.length > 30000 || aspect < 0.25 || aspect > 4))
+    return { skipped: 'Outside preview face or aspect limit' };
   if (best.score === null) return { skipped: result.advice };
   const subject = group ? fixedGroup(faces, group, heading) : subjects.get(on);
   const height = subject.box?.hgt ?? FIGURE_H / metersPerUnit;
@@ -209,7 +215,7 @@ export async function scoutPreview(result, options, ctx) {
       best.blocked.some((b) => b.shot === shot.name) ||
       best.readings[i].score < 45 ||
       result.decisions.slice(Math.max(0, i - 1), i + 1).some((d) => d.reason !== 'rhythm');
-    const samples = options.action || group || subject.live ? [0.5] : risk ? [0, 0.5, 0.999] : [0, 0.999];
+    const samples = fight || options.action || group || subject.live ? [0.5] : risk ? [0, 0.5, 0.999] : [0, 0.999];
     const frames = [];
     for (const fraction of samples) {
       const t = shot.span[0] + fraction * (shot.span[1] - shot.span[0]);
@@ -223,6 +229,7 @@ export async function scoutPreview(result, options, ctx) {
           group,
           aspect,
           fill,
+          cast: fight ? pairFaces(options, ctx, i, t) : undefined,
           points: options.action ? joints(options.action.poses[i], height) : undefined,
         },
         480,
@@ -238,7 +245,9 @@ export async function scoutPreview(result, options, ctx) {
     }
     rows.push({
       shot: shot.name,
-      camera: best.poses?.[i]?.style ?? result.plan.cameras[i].keys[0].frame?.size ?? sequences[result.preset][i + 1][1],
+      camera: fight
+        ? best.readings[i].mm + 'mm'
+        : (best.poses?.[i]?.style ?? result.plan.cameras[i].keys[0].frame?.size ?? sequences[result.preset][i + 1][1]),
       frames,
       notes: [],
     });

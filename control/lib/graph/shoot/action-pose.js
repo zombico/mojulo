@@ -1,7 +1,87 @@
 // Blocking in a subject's local frame (+x forward, +y left, z up).
 // Segment directions are normalized so each card uses the same bone lengths.
 // Spine, shoulder yaw, hips above floor, left and right thigh/shin then upper/forearm.
+// Staged paired beats share the same footprint.
+const stance = [
+  [
+    [0.65, 0.25, -1],
+    [-0.08, 0.12, -1],
+  ],
+  [
+    [-0.16, -0.28, -1],
+    [-0.56, -0.08, -1],
+  ],
+];
+const raised = [
+  [0.6, -0.4, -0.9],
+  [0.35, 0.3, 1],
+];
 const cards = {
+  ready: [
+    0.16,
+    -0.35,
+    0.85,
+    ...stance,
+    [
+      [0.84, 0.32, -0.65],
+      [0.62, -0.24, 1],
+    ],
+    raised,
+  ],
+  reach: [
+    0.34,
+    -0.72,
+    0.85,
+    ...stance,
+    [
+      [1, 0.08, 0.22],
+      [1, -0.12, 0.12],
+    ],
+    raised,
+  ],
+  cover: [
+    -0.1,
+    0.24,
+    0.85,
+    ...stance,
+    [
+      [0.65, 0.3, -0.56],
+      [0.24, -0.28, 1],
+    ],
+    [
+      [0.92, -0.22, -0.24],
+      [0.18, 0.42, 1],
+    ],
+  ],
+  recoil: [
+    -0.42,
+    0.58,
+    0.85,
+    ...stance,
+    [
+      [0.36, 0.6, -1],
+      [0.95, 0.2, 0.4],
+    ],
+    [
+      [0.32, -0.61, -1],
+      [0.93, 0.02, 0.57],
+    ],
+  ],
+  return: [
+    0.27,
+    0.6,
+    0.85,
+    ...stance,
+    [
+      [0.75, 0.46, -0.45],
+      [0.32, -0.28, 1],
+    ],
+    [
+      [1, -0.16, 0.06],
+      [1, 0.22, 0.48],
+    ],
+  ],
+
   sprint: [
     0.34,
     0.36,

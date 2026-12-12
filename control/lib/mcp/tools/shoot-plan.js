@@ -167,6 +167,11 @@ export async function shootPlanHandler(input = {}) {
     const { scoutShots, scoutPreview } = await import('@/lib/graph/shoot/scout');
     const ctx = { subjects: world.subjects, faces: world.payload.faces,
       metersPerUnit: world.payload.metersPerUnit ?? 1, aspect: rest.aspect };
+    // Generate entropy only at the request boundary. Saving the returned seed replays the cut.
+    if(rest.scout.preset==='fight' && rest.scout.seed===undefined){
+      const {randomBytes}=await import('node:crypto');
+      rest.scout={...rest.scout,seed:randomBytes(4).readUInt32LE()};
+    }
     const result = scoutShots(rest.scout, ctx);
     if (rest.scout.preview === true) {
       const { png, ...sheet } = await scoutPreview(result, rest.scout, ctx);

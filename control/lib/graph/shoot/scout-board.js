@@ -69,7 +69,7 @@ function proxy(subject, t, height, fill) {
   return out;
 }
 
-export function boardFrame(camera, t, { faces, subject, height, group, aspect, fill, points }, res = 96) {
+export function boardFrame(camera, t, { faces, subject, height, group, aspect, fill, points, cast }, res = 96) {
   const width = Math.max(1, Math.round(res * Math.min(1, aspect)));
   const h = Math.max(1, Math.round(res * Math.min(1, 1 / aspect)));
   const cam = worldFramingCamera({ ...frameOf(camera), viewBox: { width, height: h } });
@@ -85,7 +85,9 @@ export function boardFrame(camera, t, { faces, subject, height, group, aspect, f
     colours.push(colour(f.fill));
     own.push(target);
   }
-  if (points) {
+  if (cast) {
+    for (const f of cast) add(f, true);
+  } else if (points) {
     for (const f of dummyFaces(points, subject.at(t), height, fill)) add(f, true);
   } else if (!group) for (const f of proxy(subject, t, height, fill || '#ff9045')) add(f, true);
   for (const f of faces) add(f, !!group && f.group === group);

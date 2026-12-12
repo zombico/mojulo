@@ -921,13 +921,16 @@ export function registerMotionTools() {
           description: "WORLD: subject.world_ref's shoot plan, cameras as visible objects (get_motion_vocab({ id: 'shoot' })). { plan } writes, { ops } edits, {} lists what a key can follow; with shot.motion 'plan' it renders too.",
           properties: {
             scout: { type: 'object', properties: {
-              preset: { type: 'string', enum: ['classic','pursuit','discovery','architecture','product','confrontation'] },
+              preset: { type: 'string', enum: ['classic','pursuit','discovery','architecture','product','confrontation','fight'] },
               group: { type: 'string', description: 'Static face group instead of on.' },
               heading: { type: 'number', description: 'Front of a static group in degrees from +x.' },
               gestures: { type: 'array', items: { type: 'number' }, maxItems: 64 },
               motion: { type: 'boolean', description: 'Align cuts to turns and speed changes (default true).' },
               preview: { type: 'boolean', description: 'Write an adaptive flat-colour sheet of the recommended take.' },
               fill: { type: 'string', description: 'Proxy colour #rrggbb for moving subjects.' },
+              against: { type: 'string', description: 'Fight partner subject ID.' },
+              seed: { type: 'integer',minimum:0,maximum:4294967295,description:'Fight camera seed, generated and returned when omitted.' },
+              pairs: { type:'array',minItems:3,maxItems:3,items:{type:'array',minItems:2,maxItems:2,items:{anyOf:[{type:'string'},{type:'object',additionalProperties:true}]}} },
               action: { type: 'object', required: ['poses'], description: 'Three articulated camera guides, one per shot. Does not animate the actor. See shoot vocabulary.', properties: {
                 poses: { type: 'array', minItems: 3, maxItems: 3, items: { anyOf: [
                   { type: 'string', enum: ['sprint','anticipation','leap','twist','landing','recovery'] },

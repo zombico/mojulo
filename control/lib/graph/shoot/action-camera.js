@@ -20,7 +20,7 @@ const add = (a, b, k) => a.map((x, i) => x + k * b[i]);
 
 // Fit all joints and a padded outline in the perspective frustum, allowing
 // extra room in the travel direction. Work in subject space until ray tests.
-function fit(points, height, aspect, az, el, mm, margin) {
+export function fit(points, height, aspect, az, el, mm, margin, leadRoom = 0.09) {
   const axis = [Math.cos(az) * Math.cos(el), Math.sin(az) * Math.cos(el), Math.sin(el)];
   const { r, u } = basisOf({ pos: axis, look: [0, 0, 0] });
   const span = (v) => {
@@ -38,11 +38,11 @@ function fit(points, height, aspect, az, el, mm, margin) {
   );
   const tan = 18 / mm,
     safe = 1 - 2 * margin;
-  const lead = Math.sign(r[0]) * 0.09;
+  const lead = Math.sign(r[0]) * leadRoom;
   let distance = 0;
   for (const [name, p] of Object.entries(points)) {
     const d = sub(p, look),
-      pad = height * (name === 'head' ? 0.084 : 0.057);
+      pad = height * (name.endsWith('head') ? 0.084 : 0.057);
     const x = dot(d, r),
       y = dot(d, u);
     distance = Math.max(

@@ -52,6 +52,22 @@ For a running jump use a moving figure ID from `shoot: {}`. Supply one blocking 
 - The preview draws one articulated dummy per shot at its midpoint. This is blocking. The resulting subject-relative keys move with the subject, but the poses do not write animation, extract live joint transforms or guarantee framing between beats. Check the actual performance with a rendered contact sheet. The separate composition notes still assume a standing subject.
 - From control, run `node scripts/action-studies.mjs` to compare the pursuit full-body camera with the action solver on identical geometry.
 
+### Seeded two-person fight coverage
+
+Choose two distinct walker or human entity IDs from `shoot: {}`, already staged in the world.
+
+```json
+{"subject":{"world_ref":"sk_example"},"shoot":{"size":{"width":1280,"height":720},"scout":{"preset":"fight","on":"walker:0","against":"walker:1","seed":91,"preview":true}}}
+```
+
+Omit seed for a fresh take through forge_motion. It returns the generated unsigned 32-bit seed. Repeat the same inputs, seed and world for the same cameras. Save the plan itself to retain a cut across solver changes. The pure JS function defaults to seed 0.
+
+The seed steers lens, preferred bearing, elevation, padding, arc, lift and distance change independently per shot. The face-off and response frame both bodies. The exchange frames the upper bodies. Candidates keep screen order, reward space between heads and visible hands, and test static obstructions at five marks per shot. The camera stays on one side of the performers' shared line. Set side to left or right to lock it. A seed changes the camera choices, not the choreography.
+
+The preview turns the dummies toward one another. To change the three beat poses, supply `pairs: [["ready","ready"],["reach","cover"],["recoil","return"]]` in on / against order. Each entry also accepts a custom joint map as described above. This is an alternative to the single-figure action field. Review overlaps and distances on the real performers. The scout writes no animation. It bakes editable world-space keys from sampled positions, so re-scout after blocking changes. Live actors are estimated at spawn. A crossing between samples can still break continuity.
+
+From control, run `node scripts/fight-studies.mjs` to compare seeds. The optional `scripts/fight-motion.mjs` demo interpolates the dummy poses for a moving-camera comparison, with a raw video pipeline in its header.
+
 ## After Effects → plan
 
 | After Effects | Plan |
