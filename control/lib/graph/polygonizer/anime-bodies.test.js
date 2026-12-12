@@ -2,6 +2,7 @@
 // the same base). The concepts: a word is checked against the pole and the anime head; the base's codenames draw the
 // Z-Fighter body as it was; a codename's tune stands for the style's body, the style's head kept; the muscular form wears
 // the codename's own card; the door stores a resolved stamp.
+import { animeHeroEffective } from './anime-looks.js';
 import { describe, it, expect } from 'vitest';
 import { ANIME_BODIES, ANIME_BODY_NAMES, validateAnimeBody, resolveAnimeBody, headFit, neckFit, HEAD_SIZE, FIT_ALPHA } from './anime-bodies.js';
 import { normalizeHero } from '../../mcp/tools/layered.js';
@@ -105,3 +106,29 @@ describe('the head fitted to the body', () => {
   }, 120000);
 });
 
+
+describe('reference proportions on named physiques', () => {
+  for (const [cast, builds] of [['male', ['satoru', 'toji', 'armstrong']], ['female', ['maki', 'mizuki', 'kale']]]) {
+    it(cast + ' keeps the build order and respects stored styles and author ratios', () => {
+      const draw = (animeBody, animeStyle) => heroRecord({ head: 'anime', cast, animeBody, animeStyle });
+      const styles = ['z-fighter', 'shonen-high', 'modern-anime'];
+      for (const style of styles) {
+        const trio = builds.map(b => animeHeroEffective(draw(b, style)));
+        for (const key of ['shoulders', 'upperArm', 'waist']) {
+          expect(trio[0].tune[key]).toBeLessThan(trio[1].tune[key]);
+          expect(trio[1].tune[key]).toBeLessThan(trio[2].tune[key]);
+        }
+        expect(trio[0].face.jaw).toBeLessThan(trio[2].face.jaw);
+      }
+      for (const body of builds) {
+        const [martial, lean, modern] = styles.map(s => animeHeroEffective(draw(body, s)).tune);
+        expect(lean.legs / lean.torso).toBeGreaterThan(martial.legs / martial.torso);
+        expect(modern.head).toBeGreaterThan(lean.head);
+        const h = draw(body, 'modern-anime');
+        expect(animeHeroEffective({ ...h, tune: { upperArm: 1.1 } }).tune.upperArm).toBeCloseTo(modern.upperArm * 1.1, 5);
+        delete h.animeStyleResolved.bodyFit;
+        expect(animeHeroEffective(h).tune.legs).toBe(h.animeBodyResolved.tune.legs);
+      }
+    });
+  }
+});

@@ -70,8 +70,8 @@ export function validateAnimeBody(spec, pole = null, label = 'animeBody') {
 }
 /** a style's head size against Shonen High's, per pole (measured on every body: anime-bodies.test.js holds it) */
 export const HEAD_SIZE = Object.freeze({
-  male: Object.freeze({ 'shonen-high': 1, 'modern-anime': 1, 'z-fighter': 1.094, 'school-kid-hero': 1.465 }),
-  female: Object.freeze({ 'shonen-high': 1, 'modern-anime': 1, 'z-fighter': 1.185, 'school-kid-hero': 1.443 }),
+  male: Object.freeze({ 'shonen-high': 1, 'modern-anime': 1.057, 'z-fighter': 1.094, 'school-kid-hero': 1.465 }),
+  female: Object.freeze({ 'shonen-high': 1, 'modern-anime': 1.044, 'z-fighter': 1.185, 'school-kid-hero': 1.443 }),
 });
 /** how far a foreign head is scaled toward the body's home head's size: half the way, in ratio */
 export const FIT_ALPHA = 0.5;

@@ -27,7 +27,7 @@ import { resolveTune } from './hero-form.js';
 const LEAN_LONG = Object.freeze({ head: 0.94, stature: 1.03, legs: 1.03, neck: 1.04, neckGirth: 0.82, shoulders: 0.96, depth: 0.92, waist: 0.93, upperArm: 0.88, forearm: 0.9, thigh: 0.88, calf: 0.9 });
 /** a grown martial hero's: a small head on a tall, heavy frame, the neck short and thick into the trapezius (thick, not a
  * column: at 1.25 it stood as wide as the jaw from the front) */
-const HEAVY_HERO = Object.freeze({ head: 0.88, stature: 1.05, neck: 0.92, neckGirth: 1.1, shoulders: 1.14, depth: 1.08, waist: 1.02, upperArm: 1.25, forearm: 1.18, thigh: 1.15, calf: 1.12 });
+const HEAVY_HERO = Object.freeze({ armLength: 0.91, head: 0.88, stature: 1.05, neck: 0.92, neckGirth: 1.1, shoulders: 1.14, depth: 1.08, waist: 1.02, upperArm: 1.25, forearm: 1.18, thigh: 1.15, calf: 1.12 });
 /** a schoolkid's: a big head on a short, slight frame, the neck thin */
 const SCHOOL_KID = Object.freeze({ head: 1.1, stature: 0.88, legs: 0.95, torso: 0.96, neck: 0.94, neckGirth: 0.78, shoulders: 0.9, depth: 0.88, waist: 0.92, upperArm: 0.84, forearm: 0.86, thigh: 0.85, calf: 0.87 });
 
@@ -177,6 +177,14 @@ export function resolveAnimeStyle(word) {
     const { from: _f, ...face } = resolveAnimeFace([H?.face, P.face].filter(Boolean)); const { from: _t, ...tune } = resolveTune([P.tune]);
     return { ...(P.head ? { head: P.head } : {}), ...(P.smooth ? { smooth: P.smooth } : {}), ...(P.chest ? { chest: structuredClone(P.chest) } : {}), ...(P.coreBands ? { coreBands: structuredClone(P.coreBands) } : {}), face, sculpt: resolveAnimeSculpt([H?.sculpt, P.sculpt].filter(Boolean)), tune, bands: structuredClone({ ...(H?.bands ?? {}), ...P.bands }) };
   };
+  // Named physiques keep their build. Borrow only part of the style's
+  // limb proportions, and let the jaw follow the neck around its home size.
+  // Store the weights here so old casts retain their original silhouettes.
+  const bodyFit = {
+    'z-fighter': { length: 0.78, bulk: 0.34, shoulders: 0.22, reach: HEAVY_HERO.armLength, head: 1, jaw: 0.48 },
+    'shonen-high': { length: 0.85, bulk: 0.41, shoulders: 0.48, reach: 0.91, head: 0.97, jaw: 0.32 },
+    'modern-anime': { length: 0.35, bulk: 0.21, shoulders: 0.28, reach: 0.9, head: 1.12, jaw: 0.38 },
+  }[word];
   // Keep the mapping on the stored style so earlier drawings retain their nose.
   const noses = word === 'modern-anime' ? { heroine: 'button', lead: 'wedge', rival: 'blade', stoic: 'roman' } : null;
   const brows = noses && {
@@ -199,7 +207,7 @@ export function resolveAnimeStyle(word) {
     stoic: { family: 'short', layer: { fineLocks: true, lift: { fringe: 0.022 }, part: -0.10, sweep: 0.14, clump: 1.10, taper: 0.89, fringe: 0.88,
       locks: { 'fringe-3': { tx: 0.07, tz: 0.12 }, 'fringe-5': { tx: -0.06, tz: 0.13 } } } },
   };
-  return { word, male: pole(S.male), female: pole(S.female), ...(noses ? { noses, brows, cuts, gaze: true, mouths: { heroine: 'petal', lead: 'confident', rival: 'knowing', stoic: 'firm' } } : {}) };
+  return { word, ...(bodyFit ? { bodyFit } : {}), male: pole(S.male), female: pole(S.female), ...(noses ? { noses, brows, cuts, gaze: true, mouths: { heroine: 'petal', lead: 'confident', rival: 'knowing', stoic: 'firm' } } : {}) };
 }
 /** a hero's style layer for its design base (`pole`): { face, sculpt, tune, bands, word } from its stamp, or null */
 export const animeStyleOf = (hero, pole) => (hero?.animeStyle && hero.animeStyleResolved?.[pole] ? { word: hero.animeStyleResolved.word, ...hero.animeStyleResolved[pole] } : null);

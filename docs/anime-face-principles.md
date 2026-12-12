@@ -155,3 +155,24 @@ Change just `eyeStyle` to compare drawings on the same actor.
 | `shojo` | 31% taller, four upper lash tips and an extended wing | Bright lower iris with two star reflections |
 
 These proportions multiply the resolved sculpt. Existing catchlight suppression still applies. Use `painterly: true` to see the colour treatments. The geometry also works on mesh heads. Gaze, blink, brow and mouth remain independent. Compare against the approved baseline with a neutral expression before evaluating the named look's acting.
+
+### Style and physique
+
+Keep the build, pose and expression fixed when comparing styles. For example, use
+`{ cast: 'male', head: 'anime', animeStyle: 'shonen-high', animeBody: 'armstrong', look: 'lead', expression: 'neutral', painterly: true }`
+and change only `animeStyle`. The physique is a set of measurements. Character identity comes from the face, hair, look and acting.
+
+New adult style stamps include the following fitting weights for the six named physiques.
+The first three columns give the fraction of the distance from the build to the style reference.
+The last two multiply the build's arm length and the head scale after the existing head fit.
+
+| Style | Torso, legs and neck length | Shoulders | Limb girth, depth, waist and neck girth | Reach | Head |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `z-fighter` | 78% | 22% | 34% | 0.91 | 1.00 |
+| `shonen-high` | 85% | 48% | 41% | 0.91 | 0.97 |
+| `modern-anime` | 35% | 28% | 21% | 0.90 | 1.12 |
+
+The jaw and cheek volume follow part of the fitted neck's deviation from the reference, capped at a 25% input difference.
+The look and author ratios compose after fitting. Changing only the eye drawing leaves the body alone.
+The literal `animeBody: 'shonen-high'` keeps its existing proportions. Child faces and styles stored without these weights skip the new fit.
+The default martial frame also uses the shorter reach so its home builds remain interchangeable.

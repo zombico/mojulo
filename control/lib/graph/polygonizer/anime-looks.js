@@ -167,6 +167,19 @@ export const childRound = (hero) => (hero.laws ?? 1) >= 14 && childFaced(hero);
 /** does this hero wear the child's face (CHILD_FACE): the child build, its word or its pole-and-build, under laws 13 */
 export const childFaced = (hero) => (hero.laws ?? 1) >= 13 && castOf(lawCast(hero.cast, hero.laws).cast)?.build === 'child';
 
+// Apply the reference before look and author edits. Only the named
+// physiques participate. The literal Shonen High body is an exact copy.
+function fitPhysique(tune, reference, weights) {
+  const blend = (key, weight) => { tune[key] += (reference[key] - tune[key]) * weight; };
+  blend('shoulders', weights.shoulders);
+  for (const key of ['legs', 'torso', 'neck']) blend(key, weights.length);
+  for (const key of ['upperArm', 'forearm', 'thigh', 'calf', 'depth', 'waist', 'neckGirth']) blend(key, weights.bulk);
+  tune.armLength *= weights.reach;
+  tune.head *= weights.head;
+  const girth = Math.max(-0.25, Math.min(0.25, tune.neckGirth / reference.neckGirth - 1));
+  return { jaw: 1 + weights.jaw * girth, cheekVolume: 1 + 0.2 * girth };
+}
+
 export function composeAnime(hero, defaultStyle, { hairBase = null } = {}) {
   const L = hero.lookResolved ?? null, C = childFaced(hero) ? CHILD_FACE : null;
   // GENKI (anime-genki.js): one more layer over the look and the own layer, on every channel; none when absent or 0
@@ -175,7 +188,14 @@ export function composeAnime(hero, defaultStyle, { hairBase = null } = {}) {
   const R = C && childRound(hero), boy = C && heroHeadPole(hero) === 'male';
   // THE STYLE POLE (anime-styles.js): the game's family of faces, over the head's form and under every other layer
   const St = animeStyleOf(hero, castHeadPole(hero));
-  const { from: _f, ...face } = resolveAnimeFace([animeFormFaceOf(hero), St?.face, ...(C ? C.face : []), R ? C.round : null, boy ? C.male : null, boy && R ? C.roundMale : null, L?.face, hero.face, G?.face].filter(Boolean));
+  // (a BODY codename, anime-bodies.js: its tune stands for the style's body, the style's head size kept)
+  // (and the head fitted to the body: its style's head scaled toward the body's home head, anime-bodies.js headFit)
+  const Bd = animeBodyOf(hero), F = Bd?.fit && St && Bd.fit.style === St.word ? Bd.fit : null;
+  const fit = F && F.head !== 1 ? F.head : null, neck = F?.neck !== undefined && F.neck !== 1 ? F.neck : null;
+  const bodyTune = Bd ? { ...(St?.tune ?? {}), ...Bd.tune, ...(fit ? { head: (St.tune?.head ?? 1) * fit } : {}), ...(neck ? { neckGirth: (Bd.tune.neckGirth ?? 1) * neck } : {}) } : St?.tune;
+  const weights = F && !C && Bd.word !== 'shonen-high' && hero.animeStyleResolved?.bodyFit;
+  const frame = weights && fitPhysique(bodyTune, St.tune, weights);
+  const { from: _f, ...face } = resolveAnimeFace([animeFormFaceOf(hero), St?.face, frame, ...(C ? C.face : []), R ? C.round : null, boy ? C.male : null, boy && R ? C.roundMale : null, L?.face, hero.face, G?.face].filter(Boolean));
   const fromLook = table => St && animeFormed(hero) && table && L?.words?.map(w => table[w]).filter(Boolean).at(-1);
   const cut = fromLook(hero.animeStyleResolved?.cuts);
   const own = hero.hair === 'none' ? 'none' : hero.hair;
@@ -192,11 +212,6 @@ export function composeAnime(hero, defaultStyle, { hairBase = null } = {}) {
   if (hair !== 'none' && hair.style === null) hair.style = defaultStyle;
   const hairWords = own === 'none' ? null : resolveAnimeHair([...base, ...(Array.isArray(L?.hair) ? L.hair : [L?.hair])].filter((x) => x !== undefined && x !== null)), hairCut = hairBase && own !== 'none' && !named ? hairBase.cut : null;
   const expression = genkiExpression(hero.expression !== undefined && hero.expression !== null ? resolveAnimeExpression(hero.expression) : L?.expression ?? resolveAnimeExpression('neutral'), hero);
-  // (a BODY codename, anime-bodies.js: its tune stands for the style's body, the style's head size kept)
-  // (and the head fitted to the body: its style's head scaled toward the body's home head, anime-bodies.js headFit)
-  const Bd = animeBodyOf(hero), F = Bd?.fit && St && Bd.fit.style === St.word ? Bd.fit : null;
-  const fit = F && F.head !== 1 ? F.head : null, neck = F?.neck !== undefined && F.neck !== 1 ? F.neck : null;
-  const bodyTune = Bd ? { ...(St?.tune ?? {}), ...Bd.tune, ...(fit ? { head: (St.tune?.head ?? 1) * fit } : {}), ...(neck ? { neckGirth: (Bd.tune.neckGirth ?? 1) * neck } : {}) } : St?.tune;
   const { from: _t, ...tune } = resolveTune([bodyTune, L?.tune, hero.tune, G?.tune].filter(Boolean));
   // Last named archetype wins. The author's own sculpt still takes precedence.
   const noseShape = fromLook(hero.animeStyleResolved?.noses);
