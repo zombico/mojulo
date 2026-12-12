@@ -41,3 +41,27 @@ it('packs a sculpted winter coat with finite joint motion', () => {
   const pack = packFaunaRig(mesh,skin,recipe.motion,{palette:recipe.palette});
   expect(pack.clips.walk.b.every(Number.isFinite)).toBe(true);
 },30000);
+
+it.each(['tiger','wolf','horse','brownBear','rabbit'])('loads the planted limbs of %s without shifting its feet', id => {
+  const gait = motionGaits(id).at(-1), rig = faunaBones(id);
+  const plan = sculptBody(speciesPlan(id),SPECIES[id].family);
+  const recipe = expandPlan(withMotion(plan,id,[gait],24));
+  const mesh = compileLayered(recipe), skin = bindLayered(mesh,recipe,rig);
+  const j = jointMotion(mesh,skin,rig.bones,quatOfRows);
+  const frames = gaitFrames(id,gait,24,{support:true});
+  const feet = mesh.provenance.flatMap(({part},i) => /Paw|Hoof|Foot/i.test(part) ? [i] : []);
+  expect(feet.length).toBeGreaterThan(0);
+  for (const key of ['upperArmR','thighR','upperArmL','thighL']) {
+    const peak = frames.reduce((a,b) => a.support[key]>b.support[key] ? a : b);
+    expect(peak.support[key]).toBeGreaterThan(.7);
+    const loaded = j.pose(peak), free = j.pose({bones:peak.bones});
+    const delta = norm(sub(loaded['joint.'+key].head, free['joint.'+key].head));
+    expect(delta).toBeGreaterThan(.001);
+    const vertices = skinLayered(mesh,j.skin,j.bones.map(b => ({...loaded[b.id],restHead:b.head})));
+    const original = skinLayered(mesh,skin,rig.bones.map(b => ({...peak.bones[b.id],restHead:b.head})));
+    expect(feet.every(i => norm(sub(vertices[i],original[i]))<1e-8)).toBe(true);
+  }
+  const chest = t => j.pose(frames[0],'relax',t)['joint.upperArmR'].head;
+  expect(norm(sub(chest(0),chest(.5)))).toBeGreaterThan(.001);
+  expect(norm(sub(chest(0),chest(1)))).toBeLessThan(1e-8);
+},30000);

@@ -256,7 +256,7 @@ export function packFaunaRig(mesh, skin, motion, opts = {}) {
     }
     return flat;
   };
-  for (const g of gaits) clips[g] = { k: keys, b: packed(gaitFrames(id, g, keys)), s: strideSeconds(id, g) };
+  for (const g of gaits) clips[g] = { k: keys, b: packed(gaitFrames(id, g, keys, { support: motion.bodyForm === 'sculpted' })), s: strideSeconds(id, g) };
   for (const w of behaviors) {
     const variant = variants?.[w];
     const loop = w === 'eat' ? resolveBehavior(id,w,{variant}).loop : w;

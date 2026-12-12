@@ -53,6 +53,9 @@ function muscle(s, strength, hind) {
   }
 }
 
+// These legacy patterns sit on their own rings, just above the torso.
+export const torsoCoats = new Set(['stripes', 'rosettes', 'spots', 'shoulderBand']);
+
 export function sculptBody(plan, family) {
   const { hip, shoulder } = plan.joints;
   const byName = Object.fromEntries(plan.segments.map(s => [s.name,s]));
@@ -62,6 +65,10 @@ export function sculptBody(plan, family) {
     throw new Error('body: sculpted requires a supported quadruped with a horizontal trunk');
   }
   trunk(byName.torso,hip,shoulder,strength);
+  for (const name of torsoCoats) {
+    const coat = byName[name];
+    if (coat?.kind === 'loft' && coat.bandGroups) trunk(coat,hip,shoulder,strength);
+  }
   const neck = byName.neck;
   neck.rA = pair(neck.rA).map(r => r*(1+.20*strength));
   if (neck.rMid) neck.rMid = pair(neck.rMid).map(r => r*(1+.13*strength));

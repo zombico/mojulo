@@ -312,12 +312,16 @@ export function poseGait(id, gaitWord, t, ctx = prepare(id)) {
 
   if (streamlined) W.head = I3;
 
+  // Optional load envelope for the sculpted skin. Use the same duty and
+  // offset as the foot solver, including wraparound and hind-only gaits.
+  const support = ctx.support && P.kind === 'feet' ? {} : null;
   // FEET: plant, slide, swing; two-link to the foot block
   if (P.kind === 'feet') {
     for (const [fk, off] of Object.entries(P.feet)) {
       const chain = limbs[footKey(fk)]; if (!chain || chain.length < 2 || (g.hindOnly && fk.endsWith('F'))) continue;
       const bones = chain.map((c) => byId[c]);
       const u = frac(t - off), restFoot = bones[bones.length - 1].tail;
+      if (support) support[chain[0]] = u < duty ? Math.sin(Math.PI * u / duty) ** 2 : 0;
       const dy = footDy(u, duty, excursion); let dz = 0, curl = 0;
       if (u >= duty) { const v = (u - duty) / (1 - duty); dz = Math.max(0, bob) + h * (asym ? 0.12 : 0.1) * Math.sin(Math.PI * v); curl = Math.sin(Math.PI * v); }
       const foot = add(restFoot, [0, dy, dz]);
@@ -405,7 +409,7 @@ export function poseGait(id, gaitWord, t, ctx = prepare(id)) {
   const bones = {};
   // `m`: the bone's absolute rest → posed rotation (rows), what a rig pack turns into its key quaternion
   for (const b of S.bones) bones[b.id] = { head: H[b.id], tail: add(H[b.id], mv(W[b.id], sub(b.tail, b.head))), m: W[b.id] };
-  return { bones, ...(stroke ? { stroke } : {}), ground: P.kind === 'feet' ? frac(t) * stride : 0 };
+  return { bones, ...(support ? { support } : {}), ...(stroke ? { stroke } : {}), ground: P.kind === 'feet' ? frac(t) * stride : 0 };
 }
 
 /** The pieces poseGait reuses across frames. */
@@ -482,7 +486,8 @@ export function wingOf(id, S, byId) {
 }
 
 /** n evenly spaced poses of one stride. */
-export function gaitFrames(id, gaitWord, n = 24) {
+export function gaitFrames(id, gaitWord, n = 24, { support = false } = {}) {
   const ctx = prepare(id);
+  ctx.support = support;
   return Array.from({ length: n }, (_, i) => poseGait(id, gaitWord, i / n, ctx));
 }

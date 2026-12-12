@@ -43,7 +43,7 @@ export function expressionMotion(mesh, rig, behaviors) {
       (loop,t) => rotY(loop === 'relax' ? sign*.16*Math.max(0,Math.sin(2*Math.PI*(t-sign*.12)))**8 : 0));
   }
   return { bones:[...rig.bones,...extra], skin:rig.skin, pose(f,loop,t) {
-    const out = rig.pose(f), parent = out.head;
+    const out = rig.pose(f,loop,t), parent = out.head;
     for (const b of extra) out[b.id] = {
       head:add(parent.head,mv(parent.m,sub(b.head,head.head))),
       m:mm(parent.m,b.rotation(loop,t)),

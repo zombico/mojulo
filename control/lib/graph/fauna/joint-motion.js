@@ -1,3 +1,4 @@
+import { torsoCoats } from './quadruped-form.js';
 import { add, sub, mul, norm, dot, unit, mv, mm, axisAngle } from './vec.js';
 
 const transpose = m => m[0].map((_,i) => m.map(row => row[i]));
@@ -18,7 +19,7 @@ export function jointMotion(mesh, skin, bones, quaternion) {
     for (const child of [upper,lower]) {
       const root = child === upper;
       const helper = {
-        id: 'joint.'+child.id, head:child.head, tail:child.tail, child, fore, root, length,
+        id: 'joint.'+child.id, head:child.head, tail:child.tail, child, fore, root, length, lower,
         side:side === 'R' ? 1 : -1, joint:bones.length+extra.length,
       };
       if (root) roots.push(helper);
@@ -49,7 +50,7 @@ export function jointMotion(mesh, skin, bones, quaternion) {
       const a = smooth(1-t/(h.root ? .64 : .48));
       const b = h.root ? smooth((t-.52)/.48) : 0;
       assign(i,[[h.joint,a],[h.joint+1,b],[index.get(part),1-a-b]]);
-    } else if (part === 'torso' || part === 'neck') {
+    } else if (part === 'torso' || part === 'neck' || torsoCoats.has(part)) {
       // The side of the rib cage follows the scapula lightly. Fade out
       // before the spine, belly, mid-back and head.
       const entries = [];
@@ -58,7 +59,10 @@ export function jointMotion(mesh, skin, bones, quaternion) {
         const [x,y,z] = sub(p,root.head);
         const reach = root.length;
         const distance = Math.hypot(x, y, .8*z)/reach;
-        const w = (root.fore ? .48 : .32)*smooth(1-distance/1.12)*smooth(Math.abs(p[0])/root.head[0]*root.side);
+        const flank = smooth(Math.abs(p[0]/root.head[0]));
+        // Carry a broader patch over the blade and rump. Keep the dorsal
+        // midline fixed so left and right loads can move independently.
+        const w = (root.fore ? .67 : .51)*smooth(1-distance/(root.fore ? 1.48 : 1.26))*flank;
         if (w>0) entries.push([root.joint,w]);
       }
       if (!entries.length) continue;
@@ -69,7 +73,7 @@ export function jointMotion(mesh, skin, bones, quaternion) {
   // Carry pinned fur on the same three vertices as its root.
   for (const [name,part] of Object.entries(mesh.parts)) {
     const pin = part.pin;
-    if (!pin || !(segments.has(pin.parent) || ['neck','torso'].includes(pin.parent))) continue;
+    if (!pin || !(segments.has(pin.parent) || ['neck','torso'].includes(pin.parent) || torsoCoats.has(pin.parent))) continue;
     const weights = new Map();
     mesh.parts[pin.parent].faces[pin.face].forEach((id,k) => {
       const i = ids.get(id);
@@ -77,7 +81,8 @@ export function jointMotion(mesh, skin, bones, quaternion) {
     });
     for (const id of Object.keys(part.points)) assign(ids.get(name+'/'+id),[...weights]);
   }
-  function pose(f) {
+  function pose(f, loop, t = 0) {
+    const inhale = loop === 'relax' || loop === 'sleep' ? Math.sin(Math.PI*t)**2 : 0;
     const out = { ...f.bones };
     for (const h of extra) {
       const parent = out[h.child.parent], child = out[h.child.id];
@@ -85,13 +90,26 @@ export function jointMotion(mesh, skin, bones, quaternion) {
       const angle = 2*Math.acos(clamp(q[3]));
       const fraction = h.root ? (h.fore ? .32 : .24) : .5;
       const m = angle < 1e-7 ? parent.m : mm(axisAngle(unit(q.slice(0,3)),angle*fraction),parent.m);
-      // A reaching forelimb draws the blade forward. The thigh swells
-      // outwards under compression. Scale both by the limb, not world size.
-      const axis = unit(sub(h.tail,h.head));
-      const swing = sub(mv(child.m,axis),mv(parent.m,axis));
-      const slide = h.root && h.fore ? mul(swing,.17*h.length) : [0,0,0];
-      const bulge = h.length*(h.root ? .055 : .025)*Math.min(1,angle*angle);
-      const offset = add(slide,mv(parent.m,[h.side*bulge,0,0]));
+      let offset = mv(parent.m,[h.side*h.length*.025*Math.min(1,angle*angle),0,0]);
+      if (h.root) {
+        // Compare the folded upper/lower chain to its straight length.
+        // A swinging leg may fold just as far, but only a planted leg
+        // presses the blade up into the withers or loads the haunch.
+        const load = f.support?.[h.child.id] ?? 0;
+        const distal = sub(h.lower.tail,h.lower.head);
+        const span = add(mv(child.m,sub(h.tail,h.head)),mv(out[h.lower.id].m,distal));
+        const fold = smooth((1-norm(span)/(h.length+norm(distal)))/.36);
+        const pressure = load*(.62+.38*fold);
+        const stretch = unit(sub(h.tail,h.head));
+        const swing = sub(mv(child.m,stretch),mv(parent.m,stretch));
+        const slide = h.fore ? mul(swing,.22*h.length) : [0,0,0];
+        const bulge = .055*Math.min(1,angle*angle) + (h.fore ? .079 : .125)*pressure;
+        // Reuse the shoulder weights to open the chest during a quiet breath.
+        const breath = h.fore ? inhale*.048 : 0;
+        const shift = [h.side*(bulge+breath), (h.fore ? -.045 : .052)*pressure,
+          (h.fore ? .145 : .078)*pressure + breath*.45];
+        offset = add(slide,mul(mv(parent.m,shift),h.length));
+      }
       out[h.id] = { head:add(child.head,offset), m };
     }
     return out;
