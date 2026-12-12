@@ -48,7 +48,7 @@ function event(e) {
   return out;
 }
 
-export function directScore(source, plan, state='combat') {
+export function directScore(source, plan, state='combat', {fixedGrid=false}={}) {
   check(source?.kind==='beats-composition','Expected beats-composition');
   valid(source);
   check(Object.hasOwn(styles,plan?.style) && Object.hasOwn(states,state),'Unknown arranging style or state');
@@ -93,7 +93,7 @@ export function directScore(source, plan, state='combat') {
       }
       // Preserve the last sounding boundary and intact legato paths.
       const crowded=time>last && time-last < minMs-1e-6;
-      if (crowded && role!=='melody' && !slide && !rootChange && e.q+e.dq<end-1e-8) {
+      if (crowded && role!=='melody' && !slide && !rootChange && (fixedGrid || e.q+e.dq<end-1e-8)) {
         report(part,e,'spacing','rest',{gapMs:Math.round(time-last),minMs});
         edited=true;
         continue;

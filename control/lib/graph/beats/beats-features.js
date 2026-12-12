@@ -128,7 +128,7 @@ function collect(m, set) {
     if (row.desk) { set.add('mix'); set.add('orch'); }
     if (row.players) set.add('orch');
     if (row.choke) set.add('perc');
-    if (row.accent || row.ratchet || row.prob != null) set.add('va');
+    if (row.accent || row.ratchet || row.prob != null || row.locks || row.duck?.source === 'played') set.add('va');
     if (row.slide) { set.add('va'); set.add('orch'); }
     const fl = row.feel && typeof row.feel === 'object' ? row.feel : null;
     if (fl && (fl.laid || fl.accent || fl.flam)) set.add('perc');

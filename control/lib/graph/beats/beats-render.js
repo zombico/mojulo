@@ -262,7 +262,7 @@ export function renderBeatsPlan(manifest, opts = {}) {
     for (let cursor = 0; cursor < loops; cursor++) {
       const base = cursor * pat.duration;
       const glideFor = glides[cursor ? 1 : 0];
-      pat.events.forEach((ev, ei) => {
+      kernel.patternLoop(manifest, pat, cursor).forEach((ev, ei) => {
         // a step with prob: the same seeded coin per (loop, event) as the live transport.
         if (ev.prob != null && !kernel.stepKeep(manifest.seed, cursor, ei, ev.prob)) return;
         const tr = tracks.find((c) => c.name === ev.channel);

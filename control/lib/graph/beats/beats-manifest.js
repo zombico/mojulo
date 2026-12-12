@@ -409,6 +409,15 @@ function checkSteps(tr, where, errors) {
     if (v === undefined) return;
     if (!(Array.isArray(v) ? v.length && v.every(ok) : ok(v))) errors.push(`${where}.${k} must be ${want} — per step, wrapping like mask`);
   };
+  arr('lengths', x => inRange(x, 0, 16), 'a duration in sixteenths [0, 16], zero rests');
+  const limits = { cutoff:[20,20000], resonance:[0,24], decay:[.001,4] };
+  arr('locks', x => x === null || (isObj(x) && Object.keys(x).length > 0 &&
+    Object.entries(x).every(([k,v]) => Object.hasOwn(limits,k) && inRange(v,...limits[k]))),
+    'null or {cutoff:20..20000 Hz, resonance:0..24, decay:0.001..4 seconds} with at least one field');
+  if ((tr.locks !== undefined || tr.lengths !== undefined) && (tr.gesture || tr.cue))
+    errors.push(where + ' lengths and locks require a patch or instrument');
+  if (tr.duck?.source !== undefined && !['grid','played'].includes(tr.duck.source))
+    errors.push(where + '.duck.source must be grid or played');
   arr('accent', (x) => x === true || x === false || inRange(x, 0, 2), 'a level (0 off, 1 on, up to 2) or true/false');
   arr('slide', (x) => x === true || x === false || x === 0 || x === 1, '1/0 (true/false): hold into the next note with a 60 ms glide');
   arr('ratchet', (x) => Number.isInteger(x) && x >= 1 && x <= 8, 'a retrigger count in [1, 8]');
