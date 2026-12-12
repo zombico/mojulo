@@ -63,6 +63,7 @@ import { rasterDepth, viewCamera } from '../scene/depth-raster.js';
 import { GRAPHIC_BASE, resolveAnimeSculpt, validateAnimeSculpt, sculptBuild, sculptFeatures } from './anime-sculpt.js';
 import * as dmath from '../../util/dmath.js';
 import { resolveFaceMarks } from './anime-marks.js';
+import { warpHead, warpErrors } from './anime-form-warps.js';
 import { paintLayers, texOf, FACE_PAINT_SIZE, paintedBrow } from './face-paint.js';
 import { hairCoatFormErrors, resolveHairCoat, lockCoatFrame } from './hair-coat-words.js';
 import { drawingWordErrors } from './anime-drawings.js';
@@ -1082,7 +1083,7 @@ function animeEar(studio, register, pivot, pitch, refined) {
   const ids = Object.keys(e.points), at = Object.fromEntries(ids.map((id, i) => [id, i]));
   return { points: ids.map((id) => back(e.points[id])), faces: e.faces.map((f) => f.map((id) => at[id])), groups: e.groups };
 }
-export function animeHead({ preset = 'female', face = {}, hair, hat, eyewear, faceMarks, eyeEffect, expression = 'neutral', register = 'round', scale = 1, skin, hairColor, palette = {}, hairFit = true, sculpt, only = null, body = null, paint = false, nose = null, drawing = null, grade = null } = {}) {
+export function animeHead({ preset = 'female', face = {}, hair, hat, eyewear, faceMarks, eyeEffect, formWarps, hairLift, expression = 'neutral', register = 'round', scale = 1, skin, hairColor, palette = {}, hairFit = true, sculpt, only = null, body = null, paint = false, nose = null, drawing = null, grade = null } = {}) {
   if (!ANIME_PRESETS.includes(preset)) throw new Error(`anime head: unknown design base '${preset}' (have ${ANIME_PRESETS.join(', ')})`);
   if (!(Number.isFinite(scale) && scale > 0)) throw new Error('anime head: scale must be positive');
   const bald = hair === 'none';
@@ -1230,6 +1231,15 @@ export function animeHead({ preset = 'female', face = {}, hair, hat, eyewear, fa
     const rest = twin && EXPRESSION_KEYS.every(k => !E[k]) ? twin
       : animeHead({ preset, face, hair: 'none', register, sculpt, hairFit: false });
     Object.assign(meshes, animeEyewear(eyewear, rest.landmarks, rest.measures));
+  }
+  if (!only && (formWarps || hairLift)) {
+    const errors = warpErrors(formWarps);
+    if (errors.length) throw new Error(errors.join('; '));
+    const eye = twin?.landmarks.eyeR ?? (meshes.irisR && centroid(meshes.irisR));
+    warpHead(meshes, { formWarps, hairLift, pivot: toM(model.pivot), pitch: model.pitch, eye });
+    for (const [name, mesh] of Object.entries(meshes))
+      if (/^(horn[LR]|chinSpike|browRidge[LR])$/.test(name)) outward(mesh);
+    if (formWarps?.horns || formWarps?.chinSpikes) palette = { Horn: '#f2d9a4', ...palette };
   }
   // the core carrier: inside the skull (the face's box, shrunk well inside the cranium), bound to the head bone
   const fp = meshes.face.points, lo = [0, 1, 2].map((k) => Math.min(...fp.map((p) => p[k]))), hi = [0, 1, 2].map((k) => Math.max(...fp.map((p) => p[k])));

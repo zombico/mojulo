@@ -447,3 +447,51 @@ and casts no light. A set with eye effects enables painted faces throughout.
 to leave the opposite eye unchanged. Eye effects arrive at the outward reach.
 The sweep applies `Skin` across the face, ears, neck and exposed body. Omit
 `Skin` to keep the base complexion.
+
+### Progressive activation and form warps
+
+`formWarps` belongs to a named henshin appearance. Each control is a
+strength from 0 (unchanged) to 1 (full extension). Omit any unused keys.
+For example, the same character can have an ears-only cue and a second cue
+that extends the ears further and adds horns.
+
+```json
+{
+  "henshin": {
+    "listen": { "formWarps": { "ears": 0.45 } },
+    "eclipse": {
+      "formWarps": { "horns": 0.9, "ears": 0.8, "browRidges": 0.7, "chinSpikes": 0.65 },
+      "palette": { "Horn": "#e1bfe6", "Skin": "#7781ad", "Iris": "#cb125d" },
+      "eyeEffect": "ring",
+      "faceMarks": ["cheek-tattoo", "jaw-runes"],
+      "hair": ["undercut", "razor-sweep"]
+    }
+  }
+}
+```
+
+The head builder works in the unpitched frame before figure scaling.
+Horn roots follow the forehead surface, the brow ridges follow eye spacing
+and the central chin spike follows the lowest point of the jaw. These are
+closed parts attached to the head carrier. `Horn` colours both horns and
+the chin spike. Brow ridges use skin. The ear adjustment stretches the upper
+ear and its folds together, keeping the lower attachment in place. Hair and
+headwear can obscure these details. Check the profile when choosing a cut.
+
+The standard take still switches at two beats. To stage the drawing between
+those beats, pass the expanded base palette so inherited colours also blend.
+
+```js
+const take = henshinPerformance(hero, 'eclipse', rig, {
+  progressive: true, palette: baseRecipe.palette
+})
+const { phase, hero: drawing, pose } = take.sample(seconds)
+```
+
+Cache the expanded drawings by phase within this take. Prebuild them for
+playback when possible. Twelve intermediate drawings cover the interval
+from reach to sweep, independent of frame rate. Eyes ignite, incoming marks
+grow in list order, colours blend, local features grow and the crown lifts.
+A matching permanent mark remains intact. At the sweep the final cut and
+expression take over. The intermediate records are for rendering only.
+Store the final selector, or restore `base` to remove all local changes.

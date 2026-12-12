@@ -94,3 +94,48 @@ describe('henshin eyes', () => {
     expect(crop(rect).equals(crop(atlas.at[0]))).toBe(true);
   });
 });
+
+describe('progressive henshin and form warps', () => {
+  const formWarps = { ears: 1, horns: .9, browRidges: .8, chinSpikes: .75 };
+  const change = { ...henshin.dawn, formWarps, faceMarks: ['scar-eye-left', 'cheek-stripes'] };
+  const base = heroRecord({ ...spec, faceMarks: ['scar-eye-left'], henshin: { rise: change } });
+  it('keeps one rig, the original face and ear topology, and adds closed head parts', () => {
+    const isolated = heroRecord({ ...spec, painterly: true, henshin: { rise: { formWarps } } });
+    const old = build(isolated), active = build(selectHenshin(isolated, 'rise'));
+    expect(active.rig.joints).toEqual(old.rig.joints);
+    expect(active.parts.face.offsets).toEqual(old.parts.face.offsets);
+    expect(active.parts.earR.faces).toEqual(old.parts.earR.faces);
+    expect(active.parts.earR.offsets).not.toEqual(old.parts.earR.offsets);
+    for (const name of ['hornL', 'hornR', 'chinSpike', 'browRidgeL', 'browRidgeR']) {
+      expect(old.parts[name]).toBeUndefined();
+      const part = active.parts[name], edges = new Map();
+      expect(part.pin).toEqual(active.parts.face.pin);
+      for (const f of Object.values(part.faces)) f.forEach((v,i) => {
+        const key = [v,f[(i+1)%3]].sort().join('/');
+        edges.set(key, (edges.get(key) ?? 0) + 1);
+      });
+      expect([...edges.values()].every(n => n === 2)).toBe(true);
+    }
+  });
+  it('grows from base and seeks deterministically through the gesture', () => {
+    const recipe = build(base);
+    const { sample } = henshinPerformance(base, 'rise', validateRig(recipe.rig), { progressive: true, palette: recipe.palette, seconds: 2 });
+    const mid = sample(.9);
+    expect(sample(.59).hero).toBe(base);
+    expect(mid.hero.eyeEffect.strength).toBe(1);
+    expect(mid.hero.hairLift).toBeGreaterThan(0);
+    expect(mid.hero.faceMarks[0]).toEqual(base.faceMarks[0]);
+    expect(mid.hero.faceMarks[1].opacity).toBeGreaterThan(0);
+    expect(mid.hero.faceMarks[1].opacity).toBeLessThan(1);
+    expect(mid.hero.formWarps.horns).toBeGreaterThan(0);
+    expect(mid.hero.formWarps.horns).toBeLessThan(formWarps.horns);
+    expect([recipe.palette.Skin, change.palette.Skin]).not.toContain(mid.hero.palette.Skin);
+    expect(sample(1.2).hero).toEqual(selectHenshin(base, 'rise'));
+    expect(sample(.9).hero).toBe(mid.hero);
+    expect(base.formWarps).toBeUndefined();
+  });
+  it('rejects invalid local warps', () => {
+    for (const formWarps of [{ skull: 1 }, { ears: -1 }, { horns: 2 }, { chinSpikes: true }, null])
+      expect(validateHeroSpec({ ...spec, henshin: { rise: { formWarps } } }).join()).toContain('rise.formWarps');
+  });
+});

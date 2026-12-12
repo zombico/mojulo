@@ -70,3 +70,7 @@ eyes and marks at the outward reach and the remaining changes at the sweep.
 
 Five iris motifs follow gaze and eyelids on one or both eyes. The timed
 reveal pairs them with the existing whole-body Skin palette change.
+
+Optional progressive henshin takes stage the eyes, markings, palette and
+crown lift between reach and sweep. Named appearances can grow horns,
+brow ridges and a chin spike or stretch the original ears with `formWarps`.

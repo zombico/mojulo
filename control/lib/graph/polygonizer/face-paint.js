@@ -395,7 +395,7 @@ function paintRgb(layers, size, C, { rect = null, blush = null, eyeEffect = null
     const { side = 'both', motif, colour } = eyeEffect;
     const irises = boxes(by.iris), light = colour ? hex3(colour) : lift(C.iris, .65);
     const dark = mix(C.ink, C.pupil, .5);
-    fill(by.iris, (x, y) => {
+    const effect = (x, y) => {
       if (side !== 'both' && side !== (x < N / 2 ? 'left' : 'right')) return get(x, y);
       const [l, t, r, b] = boxAt(irises, x);
       const u = (2*x + 1 - l - r) / Math.max(1, r-l), v = (2*y + 1 - t - b) / Math.max(1, b-t);
@@ -407,7 +407,9 @@ function paintRgb(layers, size, C, { rect = null, blush = null, eyeEffect = null
       if (motif === 'star') return Math.sqrt(Math.abs(u)) + Math.sqrt(Math.abs(v)) < .98 ? light : field;
       if (motif === 'halo') return d < .26 || Math.abs(d-.72) < .085 ? light : dark;
       return mix(field, light, sat(1.55 - 1.7*d));
-    }, lens);
+    };
+    fill(by.iris, eyeEffect.strength === undefined ? effect
+      : (x,y) => mix(get(x,y), effect(x,y), eyeEffect.strength), lens);
   }
   if (by.ink) fill(by.ink, () => C.rim);
   if (by.lid) fill(by.lid, () => C.ink);

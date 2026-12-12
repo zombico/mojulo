@@ -134,6 +134,8 @@ through `create_character({ as: 'hero', spec: { cast, register, tune } })`; its 
             (ring, slit, star, halo, flare) and a complete faceMarks list. Omitted controls inherit from base.
             Select with `henshinState` and restore with `base`. Eye effects and marks enable painted faces
             throughout. See docs/anime-face-principles.md for one-eye effects and the timed reveal.
+            For local anatomy changes add formWarps to the named appearance. Set horns, chinSpikes,
+            browRidges and ears independently from 0 to 1. Palette Horn colours horns and the chin spike.
             The head's CAST is `animeStyle`, Shonen High by default (`shonen-high`, high-school-sized and
             action-themed; `z-fighter`, a grown martial hero; `school-kid-hero`, a schoolkid), under the look and the
             own words; any game fields any cast (the layered manual: ANIME HEAD CASTS).
