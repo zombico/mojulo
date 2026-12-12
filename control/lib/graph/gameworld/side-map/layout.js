@@ -333,6 +333,7 @@ export function layoutSideMap(map, { reach, stature }) {
   M.zones.forEach((Z, i) => {
     const F = LAY[Z.kind === 'room' ? 'room' : Z.run](Z, i, s, z);
     out.zones.push({ i, kind: Z.kind, ...(Z.mini ? { mini: Z.mini } : {}), ...(Z.run ? { run: Z.run } : {}), rect: F.rect.map(r3), exit: F.exit.map(r3), lock: F.lock, ...(Z.teach ? { teach: Z.teach } : {}), ...(Z.beat ? { beat: Z.beat } : {}), ...(Z.climb ? { climb: Z.climb } : {}), ...(Z.drop ? { drop: Z.drop } : {}) });
+    if (Z.panorama) out.zones[i].panorama = Z.panorama;
     if (Z.gantry) out.zones[i].gantry = layGantry(Z.gantry, i, s, z, F.rect, out.solids, stature, reach.moves);
     [s, z] = F.exit;
   });

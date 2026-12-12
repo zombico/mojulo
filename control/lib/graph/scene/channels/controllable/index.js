@@ -36,6 +36,7 @@ import { mergeableFigure, mergedFigureScript, oneDrawFigure, oneDrawScript, farF
 import { groundIndexScript } from './ground-index.js';
 import { groundGridScript } from './ground-grid.js';
 import { turretScript } from './turret-view.js';
+import { panoramaScript } from './panorama-view.js';
 import { gantryScript } from './gantry-view.js';
 import { botTrimScript } from './bot-trim.js';
 import { boatWaterScript } from './boat-water.js';
@@ -979,6 +980,7 @@ export function controllableChannelScript(entities, camera, figures0, { exposeBo
   // matching how specularChannelScript itself is gated in scene-three.js.
   // the TOUCH layer (touch.js): a game made for a screen draws a virtual pad, laid out for its pilot and camera
   const touchLayer = touch ? touchLayout(entities, camera, { runner: !!runner, course: courseTouch }) : null;
+  const panoramas = camera?.rule === 'side-map' && camera.zones?.some(z => z.panorama);
   const gantries = camera?.rule === 'side-map' && camera.zones?.some(z => z.gantry?.length);
   const botTrim = camera?.rule === 'side-map' && entities.some(e => e?.team === 'foes' && typeof e.body?.figure === 'string' && e.body.figure.startsWith('foe-'));
   // a shooter's carried arms (gunplay.js, gunplay-view.js): a body whose rule says gunplay; absent, nothing is emitted
@@ -3508,7 +3510,7 @@ ${figDrag ? flailDragScript() : ''}${figLantern ? lanternScript() : ''}${faceIn 
     __fx.push({ obj: flash, born: __world.time, ttl: 0.14, kind: 'burst', base: 1.5, dim: 1 });
   }
 }
-${gantries ? gantryScript() : ''}${botTrim ? botTrimScript() : ''}function __syncEntity(e, dt) {
+${panoramas ? panoramaScript() : ''}${gantries ? gantryScript() : ''}${botTrim ? botTrimScript() : ''}function __syncEntity(e, dt) {
   let m = __bodies[e.id]; if (!m) return;${figHasToon ? `
   if (m.userData.toonKey) __toonKeyOf(e, m);${botTrim ? ' __botTrim(THREE, e, m);' : ''}` : ''}
   if (e.gone${boardOn ? ' || e.aboard' : ''}) { if (m.visible) m.visible = false; return; }   // wreck finisher: the body detonated and is gone${boardOn ? '; a rider aboard its vehicle (board.js) is inside it' : ''}

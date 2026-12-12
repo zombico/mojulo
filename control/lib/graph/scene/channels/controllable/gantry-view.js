@@ -50,13 +50,37 @@ export function mountGantries(THREE, scene, world) {
     mesh.name = 'gantry-' + deck.s0;
     mesh.raycast = () => {};
     scene.add(mesh);
-    if (hot) moving.push({ mesh, deck });
+    if (hot) {
+      // Two small showers at the broken joints. Reuse the same buffers on reset.
+      const streaks = new THREE.BufferGeometry();
+      const points = new THREE.BufferAttribute(new Float32Array(16*6),3);
+      streaks.setAttribute('position',points);
+      const sparks = new THREE.LineSegments(streaks,new THREE.LineBasicMaterial({ color:0xffdf83, transparent:true }));
+      sparks.visible = false;
+      sparks.frustumCulled = false;
+      sparks.raycast = () => {};
+      scene.add(sparks);
+      moving.push({ mesh, deck, sparks, points });
+    }
   }
   return function updateGantries() {
-    for (const { mesh, deck } of moving) {
+    for (const { mesh, deck, sparks, points } of moving) {
       const start = world.camera._deckTimes?.[deck.s0];
       const age = start == null ? 0 : world.time - start;
       const t = Math.max(0,age-deck.delay);
+      sparks.visible = t > 0 && t < .38;
+      if (sparks.visible) {
+        sparks.material.opacity = 1 - (t/.38)**3;
+        for (let i=0;i<16;i++) {
+          const y=i%2 ? deck.s0 : deck.s1;
+          const vy=4*Math.sin(i*2.4), vz=2+3*Math.cos(i*4.7);
+          for (let j=0;j<2;j++) {
+            const u=Math.max(0,t-j*.045);
+            points.setXYZ(2*i+j,.75,y+u*vy,deck.top+u*vz-9*u*u);
+          }
+        }
+        points.needsUpdate = true;
+      }
       mesh.visible = t < .6;
       mesh.position.x = -4*t;
       mesh.position.z = deck.top - 18*t*t;

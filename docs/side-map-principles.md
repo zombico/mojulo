@@ -449,3 +449,18 @@ An across run can carry a `gantry` array. Measure each span in metres from the r
 Keep spans ordered and at least a metre wide. Leave a takeoff floor at the first edge and headroom on the lower path. Layout checks the frame and estimates jump reach. Play the route with the intended pilots to check actual timing.
 
 The camera zone carries the resolved surfaces to both the renderer and the movement rule. Only the pilot lands on them, from above. Down drops through. Ground probes for walking foes still see the original floor. A fragile span needs a continuous floor beneath it. It shakes on landing, falls after 0.82 seconds and returns four seconds after contact. Each span has its own timer in the running world.
+
+## Outdoor panoramas
+
+Give an open horizontal run a skyline and a mechanical deck with a `panorama` on its zone.
+
+```js
+{ run: 'across', screens: 3, beat: 'rest', open: true,
+  panorama: { theme: 'relay' } }
+```
+
+Choose `relay` for the blue radio skyline or `sunrise` for clouds and a suspension bridge. The browser draws a deterministic sky for both. Keep that default on hosts without image generation unless the user supplies art.
+
+Where an agent has image generation, it can supply an optional painted horizon. For example, set `panorama: { theme: 'sunrise', image: 'sky/dawn.webp' }` and ship that file relative to the level HTML. Use a roughly 2:1 image with its main features inside the central two thirds. Leave out actors, platforms, foreground cables and UI. Use a relative path of simple directory and file names with a PNG, JPEG or WebP extension. The renderer keeps the procedural sky until the image loads.
+
+The camera pans slowly across the horizon, faster past the bridge cables and at full speed past the deck. The floor art follows the clipped floor spans. None of these visual layers participates in ground probes. A run without a panorama keeps its existing dressing.

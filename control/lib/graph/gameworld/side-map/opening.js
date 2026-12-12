@@ -54,7 +54,7 @@ export function openingSideMap({ premise = OPENING_PREMISE, boss, mini = 'bulwar
     zones: [
       { run: 'across', screens: 2, beat: 'rest', place: 'the landing roof', open: true },
       { run: 'across', screens: 4, teach: 'basic', spawners: 1, stations: ['watch'], place: 'the rooftops', open: true },
-      { run: 'across', screens: 3, teach: 'meet', spawners: 3, stations: ['watch', 'volley', 'vault'], place: 'the antenna yard', open: true,
+      { run: 'across', screens: 3, teach: 'meet', spawners: 3, stations: ['watch', 'volley', 'vault'], place: 'the antenna yard', open: true, panorama: { theme: 'relay' },
         gantry: [
           { start: 26, end: 31, rise: 1.96 },
           { start: 33, end: 40, rise: 3.55 },
@@ -69,7 +69,7 @@ export function openingSideMap({ premise = OPENING_PREMISE, boss, mini = 'bulwar
         ] },
       { run: 'up', screens: 2, climb: 'chimney', rises: true, place: 'the lift shaft' },
       { run: 'across', screens: 2, beat: 'landing', reveal: true, place: 'the high roofs', open: true },
-      { run: 'across', screens: 6, teach: 'gauntlet', spawners: 5, stations: ['watch', 'volley', 'heavy', 'swoop', 'cover'], place: 'the sky bridge run', open: true,
+      { run: 'across', screens: 6, teach: 'gauntlet', spawners: 5, stations: ['watch', 'volley', 'heavy', 'swoop', 'cover'], place: 'the sky bridge run', open: true, panorama: { theme: 'sunrise' },
         gantry: [
           { start: 76, end: 81, rise: 4.65 },
           { start: 83, end: 88, rise: 5.02 },
