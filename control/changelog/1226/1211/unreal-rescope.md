@@ -70,9 +70,13 @@
   files, so every field level was lit by two suns under the template's sky at any hour. The importer now removes them
   last, from the level opened again, and says in its log how many left and whether any is still there. Seen in stills
   of the bare island at 7 and at 23: the light is the hour's.
-- **A night's key is the moon** (the engine's look): past the dial's day the key light is a share of the sun's lux and
-  no sun of the atmosphere's, so the sky over it is dark. The exposure is still Unreal's own, which lifts a night to a
-  bright blue: not held yet.
+- **A night is a colour, not a light level** (the engine's look). A level is played at night, so its night reads: day
+  for night, as games light one. Past the dial's day the key is the moon, an eighth of the sun's lux in the level's
+  own night colour; it lights the atmosphere, so the sky is a dim blue and the sky light's capture of it opens the
+  shadows; the exposure is held (left to itself Unreal lifts a moonlit level to a day's) and a grade takes a little
+  colour out and leans blue. Two things found on the way: a held exposure of 0 is a white frame, and a darker night
+  (the first try) hid the level. Seen in stills of the bare island at 23; the trail's bands show purple there, not
+  looked into. Dawn, noon and dusk stay on Unreal's own exposure.
 - **One tree a root.** A forest's far trees are stamped copies of the painted tree (the payload's `repeats`); the
   handoff hid the painted trees' faces and kept their stamps, so a level stood the painted tree and the form render's
   on one root. The stamps of a hidden group leave with it.

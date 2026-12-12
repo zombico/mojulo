@@ -128,8 +128,17 @@ def nanite_here():
 NANITE = ENGINE_LOOK and nanite_here()
 # (the engine's look: the sun's lux where the page's is pi, under Unreal's own exposure)
 ENGINE_SUN_LUX = 6.0
-# (the moon's share of it: a night read by its shapes, not a real moon's hundred-thousandth)
-ENGINE_MOON = 0.04
+# A NIGHT IS A COLOUR, NOT A LIGHT LEVEL (day for night, as games light one: a level is played at night, so it reads).
+# The moon is the key at ENGINE_MOON of the sun's lux, in the level's own night colour (a cool one), and lights the
+# atmosphere, so the sky is a dim blue and the sky light's capture of it fills the shadows. The exposure is HELD (left
+# to itself Unreal lifts a moonlit level to a day's): the level's brightness goes as the key's lux over
+# ENGINE_NIGHT_EXPOSURE, the histogram's min and max brightness both. Never 0: that is a white frame (seen in 5.8.2).
+# The grade takes a little colour out and leans blue. Tried on the bare island at 23: 0.128 lux over 1 is too dark to
+# play, over 3 black; 0.4 lux over 0.6 reads, its shadows open.
+ENGINE_MOON = 0.125
+ENGINE_NIGHT_EXPOSURE = 0.45
+ENGINE_NIGHT_SATURATION = 0.8
+ENGINE_NIGHT_GAIN = (0.92, 0.98, 1.1)
 
 EAL = unreal.EditorAssetLibrary
 ML = unreal.MaterialEditingLibrary
@@ -981,7 +990,7 @@ def engine_environment(env):
     lc = sun.light_component
     lc.set_editor_property('mobility', unreal.ComponentMobility.MOVABLE)
     # (a night's key is the moon, the level's hour past the dial's day (era/geocube-hours.js: the sun up from 6 to 18):
-    # ENGINE_MOON of the sun's lux, and no sun of the atmosphere's, so the sky over it is a night's)
+    # ENGINE_MOON of the sun's lux, lighting the atmosphere as the sun does, under a held exposure (above))
     hour = env.get('hour')
     moon = isinstance(hour, (int, float)) and not (6 <= float(hour) <= 18)
     out['key'] = 'moon' if moon else 'sun'
@@ -989,11 +998,28 @@ def engine_environment(env):
     lc.set_light_color(lin(s.get('color', [1, 1, 1])))
     lc.set_editor_property('cast_shadows', True)
     try:
-        lc.set_editor_property('atmosphere_sun_light', not moon)
+        lc.set_editor_property('atmosphere_sun_light', True)
     except Exception as e:  # noqa: BLE001 - a property this Unreal names otherwise
         warn('sun', e)
     tag(sun, 'mojulo:sun', *(['mojulo:default'] if s.get('default') else []))
     out['sun'] = sun
+    if moon:
+        # (the night's exposure and grade on an unbound volume, every other setting Unreal's)
+        try:
+            pv = spawn(unreal.PostProcessVolume, unreal.Vector(0, 0, 0), 'MojuloExposure', folder)
+            pv.set_editor_property('unbound', True)
+            st = pv.get_editor_property('settings')
+            for k in ('auto_exposure_min_brightness', 'auto_exposure_max_brightness'):
+                st.set_editor_property('override_' + k, True)
+                st.set_editor_property(k, ENGINE_NIGHT_EXPOSURE)
+            for k, v in (('color_saturation', (ENGINE_NIGHT_SATURATION,) * 3), ('color_gain', ENGINE_NIGHT_GAIN)):
+                st.set_editor_property('override_' + k, True)
+                st.set_editor_property(k, unreal.Vector4(v[0], v[1], v[2], 1.0))
+            pv.set_editor_property('settings', st)
+            tag(pv, 'mojulo:exposure')
+            out['exposure'] = ENGINE_NIGHT_EXPOSURE
+        except Exception as e:  # noqa: BLE001 - a property this Unreal names otherwise
+            warn('exposure', e)
     tag(spawn(unreal.SkyAtmosphere, unreal.Vector(0, 0, 0), 'MojuloAtmosphere', folder), 'mojulo:atmosphere')
     sl = spawn(unreal.SkyLight, unreal.Vector(0, 0, 500), 'MojuloAmbient', folder)
     slc = sl.light_component
