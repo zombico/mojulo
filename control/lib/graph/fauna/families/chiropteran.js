@@ -10,6 +10,11 @@ import { membraneWing } from '../makers/wing.js';
 
 export { membraneWing };   // lives in makers/wing.js
 
+// A flying fox carries webbing almost to the fingertips. Deep scallops
+// leave four bare rods sticking out of the folded membrane.
+const batWing = membraneWing();
+batWing.membrane.sag = [.12, .065, .06, .065];
+
 const WING_PALETTE = { MembraneBack: '#2e241e', MembraneUnder: '#3d2f27', MembraneRim: '#1e1814', Vein: '#4a382c', WingBone: '#2e241e', Claw: '#d9d0bd' };
 
 // the canine skull rows: the flying fox's long fox-like muzzle
@@ -81,7 +86,7 @@ export const family = {
   earAt: [1.3, 1.6], earSpine: [[0, 0, -0.012], [0, 0, 0.03], [0, 0, 0.08], [0, 0, 0.13], [0, 0, 0.17]],
   earR: [0.05, 0.045, 0.032, 0.014], earSquash: [1, 0.4], earH: 0.7,
   headTiles: [], bodyTiles: [],
-  wings: { wing: membraneWing(), at: 'wingRoot', fold: 0, core: 0.015, palette: WING_PALETTE },
+  wings: { wing: batWing, at: 'wingRoot', fold: 0, core: 0.015, palette: WING_PALETTE },
   scale: 1,
 };
 

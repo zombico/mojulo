@@ -1,3 +1,4 @@
+import { flightWings } from './flight-wings.js';
 import { naturalSurface } from './natural-surface.js';
 import { coatOptions } from './coat-study.js';
 /**
@@ -219,17 +220,22 @@ export function behaviorSeconds(id, behavior, { variant } = {}) {
 export function packFaunaRig(mesh, skin, motion, opts = {}) {
   const { species: id, gaits = [], behaviors = [], variants = {}, reactions = [], strike, strikes, keys = 24 } = motion, dz = opts.dz || 0;
   const S = faunaSkeleton(id);
-  const stand = { joints: {}, bones: S.bones.map((b) => ({ id: b.id, head: `${b.id}:h`, tail: `${b.id}:t` })) };
-  for (const b of S.bones) { stand.joints[`${b.id}:h`] = b.head; stand.joints[`${b.id}:t`] = b.tail; }
+  const flight = gaits.some(g => g === 'fly' || g === 'glide') && flightWings(id, mesh, skin, S.bones);
+  const bones = flight?.bones ?? S.bones;
+  const stand = { joints: {}, bones: bones.map((b) => ({ id: b.id, head: `${b.id}:h`, tail: `${b.id}:t` })) };
+  for (const b of bones) { stand.joints[`${b.id}:h`] = b.head; stand.joints[`${b.id}:t`] = b.tail; }
   if (motion.surface === 'natural-v1') opts = naturalSurface(mesh, id, opts);
   else if (motion.surface) opts = coatOptions(mesh, id, motion.surface, opts, motion.catStyle);
-  const pack = packLayeredRig(mesh, skin, stand, { ...opts, clips: {} });
+  const pack = packLayeredRig(mesh, flight?.skin ?? skin, stand, { ...opts, clips: {} });
   const clips = {};
   const packed = (frames) => {
     const flat = [];
-    for (const f of frames) for (const b of S.bones) {
-      const p = f.bones[b.id];
-      flat.push(...quatOfRows(p.m).map(r4), r4(p.head[0]), r4(p.head[1]), r4(p.head[2] + dz));
+    for (const f of frames) {
+      const posed = flight ? flight.pose(f) : f.bones;
+      for (const b of bones) {
+        const p = posed[b.id];
+        flat.push(...quatOfRows(p.m).map(r4), r4(p.head[0]), r4(p.head[1]), r4(p.head[2] + dz));
+      }
     }
     return flat;
   };

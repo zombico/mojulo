@@ -318,10 +318,12 @@ export function poseGait(id, gaitWord, t, ctx = prepare(id)) {
   // WINGS in a wing gait: the wing rebuilt at this instant's fold (spread on the downstroke, half folded coming up),
   // rolled about the body's long axis through its root; a wing gait that does not use them leaves them folded
   const direct = new Set();
+  let stroke;
   if (ctx.wing && (g.pattern === 'wingbeat' || g.pattern === 'soar')) {
     const soar = g.pattern === 'soar' || P.still;
     const theta = soar ? 6 * Math.PI / 180 : 50 * Math.PI / 180 * Math.cos(TAU * t);
     const fold = soar ? 0 : 0.45 * Math.max(0, Math.sin(TAU * (t - 0.5)));
+    stroke = { fold, theta };
     for (const side of ['R', 'L']) {
       const sg = side === 'R' ? 1 : -1, root = ctx.wing.rootIn(side, H, W), R = rotY(-sg * theta);
       for (const wb of ctx.wing.at(fold, side)) {
@@ -359,7 +361,7 @@ export function poseGait(id, gaitWord, t, ctx = prepare(id)) {
   const bones = {};
   // `m`: the bone's absolute rest → posed rotation (rows), what a rig pack turns into its key quaternion
   for (const b of S.bones) bones[b.id] = { head: H[b.id], tail: add(H[b.id], mv(W[b.id], sub(b.tail, b.head))), m: W[b.id] };
-  return { bones, ground: P.kind === 'feet' ? frac(t) * stride : 0 };
+  return { bones, ...(stroke ? { stroke } : {}), ground: P.kind === 'feet' ? frac(t) * stride : 0 };
 }
 
 /** The pieces poseGait reuses across frames. */
