@@ -46,6 +46,7 @@
  * `side-parted` on the female) worn when neither a look nor the operator names a family. Pure; no dice.
  */
 import { validateSpine } from './hair-spine.js';
+import { animeEyewear } from '../headgear/anime-eyewear.js';
 import { earMesh } from './head-ear.js';
 import { compileLayered, pinFrame } from './station-loft.js';
 import { address } from './station-loft-detail.js';
@@ -1068,7 +1069,7 @@ function animeEar(studio, register, pivot, pitch, refined) {
   const ids = Object.keys(e.points), at = Object.fromEntries(ids.map((id, i) => [id, i]));
   return { points: ids.map((id) => back(e.points[id])), faces: e.faces.map((f) => f.map((id) => at[id])), groups: e.groups };
 }
-export function animeHead({ preset = 'female', face = {}, hair, expression = 'neutral', register = 'round', scale = 1, skin, hairColor, palette = {}, hairFit = true, sculpt, only = null, body = null, paint = false, nose = null, drawing = null, grade = null } = {}) {
+export function animeHead({ preset = 'female', face = {}, hair, eyewear, expression = 'neutral', register = 'round', scale = 1, skin, hairColor, palette = {}, hairFit = true, sculpt, only = null, body = null, paint = false, nose = null, drawing = null, grade = null } = {}) {
   if (!ANIME_PRESETS.includes(preset)) throw new Error(`anime head: unknown design base '${preset}' (have ${ANIME_PRESETS.join(', ')})`);
   if (!(Number.isFinite(scale) && scale > 0)) throw new Error('anime head: scale must be positive');
   const bald = hair === 'none';
@@ -1191,6 +1192,15 @@ export function animeHead({ preset = 'female', face = {}, hair, expression = 'ne
       meshes[LOCK_PART(lk.name)] = m; }
   }
 
+  // the painted face has no white, mouth or slab to measure: its features are where its slab twin's are (the same build
+  // with the slabs, bald and at scale 1), so its eye, mouth and brow landmarks and its feature measures are the twin's
+  const twin = paint && !only ? animeHead({ preset, face, hair: 'none', expression, register, sculpt, hairFit: false, ...(nose ? { nose } : {}) }) : null;
+  if (eyewear && !only) {
+    // Frame anchors come from the unposed eyes, even during a blink.
+    const rest = twin && EXPRESSION_KEYS.every(k => !E[k]) ? twin
+      : animeHead({ preset, face, hair: 'none', register, sculpt, hairFit: false });
+    Object.assign(meshes, animeEyewear(eyewear, rest.landmarks, rest.measures));
+  }
   // the core carrier: inside the skull (the face's box, shrunk well inside the cranium), bound to the head bone
   const fp = meshes.face.points, lo = [0, 1, 2].map((k) => Math.min(...fp.map((p) => p[k]))), hi = [0, 1, 2].map((k) => Math.max(...fp.map((p) => p[k])));
   const core = coreCarrier([0, (lo[1] + hi[1]) / 2 - 0.08 * (hi[1] - lo[1]), lo[2] + 0.62 * (hi[2] - lo[2])], [0.26 * (hi[0] - lo[0]), 0.22 * (hi[1] - lo[1]), 0.2 * (hi[2] - lo[2])]);
@@ -1218,9 +1228,6 @@ export function animeHead({ preset = 'female', face = {}, hair, expression = 'ne
   const skinPts = meshes.face.points, crown = skinPts.reduce((b, p) => (p[2] > b[2] ? p : b)), menton = skinPts.reduce((b, p) => (p[2] < b[2] ? p : b));
   const noseTip = skinPts.filter((p) => Math.abs(p[0]) < 0.004).reduce((b, p) => (p[1] > b[1] ? p : b)), occiput = skinPts.reduce((b, p) => (p[1] < b[1] ? p : b));
   const groupPts = (g) => meshes.face.faces.flatMap((f, i) => (meshes.face.groups[i] === g ? f.map((v) => skinPts[v]) : []));
-  // the painted face has no white, mouth or slab to measure: its features are where its slab twin's are (the same build
-  // with the slabs, bald and at scale 1), so its eye, mouth and brow landmarks and its feature measures are the twin's
-  const twin = paint ? animeHead({ preset, face, hair: 'none', expression, register, sculpt, hairFit: false, ...(nose ? { nose } : {}) }) : null;
   const scleraR = paint ? [] : groupPts('Sclera').filter((p) => p[0] > 0), mouthPts = paint ? [] : groupPts('Mouth');
   const eyeR = twin ? twin.landmarks.eyeR : meshes.irisR ? centroid(meshes.irisR) : centroid({ points: scleraR }), eyeL = [-eyeR[0], eyeR[1], eyeR[2]];
   const eyeBox = paint ? null : bboxOf(scleraR), faceBox = bboxOf(skinPts);

@@ -254,3 +254,9 @@ Use `hair: ['ivy-league', { hairline: { fit: 0.65 } }]` to loosen the front. Che
 Use `{ head: 'anime', animeStyle: 'modern-anime', look: 'heroine', hair: 'bell-cut' }` for a flared long cut with a continuous brow edge. Seven guides form one closed fringe. The two rear temple guides sweep behind the ear while the forward lock falls beside the cheek.
 
 On grouped bangs, `hairline.blend` rolls the sheet out of the cap and adds shallow, offset valleys at the tips. The soft hair shader also eases the fringe tone toward the cap. The bell cut uses 1. Try `hair: ['bell-cut', { hairline: { blend: 0.8 } }]` for more separation. Zero restores ordinary grouped bangs. A blended fringe paired with a side sweep starting at index 1 also leaves the first temple lock separate. Keep the fit control for how closely the guides follow the forehead.
+
+### Eyeglasses
+
+Use `{ head: 'anime', look: 'heroine', hair: 'bell-cut', headgear: 'roundGlasses' }` on a tiered hero. The other words are `rectangularGlasses`, `halfRimGlasses`, `oversizedGlasses`, `catEyeGlasses` and `browlineGlasses`. Override `palette.EyeFrame` for the main colour or `palette.EyeTrim` for the browline's bridge and lower wire. Set `headgear` to null to take the glasses off.
+
+The neutral eyes determine frame size and spacing. The nose sets the forward clearance and the arms turn back toward the ears. The frame moves with the skull during expressions. The openings are empty to preserve the painted eyes. There is no optical lens or hair displacement. Check side locks and long bangs on both turns.
