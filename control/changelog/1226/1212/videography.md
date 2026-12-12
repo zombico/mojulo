@@ -11,3 +11,4 @@ Opt into a pre-rendered 3D pendulum cutscene with explain.cutscene. Return to th
 
 ### Direct short game scenes
 Gameworld story moments and studio order events accept cinematic for seeded boss entrances, discoveries, transformations and victories. Live scenes use camera beats on the level. Film orders build a silent scene with keyed coverage. Pendulum films share the seeded cut timing.
+Enable cinematic.blocking to stage a seeded NPC approach in a game or generate editable studio marks, a crossing and a turn. Cameras follow movement keys and silent actors update their gaze.

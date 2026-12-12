@@ -193,3 +193,11 @@ The hero is the viewpoint. The first named cast member gets the reveal. Three ti
 For a film, put the same cinematic object on a film.order event instead of script. Give it notes, a place and an ordered who list such as ["hero","guardian"]. The first part takes the viewpoint, the second the reveal. The studio supplies a timed silent hold and keyed coverage on the supplied set. Review the boards and shoot normally. Reference the resulting film on a game flow cinematic step for video playback. A rendered film uses authored marks and has no access to a live save.
 
 Events are boss-entrance (two parts required), discovery, transformation and victory. Treatments are classic, intimidation or wonder. Duration is 4 to 60 seconds, default 8. Choose a fresh integer seed per creation and retain it on revision. The default is 0. The seed varies opening frame, lens, side and cut timing. A pre-existing screenplay with cinematic uses its own clock, with the shot spans scaled to fit.
+
+### Stage an entrance
+
+Set `cinematic.blocking` to true on the story moment or film order event to add movement. Omit it to retain camera-only coverage. Blocking needs a viewpoint and a second character. The seed picks the direction and distance of the approach independently of the camera. A boss approaches directly, discovery and victory use a more lateral path.
+
+In a game the first named NPC walks toward a mark near its stand, then faces the story location or the stage start. The director tries the mirrored side and shorter strides to clear other named stands and the anchor. The level handles pathfinding and obstacles. An occupied destination with no alternative is reported as unplaced. The hero stays under the usual game controls outside the scene. The NPC stays at its new position after the scene, so a repeat trigger can start at the destination.
+
+In a film order the first actor watches the second walk to a mark and turn toward them. The generated marks and silent screenplay are editable. The duration includes the walk, turn and pauses on an unobstructed set. A route around furniture may take longer. An existing screenplay keeps its authored blocking.

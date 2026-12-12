@@ -19,9 +19,9 @@ export function direct(intent, cast) {
     !intent ||
     typeof intent !== 'object' ||
     Array.isArray(intent) ||
-    Object.keys(intent).some((k) => !['event', 'duration', 'seed', 'treatment'].includes(k))
+    Object.keys(intent).some((k) => !['event', 'duration', 'seed', 'treatment', 'blocking'].includes(k))
   )
-    throw Error('cinematic takes event, duration, seed and treatment');
+    throw Error('cinematic takes event, duration, seed, treatment and blocking');
   const { event, duration = 8, seed = 0, treatment = 'classic' } = intent;
   if (typeof event !== 'string' || !Object.hasOwn(events, event))
     throw Error('cinematic event must be ' + Object.keys(events).join(', '));
@@ -35,6 +35,8 @@ export function direct(intent, cast) {
     throw Error('cinematic needs 4–60 seconds, integer seed and classic, intimidation or wonder');
   if (!cast.length || new Set(cast).size !== cast.length || (event === 'boss-entrance' && cast.length < 2))
     throw Error('cinematic needs distinct cast members and a second character for boss-entrance');
+  if (intent.blocking !== undefined && (typeof intent.blocking !== 'boolean' || (intent.blocking && cast.length < 2)))
+    throw Error('blocking is a boolean and needs a second character when enabled');
   const [pov, target = pov] = cast;
   const [sequence, feature, resolve] = events[event];
   const dice = streamOf(seed, 'director', event);

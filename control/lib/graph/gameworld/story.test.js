@@ -119,6 +119,33 @@ describe('the story, bound', () => {
     expect(gameStore(W({ story: [WELCOME] }), null).slices.map((s) => s.name)).toContain('story');
   }, 120_000);
 
+  it('blocks the named character only and releases the camera on skip', async () => {
+    const { buildSceneRunner } = await import('../playscape/ui/scene-runner.js');
+    const moment = { ...WELCOME, beats: undefined, cinematic: { event: 'boss-entrance', seed: 42, blocking: true } };
+    const G = readGameworld(W({ story: [moment] }));
+    const stage = bindStory(G, stages, { castRefs, layout: LAYOUT }).byStage['gate/path'];
+    const m = stageLevelOrder(G, stages[0], { ref: 'gw-level-gate-0', heroRef: 'gw-hero', story: stage }).args.manifest;
+    expect(stage.scenes[0].beats[0].do.walk).toMatchObject({ who: 'mayor', find: true });
+    expect(stage.scenes[0].beats.at(-1)).toEqual({ do: { stop: 'mayor' } });
+    const program = lowerPlay(m, { player: 'hero' }).scenes;
+    const runner = buildSceneRunner();
+    for (const skip of [true, false]) {
+      const state = runner.create(program);
+      runner.hear(state, ['scene:welcome']);
+      const first = runner.step(state, 0.01, {});
+      expect(first.fire).toContain('scene:welcome:0');
+      let result;
+      for(let i=0;i<110;i++){
+        result=runner.step(state,0.1,{skip});
+        if(result.ended.length)break;
+      }
+      expect(result.ended).toEqual(['welcome']);
+      expect(result.ops).toContainEqual({op:'unshot'});
+      expect(result.fire).toContain('scene:welcome:4');
+      if(skip)expect(result.ops).toContainEqual({op:'finish'});
+    }
+  },120000);
+
   it('directs the existing level cast without repositioning them', () => {
     const moment = { ...WELCOME, beats: undefined, cinematic: { event: 'boss-entrance', seed: 42 } };
     const G = readGameworld(W({ story: [moment] }));

@@ -28,6 +28,7 @@
  *
  * Pure and deterministic.
  */
+import { stageOrder } from '../shoot/blocking.js';
 import { direct } from '../shoot/director.js';
 import { READ_PAD } from '../persona/read.js';
 export const DELIVERIES = Object.freeze(['animatic', 'film']);
@@ -99,7 +100,7 @@ export function filmOfOrder(O, { kindOf = () => 'hero' } = {}) {
       id: E.id, ...(E.place !== undefined ? { set: E.place } : {}), cast: Object.fromEntries(events[i].who.map((w) => [w, {}])),
       ...(E.props ? { props: E.props } : {}), ...(E.cinematic ? {
         cinematic: E.cinematic,
-        script: events[i].who[0] + ' waits ' + ((E.cinematic.duration ?? 8) - READ_PAD.lead - READ_PAD.tail).toFixed(3) + ' seconds.',
+        ...(E.cinematic.blocking ? stageOrder(E.cinematic, events[i].who) : { script: events[i].who[0] + ' waits ' + ((E.cinematic.duration ?? 8) - READ_PAD.lead - READ_PAD.tail).toFixed(3) + ' seconds.' }),
       } : { script: E.script ?? draftScript(E.notes) }),
     })),
     edit: { order: O.events.map((E) => E.id) },

@@ -214,7 +214,10 @@ export function coverScene(S, opts = {}) {
       };
       const last = r3(end - 0.001);
       const change = shot.move === 'push' ? 0.86 : shot.move === 'pull' ? 1.15 : 1;
-      cameras.push({ id, name: shot.frame, type: 'two_node', film_mm: FILM, path: 'linear', keys: [key(t, 1), key(last, change)] });
+      const times = new Set([t, last]);
+      for (const w of shot.on) for (const p of S.actors[w].root) if (p.t > t && p.t < last) times.add(p.t);
+      const keys = [...times].sort((a, b) => a - b).map(s => key(s, 1 + (change - 1) * (s - t) / (last - t)));
+      cameras.push({ id, name: shot.frame, type: 'two_node', film_mm: FILM, path: 'linear', keys });
       shots.push({ name: shot.frame + ' on ' + shot.on.join(', '), camera: id, span: [t, end], ...(opts.grain > 1 ? { grain: opts.grain } : {}) });
       t = end;
     }

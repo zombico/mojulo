@@ -56,6 +56,7 @@
  */
 import { readScenes } from '../playscape/ui/scenes.js';
 import { readQuests } from '../playscape/ui/quests.js';
+import { stageLive } from '../shoot/blocking.js';
 import { direct } from '../shoot/director.js';
 import { lowerScript, scriptsIn } from '../playscape/ui/scene-script.js';
 import { directorsNotes } from '../actor/notes.js';
@@ -279,6 +280,13 @@ export function bindStory(G, stages, { castRefs = {}, layout, epochs = null } = 
     const key = `${stage.level}/${stage.node}`, slot = (byStage[key] ||= { scenes: [], cast: [] });
     // reach: the moment starts as the hero comes to it (its place, or where its first person stands)
     let scene = storyScene(m, cast);
+    if (m.cinematic?.blocking) {
+      const lead = stands[0];
+      const occupied = [...slot.cast, ...stands].filter(s => s.id !== lead.id).map(s => s.at);
+      const walk = stageLive(m.cinematic, lead, ends.heading, place?.at ?? ends.spawn, occupied);
+      if (!walk) { unplaced.push({ id: m.id, why: 'no clear arrival mark for ' + lead.id }); continue; }
+      scene.beats = [{ do: { walk } }, ...scene.beats, { do: { stop: walk.who } }];
+    }
     // the quests' waits: a moment of a later step waits for the one before (its own conditions hold besides)
     if (gates[m.id]) scene = { ...scene, if: [...[].concat(scene.if ?? []), ...gates[m.id]] };
     if (m.when && m.when.reach !== undefined) {
