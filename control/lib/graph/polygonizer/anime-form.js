@@ -177,7 +177,17 @@ export function buildAnime(r, options = {}) {
     [-0.26, 0.727 * (1 + 0.2 * (f.cheekVolume - 1))], [-0.04, 0.778], [0.24, 0.787],
     [0.45, 0.79], [0.78, 0.69], [1.04, 0.41], [1.16, 0.18], [1.19, 0.009],
   ];
-  function width(y) { if (contour) return profile(y, contour) * f.width; return profile(y, [[-1.02, 0.10 * f.chin], [-0.90, 0.27 * f.chin], [-0.64, 0.51 * f.jaw], [-0.30, 0.69 * (1 + 0.25 * (f.jaw - 1))], [0.12, 0.78], [0.45, 0.79], [0.78, 0.69], [1.04, 0.41], [1.16, 0.18], [1.19, 0.009]]) * f.width; }
+  // Keep the adult cheek and temple rings. Share the refined tip, then
+  // introduce jaw width gradually so a broad hinge cannot inflate the chin.
+  const lowerRings = S?.taperChin ? [
+    [-1.02, 0.055 * f.chin], [-0.98, 0.155 * f.chin],
+    [-0.90, 0.185 * f.chin + 0.074 * f.jaw],
+    [-0.78, 0.135 * f.chin + 0.245 * f.jaw],
+    [-0.64, 0.075 * f.chin + 0.414 * f.jaw],
+    [-0.49, 0.60 * (1 + 0.52 * (f.jaw - 1))],
+  ] : [[-1.02, 0.10 * f.chin], [-0.90, 0.27 * f.chin], [-0.64, 0.51 * f.jaw]];
+  const rings = contour || [...lowerRings, [-0.30, 0.69 * (1 + 0.25 * (f.jaw - 1))], [0.12, 0.78], [0.45, 0.79], [0.78, 0.69], [1.04, 0.41], [1.16, 0.18], [1.19, 0.009]];
+  function width(y) { return profile(y, rings) * f.width; }
   function fy(y) { return y < -0.2 ? -0.2 + (y + 0.2) * f.lower : y; }
   // Separate vault/occiput/nape and jaw-to-chin profiles, informed by the fitted head landmarks.
   // under the nose dials the studio's own nose is off: the dials build theirs on a smooth face (anime-nose.js)
@@ -343,13 +353,14 @@ export function buildAnime(r, options = {}) {
     }
     // The jaw hinge raises the rear rings. Ease the resulting corner by
     // final height, keeping the seam shared and the lip centre fixed.
-    if (contour) {
+    if (contour || S?.taperChin) {
       const level = (fy(y) + lift + chinLift + jaw) / f.lower;
-      x *= S.softContour ? 1 - 0.131 * g(level, -0.405, 0.245) : 1 - 0.095 * g(level, -0.42, 0.21);
-      // Round the flat menton across its width. Same map on both shells,
-      // vanishing at the centreline and above the chin.
-      if (S.softContour) jaw += 0.016 * u * u * smoother(clamp((-y - 0.84) / 0.18));
+      if (S.taperChin) x *= 1 - 0.085 * g(level, -0.43, 0.21) * smoother(clamp((-level - 0.15) / 0.2));
+      else x *= S.softContour ? 1 - 0.131 * g(level, -0.405, 0.245) : 1 - 0.095 * g(level, -0.42, 0.21);
     }
+    // Round the flat menton across its width. Same map on both shells,
+    // vanishing at the centreline and above the chin.
+    if (S?.softContour || S?.taperChin) jaw += 0.016 * u * u * smoother(clamp((-y - 0.84) / 0.18));
     return [x, fy(y) + lift + chinLift + jaw, z];
   }
   // the NOSE DIALS (`nose`, anime-nose.js): the face's front drawn to a target side profile, the nose a wedge on it;

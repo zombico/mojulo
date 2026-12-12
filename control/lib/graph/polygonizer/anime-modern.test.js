@@ -38,20 +38,39 @@ describe('modern-anime', () => {
     expect(textures.size).toBe(6);
   }, 60000);
 
+  for (const style of ['z-fighter', 'shonen-high']) it(style + ' eases the jaw to a smaller tip on both head shapes', () => {
+    for (const [cast, look] of [['male', 'lead'], ['female', 'heroine']]) {
+      const h = character(cast, style, look);
+      const draw = (sculpt, expression = 'neutral') => animeHead({ ...animeHeroEffective({ ...h, sculpt }), expression, preset: heroHeadPole(h), hair: 'none', grade: 'play', paint: true });
+      const next = draw(), prior = draw({ finish: 'cel' });
+      expect(next.parts.face.paint.cel).toBe(true);
+      const a = compileLayered(next).vertices, b = compileLayered(prior).vertices;
+      expect(Object.keys(next.parts.face.offsets)).toEqual(Object.keys(draw(undefined, 'blink').parts.face.offsets));
+      // Measure the silhouette after jaw lift and pitch, from the actual chin floor.
+      const span = (points, height) => {
+        const floor = Math.min(...points.map(p => p[2]));
+        const xs = points.filter(p => p[2] <= floor + height).map(p => p[0]);
+        return Math.max(...xs) - Math.min(...xs);
+      };
+      for (const height of [0.0038, 0.0342]) expect(span(a, height)).toBeLessThan(span(b, height));
+      expect(span(a, 0.12)).toBeCloseTo(span(b, 0.12), 3);
+    }
+  }, 60000);
+
   for (const style of ['z-fighter', 'shonen-high']) it(style + ' lights the painted face independently of the skull and cut', () => {
     const h = character('male', style, 'lead');
     const draw = (expression, sculpt) => {
       const eff = animeHeroEffective({ ...h, sculpt });
       return animeHead({ ...eff, preset: heroHeadPole(h), expression, hair: 'none', grade: 'play', paint: true }).parts.face;
     };
-    const next = draw('neutral'), classic = draw('neutral', { finish: 'classic' });
+    const next = draw('neutral', { finish: 'cel' }), classic = draw('neutral', { finish: 'classic' });
     expect(next.paint.cel).toBe(true);
     expect(next.softContour).toBeUndefined();
     expect(next.offsets).toEqual(classic.offsets);
     expect(next.paint.layers.find(l => l.kind === 'iris').modern).toBe(true);
     expect(next.paint.layers.find(l => l.kind === 'noseUnder').profile).toBe('wedge');
     expect(next.paint.layers.find(l => l.kind === 'mouth').mouthShape).toBe('confident');
-    const shut = draw('blink').paint;
+    const shut = draw('blink', { finish: 'cel' }).paint;
     expect(shut.cel).toBe(true);
     expect(shut.layers.some(l => ['sclera', 'iris', 'pupil', 'catch'].includes(l.kind))).toBe(false);
     delete h.animeStyleResolved.male.sculpt.finish;

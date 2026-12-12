@@ -176,7 +176,7 @@ export function resolveAnimeStyle(word) {
   const pole = (P) => {
     const H = P.head ? S[P.head] : null;
     const { from: _f, ...face } = resolveAnimeFace([H?.face, P.face].filter(Boolean)); const { from: _t, ...tune } = resolveTune([P.tune]);
-    return { ...(P.head ? { head: P.head } : {}), ...(P.smooth ? { smooth: P.smooth } : {}), ...(P.chest ? { chest: structuredClone(P.chest) } : {}), ...(P.coreBands ? { coreBands: structuredClone(P.coreBands) } : {}), face, sculpt: resolveAnimeSculpt([cel && { finish: 'cel' }, H?.sculpt, P.sculpt].filter(Boolean)), tune, bands: structuredClone({ ...(H?.bands ?? {}), ...P.bands }) };
+    return { ...(P.head ? { head: P.head } : {}), ...(P.smooth ? { smooth: P.smooth } : {}), ...(P.chest ? { chest: structuredClone(P.chest) } : {}), ...(P.coreBands ? { coreBands: structuredClone(P.coreBands) } : {}), face, sculpt: resolveAnimeSculpt([cel && { finish: 'cel-taper' }, H?.sculpt, P.sculpt].filter(Boolean)), tune, bands: structuredClone({ ...(H?.bands ?? {}), ...P.bands }) };
   };
   // Named physiques keep their build. Borrow only part of the style's
   // limb proportions, and let the jaw follow the neck around its home size.

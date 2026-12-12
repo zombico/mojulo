@@ -23,3 +23,5 @@ New adult martial, Shonen High and Modern Anime styles fit named physiques to th
 New Z-Fighter and Shonen High lead, heroine, rival and stoic looks share the layered hair and ridge highlights of Modern Anime. The martial lead wears a lifted crown and the Shonen High lead a longer swept fringe. Their face geometry stays independent of the hair finish.
 
 The painted Z-Fighter and Shonen High heads now use cel lighting across the cheek, jaw and fringe, with a lash shadow and a lower iris reflection. Their original face contours and eye openings remain in place. The four named adult looks also carry nose and mouth profiles.
+
+New Z-Fighter and Shonen High heads ease from the cheek through the jaw into a rounded chin tip. Saved cel heads retain their original contour.

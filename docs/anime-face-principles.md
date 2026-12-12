@@ -183,6 +183,8 @@ New `z-fighter`, `shonen-high` and `modern-anime` style records store cut guides
 
 ### Cel portraits
 
-New `z-fighter` and `shonen-high` styles select `sculpt.finish: 'cel'`. Use `painterly: true` for the painted eye and character lighting. The finish uses the existing skull, iris scale, eyelid curves and brow placement. The fringe and cheek shadows follow the light. Their wider cheek boundary and softer edge accommodate the angular jaw. The shadow remains active through a blink.
+New `z-fighter` and `shonen-high` styles select `sculpt.finish: 'cel-taper'`. Use `painterly: true` for the painted eye and character lighting. The finish keeps the existing iris scale, eyelid curves and brow placement. The fringe and cheek shadows follow the light. Their wider cheek boundary and softer edge accommodate the angular jaw. The shadow remains active through a blink.
 
 The heroine, lead, rival and stoic inherit the same named nose and mouth profiles as Modern Anime. Select `sculpt: { finish: 'classic', noseShape: 'pyramid', mouthShape: 'classic' }` for the earlier treatment on a newly resolved adult look. Explicit nose dials retain their own geometry. Previously stored styles keep their saved choices.
+
+The adult jaw blends chin and jaw widths over the lower rings and eases the sides at their final height after the jaw lifts. Both shells round into the same tip as Modern Anime. The adult cheek and temple controls stay independent. Stored `cel` finishes retain the original geometry. Reapply the style to pick up the taper, or select `sculpt: { finish: 'cel' }` to keep the earlier jaw with painted lighting.
