@@ -2,19 +2,21 @@
 // the nearest shop mouths; never roll the city's dice or replace an interactive entrance.
 import { faceFrame } from '../architecture/building-facade.js';
 import { clearUnits } from '../era/headroom.js';
+import { streetBevel } from './street-finish.js';
 import { FONT_3X5 } from '../pixelizer/font-3x5.js';
 import { litFactor, scaleHex } from '../polygonizer/vexar.js';
 import { strHash } from './plan/dice.js';
 
 export function readStreetDetail(value) {
   if (value === undefined || value === false) return null;
-  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('streetDetail needs { at: [x,y], radius, limit? }');
-  for (const k of Object.keys(value)) if (!['at', 'radius', 'limit'].includes(k)) throw new Error('unknown streetDetail.' + k);
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('streetDetail needs { at: [x,y], radius, limit?, polish? }');
+  for (const k of Object.keys(value)) if (!['at', 'radius', 'limit', 'polish'].includes(k)) throw new Error('unknown streetDetail.' + k);
   const { at, radius, limit = 8 } = value;
   if (!Array.isArray(at) || at.length !== 2 || !Number.isFinite(at[0]) || !Number.isFinite(at[1])) throw new Error('streetDetail.at is [x,y]');
   if (!Number.isFinite(radius) || radius <= 0) throw new Error('streetDetail.radius must be positive');
   if (!Number.isInteger(limit) || limit < 1 || limit > 24) throw new Error('streetDetail.limit is 1 to 24 shops');
-  return { at: at.slice(), radius, limit };
+  if (value.polish !== undefined && typeof value.polish !== 'boolean') throw new Error('streetDetail.polish must be boolean');
+  return { at: at.slice(), radius, limit, ...(value.polish ? { polish: true } : {}) };
 }
 
 // The board measures in metres, the facade pipeline in city units. Distance to the centre of
@@ -35,7 +37,7 @@ export function closeShops(boxes, detail, { seed = 1, units = 1, scale = 1, entr
   }
   near.sort((a, b) => a.dist - b.dist);
   return new Map(near.slice(0, limit).map(({ b }) => [b, {
-    scale, key: strHash([seed, 'street-v1', b.lot ?? [b.x, b.y].join(','), b.front].join('|')),
+    scale, ...(detail.polish ? { polish: true } : {}), key: strHash([seed, 'street-v1', b.lot ?? [b.x, b.y].join(','), b.front].join('|')),
   }]));
 }
 
@@ -51,7 +53,7 @@ const DARK = '#172935', BRASS = '#e9b967', CREAM = '#ffe9b6';
 // Local x is always right as read from the street, y projects out from the wall. All dimensions
 // are in the facade kit's 3.66 m units. The shop stands proud of the wall; the door sits back
 // within its surround, NOT a cut through the mass. Scaled as a whole for a shrunk legacy frame.
-export function shopFaces(box, { key, scale }, light) {
+export function shopFaces(box, { key, scale, polish }, light) {
   const F = faceFrame(box, box.front), n = F.normal, right = [-n[1], n[0], 0];
   const [cx, cy] = F.pt(F.L / 2, 0), faces = [];
   const point = ([x, y, z]) => [cx + scale * (x * right[0] + y * n[0]), cy + scale * (x * right[1] + y * n[1]), scale * z];
@@ -60,7 +62,14 @@ export function shopFaces(box, { key, scale }, light) {
   });
   const panel = (a, b, low, high, y, tint) => face([[a,y,low],[b,y,low],[b,y,high],[a,y,high]], tint);
   const end = (x, back, front, low, high, color, side) => face([[x,back,low],[x,front,low],[x,front,high],[x,back,high]], color, right.map(v => v * side));
-  const slab = (a, b, back, front, low, high, color) => {
+  const slab = (a, b, back, front, low, high, color, finishRadius = 0) => {
+    if (polish && finishRadius) {
+      const size = [b - a, front - back, high - low].map(v => v * scale);
+      if (right[1]) [size[0], size[1]] = [size[1], size[0]];
+      faces.push(...streetBevel(point([(a + b) / 2, (back + front) / 2, (low + high) / 2]), size, finishRadius * scale,
+        color, { light, group: 'city:shop', spec: [0.085, 26] }));
+      return;
+    }
     panel(a, b, low, high, front, color);
     end(a, back, front, low, high, color, -1);
     end(b, back, front, low, high, color, 1);
@@ -72,7 +81,7 @@ export function shopFaces(box, { key, scale }, light) {
   const lintel = clearUnits(3.66) + 0.035;
   // Dark reveal behind the jambs, plinth, set-back glazed door and brass pull.
   panel(-half, half, 0, lintel, 0.008, DARK);
-  slab(-half, half, 0, 0.084, lintel, lintel + 0.105, enamel);
+  slab(-half, half, 0, 0.084, lintel, lintel + 0.105, enamel, 0.012);
   for (const x of [-half + 0.026, door - 0.178, door + 0.178, half - 0.026]) {
     slab(x - 0.023, x + 0.023, 0, 0.083, 0, lintel, oak);
     panel(x - 0.014, x + 0.014, 0.036, lintel - 0.018, 0.087, enamel);
@@ -131,7 +140,7 @@ export function shopFaces(box, { key, scale }, light) {
     end(x, 0.04, edge, lintel, lintel + 0.105, fabric, side);
     if (side === -1) {
       const y = 0.202, z = lintel + 0.112;
-      slab(x - 0.029, x + 0.003, y - 0.117, y + 0.117, lintel, z + 0.112, enamel);
+      slab(x - 0.029, x + 0.003, y - 0.117, y + 0.117, lintel, z + 0.112, enamel, 0.009);
       for (const dir of [-1, 1]) {
         const ax = x + (dir < 0 ? -0.033 : 0.007);
         end(ax, y - 0.104, y + 0.104, lintel + 0.012, z + 0.1, BRASS, dir);
@@ -157,12 +166,12 @@ export function shopFaces(box, { key, scale }, light) {
   const foot = key & 32 ? 0.123 : 0.164;
   flat(c - foot, c + foot, 0.066, 0.174, paving, '#69594a');
   if (key & 32) {
-    slab(c - 0.109, c + 0.109, 0.076, 0.144, 0, 0.298, oak);
+    slab(c - 0.109, c + 0.109, 0.076, 0.144, 0, 0.298, oak, 0.009);
     panel(c - 0.094, c + 0.094, 0.047, 0.278, 0.149, '#183331');
     for (let j = 0; j < 6; j++) panel(c - 0.065, c + (j % 2 ? 0.043 : 0.067), 0.08 + j * 0.03, 0.087 + j * 0.03, 0.153, j === 5 ? BRASS : CREAM);
   } else {
     slab(c - 0.147, c + 0.147, 0.073, 0.143, 0, 0.122, '#994b34');
-    slab(c - 0.154, c + 0.154, 0.07, 0.153, 0.117, 0.139, '#cd8052');
+    slab(c - 0.154, c + 0.154, 0.07, 0.153, 0.117, 0.139, '#cd8052', 0.007);
     for (let i = 0; i < 9; i++) {
       const x = c - 0.114 + i * 0.028, z = 0.208 + ((key + i * 3) % 5) * 0.017;
       face([[x-0.012,0.103,0.138],[x+0.012,0.103,0.138],[x+(i%2 ? -0.045 : 0.045),0.128,z]], ['#669044','#3c7345','#8eac53'][i%3]);

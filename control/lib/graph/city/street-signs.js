@@ -1,4 +1,5 @@
 // Street-name blades are static city faces, not a renderer feature or a traffic control.
+import { signPostFaces, streetBevel } from './street-finish.js';
 import { triangulateRings } from '../polygonizer/triangulate.js';
 import { SIGN_CAP_HEIGHT, SIGN_GLYPHS, SIGN_SPACE } from './street-sign-outlines.js';
 
@@ -155,22 +156,11 @@ export function streetSignFaces(signs, m = 1) {
   const out = [];
   for (const { x, y, z, xRoad, yRoad } of signs) {
     const face = (corners, fill) => out.push({ corners: corners.map(([u, v, h]) => [x + u * m, y + v * m, z + h * m]), fill, group: GROUP });
-    const box = (a, b, c, d, lo, hi, tint, dark = tint, top = tint) => {
-      face([[a,b,lo],[c,b,lo],[c,b,hi],[a,b,hi]], tint);
-      face([[c,b,lo],[c,d,lo],[c,d,hi],[c,b,hi]], dark);
-      face([[c,d,lo],[a,d,lo],[a,d,hi],[c,d,hi]], tint);
-      face([[a,d,lo],[a,b,lo],[a,b,hi],[a,d,hi]], dark);
-      face([[a,b,hi],[c,b,hi],[c,d,hi],[a,d,hi]], top);
-      face([[a,d,lo],[c,d,lo],[c,b,lo],[a,b,lo]], dark);
-    };
-    box(-0.065, -0.065, 0.065, 0.065, -0.01, 0.11, '#777f7d', '#616c6b', '#949d98');
-    box(-0.037, -0.037, 0.037, 0.037, 0.10, 2.16, '#8b9291', '#626b6a', '#a9afac');
-    // The blade stack carries a narrower spine, behind both reading surfaces.
-    box(-0.016, -0.016, 0.016, 0.016, 2.16, 2.78, '#8b9291', '#626b6a', '#a9afac');
+    out.push(...signPostFaces(x, y, z, m, GROUP));
     for (const [axis, label, base] of [[0, xRoad, 2.19], [1, yRoad, 2.49]]) {
       const width = Math.max(0.84, label.length * 0.107 + 0.24), h = 0.235, t = 0.023;
-      if (axis) box(-t, -width / 2, t, width / 2, base, base + h, '#295446', '#365f50');
-      else box(-width / 2, -t, width / 2, t, base, base + h, '#365f50', '#295446');
+      const size = (axis ? [2 * t, width, h] : [width, 2 * t, h]).map(v => v * m);
+      out.push(...streetBevel([x, y, z + (base + h / 2) * m], size, 0.009 * m, '#365f50', { group: GROUP, spec: [0.10, 32] }));
       const ink = signInk(label, width, h, base);
       for (const side of [-1, 1]) {
         // A different winding AND reading direction on the reverse face.
