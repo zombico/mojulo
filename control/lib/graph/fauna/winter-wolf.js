@@ -90,7 +90,7 @@ const fields = [
   ]],
 ];
 
-export function winterWolfPlan() {
+export function winterWolfPlan(shapeBody) {
   const plan = sculptedPlan('wolf'), head = plan.heads[0].plan;
   const colors = { Coal: '#343b45', Slate: '#454d58', Guard: '#606a75', Silver: '#818b94', Mist: '#a6acb0',
     Frost: '#d5d6cf', Ivory: '#efe8da', Ink: '#242632' };
@@ -141,5 +141,6 @@ export function winterWolfPlan() {
     if (['pasternR', 'metaR'].includes(s.name)) s.group = 'Frost';
     if (['foreArmR','shinR'].includes(s.name)) s.group = 'Mist';
   }
+  shapeBody?.(plan, "canine");
   return wearPelage(plan, [...fields, ...paws]);
 }

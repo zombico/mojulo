@@ -82,8 +82,8 @@ const coats = {
 
 export const hasWinterCoat = id => id === 'wolf' || Object.hasOwn(coats, id);
 
-export function winterPlan(id) {
-  if (id === 'wolf') return winterWolfPlan();
+export function winterPlan(id, shapeBody) {
+  if (id === 'wolf') return winterWolfPlan(shapeBody);
   if (!hasWinterCoat(id)) throw new Error('Unknown winter coat');
   const { family, colours, fields } = coats[id];
   const plan = sculptedPlan(id);
@@ -93,6 +93,7 @@ export function winterPlan(id) {
     Skull: Silver, Snout: Mist, Cheek: Frost, Jowl: Frost, Jaw: Ivory,
     Ears: id === 'brownBear' ? Guard : Coal, Pad: Silver, Lids: Guard, Brow: Slate,
   });
+  shapeBody?.(plan, family);
   roundedPaws(plan, family);
   return wearPelage(plan, fields.map(([name, parent, normal, rows]) => [
     name, parent, normal, rows.map(row => {

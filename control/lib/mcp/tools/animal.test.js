@@ -339,3 +339,14 @@ it.each(['fox', 'lynx', 'brownBear'])('mints a painted winter %s with a pinned r
   expect(plan.include.some(i => i.parts?.['fur.ruff0R']?.pin.parent === 'cranium')).toBe(true);
   expect(plan.include.some(i => i.parts?.['fur.foreDigit0R']?.pin.parent === 'forePawR')).toBe(true);
 });
+
+it('combines the body with face, paws and motion on a quadruped', async () => {
+  const spec = { species: 'fox', body: 'sculpted', face: 'sculpted', paws: 'rounded', motion: 'walk' };
+  await mintSolidHandler({ kind: 'animal', title: 'Fox', ref: 'an_bodyfox', spec });
+  const { plan } = SketchRepository.getByRef('an_bodyfox').manifest;
+  expect(plan.segments.find(s => s.name === 'thighR').shape).toHaveLength(2);
+  expect(plan.motion.gaits).toEqual(['walk']);
+  await expect(mintSolidHandler({ kind: 'animal', title: 'Bird', spec: {
+    species: 'macaw', body: 'sculpted',
+  } })).rejects.toThrow(/quadruped/);
+});

@@ -1,3 +1,4 @@
+import { sculptBody } from "@/lib/graph/fauna/quadruped-form.js";
 import { roundedPaws, hasPaws } from '@/lib/graph/fauna/heads/paws.js';
 import { catStyles } from '@/lib/graph/fauna/cat-styles.js';
 import { catPlan } from '@/lib/graph/fauna/heads/cat.js';
@@ -199,6 +200,9 @@ export async function createAnimalHandler(input) {
   const oozeErrs = mutagenErrors(ooze, seed, stylism);
   if (oozeErrs.length) throw new Error(`animal: ${oozeErrs.join('; ')} — read get_solid_vocab({ id: 'animal' }) (Oozes)`);
   const oozed = (ooze !== undefined && ooze !== null) || (stylism !== undefined && stylism !== null);
+  if (input.body != null && (input.body !== "sculpted" || !species || maker || archetype || bug || oozed)) {
+    throw new Error("Use body: sculpted with an unmutated quadruped species");
+  }
   const sculpt = input.face === 'sculpted';
   if (input.face != null && !sculpt) throw new Error("animal: use face: 'sculpted' or omit face");
   if (sculpt && (!species || maker || archetype || bug || oozed)) throw new Error('Sculpted faces require an unmutated fauna species');
@@ -318,7 +322,10 @@ export async function createAnimalHandler(input) {
     const B = oozed ? oozeBody(species, { ooze, seed, stylism, ...(setting ? { setting } : {}), ...(colors ? { colors } : {}) }) : null, M = B?.mutagen ?? null, rid = B?.rid ?? species;
     const toon = settingToon(setting);
     const motion = motionSpec(rid, input.motion ?? (style ? 'walk' : undefined));
-    const seat = B?.report ?? {}, plan = style ? catPlan(speciesParams(species), colors, style) : winter ? winterPlan(species) : sculpt ? sculptedPlan(species, colors) : M ? B.plan : colors ? buildFauna({ ...speciesParams(species), colors }) : speciesPlan(species);
+    // Fit the body before fur is pinned to individual triangles.
+    const shapeBody = input.body === "sculpted" ? sculptBody : undefined;
+    const seat = B?.report ?? {}, plan = style ? catPlan(speciesParams(species), colors, style, shapeBody) : winter ? winterPlan(species, shapeBody) : sculpt ? sculptedPlan(species, colors) : M ? B.plan : colors ? buildFauna({ ...speciesParams(species), colors }) : speciesPlan(species);
+    if (shapeBody && !style && !winter) shapeBody(plan, FAUNA[species].family);
     if (style || input.paws === "rounded") roundedPaws(plan, FAUNA[species].family);
     const moved = motion ? withMotion(plan, rid, motion.gaits, motion.keys, motion) : plan;
     if (style) moved.motion.catStyle = style;

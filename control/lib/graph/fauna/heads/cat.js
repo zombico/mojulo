@@ -5,7 +5,7 @@ import { wearPelage } from '../pelage.js';
 
 // Local face units. Keep the movable jaw and the whisker roots on the old
 // landmark frame. The denser front fan follows the nose stop and cheek.
-export function catPlan(p, colors, style) {
+export function catPlan(p, colors, style, shapeBody) {
   const look = style && catStyles[style];
   const mesh = felineFacetHead({
     sculpt: true,
@@ -40,6 +40,7 @@ export function catPlan(p, colors, style) {
     p = { ...p, bulk: look.bulk, legBulk: .83 + look.bulk*.35, tailBush: look.tail };
   }
   const plan = buildFauna({ ...p, colors: colors || p.colors, headMesh: { ...p.headMesh, length: .109, lift: .008, mesh, palette } });
+  shapeBody?.(plan, "feline");
   if (look?.ruff) wearPelage(plan, [
     ['cheek', 'headCore', [1,1,0], [
       [[.036,.199,.267],[.076,.163,.25],.014,.014,.005,'Skull'],
