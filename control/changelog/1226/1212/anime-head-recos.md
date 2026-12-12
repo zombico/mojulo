@@ -15,3 +15,5 @@ Modern cuts add finer crown and temple locks, a split at the side tips and highl
 Modern Anime eyes now carry the upper lash farther across the iris before curving down to the inner corner. New styles use a `lidFlat` offset of 0.55 on both tapered openings and ease the male brow incline by seven degrees. Older style records retain their previous curve and brow angle.
 
 Anime heads can select a luminous, graphic or longline eye drawing with `sculpt.eyeStyle`. The painted iris follows the lens, and the lash tips use the existing lid vertices. Omit the control or choose `baseline` for the original drawing.
+
+Three more `sculpt.eyeStyle` choices extend the anime eye drawings. Choose `natural` for fine lashes, `ink` for a flat iris without reflections or `shojo` for taller eyes with star highlights.

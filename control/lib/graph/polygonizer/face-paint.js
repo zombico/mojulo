@@ -311,6 +311,24 @@ function paintRgb(layers, size, C, { rect = null, blush = null } = {}) {
       const b = boxAt(irises, x), u = (y - b[1]) / Math.max(1, b[3] - b[1]), cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2;
       const r = Math.hypot((x - cx) / Math.max(1, (b[2] - b[0]) / 2), (y - cy) / Math.max(1, (b[3] - b[1]) / 2));
       // Use iris-local coordinates so the drawing travels with the gaze.
+      if (eyeStyle === 'ink') return r > 0.87 ? C.ink : C.iris;
+      if (eyeStyle === 'natural' || eyeStyle === 'shojo') {
+        const dx = (x - cx) / Math.max(1, (b[2] - b[0]) / 2), dy = 2 * u - 1;
+        if (eyeStyle === 'natural') {
+          // Fine radial fibres fall away into a dark limbal ring.
+          const fibre = Math.abs(37 * dx / Math.max(0.2, r)) % 1;
+          const tone = sat(0.08 + 0.82 * u + 0.19 * fibre);
+          return mix(mix(night, pool, tone), night, sat((r - 0.76) * 4.2));
+        }
+        // Two four-point reflections in lens space. Suppressing the
+        // catchlight removes both these accents and the main reflection.
+        if (by.catch) {
+          const star = (x, y, size) => Math.sqrt(Math.abs(dx - x)) + Math.sqrt(Math.abs(dy - y) * 0.68) < size;
+          if (star(-0.53, 0.23, 0.54) || star(0.4, 0.58, 0.39)) return [1, 1, 1];
+        }
+        const glow = sat((dy + 0.42 * dx * dx - 0.13) * 1.65);
+        return mix(mix(night, shine, glow), night, sat((r - 0.85) * 7));
+      }
       if (eyeStyle === 'graphic') return r > 0.91 ? night : u < 0.56 ? night : pool;
       if (eyeStyle === 'longline') return r > 0.87 ? night : mix(night, C.iris, sat(2 * u));
       if (eyeStyle === 'luminous') {

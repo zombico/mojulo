@@ -26,15 +26,16 @@ describe('modern-anime', () => {
     expect(layers(draw('baseline'))).toEqual(layers(base));
     expect(validateAnimeSculpt({ eyeStyle: 'unknown' })).toHaveLength(1);
     const textures = new Set();
-    for (const eyeStyle of ['luminous', 'graphic', 'longline']) {
+    for (const eyeStyle of ['luminous', 'graphic', 'longline', 'natural', 'ink', 'shojo']) {
       expect(validateAnimeSculpt({ eyeStyle })).toEqual([]);
       const head = draw(eyeStyle), mesh = compileLayered(head);
       expect(Object.values(auditLayered(mesh)).every(r => r.pass)).toBe(true);
       expect(layers(head).find(l => l.kind === 'iris').eyeStyle).toBe(eyeStyle);
+      expect(layers(head).some(l => l.kind === 'catch')).toBe(eyeStyle !== 'ink');
       textures.add(faceTexture(head.parts.face.paint).url);
       expect(layers(draw(eyeStyle, 'blink')).some(l => ['iris', 'catch', 'sclera'].includes(l.kind))).toBe(false);
     }
-    expect(textures.size).toBe(3);
+    expect(textures.size).toBe(6);
   }, 60000);
 
   it('keeps brow profiles in the style stamp and respects an explicit sculpt', () => {

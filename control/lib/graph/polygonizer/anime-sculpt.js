@@ -124,6 +124,9 @@ export const NOSE_SHAPES = Object.freeze(['round', 'pyramid', 'button', 'wedge',
 const EYE_STYLES = Object.freeze({
   luminous: { height: 1.13, oval: 0.98, pupil: 0.9, light: 1.38, weight: 0.86, tail: 1.22, rim: 0.82 },
   graphic: { height: 1.02, oval: 0.95, pupil: 0.56, light: 1.05, weight: 1.22, tail: 1.45, rim: 1.85 },
+  natural: { height: 0.81, oval: 1.04, pupil: 0.9, light: 0.72, weight: 0.59, tail: 0.62, rim: 0.65 },
+  ink: { height: 1.01, oval: 1.06, pupil: 1.07, light: 0, weight: 0.68, tail: 0.71, rim: 2.65 },
+  shojo: { height: 1.31, oval: 0.9, pupil: 1.18, light: 1.67, weight: 0.75, tail: 1.36, rim: 1.45 },
   longline: { height: 0.71, oval: 1.1, pupil: 0.84, light: 0.93, weight: 1.04, tail: 1.38, rim: 1.45 },
 });
 
@@ -220,10 +223,17 @@ export function sculptBuild(pole, resolved) {
     out.fissure.h = r6(out.fissure.h * eye.height);
     out.irisOval = r6(out.irisOval * eye.oval);
     out.pupil = r6(out.pupil * eye.pupil);
-    if (out.catchlight) out.catchlight.r = r6(out.catchlight.r * eye.light);
+    if (!eye.light) delete out.catchlight;
+    else if (out.catchlight) out.catchlight.r = r6(out.catchlight.r * eye.light);
     out.lidWeight = r6(out.lidWeight * eye.weight);
     out.lidTail = r6(out.lidTail * eye.tail);
     out.lowerRim = r6((out.lowerRim ?? 1) * eye.rim);
+    if (R.eyeStyle === 'natural' && out.fissure.innerDrop) {
+      out.fissure.innerDrop = r6(out.fissure.innerDrop * 0.52);
+      out.fissure.upper.shoulder *= 0.76;
+    }
+    if (R.eyeStyle === 'ink') out.irisSpan = r6(out.irisSpan * 0.89);
+    if (R.eyeStyle === 'shojo') out.lidTailTaper = 1.45;
     if (R.eyeStyle === 'graphic') out.lidTailTaper = 0.36;
     if (R.eyeStyle === 'longline') {
       out.lidTailAngle -= 12;

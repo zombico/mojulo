@@ -591,7 +591,11 @@ export function buildAnime(r, options = {}) {
       // Reuse the outer band samples for lash tips. Fade them on closure
       // and leave the lower edge on the aperture throughout the blink.
       let tip = 0;
-      if (r && S.eyeStyle === 'luminous') {
+      if (r && S.eyeStyle === 'shojo') {
+        if (i >= NB - 9 && i <= NB && (NB - i) % 3 === 0) tip = Tk[i] * blink * (0.74 - (NB - i) * 0.04);
+      } else if (r && S.eyeStyle === 'natural') {
+        if (i >= NB - 8 && i <= NB && i % 2 === 0) tip = Tk[i] * blink * 0.23;
+      } else if (r && S.eyeStyle === 'luminous') {
         if (i === NB - 6 || i === NB - 3 || i === NB) tip = Tk[i] * blink * 0.34;
       } else if (r && S.eyeStyle === 'graphic' && i === NB - 1) tip = Tk[i] * blink * 0.32;
       const p = surface(L[0] + D[0] * k / WK + side * tip, L[1] + D[1] * k + lift + tip);

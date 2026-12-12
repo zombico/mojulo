@@ -150,5 +150,8 @@ Change just `eyeStyle` to compare drawings on the same actor.
 | `luminous` | 13% taller, lighter upper line with three outer tips | Faceted lower glow and secondary glint |
 | `graphic` | Heavier wing, angular iris and stronger lower rim | Two colour bands, single glint |
 | `longline` | 29% lower opening, extended tapered wing | Dark rim and restrained gradient |
+| `natural` | 19% lower opening, fine upper lashes and shallower corners on tapered eyes | Radial fibres and a small reflection |
+| `ink` | Strong lower contour and shorter wing | Flat iris, solid pupil and no catchlight |
+| `shojo` | 31% taller, four upper lash tips and an extended wing | Bright lower iris with two star reflections |
 
 These proportions multiply the resolved sculpt. Existing catchlight suppression still applies. Use `painterly: true` to see the colour treatments. The geometry also works on mesh heads. Gaze, blink, brow and mouth remain independent. Compare against the approved baseline with a neutral expression before evaluating the named look's acting.
