@@ -10,6 +10,8 @@
 ---
 
 For a winter wolf, use `{ species: "wolf", coat: "winter", motion: "walk" }`. This includes the sculpted face and a rigged coat. Omit motion for a still. Winter is a wolf-only alternative to the world palette. It does not combine with ooze or stylism.
+For a moving house cat or winter wolf, add `surface: "vertex-v1"` for gradients or `surface: "painted-v1"` for brushwork and tabby markings on the cat. Example `{ species: "houseCat", motion: "walk", surface: "painted-v1" }`. These profiles target the plain animated rig and skinned GLB. Omit setting, mutations and statue. Static views retain the base palette.
+
 
 For a sculpted mammal face, add `face: "sculpted"` to the animal spec with `species` set to `wolf`, `lion`, `brownBear`, `rabbit` or `horse`. This keeps the jawOpen dial, motion and world coat. Omit face for the original head or when using ooze or stylism.
 

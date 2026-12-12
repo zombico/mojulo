@@ -1,3 +1,4 @@
+import { coatOptions } from './coat-study.js';
 /**
  * rig — a species' skeleton and gaits carried into the layered solid it mints: the plan binds every part to the
  * skeleton's bones, and the World / skinned GLB / Godot read the gait clips as a packed rig figure.
@@ -219,6 +220,7 @@ export function packFaunaRig(mesh, skin, motion, opts = {}) {
   const S = faunaSkeleton(id);
   const stand = { joints: {}, bones: S.bones.map((b) => ({ id: b.id, head: `${b.id}:h`, tail: `${b.id}:t` })) };
   for (const b of S.bones) { stand.joints[`${b.id}:h`] = b.head; stand.joints[`${b.id}:t`] = b.tail; }
+  if (motion.surface) opts = coatOptions(mesh, id, motion.surface, opts);
   const pack = packLayeredRig(mesh, skin, stand, { ...opts, clips: {} });
   const clips = {};
   const packed = (frames) => {

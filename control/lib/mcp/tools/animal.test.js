@@ -283,3 +283,10 @@ it('mints a winter wolf with motion and reports unsupported coats', async () => 
   expect(plan.include.some(i => i.name === 'pelage')).toBe(true);
   expect(plan.motion.gaits).toEqual(['trot']);
 });
+
+it('stores just a surface key on a moving cat', async () => {
+  const mint = motion => mintSolidHandler({ kind: 'animal', title: 'Tabby', ref: 'an_tabby', spec: { species: 'houseCat', motion, surface: 'painted-v1' } });
+  await expect(mint(false)).rejects.toThrow(/with motion/);
+  await expect(mint('walk')).resolves.toMatchObject({ ok: true });
+  expect(SketchRepository.getByRef('an_tabby').manifest.recipe.motion.surface).toBe('painted-v1');
+});

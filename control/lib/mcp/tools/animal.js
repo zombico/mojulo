@@ -261,6 +261,10 @@ export async function createAnimalHandler(input) {
   if (oozed && !FAUNA[species]) throw new Error(`\`ooze\` and \`stylism\` mutate a ring-plan species; '${species}' is ${BUG_SPECIES[species] ? 'a bug' : 'a figure-body recipe'} and takes none yet`);
 
   if (winter && species !== 'wolf') throw new Error("coat: 'winter' requires a wolf");
+  const surface = input.surface;
+  if (surface != null && (!["vertex-v1", "painted-v1"].includes(surface) || !(winter || species === "houseCat") || coatWorld || oozed || setting || !input.motion || carved.statue)) {
+    throw new Error("Use vertex-v1 or painted-v1 with motion on a winter wolf or houseCat without setting, mutation or statue");
+  }
   if (sculpt && !FAUNA[species]) throw new Error('Sculpted faces require a fauna species');
   // An ARTHROPOD (lib/graph/bugs): a worked bug by `species` (or the name people say, resolved above), or one nobody
   // has built by `bug` (the closest worked bug with the asked part forms worn over it). Ring plans through the layered
@@ -304,6 +308,7 @@ export async function createAnimalHandler(input) {
     const motion = motionSpec(rid, input.motion);
     const seat = B?.report ?? {}, plan = winter ? winterWolfPlan() : sculpt ? sculptedPlan(species, colors) : M ? B.plan : colors ? buildFauna({ ...speciesParams(species), colors }) : speciesPlan(species);
     const moved = motion ? withMotion(plan, rid, motion.gaits, motion.keys, motion) : plan;
+    if (surface != null) moved.motion.surface = surface;
     if (motion && M) moved.motion = oozeMotion(moved.motion, species, { oozes: M.oozes, seed: M.seed, stylism });
     const res = await createLayeredPlanHandler({
       title, plan: moved, plan_audit: { source: 'agent' }, ...carved, species, ...(toon && !carved.statue ? { toon } : {}),
