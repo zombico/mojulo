@@ -801,6 +801,35 @@ function checkPartScore(p, where, m, errors, warnings) {
   }
 }
 
+function checkArrangement(m, errors) {
+  if (m.arrangement === undefined) return;
+  if (m.kind !== 'beats-composition' || !Array.isArray(m.arrangement) || !m.arrangement.length) {
+    errors.push('arrangement needs a composition and a nonempty list of rules');
+    return;
+  }
+  const names = new Set((Array.isArray(m.parts) ? m.parts : []).filter(p => p && p.patch !== VOICE_PATCH &&
+    p.cue === undefined && p.gesture === undefined).map(p => p.name));
+  m.arrangement.forEach((r,i) => {
+    const w = 'arrangement[' + i + ']';
+    if (!isObj(r)) { errors.push(w + ' must be a rule'); return; }
+    if (!Array.isArray(r.bars) || r.bars.length !== 2 || !r.bars.every(Number.isSafeInteger) ||
+      r.bars[0] < 0 || r.bars[1] <= r.bars[0] || r.bars[1] > 10000) errors.push(w + '.bars must be [start, end) within 0..10000');
+    const fields = r.rest !== undefined ? ['rest'] : r.solo !== undefined ? ['solo','space','reply'] : ['fill','simplify'];
+    for (const k of Object.keys(r)) if (k !== 'bars' && !fields.includes(k)) errors.push(w + '.' + k + ' is not valid for this rule');
+    if (fields[0] === 'solo' && r.space === undefined && r.reply === undefined) errors.push(w + ' needs space or reply');
+    const used = new Set();
+    for (const k of fields) {
+      if (r[k] === undefined && (k === 'space' || k === 'reply')) continue;
+      const list = ['solo','reply','fill'].includes(k) ? [r[k]] : r[k];
+      if (!Array.isArray(list) || !list.length) { errors.push(w + '.' + k + ' needs a nonempty list of parts'); continue; }
+      for (const name of list) {
+        if (typeof name !== 'string' || !names.has(name) || used.has(name)) errors.push(w + '.' + k + ' needs distinct instrumental part names');
+        used.add(name);
+      }
+    }
+  });
+}
+
 function checkPocket(m, errors) {
   const p = m.pocket;
   if (p === undefined) return;
@@ -842,6 +871,7 @@ export function validateBeatsManifest(manifest) {
   if (errors.length > nBefore) return { ok: false, errors };
   manifest = expandBeatsManifest(manifest);
   checkPocket(manifest, errors);
+  checkArrangement(manifest, errors);
 
   if (kind === 'beats-ambient') {
     if (!Number.isFinite(manifest.bpm) || manifest.bpm < 20 || manifest.bpm > 300) errors.push('bpm must be a number in [20, 300]');

@@ -98,6 +98,7 @@ import { buildBeatsKernel as buildBeatsKernel21 } from './beats-kernel-2.1.js';
 //           chosen by the note's key, to its end (a choke still cuts it), at
 //           playbackRate root→note; unloaded, the piece's `fallback` plays.
 //   perform  per-instrument phrasing and release timing
+//   arrange  shared rests, solo space, melodic replies and fill support
 //   pocket   ensemble timing and accents from a leader's resolved attacks
 // Regions nest: a region inside another region's new lines is resolved
 // first (innermost out), so a hook for a newer feature can sit inside an
@@ -108,8 +109,8 @@ import { buildBeatsKernel as buildBeatsKernel21 } from './beats-kernel-2.1.js';
 // same transform a 2.1 page's did. A slice is syntax-checked once; if a
 // transform disturbed the markers (a minifier drops comments), the page gets
 // this whole function, whose markers are inert.
-export const BEATS_KERNEL_FEATURES = ['x', 'voice', 'strings', 'mix', 'sfx', 'ev', 'score', 'orch', 'perc', 'va', 'fx', 'anthem', 'timbre', 'loop', 'sfxmix', 'sustain', 'trace', 'syrinx', 'sampler', 'perform', 'pocket'];
-export const IMPLIES = { perform: ['score', 'voice', 'ev'], ev: ['voice'], score: ['voice', 'ev'], orch: ['voice'], perc: ['voice', 'ev'], va: ['voice', 'ev'], fx: ['voice', 'ev', 'mix'], anthem: ['voice', 'ev', 'mix'], timbre: ['voice', 'ev', 'orch', 'mix'], sfxmix: ['sfx', 'mix'], sustain: ['sfxmix', 'sfx', 'mix'], trace: ['sfx'], syrinx: ['sfx'], sampler: ['voice'] };
+export const BEATS_KERNEL_FEATURES = ['x', 'voice', 'strings', 'mix', 'sfx', 'ev', 'score', 'orch', 'perc', 'va', 'fx', 'anthem', 'timbre', 'loop', 'sfxmix', 'sustain', 'trace', 'syrinx', 'sampler', 'perform', 'pocket', 'arrange'];
+export const IMPLIES = { arrange: ['score', 'voice', 'ev'], perform: ['score', 'voice', 'ev'], ev: ['voice'], score: ['voice', 'ev'], orch: ['voice'], perc: ['voice', 'ev'], va: ['voice', 'ev'], fx: ['voice', 'ev', 'mix'], anthem: ['voice', 'ev', 'mix'], timbre: ['voice', 'ev', 'orch', 'mix'], sfxmix: ['sfx', 'mix'], sustain: ['sfxmix', 'sfx', 'mix'], trace: ['sfx'], syrinx: ['sfx'], sampler: ['voice'] };
 // an innermost region: no region marker inside either half.
 const REGION = /\/\*@(\w+)\{\*\/\n((?:(?!\/\*@)[\s\S])*?)\/\*\|\n((?:(?!\/\*@)[\s\S])*?)@\*\/\n/g;
 export function sliceKernelText(text, keep) {
@@ -375,6 +376,10 @@ export function buildBeatsKernel() {
   const DYN = { ppp: 0.18, pp: 0.28, p: 0.4, mp: 0.52, mf: 0.64, f: 0.76, ff: 0.88, fff: 1 };
   const NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
   function scored(r) {
+/*@arrange{*/
+    if (r && r.arrangement) return true;
+/*|
+@*/
 /*@perform{*/
     if (r && (r.parts || []).some(p => p.performance)) return true;
 /*|
@@ -713,15 +718,108 @@ export function buildBeatsKernel() {
   }
 /*|
 @*/
+/*@arrange{*/
+  // Work on quarter-note events before the players interpret the line.
+  // Each rule sees the preceding edits. The input score remains reusable.
+  function arrangeRows(recipe, clock) {
+    const rows = new Map();
+    let end = 0;
+    for (const part of recipe.parts) {
+      const line = partQuarters(part, recipe, clock).sort((a,b) => a.q - b.q);
+      rows.set(part.name, line);
+      for (const e of line) end = Math.max(end, e.q + e.dq);
+    }
+    // Disjoint windows and attacks are both in score order. Scan once
+    // per instrument, including when a long chart has hundreds of fills.
+    function edit(name, windows, simplify = false) {
+      let index = 0, kept = -1;
+      rows.set(name, rows.get(name).filter(e => {
+        while (index < windows.length && windows[index].end <= e.q) index++;
+        const w = windows[index];
+        if (!w) return true;
+        if (e.q < w.start) {
+          if (!simplify && e.q + e.dq > w.start) e.dq = w.start - e.q;
+          return true;
+        }
+        if (!simplify || kept === index || !e.vel) return false;
+        kept = index;
+        return true;
+      }));
+    }
+    for (const rule of recipe.arrangement) {
+      const from = clock.bar(rule.bars[0])[0], to = Math.min(end, clock.bar(rule.bars[1])[0]);
+      if (to <= from) continue;
+      if (rule.rest) {
+        for (const name of rule.rest) edit(name, [{ start: from, end: to }]);
+      } else if (rule.solo) {
+        // Treat short gaps as part of a phrase. A longer gap is room for
+        // an answer, using the original pitches in the responding part.
+        const phrases = [];
+        for (const e of rows.get(rule.solo)) {
+          if (!e.vel || e.q + e.dq <= from || e.q >= to) continue;
+          let p = phrases[phrases.length - 1];
+          if (!p || e.q - p.end >= .5) {
+            p = { start: Math.max(e.q, from), end: e.q, tail: [] };
+            phrases.push(p);
+          }
+          p.end = Math.min(to, Math.max(p.end, e.q + e.dq));
+          p.tail.push(e.notes[e.notes.length - 1]);
+          if (p.tail.length > 3) p.tail.shift();
+        }
+        if (!phrases.length) continue;
+        for (const name of rule.space || []) edit(name, phrases);
+        if (!rule.reply) continue;
+        edit(rule.reply, [{ start: from, end: to }]);
+        phrases.forEach((p, i) => {
+          const gap = (phrases[i+1] ? phrases[i+1].start : to) - p.end;
+          if (gap < .5) return;
+          const reply = p.tail.slice(gap < .75 ? -2 : -3);
+          const step = Math.min(.5, (gap - .16) / reply.length);
+          reply.forEach((n,j) => rows.get(rule.reply).push({
+            q: p.end + .08 + j * step, dq: step * .82, notes: [n], vel: .87 - .065 * j,
+          }));
+        });
+        rows.get(rule.reply).sort((a,b) => a.q - b.q);
+      } else {
+        // A fill here means at least three distinct snare/tom attacks
+        // in the last two beats. A stack on one beat counts only once.
+        const hits = rows.get(rule.fill), fills = [];
+        let k = 0;
+        for (let bar = rule.bars[0]; bar < rule.bars[1]; bar++) {
+          const stop = clock.bar(bar+1)[0], start = Math.max(clock.bar(bar)[0], stop - 2);
+          if (start >= to) break;
+          const times = new Set();
+          while (k < hits.length && hits[k].q < stop) {
+            const e = hits[k++];
+            if (e.q >= start && e.vel && e.notes.some(n => [37,38,40,41,43,45,47,48,50].includes(Math.round(midiOf(n))))) times.add(e.q);
+          }
+          if (times.size >= 3) fills.push({ start, end: stop });
+        }
+        for (const name of rule.simplify) edit(name, fills, true);
+      }
+    }
+    return { rows, end: clock.sec(end) };
+  }
+/*|
+@*/
   function scoreEvents(recipe) {
     const clock = scoreClock(recipe);
     const bpm = recipe.bpm, swing = recipe.swing || 0, sixteenth = 60 / bpm / 4;
     const events = [];
     let end = 0;
+/*@arrange{*/
+    const arranged = recipe.arrangement ? arrangeRows(recipe, clock) : null;
+    if (arranged) end = arranged.end;
+/*|
+@*/
     for (const part of recipe.parts || []) {
       const level = part.dynamics ? dynamicsLane(part, clock) : null;
       let evs = [];
+/*@arrange{*/
+      for (const e of arranged ? arranged.rows.get(part.name) : partQuarters(part, recipe, clock)) {
+/*|
       for (const e of partQuarters(part, recipe, clock)) {
+@*/
         let t = clock.sec(e.q);
         if (swing) {
           if (!clock.tempo) { const pos = t / sixteenth, idx = Math.round(pos); if (Math.abs(pos - idx) < 1e-6 && idx % 2 === 1) t += swing * sixteenth * (2 / 3); }
