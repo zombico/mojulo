@@ -16,6 +16,31 @@ function character(cast, animeStyle = 'modern-anime', look = null) {
 }
 
 describe('modern-anime', () => {
+  it('the bell cut blends one joined fringe while keeping the irises clear', () => {
+    for (const blend of [-1, 1.1, 'full']) expect(validateAnimeHair({ hairline: { blend } })).toHaveLength(1);
+    const h = { ...character('female', 'modern-anime', 'heroine'), hair: 'bell-cut' };
+    const eff = animeHeroEffective(h);
+    expect(validateAnimeHair(eff.hair)).toEqual([]);
+    expect(eff.hair.shapes).toBeUndefined();
+    const draw = (grade, hair) => animeHead({ ...eff, preset: heroHeadPole(h), grade, hair: { ...eff.hair, ...hair } });
+    for (const grade of ['play', undefined]) {
+      const head = draw(grade);
+      expect(Object.keys(head.parts).filter(k => /^hair(?:Form)?Fringe/.test(k))).toEqual(['hairFormFringeA']);
+      expect(head.parts.hairFormFringeA.hairBlend).toBe(1);
+      expect(Object.values(head.hairCoverage.face.views).every(v => !v.eyeL && !v.eyeR)).toBe(true);
+      expect(Object.values(auditLayered(compileLayered(head))).every(r => r.pass)).toBe(true);
+    }
+    const { blend, ...line } = eff.hair.hairline;
+    expect(blend).toBe(1);
+    const fringe = hairline => draw('play', { hairline }).parts.hairFormFringeA;
+    const base = fringe(line);
+    expect(base.hairBlend).toBeUndefined();
+    expect(fringe({ ...line, blend: 0 })).toEqual(base);
+    expect(fringe(eff.hair.hairline).offsets).not.toEqual(base.offsets);
+    const wind = draw('play', { spine: { wind: { R: 0.4, dir: 60 } } });
+    expect(wind.parts.hairFormFringeA.faces).toEqual(fringe(eff.hair.hairline).faces);
+  }, 45000);
+
   it('fits falling bangs without changing the face or the zero-fit cut', () => {
     expect(validateAnimeHair({ hairline: { fit: 1 } })).toEqual([]);
     for (const fit of [-0.1, 1.1, 'high']) expect(validateAnimeHair({ hairline: { fit } })).toHaveLength(1);

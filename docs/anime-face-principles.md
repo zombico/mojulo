@@ -248,3 +248,9 @@ Select a cut with `{ head: 'anime', animeStyle: 'modern-anime', look: 'lead', ha
 | `undercut` | High asymmetric crown and one longer bang |
 
 Use `hair: ['ivy-league', { hairline: { fit: 0.65 } }]` to loosen the front. Check the profile and both three-quarter views after changing a low bang.
+
+### Bell cut
+
+Use `{ head: 'anime', animeStyle: 'modern-anime', look: 'heroine', hair: 'bell-cut' }` for a flared long cut with a continuous brow edge. Seven guides form one closed fringe. The two rear temple guides sweep behind the ear while the forward lock falls beside the cheek.
+
+On grouped bangs, `hairline.blend` rolls the sheet out of the cap and adds shallow, offset valleys at the tips. The soft hair shader also eases the fringe tone toward the cap. The bell cut uses 1. Try `hair: ['bell-cut', { hairline: { blend: 0.8 } }]` for more separation. Zero restores ordinary grouped bangs. A blended fringe paired with a side sweep starting at index 1 also leaves the first temple lock separate. Keep the fit control for how closely the guides follow the forehead.

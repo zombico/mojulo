@@ -184,6 +184,18 @@ export const ANIME_HAIR_MOVES = Object.freeze({
   'flipped-long': { note: 'long and parted at the middle, curtain bangs opening over the brow and framing the face to the cheek, the side and back ends kicked out and up',
     hair: { style: 'long', length: 1.25, fringeGroups: [[1, 2, 3], [5, 6, 7]], flip: { amount: 1, out: 0.6, rise: 0.45, hold: 0.9 },
       locks: { 'fringe-1': { tx: -0.18, ty: -0.5 }, 'fringe-2': { tx: -0.26, ty: -0.32 }, 'fringe-3': { tx: -0.3, ty: -0.05 }, 'fringe-4': { ty: 0.22 }, 'fringe-5': { tx: 0.3, ty: -0.05 }, 'fringe-6': { tx: 0.26, ty: -0.32 }, 'fringe-7': { tx: 0.18, ty: -0.5 } } } },
+  'bell-cut': { note: 'a round crown flowing into a single brow-length fringe, with a flared long hem',
+    hair: { style: 'long', hairline: { front: 0.445, fit: 1, blend: 1 }, lift: { crown: 0.15, fringe: 0.04, temple: 0.06, nape: 0.07 },
+      section: 'ridge', fringeGroups: [[1, 2, 3, 4, 5, 6, 7]], fringeNotch: 1, backNotch: 0.98,
+      ridge: 0.035, flute: 0.12, thickness: 0.82, taper: 0.76, length: 1.08,
+      sweepSides: { amount: 0.31, from: 1, tipY: -1.35, tipZ: 0.88, controlY: 0.18 },
+      flip: { amount: 0.68, out: 0.43, rise: 0.1, hold: 0.61 },
+      locks: {
+        'fringe-1': { ty: 0.08, tx: -0.05 }, 'fringe-3': { ty: 0.163 },
+        'fringe-5': { ty: 0.116 }, 'fringe-6': { ty: -0.018 }, 'fringe-7': { ty: 0.095, tx: 0.05 },
+        'left-temple-0': { tx: 0.13, tz: 0.44, cx: 0.15, cz: -0.17, cy: 0.29 }, 'right-temple-0': { tx: -0.13, tz: 0.44, cx: -0.15, cz: -0.17, cy: 0.29 },
+        'left-temple-1': { cx: 0.09, cz: 0.21 }, 'right-temple-1': { cx: -0.09, cz: 0.21 },
+      } } },
   'blunt-bob': { note: 'a bob under a blunt, level fringe split off centre, the right side at the jaw and the left side falling long past it',
     hair: { style: 'bob', fringeGroups: [[1, 2, 3, 4], [5, 6, 7]], fringeNotch: 1,
       locks: { 'fringe-2': { ty: -0.05 }, 'fringe-3': { ty: 0.13 }, 'fringe-4': { ty: -0.03 }, 'fringe-5': { ty: 0.08 }, 'fringe-6': { ty: -0.07 }, 'fringe-7': { ty: 0.02 },
@@ -513,7 +525,7 @@ function hairFormErrors(entry, at) {
       })) errs.push(`${at}.${k}: an amount in [0, 1], { ${(k === 'sweepBack' ? SWEEP_BACK_KEYS : SWEEP_SIDES_KEYS).join(', ')} }, or false`);
       else if (!('amount' in v)) errs.push(`${at}.${k}: needs its amount (0 … 1)`);
     }
-    else if (k === 'hairline') { if (!fields(k, v, ['front', 'split', 'fit'], (f, x) => num('hairline.' + f, x, f === 'front' ? 0.3 : 0, 1))) errs.push(`${at}.hairline: { front?, split?, fit? } (height 0.3–1, split and fit 0–1), or false`); else if (!('front' in v || 'split' in v || 'fit' in v)) errs.push(`${at}.hairline: needs front, split or fit`); }
+    else if (k === 'hairline') { if (!fields(k, v, ['front', 'split', 'fit', 'blend'], (f, x) => num('hairline.' + f, x, f === 'front' ? 0.3 : 0, 1))) errs.push(`${at}.hairline: { front?, split?, fit?, blend? } (height 0.3–1, split, fit and blend 0–1), or false`); else if (!('front' in v || 'split' in v || 'fit' in v || 'blend' in v)) errs.push(`${at}.hairline: needs front, split, fit or blend`); }
     else if (k === 'fringeGroups') {
       const ok = Array.isArray(v) && v.length >= 1 && v.length <= 7 && v.every((g) => Array.isArray(g) && g.length >= 2 && g.every((n, i) => Number.isInteger(n) && n >= 1 && n <= 7 && (i === 0 || n === g[i - 1] + 1)));
       if (!ok) errs.push(`${at}.fringeGroups: a list of bang sections, each two or more neighbouring fringe clumps in order (e.g. [[1, 2, 3, 4, 5], [5, 6, 7]]), or false`);
@@ -608,7 +620,7 @@ export function animeHairForm(H) {
   if (on('crownAccents') && H.crownAccents !== 'grow') out.crown = H.crownAccents;
   for (const k of ['sweepBack', 'sweepSides', 'flip', 'spikes', 'sideTail']) if (on(k)) { const v = finite(H[k]) ? { amount: H[k] } : H[k]; if (v.amount) out[k] = v; }
   if (out.lift) out.dome = true;
-  if (on('hairline')) out.hairline = { front: H.hairline.front ?? 0.53, ...(H.hairline.fit ? { fit: H.hairline.fit } : {}), ...(H.hairline.split ? { split: H.hairline.split } : {}) };
+  if (on('hairline')) out.hairline = { front: H.hairline.front ?? 0.53, ...(H.hairline.blend ? { blend: H.hairline.blend } : {}), ...(H.hairline.fit ? { fit: H.hairline.fit } : {}), ...(H.hairline.split ? { split: H.hairline.split } : {}) };
   if (on('fringeGroups')) out.fringeGroups = H.fringeGroups;
   if (on('backNotch')) out.backNotch = H.backNotch;
   if (on('fringeNotch')) out.fringeNotch = H.fringeNotch;
@@ -1194,6 +1206,7 @@ export function animeHead({ preset = 'female', face = {}, hair, expression = 'ne
       faces: Object.fromEntries(m.faces.map((f, i) => [`f${i}`, f.map((v) => `v${v}`)])), ...(groups ? { groups } : {}), ...(SCULPT ? layerFlag(name) : {}), ...(name === 'face' && painted ? { paint: painted } : {}),
       ...(name === 'face' && recipe.sculpt?.softContour ? { softContour: true } : {}),
       ...(m.hairCrest ? { hairCrest: m.hairCrest } : {}),
+      ...(HAIR_FORM?.hairline?.blend && H.style !== 'hime' && !HAIR_FORM.sweepBack && name.startsWith('hairFormFringe') ? { hairBlend: HAIR_FORM.hairline.blend } : {}),
       ...(m.coat ? { coat: { spec: m.coat.spec, uv: Object.fromEntries(m.coat.uv.map((q, i) => [`v${i}`, [r6(q[0]), r6(q[1])]])), length: r6(m.coat.length), radius: r6(m.coat.radius), span: r6(m.coat.span) } } : {}) };
   }
   // `only`: just those parts, at the head's scale, and nothing measured (no coverage, no landmarks, no neutral twin) — the

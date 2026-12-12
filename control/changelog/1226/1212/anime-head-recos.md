@@ -39,3 +39,5 @@ New Z-Fighter, Shonen High and Modern Anime cuts carry a rising fan, broken swee
 - Reduced the fitted cuts to two or three secondary locks, varied the crown, hem and fringe across registers, and simplified the Martial lead from sixteen to twelve spikes. Use `hair.fineLocks: true` for the full secondary set.
 
 - Fit falling bangs to the forehead and narrow the roots into the cap. Added `crew-cut`, `textured-crop`, `ivy-league` and `undercut` to the fitted short family.
+
+- Added the fitted `bell-cut` and optional `hairline.blend` for a continuous crown-to-brow surface with small breaks at the tips.

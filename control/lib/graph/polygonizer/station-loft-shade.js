@@ -758,7 +758,8 @@ export function characterLitPieces(mesh, { light = ANIME_CHARACTER_LIGHT, normal
   const lockTone = (part, base) => {
     const key = part + '|' + base;
     if (!lockTones.has(key)) {
-      const depth = satin && rest.parts[part]?.hairCrest && /^hair(?:Crown[LR][34]|Temple[LR][45])$/.test(part) ? 0.92
+      const depth = rest.parts[part]?.hairBlend ? 1 - 0.18 * rest.parts[part].hairBlend
+        : satin && rest.parts[part]?.hairCrest && /^hair(?:Crown[LR][34]|Temple[LR][45])$/.test(part) ? 0.92
         : /^hair(?:Fringe(?:8|9|10)|Temple[LR]3)$/.test(part) ? 0.86
         : /^hair(?:Cap|Back|FormBack)/.test(part) ? 0.82
         : /^hair(?:FormSide|Temple|Sideburn)/.test(part) ? 0.91

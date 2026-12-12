@@ -1169,6 +1169,7 @@ export function buildAnime(r, options = {}) {
   if (FORMS) for (const g of FORMS.groups) {
     const members = g.members.map((n) => FORMS.curves[n]).filter(Boolean); if (members.length < 2) continue;
     const follow = g.name.startsWith('formFringe') ? fringeFit : 0;
+    const blend = FIT && !hime && !SB && g.name.startsWith('formFringe') ? HF?.hairline?.blend ?? 0 : 0;
     const curveAt = (m, t) => {
       const c0 = add(add(mul(m.root, (1 - t) ** 2), mul(m.control, 2 * (1 - t) * t)), mul(m.tip, t * t)), tangent = unit(add(mul(sub(m.control, m.root), 1 - t), mul(sub(m.tip, m.control), t)));
       const across = unit(cross(tangent, m.normal)), thickDir = unit(cross(across, tangent)), taper = dmath.pow(Math.max(0.001, 1 - t), 0.60 * m.taperK) * (1 + 0.25 * dmath.sin(t * Math.PI));
@@ -1186,9 +1187,17 @@ export function buildAnime(r, options = {}) {
       const notch = fine && col.mid === (g.name.endsWith('L') ? 1 : 0) &&
         (g.name.startsWith('formSide') || (g.name.startsWith('formBack') && HF.backNotch === undefined))
         ? 0.065 * s ** 5 : 0;
-      const t = s * reach(col.x) * (1 - valley - notch);
+      // Shallow uneven cuts confined to the lip of the fringe.
+      const nick = blend && col.mid !== undefined ? blend * (col.mid % 3 === 1 ? 0.076 : 0.031) * s ** 9 : 0;
+      const t = s * reach(col.x) * (1 - valley - notch - nick);
       if (col.m !== undefined) { const c = curveAt(members[col.m], t); return { center: c.center, T: c.thickDir, th: c.th }; }
-      if (col.mid !== undefined) { const a = curveAt(members[col.mid], t), b = curveAt(members[col.mid + 1], t), th = (a.th + b.th) / 2; const c = mul(add(a.center, b.center), 0.5); return { center: FIT ? FIT.drape(c, SINK ? (th + 0.012) * SINK(t) : th + 0.012) : c, T: unit(add(a.thickDir, b.thickDir)), th }; }
+      if (col.mid !== undefined) {
+        const a = curveAt(members[col.mid], t), b = curveAt(members[col.mid + 1], t), th = (a.th + b.th) / 2;
+        // Offset each valley toward its temple only near the tips.
+        const bias = col.mid < p ? -0.26 : 0.26;
+        const c = blend ? mix3(a.center, b.center, 0.5 + bias * blend * s ** 4) : mul(add(a.center, b.center), 0.5);
+        return { center: FIT ? FIT.drape(c, SINK ? (th + 0.012) * SINK(t) : th + 0.012) : c, T: unit(add(a.thickDir, b.thickDir)), th };
+      }
       const c = curveAt(members[col.edge], t); return { center: add(c.center, mul(c.across, c.w * col.dir)), T: c.thickDir, th: c.th * 0.6 };
     };
     const R = 14, O = [], I = [];
@@ -1196,7 +1205,25 @@ export function buildAnime(r, options = {}) {
     // planes; flute: each member column raised and each mid column lowered by `flute` of the thickness (a spine per lock)
     const RG = options.hairForm?.ridge ?? (softLocks ? 0.36 : 0), FL = options.hairForm?.flute ?? (softLocks ? 0.20 : 0), tent = (x) => Math.max(0, 1 - Math.abs(x - p) / (p + 0.5));
     const rise = RG || FL ? (col) => 1 + RG * tent(col.x) + (col.m !== undefined ? FL : col.mid !== undefined ? -FL : 0) : null;
-    for (let r = 0; r <= R; r++) { O.push([]); I.push([]); for (const col of cols) { const p = at(col, r / R), th = Math.max(0.004, p.th); O[r].push(rise ? add(p.center, mul(p.T, th * rise(col))) : add(p.center, mul(p.T, th))); I[r].push(sub(p.center, mul(p.T, th))); } }
+    for (let r = 0; r <= R; r++) {
+      O.push([]); I.push([]);
+      for (const col of cols) {
+        const s = r / R, p = at(col, s), th = Math.max(0.004, p.th);
+        // Bury the upper sheet in the cap and roll out just above the brow.
+        const outer = add(p.center, mul(p.T, rise ? th * rise(col) : th));
+        const inner = sub(p.center, mul(p.T, th));
+        if (blend) {
+          const roll = clamp((s - 0.27) / 0.69);
+          const seat = -0.048 + 0.099 * roll * roll * (3 - 2 * roll) - 0.031 * s ** 8;
+          const groove = col.mid === undefined ? 0 : 0.016 * s ** 4;
+          O[r].push(FIT.drape(outer, seat - groove, blend));
+          I[r].push(FIT.drape(inner, seat - groove - Math.max(0.015, 2 * th), blend));
+        } else {
+          O[r].push(outer);
+          I[r].push(inner);
+        }
+      }
+    }
     const start = parts.hair.length, C = cols.length;
     // Each member of a broad section has a crest of its own. Ease
     // the streak out at both ends and alternate its strength across locks.
@@ -1508,8 +1535,9 @@ function formGroupsOf(style, h, HF = null) {
     ...fringeSections,
     { name: 'formBackR', members: [1, 2, 3, 4].map(B), notch: backNotch }, { name: 'formBackC', members: [4, 5, 6, 7, 8].map(B), notch: backNotch }, { name: 'formBackL', members: [8, 9, 10, 11].map(B), notch: backNotch },
   ];
-  // the side sections frame the face; the hime keeps its front sidelock a separate squared clump
-  for (const [s, S] of [['left', 'L'], ['right', 'R']]) groups.push({ name: `formSide${S}`, members: (style === 'hime' ? [1, 2] : [0, 1, 2]).map((j) => `${s}-temple-${j}`), notch });
+  // Leave the front sidelock free when the other two sweep behind the ear.
+  const separate = style === 'hime' || (HF?.hairline?.blend && HF.sweepSides?.from === 1);
+  for (const [s, S] of [['left', 'L'], ['right', 'R']]) groups.push({ name: `formSide${S}`, members: (separate ? [1, 2] : [0, 1, 2]).map((j) => `${s}-temple-${j}`), notch });
   return { groups, members: new Set(groups.flatMap((g) => g.members)), curves: {} };
 }
 
@@ -1588,7 +1616,7 @@ export function hairFormOf(hairForm) {
     if (v === undefined || v === null || v === false) continue;
     if (k in HAIR_FORM_NEUTRAL && v === HAIR_FORM_NEUTRAL[k]) continue;
     if (k === 'sweepBack' || k === 'sweepSides' || k === 'flip' || k === 'sideTail' || k === 'spikes' || k === 'sideburns') { v = typeof v === 'number' ? { amount: v } : v; if (!v.amount && k !== 'sideburns') continue; if (k === 'sideburns' && (v.amount === 0 || v.length === 0)) continue; }
-    if (k === 'hairline' && !v.split && !v.fit && (v.front === undefined || v.front === 0.53)) continue;
+    if (k === 'hairline' && !v.split && !v.fit && !v.blend && (v.front === undefined || v.front === 0.53)) continue;
     out[k] = v;
   }
   return Object.keys(out).length ? out : null;
