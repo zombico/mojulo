@@ -65,6 +65,7 @@
  * and back ends kicked out), `spikes` (the short family's clumps as broad radiating spikes) and `sideTail` (the back gathered to a tie behind one ear, one round tail over the shoulder,
  * its clump `tail`). Nothing here is written into the recipe.
  */
+import { fitAnimeHat } from '../headgear/anime-hats.js';
 import { arrangeHair, arrangedHair } from './anime-arrangements.js';
 import { hairLoft, hairFasteners, bandanaHeight, bandanaTuck } from './anime-fasteners.js';
 import * as dmath from '../../util/dmath.js';
@@ -708,9 +709,9 @@ export function buildAnime(r, options = {}) {
   // the SHAPES (see shapePieces below): which studio clump groups a recipe takes over
   // A gathered cut owns the rear silhouette, including when an action
   // register would otherwise replace the entire scalp with sculpted locks.
-  const arrangement = HF?.arrangement ? arrangeHair(HF.arrangement, capPoint, h) : null;
-  const SH = arrangement ? null : HF?.shapes ?? null, SH_GROUPS = { fringe: /^fringe-/, temple: /-temple-/, back: /^back-/, crown: /^crown-/ };
-  const fastener = HF?.fastener;
+  const arrangement = HF?.arrangement ? arrangeHair(HF.arrangement, capPoint, h, options.hat) : null;
+  const SH = arrangement || options.hat ? null : HF?.shapes ?? null, SH_GROUPS = { fringe: /^fringe-/, temple: /-temple-/, back: /^back-/, crown: /^crown-/ };
+  const fastener = options.hat && HF?.fastener === 'hairband' ? null : HF?.fastener;
   const under = fastener === 'bandana-under';
   const blendedWrap = under && HF?.hairline?.blend;
   const SH_REPLACED = (name) => !!SH?.replace && SH.replace.some((g) => SH_GROUPS[g]?.test(name));
@@ -1306,6 +1307,7 @@ export function buildAnime(r, options = {}) {
     if (SPINE_LINES) SPINE_LINES.set(g.name, { line: Array.from({ length: 15 }, (_, j) => { const t = j / 14; return add(add(mul(first.root, (1 - t) ** 2), mul(first.control, 2 * (1 - t) * t)), mul(first.tip, t * t)); }), depart: 0 });
     locks.push({ name: g.name, root: first.root, control: first.control, tip: first.tip, width: first.width, start, count: parts.hair.length - start, members: g.members, ...(crest ? { crest } : {}) });
   }
+  const gatheredStart = parts.hair.length;
   if (arrangement) {
     const emit = (name, mesh, line) => {
       const start = parts.hair.length;
@@ -1355,6 +1357,8 @@ export function buildAnime(r, options = {}) {
       }
     }
   }
+  const hat = options.hat ? fitAnimeHat(options.hat, surface, pitched, PLAY) : null;
+  if (hat) hat.compress(parts.hair, capStart, gatheredStart);
   // Six-degree chin-up resting pose; upper neck follows while shoulders remain anchored.
   function pitched(p, weight = 1) { const a = pitch * weight, c = dmath.cos(a), s = dmath.sin(a), y = p[1] - pivot[1], z = p[2] - pivot[2]; return [p[0], pivot[1] + c * y - s * z, pivot[2] + s * y + c * z]; }
   for (const [name, array] of Object.entries(parts)) for (let i = 0; i < array.length; i += 3) { const p = array.slice(i, i + 3), neck = name === 'skin' && i >= neckStart && i < neckEnd; let weight = 1; if (neck) { const t = clamp((p[1] - fy(-1.25)) / (fy(-0.38) - fy(-1.25))); weight = t * t * (3 - 2 * t); } array.splice(i, 3, ...pitched(p, weight)); }
@@ -1362,7 +1366,7 @@ export function buildAnime(r, options = {}) {
   for (let i = 0; i < headPolygons.length; i++) headPolygons[i] = headPolygons[i].map((p) => pitched(p));
   for (const lk of locks) for (const key of ['root', 'control', 'tip']) lk[key] = pitched(lk[key]);
   for (const lk of locks) if (lk.line) lk.line = lk.line.map((p) => pitched(p));   // (a coated lock's centre line, pitched with it)
-  return { headPolygons, parts, cage, guides, locks, ...(fastener || arrangement ? { fasteners: hairFasteners(fastener, capPoint, tie, pitched, wrapFit, arrangement) } : {}), ...(options.sideburnPatch ? { burns } : {}), recipe: structuredClone(r), neck: { start: neckStart, end: neckEnd }, ears: { start: earsStart, end: neckStart }, cap: { start: capStart, end: capEnd }, pitch, pivot, ...(registrationFront !== undefined ? { registrationFront } : {}), ...(ND ? { nose: { box: ND.box, width: ND.width, keep: ND.keep, floorY: STUDIO.reduce((m, Y, i) => (i % 2 ? m : Math.min(m, pitched([0, Y, STUDIO[i + 1]])[1])), Infinity) } } : {}) };
+  return { headPolygons, parts, cage, guides, locks, ...(hat ? { hat: hat.pieces } : {}), ...(fastener || arrangement ? { fasteners: hairFasteners(fastener, capPoint, tie, pitched, wrapFit, arrangement) } : {}), ...(options.sideburnPatch ? { burns } : {}), recipe: structuredClone(r), neck: { start: neckStart, end: neckEnd }, ears: { start: earsStart, end: neckStart }, cap: { start: capStart, end: capEnd }, pitch, pivot, ...(registrationFront !== undefined ? { registrationFront } : {}), ...(ND ? { nose: { box: ND.box, width: ND.width, keep: ND.keep, floorY: STUDIO.reduce((m, Y, i) => (i % 2 ? m : Math.min(m, pitched([0, Y, STUDIO[i + 1]])[1])), Infinity) } } : {}) };
 }
 
 /** The SCULPT's neutral values (buildAnime's own units): a word equal to its neutral is dropped before the build, so an

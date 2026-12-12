@@ -292,3 +292,18 @@ An arrangement changes the back and sides of a fitted cut. Start with the cut, c
 The last arrangement wins. Append `{ arrangement: false }` to release it. Fasteners remain independent, so a ribbon alone resumes its usual side tail. An active arrangement takes precedence over the side tail and sculpted shape layers, including action silhouettes. Releasing it restores those choices.
 
 Tail length scales with the cut family and its length control. The hanging sections respond to the hair spine's wind. The bindings use `HairTrim` and stay anchored to the cap. Buns, knots and ribbons remain fixed to the head.
+
+### Fitted hats
+
+Use the existing hero headgear slot with a tiered anime head. For example, `{ head: 'anime', cast: 'female', look: 'heroine', animeStyle: 'modern-anime', hair: ['bell-cut', 'high-ponytail'], headgear: 'baseballCap' }`.
+
+| Headgear word | Shape |
+| --- | --- |
+| `baseballCap` | Panelled crown with a curved front bill |
+| `backwardsCap` | Rear bill, front strap and rear badge |
+| `beanie` | Slouched crown and folded ribbed cuff |
+| `beret` | Asymmetric soft crown, narrow band and offset pin |
+
+The hat follows the skull and compresses the hair near the rim. Ties move below the hat. Half-up cuts keep the loose back. The fitted scalp takes over from sculpted action clumps, and an over-crown hairband is hidden while the hat is on. Set `headgear: null` to restore the original cut. The hero slot takes one word, so hats and eyewear are alternatives there.
+
+Override `Hat`, `HatTrim`, `HatSeam` or `HatBadge` in the palette. The first two colour the crown and its bill, band or cuff. The last two control cap seams and the enamel pin.

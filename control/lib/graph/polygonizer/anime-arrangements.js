@@ -12,14 +12,17 @@ export const ARRANGEMENTS = Object.freeze({
   topknot: { note: 'a short bound knot with a free end', t: .075, radius: .225 },
 });
 
-export function arrangeHair(kind, cap, hair) {
+export function arrangeHair(kind, cap, hair, hat) {
+  // Move the tie below a hat, keeping paired ties on their respective sides.
+  const half = kind === 'half-up';
+  if (hat && (kind === 'high-ponytail' || half)) kind = 'low-ponytail';
   const spec = ARRANGEMENTS[kind];
   const ties = (spec.angle ? [-1, 1] : [0]).map(side => ({
-    side, point: cap(side ? side * spec.angle : Math.PI, spec.t),
+    side, point: cap(side ? side * spec.angle : Math.PI, hat ? .89 : spec.t),
     suffix: side ? side < 0 ? 'L' : 'R' : '',
   }));
   const length = (hair.style === 'short' ? .52 : hair.style === 'bob' ? .72 : 1) * hair.length;
-  return { kind, ties, length, radius: spec.radius, half: kind === 'half-up' };
+  return { kind, ties, length, radius: spec.radius, half, lowered: !!hat };
 }
 
 // Sweep in a vertical plane. The cross section turns with the tangent so
@@ -29,7 +32,8 @@ export function arrangedHair(plan, loft, play) {
   for (const { point: [x,y,z], side, suffix } of ties) {
     if (radius) {
       const r = radius * Math.min(1.1, .83 + .17 * length);
-      const cx = x + side * r * .48, cy = y + r * .49, cz = z + r * .23;
+      const cx = x + side * r * (plan.lowered ? .78 : .48);
+      const cy = y + r * (plan.lowered ? -.32 : .49), cz = z + r * (plan.lowered ? .62 : .23);
       const top = kind === 'topknot';
       const rings = Array.from({length: play ? 9 : 15}, (_, i) => (i / (play ? 8 : 14) - .5) * 2.96);
       // A diagonal roll, with the outer fold winding up over the core.
@@ -50,7 +54,7 @@ export function arrangedHair(plan, loft, play) {
     const dx = side * .88, dz = side ? .475 : 1;
     const span = (side ? .79 : low ? .39 : half ? .72 : .87) * Math.min(1.18, .66 + length*.34);
     const drop = (low ? 1.35 : half ? 1.18 : side ? 1.83 : 2.06) * length;
-    const lift = low ? -.03 : half ? .18 : side ? .49 : .94;
+    const lift = plan.lowered ? -.11 : low ? -.03 : half ? .18 : side ? .49 : .94;
     const width = (side ? .248 : half ? .21 : .325) * Math.min(1.1, .7 + length*.3);
     const steps = play ? 12 : 22;
     const stations = Array.from({length: steps+1}, (_,i) => i/steps);

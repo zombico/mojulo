@@ -14,6 +14,7 @@
 //   headgearErrors(word, spec)  error strings (empty: the word is worn)
 //   wearHeadgear(hero)          the hero record with its word lowered (no `headgear` key), or the record as given
 //   headgearOf(word)            { word, family, reads, fits: [bodies], tradition? } or null
+import { ANIME_HATS } from './anime-hats.js';
 import { ANIME_FRAMES } from './anime-eyewear.js';
 import { HEADGEAR, HEADGEAR_IDS, withHeadgear } from './cards.js';
 import { HELMETS } from './helmets.js';
@@ -21,7 +22,7 @@ import { KIN_HEADGEAR, KIN_HEADGEAR_IDS } from '../creature-heads/headgear.js';
 import { BEAST_KINS } from '../beast/cards.js';
 import { resolveHair } from '../polygonizer/humanoid-hair.js';
 
-export const HEADGEAR_WORDS = Object.freeze([...HEADGEAR_IDS, ...Object.keys(HELMETS), ...KIN_HEADGEAR_IDS, ...Object.keys(ANIME_FRAMES)]);
+export const HEADGEAR_WORDS = Object.freeze([...HEADGEAR_IDS, ...Object.keys(HELMETS), ...KIN_HEADGEAR_IDS, ...Object.keys(ANIME_FRAMES), ...Object.keys(ANIME_HATS)]);
 const BODIES = ['tiered', 'realistic'];
 /** a kin's own head word where it is a relational skull (its own, else its card's: beast/cards.js), or null */
 const kinHead = (hero) => { const B = hero?.beast; if (!B || typeof B !== 'object' || Array.isArray(B)) return null; const w = B.head ?? BEAST_KINS[B.kin]?.head; return w && typeof w === 'object' && typeof w.relational === 'string' ? w : null; };
@@ -30,6 +31,7 @@ const isOutfitBuild = (O) => !!O && typeof O === 'object' && !Array.isArray(O) &
 
 /** a word's card as the vocabulary reads it */
 export function headgearOf(word) {
+  if (Object.hasOwn(ANIME_HATS, word)) return { word, family: 'hat', reads: ANIME_HATS[word].reads + ' (anime head)', fits: ['tiered'] };
   if (Object.hasOwn(ANIME_FRAMES, word)) return { word, family: 'eyeglasses', reads: ANIME_FRAMES[word].reads + ' (anime head)', fits: ['tiered'] };
   if (HEADGEAR[word]) return { word, family: HEADGEAR[word].family, reads: HEADGEAR[word].reads, fits: BODIES.filter((b) => typeof HEADGEAR[word].at[b] === 'function') };
   if (HELMETS[word]) return { word, family: 'helmet', reads: HELMETS[word].reads, fits: ['tiered'], tradition: true };
@@ -63,6 +65,10 @@ export function headgearErrors(word, spec = {}) {
 export function wearHeadgear(hero) {
   if (!hero || hero.headgear === undefined || hero.headgear === null) return hero;
   const { headgear: word, ...rest } = hero;
+  if (Object.hasOwn(ANIME_HATS, word)) {
+    if (rest.head !== 'anime') throw new Error(`headgear: '${word}' needs head: 'anime'`);
+    return { ...rest, animeHat: word };
+  }
   if (Object.hasOwn(ANIME_FRAMES, word)) {
     if (rest.head !== 'anime') throw new Error(`headgear: '${word}' needs head: 'anime'`);
     return { ...rest, animeEyewear: word, palette: { EyeFrame: ANIME_FRAMES[word].colour, EyeTrim: '#b48b56', ...rest.palette } };

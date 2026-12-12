@@ -47,6 +47,7 @@
  */
 import { ARRANGEMENTS } from './anime-arrangements.js';
 import { validateSpine } from './hair-spine.js';
+import { ANIME_HATS } from '../headgear/anime-hats.js';
 import { animeEyewear } from '../headgear/anime-eyewear.js';
 import { earMesh } from './head-ear.js';
 import { compileLayered, pinFrame } from './station-loft.js';
@@ -1080,7 +1081,7 @@ function animeEar(studio, register, pivot, pitch, refined) {
   const ids = Object.keys(e.points), at = Object.fromEntries(ids.map((id, i) => [id, i]));
   return { points: ids.map((id) => back(e.points[id])), faces: e.faces.map((f) => f.map((id) => at[id])), groups: e.groups };
 }
-export function animeHead({ preset = 'female', face = {}, hair, eyewear, expression = 'neutral', register = 'round', scale = 1, skin, hairColor, palette = {}, hairFit = true, sculpt, only = null, body = null, paint = false, nose = null, drawing = null, grade = null } = {}) {
+export function animeHead({ preset = 'female', face = {}, hair, hat, eyewear, expression = 'neutral', register = 'round', scale = 1, skin, hairColor, palette = {}, hairFit = true, sculpt, only = null, body = null, paint = false, nose = null, drawing = null, grade = null } = {}) {
   if (!ANIME_PRESETS.includes(preset)) throw new Error(`anime head: unknown design base '${preset}' (have ${ANIME_PRESETS.join(', ')})`);
   if (!(Number.isFinite(scale) && scale > 0)) throw new Error('anime head: scale must be positive');
   const bald = hair === 'none';
@@ -1100,7 +1101,7 @@ export function animeHead({ preset = 'female', face = {}, hair, eyewear, express
   const HAIR_FORM = bald ? null : animeHairForm(H);
   // (the PLAY grade, figure-grades.js: the coarse sampling, the game lenses and the play hair, whatever the register)
   const PLAY = grade === 'play', COARSE = register === 'lowpoly' || PLAY;
-  const model = buildAnime(recipe, { coarse: COARSE, weld: true, fitHair: hairFit, forms: !(H.strands > 0), ...(SCULPT ? { sculpt: recipe.sculpt, ...(COARSE ? { budget: 'game' } : {}) } : {}), ...(PLAY ? { grade: 'play' } : {}), ...(HAIR_FORM ? { hairForm: HAIR_FORM } : {}), ...(body && HAIR_FORM ? { body: { registration: REG, rings: body } } : {}), sideburnPatch: true, ...(paint ? { paint: typeof paint === 'object' ? paint : {} } : {}), ...(nose ? { nose } : {}), ...(drawing ? { drawing } : {}) });
+  const model = buildAnime(recipe, { hat, coarse: COARSE, weld: true, fitHair: hairFit, forms: !(H.strands > 0), ...(SCULPT ? { sculpt: recipe.sculpt, ...(COARSE ? { budget: 'game' } : {}) } : {}), ...(PLAY ? { grade: 'play' } : {}), ...(HAIR_FORM ? { hairForm: HAIR_FORM } : {}), ...(body && HAIR_FORM ? { body: { registration: REG, rings: body } } : {}), sideburnPatch: true, ...(paint ? { paint: typeof paint === 'object' ? paint : {} } : {}), ...(nose ? { nose } : {}), ...(drawing ? { drawing } : {}) });
 
   // registration: the studio's pitched head → hero metres, by the fitted heads' numbers for this pole
   const skinFlat = model.parts.skin, faceEnd = model.ears.start;
@@ -1211,6 +1212,11 @@ export function animeHead({ preset = 'female', face = {}, hair, eyewear, express
   // the painted face has no white, mouth or slab to measure: its features are where its slab twin's are (the same build
   // with the slabs, bald and at scale 1), so its eye, mouth and brow landmarks and its feature measures are the twin's
   const twin = paint && !only ? animeHead({ preset, face, hair: 'none', expression, register, sculpt, hairFit: false, ...(nose ? { nose } : {}) }) : null;
+  if (model.hat && !only) {
+    palette = { Hat: ANIME_HATS[hat].colour, HatTrim: ANIME_HATS[hat].trim, HatSeam: ANIME_HATS[hat].trim, HatBadge: '#ffce78', ...palette };
+    for (const [name, m] of Object.entries(model.hat))
+      meshes[name] = outward(orientConsistently({ ...m, points: m.points.map(toM) }));
+  }
   if (eyewear && !only) {
     // Frame anchors come from the unposed eyes, even during a blink.
     const rest = twin && EXPRESSION_KEYS.every(k => !E[k]) ? twin
