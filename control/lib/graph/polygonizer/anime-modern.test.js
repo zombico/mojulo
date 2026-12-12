@@ -83,12 +83,13 @@ describe('modern-anime', () => {
   for (const [cast, previous, leaf] of [['female', 'petal', 'leaf'], ['male', 'hooded', 'leaf-hooded']]) {
     it(cast + ' keeps the inner lid and centre but opens the outer third', () => {
       const h = character(cast), eff = animeHeroEffective(h);
-      expect(eff.sculpt.fissureShape).toBe(leaf);
+      const wall = cast === 'female' ? 'leaf-wall' : 'hooded-wall';
+      expect(eff.sculpt.fissureShape).toBe(wall);
       const aperture = (fissureShape) => {
         const a = animeHead({ ...eff, preset: heroHeadPole(h), hair: 'none', paint: true, sculpt: { ...eff.sculpt, fissureShape } });
         return a.parts.face.paint.layers.find((l) => l.kind === 'sclera').tris;
       };
-      const before = aperture(previous), after = aperture(leaf);
+      const before = aperture(previous), after = aperture(leaf), current = aperture(wall);
       const height = (tris, side, fraction) => {
         const xs = tris.filter((_, i) => i % 2 === 0);
         const middle = (Math.min(...xs) + Math.max(...xs)) / 2;
@@ -104,6 +105,11 @@ describe('modern-anime', () => {
         return Math.max(...ys) - Math.min(...ys);
       };
       for (const side of [-1, 1]) {
+        // The new shoulder keeps the opening tall far beyond the iris.
+        for (const at of [0.2, 0.5]) {
+          expect(height(current, side, at) / height(after, side, at)).toBeCloseTo(1, 1);
+        }
+        expect(height(current, side, 0.95)).toBeGreaterThan(1.35 * height(after, side, 0.95));
         for (const at of [0.2, 0.5, 0.83]) {
           const ratio = height(after, side, at) / height(before, side, at);
           if (at === 0.83) { expect(ratio).toBeGreaterThan(1.16); expect(ratio).toBeLessThan(1.25); }

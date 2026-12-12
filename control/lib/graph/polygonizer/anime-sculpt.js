@@ -33,6 +33,8 @@ const H_STUDIO = 2.2;   // the studio head's height in construction units (crown
 export const FISSURE_SHAPES = Object.freeze({
   // Leaf openings carry more height toward the temple, mostly below the iris.
   // Keep the earlier petal and hooded curves available for stored casts.
+  'leaf-wall': Object.freeze({ upper: { m: 2.25, p: 0.68, k: 0.22, wall: 0.95, shoulder: 0.86 }, lower: { m: 2.35, p: 0.73, k: -0.12, outer: 0.35 } }),
+  'hooded-wall': Object.freeze({ upper: { m: 2.85, p: 0.96, k: 0.16, wall: 0.95, shoulder: 0.93 }, lower: { m: 2.3, p: 0.85, k: -0.16, outer: 0.3 } }),
   leaf: Object.freeze({ upper: { m: 2.25, p: 0.68, k: 0.22, outer: 0.50 }, lower: { m: 2.35, p: 0.73, k: -0.12, outer: 2.13 } }),
   'leaf-hooded': Object.freeze({ upper: { m: 2.85, p: 0.96, k: 0.16, outer: 0.43 }, lower: { m: 2.3, p: 0.85, k: -0.16, outer: 1.9 } }),
   petal: Object.freeze({ upper: { m: 2.25, p: 0.68, k: 0.22 }, lower: { m: 2.35, p: 0.73, k: -0.12 } }),
@@ -182,6 +184,7 @@ export function sculptBuild(pole, resolved) {
   if (R.noseLine > 0 && R.noseShape !== 'pyramid') out.noseLine = { ...B.noseLine, top: r6(B.noseLine.top * R.noseLine), ...(R.noseWeight !== 1 ? { width: r6(B.noseLine.width * R.noseWeight) } : {}) }; else delete out.noseLine;
   const shape = FISSURE_SHAPES[R.fissureShape ?? B.fissureShape]; delete out.fissureShape;
   out.fissure = { ...B.fissure, ...structuredClone(shape), h: r6((B.fissure.h ?? 1) * R.fissureHeight) };
+  if (shape?.upper?.wall) out.lidTailTaper = 1.45;
   out.lidWeight = r6(B.lidWeight * R.lidWeight); out.lidTail = r6(B.lidTail * R.lidTail); out.lidTailAngle = r6(B.lidTailAngle + R.lidAngle); out.lidFlick = r6(B.lidFlick + R.lidFlick);
   out.lidCover = r6(Math.min(0.6, B.lidCover * R.lidCover)); out.irisSpan = r6(B.irisSpan * R.irisSize); out.irisOval = r6(B.irisOval * R.irisOval); out.pupil = r6(B.pupil * R.pupil);
   if (R.catchlight > 0) out.catchlight = { ...B.catchlight, r: r6(B.catchlight.r * R.catchlight) }; else delete out.catchlight;

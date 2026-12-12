@@ -531,7 +531,17 @@ export function buildAnime(r, options = {}) {
     // lidShut.sag, can still leave a thin one above it)
     const lean = S.lidLean ?? 0.15, dl = dmath.hypot(lean, 1), D = [side * lean / dl, 1 / dl];
     const TUCK = S.scleraShut !== undefined ? (() => { const q = clamp((e.blink - 0.7) / 0.3); return 0.08 + 0.17 * q * q * (3 - 2 * q); })() : null;
-    const rows = 1, G = Lp.map((L, i) => Array.from({ length: rows + 1 }, (_, r) => { const k = TUCK !== null ? (r / rows * (1 + TUCK) - TUCK) * Tk[i] : (r / rows * 1.08 - 0.08) * Tk[i], p = surface(L[0] + D[0] * k / WK, L[1] + D[1] * k); p[2] -= S.lidPush ?? 0.014; return p; }));
+    // A walled lid takes its wing from the high shoulder. The bottom
+    // edge climbs from the canthus to meet it as the stroke tapers.
+    const wall = S.fissure?.upper?.wall;
+    const rise = wall ? EYE.bUp * EYE.Yup(wall) * blink : 0;
+    const rows = 1, G = Lp.map((L, i) => Array.from({ length: rows + 1 }, (_, r) => {
+      const k = TUCK !== null ? (r / rows * (1 + TUCK) - TUCK) * Tk[i] : (r / rows * 1.08 - 0.08) * Tk[i];
+      const lift = rise && i >= NB ? rise * (r ? 1 : dmath.pow((i - NB) / NT, 0.32)) : 0;
+      const p = surface(L[0] + D[0] * k / WK, L[1] + D[1] * k + lift);
+      p[2] -= S.lidPush ?? 0.014;
+      return p;
+    }));
     for (let i = 0; i < Lp.length - 1; i++) for (let r = 0; r < rows; r++) quad('lid', G[i][r], G[i + 1][r], G[i + 1][r + 1], G[i][r + 1]);
   }
   // the brow as a block: its bottom `gap` of the opening above the lid's top, the inner end down `angle`°, `thick` of the
@@ -1037,7 +1047,14 @@ function eyeShapeOf(S, f, L = null) {
   const F = S.fissure || {}, a = 0.285 * f.eyeWidth, bUp = 0.155 * f.eyeHeight * (F.h ?? 1), bDn = 0.108 * f.eyeHeight * (F.h ?? 1) * (F.hDn ?? 1);
   // Positive lat always points to the temple. Delay the fall of the
   // outer lids while preserving the centre, its tangent and both corners.
-  const shape = ({ m = 2, p = 0.5, k = 0, outer = 0 } = {}) => (lat) => {
+  const shape = ({ m = 2, p = 0.5, k = 0, outer = 0, wall, shoulder } = {}) => (lat) => {
+    // After the peak, ease to a high shoulder, then turn down to the
+    // canthus. The wall stays single-valued for the radial iris clip.
+    if (wall && lat > k) {
+      if (lat >= wall) return shoulder * (1 - lat) / (1 - wall);
+      const t = (lat - k) / (wall - k);
+      return 1 - (1 - shoulder) * t * t;
+    }
     const x = lat >= k ? (lat - k) / (1 - k) : (lat - k) / (1 + k);
     const y = dmath.pow(Math.max(0, 1 - dmath.pow(Math.min(1, Math.abs(x)), m)), p);
     return outer && lat > 0 ? y + outer * lat * lat * (1 - lat) : y;
