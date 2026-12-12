@@ -77,6 +77,7 @@ import { flowOf, flowLaws, FLOW_LOD } from './flow.js';
 import { industryTemplates, industrialPlan, INDUSTRY_FAR, PYLON, INDUSTRY_FINISHES, finishOf } from './industry.js';
 import { INDUSTRY_SEGMENTS, CIVIC_SEGMENTS } from './segments.js';
 import { sixesOf, crowdOf, CROWDS, SIX, SIX_WALK } from './crowd.js';
+import { highwayDetail } from './highway-detail.js';
 import { highwayGuides } from './highway-guides.js';
 import { HIGHWAY, deckAt, RAMP, returnsAt } from './highways.js';
 import { WATERFRONT, WATERFRONT_PAINT, frameOf, waterfrontTemplates, shoreAt } from './waterfront.js';
@@ -2261,11 +2262,15 @@ export function assembleGeocityScene(m, ctx = {}) {
         const lane = HIGHWAY.lane, inner = HIGHWAY.median / 2 + HIGHWAY.shoulder, rot = ax ? 0 : Math.PI / 2;
         for (let u = h.lo + 2; u + 10 <= h.hi; u += 12) for (const sg of [-1, 1]) {
           if (clear.some(c => u + 10 > c.lo && u < c.hi)) continue;
-          const zz = Math.max(deckAt(h, u), deckAt(h, u + 10)) + 0.04;
-          for (let k = 1; k < h.lanes; k++) { const [x, y] = P(u, sg * (inner + k * lane)); stamp('dash', [x, y, zz], rot); }
+          const zz = deckAt(h, u) + 0.04;
+          const slope = len => {
+            const grade = (deckAt(h, u + len) - deckAt(h, u)) / len;
+            return ax ? [grade, 0] : [0, grade];
+          };
+          for (let k = 1; k < h.lanes; k++) { const [x, y] = P(u, sg * (inner + k * lane)); stamp('dash', [x, y, zz], rot, null, slope(3)); }
           for (const o of [inner - 0.15, inner + h.lanes * lane + 0.15]) {
             if (o > inner && merges.some(m => m.side === sg && u + 10 > m.lo && u < m.hi)) continue;
-            const [x, y] = P(u, sg * o); stamp('line', [x, y, zz], rot);
+            const [x, y] = P(u, sg * o); stamp('line', [x, y, zz], rot, null, slope(10));
           }
         }
         for (let u = h.lo + 20; u <= h.hi - 10; u += 48) { if (clear.some(c => u >= c.lo && u <= c.hi)) continue; const [x, y] = P(u, 0); for (const f of ax ? ['n', 's'] : ['e', 'w']) stamp(`lamp:${f}`, [x, y, deckAt(h, u) + 0.85], 0); }
@@ -2280,8 +2285,21 @@ export function assembleGeocityScene(m, ctx = {}) {
           const ua = r.u0 + ((r.u1 - r.u0) * k) / n, ub = r.u0 + ((r.u1 - r.u0) * (k + 1)) / n, [a, b, c, e] = [Pr(ua, -hw2), Pr(ub, -hw2), Pr(ub, hw2), Pr(ua, hw2)];
           put([[a[0], a[1], zr(ua)], [b[0], b[1], zr(ub)], [c[0], c[1], zr(ub)], [e[0], e[1], zr(ua)]], 'geocity:ramp', col.road);
           for (const [p, q, nn] of [[a, b, neg], [e, c, across]]) put([[p[0], p[1], zr(ua) - 0.9], [q[0], q[1], zr(ub) - 0.9], [q[0], q[1], zr(ub)], [p[0], p[1], zr(ua)]], 'geocity:highway-side', conc, nn);
-          const [o0, o1] = outer > 0 ? [hw2 - 0.4, hw2] : [-hw2, -hw2 + 0.4], [ba, bb, bc, be] = [Pr(ua, o0), Pr(ub, o0), Pr(ub, o1), Pr(ua, o1)];
-          put([[ba[0], ba[1], zr(ua) + 0.85], [bb[0], bb[1], zr(ub) + 0.85], [bc[0], bc[1], zr(ub) + 0.85], [be[0], be[1], zr(ua) + 0.85]], 'geocity:barrier', barrier);
+          // A solid parapet on each exposed edge. Its inner end is behind
+          // the split marker, leaving the apron open all the way to the nose.
+          for (const side of r.slip ? [-1, 1] : [Math.sign(outer)]) {
+            const edge = side * hw2, inner = side * (hw2 - 0.4);
+            const point = (u, o, z) => [...Pr(u, o), zr(u) + z];
+            put([point(ua, inner, .85), point(ub, inner, .85), point(ub, edge, .85), point(ua, edge, .85)], 'geocity:barrier', barrier);
+            for (const u of [ua, ub]) if ((u === ua && k === 0) || (u === ub && k === n - 1)) {
+              const end = Math.sign(r.u1-r.u0) * (u === ua ? -1 : 1);
+              put([point(u, inner, 0), point(u, edge, 0), point(u, edge, .85), point(u, inner, .85)], 'geocity:barrier', barrier, ax ? [end,0,0] : [0,end,0]);
+            }
+            for (const o of [inner, edge]) {
+              const normal = (o === edge ? side : -side) > 0 ? across : neg;
+              put([point(ua, o, 0), point(ub, o, 0), point(ub, o, .85), point(ua, o, .85)], 'geocity:barrier', barrier, normal);
+            }
+          }
         }
         for (let u = r.u0 + Math.sign(r.u1 - r.u0) * 12; Math.sign(r.u1 - r.u0) * (r.u1 - u) > 0; u += Math.sign(r.u1 - r.u0) * 24) {
           const [x, y] = Pr(u, 0), zb = S(x, y), zt = zr(u) - 0.9;
@@ -3117,7 +3135,7 @@ export function assembleGeocityScene(m, ctx = {}) {
       ...(key === 'sign' ? named?.named ?? [] : [])];
   });
   if (E?.evoke !== 'skyline') {
-    if (d.spec.ramps === 'diamond') repeats.push(...highwayGuides(d, seed, NEAR, kit));
+    if (d.spec.ramps === 'diamond') repeats.push(...highwayGuides(d, seed, NEAR, kit), ...highwayDetail(d, NEAR, kit));
     // (the shops' insides, each a template stamped at its doors, within its own ring)
     for (const [key, { template, transforms }] of [...cityStores].sort(([a], [b]) => a.localeCompare(b))) repeats.push({ group: `geocity:store-${key}`, template, transforms, near: ENTER.near, occlude: false, compact: true });
     // (its vehicles: each model's paint and trim and its roof's extras, cars.js; its machines the shelf's assembly)

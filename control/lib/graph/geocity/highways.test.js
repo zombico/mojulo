@@ -5,6 +5,7 @@ import { describe, it, expect } from 'vitest';
 import { designGeocity } from './design.js';
 import { readGeocity } from './metro.js';
 import { diamondsOf, nextExit, highwaysOf, highwayLaws, deckAt, deckWidth, HIGHWAY, corridorHalf } from './highways.js';
+import { highwayDetail } from './highway-detail.js';
 import { assembleGeocityScene } from './scene.js';
 
 const d = designGeocity({ evoke: 'neighbourhood' }, { seed: 2 }), H = d.highways;
@@ -159,11 +160,30 @@ describe('highway wayfinding', () => {
   it('keeps left and right traffic on the correct side on both axes', () => {
     for (const traffic of ['left', 'right']) {
       const D = designGeocity({ evoke: 'neighbourhood', ramps: 'diamond' }, { seed: 2 });
-      const { ramps } = diamondsOf({ ...D, grammar: { ...D.grammar, traffic } });
+      const city = { ...D, grammar: { ...D.grammar, traffic } };
+      const { ramps } = diamondsOf(city);
+      const detail = highwayDetail({ ...city, ramps }, 320, {});
+      const count = key => detail.find(g => g.group === 'geocity:' + key)?.transforms.length ?? 0;
+      expect(count('merge-yield')).toBe(ramps.filter(r => r.kind === 'on').length);
+      expect(count('split-marker')).toBe(ramps.filter(r => r.kind === 'off').length);
       expect(new Set(ramps.map(r => r.axis))).toEqual(new Set(['x', 'y']));
       for (const r of ramps) {
         const dir = Math.sign(r.u1 - r.u0) * (r.kind === 'on' ? -1 : 1);
         expect(r.side).toBe(dir * (traffic === 'right' ? 1 : -1) * (r.axis === 'x' ? -1 : 1));
+        const paint = detail.find(g => g.group === 'geocity:ramp-paint-' + r.id);
+        const { pos, rotZ } = paint.transforms[0];
+        const forward = r.axis === 'x' ? -Math.sin(rotZ) : Math.cos(rotZ);
+        expect(forward).toBeCloseTo(dir);
+        for (const [,y,z] of paint.template.flatMap(f => f.corners)) {
+          const t = y * forward / (r.u1 - r.u0);
+          expect(t).toBeGreaterThanOrEqual(-1e-6);
+          expect(t).toBeLessThanOrEqual(1.000001);
+          expect(pos[2] + z).toBeCloseTo(r.z0 + t * (r.z1 - r.z0) + .035, 4);
+        }
+        const h = city.highways.find(x => x.id === r.highway);
+        const apron = detail.find(g => g.group === 'geocity:apron-paint-' + r.id);
+        for (const [,y,z] of apron.template.flatMap(f => f.corners))
+          expect(r.z0 + z).toBeCloseTo(deckAt(h, r.u0 + y * forward) + .04, 4);
         if (r.kind === 'on') {
           const exit = ramps.find(x => x.id === r.exit);
           expect(exit.kind).toBe('off');

@@ -1,5 +1,6 @@
 // Local +Y is travel and +X the driver's right. Letters share the street
 // blades' outlines and names, including numeric grids.
+import { streetBevel } from '../city/street-finish.js';
 import { streetGridNames, signInk } from '../city/street-signs.js';
 import { deckAt, highwayDirection, returnsAt, RAMP } from './highways.js';
 
@@ -10,8 +11,13 @@ function board(header, label, arrow, post, warning, turnBack) {
   const ink = (s, width, z, cap, x, color) => {
     for (const tri of signInk(s, width, cap, z, cap)) face(tri.map(([u,v]) => [u+x,v]), color, -0.06);
   };
-  rect(post - 0.1, 0, 0.2, 6.7, steel, 0.08);
-  rect(Math.min(0, post), 6.35, Math.abs(post), 0.2, steel, 0.08);
+  // A cantilever with a bolted foot and rails on the back of the panel.
+  const member = (center, size, fill = steel) => faces.push(...streetBevel(center, size, .025, fill, { segments: 1 }));
+  member([post,.31,3.52], [.24,.27,7.04]);
+  member([post,.31,.26], [.45,.48,.52], '#646f75');
+  member([0,.085,6.225], [6.8,.15,2.45], '#58676c');
+  for (const z of [5.52,6.94]) member([Math.sign(post)*.3,.24,z], [6.84,.14,.16]);
+  if (turnBack) member([-1.075,.085,7.84], [4.65,.15,.9], '#58676c');
   rect(-3.4, 5, 6.8, 2.45, white, 0);
   rect(-3.33, 5.07, 6.66, 2.31, green, -0.025);
   rect(-3.17, 6.48, 4.92, 0.76, warning ? yellow : green, -0.04);

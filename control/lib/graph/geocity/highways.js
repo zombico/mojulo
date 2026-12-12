@@ -276,7 +276,7 @@ export function diamondsOf(d, { dock = false } = {}) {
         const kerb = c.at + away * c.road / 2;
         if (extra && ramps.some(r => r.highway === h.id && r.side === sg && r.crossing === c.id && r.kind === role)) continue;
         // Extend the level slip past a local street when the descent would block it.
-        for (let lead = DIAMOND.lead; lead <= DIAMOND.maxLead; lead += 12) {
+        for (let lead = DIAMOND.lead; lead <= DIAMOND.maxLead; lead += 4) {
           const foot = kerb + away * lead;
           const [xf, yf] = P(foot, sg * off), zg = ground(xf, yf);
           let len = Math.max(40, (deckAt(h, foot + away * 40) - zg) / RAMP.grade);
