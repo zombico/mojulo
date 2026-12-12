@@ -3,6 +3,7 @@
 // frame, before headScale and the whole-animal scale.
 import { speciesParams } from '../species.js';
 import { buildFauna } from '../build.js';
+import { shapeMouth } from './mouth.js';
 
 const profiles = {
   wolf: { chin: .012, cheek: 1.14, dome: 1.12, stop: 1.18, bridge: 0.89, eye: [2.79, 2.44], radius: .022, gaze: 18, aperture: [.55, .42],
@@ -85,6 +86,7 @@ export function sculptedPlan(id, colors) {
     volume('leather', 'NosePad', 0, tip, h, w, .61 * w, .76 * w, true);
     volume('naris', 'Nostrils', w * .49, tip + w * .60, h, .19 * w, .16 * w, w * .11);
   }
+  shapeMouth(head, id);
   // seatOrbit expanded the old include. Give the edited head a fresh cache key.
   plan.heads[0] = { ...plan.heads[0] };
   return plan;
