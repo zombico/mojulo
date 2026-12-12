@@ -10,6 +10,7 @@
  * assembleBoxCityScene), which sizes a balcony, an awning and a mansard in those units. `fidelity: 'massing'` draws
  * each lot as a plain mass in its skin's colour instead: the plan judged as a plan.
  */
+import { closeShops } from '../street-detail.js';
 import { designCity } from './design.js';
 import { CITY_KEYS, WORLD_CHANNELS } from './card.js';
 import { skinLot } from './facades.js';
@@ -282,7 +283,9 @@ function assembleIn(d, G, W, D, { paint, spec, lit, own, ox, oy, crop, eyePlan =
     // a world drawing creases (ctx.creases) tags its trees organic, so the crease pass leaves them alone
     for (const b of plants.boxes) grown.push(...seasonFaces(plantBoxToFaces(b, { light: LIT, organic: !!ctx.creases }), { ...leaves, deciduous: leaves.season === 'autumn' }));
     const laid = ground.map(toUnits);
-    scene = assembleBoxCityScene({ boxes: built, faces: [...laid, ...grown], cameras, viewBox: { width: 1280, height: 720 }, title: sheetTitle, light: LIT });
+    // Selection in the board's metres, before the segment's origin is subtracted.
+    const shops = d.plan.streetDetail ? closeShops(built, d.plan.streetDetail, { seed: d.plan.seed, units: U, entries: d.entries }) : null;
+    scene = assembleBoxCityScene({ boxes: built, shops, faces: [...laid, ...grown], cameras, viewBox: { width: 1280, height: 720 }, title: sheetTitle, light: LIT });
     // the ground first: the World lifts a face stacked on another of its plane over it (face-mesh decollideFaces), so a
     // landmark's plinth (laid on the ground at z 0, ahead of it) would otherwise lift the whole ground over the streets
     const first = new Set(laid);

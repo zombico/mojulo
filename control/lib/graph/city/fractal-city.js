@@ -76,6 +76,7 @@
 
 import { assembleBoxCityScene, emitPreserve3dScene } from '../scene/scene-css3d.js';
 import { makeLight, scaleHex, FLAT_LIGHT, withBands, resolveToon } from '../polygonizer/vexar.js';
+import { closeShops, readStreetDetail } from './street-detail.js';
 import { makeRowhouseFacade, faceFrame } from '../architecture/building-facade.js';
 import { buildSignals } from '../scene/channels/traffic-model.js';
 import { straightPath, sinePath, chainPaths, roadRibbons, groundStreet, offsetPath } from './roads.js';
@@ -4227,8 +4228,11 @@ function assembleFractalCitySceneIn(opts = {}) {
       furniture = { groups: [], skipped: [], disabled: 'position-dependent lighting (night/day/moonlight/groundShadows) — furniture stays expanded' };
     }
   }
+  // Assembly-only adapter for an existing street shot: no change to the legacy plan, dice, or collision boxes.
+  const detail = readStreetDetail(opts.streetDetail);
+  const shops = detail && !plan.stats.fidelity ? closeShops(boxes, detail, { seed: opts.seed, scale: opts.baseScale > 0 && Number.isFinite(opts.baseScale) ? opts.baseScale : 1 }) : null;
   const scene = assembleBoxCityScene({
-    boxes, grounds, ribbons, faces,
+    boxes, grounds, ribbons, faces, shops,
     sources,
     diffusion: unshaded ? {} : (opts.diffusion || (night ? NIGHT_DIFFUSION : day ? DAY_DIFFUSION : {})),
     moonlight: unshaded ? undefined : (opts.moonlight ?? (night ? true : undefined)),  // cool directional moonlight on rooftops / moon-facing walls
