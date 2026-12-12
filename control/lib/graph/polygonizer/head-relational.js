@@ -778,7 +778,9 @@ export function coreVajras(P, rel = RELATIONS) {
   // of it (with nothing there the skin fell back to the bone between the lip's body and the chin's mass: a hollow
   // ~9 mm behind the lip where a face has 4–6, the lip a shelf over it)
   {
-    const mz = (P.li.z + P.pg.z) / 2 - 0.004 + MENTOLABIAL.up, my = P.pg.y - 0.03 + MENTOLABIAL.pad, side = (sg) => ({ x: sg * 0.06, y: my - 0.014, z: mz + 0.004 });
+    // Laws 29: spread the pad and recess its centre slightly so the lip rolls over it without a carved seam.
+    const support = R.lowerLipSupport ? 1 : 0;
+    const mz = (P.li.z + P.pg.z) / 2 - 0.004 + MENTOLABIAL.up, my = P.pg.y - 0.03 + MENTOLABIAL.pad - 0.008 * support, side = (sg) => ({ x: sg * (0.06 + 0.012 * support), y: my - 0.014 + 0.004 * support, z: mz + 0.004 });
     v('mentalis', side(-1), { x: 0, y: my, z: mz }, side(1), [0.02, 0.03, 0.02], 'lipBody', [J, J, J]);
   }
   // THE NOSE — nasion → rhinion → tip
@@ -869,7 +871,7 @@ export function coreVajras(P, rel = RELATIONS) {
   }
   // (the line parts the lips as far forward as their fullness carries them, and as deep)
   cut('lipLine', at(P.chL, { y: 0.002 }), { ...P.sto, y: P.ls.y - 0.001 + (F - 1) * 0.022 }, at(P.chR, { y: 0.002 }), [0.003, 0.005 * F, 0.003], [['cornerL'], ['lipLineC'], ['cornerR']]);
-  // the mentolabial fold: a soft hollow curving with the lower lip (each side its end under the lip's fullest, a bead
+  // Through laws 28, the mentolabial fold: a soft hollow curving with the lower lip (each side its end under the lip's fullest, a bead
   // out from the centre, the centre lowest: a shallow U). A broad tube set forward, so only a shallow sliver of it cuts,
   // its edge blended over ~3 mm, its ends thinning away into the face (a thin tube cut as sharp as the lip line read as
   // a chevron scored into the skin)
@@ -877,7 +879,7 @@ export function coreVajras(P, rel = RELATIONS) {
   for (const s of ['L', 'R']) {
     const sg = Math.sign(P[`loMid${s}`].x), end = at(P[`loMid${s}`], { x: sg * 0.026, y: -0.026, z: -0.036 });
     const FO = ['foldOpen'];
-    cut(`mentolabial${s}`, end, { x: sg * 0.03, y: (end.y + mlC.y) / 2 + 0.01, z: mlC.z + 0.25 * (end.z - mlC.z) }, mlC, [0.005, 0.011, 0.015].map((r) => r * MENTOLABIAL.carve), [FO, FO, FO], 0.022);
+    if (!R.lowerLipSupport) cut(`mentolabial${s}`, end, { x: sg * 0.03, y: (end.y + mlC.y) / 2 + 0.01, z: mlC.z + 0.25 * (end.z - mlC.z) }, mlC, [0.005, 0.011, 0.015].map((r) => r * MENTOLABIAL.carve), [FO, FO, FO], 0.022);
   }
   // THE TEETH — the upper dental arch, anchored at the incisal point: each side seven crowns on a curved arch (the
   // central and lateral incisors, the canine, two premolars, two molars: `DENTITION`, placed out from the midline and

@@ -111,3 +111,15 @@ describe('realistic laws 27, female frontal plane', () => {
     }
   });
 });
+
+describe('realistic laws 29, lower lip support', () => {
+  for (const sex of ['female', 'male']) it(`softens the ${sex} fold while retaining lip projection`, () => {
+    const build = (lowerLipSupport) => relationalHead({ sex, relations: { facialPlanes: 1, facialContours: 1, lowerLipSupport } });
+    const old = build(0), next = build(1);
+    const fold = front(next, 'li', 0, -0.055);
+    expect(fold).toBeGreaterThan(front(old, 'li', 0, -0.055) + 0.005 * HEAD_V);
+    expect(fold).toBeLessThan(front(next, 'li', 0, 0));
+    expect(next.points.li).toEqual(old.points.li);
+    expect(next.points.pg).toEqual(old.points.pg);
+  });
+});

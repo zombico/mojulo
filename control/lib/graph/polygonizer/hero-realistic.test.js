@@ -189,7 +189,7 @@ describe('the realistic hero at the door', () => {
     expect(realisticFaceOf(heroRecord({ ...spec, face: { ...spec.face, seed: 5 } })).tune).toEqual(HEAD_BASE.male.tune);
     // (under laws 22 the fit is solved over the relations the laws lay on the face's, the head it is drawn as: a stamp
     // printed for its bare relations, as laws 21 solved them, is not its own)
-    const laid = (rel) => ({ ...evenFace(raisedEar(rel, 'male'), 'male'), squeeze: 1, periorbital: 1, facialPlanes: 1, orbitalWrap: 1, facialContours: 1 });
+    const laid = (rel) => ({ ...evenFace(raisedEar(rel, 'male'), 'male'), squeeze: 1, periorbital: 1, facialPlanes: 1, orbitalWrap: 1, facialContours: 1, lowerLipSupport: 1 });
     const print = (rel) => createHash('sha256').update(JSON.stringify(rel)).digest('hex').slice(0, 16);
     expect(spec.face.fit.of).toBe(print(laid(pole.relations)));
     const old = { ...spec.face, fit: { ...spec.face.fit, of: print(pole.relations) } };
@@ -220,7 +220,7 @@ describe('the realistic hero at the door', () => {
     // (a hero with no face carries only its raised ear, realistic laws 10, its even face, laws 14, its squint's squeeze,
     // laws 15, relational-face-rig.js SQUINT_SQUEEZE, its lateral periorbital fill, laws 16, the blends of laws 24 and the eyelids and contours of laws 25–26, so
     // whatever rebuilds its head rebuilds them)
-    expect(a.headFit.relations).toBeTruthy(); expect(plain.headFit.relations).toEqual({ ...evenFace(raisedEar(null, 'male'), 'male'), squeeze: 1, periorbital: 1, facialPlanes: 1, orbitalWrap: 1, facialContours: 1 });
+    expect(a.headFit.relations).toBeTruthy(); expect(plain.headFit.relations).toEqual({ ...evenFace(raisedEar(null, 'male'), 'male'), squeeze: 1, periorbital: 1, facialPlanes: 1, orbitalWrap: 1, facialContours: 1, lowerLipSupport: 1 });
     // (the ancestry's deep tone, unless the hero's skin or palette names one)
     expect(a.dermis.tone).toBeGreaterThanOrEqual(6); expect(a.dermis.undertone).toBeTruthy();
     expect(at({ seed: 1, ethnicity: 'african' }, { skin: { tone: 2 } }).dermis.tone).toBe(2);
@@ -257,4 +257,11 @@ describe('the man\'s hips (realistic laws 9)', async () => {
     const her = read({ cast: 'female', physique: { from: 'athletic', laws: 19 } }), herBefore = read({ cast: 'female', physique: { from: 'athletic', laws: 8 } });
     expect(her.hipX).toBe(herBefore.hipX); expect(her.core).toEqual(herBefore.core);
   }, 120_000);
+});
+
+it('face caches separate the mouth span rule from earlier rolls', () => {
+  const roll = (laws) => realisticFaceOf(heroRecord({ form: 'realistic', cast: 'female', face: { seed: 4, ethnicity: 'african' }, physique: { laws } })).relations.mouthWidth;
+  const old = roll(27);
+  expect(roll(28)).toBeLessThan(old);
+  expect(roll(27)).toBe(old);
 });
