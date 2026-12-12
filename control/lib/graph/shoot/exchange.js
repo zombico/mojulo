@@ -18,6 +18,7 @@ export function planExchange(spec, worldSeed = 0) {
     heading = 90,
     departure,
     headgear,
+    looseProp,
     seed = worldSeed,
     treatment = 'espionage',
     duration = 2.8,
@@ -29,6 +30,7 @@ export function planExchange(spec, worldSeed = 0) {
     cast.length !== 2 ||
     ![...cast, prop, ...(headgear !== undefined ? [headgear] : [])].every((x) => typeof x === 'string' && x.trim()) ||
     new Set([...cast, prop, headgear]).size !== 4 ||
+    (looseProp !== undefined && (typeof looseProp !== 'string' || !looseProp.trim() || headgear !== undefined || [...cast, prop].includes(looseProp))) ||
     !validPoint(centre) ||
     !Number.isFinite(heading) ||
     !Number.isInteger(seed) ||
@@ -43,11 +45,11 @@ export function planExchange(spec, worldSeed = 0) {
     departure.length !== 2 ||
     !departure.every(validPoint) ||
     Object.keys(spec).some(
-      (k) => !['cast', 'prop', 'centre', 'heading', 'departure', 'headgear', 'seed', 'treatment', 'duration', 'approach', 'propWidth'].includes(k),
+      (k) => !['cast', 'prop', 'centre', 'heading', 'departure', 'headgear', 'looseProp', 'seed', 'treatment', 'duration', 'approach', 'propWidth'].includes(k),
     )
   )
     throw Error(
-      'exchange needs two distinct cast ids, prop, centre, two departure points, optional headgear, heading, integer seed, treatment (espionage, suspense, impact), propWidth 0.04–1, approach 1–4 and duration 2.6–6',
+      'exchange needs two distinct cast ids, prop, centre, two departure points, optional headgear or looseProp, heading, integer seed, treatment (espionage, suspense, impact), propWidth 0.04–1, approach 1–4 and duration 2.6–6',
     );
   const [giver, taker] = cast;
   const [arc, slide, pause, ...weights] = cards[treatment];
@@ -133,6 +135,71 @@ export function planExchange(spec, worldSeed = 0) {
   else lens(1.68 * scale, -0.32 * scale, 0.24 * scale, cast, 0.26 * scale);
   wait(insert);
   mark('contact');
+  if (looseProp) {
+    // The collision interrupts the first pickup. Keep the two objects legible on opposite
+    // sides of the crossing, then let the actors choose independently.
+    lens(2.32, 0.33, 1.15, cast, 0.83);
+    act(
+      travel(giver, pt(0.17, 0.53), lock, 'brace'),
+      travel(taker, pt(-0.13, -0.49), lock, 'snatch'),
+      travel(prop, pt(0.04, 0.53, floor), lock),
+    );
+    const hit = r(lock * 0.45);
+    wait(hit);
+    mark('drop');
+    act(
+      travel(looseProp, [pt(0.85, -0.54, 0.055), pt(1.06, -0.82, 0.028)], r(lock - hit + 0.23)),
+      { shake: { k: treatment === 'impact' ? 0.38 : 0.17, for: 0.12 } },
+    );
+    const cut = r((lock - hit) * 0.36);
+    wait(cut);
+    lens(2.29, -1.34, 0.28, [looseProp], 0.08);
+    wait(r(lock - hit - cut + 0.31));
+    mark('reversal');
+    shot('two', cast, { from: pt(1.25 + rng() * 0.2, 1.42, 5.8), lookH: 0.28, fov: 53 });
+    act(
+      travel(giver, [pt(0.69, 0), pt(1.24, -1.43)], roll, 'rollForward', heading),
+      travel(taker, [pt(-0.7, 0), pt(-0.31, 1.21)], roll, 'rollForward', heading - 180),
+    );
+    wait(roll);
+    mark('choice');
+    // A brief overhead hold lets the eye locate BOTH prizes before cutting in.
+    const chase = r(recover * 0.86);
+    act(
+      travel(giver, pt(1.34, -1.36), chase, 'reach', heading),
+      travel(taker, pt(-0.24, 1.07), r(chase + 0.12), 'reach', heading - 180),
+    );
+    const overhead = r(chase * 0.56);
+    wait(overhead);
+    lens(2.04, -0.31, 0.36, [looseProp], 0.12);
+    wait(r(chase - overhead));
+    act(
+      { pin: { who: looseProp, target: giver, bone: 'handL' } },
+      travel(giver, pt(1.33, -1.38), 0.54, 'snatch'),
+    );
+    wait(0.12);
+    mark('reveal');
+    lens(0.89, 0.18, 0.49, [prop], 0.08);
+    act(
+      { pin: { who: prop, target: taker, bone: 'handL' } },
+      travel(taker, pt(-0.29, 1.11), 0.42, 'snatch'),
+    );
+    wait(0.42);
+    mark('separation');
+    const [a, b] = departure;
+    const face = r(Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI);
+    const paced = (who, to, seconds) => ({ glide: { who, to, seconds, walk: 'paced', face } });
+    lens(3.95, -2.4, 1.28, cast, 0.95);
+    act(paced(taker, b, 1.65), travel(giver, pt(1.33, -1.38), 0.46, 'recover'));
+    wait(0.46);
+    act(paced(giver, a, 1.19));
+    shot('two', cast, {
+      from: [r((a[0]+b[0])/2 + 2.5 * s - 6.9 * c), r((a[1]+b[1])/2 - 2.5 * c - 6.9 * s), 2.25],
+      lookH: 1, fov: 59,
+    });
+    wait(1.19);
+    return { beats, cues, seconds: clock, treatment, seed, arc };
+  }
   act(
     { pin: { who: prop, target: taker, bone: 'handL' } },
     travel(giver, pt(0.21, 0.59), lock, 'brace'),

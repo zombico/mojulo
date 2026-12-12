@@ -3699,6 +3699,11 @@ ${acts ? `    const act = __actMode(fig, e, m);
       m.rotation.set(0, Math.PI / 2, e.transform.heading, 'ZYX');
       m.position.z = e.transform.pos[2] - ((e.rule && e.rule.eye) || 0) + (Array.isArray(e.body.size) ? e.body.size[0] / 2 : (e.body.radius || 0));
     }
+    else if (e.body?.propDetail === 'sidearm' && !e.pin && (e.glide || e.held)) {
+      // Rest a loose stage prop on its broad side. Complete the tumble before the skid.
+      const fall = e.glide && !e.glide.i ? Math.min(1, e.glide.u / Math.max(.001, e.glide.legs[0])) : 1;
+      m.rotation.set(0, fall * Math.PI / 2, .86 * fall, 'ZYX');
+    }
     else m.rotation.set(0, 0, e.transform.heading);   // yaw about +Z (z-up)
   }
 }

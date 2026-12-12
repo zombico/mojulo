@@ -9,14 +9,17 @@ import { composeLive } from '../worlds/controllable/compose.js';
 const W = JSON.parse(readFileSync(new URL('../../../scripts/spikes/jericho/world.json', import.meta.url)));
 const lab = W.levels['engineering-lab'];
 const raw = lab.scenes.find((s) => s.id === 'hold-up');
-const spec = raw.beats.find((b) => b.exchange).exchange;
+const split = raw.beats.find((b) => b.exchange).exchange;
+const { looseProp, ...spec } = split;
 const live = directLevelScene(raw, W.seed);
 it('keeps the authored scene hook and dialogue while compiling every game level', () => {
   const g = readGameworld(W);
   expect(g.scenes['engineering-lab'].at(-1)).toEqual(live);
   expect(JSON.stringify(lab)).not.toContain('field-cap');
-  const recovery = live.beats.findIndex(b => b.do?.[0]?.glide?.clip === 'recover');
-  expect(live.beats[recovery + 2].shot.on).toEqual(['krait']);
+  const handoff = live.beats.findIndex(b => b.do?.[0]?.spawn?.who === split.prop);
+  expect(handoff).toBeGreaterThan(0);
+  expect(live.beats.slice(handoff).some(b => b.line)).toBe(false);
+  expect(live.beats.slice(0, handoff).some(b => b.line?.say.includes('walker bay'))).toBe(true);
   expect(live.when.on).toBe('scene-end:terminal-3');
   expect(live.beats.filter((b) => b.line)).toHaveLength(7);
   expect(live.beats.some((b) => b.exchange)).toBe(false);
@@ -87,6 +90,21 @@ it('keeps the two props on separate hands and frames the small card more tightly
   expect(reveal(spec.propWidth).shot.far).toBeLessThan(reveal(undefined).shot.far);
   expect(reveal(0.04).shot.far).toBe(0.5);
   expect(() => reveal(-1)).toThrow(/propWidth/);
+});
+it('lets the two objects fall free before either actor claims one', () => {
+  for (const treatment of ['espionage', 'suspense', 'impact']) {
+    const p = planExchange({ ...split, treatment }, 11);
+    expect(p.cues.map(c => c.id)).toEqual(['release','anticipation','commitment','contact','drop','reversal','choice','reveal','separation']);
+    const ops = p.beats.flatMap(b => b.do ?? []);
+    const drop = ops.findIndex(o => o.glide?.who === looseProp);
+    const cross = ops.findIndex(o => o.glide?.clip === 'rollForward');
+    const claim = ops.findIndex(o => o.pin?.who === looseProp && o.pin.target === 'hero');
+    expect(drop).toBeGreaterThan(0);
+    expect(cross).toBeGreaterThan(drop);
+    expect(claim).toBeGreaterThan(cross);
+    expect(ops.findIndex(o => o.pin?.target === 'krait')).toBeGreaterThan(claim);
+  }
+  expect(() => planExchange({ ...split, looseProp: split.prop })).toThrow(/looseProp/);
 });
 const E = composeLive();
 function run(skip) {
@@ -179,6 +197,7 @@ it('keeps the full lab exit and the lift doors intact on skip', () => {
       entities: ids.map((id) => ({ id, rule: { type: 'static' }, transform: { pos: [96.7, 53.3, 0], heading: 0 } })),
     });
     R.hear(state, ['scene:hold-up']);
+    let loose = false, claimed = false;
     for (let i = 0; i < 2400; i++) {
       const result = R.step(state, 1 / 60, { next: i % 12 === 0, skip: i === skip });
       E.castOps(
@@ -187,7 +206,11 @@ it('keeps the full lab exit and the lift doors intact on skip', () => {
       );
       E.castOps(world, result.ops);
       E.stepWorld(world, {}, 1 / 60, { ground: () => 0 });
+      const secondary = world.byId[looseProp];
+      if (secondary.glide && !secondary.pin && !world.byId.keycard.pin) loose = true;
+      if (secondary.pin?.target === 'hero' && world.byId.keycard.pin?.target === 'krait') claimed = true;
       if (result.ended.length) {
+        if (skip === null) expect([loose, claimed]).toEqual([true, true]);
         expect(world.byId.keycard.pin).toBeFalsy();
         expect(world.byId.keycard.gone).toBe(true);
         expect(world.byId['krait-prop'].gone).toBe(true);
@@ -200,7 +223,7 @@ it('keeps the full lab exit and the lift doors intact on skip', () => {
   }
   const final = play(null);
   expect(final[0].slice(0, 2)).toEqual(spec.departure[0]);
-  for (const tick of [1, 300, 750, 925]) expect(play(tick)).toEqual(final);
+  for (const tick of [1, 300, 750, 925, 1120, 1180, 1260, 1350]) expect(play(tick)).toEqual(final);
 });
 
 it('keeps Krait’s combed-back blond hair in both cast grades', async () => {

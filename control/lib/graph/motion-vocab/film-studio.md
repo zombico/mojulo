@@ -249,16 +249,21 @@ Place one `exchange` beat inside `levels[id].scenes[].beats` in a gameworld reci
     "prop": "keycard",
     "centre": [102.7, 51.1],
     "heading": 90,
-    "departure": [[100, 52.2], [94.2, 53.9]],
+    "departure": [[100, 52.2], [96.65, 53.95]],
+    "looseProp": "krait-prop",
+    "propWidth": 0.086,
+    "approach": 2.25,
     "duration": 2.8,
     "treatment": "espionage"
   }
 }
 ```
 
-Use world metres on a flat set with clear sight lines. Heading in degrees points from the card toward the giver. Allow about two metres on either side of the card for the starting marks. Duration controls the reach through recovery (2.6–6 seconds). The slide, hesitation, separation and reveal have their own timing. The card follows the taker's left hand until its next glide, spawn or exit. If you supply `headgear`, the dropped accessory remains on set. Without it, the camera catches the taker's reaction during recovery. A skip lands the final positions and prop state.
+Use world metres on a flat set with clear sight lines. Heading in degrees points from the card toward the giver. Allow about two metres on either side of the card for the starting marks. Duration controls the reach through recovery (2.6–6 seconds). The slide, hesitation, separation and reveal have their own timing. The card follows the taker's left hand until its next glide, spawn or exit. If you supply `headgear`, the dropped accessory remains on set. With neither accessory, the camera catches the taker's reaction during recovery. A skip lands the final positions and prop state.
 
-Choose `suspense` for a longer hesitation, `impact` for a second contact angle, or `espionage` for a measured exchange. Set an integer `seed` to lock the coverage, otherwise the level or world supplies it. Check camera clearance in the final room. These are authored paths and joint attachments on Mojulo's rigged heroes. There is no contact physics or automatic set clearance.
+For a split decision, pin a second object to the taker's hand before the scene and name it in `looseProp`. Use this option on its own, without `headgear`. Contact knocks both objects loose. The overhead shot establishes their positions, then the giver takes the second object while the taker claims the original and leaves first. Both follow their new owners until released or removed. The drop and pickups add time to the scramble. Use `approach` (1–4 seconds) to pace the walk and `propWidth` in metres for closer coverage of small objects.
+
+Choose `suspense` for a longer hesitation, `impact` for a sharper collision, or `espionage` for a measured exchange. Set an integer `seed` to lock the coverage, otherwise the level or world supplies it. Check camera clearance in the final room. These are authored paths and joint attachments on Mojulo's rigged heroes. There is no contact physics or automatic set clearance.
 
 For an editable starting point, `planExchange(spec, seed)` in `shoot/exchange.js` returns ordinary shot, do and wait beats with cue times in seconds. It uses Film Studio's drama planner to choose camera treatments. Game playback runs on the native scene clock. The shorthand belongs to the gameworld reader. For direct play scenes, use the expanded beats.
 

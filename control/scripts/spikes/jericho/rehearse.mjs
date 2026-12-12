@@ -53,6 +53,14 @@ export async function rehearse(m) {
       box(x, y, 2.32, 0.52, 1.6, 0.05, '#6fc1ca');
     }
   }
+  // Frame the moving lift leaves so the exit reads even on the bare rehearsal set.
+  for (const x of [92.39, 96.01]) {
+    box(x, 55.1, 1.4, 1.8, 0.16, 2.8, '#182837');
+    box(x, 55, 1.48, 1.62, 0.08, 0.09, '#946142');
+  }
+  box(94.2, 55.1, 2.81, 5.42, 0.18, 0.42, '#162431');
+  box(94.2, 55, 2.76, 1.58, 0.04, 0.055, '#9cdddb');
+  box(94.2, 56.71, 1.4, 3.6, 0.12, 2.8, '#0b1722');
   return {
     title: 'Steel Serpents · Hidden Jericho · Rehearsal',
     camera: m.camera,

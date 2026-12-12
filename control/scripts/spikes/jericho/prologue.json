@@ -249,7 +249,7 @@
       "step": "hold-up",
       "kind": "cinematic",
       "stage": "fortress",
-      "reads": "the third insert at the design boards; a downed soldier is up behind Coral: Krait; the card slid between them, the dive, the scuffle, the roll past each other; Krait with the card at the service elevator, Coral with his pistol; the brief exchange; Krait gone into the elevator"
+      "reads": "Krait reveals why he needed Coral to reach all three terminals. After the pass slides across the floor, the scene plays without dialogue. Coral comes away with the pistol. Krait escapes with the pass."
     },
     {
       "step": "aftermath",
@@ -303,11 +303,11 @@
       "reads": "the same body as Coral (one model, one rig, the same motion), the difference in his hair and his manner: bare-headed, the same slicked-back hair, a cocky grin; his defining trait aviator sunglasses",
       "spec": {
         "same": "coral",
-        "headgear": "none (a soldier's helmet in the hold-up)",
+        "headgear": "none",
         "eyegear": "aviator sunglasses",
         "outfit": "the base's soldier's kit"
       },
-      "this-phase": "dressed as one of the base's soldiers only: his own outfit not seen; his face hidden under the helmet and the aviators until his helmet comes off in the struggle"
+      "this-phase": "In a borrowed uniform, bare-headed, waiting for Coral at the third terminal."
     }
   },
   "scenes": {
@@ -373,8 +373,8 @@
       },
       {
         "id": "hu-3",
-        "beat": "cut to the soldier: aviator sunglasses under a helmet",
-        "shot": "a low close-up, the lenses catching the lab's light"
+        "beat": "Krait steps into the light, his blond hair swept back",
+        "shot": "low close-up"
       },
       {
         "id": "hu-4",
@@ -389,12 +389,22 @@
       {
         "id": "hu-6",
         "who": "coral",
-        "text": "What are you doing here?"
+        "text": "You sent me through three terminals. Why?"
       },
       {
         "id": "hu-7",
         "who": "krait",
-        "text": "Taking what is rightfully ours. Now hand it over!"
+        "text": "The key wipes itself if you take too long. I knew you could make it."
+      },
+      {
+        "id": "hu-13",
+        "who": "coral",
+        "text": "What did I just unlock?"
+      },
+      {
+        "id": "hu-14",
+        "who": "krait",
+        "text": "The walker bay. Now slide me the pass."
       },
       {
         "id": "hu-8",
@@ -408,33 +418,23 @@
       },
       {
         "id": "hu-10",
-        "beat": "Krait goes for the card, not the shot; the scuffle",
-        "shot": "close and handheld, short cuts"
+        "beat": "Coral collides with Krait. The pistol falls free and the pass skids away.",
+        "shot": "two-shot on contact, then an insert on the falling prop"
       },
       {
         "id": "hu-11",
-        "beat": "they roll past each other: Krait comes up with the card, Coral with the pistol; in the struggle Krait's helmet came off",
-        "shot": "wide, both rising on opposite sides of the frame"
+        "beat": "They tumble apart. Coral goes for the pistol while Krait snatches the pass.",
+        "shot": "overhead on the choice, then a close-up for each hand"
       },
       {
         "id": "hu-12",
-        "beat": "the tables turned: Coral has him covered, Krait backed against the service elevator's door, bare-headed, the aviators still on, a cocky grin",
-        "shot": "over Coral's shoulder down the pistol; reverse onto Krait, his face seen for the first time"
-      },
-      {
-        "id": "hu-13",
-        "who": "coral",
-        "text": "Why did you even bring me here?"
-      },
-      {
-        "id": "hu-14",
-        "who": "krait",
-        "text": "The encryption wipes the keycard data if it isn't assembled in time."
+        "beat": "Krait is already running when Coral looks up.",
+        "shot": "wide on the distance opening between them"
       },
       {
         "id": "hu-15",
-        "beat": "the elevator opens behind Krait and he is through it; Coral fires, the rounds glance off the doors as they close",
-        "shot": "over Coral's shoulder, sparks off the closing doors"
+        "beat": "Krait escapes into the lift with the pass. The doors shut.",
+        "shot": "hold on the closing doors"
       }
     ],
     "aftermath": [
@@ -507,11 +507,11 @@
     }
   },
   "krait-down": {
-    "reads": "Krait is one of the engineering lab's soldiers, lying as if put down: a body in a soldier's kit, helmet and aviators on, lying where a knocked-out guard lies from the level's start (or where the player left one). It is inert to the drag and the takedown, never on the radar as a threat. After the third insert, he is up",
+    "reads": "Krait is one of the engineering lab's soldiers, lying as if put down: a body in a soldier's kit, lying where a knocked-out guard lies from the level's start (or where the player left one). It is inert to the drag and the takedown, never on the radar as a threat. After the third insert, he is up",
     "needs": "NEW: a body that plays a sleeper and is none (a cast word: `feign`)"
   },
   "pistol": {
-    "reads": "Krait's pistol, taken in the hold-up: lethal, and from here the game's default command pistol (the kit's sidearm in the chapters after). The prologue is played non-lethal to its end: the pistol is only fired in the cutscene"
+    "reads": "Coral recovers Krait's pistol in the scuffle. Krait escapes before Coral catches up. The prologue remains non-lethal. The pistol becomes the default sidearm in later chapters."
   },
   "new": [
     "the call screen: a radio call that pauses the game and is skippable (mana-ui)",
