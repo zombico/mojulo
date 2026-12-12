@@ -284,6 +284,6 @@ export function heroFaceRig(m, mesh) {
     if (any) sub[i] = k;
   }
   const meta = { targets: [...KK.targets], weights: faceWeights(faceState(authored), KK), words: faceWords(authored, KK), fps: FACE_FPS, eyeKnots: [...K.eyeKnots], fixKnots: [...K.fixKnots], ...(g7 ? { sevenG: { drawings: SEVEN_G.drawings.length, targets: g7.names.length, bytes: g7.bytes } } : G7 ? { sevenG: { skipped: G7.skipped } } : {}) };
-  if (g7 && opts.sculpt?.finish === 'modern') Object.assign(meta.words, modernWords(KK));
+  if (g7 && ['modern', 'modern-soft'].includes(opts.sculpt?.finish)) Object.assign(meta.words, modernWords(KK));
   return { targets: [...KK.targets], sub, rows, authored, meta, ...(g7 ? { K: KK, sevenG: true } : {}) };
 }

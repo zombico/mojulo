@@ -46,13 +46,13 @@ export const texOf = ([x, y]) => [(x - W.x[0]) / (W.x[1] - W.x[0]), (y - W.y[0])
 /** The feature parts (flat xyz arrays, studio units) projected by `project(p) → [x, y]` onto the front plane: the
  * layers in PAINT_KINDS order, each `{ kind, tris }` (tris: flat [s, t] × 3 per triangle, × Q, integers); the nose's
  * underside carries the width dial (`noseWidth`), which sets how dark it is painted. */
-export function paintLayers(parts, project, { noseWidth, modern = false } = {}) {
+export function paintLayers(parts, project, { noseWidth, modern = false, soft = false } = {}) {
   const out = [];
   for (const kind of PAINT_KINDS) {
     const a = parts[kind]; if (!a?.length) continue;
     const tris = [];
     for (let i = 0; i + 8 < a.length; i += 9) for (let k = 0; k < 3; k++) { const [s, t] = texOf(project([a[i + 3 * k], a[i + 3 * k + 1], a[i + 3 * k + 2]])); tris.push(Math.round(s * Q), Math.round(t * Q)); }
-    out.push({ kind, tris, ...(modern && kind === 'iris' ? { modern: true } : {}), ...(kind === 'noseUnder' && Number.isFinite(noseWidth) ? { width: noseWidth } : {}) });
+    out.push({ kind, tris, ...(soft && (kind === 'sclera' || kind === 'noseUnder') ? { soft: true } : {}), ...(modern && kind === 'iris' ? { modern: true } : {}), ...(kind === 'noseUnder' && Number.isFinite(noseWidth) ? { width: noseWidth } : {}) });
   }
   return out;
 }
@@ -187,19 +187,37 @@ function paintRgb(layers, size, C, { rect = null, blush = null } = {}) {
   const boxAt = (B, x) => B[x < N / 2 ? 0 : 1];
   const by = Object.fromEntries(layers.map((l) => [l.kind, l.tris]));
   // the BLUSH: a soft oval under each eye, toward the cheek (under the white's box), before the features
+  const soft = layers.some((l) => l.kind === 'sclera' && l.soft);
   const whites = by.sclera ? boxes(by.sclera) : [null, null];
   for (const b of blush ? boxes(blush) : whites) {
     if (!b) continue;
     const cx = (b[0] + b[2]) / 2 + (b[0] < N / 2 ? -1 : 1) * 0.12 * (b[2] - b[0]), cy = b[3] + 0.55 * (b[3] - b[1]), rx = 0.62 * (b[2] - b[0]), ry = 0.32 * (b[2] - b[0]);
     for (let y = Math.max(ry0, Math.floor(cy - ry)); y < Math.min(ry0 + rh, Math.ceil(cy + ry)); y++) for (let x = Math.max(rx0, Math.floor(cx - rx)); x < Math.min(rx0 + rw, Math.ceil(cx + rx)); x++) {
       const d = ((x + 0.5 - cx) / rx) ** 2 + ((y + 0.5 - cy) / ry) ** 2; if (d >= 1) continue;
-      const k = 0.42 * (1 - d) * (1 - d); set(x, y, mix(get(x, y), C.blush, k));
+      const k = (soft ? 0.68 : 0.42) * (1 - d) * (1 - d); set(x, y, mix(get(x, y), C.blush, k));
     }
   }
   // the WHITE, shaded under the lid: its top third toward a cool shade
   // the nose's UNDERSIDE (anime-nose.js): its quad, darker by the width dial (the layer carries it)
   const under = layers.find((l) => l.kind === 'noseUnder');
-  if (under) fill(under.tris, () => C.under(under.width ?? 0.5));
+  if (under?.soft && under.width === undefined) {
+    // Read the underside in full atlas coordinates, even on a cropped tile.
+    const xs = [], ys = [];
+    for (let i = 0; i < under.tris.length; i += 2) {
+      xs.push(under.tris[i] * N / Q); ys.push((1 - under.tris[i + 1] / Q) * N);
+    }
+    const cx = (Math.min(...xs) + Math.max(...xs)) / 2, cy = Math.min(...ys);
+    const w = Math.max(1, Math.max(...xs) - cx), h = Math.max(1, Math.max(...ys) - cy);
+    const shade = mul(C.skin, [0.90, 0.67, 0.64]), tip = lift(C.skin, 0.23);
+    for (let y = Math.max(ry0, Math.floor(cy - 2 * h)); y < Math.min(ry0 + rh, cy + 2 * h); y++) {
+      for (let x = Math.max(rx0, Math.floor(cx - 2 * w)); x < Math.min(rx0 + rw, cx + 2 * w); x++) {
+        const u = (x - cx) / w, v = (y - cy) / h;
+        const amount = Math.max(0, 1 - 0.67 * u * u - 1.52 * (v - 0.30) ** 2);
+        const glint = Math.max(0, 1 - 1.4 * u * u - 4 * (v + 0.54) ** 2);
+        set(x, y, mix(mix(C.skin, shade, amount), tip, glint));
+      }
+    }
+  } else if (under) fill(under.tris, () => C.under(under.width ?? 0.5));
   if (by.sclera) fill(by.sclera, (x, y) => { const b = boxAt(whites, x), u = (y - b[1]) / Math.max(1, b[3] - b[1]); return u < 0.38 ? mix(mul(C.sclera, [0.80, 0.82, 0.90]), C.sclera, u / 0.38) : C.sclera; }, { mark: true });
   // (the iris, the pupil and the catchlight show through the eye's opening only, as the slab's lens behind the face does:
   // a closing lid crops them, a shut eye shows none)

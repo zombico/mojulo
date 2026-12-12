@@ -162,7 +162,16 @@ export function buildAnime(r, options = {}) {
   function quad(part, a, b, c, d, edge = false) { if (options.coarse && capture && part === 'skin') headPolygons.push([a, b, c, d]); tri(part, a, b, c); tri(part, a, c, d); if (edge) cage.push(...a, ...b, ...b, ...c, ...c, ...d, ...d, ...a); }
   // Keep the studio rings and jaw seam. Ease the chin into the jaw and
   // place the widest part of the cheek just below the eye line.
-  const contour = S?.modern && [
+  // Preserve the first modern stamp. The refined profile blends the jaw
+  // width into the chin over several rings instead of a single corner.
+  const contour = S?.softContour ? [
+    [-1.02, 0.055 * f.chin], [-0.98, 0.155 * f.chin],
+    [-0.9, 0.185 * f.chin + 0.09 * f.jaw], [-0.78, 0.14 * f.chin + 0.287 * f.jaw],
+    [-0.64, 0.53 * f.jaw], [-0.49, 0.635 * (1 + 0.63 * (f.jaw - 1))],
+    [-0.30, 0.714 * (1 + 0.12 * (f.cheekVolume - 1))],
+    [-0.08, 0.765], [0.24, 0.787], [0.45, 0.79], [0.78, 0.69],
+    [1.04, 0.41], [1.16, 0.18], [1.19, 0.009],
+  ] : S?.modern && [
     [-1.02, 0.085 * f.chin], [-0.96, 0.18 * f.chin], [-0.84, 0.21 * f.chin + 0.13 * f.jaw],
     [-0.65, 0.515 * f.jaw], [-0.47, 0.63 * (1 + 0.55 * (f.jaw - 1))],
     [-0.26, 0.727 * (1 + 0.2 * (f.cheekVolume - 1))], [-0.04, 0.778], [0.24, 0.787],
@@ -336,7 +345,10 @@ export function buildAnime(r, options = {}) {
     // final height, keeping the seam shared and the lip centre fixed.
     if (contour) {
       const level = (fy(y) + lift + chinLift + jaw) / f.lower;
-      x *= 1 - 0.095 * g(level, -0.42, 0.21);
+      x *= S.softContour ? 1 - 0.131 * g(level, -0.405, 0.245) : 1 - 0.095 * g(level, -0.42, 0.21);
+      // Round the flat menton across its width. Same map on both shells,
+      // vanishing at the centreline and above the chin.
+      if (S.softContour) jaw += 0.016 * u * u * smoother(clamp((-y - 0.84) / 0.18));
     }
     return [x, fy(y) + lift + chinLift + jaw, z];
   }
@@ -585,6 +597,7 @@ export function buildAnime(r, options = {}) {
   const vx = h.volume * f.width, vy = h.volume, depth = h.volume, short = h.style === 'short', hime = h.style === 'hime';
   // the HAIR FORM (see the header): a neutral word dropped first, so an absent, empty or all-neutral form runs the studio's
   const HF = hairFormOf(options.hairForm);
+  const softLocks = !!S?.softContour && !HF?.shapes;
   // the spine law (hair-spine.js, `spine`): each lock's centre line kept by name, for the still wind below
   const SPINE = HF?.spine ?? null, SPINE_LINES = SPINE ? new Map() : null;
   // a curled lock is built with rings enough to draw its coil (eight a turn); every other lock keeps its count
@@ -596,7 +609,7 @@ export function buildAnime(r, options = {}) {
   const PINCH = HF?.lift ? (t) => { const q = clamp(t / 0.25); return ROOT_PINCH + (1 - ROOT_PINCH) * q * q * (3 - 2 * q); } : null;
   // section 'ridge': a roof with a spine on its outer side over a flatter underside (the two roof planes meet past the
   // shading crease), not the 8-gon ellipse
-  const SEC = HF?.section === 'ridge' ? RIDGE_SECTION : null;
+  const SEC = HF?.section === 'ridge' ? (softLocks ? SOFT_SECTION : RIDGE_SECTION) : null;
   const FORMS = options.forms && ['bob', 'long', 'hime'].includes(h.style) ? (HF ? formGroupsOf(h.style, h, HF) : formGroupsOf(h.style, h)) : null;
   function capPoint(a, t) {
     if (FIT) return FIT.cap(a, t); const bottom = 0.10 + 0.43 * Math.max(0, dmath.cos(a)) - 0.48 * Math.max(0, -dmath.cos(a)), end = dmath.acos(clamp((bottom - 0.2) / 0.99, -1, 1)), q = 0.015 + (end - 0.015) * t; return [dmath.sin(q) * dmath.sin(a) * 0.87 * vx, 0.2 + dmath.cos(q) * 1.01 * vy, 0.07 - dmath.sin(q) * dmath.cos(a) * 0.83 * depth]; }
@@ -607,7 +620,7 @@ export function buildAnime(r, options = {}) {
   // (the cap's grid: half each way on the play grade)
   const CJ = PLAY ? 7 : 14, CI = PLAY ? 24 : 48;
   for (let j = 0; j < CJ; j++) for (let i = 0; i < CI; i++) quad('hair', capPoint(i / CI * 2 * Math.PI, j / CJ), capPoint((i + 1) / CI * 2 * Math.PI, j / CJ), capPoint((i + 1) / CI * 2 * Math.PI, (j + 1) / CJ), capPoint(i / CI * 2 * Math.PI, (j + 1) / CJ));
-  if (FIT) for (let i = 0; i < 48; i++) tri('hair', FIT.crown, capPoint((i + 1) / 48 * 2 * Math.PI, 0), capPoint(i / 48 * 2 * Math.PI, 0));   // the fitted cap closes at the crown
+  if (FIT) for (let i = 0; i < CI; i++) tri('hair', FIT.crown, capPoint((i + 1) / CI * 2 * Math.PI, 0), capPoint(i / CI * 2 * Math.PI, 0));   // the fitted cap closes at the crown
   const capEnd = parts.hair.length;
   // mojulo: the SIDEBURN PATCH (`options.sideburnPatch`, every anime head wears it; the studio has none): a thin closed
   // sheet lying on the skin in FRONT of each ear, from under the scalp's bottom edge (the hairline, column by column) down to the ear's bottom,
@@ -673,6 +686,16 @@ export function buildAnime(r, options = {}) {
   const SPIKE_FAN = [[[34, 0.8, 1.0, -0.45, 1, 0], [80, 1.55, 1.35, 0.15, 1, 0], [124, 0.6, 0.85, 0.35, 1, 0]], [[8, 1.65, 1.5, 0.38, 1, 0], [60, 1.05, 1.2, -0.3, 1, 0], [110, 0.85, 1.0, 0.25, 1, 0]]];
   const BANGS = [[-0.3, 0.12, 0.02], [-0.24, -0.04, -0.02], [-0.1, -0.18, -0.06], [0.03, -0.3, -0.07], [0.12, -0.14, -0.06], [0.28, 0, -0.02], [0.3, 0.12, 0.02]];
   for (let i = 0; i < fringe.length; i++) { const [x, y0, w] = fringe[i], y = hime ? 0.34 : y0, root = [(x * 0.52 + h.part) * vx, 0.94 * vy, -0.40 * depth], control = [(x * 0.94 + h.part * 0.5) * vx, 0.62 * vy, -0.86 * depth], tip = [(x + h.sweep * 0.22 + (short ? Math.sign(x) * 0.045 : 0)) * vx, 0.62 - (0.62 - y) * h.fringe + (short ? 0.08 : 0), -0.71 * depth];
+    // Draw default bangs closer to the forehead. Longer centre lock, shorter
+    // neighbours. Leave straight, swept, spiked and hand-edited cuts alone.
+    if (softLocks && !SB && !SP && !hime && !HF?.fringeGroups && !r.locks?.['fringe-' + (i + 1)]) {
+      const sweep = (h.sweep + h.part) < 0 ? -1 : 1;
+      control[0] += 0.063 * sweep;
+      control[2] += 0.055 * depth;
+      tip[0] -= 0.045 * sweep * (1 - Math.abs(x));
+      tip[1] += [0, 0.038, 0.014, -0.064, -0.035, 0.025, 0][i];
+      tip[2] += 0.09 * depth;
+    }
     if (SB && !(SB.keep || []).includes('fringe-' + (i + 1))) {
       const A = SB.amount, sp = SB.spread ?? 1.05, dy = (y - 0.25) * (SB.stagger ?? 1.2), nrm = A >= 0.5 ? [0, 1, 0] : [0, 0, -1];
       const sRoot = mix3(root, [(x * 0.60 + h.part) * vx, SB.rootY ?? 0.86, SB.rootZ ?? -0.40], A), sControl = mix3(control, [(x * (SB.controlX ?? 0.80) + h.part * 0.5) * vx, (SB.rise ?? 1.80) - (SB.riseFall ?? 0) * x * x, SB.controlZ ?? 0.02], A), sTip = mix3(tip, [(x * sp + h.sweep * 0.22) * vx, (SB.tipY ?? 1.02) - dy * 0.5, (SB.tipZ ?? 0.88) + dy], A);
@@ -945,7 +968,9 @@ export function buildAnime(r, options = {}) {
     // the V hem: a column reaches the full length at the section's centre, `notch` of it at the section's edges
     const p = (k - 1) / 2, reach = (x) => 1 - (1 - g.notch) * Math.min(1, Math.abs(x - p) / (p + 0.5));
     const at = (col, s) => {
-      const t = s * reach(col.x);
+      // Recess the valley at the hem, preserving a straight hime cut.
+      const split = softLocks && h.style !== 'hime' && g.name.startsWith('formFringe') && HF?.fringeNotch === undefined && col.mid !== undefined ? 0.032 * s * s : 0;
+      const t = s * reach(col.x) * (1 - split);
       if (col.m !== undefined) { const c = curveAt(members[col.m], t); return { center: c.center, T: c.thickDir, th: c.th }; }
       if (col.mid !== undefined) { const a = curveAt(members[col.mid], t), b = curveAt(members[col.mid + 1], t), th = (a.th + b.th) / 2; const c = mul(add(a.center, b.center), 0.5); return { center: FIT ? FIT.drape(c, SINK ? (th + 0.012) * SINK(t) : th + 0.012) : c, T: unit(add(a.thickDir, b.thickDir)), th }; }
       const c = curveAt(members[col.edge], t); return { center: add(c.center, mul(c.across, c.w * col.dir)), T: c.thickDir, th: c.th * 0.6 };
@@ -953,7 +978,7 @@ export function buildAnime(r, options = {}) {
     const R = 14, O = [], I = [];
     // ridge: the section's outer face rises to a spine along its centre column (a tent across the columns), a roof of two
     // planes; flute: each member column raised and each mid column lowered by `flute` of the thickness (a spine per lock)
-    const RG = HF?.ridge ?? 0, FL = HF?.flute ?? 0, tent = (x) => Math.max(0, 1 - Math.abs(x - p) / (p + 0.5));
+    const RG = options.hairForm?.ridge ?? (softLocks ? 0.36 : 0), FL = options.hairForm?.flute ?? (softLocks ? 0.20 : 0), tent = (x) => Math.max(0, 1 - Math.abs(x - p) / (p + 0.5));
     const rise = RG || FL ? (col) => 1 + RG * tent(col.x) + (col.m !== undefined ? FL : col.mid !== undefined ? -FL : 0) : null;
     for (let r = 0; r <= R; r++) { O.push([]); I.push([]); for (const col of cols) { const p = at(col, r / R), th = Math.max(0.004, p.th); O[r].push(rise ? add(p.center, mul(p.T, th * rise(col))) : add(p.center, mul(p.T, th))); I[r].push(sub(p.center, mul(p.T, th))); } }
     const start = parts.hair.length, C = cols.length;
@@ -1210,6 +1235,8 @@ function formGroupsOf(style, h, HF = null) {
  * null or false, is dropped before the build (`hairFormOf`), so an explicit neutral form runs exactly the studio's
  * statements. A sweep of amount 0 and a front hairline at the studio's 0.53 are neutral too. */
 const ROOT_SINK = 0.15, ROOT_PINCH = 0.3;
+// Offset the spine to give the lit and shaded faces different widths.
+const SOFT_SECTION = Object.freeze([[1, 0], [0.54, 0.56], [0.13, 1.34], [-0.52, 0.74], [-1, 0], [-0.55, -0.42], [0, -0.5], [0.55, -0.42]].map((q) => Object.freeze(q)));
 const RIDGE_SECTION = Object.freeze([[1, 0], [0.5, 0.62], [0, 1], [-0.5, 0.62], [-1, 0], [-0.55, -0.42], [0, -0.5], [0.55, -0.42]].map((q) => Object.freeze(q)));
 export const HAIR_FORM_NEUTRAL = Object.freeze({ section: 'round', ridge: 0, flute: 0, crown: 'grow' });
 /** the hair form a build reads: neutral, null and false words dropped (a sweep given as its amount becomes `{ amount }`);

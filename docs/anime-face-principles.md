@@ -54,3 +54,17 @@ underlying skull so the look, eye opening and contour controls can be compared d
 - A full modern mesh rig exposes seven additional weight vectors in `rig.meta.words`: `suspicious`, `shocked`,
   `focused`, `delighted`, `vulnerable`, `contempt` and `exhausted`. Apply them in the rig's target order.
   These are combinations of existing morphs, separate from the basic four-channel recipe expression names.
+
+### Refined contour and lighting
+
+A newly resolved `modern-anime` style stamps `finish: 'modern-soft'`. A stored `modern` stamp keeps the first
+pass. Reapply the style to pick up the new contour and lid weight. The refined jaw eases through the chin
+and rounds the underside across the last rings. It uses the same lattice for every expression.
+
+The hair's raised sections and staggered bangs share the original lock count. The default character light
+groups their colours and shapes the highlight on the resting head. Set `toon.light.highlight` explicitly
+to use a custom highlight instead. The face leans more strongly toward smooth capsule normals and the
+painted face adds warmth beneath the eyes and a small graded nose tip. An authored nose keeps its own underside.
+
+The fitted play cap now closes with the same segment count as its top ring on every cast. This fixes the
+old 48-to-24 join. Full-size caps still use 48 segments.

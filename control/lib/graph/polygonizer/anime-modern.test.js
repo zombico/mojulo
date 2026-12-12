@@ -4,6 +4,7 @@ import { animeHeroEffective, heroHeadPole, resolveLook, heroFeatureAdvice } from
 import { resolveAnimeStyle, ANIME_STYLE_DEFAULT } from './anime-styles.js';
 import { validateAnimeSculpt } from './anime-sculpt.js';
 import { buildAnime } from './anime-form.js';
+import { resolveCharacterLight, characterLitPieces } from './station-loft-shade.js';
 import { faceTexture } from './face-paint.js';
 import { auditLayered, compileLayered } from './station-loft.js';
 
@@ -18,6 +19,36 @@ describe('modern-anime', () => {
     expect(validateAnimeSculpt({ finish: 'modern', fissureShape: 'petal' })).toEqual([]);
     expect(validateAnimeSculpt({ finish: 'unknown' })).toHaveLength(1);
   });
+
+  it('keeps the stored first pass and respects an explicit light', () => {
+    const hero = character('male');
+    expect(animeHeroEffective(hero).sculpt.finish).toBe('modern-soft');
+    const light = resolveCharacterLight({ hero });
+    expect(light.highlight.Hair.kind).toBe('ring');
+    expect(resolveCharacterLight({ hero, toon: { light: { highlight: false } } }).highlight).toBe(false);
+    hero.animeStyleResolved.male.sculpt.finish = 'modern';
+    expect(animeHeroEffective(hero).sculpt.finish).toBe('modern');
+    expect(resolveCharacterLight({ hero }).highlight.Hair.kind).toBe('streak');
+  });
+
+  for (const style of ['modern-anime', 'shonen-high']) it(style + ' closes the play crown on its own grid', () => {
+    const h = character('female', style, 'heroine');
+    const a = animeHead({ ...animeHeroEffective(h), preset: heroHeadPole(h), grade: 'play', register: 'lowpoly' });
+    const audit = auditLayered(compileLayered(a));
+    expect(audit.hairCap.nonManifold).toBe(0);
+    expect(Object.values(audit).every((r) => r.pass)).toBe(true);
+  }, 30000);
+
+  it('shades the same lock tones after the character light is serialized', () => {
+    const hero = character('male', 'modern-anime', 'lead');
+    const recipe = animeHead({ ...animeHeroEffective(hero), preset: heroHeadPole(hero), grade: 'play' });
+    const mesh = compileLayered(recipe), light = resolveCharacterLight({ hero, recipe });
+    const fills = (light) => characterLitPieces(mesh, { light, palette: recipe.palette })
+      .filter((p) => p.part.startsWith('hair')).map((p) => p.fill);
+    const tones = fills(light);
+    expect(new Set(tones).size).toBeGreaterThan(3);
+    expect(fills(JSON.parse(JSON.stringify(light)))).toEqual(tones);
+  }, 30000);
 
   it('applies the iris dial once on the new lenses only, with no extra triangles', () => {
     for (const style of ['shonen-high', 'modern-anime']) {

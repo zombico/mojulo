@@ -112,7 +112,7 @@ export const ANIME_SCULPT_KEYS = ANIME_SCULPT.KEYS;
 /** the nose's form: `round` the graphic base's (a ridge and a tip as soft bumps), `pyramid` a ridge between two flat
  * side planes, the bridge raised from its root and the tip pointing out over an underside cut back to the lip */
 export const NOSE_SHAPES = Object.freeze(['round', 'pyramid']);
-export const SCULPT_SHAPE_KEYS = Object.freeze({ fissureShape: Object.freeze(Object.keys(FISSURE_SHAPES)), browShape: BROW_SHAPES, noseShape: NOSE_SHAPES, finish: Object.freeze(['classic', 'modern']) });
+export const SCULPT_SHAPE_KEYS = Object.freeze({ fissureShape: Object.freeze(Object.keys(FISSURE_SHAPES)), browShape: BROW_SHAPES, noseShape: NOSE_SHAPES, finish: Object.freeze(['classic', 'modern', 'modern-soft']) });
 
 /** Error strings (empty = valid): `false` (the studio's face), `true` (the graphic base), a move, an object of words and
  * shape words, or a list of moves and objects. */
@@ -161,7 +161,8 @@ export function sculptBuild(pole, resolved) {
   if (resolved === false) return null;
   const R = { ...ANIME_SCULPT.DEFAULT, ...(resolved || {}) }, B = structuredClone(GRAPHIC_BASE[pole].sculpt), h = (x) => x * H_STUDIO;
   const out = { ...B };
-  if (R.finish === 'modern') {
+  if (R.finish === 'modern' || R.finish === 'modern-soft') {
+    if (R.finish === 'modern-soft') out.softContour = true;
     out.modern = true;
     out.lidRamp = [0.12, 1.42];
     out.lidTailTaper = 0.68;

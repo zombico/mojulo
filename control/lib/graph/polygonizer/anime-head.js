@@ -1046,7 +1046,7 @@ export function animeHead({ preset = 'female', face = {}, hair, expression = 'ne
     });
     // the nose's wedge keeps its own normals by this much (its sides take the light and the shade: a nose at an angle)
     const noseKeep = model.nose ? Object.fromEntries(flat.map((p, v) => [`v${v}`, Math.round(model.nose.keep(p) * 100) / 100]).filter(([, w]) => w >= 0.05)) : null;
-    return { size: FACE_PAINT_SIZE, faces, uv, layers: paintLayers(model.parts, (p) => unpitch(p), { noseWidth: model.nose?.width, modern: recipe.sculpt?.modern }), ...(noseKeep ? { noseKeep } : {}) };
+    return { size: FACE_PAINT_SIZE, faces, uv, layers: paintLayers(model.parts, (p) => unpitch(p), { noseWidth: model.nose?.width, modern: recipe.sculpt?.modern, soft: recipe.sculpt?.softContour }), ...(noseKeep ? { noseKeep } : {}) };
   })() : null;
   for (const ear of components(meshOf(trisOf(skinFlat, model.ears.start, model.ears.end), null))) { const m = outward(orientConsistently(ear)); m.groups = m.groups.map(() => 'Skin'); meshes[centroid(m)[0] > 0 ? 'earR' : 'earL'] = SCULPT ? animeEar(m, COARSE ? 'lowpoly' : register, toM(model.pivot), model.pitch) : m; }
   const lens = (part, group, depth) => {
@@ -1108,6 +1108,7 @@ export function animeHead({ preset = 'female', face = {}, hair, expression = 'ne
     parts[name] = { layer: 2, closure: 'closed', pin, group,
       offsets: Object.fromEntries(m.points.map((p, i) => [`v${i}`, surfaceLocalOffset(frame, p).map(r6)])),
       faces: Object.fromEntries(m.faces.map((f, i) => [`f${i}`, f.map((v) => `v${v}`)])), ...(groups ? { groups } : {}), ...(SCULPT ? layerFlag(name) : {}), ...(name === 'face' && painted ? { paint: painted } : {}),
+      ...(name === 'face' && recipe.sculpt?.softContour ? { softContour: true } : {}),
       ...(m.coat ? { coat: { spec: m.coat.spec, uv: Object.fromEntries(m.coat.uv.map((q, i) => [`v${i}`, [r6(q[0]), r6(q[1])]])), length: r6(m.coat.length), radius: r6(m.coat.radius), span: r6(m.coat.span) } } : {}) };
   }
   // `only`: just those parts, at the head's scale, and nothing measured (no coverage, no landmarks, no neutral twin) — the

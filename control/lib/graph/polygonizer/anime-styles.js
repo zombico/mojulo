@@ -148,7 +148,7 @@ export const ANIME_STYLES = Object.freeze({
     male: Object.freeze({
       ...action.male,
       face: Object.freeze({ ...action.male.face, width: 0.98, lower: 1.04, jaw: 1.04, cheekVolume: 0.96, chin: 0.8, eyeWidth: 1.06, eyeHeight: 1.06, iris: 1, tilt: 0.025 }),
-      sculpt: Object.freeze({ ...action.male.sculpt, finish: 'modern', fissureShape: 'hooded', lidWeight: 1.03, lidAngle: 13, lidFlick: 14, browThick: 0.84, browAngle: 1, browGap: 1.18, pupil: 1.02, catchlight: 1.24, irisOval: 0.93, fissureHeight: 1.03 }),
+      sculpt: Object.freeze({ ...action.male.sculpt, finish: 'modern-soft', fissureShape: 'hooded', lidWeight: 1.07, lidAngle: 13, lidFlick: 14, browThick: 0.84, browAngle: 1, browGap: 1.18, pupil: 1.02, catchlight: 1.24, irisOval: 0.93, fissureHeight: 1.03 }),
       bands: Object.freeze({ ...action.male.bands, eyeWidth: [0.18, 0.23] }),
     }),
     female: Object.freeze({
