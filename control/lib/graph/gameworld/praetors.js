@@ -64,6 +64,20 @@ import { bossLaws } from '../boss/bosses.js';
 import { windClips, mirrorPose } from '../boss/looks.js';
 
 const f = Object.freeze;
+// On the tiered body the standard thigh plates stop short of the dark knee joint.
+// Fit each half of the knee cup to the bridge instead, following the bend like Volgoth's.
+const praetorKnees = (group) => ['R', 'L'].flatMap((leg) => [leg, leg === 'R' ? 'L' : 'R'].map((side) => {
+  const outer = side === leg;
+  return f({ id: `kneeBridge${leg}-cop${outer ? '' : 'M'}`, part: `kneeBridge${leg}`, mode: 'shell', side,
+    over: f([`thigh${leg}`, `shank${leg}`]), s: f([0, 4]), t: f([0, outer ? 2.4 : 1.6]), nt: outer ? 6 : 4, ns: 4,
+    mugen: 0.008, thick: 0.01, rad: 0.03, group, rigid: true,
+    signature: outer ? f({ kind: 'facing', dir: f([0, 1, 0]), side, r: 0.017, h: 0.007, m: 8, rim: 0.6, group: 'Rivet' }) : f({ kind: 'studs', j: -1, count: 1, r: 0.006, h: 0.004, m: 4, group: 'Rivet' }) });
+}));
+// Raised seams in the same rest frame as the crescent, pinned to the chest.
+// Use a single carrier per stroke so the neighbouring strips never inflate one another.
+const chestStroke = (id, pts, r, group) => f({ id: `torso-${id}`, part: 'torso', mode: 'shell', share: true,
+  s: f([0.4, 0.5]), t: 'wrap', nt: 8, ns: 1, mugen: 0, thick: 0.001, group, ghost: true, stack: false,
+  signature: f({ kind: 'polyline', pts: f(pts.map((p) => f(p))), r, sides: 8, group }) });
 /** an arm's direction in its own frame (+y ahead, +x its right, +z up), the pose words' */
 const A = (x, y, z) => f({ x, y, z });
 /** the guard a Praetor stands in when its row says none, its weapon in its right hand (see the header): its FEET
@@ -166,9 +180,8 @@ export const PRAETORS = f({
     figure: f({ name: 'Svothrir', cast: f({ pole: 'male', build: 'brute' }), head: 'landmark',
       tune: f({ shoulders: 1.22, depth: 1.15, waist: 1.15, upperArm: 1.35, forearm: 1.3, thigh: 1.25, calf: 1.2, neck: 0.85 }),
       gesture: f(['relaxed', f({ spine: f({ curl: 0.22 }), hinge: 6, crouch: 0.08 })]),
-      adorn: f({ type: 'armor', style: 'knight', language: f({ pauldron: 'bell', focalSide: 'L' }), without: f(['tasset']), dials: f({ stylize: 0.45, mass: 1.05, ornament: 1 }),
+      adorn: f({ type: 'armor', style: 'knight', language: f({ pauldron: 'bell', focalSide: 'L' }), without: f(['tasset', 'poleyn']), dials: f({ stylize: 0.45, mass: 1.05, ornament: 1 }),
         theme: f({ dials: f({ stylize: 0.4, mass: 1.05, ornament: 1 }),
-          secondary: f({ motif: 'ribs', group: 'Iron', count: 5 }),
           edge: f([f({ motif: 'rim', group: 'Iron', on: f(['plates']) })]),
           crest: f({ motif: 'spikes', group: 'Plate', profile: 'even', count: 2 }),
           cloth: f({ tabard: f({ group: 'Cloth', len: 0.55, w: 0.3 }) }),
@@ -176,6 +189,12 @@ export const PRAETORS = f({
           tones: f({ Plate: '#a9b5a4', Iron: '#4a5248', Trim: '#c9a64a', Rivet: '#e6c25a', Leather: '#1a1414', Socket: '#050404', Glow: '#f0b030', Cloth: '#1c1226', Edge: '#a9b5a4' }),
           emissive: f(['Glow']) }),
         with: f([
+          ...praetorKnees('Plate'),
+          // The card's uneven ink strokes fan from the high shoulder down beneath the crescent.
+          ...[1.045, 1.101, 1.157, 1.213].map((z, i) => chestStroke(`ribSweep${i}`, [
+            [0.192, 0.129, z + 0.1], [0.146, 0.156, z + 0.052], [0.078, 0.176, z + 0.02],
+            [0, 0.181, z], [-0.072, 0.176, z - 0.009], [-0.149, 0.145, z + 0.006],
+          ], f([0.008, 0.012, 0.013, 0.011, 0.006]), 'Iron')),
           f({ id: 'cranium-helm', mode: 'shell', part: 'cranium', s: f([6.6, 8]), t: 'wrap', nt: 8, ns: 1, mugen: 0.002, thick: 0.009, rad: 0.01, group: 'Socket', rigid: true, stack: false,
             signature: f({ kind: 'helm', n: 2.8, pad: 0.0164, crown: 0.9, visor: 'lenses', visorGroup: 'Glow', group: 'Socket', muzzle: 0, flare: 0 }) }),
           f({ id: 'torso-crescent', mode: 'shell', part: 'torso', share: true, s: f([0.4, 0.5]), t: 'wrap', nt: 8, ns: 1, mugen: 0, thick: 0.001, group: 'Trim', ghost: true, stack: false,
@@ -236,7 +255,7 @@ export const PRAETORS = f({
     // hip, its point level past the shield's edge, as a cobra waits
     stance: f([
       f({ support: 'both', stance: 3, stagger: 0.6, heelR: -24, crouch: 0.58, spine: f({ lean: f(['forward', 0.2]), twist: f(['right', 0.22]) }), hinge: 20, head: f({ pitch: -10 }),
-        armL: A(-0.3, 0.6, -0.74), elbowL: 22, armR: A(0.42, -0.38, -0.82), elbowR: 96 }),
+        armL: A(-0.25, 0.54, -0.805), elbowL: 30, armR: A(0.42, -0.38, -0.82), elbowR: 96 }),
     ]),
     // HIS BLOWS, the spear in his right hand (gripped as a blade, its head leading from the fist and rising a little off
     // the arm's line, so a level thrust is made with the arm reaching a little down) and the shield on his left arm: the Adder's Thrust coiled back low behind the
@@ -279,6 +298,13 @@ export const PRAETORS = f({
           tones: f({ Plate: '#b4c2a2', Iron: '#3a3d42', Trim: '#9c6f35', Rivet: '#c9a64a', Leather: '#141012', Socket: '#050404', Glow: '#f0b030', Kilt: '#0c0a0a', Hide: '#2c1d12', Crease: '#0e0906', Ember: '#5a1408', Fang: '#ddd2b4' }),
           emissive: f(['Glow']) }),
         with: f([
+          // The card's crescent lames over bronze. Broader at the collar, narrower at the belt.
+          ...[1.415, 1.487, 1.559, 1.635].flatMap((z, i) => [1, -1].map((d) => {
+            const w = (0.133 + 0.021 * i) * d;
+            return chestStroke(`lame${i}${d > 0 ? 'R' : 'L'}`, [
+              [0, 0.121, z], [w * 0.37, 0.123, z - 0.011], [w * 0.76, 0.105, z], [w, 0.073, z + 0.043],
+            ], f([0.023, 0.031, 0.027]), 'Plate');
+          })),
           f({ id: 'cranium-helm', mode: 'shell', part: 'cranium', s: f([6.6, 8]), t: 'wrap', nt: 8, ns: 1, mugen: 0.002, thick: 0.003, rad: 0.01, group: 'Socket', rigid: true, stack: false,
             signature: f({ kind: 'helm', n: 2.8, pad: 0.011, crown: 0.75, visor: 'lenses', visorGroup: 'Glow', group: 'Socket' }) }),
           f({ id: 'cranium-beastSkull', mode: 'shell', part: 'cranium', s: f([6.6, 8]), t: 'wrap', nt: 8, ns: 1, mugen: 0, thick: 0.001, group: 'Hide', ghost: true, stack: false,
@@ -474,7 +500,7 @@ export const PRAETORS = f({
     // forward and the right heel up behind, square and patient
     stance: f([
       f({ support: 'both', stance: 2.2, stagger: 0.35, heelR: -16, crouch: 0.25, spine: f({ lean: f(['forward', 0.1]) }), hinge: 6, head: f({ pitch: -4 }),
-        armR: A(0.12, 0.55, -0.83), elbowR: 35, armL: A(-0.04, 0.56, -0.83), elbowL: 46 }),
+        armR: A(-0.74, 0.22, -0.62), elbowR: 53, armL: A(0.6, 0.52, -0.61), elbowL: 38 }),
     ]),
     // HIS BLOWS, the greatsword two-handed (the left hand on the hilt below the right): the Hew (and the Held Hew, the
     // same wind-up held) lifted over his helm, then brought down before him; the Reaping Arc drawn back low behind his
@@ -499,9 +525,15 @@ export const PRAETORS = f({
     figure: f({ name: 'Caillus', cast: f({ pole: 'male', build: 'heroic' }), head: 'landmark', hair: 'none',
       tune: f({ stature: 1.08, shoulders: 1.18, waist: 1.06, depth: 1.12, upperArm: 1.12, forearm: 1.1, thigh: 1.1, calf: 1.05, neck: 1.1 }),
       gesture: f(['relaxed', f({ spine: f({ curl: 0 }), hinge: 0, stance: 1.9, shR: f({ yaw: 0, pitch: 20, roll: -55 }), elbowR: 115, shL: f({ yaw: 0, pitch: 20, roll: 55 }), elbowL: 115 })]),
-      adorn: f({ type: 'armor', style: 'knight', language: f({ pauldron: 'bell', focalSide: 'R' }), without: f(['pauldron', 'couter']), dials: f({ stylize: 0.45, mass: 1.2, ornament: 1 }),
+      adorn: f({ type: 'armor', style: 'knight', language: f({ pauldron: 'bell', focalSide: 'R' }), without: f(['pauldron', 'couter', 'poleyn']), dials: f({ stylize: 0.45, mass: 1.2, ornament: 1 }),
         theme: f({ tones: f({ Plate: '#4a3e5c', Iron: '#4a4052', Trim: '#bdbbc0', Rivet: '#d8d6d2', Accent: '#bdbbc0', Leather: '#1a1418', Pale: '#d8d6d2', Mane: '#efebe2', Socket: '#5a5066', Glow: '#f0b030' }), emissive: f(['Glow']) }),
         with: f([
+          ...praetorKnees('Plate'),
+          // A light yoke folded down the centre over the violet cuirass.
+          ...[1, -1].map((d) => chestStroke(d > 0 ? 'mantleR' : 'mantleL', [
+            [0, 0.174, 1.454], [0.074 * d, 0.159, 1.49], [0.153 * d, 0.133, 1.519],
+            [0.23 * d, 0.106, 1.556], [0.275 * d, 0.085, 1.592],
+          ], f([0.052, 0.069, 0.06, 0.035]), 'Pale')),
           f({ id: 'cranium-face', mode: 'shell', part: 'cranium', s: f([6.6, 8]), t: 'wrap', nt: 8, ns: 1, mugen: 0.002, thick: 0.003, rad: 0.01, group: 'Socket', rigid: true, stack: false, signature: f({ kind: 'helm', n: 2.8, pad: 0.011, crown: 0.75, muzzle: 0.014, visor: 'lenses', visorGroup: 'Glow', lens: 0.014, group: 'Socket' }) }),
           f({ id: 'cranium-helm', mode: 'shell', part: 'cranium', s: f([6.6, 8]), t: 'wrap', nt: 8, ns: 1, mugen: 0.002, thick: 0.003, rad: 0.01, group: 'Pale', rigid: true, stack: false, signature: f({ kind: 'helm', n: 2.4, pad: 0.026, crown: 0.85, flare: 0.5, group: 'Pale', window: f({ w: 0.85, brow: 0.1, bottom: 0.12, thick: 0.006, nape: 0.2, jaw: f({ drop: 0.25, curl: 0.25, wrap: 0.5 }), back: f({ tuck: 0.2 }), rim: f({ group: 'Iron', w: 0.013, t: 0.004 }) }), brow: f({ group: 'Pale', t: 0.012 }), coronet: f({ count: 1, len: 0.22, r: 0.022, u: 0.96, arc: 0.01, lean: 0, profile: 'even', group: 'Pale' }), ponytail: f({ u: 0.86, len: 0.6, r: 0.036, n: 22, spread: 0.5, back: 0.85, wild: 0.9, flick: 0.3, group: 'Mane', tie: f({ group: 'Pale', r: 0.03 }) }) }) }),
           f({ id: 'cranium-crest', mode: 'shell', part: 'cranium', s: f([6.6, 8]), t: 'wrap', nt: 8, ns: 1, mugen: 0, thick: 0.001, ghost: true, stack: false, group: 'Mane', signature: f({ kind: 'polyline', pts: f([f([0, 0.095, 1.967]), f([0, 0.06, 1.997]), f([0, 0, 2.012]), f([0, -0.06, 2.002]), f([0, -0.1, 1.972]), f([0, -0.122, 1.932])]), r: f([0.024, 0.03, 0.03, 0.028, 0.022]), sides: 4, group: 'Mane' }) }),

@@ -270,3 +270,36 @@ describe('a Praetor\'s wind-ups, blows and stance', () => {
     expect(weaponHand({ gear: { right: {}, left: {} } })).toBe('right');
   });
 });
+
+
+import { stampHero, withDefaultForm, withDefaultWalk } from '../polygonizer/motion-stamp.js';
+import { compileLayered } from '../polygonizer/station-loft.js';
+import { poseLayered } from '../polygonizer/hero-gesture.js';
+
+describe('card armour on the minted figure', () => {
+  it.each([
+    ['svothrir', 'ribSweep', 4],
+    ['caillus', 'mantle', 2],
+    ['volgoth', 'lame', 8],
+  ])('%s wears its chest strokes and fitted knee caps through the guard', (name, stroke, count) => {
+    const hero = heroRecord(stampHero(withDefaultWalk(withDefaultForm(praetorLook(name).spec))));
+    const { recipe, dials } = expandLayeredManifest({ kind: 'layered', hero });
+    const base = compileLayered(recipe, dials);
+    const { mesh } = poseLayered(base, recipe, recipe.clips.stance[0]);
+    const indices = (prefix) => mesh.pointIds.flatMap((key, i) => key.startsWith(prefix) ? [i] : []);
+    const strokes = indices('adorn.torso-' + stroke);
+    expect(new Set(strokes.map((i) => mesh.pointIds[i].split('.')[1].split('/')[0])).size).toBe(count);
+    expect(mesh.vertices.every((p) => p.every(Number.isFinite))).toBe(true);
+    for (const leg of ['R', 'L']) {
+      const cap = indices('adorn.kneeBridge' + leg + '-cop');
+      const knee = indices('kneeBridge' + leg + '/');
+      expect(cap.length).toBeGreaterThan(0);
+      expect(knee.length).toBeGreaterThan(0);
+      const span = (vertices, axis) => {
+        const v = vertices.map((i) => mesh.vertices[i][axis]);
+        return Math.max(...v) - Math.min(...v);
+      };
+      for (const axis of [0, 1, 2]) expect(span(cap, axis)).toBeLessThan(span(knee, axis) + 0.12);
+    }
+  }, 30000);
+});
