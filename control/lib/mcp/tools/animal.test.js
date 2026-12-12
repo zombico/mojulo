@@ -277,7 +277,7 @@ it('mints an opt-in sculpted face with motion and refuses unsupported species', 
 
 it('mints a winter wolf with motion and reports unsupported coats', async () => {
   const mint = species => mintSolidHandler({ kind: 'animal', title: 'Winter', ref: 'an_winter', spec: { species, coat: 'winter', motion: 'trot' } });
-  await expect(mint('fox')).rejects.toThrow(/requires a wolf/);
+  await expect(mint('horse')).rejects.toThrow(/requires a wolf/);
   await expect(mint('wolf')).resolves.toMatchObject({ ok: true, species: 'wolf', coat: { in: 'winter' } });
   const plan = SketchRepository.getByRef('an_winter').manifest.plan;
   expect(plan.include.some(i => i.name === 'pelage')).toBe(true);
@@ -327,4 +327,15 @@ it('combines fox paws with a sculpted walking face', async () => {
   const { plan } = SketchRepository.getByRef('an_redfox').manifest;
   expect(plan.include.at(-1).parts['fur.foreDigit0R'].pin.parent).toBe('forePawR');
   expect(plan.heads[0].plan.ornaments.some(o => o.name === 'muzzlePad')).toBe(true);
+});
+
+it.each(['fox', 'lynx', 'brownBear'])('mints a painted winter %s with a pinned ruff and toes', async species => {
+  const spec = { species, coat: 'winter', motion: 'walk', surface: 'painted-v1' };
+  const ref = 'an_winter_' + species.toLowerCase();
+  await expect(mintSolidHandler({ kind: 'animal', title: 'Winter', ref, spec }))
+    .resolves.toMatchObject({ ok: true, species, coat: { in: 'winter' } });
+  const { plan } = SketchRepository.getByRef(ref).manifest;
+  expect(plan.motion.surface).toBe('painted-v1');
+  expect(plan.include.some(i => i.parts?.['fur.ruff0R']?.pin.parent === 'cranium')).toBe(true);
+  expect(plan.include.some(i => i.parts?.['fur.foreDigit0R']?.pin.parent === 'forePawR')).toBe(true);
 });

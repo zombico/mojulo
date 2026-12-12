@@ -34,7 +34,7 @@ import { renderAnimalToSvg, ANIMAL_VIEWS } from '@/lib/graph/polygonizer/figure-
 import { ZOO_BUILDS } from '@/lib/graph/polygonizer/figure-animal-build';
 import { QUADRUPED_ARCHETYPES } from '@/lib/graph/polygonizer/figure-animal';
 import { groundedFeet } from '@/lib/graph/polygonizer/figure-animal-foot';
-import { winterWolfPlan } from '@/lib/graph/fauna/winter-wolf.js';
+import { winterPlan, hasWinterCoat } from '@/lib/graph/fauna/winter-coats.js';
 import { sculptedPlan } from '@/lib/graph/fauna/heads/sculpt.js';
 import { SPECIES as FAUNA, speciesPlan, speciesParams, stanceOf } from '@/lib/graph/fauna/species';
 import { withMotion, motionGaits, motionBehaviors, motionReactions, checkBehaviors } from '@/lib/graph/fauna/rig';
@@ -211,9 +211,9 @@ export async function createAnimalHandler(input) {
   // THE COAT IN ITS WORLD (opt-in `coat: 'world'`, a game's foes: gameworld/foes.js): the animal's own colours taken to
   // the setting's ramps (mutagen/setting.js dressCoat); its face's details stay its own. Absent ⇒ the species' own coat
   const winter = input.coat === 'winter';
-  if (winter && (!species || maker || archetype || bug || oozed)) throw new Error("coat: 'winter' requires an unmutated wolf");
+  if (winter && (!species || maker || archetype || bug || oozed)) throw new Error("coat: 'winter' requires an unmutated wolf, fox, lynx or brownBear");
   const coatWorld = input.coat != null && !winter;
-  if (coatWorld && input.coat !== 'world') throw new Error('animal: `coat` is \'world\' (the animal\'s own colours taken to its game\'s ramps), \'winter\' (wolf only) or left out');
+  if (coatWorld && input.coat !== 'world') throw new Error('animal: `coat` is \'world\' (the animal\'s own colours taken to its game\'s ramps), \'winter\' (wolf, fox, lynx or brownBear) or left out');
   if (coatWorld && !(setting && Array.isArray(setting.ramps) && setting.ramps.length)) throw new Error('animal: `coat: \'world\'` dresses the coat from a `setting`\'s ramps: pass the game\'s setting (its kit\'s ramps)');
   if (coatWorld && (maker || archetype || bug)) throw new Error('`coat` dresses a `species`\' own colours; a maker body, an archetype or a bug takes none yet');
   if (maker !== undefined && maker !== null) {
@@ -263,7 +263,7 @@ export async function createAnimalHandler(input) {
   }
   if (oozed && !FAUNA[species]) throw new Error(`\`ooze\` and \`stylism\` mutate a ring-plan species; '${species}' is ${BUG_SPECIES[species] ? 'a bug' : 'a figure-body recipe'} and takes none yet`);
 
-  if (winter && species !== 'wolf') throw new Error("coat: 'winter' requires a wolf");
+  if (winter && !hasWinterCoat(species)) throw new Error("coat: 'winter' requires a wolf, fox, lynx or brownBear");
   const style = input.catStyle;
   if (style != null && (typeof style !== 'string' || !Object.hasOwn(catStyles, style) || species !== 'houseCat' || oozed || setting || coatWorld || carved.statue || input.motion === false)) {
     throw new Error('catStyle requires a plain animated houseCat. Choose ' + Object.keys(catStyles).join(', '));
@@ -275,7 +275,7 @@ export async function createAnimalHandler(input) {
       throw new Error('natural-v1 requires an animated fauna species without catStyle, mutation, setting, world coat or statue');
     }
   } else if (surface != null && (!["vertex-v1", "painted-v1"].includes(surface) || !(winter || species === "houseCat") || coatWorld || oozed || setting || (!input.motion && !style) || carved.statue)) {
-    throw new Error("Use vertex-v1 or painted-v1 with motion on a winter wolf or houseCat without setting, mutation or statue");
+    throw new Error("Use vertex-v1 or painted-v1 with motion on an animal in a winter coat or a houseCat without setting, mutation or statue");
   }
   if (sculpt && !FAUNA[species]) throw new Error('Sculpted faces require a fauna species');
   // An ARTHROPOD (lib/graph/bugs): a worked bug by `species` (or the name people say, resolved above), or one nobody
@@ -318,7 +318,7 @@ export async function createAnimalHandler(input) {
     const B = oozed ? oozeBody(species, { ooze, seed, stylism, ...(setting ? { setting } : {}), ...(colors ? { colors } : {}) }) : null, M = B?.mutagen ?? null, rid = B?.rid ?? species;
     const toon = settingToon(setting);
     const motion = motionSpec(rid, input.motion ?? (style ? 'walk' : undefined));
-    const seat = B?.report ?? {}, plan = style ? catPlan(speciesParams(species), colors, style) : winter ? winterWolfPlan() : sculpt ? sculptedPlan(species, colors) : M ? B.plan : colors ? buildFauna({ ...speciesParams(species), colors }) : speciesPlan(species);
+    const seat = B?.report ?? {}, plan = style ? catPlan(speciesParams(species), colors, style) : winter ? winterPlan(species) : sculpt ? sculptedPlan(species, colors) : M ? B.plan : colors ? buildFauna({ ...speciesParams(species), colors }) : speciesPlan(species);
     if (style || input.paws === "rounded") roundedPaws(plan, FAUNA[species].family);
     const moved = motion ? withMotion(plan, rid, motion.gaits, motion.keys, motion) : plan;
     if (style) moved.motion.catStyle = style;

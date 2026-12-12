@@ -35,7 +35,7 @@ const fur = new Set('Coat Sock Ash Fur FurAlt Tip Belly Coal Slate Guard Silver 
 
 // Three bands: plain directional strokes, tapering tabby bars and tail rings.
 // Mirror the brush at its edges. Keep an unpainted white corner for eyes etc.
-function atlas(style) {
+function atlas(style, winter = false) {
   const w = 256, h = 256, grey = Buffer.alloc(w * h, 255);
   const fold = (x, n) => Math.abs((x % (2 * n)) - n);
   for (let y = 0; y < 240; y++) for (let x = 0; x < w; x++) {
@@ -46,16 +46,51 @@ function atlas(style) {
     const bar = Math.cos(43 * u + 1.7 * Math.sin(5 * t + 9 * u) + grain * .6);
     const mask = y < 80 ? 0 : y < 160 ? clamp((bar - .2 - t * .85) * 5) * clamp(1.6 - 1.7 * t)
       : clamp(3 * Math.sin(41 * u + .5 * grain));
-    grey[y * w + x] = Math.round((style ? 216 + 24 * grain : 195 + 60 * grain) * (1 - .55 * mask));
+    grey[y * w + x] = Math.round((winter ? 192 + 62 * grain : style ? 216 + 24 * grain : 195 + 60 * grain) * (1 - .55 * mask));
   }
   return { w, h, url: 'data:image/png;base64,' + encodePngGrey(grey, w, h).toString('base64') };
+}
+
+// Bind-space shoulder height, rump and nose. Material colours carry the
+// species markings, including the fox's stockings and the lynx's black bob.
+const winterBounds = { fox: [.39,-.69,.57], lynx: [.65,-.46,.55], brownBear: [1.06,-.94,1.12] };
+function winterSurface(mesh, species, opts, painted) {
+  const [height, rear, nose] = winterBounds[species];
+  const palette = { ...opts.palette }, tint = [], uv = [];
+  const colours = new Map();
+  for (const [i, tri] of mesh.faces.entries()) {
+    const g = mesh.groups[i];
+    if (!fur.has(g) || !opts.palette[g]) { tint[i] = opts.tint?.[i]; continue; }
+    if (!colours.has(g)) colours.set(g, opts.palette[g].slice(1).match(/../g).map(v => parseInt(v,16)/255));
+    const colour = colours.get(g);
+    palette[g] = '#ffffff';
+    const part = mesh.pointIds[tri[0]].split('/')[0];
+    const leg = /Arm|Paw|Digit|pastern|thigh|shin|meta/.test(part);
+    const head = /cranium|jaw|ear|ruff|muzzle/i.test(part);
+    uv[i] = [];
+    tint[i] = tri.map((vi,k) => {
+      const [x,y,z] = mesh.vertices[vi], h = z / height;
+      let u = (nose-y)/(nose-rear), v = 1.12-h;
+      if (leg) { u = 1-h; v = .5 + (Math.abs(x)+y*.18)/height; }
+      if (head) { u = (nose-y+Math.abs(x))/height; v = 1.6-h; }
+      uv[i].push([.02+.96*clamp(u), 1-(4+72*clamp(v))/256]);
+      const dorsal = clamp((h-.72)*3.4);
+      const shade = leg ? .7+.38*clamp(h*1.5) : head ? 1.08-.16*dorsal : 1.12-.31*dorsal;
+      return colour.map((c,j) => clamp(c*shade*(painted ? 1.13 : 1)*(opts.tint?.[i]?.[k]?.[j] ?? 1)));
+    });
+  }
+  return { ...opts, palette, tint, ...(painted ? { paint: {
+    atlas: atlas(true, true), white: [.5,.03], painted: () => false, clothUV: i => uv[i],
+  } } : {}) };
 }
 
 export function coatOptions(mesh, species, surface, opts, style) {
   if (style != null && (species !== 'houseCat' || !Object.hasOwn(catStyles, style))) throw new Error('Unknown cat style');
   const cat = species === 'houseCat', painted = surface === 'painted-v1';
-  if ((!cat && species !== 'wolf') || (!painted && surface !== 'vertex-v1')) throw new Error('Unknown coat study');
+  if (!painted && surface !== 'vertex-v1') throw new Error('Unknown coat study');
   if (opts.character || opts.paint || opts.fields) throw new Error('Coat study requires plain fauna shading');
+  if (Object.hasOwn(winterBounds, species)) return winterSurface(mesh, species, opts, painted);
+  if (!cat && species !== 'wolf') throw new Error('Unknown coat study');
   const [dark, crown, flank, cream] = swatches[species].map(hex => hex.match(/../g).map(v => parseInt(v, 16) / 255));
   const palette = { ...opts.palette }, tint = [], uv = [];
   for (const [i, tri] of mesh.faces.entries()) {
