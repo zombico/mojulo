@@ -81,3 +81,22 @@ describe('an order', () => {
     expect(R.order.events.map((e) => e.state)).toEqual(['unwritten', 'written']);
   });
 });
+
+it('directs a silent event from the ordered cast on the supplied set', async () => {
+  const { sceneScreenplay } = await import('./film.js');
+  const { actScene } = await import('../actor/scene.js');
+  const { coverScene } = await import('../actor/coverage.js');
+  const cinematic = { event: 'boss-entrance', seed: 42, duration: 8 };
+  const F = filmOfOrder({ ...ORDER, events: [{ ...ORDER.events[0], cinematic }] });
+  expect(filmErrors(F)).toEqual([]);
+  const sp = sceneScreenplay(F, 'arrival');
+  expect(sp.world_ref).toBe('sk_field');
+  const scene = actScene(sp);
+  expect(scene.seconds).toBe(8);
+  const plan = coverScene(scene, { cinematic: sp.cinematic });
+  expect(plan.shots.map(s => s.camera)).toEqual(['intent-0', 'intent-1', 'intent-2']);
+  expect(plan.shots[1].name).toBe('low on jon');
+  expect(plan.shots.at(-1).span[1]).toBe(8);
+  expect(coverScene(scene,{cinematic})).toEqual(plan);
+  expect(coverScene(scene,{cinematic:{...cinematic,seed:43}})).not.toEqual(plan);
+});

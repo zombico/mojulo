@@ -23,6 +23,7 @@
  * Pure and deterministic.
  */
 
+import { direct } from '../shoot/director.js';
 import { cameraStyleOf, cameraStyleErrors } from './camera-styles.js';
 import { solveFraming } from '../shoot/framing.js';
 import { hfovForFocal } from '../shoot/lens.js';
@@ -197,6 +198,28 @@ export function fitSight(f, sight) {
  * are shot as the card says (coverStyled); none, or `classical`, is the coverage as it always was.
  */
 export function coverScene(S, opts = {}) {
+  if (opts.cinematic !== undefined) {
+    const { pt, heading } = cutsOf(S);
+    const beats = direct(opts.cinematic, Object.keys(S.actors));
+    const cameras = [], shots = [];
+    let t = 0;
+    for (const [i, { shot, for: hold }] of beats.entries()) {
+      const id = 'intent-' + i;
+      const end = i === beats.length - 1 ? S.seconds : r3(t + hold * S.seconds / (opts.cinematic.duration ?? 8));
+      const key = (time, distance) => {
+        const f = frameShot(shot.frame, shot.on.map(w => pt(w, time)), { ...shot, heading: heading(shot.on[0], time) });
+        f.pos = f.pos.map((v,k) => r3(f.poi[k] + (v - f.poi[k]) * distance));
+        const fit = fitSight(fitRoom(f, opts.rooms), opts.sight);
+        return { t: time, pos: fit.pos, poi: fit.poi, focal_mm: focalOf(fit.fov) };
+      };
+      const last = r3(end - 0.001);
+      const change = shot.move === 'push' ? 0.86 : shot.move === 'pull' ? 1.15 : 1;
+      cameras.push({ id, name: shot.frame, type: 'two_node', film_mm: FILM, path: 'linear', keys: [key(t, 1), key(last, change)] });
+      shots.push({ name: shot.frame + ' on ' + shot.on.join(', '), camera: id, span: [t, end], ...(opts.grain > 1 ? { grain: opts.grain } : {}) });
+      t = end;
+    }
+    return { fps: 24, cameras, shots };
+  }
   const card = opts.style != null ? cameraStyleOf(opts.style) : null;
   if (opts.style != null && !card) throw new Error(cameraStyleErrors(opts.style, 'coverage style')[0]);
   return card && card.id !== 'classical' ? coverStyled(S, card, opts) : coverClassical(S, opts);

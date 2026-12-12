@@ -1,3 +1,4 @@
+import { cutTimes } from '../shoot/director.js';
 import { boardFrame } from '../shoot/scout-board.js';
 import { mkdtemp, writeFile, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -85,10 +86,11 @@ export function swingFrame(run, direction, u, size = 960) {
   ball(0, 1, 0.052);
   ball(x, z, 0.108);
   const side = (direction - 0.5) * 0.9;
+  const [, first, second] = cutTimes('product', 1, direction, 'swing');
   const camera =
-    u < 0.38
+    u * 1000 < first
       ? { pos: [0.4 + side + u * 0.25, -2.45 + u * 0.7, 0.68], look: [0.38, 0, 0.51], hfov: 58 }
-      : u < 0.79
+      : u * 1000 < second
         ? { pos: [x + 0.54 + side * 0.35, -0.81, 0.14 + z * 0.7], look: [x - 0.065, 0, z + 0.035], hfov: 46 }
         : { pos: [side, -1.65, 0.46], look: [0, 0, 0.21], hfov: 53 };
   return boardFrame(

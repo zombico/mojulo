@@ -24,6 +24,7 @@
  *
  * Pure and deterministic.
  */
+import { direct } from '../shoot/director.js';
 import { cameraStyleErrors } from '../actor/camera-styles.js';
 import { createHash } from 'node:crypto';
 import { renderErrors } from './render-plan.js';
@@ -33,7 +34,7 @@ export const FILM_KIND = 'film';
 export const isFilmKind = (kind) => kind === FILM_KIND;
 export const FILM_KEYS = Object.freeze(['title', 'cast', 'sets', 'look', 'grade', 'grain', 'style', 'camera', 'render', 'scenes', 'edit', 'order']);
 export const FILM_PART_KEYS = Object.freeze(['persona', 'hero', 'register', 'style', 'role', 'height']);
-export const SCENE_KEYS = Object.freeze(['id', 'set', 'cast', 'marks', 'props', 'hour', 'weather', 'clouds', 'wind', 'life', 'script', 'voice', 'dub', 'seed', 'camera']);
+export const SCENE_KEYS = Object.freeze(['id', 'set', 'cast', 'marks', 'props', 'hour', 'weather', 'clouds', 'wind', 'life', 'script', 'voice', 'dub', 'seed', 'camera', 'cinematic']);
 export const SCENE_PART_KEYS = Object.freeze(['mark', 'register', 'style', 'role', 'height']);
 export const CUTS = Object.freeze(['cut', 'fade']);
 export const FILM_LOOKS = Object.freeze(['film', 'anime']);
@@ -117,6 +118,10 @@ export function filmErrors(F) {
       else if (seen.has(S.id)) errs.push(`${at}.id: '${S.id}' names two scenes`);
       else seen.add(S.id);
       if (typeof S.script !== 'string' || !S.script.trim()) errs.push(`${at}.script: the scene's screenplay ("NAME: the line", directions)`);
+      if (S.cinematic !== undefined) {
+        try { direct(S.cinematic, Object.keys(S.cast ?? {})); } catch (e) { errs.push(at + ': ' + e.message); }
+        if (S.camera !== undefined) errs.push(at + ': cinematic replaces camera');
+      }
       errs.push(...cameraStyleErrors(S.camera, `${at}.camera`));
       if (!isPlain(S.cast) || !Object.keys(S.cast).length) errs.push(`${at}.cast: { <who>: { mark? } }, who is in the scene (each a part of the film's cast)`);
       else for (const [w, C] of Object.entries(S.cast)) {
@@ -169,7 +174,7 @@ export function sceneScreenplay(F, id) {
     ...(S.life !== undefined ? { life: S.life } : {}),
     ...(S.seed !== undefined ? { seed: S.seed } : {}),
     // (how the scene is shot: its own camera style, else the film's, actor/camera-styles.js)
-    ...((S.camera ?? F.camera) !== undefined ? { camera: S.camera ?? F.camera } : {}),
+    ...(S.cinematic !== undefined ? { cinematic: S.cinematic } : (S.camera ?? F.camera) !== undefined ? { camera: S.camera ?? F.camera } : {}),
     // (a set asked for in words plays in the place the film made of it; one not made yet has no world)
     ...(S.set !== undefined && setRef(F.sets[S.set]) ? { world_ref: setRef(F.sets[S.set]) } : {}),
     ...(S.voice ? { voice: S.voice } : {}),

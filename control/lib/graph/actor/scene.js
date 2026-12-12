@@ -124,7 +124,7 @@ export function fittedRead(text, C, rec, seed = 1) {
 export function actScene(scene) {
   const cast = scene.cast ?? {}, names = Object.keys(cast);
   if (names.length < 1) throw new Error('scene: a cast of one actor at least ({ <who>: { register?, style?, role?, mark? } })');
-  const marks = marksOf(scene), beats = parseScreenplay(scene.script, { cast, marks });
+  const marks = marksOf(scene), beats = parseScreenplay(scene.script, { cast, marks, silent: !!scene.cinematic });
   for (const [w, C] of Object.entries(cast)) if (C.mark !== undefined && !Object.hasOwn(marks, C.mark)) throw new Error(`scene: ${w}'s mark '${C.mark}' is not in the set (${Object.keys(marks).join(', ')})`);
 
   // ─── the blocking: where each stands to begin with, facing the nearest other ─────────────────────────────────────

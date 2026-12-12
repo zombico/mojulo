@@ -28,9 +28,11 @@
  *
  * Pure and deterministic.
  */
+import { direct } from '../shoot/director.js';
+import { READ_PAD } from '../persona/read.js';
 export const DELIVERIES = Object.freeze(['animatic', 'film']);
 export const ORDER_KEYS = Object.freeze(['title', 'from', 'for', 'cast', 'places', 'events', 'look', 'deliver']);
-export const EVENT_KEYS = Object.freeze(['id', 'notes', 'place', 'who', 'props', 'script']);
+export const EVENT_KEYS = Object.freeze(['id', 'notes', 'place', 'who', 'props', 'script', 'cinematic']);
 export const BRIEF_KEYS = Object.freeze(['from', 'for', 'deliver', 'events']);
 // (`filmed`: its Blender pack is made, no video yet; `shot`: filmed in mojulo, a video; `rendered`: Blender's render)
 export const ORDER_STATES = Object.freeze(['unwritten', 'written', 'boarded', 'approved', 'cut', 'filmed', 'shot', 'rendered']);
@@ -65,6 +67,10 @@ export function orderErrors(O) {
       else if (seen.has(E.id)) errs.push(`${at}.id: '${E.id}' names two events`);
       else seen.add(E.id);
       if (typeof E.notes !== 'string' || !E.notes.trim()) errs.push(`${at}.notes: what happens, in the client's words`);
+      if (E.cinematic !== undefined) {
+        if (E.script !== undefined) errs.push(at + ': cinematic replaces script');
+        try { direct(E.cinematic, E.who ?? Object.keys(O.cast ?? {})); } catch (e) { errs.push(at + ': ' + e.message); }
+      }
       if (E.script !== undefined && (typeof E.script !== 'string' || !E.script.trim())) errs.push(`${at}.script: the scene's screenplay, where the client wrote one`);
       if (E.place !== undefined && !(isPlain(O.places) && Object.hasOwn(O.places, E.place))) errs.push(`${at}.place: '${E.place}' is not one of the order's places (${isPlain(O.places) ? Object.keys(O.places).join(', ') || 'none' : 'none'})`);
       if (E.who !== undefined && !(Array.isArray(E.who) && E.who.length && E.who.every((w) => isPlain(O.cast) && Object.hasOwn(O.cast, w)))) errs.push(`${at}.who: who is in it, each one of the order's cast (${isPlain(O.cast) ? Object.keys(O.cast).join(', ') : ''})`);
@@ -91,7 +97,10 @@ export function filmOfOrder(O, { kindOf = () => 'hero' } = {}) {
     ...(O.look ? { look: O.look } : {}),
     scenes: O.events.map((E, i) => ({
       id: E.id, ...(E.place !== undefined ? { set: E.place } : {}), cast: Object.fromEntries(events[i].who.map((w) => [w, {}])),
-      ...(E.props ? { props: E.props } : {}), script: E.script ?? draftScript(E.notes),
+      ...(E.props ? { props: E.props } : {}), ...(E.cinematic ? {
+        cinematic: E.cinematic,
+        script: events[i].who[0] + ' waits ' + ((E.cinematic.duration ?? 8) - READ_PAD.lead - READ_PAD.tail).toFixed(3) + ' seconds.',
+      } : { script: E.script ?? draftScript(E.notes) }),
     })),
     edit: { order: O.events.map((E) => E.id) },
     order: { ...(O.from ? { from: O.from } : {}), ...(O.for ? { for: O.for } : {}), deliver: O.deliver ?? 'animatic', events },

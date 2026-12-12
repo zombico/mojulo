@@ -56,6 +56,7 @@
  */
 import { readScenes } from '../playscape/ui/scenes.js';
 import { readQuests } from '../playscape/ui/quests.js';
+import { direct } from '../shoot/director.js';
 import { lowerScript, scriptsIn } from '../playscape/ui/scene-script.js';
 import { directorsNotes } from '../actor/notes.js';
 import { coverScene } from '../actor/coverage.js';
@@ -64,7 +65,7 @@ import { readSlides } from '../game/flow.js';
 const ID = /^[a-z][a-z0-9-]*$/;
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 const err = (m) => new Error(`gameworld: story${m}`);
-const MOMENT_KEYS = ['id', 'who', 'where', 'stand', 'when', 'if', 'sets', 'once', 'beats', 'slides'];
+const MOMENT_KEYS = ['id', 'who', 'where', 'stand', 'when', 'if', 'sets', 'once', 'beats', 'slides', 'cinematic'];
 const SCENE_KEYS = ['id', 'when', 'if', 'sets', 'once', 'beats'];
 
 /** A moment's scene: the scene keys, with the cast's names for the box. */
@@ -81,6 +82,10 @@ export const wonEvent = (beat) => `won:${beat}`;
 export function storyScene(m, cast = {}) {
   const names = Object.fromEntries((m.who ?? []).filter((w) => cast[w]?.name).map((w) => [w, cast[w].name]));
   const scene = { ...Object.fromEntries(SCENE_KEYS.filter((k) => m[k] !== undefined).map((k) => [k, m[k]])), ...(Object.keys(names).length ? { names } : {}) };
+  if (m.cinematic !== undefined) {
+    if (m.beats !== undefined || m.slides !== undefined || m.where?.epoch !== undefined) throw err(' cinematic takes a level and replaces beats or slides');
+    scene.beats = direct(m.cinematic, ['hero', ...(m.who ?? [])]);
+  }
   const slot = m.when?.slot;
   if (slot === undefined) return scene;
   // a slot's scene is heard on the bus as the page raises it; an epoch's begin plays once a game, its seen flag carried
@@ -107,6 +112,7 @@ export function readStory(S) {
     if (GAME_SLOTS.includes(slot)) gameSlot[slot] = m.id;
     // A SLIDESHOW (`slides`: the story in beats over pictures, game/flow.js): a game slot's, played over the game by its
     // flow, on no level's page; it has no level, no people and no beats
+    if (m.cinematic !== undefined && m.slides !== undefined) throw err(' cinematic replaces slides');
     if (m.slides !== undefined) {
       if (!GAME_SLOTS.includes(slot)) throw err(`${at}.slides is a game slot's slideshow: when: { slot: ${GAME_SLOTS.map((x) => `'${x}'`).join(' | ')} }`);
       for (const k of ['where', 'who', 'stand', 'beats', 'if', 'once']) if (m[k] !== undefined) throw err(`${at}.${k}: a slideshow plays over the game, on no level's page (it has slides in place of where, who and beats)`);

@@ -8,3 +8,6 @@ Add seeded cinema treatments to shoot plans with world-space event marks, automa
 ### Interactive field studies
 Use create_exhibit with explain alone to export an offline HTML player. Compare paired pendulum, orbit, derivative and double-slit runs on shared scales. Play to an observation, inspect the relationships, scrub both runs or predict an outcome. Direction and presentation seeds change composition independently of model sampling.
 Opt into a pre-rendered 3D pendulum cutscene with explain.cutscene. Return to the measured energy peak with comparison preserved.
+
+### Direct short game scenes
+Gameworld story moments and studio order events accept cinematic for seeded boss entrances, discoveries, transformations and victories. Live scenes use camera beats on the level. Film orders build a silent scene with keyed coverage. Pendulum films share the seeded cut timing.

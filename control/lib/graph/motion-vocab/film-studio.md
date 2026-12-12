@@ -173,3 +173,23 @@ gate advises and never refuses.
 - The film shot in mojulo draws the cast in its own light, not the set's, with no shadow on the ground, and stands no
   props (the `scene-film` manual's list).
 - Panel edits are written as script and coverage changes in words; a panel cannot be dragged.
+
+## Direct a short cutscene from an event
+
+For live coverage put `cinematic` in a gameworld story moment in place of beats. For example, with a guardian in the cast and a gate level:
+
+```json
+{
+  "id": "arrival",
+  "where": { "level": "gate", "place": "pocket" },
+  "when": { "reach": true },
+  "who": ["guardian"],
+  "cinematic": { "event": "boss-entrance", "treatment": "intimidation", "duration": 8, "seed": 42 }
+}
+```
+
+The hero is the viewpoint. The first named cast member gets the reveal. Three timed camera beats use the stage's entities. The director issues no movement, teleport or level load. Existing story controls, flags and triggers still apply. Use a staged prologue with keep for a same-page handoff. The camera describes the event. Author any actual transformation, entrance animation or victory logic separately.
+
+For a film, put the same cinematic object on a film.order event instead of script. Give it notes, a place and an ordered who list such as ["hero","guardian"]. The first part takes the viewpoint, the second the reveal. The studio supplies a timed silent hold and keyed coverage on the supplied set. Review the boards and shoot normally. Reference the resulting film on a game flow cinematic step for video playback. A rendered film uses authored marks and has no access to a live save.
+
+Events are boss-entrance (two parts required), discovery, transformation and victory. Treatments are classic, intimidation or wonder. Duration is 4 to 60 seconds, default 8. Choose a fresh integer seed per creation and retain it on revision. The default is 0. The seed varies opening frame, lens, side and cut timing. A pre-existing screenplay with cinematic uses its own clock, with the shot spans scaled to fit.
