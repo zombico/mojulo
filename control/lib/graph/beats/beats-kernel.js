@@ -4249,6 +4249,7 @@ export function buildBeatsKernel() {
 /*@score{*/
     scored,
     scoreClock,
+    partQuarters,
     scoreEvents,
 /*|
 @*/
