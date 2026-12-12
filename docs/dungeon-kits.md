@@ -115,8 +115,11 @@ plot: {
 }
 ```
 
-The two lower blind arches, stratified central opening, upper blind arches,
-string course, masonry trim and internal memorial are one assembly. The centre
+The two lower blind arches, layered central opening, upper blind arches,
+string course, masonry trim and internal memorial are one assembly. It uses
+pointed arch profiles, a course at 60% of the wall height, and a narrow
+architectural grid fitted inside the original mounting span; broad host bays
+leave plain shoulders rather than stretching the arch proportions. The centre
 recess is 0.86 m deep by default (0.70–1.02 m), while the lower flanks are
 0.14 m deep. The quiet ashlar replaces the wall skin under the three bays
 instead of layering over peeling plaster. The centre has its own supported

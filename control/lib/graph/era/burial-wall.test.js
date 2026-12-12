@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { assembleStageScene, planStage } from './stage.js';
-import { buildBurialWall } from './burial-wall.js';
+import { buildBurialWall, burialArch } from './burial-wall.js';
 
 const room = { id: 'hall', x: 0, y: 0, w: 12, d: 18, h: 8 };
 const hall = { kind: 'stage', kit: 'gothic-ashlar', seed: 8, rooms: [room, { id: 'passage', x: 2, y: 18, w: 5, d: 8, h: 5 }], links: [{ from: 'hall', to: 'passage' }] };
@@ -20,6 +20,21 @@ describe('the carved burial-wall module', () => {
     expect(wall.every((f) => f.texture?.startsWith('gen:dressed-') && f.uv.length === f.corners.length)).toBe(true);
     expect(G(good, 'trim').some((f) => f.corners.some((p) => p[0] >= 0.19))).toBe(true);
     expect(JSON.stringify(buildBurialWall(F, span, 7.7))).toBe(JSON.stringify(good));
+  });
+
+  it('fits the concept elevation within the original mount and makes a true pointed crown', () => {
+    const R = buildBurialWall(F, span, 7.7);
+    expect(R.width).toBe(12.6);
+    expect(R.elevation.width / R.height).toBeCloseTo(1.12);
+    expect(R.elevation.course / R.height).toBeCloseTo(0.60);
+    expect(R.elevation.crown / R.height).toBeCloseTo(0.553);
+    expect(R.elevation.openingWidth / (4.4 * R.elevation.width / R.width)).toBeCloseTo(0.80);
+    const [a, b, rise] = [0, 2, 1.04];
+    expect(burialArch(a, b, 1, rise, 0.5)).toMatchObject({ u: 1, z: 2.04 });
+    expect(burialArch(a, b, 1, rise, 0).n).toEqual([1, -0]);
+    expect(burialArch(a, b, 1, rise, 0.499).n[0]).toBeGreaterThan(0.30);
+    expect(burialArch(a, b, 1, rise, 0.501).n[0]).toBeLessThan(-0.30);
+    expect(R.lightAt[2]).toBeGreaterThan(2.3);
   });
 
   it('actually replaces the stage wall, yet preserves layout, route, doorways and collision', () => {
@@ -44,7 +59,7 @@ describe('the carved burial-wall module', () => {
       expect(G(newS, 'back').some((f) => covers(f, x - 0.86, z))).toBe(true);
     }
     expect(newS.faces.length - old.faces.length).toBeLessThan(1600);
-    const candle = newS.lights.find((l) => l.position[0] < x && l.position[1] > a.at[1] - 1.3 && l.position[1] < a.at[1]);
+    const candle = newS.lights.find((l) => l.position[0] < x && l.position[1] > a.at[1] && l.position[1] < a.at[1] + 1.3);
     expect(candle).toBeDefined();
     expect(G(newS, 'candle').some((f) => f.emissive && f.corners.some((p) => Math.hypot(...p.map((v, i) => v - candle.position[i])) < 0.15))).toBe(true);
     expect(newS.lights.length).toBeLessThanOrEqual(old.lights.length + 1);

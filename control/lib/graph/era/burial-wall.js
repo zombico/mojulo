@@ -1,6 +1,6 @@
 /** The ashlar burial wall is one piece: three bays, tenoned into the same
  *  structural grid. Local u runs along the wall, n positive into the room. */
-import { archRing, archUnder, roundArch } from './arches.js';
+import { archUnder } from './arches.js';
 import { carveFaces } from './carve.js';
 import { onWall, P, panel, quad, r5, wallBox } from './geom.js';
 import { tileFamilyOf } from './tile-specs.js';
@@ -33,8 +33,42 @@ function surfaces() {
 // Copy points onto a frame at a new depth, not a new room/world position.
 const setBack = (F, off) => ({ ...F, o: onWall(F, 0, off, 0) });
 
+// The reference arch is not a circular cap. Each half springs vertically,
+// then meets its mirror with a finite slope at the crown.
+export function burialArch(a, b, spring, rise, t) {
+  const right = t > 0.5, q = (right ? 1 - t : t) * 2, k = 1 - q;
+  const h = (b - a) / 2;
+  const across = h * (3 * k * q * q * 0.59 + q ** 3);
+  const up = rise * (3 * k * k * q * 0.56 + 3 * k * q * q * 0.80 + q ** 3);
+  const du = h * (6 * k * q * 0.59 + 3 * q * q * 0.41);
+  const dz = (right ? -1 : 1) * rise * (3 * k * k * 0.56 + 6 * k * q * 0.24 + 3 * q * q * 0.20);
+  const L = Math.hypot(du, dz);
+  return { u: right ? b - across : a + across, z: spring + up, n: [dz / L, -du / L] };
+}
+
+// Voussoirs follow the pointed silhouette all the way through the two
+// mouldings. The apex is a joint, not a flat span across the crown.
+function pointedRing(out, F, { a, b, spring, rise, frame, proud }, material) {
+  const p = (q, d) => onWall(F, q.u, d, q.z);
+  const n = (q, sign = 1) => [F.U[0] * q.n[0] * sign, F.U[1] * q.n[0] * sign, q.n[1] * sign];
+  const stones = Math.max(8, 2 * Math.round((b - a) / 0.66)), gap = 0.006 / (b - a);
+  const inner = (t) => burialArch(a, b, spring, rise, t);
+  const outer = (t) => burialArch(a - frame, b + frame, spring, rise + frame * 1.10, t);
+  for (let j = 0; j < stones; j++) {
+    const from = j / stones + (j ? gap : 0), to = (j + 1) / stones - (j < stones - 1 ? gap : 0);
+    for (let k = 0; k < 2; k++) {
+      const t0 = from + (to - from) * k / 2, t1 = from + (to - from) * (k + 1) / 2;
+      const x = inner(t0), y = inner(t1), A = outer(t0), B = outer(t1);
+      quad(out, [p(x, proud), p(y, proud), p(B, proud), p(A, proud)], F.N, material, F.U, Z);
+      quad(out, [p(x, 0), p(y, 0), p(y, proud), p(x, proud)], n(inner((t0 + t1) / 2)), material, F.U, Z);
+      quad(out, [p(B, 0), p(A, 0), p(A, proud), p(B, proud)], n(outer((t0 + t1) / 2), -1), material, F.U, Z);
+    }
+  }
+}
+
 function opening(out, holes, F, { u, width, foot, spring, rise, depth, heavy }, S) {
-  const a = u - width / 2, b = u + width / 2, arch = roundArch(a, b, spring, rise, 20);
+  const a = u - width / 2, b = u + width / 2;
+  const arch = Array.from({ length: 25 }, (_, i) => burialArch(a, b, spring, rise, i / 24));
   const w = (u, n, z) => onWall(F, u, n, z);
   holes.push({ F, poly: [[a, foot], [b, foot], ...arch.slice().reverse().map((p) => [p.u, p.z])] });
   panel(out, w(a, -depth, foot), F.U, width, Z, spring - foot, F.N, S.back, 0.37);
@@ -44,13 +78,13 @@ function opening(out, holes, F, { u, width, foot, spring, rise, depth, heavy }, 
     panel(out, w(x, -depth, foot), F.N, depth, Z, spring - foot, N, S.return, 0.36);
   }
   for (let i = 1; i < arch.length; i++) {
-    const [p, q] = arch.slice(i - 1, i + 1), [nu, nz] = p.n;
+    const p = arch[i - 1], q = arch[i], [nu, nz] = burialArch(a, b, spring, rise, (i - 0.5) / 24).n;
     quad(out, [w(p.u, -depth, p.z), w(q.u, -depth, q.z), w(q.u, 0, q.z), w(p.u, 0, p.z)],
       [F.U[0] * nu, F.U[1] * nu, nz], S.return, F.U, F.N);
   }
-  const frame = heavy ? 0.16 : 0.105, drop = heavy ? 0.16 : 0.09;
+  const frame = heavy ? 0.12 : 0.093, drop = heavy ? 0.16 : 0.09;
   const band = (u0, u1, r, thickness, depth) => {
-    archRing(out, F, u0, u1, spring, r, 20, thickness, depth, S.trim);
+    pointedRing(out, F, { a: u0, b: u1, spring, rise: r, frame: thickness, proud: depth }, S.trim);
     for (const [p, q] of [[u0 - thickness, u0], [u1, u1 + thickness]])
       wallBox(out, F, p, q, foot, spring, depth, S.trim, 0.42);
   };
@@ -58,7 +92,7 @@ function opening(out, holes, F, { u, width, foot, spring, rise, depth, heavy }, 
   if (heavy) {
     // A broad outer order carries the narrower, prouder inner order; both
     // their stone courses and spring blocks meet the original centerline.
-    band(a - frame, b + frame, rise + frame, 0.115, 0.098);
+    band(a - frame, b + frame, rise + frame * 1.10, 0.082, 0.098);
     for (const x of [a - frame * 0.7, b + frame * 0.7])
       wallBox(out, F, x - 0.158, x + 0.158, spring - 0.11, spring + 0.06, 0.195, S.trim, 0.4);
   }
@@ -69,29 +103,36 @@ function opening(out, holes, F, { u, width, foot, spring, rise, depth, heavy }, 
  *  as the center, and a clerestory of shallow blind arches. */
 export function buildBurialWall(F, lines, height, { archDepth = 0.86 } = {}) {
   if (lines.length !== 4 || height < 5.45 || archDepth < 0.7 || lines.some((u, i) => i && u - lines[i - 1] < 3)) return null;
-  const [a, b, c, d] = lines, focus = (b + c) / 2, wall = [], detail = [], holes = [], S = surfaces();
-  const divided = r5(height * 0.545), foot = 0.61;
-  const lowerWidth = (c - b) * 0.665, centerSpring = divided - lowerWidth * 0.33 - 0.43;
-  const width = d - a;
-  // Align the stock cut and the insert on exactly the same perimeter.
+  const a = lines[0], d = lines[3], focus = (lines[1] + lines[2]) / 2, wall = [], detail = [], holes = [], S = surfaces();
+  // The outer socket can be wide without forcing a squat facade. Keep its
+  // central axis, fit the concept's narrower architectural grid, and leave
+  // plain shoulders rather than stretching the arches to the old bay lines.
+  const fit = Math.min(1, height * 1.12 / (d - a));
+  const axes = lines.map((u) => focus + (u - focus) * fit);
+  const [fa, b, c, fd] = axes;
+  // Ratios read in elevation from the supplied burial panel. Keep the
+  // outer posts, centerlines and mounting plane registered to the host.
+  const divided = r5(height * 0.60), foot = r5(height * 0.063), width = d - a;
+  const lowerWidth = (c - b) * 0.80;
   panel(wall, onWall(F, a, 0, 0), F.U, width, Z, height, F.N, S.ashlar, 0.45);
   for (let i = 0; i < 3; i++) {
-    const w = lines[i + 1] - lines[i], u = (lines[i] + lines[i + 1]) / 2;
-    const isCenter = i === 1, lower = isCenter ? lowerWidth : w * 0.60;
-    opening(detail, holes, F, { u, width: lower, foot,
-      spring: isCenter ? centerSpring : divided - lower * 0.31 - 0.49,
-      rise: lower * (isCenter ? 0.33 : 0.31), depth: isCenter ? archDepth : 0.14, heavy: isCenter }, S);
-    const up = w * 0.57, rise = up * 0.28;
-    opening(detail, holes, F, { u, width: up, foot: divided + 0.42,
-      spring: height - rise - 0.48, rise, depth: 0.105, heavy: false }, S);
+    const w = axes[i + 1] - axes[i], u = (axes[i] + axes[i + 1]) / 2;
+    const isCenter = i === 1, lower = isCenter ? lowerWidth : w * 0.76;
+    const crown = height * (isCenter ? 0.553 : 0.545), rise = Math.min(lower * 0.50, crown - foot - 0.70);
+    opening(detail, holes, F, { u, width: lower, foot, spring: crown - rise, rise,
+      depth: isCenter ? archDepth : 0.14, heavy: isCenter }, S);
+    const up = w * 0.79, upperFoot = divided + height * 0.020, upperCrown = height * 0.934;
+    const upperRise = Math.min(up * 0.53, upperCrown - upperFoot - 0.42);
+    opening(detail, holes, F, { u, width: up, foot: upperFoot, spring: upperCrown - upperRise,
+      rise: upperRise, depth: 0.105, heavy: false }, S);
   }
   // A cap with returns and a long shadow, then restrained base and pilasters.
   for (const [lo, hi, depth] of [[0, 0.18, 0.12], [0.18, 0.30, 0.085],
-    [divided - 0.045, divided + 0.08, 0.09], [divided + 0.08, divided + 0.19, 0.16],
+    [divided - 0.045, divided + 0.052, 0.09], [divided + 0.052, divided + 0.13, 0.16],
     [height - 0.18, height - 0.08, 0.085], [height - 0.08, height, 0.12]]) {
     wallBox(detail, F, a, d, lo, hi, depth, S.trim, 0.45, true);
   }
-  for (const u of lines.slice(1, -1)) for (const [start, end] of [[0.30, divided - 0.045], [divided + 0.19, height - 0.18]]) {
+  for (const u of axes) for (const [start, end] of [[0.30, divided - 0.045], [divided + 0.13, height - 0.18]]) {
     wallBox(detail, F, u - 0.205, u + 0.205, start, end, 0.138, S.trim, 0.42);
     wallBox(detail, F, u - 0.135, u + 0.135, start + 0.16, end - 0.14, 0.178, S.trim, 0.42);
     wallBox(detail, F, u - 0.275, u + 0.275, start, start + 0.16, 0.185, S.trim, 0.42);
@@ -100,11 +141,12 @@ export function buildBurialWall(F, lines, height, { archDepth = 0.86 } = {}) {
   // The memorial, actually inside the reveal. The fire has a small iron
   // mount; neither ledge nor lamp occupies the corridor.
   const pl = setBack(F, -archDepth + 0.06);
-  for (const [span, low, high, proud] of [[0.41, 0.61, 0.70, archDepth - 0.12],
-    [0.36, 0.70, 1.11, archDepth - 0.18], [0.43, 1.11, 1.20, archDepth - 0.14]]) {
+  for (const [span, low, high, proud] of [[0.41, foot, foot + height * 0.016, archDepth - 0.12],
+    [0.36, foot + height * 0.016, foot + height * 0.108, archDepth - 0.18],
+    [0.43, foot + height * 0.108, foot + height * 0.128, archDepth - 0.14]]) {
     wallBox(detail, pl, focus - lowerWidth * span, focus + lowerWidth * span, low, high, proud, S.ledger, 0.42);
   }
-  const socket = focus + lowerWidth * 0.33, shelf = setBack(F, -archDepth + 0.10), z = 1.54;
+  const socket = focus - lowerWidth * 0.32, shelf = setBack(F, -archDepth + 0.10), z = height * 0.306;
   wallBox(detail, shelf, socket - 0.13, socket + 0.13, z - 0.08, z, 0.47, S.iron, 0.3);
   wallBox(detail, shelf, socket - 0.038, socket + 0.038, z - 0.30, z - 0.08, 0.25, S.iron, 0.3);
   return {
@@ -112,6 +154,7 @@ export function buildBurialWall(F, lines, height, { archDepth = 0.86 } = {}) {
     cut: { F, poly: [[a, 0], [d, 0], [d, height], [a, height]] },
     lightAt: P(onWall(F, socket, -archDepth + 0.49, z)),
     at: P(onWall(F, focus, 0, foot)), archDepth, width: r5(width), height: r5(height),
+    elevation: { width: r5(fd - fa), course: divided, openingWidth: r5(lowerWidth), crown: r5(height * 0.553) },
     range: [a, d],
   };
 }

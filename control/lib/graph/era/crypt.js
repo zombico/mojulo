@@ -412,7 +412,7 @@ export function cryptNiches(plan, pilasters, accent, anchors = null, holes = nul
       out.push(...relief.faces);
       featureCandles.push({ at: relief.lightAt, asset: true });
       if (anchors) anchors.push({ id: `burial-wall:${w.room}:${want.side}`, kind: 'wall-asset', asset: 'burial-wall',
-        room: w.room, side: want.side, N: P(w.F.N), at: relief.at, depth: relief.archDepth, width: relief.width, height: relief.height });
+        room: w.room, side: want.side, N: P(w.F.N), at: relief.at, depth: relief.archDepth, width: relief.width, height: relief.height, elevation: relief.elevation });
     }
     // (a hall's long walls in rhythm, its plot's `walls.piers`: WALL_PIERS above; its piers laid here, its bays below)
     const RP0 = plan.plot && plan.plot[w.room], RW0 = RP0 && RP0.walls, Pr = RW0 && RW0.piers ? { ...WALL_PIERS, ...(RW0.piers === true ? {} : RW0.piers) } : null;
