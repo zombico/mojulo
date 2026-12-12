@@ -8,6 +8,7 @@ import { proveErrands, lastStageManifests } from './errand-proof.js';
 
 it('offers and guides civilian jobs on a fresh district without the contact chain', () => {
   const world = hijackCityWorld(), steps = runSteps(world, { ref: 'roles' });
+  expect(steps.find(s => s.key === 'game').order.ui).toMatchObject({menu:'dispatch',theme:{tokens:{accent:'#ffc447'}}});
   const level = steps.find(x => x.key.startsWith('level-')).order.manifest;
   const services = level.game.mechanics.filter(j => j.service);
   expect(services.map(j => j.service).sort()).toEqual(['bus','courier','garbage','heavy']);

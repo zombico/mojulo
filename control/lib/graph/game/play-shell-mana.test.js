@@ -247,3 +247,10 @@ it('keeps preview thumbnails decorative and localized journal notes tied to the 
     expect(rt.view()).toContain('La porte');
   } finally { dom.window.close(); }
 });
+
+it('opts into the illustrated dispatch menu by name only', () => {
+  expect(readShellUi({ menu:'dispatch' })).toEqual([]);
+  expect(readShellUi({ menu:'<style>' }).join(' ')).toContain('ui.menu');
+  expect(emit({ ui:{menu:'dispatch'} })).toContain('--crest:url(');
+  expect(emit({ ui:{} })).not.toContain('--crest:url(');
+});

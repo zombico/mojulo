@@ -63,7 +63,11 @@ it('files two actual photos in another level, pays once and carries the approval
     const wait = fn => page.waitForFunction(fn,{timeout:10000});
     await wait(()=>window.frames[0]?.__mojField?.rows().length);
     const key = code => page.evaluate(c => frames[0].dispatchEvent(new KeyboardEvent('keydown',{code:c})),code);
-    await key('KeyP'); await key('KeyE'); await key('Enter');
+    await key('KeyP');
+    await wait(()=>frames[0].document.querySelector('.mana-tablabel[data-st=active]')?.textContent==='Jobs');
+    await key('KeyE');
+    await wait(()=>frames[0].document.querySelector('.mana-tablabel[data-st=active]')?.textContent==='Field');
+    await key('Enter');
     await wait(()=>frames[0].__mojField.rows()[0].state==='0/2');
     await key('KeyC'); await key('Enter');
     await wait(()=>frames[0].__mojField.rows()[0].state==='1/2');

@@ -10,6 +10,7 @@
  * key (`unread()`: the guide's key bar reads it). Its look is the theme's, never its own. Emitted only for a page with
  * a phone: absent, not one byte.
  */
+import { dispatchPhone } from '../../game/dispatch-ui.js';
 import { manaUi, manaUiSource } from '../../../mana-ui/kernel.js';
 import { manaCss } from '../../../mana-ui/css.js';
 import { themeCss } from '../../../mana-ui/theme.js';
@@ -69,7 +70,7 @@ export function phonePage(G, ui, spec, css, thread, tasks, board, W) {
   }
   const rt = ui.runtime(spec, { read: (p) => ui.readPath(S, p), act: act, now: () => performance.now() / 1000 });
   rt.glyphs({ keys: { back: 'P', tabPrev: 'Q', tabNext: 'E', accept: 'Enter' } }); rt.input('keys');
-  ui.mount(root, rt, { auto: true });
+  const view = ui.mount(root, rt, { auto: true });
   let open = false, sig = '', seen = 0, lines = 0, metN = 0;
   function read() {
     const vars = window.__mojBus && window.__mojBus.state ? window.__mojBus.state.vars || {} : {};
@@ -105,7 +106,7 @@ export function phonePage(G, ui, spec, css, thread, tasks, board, W) {
     if (ev.code === 'KeyP' && !ev.repeat) { ev.preventDefault(); show(!open); return; }
     if (!open) return;
     if (ev.code === 'Escape') { ev.preventDefault(); ev.stopImmediatePropagation(); show(false); }
-    else if (MOVE[ev.code]) { ev.preventDefault(); ev.stopImmediatePropagation(); rt.press(MOVE[ev.code]); }
+    else if (MOVE[ev.code]) { ev.preventDefault(); ev.stopImmediatePropagation(); rt.press(MOVE[ev.code]); view.paint(); }
   }, true);
   let n = 0;
   (function tick() { requestAnimationFrame(tick); if (open || (n = (n + 1) % 20) === 0) read(); })();
@@ -115,10 +116,10 @@ export function phonePage(G, ui, spec, css, thread, tasks, board, W) {
 /** The page's script ('' for none). `theme`: the look the level's HUD wears. */
 export function phoneScript(G, theme = null, { shared = null } = {}) {
   if (!G || !Array.isArray(G.contacts) || !(G.contacts.length || (G.apps ?? []).length || (G.factions ?? []).length)) return '';
-  const spec = phoneSpec(G);
+  const spec = phoneSpec(G), css = PHONE_CSS + (G.roles ? dispatchPhone : '');
   manaUi.readSpec(spec);
   return `
 // THE PHONE (scene/channels/phone-channel.js): the contacts met and their threads, on P; laid by gameworld/phone-ui.js
-window.__mojPhone = (${phonePage.toString()})(${json(G)}, ${shared || manaUiSource()}, ${json(spec)}, ${json(shared ? PHONE_CSS : `${manaCss()}\n${themeCss(theme ?? 'greybox')}\n${PHONE_CSS}`)}, ${phoneThread.toString()}, ${phoneTasks.toString()}, ${phoneBoard.toString()}, ${json(PHONE_UI)});
+window.__mojPhone = (${phonePage.toString()})(${json(G)}, ${shared || manaUiSource()}, ${json(spec)}, ${json(shared ? css : `${manaCss()}\n${themeCss(theme ?? 'greybox')}\n${css}`)}, ${phoneThread.toString()}, ${phoneTasks.toString()}, ${phoneBoard.toString()}, ${json(PHONE_UI)});
 `;
 }

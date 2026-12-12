@@ -188,6 +188,10 @@ export function jobStopsScript(spec) {
   const line = document.createElement('div');
   line.style.cssText = 'position:absolute;left:50%;bottom:calc(16% + 48px);transform:translateX(-50%);pointer-events:none;z-index:13;color:#fbf6e9;font:600 15px/1.3 system-ui,sans-serif;text-shadow:0 1px 2px rgba(0,0,0,.9);text-align:center;display:none';
   (typeof wrap !== 'undefined' && wrap ? wrap : document.body).appendChild(line);
+  const services = new Map([['bus','Transit'], ['courier','Delivery'], ['heavy','Works'], ['garbage','Sanitation']]);
+  if (JS.jobs.some(j => services.has(j.service))) {
+    line.style.cssText += ';background:#092631ee;border-radius:6px;max-width:88%;width:max-content;padding:8px 14px;color:#fff8e9;box-shadow:0 3px 14px #00141d55;text-shadow:none';
+  }
   let shown = '', logN = -1;
   const tips = {}, ways = {};
   (function tick() {
@@ -278,6 +282,7 @@ export function jobStopsScript(spec) {
           J.service === 'courier' ? ' · stock ' + V[J.piles[next-1].key] + '/3' : '';
         h = 'Stop ' + next + ' / ' + J.piles.length + who + demand + (at >= 1 ? ' · hold <b>' + J.key + '</b> ' + (S.hold || 'to open the doors') + bar(prog / J.ticks) : '');
       } else h = (J.service === 'garbage' ? 'Bags at kerbs ' + J.piles.reduce((total,q) => total + V[q.key],0) + ' · ' : '') + 'Load ' + load + ' / ' + J.load + (load >= J.load ? ' · full: take it to ' + J.where : held);
+      if (h && services.has(J.service)) h = '<span style="display:inline-block;background:#ffc447;color:#092631;font:800 12px system-ui;letter-spacing:.08em;text-transform:uppercase;padding:4px 8px;border-radius:3px;margin-right:10px">' + services.get(J.service) + '</span> ' + h;
     }
     if (h !== shown) { shown = h; line.innerHTML = h; line.style.display = h ? 'block' : 'none'; }
     window.__mojJobStops = { mown: lawns.filter((x) => x.was === 1).length, lawn: lawns.length, piles: piles.filter((x) => x.g.visible).length, of: piles.length, stops: stops.map((x) => x.state), waiting: stops.reduce((a, x) => a + x.folk.filter((f) => f.p.visible).length, 0), off: stops.reduce((a, x) => a + x.off.length, 0), held: held, line: shown.replace(/<[^>]+>/g, ''), tipped: tips, motion: JM.tip.s };

@@ -21,6 +21,8 @@ describe('Hijack City', () => {
     expect(W.ui.phone.roles).toBe(true);
     expect(W.levels.district.geocity.streetArt).toBe(true);
     const legacy = hijackCityWorld({ opening: 'vince' });
+    expect(legacy.ui.menu).toBeUndefined();
+    expect(legacy.ui.theme.from).toBe('downtown');
     expect(legacy.shops.forger).toBe(true);
     expect(readGameworld(legacy).unlocks[0].open).toContain('jobsified');
     expect(() => hijackCityWorld({ opening: 'typo' })).toThrow(/opening/);

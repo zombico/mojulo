@@ -9,7 +9,10 @@ export function fieldDesk(album, assess, pay) {
   style.textContent = `
 .moj-field-desk {position:fixed;inset:0;display:grid;place-items:center;z-index:48;background:#081e26cc;color:#112f35;font:15px/1.45 system-ui;pointer-events:auto}
 .moj-field-desk section{width:min(880px,94vw);max-height:90vh;overflow:auto;background:#f5f4ed;border-radius:12px;box-shadow:0 18px 75px #0006}
-.moj-field-desk header,.moj-field-desk footer{display:flex;align-items:center;gap:12px;padding:14px 22px;flex-wrap:wrap;background:#133d44;color:white}
+.moj-field-desk header,.moj-field-desk footer{display:flex;align-items:center;gap:12px;padding:14px 22px;flex-wrap:wrap;background:#092631;color:#fff8e9}
+.moj-field-desk header{border-bottom:4px solid #65dec6}
+.moj-field-desk header b::before{content:"HC";display:inline-block;background:#ffc447;color:#092631;padding:5px 7px;margin-right:12px;letter-spacing:0;border-radius:4px}
+.moj-field-desk :focus-visible{outline:3px solid #15867a;outline-offset:2px}
 .moj-field-desk header b{letter-spacing:2px;font-size:12px;margin-right:auto}
 .moj-field-desk main{padding:20px 24px}
 .moj-field-desk h2{margin:3px 0 8px;font:600 25px system-ui}
@@ -21,7 +24,7 @@ export function fieldDesk(album, assess, pay) {
 .moj-field-desk button{cursor:pointer;font-weight:650}
 .moj-field-desk button:hover{background:#dbf2dc}
 .moj-field-desk button:disabled{opacity:.5;cursor:default}
-.moj-field-desk [data-send]{background:#f5c966;border:0;margin-left:auto}
+.moj-field-desk [data-send]{background:#ffc447;border:0;margin-left:auto}
 .moj-field-desk [data-note]{width:min(390px,90%);margin:6px}
 .moj-field-desk figcaption{display:flex;justify-content:space-between;align-items:center;gap:6px}
 `;

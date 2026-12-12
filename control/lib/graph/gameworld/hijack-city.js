@@ -34,6 +34,7 @@
  *
  * Pure: no dice; its locales' table (gameworld/locales.js) its one import.
  */
+import { dispatchTheme } from '../game/dispatch-ui.js';
 import { localeOf } from './locales.js';
 
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -255,7 +256,7 @@ export function hijackCityWorld({ name = HIJACK_CITY, seed = 2, locale = null, d
       ...HIJACK_SHIFTS.map((J) => ({ ...J, giver: 'district', ...(J.reward ? { reward: J.reward.map((r) => ({ ...r })) } : {}) })),
     ],
     // (its map marks what the play has opened: no walk-in shop marked, the jobs as they are taken; unlocks.js)
-    ui: { theme: { from: 'downtown', icons: 'solid' }, colour: 'theme', ...(roles ? { phone: { title: 'City shifts', roles: true } } : {}), ...(unlocks ? { map: { shops: false } } : {}) },
+    ui: { theme: roles ? structuredClone(dispatchTheme) : { from: 'downtown', icons: 'solid' }, colour: 'theme', ...(roles ? { menu: 'dispatch', phone: { title: 'City shifts', roles: true } } : {}), ...(unlocks ? { map: { shops: false } } : {}) },
     ...(unlocks ? { unlocks: (roles ? HIJACK_UNLOCKS : VINCE_UNLOCKS).map((B) => ({ ...B, open: [...B.open] })) } : {}),
     factions: {
       reds: { name: 'The Reds', colour: '#c0392b', turf: 'north', rivals: ['dockers'], says: 'You ride with the Reds now.', board: [

@@ -42,7 +42,7 @@ import { readBagUi } from '../../gameworld/bag-ui.js';
 import { readPhoneUi } from '../../gameworld/phone-ui.js';
 
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
-const KEYS = ['theme', 'colour', 'languages', 'language', 'radar', 'map', 'inventory', 'phone', 'art'];
+const KEYS = ['theme', 'colour', 'languages', 'language', 'radar', 'map', 'inventory', 'phone', 'art', 'menu'];
 
 // the art director's register by the game's intent (gameworld/intent.js GENRES): where its look starts
 export const INTENT_LOOKS = Object.freeze({
@@ -123,6 +123,7 @@ function resolveTheme(t, G) {
 export function readUi(ui, where = 'ui') {
   if (!isObj(ui)) return [`${where} is { ${KEYS.join('?, ')}? }: the interface's look (a preset, a theme card, the world's, or a theme of its own), whose colours, and the game's languages`];
   const errors = ui.art === undefined ? [] : readArtwork(ui.art, where + '.art');
+  if (ui.menu !== undefined && ui.menu !== 'dispatch') errors.push(where + '.menu must be dispatch');
   for (const k of Object.keys(ui)) if (!KEYS.includes(k)) errors.push(`${where}.${k}: not an interface setting (${KEYS.join(', ')})`);
   const t = ui.theme;
   if (typeof t === 'string' && t !== 'world' && !THEMES[t] && !THEME_CARDS[t]) errors.push(`${where}.theme '${t}' is a preset (${Object.keys(THEMES).join(', ')}), a theme card (${THEME_CARD_IDS.join(', ')}), world, or a theme of its own ({ from?, …words })`);

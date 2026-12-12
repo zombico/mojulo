@@ -19,6 +19,7 @@
  *                                  saveSettings, pushPrefs, reset, continueTo, runTitle(), pause: { resume, restart, where (the level, which of how many, the seconds played),
  *                                  quit, sound, rows(), owner(), homeWord(), open }, playing() }
  */
+import { dispatchMenu } from './dispatch-ui.js';
 import { ARTWORK_CSS, readArtwork, withArtwork, manaUi, manaUiSource, withIdioms, manaCss, lettersCss, themeCss, readTheme, titleLetters } from '../../mana-ui/index.js';
 import { uiSoundAudio, UI_SOUND_SET_IDS } from '../beats/ui-sounds.js';
 import { immersiveCss } from './immersive-ui.js';
@@ -33,7 +34,8 @@ const B = (p) => ({ bind: `ui.${p}` });
 export function readShellUi(ui, where = 'ui') {
   if (!isObj(ui)) return [`${where} is { theme, languages?, language? }: the look the game's screens are drawn in by mana-ui`];
   const errors = ui.art === undefined ? [] : readArtwork(ui.art, where + '.art');
-  for (const k of Object.keys(ui)) if (!['theme', 'languages', 'language', 'immersive', 'sounds', 'art'].includes(k)) errors.push(`${where}.${k}: not part of a game's ui (theme, languages, language, immersive, sounds, art)`);
+  if (ui.menu !== undefined && ui.menu !== 'dispatch') errors.push(where + '.menu must be dispatch');
+  for (const k of Object.keys(ui)) if (!['theme', 'languages', 'language', 'immersive', 'sounds', 'art', 'menu'].includes(k)) errors.push(`${where}.${k}: not part of a game's ui (theme, languages, language, immersive, sounds, art, menu)`);
   if (ui.sounds !== undefined && !(isObj(ui.sounds) && UI_SOUND_SET_IDS.includes(ui.sounds.set))) errors.push(`${where}.sounds: { set } a UI sound set its menus play (${UI_SOUND_SET_IDS.join(', ')})`);
   if (ui.immersive !== undefined && typeof ui.immersive !== 'boolean') errors.push(`${where}.immersive: true where the screens draw no box (a stylish action game's, immersive-ui.js)`);
   try { readTheme(ui.theme === undefined ? 'greybox' : ui.theme); } catch (e) { errors.push(`${where}.theme: ${e.message}`); }
@@ -136,7 +138,7 @@ export function shellManaSpec(ui = {}, { uiArt = null, picks = false, staged = f
 // wireframe would; a backdrop keeps its ground, the theme's own)
 // (and the shell's own pause button gives way to mana-ui's: it stays in the page as the shell's word for whether a level
 // is the player's, never seen or pressed)
-export const shellManaCss = (ui = {}, { slides = false, uiArt = null } = {}) => `${manaCss()}\n${lettersCss()}\n${themeCss(ui.theme === undefined ? 'greybox' : ui.theme)}\n#pauseBtn{visibility:hidden!important}\n#mana .mana-image:not([data-ratio=backdrop]){display:none}#mana .mana-image .mana-caption{display:none}#mana .mana-image[data-ratio=backdrop]{background-image:none!important}${ui.immersive === true ? immersiveCss('#mana') : ''}${slides ? '\n#mana .mana-root[data-open=story] .mana-screen::after{background:none}' : ''}${uiArt ? ARTWORK_CSS : ''}`;
+export const shellManaCss = (ui = {}, { slides = false, uiArt = null } = {}) => `${manaCss()}\n${lettersCss()}\n${themeCss(ui.theme === undefined ? 'greybox' : ui.theme)}\n#pauseBtn{visibility:hidden!important}\n#mana .mana-image:not([data-ratio=backdrop]){display:none}#mana .mana-image .mana-caption{display:none}#mana .mana-image[data-ratio=backdrop]{background-image:none!important}${ui.immersive === true ? immersiveCss('#mana') : ''}${slides ? '\n#mana .mana-root[data-open=story] .mana-screen::after{background:none}' : ''}${ui.menu === 'dispatch' ? dispatchMenu : ''}${uiArt ? ARTWORK_CSS : ''}`;
 export function shellManaConfig(ui = {}, opts = {}) {
   const C = manaControls();
   // (its menus' sounds, `ui.sounds`: the set, the recorded library's over it; none recorded here, none at all)
