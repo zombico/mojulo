@@ -2289,7 +2289,29 @@ ${place ? 'let __castNow = null;   // (the body being made: its own set of the r
   }
 ${orbMake}  const geo = b.shape === 'box' ? new THREE.BoxGeometry((b.size||[1,1,1])[0], (b.size||[1,1,1])[1], (b.size||[1,1,1])[2]) : new THREE.SphereGeometry(b.radius || 0.5, 24, 16);
   const mesh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: new THREE.Color(b.color != null ? b.color : 0xff7a59) }));${castHook}
-  if (b.marker !== false) {   // a dark nub on local +X so heading/yaw is visible
+${entities.some(e => e.body?.propDetail) ? `  if (b.propDetail) {
+    const [x,y,z] = b.size;
+    const strip = (w,d,h,u,v,t,color) => {
+      const layer = new THREE.Mesh(new THREE.BoxGeometry(w*x,d*y,h*z),new THREE.MeshBasicMaterial({color}));
+      layer.position.set(u*x,v*y,t*z); mesh.add(layer);
+    };
+    if (b.propDetail === 'helmet') {
+      mesh.geometry.dispose();
+      const dome = new THREE.SphereGeometry(1,20,10,0,Math.PI*2,0,Math.PI/2);
+      dome.rotateX(Math.PI/2); dome.scale(x/2,y/2,z); dome.translate(0,0,-z/2);
+      mesh.geometry = dome;
+      const band = new THREE.Mesh(new THREE.CylinderGeometry(.5,.51,.15,20),new THREE.MeshBasicMaterial({color:0x1e2b34}));
+      band.rotation.x = Math.PI/2; band.scale.set(x,z,y); band.position.z = -.45*z; mesh.add(band);
+      strip(.25,.68,.09,.43,0,-.44,0x263540);
+    } else if (b.propDetail === 'keycard') {
+      for (const side of [-1,1]) {
+        strip(.98,.22,.04,0,.24,.51*side,0x1a2934);
+        strip(.25,.31,.04,-.23,-.17,.51*side,0xfff0ab);
+        strip(.31,.08,.04,.18,-.18,.51*side,0x2a4149);
+      }
+    }
+  }
+` : ''}  if (b.marker !== false) {   // a dark nub on local +X so heading/yaw is visible
     const s = (b.radius || ((b.size||[1])[0]) || 1) * 0.22;
     const nub = new THREE.Mesh(new THREE.SphereGeometry(s, 10, 8), new THREE.MeshBasicMaterial({ color: 0x10141c }));
     nub.position.set((b.radius || ((b.size||[1,1])[0] / 2) || 0.6) * 1.05, 0, 0);
@@ -3165,7 +3187,7 @@ function __bossWind(e, fig) {
     if (q) m.scale.set(s0 * q[0], s0 * q[0], s0 * q[1]); else { m.scale.setScalar(s0); m.userData.s0 = null; }
   }
   ` : ''}const fig = rig.fig;
-  ${figHasForms || acts || moveset || takes || fires || bossOn ? 'let' : 'const'} mode = e.moving ? e.locomotion : ${moveset ? "(e.idleClip && rig.fig.clips && rig.fig.clips[e.idleClip] ? e.idleClip : 'idle')" : "'idle'"};${moveset ? '   // (a moveset\'s hero in combat idles in its fighting stance: mv_ready)' : ''}${moveset ? `
+  ${glide || figHasForms || acts || moveset || takes || fires || bossOn ? 'let' : 'const'} mode = e.moving ? e.locomotion : ${moveset ? "(e.idleClip && rig.fig.clips && rig.fig.clips[e.idleClip] ? e.idleClip : 'idle')" : "'idle'"};${moveset ? '   // (a moveset\'s hero in combat idles in its fighting stance: mv_ready)' : ''}${moveset ? `
   // A SIDEARM'S AIM (e.mvPose, combat-melee.js: the archer's draw at its share, the gunslinger's guns): the whole body
   // standing, the body above the hips over the walk (the aim layer in the bone loop, __aimLayer)
   const AP = e.mvPose && e.staggerT == null && fig.clips && fig.clips[e.mvPose.clip] ? e.mvPose : null;   // (none while reeling)
@@ -3193,11 +3215,19 @@ ${fires ? `  // (a hold is a clip played once and held: firing, it comes up over
   // clip played over its first half (rest to wound, wound to struck); then the mix eases it back
   const BW = __bossWind(e, fig);
   if (BW) mode = BW.mode;
-  ` : ''}  // A BODY STANDING BREATHES: its idle (or its fighting stance) a loop on its own clock, the clip's seconds (\`s\`, three
+  ` : ''}${glide ? `
+  const action = e.glide && e.glide.clip;
+  const take = action && (action === 'rollForward' ? action : 'exchange_' + action);
+  const performed = take && fig.clips[take];
+  // A pose sequence normally loops back to its first key. Stop before that return.
+  const phaseOfTake = performed && (action === 'rollForward' ? .16 + .68 * e.glide.phase
+    : e.glide.phase * (action === 'reach' ? .8 : action === 'offer' ? .75 : 2/3));
+  if (performed) mode = take;
+` : ''}  // A BODY STANDING BREATHES: its idle (or its fighting stance) a loop on its own clock, the clip's seconds (\`s\`, three
   // where it carries none), never the gait's phase, which stands still on a body that stands; a held idle stays held
   const SC = !e.moving && (mode === 'idle' || mode === e.idleClip) && fig.clips && fig.clips[mode], standing = !!SC && !SC.held && !SC.once && SC.k > 2;
   if (standing) rig.standU = ((rig.standU || 0) + (dt || 0) / (SC.s > 0 ? SC.s : 3)) % 1;
-  const mix = __CW.advanceGaitMix(rig.mix, mode, standing ? rig.standU : ${bossOn ? 'BW ? BW.phase : ' : ''}${fires ? 'heldU != null ? heldU : ' : ''}${takes ? `tk ? Math.min(tk.u, 0.999) : ` : ''}${moveset ? `(AP && mode === AP.clip ? AP.phase : ${acts ? 'phase' : 'e.gaitPhase'})` : acts ? 'phase' : 'e.gaitPhase'}, dt || 0, ${rollClipOn ? "(mode === 'dodge_roll' && e.rule && e.rule.rollClip ? 0.05 : " : ''}${moveset ? "(typeof mode === 'string' && mode.indexOf('mv_') === 0 && e.rule && e.rule.moveset ? e.rule.moveset.blend : rig.blendTime)" : 'rig.blendTime'}${rollClipOn ? ')' : ''});${moveset ? '   // (into a move\'s own clip: the moveset\'s blend, its travel waiting it out: no foot slides)' : ''}
+  const mix = __CW.advanceGaitMix(rig.mix, mode, ${glide ? 'performed ? phaseOfTake : ' : ''}standing ? rig.standU : ${bossOn ? 'BW ? BW.phase : ' : ''}${fires ? 'heldU != null ? heldU : ' : ''}${takes ? `tk ? Math.min(tk.u, 0.999) : ` : ''}${moveset ? `(AP && mode === AP.clip ? AP.phase : ${acts ? 'phase' : 'e.gaitPhase'})` : acts ? 'phase' : 'e.gaitPhase'}, dt || 0, ${glide ? 'performed ? 0.045 : ' : ''}${rollClipOn ? "(mode === 'dodge_roll' && e.rule && e.rule.rollClip ? 0.05 : " : ''}${moveset ? "(typeof mode === 'string' && mode.indexOf('mv_') === 0 && e.rule && e.rule.moveset ? e.rule.moveset.blend : rig.blendTime)" : 'rig.blendTime'}${rollClipOn ? ')' : ''});${moveset ? '   // (into a move\'s own clip: the moveset\'s blend, its travel waiting it out: no foot slides)' : ''}
   const w = mix.prevMode ? mix.w * mix.w * (3 - 2 * mix.w) : 1;
   // head-look-at overlay (renderer-convergence step 2, procedural rung): ease the head bone's
   // yaw toward a tracked entity, clamped to a natural range — a runtime joint override no
@@ -6737,7 +6767,21 @@ ${hangarHook}  __msHookParams();${seats && seats.join === 'lobby' ? `
   // (a fight holds the world, but its bodies act and stand where it stages them: a figure with a battle act or a staged
   // place is drawn on, the rest stand as they were)
   else if (dt > 0) for (const e of __world.entities) if (e.act || e.staged) __syncEntity(e, dt);` : ''}
-  if (__ctrlOwnsCamera${xr ? ' && !__xrCtl' : ''}) __driveCamera(dt);${seats && seats.frame === 'split' ? '\n  __splitDrive(dt);   // (a view a seat: its camera)' : ''}${xr ? '   // (in the headset the head is the camera)' : ''}${figPose ? `
+${glide ? `  // Read the posed bone after both bodies sync. Keep the camera's world point with the visible prop.
+  for (const e of __world.entities) if (e.pin && !e.gone) {
+    const parent = __bodies[e.pin.target], prop = __bodies[e.id], rig = parent && parent.userData.rigFig;
+    if (!rig || !prop) continue;
+    const i = rig.fig.bones.findIndex(b => b.id === e.pin.bone);
+    if (i < 0 || !rig.boneMeshes[i]) continue;
+    const bone = rig.fig.bones[i], head = e.pin.bone === 'head';
+    const p = new THREE.Vector3().fromArray(head ? bone.head : bone.tail || bone.head);
+    if (head) p.z += (bone.tail[2] - bone.head[2]) * 1.46;
+    rig.boneMeshes[i].localToWorld(p);
+    prop.position.copy(p);
+    prop.rotation.set(head ? 0 : Math.PI/2,0,__world.byId[e.pin.target].transform.heading, 'ZXY');
+    e.transform.pos = p.toArray();
+  }
+` : ''}  if (__ctrlOwnsCamera${xr ? ' && !__xrCtl' : ''}) __driveCamera(dt);${seats && seats.frame === 'split' ? '\n  __splitDrive(dt);   // (a view a seat: its camera)' : ''}${xr ? '   // (in the headset the head is the camera)' : ''}${figPose ? `
   __poseFrame();   // (the pose grade cut in on the figures a close shot is on)` : ''}${figFar ? `
   __farFrame();   // (a figure far off drawn as its far twin)` : ''}${tempoLook ? `
   // a moment's look over the world's grade (channels/grade.js), by the moment's weight; its impact frame hard for its

@@ -313,7 +313,8 @@ async function castOf(fc, { register = 'western', palette = null } = {}) {
   return { ...castRigInput(castRig(fc.cube, { ...(fc.hour !== undefined ? { hour: fc.hour } : {}), register, ...(palette ? { palette } : {}) })), surface: 'form' };
 }
 
-export async function heroFigure(name, spec, { swing = null, swings = null, hands = false, ride = null, grade = null, takes = null, talks = null, lit = false, pilot = false, cel = false, marks = null } = {}) {
+import { exchangeTakes, withExchangeTakes } from '../shoot/exchange-poses.js';
+export async function heroFigure(name, spec, { exchange = null, swing = null, swings = null, hands = false, ride = null, grade = null, takes = null, talks = null, lit = false, pilot = false, cel = false, marks = null } = {}) {
   let manifest, body;
   // a MODEL made elsewhere (`modelRef`: a sketch a rigged humanoid .glb is bound onto, stood `height` metres): its pack read
   // by scene/rig-import.js, played as a hero's is (worlds/controllable/model-figure.js)
@@ -343,7 +344,11 @@ export async function heroFigure(name, spec, { swing = null, swings = null, hand
   // THE PLAY GRADE (figure-grades.js): the same hero baked to the budget a game plays it at, its skeleton, clips and palette
   // the pose grade's; a figure's own `grade` over the world's. A plan made without a hero, or the pose grade: as it is
   const G = spec.grade ?? grade;
-  if (manifest && G === 'play' && manifest.hero) {
+  if (manifest?.hero && exchange) {
+    const { expandLayeredManifest } = await import('@/lib/mcp/tools/layered.js');
+    const hero = withExchangeTakes(manifest.hero, exchange);
+    manifest = expandLayeredManifest({ ...manifest, plan: undefined, recipe: undefined, hero: G === 'play' ? { ...hero, grade: 'play' } : hero });
+  } else if (manifest && G === 'play' && manifest.hero) {
     const { expandLayeredManifest } = await import('@/lib/mcp/tools/layered.js');
     manifest = expandLayeredManifest({ ...manifest, plan: undefined, recipe: undefined, hero: { ...manifest.hero, grade: 'play' } });
   }
@@ -1743,6 +1748,7 @@ export async function resolveWorldScene(sketch, viewOpts = {}) {
       // figure it is dressed in later bakes what the one it replaces bakes, its swings and its moves. None ⇒ as it was)
       const wornAs = (payload.entities || []).some((e) => e && Array.isArray(e.wears)) ? (await import('@/lib/graph/gameworld/hero-wardrobe.js')).dressedLater(payload.entities, sketch.manifest.events?.reactions) : [];
       const dressed = wornAs.length ? [...(payload.entities || []), ...wornAs] : null;
+      const sceneClips = exchangeTakes(sketch.manifest);
       for (const [name, rawSpec] of Object.entries(figs)) {
         if (!rawSpec || typeof rawSpec !== 'object') continue;
         // meshRef entries were consumed by the bind-back block above (static
@@ -1806,7 +1812,7 @@ export async function resolveWorldScene(sketch, viewOpts = {}) {
           // (a figure whose `arms` is 'swing', a hero that goes on foot as a person, gameworld/foot.js: its run as minted, both
           // arms swinging with the stride, never the engagement run's carried right arm; absent, the pilot's run as it was)
           if (rawSpec.arms !== undefined && rawSpec.arms !== 'swing') throw new Error(`figures.${name}.arms is 'swing' (both arms swing with the run), or absent`);
-          const heroOpts = { swing, ...(piloted && rawSpec.arms !== 'swing' ? { pilot: true } : {}), ...(piloted && sketch.manifest.styleMeter && typeof sketch.manifest.styleMeter === 'object' && sketch.manifest.styleMeter.halo ? { marks: HALO_MARKS } : {}), ...(sketch.manifest.figureGrade ? { grade: sketch.manifest.figureGrade } : {}), ...battleSwings, ...(cardSlot ? { swings: { contact: cardSlot.strikeContact, word: cardSlot.swing, ...(fireFoot ? { fire: fireFoot } : {}), body: true, ...(cardSlot.art ? { style: cardSlot.art } : {}), ...(cardSlot.words ? { words: cardSlot.words } : {}), ...(cardSlot.aim ? { aim: cardSlot.aim } : {}) } } : {}), ...(wielder || mover ? { swings: { contact: (wielder || mover).rule.strikeContact, ...((wielder || mover).rule.moveset ? { body: true, ...movesOf((wielder || mover).rule, name) } : {}) } } : {}), ...(sketch.manifest.xr || viewOpts.xr ? { hands: true } : {}), ...(ride ? { ride } : {}), ...(takes ? { takes } : {}), ...(talks ? { talks } : {}), ...(castFig ? { lit: true } : {}), ...(rawSpec.light === 'cel' && !castFig ? { cel: true } : {}) };
+          const heroOpts = { exchange: sceneClips.get(name), swing, ...(piloted && rawSpec.arms !== 'swing' ? { pilot: true } : {}), ...(piloted && sketch.manifest.styleMeter && typeof sketch.manifest.styleMeter === 'object' && sketch.manifest.styleMeter.halo ? { marks: HALO_MARKS } : {}), ...(sketch.manifest.figureGrade ? { grade: sketch.manifest.figureGrade } : {}), ...battleSwings, ...(cardSlot ? { swings: { contact: cardSlot.strikeContact, word: cardSlot.swing, ...(fireFoot ? { fire: fireFoot } : {}), body: true, ...(cardSlot.art ? { style: cardSlot.art } : {}), ...(cardSlot.words ? { words: cardSlot.words } : {}), ...(cardSlot.aim ? { aim: cardSlot.aim } : {}) } } : {}), ...(wielder || mover ? { swings: { contact: (wielder || mover).rule.strikeContact, ...((wielder || mover).rule.moveset ? { body: true, ...movesOf((wielder || mover).rule, name) } : {}) } } : {}), ...(sketch.manifest.xr || viewOpts.xr ? { hands: true } : {}), ...(ride ? { ride } : {}), ...(takes ? { takes } : {}), ...(talks ? { talks } : {}), ...(castFig ? { lit: true } : {}), ...(rawSpec.light === 'cel' && !castFig ? { cel: true } : {}) };
           const fig0 = await heroFigure(name, rawSpec, heroOpts);
           // A SABER DRAWN ONLY TO CUT (the rule's `sheathe`, feel/saber.js: a light saber's hero): what the hero holds marked
           // corner by corner (`heldM`), the corners the hand's part has past its own with nothing held (the same hero baked

@@ -138,7 +138,7 @@ const hexRgb255 = (h) => (typeof h === 'string' && /^#[0-9a-f]{6}$/i.test(h) ? [
 // a cue (or a scene's beat) that walks finding its way (a walk's `find`): the page's route-finder opted in
 // (worlds/controllable/route-find.js); a world with none emits not a byte of it
 // (a body carried, a cue's glide: worlds/controllable/glide.js)
-const glides = (ev) => { const seen = (x) => (Array.isArray(x) ? x.some(seen) : !!x && typeof x === 'object' && (x.op === 'glide' || Object.values(x).some(seen))); return seen(ev.reactions) || seen(ev.sequences); };
+const glides = (ev) => { const seen = (x) => (Array.isArray(x) ? x.some(seen) : !!x && typeof x === 'object' && (x.op === 'glide' || x.op === 'pin' || Object.values(x).some(seen))); return seen(ev.reactions) || seen(ev.sequences); };
 const walksFinding = (ev) => { const seen = (x) => (Array.isArray(x) ? x.some(seen) : !!x && typeof x === 'object' && ((x.op === 'walk' && x.find === true) || Object.values(x).some(seen))); return seen(ev.reactions) || seen(ev.sequences); };
 
 // horizontal fov (deg) + aspect → vertical fov (deg) for THREE.PerspectiveCamera

@@ -1,12 +1,13 @@
 #!/usr/bin/env node
 /**
- * HIDDEN JERICHO, THE PROLOGUE'S PAGES — each level of world.json laid as a designed game lays it (gameworld/levels.js:
+ * STEEL SERPENTS, THE HIDDEN JERICHO PROLOGUE — each level of world.json laid as a designed game lays it (gameworld/levels.js:
  * an infiltration level, its opening, its scenes, its script's radio calls) and written as one World page each. A spike:
  * the world is read and laid through the real doors; only the writing of the pages is this script's.
  *
  *   cd control
  *   node scripts/spikes/jericho/build.mjs --out /abs/dir [--hero <ref>] [--garrison name=<ref>,…] [--level <id>] [--world <file>]
- *     [--cast <file> | --no-cast] [--cdn]   (--cdn: three from its CDN, not inlined: the page an artifact host serves)
+ *     [--cast <file> | --no-cast | --inline-cast] [--cdn]   (--cdn: three from its CDN, not inlined: the page an artifact host serves)
+ *     [--rehearse] [--review hold-up --level engineering-lab --treatment espionage|suspense|impact --seed 1127]
  *     [--shell [--shell-only] [--levels-at <prefix>]]
  *
  * THE GAME (--shell): the chapters played as one game, in the light shell the runner gives a designed game (runSteps's
@@ -18,20 +19,20 @@
  * and its score and no pages (each level is still laid, for its contract).
  *
  * THE CAST (cast.json beside the world, `--cast` another): Coral and the garrison its guards wear, each a ref and the words
- * it was made from (create_character's), and Coral's `moves`: the clips she was made with for her crouch, crawl, climb,
+ * it was made from (create_character's), and Coral's `moves`: the clips he was made with for his crouch, crawl, climb,
  * vault, roll and throw (infiltration-level.js infiltrationCast `moves`). Every build plays them: a ref the database does not hold (a fresh session,
  * another machine) is made again from its words, once, and remembered for that database (`jericho-cast.json` in its
  * data directory), so a build never falls back to the stand-ins unasked. `--hero` and `--garrison` name others over it;
  * `--no-cast`, the stand-ins. The database is the process's (MOJULO_DATA_DIR, else ~/.mojulo's, as the bins resolve it).
  */
-import { register } from 'node:module';
+import { registerMojuloLoader } from '../../register-loader.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 const await_ = createRequire(import.meta.url);
-register('../../mcp-stdio-loader.mjs', import.meta.url);
+await registerMojuloLoader();
 const here = path.dirname(fileURLToPath(import.meta.url)), argv = process.argv.slice(2);
 const opt = (k, d = null) => { const i = argv.indexOf(k); return i >= 0 && argv[i + 1] ? argv[i + 1] : d; };
 // (the cast: read before the database is opened, so its database is a lasting one, as the bins' is)
@@ -49,17 +50,36 @@ const { cueSheet, levelScore, onScore } = await import('../../../lib/graph/gamew
 const { seedOfRef } = await import('../../../lib/graph/beats/field-cue.js');
 
 const W = JSON.parse(fs.readFileSync(opt('--world') ? path.resolve(opt('--world')) : path.join(here, 'world.json'), 'utf8')), out = path.resolve(opt('--out', 'jericho'));
-const G = readGameworld(W), only = opt('--level');
+const rehearsal = argv.includes('--rehearse');
+const only = opt('--level', rehearsal ? 'engineering-lab' : null), review = opt('--review', rehearsal ? 'hold-up' : null);
+if (rehearsal && (!CAST || only !== 'engineering-lab' || review !== 'hold-up' || opt('--hero') || opt('--garrison'))) throw Error('Rehearsal uses the saved cast for the engineering-lab hold-up');
+if (only && !Object.hasOwn(W.levels, only)) throw Error('Unknown level ' + only);
+if (review && (!only || argv.includes('--shell') || argv.includes('--shell-only'))) throw Error('Review takes one --level without a shell');
+for (const level of Object.values(W.levels)) for (const scene of level.scenes ?? []) for (const beat of scene.beats) {
+  if (!beat.exchange) continue;
+  if (opt('--treatment')) beat.exchange.treatment = opt('--treatment');
+  if (opt('--seed')) beat.exchange.seed = Number(opt('--seed'));
+}
+const G = readGameworld(W);
 // THE CAST made sure of: each ref the database holds, else the one made for it before here, else made again now from its
 // words (create_character through the bins' door), and remembered
+// Bake the saved cast words straight into the level for portable reviews without a local sketch store.
+const inlineCast = CAST && (rehearsal || argv.includes('--inline-cast')) ? new Map() : null;
+if (inlineCast) {
+  const { packCharacterOrders } = await import('../../../lib/graph/cosmos/packs/index.js');
+  for (const [role, { mint }] of Object.entries({ hero: CAST.hero, ...CAST.garrison })) {
+    inlineCast.set('inline-' + role, { ...(mint.pack ? packCharacterOrders(mint.pack).mint.args.spec : {}), ...mint.spec });
+  }
+}
 const castRefs = (() => {
+  if (inlineCast) return { hero: 'inline-hero', garrison: Object.fromEntries(Object.keys(CAST.garrison).map(k => [k, 'inline-' + k])) };
   if (!CAST || process.env.SQLITE_PATH === ':memory:') return null;
   // (looked up afresh each time: a fresh database's file is made by the first character made into it)
   const Database = await_('better-sqlite3');
   const has = (ref) => { try { const db = new Database(process.env.SQLITE_PATH, { readonly: true, fileMustExist: true }); const ok = !!db.prepare('SELECT 1 FROM sketches WHERE ref = ?').get(ref); db.close(); return ok; } catch { return false; } };
   const memo = path.join(process.env.MOJULO_DATA_DIR, 'jericho-cast.json'), local = fs.existsSync(memo) ? JSON.parse(fs.readFileSync(memo, 'utf8')) : {};
   const sure = (role, E) => {
-    if (has(E.ref)) return E.ref;
+    if (E.ref && has(E.ref)) return E.ref;
     if (local[role] && has(local[role])) return local[role];
     console.log(`jericho: cast ${role} (${E.ref}) is not in ${process.env.SQLITE_PATH}: made again from its words`);
     const r = spawnSync(process.execPath, [path.join(here, '../../mcp-stdio.mjs'), 'call', 'create_character', '--json', JSON.stringify(E.mint)], { cwd: path.join(here, '../../..'), env: process.env, encoding: 'utf8', maxBuffer: 1 << 28 });
@@ -81,24 +101,42 @@ fs.mkdirSync(out, { recursive: true });
 const shell = argv.includes('--shell') || argv.includes('--shell-only'), shellOnly = argv.includes('--shell-only');
 // (each level's laid manifest, by its ref: the shell reads its contract from it, as resolveGame reads a stored level's)
 const laid = new Map();
-for (const st of gameStages(W)) {
+// The score reads the stages we already laid. A single-level review never builds the entire island.
+const stages = gameStages(G, { only: shell ? null : only });
+const scoreSheet = !rehearsal && onScore(G) ? cueSheet(G, { game: seedOfRef(`${W.id}-game`), stages }) : null;
+for (const st of stages) {
   if (only && st.level !== only && !shell) continue;
   // (its sounds and its score, as the runner's are: the world's `sound` on every level, its `music` cue for the level;
   // gameworld/runner.js sheetOf)
   const ref = `${W.id}-level-${st.level}-0`, sheet = levelSheet(G, { manifest: st.manifest ?? null });
-  const score = onScore(G) && st.manifest?.audio?.soundtrack === undefined ? levelScore(W, st.level, { sheet: cueSheet(W, { game: seedOfRef(`${W.id}-game`) }) }) : null;
+  const score = !rehearsal && onScore(G) && st.manifest?.audio?.soundtrack === undefined ? levelScore(W, st.level, { sheet: scoreSheet }) : null;
   const audio = sheet || score ? { ...(sheet ?? st.manifest?.audio ?? {}), ...(score ?? {}) } : null;
   const L = stageLevelOrder(G, st, { ref, ...(heroRef ? { heroRef } : {}), ...(guardRefs ? { guardRefs } : {}), ...(castMoves ? { castMoves } : {}), ...(audio ? { audio } : {}) });
+  if (inlineCast) for (const f of Object.values(L.args.manifest.figures ?? {})) {
+    if (!inlineCast.has(f.heroRef)) continue;
+    f.hero = inlineCast.get(f.heroRef);
+    delete f.heroRef;
+  }
+  if (review) {
+    const m = L.args.manifest, scene = m.play?.scenes?.find(s => s.id === review);
+    if (!scene) throw Error('Unknown scene ' + review);
+    const previous = m.play.scenes.find(s => 'scene-end:' + s.id === scene.when?.on);
+    const hero = m.entities.find(e => e.id === 'hero');
+    if (previous?.when.use?.at && hero) hero.transform.pos.splice(0, 2, ...previous.when.use.at.slice(0, 2));
+    m.play.scenes = [{ ...scene, when: { start: true } }];
+    delete m.game;
+    delete m.calls;
+  }
   laid.set(ref, { level: st.level, manifest: L.args.manifest });
   if (shellOnly || (only && st.level !== only)) continue;
   // (a level the geocube builds, a stealth level's site, or a building its program builds: in the seventh generation, its
   // form render, its rooms lit by their own lamps and its craft drawn as the shelf draws them)
   const formEra = L.args.manifest.kind === 'geocube' || (L.args.manifest.kind === 'stage' && L.args.manifest.program);
-  const { payload } = await resolveWorldScene({ ref, title: L.args.title, manifest: L.args.manifest }, { live: true, ...(formEra ? { era: 'gen-7' } : {}) });
+  const { payload } = rehearsal ? {payload:await (await import('./rehearse.mjs')).rehearse(L.args.manifest)} : await resolveWorldScene({ ref, title: L.args.title, manifest: L.args.manifest }, { live: true, ...(formEra ? { era: 'gen-7' } : {}) });
   const html = emitThreeWorld({ ...payload, wireframe: false, walk: true, spin: false, decollide: true, hud: false, ...(argv.includes('--cdn') ? { cdn: true } : { inline: true }) });
   const file = path.join(out, `${st.level}.html`);
   fs.writeFileSync(file, html);
-  console.log(`jericho: ${file} (${(html.length / 1e6).toFixed(2)} MB) · ${payload.entities.map((e) => e.id).join(', ')}${(L.laws ?? []).length ? ` · laws ${L.laws.filter((l) => !l.holds).length} advised` : ''}`);
+  console.log(`jericho: ${file} (${(html.length / 1e6).toFixed(2)} MB) · ${payload.entities.filter(e => !rehearsal || !e.id.startsWith('set-')).map((e) => e.id).join(', ')}${(L.laws ?? []).length ? ` · laws ${L.laws.filter((l) => !l.holds).length} advised` : ''}`);
 }
 if (shell) await writeShell();
 process.exit(0);

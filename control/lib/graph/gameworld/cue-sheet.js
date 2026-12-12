@@ -85,10 +85,10 @@ const SCENE_MOODS = [
 ];
 
 /** The requests (see the header): what each department asks for, before it is answered. */
-function spot(world, G) {
+function spot(world, G, laid) {
   const out = [];
   let stages = [];
-  try { stages = gameStages(world).filter((s) => !s.building?.ref); } catch { stages = []; }
+  try { stages = (laid ?? gameStages(world)).filter((s) => !s.building?.ref); } catch { stages = []; }
   const ids = G.ids ?? Object.keys(G.levels ?? {});
   // the flow: the game's own, else the default its front and levels make
   const F = worldFlow(G)?.flow ?? defaultFlow({ levels: ids, ...(G.front !== undefined ? { front: G.front } : {}) });
@@ -128,10 +128,10 @@ function placeContext(G, R) {
 }
 
 /** The game's cue sheet (see the header). */
-export function cueSheet(world, { game = null } = {}) {
+export function cueSheet(world, { game = null, stages = null } = {}) {
   const G = readGameworld(world);
   const D = audioDirection(G, { game }), own = readCues(G.music?.cues), identity = D.identity;
-  const requests = spot(world, G), owed = [];
+  const requests = spot(world, G, stages), owed = [];
   const styleOf = (mood, said) => said ?? (isClub(mood) && !isField(mood) ? 'club' : isField(mood) && !isClub(mood) ? 'field' : D.style);
   const cueOf = (R, mood, style, extra = {}) => ({ score: {
     mood, ...(style === 'club' ? { style: 'club' } : {}),

@@ -206,6 +206,14 @@ export function buildCast(E) {
       // WEAR (gameworld/hero-wardrobe.js `opening`: an outfit worn to a story's moment, then cast off): its body's figure and
       // its rule's (drawn, sheathed, held: the platform rule sets the body from them each tick) each the one `figures`
       // names for it; the page shows the new body's warm variant, its gait carried over
+      if (o.op === 'pin') {
+        if (state.byId[o.target] && e.id !== o.target) {
+          e.pin = { target: o.target, bone: o.bone };
+          e.glide = null;
+        }
+        continue;
+      }
+      if (e.pin && (o.op === 'vanish' || o.op === 'spawn')) e.pin = null;
       if (o.op === 'wear') {
         const M = o.figures && typeof o.figures === 'object' ? o.figures : {}, to = (f) => (f && M[f]) || f;
         for (const r of [e.rule, e.pilotRule, e.ambientRule]) {

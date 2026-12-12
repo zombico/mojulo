@@ -826,6 +826,27 @@
           "seed": 11
         }
       }
+    },
+    "commander": {
+      "mint": {
+        "pack": {
+          "id": "comic-hero",
+          "grunt": "privateMilitary",
+          "kind": "rifleman",
+          "colourway": "urban",
+          "look": "realistic-night",
+          "seed": 11
+        },
+        "title": "Commander Krait",
+        "spec": {
+          "gear": {},
+          "hair": "swept",
+          "headgear": "aviators",
+          "expression": {
+            "aperture": 0.82
+          }
+        }
+      }
     }
   }
 }

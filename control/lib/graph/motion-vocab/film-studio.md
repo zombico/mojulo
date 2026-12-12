@@ -237,3 +237,30 @@ Use the existing `forge_motion` film order. Add `dramaturgy` to turn notes-only 
 - Revise through the film's existing patch operation, for example set `/order/dramaturgy/arc` or `/order/events/1/moment/withhold`. An event supplied with a script or cinematic keeps it. Editing the generated script, marks or cinematic by hand also protects that scene from reflow. Authored timing and changes in edit order can shift playback away from planned cues. Check the studio advice and review changed boards.
 
 Run `node scripts/drama-preview.mjs study --still` from control for a contact comparison. Omit `--still` for 360 numbered frames at 24 fps plus data.json. The study uses the native camera plans with the same hand-keyed dummy poses across five edits.
+
+### Direct a contested handoff in a game
+
+Place one `exchange` beat inside `levels[id].scenes[].beats` in a gameworld recipe. Steel Serpents uses this in Hidden Jericho's engineering lab after the last terminal. The cast order is giver, then taker. The prop and optional headgear are separate named bodies. Before the exchange, bring the actors to opposite marks facing each other and pin the headgear to the taker's head. The Steel Serpents recipe shows the entrance, dialogue and exit around this beat.
+
+```json
+{
+  "exchange": {
+    "cast": ["hero", "krait"],
+    "prop": "keycard",
+    "headgear": "field-cap",
+    "centre": [102.7, 51.1],
+    "heading": 90,
+    "departure": [[100, 52.2], [94.2, 53.9]],
+    "duration": 2.8,
+    "treatment": "espionage"
+  }
+}
+```
+
+Use world metres on a flat set with clear sight lines. Heading in degrees points from the card toward the giver. Allow about two metres on either side of the card for the starting marks. Duration controls the reach through recovery (2.6–6 seconds). The slide, hesitation, separation and reveal have their own timing. The card follows the taker's left hand until its next glide, spawn or exit. The dropped headgear remains on set. A skip lands the final positions and prop state.
+
+Choose `suspense` for a longer hesitation, `impact` for a second contact angle, or `espionage` for a measured exchange. Set an integer `seed` to lock the coverage, otherwise the level or world supplies it. Check camera clearance in the final room. These are authored paths and joint attachments on Mojulo's rigged heroes. There is no contact physics or automatic set clearance.
+
+For an editable starting point, `planExchange(spec, seed)` in `shoot/exchange.js` returns ordinary shot, do and wait beats with cue times in seconds. It uses Film Studio's drama planner to choose camera treatments. Game playback runs on the native scene clock. The shorthand belongs to the gameworld reader. For direct play scenes, use the expanded beats.
+
+From control, run `node scripts/spikes/jericho/build.mjs --rehearse --treatment impact --seed 789 --out /tmp/steel` for the lightweight wardrobe and blocking pass. Open engineering-lab.html and advance dialogue to play it. Use `--inline-cast --level engineering-lab --review hold-up` in place of `--rehearse` to build the actual room and detailed cast. Both review modes bypass progression. Omit the review flags for normal play.

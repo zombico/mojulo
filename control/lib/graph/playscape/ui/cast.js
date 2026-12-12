@@ -74,6 +74,7 @@ export const CAST_THEN = Object.freeze({
   rearm: '{ rearm: who | { who, by? } } rounds for the weapon in its hand: by more in its reserve, or (no by, or no reserve) a full magazine',
   walk: "{ walk: { who, to: place | [places], speed?, then?: 'stay' | 'loop' | 'back', face?, pose?, find? } } a path: straight lines, the world's walls push it out; find: true walks each leg round what stands in the way",
   form: '{ form: { who, to } } a body with forms takes another (a rigged frame: walker or tank): its own transform clip played over its beat',
+  pin: '{ pin: { who, target, bone } } carry a prop on handL, handR or head until its next glide or exit',
   glide: '{ glide: { who, to: place | [places], seconds? | speed?, face?, walk? } } a body carried along straight lines, its height with it (a point [x, y, z], a spot\'s z; [x, y] keeps the height it has: a ship come in, a pod lowered on its cables, a lift): no ground, walls or gait, each leg eased in and out, over seconds (the whole way) or at speed m/s (4); it holds at the last; arrive fires at each point; walk: true it walks its gait along the way instead, at an even pace, facing where it goes (a rigged frame\'s steps)',
   stop: 'end a walk, or a hold at a spot',
   rise: '{ rise: who } a body lying knocked out (a level\'s `lying`, a sleeper) gets up off its back, a body to walk again',
@@ -298,7 +299,16 @@ export function readCastEffect(k, t, where, ctx = {}) {
     if (o.find !== undefined) { if (o.find !== true) throw new Error(`${w}.find is true: each leg walked round what stands in the way`); out.find = true; }
   }
   // (carried: a ship's pass, a pod lowered, a lift; through the air, its height with it)
+  if (k === 'pin') {
+    if (!isStr(o.target) || o.target === who || !['handL','handR','head'].includes(o.bone)) throw new Error(w + ' needs another target and handL, handR or head');
+    out.target = o.target;
+    out.bone = o.bone;
+  }
   if (k === 'glide') {
+    if (o.clip !== undefined) {
+      if (!['offer','reach','rush','brace','recover','rollForward'].includes(o.clip) || o.walk || !o.seconds) throw new Error(w + ' needs a timed performance clip without walk');
+      out.clip = o.clip;
+    }
     if (o.to === undefined) throw new Error(`${w}.to is a place or a list of places (a point [x, y, z] sets its height)`);
     // (a point keeps its own height, [x, y] none: the body's as it starts)
     out.to = (isPt(o.to) || !Array.isArray(o.to) ? [o.to] : o.to).map((p, i) => (isPt(p) ? [p[0], p[1], p[2] ?? null] : readPlace(p, `${w}.to${Array.isArray(o.to) && !isPt(o.to) ? `[${i}]` : ''}`)));
@@ -333,6 +343,7 @@ export function lowerCastEffect(t, on, frag, places = []) {
   const r = { on, do: 'ctrl', op: t.op, who: t.who };
   if (t.by !== undefined) r.by = t.by;
   for (const k of ['is', 'for', 'color', 'with', 'into', 'shake', 'k', 'spec', 'scale', 'slot', 'draw', 'target', 'push']) if (t[k] !== undefined) r[k] = t[k];
+  if (t.op === 'pin') r.bone = t.bone;
   if (t.op === 'form') r.to = t.to;
   if (t.op === 'shake') delete r.who;
   if (BREAK_OPS.includes(t.op)) {
@@ -372,7 +383,7 @@ export function lowerCastEffect(t, on, frag, places = []) {
     if (ps.some((p) => !p)) return frag;
     r.points = ps.map((p) => [p.at[0], p.at[1], Number.isFinite(p.at[2]) ? p.at[2] : null]);
     r.names = t.to.map((x, i) => (Array.isArray(x) ? String(i) : x));
-    for (const k of ['seconds', 'speed', 'walk']) if (t[k] !== undefined) r[k] = t[k];
+    for (const k of ['seconds', 'speed', 'walk', 'clip']) if (t[k] !== undefined) r[k] = t[k];
     const face = t.face ?? ps[ps.length - 1].face;
     if (Number.isFinite(face)) r.face = face;
   }
@@ -386,6 +397,7 @@ export function castRefs(effects, whens) {
   for (const t of effects) {
     if (t.kind !== 'cast') continue;
     if (t.who) who.add(t.who);
+    if (t.op === 'pin') who.add(t.target);
     if (t.op === 'spawn') { spawns.add(t.who); if (isStr(t.at)) places.add(t.at); }
     if (t.op === 'vanish' || t.op === 'kill' || t.op === 'transfigure') vanished.add(t.who);
     if (t.op === 'transfigure') { who.add(t.into); spawns.add(t.into); }

@@ -155,6 +155,7 @@ import { readWorldRoll } from './roll-lower.js';
 import { readObstacles } from './roll-course.js';
 import { THEMES } from '../../mana-ui/theme.js';
 import { STAGE_KITS, resolveKitId, stageKit, isGroundKit, GROUND_KITS, roomKitDoor } from '../era/stage.js';
+import { directLevelScene } from '../shoot/exchange.js';
 import { readScenes } from '../playscape/ui/scenes.js';
 import { readStory, readGameQuests } from './story.js';
 import { readBattles } from './battles.js';
@@ -1157,14 +1158,15 @@ export function readGameworld(W) {
       if (!Array.isArray(sc)) throw new Error(`gameworld: ${at}.scenes is a list of scenes (get_play_vocab({ id: 'ui-scenes' })), each with stage?: '<node>'`);
       // (a level with no walk, an airspace's or a frame's, plays its scenes in its one stage)
       const nodes = Object.keys(L.walk?.nodes || {});
-      const bare = sc.map((s, i) => {
+      const directed = sc.map(s => isObj(s) ? directLevelScene(s, L.seed ?? W.seed) : s);
+      const bare = directed.map((s, i) => {
         if (!isObj(s)) throw new Error(`gameworld: ${at}.scenes[${i}] is a scene { id, when, beats, if?, sets?, stage? }`);
         if (s.stage !== undefined && !nodes.includes(s.stage)) throw new Error(`gameworld: ${at}.scenes[${i}].stage names one of the level's stages (${nodes.join(', ')})`);
         const { stage: _, ...rest } = s;
         return rest;
       });
       try { readScenes({ scenes: bare }); } catch (e) { throw new Error(`gameworld: ${at}.${e.message.replace(/^play\./, '')}`); }
-      sceneSets[id] = sc.map((s) => ({ ...s }));
+      sceneSets[id] = directed.map((s) => ({ ...s }));
     }
     // (an escape goal read to its locks and its room, a gauntlet to its arenas and its room: the level's id names their things)
     levels[id] = { ...lv, ...(lv.goal?.escape !== undefined || lv.goal?.gauntlet !== undefined ? { goal: { ...lv.goal, ...(lv.goal.escape !== undefined ? { escape: readEscapeGoal(lv.goal.escape, id) } : {}), ...(lv.goal.gauntlet !== undefined ? { gauntlet: readGauntletGoal(lv.goal.gauntlet, id, Object.keys(bestiaryOf({ foes }))) } : {}) } } : {}), style: st };

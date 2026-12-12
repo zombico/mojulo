@@ -482,6 +482,7 @@ function worldCard() {
     '  a walk is one line of sections (a trail, then a climb), joined by edges in order; a level overrides its world where it says.',
     '  goal?: { collect?: true | \'<pickup>\', boss?: true, health?: true, guards?: true, escape?: 1…4 }: what the level is played for, else its exit.',
     '  scenes: the level\'s directed moments (get_play_vocab({ id: \'ui-scenes\' })), each with stage?: \'<node>\' (its first stage by default);',
+    '    For a contested handoff between rigged heroes use a beat {exchange:{cast:[giver,taker],prop,centre:[x,y],departure:[[x,y],[x,y]],headgear?,heading?,duration?,treatment?,seed?}}. Choose espionage, suspense or impact. See film-studio.md and the Steel Serpents lab scene.',
     '    the hero is \'hero\', the stage\'s places are spots (start, exit, pocket, pocket-2…, landmark…); scenes that read or set flags',
     '    (if, sets) ride a \'story\' flags slice from level to level.',
     `  or building: { use: ${PROGRAM_IDS.filter((u) => !BASE_USES.includes(u)).join(' | ')} | a base's (gameworld-wcd), seed?, goal?,`,

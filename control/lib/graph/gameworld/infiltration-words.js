@@ -193,11 +193,12 @@ export function readInfiltration(v, at = 'infiltration') {
   if (!Array.isArray(v.things ?? [])) fail('.things is a list of small objects a scene moves: { id, at, size, colour, z?, hidden? }');
   const things = (v.things ?? []).map((b, i) => {
     const w = `.things[${i}]`;
-    if (!isObj(b) || Object.keys(b).some((k) => !['id', 'at', 'size', 'colour', 'z', 'hidden'].includes(k))) fail(`${w} is { id, at, size, colour, z?, hidden? }`);
+    if (!isObj(b) || Object.keys(b).some((k) => !['id', 'at', 'size', 'colour', 'z', 'hidden', 'detail'].includes(k))) fail(`${w} is { id, at, size, colour, z?, hidden? }`);
     if (!(Array.isArray(b.size) && b.size.length === 3 && b.size.every((s) => Number.isFinite(s) && s > 0 && s <= 20))) fail(`${w}.size is [w, d, h] metres, each above 0 and at most 20 (a card, a door's leaf, a lift's platform)`);
     if (!HEX.test(b.colour ?? '')) fail(`${w}.colour is #rrggbb`);
     if (b.z !== undefined && !(Number.isFinite(b.z) && b.z >= -40 && b.z <= 40)) fail(`${w}.z is metres over the floor (under it: below), -40 to 40`);
-    return { id: named(b.id, w), at: place(b.at, `${w}.at`), size: b.size.slice(), colour: b.colour, z: r2(b.z ?? 0), ...(b.hidden ? { hidden: true } : {}) };
+    if (b.detail !== undefined && !['helmet','keycard'].includes(b.detail)) fail(w + '.detail is helmet or keycard');
+    return { id: named(b.id, w), at: place(b.at, `${w}.at`), size: b.size.slice(), colour: b.colour, ...(b.detail ? { detail: b.detail } : {}), z: r2(b.z ?? 0), ...(b.hidden ? { hidden: true } : {}) };
   });
   // MACHINES: a shelf's figure, still, a scene moves (a walker raised on its platform, a submarine dived): a mecha frame
   // (`mecha`, an archetype, and its `pose`: a stance's name) or a craft (`craft`, an archetype), standing `z` over the

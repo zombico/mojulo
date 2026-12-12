@@ -367,7 +367,9 @@
                   "hero",
                   "stern-deck"
                 ],
-                "side": 1
+                "side": 1,
+                "move": "pull",
+                "fov": 60
               },
               "for": 4
             },
@@ -376,7 +378,9 @@
                 "frame": "wide",
                 "on": [
                   "quay-patrol"
-                ]
+                ],
+                "move": "push",
+                "fov": 49
               },
               "for": 3
             },
@@ -385,7 +389,9 @@
                 "frame": "close",
                 "on": [
                   "hero"
-                ]
+                ],
+                "far": 1.3,
+                "fov": 42
               },
               "for": 2
             }
@@ -1019,7 +1025,9 @@
                   "hero",
                   "apron"
                 ],
-                "side": 1
+                "side": 1,
+                "move": "pull",
+                "fov": 60
               },
               "for": 4
             },
@@ -1028,7 +1036,9 @@
                 "frame": "wide",
                 "on": [
                   "barracks"
-                ]
+                ],
+                "move": "push",
+                "fov": 49
               },
               "for": 3
             },
@@ -1038,7 +1048,9 @@
                 "on": [
                   "hero"
                 ],
-                "move": "push"
+                "move": "push",
+                "far": 1.3,
+                "fov": 42
               },
               "for": 3
             }
@@ -1689,9 +1701,11 @@
                 "on": [
                   "parked-0",
                   "hero"
-                ]
+                ],
+                "move": "push",
+                "fov": 53
               },
-              "for": 2
+              "for": 2.1
             },
             {
               "line": {
@@ -1704,9 +1718,12 @@
                 "frame": "close",
                 "on": [
                   "hero"
-                ]
+                ],
+                "side": 1,
+                "far": 1.35,
+                "fov": 44
               },
-              "for": 1
+              "for": 0.9
             },
             {
               "line": {
@@ -2063,9 +2080,11 @@
                 "on": [
                   "parked-3",
                   "hero"
-                ]
+                ],
+                "move": "push",
+                "fov": 47
               },
-              "for": 2
+              "for": 1.6
             },
             {
               "line": {
@@ -2078,9 +2097,12 @@
                 "frame": "close",
                 "on": [
                   "hero"
-                ]
+                ],
+                "side": 1,
+                "far": 1.35,
+                "fov": 44
               },
-              "for": 1
+              "for": 0.65
             },
             {
               "line": {
@@ -2289,7 +2311,7 @@
         "lying": [
           {
             "id": "krait",
-            "wears": "rifleman",
+            "wears": "commander",
             "at": [
               -9.3,
               18.5
@@ -2329,7 +2351,8 @@
             ],
             "colour": "#ffd54a",
             "z": 0.02,
-            "hidden": true
+            "hidden": true,
+            "detail": "keycard"
           },
           {
             "id": "lift-leaf-a",
@@ -2356,6 +2379,22 @@
               2.6
             ],
             "colour": "#5b6570"
+          },
+          {
+            "id": "field-cap",
+            "at": [
+              -9.3,
+              18.5
+            ],
+            "size": [
+              0.34,
+              0.37,
+              0.19
+            ],
+            "colour": "#424e58",
+            "z": 0.12,
+            "hidden": true,
+            "detail": "helmet"
           }
         ]
       },
@@ -2451,6 +2490,20 @@
           },
           "beats": [
             {
+              "do": [
+                {
+                  "spawn": "field-cap"
+                },
+                {
+                  "pin": {
+                    "who": "field-cap",
+                    "target": "krait",
+                    "bone": "head"
+                  }
+                }
+              ]
+            },
+            {
               "shot": {
                 "frame": "close",
                 "on": [
@@ -2485,9 +2538,11 @@
                   "hero",
                   "boards"
                 ],
-                "side": 1
+                "side": 1,
+                "move": "push",
+                "fov": 42
               },
-              "for": 2.5
+              "for": 1.35
             },
             {
               "line": {
@@ -2500,9 +2555,12 @@
                 "frame": "close",
                 "on": [
                   "hero"
-                ]
+                ],
+                "side": 1,
+                "far": 1.35,
+                "fov": 44
               },
-              "for": 1
+              "for": 0.5
             },
             {
               "line": {
@@ -2511,7 +2569,16 @@
               }
             },
             {
-              "wait": 1
+              "shot": {
+                "frame": "two",
+                "on": [
+                  "hero",
+                  "boards"
+                ],
+                "side": 1,
+                "move": "pull"
+              },
+              "for": 1.4
             }
           ]
         },
@@ -2553,14 +2620,29 @@
             {
               "do": [
                 {
-                  "walk": {
+                  "spawn": "field-cap"
+                },
+                {
+                  "pin": {
+                    "who": "field-cap",
+                    "target": "krait",
+                    "bone": "head"
+                  }
+                }
+              ]
+            },
+            {
+              "do": [
+                {
+                  "glide": {
                     "who": "hero",
                     "to": [
                       102.7,
                       53.3
                     ],
                     "face": 90,
-                    "speed": 1.4
+                    "seconds": 2.4,
+                    "walk": true
                   }
                 },
                 {
@@ -2575,7 +2657,8 @@
                   "hero",
                   "boards"
                 ],
-                "side": 1
+                "side": 1,
+                "move": "push"
               },
               "for": 2.5
             },
@@ -2634,7 +2717,7 @@
                   "hero"
                 ]
               },
-              "for": 1.5
+              "for": 0.75
             },
             {
               "line": {
@@ -2649,7 +2732,7 @@
                   "krait"
                 ]
               },
-              "for": 1.5
+              "for": 0.68
             },
             {
               "do": {
@@ -2679,12 +2762,22 @@
                 ],
                 "side": -1
               },
-              "for": 1
+              "for": 0.65
             },
             {
               "line": {
                 "who": "krait",
                 "say": "[Krait: Toss me the key, Coral.]"
+              }
+            },
+            {
+              "shot": {
+                "frame": "close",
+                "on": [
+                  "hero"
+                ],
+                "side": 1,
+                "far": 1.28
               }
             },
             {
@@ -2694,233 +2787,72 @@
               }
             },
             {
+              "shot": {
+                "frame": "over",
+                "on": [
+                  "krait",
+                  "hero"
+                ],
+                "side": -1
+              }
+            },
+            {
               "line": {
                 "who": "krait",
                 "say": "[Krait: Taking what is rightfully ours. Now hand it over!]"
               }
             },
             {
-              "shot": {
-                "frame": "overhead",
-                "on": [
-                  "card"
-                ]
-              },
-              "for": 2.4
-            },
-            {
-              "do": [
-                {
-                  "spawn": {
-                    "who": "keycard"
-                  }
-                },
-                {
-                  "glide": {
-                    "who": "keycard",
-                    "to": [
-                      102.7,
-                      51.1
-                    ],
-                    "seconds": 1.2
-                  }
+              "do": {
+                "aim": {
+                  "who": "krait"
                 }
-              ]
+              }
             },
             {
-              "wait": 1.6
-            },
-            {
-              "shot": {
-                "frame": "two",
-                "on": [
+              "exchange": {
+                "cast": [
                   "hero",
                   "krait"
                 ],
-                "side": -1
-              },
-              "for": 0.5
-            },
-            {
-              "do": [
-                {
-                  "aim": {
-                    "who": "krait"
-                  }
-                },
-                {
-                  "walk": {
-                    "who": "krait",
-                    "to": [
-                      102.7,
-                      50.5
-                    ],
-                    "face": 90,
-                    "speed": 1.4
-                  }
-                }
-              ]
-            },
-            {
-              "wait": 0.8
-            },
-            {
-              "do": {
-                "walk": {
-                  "who": "hero",
-                  "to": [
-                    102.7,
-                    51.2
+                "prop": "keycard",
+                "headgear": "field-cap",
+                "centre": [
+                  102.7,
+                  51.1
+                ],
+                "departure": [
+                  [
+                    100,
+                    52.2
                   ],
-                  "speed": 7
-                }
+                  [
+                    94.2,
+                    53.9
+                  ]
+                ],
+                "treatment": "espionage",
+                "duration": 2.8
               }
             },
             {
-              "wait": 0.25
-            },
-            {
-              "do": [
-                {
-                  "strike": {
-                    "who": "hero",
-                    "target": "krait",
-                    "push": 0.7
-                  }
-                },
-                {
-                  "puff": {
-                    "at": [
-                      102.7,
-                      50.8,
-                      1.25
-                    ],
-                    "is": "strike"
-                  }
-                },
-                {
-                  "shake": {
-                    "k": 0.7,
-                    "for": 0.35
-                  }
-                }
-              ]
-            },
-            {
-              "wait": 0.55
-            },
-            {
               "do": {
-                "puff": {
-                  "at": [
-                    102.7,
-                    50.3,
-                    0
-                  ],
-                  "is": "dust"
+                "arm": {
+                  "who": "hero",
+                  "slot": 0,
+                  "draw": true
                 }
               }
             },
             {
               "shot": {
-                "frame": "two",
+                "frame": "close",
                 "on": [
-                  "hero",
-                  "krait"
+                  "hero"
                 ],
-                "side": -1
-              },
-              "for": 1
-            },
-            {
-              "do": {
-                "walk": {
-                  "who": "krait",
-                  "to": [
-                    102.7,
-                    50.4
-                  ],
-                  "speed": 5
-                }
+                "side": -1,
+                "far": 1.4
               }
-            },
-            {
-              "wait": 0.3
-            },
-            {
-              "do": [
-                {
-                  "strike": {
-                    "who": "krait",
-                    "target": "hero",
-                    "push": 0.55
-                  }
-                },
-                {
-                  "puff": {
-                    "at": [
-                      102.7,
-                      50.9,
-                      1.25
-                    ],
-                    "is": "strike"
-                  }
-                },
-                {
-                  "shake": {
-                    "k": 0.7,
-                    "for": 0.35
-                  }
-                }
-              ]
-            },
-            {
-              "wait": 0.55
-            },
-            {
-              "do": {
-                "walk": {
-                  "who": "hero",
-                  "to": [
-                    102.7,
-                    50.9
-                  ],
-                  "speed": 5
-                }
-              }
-            },
-            {
-              "wait": 0.3
-            },
-            {
-              "do": [
-                {
-                  "strike": {
-                    "who": "hero",
-                    "target": "krait",
-                    "push": 0.5
-                  }
-                },
-                {
-                  "puff": {
-                    "at": [
-                      102.7,
-                      50.3,
-                      1.25
-                    ],
-                    "is": "strike"
-                  }
-                },
-                {
-                  "shake": {
-                    "k": 0.7,
-                    "for": 0.35
-                  }
-                }
-              ]
-            },
-            {
-              "wait": 0.55
             },
             {
               "line": {
@@ -2929,289 +2861,21 @@
               }
             },
             {
-              "do": [
-                {
-                  "walk": {
-                    "who": "hero",
-                    "to": [
-                      103.5,
-                      50.8
-                    ],
-                    "speed": 3
-                  }
-                },
-                {
-                  "walk": {
-                    "who": "krait",
-                    "to": [
-                      101.9,
-                      50.2
-                    ],
-                    "speed": 3
-                  }
-                },
-                {
-                  "puff": {
-                    "at": [
-                      102.7,
-                      50.5,
-                      0
-                    ],
-                    "is": "dust"
-                  }
-                }
-              ]
-            },
-            {
-              "wait": 0.7
-            },
-            {
-              "do": [
-                {
-                  "strike": {
-                    "who": "krait",
-                    "target": "hero",
-                    "push": 0.6
-                  }
-                },
-                {
-                  "puff": {
-                    "at": [
-                      102.7,
-                      50.5,
-                      1.25
-                    ],
-                    "is": "strike"
-                  }
-                },
-                {
-                  "shake": {
-                    "k": 0.7,
-                    "for": 0.35
-                  }
-                }
-              ]
-            },
-            {
-              "wait": 0.55
+              "shot": {
+                "frame": "close",
+                "on": [
+                  "krait"
+                ],
+                "side": 1,
+                "far": 1.4,
+                "move": "push"
+              }
             },
             {
               "line": {
                 "who": "krait",
                 "say": "[Krait: The encryption wipes the keycard data if it isn't assembled in time.]"
               }
-            },
-            {
-              "do": {
-                "walk": {
-                  "who": "hero",
-                  "to": [
-                    102.6,
-                    50.5
-                  ],
-                  "speed": 5
-                }
-              }
-            },
-            {
-              "wait": 0.3
-            },
-            {
-              "do": [
-                {
-                  "strike": {
-                    "who": "hero",
-                    "target": "krait",
-                    "push": 0.5
-                  }
-                },
-                {
-                  "puff": {
-                    "at": [
-                      102.2,
-                      50.3,
-                      1.25
-                    ],
-                    "is": "strike"
-                  }
-                },
-                {
-                  "shake": {
-                    "k": 0.7,
-                    "for": 0.35
-                  }
-                }
-              ]
-            },
-            {
-              "wait": 0.55
-            },
-            {
-              "shot": {
-                "frame": "close",
-                "on": [
-                  "krait"
-                ]
-              },
-              "for": 0.6
-            },
-            {
-              "do": [
-                {
-                  "strike": {
-                    "who": "hero",
-                    "target": "krait",
-                    "push": 0.4
-                  }
-                },
-                {
-                  "puff": {
-                    "at": [
-                      102.2,
-                      50.3,
-                      1.25
-                    ],
-                    "is": "strike"
-                  }
-                },
-                {
-                  "shake": {
-                    "k": 0.7,
-                    "for": 0.35
-                  }
-                }
-              ]
-            },
-            {
-              "wait": 0.55
-            },
-            {
-              "shot": {
-                "frame": "close",
-                "on": [
-                  "hero"
-                ]
-              },
-              "for": 0.6
-            },
-            {
-              "do": [
-                {
-                  "strike": {
-                    "who": "krait",
-                    "target": "hero",
-                    "push": 0.4
-                  }
-                },
-                {
-                  "puff": {
-                    "at": [
-                      102.5,
-                      50.6,
-                      1.25
-                    ],
-                    "is": "strike"
-                  }
-                },
-                {
-                  "shake": {
-                    "k": 0.7,
-                    "for": 0.35
-                  }
-                }
-              ]
-            },
-            {
-              "wait": 0.55
-            },
-            {
-              "shot": {
-                "frame": "two",
-                "on": [
-                  "hero",
-                  "krait"
-                ],
-                "side": -1
-              },
-              "for": 0.4
-            },
-            {
-              "do": [
-                {
-                  "shake": {
-                    "k": 0.8,
-                    "for": 0.5
-                  }
-                },
-                {
-                  "puff": {
-                    "at": [
-                      102.6,
-                      50.5,
-                      0
-                    ],
-                    "is": "dust"
-                  }
-                }
-              ]
-            },
-            {
-              "wait": 0.3
-            },
-            {
-              "do": [
-                {
-                  "walk": {
-                    "who": "hero",
-                    "to": [
-                      100,
-                      52.2
-                    ],
-                    "face": 160,
-                    "speed": 5
-                  }
-                },
-                {
-                  "walk": {
-                    "who": "krait",
-                    "to": [
-                      94.2,
-                      53.9
-                    ],
-                    "face": -60,
-                    "speed": 5
-                  }
-                },
-                {
-                  "glide": {
-                    "who": "keycard",
-                    "to": [
-                      94.4,
-                      53.75,
-                      1
-                    ],
-                    "speed": 5
-                  }
-                },
-                {
-                  "arm": {
-                    "who": "hero",
-                    "slot": 0,
-                    "draw": true
-                  }
-                }
-              ]
-            },
-            {
-              "shot": {
-                "frame": "two",
-                "on": [
-                  "hero",
-                  "krait"
-                ],
-                "side": -1
-              },
-              "for": 2.2
             },
             {
               "shot": {
@@ -3222,17 +2886,6 @@
                 ]
               },
               "for": 1.2
-            },
-            {
-              "shot": {
-                "frame": "two",
-                "on": [
-                  "hero",
-                  "krait"
-                ],
-                "side": -1
-              },
-              "for": 0.2
             },
             {
               "do": [
@@ -3262,29 +2915,16 @@
               "wait": 0.9
             },
             {
-              "do": [
-                {
-                  "walk": {
-                    "who": "krait",
-                    "to": [
-                      94.2,
-                      55.05
-                    ],
-                    "speed": 3
-                  }
-                },
-                {
-                  "glide": {
-                    "who": "keycard",
-                    "to": [
-                      94.25,
-                      54.9,
-                      1
-                    ],
-                    "speed": 3
-                  }
+              "do": {
+                "walk": {
+                  "who": "krait",
+                  "to": [
+                    94.2,
+                    55.05
+                  ],
+                  "speed": 3
                 }
-              ]
+              }
             },
             {
               "wait": 0.8
@@ -3584,7 +3224,10 @@
                 "frame": "close",
                 "on": [
                   "hero"
-                ]
+                ],
+                "fov": 42,
+                "move": "push",
+                "far": 1.45
               },
               "for": 1.5
             },
@@ -3625,7 +3268,8 @@
                   96,
                   166,
                   24
-                ]
+                ],
+                "fov": 61
               },
               "for": 0.5
             },
@@ -3702,7 +3346,8 @@
                   142,
                   13.6
                 ],
-                "lookH": 4.5
+                "lookH": 4.5,
+                "fov": 47
               },
               "for": 0.5
             },
@@ -3747,7 +3392,8 @@
                   121,
                   16
                 ],
-                "lookH": 4
+                "lookH": 4,
+                "fov": 56
               },
               "for": 0.5
             },
@@ -3923,7 +3569,8 @@
                   91,
                   148,
                   24
-                ]
+                ],
+                "fov": 59
               },
               "for": 1.2
             },
@@ -4056,7 +3703,8 @@
                   114,
                   134,
                   16
-                ]
+                ],
+                "fov": 52
               },
               "for": 3
             },
@@ -4071,7 +3719,8 @@
                   150,
                   16
                 ],
-                "lookH": 4
+                "lookH": 4,
+                "fov": 39
               },
               "for": 0.5
             },
@@ -4125,7 +3774,8 @@
                   86,
                   119,
                   17
-                ]
+                ],
+                "fov": 66
               },
               "for": 0.5
             },
@@ -4182,7 +3832,8 @@
                   135,
                   17
                 ],
-                "lookH": 10
+                "lookH": 10,
+                "fov": 50
               },
               "for": 0.5
             },
@@ -4215,7 +3866,10 @@
                 "frame": "close",
                 "on": [
                   "hero"
-                ]
+                ],
+                "fov": 41,
+                "move": "pull",
+                "far": 1.4
               },
               "for": 1
             },

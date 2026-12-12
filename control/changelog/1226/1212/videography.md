@@ -19,3 +19,6 @@ Opt into cinema.sakuga for seeded lens inserts, variable cadence, contact holds,
 
 ### Film Studio dramaturgy
 Opt into order.dramaturgy to plan a sequence of decisive moments, track setups and payoffs, vary coverage by seed and budget emphasis and time across the cut. Review cue times and overrides in the film book. Order patches reflow generated scenes and preserve authored takes. Native sakuga peaks use the existing sampled shoot and PNG pass. Compare five edits with scripts/drama-preview.mjs.
+
+### Steel Serpents · Hidden Jericho
+Direct a contested handoff from one gameworld exchange beat. The native scene runner handles the card slide, paired rig takes, crossing, detached headgear, hand attachment, reveal and skip. Film Studio supplies seeded camera treatments. Steel Serpents uses the beat after terminal three, gives Krait his own cast entry, and varies the opening, terminal and aftermath coverage. Run the Jericho builder with --rehearse for a lightweight cut or --level engineering-lab --review hold-up for the room. See film-studio.md for the recipe and camera assumptions.

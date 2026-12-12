@@ -401,7 +401,7 @@ export function infiltrationCast(G, P0, { refs = {}, stunt = false, moves = null
   if (S) figures.ship = S.figure;
   const ship = S ? [{ id: 'ship', rule: { type: 'static' }, body: { type: 'figure-rig', figure: 'ship' }, transform: { pos: S.at.slice(), heading: S.heading } }] : [];
   // (the THINGS a scene moves: a box of their size and colour, unlit, its middle `z` over the floor; hidden till spawned)
-  const things = (P.things ?? []).map((b) => ({ id: b.id, rule: { type: 'static' }, body: { type: 'mesh', shape: 'box', size: b.size.slice(), color: b.colour, marker: false }, transform: { pos: [b.at[0], b.at[1], r2(fl + b.z + b.size[2] / 2)], heading: 0 }, ...(b.hidden ? { dormant: true } : {}) }));
+  const things = (P.things ?? []).map((b) => ({ id: b.id, rule: { type: 'static' }, body: { type: 'mesh', shape: 'box', size: b.size.slice(), color: b.colour, marker: false, ...(b.detail ? { propDetail: b.detail } : {}) }, transform: { pos: [b.at[0], b.at[1], r2(fl + b.z + b.size[2] / 2)], heading: 0 }, ...(b.hidden ? { dormant: true } : {}) }));
   // (the MACHINES a scene moves: the shelf's figure, a mecha frame in its stance or a craft, still; hidden till spawned)
   const machines = (P.machines ?? []).map((b) => {
     if (b.mecha && !MECHA_ARCHETYPES[b.mecha]) throw new Error(`infiltration.machines: '${b.mecha}' is no mecha frame (${Object.keys(MECHA_ARCHETYPES).join(', ')})`);

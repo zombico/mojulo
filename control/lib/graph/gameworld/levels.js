@@ -251,11 +251,12 @@ const OVERHEAD = Object.freeze({ yaw: Math.PI / 2, tilt: Math.PI / 3, dist: 14, 
 const r3 = (v) => Math.round(v * 1000) / 1000;
 
 /** Every stage of every level, the start level first, then the rest in the world's order. */
-export function gameStages(world) {
+export function gameStages(world, { only = null } = {}) {
   const G = readGameworld(world), order = [G.start, ...G.ids.filter((id) => id !== G.start)], out = [], hours = {}, horizons = {};
   // (a megaworld's slice: only its zones built, the rest on the horizon only, megaworld.js)
   const cut = sliceOf(G.megaworld);
   for (const level of order) {
+    if (only && level !== only) continue;
     if (cut && !cut.has(level)) continue;
     const R = resolveLevel(G, level);
     if (R.style?.hour !== undefined) hours[level] = R.style.hour;
