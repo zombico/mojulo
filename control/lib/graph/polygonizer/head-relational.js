@@ -320,6 +320,9 @@ const ALAR_CREASE = 0.3;
 /** the temple fill's beads (`temple`), each off the brow's outer end (fz: out from the plumb line, forward, up; v-me),
  * tapering in and back to its top so it lands on the forehead's side, and their radii */
 const TEMPLE_FILL = Object.freeze({ a: [0, 0, 0.04], c: [-0.008, -0.003, 0.085], b: [-0.03, -0.02, 0.13], r: [0.022, 0.022, 0.018] });
+// Laws 27. The lower attachment stays on the orbital rim. Run the upper
+// section further inward and upward and bury the small end in the vault.
+const TEMPLE_TAPER = Object.freeze({ a: [0, -0.004, 0.04], c: [-0.028, -0.021, 0.105], b: [-0.078, -0.048, 0.192], r: [0.021, 0.020, 0.012] });
 const TEMPORAL_LINE = Object.freeze({ at: [[0.8, 0.07], [0.74, 0.17], [0.7, 0.3]], r: [0.03, 0.035, 0.03], prom: [0.004, 0.006, 0.004], join: 0.04 });
 /** the brow arch's shape: its peak's place out from the eye's centre (V, + out) and its outer end's radius */
 const BROW_SHAPE = Object.freeze({ peakOut: 0, tail: 0.025 });
@@ -602,6 +605,13 @@ export function coreVajras(P, rel = RELATIONS) {
     // (its outer end set back by its radius, as the glabella's and the peak's are, so the bone's surface lies on fz: laid
     // with its centre there it stood a bone's thickness in front of the brow's corner, and her fz is low, just over the
     // eye's outer corner, so it held the skin beside the canthus forward of it and the corner sat in a pocket)
+    // Let the high point follow the span of the orbit. Keep both attachments
+    // and the authored projection control, easing the peak back slightly.
+    if (R.frontalPlane) {
+      peak.x += 0.12 * (P[`fz${s}`].x - e.x);
+      peak.z += 0.005;
+      peak.y -= 0.004;
+    }
     w(`brow${s}`, at(P.g, { y: -rb }), peak, at(P[`fz${s}`], { y: -BROW_SHAPE.tail }), [rb, rS, BROW_SHAPE.tail]);
     // THE LATERAL ORBITAL RIM — the zygoma's frontal process: the brow's outer end → beside the outer canthus, its
     // deepest (Hertel's rim, ~16 mm behind the cornea) → the cheekbone; it closes the orbit's side behind the eye.
@@ -695,7 +705,7 @@ export function coreVajras(P, rel = RELATIONS) {
     // one slope. Without it the periorbital fill and the brow's corner stood ~10 mm proud of the forehead's side, which
     // turned back within 2 cm above them, and her far edge read as an L
     if (R.temple) {
-      const T = TEMPLE_FILL, fz = P[`fz${s}`], sx = Math.sign(fz.x), o = (d) => ({ x: fz.x + sx * d[0], y: fz.y + d[1], z: fz.z + d[2] });
+      const T = R.frontalPlane ? TEMPLE_TAPER : TEMPLE_FILL, fz = P[`fz${s}`], sx = Math.sign(fz.x), o = (d) => ({ x: fz.x + sx * d[0], y: fz.y + d[1], z: fz.z + d[2] });
       soft(`templeFill${s}`, o(T.a), o(T.c), o(T.b), T.r.map((r) => r * R.temple));
     }
     // THE MEDIAL TENT (the `tent` relation: 0 or absent, none): the flesh TENTED from the nose's root across the inner
@@ -1384,7 +1394,12 @@ export function relationalHead({ sex = 'male', relations = {}, layer = 'skin', t
     });
     pad(Pt.eyeR, 0.022, 0.02, -0.045, 0.16, 0.17, 0.14, 0.17);
     pad(Pt.chR, 0.037, -0.022, 0.012, 0.15, 0.17, 0.20, 0.18);
-    pad(Pt.fzR, -0.02, 0, 0.08, 0.15, 0.15, 0.17, 0.22);
+    if (rel.frontalPlane) {
+      // Spread the former outer pad over the frontal eminence. The compact
+      // support fades before the centreline and follows the tuned eye spacing.
+      pad(Pt.fzR, -0.02, 0, 0.08, 0.15, 0.15, 0.17, 0.11);
+      pad(Pt.eyeR, 0.01, -0.04, 0.18, Pt.eyeR.x + 0.01, 0.19, 0.17, 0.28);
+    } else pad(Pt.fzR, -0.02, 0, 0.08, 0.15, 0.15, 0.17, 0.22);
   }
   const blend = rel.facialContours ? { ...BLEND, nose: 0.014, lips: 0.011 } : BLEND;
   const join = planes ? { ...JOIN, nose: JOIN.nose + 0.01 * planes,

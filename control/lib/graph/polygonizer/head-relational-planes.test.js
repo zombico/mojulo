@@ -88,3 +88,26 @@ describe('realistic laws 26, facial contours', () => {
     }
   });
 });
+
+describe('realistic laws 27, female frontal plane', () => {
+  for (const forehead of [0, 0.02, 0.04]) it(`broadens the forehead at ${forehead} without moving the eyes`, () => {
+    const build = (extra) => relationalHead({
+      sex: 'female', seat: 2, globes: false,
+      relations: { forehead, temple: 1, facialPlanes: 1, orbitalWrap: 1, facialContours: 1, ...extra },
+    });
+    const old = build({}), next = build({ frontalPlane: 1 });
+    const depth = (h) => front(h, 'eyeR', 0, 0.16);
+    expect(depth(next)).toBeGreaterThan(depth(old));
+    expect(depth(next) - depth(old)).toBeLessThan(0.003);
+    expect(depth(next)).toBeCloseTo(front(next, 'eyeR', 0, 0.16, -1), 5);
+    expect(front(next, 'g', 0, 0.1)).toBeCloseTo(front(old, 'g', 0, 0.1), 4);
+    expect(next.points).toEqual(old.points);
+    for (const [i, eye] of next.relational.eyeRigs.entries()) {
+      const before = old.relational.eyeRigs[i].margins;
+      for (const t of [0.2, 0.5, 0.8]) {
+        expect(eye.margins.upper(t).c).toEqual(before.upper(t).c);
+        expect(eye.margins.lower(t).c).toEqual(before.lower(t).c);
+      }
+    }
+  });
+});
