@@ -414,3 +414,36 @@ pose. On the default 1.8 s take, eye and brow changes and marks land at
 (sweep). The swaps are discrete. The optional fourth argument accepts
 `{ left: true, seconds: 2 }`. Persist only the chosen selector after the take.
 Playing the pose alone leaves the selection untouched.
+
+### Eye effects and skin
+
+Use `eyeEffect` inside a named appearance. A string paints both eyes using
+the iris colour as the starting point. An object can specify the accent
+colour and side. Side follows the same convention as face marks.
+
+| Motif | Drawing |
+| --- | --- |
+| `ring` | Bright circle around a dark pupil |
+| `slit` | Narrow vertical pupil with a bright inner edge |
+| `star` | Four-point highlight |
+| `halo` | Fine circle and bright centre on a dark field |
+| `flare` | Pale core fading into the iris |
+
+```json
+{
+  "henshin": {
+    "signal": { "eyeEffect": { "motif": "ring", "side": "left", "colour": "#ffdc47" } },
+    "tide": {
+      "eyeEffect": "slit",
+      "palette": { "Skin": "#498b91", "Iris": "#159798", "Sclera": "#211c38" }
+    }
+  }
+}
+```
+
+The effect follows the iris and clips to the open lid. It uses painted colour
+and casts no light. A set with eye effects enables painted faces throughout.
+`Iris`, `Pupil` and `Sclera` are shared palette slots, so omit those overrides
+to leave the opposite eye unchanged. Eye effects arrive at the outward reach.
+The sweep applies `Skin` across the face, ears, neck and exposed body. Omit
+`Skin` to keep the base complexion.

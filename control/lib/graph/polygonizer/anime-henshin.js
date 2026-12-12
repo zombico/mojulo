@@ -6,9 +6,11 @@ import { faceMarkErrors, resolveFaceMarks } from './anime-marks.js';
 import { heroAura } from './hero-aura.js';
 
 const object = x => x != null && typeof x === 'object' && !Array.isArray(x);
-const controls = ['palette', 'hair', 'faceMarks', 'expression', 'sculpt'];
+const controls = ['eyeEffect', 'palette', 'hair', 'faceMarks', 'expression', 'sculpt'];
 const eyeControls = ['eyeStyle', 'irisSize', 'irisOval', 'pupil', 'catchlight', 'browAngle', 'browThick', 'browArch'];
 const stateName = key => typeof key === 'string' && /^[a-z][a-z0-9_-]{0,31}$/i.test(key) && key !== 'base' && !Object.hasOwn(Object.prototype, key);
+
+const eyeEffect = value => typeof value === 'string' ? { motif: value } : value;
 
 export function henshinErrors({ head, henshin, henshinState, sculpt }) {
   const errors = [];
@@ -22,6 +24,14 @@ export function henshinErrors({ head, henshin, henshinState, sculpt }) {
     if (!stateName(key)) errors.push(label + ': invalid or reserved name');
     if (!object(change) || !Object.keys(change).length) { errors.push(label + ': expected appearance controls'); continue; }
     for (const k of Object.keys(change)) if (!controls.includes(k)) errors.push(label + '.' + k + ': unsupported on-model control');
+    if (change.eyeEffect !== undefined) {
+      const fx = eyeEffect(change.eyeEffect);
+      if (!object(fx) || !['ring', 'slit', 'star', 'halo', 'flare'].includes(fx.motif)
+        || Object.keys(fx).some(k => !['motif', 'side', 'colour'].includes(k))
+        || (fx.side !== undefined && !['left', 'right', 'both'].includes(fx.side))
+        || (fx.colour !== undefined && (typeof fx.colour !== 'string' || !/^#[a-f0-9]{6}$/i.test(fx.colour))))
+        errors.push(label + '.eyeEffect: expected ring, slit, star, halo or flare with optional side and #rrggbb colour');
+    }
     if (change.palette !== undefined && (!object(change.palette) || Object.entries(change.palette).some(([k,v]) =>
       !stateName(k) || typeof v !== 'string' || !/^#[a-f0-9]{6}$/i.test(v)))) errors.push(label + '.palette: expected named #rrggbb colours');
     if (change.sculpt !== undefined) {
@@ -42,7 +52,7 @@ export function prepareHenshin(hero) {
   if (errors.length) throw new Error(errors.join('; '));
   const { henshin, henshinState, ...base } = hero;
   if (!henshin || !Object.keys(henshin).length) return base;
-  if (!base.painterly && Object.values(henshin).some(s => resolveFaceMarks(s.faceMarks).length)) base.painterly = true;
+  if (!base.painterly && Object.values(henshin).some(s => s.eyeEffect || resolveFaceMarks(s.faceMarks).length)) base.painterly = true;
   return selectHenshin({ ...base, henshin }, henshinState);
 }
 
@@ -59,6 +69,7 @@ export function henshinAppearance(hero) {
   if (!hero?.henshinState || hero.henshinState === 'base') return hero;
   const { henshinState, ...out } = hero;
   const change = hero.henshin[henshinState];
+  if (change.eyeEffect) out.eyeEffect = eyeEffect(change.eyeEffect);
   if (change.palette) out.palette = { ...hero.palette, ...change.palette };
   if (change.sculpt) out.sculpt = { ...hero.sculpt, ...change.sculpt };
   if (change.expression != null) out.expression = resolveAnimeExpression(change.expression);
@@ -82,6 +93,7 @@ export function henshinPerformance(hero, state, rig, { left = false, seconds, bo
   if (target === base) throw new Error('A henshin performance needs a named appearance');
   const final = henshinAppearance(target);
   const onset = { ...base };
+  if (final.eyeEffect) onset.eyeEffect = final.eyeEffect;
   if (final.faceMarks) onset.faceMarks = final.faceMarks;
   if (final.sculpt) onset.sculpt = final.sculpt;
   for (const k of ['Iris', 'Pupil', 'Sclera', 'Brow']) {

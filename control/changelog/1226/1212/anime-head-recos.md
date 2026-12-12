@@ -67,3 +67,6 @@ Anime heroes now accept `faceMarks` for scars, freckles, beauty marks, ink and f
 Anime heroes can carry named appearances in `henshin`. Change `henshinState`
 to select one or restore `base`. The optional performance helper stages the
 eyes and marks at the outward reach and the remaining changes at the sweep.
+
+Five iris motifs follow gaze and eyelids on one or both eyes. The timed
+reveal pairs them with the existing whole-body Skin palette change.

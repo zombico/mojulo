@@ -134,10 +134,10 @@ function fnv(str) {
 /** The PNG of a face part's `paint` ({ size?, layers }) under `palette`: `{ key, url }`, memoized by key. */
 export function faceTexture(paint, palette = {}) {
   const size = paint.size ?? FACE_PAINT_SIZE, C = swatches(palette || {});
-  const key = `facepaint-${fnv(JSON.stringify([size, C, paint.layers, ...(paint.marks ? [paint.marks] : [])]))}`;
+  const key = `facepaint-${fnv(JSON.stringify([size, C, paint.layers, ...(paint.eyeEffect ? [paint.eyeEffect] : []), ...(paint.marks ? [paint.marks] : [])]))}`;
   let url = MEMO.get(key);
   if (!url) {
-    url = `data:image/png;base64,${encodePng(paintRgb(paint.layers, size, C, { marks: paint.marks }), size, size).toString('base64')}`;
+    url = `data:image/png;base64,${encodePng(paintRgb(paint.layers, size, C, { eyeEffect: paint.eyeEffect, marks: paint.marks }), size, size).toString('base64')}`;
     if (MEMO.size >= MEMO_MAX) MEMO.delete(MEMO.keys().next().value);
     MEMO.set(key, url);
   }
@@ -196,7 +196,7 @@ function paintMouth({ tris, mouthShape, articulation }, C, N, set, left, right) 
  * ([x, y, w, h] in texels, y from the top) paints that window of the face alone, texel for texel the whole face's there;
  * `blush` (sclera triangles) places the blush from those eyes instead of the layers' own (a state's tile keeps the
  * neutral face's blush, so it meets the face around it without a seam). */
-function paintRgb(layers, size, C, { rect = null, blush = null, marks = null } = {}) {
+function paintRgb(layers, size, C, { rect = null, blush = null, eyeEffect = null, marks = null } = {}) {
   const N = size * SS, [rx0, ry0, rw, rh] = rect ? rect.map((v) => v * SS) : [0, 0, N, N], buf = new Float32Array(rw * rh * 3);
   for (let i = 0; i < rw * rh; i++) buf.set(C.skin, i * 3);
   // (sample space is the whole face's; the buffer holds the window: a sample outside it is skipped)
@@ -389,6 +389,26 @@ function paintRgb(layers, size, C, { rect = null, blush = null, marks = null } =
       return Math.hypot((u - 0.48) / 0.41, (v - 0.56) / 0.27) < 1 ? [1, 1, 1] : get(x, y);
     }, lens);
   } else if (by.catch) fill(by.catch, () => [1, 1, 1], lens);
+  // Repaint only the exposed lens. Use the complete iris bounds even on a
+  // cropped atlas tile, so a blink reveals the same drawing at every gaze.
+  if (eyeEffect && by.iris && by.sclera) {
+    const { side = 'both', motif, colour } = eyeEffect;
+    const irises = boxes(by.iris), light = colour ? hex3(colour) : lift(C.iris, .65);
+    const dark = mix(C.ink, C.pupil, .5);
+    fill(by.iris, (x, y) => {
+      if (side !== 'both' && side !== (x < N / 2 ? 'left' : 'right')) return get(x, y);
+      const [l, t, r, b] = boxAt(irises, x);
+      const u = (2*x + 1 - l - r) / Math.max(1, r-l), v = (2*y + 1 - t - b) / Math.max(1, b-t);
+      const d = Math.hypot(u, v);
+      if (d > .9) return dark;
+      const field = mix(dark, C.iris, sat(.68 + .43*v));
+      if (motif === 'ring') return Math.abs(d-.62) < .105 ? light : d < .31 ? dark : field;
+      if (motif === 'slit') return Math.abs(u) < .18 * (1 - v*v) ? dark : mix(field, light, sat(1 - Math.abs(u)*1.6));
+      if (motif === 'star') return Math.sqrt(Math.abs(u)) + Math.sqrt(Math.abs(v)) < .98 ? light : field;
+      if (motif === 'halo') return d < .26 || Math.abs(d-.72) < .085 ? light : dark;
+      return mix(field, light, sat(1.55 - 1.7*d));
+    }, lens);
+  }
   if (by.ink) fill(by.ink, () => C.rim);
   if (by.lid) fill(by.lid, () => C.ink);
   if (by.brow) fill(by.brow, () => C.brow);
@@ -420,7 +440,7 @@ export const TILE_PAD = 2;
  */
 export function faceAtlas(base, tiles, palette = {}, { blush = null } = {}) {
   const size = FACE_PAINT_SIZE, C = swatches(palette || {});
-  const key = `faceatlas-${fnv(JSON.stringify([size, C, base.layers, tiles.map((t) => [t.layers, t.rect]), blush, ...(base.marks ? [base.marks] : [])]))}`;
+  const key = `faceatlas-${fnv(JSON.stringify([size, C, base.layers, tiles.map((t) => [t.layers, t.rect]), blush, ...(base.eyeEffect ? [base.eyeEffect] : []), ...(base.marks ? [base.marks] : [])]))}`;
   const hit = ATLAS_MEMO.get(key); if (hit) return hit;
   // the layout: shelves of the tiles' padded boxes, tallest first, right of the face (x ≥ size) up to 2 × size wide,
   // then under the face across the whole width
@@ -444,11 +464,11 @@ export function faceAtlas(base, tiles, palette = {}, { blush = null } = {}) {
   const { W, H, white } = sheet;
   const img = Buffer.alloc(W * H * 3, 0);
   const blit = (rgb, w, h, ox, oy) => { for (let j = 0; j < h; j++) rgb.copy(img, ((oy + j) * W + ox) * 3, j * w * 3, (j + 1) * w * 3); };
-  blit(paintRgb(base.layers, size, C, { blush, marks: base.marks }), size, size, 0, 0);
+  blit(paintRgb(base.layers, size, C, { blush, eyeEffect: base.eyeEffect, marks: base.marks }), size, size, 0, 0);
   tiles.forEach((t, i) => {
     // (the padded window, kept inside the face)
     const [rx, ry, rw, rh] = t.rect, px = Math.max(0, rx - TILE_PAD), py = Math.max(0, ry - TILE_PAD), qx = Math.min(size, rx + rw + TILE_PAD), qy = Math.min(size, ry + rh + TILE_PAD);
-    blit(paintRgb(t.layers, size, C, { marks: base.marks, rect: [px, py, qx - px, qy - py], blush }), qx - px, qy - py, at[i][0] - (rx - px), at[i][1] - (ry - py));
+    blit(paintRgb(t.layers, size, C, { eyeEffect: base.eyeEffect, marks: base.marks, rect: [px, py, qx - px, qy - py], blush }), qx - px, qy - py, at[i][0] - (rx - px), at[i][1] - (ry - py));
   });
   for (let j = 0; j < WHITE; j++) img.fill(255, ((white[1] - WHITE / 2 + j) * W + white[0] - WHITE / 2) * 3, ((white[1] - WHITE / 2 + j) * W + white[0] + WHITE / 2) * 3);
   const out = { key, url: `data:image/png;base64,${encodePng(img, W, H).toString('base64')}`, w: W, h: H, at, white };
