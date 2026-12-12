@@ -226,6 +226,25 @@ export function drawingWeights(F, K) {
   return base;
 }
 
+// Named performances use the full rig's existing drawing pairs, including
+// sided correctives. No new targets or changes to the basic pose vocabulary.
+function modernWords(K) {
+  const both = (name) => ({ L: name, R: name });
+  const pose = (brows, lids, gaze, mouth, extra = {}) => drawingWeights({
+    ...faceState({}), brows: typeof brows === 'string' ? both(brows) : brows,
+    lids: typeof lids === 'string' ? both(lids) : lids, gaze, mouth, ...extra,
+  }, K);
+  return {
+    suspicious: pose({ L: 'brows.low', R: 'brows.raised' }, { L: 'lids.squint', R: 'lids.open' }, 'gaze.left', 'mouth.small'),
+    shocked: pose('brows.raised', 'lids.wide', 'gaze.shock', 'mouth.o'),
+    focused: pose('brows.angry', 'lids.angry', 'gaze.ahead', 'mouth.frown'),
+    delighted: pose('brows.raised', 'lids.smile', 'gaze.ahead', 'mouth.beam'),
+    vulnerable: pose('brows.worried', 'lids.sad', 'gaze.up', 'mouth.wavy'),
+    contempt: pose({ L: 'brows.raised', R: 'brows.low' }, 'lids.squint', 'gaze.right', 'mouth.smirk', { mouthSide: 'R' }),
+    exhausted: pose('brows.worried', 'lids.sad', 'gaze.ahead', 'mouth.small', { eyeL: 0.5, eyeR: 0.5 }),
+  };
+}
+
 /**
  * The face rig of an anime hero's row: `m` the manifest (its `hero`, `plan` and `recipe`), `mesh` its compiled figure at
  * rest (the one the rig pack skins). Returns null when the row wears no anime head include, `{ skipped: reason }` when the
@@ -265,5 +284,6 @@ export function heroFaceRig(m, mesh) {
     if (any) sub[i] = k;
   }
   const meta = { targets: [...KK.targets], weights: faceWeights(faceState(authored), KK), words: faceWords(authored, KK), fps: FACE_FPS, eyeKnots: [...K.eyeKnots], fixKnots: [...K.fixKnots], ...(g7 ? { sevenG: { drawings: SEVEN_G.drawings.length, targets: g7.names.length, bytes: g7.bytes } } : G7 ? { sevenG: { skipped: G7.skipped } } : {}) };
+  if (g7 && opts.sculpt?.finish === 'modern') Object.assign(meta.words, modernWords(KK));
   return { targets: [...KK.targets], sub, rows, authored, meta, ...(g7 ? { K: KK, sevenG: true } : {}) };
 }

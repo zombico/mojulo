@@ -46,13 +46,13 @@ export const texOf = ([x, y]) => [(x - W.x[0]) / (W.x[1] - W.x[0]), (y - W.y[0])
 /** The feature parts (flat xyz arrays, studio units) projected by `project(p) → [x, y]` onto the front plane: the
  * layers in PAINT_KINDS order, each `{ kind, tris }` (tris: flat [s, t] × 3 per triangle, × Q, integers); the nose's
  * underside carries the width dial (`noseWidth`), which sets how dark it is painted. */
-export function paintLayers(parts, project, { noseWidth } = {}) {
+export function paintLayers(parts, project, { noseWidth, modern = false } = {}) {
   const out = [];
   for (const kind of PAINT_KINDS) {
     const a = parts[kind]; if (!a?.length) continue;
     const tris = [];
     for (let i = 0; i + 8 < a.length; i += 9) for (let k = 0; k < 3; k++) { const [s, t] = texOf(project([a[i + 3 * k], a[i + 3 * k + 1], a[i + 3 * k + 2]])); tris.push(Math.round(s * Q), Math.round(t * Q)); }
-    out.push({ kind, tris, ...(kind === 'noseUnder' && Number.isFinite(noseWidth) ? { width: noseWidth } : {}) });
+    out.push({ kind, tris, ...(modern && kind === 'iris' ? { modern: true } : {}), ...(kind === 'noseUnder' && Number.isFinite(noseWidth) ? { width: noseWidth } : {}) });
   }
   return out;
 }
@@ -206,10 +206,22 @@ function paintRgb(layers, size, C, { rect = null, blush = null } = {}) {
   const lens = { within: !!by.sclera };
   // the IRIS: dark at its top (the lid's shadow), light at its bottom, its rim darker
   if (by.iris) {
+    // Keep the finish with the iris layer so the texture cache and every
+    // expression tile share the same treatment, including a cropped gaze.
+    const modern = layers.some((l) => l.kind === 'iris' && l.modern);
     const irises = boxes(by.iris), dark = mul(C.iris, 0.5), light = lift(C.iris, 0.38);
     fill(by.iris, (x, y) => {
       const b = boxAt(irises, x), u = (y - b[1]) / Math.max(1, b[3] - b[1]), cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2;
       const r = Math.hypot((x - cx) / Math.max(1, (b[2] - b[0]) / 2), (y - cy) / Math.max(1, (b[3] - b[1]) / 2));
+      if (modern) {
+        const xNorm = (x - cx) / Math.max(1, (b[2] - b[0]) / 2);
+        const shade = Math.min(1, Math.max(0, (u - 0.18) / 0.54));
+        const band = Math.max(0, 1 - Math.abs(r - 0.68) * 5) * Math.max(0, 2 * u - 1);
+        const base = mix(mul(C.iris, [0.32, 0.32, 0.48]), C.iris, shade);
+        const glow = mix(base, lift(mul(C.iris, [0.9, 1.32, 1.23]), 0.57), band);
+        const rim = mix(glow, C.pupil, Math.min(1, Math.max(0, (r - 0.81) / 0.15)));
+        return by.catch && Math.hypot(xNorm + 0.48, 2 * u - 1.39) < 0.105 ? lift(rim, 0.78) : rim;
+      }
       const c = u < 0.5 ? mix(dark, C.iris, u / 0.5) : mix(C.iris, light, (u - 0.5) / 0.5);
       return r > 0.8 ? mix(c, dark, Math.min(1, (r - 0.8) / 0.15)) : c;
     }, lens);

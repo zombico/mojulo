@@ -31,7 +31,7 @@ const HEAVY_HERO = Object.freeze({ head: 0.88, stature: 1.05, neck: 0.92, neckGi
 /** a schoolkid's: a big head on a short, slight frame, the neck thin */
 const SCHOOL_KID = Object.freeze({ head: 1.1, stature: 0.88, legs: 0.95, torso: 0.96, neck: 0.94, neckGirth: 0.78, shoulders: 0.9, depth: 0.88, waist: 0.92, upperArm: 0.84, forearm: 0.86, thigh: 0.85, calf: 0.87 });
 
-export const ANIME_STYLES = Object.freeze({
+const CLASSIC_STYLES = Object.freeze({
   // SHONEN HIGH, high-school-sized and action-themed (first cast after Bleach and JJK): teen to early-20s leads, lean
   // and long faces; cool, aura, hype. The face longer
   // and narrower, the cheeks flat, the chin a narrow V set forward; the eyes smaller in the face, a hard upper lid
@@ -135,6 +135,27 @@ export const ANIME_STYLES = Object.freeze({
       sculpt: Object.freeze({ lidWeight: 1.1, lidFlick: 10, lidAngle: -2, browThick: 0.7, browAngle: -3, tipProjection: 0.85, mouthWidth: 0.9, seatBack: 0.04 }),
       tune: Object.freeze({ ...SCHOOL_KID, head: 1.08, stature: 0.87, hips: 0.95 }),
       bands: Object.freeze({ eyeWidth: [0.19, 0.23], browThick: [0.2, 0.45], lid: [0.3, 0.45], noseProjection: [0.06, 0.12], mouthWidth: [0.2, 0.32] }),
+    }),
+  }),
+});
+// Keep the Shonen High body, head registration and joint fit. Each face layer below
+// replaces its counterpart before the usual male -> female composition.
+const action = CLASSIC_STYLES['shonen-high'];
+export const ANIME_STYLES = Object.freeze({
+  ...CLASSIC_STYLES,
+  'modern-anime': Object.freeze({
+    note: 'expressive action leads with curved cheeks, tapered lashes and luminous painted eyes',
+    male: Object.freeze({
+      ...action.male,
+      face: Object.freeze({ ...action.male.face, width: 0.98, lower: 1.04, jaw: 1.04, cheekVolume: 0.96, chin: 0.8, eyeWidth: 1.06, eyeHeight: 1.06, iris: 1, tilt: 0.025 }),
+      sculpt: Object.freeze({ ...action.male.sculpt, finish: 'modern', fissureShape: 'hooded', lidWeight: 1.03, lidAngle: 13, lidFlick: 14, browThick: 0.84, browAngle: 1, browGap: 1.18, pupil: 1.02, catchlight: 1.24, irisOval: 0.93, fissureHeight: 1.03 }),
+      bands: Object.freeze({ ...action.male.bands, eyeWidth: [0.18, 0.23] }),
+    }),
+    female: Object.freeze({
+      ...action.female,
+      face: Object.freeze({ ...action.female.face, lower: 0.88, chin: 0.73, jaw: 0.96, eyeHeight: 1.12, eyeWidth: 1.06, iris: 1.04, tilt: 0.025 }),
+      sculpt: Object.freeze({ ...action.female.sculpt, fissureShape: 'petal', earLevel: 0.009, lidWeight: 1.12, lidTail: 1.16, lidAngle: 9, lidFlick: 15, browThick: 0.74, browGap: 1.5, irisOval: 0.94, pupil: 1.12, catchlight: 1.17, jawHollow: 0.004 }),
+      bands: Object.freeze({ ...action.female.bands, eyeWidth: [0.2, 0.26], fissure: [0.4, 0.56] }),
     }),
   }),
 });

@@ -37,3 +37,20 @@ that takes one off is the operator's call. A principle a test holds names the te
    scale and theme, sculpted as an action figure is, the head first and the body after it; never a kind of game. Every
    cast is read in clay under the same light, so any game can field any cast and no game type tags a face. A cast's
    default face is advised nothing by its own bands (`anime-styles.deep.test.js`).
+
+## Modern Anime
+
+Use `{ cast: 'female', head: 'anime', animeStyle: 'modern-anime', look: 'heroine', painterly: true }` for a painted portrait.
+For a mesh performance use `{ cast: 'male', head: 'anime', animeStyle: 'modern-anime', look: 'lead', acting: 'full' }`.
+Shonen High stays the default. The new cast shares its body and head registration. Both design bases use the same
+underlying skull so the look, eye opening and contour controls can be compared directly.
+
+- Try `sculpt: { fissureShape: 'petal' }` for a high outer peak or `'hooded'` for a flatter return.
+  Change `face.tilt` to move the corners and `sculpt.lidCover` to change how much of the iris the upper lid hides.
+- The modern finish applies the face iris ratio on top of sculpt iris size before clipping. A turned gaze uses
+  the same radius as a centred one. Classic lenses keep their existing sizing.
+- Use `painterly: true` for the lower iris crescent, coloured upper shade and secondary glint. Setting
+  `sculpt.catchlight` to zero suppresses both glints. The painted atlas and full mesh rig are separate paths.
+- A full modern mesh rig exposes seven additional weight vectors in `rig.meta.words`: `suspicious`, `shocked`,
+  `focused`, `delighted`, `vulnerable`, `contempt` and `exhausted`. Apply them in the rig's target order.
+  These are combinations of existing morphs, separate from the basic four-channel recipe expression names.

@@ -31,6 +31,9 @@ import * as dmath from '../../util/dmath.js';
 const H_STUDIO = 2.2;   // the studio head's height in construction units (crown 1.19 to chin −1.02 at lower 1)
 /** the palpebral fissure's outline as upper / lower lid curves: Y = (1 − |x'|^m)^p, the peak moved to lat k */
 export const FISSURE_SHAPES = Object.freeze({
+  // A high outer peak over a quiet lower arc, and a flatter hood with a shorter outer return.
+  petal: Object.freeze({ upper: { m: 2.25, p: 0.68, k: 0.22 }, lower: { m: 2.35, p: 0.73, k: -0.12 } }),
+  hooded: Object.freeze({ upper: { m: 2.85, p: 0.96, k: 0.16 }, lower: { m: 2.3, p: 0.85, k: -0.16 } }),
   round: Object.freeze({ upper: { m: 2, p: 0.5, k: 0 }, lower: { m: 2, p: 0.5, k: 0 } }),          // the studio's ellipse
   almond: Object.freeze({ upper: { m: 2, p: 0.55, k: 0.1 }, lower: { m: 2, p: 0.6, k: 0 } }),      // a soft peak toward the lateral canthus
   rect: Object.freeze({ upper: { m: 2.6, p: 0.8, k: 0.25 }, lower: { m: 2, p: 0.7, k: -0.1 } }),   // a flat, angular upper lid
@@ -109,7 +112,7 @@ export const ANIME_SCULPT_KEYS = ANIME_SCULPT.KEYS;
 /** the nose's form: `round` the graphic base's (a ridge and a tip as soft bumps), `pyramid` a ridge between two flat
  * side planes, the bridge raised from its root and the tip pointing out over an underside cut back to the lip */
 export const NOSE_SHAPES = Object.freeze(['round', 'pyramid']);
-export const SCULPT_SHAPE_KEYS = Object.freeze({ fissureShape: Object.freeze(Object.keys(FISSURE_SHAPES)), browShape: BROW_SHAPES, noseShape: NOSE_SHAPES });
+export const SCULPT_SHAPE_KEYS = Object.freeze({ fissureShape: Object.freeze(Object.keys(FISSURE_SHAPES)), browShape: BROW_SHAPES, noseShape: NOSE_SHAPES, finish: Object.freeze(['classic', 'modern']) });
 
 /** Error strings (empty = valid): `false` (the studio's face), `true` (the graphic base), a move, an object of words and
  * shape words, or a list of moves and objects. */
@@ -121,8 +124,8 @@ export function validateAnimeSculpt(spec, label = 'sculpt') {
     if (entry === undefined || entry === null) return;
     if (typeof entry === 'string') { if (!ANIME_SCULPT_MOVES[entry]) errs.push(`${at}: unknown sculpt move '${entry}' (have ${ANIME_SCULPT.MOVE_NAMES.join(', ')})`); return; }
     if (!entry || typeof entry !== 'object' || Array.isArray(entry)) { errs.push(`${at}: false (the studio's face), a move (${ANIME_SCULPT.MOVE_NAMES.join(', ')}), an object of words ({ ${[...ANIME_SCULPT_KEYS, ...Object.keys(SCULPT_SHAPE_KEYS)].join(', ')} }) or a list`); return; }
-    const { fissureShape, browShape, noseShape, ...rest } = entry;
-    for (const [k, v] of [['fissureShape', fissureShape], ['browShape', browShape], ['noseShape', noseShape]]) if (v !== undefined && v !== null && !SCULPT_SHAPE_KEYS[k].includes(v)) errs.push(`${at}.${k}: one of ${SCULPT_SHAPE_KEYS[k].join(', ')}`);
+    const { fissureShape, browShape, noseShape, finish, ...rest } = entry;
+    for (const [k, v] of [['fissureShape', fissureShape], ['browShape', browShape], ['noseShape', noseShape], ['finish', finish]]) if (v !== undefined && v !== null && !SCULPT_SHAPE_KEYS[k].includes(v)) errs.push(`${at}.${k}: one of ${SCULPT_SHAPE_KEYS[k].join(', ')}`);
     errs.push(...ANIME_SCULPT.validate(rest, at));
   });
   return errs;
@@ -135,7 +138,7 @@ export function resolveAnimeSculpt(spec) {
   for (const e of list) {
     if (e === undefined || e === null || e === true) continue;
     if (typeof e === 'string') { entries.push(e); continue; }
-    const { fissureShape, browShape, noseShape, ...rest } = e; if (fissureShape) shapes.fissureShape = fissureShape; if (browShape) shapes.browShape = browShape; if (noseShape) shapes.noseShape = noseShape; entries.push(rest);
+    const { fissureShape, browShape, noseShape, finish, ...rest } = e; if (fissureShape) shapes.fissureShape = fissureShape; if (browShape) shapes.browShape = browShape; if (noseShape) shapes.noseShape = noseShape; if (finish) shapes.finish = finish; entries.push(rest);
   }
   const { from: _f, ...R } = ANIME_SCULPT.resolve(entries);
   return { ...R, ...shapes };
@@ -151,13 +154,19 @@ export function sparseSculpt(resolved) {
  * past its range leaves the lattice's mouth opening), so the advice promises no closure: the door's closure check says. */
 export const animeSculptWarnings = (resolved, { base = null } = {}) => (resolved ? ANIME_SCULPT.warnings(base ? Object.fromEntries(Object.entries(resolved).filter(([k, v]) => !(base[k] !== undefined && Math.abs(v - base[k]) < 1e-9))) : resolved).map((w) => w.replace(": the figure still closes, but the read past this is the operator's call", ": the read past this is the operator's call, and far past it the face may open (the closure check says)")) : []);
 /** the words that moved off the base, as percentages and offsets (the readout's clause) */
-export const describeAnimeSculpt = (resolved) => (resolved ? [ANIME_SCULPT.describe(resolved), ...['fissureShape', 'browShape', 'noseShape'].filter((k) => resolved[k]).map((k) => `${k} ${resolved[k]}`)].filter(Boolean).join(', ') : '');
+export const describeAnimeSculpt = (resolved) => (resolved ? [ANIME_SCULPT.describe(resolved), ...Object.keys(SCULPT_SHAPE_KEYS).filter((k) => resolved[k]).map((k) => `${k} ${resolved[k]}`)].filter(Boolean).join(', ') : '');
 
 /** The door words → buildAnime's sculpt (studio construction units) for a design base; `false` → null (the studio's face). */
 export function sculptBuild(pole, resolved) {
   if (resolved === false) return null;
   const R = { ...ANIME_SCULPT.DEFAULT, ...(resolved || {}) }, B = structuredClone(GRAPHIC_BASE[pole].sculpt), h = (x) => x * H_STUDIO;
   const out = { ...B };
+  if (R.finish === 'modern') {
+    out.modern = true;
+    out.lidRamp = [0.12, 1.42];
+    out.lidTailTaper = 0.68;
+    out.lowerRim = 0.62;
+  }
   out.eyeLevel = r6(B.eyeLevel + h(R.eyeLevel)); out.stomion = r6(B.stomion + h(R.stomion)); out.mouthWidth = r6(B.mouthWidth * R.mouthWidth);
   out.nose = { ...B.nose, pronasale: r6(B.nose.pronasale + h(R.pronasale)), dorsumStart: r6(B.nose.dorsumStart + h(R.dorsumStart)), tip: r6(B.nose.tip * R.tipProjection), dorsum: r6(B.nose.dorsum * R.dorsumProjection) };
   // (the pyramid nose: its form named on the build's nose; the round one, the base's, adds nothing)

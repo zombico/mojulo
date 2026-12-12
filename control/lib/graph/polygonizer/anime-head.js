@@ -1046,7 +1046,7 @@ export function animeHead({ preset = 'female', face = {}, hair, expression = 'ne
     });
     // the nose's wedge keeps its own normals by this much (its sides take the light and the shade: a nose at an angle)
     const noseKeep = model.nose ? Object.fromEntries(flat.map((p, v) => [`v${v}`, Math.round(model.nose.keep(p) * 100) / 100]).filter(([, w]) => w >= 0.05)) : null;
-    return { size: FACE_PAINT_SIZE, faces, uv, layers: paintLayers(model.parts, (p) => unpitch(p), { noseWidth: model.nose?.width }), ...(noseKeep ? { noseKeep } : {}) };
+    return { size: FACE_PAINT_SIZE, faces, uv, layers: paintLayers(model.parts, (p) => unpitch(p), { noseWidth: model.nose?.width, modern: recipe.sculpt?.modern }), ...(noseKeep ? { noseKeep } : {}) };
   })() : null;
   for (const ear of components(meshOf(trisOf(skinFlat, model.ears.start, model.ears.end), null))) { const m = outward(orientConsistently(ear)); m.groups = m.groups.map(() => 'Skin'); meshes[centroid(m)[0] > 0 ? 'earR' : 'earL'] = SCULPT ? animeEar(m, COARSE ? 'lowpoly' : register, toM(model.pivot), model.pitch) : m; }
   const lens = (part, group, depth) => {

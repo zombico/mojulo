@@ -160,7 +160,15 @@ export function buildAnime(r, options = {}) {
   const PLAY = options.grade === 'play';
   function tri(part, a, b, c) { if (dmath.hypot(...cross(sub(b, a), sub(c, a))) < 1e-10) return; parts[part].push(...a, ...b, ...c); }
   function quad(part, a, b, c, d, edge = false) { if (options.coarse && capture && part === 'skin') headPolygons.push([a, b, c, d]); tri(part, a, b, c); tri(part, a, c, d); if (edge) cage.push(...a, ...b, ...b, ...c, ...c, ...d, ...d, ...a); }
-  function width(y) { return profile(y, [[-1.02, 0.10 * f.chin], [-0.90, 0.27 * f.chin], [-0.64, 0.51 * f.jaw], [-0.30, 0.69 * (1 + 0.25 * (f.jaw - 1))], [0.12, 0.78], [0.45, 0.79], [0.78, 0.69], [1.04, 0.41], [1.16, 0.18], [1.19, 0.009]]) * f.width; }
+  // Keep the studio rings and jaw seam. Ease the chin into the jaw and
+  // place the widest part of the cheek just below the eye line.
+  const contour = S?.modern && [
+    [-1.02, 0.085 * f.chin], [-0.96, 0.18 * f.chin], [-0.84, 0.21 * f.chin + 0.13 * f.jaw],
+    [-0.65, 0.515 * f.jaw], [-0.47, 0.63 * (1 + 0.55 * (f.jaw - 1))],
+    [-0.26, 0.727 * (1 + 0.2 * (f.cheekVolume - 1))], [-0.04, 0.778], [0.24, 0.787],
+    [0.45, 0.79], [0.78, 0.69], [1.04, 0.41], [1.16, 0.18], [1.19, 0.009],
+  ];
+  function width(y) { if (contour) return profile(y, contour) * f.width; return profile(y, [[-1.02, 0.10 * f.chin], [-0.90, 0.27 * f.chin], [-0.64, 0.51 * f.jaw], [-0.30, 0.69 * (1 + 0.25 * (f.jaw - 1))], [0.12, 0.78], [0.45, 0.79], [0.78, 0.69], [1.04, 0.41], [1.16, 0.18], [1.19, 0.009]]) * f.width; }
   function fy(y) { return y < -0.2 ? -0.2 + (y + 0.2) * f.lower : y; }
   // Separate vault/occiput/nape and jaw-to-chin profiles, informed by the fitted head landmarks.
   // under the nose dials the studio's own nose is off: the dials build theirs on a smooth face (anime-nose.js)
@@ -324,6 +332,12 @@ export function buildAnime(r, options = {}) {
         jaw += k * (Math.max(Y, L) + h * h * J.soft / 4 - Y) * smoother(clamp(lower / J.ease)) * onLine * smoother(clamp((z - zc) / J.chinEase));
       }
     }
+    // The jaw hinge raises the rear rings. Ease the resulting corner by
+    // final height, keeping the seam shared and the lip centre fixed.
+    if (contour) {
+      const level = (fy(y) + lift + chinLift + jaw) / f.lower;
+      x *= 1 - 0.095 * g(level, -0.42, 0.21);
+    }
     return [x, fy(y) + lift + chinLift + jaw, z];
   }
   // the NOSE DIALS (`nose`, anime-nose.js): the face's front drawn to a target side profile, the nose a wedge on it;
@@ -337,6 +351,13 @@ export function buildAnime(r, options = {}) {
   function surface(u, y, back = false) { if (!ND) return surface0(u, y, back); const p = surface0(u, y, back); STUDIO.push(p[1], p[2]); return ND.jaw(ND.apply(p, u, y, back)); }
   // the underside's quad, for the painter (face-paint.js `noseUnder`): two triangles on the front plane
   if (ND && options.paint) { const [a, b, c, d] = ND.under.map(([x, Y]) => [x, Y, ND.tip[1]]); parts.noseUnder = [...a, ...b, ...c, ...a, ...c, ...d]; }
+
+  // A small plane of warm shade on the painted pyramid's underside.
+  // The separate nose dial supplies its own underside when present.
+  if (!ND && options.paint && S?.modern && S.nose?.shape === 'pyramid') {
+    const y = S.nose.pronasale, w = 0.048 * f.nose;
+    parts.noseUnder = [-w, fy(y), 0, w, fy(y), 0, 0, fy(y - 0.033), 0];
+  }
 
   const xs0 = options.coarse ? [-1, -0.8, -0.63, -0.46, -0.29, -0.26, -0.12, -0.06, 0, 0.06, 0.12, 0.26, 0.29, 0.46, 0.63, 0.8, 1] : [-1, -0.95, -0.9, -0.85, -0.8, -0.715, -0.63, -0.545, -0.46, -0.375, -0.29, -0.26, -0.205, -0.16, -0.12, -0.08, -0.04, 0, 0.04, 0.08, 0.12, 0.16, 0.205, 0.26, 0.29, 0.375, 0.46, 0.545, 0.63, 0.715, 0.8, 0.85, 0.9, 0.95, 1];
   const ys0 = options.coarse ? [-1.02, -0.98, -0.90, -0.74, -0.66, -0.53, -0.40, -0.30, -0.22, -0.085, 0.05, 0.185, 0.32, 0.50, 0.65, 0.78, 0.92, 1.04, 1.10, 1.16, 1.19] : [-1.02, -0.98, -0.94, -0.90, -0.86, -0.82, -0.78, -0.74, -0.70, -0.66, -0.6275, -0.595, -0.5625, -0.53, -0.4975, -0.465, -0.4325, -0.40, -0.35, -0.30, -0.26, -0.22, -0.1525, -0.085, -0.0175, 0.05, 0.1175, 0.185, 0.2525, 0.32, 0.38, 0.44, 0.50, 0.56, 0.62, 0.68, 0.74, 0.80, 0.86, 0.92, 0.98, 1.04, 1.10, 1.13, 1.16, 1.18, 1.19];
@@ -449,7 +470,10 @@ export function buildAnime(r, options = {}) {
     // (sized by the studio's lids, `Yup0` and `Ydn0`: a drawing's lid shape covers more or less of the same lens, never
     // resizes it)
     const up = EYE.bUp * EYE.Yup0(0), dn = EYE.bDn * EYE.Ydn0(0), shut = e.blink >= 0.985;
-    const Ry = (S.irisSpan ?? 1) * (up + dn) / (2 * (1 - S.lidCover)), Rx = Ry * (0.13 / 0.138) * (S.irisOval ?? 1), cI = up - Ry * (1 - 2 * S.lidCover);
+    // Graphic lenses normally bypass the studio iris dial. Apply its delta
+    // relative to this base, once, before clipping and gaze corrections.
+    const span = S.modern ? (S.irisSpan ?? 1) * Math.max(0.1, f.iris + (r.source === 'male' ? 0.12 : 0)) : (S.irisSpan ?? 1);
+    const Ry = span * (up + dn) / (2 * (1 - S.lidCover)), Rx = Ry * (0.13 / 0.138) * (S.irisOval ?? 1), cI = up - Ry * (1 - 2 * S.lidCover);
     const at = (dx, dy) => eyePoint(centerU + dx, cy + dy + f.tilt * (Math.abs(centerU + dx) - Math.abs(centerU)));
     function disc(part, rx, ry, ox, oy, fwd, seg, rings) {
       const G = [];
