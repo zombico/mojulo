@@ -13,3 +13,5 @@ Modern anime hairstyles now use cut-specific fringe and crown guides, a softer h
 Modern cuts add finer crown and temple locks, a split at the side tips and highlights that follow each ridge. Set `hair.fineLocks` to `false` for the previous cut.
 
 Modern Anime eyes now carry the upper lash farther across the iris before curving down to the inner corner. New styles use a `lidFlat` offset of 0.55 on both tapered openings and ease the male brow incline by seven degrees. Older style records retain their previous curve and brow angle.
+
+Anime heads can select a luminous, graphic or longline eye drawing with `sculpt.eyeStyle`. The painted iris follows the lens, and the lash tips use the existing lid vertices. Omit the control or choose `baseline` for the original drawing.

@@ -534,6 +534,13 @@ export function buildAnime(r, options = {}) {
       const G = [];
       for (let k = 0; k <= rings; k++) G.push(Array.from({ length: seg }, (_, i) => {
         const t = i / seg * 2 * Math.PI; let bx = ox + dmath.cos(t) * rx, by = oy + dmath.sin(t) * ry;
+        // Facet only the graphic iris before the common gaze and lid clip.
+        // Leave the pupil and reflection circular.
+        if (part === 'iris' && S.eyeStyle === 'graphic') {
+          const y = (by - oy) / ry;
+          const limit = rx * (0.82 + 0.18 * y);
+          bx = ox + Math.max(-limit, Math.min(limit, bx - ox));
+        }
         const nb = EYE.norm(side, bx, by, shut ? 1 : blink); if (nb > 0.97) { bx *= 0.97 / nb; by *= 0.97 / nb; }   // shut: the open shape, all of it behind the lid
         const s = k / rings, dx = ox + (bx - ox) * s, dy = oy + (by - oy) * s, p = at(dx, dy); p[2] -= fwd;
         if (shut || EYE.norm(side, dx, dy, blink) > 0.975) p[2] += 0.05;   // behind the lid (+z is back in the studio frame)
@@ -581,7 +588,13 @@ export function buildAnime(r, options = {}) {
     const rows = 1, G = Lp.map((L, i) => Array.from({ length: rows + 1 }, (_, r) => {
       const k = TUCK !== null ? (r / rows * (1 + TUCK) - TUCK) * Tk[i] : (r / rows * 1.08 - 0.08) * Tk[i];
       const lift = rise && i >= NB ? rise * (r ? 1 : dmath.pow((i - NB) / NT, 0.32)) : 0;
-      const p = surface(L[0] + D[0] * k / WK, L[1] + D[1] * k + lift);
+      // Reuse the outer band samples for lash tips. Fade them on closure
+      // and leave the lower edge on the aperture throughout the blink.
+      let tip = 0;
+      if (r && S.eyeStyle === 'luminous') {
+        if (i === NB - 6 || i === NB - 3 || i === NB) tip = Tk[i] * blink * 0.34;
+      } else if (r && S.eyeStyle === 'graphic' && i === NB - 1) tip = Tk[i] * blink * 0.32;
+      const p = surface(L[0] + D[0] * k / WK + side * tip, L[1] + D[1] * k + lift + tip);
       p[2] -= S.lidPush ?? 0.014;
       return p;
     }));

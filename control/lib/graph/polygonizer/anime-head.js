@@ -1064,7 +1064,7 @@ export function animeHead({ preset = 'female', face = {}, hair, expression = 'ne
     const visible = recipe.sculpt?.fissure?.innerDrop && E.blink >= 0.985
       ? { ...model.parts, sclera: null, iris: null, pupil: null, catch: null, ink: null }
       : model.parts;
-    return { size: FACE_PAINT_SIZE, faces, uv, layers: paintLayers(visible, (p) => unpitch(p), { mouthShape: recipe.sculpt?.mouthShape, noseWidth: model.nose?.width, noseProfile: model.nose ? undefined : recipe.sculpt?.nose?.profile, modern: recipe.sculpt?.modern, soft: recipe.sculpt?.softContour }), ...(noseKeep ? { noseKeep } : {}) };
+    return { size: FACE_PAINT_SIZE, faces, uv, layers: paintLayers(visible, (p) => unpitch(p), { eyeStyle: recipe.sculpt?.eyeStyle, mouthShape: recipe.sculpt?.mouthShape, noseWidth: model.nose?.width, noseProfile: model.nose ? undefined : recipe.sculpt?.nose?.profile, modern: recipe.sculpt?.modern, soft: recipe.sculpt?.softContour }), ...(noseKeep ? { noseKeep } : {}) };
   })() : null;
   for (const ear of components(meshOf(trisOf(skinFlat, model.ears.start, model.ears.end), null))) { const m = outward(orientConsistently(ear)); m.groups = m.groups.map(() => 'Skin'); meshes[centroid(m)[0] > 0 ? 'earR' : 'earL'] = SCULPT ? animeEar(m, COARSE ? 'lowpoly' : register, toM(model.pivot), model.pitch) : m; }
   const lens = (part, group, depth) => {

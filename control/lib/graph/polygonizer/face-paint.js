@@ -46,13 +46,13 @@ export const texOf = ([x, y]) => [(x - W.x[0]) / (W.x[1] - W.x[0]), (y - W.y[0])
 /** The feature parts (flat xyz arrays, studio units) projected by `project(p) → [x, y]` onto the front plane: the
  * layers in PAINT_KINDS order, each `{ kind, tris }` (tris: flat [s, t] × 3 per triangle, × Q, integers); the nose's
  * underside carries the width dial (`noseWidth`), which sets how dark it is painted. */
-export function paintLayers(parts, project, { mouthShape, noseWidth, noseProfile, modern = false, soft = false } = {}) {
+export function paintLayers(parts, project, { eyeStyle, mouthShape, noseWidth, noseProfile, modern = false, soft = false } = {}) {
   const out = [];
   for (const kind of PAINT_KINDS) {
     const a = parts[kind]; if (!a?.length) continue;
     const tris = [];
     for (let i = 0; i + 8 < a.length; i += 9) for (let k = 0; k < 3; k++) { const [s, t] = texOf(project([a[i + 3 * k], a[i + 3 * k + 1], a[i + 3 * k + 2]])); tris.push(Math.round(s * Q), Math.round(t * Q)); }
-    out.push({ kind, tris, ...(kind === 'mouth' && mouthShape ? { mouthShape } : {}), ...(soft && (kind === 'sclera' || kind === 'noseUnder') ? { soft: true } : {}), ...(modern && kind === 'iris' ? { modern: true } : {}), ...(kind === 'noseUnder' && noseProfile ? { profile: noseProfile } : {}), ...(kind === 'noseUnder' && Number.isFinite(noseWidth) ? { width: noseWidth } : {}) });
+    out.push({ kind, tris, ...(eyeStyle && kind === 'iris' ? { eyeStyle } : {}), ...(kind === 'mouth' && mouthShape ? { mouthShape } : {}), ...(soft && (kind === 'sclera' || kind === 'noseUnder') ? { soft: true } : {}), ...(modern && kind === 'iris' ? { modern: true } : {}), ...(kind === 'noseUnder' && noseProfile ? { profile: noseProfile } : {}), ...(kind === 'noseUnder' && Number.isFinite(noseWidth) ? { width: noseWidth } : {}) });
   }
   return out;
 }
@@ -270,6 +270,7 @@ function paintRgb(layers, size, C, { rect = null, blush = null } = {}) {
       }
     }
   } else if (under) fill(under.tris, () => C.under(under.width ?? 0.5));
+  const eyeStyle = layers.find((l) => l.kind === 'iris')?.eyeStyle;
   const modern = layers.some((l) => l.kind === 'iris' && l.modern);
   const illustrated = modern && soft;
   // Trace the full aperture even when painting a cropped expression tile.
@@ -309,6 +310,17 @@ function paintRgb(layers, size, C, { rect = null, blush = null } = {}) {
     fill(by.iris, (x, y) => {
       const b = boxAt(irises, x), u = (y - b[1]) / Math.max(1, b[3] - b[1]), cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2;
       const r = Math.hypot((x - cx) / Math.max(1, (b[2] - b[0]) / 2), (y - cy) / Math.max(1, (b[3] - b[1]) / 2));
+      // Use iris-local coordinates so the drawing travels with the gaze.
+      if (eyeStyle === 'graphic') return r > 0.91 ? night : u < 0.56 ? night : pool;
+      if (eyeStyle === 'longline') return r > 0.87 ? night : mix(night, C.iris, sat(2 * u));
+      if (eyeStyle === 'luminous') {
+        const dx = (x - cx) / Math.max(1, (b[2] - b[0]) / 2), dy = 2 * u - 1;
+        const facet = Math.abs(dx * 10 / Math.max(0.25, r)) % 1;
+        const glow = sat((u - 0.52) * 4) * sat((0.96 - r) * 7);
+        const base = mix(night, pool, sat((u - 0.19) * 2.2));
+        const gem = mix(mix(base, shine, glow * (0.48 + 0.52 * facet)), night, sat((r - 0.86) * 8));
+        return by.catch && Math.abs(dx + 0.58) + Math.abs(dy - 0.33) < 0.14 ? lift(gem, 0.97) : gem;
+      }
       if (modern) {
         const xNorm = (x - cx) / Math.max(1, (b[2] - b[0]) / 2);
         if (illustrated) {
@@ -332,14 +344,14 @@ function paintRgb(layers, size, C, { rect = null, blush = null } = {}) {
       return r > 0.8 ? mix(c, dark, Math.min(1, (r - 0.8) / 0.15)) : c;
     }, lens);
   }
-  if (illustrated && by.pupil) {
+  if (illustrated && !eyeStyle && by.pupil) {
     const pupils = boxes(by.pupil), tint = mix(C.pupil, C.iris, 0.86);
     fill(by.pupil, (x, y) => {
       const b = boxAt(pupils, x), t = (y - b[1]) / Math.max(1, b[3] - b[1]);
       return mix(C.pupil, tint, sat((t - 0.52) * 2.1));
     }, lens);
   } else if (by.pupil) fill(by.pupil, () => C.pupil, lens);
-  if (illustrated && by.catch) {
+  if (illustrated && !eyeStyle && by.catch) {
     const lights = boxes(by.catch);
     fill(by.catch, (x, y) => {
       const b = boxAt(lights, x);

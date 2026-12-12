@@ -16,6 +16,27 @@ function character(cast, animeStyle = 'modern-anime', look = null) {
 }
 
 describe('modern-anime', () => {
+  for (const cast of ['female', 'male']) it(cast + ' keeps eye drawing optional through paint and blinks', () => {
+    const h = character(cast);
+    const draw = (eyeStyle, expression = 'neutral') => {
+      const eff = animeHeroEffective({ ...h, ...(eyeStyle ? { sculpt: { eyeStyle } } : {}) });
+      return animeHead({ ...eff, preset: heroHeadPole(h), hair: 'none', paint: true, expression });
+    };
+    const base = draw(), layers = head => head.parts.face.paint.layers;
+    expect(layers(draw('baseline'))).toEqual(layers(base));
+    expect(validateAnimeSculpt({ eyeStyle: 'unknown' })).toHaveLength(1);
+    const textures = new Set();
+    for (const eyeStyle of ['luminous', 'graphic', 'longline']) {
+      expect(validateAnimeSculpt({ eyeStyle })).toEqual([]);
+      const head = draw(eyeStyle), mesh = compileLayered(head);
+      expect(Object.values(auditLayered(mesh)).every(r => r.pass)).toBe(true);
+      expect(layers(head).find(l => l.kind === 'iris').eyeStyle).toBe(eyeStyle);
+      textures.add(faceTexture(head.parts.face.paint).url);
+      expect(layers(draw(eyeStyle, 'blink')).some(l => ['iris', 'catch', 'sclera'].includes(l.kind))).toBe(false);
+    }
+    expect(textures.size).toBe(3);
+  }, 60000);
+
   it('keeps brow profiles in the style stamp and respects an explicit sculpt', () => {
     const h = character('female', 'modern-anime', 'heroine');
     expect(animeHeroEffective(h).sculpt.browShape).toBe('taper');
