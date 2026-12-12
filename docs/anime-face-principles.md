@@ -376,3 +376,41 @@ Other presets include `scar-eye-right`, `scar-cross`, `scar-stitched` and `bridg
 | opacity | 0 to 1, default 1 |
 
 The anchors follow the neutral head, so blinks and speech leave the ink in place. Check large marks in three-quarter view. The painted area ends where the face turns away toward the ears. A hero remake keeps the existing list when omitted. Set `faceMarks: []` or `null` to clear it. Direct edits to `/hero/faceMarks` leave the painted finish enabled after clearing.
+
+## Henshin · on-model appearances
+
+A character owns its named appearances. Store the ordinary hero and a sparse
+`henshin` map. Names are local to the character. A game can choose the same
+cue for several actors and each supplies its own design.
+
+```json
+{
+  "head": "anime", "cast": "male", "animeStyle": "modern-anime",
+  "hair": "textured-crop", "palette": { "Hair": "#30283e", "Iris": "#527098" },
+  "henshin": {
+    "awaken": {
+      "palette": { "Hair": "#f7bc49", "Iris": "#1bc7a7", "Brow": "#985619" },
+      "hair": ["swept-back", "flare-crown"], "sculpt": { "eyeStyle": "graphic" },
+      "faceMarks": ["cheek-stripes"], "expression": "determined"
+    },
+    "eclipse": { "palette": { "Iris": "#fa253d" }, "faceMarks": ["jaw-runes"] }
+  }
+}
+```
+
+Set `/hero/henshinState` to `awaken`, `eclipse` or `base`. Every choice starts
+from the stored base. Palette slots and eye/brow sculpt controls merge by key.
+A hair arrangement inherits the cut. Naming a hair family replaces the cut.
+Omit marks to inherit them, supply the complete list to replace them (include
+any permanent scars), or supply `[]` to clear them. A marked set uses painted
+faces throughout so the rendering style stays consistent. Body, rig, cast
+and head proportions stay with the character.
+
+For a staged reveal, call `henshinPerformance(hero, 'awaken', rig)` from
+`anime-henshin.js` with a stored hero and validated rig. Sample in seconds.
+Cache the expanded appearance per phase and drive its rig with the returned
+pose. On the default 1.8 s take, eye and brow changes and marks land at
+0.54 s (out), then the remaining palette, cut and expression land at 1.08 s
+(sweep). The swaps are discrete. The optional fourth argument accepts
+`{ left: true, seconds: 2 }`. Persist only the chosen selector after the take.
+Playing the pose alone leaves the selection untouched.

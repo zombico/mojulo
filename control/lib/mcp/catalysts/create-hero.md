@@ -129,6 +129,10 @@ through `create_character({ as: 'hero', spec: { cast, register, tune } })`; its 
             For permanent anime markings use `faceMarks: ['scar-eye-left', 'cheek-stripes']` or a
             mark like `{ motif: 'diamond', anchor: 'forehead', colour: '#b73852', scale: 0.8 }`.
             Marks switch on the painted face. Replace `/hero/faceMarks` with [] to clear them.
+            For on-model changes give the anime hero a `henshin` map keyed by local names. Each entry can
+            set palette slots, hair, expression, eye/brow sculpt and a complete faceMarks list. Omitted
+            controls inherit from base. Select with `henshinState` and restore with `base`. A marked set
+            enables painted faces throughout. See docs/anime-face-principles.md for the timed reveal.
             The head's CAST is `animeStyle`, Shonen High by default (`shonen-high`, high-school-sized and
             action-themed; `z-fighter`, a grown martial hero; `school-kid-hero`, a schoolkid), under the look and the
             own words; any game fields any cast (the layered manual: ANIME HEAD CASTS).

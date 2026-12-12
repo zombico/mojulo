@@ -14,6 +14,7 @@
  * A look is stored as its words beside a RESOLVED stamp (`lookResolved`): a later re-tuning of a word here never changes a
  * stored row until its list is edited. Pure data and resolvers; no dice.
  */
+import { henshinAppearance } from './anime-henshin.js';
 import { ANIME_FACE, ANIME_FACE_MOVES, ANIME_HAIR_MOVES, ANIME_POSES, resolveAnimeFace, resolveAnimeHair, resolveAnimeExpression, animeDefaultStyle, ANIME_HAIR_BASE } from './anime-head.js';
 import { ANIME_HAIR_STYLES } from './anime-head.js';
 import { HEAD_PRESETS } from './humanoid-head.js';
@@ -225,6 +226,7 @@ function youthDrawing(hero, look, style) {
 }
 
 export function composeAnime(hero, defaultStyle, { hairBase = null } = {}) {
+  hero = henshinAppearance(hero);
   const L = hero.lookResolved ?? null, St = animeStyleOf(hero, castHeadPole(hero));
   const youth = youthDrawing(hero, L, St);
   const C = !youth && childFaced(hero) ? CHILD_FACE : null;

@@ -42,6 +42,8 @@ export function heroRemakeOps(order, prev = null) {
   const spec = was?.head === 'anime' && formed?.head === 'anime' ? {
     ...formed,
     ...(walked?.animeStyle === undefined ? { animeStyle: was.animeStyle ?? null } : {}),
+    ...(was.henshin && walked?.henshin === undefined ? { henshin: was.henshin,
+      ...(was.henshinState && walked?.henshinState === undefined ? { henshinState: was.henshinState } : {}) } : {}),
     ...(was.faceMarks && walked?.faceMarks === undefined ? { faceMarks: was.faceMarks } : {}),
   } : formed;
   // (a realistic hero's face: kept from the stored hero unless the order names one, else rolled: layered.js withRolledFace)
