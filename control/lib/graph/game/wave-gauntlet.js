@@ -61,7 +61,7 @@
  *   a foe `{ id, at }`: where it is spawned (a reset stands it there again); a bare id spawns where it stands
  *
  *   gauntletNames(id)           → { seal, exit }   the names it gives its things
- *   arenaSealVar(id, a)         → the bus var set (1) while arena `a` stands sealed, its seals up
+ *   arenaSealVar(id, a)         → the bus var set (1) while arena `a` is active, even without physical gates
  *   gauntletWaves(p)            → [{ arena, wave, foes }] the waves in order, flat
  *   lowerWaveGauntlet(p, ctx)   → { world, on, emits, audit? }   (game/mechanics.js registers it)
  *
@@ -245,9 +245,9 @@ export function lowerWaveGauntlet(p, ctx) {
         });
         for (let b = from; b <= a; b++) for (const who of p.arenas[b].kin ?? []) world.reactions.push({ on: back, do: 'ctrl', op: 'vanish', who });
         // (every arena from the shrine's on: its seals down, so the way back to it is open)
-        for (let b = from; b <= a; b++) if (p.arenas[b].seals && p.arenas[b].seals.length) {
+        for (let b = from; b <= a; b++) {
           world.reactions.push({ on: back, do: 'set', var: `${pre}_s${b}`, to: 0 });
-          p.arenas[b].seals.forEach((_, i) => world.reactions.push({ on: back, do: 'toggle', target: `${id}-seal-${b + 1}-${i + 1}`, to: false }));
+          p.arenas[b].seals?.forEach((_, i) => world.reactions.push({ on: back, do: 'toggle', target: `${id}-seal-${b + 1}-${i + 1}`, to: false }));
         }
         world.reactions.push({ on: back, do: 'set', var: 'hp', to: hp0 }, { on: back, do: 'ctrl', op: 'rest', who: ctx.player }, { on: back, do: 'emit', type: 'gauntlet:again', arena: from + 1 });
         if (startAt) world.reactions.push({ on: back, do: 'move', target: ctx.player, to: startAt.slice() });
@@ -314,11 +314,12 @@ export function lowerWaveGauntlet(p, ctx) {
   // an ARENA's own ways, sealed while it stands: up at its beginning, down at its last wave's clear
   let heldSaid = seals.length > 0;
   p.arenas.forEach((A, a) => {
-    if (!A.seals || !A.seals.length) return;
+    // Open duels still drive the adaptive score through the arena flag.
     const on = `${pre}_s${a}`, lastK = W.reduce((m, x, k) => (x.arena === a ? k : m), -1), firstK = W.findIndex((x) => x.arena === a), heldE = `gauntlet:held:${id}`;
     world.vars[on] = 0;
     const begin = enters[a] ? inE(a) : waveE(firstK);
     world.reactions.push({ on: begin, do: 'set', var: on, to: 1 }, { on: clearedE(lastK), do: 'set', var: on, to: 0 });
+    if (!A.seals || !A.seals.length) return;
     A.seals.forEach((q, j) => {
       const sid = `${id}-seal-${a + 1}-${j + 1}`, zone = `${id}-way-${a + 1}-${j + 1}`;
       world.entities.push({ id: sid, type: 'seal', on: false, position: q.at.slice(), radius: 0.9, color: A.gate && A.gate.color ? A.gate.color : '#7a1f1a', ...(A.gate && Number.isFinite(A.gate.w) ? { w: A.gate.w } : {}), ...(A.gate && Number.isFinite(A.gate.h) ? { h: A.gate.h } : {}), ...(q.back ? { facing: [q.back[0] - q.at[0], q.back[1] - q.at[1]] } : {}) });
