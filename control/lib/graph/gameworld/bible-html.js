@@ -20,6 +20,7 @@
  * photographs its Foes section shows (foe-cast-html.js foeBiblePart), each foe its silhouette without one. Each plate is fenced `<!--plate:name-->…
  * <!--/plate-->` so a script can swap its SVG for an image (`out-sheet.mjs gameworld --raster`).
  */
+import { scoreBookHtml } from './score-book.js';
 import { buildingMaps } from './facility-maps.js';
 import { readGeocube, geocubeRamps, cubeStreetParts } from '../era/geocube.js';
 import { inferCity } from '../city/plan/card.js';
@@ -405,6 +406,7 @@ export function gameworldBibleHtml(world, { foePortraits = {}, lookPortraits = {
   resetTownIds();
   const G = readGameworld(world), order = playOrder(G), graph = gameworldGraph(G), guide = styleGuide(G);
   // (the world's book skin, book-skin.js: absent, the book's own look)
+  const music = G.music ? scoreBookHtml(world,{ref:world.ref || G.id || 'game'}) : '';
   const skin = skinHead(G.book);
   // its foes (foe-cast-html.js): a section of their own and who stands on each level, linked to the cast sheet's cards;
   // a world that fields none carries none of it
@@ -546,7 +548,7 @@ ${briefText(world.brief) ? `<details class="brief" open><summary>${Array.isArray
 <style>${CSS}${G.wcd || G.errands || G.ids.some((id) => G.levels[id].goal?.escape || G.levels[id].goal?.gauntlet) ? `\n${WCD_CSS}` : ''}${G.errands ? `\n${ERRAND_CSS}` : ''}${G.ids.some((id) => G.levels[id].metroidvania) ? `\n${BOX_CSS}` : ''}${G.ids.some((id) => G.levels[id].sidemap) ? `\n${SIDE_MAP_CSS}` : ''}${!(G.wcd || G.errands || G.ids.some((id) => G.levels[id].goal?.escape || G.levels[id].goal?.gauntlet)) && G.ids.some((id) => G.levels[id].metroidvania || G.levels[id].sidemap) ? `\n${WCD_CSS}` : ''}${fin.length ? `\n${finishesCss(fin)}` : ''}${FX ? FX.css : ''}${BX ? BX.css : ''}${skin.css ? `\n${skin.css}` : ''}</style></head><body><div class="wrap">
 <div class="mast"><div class="t">Gameworld bible</div><div class="eyebrow">${esc(G.id)} · seed ${G.seed}</div></div>
 <nav class="tabs" aria-label="Sections"><a href="?book=atlas">Atlas</a><a href="#cover">World</a><a href="#gate">Gate</a><a href="#map">World map</a>${regionsPart ? '<a href="#regions">Regions</a>' : ''}${G.wcd ? '<a href="#wcd">To the core</a>' : ''}${G.ids.some((id) => G.levels[id].metroidvania) ? '<a href="#boxes">The box</a>' : ''}${G.ids.some((id) => G.levels[id].sidemap) ? '<a href="#sidemaps">The side map</a>' : ''}<a href="#nature">Natural world</a><a href="#civilizations">Civilizations</a><a href="#key">Color key</a>${order.map((id) => `<a href="#level-${esc(id)}">${esc(built[id].R.name)}</a>`).join('')}${BX ? BX.tab : ''}${FX ? '<a href="#foes">Foes</a>' : ''}${storyPart ? '<a href="#story">Story</a>' : ''}<a href="#open">Open</a></nav>
-<section class="part" id="cover"><div class="cover"><div><h1>${esc(G.name)}</h1><p class="lede">${order.length} level${order.length === 1 ? '' : 's'} · ${esc(G.style.kit)} · ${G.civIds.length} civilization${G.civIds.length === 1 ? '' : 's'}</p></div><figure class="hero">${cover}</figure></div>
+<section class="part" id="cover"><div class="cover"><div><h1>${esc(G.name)}</h1><p class="lede">${order.length} level${order.length === 1 ? '' : 's'} · ${esc(G.style.kit)} · ${G.civIds.length} civilization${G.civIds.length === 1 ? '' : 's'}</p>${music ? '<a href="#music-score">Audition and tune the score ↓</a>' : ''}</div><figure class="hero">${cover}</figure></div>
 ${gateHtml}<div class="eyebrow">The levels, in the order they are played</div><div class="strip">${strip}</div></section>
 <section class="part" id="map"><div class="part-h"><span class="eyebrow">World map ${stamp('world')}</span><h2>The world, drawn from its graph</h2></div><div class="canvas">${worldMapSvg(graph, order)}</div>
 <details><summary>The graph as an outline</summary><pre>${esc(graphOutline(graph))}</pre></details>
@@ -559,6 +561,8 @@ ${levels}
 ${BX ? `${BX.section}
 ` : ''}${FX ? `${FX.section}
 ` : ''}${storyPart}<section class="part" id="open"><div class="part-h"><span class="eyebrow">Open</span><h2>Beyond the ground</h2></div><div class="cards">${open}</div></section>${creditsHtml(world)}
+${music ? `<section class="part" id="music-score"><div class="part-h"><span class="eyebrow">Music</span><h2>Soundtrack decisions</h2></div>
+<iframe style="width:100%;height:80vh;border:1px solid var(--rule)" title="Music and cue tuning" sandbox="allow-scripts allow-downloads" loading="lazy" srcdoc="${esc(music).replace(/"/g,'&quot;')}"></iframe></section>` : ''}
 <footer><span class="eyebrow">Every plate drawn from its recipe</span><span class="eyebrow">Scapeshift</span></footer>
 </div></body></html>`;
 }

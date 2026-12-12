@@ -138,6 +138,8 @@ export function cueSheet(world, { game = null } = {}) {
     mood, ...(style === 'club' ? { style: 'club' } : {}),
     ...(identity !== null ? { game: identity } : {}),
     // (a flow's cue has no world ref to seed it: its own request's; a level's is its level's ref, as it ever was)
+    ...(extra.bpm !== undefined ? {bpm:extra.bpm} : {}),
+    ...(extra.mix ? {mix:extra.mix} : {}),
     ...(extra.seed !== undefined ? { seed: extra.seed } : R.by === 'levels' || R.by === 'foes' ? {} : { seed: seedOfRef(`${identity ?? 0}:${R.role}:${mood}`) }),
     ...(extra.cast ?? D.cast ? { cast: { ...(D.cast ?? {}), ...(extra.cast ?? {}) } } : {}),
     // (its loudness, the cue's own or the direction's: the LUFS its render is normalized to)
