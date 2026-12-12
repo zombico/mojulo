@@ -87,6 +87,14 @@
   the pack's materials draw both sides and Unreal turns a back face's normal over, so the tuft's material draws one
   side and the blade carries both faces. The tuft is fuller, darker at the foot, five a square metre, and the scatter
   thins by a noise on the grass map before the cut. Still a hard line where the grass map stops at the trail.
+- **Nanite only where it is drawn.** The engine's look built every mesh for Nanite. On a machine whose renderer has
+  none (a Mac under an M2: seen on an M1 Max) each mesh then drew its reduced fallback, and a crown of loose leaves
+  reduces to specks. The importer builds Nanite where the machine draws it (`MOJULO_NANITE` says it outright) and
+  writes every triangle elsewhere; its log says which.
+- **Tried: a crown's leaves, a multiple** (`leaves` on the handoff, 1 by default; not on the export tool). Each clump
+  of a crown stands that many times, the copies set off within its reach, turned and a little smaller; the wood, the
+  trees' places and their names as they were. A forest path at 8: its crowns from 1.18 to 9.46 million triangles
+  drawn, a closed canopy in the stills, without Nanite. No frame times were taken.
 - **Tried, not in the pack: plants by PCG, through the editor's own MCP server** (Unreal 5.8.2, the valley-morning
   path's field). With `ModelContextProtocol`, `AllToolsets` and `PCG` enabled in the project, the full editor run
   offscreen with `-ModelContextProtocolStartServer` serves its tools over HTTP on this machine, and a client outside

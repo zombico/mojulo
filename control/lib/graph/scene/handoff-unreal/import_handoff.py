@@ -103,6 +103,29 @@ CM = 100.0
 # as Unreal would light it, held against nothing). handoff.json's `look`, or MOJULO_UNREAL_LOOK.
 LOOK = os.environ.get('MOJULO_UNREAL_LOOK') or H.get('look') or 'page'
 ENGINE_LOOK = LOOK == 'engine'
+
+
+def nanite_here():
+    """Whether this machine's renderer draws Nanite. Unreal asks for no less than an M2 on a Mac (seen in 5.8.2 on an M1
+    Max: every Nanite mesh drew its reduced fallback, a tree's crown of loose leaves a few specks). `MOJULO_NANITE`
+    (0 | 1) says it outright; elsewhere it is taken as there."""
+    said = os.environ.get('MOJULO_NANITE')
+    if said in ('0', '1'):
+        return said == '1'
+    if sys.platform != 'darwin':
+        return True
+    try:
+        import re
+        import subprocess
+        chip = subprocess.run(['/usr/sbin/sysctl', '-n', 'machdep.cpu.brand_string'], capture_output=True, text=True, timeout=10).stdout
+        m = re.search(r'Apple M(\d+)', chip)
+        return bool(m) and int(m.group(1)) >= 2
+    except Exception:  # noqa: BLE001 - not known: drawn as written, which every renderer does
+        return False
+
+
+# (the engine's look builds Nanite only where it is drawn: elsewhere every triangle is drawn as written)
+NANITE = ENGINE_LOOK and nanite_here()
 # (the engine's look: the sun's lux where the page's is pi, under Unreal's own exposure)
 ENGINE_SUN_LUX = 6.0
 # (the moon's share of it: a night read by its shapes, not a real moon's hundred-thousandth)
@@ -251,7 +274,7 @@ def pipelines():
                 # (no Nanite: where the renderer has none, a Nanite mesh draws its reduced fallback, measured in 5.8 on
                 # an M1: the trail's relief-cut cliff at 4,926 of its 189,606 triangles, cracks between the land's
                 # parts showing the sea through)
-                mp.set_editor_property('build_nanite', ENGINE_LOOK)
+                mp.set_editor_property('build_nanite', NANITE)
             EAL.save_loaded_asset(p)
             out.append(unreal.SoftObjectPath(dst + '.' + name))
         except Exception as e:  # noqa: BLE001 - Interchange's own defaults then
@@ -1210,7 +1233,7 @@ def build():
         M.terrain = terrain(H['terrain'])
     if isinstance(H.get('sea'), dict):
         M.sea = sea(H['sea'], env, glb)
-    nanite = 0 if ENGINE_LOOK else no_nanite()
+    nanite = 0 if NANITE else no_nanite()
     slots = apply_materials(M)
     blocks, still = collision(new, M)
     for a in new:
@@ -1235,7 +1258,7 @@ def build():
     tag(info, 'mojulo:level', 'handoff:' + str(H.get('version', '')), 'ref:' + str((level or {}).get('ref')), 'look:' + LOOK)
     unreal.EditorLoadingAndSavingUtils.save_dirty_packages(True, True)
     EAL.save_directory(ROOT, only_if_is_dirty=False, recursive=True)
-    log('built', H.get('version'), 'look', LOOK, 'in', SUB, '-', len(new), 'imported actors,', nanite, 'meshes built without Nanite,', slots, 'slots', json.dumps(M.stats, sort_keys=True), ';',
+    log('built', H.get('version'), 'look', LOOK, 'in', SUB, '-', len(new), 'imported actors,', nanite, 'meshes built without Nanite (Nanite here: ' + str(NANITE) + '),', slots, 'slots', json.dumps(M.stats, sort_keys=True), ';',
         blocks, 'blocking,', still, 'without collision;', nl, 'lamps;', nm, 'markers,', ns, 'seats; ambient from', E.get('ambient_from'))
     if level:
         persistent()

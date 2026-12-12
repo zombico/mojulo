@@ -504,18 +504,25 @@ function qbasis(x, y, z) {
   if (m22 > m33) { const s = 2 * Math.sqrt(1 + m22 - m11 - m33); return [(m12 + m21) / s, 0.25 * s, (m23 + m32) / s, (m13 - m31) / s]; }
   const s = 2 * Math.sqrt(1 + m33 - m11 - m22); return [(m13 + m31) / s, (m23 + m32) / s, 0.25 * s, (m21 - m12) / s];
 }
-const AXZ = [0, 0, 1], AXX = [1, 0, 0], LEAF_BEND = 0.65, CLUMP_PER = 12;
+const AXZ = [0, 0, 1], AXX = [1, 0, 0], LEAF_BEND = 0.65, CLUMP_PER = 12, DENSE_REACH = 0.9;
 
 /** A template's clumps merged in its own space (the page's `merged`): positions, colours (each vertex its tone over its
  *  leaf, the plant's colour the material's) and normals bent toward the crown's outside. */
-export function mergeClumps(sites, n, geos, pad) {
+export function mergeClumps(sites, n, geos, pad, dense = 1) {
   const S = f32(sites), V = geos.map((G) => ({ p: f32(G.p), c: u8(G.c), n: G.n }));
-  let tv = 0; for (let i = 0; i < n; i++) tv += V[i % V.length].n * 3;
+  let tv = 0; for (let i = 0; i < n; i++) tv += V[i % V.length].n * 3 * dense;
   const pos = new Float32Array(tv * 3), col = new Float32Array(tv * 3), nrm = new Float32Array(tv * 3);
   let o = 0;
-  for (let i = 0; i < n; i++) {
-    const b = i * CLUMP_PER, G = V[i % V.length], p = [S[b], S[b + 1], S[b + 2]], fo = [S[b + 3], S[b + 4], S[b + 5]], d = [S[b + 6], S[b + 7], S[b + 8]];
-    const s = S[b + 9], tone = 0.62 + 0.38 * S[b + 10], r = S[b + 11];
+  // (`dense` > 1, an engine's crown: each clump stands `dense` times, the copies set off within its own reach, turned
+  // about its outward and a little smaller, by a hash of the clump and the copy: the same crown, its gaps filled)
+  for (let i = 0; i < n; i++) for (let e = 0; e < dense; e++) {
+    const b = i * CLUMP_PER, G = V[(i + e) % V.length], p = [S[b], S[b + 1], S[b + 2]], fo = [S[b + 3], S[b + 4], S[b + 5]], d = [S[b + 6], S[b + 7], S[b + 8]];
+    let s = S[b + 9], tone = 0.62 + 0.38 * S[b + 10]; const r = S[b + 11];
+    if (e) {
+      const j = [hsh(i, e * 3 + 1) - 0.5, hsh(i, e * 3 + 2) - 0.5, hsh(i, e * 3 + 3) - 0.5];
+      for (let c = 0; c < 3; c++) p[c] += j[c] * s * DENSE_REACH;
+      tone *= 0.85 + 0.3 * hsh(i, e * 7 + 5); s *= 0.75 + 0.25 * hsh(i, e * 5 + 2);
+    }
     let q;
     if (pad === 'cross') { const x = norm3(d), z = norm3(fo); q = qbasis(x, cross3(z, x), z); }
     else if (pad) {
@@ -523,6 +530,7 @@ export function mergeClumps(sites, n, geos, pad) {
       x = norm3(x); q = qbasis(x, cross3(AXZ, x), AXZ);
     } else { const f = norm3(fo); q = qmul(qaxis(f, r * 40), qfromTo(AXZ, f)); }
     const out = norm3(fo), start = o;
+    if (e) q = qmul(qaxis(out, hsh(i, e * 11 + 4) * Math.PI * 2), q);
     for (let k = 0; k < G.n * 3; k++, o++) {
       const v = qrot(q, [G.p[k * 3], G.p[k * 3 + 1], G.p[k * 3 + 2]]);
       pos[o * 3] = p[0] + v[0] * s; pos[o * 3 + 1] = p[1] + v[1] * s; pos[o * 3 + 2] = p[2] + v[2] * s;
@@ -547,7 +555,7 @@ const woodOf = (W) => {
 };
 
 export const FLORA_STRIDE = 13;
-export function floraInstances(F) {
+export function floraInstances(F, { leaves = 1 } = {}) {
   if (!F || !F.n) return [];
   const P = f32(F.trees), by = F.templates.map(() => []);
   for (let i = 0; i < F.n; i++) by[P[i * FLORA_STRIDE + 11]].push(i);
@@ -561,7 +569,7 @@ export function floraInstances(F) {
     sets.push({ name: `${name}:wood`, ...woodOf(t.wood), transforms, color: t.culm ? [1, 1, 1] : mean(list, 8), roughness: t.culm ? 0.62 : 1,
       ...(B ? { textures: { base: B.base, normal: B.normal, orm: B.orm, height: B.height }, depth: B.depth, metres: B.metres } : {}) });
     if (t.sleeve || !t.nClumps) return;
-    const crown = mergeClumps(t.clumps, t.nClumps, t.clumpGeo, t.cross ? 'cross' : t.pad);
+    const crown = mergeClumps(t.clumps, t.nClumps, t.clumpGeo, t.cross ? 'cross' : t.pad, leaves);
     // (glTF's colours stay at or under one: a vertex's tone over its leaf can pass it, so the excess moves into the
     // material's colour)
     let K = 1; for (const v of crown.colors) if (v > K) K = v;
@@ -572,6 +580,8 @@ export function floraInstances(F) {
 }
 
 export const HANDOFF_CLOUDS = 'isekai:cloud';
+/** The most an engine's crown is thickened by (`leaves`: a trial, each clump standing that many times). */
+export const HANDOFF_LEAVES_MOST = 12;
 
 /** A field's grass (`land: 'field'` on a green land): ONE TUFT, a metre tall at scale one, standing where the grass is
  *  thickest, for an engine to scatter by the field's grass map (the page grows its blades in a shader, which no engine
@@ -600,7 +610,8 @@ export function grassTuft(field, base) {
   return [{ name: GRASS_TUFT, positions: Float32Array.from(pos.map(r5)), normals: Float32Array.from(nrm.map(r5)), colors: Float32Array.from(col), color: base.map((v) => r5(Math.min(1, v))), roughness: 0.8,
     transforms: [{ translation: [r5(field.x0 + i * field.dx), r5(field.y0 + j * field.dx), r5(field.z0 + (field.heights[best] / 65535) * (field.z1 - field.z0))], rotation: [0, 0, 0, 1], scale: [1, 1, 1] }] }];
 }
-export async function resolveHandoff(sketch, { what = 'level', land: landAs = 'mesh', clouds = true } = {}) {
+export async function resolveHandoff(sketch, { what = 'level', land: landAs = 'mesh', clouds = true, leaves = 1 } = {}) {
+  if (!(Number.isInteger(leaves) && leaves >= 1 && leaves <= HANDOFF_LEAVES_MOST)) throw new Error(`handoff: leaves is a whole multiple of a crown's clumps, 1 to ${HANDOFF_LEAVES_MOST} (got '${leaves}')`);
   if (!HANDOFF_WHATS.includes(what)) throw new Error(`handoff: what is ${HANDOFF_WHATS.join(' | ')} (got '${what}')`);
   if (!HANDOFF_LANDS.includes(landAs)) throw new Error(`handoff: land is ${HANDOFF_LANDS.join(' | ')} (got '${landAs}')`);
   const { payload, kind } = await resolveWorldScene(sketch, { unshaded: true, era: HANDOFF_ERA, handoff: true });
@@ -611,7 +622,7 @@ export async function resolveHandoff(sketch, { what = 'level', land: landAs = 'm
   const field = landAs === 'field' ? landField(payload) : null;
   if (landAs === 'field' && !field) throw new Error(`handoff: '${sketch?.ref ?? sketch?.title ?? '?'}' has no land field: a field is read off the form render's land (a geocube's island or trail), and this level has none (a painted stage, a room, a town of streets). Hand it off with land: 'mesh'`);
   const parts = landParts(land), stood = field ? parts.filter((s) => fieldStandsForPart(s.name)).length : 0;
-  const instances = [...(field ? parts.filter((s) => !fieldStandsForPart(s.name)) : parts), ...seaPlane(land), ...stoneInstances(land?.stones), ...floraInstances(payload.form?.flora), ...grassTuft(field, land?.grass?.base)];
+  const instances = [...(field ? parts.filter((s) => !fieldStandsForPart(s.name)) : parts), ...seaPlane(land), ...stoneInstances(land?.stones), ...floraInstances(payload.form?.flora, { leaves }), ...grassTuft(field, land?.grass?.base)];
   // (the painted faces the form's land stands for leave: the land is its parts above)
   const lamps = roomLamps(payload.form?.room);
   // (`clouds: false`: the painted clouds' cards leave, for an engine that draws its own sky; the ledger says how many)

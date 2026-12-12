@@ -359,6 +359,18 @@ describe('the handoff as an Unreal project', () => {
     expect(names.some((n) => /^form:flora:/.test(n))).toBe(true);
   }, 240_000);
 
+  it('leaves: a crown\'s clumps stand that many times over, the wood and the trees\' places as they were', async () => {
+    const sk = { ref: 'sk_forest', title: 'forest', manifest: { kind: 'geocube', cube: 'valley-morning', show: 'path', seed: 1, biocube: 'forest' } };
+    const one = (await resolveHandoff(sk)).instances.filter((x) => /^form:flora:/.test(x.name)), four = (await resolveHandoff(sk, { leaves: 4 })).instances.filter((x) => /^form:flora:/.test(x.name));
+    expect(four.map((x) => x.name)).toEqual(one.map((x) => x.name));
+    for (let i = 0; i < one.length; i++) {
+      expect(four[i].transforms).toEqual(one[i].transforms);
+      expect(four[i].positions.length).toBe(one[i].positions.length * (/:crown$/.test(one[i].name) ? 4 : 1));
+      if (/:crown$/.test(one[i].name)) expect(four[i].colors.every((v) => v <= 1)).toBe(true);
+    }
+    await expect(resolveHandoff(sk, { leaves: 0 })).rejects.toThrow(/leaves/);
+  }, 240_000);
+
   it('clouds: false leaves the painted clouds out, and the ledger says so: an engine draws its own sky', async () => {
     const h = await resolveHandoff(MEADOW, { clouds: false }), M = glbJson(h.exported.bytes).materials;
     expect(M.some((m) => /:cumulus-/.test(m.name))).toBe(false);
