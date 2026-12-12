@@ -1,3 +1,4 @@
+import { catStyles, catColour } from './cat-styles.js';
 // Appearance only. The recipe carries a versioned key. All colour and UVs are
 // evaluated on the bind mesh, so even a moving tail keeps its rings.
 import { encodePngGrey } from '../landscape/surface-textures.js';
@@ -34,21 +35,24 @@ const fur = new Set('Coat Sock Ash Fur FurAlt Tip Belly Coal Slate Guard Silver 
 
 // Three bands: plain directional strokes, tapering tabby bars and tail rings.
 // Mirror the brush at its edges. Keep an unpainted white corner for eyes etc.
-function atlas() {
+function atlas(style) {
   const w = 256, h = 256, grey = Buffer.alloc(w * h, 255);
   const fold = (x, n) => Math.abs((x % (2 * n)) - n);
   for (let y = 0; y < 240; y++) for (let x = 0; x < w; x++) {
     const t = (y % 80) / 80, u = x / w;
-    const grain = parseInt(brush[fold(y, 17) * 40 + fold(x, 39)], 16) / 15;
+    // Stagger brush rows on plain coats so the reflections do not form a lattice.
+    const offset = style ? Math.round(7*Math.sin(.32*y)+.71*y) : 0;
+    const grain = parseInt(brush[fold(y, 17) * 40 + fold(x+offset, 39)], 16) / 15;
     const bar = Math.cos(43 * u + 1.7 * Math.sin(5 * t + 9 * u) + grain * .6);
     const mask = y < 80 ? 0 : y < 160 ? clamp((bar - .2 - t * .85) * 5) * clamp(1.6 - 1.7 * t)
       : clamp(3 * Math.sin(41 * u + .5 * grain));
-    grey[y * w + x] = Math.round((195 + 60 * grain) * (1 - .55 * mask));
+    grey[y * w + x] = Math.round((style ? 216 + 24 * grain : 195 + 60 * grain) * (1 - .55 * mask));
   }
   return { w, h, url: 'data:image/png;base64,' + encodePngGrey(grey, w, h).toString('base64') };
 }
 
-export function coatOptions(mesh, species, surface, opts) {
+export function coatOptions(mesh, species, surface, opts, style) {
+  if (style != null && (species !== 'houseCat' || !Object.hasOwn(catStyles, style))) throw new Error('Unknown cat style');
   const cat = species === 'houseCat', painted = surface === 'painted-v1';
   if ((!cat && species !== 'wolf') || (!painted && surface !== 'vertex-v1')) throw new Error('Unknown coat study');
   if (opts.character || opts.paint || opts.fields) throw new Error('Coat study requires plain fauna shading');
@@ -97,11 +101,15 @@ export function coatOptions(mesh, species, surface, opts) {
         u = (.99 - y + side * .5) * .5;
         v = (.99 - z + y * .24) * .94;
       }
+      if (style) {
+        c = catColour(style, mesh.vertices[vi], g, part, head, tail, leg, c);
+        if (!catStyles[style].bars) band = 0;
+      }
       uv[i].push([.02 + .96 * clamp(u), 1 - (80 * band + 4 + 72 * clamp(v)) / 256]);
       return c.map((n, j) => Math.min(1, n * (painted ? 1.13 : 1) * (opts.tint?.[i]?.[k]?.[j] ?? 1)));
     });
   }
   return { ...opts, palette, tint, ...(painted ? { paint: {
-    atlas: atlas(), white: [.5, .03], painted: () => false, clothUV: i => uv[i],
+    atlas: atlas(style), white: [.5, .03], painted: () => false, clothUV: i => uv[i],
   } } : {}) };
 }

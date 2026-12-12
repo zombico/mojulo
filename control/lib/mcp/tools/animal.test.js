@@ -301,3 +301,13 @@ it('combines the sculpted tabby, painted fur and rounded paws only on compatible
   expect(plan.palette.Glint).toBe('#fffdf3');
   expect(plan.include.at(-1).parts['fur.foreDigit0R'].pin.parent).toBe('forePawR');
 });
+
+it('a house cat style includes the rig, rejects unknown styles and respects explicit motion', async () => {
+  const mint = (ref, spec) => mintSolidHandler({ kind: 'animal', title: 'Mittens', ref, spec: { species: 'houseCat', catStyle: 'snow', ...spec } });
+  await expect(mint('an_wrong', { species: 'lion' })).rejects.toThrow(/catStyle/);
+  await expect(mint('an_wrong', { catStyle: 'unknown' })).rejects.toThrow(/catStyle/);
+  await expect(mint('an_snow', {})).resolves.toMatchObject({ ok: true });
+  expect(SketchRepository.getByRef('an_snow').manifest.recipe.motion).toMatchObject({ catStyle: 'snow', surface: 'painted-v1', gaits: ['walk'] });
+  await expect(mint('an_blue', { catStyle: 'blue', motion: 'trot', surface: 'vertex-v1' })).resolves.toMatchObject({ ok: true });
+  expect(SketchRepository.getByRef('an_blue').manifest.recipe.motion).toMatchObject({ catStyle: 'blue', surface: 'vertex-v1', gaits: ['trot'] });
+});

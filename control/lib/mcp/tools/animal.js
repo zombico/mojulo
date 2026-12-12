@@ -1,4 +1,5 @@
-import { felinePaws } from '@/lib/graph/fauna/heads/cat.js';
+import { catStyles } from '@/lib/graph/fauna/cat-styles.js';
+import { catPlan, felinePaws } from '@/lib/graph/fauna/heads/cat.js';
 /**
  * The ANIMAL realm of the figure system — a quadruped/biped creature minted as a
  * sketch, the peer of the human protoform.
@@ -262,9 +263,13 @@ export async function createAnimalHandler(input) {
   if (oozed && !FAUNA[species]) throw new Error(`\`ooze\` and \`stylism\` mutate a ring-plan species; '${species}' is ${BUG_SPECIES[species] ? 'a bug' : 'a figure-body recipe'} and takes none yet`);
 
   if (winter && species !== 'wolf') throw new Error("coat: 'winter' requires a wolf");
-  const surface = input.surface;
+  const style = input.catStyle;
+  if (style != null && (typeof style !== 'string' || !Object.hasOwn(catStyles, style) || species !== 'houseCat' || oozed || setting || coatWorld || carved.statue || input.motion === false)) {
+    throw new Error('catStyle requires a plain animated houseCat. Choose ' + Object.keys(catStyles).join(', '));
+  }
+  const surface = input.surface ?? (style ? 'painted-v1' : null);
   if (input.paws != null && (input.paws !== "rounded" || FAUNA[species]?.family !== "feline" || oozed)) throw new Error("Use rounded paws on an unmutated feline");
-  if (surface != null && (!["vertex-v1", "painted-v1"].includes(surface) || !(winter || species === "houseCat") || coatWorld || oozed || setting || !input.motion || carved.statue)) {
+  if (surface != null && (!["vertex-v1", "painted-v1"].includes(surface) || !(winter || species === "houseCat") || coatWorld || oozed || setting || (!input.motion && !style) || carved.statue)) {
     throw new Error("Use vertex-v1 or painted-v1 with motion on a winter wolf or houseCat without setting, mutation or statue");
   }
   if (sculpt && !FAUNA[species]) throw new Error('Sculpted faces require a fauna species');
@@ -307,10 +312,11 @@ export async function createAnimalHandler(input) {
     const coatLedger = [], colors = coatWorld ? dressCoat(speciesParams(species).colors, setting, coatLedger) : null;
     const B = oozed ? oozeBody(species, { ooze, seed, stylism, ...(setting ? { setting } : {}), ...(colors ? { colors } : {}) }) : null, M = B?.mutagen ?? null, rid = B?.rid ?? species;
     const toon = settingToon(setting);
-    const motion = motionSpec(rid, input.motion);
-    const seat = B?.report ?? {}, plan = winter ? winterWolfPlan() : sculpt ? sculptedPlan(species, colors) : M ? B.plan : colors ? buildFauna({ ...speciesParams(species), colors }) : speciesPlan(species);
-    if (input.paws === "rounded") felinePaws(plan);
+    const motion = motionSpec(rid, input.motion ?? (style ? 'walk' : undefined));
+    const seat = B?.report ?? {}, plan = style ? catPlan(speciesParams(species), colors, style) : winter ? winterWolfPlan() : sculpt ? sculptedPlan(species, colors) : M ? B.plan : colors ? buildFauna({ ...speciesParams(species), colors }) : speciesPlan(species);
+    if (style || input.paws === "rounded") felinePaws(plan);
     const moved = motion ? withMotion(plan, rid, motion.gaits, motion.keys, motion) : plan;
+    if (style) moved.motion.catStyle = style;
     if (surface != null) moved.motion.surface = surface;
     if (motion && M) moved.motion = oozeMotion(moved.motion, species, { oozes: M.oozes, seed: M.seed, stylism });
     const res = await createLayeredPlanHandler({

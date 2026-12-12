@@ -220,7 +220,7 @@ export function packFaunaRig(mesh, skin, motion, opts = {}) {
   const S = faunaSkeleton(id);
   const stand = { joints: {}, bones: S.bones.map((b) => ({ id: b.id, head: `${b.id}:h`, tail: `${b.id}:t` })) };
   for (const b of S.bones) { stand.joints[`${b.id}:h`] = b.head; stand.joints[`${b.id}:t`] = b.tail; }
-  if (motion.surface) opts = coatOptions(mesh, id, motion.surface, opts);
+  if (motion.surface) opts = coatOptions(mesh, id, motion.surface, opts, motion.catStyle);
   const pack = packLayeredRig(mesh, skin, stand, { ...opts, clips: {} });
   const clips = {};
   const packed = (frames) => {
