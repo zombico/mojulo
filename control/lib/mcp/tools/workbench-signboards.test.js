@@ -6,6 +6,7 @@ import { SketchRepository } from '@/lib/db/repositories/sketches';
 import { mintWorkbench } from './workbench.js';
 import { resolveWorldScene } from '@/lib/graph/worlds/world-scene';
 import { signboardFaces } from '@/lib/graph/signboards/compose.js';
+import { muralFaces } from '@/lib/graph/muralizer/mesh.js';
 
 describe('physical signs in the studio', () => {
   it('stores editable artwork, measures the mount and emits the board exactly once', async () => {
@@ -38,4 +39,18 @@ it('mints a standalone graffiti recipe and composes it alongside a shop sign', a
   const shop = await resolveWorldScene({manifest:{kind:'restaurant',seed:1,graffiti,signboards:[{text:'OPEN'}]}});
   const groups = new Set(shop.payload.faces.map(f=>f.group));
   expect(groups.has('graffiti:echo') && groups.has('signboard:0')).toBe(true);
+});
+
+it('mints a standalone mural and combines it with lettering on a mesh world',async()=>{
+  const murals=[{id:'watch',subject:'fox',width:12}];
+  const {ref,stats}=mintWorkbench({title:'Watch',murals});
+  expect(stats.parts[0]).toMatchObject({kind:'mural',id:'watch',top:5});
+  const stored=SketchRepository.getByRef(ref);
+  expect(stored.manifest.murals).toEqual(murals);
+  const {payload}=await resolveWorldScene(stored);
+  const shop=await resolveWorldScene({manifest:{kind:'restaurant',seed:1,murals,graffiti:[{text:'Fox',at:[0,-.02,0]}]}});
+  for (const scene of [payload,shop.payload]) {
+    expect(scene.faces.filter(f=>f.group==='mural:watch')).toHaveLength(muralFaces(murals).length);
+  }
+  expect(shop.payload.faces.some(f=>f.group==='graffiti:0')).toBe(true);
 });

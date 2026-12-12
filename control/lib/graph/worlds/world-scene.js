@@ -688,6 +688,10 @@ export async function resolveWorldScene(sketch, viewOpts = {}) {
     const { graffitiFaces } = await import('../graffiti/mesh.js');
     payload.faces = payload.faces.concat(graffitiFaces(sketch.manifest.graffiti));
   }
+  if (kind !== 'workbench' && Array.isArray(payload?.faces) && sketch.manifest.murals !== undefined) {
+    const { muralFaces } = await import('../muralizer/mesh.js');
+    payload.faces = payload.faces.concat(muralFaces(sketch.manifest.murals));
+  }
 
   // placed room items by ref (floorplan `rooms[i].items[].ref`): the house plans the footprint
   // and emits a placement record; the ref resolves HERE, where the store is — its bound mesh

@@ -18,6 +18,7 @@ Mint a measured OBJECT study — the object-scale sibling of the traversable cit
 - `fields` — CUTS, pockets, bores, blended masses and organic detail, composed in FIELD SPACE (add / subtract / intersect / stroke / displace) and polygonized once: a flange with a bolt circle bored through it, a socket, a pebble. The one monomer that can take material AWAY.
 - `drapes` — a hanging cloth SHEET with real folds and sag (cape, robe, banner) — a two-sided open sheet, not a thin flat extrude.
 - `reliefs` — a 2D outline (an SVG path or font text) RAISED off a base into bevelled geometry (additive emboss, never a cut): nameplates, wordmarks, a seal struck onto a lathe disc.
+- `murals` — layered street art, scenery and custom filled stencils.
 - `graffiti` — marker tags, bubble lettering, angular pieces and custom SVG strokes.
 - `signboards` — physical signs, billboards, shop fascias and wayfinding panels with editable lettering and mounts.
 - `shells` — parametric POLYHEDRA (the five platonics, the truncated icosahedron, geodesics), optionally with per-face OPERATIONS: a geodesic dome, a d20, a soccer-ball shell, a faceted housing with inset panels and ports. The one monomer whose identity is its face LAYOUT rather than a swept profile.
@@ -26,7 +27,7 @@ The substrate stores ONLY the monomer recipe (`manifest.kind === 'workbench'`, n
 
 ## Spec shape
 
-`title`, `ref`, `folder_ref` are top-level mint params. Everything below lives in `spec`. Provide at least one monomer (any of `lathes` / `extrudes` / `sweeps` / `lofts` / `fields` / `drapes` / `reliefs` / `shells` / `frames` / `graffiti` / `signboards` / `assembly`).
+`title`, `ref`, `folder_ref` are top-level mint params. Everything below lives in `spec`. Provide at least one monomer (any of `lathes` / `extrudes` / `sweeps` / `lofts` / `fields` / `drapes` / `reliefs` / `shells` / `frames` / `murals` / `graffiti` / `signboards` / `assembly`).
 
 **Size the ask** with `ask` in `spec`: `look` (it reads right), `fit` (true size and the print check, `measure_solid`), `function` (standard parts, strength, a bill of materials) or `engineered` (printed walls, coupons). The mint and `update_sketch` return `next`, the open steps capped at that rung; patch `/ask` to climb. Without `ask`, `next` appears once the recipe is meant to be made: frames, a fabricate plan, a strength spec, or mm units off a `build`.
 
@@ -44,6 +45,7 @@ The substrate stores ONLY the monomer recipe (`manifest.kind === 'workbench'`, n
   reliefs?:  [ { shape, size?, anchor, normal?, up?, style?, tint?, material? } ],
   shells?:   [ { solid, radius, center?, orient?, frequency?, tint?, material?,
                  group?, open?, ops? } ],
+  murals?: [ { id?, subject?, palette?, seed?, mirror?, scenery?, shapes?, width?, at?, yaw? } ],
   graffiti?: [ { id?, text?, style?, seed?, strokes?, width?, at?, yaw? } ],
   signboards?: [ { id?, use?, text?, detail?, style?, width?, height?, mount?, rise?, at?, yaw?, both?, layers? } ],
   frames?:   [ { members[], joints?, unit?, species?, finish?, tint?, cut?, figure?, seed?,
@@ -80,6 +82,10 @@ That is a solid mug (a lathe is a body of revolution); a cup that holds coffee i
 shell with `wallThickness` (see Extrudes) or a lathe with a `fields` subtract for the bore.
 Both point spellings are accepted everywhere (`{x,y,z}` or `[x,y,z]`); the canonical form above
 is what the recipe stores.
+
+## Muralizer
+
+Use `{"murals":[{"id":"watch","subject":"fox","palette":"dusk","seed":28,"width":12,"at":[0,0,1]}]}` on a workbench or mesh world. A 12 m wide painting is 5 m tall. Place the bottom centre on the wall, facing −Y at zero yaw. Choose heron, fox, lotus or none. Toggle scenery off for a cutout. Combine with graffiti by moving the lettering just in front of the painted surface. See `lib/graph/muralizer/README.md` for SVG export and custom polygons.
 
 ## Graffiti
 
