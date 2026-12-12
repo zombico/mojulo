@@ -88,6 +88,12 @@ const KIT_STARTERS = {
     links: [{ from: 'colonnade', to: 'sanctum' }, { from: 'sanctum', to: 'cloister' }] },
   'arcane-vault': { rooms: [{ id: 'antechamber', x: 6, y: 0, w: 5, d: 12, h: 6 }, { id: 'vault', x: 0, y: 12, w: 17, d: 17, h: 9 }, { id: 'stacks', x: 17, y: 16, w: 12, d: 5, h: 6 }],
     links: [{ from: 'antechamber', to: 'vault' }, { from: 'vault', to: 'stacks' }] },
+  'barrel-cistern': { rooms: [{ id: 'stairhead', x: 3, y: 0, w: 4, d: 6, h: 4 },
+    { id: 'reservoir', x: 0, y: 6, w: 10, d: 19, h: 4.6 }, { id: 'sluice', x: 3, y: 25, w: 4, d: 6, h: 3.8 }],
+    links: [{ from: 'stairhead', to: 'reservoir' }, { from: 'reservoir', to: 'sluice' }] },
+  'guard-hall': { rooms: [{ id: 'entry', x: 3, y: 0, w: 4, d: 6, h: 3.5 },
+    { id: 'watch', x: 0, y: 6, w: 10, d: 17, h: 3.8 }, { id: 'post', x: 3, y: 23, w: 4, d: 5, h: 3.5 }],
+    links: [{ from: 'entry', to: 'watch' }, { from: 'watch', to: 'post' }] },
   'gothic-nave': { rooms: [{ id: 'nave', x: 0, y: 0, w: 12, d: 24, h: 13 }] },
   'island-plaza': { rooms: [{ id: 'plaza', x: 0, y: 0, w: 26, d: 22, h: 12, open: ['-y', '+x'] }] },
   'research-lab': { rooms: [{ id: 'lab', x: 0, y: 0, w: 16, d: 24, h: 9 }] },
@@ -98,6 +104,8 @@ const KIT_STARTERS = {
 // Starter composition, separate from the geometry kits so stored manifests
 // and custom room templates retain their previous lighting and dressing.
 const DUNGEON_STARTER_PLOTS = {
+  'barrel-cistern': { shade: 0.46, plot: { reservoir: { fill: 0.77, lead: 1.12, roomBays: { profile: 'barrel-cistern' } } } },
+  'guard-hall': { shade: 0.48, plot: { watch: { fill: 0.9, lead: 1.55, roomBays: { profile: 'guard-hall' } } } },
   'gothic-ashlar': { shade: 0.24, plot: { hall: { fill: 0.77 }, sepulchre: { fill: 0.55,
     walls: { direction: { side: 'east', feature: 'burial', asset: 'burial-wall' } } } } },
   'gothic-stone': { shade: 0.24, plot: { nave: { fill: 0.66, lead: 1.08 }, sepulchre: { fill: 0.55, key: 1.3 } } },
@@ -117,6 +125,8 @@ const KIT_WORDS = {
   'fungal-grotto': ['mushroom cave', 'glowing fungus grotto', 'myconid cavern'],
   'drowned-shrine': ['sunken temple', 'flooded shrine', 'underwater ruins'],
   'arcane-vault': ['wizard vault', 'arcane library', "mage's archive"],
+  'barrel-cistern': ['vaulted reservoir', 'stone waterworks', 'underground cistern'],
+  'guard-hall': ['fortress checkpoint', 'medieval guardroom', 'timber watch hall'],
   'gothic-nave': ['cathedral', 'church nave', 'stained glass hall'],
   'island-plaza': ['sunny town square', 'mediterranean plaza', 'fountain square'],
   'research-lab': ['sci-fi lab', 'research base', 'industrial facility interior'],
@@ -165,6 +175,7 @@ function kitOptions(kit) {
   if (S.fire) out.push(`"fire": true (braziers by the portal light the room)`);
   if (kit.shell === 'plaza' || kit.shell === 'lab') out.push(`"water": true`);
   if (generatedSpecOf(`${kit.tiles?.wall?.family}-a`)?.cfg.cut === 'render') out.push(`"coat": false (the wall bare: no render over it)`);
+  if (kit.roomBayProfiles) out.push(`"plot": { "<room>": { "roomBays": { "profile": "${kit.roomBayProfiles[0]}" } } }`);
   if (kit.dress?.niches?.rhythm) out.push(`"rhythm": "same" (every bay alike, on purpose)`);
   if (isRooms(kit)) out.push(`"condition": ${Object.keys(CONDITIONS).join(' | ')} (or a word for one: its weathering and debris together)`, `"weathering": 0–1 or { amount, damp, water, fire, time } (its surfaces, apart from its debris)`);
   if (isRooms(kit)) out.push(`"skandart": 0–1, or { amount, foot|corner|collapse: { pieces: { <debris row>: n } } } (its debris: ${kit.skandart ? 'its card\'s answer' : 'what it is made of sheds'}, or the recipe's own)`);
@@ -177,6 +188,8 @@ function kitOptions(kit) {
 function kitSummary(kitId, kit) {
   const S = styleOf(kit);
   if (S?.principles?.length) return S.principles[0];
+  if (kitId === 'barrel-cistern') return 'An enclosed reservoir: barrel vault on heavy piers, with blind arched pockets and a common tide mark.';
+  if (kitId === 'guard-hall') return 'A low watch hall: timber beams over shallow lintelled bays, a blind stores grille and one lit checkpoint.';
   return `Grid rooms in dressed stone: plinth, cornice and pilasters on every wall, ribs across the ceiling, a torch on every other pilaster.`;
 }
 

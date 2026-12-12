@@ -49,6 +49,7 @@ import { GOTHIC_NAVE } from './style/gothic-nave.js';
 import { naveDress } from './nave.js';
 import { cryptDress, tombSite } from './crypt.js';
 import { BACKDROP_KITS, readDungeonWall } from './dungeon-backdrop.js';
+import { lineRoomBays, readRoomBays } from './room-bays.js';
 import { dungeonDress } from './dungeon.js';
 import { DEEP_FORGE, FUNGAL_GROTTO, DROWNED_SHRINE, ARCANE_VAULT } from './style/dungeon-kits.js';
 import { carveFaces } from './carve.js';
@@ -468,6 +469,44 @@ STAGE_KITS['arcane-vault'] = Object.freeze({
   motif: { family: tileFamilyOf({ gen: 'frieze', pattern: 'rosette', ground: [44, 40, 80], figure: [200, 168, 80], relief: 0.65 }), on: 'cornice', tint: [1, 1, 1] },
   dress: ARCANE_VAULT,
 });
+// Two compositions of the same lining primitive, independent of the older
+// starter defaults. Existing routes, walls, ribs and openings are native.
+const cistern = STAGE_KITS['drowned-shrine'], guard = STAGE_KITS['deep-forge'];
+const bayMasonry = (stone, mortar, scale, spec) => ({
+  family: tileFamilyOf({ gen: 'dressed', stone, mortar, scale, joint: 0.012, recess: 0.006,
+    chamfer: 0.007, pillow: 0.003, vary: 7, grit: 0.43, spall: 0.24, ...spec }), scale,
+});
+STAGE_KITS['barrel-cistern'] = Object.freeze({
+  ...cistern, bay: 4.5, roomBayProfiles: ['barrel-cistern'],
+  plinth: { h: 0.28, out: 0.18 }, cornice: { h: 0.22, out: 0.45 },
+  pilaster: { w: 0.92, out: 0.47, bands: { base: { h: 0.30, out: 0.11 }, cap: { h: 0.29, out: 0.10 } } },
+  rib: { w: 0.54, drop: 0.27 },
+  torch: { ...cistern.torch, every: 1, z: 2.05, color: '#ffcb85', intensity: 1.35, radius: 7 },
+  tint: { ...cistern.tint, wall: [0.86, 0.92, 0.91], floor: [0.82, 0.86, 0.85], ceiling: [0.77, 0.83, 0.83] },
+  tiles: { ...cistern.tiles,
+    wall: bayMasonry([117, 125, 118], [80, 86, 81], 2.4, { rows: 5, cols: 2, seed: 672 }),
+    floor: bayMasonry([101, 108, 101], [71, 77, 72], 2.25, { face: 'floor', rows: 3, cols: 2, seed: 673 }),
+    ceiling: bayMasonry([102, 112, 109], [82, 88, 86], 2.4, { cut: 'shaft', seed: 674 }),
+    trim: bayMasonry([122, 128, 119], [90, 95, 90], 2, { cut: 'shaft', seed: 675 }),
+  },
+  motif: undefined, dress: undefined,
+});
+STAGE_KITS['guard-hall'] = Object.freeze({
+  ...guard, bay: 4.3, roomBayProfiles: ['guard-hall'],
+  plinth: { h: 0.45, out: 0.16 }, cornice: { h: 0.30, out: 0.29 },
+  pilaster: { w: 0.67, out: 0.29, bands: { base: { h: 0.22, out: 0.09 }, cap: { h: 0.26, out: 0.08 } } },
+  door: { ...guard.door, width: 2.6, height: 2.45, frame: 0.42, out: 0.25 },
+  rib: { w: 0.30, drop: 0.27 },
+  torch: { ...guard.torch, every: 2, z: 1.94, color: '#ffc079', intensity: 1.55, radius: 7.5 },
+  tint: { ...guard.tint, wall: [0.89, 0.86, 0.80], floor: [0.77, 0.71, 0.63], ceiling: [0.73, 0.67, 0.58] },
+  tiles: { ...guard.tiles,
+    wall: bayMasonry([133, 122, 105], [88, 79, 68], 2.3, { rows: 5, cols: 2, seed: 677 }),
+    floor: bayMasonry([109, 100, 87], [82, 72, 64], 2.2, { face: 'floor', rows: 3, cols: 2, seed: 678 }),
+    ceiling: bayMasonry([93, 84, 76], [82, 75, 67], 2.6, { cut: 'shaft', seed: 679 }),
+    trim: bayMasonry([110, 80, 56], [100, 73, 52], 2.0, { cut: 'veneer', cols: 1, seed: 676 }),
+  },
+  motif: undefined, dress: undefined,
+});
 // The TRAIL-VALLEY kit: no architecture — a trail, a cliff and trees built to a style card (nature.js).
 STAGE_KITS['trail-valley'] = Object.freeze({ shell: 'nature', style: 'nature-trail' });
 // The JUNGLE-TRAIL kit: the late sixth-gen jungle — grown giants, leaf cards, a canopy the light comes through (jungle.js).
@@ -708,6 +747,12 @@ export function planStage(m = {}) {
   for (const [id, q] of Object.entries(plotRooms ?? {})) if (q.dungeonWall) {
     if (!byId.has(id) || !BACKDROP_KITS.includes(kitId) || storeyed || m._storey || q.pit || q.window || m.dress === false)
       throw new Error(`stage: plot.${id}.dungeonWall needs a dressed single-storey RPG dungeon room without a pit or great window`);
+  }
+  for (const [id, q] of Object.entries(plotRooms ?? {})) if (q.roomBays) {
+    const r = byId.get(id);
+    if (!r || !kit.roomBayProfiles?.includes(q.roomBays.profile) || r.open.length || storeyed ||
+        m._storey || q.pit || q.window || q.dungeonWall || q.walls || q.oculus || r.h < 3.5)
+      throw new Error(`stage: plot.${id}.roomBays needs a compatible enclosed single-storey room (at least 3.5 m high) without conflicting wall or roof dressing`);
   }
   const St = storeyed ? readStoreys(rooms) : null, stairLinks = [];
   const links = (m.links || []).filter((l) => {
@@ -1245,6 +1290,11 @@ export function buildStageGeometry(plan) {
         const p0 = at(u0, 0, 0), p1 = add(at(u1, 0, 0), mul(F.N, B));
         floorRect(r, ri, Math.min(p0[0], p1[0]), Math.min(p0[1], p1[1]), Math.max(p0[0], p1[0]), Math.max(p0[1], p1[1]));
       }
+      const architecture = plan.plot?.[r.id]?.roomBays;
+      // Use the same short-span axis as the existing vault/beam builder.
+      const vaultRunsY = d > w || (d === w && !!kit.arch?.vault && !r.flat);
+      if (architecture && s.endsWith(vaultRunsY ? 'x' : 'y'))
+        lineRoomBays(out, F, kit, h, cuts, architecture, { wall: wallS, trim });
       // pilasters: every bay along the wall (corners included), skipped where a doorway would be cut
       const pw = kit.pilaster.w, nBays = Math.max(1, Math.round(F.len / kit.bay));
       for (let k = 0; k <= nBays && !nave; k++) {
@@ -1399,6 +1449,7 @@ function readPlot(v) {
         continue;
       }
       // (a fighting PIT, `pit`: the room a colosseum, its sand ringed by tiers, braziers its key: era/pit.js)
+      if (k === 'roomBays') { readRoomBays(x, `plot.${id}.roomBays`); continue; }
       if (k === 'dungeonWall') { readDungeonWall(x, `plot.${id}.dungeonWall`); continue; }
       if (k === 'pit') { readPit(x, `plot.${id}.pit`); continue; }
       // (its FOCUS, `focus`: the set piece a room holds, where the crypt lays one (its last: era/crypt.js cryptTomb), in

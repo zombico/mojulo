@@ -149,3 +149,22 @@ sightline for the vault. Use `plot.<room>.dungeonWall: { side: 'north' }`
 RPG kit. It chooses a clear span at least four metres wide, stays off the
 doorway, and supplies a Chamber study camera. Keep the room keys in `plot`
 in sync if you rename rooms, or remove the plot to use the bare kit defaults.
+
+### Structural bays: cistern and guard hall
+
+`stage/barrel-cistern` and `stage/guard-hall` are walkable starters. Their main
+rooms opt in through `plot.<room>.roomBays: { profile: "barrel-cistern" }` or
+`{ profile: "guard-hall" }` on the corresponding kit. Omit that entry for the
+plain shell. Set `focus: false` for all quiet bays or a number from 0 to 1
+to pick the clear bay nearest a position along the room. Profile dimensions are set by the kit, not randomized.
+
+Both fit the same lining to the shell's support grid. On the two long walls,
+the station planner drops any interval that would encroach on a doorway or its
+frame, without shifting the other stations or the ceiling ribs. Profile data
+selects a round arch with a deeper central pocket and common tide datum, or a
+flat lintel with restrained timber sections and an iron grille over the central
+blind stores niche. Jamb returns, sills and soffits are real geometry. The tide
+mark is historical staining; it is not water. Existing doorways are the only
+passages. This is interior dressing; shell, route, and collision do not change.
+Enclosed, non-stacked rooms only; don't mix with a pit, great window, oculus or
+another wall dressing on that room. The existing Ashlar starter is unchanged.
