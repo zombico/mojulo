@@ -103,6 +103,12 @@
   of a crown stands that many times, the copies set off within its reach, turned and a little smaller; the wood, the
   trees' places and their names as they were. A forest path at 8: its crowns from 1.18 to 9.46 million triangles
   drawn, a closed canopy in the stills, without Nanite. No frame times were taken.
+- **Joined segments are one Landscape.** A planned map (a glyph map a geocube paints: its segments, its walk, its
+  joins) hands off as ONE field on the map's own frame, and a zone's field is the same land where they overlap (a
+  test holds both). Laid in Unreal as one Landscape: four segments of a trail walked with no seam, its plants, stones
+  and grass with it. Not done: the map's exits and gates as markers, the land past the map's rim (the backdrop's
+  ridges and the map's haze show round it), and a map much larger than this one, which waits on its stones and
+  plants standing as instances.
 - **Tried, not in the pack: plants by PCG, through the editor's own MCP server** (Unreal 5.8.2, the valley-morning
   path's field). With `ModelContextProtocol`, `AllToolsets` and `PCG` enabled in the project, the full editor run
   offscreen with `-ModelContextProtocolStartServer` serves its tools over HTTP on this machine, and a client outside

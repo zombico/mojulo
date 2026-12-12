@@ -378,6 +378,19 @@ describe('the handoff as an Unreal project', () => {
     expect(night.clayBase).toEqual(own.clayBase);
   }, 240_000);
 
+  it('a planned map hands off ONE field, and a zone\'s field is the same land: joined segments are one Landscape', async () => {
+    const plan = { size: 3, rows: ['A B'], route: ['A', 'B'], key: { A: { name: 'near' }, B: { name: 'far', rise: 2 } } };
+    const map = (more) => ({ ref: 'sk_map', title: 'map', manifest: { kind: 'map', level: { geocube: 'valley-morning', seed: 5, grid: { tile: 24, plan }, ...more } } });
+    const W = (await resolveHandoff(map({}), { land: 'field' })).field, B = (await resolveHandoff(map({ zone: 'B' }), { land: 'field' })).field;
+    // (both segments' tiles on the one field, on the map's own frame)
+    expect([(W.nx - 1) * W.dx, (W.ny - 1) * W.dx]).toEqual([144, 72]);
+    expect(B.x0).toBeGreaterThan(W.x0);
+    const at = (f, x, y) => f.z0 + (f.heights[Math.round((y - f.y0) / f.dx) * f.nx + Math.round((x - f.x0) / f.dx)] / 65535) * (f.z1 - f.z0);
+    let worst = 0;
+    for (let y = B.y0 + 4; y < B.y0 + (B.ny - 1) * B.dx - 4; y += 4) for (let x = B.x0 + 4; x < B.x0 + (B.nx - 1) * B.dx - 4; x += 4) worst = Math.max(worst, Math.abs(at(W, x, y) - at(B, x, y)));
+    expect(worst).toBeLessThan(0.1);
+  }, 240_000);
+
   it('clouds: false leaves the painted clouds out, and the ledger says so: an engine draws its own sky', async () => {
     const h = await resolveHandoff(MEADOW, { clouds: false }), M = glbJson(h.exported.bytes).materials;
     expect(M.some((m) => /:cumulus-/.test(m.name))).toBe(false);
