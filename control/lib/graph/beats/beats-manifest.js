@@ -765,14 +765,16 @@ function checkScore(m, errors) {
 }
 function checkPartScore(p, where, m, errors, warnings) {
   if (p.form !== undefined) {
-    if (!Array.isArray(p.form)) errors.push(`${where}.form must be [{ phrase, at, transpose?, vel?, invert?, retro? }]`);
+    if (!Array.isArray(p.form)) errors.push(`${where}.form must be [{ phrase, at, transpose?, vel?, invert?, retro?, stretch?, gate? }]`);
     else p.form.forEach((f, j) => {
       const w = `${where}.form[${j}]`;
-      if (!isObj(f)) { errors.push(`${w} must be { phrase, at, transpose?, vel?, invert?, retro? }`); return; }
+      if (!isObj(f)) { errors.push(`${w} must be { phrase, at, transpose?, vel?, invert?, retro?, stretch?, gate? }`); return; }
       if (!m.phrases || !m.phrases[f.phrase]) errors.push(`${w}.phrase '${f.phrase}' is not in the manifest's phrases (${Object.keys(m.phrases || {}).join(', ') || 'none defined'})`);
       if (!isTime(f.at)) errors.push(`${w}.at must be "bar:beat:sixteenth" or beats`);
       if (f.transpose !== undefined && !(Number.isInteger(f.transpose) && Math.abs(f.transpose) <= 48)) errors.push(`${w}.transpose must be whole semitones in [-48, 48]`);
       if (f.vel !== undefined && !inRange(f.vel, 0, 2)) errors.push(`${w}.vel must be a velocity scale in [0, 2]`);
+      if (f.stretch !== undefined && !inRange(f.stretch, 1 / 16, 16)) errors.push(w + '.stretch must be a duration multiplier in [0.0625, 16]');
+      if (f.gate !== undefined && !inRange(f.gate, 0.01, 4)) errors.push(w + '.gate must be a note length multiplier in [0.01, 4]');
       for (const k of ['invert', 'retro']) if (f[k] !== undefined && typeof f[k] !== 'boolean') errors.push(`${w}.${k} must be true | false`);
     });
   }

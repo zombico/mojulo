@@ -387,6 +387,8 @@ export function buildBeatsKernel() {
       const base = clock.q(f.at), L = clock.len('1:0:0', base);
       const evs = ph.map(readEvent).map((e) => ({ e: e, rq: typeof e.at === 'number' ? e.at : clock.len(e.at, 0, L) }));
       evs.forEach((x) => { x.dq = x.e.dur == null ? 1 : clock.len(x.e.dur, 0, L); });
+      // Work in quarter notes before tempo conversion. Gate leaves the onset grid intact.
+      const stretch = f.stretch == null ? 1 : f.stretch, gate = f.gate == null ? 1 : f.gate;
       const span = evs.reduce((m, x) => Math.max(m, x.rq + x.dq), 0);
       const first = evs.length ? [].concat(evs[0].e.notes)[0] : null;
       const pivot = f.invert && first != null ? (typeof first === 'number' ? first : midiOf(first)) : null;
@@ -394,7 +396,7 @@ export function buildBeatsKernel() {
         const notes = [].concat(x.e.notes).map((n) => shiftNote(n, f.transpose || 0, pivot));
         const rq = f.retro ? span - (x.rq + x.dq) : x.rq;
         const v = (x.e.dyn ? DYN[x.e.dyn] : x.e.vel == null ? 0.8 : x.e.vel) * (f.vel == null ? 1 : f.vel);
-        push(Object.assign({}, x.e, { notes: notes, vel: Math.min(1, v), dyn: x.e.dyn }), base + rq, x.dq);
+        push(Object.assign({}, x.e, { notes: notes }), base + rq * stretch, x.dq * stretch * gate, { vel: Math.min(1, v) });
       }
     }
     return out;
