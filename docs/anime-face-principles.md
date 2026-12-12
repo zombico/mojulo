@@ -332,3 +332,9 @@ Use one expression look at a time, for example `{ head: 'anime', cast: 'chibi', 
 | `chibi-pout` | Knitted brows and a downturned mouth |
 
 These are authored looks. The rig drives blink, smile, opening and brow as usual. Cheek volume, mouth profile and the closed-lid curve stay with the look during playback. Replace the look to release those shapes. To keep a regular blink on a smiling look, use `sculpt: { lidClosure: 'normal' }`. An explicit `expression` overrides the look's channel values.
+
+### Chibi body proportions
+
+With hero laws 26, a structured chibi on anime proportions stands about 2.2 heads tall in the default cropped and twin-tail examples. The measurement divides standing height including shoes and hair by the vertical span of the face and cranium. Hats, hair, poses and explicit size controls can change it.
+
+Use `{ head: 'anime', cast: 'chibi' }` or `{ head: 'anime', cast: { pole: 'female', build: 'chibi' } }`. The skeleton sets the shorter torso and limbs before clothing and pose fitting. Wider sleeves, short hands and rounded shoes carry the silhouette. The clothed preset keeps cuffs and omits knee patches. The child build retains its longer proportions. Earlier records retain their original bodies.

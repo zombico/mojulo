@@ -57,3 +57,5 @@ Fitted hats now use the anime hero's headgear slot. Choose `baseballCap`, `backw
 Hero laws 25 gives new anime chibi and child builds distinct face proportions, modern eyes, fitted bangs and shorter nose profiles. The `kid` look uses the younger drawing too. Older saves keep their original faces.
 
 Added four expression looks for anime heroes — `chibi-joy`, `chibi-smile`, `chibi-puff` and `chibi-pout`. The face rig now rebuilds chibi and child heads at their worn scale for both mesh and painted expressions.
+
+Hero laws 26 gives anime chibis a compact body around 2.2 heads tall, shorter limbs, broader hands and rounded shoes. The clothed preset drops knee patches on these short legs. Child builds and earlier records keep their proportions.

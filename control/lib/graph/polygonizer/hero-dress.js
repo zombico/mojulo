@@ -365,6 +365,8 @@ export function dressPlan(plan, { detail, adorn, paint, outfit, operatorPalette 
   if (detail === 'swimsuit') swimsuit(plan, figure);
   // (on the structured core, whose limbs a child's form re-rings; the deprecated streamlined core's cuffs as they were)
   else if (wantDetail) plan.body = typeof detail === 'string' ? (ctx.pelvis ? onOwnStations(clothedBody(ctx), plan) : clothedBody(ctx)) : detail;
+  // Short shins leave room for one graphic accent. Keep the boot cuff.
+  if (laws >= 26 && figure.anime && plan.style.body === 'chibi' && detail === 'clothed') delete plan.body.pads;
   // an armour build expands on every read into a kit (armor/expand.js), from the register's ring halves and the scale
   // (`with`: a kit worn over the build, after it; a head piece in it (on the cranium: a helmet, a mask) replaces the
   // armour's own helm)

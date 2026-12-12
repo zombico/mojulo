@@ -370,8 +370,9 @@ export const HERO_BUILD_NAMES = Object.freeze(Object.keys(HERO_BUILDS));
  * stamp. Not the realistic form (its own physique laws 17).
  * Laws 25 gives anime chibi and child builds and the kid look their own fitted face and hair defaults.
  * The build, body tune and child coding are unchanged. Earlier drawings keep their original proportions.
+ * Laws 26 compacts the anime chibi build and enlarges its head, sleeves and shoes.
  */
-export const HERO_LAWS_VERSION = 25;
+export const HERO_LAWS_VERSION = 26;
 /** THE ANIME FRAME (hero laws 22, the anime proportions on the structured core): the body the anime head wears, refined
  * where a fuller body read it thin or as boxes (the muscle shirt, musculature/, worn over it, takes each with it):
  *   wrist   the hand's section at the wrist and its palm's first ring deeper through the hand by this (its second by
@@ -437,6 +438,14 @@ export const CHIBI_CHEST = Object.freeze({ chest: 1.25, chestDepth: 1.3 });
  * legs and arms shorter (`legs`, `arms`, of their lengths), so it stands about two and a half heads tall and its
  * hands hang at its hips */
 export const CHIBI_FORM = Object.freeze({ body: 'chibi', cylinder: 0.8, head: 1.15, legs: 0.85, arms: 0.85, calf: 1.35, neck: 0.5, hands: 0.7, puff: 1.45, wide: 0.85, foot: Object.freeze({ length: 0.8, width: 1.3 }) });
+// About 2.2 heads tall. Shorten the joint chains before fitting the rings so
+// clothing, the skeleton and the hand and foot anchors share the proportions.
+const ANIME_CHIBI = Object.freeze({
+  ...CHIBI_FORM, head: 1.34, torso: .86, shoulders: .94, neck: .42, round: .33, sleeve: 1.33,
+  legs: .636, arms: .673, calf: 1.62, hands: .58, puff: 2.18, wide: 1.04,
+  foot: Object.freeze({ length: .88, width: 1.51, rise: .012 }),
+});
+const chibiForm = (laws, proportions) => laws >= 26 && proportions === 'anime' ? ANIME_CHIBI : CHIBI_FORM;
 /** THE CHILD FORM (hero laws 13, on the structured core): the child build drawn as the anime child reads, on the chibi
  * form's base (CHIBI_FORM's terms: cylinder limbs, no pectoral, mitten hands, round shoes, a short neck, a larger head
  * on shorter legs and arms, about three and three-quarter heads tall), its shoulders narrower (`shoulders`, of their
@@ -452,7 +461,12 @@ export function lawCast(cast, laws = 1, proportions = 'hero') {
   // laws 13: the bare `child` word is the child build, as `chibi` is the chibi's under laws 6, its head the child form's
   if (laws >= 13 && (cast === 'child' || (isBuiltCast(cast) && cast.build === 'child'))) { const c = cast === 'child' ? { pole: 'male', build: 'child' } : cast, p = castOf(c, proportions); return { cast: c, headScale: r6(p.headScale * CHILD_FORM.head) }; }
   const chest = preset && laws >= 11 ? { chest: r6(preset.body.chest * CHIBI_CHEST.chest), chestDepth: r6(preset.body.chestDepth * CHIBI_CHEST.chestDepth) } : {};
-  return preset ? { cast: built, headScale: r6(preset.headScale * CHIBI.headScale * (laws >= 12 ? CHIBI_FORM.head : 1)), body: { arm: r6(preset.body.arm * CHIBI.arm), neck: r6(preset.body.neck * CHIBI.neck), ...chest } } : { cast: built };
+  if (!preset) return { cast: built };
+  const form = chibiForm(laws, proportions);
+  return {
+    cast: built, headScale: r6(preset.headScale * CHIBI.headScale * (laws >= 12 ? form.head : 1)),
+    body: { arm: r6(preset.body.arm * (form.sleeve ?? CHIBI.arm)), neck: r6(preset.body.neck * CHIBI.neck), ...chest },
+  };
 }
 /** the cast a word names under a proportion: the anime or herobot cast when asked for and there is one, else the hero cast;
  * the build form (`{ pole, build }`) is that pole's cast with the build over it; a dial map or a list has none (null) */
@@ -679,8 +693,10 @@ export function heroPlan({ cast = 'canonical', register = 'round', girth = 1, he
   const { from: _castFrom, ...castDials } = resolveCast(preset ? preset.dials : cast);
   // laws 12: THE CHIBI FORM (CHIBI_FORM) on the chibi build: its limbs cylinders, its hands mittens, its shoes round
   // (laws 13: THE CHILD FORM, CHILD_FORM, on the child build, on the same terms and its own)
-  const CF = !structured ? null : laws >= 12 && preset?.build === 'chibi' ? CHIBI_FORM : laws >= 13 && preset?.build === 'child' ? CHILD_FORM : null;
+  const CF = !structured ? null : laws >= 12 && preset?.build === 'chibi' ? chibiForm(laws, proportions) : laws >= 13 && preset?.build === 'child' ? CHILD_FORM : null;
+  const compact = CF === ANIME_CHIBI;
   if (CF) { castDials.neck *= CF.neck; castDials.thigh *= CF.legs; castDials.shank *= CF.legs; castDials.upperArm *= CF.arms; castDials.forearm *= CF.arms; if (CF.shoulders) castDials.shoulderSpan *= CF.shoulders; }
+  if (CF?.torso) { castDials.lumbar *= CF.torso; castDials.thoracic *= CF.torso; }
   const tuneDial = (k, f) => { if (f !== 1) castDials[k] = castDials[k] * f; };
   tuneDial('lumbar', TN.torso); tuneDial('thoracic', TN.torso); tuneDial('neck', TN.neck); tuneDial('thigh', TN.legs); tuneDial('shank', TN.legs); tuneDial('upperArm', TN.armLength); tuneDial('forearm', TN.armLength); tuneDial('shoulderSpan', TN.shoulders);
   // laws 4: the leg length (LEG_LENGTH), measured on the cast as tuned: the leg's run added, the lumbar's taken away
@@ -740,7 +756,9 @@ export function heroPlan({ cast = 'canonical', register = 'round', girth = 1, he
   // hands and feet: a cast may carry an `extremities` scale (the anime casts' smaller hands and feet; 1 is exact)
   const X = preset?.extremities ?? 1;
   const XL = X * (CF?.foot.length ?? 1), XW = X * (CF?.foot.width ?? 1);
-  J.toeBase = R(add(J.ankle, [0, 0.085 * XL, J.ankle[2] > 0.02 ? 0.02 - J.ankle[2] : 0]));
+  // Raise the toe joints by the added shoe thickness to keep the sole planted.
+  const toeRise = bare || feet === 'bare' ? 0 : CF?.foot.rise ?? 0;
+  J.toeBase = R(add(J.ankle, [0, 0.085 * XL, Math.min(0, 0.02 - J.ankle[2]) + toeRise]));
   J.toeTip = R(add(J.toeBase, [0, 0.08 * XL, -0.005]));
   // the HANDS: a cast may also carry `hands` (their size beyond the extremities) and `puff` (the digits' and the palm's
   // radial scale: the hero robot's big rounded glove); 1 is exact
@@ -997,10 +1015,12 @@ export function heroPlan({ cast = 'canonical', register = 'round', girth = 1, he
   // the pubis (no pouch: the female's more than the male's); the back gains the sacrum and the seat. ──
   const pelvisParts = [];
   if (structured) {
-    const P = PELVIS_FORM[femaleMass ? 'female' : 'male'];
+    const pelvis = PELVIS_FORM[femaleMass ? 'female' : 'male'];
+    // Keep the crest between the hip and hem even on a very short lumbar run.
+    const P = compact ? { ...pelvis, glute: .014, sacrum: .005 } : pelvis;
     // the crest ring sits under the hem: the vajra rim (0.68 L) can land above the hero's hem (0.63 L), and a ring above
     // the waist ring would fold the trunk and shelve the hip out over the hem
-    const zr = Math.min(zp + 0.68 * L, zWaist) - 0.035, zt = zp - 0.26 * L, zc = zp - P.crotch * L;
+    const zr = Math.min(zp + 0.68 * L, zWaist) - (compact ? Math.min(.035, L * .32) : .035), zt = zp - 0.26 * L, zc = zp - P.crotch * L;
     // WIDTHS AS DRAWN: a ring reaches its radius at the side only when its family has a side slot (ring8); ring6 reaches
     // sin 60° of it, ring10 sin 72° (sideOf). The pelvis and thigh take the trunk's family (dT), the old limbs the limbs'
     // (dL), so every width below is what is drawn and each ring's radius is solved back from it: the outline is one curve
@@ -1022,7 +1042,9 @@ export function heroPlan({ cast = 'canonical', register = 'round', girth = 1, he
       ring((zp + zr) / 2, flareAt(P.flare[1]), F0 - (P.front[0] + P.front[1]) / 2, B0 - P.sacrum - 0.45 * P.glute),
       ring(zr, flareAt(P.flare[0]), F0 - P.front[0], B0 - P.sacrum),
       ring(zWaist - 0.004, waistD, F0, B0),
-      ring(zWaist + 0.02, 0.96 * waistD, F0 - 0.004, B0 + 0.004),
+      // Tuck the overlap inside the short shirt before it reaches the navel.
+      compact ? ring(zWaist + .012, .86 * waistD, F0 - .018, B0 + .012)
+        : ring(zWaist + 0.02, 0.96 * waistD, F0 - 0.004, B0 + 0.004),
     ], caps: { back: R([0, r6(F0 - P.front[3] - 0.03), zc - 0.014]), tip: R([0, 0.01, zWaist + 0.045]) }, group: 'Bottom', mirror: 'plane',
       bind: { bone: 'pelvis', blend: { back: { pelvis: 1 }, st4: { pelvis: 0.75, lumbar: 0.25 }, st5: { ...CORE_HEM }, st6: { ...CORE_HEM }, tip: { ...CORE_HEM } } } });
     // the dense ring (DENSE_TRUNK, a ring12 side reaches the full radius as ring8's does: the widths hold) and the seat
@@ -1100,10 +1122,10 @@ export function heroPlan({ cast = 'canonical', register = 'round', girth = 1, he
         { at: (0.36 + 1 + 0.28 * (b.calf - 0.028) / Math.sqrt(J.ankle.reduce((a, x, k) => a + (x - J.knee[k]) ** 2, 0))) / 2, r: LF.slim.map((x) => r6(b.calf * x)) }] } : {}) }),
     // the shoe (footwear replaces the foot: hero-foot.js is the bare structured hero's)
     // (hero laws 21, the anime frame: its section rounder and its heel a heel, ANIME_FRAME.shoe)
-    ...(foot ? foot.segments : AFR ? (() => {
-      const H = AFR.shoe, rF = [r6(0.046 * XW), 0.038];
-      return [limb('footR', 'ankle', 'toeBase', H.back.map((x, i) => r6(rF[i] * x)), [r6(0.056 * XW), 0.028], [1.1, 0.2], 'Shoes', 'shankR', 'toesR', { slots: H.slots, e: H.e, cap: [H.cap, 0.45], shape: [{ at: H.at, r: H.r.map((x, i) => r6(rF[i] * x)), yc: H.low }] }),
-        limb('toesR', 'toeBase', 'toeTip', [r6(0.056 * XW), 0.028], [r6(0.05 * XW), 0.02], [0.2, 0.35], 'Shoes', 'footR', null, { slots: H.slots, e: H.e })];
+    ...(foot ? foot.segments : (AFR || compact) ? (() => {
+      const H = ANIME_FRAME.shoe, rF = [r6(0.046 * XW), 0.038];
+      return [limb('footR', 'ankle', 'toeBase', H.back.map((x, i) => r6(rF[i] * x)), [r6(0.056 * XW), 0.028 + toeRise], [1.1, 0.2], 'Shoes', 'shankR', 'toesR', { slots: H.slots, e: H.e, cap: [H.cap, 0.45], shape: [{ at: H.at, r: H.r.map((x, i) => r6(rF[i] * x)), yc: H.low }] }),
+        limb('toesR', 'toeBase', 'toeTip', [r6(0.056 * XW), 0.028 + toeRise], [r6(0.05 * XW), 0.02 + toeRise], [0.2, 0.35], 'Shoes', 'footR', null, { slots: H.slots, e: H.e })];
     })() : [limb('footR', 'ankle', 'toeBase', [r6(0.046 * XW), 0.038], [r6(0.056 * XW), 0.028], [1.1, 0.2], 'Shoes', 'shankR', 'toesR', { e: Math.max(reg.e, 3) }),   // the width scales; the height keeps the sole
       limb('toesR', 'toeBase', 'toeTip', [r6(0.056 * XW), 0.028], [r6(0.05 * XW), 0.02], [0.2, 0.35], 'Shoes', 'footR', null, { e: Math.max(reg.e, 3) })]),
   ];
