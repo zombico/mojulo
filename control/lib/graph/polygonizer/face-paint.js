@@ -46,13 +46,13 @@ export const texOf = ([x, y]) => [(x - W.x[0]) / (W.x[1] - W.x[0]), (y - W.y[0])
 /** The feature parts (flat xyz arrays, studio units) projected by `project(p) → [x, y]` onto the front plane: the
  * layers in PAINT_KINDS order, each `{ kind, tris }` (tris: flat [s, t] × 3 per triangle, × Q, integers); the nose's
  * underside carries the width dial (`noseWidth`), which sets how dark it is painted. */
-export function paintLayers(parts, project, { noseWidth, noseProfile, modern = false, soft = false } = {}) {
+export function paintLayers(parts, project, { mouthShape, noseWidth, noseProfile, modern = false, soft = false } = {}) {
   const out = [];
   for (const kind of PAINT_KINDS) {
     const a = parts[kind]; if (!a?.length) continue;
     const tris = [];
     for (let i = 0; i + 8 < a.length; i += 9) for (let k = 0; k < 3; k++) { const [s, t] = texOf(project([a[i + 3 * k], a[i + 3 * k + 1], a[i + 3 * k + 2]])); tris.push(Math.round(s * Q), Math.round(t * Q)); }
-    out.push({ kind, tris, ...(soft && (kind === 'sclera' || kind === 'noseUnder') ? { soft: true } : {}), ...(modern && kind === 'iris' ? { modern: true } : {}), ...(kind === 'noseUnder' && noseProfile ? { profile: noseProfile } : {}), ...(kind === 'noseUnder' && Number.isFinite(noseWidth) ? { width: noseWidth } : {}) });
+    out.push({ kind, tris, ...(kind === 'mouth' && mouthShape ? { mouthShape } : {}), ...(soft && (kind === 'sclera' || kind === 'noseUnder') ? { soft: true } : {}), ...(modern && kind === 'iris' ? { modern: true } : {}), ...(kind === 'noseUnder' && noseProfile ? { profile: noseProfile } : {}), ...(kind === 'noseUnder' && Number.isFinite(noseWidth) ? { width: noseWidth } : {}) });
   }
   return out;
 }
@@ -142,6 +142,50 @@ export function faceTexture(paint, palette = {}) {
     MEMO.set(key, url);
   }
   return { key, url };
+}
+
+// Each mouth triangle starts with a rim edge and ends at the fan centre.
+// Trace those edges directly so a curved closed smile stays a thin stroke.
+// Work in whole-face samples even when an atlas tile cuts through the lips.
+function paintMouth({ tris, mouthShape }, C, N, set, left, right) {
+  const top = new Float32Array(N).fill(Infinity), bottom = new Float32Array(N).fill(-Infinity);
+  let lo = N, hi = 0, height = 0, floor = 0;
+  for (let i = 0; i < tris.length; i += 6) {
+    const x0 = tris[i] * N / Q, x1 = tris[i + 2] * N / Q;
+    const y0 = (1 - tris[i + 1] / Q) * N, y1 = (1 - tris[i + 3] / Q) * N;
+    const a = Math.max(0, Math.ceil(Math.min(x0, x1) - 0.5)), b = Math.min(N, Math.ceil(Math.max(x0, x1) - 0.5));
+    lo = Math.min(lo, a); hi = Math.max(hi, b);
+    for (let x = a; x < b; x++) {
+      const y = y0 + (x + 0.5 - x0) / (x1 - x0) * (y1 - y0);
+      top[x] = Math.min(top[x], y); bottom[x] = Math.max(bottom[x], y);
+      height = Math.max(height, bottom[x] - top[x]); floor = Math.max(floor, y);
+    }
+  }
+  const strength = { petal: 0.08, confident: 0.62, knowing: 0.32, firm: 0.24 }[mouthShape];
+  const teeth = mix(C.sclera, C.skin, 0.14), tongue = mix(C.skin, [0.78, 0.26, 0.32], 0.72);
+  const deep = mix(C.mouth, C.ink, 0.34), warm = mix(C.mouth, tongue, 0.39);
+  const open = height / N, exposure = Math.min(1, Math.max(0, (open - 0.027) / 0.03));
+  for (let x = Math.max(left, lo); x < Math.min(right, hi); x++) {
+    const u = (2 * x + 1 - hi - lo) / (hi - lo), h = bottom[x] - top[x];
+    const rim = N * 0.0035;
+    for (let y = Math.ceil(top[x] - 0.5); y + 0.5 < bottom[x]; y++) {
+      const d = y + 0.5 - top[x], v = d / height;
+      let colour = C.mouth;
+      if (open > 0.013 && d > rim && d < h - rim) {
+        colour = mix(deep, warm, v);
+        if (v > 0.52 + 0.38 * u * u) colour = mix(warm, tongue, Math.min(1, (v - 0.52 - 0.38 * u * u) * 12));
+        if (d < rim + exposure * height * (0.132 - 0.21 * u * u)) colour = teeth;
+      }
+      set(x, y, colour);
+    }
+    const lip = 1 - (u / 0.34) ** 2;
+    if (lip > 0 && open < 0.035) {
+      const y0 = Math.round(floor + N * 0.021);
+      const glint = mouthShape === 'knowing' ? 0.18 : 0.08;
+      for (let y = 0; y < N * 0.005 * lip; y++) set(x, y0 - y - 2, lift(C.skin, glint * lip));
+      for (let y = 0; y < N * 0.012 * lip; y++) set(x, y0 + y, mix(C.skin, C.nose, strength * lip));
+    }
+  }
 }
 
 /** the layers painted at SS × SS samples a texel and averaged: an RGB byte buffer, row 0 the top (t = 1). `rect`
@@ -303,7 +347,9 @@ function paintRgb(layers, size, C, { rect = null, blush = null } = {}) {
   if (by.lid) fill(by.lid, () => C.ink);
   if (by.brow) fill(by.brow, () => C.brow);
   if (by.nose) fill(by.nose, () => C.nose);
-  if (by.mouth) fill(by.mouth, () => C.mouth);
+  const lips = layers.find(l => l.kind === 'mouth');
+  if (lips?.mouthShape) paintMouth(lips, C, N, set, rx0, rx0 + rw);
+  else if (by.mouth) fill(by.mouth, () => C.mouth);
   // down to a texel: the mean of its samples, as sRGB bytes
   const tw = rw / SS, th = rh / SS, rgb = Buffer.alloc(tw * th * 3);
   for (let y = 0; y < th; y++) for (let x = 0; x < tw; x++) for (let c = 0; c < 3; c++) {

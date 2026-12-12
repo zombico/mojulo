@@ -155,7 +155,7 @@ export const ANIME_STYLES = Object.freeze({
       ...action.female,
       face: Object.freeze({ ...action.female.face, lower: 0.88, chin: 0.73, jaw: 0.96, eyeHeight: 1.12, eyeWidth: 1.06, iris: 1.04, tilt: 0.025 }),
       sculpt: Object.freeze({ ...action.female.sculpt, fissureShape: 'leaf-taper', earLevel: 0.009, lidWeight: 1.12, lidTail: 1.16, lidAngle: 9, lidFlick: 15, browThick: 0.74, browGap: 1.5, irisOval: 0.94, pupil: 1.12, catchlight: 1.17, jawHollow: 0.004 }),
-      bands: Object.freeze({ ...action.female.bands, eyeWidth: [0.2, 0.26], fissure: [0.4, 0.56] }),
+      bands: Object.freeze({ ...action.female.bands, mouthWidth: [0.17, 0.27], eyeWidth: [0.2, 0.26], fissure: [0.4, 0.56] }),
     }),
   }),
 });
@@ -179,7 +179,7 @@ export function resolveAnimeStyle(word) {
   };
   // Keep the mapping on the stored style so earlier drawings retain their nose.
   const noses = word === 'modern-anime' ? { heroine: 'button', lead: 'wedge', rival: 'blade', stoic: 'roman' } : null;
-  return { word, male: pole(S.male), female: pole(S.female), ...(noses ? { noses } : {}) };
+  return { word, male: pole(S.male), female: pole(S.female), ...(noses ? { noses, mouths: { heroine: 'petal', lead: 'confident', rival: 'knowing', stoic: 'firm' } } : {}) };
 }
 /** a hero's style layer for its design base (`pole`): { face, sculpt, tune, bands, word } from its stamp, or null */
 export const animeStyleOf = (hero, pole) => (hero?.animeStyle && hero.animeStyleResolved?.[pole] ? { word: hero.animeStyleResolved.word, ...hero.animeStyleResolved[pole] } : null);

@@ -95,6 +95,8 @@ export function paintFaceRig(m, mesh, paint) {
   for (const R of regions) {
     let b = null; for (const st of R.states) b = boxOf(trisOf(layersAt(st.E), R.keep), b);
     R.box = b && [b[0] - REGION_PAD / SIZE * Q, b[1] - REGION_PAD / SIZE * Q, b[2] + REGION_PAD / SIZE * Q, b[3] + REGION_PAD / SIZE * Q];
+    // The lower lip shadow extends below the aperture.
+    if (R.box && R.name === 'mouth' && neutral.some(l => l.mouthShape)) R.box[1] -= 22 / SIZE * Q;
   }
   const live = regions.filter((R) => R.box && R.states.length > 1);
 

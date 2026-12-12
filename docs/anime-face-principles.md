@@ -51,6 +51,13 @@ underlying skull so the look, eye opening and contour controls can be compared d
   `roman`, `pyramid` (previous shape) or `round`. Earlier stored styles retain their original shape.
   The mesh carries the profile. Painted heads add the tip mark, and soft lighting shapes the moving shadow.
   An explicit `nose: { profile, width }` retains its own silhouette and underside.
+- Newly resolved adult Modern Anime looks give the heroine a soft `petal` smile, the lead a restrained `confident`
+  curve, the rival a wider asymmetric `knowing` smile and the stoic a straight `firm` line.
+  Use `sculpt: { mouthShape: 'knowing' }` to select a family independently. Use `'classic'` for the previous
+  mouth or `mouthWidth` to adjust the width. Stored styles without the mouth mapping keep the earlier closure.
+  With `painterly: true`, the mouth rim clips the upper teeth, cavity and tongue. A short shadow sits under the
+  closed lip. Try `expression: { smile: 0.7, open: 0.45 }` for an open smile. The same paint runs in expression
+  atlas tiles. Mesh-only heads use the contour and keep their existing mouth material.
 - Modern Anime uses `sculpt: { fissureShape: 'leaf-taper' }` or `'hooded-taper'` for a flatter upper lid. The upper curve runs to a high shoulder, then turns down along a short outer wall. The lash follows the shoulder through blinks. Both lower the inner corner and extend the iris toward the nose while keeping the temple edge fixed. Use `'leaf-wall'` or `'hooded-wall'` for the prior shape or `'leaf'` and `'leaf-hooded'` for a rounded return.
   Change `face.tilt` to move the corners and `sculpt.lidCover` to change how much of the iris the upper lid hides.
 - The modern finish applies the face iris ratio on top of sculpt iris size before clipping. A turned gaze uses

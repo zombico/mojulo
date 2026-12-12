@@ -420,6 +420,26 @@ export function buildAnime(r, options = {}) {
     const center = side * 0.455 * f.spacing, co = dmath.cos(t), si = dmath.sin(t), u = center + 0.285 * f.eyeWidth * co * scale, blink = Math.max(0.015, 1 - e.blink), yy = EYE_Y + (si >= 0 ? 0.155 : 0.108) * f.eyeHeight * si * scale * blink + f.tilt * (Math.abs(u) - Math.abs(center)); return [u, yy];
   }
   function mouthUV(t, scale = 1) {
+    if (S?.mouthShape) {
+      const M = D?.mouth ?? {}, co = dmath.cos(t), si = dmath.sin(t), b = M.box ?? 0;
+      const sx = b ? Math.sign(co) * dmath.pow(Math.abs(co), 1 - 0.5 * b) : co;
+      const sy = b ? Math.sign(si) * dmath.pow(Math.abs(si), 1 - 0.7 * b) : si;
+      const up = M.up ?? e.open, down = M.down ?? e.open, smile = e.smile;
+      // Ease the resting expression out for deliberate drawings or a wide opening.
+      const rest = (1 - smile) * (1 - Math.max(up, down)) * (M.corner || M.wave || M.omega ? 0 : 1);
+      const pose = MOUTH_POSES[S.mouthShape];
+      const lift = pose.corner * rest + (pose.smile ?? 0.035) * smile + 0.035 * (M.corner ?? 0);
+      const bend = lift * co * co + rest * pose.tilt * co;
+      const detail = 0.012 * (M.omega ?? 0) * dmath.cos(2 * Math.PI * co) + 0.01 * (M.wave ?? 0) * dmath.sin(3 * Math.PI * co);
+      // The painted face can drop the jaw past the mesh lip ring. Mild
+      // unvoiced openings purse the corners. Explicit vowel widths win.
+      const purse = options.paint && !D?.mouth ? 0.56 * (1 - smile) ** 3 * Math.min(1, e.open / 0.25) * clamp((0.75 - e.open) / 0.45) : 0;
+      const u = 0.175 * (S.mouthWidth ?? 1) * (1 + 0.12 * smile) * (M.wide ?? 1) * (1 - purse) * sx;
+      const beam = options.paint ? smile * Math.min(1, down / 0.45) : 0;
+      const gap = sy > 0 ? 0.055 * up + 0.04 * purse : Math.min(0.225, 0.11 * down + 0.202 * beam) - 0.038 * purse;
+      const line = pose.weight * si * (1 + pose.ends * co * co);
+      return [u * scale, (S.stomion ?? -0.535) + (bend + detail + gap * sy + line) * scale];
+    }
     // the drawing's mouth (anime-drawings.js): the lips opened apart (`up`, `down`, the studio's `open` per lip), the
     // width (`wide`), the corners lifted or dropped (`corner`, the smile's own term), the opening squared (`box`), the
     // cat's ω (`omega`) and the flustered wave (`wave`); every term scales with `scale`, so the fan's centre stays put
@@ -1168,6 +1188,13 @@ export const JAW_LINE = Object.freeze({ seam: [[-1.02, -0.43], [-0.90, -0.30], [
  * (`fillet`). Its face is drawn with a row halfway in each gap wider than `rowGap` within `rows` (between the eyes' and
  * the mouth's openings), so the tip and its underside are rows, not one edge */
 export const PYRAMID = Object.freeze({ bridge: 0.02, tip: 0.38, lift: 0.035, curve: 1.7, root: 0.06, under: 0.11, rootWidth: 0.06, tipWidth: 0.1, nasion: 0.015, nasionUp: 0.12, nasionDown: 0.1, nasionWidth: 0.1, rootUpFlat: 0.2, rootBridge: 0.76, rows: [-0.4, -0.22], rowGap: 0.04 });
+// Corner lift, left/right bias and lip-line thickness in studio units.
+const MOUTH_POSES = {
+  petal: { smile: 0.03, corner: 0.002, tilt: 0, weight: 0.006, ends: 0.65 },
+  confident: { corner: 0.016, tilt: 0, weight: 0.0065, ends: 0.82 },
+  knowing: { corner: 0.035, tilt: 0.009, weight: 0.0055, ends: 0.8 },
+  firm: { corner: -0.011, tilt: 0, weight: 0.008, ends: 0.3 },
+};
 // Local profiles use the same rows and lateral falloff as the pyramid.
 const NOSE_MARKS = {
   button: [[-0.38, 0.01], [0.38, 0.01], [0, -0.009]],

@@ -16,6 +16,45 @@ function character(cast, animeStyle = 'modern-anime', look = null) {
 }
 
 describe('modern-anime', () => {
+  it('stores four mouth families and lets the author restore the earlier closure', () => {
+    for (const [i, look] of ['heroine', 'lead', 'rival', 'stoic'].entries()) {
+      const h = character(i % 2 ? 'male' : 'female', 'modern-anime', look);
+      const mouthShape = ['petal', 'confident', 'knowing', 'firm'][i];
+      expect(validateAnimeSculpt({ mouthShape })).toEqual([]);
+      expect(animeHeroEffective(h).sculpt.mouthShape).toBe(mouthShape);
+      expect(animeHeroEffective({ ...h, sculpt: { mouthShape: 'classic' } }).sculpt.mouthShape).toBe('classic');
+      delete h.animeStyleResolved.mouths;
+      expect(animeHeroEffective(h).sculpt.mouthShape).toBeUndefined();
+    }
+    expect(validateAnimeSculpt({ mouthShape: 'unknown' })).toHaveLength(1);
+  });
+
+  it('clips teeth and tongue to the open smile and keeps the same colours in an atlas crop', () => {
+    const h = character('female', 'modern-anime', 'heroine');
+    const mouth = expression => animeHead({ ...animeHeroEffective(h), preset: heroHeadPole(h), hair: 'none', paint: true, expression })
+      .parts.face.paint.layers.find(l => l.kind === 'mouth');
+    const shut = mouth({ smile: 1 }), beam = mouth({ open: 0.45, smile: 0.7 });
+    expect(beam.mouthShape).toBe('petal');
+    const rect = [224, 292, 64, 96];
+    const atlas = faceAtlas({ layers: [beam] }, [{ layers: [beam], rect }, { layers: [shut], rect }]);
+    const png = Buffer.from(atlas.url.split(',')[1], 'base64'), start = png.indexOf('IDAT') + 4;
+    const pixels = inflateSync(png.subarray(start, start + png.readUInt32BE(start - 8)));
+    const sample = (x, y) => {
+      const i = y * (atlas.w * 3 + 1) + 1 + x * 3;
+      return pixels.subarray(i, i + 3);
+    };
+    const trace = ([x, y]) => Array.from({ length: rect[3] }, (_, j) => sample(x + 32, y + j));
+    const open = trace(rect), closed = trace(atlas.at[1]);
+    expect(trace(atlas.at[0])).toEqual(open);
+    const tooth = ([r, g, b]) => r > 220 && g > 205 && b > 180;
+    // A dark edge mixed with skin can be brown. Only the tongue is this red.
+    const tongue = ([r, g]) => r - g > 85;
+    expect(open.some(tooth)).toBe(true);
+    expect(open.some(tongue)).toBe(true);
+    expect(closed.some(tooth)).toBe(false);
+    expect(closed.some(tongue)).toBe(false);
+  }, 30000);
+
   for (const [cast, look, profile] of [
     ['female', 'heroine', 'button'], ['male', 'lead', 'wedge'],
     ['female', 'rival', 'blade'], ['male', 'stoic', 'roman'],
