@@ -1489,6 +1489,7 @@ const MOUTH_POSES = {
   confident: { corner: 0.016, tilt: 0, weight: 0.0065, ends: 0.82 },
   knowing: { corner: 0.035, tilt: 0.009, weight: 0.0055, ends: 0.8 },
   firm: { corner: -0.011, tilt: 0, weight: 0.008, ends: 0.3 },
+  pout: { corner: -0.052, tilt: 0, weight: 0.011, ends: 0.38 },
 };
 // Local profiles use the same rows and lateral falloff as the pyramid.
 const NOSE_MARKS = {

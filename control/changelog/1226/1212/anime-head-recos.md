@@ -55,3 +55,5 @@ Added seven arrangements for fitted anime cuts. High and low ponytails, twin tai
 Fitted hats now use the anime hero's headgear slot. Choose `baseballCap`, `backwardsCap`, `beanie` or `beret`. The crown compresses the hair and lowers high ties while worn. Removing the hat restores the original arrangement.
 
 Hero laws 25 gives new anime chibi and child builds distinct face proportions, modern eyes, fitted bangs and shorter nose profiles. The `kid` look uses the younger drawing too. Older saves keep their original faces.
+
+Added four expression looks for anime heroes — `chibi-joy`, `chibi-smile`, `chibi-puff` and `chibi-pout`. The face rig now rebuilds chibi and child heads at their worn scale for both mesh and painted expressions.

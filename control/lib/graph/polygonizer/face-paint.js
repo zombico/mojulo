@@ -161,7 +161,7 @@ function paintMouth({ tris, mouthShape, articulation }, C, N, set, left, right) 
       height = Math.max(height, bottom[x] - top[x]); floor = Math.max(floor, y);
     }
   }
-  const strength = { petal: 0.08, confident: 0.62, knowing: 0.32, firm: 0.24 }[mouthShape];
+  const strength = { petal: 0.08, confident: 0.62, knowing: 0.32, firm: 0.24, pout: 0.12 }[mouthShape];
   const teeth = mix(C.sclera, C.skin, 0.14), tongue = mix(C.skin, [0.78, 0.26, 0.32], 0.72);
   const deep = mix(C.mouth, C.ink, 0.34), warm = mix(C.mouth, tongue, 0.39);
   const round = articulation === 'mouth.o' || articulation === 'mouth.u';

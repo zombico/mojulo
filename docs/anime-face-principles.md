@@ -319,3 +319,16 @@ New structured heroes with `head: 'anime'` use these defaults from hero laws 25.
 | `look: 'kid'` | Child drawing with the look's own face, hair, expression and body adjustments. A chibi build keeps its chibi drawing. |
 
 Both builds accept either pole. They share the leaf-shaped lid, button nose and petal mouth. The default cuts are textured crop and bell cut. A named cut replaces the default. Style eye treatments and explicit face, sculpt and hair edits still compose over the drawing. Earlier saves retain their original heads. The build and body rules are unchanged.
+
+### Chibi expressions
+
+Use one expression look at a time, for example `{ head: 'anime', cast: 'chibi', look: 'chibi-joy' }`. To keep a character's existing design, append the expression to its look list, as in `look: ['heroine', 'chibi-smile']`.
+
+| Look | Drawing |
+| --- | --- |
+| `chibi-joy` | Closed arcs, lifted corners and a wide open laugh |
+| `chibi-smile` | Closed arcs and a small closed smile |
+| `chibi-puff` | Full lower cheeks and pressed lips |
+| `chibi-pout` | Knitted brows and a downturned mouth |
+
+These are authored looks. The rig drives blink, smile, opening and brow as usual. Cheek volume, mouth profile and the closed-lid curve stay with the look during playback. Replace the look to release those shapes. To keep a regular blink on a smiling look, use `sculpt: { lidClosure: 'normal' }`. An explicit `expression` overrides the look's channel values.

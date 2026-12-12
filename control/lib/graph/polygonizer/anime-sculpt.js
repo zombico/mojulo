@@ -130,7 +130,7 @@ const EYE_STYLES = Object.freeze({
   longline: { height: 0.71, oval: 1.1, pupil: 0.84, light: 0.93, weight: 1.04, tail: 1.38, rim: 1.45 },
 });
 
-export const SCULPT_SHAPE_KEYS = Object.freeze({ eyeStyle: Object.freeze(['baseline', ...Object.keys(EYE_STYLES)]), fissureShape: Object.freeze(Object.keys(FISSURE_SHAPES)), browShape: BROW_SHAPES, noseShape: NOSE_SHAPES, mouthShape: Object.freeze(['classic', 'petal', 'confident', 'knowing', 'firm']), finish: Object.freeze(['classic', 'modern', 'modern-soft', 'cel', 'cel-taper']) });
+export const SCULPT_SHAPE_KEYS = Object.freeze({ lidClosure: Object.freeze(['normal', 'arc']), eyeStyle: Object.freeze(['baseline', ...Object.keys(EYE_STYLES)]), fissureShape: Object.freeze(Object.keys(FISSURE_SHAPES)), browShape: BROW_SHAPES, noseShape: NOSE_SHAPES, mouthShape: Object.freeze(['classic', 'petal', 'confident', 'knowing', 'firm', 'pout']), finish: Object.freeze(['classic', 'modern', 'modern-soft', 'cel', 'cel-taper']) });
 
 /** Error strings (empty = valid): `false` (the studio's face), `true` (the graphic base), a move, an object of words and
  * shape words, or a list of moves and objects. */
@@ -142,8 +142,8 @@ export function validateAnimeSculpt(spec, label = 'sculpt') {
     if (entry === undefined || entry === null) return;
     if (typeof entry === 'string') { if (!ANIME_SCULPT_MOVES[entry]) errs.push(`${at}: unknown sculpt move '${entry}' (have ${ANIME_SCULPT.MOVE_NAMES.join(', ')})`); return; }
     if (!entry || typeof entry !== 'object' || Array.isArray(entry)) { errs.push(`${at}: false (the studio's face), a move (${ANIME_SCULPT.MOVE_NAMES.join(', ')}), an object of words ({ ${[...ANIME_SCULPT_KEYS, ...Object.keys(SCULPT_SHAPE_KEYS)].join(', ')} }) or a list`); return; }
-    const { fissureShape, browShape, noseShape, mouthShape, eyeStyle, finish, ...rest } = entry;
-    for (const [k, v] of [['fissureShape', fissureShape], ['browShape', browShape], ['noseShape', noseShape], ['mouthShape', mouthShape], ['eyeStyle', eyeStyle], ['finish', finish]]) if (v !== undefined && v !== null && !SCULPT_SHAPE_KEYS[k].includes(v)) errs.push(`${at}.${k}: one of ${SCULPT_SHAPE_KEYS[k].join(', ')}`);
+    const { fissureShape, browShape, noseShape, mouthShape, eyeStyle, finish, lidClosure, ...rest } = entry;
+    for (const [k, v] of [['fissureShape', fissureShape], ['browShape', browShape], ['noseShape', noseShape], ['mouthShape', mouthShape], ['eyeStyle', eyeStyle], ['finish', finish], ['lidClosure', lidClosure]]) if (v !== undefined && v !== null && !SCULPT_SHAPE_KEYS[k].includes(v)) errs.push(`${at}.${k}: one of ${SCULPT_SHAPE_KEYS[k].join(', ')}`);
     errs.push(...ANIME_SCULPT.validate(rest, at));
   });
   return errs;
@@ -156,7 +156,7 @@ export function resolveAnimeSculpt(spec) {
   for (const e of list) {
     if (e === undefined || e === null || e === true) continue;
     if (typeof e === 'string') { entries.push(e); continue; }
-    const { fissureShape, browShape, noseShape, mouthShape, eyeStyle, finish, ...rest } = e; if (fissureShape) shapes.fissureShape = fissureShape; if (browShape) shapes.browShape = browShape; if (noseShape) shapes.noseShape = noseShape; if (mouthShape) shapes.mouthShape = mouthShape; if (eyeStyle) shapes.eyeStyle = eyeStyle; if (finish) shapes.finish = finish; entries.push(rest);
+    const { fissureShape, browShape, noseShape, mouthShape, eyeStyle, finish, lidClosure, ...rest } = e; if (fissureShape) shapes.fissureShape = fissureShape; if (browShape) shapes.browShape = browShape; if (noseShape) shapes.noseShape = noseShape; if (mouthShape) shapes.mouthShape = mouthShape; if (eyeStyle) shapes.eyeStyle = eyeStyle; if (finish) shapes.finish = finish; if (lidClosure) shapes.lidClosure = lidClosure; entries.push(rest);
   }
   const { from: _f, ...R } = ANIME_SCULPT.resolve(entries);
   return { ...R, ...shapes };
@@ -190,6 +190,8 @@ export function sculptBuild(pole, resolved) {
     out.lidTailTaper = 0.68;
     out.lowerRim = 0.62;
   }
+  // The band already eases into its shut shape over the final 30% of a blink.
+  if (R.lidClosure === 'arc') out.lidShut = { weight: .86, sag: -.19 };
   out.eyeLevel = r6(B.eyeLevel + h(R.eyeLevel)); out.stomion = r6(B.stomion + h(R.stomion)); out.mouthWidth = r6(B.mouthWidth * R.mouthWidth);
   if (R.mouthShape && R.mouthShape !== 'classic') {
     out.mouthShape = R.mouthShape;

@@ -36,6 +36,10 @@ export const ANIME_LOOKS = Object.freeze({
   mentor: { note: 'an older, calmer face with narrow eyes, sleek short hair; a smaller head', face: ['mature', { eyeHeight: 0.96, iris: 0.94 }], hair: ['short', 'sleek'], expression: 'neutral', tune: { head: 0.96 } },
   kid: { note: 'a child: a short face, a button nose, large eyes, messy short hair with an ahoge, beaming; a big head on a short body', face: ['youthful', 'button-nose', { eyeWidth: 1.04, iris: 1.04 }], hair: ['short', 'messy', 'ahoge'], expression: 'happy', tune: { head: 1.15, stature: 0.85 } },
   stoic: { note: 'an angular, narrow-eyed face with a strong chin, sleek short hair, deadpan', face: ['sharp', 'narrow-eyes', 'strong-chin'], hair: ['short', 'sleek'], expression: 'deadpan' },
+  'chibi-joy': { note: 'a wide laugh with crescent eyes', expression: ['happy', { open: .56 }], sculpt: { lidClosure: 'arc', mouthWidth: 1.48, lidTail: .54 } },
+  'chibi-smile': { note: 'a quiet closed-eye smile', expression: 'happy', sculpt: { lidClosure: 'arc', mouthWidth: 1.14, lidTail: .6 } },
+  'chibi-puff': { note: 'air held in the cheeks with the lips pressed together', face: { lowerCheekVolume: 1.34, cheekVolume: 1.12, jaw: 1.105 }, sculpt: { mouthShape: 'firm', mouthWidth: .57, stomion: .018 }, expression: { brow: -.45, blink: .08 } },
+  'chibi-pout': { note: 'a determined pout with knitted brows and a short downturned mouth', face: { lowerCheekVolume: 1.18 }, sculpt: { mouthShape: 'pout', mouthWidth: .79, browGap: .72, browThick: 1.22, browAngle: 9 }, expression: { brow: .97, blink: .24 } },
 });
 
 /** every look word by table (the order a word is looked up in) */

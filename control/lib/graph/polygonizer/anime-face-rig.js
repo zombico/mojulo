@@ -32,6 +32,7 @@
  */
 import { compileLayered } from './station-loft.js';
 import { animeHeadAt } from './humanoid-plan.js';
+import { lawCast } from './hero-form.js';
 import { animeHeroEffective, heroHeadPole, heroHairPole } from './anime-looks.js';
 import { ANIME_POSES, resolveAnimeExpression } from './anime-head.js';
 import { DRAWINGS } from './anime-drawings.js';
@@ -143,7 +144,9 @@ function authoredBuild(T, recipe, opts, X, C, authored, K) {
  * `animeHeadAt` takes them) and its expression channels (`authored`) — read from the record, never stored. */
 export function faceRigOptions(hero) {
   const eff = animeHeroEffective(hero);
-  const opts = { preset: hero.cast, register: hero.register, tune: eff.tune, headScale: hero.headScale, face: eff.face, sculpt: eff.sculpt, ...(hero.headPreset || heroHairPole(hero) !== heroHeadPole(hero) ? { headPreset: heroHeadPole(hero) } : {}), ...(hero.proportions ? { proportions: hero.proportions } : {}) };
+  // Rebuild at the worn scale, including the child and chibi head multipliers.
+  const worn = lawCast(hero.cast, hero.laws ?? 1, hero.proportions ?? 'anime');
+  const opts = { preset: worn.cast, register: hero.register, tune: eff.tune, headScale: hero.headScale ?? worn.headScale, face: eff.face, sculpt: eff.sculpt, ...(hero.headPreset || heroHairPole(hero) !== heroHeadPole(hero) ? { headPreset: heroHeadPole(hero) } : {}), ...(hero.proportions ? { proportions: hero.proportions } : {}) };
   return { opts, authored: resolveAnimeExpression(eff.expression) };
 }
 
