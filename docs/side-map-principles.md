@@ -464,3 +464,9 @@ Choose `relay` for the blue radio skyline or `sunrise` for clouds and a suspensi
 Where an agent has image generation, it can supply an optional painted horizon. For example, set `panorama: { theme: 'sunrise', image: 'sky/dawn.webp' }` and ship that file relative to the level HTML. Use a roughly 2:1 image with its main features inside the central two thirds. Leave out actors, platforms, foreground cables and UI. Use a relative path of simple directory and file names with a PNG, JPEG or WebP extension. The renderer keeps the procedural sky until the image loads.
 
 The camera pans slowly across the horizon, faster past the bridge cables and at full speed past the deck. The floor art follows the clipped floor spans. None of these visual layers participates in ground probes. A run without a panorama keeps its existing dressing.
+
+## Reading attacks at side-map scale
+
+The combat view runs on side maps with a pilotable buster or a moveset with strike effects. Cel pilots use a coloured edge light on the existing normals, with the face mostly excluded. Other figures keep their ink. A buster shot pushes the arm back before the torso follows. Blade cuts wind up and follow through on their normalized swing time. The final cut has a longer trail.
+
+The rig writes a fresh pose before the view adds its offsets. A dash keeps two previous poses using the existing bone geometry. A shared triangle buffer draws projectile wakes, muzzle stars, hit sparks and fragments. The simulation clock drives their ages. All of this is presentation only. Keep contact windows, damage and floor probes in the movement and combat rules.
