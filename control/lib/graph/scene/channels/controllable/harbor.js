@@ -1,6 +1,8 @@
+import { dressPort } from './port-finish.js';
+
 // Serialized into the boat channel. Work in the vessel's frame so the playable
 // deck, collisions and actors never have to be transferred between levels.
-export function buildHarbor(THREE, scene, camera, bodies, sea, boat) {
+export function buildHarbor(THREE, scene, camera, bodies, sea, boat, finish = dressPort, colliders = []) {
   const { opening, floor, cargo, seed } = sea.harbor;
   const layer = 27, gold = 0xffb354, hot = 0xffebaa, iron = 0x17202a;
   let state = seed >>> 0;
@@ -131,12 +133,12 @@ export function buildHarbor(THREE, scene, camera, bodies, sea, boat) {
     batch('Quay markings', false);
     for (const [x, s] of [[left, -1], [right, 1]]) {
       for (let y = start + 5; y < end; y += 12) {
-        pool(x + s * 5, y, floor + 0.075, 7, 9, 0, 0xff903e, 0.19);
         pool(x + s * 4, y - 0.36, floor + 8.75, 4, 0, 0.65, gold, 0.12);
       }
     }
     batch('Sodium pools', false, true);
   }
+  finish({ THREE, scene, sea, bodies, box, batch, random, layer, colliders });
   cube.dispose();
 
   for (const root of [bodies.hero, bodies.ship]) root?.traverse(o => { if (!o.userData.rlTwin) o.layers.enable(layer); });

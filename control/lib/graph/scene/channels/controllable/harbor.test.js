@@ -40,3 +40,32 @@ it('rejects unbounded travel and missing distances', () => {
   expect(() => arrival([5, 10])).toThrow(/passage/);
   expect(() => arrival([5], 2)).toThrow(/passage/);
 });
+
+it('keeps supply fittings on both sides of the cut and batches stacked cargo by footprint', () => {
+  function dock(seed, vessel = 'supply ship') {
+    const scene = new THREE.Scene(), ship = new THREE.Group();
+    const hull = new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshPhysicalMaterial());
+    ship.add(hull);
+    const crates = [1, 2].map(h => ({ min: [22, 6, 4], max: [23, 7, 4 + h] }));
+    const tick = buildHarbor(THREE, scene, new THREE.PerspectiveCamera(), { ship }, {
+      at: [11, 43], heading: Math.PI / 2, speed: 0, z: 1,
+      sea: { waterline: { beam: 15.2, aft: -35 } },
+      harbor: { seed, vessel, floor: 4, opening: [1, 2, 21, 84], cargo: [] },
+    }, { speed: 0 }, undefined, crates);
+    return { scene, hull, tick, fittings: scene.getObjectByName('Supply ship fittings') };
+  }
+  const { scene, hull, tick, fittings } = dock(3);
+  expect(scene.getObjectByName('Freight contact').geometry.attributes.position.count).toBe(24);
+  expect(fittings.position.toArray()).toEqual([11, 43, 1]);
+  const colors = f => f.geometry.attributes.color.array;
+  expect(colors(fittings)).toEqual(colors(dock(3).fittings));
+  expect(colors(fittings)).not.toEqual(colors(dock(7).fittings));
+  expect(dock(3, 'other').fittings).toBeUndefined();
+  expect(hull.material.customProgramCacheKey()).toContain('|hull');
+  const count = scene.children.length;
+  tick({ rule: arrival([42, 0], 4), _shotT: 1 });
+  expect(fittings.layers.isEnabled(27)).toBe(true);
+  tick({ rule: { type: 'follow' } });
+  expect(fittings.layers.isEnabled(0)).toBe(true);
+  expect(scene.children).toHaveLength(count);
+});

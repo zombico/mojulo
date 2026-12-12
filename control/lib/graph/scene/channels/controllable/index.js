@@ -7146,6 +7146,16 @@ function __mojBackdrop(from, look, shift) {
         U.uRlK.value[K - 1].set(2.5 + 3 * pass, 1.8 + pass, 1.5);
         U.uRlR.value[K - 1] = 16;
         U.uRlAmb.value.addScalar(0.16);
+        // Light the cast at the closest suspended fixture in the camera's bay.
+        const rect = ${JSON.stringify(shipSea.harbor.opening || null)};
+        if (rect && !C?.rule?.passage) {
+          const x = at[0] < (rect[0]+rect[2])/2 ? rect[0]-4 : rect[2]+4;
+          const first = rect[1]+5, last = Math.max(0,Math.floor((rect[3]-first)/12));
+          const y = first + 12*Math.max(0,Math.min(last,Math.round((at[1]-first)/12)));
+          U.uRlP.value[K - 2].set(x, y, ${shipSea.harbor.floor}+8.75);
+          U.uRlK.value[K - 2].set(6.5, 3.9, 1.9);
+          U.uRlR.value[K - 2] = 22;
+        }
       }` : ''}
     }
     for (const id in __bodies) {

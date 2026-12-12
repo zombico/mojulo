@@ -19,7 +19,7 @@ describe('a stealth level in a building', () => {
   it("carries the authored harbor through to the live sea only when enabled", () => {
     const building = { ...v.ground.building, harbor: true };
     const St = infiltrationStage({}, readInfiltration({ ...v, ground: { building } }));
-    expect(St.shipSea.harbor).toMatchObject({ floor: T.floor, opening: T.opening, cargo: [] });
+    expect(St.shipSea.harbor).toMatchObject({ vessel: 'supply ship', floor: T.floor, opening: T.opening, cargo: [] });
     expect(infiltrationStage({}, P).shipSea.harbor).toBeUndefined();
   });
 
