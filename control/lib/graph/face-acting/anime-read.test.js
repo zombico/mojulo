@@ -97,7 +97,7 @@ describe('a take read as drawings', () => {
   it('passes separate painted lids and brows through without adding a second squint', () => {
     const take = perform(ACTED), seen = [];
     animePerformanceTrack(take, { mouthDrawings: {}, upperDrawings: {}, weigh: F => { seen.push(F); return [0]; } });
-    const upper = ({ brows, lids, eyeL, eyeR }) => ({ brows, lids, eyeL, eyeR });
+    const upper = ({ brows, lids, gaze, eyeL, eyeR }) => ({ brows, lids, gaze, eyeL, eyeR });
     expect(seen.map(upper)).toEqual(animeRead(take, { paintedMouth: true }).frames.map(upper));
   });
   it('lowers to the four channels', () => {

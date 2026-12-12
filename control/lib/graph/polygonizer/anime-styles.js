@@ -185,7 +185,7 @@ export function resolveAnimeStyle(word) {
     rival: { browShape: 'taper', browArch: 0.005, browAngle: 4 },
     stoic: { browAngle: -14, browArch: -0.009, browLength: 1.04 },
   };
-  return { word, male: pole(S.male), female: pole(S.female), ...(noses ? { noses, brows, mouths: { heroine: 'petal', lead: 'confident', rival: 'knowing', stoic: 'firm' } } : {}) };
+  return { word, male: pole(S.male), female: pole(S.female), ...(noses ? { noses, brows, gaze: true, mouths: { heroine: 'petal', lead: 'confident', rival: 'knowing', stoic: 'firm' } } : {}) };
 }
 /** a hero's style layer for its design base (`pole`): { face, sculpt, tune, bands, word } from its stamp, or null */
 export const animeStyleOf = (hero, pole) => (hero?.animeStyle && hero.animeStyleResolved?.[pole] ? { word: hero.animeStyleResolved.word, ...hero.animeStyleResolved[pole] } : null);

@@ -142,6 +142,32 @@ export function paintFaceRig(m, mesh, paint) {
       }
     }
   }
+  // Reuse one pair of lenses per direction. The rasterizer clips all
+  // three layers to each lid's white, including the partial blink knots.
+  const gazes = {};
+  if (hero.animeStyleResolved?.gaze && Object.keys(upper).length) {
+    const lens = new Set(['iris', 'pupil', 'catch']);
+    for (const [name, D] of Object.entries(DRAWINGS)) {
+      if (D.layer !== 'gaze' || !D.words) continue;
+      const layers = animeHeadAt(opts, {}, ['face'], { ...DRAWINGS['lids.wide'].words, ...D.words }).face.paint.layers;
+      const lenses = layers.filter(l => lens.has(l.kind));
+      gazes[name] = {};
+      for (const R of regions.filter(r => r.name.startsWith('eye'))) {
+        const side = R.name.at(-1), map = gazes[name][side] = {};
+        for (const [i, st] of R.states.entries()) {
+          if (st.gaze) break;
+          if (st.key === 1) continue;
+          const target = name.replace('.', '_') + '_' + i + side;
+          map[st.target ?? 'open'] = target;
+          // Shock changes pupil size alone. Preserve the original iris
+          // boundary and glint, even on a partly closed eye.
+          const moved = D.words.pupil ? layersOf(st).map(l => l.kind === 'pupil' ? lenses.find(q => q.kind === 'pupil') ?? l : l)
+            : [...layersOf(st).filter(l => !lens.has(l.kind)), ...lenses];
+          R.states.push({ gaze: name, base: i, target, layers: moved });
+        }
+      }
+    }
+  }
   // each region's box: every one of its drawings, padded (Q units)
   for (const R of regions) {
     let b = null; for (const st of R.states) b = boxOf(trisOf(layersOf(st), R.keep), b);
@@ -190,6 +216,8 @@ export function paintFaceRig(m, mesh, paint) {
       const shutKeys = new Set(brow.states.filter(s => s.key?.[1]).map(s => s.key[0]));
       g.picks = g.picks.filter(([e, b]) => {
         const key = brow.states[b].key;
+        // Turned eyes use the acting reader's named brows or rest.
+        if (eye.states[e].gaze && key) return b === 0;
         return !key || !shutKeys.has(key[0]) || key[1] === (eye.states[e].key === 1);
       });
     }
@@ -199,19 +227,23 @@ export function paintFaceRig(m, mesh, paint) {
 
   // Append new upper targets after all existing channels; a face state's weights (0 or 1 per target)
   const used = new Set(G.flatMap((g) => g.members)), shells = live.filter((_, ri) => used.has(ri));
-  const original = shells.flatMap(R => R.states.filter(st => st.target && !(st.name && upper[st.name])).map(st => st.target));
-  const targets = [...original, ...Object.values(upper).flatMap(pair => Object.values(pair))];
+  const original = shells.flatMap(R => R.states.filter(st => st.target && !st.gaze && !(st.name && upper[st.name])).map(st => st.target));
+  const targets = [...original, ...Object.values(upper).flatMap(pair => Object.values(pair)),
+    ...shells.flatMap(r => r.states.filter(st => st.gaze).map(st => st.target))];
   const stateOf = (R, Fd) => {
     const side = R.name.at(-1);
     if (R.name.startsWith('eye')) {
       const name = Fd.lids?.[side];
-      if (!Fd[R.name] && name?.startsWith('lids.') && upper[name]) return R.states.findIndex(st => st.name === name);
-      return R.states.findIndex(st => st.key === Fd[R.name]);
+      const base = !Fd[R.name] && name?.startsWith('lids.') && upper[name]
+        ? R.states.findIndex(st => st.name === name) : R.states.findIndex(st => st.key === Fd[R.name]);
+      if (Fd[R.name] === 1 || !Object.hasOwn(gazes, Fd.gaze)) return base;
+      return R.states.findIndex(st => st.gaze === Fd.gaze && st.base === base);
     }
     if (R.name.startsWith('brow')) {
       const shut = Fd[R.name === 'browL' ? 'eyeL' : 'eyeR'] >= 1, b = r3(Fd.brow);
       const name = Fd.brows?.[side];
       if (name?.startsWith('brows.') && upper[name]) return R.states.findIndex(st => st.name === name);
+      if (!shut && Object.hasOwn(gazes, Fd.gaze)) return 0;
       const value = name === 'brows.rest' ? 0 : b;
       let best = 0, bd = Infinity; R.states.forEach((st, i) => { if (st.name) return; const d = Math.abs(st.key[0] - value) + (st.key[1] === shut ? 0 : st.key[1] ? 10 : 0.5); if (d < bd) { bd = d; best = i; } }); return best;
     }
@@ -244,6 +276,10 @@ export function paintFaceRig(m, mesh, paint) {
   }
   if (Object.keys(upper).length) {
     K.upperDrawings = meta.drawings.upper = upper;
+    if (Object.keys(gazes).length) {
+      K.gazeDrawings = meta.drawings.gaze = gazes;
+      for (const gaze of ['gaze.ahead', ...Object.keys(gazes)]) meta.words[gaze] = weigh({ ...faceState({}), gaze });
+    }
     Object.assign(meta.words, modernWords(K, weigh));
     const glare = { brows: { L: 'brows.angry', R: 'brows.angry' }, lids: { L: 'lids.angry', R: 'lids.angry' } };
     meta.words.angry = weigh({ ...faceState({}), ...glare, mouth: 'mouth.clench' });

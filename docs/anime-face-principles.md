@@ -110,4 +110,14 @@ New `modern-anime` style records store four brow profiles. Heroine and rival tap
 
 The modern painted rig appends 18 targets after the existing channels. `drawings.upper` maps each brow or lid drawing to its L and R targets. Use one per region at most. The open eye and resting brow need no named target. A blink takes priority over the lid drawing on that side. Use the rig's weights to select the matching brow at full closure.
 
-Try `suspicious` for a one-sided squint, `focused` for inner lid tension, and `vulnerable` for a raised inner brow over a drooping outer lid. The painted rig shares those poses with the mesh rig. Gaze remains fixed in the painted version. Performance tracks carry the two sides separately and preserve the mouth drawing during a blink.
+Try `suspicious` for a one-sided squint, `focused` for inner lid tension, and `vulnerable` for a raised inner brow over a drooping outer lid. The painted rig shares those poses with the mesh rig. Performance tracks carry the two sides separately and preserve the mouth drawing during a blink.
+
+### Gaze in painted performances
+
+New `modern-anime` style records include `gaze: true`. With the painted rig, use `gaze.ahead`, `gaze.left`, `gaze.right`, `gaze.up` or `gaze.down` to hold a direction. `gaze.shock` contracts both pupils. Saved style records without this flag keep the fixed gaze and smaller target set.
+
+The reader takes the stronger of yaw and pitch once the performance reaches six degrees. Both eyes turn together. The paint mask clips each iris, pupil and glint to the white of that eye. Each lid can still close independently. A shut eye always uses its original blink drawing.
+
+Use the rig's weight function to combine gaze with named brows and lids. For a turned eye, supply a named brow or leave it at rest. Numeric brow clips retain their original behavior looking ahead. `drawings.gaze` maps each gaze, side and base eye target (or `open`) to a single replacement target. Switch that target on in place of the original eye target, with STEP interpolation.
+
+Budget for close-ups. The four example rigs grow from 78 to 188 targets, including partial blinks. The largest example uses a 4096 × 4096 atlas. The regular `shonen-high` default stays unchanged.

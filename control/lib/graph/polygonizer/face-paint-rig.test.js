@@ -43,13 +43,28 @@ describe('the painted face in motion', () => {
     const upper = meta.drawings.upper;
     const active = w => targets.filter((_, i) => w[i]);
     expect(active(meta.words.suspicious)).toEqual(expect.arrayContaining([
-      upper['brows.low'].L, upper['brows.raised'].R, upper['lids.squint'].L,
+      upper['brows.low'].L, upper['brows.raised'].R,
     ]));
     const wink = faceWeights({ ...faceState({}), eyeL: 1, lids: { L: 'lids.wide', R: 'lids.sad' } }, K);
     expect(active(wink)).toEqual(expect.arrayContaining(['blinkDrawn100L', upper['lids.sad'].R]));
     expect(active(wink)).not.toContain(upper['lids.wide'].L);
     const knots = K.eyeKnots.flatMap(eyeL => [-1, 0, 1].map(brow => faceWeights({ ...faceState({ brow }), eyeL }, K)));
-    for (const w of [...Object.values(meta.words), wink, ...knots]) {
+    expect(rig.K.gazeDrawings).toBeUndefined();
+    const gaze = K.gazeDrawings;
+    expect(Object.keys(gaze)).toHaveLength(5);
+    expect(meta.words['gaze.ahead']).toEqual(meta.words.neutral);
+    for (const [name, eyes] of Object.entries(gaze)) {
+      expect(active(meta.words[name])).toEqual([eyes.L.open, eyes.R.open]);
+    }
+    const left = gaze['gaze.left'];
+    expect(active(meta.words.suspicious)).toEqual(expect.arrayContaining([
+      left.L[upper['lids.squint'].L], left.R.open, upper['brows.raised'].R,
+    ]));
+    const turn = eyeL => faceWeights({ ...faceState({}), gaze: 'gaze.left', eyeL, mouth: 'mouth.a' }, K);
+    expect(active(turn(0.5))).toEqual(expect.arrayContaining([left.L.blinkDrawn50L, left.R.open, K.mouthDrawings['mouth.a']]));
+    expect(active(turn(1))).toEqual(expect.arrayContaining(['blinkDrawn100L', left.R.open]));
+    expect(active(turn(1))).not.toContain(left.L.open);
+    for (const w of [...Object.values(meta.words), wink, ...knots, ...K.eyeKnots.map(turn)]) {
       for (const group of modern.pack.regions) {
         const visible = group.states.filter(st => st.deltas.reduce((v, [i, k]) => v + w[i] * k, +st.rest) === 1);
         expect(visible).toHaveLength(1);

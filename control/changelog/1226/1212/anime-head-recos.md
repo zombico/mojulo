@@ -5,3 +5,5 @@ The opt-in `modern-anime` cast adds tapered facial contours, high outer eyelids 
 Modern painted mouths keep the five spoken vowels, closed consonants and left or right smirks in performance tracks. Sustained open smiles begin with a closed smile. The atlas also includes a clench, a shout and a rounded gasp.
 
 New modern painted faces carry independent left and right brow and eyelid drawings through speech and acting. The four looks have distinct resting brows. Large face textures widen when the original layout exceeds 4096 pixels in height.
+
+New modern painted rigs follow the performance's gaze during speech. The eyes turn together, blink independently and contract their pupils in shock. Older style records retain the smaller fixed-gaze rig.

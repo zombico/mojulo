@@ -158,7 +158,7 @@ export function animePerformanceTrack(take, K, { sevenG = false } = {}) {
     // the blink knots. Older painted rigs still need the scalar fallback.
     const weights = sevenG ? drawingWeights(drawn, K) : faceWeights(painted
       ? { ...lowerFrame(F), mouth: drawn.mouth, mouthSide: drawn.mouthSide,
-          ...(K.upperDrawings ? { brows: F.brows, lids: F.lids, eyeL: F.eyeL, eyeR: F.eyeR } : {}) }
+          ...(K.upperDrawings ? { brows: F.brows, lids: F.lids, gaze: F.gaze, eyeL: F.eyeL, eyeR: F.eyeR } : {}) }
       : lowerFrame(F), K);
     if (w.length && weights.every((x, j) => x === w.at(-1)[j])) return;
     t.push(f === 0 ? 0 : +((f - 0.5) / fps).toFixed(6)); w.push(weights);
