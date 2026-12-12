@@ -2642,7 +2642,7 @@
                     ],
                     "face": 90,
                     "seconds": 2.4,
-                    "walk": true
+                    "walk": "paced"
                   }
                 },
                 {

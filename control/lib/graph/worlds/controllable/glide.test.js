@@ -50,3 +50,31 @@ describe('a body carried', () => {
     expect(emissionSource({ glide: true })).toContain("registerBodyOwner('glide'");
   });
 });
+
+describe('paced arrivals', () => {
+  it.each([[1.2, 'walk'], [2.7, 'jog'], [5, 'sprint']])('matches travel of %s metres in a second to %s', (x, mode) => {
+    const w = world(), e = w.byId.pod;
+    const cue = { glide: { who: 'pod', to: [x, 0], seconds: 1, face: 180, walk: 'paced' } };
+    const frag = { reactions: [] };
+    lowerCastEffect(readCastEffect('glide', cue, 'cue'), 'go', frag);
+    E.castOps(w, frag.reactions);
+    const samples = [];
+    run(w, 1, p => samples.push({ x: p.transform.pos[0], mode: p.locomotion, face: p.transform.heading }));
+    expect(samples[29].mode).toBe(mode);
+    const cruise = samples[29].x - samples[23].x;
+    expect(samples[5].x).toBeLessThan(cruise);
+    expect(x - samples[53].x).toBeLessThan(cruise);
+    expect(Math.abs(samples[53].face)).toBeGreaterThan(0);
+    expect(Math.abs(samples[53].face)).toBeLessThan(Math.PI);
+    expect(e.transform.heading).toBeCloseTo(Math.PI);
+    expect(e.transform.pos).toEqual([x, 0, 60]);
+    expect(e.gaitPhase * 2).toBeCloseTo(Math.round(e.gaitPhase * 2));
+    expect(e.moving).toBe(false);
+  });
+
+  it('requires a single mark, leaving ordinary multi-leg walks alone', () => {
+    const cue = walk => readCastEffect('glide', { glide: { who: 'pod', to: [[1, 0], [2, 0]], walk } }, 'cue');
+    expect(() => cue('paced')).toThrow(/single destination/);
+    expect(cue(true).walk).toBe(true);
+  });
+});

@@ -9,7 +9,11 @@ export async function rehearse(m) {
   for (const [name, exchange] of exchangeTakes(m)) {
     const { cast, palette, hair, outfit, headgear } = m.figures[name].hero;
     const hero = { cast, palette, hair, outfit, headgear };
-    figures[name] = await heroFigure(name, { hero, clips: { forward: 'walk' } }, { grade: 'play', exchange });
+    const { library, clips } = m.figures[name];
+    const moves = Object.fromEntries(
+      ['walk', 'idle', 'forward', 'sprint', 'strafe'].filter((k) => clips?.[k]).map((k) => [k, clips[k]]),
+    );
+    figures[name] = await heroFigure(name, { hero, library, clips: moves }, { grade: 'play', exchange });
   }
   const entities = m.entities.filter(
     (e) => figures[e.body?.figure] || ['keycard', 'field-cap', 'lift-leaf-a', 'lift-leaf-b'].includes(e.id),

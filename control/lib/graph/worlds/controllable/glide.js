@@ -9,6 +9,7 @@
  *                         starts; seconds the whole way, else speed m/s, GLIDE.speed; walk: it walks its gait instead of
  *                         being carried, at an even pace, facing along each leg, its gaitPhase on a cycle a stride: the
  *                         body's `stride`, else its rule's, else 2.4 m; its height still carried, no ground snap)
+ *   walk: 'paced'        one destination, distance-driven walk/jog/sprint with a push-off, brake and turn
  *   finish                (a skipped scene) every glide lands at its last point, facing, the arrive fact said
  *   stop                  the glide ends where it is
  *
@@ -25,6 +26,25 @@ export const GLIDE = Object.freeze({ speed: 4 });
 export function buildGlide(E) {
   const { registerBodyOwner } = E;
   const DEG = Math.PI / 180, SPEED = 4;
+  // Integrate a trapezoidal speed profile. At the midpoint we travel at cruise speed.
+  const launch = 0.14, brake = 0.24, area = 1 - (launch + brake) / 2;
+  function fraction(k) {
+    if (k < launch) return k * k / (2 * launch * area);
+    if (k > 1 - brake) return 1 - (1 - k) * (1 - k) / (2 * brake * area);
+    return (k - launch / 2) / area;
+  }
+  function turn(a, b, u) {
+    const delta = Math.atan2(Math.sin(b - a), Math.cos(b - a));
+    return a + delta * u * u * (3 - 2 * u);
+  }
+  function pace(from, to, seconds, heading) {
+    const length = Math.hypot(to[0] - from[0], to[1] - from[1]);
+    const speed = seconds > 0 ? length / (seconds * area) : 0;
+    const [mode, stride] = speed > 4.2 ? ['sprint', 3.15] : speed > 2.35 ? ['jog', 2.25] : ['walk', 1.4];
+    // Finish on a planted foot. Only adjust the stride for complete half-cycles.
+    const steps = length ? Math.max(1, Math.round(2 * length / stride)) : 0;
+    return { mode, heading, cycles: steps / 2, length };
+  }
   function step(e, dt) {
     const G = e.glide, t = e.transform;
     G.u += dt;
@@ -34,13 +54,28 @@ export function buildGlide(E) {
       G.u -= G.legs[G.i]; t.pos[0] = p[0]; t.pos[1] = p[1]; t.pos[2] = p[2];
       const last = G.i === G.points.length - 1;
       e.arrivals = (e.arrivals || 0) + 1; e.arrivedAt = G.names[G.i]; e.arrivedLast = last;
+      if (last && G.pace) {
+        e.gaitPhase = G.pace.cycles;
+        e.locomotion = 'idle';
+      }
       if (last) { e.glide = null; e.held = true; if (G.face != null) t.heading = G.face; if (Array.isArray(e.vel)) e.vel = [0, 0, 0]; e.moving = false; return; }
       G.from = p.slice(); G.i++;
     }
-    const p = G.points[G.i], f = G.from, k = Math.min(1, G.u / Math.max(1e-6, G.legs[G.i])), s = G.walk ? k : k * k * (3 - 2 * k);
+    const p = G.points[G.i], f = G.from, k = Math.min(1, G.u / Math.max(1e-6, G.legs[G.i])), s = G.pace ? fraction(k) : G.walk ? k : k * k * (3 - 2 * k);
     const was = [t.pos[0], t.pos[1]];
     for (let j = 0; j < 3; j++) t.pos[j] = f[j] + (p[j] - f[j]) * s;
     if (Array.isArray(e.vel)) e.vel = [0, 0, 0];
+    if (G.pace) {
+      const P = G.pace;
+      const course = P.length ? Math.atan2(p[1] - f[1], p[0] - f[0]) : P.heading;
+      t.heading = turn(P.heading, course, Math.min(1, k / launch));
+      if (k > 1 - brake && G.face != null) t.heading = turn(course, G.face, (k - 1 + brake) / brake);
+      e.gaitPhase = s * P.cycles;
+      // Let the idle blend start as the last step lands, before the final heading takes over.
+      e.locomotion = P.mode;
+      e.moving = P.length > 0 && k < 0.94;
+      return;
+    }
     // (walked: at an even pace, facing along the leg, its gait's phase on by the ground it covers, a cycle a stride)
     if (G.walk) {
       const d = Math.hypot(t.pos[0] - was[0], t.pos[1] - was[1]);
@@ -74,7 +109,8 @@ export function buildGlide(E) {
       const speed = Number.isFinite(o.seconds) && o.seconds > 0 ? Math.max(1e-6, sum) / o.seconds : Number.isFinite(o.speed) && o.speed > 0 ? o.speed : SPEED;
       if (e.pin) e.pin = null;
       e.route = null; e.held = false; e.pose = null;
-      e.glide = { ...(o.clip ? { clip: o.clip, phase: 0, duration: o.seconds } : {}), points, names: points.map((_, i) => (Array.isArray(o.names) && typeof o.names[i] === 'string' ? o.names[i] : String(i))), legs: lens.map((l) => sum === 0 && o.clip ? o.seconds / lens.length : l / speed), i: 0, u: 0, from, face: Number.isFinite(o.face) ? o.face * DEG : null, ...(o.walk ? { walk: true, stride: (e.body && e.body.stride > 0 ? e.body.stride : e.rule && e.rule.stride > 0 ? e.rule.stride : 2.4) } : {}) };
+      const paced = o.walk === 'paced' ? pace(from, points[0], sum / speed, e.transform.heading || 0) : null;
+      e.glide = { ...(paced ? { pace: paced } : {}), ...(o.clip ? { clip: o.clip, phase: 0, duration: o.seconds } : {}), points, names: points.map((_, i) => (Array.isArray(o.names) && typeof o.names[i] === 'string' ? o.names[i] : String(i))), legs: lens.map((l) => sum === 0 && o.clip ? o.seconds / lens.length : l / speed), i: 0, u: 0, from, face: Number.isFinite(o.face) ? o.face * DEG : null, ...(o.walk ? { walk: true, stride: (e.body && e.body.stride > 0 ? e.body.stride : e.rule && e.rule.stride > 0 ? e.rule.stride : 2.4) } : {}) };
     }
   };
   registerBodyOwner('glide', (e, input, dt) => {

@@ -140,7 +140,7 @@ export function planExchange(spec, worldSeed = 0) {
     face = (Math.atan2(b[1] - a[1], b[0] - a[0]) * 180) / Math.PI;
   act(
     ...cast.map((who, i) => ({
-      glide: { who, to: departure[i], seconds: 1.75, walk: true, face: r(i ? face + 180 : face) },
+      glide: { who, to: departure[i], seconds: i ? 1.75 : 1.43, walk: 'paced', face: r(i ? face + 180 : face) },
     })),
   );
   wait(1.82);

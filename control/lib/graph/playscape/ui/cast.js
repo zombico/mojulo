@@ -75,7 +75,7 @@ export const CAST_THEN = Object.freeze({
   walk: "{ walk: { who, to: place | [places], speed?, then?: 'stay' | 'loop' | 'back', face?, pose?, find? } } a path: straight lines, the world's walls push it out; find: true walks each leg round what stands in the way",
   form: '{ form: { who, to } } a body with forms takes another (a rigged frame: walker or tank): its own transform clip played over its beat',
   pin: '{ pin: { who, target, bone } } carry a prop on handL, handR or head until its next glide or exit',
-  glide: '{ glide: { who, to: place | [places], seconds? | speed?, face?, walk? } } a body carried along straight lines, its height with it (a point [x, y, z], a spot\'s z; [x, y] keeps the height it has: a ship come in, a pod lowered on its cables, a lift): no ground, walls or gait, each leg eased in and out, over seconds (the whole way) or at speed m/s (4); it holds at the last; arrive fires at each point; walk: true it walks its gait along the way instead, at an even pace, facing where it goes (a rigged frame\'s steps)',
+  glide: '{ glide: { who, to: place | [places], seconds? | speed?, face?, walk? } } a body carried along straight lines, its height with it (a point [x, y, z], a spot\'s z; [x, y] keeps the height it has: a ship come in, a pod lowered on its cables, a lift): no ground, walls or gait, each leg eased in and out, over seconds (the whole way) or at speed m/s (4); it holds at the last; arrive fires at each point; walk: true it walks its gait along the way instead, at an even pace, facing where it goes. Use walk: "paced" for one destination with a speed-selected walk, jog or sprint and a braking turn',
   stop: 'end a walk, or a hold at a spot',
   rise: '{ rise: who } a body lying knocked out (a level\'s `lying`, a sleeper) gets up off its back, a body to walk again',
   holster: '{ holster: who } its weapon put away: nothing in its hands (the weapon menu\'s unarmed)',
@@ -317,7 +317,10 @@ export function readCastEffect(k, t, where, ctx = {}) {
     if (o.seconds !== undefined) { if (!(Number.isFinite(o.seconds) && o.seconds >= 0.2 && o.seconds <= 120)) throw new Error(`${w}.seconds is how long the whole way takes, 0.2 to 120`); out.seconds = o.seconds; }
     if (o.speed !== undefined) { if (!(Number.isFinite(o.speed) && o.speed > 0 && o.speed <= 400)) throw new Error(`${w}.speed is metres a second (to 400)`); out.speed = o.speed; }
     if (o.face !== undefined) { if (!Number.isFinite(o.face)) throw new Error(`${w}.face is degrees`); out.face = o.face; }
-    if (o.walk !== undefined) { if (o.walk !== true) throw new Error(`${w}.walk is true: it walks its gait along the way (a body with a walk: a rigged frame's), its height carried`); out.walk = true; }
+    if (o.walk === 'paced') {
+      if (out.to.length !== 1) throw new Error(w + '.walk paced needs a single destination');
+      out.walk = 'paced';
+    } else if (o.walk !== undefined) { if (o.walk !== true) throw new Error(`${w}.walk is true for steady travel or paced for a single approach and stop`); out.walk = true; }
   }
   // (a body with forms takes another: a rigged frame folds into its tank form and back, its own clip played)
   if (k === 'form') { if (!isStr(o.to)) throw new Error(`${w}.to is the form it takes (a rigged frame's: walker or tank)`); out.to = o.to; }

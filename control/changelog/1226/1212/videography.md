@@ -22,3 +22,5 @@ Opt into order.dramaturgy to plan a sequence of decisive moments, track setups a
 
 ### Steel Serpents · Hidden Jericho
 Direct a contested handoff from one gameworld exchange beat. The native scene runner handles the card slide, paired rig takes, crossing, detached headgear, hand attachment, reveal and skip. Film Studio supplies seeded camera treatments. Steel Serpents uses the beat after terminal three, gives Krait his own cast entry, and varies the opening, terminal and aftermath coverage. Run the Jericho builder with --rehearse for a lightweight cut or --level engineering-lab --review hold-up for the room. See film-studio.md for the recipe and camera assumptions.
+
+Paced glides select walk, jog or sprint by travel speed. Steel Serpents uses these on the lab approach and separation. The rehearsal now retargets the same locomotion clips as the game.

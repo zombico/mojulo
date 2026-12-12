@@ -3216,6 +3216,7 @@ ${fires ? `  // (a hold is a clip played once and held: firing, it comes up over
   const BW = __bossWind(e, fig);
   if (BW) mode = BW.mode;
   ` : ''}${glide ? `
+  if (e.glide && e.glide.pace && mode === 'jog' && fig.clips.Jog_Fwd_Loop) mode = 'Jog_Fwd_Loop';
   const action = e.glide && e.glide.clip;
   const take = action && (action === 'rollForward' ? action : 'exchange_' + action);
   const performed = take && fig.clips[take];
