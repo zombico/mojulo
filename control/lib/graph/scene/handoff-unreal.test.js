@@ -371,6 +371,13 @@ describe('the handoff as an Unreal project', () => {
     await expect(resolveHandoff(sk, { leaves: 0 })).rejects.toThrow(/leaves/);
   }, 240_000);
 
+  it('a trail\'s colour is the same at every hour: the hour\'s light is the engine\'s to cast, not the ground\'s to wear', async () => {
+    const at = async (hour) => (await resolveHandoff({ ref: 'sk_forest', title: 'forest', manifest: { kind: 'geocube', cube: 'valley-morning', show: 'path', seed: 1, biocube: 'forest', ...(hour === null ? {} : { hour }) } })).payload.form.land.layers;
+    const own = await at(null), night = await at(23);
+    expect(night.pathBase).toEqual(own.pathBase);
+    expect(night.clayBase).toEqual(own.clayBase);
+  }, 240_000);
+
   it('clouds: false leaves the painted clouds out, and the ledger says so: an engine draws its own sky', async () => {
     const h = await resolveHandoff(MEADOW, { clouds: false }), M = glbJson(h.exported.bytes).materials;
     expect(M.some((m) => /:cumulus-/.test(m.name))).toBe(false);

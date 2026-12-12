@@ -75,8 +75,12 @@
   own night colour; it lights the atmosphere, so the sky is a dim blue and the sky light's capture of it opens the
   shadows; the exposure is held (left to itself Unreal lifts a moonlit level to a day's) and a grade takes a little
   colour out and leans blue. Two things found on the way: a held exposure of 0 is a white frame, and a darker night
-  (the first try) hid the level. Seen in stills of the bare island at 23; the trail's bands show purple there, not
-  looked into. Dawn, noon and dusk stay on Unreal's own exposure.
+  (the first try) hid the level. Seen in stills of the bare island and a forest path at 23. Dawn, noon and dusk stay
+  on Unreal's own exposure.
+- **A trail's colour is the same at every hour** (the engine handoff). The trail's powder is turned toward the light's
+  hue, and the form render turned it toward the hour's: at night a pink powder, purple under an engine's blue moon.
+  A handoff's land is read `relit`: the powder turned toward the cube's own light, the hour's left to the engine. The
+  page's read is as it was.
 - **One tree a root.** A forest's far trees are stamped copies of the painted tree (the payload's `repeats`); the
   handoff hid the painted trees' faces and kept their stamps, so a level stood the painted tree and the form render's
   on one root. The stamps of a hidden group leave with it.
