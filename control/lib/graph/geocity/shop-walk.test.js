@@ -61,6 +61,7 @@ describe('a walk past the native shop bays', () => {
     const m = { kind: 'geocube', cube: 'valley-morning', show: 'geocity', seed: 2, hour: 'noon', flow: false, geocity };
     const before = assembleGeocityScene(m), after = assembleGeocityScene({ ...m, geocity: { ...geocity, shopWalk: focus } });
     expect(before.geocity.shopWalk).toBeUndefined();
+    expect(after.geocity.shopWalk.buildings).toBeUndefined();
     for (const key of ['route', 'colliders', 'walk', 'cameras']) expect(after[key]).toEqual(before[key]);
     const floors = after.faces.filter(f => f.group === 'geocity:paving');
     const { bays } = after.geocity.shopWalk;
@@ -76,5 +77,16 @@ describe('a walk past the native shop bays', () => {
       expect(after.repeats.some(r => r.group === 'geocity:front-shop-frame' &&
         r.transforms.some(t => t.pos.every((v, i) => v === at[i])))).toBe(true);
     }
+    const enabled = assembleGeocityScene({ ...m, geocity: { ...geocity, shopWalk: { ...focus, families: true } } });
+    for (const key of ['route', 'colliders', 'walk', 'cameras']) expect(enabled[key]).toEqual(after[key]);
+    const { buildings, ...retail } = enabled.geocity.shopWalk;
+    expect(retail).toEqual(after.geocity.shopWalk);
+    expect(new Set(buildings.map(b => b.family))).toEqual(new Set(['shop-flats', 'walk-up', 'corner']));
+    const fronts = buildings.flatMap(b => b.fronts);
+    expect(fronts.flatMap(f => f.bays).sort()).toEqual(bays.map(b => b.id).sort());
+    for (const f of fronts) for (const id of f.bays) expect(f.at[2]).toBe(bays.find(b => b.id === id).door[2]);
+    const parts = enabled.repeats.filter(r => r.group.startsWith('geocity:streetwall-'));
+    expect(parts).toHaveLength(fronts.length);
+    expect(parts.reduce((n, r) => n + r.template.length, 0)).toBeLessThan(5000);
   }, 90000);
 });

@@ -10,7 +10,10 @@ import { litFactor, scaleHex } from '../polygonizer/vexar.js';
 export function readShopWalk(v) {
   if (v === undefined || v === false) return null;
   if (!v || typeof v !== 'object' || Array.isArray(v)) throw new Error('geocity.shopWalk needs { path, radius?, limit? }');
-  for (const k of Object.keys(v)) if (!['path', 'radius', 'limit', 'destination'].includes(k)) throw new Error('unknown geocity.shopWalk.' + k);
+  for (const k of Object.keys(v)) if (!['path', 'radius', 'limit', 'destination', 'families', 'familySeed'].includes(k)) throw new Error('unknown geocity.shopWalk.' + k);
+  if (v.families !== undefined && typeof v.families !== 'boolean') throw new Error('geocity.shopWalk.families is boolean');
+  if (v.familySeed !== undefined && (!v.families || !Number.isSafeInteger(v.familySeed)))
+    throw new Error('geocity.shopWalk.familySeed needs a safe integer and families: true');
   const { path, radius = 16, limit = 24, destination } = v;
   if (!Array.isArray(path) || path.length < 2 || path.length > 32 || !Array.from(path).every(p => Array.isArray(p) &&
     p.length === 2 && Number.isFinite(p[0]) && Number.isFinite(p[1]))) throw new Error('geocity.shopWalk.path is 2–32 [x,y] points in metres');
@@ -19,7 +22,8 @@ export function readShopWalk(v) {
   if (!(Number.isInteger(limit) && limit > 0 && limit <= 32)) throw new Error('geocity.shopWalk.limit is 1–32 bays');
   if (destination !== undefined && !(Array.isArray(destination) && destination.length === 2 &&
     Number.isFinite(destination[0]) && Number.isFinite(destination[1]))) throw new Error('geocity.shopWalk.destination is [x,y] in metres');
-  return { path: path.map(p => p.slice()), radius, limit, ...(destination ? { destination: destination.slice() } : {}) };
+  return { path: path.map(p => p.slice()), radius, limit, ...(v.families ? { families: true } : {}),
+    ...(v.familySeed !== undefined ? { familySeed: v.familySeed } : {}), ...(destination ? { destination: destination.slice() } : {}) };
 }
 
 // Nearest point on the *street* side of the wall. A path behind a block does not spend
@@ -42,17 +46,17 @@ const LABELS = { apparel: 'THREAD', diner: 'DINER', bookstore: 'BOOKS', homeware
 // floors may have sunk. Keep references only to the nearest K; never advance the wall RNG.
 export function collectShops(spec, seed, entered, cards) {
   const candidates = [], stores = new Map(entered.map(e => [e.id, e]));
-  function observe(block, facing, wall, i, width, pieces) {
+  function observe(block, facing, wall, i, width, pieces, lot) {
     const frame = pieces.find(p => /^shop(open)?-frame:/.test(p.key));
     const d = reach(spec.path, frame.pos, FACINGS[facing]);
     if (!(d <= spec.radius) || (candidates.length === spec.limit && candidates.at(-1).d <= d)) return;
-    candidates.push({ block, facing, wall, i, width, pieces, frame, d });
+    candidates.push({ block, facing, wall, i, width, pieces, frame, d, lot });
     candidates.sort((a, b) => a.d - b.d);
     if (candidates.length > spec.limit) candidates.pop();
   }
   function finish(pavingAt) {
     const detail = [], bays = [];
-    for (const { block, facing, wall, i, width, pieces, frame, d } of candidates) {
+    for (const { block, facing, wall, i, width, pieces, frame, d, lot } of candidates) {
       const at = frame.pos, [nx, ny] = FACINGS[facing], N = [nx, ny, 0], has = key => pieces.some(p => p.key.startsWith(key));
       const enterable = has('shopopen-'), closed = has('shutter-'), awning = has('awning-');
       // Reuse the exact ID and lease the scene hands to jobs, or the actual store behind a walk-in.
@@ -83,7 +87,7 @@ export function collectShops(spec, seed, entered, cards) {
       const interior = pieces.find(p => p.key.startsWith('interior-lit:'));
       if (interior) interior.tint.splice(0, 3, ...TINT('#eec182'));
       bays.push(bay);
-      detail.push({ bay, scale: frame.scale, paint, lit: has('interior-'), facing });
+      detail.push({ bay, scale: frame.scale, paint, lit: has('interior-'), facing, ...(spec.families && lot && !enterable ? { lot, wall, i } : {}) });
     }
     return { bays, detail };
   }
