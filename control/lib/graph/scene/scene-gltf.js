@@ -871,7 +871,8 @@ class GlbBuilder {
     const ntex = relief ? this.imageFromDataUrl(fig.normalTex.url) : null;
     // THE CLOTH (epidermis/cloth-relief.js, the pack's `ormTex`, realistic laws 13): the relief's ORM on the same UVs, its
     // skin texels SKIN_ROUGH, the material's roughness the export's over it. Absent ⇒ byte-identical.
-    const otex = relief && fig.ormTex ? this.imageFromDataUrl(fig.ormTex.url) : null;
+    // A standalone skin roughness map uses the paint UVs without a tangent frame.
+    const otex = (relief || (this.lit && tex !== null && fig.ormTex?.skin)) && fig.ormTex ? this.imageFromDataUrl(fig.ormTex.url) : null;
     // THE PARALLAX (the pack's `depthTex`): glTF has no height channel, so the depth map rides as a texture the material's
     // extras name (`mojulo.relief`: its index, its depth in m, the UVs a metre spans), for Unreal's master and the hero-live
     // viewer to march. Absent ⇒ byte-identical.

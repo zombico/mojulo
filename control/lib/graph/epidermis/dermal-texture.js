@@ -155,6 +155,30 @@ export function dermalPages(layout, D) {
   return { N, NH, albedo, rough, trans, hair, fuzz, detail, classes, classIndex, hairLin: hairMeanOf(D), ...(fold ? { fold } : {}) };
 }
 
+// Laws 49. Resolve the vermilion at texture resolution, finer than the
+// dermis grid. Chart distances are millimetres on the resting face.
+export function lipFinishAt(A, D) {
+  const M = A.marks.points, { X, Y } = headXY(A);
+  const corner = X < 0 ? M.chL : M.chR;
+  const u = Math.abs(X) / Math.max(1, Math.abs(corner.X));
+  if (u >= 1.08 || Math.abs(Y - M.sto.Y) > 18) return null;
+  const taper = Math.max(0, 1 - u * u);
+  const seam = M.sto.Y + (corner.Y - M.sto.Y) * u * u + 0.45 * taper;
+  const dy = Y - seam, upper = smooth(-0.8, 0.8, dy);
+  const bow = Math.exp(-(((u - 0.31) / 0.22) ** 2));
+  const top = Math.max(1, M.ls.Y - M.sto.Y + 0.4 + 1.35 * bow) * taper;
+  const bottom = Math.max(1, M.sto.Y - M.li.Y + 2.6) * taper;
+  const edge = Math.min(top - dy, bottom + dy);
+  const mask = smooth(-1.25, 1.45, edge) * (1 - smooth(0.86, 1.08, u));
+  if (!mask) return null;
+  const fold = 1 - smooth(0, 1.2, Math.abs(dy));
+  const grain = vnoise((X + 0.12 * dy * Math.sign(X)) / 1.15, Y / 4, D.seed + 49) - 0.5;
+  const stick = D.lipstick;
+  const strength = stick ? 1 - (stick.amount ?? 0.85) : 1;
+  const shade = 1 - 0.15 * fold - 0.078 * upper + 0.10 * grain;
+  return { mask, tint: strength * mask * (0.7 + 0.3 * (D.flush ?? 1)), shade, sheen: mask * (0.045 * upper - 0.048 * (1 - upper) + 0.028 * grain) * strength };
+}
+
 /**
  * Paint one rectangle `r` of the pages: the map at a stride (`grid(i, j)` the address of the stride's node i, j), its
  * masks being smooth, bilinear between; the fine detail per texel (`texel(px, py)` the texel's own address). `flowSign`
@@ -239,6 +263,11 @@ export function paintIsland(P, r, D, mpt, { grid: gridAt, texel, scalp = true, s
     const bw = brows && A.marks ? browAt(brows, headXY(A).X, headXY(A).Y, mpt) : null;
     if (bw) { col = mixc(col, hairLin, bw.root); col = mixc(col, hairLin.map((x) => x * BROW_TONE), bw.cover); if (bw.line > 0) col = mixc(col, hairLin.map((x) => x * LASH_TONE), bw.line); }
     if (bw?.wet) col = mixc(col, [1, 0.84, 0.77], 0.36 * bw.wet);
+    const lip = A.marks?.lipFinish ? lipFinishAt(A, D) : null;
+    if (lip) {
+      const pigment = [1.015, 0.805, 0.875];
+      col = col.map((v, k) => v * (1 + lip.tint * (pigment[k] - 1)) * (1 + lip.mask * (lip.shade - 1)));
+    }
     // the creator's sliders, per texel: the face's lines darken it, the dirt's blotches stain it, war paint over all
     const det = A.marks && (D.lines > 0 || D.paint) ? dermalDetail(A, D) : null;
     // (a fold in the skin's own shadow, warmer and redder than grey: the broad smooth shade first, then the thin core
@@ -252,7 +281,7 @@ export function paintIsland(P, r, D, mpt, { grid: gridAt, texel, scalp = true, s
     const o = (r.y + py) * N + r.x + px;
     for (let k = 0; k < 3; k++) albedo[o * 4 + k] = byte(toSrgb(col[k]));
     if (P.fold && det?.slope) { const e = (g) => Math.round(128 + 127 * Math.max(-1, Math.min(1, g / FOLD_SLOPE))); P.fold[o * 4] = e(det.slope[0]); P.fold[o * 4 + 1] = e(det.slope[1]); P.fold[o * 4 + 2] = byte(det.crease); }
-    rough[o] = byte(lerp((s) => s.roughness));
+    rough[o] = byte(lerp((s) => s.roughness) + (lip?.sheen ?? 0));
     trans[o] = byte(lerp((s) => s.translucency));
     fuzz[o] = byte(lerp((s) => s.fuzz));
     // (`softHair`: a terminal tract's density blended across its edge, not cut where the nearest sample turns vellus)

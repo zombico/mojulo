@@ -28,7 +28,7 @@ import { browStrokes } from './dermal-brow.js';
 import { encodePngRgba } from '../landscape/surface-textures.js';
 import { strandPage, strandCellUV, lashPage, lashCellUV, LASH_CELL0, LASH_PAGE, lockPage, lockCellUV, LOCK_CELL0, LOCK_PAGE } from './hair-strands.js';
 import { clothPage, clothAlbedo, CLOTH_PAGE } from './cloth-relief.js';
-import { RELIEF_SIZE, reliefRung } from './dermal-relief.js';
+import { RELIEF_SIZE, reliefRung, skinRoughness } from './dermal-relief.js';
 
 // the strand strip's size on the atlas (no wider than the atlas)
 const STRAND_ATLAS = Object.freeze({ w: 1024, h: 256 });
@@ -274,11 +274,13 @@ function headSkin(mesh, recipe, D, page) {
   const shut = one && recipe.headFit.seat === 2 ? lidsShut(recipe) : null;
   const moved = shut ? src.map((v, i) => { const q = shut[pointOf(mesh, v)]; if (!q) return vertices[i]; const s = stand(q); return [s.x * STAND_M, s.y * STAND_M, s.z * STAND_M]; }) : null;
   const chart = headChartOf(H, { vertices, faces, normals }, (vi) => skin[vi], undefined, { shownAt: (vi) => shown[vi], ...(earPart ? { earAt: (vi) => earPart[vi] } : {}), ...(moved ? { moved } : {}) });
+  const skinFinish = recipe.faceHairPaint?.skinFinish;
+  if (skinFinish) chart.parts.head.marks = { ...chart.parts.head.marks, skinFinish: true, lipFinish: !!recipe.faceHairPaint.lipFinish };
   const fiOf = [...local.keys()], skinFace = faces.map((t, l) => t.every((vi) => skin[vi]) && (!one || mesh.groups[fiOf[l]] === 'Skin'));
   // (the brows PAINTED where the recipe says, `faceHairPaint`: the groom's hairs as strokes on the head it charts, dermal-brow.js)
   const eyes = one && recipe.headFit.eyePaint;
   const brows = recipe.faceHairPaint || eyes ? browStrokes(H, recipe.faceHairPaint?.epidermis ?? { hair: { brows: false } }, { lashLine: !!recipe.faceHairPaint?.lashLine, tears: eyes }) : null;
-  const layout = layoutDermis(chart, { page }), maps = paintDermis(chart, D, layout, { ...(recipe.hairClip ? { clip: recipe.hairClip, ...(recipe.hairClip.seams === 'joined' ? { joined: true } : {}) } : {}), ...(brows ? { brows } : {}), ...(recipe.faceHairPaint?.beard ? { beardStreaks: true } : {}), ...(recipe.faceHairPaint?.scalp ? { scalpStreaks: true, aoFloor: AO_FLOOR } : {}) });
+  const layout = layoutDermis(chart, { page }), maps = paintDermis(chart, D, layout, { ...(recipe.hairClip ? { clip: recipe.hairClip, ...(recipe.hairClip.seams === 'joined' ? { joined: true } : {}) } : {}), ...(brows ? { brows } : {}), ...(recipe.faceHairPaint?.beard ? { beardStreaks: true } : {}), ...(recipe.faceHairPaint?.scalp ? { scalpStreaks: true, aoFloor: skinFinish ? 0.67 : AO_FLOOR } : {}) });
   return { chart, layout, maps, local, skinFace, ...(eyes ? { eyeFrame: { H, stand } } : {}) };
 }
 
@@ -377,7 +379,9 @@ export function heroSkinPaint(mesh, recipe, opts = {}) {
     let h = lights.get(fill); if (!h) lights.set(fill, h = toHex(hex3(fill).map((c, i) => toSrgb(Math.min(1, lin(c) / Math.max(1e-6, base[i])))))); return h; };
   // (`faceUV(fi)` a skin face's three corners on the atlas, null off it; `onHead(fi)` a face on the head's page; `pages` the
   // atlas's layout: what the normal bake reads, epidermis/dermal-relief.js)
-  return { key: 'heroSkin', url, painted: (fi) => { if (fis.has(fi)) { face = fi; return true; } return false; }, uvAt, light,
+  const finish = Hd && recipe.faceHairPaint?.skinFinish
+    ? skinRoughness(Hd.roughness, { W, TH, HW, HH, BH }) : null;
+  return { key: 'heroSkin', ...(finish ? { skinRoughness: finish } : {}), url, painted: (fi) => { if (fis.has(fi)) { face = fi; return true; } return false; }, uvAt, light,
     atlas: { url, w: W, h: TH }, baseUV: (t) => t, white, regionOf: new Map(), regions: [], hidden: [0, 0, 0], targets: 0,
     faceUV: (fi) => fis.get(fi) ?? null, onHead: (fi) => onHeadPage.has(fi), pages: { W, H: TH, body: [BW, BH], head: [HW, HH], ...(cloth ? { cloth: [W, CH] } : {}) },
     // (`clothUV(fi)` a cloth face's three corners on the cloth page, null off it; `cloth` the page for the relief to bake:

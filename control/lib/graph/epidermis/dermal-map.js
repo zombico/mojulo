@@ -503,6 +503,20 @@ export function dermisAt(A, D, { detail = true } = {}) {
   c = mixc(c, mixc(PALM, mulc(base0, [1.25, 1.1, 1.05]), 0.35), GLABROUS(R) * (0.15 + 0.65 * mel));
   // the extensor skin darker on a deeper skin (its folds)
   c = tint(c, [0.82, 0.8, 0.8], Math.max(w('knee'), w('elbow'), w('knuckles') * 0.8) * (0.15 + 0.6 * mel) * Z);
+  // Laws 48. Pigment follows the tuned landmarks in the unwrapped head chart.
+  // Keep the variation relative to the swatch and fade it before the neck seam.
+  const finish = A.part === 'head' && A.marks?.skinFinish;
+  if (finish) {
+    const { X, Y } = headXY(A), M = A.marks.points, side = X < 0 ? 'L' : 'R';
+    const temple = M['fz' + side], jaw = M['go' + side], malar = M['malar' + side];
+    const spot = (p, dx, dy, rx, ry) => Math.exp(-(((Math.abs(X) - Math.abs(p.X) - dx) / rx) ** 2 + ((Y - p.Y - dy) / ry) ** 2));
+    const cheek = Math.max(w('cheek'), spot(malar, 0, -4, 26, 17) * w('face'));
+    const warm = Math.max(cheek, w('nose') * 0.72, w('ear') * 0.8, w('eyelid') * 0.68);
+    const cool = Math.max(w('underEye'), w('face') * Math.max(spot(temple, 15, -3, 24, 20), spot(jaw, -20, 11, 42, 23)));
+    const mottling = ringNoise(A, 8, seed + 73) + ringNoise(A, 21, seed + 79) - 1;
+    c = tint(c, [1.035, 0.91, 0.954], warm * D.flush * Z * (1 - 0.45 * mel) * (1 + (0.52 + 0.30 * D.age) * mottling));
+    c = tint(c, [0.927, 0.954, 1.045], cool * Z * (1 - 0.35 * mel));
+  }
   if (w('lip')) c = mixc(c, mulc(base0, [0.8 - 0.1 * mel, 0.48 + 0.05 * mel, 0.5 + 0.05 * mel]), w('lip') * 0.75);
   const stick = D.lipstick === undefined ? null : typeof D.lipstick === 'string' ? { colour: D.lipstick } : D.lipstick;
   if (stick && w('lip')) c = mixc(c, hexLin(stick.colour), w('lip') * (stick.amount ?? 0.85));
@@ -524,6 +538,10 @@ export function dermisAt(A, D, { detail = true } = {}) {
   rough -= tzone * 0.18 * D.oil;
   rough = mix1(rough, 0.34, w('lip')); if (stick && w('lip')) rough = mix1(rough, 0.34 - 0.24 * (stick.gloss ?? 0.3), w('lip')); rough = mix1(rough, 0.22, w('nail'));
   rough = mix1(rough, 0.66, Math.max(GLABROUS(R), w('elbow') * 0.8, w('knee') * 0.8, w('heel')));
+  if (finish) {
+    const coverage = Math.max(w('face'), w('ear')) * (1 - w('scalp'));
+    rough = mix1(0.85, rough + 0.085 + 0.055 * w('cheek') - 0.10 * D.oil * tzone, coverage);
+  }
   // ── thinness (the subsurface's reach) ──
   let tr = A.part === 'trunk' || A.part === 'pelvis' ? 0.1 : 0.15;
   tr = Math.max(tr, w('ear') * 0.9, w('nose') * 0.45, w('lip') * 0.55, w('eyelid') * 0.6, w('cheek') * 0.28, A.part === 'finger' ? 0.45 + 0.25 * w('fingertip') : 0, A.part === 'toe' ? 0.4 : 0, A.part === 'hand' ? 0.25 : 0, A.part === 'neck' ? 0.2 : 0);

@@ -1070,7 +1070,8 @@ export function packLayeredRig(mesh, skin, R, { marks = null, clips = {}, acts =
     ...(paint ? { paintTex: { ...paint.atlas, white: paint.white, ...(paint.alphaMask ? { alphaMask: true } : {}), ...(paint.alphaBox ? { alphaBox: paint.alphaBox } : {}) } } : {}),
     ...(corr ? { correctives: corr.meta } : {}),
     ...(carryT && !carryC && relief.atlas ? { normalTex: relief.atlas } : {}),
-    ...(carryT && !carryC && relief.orm ? { ormTex: relief.orm } : {}),
+    ...(carryT && !carryC && relief.orm ? { ormTex: relief.orm }
+      : carryN && !carryC && paint?.skinRoughness ? { ormTex: paint.skinRoughness.texture() } : {}),
     ...(carryT && !carryC && relief.depth ? { depthTex: relief.depth } : {}),
     ...(carryC ? { coverTex: { ...cover.maps } } : {}),
   };

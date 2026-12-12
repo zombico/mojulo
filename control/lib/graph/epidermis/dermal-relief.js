@@ -101,6 +101,7 @@ export function heroRelief(mesh, recipe, paint, normals, { size = null, dilate =
     for (let y = 0; y < page.H && row + y < height; y++) bake.rgb.set(maps.normal.subarray(y * page.W * 3, (y * page.W + cw) * 3), ((row + y) * width) * 3);
     const o = new Uint8Array(width * height * 3);
     for (let q = 0; q < width * height; q++) { o[q * 3] = 255; o[q * 3 + 1] = Math.round(SKIN_ROUGH * 255); o[q * 3 + 2] = 0; }
+    paint.skinRoughness?.write(o, width, height);
     for (let y = 0; y < page.H && row + y < height; y++) o.set(maps.orm.subarray(y * page.W * 3, (y * page.W + cw) * 3), ((row + y) * width) * 3);
     const op = encodePng(Buffer.from(o.buffer, o.byteOffset, o.byteLength), width, height);
     orm = { url: `data:image/png;base64,${op.toString('base64')}`, w: width, h: height };
@@ -134,4 +135,29 @@ export function heroRelief(mesh, recipe, paint, normals, { size = null, dilate =
     // (the bake and its light mesh, for a gate to read the map against the mesh: never packed)
     map: bake, light: { V, F, N, uv }, fields,
   };
+}
+
+
+// The head occupies the rows below the body. Reuse the cloth ORM when present.
+// Without cloth, a small RGB page suffices for these slowly varying zones.
+export function skinRoughness(rough, { W, TH, HW, HH, BH }) {
+  function write(rgb, w, h) {
+    for (let y = Math.floor(BH * h / TH); y < h; y++) {
+      const row = Math.floor((y + 0.5) * TH / h) - BH;
+      if (row < 0) continue;
+      if (row >= HH) break;
+      for (let x = 0; x < w; x++) {
+        const col = Math.floor((x + 0.5) * W / w);
+        if (col >= HW) break;
+        rgb[(y * w + x) * 3 + 1] = rough[row * HW + col];
+      }
+    }
+  }
+  function texture() {
+    const w = Math.min(W, 256), h = Math.round(TH * w / W), rgb = Buffer.alloc(w * h * 3);
+    for (let i = 0; i < rgb.length; i += 3) { rgb[i] = 255; rgb[i + 1] = Math.round(SKIN_ROUGH * 255); }
+    write(rgb, w, h);
+    return { url: 'data:image/png;base64,' + encodePng(rgb, w, h).toString('base64'), w, h, skin: true };
+  }
+  return { write, texture };
 }
