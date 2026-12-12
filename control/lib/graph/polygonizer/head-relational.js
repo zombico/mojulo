@@ -496,6 +496,14 @@ export const DENTITION = Object.freeze({
  */
 export function coreVajras(P, rel = RELATIONS) {
   const R = { ...RELATIONS, ...rel };
+  // Laws 37. Ease only the full end of the cheek distribution, with
+  // unit slope at entry, as for wide mouth rolls. Keep lean faces intact.
+  if (R.maleJowl === 2 && R.cheeks > 0) {
+    const excess = R.cheeks;
+    const fullness = excess / (0.12 + excess);
+    R.cheeks *= 1 - 0.9 * fullness;
+    R.midfaceFlat = Math.max(R.midfaceFlat || 0, 0.72 * fullness);
+  }
   const mid = (a, b, t = 0.5) => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, z: a.z + (b.z - a.z) * t });
   const at = (p, d) => ({ x: p.x + (d.x || 0), y: p.y + (d.y || 0), z: p.z + (d.z || 0) });
   const inX = (p, r) => ({ ...p, x: p.x - Math.sign(p.x) * r });
@@ -647,7 +655,9 @@ export function coreVajras(P, rel = RELATIONS) {
     const endUp = at(md, { x: -Math.sign(ch.x) * 0.005, y: -0.025, z: 0.016 }), endLo = at(md, { x: -Math.sign(ch.x) * 0.005, y: -0.025, z: -0.016 });
     V.push({ name: `cheekUp${s}`, a: anchor, c: at(bulge, { z: 0.01 }), b: endUp, r: [0.04 * bk, 0.055 * bk, 0.024], group: 'soft', muscle: true, balloon: true, drive: [J, [`bulge${s}`], corner] });
     // (`lowerCheek`: the lower arm's middle bowed out and down, and fuller, so the outline under the cheekbone rounds)
-    const lc = R.lowerCheek, lk = bk * (1 + 0.25 * lc);
+    // Laws 36. Ease the lower cheek away from the mandibular edge without
+    // changing the ramus or masseter. Keep the extra descent from age dials.
+    const lc = R.lowerCheek - (R.maleJowl ? Math.min(0.19, Math.max(0, R.lowerCheek) * 0.42) : 0), lk = bk * (1 + 0.25 * lc);
     V.push({ name: `cheekLo${s}`, a: at(anchor, { z: -0.02 }), c: at(bulge, { x: Math.sign(ch.x) * 0.02 * lc, z: -0.035 - 0.025 * lc, y: -0.01 }), b: endLo, r: [0.04 * bk, 0.055 * lk, 0.024], group: 'soft', muscle: true, balloon: true, drive: [J, [`bulge${s}`], [`loMid${s}`]] });
     // the BELLY: the arms bend up through the bulge, so the triangle between the anchor, the bulge and the corner
     // would be empty — a third vajra through its centre fills it, and the balloon is solid
@@ -681,7 +691,9 @@ export function coreVajras(P, rel = RELATIONS) {
     // jowl (`jowl`, its radius) and runs `foldReach` below the corner
     // (its middle thinner and set back under the `midfaceFlat` relation, MIDFACE_FLAT: 0 or absent, as it was)
     const mf = R.midfaceFlat ? MIDFACE_FLAT : null, k_ = R.midfaceFlat || 0;
-    soft(`fold${s}`, at(P[`al${s}`], { x: Math.sign(ch.x) * 0.03, y: -0.095, z: -0.006 }), { x: ch.x + Math.sign(ch.x) * 0.04, y: mf ? ch.y - 0.03 - mf.foldBack * k_ : ch.y - 0.03, z: ch.z + 0.006 }, { x: ch.x + Math.sign(ch.x) * 0.012, y: ch.y - 0.03, z: ch.z - R.foldReach }, [0.006, mf ? 0.012 + (mf.foldR - 0.012) * k_ : 0.012, R.jowl], [null, [`zyg${s}`], J]);
+    const reach = R.maleJowl ? R.foldReach - Math.min(0.013, R.foldReach * 0.27) : R.foldReach;
+    const roll = R.maleJowl ? R.jowl - Math.min(0.004, R.jowl * 0.35) : R.jowl;
+    soft(`fold${s}`, at(P[`al${s}`], { x: Math.sign(ch.x) * 0.03, y: -0.095, z: -0.006 }), { x: ch.x + Math.sign(ch.x) * 0.04, y: mf ? ch.y - 0.03 - mf.foldBack * k_ : ch.y - 0.03, z: ch.z + 0.006 }, { x: ch.x + Math.sign(ch.x) * 0.012, y: ch.y - 0.03, z: ch.z - reach }, [0.006, mf ? 0.012 + (mf.foldR - 0.012) * k_ : 0.012, roll], [null, [`zyg${s}`], J]);
     // THE NASOLABIAL PAD — the cheek's fat beside the fold, from beside the wing's base down to beside the mouth's corner:
     // the cheek's side of the fold comes forward to meet the lip there, so the fold is a soft valley between two masses
     // (with nothing there the triangle between the wing, the balloon's arm and the corner fell ~13 mm behind the lip's
@@ -794,17 +806,20 @@ export function coreVajras(P, rel = RELATIONS) {
   // soft triangle beside the tip. Mirrored, with the columella between them; the space between a lobule and the
   // columella, roofed by the tip and the walls, is the nostril's opening seen from below. (The root sits just inside
   // the alare, so the lobule alone is the wing's widest: as wide, it stood a second bump behind the lobule.)
+  // Laws 38. Wide alar spans need enough cartilage to carry the wall
+  // even when the independent noseSize roll makes the tip small.
+  const wing = R.maleNose ? Math.min(1.3 * k, Math.max(k, Math.abs(P.alR.x) / 0.089)) : k;
   const lobule = {}, soft3 = {};
   for (const s of ['L', 'R']) {
     const al = P[`al${s}`], sg = Math.sign(al.x);
-    lobule[s] = at(al, { x: -sg * 0.018 * k, y: -0.006 * k });
-    soft3[s] = { x: sg * 0.024 * k, y: P.prn.y - 0.036 * k, z: P.prn.z - 0.008 * k };
-    v(`nostril${s}`, at(al, { x: -sg * 0.014 * k, y: -0.03 * k, z: -0.006 * k }), lobule[s], soft3[s], [0.012 * k, 0.018 * k, 0.012 * k], 'nose', [[`nose${s}`], [`nose${s}`], null]);
+    lobule[s] = at(al, { x: -sg * 0.018 * wing, y: -0.006 * k });
+    soft3[s] = { x: sg * 0.024 * k, y: P.prn.y - 0.036 * k, z: P.prn.z - (R.maleNose ? 0.001 : 0.008) * k };
+    v(`nostril${s}`, at(al, { x: -sg * 0.014 * wing, y: -0.03 * k, z: (R.maleNose ? 0.002 : -0.006) * k }), lobule[s], soft3[s], [0.012 * wing, 0.018 * wing, 0.012 * wing], 'nose', [[`nose${s}`], [`nose${s}`], null]);
   }
   // THE ALAR BAR — lobule → under the subnasale → lobule: the nose's base, joining the nostrils. Its ends are the
   // lobules (the same bead and radius), so the wing's outer side stays the alare (ended at the alare itself, the bar
   // stood 5 mm outside each wing)
-  v('alae', lobule.L, at(P.sn, { y: -0.02 * k, z: 0.005 * k }), lobule.R, [0.018 * k, 0.018 * k, 0.018 * k], 'nose', [['noseL'], ['noseC'], ['noseR']]);
+  v('alae', lobule.L, at(P.sn, { y: -0.02 * k, z: 0.005 * k }), lobule.R, [0.018 * wing, (R.maleNose ? 0.012 : 0.018) * k, 0.018 * wing], 'nose', [['noseL'], ['noseC'], ['noseR']]);
   // THE SEPTUM — the nose's midline wall, from the columella's base up behind the bridge, inside the nose: it fills the
   // air the walls and the ridge close round (a pocket there showed in the profile, and opened to a line seen through
   // from the side as the cheek moved)
@@ -826,7 +841,7 @@ export function coreVajras(P, rel = RELATIONS) {
   const wallMid = {};
   for (const s of ['L', 'R']) {
     wallMid[s] = at(mid(P[`al${s}`], P.rhinion, 0.5), { x: -Math.sign(P[`al${s}`].x) * 0.016 * k, y: -0.022 * k });
-    v(`noseWall${s}`, at(lobule[s], { y: -0.004 * k, z: 0.008 * k }), wallMid[s], at(P.rhinion, { y: -0.022 - 0.012 * dd }), [0.015 * k, wallRadius * k, 0.012 * D], 'nose');
+    v(`noseWall${s}`, at(lobule[s], { y: -0.004 * k, z: 0.008 * k }), wallMid[s], at(P.rhinion, { y: -0.022 - 0.012 * dd }), [0.015 * wing, wallRadius * wing, 0.012 * D], 'nose');
   }
   // THE NOSE'S FLESH — one cone down the middle, narrow at the bridge and widening to the base over the wings: the
   // soft tissue over the cartilages, closing the grooves beside the ridge and the windows between each wing, its wall
@@ -867,6 +882,15 @@ export function coreVajras(P, rel = RELATIONS) {
     const sg = Math.sign(P[`al${s}`].x), lb = lobule[s];
     // (its places and radii about the lobule scaled with the nose's own parts, `noseSize`: held at the canon's while a
     // smaller nose's wing shrank, it lay outside the wing and cut a slot into the cheek beside it, a dark crescent)
+    if (R.maleNose) {
+      // A shallow open recess under each rim, following the flare driver.
+      const sill = mid(lb, P.sn, 0.45);
+      const pit = at(sill, { y: 0.012 * k, z: -0.016 * wing });
+      cut(`naris${s}`, at(pit, { z: -0.018 * wing }), pit,
+        at(pit, { x: -sg * 0.011 * wing, y: 0.009 * k, z: 0.007 * wing }),
+        [0.009, 0.012, 0.008].map(r => r * wing), Array(3).fill([`nose${s}`]), 0.006 * wing);
+      continue;
+    }
     cut(`alarCrease${s}`, at(lb, { x: sg * 0.022 * k, y: -0.026 * k, z: 0.012 * k }), at(lb, { x: sg * 0.016 * k, y: -0.036 * k, z: -0.004 * k }), at(lb, { x: sg * 0.004 * k, y: -0.048 * k, z: -0.018 * k }), [0.003 * k * ALAR_CREASE, 0.0045 * k * ALAR_CREASE, 0.0022 * k * ALAR_CREASE], null, 0.02 * k * ALAR_CREASE);
   }
   // (the line parts the lips as far forward as their fullness carries them, and as deep)
@@ -1395,7 +1419,12 @@ export function relationalHead({ sex = 'male', relations = {}, layer = 'skin', t
       ix: 1 / (rx * sc), iy: 1 / (ry * sc), iz: 1 / (rz * sc), gain,
     });
     pad(Pt.eyeR, 0.022, 0.02, -0.045, 0.16, 0.17, 0.14, 0.17);
-    pad(Pt.chR, 0.037, -0.022, 0.012, 0.15, 0.17, 0.20, 0.18);
+    const fullness = rel.maleJowl === 2 && rel.cheeks > 0 ? rel.cheeks / (0.12 + rel.cheeks) : 0;
+    pad(Pt.chR, 0.037, -0.022, 0.012, 0.15, 0.17, 0.20, 0.18 - 0.19 * fullness);
+    if (rel.maleJowl) {
+      // Ease the bulge below the mouth corner into the hollow behind it.
+      pad(Pt.chR, 0.064, -0.131, -0.105, 0.115, 0.145, 0.102, 0.135);
+    }
     if (rel.frontalPlane) {
       // Spread the former outer pad over the frontal eminence. The compact
       // support fades before the centreline and follows the tuned eye spacing.
@@ -1403,8 +1432,8 @@ export function relationalHead({ sex = 'male', relations = {}, layer = 'skin', t
       pad(Pt.eyeR, 0.01, -0.04, 0.18, Pt.eyeR.x + 0.01, 0.19, 0.17, 0.28);
     } else pad(Pt.fzR, -0.02, 0, 0.08, 0.15, 0.15, 0.17, 0.22);
   }
-  const blend = rel.facialContours ? { ...BLEND, nose: 0.014, lips: 0.011 } : BLEND;
-  const join = planes ? { ...JOIN, nose: JOIN.nose + 0.01 * planes,
+  const blend = rel.facialContours ? { ...BLEND, nose: rel.maleNose ? 0.021 : 0.014, lips: 0.011 } : BLEND;
+  const join = planes ? { ...JOIN, nose: JOIN.nose + (rel.maleNose ? 0.024 : 0.01) * planes,
     lipBody: JOIN.lipBody + 0.013 * planes, lips: JOIN.lips + 0.005 * planes,
     cheekbone: JOIN.cheekbone + 0.012 * planes } : JOIN;
   const mouthF = mouth ? (() => {

@@ -30,10 +30,10 @@ export const LASH_LINE = Object.freeze({ width: 0.45, gain: 2.2, lower: 0.45, st
 const CELL = 1;
 
 /** The brow's strokes on the head (see the head of the file). */
-export function browStrokes(head, epidermis, { lashLine = false } = {}) {
+export function browStrokes(head, epidermis, { lashLine = false, tears = false } = {}) {
   const spec = typeof epidermis === 'string' ? { from: epidermis } : { ...epidermis };
   const cube = readEpidermis(lashLine ? spec : { ...spec, hair: { ...(spec.hair || {}), lashes: false } });
-  if (!cube.hair.brows && !(lashLine && cube.hair.lashes)) return null;
+  if (!tears && !cube.hair.brows && !(lashLine && cube.hair.lashes)) return null;
   const E = growEpidermis(head, cube), sp = headSphere(head), M = headMarks(head);
   const xy = (p) => { const q = [p.x * STAND_M, p.y * STAND_M, p.z * STAND_M]; return [Math.atan2(q[0], q[1] - M.cy) * M.r0, sp.of(q).along * M.length * 1000]; };
   // (each segment [ax, ay, bx, by, kind, weight]: kind 0 a brow hair, 1 the lash line)
@@ -50,6 +50,17 @@ export function browStrokes(head, epidermis, { lashLine = false } = {}) {
     const n = Math.min(LASH_LINE.stations, roots.length), line = Array.from({ length: n }, (_, k) => { const g = roots.slice(Math.floor((k * roots.length) / n), Math.floor(((k + 1) * roots.length) / n)); return [0, 1].map((a) => g.reduce((t, r) => t + r[a], 0) / g.length); });
     const w = groom === 'lash' ? 1 : LASH_LINE.lower;
     for (let i = 0; i + 1 < n; i++) segs.push([line[i][0], line[i][1], line[i + 1][0], line[i + 1][1], 1, w]);
+  }
+  // Wet edge on the lower lid, carried by the skin through eye motion.
+  if (tears) for (const { margins } of head.relational.eyeRigs) {
+    let prev;
+    for (let j = 0; j <= 24; j++) {
+      const t = j / 24, { c, r, n, away } = margins.lower(t);
+      const q = (a) => (c[a] + r * (0.8 * n[a] - 0.55 * away[a])) * head.relational.V;
+      const at = xy({ x: q('x'), y: q('y'), z: q('z') });
+      if (prev) segs.push([...prev, ...at, 2, Math.sin(Math.PI * (j - 0.5) / 24)]);
+      prev = at;
+    }
   }
   if (!segs.length) return null;
   const reach = 3 * Math.max(BROW_PAINT.rootSpread, 1);
@@ -74,11 +85,12 @@ export function browAt(B, X, Y, mpt) {
   if (!cell.length) return null;
   const W = BROW_PAINT, s = Math.max(mpt / 2, W.width / 2), s2 = 2 * s * s, sr = W.rootSpread, sr2 = 2 * sr * sr;
   const sl = Math.max(mpt / 2, LASH_LINE.width / 2), sl2 = 2 * sl * sl;
-  let line = 0, dens = 0, lash = 0;
+  let line = 0, dens = 0, lash = 0, wet = 0;
   for (const k of cell) {
     const [ax, ay, bx, by, kind, wt] = B.segs[k], dx = bx - ax, dy = by - ay, l2 = dx * dx + dy * dy || 1e-12;
     const t = Math.max(0, Math.min(1, ((X - ax) * dx + (Y - ay) * dy) / l2)), ex = X - ax - dx * t, ey = Y - ay - dy * t, d2 = ex * ex + ey * ey;
     // (the lash line: the nearest of its segments, a band `LASH_LINE.width` wide spread over the texel)
+    if (kind === 2) { wet = Math.max(wet, wt * Math.min(1, 0.22 / sl) * Math.exp(-d2 / sl2)); continue; }
     if (kind === 1) { if (d2 < 9 * sl2) lash = Math.max(lash, wt * (LASH_LINE.width / (Math.sqrt(2 * Math.PI) * sl)) * Math.exp(-d2 / sl2)); continue; }
     // (a line `width` wide crossing the texel covers width/texel of it: its share spread across the texel's size)
     if (d2 < 9 * s * s) line += (W.width / (Math.sqrt(2 * Math.PI) * s)) * Math.exp(-d2 / s2);
@@ -86,5 +98,5 @@ export function browAt(B, X, Y, mpt) {
     if (d2 < 9 * sr * sr) dens += (Math.sqrt(l2) * Math.exp(-d2 / sr2)) / (2 * Math.PI * sr * sr);
   }
   const cover = 1 - Math.exp(-W.gain * line), root = W.root * (1 - Math.exp(-dens / W.rootKnee)), lashCover = 1 - Math.exp(-LASH_LINE.gain * lash);
-  return cover > 0.002 || root > 0.002 || lashCover > 0.002 ? { cover, root, line: lashCover } : null;
+  return cover > 0.002 || root > 0.002 || lashCover > 0.002 || wet > 0.002 ? { cover, root, line: lashCover, ...(wet ? { wet } : {}) } : null;
 }

@@ -113,6 +113,63 @@ function fitOf(parts, head, eared) {
   return { k, men, ty: earY - eared.landmarks.tragionR.y * k };
 }
 
+// Laws 32. Give the jaw room to turn under the cheek. Ease into the
+// narrower column from below the seam, preserving the nape and lower neck.
+// The fitted stations are stored in the neck and headFit.column, so the
+// relief bake reads exactly the profile used to build the skin.
+export function fitJawNeck(neck, seam, go, chin, contour = false) {
+  const rings = neck.stations, points = (st) => neck.slots.map((s) => st.points[s]);
+  const start = Math.max(0, seam - 2), z0 = mean(points(rings[start]))[2];
+  const height = go[2] - z0;
+  if (height <= 0) return;
+  const jaw = Math.abs(go[0]);
+  const sculpt = typeof contour === 'number';
+  const base = contour ? Math.max(0, start - 1) : start;
+  const root = mean(points(rings[base]))[2];
+  for (const st of rings.slice(base + 1)) {
+    const pts = points(st), z = mean(pts)[2];
+    const width = Math.max(...pts.map((p) => Math.abs(p[0])));
+    const back = Math.min(...pts.map((p) => p[1])), front = Math.max(...pts.map((p) => p[1]));
+    if (!width || front <= back) continue;
+    const rise = ramp((z - z0) / height), fade = 1 - ramp((z - go[2]) / height);
+    const taper = Math.min(0.26, Math.max(0, 1 - 0.91 * jaw / width)) * rise * fade;
+    const retreat = Math.min(0.15 * (front - back), Math.max(0, front - (go[1] + 0.35 * (chin[1] - go[1])))) * rise * fade;
+    // The neck field already has sternocleidomastoid mass at its root.
+    // Follow its paired paths from the sternum toward the mastoids, scaling
+    // relief with the local section. Leave the shoulder attachment alone.
+    const t = ramp((z - root) / (go[2] - root));
+    const relief = contour ? Math.sin(Math.PI * t) : 0;
+    for (const slot of neck.slots) {
+      const [x, y, h] = st.points[slot];
+      // Tuck the anterolateral wall under the ramus, leaving the nape full.
+      const u = (y - back) / (front - back);
+      const tuck = 0.18 * taper * ramp(u / 0.65);
+      let side = x * (1 - taper - tuck), depth = y - retreat * ramp(u / 0.8);
+      if (sculpt) {
+        // Some lower section rays reach the shoulder. Draw those outliers
+        // into the column before tracing the paired tendons toward the ear.
+        const limit = jaw * (1.04 + 0.30 * (1 - t));
+        const excess = Math.max(0, Math.abs(side) - limit);
+        side -= Math.sign(x) * excess * ramp((z - root) / (z0 - root || height));
+        depth -= Math.min(width, jaw) * 0.085 * rise * fade * ramp((u - 0.45) / 0.5);
+      }
+      if (relief > 0) {
+        const angle = Math.atan2(Math.abs(x) / width, 2 * u - 1);
+        const ridge = Math.exp(-(((angle - (0.22 + 1.46 * t)) / 0.30) ** 2));
+        const throat = Math.exp(-((angle / 0.32) ** 2));
+        const radius = Math.min(width, (front - back) / 2);
+        const lift = sculpt
+          ? radius * Math.sqrt(relief) * contour * (0.185 * ridge + 0.055 * throat)
+          : radius * relief * (0.125 * ridge + 0.04 * throat);
+        side = side * (1 - 0.105 * relief) + Math.sign(x) * Math.sin(angle) * lift;
+        const lean = 0.28 * ramp((t - 0.36) / 0.44) - 0.11;
+        depth += Math.cos(angle) * lift + radius * relief * lean * ramp(u / 0.55);
+      }
+      st.points[slot] = rp([side, depth, h]);
+    }
+  }
+}
+
 /** the neck's column as a distance: each ring a level polygon at its mean height, lerped between; closed at both ends
  * (from ring `from` up: a ray cast steeply down the side found the neck's flared base again past the seam) */
 export function neckField(neck, from = 0) {
@@ -555,6 +612,7 @@ function oneSkinRecipe(r, recipe, { sex, own, own_, head, k, ty, men, toHero, in
   let seam = -1;
   for (let i = neck.stations.length - 1; i >= 0 && seam < 0; i--) if (neck.slots.every((s) => fH(neck.stations[i].points[s]) > C.join)) seam = i;
   if (seam < 1) throw new Error('hero-relational-head: no neck ring stands clear of the head');
+  if (opts.jawNeck) fitJawNeck(neck, seam, toHero(head.points.goR), toHero(head.points.me), opts.neckContour);
   const fN = neckField(neck, seam - 1), seamSt = neck.stations[seam], N = neck.slots.length, H = N * C.multiple;
   const seamPts = Array.from({ length: H }, (_, j) => { const i = Math.floor(j / C.multiple), t = (j % C.multiple) / C.multiple; return lerp3(seamSt.points[neck.slots[i]], seamSt.points[neck.slots[(i + 1) % N]], t); });
   const nb = neck.bind?.blend || {}, nbone = typeof neck.bind === 'string' ? neck.bind : neck.bind.bone;
@@ -575,7 +633,10 @@ function oneSkinRecipe(r, recipe, { sex, own, own_, head, k, ty, men, toHero, in
     return wj > 0 ? (wj < 1 ? { head: r6(1 - wj), jaw: wj } : { jaw: 1 }) : { head: 1 };
   };
   const S2 = (q) => ({ x: q[0] / k, y: (q[1] - ty) / k, z: (q[2] - men) / k });
-  const skin = oneSkinHead({ head, k, toHero, inHead, S2, fN, join: C.join, seamPts, seamW, O, lipZ, ch, sto, jawW, teeth, opts: opts.oneSkin });
+  // A broad union erases the underside even after the neck clears the jaw.
+  // Keep the original clearance for seam selection above.
+  const join = opts.jawNeck ? C.join * 0.45 : C.join;
+  const skin = oneSkinHead({ head, k, toHero, inHead, S2, fN, join, seamPts, seamW, O, lipZ, ch, sto, jawW, teeth, opts: opts.jawNeck ? { ...opts.oneSkin, seamNearest: true } : opts.oneSkin });
   // the landmark head leaves (its details, its creases, its dial); the neck ends on the seam
   const gone = landmarkHeadParts(recipe.parts);
   for (const g of gone) delete parts[g];
@@ -607,7 +668,7 @@ function oneSkinRecipe(r, recipe, { sex, own, own_, head, k, ty, men, toHero, in
   for (const d of Object.values(r.dials || {})) if (Array.isArray(d.parts)) d.parts = d.parts.filter((n) => parts[n] || !HEADS.includes(n));
   // (the skin's own density when a target set it: what is pinned to its faces is kept by the fit, and must not be worn
   // on another count's faces)
-  r.headFit = { sex, k: r6(k), ty: r6(ty), men: r6(men), ...own, ...(own_ ? { tune: own_ } : {}), skin: 'one', ...(opts.oneSkin?.faces ? { skinFaces: opts.oneSkin.faces } : {}), ...(column ? { column } : {}) };
+  r.headFit = { sex, k: r6(k), ty: r6(ty), men: r6(men), ...own, ...(own_ ? { tune: own_ } : {}), skin: 'one', ...(opts.jawNeck ? { neckJoin: join } : {}), ...(opts.oneSkin?.faces ? { skinFaces: opts.oneSkin.faces } : {}), ...(column ? { column } : {}) };
   const J = r.rig.joints, at = (name, p) => { if (J[name]) J[name] = Array.isArray(J[name]) ? rp(p) : { ...J[name], at: rp(p) }; };
   at('jawHinge', [0, cd[1], cd[2]]); at('jawTip', toHero(P.gn));
   return r;
@@ -622,7 +683,7 @@ function oneSkinRecipe(r, recipe, { sex, own, own_, head, k, ty, men, toHero, in
  * sto, chR …) in the hero's frame. The hero's frame, metres, q = [x, y, z]. null for a head that is not one skin, or
  * whose fit keeps no column (a hero minted before laws 5).
  */
-export function oneSkinFields(recipe, { join = RELATIONAL_HEAD.join } = {}) {
+export function oneSkinFields(recipe, { join = recipe?.headFit?.neckJoin ?? RELATIONAL_HEAD.join } = {}) {
   const fit = recipe?.headFit, minted = recipe?.parts?.neck;
   if (!fit || fit.skin !== 'one' || !Array.isArray(fit.column) || !(minted?.stations?.length >= 2) || !HEAD_TUNES[fit.sex]) return null;
   // (the neck's column as the net was joined to it: its two rings under the seam, then the rings the fit kept above)

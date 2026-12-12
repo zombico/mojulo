@@ -16,6 +16,7 @@
  * cranium under the visage, a rim tucked under its neighbour) are painted too but cast and take no occlusion.
  * `mesh` the compiled hero (station-loft.js `compileLayered`), `recipe` its recipe. Pure and deterministic.
  */
+import { paintEyes } from './dermal-eye.js';
 import { relationalHead } from '../polygonizer/head-relational.js';
 import { HEAD_TUNES, oneSkinFollow } from '../polygonizer/hero-relational-head.js';
 import { readDermis, skinBase, toSrgb, hairColourOf } from './dermal-map.js';
@@ -136,7 +137,7 @@ export function heroDermis(mesh, recipe, { sex = recipe.headFit?.sex ?? 'male', 
     if (BODY.test(part)) return tri.every((v) => body.chart.where[v]) ? { page: 'body', uv: body.maps.faceUV(fi) } : null;
     return null;
   };
-  return { pages: { body: body.maps, ...(head ? { head: head.maps } : {}) }, faceOf, dermis: D, covered };
+  return { pages: { body: body.maps, ...(head ? { head: head.maps } : {}) }, faceOf, dermis: D, covered, ...(head?.eyeFrame ? { eyeFrame: head.eyeFrame } : {}) };
 }
 
 /**
@@ -256,9 +257,10 @@ function headSkin(mesh, recipe, D, page) {
   const chart = headChartOf(H, { vertices, faces, normals }, (vi) => skin[vi], undefined, { shownAt: (vi) => shown[vi], ...(earPart ? { earAt: (vi) => earPart[vi] } : {}), ...(moved ? { moved } : {}) });
   const fiOf = [...local.keys()], skinFace = faces.map((t, l) => t.every((vi) => skin[vi]) && (!one || mesh.groups[fiOf[l]] === 'Skin'));
   // (the brows PAINTED where the recipe says, `faceHairPaint`: the groom's hairs as strokes on the head it charts, dermal-brow.js)
-  const brows = recipe.faceHairPaint ? browStrokes(H, recipe.faceHairPaint.epidermis, { lashLine: !!recipe.faceHairPaint.lashLine }) : null;
+  const eyes = one && recipe.headFit.eyePaint;
+  const brows = recipe.faceHairPaint || eyes ? browStrokes(H, recipe.faceHairPaint?.epidermis ?? { hair: { brows: false } }, { lashLine: !!recipe.faceHairPaint?.lashLine, tears: eyes }) : null;
   const layout = layoutDermis(chart, { page }), maps = paintDermis(chart, D, layout, { ...(recipe.hairClip ? { clip: recipe.hairClip, ...(recipe.hairClip.seams === 'joined' ? { joined: true } : {}) } : {}), ...(brows ? { brows } : {}), ...(recipe.faceHairPaint?.beard ? { beardStreaks: true } : {}), ...(recipe.faceHairPaint?.scalp ? { scalpStreaks: true, aoFloor: AO_FLOOR } : {}) });
-  return { chart, layout, maps, local, skinFace };
+  return { chart, layout, maps, local, skinFace, ...(eyes ? { eyeFrame: { H, stand } } : {}) };
 }
 
 /**
@@ -292,7 +294,14 @@ export function heroSkinPaint(mesh, recipe, opts = {}) {
   // the body's and the head's page half of it; under it the atlas grew a strip a kind: game speed, a smaller texture)
   const side = !!recipe.faceHairPaint && !!Hd && W - HW >= SW && HH >= SH + LH + KH, below = side ? 0 : SH + LH + KH;
   const sx = side ? HW : 0, sy = side ? BH : BH + HH;
-  const CH = cloth ? Math.round(cloth.H / scale) : 0, TH = BH + HH + below + CH;
+  const CH = cloth ? Math.round(cloth.H / scale) : 0, height = BH + HH + below + CH;
+  // Keep the default World and export atlas sizes. With equal page widths
+  // append a strip after the cloth so its bake retains the original offset.
+  const eyeSize = H.eyeFrame ? Math.min(192, Math.floor(W / 2)) : 0;
+  const besideBody = W - BW >= 2 * eyeSize && BH >= eyeSize;
+  const besideHead = W - HW >= 2 * eyeSize && HH >= eyeSize + (side ? SH + LH + KH : 0);
+  const eyeRow = besideBody ? 0 : besideHead ? BH + HH - eyeSize : height;
+  const TH = height + (eyeRow === height ? eyeSize : 0);
   const px = new Uint8Array(W * TH * 4).fill(255);
   for (let y = 0; y < BH; y++) px.set(B.albedo.subarray(y * BW * 4, (y + 1) * BW * 4), y * W * 4);
   if (Hd) for (let y = 0; y < HH; y++) px.set(Hd.albedo.subarray(y * HW * 4, (y + 1) * HW * 4), ((BH + y) * W) * 4);
@@ -313,6 +322,8 @@ export function heroSkinPaint(mesh, recipe, opts = {}) {
   const q = W > 1024 ? 1e5 : 1e4, r5 = ([s, t]) => [Math.round(s * q) / q, Math.round(t * q) / q];
   const onHeadPage = new Set();
   mesh.faces.forEach((tri, fi) => { const f = H.faceOf(fi); if (f) { fis.set(fi, f.uv.map((q) => r5((f.page === 'head' ? onHead : onBody)(q)))); if (f.page === 'head') onHeadPage.add(fi); } });
+  const eyes = eyeSize ? paintEyes(mesh, H.eyeFrame, recipe.palette ?? {}, px, W, TH, eyeSize, eyeRow, W - 2 * eyeSize) : null;
+  if (eyes) for (const [fi, uv] of eyes) fis.set(fi, uv);
   const onStrands = ([s, t]) => [(sx + s * SW) / W, 1 - (sy + (1 - t) * SH) / TH], cardUVs = new Map();
   const onLashes = ([s, t]) => [(sx + s * SW) / W, 1 - (sy + SH + (1 - t) * LH) / TH], onLocks = ([s, t]) => [(sx + s * SW) / W, 1 - (sy + SH + LH + (1 - t) * KH) / TH];
   const cardAt = (a, l, cell) => (cell >= LOCK_CELL0 ? onLocks(lockCellUV(cell - LOCK_CELL0, [a, l])) : cell >= LASH_CELL0 ? onLashes(lashCellUV(cell - LASH_CELL0, [a, l])) : onStrands(strandCellUV(cell, [a, l])));
@@ -326,7 +337,14 @@ export function heroSkinPaint(mesh, recipe, opts = {}) {
   // (a static face's LIGHT, the World page's: its lit fill over the skin's flat colour, the palette's Skin, so the texel,
   // which carries the skin's colour, is lit and not tinted twice; the pack's corners are the light alone already)
   const base = hex3(typeof recipe.palette?.Skin === 'string' ? recipe.palette.Skin : '#d9a77e').map(lin), lights = new Map();
-  const light = (fill) => { let h = lights.get(fill); if (!h) lights.set(fill, h = toHex(hex3(fill).map((c, i) => toSrgb(Math.min(1, lin(c) / Math.max(1e-6, base[i])))))); return h; };
+  // The globe texels already carry their own colour. Remove the palette
+  // multiplier per group just as we do for the skin on the static path.
+  const light = (fill) => {
+    if (eyes?.has(face)) {
+      const tint = hex3(recipe.palette?.[mesh.groups[face]] ?? '#ffffff');
+      return toHex(hex3(fill).map((c, i) => toSrgb(Math.min(1, lin(c) / Math.max(1e-6, lin(tint[i]))))));
+    }
+    let h = lights.get(fill); if (!h) lights.set(fill, h = toHex(hex3(fill).map((c, i) => toSrgb(Math.min(1, lin(c) / Math.max(1e-6, base[i])))))); return h; };
   // (`faceUV(fi)` a skin face's three corners on the atlas, null off it; `onHead(fi)` a face on the head's page; `pages` the
   // atlas's layout: what the normal bake reads, epidermis/dermal-relief.js)
   return { key: 'heroSkin', url, painted: (fi) => { if (fis.has(fi)) { face = fi; return true; } return false; }, uvAt, light,
