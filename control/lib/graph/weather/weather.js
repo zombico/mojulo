@@ -308,3 +308,23 @@ export function skyAt(W, seed, t) {
   const at = weatherAt(W, seed, t);
   return { ...at, state: blendState(at.is, at.next, at.mix) };
 }
+
+/** Rain impact slots in a world-space lattice. The eye selects the nearest copy
+ * of each slot; moving the eye never translates an active splash. Copies only
+ * wrap at the far edge of the footprint, where their visibility is already zero. */
+export function groundRainImpacts(F, cam, t, count, seed = 0, reach = 9) {
+  const out = [], span = 2 * reach, fr = (x) => x - Math.floor(x);
+  const hash = (i, n, channel) => fr(Math.sin(i * 12.9898 + n * 78.233 + channel * 37.719 + 2.3 + seed * 0.037) * 43758.5453);
+  const life = IMPACT_LIFE[F.impact] || 0.5;
+  for (let i = 0; i < count; i++) {
+    const cycle = life * (0.85 + 0.3 * hash(i, 1, 0)), phase = t / cycle + hash(i, 2, 0);
+    const turn = Math.floor(phase);
+    const anchor = [hash(i, turn, 3) * span, hash(i, turn, 4) * span];
+    const x = anchor[0] + Math.round((cam[0] - anchor[0]) / span) * span;
+    const y = anchor[1] + Math.round((cam[1] - anchor[1]) / span) * span;
+    const edge = Math.max(Math.abs(x - cam[0]), Math.abs(y - cam[1])) / reach;
+    const fade = Math.min(1, Math.max(0, (1 - edge) * 4));
+    out.push({ p: [x, y], u: phase - turn, s: 0.7 + 0.6 * hash(i, turn, 5), w: fade * fade * (3 - 2 * fade) });
+  }
+  return out;
+}

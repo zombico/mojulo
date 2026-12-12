@@ -1,5 +1,5 @@
 import { safeJson } from '../emit-util.js';
-import { STATES, FALL_BOX, IMPACT_LIFE, buildWeatherLib, readRainLights } from '../../weather/weather.js';
+import { STATES, FALL_BOX, IMPACT_LIFE, buildWeatherLib, readRainLights, groundRainImpacts } from '../../weather/weather.js';
 import { GLYPHS_SRC } from './moment-channel.js';
 import { airColour, castOf, airFromHaze } from '../../era/air.js';
 
@@ -45,6 +45,7 @@ export function weatherScript(input) {
   }
   const fine = cfg.weather.rainStyle === 'fine';
   const names = [...new Set([...weatherStates(cfg.weather, cfg.forces), ...(cfg.seasons || []).flatMap((w) => weatherStates(w))])], states = Object.fromEntries(names.map((n) => [n, STATES[n]]));
+  const anchored = !cfg.surfaceRings && names.some((n) => STATES[n]?.family === 'wet' && ['rings', 'crowns'].includes(STATES[n]?.fall?.impact));
   return `
 // --- weather: the world's sky, from its climate (weather/weather.js) ---
 let stepWeather = () => {};   // __mojStep(t) drives it
@@ -53,7 +54,7 @@ let stepWeather = () => {};   // __mojStep(t) drives it
   let W = CFG.weather;
   const FALL_BOX = ${safeJson(FALL_BOX)}, IMPACT_LIFE = ${safeJson(IMPACT_LIFE)};
   const r4 = (v) => Math.round(v * 1e4) / 1e4, smooth = (u) => u * u * (3 - 2 * u), lerp = (a, b, u) => a + (b - a) * u;
-  ${LIB.replace(/\n/g, '\n  ')}
+  ${LIB.replace(/\n/g, '\n  ')}${anchored ? '\n  ' + groundRainImpacts.toString().replace(/\n/g, '\n  ') : ''}
   const G = ${GLYPHS_SRC};
   ${cfg.gallery ? "const GQ = new URLSearchParams(location.search), SPEED = Number(GQ.get('wxspeed')) || 1;\n  const clock = () => (window.__mojClock != null ? window.__mojClock : performance.now()) / 1000 * SPEED;" : 'const clock = () => (window.__mojClock != null ? window.__mojClock : performance.now()) / 1000;'}
   const at = (t) => { const a = weatherAt(W, SEED, t); return { ...a, state: blendState(STATES[a.is], STATES[a.next], a.mix) }; };
@@ -207,25 +208,36 @@ ${fine ? `        const fineWet = STATES[name].family === 'wet';
   const inst = (geo) => { const m = new THREE.InstancedMesh(geo, new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }), CAP); m.count = 0; m.frustumCulled = false; m.raycast = function () {}; m.setColorAt(0, tmpC.setRGB(0, 0, 0)); scene.add(m); return m; };
   // (a ring a thin line, its band a tenth of its spread: a drop's ripple, never a hoop painted on the ground)
   const rings = inst(new THREE.RingGeometry(0.9, 1, 28)), discs = inst(new THREE.CircleGeometry(1, 14));
-  const ground = (x, y) => (window.__mojGround ? window.__mojGround(x, y) : CFG.ground != null ? CFG.ground : camP[2] - 1.6);
+  const ground = (x, y) => (window.__mojGround ? window.__mojGround(x, y) : CFG.ground != null ? CFG.ground : camP[2] - 1.6);${anchored ? `
+  let firstRainGround;
+  const rainGround = (x, y) => {
+    const sampled = window.__mojGround?.(x, y);
+    if (Number.isFinite(sampled)) return sampled;
+    if (Number.isFinite(CFG.ground)) return CFG.ground;
+    if (firstRainGround === undefined) firstRainGround = camP[2] - 1.6;
+    return firstRainGround;
+  };` : ''}
   function land(name, k, t, used) {
     const P = pools[name]; if (!P || P.F.impact === 'none') return;
 ${cfg.surfaceRings ? `    // (a page whose wet surfaces are struck in their own material, channels/form.js: the rain's rings are theirs, lying
     // on the surface they strike; none are stood in the air here)
     if (P.F.impact === 'rings' || P.F.impact === 'crowns') return;
-` : ''}    const n = Math.round(impactCount(P.F) * k), pts = impactPoints(P.F, camP, t, n), im = P.F.impact, ring = im === 'rings' || im === 'crowns';
+` : ''}    ${anchored ? `const n = Math.round(impactCount(P.F) * k), im = P.F.impact, ring = im === 'rings' || im === 'crowns';
+    const wet = ring && STATES[name].family === 'wet';
+    const floorAt = wet ? rainGround : ground;
+    const pts = wet ? groundRainImpacts(P.F, camP, t, n, SEED) : impactPoints(P.F, camP, t, n);` : "const n = Math.round(impactCount(P.F) * k), pts = impactPoints(P.F, camP, t, n), im = P.F.impact, ring = im === 'rings' || im === 'crowns';"}
     const M = ring ? rings : discs, U = ring ? used.r : used.d;
     for (const q of pts) {
       if (U.n >= CAP) break;
-      const u = q.u; let s, b;
+      const u = q.u; let s, b;${anchored ? '\n      if (wet && q.w <= 0) continue;' : ''}
 ${cfg.roofs && cfg.roofs.length ? `      // (nor does anything land under a roof: a landing on a floor inside a roof's box is not drawn)
-      const gz = ground(q.p[0], q.p[1]);
+      const gz = ${anchored ? 'floorAt' : 'ground'}(q.p[0], q.p[1]);
       if (ROOFS.some((B) => q.p[0] > B[0] && q.p[0] < B[2] && q.p[1] > B[1] && q.p[1] < B[3] && gz < B[4])) continue;
 ` : ''}      if (im === 'rings') { s = (0.04 + 0.2 * u) * q.s; b = (1 - u) * 0.3; }
       else if (im === 'crowns') { s = (0.04 + 0.24 * u) * q.s; b = (1 - u) * 0.8; }
       else if (im === 'puffs') { s = (0.1 + 0.55 * u) * q.s; b = (1 - u) * 0.3; }
       else { s = P.F.size * 2.4 * q.s; b = (u < 0.15 ? u / 0.15 : Math.max(0, 1 - (u - 0.15) / 0.85)) * 0.8; }
-      dummy.position.set(q.p[0], q.p[1], ground(q.p[0], q.p[1]) + 0.02); dummy.scale.setScalar(Math.max(0.001, s)); dummy.updateMatrix();
+${anchored ? '      if (wet) b *= q.w;\n' : ''}      dummy.position.set(q.p[0], q.p[1], ${anchored ? 'floorAt' : 'ground'}(q.p[0], q.p[1]) + 0.02); dummy.scale.setScalar(Math.max(0.001, s)); dummy.updateMatrix();
       M.setMatrixAt(U.n, dummy.matrix); M.setColorAt(U.n, tmpC.setRGB(P.rgb[0] * b, P.rgb[1] * b, P.rgb[2] * b)); U.n++;
     }
   }

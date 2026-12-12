@@ -60,3 +60,16 @@ fixed. In a separate instrumented browser test at eye height 3, the wet
 mirror camera was below the road (z −2.96); the density stayed 0.008
 before and after both the main and mirrored renders, matching dry
 main-view density. No full-image volumetric pass was added.
+
+## Ground-locked rain impacts
+
+The falling weather slots already live on a world-space lattice; the
+camera only selects which nearby drops to draw. The ring/crown pass used
+to add the camera's X/Y to every landing, so even an active ripple moved
+when the viewer walked. Wet impacts now choose a nearby copy of a seeded,
+world-space slot. Copies wrap only in a zero-opacity fringe. The Z is
+resolved from the ground sampler, an authored ground level, or a fixed
+first estimate if neither is supplied. The puddle boundaries already use
+world coordinates; their mirror images still change with the viewing
+angle as expected. This does not change separate material-owned impact
+effects or other weather families.

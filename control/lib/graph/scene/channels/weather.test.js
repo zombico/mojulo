@@ -268,3 +268,12 @@ describe('fine rain styling', () => {
     expect(() => weatherScript({ weather:{ ...readWeather('rain'), rainStyle:'extreme' } })).toThrow(/rainStyle/);
   });
 });
+
+it('enables world-anchored impacts for rain but not for dry or material-owned surfaces', () => {
+  const rain = { weather: readWeather('rain'), seed: 91 };
+  const html = weatherScript(rain);
+  expect(html).toContain('groundRainImpacts(P.F, camP, t, n, SEED)');
+  expect(html).toContain('if (wet) b *= q.w');
+  expect(weatherScript({ ...rain, surfaceRings: true })).not.toContain('groundRainImpacts');
+  expect(weatherScript({ weather: readWeather('duststorm'), seed: 91 })).not.toContain('groundRainImpacts');
+});
