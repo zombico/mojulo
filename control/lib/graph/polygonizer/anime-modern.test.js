@@ -674,3 +674,59 @@ describe('hair fasteners', () => {
     }
   }, 30000);
 });
+
+describe('hair arrangements', () => {
+  const hero = character('female', 'modern-anime', 'heroine');
+  const draw = (hair, grade) => animeHead({ ...animeHeroEffective({ ...hero, hair }), preset: heroHeadPole(hero), grade });
+
+  it('selects one arrangement and can release it without losing a fastener', () => {
+    expect(validateAnimeHair({ arrangement: 'unknown' })).toHaveLength(1);
+    const resolve = hair => animeHeroEffective({ ...hero, hair }).hair;
+    expect(resolve(['twin-buns', 'low-ponytail'])).toEqual(resolve(['low-ponytail']));
+    const restored = draw(['hairband', 'high-bun', { arrangement: false }], 'play');
+    expect(restored.parts).toEqual(draw('hairband', 'play').parts);
+  });
+
+  for (const [word, part] of [
+    ['high-ponytail', 'hairTailFall'], ['low-ponytail', 'hairTailFall'],
+    ['twin-tails', 'hairTailFallL'], ['half-up', 'hairTailFall'],
+    ['high-bun', 'hairBun'], ['twin-buns', 'hairBunL'], ['topknot', 'hairKnotTip'],
+  ]) it(word + ' gathers a fitted cut and preserves the fringe at both budgets', () => {
+    const hair = ['bell-cut', word, 'ribbon'];
+    expect(validateAnimeHair(hair)).toEqual([]);
+    for (const grade of ['play', undefined]) {
+      const head = draw(hair, grade);
+      expect(head.parts[part]).toBeDefined();
+      expect(head.parts.hairTail).toBeUndefined();
+      expect(!!head.parts.hairFormBackC).toBe(word === 'half-up');
+      expect(head.parts.hairFormFringeA.offsets).toEqual(draw('bell-cut', grade).parts.hairFormFringeA.offsets);
+      const knots = Object.keys(head.parts).filter(k => k.startsWith('ribbonKnot'));
+      expect(knots).toHaveLength(word.startsWith('twin-') ? 2 : 1);
+      expect(Object.values(auditLayered(compileLayered(head))).every(r => r.pass)).toBe(true);
+    }
+  }, 30000);
+});
+
+describe('arrangements on short cuts', () => {
+  it('uses the fitted topknot alone even on an action register', () => {
+    const hero = { ...character('male', 'z-fighter', 'lead'), hair: 'topknot' };
+    const head = animeHead({ ...animeHeroEffective(hero), preset: heroHeadPole(hero), grade: 'play' });
+    expect(head.parts.hairKnotTip).toBeDefined();
+    // The action silhouette uses carrots. Its independent pair of sideburns
+    // still uses the curved lock primitive after the scalp is gathered.
+    expect(head.parts.hairFringe1).toBeDefined();
+    expect(Object.keys(head.parts).filter(k => /^hair(Peel|Carrot|Pepper|Banana)/.test(k))).toEqual(['hairBanana0', 'hairBanana1']);
+    const clean = animeHead({ ...animeHeroEffective({ ...hero, hair: ['topknot', { sideburns: false }] }), preset: heroHeadPole(hero), grade: 'play' });
+    expect(Object.keys(clean.parts).some(k => /^hair(Peel|Carrot|Pepper|Banana)/.test(k))).toBe(false);
+    expect(Object.values(auditLayered(compileLayered(head))).every(r => r.pass)).toBe(true);
+  });
+  it('lets the tail swing while the binding stays put', () => {
+    const hero = character('male', 'modern-anime', 'lead');
+    const build = spine => animeHead({ ...animeHeroEffective({ ...hero, hair: ['textured-crop', 'high-ponytail', { spine }] }), preset: heroHeadPole(hero), grade: 'play' });
+    const still = build(false), wind = build({ wind: { R: .5, dir: 60 } });
+    expect(wind.parts.tieCuff).toEqual(still.parts.tieCuff);
+    expect(wind.parts.hairTailFall.faces).toEqual(still.parts.hairTailFall.faces);
+    expect(wind.parts.hairTailFall.offsets).not.toEqual(still.parts.hairTailFall.offsets);
+    expect(Object.values(auditLayered(compileLayered(wind))).every(r => r.pass)).toBe(true);
+  });
+});

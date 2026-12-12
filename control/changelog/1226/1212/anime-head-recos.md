@@ -49,3 +49,5 @@ Added three optional anime hair moves. `ribbon` gathers a side tail, `clasp` pin
 Added the shared `bandana` hair move for male and female anime cuts. Combine it with a fitted cut such as `hair: ["textured-crop", "bandana"]` or `hair: ["bell-cut", "bandana"]`.
 
 Use `hair: ["bell-cut", "bandana-under"]` to wear the wrap beneath the bangs. The existing `bandana` move still lifts them away from the face.
+
+Added seven arrangements for fitted anime cuts. High and low ponytails, twin tails and half-up falls use the existing hair wind solver. High buns, twin buns and topknots use a rolled section. Ribbons follow each gathering point. Use `hair: ['bell-cut', 'twin-tails', 'ribbon']` or append `{ arrangement: false }` to release the arrangement.

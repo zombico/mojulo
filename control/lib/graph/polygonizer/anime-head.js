@@ -45,6 +45,7 @@
  * the ridge section, the crown accents off) worn under every family, and a CUT (a hair word — `swept-back` on the male,
  * `side-parted` on the female) worn when neither a look nor the operator names a family. Pure; no dice.
  */
+import { ARRANGEMENTS } from './anime-arrangements.js';
 import { validateSpine } from './hair-spine.js';
 import { animeEyewear } from '../headgear/anime-eyewear.js';
 import { earMesh } from './head-ear.js';
@@ -123,6 +124,7 @@ function closeCut(front, fringe, trim, controls) {
 /** HAIR TRAITS (hero-looks): controls and, where the word is a direction, clump LOCK edits (studio construction units).
  * Words disjoint from the family names. `messy` is authored, not dice: five clumps, fixed offsets. */
 export const ANIME_HAIR_MOVES = Object.freeze({
+  ...Object.fromEntries(Object.entries(ARRANGEMENTS).map(([arrangement, { note }]) => [arrangement, { note, hair: { arrangement } }])),
   ribbon: { note: 'gather the back into a bowed side tail', hair: { fastener: 'ribbon' } },
   clasp: { note: 'pin one temple back with paired slides', hair: { fastener: 'clasp' } },
   'bandana-under': { note: 'tie the wrap beneath the falling fringe', hair: { fastener: 'bandana-under' } },
@@ -474,7 +476,7 @@ export const ANIME_HAIR_MOVES = Object.freeze({
  * shape, its hard limits (a value past them refuses) and, for the numbers, the comfortable range the advice reads. */
 /** the largest lock edit (construction units, either way) the door takes: the sweep fields' own bound */
 export const LOCK_EDIT_MAX = 3;
-export const ANIME_HAIR_FORM_WORDS = Object.freeze(['lift', 'section', 'ridge', 'flute', 'fineLocks', 'fastener', 'crownAccents', 'sweepBack', 'hairline', 'sweepSides', 'fringeGroups', 'backNotch', 'fringeNotch', 'flip', 'spikes', 'sideTail', 'shapes', 'sideburns', 'moustache', 'veil', 'spine']);
+export const ANIME_HAIR_FORM_WORDS = Object.freeze(['lift', 'section', 'ridge', 'flute', 'fineLocks', 'arrangement', 'fastener', 'crownAccents', 'sweepBack', 'hairline', 'sweepSides', 'fringeGroups', 'backNotch', 'fringeNotch', 'flip', 'spikes', 'sideTail', 'shapes', 'sideburns', 'moustache', 'veil', 'spine']);
 const LIFT_KEYS = Object.freeze(['crown', 'temple', 'fringe', 'nape']);
 const SWEEP_BACK_KEYS = Object.freeze(['amount', 'keep', 'rise', 'riseFall', 'controlX', 'controlZ', 'spread', 'tipY', 'tipZ', 'stagger', 'rootY', 'rootZ']);
 const SWEEP_SIDES_KEYS = Object.freeze(['amount', 'from', 'controlY', 'tipX', 'tipY', 'tipZ']);
@@ -515,6 +517,7 @@ function hairFormErrors(entry, at) {
     const v = entry[k]; if (v === undefined || v === null || v === false) continue;
     if (k === 'lift') { if (!fields(k, v, LIFT_KEYS, (f, x) => num(`lift.${f}`, x, 0, 0.5))) errs.push(`${at}.lift: { ${LIFT_KEYS.join(', ')} } (construction units off the skull, the head ≈ 2.2 tall), or false`); }
     else if (k === 'section') { if (!HAIR_SECTIONS.includes(v)) errs.push(`${at}.section: ${HAIR_SECTIONS.join(' | ')}`); }
+    else if (k === 'arrangement') { if (typeof v !== 'string' || !Object.hasOwn(ARRANGEMENTS, v)) errs.push(`${at}.arrangement: ${Object.keys(ARRANGEMENTS).join(', ')} or false`); }
     else if (k === 'fastener') { if (!['ribbon', 'clasp', 'hairband', 'bandana', 'bandana-under'].includes(v)) errs.push(`${at}.fastener: ribbon, clasp, hairband, bandana, bandana-under or false`); }
     else if (k === 'fineLocks') { if (v !== true && v !== 'sparse') errs.push(`${at}.fineLocks: true, false or sparse`); }
     else if (k === 'ridge') num(k, v, 0, 2);
@@ -621,6 +624,7 @@ export function animeHairForm(H) {
   const out = {};
   if (on('lift')) { const L = H.lift; out.lift = { crown: L.crown ?? 0, temple: L.temple ?? 0, front: L.fringe ?? 0, back: L.nape ?? 0 }; }
   if (on('section')) out.section = H.section;
+  if (on('arrangement')) out.arrangement = H.arrangement;
   if (on('fastener')) out.fastener = H.fastener;
   if (on('fineLocks')) out.fineLocks = H.fineLocks;
   if (on('ridge')) out.ridge = H.ridge;
@@ -1005,7 +1009,7 @@ const LOCK_PART = (name) => {
   if (name === 'tail') return 'hairTail';
   m = name.match(/^moustache-([RL])$/); if (m) return `hairMoustache${m[1]}`;
   m = name.match(/^(pepper|banana|carrot|peel)-(\d+)$/); if (m) return `hair${m[1][0].toUpperCase()}${m[1].slice(1)}${m[2]}`;   // the shapes: pepper-0 → hairPepper0
-  if (/^form[A-Z]/.test(name)) return `hair${name[0].toUpperCase()}${name.slice(1)}`;   // a consolidated section: formBackC → hairFormBackC
+  if (/^(form[A-Z]|tailFall|tailSplit|coil|bun|knotTip)/.test(name)) return `hair${name[0].toUpperCase()}${name.slice(1)}`;   // a consolidated section: formBackC → hairFormBackC
   throw new Error(`anime head: unknown clump '${name}'`);
 };
 /** the part a studio clump becomes (`fringe-3` → `hairFringe3`, `left-temple-0` → `hairTempleL0`, `crown--1-2` → `hairCrownL2`) */

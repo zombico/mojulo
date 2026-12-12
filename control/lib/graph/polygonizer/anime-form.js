@@ -65,7 +65,8 @@
  * and back ends kicked out), `spikes` (the short family's clumps as broad radiating spikes) and `sideTail` (the back gathered to a tie behind one ear, one round tail over the shoulder,
  * its clump `tail`). Nothing here is written into the recipe.
  */
-import { hairFasteners, bandanaHeight, bandanaTuck } from './anime-fasteners.js';
+import { arrangeHair, arrangedHair } from './anime-arrangements.js';
+import { hairLoft, hairFasteners, bandanaHeight, bandanaTuck } from './anime-fasteners.js';
 import * as dmath from '../../util/dmath.js';
 import { noseDial } from './anime-nose.js';
 import { lockSpine, lockB, spineFor, coilOffsets, coilSteps } from './hair-spine.js';
@@ -688,7 +689,7 @@ export function buildAnime(r, options = {}) {
   const HF = hairFormOf(options.hairForm);
   // An additive ornament keeps the fitted fringe, temple locks and crests.
   const additive = HF?.shapes?.replace?.length === 0;
-  const softLocks = !!(S?.softContour || HF?.fineLocks) && (!HF?.shapes || (additive && HF.fineLocks));
+  const softLocks = !!(S?.softContour || HF?.fineLocks) && (!!HF?.arrangement || !HF?.shapes || (additive && HF.fineLocks));
   // the spine law (hair-spine.js, `spine`): each lock's centre line kept by name, for the still wind below
   const SPINE = HF?.spine ?? null, SPINE_LINES = SPINE ? new Map() : null;
   // a curled lock is built with rings enough to draw its coil (eight a turn); every other lock keeps its count
@@ -705,7 +706,10 @@ export function buildAnime(r, options = {}) {
   function capPoint(a, t) {
     if (FIT) return FIT.cap(a, t); const bottom = 0.10 + 0.43 * Math.max(0, dmath.cos(a)) - 0.48 * Math.max(0, -dmath.cos(a)), end = dmath.acos(clamp((bottom - 0.2) / 0.99, -1, 1)), q = 0.015 + (end - 0.015) * t; return [dmath.sin(q) * dmath.sin(a) * 0.87 * vx, 0.2 + dmath.cos(q) * 1.01 * vy, 0.07 - dmath.sin(q) * dmath.cos(a) * 0.83 * depth]; }
   // the SHAPES (see shapePieces below): which studio clump groups a recipe takes over
-  const SH = HF?.shapes ?? null, SH_GROUPS = { fringe: /^fringe-/, temple: /-temple-/, back: /^back-/, crown: /^crown-/ };
+  // A gathered cut owns the rear silhouette, including when an action
+  // register would otherwise replace the entire scalp with sculpted locks.
+  const arrangement = HF?.arrangement ? arrangeHair(HF.arrangement, capPoint, h) : null;
+  const SH = arrangement ? null : HF?.shapes ?? null, SH_GROUPS = { fringe: /^fringe-/, temple: /-temple-/, back: /^back-/, crown: /^crown-/ };
   const fastener = HF?.fastener;
   const under = fastener === 'bandana-under';
   const blendedWrap = under && HF?.hairline?.blend;
@@ -748,6 +752,20 @@ export function buildAnime(r, options = {}) {
   const rootWidth = (t, follow) => 1 - follow * 0.78 * (1 - clamp(t / 0.45)) ** 2;
   function lock(name, root, control, tip, width, normal, taperK = h.taper, thick = 1, cut = false, ringsBase = PLAY ? 7 : 14, seated = false) {
     if (SH_REPLACED(name)) return;   // the shapes took this clump group over
+    if (arrangement && name.includes('-temple-')) {
+      const side = name.startsWith('left') ? -1 : 1;
+      const j = Number(name.slice(-1));
+      if (j === 0 || j === 4) {
+        if (!short) {
+          control = [side*.94*vx, .3, -.48*depth];
+          tip = [side*.78*vx, (j === 4 ? -.46 : -.27) * (arrangement.half ? 1.7 : 1), -.36*depth];
+          width *= .74;
+        }
+      } else {
+        control = [side*.96*vx, .52, -.15*depth];
+        tip = capPoint(side*(1.87 + .12*j), arrangement.half ? .64 : .8);
+      }
+    }
     if (fastener === 'bandana' && name.startsWith('fringe-')) {
       const lift = Math.max(0, .60 - tip[1]) * .89;
       control = add(control, [0, lift * .55, .035]);
@@ -890,7 +908,7 @@ export function buildAnime(r, options = {}) {
   // a tie low behind one ear (`side` the hero's left or right, `height` its rise), and one round TAIL hanging from the tie
   // forward over the shoulder; the far side's temple clumps still frame the face
   const bow = fastener === 'ribbon';
-  const ST = bow ? { amount: 1, side: 'right', width: 1.04, height: .57, length: h.style === 'long' || hime ? .95 : .52, ...HF.sideTail } : HF?.sideTail ?? null, tailS = ST ? (ST.side === 'right' ? 1 : -1) : 0;
+  const ST = arrangement ? null : bow ? { amount: 1, side: 'right', width: 1.04, height: .57, length: h.style === 'long' || hime ? .95 : .52, ...HF.sideTail } : HF?.sideTail ?? null, tailS = ST ? (ST.side === 'right' ? 1 : -1) : 0;
   const tie = ST ? [tailS * (bow ? .91 : .66) * vx, -0.42 + (ST.height ?? 0), 0.42 * depth] : null;
   const gathered = (control, tip, k) => { if (!ST) return [control, tip]; const A = ST.amount, at = add(tie, [0, 0.05 * Math.sin(k * 1.7), -0.05 * Math.cos(k * 1.3)]); return [mix3(control, mul(add(control, at), 0.5), 0.55 * A), mix3(tip, at, A)]; };
   // sweepSides { amount, from, controlY, tipX, tipY, tipZ }: the temple clumps from index `from` swept back over the ear
@@ -904,7 +922,22 @@ export function buildAnime(r, options = {}) {
     if (SS && j >= (SS.from ?? 1)) { const A = SS.amount; args[2] = mix3(args[2], [side * 0.98 * vx, SS.controlY ?? 0.62, z + 0.25], A); args[3] = mix3(args[3], [side * (SS.tipX ?? 0.80) * vx, (SS.tipY ?? 0.45) - 0.06 * j, (SS.tipZ ?? 0.80) + 0.08 * j], A); }
     if (ST && side === tailS && j >= 1) [args[2], args[3]] = gathered(args[2], args[3], j); else if (FP) [args[2], args[3]] = flipped(args[2], args[3]); else if (SP) { const A = SP.amount; args[3] = mix3(args[3], add(args[3], [side * 0.12, 0.12, 0.04]), A); args[4] *= 1 + 0.6 * A; args.push(0.12, 1 + 0.9 * A); }   // the sides a rounded mass over the ear
     if (hime && j === 0) lock(...args, 0.15); else lock(...args); }
-  for (let i = 0; i < 11; i++) { let a = Math.PI * 0.58 + i / 10 * Math.PI * 0.84, root = capPoint(a, 0.30), c = capPoint(a, 0.85), rear = [dmath.sin(a) * 0.86 * vx, 0.12, 0.07 - dmath.cos(a) * 0.81 * depth], len = short ? 0.38 : h.style === 'long' || hime ? 1.55 : 1.03, tip = [rear[0] * (short ? 1.12 : 0.93) + h.sweep * 0.18 * dmath.sin(a), rear[1] - len * h.length + (i % 3) * 0.055, rear[2] + (short ? 0.07 : 0.025)]; let control = [c[0] * 1.08, 0.35, c[2] * 1.1]; let width = 0.18; if (ST) [control, tip] = gathered(control, tip, i + 3); else if (FP) [control, tip] = flipped(control, tip); else if (SP) { const A = SP.amount, mid = 1 - Math.abs(i - 5) / 5, out = [dmath.sin(a), 0, -dmath.cos(a)]; tip = mix3(tip, [rear[0] * (0.25 + 0.7 * (1 - mid)), rear[1] - len * h.length - 0.06 - 0.6 * dmath.pow(mid, 1.3), rear[2] - 0.06], A); control = mix3(control, add(add(control, mul(out, 0.3)), [0, -0.3, 0]), A); width *= 1 + 0.7 * A; }   // the back FALLS in one convex curve, its hem drawn to a single point at the nape
+  if (arrangement) {
+    // Feed the tie from the cap. A half-up cut keeps the central curtain.
+    for (const { side, point } of arrangement.ties) {
+      for (const sign of side ? [side] : [-1, 1]) for (let j = 0; j < 3; j++) {
+        const a = sign*(1.62 + .55*j);
+        const low = arrangement.kind === 'low-ponytail';
+        const n = [dmath.sin(a), 0, -dmath.cos(a)];
+        const root = add(capPoint(a, low ? .28 : arrangement.half ? .38 : .94), mul(n, -.095));
+        const mid = capPoint((a + sign*(side ? 1.97 : Math.PI))*.5, low ? .64 : arrangement.half ? .32 : .58);
+        const bend = sub(sub(mul(mid, 2), mul(add(root, point), .5)), mul(n, arrangement.half ? .07 : .026));
+        const tip = add(point, [sign*.022*j, .022*j, .012]);
+        lock('formGather' + (sign < 0 ? 'L' : 'R') + j, root, bend, tip, .145, n, 1, .68, true, accentRings, true);
+      }
+    }
+  }
+  if (!arrangement || arrangement.half) for (let i = 0; i < 11; i++) { let a = Math.PI * 0.58 + i / 10 * Math.PI * 0.84, root = capPoint(a, 0.30), c = capPoint(a, 0.85), rear = [dmath.sin(a) * 0.86 * vx, 0.12, 0.07 - dmath.cos(a) * 0.81 * depth], len = short ? 0.38 : h.style === 'long' || hime ? 1.55 : 1.03, tip = [rear[0] * (short ? 1.12 : 0.93) + h.sweep * 0.18 * dmath.sin(a), rear[1] - len * h.length + (i % 3) * 0.055, rear[2] + (short ? 0.07 : 0.025)]; let control = [c[0] * 1.08, 0.35, c[2] * 1.1]; let width = 0.18; if (ST) [control, tip] = gathered(control, tip, i + 3); else if (FP) [control, tip] = flipped(control, tip); else if (SP) { const A = SP.amount, mid = 1 - Math.abs(i - 5) / 5, out = [dmath.sin(a), 0, -dmath.cos(a)]; tip = mix3(tip, [rear[0] * (0.25 + 0.7 * (1 - mid)), rear[1] - len * h.length - 0.06 - 0.6 * dmath.pow(mid, 1.3), rear[2] - 0.06], A); control = mix3(control, add(add(control, mul(out, 0.3)), [0, -0.3, 0]), A); width *= 1 + 0.7 * A; }   // the back FALLS in one convex curve, its hem drawn to a single point at the nape
     if (SP) lock('back-' + (i + 1), root, control, tip, width, [dmath.sin(a), 0, -dmath.cos(a)], 0.12 + 0.8 * (1 - Math.abs(i - 5) / 5), 1 + 0.9 * SP.amount); else lock('back-' + (i + 1), root, control, tip, width, [dmath.sin(a), 0, -dmath.cos(a)]); }
   // Smaller locks overlap the cap and the main side sections. Each has
   // its own closed rings, tapered end and guide for the spine solver.
@@ -1273,6 +1306,16 @@ export function buildAnime(r, options = {}) {
     if (SPINE_LINES) SPINE_LINES.set(g.name, { line: Array.from({ length: 15 }, (_, j) => { const t = j / 14; return add(add(mul(first.root, (1 - t) ** 2), mul(first.control, 2 * (1 - t) * t)), mul(first.tip, t * t)); }), depart: 0 });
     locks.push({ name: g.name, root: first.root, control: first.control, tip: first.tip, width: first.width, start, count: parts.hair.length - start, members: g.members, ...(crest ? { crest } : {}) });
   }
+  if (arrangement) {
+    const emit = (name, mesh, line) => {
+      const start = parts.hair.length;
+      for (const [a,b,c] of mesh.faces) tri('hair', mesh.points[a], mesh.points[b], mesh.points[c]);
+      const path = line ?? mesh.points;
+      locks.push({ name, start, count: parts.hair.length - start, root: path[0], control: path[Math.floor(path.length/2)], tip: path.at(-1) });
+      if (line && SPINE_LINES) SPINE_LINES.set(name, { line, depart: .16, seated: true });
+    };
+    arrangedHair(arrangement, hairLoft(emit), PLAY);
+  }
   // the spine law's STILL WIND (`spine.wind` { R, dir }): every lock's free length (past where it leaves the head) bent as
   // the elastica bends under its weight with a drag of R weights beside it (a rotated load, hair-spine.js): the change
   // from the still shape, read at each vertex's place along its lock's centre line, moves the vertex (the grass blade's
@@ -1319,7 +1362,7 @@ export function buildAnime(r, options = {}) {
   for (let i = 0; i < headPolygons.length; i++) headPolygons[i] = headPolygons[i].map((p) => pitched(p));
   for (const lk of locks) for (const key of ['root', 'control', 'tip']) lk[key] = pitched(lk[key]);
   for (const lk of locks) if (lk.line) lk.line = lk.line.map((p) => pitched(p));   // (a coated lock's centre line, pitched with it)
-  return { headPolygons, parts, cage, guides, locks, ...(fastener ? { fasteners: hairFasteners(fastener, capPoint, tie, pitched, wrapFit) } : {}), ...(options.sideburnPatch ? { burns } : {}), recipe: structuredClone(r), neck: { start: neckStart, end: neckEnd }, ears: { start: earsStart, end: neckStart }, cap: { start: capStart, end: capEnd }, pitch, pivot, ...(registrationFront !== undefined ? { registrationFront } : {}), ...(ND ? { nose: { box: ND.box, width: ND.width, keep: ND.keep, floorY: STUDIO.reduce((m, Y, i) => (i % 2 ? m : Math.min(m, pitched([0, Y, STUDIO[i + 1]])[1])), Infinity) } } : {}) };
+  return { headPolygons, parts, cage, guides, locks, ...(fastener || arrangement ? { fasteners: hairFasteners(fastener, capPoint, tie, pitched, wrapFit, arrangement) } : {}), ...(options.sideburnPatch ? { burns } : {}), recipe: structuredClone(r), neck: { start: neckStart, end: neckEnd }, ears: { start: earsStart, end: neckStart }, cap: { start: capStart, end: capEnd }, pitch, pivot, ...(registrationFront !== undefined ? { registrationFront } : {}), ...(ND ? { nose: { box: ND.box, width: ND.width, keep: ND.keep, floorY: STUDIO.reduce((m, Y, i) => (i % 2 ? m : Math.min(m, pitched([0, Y, STUDIO[i + 1]])[1])), Infinity) } } : {}) };
 }
 
 /** The SCULPT's neutral values (buildAnime's own units): a word equal to its neutral is dropped before the build, so an
@@ -1595,7 +1638,7 @@ function formGroupsOf(style, h, HF = null) {
     { name: 'formBackR', members: [1, 2, 3, 4].map(B), notch: backNotch }, { name: 'formBackC', members: [4, 5, 6, 7, 8].map(B), notch: backNotch }, { name: 'formBackL', members: [8, 9, 10, 11].map(B), notch: backNotch },
   ];
   // Leave the front sidelock free when the other two sweep behind the ear.
-  const separate = style === 'hime' || (HF?.hairline?.blend && HF.sweepSides?.from === 1);
+  const separate = HF?.arrangement || style === 'hime' || (HF?.hairline?.blend && HF.sweepSides?.from === 1);
   for (const [s, S] of [['left', 'L'], ['right', 'R']]) groups.push({ name: `formSide${S}`, members: (separate ? [1, 2] : [0, 1, 2]).map((j) => `${s}-temple-${j}`), notch });
   return { groups, members: new Set(groups.flatMap((g) => g.members)), curves: {} };
 }

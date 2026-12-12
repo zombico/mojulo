@@ -274,3 +274,21 @@ Append one fastener to a fitted cut. For example, use `hair: ['bell-cut', 'clasp
 | `bandana-under` | Leave the bangs over the cloth. The band sits lower on the forehead and gathers the same hair at the nape. Blunt bangs lift slightly to reveal the lower edge. | `Bandana` |
 
 The guide edits happen before section fitting. The hardware follows head pitch and can be hidden separately to inspect the silhouette. Use these with fitted locks. A sculpted cut that replaces a section owns its own outline.
+
+### Gathered hair
+
+An arrangement changes the back and sides of a fitted cut. Start with the cut, choose one arrangement and optionally add one fastener. For example, `hair: ['bell-cut', 'twin-tails', 'ribbon']` puts a bow at each tie. `hair: ['textured-crop', 'topknot']` keeps the short fringe.
+
+| Arrangement | Gathering points and fall |
+| --- | --- |
+| `high-ponytail` | One crown tie and a raised arch |
+| `low-ponytail` | One nape tie with a lower, shorter fall |
+| `twin-tails` | Two outward arches behind the ears |
+| `half-up` | Upper side sections drawn to one tie above the loose back |
+| `high-bun` | One large coil high on the crown |
+| `twin-buns` | Two smaller rolls above the temples |
+| `topknot` | A compact upright roll with a short projecting end |
+
+The last arrangement wins. Append `{ arrangement: false }` to release it. Fasteners remain independent, so a ribbon alone resumes its usual side tail. An active arrangement takes precedence over the side tail and sculpted shape layers, including action silhouettes. Releasing it restores those choices.
+
+Tail length scales with the cut family and its length control. The hanging sections respond to the hair spine's wind. The bindings use `HairTrim` and stay anchored to the cap. Buns, knots and ribbons remain fixed to the head.

@@ -7,9 +7,8 @@ export const bandanaHeight = (a, under = false) => .35 + .19*cos(a) - (under ? .
 // The cloth and the hair use the same transition at the temples.
 export const bandanaTuck = a => Math.min(1, Math.max(0, 1.5*cos(a) + .35));
 
-export function hairFasteners(kind, cap, tie, pitch, wrapFit) {
-  const pieces = {};
-  function loft(name, group, stations, point, n = 8) {
+export function hairLoft(emit, pitch = p => p) {
+  return function loft(name, group, stations, point, n = 8, line) {
     const faces = [], points = [];
     for (const station of stations) {
       const base = points.length;
@@ -24,23 +23,48 @@ export function hairFasteners(kind, cap, tie, pitch, wrapFit) {
     }
     const end = points.length - n;
     for (let i = 1; i < n - 1; i++) faces.push([0, i + 1, i], [end, end + i, end + i + 1]);
-    pieces[name] = { points, faces, groups: faces.map(() => group) };
+    emit(name, { points, faces, groups: faces.map(() => group) }, line);
+  };
+}
+
+export function hairFasteners(kind, cap, tie, pitch, wrapFit, arrangement) {
+  const pieces = {};
+  const loft = hairLoft((name, mesh) => { pieces[name] = mesh; }, pitch);
+  // A short cuff closes the pinch where the gathered panels meet the fall.
+  for (const { point: [x,y,z], side, suffix } of arrangement?.ties ?? []) {
+    const low = arrangement.kind === 'low-ponytail';
+    const tilt = arrangement.radius ? 1.2 : low ? -.88 : arrangement.half ? .24 : .65;
+    const dx = side * .88, dz = side ? .475 : 1;
+    const w = arrangement.radius ? .192 : side || arrangement.half ? .14 : .17;
+    loft('tieCuff' + suffix, 'HairTrim', [[-.076,1],[0,.91],[.064,1]], ([t,r],u,v) => {
+      const d = t*cos(tilt) - r*w*v*sin(tilt);
+      return [x + dx*d + dz*w*r*u, y + t*sin(tilt) + r*w*v*cos(tilt), z + dz*d - dx*w*r*u];
+    }, 12);
   }
   if (kind === 'ribbon') {
     // Rotate the bow around the temple so both wings read in three-quarter view.
-    const s = Math.sign(tie[0]);
-    const local = (x, y, z) => [tie[0] + s * (0.24 + 0.63*x + 0.78*z), tie[1] + y + .075, tie[2] - 0.35 + 0.78*x - 0.63*z];
-    for (const d of [-1, 1]) {
-      const side = d < 0 ? 'Front' : 'Back';
-      loft('ribbonLoop' + side, 'Ribbon', [[0, .04], [.16, .12], [.31, .17], [.36, .14], [.38, .06]],
-        ([x, w], u, v) => local(d*x, x*(.48 + d*.22) + w*u, w*v*.67));
-      loft('ribbonEnd' + side, 'Ribbon', [[0, .04], [.21, .068], [.40, .08], [.51, .088]],
-        ([y, w], u, v) => local(d*(.05 + .56*y) + u*w, -y*(1 - .18*d) + u*.03, .025*v + y*.21));
+    for (const {point: at, side, suffix} of arrangement?.ties ?? [{point: tie, side: Math.sign(tie[0]), suffix: ''}]) {
+      const s = side;
+      const bow = (name, ...args) => loft(name + suffix, ...args);
+      const local = (x, y, z) => {
+        if (!arrangement) return [at[0] + s*(.24 + .63*x + .78*z), at[1] + y + .075, at[2] - .35 + .78*x - .63*z];
+        if (s) return [at[0] + s*(.12 + .72*x + .36*z), at[1] + .80*y, at[2] - .19 + .36*x - .72*z];
+        return [at[0] + .207 + z, at[1] + .9*y, at[2] + .13 + .9*x];
+      };
+      for (const d of [-1, 1]) {
+        const side = d < 0 ? 'Front' : 'Back';
+        bow('ribbonLoop' + side, 'Ribbon', [[0, .04], [.16, .12], [.31, .17], [.36, .14], [.38, .06]],
+          ([x, w], u, v) => local(d*x, x*(.48 + d*.22) + w*u, w*v*.67));
+        bow('ribbonEnd' + side, 'Ribbon', [[0, .04], [.21, .068], [.40, .08], [.51, .088]],
+          ([y, w], u, v) => local(d*(.05 + .56*y) + u*w, -y*(1 - .18*d) + u*.03, .025*v + y*.21));
+      }
+      // The knot sits on the front of the gathered hair. Carry its binding back to the tie.
+      const knot = local(0, 0, 0);
+      bow('ribbonBinding', 'Ribbon', [0, .5, 1], (t,u,v) =>
+        [at[0] + (knot[0]-at[0])*t + (s ? .07*u : 0),
+          at[1] + (knot[1]-at[1])*t + .054*v, at[2] + (knot[2]-at[2])*t + (s ? 0 : .066*u)]);
+      bow('ribbonKnot', 'HairTrim', [[-.09,.06],[0,.108],[.09,.06]], ([x,w],u,v) => local(x,u*w,v*w));
     }
-    // The knot sits on the front of the gathered hair. Carry its binding back to the tie.
-    loft('ribbonBinding', 'Ribbon', [0, .5, 1], (t,u,v) =>
-      [tie[0] + s*(.24*t + .07*u), tie[1] + .075*t + .054*v, tie[2] - .35*t]);
-    loft('ribbonKnot', 'HairTrim', [[-.09,.06],[0,.108],[.09,.06]], ([x,w],u,v) => local(x,u*w,v*w));
   } else if (kind === 'clasp') {
     for (const d of [-1, 1]) {
       loft(d < 0 ? 'claspUpper' : 'claspLower', 'HairTrim', [[-.22,.009],[-.19,.031],[0,.034],[.19,.031],[.22,.009]],
