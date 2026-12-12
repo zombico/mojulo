@@ -7,3 +7,5 @@ Modern painted mouths keep the five spoken vowels, closed consonants and left or
 New modern painted faces carry independent left and right brow and eyelid drawings through speech and acting. The four looks have distinct resting brows. Large face textures widen when the original layout exceeds 4096 pixels in height.
 
 New modern painted rigs follow the performance's gaze during speech. The eyes turn together, blink independently and contract their pupils in shock. Older style records retain the smaller fixed-gaze rig.
+
+Modern anime hairstyles now use cut-specific fringe and crown guides, a softer highlight across the locks, and a continuous back edge on the long and bob cuts. The lead's six additional crown locks use fewer rings at play grade.

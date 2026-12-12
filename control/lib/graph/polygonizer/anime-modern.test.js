@@ -125,6 +125,30 @@ describe('modern-anime', () => {
     expect(Object.values(audit).every((r) => r.pass)).toBe(true);
   }, 30000);
 
+  it('keeps cut guides on the matching family and honours replacements', () => {
+    const lead = character('male', 'modern-anime', 'lead');
+    expect(animeHeroEffective(lead).hair.crownAccents).toBe('grow');
+    expect(animeHeroEffective({ ...lead, hair: 'none' }).hair).toBe('none');
+    expect(animeHeroEffective({ ...lead, hair: 'bob' }).hair.crownAccents).toBe('none');
+    expect(animeHeroEffective({ ...lead, hair: { crownAccents: 'tuck' } }).hair.crownAccents).toBe('tuck');
+    delete lead.animeStyleResolved.cuts;
+    expect(animeHeroEffective(lead).hair.crownAccents).toBe('none');
+  });
+
+  it('keeps all six crown guides sealed at both budgets and under wind', () => {
+    const h = character('male', 'modern-anime', 'lead'), eff = animeHeroEffective(h);
+    for (const grade of ['play', undefined]) {
+      const recipe = animeHead({ ...eff, preset: heroHeadPole(h), grade, hair: { ...eff.hair, spine: { wind: { R: 0.5, dir: 60 } } } });
+      const locks = Object.keys(recipe.parts).filter(p => p.startsWith('hairCrown'));
+      expect(locks).toHaveLength(6);
+      const audit = auditLayered(compileLayered(recipe));
+      for (const key of locks) {
+        expect(Object.keys(recipe.parts[key].faces)).toHaveLength(grade ? 64 : 112);
+        expect(audit[key].pass).toBe(true);
+      }
+    }
+  }, 90000);
+
   it('fits secondary locks to their guides and carries them through wind', () => {
     const hero = character('female', 'modern-anime', 'heroine');
     const eff = animeHeroEffective(hero);
@@ -151,9 +175,9 @@ describe('modern-anime', () => {
     const recipe = animeHead({ ...animeHeroEffective(hero), preset: heroHeadPole(hero), grade: 'play' });
     const mesh = compileLayered(recipe), light = resolveCharacterLight({ hero, recipe });
     const fills = (light) => characterLitPieces(mesh, { light, palette: recipe.palette })
-      .filter((p) => p.part.startsWith('hair')).map((p) => p.fill);
+      .filter((p) => p.part.startsWith('hair')).flatMap((p) => p.soft ?? [p.fill]);
     const tones = fills(light);
-    expect(new Set(tones).size).toBeGreaterThan(3);
+    expect(new Set(tones).size).toBeGreaterThan(24);
     expect(fills(JSON.parse(JSON.stringify(light)))).toEqual(tones);
   }, 30000);
 

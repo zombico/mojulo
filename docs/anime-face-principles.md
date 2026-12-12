@@ -121,3 +121,11 @@ The reader takes the stronger of yaw and pitch once the performance reaches six 
 Use the rig's weight function to combine gaze with named brows and lids. For a turned eye, supply a named brow or leave it at rest. Numeric brow clips retain their original behavior looking ahead. `drawings.gaze` maps each gaze, side and base eye target (or `open`) to a single replacement target. Switch that target on in place of the original eye target, with STEP interpolation.
 
 Budget for close-ups. The four example rigs grow from 78 to 188 targets, including partial blinks. The largest example uses a 4096 × 4096 atlas. The regular `shonen-high` default stays unchanged.
+
+### Hair silhouettes and reflected light
+
+The modern style stores a cut layer per archetype. Heroine has a longer continuous back edge and a divided fringe. Lead grows six swept locks from the fitted crown. Rival combines five guides into one broad section over the brow, with a second section at the temple. Stoic keeps the crown close and wears a shorter fringe.
+
+The cut is applied when the look matches the stored hair family. Naming a replacement family in the hero's hair settings bypasses the cut. Individual hair controls still compose over it. The lead's extra locks use seven rings in close-up and four at play grade. They follow the same wind path as the other locks.
+
+The default modern highlight uses the rest head's height and the key light's azimuth. A soft colour variation under the sharp highlight is interpolated at cel boundaries, keeping the colour attached to the hair in motion. The extra colour uses vertex colours and adds no texture. Renderers reading only flat fills see the cel highlight without the gradient.

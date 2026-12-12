@@ -176,12 +176,18 @@ export function composeAnime(hero, defaultStyle, { hairBase = null } = {}) {
   // THE STYLE POLE (anime-styles.js): the game's family of faces, over the head's form and under every other layer
   const St = animeStyleOf(hero, castHeadPole(hero));
   const { from: _f, ...face } = resolveAnimeFace([animeFormFaceOf(hero), St?.face, ...(C ? C.face : []), R ? C.round : null, boy ? C.male : null, boy && R ? C.roundMale : null, L?.face, hero.face, G?.face].filter(Boolean));
+  const fromLook = table => St && animeFormed(hero) && table && L?.words?.map(w => table[w]).filter(Boolean).at(-1);
+  const cut = fromLook(hero.animeStyleResolved?.cuts);
   const own = hero.hair === 'none' ? 'none' : hero.hair;
   // a layer may itself be a list (a family word and its controls): its entries join the layers in order, so its family is
   // read as named and its controls and lock edits compose like any other entry's
   const layers = own === 'none' ? [] : [L?.hair, own, G?.hair].flatMap((x) => (Array.isArray(x) ? x : [x])).filter((x) => x !== undefined && x !== null);
   const named = !!hairBase && own !== 'none' && resolveAnimeHair(layers).style !== null;
   const base = hairBase && own !== 'none' ? [hairBase.form, ...(named ? [] : [hairBase.cut])] : [];
+  // An explicit family, including a named hair override, replaces the
+  // cut. Individual controls and hand-edited guides still compose over it.
+  if (hairBase && cut && L.hair?.style === cut.family && own !== 'none' &&
+      !resolveAnimeHair(own).style && !L.hair.shapes) base.push(cut.layer);
   const hair = own === 'none' ? 'none' : resolveAnimeHair([...base, ...layers]);
   if (hair !== 'none' && hair.style === null) hair.style = defaultStyle;
   const hairWords = own === 'none' ? null : resolveAnimeHair([...base, ...(Array.isArray(L?.hair) ? L.hair : [L?.hair])].filter((x) => x !== undefined && x !== null)), hairCut = hairBase && own !== 'none' && !named ? hairBase.cut : null;
@@ -193,7 +199,6 @@ export function composeAnime(hero, defaultStyle, { hairBase = null } = {}) {
   const bodyTune = Bd ? { ...(St?.tune ?? {}), ...Bd.tune, ...(fit ? { head: (St.tune?.head ?? 1) * fit } : {}), ...(neck ? { neckGirth: (Bd.tune.neckGirth ?? 1) * neck } : {}) } : St?.tune;
   const { from: _t, ...tune } = resolveTune([bodyTune, L?.tune, hero.tune, G?.tune].filter(Boolean));
   // Last named archetype wins. The author's own sculpt still takes precedence.
-  const fromLook = table => St && animeFormed(hero) && table && L?.words?.map(w => table[w]).filter(Boolean).at(-1);
   const noseShape = fromLook(hero.animeStyleResolved?.noses);
   const mouthShape = fromLook(hero.animeStyleResolved?.mouths);
   const sculpt = hero.sculpt === false ? false : resolveAnimeSculpt([animeFormOf(hero), St?.sculpt, noseShape ? { noseShape } : null, mouthShape ? { mouthShape } : null, fromLook(hero.animeStyleResolved?.brows) || null, C?.sculpt, L?.sculpt, hero.sculpt, G?.sculpt].filter((x) => x !== undefined && x !== null));

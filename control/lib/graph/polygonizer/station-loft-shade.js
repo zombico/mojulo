@@ -65,6 +65,7 @@ export const ANIME_HAIR_HIGHLIGHT = deepFreeze({ female: resolveToonLight({ high
 /** the default light with the pole's highlight (frozen, shared) */
 const ANIME_LIGHT_OF = deepFreeze({ female: { ...resolveToonLight(true), highlight: ANIME_HAIR_HIGHLIGHT.female }, male: { ...resolveToonLight(true), highlight: ANIME_HAIR_HIGHLIGHT.male } });
 // A broken crescent across the locks, shared by both soft contours.
+const SATIN_HAIR = deepFreeze(resolveToonLight({ highlight: { Hair: { kind: 'ring', threshold: 0.34, band: [0.12, 0.248], falloff: 1.4 } } }).highlight);
 const SOFT_HAIR = deepFreeze(resolveToonLight({ highlight: { Hair: { kind: 'ring', threshold: 0.44, band: [0.155, 0.255], falloff: 1.6 } } }).highlight);
 const animePole = (hero) => { const cast = hero.cast && typeof hero.cast === 'object' && !Array.isArray(hero.cast) ? hero.cast.pole ?? 'male' : hero.cast;   // the build form { pole, build } stands on its pole
   return hero.headPreset === 'female' || hero.headPreset === 'male' ? hero.headPreset : cast === 'female' || cast === 'male' ? cast : 'male'; };
@@ -128,6 +129,7 @@ export function resolveCharacterLight(manifest, ctx = {}) {
   const painterly = anime && !!manifest.hero.painterly;
   const hero = manifest?.hero;
   const finish = anime && (hero.sculpt?.finish ?? hero.animeStyleResolved?.[animePole(hero)]?.sculpt?.finish);
+  const hairLight = hero?.animeStyleResolved?.cuts ? SATIN_HAIR : SOFT_HAIR;
   const softHair = anime && (manifest.recipe?.parts?.face ? !!manifest.recipe.parts.face.softContour : hero.sculpt !== false && finish === 'modern-soft');
   // (and keeps the painted face's brow block, the `Brow` group, unlit as the ink is)
   const brow = (l) => (!painterly || (l.unlit ?? []).includes('Brow') ? l : { ...l, unlit: [...(l.unlit ?? []), 'Brow'] });
@@ -136,13 +138,13 @@ export function resolveCharacterLight(manifest, ctx = {}) {
   // gives its people, turning with the body as the hero's does), keeping the creature's shades by value (a dark coat's
   // form still reads) and its materials drawn
   if (own && !anime && (manifest?.toon ?? manifest?.scene?.toon)?.light === true && isBuiltAnimal(manifest)) return creatureLight(manifest, HERO_LIT);
-  if (own) { const l = anime && own.highlight === undefined ? { ...own, highlight: softHair ? SOFT_HAIR : ANIME_HAIR_HIGHLIGHT[animePole(manifest.hero)] } : own; return withToonMaterials(brow(painterly && l.soft === undefined ? { ...l, soft: PAINTERLY_SOFT } : l), manifest, anime); }
+  if (own) { const l = anime && own.highlight === undefined ? { ...own, highlight: softHair ? hairLight : ANIME_HAIR_HIGHLIGHT[animePole(manifest.hero)] } : own; return withToonMaterials(brow(painterly && l.soft === undefined ? { ...l, soft: PAINTERLY_SOFT } : l), manifest, anime); }
   // a CREATURE (a layered plan that is no hero and no built animal: create_character's `as: 'creature'`, drawn or designed
   // by hand) takes the character light too, as a hero does: the toon step (a drawn one's markings stepped in it), the ink,
   // the metal's gloss when it wears plate. A carved creature (a statue) keeps the stone's light
   if (!anime) return isCreature(manifest) ? creatureLight(manifest) : null;
   const poleLight = ANIME_LIGHT_OF[animePole(manifest.hero)];
-  const key = softHair ? { ...poleLight, highlight: SOFT_HAIR } : poleLight;
+  const key = softHair ? { ...poleLight, highlight: hairLight } : poleLight;
   const base = painterly ? brow({ ...key, soft: PAINTERLY_SOFT }) : key;
   const lit = wearsMetal(manifest.hero) ? { ...base, highlight: { ...(base.highlight || {}), ...METAL_HIGHLIGHT } } : base;
   return withToonMaterials(lit, manifest, anime);
@@ -734,10 +736,11 @@ export function characterLitPieces(mesh, { light = ANIME_CHARACTER_LIGHT, normal
   // part and palette entry, without adding a cut or another material group.
   // The light can cross a worker boundary, so compare its values rather
   // than relying on the identity of the frozen rule.
-  const hair = HI.get('Hair'), rule = hair?.R, preset = SOFT_HAIR.Hair;
+  const hair = HI.get('Hair'), rule = hair?.R, preset = rule?.threshold === SATIN_HAIR.Hair.threshold ? SATIN_HAIR.Hair : SOFT_HAIR.Hair;
   const softLocks = !!rest.parts?.face?.softContour && rule?.kind === preset.kind &&
     rule.threshold === preset.threshold && rule.falloff === preset.falloff &&
     rule.band[0] === preset.band[0] && rule.band[1] === preset.band[1] && !rule.parts;
+  const satin = softLocks && preset === SATIN_HAIR.Hair;
   const lockTones = new Map();
   const lockTone = (part, base) => {
     const key = part + '|' + base;
@@ -763,6 +766,13 @@ export function characterLitPieces(mesh, { light = ANIME_CHARACTER_LIGHT, normal
       // Vary the height and taper around the rest head so the marks follow
       // the locks through a turn, with one scalar per shared vertex.
       const a = turn + H.key;
+      if (satin) {
+        // Sweep across the crown. A wider lobe rolls into a short,
+        // pointed glint on the far side of each lock.
+        const wave = 0.36 * dmath.sin(3 * a) + 0.16 * dmath.cos(7 * a);
+        const width = 0.61 + 0.28 * dmath.cos(9 * a) + 0.11 * dmath.sin(19 * a);
+        return Math.min(d - H.R.threshold, w * width - Math.abs(u + wave));
+      }
       u = (u + 0.26 * dmath.sin(5 * a) + 0.07 * dmath.sin(12 * a)) / (0.60 + 0.39 * dmath.cos(14 * a) + 0.13 * dmath.sin(27 * a));
     }
     return w > 1e-6 ? Math.min(d - H.R.threshold, 1 - (u / w) ** 2) : -1;
@@ -891,9 +901,37 @@ export function characterLitPieces(mesh, { light = ANIME_CHARACTER_LIGHT, normal
   // linear light), its `fill` the band's middle (what a consumer without corner colours, the rig pack, shows)
   const dAt = (f, r) => { if (r.mix) return r.mix.reduce((a, x) => a + dAt(f, x), 0) / r.mix.length; const w = baryOf(f.tri, r); return w[0] * f.soft.d[0] + w[1] * f.soft.d[1] + w[2] * f.soft.d[2]; };
   const graded = (f, k) => mixLinear(f.soft.shade, f.soft.base, Math.min(1, Math.max(0, k)));
+  // Shade from rest coordinates so a posed or wind-blown lock keeps
+  // its colour. Interpolate the same values at every cel cut on an edge.
+  const sheen = new Map();
+  const hairLightAt = (vi) => {
+    if (!sheen.has(vi)) {
+      const [x, y, z] = rest.vertices[vi];
+      const a = dmath.atan2(x - hair.axis[0], y - hair.axis[1]);
+      const h = (z - hair.zc) / hair.hw;
+      const arc = Math.max(0, 1 - Math.abs(h + 0.32 * dmath.sin(3 * a)) / 3);
+      const key = Math.max(0, dmath.cos(a - hair.key));
+      sheen.set(vi, 0.42 * arc * key + 0.36 * arc + 0.18 * dmath.cos(10 * a + h * 0.37) + 0.09 * key - 0.28);
+    }
+    return sheen.get(vi);
+  };
+  const sheenAt = (f, r) => {
+    if (r.vi !== undefined) return hairLightAt(r.vi);
+    if (r.mix) return r.mix.reduce((sum, q) => sum + sheenAt(f, q), 0) / r.mix.length;
+    return baryOf(f.tri, r).reduce((sum, w, j) => sum + w * hairLightAt(f.tri[j]), 0);
+  };
+  const sheenColours = new Map();
+  const tintLock = (hex, f, r) => {
+    const k = sheenAt(f, r);
+    if (!sheenColours.has(hex)) sheenColours.set(hex, derivedHighlight(hex) ?? hex);
+    return k > 0 ? mixLinear(hex, sheenColours.get(hex), k) : mixLinear(hex, '#1f122e', -k * 0.72);
+  };
   const emit = (tris, fill, f) => {
     for (const T of tris) {
       if (fill === BAND) pieces.push({ fi: f.fi, refs: T, fill: graded(f, 0.5), soft: T.map((r) => graded(f, (dAt(f, r) - f.soft.lo) / f.soft.w)), outNormal: f.outNormal, part: f.partName, mark: f.mark === true });
+      else if (satin && !f.mark && mesh.groups[f.fi] === 'Hair' && !tint?.[f.fi] && !glow.has('Hair')) {
+        pieces.push({ fi: f.fi, refs: T, fill, soft: T.map(r => tintLock(fill, f, r)), outNormal: f.outNormal, part: f.partName, mark: false });
+      }
       else pieces.push({ fi: f.fi, refs: T, fill, outNormal: f.outNormal, part: f.partName, mark: f.mark === true });
     }
   };

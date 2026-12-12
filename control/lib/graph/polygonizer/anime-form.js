@@ -756,8 +756,11 @@ export function buildAnime(r, options = {}) {
     if (accents && (i === 1 || i === 3 || i === 5) && !r.locks?.['fringe-' + (i + 1)]) {
       const dir = i === 3 ? (h.sweep + h.part < 0 ? -1 : 1) : Math.sign(x);
       const root2 = add(root, [-0.035 * dir, 0, 0]);
-      const bend = add(control, [0.115 * dir * vx, 0.025, -0.183 * depth]);
-      const end = add(tip, [0.12 * dir * vx, i === 3 ? 0.018 : (i === 1 ? -0.088 : -0.06) * h.fringe, -0.098 * depth]);
+      // Follow the cut's forehead clearance on both the parent and
+      // the finer lock, especially in profile.
+      const standOff = Math.min(1, (HF.lift?.front ?? 0.05) / 0.05);
+      const bend = add(control, [0.115 * dir * vx, 0.025, -0.183 * depth * standOff]);
+      const end = add(tip, [0.12 * dir * vx, i === 3 ? 0.018 : (i === 1 ? -0.088 : -0.06) * h.fringe, -0.098 * depth * standOff]);
       lock('fringe-' + (8 + (i - 1) / 2), root2, bend, end, w * 0.65, [0, 0, -1], 1.12, 0.64, false, accentRings);
     }
     if (SB && !(SB.keep || []).includes('fringe-' + (i + 1))) {
@@ -796,6 +799,18 @@ export function buildAnime(r, options = {}) {
   // 'none': not grown
   if (short && HF?.crown === 'tuck') for (const side of [-1, 1]) for (let i = 0; i < 3; i++) lock('crown-' + side + '-' + i, [side * 0.13, 0.97, -0.04 + i * 0.13], [side * (0.45 + i * 0.08), 1.27 - 0.17, -0.01 + i * 0.12], [side * (0.74 + i * 0.07) * 0.92, 0.96 + i * 0.07 - 0.1, 0.02 + i * 0.14], 0.12, [0, 1, 0]);
   else if (short && HF?.crown !== 'none') for (const side of [-1, 1]) for (let i = 0; i < 3; i++) {
+    // Sweep the modern short cut over the fitted dome. The three locks
+    // leave the part at different angles and end just outside the cap.
+    if (softLocks && FIT && SEC && !SP) {
+      const az = [0.89, 1.35, 1.88][i], sign = side * (h.part < 0 ? -1 : 1);
+      const root = add(capPoint(side * az, 0.09), [0, -0.13, 0]);
+      const bend = capPoint(side * az, 0.28);
+      const end = capPoint(side * (az + 0.18), [0.84, 0.54, 0.31][i] + sign * 0.035);
+      const normal = [side * dmath.sin(az), 0.82, -dmath.cos(az)];
+      lock('crown-' + side + '-' + i, root, add(bend, mul(normal, 0.114)),
+        add(end, [side * (0.22 - i * 0.04), 0.055 - sign * 0.044, 0.04]), 0.255, normal, 1.08, 1.85, true, accentRings);
+      continue;
+    }
     const root0 = [side * 0.13, 0.97, -0.04 + i * 0.13], control0 = [side * (0.45 + i * 0.08), 1.27, -0.01 + i * 0.12], tip0 = [side * (0.74 + i * 0.07), 0.96 + i * 0.07, 0.02 + i * 0.14];
     if (!SP) { lock('crown-' + side + '-' + i, root0, control0, tip0, 0.12, [0, 1, 0]); continue; }
     // the spike from the table: its angle off the vertical in the face's plane, its reach, its width, its lean (+ back, − forward)
