@@ -1146,6 +1146,7 @@ export function emitThreeWorld({ cityMap = null, bagUi = null, phoneUi = null, j
   // walkers that wait at signalled crossings (the planned city's) read the cars' signals; any other walks as before
   // (a played district's people react to the street, walkers.js `react`: where its pilot gets into cars, a played city)
   const walkersReact = !capture && walkerList.some((w) => w.blend) && (Array.isArray(entities) ? entities : []).some((e) => e && e.mount && e.mount.cab);
+  const walkerFollow = !capture && walkerList.some(w => w.follow);
   const walkersBlock = walkerList.length ? walkersChannelScript(walkerList, walkerBank, { cast: castsActors, capture: !!capture, ...(walkerList.some((w) => Array.isArray(w.holds)) ? { signals: Array.isArray(signals) ? signals : [] } : {}), ...(walkersReact ? { react: true } : {}) }) : '';
   // rig preview channel (rig-preview plan): a packed figure carrying `preview` plays its clips in place
   // on this page (the eyes gate for a rigged layered solid). The bank carries the figure once, without
@@ -1653,8 +1654,8 @@ controls.addEventListener('start', () => { controls.autoRotate = false; });
 ` : ''}
 
 ${screen ? `let __camAt = 0;
-` : ''}function applyCam(i){
-  const c = CAMS[i];${screen ? ' __camAt = i;' : ''}
+` : ''}function applyCam(i${walkerFollow ? ', pin = false' : ''}){
+${walkerFollow ? '  if (pin) __releaseWalkerFollow();\n' : ''}  const c = CAMS[i];${screen ? ' __camAt = i;' : ''}
   camera.position.set(c.pos[0], c.pos[1], c.pos[2]);
   controls.target.set(c.target[0], c.target[1], c.target[2]);
   camera.fov = ${screen ? 'screenFov(c.vfov)' : 'c.vfov'}; camera.updateProjectionMatrix();
@@ -1697,7 +1698,7 @@ ${spin ? `  // showcase FIT (?spin=1): the preset shots frame tight (and target 
 ` : ''}  controls.update();
   [...hud.children].forEach((b, k) => b.classList.toggle('on', k === i));
 }
-CAMS.forEach((c, i) => { const b = document.createElement('button'); b.textContent = c.name; b.onclick = () => applyCam(i); hud.appendChild(b); });
+CAMS.forEach((c, i) => { const b = document.createElement('button'); b.textContent = c.name; b.onclick = () => applyCam(i${walkerFollow ? ', true' : ''}); hud.appendChild(b); });
 
 // Wireframe (construction) mode: hide the lit fills, show feature-edge lines built per group with
 // EdgesGeometry — coplanar quad diagonals are dropped (a clean ring/profile cage, not triangle

@@ -291,7 +291,7 @@ export function frontsOf(wall, spec, R) {
       // (an open shop's sign its store's own colour, `signs`, where it is told one)
       const frame = pick(P.shop), sign0 = pick(P.sign), sign = spec.signs?.[i] ?? sign0;
       // (a shop sunk under its row's pad, `sinks`: its front as far down, its door on its floor)
-      const zb = z0 - (spec.sinks?.[i] ?? 0);
+      const zb = z0 - (spec.sinks?.[i] ?? 0), first = out.length;
       put(pieceOf(i), u, zb, { frame, sign }, sc(w / FRONTAGE.shop.w, shopRise(floorH)));
       // (a blade sign over some, at the bay's end, in its sign's colour: by the place's own hash, so no other dice move)
       if (spec.blades && strHash(`${facing}:${pos0(u)}`) % 100 < FRONTAGE.blade * 100) put('blade', u + w / 2 - 0.45, zb, { board: sign }, sc(1, shopRise(floorH)));
@@ -311,6 +311,8 @@ export function frontsOf(wall, spec, R) {
         }
       }
       if (R() < FRONTAGE.shop.awning) put('awning', u, zb, { awning: pick(P.awning) }, sc(w / FRONTAGE.shop.w, shopRise(floorH)));
+      // Observe the settled bay as a unit, including its drawn shutter and entered floor.
+      spec.observeBay?.(i, w, out.slice(first));
     }
     // (a band over the shops, the storey's floor)
     put('band', 0, z0 + floorH - 0.18, { band: pick(P.shop) }, sc(L, 0.5));

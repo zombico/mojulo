@@ -67,6 +67,8 @@ import { ORGANIC_SHAPES } from '../city/plan/organic.js';
 import { assembleBoxCityScene } from '../scene/scene-css3d.js';
 import { kitTemplates, polishedKitTemplates } from './kit.js';
 import { labelGeoSigns, selectGeoPolish, splitGeoRepeat } from './street-detail.js';
+import { geoThresholdLight } from './threshold-light.js';
+import { collectShops, shopWalkRepeats } from './shop-walk.js';
 import { frontageTemplates, polishedFrontTemplate, frontsOf, wallsOf, shopBays, shopRise, entriesOf, FRONTAGE, FACINGS } from './frontage.js';
 import { SLOT, slotOf, storeSlot, tenantOf } from '../retail/store-slot.js';
 import { parkCar, carRepeats, carModel } from '../geotown/cars.js';
@@ -2898,6 +2900,7 @@ export function assembleGeocityScene(m, ctx = {}) {
   // (its OFFICE tower, `office`: of the office fronts near the eye whose street wall has the room for a lobby, the one nearest
   // the walk's start, its lobby a level's door into the office's own building, gameworld/levels.js officeDoor)
   const lobbies = [], offices = [];
+  const leases = d.spec.shopWalk && E?.evoke !== 'skyline' ? collectShops(d.spec.shopWalk, seed, entered, ENTER?.cards) : null;
   for (const F of fronts) {
     if (!nearEye(F.q)) continue;
     const R = streamOf(seed, 'frontage', `${F.b.id}:${F.q.map((v) => Math.round(v)).join(',')}`), one = (xs) => [xs[Math.floor(R() * xs.length)]];
@@ -2909,10 +2912,10 @@ export function assembleGeocityScene(m, ctx = {}) {
       // (a row of shops walked into: its ground its shops, each open)
       const side = F.b.sides?.[f], ground = F.open ? 'shops' : F.house ? (f === F.house ? 'entries' : 'windows') : groundOf(F.use, side, F.b);
       if (d.spec.office && F.use === 'office' && ground === 'lobby' && W4[f].L >= FRONTAGE.lobby.w + 2) { const n = FACINGS[f], t = [-n[1], n[0]], o = F.ground ? FRONT_PROUD : 0; lobbies.push({ b: F.b, at: [W4[f].a[0] + n[0] * o + t[0] * W4[f].L / 2, W4[f].a[1] + n[1] * o + t[1] * W4[f].L / 2, F.z0], N: n }); }
-      for (const p of frontsOf({ facing: f, a: W4[f].a, L: W4[f].L, z0: F.z0, ...(F.ground ? { out: FRONT_PROUD } : {}) }, { storeys: F.storeys, floorH: F.floorH, use: F.use, ground, palette, ...(formB ? { panes: true } : {}), ...(F.b.ring !== 'outskirts' ? { blades: true } : {}), lived: true, frames: FRONT_PAINT.frame, ...(F.ground ? { windows: false } : {}), ...(F.house ? { balconies: false } : {}), ...(F.open ? { open: F.open, signs: F.signs, ...(F.sinks ? { sinks: F.sinks } : {}) } : {}) }, R)) {
+      for (const p of frontsOf({ facing: f, a: W4[f].a, L: W4[f].L, z0: F.z0, ...(F.ground ? { out: FRONT_PROUD } : {}) }, { storeys: F.storeys, floorH: F.floorH, use: F.use, ground, palette, ...(leases ? { observeBay: (i, width, pieces) => leases.observe(F.b, f, W4[f], i, width, pieces) } : {}), ...(formB ? { panes: true } : {}), ...(F.b.ring !== 'outskirts' ? { blades: true } : {}), lived: true, frames: FRONT_PAINT.frame, ...(F.ground ? { windows: false } : {}), ...(F.house ? { balconies: false } : {}), ...(F.open ? { open: F.open, signs: F.signs, ...(F.sinks ? { sinks: F.sinks } : {}) } : {}) }, R)) {
         // (what a shop puts out on its walk, frontage.js `lived`: the street's kit on the ground it stands on, never the road)
         if (p.key.startsWith('life:')) { const [x, y] = p.pos; if (!roadAt(x, y)) { const b = F.b, q = b?.rect, inB = !!q && x >= q[0] && x <= q[2] && y >= q[1] && y <= q[3]; stamp(p.key.slice(5), [x, y, inB ? zOf.get(b.id)?.(x, y) ?? p.pos[2] : q ? S(x, y) + KERB : p.pos[2]], 0); counts.life = (counts.life ?? 0) + 1; } continue; }
-        (frontStamps.get(p.key) ?? frontStamps.set(p.key, []).get(p.key)).push({ pos: P3(p.pos), ...(p.scale ? { scale: p.scale } : {}), ...(p.tint ? { tint: p.tint } : {}) });
+        (frontStamps.get(p.key) ?? frontStamps.set(p.key, []).get(p.key)).push({ pos: leases ? p.pos : P3(p.pos), ...(p.scale ? { scale: p.scale } : {}), ...(p.tint ? { tint: p.tint } : {}) });
         // (a SHOPFRONT for the level that asks, `ctx.shopfronts`: each shop bay's frame, where it faces and the store a
         // tenant would be, a place a job may send a hero to the kerb before; never walked into, and nothing drawn by it)
         if (ENTER && Array.isArray(ctx.shopfronts) && p.key.startsWith('shop-frame')) { const id = `front-${F.b.id}:${f}:${Math.round(p.pos[0])},${Math.round(p.pos[1])}`; ctx.shopfronts.push({ id, block: F.b.id, at: P3(p.pos), N: [...FACINGS[f], 0], card: tenantOf(F.b.kind === 'edge' ? 'avenue' : 'main-street', streamOf(seed, 'tenant', id), { cards: ENTER.cards }) }); }
@@ -3027,6 +3030,28 @@ export function assembleGeocityScene(m, ctx = {}) {
     for (const [k, list] of stamps) if (STOOD.includes(k.split(':')[0])) stamps.set(k, list.filter((t) => !onRoad(t.pos[0], t.pos[1], t.pos[2])));
     for (const [k, list] of trees) trees.set(k, list.filter((t) => !onRoad(t.x, t.y, t.z0)));
   }
+  const shopWalk = leases?.finish((block, x, y) => {
+    // zOf is the terrace builder's sampler. Only use it inside that pad; off its edge
+    // the surrounding walk is draped, not another tile of the block.
+    const q = block.rect, zAt = zOf.get(block.id);
+    return q && zAt && x >= q[0] && x <= q[2] && y >= q[1] && y <= q[3] ? r5(zAt(x, y)) : null;
+  });
+  // One warm destination in the district, not a lamp on every frontage. The
+  // same contact grounding remains in the noon comparison.
+  let threshold = null;
+  if (shopWalk) {
+    const ask = d.spec.shopWalk, [x, y] = ask.destination ?? ask.path.at(-1);
+    const distance = (b) => Math.hypot(b.at[0] - x, b.at[1] - y);
+    const picks = shopWalk.bays.filter(b => b.state === 'open' && b.tier === 'near' && (!ask.destination || distance(b) <= 12))
+      .sort((a, b) => distance(a) - distance(b));
+    for (const bay of picks) {
+      const decals = geoThresholdLight(bay, faces, { warm: night });
+      if (!(night ? decals.some(f => f.shadowColor?.[0] === 255) : decals.length)) continue;
+      faces.push(...decals);
+      threshold = { bay: bay.id, count: decals.length, warm: night };
+      break;
+    }
+  }
   const closeKit = E?.evoke !== 'skyline' ? selectGeoPolish(stamps, d.spec.streetDetail) : null;
   const closeFront = E?.evoke !== 'skyline' ? selectGeoPolish(frontStamps, d.spec.streetDetail, true) : null;
   const named = E?.evoke !== 'skyline' && signRoads
@@ -3093,6 +3118,7 @@ export function assembleGeocityScene(m, ctx = {}) {
     // template is one a facing and never turned, so the sky and the sun by its facing ride its own corners; the sun's
     // shadow is the page's, the hour's map)
     const FT = frontageTemplates(LIGHT, { frames: FRONT_PAINT.frame, ...(formB ? { flat: true, panes: true } : {}) }), frontLit = formB ? formFront() : null;
+    if (shopWalk) repeats.push(...shopWalkRepeats(shopWalk, LIGHT, frontLit, kit));
     for (const [key, transforms] of [...frontStamps].sort(([a], [b]) => a.localeCompare(b))) {
       const fg = `geocity:front-${key.split(':')[0]}`, bake = (tpl) => frontLit && !key.startsWith('interior-') ? frontLit(tpl.map(f => glazed(f, GLAZED, fg))) : tpl;
       const better = closeFront?.size && transforms.some(t => closeFront.has(t)) ? polishedFrontTemplate(key, LIGHT, !!formB) : null;
@@ -3259,6 +3285,7 @@ export function assembleGeocityScene(m, ctx = {}) {
     geocity: {
       metro: d.metro.id, grammar: G.label, frame: d.frame, land: d.land.range, seat: d.seat, evoke: d.spec.evoke, play: d.spec.play, ...(night ? { night: { ambient: NIGHT_CITY.ambient, moon: NIGHT_CITY.moon, lamps: d.metro.lamps ?? NIGHT_CITY.lamps } } : {}),
       ...(E ? { evoked: { ...(E.at ? { at: E.at } : {}), ...(E.along ? { along: E.along } : {}), detail: E.blocks.length, massing: E.regions.length } } : {}),
+      ...(shopWalk ? { shopWalk: { ...(threshold ? { threshold } : {}), bays: shopWalk.bays } } : {}),
       ...(closeKit || closeFront || named ? { streetDetail: { fixtureStamps: closeKit?.size ?? 0, frontageStamps: closeFront?.size ?? 0, signs: named?.signs ?? [] } } : {}),
       counts: { neighbourhoods: d.regions.length, blocks: Object.values(kinds).reduce((a, n) => a + n, 0), segments: kinds, ...counts, faces: faces.length },
       neighbourhoods: d.regions.map((r) => ({ id: r.id, ring: r.ring, builds: r.builds, ...(r.industrial ? { industrial: true } : {}), storeys: r.storeys.median, blocks: r.blocks.length, park: r.park || !!r.parkRect, ...(r.node ? { node: r.node } : {}), ...(r.beyond.length ? { beyond: r.beyond } : {}) })),
