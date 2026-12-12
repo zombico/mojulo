@@ -48,7 +48,7 @@ for (const hour of hours) {
   const frame = (name, cameraPosition, lookAt, horizontalFov) => ({ name, worldFraming: { cameraPosition, lookAt, horizontalFov } });
   const cameras = [
     frame('Approach', stand([413.1, 119]), [409.95, 144.8, 5.0], 66),
-    frame('Market', stand([414.42, 151.60]), [409.68, 149.05748, 5.12], 93),
+    frame('Market', stand([413.83, 151.68748]), [409.68, 149.05748, 5.12], 93),
     frame('Turn the corner', stand([413, 189]), [401.6, 186.2, 6.1], 70),
     ...payload.cameras,
   ];
