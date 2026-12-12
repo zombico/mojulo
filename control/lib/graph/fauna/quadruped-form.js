@@ -67,5 +67,6 @@ export function sculptBody(plan, family) {
   if (neck.rMid) neck.rMid = pair(neck.rMid).map(r => r*(1+.13*strength));
   muscle(byName.upperArmR,strength,false);
   muscle(byName.thighR,strength,true);
+  plan.bodyForm = "sculpted";
   return plan;
 }

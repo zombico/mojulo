@@ -1,3 +1,4 @@
+import { jointMotion } from './joint-motion.js';
 import { flightWings } from './flight-wings.js';
 import { naturalSurface } from './natural-surface.js';
 import { coatOptions } from './coat-study.js';
@@ -146,6 +147,7 @@ export function withMotion(plan, id, gaits = motionGaits(id), keys = 24, { behav
   for (const s of out.segments) if (B.segments[s.name] !== undefined) s.bind = B.segments[s.name];
   if (out.heads?.length) out.heads[0] = { ...out.heads[0], bind: B.head };
   out.motion = { species: id, gaits: [...gaits], keys };
+  if (plan.bodyForm === "sculpted") out.motion.bodyForm = plan.bodyForm;
   if (behaviors.length) out.motion.behaviors = [...behaviors];
   if (Object.keys(variants || {}).length) out.motion.variants = { ...variants };
   if (reactions.length) out.motion.reactions = [...reactions];
@@ -220,18 +222,18 @@ export function behaviorSeconds(id, behavior, { variant } = {}) {
 export function packFaunaRig(mesh, skin, motion, opts = {}) {
   const { species: id, gaits = [], behaviors = [], variants = {}, reactions = [], strike, strikes, keys = 24 } = motion, dz = opts.dz || 0;
   const S = faunaSkeleton(id);
-  const flight = gaits.some(g => g === 'fly' || g === 'glide') && flightWings(id, mesh, skin, S.bones);
-  const bones = flight?.bones ?? S.bones;
+  const deformation = motion.bodyForm === 'sculpted' ? jointMotion(mesh, skin, S.bones, quatOfRows) : gaits.some(g => g === 'fly' || g === 'glide') && flightWings(id, mesh, skin, S.bones);
+  const bones = deformation?.bones ?? S.bones;
   const stand = { joints: {}, bones: bones.map((b) => ({ id: b.id, head: `${b.id}:h`, tail: `${b.id}:t` })) };
   for (const b of bones) { stand.joints[`${b.id}:h`] = b.head; stand.joints[`${b.id}:t`] = b.tail; }
   if (motion.surface === 'natural-v1') opts = naturalSurface(mesh, id, opts);
   else if (motion.surface) opts = coatOptions(mesh, id, motion.surface, opts, motion.catStyle);
-  const pack = packLayeredRig(mesh, flight?.skin ?? skin, stand, { ...opts, clips: {} });
+  const pack = packLayeredRig(mesh, deformation?.skin ?? skin, stand, { ...opts, clips: {} });
   const clips = {};
   const packed = (frames) => {
     const flat = [];
     for (const f of frames) {
-      const posed = flight ? flight.pose(f) : f.bones;
+      const posed = deformation ? deformation.pose(f) : f.bones;
       for (const b of bones) {
         const p = posed[b.id];
         flat.push(...quatOfRows(p.m).map(r4), r4(p.head[0]), r4(p.head[1]), r4(p.head[2] + dz));
