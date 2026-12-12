@@ -258,3 +258,23 @@ describe('the surface', () => {
     expect(res.recipe.kind).toBe('fission-view');
   });
 });
+
+it('writes a standalone study and rejects ambiguous modes', async () => {
+  const { mkdtempSync, readFileSync, rmSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+  const dir = mkdtempSync(join(tmpdir(), 'study-'));
+  const before = process.env.MOJULO_OUTCOMES_DIR;
+  process.env.MOJULO_OUTCOMES_DIR = dir;
+  try {
+    const explain = { topic: 'orbit' };
+    await expect(createExhibitHandler({ explain, rooms: [] })).rejects.toThrow('alone');
+    const result = await createExhibitHandler({ explain });
+    expect(readFileSync(result.explain.path, 'utf8')).toContain('Around the Sun');
+    expect(result.explain.topics).toEqual(['orbit']);
+  } finally {
+    if (before === undefined) delete process.env.MOJULO_OUTCOMES_DIR;
+    else process.env.MOJULO_OUTCOMES_DIR = before;
+    rmSync(dir, { recursive: true, force: true });
+  }
+});

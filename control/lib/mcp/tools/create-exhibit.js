@@ -10,6 +10,7 @@
  * kind its card always minted, so nothing already minted changes.
  */
 
+import { explainSchema, buildExplanation } from '@/lib/graph/exhibit/explain';
 import { registerTool } from '@/lib/mcp/server';
 import { isToolRefusal } from '@/lib/errors/tool-refusal';
 import { listingRows, DETAIL_PROPERTY } from '@/lib/mcp/vocab-listing';
@@ -171,6 +172,21 @@ async function tourContactSheet({ ref, size = null }) {
 
 export async function createExhibitHandler(input) {
   if (!input || typeof input !== 'object') throw new Error('create_exhibit requires { id, params? } (id: <hall>/<id>), or { rooms }');
+  if (input.explain !== undefined) {
+    if (Object.keys(input).some(k => k !== 'explain' && input[k] !== undefined)) throw Error('Use explain alone');
+    const { createHash } = await import('node:crypto');
+    const { mkdirSync, writeFileSync } = await import('node:fs');
+    const { join } = await import('node:path');
+    const { outcomeDirFor, outcomeUrlFor } = await import('@/lib/outcomes-paths');
+    const { recipe, html, studies } = buildExplanation(input.explain);
+    const ref = 'study_' + createHash('sha256').update(html).digest('hex').slice(0, 16);
+    const dir = outcomeDirFor(ref), file = 'study.html';
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(join(dir, file), html);
+    return { ok: true, recipe: { explain: recipe }, explain: {
+      path: join(dir, file), url: outcomeUrlFor(ref) + file, topics: studies.map(s => s.id),
+    } };
+  }
   // THE START (exhibit/producer.js): a person with a concept to display, before anything is made. It builds nothing:
   // the producer's one question and the fit once their time is known. The exhibit is made new; the halls are samples.
   // On this door because making an exhibit is its intent (as design_game's first call builds nothing and says what to ask)
@@ -261,7 +277,8 @@ export function registerExhibitTools() {
   registerTool({
     name: 'create_exhibit',
     description:
-      'Make an EXHIBIT: an animated 3D study object, a science demo composed from laws, or a historic city at its period, '
+      'Use explain alone for an offline HTML study with guided playback, prediction and paired experiments. '
+      + 'Make an EXHIBIT: an animated 3D study object, a science demo composed from laws, or a historic city at its period, '
       + 'served live at `/api/sketches/<ref>/world` (a tiny deterministic recipe, regenerated on render). Ask by hall: '
       + '`<hall>/<id>`, halls science, space, earth, life, math, history (`science/fission`, `earth/hydro`, `life/dna`, '
       + "`math/derivative`, `history/pompeii`). Find one via semantic_search({ kinds: ['view_vocab'] }) or "
@@ -270,6 +287,7 @@ export function registerExhibitTools() {
     inputSchema: {
       type: 'object',
       properties: {
+        explain: explainSchema,
         id: { type: 'string', description: "The exhibit, '<hall>/<id>'. Manual: get_exhibit({ id })." },
         params: { type: 'object', description: "Its own knobs (its card's manual). A history culture's: scene, focus, form, view, seed, people." },
         title: { type: 'string', description: 'Title for the resulting sketch.' },

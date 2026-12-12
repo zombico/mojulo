@@ -4,3 +4,6 @@ Choose a narrative sequence, align cuts to motion or gestures, compare silhouett
 Pose-aware action shots compare projected limbs across camera candidates and preview articulated blocking with editable follow keys.
 Scout two-person fight coverage with replayable seeds, paired blocking and a consistent side of the line.
 Add seeded cinema treatments to shoot plans with world-space event marks, automatic speed ramps, camera response and raster compositing.
+
+### Interactive field studies
+Use create_exhibit with explain alone to export an offline HTML player. Compare paired pendulum, orbit, derivative and double-slit runs on shared scales. Play to an observation, inspect the relationships, scrub both runs or predict an outcome. Direction and presentation seeds change composition independently of model sampling.
