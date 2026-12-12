@@ -31,6 +31,10 @@ import * as dmath from '../../util/dmath.js';
 const H_STUDIO = 2.2;   // the studio head's height in construction units (crown 1.19 to chin −1.02 at lower 1)
 /** the palpebral fissure's outline as upper / lower lid curves: Y = (1 − |x'|^m)^p, the peak moved to lat k */
 export const FISSURE_SHAPES = Object.freeze({
+  round: Object.freeze({ upper: { m: 2, p: 0.5, k: 0 }, lower: { m: 2, p: 0.5, k: 0 } }),          // the studio's ellipse
+  almond: Object.freeze({ upper: { m: 2, p: 0.55, k: 0.1 }, lower: { m: 2, p: 0.6, k: 0 } }),      // a soft peak toward the lateral canthus
+  rect: Object.freeze({ upper: { m: 2.6, p: 0.8, k: 0.25 }, lower: { m: 2, p: 0.7, k: -0.1 } }),   // a flat, angular upper lid
+  tri: Object.freeze({ upper: { m: 1.4, p: 1, k: 0.35 }, lower: { m: 2.2, p: 0.8, k: -0.2 } }),    // a straight upper lid rising to the lateral peak
   // Leaf openings carry more height toward the temple, mostly below the iris.
   // Keep the earlier petal and hooded curves available for stored casts.
   'leaf-taper': Object.freeze({ innerDrop: 0.41, irisInset: 0.16, upper: { m: 2.25, p: 0.68, k: 0.22, wall: 0.95, shoulder: 0.86 }, lower: { m: 2.35, p: 0.73, k: -0.12, outer: 0.35 } }),
@@ -41,10 +45,6 @@ export const FISSURE_SHAPES = Object.freeze({
   'leaf-hooded': Object.freeze({ upper: { m: 2.85, p: 0.96, k: 0.16, outer: 0.43 }, lower: { m: 2.3, p: 0.85, k: -0.16, outer: 1.9 } }),
   petal: Object.freeze({ upper: { m: 2.25, p: 0.68, k: 0.22 }, lower: { m: 2.35, p: 0.73, k: -0.12 } }),
   hooded: Object.freeze({ upper: { m: 2.85, p: 0.96, k: 0.16 }, lower: { m: 2.3, p: 0.85, k: -0.16 } }),
-  round: Object.freeze({ upper: { m: 2, p: 0.5, k: 0 }, lower: { m: 2, p: 0.5, k: 0 } }),          // the studio's ellipse
-  almond: Object.freeze({ upper: { m: 2, p: 0.55, k: 0.1 }, lower: { m: 2, p: 0.6, k: 0 } }),      // a soft peak toward the lateral canthus
-  rect: Object.freeze({ upper: { m: 2.6, p: 0.8, k: 0.25 }, lower: { m: 2, p: 0.7, k: -0.1 } }),   // a flat, angular upper lid
-  tri: Object.freeze({ upper: { m: 1.4, p: 1, k: 0.35 }, lower: { m: 2.2, p: 0.8, k: -0.2 } }),    // a straight upper lid rising to the lateral peak
 });
 /** the brow's profile: `block` blunt at the inner end and thinning outward, `taper` pointed at both ends */
 export const BROW_SHAPES = Object.freeze(['block', 'taper']);
@@ -104,13 +104,13 @@ export const ANIME_SCULPT = ratioControls({
   groups: {
     placement: ['eyeLevel', 'pronasale', 'dorsumStart', 'stomion'], mouth: ['mouthWidth'], lips: ['flatLips'],
     nose: ['tipProjection', 'dorsumProjection', 'noseLine', 'noseWeight'], bridge: ['bridgeRoot'],
-    ear: ['earLevel'], earBack: ['earBack'], napeLift: ['napeLift'], jawLine: ['jawLine'], seatBack: ['seatBack'], fissure: ['fissureHeight', 'canthusSetback'], orbit: ['orbit'], jaw: ['jawHollow'], lid: ['lidWeight', 'lidTail', 'lidCover'], lidAngle: ['lidAngle'], lidFlick: ['lidFlick'],
+    ear: ['earLevel'], earBack: ['earBack'], napeLift: ['napeLift'], jawLine: ['jawLine'], seatBack: ['seatBack'], fissure: ['fissureHeight', 'canthusSetback'], orbit: ['orbit'], jaw: ['jawHollow'], lid: ['lidWeight', 'lidTail', 'lidCover'], lidFlat: ['lidFlat'], lidAngle: ['lidAngle'], lidFlick: ['lidFlick'],
     iris: ['irisSize', 'irisOval', 'pupil', 'catchlight'],
     brow: ['browThick', 'browGap', 'browLength'], browClear: ['browClear'], browAngle: ['browAngle'], browArch: ['browArch'],
   },
-  ranges: { orbit: [0, 0.03], jawHollow: [0, 0.03], flatLips: [0, 1], browClear: [0, 0.5], bridgeRoot: [0, 0.06], earBack: [0, 0.06], napeLift: [0, 0.15], jawLine: [0, 1], seatBack: [0, 0.12], eyeLevel: [-0.03, 0.03], earLevel: [-0.04, 0.04], pronasale: [-0.04, 0.04], dorsumStart: [-0.05, 0.05], stomion: [-0.03, 0.03], lidAngle: [-20, 20], lidFlick: [-30, 60], browAngle: [-25, 25], browArch: [-0.03, 0.05],
+  ranges: { lidFlat: [0, 1], orbit: [0, 0.03], jawHollow: [0, 0.03], flatLips: [0, 1], browClear: [0, 0.5], bridgeRoot: [0, 0.06], earBack: [0, 0.06], napeLift: [0, 0.15], jawLine: [0, 1], seatBack: [0, 0.12], eyeLevel: [-0.03, 0.03], earLevel: [-0.04, 0.04], pronasale: [-0.04, 0.04], dorsumStart: [-0.05, 0.05], stomion: [-0.03, 0.03], lidAngle: [-20, 20], lidFlick: [-30, 60], browAngle: [-25, 25], browArch: [-0.03, 0.05],
     lidWeight: [0.6, 1.5], lidCover: [0, 1.6], browGap: [0, 2.5], browThick: [0.5, 1.6], catchlight: [0, 1.6], noseLine: [0, 1.5], noseWeight: [0.5, 2.5], canthusSetback: [0, 2] },
-  offsets: ['orbit', 'jawHollow', 'flatLips', 'browClear', 'bridgeRoot', 'earBack', 'napeLift', 'jawLine', 'seatBack', 'eyeLevel', 'earLevel', 'pronasale', 'dorsumStart', 'stomion', 'lidAngle', 'lidFlick', 'browAngle', 'browArch'],
+  offsets: ['lidFlat', 'orbit', 'jawHollow', 'flatLips', 'browClear', 'bridgeRoot', 'earBack', 'napeLift', 'jawLine', 'seatBack', 'eyeLevel', 'earLevel', 'pronasale', 'dorsumStart', 'stomion', 'lidAngle', 'lidFlick', 'browAngle', 'browArch'],
   zero: ['lidCover', 'browGap', 'catchlight', 'noseLine', 'canthusSetback', 'lidTail'],
   moves: ANIME_SCULPT_MOVES,
 });
@@ -195,6 +195,14 @@ export function sculptBuild(pole, resolved) {
   const shape = FISSURE_SHAPES[R.fissureShape ?? B.fissureShape]; delete out.fissureShape;
   out.fissure = { ...B.fissure, ...structuredClone(shape), h: r6((B.fissure.h ?? 1) * R.fissureHeight) };
   if (shape?.upper?.wall) out.lidTailTaper = 1.45;
+  // A level lid needs its ink at full weight earlier too. The brow
+  // clearance samples this same ramp, including during acting.
+  const flat = Math.max(0, Math.min(1, R.lidFlat));
+  if (flat && shape.innerDrop) {
+    out.fissure.lidFlat = flat;
+    const [start, span] = out.lidRamp;
+    out.lidRamp = [start, r6(span + (0.62 - span) * flat)];
+  }
   out.lidWeight = r6(B.lidWeight * R.lidWeight); out.lidTail = r6(B.lidTail * R.lidTail); out.lidTailAngle = r6(B.lidTailAngle + R.lidAngle); out.lidFlick = r6(B.lidFlick + R.lidFlick);
   out.lidCover = r6(Math.min(0.6, B.lidCover * R.lidCover)); out.irisSpan = r6(B.irisSpan * R.irisSize); out.irisOval = r6(B.irisOval * R.irisOval); out.pupil = r6(B.pupil * R.pupil);
   if (R.catchlight > 0) out.catchlight = { ...B.catchlight, r: r6(B.catchlight.r * R.catchlight) }; else delete out.catchlight;

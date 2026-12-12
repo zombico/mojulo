@@ -298,12 +298,13 @@ describe('modern-anime', () => {
       const wall = cast === 'female' ? 'leaf-wall' : 'hooded-wall';
       const taper = cast === 'female' ? 'leaf-taper' : 'hooded-taper';
       expect(eff.sculpt.fissureShape).toBe(taper);
-      const aperture = (fissureShape) => {
-        const a = animeHead({ ...eff, preset: heroHeadPole(h), hair: 'none', paint: true, sculpt: { ...eff.sculpt, fissureShape } });
+      const aperture = (fissureShape, lidFlat = eff.sculpt.lidFlat) => {
+        const a = animeHead({ ...eff, preset: heroHeadPole(h), hair: 'none', paint: true, sculpt: { ...eff.sculpt, fissureShape, lidFlat } });
         return Object.fromEntries(a.parts.face.paint.layers.map((l) => [l.kind, l.tris]));
       };
       const before = aperture(previous).sclera, after = aperture(leaf).sclera;
       const old = aperture(wall), next = aperture(taper), current = old.sclera;
+      const steep = aperture(taper, 0).sclera;
       const height = (...args) => {
         const [bottom, top] = slice(...args);
         return top - bottom;
@@ -324,6 +325,13 @@ describe('modern-anime', () => {
       };
       for (const side of [-1, 1]) {
         const centre = height(current, side, 0.5);
+        // The horizontal run reaches farther toward the nose without
+        // lifting the lower lid or changing the temple half.
+        const [lo, hi] = slice(next.sclera, side, 0.3);
+        const [oldLo, oldHi] = slice(steep, side, 0.3);
+        expect(Math.abs(lo - oldLo)).toBeLessThan(2);
+        expect((hi - oldHi) / centre).toBeGreaterThan(0.04);
+        expect((hi - oldHi) / centre).toBeLessThan(0.2);
         const tip = (tris) => {
           const [lo, hi] = slice(tris, side, 0.01);
           return (lo + hi) / 2;

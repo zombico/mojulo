@@ -11,3 +11,5 @@ New modern painted rigs follow the performance's gaze during speech. The eyes tu
 Modern anime hairstyles now use cut-specific fringe and crown guides, a softer highlight across the locks, and a continuous back edge on the long and bob cuts. The lead's six additional crown locks use fewer rings at play grade.
 
 Modern cuts add finer crown and temple locks, a split at the side tips and highlights that follow each ridge. Set `hair.fineLocks` to `false` for the previous cut.
+
+Modern Anime eyes now carry the upper lash farther across the iris before curving down to the inner corner. New styles use a `lidFlat` offset of 0.55 on both tapered openings and ease the male brow incline by seven degrees. Older style records retain their previous curve and brow angle.

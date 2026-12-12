@@ -1205,9 +1205,13 @@ function eyeShapeOf(S, f, L = null) {
   // Share the medial endpoint across lids even when a drawing lowers
   // only the upper lid. Blend the lower lid into a nearly flat return.
   const drop = F.innerDrop ?? 0, floor = lower(0);
-  const up = (x, scale, offset) => drop && x < 0
-    ? upper(x) * (1 - 0.36 * x * x) * scale - offset * bDn / bUp * x * x
-    : upper(x) * scale;
+  const up = (x, scale, offset) => {
+    if (!drop || x >= 0) return upper(x) * scale;
+    // Delay the descent toward the nose. Map only the resting outline,
+    // keeping the acting weights at their original positions on the lid.
+    const t = F.lidFlat ? x * (1 - F.lidFlat * (1 - x * x)) : x;
+    return upper(t) * (1 - 0.36 * t * t) * scale - offset * bDn / bUp * t * t;
+  };
   const down = (x, scale, offset) => drop && x < 0
     ? floor * scale * (1 + x * x * x) - offset * x * x * x
     : lower(x) * scale;
