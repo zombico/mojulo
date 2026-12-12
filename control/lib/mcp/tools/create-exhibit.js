@@ -10,7 +10,7 @@
  * kind its card always minted, so nothing already minted changes.
  */
 
-import { explainSchema, buildExplanation } from '@/lib/graph/exhibit/explain';
+import { explainSchema, produceExplanation } from '@/lib/graph/exhibit/explain';
 import { registerTool } from '@/lib/mcp/server';
 import { isToolRefusal } from '@/lib/errors/tool-refusal';
 import { listingRows, DETAIL_PROPERTY } from '@/lib/mcp/vocab-listing';
@@ -178,7 +178,7 @@ export async function createExhibitHandler(input) {
     const { mkdirSync, writeFileSync } = await import('node:fs');
     const { join } = await import('node:path');
     const { outcomeDirFor, outcomeUrlFor } = await import('@/lib/outcomes-paths');
-    const { recipe, html, studies } = buildExplanation(input.explain);
+    const { recipe, html, studies } = await produceExplanation(input.explain);
     const ref = 'study_' + createHash('sha256').update(html).digest('hex').slice(0, 16);
     const dir = outcomeDirFor(ref), file = 'study.html';
     mkdirSync(dir, { recursive: true });

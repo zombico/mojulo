@@ -14,6 +14,11 @@ export function mountStudy(root, studies) {
  small{color:#abc0d1;display:block;line-height:1.6;margin-top:18px}p{font-size:19px;margin:12px 0}aside{border-top:1px solid #344658;margin-top:22px}
  </style><header><strong>MOJULO / FIELD STUDIES</strong><select aria-label="Study">${studies.map((s, i) => '<option value="' + i + '">' + s.title + '</option>').join('')}</select></header>
  <h1></h1><section><span></span><button id="a"></button><button id="b"></button><button id="compare">Compare</button><button id="focus">Focus</button></section>
+ <button id="film" style="margin-top:14px" hidden>▶ Watch the swing in 3D</button>
+ <dialog style="color:white;background:#101e2d;border:none;border-radius:16px;width:min(90vw,840px);box-sizing:border-box">
+ <strong>3D DRAMATIZATION · SLOW MOTION</strong>
+ <video style="width:100%;margin:14px 0" controls muted playsinline></video>
+ <div id="caption"></div><button style="margin-top:14px" id="back">Return to the measurement</button></dialog>
  <article></article><footer><button id="play">Play</button><button id="reset">Replay</button><input aria-label="Progress" type="range" min="0"><output></output></footer>
  <nav><button>01 Setup</button><button>02 Observe</button><button>03 Explain</button><button id="free">Inspect</button></nav><p></p><small></small>
  <aside><p id="question"></p><section id="guess"><button></button><button></button></section><p role="status"></p></aside>`;
@@ -147,9 +152,31 @@ export function mountStudy(root, studies) {
     text(538, 415, readout, white, 18, 'end');
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 440" role="img" aria-label="${s.title} ${r.name} ${metric} ${readout}" font-family="DejaVu Sans,sans-serif"><defs><clipPath id="plot${index + r.name.replace(/[^0-9]/g, '')}"><rect x="10" y="60" width="540" height="286"/></clipPath></defs><rect width="560" height="440" fill="${bg}"/>${body}</svg>`;
   }
+  const modal = $('dialog'),
+    video = $('video');
+  $('#film').onclick = () => {
+    const run = s.runs[index];
+    pause();
+    video.src = run.film;
+    $('#caption').textContent =
+      run.name + ' · Where is the bob moving fastest? Both films fit the rod to the dial, enlarge the bob and slow the descent to five seconds. Compare actual times on the graph.';
+    modal.showModal();
+    video.play().catch(() => {
+      /* Native controls remain available. */
+    });
+  };
+  video.onended = $('#back').onclick = () => modal.close();
+  modal.onclose = () => {
+    video.pause();
+    free = false;
+    focus = false;
+    seek(s.runs[index].event);
+  };
   function draw() {
     const r = s.runs[index],
       step = i === last ? 2 : i >= r.event ? 1 : 0;
+    $('#film').hidden = !r.film;
+    $('#film').textContent = '▶ Watch the ' + r.name + ' swing in 3D';
     range.value = i;
     $('article').innerHTML = (compare ? s.runs : [r]).map((v) => diagram(v, free ? 2 : step)).join('');
     $('output').textContent =

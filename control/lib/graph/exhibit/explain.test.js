@@ -48,3 +48,33 @@ describe('offline study', () => {
     w.close();
   }, 30000);
 });
+
+it('returns from film playback to the selected measured event', async () => {
+  const { produceExplanation } = await import('./explain.js');
+  await expect(produceExplanation({ topic: 'orbit', cutscene: true })).rejects.toThrow('pendulum');
+  const { html, studies } = await produceExplanation({ topic: 'pendulum' });
+  const { swingFrame } = await import('./explain-film.js');
+  const s = studies[0];
+  for (const run of s.runs)
+    for (const u of [0, 0.5, 1]) {
+      const { metrics } = swingFrame(run, s.direction, u, 160);
+      expect(metrics.coverage).toBeGreaterThan(0.005);
+    }
+  const dom = new JSDOM(html.replaceAll('"frames":', '"film":"data:video/mp4;base64,AAAA","frames":'), {
+    runScripts: 'dangerously',
+    pretendToBeVisual: true,
+  });
+  const $ = (q) => dom.window.document.querySelector(q);
+  $('video').play = async () => {};
+  $('video').pause = () => {};
+  $('dialog').showModal = () => {};
+  $('dialog').close = () => $('dialog').onclose();
+  $('#b').click();
+  $('#compare').click();
+  expect($('#film').hidden).toBe(false);
+  $('#film').click();
+  $('video').onended();
+  expect(+$('input').value).toBe(s.runs[1].event);
+  expect($('article').children.length).toBe(2);
+  dom.window.close();
+});

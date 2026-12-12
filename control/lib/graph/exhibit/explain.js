@@ -9,7 +9,16 @@ const seed = { type: 'integer', minimum: 0, maximum: 4294967295 };
 export const explainSchema = {
   type: 'object',
   additionalProperties: false,
-  properties: { topic: { enum: ['all', ...topics] }, modelSeed: seed, directionSeed: seed, presentationSeed: seed },
+  properties: {
+    cutscene: {
+      type: 'boolean',
+      description: 'Embed a dramatized 3D pendulum film. Requires local ffmpeg and topic pendulum or all.',
+    },
+    topic: { enum: ['all', ...topics] },
+    modelSeed: seed,
+    directionSeed: seed,
+    presentationSeed: seed,
+  },
 };
 function checked(r) {
   if (!r.held) throw Error('Study failed solver checks: ' + r.gates.map((g) => g.id).join(', '));
@@ -153,6 +162,26 @@ function study(id, seed) {
   }
 }
 export function buildExplanation(options) {
+  if (options?.cutscene !== undefined) throw Error('Use produceExplanation for cutscene options');
+  const result = prepare(options);
+  return { ...result, html: renderStudy(result.studies) };
+}
+
+export async function produceExplanation(options) {
+  const result = prepare(options);
+  if (options.cutscene) {
+    const { swingFrame, captureFilm } = await import('./explain-film.js');
+    const study = result.studies.find((s) => s.id === 'pendulum');
+    for (const run of study.runs) {
+      const mp4 = await captureFilm((u) => swingFrame(run, study.direction, u));
+      run.film = 'data:video/mp4;base64,' + mp4.toString('base64');
+    }
+    result.recipe.cutscene = true;
+  }
+  return { ...result, html: renderStudy(result.studies) };
+}
+
+function prepare(options) {
   if (
     !options ||
     typeof options !== 'object' ||
@@ -166,17 +195,25 @@ export function buildExplanation(options) {
     ![modelSeed, directionSeed, presentationSeed].every((x) => Number.isInteger(x) && x >= 0 && x <= seed.maximum)
   )
     throw Error('Expected an explain topic and unsigned 32-bit seeds');
+  if (
+    options.cutscene !== undefined &&
+    (typeof options.cutscene !== 'boolean' || (options.cutscene && !['all', 'pendulum'].includes(topic)))
+  )
+    throw Error('cutscene requires pendulum or all and a boolean');
   const studies = (topic === 'all' ? topics : [topic]).map((id) => ({
     ...study(id, modelSeed),
     direction: streamOf(directionSeed, 'study', id)(),
     style: Math.floor(streamOf(presentationSeed, 'palette', id)() * 4),
   }));
   const recipe = { topic, modelSeed, directionSeed, presentationSeed };
-  const html =
+  return { recipe, studies };
+}
+function renderStudy(studies) {
+  return (
     '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mojulo · Field studies</title><main></main><script>(' +
     mountStudy.toString() +
     ')(document.querySelector("main"),' +
     JSON.stringify(studies).replaceAll('<', '\\u003c') +
-    ')</script>';
-  return { recipe, studies, html };
+    ')</script>'
+  );
 }
