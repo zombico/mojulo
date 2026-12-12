@@ -36,9 +36,31 @@ describe('modern-anime', () => {
     const h = character('female', style, 'heroine');
     const a = animeHead({ ...animeHeroEffective(h), preset: heroHeadPole(h), grade: 'play', register: 'lowpoly' });
     const audit = auditLayered(compileLayered(a));
+    expect(!!a.parts.hairFringe9).toBe(style === 'modern-anime');
     expect(audit.hairCap.nonManifold).toBe(0);
     expect(Object.values(audit).every((r) => r.pass)).toBe(true);
   }, 30000);
+
+  it('fits secondary locks to their guides and carries them through wind', () => {
+    const hero = character('female', 'modern-anime', 'heroine');
+    const eff = animeHeroEffective(hero);
+    const build = (hair, grade) => animeHead({ ...eff, preset: heroHeadPole(hero), grade, hair: { ...eff.hair, ...hair } });
+    const still = build({}), wind = build({ spine: { wind: { R: 0.6, dir: 90 } } });
+    const play = build({}, 'play');
+    for (const name of ['hairFringe8', 'hairFringe9', 'hairFringe10', 'hairTempleL3', 'hairTempleR3']) {
+      expect(Object.keys(still.parts[name].faces)).toHaveLength(112);
+      expect(Object.keys(play.parts[name].faces)).toHaveLength(64);
+      expect(wind.parts[name].faces).toEqual(still.parts[name].faces);
+      expect(wind.parts[name].offsets).not.toEqual(still.parts[name].offsets);
+    }
+    expect(still.parts.hairFringe9.veil).toBe('fringe');
+    expect(still.parts.hairTempleR3.veil).toBeUndefined();
+    expect(Object.values(auditLayered(compileLayered(wind))).every((r) => r.pass)).toBe(true);
+    const edited = build({ locks: { 'fringe-4': { tx: 0.02 } } });
+    expect(edited.parts.hairFringe9).toBeUndefined();
+    expect(edited.parts.hairFringe8).toBeDefined();
+    expect(build({ style: 'hime' }).parts.hairFringe8).toBeUndefined();
+  }, 90000);
 
   it('shades the same lock tones after the character light is serialized', () => {
     const hero = character('male', 'modern-anime', 'lead');

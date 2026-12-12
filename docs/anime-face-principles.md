@@ -65,8 +65,12 @@ A newly resolved `modern-anime` style stamps `finish: 'modern-soft'`. A stored `
 pass. Reapply the style to pick up the new contour and lid weight. The refined jaw eases through the chin
 and rounds the underside across the last rings. It uses the same lattice for every expression.
 
-The hair's raised sections and staggered bangs share the original lock count. The default character light
-groups their colours and shapes the highlight on the resting head. Set `toon.light.highlight` explicitly
+The default modern ridge cuts derive up to three smaller bangs from fringe guides 2, 4 and 6 and a tapered
+lock from each front temple guide. Editing a parent guide suppresses its extra lock. Blunt hime cuts, explicit
+strand builds, custom shapes, grouped fringes, swept-back bangs and spikes skip the extra set. The secondary
+locks use the same fitting and wind paths. Five locks add 560 source triangles at full detail or 320 at play
+grade before any curl subdivision. The default character light groups their colours and breaks the highlight
+into narrower peaks on the resting head. Set `toon.light.highlight` explicitly
 to use a custom highlight instead. The face leans more strongly toward smooth capsule normals and the
 painted face adds warmth beneath the eyes and a small graded nose tip. An authored nose keeps its own underside.
 

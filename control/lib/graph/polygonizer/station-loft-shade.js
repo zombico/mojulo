@@ -738,7 +738,8 @@ export function characterLitPieces(mesh, { light = ANIME_CHARACTER_LIGHT, normal
   const lockTone = (part, base) => {
     const key = part + '|' + base;
     if (!lockTones.has(key)) {
-      const depth = /^hair(?:Cap|Back|FormBack)/.test(part) ? 0.82
+      const depth = /^hair(?:Fringe(?:8|9|10)|Temple[LR]3)$/.test(part) ? 0.86
+        : /^hair(?:Cap|Back|FormBack)/.test(part) ? 0.82
         : /^hair(?:FormSide|Temple|Sideburn)/.test(part) ? 0.91
         : /^hair(?:FormFringe[LR]|Fringe[1357])$/.test(part) ? 0.925 : 1;
       lockTones.set(key, depth === 1 ? base : darker(base, depth));
@@ -758,7 +759,7 @@ export function characterLitPieces(mesh, { light = ANIME_CHARACTER_LIGHT, normal
       // Vary the height and taper around the rest head so the marks follow
       // the locks through a turn, with one scalar per shared vertex.
       const a = turn + H.key;
-      u = (u + 0.22 * dmath.sin(6 * a) + 0.06 * dmath.sin(14 * a)) / (0.79 + 0.48 * dmath.cos(16 * a));
+      u = (u + 0.26 * dmath.sin(5 * a) + 0.07 * dmath.sin(12 * a)) / (0.60 + 0.39 * dmath.cos(14 * a) + 0.13 * dmath.sin(27 * a));
     }
     return w > 1e-6 ? Math.min(d - H.R.threshold, 1 - (u / w) ** 2) : -1;
   };

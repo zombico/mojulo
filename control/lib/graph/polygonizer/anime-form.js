@@ -655,12 +655,12 @@ export function buildAnime(r, options = {}) {
       burns.push({ side, start, count: parts.burn.length - start });
     }
   }
-  function lock(name, root, control, tip, width, normal, taperK = h.taper, thick = 1, cut = false) {
+  function lock(name, root, control, tip, width, normal, taperK = h.taper, thick = 1, cut = false, ringsBase = PLAY ? 7 : 14) {
     if (SH_REPLACED(name)) return;   // the shapes took this clump group over
     const edit = r.locks?.[name]; if (edit) { control = add(control, [edit.cx, edit.cy, edit.cz]); tip = add(tip, [edit.tx, edit.ty, edit.tz]); }
     if (FIT && !cut) tip = FIT.drape(tip, 0.006);
     if (FORMS?.members.has(name)) { FORMS.curves[name] = { root, control, tip, width, normal, taperK }; return; }   // (a member is never a thick clump)   // a section's member: skinned below
-    const start = parts.hair.length; const rings = [], N = ringsOf(name, root, PLAY ? 7 : 14), S = PLAY && !SEC ? 6 : 8;
+    const start = parts.hair.length; const rings = [], N = ringsOf(name, root, ringsBase), S = PLAY && !SEC ? 6 : 8;
     if (SPINE_LINES) SPINE_LINES.set(name, { line: Array.from({ length: N + 1 }, (_, j) => { const t = j / N; return add(add(mul(root, (1 - t) ** 2), mul(control, 2 * (1 - t) * t)), mul(tip, t * t)); }), depart: 0 });
     for (let j = 0; j < N; j++) { const t = j / N; let center = add(add(mul(root, (1 - t) ** 2), mul(control, 2 * (1 - t) * t)), mul(tip, t * t)); const tangent = unit(add(mul(sub(control, root), 1 - t), mul(sub(tip, control), t))), across = unit(cross(tangent, normal)), thickDir = unit(cross(across, tangent)), taper = dmath.pow(Math.max(0.001, 1 - t), 0.60 * taperK) * (1 + 0.25 * dmath.sin(t * Math.PI)), w = width * h.clump * taper, th = (PINCH && !cut ? 0.040 * h.thickness * taper * PINCH(t) : 0.040 * h.thickness * taper) * thick; if (FIT && !cut) center = FIT.drape(center, SINK ? (th + 0.012 + w * w / 1.6) * SINK(t) : th + 0.012 + w * w / 1.6); rings.push(Array.from({ length: S }, (_, i) => { const a = i / S * 2 * Math.PI, q = SEC && !cut ? add(center, add(mul(across, SEC[i][0] * w), mul(thickDir, SEC[i][1] * th))) : add(center, add(mul(across, dmath.cos(a) * w), mul(thickDir, dmath.sin(a) * th))); return FIT && j > 0 && !cut ? FIT.drape(q, 0.004) : q; })); }
     for (let j = 0; j < N - 1; j++) for (let i = 0; i < S; i++) quad('hair', rings[j][i], rings[j + 1][i], rings[j + 1][(i + 1) % S], rings[j][(i + 1) % S]);
@@ -695,6 +695,10 @@ export function buildAnime(r, options = {}) {
   // so its full base meets the hair and it never floats.
   const SPIKE_FAN = [[[34, 0.8, 1.0, -0.45, 1, 0], [80, 1.55, 1.35, 0.15, 1, 0], [124, 0.6, 0.85, 0.35, 1, 0]], [[8, 1.65, 1.5, 0.38, 1, 0], [60, 1.05, 1.2, -0.3, 1, 0], [110, 0.85, 1.0, 0.25, 1, 0]]];
   const BANGS = [[-0.3, 0.12, 0.02], [-0.24, -0.04, -0.02], [-0.1, -0.18, -0.06], [0.03, -0.3, -0.07], [0.12, -0.14, -0.06], [0.28, 0, -0.02], [0.3, 0.12, 0.02]];
+  // Secondary locks use the parent's guide and the same fitting and wind
+  // path. Leave authored forms, grouped bangs and blunt cuts intact.
+  const accents = softLocks && SEC && options.forms && !hime && !SB && !SP && !HF?.fringeGroups && HF?.fringeNotch === undefined;
+  const accentRings = PLAY ? 4 : 7;
   for (let i = 0; i < fringe.length; i++) { const [x, y0, w] = fringe[i], y = hime ? 0.34 : y0, root = [(x * 0.52 + h.part) * vx, 0.94 * vy, -0.40 * depth], control = [(x * 0.94 + h.part * 0.5) * vx, 0.62 * vy, -0.86 * depth], tip = [(x + h.sweep * 0.22 + (short ? Math.sign(x) * 0.045 : 0)) * vx, 0.62 - (0.62 - y) * h.fringe + (short ? 0.08 : 0), -0.71 * depth];
     // Draw default bangs closer to the forehead. Longer centre lock, shorter
     // neighbours. Leave straight, swept, spiked and hand-edited cuts alone.
@@ -705,6 +709,13 @@ export function buildAnime(r, options = {}) {
       tip[0] -= 0.045 * sweep * (1 - Math.abs(x));
       tip[1] += [0, 0.038, 0.014, -0.064, -0.035, 0.025, 0][i];
       tip[2] += 0.09 * depth;
+    }
+    if (accents && (i === 1 || i === 3 || i === 5) && !r.locks?.['fringe-' + (i + 1)]) {
+      const dir = i === 3 ? (h.sweep + h.part < 0 ? -1 : 1) : Math.sign(x);
+      const root2 = add(root, [-0.035 * dir, 0, 0]);
+      const bend = add(control, [0.115 * dir * vx, 0.025, -0.183 * depth]);
+      const end = add(tip, [0.12 * dir * vx, i === 3 ? 0.018 : (i === 1 ? -0.088 : -0.06) * h.fringe, -0.098 * depth]);
+      lock('fringe-' + (8 + (i - 1) / 2), root2, bend, end, w * 0.65, [0, 0, -1], 1.12, 0.64, false, accentRings);
     }
     if (SB && !(SB.keep || []).includes('fringe-' + (i + 1))) {
       const A = SB.amount, sp = SB.spread ?? 1.05, dy = (y - 0.25) * (SB.stagger ?? 1.2), nrm = A >= 0.5 ? [0, 1, 0] : [0, 0, -1];
@@ -725,6 +736,11 @@ export function buildAnime(r, options = {}) {
   // sweepSides { amount, from, controlY, tipX, tipY, tipZ }: the temple clumps from index `from` swept back over the ear
   // (the swept-back cut's sides); the ones before it still fall as temple locks
   for (const side of [-1, 1]) for (let j = 0; j < 3; j++) { const z = -0.34 + j * 0.22, x = (0.80 + j * 0.025) * vx, baseY = short ? -0.25 - j * 0.07 : h.style === 'long' ? -1.30 - j * 0.09 : hime ? (j === 0 ? -0.66 : -1.30 - j * 0.09) : -0.80 - j * 0.08; const args = [(side < 0 ? 'left' : 'right') + '-temple-' + j, [side * 0.66 * vx, 0.76 * vy, z], [side * 0.94 * vx, 0.10, z - 0.07], [side * (x + 0.04 * j + h.sweep * 0.15), 0.3 + (baseY - 0.3) * h.length, z + 0.08], 0.14, [side, 0, 0]];
+    if (accents && !SS && !ST && !FP && j === 0 && !r.locks?.[args[0]]) {
+      const bend = add(args[2], [(short ? 0.144 + side * 0.018 : 0.19) * side * vx, 0.22, -0.12 * depth]);
+      const end = add(args[3], [(short ? 0.061 : -0.035) * side * vx, (short ? 0.088 - side * 0.046 : 0.23 + side * 0.075) * h.length, -0.09 * depth]);
+      lock((side < 0 ? 'left' : 'right') + '-temple-3', args[1], bend, end, 0.14, [side, 0, -0.5], 1.34, 0.93, false, accentRings);
+    }
     if (SS && j >= (SS.from ?? 1)) { const A = SS.amount; args[2] = mix3(args[2], [side * 0.98 * vx, SS.controlY ?? 0.62, z + 0.25], A); args[3] = mix3(args[3], [side * (SS.tipX ?? 0.80) * vx, (SS.tipY ?? 0.45) - 0.06 * j, (SS.tipZ ?? 0.80) + 0.08 * j], A); }
     if (ST && side === tailS && j >= 1) [args[2], args[3]] = gathered(args[2], args[3], j); else if (FP) [args[2], args[3]] = flipped(args[2], args[3]); else if (SP) { const A = SP.amount; args[3] = mix3(args[3], add(args[3], [side * 0.12, 0.12, 0.04]), A); args[4] *= 1 + 0.6 * A; args.push(0.12, 1 + 0.9 * A); }   // the sides a rounded mass over the ear
     if (hime && j === 0) lock(...args, 0.15); else lock(...args); }
@@ -979,7 +995,7 @@ export function buildAnime(r, options = {}) {
     const p = (k - 1) / 2, reach = (x) => 1 - (1 - g.notch) * Math.min(1, Math.abs(x - p) / (p + 0.5));
     const at = (col, s) => {
       // Recess the valley at the hem, preserving a straight hime cut.
-      const split = softLocks && h.style !== 'hime' && g.name.startsWith('formFringe') && HF?.fringeNotch === undefined && col.mid !== undefined ? 0.032 * s * s : 0;
+      const split = softLocks && h.style !== 'hime' && g.name.startsWith('formFringe') && HF?.fringeNotch === undefined && col.mid !== undefined ? (accents ? 0.074 * s * s * s : 0.032 * s * s) : 0;
       const t = s * reach(col.x) * (1 - split);
       if (col.m !== undefined) { const c = curveAt(members[col.m], t); return { center: c.center, T: c.thickDir, th: c.th }; }
       if (col.mid !== undefined) { const a = curveAt(members[col.mid], t), b = curveAt(members[col.mid + 1], t), th = (a.th + b.th) / 2; const c = mul(add(a.center, b.center), 0.5); return { center: FIT ? FIT.drape(c, SINK ? (th + 0.012) * SINK(t) : th + 0.012) : c, T: unit(add(a.thickDir, b.thickDir)), th }; }
