@@ -38,7 +38,7 @@ import path from 'node:path';
 import { decodePng } from '../era/tone.js';
 import { encodePng, encodePngRgba } from '../landscape/surface-textures.js';
 
-export const HANDOFF_INSTANCED = Object.freeze(['form:stones:', 'form:flora:']);
+export const HANDOFF_INSTANCED = Object.freeze(['form:stones:', 'form:flora:', 'form:grass:']);
 
 export const glbJson = (bytes) => { const b = Buffer.from(bytes); return JSON.parse(b.subarray(20, 20 + b.readUInt32LE(12)).toString('utf8')); };
 export const dataUrlBytes = (u) => Buffer.from(String(u).split(',')[1] ?? '', 'base64');
@@ -93,9 +93,9 @@ export function seaOf(h) {
   return { part: s.name, read, depth: dataUrlBytes(depth) };
 }
 
-export function handoffJson(h, version, { head = {}, materials, terrain = null, sea = null }) {
+export function handoffJson(h, version, { head = {}, materials, terrain = null, sea = null, field = null }) {
   const json = { version, handoff: h.ledger?.version ?? null, ...head, level: h.level ?? null, ledger: h.ledger ?? null,
-    materials, instanced: [...HANDOFF_INSTANCED], ...(terrain ? { terrain } : {}), ...(sea ? { sea } : {}),
+    materials, instanced: [...HANDOFF_INSTANCED], ...(terrain ? { terrain } : {}), ...(sea ? { sea } : {}), ...(field ? { field } : {}),
     ...(h.stands && Object.keys(h.stands).length ? { stands: h.stands } : {}), ...(h.lamps?.length ? { lamps: h.lamps } : {}) };
   return `${JSON.stringify(json, null, 1)}\n`;
 }
@@ -117,7 +117,7 @@ export function packSource(folder, name) {
 export async function writePack(files, outDir, root) {
   const written = [], kept = [];
   // (mojulo's folder is mojulo's: cleared and written whole, so nothing a previous handoff wrote is left over)
-  await fs.rm(path.join(outDir, root), { recursive: true, force: true });
+  for (const r of [root].flat()) await fs.rm(path.join(outDir, r), { recursive: true, force: true });
   for (const f of files) {
     const p = path.join(outDir, f.file);
     if (f.keep && existsSync(p)) { kept.push(f.file); continue; }

@@ -100,6 +100,12 @@ def main():
             f = [((v / 12.92) if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4) for v in (lin.r, lin.g, lin.b)]
             out['ambient'] = [round(k * x, 4) for x in f]
             out['ambient_cubemap'] = c.get_editor_property('cubemap') is not None
+        if 'mojulo:atmosphere' in t:
+            out['atmosphere'] = True
+        if 'mojulo:haze' in t:
+            out['fog'] = True
+        if 'mojulo:level' in t:
+            out['look'] = next((x[len('look:'):] for x in t if x.startswith('look:')), 'page')
         if 'mojulo:sky' in t:
             out['sky'] = True
         if isinstance(a, unreal.PostProcessVolume) and 'mojulo:tone' in t:

@@ -1546,6 +1546,7 @@ class GlbBuilder {
 const vaultExtras = (v, mpu) => { const m = (x) => Math.round(x * mpu * 1e4) / 1e4; return { ...v, box: { h: m(v.box.h), d: m(v.box.d), w: m(v.box.w) }, entry: { ...v.entry, takeoff: m(v.entry.takeoff) }, exit: { ...v.exit, landing: m(v.exit.landing) }, travel: m(v.travel) }; };
 export function facesToGlb(payload = {}, { generator, clips = null, skinned = false, quantize = false, humanoid = false, lit = false, roughness = 0.85, instances = null, handoff = false, materials = null, sceneExtras: extraScene = null, bodies = null } = {}) {
   const { faces = [], textures = {}, light = null, ao = null, vertexContrast = null, repeats = [], figures = null } = payload || {};
+  const cutSet = new Set(Array.isArray(payload?.cutouts) ? payload.cutouts : []);
   const repeatList = (Array.isArray(repeats) ? repeats : []).filter((r) => r && Array.isArray(r.template) && r.template.length && Array.isArray(r.transforms) && r.transforms.length);
   // rig-figure selection: only packed rigs qualify (figure-frames stacks / polygomer statics have
   // no clips to bake and stay out, matching the static path).
@@ -1781,6 +1782,9 @@ export function facesToGlb(payload = {}, { generator, clips = null, skinned = fa
         // lit groups multiply texel × baked colour (COLOR_0); unlit stickers show the texel as-is.
         // In the LIT handoff the tile IS the albedo — no COLOR_0 under it, so the engine's light
         // is the only light on a textured surface (the fill was only the World's lit neutral).
+        // (the engine handoff: a tile the page cuts out by its alpha (a grass blade's card, a cloud's: the payload's
+        // `cutouts`) is a cut-out in the engine too, glTF's MASK; without it an engine draws the whole card)
+        if (handoff && cutSet.has(key)) { b.json.materials[mat].alphaMode = 'MASK'; b.json.materials[mat].alphaCutoff = 0.5; }
         tr = b.addNode(`${name}:${key}`, grp.positions, (grp.lit && !b.lit) ? grp.colors : null, 3, mat, grp.uvs);
       } else {
         const mat = pbr

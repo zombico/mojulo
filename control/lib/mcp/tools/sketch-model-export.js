@@ -40,9 +40,10 @@ import { scheduleFiles, sheetFiles, allTables } from '@/lib/graph/structure/tabl
 import { buildBlenderPack } from '@/lib/graph/scene/blender-pack';
 import { buildUnrealAssetPack } from '@/lib/graph/scene/unreal-pack';
 import { resolveHandoff, HANDOFF_WHATS } from '@/lib/graph/scene/handoff';
+import { HANDOFF_LANDS } from '@/lib/graph/scene/land-field';
 import { writeHandoffGodot } from '@/lib/graph/scene/handoff-godot';
 import { writeHandoffBlender } from '@/lib/graph/scene/handoff-blender';
-import { writeHandoffUnreal, handoffUnrealCommands, HANDOFF_UNREAL_PATHS } from '@/lib/graph/scene/handoff-unreal';
+import { writeHandoffUnreal, handoffUnrealCommands, HANDOFF_UNREAL_PATHS, HANDOFF_UNREAL_LOOKS } from '@/lib/graph/scene/handoff-unreal';
 import { writeHandoffUnity, handoffUnityCommands, HANDOFF_UNITY_PATHS } from '@/lib/graph/scene/handoff-unity';
 import { findUnreal, findUnity } from '@/lib/workers/find';
 import { ENGINES } from '@/lib/graph/scene/engines/registry';
@@ -586,7 +587,7 @@ async function engineExport(input) {
 // one world handed to an engine into `dir`, by its adapter: what it carried, wrote and kept, the adapter's own fields, the
 // commands that import, probe and render it, and the visual gate's
 async function handoffTo(engine, sketch, what, dir, opts) {
-  const E = HANDOFF_ENGINES[engine], h = await resolveHandoff(sketch, { what });
+  const E = HANDOFF_ENGINES[engine], h = await resolveHandoff(sketch, { what, ...(opts?.land ? { land: opts.land } : {}), ...(opts?.look === 'engine' ? { clouds: false } : {}) });
   const w = await E.write(h, dir, { title: sketch.title ?? null, sketch, ...opts });
   return { ...handoffSummary(h, dir, w.written, w.kept), ...(E.fields ? E.fields(w) : {}), commands: { ...E.commands(dir, w), ...visualGate(sketch, h, engine) } };
 }
@@ -630,9 +631,17 @@ const HANDOFF_ENGINES = Object.freeze({
     each: (root) => `each a Godot 4 project under ${root}/<level>/ (open one and play its level.tscn). `,
   },
   unreal: {
-    write: (h, dir, { title }) => writeHandoffUnreal(h, dir, { title }),
+    // (`land`: 'mesh', the default, or 'field': the land as heights and grounds for Unreal's own Landscape, scene/land-field.js)
+    // (`look`: 'page', the default, or 'engine': Unreal's own light, sky and tone in place of the page's, scene/handoff-unreal.js)
+    // (the engine's look leaves the painted clouds out of the handoff: Unreal draws its own; the page's look keeps them)
+    opts: (input) => {
+      if (input.look != null && !HANDOFF_UNREAL_LOOKS.includes(input.look)) throw new Error(`\`look\` is one of ${HANDOFF_UNREAL_LOOKS.join(', ')}`);
+      if (input.land != null && !HANDOFF_LANDS.includes(input.land)) throw new Error(`\`land\` is one of ${HANDOFF_LANDS.join(', ')}`);
+      return { ...(input.look ? { look: input.look } : {}), ...(input.land ? { land: input.land } : {}) };
+    },
+    write: (h, dir, { title, look }) => writeHandoffUnreal(h, dir, { title, ...(look ? { look } : {}) }),
     fields: () => ({ map: HANDOFF_UNREAL_PATHS.map }),
-    commands: (dir) => handoffUnrealCommands(dir, findUnreal() ?? undefined),
+    commands: (dir, w) => handoffUnrealCommands(dir, findUnreal() ?? undefined, { field: (w?.written ?? []).includes('mojulo/handoff_land.py') }),
     note: (one) => `An Unreal Engine 5 project in ${one.dir}: its importer (commands.import, headless, or from the editor's Output Log) builds `
       + `${one.map}, streaming mojulo's sublevel in: the materials, ${one.shaded.length ? `${one.shaded.join(' and ')} as HLSL ported from the page, ` : ''}`
       + 'collision, the sun, lamps, sky light and dome, the page\'s tone and haze as a post-process, a camera per camera marker, and every marker and seat as a tagged TargetPoint. '

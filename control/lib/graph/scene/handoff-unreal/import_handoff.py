@@ -90,11 +90,23 @@ MAP = os.environ.get('MOJULO_UNREAL_MAP') or _P.get('map') or '/Game/Level'
 ROOT = os.environ.get('MOJULO_UNREAL_ROOT') or _P.get('root') or '/Game/Mojulo'
 SUB = ROOT + '/Level_Mojulo'
 ASSETS = ROOT + '/Assets'
+# (a field's level: the template its Landscape comes from, and what of the template the level does not keep)
+FIELD_TEMPLATE = '/Engine/Maps/Templates/OpenWorld'
+FIELD_TEMPLATE_LIGHT = ('DirectionalLight', 'SkyAtmosphere', 'SkyLight', 'ExponentialHeightFog', 'VolumetricCloud', 'PlayerStart')
 GLB_DIR = ASSETS + '/Glb'
 MAT_DIR = ASSETS + '/Materials'
 TEX_DIR = ASSETS + '/Textures'
 TAG = 'mojulo'
 CM = 100.0
+# THE LOOK: 'page' (the default: the page's own light, tone and sky measured into Unreal, what the visual gate holds a
+# shot against) or 'engine' (Unreal's own: Lumen, Nanite, a sky atmosphere, height fog, its tone and exposure; the level
+# as Unreal would light it, held against nothing). handoff.json's `look`, or MOJULO_UNREAL_LOOK.
+LOOK = os.environ.get('MOJULO_UNREAL_LOOK') or H.get('look') or 'page'
+ENGINE_LOOK = LOOK == 'engine'
+# (the engine's look: the sun's lux where the page's is pi, under Unreal's own exposure)
+ENGINE_SUN_LUX = 6.0
+# (the moon's share of it: a night read by its shapes, not a real moon's hundred-thousandth)
+ENGINE_MOON = 0.04
 
 EAL = unreal.EditorAssetLibrary
 ML = unreal.MaterialEditingLibrary
@@ -239,7 +251,7 @@ def pipelines():
                 # (no Nanite: where the renderer has none, a Nanite mesh draws its reduced fallback, measured in 5.8 on
                 # an M1: the trail's relief-cut cliff at 4,926 of its 189,606 triangles, cracks between the land's
                 # parts showing the sea through)
-                mp.set_editor_property('build_nanite', False)
+                mp.set_editor_property('build_nanite', ENGINE_LOOK)
             EAL.save_loaded_asset(p)
             out.append(unreal.SoftObjectPath(dst + '.' + name))
         except Exception as e:  # noqa: BLE001 - Interchange's own defaults then
@@ -324,10 +336,14 @@ SURFACE_LIGHTING = next((getattr(unreal.TranslucencyLightingMode, n) for n in ('
 FLAT = ('/Engine/EngineMaterials/FlatNormal', '/Engine/EngineMaterials/DefaultNormal')
 
 
-def lit_master(translucent):
-    """glTF's metal-rough material on Unreal's default lit: base = texture x factor x vertex colour."""
-    name = 'M_MojuloLitTranslucent' if translucent else 'M_MojuloLit'
+def lit_master(translucent, masked=False):
+    """glTF's metal-rough material on Unreal's default lit: base = texture x factor x vertex colour. `masked`: glTF's
+    MASK, a cut-out (a grass blade's card, a cloud's): the texture's alpha through `AlphaCutoff`, both sides drawn."""
+    name = 'M_MojuloLitMasked' if masked else 'M_MojuloLitTranslucent' if translucent else 'M_MojuloLit'
     m = new_material(name)
+    if masked:
+        m.set_editor_property('blend_mode', unreal.BlendMode.BLEND_MASKED)
+        m.set_editor_property('two_sided', True)
     if translucent:
         m.set_editor_property('blend_mode', unreal.BlendMode.BLEND_TRANSLUCENT)
         m.set_editor_property('translucency_lighting_mode', SURFACE_LIGHTING)
@@ -392,6 +408,19 @@ def lit_master(translucent):
         ML.connect_material_expressions(expr(m, unreal.MaterialExpressionConstant, -900, -300, r=1.0), '', va, 'False')
         ML.connect_material_expressions(va, '', a2, 'B')
         ML.connect_material_property(a2, '', unreal.MaterialProperty.MP_OPACITY)
+    if masked:
+        # (Unreal clips where the mask is under its clip value, a third: the alpha moved so glTF's cutoff lands there)
+        ac = scalar_param(m, 'AlphaCutoff', -600, -100, 0.5)
+        k1 = expr(m, unreal.MaterialExpressionMultiply, -600, -200)
+        ML.connect_material_expressions(base, 'A', k1, 'A')
+        ML.connect_material_expressions(bf, 'A', k1, 'B')
+        k2 = expr(m, unreal.MaterialExpressionSubtract, -400, -200)
+        ML.connect_material_expressions(k1, '', k2, 'A')
+        ML.connect_material_expressions(ac, '', k2, 'B')
+        k3 = expr(m, unreal.MaterialExpressionAdd, -250, -200)
+        ML.connect_material_expressions(k2, '', k3, 'A')
+        ML.connect_material_expressions(expr(m, unreal.MaterialExpressionConstant, -400, -100, r=0.3334), '', k3, 'B')
+        ML.connect_material_property(k3, '', unreal.MaterialProperty.MP_OPACITY_MASK)
     ML.recompile_material(m)
     return m
 
@@ -593,6 +622,7 @@ class Mats:
                     self.coloured[key] = self.coloured.get(key, True) and 'COLOR_0' in p.get('attributes', {})
         self.lit = lit_master(False)
         self.translucent = None
+        self.masked = None
         self.cache = {}
         self.terrain = None
         self.sea = None
@@ -631,7 +661,13 @@ class Mats:
         blend = g.get('alphaMode') == 'BLEND'
         if blend and self.translucent is None:
             self.translucent = lit_master(True)
-        mi = instance(self.translucent if blend else self.lit, 'MI_' + (key or 'Default'))
+        cut = g.get('alphaMode') == 'MASK'
+        if cut and self.masked is None:
+            self.masked = lit_master(False, True)
+        mi = instance(self.masked if cut else self.translucent if blend else self.lit, 'MI_' + (key or 'Default'))
+        if cut:
+            set_scalar(mi, 'AlphaCutoff', g.get('alphaCutoff', 0.5))
+            self.stats['masked'] = self.stats.get('masked', 0) + 1
         tex = textures_of(cur)
         set_vec(mi, 'BaseFactor', pbr.get('baseColorFactor', [1, 1, 1, 1]))
         ML.set_material_instance_static_switch_parameter_value(mi, 'UseVertexColour', bool(self.coloured.get(key, False)))
@@ -908,7 +944,64 @@ def lamps(new, glb, names):
     return n, total
 
 
+def engine_environment(env):
+    """THE ENGINE'S LOOK: the level's hour and haze as Unreal's own sky. The sun where the level's is (its colour kept,
+    its strength the page's share of ENGINE_SUN_LUX), lighting a SkyAtmosphere; a SkyLight capturing that sky in real time
+    for the ambient; the haze an ExponentialHeightFog in its colour; a VolumetricCloud where the handoff left the level's
+    painted clouds out. No dome, no tone of mojulo's: Unreal's exposure and
+    tone, and Lumen where the project has it on (the engine look's DefaultEngine.ini)."""
+    out = {'ambient_from': 'atmosphere', 'haze': env.get('haze') if isinstance(env.get('haze'), dict) else None}
+    folder = 'Mojulo/Environment'
+    s = env.get('sun') if isinstance(env.get('sun'), dict) else {'direction': [0.3, -0.4, 0.86], 'intensity': math.pi, 'default': True}
+    d = ue_dir(s['direction'])
+    sun = spawn(unreal.DirectionalLight, unreal.Vector(0, 0, 1000), 'MojuloSun', folder, unreal.MathLibrary.make_rot_from_x(unreal.Vector(-d.x, -d.y, -d.z)))
+    lc = sun.light_component
+    lc.set_editor_property('mobility', unreal.ComponentMobility.MOVABLE)
+    # (a night's key is the moon, the level's hour past the dial's day (era/geocube-hours.js: the sun up from 6 to 18):
+    # ENGINE_MOON of the sun's lux, and no sun of the atmosphere's, so the sky over it is a night's)
+    hour = env.get('hour')
+    moon = isinstance(hour, (int, float)) and not (6 <= float(hour) <= 18)
+    out['key'] = 'moon' if moon else 'sun'
+    lc.set_editor_property('intensity', ENGINE_SUN_LUX * (ENGINE_MOON if moon else 1.0) * float(s.get('intensity', math.pi)) / math.pi)
+    lc.set_light_color(lin(s.get('color', [1, 1, 1])))
+    lc.set_editor_property('cast_shadows', True)
+    try:
+        lc.set_editor_property('atmosphere_sun_light', not moon)
+    except Exception as e:  # noqa: BLE001 - a property this Unreal names otherwise
+        warn('sun', e)
+    tag(sun, 'mojulo:sun', *(['mojulo:default'] if s.get('default') else []))
+    out['sun'] = sun
+    tag(spawn(unreal.SkyAtmosphere, unreal.Vector(0, 0, 0), 'MojuloAtmosphere', folder), 'mojulo:atmosphere')
+    sl = spawn(unreal.SkyLight, unreal.Vector(0, 0, 500), 'MojuloAmbient', folder)
+    slc = sl.light_component
+    slc.set_editor_property('mobility', unreal.ComponentMobility.MOVABLE)
+    slc.set_editor_property('real_time_capture', True)
+    tag(sl, 'mojulo:ambient')
+    hz = out['haze']
+    if hz:
+        fog = spawn(unreal.ExponentialHeightFog, unreal.Vector(0, 0, 0), 'MojuloHaze', folder)
+        fc = fog.component
+        try:
+            # (the page's haze is exp-squared by distance in metres; Unreal's fog density is per its own unit: the
+            # page's density scaled to it, a starting point a person tunes)
+            fc.set_editor_property('fog_density', max(0.002, min(0.05, float(hz.get('density', 0.0) or 0.0) * 4.0)))
+            fc.set_editor_property('fog_inscattering_luminance', lin(list(hex_linear(hz.get('color', '#c8d4e0')))))
+        except Exception as e:  # noqa: BLE001 - a property this Unreal names otherwise
+            warn('haze', e)
+        tag(fog, 'mojulo:haze')
+    # (the level's painted clouds left out of the handoff (the ledger's `left.clouds`): Unreal's own in their place)
+    if ((H.get('ledger') or {}).get('left') or {}).get('clouds'):
+        try:
+            tag(spawn(unreal.VolumetricCloud, unreal.Vector(0, 0, 0), 'MojuloClouds', folder), 'mojulo:clouds')
+            out['clouds'] = 'engine'
+        except Exception as e:  # noqa: BLE001 - a class this Unreal names otherwise
+            warn('clouds', e)
+    return out
+
+
 def environment(env):
+    if ENGINE_LOOK:
+        return engine_environment(env)
     out = {}
     folder = 'Mojulo/Environment'
     s = env.get('sun')
@@ -1062,6 +1155,33 @@ def persistent():
     if EAL.does_asset_exist(MAP):
         if not les.load_level(MAP):
             raise RuntimeError('cannot open ' + MAP)
+    elif H.get('field'):
+        # (the land as a field, handoff_land.py: the level made from Unreal's Open World template, for its Landscape.
+        # The template's own sun, sky, fog and clouds leave: the level's light is mojulo's sublevel's)
+        # (the template's Landscape has no grass to map; headless, the save's grass-map build times out and logs an error
+        # that fails the commandlet: the maps are left to be made as the level runs)
+        unreal.SystemLibrary.execute_console_command(None, 'grass.GrassMap.UseRuntimeGeneration 1')
+        if not les.new_level_from_template(MAP, FIELD_TEMPLATE):
+            raise RuntimeError('cannot make ' + MAP + ' from ' + FIELD_TEMPLATE)
+        # (they leave once the level is saved, below: removed here, before its first save, they come back from their files)
+        n = sum(1 for a in actors() if a.get_class().get_name() in FIELD_TEMPLATE_LIGHT)
+        # (the Landscape's points as far apart as the field's. Scaled about its corner, so moved back to stand where it
+        # stood, its middle where its middle was; its tiles follow. Done here and saved, not as the field is laid:
+        # measured in 5.8.2, a patch laid in the session that rescaled the Landscape stands metres off the field)
+        land = next((a for a in actors() if a.get_class().get_name() == 'Landscape'), None)
+        tiles = [a for a in actors() if a.get_class().get_name() == 'LandscapeStreamingProxy']
+        cell = float(H['field']['dx']) * 100.0
+        if land is not None and tiles:
+            def middle():
+                b = [a.get_actor_bounds(False) for a in tiles]
+                return ((min(o.x - e.x for o, e in b) + max(o.x + e.x for o, e in b)) / 2, (min(o.y - e.y for o, e in b) + max(o.y + e.y for o, e in b)) / 2)
+            m0, q, s0 = middle(), land.get_actor_location(), land.get_actor_scale3d()
+            land.set_actor_scale3d(unreal.Vector(cell, cell, s0.z))
+            land.set_actor_location(unreal.Vector(m0[0] + (q.x - m0[0]) * cell / s0.x, m0[1] + (q.y - m0[1]) * cell / s0.y, q.z), False, False)
+            m1 = middle()
+            log('the Landscape at', cell, 'cm a point (was', s0.x, '), its middle', [round(v) for v in m0], '->', [round(v) for v in m1], '-', len(tiles), 'tiles')
+        log('made', MAP, 'from', FIELD_TEMPLATE, '-', n, 'of its lights and sky to leave')
+        made = True
     else:
         if not les.new_level(MAP, False):
             raise RuntimeError('cannot make ' + MAP)
@@ -1090,7 +1210,7 @@ def build():
         M.terrain = terrain(H['terrain'])
     if isinstance(H.get('sea'), dict):
         M.sea = sea(H['sea'], env, glb)
-    nanite = no_nanite()
+    nanite = 0 if ENGINE_LOOK else no_nanite()
     slots = apply_materials(M)
     blocks, still = collision(new, M)
     for a in new:
@@ -1112,18 +1232,40 @@ def build():
         cameras(level)
         nm, ns = markers(level)
     info = spawn(unreal.TargetPoint, None, 'MojuloLevel', 'Mojulo', None)
-    tag(info, 'mojulo:level', 'handoff:' + str(H.get('version', '')), 'ref:' + str((level or {}).get('ref')))
+    tag(info, 'mojulo:level', 'handoff:' + str(H.get('version', '')), 'ref:' + str((level or {}).get('ref')), 'look:' + LOOK)
     unreal.EditorLoadingAndSavingUtils.save_dirty_packages(True, True)
     EAL.save_directory(ROOT, only_if_is_dirty=False, recursive=True)
-    log('built', H.get('version'), 'in', SUB, '-', len(new), 'imported actors,', nanite, 'meshes built without Nanite,', slots, 'slots', json.dumps(M.stats, sort_keys=True), ';',
+    log('built', H.get('version'), 'look', LOOK, 'in', SUB, '-', len(new), 'imported actors,', nanite, 'meshes built without Nanite,', slots, 'slots', json.dumps(M.stats, sort_keys=True), ';',
         blocks, 'blocking,', still, 'without collision;', nl, 'lamps;', nm, 'markers,', ns, 'seats; ambient from', E.get('ambient_from'))
     if level:
         persistent()
 
 
+def drop_template_light():
+    """A field's level is made from Unreal's Open World template, whose own sun, sky, fog and clouds must leave: the
+    level's light is mojulo's sublevel's. Measured in 5.8.2: removed in the session that made the level they come back,
+    each from its own file (an external actor's); removed from the level opened again from its files and saved by the
+    level's own save, they are gone. Left in, the level is lit by two suns under the template's sky at every hour."""
+    les = sub(unreal.LevelEditorSubsystem)
+    les.load_level(SUB)
+    if not les.load_level(MAP):
+        raise RuntimeError('cannot open ' + MAP)
+    n = 0
+    for a in actors():
+        if a.get_class().get_name() in FIELD_TEMPLATE_LIGHT and a.get_outer().get_path_name().startswith(MAP + '.'):
+            sub(unreal.EditorActorSubsystem).destroy_actor(a)
+            n += 1
+    if n:
+        les.save_current_level()
+    left = [a.get_actor_label() for a in actors() if a.get_class().get_name() in FIELD_TEMPLATE_LIGHT and a.get_outer().get_path_name().startswith(MAP + '.')]
+    log('the template\'s own light and sky left the level:', n, 'actors', ('- still there: ' + ', '.join(left)) if left else '')
+
+
 def main():
     try:
         build()
+        if H.get('field') and H.get('level'):
+            drop_template_light()
     except Exception as e:  # noqa: BLE001 - the gate reads the mark
         traceback.print_exc()
         fail('the build stopped: %s' % e)

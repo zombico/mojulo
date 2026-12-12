@@ -13,7 +13,8 @@
  *   resolveHandoff(sketch, { what? }) → { kind, payload, exported, instances, materials, level, ledger, stands, lamps }
  *     what      'level' (a world, default) | 'asset' (one thing by ref)
  *     exported  facesToGlb's result: the GLB, lit (glTF metal-rough, no unlit extension), the instances in it
- *     ledger    { version, era, what, carried: { faces, instances: { <set>: n } }, stays: [what stayed the web's] }
+ *     ledger    { version, era, what, carried: { faces, instances: { <set>: n } }, stays: [what stayed the web's],
+ *                 left?: { clouds: n } (`clouds: false`: the painted clouds' cards left out, an engine's own sky instead) }
  *     stands    figureStands: { <figure>: '<figure>:<clip>' }, the clip whose first frame each rigged figure stands in on
  *               the page at its clock's zero (none: at its rest)
  *     lamps     the GLB node names of the room's lamps (roomLamps: `light:form:lamp:<i>`), carried as handoff.json's `lamps`
@@ -60,6 +61,7 @@
  * handoff (the web build, the sound) join as their phases land.
  */
 import { resolveWorldScene, levelSketch } from '../worlds/world-scene.js';
+import { landField, fieldStandsForPart, HANDOFF_LANDS } from './land-field.js';
 import { facesToGlb } from './scene-gltf.js';
 import { stoneForms } from '../form/land-stones.js';
 import { dressedMaterial } from '../matte-paint/dressed.js';
@@ -362,6 +364,22 @@ function contractOf(sketch) {
   try { return normalizeLevelContract(synthesizeLevel(M).game); } catch { return { unsynthesized: true, game: M.game }; }
 }
 
+// the contract's places as markers: where a mechanic says a thing happens (a lap's checkpoints, an exit to reach), each a
+// marker an engine stands in the level, so a rule built there finds its places in the level and a re-handoff of a
+// changed level moves them under it. The contract keeps them too, as numbers
+function contractPlaces(contract) {
+  const out = [], seen = {}, p3 = (a) => Array.isArray(a) && a.length === 3 && a.every(Number.isFinite);
+  for (const m of Array.isArray(contract?.mechanics) ? contract.mechanics : []) {
+    if (!m || typeof m.kind !== 'string') continue;
+    const n = (seen[m.kind] = (seen[m.kind] ?? 0) + 1), base = `place:${m.kind}${n > 1 ? `-${n}` : ''}`;
+    for (const [k, v] of Object.entries(m)) {
+      if (p3(v)) out.push({ name: `${base}:${k}`, kind: 'place', of: m.kind, role: k, at: v3(v), ...(Number.isFinite(m.radius) ? { radius: m.radius } : {}) });
+      else if (Array.isArray(v)) v.forEach((q, i) => { if (q && typeof q === 'object' && p3(q.at)) out.push({ name: `${base}:${k}:${i}`, kind: 'place', of: m.kind, role: k, index: i, at: v3(q.at), ...(Number.isFinite(q.radius) ? { radius: q.radius } : {}) }); });
+    }
+  }
+  return out;
+}
+
 export function levelRecord(sketch, payload) {
   const list = (Array.isArray(payload.entities) ? payload.entities : []).filter((e) => e && typeof e === 'object');
   const pilot = payload.pilot ?? list.find((e) => e.pilotable)?.id ?? null, seats = payload.seats ?? null;
@@ -377,7 +395,7 @@ export function levelRecord(sketch, payload) {
       // export_model hands off as an asset; the level's own body is the member's own clothes)
       ...(e.looks?.by ? { looks: Object.fromEntries(Object.entries(e.looks.by).map(([item, fig]) => [item, { figure: fig, ref: sketch?.manifest?.figures?.[fig]?.heroRef ?? null }])) } : {}) };
   });
-  const ex = levelSceneExtras(payload) ?? {};
+  const ex = levelSceneExtras(payload) ?? {}, contract = contractOf(sketch);
   const markers = [
     ...(ex['moj:spawn'] ? [{ name: 'spawn', kind: 'spawn', at: v3(ex['moj:spawn']) }] : []),
     ...entities.map((e) => ({ kind: 'entity', ...e })),
@@ -386,6 +404,7 @@ export function levelRecord(sketch, payload) {
       const cam = (payload.cameras ?? []).find((x, i) => x && (x.name || `view ${i}`) === c.name), look = cam?.worldFraming?.lookAt;
       return { name: `camera:${c.name}`, kind: 'camera', at: v3(c.translation), ...(look ? { look: v3(look) } : {}), yfov: r5(c.yfov) };
     }),
+    ...contractPlaces(contract),
   ];
   const seatRows = seats ? Array.from({ length: seats.max }, (_, k) => {
     const n = k + 1, body = n === 1 ? pilot : seats.bodies[n - 2] ?? null, e = body ? entities.find((x) => x.name === `entity:${body}`) : null;
@@ -395,7 +414,7 @@ export function levelRecord(sketch, payload) {
     version: HANDOFF_LEVEL, ref: sketch?.ref ?? null, title: payload.title ?? sketch?.title ?? null, frame: 'z-up', units: 'metres',
     environment: environmentOf(sketch, payload),
     markers,
-    contract: contractOf(sketch),
+    contract,
     ...(seatRows ? { seats: { rows: seatRows, screen: 'shared', lives: seats.lives ?? null, pool: seats.pool ?? null, join: seats.join ?? 'drop-in', drop: seats.drop ?? null } } : {}),
     ...(sketch?.ref ? { reference: { web: `/api/sketches/${sketch.ref}/world`, play: `/api/sketches/${sketch.ref}/play`, bible: `/api/sketches/${sketch.ref}/bible` } } : {}),
   };
@@ -552,15 +571,56 @@ export function floraInstances(F) {
   return sets;
 }
 
-export async function resolveHandoff(sketch, { what = 'level' } = {}) {
+export const HANDOFF_CLOUDS = 'isekai:cloud';
+
+/** A field's grass (`land: 'field'` on a green land): ONE TUFT, a metre tall at scale one, standing where the grass is
+ *  thickest, for an engine to scatter by the field's grass map (the page grows its blades in a shader, which no engine
+ *  reads). Blades as tapered strips leaning out of a foot, both faces, in the grass's solved colour. → [set] */
+export const GRASS_TUFT = 'form:grass:tuft', TUFT_BLADES = 22, TUFT_UP = 0.8;
+export function grassTuft(field, base) {
+  if (!field?.grass || !Array.isArray(base)) return [];
+  const pos = [], nrm = [], col = [];
+  const tri = (a, b, c) => { const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
+    let n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]; const l = Math.hypot(...n) || 1; n = n.map((x) => x / l);
+    // (both faces lit as the ground under them is: a blade's normal bent most of the way up, TUFT_UP, as grass is lit in
+    // an engine; a blade lit by its own face stands dark on a lit lawn)
+    const up = (m) => { const q = [m[0] * (1 - TUFT_UP), m[1] * (1 - TUFT_UP), m[2] * (1 - TUFT_UP) + TUFT_UP], d = Math.hypot(...q) || 1; return q.map((x) => x / d); };
+    const nf = up(n), nb = up(n.map((x) => -x));
+    pos.push(...a, ...b, ...c, ...a, ...c, ...b); for (let k = 0; k < 3; k++) nrm.push(...nf); for (let k = 0; k < 3; k++) nrm.push(...nb);
+    // (a blade darker at its foot, where the tuft shades itself: what reads a blade against the ground of its own colour)
+    for (const q of [a, b, c, a, c, b]) { const k = r5(0.55 + 0.45 * Math.min(1, q[2])); col.push(k, k, k); } };
+  for (let i = 0; i < TUFT_BLADES; i++) {
+    const ang = (i / TUFT_BLADES) * Math.PI * 2 + hsh(i, 3) * 0.8, foot = 0.04 + 0.1 * hsh(i, 4), tall = 0.5 + 0.5 * hsh(i, 5), lean = 0.1 + 0.38 * hsh(i, 6), w = 0.024 + 0.018 * hsh(i, 7);
+    const d = [Math.cos(ang), Math.sin(ang)], t = [-d[1], d[0]], at = (h, k) => { const out = foot + lean * h * h; return [d[0] * out + t[0] * w * k, d[1] * out + t[1] * w * k, tall * h]; };
+    const a0 = at(0, -1), a1 = at(0, 1), b0 = at(0.55, -0.7), b1 = at(0.55, 0.7), tip = at(1, 0);
+    tri(a0, a1, b1); tri(a0, b1, b0); tri(b0, b1, tip);
+  }
+  let best = 0; for (let k = 1; k < field.grass.cover.length; k++) if (field.grass.cover[k] > field.grass.cover[best]) best = k;
+  const i = best % field.nx, j = (best - i) / field.nx;
+  return [{ name: GRASS_TUFT, positions: Float32Array.from(pos.map(r5)), normals: Float32Array.from(nrm.map(r5)), colors: Float32Array.from(col), color: base.map((v) => r5(Math.min(1, v))), roughness: 0.8,
+    transforms: [{ translation: [r5(field.x0 + i * field.dx), r5(field.y0 + j * field.dx), r5(field.z0 + (field.heights[best] / 65535) * (field.z1 - field.z0))], rotation: [0, 0, 0, 1], scale: [1, 1, 1] }] }];
+}
+export async function resolveHandoff(sketch, { what = 'level', land: landAs = 'mesh', clouds = true } = {}) {
   if (!HANDOFF_WHATS.includes(what)) throw new Error(`handoff: what is ${HANDOFF_WHATS.join(' | ')} (got '${what}')`);
+  if (!HANDOFF_LANDS.includes(landAs)) throw new Error(`handoff: land is ${HANDOFF_LANDS.join(' | ')} (got '${landAs}')`);
   const { payload, kind } = await resolveWorldScene(sketch, { unshaded: true, era: HANDOFF_ERA, handoff: true });
   if (!payload) throw new Error(`handoff: '${sketch?.ref ?? sketch?.title ?? '?'}' resolves to no scene`);
   const land = payload.form?.land ?? null, hides = new Set(landHides(land));
-  const instances = [...landParts(land), ...seaPlane(land), ...stoneInstances(land?.stones), ...floraInstances(payload.form?.flora)];
+  // (`land: 'field'`: the form render's land leaves as its field, heights and grounds for an engine's own terrain
+  // (scene/land-field.js), and the parts the field stands for stay; a cliff's face and the boulders are polygons still)
+  const field = landAs === 'field' ? landField(payload) : null;
+  if (landAs === 'field' && !field) throw new Error(`handoff: '${sketch?.ref ?? sketch?.title ?? '?'}' has no land field: a field is read off the form render's land (a geocube's island or trail), and this level has none (a painted stage, a room, a town of streets). Hand it off with land: 'mesh'`);
+  const parts = landParts(land), stood = field ? parts.filter((s) => fieldStandsForPart(s.name)).length : 0;
+  const instances = [...(field ? parts.filter((s) => !fieldStandsForPart(s.name)) : parts), ...seaPlane(land), ...stoneInstances(land?.stones), ...floraInstances(payload.form?.flora), ...grassTuft(field, land?.grass?.base)];
   // (the painted faces the form's land stands for leave: the land is its parts above)
   const lamps = roomLamps(payload.form?.room);
-  const handed = hides.size || lamps.length ? { ...payload, ...(hides.size ? { faces: (payload.faces || []).filter((f) => !(f && hides.has(f.group))) } : {}),
+  // (`clouds: false`: the painted clouds' cards leave, for an engine that draws its own sky; the ledger says how many)
+  const cloudsLeft = clouds ? 0 : (payload.faces || []).filter((f) => f && f.group === HANDOFF_CLOUDS).length;
+  if (cloudsLeft) hides.add(HANDOFF_CLOUDS);
+  // (and the stamped copies of a hidden group with them, the payload's `repeats`: a forest's far trees are stamps of the
+  // painted tree, which the form render's plants stand in for; left in, a level has both trees on one root)
+  const handed = hides.size || lamps.length ? { ...payload, ...(hides.size ? { faces: (payload.faces || []).filter((f) => !(f && hides.has(f.group))),
+    ...(Array.isArray(payload.repeats) ? { repeats: payload.repeats.filter((r) => !(r && hides.has(r.group))) } : {}) } : {}),
     // (a room under the solve: its lamps are the solve's, the stage's own lights the same flames at the paint's levels)
     ...(lamps.length ? { lights: lamps } : {}) } : payload;
   const keys = (handed.faces || []).map((f) => f && f.texture).filter((k) => typeof k === 'string');
@@ -583,12 +643,14 @@ export async function resolveHandoff(sketch, { what = 'level' } = {}) {
     carried: { faces: Array.isArray(handed.faces) ? handed.faces.length : 0, instances: counts, ...(lamps.length ? { lamps: lamps.length } : {}),
       ...(Object.keys(bodies).length ? { bodies: Object.keys(bodies).length } : {}), ...(exported.animatedFigures ? { figures: exported.animatedFigures, clips: exported.animationCount } : {}),
       ...(level ? { level: { markers: level.markers.length, contract: !!level.contract, seats: level.seats ? level.seats.rows.length : 0, environment: Object.keys(level.environment) } } : {}),
+      ...(field ? { field: { points: [field.nx, field.ny], cell: field.dx, stands: stood, grounds: field.grounds.filter((G) => G.share > 0).map((G) => G.id) } } : {}),
       ...(landSets.length ? { land: { parts: landSets.length, layered: landSets.filter((s) => s.terrain).length, vertices: landSets.reduce((a, s) => a + s.positions.length / 3, 0), reliefCut: landSets.reduce((a, s) => a + (s.relief ?? 0), 0) } } : {}), materials: { dressed: Object.keys(materials).length, painted: new Set(keys).size - Object.keys(materials).length } },
     stays: [...STAYS],
+    ...(cloudsLeft ? { left: { clouds: cloudsLeft } } : {}),
   };
   // (how the page stands each rigged figure at its clock's zero: an adapter stands it so)
   const stands = figureStands(handed);
   // (the room's lamps by their GLB node names, scene-gltf.js addLightNode's `light:<name>`: their intensity is the solve's,
   // in a renderer's units, where a kind's own lights are glTF's candela; an adapter lights these by the list, not by name)
-  return { kind, payload, exported, instances, materials, level, ledger, stands, lamps: lamps.map((l) => `light:${l.name}`) };
+  return { kind, payload, exported, instances, materials, level, ledger, stands, lamps: lamps.map((l) => `light:${l.name}`), ...(field ? { field } : {}) };
 }

@@ -337,4 +337,16 @@ describe('the engine handoff', () => {
     expect(h.ledger.carried.instances).toEqual({});
     expect(glbJson(h.exported.bytes).extensionsUsed ?? []).not.toContain('KHR_materials_unlit');
   }, 120_000);
+
+  it("the contract's places stand in the level as markers: an exit to reach, each of a lap's checkpoints with its radius", async () => {
+    const box = { type: 'mesh', shape: 'box' };
+    const base = { kind: 'controllable', faces: [{ corners: [[-10, -10, 0], [10, -10, 0], [10, 10, 0], [-10, 10, 0]], fill: '#a0b0c0', group: 'floor' }], entities: [{ id: 'p1', pilotable: true, rule: { type: 'walk' }, body: box, transform: { pos: [0, 0, 0.5] } }] };
+    const exit = (await resolveHandoff({ ref: 'sk_exit', title: 'exit', manifest: { ...base, game: { levelRef: 'exit', mechanics: [{ kind: 'reach-exit', at: [8, 0, 0] }] } } })).level;
+    const place = exit.markers.filter((m) => m.kind === 'place');
+    expect(place).toEqual([expect.objectContaining({ name: 'place:reach-exit:at', of: 'reach-exit', role: 'at', at: [8, 0, 0] })]);
+    // (the contract keeps the same place, as a number)
+    expect(exit.contract.mechanics.find((m) => m.kind === 'reach-exit').at).toEqual([8, 0, 0]);
+    const none = (await resolveHandoff({ ref: 'sk_none', title: 'none', manifest: base })).level;
+    expect(none.markers.some((m) => m.kind === 'place')).toBe(false);
+  }, 120_000);
 });

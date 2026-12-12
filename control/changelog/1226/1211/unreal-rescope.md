@@ -1,0 +1,107 @@
+### Unreal handoff: mojulo's toolset inside the editor's agent loop
+
+- **The Unreal handoff carries a plugin, `Plugins/Mojulo`** (content only: nothing compiles). In an Unreal with the
+  Toolset Registry (5.8 and later) it registers a toolset any connected agent can call through Unreal MCP: read the
+  level record (its markers, seats and contract, in Unreal's own units and actor names), say what is built against
+  `handoff.json`, and run the importer. An agent skill beside it carries the ownership rule (mojulo's part is rebuilt
+  on every handoff, the developer's level is kept) and how to read a contract. In an Unreal without the registry the
+  plugin does nothing, and the headless commands stay as they were.
+- **The toolset: `mojulo_toolset.handoff.MojuloHandoff`.** `read_level` (reads the pack only), `status` (opens nothing),
+  `import_level` and `probe`. The contract's places and radii are answered in Unreal's centimetres, y the other way, as
+  the importer places things. Measured in 5.8.2, headless: registered, each tool answering as Python and through the
+  registry, the skill loaded (`handoff-unreal.test.js`, with `MOJULO_UNREAL`).
+- **The project file names the Toolset Registry**, so the handoff's Unreal target is 5.8 or later
+  (`HANDOFF_UNREAL_TARGET`). Measured: named as an optional plugin, 5.8.2 does not turn it on. A developer on an older
+  Unreal takes the line out of their project file; the headless commands need none of it.
+- **`look: 'engine'` on `export_model({ engine: 'unreal' })`**: Unreal's own light in place of the page's. Lumen and
+  Nanite on, the sun lighting a sky atmosphere, a sky light capturing it, the haze as height fog, Unreal's exposure and
+  tone. The page's look stays the default and is what the visual gate measures; the engine's look is held against
+  nothing, and its numbers (the sun's lux, the fog's density) are starting points. Absent, the pack is the page's byte
+  for byte. Not yet in the tool's listed schema.
+- **`writePack` clears more than one folder** (`mojulo/` and `Plugins/Mojulo/`), so a re-handoff leaves no stale file in
+  either.
+
+### Unreal handoff: the land as a field, on Unreal's own Landscape
+
+- **`land: 'field'` on `export_model({ engine: 'unreal' })`** hands a level's land as heights and grounds where the
+  default hands its polygons. The field (`scene/land-field.js`) is read off the form render's land and nothing else
+  (gen-7, the handoff's era): the ground's corners rastered to a height map, the layers they weigh and the trail's
+  mask as each ground's weights (the atlas's layers: rock, scree, soil, sand, path), the corners' solved colours as a
+  colour map, and each ground's tile cut from the land's own atlas with the atlas's span and mean. No painted face and
+  no setting of the field's own is in it. The parts the field stands for (soil, sand, scree, the trail) leave the GLB;
+  the rock (a cliff under its relief, the boulders) stays polygons, the terrain run under it. A level with no form
+  land (a painted stage, a room, a town of streets) has no field and says so. Not yet in the tool's listed schema.
+- **`handoff_land.py` lays it** on the Landscape of the developer's level as a Landscape Patch: one actor of mojulo's,
+  the height map in a patch edit layer of its own, so a re-handoff writes the patch again and what the developer
+  sculpts stays in their layers. A second patch under it levels the rest of the Landscape to the field's lowest, so
+  the template's own hills do not stand round the land. The importer makes the level from Unreal's Open World
+  template the first time (its Landscape, at the field's spacing, its own sun and sky removed). Measured in 5.8.2 on
+  an island's trail, headless: the ground read back at a lattice of the field's points stands at the field to a
+  median under a centimetre; laid twice, the patch is kept (`handoff-unreal.test.js`, with `MOJULO_UNREAL`).
+- **What Unreal's script interface did not give, each measured:** no call makes a Landscape (hence the template); the
+  patch's layer cannot be added by a commandlet (hence the full editor, offscreen, as the render script runs); a World
+  Partition level opened by a script has none of its Landscape's tiles loaded; a patch laid in the session that
+  rescaled the Landscape stands metres off (the importer rescales and saves, the land script lays after).
+- **The grounds are drawn as the form render draws them.** The land script sets a material of mojulo's on the
+  Landscape: each ground's tile (colour, normal, occlusion and roughness, repeated every `metres`) over its mean,
+  times the land's solved colour where the point stands (the trail's path its own), blended by the grounds' weights.
+  Of the page's layered ground it leaves the clay, the dress's patches, the scree's dice and the wet line. The
+  Landscape's own paint layers are not used (no script call registers one), so Unreal's layer brush does not repaint
+  the grounds.
+- **Not done:** a short rock band between two grounds is under the terrain (the terrain there is the band's uncut
+  face, and the cut rock stands behind it; seen in stills against the same island handed as polygons); the
+  trees and bushes as PCG's (they leave as mojulo placed them, an actor each); the grass's lengths and drifts; the sea
+  past its plane; and the eyes gate: stills were taken, nobody has passed them.
+- **The engine's look leaves mojulo's clouds out.** `resolveHandoff(sketch, { clouds: false })` drops the painted
+  clouds' cards from the handoff (the ledger's `left.clouds` counts them), and `export_model` asks for it with
+  `look: 'engine'`: Unreal draws its own, a VolumetricCloud the importer stands where clouds were left out. The page's
+  look keeps the cards, for a level that wants them low-poly.
+- **A green land's field is green, and its grass is Unreal's to grow.** On a land with undergrowth the field carries it
+  as a ground over the soil (the page's share of it, less where the grass is thin; the page's wander is left out), and
+  where the grass grows as a map beside the grounds (`field.grass`: `cover`, a byte a point, none on the trail; its
+  share; the blades' colour). One tuft of grass leaves with the level (`form:grass:tuft`, standing where the grass is
+  thickest). In Unreal the project enables `PCG` and `handoff_land.py`, once the ground stands, builds a PCG graph
+  under the field's folder and a volume over the field that runs it: the Landscape sampled, each point's density the
+  grass map, the grown points turned and sized, the tuft spawned on each as instances. The report's `grown` says what
+  was built and how many tufts stand, or why nothing was. A bare island's field is as it was: no undergrowth, no
+  grass, no PCG.
+- **A field's level has one sun.** The Open World template a field's level is made from brings its own sun, sky, fog
+  and clouds, and they were never gone: removed in the session that made the level, they came back from their own
+  files, so every field level was lit by two suns under the template's sky at any hour. The importer now removes them
+  last, from the level opened again, and says in its log how many left and whether any is still there. Seen in stills
+  of the bare island at 7 and at 23: the light is the hour's.
+- **A night's key is the moon** (the engine's look): past the dial's day the key light is a share of the sun's lux and
+  no sun of the atmosphere's, so the sky over it is dark. The exposure is still Unreal's own, which lifts a night to a
+  bright blue: not held yet.
+- **One tree a root.** A forest's far trees are stamped copies of the painted tree (the payload's `repeats`); the
+  handoff hid the painted trees' faces and kept their stamps, so a level stood the painted tree and the form render's
+  on one root. The stamps of a hidden group leave with it.
+- **The grass stands on the ground.** The scatter reads the ground by a ray onto the Landscape's collision: PCG's own
+  Landscape data, read in the session that laid the patch, was the Landscape before the patch, and the tufts stood
+  metres under it. The volume is always loaded and saved by name, and the report's `grown.off` is how far the tufts'
+  feet stand from the field.
+- **The grass reads as grass.** Three things kept it from the eye, each found in a still. The tufts pointed into the
+  ground: a handoff's mesh is Y-up, and the roll that stands it in Unreal is a quarter turn back, not forward (the
+  report's `grown.off` says how far the tufts reach over the field and under it). The blades stood dark on the lawn:
+  their normals are bent most of the way up, so a blade is lit as the ground under it is. Their backs came out black:
+  the pack's materials draw both sides and Unreal turns a back face's normal over, so the tuft's material draws one
+  side and the blade carries both faces. The tuft is fuller, darker at the foot, five a square metre, and the scatter
+  thins by a noise on the grass map before the cut. Still a hard line where the grass map stops at the trail.
+- **Tried, not in the pack: plants by PCG, through the editor's own MCP server** (Unreal 5.8.2, the valley-morning
+  path's field). With `ModelContextProtocol`, `AllToolsets` and `PCG` enabled in the project, the full editor run
+  offscreen with `-ModelContextProtocolStartServer` serves its tools over HTTP on this machine, and a client outside
+  it built a graph with them: the Landscape sampled, each point's density read from the field's soil weights (placed
+  by the field's own origin and cell; the points' densities match the map), the points on soil kept, turned and
+  scaled, and the handoff's beech (wood and crown) spawned on each: points on the terrain and off the trail. The
+  spawned trees were turned the wrong way (below) and were not told apart from mojulo's own in the captures.
+  What it showed: a handoff's plant mesh is Y-up in its own space, so a spawner rolls it a quarter turn back (the
+  trial rolled it forward, which points it into the ground: found later, on the grass); a graph saves
+  as an asset, its volume in the level did not save through the scene tools; and nothing here needs Epic's Claude
+  plugin, only the editor's server.
+- **The contract's places are markers** (`handoff-level`): a lap's checkpoints and an exit to reach each stand in the
+  level as a marker of kind `place` with its radius, in every engine's handoff, so a rule built in the engine finds its
+  places in the level and a re-handoff moves them under it. The contract keeps them as numbers too.
+- **Cut-outs leave as cut-outs.** A tile the page cuts out by its alpha (a grass blade's card, a cloud's: the
+  payload's `cutouts`) is glTF's `MASK` at 0.5 in every engine's handoff GLB, where it left opaque and an engine drew
+  the whole card. Unreal's importer gives those a masked, two-sided master (`M_MojuloLitMasked`). Seen in stills of
+  a painted meadow in 5.8.2: the blades and the clouds stand free of their cards.
