@@ -165,6 +165,7 @@ export async function renderWorldPlan({ sketch, params = {}, fps }) {
   }));
   const html = emitThreeWorld({ ...payload, inline: true, capture: true, walk: false, wireframe: !!params.wireframe, decollide: params.decollide !== false });
   const { pngs } = await renderWorldFrames(html, specs, { width, height });
+  if (plan.cinema) await (await import('./cinema-pass.js')).finishCinema(pngs, frames, plan.cinema);
   return {
     framePngs: pngs,
     width,
@@ -202,6 +203,7 @@ export async function renderWorldContact({ sketch, params = {} }) {
   })));
   const html = emitThreeWorld({ ...payload, inline: true, capture: true, walk: false, decollide: params.decollide !== false });
   const { pngs } = await renderWorldFrames(html, specs, { width, height });
+  if (plan.cinema) await (await import('./cinema-pass.js')).finishCinema(pngs, sheet.rows.flatMap(r => r.frames), plan.cinema);
   const png = await composeContactSheet(sheet.rows, pngs, { width, height, cell: params.cell ?? 320, thirds: params.thirds !== false });
   return { png, rows: sheet.rows, notes: sheet.notes, width, height, ...(sheet.cut ? { cut: sheet.cut } : {}), ...(worldIsLive(payload) ? { live: true } : {}) };
 }

@@ -15,3 +15,5 @@ For coverage of one moving world subject, start with forge_motion({ subject: { w
 For an action storyboard, add scout.action with poses ["anticipation","leap","landing"] and styles ["athletic","heroic","impact"]. The poses guide framing only.
 
 For two-person stage action use scout: { preset: "fight", on: "walker:0", against: "walker:1", preview: true }. Keep the returned seed for repeat takes or omit it for a fresh camera setup.
+
+For a timed cinematic accent, pass cinema: { events: [{ at, point }] } on the scout or plan. The shoot vocabulary covers seeded treatments and raster output.

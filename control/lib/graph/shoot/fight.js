@@ -1,5 +1,6 @@
 // Paired blocking for the camera department. Variation is sampled per beat,
 // never per frame. Every camera stays on one side of the actors' shared axis.
+import { cinemaPlan, treatments } from './cinema.js';
 import { streamOf } from '../city/plan/dice.js';
 import { joints, placed, dummyFaces } from './action-pose.js';
 import { fit } from './action-camera.js';
@@ -55,6 +56,8 @@ export function fightScout(options, ctx) {
   pairAt(options, ctx, 0, start);
   const sight = faceSight(ctx.faces);
   const { cuts, decisions } = timeCuts(ctx.subjects.get(on), start, seconds, [0.31, 0.64], options.gestures, options.motion);
+  const cinema = options.cinema ? cinemaPlan({ seed, ...options.cinema }) : undefined;
+  const treatment = cinema && treatments[cinema.style];
   const samples = beats.map((_, i) =>
     [0, 0.25, 0.5, 0.75, 1].map((f) => {
       const t = cuts[i] + (cuts[i + 1] - cuts[i]) * f;
@@ -76,7 +79,8 @@ export function fightScout(options, ctx) {
       const pad = margin + 0.035 * dice();
       // Draw one smooth arc per shot. Limit angular velocity for short beats.
       const motion = streamOf(seed, 'fight-motion', name);
-      const arc = (motion() < 0.5 ? -1 : 1) * Math.min(9 + motion() * 17, 16 * (cuts[i + 1] - cuts[i]));
+      const arc =
+        (treatment?.arc ?? 1) * (motion() < 0.5 ? -1 : 1) * Math.min(9 + motion() * 17, 16 * (cuts[i + 1] - cuts[i]));
       const pull = (motion() < 0.5 ? -1 : 1) * (0.02 + 0.04 * motion());
       const lift = (motion() - 0.5) * 8;
       const candidates = [];
@@ -136,7 +140,13 @@ export function fightScout(options, ctx) {
       readings.push({ shot: name, ...reading });
       blocked.push(...hits);
     }
-    return { side: hand, blocked, readings, score: readings.reduce((s, r) => s + r.score, 0), plan: { cameras, shots } };
+    return {
+      side: hand,
+      blocked,
+      readings,
+      score: readings.reduce((s, r) => s + r.score, 0),
+      plan: { cameras, shots, ...(cinema ? { cinema } : {}) },
+    };
   }
   const hands = side ? [side] : streamOf(seed, 'fight-side')() < 0.5 ? ['left', 'right'] : ['right', 'left'];
   const takes = hands.map(take).sort((a, b) => a.blocked.length - b.blocked.length || b.score - a.score);

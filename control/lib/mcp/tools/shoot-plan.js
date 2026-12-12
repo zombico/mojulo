@@ -168,7 +168,7 @@ export async function shootPlanHandler(input = {}) {
     const ctx = { subjects: world.subjects, faces: world.payload.faces,
       metersPerUnit: world.payload.metersPerUnit ?? 1, aspect: rest.aspect };
     // Generate entropy only at the request boundary. Saving the returned seed replays the cut.
-    if(rest.scout.preset==='fight' && rest.scout.seed===undefined){
+    if((rest.scout.preset==='fight' || rest.scout.cinema) && rest.scout.seed===undefined){
       const {randomBytes}=await import('node:crypto');
       rest.scout={...rest.scout,seed:randomBytes(4).readUInt32LE()};
     }

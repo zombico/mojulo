@@ -19,6 +19,7 @@ import { catmullRom, lerp, lerp3 } from '../../motion/easing.js';
 import { hfovForFocal } from './lens.js';
 import { followPoint } from './subjects.js';
 import { warped, timeline, clocksAt } from './time.js';
+import { cinemaTiming, cinemaCamera } from './cinema.js';
 import { shakeAt } from './shake.js';
 
 const EASE_INF = 1 / 3;   // AE's Easy Ease influence
@@ -165,7 +166,8 @@ function keyedAt(compiled, t) {
 export function programOf(plan) {
   let at = 0;
   // a cued shot (`cue`: it plays when an event fires, in a live world) has no place in the running order
-  const shots = plan.shots.filter((s) => !s.cue).map((s) => {
+  const shots = plan.shots.filter((s) => !s.cue).map((source) => {
+    const s = cinemaTiming(source, plan.cinema);
     // a shot's length on the program clock: its span of the world, stretched by its speed, or as its time map plays it
     // (time.js: the compiled map rides the row as `tl`)
     const tl = warped(s) ? timeline(s, plan.fps) : null;
@@ -213,7 +215,7 @@ export function sampleProgram(plan, { fps = plan.fps, subjects = null } = {}) {
   for (let j = 0; j < n; j++) {
     const tau = Math.min(program.total, j / fps);
     const at = shotAt(program, tau);
-    frames.push({ ...frameOf(cameraAt(compiled.get(at.shot.camera), at.camera_t ?? at.t)), shot: at.shot.name, camera: at.shot.camera, t: r4(tau), world_t: r4(at.t), ...(at.camera_t !== undefined ? { camera_t: r4(at.camera_t) } : {}) });
+    frames.push({ ...frameOf(cinemaCamera(cameraAt(compiled.get(at.shot.camera), at.camera_t ?? at.t), at.t, plan.cinema)), shot: at.shot.name, camera: at.shot.camera, t: r4(tau), world_t: r4(at.t), ...(at.camera_t !== undefined ? { camera_t: r4(at.camera_t) } : {}) });
   }
   return frames;
 }

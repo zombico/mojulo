@@ -24,6 +24,7 @@ import { normalizeTransition, transitionPieces } from './transitions.js';
 import { MIN_SPEED, MAX_SPEED, normalizeTime, timelineReadout } from './time.js';
 import { frameKey } from './framing.js';
 import { moveKeys } from './moves.js';
+import { cinemaPlan } from './cinema.js';
 import { readShake } from './shake.js';
 import { FIGURE_H, ASPECT } from './frame.js';
 
@@ -251,7 +252,7 @@ export function normalizeShoot(raw, { subjects = null, metersPerUnit = 1, aspect
   const seen = new Set();
   for (const s of shots) { let n = s.name, k = 2; while (seen.has(n)) n = `${s.name} ${k++}`; s.name = n; seen.add(n); }
   const pieces = normalizePieces(raw.pieces, { cameras, shots }, warn);
-  return { plan: { fps, cameras, shots, ...(pieces.length ? { pieces } : {}) }, warnings };
+  return { plan: { fps, cameras, shots, ...(raw.cinema != null ? { cinema: cinemaPlan(raw.cinema) } : {}), ...(pieces.length ? { pieces } : {}) }, warnings };
 }
 
 /**

@@ -928,6 +928,14 @@ export function registerMotionTools() {
               motion: { type: 'boolean', description: 'Align cuts to turns and speed changes (default true).' },
               preview: { type: 'boolean', description: 'Write an adaptive flat-colour sheet of the recommended take.' },
               fill: { type: 'string', description: 'Proxy colour #rrggbb for moving subjects.' },
+              cinema: { type: 'object', required: ['events'], properties: {
+                style: { type:'string', enum:['samurai','anime','fantasy','realism','graphic'] },
+                seed: { type:'integer', minimum:0, maximum:4294967295 },
+                events: { type:'array', minItems:1, maxItems:16, items:{type:'object',required:['at','point'],properties:{
+                  trails:{type:'array',maxItems:8,items:{type:'array',minItems:3,maxItems:3,items:{type:'number'}}},
+                  at:{type:'number',minimum:0},point:{type:'array',minItems:3,maxItems:3,items:{type:'number'}}
+                }}}
+              }, description:'Seeded raster treatment around world-time events at world-space points.' },
               against: { type: 'string', description: 'Fight partner subject ID.' },
               seed: { type: 'integer',minimum:0,maximum:4294967295,description:'Fight camera seed, generated and returned when omitted.' },
               pairs: { type:'array',minItems:3,maxItems:3,items:{type:'array',minItems:2,maxItems:2,items:{anyOf:[{type:'string'},{type:'object',additionalProperties:true}]}} },

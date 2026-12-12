@@ -1,5 +1,6 @@
 // Compare complete cuts so the camera stays on one side of the action.
 // Return framing words that can be changed before committing the plan.
+import { cinemaCamera, cinemaPlan } from './cinema.js';
 import { fightScout, pairFaces } from './fight.js';
 import { actionCamera } from './action-camera.js';
 import { joints, placed } from './action-pose.js';
@@ -90,6 +91,7 @@ export function scoutShots(options = {}, { subjects, faces = [], metersPerUnit =
     const sign = hand === 'left' ? 1 : -1;
     const poses = [];
     const raw = {
+      ...(options.cinema ? { cinema: cinemaPlan({ seed: options.seed, ...options.cinema }) } : {}),
       cameras: beats.map(([id, scale, angle, degrees], i) => {
         if (action) {
           const style = action.styles?.[i] ?? action.style ?? 'athletic';
@@ -218,9 +220,11 @@ export async function scoutPreview(result, options, ctx) {
     const samples = fight || options.action || group || subject.live ? [0.5] : risk ? [0, 0.5, 0.999] : [0, 0.999];
     const frames = [];
     for (const fraction of samples) {
-      const t = shot.span[0] + fraction * (shot.span[1] - shot.span[0]);
+      const event = plan.cinema?.events.find((e) => e.at >= shot.span[0] && e.at < shot.span[1]);
+      const t = fraction === 0.5 && event ? event.at : shot.span[0] + fraction * (shot.span[1] - shot.span[0]);
+      const cam = cinemaCamera(cameraAt(track, t), t, plan.cinema);
       const f = boardFrame(
-        cameraAt(track, t),
+        cam,
         t,
         {
           faces,
@@ -241,6 +245,10 @@ export async function scoutPreview(result, options, ctx) {
           .png()
           .toBuffer(),
       );
+      if (plan.cinema)
+        pngs[pngs.length - 1] = await (
+          await import('../../motion/cinema-pass.js')
+        ).cinemaPNG(pngs.at(-1), plan.cinema, cam, t);
       frames.push({ at: fraction === 0 ? 'start' : fraction === 0.5 ? 'middle' : 'end', world_t: t });
     }
     rows.push({

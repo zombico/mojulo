@@ -68,6 +68,20 @@ The preview turns the dummies toward one another. To change the three beat poses
 
 From control, run `node scripts/fight-studies.mjs` to compare seeds. The optional `scripts/fight-motion.mjs` demo interpolates the dummy poses for a moving-camera comparison, with a raw video pipeline in its header.
 
+### Seeded cinematic events
+
+A shoot plan's optional `cinema` field works on any world shot. Supply it on `shoot.plan` with your existing cameras and shots, or on `shoot.scout` to include it in a proposed cut. For example:
+
+```json
+{"subject":{"world_ref":"sk_example"},"shoot":{"size":{"width":1280,"height":720},"scout":{"preset":"fight","on":"walker:0","against":"walker:1","seconds":3,"seed":93,"cinema":{"events":[{"at":1.425,"point":[0,0,1.56],"trails":[[-0.54,0,2.24],[0.54,0,2.24]]}]},"preview":true}}}
+```
+
+- Mark 1–16 events in world seconds. Each point is an authored [x,y,z] position in the world's own units. Up to eight optional trail origins per event draw tapered light streaks toward that point. Place these marks on an existing animation. The primitive does not add performers, props or collision detection.
+- Omit the scout seed for a fresh take. A fixed scout seed repeats the camera and defaults the treatment seed. Set `cinema.seed` separately to change the treatment with the same camera preferences, or pin `cinema.style` and vary particle placement. For identical cameras across grades, edit the saved plan directly. Remove the resolved style before changing the seed if you want a fresh style draw. Direct plans default to seed 0.
+- Styles are `samurai` (warm monochrome), `anime` (cel colour and speed lines), `fantasy` (cool low light), `realism` (subtle film colour) and `graphic` (limited palette and halftone). The grade spans the whole plan. Events drive a local speed ramp, lens impulse, edge light, exposure, trails and sparks. Authored shot time maps take priority over automatic ramps.
+- The scout preview, world contact sheet and world plan raster captures use the shared colour and effects pass. The live page and DCC exports do not bake these raster effects. The lighting is a screen-space approximation. A projected mark does not test foreground occlusion. Check the full cut for intervening geometry.
+- From control, `node scripts/clash-studies.mjs data/clash --movie` generates a numbered 20 fps PNG sequence and a labelled still for each treatment. The example adds its own theatrical light props and reserves camera headroom for them. The plain scout uses the world's existing geometry and paired blocking dummies.
+
 ## After Effects → plan
 
 | After Effects | Plan |
