@@ -60,6 +60,40 @@ const footDy = (u, duty, excursion) => {
   const v = (u - duty) / (1 - duty); return excursion * (ease(v) - 0.5);
 };
 
+// Orient the rest anatomy in the sagittal plane. Keep wing sweep in the
+// horizon frame and let the shoulder follow the trunk through rootIn.
+function flightPosture(byId, local, phase, glide) {
+  const pitch = v => Math.atan2(v[2],v[1]);
+  const axis = b => sub(b.tail,b.head);
+  const back = sub(byId.neck0.head,byId.spine0.head);
+  const length = norm(back), bat = !!byId.shinR;
+  const beat = glide ? 0 : Math.sin(TAU*phase);
+  const body = (bat ? 4 : 9)*DEG - pitch(back) + 2*DEG*beat;
+  local.spine0 = rotX(body);
+  const neck = sub(byId.head.head,byId.neck0.head);
+  const reach = norm(neck) > .5*length;
+  local.neck0 = rotX((reach ? 9 : 34)*DEG - pitch(neck) - body);
+  if (byId.tail0) {
+    const tail = mul(axis(byId.tail0),-1);
+    local.tail0 = rotX((8-4*beat)*DEG-pitch(tail)-body);
+  }
+  for (const side of ['L','R']) {
+    const thigh = byId['thigh'+side], leg = byId[(bat ? 'shin' : 'tarsus')+side];
+    const trailing = bat || norm(axis(leg)) > .62*length;
+    const upper = (trailing ? -166 : -24)*DEG - pitch(axis(thigh));
+    const lower = ((trailing ? -165 : -186)+3*beat)*DEG - pitch(axis(leg));
+    local[thigh.id] = rotX(upper-body);
+    local[leg.id] = rotX(lower-upper);
+    // Carry the toe fan as a unit and preserve the opposing rear toe.
+    const foot = byId[(bat ? 'meta' : 'toeF')+side];
+    if (foot) {
+      const turn = (trailing ? -171 : -161)*DEG - pitch(axis(foot)) - lower;
+      for (const b of Object.values(byId)) if (b.parent === leg.id) local[b.id] = rotX(turn);
+    }
+  }
+  return length*(.33+beat*.035);
+}
+
 /** A pattern's feet, as limb keys: a biped's `L`/`R` are its hind legs. */
 const footKey = (k) => (k === 'L' ? 'LH' : k === 'R' ? 'RH' : k);
 
@@ -258,7 +292,10 @@ export function poseGait(id, gaitWord, t, ctx = prepare(id)) {
   // the body: a small dip with the stance legs, and in a flight phase (no foot down) a ballistic arc, its height from
   // the stride time: the speed that stride implies (Alexander & Jayes 1983: stride/h ≈ 2.3·Fr^0.3, v = √(Fr·g·h)),
   // the stride lasting stride ÷ v
-  const bob = P.kind === 'feet' ? bobAt(t) : 0;
+  const flying = ctx.wing && (g.pattern === 'wingbeat' || g.pattern === 'soar');
+  const streamlined = flying && byId.neck0 && byId.thighR && (byId.tarsusR || byId.shinR);
+  const bob = streamlined ? flightPosture(byId,local,t,g.pattern === 'soar' || P.still)
+    : P.kind === 'feet' ? bobAt(t) : 0;
 
   // FORWARD KINEMATICS: world rotation and posed head per bone
   const W = {}, H = {};
@@ -272,6 +309,8 @@ export function poseGait(id, gaitWord, t, ctx = prepare(id)) {
   }
   // the head held level (steady), and a waving body's head on its heading
   if ((A.head === 'steady' || A.head === 'thrust' || A.head === 'reach') && P.kind !== 'wave') W.head = local.head || I3;
+
+  if (streamlined) W.head = I3;
 
   // FEET: plant, slide, swing; two-link to the foot block
   if (P.kind === 'feet') {
@@ -319,7 +358,7 @@ export function poseGait(id, gaitWord, t, ctx = prepare(id)) {
   // rolled about the body's long axis through its root; a wing gait that does not use them leaves them folded
   const direct = new Set();
   let stroke;
-  if (ctx.wing && (g.pattern === 'wingbeat' || g.pattern === 'soar')) {
+  if (flying) {
     const soar = g.pattern === 'soar' || P.still;
     const theta = soar ? 6 * Math.PI / 180 : 50 * Math.PI / 180 * Math.cos(TAU * t);
     const fold = soar ? 0 : 0.45 * Math.max(0, Math.sin(TAU * (t - 0.5)));

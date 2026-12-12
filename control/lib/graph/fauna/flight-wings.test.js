@@ -37,3 +37,15 @@ it.each([['macaw','walk'],['fruitBat','crawl']])('opens one %s wing per side and
     expect(pack.clips[gait].b.every(Number.isFinite)).toBe(true);
   }
 }, 30000);
+
+it.each(['macaw','fruitBat','greatHornedOwl','flamingo','swan'])('streamlines %s in flight and holds its gaze', id => {
+  const frames = gaitFrames(id,'fly',8);
+  for (const {bones} of frames) {
+    const [x,y,z] = sub(bones.neck0.head,bones.spine0.head);
+    expect(Math.abs(z)).toBeLessThan(.22*y);
+    expect(x).toBeCloseTo(0);
+    expect(bones.head.m).toEqual([[1,0,0],[0,1,0],[0,0,1]]);
+    const leg = bones.tarsusR ?? bones.shinR;
+    expect(leg.tail[1]).toBeLessThan(leg.head[1]);
+  }
+});
