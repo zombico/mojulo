@@ -289,7 +289,8 @@ function assembleIn(d, G, W, D, { paint, spec, lit, own, ox, oy, crop, eyePlan =
     const signs = d.plan.streetSigns ? streetSignFaces(placeStreetSigns(planSignCrossings(whole.streets, whole.frame), d.plan.streetSigns, {
       seed: d.plan.seed, crop,
       boxes: [...boxes, ...plants.boxes].map(b => ({ x: b.x * U, y: b.y * U, w: b.w * U, d: b.d * U, z0: b.z0 * U, z1: b.z1 * U })),
-    })).map(toUnits) : [];
+    })).map(f => ({ ...f, corners: f.corners.map(p => p.map(v => v / U)) })) : [];
+    // Unlike the block masses, sign outlines need their sub-centimetre coordinates intact.
     scene = assembleBoxCityScene({ boxes: built, shops, faces: [...laid, ...grown, ...signs], cameras, viewBox: { width: 1280, height: 720 }, title: sheetTitle, light: LIT });
     // the ground first: the World lifts a face stacked on another of its plane over it (face-mesh decollideFaces), so a
     // landmark's plinth (laid on the ground at z 0, ahead of it) would otherwise lift the whole ground over the streets

@@ -1,5 +1,6 @@
 // Street-name blades are static city faces, not a renderer feature or a traffic control.
-import { FONT_3X5 } from '../pixelizer/font-3x5.js';
+import { triangulateRings } from '../polygonizer/triangulate.js';
+import { SIGN_CAP_HEIGHT, SIGN_GLYPHS, SIGN_SPACE } from './street-sign-outlines.js';
 
 const KEYS = new Set(['mode', 'at', 'radius', 'limit']);
 const STEMS = ['ASH', 'BAY', 'BIRCH', 'CEDAR', 'DOCK', 'ELM', 'FIR', 'GROVE', 'HARBOR', 'IVY', 'JUNIPER', 'LAKE', 'MAPLE', 'MILL', 'OAK', 'PINE', 'QUAY', 'REED', 'SALT', 'SHORE', 'UNION', 'WATER', 'WILLOW'];
@@ -128,6 +129,28 @@ export function sidewalkSupport(grounds, m) {
     walks.find(r => inside(r, x, y, 0.045 * m))?.z;
 }
 
+// Only the small uppercase/digit character set ships. Lay it out by true
+// advances and tessellate each glyph once, keeping counters like O and 8 open.
+const signGlyphMesh = new Map();
+const TRACKING = 0.04;
+function signInk(label, width, height, base) {
+  const placed = [];
+  let advance = 0;
+  for (const ch of label) {
+    const glyph = SIGN_GLYPHS[ch];
+    if (glyph) {
+      if (!signGlyphMesh.has(ch)) signGlyphMesh.set(ch, triangulateRings(glyph[1]));
+      placed.push({ x: advance, triangles: signGlyphMesh.get(ch) });
+    }
+    advance += (glyph?.[0] ?? SIGN_SPACE) + TRACKING;
+  }
+  const run = Math.max(0, advance - TRACKING);
+  const em = Math.min(0.145 / SIGN_CAP_HEIGHT, (width - 0.17) / (run || 1));
+  const baseline = base + (height - SIGN_CAP_HEIGHT * em) / 2;
+  return placed.flatMap(({ x, triangles }) => triangles.map(tri =>
+    tri.map(([u, v]) => [(u + x - run / 2) * em, v * em + baseline])));
+}
+
 export function streetSignFaces(signs, m = 1) {
   const out = [];
   for (const { x, y, z, xRoad, yRoad } of signs) {
@@ -148,8 +171,7 @@ export function streetSignFaces(signs, m = 1) {
       const width = Math.max(0.84, label.length * 0.107 + 0.24), h = 0.235, t = 0.023;
       if (axis) box(-t, -width / 2, t, width / 2, base, base + h, '#295446', '#365f50');
       else box(-width / 2, -t, width / 2, t, base, base + h, '#365f50', '#295446');
-      const dx = Math.min(0.027, (width - 0.19) / (label.length * 4 - 1)), dy = 0.028;
-      const left = -(label.length * 4 - 1) * dx / 2, top = base + (h + 5 * dy) / 2;
+      const ink = signInk(label, width, h, base);
       for (const side of [-1, 1]) {
         // A different winding AND reading direction on the reverse face.
         const p = (u, v, lift) => axis ? [side * lift, side * u, v] : [-side * u, side * lift, v];
@@ -158,12 +180,7 @@ export function streetSignFaces(signs, m = 1) {
         rect(-w, base + 0.024, w, base + 0.031, trim, t + 0.003);
         rect(-w, base + h - 0.031, w, base + h - 0.024, trim, t + 0.003);
         for (const u of [-w, w - 0.007]) rect(u, base + 0.031, u + 0.007, base + h - 0.031, trim, t + 0.003);
-        [...label].forEach((ch, k) => FONT_3X5.glyphs[ch]?.forEach((row, j) => {
-          for (const match of row.matchAll(/1+/g)) {
-            const u = left + (k * 4 + match.index) * dx, v = top - j * dy;
-            rect(u, v - dy, u + match[0].length * dx, v, '#f2ecda', t + 0.003);
-          }
-        }));
+        for (const tri of ink) face(tri.map(([u, v]) => p(u, v, t + 0.003)), '#f2ecda');
       }
     }
   }

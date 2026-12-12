@@ -3,6 +3,8 @@ import { planSignCrossings, placeStreetSigns, readStreetSigns, streetSignFaces }
 import { designCity } from './plan/design.js';
 import { assembleCityScene } from './plan/scene.js';
 import { assembleFractalCityScene, planFractalCity } from './fractal-city.js';
+import { SIGN_GLYPHS } from './street-sign-outlines.js';
+import { signedArea, triangulateRings } from '../polygonizer/triangulate.js';
 
 const signFaces = ({ faces }) => faces.filter(f => f.group === 'city:street-sign');
 const layout = [
@@ -52,12 +54,30 @@ describe('street-name blades', () => {
     for (const axis of [0, 1]) for (const sign of [-1, 1]) {
       const side = ink.filter(f => f.corners.every(p => Math.abs(p[axis] - sign * 0.026) < 1e-8));
       expect(side.length).toBeGreaterThan(0);
-      for (const { corners: [a, b] } of side) {
-        expect(Math.sign(b[1 - axis] - a[1 - axis])).toBe(axis === 0 ? sign : -sign);
+      for (const { corners } of side) {
+        expect(corners).toHaveLength(3);
+        const [a, b, c] = corners;
+        const area = (b[1 - axis] - a[1 - axis]) * (c[2] - a[2]) - (b[2] - a[2]) * (c[1 - axis] - a[1 - axis]);
+        expect(Math.sign(area)).toBe(axis === 0 ? sign : -sign);
         expect(a[2]).toBeGreaterThan(2.19);
       }
     }
-    expect(faces.length).toBeLessThan(240);
+    expect(faces.length).toBeLessThan(560);
+  });
+  it('keeps curved letters and counters intact with bounded mesh cost', () => {
+    for (const ch of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789') {
+      const [, rings] = SIGN_GLYPHS[ch];
+      const triangles = triangulateRings(rings);
+      const area = Math.abs(rings.reduce((sum, r) => sum + signedArea(r), 0));
+      expect(triangles.length).toBeGreaterThan(0);
+      expect(triangles.length).toBeLessThan(150);
+      expect(triangles.reduce((sum, t) => sum + signedArea(t), 0)).toBeCloseTo(area, 8);
+    }
+    expect(SIGN_GLYPHS.O[1]).toHaveLength(2);
+    expect(SIGN_GLYPHS['8'][1]).toHaveLength(3);
+    const curved = streetSignFaces([{ x: 0, y: 0, z: 0, xRoad: 'SHORE ST', yRoad: 'JUNIPER AVE' }]);
+    expect(curved.length).toBeLessThan(1600);
+    expect(curved).toEqual(streetSignFaces([{ x: 0, y: 0, z: 0, xRoad: 'SHORE ST', yRoad: 'JUNIPER AVE' }]));
   });
   it('rides the native city plan without re-rolling the streets or changing existing scene faces', () => {
     const base = { seed: 3, cars: false, people: 0, green: 0, board: { cell: 50, cols: 5, rows: 5 } };

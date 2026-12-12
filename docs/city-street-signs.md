@@ -27,3 +27,9 @@ compose_world({
   refreshed on the same corners, with clearance from lamps and signals; traffic, crosswalks, buildings, and
   street geometry are not regenerated or edited by this pass. The legacy
   adapter works on paved major crossings and does not apply to canal plans.
+
+The sign lettering is a small outline subset of the repo's Geist face,
+frozen at weight 680 under the SIL Open Font License. The city tessellates the
+outlines into planar ink faces, keeping letter counters open. The browser
+and mesh exporters need no font file or network request. Storefronts still
+use their separate original lettering pass.
