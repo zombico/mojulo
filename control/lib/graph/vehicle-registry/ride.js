@@ -29,6 +29,7 @@
  *
  * Pure: reads the registry and the quick spec.
  */
+import { cabView } from './chase.js';
 import { VEHICLES, handlesOf, rowOfHandle, suggestVehicles } from './roster.js';
 import { buildsOf, buildOf } from './builds.js';
 import { RIDES } from '../gameworld/ride.js';
@@ -79,7 +80,8 @@ export function rideClassOf(word) {
 export function loftCamera(dims) {
   const L = dims?.L ?? 4.8, H = dims?.H ?? 1.45;
   const r2 = (v) => Math.round(v * 100) / 100;
-  return { dist: r2(Math.max(7, 1.6 * L + 3)), height: r2(Math.max(2.6, 1.5 * H + 1)), lead: 5, lookH: r2(Math.max(1, 0.75 * H)) };
+  const base = { dist: r2(Math.max(7, 1.6 * L + 3)), height: r2(Math.max(2.6, 1.5 * H + 1)), lookH: r2(Math.max(1, 0.75 * H)) };
+  return { ...cabView({ length: L, width: dims?.W, height: H }, base), lead: 5, lookEase: 5 };
 }
 
 /** The ride's livery read, or null; a livery paints a field vehicle (a military class's realistic body) only. */

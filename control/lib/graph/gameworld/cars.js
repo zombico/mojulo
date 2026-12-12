@@ -8,7 +8,7 @@
  *
  *   CAB                      a cab's numbers: its reach, its door, how long getting in and out take, how slow it lets
  *                            its driver out, the camera behind a car (a bigger vehicle's framed by its size,
- *                            cab-pool.js cabView), its box, how many cars and how far from the start
+ *                            chase.js cabView), its box, how many cars and how far from the start
  *   levelCars(ends, { roles? }) → [{ at, heading, model, paint }]: the parked cars (`ends.parked`, levels.js) a level's
  *                            hero may get into, nearest its spawn first; then, for each fleet role in `roles` (a driving
  *                            job's, gameworld/jobsified.js), its depots' vehicles (`ends.depots`) not among them, so a
@@ -33,7 +33,7 @@
 import { CAR_CARDS } from '../car-shelf/car-library.js';
 import { carModel } from '../geotown/cars.js';
 import { vehicleRule } from '../roads/vehicles.js';
-import { cabView, CAB_VIEW } from '../scene/channels/cab-pool.js';
+import { cabView, CAB_VIEW } from '../vehicle-registry/chase.js';
 
 const r3 = (v) => Math.round(v * 1000) / 1000;
 
@@ -84,8 +84,8 @@ export function depotCabs(ends, role, { roles = [role] } = {}) {
   return (ends?.depots ?? []).map((D) => ({ depot: D, ids: D.cabs.filter((v) => v.role === role && idOf.has(v.car)).map((v) => idOf.get(v.car)) })).filter((x) => x.ids.length);
 }
 
-// (its camera framed by its size, scene/channels/cab-pool.js cabView: a car's the CAB's, a truck's further back and higher)
-const cab = (hull, height = null) => ({ cab: true, hull, reach: Math.max(CAB.reach, hull[0] + 2), stand: [r3(-(hull[0] + CAB.door)), CAB.stand[1]], mount: { s: CAB.in }, dismount: { s: CAB.out }, slow: CAB.slow, camera: { ...CAB.camera, ...(height === null ? {} : cabView({ length: 2 * hull[1], height }, CAB.camera, CAB_VIEW)), pullIn: CAB.pullIn } });
+// (its camera framed by its size, vehicle-registry/chase.js cabView: a car's the CAB's, a truck's further back and higher)
+const cab = (hull, height = null) => ({ cab: true, hull, reach: Math.max(CAB.reach, hull[0] + 2), stand: [r3(-(hull[0] + CAB.door)), CAB.stand[1]], mount: { s: CAB.in }, dismount: { s: CAB.out }, slow: CAB.slow, camera: { ...CAB.camera, ...(height === null ? {} : cabView({ length: 2 * hull[1], width: 2 * hull[0], height }, CAB.camera, CAB_VIEW)), pullIn: CAB.pullIn } });
 const box = (rule) => ({ ...rule, eye: 0, collideRadius: CAB.radius, collideHeight: CAB.height, step: CAB.step });
 
 export function carsExtra({ roles = [], issue = null, operate = null } = {}) {

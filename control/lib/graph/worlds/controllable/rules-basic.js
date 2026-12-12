@@ -118,7 +118,23 @@ export function buildRulesBasic(E) {
       tlMix = e.tallMix; if (hh) tlCeil = hh - 1;
     }
     const tl = (k, d) => (tlMix && r.tall ? (r.tall[k] ?? d) * tlMix : 0);
-    const dist0 = (r.dist ?? 6) * (lkMix ? 1 + (e._lkDist - 1) * lkMix : 1), dist = tlMix ? Math.max(dist0, Math.min(dist0 * (1 + tl('back', 0.55)), tlFit)) : dist0, tlBack = tlMix ? Math.min(1, (dist - dist0) / Math.max(1e-6, dist0 * tl('back', 0.55))) : 0, height = (r.height ?? 3) + tl('rise', 2.6) * tlBack, shoulder = r.shoulder ?? 0, lead = r.lead ?? 4, lookH = (r.lookH ?? 1.5) + tl('look', 1.4), lerp = r.lerp ?? 8;
+    // An eased road chase follows translation separately from heading.
+    // Otherwise reversing pulls the camera into the boot and accelerating
+    // stretches the gap by speed / lerp. Ease the extra road view instead.
+    const road = r.lookEase && tgt.rule?.type === 'drive' && !r.steer && !r.face && !lkMix;
+    const fresh = road && e.roadId !== r.target;
+    if (road) {
+      const pos = tgt.transform.pos;
+      if (fresh) { e.roadId = r.target; e.roadPace = 0; e.lookHd = null; }
+      else {
+        e.transform.pos[0] += pos[0] - e.roadX;
+        e.transform.pos[1] += pos[1] - e.roadY;
+      }
+      e.roadX = pos[0]; e.roadY = pos[1];
+      e.roadPace += (Math.min(1, Math.max(0, (tgt.speed || 0) / 28)) - e.roadPace) * smooth(3, dt);
+    } else if (e.roadId != null) e.roadId = null;
+    const pace = road ? e.roadPace : 0;
+    const dist0 = ((r.dist ?? 6) + 1.5 * pace) * (lkMix ? 1 + (e._lkDist - 1) * lkMix : 1), dist = tlMix ? Math.max(dist0, Math.min(dist0 * (1 + tl('back', 0.55)), tlFit)) : dist0, tlBack = tlMix ? Math.min(1, (dist - dist0) / Math.max(1e-6, dist0 * tl('back', 0.55))) : 0, height = (r.height ?? 3) + 0.55 * pace + tl('rise', 2.6) * tlBack, shoulder = r.shoulder ?? 0, lead = (r.lead ?? 4) + 2 * pace, lookH = (r.lookH ?? 1.5) + tl('look', 1.4), lerp = r.lerp ?? 8;
     const wantFlip = r.reverse ? 1 : 0;
     if (e.flipMix == null) e.flipMix = wantFlip;   // start settled (no swing on load)
     e.flipMix += (wantFlip - e.flipMix) * smooth(r.flipRate ?? 3, dt);
@@ -189,7 +205,7 @@ export function buildRulesBasic(E) {
     const vT = r.vista && Array.isArray(r.vista.at) ? r.vista.secs ?? 6 : 0, vq = vT && world.time < vT ? 1 - Math.max(0, (world.time - vT * 2 / 3) / (vT / 3)) : 0, vs = vq * vq * (3 - 2 * vq);
     if (vs) want[2] += (r.vista.rise ?? 16) * vs;
     if (tlMix && want[2] > tlCeil) want[2] = Math.max(tz + 1, tlCeil);
-    const k = smooth(lerp, dt);
+    const k = fresh ? 1 : smooth(lerp, dt);
     e.transform.pos = add(e.transform.pos, scl(sub(want, e.transform.pos), k));
     // (the LOOK EASED, opt-in `lookEase`, a car's chase, gameworld/cars.js: the point ahead it aims at led along a heading
     // eased after the target's, so a steering key's tap swings the aim no faster than the chase swings the eye; a fresh

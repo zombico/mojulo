@@ -18,7 +18,7 @@
 // templates, in their livery, a light bar on the roof flashing red and blue. Absent, not one byte.
 // THE VIEW FROM BEHIND IT (`cabView`): a cab's follow camera framed by its size, so a big vehicle never hides the road
 // it is driven down. Back far enough that its length sits in the frame (`back` metres behind its rear), high enough that
-// the eye's line over its roof's back edge, `clear` above it, lands on the road `see` metres ahead of its bumper, and
+// the eye's line over its roof's front edge, `clear` above it, lands on the road `see` metres ahead of its bumper, and
 // looking at a point over it in proportion to its height. A car under `base`'s numbers keeps them, so a hatchback is
 // framed as it always was and a box truck or a rig from further back and higher. A parked cab is given its view where
 // the level makes it (gameworld/cars.js); one taken from the traffic here, measured from its own template.
@@ -28,15 +28,8 @@
 // hinge (`|gate-paint`, `|gate-trim`), swung up as a load is emptied from `e.tipAt` (the page's clock in seconds, set by
 // channels/job-stops.js; job-motion.js the timing). Absent, not one byte.
 import { JOB_MOTION, jobEnv } from './job-motion.js';
-export const CAB_VIEW = Object.freeze({ see: 25, clear: 0.35, back: 3.5, look: 0.6 });
-/** A cab's follow camera by its size ({ length, height }, m) over a base ({ dist, height, lookH }): the base's numbers
- *  where they already frame it. Pure and import-free (the page runs its source). */
-export function cabView(size, base, V = { see: 25, clear: 0.35, back: 3.5, look: 0.6 }) {
-  const L = size.length, H = size.height, r3 = (v) => Math.round(v * 1000) / 1000;
-  const dist = Math.max(base.dist, L / 2 + V.back + L / 2), g = L / 2 + V.see;
-  const height = Math.max(base.height, ((H + V.clear) * (g + dist)) / (g + L / 2));
-  return { dist: r3(dist), height: r3(height), lookH: r3(Math.max(base.lookH, H * V.look)) };
-}
+import { cabView, CAB_VIEW } from '../../vehicle-registry/chase.js';
+export { cabView, CAB_VIEW };
 /** Is a carjack at `at` SEEN (cab-pool's \`witness\`): a beat patrol among the traffic's hulls (`police`, geocity/flow.js
  *  `beat`), or one of the law's bodies out (an officer, `police-<n>`, or a patrol car, a `carBody`), within `witness` m.
  *  Pure; the page runs this source. */
@@ -173,9 +166,24 @@ ${patrol ? `    // the law's cars: placed, turned, their lamps flashing turn abo
       (window.__mojTaken = window.__mojTaken || {})[x.id] = 1;
       spare.mount.pool = { model: x.model, tint: x.tint, extra: x.extra }; spare.mount.hull = [x.hull[0], x.hull[1]]; spare.mount.stand = [-(x.hull[0] + 0.5), 0.25];
       // (its view framed by its size: its length its hull's, its height its own template's)
-      const tp = __POOLS[x.model + '|paint']; if (tp && !tp.boundingBox) tp.computeBoundingBox();
-      // (from the spare's own first view, kept: a spare a rig took before frames a hatchback as a hatchback)
-      if (spare.mount.camera) { spare.mount.base = spare.mount.base || { ...spare.mount.camera }; spare.mount.camera = Object.assign({}, spare.mount.base, cabView({ length: 2 * x.hull[1], height: tp && tp.boundingBox ? tp.boundingBox.max.z : 1.5 }, spare.mount.base, CAB_VIEW)); }
+      const size = { length: 2 * x.hull[1], width: 2 * x.hull[0], height: 0 };
+      for (const part of ['paint', 'trim']) {
+        const geo = __POOLS[x.model + '|' + part];
+        if (!geo) continue;
+        if (!geo.boundingBox) geo.computeBoundingBox();
+        const box = geo.boundingBox;
+        if (box && box.max.z > 0) {
+          size.height = Math.max(size.height, box.max.z);
+          size.width = Math.max(size.width, box.max.x - box.min.x);
+          size.length = Math.max(size.length, box.max.y - box.min.y);
+        }
+      }
+      if (!size.height) size.height = 1.5;
+      // Always start from the spare's original view, even after a truck.
+      if (spare.mount.camera) {
+        spare.mount.base = spare.mount.base || { ...spare.mount.camera };
+        spare.mount.camera = { ...spare.mount.base, ...cabView(size, spare.mount.base, CAB_VIEW) };
+      }
       spare.transform.pos[0] = x.p[0]; spare.transform.pos[1] = x.p[1]; spare.transform.pos[2] = x.p[2]; spare.transform.heading = x.heading;
       spare.speed = 0; spare.gone = false; spare.riderId = null;
       W.mountPress = 1;${mayhem ? (witness ? `
