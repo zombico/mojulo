@@ -22,6 +22,7 @@ export function planExchange(spec, worldSeed = 0) {
     treatment = 'espionage',
     duration = 2.8,
     approach,
+    propWidth = 0.36,
   } = spec ?? {};
   if (
     !Array.isArray(cast) ||
@@ -36,16 +37,17 @@ export function planExchange(spec, worldSeed = 0) {
     !Number.isFinite(duration) ||
     duration < 2.6 ||
     duration > 6 ||
+    !Number.isFinite(propWidth) || propWidth < 0.04 || propWidth > 1 ||
     (approach !== undefined && (!Number.isFinite(approach) || approach < 1 || approach > 4)) ||
     !Array.isArray(departure) ||
     departure.length !== 2 ||
     !departure.every(validPoint) ||
     Object.keys(spec).some(
-      (k) => !['cast', 'prop', 'centre', 'heading', 'departure', 'headgear', 'seed', 'treatment', 'duration', 'approach'].includes(k),
+      (k) => !['cast', 'prop', 'centre', 'heading', 'departure', 'headgear', 'seed', 'treatment', 'duration', 'approach', 'propWidth'].includes(k),
     )
   )
     throw Error(
-      'exchange needs two distinct cast ids, prop, centre, two departure points, optional headgear, heading, integer seed, treatment (espionage, suspense, impact) approach 1–4 and duration 2.6–6',
+      'exchange needs two distinct cast ids, prop, centre, two departure points, optional headgear, heading, integer seed, treatment (espionage, suspense, impact), propWidth 0.04–1, approach 1–4 and duration 2.6–6',
     );
   const [giver, taker] = cast;
   const [arc, slide, pause, ...weights] = cards[treatment];
@@ -87,6 +89,9 @@ export function planExchange(spec, worldSeed = 0) {
   const sum = weights.reduce((a, b) => a + b);
   const [reach, dive, lock, roll] = weights.map((w) => r((duration * w) / sum));
   const recover = r(duration - reach - dive - lock - roll);
+  // Small props need a closer insert and less floor clearance. Keep the two-shot at human scale.
+  const scale = Math.min(1, Math.sqrt(propWidth / 0.36));
+  const floor = r(0.025 * scale * scale);
   mark('release');
   // Bring the card down with the offering hand. The slide takes over at its lowest key.
   const lower = r(slide * 0.65);
@@ -97,16 +102,19 @@ export function planExchange(spec, worldSeed = 0) {
     travel(giver, pt(0, 2.05), slide, 'offer', heading - 180),
   );
   wait(lower);
-  lens(1.55, 1.32, 0.31, [prop], 0.03);
-  act(travel(prop, [pt(-0.24, 1.22, 0.025), pt(0, 0, 0.025)], r(slide * 0.69)));
+  lens(1.18 * scale, 1.12 * scale, 0.57 * scale, [prop], 0.03 * scale);
+  act(travel(prop, [pt(-0.24, 1.22, floor), pt(0, 0, floor)], r(slide * 0.69)));
   wait(r(slide * 0.69));
   mark('anticipation');
   // Two measured steps. The final footfall carries across the cut to the giver.
   const walk = approach ?? r(1 + pause * 1.4);
   const glance = r(Math.min(0.64, walk * 0.4));
-  shot('two', cast, { from: pt(5.35 + 0.28 * rng(), -0.42, 0.74 + angle), fov: 48, lookH: 0.85 });
+  const lead = walk >= 2 ? r(walk * 0.36) : 0;
+  if (lead) lens(1.89, -0.42, 0.81, [taker], 1.12);
   act({ glide: { who: taker, to: pt(0.19, -0.76), seconds: walk, walk: 'paced', face: heading } });
-  wait(r(walk - glance));
+  if (lead) wait(lead);
+  shot('two', cast, { from: pt(5.35 + 0.28 * rng(), -0.42, 0.74 + angle), fov: 48, lookH: 0.85 });
+  wait(r(walk - glance - lead));
   lens(0.63, 1.02, 1.52, [giver], 1.43);
   act(travel(giver, pt(0, 2.05), r(glance + reach), 'gather', heading - 180));
   wait(glance);
@@ -121,7 +129,8 @@ export function planExchange(spec, worldSeed = 0) {
   const insert = r(dive * 0.28);
   wait(r(dive - insert));
   // Cut on motion, while both hands are still above the card. Anchor on the actors as the prop rises.
-  lens(1.68, -0.32, 0.24, cast, 0.26);
+  if (scale < 0.75) lens(-1.85 * scale, 0.12, 0.41, [prop], 0.08);
+  else lens(1.68 * scale, -0.32 * scale, 0.24 * scale, cast, 0.26 * scale);
   wait(insert);
   mark('contact');
   act(
@@ -171,7 +180,7 @@ export function planExchange(spec, worldSeed = 0) {
   );
   wait(1.82);
   mark('reveal');
-  shot('close', [prop], { lookH: 0, far: 1.1, yaw: r(face + 180) });
+  shot('close', [prop], { lookH: 0, far: r(1.1 * scale), yaw: r(face + 180) });
   wait(0.74);
   shot('close', [taker], { side: 1, far: 1, lookH: 1.5, move: 'push' });
   wait(0.85);

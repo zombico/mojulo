@@ -2339,15 +2339,23 @@
         ],
         "things": [
           {
+            "id": "krait-prop",
+            "at": [-9.3, 18.5],
+            "size": [0.045, 0.24, 0.15],
+            "colour": "#263041",
+            "hidden": true,
+            "detail": "sidearm"
+          },
+          {
             "id": "keycard",
             "at": [
               -9.3,
               24.7
             ],
             "size": [
-              0.36,
-              0.22,
-              0.04
+              0.086,
+              0.054,
+              0.002
             ],
             "colour": "#ffd54a",
             "z": 0.02,
@@ -2637,6 +2645,12 @@
               }
             },
             {
+              "do": [
+                { "spawn": "krait-prop" },
+                { "pin": { "who": "krait-prop", "target": "krait", "bone": "handR" } }
+              ]
+            },
+            {
               "wait": 1.2
             },
             {
@@ -2787,7 +2801,8 @@
                   ]
                 ],
                 "treatment": "espionage",
-                "approach": 1.95,
+                "approach": 2.25,
+                "propWidth": 0.086,
                 "duration": 2.8
               }
             },
@@ -2989,6 +3004,9 @@
             },
             {
               "do": [
+                {
+                  "vanish": "krait-prop"
+                },
                 {
                   "vanish": "krait"
                 },

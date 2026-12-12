@@ -61,7 +61,7 @@ it('stages the decision during the last step and takes the card at the landing',
     });
     const take = (clip) => actions.find((a) => a.glide?.clip === clip);
     const step = actions.find((a) => a.glide?.walk === 'paced');
-    expect(step.glide).toMatchObject({ who: 'krait', seconds: 1.95 });
+    expect(step.glide).toMatchObject({ who: 'krait', seconds: 2.25 });
     expect(take('gather').at).toBeGreaterThan(step.at);
     expect(take('gather').at).toBeLessThan(step.at + step.glide.seconds);
     expect(take('reach').at).toBeCloseTo(step.at + step.glide.seconds);
@@ -72,6 +72,19 @@ it('stages the decision during the last step and takes the card at the landing',
     expect(grip).toBeCloseTo(plan.cues.find((c) => c.id === 'contact').at);
   }
   expect(() => planExchange({ ...spec, approach: 0 })).toThrow(/approach/);
+});
+it('keeps the two props on separate hands and frames the small card more tightly', () => {
+  const card = lab.infiltration.things.find((t) => t.id === spec.prop);
+  expect(card.size).toEqual([0.086, 0.054, 0.002]);
+  expect(card.size[0]).toBe(spec.propWidth);
+  const pins = live.beats.flatMap((b) => b.do ?? []).map((op) => op.pin).filter((p) => p?.target === 'krait');
+  expect(pins).toEqual([
+    { who: 'krait-prop', target: 'krait', bone: 'handR' },
+    { who: 'keycard', target: 'krait', bone: 'handL' },
+  ]);
+  const reveal = (width) => planExchange({ ...spec, propWidth: width }).beats.find((b) => b.shot?.frame === 'close' && b.shot.on[0] === spec.prop);
+  expect(reveal(spec.propWidth).shot.far).toBeLessThan(reveal(undefined).shot.far);
+  expect(() => reveal(-1)).toThrow(/propWidth/);
 });
 const E = composeLive();
 function run(skip) {
@@ -141,7 +154,7 @@ it('keeps the full lab exit and the lift doors intact on skip', () => {
   const scene = { ...live, when: { start: true } };
   const R = buildSceneRunner(),
     program = sceneProgram({ scenes: [scene] });
-  const ids = ['hero', 'krait', 'keycard', 'lift-leaf-a', 'lift-leaf-b'];
+  const ids = ['hero', 'krait', 'krait-prop', 'keycard', 'lift-leaf-a', 'lift-leaf-b'];
   const effects = new Map(
     program[0].beats.flatMap((beat, i) => {
       if (beat.kind !== 'fire') return [];
@@ -175,6 +188,8 @@ it('keeps the full lab exit and the lift doors intact on skip', () => {
       if (result.ended.length) {
         expect(world.byId.keycard.pin).toBeFalsy();
         expect(world.byId.keycard.gone).toBe(true);
+        expect(world.byId['krait-prop'].gone).toBe(true);
+        expect(world.byId['krait-prop'].pin).toBeFalsy();
         expect(world.byId.krait.gone).toBe(true);
         return ['hero', 'lift-leaf-a', 'lift-leaf-b'].map((id) => world.byId[id].transform.pos);
       }

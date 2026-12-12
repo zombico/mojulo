@@ -2303,12 +2303,55 @@ ${entities.some(e => e.body?.propDetail) ? `  if (b.propDetail) {
       const band = new THREE.Mesh(new THREE.CylinderGeometry(.5,.51,.15,20),new THREE.MeshBasicMaterial({color:0x1e2b34}));
       band.rotation.x = Math.PI/2; band.scale.set(x,z,y); band.position.z = -.45*z; mesh.add(band);
       strip(.25,.68,.09,.43,0,-.44,0x263540);
+    } else if (b.propDetail === 'sidearm') {
+      // Purely a stage silhouette. Local +Y follows the actor, with the origin at the hand.
+      mesh.geometry.scale(1, 1, .32);
+      mesh.geometry.translate(0, y*.31, z*.23);
+      strip(.85,.24,.76,0,0,-.22,0x151d28);
+      strip(.92,.94,.055,0,.31,.41,0x9daaba);
+      strip(1.03,.22,.12,0,.12,.26,0x738093);
     } else if (b.propDetail === 'keycard') {
-      for (const side of [-1,1]) {
-        strip(.98,.22,.04,0,.24,.51*side,0x1a2934);
-        strip(.25,.31,.04,-.23,-.17,.51*side,0xfff0ab);
-        strip(.31,.08,.04,.18,-.18,.51*side,0x2a4149);
-      }
+      // A brushed foil reflection in card space, also visible in rooms without an environment map.
+      // The reflected bands sweep across both faces with camera motion, independent of game time.
+      const gold = mesh.material.color.clone();
+      mesh.material.dispose();
+      mesh.material = new THREE.ShaderMaterial({
+        uniforms: { gold: { value: gold } },
+        vertexShader: [
+          '#include <common>',
+          '#include <logdepthbuf_pars_vertex>',
+          'varying vec2 st, eye;',
+          'void main(){',
+          '  st=uv;',
+          '  vec3 view=(modelViewMatrix*vec4(position,1.)).xyz;',
+          '  eye=(-normalize(view)*mat3(modelViewMatrix)).xy;',
+          '  gl_Position=projectionMatrix*vec4(view,1.);',
+          '  #include <logdepthbuf_vertex>',
+          '}'
+        ].join('\\n'),
+        fragmentShader: [
+          '#include <logdepthbuf_pars_fragment>',
+          'uniform vec3 gold;',
+          'varying vec2 st, eye;',
+          'void main(){',
+          '  #include <logdepthbuf_fragment>',
+          '  vec2 p=st-.5;',
+          '  vec2 q=abs(p)*vec2(1.59,1.);',
+          '  float rim=length(max(q-vec2(.73,.435),0.));',
+          '  if(rim>.065) discard;',
+          '  float band=p.x+.38*p.y+.70*eye.x+.52*eye.y;',
+          '  float shine=pow(.5+.5*cos(9.*band),18.);',
+          '  vec3 c=gold*(.72+.38*cos(9.*band));',
+          '  if(abs(p.y-.22)<.098)c=vec3(.009,.021,.039);',
+          '  if(abs(p.x+.24)<.105 && abs(p.y+.14)<.13)c=vec3(1.,.86,.47);',
+          '  if(abs(p.x-.17)<.18 && abs(p.y+.16)<.03)c=vec3(.07,.036,.006);',
+          '  c+=vec3(1.,.96,.8)*(1.45*shine+.36*pow(.5+.5*cos(9.*band),3.));',
+          '  if(rim>.043)c=vec3(1.,.94,.64);',
+          '  gl_FragColor=vec4(c,1.);',
+          '  #include <colorspace_fragment>',
+          '}'
+        ].join('\\n')
+      });
     }
   }
 ` : ''}  if (b.marker !== false) {   // a dark nub on local +X so heading/yaw is visible
@@ -6783,8 +6826,17 @@ ${glide ? `  // Read the posed bone after both bodies sync. Keep the camera's wo
     const bone = rig.fig.bones[i], head = e.pin.bone === 'head';
     const p = new THREE.Vector3().fromArray(head ? bone.head : bone.tail || bone.head);
     if (head) p.z += (bone.tail[2] - bone.head[2]) * 1.46;
+    if (e.body?.propDetail === 'sidearm') p.lerp(new THREE.Vector3().fromArray(bone.head), .36);
     rig.boneMeshes[i].localToWorld(p);
     const actor = __world.byId[e.pin.target];
+    const card = e.body?.propDetail === 'keycard';
+    if (card) {
+      // Show the free edge beyond the fingertips, including on the smaller credit-card model.
+      const lip = Math.min(.048, e.body.size[0] * .55);
+      p.x += lip * Math.cos(actor.transform.heading);
+      p.y += lip * Math.sin(actor.transform.heading);
+      p.z -= lip * .62;
+    }
     // Leave the card flat at first contact. Ease from the last floor position into the closing hand.
     const pickup = !head && actor.glide && actor.glide.clip === 'snatch';
     let tilt = 1;
@@ -6798,7 +6850,8 @@ ${glide ? `  // Read the posed bone after both bodies sync. Keep the camera's wo
       p.lerp(prop.userData.restPoint, 1 - tilt);
     }
     prop.position.copy(p);
-    prop.rotation.set(head ? 0 : tilt * Math.PI/2,0,tilt * actor.transform.heading, 'ZXY');
+    const carried = e.body?.propDetail === 'sidearm';
+    prop.rotation.set(carried ? -.24 : head ? 0 : tilt * Math.PI/2,0,tilt * (actor.transform.heading - (card ? 1.15 : 0)) - (carried ? Math.PI/2 : 0), 'ZXY');
     e.transform.pos = p.toArray();
   }
 ` : ''}  if (__ctrlOwnsCamera${xr ? ' && !__xrCtl' : ''}) __driveCamera(dt);${seats && seats.frame === 'split' ? '\n  __splitDrive(dt);   // (a view a seat: its camera)' : ''}${xr ? '   // (in the headset the head is the camera)' : ''}${figPose ? `

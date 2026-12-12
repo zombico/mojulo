@@ -16,7 +16,7 @@ export async function rehearse(m) {
     figures[name] = await heroFigure(name, { hero, library, clips: moves }, { grade: 'play', exchange });
   }
   const entities = m.entities.filter(
-    (e) => figures[e.body?.figure] || ['keycard', 'lift-leaf-a', 'lift-leaf-b'].includes(e.id),
+    (e) => figures[e.body?.figure] || ['keycard', 'krait-prop', 'lift-leaf-a', 'lift-leaf-b'].includes(e.id),
   );
   for (const e of entities) {
     if (!e.body.figure) continue;
