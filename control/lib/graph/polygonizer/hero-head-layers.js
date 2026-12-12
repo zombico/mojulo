@@ -329,13 +329,19 @@ function browTwin(st, centre, die) {
 /** the shortest hair (m) a painted face's beard grows a flow from: shorter is its coat's, on the skin's page */
 export const BEARD_FLOW_MIN = 0.016;
 export const LASH_RIBBON = Object.freeze({ per: 12, overlap: 2, stations: 4, pad: 0.0003, tone: 0.35 });
-export function lashRibbon(strands, R = LASH_RIBBON) {
+export function lashRibbon(strands, R = LASH_RIBBON, lidRoll = false) {
   const at = (pts, f) => { const x = f * (pts.length - 1), i = Math.min(pts.length - 2, Math.floor(x)), u = x - i; return [0, 1, 2].map((a) => pts[i][a] + (pts[i + 1][a] - pts[i][a]) * u); };
   const groups = new Map();
   for (const st of strands) { const k = `${st.groom}|${Math.sign(st.pts[0][0])}`; (groups.get(k) || groups.set(k, []).get(k)).push(st); }
   const blades = [];
   for (const [, G] of [...groups].sort(([a], [b]) => (a < b ? -1 : 1))) {
     G.sort((a, b) => a.pts[0][0] - b.pts[0][0]);
+    if (lidRoll) for (let i = 0; i < G.length; i++) {
+      const st = G[i], root = st.pts[0];
+      const u = (root[0] < 0 ? G.length - 1 - i : i) / Math.max(1, G.length - 1);
+      const scale = (st.groom === 'lashLow' ? 0.68 : 0.94) * (0.16 + 0.84 * Math.min(1, u / 0.48));
+      G[i] = { ...st, pts: st.pts.map(p => p.map((v, a) => root[a] + scale * (v - root[a]))) };
+    }
     for (let i0 = 0; i0 < G.length - R.overlap; i0 += R.per - R.overlap) {
       const g = G.slice(i0, i0 + R.per);
       if (g.length < 2) break;
@@ -445,7 +451,7 @@ export function heroFaceHair(recipe, dermis, { type = 'straight', epidermis = nu
     // (`lashCards`, the seated head: the lashes a RIBBON of alpha cards, lashRibbon, their line the skin's paint; a blade a
     // lash before)
     const lashStrands = E.strands.filter((st) => /^lash/.test(st.groom) && st.pts.length > 1);
-    const lashes = lashCards ? lashRibbon(lashStrands.map((st) => ({ pts: st.pts.map(M), groom: st.groom }))) : lashStrands.map((st) => bladeOf({ pts: st.pts.map(M) }, FACE_CARD.lash, FACE_CARD.lashStations, 20));
+    const lashes = lashCards ? lashRibbon(lashStrands.map((st) => ({ pts: st.pts.map(M), groom: st.groom })), LASH_RIBBON, relations?.lidRoll) : lashStrands.map((st) => bladeOf({ pts: st.pts.map(M) }, FACE_CARD.lash, FACE_CARD.lashStations, 20));
     const pin = visagePin(visage, compiled, 'head', at(L.n), skinName);
     if (pin) {
       const frame = pinFrame(compiled, pin);

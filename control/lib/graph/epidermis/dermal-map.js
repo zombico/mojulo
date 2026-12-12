@@ -62,6 +62,9 @@ export const DERMIS_DIALS = Object.freeze({
   bald: '0 … 1 (hair loss by its sex\'s pattern: a man\'s temples, then the crown, then the front, to the horseshoe; a woman\'s front kept, the crown and the part thinned; absent 0)',
   beard: '0 … 1.5 (the beard tract\'s density)',
   stubble: 'mm, 0 … 30 (the beard\'s length: 1 a shadow, 4 stubble, 12 a short beard)',
+  moustacheCut: 'Upper lip outline: natural, chevron, pencil, split, clean or auto.',
+  beardConnection: 'Hair between the moustache and chin: joined, tapered, open or auto.',
+  beardCut: 'Cheek and neck outline independent of length: natural, high, scooped, low-box, detached or auto (stable per seed).',
   beardStyle: `a beard's style (BEARD_STYLES): a word, or { style, lengths?: { moustache, chin, cheek } mm } (its zones over the beard tract, a length a zone, the moustache trimmed at the lip line unless the style lets it over; absent, the tract and \`stubble\` as they were)`,
   body: '0 … 1.5 (the body\'s terminal hair: the limbs, the chest)',
   axilla: '0 … 1',
@@ -88,6 +91,60 @@ export const BEARD_STYLES = Object.freeze({
   'chin-strap': { zones: { chin: 1, cheeks: 1 }, strap: 12, neck: 10, lengths: { moustache: 0, chin: 6, cheek: 6 } },
   moustache: { zones: { moustache: 1 }, lengths: { moustache: 10, chin: 0, cheek: 0 } },
 });
+// Offsets (mm) along the cheek from the mouth corner to the sideburn.
+// Positive raises the edge. Profiles leave the central moustache alone.
+const CUTS = {
+  high: { offsets: [0, 10, 12, 7, 0], feather: 7, neck: 0 },
+  scooped: { offsets: [0, -13, -25, -21, 0], feather: 4, neck: 12 },
+  'low-box': { boxed: true, feather: 2, neck: 6 },
+  detached: { offsets: [0, -32, -42, -53, -54], feather: 4, neck: 8 },
+};
+const AUTO_CUTS = ['natural', 'high', 'scooped', 'low-box'];
+
+export function beardCutOf(name, seed = 1) {
+  if (name !== 'auto') return name;
+  const h = Math.imul(seed ^ (seed >>> 16), 0x9e3779b1);
+  return AUTO_CUTS[h >>> 30];
+}
+
+const MOUSTACHE_CUTS = ['natural', 'chevron', 'split', 'pencil', 'clean'];
+const CONNECTIONS = ['joined', 'tapered', 'open'];
+
+// Clip the existing hair tract so a style's shaved zones stay shaved. Measure
+// from this side's mouth corner, independent of the cheek and jaw widths.
+export function mouthHairMask(M, X, Y, D) {
+  const corner = X < 0 ? M.chL : M.chR;
+  const u = Math.abs(X) / Math.max(1, Math.abs(corner.X));
+  if (u >= 1.65 || Y <= M.pg.Y || Y > M.sn.Y + 5) return 1;
+  const seed = D.seed ?? 1;
+  const cut = D.moustacheCut === 'auto' ? MOUSTACHE_CUTS[Math.imul(seed, 0x85ebca6b) >>> 30] : D.moustacheCut;
+  const join = D.beardConnection === 'auto' ? CONNECTIONS[(Math.imul(seed, 0xc2b2ae35) >>> 0) % 3] : D.beardConnection;
+  const lip = M.ls.Y + (corner.Y - M.ls.Y) * Math.min(1, u * u);
+  const height = Math.max(5, M.sn.Y - M.ls.Y);
+  let top = 1;
+  if (cut === 'chevron') top = smooth(1.2, 0.92, (Y - lip) / height + 0.48 * u);
+  if (cut === 'pencil') top = smooth(0.62, 0.34, (Y - lip) / height) * smooth(1.04, 0.84, u);
+  if (cut === 'split') top = smooth(0.06, 0.22, u) * smooth(1.1, 0.8, (Y - lip) / height);
+  if (cut === 'clean') top = 0;
+  const upper = smooth(corner.Y - 3, corner.Y + 2, Y) * smooth(1.32, 1.04, u);
+  const chin = M.li.Y - 0.55 * (M.li.Y - M.pg.Y);
+  const band = smooth(chin - 3, chin + 3, Y) * smooth(corner.Y + 5, corner.Y, Y);
+  const gap = join === 'open' ? smooth(0.24, 0.48, u) * smooth(1.65, 1.35, u)
+    : join === 'tapered' ? smooth(0.32, 0.54, u) * smooth(1.06, 0.8, u) : 0;
+  return (1 - upper * (1 - top)) * (1 - band * gap);
+}
+
+function cheekOffset(cut, t) {
+  // A short rise at the corner, a straight barber line, then a tight turn into the sideburn.
+  if (cut.boxed) return -(10 + 46 * t) * smooth(0, 0.14, t) * (1 - smooth(0.76, 1, t));
+  const u = Math.max(0, Math.min(1, t)) * 4;
+  const i = Math.min(3, Math.floor(u)), f = u - i, a = cut.offsets;
+  // Cubic interpolation keeps the dip smooth as the line turns up at the ear.
+  const m = (a[i + 1] - a[Math.max(0, i - 1)]) / 2;
+  const n = (a[Math.min(4, i + 2)] - a[i]) / 2;
+  return a[i] + (a[i + 1] - a[i]) * f * f * (3 - 2 * f) + f * (1 - f) * (m * (1 - f) - n * f);
+}
+
 /** a styled beard's density (× the tract's) and lift (its hairs' rise off the skin, its volume) by zone: the moustache
  * thickest and bushiest, the chin and the cheeks full (the operator's eyes, 2026-10-22) */
 export const BEARD_ZONES = Object.freeze({ density: { moustache: 2.4, chin: 1.6, cheek: 1.6 }, lift: { moustache: 0.7, chin: 0.5, cheek: 0.5 } });
@@ -182,6 +239,12 @@ export function readDermis(spec = 'male') {
       throw new Error(`dermis: marks ${JSON.stringify(D.marks).slice(0, 120)} (${DERMIS_DIALS.marks})`);
   }
   if (D.bareScalp !== undefined && D.bareScalp !== true) throw new Error(`dermis: bareScalp ${JSON.stringify(D.bareScalp)} (${DERMIS_DIALS.bareScalp})`);
+  for (const [name, values] of [['moustacheCut', MOUSTACHE_CUTS], ['beardConnection', CONNECTIONS]]) {
+    if (D[name] !== undefined && D[name] !== 'auto' && !values.includes(D[name]))
+      throw new Error('dermis: ' + name + ' ' + D[name] + ' (' + DERMIS_DIALS[name] + ')');
+  }
+  if (D.beardCut !== undefined && !['natural', 'auto', ...Object.keys(CUTS)].includes(D.beardCut))
+    throw new Error('dermis: beardCut ' + D.beardCut + ' (' + DERMIS_DIALS.beardCut + ')');
   if (D.beardStyle !== undefined) {
     const s = D.beardStyle, word = typeof s === 'string' ? s : s?.style;
     if (!BEARD_STYLES[word] || (typeof s === 'object' && (Object.keys(s).some((k) => !['style', 'lengths'].includes(k)) || (s.lengths && Object.entries(s.lengths).some(([k, v]) => !['moustache', 'chin', 'cheek'].includes(k) || !(v >= 0 && v <= 120))))))
@@ -303,7 +366,7 @@ export function dermalRegions(A, D) {
   } else if (part === 'neck') {
     put('neck', 1);
     // (at the neck's top the beard wraps on round, under the ears and behind the jaw's angle, as the head's does)
-    put('beard', near(front, 0.28 + 0.14 * smooth(0.72, 0.95, u)) * smooth(0.5, 0.75, u));
+    if (!CUTS[beardCutOf(D.beardCut, D.seed)]?.neck) put('beard', near(front, 0.28 + 0.14 * smooth(0.72, 0.95, u)) * smooth(0.5, 0.75, u));
   } else if (part === 'trunk') {
     put('chest', near(front, 0.25) * smooth(0.5, 0.62, u));
     put('abdomen', near(front, 0.25) * smooth(0.6, 0.5, u));
@@ -450,13 +513,19 @@ function relationalHeadRegions(A, D, put, R) {
   const cheekLine0 = x > cor.X ? cor.Y + ((x - cor.X) / Math.max(1, foot.X - cor.X)) * (foot.Y - cor.Y) : Math.min(M.sn.Y - 2, cor.Y + (cor.X - x) * 2);
   // (a style's lines over the tract: its cheek line lowered on the cheeks, its zones, its neckline; absent, as it was)
   const BS = D.beardStyle ? beardStyleAt(A, D) : null, cheekLine = BS && BS.cheek && x > cor.X ? cheekLine0 - BS.cheek * smooth(cor.X, cor.X + 20, x) : cheekLine0;
+  const cut = CUTS[beardCutOf(D.beardCut, D.seed)];
+  const u = (x - cor.X) / Math.max(1, foot.X - cor.X);
+  const edge = cut ? cheekLine + cheekOffset(cut, u) : cheekLine;
+  const feather = cut && u > 0 ? cut.feather : 6;
+  const mouthHair = D.moustacheCut || D.beardConnection ? mouthHairMask(M, q.X, q.Y, D) : 1;
+  const neckline = cut?.neck ? smooth(M.me.Y - cut.neck - 3, M.me.Y - cut.neck + 3, q.Y) : 1;
   // (the nose clears the beard only on itself, above its base: its region's reach round the columella would otherwise bare
   // the whole upper lip, the moustache's middle)
   // (the ear is its own: no beard grows on it, nor in front of it past the sideburn's foot)
   // (behind the jaw's angle, under the ear's lobe, the beard WRAPS the jaw: its back edge reaches back past the
   // sideburn's line to under the ear, and onto the neck's side)
   const lobe = M.sn.Y, backX = foot.X + (Math.abs(por.X) + 10 - foot.X) * (1 - smooth(lobe - 8, lobe + 2, q.Y));
-  put('beard', (1 - scalp) * (1 - smooth(backX + 2, backX + 10, x)) * smooth(cheekLine + 6, cheekLine - 6, q.Y) * (1 - (R.lip || 0)) * (1 - (R.nose || 0) * smooth(M.sn.Y - 3, M.sn.Y + 1, q.Y)) * (1 - Math.min(1, 1.6 * (R.ear || 0))) * (BS ? BS.mask : 1));
+  put('beard', (1 - scalp) * (1 - smooth(backX + 2, backX + 10, x)) * mouthHair * neckline * smooth(edge + feather, edge - feather, q.Y) * (1 - (R.lip || 0)) * (1 - (R.nose || 0) * smooth(M.sn.Y - 3, M.sn.Y + 1, q.Y)) * (1 - Math.min(1, 1.6 * (R.ear || 0))) * (BS ? BS.mask : 1));
   if (A.feature === 'ear') { put('ear', 1); delete R.beard; delete R.scalp; }
   put('face', face);
   put('headSide', (1 - scalp) * (1 - face) * 0.6);

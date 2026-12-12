@@ -22,6 +22,7 @@ import { HEAD_TUNES, oneSkinFollow } from '../polygonizer/hero-relational-head.j
 import { readDermis, skinBase, toSrgb, hairColourOf } from './dermal-map.js';
 import { vertexNormals } from './dermal-chart.js';
 import { headChartOf, headSphere, STAND_M } from './dermal-head.js';
+import { jawFadeOf } from './dermal-jaw.js';
 import { bodyDermis, neckTone, BODY_DERMIS } from './dermal-body.js';
 import { faceUVs, layoutDermis, paintDermis, AO_FLOOR } from './dermal-texture.js';
 import { browStrokes } from './dermal-brow.js';
@@ -275,12 +276,17 @@ function headSkin(mesh, recipe, D, page) {
   const moved = shut ? src.map((v, i) => { const q = shut[pointOf(mesh, v)]; if (!q) return vertices[i]; const s = stand(q); return [s.x * STAND_M, s.y * STAND_M, s.z * STAND_M]; }) : null;
   const chart = headChartOf(H, { vertices, faces, normals }, (vi) => skin[vi], undefined, { shownAt: (vi) => shown[vi], ...(earPart ? { earAt: (vi) => earPart[vi] } : {}), ...(moved ? { moved } : {}) });
   const skinFinish = recipe.faceHairPaint?.skinFinish;
+  if (one && recipe.faceHairPaint?.jawBeard && D.beard > 0) {
+    const marks = chart.parts.head.marks;
+    marks.jawFade = jawFadeOf(vertices.filter((_, i) => skin[i] && !earPart?.[i]), marks);
+  }
   if (skinFinish) chart.parts.head.marks = { ...chart.parts.head.marks, skinFinish: true, lipFinish: !!recipe.faceHairPaint.lipFinish };
   const fiOf = [...local.keys()], skinFace = faces.map((t, l) => t.every((vi) => skin[vi]) && (!one || mesh.groups[fiOf[l]] === 'Skin'));
   // (the brows PAINTED where the recipe says, `faceHairPaint`: the groom's hairs as strokes on the head it charts, dermal-brow.js)
   const eyes = one && recipe.headFit.eyePaint;
-  const brows = recipe.faceHairPaint || eyes ? browStrokes(H, recipe.faceHairPaint?.epidermis ?? { hair: { brows: false } }, { lashLine: !!recipe.faceHairPaint?.lashLine, tears: eyes }) : null;
-  const layout = layoutDermis(chart, { page }), maps = paintDermis(chart, D, layout, { ...(recipe.hairClip ? { clip: recipe.hairClip, ...(recipe.hairClip.seams === 'joined' ? { joined: true } : {}) } : {}), ...(brows ? { brows } : {}), ...(recipe.faceHairPaint?.beard ? { beardStreaks: true } : {}), ...(recipe.faceHairPaint?.scalp ? { scalpStreaks: true, aoFloor: skinFinish ? 0.67 : AO_FLOOR } : {}) });
+  const groomFinish = !!recipe.faceHairPaint?.groomFinish;
+  const brows = recipe.faceHairPaint || eyes ? browStrokes(H, recipe.faceHairPaint?.epidermis ?? { hair: { brows: false } }, { lashLine: !!recipe.faceHairPaint?.lashLine, tears: eyes, groomFinish }) : null;
+  const layout = layoutDermis(chart, { page }), maps = paintDermis(chart, D, layout, { groomFinish, ...(recipe.hairClip ? { clip: recipe.hairClip, ...(recipe.hairClip.seams === 'joined' ? { joined: true } : {}) } : {}), ...(brows ? { brows } : {}), ...(recipe.faceHairPaint?.beard ? { beardStreaks: true } : {}), ...(recipe.faceHairPaint?.scalp ? { scalpStreaks: true, aoFloor: skinFinish ? 0.67 : AO_FLOOR } : {}) });
   return { chart, layout, maps, local, skinFace, ...(eyes ? { eyeFrame: { H, stand } } : {}) };
 }
 

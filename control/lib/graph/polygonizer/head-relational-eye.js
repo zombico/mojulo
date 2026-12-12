@@ -205,7 +205,7 @@ export function browBridge(P, pull = {}, { seat = false } = {}) {
  * at a surface point ('pupil' | 'iris' | 'sclera') or null, and `irisTone(p)` the iris's pattern there (a tone about 1);
  * `margins` are the lash lines (upper, lower) and the upper lid's crease as functions of t.
  */
-export function eyeRig(P, s, c, fissure, arc = browBridge(P).arcs[s], split = 0.6, { seat = false, wrap = false, relaxed = false, contours = false, detail = false, closed = null } = {}) {
+export function eyeRig(P, s, c, fissure, arc = browBridge(P).arcs[s], split = 0.6, { seat = false, wrap = false, relaxed = false, contours = false, detail = false, lidRoll = false, closed = null } = {}) {
   const en = P[`en${s}`], ex = P[`ex${s}`], e = P[`eye${s}`];
   const gc = { x: e.x, y: e.y - GLOBE.back, z: e.z };
   // THE GAZE: the axis the cornea, iris and pupil turn to (+yaw toward the figure's right, +pitch up)
@@ -288,8 +288,12 @@ export function eyeRig(P, s, c, fissure, arc = browBridge(P).arcs[s], split = 0.
   // (seated, each rim is a lid's edge at its own thickness, `RIM`: at the unseated sizes, ~2 mm in radius at the middle,
   // the rims ate into the opening, the visible eye 6 mm tall where a relaxed adult's is 9-11, the iris's top covered 3.4 mm)
   const RU = detail ? [0.0025, 0.0048, 0.003, 0.004] : seat ? RIM.upper : [0.0035, 0.006, 0.004, 0.004], RL = detail ? [0.0024, 0.0034, -0.0015, 0.0045] : seat ? RIM.lower : [0.003, 0.004, -0.003, 0.003];
-  const rimAt = (upper, t) => (upper ? { c: pt(t, upZ(t), RU[2] * taper(t), RU[3]), r: RU[0] + RU[1] * taper(t) }
-    : { c: pt(t, loZ(t), RL[2] * taper(t), RL[3]), r: RL[0] + RL[1] * taper(t) });
+  const rimAt = (upper, t) => {
+    const R = upper ? RU : RL, w = taper(t);
+    // Grow the outer edge while keeping the margin facing the pupil fixed.
+    const roll = lidRoll && detail ? (upper ? 0.0015 : 0.0018) * w * (1 + 0.2 * (1 - t)) : 0;
+    return { c: pt(t, upper ? upZ(t) : loZ(t), R[2] * w + (upper ? roll : -roll), R[3] + 0.65 * roll), r: R[0] + R[1] * w + roll };
+  };
   const upperRim = ts.map((t) => rimAt(true, t)), lowerRim = ts.map((t) => rimAt(false, t));
   // the crease's height over the margin, more as the lid closes (the lid's skin unfolds)
   const gap = 0.034 * (1 + 0.6 * (1 - Math.min(1, c.open)));

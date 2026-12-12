@@ -130,13 +130,13 @@ const byte = (x) => Math.round(clamp01(x) * 255);
  * the head's texels, each hair a stroke; absent, none. `opts.joined` (realistic laws 19): a face across two islands
  * painted as the skin beside it, never the white texel (faceUVs).
  */
-export function paintDermis(chart, D, layout, { scalp = true, scalpPaint = 0.8, clip = null, brows = null, joined = false, beardStreaks = false, scalpStreaks = false, aoFloor = undefined } = {}) {
+export function paintDermis(chart, D, layout, { scalp = true, scalpPaint = 0.8, clip = null, brows = null, joined = false, groomFinish = false, beardStreaks = false, scalpStreaks = false, aoFloor = undefined } = {}) {
   const P = dermalPages(layout, D), clipAt = clip ? clipField(clip.scalp) : null;
   for (const r of layout.rects) {
     paintIsland(P, r, D, layout.mmPerTexel / r.density, {
       grid: (i, j) => addressAt(chart, r, Math.min(1 + r.extra, (i * STEP + 0.5) / r.w * (1 + r.extra)), clamp01((j * STEP + 0.5) / r.h)),
       texel: (px, py) => addressAt(chart, r, (px + 0.5) / r.w * (1 + r.extra), (py + 0.5) / r.h),
-      scalp, scalpPaint, ...(clip ? { clip: { at: clipAt, beard: !!clip.beard, head: true } } : {}), ...(brows ? { brows } : {}), ...(beardStreaks ? { beardStreaks } : {}), ...(scalpStreaks ? { scalpStreaks } : {}),
+      scalp, scalpPaint, groomFinish, ...(clip ? { clip: { at: clipAt, beard: !!clip.beard, head: true } } : {}), ...(brows ? { brows } : {}), ...(beardStreaks ? { beardStreaks } : {}), ...(scalpStreaks ? { scalpStreaks } : {}),
     });
   }
   return finishPages(P, chart, faceUVs(chart, layout, { joined }), D, layout, aoFloor !== undefined ? { aoFloor } : {});
@@ -184,7 +184,7 @@ export function lipFinishAt(A, D) {
  * masks being smooth, bilinear between; the fine detail per texel (`texel(px, py)` the texel's own address). `flowSign`
  * −1 where the rectangle's u runs against `around` (its hair's flow turned to match). `mpt` the texel's millimetres.
  */
-export function paintIsland(P, r, D, mpt, { grid: gridAt, texel, scalp = true, scalpPaint = 0.8, flowSign = 1, tone = null, softHair = false, clip = null, brows = null, beardStreaks = false, scalpStreaks = false }) {
+export function paintIsland(P, r, D, mpt, { grid: gridAt, texel, scalp = true, scalpPaint = 0.8, flowSign = 1, tone = null, softHair = false, clip = null, brows = null, groomFinish = false, beardStreaks = false, scalpStreaks = false }) {
   const { N, albedo, rough, trans, hair, fuzz, detail, classIndex, hairLin } = P;
   const gw = Math.ceil(r.w / STEP) + 1, gh = Math.ceil(r.h / STEP) + 1, grid = new Array(gw * gh);
   for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) grid[j * gw + i] = dermisAt(gridAt(i, j), D, { detail: false });
@@ -242,7 +242,19 @@ export function paintIsland(P, r, D, mpt, { grid: gridAt, texel, scalp = true, s
         col = col.map((x) => x + scalpW * (x * (gain - 1) + 0.029 * glint));
       } else col = col.map((x) => x * (1 + BEARD_STREAK.contrast * (v - 0.5) * scalpW));
     }
-    if (beardD > 0.5 && D.stubble > 0) col = mixc(col, hairLin, follicles(A, beardD, D.stubble, mpt, D.seed + 23));
+    if (beardD > 0.5 && D.stubble > 0) {
+      let fade = 1;
+      if (groomFinish) {
+        fade = smooth(0, 0.9, lerp(s => s.regions.beard || 0));
+        if (A.part === 'neck') fade *= 0.12 * smooth(0.78, 1, A.along);
+        if (A.marks) {
+          const { X, Y } = headXY(A), M = A.marks.points;
+          fade *= A.marks.jawFade ? A.marks.jawFade(X, Y) :
+            smooth(M.me.Y - 8, M.me.Y + 10, Y) * (1 - smooth(0.74, 0.94, Math.abs(X / M.porionR.X)));
+        }
+      }
+      if (fade > 0) col = mixc(col, hairLin, fade * follicles(A, beardD, D.stubble, mpt, D.seed + 23, groomFinish ? near.hair.flow : null));
+    }
     // (under a styled beard, the skin in the hair's colour, as the scalp's under its groom: a gap between
     // the locks, foreshortened where they point at the eye, reads as beard, never as the shaven shadow's grey)
     // (as much as the hair covers it: the more the longer and the denser; faded in with the beard's region itself, so it is
@@ -262,7 +274,9 @@ export function paintIsland(P, r, D, mpt, { grid: gridAt, texel, scalp = true, s
     // (a brow's hairs are coarser and read darker than the scalp's mean); and the LASH LINE along the lids' margins
     const bw = brows && A.marks ? browAt(brows, headXY(A).X, headXY(A).Y, mpt) : null;
     if (bw) { col = mixc(col, hairLin, bw.root); col = mixc(col, hairLin.map((x) => x * BROW_TONE), bw.cover); if (bw.line > 0) col = mixc(col, hairLin.map((x) => x * LASH_TONE), bw.line); }
-    if (bw?.wet) col = mixc(col, [1, 0.84, 0.77], 0.36 * bw.wet);
+    if (bw?.fold) col = col.map(v => v * (1 - 0.18 * bw.fold));
+    if (bw?.roll || bw?.corner) col = mixc(col, [0.52, 0.18, 0.13], 0.12 * bw.roll + 0.32 * bw.corner);
+    if (bw?.wet) col = mixc(col, [1, 0.84, 0.77], (bw.roll ? 0.19 : 0.36) * bw.wet);
     const lip = A.marks?.lipFinish ? lipFinishAt(A, D) : null;
     if (lip) {
       const pigment = [1.015, 0.805, 0.875];
@@ -281,7 +295,7 @@ export function paintIsland(P, r, D, mpt, { grid: gridAt, texel, scalp = true, s
     const o = (r.y + py) * N + r.x + px;
     for (let k = 0; k < 3; k++) albedo[o * 4 + k] = byte(toSrgb(col[k]));
     if (P.fold && det?.slope) { const e = (g) => Math.round(128 + 127 * Math.max(-1, Math.min(1, g / FOLD_SLOPE))); P.fold[o * 4] = e(det.slope[0]); P.fold[o * 4 + 1] = e(det.slope[1]); P.fold[o * 4 + 2] = byte(det.crease); }
-    rough[o] = byte(lerp((s) => s.roughness) + (lip?.sheen ?? 0));
+    rough[o] = byte(lerp((s) => s.roughness) + (lip?.sheen ?? 0) - (bw?.roll && bw.wet ? 0.18 * bw.wet : 0));
     trans[o] = byte(lerp((s) => s.translucency));
     fuzz[o] = byte(lerp((s) => s.fuzz));
     // (`softHair`: a terminal tract's density blended across its edge, not cut where the nearest sample turns vellus)
@@ -345,17 +359,20 @@ const mixc = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a
  * of hair where it leaves the skin, wider the longer the hair (a stubble's lie covers more of the skin than a shave's
  * cut), at a texel of `mpt` mm. A texel finer than the lattice draws the dots; a coarser one their expected share.
  */
-function follicles(A, density, lengthMm, mpt, seed) {
+function follicles(A, density, lengthMm, mpt, seed, flow = null) {
   const sp = Math.sqrt(100 / Math.max(density, 0.1)), r = 0.07 + 0.09 * Math.min(lengthMm, 5);
   const expect = Math.min(0.9, (Math.PI * r * r) / (sp * sp) * (1 + 0.15 * Math.min(lengthMm, 5)));
   if (mpt > sp * 0.7) return expect * (0.85 + 0.3 * vnoise(A.around * A.girth * 1000 / 3, A.along * A.length * 1000 / 3, seed));
   // (a dot finer than the texel covers its area's share of it, never the whole texel: a stubble is a shadow of dots)
   const G = A.girth * 1000, x = A.around * G / sp, y = A.along * A.length * 1000 / sp, share = Math.min(1, (Math.PI * r * r) / (mpt * mpt));
+  const fx = Math.sin(flow), fy = Math.cos(flow);
+  const stretch = flow == null ? 1 : 1 + 0.85 * smooth(0, 4, lengthMm);
   let cov = 0;
   for (let j = Math.floor(y) - 1; j <= Math.floor(y) + 1; j++) for (let i = Math.floor(x) - 1; i <= Math.floor(x) + 1; i++) {
     const cx = i + 0.15 + 0.7 * hash3(i, j, seed), cy = j + 0.15 + 0.7 * hash3(j, i, seed + 1);
     // a hair lies along its flow: its dot drawn out down the part a little
-    const d = Math.hypot(x - cx, (y - cy) * 0.6) * sp;
+    const dx = x - cx, dy = y - cy;
+    const d = Math.hypot((dx * fy - dy * fx) * stretch, (dx * fx + dy * fy) * 0.6 / stretch) * sp;
     cov = Math.max(cov, share * clamp01((r + 0.5 * mpt - d) / (0.5 * mpt)));
   }
   return Math.min(0.9, cov);
