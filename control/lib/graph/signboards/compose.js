@@ -1,6 +1,7 @@
 // Physical signboards in the host's units. The origin is the base of the
 // mounting hardware. Local +X reads right, +Z up, with the front on -Y.
 import { guideArt, posterArt } from './art.js';
+import { pasteupSheets, sheetGrid } from './pasteup.js';
 import { signInk } from './ink.js';
 
 const styles = {
@@ -86,16 +87,13 @@ function layout(spec, aspect, bg, ink, accent) {
 export function composeSign(spec, index = 0) {
   check(spec && typeof spec === 'object' && !Array.isArray(spec),'expected an object');
   const { style='plain', mount='wall', width=3, height=1, at=[0,0,0], yaw=0, both=false, id } = spec;
-  check(Object.hasOwn(styles,style) && typeof style === 'string','unknown style');
+  check(style === 'pasteup' || Object.hasOwn(styles,style) && typeof style === 'string','unknown style');
   check(['wall','post','pair','hanging'].includes(mount),'unknown mount');
   check(number(width,.001,1e6) && number(height,.001,1e6),'invalid width or height');
   const rise = spec.rise ?? (mount === 'wall' ? 0 : mount === 'hanging' ? height*.45 : height*1.5);
   check(number(rise,0,1e6) && (mount !== 'wall' || !rise),'invalid mount rise');
   check(Array.isArray(at) && at.length === 3 && at.every(v=>number(v,-1e9,1e9)) && number(yaw,-1e6,1e6),'expected finite at [x,y,z] and yaw in degrees');
   check(typeof both === 'boolean' && (id === undefined || typeof id === 'string' && id.trim()),'invalid both or id');
-  const [bg,ink,accent] = styles[style].map((c,i) => spec[['background','ink','accent'][i]] ?? c);
-  check([bg,ink,accent].every(color),'use #RRGGBB colors');
-  const art = layout(spec,width/height,bg,ink,accent);
   const out = [], group = 'signboard:'+(id ?? index), a = yaw*Math.PI/180, c = Math.cos(a), s = Math.sin(a);
   function face(points, fill, front) {
     const corners = points.map(([x,y,z]) => [at[0]+x*c-y*s,at[1]+x*s+y*c,at[2]+z]);
@@ -108,6 +106,16 @@ export function composeSign(spec, index = 0) {
     const normal = n.map(t=>t/len*(reverse ? -1 : 1));
     out.push({ group, corners, normal, outNormal:normal, fill });
   }
+  if (style === 'pasteup') {
+    check(mount==='wall' && !both && !spec.layers && !spec.arrow && !spec.symbol,'pasteups use a single wall face and printed designs');
+    const run = pasteupSheets(spec);
+    for (const sheet of run.sheets) for (const f of sheet.faces)
+      face(f.points.map(([x,z])=>[x-run.width/2,-f.depth,z]),f.fill,1);
+    return out;
+  }
+  const [bg,ink,accent] = styles[style].map((c,i) => spec[['background','ink','accent'][i]] ?? c);
+  check([bg,ink,accent].every(color),'use #RRGGBB colors');
+  const art = layout(spec,width/height,bg,ink,accent);
   function box(x,z,w,d,h,fill) {
     const p = [z,z+h].flatMap(t=>[[x-w/2,-d/2,t],[x+w/2,-d/2,t],[x+w/2,d/2,t],[x-w/2,d/2,t]]);
     for (const ids of [[0,3,2,1],[4,5,6,7],[0,1,5,4],[1,2,6,5],[2,3,7,6],[3,0,4,7]]) face(ids.map(i=>p[i]),fill);
@@ -127,12 +135,18 @@ export function signboardFaces(boards) {
   if (boards === undefined) return [];
   check(Array.isArray(boards) && boards.length <= 64,'expected up to 64 boards');
   const designs = new Map(), ids = new Set();
+  let papers=0;
   return boards.flatMap((b,i) => {
     const id = String(b?.id ?? i);
     check(!ids.has(id),'duplicate id '+id);
     ids.add(id);
     if (b?.use !== undefined) check(designs.has(b.use),'use must name an earlier board');
     const spec = b?.use === undefined ? b : { ...designs.get(b.use), ...b };
+    if (spec?.style==='pasteup') {
+      const {columns,rows}=sheetGrid(spec);
+      papers+=columns*rows;
+      check(papers<=96,'expected up to 96 sheets across all pasteups');
+    }
     const faces = composeSign(spec,i);
     // Reuse the design and its support. Placement belongs to each instance.
     if (spec.id) {

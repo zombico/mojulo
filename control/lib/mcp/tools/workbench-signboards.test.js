@@ -54,3 +54,11 @@ it('mints a standalone mural and combines it with lettering on a mesh world',asy
   }
   expect(shop.payload.faces.some(f=>f.group==='graffiti:0')).toBe(true);
 });
+
+it('mints a paper run as a single editable signboard', async()=>{
+  const signboards=[{id:'show',style:'pasteup',text:'ECHO',columns:3,wear:0,at:[1,2,3]}];
+  const {ref,stats}=mintWorkbench({title:'Show posters',signboards});
+  expect(stats.parts[0]).toMatchObject({kind:'signboard',id:'show',base:3});
+  const {payload}=await resolveWorldScene(SketchRepository.getByRef(ref));
+  expect(payload.faces.filter(f=>f.group==='signboard:show')).toHaveLength(signboardFaces(signboards).length);
+});
