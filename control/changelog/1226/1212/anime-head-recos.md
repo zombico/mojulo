@@ -43,3 +43,5 @@ New Z-Fighter, Shonen High and Modern Anime cuts carry a rising fan, broken swee
 - Added the fitted `bell-cut` and optional `hairline.blend` for a continuous crown-to-brow surface with small breaks at the tips.
 
 - Added six open eyeglass frames to anime headgear. Each frame uses the neutral face landmarks and stays rigid through blinks.
+
+Added three optional anime hair moves. `ribbon` gathers a side tail, `clasp` pins one temple and `hairband` sweeps back both sides. Each works independently of glasses. Use `hair: ['bell-cut', 'hairband']` or append `{ fastener: false }` to release the hair.

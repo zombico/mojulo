@@ -620,3 +620,36 @@ describe('modern-anime', () => {
     }, 30000);
   }
 });
+
+describe('hair fasteners', () => {
+  it('can wear glasses with a pinned bell cut', () => {
+    const head = animeHead({ hair: ['bell-cut', 'clasp'], eyewear: 'roundGlasses', grade: 'play', paint: true });
+    expect(head.parts.frameRimR).toBeDefined();
+    expect(head.parts.claspUpper).toBeDefined();
+  });
+  it('composes one fastener at a time and restores the loose cut', () => {
+    expect(validateAnimeHair({ fastener: 'pins' })).toHaveLength(1);
+    const hair = (...words) => animeHeroEffective({ ...character('female', 'modern-anime', 'heroine'), hair: ['bell-cut', ...words] }).hair;
+    expect(hair('ribbon', 'clasp')).toEqual(hair('clasp'));
+    const draw = (...words) => animeHead({ hair: hair(...words), grade: 'play' });
+    expect(draw('ribbon', { fastener: false }).parts).toEqual(draw().parts);
+  });
+  for (const [word, part, section] of [
+    ['ribbon', 'ribbonKnot', 'hairFormBackC'],
+    ['clasp', 'claspUpper', 'hairFormSideR'],
+    ['hairband', 'bandArch', 'hairFormSideL'],
+  ]) it(word + ' changes the hair itself at both budgets', () => {
+    const hero = character('female', 'modern-anime', 'heroine');
+    const loose = animeHeroEffective(hero), eff = animeHeroEffective({ ...hero, hair: word });
+    expect(validateAnimeHair(eff.hair)).toEqual([]);
+    for (const grade of ['play', undefined]) {
+      const draw = spec => animeHead({ ...spec, preset: heroHeadPole(hero), grade });
+      const head = draw(eff), base = draw(loose);
+      expect(head.parts[part]).toBeDefined();
+      expect(head.parts[section].offsets).not.toEqual(base.parts[section].offsets);
+      if (word === 'clasp') expect(head.parts.hairFormSideL).toEqual(base.parts.hairFormSideL);
+      expect(animeFaceZoneWarnings(head.hairCoverage, eff.hair)).toEqual([]);
+      expect(Object.values(auditLayered(compileLayered(head))).every(r => r.pass)).toBe(true);
+    }
+  }, 30000);
+});

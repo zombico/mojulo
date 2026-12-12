@@ -65,6 +65,7 @@
  * and back ends kicked out), `spikes` (the short family's clumps as broad radiating spikes) and `sideTail` (the back gathered to a tie behind one ear, one round tail over the shoulder,
  * its clump `tail`). Nothing here is written into the recipe.
  */
+import { hairFasteners } from './anime-fasteners.js';
 import * as dmath from '../../util/dmath.js';
 import { noseDial } from './anime-nose.js';
 import { lockSpine, lockB, spineFor, coilOffsets, coilSteps } from './hair-spine.js';
@@ -705,6 +706,7 @@ export function buildAnime(r, options = {}) {
     if (FIT) return FIT.cap(a, t); const bottom = 0.10 + 0.43 * Math.max(0, dmath.cos(a)) - 0.48 * Math.max(0, -dmath.cos(a)), end = dmath.acos(clamp((bottom - 0.2) / 0.99, -1, 1)), q = 0.015 + (end - 0.015) * t; return [dmath.sin(q) * dmath.sin(a) * 0.87 * vx, 0.2 + dmath.cos(q) * 1.01 * vy, 0.07 - dmath.sin(q) * dmath.cos(a) * 0.83 * depth]; }
   // the SHAPES (see shapePieces below): which studio clump groups a recipe takes over
   const SH = HF?.shapes ?? null, SH_GROUPS = { fringe: /^fringe-/, temple: /-temple-/, back: /^back-/, crown: /^crown-/ };
+  const fastener = HF?.fastener;
   const SH_REPLACED = (name) => !!SH?.replace && SH.replace.some((g) => SH_GROUPS[g]?.test(name));
   const capStart = parts.hair.length;
   // (the cap's grid: half each way on the play grade)
@@ -744,6 +746,22 @@ export function buildAnime(r, options = {}) {
   const rootWidth = (t, follow) => 1 - follow * 0.78 * (1 - clamp(t / 0.45)) ** 2;
   function lock(name, root, control, tip, width, normal, taperK = h.taper, thick = 1, cut = false, ringsBase = PLAY ? 7 : 14, seated = false) {
     if (SH_REPLACED(name)) return;   // the shapes took this clump group over
+    // Pull the outside bangs and side panels together before fitting or skinning.
+    if (fastener === 'clasp' || fastener === 'hairband') {
+      const side = name.startsWith('left-') || tip[0] < 0 ? -1 : 1;
+      const band = fastener === 'hairband';
+      if (band || side > 0) {
+        if (name.includes('-temple-')) {
+          const j = Number(name.slice(-1));
+          control = [side*.96*vx, .47, (-.24 + j*.09)*depth];
+          tip = [side*.84*vx, -.18 - .055*j, (.32 + j*.065)*depth];
+        } else if (name.startsWith('fringe-')) {
+          const pull = clamp((Math.abs(tip[0])/vx - .12)/.48);
+          control = add(control, [side*.12*pull, .09*pull, .08*pull]);
+          tip = add(tip, [side*.17*pull, (band ? .18 : .24)*pull, .19*pull]);
+        }
+      }
+    }
     const edit = r.locks?.[name]; if (edit) { control = add(control, [edit.cx, edit.cy, edit.cz]); tip = add(tip, [edit.tx, edit.ty, edit.tz]); }
     const follow = name.startsWith('fringe-') ? fringeFit : 0;
     // The short cheek accent shares the turn from forehead to temple.
@@ -861,8 +879,9 @@ export function buildAnime(r, options = {}) {
   // sideTail { amount, side, length, width, height }: the back clumps and the tail side's two rear temple clumps GATHERED to
   // a tie low behind one ear (`side` the hero's left or right, `height` its rise), and one round TAIL hanging from the tie
   // forward over the shoulder; the far side's temple clumps still frame the face
-  const ST = HF?.sideTail ?? null, tailS = ST ? (ST.side === 'right' ? 1 : -1) : 0;
-  const tie = ST ? [tailS * 0.66 * vx, -0.42 + (ST.height ?? 0), 0.42 * depth] : null;
+  const bow = fastener === 'ribbon';
+  const ST = bow ? { amount: 1, side: 'right', width: 1.04, height: .57, length: h.style === 'long' || hime ? .95 : .52, ...HF.sideTail } : HF?.sideTail ?? null, tailS = ST ? (ST.side === 'right' ? 1 : -1) : 0;
+  const tie = ST ? [tailS * (bow ? .91 : .66) * vx, -0.42 + (ST.height ?? 0), 0.42 * depth] : null;
   const gathered = (control, tip, k) => { if (!ST) return [control, tip]; const A = ST.amount, at = add(tie, [0, 0.05 * Math.sin(k * 1.7), -0.05 * Math.cos(k * 1.3)]); return [mix3(control, mul(add(control, at), 0.5), 0.55 * A), mix3(tip, at, A)]; };
   // sweepSides { amount, from, controlY, tipX, tipY, tipZ }: the temple clumps from index `from` swept back over the ear
   // (the swept-back cut's sides); the ones before it still fall as temple locks
@@ -1260,7 +1279,7 @@ export function buildAnime(r, options = {}) {
   for (let i = 0; i < headPolygons.length; i++) headPolygons[i] = headPolygons[i].map((p) => pitched(p));
   for (const lk of locks) for (const key of ['root', 'control', 'tip']) lk[key] = pitched(lk[key]);
   for (const lk of locks) if (lk.line) lk.line = lk.line.map((p) => pitched(p));   // (a coated lock's centre line, pitched with it)
-  return { headPolygons, parts, cage, guides, locks, ...(options.sideburnPatch ? { burns } : {}), recipe: structuredClone(r), neck: { start: neckStart, end: neckEnd }, ears: { start: earsStart, end: neckStart }, cap: { start: capStart, end: capEnd }, pitch, pivot, ...(registrationFront !== undefined ? { registrationFront } : {}), ...(ND ? { nose: { box: ND.box, width: ND.width, keep: ND.keep, floorY: STUDIO.reduce((m, Y, i) => (i % 2 ? m : Math.min(m, pitched([0, Y, STUDIO[i + 1]])[1])), Infinity) } } : {}) };
+  return { headPolygons, parts, cage, guides, locks, ...(fastener ? { fasteners: hairFasteners(fastener, capPoint, tie, pitched) } : {}), ...(options.sideburnPatch ? { burns } : {}), recipe: structuredClone(r), neck: { start: neckStart, end: neckEnd }, ears: { start: earsStart, end: neckStart }, cap: { start: capStart, end: capEnd }, pitch, pivot, ...(registrationFront !== undefined ? { registrationFront } : {}), ...(ND ? { nose: { box: ND.box, width: ND.width, keep: ND.keep, floorY: STUDIO.reduce((m, Y, i) => (i % 2 ? m : Math.min(m, pitched([0, Y, STUDIO[i + 1]])[1])), Infinity) } } : {}) };
 }
 
 /** The SCULPT's neutral values (buildAnime's own units): a word equal to its neutral is dropped before the build, so an

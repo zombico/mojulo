@@ -123,6 +123,9 @@ function closeCut(front, fringe, trim, controls) {
 /** HAIR TRAITS (hero-looks): controls and, where the word is a direction, clump LOCK edits (studio construction units).
  * Words disjoint from the family names. `messy` is authored, not dice: five clumps, fixed offsets. */
 export const ANIME_HAIR_MOVES = Object.freeze({
+  ribbon: { note: 'gather the back into a bowed side tail', hair: { fastener: 'ribbon' } },
+  clasp: { note: 'pin one temple back with paired slides', hair: { fastener: 'clasp' } },
+  hairband: { note: 'sweep both temples behind the ears under a fitted band', hair: { fastener: 'hairband' } },
   'crew-cut': { note: 'a close cap and high cropped hairline with clear temples',
     hair: closeCut(0.72, 0.75, 0.24, { thickness: 0.7, clump: 0.94, fringeNotch: 1,
       locks: Object.fromEntries([0.09, 0.13, 0.29, 0.17, 0.26, 0.11, 0.09].map((ty, i) => ['fringe-' + (i + 1), { ty }])) }) },
@@ -469,7 +472,7 @@ export const ANIME_HAIR_MOVES = Object.freeze({
  * shape, its hard limits (a value past them refuses) and, for the numbers, the comfortable range the advice reads. */
 /** the largest lock edit (construction units, either way) the door takes: the sweep fields' own bound */
 export const LOCK_EDIT_MAX = 3;
-export const ANIME_HAIR_FORM_WORDS = Object.freeze(['lift', 'section', 'ridge', 'flute', 'fineLocks', 'crownAccents', 'sweepBack', 'hairline', 'sweepSides', 'fringeGroups', 'backNotch', 'fringeNotch', 'flip', 'spikes', 'sideTail', 'shapes', 'sideburns', 'moustache', 'veil', 'spine']);
+export const ANIME_HAIR_FORM_WORDS = Object.freeze(['lift', 'section', 'ridge', 'flute', 'fineLocks', 'fastener', 'crownAccents', 'sweepBack', 'hairline', 'sweepSides', 'fringeGroups', 'backNotch', 'fringeNotch', 'flip', 'spikes', 'sideTail', 'shapes', 'sideburns', 'moustache', 'veil', 'spine']);
 const LIFT_KEYS = Object.freeze(['crown', 'temple', 'fringe', 'nape']);
 const SWEEP_BACK_KEYS = Object.freeze(['amount', 'keep', 'rise', 'riseFall', 'controlX', 'controlZ', 'spread', 'tipY', 'tipZ', 'stagger', 'rootY', 'rootZ']);
 const SWEEP_SIDES_KEYS = Object.freeze(['amount', 'from', 'controlY', 'tipX', 'tipY', 'tipZ']);
@@ -510,6 +513,7 @@ function hairFormErrors(entry, at) {
     const v = entry[k]; if (v === undefined || v === null || v === false) continue;
     if (k === 'lift') { if (!fields(k, v, LIFT_KEYS, (f, x) => num(`lift.${f}`, x, 0, 0.5))) errs.push(`${at}.lift: { ${LIFT_KEYS.join(', ')} } (construction units off the skull, the head ≈ 2.2 tall), or false`); }
     else if (k === 'section') { if (!HAIR_SECTIONS.includes(v)) errs.push(`${at}.section: ${HAIR_SECTIONS.join(' | ')}`); }
+    else if (k === 'fastener') { if (!['ribbon', 'clasp', 'hairband'].includes(v)) errs.push(`${at}.fastener: ribbon, clasp, hairband or false`); }
     else if (k === 'fineLocks') { if (v !== true && v !== 'sparse') errs.push(`${at}.fineLocks: true, false or sparse`); }
     else if (k === 'ridge') num(k, v, 0, 2);
     else if (k === 'flute') num(k, v, 0, 1);
@@ -615,6 +619,7 @@ export function animeHairForm(H) {
   const out = {};
   if (on('lift')) { const L = H.lift; out.lift = { crown: L.crown ?? 0, temple: L.temple ?? 0, front: L.fringe ?? 0, back: L.nape ?? 0 }; }
   if (on('section')) out.section = H.section;
+  if (on('fastener')) out.fastener = H.fastener;
   if (on('fineLocks')) out.fineLocks = H.fineLocks;
   if (on('ridge')) out.ridge = H.ridge;
   if (on('flute')) out.flute = H.flute;
@@ -1190,6 +1195,11 @@ export function animeHead({ preset = 'female', face = {}, hair, eyewear, express
       // a COATED lock (hair-coat.js) keeps each point's place along and round its centre line, its length and its radius
       if (lk.coat && lk.line?.length > 1) { const Fr = lockCoatFrame(m.points, lk.line.map(toM), capCentre ??= centroid(cap)); m.coat = { spec: resolveHairCoat(lk.coat), ...Fr }; }
       meshes[LOCK_PART(lk.name)] = m; }
+    if (model.fasteners) {
+      palette = { Ribbon: '#cf345c', HairTrim: '#ffca62', HairBand: '#5088b9', ...palette };
+      for (const [name, m] of Object.entries(model.fasteners))
+        meshes[name] = outward(orientConsistently({ ...m, points: m.points.map(toM) }));
+    }
   }
 
   // the painted face has no white, mouth or slab to measure: its features are where its slab twin's are (the same build

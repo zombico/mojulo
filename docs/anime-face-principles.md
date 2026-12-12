@@ -260,3 +260,15 @@ On grouped bangs, `hairline.blend` rolls the sheet out of the cap and adds shall
 Use `{ head: 'anime', look: 'heroine', hair: 'bell-cut', headgear: 'roundGlasses' }` on a tiered hero. The other words are `rectangularGlasses`, `halfRimGlasses`, `oversizedGlasses`, `catEyeGlasses` and `browlineGlasses`. Override `palette.EyeFrame` for the main colour or `palette.EyeTrim` for the browline's bridge and lower wire. Set `headgear` to null to take the glasses off.
 
 The neutral eyes determine frame size and spacing. The nose sets the forward clearance and the arms turn back toward the ears. The frame moves with the skull during expressions. The openings are empty to preserve the painted eyes. There is no optical lens or hair displacement. Check side locks and long bangs on both turns.
+
+### Hair fasteners
+
+Append one fastener to a fitted cut. For example, use `hair: ['bell-cut', 'clasp']` with `headgear: 'roundGlasses'`. The last fastener wins. Append `{ fastener: false }` to restore the underlying cut.
+
+| Hair word | Change to the guides | Palette |
+| --- | --- | --- |
+| `ribbon` | Gather the back into a side tail. A bob gets a shorter tail. The bow shares the tie point, including any authored `sideTail` side and height. | `Ribbon`, `HairTrim` |
+| `clasp` | Pull the outer fringe up on the right and sweep that temple behind the ear. | `HairTrim` |
+| `hairband` | Lift both outside edges of the fringe and sweep both temples back. | `HairBand` |
+
+The guide edits happen before section fitting. The hardware follows head pitch and can be hidden separately to inspect the silhouette. Use these with fitted locks. A sculpted cut that replaces a section owns its own outline.
