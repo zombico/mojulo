@@ -46,6 +46,7 @@ import { readScreen, screenPayload } from './screen.js';
 import { buildFlowKernel, defaultFlow, readFlow, withNaming } from './flow.js';
 import { buildTurnKernel, turnOf, TURN_KEYS } from './turn.js';
 import { playCineRuntime } from './play-cine.js';
+import { dispatchArt } from './dispatch-art.js';
 import { shellManaConfig, shellManaCss, shellManaScript } from './play-shell-mana.js';
 
 const CTL = buildControlsKernel();
@@ -137,6 +138,7 @@ export function emitPlayShell(manifest, levels = [], { playtest = false, startLe
   // (a STORY SLIDESHOW in the flow, flow.js `slides`: mana-ui's story screen to draw it on, play-cine.js to play it)
   const slidesIn = Object.values(flow.steps || {}).some((s) => s && Array.isArray(s.slides));
   const stageCard = manifest.front && manifest.front.stage && frontStage ? directCard(FRONT_CARDS[manifest.front.stage.composition], manifest.front.stage.direction, frontStage.background) || null : null;
+  if (ui?.menu === 'dispatch') uiArt = dispatchArt(uiArt, stageCard || frontArt);
   // (the screens in mana-ui, and their sounds where the game's ui names a set the recorded library voices: the sounds are
   // the page script's, play-shell-mana.js shellManaScript, never the cfg's)
   // (the pick screen too where the turns ask for picks, or the title asks which save: `slots`; the game over's screen,

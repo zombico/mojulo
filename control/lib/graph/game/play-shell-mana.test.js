@@ -254,3 +254,15 @@ it('opts into the illustrated dispatch menu by name only', () => {
   expect(emit({ ui:{menu:'dispatch'} })).toContain('--crest:url(');
   expect(emit({ ui:{} })).not.toContain('--crest:url(');
 });
+
+it('embeds both Dispatch illustrations offline and gives supplied pictures priority', () => {
+  const ui = { menu:'dispatch' };
+  const marker = /data:image\/webp;base64,/g;
+  expect(emit({ ui }).match(marker)).toHaveLength(2);
+  expect(emit({ ui:{} })).not.toMatch(marker);
+  const uiArt = { 'screen.title': { image:'local-title.png' }, 'screen.loading': { image:'local-load.png' } };
+  const html = emitPlayShell(game({ ui }), REFS.map(ref => ({ ref, contract:contract(ref) })), { uiArt });
+  expect(html).not.toMatch(marker);
+  expect(html).toContain('local-title.png');
+  expect(html).toContain('local-load.png');
+});

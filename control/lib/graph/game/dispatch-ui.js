@@ -42,12 +42,24 @@ ${ILLUSTRATED_MENU_CSS}
 #mana .mana-screen:is([data-key=attract],[data-key=title]) > .mana-image[data-ratio=backdrop]:not([data-painted]){display:none}
 #mana .mana-screen:is([data-key=title],[data-key=attract]) [data-st=focus]{text-shadow:none}
 #mana .mana-screen[data-key=levels] .mana-list .mana-row[data-st=focus]::before{color:var(--selected)}
-#mana .mana-screen:is([data-key=attract],[data-key=title]):not([data-painted]) {
+#mana .mana-screen:is([data-key=attract],[data-key=title]):not([data-illustrated]) {
   background:linear-gradient(90deg,#092631 42%,transparent 72%),${routes} right center/auto 105% no-repeat,#092631;
 }
+#mana .mana-screen[data-key=title]>.mana-scenery::after {
+  background:linear-gradient(90deg,#051f2aad,#06232ed4 34%,transparent 62%);
+}
+#mana .mana-screen[data-illustrated=loading] {align-items:flex-start}
+#mana .mana-screen[data-illustrated=loading]>.mana-stack {max-width:55cqw}
 @media(max-aspect-ratio: 1/1) {
+  #mana .mana-screen[data-key=title][data-illustrated] {
+    justify-content:flex-end;padding-bottom:11cqh;
+  }
+  #mana .mana-screen[data-key=title]>.mana-scenery::after {
+    background:linear-gradient(180deg,transparent 32%,#06232e99 52%,#06232ee8 83%);
+  }
+  #mana .mana-screen[data-illustrated=loading]>.mana-stack {max-width:100%}
   #mana .mana-screen:is([data-key=attract],[data-key=title]) [data-role=display]{width:88cqw;overflow-wrap:anywhere;font-size:11cqw!important}
-  #mana .mana-screen:is([data-key=attract],[data-key=title]):not([data-painted]) {
+  #mana .mana-screen:is([data-key=attract],[data-key=title]):not([data-illustrated]) {
     background:linear-gradient(#092631 30%,#092631aa),${routes} right bottom/90% auto no-repeat,#092631;
   }
 }
