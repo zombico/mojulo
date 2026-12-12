@@ -31,7 +31,10 @@ import * as dmath from '../../util/dmath.js';
 const H_STUDIO = 2.2;   // the studio head's height in construction units (crown 1.19 to chin −1.02 at lower 1)
 /** the palpebral fissure's outline as upper / lower lid curves: Y = (1 − |x'|^m)^p, the peak moved to lat k */
 export const FISSURE_SHAPES = Object.freeze({
-  // A high outer peak over a quiet lower arc, and a flatter hood with a shorter outer return.
+  // Leaf openings carry more height toward the temple, mostly below the iris.
+  // Keep the earlier petal and hooded curves available for stored casts.
+  leaf: Object.freeze({ upper: { m: 2.25, p: 0.68, k: 0.22, outer: 0.50 }, lower: { m: 2.35, p: 0.73, k: -0.12, outer: 2.13 } }),
+  'leaf-hooded': Object.freeze({ upper: { m: 2.85, p: 0.96, k: 0.16, outer: 0.43 }, lower: { m: 2.3, p: 0.85, k: -0.16, outer: 1.9 } }),
   petal: Object.freeze({ upper: { m: 2.25, p: 0.68, k: 0.22 }, lower: { m: 2.35, p: 0.73, k: -0.12 } }),
   hooded: Object.freeze({ upper: { m: 2.85, p: 0.96, k: 0.16 }, lower: { m: 2.3, p: 0.85, k: -0.16 } }),
   round: Object.freeze({ upper: { m: 2, p: 0.5, k: 0 }, lower: { m: 2, p: 0.5, k: 0 } }),          // the studio's ellipse

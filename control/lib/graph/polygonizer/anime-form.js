@@ -1035,7 +1035,13 @@ export function sculptOf(sculpt) {
  * the sclera dish, the iris clip and the lid band. `h` scales the opening's height, `hDn` the lower lid's share. */
 function eyeShapeOf(S, f, L = null) {
   const F = S.fissure || {}, a = 0.285 * f.eyeWidth, bUp = 0.155 * f.eyeHeight * (F.h ?? 1), bDn = 0.108 * f.eyeHeight * (F.h ?? 1) * (F.hDn ?? 1);
-  const shape = ({ m = 2, p = 0.5, k = 0 } = {}) => (lat) => { const x = lat >= k ? (lat - k) / (1 - k) : (lat - k) / (1 + k); return dmath.pow(Math.max(0, 1 - dmath.pow(Math.min(1, Math.abs(x)), m)), p); };
+  // Positive lat always points to the temple. Delay the fall of the
+  // outer lids while preserving the centre, its tangent and both corners.
+  const shape = ({ m = 2, p = 0.5, k = 0, outer = 0 } = {}) => (lat) => {
+    const x = lat >= k ? (lat - k) / (1 - k) : (lat - k) / (1 + k);
+    const y = dmath.pow(Math.max(0, 1 - dmath.pow(Math.min(1, Math.abs(x)), m)), p);
+    return outer && lat > 0 ? y + outer * lat * lat * (1 - lat) : y;
+  };
   // `L` the drawing's lid (anime-drawings.js): the upper lid lowered at its medial end (`inner`: angry) or its lateral
   // end (`outer`: sad), lowered whole (`low`: a squint) or raised whole (`wide`: surprise), never below LID.floor of the
   // studio's; the lower lid raised whole (`lower`: a squint) or most at its middle (`smile`: the smiling eye's half-moon,

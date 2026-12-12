@@ -77,4 +77,39 @@ describe('modern-anime', () => {
     delete classic.layers.find((l) => l.kind === 'iris').modern;
     expect(faceTexture(p, a.palette).url).not.toBe(faceTexture(classic, a.palette).url);
   }, 30000);
+
+  // Measure the actual painted aperture on both sides. Each vertical cut
+  // intersects triangles of the eye white, including the part behind the iris.
+  for (const [cast, previous, leaf] of [['female', 'petal', 'leaf'], ['male', 'hooded', 'leaf-hooded']]) {
+    it(cast + ' keeps the inner lid and centre but opens the outer third', () => {
+      const h = character(cast), eff = animeHeroEffective(h);
+      expect(eff.sculpt.fissureShape).toBe(leaf);
+      const aperture = (fissureShape) => {
+        const a = animeHead({ ...eff, preset: heroHeadPole(h), hair: 'none', paint: true, sculpt: { ...eff.sculpt, fissureShape } });
+        return a.parts.face.paint.layers.find((l) => l.kind === 'sclera').tris;
+      };
+      const before = aperture(previous), after = aperture(leaf);
+      const height = (tris, side, fraction) => {
+        const xs = tris.filter((_, i) => i % 2 === 0);
+        const middle = (Math.min(...xs) + Math.max(...xs)) / 2;
+        const eye = xs.map((x) => side * (x - middle)).filter((x) => x > 0);
+        const cut = middle + side * (Math.min(...eye) + fraction * (Math.max(...eye) - Math.min(...eye)));
+        const ys = [];
+        for (let i = 0; i < tris.length; i += 6) for (const j of [0, 2, 4]) {
+          const a = i + j, b = i + (j + 2) % 6;
+          if ((tris[a] > cut) === (tris[b] > cut)) continue;
+          const t = (cut - tris[a]) / (tris[b] - tris[a]);
+          ys.push(tris[a + 1] + t * (tris[b + 1] - tris[a + 1]));
+        }
+        return Math.max(...ys) - Math.min(...ys);
+      };
+      for (const side of [-1, 1]) {
+        for (const at of [0.2, 0.5, 0.83]) {
+          const ratio = height(after, side, at) / height(before, side, at);
+          if (at === 0.83) { expect(ratio).toBeGreaterThan(1.16); expect(ratio).toBeLessThan(1.25); }
+          else expect(Math.abs(ratio - 1)).toBeLessThan(0.02);
+        }
+      }
+    }, 30000);
+  }
 });
