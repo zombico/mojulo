@@ -246,7 +246,7 @@ export function corePoints(rel = RELATIONS) {
   const eyeY = n.y - R.radix;   // the cornea's apex (the eye point), hung off the nasion
   side('eu', euX, op.y + R.headLength * 0.42, 0.72);
   side('zy', zyX, 0.13, zEye - 0.06);                         // the arch's widest, ahead of the ear
-  side('malar', zyX * 0.78, eyeY - R.malarDepth, zEye - 0.09); // the cheekbone's front (the zygomatic prominence)
+  side('malar', zyX * 0.78, eyeY - R.malarDepth - (R.malarSetback || 0), zEye - 0.09); // the cheekbone's front (the zygomatic prominence)
   side('fz', exX + 0.01, eyeY - R.orbitRim, zG - 0.01);      // frontozygomatic: the brow's outer end
   side('condyle', zyX * 0.87, 0.045, zEye - 0.08);           // ahead of the ear canal, under the arch, inside the zygion
   side('go', goX, 0.07, zSto - (0.03 + R.gonionDrop));                        // the jaw's corner
@@ -559,11 +559,14 @@ export function coreVajras(P, rel = RELATIONS) {
     const inset = (p, r) => ({ x: p.x - sg * 0.7 * r, y: p.y - 0.7 * r, z: p.z });
     // (its medial end sinks into the cheek's front plane, low and in from the eminence: run up to the orbital rim it drew
     // a ring of shadow under the eye)
-    const s0 = { x: m.x - sg * CB.medial[0], y: P.sn.y - CB.depth - CB.medial[1], z: m.z - CB.medial[2] };
+    // Laws 68. Ease the front ridge back into the cheek, fading toward
+    // the nose. Leave the arch width and the orbit's landmarks alone.
+    const setback = R.malarSetback || 0;
+    const s0 = { x: m.x - sg * CB.medial[0], y: P.sn.y - CB.depth - CB.medial[1] - 0.4 * setback, z: m.z - CB.medial[2] };
     // (the eminence's depth is read from the subnasale, not off the malar point: the summed skin stands ~9 mm ahead of
     // that point, and a ridge hung off it lay buried)
     // (set back by `CB.soft` where the bones read softly, `boneEdge` under 1)
-    const s1 = { x: m.x + sg * CB.out, y: P.sn.y - CB.depth - CB.soft * (1 - R.boneEdge), z: m.z + CB.up };
+    const s1 = { x: m.x + sg * CB.out, y: P.sn.y - CB.depth - CB.soft * (1 - R.boneEdge) - setback, z: m.z + CB.up };
     const s2 = inX(at(P[`zy${s}`], { y: CB.back[0], z: CB.back[1] }), CB.back[2]);
     // (its own feature at its own radius, joined to the skin after the wave as the nose and the lips are: bone dressed
     // in the malar's 11 mm of tissue made a ridge of any size a round of 11 mm and more, and the turn stayed broad; and
@@ -720,8 +723,11 @@ export function coreVajras(P, rel = RELATIONS) {
     // lid's outer third, so the skin beside the eye stands at the canthus's depth and wraps the globe's side up to the
     // corner (with nothing there the skin fell back a centimetre behind the canthus and the globe's side showed bare).
     // Its beads stand outside the globe's limb and inside the face's outline, so the eye and the front's silhouette keep.
+    // Laws 67. Ease the fill at the outer canthus and the lower temple
+    // attachment. Keep the forehead end, cheek attachment and eye rig fixed.
+    const taper = R.outerOrbitTaper || 0;
     if (R.periorbital) {
-      const ex = P[`ex${s}`], sx = Math.sign(ex.x), k = R.periorbital, rim = (dx, y, z) => ({ x: ex.x + sx * dx, y: ex.y + y, z: ex.z + z });
+      const ex = P[`ex${s}`], sx = Math.sign(ex.x), k = R.periorbital * (1 - 0.24 * taper), rim = (dx, y, z) => ({ x: ex.x + sx * dx, y: ex.y + y, z: ex.z + z });
       soft(`periorbital${s}`, rim(0.012, -0.03, 0.03), rim(0.01, -0.022 + 0.004 * k, -0.008), rim(-0.012, -0.012, -0.055), [0.016, 0.02 * k, 0.02]);
     }
     // THE TEMPLE FILL (realistic laws 23 on her, the `temple` relation: 0 or absent, none; its share scales the beads'
@@ -731,7 +737,7 @@ export function coreVajras(P, rel = RELATIONS) {
     // turned back within 2 cm above them, and her far edge read as an L
     if (R.temple) {
       const T = R.frontalPlane ? TEMPLE_TAPER : TEMPLE_FILL, fz = P[`fz${s}`], sx = Math.sign(fz.x), o = (d) => ({ x: fz.x + sx * d[0], y: fz.y + d[1], z: fz.z + d[2] });
-      soft(`templeFill${s}`, o(T.a), o(T.c), o(T.b), T.r.map((r) => r * R.temple));
+      soft(`templeFill${s}`, o(T.a), o(T.c), o(T.b), T.r.map((r, i) => r * R.temple * (i === 0 ? 1 - 0.35 * taper : 1)));
     }
     // THE MEDIAL TENT (the `tent` relation: 0 or absent, none): the flesh TENTED from the nose's root across the inner
     // corner into the upper lid's inner third, as a low, flat root carries it (the East Asian face): the skin between the
@@ -1483,12 +1489,29 @@ export function relationalHead({ sex = 'male', relations = {}, layer = 'skin', t
     return { x: ch.x, y: ch.y, z: ch.z - 0.04, floor: chin.z,
       width: Math.max(0.07, go.x - ch.x + 0.04), depth: (ch.y - go.y) * 0.56 };
   })() : null;
+  // Laws 66. Span the side wall between the cheek pad and masseter.
+  // Follow the lower jaw but keep the arch fixed as the mouth opens.
+  const wall = rel.cheekTension ? (() => {
+    const follow = jawMarkers ? jawMarkers.at(0.65) : (p) => p;
+    const go = follow(Pt.goR), ch = follow(Pt.chR);
+    return { back: go.y, front: ch.y, inner: ch.x, floor: go.z, top: Pt.zyR.z };
+  })() : null;
   const skinField = (p, bare = false) => {
     if (!skin) {
       let d = Infinity;
       for (const b of bonds) if (b.group === 'bone') { const e = b.f(p); d = d === Infinity ? e : smin(d, e, BLEND.bone * sc); }
       for (const o of orbits) d = smax(d, -sdRoundCone(p, o.a, o.b, o.ra, o.rb), 0.02 * sc);
       return d;
+    }
+    // Laws 69. Advance the upper forehead in head units. Sample the
+    // underlying surface farther back, fading before the brow and crown.
+    // The outer third needs more travel where the temple turns away.
+    if (rel.foreheadLift && p.z > (Pt.g.z + 0.06) * sc && p.y > 0) {
+      const height = p.z / sc - Pt.g.z;
+      const arch = smoothstep(0.06, 0.24, height) * (1 - smoothstep(0.24, 0.41, height));
+      const outer = smoothstep(0.07, 0.21, Math.abs(p.x) / sc);
+      const shift = arch * (0.011 + 0.011 * outer) * smoothstep(0, 0.20, p.y / sc);
+      p = { x: p.x, y: p.y - sc * rel.foreheadLift * shift, z: p.z };
     }
     // THE SKIN WAVE: each bone vajra less the tissue at p, each soft mass as it is, summed as waves exp(−e/k)
     // (log-sum-exp about the nearest, so the sum never overflows)
@@ -1519,9 +1542,22 @@ export function relationalHead({ sex = 'male', relations = {}, layer = 'skin', t
         if (q < 1) k += kw * planes * f.gain * (1 - q) * (1 - q);
       }
     }
+    let tension = 0;
+    if (wall && p.z > wall.floor * sc && p.z < wall.top * sc) {
+      const x = Math.abs(p.x) / sc, y = p.y / sc, z = p.z / sc;
+      const u = (y - wall.back) / (wall.front - wall.back);
+      const v = (z - wall.floor) / (wall.top - wall.floor);
+      tension = rel.cheekTension * smoothstep(wall.inner, wall.inner + 0.095, x)
+        * smoothstep(0, 0.38, u) * (1 - smoothstep(0.55, 0.98, u))
+        * smoothstep(0, 0.38, v) * (1 - smoothstep(0.55, 1, v));
+      k += kw * 0.16 * tension;
+    }
     let sum = 0;
     for (const v of es) sum += DM.exp(-(v - lo) / k);
     let d = lo - k * DM.log(sum);
+    // Offset the extra volume of the wider blend, leaving support in
+    // the valleys where several soft masses meet.
+    if (tension) d += kw * 0.48 * tension;
     // Laws 46. Recess the lateral soft tissue below the arch. Fade out
     // before the front of the malar, the mouth and the hinge of the jaw.
     if (rel.cheekPlane) {
@@ -1532,7 +1568,7 @@ export function relationalHead({ sex = 'male', relations = {}, layer = 'skin', t
       const arch = 1 - smoothstep(Pt.zyR.z - 0.14, Pt.zyR.z, z);
       const jaw = smoothstep(Pt.goR.z - 0.075, Pt.goR.z + 0.038, z);
       const hollow = smoothstep(Pt.goR.z, Pt.zyR.z - 0.14, z);
-      d += sc * side * back * front * arch * jaw * (0.0035 + 0.008 * hollow);
+      d += sc * side * back * front * arch * jaw * (0.0035 + 0.008 * hollow) * (1 - 0.5 * tension);
     }
     if (bevel && p.z > bevel.floor * sc && p.z < (bevel.z + 0.115) * sc) {
       const x = (Math.abs(p.x) / sc - bevel.x) / bevel.width;

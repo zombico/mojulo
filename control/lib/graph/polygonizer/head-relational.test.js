@@ -291,3 +291,128 @@ describe('profile refinement', () => {
     for (const k of ['inc', 'chR', 'chL', 'pg', 'me']) expect(b[k]).toEqual(a[k]);
   });
 });
+
+describe('side cheek tension', () => {
+  for (const sex of ['male', 'female']) for (const cheeks of [0, 0.45]) {
+    it('softens the ' + sex + ' side wall at fullness ' + cheeks + ' while preserving the jaw', () => {
+      const build = cheekTension => relationalHead({ sex, ears: false,
+        relations: { cheeks, cheekPlane: true, cheekTension } });
+      const a = build(0), b = build(1), v = a.relational.V;
+      const { goR, chR, zyR } = a.points;
+      for (const key of ['goR', 'chR', 'pg', 'zyR', 'eyeR']) {
+        expect(b.bare(a.points[key])).toBe(a.bare(a.points[key]));
+      }
+      // Trace horizontal sections from the hinge toward the mouth. Compare
+      // changes of slope along the side, stopping before the lip turn.
+      const bend = [0, 0];
+      for (const h of [0.25, 0.4, 0.55, 0.7]) {
+        const z = goR.z + h * (zyR.z - goR.z);
+        const rows = [a, b].map((head, i) => {
+          const row = [];
+          for (let j = 0; j < 16; j++) {
+            const y = goR.y + (chR.y - goR.y) * j / 20;
+            let lo = 0.1, hi = 0.48;
+            for (let step = 0; step < 14; step++) {
+              const mid = (lo + hi) / 2;
+              if (head.bare({ x: mid * v, y, z }) < 0) lo = mid;
+              else hi = mid;
+            }
+            row.push(lo);
+            if (j >= 2) bend[i] += Math.abs(lo - 2 * row[j - 1] + row[j - 2]);
+          }
+          return row;
+        });
+        expect(Math.max(...rows[0].map((x, j) => Math.abs(x - rows[1][j])))).toBeLessThan(0.006);
+      }
+      expect(bend[1]).toBeLessThan(bend[0]);
+    });
+  }
+});
+
+describe('female outer orbit taper', () => {
+  for (const blink of [0, 1]) {
+    it('eases the outer corner while keeping the eye and upper forehead at blink ' + blink, () => {
+      const build = outerOrbitTaper => relationalHead({
+        sex: 'female', ears: false, actions: { blink },
+        relations: { temple: 1, frontalPlane: 1, periorbital: 1, outerOrbitTaper },
+      });
+      const a = build(0), b = build(1), v = a.relational.V;
+      for (const key of ['eyeR', 'eyeL', 'exR', 'exL', 'malarR', 'fzR']) {
+        expect(b.points[key]).toEqual(a.points[key]);
+      }
+      for (const side of [1, -1]) {
+        const ex = a.points[side > 0 ? 'exR' : 'exL'];
+        const p = { ...ex, x: ex.x + side * 0.03 * v };
+        const recession = (b.bare(p) - a.bare(p)) / v;
+        expect(recession).toBeGreaterThan(0);
+        expect(recession).toBeLessThan(0.008);
+        const forehead = { ...p, z: p.z + 0.21 * v };
+        expect(b.bare(forehead)).toBeCloseTo(a.bare(forehead), 6);
+      }
+    });
+  }
+});
+
+describe('female cheekbone projection', () => {
+  for (const [cheeks, setback] of [[0, 0.008], [0.45, 0.018]]) {
+    for (const smile of [0, 0.7]) {
+      it('eases the ridge at fullness ' + cheeks + ' and smile ' + smile, () => {
+        const build = malarSetback => relationalHead({
+          sex: 'female', ears: false, actions: { smile },
+          relations: { cheeks, malarSetback, outerOrbitTaper: 1, cheekTension: 1 },
+        });
+        const a = build(0), b = build(setback), v = a.relational.V;
+        for (const side of ['L', 'R']) {
+          for (const key of ['zy', 'eye', 'ex', 'go']) {
+            expect(b.points[key + side]).toEqual(a.points[key + side]);
+          }
+          const m = a.points['malar' + side], revised = b.points['malar' + side];
+          expect(revised.x).toBe(m.x);
+          expect(revised.z).toBe(m.z);
+          expect(m.y - revised.y).toBeCloseTo(setback * v, 6);
+          const surface = head => {
+            let lo = m.y - 0.15 * v, hi = m.y + 0.25 * v;
+            for (let i = 0; i < 16; i++) {
+              const y = (lo + hi) / 2;
+              if (head.field({ ...m, y }) < 0) lo = y;
+              else hi = y;
+            }
+            return lo;
+          };
+          const shift = (surface(a) - surface(b)) / v;
+          expect(shift).toBeGreaterThan(0);
+          expect(shift).toBeLessThan(setback);
+        }
+      });
+    }
+  }
+});
+
+describe('upper forehead support', () => {
+  for (const furrows of [0, 0.8]) {
+    it('advances the outer forehead more than the centre with furrows ' + furrows, () => {
+      const build = foreheadLift => relationalHead({ sex: 'female', ears: false,
+        relations: { foreheadLift, furrows, frontalPlane: 1, temple: 1, outerOrbitTaper: 1 } });
+      const a = build(0), b = build(1), mm = a.relational.V / 230;
+      const front = (h, x, height) => {
+        const z = a.points.g.z + height * mm;
+        let lo = 0, hi = 150;
+        for (let i = 0; i < 18; i++) {
+          const y = (lo + hi) / 2;
+          if (h.field({ x: x * mm, y: y * mm, z }) < 0) lo = y;
+          else hi = y;
+        }
+        return lo;
+      };
+      for (const x of [-45, 0, 45]) {
+        const shift = front(b, x, 55) - front(a, x, 55);
+        expect(shift).toBeGreaterThan(x === 0 ? 2 : 4);
+        expect(shift).toBeLessThan(x === 0 ? 3 : 6);
+        expect(front(b, x, 0)).toBe(front(a, x, 0));
+      }
+      for (const key of ['eyeL', 'eyeR', 'fzR', 'vertex', 'malarR']) {
+        expect(b.field(a.points[key])).toBe(a.field(a.points[key]));
+      }
+    });
+  }
+});
