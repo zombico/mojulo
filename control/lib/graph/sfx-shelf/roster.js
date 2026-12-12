@@ -21,8 +21,8 @@
  *   channel   the audio channel slot whose own code synthesizes it (SLOTS) unless the level gives that slot this row's
  *             voice (the thruster's `voice`, the jump charge's)
  *   slot      the audio channel slot it fills (SLOTS): where a level plays it
- *   recorded  true: the row is voiced by its recording (the sound library's, sfx-shelf/resolve.js), with no synthesized
- *             voice of its own (`voices` empty): its family stands in where it has one; with neither, it is silent
+ *   recorded  true: the row is voiced by its recording (the sound library's, sfx-shelf/resolve.js), with an optional synthesized
+ *             voice of its own in `voices`, otherwise a stand-in or family where available
  *   say       the sound's own words (optional): its onomatopoeia, the Japanese in kana with its romaji (`カチャ`,
  *             `kacha`), English where it has one (`clink`). Mouth foley's scores are these words, so the word that
  *             makes a sound also finds it (find.js). One word may score several sounds (ヒュン is the katana's swing
@@ -33,6 +33,7 @@
  */
 import { MAGIC_ROWS } from './magic-sounds.js';
 import { ANIMAL_ROWS } from './animal-voices.js';
+import { BOSS } from './sets/boss.js';
 import { BOSS_ROWS } from './boss-sounds.js';
 import { FLIGHT_ROWS } from './flight-sounds.js';
 
@@ -517,8 +518,8 @@ const ROWS = {
   ...Object.fromEntries(ANIMAL_ROWS.map((r) => [r.id, recorded(r.category, null, r.slot, r.label, r.aliases, { matter: r.matter, weight: r.weight })])),
   // ── a boss fight on the director and a metroidvania's held gates (sfx-shelf/boss-sounds.js): the wind-ups and strikes
   //    its patterns lack, a second form rising, a great body falling, a gate's moments; each `recorded`, heard as its
-  //    stand-in until the library records it ──
-  ...Object.fromEntries(BOSS_ROWS.map((r) => [r.id, recorded(r.category, r.family, r.slot, r.label, r.aliases, { matter: r.matter, ...(r.standIn ? { standIn: r.standIn } : {}) })])),
+  //    synthesized voice or stand-in until the library records it ──
+  ...Object.fromEntries(BOSS_ROWS.map((r) => [r.id, recorded(r.category, r.family, r.slot, r.label, r.aliases, { matter: r.matter, ...(BOSS.cues[r.id] ? { voices: { realistic: 'boss' } } : {}), ...(r.standIn ? { standIn: r.standIn } : {}) })])),
   // ── a flown level's kit by how it is flown (sfx-shelf/flight-sounds.js: the trainer, the arcade fighter, the cockpit):
   //    each `recorded`, heard as its stand-in until the library records it ──
   ...Object.fromEntries(FLIGHT_ROWS.map((r) => [r.id, recorded(r.category, r.family, r.slot, r.label, r.aliases, { matter: r.matter, ...(r.standIn ? { standIn: r.standIn } : {}) })])),

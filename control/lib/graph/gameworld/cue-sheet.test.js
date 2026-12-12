@@ -167,10 +167,32 @@ describe('a building\'s boss has its own piece, on its arena sealed', () => {
     const ids = cueSheet(W, { game: 5 }).requests.map((r) => r.id);
     expect(ids).toEqual(expect.arrayContaining(['fight:lv', 'boss:lv']));
     const S = levelScore(W, 'lv', { game: 5 });
+    expect(S.boss.score.cast).toMatchObject({ motion: 'cello-3', brass: 'french-horn-3' });
+    const directed = (music) => row(cueSheet({ ...W, music }, { game: 5 }), 'boss:lv').cue;
+    expect(directed({ cues: { 'boss:lv': false } })).toBeNull();
+    expect(directed({ cues: { 'boss:lv': 'night' } }).score.cast).toBeUndefined();
+    expect(directed({ direction: { cast: { motion: 'violin' } } }).score.cast).toEqual({ motion: 'violin' });
     const fights = P.level.goal.tasks.filter((t) => t.fight !== undefined);
     expect(S.bossVar).toBe(arenaSealVar('tasks', fights.findIndex((t) => P.fights[t.fight].kind === 'boss')));
     const audio = resolveWorldAudio(S, { ref: 'lv', mechanics: ['hp-pool'] });
     expect(audio.bossVar).toBe(S.bossVar);
     expect(() => resolveWorldAudio({ soundtrack: S.soundtrack, combat: S.combat, bossVar: 'x' }, { ref: 'lv' })).toThrow(/bossVar/);
   });
+});
+
+it('resolves a distinct boss orchestration for each Ebon opponent across seeds', async () => {
+  const { praetorScore } = await import('./praetor-audio.js');
+  const { PRAETOR_IDS } = await import('./praetors.js');
+  const casts = new Set();
+  for (const id of PRAETOR_IDS) {
+    const G = { feel: 'ebon-spirits', levels: { lv: { goal: { tasks: [{ fight: 'room' }] } } }, fights: { room: { kind: 'boss', waves: [{ [id]: 1 }] } } };
+    const { cast } = praetorScore(G, 'lv');
+    for (const seed of [1, 19, 757]) {
+      const { soundtrack } = resolveWorldAudio({ soundtrack: { score: { mood: 'boss', game: 5, seed, cast } } });
+      expect(soundtrack.parts.length).toBeGreaterThan(0);
+    }
+    casts.add(JSON.stringify(cast));
+    expect(praetorScore({ ...G, feel: 'other' }, 'lv')).toBeNull();
+  }
+  expect(casts.size).toBe(PRAETOR_IDS.length);
 });

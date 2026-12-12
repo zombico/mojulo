@@ -33,6 +33,7 @@
  *
  * Pure: the world in, the sheet out. A game with no `music` is asked nothing by a run: its levels are what they were.
  */
+import { praetorScore } from './praetor-audio.js';
 import { readGameworld } from './world.js';
 import { TASKS_GAUNTLET } from './tasks.js';
 import { arenaSealVar } from '../game/wave-gauntlet.js';
@@ -170,6 +171,8 @@ export function cueSheet(world, { game = null } = {}) {
     }
     // a fight, a boss: the orchestra's battle and boss, an electronic game's rave and peak
     const mood = D.style === 'club' ? (R.role === 'boss' ? 'peak' : 'rave') : R.role === 'boss' ? 'boss' : 'battle';
+    const solo = mood === 'boss' && !D.cast ? praetorScore(G, R.level) : null;
+    if (solo) return { ...base, mood, style: D.style, source: 'suggested', why: `${solo.id} calls on ${solo.cast.brass} over ${solo.cast.motion}`, cue: cueOf(R, mood, D.style, solo) };
     return { ...base, mood, style: D.style, source: 'suggested', why: R.role === 'boss' ? 'the boss: darker and faster' : 'a fight: coming in with the tension', cue: cueOf(R, mood, D.style) };
   });
   const asked = new Set(rows.map((r) => r.id));
