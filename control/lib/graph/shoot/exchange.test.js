@@ -75,7 +75,8 @@ it('stages the decision during the last step and takes the card at the landing',
 });
 it('keeps the two props on separate hands and frames the small card more tightly', () => {
   const card = lab.infiltration.things.find((t) => t.id === spec.prop);
-  expect(card.size).toEqual([0.086, 0.054, 0.002]);
+  expect(card.detail).toBe('access-pass');
+  expect(card.size).toEqual([0.086, 0.054, 0.006]);
   expect(card.size[0]).toBe(spec.propWidth);
   const pins = live.beats.flatMap((b) => b.do ?? []).map((op) => op.pin).filter((p) => p?.target === 'krait');
   expect(pins).toEqual([
@@ -84,6 +85,7 @@ it('keeps the two props on separate hands and frames the small card more tightly
   ]);
   const reveal = (width) => planExchange({ ...spec, propWidth: width }).beats.find((b) => b.shot?.frame === 'close' && b.shot.on[0] === spec.prop);
   expect(reveal(spec.propWidth).shot.far).toBeLessThan(reveal(undefined).shot.far);
+  expect(reveal(0.04).shot.far).toBe(0.5);
   expect(() => reveal(-1)).toThrow(/propWidth/);
 });
 const E = composeLive();

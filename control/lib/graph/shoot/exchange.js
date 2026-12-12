@@ -180,7 +180,7 @@ export function planExchange(spec, worldSeed = 0) {
   );
   wait(1.82);
   mark('reveal');
-  shot('close', [prop], { lookH: 0, far: r(1.1 * scale), yaw: r(face + 180) });
+  shot('close', [prop], { lookH: 0, far: Math.max(0.5, r(1.1 * scale)), ...(scale < 0.75 ? { fov: 18 } : {}), yaw: r(face + 180) });
   wait(0.74);
   shot('close', [taker], { side: 1, far: 1, lookH: 1.5, move: 'push' });
   wait(0.85);

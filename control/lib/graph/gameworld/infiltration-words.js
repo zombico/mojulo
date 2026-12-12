@@ -197,7 +197,7 @@ export function readInfiltration(v, at = 'infiltration') {
     if (!(Array.isArray(b.size) && b.size.length === 3 && b.size.every((s) => Number.isFinite(s) && s > 0 && s <= 20))) fail(`${w}.size is [w, d, h] metres, each above 0 and at most 20 (a card, a door's leaf, a lift's platform)`);
     if (!HEX.test(b.colour ?? '')) fail(`${w}.colour is #rrggbb`);
     if (b.z !== undefined && !(Number.isFinite(b.z) && b.z >= -40 && b.z <= 40)) fail(`${w}.z is metres over the floor (under it: below), -40 to 40`);
-    if (b.detail !== undefined && !['helmet','keycard','sidearm'].includes(b.detail)) fail(w + '.detail is helmet, keycard or sidearm');
+    if (b.detail !== undefined && !['helmet','keycard','access-pass','sidearm'].includes(b.detail)) fail(w + '.detail is helmet, keycard, access-pass or sidearm');
     return { id: named(b.id, w), at: place(b.at, `${w}.at`), size: b.size.slice(), colour: b.colour, ...(b.detail ? { detail: b.detail } : {}), z: r2(b.z ?? 0), ...(b.hidden ? { hidden: true } : {}) };
   });
   // MACHINES: a shelf's figure, still, a scene moves (a walker raised on its platform, a submarine dived): a mecha frame

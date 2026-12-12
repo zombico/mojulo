@@ -2310,7 +2310,8 @@ ${entities.some(e => e.body?.propDetail) ? `  if (b.propDetail) {
       strip(.85,.24,.76,0,0,-.22,0x151d28);
       strip(.92,.94,.055,0,.31,.41,0x9daaba);
       strip(1.03,.22,.12,0,.12,.26,0x738093);
-    } else if (b.propDetail === 'keycard') {
+    } else if (b.propDetail === 'keycard' || b.propDetail === 'access-pass') {
+      const access = b.propDetail === 'access-pass';
       // A brushed foil reflection in card space, also visible in rooms without an environment map.
       // The reflected bands sweep across both faces with camera motion, independent of game time.
       const gold = mesh.material.color.clone();
@@ -2337,6 +2338,23 @@ ${entities.some(e => e.body?.propDetail) ? `  if (b.propDetail) {
           '  #include <logdepthbuf_fragment>',
           '  vec2 p=st-.5;',
           '  vec2 q=abs(p)*vec2(1.59,1.);',
+          ...(access ? [
+            '  float edge=min(min(.795-q.x,.5-q.y),1.13-q.x-q.y);',
+            '  if(edge<0.)discard;',
+            '  vec2 d=vec2((p.x+.10)*1.59,p.y);',
+            '  float ring=max(abs(d.y),dot(abs(d),vec2(.866,.5)));',
+            '  vec3 cyan=vec3(.07,.92,1.);',
+            '  vec3 c=vec3(.012,.033,.062)+.055*exp(-6.*ring);',
+            '  if(edge<.046)c=gold;',
+            '  if(edge<.014)c=vec3(1.,.93,.71);',
+            '  if(abs(ring-.265)<.028||ring<.09)c=cyan;',
+            '  if(abs(ring-.19)<.015)c=gold;',
+            '  if(p.x>.255 && p.x<.455 && q.y<.325 && fract((p.y+.32)*8.)<.68)c=gold;',
+            '  if(p.x<-.32 && q.y<.28 && fract((p.y+.32)*6.)<.27)c=cyan;',
+            '  if(q.x<.33 && abs(q.y-.392)<.02)c=vec3(.37,.62,.77);',
+            '  float flash=pow(.5+.5*cos(8.*(p.x+.31*p.y+.63*eye.x+.55*eye.y)),22.);',
+            '  c+=vec3(1.,.96,.83)*flash*(.16+.86*c.r);',
+          ] : [
           '  float rim=length(max(q-vec2(.73,.435),0.));',
           '  if(rim>.065) discard;',
           '  float band=p.x+.38*p.y+.70*eye.x+.52*eye.y;',
@@ -2347,6 +2365,7 @@ ${entities.some(e => e.body?.propDetail) ? `  if (b.propDetail) {
           '  if(abs(p.x-.17)<.18 && abs(p.y+.16)<.03)c=vec3(.07,.036,.006);',
           '  c+=vec3(1.,.96,.8)*(1.45*shine+.36*pow(.5+.5*cos(9.*band),3.));',
           '  if(rim>.043)c=vec3(1.,.94,.64);',
+          ]),
           '  gl_FragColor=vec4(c,1.);',
           '  #include <colorspace_fragment>',
           '}'
@@ -3262,11 +3281,11 @@ ${fires ? `  // (a hold is a clip played once and held: firing, it comes up over
   if (e.glide && e.glide.pace && mode === 'jog' && fig.clips.Jog_Fwd_Loop) mode = 'Jog_Fwd_Loop';
   // The scene clock can advance a frame after a timed glide lands. Bridge that gap on the
   // planted key instead of mixing from idle when the next performance starts.
-  if (e.glide || !e.held) rig.plant = null;
-  else if (rig.plant && (rig.plant.left -= dt || 0) <= 0) rig.plant = null;
-  const action = e.glide ? e.glide.clip : rig.plant && rig.plant.clip;
+  if (e.glide || !e.held) rig.exchangePlant = null;
+  else if (rig.exchangePlant && (rig.exchangePlant.left -= dt || 0) <= 0) rig.exchangePlant = null;
+  const action = e.glide ? e.glide.clip : rig.exchangePlant && rig.exchangePlant.clip;
   if (action && e.glide && ['gather', 'reach', 'rush', 'brace', 'snatch'].includes(action))
-    rig.plant = { clip: action, left: 0.14 };
+    rig.exchangePlant = { clip: action, left: 0.14 };
   const take = action && (action === 'rollForward' ? action : 'exchange_' + action);
   const performed = take && fig.clips[take];
   // A pose sequence normally loops back to its first key. Stop before that return.
@@ -6829,9 +6848,9 @@ ${glide ? `  // Read the posed bone after both bodies sync. Keep the camera's wo
     if (e.body?.propDetail === 'sidearm') p.lerp(new THREE.Vector3().fromArray(bone.head), .36);
     rig.boneMeshes[i].localToWorld(p);
     const actor = __world.byId[e.pin.target];
-    const card = e.body?.propDetail === 'keycard';
+    const card = e.body?.propDetail === 'keycard' || e.body?.propDetail === 'access-pass';
     if (card) {
-      // Show the free edge beyond the fingertips, including on the smaller credit-card model.
+      // Show the free edge beyond the fingertips, even on a compact pass.
       const lip = Math.min(.048, e.body.size[0] * .55);
       p.x += lip * Math.cos(actor.transform.heading);
       p.y += lip * Math.sin(actor.transform.heading);
@@ -6850,8 +6869,38 @@ ${glide ? `  // Read the posed bone after both bodies sync. Keep the camera's wo
       p.lerp(prop.userData.restPoint, 1 - tilt);
     }
     prop.position.copy(p);
-    const carried = e.body?.propDetail === 'sidearm';
-    prop.rotation.set(carried ? -.24 : head ? 0 : tilt * Math.PI/2,0,tilt * (actor.transform.heading - (card ? 1.15 : 0)) - (carried ? Math.PI/2 : 0), 'ZXY');
+    if (e.body?.propDetail === 'sidearm') {
+      // Carry the stage prop in the animated hand frame, including the wrist swing and roll.
+      rig.boneMeshes[i].getWorldQuaternion(prop.quaternion);
+      prop.rotateX(-1.69);
+      // Curl the posed digits with the hand. Cache the rest-space bends, never accumulate
+      // them on the previous frame. Simpler casts without finger bones keep their hand pose.
+      const palm = rig.boneMeshes[i];
+      if (!palm.userData.carryBends) {
+        const bends = [], side = bone.id.slice(-1);
+        for (const digit of ['index','middle','ring','little']) {
+          const chain = new THREE.Matrix4();
+          for (let n=1; n<=3; n++) {
+            const j = rig.fig.bones.findIndex(b => b.id === digit+n+side);
+            if (j < 0 || !rig.boneMeshes[j]) break;
+            const [x,y,z] = rig.fig.bones[j].head;
+            const angle = [0,.86,1.05,.58][n] * (side === 'R' ? 1 : -1);
+            chain.multiply(new THREE.Matrix4().makeTranslation(x,y,z))
+              .multiply(new THREE.Matrix4().makeRotationY(angle))
+              .multiply(new THREE.Matrix4().makeTranslation(-x,-y,-z));
+            bends.push([j,chain.clone()]);
+          }
+        }
+        palm.userData.carryBends = bends;
+      }
+      for (const [j,bend] of palm.userData.carryBends) {
+        const digit = rig.boneMeshes[j];
+        digit.matrix.multiplyMatrices(palm.matrix, bend);
+        digit.matrixWorldNeedsUpdate = true;
+      }
+    } else {
+      prop.rotation.set(head ? 0 : tilt * Math.PI/2, 0, tilt * (actor.transform.heading - (card ? 1.15 : 0)), 'ZXY');
+    }
     e.transform.pos = p.toArray();
   }
 ` : ''}  if (__ctrlOwnsCamera${xr ? ' && !__xrCtl' : ''}) __driveCamera(dt);${seats && seats.frame === 'split' ? '\n  __splitDrive(dt);   // (a view a seat: its camera)' : ''}${xr ? '   // (in the headset the head is the camera)' : ''}${figPose ? `

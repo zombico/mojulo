@@ -2355,12 +2355,12 @@
             "size": [
               0.086,
               0.054,
-              0.002
+              0.006
             ],
             "colour": "#ffd54a",
             "z": 0.02,
             "hidden": true,
-            "detail": "keycard"
+            "detail": "access-pass"
           },
           {
             "id": "lift-leaf-a",
