@@ -213,3 +213,15 @@ For an anime hero with `look: 'lead'`, choose one of these optional hair words. 
 Use `hair: ['flare-crown', { shapes: { scale: 0.85 } }]` for a smaller version. Set the main direction and reach first. Keep roots, piece order and counts stable between grades. The play mesh samples each path less densely. A layer's variation is a fixed function of its row and index, so changing the count can change neighbouring locks. Set `vary: 0` for an even row.
 
 For custom additions use `fineLocks: true` with `shapes: { replace: [], ... }`. The empty list retains fitted locks and their lighting. A replacement list still transfers the named regions to the shape builder. Choose one modifier at a time for a predictable silhouette. An explicit hair family continues to override the look's cut.
+
+### Signature silhouettes
+
+New style records store a `signature` on each matching lead, heroine, rival and stoic cut. The fitted fringe, temple guides and hair lighting remain active. These accents use the same shape recipes as the optional hair words.
+
+| Style | Outline | Accent pieces | Extra play triangles |
+| --- | --- | ---: | ---: |
+| `z-fighter` | Rising fan of broad spikes, gathered high on the heroine and leaning back on the stoic | 6 carrots and 3 peppers | 432 |
+| `shonen-high` | Uneven lateral sweep, reversed for the rival | 6 peppers and 2 bananas | 384 |
+| `modern-anime` | Rolled crown, curved temple locks and a shorter central hem | 2 bananas and 11 peels | 624 |
+
+For example, use `{ head: 'anime', animeStyle: 'shonen-high', look: 'rival' }` for the reversed sweep. Set `hair: { shapes: false }` for the fitted base alone. An authored shapes recipe or a named vegetable modifier replaces the signature. An explicit family such as `hair: 'bob'` bypasses the style cut. Earlier records without a signature keep their saved geometry until the style is reapplied.

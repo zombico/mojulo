@@ -16,6 +16,30 @@ function character(cast, animeStyle = 'modern-anime', look = null) {
 }
 
 describe('modern-anime', () => {
+  for (const [style, families] of [
+    ['z-fighter', ['carrots', 'peppers']],
+    ['shonen-high', ['bananas', 'peppers']],
+    ['modern-anime', ['bananas', 'peels', 'layers']],
+  ]) it(style + ' stamps a repeatable silhouette and respects authored hair', () => {
+    for (const [cast, look] of [['male', 'lead'], ['female', 'heroine'], ['female', 'rival'], ['male', 'stoic']]) {
+      const hero = character(cast, style, look);
+      const hair = override => animeHeroEffective({ ...hero, hair: override }).hair;
+      const first = hair();
+      expect(validateAnimeHair(first)).toEqual([]);
+      expect(first.shapes).toEqual(resolveAnimeStyle(style).cuts[look].signature);
+      for (const key of families) expect(first.shapes[key].length).toBeGreaterThan(0);
+      expect(hair({ shapes: false }).shapes).toBe(false);
+      expect(hair('bob').shapes).toBeUndefined();
+      expect(hair('comma-wave').shapes.carrots).toBeUndefined();
+      expect(hair('comma-wave').shapes.peels).toBeUndefined();
+      expect(hair('comma-wave').shapes.peppers).toBeUndefined();
+      expect(hair('none')).toBe('none');
+      delete hero.animeStyleResolved.cuts[look].signature;
+      expect(hair().shapes).toBeUndefined();
+      expect(hair().locks).toEqual(first.locks);
+    }
+  });
+
   for (const [hair, family, count] of [
     ['flare-crown', 'Carrot', 6], ['razor-sweep', 'Pepper', 7],
     ['comma-wave', 'Banana', 4], ['ribbon-fall', 'Peel', 9],

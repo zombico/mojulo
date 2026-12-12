@@ -206,8 +206,14 @@ export function composeAnime(hero, defaultStyle, { hairBase = null } = {}) {
   const base = hairBase && own !== 'none' ? [hairBase.form, ...(named ? [] : [hairBase.cut])] : [];
   // An explicit family, including a named hair override, replaces the
   // cut. Individual controls and hand-edited guides still compose over it.
-  if (hairBase && cut && L.hair?.style === cut.family && own !== 'none' &&
-      !resolveAnimeHair(own).style && !L.hair.shapes) base.push(cut.layer);
+  if (hairBase && cut && L.hair?.style === cut.family && own !== 'none' && !L.hair.shapes) {
+    const override = resolveAnimeHair(own);
+    if (!override.style) {
+      base.push(cut.layer);
+      // A supplied shape recipe, including shapes:false, owns the silhouette.
+      if (cut.signature && override.shapes === undefined) base.push({ shapes: cut.signature });
+    }
+  }
   const hair = own === 'none' ? 'none' : resolveAnimeHair([...base, ...layers]);
   if (hair !== 'none' && hair.style === null) hair.style = defaultStyle;
   const hairWords = own === 'none' ? null : resolveAnimeHair([...base, ...(Array.isArray(L?.hair) ? L.hair : [L?.hair])].filter((x) => x !== undefined && x !== null)), hairCut = hairBase && own !== 'none' && !named ? hairBase.cut : null;
