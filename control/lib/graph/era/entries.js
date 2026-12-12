@@ -94,6 +94,14 @@ const KIT_STARTERS = {
   'guard-hall': { rooms: [{ id: 'entry', x: 3, y: 0, w: 4, d: 6, h: 3.5 },
     { id: 'watch', x: 0, y: 6, w: 10, d: 17, h: 3.8 }, { id: 'post', x: 3, y: 23, w: 4, d: 5, h: 3.5 }],
     links: [{ from: 'entry', to: 'watch' }, { from: 'watch', to: 'post' }] },
+  'ribbed-reliquary': { rooms: [{ id: 'passage', x: 3, y: 0, w: 4, d: 5, h: 4.1 },
+    { id: 'reliquary', x: 0, y: 5, w: 10, d: 13, h: 5.15 }], links: [{ from: 'passage', to: 'reliquary' }] },
+  'timber-mine': { rooms: [{ id: 'adit', x: 2, y: 0, w: 4, d: 5, h: 3.55 },
+    { id: 'cut', x: 0, y: 5, w: 8, d: 22, h: 4.5 }, { id: 'heading', x: 2, y: 27, w: 4, d: 5, h: 3.55 }],
+    links: [{ from: 'adit', to: 'cut' }, { from: 'cut', to: 'heading' }] },
+  'octagonal-well': { rooms: [{ id: 'approach', x: 4, y: 0, w: 4, d: 6, h: 3.75 },
+    { id: 'wellhouse', x: 0, y: 6, w: 12, d: 12, h: 6.2 }, { id: 'return', x: 4, y: 18, w: 4, d: 5, h: 3.75 }],
+    links: [{ from: 'approach', to: 'wellhouse' }, { from: 'wellhouse', to: 'return' }] },
   'gothic-nave': { rooms: [{ id: 'nave', x: 0, y: 0, w: 12, d: 24, h: 13 }] },
   'island-plaza': { rooms: [{ id: 'plaza', x: 0, y: 0, w: 26, d: 22, h: 12, open: ['-y', '+x'] }] },
   'research-lab': { rooms: [{ id: 'lab', x: 0, y: 0, w: 16, d: 24, h: 9 }] },
@@ -103,7 +111,13 @@ const KIT_STARTERS = {
 
 // Starter composition, separate from the geometry kits so stored manifests
 // and custom room templates retain their previous lighting and dressing.
+const chamberView = (cameraPosition, lookAt, horizontalFov) => ({
+  name: 'Chamber study', worldFraming: { cameraPosition, lookAt, horizontalFov },
+});
 const DUNGEON_STARTER_PLOTS = {
+  'ribbed-reliquary': { shade: 0.49, camera: chamberView([5,6.35,1.68],[5,17.65,3.63],61), plot: { reliquary: { conceptRoom: true, fill: 1.05 } } },
+  'timber-mine': { shade: 0.40, camera: chamberView([3.06,6.15,1.67],[4.1,24,2.02],55), plot: { cut: { conceptRoom: true, fill: 1.20, lead: 0.92 } } },
+  'octagonal-well': { shade: 0.48, camera: chamberView([6,6.4,1.70],[6,13.6,3.05],76), plot: { wellhouse: { conceptRoom: true, oculus: { r: 0.74, strength: 0.63, color: '#cbdcff' } } } },
   'barrel-cistern': { shade: 0.46, plot: { reservoir: { fill: 0.77, lead: 1.12, roomBays: { profile: 'barrel-cistern' } } } },
   'guard-hall': { shade: 0.48, plot: { watch: { fill: 0.9, lead: 1.55, roomBays: { profile: 'guard-hall' } } } },
   'gothic-ashlar': { shade: 0.24, plot: { hall: { fill: 0.77 }, sepulchre: { fill: 0.55,
@@ -127,6 +141,9 @@ const KIT_WORDS = {
   'arcane-vault': ['wizard vault', 'arcane library', "mage's archive"],
   'barrel-cistern': ['vaulted reservoir', 'stone waterworks', 'underground cistern'],
   'guard-hall': ['fortress checkpoint', 'medieval guardroom', 'timber watch hall'],
+  'ribbed-reliquary': ['pointed chapel', 'stone reliquary', 'ribbed burial chamber'],
+  'timber-mine': ['rock-cut mine', 'timber mine gallery', 'shored mining tunnel'],
+  'octagonal-well': ['octagonal well chamber', 'underground wellhouse', 'vaulted well'],
   'gothic-nave': ['cathedral', 'church nave', 'stained glass hall'],
   'island-plaza': ['sunny town square', 'mediterranean plaza', 'fountain square'],
   'research-lab': ['sci-fi lab', 'research base', 'industrial facility interior'],
@@ -175,6 +192,7 @@ function kitOptions(kit) {
   if (S.fire) out.push(`"fire": true (braziers by the portal light the room)`);
   if (kit.shell === 'plaza' || kit.shell === 'lab') out.push(`"water": true`);
   if (generatedSpecOf(`${kit.tiles?.wall?.family}-a`)?.cfg.cut === 'render') out.push(`"coat": false (the wall bare: no render over it)`);
+  if (['ribbed-reliquary', 'timber-mine', 'octagonal-well'].includes(kitIdOf(kit))) out.push('"conceptRoom": true in the chamber plot (copy the starter for its measured envelope)');
   if (kit.roomBayProfiles) out.push(`"plot": { "<room>": { "roomBays": { "profile": "${kit.roomBayProfiles[0]}" } } }`);
   if (kit.dress?.niches?.rhythm) out.push(`"rhythm": "same" (every bay alike, on purpose)`);
   if (isRooms(kit)) out.push(`"condition": ${Object.keys(CONDITIONS).join(' | ')} (or a word for one: its weathering and debris together)`, `"weathering": 0–1 or { amount, damp, water, fire, time } (its surfaces, apart from its debris)`);
@@ -188,6 +206,9 @@ function kitOptions(kit) {
 function kitSummary(kitId, kit) {
   const S = styleOf(kit);
   if (S?.principles?.length) return S.principles[0];
+  if (kitId === 'ribbed-reliquary') return 'A low candlelit reliquary under pointed ribs, with a deeper and taller central bay.';
+  if (kitId === 'timber-mine') return 'A rock-cut heading with braced timber shoring, offset rails and an unobstructed walk.';
+  if (kitId === 'octagonal-well') return 'An octagonal interior vault with clipped walls, a stone well and an overhead shaft of light.';
   if (kitId === 'barrel-cistern') return 'An enclosed reservoir: barrel vault on heavy piers, with blind arched pockets and a common tide mark.';
   if (kitId === 'guard-hall') return 'A low watch hall: timber beams over shallow lintelled bays, a blind stores grille and one lit checkpoint.';
   return `Grid rooms in dressed stone: plinth, cornice and pilasters on every wall, ribs across the ceiling, a torch on every other pilaster.`;

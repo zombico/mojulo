@@ -168,3 +168,26 @@ mark is historical staining; it is not water. Existing doorways are the only
 passages. This is interior dressing; shell, route, and collision do not change.
 Enclosed, non-stacked rooms only; don't mix with a pit, great window, oculus or
 another wall dressing on that room. The existing Ashlar starter is unchanged.
+
+### Concept-driven chamber starters
+
+Three new starter cards are available: `stage/ribbed-reliquary`,
+`stage/timber-mine`, and `stage/octagonal-well`. They build real mesh
+geometry rather than applying the concept art to the shell.
+
+- The **Reliquary** reuses the burial arch curve for two shallow side niches,
+  the larger center niche, and a continuous pointed vault. The casket and
+  stone apron are solid; the visible candle cluster is its own light source.
+- The **Mine** layers deterministic rock faces over the native shell and
+  fits braced timber portals through its long axis. The rail bed is offset;
+  the ties and rails are low floor details, not a scripted rail system.
+- The **Well** clips the square planning envelope to eight wall faces,
+  inserts four blind niches, and replaces the flat lid with an eight-part hip
+  vault. Its radius-0.74 m light aperture uses the stage oculus. The well is a
+  raised basin with a static inset water surface; it does not cut the floor.
+  The center is solid and there is usable floor on both sides.
+
+Copy the starter to get measured room proportions. Only the rooms whose
+`plot.<room>.conceptRoom` is true receive the custom build. The builders
+accept only enclosed single-storey compatible rooms with centered end doors.
+Former starters, including the approved Ashlar wall, are not changed.

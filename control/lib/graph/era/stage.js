@@ -49,6 +49,10 @@ import { GOTHIC_NAVE } from './style/gothic-nave.js';
 import { naveDress } from './nave.js';
 import { cryptDress, tombSite } from './crypt.js';
 import { BACKDROP_KITS, readDungeonWall } from './dungeon-backdrop.js';
+import { burialArch } from './burial-wall.js';
+import { buildConceptReliquary } from './concept-reliquary.js';
+import { buildConceptMine } from './concept-mine.js';
+import { buildConceptWell } from './concept-well.js';
 import { lineRoomBays, readRoomBays } from './room-bays.js';
 import { dungeonDress } from './dungeon.js';
 import { DEEP_FORGE, FUNGAL_GROTTO, DROWNED_SHRINE, ARCANE_VAULT } from './style/dungeon-kits.js';
@@ -507,6 +511,53 @@ STAGE_KITS['guard-hall'] = Object.freeze({
   },
   motif: undefined, dress: undefined,
 });
+// Prototype studies: closed chambers with a native structural composition
+// authored by their starter recipes. Off for other rooms in the same kit.
+const cisternKit = STAGE_KITS['barrel-cistern'], watchKit = STAGE_KITS['guard-hall'];
+const conceptBuilders = Object.freeze({
+  'ribbed-reliquary': buildConceptReliquary,
+  'timber-mine': buildConceptMine,
+  'octagonal-well': buildConceptWell,
+});
+STAGE_KITS['ribbed-reliquary'] = Object.freeze({
+  ...cisternKit, roomBayProfiles: undefined, bay: 4.1,
+  wall: 0.5, door: { width: 2.45, height: 3.1, out: 0.24, frame: 0.25 },
+  arch: { door: { seg: 14 }, vault: { rise: 0.37, maxRise: 3.05, seg: 20, profile: 'burial' } },
+  plinth: { h: 0.38, out: 0.17 }, cornice: { h: 0.19, out: 0.27 }, rib: { w: 0.43, drop: 0.23 },
+  pilaster: { w: 0.65, out: 0.38, bands: { base: { h: 0.21, out: 0.08 }, cap: { h: 0.24, out: 0.1 } } },
+  torch: { ...cisternKit.torch, every: 2, intensity: 1.18, radius: 6.0, color: '#ffd8a2' },
+  tiles: { ...cisternKit.tiles,
+    wall: bayMasonry([138, 137, 132], [91, 89, 84], 2.4, { rows: 6, cols: 2, seed: 690 }),
+    trim: bayMasonry([157, 153, 144], [103, 99, 91], 2.0, { cut: 'shaft', seed: 691 }),
+    ceiling: bayMasonry([135, 131, 125], [91, 89, 82], 2.4, { rows: 5, cols: 2, seed: 692 }),
+  },
+});
+STAGE_KITS['timber-mine'] = Object.freeze({
+  ...watchKit, roomBayProfiles: undefined, bay: 3.65,
+  plinth: { h: 0.07, out: 0.07 }, cornice: { h: 0.10, out: 0.05 },
+  pilaster: { w: 0.22, out: 0.15 }, rib: { w: 0.22, drop: 0.18 },
+  torch: { ...watchKit.torch, z: 2.07, intensity: 1.35, radius: 7.3, color: '#ffba70' },
+  rubble: { ...watchKit.rubble, perMetre: 0.18, size: [0.1,0.30] },
+  tint: { ...watchKit.tint, wall: [0.90, 0.81, 0.72], ceiling: [0.82,0.72,0.64], trim:[0.95,0.88,0.81] },
+  tiles: { ...watchKit.tiles,
+    wall: { family: ROCK('cave', [126,104,82], 693, 37, { bands: 3, bandAmp: 6 }), scale: 2.5 },
+    ceiling: { family: ROCK('cave', [111,93,77], 694, 36, { bands: 2, bandAmp: 5 }), scale: 2.6 },
+    floor: { family: ROCK('granite', [112,95,81], 695, 27), scale: 2.0 },
+  },
+});
+STAGE_KITS['octagonal-well'] = Object.freeze({
+  ...watchKit, roomBayProfiles: undefined, bay: 4.3,
+  plinth: { h: 0.16, out: 0.09 }, cornice: { h: 0.18, out: 0.15 },
+  pilaster: { w: 0.29, out: 0.18 },
+  door: { width: 2.3, height: 3.05, frame: 0.26, out: 0.12 },
+  torch: { ...watchKit.torch, z: 2.15, intensity: 1.5, radius: 7.6, color: '#ffc17b' },
+  tint: { ...watchKit.tint, wall: [0.91,0.88,0.83], trim: [0.91,0.88,0.82], ceiling: [0.90,0.86,0.80] },
+  tiles: { ...watchKit.tiles,
+    wall: bayMasonry([144,131,111], [96,84,68], 2.4, { rows: 5, cols: 2, seed: 696 }),
+    trim: bayMasonry([161,148,125], [102,90,73], 1.75, { cut: 'shaft', seed: 697 }),
+    ceiling: bayMasonry([130,121,105], [92,81,68], 2.2, { rows: 4, cols: 2, seed: 698 }),
+  },
+});
 // The TRAIL-VALLEY kit: no architecture — a trail, a cliff and trees built to a style card (nature.js).
 STAGE_KITS['trail-valley'] = Object.freeze({ shell: 'nature', style: 'nature-trail' });
 // The JUNGLE-TRAIL kit: the late sixth-gen jungle — grown giants, leaf cards, a canopy the light comes through (jungle.js).
@@ -827,6 +878,24 @@ export function planStage(m = {}) {
     galleries.push({ hall: r.id, from: f.id, side: s, z, at: line, lo: op.lo, hi: op.hi, top, deck: span(Lw.landU, Lw.endU), near: span(Lw.startU, Lw.landU), foot: pc(0),
       ...(Lw.second ? { front: span(Lw.gapA, Lw.gapB), reach: r5(Lw.o1 + Lw.sLen) } : {}), depth: [r5(Lw.o0), r5(Lw.o1)], slope: r5(z / Lw.sLen) });
   }
+  for (const [id, q] of Object.entries(plotRooms ?? {})) if (q.conceptRoom) {
+    const r = byId.get(id), w = r && r.x1-r.x0, d = r && r.y1-r.y0;
+    const label = `stage: plot.${id}.conceptRoom`;
+    if (!r || !Object.hasOwn(conceptBuilders, kitId) || storeyed || m._storey || r.open.length ||
+        q.roomBays || q.walls || q.window || q.dungeonWall || q.pit || q.cold ||
+        r.openings['-x'].length || r.openings['+x'].length)
+      throw new Error(`${label} needs an enclosed single-storey concept kit with no doors on its long sides or other wall dressing`);
+    const center = (r.x0 + r.x1)/2;
+    const mounts = [...r.openings['-y'], ...r.openings['+y']];
+    if (mounts.some(o=>Math.abs((o.lo+o.hi)/2-center)>0.5 || o.hi-o.lo>3.2 || o.sill))
+      throw new Error(`${label} needs narrow, centered end doorways`);
+    if (kitId === 'ribbed-reliquary' && (r.h < 4.4 || w < 8 || d < w || r.openings['+y'].length || q.oculus))
+      throw new Error(`${label}: reliquary needs a closed north focal wall, at least 8 m wide and 4.4 m high`);
+    if (kitId === 'timber-mine' && (w < 6 || w > 10 || d < 13 || r.h < 4 || q.oculus))
+      throw new Error(`${label}: mine needs a 6–10 m wide north-south run, at least 13 m long and 4 m high`);
+    if (kitId === 'octagonal-well' && (Math.abs(w-d)>1.5 || w < 9.5 || d < 9.5 || r.h < 5.5 || q.oculus?.r !== 0.74))
+      throw new Error(`${label}: well needs a near-square room, at least 9.5 m inside and 5.5 m high, with a 0.74 m radius oculus`);
+  }
   // a building's VENTS (vents.js, a program's `vents`): a duct behind each row of rooms, a hole a body lying passes
   // through each wall they share
   const vents = m._program?.vents ? planVents(rooms, links, readVents(m._program.vents)) : null;
@@ -943,7 +1012,7 @@ function readShadows(v0) {
 
 /** Every kit face for the plan (untinted, unlit), plus the torch seats the kit offers. */
 export function buildStageGeometry(plan) {
-  const { kit } = plan, out = [], seats = [], drains = [], dressBays = [], columns = [], houses = [], labs = [], pilasters = [], bayRooms = [];
+  const { kit } = plan, out = [], seats = [], drains = [], dressBays = [], columns = [], houses = [], labs = [], pilasters = [], bayRooms = [], conceptColliders = [];
   // (a part the kit does not carry, a prop's surface on a kit drawn in stone, compose-dress.js PIECES: the kit's nearest
   // of its own, so a pillar stood in a gothic hall is its pilasters' stone; a part the kit carries reads as it did)
   const NEAREST = { column: ['pillar', 'trim', 'wall'], concrete: ['trim', 'wall'], paint: ['trim', 'wall'], cabinet: ['trim', 'wall'], beam: ['trim', 'wall'], services: ['trim', 'wall'], grate: ['trim', 'wall'] };
@@ -1164,6 +1233,13 @@ export function buildStageGeometry(plan) {
   };
   plan.rooms.forEach((r, ri) => {
     const w = r.x1 - r.x0, d = r.y1 - r.y0, h = r.h;
+    const concept = plan.plot?.[r.id]?.conceptRoom ? plan.kitId : null;
+    if (concept) {
+      const model = conceptBuilders[concept](r, surf);
+      out.push(...model.faces);
+      seats.push(...model.seats);
+      for (const body of model.colliders ?? []) conceptColliders.push({ ...body, min:P(body.min), max:P(body.max), of:body.of || `concept:${r.id}` });
+    }
     if (kit.shell === 'bay') {
       // a bay is its own floor, walls and roof too (bay.js): its structure goes to the laws and the dressing
       const L = bayRoom(out, r, ri, kit, surf, plan.rooms);
@@ -1195,7 +1271,9 @@ export function buildStageGeometry(plan) {
       });
       return;
     }
-    if (r.flat) {
+    if (concept === 'octagonal-well') {
+      // Its custom hip vault is the roof. Do not cap its oculus with the flat shell.
+    } else if (r.flat) {
       // a room with a room over it: a flat ceiling on its beams (a vault would rise through the floor above)
       const cs = surf('ceiling', ri);
       panel(out, [r.x0, r.y0, h], [1, 0, 0], w, [0, 1, 0], d, [0, 0, -1], cs, cs.cell);
@@ -1206,7 +1284,9 @@ export function buildStageGeometry(plan) {
     } else if (kit.arch && kit.arch.vault) {
       // a barrel vault on transverse ribs over the bay lines (arches.js): the ceiling curves, never a lid
       const alongY = d >= w, ends = (alongY ? ['-y', '+y'] : ['-x', '+x']).filter((e) => !r.open.includes(e));
-      naveVault(out, r, { ...kit.arch.vault, round: true, bay: kit.bay, rib: kit.rib, ends }, { ceiling: surf('ceiling', ri), trim: surf('trim'), wall: surf('wall', ri * 4) });
+      const pointed = kit.arch.vault.profile === 'burial';
+      const section = pointed ? (a,b,z,H,n)=>Array.from({length:n+1},(_,i)=>burialArch(a,b,z,H,i/n)) : undefined;
+      naveVault(out, r, { ...kit.arch.vault, round: !pointed, section, bay: kit.bay, rib: kit.rib, ends }, { ceiling: surf('ceiling', ri), trim: surf('trim'), wall: surf('wall', ri * 4) });
     } else {
       const cs = surf('ceiling', ri);
       panel(out, [r.x0, r.y0, h], [1, 0, 0], w, [0, 1, 0], d, [0, 0, -1], cs, cs.cell);
@@ -1233,9 +1313,11 @@ export function buildStageGeometry(plan) {
       if (!nave && kit.tiles.wall.perBay) { const nb = Math.max(1, Math.round(F.len / kit.bay)); for (let k = 0; k < nb; k++) flatWall((F.len * k) / nb, (F.len * (k + 1)) / nb, surf('wall', ri * 4 + si + k), kit.tiles.wallUpper ? { ...surf('wallUpper', ri * 4 + si + k + 2), group: 'stage:wall' } : null); }
       else if (!nave) flatWall(0, F.len);
       else naveWall(F, cuts, flatWall, { wall: wallS, trim, pillar }, h, s);
+      const builtWall = concept === 'octagonal-well' || concept === 'timber-mine' ||
+        (concept === 'ribbed-reliquary' && s === '+y');
       // plinth + cornice runs, broken at doorways (by the frame's width)
       for (const [a, b] of solidSpans(F.len, cuts, kit.door.frame)) wallBox(out, F, a, b, 0, kit.plinth.h, kit.plinth.out, kit.tiles.plinth ? surf('plinth', ri * 4 + si) : trim, cell);
-      wallBox(out, F, 0, F.len, h - kit.cornice.h, h, kit.cornice.out, trim, cell, true);
+      if (!builtWall) wallBox(out, F, 0, F.len, h - kit.cornice.h, h, kit.cornice.out, trim, cell, true);
       // the MOTIF (kit.motif: a frieze tile, art-direction.js): a small pattern carved along the plinth's face, the
       // cornice's, or both — a band a hair proud of the stone it is cut in, its motifs square to the band's height
       if (kit.motif) {
@@ -1297,7 +1379,7 @@ export function buildStageGeometry(plan) {
         lineRoomBays(out, F, kit, h, cuts, architecture, { wall: wallS, trim });
       // pilasters: every bay along the wall (corners included), skipped where a doorway would be cut
       const pw = kit.pilaster.w, nBays = Math.max(1, Math.round(F.len / kit.bay));
-      for (let k = 0; k <= nBays && !nave; k++) {
+      for (let k = 0; k <= nBays && !nave && !builtWall; k++) {
         const u = (F.len * k) / nBays, a = Math.max(0, u - pw / 2), b = Math.min(F.len, u + pw / 2);
         if (cuts.some(([c0, c1]) => b > c0 - kit.door.frame && a < c1 + kit.door.frame)) continue;
         // the pilaster: its face lit in the trim's fine cells, its sides (seen edge-on) in metre cells; its top and foot
@@ -1320,7 +1402,7 @@ export function buildStageGeometry(plan) {
       }
     });
     // ribs across the short span at each bay (a nave's ribs ride its vault)
-    const alongX = w >= d, span = alongX ? w : d, nRib = (nave || (kit.arch && kit.arch.vault)) && !r.flat ? 0 : Math.max(1, Math.round(span / kit.bay));
+    const alongX = w >= d, span = alongX ? w : d, nRib = concept === 'octagonal-well' || concept === 'timber-mine' ? 0 : (nave || (kit.arch && kit.arch.vault)) && !r.flat ? 0 : Math.max(1, Math.round(span / kit.bay));
     for (let k = 1; k < nRib; k++) {
       const c = (alongX ? r.x0 : r.y0) + (span * k) / nRib, half = kit.rib.w / 2;
       const mn = alongX ? [c - half, r.y0, h - kit.rib.drop] : [r.x0, c - half, h - kit.rib.drop];
@@ -1378,7 +1460,7 @@ export function buildStageGeometry(plan) {
   // (no lamp on the wall over a duct, under two metres and a half: it would light the lid and the floor along it)
   const ductSeat = (l) => (plan.vents?.ducts ?? []).some((d) => d.segments.some((s) => l.at[0] > s.strip.min[0] - 0.4 && l.at[0] < s.strip.max[0] + 0.4 && l.at[1] > s.strip.min[1] - 0.4 && l.at[1] < s.strip.max[1] + 0.4 && l.at[2] < Math.min(...s.parts.map((p) => p.min[2])) + 2.5));
   const lit = plan.vents ? lit0.filter((l) => !ductSeat(l)) : lit0;
-  return { faces, seats: lit, drains, bays: dressBays, columns, houses, pilasters, ...(labs.length ? { labs } : {}), ...(bayRooms.length ? { bayRooms } : {}), ...(props ? { propAnchors: props.anchors } : {}), ...(props?.screens ? { screens: props.screens } : {}) };
+  return { faces, seats: lit, drains, ...(conceptColliders.length ? { conceptColliders } : {}), bays: dressBays, columns, houses, pilasters, ...(labs.length ? { labs } : {}), ...(bayRooms.length ? { bayRooms } : {}), ...(props ? { propAnchors: props.anchors } : {}), ...(props?.screens ? { screens: props.screens } : {}) };
 }
 
 // ── rubble: pooled low-detail rocks fallen into the gutter, in small clusters ─────
@@ -1449,6 +1531,10 @@ function readPlot(v) {
         continue;
       }
       // (a fighting PIT, `pit`: the room a colosseum, its sand ringed by tiers, braziers its key: era/pit.js)
+      if (k === 'conceptRoom') {
+        if (x !== true) throw new Error(`stage: plot.${id}.conceptRoom is true; omit it for the plain shell`);
+        continue;
+      }
       if (k === 'roomBays') { readRoomBays(x, `plot.${id}.roomBays`); continue; }
       if (k === 'dungeonWall') { readDungeonWall(x, `plot.${id}.dungeonWall`); continue; }
       if (k === 'pit') { readPit(x, `plot.${id}.pit`); continue; }
@@ -2209,6 +2295,7 @@ export function assembleStageScene(manifest = {}, ctx = {}) {
   const colliders = stageColliders(plan, geom, anchors, { ceilings: manifest.ceilings === true && plan.kit.shell !== 'plaza' });
   // (a pit's tiers solid to walk into, its passages' sides walls: era/pit.js)
   if (pit) colliders.push(...pit.colliders);
+  if (geom.conceptColliders) colliders.push(...geom.conceptColliders);
   // (a vent's front walls and lid: its lid over a body lying, under one standing)
   for (const d of plan.vents?.ducts ?? []) for (const s of d.segments) for (const b of s.parts) colliders.push({ min: b.min, max: b.max, of: `vent:${d.id}:${b.part}` });
   // a set's audience (stands.js, opt-in): tiers and people facing the open side, stamped as instanced repeats

@@ -48,7 +48,7 @@ export function burialArch(a, b, spring, rise, t) {
 
 // Voussoirs follow the pointed silhouette all the way through the two
 // mouldings. The apex is a joint, not a flat span across the crown.
-function pointedRing(out, F, { a, b, spring, rise, frame, proud }, material) {
+export function pointedRing(out, F, { a, b, spring, rise, frame, proud }, material) {
   const p = (q, d) => onWall(F, q.u, d, q.z);
   const n = (q, sign = 1) => [F.U[0] * q.n[0] * sign, F.U[1] * q.n[0] * sign, q.n[1] * sign];
   const stones = Math.max(8, 2 * Math.round((b - a) / 0.66)), gap = 0.006 / (b - a);
