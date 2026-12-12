@@ -1,3 +1,4 @@
+import { serviceKey, workSites } from '../../game/city-services.js';
 import { safeJson } from '../emit-util.js';
 import { JOB_MOTION } from './job-motion.js';
 
@@ -33,8 +34,8 @@ export const JOB_KEY = Object.freeze({ key: 'f', label: 'F' });
 export function jobStopsOf(manifest) {
   const M = Array.isArray(manifest?.game?.mechanics) ? manifest.game.mechanics : [];
   const jobs = M.filter((m) => m && m.kind === 'shift' && (m.mode === 'collect' || m.mode === 'route' || m.mode === 'sweep' || m.mode === 'mow') && Array.isArray(m.stops) && Array.isArray(m.cabs)).map((m) => ({
-    id: m.id, mode: m.mode, cabs: m.cabs.slice(), done: `errand:done:${m.id}`,
-    piles: m.stops.map((q, k) => ({ at: at3(q.at), v: `flag-stop-${m.id}-${k + 1}`, ...(m.mode === 'route' ? { riders: q.riders ?? 1, N: Array.isArray(q.N) ? q.N.map(r3) : [0, 1] } : {}), ...(m.mode === 'mow' ? { half: Array.isArray(q.half) ? q.half.map(r3) : [2, 2] } : {}) })),
+    ...(m.service ? { service: m.service } : {}), id: m.id, mode: m.mode, cabs: m.cabs.slice(), done: `errand:done:${m.id}`,
+    piles: m.stops.map((q, k) => ({ ...(m.service ? { key: serviceKey(m.id,k) } : {}), at: at3(q.at), v: `flag-stop-${m.id}-${k + 1}`, ...(m.mode === 'route' ? { riders: q.riders ?? 1, N: Array.isArray(q.N) ? q.N.map(r3) : [0, 1] } : {}), ...(m.mode === 'mow' ? { half: Array.isArray(q.half) ? q.half.map(r3) : [2, 2] } : {}) })),
     vars: { in: `in-${m.id}`, at: `at-${m.id}`, prog: `prog-${m.id}`, load: `load-${m.id}`, on: `flag-on-${m.id}`, full: `flag-full-${m.id}`, next: `next-${m.id}` },
     ...(m.mode === 'collect' ? { load: m.load, where: m.unload ? 'the dump' : `the ${m.yard ?? 'depot'}` } : {}),
     // (what stands at its stops, and the words the line says it in: gameworld/jobsified.js `marker`, `says`)
@@ -44,7 +45,8 @@ export function jobStopsOf(manifest) {
   }));
   // (a mow's shed at its park: its round a minigame, started at the door, minigame-channel.js; a shed and its sign here)
   const sheds = M.filter((m) => m && m.kind === 'shift' && m.mode === 'mow' && m.shed && Array.isArray(m.shed.at)).map((m) => ({ id: m.id, at: at3(m.shed.at), heading: r3(m.shed.heading ?? 0), half: (m.shed.half ?? [1.4, 1.1]).map(r3) }));
-  return jobs.length || sheds.length ? { jobs, ...(sheds.length ? { sheds } : {}) } : null;
+  const sites = M.filter(m => m?.kind === 'shift' && m.service === 'heavy').flatMap(workSites);
+  return jobs.length || sheds.length || sites.length ? { jobs, ...(sites.length ? { sites } : {}), ...(sheds.length ? { sheds } : {}) } : null;
 }
 
 export function jobStopsScript(spec) {
@@ -61,7 +63,20 @@ export function jobStopsScript(spec) {
     const m = new THREE.Mesh(g, MAT); m.position.set(o[0], o[1], o[2]); m.raycast = function () {}; return m;
   }
   // a heap of bags: a few, black and green, leaning together
-  const piles = [], stops = [];
+  const piles = [], stops = [], stock = [], builds = [];
+  // Match the existing frame grid and stay below its crane clearance.
+  for (const site of JS.sites || []) {
+    const { width: w, depth: d, floor: h } = site;
+    const stages = [1,2,3].map(function (stage) {
+      const g = new THREE.Group(); g.position.set(...site.at); g.visible = false; scene.add(g);
+      const z = stage === 3 ? h : 0;
+      if (stage !== 2) for (const x of [-w/2+.3,.3,w/2-.3]) for (const y of [-d/2+.3,.3,d/2-.3])
+        g.add(box(.6,.6,h-.3,'#aaa9a2',[x,y,z+(h-.3)/2]));
+      if (stage !== 1) g.add(box(w,d,.3,'#a9a8a3',[0,0,z+h-.15]));
+      return g;
+    });
+    builds.push({ key: site.key, stages });
+  }
   // a person: legs, a body, arms, a head; their foot at their origin, their front +y
   const SHIRTS = ['#a8452f', '#3b6ea5', '#7a8c3a', '#c9a227', '#6b4c8a', '#3a7a72'], SKIN = ['#e0b896', '#a8734f', '#6e4a33', '#c99a74'];
   function person(i) {
@@ -85,7 +100,21 @@ export function jobStopsScript(spec) {
       else if (J.marker === 'call') { mark.add(box(0.08, 0.08, 2.6, '#5c6166', [post[0], post[1], post[2] + 1.3])); mark.add(box(0.6, 0.06, 0.6, '#f4f4f0', [post[0], post[1], post[2] + 2.4])); mark.add(box(0.44, 0.08, 0.12, '#c8242c', [post[0], post[1], post[2] + 2.4])); mark.add(box(0.12, 0.08, 0.44, '#c8242c', [post[0], post[1], post[2] + 2.4])); }
       else if (J.marker === 'fire') { const c = [q.at[0] + N[0] * 3, q.at[1] + N[1] * 3, q.at[2]]; mark.add(box(1.6, 1.2, 0.5, '#2b2622', [c[0], c[1], c[2] + 0.25])); [[0, 0, 1.2, '#ff7a1a'], [0.35, 0.1, 0.9, '#ffb030'], [-0.3, -0.1, 1.0, '#ff5a10'], [0.05, 0.05, 1.6, '#ffd060']].forEach(function (f) { mark.add(box(0.36, 0.36, f[2], f[3], [c[0] + f[0], c[1] + f[1], c[2] + 0.5 + f[2] / 2])); }); [[0, 0, 3.0, 1.2], [0.4, 0.3, 4.2, 1.6], [-0.3, 0.5, 5.4, 2.0]].forEach(function (k) { mark.add(box(k[3], k[3], k[3] * 0.8, '#55524f', [c[0] + k[0], c[1] + k[1], c[2] + k[2]])); }); }
       else if (J.marker === 'parcel') { const c = [q.at[0] + N[0] * 1.6, q.at[1] + N[1] * 1.6, q.at[2]]; mark.add(box(0.6, 0.45, 0.42, '#b8875a', [c[0], c[1], c[2] + 0.21])); mark.add(box(0.62, 0.08, 0.44, '#d8c8a0', [c[0], c[1], c[2] + 0.22])); }
-      const folk = []; for (let j = 0; j < q.riders; j++) { const p = person(k * 3 + j + J.id.length); const o = (j - (q.riders - 1) / 2) * 0.9 - 0.6; p.position.set(q.at[0] + A[0] * o - N[0] * 0.5, q.at[1] + A[1] * o - N[1] * 0.5, q.at[2]); p.rotation.z = Math.atan2(N[1], N[0]) - Math.PI / 2; folk.push({ p, home: p.position.clone(), face: p.rotation.z }); }
+      if (J.service === 'courier') {
+        // Stock sits just along the frontage from the delivery point.
+        const g = new THREE.Group(); g.position.set(q.at[0]+A[0]*1.15,q.at[1]+A[1]*1.15,q.at[2]);
+        g.rotation.z = Math.atan2(A[1], A[0]); scene.add(g);
+        g.add(box(.84,.58,.1,'#775743',[0,0,.05]));
+        const crates = ['#c5823f','#4b886e','#bb6140'].map(function (color,i) {
+          const crate = new THREE.Group(); g.add(crate);
+          crate.add(box(.74,.51,.28,color,[0,0,.25+.31*i]));
+          crate.add(box(.78,.54,.05,'#dfcaa3',[0,0,.39+.31*i]));
+          return crate;
+        });
+        stock.push({ key:q.key, crates });
+      }
+      const capacity = J.service === 'bus' && q.riders ? 5 : q.riders;
+      const folk = []; for (let j = 0; j < capacity; j++) { const p = person(k * 3 + j + J.id.length); const o = J.service === 'bus' ? .5 - j*.78 : (j - (q.riders - 1) / 2) * 0.9 - 0.6; p.position.set(q.at[0] + A[0] * o - N[0] * 0.5, q.at[1] + A[1] * o - N[1] * 0.5, q.at[2]); p.rotation.z = Math.atan2(N[1], N[0]) - Math.PI / 2; folk.push({ p, home: p.position.clone(), face: p.rotation.z }); }
       stops.push({ J, q, k, N, folk, mark, was: 0, off: [], state: 'wait' });
     });
   });
@@ -162,11 +191,14 @@ export function jobStopsScript(spec) {
     requestAnimationFrame(tick);
     const C = window.__mojCtrl && window.__mojCtrl.world, B = window.__mojBus && window.__mojBus.state; if (!C || !B) return;
     const V = B.vars, t = performance.now() / 1000, pilot = C.byId[C.pilotId];
+    for (const b of builds) b.stages.forEach((g,i) => { g.visible = V[b.key] > i; });
+    for (const s of stock) s.crates.forEach((g,i) => { g.visible = V[s.key] > i; });
     // a pile taken pops away; laid again, it is back
     for (const x of piles) {
       const on = Number(V[x.q.v]) >= 1;
+      if (!on && x.J.service === 'garbage') x.g.children.forEach((bag,i) => { bag.visible = V[x.q.key] > i; });
       if (on && !x.was) x.t0 = t;
-      if (!on && x.was) { x.t0 = null; x.g.visible = true; x.g.scale.setScalar(1); }
+      if (!on && x.was) { x.t0 = null; x.g.visible = true; x.g.position.z = x.q.at[2]; x.g.scale.setScalar(1); }
       x.was = on ? 1 : 0;
       if (x.t0 != null) { const k = Math.min(1, (t - x.t0) / 0.35); x.g.scale.setScalar(1 - k); x.g.position.z = x.q.at[2] + Math.sin(k * Math.PI) * 0.6; if (k >= 1) { x.g.visible = false; x.t0 = null; } }
     }
@@ -189,25 +221,36 @@ export function jobStopsScript(spec) {
     for (let i = logN; i < log.length; i++) {
       const ty = log[i] && log[i].type; if (!ty) continue;
       for (const x of stops) if (ty === 'flag:' + x.q.v.slice(5)) x.made = true;
-      for (const J of JS.jobs) if (ty === J.done && pilot && J.cabs.indexOf(pilot.id) >= 0) { if (J.mode === 'collect') pilot.tipAt = t; else ways[J.id] = t + 5; tips[J.id] = (tips[J.id] || 0) + 1; }
+      for (const J of JS.jobs) if (ty === J.done && pilot && J.cabs.indexOf(pilot.id) >= 0) { if (J.mode === 'collect') pilot.tipAt = t; else if (J.service !== 'bus') ways[J.id] = t + 5; tips[J.id] = (tips[J.id] || 0) + 1; }
     }
     logN = log.length;
     for (const x of stops) {
       const on = !!x.made; x.made = false;
       if (on && pilot && x.J.cabs.indexOf(pilot.id) >= 0) {
-        x.bus = pilot; x.state = 'board'; x.mark.visible = false;
+        x.bus = pilot; x.boardAt = t; x.state = 'board'; x.mark.visible = false;
         // (those who boarded at the stop before get off here)
-        const before = stops.find((y) => y.J === x.J && y.k === x.k - 1);
-        if (before) { const d = door(pilot); x.off = before.folk.map(function (f, j) { const p = person(before.k * 3 + j + x.J.id.length); p.position.set(d[0], d[1], d[2]); return { p, to: [d[0] + x.N[0] * 6 + (j - 1) * 1.2, d[1] + x.N[1] * 6, d[2]], t0: t }; }); }
+        const bus = x.J.service === 'bus';
+        if (bus) {
+          x.count = Number(V['riding-' + x.J.id]) || 0;
+          x.folk.forEach((f,i) => { f.p.visible = i < x.count; });
+        }
+        const last = bus && !x.k ? x.J.piles.length-1 : x.k-1;
+        const before = stops.find((y) => y.J === x.J && y.k === last);
+        if (before) { const d = door(pilot); x.off.push(...before.folk.slice(0,bus ? before.count || 0 : before.folk.length).map(function (f, j) { const p = person(before.k * 3 + j + x.J.id.length); p.position.set(d[0], d[1], d[2]); return { p, to: [d[0] + x.N[0] * 6 + (j - 1) * 1.2, d[1] + x.N[1] * 6, d[2]], t0: t }; })); }
       }
       // (the round paid and begun again: a few seconds on, every stop's people waiting again)
       if (ways[x.J.id] != null && t >= ways[x.J.id] && x.state !== 'wait') { x.state = 'wait'; x.mark.visible = true; for (const f of x.folk) { f.p.visible = true; f.p.position.copy(f.home); f.p.rotation.z = f.face; } }
+      if (x.J.service === 'bus' && x.state !== 'board') {
+        const waiting = Number(V[x.q.key]) || 0;
+        if (waiting) x.state = 'wait';
+        x.folk.forEach((f,i) => { f.p.visible = i < waiting; f.p.position.copy(f.home); f.p.rotation.z = f.face; });
+      }
       if (x.state === 'board') {
         const d = door(x.bus); let left = 0;
-        for (const f of x.folk) { if (!f.p.visible) continue; left++; if (walkTo(f.p, d, dt) < 0.4) f.p.visible = false; }
+        for (const f of x.folk) { if (!f.p.visible) continue; if (t - x.boardAt > 6 || walkTo(f.p, d, dt) < 0.4) f.p.visible = false; else left++; }
         if (!left) x.state = 'aboard';
       }
-      for (let i = x.off.length - 1; i >= 0; i--) { const o = x.off[i]; if (walkTo(o.p, o.to, dt) < 0.3 || t - o.t0 > 8) { scene.remove(o.p); x.off.splice(i, 1); } }
+      for (let i = x.off.length - 1; i >= 0; i--) { const o = x.off[i]; if (walkTo(o.p, o.to, dt) < 0.3 || t - o.t0 > 8) { scene.remove(o.p); o.p.children.forEach(m => m.geometry.dispose()); x.off.splice(i, 1); } }
     }
     for (const id in ways) if (t >= ways[id]) delete ways[id];
     // the line: on the clock and in the truck, what it holds; at a pile, the key and the hold
@@ -226,10 +269,12 @@ export function jobStopsScript(spec) {
       }
       else if (J.mode === 'route') {
         // (the next stop, and who rode from the last one made)
-        const next = Math.min(J.piles.length, Number(V[J.vars.next]) || 1), made = J.piles.filter((q) => Number(V[q.v]) >= 1), aboard = made.length ? made[made.length - 1].riders : 0;
+        const next = Math.min(J.piles.length, Number(V[J.vars.next]) || 1), made = J.piles.filter((q) => Number(V[q.v]) >= 1), aboard = J.service === 'bus' ? V['riding-' + J.id] : made.length ? made[made.length - 1].riders : 0;
         const S = J.says || {}, who = J.marker && !S.aboard ? '' : ' · ' + (S.aboard || 'riders') + ' ' + aboard;
-        h = 'Stop ' + next + ' / ' + J.piles.length + who + (at >= 1 ? ' · hold <b>' + J.key + '</b> ' + (S.hold || 'to open the doors') + bar(prog / J.ticks) : '');
-      } else h = 'Load ' + load + ' / ' + J.load + (load >= J.load ? ' · full: take it to ' + J.where : held);
+        const demand = J.service === 'bus' ? ' · waiting ' + V[J.piles[next-1].key] :
+          J.service === 'courier' ? ' · stock ' + V[J.piles[next-1].key] + '/3' : '';
+        h = 'Stop ' + next + ' / ' + J.piles.length + who + demand + (at >= 1 ? ' · hold <b>' + J.key + '</b> ' + (S.hold || 'to open the doors') + bar(prog / J.ticks) : '');
+      } else h = (J.service === 'garbage' ? 'Bags at kerbs ' + J.piles.reduce((total,q) => total + V[q.key],0) + ' · ' : '') + 'Load ' + load + ' / ' + J.load + (load >= J.load ? ' · full: take it to ' + J.where : held);
     }
     if (h !== shown) { shown = h; line.innerHTML = h; line.style.display = h ? 'block' : 'none'; }
     window.__mojJobStops = { mown: lawns.filter((x) => x.was === 1).length, lawn: lawns.length, piles: piles.filter((x) => x.g.visible).length, of: piles.length, stops: stops.map((x) => x.state), waiting: stops.reduce((a, x) => a + x.folk.filter((f) => f.p.visible).length, 0), off: stops.reduce((a, x) => a + x.off.length, 0), held: held, line: shown.replace(/<[^>]+>/g, ''), tipped: tips, motion: JM.tip.s };

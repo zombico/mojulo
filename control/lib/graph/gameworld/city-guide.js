@@ -88,7 +88,7 @@ export function jobsOf(mechanics) {
     const Tk = M.find((m) => m && m.kind === 'task' && m.id === Sh.id), depot = at3(Sh.depot), r = Sh.radius ?? 9, cap = (w) => `${w[0].toUpperCase()}${w.slice(1)}`, mode = Sh.mode ?? 'route';
     const yard = Sh.yard ?? 'depot', vehicle = Sh.vehicle ?? 'vehicle', paid = (Sh.reward ?? []).map((x) => `${x.n ?? 1} ${words(x.item)}`).join(', '), steps = [];
     const reach = (Z) => (Array.isArray(Z.half) ? Math.max(...Z.half) : Z.radius ?? 7);
-    const last = (x) => ({ ...x, ...(Sh.repeat ? {} : { when: `flag-done-${Sh.id}` }), ...(paid ? { says: `Paid ${paid}` } : {}), flag: `done-${Sh.id}` });
+    const last = (x) => ({ ...x, ...(Sh.repeat ? (Sh.service && Sh.stops?.length > 1 ? { when: 'round-paid-' + Sh.id } : {}) : { when: `flag-done-${Sh.id}` }), ...(paid ? { says: `Paid ${paid}` } : {}), flag: `done-${Sh.id}` });
     if (Tk) steps.push({ id: `app-${Tk.id}`, say: `Take the ${words(Sh.name ?? Sh.id).toLowerCase()} on ${Tk.name ?? appName(Tk.app)} · P`, at: depot, radius: 0, when: `flag-${Tk.flag}`, take: true });
     // (given at a faction's HQ, an offer there: checked in at, once its call has come, `told`)
     const Hq = Tk ? null : M.find((m) => m && m.kind === 'offer' && m.id === Sh.id && m.hq && Array.isArray(m.at));

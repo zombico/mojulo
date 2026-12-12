@@ -1,3 +1,4 @@
+import { connectShops } from '../game/city-services.js';
 /**
  * THE LEVELS MADE PLAYABLE — each stage of a gameworld's levels as a world the hero pilots. A level is laid as one walk
  * of stages (level/sequential.js), and a stage is already a walkable world kind (`stage`, era/stage.js): its ground,
@@ -922,7 +923,7 @@ function geocityEnds(manifest) {
   }, enumerable: false });
   // (its LOTS near the eye: each empty lot and building site, its box and its middle on the ground, an empty lot's open
   // side: where a driving job builds its dump or sends a load, jobsified.js)
-  Object.defineProperty(out, 'lots', { value: emptyLots.map((Q) => ({ id: Q.id, kind: Q.kind, rect: Q.rect, at: on([(Q.rect[0] + Q.rect[2]) / 2, (Q.rect[1] + Q.rect[3]) / 2, Q.z]), ...(Q.open ? { open: Q.open } : {}), ...(Q.digger ? { digger: Q.digger } : {}), ...(Q.truck ? { truck: Q.truck } : {}) })), enumerable: false });
+  Object.defineProperty(out, 'lots', { value: emptyLots.map((Q) => ({ id: Q.id, kind: Q.kind, rect: Q.rect, ...(Q.frame ? { frame: Q.frame } : {}), at: on([(Q.rect[0] + Q.rect[2]) / 2, (Q.rect[1] + Q.rect[3]) / 2, Q.z]), ...(Q.open ? { open: Q.open } : {}), ...(Q.digger ? { digger: Q.digger } : {}), ...(Q.truck ? { truck: Q.truck } : {}) })), enumerable: false });
   // (its parks near the eye, geocity/scene.js `ctx.parks`: a groundskeeper's lawns)
   Object.defineProperty(out, 'parks', { value: parks.map((Q) => ({ ...Q, at: on([(Q.rect[0] + Q.rect[2]) / 2, (Q.rect[1] + Q.rect[3]) / 2, Q.z]) })), enumerable: false });
   // (its DOCK, where it asks for one, `geocity.dock`: the port's yard, its middle and its truck bays; and its RAMPS, each
@@ -1391,7 +1392,7 @@ function levelOrder(G, stage, { ref, heroRef, start = null, costar = null, heroG
   // the doors of its buildings whose scene changes there (stage-buildings.js): each a `door` mechanic, its inside a level
   const doorMechs = (ends.doors ?? []).map(({ inside: _i, ...d }) => ({ kind: 'door', ...d }));
   // a MAP world: the stage's one exit becomes its ways out (each a named reach-exit), and its arrivals move the pilot
-  const ways = map ? stageWays(stage, ends, map, G.ui?.phone?.apps, G.factions, G.law ? { ...G.law, bag: !!G.errands?.length } : null, { bag: !!G.errands?.length || !!G.municipal || !!G.hidden, shops: G.shops ?? null, errands: G.errands ?? null, municipal: G.municipal ?? null, hidden: G.hidden ?? null, unlocks: G.unlocks ?? null, seed: G.seed ?? 1 }) : null;
+  const ways = map ? stageWays(stage, ends, map, G.ui?.phone?.apps, G.factions, G.law ? { ...G.law, bag: !!G.errands?.length } : null, { bag: !!G.errands?.length || !!G.municipal || !!G.hidden, services: G.ui?.phone?.roles === true, shops: G.shops ?? null, errands: G.errands ?? null, municipal: G.municipal ?? null, hidden: G.hidden ?? null, unlocks: G.unlocks ?? null, seed: G.seed ?? 1 }) : null;
   // (a glyph map with no way on, a megaworld's core: its goal stays its own, reaching it the level's win, no exit taken)
   // (a zone holding the walk's goal keeps it too: reaching it is the game's end, its gates travel)
   // (but a zone that goes on into a boss's lair, ./lair.js, gives its goal up: its goal is the way in)
@@ -2587,7 +2588,8 @@ function stageWays(stage, ends, plan, fus = undefined, factions = undefined, law
             ...(paperOf(S) && city.shops?.forger ? { needs: { item: paperOf(S).item, name: paperOf(S).name } } : {}),
             ...(subs.length === 1 && subs[0] === on[0] ? { subscribe: true } : subs.length ? { subscribe: subs.map((a) => ({ app: a, name: appTitle(a, fus) })) } : {}) });
         };
-        const base = { kind: 'shift', mode: S.mode, id: L.id, name: L.name ?? S.name, item: L.item, ...(L.reward ? { reward: L.reward } : {}), ...(L.repeat ? { repeat: true } : {}), after: `took-${L.id}`, done: S.done, ...(S.pitch ? { pitch: !city.shops?.forger && S.mode === 'desk' ? 'Placeholder Staffing needs cover at Synergetics Tower. Check in at the lobby.' :
+        const base = { kind: 'shift', mode: S.mode,
+          ...(city.services && ['garbage','bus','courier','heavy'].includes(L.vehicle) ? { service: L.vehicle } : {}), id: L.id, name: L.name ?? S.name, item: L.item, ...(L.reward ? { reward: L.reward } : {}), ...(L.repeat ? { repeat: true } : {}), after: `took-${L.id}`, done: S.done, ...(S.pitch ? { pitch: !city.shops?.forger && S.mode === 'desk' ? 'Placeholder Staffing needs cover at Synergetics Tower. Check in at the lobby.' :
           !city.shops?.forger && S.mode === 'mow' ? 'Parks needs an extra pair of hands. Pick up the mower at the park shed.' : S.pitch } : {}) };
         // A DESK: on foot, clocked in at the office tower's lobby door (geocity `office`, officeDoor), its shift the tower's
         // own page (temp-agency.js deskCast); a row's `door` another's (the movers' house, its truck issued at its yard)
@@ -2651,7 +2653,7 @@ function stageWays(stage, ends, plan, fus = undefined, factions = undefined, law
           const far = (q) => d2(q.at, from.at), sites = (ends.lots ?? []).filter((q) => q.kind === 'construction' && far(q) >= SHIFT.haul).sort((a, b) => far(b) - far(a) || a.id.localeCompare(b.id));
           const places = sites.length ? [] : (ends.places ?? []).filter((q) => far(q) >= SHIFT.haul && used.every((u) => d2(q.at, u) >= SHIFT.apart)).sort((a, b) => far(b) - far(a) || a.at[0] - b.at[0]).slice(0, from.issued.length);
           if (!sites.length && !places.length) { unlaid.add(k); continue; }
-          const siteOf = (j) => { if (sites.length) { const lot = sites[j % sites.length]; return { at: lot.at.slice(), half: [r3((lot.rect[2] - lot.rect[0]) / 2 + SHIFT.site), r3((lot.rect[3] - lot.rect[1]) / 2 + SHIFT.site)], to: S.to }; } const q = places[j % places.length]; return { at: q.at.slice(), radius: ERRAND_DRIVE.reach, place: q.card }; };
+          const siteOf = (j) => { if (sites.length) { const lot = sites[j % sites.length]; return { at: lot.at.slice(), ...(base.service && lot.frame ? { frame: lot.frame } : {}), half: [r3((lot.rect[2] - lot.rect[0]) / 2 + SHIFT.site), r3((lot.rect[3] - lot.rect[1]) / 2 + SHIFT.site)], to: S.to }; } const q = places[j % places.length]; return { at: q.at.slice(), radius: ERRAND_DRIVE.reach, place: q.card }; };
           const calls = from.issued.map((I, j) => ({ cab: I.cab, site: siteOf(j), back: I.at.slice(), vehicle: I.word, ...(I.place ? { place: I.place } : {}) }));
           used.push(...calls.flatMap((c) => [c.back, c.site.at]));
           legs[k] = { ...who, site: calls[0].site, back: from.back, ...(calls.length > 1 ? { calls } : {}) };
@@ -2682,6 +2684,7 @@ function stageWays(stage, ends, plan, fus = undefined, factions = undefined, law
       }
     }
     for (const k of [...unlaid].sort((a, b) => b - a)) legs.splice(k, 1);
+    if (city.services) connectShops(legs);
     // THE FACTIONS (factions.js): each on its turf, a part of the district its shops stand in. Its contact stands at a
     // shop on its turf, and coming to them is joining it (lowerJoin: one faction at a time). Its board's postings are
     // acts (lowerAct), each with the zone it is done in: its target's turf, a rival's when it names one.

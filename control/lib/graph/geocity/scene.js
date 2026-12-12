@@ -1482,7 +1482,7 @@ export function assembleGeocityScene(m, ctx = {}) {
         box(a0, b0, a1, b1, z0, z1, famOf(brick, id)[1], roofs[strHash(id) % roofs.length], 'geocity:walkup');
         lights(a0, b0, a1, b1, z0, z1, resid, Rb);
       }
-    } else if (b.kind === 'construction') { if (Array.isArray(ctx.lots) && !far) ctx.lots.push({ id: b.id, kind: 'construction', rect: [r5(x0), r5(y0), r5(x1), r5(y1)], z: r5(zAt(cx, cy)) }); going(b, { x0, y0, x1, y1, longY, zAt, Rb, far }); }
+    } else if (b.kind === 'construction') { going(b, { x0, y0, x1, y1, longY, zAt, Rb, far }); }
     else if (b.kind === 'parking') parked(b, { x0, y0, x1, y1, longY, zAt, Rb });
     // (a vacant block by its neighbourhood's sites its contractor's yard, fleets.js: their machines staged on it)
     else if (b.kind === 'vacant' && d.yards?.[b.id]) { fenced(b, { x0, y0, x1, y1 }, zAt, 'fence'); yardOf(b, d.yards[b.id], { x0, y0, x1, y1, longY, zAt }); }
@@ -1533,6 +1533,8 @@ export function assembleGeocityScene(m, ctx = {}) {
     const w = x1 - x0, h = y1 - y0, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, zc = zAt(cx, cy), fh = b.ring === 'core' ? office : resid;
     const target = Math.max(3, Math.round(b.storeys.median)), n = Math.max(2, Math.round(target * b.progress)), top = zc + n * fh;
     const e = Math.min(w, h) * 0.18, q = [x0 + e, y0 + e, x1 - e, y1 - e], conc = '#9a9a96', yellow = '#e3b13a';
+    if (!far && Array.isArray(ctx.lots)) ctx.lots.push({ id: b.id, kind: 'construction', rect: [x0,y0,x1,y1].map(r5), z: r5(zc),
+      frame: { id: b.id, at: P3([cx,cy,top]), width: r5(q[2]-q[0]), depth: r5(q[3]-q[1]), floor: fh } });
     if (far) box(q[0], q[1], q[2], q[3], zc, top, conc, conc, 'geocity:frame');
     else {
       for (let k = 1; k <= n; k++) box(q[0], q[1], q[2], q[3], zc + k * fh - 0.3, zc + k * fh, conc, conc, 'geocity:frame');
