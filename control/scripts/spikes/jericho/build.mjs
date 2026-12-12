@@ -64,23 +64,39 @@ for (const level of Object.values(W.levels)) for (const scene of level.scenes ??
   if (opt('--seed')) beat.exchange.seed = Number(opt('--seed'));
 }
 const G = readGameworld(W);
-if (argv.includes('--check')) {
-  console.log(JSON.stringify({ path: G.wcd?.path, laws: G.wcd?.laws, brief: W.gameBrief?.resolved }, null, 2));
-  process.exit(0);
-}
 // THE CAST made sure of: each ref the database holds, else the one made for it before here, else made again now from its
 // words (create_character through the bins' door), and remembered
 // Bake the saved cast words straight into the level for portable reviews without a local sketch store.
-const inlineCast = CAST && (rehearsal || argv.includes('--inline-cast')) ? new Map() : null;
+const inlineCast = CAST && (rehearsal || process.env.SQLITE_PATH === ':memory:' || argv.includes('--inline-cast')) ? new Map() : null;
 if (inlineCast) {
   const { packCharacterOrders } = await import('../../../lib/graph/cosmos/packs/index.js');
   for (const [role, { mint }] of Object.entries({ hero: CAST.hero, ...CAST.garrison })) {
     inlineCast.set('inline-' + role, { ...(mint.pack ? packCharacterOrders(mint.pack).mint.args.spec : {}), ...mint.spec });
   }
 }
+// Check every named role before spending time on a room bake. A custom
+// garrison can supply a role absent from the saved cast.
+const roles = new Set();
+for (const [id, level] of Object.entries(W.levels)) {
+  if (only && only !== id) continue;
+  const room = level.infiltration;
+  if (!room) continue;
+  for (const actor of [...(room.guards ?? []), ...(room.lying ?? []), room.backup]) {
+    if (actor?.wears) roles.add(actor.wears);
+  }
+}
+const overrides = opt('--garrison') ? Object.fromEntries(opt('--garrison').split(',').map(p => p.split('='))) : {};
+if (CAST) for (const role of roles) {
+  if (!CAST.garrison?.[role] && !overrides[role]) throw Error('Missing Jericho cast role ' + role);
+}
+if (argv.includes('--check')) {
+  const cast = { source: inlineCast ? 'inline' : CAST ? 'stored' : 'stand-ins', roles: [...roles] };
+  console.log(JSON.stringify({ path: G.wcd?.path, laws: G.wcd?.laws, brief: W.gameBrief?.resolved, cast }, null, 2));
+  process.exit(0);
+}
 const castRefs = (() => {
   if (inlineCast) return { hero: 'inline-hero', garrison: Object.fromEntries(Object.keys(CAST.garrison).map(k => [k, 'inline-' + k])) };
-  if (!CAST || process.env.SQLITE_PATH === ':memory:') return null;
+  if (!CAST) return null;
   // (looked up afresh each time: a fresh database's file is made by the first character made into it)
   const Database = await_('better-sqlite3');
   const has = (ref) => { try { const db = new Database(process.env.SQLITE_PATH, { readonly: true, fileMustExist: true }); const ok = !!db.prepare('SELECT 1 FROM sketches WHERE ref = ?').get(ref); db.close(); return ok; } catch { return false; } };
@@ -104,7 +120,7 @@ const heroRef = opt('--hero') ?? castRefs?.hero ?? null;
 // and its throw (cast.json `moves`): played where the hero is the cast's, never on another named over it)
 const castMoves = !opt('--hero') && castRefs?.hero && CAST?.hero?.moves ? CAST.hero.moves : null;
 // (the garrison: made guards by the names a level's guards wear, `--garrison rifleman=<ref>,sentry=<ref>`)
-const guardRefs = opt('--garrison') ? Object.fromEntries(opt('--garrison').split(',').map((p) => p.split('='))) : castRefs?.garrison && Object.keys(castRefs.garrison).length ? castRefs.garrison : null;
+const guardRefs = { ...castRefs?.garrison, ...overrides };
 if (castRefs) console.log(`jericho: cast ${heroRef} · ${Object.entries(guardRefs ?? {}).map(([k, v]) => `${k} ${v}`).join(' · ')}`);
 fs.mkdirSync(out, { recursive: true });
 const shell = argv.includes('--shell') || argv.includes('--shell-only'), shellOnly = argv.includes('--shell-only');
