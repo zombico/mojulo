@@ -118,3 +118,26 @@ describe('the body walking a cross', () => {
     expect(poseAt(take, w.end + 1).support).toBe(GESTURE_PRESETS.relaxed.female.support);
   });
 });
+
+it('directs actual rig gestures after walking and preserves camera and duration', async () => {
+  const { filmOfOrder } = await import('../film/order.js');
+  const { sceneScreenplay } = await import('../film/film.js');
+  const R = validateRig(expandLayeredManifest({ kind: 'layered', title: 't', hero: heroRecord({ cast: 'female' }) }).recipe.rig);
+  for (const event of ['boss-entrance','discovery','transformation','victory']) {
+    for (const performance of ['restrained','expressive']) {
+      const cinematic = { event, performance, blocking: true, seed: 42 };
+      const film = filmOfOrder({cast:{ada:'a',jon:'b'},events:[{id:'opening',notes:'Meet',cinematic}]});
+      const S = actScene(sceneScreenplay(film,'opening'));
+      expect(S.seconds).toBeCloseTo(8,2);
+      const actor = S.actors.jon;
+      const take = actBody(actor.read,{R,base:standOf(R,GESTURE_PRESETS.relaxed.female),walks:actor.walks,pole:'female'});
+      expect(take.dropped).toEqual([]);
+      expect(take.gestures).toHaveLength(1);
+      expect(take.gestures[0].apex).toBeGreaterThan(actor.walks[0].end);
+      expect(actor.read.beats.at(-1).face).toBe('neutral');
+      const nodes=rigNodesAt(R,poseAt(take,take.gestures[0].apex + .09)).nodes;
+      expect(nodes.wristR.every(Number.isFinite)).toBe(true);
+      expect(S.actors.ada.read.body.length).toBe(1);
+    }
+  }
+});

@@ -86,6 +86,8 @@ import { lightFlags } from './lights.js';
 import { wonFlag } from '../rpg/rpg.js';
 import { readScriptText, SCENE_MOMENT_HOLD } from './scene-script.js';
 
+import { direct } from '../../shoot/director.js';
+import { performanceClip } from '../../shoot/performance.js';
 export const SHOT_FRAMES = Object.freeze({
   wide: 'the place and everyone in it',
   low: 'from below, looking up at them',
@@ -274,7 +276,7 @@ export function readScenes(play) {
   return S.map((s, i) => {
     const at = `[${i}]`;
     if (!isObj(s)) throw err(`${at} is { id, when, beats, once?, names? }`);
-    for (const k of Object.keys(s)) if (!['id', 'when', 'beats', 'once', 'names', 'if', 'sets'].includes(k)) throw err(`${at}.${k} is not part of a scene (id, when, beats, if, sets, once, names)`);
+    for (const k of Object.keys(s)) if (!['id', 'when', 'beats', 'once', 'names', 'if', 'sets', 'performance'].includes(k)) throw err(`${at}.${k} is not part of a scene (id, when, beats, if, sets, once, names)`);
     if (typeof s.id !== 'string' || !ID.test(s.id)) throw err(`${at}.id is a lowercase id ("arrival", "the-mayor")`);
     if (seen.has(s.id)) throw err(`${at}.id '${s.id}' appears twice`);
     seen.add(s.id);
@@ -285,7 +287,13 @@ export function readScenes(play) {
     const beats = s.beats.map((b, j) => readBeat(b, `${at}.beats[${j}]`, ctx));
     const conds = s.if === undefined ? [] : (Array.isArray(s.if) ? s.if : [s.if]).map((c, j) => readCond(c, `${at}.if${Array.isArray(s.if) ? `[${j}]` : ''}`));
     if (s.sets !== undefined && !(Array.isArray(s.sets) && s.sets.every((x) => FLAG.test(x ?? '')))) throw err(`${at}.sets is a list of flags the scene sets as it ends (lowercase names: ['met-mayor'])`);
-    return { id: s.id, when: s.when, once: s.once !== false, names: { ...(s.names || {}) }, beats, if: conds, sets: [...(s.sets || [])] };
+    if (s.performance !== undefined) {
+      const p = s.performance;
+      if (!isObj(p) || !Array.isArray(p.cast) || !p.cast.every(w => typeof w === 'string' && w) || !p.intent?.performance)
+        throw err(at + '.performance requires cast and intent');
+      direct(p.intent, p.cast);
+    }
+    return { ...(s.performance ? { performance: s.performance } : {}), id: s.id, when: s.when, once: s.once !== false, names: { ...(s.names || {}) }, beats, if: conds, sets: [...(s.sets || [])] };
   });
 }
 
@@ -421,7 +429,7 @@ export function sceneProgram(play) {
       }
     });
     lay(sc.beats, '');
-    return { id: sc.id, once: sc.once, ...(sc.if.length ? { if: sc.if.map(({ var: v, op, n }) => ({ var: v, op, n })) } : {}), beats };
+    return { ...(sc.performance ? { performance: { clip: performanceClip(sc.id), seconds: sc.performance.intent.duration ?? 8 } } : {}), id: sc.id, once: sc.once, ...(sc.if.length ? { if: sc.if.map(({ var: v, op, n }) => ({ var: v, op, n })) } : {}), beats };
   });
 }
 

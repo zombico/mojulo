@@ -85,7 +85,9 @@ export function storyScene(m, cast = {}) {
   const scene = { ...Object.fromEntries(SCENE_KEYS.filter((k) => m[k] !== undefined).map((k) => [k, m[k]])), ...(Object.keys(names).length ? { names } : {}) };
   if (m.cinematic !== undefined) {
     if (m.beats !== undefined || m.slides !== undefined || m.where?.epoch !== undefined) throw err(' cinematic takes a level and replaces beats or slides');
-    scene.beats = direct(m.cinematic, ['hero', ...(m.who ?? [])]);
+    const parts = ['hero', ...(m.who ?? [])];
+    scene.beats = direct(m.cinematic, parts);
+    if (m.cinematic.performance) scene.performance = { intent: m.cinematic, cast: parts };
   }
   const slot = m.when?.slot;
   if (slot === undefined) return scene;

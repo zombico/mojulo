@@ -46,6 +46,7 @@ import { actRead } from './interpret.js';
 import { parseScreenplay } from './screenplay.js';
 const TIME_KINDS = ['slow', 'real', 'hold'];
 import { styleOf } from './style.js';
+import { performIntent } from '../shoot/performance.js';
 import { READ_GAZE, READ_PAD } from '../persona/read.js';
 import { deliveryOf } from '../persona/delivery.js';
 import { mulberry32 } from '../polygonizer/floorplan-glyphs.js';
@@ -269,6 +270,9 @@ export function actScene(scene) {
     if (nods > 0) for (const T of turns.filter((x) => x.who !== w)) for (const word of stressedWords(T, cast)) if (rnd() < nods) body.push({ t: r3(T.at + word + NOD.after), gesture: 'nod', cause: 'listen' });
     body.sort((x, y) => x.t - y.t);
     actors[w] = { register: read.register, ...(C.style ? { style: styleOf(C.style).name } : {}), read: { ...read, seconds, beats: clean, body }, speaks, listens, root: root[w], walks: walks[w] };
+  }
+  if (scene.cinematic?.performance && !turns.length) {
+    for (const w of names) actors[w].read = performIntent(scene.cinematic, names, w, actors[w].read, walks[w]);
   }
   return { seconds, beats, marks, turns: turns.map(({ i: _i, ...T }) => T), ...(time.length ? { time: time.sort((x, y) => (x.at ?? x.span[0]) - (y.at ?? y.span[0]) || (x.at !== undefined ? -1 : 1)) } : {}), actors };
 }

@@ -201,3 +201,9 @@ Set `cinematic.blocking` to true on the story moment or film order event to add 
 In a game the first named NPC walks toward a mark near its stand, then faces the story location or the stage start. The director tries the mirrored side and shorter strides to clear other named stands and the anchor. The level handles pathfinding and obstacles. An occupied destination with no alternative is reported as unplaced. The hero stays under the usual game controls outside the scene. The NPC stays at its new position after the scene, so a repeat trigger can start at the destination.
 
 In a film order the first actor watches the second walk to a mark and turn toward them. The generated marks and silent screenplay are editable. The duration includes the walk, turn and pauses on an unobstructed set. A route around furniture may take longer. An existing screenplay keeps its authored blocking.
+
+### Direct a silent performance
+
+Add `"performance": true` to the cinematic object for a seeded delivery, or choose `"restrained"` or `"expressive"` explicitly. With the same seed, changing delivery keeps the framing choices and cut times. A victory can be a bow answered with a nod or a cheer answered with applause. The transformation keeps focus on the changing character. Supply the transformation effect separately.
+
+In the studio, performance adds face beats and rig gestures to silent scenes. Combined with blocking, it trades part of the final hold for a pause before moving. Spoken scripts retain their own performances. In a live game, figures with compatible clips follow the scene clock without dialogue. Walking takes priority, and skipping clears the take. A shared figure uses the first cast member's take. Faces require a figure with face tracks.

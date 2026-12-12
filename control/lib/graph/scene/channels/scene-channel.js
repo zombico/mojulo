@@ -39,7 +39,7 @@ export const SCENE_CSS = `
 `;
 
 /** Whether a page's scene program plays takes: a line of it names its script's clip (scene-script.js). */
-export const sceneTakesOn = (program) => (program || []).some((sc) => (sc.beats || []).some((b) => b && b.kind === 'line' && b.take && typeof b.take.clip === 'string'));
+export const sceneTakesOn = (program) => (program || []).some((sc) => !!sc.performance || (sc.beats || []).some((b) => b && b.kind === 'line' && b.take && typeof b.take.clip === 'string'));
 
 /** Whether a page's events carry recorded lines to play: a line with a voice and a take, and its bytes (talk-lines.js). */
 export const sceneVoicesOn = (events) => !!(events && events.voices && Object.keys(events.voices).length) && (events.scenes || []).some((sc) => (sc.beats || []).some((b) => b && b.kind === 'line' && b.voice && b.take && events.voices[b.voice.recording]));
@@ -140,7 +140,7 @@ function __stepScenes(dtSec) {
   __voxStep(v);` : ''}${takes ? `
   // THE TAKES (scene-takes.js): while a script's line plays, its cast plays the script's clip at the line's phase; held
   // (played out, waiting on the press) or between lines, each goes back to its own clips, the idle's breath and blink
-  const __tk = v.line && v.line.take && v.line.take.clip && !v.line.take.held ? v.line.take : null;
+  const __tk = v.line && v.line.take && v.line.take.clip && !v.line.take.held ? v.line.take : v.performance || null;
   if (window.__mojCtrl) window.__mojCtrl.world.take = __tk ? { clip: __tk.clip, u: __tk.u } : null;` : ''}
   __scnTop.style.height = bar; __scnBot.style.height = bar;
   __scnBox.style.bottom = 'calc(' + bar + ' + 16px)';

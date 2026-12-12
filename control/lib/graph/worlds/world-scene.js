@@ -1730,7 +1730,7 @@ export async function resolveWorldScene(sketch, viewOpts = {}) {
       // plays in them its acts and face takes, blocked on the stage the scripts are lowered on below (lowerPlay). None ⇒
       // nothing is computed, byte-identical
       const { hasScripts } = await import('@/lib/graph/playscape/ui/scene-script.js');
-      const takesOf = hasScripts(sketch.manifest.play) ? (await import('@/lib/graph/playscape/ui/scene-takes.js')).sceneTakes(sketch.manifest, { anchors: mapAnchors, player: Array.isArray(sketch.manifest.entities) ? deriveLevelPlayer(sketch.manifest).player : null }) : null;
+      const takesOf = hasScripts(sketch.manifest.play) || sketch.manifest.play?.scenes?.some(s => s?.performance) ? (await import('@/lib/graph/playscape/ui/scene-takes.js')).sceneTakes(sketch.manifest, { anchors: mapAnchors, player: Array.isArray(sketch.manifest.entities) ? deriveLevelPlayer(sketch.manifest).player : null }) : null;
       // THE TALKING FACES (playscape/ui/talk-lines.js): a page whose scenes have lines said by a hero with a talking face
       // (realistic or anime) gives that figure each line's face take, read off the same program the page plays (lowerPlay's).
       // None ⇒ nothing is computed, byte-identical

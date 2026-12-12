@@ -72,3 +72,25 @@ describe('the takes of a page\'s scripts', () => {
     expect(takesAdvice({ bytes: TAKES_PAGE + 1, seconds: 200, actors: 2 })).toMatch(/shorten the scripts/);
   });
 });
+
+it('plays a silent performance on the scene clock and releases it on skip', async () => {
+  const { storyScene } = await import('../../gameworld/story.js');
+  const { buildSceneRunner } = await import('./scene-runner.js');
+  const cinematic = { event: 'victory', performance: 'expressive', seed: 42 };
+  const M = manifest([]);
+  M.play.scenes = [storyScene({ id: 'win', who: ['mayor'], when: { start: true }, cinematic })];
+  const takes = sceneTakes(M);
+  const program = lowerPlay(M, { player: 'hero' }).scenes;
+  expect(sceneTakesOn(program)).toBe(true);
+  const runner = buildSceneRunner(), state = runner.create(program);
+  runner.hear(state, ['scene:win']);
+  runner.step(state, 0, {});
+  runner.step(state, 0.8, {});
+  const { clip, u } = runner.view(state).performance;
+  expect(u).toBeCloseTo(.1);
+  expect(takes.mayor[clip].act.body[0].gesture).toBe('cheer');
+  expect(takes.hero[clip].act.body[0].gesture).toBe('clap');
+  expect(takes.hero[clip].perform.beats.some(b => b.face === 'amused')).toBe(true);
+  runner.step(state, .01, { skip: true });
+  expect(runner.view(state).performance).toBeUndefined();
+});

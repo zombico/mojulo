@@ -1,4 +1,5 @@
 import { streamOf } from '../city/plan/dice.js';
+import { delivery } from './performance.js';
 import { direct } from './director.js';
 import { READ_PAD } from '../persona/read.js';
 import { WALK, TURN, LOOK } from '../actor/scene.js';
@@ -28,13 +29,15 @@ export function stageOrder(intent, cast) {
   while (cast.includes(mark)) mark += '-x';
   marks[mark] = [1, 0];
   const hold = (intent.duration ?? 8) - READ_PAD.lead - READ_PAD.tail - LOOK - 2 * TURN - Math.hypot(dx, dy) / WALK;
+  const pause = intent.performance ? Math.min(hold - 0.1, delivery(intent).delay) : 0;
   return {
     marks,
     script: [
       observer + ' looks at ' + lead + '.',
+      ...(pause > 0 ? [lead + ' waits ' + pause.toFixed(3) + ' seconds.'] : []),
       lead + ' crosses to ' + mark + '.',
       lead + ' turns to ' + observer + '.',
-      observer + ' waits ' + hold.toFixed(3) + ' seconds.',
+      observer + ' waits ' + (hold - pause).toFixed(3) + ' seconds.',
     ].join('\n'),
   };
 }
@@ -54,6 +57,11 @@ export function stageLive(intent, stand, heading, anchor, others) {
   const face = round((Math.atan2(anchor[1] - to[1], anchor[0] - to[0]) * 180) / Math.PI);
   const who = stand.id;
   const shots = direct(intent, ['hero', who]);
-  const speed = round(Math.max(WALK, Math.hypot(dx, dy) / (shots[0].for + shots[1].for - 0.25)));
+  const speed = round(
+    Math.max(
+      WALK * (intent.performance ? delivery(intent).pace : 1),
+      Math.hypot(dx, dy) / (shots[0].for + shots[1].for - 0.25),
+    ),
+  );
   return { who, to, face, speed, then: 'stay', find: true };
 }
