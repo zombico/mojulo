@@ -92,7 +92,7 @@ function ballMesh(c, a, b, radii, rings, seg, groupOf = () => null) {
 
 /** a LID: a closed shell, a lune of the sphere about G between its back φa and its edge φe (degrees from the top, about
  *  the across axis X: 0 up, 90 the gaze's level, 180 down), the edge arched, the lip rolled; ψ across, the corners capped */
-function lidMesh(G, X, U, F, { rIn, rOut, back, edge, arch, cols = 14, rows = 5 }) {
+function lidMesh(G, X, U, F, { rIn, rOut, back, edge, arch, portrait, cols = 14, rows = 5 }) {
   const s = Math.sign(edge - back), P = [], points = {}, faces = {}, normals = {};
   const at = (r, psi, phi) => { const cp = Math.cos(rad(psi)), sp = Math.sin(rad(psi)), cf = Math.cos(rad(phi)), sf = Math.sin(rad(phi));
     return add(G, mul(add(mul(X, sp), mul(add(mul(U, cf), mul(F, sf)), cp)), r)); };
@@ -110,6 +110,12 @@ function lidMesh(G, X, U, F, { rIn, rOut, back, edge, arch, cols = 14, rows = 5 
   points.ca = capA.map(r6); points.cb = capB.map(r6);
   for (let i = 0; i < cols; i++) for (let k = 0; k < n; k++) { const k1 = (k + 1) % n; faces[`f${2 * (i * n + k)}`] = [id(i, k), id(i + 1, k), id(i + 1, k1)]; faces[`f${2 * (i * n + k) + 1}`] = [id(i, k), id(i + 1, k1), id(i, k1)]; }
   for (let k = 0; k < n; k++) { faces[`a${k}`] = ['ca', id(0, (k + 1) % n), id(0, k)]; faces[`b${k}`] = ['cb', id(cols, k), id(cols, (k + 1) % n)]; }
+  // Close each end against the shell's edge direction. Preserve older
+  // recipes' winding when rebuilding their original meshes.
+  if (portrait) for (let k=0; k<n; k++) {
+    faces['a'+k].reverse();
+    faces['b'+k].reverse();
+  }
   // (wound one way throughout; turned over whole if that way is inward: the signed volume)
   let vol = 0; for (const t of Object.values(faces)) { const Q = t.map((v) => sub(points[v], G)); vol += dot(Q[0], cross(Q[1], Q[2])); }
   if (vol < 0) for (const k of Object.keys(faces)) { const t = faces[k]; faces[k] = [t[0], t[2], t[1]]; }
@@ -138,7 +144,9 @@ export function featureFace({ field, H, eye, rest = 'happy', groups, mouth }) {
   const E = FEATURE_FACE, restE = E[rest] ?? E.happy, rg = eye.r, O = eye.rest ?? null;
   // (a plan's resting face, its eye's `rest`: the upper lid's open edge (its shut edge kept, so a blink still meets the
   // lower lid) and the brow's place moved for every expression alike)
-  const C = O ? { ...FEATURE_EYE, upper: [FEATURE_EYE.upper[0] - (O.lid ?? 0), FEATURE_EYE.upper[1]], brow: { ...FEATURE_EYE.brow, at: O.at ?? FEATURE_EYE.brow.at } } : FEATURE_EYE;
+  const C = O ? { ...FEATURE_EYE,
+    iris: O.iris ?? FEATURE_EYE.iris, pupil: O.pupil ?? FEATURE_EYE.pupil, toe: O.toe ?? FEATURE_EYE.toe,
+    upper: [FEATURE_EYE.upper[0] - (O.lid ?? 0), FEATURE_EYE.upper[1]], brow: { ...FEATURE_EYE.brow, r: O.browR ?? FEATURE_EYE.brow.r, at: O.at ?? FEATURE_EYE.brow.at } } : FEATURE_EYE;
   // the globe's centre: along the eye's direction from the head's centre to the skin, then in by its proud share
   const dir = unit([Math.cos(rad(eye.el)) * Math.sin(rad(eye.az)), Math.cos(rad(eye.el)) * Math.cos(rad(eye.az)), Math.sin(rad(eye.el))]);
   let lo = 0, hi = 2 * Math.max(H.rx, H.ry, H.rz);
@@ -157,8 +165,8 @@ export function featureFace({ field, H, eye, rest = 'happy', groups, mouth }) {
   // (the catchlight: a small bright lens on the cornea toward the key light, up and to the figure's right)
   const lc = unit(add(g, add(mul(U, 0.42), mul(X, 0.3)))), catchlight = ballMesh(add(G, mul(lc, rg * 1.005)), lc, U, [rg * 0.03, rg * C.catch, rg * C.catch * 0.8], [45, 90, 135], 8);
   // THE LIDS at rest: lunes about G, the upper's back over the top and behind it, the lower's under and behind
-  const upper = lidMesh(G, X, U, F, { rIn: rg * C.shell[0], rOut: rg * C.shell[1], back: -C.back, edge: R0.up, arch: C.arch });
-  const lower = lidMesh(G, X, U, F, { rIn: rg * C.shell[0], rOut: rg * C.shell[1], back: 180 + C.back, edge: R0.low, arch: C.arch * 0.8 });
+  const upper = lidMesh(G, X, U, F, { portrait:eye.portrait, rIn: rg * C.shell[0], rOut: rg * C.shell[1], back: -C.back, edge: R0.up, arch: C.arch });
+  const lower = lidMesh(G, X, U, F, { portrait:eye.portrait, rIn: rg * C.shell[0], rOut: rg * C.shell[1], back: 180 + C.back, edge: R0.low, arch: C.arch * 0.8 });
   // THE BROW: a soft bar over the eye, set by its rest lift (degrees about the globe's across axis) and tilt
   const B = C.brow, browDir = (lift) => { const phi = 90 - B.at - lift; return unit(add(mul(U, Math.cos(rad(phi))), mul(F, Math.sin(rad(phi))))); };
   // (seated on the skin along its direction from the globe's centre, at its rest lift)
@@ -171,8 +179,8 @@ export function featureFace({ field, H, eye, rest = 'happy', groups, mouth }) {
     J(`eyeC${S}`, m(G)); J(`eyeTip${S}`, m(add(G, mul(g, rg)))); J(`lidTip${S}`, m(add(G, mul(U, rg * 1.3)))); J(`lidLowTip${S}`, m(add(G, mul(U, -rg * 1.3)))); J(`browTip${S}`, m(add(G, mul(U, rg * 1.6))));
     bones.push({ id: `eye${S}`, head: `eyeC${S}`, tail: `eyeTip${S}` }, { id: `lid${S}`, head: `eyeC${S}`, tail: `lidTip${S}` }, { id: `lidLow${S}`, head: `eyeC${S}`, tail: `lidLowTip${S}` }, { id: `brow${S}`, head: `eyeC${S}`, tail: `browTip${S}` });
     // (each side its own lid at its own rest: the smirk rests one lid lower)
-    const up = S === 'R' || R.up === R0.up ? upper : mirrorMesh(lidMesh(G, X, U, F, { rIn: rg * C.shell[0], rOut: rg * C.shell[1], back: -C.back, edge: R.up, arch: C.arch }));
-    const low = S === 'R' || R.low === R0.low ? lower : mirrorMesh(lidMesh(G, X, U, F, { rIn: rg * C.shell[0], rOut: rg * C.shell[1], back: 180 + C.back, edge: R.low, arch: C.arch * 0.8 }));
+    const up = S === 'R' || R.up === R0.up ? upper : mirrorMesh(lidMesh(G, X, U, F, { portrait:eye.portrait, rIn: rg * C.shell[0], rOut: rg * C.shell[1], back: -C.back, edge: R.up, arch: C.arch }));
+    const low = S === 'R' || R.low === R0.low ? lower : mirrorMesh(lidMesh(G, X, U, F, { portrait:eye.portrait, rIn: rg * C.shell[0], rOut: rg * C.shell[1], back: 180 + C.back, edge: R.low, arch: C.arch * 0.8 }));
     segments.push(
       { name: `globe${S}`, kind: 'mesh', group: 'Sclera', mesh: mm(globe), bind: `eye${S}` },
       { name: `catch${S}`, kind: 'mesh', group: 'Sclera', mesh: mm(catchlight), bind: `eye${S}` },
@@ -193,7 +201,7 @@ export function featureFace({ field, H, eye, rest = 'happy', groups, mouth }) {
     chains[`brow${S}`] = { axis: 'y', sign: inner, links: [{ pivot: `eyeC${S}`, joints: [`browTip${S}`] }] };
   }
   // THE MOUTH (integrated: on the muzzle's skin, nothing standing off it)
-  const mouthOf = mouthParts({ field, mouth, rest: restE.mouth ?? { open: 0, smile: 0 } });
+  const mouthOf = mouthParts({ field, mouth, portrait:eye.portrait, rest: restE.mouth ?? { open: 0, smile: 0 } });
   segments.push(...mouthOf.segments); Object.assign(joints, mouthOf.joints); bones.push(...mouthOf.bones); Object.assign(chains, mouthOf.chains);
   /** an expression's channel values: its differences from the rest face (degrees) */
   const channels = (name) => {
@@ -216,7 +224,7 @@ export function featureFace({ field, H, eye, rest = 'happy', groups, mouth }) {
 }
 
 /** the mouth's parts and channels: the line (the philtrum and the smile) and the open mouth, at the rest's smile and opening */
-function mouthParts({ field, mouth, rest }) {
+function mouthParts({ field, mouth, portrait, rest }) {
   const C = FEATURE_MOUTH, P3 = (p) => ({ x: p[0], y: p[1], z: p[2] }), f = (p) => field(P3(p));
   const grad = (p, e = 1e-4) => unit([f(add(p, [e, 0, 0])) - f(sub(p, [e, 0, 0])), f(add(p, [0, e, 0])) - f(sub(p, [0, e, 0])), f(add(p, [0, 0, e])) - f(sub(p, [0, 0, e]))]);
   const onSkin = (p) => { let q = p; for (let i = 0; i < 6; i++) { const g = grad(q), d = f(q); q = sub(q, mul(g, d)); } return q; };
@@ -246,13 +254,20 @@ function mouthParts({ field, mouth, rest }) {
   const rotDown = (p, deg) => { const a = -rad(deg), c = Math.cos(a), s2 = Math.sin(a), d = sub(p, piv); return add(piv, [d[0], d[1] * c - d[2] * s2, d[1] * s2 + d[2] * c]); };
   const openAt = (o) => Math.max(o * C.drop, C.shut), restDeg = openAt(rest.open ?? 0);
   const op = {}, on = {}, of = {}, ob = {}, og = {}, R = C.rows;
-  curve.forEach((p, i) => { const n = grad(p), base = add(p, mul(n, C.under)), sx = Math.sqrt(Math.max(0, 1 - (p[0] / hx) ** 2));
-    for (let v = 0; v <= R; v++) { const share = (v / R) * sx, id = `o${i}_${v}`; op[id] = rotDown(base, restDeg * share).map(r6); on[id] = n.map(r4); ob[`st0.${id}`] = wOf(p, r4(share)); } });
+  // Projection can push the cheeks past hx. Use the sample position for
+  // the aperture and a single shared vertex at each closed corner.
+  const tip = i => portrait && (i === 0 || i === curve.length-1);
+  const vertex = (i,v) => 'o'+i+'_'+(tip(i) ? 0 : v);
+  curve.forEach((p, i) => { const n = grad(p), base = add(p, mul(n, C.under)), sx = Math.sqrt(Math.max(0, 1 - (portrait ? 1-2*i/(curve.length-1) : p[0] / hx) ** 2));
+    for (let v = 0; v <= (tip(i) ? 0 : R); v++) { const share = (v / R) * sx, id = `o${i}_${v}`; op[id] = rotDown(base, restDeg * share).map(r6); on[id] = n.map(r4); ob[`st0.${id}`] = wOf(p, r4(share)); } });
   for (let i = 0; i + 1 < curve.length; i++) for (let v = 0; v < R; v++) {
-    const a = `o${i}_${v}`, b = `o${i + 1}_${v}`, c = `o${i + 1}_${v + 1}`, d = `o${i}_${v + 1}`, g = v >= R - 2 && Math.abs(curve[i][0]) < 0.55 * hx ? 'Tongue' : null;
-    const out = grad(curve[i]), Q = [op[a], op[b], op[c]], N = cross(sub(Q[1], Q[0]), sub(Q[2], Q[0])), flip = dot(N, out) < 0;
-    of[`f${2 * (i * R + v)}`] = flip ? [a, c, b] : [a, b, c]; of[`f${2 * (i * R + v) + 1}`] = flip ? [a, d, c] : [a, c, d];
-    if (g) { og[`f${2 * (i * R + v)}`] = g; og[`f${2 * (i * R + v) + 1}`] = g; }
+    const a = vertex(i,v), b = vertex(i+1,v), c = vertex(i+1,v+1), d = vertex(i,v+1), g = v >= R - 2 && Math.abs(curve[i][0]) < 0.55 * hx ? 'Tongue' : null;
+    const out = grad(curve[i]), Q = [op[a], op[b], op[c]], N = cross(sub(Q[1], Q[0]), sub(Q[2], Q[0]));
+    // The sampled curve runs from +x to -x, and the rows run down.
+    const flip = portrait || dot(N, out) < 0;
+    const first = 'f'+2*(i*R+v), second = 'f'+(2*(i*R+v)+1);
+    if (b !== c) { of[first] = flip ? [a,c,b] : [a,b,c]; if (g) og[first] = g; }
+    if (a !== d) { of[second] = flip ? [a,d,c] : [a,c,d]; if (g) og[second] = g; }
   }
   const mid = curve[(C.samples - 1) / 2], jawTip = add(piv, mul(unit([0, mid[1] - piv[1], mid[2] - piv[2]]), Math.hypot(mid[1] - piv[1], mid[2] - piv[2])));
   const joints = { mouthC: { at: piv.map(r4), rides: 'head' }, jawTip: { at: jawTip.map(r4), rides: 'head' }, cornerTipR: { at: curve[0].map(r4), rides: 'head' }, cornerTipL: { at: curve.at(-1).map(r4), rides: 'head' } };

@@ -426,6 +426,7 @@ export function rollMascot({ brief = '', facets: asked0 = {}, seed = 1, path = '
   const named = { ...fromBrief.facets, ...(tune !== undefined && !fromBrief.facets.style ? { style: 'feature' } : {}), ...asked0 };
   // an animal decides the facets its card names, under whatever the operator asked for (it is an ask too)
   const card = named.animal && named.animal !== 'none' ? animalCard(named.animal) : null;
+  if (sheetTune?.portrait === 'grande' && card?.id !== 'raccoon') throw new Error("The grande portrait requires animal: 'raccoon'");
   const given = { ...set, ...(card ? animalFacets(card) : {}), ...named };
   delete given.animal;
   // (the feature style draws no fish: one asked for in it is drawn in the toon, and the sheet says so)

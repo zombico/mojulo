@@ -179,6 +179,27 @@ export function coatLayers({ V, F, field, shapes, weights }, marks, { lift = FEA
     const ridingBones = new Set(ridden.map((B) => B.bone)), riding = (p, b) => { const w = Object.entries(weights(p)).filter(([k]) => ridingBones.has(k)), t = w.reduce((a, [, x]) => a + x, 0);
       if (!t) return { [b]: 1 }; const W = w.map(([k, x]) => [k, r4(x / t)]); W[0][1] = r4(W[0][1] + 1 - W.reduce((a, [, x]) => a + x, 0)); return Object.fromEntries(W); };
     S.V.forEach((p, i) => { points[`v${i}`] = add(p, mul(N[i], h)).map(r6); normals[`v${i}`] = N[i].map(r4); const b = boneAt(p); blend[`st0.v${i}`] = b ? riding(p, b) : weights(p); });
+    // A cut through a narrow crease can yield distinct samples that round
+    // to the same lifted point. Weld before looking up the rim so a collapsed
+    // triangle cannot strand a wall or leave a duplicate skin weight.
+    if (mark.weld) {
+      const vertex = S.V.map((_, i) => i);
+      const root = i => { while (vertex[i] !== i) i = vertex[i]; return i; };
+      const top = S.V.map((_, i) => points[`v${i}`].join(','));
+      const foot = S.V.map((p, i) => sub(p, mul(N[i], h * 0.5)).map(r6).join(','));
+      for (const t of S.F) for (let k = 0; k < 3; k++) {
+        const a = t[k], b = t[(k + 1) % 3];
+        if (top[a] === top[b] || foot[a] === foot[b]) vertex[root(b)] = root(a);
+      }
+      vertex.forEach((_, i) => {
+        vertex[i] = root(i);
+        if (i === vertex[i]) return;
+        delete points[`v${i}`];
+        delete normals[`v${i}`];
+        delete blend[`st0.v${i}`];
+      });
+      S.F = S.F.map(t => t.map(i => vertex[i])).filter(t => new Set(t).size === 3);
+    }
     S.F.forEach((t, i) => { faces[`f${i}`] = t.map((v) => `v${v}`); });
     const E2 = new Map(); for (const t of S.F) for (let k = 0; k < 3; k++) { const a = t[k], b = t[(k + 1) % 3]; E2.set(`${a}|${b}`, true); }
     const boundary = []; let w = 0;

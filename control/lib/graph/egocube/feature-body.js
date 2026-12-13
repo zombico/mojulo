@@ -1,3 +1,4 @@
+import { grandeColours } from './feature-grande.js';
 /**
  * THE FEATURE BODY: a mascot in the `feature` style (feature animation's animals: docs/mascot.md) drawn as ONE SKIN OF
  * EGGS, the 1028 relational route made whole-body. Relations in head units place points in the animal's frame; an egg sits
@@ -238,7 +239,7 @@ function laidOut(build, height) {
     });
   }
   // (the coat's marks in metres: a stroke drawn `both` mirrored to the left)
-  const marks = (build.marks ?? []).map((m) => ({ name: m.name, group: m.group, ...(m.cut ? { cut: true } : {}), ...(m.rigid ? { rigid: true } : {}), ...(m.levels !== undefined ? { levels: m.levels } : {}),
+  const marks = (build.marks ?? []).map((m) => ({ name: m.name, group: m.group, ...(m.weld ? { weld: true } : {}), ...(m.cut ? { cut: true } : {}), ...(m.rigid ? { rigid: true } : {}), ...(m.levels !== undefined ? { levels: m.levels } : {}),
     ...(m.eggs ? { eggs: m.eggs } : {}),
     ...(m.regions ? { regions: m.regions.map((E) => egg({ c: S(E.c), u: E.u, r: E.r.map((v) => v * h), e: E.e ?? 0, hint: E.hint, bone: null, group: m.group, join: 0 })) } : {}),
     ...(m.strokes ? { strokes: m.strokes.flatMap((x) => { const one = (pts) => stroke({ points: pts.map((p) => SH(p, m.on)), r: x.r.map((v) => r6(v * h)) }); return x.both ? [one(x.points), one(x.points.map(mirrorX))] : [one(x.points)]; }) } : {}),
@@ -311,6 +312,7 @@ function featurePalette(pal, id, build) {
   const F = build.face ? speciesParams(build.face)?.colors : null;
   if (F?.nose) spot.Nose = F.nose;
   if (F?.ash) spot.Belly = F.ash;
+  if (build.tune?.portrait === 'grande') Object.assign(spot, grandeColours);
   if (build.plan !== 'bird') return { ...pal, Sock: pal.Beak, Wing: pal.Body, Flight: pal.Body, ...spot };
   const P = plumageOf(id), C = speciesParams(id)?.colors ?? {}, own = build.belly !== 'none' && build.belly !== 'tuxedo' && C.belly;
   return { ...pal, ...wingTones(pal.Body, P), Sock: P.sock ?? pal.Beak, ...(P.crown ? { Crown: P.crown } : {}), ...(P.neck ? { Mane: P.neck } : {}), ...(P.bar ? { Bar: P.bar } : {}), ...(P.tip ? { Tip: P.tip } : {}), ...(own ? { Belly: C.belly } : {}) };

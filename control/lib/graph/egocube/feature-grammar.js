@@ -1,3 +1,4 @@
+import { grandeMuzzle, grandeMask, grandeEye, grandeCheeks } from './feature-grande.js';
 /**
  * THE FEATURE GRAMMAR: the feature style's principles as numbers, and the converter that applies them to any animal in
  * the fauna roster (docs/feature-style.md). A species' mascot card (mascot-animals.js animalCard: its family and its kit)
@@ -497,12 +498,13 @@ function tuneRead(tune, fn) {
   const moved = Object.fromEntries(Object.entries(tune.structure).filter(([, v]) => v !== 1)), notes = [];
   if (fn?.held?.includes('arms')) notes.push(`the arms asked ${moved.arms}× are kept as long as the forepaws need to reach the floor on all fours`);
   if (fn?.held?.includes('legs')) notes.push(`the legs asked ${moved.legs}× are kept as long as the trunk needs to clear the floor on all fours`);
-  return { structure: moved, decoration: { ...tune.decor }, ...(tune.tuft ? { tuft: tune.tuft } : {}), detail: tune.detail.id, ...(notes.length ? { notes } : {}) };
+  return { ...(tune.portrait ? { portrait:tune.portrait } : {}), structure: moved, decoration: { ...tune.decor }, ...(tune.tuft ? { tuft: tune.tuft } : {}), detail: tune.detail.id, ...(notes.length ? { notes } : {}) };
 }
 
 export function featureBuild(card, { decor = {}, tune = null } = {}) {
   // (the structure's sizes: the family's designed ones and the operator's tune, multiplied: feature-tune.js)
   // (the decoration: the style's dials, a species' own (SPECIES_TUNE `decor`), the caller's, the operator's tune)
+  const grande = tune?.portrait === 'grande' && card.id === 'raccoon';
   const Z = sizesOf(card.family, tune?.structure ?? null), D = { ...FEATURE_DECOR, ...(SPECIES_TUNE[card.id]?.decor ?? {}), ...decor, ...(tune?.decor ?? {}) }, plan = PLAN_OF[card.family] ?? 'stander', P = PLANS[plan];
   // (the family's tuning, a species' own over it: SPECIES_TUNE)
   const T = { ...(FAMILY_TUNE[card.family] ?? {}), ...(SPECIES_TUNE[card.id] ?? {}) };
@@ -540,7 +542,8 @@ export function featureBuild(card, { decor = {}, tune = null } = {}) {
   const headEgg = kH === 1 ? (x) => ({ ...x, c: onHead(x.c) }) : (x) => ({ ...x, c: onHead(x.c), r: sc(x.r, kH) });
   const headTuft = kH === 1 ? (x) => ({ ...x, root: onHead(x.root) }) : (x) => (x ? { ...x, root: onHead(x.root), len: x.len * kH, r: x.r * kH } : x);
   // THE MUZZLE (the kit's, else the plan's), its mouth and its pale zone
-  const mz0 = bk ? beakParts(bk, B.hd) : (MUZZLES[K.muzzle] ?? MUZZLES[P.muzzle])(), mz = stretched(mz0, Z?.muzzle ?? 1);
+  if (grande) grandeCheeks(B.eggs,onHead,kH);
+  const mz0 = grande ? grandeMuzzle() : bk ? beakParts(bk, B.hd) : (MUZZLES[K.muzzle] ?? MUZZLES[P.muzzle])(), mz = stretched(mz0, Z?.muzzle ?? 1);
   // (a beak is made at the head's scale already; a muzzle module's sizes take the tuned head's)
   const mzEgg = bk ? (x) => ({ ...x, c: onHead(x.c) }) : headEgg, mzTuft = bk ? (x) => ({ ...x, root: onHead(x.root) }) : headTuft, mzR = bk ? 1 : kH;
   // (a raptor's head frowns: a brow ridge over each eye)
@@ -548,7 +551,7 @@ export function featureBuild(card, { decor = {}, tune = null } = {}) {
   B.eggs.push(...mz.eggs.map(mzEgg));
   for (const l of mz.limbs ?? []) B.limbs.push(mzR === 1 ? { ...l, a: onHead(l.a), b: onHead(l.b) } : { ...l, a: onHead(l.a), b: onHead(l.b), ra: l.ra * mzR, rb: l.rb * mzR });
   for (const t of mz.tufts ?? []) B.tufts.push(mzTuft(t));
-  const mouth = { ...Object.fromEntries(Object.entries(mz.mouth).map(([k, p]) => [k, onHead(p)])), rise: 0.05, sag: 0.012 };
+  const mouth = { ...Object.fromEntries(Object.entries(mz.mouth).map(([k, p]) => [k, onHead(p)])), rise: grande ? .072*kH : 0.05, sag: grande ? .018*kH : 0.012 };
   // (BUCK TEETH, a rodent's: two incisors side by side just under the mouth's middle, standing a little proud of the lip,
   // in the roster's own tooth colour (a beaver's orange))
   if (K.teeth === 'buck') { const m = mz.mouth.centre; B.eggs.push(headEgg({ name: 'incisorR', c: [0.042, m[1] - 0.05, m[2] - 0.09], u: unit([0, 0.25, -1]), r: [0.095, 0.042, 0.03], hint: [1, 0, 0], bone: 'head', group: 'Teeth', join: 0.01 })); }
@@ -651,7 +654,7 @@ export function featureBuild(card, { decor = {}, tune = null } = {}) {
       { name: 'crownA', root: [-0.14, 0.16, 3.3], aim: [0.42, 0.28, 1], len: 0.4, r: 0.12, curl: 24, bend: swept, bone: 'head', join: 0.05 },
       { name: 'crownB', root: [-0.01, 0.06, 3.34], aim: [0.5, 0.2, 1], len: 0.33, r: 0.11, curl: 22, bend: swept, bone: 'head', join: 0.05 },
       { name: 'crownC', root: [0.12, -0.04, 3.32], aim: [0.6, 0.12, 1], len: 0.26, r: 0.095, curl: 20, bend: swept, bone: 'head', join: 0.05 },
-    ]) B.tufts.push(headTuft(dialled(t, D.crown)));
+    ]) B.tufts.push(headTuft(dialled(t, grande ? .42*D.crown : D.crown)));
   }
   // (a scaled skin's points: a dorsal row of spines in the same falling rhythm, from the crown down the silhouette's back
   // to the tail; a snake's and a shelled animal's back stay smooth)
@@ -722,7 +725,7 @@ export function featureBuild(card, { decor = {}, tune = null } = {}) {
     }
     B.tufts.push(headTuft(dialled({ name: 'forelock', root: [0, -0.02, 3.36], aim: [0.1, 0.75, -0.35], len: 0.36, r: 0.12, tip: 0.2, curl: 25, bend: [0, 0, -1], bone: 'head', group: 'Mane', join: 0.05 }, D.mane)));
   }
-  const eye0 = { ...P.eye, ...(K.eyes === 'top' ? { el: 32, az: 20 } : {}), proud: 0.42, ...(T.eye ?? {}) }, kY = (Z?.eyes ?? 1) * kH;
+  const eye0 = grande ? grandeEye : { ...P.eye, ...(K.eyes === 'top' ? { el: 32, az: 20 } : {}), proud: 0.42, ...(T.eye ?? {}) }, kY = (Z?.eyes ?? 1) * kH;
   // (eyes bulging on domes: a frog's, on top of its head; each dome on the ray the face seats its globe along, so the
   // globe sits on it: feature-face.js)
   if (T.eyeDomes) {
@@ -736,7 +739,7 @@ export function featureBuild(card, { decor = {}, tune = null } = {}) {
   const names = new Set([...B.eggs.map((e) => e.name), ...B.eggs.filter((e) => /R$/.test(e.name)).map((e) => e.name.replace(/R$/, 'L'))]);
   const has = (n) => names.has(n);
   const zone = (name, group, eggs) => { const own = eggs.filter(has); if (own.length) B.marks.push({ name, group, eggs: own }); };
-  if (mz.eggs.some((e) => e.name === 'muzzle' && e.group === 'Belly')) zone('muzzle', 'Belly', ['muzzle', 'chin', 'jowlR', 'jowlL']);
+  if (mz.eggs.some((e) => e.name === 'muzzle' && e.group === 'Belly')) zone('muzzle', 'Belly', ['muzzle', 'chin', 'jowlR', 'jowlL', ...(grande ? ['padR','padL','jaw'] : [])]);
   if (mz.nose && mz.nose !== 'beak' && mz.nose !== 'bill') zone('nose', 'Nose', [mz.nose]);
   if (mz.pale) zone('throat', 'Belly', mz.pale);
   // (the belly: the species' own, on this silhouette, or none)
@@ -763,7 +766,8 @@ export function featureBuild(card, { decor = {}, tune = null } = {}) {
   for (const x of [...B.eggs, ...B.tufts, ...B.limbs]) if (x?.group && !['Body', 'Belly'].includes(x.group)) for (const n of /R$/.test(x.name) ? [x.name, x.name.replace(/R$/, 'L')] : [x.name]) if (!zoned.has(n)) (byGroup[x.group] ??= []).push(n);
   for (const [g, eggs] of Object.entries(byGroup)) B.marks.push({ name: `zone${g}`, group: g, eggs });
   const layers = [];
-  if (K.pattern === 'mask') layers.push(
+  if (grande) layers.push(...grandeMask(onHead,kH));
+  else if (K.pattern === 'mask') layers.push(
     { name: 'mask', group: 'Patch', on: 'head', strokes: [{ both: true, points: [[0.04, 0.68, 2.8], [0.3, 0.56, 2.79], [0.5, 0.38, 2.62], [0.66, 0.22, 2.44]].map(onHead), r: [0.1, 0.19, 0.13, 0.025] }] },
     { name: 'stripe', group: 'Patch', on: 'head', strokes: [{ points: [[0, 0.7, 2.92], [0, 0.55, 3.18], [0, 0.2, 3.36]].map(onHead), r: [0.05, 0.08, 0.02] }] });
   if (K.pattern === 'patches') layers.push({ name: 'patches', group: 'Patch', on: 'head', strokes: [{ both: true, points: [[0.16, 0.66, 2.86], [0.32, 0.54, 2.76], [0.4, 0.44, 2.64]].map(onHead), r: [0.12, 0.16, 0.05] }] });

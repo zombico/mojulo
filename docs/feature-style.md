@@ -337,6 +337,21 @@ tune: {
   bear's head lost on its barrel, a canine's face too short for its name), its structure dials are set as designed, and
   the operator's multiply over them.
 
+### Grande raccoon
+
+Use `tune.portrait` to give the feature raccoon broader cheeks, a cream brow sweep, amber eyes and a wider smile.
+
+```js
+create_character({
+  as: 'mascot',
+  spec: { facets: { style: 'feature', animal: 'raccoon' }, tune: { portrait: 'grande' } }
+})
+```
+
+Grande uses the same body rig, upright expressions and four-legged gaits as the standard raccoon.
+The portrait includes warm coat colours and works with either detail tier. Omit the portrait to use the
+standard head. Other feature species reject this portrait.
+
 ### The detail tiers
 
 | Tier | The skin | The decoration | The light |
