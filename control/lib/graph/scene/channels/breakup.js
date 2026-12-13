@@ -5,7 +5,7 @@ export function breakupEffects(THREE, scene) {
   const mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(), new THREE.MeshBasicMaterial(), 192);
   mesh.name = 'Breakup fragments';
   mesh.visible = mesh.frustumCulled = false;
-  mesh.raycast = () => {};
+  mesh.raycast = function () {};
   scene.add(mesh);
   const t = new THREE.Object3D(), color = new THREE.Color();
   return function step(active, seconds, cue) {
