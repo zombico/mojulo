@@ -20,3 +20,16 @@ Use simple ids with letters, digits, underscores and hyphens. Keep identity, par
 Start with an empty inventory or retain approved entries. Read assets by action. Render jobs request external passes. For generate jobs follow commissions, deferring sheets with waitingFor until the pose is approved. Supply the reference file, brief and ordered items to the artist. Extract and register individual drawings. Set bible.inventory[key] to an object with ref, source and status review. Change to approved only after inspection. Rerun after every edit. Coverage reflects declarations, with no file access in the planner. A blocked event names its missing keys. The HTML is a readout, so edit the JSON.
 
 Westwind records the previous study as an approved fixture. Artwork stays external. Delete the five inventory keys below courier/v1/turned/ to reproduce one facial sheet. At frame 134 Relief combines shut eyes and an open mouth while Hesitation holds the base. The profile blink is a procedural note outside these replacement tracks.
+
+## Hybrid compositor and Westwind courtyard
+
+From control, the optional study uses @napi-rs/canvas (tested with 0.1.100) and an external directory containing transparent walk-01.png through walk-08.png, each 443 pixels square with the head near (221,177) and travel up the page. Keep art and output outside source control. Install the optional canvas module in a separate directory and set NODE_PATH to that directory's node_modules.
+
+    node scripts/westwind.mjs /path/to/cels proof
+    node scripts/westwind.mjs /path/to/cels movie | ffmpeg -f image2pipe -framerate 24 -vcodec mjpeg -i - -c:v libx264 -pix_fmt yuv420p -crf 15 crossing.mp4
+
+Proof writes Court.jpg. Movie emits 192 silent frames. The shot holds each drawing for three frames. Its rolled overhead projection keeps the architecture fixed while an optical push slowly tightens the crop. A foreground branch briefly conceals the crossing.
+
+Use frameLayers(plan, eventId, frame) for the active drawings. composite(ctx, layers, shot) draws in ascending depth, with stable ties, optional opacity and half-open start/end. Each layer supplies draw(ctx, shot). overhead projects world metres to pixels and plane reverses the projection at a specified height.
+
+formStage builds a light-space triangle index with era/sun and gets the two direct visibility responses from Form sunLitFaces. shadePass applies one response per nontransparent sample in linear light. The study uses an upward normal and a height approximation over the painted character. A joint silhouette projects her shadow. The posts and rails are 3D geometry, with painted ground and foliage layers. Depth ordering is authored. This is a fixed-view example with no general depth buffer, automatic foot locking or inferred character geometry.
