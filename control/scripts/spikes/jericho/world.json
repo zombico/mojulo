@@ -1,7 +1,7 @@
 {
   "id": "hidden-jericho",
   "name": "Steel Serpents",
-  "front": { "tagline": "Hidden Jericho   /   North Atlantic" },
+  "front": { "wordmark": "steel-serpents", "tagline": "Hidden Jericho   /   North Atlantic" },
   "ui": {
     "theme": {
       "from": "night-op",

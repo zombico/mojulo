@@ -171,9 +171,9 @@ Each of these is a demo, a first level you can play in the browser, and a templa
 <sub><i>An action adventure or an action RPG, after A Link to the Past.</i> Sword and shield, a world opened region by region, each in its own light, crossed on foot or on horseback.<br><a href="https://zombico.github.io/fable-of-artesia-mojulo-demo/">Play</a> · <a href="https://github.com/zombico/fable-of-artesia-mojulo-demo">Source</a></sub>
 </td>
 <td width="33%" valign="top">
-<a href="https://zombico.github.io/steel-serpents-mojulo-game-demo/"><img src="docs/images/steel-serpents-hidden-jericho.jpg" alt="Steel Serpents: Coral crouched behind a cargo crate in the hangar, a guard ahead of him with his back turned" width="260"></a><br>
+<a href="https://zombico.github.io/steel-serpents-mojulo-game-demo/"><img src="docs/images/steel-serpents.svg" alt="Steel Serpents — wireframe viper over the Hidden Jericho title" width="260"></a><br>
 <b><a href="https://zombico.github.io/steel-serpents-mojulo-game-demo/">Steel Serpents</a></b><br>
-<sub><i>Stealth action, after Metal Gear Solid.</i> Guards who see only what is in front of them; crouch, crawl and climb; darts and takedowns.<br><a href="https://zombico.github.io/steel-serpents-mojulo-game-demo/">Play</a> · <a href="https://github.com/zombico/steel-serpents-mojulo-game-demo">Source</a></sub>
+<sub><i>Stealth action, after Metal Gear Solid.</i> Infiltrate Hidden Jericho as Coral. Crawl behind cargo, climb past patrols and slip through the hangar unseen.<br><a href="https://zombico.github.io/steel-serpents-mojulo-game-demo/">Play</a> · <a href="https://github.com/zombico/steel-serpents-mojulo-game-demo">Source</a> · <a href="docs/images/steel-serpents-hidden-jericho.jpg">Screenshot</a></sub>
 </td>
 <td width="33%" valign="top">
 <a href="https://zombico.github.io/ebon-spirits-mojulo-demo/"><img src="docs/images/ebon-spirits-watchtower.jpg" alt="Ebon Spirits: the Warrior faces Horthval under the watchtower's bell, the dusk through the broken wall behind him" width="260"></a><br>

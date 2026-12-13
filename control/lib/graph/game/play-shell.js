@@ -38,6 +38,7 @@ import { THEMES } from '../../mana-ui/theme.js';
 import { buildControlsKernel } from '../controls/controls-kernel.js';
 import { SCHEMES } from '../controls/schemes.js';
 import { DEVICES } from '../controls/devices.js';
+import { steelMarkCss } from './steel-serpents-mark.js';
 import { FRONT_CSS, frontConfig, playFrontRuntime } from './play-front.js';
 import { stageConfig, stageCss, stageImportmap, playStageRuntime } from './front-stage-page.js';
 import { FRONT_CARDS } from '../playscape/ui/front-cards/loader.js';
@@ -256,7 +257,7 @@ ${bareHud ? '  @media (hover:hover) and (pointer:fine){#pauseBtn{display:none!im
   #debug h4{margin:0;font:600 11px system-ui,sans-serif;text-transform:uppercase;letter-spacing:.1em;color:var(--dim)}${screen ? `
   ${SCREEN_CSS}` : ''}${front ? `
   ${FRONT_CSS}` : ''}${mana ? `
-  ${shellManaCss(ui, { slides: slidesIn })}` : ''}${mana && screen ? `
+  ${shellManaCss(ui, { slides: slidesIn })}${manifest.front?.wordmark === 'steel-serpents' && manifest.title === 'Steel Serpents' ? steelMarkCss() : ''}` : ''}${mana && screen ? `
   ${manaFrameCss(screen)}` : ''}${stageCard ? `
   ${stageCss(stageCard, { mana, live: !!cfg.stage.three, treatment: cfg.stage.treatment, background: !!cfg.stage.background })}` : ''}
 </style>${stageCard && cfg.stage.three ? `<script type="importmap">${stageImportmap(frontStage.three)}</script>` : ''}</head>

@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
+<title>Steel Serpents · Hidden Jericho</title>
+<defs>
+  <radialGradient id="sea"><stop stop-color="#173838"/><stop offset="1" stop-color="#051216"/></radialGradient>
+  <pattern id="grid" width="60" height="60" patternUnits="userSpaceOnUse"><path d="M0 60V0H60" fill="none" stroke="#649b99" opacity=".28"/></pattern>
+  <path id="coast" d="M-130 -100Q-240 -6 -167 62T-268 169T-330 350T-620 490"/>
+</defs>
+<path fill="url(#sea)" d="M0 0H1200V630H0Z"/>
+<path fill="url(#grid)" d="M0 0H1200V630H0Z"/>
+<g fill="none" stroke="#519591" opacity=".38">
+  <g transform="translate(1300 -80)"><use href="#coast" transform="scale(1.000)"/><use href="#coast" transform="scale(1.067)"/><use href="#coast" transform="scale(1.133)"/><use href="#coast" transform="scale(1.200)"/><use href="#coast" transform="scale(1.267)"/><use href="#coast" transform="scale(1.333)"/><use href="#coast" transform="scale(1.400)"/><use href="#coast" transform="scale(1.467)"/><use href="#coast" transform="scale(1.533)"/><use href="#coast" transform="scale(1.600)"/><use href="#coast" transform="scale(1.667)"/><use href="#coast" transform="scale(1.733)"/><use href="#coast" transform="scale(1.800)"/><use href="#coast" transform="scale(1.867)"/><use href="#coast" transform="scale(1.933)"/><use href="#coast" transform="scale(2.000)"/><use href="#coast" transform="scale(2.067)"/><use href="#coast" transform="scale(2.133)"/><use href="#coast" transform="scale(2.200)"/><use href="#coast" transform="scale(2.267)"/></g>
+  <g transform="translate(-100 710) rotate(180)"><use href="#coast" transform="scale(1.000)"/><use href="#coast" transform="scale(1.067)"/><use href="#coast" transform="scale(1.133)"/><use href="#coast" transform="scale(1.200)"/><use href="#coast" transform="scale(1.267)"/><use href="#coast" transform="scale(1.333)"/><use href="#coast" transform="scale(1.400)"/><use href="#coast" transform="scale(1.467)"/><use href="#coast" transform="scale(1.533)"/><use href="#coast" transform="scale(1.600)"/><use href="#coast" transform="scale(1.667)"/><use href="#coast" transform="scale(1.733)"/><use href="#coast" transform="scale(1.800)"/><use href="#coast" transform="scale(1.867)"/><use href="#coast" transform="scale(1.933)"/><use href="#coast" transform="scale(2.000)"/><use href="#coast" transform="scale(2.067)"/><use href="#coast" transform="scale(2.133)"/><use href="#coast" transform="scale(2.200)"/><use href="#coast" transform="scale(2.267)"/></g>
+</g>
+<path d="M42 86V42H86M1114 42H1158V86M42 544V588H86M1114 588H1158V544" fill="none" stroke="#90bfbb" stroke-width="3"/>
+<g transform="translate(81 98) scale(1.41)"><svg width="736" height="254" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 736 254" role="img" aria-label="Steel Serpents">
+  <defs>
+    <linearGradient id="alloy" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".58" stop-color="#d9eeea"/><stop offset="1" stop-color="#85b1af"/></linearGradient>
+    <pattern id="mesh" width="16" height="14" patternUnits="userSpaceOnUse"><path d="M0 14V0H16L0 14" stroke="#23474c" stroke-width=".8" fill="none"/></pattern>
+    <g id="type" fill-rule="evenodd"><g transform="translate(0 0)"><path transform="translate(0 0)" d="M0 16L16 0H74V22H24V39H58L74 55V97L59 112H0V90H50V70L0 54Z"/><path transform="translate(84 0)" d="M0 0H74V23H50V112H24V23H0Z"/><path transform="translate(168 0)" d="M0 0H74V22H25V44H65V65H25V90H74V112H0Z"/><path transform="translate(252 0)" d="M0 0H74V22H25V44H65V65H25V90H74V112H0Z"/><path transform="translate(336 0)" d="M0 0H25V89H74V112H0Z"/></g><g transform="translate(0 125)"><path transform="translate(0 0)" d="M0 16L16 0H74V22H24V39H58L74 55V97L59 112H0V90H50V70L0 54Z"/><path transform="translate(84 0)" d="M0 0H74V22H25V44H65V65H25V90H74V112H0Z"/><path transform="translate(168 0)" d="M0 0H58L74 16V56L60 70L76 112H50L35 72H25V112H0ZM25 22V51H50V22Z"/><path transform="translate(252 0)" d="M0 0H58L74 16V58L59 73H25V112H0ZM25 22V51H50V22Z"/><path transform="translate(336 0)" d="M0 0H74V22H25V44H65V65H25V90H74V112H0Z"/><path transform="translate(420 0)" d="M0 0H24L51 62V0H74V112H51L23 51V112H0Z"/><path transform="translate(504 0)" d="M0 0H74V23H50V112H24V23H0Z"/><path transform="translate(588 0)" d="M0 16L16 0H74V22H24V39H58L74 55V97L59 112H0V90H50V70L0 54Z"/></g></g>
+  </defs>
+  <g transform="translate(46 3) skewX(-9)">
+    <use href="#type" x="-5" y="9" fill="#051217" stroke="#709b99" stroke-width="1.6"/>
+    <use href="#type" x="-2.5" y="4.5" fill="none" stroke="#709b99"/>
+    <use href="#type" fill="url(#alloy)" stroke="#eafff9" stroke-width="2"/>
+    <use href="#type" fill="url(#mesh)" opacity=".28"/>
+    <g stroke-linejoin="round" stroke="#87bab6" stroke-width="1.6" fill="none">
+    <path d="M416 108L435 70 461 35 502 13 552 3 592 6 627 20 654 43 646 62 609 63 626 77 650 81 642 94 600 92 548 66 508 76 469 98 422 112Z" fill="#11353b" stroke="#c6eeea" stroke-width="3"/>
+    <path d="M435,70L451,67 469,98M420,103L435,70M422,112L451,67M461,35L484,38 508,76M451,67L461,35M469,98L484,38M502,13L516,25 548,66M484,38L502,13M508,76L516,25M552,3L552,21 576,72M516,25L552,3M548,66L552,21M592,6L581,25 598,74M552,21L592,6M576,72L581,25M627,20L612,35 621,65M581,25L627,20M598,74L612,35M654,43L648,52 646,62M612,35L654,43M621,65L648,52M420,103 451,67 484,38 516,25 552,21 581,25 612,35 648,52M422,112 469,98 508,76 548,66 576,72 598,74 621,65 646,62M576 72L600 92 598 74 642 94 626 77 598 74"/>
+    <path d="M581 25L616 36 599 49 589 43Z" fill="#ff533d" stroke="#ff533d"/>
+    <path d="M573 18L618 33 599 32Z M623 64L636 63 627 78Z" fill="#ecfff8" stroke="none"/>
+    <path d="M637 73L669 72 687 63M669 72L684 80" stroke="#ff533d" stroke-width="3"/>
+    <path d="M424 34H456M431 23H471M439 12H492" stroke="#ff533d" stroke-width="4"/>
+  </g>
+  </g></svg></g>
+<path fill="#ff503c" d="M115 490H330L326 504H111ZM870 490H1085L1081 504H866Z"/>
+<text x="600" y="512" fill="#dcf2ec" font-family="monospace" font-size="43" letter-spacing="9" font-weight="bold" text-anchor="middle">HIDDEN JERICHO</text>
+</svg>
