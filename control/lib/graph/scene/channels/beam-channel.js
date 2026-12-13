@@ -1,3 +1,4 @@
+import {mountEnergy,energyGlow} from './energy.js';
 import { safeJson } from '../emit-util.js';
 import { FIRE_COLORANTS } from '../../fire/fire.js';
 import { wavePoints, sprayPoints } from '../../playscape/elements/elements.js';
@@ -33,6 +34,7 @@ export function beamSpecs(events) {
 }
 
 export function beamScript(specs, { fx = false } = {}) {
+  const energy=specs.some(B=>B.energy);
   const sparks = specs.some((B) => B.sparks), rings = specs.some((B) => B.rings), charge = specs.some((B) => B.charge);
   // a strand's style-floor words (scene/effect-style.js): a hue offset from the attack's colour, an opacity (an echo's),
   // a head stretched along its flight. Only emitted when an attack carries them
@@ -52,6 +54,7 @@ export function beamScript(specs, { fx = false } = {}) {
   // `fx` (the world's fxLight, scene/effect-light.js): each head, a ray's body and a charging orb throw their light
   return `
 // BEAMS: attacks fired from a hand at a target, once each, on the world clock (ink, glow and a white core)
+${energy?'const __mountEnergy = '+mountEnergy.toString()+';const __energyGlow = '+energyGlow.toString()+';':''}
 const __bmCol = ${safeJson(FIRE_COLORANTS)};
 const __bmRgb = (c) => (Array.isArray(c) ? c : typeof c === 'string' && __bmCol[c] ? __bmCol[c] : typeof c === 'string' && c[0] === '#' ? [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16) / 255) : [1, 1, 1]);
 const __bmStrand = ${strandPoints.toString()};${jag ? `
@@ -180,12 +183,20 @@ function __bmLay(mesh, spine, mult) {
 const __bmLive = {}, __bmDone = {};
 function __bmMake(M) {
   const B = M.spec, base = __bmRgb(M.color != null ? M.color : B.color), I = { M, B, from: M.from, to: M.to, copies: [], extra: [], gather: [], rgb: base };
+${energy?`
+  if(B.energy&&!B.strands.some(s=>s.fire||s.jag||s.count>1)){
+    const reduced=window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+    const glow=B.energyGlow===false?null:__energyGlow(base,B.strands,reduced,__bmHead,__bmRibbon,__bmLay,o=>{
+      scene.remove(o);if(!o.isSprite)o.geometry.dispose();o.material.dispose();
+    });
+    I.energy=__mountEnergy(THREE,scene,camera,base,reduced,glow);
+  }`:''}
   I.len = __bmLength(B, Math.hypot(M.to[0] - M.from[0], M.to[1] - M.from[1], M.to[2] - M.from[2]));
   B.strands.forEach((S, si) => {
     const rgb0 = S.color != null && M.color == null ? __bmRgb(S.color) : base, rgb = ${hue ? 'S.hue ? __bmHue(rgb0, S.hue) : ' : ''}rgb0, passes = __bmPasses(S, rgb);
     for (let j = 0; j < S.count; j++) {
       const C = { S, j, rib: [], head: [], rgb };
-      passes.forEach(([kind, mult, col, add], pi) => { C.rib.push([__bmRibbon(kind, col, add, 20 + pi), mult]); ${fire ? 'if (!S.fire) ' : ''}C.head.push([__bmHead(kind, col, add, 24 + pi), mult]); });${alpha ? `
+      ${energy?'if(!I.energy) ':''}passes.forEach(([kind, mult, col, add], pi) => { C.rib.push([__bmRibbon(kind, col, add, 20 + pi), mult]); ${fire ? 'if (!S.fire) ' : ''}C.head.push([__bmHead(kind, col, add, 24 + pi), mult]); });${alpha ? `
       if (S.alpha != null) for (const [o] of [...C.rib, ...C.head]) o.material.opacity *= S.alpha;` : ''}${jag ? `
       if (S.jag && S.forks) C.forks = Array.from({ length: S.forks }, () => passes.filter(([kind]) => kind !== 'ink').map(([kind, mult, col, add], pi) => [__bmRibbon(kind, col, add, 20 + pi), mult * 0.7]));` : ''}${fire ? `
       if (S.fire) C.flame = __bmFlame(rgb, 3 + si * 31 + j * 17, S.alpha != null ? S.alpha : 1);` : ''}${sparks ? `
@@ -197,12 +208,12 @@ function __bmMake(M) {
   else ` : ''}if (B.charge) {
     // the orb, in the attack's passes, and lights spiralling into it
     const S0 = B.strands[0];
-    I.orb = __bmPasses(S0, base).map(([kind, mult, col, add], pi) => [__bmHead(kind, col, add, 24 + pi), mult]);
+    I.orb = ${energy?'I.energy?[]:':''}__bmPasses(S0, base).map(([kind, mult, col, add], pi) => [__bmHead(kind, col, add, 24 + pi), mult]);
     I.W = { count: 3, trail: 8, lag: 0.03, cycle: 0.9, turn: -2, r: [B.charge.size * 5 + 0.6, 0.04], z: [0.5, 0], arc: 0, tilt: 0, wobble: [0, 0], spread: 'even', env: 'in', tail: 0.3, pulse: 0, size: 0.2, twinkle: 8 };
     const n = __bmWave(I.W, [0, 0, 0], 0).length;
     for (let i = 0; i < n; i++) { const s = __bmHead('glow', base, true, 23); I.gather.push(s); }
   }` : ''}${rings ? `
-  if (B.rings) {
+  if (B.rings${energy?" && !I.energy":""}) {
     // shock rings on the first ray's line, facing along it
     const S0 = B.strands.find((S) => S.form === 'ray');
     if (S0) {
@@ -218,11 +229,21 @@ function __bmMake(M) {
   return I;
 }
 function __bmStep(I, age) {
-  const B = I.B, A = I.from, T = I.to;
+  const B = I.B, A = I.from, T = I.to;${energy?`
+  if(I.energy){
+    I.energy.begin(A,T,age,B.charge);
+    const release=B.charge?.time||0;
+    if(age>=release&&!I.launched){I.launched=true;window.__mojWake?.emit(A,Math.min(1.3,B.strands[0].width*2));}
+    if(age<release)I.launched=false;
+    const landed=Number.isFinite(I.M.hit)&&age>=I.M.hit-I.M.t0;
+    if(landed&&!I.landed)window.__mojWake?.emit(T,Math.min(1.5,B.strands[0].width*3));
+    I.landed=landed;
+  }`:''}
   for (const C of I.copies) {
     const R = __bmStrand(C.S, A, T, age, C.j, __BM_N), on = R.spine.length > 1;${jag ? `
     if (C.forks) for (const F of C.forks) for (const [m] of F) m.visible = false;
     if (C.S.jag && on) __bmJag(R, C, age);` : ''}
+    ${energy?'if(I.energy) I.energy.strand(C.S,R);':''}
     for (const [m, mult] of C.rib) { m.visible = on; if (on) __bmLay(m, R.spine, mult); }
     for (const [s, mult] of C.head) { s.visible = !!R.head; if (R.head) { s.position.fromArray(R.head.p); const z = R.head.r * mult * 2 * (s.material.map === __bmDisc ? 1 : 1.6); s.scale.set(z, z, 1); } }${fire ? `
     if (C.flame) { const F = C.flame; F.visible = !!R.head; if (R.head) {
@@ -262,8 +283,9 @@ function __bmStep(I, age) {
       const sz = S.width * B.rings.size * (0.8 + 0.4 * ((x / B.rings.every) % 1)); m.scale.setScalar(sz); m.material.opacity = 0.55 * (1 - ((x / B.rings.every) % 1) * 0.6);
     });
   }` : ''}
+${energy?'  I.energy?.finish();':''}
 }
-function __bmDrop(I) {
+function __bmDrop(I) {${energy?' I.energy?.dispose();':''}
   const gone = (o) => { scene.remove(o); if (o.geometry && !o.isSprite) o.geometry.dispose(); o.material.dispose(); };
   for (const C of I.copies) { C.rib.forEach(([m]) => gone(m)); C.head.forEach(([s]) => gone(s));${jag ? ' if (C.forks) C.forks.forEach((F) => F.forEach(([m]) => gone(m)));' : ''}${fire ? ' if (C.flame) gone(C.flame);' : ''}${sparks ? ' if (C.sp) __bmSprDrop(C.sp);' : ''} }${charge ? `
   if (I.orb) { I.orb.forEach(([s]) => gone(s)); I.gather.forEach(gone); }` : ''}${circle ? `

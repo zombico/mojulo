@@ -37,7 +37,7 @@ export const HEROBOTS = Object.freeze({
     // (velour green: the armour a deep plush green, the suit between it (the lighter tone) a matcha, every rim of the
     // armour (its cuffs, its lips, the helm's window and V) a light green that catches the eye; the gem red across the wheel)
     palette: { Armor: '#2a6340', Cuff: '#c9f7a6', Chest: '#2a6340', Pec: '#3c7d52', Plaque: '#cfe6a4', Gem: '#c4122f', Top: '#9fbb64', Bottom: '#9fbb64', Shoes: '#2a6340',
-      ArmorHighlight: '#78b089', CuffHighlight: '#f1fde6', GemHighlight: '#ff7d96', ChestHighlight: '#78b089', PecHighlight: '#82c18f' },
+      Seal: '#112432', Light: '#edffff', Fringe: '#633523', ArmorHighlight: '#78b089', CuffHighlight: '#f1fde6', GemHighlight: '#ff7d96', ChestHighlight: '#78b089', PecHighlight: '#82c18f' },
     // (its suit at ORNAMENT 1: the moulded pieces and their light rims, no plaques on the chest and belly and no thigh rims,
     // so it reads whole at a close-up as at the side map's distance)
     dials: { ornament: 1 },
@@ -45,7 +45,7 @@ export const HEROBOTS = Object.freeze({
     // (`face`, over the cast's); his body his own: the cast's body tune cancelled (`keepBody`), so he stands as tall in
     // a level as he did)
     animeStyle: 'school-kid-hero', face: { eyeHeight: 1.18, cheekVolume: 1.12, lowerCheekVolume: 1.18, width: 1.03 }, keepBody: true,
-    cannon: 'R', variant: 'buster',
+    language: { orbit: 'flight', collar: 'none', brief: 'none' }, cannon: 'R', variant: 'buster',
   },
   'zero-boy': {
     name: 'Zero Boy',
@@ -80,7 +80,7 @@ export const HEROBOTS = Object.freeze({
     helm: { ponytail: { u: 0.62, len: 0.9, r: 0.036, n: 11, spread: 0.16, back: 0.22, wild: 0.35, twin: 0.85, group: 'Hair', tie: { group: 'Cuff' } },
       horns: { u: 0.52, a: 1.58, len: 0.16, r: 0.02, out: 0.5, up: 0.7, back: 1.4, bend: 0.3, squash: [1, 0.3], group: 'Cuff' } },
     // (her suit's bodice over her chest; nothing at the hips, her line its own there: no brief, no skirt)
-    language: { brief: 'none', chest: 'bodice' },
+    language: { brief: 'none', chest: 'bodice', orbit: 'comet', collar: 'none' },
     gear: { right: { item: 'sword', style: 'saber' } }, variant: 'saber',
   },
 });
@@ -89,9 +89,7 @@ export const HEROBOT_IDS = Object.freeze(Object.keys(HEROBOTS));
 /** GALAXY GEAR's colour (the toy suit's `gear` pieces, armor/toy.js): near-black, a night's blue in it, the stars the page
  * draws inside it (scene/channels/controllable/index.js CEL_GALAXY); in the palette only where the hero wears gear */
 export const GALAXY_GEAR_COLOUR = '#0b0e1f';
-/** GALAXY GEAR's parts: the boots, the buster and the chest the toy suit's (armor/toy.js TOY_GEAR), the HEAD the helm's: its
- * shell, ear domes and gem setting in the Galaxy group under a CREST, a blade along its middle line from the brow over
- * the crown, swept back (station-loft-adorn.js helm `crest`); its window's rims, its V and its gem as they were */
+/** The head upgrade adds rear stabilizers to the flight shell or extends the saber pilot's ear fins. */
 export const GALAXY_GEAR = Object.freeze([...TOY_GEAR, 'head']);
 /** GALAXY BOY IN FULL GEAR (all of GALAXY_GEAR worn): his suit no longer green under it but a PLUM VIOLET in the gear's
  * own key: the armour the gear leaves (forearms, knees, brief) a deep plum, the bodysuit a dusty lilac, every rim a pale
@@ -129,11 +127,35 @@ export function herobotSpec(id, { gear: gear0 = null, full = false } = {}) {
   if (!H) throw new Error(`herobots: no hero '${id}' (${HEROBOT_IDS.join(', ')})`);
   if (gear != null && !(Array.isArray(gear) && gear.every((g) => GALAXY_GEAR.includes(g)))) throw new Error(`herobots: gear is a list of ${GALAXY_GEAR.join(', ')}`);
   const helm0 = { ...structuredClone(HEROBOT_HELM), signature: { ...structuredClone(HEROBOT_HELM.signature), ...structuredClone(H.helm ?? {}) } };
-  // (the HEAD's gear: the helm's shell, its ear domes and its gem's setting in the Galaxy group, the crest along its top)
+  // Powered shell first, then shape the openings and hardware for each pilot.
   const head = Array.isArray(gear) && gear.includes('head'), S0 = helm0.signature;
   const helm = head ? { ...helm0, group: 'Galaxy', signature: { ...S0, group: 'Galaxy', ...(S0.ears ? { ears: { ...S0.ears, group: 'Galaxy' } } : {}),
     ...(S0.gem?.setting ? { gem: { ...S0.gem, setting: { ...S0.gem.setting, group: 'Galaxy' } } } : {}), crest: structuredClone(GALAXY_CREST) } } : helm0;
   // (a cast's FACE on the hero's own body: the cast's body tune undone, ratio by ratio, so its stature and build stand)
+  const sig=helm.signature;
+  if (id==='galaxy-boy') {
+    delete sig.window.v;
+    delete sig.gem;
+    delete sig.ears;
+    delete sig.crest;
+    sig.window.w=1.03;
+    sig.window.hug=.14;
+    sig.window.jaw.wrap=.03;
+    sig.window.jaw.curl=.24;
+    sig.window.brow=.216;
+    sig.flight={powered:head};
+  } else if (id==='astro-girl') {
+    delete sig.crest;
+    Object.assign(sig.ponytail,{len:.76,n:7,r:.072,spread:.143,back:.52,wild:.56});
+    Object.assign(sig.horns,head
+      ? {len:.209,r:.045,up:.55,back:1.15,bend:.54,out:.48,squash:[.54,1],trim:'Gem'}
+      : {len:.145,r:.034,up:.52,back:1.2,bend:.095,out:.5,squash:[.56,1]});
+    sig.ponytail.tie.r=.048;
+    sig.ponytail.u=.536;
+    sig.ears.cap.r=.046;
+    sig.ears.group='Cuff';
+    sig.ears.cap.group=head?'Armor':'Pec';
+  }
   const pole = H.cast === 'female' ? 'female' : 'male';
   const keep0 = H.animeStyle && H.keepBody ? Object.fromEntries(Object.entries(ANIME_STYLES[H.animeStyle][pole]?.tune ?? {}).map(([k, v]) => [k, Math.round((1 / v) * 1e4) / 1e4])) : null;
   // (the hero's own body ratios over what keepBody keeps: a heroine's line, ratio by ratio)

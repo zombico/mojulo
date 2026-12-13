@@ -127,7 +127,14 @@ export function buildCombatMelee(E) {
       // tint/size ride the strike config's strikeFx (P.fx).
       const lr = Math.min(latR(tg), flat);
       const clashZ = P.eye > 0 ? origin[2] : hullZ(tg);
+      const surface = tg.rupa?.matter || tg.body?.matter || tg.matter || (tg.rule?.type === 'frame' ? 'steel' : null);
+      const swing=e.mvMove && e.rule?.moveset?.moves?.[e.mvMove]?.swing;
       state.clashes.push({
+        ...(surface ? {matter:surface,target:tg.id} : {}),
+        ...(swing && Number.isInteger(e.rule.strikeFx?.color) ? {target:tg.id,cut:{
+          swing,size:Math.max(.25,Math.min(P.reach*.62,lr*2.7)),
+          offset:[-v[0]*lr/flat,-v[1]*lr/flat,clashZ-tg.transform.pos[2]]
+        }} : {}),
         seq: state.clashSeq++,
         pos: [tg.transform.pos[0] - (v[0] / flat) * lr, tg.transform.pos[1] - (v[1] / flat) * lr, clashZ],
         dir: [-v[0] / flat, -v[1] / flat],
@@ -220,7 +227,9 @@ export function buildCombatMelee(E) {
       // impact spark on the target's hull facing the charge (reuse the melee-clash-fx seam)
       const lr = Math.min(latR(tg), flat);
       const cz = hullZ(tg);
+      const surface = tg.rupa?.matter || tg.body?.matter || tg.matter || (tg.rule?.type === 'frame' ? 'steel' : null);
       state.clashes.push({
+        ...(surface ? {matter:surface,target:tg.id} : {}),
         seq: state.clashSeq++,
         pos: [tg.transform.pos[0] - (v[0] / flat) * lr, tg.transform.pos[1] - (v[1] / flat) * lr, cz],
         dir: [-v[0] / flat, -v[1] / flat], t: state.time, fxColor: null, fxScale: null,

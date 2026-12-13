@@ -37,6 +37,22 @@
 
 export function buildSideMap(E) {
   const { clamp, smooth } = E;
+  // Pure clock samples are shared with the renderer and route tests.
+  E.shuttleOffset = ({travel, seconds, dwell}, t) => {
+    const half = seconds + dwell, phase = t % (2 * half);
+    const u = clamp(((phase < half ? phase : 2 * half - phase) - dwell / 2) / seconds, 0, 1);
+    return travel * u * u * (3 - 2 * u);
+  };
+  E.pulseAt = ({rest, warning, active, cool}, t) => {
+    const period = rest + warning + active + cool;
+    const cycle = Math.floor(t / period);
+    let age = t - cycle * period;
+    for (const [phase, length] of [['rest',rest],['warning',warning],['active',active],['cool',cool]]) {
+      if (age < length) return { phase, cycle, progress: age / length };
+      age -= length;
+    }
+    return { phase: 'rest', cycle: cycle + 1, progress: 0 };
+  };
   // Only a descending pilot can land on a gantry. A foot probe uses the
   // swept origin before gravity, never the wall step or the head-height rescue.
   E.gantryFloor = (body, world, input, foot, ground) => {
@@ -46,7 +62,8 @@ export function buildSideMap(E) {
     for (const zone of cam.rule.zones ?? []) {
       if (!zone.gantry || s < zone.rect[0] || s > zone.rect[1]) continue;
       for (const deck of zone.gantry) {
-        if (s < deck.s0 || s >= deck.s1 || foot + .001 < deck.top || (ground != null && deck.top <= ground)) continue;
+        const offset = deck.shuttle ? E.shuttleOffset(deck.shuttle, cam._deckTime ?? world.time) : 0;
+        if (s < deck.s0 + offset || s >= deck.s1 + offset || foot + .001 < deck.top || (ground != null && deck.top <= ground)) continue;
         const start = cam._deckTimes?.[deck.s0];
         if (start != null && world.time - start >= deck.delay) continue;
         return deck.top;
@@ -69,6 +86,24 @@ export function buildSideMap(E) {
     const r = e.rule, tgt = world.byId[r.target], Zs = r.zones;
     if (!tgt || !Array.isArray(Zs) || !Zs.length || !Array.isArray(r.screen)) return;
     const W = r.screen[0], H = r.screen[1], lookH = r.lookH ?? H / 6, x = r.x ?? 0, eye = (tgt.rule && tgt.rule.eye) || 0;
+    // A relay is a low contact strip. A jumping pilot clears it. Report
+    // through the same hit counter as enemy contact (lives, mercy, flash).
+    if (!e._fell && !tgt.gone && !tgt.downed && !tgt.invincible) {
+      const [, y, z] = tgt.transform.pos;
+      for (const zone of Zs) if (zone.gantry && y >= zone.rect[0] && y <= zone.rect[1]) {
+        for (const d of zone.gantry) {
+          const p = d.pulse;
+          if (!p || y < d.s0 + p.offset || y > d.s0 + p.offset + p.width ||
+              z - eye < d.top - .01 || z - eye > d.top + .48) continue;
+          const {phase, cycle} = E.pulseAt(p, world.time + dt);
+          if (phase !== 'active' || tgt._pulseHits?.[d.s0] === cycle) continue;
+          (tgt._pulseHits ||= {})[d.s0] = cycle;
+          tgt.hits = (tgt.hits || 0) + 1;
+          tgt.hitFlash = world.time;
+          tgt.lastHitBy = 'relay';
+        }
+      }
+    }
     // Arm on contact, never from a speculative ground probe. Time belongs
     // to this world, not the camera recipe shared by multiple simulations.
     if (e._deckTimes) for (const key in e._deckTimes) {
@@ -202,12 +237,26 @@ export function buildSideMap(E) {
 
   // a LADDER under the side map's camera: UP or DOWN takes hold of it (the climb owns the body from there); on it, no shot
   const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-  E.registerPreStep('side-ladder', (state, input) => {
+  E.registerPreStep('side-ladder', (state, input, dt) => {
     const cam = state.camera;
     if (!cam || !cam.rule || cam.rule.type !== 'side-map') return null;
     state.sideFalls = cam._falls || 0;
     const me = state.pilotId ? state.byId[state.pilotId] : null;
     if (!me || !me.rule || me.rule.type !== 'platform' || me.gone) return null;
+    // Move a planted foot by the exact dock displacement before probing
+    // this tick's floor. No horizontal carry during drop-through or flight.
+    cam._deckTime = state.time + dt;
+    if (me.grounded && !me.climbing && !cam._fell && !(input.forward < -.5)) {
+      const pos = me.transform.pos;
+      for (const zone of cam.rule.zones || []) if (zone.gantry && pos[1] >= zone.rect[0] && pos[1] <= zone.rect[1]) {
+        for (const d of zone.gantry) {
+          if (!d.shuttle || Math.abs(pos[2] - (me.rule.eye || 0) - d.top) > .01) continue;
+          const from = E.shuttleOffset(d.shuttle, state.time);
+          if (pos[1] >= d.s0 + from && pos[1] < d.s1 + from)
+            pos[1] += E.shuttleOffset(d.shuttle, cam._deckTime) - from;
+        }
+      }
+    }
     if (me.climbing) return me.rule.climbShoot || !input.fire ? null : { ...input, fire: 0 };
     const up = input.forward || 0;
     if (!up || (me._climbCool || 0) > 0 || cam._fell) return null;

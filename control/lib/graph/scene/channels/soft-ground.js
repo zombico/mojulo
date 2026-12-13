@@ -1,3 +1,4 @@
+import { mountStride } from '../../rupa/material-memory.js';
 import { b64, safeJson } from '../emit-util.js';
 import { WS_CAP } from '../../materials/shore-moisture.js';
 import { buildSandBed, WET_DAMP } from '../../materials/soft-ground.js';
@@ -191,12 +192,13 @@ let stepSoftGround = () => {};
     }
     surf = { place, disturb, step, upload, seaZ, origin: () => wo, span: (WN - 1) * WC, h, wet, base: null, acc: 0, was: 0 };
   }
-  let acc = 0, last = null, walked = 0, side = 1, prev = null;
+  const stride = (${mountStride.toString()})();
+  let acc = 0, last = null, prev = null;
   stepSoftGround = (t) => {
     const dt = last == null ? 0 : Math.min(0.1, Math.max(0, (t - last) / 1000)); last = t;
     // the bed starts with the first walk; once there it keeps settling and drawing (prints stay when you stop walking)
-    const on = typeof walkOn !== 'undefined' && walkOn && walkMode === 'walk';
-    if (!on) prev = null;
+    const on = !window.__mojCtrl?.world?.pilotId && typeof walkOn !== 'undefined' && walkOn && walkMode === 'walk';
+    if (!on) { prev = null; stride(null); }
     if (!bed && !on) return;
     const p = camera.position, feet = [p.x, p.y];
     if (!bed) { make(feet[0], feet[1]); if (surf) surf.place(feet[0], feet[1]); }
@@ -231,25 +233,34 @@ let stepSoftGround = () => {};
       }
       surf.was = sub;
     }
-    // plant a foot every half stride: alternate sides of the path, heading = where you walk, rim pushed that way
-    if (prev) {
-      const dx = feet[0] - prev[0], dy = feet[1] - prev[1], d = Math.hypot(dx, dy);
-      walked += d;
-      if (walked >= SG.stride && d > 0) {
-        walked = 0; side = -side;
-        const ux = dx / d, uy = dy / d, h = Math.atan2(uy, ux), x = feet[0] - uy * SG.foot.offset * side, y = feet[1] + ux * SG.foot.offset * side;
-        const r = Math.round((y - bed.origin[1]) / cell), w = rowW[Math.max(0, Math.min(R - 1, r))];
-        const sink = w > 230 ? SG.sink.fluid : w > WET_DAMP * 0.6 ? SG.sink.damp : SG.sink.dry, spd = dt > 0 ? d / dt : 0;
-        // touch routing: a foot on dry or shallow ground prints the sand; in the surf it also stirs the water (silt, a
-        // ring); past waist depth the sand is out of reach of the eye — the water alone answers
-        if (surf && sub > 0) surf.disturb(x, y, 0.2 * WT.L, 0.5 * WT.L, 0.3, 0.5);
-        if (sub < 0.9 * WT.L && p.z - walkEye < surfZ(x, y) + SG.foot.length) bed.press({ x, y, heading: h, length: SG.foot.length, width: SG.foot.width, sink, rim: SG.foot.rim, push: [ux * Math.min(2, spd / SG.stride), uy * Math.min(2, spd / SG.stride)] });
-      }
-    }
+    stride([...feet,p.z-walkEye],dt,SG.stride,SG.foot.offset,f=>plant(f,t/1000,sub));
     prev = feet;
+  }
+  function plant({x,y,z,heading,ux,uy,speed,primary=true,length=SG.foot.length,width=SG.foot.width},now,sub){
+    if(x<F.x0 || y<F.y0 || x>F.x1 || y>F.y1 || z>surfZ(x,y)+SG.foot.length)return false;
+    // A distant follower must not slide the entire bed away from the pilot.
+    if(!primary && bed && (x<bed.origin[0]+cell || x>bed.origin[0]+(C-2)*cell ||
+      y<bed.origin[1]+cell || y>bed.origin[1]+(R-2)*cell))return true;
+    if(!bed){make(x,y);if(surf)surf.place(x,y);}
+    else if(primary && (Math.abs(x-bed.origin[0]-C*cell/2)>C*cell/4 || Math.abs(y-bed.origin[1]-R*cell/2)>R*cell/4))recentre(x,y);
+    if(sub==null){
+      if(surf){
+        const so=surf.origin(),half=surf.span/2;
+        if(Math.abs(x-so[0]-half)>half/2 || Math.abs(y-so[1]-half)>half/2)surf.place(x,y);
+      }
+      wetRows(now);
+      sub=surf?Math.max(0,surf.seaZ(x,y,now)-z):0;
+    }
+    if(surf && sub>0)surf.disturb(x,y,.2*WT.L,.5*WT.L,.3,.5);
+    if(WT && sub>=.9*WT.L)return true;
+    const r=Math.round((y-bed.origin[1])/cell),w=rowW[Math.max(0,Math.min(R-1,r))];
+    const sink=w>230?SG.sink.fluid:w>WET_DAMP*.6?SG.sink.damp:SG.sink.dry,k=Math.min(2,speed/SG.stride);
+    bed.press({x,y,heading,length,width,sink,rim:SG.foot.rim,push:[ux*k,uy*k]});
+    return true;
   }
   let __sgWalkBase = null;
   // for probes and scripts: the bed (null until the first walk), the static surface, and a way to move the window
-  window.__mojGround = { get bed() { return bed; }, surf, surfZ, recentre: (x, y) => { if (bed) recentre(x, y); else make(x, y); if (surf) surf.place(x, y); } };
+  const waterAt=(x,y,t)=>surf && x>=F.x0 && x<=F.x1 && y>=F.y0 && y<=F.y1 ? surf.seaZ(x,y,t) : null;
+  window.__mojGround = { waterAt, plant, stride:SG.stride, foot:SG.foot, get bed() { return bed; }, surf, surfZ, recentre: (x, y) => { if (bed) recentre(x, y); else make(x, y); if (surf) surf.place(x, y); } };
 }`;
 }

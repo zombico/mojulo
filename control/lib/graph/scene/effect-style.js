@@ -106,19 +106,19 @@ export function styleBeam(B, seed = '', colour = null, F = FX_STYLE) {
   if (bolt) for (let k = 1; k <= F.echoes; k++) out.strands.push({ ...trail, width: +(core.width * F.echoShrink ** k).toFixed(4), delay: +(out.strands[0].delay + F.echoLag * k).toFixed(3), alpha: +(F.echoFade ** k).toFixed(3), edge: 'glow', stretch: 0 });
   // 1 · a ray's rings; 4 · secondary action and exaggeration
   if (core.form === 'ray' && !laser && !out.rings) out.rings = { ...F.rings };
-  if (!out.sparks) out.sparks = { ...F.sparks };
+  if (!out.sparks && !F.composed) out.sparks = { ...F.sparks };
   if (!out.impact) out.impact = 'flash';
   return F.composed ? composeBeam(out, seed, F) : out;
 }
 
-/** An explosion's moment spec raised to the floor: its sprays swirl and spin one way, its shock ring echoed. */
+/** An explosion's moment spec raised to the floor: its sprays swirl and spin one way, its shock ring echoed only on the legacy floor. */
 export function styleExplosion(X, seed = '', F = FX_STYLE) {
   if (!X || !Array.isArray(X.parts)) return X;
   const chir = hand(seed || 'blast');
   const parts = X.parts.map((p) => ({ ...p, ...(p.swirl ? {} : { swirl: chir * F.swirl }), ...(p.spin ? {} : { spin: chir * F.spin }) }));
   // the ground's shock ring echoed: a second, tighter and later, when the ground has only the one
   const ground = Array.isArray(X.rings) ? X.rings.filter((g) => !g.air) : [];
-  const rings = ground.length === 1 ? [...X.rings, { ...ground[0], r: +(ground[0].r * 0.7).toFixed(3), delay: +((ground[0].delay || 0) + 0.09).toFixed(3) }] : X.rings;
+  const rings = !F.composed && ground.length === 1 ? [...X.rings, { ...ground[0], r: +(ground[0].r * 0.7).toFixed(3), delay: +((ground[0].delay || 0) + 0.09).toFixed(3) }] : X.rings;
   const out = { ...X, parts, ...(rings ? { rings } : {}) };
   // (on the flow, rupa-vayo: each part given the flow it has in the world, rupa/vayo-fx.js)
   return F.composed ? composeExplosion(F.flow ? flowExplosion(out, F) : out, F) : out;
@@ -126,7 +126,7 @@ export function styleExplosion(X, seed = '', F = FX_STYLE) {
 
 // ── a composed floor (juice-style.js): the register's look and the game type's time over the floor's rules ─────────
 // the puffs a composed floor may restyle: sprays, a star and a light only (a bolt or a ring is the moment's own, global)
-const RESTYLED = new Set(Object.keys(MOMENTS).filter((k) => !MOMENTS[k].bolt && !MOMENTS[k].ring));
+const RESTYLED = new Set(Object.keys(MOMENTS).filter((k) => !MOMENTS[k].bolt && !MOMENTS[k].ring && !MOMENTS[k].element));
 /** A preset puff as an explosion's spec (its key parts named), so a composed floor can style it; null when it stays global. */
 export const puffSpec = (is) => (RESTYLED.has(is) ? { ...MOMENTS[is], key: MOMENT_KEYS[is] } : null);
 
@@ -157,7 +157,9 @@ function composeBeam(B, seed, F) {
   if (F.edge === 'glow') out.strands = out.strands.map((S) => (S.edge && S.edge !== 'glow' ? { ...S, edge: 'glow' } : S));
   else if (F.edge) out.strands = out.strands.map((S) => (S.alpha == null && S.hue == null && S.edge !== F.edge ? { ...S, edge: F.edge, ...(F.ink && S.ink == null ? { ink: F.ink } : {}) } : S));
   if (F.cel) out.strands = out.strands.map((S) => ({ ...S, cel: true }));
-  if (out.sparks) out.sparks = fastSpray(reshape(out.sparks, F), r);
+  // The floor already scaled and mapped its own spray. Only authored sprays need reshaping.
+  if (F.sparkK === 0) delete out.sparks;
+  else out.sparks = fastSpray(out.sparks ? reshape(out.sparks, F) : F.sparks, r);
   if (out.impact && !out.impactSpec) { const X = puffSpec(out.impact); if (X) out.impactSpec = X; }
   if (num(out.shake)) out.shake = +Math.min(1, out.shake * F.shakeK).toFixed(3);
   if (out.charge) out.charge = { ...out.charge, time: sc(out.charge.time, 1 / r) };
@@ -202,16 +204,22 @@ function composeExplosion(X, F) {
   // a look that draws fire as spirit onions (aura.js): the fire's body (a soft puff whose ramp starts hot) becomes overlapping
   // onion shells spinning their own ways with rings of spikes round them, sized to the fire, for as long as it burns
   const fire = F.onions && !F.flow ? X.parts.find(hot) : null;   // (on the flow, the fire is its core: no onions)
-  const parts = X.parts.filter((p) => p !== fire).map((p) => fastSpray(reshape(soft(p), F), r));
+  const parts = [], indices = new Map();
+  X.parts.forEach((p,i) => {
+    if (p === fire || (F.sparkK === 0 && (p.flow === 'embers' || p.glyph === 'spark' || p.glyph === 'streak'))) return;
+    indices.set(i,parts.length);
+    parts.push(fastSpray(reshape(soft(p), F), r));
+  });
   const out = { ...X, parts };
+  if (X.key && parts.length !== X.parts.length) out.key = X.key.filter(i => indices.has(i)).map(i => indices.get(i));
   if (X.star) out.star = t({ ...X.star, size: sc(X.star.size, F.starK) });
   if (X.light) out.light = t({ ...X.light, k: sc(X.light.k, F.lightK) });
   if (X.rings) out.rings = X.rings.map(t);
   // a halo: a clean ring of light where the blow lands, when it has no ring of air of its own
   const flash = out.star || out.light;
-  if (F.halo && flash && !(X.rings || []).some((g) => g.air)) out.rings = [...(out.rings || []), { r: out.star ? sc(out.star.size, 0.9) : 1.2, life: sc(0.32, 1 / r), delay: flash.delay || 0, air: true }];
+  if (F.halo && !F.flow && flash && !(X.rings || []).some((g) => g.air)) out.rings = [...(out.rings || []), { r: out.star ? sc(out.star.size, 0.9) : 1.2, life: sc(0.32, 1 / r), delay: flash.delay || 0, air: true }];
   // motes: glints drifting up after the blow, in its colour (a cue's colour paints them: a key part)
-  if (F.motes && (out.star || out.light)) {
+  if (F.sparkK > 0 && F.motes && (out.star || out.light)) {
     const at = (out.star && out.star.delay) || 0;
     parts.push(fastSpray({ ...FX_STYLE.sparks, glyph: F.cel ? F.glyphs.dot ?? 'cdot' : F.glyphs.spark ?? 'spark', count: 10, from: 'shell', r: 0.55, z: [0.4, 1.5], v: 0.5, el: [40, 90], gravity: -0.9, life: 1.2, size: 0.11, env: 'ends', delay: +(at * r + 0.12).toFixed(3), color: own }, r));
     out.key = [...(X.key || []), parts.length - 1];
