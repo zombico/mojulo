@@ -48,4 +48,14 @@ The neighbour sweeps until 8:30 PM and climbs the porch. The cook checks the bin
 
 Press 4 for Grande’s portrait. B blinks, F sniffs and C scratches. The gestures also play automatically when standing still. Movement interrupts them. On all fours Grande skips the scratch.
 
-The foreground uses hand-placed instanced geometry, generated textures and a static shadow map. GeoTown provides the outer streets. The study isolates lighting, scale and walking routes. The latch, birds and streetcar are scenery. The two residents follow scripted routines without detection or pursuit. Omit `--corner` to build the original Bun Run mission.
+The foreground uses hand-placed instanced geometry, generated textures and a static shadow map. GeoTown provides the outer streets. The study isolates lighting, scale and walking routes. The latch, birds and streetcar are scenery. The two residents follow scripted routines without pursuit. Omit `--corner` to build the original Bun Run mission.
+
+### Backyard shortcuts
+
+The corner opens in view **5**, beside the lane fence. Press **Space** to climb at any reachable stretch of pale cedar. Move with WASD or arrows. Grande balances automatically. Steer toward a branch at the junction. Hold a direction and press Space to drop on that side. If there is no clear landing, move along the fence. Shift speeds up travel.
+
+From the starting view, climb and follow the cap forward. Drop left into the pumpkin patch. Press **E** near the scarecrow. Cross the divider to reach the laundry court and check the open box on the picnic table. The slice can be taken once per page load. The time slider changes lighting and resident schedules independently of the collected item.
+
+The neighbour and cook can spot Grande on the ground. Climbing a fence or breaking their line of sight lets attention fade. A sighting gives feedback without failing this exploration study.
+
+The fence endpoints in `yards.mjs` define the planks, collision and climbable routes together. A junction needs a common endpoint. Run `node --test yards.test.mjs evening.test.mjs` from this directory.
