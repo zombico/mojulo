@@ -62,7 +62,8 @@
 // part) lifts them over its own heights only, the cloth falling back in under its hem. Version 3 took the tail's flared
 // hem for the hips, and the cloth held out from it to the hem: an apron over an open vest stood off the legs as a board,
 // a knee coat over a waistcoat belled from the waist. Everything else is version 3's.
-export const OUTFIT_LAWS_VERSION = 4;
+// Version 5 gives new modern anime shirts a continuous cloth front over their painted lining.
+export const OUTFIT_LAWS_VERSION = 5;
 
 export const OUTFIT_DIALS = Object.freeze({
   stylize: 'realism 0 → stylized 1: one proportion curve for the whole outfit (law 8)',

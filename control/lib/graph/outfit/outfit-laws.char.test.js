@@ -78,6 +78,13 @@ const PINS = {
     'outer': { laws: 'aa9c4d3464fb33a0', rings: 'd44c81eabf2e76a1' },
     'panels': { laws: '7da150cfc20e3aea', rings: 'c5d15f154dfb1b67' },
   },
+  5: {
+    'out': { laws: '99e831e0e57b239d', rings: '60bedc5fd6405b56' },
+    'tucked': { laws: '16047a527932034f', rings: '4441eb37826397f3' },
+    'dress': { laws: '4a32f666dd6ea391', rings: '0aadf137092351e3' },
+    'outer': { laws: 'c6e4bf7e4dee5948', rings: 'd44c81eabf2e76a1' },
+    'panels': { laws: '6e415ca4ce0d6674', rings: 'c5d15f154dfb1b67' },
+  },
 };
 
 const L = (id) => SEEDED_OUTFITS[id].language;
@@ -95,8 +102,8 @@ describe('outfit laws: the update law pin', () => {
   it(`version ${OUTFIT_LAWS_VERSION} carries a pin for every procedure`, () => {
     expect(Object.keys(PINS[OUTFIT_LAWS_VERSION] || {}).sort()).toEqual(Object.keys(PROCEDURES).sort());
   });
-  // (the current version, and versions 3, 2 and 1 for the rows stamped with them: their pins kept, their bytes held)
-  for (const version of [...new Set([OUTFIT_LAWS_VERSION, 3, 2, 1])]) for (const [name, test] of Object.entries(PROCEDURES)) {
+  // (the current version, and versions 4, 3, 2 and 1 for the rows stamped with them: their pins kept, their bytes held)
+  for (const version of [...new Set([OUTFIT_LAWS_VERSION, 4, 3, 2, 1])]) for (const [name, test] of Object.entries(PROCEDURES)) {
     it(`${name}: the laws and the rings are as pinned (laws ${version})`, { timeout: 60000 }, () => {
       const style = Object.keys(SEEDED_OUTFITS).find(test); expect(style, `a seeded card for '${name}'`).toBeTruthy();
       const build = { type: 'outfit', style, ...(version === OUTFIT_LAWS_VERSION ? {} : { laws: version }) };

@@ -87,7 +87,7 @@ const YOKE_RAMP = 0.5;
 
 /** a hull piece's part name (body-garment's own: `<id>_skirt`, `_panel`, `_cape`, `_hood`) */
 const HULL_FIT = /_(skirt|panel|cape|hood)$/;
-const GARMENT_FIELDS = ['hangFrom', 'id', 'part', 'u', 'run', 'ease', 'flare', 'over', 'group', 'fit', 'toe', 'heel', 'rings', 'from', 'to', 'drape', 'thick', 'rigidity', 'material', 'proportional', 'dense', 'around', 'girth', 'head', 'open', 'waistband', 'collar', 'swell', 'lie', 'worn', 'point', 'depth', 'budget', 'shoulder', 'armhole', 'cinch', 'capeArm', 'hoodRound', 'hemCut', 'waistEase', 'insideGroup', 'arms', 'torn', 'hang'];
+const GARMENT_FIELDS = ['bridgeChest', 'hangFrom', 'id', 'part', 'u', 'run', 'ease', 'flare', 'over', 'group', 'fit', 'toe', 'heel', 'rings', 'from', 'to', 'drape', 'thick', 'rigidity', 'material', 'proportional', 'dense', 'around', 'girth', 'head', 'open', 'waistband', 'collar', 'swell', 'lie', 'worn', 'point', 'depth', 'budget', 'shoulder', 'armhole', 'cinch', 'capeArm', 'hoodRound', 'hemCut', 'waistEase', 'insideGroup', 'arms', 'torn', 'hang'];
 /** a trunk piece's SHOULDER words (`shoulder`): its cloth over a sleeve's head, or ending at an armhole on the shoulder */
 export const SHOULDER_WORDS = Object.freeze(['sleeved', 'sleeveless']);
 /** the tiered body's shoulder forms (tiered-form.js tieredSockets: the ball, its cone to the neck's root, its web) */
@@ -140,6 +140,7 @@ export function validateGarments(G) {
     if (P.proportional !== undefined && !(Number.isFinite(P.proportional) && P.proportional > 0)) errs.push(`${at}.proportional: the radius (m) at which the ease is as given; each ring's ease scales with its own radius, so the body's taper survives (> 0)`);
     if (P.waistband !== undefined && !Number.isFinite(P.waistband)) errs.push(`${at}.waistband: the station parameter its waistband starts at (the band sits on what it is worn over, no ease)`);
     for (const [k, W] of Object.entries(HOOD_WORDS)) if (P[k] !== undefined && !(P.fit === 'hood' && W.includes(P[k]))) errs.push(`${at}.${k}: a hood's (fit 'hood'), ${W.map((w) => `'${w}'`).join(' | ')}`);
+    if (P.bridgeChest !== undefined && typeof P.bridgeChest !== 'boolean') errs.push(`${at}.bridgeChest: a boolean`);
     if (P.lie !== undefined && !Number.isFinite(P.lie)) errs.push(`${at}.lie: the station parameter from which the cloth lies smooth (its dents between rings bridged)`);
     if (P.girth !== undefined && !(P.girth && typeof P.girth === 'object' && !Array.isArray(P.girth) && Object.entries(P.girth).every(([k, v]) => GIRTH_LANDMARKS.includes(k) && Number.isFinite(v) && v >= 0))) errs.push(`${at}.girth: { landmark: metres of girth over the body (≥ 0) } — landmarks ${GIRTH_LANDMARKS.join(', ')}`);
     if (P.shoulder !== undefined && !SHOULDER_WORDS.includes(P.shoulder)) errs.push(`${at}.shoulder: ${SHOULDER_WORDS.map((w) => `'${w}'`).join(' | ')} — a trunk piece's cloth over the shoulder, into a sleeve's head or to an armhole on it`);
@@ -376,6 +377,10 @@ export function garmentParts(parts, garments, dials = {}) {
         floor: (j, k) => add(rings[j].points[part.slots[k]], mul(N[j][k], H0[j][k] + LIE_FLOOR * easeAt(j))),
         cap: (j, k, p) => { if (!yoke[j]) return p; const b = rings[j].points[part.slots[k]], sx = Math.sign(b[0]) || 1, c = YOKE_SIDE * easeAt(j), o = sx * (p[0] - b[0]);
           return o > c ? [b[0] + sx * (c + (o - c) * (1 - yokeW[j])), p[1], p[2]] : p; } });
+      if (P.bridgeChest && src === 'torso' && part.slots.includes('frontSideR')) {
+        if (beneath.length) bridgeChest(stations, rings, part.slots, N, beneath, easeAt);
+        seatShirt(stations, rings, part.slots, N);
+      }
       // THE RISE (a `shoulder` piece's, outfit laws 2, on a trunk with shoulder forms): from the chest up, one surface to
       // the neckline (riseToNeck), never the torso's boxy top turned over as a lid
       const risen = P.shoulder && yoke.some(Boolean);
@@ -1289,4 +1294,72 @@ function capePart(parts, names, P, worn) {
   return { layer: 1, closure: 'closed', garment: true, slots, stations, caps: { back: [top[0], top[1], top[2] + 0.004].map(r6), tip: [bot[0], bot[1], bot[2] - 0.004].map(r6) }, group: P.group,
     ...(P.insideGroup ? { mirrorGroup: P.insideGroup } : {}),
     bind: { bone: pelvisBone, blend: { ...blend, back: torsoAt(zt), tip: trunkAt(bot, bot[2]) } } };
+}
+
+// Span a pair of chest forms with one front. Radial clearance alone
+// spreads their projection sideways and can leave a shelf under the arms.
+// Keep the ribcage width and fit the front in depth instead. The edge of
+// the cloth stays on the flank, where the ordinary clearance still applies.
+function bridgeChest(stations, rings, slots, normals, beneath, easeAt) {
+  const rows = stations.filter(s => s.u <= 2.5);
+  if (rows.length < 2) return;
+  const front = ['frontL', 'front', 'frontR'];
+  const floor = rows.map(({ points }, j) => {
+    const gap = Math.max(SKIN_HAIR, easeAt(j));
+    return front.map(sl => {
+      const p = add(rings[j].points[sl], mul(normals[j][slots.indexOf(sl)], gap));
+      points[sl] = p.map(r6);
+      return p[1];
+    });
+  });
+  // Each sample constrains the two rows above and below it. Across the
+  // middle keep a shallow slope, so the fabric spans the sternum.
+  for (const [x, y, z] of beneath) {
+    const j = rows.findIndex(r => r.points.front[2] >= z);
+    if (j < 1) continue;
+    const a = rows[j - 1].points.front[2], b = rows[j].points.front[2];
+    if (b <= a) continue;
+    const t = (z - a) / (b - a);
+    for (const i of [j - 1, j]) {
+      const w = i === j ? t : 1 - t;
+      const depth = y + SKIN_HAIR - (1 - w) * .25 * (b - a);
+      for (const [k, sl] of front.entries()) {
+        const dx = Math.abs(rows[i].points[sl][0]);
+        floor[i][k] = Math.max(floor[i][k], depth + .22 * (Math.abs(x) - dx));
+      }
+    }
+  }
+  for (const [k, sl] of front.entries()) {
+    let line = floor.map(row => row[k]);
+    for (let pass = 0; pass < 3; pass++) {
+      line = line.map((v, j) => !j || j === line.length - 1 ? v :
+        Math.max(v, (line[j - 1] + 2 * v + line[j + 1]) / 4));
+    }
+    rows.forEach((r, j) => { r.points[sl][1] = r6(line[j]); });
+  }
+}
+
+// The body and the denser cloth are rounded independently. Keep a
+// clearance floor after fairing, turning up over the shoulder shelf.
+// Only correct shortfalls. This does not add a second layer of ease.
+function seatShirt(stations, rings, slots, normals) {
+  stations.forEach(({ u, points }, j) => {
+    const lift = Math.min(1, Math.max(0, (u - 2.5) * 2));
+    slots.forEach((sl, k) => {
+      const n = normals[j][k], p = rings[j].points[sl];
+      // Long spans curve away from the linear midpoint on subdivision.
+      // Reserve more room along those spans, tapering off at the collar.
+      const span = sub(rings[Math.min(j + 1, rings.length - 1)].points[sl],
+        rings[Math.max(j - 1, 0)].points[sl]);
+      const gap = SKIN_HAIR + Math.min(.005, dmath.hypot(...span) * .055);
+      // On the sloping chest a radial offset buys less clearance across
+      // the cloth. Measure the shortfall perpendicular to the panel.
+      const at = d => rings[j].points[slots[(k + d + slots.length) % slots.length]];
+      const normal = cross3(sub(at(1), at(-1)), span);
+      const incidence = Math.abs(dot3(normal, n)) / (dmath.hypot(...normal) || 1);
+      const short = gap / Math.max(.65, incidence) - dot3(sub(points[sl], p), n);
+      if (short > 0) points[sl] = add(points[sl], mul(n, short)).map(r6);
+      if (lift) points[sl][2] = r6(Math.max(points[sl][2], p[2] + 2 * SKIN_HAIR * lift));
+    });
+  });
 }

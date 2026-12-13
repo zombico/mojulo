@@ -115,7 +115,7 @@ function coverTop(feet) {
 /** Expand a (valid) build → { garments, paint, rows, kit, tones, trace }. `ctx`: { have: Set of body part base names,
  * scale } (hero-dress.lowerOutfit's), `palette`: the colours the derived tones read (the figure's, the card's, the
  * operator's over them). */
-export function expandOutfit(build, { have, scale: k = 1, drawn = null }, palette = {}) {
+export function expandOutfit(build, { have, scale: k = 1, drawn = null, shirtSurface = false }, palette = {}) {
   const errs = validateOutfitBuild(build); if (errs.length) throw new Error(`Invalid outfit build:\n- ${errs.join('\n- ')}`);
   const card = cardOf(build.style ?? 'casual');
   const dials = { stylize: 0, fit: 0.5, coverage: 1, ornament: 1, ...card.dials, ...build.dials };
@@ -241,7 +241,24 @@ export function expandOutfit(build, { have, scale: k = 1, drawn = null }, palett
     if (f === 'skin') { for (const E of list) if (!E.fit && E.part !== 'neck') skinPaint.push({ part: [E.part, ...(E.over || [])].flat(), ...(E.u ? { u: E.u } : {}), ...(E.run ? { run: E.run } : {}), group: E.group }); return list.filter((E) => E.fit || E.part === 'neck'); }
     return list.map((E) => { if (E.fit === 'skirt') return E; const { drape, flare, ...rest } = E;
       return f === 'fitted' ? { ...rest, ease: r6(E.ease * 0.45) } : { ...rest, ease: r6(E.ease * 1.5), ...(drape ? { drape: r6(drape * 0.3) } : {}), ...(flare ? { flare: flare.map((x) => r6(x * 1.5)) } : {}) }; }); };
+  // Laws 5. A shirt needs one front over both chest layers, even at zero
+  // intended ease. Keep the skin paint as a lining at the armholes.
+  const closeShirt = (build.laws ?? OUTFIT_LAWS_VERSION) >= 5 && shirtSurface && drawn === 'anime'
+    && !dress && (top?.fit === 'skin' || top?.fit === 'fitted');
   const tops2 = fitSlot(tops, top?.fit), bottoms2 = skirt ? bottoms : fitSlot(bottoms, bottom?.fit), outs2 = fitSlot(outs, outer?.fit === 'skin' ? 'fitted' : outer?.fit);
+  if (closeShirt) {
+    if (top.fit === 'skin') {
+      for (const piece of tops) {
+        if (piece.part === 'neck' || piece.fit) continue;
+        const { drape, flare, ...copy } = piece;
+        tops2.push({ ...copy, ease: r6(.003 * k) });
+      }
+    }
+    for (const piece of tops2) {
+      if (piece.id === 'top') { piece.lie = 1; piece.bridgeChest = true; }
+      if (piece.id === 'topTail') piece.lie = 0;
+    }
+  }
   tops.splice(0, tops.length, ...tops2); bottoms.splice(0, bottoms.length, ...bottoms2); outs.splice(0, outs.length, ...outs2);
   // THE STOCKING (`outer.stocking`): a second skin of the outer layer's own colour under it at the shoulders, the whole
   // upper arm and the yoke round them, worn over whatever second skin is under it there; so what a bent arm opens under a
@@ -296,7 +313,7 @@ export function expandOutfit(build, { have, scale: k = 1, drawn = null }, palett
       const seat = worn.has('bottomSeat') ? on('bottomSeat', 'pelvis') : structured && bottom?.fit === 'skin' ? 'pelvis' : null;   // over second-skin legs, on the body
       if (!seat) { if (bottom) warnings.push('belt: the streamlined core has no pelvis to belt'); return false; }
       const over = [...(!tuck && worn.has('topTail') ? [on('topTail', 'pelvis')] : []), ...panels.filter((Q) => worn.has(Q.id)).map((Q) => `${Q.id}_panel`)];
-      kit.push({ id: 'belt', mode: 'band', part: seat, over, s: [5.2, 5.85], t: 'wrap', nt: 12, ns: 2, mugen: r6(0.003 * k), thick: r6(0.008 * k * law.trim), rad: r6(0.05 * k), group: 'Leather',
+      kit.push({ id: 'belt', mode: 'band', part: seat, over, ...(closeShirt && !tuck && !outer && worn.has('topTail') ? { onTop: true } : {}), s: [5.2, 5.85], t: 'wrap', nt: 12, ns: 2, mugen: r6(0.003 * k), thick: r6(0.008 * k * law.trim), rad: r6(0.05 * k), group: 'Leather',
         signature: { kind: 'buckle', w: r6(0.03 * k * law.trim), h: r6(0.024 * k * law.trim), bar: r6(0.006 * k), standoff: r6(0.005 * k), group: 'Buckle' } }); return true; },
     cuffs: () => { if (!sleeveEnd) return false; paint.push({ part: sleeveEnd, run: [0.998, 1], group: 'Trim' }); return true; },   // the last band: from the cuff's own ring to the end
     hem: () => { if (!hemPiece || dress) return false; paint.push({ ...hemPiece, group: 'Trim' }); return true; },
@@ -443,5 +460,5 @@ export const outfitTones = (build) => { const c = isOutfitBuild(build) ? cardOf(
  * pieces, the edges spent, any warnings). `plan`: the hero's plan (its parts and scale are read as the dress read them). */
 export function outfitReadout(build, plan, { drawn = null } = {}) {
   const have = new Set((plan?.segments || []).map((s) => s.name.replace(/[RL]$/, '')));
-  return expandOutfit(build, { have, scale: 1, drawn }, plan?.palette || {}).trace;   // the trace reads no metres
+  return expandOutfit(build, { have, scale: 1, drawn, shirtSurface: plan?.garments?.some(p => p.bridgeChest) }, plan?.palette || {}).trace;   // the trace reads no metres
 }

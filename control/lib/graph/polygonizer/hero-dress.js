@@ -384,7 +384,7 @@ export function dressPlan(plan, { detail, adorn, paint, outfit, operatorPalette 
     // a period armour, which would sit beneath it; the hardsuit's ensembles compose their own)
     const fam = wantAdorn ? armorFamily(adorn) : null, L = outfit.style?.language;
     if (fam && fam !== 'hardsuit' && L?.outer && typeof outfit.style === 'object') { const { outer: _o, ...lang } = L; outfit = { ...outfit, style: { ...outfit.style, language: lang } }; }
-    built = expandOutfit(outfit, { have: new Set(plan.segments.map((s) => s.name.replace(/[RL]$/, ''))), scale, drawn: figure.anime ? 'anime' : null }, { ...plan.palette, ...outfitTones(outfit), ...operatorPalette });
+    built = expandOutfit(outfit, { have: new Set(plan.segments.map((s) => s.name.replace(/[RL]$/, ''))), scale, drawn: figure.anime ? 'anime' : null, shirtSurface: figure.shirtSurface }, { ...plan.palette, ...outfitTones(outfit), ...operatorPalette });
     plan.garments = built.garments;
     // (a jacket's front words, the tailor's on the realistic body: layered.js hands them to the wear adapter)
     if (built.tailoring) plan.tailoring = built.tailoring;
