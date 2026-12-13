@@ -46,7 +46,8 @@
  */
 import { manaUiSource } from '../../../mana-ui/kernel.js';
 import { manaCss } from '../../../mana-ui/css.js';
-import { themeCss } from '../../../mana-ui/theme.js';
+import { objectiveNames } from '../../game/objectives.js';
+import { themeCss, readTheme } from '../../../mana-ui/theme.js';
 import { hudToMana } from '../../game/hud-mana.js';
 import { LETTER_RIM, letterRimFilter, immersiveCss } from '../../game/immersive-ui.js';
 import { hudSubst, fmtDelta } from '../../game/hud-widgets.js';
@@ -164,9 +165,17 @@ const TALK_CSS = '#moj-mana-talk{position:fixed;inset:0;pointer-events:none;z-in
   + '#moj-mana-talk .mana-each>*{pointer-events:auto;cursor:pointer}'
   + '.moj-scene-box,.moj-scene-hint{display:none!important}.moj-scene-on #moj-mana-hud{visibility:hidden}';
 
-export function manaHudScript(hud, { game = false, rows = null, register = null, touch = false, radarMap = null, talk = false, boss = false, shared = null } = {}) {
+export function manaHudScript(hud, { game = false, mission = null, rows = null, register = null, touch = false, radarMap = null, talk = false, boss = false, shared = null } = {}) {
   // (a level whose HUD is its own rows, `rows: 'events'`: lowered here, where the page emits them, game/hud-mana.js)
-  if (hud && hud.rows === 'events' && !hud.spec) { const L = hudToMana(rows, { register, hero: hud.hero !== false, ...(hud.heroBar === false ? { heroBar: false } : {}), touch, ...(hud.radar ? { radar: hud.radar } : {}), ...(boss ? { boss: true } : {}), style: hud.style === true, vitals: hud.vitals ?? null, ...(typeof hud.heroName === 'string' ? { heroName: hud.heroName } : {}) }); hud = { ...hud, spec: L.spec, feed: { ...L.feed, ...(hud.feed ?? {}) } }; }
+  // A field display keeps the current destination after the arrival toast fades.
+  // The objective counter is authoritative across checkpoints, retries and scripted advances.
+  const goal = hud?.rows === 'events' && !hud.spec && readTheme(hud.theme).hud === 'field'
+    && Array.isArray(mission?.mechanics) && mission.mechanics.find(m => m?.kind === 'objectives' && m.say === 'place' && Array.isArray(m.tasks) && m.tasks.length);
+  const task = goal && { key: objectiveNames(goal.id ?? 'obj').task, steps: goal.tasks.map((t, i) => ({
+    label: [mission.name, String(i + 1).padStart(2, '0') + ' / ' + String(goal.tasks.length).padStart(2, '0')].filter(Boolean).join('   ·   '),
+    on: true, title: t.text, where: t.where ?? '',
+  })) };
+  if (hud && hud.rows === 'events' && !hud.spec) { const L = hudToMana(rows, { register, task: !!task, hero: hud.hero !== false, ...(hud.heroBar === false ? { heroBar: false } : {}), touch, ...(hud.radar ? { radar: hud.radar } : {}), ...(boss ? { boss: true } : {}), style: hud.style === true, vitals: hud.vitals ?? null, ...(typeof hud.heroName === 'string' ? { heroName: hud.heroName } : {}) }); hud = { ...hud, spec: L.spec, feed: { ...L.feed, ...(task ? { task } : {}), ...(hud.feed ?? {}) } }; }
   // (a level's radar look, game/hud-mana.js RADAR_LOOK: its size and a square scope's face are this HUD's own CSS, and its
   // floor the plan and the guards of the pilot's floor alone; absent, not one byte)
   const RL = hud && hud.radar ? hud.radar : null, floorRadar = !!(RL && RL.floor);
@@ -641,6 +650,8 @@ ${boss ? `    // THE BOSS (worlds/controllable/boss.js): the first standing, its
 ${hud.feed && hud.feed.style ? `    // the style meter (worlds/controllable/style.js), where the page says it: it stands while there is style to show
     const SM = window.__mojStyle && window.__mojStyle.now(); if (SM) { st.style.on = SM.points > 0 || SM.combo > 0; st.style.name = SM.name; st.style.combo = SM.combo; if (SM.tier !== sTier) { root.dataset.styleWay = SM.tier > sTier ? 'up' : 'down'; sTier = SM.tier; root.dataset.styleTop = SM.tier === SM.tiers.length - 1 ? 'yes' : 'no'; } root.style.setProperty('--moj-style-fill', String(SM.fill)); root.style.setProperty('--moj-style-heat', String(Math.min(1, SM.combo / 30))); }
 ` : ''}    const V = window.__mojBus && window.__mojBus.state && window.__mojBus.state.vars;
+    ${hud.feed?.task ? `const step = V && F.task.steps[V[F.task.key]];
+    st.task = step && !window.__mojStage?.on && !window.__mojScenes?.view?.()?.on ? step : null;` : ''}
     ${H ? 'if (me) pilot(W, me, V);' : ''}
     if (V && V.coins != null) st.coins.count = V.coins;
 ${ways ? '    way(V);\n' : ''}${hud.feed && hud.feed.immersive ? '    if (!bared) bare();\n' : ''}${EVF.length ? '    evHook();\n' : ''}    if (ROWS && V) rows(window.__mojBus.state, V);
