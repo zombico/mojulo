@@ -35,6 +35,7 @@
  */
 
 import { gradeOfClaims } from './brief.js';
+import { tourScore } from './soundtrack.js';
 import { readNarration } from './narration.js';
 
 export const TOUR_SHAPES = Object.freeze(['ladder', 'process', 'structure', 'stratified', 'quantity', 'formal']);
@@ -45,7 +46,7 @@ export const TOUR_GRADES = Object.freeze({
 export const FRAME_FROM = Object.freeze(['threeQuarter', 'front', 'side', 'top']);
 export const TOUR_LIMITS = Object.freeze({ stops: 24, caption: 700, title: 90, cite: 6, citeLength: 240, highlight: 12 });
 
-const KEYS = ['title', 'start', 'stops'];
+const KEYS = ['title', 'start', 'stops', 'soundtrack'];
 const STOP_KEYS = ['id', 'title', 'caption', 'camera', 'highlight', 'shape', 'cite', 'grade', 'claims', 'captions', 'narration'];
 const OTHER_AUDIENCES = ['child', 'specialist'];
 const ID_RE = /^[a-z0-9][a-z0-9-]{0,31}$/;
@@ -178,12 +179,14 @@ export function readTour(spec, { cameras = [], groups = [], claims = null } = {}
   // the audiences the page offers: everyone's caption, and each other one any stop says
   const audiences = ['general', ...OTHER_AUDIENCES.filter((a) => stops.some((st) => st.captions && st.captions[a]))];
   let start = 0;
+  if (spec.soundtrack !== undefined) tourScore(spec.soundtrack);
   if (spec.start !== undefined) {
     start = typeof spec.start === 'string' ? stops.findIndex((s) => s.id === spec.start) : spec.start;
     if (!Number.isInteger(start) || start < 0 || start >= stops.length) fail('start', `is a stop's index (0 to ${stops.length - 1}) or its id`);
   }
   return {
     ...(spec.title !== undefined ? { title: text(spec.title, 'title', TOUR_LIMITS.title) } : {}),
+    ...(spec.soundtrack !== undefined ? { soundtrack:spec.soundtrack } : {}),
     ...(start ? { start } : {}),
     ...(audiences.length > 1 ? { audiences } : {}),
     stops,

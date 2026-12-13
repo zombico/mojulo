@@ -126,3 +126,47 @@ studio at `/beats/<ref>` is the listening + marking surface. Hand off to
 musicians with `export_beats { format: 'midi' }` (or `/api/beats/<ref>.mid`):
 the score as a Standard MIDI File — swing/feel/velocities travel, timbre
 ships in the .wav.
+
+## Note lengths and parameter locks
+
+For patch and instrument tracks the following optional lanes repeat like the
+mask. Existing patterns still play one sixteenth per hit.
+
+```json
+{
+  "name":"pulse", "patch":"acidBass", "note":"D2",
+  "mask":[0.8,0,0.65,0.5], "lengths":[1.6,0,0.8,0.45],
+  "locks":[{"cutoff":620,"decay":0.21},null,{"cutoff":1800,"resonance":12},null]
+}
+```
+
+- lengths runs from 0 (rest) to 16 sixteenths. Long notes can overlap. A ratchet
+  divides the duration among retriggers inside the original cell. A slide
+  uses the first hit's locks and the destination's final length.
+- locks accepts a single object or an array with null for unchanged steps.
+  Cutoff sets the filter frequency or envelope start in Hz (20–20000).
+  Resonance sets filter Q (0–24). Decay sets the amp and filter decay in
+  seconds (0.001–4). Use a filtered synth for the clearest response.
+- duck.source defaults to grid, including ghost hits. Set it to played to
+  follow scheduled triggers that survive the seeded probability pass.
+  This doesn't follow mixer mute, gain, or the resulting waveform.
+- In the player, hover a cell for its values. Amber identifies a lock and
+  an underline identifies a held note.
+
+## Develop a grid
+
+From control/lib/graph/beats/pattern-arranger.js, varyPattern(pattern, edits)
+returns a new pattern. For example, a fill can use
+`[{track:"rim",step:30,mask:0.34,ratchet:2}]`. Steps are zero-based.
+directPattern(pattern, plan, state) applies the composition direction roles
+to literal note tracks before swing and retriggers. Omit cue and chord-bus
+tracks from the plan. Use an explicit gapMs for tighter control. A pattern
+keeps its grid period even when its final hit is removed.
+
+patternToScore(pattern, [[], fill], plan) unfolds two cycles, with the
+second using the fill. Each cycle starts from the source. The optional plan
+directs the resulting composition. This is an editable transcription of
+scheduled pitches, velocities and durations for patch tracks. Check report.warnings
+for live effects, articulation and locks that need re-orchestration. The
+score ends at the final release boundary of the written notes. Use
+report.gridQuarters to recover the original span including trailing rests.

@@ -144,4 +144,10 @@ export const BASELINE = Object.freeze({
     'buster-charged-shot': { layers: 6, ms: 286, centroidHz: 3852, crestDb: 14.73, bands: { sub: 0.03, low: 0.11, mid: 0.76, high: 0.1 }, spread: 1.67, heard: 1.4, width: 0 },
     'buster-full-shot': { layers: 7, ms: 497, centroidHz: 3528, crestDb: 13.77, bands: { sub: 0.13, low: 0.35, mid: 0.46, high: 0.06 }, spread: 2.81, heard: 1.77, width: 0 },
   },
+  boss: {
+    'boss-crouch': { layers: 4, ms: 226, centroidHz: 5683, crestDb: 12.4, bands: { sub: 0.01, low: 0.98, mid: 0.01, high: 0.01 }, spread: 1.05, heard: 1.55, width: 0 },
+    'boss-lunge': { layers: 4, ms: 130, centroidHz: 1805, crestDb: 15.03, bands: { sub: 0.32, low: 0.58, mid: 0.09, high: 0.01 }, spread: 2.21, heard: 2.2, width: 0 },
+    'boss-windup': { layers: 4, ms: 222, centroidHz: 1272, crestDb: 12.57, bands: { sub: 0.02, low: 0.78, mid: 0.19, high: 0 }, spread: 1.53, heard: 2, width: 0 },
+    'great-swing': { layers: 4, ms: 251, centroidHz: 2830, crestDb: 15.67, bands: { sub: 0.24, low: 0.65, mid: 0.07, high: 0.05 }, spread: 2.07, heard: 2.96, width: 0 },
+  },
 });

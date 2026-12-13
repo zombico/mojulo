@@ -50,9 +50,10 @@ const FITTING = /^(mirror|rail|exhaust|splitter|diffuser|plate|door\.handle)/;
 
 export function compileCar(spec, { keys = 12, form = false } = {}) {
   const design = composeCar(spec), F = design.frame, cls = design.class, P = design.parts;
-  const { faces, hubs } = carBody(design);
+  const { faces, hubs, shape } = carBody(design);
   const chrome = P.frames === 'chrome';
-  const shaped = panels(glasshouse(faces, { body: design.paint.body, chrome }), { body: design.paint.body, chrome, W: F.W, kind: 'car', seed: design.seed });
+  const doorsPerSide = !shape.screen ? null : ['coupe', 'fastback'].includes(design.body) ? 1 : 2;
+  const shaped = panels(glasshouse(faces, { body: design.paint.body, chrome }), { body: design.paint.body, chrome, W: F.W, kind: 'car', doorsPerSide, seed: design.seed });
   const wells = hubs.flatMap((hub) => wheelWell({ hub, r: F.r, width: F.tyreW }));
   const body = smoothForm([...shaped, ...wells]);
   const wheels = hubs.map((hub, i) => ({ hub, axle: Math.floor(i / 2), side: i % 2 ? -1 : 1, faces: smoothForm(carWheel({ hub, r: F.r, width: F.tyreW, style: P.wheel, tyre: P.tyre })) }));

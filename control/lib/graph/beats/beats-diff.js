@@ -68,7 +68,9 @@ function progressionDelta(before = [], after = []) {
   return out.map((r) => `steps ${r.start}${r.end > r.start ? `–${r.end}` : ''}: ${r.from ?? '(none)'} → ${r.to ?? '(none)'}`);
 }
 
-const ROW_FIELDS = ['patch', 'level', 'transpose', 'tone', 'role', 'chordVoice', 'note', 'chain', 'feel', 'sequence', 'gesture', 'cue', 'steps', 'dropout'];
+const ROW_FIELDS = ['patch', 'level', 'transpose', 'tone', 'role', 'chordVoice', 'note', 'chain', 'feel', 'sequence', 'gesture', 'cue', 'steps', 'dropout',
+  'accent', 'ratchet', 'prob', 'slide', 'glide', 'patchParams', 'gate', 'duck', 'stutter',
+  'lengths', 'locks', 'choke', 'pan', 'send', 'vary', 'recorded', 'form', 'dynamics', 'performance'];
 
 function diffRow(a, b, noun, summary) {
   const changes = {};
@@ -186,6 +188,13 @@ export function diffBeatsManifests(a, b) {
     for (const i of report.cues.changed) summary.push(`cue '${i}' gestures changed`);
   }
 
+  // Include future musical fields without putting large arrays in the summary.
+  for (const key of ['stutter','master','room','recorded','phrases','arrangement','pocket','tempo','meter','a4']) {
+    if (!eq(a[key],b[key])) {
+      report.header[key] = { from:a[key], to:b[key] };
+      summary.push(key + ' changed');
+    }
+  }
   report.same = summary.length === 0;
   if (report.same) summary.push('no musical differences');
   return report;

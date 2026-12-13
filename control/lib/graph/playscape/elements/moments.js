@@ -17,6 +17,12 @@
 import { readSpray, readColor, colorRGB } from './elements.js';
 
 const S = (o) => readSpray(o, 'moment');
+// Distinct contact shapes plus a short spray that outlives the geometry.
+const burst=(element,color,dur,life,glyph,v,gravity,z)=>({
+  element,color,dur,life,light:{k:element==='eclipse' ? .8:2.4,life:.38,z:.95},
+  parts:[S({glyph,count:16,from:'ground',r:.34,z,v,el:[26,85],gravity,
+    life:dur-.06,size:glyph==='chip' ? .105:.13,env:'out',color})]
+});
 export const MOMENTS = Object.freeze({
   smoke: { dur: 1.2, parts: [S({ glyph: 'soft', count: 16, from: 'shell', r: 0.25, z: [0.1, 0.9], v: 1.3, el: [-10, 40], gravity: -0.5, life: 1.1, grow: 1.7, size: 0.55, env: 'out', color: [0.86, 0.86, 0.88] })] },
   dust: { dur: 1.5, parts: [
@@ -42,9 +48,15 @@ export const MOMENTS = Object.freeze({
     S({ glyph: 'spark', count: 60, trail: 6, lag: 0.022, from: 'point', z: 5.6, v: 5.5, el: [-90, 90], gravity: 2, life: 1.9, size: 0.3, env: 'out', delay: 0.62, color: [1, 0.35, 0.55] }),
     S({ glyph: 'dot', count: 24, trail: 4, lag: 0.02, from: 'point', z: 5.6, v: 2.6, el: [-90, 90], gravity: 2, life: 1.4, size: 0.22, env: 'out', delay: 0.62, color: [1, 0.95, 0.85] }),
   ] },
+  ignite: {element:'ignite',color:[1,.135,.012],dur:1.03,life:.78,light:{k:2.4,life:.62,z:.95},
+    parts:[S({glyph:'spark',count:16,color:[1,.39,.055]}),S({glyph:'soft',count:5,color:[.23,.18,.2]})]},
+  freeze: burst('freeze',[.09,.59,1],1.14,.91,'chip',3.3,7,.52),
+  thunder: burst('thunder',[.19,.42,1],.8,.54,'streak',4,9,.25),
+  radiance: burst('radiance',[1,.65,.09],1.06,.82,'spark',1.8,-.7,.76),
+  eclipse: burst('eclipse',[.47,.075,.96],1.1,.89,'dot',1.45,-.42,.56),
 });
 // the parts a puff's colour paints
-export const MOMENT_KEYS = Object.freeze({ smoke: [0], dust: [0], splash: [0], flash: [0], strike: [0], sparks: [0], fireworks: [1] });
+export const MOMENT_KEYS = Object.freeze({ smoke: [0], dust: [0], splash: [0], flash: [0], strike: [0], sparks: [0], fireworks: [1], ignite:[0], freeze:[0], thunder:[0], radiance:[0], eclipse:[0] });
 export const PUFFS = Object.freeze(Object.keys(MOMENTS));
 
 /** A kind with a colour laid on its key parts (no colour: as it is). */
@@ -52,7 +64,7 @@ export function momentSpec(is, color) {
   const M = MOMENTS[is];
   if (!M || color === undefined || color === null) return M;
   const c = colorRGB(readColor(color, 'puff.color'));
-  return { ...M, parts: M.parts.map((p, i) => (MOMENT_KEYS[is].includes(i) ? { ...p, color: c } : p)), ...(M.star && M.star.key ? { star: { ...M.star, color: c } } : {}) };
+  return { ...M, ...(M.element ? {color:c} : {}), parts: M.parts.map((p, i) => (MOMENT_KEYS[is].includes(i) ? { ...p, color: c } : p)), ...(M.star && M.star.key ? { star: { ...M.star, color: c } } : {}) };
 }
 
 /** The n-th strike of a bolt from h above `at` down to it: a trunk of 14 kinked nodes, two forks off it. Seeded by n. */

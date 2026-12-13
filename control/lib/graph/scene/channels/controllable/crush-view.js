@@ -63,6 +63,9 @@ export function crushViewScript(L = CRUSH_LOOK) {
     const grow = t < beat ? ease(Math.min(1, t / beat)) : t < beat + 0.15 ? 1 : Math.max(0, 1 - ease(Math.min(1, (t - beat - 0.15) / Math.max(0.05, secs - beat - 0.15))));
     const r = L.r * (0.08 + 0.92 * grow), face = (m, s) => { m.position.copy(at); m.quaternion.copy(camera.quaternion); m.scale.setScalar(s); };
     face(dark, r * L.dark); dark.material.uniforms.uA.value = 0.82 * grow;
+    // The saber pilot uses the shared vignette, but her cuts replace the singularity.
+    const astral = !!(e.rule.starSaber && typeof __combat !== 'undefined' && __combat.power);
+    hole.visible = ring.visible = disk.visible = stars.visible = !astral;
     face(hole, r); hole.material.uniforms.uA.value = Math.min(1, grow * 3);
     face(ring, r * 2.02); ring.material.uniforms.uA.value = grow; ring.material.uniforms.uT.value = t;
     // (the disk tilted toward the camera, its far side up over the hole)
@@ -79,8 +82,8 @@ export function crushViewScript(L = CRUSH_LOOK) {
     sGeo.attributes.position.needsUpdate = true; stars.material.opacity = t < beat ? 0.9 * Math.min(1, t / 0.2) : Math.max(0, 0.9 * (1 - (t - beat) / 0.2));
     // (the burst: the shockwave out from the hole, the flash over the screen)
     const b = t - beat, wl = L.waveLife;
-    wave.visible = b >= 0 && b < wl; if (wave.visible) { face(wave, 0.5 + L.wave * ease(b / wl)); wave.material.uniforms.uA.value = 1 - b / wl; }
-    flash.visible = b >= 0 && b < L.flash; if (flash.visible) { flash.position.copy(cam).addScaledVector(toCam, -0.5); flash.quaternion.copy(camera.quaternion); flash.scale.setScalar(4); flash.material.uniforms.uA.value = L.flashA * (1 - b / L.flash); }
+    wave.visible = !astral && b >= 0 && b < wl; if (wave.visible) { face(wave, 0.5 + L.wave * ease(b / wl)); wave.material.uniforms.uA.value = 1 - b / wl; }
+    flash.visible = b >= 0 && b < L.flash; if (flash.visible) { flash.position.copy(cam).addScaledVector(toCam, -0.5); flash.quaternion.copy(camera.quaternion); flash.scale.setScalar(4); flash.material.uniforms.uA.value = (astral ? 0.18 : L.flashA) * (1 - b / L.flash); }
     // (the grade's moment where the page grades: the edges darkened toward the hole as it draws, an inverted flash at the burst)
     if (window.__mojGrade && window.__mojGrade.moment) window.__mojGrade.moment({ vignette: 0.8, zoom: 0.25 }, 0.9 * grow, [at.x, at.y, at.z]);
   }

@@ -551,6 +551,8 @@ const recHeld = (library, synth, volume) => {
     ...(P.filter ? { filter: { ...P.filter } } : {}), ...(P.unison > 1 ? { unison: 2, detune: P.detune || 0 } : {}), ...(P.vibrato ? { lfo: vibLfo(P.vibrato) } : {}), fallback: P };
 };
 Object.assign(PATCHES, {
+  // A short envelope on clean electric takes, never selected by the default twin map.
+  guitarMutedRec: recStruck('guitar', 'guitarMuted', .04, -13.1, { decay: .075, sustain: .14, filter: { mode: 'lowpass', freq: 2400, q: .6 } }),
   guitarElectricRec: recStruck('guitar', 'guitarElectric', 0.18, -13.1),
   guitarCleanRec: recStruck('acoustic-guitar', 'guitarClean', 0.14, -15.3),
   guitarNylonRec: recStruck('nylon-guitar', 'guitarNylon', 0.16, -15.6),

@@ -71,3 +71,11 @@ describe('a gameworld\'s juice', () => {
     expect(juiceSuggestion({ ...G, juice: 'auto' })).toBeNull();
   });
 });
+
+it('uses local flow on physical worlds with juice, respecting overrides',()=>{
+  const G={...MEADOWMARK,mechanics:{destruction:'physical'},juice:'auto'};
+  expect(juiceOfGame(G).fxStyle.flow).toBe(true);
+  expect(juiceOfGame({...G,juice:{flow:false}}).fxStyle.flow).toBe(false);
+  expect(juiceOfGame({...G,juice:false})).toBeNull();
+  expect(juiceOfGame({...G,mechanics:{destruction:'objects'}}).fxStyle.flow).toBeUndefined();
+});

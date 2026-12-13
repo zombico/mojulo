@@ -21,6 +21,10 @@ uniform float uWindT; uniform vec4 uWindA; uniform vec4 uWindB; uniform sampler2
   float w = pow(clamp((uSway.w < 0.0 ? uv.y : 1.0 - uv.y) / abs(uSway.w), 0.0, 1.0), 1.4);
   vec2 nh = n.xy; float l = length(nh); if (l < 1e-3 || w <= 0.0) return vec3(0.0); nh /= l;
   vec2 u = mojWindAt(p.xy, p.z, uWindT); float m = length(u), un = dot(u, nh);
+#ifdef MOJ_WAKE
+  vec2 kick = mojWake((modelMatrix*vec4(p,1.)).xyz,1.).xy;
+  un += dot(kick,nh)*19.0;
+#endif
   float th = atan(uSway.x * un * abs(un) / 80.0), fl = uSway.z * min(1.0, m / 4.0) * sin(uWindT * 11.0 + dot(p.xy, vec2(1.7, 2.3)) * 3.0 - uv.y * 4.0);
   return vec3(nh * w * (uSway.y * sin(th) + fl), sign(uSway.w) * w * uSway.y * (1.0 - cos(th)));
 }
@@ -47,7 +51,7 @@ export function stageSwayScript(cfg) {
     const own = { uSway: { value: new THREE.Vector4(G.phi, G.reach, G.flutter, (G.pin === 'bottom' ? -1 : 1) * (G.free || 1)) } };
     o.material.onBeforeCompile = (sh) => {
       Object.assign(sh.uniforms, U, own);
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\\n' + GLSL).replace('#include <project_vertex>', PROJECT);
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\\n' + (window.__mojWake?.bind(sh)||'') + GLSL).replace('#include <project_vertex>', PROJECT);
     };
     o.material.customProgramCacheKey = () => 'mojulo-sway';
     o.material.needsUpdate = true; o.frustumCulled = false;

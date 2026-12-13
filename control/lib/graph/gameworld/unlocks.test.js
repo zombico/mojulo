@@ -44,11 +44,11 @@ describe('unlocks: the beats an open world is disclosed in', () => {
     // (the bins open on the haul paid, the haul on the bins paid: neither ever opens)
     no([{ after: 'haul', open: ['bins'] }, { after: 'bins', open: ['haul'] }], /can never open/);
   });
-  it('Hijack City starts with Vince and TaskFu and opens in his calls; read by the book; unlocks: false is all of it at once', () => {
+  it('Hijack City starts with all civilian apps and unlocks optional map marks; read by the book; unlocks: false is all of it at once', () => {
     const W = hijackCityWorld();
     const G = readGameworld(W);
     expect(G.unlocks.map((B) => B.after)).toEqual(HIJACK_UNLOCKS.map((B) => B.after));
-    expect(G.unlocks.flatMap((B) => B.open)).not.toContain('taskfu');
+    expect(G.unlocks.flatMap((B) => B.open)).toEqual(['respray', 'guns']);
     expect(W.ui.map).toEqual({ shops: false });
     const all = hijackCityWorld({ unlocks: false });
     expect(all.unlocks).toBeUndefined(); expect(all.ui.map).toBeUndefined();

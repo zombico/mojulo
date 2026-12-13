@@ -62,7 +62,7 @@ describe('street-name blades', () => {
         expect(a[2]).toBeGreaterThan(2.19);
       }
     }
-    expect(faces.length).toBeLessThan(560);
+    expect(faces.length).toBeLessThan(800);
   });
   it('keeps curved letters and counters intact with bounded mesh cost', () => {
     for (const ch of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789') {
@@ -76,7 +76,7 @@ describe('street-name blades', () => {
     expect(SIGN_GLYPHS.O[1]).toHaveLength(2);
     expect(SIGN_GLYPHS['8'][1]).toHaveLength(3);
     const curved = streetSignFaces([{ x: 0, y: 0, z: 0, xRoad: 'SHORE ST', yRoad: 'JUNIPER AVE' }]);
-    expect(curved.length).toBeLessThan(1600);
+    expect(curved.length).toBeLessThan(1820);
     expect(curved).toEqual(streetSignFaces([{ x: 0, y: 0, z: 0, xRoad: 'SHORE ST', yRoad: 'JUNIPER AVE' }]));
   });
   it('rides the native city plan without re-rolling the streets or changing existing scene faces', () => {

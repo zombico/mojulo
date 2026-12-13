@@ -29,3 +29,20 @@ poses, street cues, and above-street faces match the original. Explicit
 collision plans are unchanged; a native geometry raycast may still hit
 an added door surround or street prop. The kit does not add traffic,
 pedestrians, interiors, or a new rendering pass.
+
+## Close-up hardware finish
+
+Set `streetDetail.polish: true` to apply small, bounded bevels to
+storefront lintels, blade bodies, menu frames, and planter rims in the
+selected shops. Glass, lettering, threshold planes, walls and roofs
+retain the original geometry. Legacy city assembly also finishes up to
+32 nearby fixture parts: round lamp/traffic posts and bollards, and
+beveled rectangular signal housings and blank sign blades. Poles shade
+with radial normals rather than broad flat facets. Lenses, lamp heads,
+traffic programs, fixture anchors and the street plan do not move.
+
+Named and numbered street signs use this treatment without the shop
+option: a turned tapered shaft, a rounded base collar, and a small
+bevel around each blade's perimeter. The center face stays flat so the
+lettering and borders keep their original positions. The browser can add
+a restrained highlight; geometry and baked colors do not depend on it.

@@ -86,7 +86,7 @@ import { isLandmarkShape, LANDMARK_HEIGHTS } from '../landmarks/index.js';
 import { pedestrianFaces, IDLE_POSES, STROLL_POSES, PALETTES } from '../figures/pedestrian-asset.js';
 import { CITY_FLAVORS, normalizeCityFlavor } from './city-flavors.js';
 import { planCanalCity, canalCameras, CANAL } from './canal-city.js';
-import { roundStreetKit, isRoundKitShape } from './round-kit.js';
+import { polishStreetKit, roundStreetKit, isRoundKitShape } from './round-kit.js';
 import { SM, withMath } from '../../util/math-scope.js';
 import * as dmath from '../../util/dmath.js';
 
@@ -4165,7 +4165,7 @@ function extractFurnitureRepeats(boxes) {
     if ((b.shape && !isRoundKitShape(b.shape)) || b.roof || b.curtainwall || b.facade || b.plant || b.class) continue;
     // a metal kit piece stays expanded: the instanced channel packs no per-vertex metal data, so an instanced aluminium
     // standard would draw as its flat hex fill instead of reflecting
-    if (b.metal) continue;
+    if (b.metal || b.streetPolish) continue;
     // a round-kit piece is position-independent too (lit by its true normal); its shape and dress join the signature
     const kit = isRoundKitShape(b.shape) ? `|${b.shape}|${JSON.stringify([b.round || null, b.metal || null, b.hood || null])}` : '';
     const sig = `${b.kind}|${b.w.toFixed(6)}|${b.d.toFixed(6)}|${(b.z0 || 0).toFixed(6)}|${b.z1.toFixed(6)}|${b.tint || ''}${kit}`;
@@ -4227,6 +4227,8 @@ function assembleFractalCitySceneIn(opts = {}) {
     boxes = boxes.filter(b => !replace.has(b));
     faces = [...faces, ...streetSignFaces(at, m)];
   }
+  const detail = readStreetDetail(opts.streetDetail);
+  if (!plan.stats.fidelity) boxes = polishStreetKit(boxes, detail, opts.profile);
   // instanced street furniture (see extractFurnitureRepeats): opt-in + plain lighting mode only
   const plainLit = !night && !day && !sources.length && !opts.moonlight && !opts.groundShadows;
   let furniture = null;
@@ -4240,7 +4242,6 @@ function assembleFractalCitySceneIn(opts = {}) {
     }
   }
   // Assembly-only adapter for an existing street shot: no change to the legacy plan, dice, or collision boxes.
-  const detail = readStreetDetail(opts.streetDetail);
   const shops = detail && !plan.stats.fidelity ? closeShops(boxes, detail, { seed: opts.seed, scale: opts.baseScale > 0 && Number.isFinite(opts.baseScale) ? opts.baseScale : 1 }) : null;
   const scene = assembleBoxCityScene({
     boxes, grounds, ribbons, faces, shops,

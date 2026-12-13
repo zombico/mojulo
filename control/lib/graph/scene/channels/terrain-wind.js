@@ -43,6 +43,9 @@ uniform sampler2D uWindNoise; uniform highp sampler3D uWindBend;
     R += h * pow(max(m, 1e-4), 1.0 + uTaker.z) * u; sum += h;
   }
   R *= uTaker2.x * uTaker.y / sum;
+#ifdef MOJ_WAKE
+  R += mojWake(root+vec3(0.,0.,H*.38),0.).xy * (4.0 * uTaker2.x);
+#endif
   float r = length(R); if (r < 1e-5) return vec3(0.0);
   vec2 d = R / r;
   vec3 tc = vec3((clamp(log(1.0 + r) / uBendK.x, 0.0, 1.0) * float(WIND_NR - 1) + 0.5) / float(WIND_NR),
@@ -132,12 +135,12 @@ const WIND = ${safeJson(cfg)};
   const made = new Map();
   // a material that bends in the wind: \`base\` cloned for a plant of \`taker\` whose template is \`H\` tall (its own units)
   function material(base, taker, H) {
-    if (!taker || !(taker.phi > 0) || !(WIND.speed > 0)) return base;
+    if (!taker || !(taker.phi > 0) || (!(WIND.speed > 0) && !window.__mojWake)) return base;
     const key = base.uuid + '|' + JSON.stringify(taker) + '|' + H; let m = made.get(key); if (m) return m;
     m = base.clone();
     const own = { uTaker: { value: new THREE.Vector4(taker.B, taker.sail, taker.vogel, taker.zeta) }, uTaker2: { value: new THREE.Vector4(taker.phi, H, taker.flutter, 0) } };
     // a base may carry its own patch over the bent projection (a disc offset after the wind bends its root): userData.mojPatch
-    m.onBeforeCompile = (sh) => { Object.assign(sh.uniforms, U, own); sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\\n' + DEFS + GLSL).replace('#include <project_vertex>', PROJECT); if (base.userData.mojPatch) base.userData.mojPatch(sh); };
+    m.onBeforeCompile = (sh) => { Object.assign(sh.uniforms, U, own); sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\\n' + (window.__mojWake?.bind(sh)||'') + DEFS + GLSL).replace('#include <project_vertex>', PROJECT); if (base.userData.mojPatch) base.userData.mojPatch(sh); };
     m.customProgramCacheKey = () => 'mojulo-wind' + (base.userData.mojKey || '');
     made.set(key, m); return m;
   }

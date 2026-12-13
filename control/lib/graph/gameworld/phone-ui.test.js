@@ -169,3 +169,21 @@ describe('the phone', () => {
     expect(phoneScript({ contacts: [], apps: [] })).toBe('');
   });
 });
+
+it('offers a matching vehicle shift first without reordering the app on foot', () => {
+  const app = { sub: 'sub', tasks: ['mail','bus'].map(id => ({ id, name: id, steps: [], cabs: [id+'-1'] })) };
+  expect(phoneTasks(app, { sub: 1 }, PHONE_UI, 'bus-1')[0].name).toBe('bus · this vehicle');
+  expect(phoneTasks(app, { sub: 1 }, PHONE_UI)[0].name).toBe('mail');
+});
+
+it('shows pay before taking a shift and the remaining steps when active', () => {
+  const app = { id:'jobsified', sub:'sub', tasks:[{ id:'route', name:'Bus', pays:'50 coin',
+    took:'taken', cabs:['bus'], steps:[{say:'Board',var:'in'},{say:'Drive',var:'drove'}] }] };
+  const rows = vars => phoneTasks(app,vars,PHONE_UI,'bus',true);
+  expect(rows({})[0].id).toBe('sub:jobsified');
+  expect(rows({sub:1})[0]).toMatchObject({name:'Bus · this vehicle',state:'50 coin'});
+  const active = rows({sub:1,taken:1,in:1})[0];
+  expect(active.state).toBe('Active');
+  expect(active.lines[0]).toEqual({who:'Next',text:'Drive'});
+  expect(active.lines.some(line=>line.text==='Board')).toBe(false);
+});

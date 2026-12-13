@@ -936,3 +936,74 @@ hull) is downed when its block goes.
 - Vayo moves: foes and the AI do not use them yet, the pause legend does not list their key, the meter has no bar on the
   page, a second seat's pad does not reach them, and the engines' importers carry them as data without playing them.
 - Engine export of breakables and their matter (the handoff carries them whole).
+
+## Contact without destruction
+
+The shared contact sampler in `control/lib/graph/rupa/contact.js` reads a compact projection of the matter table. Give `contactResponse` a record from `contactMatter`, positive closing speed and signed slip in m/s. Relative mass defaults to 1 kg. The normal term uses restitution. The sliding term estimates visual intensity and never applies work to the physics solver. The response contains a bounded intensity and a visual particle budget. A missing response means no emission. Sample with elapsed seconds and a stable seed in the tangent and outward normal frame. The host maps the result into its own geometry buffer.
+
+From `control`, run `node scripts/contact-lab.mjs > Contact-Lab.html` and open the file to compare six materials with identical input. The lab uses the same solver and time sampler as the orbital side map.
+
+Side-map blades read an optional fifth matter ID on a deck span or wall, then the deck's matter, then steel. The first live sample estimates motion from the segment until a measured tip velocity is available. Steel boot contacts use measured movement and the same response. Contact changes only the visuals. No block needs to be breakable.
+
+Games with juice enabled and `mechanics.destruction` set to `physical` default to local flow for explosions and auras. Set `juice.flow` to false to keep authored trajectories. The composed style no longer duplicates single ground rings. Legacy uncomposed styling retains its echo. The sparks dial affects shared beam and explosion sprays. Independent emitters such as faulty wiring and deck contact have their own budgets.
+
+### Feedback from one contact
+
+Use `mountFeedback(world, contactFeedback, contactSound, bus, reduced)` from `control/lib/graph/rupa/contact-feedback.js`. Call `accept` once per emitted contact with the solver response, world position, outward lane normal, source, move and simulation time of birth. Sample `read()` on the rig clock, pass `lights()` to the existing light selector, and call `shift(camera)` once after placing the camera each frame. The caller supplies an unlocked audio destination or null, plus a reduced-motion media query. Ongoing blade contact refreshes the local reflection without replaying the initial sound or camera impulse. A change of pilot or reversal of time resets the response.
+
+The orbital side map uses these hooks. Only metal and glass add a flash. The reduced-motion preference removes camera displacement and attenuates the flash. Each Listen control in the contact lab plays the same synthesizer with a fixed seed through the browser audio context. The lab visual runs at quarter speed while sound retains its original duration.
+
+### Environmental response
+
+Register stable scenery records with `mountWake(vayoEnvelope, receivers, options)` from `control/lib/graph/rupa/wake.js`. Each receiver has a world-space `pos`, a `kind` of plant, cloth, water, loose or dust, and an optional positive relative mass. Keep these objects and their rest positions stable. Pass world boxes via `options.colliders`, a height sampler via `ground` and a horizontal wind vector via `wind` when available.
+
+Call `field.emit(position, strength, time)` once per disturbance. Vayo checks individual paths against nearby boxes and samples terrain along the path. Existing tracer directions and weights are unchanged. Add the returned `field.sample(receiver,time)` displacement to the resting pose. Water uses a traveling surface oscillation. Fabric and plants bend around fixed roots. Dust and loose props briefly lift. These are display offsets with tuned travel speeds and falloff. They have no effect on collision, damage or the position of simulation bodies. Sample in forward simulation time. A rewind clears pending waves, so replay the source events after a seek. The field keeps the eight latest waves with a maximum age of 2.5 seconds.
+
+From `control`, run `node scripts/wake-lab.mjs > Wake-Lab.html`. Pause at 790 ms and toggle the barrier to compare the tidal pool with and without cover. The side-map deck adapter uses one dynamic mesh for fabric markers, grit and small loose parts. It derives their locations from deck spans and takes contact, landing and blast events from the combat renderer.
+
+### Scenery in the Three renderer
+
+Interactive, event and capture pages with supported scenery install a shared wake automatically. Bursts, breaks, clashes, hard pilot landings and moments with flow, shake or scorch can drive it. For an authored cue, call `window.__mojWake?.emit([x,y,z], strength)` once before the next step. Use world coordinates and a strength around 1. The renderer advances the field on the simulation clock.
+
+Wind-enabled grass and crowns bend, cloth moves away from its pins, and Aqua shades a delayed ripple using surface normals and foam. A shared 29 × 29 × 5 lattice per pulse samples the Rupa solver at emission and feeds both shader stages. Cover uses nearby collision boxes, so narrow objects can leak between samples. The renderer keeps up to two simultaneous pulses, caps strength at 1.5 and scales motion to 30% under reduced motion. No collision shapes, water levels or character states change.
+
+Run `node scripts/scenery-lab.mjs > Tide-Station.html` from `control` and open the result in a WebGL 2 browser. In still air, scrub to 180 ms for the banners and 400 ms for the shore. Raise the barrier at the same time to compare. Tap the water to move the source.
+
+### Continuous travel
+
+The Three scenery channel samples the active pilot's horizontal travel at 100 ms intervals with a live endpoint. It subtracts the controller eye offset to find the feet. A shader projects nearby surfaces onto the path. Grass parts and recovers, cloth catches a passing draft and swings back, and a surface close to foot height shows a widening wake. Faster travel increases reach and adds lateral turbulence. Path history lasts about 0.8 seconds and uses neither pulse slot. The trail fades when blocked or stopped. Changing pilots, large discontinuities, rewinding or missing over 300 ms of samples starts a fresh path.
+
+This is a proximity effect for the current pilot only. Thin walls do not mask continuous travel. The separate impact field still tests cover. The path does not modify physics or require a water contact event. Noninteractive scenes retain their existing ambient motion.
+
+Build the latest lab with `node scripts/scenery-lab.mjs > Tide-Passage.html` from `control`. **Fly across** follows a scout at adjustable speed. **Send pulse** restores impact controls and the barrier. Scrub either mode to compare frames in still air.
+
+### Material memory
+
+The same distance sampler now spaces alternating steps for the walk camera's snow and sand beds and for a grounded pilot. It interpolates crossed strides and carries the fractional remainder. A missing contact, discontinuity or change of pilot starts a fresh stride. The pilot path uses the controller's eye offset. Use a grounded walking controller for this effect. Hovering and airborne bodies still have a passage wake.
+
+The existing snow mask, compaction, sand moisture, swash, and contact-enabled grass bed own their deformation and recovery. A pilot walking in a Rupa pool raises a visual sediment cloud near the surface at depths below 0.85 m. The bank clips the cloud, which settles over 3.5 seconds. The beach uses its native surf disturbance instead. After leaving water, soles can transfer moisture for five seconds. A wet print on an ordinary horizontal surface lasts up to nine seconds. Moments with an explicit scorch leave a fading residue for another 14 seconds starting during the original fade. Worlds with Rupa scars keep their existing damage renderer.
+
+The transient marks share one lazy batch with room for 96 marks. Their horizontal planes assume level contact points and do not follow moving platforms or conform to slopes. Timing uses simulation seconds. Rewinding clears the transient batch and snow bed. Replay travel to reconstruct them. The mark renderer does not alter friction, collision, or damage.
+
+Run `node scripts/memory-lab.mjs > Meltwater.html` from `control`. The lab drives a grounded pilot along a fixed path through a snow mask, shallow pool and stone. It queues one separate scorch cue. Scrub from 4.6 seconds to 18 seconds to compare what remains.
+
+### Multiple actors
+
+The active pilot now shares passage, landing and material memory with other movers. The selector in `control/lib/graph/rupa/actors.js` reads the world entities, loose Rupa bodies and stage walkers. It keeps separate state by object identity, so crossing paths, swapping list order or recycling an ID cannot transfer a stride or wet soles. Gone, inactive and seated riders are skipped. A pilot remains first when eligible.
+
+- Walking enemies and characters alternate soles. Animal bodies, non-cab mounts and walkers with animal figure metadata use shorter paw impressions. These are contact approximations, independent of individual paw bones.
+- Vehicle hulls and cabs leave two tracks offset by the hull half-width times 0.81. The travel direction sets the track heading. These approximate the axle and do not simulate tire slip.
+- A moving loose Rupa box close to the break floor drags a swath based on its half-width. Higher platforms and irregular supporting geometry are outside this floor test.
+- Each grounded actor transfers pool moisture independently. The snow and sand beds retain one finite window. Followers outside an initialized bed cannot move it away from the primary actor.
+
+At most 12 nearby actors within 24 world units of the pilot or first walker retain history. The four nearest active paths drive the shader, with the pilot first. The two impact slots remain separate. When 96 transient marks are present, the oldest mark of the largest contributor is recycled. No simulation flags are written.
+
+Run `node scripts/memory-lab.mjs --crossing > Crossing.html` from `control`. The paths represent a walking pilot, animal, car and loose box from top to bottom. Select **Intersect** to cross paths on stone. Compare 2.25 seconds in the water with 4.6 seconds on land. The demo deliberately shows only the traces.
+
+### Directional 3D contacts
+
+Run `node control/scripts/element-world.mjs > Impact.html` to compare a cast at the same time and angle. Choose **Jump to impact** for 120 ms after landing. Surface selects a response for the training target. Damaged armour simulates low health on metal. Recoil is scripted for these two demonstration figures.
+
+The 3D channel projects Rupa's seeded contact fan around an outward normal. The side-map renderer continues to sample its original plane. A beam uses its scheduled arrival, source and destination. The reversed flight direction approximates the normal when a hit has none. Fireball and forked lightning strands supply their element. Standalone elemental puffs face upwards by default. Unspecified elemental surfaces use steel as a visual fallback. Melee and tackle contacts on frames use steel unless the target supplies a material. Clashes without a recognized material retain the existing shower.
+
+A single scene batch holds up to 3,072 vertices. The strongest active flash drives one local light. A damaged metal target below 65% health can sputter for up to 1.6 seconds after a recorded hit, more frequently below 30%. A named contactSocket follows its part. Otherwise the nearest bone or mesh carries a local offset. These effects use the world clock and never change hit resolution, health, or material state. Reduced motion suppresses the new particle batch and attenuates the flash.

@@ -293,9 +293,13 @@ async function celBody(manifest, ctx, jumps = null) {
   };
   // (a part the gear marks is kept whatever its two bakes: one tone (the Galaxy colour too dark for the light to step), or
   // split by the light its own way (its shade then its lit tone): the page draws it by its mark, not its tone)
+  const orbit = manifest.hero?.adorn?.language?.orbit;
   const parts = A.parts.map((p, i) => {
     const x = Gb ? faceOf(p, i, Gb) : null, steps = lines(p, B.parts[i]) && p.col !== B.parts[i].col;
-    if (!steps && !x) return p;
+    // Keep the pilot's single-tone panels on the same rim shader as
+    // the helmet. Ink hulls around nested trim would cover the lights.
+    const orbital = orbit && /^(head|neck|torso|pelvis|lumbar|thigh[RL]|hipFold[RL]|kneeFold[RL]|upperArm[RL]|clavicle[RL])$/.test(A.bones[i]?.id);
+    if (!steps && !x && !(orbital && p)) return p;
     const f = faceOf(p, i), g = Sb ? faceOf(p, i, Sb) : null;
     return { ...p, colS: steps ? B.parts[i].col : p.col, ...(f ? { faceM: f } : {}), ...(g ? { sigM: g } : {}), ...(x ? { galM: x } : {}) };
   });
@@ -443,9 +447,18 @@ export async function heroFigure(name, spec, { exchange = null, swing = null, sw
   const haloHair = marks && typeof manifest?.recipe?.palette?.Hair === 'string' ? manifest.recipe.palette.Hair : null;
   // (a DRAGGED weapon, `drag`: its chain and ball the page's to swing and drag, controllable/flail-drag.js; a LANTERN hung
   // behind a shoulder, `lantern`, controllable/lantern.js; absent, nothing)
-  const out = { ...pack, clips, ...(held ? { held } : {}), ...(spec.drag && typeof spec.drag === 'object' ? { drag: { ...spec.drag } } : {}), ...(spec.lantern && typeof spec.lantern === 'object' ? { lantern: { ...spec.lantern } } : {}), ...(face ? { face } : {}), ...(response && response.length ? { response } : {}), ...(battle ? { battle } : {}), ...(skinParts ? { skinParts: true } : {}), ...(haloHair ? { haloHair } : {}) };
+  // A rigid split by majority bone tears the triangles spanning the hip.
+  // Preserve the authored per-corner weights there, leaving armour rigid.
+  const hipSkin = !skinParts && cel && H?.adorn?.language?.orbit && pack.toon;
+  // A cast may supply the kit directly. On an array, .with is a method.
+  const kit = Array.isArray(H?.adorn) ? H.adorn : H?.adorn?.with;
+  const pieces = Array.isArray(kit) ? kit : [];
+  const tail = pieces.find(piece => piece?.signature?.ponytail)?.signature.ponytail;
+  const tailLocks=hipSkin && tail?.twin ? (tail.n ?? 9) : 0;
+  const out = { ...pack, clips, ...(tailLocks ? {tailLocks} : {}), ...(hipSkin ? { skinParts: true, hipSkin: true } : {}), ...(held ? { held } : {}), ...(spec.drag && typeof spec.drag === 'object' ? { drag: { ...spec.drag } } : {}), ...(spec.lantern && typeof spec.lantern === 'object' ? { lantern: { ...spec.lantern } } : {}), ...(face ? { face } : {}), ...(response && response.length ? { response } : {}), ...(battle ? { battle } : {}), ...(skinParts ? { skinParts: true } : {}), ...(haloHair ? { haloHair } : {}) };
   // (its palette, held for the cast rig's value and separation reads, color-theorist/cast-rig.js; never on the page)
   if (manifest && manifest.recipe && manifest.recipe.palette) Object.defineProperty(out, 'palette', { value: manifest.recipe.palette, enumerable: false });
+  if (pieces.some(piece => piece?.signature?.flight)) out.flightVisor = true;
   return out;
 }
 /** THE HALO'S MARKS (a game whose meter carries a halo, worlds/controllable/style.js): the piloted hero's corners marked
@@ -680,6 +693,22 @@ export async function resolveWorldScene(sketch, viewOpts = {}) {
     } catch {
       // an unsupportable recipe (should not happen — both engines port) falls back to the mesh world.
     }
+  }
+
+  // Physical scenery uses the host world's units. Workbench already includes
+  // these faces in its measurements and framing. HUD signage stays separate.
+  if (kind !== 'workbench' && Array.isArray(payload?.faces) && sketch.manifest.signboards !== undefined) {
+    const { signboardFaces } = await import('../signboards/compose.js');
+    payload.faces = payload.faces.concat(signboardFaces(sketch.manifest.signboards));
+  }
+
+  if (kind !== 'workbench' && Array.isArray(payload?.faces) && sketch.manifest.graffiti !== undefined) {
+    const { graffitiFaces } = await import('../graffiti/mesh.js');
+    payload.faces = payload.faces.concat(graffitiFaces(sketch.manifest.graffiti));
+  }
+  if (kind !== 'workbench' && Array.isArray(payload?.faces) && sketch.manifest.murals !== undefined) {
+    const { muralFaces } = await import('../muralizer/mesh.js');
+    payload.faces = payload.faces.concat(muralFaces(sketch.manifest.murals));
   }
 
   // placed room items by ref (floorplan `rooms[i].items[].ref`): the house plans the footprint
@@ -2674,7 +2703,7 @@ export async function resolveWorldScene(sketch, viewOpts = {}) {
   // verb shelf (sparkle / heal / ward / aura / beacon / …) as ADDITIVE SPRITES — one sprite per bead,
   // moved each frame along the verb's path — NOT a fullscreen raymarch overlay (the overlay was
   // retired for game sfx: perf drain too severe). An `on` id resolves to that entity's transform.pos;
-  // deferred verbs (kokusen/ssj-aura, which absorb light) drop. Absent ⇒ payload untouched.
+  // Filaments share the playscape renderer. Kokusen remains deferred for manifest sprites. Absent ⇒ payload untouched.
   if (payload && Array.isArray(sketch.manifest.sfx) && sketch.manifest.sfx.length) {
     const { resolveSpriteSfxLayers } = await import('@/lib/graph/game/glyph-sfx-sprites');
     const layers = resolveSpriteSfxLayers(sketch.manifest.sfx, sketch.manifest.entities);
