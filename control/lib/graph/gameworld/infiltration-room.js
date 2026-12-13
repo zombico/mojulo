@@ -153,6 +153,8 @@ export function infiltrationRoom(G, { refs = {}, movement = null, cast = 'male',
     ...DIVE,
     // Opt in per actor. Keep the default infiltration yard and other heroes unchanged.
     ...(operative ? {
+      takedown: { paired: true, clip: 'idle', dur: 1.28, at: 0.46, spacing: 0.64 },
+      fistActing: true,
       speed: 4.6, walkSpeed: 1.3, accel: 14, decel: 20, faceRate: 3 * Math.PI,
       dodgeDur: 0.72, dodgeSpeed: 6.1,
       // The six-key climbUp ends at frame 10 of 12. The last interval loops back to the reach.

@@ -44,3 +44,9 @@ These are root motion adjustments. Individual fingers and feet can still drift.
 From control, run `node scripts/spikes/jericho/camera.mjs camera.html` and open the result in a desktop browser. The room uses Coral's movement rig and the operative camera on a small obstacle course without encounters. Select a station, move with WASD and use the arrow keys or click to capture the mouse. Esc releases the pointer. B switches between the original and assisted views at the current position and yaw. Home recenters. Arrow look and comparison buttons are specific to this room.
 
 The stealth-operative profile enables `camera.tactical`. Its distance is in metres, elevation in radians, delay in seconds and mouse gains in radians per pixel. The follow rule keeps yaw under player control while moving. After sustained movement it can align to Coral on release if look input has been quiet. Home, middle click or R3 requests a smooth reset. The renderer adjusts height and distance for clearance without steering movement.
+
+### Contact rehearsal
+
+Run `node scripts/spikes/jericho/contact.mjs contact.html` from control. The two stations replay fixed 60 Hz inputs on Coral and a stationary practice partner wearing the sentry outfit. B restarts the current action with the other animation pass. Switch between side and follow cameras, pause, or use half speed. Manual mode uses J for a light punch, K for heavy, E for the paired action and R for reset. These shortcuts are local to the rehearsal. The campaign keeps the existing inputs.
+
+The operative profile opts into `fistActing` and `takedown.paired`. The former retimes the existing strike clips, with a brief contact hold and a separate reaction on confirmed hits. The latter reserves the partner for the duration of the approach, turn and release. The regular knockout system owns the fall, sleep and recovery.

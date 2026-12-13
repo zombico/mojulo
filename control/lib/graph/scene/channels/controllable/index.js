@@ -23,6 +23,7 @@ import { DEVICES } from '../../../controls/devices.js';
 import { buildSeatsKernel } from '../../../controls/seats-kernel.js';
 import { touchLayout, touchScript } from './touch.js';
 import { runnerViewScript } from './runner-view.js';
+import { fistPhase, contactActing } from './contact-acting.js';
 import { tacticalBoom } from './tactical-camera.js';
 import { followPullIn } from './follow-pull-in.js';
 import { plantOf, legReach } from './foot-plant.js';
@@ -1330,6 +1331,7 @@ function __updateGearLines() {
   // worlds/world-scene.js): while it clings the body is drawn that much nearer the wall. No rule carries one ⇒ not a byte
   const figHasHug = (entities || []).some((e) => e && e.rule && e.rule.cling && e.rule.cling.hug > 0);
   // (a body that lies down, stance.js: its whole-body turn says where it pivots and how high that point rests)
+  const contactOn = (entities || []).some(e => e.rule?.fistActing || e.rule?.takedown?.paired);
   const figLies = (entities || []).some((e) => e && e.rule && e.rule.stance && e.rule.stance.prone);
   // a figure whose FEET ARE SET ON THE GROUND under them (`body.plant`, a fitted hero's, playscape/player.js; the view
   // only, foot-plant.js): none asks ⇒ not a byte
@@ -3247,6 +3249,8 @@ function __bossWind(e, fig) {
   if (e.rule.boss.recover && __clipLookup(fig.clips, st[0]) && t < Math.max(C.land + __BOSS_STRIKE, (C.openAt + C.openEnd) / 2)) return { mode: st[0], phase: st[2] };
   return null;
 }
+` : ''}${contactOn ? `const __contactActing = ${contactActing.toString()};
+const __fistPhase = ${fistPhase.toString()};
 ` : ''}function __syncRigEntity(e, m, rig, dt) {
   const yawA = e.transform.heading + rig.yaw;
   if (e.tumble && e.tumble.angle) {
@@ -3322,7 +3326,7 @@ ${fires ? `  // (a hold is a clip played once and held: firing, it comes up over
   // where it carries none), never the gait's phase, which stands still on a body that stands; a held idle stays held
   const SC = !e.moving && (mode === 'idle' || mode === e.idleClip) && fig.clips && fig.clips[mode], standing = !!SC && !SC.held && !SC.once && SC.k > 2;
   if (standing) rig.standU = ((rig.standU || 0) + (dt || 0) / (SC.s > 0 ? SC.s : 3)) % 1;
-  const mix = __CW.advanceGaitMix(rig.mix, mode, ${glide ? 'performed ? phaseOfTake : ' : ''}standing ? rig.standU : ${bossOn ? 'BW ? BW.phase : ' : ''}${fires ? 'heldU != null ? heldU : ' : ''}${takes ? `tk ? Math.min(tk.u, 0.999) : ` : ''}${moveset ? `(AP && mode === AP.clip ? AP.phase : ${acts ? 'phase' : 'e.gaitPhase'})` : acts ? 'phase' : 'e.gaitPhase'}, dt || 0, ${glide ? 'performed ? 0.045 : ' : ''}${rollClipOn ? "(mode === 'dodge_roll' && e.rule && e.rule.rollClip ? 0.05 : " : ''}${moveset ? "(typeof mode === 'string' && mode.indexOf('mv_') === 0 && e.rule && e.rule.moveset ? e.rule.moveset.blend : " + gaitBlend + ")" : gaitBlend}${rollClipOn ? ')' : ''});${moveset ? '   // (into a move\'s own clip: the moveset\'s blend, its travel waiting it out: no foot slides)' : ''}
+  ${contactOn ? 'const contactPose = __contactActing(THREE,e,__world.time);\n  ' : ''}const mix = __CW.advanceGaitMix(rig.mix, mode, ${glide ? 'performed ? phaseOfTake : ' : ''}standing ? rig.standU : ${bossOn ? 'BW ? BW.phase : ' : ''}${fires ? 'heldU != null ? heldU : ' : ''}${takes ? `tk ? Math.min(tk.u, 0.999) : ` : ''}${moveset ? `(AP && mode === AP.clip ? AP.phase : ${contactOn ? (acts ? '__fistPhase(e,phase)' : '__fistPhase(e,e.gaitPhase)') : acts ? 'phase' : 'e.gaitPhase'})` : acts ? 'phase' : 'e.gaitPhase'}, dt || 0, ${glide ? 'performed ? 0.045 : ' : ''}${rollClipOn ? "(mode === 'dodge_roll' && e.rule && e.rule.rollClip ? 0.05 : " : ''}${moveset ? "(typeof mode === 'string' && mode.indexOf('mv_') === 0 && e.rule && e.rule.moveset ? e.rule.moveset.blend : " + gaitBlend + ")" : gaitBlend}${rollClipOn ? ')' : ''});${moveset ? '   // (into a move\'s own clip: the moveset\'s blend, its travel waiting it out: no foot slides)' : ''}
   const w = mix.prevMode ? mix.w * mix.w * (3 - 2 * mix.w) : 1;
   // head-look-at overlay (renderer-convergence step 2, procedural rung): ease the head bone's
   // yaw toward a tracked entity, clamped to a natural range — a runtime joint override no
@@ -3519,7 +3523,7 @@ ${figHasRide ? `      // (a ridden machine's front turns about the steering axis
     if (JT) { __jtH.set(__rigPA[0], __rigPA[1], __rigPA[2]).applyQuaternion(JT.q); __rigPA[0] = __jtH.x + JT.d[0]; __rigPA[1] = __jtH.y + JT.d[1]; __rigPA[2] = __jtH.z; __rigQA.premultiply(JT.q); }
 ` : ''}${figPlants ? `    // (a leg's bone held for the feet on the ground, set after the loop: __plantFeet)
     if (rig.plant && rig.plant.at[bi] !== undefined) { rig.plant.q[bi].copy(__rigQA); const X = rig.plant.p[bi]; X[0] = __rigPA[0]; X[1] = __rigPA[1]; X[2] = __rigPA[2]; continue; }
-` : ''}    // M·v = head' + q·(v − restHead)  →  compose(position = head' − q·restHead, q, 1)
+` : ''}${contactOn ? '    if (contactPose) contactPose(fig.bones[bi].id,__rigQA,__rigPA);\n' : ''}    // M·v = head' + q·(v − restHead)  →  compose(position = head' − q·restHead, q, 1)
     const rh = fig.bones[bi].head;
     __rigH.set(rh[0], rh[1], rh[2]).applyQuaternion(__rigQA);
     __rigV.set(__rigPA[0] - __rigH.x, __rigPA[1] - __rigH.y, __rigPA[2] - __rigH.z);

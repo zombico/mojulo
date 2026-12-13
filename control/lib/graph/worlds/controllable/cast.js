@@ -118,6 +118,7 @@ export function buildCast(E) {
 
   // the cast holds the body while it walks a path, holds a spot, or lies where it was felled
   registerBodyOwner('cast', (e, input, dt, state, world) => {
+    if (e.pairedWith) return true;  // takedown owns the partner, even on a scripted route
     if (e.castDown) { e.moving = false; return true; }
     if (e.route) {
       if (e.downed || e.gone) { e.route = null; return false; }
