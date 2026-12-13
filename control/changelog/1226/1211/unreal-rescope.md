@@ -128,7 +128,9 @@
   now leaves one GLB node under a name of its own (one group is many repeats': a window's every size) and its stamps'
   places in the same list; the importer instances them with the collision and materials the copies had. That city:
   under a hundred actors, the import in a minute and a half, every placement the same as the actor-a-stamp level's to
-  a tenth of a centimetre. A listed set no imported node names is a warning. The full-extent city is not tried.
+  a tenth of a centimetre. A listed set no imported node names is a warning. The full-extent city, its land as mesh:
+  well over a million copies and stamps in the list, the import in minutes, under two hundred actors. As a field it
+  does not resolve: the height map of a land that size at the field's spacing runs the process out of memory.
 - **Tried, not in the pack: plants by PCG, through the editor's own MCP server** (Unreal 5.8.2, the valley-morning
   path's field). With `ModelContextProtocol`, `AllToolsets` and `PCG` enabled in the project, the full editor run
   offscreen with `-ModelContextProtocolStartServer` serves its tools over HTTP on this machine, and a client outside
