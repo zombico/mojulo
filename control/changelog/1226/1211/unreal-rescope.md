@@ -161,6 +161,9 @@
   a lamp's own light. There the fill is a quarter of it and turned from the sky's blue toward neutral: a lamp's
   pool is warm on its pavement again, a wall its own colour. A full-extent city resolved since the night's marking
   comes in as a night with its lamps: thousands of them, each an actor, and the import several times as long for it.
+- **Play starts at the level's spawn.** The level's record says where a player spawns and the importer made it a
+  marker only: Play began at the world's origin, under a field's ground. The importer now places a PlayerStart at
+  the first spawn marker, a little over the ground.
 - **Tried, not in the pack: plants by PCG, through the editor's own MCP server** (Unreal 5.8.2, the valley-morning
   path's field). With `ModelContextProtocol`, `AllToolsets` and `PCG` enabled in the project, the full editor run
   offscreen with `-ModelContextProtocolStartServer` serves its tools over HTTP on this machine, and a client outside

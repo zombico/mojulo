@@ -1377,12 +1377,26 @@ def record_tag(r):
     return 'mojulo:' + json.dumps(r, sort_keys=True, separators=(',', ':'))
 
 
+START_LIFT = 1.2
+
+
 def markers(level):
     n = 0
+    started = []
     for m in level.get('markers', []):
         a = spawn(unreal.TargetPoint, ue(m['at']) if m.get('at') is not None else None, str(m.get('name', 'marker')), 'Mojulo/Markers')
         tag(a, 'mojulo:marker', 'kind:' + str(m.get('kind', 'marker')), record_tag(m))
         n += 1
+        # (the level's spawn is where a player starts: a PlayerStart there, a pawn's half height over the ground, so
+        # Play puts a person in the level and not at the world's origin under it; the first spawn marker's)
+        if m.get('kind') == 'spawn' and m.get('at') is not None and not started:
+            try:
+                at = m['at']
+                ps = spawn(unreal.PlayerStart, ue([at[0], at[1], float(at[2]) + START_LIFT]), 'MojuloStart', 'Mojulo/Markers')
+                tag(ps, 'mojulo:start')
+                started.append(ps)
+            except Exception as e:  # noqa: BLE001 - a class this Unreal names otherwise
+                warn('start', e)
     seats = level.get('seats')
     s = 0
     if isinstance(seats, dict):
