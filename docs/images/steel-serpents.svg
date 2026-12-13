@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
-<title>Steel Serpents · Hidden Jericho</title>
+<title>Steel Serpents · Tactical Stealth Action</title>
 <defs>
   <radialGradient id="sea"><stop stop-color="#173838"/><stop offset="1" stop-color="#051216"/></radialGradient>
   <pattern id="grid" width="60" height="60" patternUnits="userSpaceOnUse"><path d="M0 60V0H60" fill="none" stroke="#649b99" opacity=".28"/></pattern>
@@ -32,6 +32,6 @@
     <path d="M424 34H456M431 23H471M439 12H492" stroke="#ff533d" stroke-width="4"/>
   </g>
   </g></svg></g>
-<path fill="#ff503c" d="M115 490H330L326 504H111ZM870 490H1085L1081 504H866Z"/>
-<text x="600" y="512" fill="#dcf2ec" font-family="monospace" font-size="43" letter-spacing="9" font-weight="bold" text-anchor="middle">HIDDEN JERICHO</text>
+<path fill="#ff503c" d="M115 490H220L216 504H111ZM980 490H1085L1081 504H976Z"/>
+<text x="600" y="512" fill="#dcf2ec" font-family="monospace" font-size="43" letter-spacing="4" font-weight="bold" text-anchor="middle">TACTICAL STEALTH ACTION</text>
 </svg>
