@@ -124,7 +124,12 @@ export function expandOutfit(build, { have, scale: k = 1, drawn = null, shirtSur
   // woven fitted (the outer layer, a skirt and trousers cut `straight` or `wide` keep their own: they are cut to stand
   // off and hang)
   const drawnFit = (S) => (S && typeof S === 'object' && S.kind !== 'skirt' && S.fit === undefined && !['straight', 'wide'].includes(S.cut) && drawn === 'anime' ? { ...S, fit: (S.family ?? 'knit') === 'knit' ? 'skin' : 'fitted' } : S);
-  if (lang.top) lang.top = drawnFit(lang.top); if (lang.bottom) lang.bottom = drawnFit({ family: 'woven', ...lang.bottom });
+  if (lang.top) {
+    lang.top = lang.top.neckline === 'strapless' && lang.top.fit === undefined
+      ? { ...lang.top, fit: 'fitted' }
+      : drawnFit(lang.top);
+  }
+  if (lang.bottom) lang.bottom = drawnFit({ family: 'woven', ...lang.bottom });
   const top = lang.top || null, bottom = lang.bottom || null, feet = lang.feet ?? 'none', tuck = !!lang.tuck;
   const focal = lang.focal ?? (top?.family === 'woven' ? 'placket' : 'belt'), orn = dials.ornament, warnings = [];
   // law 6 + 8: the finished edges' depth (torso and pelvis stations; a cuff a share of its piece), broader with stylize
@@ -140,13 +145,21 @@ export function expandOutfit(build, { have, scale: k = 1, drawn = null, shirtSur
 
   // ── 1 CUT + 2 FIT: the pieces, their windows on landmarks, their ease and hang
   const tops = [], bottoms = [], shoes = [], lengths = {};
+  const strapless = top?.neckline === 'strapless';
+  const bodiceEdge = 2.5; // torso station 2 is the chest, 2.5 is the underarm
   if (top) {
     const fam = top.family ?? 'knit', e = easeOf(fam), h = hangOf(fam);
-    const sleeve = lengths.sleeve = stepLength('sleeve', top.sleeve ?? 'short', dials.coverage), hem = lengths.hem = stepLength('hem', top.hem ?? 'hip', dials.coverage);
+    const sleeve = lengths.sleeve = strapless ? 'none' : stepLength('sleeve', top.sleeve ?? 'short', dials.coverage), hem = lengths.hem = stepLength('hem', top.hem ?? 'hip', dials.coverage);
     // the finished edges carry rings of their own (law 6): the neckline's rib and, where the torso is the hem, the hem
     const tail = structured && (hem === 'hip' || hem === 'tunic'), t0 = hem === 'crop' ? 1.4 : 0;
     const sleeved = !!{ cap: 1, short: 1, elbow: 1, threeQuarter: 1, long: 1 }[sleeve];
     tops.push({ id: 'top', part: 'torso', ...(hem === 'crop' ? { u: [1.4, 4], flare: [h * 0.5, 0] } : {}), ease: e, over: ['pectoral', 'bust', 'navel'], drape: r6(1.2 / law.hang), ...(tail ? {} : { rings: { u: [t0 + EDGE.hem] } }), group: 'Top', ...shoulderOf(sleeved) });
+    if (strapless) {
+      const bodice = tops[0];
+      delete bodice.shoulder;
+      bodice.u = [t0, bodiceEdge];
+      bodice.rings = { u: [...(bodice.rings?.u ?? []), bodiceEdge - EDGE.hem] };
+    }
     if (tail) tops.push({ id: 'topTail', part: 'pelvis', u: [hem === 'tunic' ? 1.5 : 4, 6], ease: e, flare: [tuck ? 0 : h * 0.5, 0], rings: { u: [(hem === 'tunic' ? 1.5 : 4) + EDGE.hem] }, group: 'Top' });
     const arm = { cap: [0, 0.25], short: [0, 0.5], elbow: [0, 1], threeQuarter: [0, 1], long: [0, 1] }[sleeve];
     const fore = sleeve === 'threeQuarter' || sleeve === 'long' ? [0, sleeve === 'long' ? 0.92 : 0.5] : null;
@@ -154,7 +167,7 @@ export function expandOutfit(build, { have, scale: k = 1, drawn = null, shirtSur
     if (fore) tops.push({ id: 'topCuff', part: 'foreArm', run: fore, ease: e, ...(sleeve === 'long' ? {} : { flare: [0, h] }), rings: { run: [fore[1] - EDGE.cuff] }, group: 'Top' });
     // the COLLAR (polygonizer/shirt-collar.js): its stand up the neck by its kind (a turtleneck's to under the jaw), its kind and
     // its front carried for the body to shape (a band's V, a shirt's fall and points, a turtleneck's roll)
-    const collar = collarSpec(top.collar);
+    const collar = strapless ? null : collarSpec(top.collar);
     if (collar) { const run = collarRun(collar); tops.push({ id: 'topCollar', part: 'neck', run: [0, run], ease: e * 1.6, flare: [0, e * 0.8], rings: { run: [r6(run * 0.72)] }, group: 'Collar', collar }); }
   }
   const skirt = bottom?.kind === 'skirt', dress = !!lang.dress && skirt;
@@ -236,7 +249,13 @@ export function expandOutfit(build, { have, scale: k = 1, drawn = null, shirtSur
   // the waist (no drape) with a little ease and no hang at its hems; EASED keeps the dials' ease but still comes in to
   // the waist (a drape four times as steep: it never bridges chest to hip); LOOSE stands off more and falls straight
   // from the chest. A skirt and a coat's skirt keep their cut's flare: they hang by their nature
-  const skinPaint = [], fitSlot = (list, f) => { if (!f) return list;
+  // The base suit's colour also reaches the torso cap under the neck.
+  // Restore skin on whole carriers so their caps match their side faces.
+  const skinPaint = strapless ? [{
+    part: ['torso', 'neck', 'shoulderBall', 'shoulderCone', 'shoulderWeb', 'upperArm', 'foreArm'],
+    group: 'Skin',
+  }] : [];
+  const fitSlot = (list, f) => { if (!f) return list;
     if (f === 'eased') return list.map((E) => (E.drape ? { ...E, drape: r6(E.drape * 2) } : E));
     if (f === 'skin') { for (const E of list) if (!E.fit && E.part !== 'neck') skinPaint.push({ part: [E.part, ...(E.over || [])].flat(), ...(E.u ? { u: E.u } : {}), ...(E.run ? { run: E.run } : {}), group: E.group }); return list.filter((E) => E.fit || E.part === 'neck'); }
     return list.map((E) => { if (E.fit === 'skirt') return E; const { drape, flare, ...rest } = E;
@@ -309,6 +328,9 @@ export function expandOutfit(build, { have, scale: k = 1, drawn = null, shirtSur
 
   // ── 4 CONSTRUCTION + 5 ORNAMENT: the edges, spent from the focal out
   const paint = [...skinPaint.flatMap((P) => { const ps = (Array.isArray(P.part) ? P.part : [P.part]).filter((n) => have.has(n)); return ps.length ? [{ ...P, part: ps }] : []; })], rows = [], kit = [], spent = [];
+  if (strapless && worn.has('top')) {
+    paint.push({ part: on('top', 'torso'), u: [bodiceEdge - EDGE.hem, bodiceEdge], group: 'Trim' });
+  }
   const wovenTop = top && (top.family ?? 'knit') === 'woven', knitTop = top && !wovenTop;
   const hemPiece = worn.has('topTail') ? { part: on('topTail', 'pelvis'), u: lengths.hem === 'tunic' ? [1.5, 1.5 + EDGE.hem] : [4, 4 + EDGE.hem] } : worn.has('top') ? { part: on('top', 'torso'), u: lengths.hem === 'crop' ? [1.4, 1.4 + EDGE.hem] : [0, EDGE.hem] } : null;
   const sleeveEnd = worn.has('topCuff') ? on('topCuff', 'foreArm') : worn.has('topSleeve') ? on('topSleeve', 'upperArm') : null;
@@ -325,7 +347,7 @@ export function expandOutfit(build, { have, scale: k = 1, drawn = null, shirtSur
   const edges = {
     // a collar: the woven collar's band; a knit neckline its RIB, a band of its own round the neck's root (law 7), over the top
     collar: () => { if (worn.has('topCollar')) { paint.push({ part: on('topCollar', 'neck'), run: [0.75, 1], group: 'Trim' }); return true; }
-      if (!worn.has('top') || !have.has('neck')) return false; const fam = top.family ?? 'knit';
+      if (strapless || !worn.has('top') || !have.has('neck')) return false; const fam = top.family ?? 'knit';
       garments.push({ id: 'topRib', part: ['neck'], run: [0.1, r6(0.1 + 0.16 * law.trim)],   // from where the neck leaves the top's yoke
         ease: r6(easeOf(fam) * 1.3), proportional: r6(REF_RADIUS * k), dense: true, group: 'Trim' }); worn.add('topRib'); return true; },
     buttons: () => { if (!wovenTop || !worn.has('top')) return false; if (!structured) { warnings.push('buttons: the streamlined torso has no front slot to set them on; the placket alone'); return false; }
@@ -452,7 +474,7 @@ export function expandOutfit(build, { have, scale: k = 1, drawn = null, shirtSur
   // (a SHIRT, a collared woven top, worn outermost, no jacket over it and no `fit: 'loose'`, FITTED as a jacket is on the
   // game body: authored-jacket.js fitShirt; the silhouette the cut's, not the ease's. A collarless woven top, a tunic or a
   // blouse, hangs as it is cut)
-  const shirtFit = wovenTop && !!top.collar && worn.has('top') && !dress && !(outer && worn.has('outer')) && (top.fit ?? 'eased') !== 'loose';
+  const shirtFit = !strapless && wovenTop && !!top.collar && worn.has('top') && !dress && !(outer && worn.has('outer')) && (top.fit ?? 'eased') !== 'loose';
   const tailoring = tailored || shaped || tie || vestFront || jacket || shirtFit ? { ...(shirtFit ? { shirt: { fit: true } } : {}), ...(jacket ? { jacket } : {}), ...(vestFront ? { vest: vestFront } : {}), ...(tailored || shaped ? { outer: { ...(tailored ? { front: outer.front ?? 'single', lapel: outer.lapel ?? (outer.front === 'double' ? 'peak' : 'notch'), buttons: outer.buttons ?? (outer.front === 'double' ? 3 : 2), open: !!outer.open } : {}), ...shape } } : {}), ...(tie ? { tie: { group: 'Tie' } } : {}) } : null;
   if (tailored) tones.Lapel = card.tones?.Lapel ?? shade(T.Outer ?? tones.Outer ?? '#444444', 1.12);
   // (a jacket's knit rib, the card's `Rib` tone, else a deep shade off the jacket's own)

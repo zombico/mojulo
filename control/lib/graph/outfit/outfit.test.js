@@ -37,6 +37,21 @@ describe('the cards', () => {
       expect(validateOutfitBuild(build(id)), id).toEqual([]);
     }
   });
+  it('cuts a strapless top at the underarm and keeps the exposed shoulder as skin', () => {
+    const outfit = build('casual', { language: { top: { neckline: 'strapless', sleeve: 'long', collar: true } } });
+    expect(validateOutfitBuild(outfit)).toEqual([]);
+    const cut = expandOutfit(outfit, {
+      have: new Set([...STRUCT, 'shoulderCone', 'shoulderWeb', 'shoulderBall']),
+      drawn: 'anime', shirtSurface: true,
+    });
+    const bodice = cut.garments.find(piece => piece.id === 'top');
+    expect(bodice).toMatchObject({ u: [0, 2.5], bridgeChest: true });
+    expect(bodice.shoulder).toBeUndefined();
+    expect(cut.garments.some(piece => /^top(Sleeve|Cuff|Collar|Rib)/.test(piece.id))).toBe(false);
+    expect(cut.paint).toEqual(expect.arrayContaining([
+      { part: ['torso', 'neck', 'shoulderBall', 'shoulderCone', 'shoulderWeb', 'upperArm', 'foreArm'], group: 'Skin' },
+    ]));
+  });
   it('refuses by name', () => {
     expect(validateOutfitBuild(build('gala'))[0]).toMatch(/'gala' is not a sample/);
     expect(validateOutfitBuild(build('casual', { dials: { fit: 2 } }))).toEqual(['outfit.dials.fit: a number 0–1']);
