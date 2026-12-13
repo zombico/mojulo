@@ -17,7 +17,8 @@ import { spawnSync } from 'node:child_process';
 import os from 'node:os';
 import path from 'node:path';
 
-import { resolveHandoff } from './handoff.js';
+import { resolveHandoff, listedRepeats } from './handoff.js';
+import { copyList } from './handoff-common.js';
 import { handoffUnrealFiles, writeHandoffUnreal, handoffUnrealCommands, whiteHdr, HANDOFF_UNREAL_VERSION, HANDOFF_UPROJECT, HANDOFF_UNREAL_PATHS, HANDOFF_UNREAL_INI, HANDOFF_UNREAL_PLUGIN, HANDOFF_UNREAL_PLUGIN_SOURCES, HANDOFF_UNREAL_TOOLSET } from './handoff-unreal.js';
 
 const UNREAL = process.env.MOJULO_UNREAL;
@@ -397,6 +398,30 @@ describe('the handoff as an Unreal project', () => {
     expect(JSON.parse(fileOf(plain, 'mojulo/handoff.json').data).copies).toBeUndefined();
     await expect(resolveHandoff(sk, { copies: 'some' })).rejects.toThrow(/copies/);
   }, 240_000);
+
+  it('a listed repeat: every stamp\'s place as a set\'s copies are, a name of its own though its group is another\'s too', () => {
+    const tpl = [{ corners: [[0, 0, 0], [1, 0, 0], [1, 1, 0]], fill: '#808080' }];
+    const reps = [
+      { group: 'city:window', template: tpl, transforms: [{ pos: [1, 2, 3] }, { pos: [4, 5, 6], rotZ: Math.PI / 2, scale: 2 }] },
+      { group: 'city:lamp', template: tpl, transforms: [{ pos: [0, 0, 0] }] },
+      { group: 'city:window', template: tpl, transforms: [{ pos: [7, 8, 9] }, { pos: [7, 8, 12] }, { pos: [7, 8, 15] }] },
+    ];
+    const L = listedRepeats(reps);
+    expect(L.map((x) => [x.name, x.of, x.transforms.length])).toEqual([['city:window:set0', 0, 2], ['city:window:set1', 2, 3]]);
+    expect(L[0].transforms[0]).toEqual({ translation: [1, 2, 3], rotation: [0, 0, 0, 1], scale: [1, 1, 1] });
+    const q = L[0].transforms[1];
+    expect(q.translation).toEqual([4, 5, 6]);
+    expect(q.rotation[2]).toBeCloseTo(Math.SQRT1_2, 6);
+    expect(q.rotation[3]).toBeCloseTo(Math.SQRT1_2, 6);
+    expect(q.scale).toEqual([2, 2, 2]);
+    expect(listedRepeats(null)).toEqual([]);
+    // (and the pack's list carries them after the sets, the record naming each)
+    const C = copyList({ copies: 'list', listed: [], instances: [], repeated: L.map(({ name, transforms }) => ({ name, transforms })) }, 'copies.bin');
+    expect(C.record.sets).toEqual([{ name: 'city:window:set0', at: 0, n: 2 }, { name: 'city:window:set1', at: 2, n: 3 }]);
+    expect(C.data.length).toBe(5 * 10 * 4);
+    expect(C.data.readFloatLE((4 * 10 + 2) * 4)).toBe(15);
+    expect(copyList({ instances: [] }, 'copies.bin')).toBeNull();
+  });
 
   it('a trail\'s colour is the same at every hour: the hour\'s light is the engine\'s to cast, not the ground\'s to wear', async () => {
     const at = async (hour) => (await resolveHandoff({ ref: 'sk_forest', title: 'forest', manifest: { kind: 'geocube', cube: 'valley-morning', show: 'path', seed: 1, biocube: 'forest', ...(hour === null ? {} : { hour }) } })).payload.form.land.layers;

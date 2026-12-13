@@ -122,6 +122,13 @@
   own import of every copy of a forest path: the instances from the list and from the nodes are the same to rounding.
   The forest's import went from 161 s to 116 s. The default is still a node a copy, and the export tools do not offer
   the option yet. Not tried on a city.
+- **A scene's repeats in the list too.** A city's windows, blinds, shop fronts, scaffolds and parked cars are the
+  scene's own repeats, not instance sets, and stayed a node a stamp: a city of under a kilometre a side came into
+  Unreal as tens of thousands of actors over half an hour. With `copies: 'list'` each repeat stamped more than once
+  now leaves one GLB node under a name of its own (one group is many repeats': a window's every size) and its stamps'
+  places in the same list; the importer instances them with the collision and materials the copies had. That city:
+  under a hundred actors, the import in a minute and a half, every placement the same as the actor-a-stamp level's to
+  a tenth of a centimetre. A listed set no imported node names is a warning. The full-extent city is not tried.
 - **Tried, not in the pack: plants by PCG, through the editor's own MCP server** (Unreal 5.8.2, the valley-morning
   path's field). With `ModelContextProtocol`, `AllToolsets` and `PCG` enabled in the project, the full editor run
   offscreen with `-ModelContextProtocolStartServer` serves its tools over HTTP on this machine, and a client outside

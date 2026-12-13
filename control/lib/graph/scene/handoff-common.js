@@ -93,13 +93,13 @@ export function seaOf(h) {
   return { part: s.name, read, depth: dataUrlBytes(depth) };
 }
 
-/** COPIES AS A LIST (a handoff resolved `copies: 'list'`, its `listed` the sets' names): every listed set's copies, a row a copy of COPY_STRIDE little-
+/** COPIES AS A LIST (a handoff resolved `copies: 'list'`, its `listed` the sets' names): every listed set's copies and then every listed repeat's (`repeated`), a row a copy of COPY_STRIDE little-
  *  endian floats (translation 3, rotation quaternion 4, scale 3, in mojulo's frame: z-up, metres), set after set.
  *  → { record: { file, stride, sets: [{ name, at, n }] }, data: Buffer } | null */
 export const COPY_STRIDE = 10;
 export function copyList(h, file) {
   if (h.copies !== 'list') return null;
-  const names = new Set(h.listed ?? []), sets = (h.instances ?? []).filter((x) => names.has(x.name));
+  const names = new Set(h.listed ?? []), sets = [...(h.instances ?? []).filter((x) => names.has(x.name)), ...(h.repeated ?? [])];
   const n = sets.reduce((a, x) => a + x.transforms.length, 0), data = Buffer.alloc(n * COPY_STRIDE * 4), record = [];
   let at = 0;
   for (const x of sets) {

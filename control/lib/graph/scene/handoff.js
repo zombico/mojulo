@@ -616,6 +616,21 @@ export function grassTuft(field, base) {
   return [{ name: GRASS_TUFT, positions: Float32Array.from(pos.map(r5)), normals: Float32Array.from(nrm.map(r5)), colors: Float32Array.from(col), color: base.map((v) => r5(Math.min(1, v))), roughness: 0.8,
     transforms: [{ translation: [r5(field.x0 + i * field.dx), r5(field.y0 + j * field.dx), r5(field.z0 + (field.heights[best] / 65535) * (field.z1 - field.z0))], rotation: [0, 0, 0, 1], scale: [1, 1, 1] }] }];
 }
+/** A scene's repeats a list carries, as instance sets' transforms are (translation, rotation quaternion, scale; a
+ *  repeat turns about +z and scales evenly): [{ name, of, transforms }], `of` the repeat's place in `repeats` and `name`
+ *  its GLB mesh's and nodes' (the group and the set's number: one group is many repeats' in a city, a window's every
+ *  size). A repeat with one stamp stays as it is. */
+export function listedRepeats(repeats) {
+  const out = [];
+  (Array.isArray(repeats) ? repeats : []).forEach((r, of) => {
+    if (!r || !Array.isArray(r.template) || !r.template.length || !Array.isArray(r.transforms) || r.transforms.length < 2) return;
+    out.push({ name: `${r.group || 'repeat'}:set${out.length}`, of,
+      transforms: r.transforms.map((t) => { const rz = t.rotZ || 0, k = Number.isFinite(t.scale) ? t.scale : 1, at = Array.isArray(t.pos) ? t.pos : [0, 0, 0];
+        return { translation: [at[0] || 0, at[1] || 0, at[2] || 0], rotation: [0, 0, Math.sin(rz / 2), Math.cos(rz / 2)], scale: [k, k, k] }; }) });
+  });
+  return out;
+}
+
 export async function resolveHandoff(sketch, { what = 'level', land: landAs = 'mesh', clouds = true, leaves = 1, copies = 'nodes' } = {}) {
   if (!HANDOFF_COPIES.includes(copies)) throw new Error(`handoff: copies is ${HANDOFF_COPIES.join(' | ')} (got '${copies}')`);
   if (!(Number.isInteger(leaves) && leaves >= 1 && leaves <= HANDOFF_LEAVES_MOST)) throw new Error(`handoff: leaves is a whole multiple of a crown's clumps, 1 to ${HANDOFF_LEAVES_MOST} (got '${leaves}')`);
@@ -652,7 +667,11 @@ export async function resolveHandoff(sketch, { what = 'level', land: landAs = 'm
   // in `instances` for an adapter to write as a list its importer instances from (a city's stones are a million nodes
   // no importer should make). 'nodes', as it was: a node a copy)
   const listed = copies === 'list';
-  const exported = facesToGlb(handed, { generator: `mojulo handoff ${sketch?.ref ?? ''}`.trim(), lit: true, handoff: true, instances: listed ? instances.map((x) => (listedSet(x) ? { ...x, transforms: x.transforms.slice(0, 1) } : x)) : instances, materials,
+  // (and a scene's own repeats with them, a city's windows, shop fronts and parked cars: a repeat stamped more than once
+  // leaves its first stamp in the GLB, under a name of its own, and every stamp's place in `repeated`)
+  const stamps = listed ? listedRepeats(handed.repeats) : [];
+  const stamped = new Map(stamps.map((x) => [x.of, x.name]));
+  const exported = facesToGlb(!stamps.length ? handed : { ...handed, repeats: handed.repeats.map((r, i) => (stamped.has(i) ? { ...r, node: stamped.get(i), transforms: r.transforms.slice(0, 1) } : r)) }, { generator: `mojulo handoff ${sketch?.ref ?? ''}`.trim(), lit: true, handoff: true, instances: listed ? instances.map((x) => (listedSet(x) ? { ...x, transforms: x.transforms.slice(0, 1) } : x)) : instances, materials,
     clips: '_all', skinned: true, bodies,
     ...(level ? { sceneExtras: { 'moj:handoff': level } } : {}) });
   if (!exported) throw new Error(`handoff: '${sketch?.ref ?? sketch?.title ?? '?'}' has nothing to hand off`);
@@ -674,5 +693,5 @@ export async function resolveHandoff(sketch, { what = 'level', land: landAs = 'm
   const stands = figureStands(handed);
   // (the room's lamps by their GLB node names, scene-gltf.js addLightNode's `light:<name>`: their intensity is the solve's,
   // in a renderer's units, where a kind's own lights are glTF's candela; an adapter lights these by the list, not by name)
-  return { kind, payload, exported, instances, materials, level, ledger, stands, lamps: lamps.map((l) => `light:${l.name}`), ...(field ? { field } : {}), ...(listed ? { copies, listed: instances.filter(listedSet).map((x) => x.name) } : {}) };
+  return { kind, payload, exported, instances, materials, level, ledger, stands, lamps: lamps.map((l) => `light:${l.name}`), ...(field ? { field } : {}), ...(listed ? { copies, listed: instances.filter(listedSet).map((x) => x.name), repeated: stamps.map(({ name, transforms }) => ({ name, transforms })) } : {}) };
 }

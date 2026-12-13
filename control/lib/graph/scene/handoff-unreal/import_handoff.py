@@ -992,12 +992,14 @@ def instance_sets(new):
     `MOJULO_INSTANCES=0` keeps every copy an actor. → (the actors left, { sets, instances, actors_left })"""
     stats = {'sets': 0, 'instances': 0, 'kept': 0}
     prefixes = tuple(clean(p) for p in H.get('instanced', []))
-    if not INSTANCES or not prefixes:
+    listed = copy_list() if INSTANCES else {}
+    if not INSTANCES or not (prefixes or listed):
         return new, stats
     groups, order = {}, []
-    listed = copy_list()
     for a in new:
-        if not isinstance(a, unreal.StaticMeshActor) or not a.get_actor_label().startswith(prefixes):
+        # (a set's copies by their names; and a listed repeat's one node, a city's windows and parked cars)
+        # (Interchange keeps a name's '-', measured in 5.8.2: 'geocity_vehicle-paint_set49_0'; both sides cleaned)
+        if not isinstance(a, unreal.StaticMeshActor) or not (a.get_actor_label().startswith(prefixes) or clean(a.get_actor_label()) in listed):
             continue
         c = a.static_mesh_component
         mesh = c.get_editor_property('static_mesh') if c is not None else None
@@ -1009,8 +1011,12 @@ def instance_sets(new):
             order.append(k)
         groups[k][1].append(a)
         # (a listed set: its one node's actor names the mesh, the list places every copy)
-        if a.get_actor_label() in listed:
-            groups[k][2].extend(listed[a.get_actor_label()])
+        if clean(a.get_actor_label()) in listed:
+            groups[k][2].extend(listed.pop(clean(a.get_actor_label())))
+    # (a listed set no imported node names: its copies would be missing from the level, and that is said)
+    if listed:
+        warn('instances', len(listed), 'listed sets found no node:', ', '.join(sorted(listed)[:6]))
+        stats['lost'] = len(listed)
     if not groups:
         return new, stats
     eas = sub(unreal.EditorActorSubsystem)
@@ -1035,9 +1041,13 @@ def instance_sets(new):
             if not isinstance(comp, unreal.InstancedStaticMeshComponent):
                 raise RuntimeError('no component made: ' + str(made))
             comp.set_static_mesh(mesh)
-            comp.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
-            comp.set_collision_profile_name('NoCollision')
+            # (as the copies' own were left by collision(): a stone stands clear, a parked car blocks)
             first = copies[0].static_mesh_component
+            comp.set_collision_profile_name(str(first.get_collision_profile_name()))
+            comp.set_collision_enabled(first.get_collision_enabled())
+            for i in range(first.get_num_materials()):
+                if first.get_material(i) is not None and first.get_material(i) != mesh.get_material(i):
+                    comp.set_material(i, first.get_material(i))
             comp.set_editor_property('cast_shadow', bool(first.get_editor_property('cast_shadow')))
             for i in range(0, len(places), COPY_BATCH):
                 comp.add_instances(places[i:i + COPY_BATCH], False, True)

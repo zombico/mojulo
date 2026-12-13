@@ -1890,7 +1890,8 @@ export function facesToGlb(payload = {}, { generator, clips = null, skinned = fa
     // (in a lit handoff an instance is lit as the faces round it are: a street's trees and parked cars take the
     // engine's light, its night too; the default export keeps the baked look, unlit, byte for byte)
     const mat = b.surfaceMaterial({ name });
-    b.addInstancedNodes(name, gm.positions, gm.colors, 3, mat, r.transforms);
+    // (`node`: the mesh's and its nodes' own name where a group's would not be its own, a handoff's listed repeat)
+    b.addInstancedNodes(typeof r.node === 'string' && r.node ? r.node : name, gm.positions, gm.colors, 3, mat, r.transforms);
     vertexCount += gm.positions.length / 3;                                // stored once
     triangleCount += (gm.positions.length / 9) * r.transforms.length;      // depicted N times
   });
