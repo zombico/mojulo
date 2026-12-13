@@ -28,8 +28,9 @@ import { registerTool } from '@/lib/mcp/server';
 import { mintSolidHandler } from '@/lib/mcp/tools/mint-solid';
 import { updateSketchHandler } from '@/lib/mcp/tools/sketch-mint';
 import { applyManifestPatch } from '@/lib/mcp/tools/manifest-patch.js';
+import { reviewCharacter, REVIEW_MODES } from './character-review.js';
 import { SketchRepository } from '@/lib/db/repositories/sketches';
-import { HERO_FIELDS, heroKeyHint, lowerVibe } from '@/lib/mcp/tools/layered';
+import { animeDesign, HERO_FIELDS, heroKeyHint, lowerVibe } from '@/lib/mcp/tools/layered';
 import { readHeroName } from '@/lib/graph/polygonizer/hero-emblem';
 import { SketchRevisionRepository } from '@/lib/db/repositories/sketch-revisions';
 import { egocubeCreate, egocubePrint } from '@/lib/graph/egocube/kind.js';
@@ -256,6 +257,13 @@ export async function updateCharacterHandler(input) {
   if (spec !== undefined && (!spec || typeof spec !== 'object' || Array.isArray(spec))) throw new Error('update_character: `spec` is an object of the character\'s words (a key set to null removes it)');
   const row = SketchRepository.getByRef(ref);
   if (!row) throw new Error(`update_character: no sketch '${ref}'`);
+  if (readout === 'design') {
+    if (Object.keys(input).some(k => !['ref', 'readout'].includes(k))) throw new Error('Send readout design with ref alone. Make edits separately.');
+    const { hero, recipe } = row.manifest;
+    if (hero?.head !== 'anime') throw new Error('readout design requires a saved anime hero');
+    return { ok: true, ref, hero: { design: animeDesign(hero, recipe) } };
+  }
+  if (input.review !== undefined) return reviewCharacter(row, input);
   if (isPersonaKind(row.manifest?.kind)) return updatePersona(row, input);
   if (!CHARACTER_ROW_KINDS.includes(row.manifest?.kind)) throw new Error(`update_character: '${ref}' is not a character (kind '${row.manifest?.kind}'); revise it with update_sketch`);
   const ops = [...characterPatch(row, { spec: row.manifest?.hero ? bindPerformance(spec) : spec, target, geocube }), ...(Array.isArray(patch) ? patch : [])];
@@ -294,8 +302,8 @@ export function registerCreateCharacterTools() {
       + "`as: 'creature'`, an invented body, a dragon, a monster, a plush toy (spec.plan or a layered "
       + "recipe); `as: 'animal'`, a real species (spec { species } or { archetype }); `as: 'mascot'`, cartoony, "
       + "head-heavy (spec { brief: 'sonic-like', facets?, tune? }); `as: 'persona'`, a hero who reads scripts; `from`, a model file's path. A recipe: a still, a World playing "
-      + 'its clips, a skinned `.glb`. Iterate in place with `update_character`; never re-mint. Manual: '
-      + "get_solid_vocab({ id: 'layered' }), ({ id: 'animal' }) for an animal.",
+      + 'its clips, a skinned `.glb`. Iterate in place with `update_character`; never re-mint. '
+      + "For an anime hero use spec.head anime and read get_solid_vocab({ id: 'layered', section: 'hero-anime' }). Other heroes use get_solid_vocab({ id: 'layered' }), ({ id: 'animal' }) for an animal.",
     inputSchema: {
       type: 'object',
       properties: {
@@ -328,7 +336,7 @@ export function registerCreateCharacterTools() {
       + "('720p' … '4k', or { resolution, framing: 'close' | 'third-person' | 'wide' | 'top-down', error }): each body "
       + 'part gets the rings its outline needs there. `geocube` bakes it in a level\'s light (and lends its target). '
       + "`patch` takes update_sketch ops for the rest; a persona's `spec` merges its reads by id. Archives a revision; the "
-      + "readout gives each part's outline error.",
+      + "readout gives each part's outline error. Send only ref and review to compare anime variants in HTML without editing.",
     inputSchema: {
       type: 'object',
       properties: {
@@ -339,7 +347,10 @@ export function registerCreateCharacterTools() {
         patch: { type: 'array', items: { type: 'object' }, description: 'update_sketch ops, applied after the words.' },
         title: { type: 'string' },
         note: { type: 'string', description: 'A line for the archived revision.' },
-        readout: { type: 'string', enum: ['changed', 'summary', 'full'] },
+        review: { type: 'object', description: 'Standalone anime World comparison. See layered hero-performance. Use with ref alone.',
+          properties: { mode: { type: 'string', enum: REVIEW_MODES }, values: { type: 'array', items: { type: 'string' }, minItems: 1, maxItems: 3 } },
+          required: ['mode'], additionalProperties: false },
+        readout: { type: 'string', enum: ['changed', 'summary', 'full', 'design'], description: 'With ref alone, design reads an anime hero without changing it.' },
         folder_ref: { type: 'string' },
       },
       required: ['ref'],

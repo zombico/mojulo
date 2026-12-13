@@ -38,6 +38,7 @@ import {
   PROMPT_DOOR_NOTICE,
 } from '@/lib/mcp/plugin-profile';
 import { profiledCard } from '@/lib/mcp/plugin-profile-cards';
+import { animeGuide } from './anime-guide.js';
 import { getSolidVocabCatalog } from '@/lib/graph/solid-vocab/loader';
 import { createFigureHandler, emoteFigureHandler } from '@/lib/mcp/tools/figure';
 import { createAnimalHandler } from '@/lib/mcp/tools/animal';
@@ -207,7 +208,8 @@ export async function editSolidHandler(input) {
 
 // A card with sections opens at its base plus a menu; `section` reads one, or a list reads several.
 function sectionedRead(id, card, section) {
-  const { base, sections, ...rest } = card;
+  const { base, sections: source, ...rest } = card;
+  const sections = id === 'layered' ? animeGuide(source) : source;
   const menu = Object.entries(sections).map(([name, s]) => ({ name, title: s.title, summary: s.summary, bytes: Buffer.byteLength(s.body, 'utf8') }));
   if (section === undefined) {
     return { ok: true, card: { ...rest, body: base, sections: menu, read: `get_solid_vocab({ id: '${id}', section: '<name>' }), or a list of names` }, _telemetrySignal: { id_requested: true, found: true } };

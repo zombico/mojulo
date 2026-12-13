@@ -136,6 +136,8 @@ through `create_character({ as: 'hero', spec: { cast, register, tune } })`; its 
             throughout. See docs/anime-face-principles.md for one-eye effects and the timed reveal.
             For local anatomy changes add formWarps to the named appearance. Set horns, chinSpikes,
             browRidges and ears independently from 0 to 1. Palette Horn colours horns and the chin spike.
+            Start at get_solid_vocab({ id: "layered", section: "hero-anime" }) for modern-anime, physiques,
+            eyes, arrangements, named changes and review. Read hero.design before revising the same ref.
             The head's CAST is `animeStyle`, Shonen High by default (`shonen-high`, high-school-sized and
             action-themed; `z-fighter`, a grown martial hero; `school-kid-hero`, a schoolkid), under the look and the
             own words; any game fields any cast (the layered manual: ANIME HEAD CASTS).
@@ -224,7 +226,7 @@ through `create_character({ as: 'hero', spec: { cast, register, tune } })`; its 
             / `wave`. Play `walk` and `wave` on the World page; the feet stay planted, the pauldron
             stays on the torso while the arm moves beneath it, the bracer rides its forearm.
             export_model({ ref, format: 'glb', skinned: true, clips: '_all' }) ships it.
-            STAND: `/hero/gesture` → `relaxed` (the anime hero's default), `hand-on-hip`, `guard`,
+            STAND: `/hero/gesture` → `relaxed` (the anime hero's default), `proud`, `reserved`, `hand-on-hip`, `guard`,
             pose words or a list; `rest` for none. Read `hero.gesture` before accepting: the
             hand clearance and the free sole within a few millimetres; judge the silhouette at
             256 px ¾, not the numbers alone.

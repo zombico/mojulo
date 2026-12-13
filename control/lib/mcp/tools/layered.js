@@ -90,7 +90,7 @@ import { fitEvidence } from '@/lib/graph/polygonizer/humanoid-head-fit';
 import { henshinErrors, henshinAppearance, prepareHenshin } from '@/lib/graph/polygonizer/anime-henshin';
 import { faceMarkErrors, resolveFaceMarks } from '@/lib/graph/polygonizer/anime-marks';
 import { ANIME_FACE, ANIME_HAIR, ANIME_FACE_KEYS, ANIME_HAIR_KEYS, ANIME_POSES, ANIME_PRESETS, resolveAnimeFace, validateAnimeFace, animeFaceWarnings, resolveAnimeHair, validateAnimeHair, animeHairWarnings, resolveAnimeExpression, validateAnimeExpression, animeExpressionWarnings, animeCoverageWarnings, animeFaceZoneWarnings, ANIME_HAIR_BASE, ANIME_HAIR_FORM_WORDS } from '@/lib/graph/polygonizer/anime-head';
-import { ANIME_HAIR_STYLES } from '@/lib/graph/polygonizer/anime-head';
+import { ANIME_HAIR_STYLES, ANIME_HAIR_MOVES } from '@/lib/graph/polygonizer/anime-head';
 import { validateGenki, genkiStand } from '@/lib/graph/polygonizer/anime-genki';
 import { ANIME_STYLE_NAMES, validateAnimeStyle, resolveAnimeStyle, animeStyleOf } from '@/lib/graph/polygonizer/anime-styles';
 import { muscleShirt, validateMuscleShirt } from '@/lib/graph/musculature';
@@ -2116,6 +2116,36 @@ function clipsReadout(hero, recipe) {
   return { plays: Object.keys(recipe?.clips || {}), authored: names.filter((n) => hero.clips[n] !== false), ...(removed.length ? { removed } : {}), ...(Object.keys(seconds).length ? { seconds } : {}), ...(face.length ? { face } : {}) };
 }
 
+// The stored record keeps resolved hair controls. Only name a cut when
+// those controls match it exactly, independent of ties and fasteners.
+const cutKey = ({ arrangement, fastener, ...shape }) => JSON.stringify(shape);
+const cutNames = new Map(Object.entries(ANIME_HAIR_MOVES).filter(([, v]) => v.hair.style)
+  .map(([name]) => [cutKey(resolveAnimeHair(name)), name]));
+
+// Read resolved appearance and actual clip availability. The design summary
+// is derived on read, so an old stamp never acquires a newer default idle.
+export function animeDesign(hero, recipe) {
+  const active = henshinAppearance(hero), eff = animeEffective(active);
+  const hair = eff.hair === 'none' ? { style: 'none' } : eff.hair;
+  const cut = active.hair && active.hair !== 'none' && cutNames.get(cutKey(active.hair));
+  const clips = recipe?.clips ?? {}, motion = recipe?.locomotion ?? {};
+  const posture = gestureWord(heroGesture(hero));
+  const seconds = heroClipSeconds(hero, clips)?.idle;
+  const idle = !clips.idle ? null : hero.clips?.idle ? 'authored'
+    : hero.animeStyleResolved?.idleVersion === 1 && clips.idle[0]?.shift ? posture : 'standard';
+  const outfit = hero.outfit;
+  return {
+    identity: { style: hero.animeStyle ?? null, body: hero.animeBody ?? null, hair: cut || eff.hairCut || hair.style, family: hair.style,
+      ...(hair.fastener ? { fastener: hair.fastener } : {}), ...(hair.arrangement ? { arrangement: hair.arrangement } : {}),
+      ...(eff.sculpt?.eyeStyle ? { eyes: eff.sculpt.eyeStyle } : {}) },
+    performance: { posture, idle, ...(idle ? { idleSeconds: seconds } : {}),
+      locomotion: ['walk', 'jog', 'sprint'].filter(k => motion[k] || clips[k]) },
+    wardrobe: { style: isOutfitBuild(outfit) ? (typeof outfit.style === 'object' ? 'custom' : outfit.style ?? 'casual')
+      : typeof outfit === 'string' ? outfit : outfit ? 'custom' : null, headgear: hero.headgear ?? null },
+    transformation: { active: hero.henshinState ?? 'base', states: Object.keys(hero.henshin ?? {}) },
+  };
+}
+
 /** The hero readout that rides the mint and every `/hero` edit: cast, register, the tune with its trail, metres, the
  * stand, the door's clips, the budget, advice. `mesh` is the compiled figure the row shows (its dials and channels);
  * `dressMesh` the one the dress ledgers read (the door's is compiled at rest, as it always was; default `mesh`). */
@@ -2166,7 +2196,7 @@ export function heroReadout(hero, plan, stats, extraWarnings = [], { mesh, recip
     head: landmark ? 'landmark' : typeof hero.head === 'string' ? hero.head : 'include', ...(hero.genki ? { genki: hero.genki } : {}),
     ...(hero.reference ? { reference: heroReferenceReadout(hero.reference) } : {}), ...(hero.xenoHeaddress || hero.xenoSpecies ? { xeno: xenoReadout(hero, recipe) } : {}), ...(hero.xenoSpecies ? { xenoSpecies: speciesReadout(hero) } : {}),
     ...((F) => (F ? { realisticFace: F } : {}))(faceReadout(hero)),
-    ...(anime ? { base: headPoleOf(hero), ...(hero.animeStyle ? { animeStyle: hero.animeStyle } : {}), proportions: hero.proportions ?? 'anime', ...(inc?.faceMeasures ? (() => { const fm = faceMeasures(hero, plan); return { headsTall: Math.round((inc.shift[2] + fm.crown_z) / fm.head_m * 100) / 100 }; })() : {}), face: animeFace, ...(hero.faceFrom ? { faceFrom: hero.faceFrom } : {}), faceMoved: ((B) => Object.fromEntries(Object.entries(animeFace).filter(([k, v]) => v !== B[k])))(animeFaceBase(hero)),
+    ...(anime ? { design: animeDesign(hero, recipe ?? plan), base: headPoleOf(hero), ...(hero.animeStyle ? { animeStyle: hero.animeStyle } : {}), proportions: hero.proportions ?? 'anime', ...(inc?.faceMeasures ? (() => { const fm = faceMeasures(hero, plan); return { headsTall: Math.round((inc.shift[2] + fm.crown_z) / fm.head_m * 100) / 100 }; })() : {}), face: animeFace, ...(hero.faceFrom ? { faceFrom: hero.faceFrom } : {}), faceMoved: ((B) => Object.fromEntries(Object.entries(animeFace).filter(([k, v]) => v !== B[k])))(animeFaceBase(hero)),
       sculpt: eff.sculpt === false ? false : sparseSculpt(eff.sculpt) ?? {},
       // hairMoved: what moved off the hair base the door applied (its form, and its cut when worn), the look's moves included
       hair, hairMoved: hair.style === 'none' ? {} : (() => { const B = animeHairBaseOf(hero, eff); const lockMoved = Object.keys(hair.locks || {}).filter((n) => JSON.stringify(hair.locks[n]) !== JSON.stringify(B.locks[n])); return { ...Object.fromEntries(ANIME_HAIR_KEYS.filter((k) => hair[k] !== B[k]).map((k) => [k, hair[k]])), ...(lockMoved.length ? { locks: lockMoved } : {}) }; })(),
