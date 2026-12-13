@@ -38,7 +38,7 @@ export function robotRim(e) {
   return e.team==='foes' && /^(foe-(patrol|gunner|spring|rammer|bulldozer|bunker|wasp|gnat)|mini-bulwark|boss-drake)$/.test(e.body?.figure);
 }
 
-export function mountCombat(THREE, scene, world, pose, makeSparks, contact, fan, visor, stride, tails, power, isRobot, feedback, wake) {
+export function mountCombat(THREE, scene, world, pose, makeSparks, contact, fan, visor, stride, tails, power, isRobot, feedback, wake, matter, solve, sample) {
   const pilots = new Map(), machines=new Set();
   for (const e of world.entities) {
     if (isRobot(e)) machines.add(e.body.figure);
@@ -180,7 +180,7 @@ export function mountCombat(THREE, scene, world, pose, makeSparks, contact, fan,
       for (let j=0;j<2;j++) rgb.setXYZ(count++,tint.r,tint.g,tint.b);
     }
   }
-  const sparks=makeSparks(world,streak,contact,fan,{table:contactMatter,solve:contactResponse,sample:sampleContact,accept(hit){
+  const sparks=makeSparks(world,streak,contact,fan,{table:matter,solve,sample,accept(hit){
     feedback.accept(hit);
     wake.pulse([.35,hit.y+.05*hit.ny,hit.z+.05*hit.nz],hit.response.intensity);
   }});
@@ -333,5 +333,5 @@ export function combatViewScript(powered=false) {
   const feedback='('+mountFeedback.toString()+')(__world,'+contactFeedback.toString()+','+contactSound.toString()+
     ',()=>typeof __beatsEng!=="undefined" && __beatsEng && !__beatsMuted ? __beatsEng.master : null,window.matchMedia?.("(prefers-reduced-motion: reduce)"))';
   const wake='('+deckWake.toString()+')'+'(THREE,scene,__world,'+mountWake.toString()+','+vayoEnvelope.toString()+',window.matchMedia?.("(prefers-reduced-motion: reduce)"))';
-  return 'const contactMatter='+JSON.stringify(contactMatter)+';\n'+contactResponse.toString()+'\n'+sampleContact.toString()+'\nconst __mountImpact = '+mountImpact.toString()+';\nconst __combat = ('+mountCombat.toString()+')(THREE, scene, __world, '+[combatPose,mountSparks,bladeContact,sparkFan,mountVisor].map(fn=>fn.toString()).join(', ')+ ', ('+mountStride.toString()+')(THREE, '+strideSample.toString()+', '+actionSample.toString()+', __world), '+tails+(extra || ', undefined')+', '+robotRim.toString()+', '+feedback+', '+wake+');\n';
+  return 'const contactMatter='+JSON.stringify(contactMatter)+';\n'+contactResponse.toString()+'\n'+sampleContact.toString()+'\nconst __mountImpact = '+mountImpact.toString()+';\nconst __combat = ('+mountCombat.toString()+')(THREE, scene, __world, '+[combatPose,mountSparks,bladeContact,sparkFan,mountVisor].map(fn=>fn.toString()).join(', ')+ ', ('+mountStride.toString()+')(THREE, '+strideSample.toString()+', '+actionSample.toString()+', __world), '+tails+(extra || ', undefined')+', '+robotRim.toString()+', '+feedback+', '+wake+', contactMatter, contactResponse, sampleContact);\n';
 }

@@ -58,6 +58,11 @@ vec3 mojPass(vec3 p,float layer){
 // Two local volumes. XY = plant or cloth deflection, Z = surface height.
 // Sampling by world position covers streamed instances and large water triangles.
 export function mountScenery(THREE,solve,envelope,options,passage=mountPassage,glsl=passageGLSL,actors=sceneryActors,host={}) {
+  return mountSceneryRuntime(THREE,solve,envelope,options,passage,glsl,actors,host);
+}
+
+// The emitted page passes each dependency explicitly, without module bindings.
+function mountSceneryRuntime(THREE,solve,envelope,options,passage,glsl,actors,host) {
   const N=29, H=5, slots=2, stride=N*N*H*4;
   const bytes=new Uint8Array(stride*slots*2).fill(128);
   const tex=new THREE.Data3DTexture(bytes,N,N,H*slots*2);
@@ -165,6 +170,6 @@ export function mountScenery(THREE,solve,envelope,options,passage=mountPassage,g
 }
 
 export function sceneryWakeScript(options) {
-  return 'window.__mojWake=('+mountScenery.toString()+')(THREE,'+mountWake.toString()+','+vayoEnvelope.toString()+
+  return 'window.__mojWake=('+mountSceneryRuntime.toString()+')(THREE,'+mountWake.toString()+','+vayoEnvelope.toString()+
     ',Object.assign('+JSON.stringify(options).replaceAll('<','\\u003c')+',{reduced:window.matchMedia?.("(prefers-reduced-motion: reduce)")}),'+mountPassage.toString()+','+JSON.stringify(passageGLSL)+','+sceneryActors.toString()+',window);\n';
 }

@@ -1,5 +1,5 @@
 import {sceneryActors} from '../../rupa/actors.js';
-import {mountMemory,mountStride} from '../../rupa/material-memory.js';
+import {mountMemoryRuntime,mountStride} from '../../rupa/material-memory.js';
 
 // One lazy batch of horizontal, non-interactive marks. Snow, sand, grass and
 // authored scars keep their existing geometry and recovery logic.
@@ -51,7 +51,8 @@ export function mountMarkView(THREE,scene,memory){
     };
     model=new THREE.Object3D();
     mesh=new THREE.InstancedMesh(geo,mat,96);
-    mesh.raycast=()=>{};mesh.frustumCulled=false;mesh.renderOrder=2;
+    mesh.raycast = function () {};
+    mesh.frustumCulled=false;mesh.renderOrder=2;
     scene.add(mesh);
   }
   function tick(now,world){
@@ -79,5 +80,5 @@ export function mountMarkView(THREE,scene,memory){
 }
 
 export function memoryScript(animals=[]){
-  return 'window.__mojMemory=('+mountMarkView.toString()+')(THREE,scene,('+mountMemory.toString()+')('+mountStride.toString()+',window,'+sceneryActors.toString()+','+JSON.stringify(animals).replaceAll('<','\\u003c')+'));\n';
+  return 'window.__mojMemory=('+mountMarkView.toString()+')(THREE,scene,('+mountMemoryRuntime.toString()+')('+mountStride.toString()+',window,'+sceneryActors.toString()+','+JSON.stringify(animals).replaceAll('<','\\u003c')+'));\n';
 }

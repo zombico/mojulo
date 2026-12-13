@@ -23,6 +23,11 @@ export function mountStride(){
 }
 
 export function mountMemory(strider,host={},actors=sceneryActors,animals=[]){
+  return mountMemoryRuntime(strider,host,actors,animals);
+}
+
+// Only this function is serialized. Imported defaults belong to the module wrapper.
+export function mountMemoryRuntime(strider,host,actors,animals){
   const states=new Map(), marks=[], queued=[];
   let last=-Infinity, owner;
   function add(kind,x,y,z,heading,r,born,life,strength){

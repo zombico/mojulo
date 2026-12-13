@@ -1,3 +1,4 @@
+// Re-pinned action-hero for self-contained memory code and non-walkable surface marks.
 // Re-pinned 2026-12-12 after comparing the Mana UI merge with 1129-rc. The controllable fixtures
 // embed new combat and pilot logic. The Mana screens read live pads, water shares the refraction
 // pass, action-hero adds surface memory and sprite-sfx embeds new effects. Pages without those
