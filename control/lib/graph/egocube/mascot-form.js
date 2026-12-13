@@ -668,5 +668,5 @@ export function mascotPlanFromSheet(sheet, { title, reactions = false } = {}) {
   const ledger = Object.entries(sheet.notes).flatMap(([ch, notes]) => notes.map((n) => ({ channel: ch, line: n.line, from: n.from, at: AT[ch] })));
   // (the feature style is lit as feature animation is, softly, not by the cel step; its gen7 tier bakes its light into
   // its corners: feature-tune.js)
-  return { door: 'creature', thesis, create: { as: 'creature', title: name, spec: feature ? { plan, smooth: true, ...(bake ? { bake } : {}) } : { plan, hullShade: true, toon: { light: true } } }, after, ledger };
+  return { door: 'creature', thesis, create: { as: 'creature', title: name, spec: feature ? { plan, smooth: true, ...(plan.mascot?.coat === 'grande' ? { toon: { light: false } } : {}), ...(bake ? { bake } : {}) } : { plan, hullShade: true, toon: { light: true } } }, after, ledger };
 }

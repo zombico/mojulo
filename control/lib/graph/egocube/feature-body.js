@@ -396,7 +396,7 @@ export function featurePlan(sheet, { title = 'a feature animal', reactions = fal
     symmetry: { plane: 'x=0', policy: 'the skin given whole; the face\'s side parts authored on the right, mirrored by name' },
     style: { slots: 'ring20', limbSlots: 'ring12', e: 2 },
     joints, segments, dials: {}, rig, clips, paint: [],
-    mascot: { energy: f.energy, form: f.form, height: L.top, headR: r4(Math.max(H.rx, H.ry)), style: 'feature', ...(build.tune ? { tune: build.tune } : {}), ...(att.moved.length ? { attached: att.moved } : {}) },
+    mascot: { energy: f.energy, form: f.form, height: L.top, headR: r4(Math.max(H.rx, H.ry)), style: 'feature', ...(build.tune?.portrait === 'grande' ? { coat: 'grande' } : {}), ...(build.tune ? { tune: build.tune } : {}), ...(att.moved.length ? { attached: att.moved } : {}) },
     palette: tune?.tuft ? (() => { const pal = featurePalette(coatPalette(sheet, k, A, f), A.id, build); return { EarInner: '#c9a19b', ...pal, Tuft: tuftColour(tune.tuft, pal) }; })()
       : { EarInner: '#c9a19b', ...featurePalette(coatPalette(sheet, k, A, f), A.id, build) },
   };

@@ -6,6 +6,7 @@ import { rollMascot } from './mascot.js';
 import { mascotPlanFromSheet } from './mascot-form.js';
 import { expandPlan } from '../polygonizer/station-loft-plan.js';
 import { compileLayered, auditLayered } from '../polygonizer/station-loft.js';
+import { featureFur } from '../polygonizer/feature-fur.js';
 import { poseLayered } from '../polygonizer/hero-gesture.js';
 
 const tune = { portrait: 'grande' };
@@ -29,7 +30,9 @@ describe('Grande raccoon portrait', () => {
   });
 
   it.each([false, true])('round trips the game plan in budget with backpack %s', backpack => {
-    const plan = JSON.parse(JSON.stringify(mascotPlanFromSheet(sheet('raccoon', backpack)).create.spec.plan));
+    const spec = mascotPlanFromSheet(sheet('raccoon', backpack)).create.spec;
+    expect(spec.toon.light).toBe(false);
+    const plan = JSON.parse(JSON.stringify(spec.plan));
     expect(plan.mascot.tune.portrait).toBe('grande');
     const pack = plan.segments.find(s => s.name === 'backpack');
     expect(Boolean(pack)).toBe(backpack);
@@ -37,6 +40,20 @@ describe('Grande raccoon portrait', () => {
     if (backpack) expect(pack.bind.bone).toBe('torso');
     expect(plan.clips.run).toEqual(plan.clips.gallop);
     const recipe = expandPlan(plan), mesh = compileLayered(recipe), audit = auditLayered(mesh);
+    const coat = featureFur(plan, mesh, recipe.palette);
+    expect(featureFur({}, mesh, recipe.palette)).toBeNull();
+    expect(coat).toHaveLength(mesh.faces.length);
+    const dyed = new Set();
+    for (let i = 0; i < coat.length; i++) {
+      if (!coat[i]) continue;
+      const part = mesh.provenance[mesh.faces[i][0]].part;
+      dyed.add(part);
+      if (coat[i].length !== 3 || !coat[i].every(c => c.length === 3 && c.every(x => x > 0 && Number.isFinite(x))))
+        throw new Error('Invalid coat colour on face ' + i);
+    }
+    expect([...dyed].sort()).toEqual(['coatMantle', 'coatMask', 'coatRings', 'skin']);
+    expect(coat.every((t, i) => !t || ['Body', 'Belly', 'Patch'].includes(mesh.groups[i]))).toBe(true);
+    expect(coat.some(t => t && t[0][0] !== t[1][0])).toBe(true);
     if (backpack) expect(audit.backpack.pass).toBe(true);
     expect(mesh.faces.length).toBeLessThanOrEqual(18000);
     for (const k of ['skin', 'coatMask', 'coatMantle', 'mouthOpen', 'lidR', 'lidL', 'lidLowR', 'lidLowL'])

@@ -354,6 +354,13 @@ Leave out `backpack` to keep Grande without the travel gear. The optional canvas
 ride the torso as a single rigid mesh. There is no strap simulation. Omit both options for the standard
 raccoon. Other feature species reject this portrait.
 
+New Grande plans carry `mascot.coat: 'grande'`. The World renderer samples the coat on the rest mesh
+once per build, then carries its corner colours through skinning and GLB export. The warm highlights
+are painted into the coat and stay with the body as the camera turns. The eyes, nose and backpack
+keep their own materials. No fur cards or texture files are required. Grande uses smooth light by
+default. Set `toon.light` to `true` on the layered manifest to use stepped lighting instead.
+Earlier plans without the coat marker retain their original colours.
+
 ### The detail tiers
 
 | Tier | The skin | The decoration | The light |

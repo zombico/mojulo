@@ -53,6 +53,7 @@ import { assembleSubwayBuildingScene } from '@/lib/graph/architecture/subway-bui
 import { assembleWorkbenchScene, collectWrapSources } from '@/lib/graph/worlds/workbench';
 import { compileLayered } from '@/lib/graph/polygonizer/station-loft';
 import { heroCastLight } from '@/lib/graph/era/cast-light';
+import { featureFur } from '@/lib/graph/polygonizer/feature-fur';
 import { faceTint } from '@/lib/graph/polygonizer/face-tint';
 import { bakeSampler, stackTints, stackFace, bakePieces } from '@/lib/graph/polygonizer/surface-bake';
 import { levelClothBake, recipeTones } from '@/lib/graph/materials/dress-materials';
@@ -900,7 +901,10 @@ export const WORLD_KINDS = {
       // (the tiered form's body is smooth under the character light too: its crease, the anime head's proxy kept)
       const normals = character ? layeredShadingNormals(shown, m.recipe, { ...(stand ? { rest: mesh, rigid: rigidParts(mesh, rig.skin, rig.R, 'head') } : {}), ...(!m.hero && m.plan?.style?.drawn ? { crease: drawnCrease(m.plan), proxy: false } : {}), ...(m.hero?.form === 'tiered' ? (({ crease, face }) => ({ crease, ...(face !== undefined ? { face } : {}) }))(heroShade(m.hero)) : {}) }) : null;
       // a drawn creature's markings (creature-silhouette.js), stepped by the character light as its own colours
-      const marks = character && !m.hero && m.plan?.style?.drawn ? drawnMarkings(m.plan, mesh, m.recipe?.palette) : null;
+      // The toon path takes the coat in its base colours. Plain faces and
+      // the skinned pack take it once, under the optional surface bake.
+      const fur = !m.hero && !creature ? featureFur(m.plan, mesh, m.recipe?.palette) : null;
+      const marks = character ? fur ?? (!m.hero && m.plan?.style?.drawn ? drawnMarkings(m.plan, mesh, m.recipe?.palette) : null) : null;
       const pieces = character ? characterLitPieces(shown, { light: character, normals, palette: m.recipe?.palette, dz: restDz, rest: mesh, glows: m.recipe?.emissive, ...(marks ? { tint: marks } : {}) }) : null;
       // SMOOTH under the studio light (a hero without the character light and the anime head: the landmark head, no head;
       // an anime hero with the light turned off keeps the old bake): the faces carry
@@ -931,7 +935,7 @@ export const WORLD_KINDS = {
       const realBake = m.bake && realisticSkinned(m.hero) && m.recipe.headFit ? (m.bake === true ? {} : m.bake) : null;
       const bakeIn = realBake ? { ...realBake, finish: { ...Object.fromEntries(['Sclera', 'Iris', 'Pupil'].map((g) => [g, 'eye'])), ...(realBake.finish || {}) } } : m.bake;
       const bakeS = m.bake ? bakeSampler(mesh, bakeIn, { glows: m.recipe?.emissive, ...(realBake ? { hidden: heroHidden(mesh, m.recipe), normals: layeredShadingNormals(mesh, m.recipe, { crease, proxy: false }) } : {}) }) : levelBake ? bakeSampler(mesh, { finish: levelBake.finish }, { glows: m.recipe?.emissive, only: levelBake.only }) : null, baked = bakeS?.tint ?? null;
-      const under = ellipsoid ? faceTint(mesh, TIERED_FACE_TINT[tieredPole(m.hero)]) : drawn ? drawnMarkings(m.plan, mesh, m.recipe?.palette) : null;
+      const under = fur && !character ? fur : ellipsoid ? faceTint(mesh, TIERED_FACE_TINT[tieredPole(m.hero)]) : drawn ? drawnMarkings(m.plan, mesh, m.recipe?.palette) : null;
       const tint = stackTints(under, baked);
       // a field paint cell bakes under its OWN group's finish (a gold charge on a cloth tabard as gilt), over the same tint
       const cellTint = bakeS && fields ? (fi, grp) => stackFace(under?.[fi] ?? null, bakeS.groupTint(fi, grp)) : null;
@@ -976,7 +980,7 @@ export const WORLD_KINDS = {
       const pagePaint = lockCoat ? composePaints([lockCoat, facePaint]) : facePaint;
       const faces = character
         ? characterLitFaces(shown, m.recipe, { pieces: litPieces, group: rigged || motioned ? 'body' : null, hairInk: !!ink, ...(pagePaint ? { paint: pagePaint } : {}) })
-        : layeredFaces(shown, m.recipe, { light: figLight, seat, group: rigged || motioned ? 'body' : null, ...(stand ? { dz: restDz, rest: mesh } : {}), ...(smooth ? { normals: smooth } : {}), ...(tint ? { tint } : {}), ...(baked ? { cornerTint: true } : {}), ...(fields ? { fields } : {}), ...(cellTint ? { cellTint } : {}), ...(pagePaint ? { paint: pagePaint } : {}) });
+        : layeredFaces(shown, m.recipe, { light: figLight, seat, group: rigged || motioned ? 'body' : null, ...(stand ? { dz: restDz, rest: mesh } : {}), ...(smooth ? { normals: smooth } : {}), ...(tint ? { tint } : {}), ...(baked || fur ? { cornerTint: true } : {}), ...(fields ? { fields } : {}), ...(cellTint ? { cellTint } : {}), ...(pagePaint ? { paint: pagePaint } : {}) });
       // HELD GEAR (hero-gear.js): a hero's `gear` is placed on its bones at rest and carried by the stand's frames, baked
       // by the studio light turned into each item's frame, in the body's group (a clip preview hides it with the body;
       // the pack carries it). Absent ⇒ nothing here, byte-identical. Held gear clears the head as its skin measures it
