@@ -33,6 +33,7 @@
  */
 import { surfacePinFrame, placeSurfaceOffset, surfaceLocalOffset } from './surface-pin.js';
 import * as dmath from '../../util/dmath.js';
+import { stitchHips } from './hip-stitch.js';
 import { smoothBody, bodyPartsOf } from './body-smooth.js';
 
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
@@ -268,6 +269,7 @@ export function compileLayered(recipe, dials = {}, { details = true, creases = t
   const mesh = { schema: 'layered-compiled-v1', frame: recipe.frame || { up: '+z', front: '+y' }, dials: D, channels: { details, creases }, vertices, faces, groups, pointIds, faceIds, provenance, featureEdges, featureIds, pins, parts: built };
   // (a recipe that rounds its body, `smoothBody: { rounds }`: its body's skin split on the curved patch, body-smooth.js;
   // absent, the mesh as built)
+  if (recipe.parts.pelvis?.sharedHip) return stitchHips(mesh, recipe.parts);
   return recipe.smoothBody?.rounds ? smoothBody(mesh, bodyPartsOf(recipe)) : mesh;
 }
 

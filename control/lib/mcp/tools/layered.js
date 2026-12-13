@@ -362,6 +362,9 @@ function realisticBuild(hero) {
   const R18 = laws >= 18 ? { ...R14, handsTo: HAND_SIZE[name] } : R14;
   const R20 = laws >= 20 ? flatBelly(R18, name) : R18;
   const R21 = laws >= 21 ? headNeckOf(R20, hero, name) : R20;
+  // Opt-in while the fitted garment edge still clips in deep hip flexion.
+  if (laws >= 78) return { ...R21, collarRelief: true, jointContours: true, hipContinuity: true, sharedHip: laws >= 79 };
+  if (laws >= 77) return { ...R21, collarRelief: true, jointContours: true };
   return laws >= 34 ? { ...R21, collarRelief: true } : R21;
 }
 /** realistic laws 21 (body-relational-builds.js HEAD_NECK): the person's own head size and neck length on the build's
@@ -1196,7 +1199,8 @@ export const STREAMLINED_DEPRECATED = "the streamlined core (core: 'streamlined'
  * 32: fit the upper neck behind the jaw angles.
  * 33: carry the neck muscles up to the jaw and incline the throat.
  * 34: carry the neck into the clavicles and upper trapezius. */
-export const REALISTIC_LAWS_VERSION = 76;
+export const REALISTIC_LAWS_VERSION = 77;
+const MAX_REALISTIC_PHYSIQUE_LAWS = 79; // 78 and 79 remain opt-in while testing the hip joint.
 export const HERO_FIELDS = ['cast', 'register', 'tune', 'body', 'girth', 'headScale', 'scale', 'palette', 'head', 'face', 'hair', 'expression', 'headPreset', 'look', 'proportions', 'detail', 'adorn', 'paint', 'outfit', 'gesture', 'sculpt', 'clips', 'blink', 'gear', 'core', 'statue', 'genki', 'motion', 'target', 'geocube', 'form', 'physique', 'skin', 'painterly', 'faceMarks', 'henshin', 'henshinState', 'stylism', 'laws', 'headLaws', 'kit', 'headgear', 'name', 'emblem', 'undead', 'beast', 'perform', 'emote', 'acting', 'animeStyle', 'animeBody', 'muscleShirt', 'attach', 'reference', 'xenoHeaddress', 'xenoSpecies', 'stocking'];
 /** what the hero door takes beside a hero's own words: the mint's (the layered kind's top-level keys) and `vibe` */
 /** A named hero's name is its own on this machine: refused when another hero (any ref but `ref`) holds it, as names are
@@ -1639,7 +1643,7 @@ function realisticErrors(spec) {
     if (typeof p !== 'string' && (typeof p !== 'object' || Array.isArray(p))) errs.push(`physique: a word (${Object.keys(PHYSIQUES).join(' | ')}) or { from?, ${PHYSIQUE_DIALS.join(', ')} } (each −1 to 1, 0 the athletic base)`);
     else {
       try { physiqueBuild('norrin', typeof p === 'string' ? p : Object.keys(dials).length ? dials : 'athletic'); } catch (e) { errs.push(`physique: ${e.message.replace(/^body-relational: /, '')}`); }
-      if (laws !== undefined && !(Number.isInteger(laws) && laws >= 1 && laws <= REALISTIC_LAWS_VERSION)) errs.push(`physique.laws: ${laws} is unknown — this kernel carries the realistic laws 1 … ${REALISTIC_LAWS_VERSION} (stamped at mint; leave it out)`);
+      if (laws !== undefined && !(Number.isInteger(laws) && laws >= 1 && laws <= MAX_REALISTIC_PHYSIQUE_LAWS)) errs.push(`physique.laws: ${laws} is unknown — this kernel carries the realistic laws 1 … ${MAX_REALISTIC_PHYSIQUE_LAWS} (stamped at mint; leave it out)`);
     }
   }
   if (spec.cast !== undefined && spec.cast !== 'male' && spec.cast !== 'female') errs.push("cast: the realistic body is built for 'male' or 'female' (its builds, norrin and shalla); dial it with physique (it depicts adults: a child or chibi cast asked of it is that cast's stylized figure, its colours kept)");

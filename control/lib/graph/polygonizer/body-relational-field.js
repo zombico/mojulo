@@ -3,6 +3,7 @@
  * and the two ways onto a field, a ray's first crossing outward (crossing) and Newton's projection (project). Pure and
  * deterministic (dmath). */
 import * as dmath from '../../util/dmath.js';
+import { jointRelief } from './body-relational-contours.js';
 import { BREAST_FIELD, breastHeight } from './breast-field.js';
 import { add, sub, scl, dot, cross, len, unit } from './body-relational-vec.js';
 import { BODY_BUILDS, thick } from './body-relational-builds.js';
@@ -214,8 +215,10 @@ export function bodyField(R, build, { extra = [] } = {}) {
       return smaxp(d, ny * (q[1] - y1) + nz * (q[2] - z1) - (ax * ax + ez * ez) * x1, k);
     };
   })() : null;
+  const relief = B.jointContours ? jointRelief(J, W, B.physique) : null;
   const finish = (field) => {
     const shaped = T0 ? (q) => T0(q, field(q)) : field;
+    if (relief) return q => shaped(q) - collarRelief(q, J.neckHub, J.shoulderR) - relief(q);
     return B.collarRelief ? (q) => shaped(q) - collarRelief(q, J.neckHub, J.shoulderR) : shaped;
   };
   const sd = finish(sd0);
@@ -297,7 +300,8 @@ export function limbField(R, build, limb, extra = []) {
   const sdOf = (p, q) => (p.cone ? sdCone(q, p.cone[0], p.cone[1], p.r[0], p.r[1]) : sdEgg(q, p));
   // (a physique's fat, `fat`: [at the head joint, at the tail], W, straight between by where a point lies along the bone)
   const between = crotchEase(R, W), fat = !Lb.fat ? () => 0 : (q) => { const s = Math.max(0, Math.min(1, dot(sub(q, h), ax) / L)); return (Lb.fat[0] + (Lb.fat[1] - Lb.fat[0]) * s) * W * between(q); };
-  return { sd: (q) => lse(all.map((p) => sdOf(p, q)), k) - fat(q), prims, fat };
+  const relief = B.jointContours && (limb === 'upperArm' || limb === 'thigh') ? jointRelief(J, W, B.physique) : null;
+  return { sd: (q) => lse(all.map((p) => sdOf(p, q)), k) - fat(q) - (relief ? relief(q) : 0), prims, fat };
 }
 
 

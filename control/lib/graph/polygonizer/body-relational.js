@@ -19,6 +19,7 @@
  * one (its station and slot shares interpolated), the dials' station blends by u, so the rig poses it unchanged. The
  * pectoral and bust parts leave: the field carries their form. The hero door's `form: 'realistic'` (layered.js) and the
  * body lane (`body-study --form`) read it. Pure and deterministic (dmath). */
+import { jointRelief, rearHipWeights } from './body-relational-contours.js';
 import { add, sub, scl, dot, cross, len, unit, r6 } from './body-relational-vec.js';
 import { BODY_BUILDS } from './body-relational-builds.js';
 import { sdPrim, lse, bodyFrame, bodyField, limbField, crossing } from './body-relational-field.js';
@@ -60,12 +61,13 @@ export function formSlice(recipe, R, build, opts = {}) {
   // shows, the upper's set `tuck` inside; before it the reverse (each segment's own knee mass, of its own size, met the
   // other's in a step). One crossing at the plane: each fades in from it, so the two skins meet there only (two fades
   // begun `gap` either side of it left both on one skin between, and the elbow and the knee wore a line)
+  const relief = B.jointContours ? jointRelief(R.joints, W0, B.physique) : null;
   const chain = (a, b, joint) => {
     if (!limbs[a] || !limbs[b]) return;
     const J = R.joints[joint], n = unit(sub(J, R.joints[B.limbs[a].from])), past = (q) => dot(sub(q, J), n);
     // (the fat the upper segment's to the joint's plane, the lower's past it: the two meet at the joint's value)
     const fa = limbs[a].fat, fb = limbs[b].fat, all = [...limbs[a].prims, ...limbs[b].prims], k = B.kLimb * W0, both = (q) => lse(all.map((p) => sdPrim(p, q)), k) - (past(q) < 0 ? fa(q) : fb(q));
-    limbs[a].sd = (q) => both(q) + tuck * ease(past(q) / band);
+    limbs[a].sd = (q) => both(q) + tuck * ease(past(q) / band) - (relief ? relief(q) : 0);
     limbs[b].sd = (q) => both(q) + tuck * ease(-past(q) / band);
   };
   chain('upperArm', 'foreArm', B.limbs?.upperArm?.to); chain('thigh', 'shank', B.limbs?.thigh?.to);
@@ -84,6 +86,7 @@ export function formSlice(recipe, R, build, opts = {}) {
   // (A seam by which masses own the skin wandered where the thigh and the belly blend shallowly, in teeth; one by
   // height with a gap between the two fades left both on one skin, a sawtooth across the thigh's front; rings of the
   // pelvis under the crotch, cast from inside it, all left through its underside and folded in flaps)
+  const sm = (v) => { const y = Math.max(0, Math.min(1, v)); return y * y * (3 - 2 * y); };
   const ramp = (x) => Math.max(0, Math.min(1, x)), deep = 0.004, bz = 0.04, bp = 0.012;
   const pelvicB = B.base.some((m) => m.id === 'seatLobe');
   let pelvisSd = null, zp = null, crotch = null;
@@ -98,8 +101,15 @@ export function formSlice(recipe, R, build, opts = {}) {
     for (let y = -0.1; y <= 0.15; y += 0.01) for (let z = floor; z < crotch; z += 0.002) if (pf([0, y, z]) < 0) { crotch = z; break; }
     zp = crotch + 0.005 + bp + 0.003;
     const hip = (q) => Math.max(pf(q), -q[0]), w = (z) => ramp((zp + bz - z) / bz) * ramp((z - zp + 0.14) / bz);
-    pelvisSd = (q) => pf(q) + deep * ramp((zp - q[2]) / bp);
-    limbs.thigh.sd = (q) => { const a = w(q[2]); return (a < 1 ? th(q) * (1 - a) : 0) + (a > 0 ? hip(q) * a : 0) + deep * ramp((q[2] - zp) / bp); };
+    // Ease the overlap on the rear surface to avoid a hard horizontal ridge.
+    const inset = (q, dz) => {
+      const t = ramp(dz / bp);
+      if (!B.hipContinuity) return deep * t;
+      const rear = sm(-q[1] / (0.38 * W0));
+      return deep * ((1 - rear) * t + rear * sm(dz / (1.6 * bp)));
+    };
+    pelvisSd = (q) => pf(q) + inset(q, zp - q[2]);
+    limbs.thigh.sd = (q) => { const a = w(q[2]); return (a < 1 ? th(q) * (1 - a) : 0) + (a > 0 ? hip(q) * a : 0) + inset(q, q[2] - zp); };
   }
   const field = bodyField(R, B, { extra: shared }), r = structuredClone(recipe), P = r.parts.torso;
   // THE HANDS (a physique's `hands`): the authored hand and its digits scaled about the wrist, their joints with them, so
@@ -220,13 +230,12 @@ export function formSlice(recipe, R, build, opts = {}) {
   // the collarbone, which stays with the girdle; wholly from its belly down. The whole cap on the arm's bone swung its
   // top in and down about the joint and its side up, a trough over the collarbone and a hump over the arm)
   const sj = R.joints.shoulderR, armDir = unit(sub(R.joints.elbowR, sj)), zAx = sj[2];
-  const sm = (v) => { const y = Math.max(0, Math.min(1, v)); return y * y * (3 - 2 * y); };
   // (over a band from a little above the joint to a hand's breadth down: one narrower folded the skin in a ring at the
   // joint's height when the arm swung fore and aft, the sprint's)
   // (with a blade (the scapula, below) the band is short, whole 8 cm down the humerus: the humerus is rigid, and the blade
   // carries the girdle's part of a raise; the collarbone's long band, 16 cm, had held the arm's upper third off its bone
   // by up to 4.5 cm overhead, the skin sagging toward the body while the bone rose)
-  const DOWN = [0.2, 0.6], down = (q) => sm((dot(sub([Math.abs(q[0]), q[1], q[2]], sj), armDir) + DOWN[0] * W0) / (DOWN[1] * W0));
+  const DOWN = B.jointContours ? [0.22, 0.68] : [0.2, 0.6], down = (q) => sm((dot(sub([Math.abs(q[0]), q[1], q[2]], sj), armDir) + DOWN[0] * W0) / (DOWN[1] * W0));
   const deltoidShare = (q, byDown = true) => {
     const d = Math.min(...delt.map((p) => sdPrim(p, [Math.abs(q[0]), q[1], q[2]])));
     return sm(1 - Math.max(0, d) / dBand) * sm((q[2] - zAx + 1.1 * W0) / (0.6 * W0)) * (byDown ? down(q) : 1);
@@ -313,7 +322,7 @@ export function formSlice(recipe, R, build, opts = {}) {
   // point on the cap beside one on the chest: a raised arm carried one and left the next, and the torso's skin stood
   // through the arm's in a sawtooth of spikes
   const ARMS = /^(upperArm|shoulderFold)[RL]$/;
-  const smoothShoulder = (P, iters = 6) => {
+  const smoothShoulder = (P, iters = B.jointContours ? 8 : 6) => {
     const b = P.bind, blend = { ...(b.blend || {}) }, own = { [b.bone]: 1 }, SL = P.slots, st = P.stations, n = SL.length;
     const wAt = (i, j) => blend[`${st[i].id}.${SL[j]}`] || blend[st[i].id] || own, army = (w) => Object.keys(w).some((k) => ARMS.test(k));
     for (let it = 0; it < iters; it++) {
@@ -349,16 +358,21 @@ export function formSlice(recipe, R, build, opts = {}) {
   // thigh's top, so the two stretch as one skin. The thigh's top had been the thigh's bone's from its first rings: an
   // opened leg swung its root away from the pelvis, a notch at the crotch and the seat's edge left as a shelf
   const hj = R.joints.hipR, femDir = unit(sub(R.joints.kneeR, hj)), fold = !!R.joints.hipFoldR;
-  const downHip = (q) => sm((dot(sub([Math.abs(q[0]), q[1], q[2]], hj), femDir) - 0.05 * W0) / (0.55 * W0));
+  const downHip = (q) => dot(sub([Math.abs(q[0]), q[1], q[2]], hj), femDir);
   const hipShare = (f, S) => (f <= 0 ? { pelvis: 1 } : !fold ? mixW({ pelvis: 1 }, { [`thigh${S}`]: 1 }, f) : f < 0.5 ? mixW({ pelvis: 1 }, { [`hipFold${S}`]: 1 }, 2 * f) : mixW({ [`hipFold${S}`]: 1 }, { [`thigh${S}`]: 1 }, 2 * f - 1));
   const rideHip = (P, all) => {
     const b = P.bind, blend = { ...(b.blend || {}) }, own = { [b.bone]: 1 };
     const ride = (key, fallback, p) => {
       if (p[0] === 0) return;
-      const f = downHip(p), w0 = blend[key] || fallback || own;
-      if (f >= 0.999 || (!all && Object.keys(w0).some((k) => !/^(pelvis|lumbar)$/.test(k)))) return;
+      const distance = downHip(p), f = sm((distance - 0.05 * W0) / (0.55 * W0));
+      const w0 = blend[key] || fallback || own;
+      if (!all && Object.keys(w0).some((k) => !/^(pelvis|lumbar)$/.test(k))) return;
+      const back = B.hipContinuity && distance > -0.06 * W0 && distance < 0.88 * W0
+        ? rearHipWeights(p, hj, W0, distance, fold) : null;
+      if (f >= 0.999 && !back) return;
       // (the pelvis's own skin: its share mixed in by nearness to the leg, the trunk above the hip's crest its own)
-      const w = all ? hipShare(f, p[0] < 0 ? 'L' : 'R') : mixW(w0, hipShare(f, p[0] < 0 ? 'L' : 'R'), sm((hj[2] - p[2] + 0.1 * W0) / (0.5 * W0)));
+      const original = all ? hipShare(f, p[0] < 0 ? 'L' : 'R') : mixW(w0, hipShare(f, p[0] < 0 ? 'L' : 'R'), sm((hj[2] - p[2] + 0.1 * W0) / (0.5 * W0)));
+      const w = back ? mixW(f >= 0.999 ? w0 : original, back.weights, back.rear) : original;
       if (Object.keys(w).length <= 4) blend[key] = w;
     };
     for (const st of P.stations) for (const sl of P.slots) ride(`${st.id}.${sl}`, blend[st.id], st.points[sl]);
@@ -456,6 +470,8 @@ export function formSlice(recipe, R, build, opts = {}) {
   }
   for (const c of r.correctives) delete c.arm;
   if (r.correctives.length && limbs.upperArm && r.parts.upperArmR) shoulderBlend(r);
+  if (B.jointContours) r.parts.torso.jointRadius = r6(0.105 * W0);
+  if (B.sharedHip && pelvic && limbs.thigh) r.parts.pelvis.sharedHip = true;
   if (!r.correctives.length) delete r.correctives;
   const gone = Object.keys(r.parts).filter((k) => /^(pectoral|bust)[RL]$/.test(k));
   for (const k of gone) delete r.parts[k];
