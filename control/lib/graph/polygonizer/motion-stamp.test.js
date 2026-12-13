@@ -163,3 +163,43 @@ describe('withDefaultForm — a new hero is built on the game body, the tiered f
     for (const spec of [{ cast: 'chibi', head: 'landmark' }, { cast: 'chibi', hair: 'swept' }, { cast: 'chibi', form: 'classic' }, { cast: 'male' }]) expect(withDefaultForm(spec).head).toBe(spec.head);
   });
 });
+
+describe('adult anime posture in locomotion', () => {
+  const base = { head: 'anime', cast: 'female', motion: { walk: true, jog: true, sprint: true } };
+  const gait = gesture => stampHero({ ...base, gesture }).motion;
+  it('keeps relaxed and other forms intact and scales an override only once', () => {
+    const old = stampHero(base).motion;
+    expect(gait('relaxed')).toEqual(old);
+    for (const opts of [{ cast: 'child' }, { cast: 'chibi' }, { head: 'landmark' }, { animeStyle: 'school-kid-hero' }]) {
+      const h = { ...base, ...opts };
+      expect(stampHero({ ...h, gesture: 'proud' }).motion).toEqual(stampHero(h).motion);
+    }
+    const h = stampHero({ ...base, gesture: ['proud', { head: { pitch: 4 } }], tune: { stature: 1.1 },
+      motion: { walk: { armSwing: 31 }, sprint: { strideLength: .71 } } });
+    expect(h.motion.walk.strideLength).toBeCloseTo(gait('proud').walk.strideLength * 1.1);
+    expect(h.motion.walk.armSwing).toBe(31);
+    expect(h.motion.sprint.strideLength).toBe(.71);
+    expect(stampHero(h)).toBe(h);
+    expect(gait(['proud', 'rest'])).toEqual(old);
+  });
+  it('preserves authored timing on posture edits and leaves unrelated edits alone', () => {
+    const old = stampHero({ ...base, gesture: 'proud', motion: { walk: { seconds: 1.3 } } });
+    const next = stampHero({ ...old, gesture: 'reserved' }, old);
+    expect(next.motion.walk).toEqual({ ...gait('reserved').walk, seconds: 1.3 });
+    expect(stampHero({ ...next, gesture: 'relaxed' }, next).motion.walk).toEqual({ ...gait('relaxed').walk, seconds: 1.3 });
+    const edit = { ...next, hair: 'bob' };
+    expect(stampHero(edit, next)).toBe(edit);
+  });
+  it('varies all three calibrated cycles while retaining the planted gait settings', () => {
+    for (const name of ['walk','jog','sprint']) {
+      const [a,b,c] = ['proud','relaxed','reserved'].map(w => gait(w)[name]);
+      expect(a.strideLength).toBeGreaterThan(b.strideLength);
+      expect(c.strideLength).toBeLessThan(b.strideLength);
+      expect(c.armSwing).toBeLessThan(a.armSwing);
+      for (const g of [a,c]) {
+        expect(g.stepWidth).toBe(b.stepWidth);
+        expect(validateHeroMotion({ [name]: g })).toEqual([]);
+      }
+    }
+  });
+});

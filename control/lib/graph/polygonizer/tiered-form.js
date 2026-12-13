@@ -452,14 +452,15 @@ export function tieredSockets(plan, { web = 0, clavicle = false } = {}) {
   if (balls.length) { const i = segments.findIndex((g) => g.name === balls[0].name.replace(/^shoulderBall/, 'upperArm')); segments.splice(i + 1, 0, ...balls); }
   // the SHELL round a socket (the torso's shoulder): a point that shares the trunk bone's lift (the collarbone's) keeps
   // half of that share and gives the fold as much again from the torso's, so the shoulder's corner goes up with a raised
-  // arm instead of standing beside its root
+  // arm instead of standing beside its root. At a clavicle share above two thirds,
+  // the fold can take only the remaining weight. Never borrow past zero.
   for (const K of TIERED_SOCKETS.filter((x) => x.shell)) {
     const i = segments.findIndex((g) => g.name === K.shell), g = segments[i]; if (!g?.bind?.blend || !newFolds[tmpl(K.fold)]) continue;
     const blend = { ...g.bind.blend };
     for (const S of ['R', 'L']) { const trunk = K.trunk.replace(/R$/, S), fold = K.fold.replace(/R$/, S);
       for (const [k, w] of Object.entries(blend)) { const t = w[trunk]; if (!k.includes('.') || !t) continue;
-        const rest = Object.entries(w).filter(([b]) => b !== trunk), sum = rest.reduce((a, [, x]) => a + x, 0), keep = 1 - 1.5 * t;
-        const o = Object.fromEntries(rest.map(([b, x]) => [b, r6((x / sum) * keep)])); o[trunk] = r6(t / 2); o[fold] = r6(1 - Object.values(o).reduce((a, x) => a + x, 0)); blend[k] = o; } }
+        const rest = Object.entries(w).filter(([b]) => b !== trunk), sum = rest.reduce((a, [, x]) => a + x, 0), keep = Math.max(0, 1 - 1.5 * t);
+        const o = Object.fromEntries(rest.map(([b, x]) => [b, keep ? r6((x / sum) * keep) : 0])); o[trunk] = r6(t / 2); o[fold] = r6(1 - Object.values(o).reduce((a, x) => a + x, 0)); blend[k] = o; } }
     segments[i] = { ...g, bind: { ...g.bind, blend } };
   }
   // a fold the rig gained is a bone too (its head, tail and aim the fold's own joints), after the rig's own

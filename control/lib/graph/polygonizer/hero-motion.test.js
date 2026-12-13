@@ -2,11 +2,13 @@
 // stance toe is on the floor and slides back at ONE speed (so at v a planted foot stays put), the swing toe clears the
 // floor, every phase solves on a rig that refuses an unreachable toe, and the bake is deterministic.
 import { describe, expect, it } from 'vitest';
-import { validateRig, rigNodesAt } from './station-loft-rig.js';
+import { validateRig, rigNodesAt, bindLayered } from './station-loft-rig.js';
 import { heroLocomotion, groundedPose, rigCore, locomotionCameraCurve, motionPlan, locomotionClips, MOTION_GAITS, heroStop } from './hero-motion.js';
 import { mirrored } from './hero-jump.js';
 import { resolveMotion } from './figure-posing.js';
 import { heroRecord, expandLayeredManifest } from '../../mcp/tools/layered.js';
+import { stampHero, withDefaultForm } from './motion-stamp.js';
+import { compileLayered } from './station-loft.js';
 
 const rigOf = (hero) => validateRig(expandLayeredManifest({ kind: 'layered', title: 't', hero: heroRecord(hero) }).recipe.rig);
 const HEROES = {
@@ -144,4 +146,35 @@ describe('hero-motion: the stop', () => {
     for (const t of [0.3, 0.5, 0.8]) { const a = rigNodesAt(R, A.fn(t)).nodes, b = rigNodesAt(R, B.fn(t)).nodes; for (const k of ['headTop', 'wristL', 'kneeR', 'toeBaseL']) { expect(b[twin(k)][0]).toBeCloseTo(-a[k][0], 2); expect(b[twin(k)][2]).toBeCloseTo(a[k][2], 2); } }
     expect(mirrored({ hipL: { yaw: 3 }, groundR: 1 })).toEqual({ hipR: { yaw: -3 }, groundL: 1 });
   });
+});
+
+describe('posture on the game rig', () => {
+  for (const [cast, animeBody] of [['female', 'maki'], ['male', 'satoru']]) {
+    it('binds the shoulder fold and plants both feet at the baked speed for ' + cast, () => {
+      const make = gesture => stampHero(withDefaultForm({ cast, head: 'anime', animeStyle: 'modern-anime',
+        animeBody, gesture, motion: { walk: true, jog: true, sprint: true }, outfit: { type: 'outfit', style: 'casual' } }));
+      const { recipe } = expandLayeredManifest({ kind: 'layered', hero: heroRecord(make('proud')) });
+      const R = validateRig(recipe.rig);
+      const mesh = compileLayered(recipe);
+      expect(bindLayered(mesh, recipe, R).weights.length).toBe(mesh.vertices.length);
+      for (const gesture of ['proud', 'reserved']) {
+        const plan = motionPlan(make(gesture).motion);
+        if (recipe.locomotion.walk.girths) plan.walk.girths = recipe.locomotion.walk.girths;
+        const baked = locomotionClips(plan, R, { keys: N });
+        for (const [name, fn] of Object.entries(baked.clips)) {
+          const T = trace(R, fn), step = baked.speeds[name] * baked.seconds[name] / N;
+          for (const side of ['L', 'R']) {
+            const foot = T.map(f => f[side]);
+            expect(Math.min(...foot.map(p => p.h))).toBeCloseTo(0, 6);
+            const planted = foot.filter((p,i) => p.h < 1e-6 && foot[(i+1)%N].h < 1e-6);
+            expect(planted.length).toBeGreaterThan(1);
+            for (let i = 0; i < N; i++) {
+              const a = foot[i], b = foot[(i+1)%N];
+              if (a.h < 1e-6 && b.h < 1e-6) expect(a.y - b.y, gesture + ' ' + name).toBeCloseTo(step, 5);
+            }
+          }
+        }
+      }
+    }, 120000);
+  }
 });
