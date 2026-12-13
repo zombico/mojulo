@@ -416,3 +416,51 @@ describe('upper forehead support', () => {
     });
   }
 });
+
+describe('lower cheek redistribution and jaw support', () => {
+  for (const sex of ['male', 'female']) {
+    for (const cheeks of [0, 0.65]) {
+      it('draws the ' + sex + ' pad back at fullness ' + cheeks + ' without lowering the fold', () => {
+        const build = jowlPull => relationalHead({ sex, ears: false, relations: { cheeks, jowlPull } });
+        const a = build(0), b = build(0.014);
+        for (const side of ['L', 'R']) {
+          const part = (head, name) => head.vajras.find(q => q.name === name + side);
+          expect(part(b, 'cheekUp')).toEqual(part(a, 'cheekUp'));
+          for (const [name, point, shift] of [['cheekLo', 'c', 0.014], ['cheekBelly', 'c', 0.007], ['fold', 'b', 0.007]]) {
+            const before = part(a, name), after = part(b, name);
+            expect(after.r).toEqual(before.r);
+            expect(after[point].z).toBe(before[point].z);
+            expect(after[point].x).toBe(before[point].x);
+            expect(before[point].y - after[point].y).toBeCloseTo(shift, 7);
+          }
+        }
+      });
+    }
+    for (const jaw of [0, 0.5]) {
+      it('preserves the ' + sex + ' hinge, teeth and lip anchors at jaw ' + jaw, () => {
+        const build = (cheekSupport, jawRetreat) => relationalHead({ sex, ears: false,
+          actions: { jaw }, relations: { cheekSupport, jawRetreat, cheekTension: 1, jowlPull: 0.014 } });
+        const a = build(0, 0), b = build(0.0105, 0), c = build(0, 0.011), d = build(0.0105, 0.011);
+        for (const key of ['goR', 'condyleR', 'inc', 'sto', 'chR', 'li', 'ls']) {
+          expect(a.points[key]).toBeDefined();
+          for (const h of [b, c, d]) expect(h.points[key]).toEqual(a.points[key]);
+        }
+        const teeth = h => h.vajras.filter(q => q.group === 'teeth');
+        expect(teeth(a).length).toBeGreaterThan(0);
+        expect(teeth(d)).toEqual(teeth(a));
+        expect(a.points.pg).toEqual(b.points.pg);
+        expect(c.points.pg).toEqual(d.points.pg);
+        if (!jaw) {
+          const v = a.relational.V, { goR, chR, zyR } = a.points;
+          expect((a.points.pg.y - c.points.pg.y) / v).toBeCloseTo(0.011 * 2 / 3, 6);
+          expect((a.points.mentR.y - c.points.mentR.y) / v).toBeCloseTo(0.011, 6);
+          const p = { x: chR.x + 0.1 * v, y: goR.y + 0.43 * (chR.y - goR.y),
+            z: goR.z + 0.45 * (zyR.z - goR.z) };
+          for (const [before, after] of [[a, b], [c, d]]) {
+            expect((before.bare(p) - after.bare(p)) / v).toBeCloseTo(0.0105, 6);
+          }
+        }
+      });
+    }
+  }
+});

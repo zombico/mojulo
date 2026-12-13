@@ -231,7 +231,10 @@ export function corePoints(rel = RELATIONS) {
   // Advance the vermilion and seam together, fading toward the fixed corners.
   // Keep the incisor line and the jaw balance independent of this adjustment.
   const advance = R.lipAdvance ?? 0;
-  const pg = { x: 0, y: n.y + R.chin - setback, z: 0.06 };
+  // The chin follows two thirds of the body shift. Keep the lip seam,
+  // dental arch and hinge independent.
+  const jawRetreat = R.jawRetreat ?? 0;
+  const pg = { x: 0, y: n.y + R.chin - setback - jawRetreat * (2 / 3), z: 0.06 };
   const P = {
     vertex: { x: 0, y: (g.y + op.y) / 2 - 0.02, z: 1 }, trichion: { x: 0, y: g.y - 0.035, z: zTr },
     g, op, n, sn, prn,
@@ -250,7 +253,7 @@ export function corePoints(rel = RELATIONS) {
   side('fz', exX + 0.01, eyeY - R.orbitRim, zG - 0.01);      // frontozygomatic: the brow's outer end
   side('condyle', zyX * 0.87, 0.045, zEye - 0.08);           // ahead of the ear canal, under the arch, inside the zygion
   side('go', goX, 0.07, zSto - (0.03 + R.gonionDrop));                        // the jaw's corner
-  side('ment', goX * (0.35 + R.chinWidth - 0.022 * jawBalance), pg.y - 0.035, 0.045);              // the mental tubercle: the chin's corners
+  side('ment', goX * (0.35 + R.chinWidth - 0.022 * jawBalance), pg.y - 0.035 - jawRetreat / 3, 0.045);              // the mental tubercle: the chin's corners
   side('en', enX, eyeY + 0.025, zEye - R.tiltPivot * R.canthalTilt);
   side('ex', exX, eyeY - 0.02, zEye + (1 - R.tiltPivot) * R.canthalTilt);
   side('eye', (enX + exX) / 2 - R.globeShift * eye, eyeY - (R.restLids ? 0.004 : 0), zEye);
@@ -674,10 +677,13 @@ export function coreVajras(P, rel = RELATIONS) {
     // Laws 36. Ease the lower cheek away from the mandibular edge without
     // changing the ramus or masseter. Keep the extra descent from age dials.
     const lc = R.lowerCheek - (R.maleJowl ? Math.min(0.19, Math.max(0, R.lowerCheek) * 0.42) : 0), lk = bk * (1 + 0.25 * lc);
-    V.push({ name: `cheekLo${s}`, a: at(anchor, { z: -0.02 }), c: at(bulge, { x: Math.sign(ch.x) * 0.02 * lc, z: -0.035 - 0.025 * lc, y: -0.01 }), b: endLo, r: [0.04 * bk, 0.055 * lk, 0.024], group: 'soft', muscle: true, balloon: true, drive: [J, [`bulge${s}`], [`loMid${s}`]] });
+    // Draw the lower pad toward its rear anchor. Preserve the upper pad,
+    // mobile corner and vertical drop of the fold.
+    const pull = R.jowlPull || 0;
+    V.push({ name: `cheekLo${s}`, a: at(anchor, { z: -0.02 }), c: at(bulge, { x: Math.sign(ch.x) * 0.02 * lc, z: -0.035 - 0.025 * lc, y: -0.01 - pull }), b: endLo, r: [0.04 * bk, 0.055 * lk, 0.024], group: 'soft', muscle: true, balloon: true, drive: [J, [`bulge${s}`], [`loMid${s}`]] });
     // the BELLY: the arms bend up through the bulge, so the triangle between the anchor, the bulge and the corner
     // would be empty — a third vajra through its centre fills it, and the balloon is solid
-    const belly = { x: (anchor.x + bulge.x + ch.x) / 3, y: (anchor.y + bulge.y + ch.y) / 3 - 0.01, z: (anchor.z + bulge.z + ch.z) / 3 };
+    const belly = { x: (anchor.x + bulge.x + ch.x) / 3, y: (anchor.y + bulge.y + ch.y) / 3 - 0.01 - pull * 0.5, z: (anchor.z + bulge.z + ch.z) / 3 };
     V.push({ name: `cheekBelly${s}`, a: anchor, c: inX(belly, 0.01), b: at(md, { x: -Math.sign(ch.x) * 0.008, y: -0.03 }), r: [0.04 * bk, 0.06 * bk, 0.026], group: 'soft', muscle: true, balloon: true, drive: [J, ['jawHalf'], corner] });
     // ZYGOMATICUS MAJOR — the smile's muscle: the cheekbone's side → the belly across the cheek → the mouth's corner
     // (the modiolus). At rest a thin strap under the balloon; `smile` pulls its insertion toward its origin, and as a
@@ -709,7 +715,7 @@ export function coreVajras(P, rel = RELATIONS) {
     const mf = R.midfaceFlat ? MIDFACE_FLAT : null, k_ = R.midfaceFlat || 0;
     const reach = R.maleJowl ? R.foldReach - Math.min(0.013, R.foldReach * 0.27) : R.foldReach;
     const roll = R.maleJowl ? R.jowl - Math.min(0.004, R.jowl * 0.35) : R.jowl;
-    soft(`fold${s}`, at(P[`al${s}`], { x: Math.sign(ch.x) * 0.03, y: -0.095, z: -0.006 }), { x: ch.x + Math.sign(ch.x) * 0.04, y: mf ? ch.y - 0.03 - mf.foldBack * k_ : ch.y - 0.03, z: ch.z + 0.006 }, { x: ch.x + Math.sign(ch.x) * 0.012, y: ch.y - 0.03, z: ch.z - reach }, [0.006, mf ? 0.012 + (mf.foldR - 0.012) * k_ : 0.012, roll], [null, [`zyg${s}`], J]);
+    soft(`fold${s}`, at(P[`al${s}`], { x: Math.sign(ch.x) * 0.03, y: -0.095, z: -0.006 }), { x: ch.x + Math.sign(ch.x) * 0.04, y: mf ? ch.y - 0.03 - mf.foldBack * k_ : ch.y - 0.03, z: ch.z + 0.006 }, { x: ch.x + Math.sign(ch.x) * 0.012, y: ch.y - 0.03 - pull * 0.5, z: ch.z - reach }, [0.006, mf ? 0.012 + (mf.foldR - 0.012) * k_ : 0.012, roll], [null, [`zyg${s}`], J]);
     // THE NASOLABIAL PAD — the cheek's fat beside the fold, from beside the wing's base down to beside the mouth's corner:
     // the cheek's side of the fold comes forward to meet the lip there, so the fold is a soft valley between two masses
     // (with nothing there the triangle between the wing, the balloon's arm and the corner fell ~13 mm behind the lip's
@@ -1491,7 +1497,7 @@ export function relationalHead({ sex = 'male', relations = {}, layer = 'skin', t
   })() : null;
   // Laws 66. Span the side wall between the cheek pad and masseter.
   // Follow the lower jaw but keep the arch fixed as the mouth opens.
-  const wall = rel.cheekTension ? (() => {
+  const wall = (rel.cheekTension || rel.cheekSupport) ? (() => {
     const follow = jawMarkers ? jawMarkers.at(0.65) : (p) => p;
     const go = follow(Pt.goR), ch = follow(Pt.chR);
     return { back: go.y, front: ch.y, inner: ch.x, floor: go.z, top: Pt.zyR.z };
@@ -1542,12 +1548,20 @@ export function relationalHead({ sex = 'male', relations = {}, layer = 'skin', t
         if (q < 1) k += kw * planes * f.gain * (1 - q) * (1 - q);
       }
     }
-    let tension = 0;
+    let tension = 0, support = 0;
     if (wall && p.z > wall.floor * sc && p.z < wall.top * sc) {
       const x = Math.abs(p.x) / sc, y = p.y / sc, z = p.z / sc;
       const u = (y - wall.back) / (wall.front - wall.back);
       const v = (z - wall.floor) / (wall.top - wall.floor);
-      tension = rel.cheekTension * smoothstep(wall.inner, wall.inner + 0.095, x)
+      // Follow the moving cheek wall, fading before the hinge, mouth
+      // and mandibular border.
+      if (rel.cheekSupport) {
+        const q = ((u - 0.43) / 0.53) ** 2 + ((v - 0.45) / 0.54) ** 2;
+        if (q < 1) support = rel.cheekSupport * (1 - q) ** 2
+          * smoothstep(wall.inner, wall.inner + 0.075, x) * smoothstep(0, 0.2, v)
+          * smoothstep(0, 0.18, u);
+      }
+      tension = (rel.cheekTension || 0) * smoothstep(wall.inner, wall.inner + 0.095, x)
         * smoothstep(0, 0.38, u) * (1 - smoothstep(0.55, 0.98, u))
         * smoothstep(0, 0.38, v) * (1 - smoothstep(0.55, 1, v));
       k += kw * 0.16 * tension;
@@ -1558,6 +1572,7 @@ export function relationalHead({ sex = 'male', relations = {}, layer = 'skin', t
     // Offset the extra volume of the wider blend, leaving support in
     // the valleys where several soft masses meet.
     if (tension) d += kw * 0.48 * tension;
+    if (support) d -= sc * support;
     // Laws 46. Recess the lateral soft tissue below the arch. Fade out
     // before the front of the malar, the mouth and the hinge of the jaw.
     if (rel.cheekPlane) {
