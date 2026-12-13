@@ -142,6 +142,12 @@
   it; the handoff now carries a point light under each lens, in the lamp's colour, at a strength that lights the
   ground under it to the solve's level 1, with no shadow of its own. Under Unreal's night a street lamp keeps its
   share of the moon's light. A city under a kilometre a side has several hundred, each an actor. The street reads.
+- **Lumen only where Nanite is drawn.** Frame times, measured for the first time (the level run as a game from a fixed
+  camera, on an M1 Max, which draws no Nanite): a forest path stood at a few frames a second, four fifths of each
+  frame Lumen's scene update, and at several times that with Lumen off. Where the importer finds no Nanite it now
+  puts an unbound volume in mojulo's sublevel that says no Lumen; the project's settings stay the developer's, and
+  a machine that draws Nanite gets no such volume. The same measure on a city says its cost is elsewhere: every
+  instance in view is drawn in full at any distance, and from above a full-extent city is a few frames a second.
 - **Tried, not in the pack: plants by PCG, through the editor's own MCP server** (Unreal 5.8.2, the valley-morning
   path's field). With `ModelContextProtocol`, `AllToolsets` and `PCG` enabled in the project, the full editor run
   offscreen with `-ModelContextProtocolStartServer` serves its tools over HTTP on this machine, and a client outside

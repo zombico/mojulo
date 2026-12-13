@@ -1177,6 +1177,23 @@ def engine_environment(env):
             out['exposure'] = ENGINE_NIGHT_EXPOSURE
         except Exception as e:  # noqa: BLE001 - a property this Unreal names otherwise
             warn('exposure', e)
+    if not NANITE:
+        # (LUMEN ONLY WHERE NANITE IS DRAWN: a renderer with no Nanite (nanite_here) keeps Lumen's scene by drawing every
+        # triangle again, measured in 5.8.2 on an M1 Max: a forest path's frame 168 ms with Lumen, 134 of them its scene
+        # update, 38 ms without. There the level's own unbound volume says no Lumen (the sky light's fill and the
+        # shadows stay); the project's settings are the developer's, and on a machine that draws Nanite this is not made)
+        try:
+            pv = spawn(unreal.PostProcessVolume, unreal.Vector(0, 0, 0), 'MojuloNoLumen', folder)
+            pv.set_editor_property('unbound', True)
+            st = pv.get_editor_property('settings')
+            for k, v in (('dynamic_global_illumination_method', unreal.DynamicGlobalIlluminationMethod.NONE), ('reflection_method', unreal.ReflectionMethod.NONE)):
+                st.set_editor_property('override_' + k, True)
+                st.set_editor_property(k, v)
+            pv.set_editor_property('settings', st)
+            tag(pv, 'mojulo:no-lumen')
+            out['lumen'] = False
+        except Exception as e:  # noqa: BLE001 - a property this Unreal names otherwise
+            warn('lumen', e)
     tag(spawn(unreal.SkyAtmosphere, unreal.Vector(0, 0, 0), 'MojuloAtmosphere', folder), 'mojulo:atmosphere')
     sl = spawn(unreal.SkyLight, unreal.Vector(0, 0, 500), 'MojuloAmbient', folder)
     slc = sl.light_component
