@@ -58,3 +58,14 @@ Operator parcels and the level-of-detail dial also ride the top level: `override
 - `audio` (object) — Optional world AUDIO channel (generic across every base; resolved on the live /world path): { soundtrack?: { beatsRef: '<stored beats ref>' } or an inline beats recipe (compositions loop), sfx?: { beatsRef? | cues?, on? }, footsteps?: true|{ step, jump, land }, wind?: true|{ level, freq }, bindings? (soundtrack channel macros) }. Validated at mint — an unknown beats ref or invalid recipe REFUSES the mint rather than storing a world that fails to render. Vocabulary: get_beats_vocab({ id: 'beats-world-audio' }).
 - `ref` (string) — optional stable sketch ref.
 - `folder_ref` (string) — optional sketch folder to file under.
+
+## Close street detail (paved grid)
+
+With `compose_world({ base: 'city' })` and **no** `overrides.plan`, set
+`overrides.streetSigns: { mode: 'generated' | 'numeric', at: [x,y], radius, limit? }`
+for two-sided vector labels on nearby major crossings, or
+`overrides.streetDetail: { at: [x,y], radius, limit?, polish: true }` for storefront
+dressing and small hardware bevels. Focus and radius are legacy city units.
+Both are opt-in and do not move roads. Neither applies to the canal profile.
+For a city plan use the same keys **inside** `overrides.plan` in board metres
+(card `city-plan`). For GeoCity see the geocube sketch card instead.

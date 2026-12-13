@@ -20,6 +20,8 @@ weather: '<climate>' | '<state>' | {
   blend?:   seconds,       // how long a change takes (0 to the shortest dwell)
   start?:   '<state>',     // what the world opens in (else the dice)
   surface?: 'leaf' | 'stone' | 'tin' | 'water' | 'sand' | 'snow',   // what the fall lands on (impacts and sound)
+  rainStyle?: 'fine',    // shorter, softer rain near the eye; omit for stock rain
+  rainLights?: [{ at: [x,y,z], color: [r,g,b], radius, strength? }], // up to 8 local light pools
   air?:     { hue?, shade?, depth?, cast?, body?, steps?, skyFollow?, states? }   // tune the style's air (below)
 }
 ```
@@ -40,3 +42,11 @@ Colour is never in the weather. The style guide owns an air card per kit (`airOf
 ## Gates
 
 Machine: the schedule is deterministic per seed; the page's fog, fall and lightning run from it; an absent weather adds not a byte. Eyes and ears: yours, never claimed.
+
+### Close rain
+
+Use e.g. `overrides.weather: { climate: { rain: 1 }, surface: 'stone', rainStyle: 'fine',
+rainLights: [{ at: [2, 4, 2.2], color: [255, 166, 70], radius: 3.2, strength: 1.4 }] }`.
+Positions use world units, Z up, and colors are byte RGB. Strength is 0–2, default 1. Use existing
+lantern or shop-light positions; these pools brighten rain, not scenery. Drops can follow the view
+volume; their impact rings stay on the ground. Rain does not by itself mark reflective pavement.

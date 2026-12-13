@@ -4356,6 +4356,8 @@ export function cityThemeAdapter(slots = {}) {
   // recipe's own frame, and the level of detail is a render budget, not a theme role.
   if (slots.blocks !== undefined) out.blocks = slots.blocks;
   if (slots.fidelity !== undefined) out.fidelity = slots.fidelity;
+  if (slots.streetSigns !== undefined) out.streetSigns = slots.streetSigns;
+  if (slots.streetDetail !== undefined) out.streetDetail = slots.streetDetail;
   // the proportion class rides the top level too: 'metro' is real-city proportion,
   // not a theme's flavour; the mint validates it and stores only 'metro'
   if (slots.profile !== undefined) out.profile = slots.profile;
