@@ -280,7 +280,7 @@ export function composeAnime(hero, defaultStyle, { hairBase = null } = {}) {
   // over the form's bust; hero-form.js heroPlan `chest`; neither, the plan's own)
   const FB = animeBodyFormed(hero) ? ANIME_FORM_BODY.chest[castHeadPole(hero)] : null, SC = St?.chest ?? null;
   const chest = FB || SC ? { ...(FB ?? {}), ...(SC ?? {}), ...(FB?.bust || SC?.bust ? { bust: { ...(FB?.bust ?? {}), ...(SC?.bust ?? {}) } } : {}) } : null;
-  return { face, sculpt, hair, ...(!youth && [1, 2].includes(hero.animeStyleResolved?.fringeVersion) ? { fringeVersion: hero.animeStyleResolved.fringeVersion } : {}), expression, tune, hairWords, hairCut, ...(chest ? { chest } : {}) };
+  return { face, sculpt, hair, ...(!youth && [1, 2].includes(hero.animeStyleResolved?.fringeVersion) ? { fringeVersion: hero.animeStyleResolved.fringeVersion } : {}), ...(!youth && hero.animeStyleResolved?.rearHairVersion === 1 ? { rearHairVersion: 1 } : {}), expression, tune, hairWords, hairCut, ...(chest ? { chest } : {}) };
 }
 /** the hero's head pole: its `headPreset`, else the cast when that is a hero cast, else the male */
 export const heroHeadPole = (hero) => hero.headPreset ?? styleHeadOf(hero) ?? castHeadPole(hero);

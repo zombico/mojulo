@@ -60,6 +60,33 @@ describe('modern-anime', () => {
     }
   }, 60000);
 
+  for (const grade of ['play', undefined]) it('seats three long rear sections in wind at ' + (grade || 'full') + ' detail', () => {
+    const hero = character('female', 'modern-anime', 'heroine');
+    const current = animeHeroEffective(hero);
+    expect(current.rearHairVersion).toBe(1);
+    delete hero.animeStyleResolved.rearHairVersion;
+    const draw = spec => animeHead({ ...spec, preset: heroHeadPole(hero), grade });
+    const legacy = draw(animeHeroEffective(hero));
+    const still = draw(current);
+    const wind = draw({ ...current, hair: { ...current.hair, spine: { wind: { R: 0.85, dir: 90 } } } });
+    const mesh = compileLayered(still), blown = compileLayered(wind);
+    const calmAudit = auditLayered(mesh), windAudit = auditLayered(blown);
+    const tips = [];
+    for (const name of ['hairFormBackC', 'hairFormBackL', 'hairFormBackR']) {
+      expect(calmAudit[name].pass && windAudit[name].pass).toBe(true);
+      expect(still.parts[name].faces).toEqual(legacy.parts[name].faces);
+      expect(wind.parts[name].faces).toEqual(still.parts[name].faces);
+      expect(wind.parts[name].offsets.v0).toEqual(still.parts[name].offsets.v0);
+      const vertices = mesh.vertices.map((_, i) => i).filter(i => mesh.provenance[i].part === name);
+      const tip = vertices.reduce((a, b) => mesh.vertices[a][2] < mesh.vertices[b][2] ? a : b);
+      expect(blown.vertices[tip][0] - mesh.vertices[tip][0]).toBeGreaterThan(0.04);
+      tips.push(mesh.vertices[tip]);
+    }
+    expect(tips[0][2]).toBeLessThan(Math.min(tips[1][2], tips[2][2]));
+    expect(tips[2][0] - tips[1][0]).toBeGreaterThan(0.12);
+    for (const name of ['hairFormFringeL', 'hairFormSideR', 'hairCap']) expect(still.parts[name]).toEqual(legacy.parts[name]);
+  }, 60000);
+
   it('the bell cut blends one joined fringe while keeping the irises clear', () => {
     for (const blend of [-1, 1.1, 'full']) expect(validateAnimeHair({ hairline: { blend } })).toHaveLength(1);
     const h = { ...character('female', 'modern-anime', 'heroine'), hair: 'bell-cut' };

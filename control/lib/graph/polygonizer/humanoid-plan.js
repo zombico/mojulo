@@ -50,7 +50,7 @@ function wornHead({ preset, headPreset, headScale, tune, props }) {
  *               { shoulders, waist, hips, depth, torso, neck, legs, head, stature, upperArm, forearm, thigh, calf }, or a list).
  *               `head` here scales the WORN head: it is baked at the tuned scale (the form's own `head` only sizes a blank trunk)
  */
-export function humanoidPlan({ preset = 'male', body = {}, face = {}, register = 'round', girth = 1, headScale, palette = {}, hair, expression = 'neutral', tune, chest = null, headPreset, detail, adorn, paint, outfit, head: headKind = 'landmark', fringeVersion, bodyContour, hat, eyewear, faceMarks, eyeEffect, formWarps, hairLift, proportions, sculpt, core, childCoded = false, features = null, facePaint = false, laws, feet, seat, bare = false, grade = null } = {}) {
+export function humanoidPlan({ preset = 'male', body = {}, face = {}, register = 'round', girth = 1, headScale, palette = {}, hair, expression = 'neutral', tune, chest = null, headPreset, detail, adorn, paint, outfit, head: headKind = 'landmark', fringeVersion, rearHairVersion, bodyContour, hat, eyewear, faceMarks, eyeEffect, formWarps, hairLift, proportions, sculpt, core, childCoded = false, features = null, facePaint = false, laws, feet, seat, bare = false, grade = null } = {}) {
   const props = proportions ?? (headKind === 'anime' ? 'anime' : 'hero');
   const worn = wornHead({ preset, headPreset, headScale, tune, props }), { heroCast, pole } = worn;
   if (!heroCast && (typeof preset !== 'string' || validateCast(preset).length)) throw new Error(`humanoid: unknown preset '${preset}' (have ${Object.keys(HERO_CASTS).join(', ')}, or a figure cast)`);
@@ -77,7 +77,7 @@ export function humanoidPlan({ preset = 'male', body = {}, face = {}, register =
     const barePlan = heroPlan({ ...planArgs, head: null });
     return bodyRingsAboutAtlas(contour ? shape(barePlan) : barePlan, resolvedHeadScale);
   };
-  if (anime) head = animeHead({ preset: pole, fringeVersion, hat, eyewear, faceMarks, eyeEffect, formWarps, hairLift, face, hair, expression, register, ...(grade ? { grade } : {}), scale: resolvedHeadScale, skin: colours.Skin, hairColor: colours.Hair, palette: colours, sculpt, body: hair && hair !== 'none' ? clearance() : null, ...(facePaint ? { paint: { dense: !!facePaint.dense }, ...(facePaint.nose ? { nose: facePaint.nose } : {}) } : {}) });
+  if (anime) head = animeHead({ preset: pole, fringeVersion, rearHairVersion, hat, eyewear, faceMarks, eyeEffect, formWarps, hairLift, face, hair, expression, register, ...(grade ? { grade } : {}), scale: resolvedHeadScale, skin: colours.Skin, hairColor: colours.Hair, palette: colours, sculpt, body: hair && hair !== 'none' ? clearance() : null, ...(facePaint ? { paint: { dense: !!facePaint.dense }, ...(facePaint.nose ? { nose: facePaint.nose } : {}) } : {}) });
   else { const { from: _faceFrom, ...shape } = resolveFace(face); head = humanoidHead({ preset: pole, shape, register, hair: hair ?? 'swept', expression, scale: resolvedHeadScale, skin: colours.Skin, hairColor: colours.Hair, palette: colours, ...(features ? { features } : {}) }); }
   // the anime head on anime proportions wears its cast's NECK FORM (hero-form.js ANIME_NECK_FORMS: the ring loft rising
   // into the occiput, the trapezius ring); every other head and proportion keeps the segment neck

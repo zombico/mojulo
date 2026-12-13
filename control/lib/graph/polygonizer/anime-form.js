@@ -1239,6 +1239,11 @@ export function buildAnime(r, options = {}) {
       }
     }
   }
+  // Three loose sections keep their shared crown guides. Gather at the
+  // nape, then let the shorter outside banks peel away from the centre.
+  const looseBack = options.rearHairVersion === 1 && h.style === 'long' && FIT &&
+    !arrangement && !ST && !FP && !SP && !SS && !SB && !HF?.shapes && !options.hat &&
+    !HF?.hairline?.blend && HF?.backNotch !== 1;
   // mojulo: the consolidated sections, skinned across their members' curves
   if (FORMS) for (const g of FORMS.groups) {
     const members = g.members.map((n) => FORMS.curves[n]).filter(Boolean); if (members.length < 2) continue;
@@ -1258,6 +1263,8 @@ export function buildAnime(r, options = {}) {
     // one swept point. The small end ring keeps the welded shell closed.
     const petal = sweptBanks && g.name.startsWith('formFringe');
     const firstGuide = petal ? Number(g.members[0].slice('fringe-'.length)) : 0;
+    const fall = looseBack && g.name.startsWith('formBack');
+    const wing = g.name === 'formBackR' ? 1 : g.name === 'formBackL' ? -1 : 0;
     const temple = frameCheek && g.name.startsWith('formSide');
     const bank = members[0].tip[0] + members[k - 1].tip[0] < 0 ? -1 : 1;
     const at = (col, s) => {
@@ -1269,7 +1276,7 @@ export function buildAnime(r, options = {}) {
         ? 0.065 * s ** 5 : 0;
       // Shallow uneven cuts confined to the lip of the fringe.
       const nick = blend && col.mid !== undefined ? blend * (col.mid % 3 === 1 ? 0.076 : 0.031) * s ** 9 : 0;
-      const t = (petal || temple) ? s * (0.60 + 0.40 * reach(col.x)) : s * reach(col.x) * (1 - valley - notch - nick);
+      const t = fall ? s : (petal || temple) ? s * (0.60 + 0.40 * reach(col.x)) : s * reach(col.x) * (1 - valley - notch - nick);
       if (col.m !== undefined) { const c = curveAt(members[col.m], t); return { center: c.center, T: c.thickDir, th: c.th }; }
       if (col.mid !== undefined) {
         const a = curveAt(members[col.mid], t), b = curveAt(members[col.mid + 1], t), th = (a.th + b.th) / 2;
@@ -1287,9 +1294,36 @@ export function buildAnime(r, options = {}) {
     const rise = RG || FL ? (col) => 1 + RG * tent(col.x) + (col.m !== undefined ? FL : col.mid !== undefined ? -FL : 0) : null;
     for (let r = 0; r <= R; r++) {
       O.push([]); I.push([]);
-      const s = r / R;
+      // Spend more rows on the long free lengths and their curved tips.
+      const s = fall ? 1 - dmath.pow(1 - r / R, 1.28) : r / R;
       const row = cols.map(col => at(col, s));
       const spine = row[k];
+      if (fall) {
+        const free = clamp((s - 0.26) / 0.74);
+        const lift = free * free * (3 - 2 * free);
+        const gather = 0.095 * dmath.sin(Math.PI * free) ** 2;
+        // Leave a small end ring so the welded shell stays closed.
+        const taper = 0.978 * dmath.pow(free, 1.85 + g.notch);
+        const bend = dmath.sin(1.77 * Math.PI * free);
+        const drift = vx * lift * (wing * 0.30 + 0.28 * bend + 0.55 * h.sweep);
+        const drop = h.length * free ** 2 * (wing ? 0.86 - wing * 0.20 : 1.31);
+        const trail = depth * h.length * lift * (1.42 + wing * 0.43 + (0.31 + 0.07 * wing) * bend);
+        const clearance = 0.05 * Math.abs(wing) * dmath.sin(s * Math.PI);
+        for (let i = 0; i < cols.length; i++) {
+          const q = row[i], u = (cols[i].x - p) / (p + 0.5);
+          const center = mix3(q.center, spine.center, taper);
+          center[0] = center[0] * (1 - gather) + drift;
+          center[1] -= drop;
+          center[2] += trail;
+          const normal = unit(mix3(q.T, spine.T, taper));
+          const th = Math.max(0.002, q.th * (1 - taper));
+          const arch = (1 - u * u) * (1 + 0.38 * wing * u);
+          const base = FIT.drape(center, th + 0.012 + clearance);
+          O[r].push(add(base, mul(normal, th * (0.28 + (1.2 + RG * 0.45) * arch))));
+          I[r].push(sub(base, mul(normal, th * (0.28 + 0.6 * arch))));
+        }
+        continue;
+      }
       for (let i = 0; i < cols.length; i++) {
         const col = cols[i], q = row[i];
         if (petal || temple) {
@@ -1366,7 +1400,10 @@ export function buildAnime(r, options = {}) {
     for (let r = 0; r < R; r++) { quad('hair', O[r][0], O[r + 1][0], I[r + 1][0], I[r][0]); quad('hair', O[r][C - 1], I[r][C - 1], I[r + 1][C - 1], O[r + 1][C - 1]); }
     for (let c = 0; c < C - 1; c++) { quad('hair', O[0][c], I[0][c], I[0][c + 1], O[0][c + 1]); quad('hair', O[R][c], O[R][c + 1], I[R][c + 1], I[R][c]); }
     const first = members[0];
-    if (SPINE_LINES) SPINE_LINES.set(g.name, { line: Array.from({ length: 15 }, (_, j) => { const t = j / 14; return add(add(mul(first.root, (1 - t) ** 2), mul(first.control, 2 * (1 - t) * t)), mul(first.tip, t * t)); }), depart: 0 });
+    // Use the actual centre of each swept cross-section for wind. The
+    // first shared rows remain seated when the free lengths fan out.
+    if (SPINE_LINES && fall) SPINE_LINES.set(g.name, { line: O.map((row, j) => mix3(row[k], I[j][k], 0.5)), depart: 0.28 });
+    else if (SPINE_LINES) SPINE_LINES.set(g.name, { line: Array.from({ length: 15 }, (_, j) => { const t = j / 14; return add(add(mul(first.root, (1 - t) ** 2), mul(first.control, 2 * (1 - t) * t)), mul(first.tip, t * t)); }), depart: 0 });
     locks.push({ name: g.name, root: first.root, control: first.control, tip: first.tip, width: first.width, start, count: parts.hair.length - start, members: g.members, ...(crest ? { crest } : {}) });
   }
   const gatheredStart = parts.hair.length;
