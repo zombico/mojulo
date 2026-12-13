@@ -57,8 +57,12 @@ export function contourAnimeBody(plan, female, version = 1) {
   arm.rMid = pair(arm.rMid, female ? 1.04 : 1.09, 1.055);
   for (const st of arm.shape) radius(st, st.at < .5 ? .985 : 1.06, 1.03);
   endRadius(arm, 1, .94, .97);
-  if (version === 2) shapeShoulder(plan, arm, torso, chest, female);
+  if (version >= 2) shapeShoulder(plan, arm, torso, chest, female);
   if (version === 2 && female) softenChest(part('bustR'));
+  if (version === 3) {
+    shapeTrunk(chest, hip, female);
+    if (female) blendBust(part('bustR'));
+  }
   endRadius(fore, 0, .96, .97);
   fore.rMid = pair(fore.rMid, 1.075, 1.08);
   for (const st of fore.shape) radius(st, .90, .95);
@@ -135,4 +139,62 @@ function softenChest(bust) {
   }
   for (const ring of bust.stations) Object.values(ring.points).forEach(lift);
   lift(bust.caps.tip);
+}
+
+// Broader attachment and a longer rise above the apex. Keep size, cleft,
+// projection and rig landmarks with the build. Authored field values win.
+export function animeChest(chest) {
+  const bust = chest?.bust, field = bust?.field;
+  return { ...chest, bust: { ...bust, field: {
+    shape: { up: 1.05, down: 1.95, out: 1.84, in: 1.78 },
+    profile: { up: 2.24, down: .69, out: 2.13, in: 1.4 },
+    round: .38,
+    ...field,
+    reach: { up: 1.93, down: 1.11, out: 1.42, in: 1.64, ...field?.reach },
+  } } };
+}
+
+function shapeTrunk(chest, hip, female) {
+  // The rib arc carries forward into the abdomen. The lower back
+  // reverses into the seat without pulling the front of the pelvis back.
+  const depth = chest.st0.r[1];
+  function section(ring, width, thickness, forward) {
+    radius(ring, width, thickness);
+    ring.yc = (ring.yc ?? 0) + depth * forward;
+  }
+  section(chest.st1_st2_50, female ? 1.04 : 1.085, 1.06, -.02);
+  section(chest.st1, female ? .985 : 1.03, 1.015, .09);
+  section(chest.st0, female ? .965 : .985, .96, -.055);
+  section(hip.st4, female ? .94 : .97, 1.035, -.025);
+  section(hip.st3, female ? .96 : 1.005, 1.105, -.05);
+  section(hip.st2, 1.015, female ? .99 : 1.085, -.01);
+  section(hip.st1, 1.06, 1.06, -.03);
+
+  // Match the visible rim and recess the hidden pelvis cap inside it.
+  const waist = chest.st0;
+  hip.st5.r = [...waist.r];
+  hip.st5.yc = waist.yc;
+  hip.st5.e = waist.e;
+  if (waist.push) hip.st5.push = structuredClone(waist.push);
+  hip.st6.r = pair(waist.r, .90, .91);
+  hip.st6.yc = waist.yc;
+}
+
+// Let the inner edges return to the sternum above and below the fullest
+// section. Roll the underside into the ribs, keeping the layered rig intact.
+function blendBust(bust) {
+  if (!bust) return;
+  const base = bust.caps.back[2], h = bust.caps.tip[2] - base;
+  function blend(p) {
+    const t = (p[2] - base) / h;
+    const inner = Math.max(0, 1 - Math.abs(p[0]) / (.25 * h));
+    const low = Math.max(0, 1 - t / .36);
+    const high = Math.max(0, (t - .42) / .58);
+    const slope = Math.max(0, 1 - Math.abs(t - .59) / .31);
+    p[1] -= h * (.014 * low + .048 * slope + inner * inner * (.052 + .11 * high + .18 * low));
+    p[2] += h * .04 * low;
+  }
+  for (const ring of bust.stations) Object.values(ring.points).forEach(blend);
+  blend(bust.caps.back);
+  blend(bust.caps.tip);
 }

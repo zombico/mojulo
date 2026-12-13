@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { heroRecord, heroPlanOf, expandLayeredManifest } from '../../mcp/tools/layered.js';
 import { compileLayered, auditLayered } from './station-loft.js';
+import { humanoidPlan } from './humanoid-plan.js';
+import { animeChest } from './anime-body-contours.js';
 import { segmentShape } from './station-loft-plan.js';
 
 const make = (cast, options = {}) => heroRecord({ cast, head: 'anime', animeStyle: 'modern-anime', hair: 'none', ...options });
@@ -19,7 +21,7 @@ describe('modern anime adult contours', () => {
   for (const [cast, animeBody] of [['male', 'toji'], ['female', 'maki']]) {
     it('blends the ' + cast + ' shoulder into the arm and preserves earlier contours', () => {
       const hero = make(cast);
-      expect(hero.animeStyleResolved.bodyContour).toBe(2);
+      expect(hero.animeStyleResolved.bodyContour).toBe(3);
       const plan = heroPlanOf(hero);
       const arm = get(plan, 'upperArmR');
       const stored = structuredClone(hero);
@@ -61,6 +63,37 @@ describe('modern anime adult contours', () => {
       expect(failures).toEqual([]);
     });
   }
+  it('keeps the prior torso stamp and matches the new waist rims', () => {
+    const hero = make('female');
+    const plan = heroPlanOf(hero);
+    hero.animeStyleResolved.bodyContour = 2;
+    const old = expandLayeredManifest({ kind: 'layered', hero }).plan;
+    expect(old.joints).toEqual(plan.joints);
+    expect(get(old, 'upperArmR')).toEqual(get(plan, 'upperArmR'));
+    expect(get(old, 'bustR').stations).not.toEqual(get(plan, 'bustR').stations);
+    const waist = get(plan, 'torso').stations[0];
+    expect(waist.r[0]).toBeLessThan(get(old, 'torso').stations[0].r[0]);
+    const rim = get(plan, 'pelvis').stations.find(r => r.id === 'st5');
+    expect([rim.r, rim.yc, rim.push]).toEqual([waist.r, waist.yc, waist.push]);
+  });
+
+  it('respects chest overrides and the build’s size control', () => {
+    const custom = { width: .85, bust: { size: .7, field: { proj: .8, reach: { up: 1.6 } } } };
+    expect(animeChest(custom)).toMatchObject(custom);
+    const parts = [0, .65, 1, 1.2].map(size => get(humanoidPlan({
+      preset: 'female', head: 'anime', core: 'structured', laws: 22, bodyContour: 3,
+      chest: { bust: { size } },
+    }), 'bustR'));
+    expect(parts[0]).toBeUndefined();
+    const peaks = parts.slice(1).map(part => {
+      const rows = part.stations.map(r => r.points.front);
+      expect(rows.every((p, i) => p.every(Number.isFinite) && (!i || p[2] > rows[i-1][2]))).toBe(true);
+      return Math.max(...rows.map(p => p[1]));
+    });
+    expect(peaks[0]).toBeLessThan(peaks[1]);
+    expect(peaks[1]).toBeLessThan(peaks[2]);
+  });
+
   it('preserves youth and other frames and reads an older stored style as authored', () => {
     for (const hero of [make({ pole: 'female', build: 'chibi' }), make('male', { look: 'kid' }), make('male', { proportions: 'hero' })])
       expect(heroPlanOf(hero).segments).toEqual(heroPlanOf(previous(hero)).segments);

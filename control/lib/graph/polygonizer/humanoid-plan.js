@@ -4,7 +4,7 @@
  * expressions displacing the flesh, hair from the library), then the DRESS (hero-dress.js: body detail and adornment).
  * Hair, palette and expression are independent of the proportions. The shirt-panel refinement lives here; shared anatomy
  * lives in the hero form or the head. */
-import { contourAnimeBody } from './anime-body-contours.js';
+import { contourAnimeBody, animeChest } from './anime-body-contours.js';
 import { isAnimeFrame, heroPlan, HERO_CASTS, BODY_DEFAULTS, REGISTERS, resolveTune, castOf, castPole, castLabel, ANIME_NECK_FORMS, ANIME_WAVE, WAVE_TWIST, withWaveHand, planScale, scaleIncludePart } from './hero-form.js';
 import { humanoidHead, HAIR_STYLES, EXPRESSIONS, FACE_VERSION, FACE, resolveFace, validateFace, HEAD_PRESETS } from './humanoid-head.js';
 import { validateCast } from './figure-cast.js';
@@ -66,7 +66,8 @@ export function humanoidPlan({ preset = 'male', body = {}, face = {}, register =
   // plan without a head (the head sits at the atlas, so the rings are taken about it, in the head's unscaled metres)
   const neckForm = anime && props !== 'hero' && heroCast && Object.hasOwn(ANIME_NECK_FORMS, castPole(preset)) ? ANIME_NECK_FORMS[castPole(preset)] : null;
   const planArgs = { cast: preset, register, girth, headScale: resolvedHeadScale, palette: colours, body, tune, ...(chest ? { chest } : {}), ...(props !== 'hero' ? { proportions: props } : {}), ...(neckForm ? { neckForm } : {}), ...(core !== undefined ? { core } : {}), ...(laws !== undefined ? { laws } : {}), ...(seat === false ? { seat } : {}), ...(feet ? { feet } : {}), ...((detail === 'swimsuit' || bare) && !child ? { bare: true } : {}) };
-  const contour = anime && !child && (bodyContour === 1 || bodyContour === 2) && isAnimeFrame({ laws, core, proportions: props });
+  const contour = anime && !child && (bodyContour === 1 || bodyContour === 2 || bodyContour === 3) && isAnimeFrame({ laws, core, proportions: props });
+  if (contour && bodyContour === 3 && register === 'round' && heroCast?.silhouette === 'female') planArgs.chest = animeChest(chest);
   const shape = plan => {
     starterTorso(plan, { register, neckForm, heroCast });
     if (contour) contourAnimeBody(plan, heroCast?.silhouette === 'female', bodyContour);
