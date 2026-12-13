@@ -23,7 +23,7 @@ export function makeLook(T,renderer,capacity){
  const vectors=()=>Array.from({length:capacity},()=>new T.Vector4());
  const regions=vectors(),extent=vectors();
  const material=new T.ShaderMaterial({
-  depthTest:false,depthWrite:false,
+  depthTest:true,depthWrite:true,
   uniforms:{photo:{value:target.texture},depthMap:{value:target.depthTexture},
    unproject:{value:inverse},regions:{value:regions},extent:{value:extent},pulse:{value:0}},
   defines:{LIMIT:capacity},
@@ -38,6 +38,7 @@ export function makeLook(T,renderer,capacity){
    void main(){
     vec3 rgb=texture2D(photo,st).rgb;
     vec3 clip=vec3(st,texture2D(depthMap,st).r)*2.-1.;
+    gl_FragDepth=clip.z*.5+.5;
     vec4 world=unproject*vec4(clip,1.);
     vec3 p=world.xyz/world.w;
     float hit=0.;
@@ -56,7 +57,7 @@ export function makeLook(T,renderer,capacity){
  });
  const quad=new T.Mesh(new T.PlaneGeometry(2,2),material);
  screen.add(quad);
- function draw(scene,boxes,time){
+ function draw(scene,boxes,time,overlay){
   renderer.getDrawingBufferSize(size);
   target.setSize(size.x,size.y);
   eye.aspect=size.x/size.y;eye.updateProjectionMatrix();
@@ -69,6 +70,11 @@ export function makeLook(T,renderer,capacity){
   for(let i=boxes.length;i<capacity;i++)regions[i].w=0;
   material.uniforms.pulse.value=.046*Math.sin(time*3.6);
   renderer.render(screen,flat);
+  // Preserve scene depth for coloured overlays such as drifting scents.
+  if(overlay){
+   const clear=renderer.autoClear;renderer.autoClear=false;
+   try{renderer.render(overlay,eye)}finally{renderer.autoClear=clear}
+  }
  }
  return {eye,draw,dispose(){target.dispose();material.dispose();quad.geometry.dispose()}};
 }

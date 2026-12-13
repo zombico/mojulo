@@ -15,7 +15,7 @@ nav[hidden],#time[hidden]{display:none}
 @media(max-width:920px){nav span{display:none}nav{font-size:12px;padding:6px}#time{gap:3px}}
 #hint{bottom:76px;color:#ffe5ac}nav:first-of-type{max-width:96vw;box-sizing:border-box}
 @media(max-width:1490px){nav span{display:none}}
-@media(max-width:940px){nav:first-of-type{white-space:normal;text-align:center;width:95vw}}
+@media(max-width:1190px){nav:first-of-type{white-space:normal;text-align:center;width:95vw}}
 #bag{position:fixed;top:16px;right:16px;background:#281b2ded;color:#fff4cf;padding:11px 16px;border-radius:24px;font-weight:700}
 #bag b{color:#ffbd60;margin-left:9px}
 #book{width:min(738px,94vw);max-height:91vh;padding:0;color:#422834;background:#fff3d8;border:0;border-radius:24px;box-shadow:0 24px 80px #15081877;touch-action:pan-y;overscroll-behavior:contain}
@@ -58,15 +58,22 @@ nav[hidden],#time[hidden]{display:none}
 .looking #hint{bottom:20px}
 .looking:after{content:"";position:fixed;inset:50% auto auto 50%;transform:translate(-50%,-50%);width:6px;height:6px;border:1px solid white;box-shadow:0 0 4px #0009;border-radius:50%;pointer-events:none}
 @media(max-width:760px){#sniff{top:63px}}
+#radar{position:fixed;right:14px;top:69px;width:clamp(152px,16vw,204px);text-align:center;pointer-events:none;filter:drop-shadow(0 3px 8px #100e2059)}
+#radar canvas{display:block;width:100%}
+#radar output{display:inline-block;background:#182226eb;color:#ffce92;font-weight:700;font-size:12px;padding:6px 10px;border-radius:20px}
+.looking #radar{top:14px}
+@media(max-width:760px){#radar{top:113px;width:132px}#radar output{font-size:10px}.looking #radar{top:104px}}
 </style>
+<div id="radar" hidden><canvas width="400" height="400" aria-label="Scent map"></canvas><output></output></div>
 <button id="sniff">L1 / Q　Trash sense</button>
 <button id="bag" aria-haspopup="dialog">I　Backpack</button><dialog id="book" aria-label="Grande’s backpack"></dialog>
-<nav><button data-view="10">B Porch bin</button> · <button id="pie">P Pizza bins</button> · <button data-view="0">0 Rooftops</button> · <button data-view="7">7 Tree</button> · <button data-view="9">9 Ladder</button> · <button data-view="6">6　Drain</button> · <button data-view="5">5　Fences</button> · <button data-view="1">1　Porch</button> · <button data-view="2">2　Lane</button> · <button data-view="3">3　Crossing</button><span>WASD　Drag look　Space climb　J jump down　E use</span><button data-view="4">4　Grande</button> · <button id="hide">H　Hide</button></nav>
+<nav><button data-view="13">T Trail</button> · <button data-view="10">B Porch bin</button> · <button id="pie">P Pizza bins</button> · <button data-view="0">0 Rooftops</button> · <button data-view="7">7 Tree</button> · <button data-view="9">9 Ladder</button> · <button data-view="6">6　Drain</button> · <button data-view="5">5　Fences</button> · <button data-view="1">1　Porch</button> · <button data-view="2">2　Lane</button> · <button data-view="3">3　Crossing</button><span>WASD　Drag look　Space climb　J jump down　E use</span><button data-view="4">4　Grande</button> · <button id="hide">H　Hide</button></nav>
 <nav id="time"><output id="clock"></output><input id="seek" aria-label="Minutes from dusk" type="range" min="0" max="360" step=".1"><button id="pause"></button><button id="rate">1×</button></nav>
 <nav id="hint" hidden></nav>
 <nav id="acts" style="bottom:78px" hidden><button data-act="blink">Blink</button> · <button data-act="sniff">Sniff</button> · <button data-act="scratch">Scratch</button></nav>
 <script type="importmap">/*modules*/</script>
 <script type="module">
+import {foodScent,scentMap,trailStart} from 'scent';
 import {makeLook,lookInput} from 'look';
 import {menu,souvenirs,bins,storageKey,backpack,reward,collect,eat,nextNight} from 'pack';
 import {trinket,startDial,turn as turnDial,warmth,listen,rummage,makeBin} from 'bin';
@@ -1050,9 +1057,9 @@ book.onclick=e=>{
   showPack(menu[id]+(known?'  ·  Still delicious.':'  ·  New tasting!'));
  }
 };
-let yardView,x,y,z,yaw,facing,dist,height,pitch,pose,camBlend;
+let yardView,x,y,z,yaw,facing,dist,height,pitch,pose,camBlend,binBlend=0;
 function view(index){
- latched=looking=false;
+ latched=looking=tracking=false;binBlend=0;
  if(heist)leaveBin();
  travel=pace=balance=0;camBlend=null;riding=false;track=climb=branch=jump=null;until=alert=0;seen=false;
  const n=Number(index);yardView=n===5||n===0;
@@ -1067,7 +1074,8 @@ function view(index){
   [23,1.28,.82,0,3.48,1.55,.18],
   [24,8.82,.54,0,3.6,1.66,.2],
   [18,6,0,-pi/2,3.65,2.95,.39],
-  ...bins.map(b=>[b.x+.25,b.y-1.01,.91,0,2.94,1.57,.21])
+  ...bins.map(b=>[b.x+.25,b.y-1.01,.91,0,2.94,1.57,.21]),
+  [...trailStart,pi,pi,3.65,2.56,.37]
  ][n===0?9:n>=10?n:n-1];
  repose=n===2?"fours":n===1?"smirk":"idle";
  portrait=n===4;acts.hidden=!portrait||nav.hidden;rest=0;requested='';
@@ -1085,6 +1093,7 @@ onkeydown=e=>{
   return;
  }
  if(e.code==='KeyI'&&!e.repeat&&!heist){showPack();return}
+ if(e.code==='KeyT'&&!e.repeat){view(13);return}
  if(e.code==='KeyP'&&!e.repeat){pizzaBins();return}
  if(looking&&e.code==='Escape'){latched=false;keys.clear();return}
  if(looking&&['Space','KeyE','KeyJ'].includes(e.code)){e.preventDefault();return}
@@ -1380,7 +1389,7 @@ function feedback(dt){
  if(riding&&notice.startsWith('Spotted'))until=0;
  const grip=target();
  const site=nearVault();
- const prompt=site>=0?(pack.searched.includes(site)?'Empty  ·  I to open backpack':'E  ·  Crack the green bin'):jump?'':track?({fork:'Maple fork',arbor:'Garden arbor',trellis:'Cedar trellis'})[track.kind]+'  ·  Walk across or J to jump down':
+ const prompt=!tracking&&!pack.searched.includes(0)&&Math.hypot(x-trailStart[0],y-trailStart[1])<2?'L1 / Q  ·  Pick up the scent of dinner':site>=0?(pack.searched.includes(site)?'Empty  ·  I to open backpack':'E  ·  Crack the green bin'):jump?'':track?({fork:'Maple fork',arbor:'Garden arbor',trellis:'Cedar trellis'})[track.kind]+'  ·  Walk across or J to jump down':
   branch?'Maple  ·  Follow the fork to the roof or Space to climb down':
   riding&&(Math.abs(y-6)<.38||Math.abs(y-16)<.38)&&x>17.65?'Follow the pale beam across the lane  ·  WASD to walk':
   climb?.shaft?climb.s.label+'  ·  Space climb down  ·  J jump down':riding?'Quiet walk  ·  Direction + Space to lower or J to jump':
@@ -1588,7 +1597,13 @@ function move(dt){
  feet.rotation.z=facing;
  // Lift over the low fences. Keep the camera on this side of tall buildings.
  const garden=(!pose||yardView)&&x>13.86&&x<20.35&&y>2.4&&y<17.5;
- const raised=garden||riding||track||(climb&&!climb.shaft);
+ // The trail hooks around the bin. Lift before the lid gets between
+ // Grande and the follow camera, including when retracing an empty bin.
+ const overBin=!pose&&bins.some(b=>{
+  const u=x-b.x,v=y-b.y,t=u*dx+v*dy;
+  return t>0&&t<dist+1&&Math.abs(u*dy-v*dx)<1.48;
+ });
+ const raised=garden||overBin||riding||track||(climb&&!climb.shaft);
  let len=dist;
  if(!pose||raised)for(let t=.46;t<dist;t+=.12){
   const obstacles=raised||climb||branch||jump?buildings:blocks;
@@ -1596,7 +1611,9 @@ function move(dt){
  }
  const goal=raised?1:0;
  camBlend=camBlend===null?goal:camBlend+(goal-camBlend)*(1-Math.exp(-dt*8));
- const lift=Math.max(height,3.45+pitch);
+ binBlend+=(Number(overBin)-binBlend)*(1-Math.exp(-dt*10));
+ len=T.MathUtils.lerp(len,Math.min(1.08,len),binBlend);
+ const lift=Math.max(height,3.45+pitch+1.16*binBlend);
  camera.position.set(x-dx*len,y-dy*len,z+T.MathUtils.lerp(height*len/dist+.85*(1-len/dist),lift,camBlend));
  camera.lookAt(x+dx*(1-.35*camBlend),y+dy*(1-.35*camBlend),
   T.MathUtils.lerp(camera.position.z-(len+1)*Math.tan(pitch),z+.68-Math.sin(pitch-.2),camBlend));
@@ -1642,7 +1659,7 @@ function updateLook(dt){
   vision??=makeLook(T,renderer,landmarks.length+bins.length+1);
   const site=bins[nearVault()];
   pan=site?Math.atan2(site.x-x,site.y-.54-y):yaw;
-  tilt=site?-.075:0;
+  tilt=site?-.075:!pack.searched.includes(0)&&drift.line.some(p=>Math.hypot(p.x-x,p.y-y)<2)?-.29:0;
  }
  looking=active;
  document.body.classList.toggle('looking',looking);
@@ -1656,6 +1673,7 @@ function scentHint(){
   const food=reward(pack,i).food;
   return 'Smells like '+menu[food].toLowerCase()+'…';
  }
+ if(tracking)return latched?'Click Trash sense to follow the trail':'Release to follow the green scent';
  if(target())return 'Good grip. Tiny claws approved.';
  return '';
 }
@@ -1674,12 +1692,32 @@ function sniffView(){
   boxes.push([b.x,b.y,1.07,.62,.74,1.03,1]);
  });
  panda.visible=feet.visible=false;
- vision.draw(scene,boxes,seconds);
+ vision.draw(scene,boxes,seconds,drift.overlay);
  panda.visible=true;
  for(const steam of aromas)steam.visible=false;
 }
 
-view(10);
+const drift=foodScent(T),radar=document.querySelector('#radar');
+const drawMap=scentMap(radar.querySelector('canvas'),opaque,drift.line);
+const mapForward=new V();
+const caption=radar.querySelector('output');
+let tracking=false;
+function updateScent(){
+ const available=!pack.searched.includes(0);
+ const near=available&&drift.line.some(p=>(x-p.x)**2+(y-p.y)**2<3.6**2);
+ if(!near)tracking=false;
+ else if(looking)tracking=true;
+ drift.update(scene,looking,seconds,tracking&&!heist&&!portrait?(looking?1:.65):0);
+ radar.hidden=nav.hidden||portrait||heist?.stage===2;
+ if(!radar.hidden){
+  camera.getWorldDirection(mapForward);
+  const heading=looking?pan:Math.atan2(mapForward.x,mapForward.y);
+  const text=drawMap(x,y,z,heading,actorSight,tracking,seconds);
+  if(caption.textContent!==text)caption.textContent=text;
+ }
+}
+
+view(pack.searched.includes(0)?10:13);
 let last=performance.now(),seconds=0;
 function frame(now){
  const delta=Math.max(0,(now-last)/1000),dt=Math.min(.07,delta);last=now;
@@ -1689,6 +1727,7 @@ function frame(now){
  updateResidents(minute,seconds);
  updateLook(dt);
  move(dt);
+ updateScent();
  if(looking)sniffView();else renderer.render(scene,camera);
  for(const [b,p,q] of saved){b.position.copy(p);b.quaternion.copy(q)}
  requestAnimationFrame(frame);

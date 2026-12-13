@@ -58,9 +58,15 @@ Try **1**, then look right for the porch bin. Green scent curls mark dinner unti
 
 The reusable `makeLook` primitive in `control/lib/graph/gameworld/animal-mischief/look.js` takes Three.js, the renderer and a maximum region count. Position its Z-up eye camera, then pass the scene, highlight boxes and elapsed seconds to `draw`. Each box specifies its world centre, half extents and tint strength. Keep bounds tight around the prop as any visible surface inside receives the tint. Call `dispose` when removing the view.
 
+### Tracking dinner
+
+A fresh game starts on the sidewalk. **T** returns to this spot. Hold **Q** or **L1**, then release and follow the pulsing green wisps to the porch bin. With the starting camera, walk forward and turn left at the corner of the trail. Leaving the trail by more than 3.6 metres loses the scent. Sniff near it to recover. Searching the bin clears the trail until next night.
+
+The map rotates with the camera. Green dots flow toward dinner. Amber markers show outdoor residents within 12 metres, even behind cover. The fans approximate ground-level sight, clipped by the same barriers as spotting. A pulsing marker warns when someone approaches. Red means Grande is in sight. Seek to 7:28 PM at the trail start to see the neighbour coming.
+
 ### The Midnight Menu
 
-The corner opens beside the green bin. Press **B** to return here from a street view, or click **Bin** from the portrait. From the street, approach the front of the bin.
+Press **B** to visit the porch bin from a street view, or click **Bin** from the portrait. From the street, approach the front of the bin.
 
 1. Press **E** to listen. Hold **D** or **Right** until the clicks rise in pitch and the first lamp turns green. Release the key and press **E** to set the dial.
 2. Turn back with **A** or **Left**. Press **E** at the second green light. A miss gives a clunk and keeps the first setting. The dial slows as it approaches each click.
