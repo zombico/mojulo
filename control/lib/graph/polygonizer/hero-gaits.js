@@ -50,3 +50,24 @@ export const HERO_RUN = Object.freeze({ swingFoot: true });
  * it (the arms are each gait's own base). The woman keeps the run as minted.
  */
 export const HERO_RUN_POLE = Object.freeze({ male: Object.freeze({ stepWidth: 0.09, pelvisRot: 5, hipSway: 0.025, shoulderRot: 16 }) });
+
+// Standing character carried into a cycle. Keep each gait's foot solver,
+// contact timing and cast width. Running narrows the difference in bearing.
+export const POSTURE_GAITS = Object.freeze({
+  proud: Object.freeze({
+    walk: Object.freeze({ strideLength: .61, seconds: 1.16, pelvisRot: 6, shoulderRot: 8, armSwing: 19, elbowBase: 21, hipSway: .035, headTilt: -5, lean: -.13 }),
+    jog: Object.freeze({ strideLength: .54, seconds: .72, shoulderRot: 17, armSwing: 43, tilt: 7, lean: -.035 }),
+    sprint: Object.freeze({ strideLength: .75, shoulderRot: 18, armSwing: 58, tilt: 16, lean: .03 }),
+  }),
+  reserved: Object.freeze({
+    walk: Object.freeze({ strideLength: .425, seconds: 1.04, pelvisRot: 3, shoulderRot: 3, armSwing: 12, elbowBase: 14, elbowSwing: 8, hipSway: .032, headTilt: 9, lean: .15 }),
+    jog: Object.freeze({ strideLength: .445, seconds: .67, shoulderRot: 10, armSwing: 31, tilt: 12, lean: .16 }),
+    sprint: Object.freeze({ strideLength: .66, seconds: .53, shoulderRot: 13, armSwing: 49, tilt: 20, lean: .125 }),
+  }),
+});
+
+// Centre-to-centre planted foot lines, metres before stature scaling.
+export const ANIME_TRACKS = Object.freeze({
+  male: Object.freeze({ walk: .20, jog: .17, sprint: .15 }),
+  female: Object.freeze({ walk: .14, jog: .12, sprint: .11 }),
+});

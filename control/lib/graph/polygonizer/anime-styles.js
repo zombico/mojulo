@@ -18,7 +18,7 @@
  * The door stores the word beside a RESOLVED stamp (`animeStyleResolved`, as a look's `lookResolved`): a later re-tuning
  * of a cast here never moves a stored row until its word is set again. Pure data and resolvers; no dice.
  */
-import { resolveAnimeFace } from './anime-head.js';
+import { resolveAnimeFace, ANIME_HAIR_MOVES } from './anime-head.js';
 import { resolveAnimeSculpt } from './anime-sculpt.js';
 import { resolveTune } from './hero-form.js';
 
@@ -27,11 +27,11 @@ import { resolveTune } from './hero-form.js';
 const LEAN_LONG = Object.freeze({ head: 0.94, stature: 1.03, legs: 1.03, neck: 1.04, neckGirth: 0.82, shoulders: 0.96, depth: 0.92, waist: 0.93, upperArm: 0.88, forearm: 0.9, thigh: 0.88, calf: 0.9 });
 /** a grown martial hero's: a small head on a tall, heavy frame, the neck short and thick into the trapezius (thick, not a
  * column: at 1.25 it stood as wide as the jaw from the front) */
-const HEAVY_HERO = Object.freeze({ head: 0.88, stature: 1.05, neck: 0.92, neckGirth: 1.1, shoulders: 1.14, depth: 1.08, waist: 1.02, upperArm: 1.25, forearm: 1.18, thigh: 1.15, calf: 1.12 });
+const HEAVY_HERO = Object.freeze({ armLength: 0.91, head: 0.88, stature: 1.05, neck: 0.92, neckGirth: 1.1, shoulders: 1.14, depth: 1.08, waist: 1.02, upperArm: 1.25, forearm: 1.18, thigh: 1.15, calf: 1.12 });
 /** a schoolkid's: a big head on a short, slight frame, the neck thin */
 const SCHOOL_KID = Object.freeze({ head: 1.1, stature: 0.88, legs: 0.95, torso: 0.96, neck: 0.94, neckGirth: 0.78, shoulders: 0.9, depth: 0.88, waist: 0.92, upperArm: 0.84, forearm: 0.86, thigh: 0.85, calf: 0.87 });
 
-export const ANIME_STYLES = Object.freeze({
+const CLASSIC_STYLES = Object.freeze({
   // SHONEN HIGH, high-school-sized and action-themed (first cast after Bleach and JJK): teen to early-20s leads, lean
   // and long faces; cool, aura, hype. The face longer
   // and narrower, the cheeks flat, the chin a narrow V set forward; the eyes smaller in the face, a hard upper lid
@@ -138,6 +138,27 @@ export const ANIME_STYLES = Object.freeze({
     }),
   }),
 });
+// Keep the Shonen High body, head registration and joint fit. Each face layer below
+// replaces its counterpart before the usual male -> female composition.
+const action = CLASSIC_STYLES['shonen-high'];
+export const ANIME_STYLES = Object.freeze({
+  ...CLASSIC_STYLES,
+  'modern-anime': Object.freeze({
+    note: 'expressive action leads with curved cheeks, tapered lashes and luminous painted eyes',
+    male: Object.freeze({
+      ...action.male,
+      face: Object.freeze({ ...action.male.face, width: 0.98, lower: 1.04, jaw: 1.04, cheekVolume: 0.96, chin: 0.8, eyeWidth: 1.06, eyeHeight: 1.06, iris: 1, tilt: 0.025 }),
+      sculpt: Object.freeze({ ...action.male.sculpt, finish: 'modern-soft', fissureShape: 'hooded-taper', lidFlat: 0.55, lidWeight: 1.07, lidAngle: 13, lidFlick: 14, browThick: 0.84, browAngle: -6, browGap: 1.18, pupil: 1.02, catchlight: 1.24, irisOval: 0.93, fissureHeight: 1.03 }),
+      bands: Object.freeze({ ...action.male.bands, eyeWidth: [0.18, 0.23] }),
+    }),
+    female: Object.freeze({
+      ...action.female,
+      face: Object.freeze({ ...action.female.face, lower: 0.88, chin: 0.73, jaw: 0.96, eyeHeight: 1.12, eyeWidth: 1.06, iris: 1.04, tilt: 0.025 }),
+      sculpt: Object.freeze({ ...action.female.sculpt, fissureShape: 'leaf-taper', lidFlat: 0.55, earLevel: 0.009, lidWeight: 1.12, lidTail: 1.16, lidAngle: 9, lidFlick: 15, browThick: 0.74, browGap: 1.5, irisOval: 0.94, pupil: 1.12, catchlight: 1.17, jawHollow: 0.004 }),
+      bands: Object.freeze({ ...action.female.bands, mouthWidth: [0.17, 0.27], eyeWidth: [0.2, 0.26], fissure: [0.4, 0.56] }),
+    }),
+  }),
+});
 export const ANIME_STYLE_NAMES = Object.freeze(Object.keys(ANIME_STYLES));
 /** the cast a minted adult on the formed head wears when it names none (motion-stamp.js withDefaultForm) */
 export const ANIME_STYLE_DEFAULT = 'shonen-high';
@@ -151,12 +172,104 @@ export function validateAnimeStyle(spec, label = 'animeStyle') {
 export function resolveAnimeStyle(word) {
   const S = ANIME_STYLES[word]; if (!S) throw new Error(validateAnimeStyle(word)[0]);
   // (an entry that wears another's head, `head`: that entry's face and sculpt under its own, and its bands under its own)
+  const cel = word === 'z-fighter' || word === 'shonen-high';
   const pole = (P) => {
     const H = P.head ? S[P.head] : null;
     const { from: _f, ...face } = resolveAnimeFace([H?.face, P.face].filter(Boolean)); const { from: _t, ...tune } = resolveTune([P.tune]);
-    return { ...(P.head ? { head: P.head } : {}), ...(P.smooth ? { smooth: P.smooth } : {}), ...(P.chest ? { chest: structuredClone(P.chest) } : {}), ...(P.coreBands ? { coreBands: structuredClone(P.coreBands) } : {}), face, sculpt: resolveAnimeSculpt([H?.sculpt, P.sculpt].filter(Boolean)), tune, bands: structuredClone({ ...(H?.bands ?? {}), ...P.bands }) };
+    return { ...(P.head ? { head: P.head } : {}), ...(P.smooth ? { smooth: P.smooth } : {}), ...(P.chest ? { chest: structuredClone(P.chest) } : {}), ...(P.coreBands ? { coreBands: structuredClone(P.coreBands) } : {}), face, sculpt: resolveAnimeSculpt([cel && { finish: 'cel-taper' }, H?.sculpt, P.sculpt].filter(Boolean)), tune, bands: structuredClone({ ...(H?.bands ?? {}), ...P.bands }) };
   };
-  return { word, male: pole(S.male), female: pole(S.female) };
+  // Named physiques keep their build. Borrow only part of the style's
+  // limb proportions, and let the jaw follow the neck around its home size.
+  // Store the weights here so old casts retain their original silhouettes.
+  const bodyFit = {
+    'z-fighter': { length: 0.78, bulk: 0.34, shoulders: 0.22, reach: HEAVY_HERO.armLength, head: 1, jaw: 0.48 },
+    'shonen-high': { length: 0.85, bulk: 0.41, shoulders: 0.48, reach: 0.91, head: 0.97, jaw: 0.32 },
+    'modern-anime': { length: 0.35, bulk: 0.21, shoulders: 0.28, reach: 0.9, head: 1.12, jaw: 0.38 },
+  }[word];
+  // Keep the mapping on the stored style so earlier drawings retain their nose.
+  const noses = cel || word === 'modern-anime' ? { heroine: 'button', lead: 'wedge', rival: 'blade', stoic: 'roman' } : null;
+  const brows = word === 'modern-anime' && {
+    heroine: { browShape: 'taper', browArch: 0.012, browAngle: -9 },
+    lead: { browAngle: 3, browArch: -0.005 },
+    rival: { browShape: 'taper', browArch: 0.005, browAngle: 4 },
+    stoic: { browAngle: -14, browArch: -0.009, browLength: 1.04 },
+  };
+  // Store cut-specific guides alongside the facial profiles. Lock edits
+  // are relative to the fitted cap, so the same cut follows head size.
+  const cuts = bodyFit && {
+    heroine: { family: 'long', layer: { hairline: { fit: 1, front: 0.58, split: 0.83 }, veil: 0.4, fineLocks: 'sparse', lift: { fringe: 0.025 }, backNotch: 0.88, ridge: 0.65, flute: 0.28, clump: 1.06, taper: 0.88, part: -0.14,
+      locks: { 'fringe-3': { tx: 0.10, ty: 0.07, tz: 0.10 }, 'fringe-5': { tx: -0.07, ty: -0.205, tz: 0.10 },
+        'left-temple-1': { tx: 0.08, tz: -0.13 }, 'right-temple-1': { tx: -0.09, tz: -0.13 } } } },
+    lead: { family: 'short', layer: { hairline: { fit: 1, front: 0.60, split: 0.76 }, veil: 0.45, fineLocks: 'sparse', lift: { fringe: 0.024 }, crownAccents: 'grow', part: 0.12, sweep: -0.22, clump: 1.09, fringe: 1.06,
+      locks: { 'fringe-3': { tx: -0.10, ty: word === 'shonen-high' ? -0.195 : -0.09, tz: 0.13 }, 'fringe-5': { tx: -0.11, tz: 0.12 } } } },
+    rival: { family: 'bob', layer: { hairline: { fit: 1, front: 0.61, split: 0.85 }, veil: 0.72, fineLocks: 'sparse', lift: { fringe: 0.023 }, backNotch: 0.92, part: 0.18, sweep: -0.28, ridge: 0.31, flute: 0.21, fringeGroups: [[1, 2], [2, 3, 4], [5, 6, 7]], length: 1.06, clump: 1.10,
+      locks: { 'fringe-3': { cx: 0.18, cz: 0.04, tx: -0.05, ty: 0.075, tz: 0.04 }, 'fringe-5': { cx: 0.075, tx: 0.08, ty: 0.03, tz: 0.08 },
+        'left-temple-1': { tx: 0.19, tz: -0.18 }, 'right-temple-1': { tx: -0.10, tz: -0.12 } } } },
+    stoic: { family: 'short', layer: { hairline: { fit: 1, front: 0.68, split: 1 }, fineLocks: 'sparse', lift: { fringe: 0.022 }, part: -0.10, sweep: 0.14, clump: 1.10, taper: 0.89, fringe: 0.88,
+      locks: { 'fringe-3': { tx: 0.07, tz: 0.12 }, 'fringe-5': { tx: -0.06, tz: 0.13 } } } },
+  };
+  // Leave a window for the ear between the sideburn and the back sweep.
+  if (cuts) for (const cut of [cuts.lead, cuts.stoic]) for (const side of ['left', 'right']) {
+    cut.layer.locks[side + '-temple-1'] = { cz: -0.22, tz: -0.33, ty: 0.09 };
+    cut.layer.locks[side + '-temple-2'] = { cz: 0.16, tz: 0.18, ty: 0.1 };
+  }
+  // The fitted cap and secondary locks are common to all three casts.
+  // Direct the lead's six primary locks with the existing guide offsets.
+  if (cuts && word !== 'modern-anime') {
+    const martial = word === 'z-fighter', lead = cuts.lead.layer;
+    Object.assign(lead, martial
+      ? { part: 0.04, sweep: -0.1, clump: 1.21, fringe: 0.92, ridge: 0.55 }
+      : { part: -0.25, sweep: 0.38, clump: 1.02, fringe: 1.13, ridge: 0.27 });
+    for (const side of [-1, 1]) for (let i = 0; i < 3; i++) {
+      lead.locks['crown-' + side + '-' + i] = martial
+        ? { tx: side * (0.035 - 0.06 * i), ty: 0.06 + 0.095 * i, cy: 0.045 }
+        : { tx: 0.045, ty: -0.075 + 0.04 * side, tz: 0.065, cx: 0.035 };
+    }
+  }
+  // Direct the existing guides. The long cut reads by the hem, the bob
+  // by its jaw line, and the crop by the height of its exposed brow.
+  if (cuts) {
+    const long = cuts.heroine.layer, bob = cuts.rival.layer, crop = cuts.stoic.layer;
+    if (word === 'shonen-high') {
+      Object.assign(long, { length: 0.91, part: -0.22, sweep: 0.19, backNotch: 0.98 });
+      Object.assign(bob, { length: 0.84, backNotch: 0.99, clump: 1.16 });
+      bob.locks['right-temple-1'].ty = 0.14;
+      Object.assign(crop, { part: -0.22, sweep: 0.29, fringe: 0.78 });
+      // Break the high side of the short cut into two staggered points.
+      Object.assign(cuts.lead.layer.locks['crown-1-1'], { tx: 0.25, ty: 0.04, cy: 0.12 });
+      Object.assign(cuts.lead.layer.locks['crown-1-2'], { tx: 0.19, ty: 0.15, cy: 0.24 });
+    } else if (word === 'modern-anime') {
+      Object.assign(long, { length: 1.09, backNotch: 0.91, clump: 1.12 });
+      long.locks['left-temple-1'].ty = 0.29;
+      long.locks['right-temple-1'].ty = 0.16;
+      bob.locks['left-temple-1'].ty = -0.19;
+      bob.locks['right-temple-1'].ty = 0.10;
+      Object.assign(crop, { fringe: 1.00, sweep: 0.05 });
+      cuts.lead.layer.locks['crown--1-1'] = { tx: -0.10, ty: 0.02, cy: 0.19 };
+    } else {
+      Object.assign(long, { sweep: -0.11, clump: 1.16, backNotch: 0.87 });
+      Object.assign(bob, { length: 0.98, backNotch: 0.89 });
+      Object.assign(crop, { fringe: 0.72, clump: 1.2, lift: { fringe: 0.022, crown: 0.16 } });
+    }
+  }
+  // One complete action cut. Keep the fitted short cut available for shapes:false.
+  if (word === 'z-fighter') {
+    cuts.lead.action = structuredClone(ANIME_HAIR_MOVES.broku.hair);
+    cuts.lead.action.shapes.scale = 0.85;
+    // Keep a short opposing point and remove three rear fillers.
+    cuts.lead.action.shapes.carrots = cuts.lead.action.shapes.carrots.filter(
+      spike => ![320, 130, 230, 150].includes(spike.at[0]));
+    // Keep the lateral spike within the portrait and the nape above the chin.
+    for (const spike of cuts.lead.action.shapes.carrots) {
+      if (spike.at[0] === 40) spike.length = 0.67;
+      if (spike.dir[0] === -1) Object.assign(spike, { length: 1.03, dir: [-1, 0.32, 0.4] });
+      if (spike.dir[1] === -1) spike.length = 0.32;
+    }
+  }
+  // The same adult styles that fit a physique share the body and cloth
+  // finish. Proportions and drawing stay with the style. A stored style
+  // without the contour stamp continues to use its original construction.
+  return { word, ...(bodyFit ? { bodyFit, cuts, bodyContour: 4 } : {}), male: pole(S.male), female: pole(S.female), ...(noses ? { noses, ...(brows ? { brows, gaze: true } : {}), mouths: { heroine: 'petal', lead: 'confident', rival: 'knowing', stoic: 'firm' } } : {}) };
 }
 /** a hero's style layer for its design base (`pole`): { face, sculpt, tune, bands, word } from its stamp, or null */
 export const animeStyleOf = (hero, pole) => (hero?.animeStyle && hero.animeStyleResolved?.[pole] ? { word: hero.animeStyleResolved.word, ...hero.animeStyleResolved[pole] } : null);

@@ -1,0 +1,62 @@
+import { describe, expect, it } from 'vitest';
+import { heroRecord, expandLayeredManifest } from '../../mcp/tools/layered.js';
+import { expandOutfit } from '../outfit/expand.js';
+import { compileLayered, auditLayered } from './station-loft.js';
+import { poseLayered } from './hero-gesture.js';
+
+const have = new Set(['torso', 'bust', 'pectoral', 'upperArm', 'pelvis', 'thigh', 'shank', 'neck']);
+const build = (fit, laws) => ({ type: 'outfit', style: 'casual', laws, language: {
+  top: { family: 'knit', fit, hem: 'hip', sleeve: 'short' },
+  bottom: { family: 'woven', leg: 'long', fit: 'fitted' }, tuck: false,
+} });
+
+// Project each chest vertex onto the actual shirt triangles from the front.
+// A matching paint group would hide an intersection in a colour comparison.
+function exposed(mesh) {
+  const shirt = [], chest = new Set();
+  for (const face of mesh.faces) {
+    const name = mesh.provenance[face[0]].part;
+    if (name === 'top_torso') shirt.push(face.map(i => mesh.vertices[i]));
+    if (/^bust[RL]$/.test(name)) for (const i of face) chest.add(i);
+  }
+  expect(chest.size).toBeGreaterThan(0);
+  return [...chest].filter(i => {
+    const [x, y, z] = mesh.vertices[i];
+    return !shirt.some(([a, b, c]) => {
+      const dx = x-a[0], dz = z-a[2], bx = b[0]-a[0], bz = b[2]-a[2], cx = c[0]-a[0], cz = c[2]-a[2];
+      const det = bx*cz - bz*cx;
+      if (Math.abs(det) < 1e-12) return false;
+      const u = (dx*cz - dz*cx)/det, v = (dz*bx - dx*bz)/det;
+      return u >= -1e-6 && v >= -1e-6 && u+v <= 1.000001 && (1-u-v)*a[1] + u*b[1] + v*c[1] > y;
+    });
+  }).length;
+}
+
+describe('modern anime shirt', () => {
+  it('keeps stored and other builds on their authored fit', () => {
+    const pieces = (fit, laws, shirtSurface = true) => expandOutfit(build(fit, laws), { have, drawn: 'anime', shirtSurface }).garments;
+    expect(pieces('skin', 4)).toEqual(pieces('skin', 5, false));
+    expect(pieces('eased', 5)).toEqual(pieces('eased', 4));
+    expect(pieces('skin', 5).find(p => p.id === 'top')).toMatchObject({ bridgeChest: true, over: ['pectoral','bust'] });
+  });
+
+  it('covers a male waist under the belt and keeps the sleeve on the upper arm', () => {
+    const hero = heroRecord({ cast: 'male', head: 'anime', animeStyle: 'modern-anime', hair: 'none',
+      outfit: { type: 'outfit', style: 'casual' } });
+    const { recipe, plan } = expandLayeredManifest({ kind: 'layered', hero });
+    expect(plan.adorn.find(a => a.id === 'belt').onTop).toBe(true);
+    const { top_torso: shirt, topTail_pelvis: tail, topSleeve_upperArmR: sleeve, upperArmR: arm } = recipe.parts;
+    expect(tail.stations.at(-1).points.front[2]).toBeGreaterThan(shirt.stations[0].points.front[2]);
+    expect(sleeve.bind.blend.st0).toEqual(arm.bind.blend.st0);
+  }, 120000);
+
+  for (const fit of ['skin', 'fitted']) it('covers the chest at rest and overhead with ' + fit, () => {
+    const hero = heroRecord({ cast: 'female', head: 'anime', animeStyle: 'modern-anime', animeBody: 'shonen-high', hair: 'none', outfit: build(fit, 5) });
+    const { recipe } = expandLayeredManifest({ kind: 'layered', hero });
+    const mesh = compileLayered(recipe);
+    expect(Object.entries(auditLayered(mesh)).filter(([,a]) => !a.pass).map(([k]) => k)).toEqual([]);
+    expect(recipe.parts.top_torso.bind.blend.st0).toEqual(recipe.parts.topTail_pelvis.bind.blend.st5);
+    expect(exposed(mesh)).toBe(0);
+    expect(exposed(poseLayered(mesh, recipe, { armR: { x: .5, y: .08, z: .86 }, armL: { x: -.5, y: .08, z: .86 } }).mesh)).toBe(0);
+  }, 120000);
+});

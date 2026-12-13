@@ -45,7 +45,10 @@
  * the ridge section, the crown accents off) worn under every family, and a CUT (a hair word — `swept-back` on the male,
  * `side-parted` on the female) worn when neither a look nor the operator names a family. Pure; no dice.
  */
+import { ARRANGEMENTS } from './anime-arrangements.js';
 import { validateSpine } from './hair-spine.js';
+import { ANIME_HATS } from '../headgear/anime-hats.js';
+import { animeEyewear } from '../headgear/anime-eyewear.js';
 import { earMesh } from './head-ear.js';
 import { compileLayered, pinFrame } from './station-loft.js';
 import { address } from './station-loft-detail.js';
@@ -59,6 +62,8 @@ import { buildAnime, drawingOf, animeFresh, animeFaceDefs, ANIME_FACE_DEFS, ANIM
 import { rasterDepth, viewCamera } from '../scene/depth-raster.js';
 import { GRAPHIC_BASE, resolveAnimeSculpt, validateAnimeSculpt, sculptBuild, sculptFeatures } from './anime-sculpt.js';
 import * as dmath from '../../util/dmath.js';
+import { resolveFaceMarks } from './anime-marks.js';
+import { warpHead, warpErrors } from './anime-form-warps.js';
 import { paintLayers, texOf, FACE_PAINT_SIZE, paintedBrow } from './face-paint.js';
 import { hairCoatFormErrors, resolveHairCoat, lockCoatFrame } from './hair-coat-words.js';
 import { drawingWordErrors } from './anime-drawings.js';
@@ -103,9 +108,72 @@ export const ANIME_HAIR = ratioControls({
   ranges: { ...rangesOf(ANIME_HAIR_DEFS), ahoge: [0, 1.5], strands: [0, 1] },
   offsets: ['sweep', 'part', 'ahoge', 'strands'],
 });
+// The close cuts share a clipped nape and clear the ear. Move the existing
+// tips so the short family keeps its lock names, wind and per-lock edits.
+function closeCut(front, fringe, trim, controls) {
+  const locks = {};
+  for (const side of ['left', 'right']) for (let j = 0; j < 3; j++)
+    locks[side + '-temple-' + j] = { ty: trim + j * 0.05, tz: j ? 0.13 : 0.02, cy: 0.17,
+      cx: side === 'left' ? 0.15 : -0.15, tx: side === 'left' ? 0.13 : -0.13 };
+  for (let i = 0; i < 11; i++) locks['back-' + (i + 1)] = {
+    ty: trim * 0.65 - 0.12 * (1 - Math.abs(i - 5) / 5), tz: -0.13, cz: -0.13, tx: (i - 5) * 0.03, cx: (i - 5) * 0.025,
+  };
+  return { style: 'short', length: 0.8, fringe, fineLocks: 'sparse', crownAccents: 'none',
+    lift: { crown: 0.065, temple: 0.034, fringe: 0.012, nape: 0.03 },
+    hairline: { front, fit: 1 },
+    ...controls, locks: { ...locks, ...controls.locks } };
+}
+
 /** HAIR TRAITS (hero-looks): controls and, where the word is a direction, clump LOCK edits (studio construction units).
  * Words disjoint from the family names. `messy` is authored, not dice: five clumps, fixed offsets. */
 export const ANIME_HAIR_MOVES = Object.freeze({
+  ...Object.fromEntries(Object.entries(ARRANGEMENTS).map(([arrangement, { note }]) => [arrangement, { note, hair: { arrangement } }])),
+  ribbon: { note: 'gather the back into a bowed side tail', hair: { fastener: 'ribbon' } },
+  clasp: { note: 'pin one temple back with paired slides', hair: { fastener: 'clasp' } },
+  'bandana-under': { note: 'tie the wrap beneath the falling fringe', hair: { fastener: 'bandana-under' } },
+  bandana: { note: 'lift the bangs under a tied forehead wrap', hair: { fastener: 'bandana' } },
+  hairband: { note: 'sweep both temples behind the ears under a fitted band', hair: { fastener: 'hairband' } },
+  'crew-cut': { note: 'a close cap and high cropped hairline with clear temples',
+    hair: closeCut(0.72, 0.75, 0.24, { thickness: 0.7, clump: 0.94, fringeNotch: 1,
+      locks: Object.fromEntries([0.09, 0.13, 0.29, 0.17, 0.26, 0.11, 0.09].map((ty, i) => ['fringe-' + (i + 1), { ty }])) }) },
+  'textured-crop': { note: 'short forward points with a broken edge and a small raised crown',
+    hair: closeCut(0.66, 0.81, 0.19, { crownAccents: 'grow', taper: 1.26, clump: 1.1,
+      locks: { 'fringe-3': { ty: 0.14 }, 'fringe-5': { ty: 0.10 }, 'crown--1-2': { ty: -0.045, cy: 0.035 } } }) },
+  'ivy-league': { note: 'a short side part combed diagonally across the forehead',
+    hair: closeCut(0.71, 0.89, 0.20, { part: -0.17, sweep: 0.29, hairline: { front: 0.71, fit: 1, split: 0.93 },
+      locks: { 'fringe-3': { ty: 0.19, tx: -0.08 }, 'fringe-4': { ty: 0.02, tx: 0.12 }, 'fringe-5': { ty: 0.05, tx: 0.11 } } }) },
+  'undercut': { note: 'cropped sides under a high asymmetric top and a single falling point',
+    hair: closeCut(0.75, 1.02, 0.25, { crownAccents: 'grow', part: 0.17, sweep: -0.26, hairline: { front: 0.75, fit: 1, split: 0.8 },
+      lift: { crown: 0.17, temple: 0.03, fringe: 0.018, nape: 0.03 },
+      locks: { 'fringe-3': { ty: -0.045, tx: -0.08 }, 'fringe-5': { ty: 0.22 }, 'crown--1-1': { tx: -0.075, cy: 0.12, ty: 0.035 } } }) },
+  // Crown modifiers keep the underlying cut, including its fringe and ears.
+  // A fixed focal lock, supporting masses and shorter echoes define the outline.
+  'flare-crown': { note: 'a high diagonal crest of broad tapered spikes, with a lower counter-sweep', hair: { fineLocks: true, shapes: { replace: [], carrots: [
+    { at: [120, 80], dir: [0.27, 1, 0.66], length: 0.87, base: 0.48, sink: 0.33, curve: 0.14 },
+    { at: [234, 69], dir: [-0.76, 0.51, 0.62], length: 0.85, base: 0.43, sink: 0.31, curve: 0.12 },
+    { at: [95, 44], dir: [1, 0.42, 0.54], length: 0.59, base: 0.36, sink: 0.34, curve: 0.16 },
+    { at: [265, 42], dir: [-1, 0.12, 0.48], length: 0.57, base: 0.32, sink: 0.38 },
+    { at: [182, 41], dir: [0.24, 0.26, 1], length: 0.6, base: 0.38, sink: 0.35 },
+    { at: [48, 64], dir: [0.83, 0.6, -0.1], length: 0.74, base: 0.35, sink: 0.31 },
+  ] } } },
+  'razor-sweep': { note: 'a low asymmetric sweep of hooked pepper locks with a broken rear edge', hair: { fineLocks: true, shapes: { replace: [], peppers: [
+    { at: [322, 78], dir: [-1, 0.06, 0.15], length: 1.19, width: 0.29, bend: 0.41 },
+    { at: [290, 68], dir: [-1, -0.17, 0.3], length: 0.81, width: 0.26, bend: 0.34 },
+    { at: [245, 48], dir: [-0.97, -0.38, 0.41], length: 0.75, width: 0.205, bend: 0.24 },
+    { at: [273, 62], dir: [-1, -0.42, 0.58], length: 0.66, width: 0.23, bend: 0.21 },
+    { at: [228, 29], dir: [-0.74, -0.48, 0.65], length: 0.72, width: 0.15, bend: 0.18 },
+    { at: [165, 64], dir: [-0.52, -0.1, 1], length: 0.98, width: 0.23, bend: 0.21 },
+    { at: [104, 50], dir: [0.36, -0.35, 1], length: 0.75, width: 0.17, bend: 0.24 },
+  ] } } },
+  'comma-wave': { note: 'broad curved banana locks rolled to one side with a falling comma', hair: { fineLocks: true, shapes: { replace: [], bananas: [
+    { at: [315, 61], dir: [1, -0.43, -0.24], length: 1.53, width: 0.48, flat: 0.56, bend: 0.54 },
+    { at: [265, 73], dir: [1, -0.27, 0.12], length: 1.34, width: 0.37, flat: 0.61, bend: 0.46 },
+    { at: [16, 32], dir: [0.35, -1, -0.24], length: 0.84, width: 0.26, bend: 0.48 },
+    { at: [301, 39], dir: [-0.56, -0.77, 0.2], length: 0.74, width: 0.25, bend: 0.24 },
+  ] } } },
+  'ribbon-fall': { note: 'cupped peel ribbons fanning down behind the ears', hair: { fineLocks: true, shapes: { replace: [], layers: [
+    { shape: 'peel', az: [93, 267], el: [28, 45], rows: 1, count: 9, length: 1.18, width: 0.43, bend: 0.19, cup: 0.44, flat: 0.29, cap: 1, lift: 0.16, blunt: 0.09, vary: 0.12 },
+  ] } } },
   spiky: { note: 'thinner clumps drawn to sharper tips, a little more crown', hair: { taper: 1.25, thickness: 0.85, volume: 1.06 } },
   sleek: { note: 'a closer mass, softer tips, flatter narrower clumps', hair: { volume: 0.95, taper: 0.85, thickness: 0.8, clump: 0.95 } },
   messy: { note: 'fuller, wider clumps with a sweep and five tips pushed off the fall', hair: { volume: 1.08, clump: 1.06, sweep: 0.08,
@@ -127,6 +195,18 @@ export const ANIME_HAIR_MOVES = Object.freeze({
   'flipped-long': { note: 'long and parted at the middle, curtain bangs opening over the brow and framing the face to the cheek, the side and back ends kicked out and up',
     hair: { style: 'long', length: 1.25, fringeGroups: [[1, 2, 3], [5, 6, 7]], flip: { amount: 1, out: 0.6, rise: 0.45, hold: 0.9 },
       locks: { 'fringe-1': { tx: -0.18, ty: -0.5 }, 'fringe-2': { tx: -0.26, ty: -0.32 }, 'fringe-3': { tx: -0.3, ty: -0.05 }, 'fringe-4': { ty: 0.22 }, 'fringe-5': { tx: 0.3, ty: -0.05 }, 'fringe-6': { tx: 0.26, ty: -0.32 }, 'fringe-7': { tx: 0.18, ty: -0.5 } } } },
+  'bell-cut': { note: 'a round crown flowing into a single brow-length fringe, with a flared long hem',
+    hair: { style: 'long', hairline: { front: 0.445, fit: 1, blend: 1 }, lift: { crown: 0.15, fringe: 0.04, temple: 0.06, nape: 0.07 },
+      section: 'ridge', fringeGroups: [[1, 2, 3, 4, 5, 6, 7]], fringeNotch: 1, backNotch: 0.98,
+      ridge: 0.035, flute: 0.12, thickness: 0.82, taper: 0.76, length: 1.08,
+      sweepSides: { amount: 0.31, from: 1, tipY: -1.35, tipZ: 0.88, controlY: 0.18 },
+      flip: { amount: 0.68, out: 0.43, rise: 0.1, hold: 0.61 },
+      locks: {
+        'fringe-1': { ty: 0.08, tx: -0.05 }, 'fringe-3': { ty: 0.163 },
+        'fringe-5': { ty: 0.116 }, 'fringe-6': { ty: -0.018 }, 'fringe-7': { ty: 0.095, tx: 0.05 },
+        'left-temple-0': { tx: 0.13, tz: 0.44, cx: 0.15, cz: -0.17, cy: 0.29 }, 'right-temple-0': { tx: -0.13, tz: 0.44, cx: -0.15, cz: -0.17, cy: 0.29 },
+        'left-temple-1': { cx: 0.09, cz: 0.21 }, 'right-temple-1': { cx: -0.09, cz: 0.21 },
+      } } },
   'blunt-bob': { note: 'a bob under a blunt, level fringe split off centre, the right side at the jaw and the left side falling long past it',
     hair: { style: 'bob', fringeGroups: [[1, 2, 3, 4], [5, 6, 7]], fringeNotch: 1,
       locks: { 'fringe-2': { ty: -0.05 }, 'fringe-3': { ty: 0.13 }, 'fringe-4': { ty: -0.03 }, 'fringe-5': { ty: 0.08 }, 'fringe-6': { ty: -0.07 }, 'fringe-7': { ty: 0.02 },
@@ -399,7 +479,7 @@ export const ANIME_HAIR_MOVES = Object.freeze({
  * shape, its hard limits (a value past them refuses) and, for the numbers, the comfortable range the advice reads. */
 /** the largest lock edit (construction units, either way) the door takes: the sweep fields' own bound */
 export const LOCK_EDIT_MAX = 3;
-export const ANIME_HAIR_FORM_WORDS = Object.freeze(['lift', 'section', 'ridge', 'flute', 'crownAccents', 'sweepBack', 'hairline', 'sweepSides', 'fringeGroups', 'backNotch', 'fringeNotch', 'flip', 'spikes', 'sideTail', 'shapes', 'sideburns', 'moustache', 'veil', 'spine']);
+export const ANIME_HAIR_FORM_WORDS = Object.freeze(['lift', 'section', 'ridge', 'flute', 'fineLocks', 'arrangement', 'fastener', 'crownAccents', 'sweepBack', 'hairline', 'sweepSides', 'fringeGroups', 'backNotch', 'fringeNotch', 'flip', 'spikes', 'sideTail', 'shapes', 'sideburns', 'moustache', 'veil', 'spine']);
 const LIFT_KEYS = Object.freeze(['crown', 'temple', 'fringe', 'nape']);
 const SWEEP_BACK_KEYS = Object.freeze(['amount', 'keep', 'rise', 'riseFall', 'controlX', 'controlZ', 'spread', 'tipY', 'tipZ', 'stagger', 'rootY', 'rootZ']);
 const SWEEP_SIDES_KEYS = Object.freeze(['amount', 'from', 'controlY', 'tipX', 'tipY', 'tipZ']);
@@ -440,6 +520,9 @@ function hairFormErrors(entry, at) {
     const v = entry[k]; if (v === undefined || v === null || v === false) continue;
     if (k === 'lift') { if (!fields(k, v, LIFT_KEYS, (f, x) => num(`lift.${f}`, x, 0, 0.5))) errs.push(`${at}.lift: { ${LIFT_KEYS.join(', ')} } (construction units off the skull, the head ≈ 2.2 tall), or false`); }
     else if (k === 'section') { if (!HAIR_SECTIONS.includes(v)) errs.push(`${at}.section: ${HAIR_SECTIONS.join(' | ')}`); }
+    else if (k === 'arrangement') { if (typeof v !== 'string' || !Object.hasOwn(ARRANGEMENTS, v)) errs.push(`${at}.arrangement: ${Object.keys(ARRANGEMENTS).join(', ')} or false`); }
+    else if (k === 'fastener') { if (!['ribbon', 'clasp', 'hairband', 'bandana', 'bandana-under'].includes(v)) errs.push(`${at}.fastener: ribbon, clasp, hairband, bandana, bandana-under or false`); }
+    else if (k === 'fineLocks') { if (v !== true && v !== 'sparse') errs.push(`${at}.fineLocks: true, false or sparse`); }
     else if (k === 'ridge') num(k, v, 0, 2);
     else if (k === 'flute') num(k, v, 0, 1);
     else if (k === 'veil') num(k, v, 0, 1);
@@ -455,7 +538,7 @@ function hairFormErrors(entry, at) {
       })) errs.push(`${at}.${k}: an amount in [0, 1], { ${(k === 'sweepBack' ? SWEEP_BACK_KEYS : SWEEP_SIDES_KEYS).join(', ')} }, or false`);
       else if (!('amount' in v)) errs.push(`${at}.${k}: needs its amount (0 … 1)`);
     }
-    else if (k === 'hairline') { if (!fields(k, v, ['front'], (f, x) => num('hairline.front', x, 0.3, 1))) errs.push(`${at}.hairline: { front } (the front hairline's height, the studio's 0.53), or false`); else if (!('front' in v)) errs.push(`${at}.hairline: needs its front`); }
+    else if (k === 'hairline') { if (!fields(k, v, ['front', 'split', 'fit', 'blend'], (f, x) => num('hairline.' + f, x, f === 'front' ? 0.3 : 0, 1))) errs.push(`${at}.hairline: { front?, split?, fit?, blend? } (height 0.3–1, split, fit and blend 0–1), or false`); else if (!('front' in v || 'split' in v || 'fit' in v || 'blend' in v)) errs.push(`${at}.hairline: needs front, split, fit or blend`); }
     else if (k === 'fringeGroups') {
       const ok = Array.isArray(v) && v.length >= 1 && v.length <= 7 && v.every((g) => Array.isArray(g) && g.length >= 2 && g.every((n, i) => Number.isInteger(n) && n >= 1 && n <= 7 && (i === 0 || n === g[i - 1] + 1)));
       if (!ok) errs.push(`${at}.fringeGroups: a list of bang sections, each two or more neighbouring fringe clumps in order (e.g. [[1, 2, 3, 4, 5], [5, 6, 7]]), or false`);
@@ -544,12 +627,15 @@ export function animeHairForm(H) {
   const out = {};
   if (on('lift')) { const L = H.lift; out.lift = { crown: L.crown ?? 0, temple: L.temple ?? 0, front: L.fringe ?? 0, back: L.nape ?? 0 }; }
   if (on('section')) out.section = H.section;
+  if (on('arrangement')) out.arrangement = H.arrangement;
+  if (on('fastener')) out.fastener = H.fastener;
+  if (on('fineLocks')) out.fineLocks = H.fineLocks;
   if (on('ridge')) out.ridge = H.ridge;
   if (on('flute')) out.flute = H.flute;
   if (on('crownAccents') && H.crownAccents !== 'grow') out.crown = H.crownAccents;
   for (const k of ['sweepBack', 'sweepSides', 'flip', 'spikes', 'sideTail']) if (on(k)) { const v = finite(H[k]) ? { amount: H[k] } : H[k]; if (v.amount) out[k] = v; }
   if (out.lift) out.dome = true;
-  if (on('hairline')) out.hairline = { front: H.hairline.front };
+  if (on('hairline')) out.hairline = { front: H.hairline.front ?? 0.53, ...(H.hairline.blend ? { blend: H.hairline.blend } : {}), ...(H.hairline.fit ? { fit: H.hairline.fit } : {}), ...(H.hairline.split ? { split: H.hairline.split } : {}) };
   if (on('fringeGroups')) out.fringeGroups = H.fringeGroups;
   if (on('backNotch')) out.backNotch = H.backNotch;
   if (on('fringeNotch')) out.fringeNotch = H.fringeNotch;
@@ -719,7 +805,7 @@ const trisOf = (flat, start = 0, end = flat.length) => { const out = []; for (le
 /** weld coincident corners (within TOL) and drop triangles that collapse; `labels` ride per triangle. The grid is keyed by
  * integers, one Map per axis (no key string built per probe); the 27 cells are visited in the same order and each keeps
  * its insertion order, so the first match (and the welded mesh) is the same as a string-keyed grid's. */
-function weld(tris, labels) {
+function weld(tris, labels, crest) {
   const points = [], grid = new Map(), faces = [], groups = [];
   const cell = (v) => v.map((x) => Math.round(x / TOL / 10));
   const cellList = (c0, c1, c2, make) => {
@@ -736,6 +822,16 @@ function weld(tris, labels) {
     cellList(c[0], c[1], c[2], true).push(points.length); points.push(p); return points.length - 1;
   };
   tris.forEach((t, n) => { const f = t.map(idOf); if (f[0] !== f[1] && f[1] !== f[2] && f[0] !== f[2]) { faces.push(f); groups.push(labels?.[n]); } });
+  // Resolve the two ends of each highlight segment with the same
+  // weld as the geometry, before face orientation can swap corners.
+  if (crest?.length) {
+    const hairCrest = {};
+    for (const [face, a, b] of crest) {
+      hairCrest['v' + idOf(tris[face][0])] = r6(a);
+      hairCrest['v' + idOf(tris[face][1])] = r6(b);
+    }
+    return { points, faces, groups, hairCrest };
+  }
   return { points, faces, groups };
 }
 /** Zip hairline cracks: boundary corners within `tol` of another boundary corner (that is not its edge neighbour) merge at
@@ -916,7 +1012,7 @@ const LOCK_PART = (name) => {
   if (name === 'tail') return 'hairTail';
   m = name.match(/^moustache-([RL])$/); if (m) return `hairMoustache${m[1]}`;
   m = name.match(/^(pepper|banana|carrot|peel)-(\d+)$/); if (m) return `hair${m[1][0].toUpperCase()}${m[1].slice(1)}${m[2]}`;   // the shapes: pepper-0 → hairPepper0
-  if (/^form[A-Z]/.test(name)) return `hair${name[0].toUpperCase()}${name.slice(1)}`;   // a consolidated section: formBackC → hairFormBackC
+  if (/^(form[A-Z]|tailFall|tailSplit|coil|bun|knotTip)/.test(name)) return `hair${name[0].toUpperCase()}${name.slice(1)}`;   // a consolidated section: formBackC → hairFormBackC
   throw new Error(`anime head: unknown clump '${name}'`);
 };
 /** the part a studio clump becomes (`fringe-3` → `hairFringe3`, `left-temple-0` → `hairTempleL0`, `crown--1-2` → `hairCrownL2`) */
@@ -970,7 +1066,7 @@ function scaleParts(parts, scale) {
  * with it: its root at the ellipsoid's centre (on the head's surface), its height and depth the ellipsoid's. The
  * studio-exact face (`sculpt: false`) keeps the ellipsoid. */
 const EAR_INSET = 0.09;   // of the ear's height
-function animeEar(studio, register, pivot, pitch) {
+function animeEar(studio, register, pivot, pitch, refined) {
   // the studio's pitch about x in hero metres (studio y up → hero z, studio z back → hero −y): (y, z) turned by `a`
   const turn = (a) => { const c = dmath.cos(a), sn = dmath.sin(a); return (p) => { const y = p[1] - pivot[1], z = p[2] - pivot[2]; return [p[0], pivot[1] + c * y - sn * z, pivot[2] + sn * y + c * z]; }; };
   const flat = studio.points.map(turn(-pitch)), back = turn(pitch);
@@ -978,14 +1074,21 @@ function animeEar(studio, register, pivot, pitch) {
   const side = lo[0] + hi[0] > 0 ? 1 : -1, height = hi[2] - lo[2];
   // EAR_INSET: the graphic face's ear set a little closer in to the head than the studio's (its root sunk into the skull),
   // so it sits snug against the sideburn and the side of the face
-  const e = earMesh({ origin: [(lo[0] + hi[0]) / 2 - side * EAR_INSET * height, (lo[1] + hi[1]) / 2, (lo[2] + hi[2]) / 2], side, height, width: (hi[1] - lo[1]) / (height * 0.61), style: 'anime', sparse: register === 'lowpoly' });
+  const origin = [(lo[0] + hi[0]) / 2 - side * EAR_INSET * height, (lo[1] + hi[1]) / 2, (lo[2] + hi[2]) / 2];
+  // Seat the root ahead of the temple locks. Scale the shift with the ear,
+  // preserving the authored earLevel, earBack and the head's pitch.
+  if (refined) origin[1] += 0.26 * height;
+  const e = earMesh({ origin, side, height, width: (hi[1] - lo[1]) / (height * 0.61), style: refined ? 'cel' : 'anime', sparse: register === 'lowpoly',
+    ...(refined ? { inner: 'EarFold', angle: 0.39, lift: 0.17, tilt: 0.13 } : {}) });
   const ids = Object.keys(e.points), at = Object.fromEntries(ids.map((id, i) => [id, i]));
   return { points: ids.map((id) => back(e.points[id])), faces: e.faces.map((f) => f.map((id) => at[id])), groups: e.groups };
 }
-export function animeHead({ preset = 'female', face = {}, hair, expression = 'neutral', register = 'round', scale = 1, skin, hairColor, palette = {}, hairFit = true, sculpt, only = null, body = null, paint = false, nose = null, drawing = null, grade = null } = {}) {
+export function animeHead({ preset = 'female', face = {}, hair, hat, eyewear, faceMarks, eyeEffect, formWarps, hairLift, expression = 'neutral', register = 'round', scale = 1, skin, hairColor, palette = {}, hairFit = true, sculpt, only = null, body = null, paint = false, nose = null, drawing = null, grade = null } = {}) {
   if (!ANIME_PRESETS.includes(preset)) throw new Error(`anime head: unknown design base '${preset}' (have ${ANIME_PRESETS.join(', ')})`);
   if (!(Number.isFinite(scale) && scale > 0)) throw new Error('anime head: scale must be positive');
   const bald = hair === 'none';
+  const marks = resolveFaceMarks(faceMarks);
+  if ((marks.length || eyeEffect) && !paint) paint = true;
   for (const [spec, errs] of [[face, validateAnimeFace(face)], [bald ? null : hair, validateAnimeHair(bald ? null : hair)], [expression, validateAnimeExpression(expression)], [sculpt, validateAnimeSculpt(sculpt)], [drawing, drawingWordErrors(drawing)]]) if (errs.length) throw new Error(`anime head: ${errs.join('; ')}`);
   const F = resolveAnimeFace(face), H = resolveAnimeHair(bald ? null : hair ?? null), E = resolveAnimeExpression(expression);
   if (H.style === null) H.style = animeDefaultStyle(preset);
@@ -1002,7 +1105,7 @@ export function animeHead({ preset = 'female', face = {}, hair, expression = 'ne
   const HAIR_FORM = bald ? null : animeHairForm(H);
   // (the PLAY grade, figure-grades.js: the coarse sampling, the game lenses and the play hair, whatever the register)
   const PLAY = grade === 'play', COARSE = register === 'lowpoly' || PLAY;
-  const model = buildAnime(recipe, { coarse: COARSE, weld: true, fitHair: hairFit, forms: !(H.strands > 0), ...(SCULPT ? { sculpt: recipe.sculpt, ...(COARSE ? { budget: 'game' } : {}) } : {}), ...(PLAY ? { grade: 'play' } : {}), ...(HAIR_FORM ? { hairForm: HAIR_FORM } : {}), ...(body && HAIR_FORM ? { body: { registration: REG, rings: body } } : {}), sideburnPatch: true, ...(paint ? { paint: typeof paint === 'object' ? paint : {} } : {}), ...(nose ? { nose } : {}), ...(drawing ? { drawing } : {}) });
+  const model = buildAnime(recipe, { hat, faceMarks: marks, coarse: COARSE, weld: true, fitHair: hairFit, forms: !(H.strands > 0), ...(SCULPT ? { sculpt: recipe.sculpt, ...(COARSE ? { budget: 'game' } : {}) } : {}), ...(PLAY ? { grade: 'play' } : {}), ...(HAIR_FORM ? { hairForm: HAIR_FORM } : {}), ...(body && HAIR_FORM ? { body: { registration: REG, rings: body } } : {}), sideburnPatch: true, ...(paint ? { paint: typeof paint === 'object' ? paint : {} } : {}), ...(nose ? { nose } : {}), ...(drawing ? { drawing } : {}) });
 
   // registration: the studio's pitched head → hero metres, by the fitted heads' numbers for this pole
   const skinFlat = model.parts.skin, faceEnd = model.ears.start;
@@ -1010,9 +1113,10 @@ export function animeHead({ preset = 'female', face = {}, hair, expression = 'ne
   for (let i = 0; i < faceEnd; i += 3) { const y = skinFlat[i + 1], z = skinFlat[i + 2]; if (y < yLo) yLo = y; if (y > yHi) yHi = y; if (z < zLo) zLo = z; if (z > zHi) zHi = z; }
   // (under the nose dials the jaw lifts the underside: the head is registered by the studio's extent, before the dials)
   if (model.nose && Number.isFinite(model.nose.floorY)) yLo = model.nose.floorY;
+  zLo = model.registrationFront ?? zLo;
   const R = REG, S = R.height / (yHi - yLo), TZ = R.menton - S * yLo, TY = R.midY - S * (-zLo + -zHi) / 2;
   const toM = (p) => [p[0] * S, -p[2] * S + TY, p[1] * S + TZ];
-  const meshOf = (tris, labels) => { const m = weld(tris, labels); m.points = m.points.map(toM); return m; };
+  const meshOf = (tris, labels, crest) => { const m = weld(tris, labels, crest); m.points = m.points.map(toM); return m; };
 
   // the parts, each closed and outward, in hero metres (before the head's scale)
   const meshes = {}, H0 = [0, R.midY, R.menton + R.height * 0.55];   // a point inside the skull, for "outward" on open patches
@@ -1046,9 +1150,19 @@ export function animeHead({ preset = 'female', face = {}, hair, expression = 'ne
     });
     // the nose's wedge keeps its own normals by this much (its sides take the light and the shade: a nose at an angle)
     const noseKeep = model.nose ? Object.fromEntries(flat.map((p, v) => [`v${v}`, Math.round(model.nose.keep(p) * 100) / 100]).filter(([, w]) => w >= 0.05)) : null;
-    return { size: FACE_PAINT_SIZE, faces, uv, layers: paintLayers(model.parts, (p) => unpitch(p), { noseWidth: model.nose?.width }), ...(noseKeep ? { noseKeep } : {}) };
+    // A fully shut tapered eye is one curved lash. The 3D lens sits
+    // behind the lid, but projection would paint it through the slit.
+    const visible = (recipe.sculpt?.fissure?.innerDrop || recipe.sculpt?.cel) && E.blink >= 0.985
+      ? { ...model.parts, sclera: null, iris: null, pupil: null, catch: null, ink: null }
+      : model.parts;
+    const stamps = model.marks?.map(({ tris, ...style }) => {
+      const points = [];
+      for (let i = 0; i < tris.length; i += 2) points.push(...texOf([tris[i], tris[i+1]]).map(v => Math.round(v * 4096)));
+      return { ...style, tris: points };
+    });
+    return { size: FACE_PAINT_SIZE, faces, uv, ...(eyeEffect ? { eyeEffect } : {}), ...(stamps ? { marks: stamps } : {}), ...(recipe.sculpt?.cel ? { cel: true } : {}), layers: paintLayers(visible, (p) => unpitch(p), { eyeStyle: recipe.sculpt?.eyeStyle, mouthShape: recipe.sculpt?.mouthShape, noseWidth: model.nose?.width, noseProfile: model.nose ? undefined : recipe.sculpt?.nose?.profile, modern: recipe.sculpt?.modern || recipe.sculpt?.cel, soft: recipe.sculpt?.softContour || recipe.sculpt?.cel }), ...(noseKeep ? { noseKeep } : {}) };
   })() : null;
-  for (const ear of components(meshOf(trisOf(skinFlat, model.ears.start, model.ears.end), null))) { const m = outward(orientConsistently(ear)); m.groups = m.groups.map(() => 'Skin'); meshes[centroid(m)[0] > 0 ? 'earR' : 'earL'] = SCULPT ? animeEar(m, COARSE ? 'lowpoly' : register, toM(model.pivot), model.pitch) : m; }
+  for (const ear of components(meshOf(trisOf(skinFlat, model.ears.start, model.ears.end), null))) { const m = outward(orientConsistently(ear)); m.groups = m.groups.map(() => 'Skin'); meshes[centroid(m)[0] > 0 ? 'earR' : 'earL'] = SCULPT ? animeEar(m, COARSE ? 'lowpoly' : register, toM(model.pivot), model.pitch, recipe.sculpt.softContour || recipe.sculpt.taperChin) : m; }
   const lens = (part, group, depth) => {
     for (const c of components(meshOf(trisOf(model.parts[part]), null))) {
       const o = orientConsistently(c); o.groups = o.groups.map(() => group);
@@ -1089,12 +1203,44 @@ export function animeHead({ preset = 'female', face = {}, hair, expression = 'ne
     const cap = orientConsistently(meshOf(trisOf(model.parts.hair, model.cap.start, model.cap.end), null)); cap.groups = cap.groups.map(() => 'Hair');
     outward(cap, [0, 0, 1]); meshes.hairCap = solidify(cap, 0.03 * S);
     let capCentre = null;   // (the dome's centre, a coated lock's 'toward the head', taken once a lock asks for it)
-    for (const lk of model.locks) { if (!lk.count) continue; const m = outward(orientConsistently(meshOf(trisOf(model.parts.hair, lk.start, lk.start + lk.count), null))); m.groups = m.groups.map(() => 'Hair');
+    for (const lk of model.locks) {
+      if (!lk.count) continue;
+      const tris = trisOf(model.parts.hair, lk.start, lk.start + lk.count);
+      const m = outward(orientConsistently(meshOf(tris, null, lk.crest)));
+      m.groups = m.groups.map(() => 'Hair');
       // a COATED lock (hair-coat.js) keeps each point's place along and round its centre line, its length and its radius
       if (lk.coat && lk.line?.length > 1) { const Fr = lockCoatFrame(m.points, lk.line.map(toM), capCentre ??= centroid(cap)); m.coat = { spec: resolveHairCoat(lk.coat), ...Fr }; }
       meshes[LOCK_PART(lk.name)] = m; }
+    if (model.fasteners) {
+      palette = { ...(model.fasteners.bandanaWrap ? { Bandana: '#c73348' } : {}), Ribbon: '#cf345c', HairTrim: '#ffca62', HairBand: '#5088b9', ...palette };
+      for (const [name, m] of Object.entries(model.fasteners))
+        meshes[name] = outward(orientConsistently({ ...m, points: m.points.map(toM) }));
+    }
   }
 
+  // the painted face has no white, mouth or slab to measure: its features are where its slab twin's are (the same build
+  // with the slabs, bald and at scale 1), so its eye, mouth and brow landmarks and its feature measures are the twin's
+  const twin = paint && !only ? animeHead({ preset, face, hair: 'none', expression, register, sculpt, hairFit: false, ...(nose ? { nose } : {}) }) : null;
+  if (model.hat && !only) {
+    palette = { Hat: ANIME_HATS[hat].colour, HatTrim: ANIME_HATS[hat].trim, HatSeam: ANIME_HATS[hat].trim, HatBadge: '#ffce78', ...palette };
+    for (const [name, m] of Object.entries(model.hat))
+      meshes[name] = outward(orientConsistently({ ...m, points: m.points.map(toM) }));
+  }
+  if (eyewear && !only) {
+    // Frame anchors come from the unposed eyes, even during a blink.
+    const rest = twin && EXPRESSION_KEYS.every(k => !E[k]) ? twin
+      : animeHead({ preset, face, hair: 'none', register, sculpt, hairFit: false });
+    Object.assign(meshes, animeEyewear(eyewear, rest.landmarks, rest.measures));
+  }
+  if (!only && (formWarps || hairLift)) {
+    const errors = warpErrors(formWarps);
+    if (errors.length) throw new Error(errors.join('; '));
+    const eye = twin?.landmarks.eyeR ?? (meshes.irisR && centroid(meshes.irisR));
+    warpHead(meshes, { formWarps, hairLift, pivot: toM(model.pivot), pitch: model.pitch, eye });
+    for (const [name, mesh] of Object.entries(meshes))
+      if (/^(horn[LR]|chinSpike|browRidge[LR])$/.test(name)) outward(mesh);
+    if (formWarps?.horns || formWarps?.chinSpikes) palette = { Horn: '#f2d9a4', ...palette };
+  }
   // the core carrier: inside the skull (the face's box, shrunk well inside the cranium), bound to the head bone
   const fp = meshes.face.points, lo = [0, 1, 2].map((k) => Math.min(...fp.map((p) => p[k]))), hi = [0, 1, 2].map((k) => Math.max(...fp.map((p) => p[k])));
   const core = coreCarrier([0, (lo[1] + hi[1]) / 2 - 0.08 * (hi[1] - lo[1]), lo[2] + 0.62 * (hi[2] - lo[2])], [0.26 * (hi[0] - lo[0]), 0.22 * (hi[1] - lo[1]), 0.2 * (hi[2] - lo[2])]);
@@ -1108,6 +1254,9 @@ export function animeHead({ preset = 'female', face = {}, hair, expression = 'ne
     parts[name] = { layer: 2, closure: 'closed', pin, group,
       offsets: Object.fromEntries(m.points.map((p, i) => [`v${i}`, surfaceLocalOffset(frame, p).map(r6)])),
       faces: Object.fromEntries(m.faces.map((f, i) => [`f${i}`, f.map((v) => `v${v}`)])), ...(groups ? { groups } : {}), ...(SCULPT ? layerFlag(name) : {}), ...(name === 'face' && painted ? { paint: painted } : {}),
+      ...(name === 'face' && recipe.sculpt?.softContour ? { softContour: true } : {}),
+      ...(m.hairCrest ? { hairCrest: m.hairCrest } : {}),
+      ...(HAIR_FORM?.hairline?.blend && H.style !== 'hime' && !HAIR_FORM.sweepBack && name.startsWith('hairFormFringe') ? { hairBlend: HAIR_FORM.hairline.blend } : {}),
       ...(m.coat ? { coat: { spec: m.coat.spec, uv: Object.fromEntries(m.coat.uv.map((q, i) => [`v${i}`, [r6(q[0]), r6(q[1])]])), length: r6(m.coat.length), radius: r6(m.coat.radius), span: r6(m.coat.span) } } : {}) };
   }
   // `only`: just those parts, at the head's scale, and nothing measured (no coverage, no landmarks, no neutral twin) — the
@@ -1119,9 +1268,6 @@ export function animeHead({ preset = 'female', face = {}, hair, expression = 'ne
   const skinPts = meshes.face.points, crown = skinPts.reduce((b, p) => (p[2] > b[2] ? p : b)), menton = skinPts.reduce((b, p) => (p[2] < b[2] ? p : b));
   const noseTip = skinPts.filter((p) => Math.abs(p[0]) < 0.004).reduce((b, p) => (p[1] > b[1] ? p : b)), occiput = skinPts.reduce((b, p) => (p[1] < b[1] ? p : b));
   const groupPts = (g) => meshes.face.faces.flatMap((f, i) => (meshes.face.groups[i] === g ? f.map((v) => skinPts[v]) : []));
-  // the painted face has no white, mouth or slab to measure: its features are where its slab twin's are (the same build
-  // with the slabs, bald and at scale 1), so its eye, mouth and brow landmarks and its feature measures are the twin's
-  const twin = paint ? animeHead({ preset, face, hair: 'none', expression, register, sculpt, hairFit: false, ...(nose ? { nose } : {}) }) : null;
   const scleraR = paint ? [] : groupPts('Sclera').filter((p) => p[0] > 0), mouthPts = paint ? [] : groupPts('Mouth');
   const eyeR = twin ? twin.landmarks.eyeR : meshes.irisR ? centroid(meshes.irisR) : centroid({ points: scleraR }), eyeL = [-eyeR[0], eyeR[1], eyeR[2]];
   const eyeBox = paint ? null : bboxOf(scleraR), faceBox = bboxOf(skinPts);
