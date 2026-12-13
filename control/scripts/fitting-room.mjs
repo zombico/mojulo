@@ -1,5 +1,6 @@
 // node scripts/fitting-room.mjs [output.html] [casual,biker,...] [shonen-high,maki/toji,...] [--walk]
 // node scripts/fitting-room.mjs Builds.html --cast   (casual outfit, adult anime styles)
+// node scripts/fitting-room.mjs Stands.html --cast --posture
 // Offline review. Every build is compiled once, then sampled on the production rig.
 import { registerMojuloLoader } from './register-loader.mjs';
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -11,13 +12,15 @@ const { OUTFIT_LAWS_VERSION } = await import('@/lib/graph/outfit/principles.js')
 const load = name => import('@/lib/graph/polygonizer/' + name + '.js');
 const { compileLayered } = await load('station-loft');
 const { validateRig, bindLayered } = await load('station-loft-rig');
-const { poseLayered } = await load('hero-gesture');
+const { poseLayered, resolveGesture } = await load('hero-gesture');
+const { DEFAULT_CORE } = await load('hero-form');
 const { dressSilhouette } = await load('dress-silhouette');
 const { heroFieldPaint } = await load('hero-emblem');
 const { fieldPaintOf, fieldColours } = await load('field-paint');
 const { heroLocomotion, motionPlan, stampHeroMotion } = await load('hero-motion');
 const walkFrames = process.argv.includes('--walk') ? 24 : 0;
-const poses = {
+const posture = process.argv.includes('--posture');
+const poses = posture ? { Relaxed: 'relaxed', Proud: 'proud', Reserved: 'reserved', Rest: null } : {
   Idle: null,
   Stride: { support: 'both', stagger: -.74, crouch: .23, heelL: -32,
     armR: { x: .25, y: -.65, z: -.72 }, armL: { x: -.25, y: .65, z: -.72 }, hinge: 9 },
@@ -53,7 +56,8 @@ function capture(style, cast, animeBody, laws, animeStyle = 'modern-anime', buil
       }
     }
   });
-  const samples = Object.values(poses);
+  const samples = Object.values(poses).map(pose => typeof pose === 'string'
+    ? resolveGesture(pose, cast, { core: hero.core ?? DEFAULT_CORE }) : pose);
   if (walkFrames) {
     const gait = motionPlan(stampHeroMotion({ walk: true })).walk;
     const walk = heroLocomotion(gait.spec, R, { tilt: gait.tilt });
@@ -98,7 +102,7 @@ function capture(style, cast, animeBody, laws, animeStyle = 'modern-anime', buil
     joined: plan.garments?.some(p => p.joinSeat), n: mesh.vertices.length + extra.length, count: faces.length, base: mesh.faces.length,
     data: gzipSync(bytes, { level: 3 }).toString('base64') };
 }
-const [file = 'Fitting-Room.html', selection, builds] = process.argv.slice(2).filter(arg => arg !== '--walk' && arg !== '--cast');
+const [file = 'Fitting-Room.html', selection, builds] = process.argv.slice(2).filter(arg => arg !== '--walk' && arg !== '--cast' && arg !== '--posture');
 const cards = selection?.split(',') ?? Object.keys(SEEDED_OUTFITS);
 const models = [];
 if (castMode) {
@@ -108,11 +112,11 @@ if (castMode) {
     for (const build of ['default', 'lean', 'athletic', 'strong', 'powerhouse']) {
       if (build === native) continue;
       const pair = build === 'default' ? '' : female[build] + '/' + male[build];
-      const label = pair ? build + ' · ' + pair : native ? 'default · ' + native : 'default';
+      const label = pair ? build + ' · ' + (female[build] === male[build] ? female[build] : pair) : native ? 'default · ' + native : 'default';
       for (const cast of ['female', 'male']) {
         console.error(look, label, cast);
         models.push(capture('casual', cast, pair, OUTFIT_LAWS_VERSION, look, label));
-        if (look !== 'modern-anime') models.push(capture('casual', cast, pair, 9, look, label));
+        if (!posture && look !== 'modern-anime') models.push(capture('casual', cast, pair, 9, look, label));
       }
     }
   }
@@ -122,7 +126,7 @@ if (castMode) {
   const pairs = style => builds?.split(',') ?? (compare.includes(style) ? ['shonen-high', 'maki/toji'] : ['shonen-high']);
   for (const style of cards) for (const animeBody of pairs(style)) for (const cast of ['female','male']) {
     for (const laws of [OUTFIT_LAWS_VERSION, 8]) {
-      if (laws === 8 && !compare.includes(style)) continue;
+      if (laws === 8 && (posture || !compare.includes(style))) continue;
       console.error(style, animeBody, cast, laws);
       models.push(capture(style, cast, animeBody, laws));
     }

@@ -72,6 +72,20 @@ const RELAXED_BODY = { support: 'L', spine: { sideBend: ['left', 0.35], twist: [
  * bent 45° with the forearm carried forward, so one arm reads straight and one bent at game size */
 const relaxed = ([y, p, r], knee, yawL, yawR) => ({ ...RELAXED_BODY, hipR: { yaw: y, pitch: p, roll: r }, kneeR: knee, shL: { yaw: yawL, pitch: -8, roll: 0 }, elbowL: 12, shR: { yaw: yawR, pitch: 12, roll: 0 }, elbowR: 45 });
 
+// Both feet plant on either core. The rig measures stance against hip width
+// and stagger against leg length. Keep the same intent on any physique.
+const proud = {
+  support: 'both', stance: 1.86, stagger: -.12, crouch: .045,
+  spine: { arch: .24, twist: ['left', .18] }, head: { pitch: 6, yaw: -7 },
+  shL: { yaw: 2, pitch: -13 }, elbowL: 24, shR: { yaw: -2, pitch: -9 }, elbowR: 19,
+};
+const reserved = {
+  support: 'both', stance: 1.04, stagger: .08, crouch: .045, heelL: -6,
+  spine: { curl: .24, twist: ['right', .34], sideBend: ['right', .16] },
+  shoulders: 5, pelvis: -5, neck: { yaw: -9 }, head: { pitch: -13, yaw: -12 },
+  shL: { yaw: 0, pitch: 8 }, elbowL: 18, shR: { yaw: 0, pitch: -6 }, elbowR: 12,
+};
+
 /**
  * The preset stands, per cast body. Frame: +x is the figure's RIGHT, +y front, +z up; `shX` / `hipX` are the raw
  * swivels `{ yaw, pitch, roll }` in degrees, hinges in degrees. The free leg (the one `support` does not plant) is
@@ -116,6 +130,8 @@ export const GESTURE_PRESETS = deepFreeze({
     male: { support: 'L', crouch: 0.14, pelvis: -10, spine: { twist: ['right', 0.22], curl: 0.06 }, hinge: 8, head: { pitch: -6 },
       hipR: { yaw: -3, pitch: 12, roll: -2 }, kneeR: 40, shL: { yaw: -16, pitch: 6, roll: 6 }, elbowL: 38, shR: { yaw: 14, pitch: 16, roll: 0 }, elbowR: 58 },
   },
+  proud: { female: proud, male: proud },
+  reserved: { female: reserved, male: reserved },
 });
 export const GESTURE_WORDS = ['rest', ...Object.keys(GESTURE_PRESETS)];
 

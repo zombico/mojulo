@@ -73,7 +73,7 @@ describe('the gesture words', () => {
     expect(chin.head).toEqual({ yaw: 10, pitch: -12 }); expect(chin.elbowR).toBe(40); expect(chin.hipR).toEqual(GESTURE_PRESETS.relaxed.female.hipR);
     expect(Object.isFrozen(chin.spine)).toBe(false); chin.spine.curl = 1; expect(GESTURE_PRESETS.relaxed.female.spine.curl).toBeUndefined();
     expect(gestureWord('relaxed')).toBe('relaxed'); expect(gestureWord(['relaxed', { head: { pitch: -1 } }])).toBe('relaxed+data'); expect(gestureWord(undefined)).toBeNull();
-    expect(GESTURE_WORDS).toEqual(['rest', 'relaxed', 'hand-on-hip', 'guard', 'engage']);
+    expect(GESTURE_WORDS).toEqual(['rest', 'relaxed', 'hand-on-hip', 'guard', 'engage', 'proud', 'reserved']);
     // every relaxed entry is one stand: the same body words, only the free leg and the arms' swing differ per cast
     for (const cast of ['male', ...CAST_PRESET_NAMES]) expect(GESTURE_PRESETS.relaxed[cast], cast).toBeTruthy();
   });
@@ -148,7 +148,7 @@ describe('the presets on the anime hero', () => {
   it('relaxed: no hand or forearm point inside the torso or the thighs; the placed hands within a few millimetres', () => {
     for (const [cast, ctx] of Object.entries(casts)) {
       const at = (word) => gestureClearance(ctx.mesh, poseLayered(ctx.mesh, ctx.m.recipe, resolveGesture(word, cast, { core: 'structured' }), ctx).mesh.vertices);
-      expect(at('relaxed'), cast).toEqual({ pairs: {}, worstMm: 0 });
+      for (const word of ['relaxed', 'proud', 'reserved']) expect(at(word), cast + ' ' + word).toEqual({ pairs: {}, worstMm: 0 });
       for (const word of ['hand-on-hip', 'guard']) expect(at(word).worstMm, `${cast} ${word}`).toBeLessThan(5);
     }
     // the measure itself: a forearm swung into the thigh is caught and named (yaw 30: the female's thigh top sits forward
