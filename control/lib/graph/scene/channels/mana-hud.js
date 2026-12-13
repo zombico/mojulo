@@ -169,7 +169,9 @@ export function manaHudScript(hud, { game = false, mission = null, rows = null, 
   // (a level whose HUD is its own rows, `rows: 'events'`: lowered here, where the page emits them, game/hud-mana.js)
   // A field display keeps the current destination after the arrival toast fades.
   // The objective counter is authoritative across checkpoints, retries and scripted advances.
-  const goal = hud?.rows === 'events' && !hud.spec && readTheme(hud.theme).hud === 'field'
+  const look = hud?.rows === 'events' && !hud.spec ? readTheme(hud.theme) : null;
+  const field = look?.hud === 'field' ? look.tokens : null;
+  const goal = field
     && Array.isArray(mission?.mechanics) && mission.mechanics.find(m => m?.kind === 'objectives' && m.say === 'place' && Array.isArray(m.tasks) && m.tasks.length);
   const task = goal && { key: objectiveNames(goal.id ?? 'obj').task, steps: goal.tasks.map((t, i) => ({
     label: [mission.name, String(i + 1).padStart(2, '0') + ' / ' + String(goal.tasks.length).padStart(2, '0')].filter(Boolean).join('   ·   '),
@@ -212,7 +214,19 @@ export function manaHudScript(hud, { game = false, mission = null, rows = null, 
   const race = !!(hud.feed && hud.feed.kind === 'race');
   // (`shared`: the page carries the runtime and the theme's sheet once for its HUD and its screens, scene-three's
   // prelude: this host names it and adds only its own rules; alone on a page, it carries both itself, as it did)
-  const css = `${shared ? '' : `${manaCss()}\n${themeCss(hud.theme ?? 'greybox')}\n`}${radarCss ? `${radarCss}\n` : ''}#moj-mana-hud{position:absolute;inset:0;pointer-events:none;z-index:30}.moj-c-gauge,.moj-hud-col${hud.feed && hud.feed.hero ? ',.moj-c-hp,#__radar,#__wc,#__damageRing,div:has(>#__wepIcon)' : ''}{display:none!important}`
+  // The standalone chapter card and radio live outside the Mana root.
+  const fieldOverlays = field ? `
+    .moj-sc .frame,.moj-sc .chap{--sc-accent:${field.accent};--sc-line:${field.line};--sc-plate:${field.panel}ef;color:${field.ink}}
+    .moj-sc .frame .title,.moj-sc .chap .title{font-style:italic;font-weight:900;letter-spacing:-.04em}
+    .moj-sc .frame .sub,.moj-sc .chap .kick{color:${field.accent};letter-spacing:.13em}
+    .moj-call.on .box{background:${field.panel}f5;border:1px solid ${field.line};border-top:2px solid ${field.accent2};border-radius:0}
+    .moj-call.on .tag{color:${field.accent};letter-spacing:.18em}
+    .moj-call.on .keys{color:${field.accent2}}
+    .moj-call.on .tx{color:${field.ink}}
+    @media(max-width:520px){.moj-call.on .box{gap:9px;padding:10px}.moj-call.on .pt:not(.lit){display:none}}
+    @media(max-height:490px){.moj-call.on .box{max-height:80vh;overflow:auto}}
+  ` : '';
+  const css = `${fieldOverlays}${shared ? '' : `${manaCss()}\n${themeCss(hud.theme ?? 'greybox')}\n`}${radarCss ? `${radarCss}\n` : ''}#moj-mana-hud{position:absolute;inset:0;pointer-events:none;z-index:30}.moj-c-gauge,.moj-hud-col${hud.feed && hud.feed.hero ? ',.moj-c-hp,#__radar,#__wc,#__damageRing,div:has(>#__wepIcon)' : ''}{display:none!important}`
     // (money in a corner: the coin and a figure that leads, large, the way an open world shows the cash in hand)
     + '#moj-mana-hud .mana-place:is([data-at=top-right],[data-at=top-left])>.mana-region>.mana-counter:has(>[data-icon=coin]) .mana-num{font:800 38px/1 var(--mana-display);letter-spacing:-.5px}'
     + '#moj-mana-hud .mana-place>.mana-region>.mana-counter:has(>[data-icon=coin]){gap:10px;align-items:center}'
@@ -651,7 +665,7 @@ ${hud.feed && hud.feed.style ? `    // the style meter (worlds/controllable/styl
     const SM = window.__mojStyle && window.__mojStyle.now(); if (SM) { st.style.on = SM.points > 0 || SM.combo > 0; st.style.name = SM.name; st.style.combo = SM.combo; if (SM.tier !== sTier) { root.dataset.styleWay = SM.tier > sTier ? 'up' : 'down'; sTier = SM.tier; root.dataset.styleTop = SM.tier === SM.tiers.length - 1 ? 'yes' : 'no'; } root.style.setProperty('--moj-style-fill', String(SM.fill)); root.style.setProperty('--moj-style-heat', String(Math.min(1, SM.combo / 30))); }
 ` : ''}    const V = window.__mojBus && window.__mojBus.state && window.__mojBus.state.vars;
     ${hud.feed?.task ? `const step = V && F.task.steps[V[F.task.key]];
-    st.task = step && !window.__mojStage?.on && !window.__mojScenes?.view?.()?.on ? step : null;` : ''}
+    st.task = step && !window.__mojStage?.on && !window.__mojCalls?.showing?.() && !window.__mojScenes?.view?.()?.on ? step : null;` : ''}
     ${H ? 'if (me) pilot(W, me, V);' : ''}
     if (V && V.coins != null) st.coins.count = V.coins;
 ${ways ? '    way(V);\n' : ''}${hud.feed && hud.feed.immersive ? '    if (!bared) bare();\n' : ''}${EVF.length ? '    evHook();\n' : ''}    if (ROWS && V) rows(window.__mojBus.state, V);
