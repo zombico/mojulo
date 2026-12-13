@@ -464,3 +464,43 @@ describe('lower cheek redistribution and jaw support', () => {
     }
   }
 });
+
+describe('young lower cheek contour', () => {
+  for (const sex of ['male', 'female']) {
+    it('eases the ' + sex + ' lower fold without changing the upper cheek or skeletal points', () => {
+      const build = youthJowl => relationalHead({ sex, ears: false, relations: { youthJowl, maleJowl: sex === 'male' ? 2 : 0 } });
+      const before = build(0), after = build(1);
+      expect(after.points).toEqual(before.points);
+      for (const side of ['L', 'R']) {
+        const part = (head, name) => head.vajras.find(q => q.name === name + side);
+        expect(part(after, 'cheekUp')).toEqual(part(before, 'cheekUp'));
+        expect(part(after, 'fold').b.z).toBeGreaterThan(part(before, 'fold').b.z);
+        expect(part(after, 'fold').r[2]).toBeLessThan(part(before, 'fold').r[2]);
+        expect(part(after, 'cheekLo').c.y).toBeLessThan(part(before, 'cheekLo').c.y);
+      }
+    });
+  }
+});
+
+describe('female profile and rear cheek contour', () => {
+  it('moves the ear with its hinge and softens the rear cheek on both sides', () => {
+    const build = relations => relationalHead({ sex: 'female', ears: false, relations });
+    const original = build({}), shifted = build({ earAdvance: 0.011 });
+    const shaped = build({ earAdvance: 0.011, cheekBlend: 1 });
+    const v = shaped.relational.V;
+    expect(shaped.points).toEqual(original.points);
+    for (const [i, sign] of [[0, -1], [1, 1]]) {
+      const ear = shaped.earFields[i].tragion;
+      expect(ear).toEqual(shifted.earFields[i].tragion);
+      expect((ear.y - original.earFields[i].tragion.y) / v).toBeCloseTo(0.011, 5);
+      const delta = (drop, forward = 0.12) => {
+        const p = { x: sign * shaped.points.zyR.x, y: forward * v, z: shaped.points.eyeR.z - v * drop };
+        return shaped.field(p) - shifted.field(p);
+      };
+      expect(delta(0.065)).toBeGreaterThan(0);
+      expect(delta(0.17)).toBeLessThan(0);
+      expect(delta(0.31)).toBe(0);
+      expect(delta(0.17, 0.36)).toBe(0);
+    }
+  });
+});

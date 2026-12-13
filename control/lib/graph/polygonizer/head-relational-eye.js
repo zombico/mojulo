@@ -205,7 +205,7 @@ export function browBridge(P, pull = {}, { seat = false } = {}) {
  * at a surface point ('pupil' | 'iris' | 'sclera') or null, and `irisTone(p)` the iris's pattern there (a tone about 1);
  * `margins` are the lash lines (upper, lower) and the upper lid's crease as functions of t.
  */
-export function eyeRig(P, s, c, fissure, arc = browBridge(P).arcs[s], split = 0.6, { seat = false, wrap = false, relaxed = false, contours = false, detail = false, lidRoll = false, closed = null } = {}) {
+export function eyeRig(P, s, c, fissure, arc = browBridge(P).arcs[s], split = 0.6, { seat = false, wrap = false, foldContour = 0, relaxed = false, contours = false, detail = false, lidRoll = false, closed = null } = {}) {
   const en = P[`en${s}`], ex = P[`ex${s}`], e = P[`eye${s}`];
   const gc = { x: e.x, y: e.y - GLOBE.back, z: e.z };
   // THE GAZE: the axis the cornea, iris and pupil turn to (+yaw toward the figure's right, +pitch up)
@@ -257,7 +257,10 @@ export function eyeRig(P, s, c, fissure, arc = browBridge(P).arcs[s], split = 0.
   // the upper skin over the globe. Leave the open shape and gaze intact.
   const seal = wrap ? smooth01(1 - c.open) : 0;
   const upZ = (t) => {
-    const z = chordZ(t) + hu * margin(t, aU, c.upperShape);
+    // Lift the resting arch over the iris. Fade at both corners, on
+    // closure and on wide expressions. The cut, rim and lashes share upZ.
+    const arch = foldContour * rest * Math.min(1, c.open) * 0.0055;
+    const z = chordZ(t) + (hu + arch * 4 * t * (1 - t)) * margin(t, aU, c.upperShape);
     if (!seal) return z;
     const meet = loZ(t) - (RIM.upper[2] - RIM.lower[2]) * taper(t);
     return z + seal * (meet - z);

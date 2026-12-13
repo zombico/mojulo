@@ -732,8 +732,10 @@ export function coreVajras(P, rel = RELATIONS) {
     // Laws 67. Ease the fill at the outer canthus and the lower temple
     // attachment. Keep the forehead end, cheek attachment and eye rig fixed.
     const taper = R.outerOrbitTaper || 0;
+    // Ease the hollow at the lateral rim without moving the landmarks.
+    const fold = R.foldContour || 0;
     if (R.periorbital) {
-      const ex = P[`ex${s}`], sx = Math.sign(ex.x), k = R.periorbital * (1 - 0.24 * taper), rim = (dx, y, z) => ({ x: ex.x + sx * dx, y: ex.y + y, z: ex.z + z });
+      const ex = P[`ex${s}`], sx = Math.sign(ex.x), k = R.periorbital * (1 - (0.24 - 0.14 * fold) * taper), rim = (dx, y, z) => ({ x: ex.x + sx * dx, y: ex.y + y, z: ex.z + z });
       soft(`periorbital${s}`, rim(0.012, -0.03, 0.03), rim(0.01, -0.022 + 0.004 * k, -0.008), rim(-0.012, -0.012, -0.055), [0.016, 0.02 * k, 0.02]);
     }
     // THE TEMPLE FILL (realistic laws 23 on her, the `temple` relation: 0 or absent, none; its share scales the beads'
@@ -756,8 +758,8 @@ export function coreVajras(P, rel = RELATIONS) {
     if (R.tent) {
       const en = P[`en${s}`], sx = Math.sign(en.x), k = R.tent, T = MEDIAL_TENT, [ra, rc, rb] = T.r.map((r) => r * (0.5 + 0.5 * k));
       const bridge = { x: sx * T.bridge[0], y: P.n.y + T.bridge[1] - ra, z: P.n.z + T.bridge[2] };
-      const corner = { x: en.x - sx * T.corner[0], y: en.y + T.corner[1] * k - rc, z: en.z + T.corner[2] };
-      const lid = { x: en.x + sx * T.lid[0], y: en.y + T.lid[1] * k - rb, z: en.z + T.lid[2] };
+      const corner = { x: en.x - sx * (T.corner[0] - 0.005 * fold), y: en.y + (T.corner[1] + 0.003 * fold) * k - rc, z: en.z + T.corner[2] };
+      const lid = { x: en.x + sx * (T.lid[0] + 0.004 * fold), y: en.y + T.lid[1] * k - rb, z: en.z + T.lid[2] };
       soft(`tent${s}`, bridge, corner, lid, [ra, rc, rb]);
     }
     // the lids: corner → over the globe → corner, upper and lower
@@ -1333,6 +1335,15 @@ export function lipContactLift(u) {
  */
 export function relationalHead({ sex = 'male', relations = {}, layer = 'skin', tune = null, actions = null, eyes = null, ears: withEars = true, globes: withGlobes = true, seat = false } = {}) {
   const rel = { ...RELATIONS, ...RELATION_POLES[sex], ...relations };
+  if (rel.earAdvance) rel.earForward += rel.earAdvance;
+  // Laws 73. Ease the pad and shorten the fold at the mouth, keeping
+  // the upper cheek and jaw anchors fixed. Apply after the sex defaults.
+  if (rel.youthJowl) {
+    rel.jowl *= 1 - 0.32 * rel.youthJowl;
+    rel.foldReach *= 1 - 0.24 * rel.youthJowl;
+    rel.jowlPull = (rel.jowlPull || 0) + 0.005 * rel.youthJowl;
+    rel.jowlBevel = (rel.jowlBevel || 0) * (1 - 0.35 * rel.youthJowl);
+  }
   const P = corePoints(rel);
   // `tune: true` solves (once per sex + relations, then cached); an object is a tune given; absent, none
   let tuning = null;
@@ -1603,6 +1614,26 @@ export function relationalHead({ sex = 'male', relations = {}, layer = 'skin', t
     // (BARE: the skin wave alone, no feature joined and nothing cut: what the face's parts lie over)
     if (bare) return d;
     for (const k of ['nose', 'lipBody', 'lips', 'cheekbone', 'temporalLine']) if (g[k] !== undefined) d = smin(d, g[k], join[k] * sc);
+    // Laws 74. Round the lateral cheek across the arch, leaving the lid and jaw clear.
+    if (rel.cheekBlend) {
+      const drop = Pt.eyeR.z - p.z / sc;
+      if (drop > -0.02 && drop < 0.285) {
+        const x = Math.abs(p.x) / sc, y = p.y / sc;
+        const side = smoothstep(Pt.zyR.x - 0.11, Pt.zyR.x - 0.042, x);
+        const span = smoothstep(0.07, 0.19, y) * (1 - smoothstep(0.24, 0.345, y));
+        const weight = 0.65 + 0.55 * smoothstep(0.072, 0.12, Pt.zyR.x - Pt.goR.x);
+        const ridge = Math.max(0, 1 - ((drop - 0.087) / 0.087) ** 2);
+        const hollow = Math.max(0, 1 - ((drop - 0.183) / 0.102) ** 2);
+        // The hollow steepens behind the malar. Carry support back under
+        // the arch and ease its crest, fading out before the ear hinge.
+        const rear = smoothstep(0.035, 0.115, y) * (1 - smoothstep(0.12, 0.215, y));
+        const crest = Math.max(0, 1 - ((drop - 0.065) / 0.085) ** 2);
+        const pad = Math.max(0, 1 - ((drop - 0.17) / 0.11) ** 2);
+        const arch = smoothstep(0.06, 0.11, y) * crest * crest;
+        d += sc * weight * side * (0.00435 * span * (ridge * ridge - hollow * hollow)
+          + rear * (0.005 * arch - 0.009 * pad * pad));
+      }
+    }
     // the grooves and the mouth cut from the skin (the eyes are their own rig, set in after)
     for (const c of carves) d = smax(d, -c.f(p), (c.blend ?? 0.003) * sc);
     // Sculpt a shallow contact line on the exposed surface. Follow each
@@ -1680,7 +1711,7 @@ export function relationalHead({ sex = 'male', relations = {}, layer = 'skin', t
     // at a point there as they do at the inner corner; past the limb the corner had been filled sideways to the
     // canthus's depth, a pale wall standing at the end of the opening)
     const Pr = rel.outerClose || rel.innerClose ? closedEnds(Pe, s, rel.innerClose, rel.outerClose) : Pe;
-    const r = eyeRig(Pr, s, c, rel.fissure, bridge.arcs[s], rel.lidSplit, { seat, wrap, relaxed: !!rel.restLids, lidRoll: !!rel.lidRoll, detail: seat === 2 && !!rel.lidDetail, contours: !!rel.facialContours, closed: { inner: !!rel.innerClose, outer: !!rel.outerClose } });
+    const r = eyeRig(Pr, s, c, rel.fissure, bridge.arcs[s], rel.lidSplit, { foldContour: rel.foldContour, seat, wrap, relaxed: !!rel.restLids, lidRoll: !!rel.lidRoll, detail: seat === 2 && !!rel.lidDetail, contours: !!rel.facialContours, closed: { inner: !!rel.innerClose, outer: !!rel.outerClose } });
     const V = (p) => ({ x: p.x / sc, y: p.y / sc, z: p.z / sc });
     const near = (p) => Math.hypot(p.x / sc - r.bound.c.x, p.y / sc - r.bound.c.y, p.z / sc - r.bound.c.z) < r.bound.r;
     const medial = seat === 2 && rel.lidDetail ? Math.abs(Pr[`en${s}`].x) * sc : null;

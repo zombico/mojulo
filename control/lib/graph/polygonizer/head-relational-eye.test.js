@@ -44,6 +44,19 @@ describe('the rig', () => {
     expect(open.paint({ x: 0.125, y: 0.36, z: 0.5 })).toBe('pupil');
     expect(eyeRig(P, 'R', resolveEye('closed', 'R'), 0.045).opening).toBeNull();
   });
+  it('arches the folded upper lid at rest and preserves the canthi, blink and wide gaze', () => {
+    const rig = (open, foldContour) => eyeRig(P, 'R', resolveEye({ open }, 'R'), 0.038, undefined, 0.43,
+      { seat: 2, wrap: true, relaxed: true, foldContour });
+    const a = rig(1, 0), b = rig(1, 1);
+    expect(b.margins.upper(0.5).c.z).toBeGreaterThan(a.margins.upper(0.5).c.z);
+    expect(b.margins.lower(0.5).c).toEqual(a.margins.lower(0.5).c);
+    for (const t of [0, 1]) expect(b.margins.upper(t).c).toEqual(a.margins.upper(t).c);
+    for (const open of [0, 1.4]) {
+      const base = rig(open, 0), folded = rig(open, 1);
+      for (const t of [0.2, 0.5, 0.8]) expect(folded.margins.upper(t).c).toEqual(base.margins.upper(t).c);
+      if (!open) expect(folded.opening).toBeNull();
+    }
+  });
   it('covers the inner corner with an epicanthic fold, and leaves the rims as they were without one', () => {
     const rest = eyeRig(P, 'R', resolveEye('neutral', 'R'), 0.045), fold = eyeRig(P, 'R', resolveEye({ epicanthus: 1 }, 'R'), 0.045);
     const corner = { x: 0.052, y: 0.392, z: 0.506 };   // just before the inner canthus
