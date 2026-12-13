@@ -370,6 +370,11 @@ export function featurePlan(sheet, { title = 'a feature animal', reactions = fal
   // (STANDING, the legs straight: the standing poses (the idle, the blink, the wave, the faces) bend no knee, and a motion
   // clip starts and ends on a straight stand; its own crouches (a hop's, a squat's) kept)
   straightened(clips);
+  // Grande acts with his face and paws while standing. Suppress the zippy
+  // heel tap only in his idle, preserving the energy of his motion clips.
+  if (build.tune?.portrait === 'grande' && f.energy === 'zippy') {
+    clips.idle = clips.idle.map(key => ({ ...key, heelR: 0 }));
+  }
   // (a quadruped's clips on all fours, its legs in their natural bend: feature-function.js)
   Object.assign(clips, foursClips(build.fours, { walk: clips.walk, ready: clips.idle?.[0], dog: build.dog, run: clips.run }));
   // the fingers' bones: two links a finger from its knuckle (each tail riding its bone's parent, as the knuckles do)

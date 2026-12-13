@@ -1,6 +1,9 @@
 import { it, expect } from 'vitest';
 import { startRound, updateRound, focus, den, shelters, sightDistance } from './block.js';
 import { quickWorld, quickStore, goalMechanics } from '../quick.js';
+import { mischiefHero } from './recipe.js';
+import { rollMascot } from '../../egocube/mascot.js';
+import { mascotPlanFromSheet } from '../../egocube/mascot-form.js';
 import { lowerMechanic } from '../../game/mechanics.js';
 
 it('sends a feature raccoon to a town with a bag and an exit gated on the loot', () => {
@@ -50,4 +53,13 @@ it('returns the haul after three sightings',()=>{
     expect(s.at).toEqual(den);
   }
   expect(s.done).toEqual([]);
+});
+
+it('keeps both heels planted throughout Grande’s standing idle', () => {
+  const sheet = rollMascot({ ...mischiefHero(), seed: 1 });
+  const { idle } = mascotPlanFromSheet(sheet).create.spec.plan.clips;
+  expect(idle.length).toBeGreaterThan(1);
+  for (const frame of idle) {
+    expect([frame.heelR ?? 0, frame.heelL ?? 0, frame.lift ?? 0, frame.crouch ?? 0]).toEqual([0, 0, 0, 0]);
+  }
 });
