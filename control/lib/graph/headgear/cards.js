@@ -475,7 +475,7 @@ export const HEADGEAR = Object.freeze({
     ...mouthpieceKit('rebreather', { id: 'oxygen', group: 'HelmetTrim' })], { Helmet: '#7d8b6a', HelmetTrim: '#3b4030', HelmetVisor: '#3a2a12', MaskFitting: '#2b2f36' }),
   tacticalHelmet: (() => {
     const card = HELMETED('the tactical helmet: a cut-high bump shell, the ears and the face shown, mounts at the front and the sides; the operator', 'tactical', { Helmet: '#6b6a4a', HelmetTrim: '#2f2f26' });
-    return { ...card, at: { ...card.at, realistic: spec => onRealisticHead(spec, 'tacticalHelmet', card.palette) } };
+    return { ...card, at: { ...card.at, realistic: spec => onRealisticHead({ ...spec, hair: 'none' }, 'tacticalHelmet', card.palette) } };
   })(),
   // ── JET PILOTS ──
   fighterPilot: HELMETED('the fighter pilot: a grey shell, a smoked visor down over the eyes from its housing, the oxygen mask and its hose; the ace', () => pilotKit(), { Helmet: '#8a9099', HelmetTrim: '#3a3f47', HelmetVisor: '#2a2f36', MaskFitting: '#2b2f36' }),
