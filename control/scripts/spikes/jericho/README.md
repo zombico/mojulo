@@ -2,6 +2,10 @@
 
 From `control`, run `node scripts/spikes/jericho/build.mjs --no-cast --check` to read the campaign, verify progression and print the dungeon laws and resolved brief without rendering. Use `--level prototype-bay-1 --out jericho` in place of `--check` to render a page. The build script lists the cast and full game options.
 
+## Held menus
+
+Tap **G** or **D-pad up** to switch between empty hands and the last equipment selection. Hold the same control for the right-hand list, or hold **H** or **D-pad left** for items on the left. Browse with the arrows, mouse wheel or right stick. Release to confirm. Backspace or the controller’s east face button cancels while held. A quick tap opens no panel.
+
 ## Editing the descent
 
 - `prologue.json` owns the logical fortress, its doors, terminal grants and the page alias for the concealed core. `world.json` owns playable chapters, objectives, scenes, the motivation mix and room layouts. The supply boat is part of the opening. The return stair is geography and dialogue in this prologue. There is no playable return chapter.

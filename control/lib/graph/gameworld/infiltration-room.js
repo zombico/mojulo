@@ -150,7 +150,7 @@ export function infiltrationRoom(G, { refs = {}, cast = 'male', vault = null, ro
     ledge: true,
     ...DIVE, ...(roll ? { dive: { ...DIVE.dive, clip: true } } : {}),
     // (one weapon in hand, or none, from a held menu; a ration to use: carry.js)
-    carry: { items: [{ id: 'ration', name: 'ration', count: 3, heal: 40 }] },
+    carry: { quick: true, items: [{ id: 'ration', name: 'ration', count: 3, heal: 40 }] },
     ...(kit ? { loadout: kit, gunplay: true } : {}), ...(hasKnife ? { knife: knifeOf(TARGET_HP) } : {}),
   };
   const P = playerWorld({ heroRef: own ? refs.hero : 'stand-in', id: 'hero', title: 'infiltration yard', controls: INFILTRATION_LEGEND, rule });
