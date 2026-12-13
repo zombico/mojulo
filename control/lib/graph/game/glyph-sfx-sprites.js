@@ -24,6 +24,14 @@ const hsh = (a, b) => frac(Math.sin(a * 12.9898 + b * 78.233) * 43758.5453);
 // Each verb: { mechanism, rate, defaults, beads(cc, ph, p) → [{ p, w }] }. Params/defaults mirror
 // the retired SFX_VERBS so colours/sizes/anchors carry over unchanged.
 export const SPRITE_VERBS = {
+  'ssj-aura': {
+    mechanism: 'field', rate: 1, defaults: { color: [1,.82,.25], coreZ: .95, height: 2.1, gain: 6.5 },
+    beads: (cc,ph,p) => Array.from({length:8}, (_,i)=>{
+      const u=frac(ph*.65+i/8), a=i*2.4+ph*.42;
+      return {p:[cc[0]+.64*Math.cos(a),cc[1]+.64*Math.sin(a),cc[2]+p.coreZ-.95+p.height*u],
+        w:Math.min(1,Math.max(0,p.gain/6.5*Math.sin(Math.PI*u)))};
+    }),
+  },
   enchant: {
     mechanism: 'bead', rate: 1.0, defaults: { color: [0.2, 1.0, 0.75], orbitR: 0.85, cz: 0.62 },
     beads: (cc, ph, p) => { const o = []; for (let w = 0; w < 2; w++) for (let k = 0; k < 8; k++) { const A = ph + w * Math.PI - k * 0.35; o.push({ p: [cc[0] + p.orbitR * Math.cos(A), cc[1] + p.orbitR * Math.sin(A), cc[2] + p.cz + 0.22 * Math.sin(2 * A + w * 1.57)], w: Math.exp(-0.5 * k) }); } return o; },
@@ -42,7 +50,7 @@ export const SPRITE_VERBS = {
   },
   accumulate: {
     mechanism: 'bead', rate: 1.0, defaults: { color: [0.75, 0.45, 1.0], reach: 2.1, cz: 0.65 },
-    beads: (cc, ph, p) => { const o = []; for (let w = 0; w < 3; w++) for (let k = 0; k < 10; k++) { const s = frac(ph / TAU + w * 0.3333 - k * 0.03), A = s * 18.85 + w * 2.094, r = 0.18 + p.reach * s; o.push({ p: [cc[0] + r * Math.cos(A), cc[1] + r * Math.sin(A), cc[2] + p.cz + 1.1 * s * s], w: Math.min(Math.pow(1 - s, 1.6), 0.55) * Math.exp(-0.25 * k) + 0.02 }); } return o; },
+    beads: (cc, ph, p) => { const o = []; for (let w = 0; w < 3; w++) for (let k = 0; k < 10; k++) { const s = 1 - frac(ph / TAU + w * 0.3333 - k * 0.03), A = s * 18.85 + w * 2.094, r = 0.18 + p.reach * s; o.push({ p: [cc[0] + r * Math.cos(A), cc[1] + r * Math.sin(A), cc[2] + p.cz + 1.1 * s * s], w: Math.min(Math.pow(1 - s, 1.6), 0.55) * Math.exp(-0.25 * k) + 0.02 }); } return o; },
   },
   ward: {
     mechanism: 'bead', rate: 1.0, defaults: { color: [1.0, 0.85, 0.35], ringR: 0.95, cz: 0.72 },
@@ -71,7 +79,7 @@ export const SPRITE_VERB_IDS = Object.keys(SPRITE_VERBS);
 
 // Verbs the geometry backend cannot render additively (they absorb light) — surfaced so callers can
 // warn/skip rather than silently drop. Deferred to a dark-mesh treatment (plan §V promotion #2).
-export const DEFERRED_VERBS = ['kokusen', 'ssj-aura'];
+export const DEFERRED_VERBS = ['kokusen'];
 
 /**
  * beadsFor(verb, cc, ph, params) → [{ p:[x,y,z], w }] — evaluate one verb's beads at phase `ph`

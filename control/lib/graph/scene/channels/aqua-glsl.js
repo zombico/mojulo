@@ -93,6 +93,14 @@ const AQUA_MAIN = `{
     aqDf = aqDs.b; aqDt = aqDs.a;
   }
 #endif
+#ifdef MOJ_WAKE
+  if(abs(aqNg.z)>.6){
+    float h=mojWake(vAqWp,0.).z;
+    vec2 slope=vec2(mojWake(vAqWp+vec3(.13,0.,0.),0.).z,mojWake(vAqWp+vec3(0.,.13,0.),0.).z)-h;
+    aqNg=normalize(aqNg-vec3(slope*8.,0.));
+    aqDf=max(aqDf,min(.72,max(h,0.)*10.+length(slope)*4.));
+  }
+#endif
   vec3 aqAn = abs(aqNg); float aqFp = max(length(fwidth(vAqWp)), 1e-5);
 #ifdef AQ_FLOW
   // a river samples in its own frame — (across, along) the centreline — stretched along the current, so ripples
@@ -177,28 +185,7 @@ export function aquaPatchScript() {
 // --- aqua look (water shading: detail ripples, Fresnel sky reflection, sun glint, froth) ---
 var __aqGlsl = ${safeJson(AQUA_GLSL)};
 var __aqMain = ${safeJson(AQUA_MAIN)};
-// the depth pass: when a page has water, every on-screen render first draws the scene WITHOUT its water into a
-// depth texture (log depth, as the page renders), which the water reads to know how thick it is. Hooked once.
-var __aqShared = window.__aqShared || (window.__aqShared = { uAqDepth: { value: null }, uAqRes: { value: new THREE.Vector2(1, 1) }, uAqLogF: { value: 1 }, uAqHasDepth: { value: 0 }, uAqScene: { value: null }, meshes: [],
-  // a touched window's disturbance texture (channels/soft-ground.js fills it); read by materials patched with disturb
-  dist: { uAqDist: { value: null }, uAqDistRect: { value: new THREE.Vector4(0, 0, 0, 0) }, uAqDistGain: { value: 1 }, uAqSilt: { value: new THREE.Vector3(0.36, 0.3, 0.2) } } });
-if (!window.__aqHooked) {
-  window.__aqHooked = true;
-  const dt = new THREE.DepthTexture(), rt = new THREE.WebGLRenderTarget(1, 1, { depthTexture: dt }), sz = new THREE.Vector2(), raw = renderer.render.bind(renderer);
-  __aqShared.uAqDepth.value = dt; __aqShared.uAqScene.value = rt.texture;
-  renderer.render = (s, c) => {
-    if (s === scene && c && c.isPerspectiveCamera && renderer.getRenderTarget() === null && __aqShared.meshes.length) {
-      renderer.getDrawingBufferSize(sz);
-      if (rt.width !== sz.x || rt.height !== sz.y) rt.setSize(sz.x, sz.y);
-      const vis = __aqShared.meshes.map((m) => m.visible);
-      for (const m of __aqShared.meshes) m.visible = false;
-      renderer.setRenderTarget(rt); raw(s, c); renderer.setRenderTarget(null);
-      __aqShared.meshes.forEach((m, i) => { m.visible = vis[i]; });
-      __aqShared.uAqRes.value.copy(sz); __aqShared.uAqLogF.value = Math.log2(c.far + 1); __aqShared.uAqHasDepth.value = 1;
-    }
-    raw(s, c);
-  };
-}
+${sceneCaptureScript()}
 var __aqPatch = function (mat, AQ, o) {
   const v3 = (a) => new THREE.Vector3(a[0], a[1], a[2]);
   const U = { uAqTime: { value: 0 }, uAqZen: { value: v3(AQ.zen) }, uAqHor: { value: v3(AQ.hor) }, uAqGnd: { value: v3(AQ.gnd) },
@@ -213,10 +200,40 @@ var __aqPatch = function (mat, AQ, o) {
     const cs = o.caustic ? 'attribute float aAqCaus;\\nvarying float vAqCaus;\\n' : '';
     sh.vertexShader = 'varying vec3 vAqWp;\\nvarying vec3 vAqN;\\nvarying float vAqFoam;\\n' + cs + fl + (o.up ? '' : 'attribute float aAqFoam;\\n') + sh.vertexShader.replace('#include <begin_vertex>',
       '#include <begin_vertex>\\nvAqWp = (modelMatrix * vec4(transformed, 1.0)).xyz;\\n' + (o.caustic ? 'vAqCaus = aAqCaus;\\n' : '') + (o.flowUV ? 'vAqUV = aAqUV;\\nvAqT = aAqT;\\n' : '') + (o.up ? 'vAqN = vec3(0.0, 0.0, 1.0);\\nvAqFoam = 0.0;' : 'vAqN = normalize(mat3(modelMatrix) * objectNormal);\\nvAqFoam = aAqFoam;'));
-    sh.fragmentShader = (o.disturb ? '#define AQ_DIST\\n' : '') + (o.flowUV ? '#define AQ_FLOW\\n' : '') + (o.caustic ? '#define AQ_CAUS\\nvarying float vAqCaus;\\n' : '') + __aqGlsl + sh.fragmentShader.replace('#include <tonemapping_fragment>', __aqMain);
+    sh.fragmentShader = (window.__mojWake?.bind(sh)||'') + (o.disturb ? '#define AQ_DIST\\n' : '') + (o.flowUV ? '#define AQ_FLOW\\n' : '') + (o.caustic ? '#define AQ_CAUS\\nvarying float vAqCaus;\\n' : '') + __aqGlsl + sh.fragmentShader.replace('#include <tonemapping_fragment>', __aqMain);
   };
   mat.customProgramCacheKey = () => 'aqua' + (o.up ? 'Up' : 'Foam') + (o.flowUV ? 'Flow' : '') + (o.caustic ? 'Caus' : '') + (o.disturb ? 'Dist' : '');
   mat.needsUpdate = true;
   return U;
 };`;
+}
+
+// Reuse one colour/depth target across water, wards and heat distortion.
+export function sceneCaptureScript(){
+  return `// the depth pass: when a page has water or refractive effects, every on-screen render first draws the scene WITHOUT its water into a
+// depth texture (log depth, as the page renders), which the water reads to know how thick it is. Hooked once.
+var __aqShared = window.__aqShared || (window.__aqShared = { uAqDepth: { value: null }, uAqRes: { value: new THREE.Vector2(1, 1) }, uAqLogF: { value: 1 }, uAqHasDepth: { value: 0 }, uAqScene: { value: null }, meshes: [],
+  // a touched window's disturbance texture (channels/soft-ground.js fills it); read by materials patched with disturb
+  dist: { uAqDist: { value: null }, uAqDistRect: { value: new THREE.Vector4(0, 0, 0, 0) }, uAqDistGain: { value: 1 }, uAqSilt: { value: new THREE.Vector3(0.36, 0.3, 0.2) } } });
+if (!window.__aqHooked) {
+  window.__aqHooked = true;
+  const dt = new THREE.DepthTexture(), rt = new THREE.WebGLRenderTarget(1, 1, { depthTexture: dt }), sz = new THREE.Vector2(), raw = renderer.render.bind(renderer);
+  __aqShared.uAqDepth.value = dt; __aqShared.uAqScene.value = rt.texture;
+  renderer.render = (s, c) => {
+    if (s === scene && c && c.isPerspectiveCamera && renderer.getRenderTarget() === null && __aqShared.meshes.some(m => m.visible)) {
+      renderer.getDrawingBufferSize(sz);
+      if (rt.width !== sz.x || rt.height !== sz.y) rt.setSize(sz.x, sz.y);
+      const vis = __aqShared.meshes.map((m) => m.visible);
+      for (const m of __aqShared.meshes) m.visible = false;
+      try { renderer.setRenderTarget(rt); raw(s, c); }
+      finally {
+        renderer.setRenderTarget(null);
+        __aqShared.meshes.forEach((m, i) => { m.visible = vis[i]; });
+      }
+      __aqShared.uAqRes.value.copy(sz); __aqShared.uAqLogF.value = Math.log2(c.far + 1); __aqShared.uAqHasDepth.value = 1;
+    } else if (s === scene) __aqShared.uAqHasDepth.value = 0;
+    raw(s, c);
+  };
+}
+`;
 }

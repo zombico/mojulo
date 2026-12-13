@@ -6,32 +6,36 @@
  * (semantic_search({ kinds: ['game_sfx'] })) and reads the manual (get_game_vocab({ id: 'sfx-<verb>' })).
  */
 
+import { SPRITE_VERBS } from '../glyph-sfx-sprites.js';
 import { SFX_VERBS, SFX_VERB_IDS } from '../glyph-sfx.js';
 
 const MECHANISM_NOTE = {
   bead: 'emission beads travelling a parametric path (a wisp with a comet trail)',
   field: 'an emission volume (a soft glow field)',
-  extinction: 'extinction filaments — absorbs light, never emits (black negative-space)',
+  extinction: 'an absorbing core with a luminous edge',
 };
 
 function renderCard(verb) {
   const v = SFX_VERBS[verb];
-  const dflt = { ...v.defaults };
+  const live = SPRITE_VERBS[verb];
+  const dflt = { ...(live || v).defaults };
   const color = dflt.color;
   delete dflt.color;
   const body = [
     '## What it is', '', v.summary, '',
-    `Mechanism: **${v.mechanism}** — ${MECHANISM_NOTE[v.mechanism]}. Animation rides \`uTime\` (deterministic under camera bakes). March-step floor \`${v.steps}\`.`, '',
+    `Mechanism: **${v.mechanism}** — ${MECHANISM_NOTE[v.mechanism]}. The legacy volume composer uses a minimum of ${v.steps} steps.`, '',
+    live ? 'Game manifests render deterministic moving sprites with geometry for trails, glints and energy fields where applicable.' :
+      'Game manifests skip this effect. Apply the kokusen status look to a character for black lightning.', '',
     '## Default params', '',
     '```json',
     JSON.stringify({ color, ...dflt }, null, 2),
     '```',
-    'Override any of these per layer via `params`, and `color` directly. A soft-knee gain budget caps the composed emission, so a hot `gain` brightens without white-out.', '',
+    'Set color, size and rate directly on the layer. Put path parameters in params.', '',
     '## Use in a world manifest', '',
     '```json',
     JSON.stringify({ sfx: [{ verb, on: 'pickup-1' }, { verb, at: [4, 0, 0], color, params: {} }] }, null, 2),
     '```',
-    'Anchor each layer at an entity (`on: \'<id>\'` → its transform.pos) or an explicit world point (`at: [x,y,z]`). All layers compose into ONE overlay pass; a `kokusen` in the mix raises the whole layer\'s march cost (step floor 240), so use it sparingly alongside others.',
+    'Anchor a layer with on (entity id) or at (world coordinates).',
   ].join('\n');
   return { id: `sfx-${verb}`, name: `SFX: ${verb}`, summary: v.summary, when: v.when, body };
 }
