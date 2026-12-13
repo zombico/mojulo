@@ -115,7 +115,8 @@ describe('the readout', () => {
     const R = filmReadout(FILM, play(FILM), { ref: 'sk_film' });
     const html = filmBookHtml({ film: FILM, readout: R, boards: { one: { page: '/outcomes/mo_x/scenes/one/index.html', panels: ['/outcomes/mo_x/scenes/one/panels/01.svg'] } } });
     expect(html).not.toMatch(/<script/);
-    for (const D of DEPARTMENTS) expect(html).toContain(D.name.replace('&', '&amp;'));
+    expect(html).not.toContain('Dramaturgy');
+    for (const D of DEPARTMENTS.filter(d => d.id !== 'dramaturgy')) expect(html).toContain(D.name.replace('&', '&amp;'));
     expect(html).toContain('id="scene-one"');
     expect(html).toContain('panels/01.svg');
   });

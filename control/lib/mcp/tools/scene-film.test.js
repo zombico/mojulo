@@ -339,3 +339,11 @@ describe('the set\'s life', () => {
   });
 });
 
+
+it('plans a silent cinematic with the studio camera path', () => {
+  const sp = { ...BASELINE.blocked, script: 'Mara waits 6.7 seconds.', cinematic: { event: 'discovery', seed: 7 } };
+  expect(screenplayErrors(sp)).toEqual([]);
+  const plan = planSceneFilm(sp, { getRow: () => null });
+  expect(plan.coverage.shots[1].name).toBe('over on jon, mara');
+  expect(plan.framing.shots).toHaveLength(3);
+});

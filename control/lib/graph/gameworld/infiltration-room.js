@@ -114,7 +114,7 @@ const FISTS = (() => {
 })();
 
 /** The infiltration yard (see the header). */
-export function infiltrationRoom(G, { refs = {}, cast = 'male', vault = null, roll = null, climb = null, crouch = null, prone = null, toss = null, ride = null, stunt = false } = {}) {
+export function infiltrationRoom(G, { refs = {}, movement = null, cast = 'male', vault = null, roll = null, climb = null, crouch = null, prone = null, toss = null, ride = null, stunt = false } = {}) {
   const own = typeof refs.hero === 'string';
   if (G?.feel != null) readFeel(G.feel);
   const L = loadoutOf(G), words = (L?.weapons ?? []).filter((w) => typeof w === 'string'), hasKnife = (L?.weapons ?? []).some((w) => w && typeof w === 'object' && w.fire === 'melee');
@@ -127,6 +127,12 @@ export function infiltrationRoom(G, { refs = {}, cast = 'male', vault = null, ro
   // sprint, its stamina and the dodge on the sprint's key are left out
   const { boostSpeed, boostMax: _bm, boostRegen: _br, overheatRegen: _or, boostUnlockFrac: _bu, stamina: _st, sprintSpeed, sprint: _sp,
     dodge: _d, dodgeDur: _dd, dodgeSpeed: _ds, dodgeBoostCost: _dc, dodgeOverheat: _do, dodgeCooldown: _dl, ...felt } = G?.feel != null ? feelRule(G.feel) : {};
+  if (movement && movement !== 'stealth-operative') throw new Error('infiltration: unknown movement profile ' + movement);
+  const profile = G?.player ?? {};
+  const operative = (profile.movement ?? movement) === 'stealth-operative';
+  const tactical = profile.camera ? profile.camera === 'tactical-follow' : operative;
+  const grounded = profile.traversal ? profile.traversal === 'grounded' : operative;
+  const paired = profile.performance ? profile.performance === 'paired-contact' : operative;
   const fast = boostSpeed ?? sprintSpeed ?? null;
   const rule = {
     ...felt, ...(fast > (felt.speed ?? 0) ? { speed: fast } : {}), move: 'camera', collideRadius: 0.3, collideHeight: 1.7,
@@ -148,12 +154,35 @@ export function infiltrationRoom(G, { refs = {}, cast = 'male', vault = null, ro
     // (a lip the hands take: walked or dropped off something taller than a body, its edge caught and hung from, shimmied
     // along, pulled up over or let go of: ledge.js)
     ledge: true,
-    ...DIVE, ...(roll ? { dive: { ...DIVE.dive, clip: true } } : {}),
+    ...DIVE,
+    // Opt in per actor. Keep the default infiltration yard and other heroes unchanged.
+    ...(paired ? {
+      takedown: { paired: true, clip: 'idle', dur: 1.28, at: 0.46, spacing: 0.64 },
+      fistActing: true,
+    } : {}),
+    ...(operative ? {
+      speed: 4.6, walkSpeed: 1.3, accel: 14, decel: 20, faceRate: 3 * Math.PI,
+      dodgeDur: 0.72, dodgeSpeed: 6.1,
+    } : {}),
+    ...(grounded ? {
+      // The six-key climbUp ends at frame 10 of 12. The last interval loops back to the reach.
+      freeRun: { on: 'push', hold: 0.19, ...(vault ? { clipH: VAULT_CLIP_H, clearance: true } : {}),
+        ...(climb === 'climbUp' ? { mantleEnd: 5 / 6 } : {}) },
+      ledge: { hands: 1.96, shimmy: 1.05, pullT: 1.08, inset: 0.02, planted: true },
+    } : {}),
+    ...(operative ? {
+      stance: {
+        crouch: { speed: 1.65, height: 1.1, stride: 0.88 },
+        prone: { speed: 0.75, height: 0.45, stride: 0.67, view: 'eye' },
+        transition: { start: 0.12, stop: 0.18, crouch: 0.24, lower: 0.38, rise: 0.44, pivot: 0.22 },
+      },
+    } : {}),
+    ...(roll ? { dive: { ...DIVE.dive, clip: true } } : {}),
     // (one weapon in hand, or none, from a held menu; a ration to use: carry.js)
-    carry: { items: [{ id: 'ration', name: 'ration', count: 3, heal: 40 }] },
+    carry: { quick: true, items: [{ id: 'ration', name: 'ration', count: 3, heal: 40 }] },
     ...(kit ? { loadout: kit, gunplay: true } : {}), ...(hasKnife ? { knife: knifeOf(TARGET_HP) } : {}),
   };
-  const P = playerWorld({ heroRef: own ? refs.hero : 'stand-in', id: 'hero', title: 'infiltration yard', controls: INFILTRATION_LEGEND, rule });
+  const P = playerWorld({ fit: operative, ...(operative ? { gaits: ['sprint'], run: 'sprint' } : {}), heroRef: own ? refs.hero : 'stand-in', id: 'hero', title: 'infiltration yard', controls: INFILTRATION_LEGEND + (tactical ? ' · Home / middle mouse / R3  recenter' : ''), rule });
   const { heroRef: _r, ...lib } = P.figures.hero;
   // (what plays a vault and a climb: the hero's own vault clip where it has one, `vault` its name (the free-run
   // library's: hero motion `stepVault`, `speedVault`, `hurdle`, `kongVault`), else a state every player plays)
@@ -173,7 +202,8 @@ export function infiltrationRoom(G, { refs = {}, cast = 'male', vault = null, ro
     // a body running along a wall is not swung round: channels/controllable/index.js THE CLEAR LINE)
     // (and in on the body: four fifths of the feel's distance and height, its angle kept, so the body is more of the frame
     // and less of it is ground to paint)
-    camera: { ...P.camera, ...(Number.isFinite(P.camera?.dist) ? { dist: Math.round(P.camera.dist * 80) / 100 } : {}), ...(Number.isFinite(P.camera?.height) ? { height: Math.round(P.camera.height * 80) / 100 } : {}), steer: 'orbit', mouseLook: true, clear: 'rise' }, events: { ...(P.events ?? {}) },
+    camera: { ...P.camera, ...(Number.isFinite(P.camera?.dist) ? { dist: Math.round(P.camera.dist * 80) / 100 } : {}), ...(Number.isFinite(P.camera?.height) ? { height: Math.round(P.camera.height * 80) / 100 } : {}), steer: 'orbit', mouseLook: true, clear: 'rise',
+      ...(tactical ? { tactical: { distance: 5.4, elevation: 0.49, delay: 1.2, sensitivity: 0.0023, vertical: 0.0014 } } : {}) }, events: { ...(P.events ?? {}) },
     blocks: BLOCKS.map((b) => ({ ...b, at: b.at.slice() })),
     // (the hero baked as a level bakes it: the play grade, figure-grades.js)
     figureGrade: PLAY_GRADE,

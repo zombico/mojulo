@@ -39,6 +39,7 @@ import { THEMES } from '../../mana-ui/theme.js';
 import { buildControlsKernel } from '../controls/controls-kernel.js';
 import { SCHEMES } from '../controls/schemes.js';
 import { DEVICES } from '../controls/devices.js';
+import { steelMarkCss } from './steel-serpents-mark.js';
 import { FRONT_CSS, frontConfig, playFrontRuntime } from './play-front.js';
 import { stageConfig, stageCss, stageImportmap, playStageRuntime } from './front-stage-page.js';
 import { directCard, stageSource } from './title-direction.js';
@@ -139,7 +140,9 @@ export function emitPlayShell(manifest, levels = [], { playtest = false, startLe
   // (a STORY SLIDESHOW in the flow, flow.js `slides`: mana-ui's story screen to draw it on, play-cine.js to play it)
   const slidesIn = Object.values(flow.steps || {}).some((s) => s && Array.isArray(s.slides));
   const stageCard = manifest.front && manifest.front.stage && frontStage ? directCard(FRONT_CARDS[manifest.front.stage.composition], manifest.front.stage.direction, frontStage.background) || null : null;
-  const logo = ui?.menu === 'dispatch' && !stageCard && !frontArt && !uiArt?.['screen.title'] ? dispatchLogo(manifest.title) : '';
+  const customTitle = stageCard || frontArt || uiArt?.['screen.title'];
+  const steelTitle = manifest.front?.wordmark === 'steel-serpents' && manifest.title === 'Steel Serpents';
+  const logo = customTitle ? '' : steelTitle ? steelMarkCss() : ui?.menu === 'dispatch' ? dispatchLogo(manifest.title) : '';
   if (ui?.menu === 'dispatch') uiArt = dispatchArt(uiArt, stageCard || frontArt);
   // (the screens in mana-ui, and their sounds where the game's ui names a set the recorded library voices: the sounds are
   // the page script's, play-shell-mana.js shellManaScript, never the cfg's)

@@ -32,6 +32,7 @@ import { mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import path from 'node:path';
 import { actScene } from '@/lib/graph/actor/scene.js';
 import { coverScene } from '@/lib/graph/actor/coverage.js';
+import { direct } from '@/lib/graph/shoot/director';
 import { cameraStyleErrors } from '@/lib/graph/actor/camera-styles.js';
 import { sceneFrameRead } from '@/lib/graph/actor/frame-read.js';
 import { standingOf, openGround, floorUnder, middleOf, EASE, STEP, REACH } from '@/lib/graph/actor/ground.js';
@@ -55,7 +56,7 @@ import { isPersonaKind } from '@/lib/graph/persona/persona.js';
 
 export { LOOKS };
 export const SCENE_CAST_KEYS = Object.freeze(['persona', 'hero', 'register', 'style', 'role', 'mark', 'height']);
-export const SCREENPLAY_KEYS = Object.freeze(['cast', 'marks', 'props', 'script', 'seed', 'world_ref', 'hour', 'weather', 'clouds', 'wind', 'life', 'voice', 'dub', 'camera']);
+export const SCREENPLAY_KEYS = Object.freeze(['cast', 'marks', 'props', 'script', 'seed', 'world_ref', 'hour', 'weather', 'clouds', 'wind', 'life', 'voice', 'dub', 'camera', 'cinematic']);
 /** THE SCENE'S HOUR: the time of day a scene is shot at, whatever hour its set was made at (a number from 0 up to 24,
  * or a word on the dial: era/geocube-hours.js). The film's light is set by it: the preset the Blender rig lights by
  * (motion/blender-film.js film_light.py), and on a geocube its own sky at that hour. The set's form does not change. */
@@ -91,6 +92,10 @@ export function screenplayErrors(sp) {
   const extra = Object.keys(sp).filter((k) => !SCREENPLAY_KEYS.includes(k));
   if (extra.length) errs.push(`a screenplay takes ${SCREENPLAY_KEYS.join(', ')} (not ${extra.join(', ')})`);
   if (typeof sp.script !== 'string' || !sp.script.trim()) errs.push('script: the screenplay\'s text ("NAME: the line", "NAME (worried): the line", "Mara crosses to the table.")');
+  if (sp.cinematic !== undefined) {
+    try { direct(sp.cinematic, Object.keys(sp.cast ?? {})); } catch (e) { errs.push(e.message); }
+    if (sp.camera !== undefined) errs.push('cinematic replaces camera');
+  }
   errs.push(...cameraStyleErrors(sp.camera));
   if (!isPlain(sp.cast) || !Object.keys(sp.cast).length) errs.push('cast: { <who>: { persona?: <ref> | hero?: <ref> | <a hero spec>, … } }, one actor at least');
   else for (const [who, C] of Object.entries(sp.cast)) {
@@ -180,7 +185,7 @@ export function planSceneFilm(sp, { getRow, style = null, grain = null, set = nu
   // (and on any set they stand where they see the cast: the set's faces as a line of sight, coverage.js fitSight)
   const sight = set?.faces?.length ? faceSight(set.faces) : null;
   // (the screenplay's `camera`: how its cuts are shot, actor/camera-styles.js; none is the classical coverage)
-  const coverage = coverScene(S, { grain: readGrain(grain), ...(walled ? { rooms: walled } : {}), ...(sight ? { sight } : {}), ...(sp.camera != null ? { style: sp.camera } : {}) });
+  const coverage = coverScene(S, { cinematic: sp.cinematic, grain: readGrain(grain), ...(walled ? { rooms: walled } : {}), ...(sight ? { sight } : {}), ...(sp.camera != null ? { style: sp.camera } : {}) });
   // (and the coverage read as any shoot plan is, the actors its subjects: actor/frame-read.js, beside the notes)
   return { S, coverage, notes: directorsNotes(S, coverage), framing: sceneFrameRead(S, coverage), cast, heroes, sources };
 }
@@ -827,6 +832,12 @@ export async function writeNativeFilm({ dir, prepared: P, plan, getRow, title = 
   if (Array.isArray(world.walkers) && world.walkers.some((w) => w?.follow)) world.walkers = world.walkers.filter((w) => !w?.follow);
   const html = emitThreeWorld({ ...world, figures, inline: true, capture: true, walk: false });
   const shot = nativeShots(S, coverage, { fps, aspect: width / height, units, floor, lift, clock });
+  const finish = async (png, index) => {
+    if (!shot.editorial) return png;
+    const { worldFraming: w, roll, world_t, sakuga } = shot.editorial[index];
+    const { cinemaPNG } = await import('@/lib/motion/cinema-pass.js');
+    return cinemaPNG(png, coverage.cinema, { pos: w.cameraPosition, look: w.lookAt, hfov: w.horizontalFov, roll }, world_t, sakuga);
+  };
   // (the CONTACT SHEET instead of the film: each cut's start, middle and end shot on the same page, laid a row a shot
   //  with the frame read under it, motion/contact-sheet.js; seconds where the take is minutes)
   if (contact) {
@@ -842,6 +853,8 @@ export async function writeNativeFilm({ dir, prepared: P, plan, getRow, title = 
     const pageFile = path.join(dir, 'contact-page.html');
     try {
       const { pngs } = await renderWorldFrames(html, specs, { width, height, timeoutMs: 1_800_000, file: pageFile });
+      const indices = rows.flatMap(r => r.frames.map(x => x.f));
+      if (shot.editorial) for (const [i, f] of indices.entries()) pngs[i] = await finish(pngs[i], f);
       writeFileSync(path.join(dir, 'contact.png'), await composeContactSheet(rows, pngs, { width, height }));
     } finally { rmSync(pageFile, { force: true }); }
     clockOf(`contact (${specs.length} frames)`, t0);
@@ -856,7 +869,7 @@ export async function writeNativeFilm({ dir, prepared: P, plan, getRow, title = 
   else { rmSync(frames, { recursive: true, force: true }); mkdirSync(frames, { recursive: true }); writeFileSync(takeFile, JSON.stringify({ take })); }
   const had = done;
   try {
-    if (done < shot.frames) done += (await renderWorldFrames(html, shot.specs.slice(done), { width, height, timeoutMs: 1_800_000, file: pageFile, ...(Number.isFinite(budgetMs) ? { budgetMs: Math.max(0, budgetMs) } : {}), sink: (png, i) => writeFileSync(path.join(frames, `f_${pad(had + i)}.png`), png) })).frames;
+    if (done < shot.frames) done += (await renderWorldFrames(html, shot.specs.slice(done), { width, height, timeoutMs: 1_800_000, file: pageFile, ...(Number.isFinite(budgetMs) ? { budgetMs: Math.max(0, budgetMs) } : {}), sink: async (png, i) => writeFileSync(path.join(frames, `f_${pad(had + i)}.png`), await finish(png, had + i)) })).frames;
     clockOf(`frames (${done - had}${had ? ` after ${had} kept` : ''}, a page of ${(html.length / 1e6).toFixed(0)} MB)`, t0);
     if (done < shot.frames) { rmSync(pageFile, { force: true }); return { pending: { frames: done, of: shot.frames }, cast, advice, took }; }
     t0 = Date.now();

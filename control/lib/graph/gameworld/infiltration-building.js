@@ -68,13 +68,13 @@ function cageOf(room, [x0, y0, x1, y1], k, tag) {
 
 /** The building a level's words say (see the header). */
 export function buildingOf(P) {
-  const B = P.building, key = JSON.stringify(B);
+  const B = P.building, key = JSON.stringify([B, !!P.night]);
   if (!HALLS.has(key)) {
     const role = PROGRAMS[B.use]?.annex?.role, whole = B.in === 'building';
     if (!role && !whole) throw new Error(`infiltration.ground.building.use: '${B.use}' has no hall of its own to play in (a use with an annex: ${Object.keys(PROGRAMS).filter((u) => PROGRAMS[u].annex).join(', ')})`);
     const m0 = buildingStage({ use: B.use, seed: B.seed ?? 1, ...(B.look ? { look: B.look } : {}), ...(B.scale ? { scale: B.scale } : {}) });
     // (at night its windows dark and no day let in: a bay's night, era/bay.js)
-    const recipe = { ...m0, program: { ...m0.program, ...(B.basement ? { basement: B.basement } : {}), ...(B.fight ? { fight: B.fight } : {}), ...(B.layouts ? { layouts: B.layouts } : {}), ...(B.clear ? { bare: [whole ? 'lobby' : role] } : {}), ...(B.shut ? { shut: true } : {}) }, ...(P.night ? { time: 'night', shade: HALL_SHADE } : {}) };
+    const recipe = { ...m0, program: { ...m0.program, ...(B.basement ? { basement: B.basement } : {}), ...(B.fight ? { fight: B.fight } : {}), ...(B.layouts ? { layouts: B.layouts } : {}), ...(B.clear ? { bare: [whole ? 'lobby' : role] } : {}), ...(B.shut ? { shut: true } : {}) }, ...(P.night ? { time: 'night', shade: B.shade ?? HALL_SHADE } : {}) };
     const dry = assembleStageScene(recipe), hall = dry.rooms.find((r) => r.id.replace(/@\d+$/, '') === (whole ? 'lobby' : role));
     if (!hall) throw new Error(`infiltration.ground.building: the ${B.use} laid no ${whole ? 'lobby' : role}`);
     const lift = (dry.anchors ?? []).find((a) => a.kind === 'lift' && String(a.id).endsWith(`-${role}`));

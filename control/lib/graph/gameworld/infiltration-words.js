@@ -84,8 +84,12 @@ export function readInfiltration(v, at = 'infiltration') {
   // moored in it; its places said from the middle of its hall on its floor, its cover its rooms' stock)
   let building = null;
   if (v.ground?.building !== undefined) {
-    const B = v.ground.building, BK = ['use', 'seed', 'look', 'scale', 'basement', 'in', 'fight', 'layouts', 'clear', 'shut', 'ship', 'parked', 'cage', 'line'];
+    const B = v.ground.building, BK = ['shade', 'use', 'seed', 'look', 'scale', 'basement', 'in', 'fight', 'layouts', 'clear', 'shut', 'ship', 'harbor', 'cargoBay', 'parked', 'cage', 'line'];
     if (!isObj(B) || Object.keys(B).some((k) => !BK.includes(k)) || typeof B.use !== 'string') fail(`.ground.building is { ${BK.join(', ')} }: a building its program builds, played in its hall`);
+    if (B.shade !== undefined && !(Number.isFinite(B.shade) && B.shade >= 0.02 && B.shade <= 0.6)) fail('.ground.building.shade is 0.02 to 0.6');
+    if (B.harbor !== undefined && !(B.harbor === true && B.use === 'sea-pen' && B.ship)) fail('.ground.building.harbor needs a sea-pen with a ship');
+    if (B.cargoBay !== undefined && !(B.harbor && typeof B.cargoBay === 'string' && Array.isArray(v.machines) &&
+        v.machines.some(m => m?.id === B.cargoBay && m.craft === 'attackSub'))) fail('.ground.building.cargoBay needs a harbor and a submarine machine id');
     if (B.in !== undefined && !['hall', 'building'].includes(B.in)) fail(`.ground.building.in is 'hall' (played in its hall, places from its middle) or 'building' (the whole of it, places from its way in)`);
     if (B.scale !== undefined && !(Number.isFinite(B.scale) && B.scale >= 1 && B.scale <= 2)) fail('.ground.building.scale is 1 to 2 (laid larger for a third-person camera)');
     if (B.line !== undefined && !(B.line === true && B.parked !== undefined && B.cage === undefined)) fail('.ground.building.line is true: its parked vehicles a line down its hall\'s middle, each in its station, the line\'s console at its far end (it needs `parked`, and is not caged)');
@@ -193,11 +197,12 @@ export function readInfiltration(v, at = 'infiltration') {
   if (!Array.isArray(v.things ?? [])) fail('.things is a list of small objects a scene moves: { id, at, size, colour, z?, hidden? }');
   const things = (v.things ?? []).map((b, i) => {
     const w = `.things[${i}]`;
-    if (!isObj(b) || Object.keys(b).some((k) => !['id', 'at', 'size', 'colour', 'z', 'hidden'].includes(k))) fail(`${w} is { id, at, size, colour, z?, hidden? }`);
+    if (!isObj(b) || Object.keys(b).some((k) => !['id', 'at', 'size', 'colour', 'z', 'hidden', 'detail'].includes(k))) fail(`${w} is { id, at, size, colour, z?, hidden? }`);
     if (!(Array.isArray(b.size) && b.size.length === 3 && b.size.every((s) => Number.isFinite(s) && s > 0 && s <= 20))) fail(`${w}.size is [w, d, h] metres, each above 0 and at most 20 (a card, a door's leaf, a lift's platform)`);
     if (!HEX.test(b.colour ?? '')) fail(`${w}.colour is #rrggbb`);
     if (b.z !== undefined && !(Number.isFinite(b.z) && b.z >= -40 && b.z <= 40)) fail(`${w}.z is metres over the floor (under it: below), -40 to 40`);
-    return { id: named(b.id, w), at: place(b.at, `${w}.at`), size: b.size.slice(), colour: b.colour, z: r2(b.z ?? 0), ...(b.hidden ? { hidden: true } : {}) };
+    if (b.detail !== undefined && !['helmet','keycard','access-pass','sidearm'].includes(b.detail)) fail(w + '.detail is helmet, keycard, access-pass or sidearm');
+    return { id: named(b.id, w), at: place(b.at, `${w}.at`), size: b.size.slice(), colour: b.colour, ...(b.detail ? { detail: b.detail } : {}), z: r2(b.z ?? 0), ...(b.hidden ? { hidden: true } : {}) };
   });
   // MACHINES: a shelf's figure, still, a scene moves (a walker raised on its platform, a submarine dived): a mecha frame
   // (`mecha`, an archetype, and its `pose`: a stance's name) or a craft (`craft`, an archetype), standing `z` over the

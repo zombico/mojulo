@@ -5,6 +5,7 @@
  *   rule.carry: {
  *     items?: [{ id, name?, count, heal? }],   consumables: `heal` gives that much health back (to the body's own most)
  *     holstered?: true,                        it starts with nothing in hand
+ *     quick?: true,                          tap to put away or restore the last selection, hold to browse
  *     step?: 60,                               the look's travel a step of the menu takes (a mouse's pixels, a stick's push)
  *     locked?: '<item id>',                    THE KIT TAKEN (a holding block's: captured, its weapons gone): until the
  *                                              mission holds that item (mission.js state.ms.held), the weapon menu offers
@@ -44,23 +45,30 @@ export function buildCarry(E) {
     if (lockedNow && !C.holstered) { C.holstered = true; C.stash = p.weapon || null; p.weapon = null; }
     if (C.locked && !lockedNow) { C.holstered = false; p.loadoutIdx = 0; p.weapon = (p.loadoutWeapons && p.loadoutWeapons[0]) || C.stash || null; C.stash = null; p.kitBack = state.time || 0; }
     C.locked = lockedNow;
-    const want = p.downed || p.gone ? null : input.equipHold ? 'weapon' : input.itemHold ? 'item' : null;
+    // Never convert an interrupted hold into a release (especially for consumables).
+    if (input.cancelCarry || p.downed || p.gone) { C.menu = null; C.ps = 0; }
+    const want = input.cancelCarry || p.downed || p.gone ? null : input.equipHold ? 'weapon' : input.itemHold ? 'item' : null;
     let inp = input;
     if (want && C.menu !== want) {
-      C.menu = want; C.acc = 0;
+      C.menu = want; C.acc = 0; C.browsed = false; C.ps = 0;
       C.sel = want === 'weapon' ? (C.holstered ? 0 : (p.loadoutIdx || 0) + 1) : 0;
     }
     if (C.menu && want === C.menu) {
       const P = E.carryPlaces(p, C.menu), n = P.length, S = R.step > 0 ? R.step : 60, edge = input.step && input.step !== C.ps ? Math.sign(input.step) : 0;
       C.acc += (input.lookDX || 0);
-      let d = edge;
+      let d = edge || Math.sign(input.carryStep || 0);
       while (C.acc >= S) { d++; C.acc -= S; }
       while (C.acc <= -S) { d--; C.acc += S; }
+      if (d) C.browsed = true;
       if (n) C.sel = ((C.sel + d) % n + n) % n;
       inp = { ...input, lookDX: 0, lookDY: 0, fire: 0, aim: 0, melee: 0, cycle: 0, slot: 0 };
     } else if (C.menu && !want) {
       // let go: the place stepped to
-      const P = E.carryPlaces(p, C.menu), at = P[Math.min(C.sel, P.length - 1)];
+      const P = E.carryPlaces(p, C.menu);
+      if (R.quick && C.menu === 'weapon' && input.quickCarry && !C.browsed && P.length > 1) {
+        C.sel = C.holstered ? Math.min(P.length - 1, (p.loadoutIdx || 0) + 1) : 0;
+      }
+      const at = P[Math.min(C.sel, P.length - 1)];
       if (at && at.kind === 'none') { if (!C.holstered) { C.holstered = true; C.stash = p.weapon || null; p.weapon = null; } }
       else if (at && at.kind === 'weapon') {
         if (C.holstered) { C.holstered = false; p.weapon = (p.loadoutWeapons && p.loadoutWeapons[p.loadoutIdx || 0]) || C.stash || null; C.stash = null; }

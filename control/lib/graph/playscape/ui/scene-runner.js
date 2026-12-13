@@ -142,6 +142,7 @@ export function buildSceneRunner() {
       }
     } else {
       const A = S.active;
+      if (A.sc.performance) A.elapsed = (A.elapsed || 0) + dt;
       A.holdT = c.held && !A.choice ? A.holdT + dt : 0;   // a choice waits for its answer: no skipping past it
       if (!A.choice && (c.skip || A.holdT >= HOLD)) skip(S, out);
       else {
@@ -180,6 +181,7 @@ export function buildSceneRunner() {
     return {
       on: !!A,
       bars: S.bars,
+      ...(A && A.sc.performance ? { performance: { clip: A.sc.performance.clip, u: Math.min(1, (A.elapsed || 0) / A.sc.performance.seconds) } } : {}),
       line: L ? { who: L.who, name: L.name, text: L.text.slice(0, Math.floor(A.typed)), full: A.typed >= L.text.length, ...(L.expression ? { expression: L.expression } : {}), ...(L.take && !A.choice ? { take: takeAt(L.take, A.lt) } : {}) } : null,
       choice: A && A.choice ? { options: A.choice.options.map((o) => o.text), sel: A.sel } : null,
     };
