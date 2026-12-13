@@ -1,9 +1,16 @@
 import {it,expect} from 'vitest';
 import * as THREE from '../../../../public/vendor/three/three.core.min.js';
-import {mountScenery} from './scenery-wake.js';
+import {memoryScript} from './material-memory.js';
+import {mountScenery,sceneryWakeScript} from './scenery-wake.js';
 import {mountWake} from '../../rupa/wake.js';
 import {vayoEnvelope} from '../../rupa/vayo.js';
 import {emitThreeWorld} from '../scene-three.js';
+
+it('keeps the serialized wake and memory helpers independent of the module loader',()=>{
+  for(const script of [sceneryWakeScript({plant:true}),memoryScript()]){
+    expect(script).not.toContain('__vite_ssr_import_');
+  }
+});
 
 const make=(options={})=>mountScenery(THREE,mountWake,vayoEnvelope,{plant:true,cloth:true,water:true,...options});
 const boxes=fx=>fx.uniforms.uWakeBox.value.map(v=>v.w);

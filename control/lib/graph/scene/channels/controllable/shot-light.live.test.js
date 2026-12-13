@@ -37,6 +37,7 @@ afterAll(async () => { if (browser) await browser.close().catch(() => {}); });
 describe('the shot light on a side map\'s page', () => {
   it('only a side map\'s page carries it', () => {
     expect(page('side')).not.toContain('__shotLights');
+    expect(page('side-map', buster)).not.toContain('__vite_ssr_import_');
     expect(page('side-map')).toContain('__shotLights');
   });
 
