@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {cap,rails,nearRail,along,landing,yardAt,spots} from './yards.mjs';
+import {railWidth,stride,footfall,cap,rails,nearRail,along,landing,yardAt,spots} from './yards.mjs';
 
 test('lane to front walk stays on the cap across corners at different frame rates',()=>{
  for(const step of [.035,.158,.249]){
@@ -42,4 +42,33 @@ test('ground sightings respect facing, solid cover, height and clock',()=>{
  assert.ok(!spots(chef,17,19,0,[]));
  assert.ok(!spots({...chef,task:'inside'},17,14,0,[]));
  assert.ok(rails.every(r=>r.length>0));
+});
+
+test('quiet walk keeps at least three paw targets down and inside the cap',()=>{
+ const lifts=new Set();
+ for(let i=0;i<200;i++){
+  const distance=i*stride/200;
+  let down=0;
+  for(const side of [-1,1])for(const front of [false,true]){
+   const step=footfall(distance,side,front);
+   assert.ok(Math.abs(step.lateral)<railWidth/2);
+   if(step.lift<1e-8)down++;
+   else lifts.add([side,front].join());
+  }
+  assert.ok(down>=3);
+ }
+ assert.equal(lifts.size,4);
+});
+
+test('planted steps hold their world position as Grande advances',()=>{
+ for(const side of [-1,1])for(const front of [false,true]){
+  const start=stride*((side<0 ? .5 : 0)+(front ? .25 : 0));
+  const print=start+footfall(start,side,front).forward;
+  for(let i=1;i<75;i++){
+   const d=start+stride*i/100;
+   const foot=footfall(d,side,front);
+   assert.ok(foot.lift<1e-8);
+   assert.ok(Math.abs(d+foot.forward-print)<1e-8);
+  }
+ }
 });

@@ -65,3 +65,17 @@ export function spots(r,x,y,z,blocks){
  }
  return true;
 }
+
+// A lateral-sequence walk. Each paw stays planted for three beats, then
+// swings through to its next print. Distance drives phase, even under Shift.
+export const railWidth=.22, stride=.69;
+export function footfall(distance,side,front){
+ const phase=(distance/stride+(side<0 ? .5 : 0)+(front ? .75 : 0))%1;
+ const swing=clamp((phase-.75)*4,1);
+ const land=swing*swing*(3-2*swing);
+ return {
+  forward:stride*(.375-phase+land),
+  lift:.066*Math.sin(Math.PI*swing)**2,
+  lateral:side*railWidth*.203
+ };
+}

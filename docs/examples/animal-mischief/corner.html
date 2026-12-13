@@ -23,7 +23,7 @@ nav[hidden],#time[hidden]{display:none}
 <nav id="acts" style="bottom:78px" hidden><button data-act="blink">Blink</button> · <button data-act="sniff">Sniff</button> · <button data-act="scratch">Scratch</button></nav>
 <script type="importmap">/*modules*/</script>
 <script type="module">
-import {rails,cap,nearRail,along,landing,yardAt,spots} from 'yards';
+import {rails,cap,railWidth,stride,footfall,nearRail,along,landing,yardAt,spots} from 'yards';
 import {end,routines,smooth,timeLabel,windowFade} from 'evening';
 import * as T from 'three';
 import {GLTFLoader} from 'loader';
@@ -466,19 +466,19 @@ for(const x of [-9.4,-1.68,6.5,15.62,22.46])light(x,34.18,2.84,4.27);
 const buildings=blocks.filter(([, ,w,d])=>w>=2&&d>=2);
 const opaque=[...buildings];
 const firstFence=blocks.length;
-// A broad, pale coping is the continuous route marker at raccoon height.
+// A narrow, pale coping is the continuous route marker at raccoon height.
 for(const r of rails){
  const {x,y,u,v,dx,dy,length}=r,n=Math.ceil(length/.19),w=length/n;
  const rail=(s,z,l,d,h,c)=>put(x+s*dx,y+s*dy,z,dx?l:d,dx?d:l,h,c);
  for(let j=0;j<n;j++){
-  rail((j+.5)*w,.68,w-.01,.105,1.36,pick([0xb26348,0x934538,0xab5340,0x85463f]));
+  rail((j+.5)*w,.68,w-.01,.065,1.36,pick([0xb26348,0x934538,0xab5340,0x85463f]));
   if(j%9===0)rail(j*w,.72,.19,.19,1.44,wood);
  }
  for(const z of [.22,1.2])rail(length/2,z,length,.15,.095,0x763d35);
- rail(length/2,1.39,length,.29,.12,wood);
- rail(length/2,1.48,length+.06,.54,.08,0xefad69);
- for(const a of [0,length])rail(a,1.47,.58,.58,.117,cream);
- block((x+u)/2,(y+v)/2,Math.abs(u-x)+.16,Math.abs(v-y)+.16);
+ rail(length/2,1.39,length,.15,.12,wood);
+ rail(length/2,1.48,length+.06,railWidth,.08,0xefad69);
+ for(const a of [0,length])rail(a,1.47,.27,.27,.105,cream);
+ block((x+u)/2,(y+v)/2,Math.abs(u-x)+.13,Math.abs(v-y)+.13);
  shadow((x+u)/2,(y+v)/2,dx?length*1.45:1.65,dx?1.65:length*1.45);
 }
 opaque.push(...blocks.slice(firstFence));
@@ -736,6 +736,79 @@ function rotate(chain,pivot,rx,ry,rz){
   b.quaternion.premultiply(axis);
  }
 }
+// The four-paw pose has separate joints in mascot space. Retarget the
+// elbows and knees toward the narrow footprints without scaling the body.
+const legs=[];
+for(const side of [1,-1]){
+ const suffix=side>0?'R':'L';
+ const joint=name=>bones[name+suffix];
+ const fingers=saved.map(([b])=>b).filter(b=>b.name.includes('digit')&&b.name.endsWith(suffix));
+ legs.push({side,front:true,upper:joint('upperArm'),lower:joint('foreArm'),tip:joint('hand'),ends:fingers},
+  {side,front:false,upper:joint('thigh'),lower:joint('shin'),tip:joint('meta'),ends:[joint('toes')]});
+}
+const tail=[bones.tail,bones.tailEnd];
+const balancingBody=[bones.pelvis,bones.torso,bones.neck,bones.rump,...face,...tail];
+let travel=0,pace=0,balance=0;
+function alignBone(b,from,to){
+ axis.setFromUnitVectors(from.normalize(),to.normalize());
+ b.quaternion.premultiply(axis);
+}
+function placeLeg({side,front,upper,lower,tip,ends},amount,lean){
+ const scale=panda.scale.x;
+ const step=footfall(travel,side,front);
+ const origin=upper.position.clone(),elbow=lower.position.clone(),paw=tip.position.clone();
+ const first=elbow.clone().sub(origin),second=paw.clone().sub(elbow);
+ // A narrow track leaves a slight toe overhang. At an end or a junction
+ // project the intended pad back onto the wood before solving the chain.
+ const alongAxis=(front ? .18 : -.18)+step.forward*pace/scale;
+ const cs=Math.cos(facing),sn=Math.sin(facing);
+ const mid=nearRail(x-sn*alongAxis*scale,y+cs*alongAxis*scale);
+ const across=((mid.x-x)*cs+(mid.y-y)*sn+step.lateral)/scale;
+ const fore=(-(mid.x-x)*sn+(mid.y-y)*cs)/scale;
+ const target=new V(across,.2+fore,paw.z-(front ? .015 : .019)+step.lift*pace/scale);
+ upper.position.lerp(new V(side*(front ? .137 : .162)+lean,origin.y+(front ? .027 : -.042),origin.z+.034),amount);
+ tip.position.lerp(target,amount);
+ const shift=tip.position.clone().sub(paw);
+ for(const end of ends)end.position.add(shift);
+ // Bias the hinge outward, folding elbows back and knees forward.
+ const span=tip.position.clone().sub(upper.position);
+ const len=Math.max(.001,span.length()),dir=span.divideScalar(len);
+ const bend=new V(.42*side,front?-1:1,0);
+ bend.addScaledVector(dir,-bend.dot(dir)).normalize();
+ const a=first.length(),b=second.length();
+ const split=T.MathUtils.clamp((len*len+a*a-b*b)/(2*len),.12*len,.88*len);
+ const radius=Math.sqrt(Math.max(.0018,a*a-split*split));
+ const hinge=upper.position.clone().addScaledVector(dir,split).addScaledVector(bend,radius);
+ lower.position.lerp(hinge,amount);
+ alignBone(upper,first,lower.position.clone().sub(upper.position));
+ alignBone(lower,second,tip.position.clone().sub(lower.position));
+}
+function narrowWalk(dt,distance){
+ // Roll into the pose in the air. On a halt settle any raised paw, with
+ // no cycling of the legs while standing still.
+ const amount=jump?(jump.h===cap?smooth(.2,.93,jump.t):1-smooth(.07,.8,jump.t)):Number(riding);
+ if(!amount){travel=pace=balance=0;return}
+ const walking=riding&&!jump&&distance>0;
+ if(walking)travel+=distance;
+ pace+=(Number(walking)-pace)*(1-Math.exp(-dt*(walking?16:22)));
+ const phase=2*pi*travel/stride;
+ const sway=Math.sin(phase)*pace;
+ const lean=.017*sway;
+ for(const leg of legs)placeLeg(leg,amount,lean);
+ const roll=amount*(.026*sway+.045*balance);
+ const pivot=bones.pelvis.position.clone();
+ rotate(balancingBody,pivot,0,roll,0);
+ const lift=amount*(.101+.006*pace*Math.cos(phase*2));
+ for(const b of balancingBody){b.position.x+=lean*amount;b.position.z+=lift}
+ rotate(face,bones.head.position.clone(),-.035*amount,-roll*.75,0);
+ const sweep=-.21*Math.sin(phase-.54)*pace+.07*Math.sin(seconds*1.64)-balance*.36;
+ rotate(tail,bones.tail.position.clone(),-.23*amount,0,amount*sweep);
+ rotate([bones.tailEnd],bones.tailEnd.position.clone(),amount*.09,0,amount*.12*Math.sin(phase-1.1)*pace);
+ // The root is at the hips. Centre the support polygon over the route.
+ panda.position.x+=Math.sin(facing)*.2*panda.scale.x*amount;
+ panda.position.y-=Math.cos(facing)*.2*panda.scale.x*amount;
+}
+
 let rest=0,requested='',elapsed=0;
 const durations={blink:.24,sniff:1.75,scratch:2.1};
 function gesture(name){
@@ -779,7 +852,7 @@ const keys=new Set(),nav=document.querySelector('nav');
 const feet=new T.Mesh(disk,shade.clone());feet.material.color.set(0x24102c);feet.scale.set(2.14,1.58,1);scene.add(feet);
 let yardView,x,y,z,yaw,facing,dist,height,pitch,pose,camBlend;
 function view(index){
- camBlend=null;riding=false;jump=null;until=alert=0;seen=false;
+ travel=pace=balance=0;camBlend=null;riding=false;jump=null;until=alert=0;seen=false;
  const n=Number(index);yardView=n===5;
  [x,y,yaw,facing,dist,height,pitch]=[
   [-.51,3.09,.058,-1.88,3.78,1.34,-.018],
@@ -879,7 +952,7 @@ function feedback(dt){
  if(alert>=1&&!seen){say('Spotted!  ·  Break sight or climb');seen=true}
  if(!alert)seen=false;
  if(riding&&notice.startsWith('Spotted'))until=0;
- const prompt=riding?'Fence  ·  Hold a direction + Space to drop':
+ const prompt=riding?'Quiet walk  ·  Hold a direction + Space to drop':
   jump?'':yard==='Laundry court'&&!gotSlice&&z<.2&&Math.hypot(x-15.51,y-14.91)<1.62?'E  ·  Pocket a pizza slice':
   yard==='Pumpkin patch'&&z<.2&&Math.hypot(x-17.34,y-5.66)<1.64?'E  ·  Spin the scarecrow':
   target()?'Space  ·  Climb fence':yard;
@@ -887,7 +960,7 @@ function feedback(dt){
  hint.hidden=nav.hidden||portrait||!hint.textContent;
 }
 function move(dt){
- const wasJumping=!!jump;
+ const wasJumping=!!jump,previousFacing=facing;
  const [a,b]=direction(),run=keys.has('ShiftLeft')||keys.has('ShiftRight');
  const dx=Math.sin(yaw),dy=Math.cos(yaw),ox=x,oy=y;
  if(jump){
@@ -905,7 +978,7 @@ function move(dt){
  }else if(a||b){
   pose=false;
   if(riding){
-   const p=along(x,y,a,b,(run?3.55:2.18)*dt);
+   const p=along(x,y,a,b,(run?1.62:1.02)*dt);
    if(p){x=p.x;y=p.y}
   }else{
    const step=(run?4.6:2.6)*dt;
@@ -922,13 +995,16 @@ function move(dt){
  }
  feedback(dt);
  const low=riding||wasJumping||pose&&repose==='fours';
- animate(wasJumping?'fours':moving?(run&&!riding?'gallop':'trot'):riding?'fours':pose?repose:'idle');mixer.update(dt);
+ animate(wasJumping||riding?'fours':moving?(run?'gallop':'trot'):pose?repose:'idle');mixer.update(dt);
  for(const [b,p,q] of saved){p.copy(b.position);q.copy(b.quaternion)}
  idle(dt,moving||jump,low);
  panda.position.set(x,y,z);panda.rotation.z=facing;
  panda.rotation.x=jump?(jump.h>.2 ? .59 : -.34)*Math.sin(jump.t*pi):0;
+ const yawDelta=facing-previousFacing;
+ balance+=(T.MathUtils.clamp(Math.sin(yawDelta)/Math.max(.01,dt*6),-1,1)-balance)*(1-Math.exp(-dt*8));
+ narrowWalk(dt,wasJumping?0:Math.hypot(x-ox,y-oy));
  feet.visible=!jump;feet.position.set(x,y,z+.029);
- feet.scale.set(riding ? .63 : 2.14,riding?1.14:1.58,1);
+ feet.scale.set(riding ? railWidth*1.16 : 2.14,riding?1.14:1.58,1);
  feet.rotation.z=facing;
  // Lift over the low fences. Keep the camera on this side of tall buildings.
  const garden=(!pose||yardView)&&x>13.86&&x<20.35&&y>2.4&&y<17.5;
