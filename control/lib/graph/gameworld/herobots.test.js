@@ -3,7 +3,7 @@
 // Zero Boy none but a saber in his right hand and a ponytail out of his helm, in his own colours; the same hero, the same
 // spec.
 import { describe, it, expect } from 'vitest';
-import { HEROBOTS, herobotSpec, herobotGalaxy, FULL_POWER, GALAXY_TINTS, GALAXY_GEAR, GALAXY_CREST, GALAXY_SUIT } from './herobots.js';
+import { HEROBOTS, herobotSpec, herobotGalaxy, FULL_POWER, GALAXY_TINTS, GALAXY_GEAR, GALAXY_SUIT } from './herobots.js';
 import { ANIME_STYLES } from '../polygonizer/anime-styles.js';
 import { heroRecord } from '@/lib/mcp/tools/layered.js';
 
@@ -20,6 +20,7 @@ describe('the herobots', () => {
   it('Galaxy Boy the cannon; Zero Boy a saber in his right hand, a ponytail, his own colours', () => {
     const G = herobotSpec('galaxy-boy'), Z = herobotSpec('zero-boy');
     expect(G.adorn.language.cannon).toBe('R');
+    expect(G.adorn.language.brief).toBe('none');
     expect(G.gear).toBeUndefined();
     expect(Z.adorn.language).toBeUndefined();
     expect(Z.gear.right).toMatchObject({ item: 'sword', style: 'saber' });
@@ -40,7 +41,7 @@ describe('the herobots', () => {
     const sig = A.adorn.with[0].signature;
     expect(sig.ponytail.twin).toBeGreaterThan(0);
     expect(sig.horns).toBeDefined();
-    expect(A.adorn.language).toEqual({ brief: 'none', chest: 'bodice' });
+    expect(A.adorn.language).toEqual({ brief: 'none', chest: 'bodice', orbit: 'comet', collar: 'none' });
     expect(Z.adorn.with[0].signature.horns).toBeUndefined();
   });
   it('a cast\'s face on the hero\'s own body: its face words over the cast\'s, its body tune undone (its height kept)', () => {
@@ -75,13 +76,21 @@ describe('Galaxy Gear on a herobot', () => {
 
 describe('the head\'s Galaxy Gear', () => {
   const helm = (spec) => spec.adorn.with[0];
-  it('worn, the helm in the Galaxy group under its crest, its window\'s rims, V and gem as they were; not worn, as it was', () => {
+  it('keeps the clear flight window and extends rear pods on head upgrade', () => {
     const plain = herobotSpec('galaxy-boy'), worn = herobotSpec('galaxy-boy', { gear: ['head'] }), H0 = helm(plain), H1 = helm(worn);
-    expect(H0.signature.crest).toBeUndefined();
-    expect(H1.signature.crest).toEqual(GALAXY_CREST);
-    expect(H1.group).toBe('Galaxy'); expect(H1.signature.group).toBe('Galaxy'); expect(H1.signature.ears.group).toBe('Galaxy');
+    expect(H0.signature.flight.powered).toBe(false);
+    expect(H1.signature.flight.powered).toBe(true);
+    expect(H1.group).toBe('Galaxy'); expect(H1.signature.group).toBe('Galaxy');
     expect(H1.signature.window).toEqual(H0.signature.window);
-    expect(H1.signature.gem.group).toBe(H0.signature.gem.group);
+    expect(H1.signature.window.v).toBeUndefined();
+    expect(H1.signature.gem).toBeUndefined();
+    const base=helm(herobotSpec('astro-girl')).signature;
+    const powered=helm(herobotSpec('astro-girl',{full:true})).signature;
+    expect(base.gem.shape).toBe('diamond');
+    expect(powered.window.v).toEqual(base.window.v);
+    expect(powered.horns.len).toBeGreaterThan(base.horns.len);
+    expect(powered.crest).toBeUndefined();
+    expect(helm(herobotSpec('zero-boy')).signature.flight).toBeUndefined();
     // (the head is the helm's, not the suit's: the suit wears no gear for it)
     expect(worn.adorn.language.gear).toBeUndefined();
     expect(worn.palette.Galaxy).toMatch(/^#/);

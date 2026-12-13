@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { combatPose } from './combat-view.js';
+import { combatPose, robotRim } from './combat-view.js';
 import { controllableChannelScript } from './index.js';
 
 it('delays torso recoil behind the cannon, then settles both', () => {
@@ -28,4 +28,15 @@ it('emits once on combat side maps only, before the rigs are built', () => {
   expect(script.indexOf('const __combat =')).toBeLessThan(script.indexOf('const m = __makeBody(e)'));
   expect(script.indexOf('__combat.tick(__bodies)')).toBeGreaterThan(script.indexOf('for (const e of __world.entities) __syncEntity(e, dt)'));
   expect(controllableChannelScript([pilot],null,{p:fig})).not.toContain('mountCombat');
+});
+
+it('selects the orbital robots including both bosses and leaves unrelated rigs alone',()=>{
+  const lit=(figure,team='foes')=>robotRim({team,body:{figure}});
+  for (const name of ['patrol','spring','rammer','bulldozer','gunner','bunker','wasp','gnat'])
+    expect(lit('foe-'+name)).toBe(true);
+  expect(lit('mini-bulwark')).toBe(true);
+  expect(lit('boss-drake')).toBe(true);
+  expect(lit('foe-patrol','friends')).toBe(false);
+  expect(lit('foe-wizard')).toBe(false);
+  expect(robotRim({team:'foes'})).toBe(false);
 });

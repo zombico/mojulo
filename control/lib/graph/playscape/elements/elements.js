@@ -164,7 +164,8 @@ export const BOLT_SHAPE = Object.freeze({ arcR: 0.6, zBase: 0.3, zSpan: 1.3 });
 const COAT_SHAPES = ['breathe', 'grow', 'flash', 'flicker', 'hold'];
 const ENVS = ['steady', 'ends', 'in', 'out'];
 const ICE_MODES = ['encase', 'spikes'];
-export const LOOK_LAYERS = Object.freeze(['color', 'coat', 'motes', 'drift', 'bolts', 'fire', 'ice', 'water', 'steam', 'shield', 'aura']);
+export const FILAMENTS = Object.freeze(['ssj-aura','charge','accumulate','hit','shock','ward','heal','drain','enchant','sparkle']);
+export const LOOK_LAYERS = Object.freeze(['color', 'coat', 'motes', 'drift', 'bolts', 'fire', 'ice', 'water', 'steam', 'shield', 'aura', 'filaments', 'refraction', 'debris']);
 export const GLYPHS = Object.freeze(['dot', 'soft', 'streak', 'drop', 'flake', 'leaf', 'spark', 'chip']);
 const SPRAY_FROM = ['point', 'ground', 'shell', 'cloud'];
 const HEX = /^#[0-9a-f]{6}$/i;
@@ -267,6 +268,18 @@ export function readLook(v, where, looks = null) {
   const bad = Object.keys(v).filter((k) => !LOOK_LAYERS.includes(k));
   if (bad.length) throw new Error(`${where} has no layer ${bad.join(', ')}: its layers are ${LOOK_LAYERS.join(', ')}`);
   const out = { color: v.color === undefined ? [1, 1, 1] : readColor(v.color, `${where}.color`), coat: null, motes: [], drift: [], bolts: null, fire: null, ice: null, water: null, steam: null };
+  if (v.refraction !== undefined) {
+    if (!num(v.refraction)||v.refraction<0||v.refraction>2) throw new Error(where+'.refraction must be 0 to 2');
+    if (v.refraction>0) out.refraction=v.refraction;
+  }
+  if (v.debris !== undefined) {
+    if (!['lift','burst'].includes(v.debris)) throw new Error(where+'.debris must be lift or burst');
+    out.debris=v.debris;
+  }
+  if (v.filaments !== undefined) {
+    if (!FILAMENTS.includes(v.filaments)) throw new Error(where+'.filaments must be one of '+FILAMENTS.join(', '));
+    out.filaments = v.filaments;
+  }
   if (v.coat !== undefined && v.coat !== false) {
     const c = v.coat === true ? {} : v.coat;
     if (!isObj(c)) throw new Error(`${where}.coat is { k, hz, p, shape, dark? } or false`);
@@ -280,7 +293,8 @@ export function readLook(v, where, looks = null) {
   if (v.bolts !== undefined && v.bolts !== false) {
     const b = v.bolts === true ? {} : v.bolts;
     if (!isObj(b)) throw new Error(`${where}.bolts is { width?, color?, bright? } or true`);
-    out.bolts = { width: num(b.width) && b.width > 0 ? b.width : 0.02, ...(b.bright ? { bright: true } : {}), ...(b.color !== undefined ? { color: readColor(b.color, `${where}.bolts.color`) } : {}) };
+    if (b.flash !== undefined && typeof b.flash !== 'boolean') throw new Error(where+'.bolts.flash must be boolean');
+    out.bolts = { ...(b.flash ? {flash:true} : {}), width: num(b.width) && b.width > 0 ? b.width : 0.02, ...(b.bright ? { bright: true } : {}), ...(b.color !== undefined ? { color: readColor(b.color, `${where}.bolts.color`) } : {}) };
   }
   if (v.fire !== undefined && v.fire !== false) {
     const f = v.fire === true ? {} : v.fire;
@@ -298,7 +312,8 @@ export function readLook(v, where, looks = null) {
   if (v.shield !== undefined && v.shield !== false) {
     const c = v.shield === true ? {} : v.shield;
     if (!isObj(c) || (c.r !== undefined && !(num(c.r) && c.r >= 0.4 && c.r <= 8)) || (c.cells !== undefined && !(num(c.cells) && c.cells >= 2 && c.cells <= 20))) throw new Error(`${where}.shield is { r?: metres 0.4 to 8, cells?: 2 to 20 across, color? }`);
-    out.shield = { r: c.r ?? 1.3, cells: c.cells ?? 6, ...(c.color !== undefined ? { color: readColor(c.color, `${where}.shield.color`) } : {}) };
+    if (c.fit!==undefined && typeof c.fit!=='boolean') throw new Error(where+'.shield.fit must be boolean');
+    out.shield = { ...(c.fit===false?{fit:false}:{}), r: c.r ?? 1.3, cells: c.cells ?? 6, ...(c.color !== undefined ? { color: readColor(c.color, `${where}.shield.color`) } : {}) };
   }
   // an AURA: spirit onions and rings of spikes round the body (only when given, so a look without one is the one it was)
   if (v.aura !== undefined && v.aura !== false) out.aura = readAura(v.aura, `${where}.aura`);
@@ -333,32 +348,32 @@ export function readLooks(play) {
 const P = (spec) => readLook(spec, 'preset');
 export const LOOKS = Object.freeze({
   glow: P({ color: [0.6, 0.8, 1], coat: { k: 0.6, hz: 0.6 }, motes: { count: 1, trail: 1, r: 0, z: 0.65, size: 1.8, pulse: 0.4, cycle: 10.5 } }),
-  orbit: P({ color: [0.2, 1, 0.75], coat: { k: 0.5, hz: 0.5 }, motes: { count: 2, trail: 8, lag: 0.056, cycle: 6.28, turn: 1, r: 0.85, z: 0.62, wobble: [0.22, 2] } }),
-  rise: P({ color: [1, 0.75, 0.4], coat: { k: 0.55, hz: 0.8 }, motes: { count: 2, trail: 8, lag: 0.045, cycle: 6.28, turn: 2, r: [0.5, 0.35], z: [0.12, 1.62], env: 'ends' } }),
-  spiral: P({ color: [0.55, 0.75, 1], coat: { k: 0.85, hz: 0, shape: 'grow' }, motes: { count: 2, trail: 8, lag: 0.05, cycle: 6.28, turn: -1.5, r: [1.45, 0.15], z: [1.2, 0.65], env: 'in' } }),
-  burst: P({ color: [1, 0.35, 0.15], coat: { k: 1, hz: 0, shape: 'flash' }, motes: { count: 6, trail: 4, lag: 0.05, cycle: 0.7, turn: 0, r: [0.25, 1.6], z: [0.75, 0.7], arc: 0.2, env: 'out' } }),
-  converge: P({ color: [0.75, 0.45, 1], coat: { k: 0.45, hz: 1.5, shape: 'grow' }, motes: { count: 3, trail: 10, lag: 0.03, cycle: 6.28, turn: -3, r: [2.3, 0.18], z: [1.75, 0.65], env: 'in' } }),
-  ring: P({ color: [1, 0.85, 0.35], coat: { k: 0.85, hz: 0.25, p: 1.4 }, motes: { count: 3, trail: 6, lag: 0.035, cycle: 6.28, turn: 1, r: 0.95, z: 0.72, tilt: 90 } }),
-  twinkle: P({ color: [1, 0.95, 0.7], coat: { k: 0.3, hz: 2, p: 3 }, motes: { count: 12, cycle: 6.28, scatter: [1.7, 1.1, 1.3], z: 0.75 } }),
-  fall: P({ color: [0.45, 0.9, 0.35], coat: { k: 0.55, hz: 0.6, p: 3 }, motes: { count: 2, trail: 8, lag: 0.04, cycle: 6.28, turn: -1.5, r: [0.25, 1.35], z: [1.5, 0.05], env: 'ends' } }),
+  orbit: P({ filaments: 'enchant', color: [0.2, 1, 0.75], coat: { k: 0.5, hz: 0.5 }, motes: { count: 2, trail: 8, lag: 0.056, cycle: 6.28, turn: 1, r: 0.85, z: 0.62, wobble: [0.22, 2] } }),
+  rise: P({ filaments: 'heal', color: [1, 0.75, 0.4], coat: { k: 0.55, hz: 0.8 }, motes: { count: 2, trail: 8, lag: 0.045, cycle: 6.28, turn: 2, r: [0.5, 0.35], z: [0.12, 1.62], env: 'ends' } }),
+  spiral: P({ filaments: 'charge', color: [0.55, 0.75, 1], coat: { k: 0.85, hz: 0, shape: 'grow' }, motes: { count: 2, trail: 8, lag: 0.05, cycle: 6.28, turn: -1.5, r: [1.45, 0.15], z: [1.2, 0.65], env: 'in' } }),
+  burst: P({ debris: 'burst', filaments: 'hit', color: [1, 0.35, 0.15], coat: { k: 1, hz: 0, shape: 'flash' }, motes: { count: 6, trail: 4, lag: 0.05, cycle: 0.7, turn: 0, r: [0.25, 1.6], z: [0.75, 0.7], arc: 0.2, env: 'out' } }),
+  converge: P({ filaments: 'accumulate', color: [0.75, 0.45, 1], coat: { k: 0.45, hz: 1.5, shape: 'grow' }, motes: { count: 3, trail: 10, lag: 0.03, cycle: 6.28, turn: -3, r: [2.3, 0.18], z: [1.75, 0.65], env: 'in' } }),
+  ring: P({ filaments: 'ward', color: [1, 0.85, 0.35], coat: { k: 0.85, hz: 0.25, p: 1.4 }, motes: { count: 3, trail: 6, lag: 0.035, cycle: 6.28, turn: 1, r: 0.95, z: 0.72, tilt: 90 } }),
+  twinkle: P({ filaments: 'sparkle', color: [1, 0.95, 0.7], coat: { k: 0.3, hz: 2, p: 3 }, motes: { count: 12, cycle: 6.28, scatter: [1.7, 1.1, 1.3], z: 0.75 } }),
+  fall: P({ filaments: 'drain', color: [0.45, 0.9, 0.35], coat: { k: 0.55, hz: 0.6, p: 3 }, motes: { count: 2, trail: 8, lag: 0.04, cycle: 6.28, turn: -1.5, r: [0.25, 1.35], z: [1.5, 0.05], env: 'ends' } }),
   column: P({ color: [0.27, 0.77, 0.41], coat: { k: 0.35, hz: 0.4 }, motes: { count: 1, trail: 9, lag: 0.111, cycle: 3, turn: 0, r: 0, z: [0.3, 4.5], pulse: 0.3 } }),
-  flare: P({ color: [1, 0.82, 0.25], coat: { k: 1, hz: 1.2, p: 1.6 }, motes: [{ count: 1, trail: 1, r: 0, z: 0.95, size: 1.8, pulse: 0.3, cycle: 6.28 }, { count: 14, trail: 1, spread: 'random', cycle: 6.28, turn: 0.08, r: [0.72, 0.1], z: [0.1, 2.2], env: 'ends', size: 0.55 }] }),
-  kokusen: P({ color: [1, 0.12, 0.15], coat: { k: 0.9, hz: 0, p: 1.8, shape: 'flicker', dark: true }, bolts: { width: 0.02 }, motes: { count: 1, trail: 1, r: 0, z: 0.95, size: 1.5, pulse: 0.3, cycle: 3.14 } }),
+  flare: P({ filaments: 'ssj-aura', color: [1, 0.82, 0.25], coat: { k: 1, hz: 1.2, p: 1.6 }, motes: [{ count: 1, trail: 1, r: 0, z: 0.95, size: 1.8, pulse: 0.3, cycle: 6.28 }, { count: 14, trail: 1, spread: 'random', cycle: 6.28, turn: 0.08, r: [0.72, 0.1], z: [0.1, 2.2], env: 'ends', size: 0.55 }] }),
+  kokusen: P({ debris: 'burst', color: [1, 0.12, 0.15], coat: { k: 0.9, hz: 0, p: 1.8, shape: 'flicker', dark: true }, bolts: { width: 0.02, flash:true }, motes: { count: 1, trail: 1, r: 0, z: 0.95, size: 1.5, pulse: 0.3, cycle: 3.14 } }),
   fire: P({ color: [1, 0.52, 0.22], coat: { k: 0.6, hz: 4, p: 1.6 }, fire: { size: 1.5 } }),
   blaze: P({ color: [1, 0.5, 0.2], coat: { k: 0.95, hz: 2, p: 1.3 }, fire: { size: 3.5 } }),
   ice: P({ color: [0.78, 0.92, 1], coat: { k: 0.7, hz: 0, p: 1.8, shape: 'hold' }, ice: { mode: 'encase' } }),
   frost: P({ color: [0.78, 0.92, 1], coat: { k: 0.7, hz: 0, p: 1.8, shape: 'hold' }, ice: { mode: 'spikes' } }),
   wet: P({ color: [0.62, 0.82, 1], coat: { k: 0.45, hz: 0.3, p: 3.2 }, water: {} }),
   steam: P({ color: [1, 0.95, 0.9], coat: { k: 0.35, hz: 0.5, p: 2.2 }, steam: {} }),
-  shock: P({ color: [0.55, 0.75, 1], coat: { k: 0.8, hz: 0, p: 1.6, shape: 'flicker' }, bolts: { width: 0.016, bright: true }, drift: { glyph: 'streak', count: 14, from: 'shell', r: 0.35, z: [0.3, 1.5], v: 2.6, el: [-30, 60], gravity: 6, life: 0.45, size: 0.08, color: [0.85, 0.93, 1] } }),
+  shock: P({ filaments: 'shock', color: [0.55, 0.75, 1], coat: { k: 0.8, hz: 0, p: 1.6, shape: 'flicker' }, bolts: { width: 0.016, bright: true }, drift: { glyph: 'streak', count: 14, from: 'shell', r: 0.35, z: [0.3, 1.5], v: 2.6, el: [-30, 60], gravity: 6, life: 0.45, size: 0.08, color: [0.85, 0.93, 1] } }),
   rain: P({ color: [0.6, 0.75, 1], coat: { k: 0.4, hz: 0.25, p: 3 }, drift: { glyph: 'drop', count: 26, from: 'cloud', r: 0.5, z: 2.45, go: [0, 0, -6.5], life: 0.55, size: 0.07, env: 'steady', rings: true } }),
   snow: P({ color: [0.92, 0.96, 1], coat: { k: 0.35, hz: 0, p: 3, shape: 'hold' }, drift: { glyph: 'flake', count: 30, from: 'ground', r: 1.1, z: 2.4, go: [0, 0, -0.55], swirl: 0.05, life: 4.4, spin: 0.2, size: 0.1, env: 'ends' } }),
   wind: P({ color: [0.85, 0.95, 0.9], coat: false, drift: [{ glyph: 'streak', count: 10, from: 'shell', r: 0.9, z: [0.2, 1.7], swirl: 0.55, life: 1.1, size: 0.16, env: 'ends' }, { glyph: 'leaf', count: 9, from: 'shell', r: 0.75, z: [0.1, 1.5], go: [0, 0, 0.35], swirl: 0.4, life: 2.6, spin: 0.9, size: 0.13, env: 'ends', color: [0.55, 0.72, 0.3] }] }),
   embers: P({ color: [1, 0.55, 0.2], coat: { k: 0.45, hz: 1.4, p: 2.4 }, drift: { glyph: 'spark', count: 22, from: 'shell', r: 0.3, z: [0.1, 1.2], v: 0.3, el: [30, 90], gravity: -0.9, swirl: 0.08, life: 2, size: 0.07, env: 'ends' } }),
-  ward: P({ color: [0.45, 0.85, 1], coat: { k: 0.3, hz: 0.5, p: 2.6 }, shield: { r: 1.3, cells: 6 } }),
+  ward: P({ refraction: 1.35, filaments: 'ward', color: [0.45, 0.85, 1], coat: { k: 0.3, hz: 0.5, p: 2.6 }, shield: { r: 1.3, cells: 6 } }),
   dusty: P({ color: [0.72, 0.62, 0.48], coat: false, drift: { glyph: 'soft', count: 14, from: 'ground', r: 0.55, z: 0.06, v: 0.35, el: [0, 25], life: 1.8, grow: 1.8, size: 0.28, env: 'ends' } }),
   // powering up: a gold rim breathing fast, spirit onions spinning round the body, spikes turning round them, sparks rising
-  'power-up': P({ color: [1, 0.84, 0.28], coat: { k: 0.75, hz: 2.2, p: 1.5 }, aura: 'power-up', drift: { glyph: 'spark', count: 16, from: 'shell', r: 0.5, z: [0.1, 1.6], v: 0.4, el: [60, 90], gravity: -2.2, life: 0.9, size: 0.08, env: 'ends' } }),
+  'power-up': P({ refraction: 1, debris: 'lift', filaments: 'ssj-aura', color: [1, 0.84, 0.28], coat: { k: 0.75, hz: 2.2, p: 1.5 }, aura: 'power-up', drift: { glyph: 'spark', count: 16, from: 'shell', r: 0.5, z: [0.1, 1.6], v: 0.4, el: [60, 90], gravity: -2.2, life: 0.9, size: 0.08, env: 'ends' } }),
 });
 export const LOOK_NAMES = Object.freeze(Object.keys(LOOKS));
 

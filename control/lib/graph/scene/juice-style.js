@@ -247,7 +247,7 @@ export function juiceFloor(style) {
     charge: Object.freeze({ ...F.charge, time: r3(F.charge.time * pick('anticipation', Fl.anticipation)) }),
     stretch: r3(S.stretch !== undefined ? S.stretch : F.stretch * Fl.stretch),
     arc: r3(F.arc * pick('arc', Fl.arc)),
-    sparks: Object.freeze({ ...F.sparks, glyph: glyphs[F.sparks.glyph] ?? F.sparks.glyph, count: Math.max(1, Math.round(F.sparks.count * sparkK)), life: r3(F.sparks.life * Fl.sparkLife) }),
+    sparks: Object.freeze({ ...F.sparks, glyph: glyphs[F.sparks.glyph] ?? F.sparks.glyph, count: sparkK === 0 ? 0 : Math.max(1, Math.round(F.sparks.count * sparkK)), life: r3(F.sparks.life * Fl.sparkLife) }),
     rate: pick('rate', Fl.rate), fps,
     glyphs: Object.freeze(glyphs), sparkK, sparkLife: Fl.sparkLife,
     ...(S.flow ? { flow: true } : {}),

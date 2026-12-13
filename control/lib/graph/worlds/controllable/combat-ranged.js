@@ -763,6 +763,9 @@ export function buildCombatRanged(E) {
       // so a stream lands as one hit, not one a round; absent, every round as it always was)
       if (p.hitGap > 0) { const G = tg.roundGap || (tg.roundGap = {}); if (G[p.owner] != null && state.time - G[p.owner] < p.hitGap) continue; G[p.owner] = state.time; }
       tg.hitFlash = state.time; tg.hits = (tg.hits || 0) + (p.hitsAs || 1);   // a missile (hitsAs) counts as that many hits (what hp-pools and fail-on-death charge)
+      // Count a direct hit or splash from this exact throw, never a stray shot.
+      if (p.rock && tg.id === state.pilotId && state.byId[p.owner]?.conduitShot === p.id)
+        state.byId[p.owner].conduitShot = null;
       tg.burstHitAt = state.time;   // (a burst's hurt, not a blow's: knockout.js leaves it a hurt)
       tg.lastHitBy = p.owner;   // match-layer attribution (the round remembers its shooter)
       tg.lastHitDmg = dmg; tg.lastHitHead = false; tg.lastHitDmgN = tg.hits;   // what the burst dealt, for the hit fact
