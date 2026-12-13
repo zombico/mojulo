@@ -17,7 +17,7 @@ import { spawnSync } from 'node:child_process';
 import os from 'node:os';
 import path from 'node:path';
 
-import { resolveHandoff, listedRepeats } from './handoff.js';
+import { resolveHandoff, listedRepeats, streetLamps, HANDOFF_STREET_LAMP } from './handoff.js';
 import { copyList, handoffJson, HANDOFF_GLOWS } from './handoff-common.js';
 import { geocubeMoonlitOf } from '../era/geocube.js';
 import { handoffUnrealFiles, writeHandoffUnreal, handoffUnrealCommands, whiteHdr, HANDOFF_UNREAL_VERSION, HANDOFF_UPROJECT, HANDOFF_UNREAL_PATHS, HANDOFF_UNREAL_INI, HANDOFF_UNREAL_PLUGIN, HANDOFF_UNREAL_PLUGIN_SOURCES, HANDOFF_UNREAL_TOOLSET } from './handoff-unreal.js';
@@ -442,6 +442,22 @@ describe('the handoff as an Unreal project', () => {
     expect(JSON.parse(handoffJson({ ledger: {}, level: null }, 'v', { materials: {} })).glows).toEqual([...HANDOFF_GLOWS]);
     expect(HANDOFF_GLOWS).toContain(':night-window');
   }, 240_000);
+
+  it('a street\'s lamps leave as lights: one under each lit lens, in the lamp\'s colour, at a strength that lights the ground under it', () => {
+    const lens = (x, y, z, fill = '#ffd9a0') => ({ corners: [[x - 0.2, y - 0.2, z], [x + 0.2, y - 0.2, z], [x + 0.2, y + 0.2, z], [x - 0.2, y + 0.2, z]], group: 'geocity:lamp-glow', fill });
+    const L = streetLamps([lens(10, 20, 8), { corners: [[0, 0, 0], [1, 0, 0], [1, 1, 0]], group: 'geocity:walk', fill: '#808080' }, lens(30, 40, 4, '#ffffff'), null]);
+    expect(L.map((l) => l.name)).toEqual(['form:lamp:street:0', 'form:lamp:street:1']);
+    expect(L[0]).toMatchObject({ type: 'point', range: HANDOFF_STREET_LAMP.range });
+    expect(L[0].position[0]).toBeCloseTo(10, 4);
+    expect(L[0].position[1]).toBeCloseTo(20, 4);
+    expect(L[0].position[2]).toBeLessThan(8);
+    expect(L[0].position[2]).toBeGreaterThan(7.5);
+    expect(L[0].intensity).toBeCloseTo(Math.PI * HANDOFF_STREET_LAMP.level * HANDOFF_STREET_LAMP.reach ** 2, 2);
+    expect(Math.max(...L[0].color)).toBe(1);
+    expect(L[0].color[2]).toBeLessThan(L[0].color[0]);
+    expect(L[1].color).toEqual([1, 1, 1]);
+    expect(streetLamps(null)).toEqual([]);
+  });
 
   it('a trail\'s colour is the same at every hour: the hour\'s light is the engine\'s to cast, not the ground\'s to wear', async () => {
     const at = async (hour) => (await resolveHandoff({ ref: 'sk_forest', title: 'forest', manifest: { kind: 'geocube', cube: 'valley-morning', show: 'path', seed: 1, biocube: 'forest', ...(hour === null ? {} : { hour }) } })).payload.form.land.layers;

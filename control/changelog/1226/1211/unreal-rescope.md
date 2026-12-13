@@ -136,8 +136,12 @@
   says `key: 'moon'` where the cube's outside is moonlit and no hour is written, and the importer casts its night on
   that. With it, two things a city showed: the groups that are a night's own lights (lit panes, a lamp's lens, a lit
   shop: the record's `glows`) give off their colour at night, and the sky's fill is raised at night, so a moon's
-  shadow is not black. A forest's night under trees reads further for it. A street is still dark: a city's lamps
-  cast no light, the handoff carries none for them.
+  shadow is not black. A forest's night under trees reads further for it. A street was still dark: a city's lamps
+  cast no light.
+- **A street's lamps are lights.** The painted city marks each lamp's lit lens with a face and paints the pool under
+  it; the handoff now carries a point light under each lens, in the lamp's colour, at a strength that lights the
+  ground under it to the solve's level 1, with no shadow of its own. Under Unreal's night a street lamp keeps its
+  share of the moon's light. A city under a kilometre a side has several hundred, each an actor. The street reads.
 - **Tried, not in the pack: plants by PCG, through the editor's own MCP server** (Unreal 5.8.2, the valley-morning
   path's field). With `ModelContextProtocol`, `AllToolsets` and `PCG` enabled in the project, the full editor run
   offscreen with `-ModelContextProtocolStartServer` serves its tools over HTTP on this machine, and a client outside

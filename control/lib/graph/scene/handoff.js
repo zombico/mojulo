@@ -328,6 +328,27 @@ export function roomLamps(room) {
   });
 }
 
+// --- a street's lamps ---
+
+/** A street lamp's light: `level` the solve's level it lights a white ground to straight under it, `reach` metres down
+ *  (a street lamp's head; a wall lamp's is lower and lights its alley the brighter), no further than `range`. */
+export const HANDOFF_STREET_LAMP = Object.freeze({ group: ':lamp-glow', level: 1, reach: 7.5, range: 30 });
+
+/** A night street's lamps as lights: the painted city marks each lamp's lit lens with a face (its group ending
+ *  HANDOFF_STREET_LAMP.group, its fill the lamp's colour) and paints the pool under it; an engine that casts its own
+ *  night wants the light. One point light a lens, just under it. → [glTF point light] (roomLamps' shape) */
+export function streetLamps(faces) {
+  const L = HANDOFF_STREET_LAMP, out = [];
+  for (const f of Array.isArray(faces) ? faces : []) {
+    if (!f || typeof f.group !== 'string' || !f.group.endsWith(L.group) || !Array.isArray(f.corners) || !f.corners.length) continue;
+    const n = f.corners.length, at = [0, 1, 2].map((k) => f.corners.reduce((a, c) => a + c[k], 0) / n);
+    const col = typeof f.fill === 'string' && /^#[0-9a-f]{6}$/i.test(f.fill) ? hexLinear(f.fill) : [1, 1, 1], m = Math.max(...col, 1e-9);
+    out.push({ name: `form:lamp:street:${out.length}`, type: 'point', position: [r5(at[0]), r5(at[1]), r5(at[2] - 0.15)], color: col.map((v) => r5(v / m)),
+      intensity: r5(Math.PI * L.level * L.reach * L.reach), range: L.range });
+  }
+  return out;
+}
+
 // --- the level a developer wires ---
 
 export const HANDOFF_LEVEL = 'handoff-level/0';
@@ -650,7 +671,7 @@ export async function resolveHandoff(sketch, { what = 'level', land: landAs = 'm
   const parts = landParts(land), stood = field ? parts.filter((s) => fieldStandsForPart(s.name)).length : 0;
   const instances = [...(field ? parts.filter((s) => !fieldStandsForPart(s.name)) : parts), ...seaPlane(land), ...stoneInstances(land?.stones), ...floraInstances(payload.form?.flora, { leaves }), ...grassTuft(field, land?.grass?.base)];
   // (the painted faces the form's land stands for leave: the land is its parts above)
-  const lamps = roomLamps(payload.form?.room);
+  const lamps = [...roomLamps(payload.form?.room), ...streetLamps(payload.faces)];
   // (`clouds: false`: the painted clouds' cards leave, for an engine that draws its own sky; the ledger says how many)
   const cloudsLeft = clouds ? 0 : (payload.faces || []).filter((f) => f && f.group === HANDOFF_CLOUDS).length;
   if (cloudsLeft) hides.add(HANDOFF_CLOUDS);

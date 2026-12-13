@@ -144,6 +144,9 @@ ENGINE_NIGHT_GAIN = (0.92, 0.98, 1.1)
 ENGINE_NIGHT_GLOW = 0.6
 ENGINE_NIGHT_FILL = 12.0
 NIGHT_GLOWS = ()
+# (a street lamp's GLB node, and how many times the page's share of the night's light it casts: tuned by eye)
+STREET_LAMP = 'light:form:lamp:street:'
+ENGINE_NIGHT_LAMP = 1.0
 
 
 def moonlit(env):
@@ -1093,7 +1096,7 @@ def instance_sets(new):
 
 # ---- the lights --------------------------------------------------------------------------------------------------
 
-def lamps(new, glb, names):
+def lamps(new, glb, names, night=False):
     """The GLB's point lights (KHR_lights_punctual) at the page's strength: Unreal's candela is the glTF intensity
     (measured: 10 cd two metres over a white Lambert plane lights it 0.795 = 10 / (pi 4), as three's lamp does), its
     reach the light's range under Unreal's inverse-squared window (three's own); a room's lamp (handoff.json's `lamps`,
@@ -1111,7 +1114,12 @@ def lamps(new, glb, names):
             if li is None:
                 continue
             c.set_editor_property('intensity_units', unreal.LightUnits.CANDELAS)
-            c.set_editor_property('intensity', float(li.get('intensity', 1.0)))
+            cd = float(li.get('intensity', 1.0))
+            # (a street's lamp under the engine's night: the handoff's strength is the page's, where a sun of pi lights
+            # white to 1; the night's moon is ENGINE_SUN_LUX x ENGINE_MOON of that, and the lamp keeps its share of it)
+            if night and str((nd or {}).get('name', '')).startswith(STREET_LAMP):
+                cd *= ENGINE_SUN_LUX * ENGINE_MOON / math.pi * ENGINE_NIGHT_LAMP
+            c.set_editor_property('intensity', cd)
             c.set_editor_property('use_inverse_squared_falloff', True)
             if li.get('range'):
                 c.set_editor_property('attenuation_radius', float(li['range']) * CM)
@@ -1423,7 +1431,7 @@ def build():
                 # haze reads, so the sea is hazed by its own distance as the page's is)
                 c.set_editor_property('render_custom_depth', True)
     new, inst = instance_sets(new)
-    nl, li = lamps(new, glb, H.get('lamps'))
+    nl, li = lamps(new, glb, H.get('lamps'), ENGINE_LOOK and moonlit(env))
     if isinstance(H.get('stands'), dict) and H['stands']:
         try:
             log('stood', stand(new, H['stands']), 'figures in their clip\'s first frame')
