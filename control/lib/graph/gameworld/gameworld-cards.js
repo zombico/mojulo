@@ -749,6 +749,11 @@ function flowCard() {
     'Most games say none: the game plays the flow its front, levels and run make, the story\'s cinematics placed in it',
     '(story slots opening, prologue, ending; the main quest\'s ending when its beat is a story moment). Write one only',
     'for an order the default does not give; the review\'s part flow:sequence shows either as a storyboard.',
+    'SIDE-MAP CAMPAIGN: use campaign instead of flow. { opening: { id, boss, name? }, worlds: [{ id, boss, reward,',
+    'ability?: double-jump | wall-kick, name? }], fortress?: { id, boss, name? } }. Build only levels.<opening.id> first;',
+    'later add levels under their roster IDs, with a matching sidemap.boss. The Bible shows written vs planned stages.',
+    'Clear the opener to select built worlds. Boss rewards are shared across pilots; clear the whole roster for the fortress.',
+
     'flow: { start, home?, steps: { <id>: step } }   its levels by the world\'s level ids',
     `  kinds: ${FLOW_KINDS.join(', ')}`,
     '  screen     { screen, on: { <event>: target }, idle?: { after: s, go } }   the interface\'s; left by the player',

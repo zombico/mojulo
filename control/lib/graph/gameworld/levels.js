@@ -2886,6 +2886,7 @@ export function gameStore(world, book) {
   // a sketched map whose scenario finds things picks them up into the bag (level/map-sketch.js scenario `find`)
   else if (G.ids.some((id) => (G.levels[id].glyphs?.sketch?.scenario?.beats ?? []).some((b) => b.item))) slices.push({ name: 'bag', kind: 'inventory' });
   if (pk.size) slices.push({ name: 'powers', kind: 'inventory' });
+  if (G.campaign?.worlds.some(w => w.ability)) slices.push({ name: 'campaign-rewards', kind: 'inventory' });
   // the world's scenes read and set flags: a story slice carries them from level to level
   // (and the party's flags the run lays when the book gives none, casting.js laidJoins: a member joining on its level
   // carries the story slice, so the store declares it)

@@ -105,6 +105,7 @@
  * (evalGate): { flag, equals?, slice? } | { completed: ref, slice? }.
  */
 
+import { campaignRows, readSideCampaign } from '../gameworld/side-map/campaign.js';
 import { readScreen } from './screen.js';
 import { buildGameStoreKernel } from './store-kernel.js';
 import { validateHudStyle } from './hud-widgets.js';
@@ -249,6 +250,16 @@ export function validateGameManifest(manifest) {
       if (!(Number.isInteger(max) && max >= 1 && max <= 24) || !(Number.isInteger(min) && min >= 1 && min <= max)) errors.push('naming.max is 1 to 24 characters and naming.min 1 to max');
     }
     if (manifest.shell !== 'play') errors.push("naming plays in the light shell: add shell: 'play'");
+  }
+  if (manifest.campaign !== undefined) {
+    if (manifest.shell !== 'play' || manifest.run || manifest.atlas || !Array.from(kindsByName.values()).includes('progression'))
+      errors.push("campaign needs the play shell and the progression slice; no run or atlas");
+    try {
+      const c = readSideCampaign(manifest.campaign, { compiled: true }), refs = (manifest.levels ?? []).map(l => l.ref);
+      const linked = campaignRows(c).filter(e => e.ref).map(e => e.ref);
+      if (linked.length !== refs.length || refs.some(r => !linked.includes(r))) errors.push('campaign must link exactly the exported levels');
+      if (manifest.final !== c.fortress?.ref) errors.push('campaign final must match the built fortress, if any');
+    } catch (e) { errors.push(e.message); }
   }
   if (manifest.final !== undefined) {
     const refs = Array.isArray(manifest.levels) ? manifest.levels.map((l) => l && l.ref) : [];

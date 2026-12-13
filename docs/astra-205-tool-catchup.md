@@ -59,3 +59,32 @@ can be the final boss or a mid-stage mini-boss. For now Bulwark is the
 compatible roster entry; Drake's multi-shot behavior stays separate.
 Omitting the key preserves stock behavior. Revise the timing with
 `design_game.patch` at `/levels/relay/sidemap/zones/3/recovery/seconds`.
+
+## Campaign progression
+
+[Copperline Circuit](examples/copperline-campaign.json) declares an opener,
+eight planned worlds and a fortress. It only builds the opener. The
+`design_game` readout and Game Bible distinguish planned entries, authored
+levels and built stages. The exported campaign menu can play only levels
+included in the build; a planned entry is never a placeholder level.
+
+The recipe's `campaign` takes `opening: {id,boss,name?}`,
+`worlds: [{id,boss,name?,reward,ability?}]`, and optionally
+`fortress: {id,boss,name?}`. Use it instead of an explicit `flow` or
+interconnected links. Each authored side map uses its roster ID as the key
+under `levels` and its roster boss as `sidemap.boss`. An unbuilt world's boss
+may be a placeholder ID; implement it or swap to a supported roster boss
+before writing that level.
+
+The opening clear makes any built roster world selectable. Each clear earns
+one stable reward; optional `double-jump` or `wall-kick` uses the existing
+level powers contract and goes to whoever is picked to pilot. The fortress
+opens only after the entire roster is cleared, not just the current build.
+The save uses the game ID and roster IDs, so adding a level or reordering the
+roster does not erase earlier clears. Keep that ID and serve successive exports
+on the same browser origin if you want to keep a local save. No game state is
+shared across browser profiles.
+
+To expand in place, add e.g. `/levels/verdant-engine` with `design_game.patch`
+and run the same sketch. In the supplied plan this stage uses the existing
+`crucible` boss. Unbuilt slots remain listed but cannot be selected.
