@@ -14,17 +14,17 @@ button{font:inherit;background:none;border:0;color:#ffd586;cursor:pointer}span{m
 nav[hidden],#time[hidden]{display:none}
 @media(max-width:920px){nav span{display:none}nav{font-size:12px;padding:6px}#time{gap:3px}}
 #hint{bottom:76px;color:#ffe5ac}nav:first-of-type{max-width:96vw;box-sizing:border-box}
-@media(max-width:1230px){nav span{display:none}}
-@media(max-width:710px){nav:first-of-type{white-space:normal;text-align:center;width:95vw}}
+@media(max-width:1360px){nav span{display:none}}
+@media(max-width:805px){nav:first-of-type{white-space:normal;text-align:center;width:95vw}}
 </style>
-<nav><button data-view="7">7 Tree</button> · <button data-view="9">9 Ladder</button> · <button data-view="6">6　Drain</button> · <button data-view="5">5　Fences</button> · <button data-view="1">1　Porch</button> · <button data-view="2">2　Lane</button> · <button data-view="3">3　Crossing</button><span>WASD　Drag look　Space climb　J jump down　E use</span><button data-view="4">4　Grande</button> · <button id="hide">H　Hide</button></nav>
+<nav><button data-view="0">0 Rooftops</button> · <button data-view="7">7 Tree</button> · <button data-view="9">9 Ladder</button> · <button data-view="6">6　Drain</button> · <button data-view="5">5　Fences</button> · <button data-view="1">1　Porch</button> · <button data-view="2">2　Lane</button> · <button data-view="3">3　Crossing</button><span>WASD　Drag look　Space climb　J jump down　E use</span><button data-view="4">4　Grande</button> · <button id="hide">H　Hide</button></nav>
 <nav id="time"><output id="clock"></output><input id="seek" aria-label="Minutes from dusk" type="range" min="0" max="360" step=".1"><button id="pause"></button><button id="rate">1×</button></nav>
 <nav id="hint" hidden></nav>
 <nav id="acts" style="bottom:78px" hidden><button data-act="blink">Blink</button> · <button data-act="sniff">Sniff</button> · <button data-act="scratch">Scratch</button></nav>
 <script type="importmap">/*modules*/</script>
 <script type="module">
 import {fenceSteps,fenceGrip,supports,canClimb,fencePose,footHeight,handOffset,anchorHeight,shaftPose,transfer,roofHeight,jumpPose,maxJump} from 'climb';
-import {rails,cap,railWidth,stride,footfall,nearRail,along,landing,yardAt,spots} from 'yards';
+import {garages,onRoof,highRoutes,highStep,supportPoint,rails,cap,railWidth,stride,footfall,nearRail,along,landing,yardAt,spots} from 'yards';
 import {end,routines,smooth,timeLabel,windowFade} from 'evening';
 import * as T from 'three';
 import {GLTFLoader} from 'loader';
@@ -254,9 +254,34 @@ for(let i=0;i<15;i++){
 }
 light(17.43,19.27,2.91,4.6);shadow(15,19.45,10,3);
 put(25,14,1.44,5,8,2.88,0xa26a52);block(25,14,5,8);
-const garageBlock=blocks.at(-1);
+const garageBlocks=[blocks.at(-1)];
+const rear=garages[1];
+put(rear.x,rear.y,1.44,5,5.65,2.88,0x9e5134,cube,walls);
+block(rear.x,rear.y,5,5.65);garageBlocks.push(blocks.at(-1));
+put(rear.x,rear.y,roofHeight-.12,rear.w,rear.d,.24,0x535167);
+for(let i=0;i<15;i++)put(22.44,rear.y,.095+i*.165,.11,4.15,.156,0x446365);
+for(const y of [18.3,24.22]){
+ put(22.18,y,2.85,.13,.16,.28,cream);
+ put(25,y,roofHeight,5.56,.09,.025,0xb18a69);
+}
+light(22.2,19.04,2.55,3);
+// Tar seams, repairs and a trail of little dusty prints between crossings.
+for(const [a,b] of [[23,12.1],[26.3,15.3],[23.7,20.8],[26.31,22.9]]){
+ put(a,b,roofHeight+.006,.94,1.36,.008,0x40384c);
+ put(a,b,roofHeight+.011,.88,1.3,.008,0x51475c);
+}
+for(let i=0;i<48;i++){
+ const side=i%2?1:-1;
+ const a=24.8+.18*Math.sin(i*.35)+side*.062,b=10+i*.298;
+ put(a,b,roofHeight+.012,.115,.09,1,0x9d8875,disk);
+ for(let k=-1;k<=1;k++)put(a+k*.046,b+.061-.012*Math.abs(k),roofHeight+.012,.029,.036,1,0xb79a73,disk);
+}
+for(const g of garages){
+ for(const side of [-1,1])put(g.x+side*2.77,g.y,2.98,.075,g.d,.115,0xc19a77);
+ for(let i=-2;i<=2;i++)put(g.x+i*1.04,g.y,roofHeight+.002,.027,g.d,.006,0x393544);
+}
 for(let i=0;i<15;i++)put(22.44,14,.095+i*.165,.11,5.91,.156,0x806175);
-put(25,14,2.95,5.56,8.6,.24,slate);bird(22.61,10.1,3.07);light(22.17,16.92,2.44);
+put(garages[0].x,garages[0].y,roofHeight-.12,garages[0].w,garages[0].d,.24,slate);bird(22.61,10.1,roofHeight);light(22.17,16.92,2.44);
 for(let i=0;i<19;i++)put(21.5,9.85+i*.24,.081+i*.161,1.47,.266,.102,i%2?0xfab56a:0xe69856).rotation.x=.59;
 for(let j=0;j<4;j++)put(21.5,10+j*1.19,.25+j*.8,1.46,.116,.093,cream).rotation.x=.59;
 for(let i=0;i<3;i++)put(21.53,13.6,.46+i*.9,1.4,1.1,.89,wood);
@@ -321,10 +346,12 @@ const root=new T.Object3D(),turn=new T.Matrix4(),joint=new T.Matrix4();
 const fall=[0xfc791e,0xd33b17,0xf65616,0xffac29,0xb23420];
 function tree(x,y,h){
  block(x,y,.54,.54);shadow(x,y,4.5,3);
- post(x,y,h*.33,.238,h*.66,0x553137);
+ // Keep the crown above the follow camera on the two playable limbs.
+ const lift=x===26&&(y===6||y===27)?3.7:0;
+ post(x,y,h*.33+lift/2,.238,h*.66+lift,0x553137);
  for(let i=0;i<8;i++){
-  const a=i*2.4,r=1.5+rand(),u=x+r*Math.cos(a),v=y+r*Math.sin(a),z=h*(.71+.26*rand());
-  beam([x,y,h*.39],[u,v,z],.17,0x62383a);
+  const a=i*2.4,r=1.5+rand(),u=x+r*Math.cos(a),v=y+r*Math.sin(a),z=lift+h*(.71+.26*rand());
+  beam([x,y,h*.39+lift],[u,v,z],.17,0x62383a);
   const c=pick(fall);
   put(u,v,z,2.11,2,1.65,c,rock);
   for(let j=0;j<74;j++){
@@ -333,7 +360,7 @@ function tree(x,y,h){
   }
  }
 }
-for(const x of [-13,-2.95,26])for(const y of [6,17,27,37])if(x!==-2.95||y===17)tree(x===-2.95?-3.68:x,y,7.5+rand()*2);
+for(const x of [-13,-2.95,26])for(const y of [6,17,27,37])if(x!==-2.95||y===17)tree(x===-2.95?-3.68:x===26&&y===17?32:x,y,7.5+rand()*2);
 for(const y of [5,9.6,12,14,19,21,22.7]){
  shadow(2.19,y,1.84,3.1);
  for(let i=0;i<21;i++)put(2.26-rand()*.48,y+rand()*1.6-.8,.28+rand()*.43,.36,.29,.31,pick([0x474534,0x366244,0x87813d]),rock);
@@ -361,7 +388,8 @@ for(const x of [-3.66,23]){
  for(const y of [2,25]){
   block(x,y,.22,.22);
   post(x,y,3.61,.109,7.22,wood);put(x,y,6.95,1.7,.11,.13,ink);
-  beam([x,y,4.64],[x-1.17,y,5.08],.091,ink);light(x-1.17,y,4.88,5.8);
+  const lampX=x+(x===23&&y===2?1.17:-1.17);
+  beam([x,y,4.64],[lampX,y,5.08],.091,ink);light(lampX,y,4.88,5.8);
  }
  for(const dx of [-.69,.69])for(let i=0;i<16;i++){
   const node=t=>[x+dx,2+t*23,7-.95*Math.sin(pi*t)];beam(node(i/16),node((i+1)/16),.026,ink);
@@ -500,6 +528,36 @@ for(const s of supports){
   }
   beam([s.x,s.y,h-.92],[s.x-1.32,s.y,h-.15],.205,0x603328);
   beam([s.x-2,s.y,h-.15],[s.x-2.75,s.y+.51,h+.12],.11,0x603328);
+ }
+}
+const paths=highRoutes(supports.filter(s=>s.branch),roofHeight);
+for(const r of paths){
+ if(r.kind==='branch')continue;
+ const point=(t,d=0,h=0)=>[r.x+(r.u-r.x)*t-r.dy*d,r.y+(r.v-r.y)*t+r.dx*d,r.z+(r.h-r.z)*t+h];
+ if(r.kind==='fork'){
+  const a=new V(...point(0,0,-.145)),b=new V(...point(1,0,-.145));
+  const center=a.clone().lerp(b,.5);
+  post(...center.toArray(),.145,a.distanceTo(b),0x673a2c).quaternion.setFromUnitVectors(new V(0,0,1),b.sub(a).normalize());
+  beam(point(.19,0,-.11),point(.48,.57,.13),.114,wood);
+  for(let i=0;i<15;i++)put(...point(.47+.055*Math.sin(i),.57+.18*Math.cos(i*2),.1+i*.012),.34,.28,1,fall[i%5],disk,leaves).rotation.set(.69,.21,i);
+  continue;
+ }
+ // Warm coping identifies a continuous paw-width route over the lane.
+ beam(point(0,0,-.12),point(1,0,-.12),.22,wood,.23);
+ beam(point(0,0,-.025),point(1,0,-.025),.05,0xefad69,.25);
+ for(const t of [.12,.88]){
+  const [u,v,h]=point(t);
+  post(u,v,h/2,.092,h,wood);block(u,v,.18,.18);
+  beam(point(t,0,-.65),point(t+(t<.5?.1:-.1),0,-.14),.101,wood);
+ }
+ for(let i=0;i<=12;i++){
+  const t=i/12;
+  put(...point(t,0,-.17),.096,1.15,.115,0x75422d);
+  for(const side of [-1,1]){
+   const d=side*.46;
+   if(i%3===1)bulb(...point(t,d,-.29),.062,.062,.084,0xffbd61,lit);
+   for(let j=0;j<4;j++)put(...point(t+.012*j,d+.085*Math.sin(j+i),-.11-.063*j),.29,.25,1,[0xab4218,0x844629,0xe77425,0x67702c][(i+j)%4],disk,leaves).rotation.set(.85,.38,i+j);
+  }
  }
 }
 const buildings=blocks.filter(([, ,w,d])=>w>=2&&d>=2);
@@ -802,10 +860,11 @@ function placeLeg({side,front,upper,lower,tip,ends},amount,lean){
  const alongAxis=(front ? .18 : -.18)+step.forward*pace/scale;
  const cs=Math.cos(facing),sn=Math.sin(facing);
  const limb=branch?.s||(climb?.s.branch?climb.s:null);
- const mid=limb?{x:x-sn*alongAxis*scale,y:limb.y}:nearRail(x-sn*alongAxis*scale,y+cs*alongAxis*scale);
+ const u=x-sn*alongAxis*scale,v=y+cs*alongAxis*scale;
+ const mid=track?supportPoint(track,u,v):limb?{x:u,y:limb.y}:nearRail(u,v);
  const across=((mid.x-x)*cs+(mid.y-y)*sn+step.lateral)/scale;
  const fore=(-(mid.x-x)*sn+(mid.y-y)*cs)/scale;
- const target=new V(across,.2+fore,paw.z-(front ? .015 : .019)+step.lift*pace/scale);
+ const target=new V(across,.2+fore,paw.z-(front ? .015 : .019)+(step.lift*pace+(track?mid.z-z:0))/scale);
  upper.position.lerp(new V(side*(front ? .137 : .162)+lean,origin.y+(front ? .027 : -.042),origin.z+.034),amount);
  tip.position.lerp(target,amount);
  const shift=tip.position.clone().sub(paw);
@@ -826,9 +885,9 @@ function placeLeg({side,front,upper,lower,tip,ends},amount,lean){
 function narrowWalk(dt,distance){
  // Settle each paw as the chest comes over the cap, with
  // no cycling of the legs while standing still.
- const amount=climb?(climb.s.roof?0:climb.p.perch):Number(riding||!!branch);
+ const amount=climb?(climb.s.roof?0:climb.p.perch):Number(riding||!!branch||!!track);
  if(!amount){travel=pace=balance=0;return}
- const walking=(riding||branch)&&!climb&&distance>0;
+ const walking=(riding||branch||track)&&!climb&&distance>0;
  if(walking)travel+=distance;
  pace+=(Number(walking)-pace)*(1-Math.exp(-dt*(walking?16:22)));
  const phase=2*pi*travel/stride;
@@ -892,8 +951,8 @@ const keys=new Set(),nav=document.querySelector('nav');
 const feet=new T.Mesh(disk,shade.clone());feet.material.color.set(0x24102c);feet.scale.set(2.14,1.58,1);scene.add(feet);
 let yardView,x,y,z,yaw,facing,dist,height,pitch,pose,camBlend;
 function view(index){
- travel=pace=balance=0;camBlend=null;riding=false;climb=branch=jump=null;until=alert=0;seen=false;
- const n=Number(index);yardView=n===5;
+ travel=pace=balance=0;camBlend=null;riding=false;track=climb=branch=jump=null;until=alert=0;seen=false;
+ const n=Number(index);yardView=n===5||n===0;
  [x,y,yaw,facing,dist,height,pitch]=[
   [-.51,3.09,.058,-1.88,3.78,1.34,-.018],
   [18.89,6.7,-.059,0,5.85,2.3,.104],
@@ -903,11 +962,12 @@ function view(index){
   [26.44,8.82,.93,0,3.42,1.51,.16],
   [26,5.2,.75,0,3.48,1.55,.18],
   [23,1.28,.82,0,3.48,1.55,.18],
-  [24,8.82,.54,0,3.6,1.66,.2]
- ][n-1];
+  [24,8.82,.54,0,3.6,1.66,.2],
+  [18,6,0,-pi/2,3.65,2.95,.39]
+ ][n===0?9:n-1];
  repose=n===2?"fours":n===1?"smirk":"idle";
  portrait=n===4;acts.hidden=!portrait||nav.hidden;rest=0;requested='';
- camera.fov=portrait?44:n===2?61:54;camera.updateProjectionMatrix();z=0;pose=true;mixer.stopAllAction();current=null;
+ camera.fov=portrait?44:n===2?61:54;camera.updateProjectionMatrix();riding=n===0;z=riding?cap:0;pose=!riding;mixer.stopAllAction();current=null;
 }
 document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>view(b.dataset.view));
 function hide(){nav.hidden=timePanel.hidden=!nav.hidden;acts.hidden=nav.hidden||!portrait}
@@ -917,7 +977,7 @@ onkeydown=e=>{
  if(e.target===slider&&e.code.startsWith('Arrow'))return;
  keys.add(e.code);
  if(e.repeat)return;
- if(['1','2','3','4','5','6','7','8','9'].includes(e.key))view(e.key);
+ if(['0','1','2','3','4','5','6','7','8','9'].includes(e.key))view(e.key);
  if(['Space','KeyE','KeyJ'].includes(e.code)){e.preventDefault();action(e.code)}
  if(e.code==='KeyN'){running=minute===end;setTime(running?0:end)}
  if(portrait&&actions[e.code])gesture(actions[e.code]);
@@ -931,11 +991,11 @@ canvas.onwheel=e=>dist=T.MathUtils.clamp(dist+e.deltaY*.004,2,6);
 
 const ramp=(a,b)=>Math.abs(a-21.5)<.82&&b>9.68&&b<14.45?(b-9.68)*.66:0;
 function ground(a,b,below=false){
- if(!below&&z>2.68&&a>=20.78&&a<27.48&&b>=9.76&&b<=18.18&& (a>22.16||b>14.02&&b<14.84))return roofHeight;
+ if(!below&&z>2.68&&(onRoof(a,b)||(a>=20.78&&a<=22.32&&b>14.02&&b<14.84)))return roofHeight;
  if(a< -2.62||a>26.95||b<.32||b>27||blocks.some(([u,v,w,d])=>Math.abs(a-u)<w+.24&&Math.abs(b-v)<d+.24))return null;
  return ramp(a,b);
 }
-let riding=false,climb=null,branch=null,jump=null,gotSlice=false,spin=0,notice='',until=0,alert=0,seen=false;
+let track=null,riding=false,climb=null,branch=null,jump=null,gotSlice=false,spin=0,notice='',until=0,alert=0,seen=false;
 const hint=document.querySelector('#hint');
 function say(msg){notice=msg;until=seconds+2.3}
 // The bind pose sets the reach. Allow a little for the fingers and keep
@@ -952,7 +1012,7 @@ function obstacleBetween(a,b,u,v,fromRoof=false){
  for(let i=1;i<9;i++){
   const k=i/10;
   if(blocks.some(box=>{
-   if(fromRoof&&box===garageBlock)return false;
+   if(fromRoof&&garageBlocks.includes(box))return false;
    const [cx,cy,w,d]=box;
    return Math.abs(a+(u-a)*k-cx)<w+.09&&Math.abs(b+(v-b)*k-cy)<d+.09;
   }))return true;
@@ -960,7 +1020,7 @@ function obstacleBetween(a,b,u,v,fromRoof=false){
  return false;
 }
 function target(){
- if(riding||climb||jump||branch)return null;
+ if(riding||climb||jump||branch||track)return null;
  if(z===roofHeight)return supports.find(s=>s.roof&&Math.abs(x-s.x)<.44&&y<10.57);
  if(z>.04)return null;
  const p=nearRail(x,y);
@@ -1094,12 +1154,15 @@ function launch(p){
  if(!p||Math.hypot(x-p.x,y-p.y)>maxJump||ground(p.x,p.y,true)!==0)
   return say('Move closer to a clear edge');
  jump={x,y,z,p,time:0,start:facing,end:-Math.atan2(p.x-x,p.y-y)};
- riding=false;climb=branch=null;pose=false;until=0;
+ riding=false;track=climb=branch=null;pose=false;until=0;
 }
 function jumpDown(){
  const [ax,ay]=direction();
  let candidates=[];
- if(branch){
+ if(track){
+  const side=Math.sign(ay*track.dx-ax*track.dy);
+  candidates=(side?[side]:[1,-1]).map(k=>[-k*track.dy,k*track.dx]);
+ }else if(branch){
   if(Math.abs(ay)>.2)candidates=[[0,Math.sign(ay)]];
   else candidates=[[0,-1],[0,1]];
  }else if(climb?.shaft&&(!climb.s.roof&&!climb.s.branch||climb.t<=.76)&&z>.36){
@@ -1111,9 +1174,10 @@ function jumpDown(){
   const a=x+u*.98,b=y+v*.98;
   if(ground(a,b,true)!==0)continue;
   if(z===roofHeight){
+   if(paths.some(r=>supportPoint(r,a,b).d<.34))continue;
    // Clear the coping before falling below it.
-   if((v<0&&y>9.93)||(v>0&&y<18.07)||(u<0&&x>22.45)||(u>0&&x<27.55))continue;
-   if(a>21.95&&a<28&&b>9.45&&b<18.55)continue;
+   if((v<0&&y>9.93)||(v>0&&y<24.11)||(u<0&&x>22.45)||(u>0&&x<27.55))continue;
+   if(a>21.95&&a<28&&b>9.45&&b<24.6)continue;
    if(supports.some(s=>s.roof&&Math.abs(a-s.x)<.52&&b<9.65))continue;
   }
   if(!obstacleBetween(x,y,a,b,z===roofHeight))return launch({x:a,y:b});
@@ -1131,6 +1195,13 @@ function progressJump(dt){
 function action(key){
  if(jump)return;
  if(key==='KeyJ'&&!riding)return jumpDown();
+ if(track){
+  if(key==='Space'&&track.kind==='arbor'&&track.u-x<.55){
+   const s=track.tree;
+   branch={s,gx:s.x,gy:s.y-.8,returning:true};track=null;
+  }
+  return;
+ }
  if(branch){
   if(key==='Space')branch.returning=true;
   return;
@@ -1189,35 +1260,65 @@ function feedback(dt){
  if(!alert)seen=false;
  if(riding&&notice.startsWith('Spotted'))until=0;
  const grip=target();
- const prompt=jump?'':branch?'Branch  ·  A/D walk  ·  Space climb down  ·  J jump down':
+ const prompt=jump?'':track?({fork:'Maple fork',arbor:'Garden arbor',trellis:'Cedar trellis'})[track.kind]+'  ·  Walk across or J to jump down':
+  branch?'Maple  ·  Follow the fork to the roof or Space to climb down':
+  riding&&(Math.abs(y-6)<.38||Math.abs(y-16)<.38)&&x>17.65?'Follow the pale beam across the lane  ·  WASD to walk':
   climb?.shaft?climb.s.label+'  ·  Space climb down  ·  J jump down':riding?'Quiet walk  ·  Direction + Space to lower or J to jump':
-  z===roofHeight?(grip?'Space  ·  Descend '+grip.label.toLowerCase():'J  ·  Jump down from a clear edge'):
+  z===roofHeight?(grip?'Space  ·  Descend '+grip.label.toLowerCase():y>23?'Follow the maple limb at the rear edge':Math.abs(y-16)<.45?'Follow the trellis back to the fence':'Garage roofs  ·  J to jump from a clear edge'):
   climb?'':yard==='Laundry court'&&!gotSlice&&z<.2&&Math.hypot(x-15.51,y-14.91)<1.62?'E  ·  Pocket a pizza slice':
   yard==='Pumpkin patch'&&z<.2&&Math.hypot(x-17.34,y-5.66)<1.64?'E  ·  Spin the scarecrow':
   grip?'Space  ·  Climb '+grip.label.toLowerCase():yard;
  hint.textContent=seconds<until?notice:watched?'In sight  ·  '+Math.round(alert*100)+'%':prompt;
  hint.hidden=nav.hidden||portrait||!hint.textContent;
 }
+function crossHigh(a,b,step){
+ if(!riding&&!branch&&!track&&z!==roofHeight)return false;
+ let p=highStep(paths,x,y,z,a,b,step);
+ if(!p&&track){
+  const {s}=supportPoint(track,x,y);
+  const sign=s<.38?-1:s>track.length-.38?1:0;
+  if(sign)p=highStep([track],x,y,z,sign*track.dx,sign*track.dy,step);
+ }
+ if(!p)return !!track;
+ const r=p.r;
+ x=p.x;y=p.y;z=p.z;
+ riding=false;track=null;
+ if(r.kind==='branch'){
+  // A raccoon arriving along a limb can also descend its trunk.
+  if(!branch)branch={s:r.tree,gx:r.tree.x,gy:r.tree.y-.8};
+  return true;
+ }
+ branch=null;
+ if(p.s===0&&r.z===cap)riding=true;
+ else if(p.s===r.length&&r.h===roofHeight)z=roofHeight;
+ else if((r.kind==='fork'&&p.s===0)||(r.kind==='arbor'&&p.s===r.length)){
+  const s=r.tree;
+  branch={s,gx:s.x,gy:s.y-.8};
+ }else track=r;
+ return true;
+}
 function move(dt){
  const wasClimbing=!!climb,previousFacing=facing;
  const [a,b]=direction(),run=keys.has('ShiftLeft')||keys.has('ShiftRight');
  const dx=Math.sin(yaw),dy=Math.cos(yaw),ox=x,oy=y;
  if(jump)progressJump(dt);
- else if(branch){
+ else if(branch?.returning){
   const home=branch.s.x-.86;
-  const speed=branch.returning?1.28:a;
+  const speed=1.28;
   x=T.MathUtils.clamp(x+speed*dt,branch.s.x-branch.s.branch+.31,home);
-  if(branch.returning&&x===home){
-   climb=branch;branch=null;climb.descending=true;climb.end=facing;
+  z=Math.min(branch.s.steps.at(-1),z+.25*dt);
+  if(x===home){
+   beginClimb(branch.s,branch.gx,branch.gy,true);branch=null;progressGrip(0);
   }
  }else if(climb){
   progressGrip(dt);
  }else if(a||b){
   pose=false;
-  if(riding){
+  const high=crossHigh(a,b,(run?1.62:1.02)*dt);
+  if(!high&&riding){
    const p=along(x,y,a,b,(run?1.62:1.02)*dt);
    if(p){x=p.x;y=p.y}
-  }else{
+  }else if(!high&&!branch){
    const step=(run?4.6:2.6)*dt;
    for(const [u,v] of [[a*step,0],[0,b*step]]){
     const h=ground(x+u,y+v);
@@ -1231,8 +1332,8 @@ function move(dt){
   facing+=Math.atan2(Math.sin(diff),Math.cos(diff))*(1-Math.exp(-dt*21));
  }
  feedback(dt);
- const low=riding||branch||jump||wasClimbing||pose&&repose==='fours';
- animate(climb||riding||branch||jump?'fours':wasClimbing?'idle':moving?(run?'gallop':'trot'):pose?repose:'idle');
+ const low=riding||track||branch||jump||wasClimbing||pose&&repose==='fours';
+ animate(climb||riding||track||branch||jump?'fours':wasClimbing?'idle':moving?(run?'gallop':'trot'):pose?repose:'idle');
  if(clips.fours===current)current.time=current.getClip().duration*(climb?climb.p.low*.34+.16*smooth(.94,1,climb.t):.5);
  mixer.update(dt);
  for(const [b,p,q] of saved){p.copy(b.position);q.copy(b.quaternion)}
@@ -1252,11 +1353,11 @@ function move(dt){
  balance+=(T.MathUtils.clamp(Math.sin(yawDelta)/Math.max(.01,dt*6),-1,1)-balance)*(1-Math.exp(-dt*8));
  narrowWalk(dt,wasClimbing?0:Math.hypot(x-ox,y-oy));
  feet.visible=(!climb&&!jump)||z<.05;feet.position.set(x,y,z+.029);
- feet.scale.set(riding||branch ? railWidth*1.16 : 2.14,riding||branch?1.14:1.58,1);
+ feet.scale.set(riding||track||branch ? railWidth*1.16 : 2.14,riding||track||branch?1.14:1.58,1);
  feet.rotation.z=facing;
  // Lift over the low fences. Keep the camera on this side of tall buildings.
  const garden=(!pose||yardView)&&x>13.86&&x<20.35&&y>2.4&&y<17.5;
- const raised=garden||riding||(climb&&!climb.shaft);
+ const raised=garden||riding||track||(climb&&!climb.shaft);
  let len=dist;
  if(!pose||raised)for(let t=.46;t<dist;t+=.12){
   const obstacles=raised||climb||branch||jump?buildings:blocks;
@@ -1270,7 +1371,7 @@ function move(dt){
   T.MathUtils.lerp(camera.position.z-(len+1)*Math.tan(pitch),z+.68-Math.sin(pitch-.2),camBlend));
 }
 
-view(5);
+view(0);
 let last=performance.now(),seconds=0;
 function frame(now){
  const delta=Math.max(0,(now-last)/1000),dt=Math.min(.07,delta);last=now;

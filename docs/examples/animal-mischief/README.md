@@ -50,9 +50,19 @@ Press 4 for Grande’s portrait. B blinks, F sniffs and C scratches. The gesture
 
 The foreground uses hand-placed instanced geometry, generated textures and a static shadow map. GeoTown provides the outer streets. The study isolates lighting, scale and walking routes. The latch, birds and streetcar are scenery. The two residents follow scripted routines without pursuit. Omit `--corner` to build the original Bun Run mission.
 
+### Above the lane
+
+The corner opens in **0**, on the fence above the pumpkin patch. Leave the camera where it starts for these directions.
+
+1. Hold **D** across the pale arbor to the maple. Turn with **W** to follow the rising fork onto the first garage.
+2. On the roofs, move freely in any direction. Follow the paw prints across the seam to reach the rear maple. Press **Space** there to climb down, or turn back with **S**.
+3. When the trellis prompt appears on the first garage, hold **A** to cross back to the fence. Turn with **S** and follow the cap back to the arbor.
+
+The entire route works in reverse. The roof footprints in `yards.mjs` control the slabs and the available walking area. The sloped supports share endpoints with fence caps, branches and roofs. Nearby junctions accept an early turn, and walking into an unsupported edge stops Grande.
+
 ### Backyard shortcuts
 
-The corner opens in view **5**, beside the lane fence. Press **Space** to climb at any reachable stretch of pale cedar. Move with WASD or arrows. Grande balances automatically. Steer toward a branch at the junction. Hold a direction and press Space to drop on that side. If there is no clear landing, move along the fence. On a fence Grande automatically uses a quiet four-beat walk. Shift quickens the steps without breaking into a trot. The animation follows distance along the cap, with the hind paws tracing the forepaw path and the tail counterbalancing turns.
+Press **5** to start on the ground beside the lane fence. Press **Space** to climb at any reachable stretch of pale cedar. Move with WASD or arrows. Grande balances automatically. Steer toward a branch at the junction. Hold a direction and press Space to drop on that side. If there is no clear landing, move along the fence. On a fence Grande automatically uses a quiet four-beat walk. Shift quickens the steps without breaking into a trot. The animation follows distance along the cap, with the hind paws tracing the forepaw path and the tail counterbalancing turns.
 
 Grande steps in, grips the high crosspiece and braces his rear paws on the lower rails before pulling over the cap. For a quick crossing, press **Space** from view **5**, wait for the quiet walk prompt, then hold **A** and tap **Space**. He backs down facing the fence and releases just above the ground.
 
@@ -60,11 +70,11 @@ Try **7** beside the maple. Press **Space** to climb, then move along the branch
 
 **6** starts at the secured downspout, **9** at the fixed ladder and **8** at the cedar pole. The ladder and pipe lead to the garage roof. Approach either route from above and press **Space** to descend. The pole ends in a hanging pose. Space also reverses an in-progress vertical climb.
 
-Press **J** for a short jump down from a branch, a fence, a vertical hold or a clear garage roof edge. On the roof, move to the lip between the ladder and the pipe first. Directional input selects a side on fences and branches. The jump checks the path and landing and covers less than a metre horizontally. It cannot launch from the ground.
+Press **J** for a short jump down from a branch, a fence, a vertical hold or a clear garage roof edge. On the roof, move to a clear section of the lip between the maple fork and the pipe first. Directional input selects a side on fences and branches. The jump checks the path and landing and covers less than a metre horizontally. It cannot launch from the ground.
 
 The corner derives reach, step height and grip width from Grande’s rig. Routes in `climb.mjs` supply the actual supports. A smooth wall or an unbracketed pipe provides no route. The first brace must put the cap within reach, and each later foothold must be close enough to the previous one.
 
-From the starting view, climb and follow the cap forward. Drop left into the pumpkin patch. Press **E** near the scarecrow. Cross the divider to reach the laundry court and check the open box on the picnic table. The slice can be taken once per page load. The time slider changes lighting and resident schedules independently of the collected item.
+From view **5**, climb and follow the cap forward. Drop left into the pumpkin patch. Press **E** near the scarecrow. Cross the divider to reach the laundry court and check the open box on the picnic table. The slice can be taken once per page load. The time slider changes lighting and resident schedules independently of the collected item.
 
 The neighbour and cook can spot Grande on the ground. Climbing a fence or breaking their line of sight lets attention fade. A sighting gives feedback without failing this exploration study.
 

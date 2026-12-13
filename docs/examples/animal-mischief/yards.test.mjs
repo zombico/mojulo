@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {railWidth,stride,footfall,cap,rails,nearRail,along,landing,yardAt,spots} from './yards.mjs';
+import {supports,roofHeight} from './climb.mjs';
+import {highRoutes,highStep,supportPoint,onRoof,railWidth,stride,footfall,cap,rails,nearRail,along,landing,yardAt,spots} from './yards.mjs';
 
 test('lane to front walk stays on the cap across corners at different frame rates',()=>{
  for(const step of [.035,.158,.249]){
@@ -71,4 +72,48 @@ test('planted steps hold their world position as Grande advances',()=>{
    assert.ok(Math.abs(d+foot.forward-print)<1e-8);
   }
  }
+});
+
+test('the elevated paths meet real fence, maple and roof surfaces',()=>{
+ const paths=highRoutes(supports.filter(s=>s.branch),roofHeight);
+ const forks=paths.filter(r=>r.kind==='fork');
+ assert.equal(forks.length,2);
+ for(const r of paths){
+  if(r.z===cap)assert.equal(nearRail(r.x,r.y).d,0);
+  if(r.h===roofHeight)assert.ok(onRoof(r.u,r.v));
+  if(r.kind==='fork'||r.kind==='arbor'){
+   const x=r.kind==='fork'?r.x:r.u;
+   const b=paths.find(p=>p.kind==='branch'&&p.y===r.y);
+   const join=supportPoint(b,x,r.y);
+   assert.ok(join.d<1e-6);
+   assert.equal(join.z,r.kind==='fork'?r.z:r.h);
+  }
+ }
+ for(let y=9.86;y<=24.18;y+=.02)assert.ok(onRoof(24.8,y));
+ assert.ok(!onRoof(21,16)&&!onRoof(25,24.6));
+});
+test('each sloped support can be walked both ways with bounded steps',()=>{
+ const paths=highRoutes(supports.filter(s=>s.branch),roofHeight);
+ for(const r of paths)for(const dir of [-1,1])for(const dt of [1/120,1/60,1/15]){
+  let p=dir>0?{x:r.x,y:r.y,z:r.z}:{x:r.u,y:r.v,z:r.h};
+  const step=dt*1.62;
+  for(let i=0;i<Math.ceil(8/step);i++){
+   const q=highStep([r],p.x,p.y,p.z,dir*r.dx,dir*r.dy,step);
+   if(!q)break;
+   assert.ok(Math.hypot(p.x-q.x,p.y-q.y,p.z-q.z)<=step+1e-6);
+   assert.ok(q.z>=cap-1e-6&&q.z<=roofHeight+1e-6);
+   p=q;
+  }
+  assert.ok(Math.abs(p.z-(dir>0?r.h:r.z))<1e-6);
+  assert.ok(Math.abs(p.s-(dir>0?r.length:0))<1e-6);
+ }
+});
+test('a turn can start near a junction but cannot pull Grande up from the lane',()=>{
+ const paths=highRoutes(supports.filter(s=>s.branch),roofHeight);
+ for(const z of [0,.73,2.24])assert.equal(highStep(paths,18,6,z,1,0,.08),null);
+ assert.equal(highStep(paths,18,6.51,cap,1,0,.08),null);
+ const p=highStep(paths,18,6.2,cap,1,0,.08);
+ assert.equal(p.x,18);
+ assert.ok(Math.abs(p.y-6.12)<1e-6);
+ assert.equal(p.z,cap);
 });

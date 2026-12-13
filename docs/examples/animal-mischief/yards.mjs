@@ -79,3 +79,50 @@ export function footfall(distance,side,front){
   lateral:side*railWidth*.203
  };
 }
+
+// The ends of these supports meet the same caps, limbs and roof edges
+// that the renderer constructs. No airborne gap or upward snap is needed.
+export const garages=[
+ {x:25,y:14,w:5.56,d:8.6},
+ {x:25,y:21.32,w:5.56,d:6.04}
+];
+export function onRoof(x,y){
+ return garages.some(g=>Math.abs(x-g.x)<=g.w/2-.075&&Math.abs(y-g.y)<=g.d/2+.00001);
+}
+export function highRoutes(trees,roof){
+ const paths=[];
+ function add(kind,x,y,z,u,v,h,tree=null){
+  const length=Math.hypot(u-x,v-y);
+  paths.push({kind,x,y,z,u,v,h,length,dx:(u-x)/length,dy:(v-y)/length,tree});
+ }
+ for(const s of trees){
+  const h=s.steps.at(-1),start=s.x-s.branch+.31;
+  add('branch',start,s.y,h,s.x-.86,s.y,h,s);
+  if(s.y===6)add('arbor',18,6,cap,start,6,h,s);
+  add('fork',24.8,s.y,h,24.8,s.y===6?9.86:24.18,roof,s);
+ }
+ add('trellis',18,16,cap,22.42,16,roof);
+ return paths;
+}
+export function supportPoint(r,x,y){
+ const p=project(r,x,y);
+ return {...p,z:r.z+(r.h-r.z)*p.s/r.length};
+}
+// A turn can be queued slightly before the joint. Spend the available
+// movement reaching it before advancing on the next support.
+export function highStep(paths,x,y,z,a,b,step){
+ let best=null;
+ for(const r of paths){
+  const p=supportPoint(r,x,y),dot=a*r.dx+b*r.dy;
+  if(p.d>.38||Math.abs(z-p.z)>.16||Math.abs(dot)<.53)continue;
+  if((dot<0&&p.s<1e-6)||(dot>0&&p.s>r.length-1e-6))continue;
+  const score=Math.abs(dot)-p.d*.36;
+  if(best&&best.score>=score)continue;
+  const ds=Math.sign(dot)*Math.max(0,step-p.d)/Math.hypot(1,(r.h-r.z)/r.length);
+  const q=clamp(p.s+ds,r.length);
+  const f=p.d?Math.min(1,step/p.d):1;
+  best={x:x+(p.x-x)*f+(q-p.s)*r.dx,y:y+(p.y-y)*f+(q-p.s)*r.dy,
+   z:z+(p.z-z)*f+(q-p.s)*(r.h-r.z)/r.length,r,score,s:q};
+ }
+ return best;
+}
