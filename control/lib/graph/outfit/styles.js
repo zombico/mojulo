@@ -540,6 +540,9 @@ export function validateOutfitCard(card, at = 'outfit.style') {
   if (L.waistcoat && typeof L.waistcoat === 'object') errs.push(...one(L.waistcoat.cloth, CLOTH_WORDS, `${at}.language.waistcoat.cloth`), ...patternErrors(L.waistcoat.pattern, `${at}.language.waistcoat.pattern`));
   if (L.outer !== undefined && L.outer !== false) { if (typeof L.outer !== 'object') errs.push(`${at}.language.outer: { family, sleeve, hem, open?, cut? } or false`);
     else { errs.push(...one(L.outer.family, FAMILY, `${at}.language.outer.family`), ...one(L.outer.sleeve, SLEEVE, `${at}.language.outer.sleeve`), ...one(L.outer.hem, COAT, `${at}.language.outer.hem`), ...one(L.outer.cut, CUT, `${at}.language.outer.cut`));
+      errs.push(...one(L.outer.neckline, ['strapless'], `${at}.language.outer.neckline`));
+      if (L.outer.neckline === 'strapless' && (L.top?.neckline !== 'strapless' || L.outer.open || L.outer.front || L.outer.collar || L.outer.stocking || L.outer.shoulder || L.outer.waist))
+        errs.push(`${at}.language.outer.neckline: 'strapless' layers over a strapless top with a closed bodice`);
       if (L.outer.open !== undefined && typeof L.outer.open !== 'boolean') errs.push(`${at}.language.outer.open: true or false`);
       if (L.outer.stocking !== undefined && typeof L.outer.stocking !== 'boolean') errs.push(`${at}.language.outer.stocking: true or false (a second skin of its colour under it at the shoulders)`);
       errs.push(...one(L.outer.front, OUTER_FRONTS, `${at}.language.outer.front`), ...one(L.outer.lapel, OUTER_LAPELS, `${at}.language.outer.lapel`), ...one(L.outer.shoulder, OUTER_SHOULDERS, `${at}.language.outer.shoulder`), ...one(L.outer.waist, OUTER_WAISTS, `${at}.language.outer.waist`));

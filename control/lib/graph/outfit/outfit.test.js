@@ -52,6 +52,27 @@ describe('the cards', () => {
       { part: ['torso', 'neck', 'shoulderBall', 'shoulderCone', 'shoulderWeb', 'upperArm', 'foreArm'], group: 'Skin' },
     ]));
   });
+  it('cuts a shorter strapless dress over a separate slip', () => {
+    const language = {
+      dress: true, tuck: true,
+      top: { neckline: 'strapless' },
+      bottom: { kind: 'skirt', leg: 'midi' },
+      outer: { neckline: 'strapless', hem: 'knee' },
+    };
+    const outfit = build('casual', { language });
+    const cut = expandOutfit(outfit, { have: STRUCT, drawn: 'anime', shirtSurface: true });
+    const pieces = Object.fromEntries(cut.garments.map(piece => [piece.id, piece]));
+    expect(pieces.top).toMatchObject({ u: [0, 2.5], bridgeChest: true, group: 'Top' });
+    expect(pieces.outer).toMatchObject({ u: [0, 2.16], bridgeChest: true, group: 'Outer' });
+    expect(pieces.outer.shoulder).toBeUndefined();
+    expect(pieces.skirt.to).toEqual({ part: 'shank', run: 0.5 });
+    expect(pieces.outerSkirt.to).toEqual({ part: 'thigh', run: 1 });
+    expect(pieces.outerTail).toBeDefined();
+    expect(cut.garments.indexOf(pieces.skirt)).toBeLessThan(cut.garments.indexOf(pieces.outerSkirt));
+    expect(validateOutfitBuild(build('casual', { language: { ...language, top: false } }))).toEqual(
+      [expect.stringMatching(/outer.neckline.*strapless top/)],
+    );
+  });
   it('refuses by name', () => {
     expect(validateOutfitBuild(build('gala'))[0]).toMatch(/'gala' is not a sample/);
     expect(validateOutfitBuild(build('casual', { dials: { fit: 2 } }))).toEqual(['outfit.dials.fit: a number 0–1']);

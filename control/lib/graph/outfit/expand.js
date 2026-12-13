@@ -204,18 +204,34 @@ export function expandOutfit(build, { have, scale: k = 1, drawn = null, shirtSur
   // an OUTER layer over both (law 4): more ease than what it covers; to the hip or the tunic's length it is a body and a
   // tail, longer a coat whose skirt is one hull round the legs; open, the opening and its edges are painted (below)
   const outer = lang.outer || null, outs = [];
+  const overdress = outer?.neckline === 'strapless';
+  const overdressEdge = 2.16;
   if (outer) {
     const fam = outer.family ?? 'woven', e = easeOf(fam) * 1.5 + (top && top.fit !== 'skin' ? easeOf(top.family ?? 'knit') : 0) + vestEase, h = hangOf(fam);   // over a second skin, nothing to clear
-    const sleeve = lengths.outerSleeve = stepLength('sleeve', outer.sleeve ?? 'none', dials.coverage), hem = lengths.outerHem = stepLength('coat', outer.hem ?? 'hip', dials.coverage);
+    const sleeve = lengths.outerSleeve = overdress ? 'none' : stepLength('sleeve', outer.sleeve ?? 'none', dials.coverage), hem = lengths.outerHem = stepLength('coat', outer.hem ?? 'hip', dials.coverage);
     const sleeved = !!{ cap: 1, short: 1, elbow: 1, threeQuarter: 1, long: 1 }[sleeve];
     outs.push({ id: 'outer', part: 'torso', ...(hem === 'waist' ? { u: [1.4, 4] } : {}), ease: e, over: ['pectoral', 'bust', 'navel'], drape: r6(1 / law.hang), ...(hem === 'waist' ? { rings: { u: [1.4 + EDGE.hem] } } : {}), group: 'Outer', ...shoulderOf(sleeved) });
+    if (overdress) {
+      Object.assign(outs[0], {
+        u: [0, overdressEdge], ease: r6(0.009 * k), lie: 1, bridgeChest: true,
+        rings: { u: [overdressEdge - EDGE.hem] },
+      });
+      delete outs[0].shoulder;
+      delete outs[0].drape;
+    }
     if (structured && (hem === 'hip' || hem === 'tunic')) outs.push({ id: 'outerTail', part: 'pelvis', u: [hem === 'tunic' ? 1.5 : 4, 6], ease: e * 1.25, flare: [h, 0], rings: { u: [(hem === 'tunic' ? 1.5 : 4) + EDGE.hem] }, group: 'Outer' });
     const to = { knee: { part: 'thigh', run: 1 }, midi: { part: 'shank', run: 0.5 }, maxi: { part: 'shank', run: 0.9 } }[hem];
     // over a skirt, the coat's skirt clears it: its flare at least the skirt's and its ease beyond the skirt's (two hulls
     // that coincide shimmer through each other)
     const under = bottoms.find((E) => E.fit === 'skirt'), coatFlare = SKIRT_CUTS[outer.cut ?? 'aline'] * (1 + 0.5 * dials.stylize);
+    // A short facing overlaps the bodice and skirt at the waist.
+    if (overdress && to && structured) outs.push({
+      id: 'outerTail', part: 'pelvis', u: [5.55, 6], ease: r6(0.012 * k), group: 'Outer',
+    });
+    const skirtEase = overdress ? r6(0.022 * k) : r6(e * 1.3 + (under ? under.ease * 2 + 0.012 * k : 0));
+    const skirtWaist = overdress ? { ...waistIn(skirtEase), waistEase: r6(0.018 * k) } : waistIn(skirtEase);
     if (to) outs.push({ id: 'outerSkirt', fit: 'skirt', part: ['pelvis', 'thigh', ...(to.part === 'shank' ? ['shank'] : [])], from: structured ? { part: 'pelvis', u: 6 } : { part: 'thigh', u: 0 }, to,
-      ease: r6(e * 1.3 + (under ? under.ease * 2 + 0.012 * k : 0)), ...waistIn(r6(e * 1.3 + (under ? under.ease * 2 + 0.012 * k : 0))), flare: [0, r6(under ? Math.max(coatFlare, under.flare[1]) * 1.15 : coatFlare)], group: 'Outer' });
+      ease: skirtEase, ...skirtWaist, flare: [0, r6(under ? Math.max(coatFlare, under.flare[1]) * 1.15 : coatFlare)], group: 'Outer' });
     const arm = { cap: [0, 0.25], short: [0, 0.5], elbow: [0, 1], threeQuarter: [0, 1], long: [0, 1] }[sleeve];
     const fore = sleeve === 'threeQuarter' || sleeve === 'long' ? [0, sleeve === 'long' ? 0.9 : 0.5] : null;
     if (arm) outs.push({ id: 'outerSleeve', part: 'upperArm', run: arm, ease: e, ...(arm[1] < 1 ? { flare: [0, h] } : {}), ...(fore ? {} : { rings: { run: [arm[1] - EDGE.cuff] } }), group: 'Outer' });
@@ -263,7 +279,7 @@ export function expandOutfit(build, { have, scale: k = 1, drawn = null, shirtSur
   // Laws 5. A shirt needs one front over both chest layers, even at zero
   // intended ease. Keep the skin paint as a lining at the armholes.
   const closeShirt = (build.laws ?? OUTFIT_LAWS_VERSION) >= 5 && shirtSurface && drawn === 'anime'
-    && !dress && (top?.fit === 'skin' || top?.fit === 'fitted');
+    && (!dress || strapless) && (top?.fit === 'skin' || top?.fit === 'fitted');
   const tops2 = fitSlot(tops, top?.fit), bottoms2 = skirt ? bottoms : fitSlot(bottoms, bottom?.fit), outs2 = fitSlot(outs, outer?.fit === 'skin' ? 'fitted' : outer?.fit);
   if (closeShirt) {
     if (top.fit === 'skin') {
@@ -331,6 +347,9 @@ export function expandOutfit(build, { have, scale: k = 1, drawn = null, shirtSur
   if (strapless && worn.has('top')) {
     paint.push({ part: on('top', 'torso'), u: [bodiceEdge - EDGE.hem, bodiceEdge], group: 'Trim' });
   }
+  if (overdress && worn.has('outer')) {
+    paint.push({ part: on('outer', 'torso'), u: [overdressEdge - EDGE.hem, overdressEdge], group: 'OuterBinding' });
+  }
   const wovenTop = top && (top.family ?? 'knit') === 'woven', knitTop = top && !wovenTop;
   const hemPiece = worn.has('topTail') ? { part: on('topTail', 'pelvis'), u: lengths.hem === 'tunic' ? [1.5, 1.5 + EDGE.hem] : [4, 4 + EDGE.hem] } : worn.has('top') ? { part: on('top', 'torso'), u: lengths.hem === 'crop' ? [1.4, 1.4 + EDGE.hem] : [0, EDGE.hem] } : null;
   const sleeveEnd = worn.has('topCuff') ? on('topCuff', 'foreArm') : worn.has('topSleeve') ? on('topSleeve', 'upperArm') : null;
@@ -372,7 +391,7 @@ export function expandOutfit(build, { have, scale: k = 1, drawn = null, shirtSur
       if (worn.has('outerTail')) paint.push({ part: on('outerTail', 'pelvis'), t: [0, 0.08], group: legs });
       // (a coat's skirt is a hull whose bands turn ring to ring: painted, its opening stairsteps, so the skirt hangs closed)
       return true; },
-    outerHem: () => { if (worn.has('outerSkirt')) { paint.push({ part: 'outerSkirt_skirt', u: [10.6, 11], group: 'Trim' }); return true; }
+    outerHem: () => { if (worn.has('outerSkirt')) { paint.push({ part: 'outerSkirt_skirt', u: [10.6, 11], group: overdress ? 'OuterBinding' : 'Trim' }); return true; }
       if (worn.has('outerTail')) { const u0 = lengths.outerHem === 'tunic' ? 1.5 : 4; paint.push({ part: on('outerTail', 'pelvis'), u: [u0, u0 + EDGE.hem], group: 'Trim' }); return true; }
       if (worn.has('outer')) { paint.push({ part: on('outer', 'torso'), u: lengths.outerHem === 'waist' ? [1.4, 1.4 + EDGE.hem] : [0, EDGE.hem], group: 'Trim' }); return true; } return false; },
     outerCuffs: () => { const end = worn.has('outerCuff') ? on('outerCuff', 'foreArm') : worn.has('outerSleeve') ? on('outerSleeve', 'upperArm') : null; if (!end) return false; paint.push({ part: end, run: [0.998, 1], group: 'Trim' }); return true; },
@@ -449,6 +468,7 @@ export function expandOutfit(build, { have, scale: k = 1, drawn = null, shirtSur
   if (top && bottom && T.Top && T.Bottom && Math.abs(lightness(T.Top) - lightness(T.Bottom)) < 12) warnings.push(`value step: Top and Bottom differ by under 12 L* (law 4) — the layers may read as one`);
   if (outer && top && T.Outer && T.Top && Math.abs(lightness(T.Outer) - lightness(T.Top)) < 12) warnings.push(`value step: Outer and Top differ by under 12 L* (law 4) — the layers may read as one`);
   if (outer) tones.Outer = T.Outer ?? shade(T.Top ?? '#888888', 0.62);
+  if (overdress) tones.OuterBinding = shade(tones.Outer, 0.82);
   if (outer?.cuff === 'rolled') tones.Roll = T.Roll ?? shade(tones.Outer, 0.86);
   if (outer?.stormFlap) tones.Flap = T.Flap ?? shade(tones.Outer, 0.9);
   if (panels.length) tones.Panel = T.Panel ?? tones.Outer ?? shade(T.Bottom ?? T.Top ?? '#888888', 0.7);
