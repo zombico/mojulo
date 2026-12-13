@@ -51,7 +51,15 @@ nav[hidden],#time[hidden]{display:none}
 #book .stamp{color:#ffe089}
 @media(max-width:660px){#book .spread{grid-template-columns:1fr}#book main{padding:12px}#bag{top:63px}#book h1{font-size:26px}}
 @media(max-height:640px){#book header{padding:10px 16px}#book img{height:43px}#book h1{font-size:24px}}
+#sniff{position:fixed;top:16px;left:16px;border-radius:24px;padding:11px 16px;font-weight:700;background:#21182aed;color:#bcffb0}
+.looking nav:first-of-type,.looking #bag,.looking #time{display:none}
+.looking #sniff,.looking #hint{background:#0c1a14cc;color:#ceffbf}
+.looking #sniff::after{content:"　•　Drag or arrows"}
+.looking #hint{bottom:20px}
+.looking:after{content:"";position:fixed;inset:50% auto auto 50%;transform:translate(-50%,-50%);width:6px;height:6px;border:1px solid white;box-shadow:0 0 4px #0009;border-radius:50%;pointer-events:none}
+@media(max-width:760px){#sniff{top:63px}}
 </style>
+<button id="sniff">L1 / Q　Trash sense</button>
 <button id="bag" aria-haspopup="dialog">I　Backpack</button><dialog id="book" aria-label="Grande’s backpack"></dialog>
 <nav><button data-view="10">B Porch bin</button> · <button id="pie">P Pizza bins</button> · <button data-view="0">0 Rooftops</button> · <button data-view="7">7 Tree</button> · <button data-view="9">9 Ladder</button> · <button data-view="6">6　Drain</button> · <button data-view="5">5　Fences</button> · <button data-view="1">1　Porch</button> · <button data-view="2">2　Lane</button> · <button data-view="3">3　Crossing</button><span>WASD　Drag look　Space climb　J jump down　E use</span><button data-view="4">4　Grande</button> · <button id="hide">H　Hide</button></nav>
 <nav id="time"><output id="clock"></output><input id="seek" aria-label="Minutes from dusk" type="range" min="0" max="360" step=".1"><button id="pause"></button><button id="rate">1×</button></nav>
@@ -59,6 +67,7 @@ nav[hidden],#time[hidden]{display:none}
 <nav id="acts" style="bottom:78px" hidden><button data-act="blink">Blink</button> · <button data-act="sniff">Sniff</button> · <button data-act="scratch">Scratch</button></nav>
 <script type="importmap">/*modules*/</script>
 <script type="module">
+import {makeLook,lookInput} from 'look';
 import {menu,souvenirs,bins,storageKey,backpack,reward,collect,eat,nextNight} from 'pack';
 import {trinket,startDial,turn as turnDial,warmth,listen,rummage,makeBin} from 'bin';
 import {fenceSteps,fenceGrip,supports,canClimb,fencePose,footHeight,handOffset,anchorHeight,shaftPose,transfer,roofHeight,jumpPose,maxJump} from 'climb';
@@ -1005,6 +1014,7 @@ function printItem(id){
  return '<img alt="" src="'+prints.get(id)+'">';
 }
 function showPack(message=''){
+ latched=false;
  const foods=Object.keys(menu),extras=Object.keys(souvenirs),full=pack.eaten.length===foods.length;
  const snacks=foods.filter(id=>pack.food[id]).map(id=>'<button data-eat="'+id+'">Eat '+menu[id]+(pack.food[id]>1?' × '+pack.food[id]:'')+'</button>');
  const cards=foods.map(id=>{
@@ -1042,6 +1052,7 @@ book.onclick=e=>{
 };
 let yardView,x,y,z,yaw,facing,dist,height,pitch,pose,camBlend;
 function view(index){
+ latched=looking=false;
  if(heist)leaveBin();
  travel=pace=balance=0;camBlend=null;riding=false;track=climb=branch=jump=null;until=alert=0;seen=false;
  const n=Number(index);yardView=n===5||n===0;
@@ -1075,7 +1086,10 @@ onkeydown=e=>{
  }
  if(e.code==='KeyI'&&!e.repeat&&!heist){showPack();return}
  if(e.code==='KeyP'&&!e.repeat){pizzaBins();return}
- if(e.target===slider&&e.code.startsWith('Arrow'))return;
+ if(looking&&e.code==='Escape'){latched=false;keys.clear();return}
+ if(looking&&['Space','KeyE','KeyJ'].includes(e.code)){e.preventDefault();return}
+ if(looking&&e.code.startsWith('Arrow'))e.preventDefault();
+ if(!looking&&e.target===slider&&e.code.startsWith('Arrow'))return;
  keys.add(e.code);
  if(e.repeat)return;
  if(heist&&['KeyE','Escape','Space','KeyJ'].includes(e.code)){e.preventDefault();binKey(e.code);return}
@@ -1086,11 +1100,11 @@ onkeydown=e=>{
  if(portrait&&actions[e.code])gesture(actions[e.code]);
  if(e.code==='KeyH')hide();
 };
-onkeyup=e=>keys.delete(e.code);onblur=()=>keys.clear();
+onkeyup=e=>keys.delete(e.code);onblur=()=>{keys.clear();latched=false};
 const canvas=renderer.domElement;
 canvas.onpointerdown=e=>canvas.setPointerCapture(e.pointerId);
-canvas.onpointermove=e=>{if(canvas.hasPointerCapture(e.pointerId)){yaw-=e.movementX*.006;pitch=T.MathUtils.clamp(pitch+e.movementY*.003,-.09,.52)}};
-canvas.onwheel=e=>dist=T.MathUtils.clamp(dist+e.deltaY*.004,2,6);
+canvas.onpointermove=e=>{if(canvas.hasPointerCapture(e.pointerId)){if(looking)return aim(e.movementX*.005,-e.movementY*.004);yaw-=e.movementX*.006;pitch=T.MathUtils.clamp(pitch+e.movementY*.003,-.09,.52)}};
+canvas.onwheel=e=>{if(!looking)dist=T.MathUtils.clamp(dist+e.deltaY*.004,2,6)};
 
 const ramp=(a,b)=>Math.abs(a-21.5)<.82&&b>9.68&&b<14.45?(b-9.68)*.66:0;
 function ground(a,b,below=false){
@@ -1346,6 +1360,7 @@ function action(key){
  }
 }
 function direction(){
+ if(looking)return [0,0];
  const held=(k,a)=>Number(keys.has('Key'+k)||keys.has('Arrow'+a));
  const f=held('W','Up')-held('S','Down'),s=held('D','Right')-held('A','Left');
  const mag=Math.hypot(f,s)||1;
@@ -1373,7 +1388,7 @@ function feedback(dt){
   climb?'':yard==='Laundry court'&&!gotSlice&&z<.2&&Math.hypot(x-15.51,y-14.91)<1.62?'E  ·  Pocket a pizza slice':
   yard==='Pumpkin patch'&&z<.2&&Math.hypot(x-17.34,y-5.66)<1.64?'E  ·  Spin the scarecrow':
   grip?'Space  ·  Climb '+grip.label.toLowerCase():yard;
- hint.textContent=seconds<until?notice:watched?'In sight  ·  '+Math.round(alert*100)+'%':prompt;
+ hint.textContent=seconds<until&&(!looking||seen)?notice:watched?'In sight  ·  '+Math.round(alert*100)+'%':looking?scentHint():prompt;
  hint.hidden=nav.hidden||portrait||!hint.textContent;
 }
 function crossHigh(a,b,step){
@@ -1587,6 +1602,83 @@ function move(dt){
   T.MathUtils.lerp(camera.position.z-(len+1)*Math.tan(pitch),z+.68-Math.sin(pitch-.2),camBlend));
 }
 
+// A brief sniff from Grande's eye level. The world and sight checks keep running.
+let pollGamepads=!!navigator.getGamepads;
+let vision,looking=false,pan=0,tilt=0,latched=false;
+const sniffButton=document.querySelector('#sniff');
+sniffButton.onclick=()=>{if(!heist&&!portrait)latched=!latched};
+const eyeHeight=bones.head.position.z*size+.07;
+const landmarks=[
+ ...rails.map(r=>[(r.x+r.u)/2,(r.y+r.v)/2,cap-.04,Math.abs(r.u-r.x)/2+railWidth/2+.008,Math.abs(r.v-r.y)/2+railWidth/2+.008,.052,.49]),
+ ...supports.filter(s=>canClimb(s,reach)).map(s=>[s.x,s.y,1.65,
+  s.kind==='ladder'?.36:s.kind==='pipe'?.24:s.radius+.05,s.radius+.09,1.58,.6]),
+ [17.34,5.66,1,.545,.54,.92,.78]
+];
+const aromas=bins.map(b=>{
+ const steam=new T.Group();scene.add(steam);steam.visible=false;
+ const mat=new T.MeshBasicMaterial({color:0xc4c4c4});
+ for(let j=-1;j<=1;j++){
+  const points=Array.from({length:15},(_,i)=>{
+   const t=i/14;
+   return new V(j*.145+.036*Math.sin(6.28*t),0,t*(j?.31:.47));
+  });
+  steam.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(points),20,.011,6),mat));
+ }
+ steam.position.set(b.x,b.y,1.54);
+ return steam;
+});
+function aim(dx,dy){
+ pan+=dx;tilt=T.MathUtils.clamp(tilt+dy,-1.34,1.34);
+}
+function updateLook(dt){
+ let pad;
+ // Embedded previews may deny gamepad access.
+ if(pollGamepads)try{
+  pad=Array.from(navigator.getGamepads()).find(p=>p?.mapping==='standard'&&p.buttons[4]?.pressed);
+ }catch{pollGamepads=false}
+ const input=lookInput(keys,pad);
+ const active=(latched||input.active)&&!portrait&&!heist&&!jump&&!climb&&!branch?.returning;
+ if(active&&!looking){
+  vision??=makeLook(T,renderer,landmarks.length+bins.length+1);
+  const site=bins[nearVault()];
+  pan=site?Math.atan2(site.x-x,site.y-.54-y):yaw;
+  tilt=site?-.075:0;
+ }
+ looking=active;
+ document.body.classList.toggle('looking',looking);
+ sniffButton.hidden=nav.hidden||portrait||!!heist;
+ if(looking)aim(input.pan*dt*2.15,input.tilt*dt*1.52);
+}
+function scentHint(){
+ const i=nearVault();
+ if(i>=0&&Math.cos(pan-Math.atan2(bins[i].x-x,bins[i].y-.54-y))>.73&&Math.abs(tilt)<.87){
+  if(pack.searched.includes(i))return 'Just the smell of victory.';
+  const food=reward(pack,i).food;
+  return 'Smells like '+menu[food].toLowerCase()+'…';
+ }
+ if(target())return 'Good grip. Tiny claws approved.';
+ return '';
+}
+function sniffView(){
+ const {eye}=vision,boxes=landmarks.slice();
+ const low=riding||track||branch||pose&&repose==='fours';
+ const h=low?.64:eyeHeight;
+ eye.position.set(x,y,z+h);
+ eye.lookAt(x+Math.sin(pan),y+Math.cos(pan),z+h+Math.tan(tilt));
+ if(!gotSlice)boxes.push([15.51,14.9,.93,.32,.32,.099,1]);
+ bins.forEach((b,i)=>{
+  if(pack.searched.includes(i))return;
+  const steam=aromas[i];
+  steam.visible=true;steam.rotation.z=-pan;
+  steam.position.z=1.54+.043*Math.sin(seconds*3+i);
+  boxes.push([b.x,b.y,1.07,.62,.74,1.03,1]);
+ });
+ panda.visible=feet.visible=false;
+ vision.draw(scene,boxes,seconds);
+ panda.visible=true;
+ for(const steam of aromas)steam.visible=false;
+}
+
 view(10);
 let last=performance.now(),seconds=0;
 function frame(now){
@@ -1595,8 +1687,9 @@ function frame(now){
  seconds+=dt;
  if(running)setTime(minute+delta*speed);
  updateResidents(minute,seconds);
+ updateLook(dt);
  move(dt);
- renderer.render(scene,camera);
+ if(looking)sniffView();else renderer.render(scene,camera);
  for(const [b,p,q] of saved){b.position.copy(p);b.quaternion.copy(q)}
  requestAnimationFrame(frame);
 }

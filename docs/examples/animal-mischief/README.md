@@ -50,6 +50,14 @@ Press 4 for Grande’s portrait. B blinks, F sniffs and C scratches. The gesture
 
 The foreground uses hand-placed instanced geometry, generated textures and a static shadow map. GeoTown provides the outer streets. The porch and both pizzeria bins are interactive. Birds and the streetcar are scenery. The two residents follow scripted routines without pursuit. Omit `--corner` to build the original Bun Run mission.
 
+### L1 · Trash sense
+
+Hold **Q**, **L** or a standard controller’s **L1 / LB** to stop and look through Grande’s eyes. Drag, use the arrow keys or turn the right stick while holding L1. Release to return to your previous camera. Clicking the Trash sense button toggles the view. The clock and residents keep moving. Finish a jump, climb or lock puzzle before looking.
+
+Try **1**, then look right for the porch bin. Green scent curls mark dinner until the bin is searched. Look at the dial up close for a hint about the food. Try **9** to see the ladder and drainpipe. Fence tops and usable handholds get a softer tint. Green represents Grande’s interest in an otherwise monochrome view.
+
+The reusable `makeLook` primitive in `control/lib/graph/gameworld/animal-mischief/look.js` takes Three.js, the renderer and a maximum region count. Position its Z-up eye camera, then pass the scene, highlight boxes and elapsed seconds to `draw`. Each box specifies its world centre, half extents and tint strength. Keep bounds tight around the prop as any visible surface inside receives the tint. Call `dispose` when removing the view.
+
 ### The Midnight Menu
 
 The corner opens beside the green bin. Press **B** to return here from a street view, or click **Bin** from the portrait. From the street, approach the front of the bin.

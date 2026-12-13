@@ -43,7 +43,7 @@ const vendor = path => read('../../../control/public/vendor/three/'+path);
 const imports = { core:uri(vendor('three.core.min.js')), three:uri(vendor('three.module.min.js').replaceAll('./three.core.min.js','core')),
   buffer:uri(vendor('addons/utils/BufferGeometryUtils.js')), skeleton:uri(vendor('addons/utils/SkeletonUtils.js')),
   loader:uri(vendor('addons/loaders/GLTFLoader.js').replaceAll('../utils/BufferGeometryUtils.js','buffer').replaceAll('../utils/SkeletonUtils.js','skeleton')),
-  ...(corner ? {pack:uri(read('pack.mjs')),bin:uri(read('bin.mjs')),climb:uri(read('climb.mjs')),evening:uri(read('evening.mjs')),yards:uri(read('yards.mjs'))} : {}),
+  ...(corner ? {look:uri(read(base+'gameworld/animal-mischief/look.js')),pack:uri(read('pack.mjs')),bin:uri(read('bin.mjs')),climb:uri(read('climb.mjs')),evening:uri(read('evening.mjs')),yards:uri(read('yards.mjs'))} : {}),
   block:uri(read(base+'gameworld/animal-mischief/block.js')) };
 const pack = data => gzipSync(data).toString('base64');
 writeFileSync(out,read(corner ? 'corner.html' : 'street.html').replace('/*modules*/',JSON.stringify({imports}))
