@@ -4,7 +4,7 @@
 const clamp = x => Math.min(1, Math.max(0, x));
 const ease = x => { const t = clamp(x); return t*t*(3-2*t); };
 const colour = hex => [1,3,5].map(i => parseInt(hex.slice(i,i+2),16));
-const layers = new Set(['skin', 'coatMask', 'coatMantle', 'coatRings']);
+const layers = new Set(['skin', 'brush', 'coatMask', 'coatMantle', 'coatRings']);
 const tones = ['Body', 'Belly', 'Patch'];
 
 export function featureFur(plan, mesh, palette) {

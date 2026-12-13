@@ -51,15 +51,26 @@ describe('Grande raccoon portrait', () => {
       if (coat[i].length !== 3 || !coat[i].every(c => c.length === 3 && c.every(x => x > 0 && Number.isFinite(x))))
         throw new Error('Invalid coat colour on face ' + i);
     }
-    expect([...dyed].sort()).toEqual(['coatMantle', 'coatMask', 'coatRings', 'skin']);
+    expect([...dyed].sort()).toEqual(['brush', 'coatMantle', 'coatMask', 'coatRings', 'skin']);
     expect(coat.every((t, i) => !t || ['Body', 'Belly', 'Patch'].includes(mesh.groups[i]))).toBe(true);
     expect(coat.some(t => t && t[0][0] !== t[1][0])).toBe(true);
     if (backpack) expect(audit.backpack.pass).toBe(true);
     expect(mesh.faces.length).toBeLessThanOrEqual(18000);
-    for (const k of ['skin', 'coatMask', 'coatMantle', 'mouthOpen', 'lidR', 'lidL', 'lidLowR', 'lidLowL'])
+    for (const k of ['skin', 'brush', 'coatMask', 'coatMantle', 'mouthOpen', 'lidR', 'lidL', 'lidLowR', 'lidLowL'])
       expect(audit[k]?.pass, k).toBe(true);
-    for (const k of ['blink', 'joy', 'smirk', 'wave', 'fours', 'gallop']) {
+    for (const name of ['brush', 'coatRings'])
+      expect(plan.segments.find(p => p.name === name)?.bind).toEqual({ bone: 'tail' });
+    const brush = mesh.provenance.flatMap(({ part }, i) => ['brush', 'coatRings'].includes(part) ? [i] : []);
+    const lengths = vertices => brush.map(i => Math.hypot(...vertices[i].map((v, j) => v - vertices[brush[0]][j])));
+    const rest = lengths(mesh.vertices);
+    for (const k of ['blink', 'joy', 'smirk', 'wave', 'fours', 'walk', 'trot', 'gallop']) {
       const posed = poseLayered(mesh, recipe, plan.clips[k][1]).mesh;
+      const moved = lengths(posed.vertices);
+      if (k === 'walk' || k === 'trot') {
+        const sole = Math.min(...posed.vertices.map(v => v[2]));
+        expect(Math.min(...brush.map(i => posed.vertices[i][2])), k).toBeGreaterThan(sole);
+      }
+      expect(Math.max(...moved.map((v, i) => Math.abs(v - rest[i]))), k).toBeLessThan(.0001);
       expect(posed.vertices.every(v => v.every(Number.isFinite)), k).toBe(true);
     }
   }, 240000);

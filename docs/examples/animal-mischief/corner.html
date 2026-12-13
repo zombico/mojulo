@@ -902,7 +902,6 @@ function narrowWalk(dt,distance){
  rotate(face,bones.head.position.clone(),-.035*amount,-roll*.75,0);
  const sweep=-.21*Math.sin(phase-.54)*pace+.07*Math.sin(seconds*1.64)-balance*.36;
  rotate(tail,bones.tail.position.clone(),-.23*amount,0,amount*sweep);
- rotate([bones.tailEnd],bones.tailEnd.position.clone(),amount*.09,0,amount*.12*Math.sin(phase-1.1)*pace);
  // The root is at the hips. Centre the support polygon over the route.
  panda.position.x+=Math.sin(facing)*.2*panda.scale.x*amount;
  panda.position.y-=Math.cos(facing)*.2*panda.scale.x*amount;

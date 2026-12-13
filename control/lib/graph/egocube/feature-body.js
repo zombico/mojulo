@@ -344,8 +344,25 @@ export function featurePlan(sheet, { title = 'a feature animal', reactions = fal
   const zones = L.marks.filter((m) => m.cut || (!m.strokes && !m.bands)), layers = L.marks.filter((m) => !m.cut && (m.strokes || m.bands));
   // (a striped coat's skin FIRM: FEATURE_SKIN.firm; the coat's layers weighted as the skin under them)
   const firm = L.marks.some((m) => m.rigid) ? FEATURE_SKIN.firm : 1;
-  const skin = eggSkin(L.eggs, { zones, seam: L.seam, ...net, ...(firm !== 1 ? { firm } : {}) }), F = eggField(L.eggs, { seam: L.seam, ...(firm !== 1 ? { firm } : {}) });
-  const coat = coatOf(skin, F, L.eggs, layers);
+  // Grande's thick brush overlaps the haunch. Give it a closed root of
+  // its own so the pelvis can roll underneath without pulling on the rings.
+  const brush = build.tune?.portrait === 'grande' && L.tail;
+  const tailEgg = e => e.bone === 'tail' || e.bone === 'tailEnd';
+  const body = brush ? L.eggs.filter(e => !tailEgg(e)) : L.eggs;
+  const tailFaces = brush ? Math.round(net.faces * .13) : 0;
+  const fieldOptions = { seam: L.seam, firm };
+  const skin = eggSkin(body, { zones, ...fieldOptions, ...net, ...(brush ? { faces: net.faces - tailFaces } : {}) });
+  const F = eggField(body, fieldOptions);
+  const coat = coatOf(skin, F, body, brush ? layers.filter(m => m.name !== 'rings') : layers);
+  const brushParts = [];
+  if (brush) {
+    const eggs = L.eggs.filter(tailEgg);
+    const tuft = eggSkin(eggs, { ...fieldOptions, cell: net.cell, faces: tailFaces });
+    const rings = coatOf(tuft, eggField(eggs, fieldOptions), eggs, layers.filter(m => m.name === 'rings'));
+    for (const part of [{ name: 'brush', kind: 'mesh', group: 'Body', mesh: tuft.mesh }, ...rings]) {
+      brushParts.push({ ...part, bind: { bone: 'tail' } });
+    }
+  }
   // the face: globes seated on the skin, lids as shells about them, the brows on the eye, the mouth in the muzzle
   // (the lids in the head's own colour: a bird whose head is a crown of its own (an eagle's white, a mallard's green)
   // would otherwise wear the body's on its lids, dark bags under its eyes)
@@ -353,7 +370,8 @@ export function featurePlan(sheet, { title = 'a feature animal', reactions = fal
   const face = featureFace({ field: F.field, H, eye: L.eye, rest: f.expression, mouth: L.mouth,
     groups: { lid: ['mask', 'patches'].includes(K.pattern) ? 'Patch' : crowned ? 'Crown' : 'Body', lip: 'Belly', brow: 'Belly' } });
   const segments = [
-    { name: 'skin', kind: 'mesh', group: 'Body', mesh: skin.mesh, bind: { bone: 'pelvis', blend: L.tail ? rumped(skin, L.tail) : skin.blend } },
+    { name: 'skin', kind: 'mesh', group: 'Body', mesh: skin.mesh, bind: { bone: 'pelvis', blend: L.tail && !brush ? rumped(skin, L.tail) : skin.blend } },
+    ...brushParts,
     ...coat,
     ...face.segments,
     ...(build.tune?.backpack ? [grandePack(build, L.h)] : []),
@@ -409,6 +427,11 @@ export function featurePlan(sheet, { title = 'a feature animal', reactions = fal
   if (build.fours) { landed(plan); looking(plan); planted(plan); if (L.tail) carried(plan, build.tail.carriage); trotted(plan); }
   // (upright, a slow walk on two legs, slower than the trot: feature-walk.js)
   walked(plan);
+  // Clear the thick underside of the brush at the low point of each stride.
+  if (brush) for (const clip of ['walk', 'trot']) {
+    const keys = plan.clips[clip];
+    if (Array.isArray(keys)) plan.clips[clip] = keys.map(k => ({ ...k, tail: r4((k.tail ?? 0) - 8) }));
+  }
   // (an animal that goes on all fours RUNS on them: its `run` is the gallop; upright it only walks, slowly)
   if (plan.clips.gallop) plan.clips.run = plan.clips.gallop;
   return { plan, H, height: L.top, ...(tune?.detail.bake ? { bake: detailBake(build.plan) } : {}) };
