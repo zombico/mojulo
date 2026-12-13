@@ -127,7 +127,7 @@ const MECHANICS = {
       // defeat-all counts them: a page's ways out held while its fights stand (map-sketch.js concept `hold`); it holds in
       // place of `needs` where a way has both
       const held = p.holds && Number.isFinite(p.holds.count) && p.holds.count > 0 ? { v: `__held_${ctx.i}`, who: typeof p.holds.who === 'string' && p.holds.who ? p.holds.who : 'foe-*', count: p.holds.count } : null;
-      const gate = held ? { if: { var: held.v, gte: held.count } } : typeof p.needs === 'string' && p.needs ? { if: { var: `flag-${p.needs}`, eq: 1 } } : {};
+      const gate = p.loot ? { if: { var: heldVar('bag', p.loot.item), gte: p.loot.count } } : held ? { if: { var: held.v, gte: held.count } } : typeof p.needs === 'string' && p.needs ? { if: { var: `flag-${p.needs}`, eq: 1 } } : {};
       // `by`: an event that takes the way, never walked into (a save point's yes: levels.js stageWays `savePoint`)
       if (typeof p.by === 'string' && p.by) {
         const type = p.exit ? `goal:reached:${p.exit}` : 'goal:reached';

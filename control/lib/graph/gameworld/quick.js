@@ -261,7 +261,11 @@ import { SWING_HAND } from '../polygonizer/hero-swing.js';
 
 const r3 = (v) => Math.round(v * 1000) / 1000;
 
+import { mischiefTown, mischiefHero, mischiefGoal } from './animal-mischief/recipe.js';
+import { validateTune } from '../egocube/feature-tune.js';
+
 export const QUICK_GOALS = Object.freeze({
+  'animal-mischief': 'steal treats along the town walk and reach the exit before the neighbours spot you three times',
   reach: 'reach the stage\'s end: a trail\'s exit, or a climb\'s top',
   collect: 'collect what lies along the way (on the trail\'s beats), and reach the end',
   survive: 'stay on the stage until the clock runs out',
@@ -427,9 +431,13 @@ export function readQuick(Q) {
   if (Q.body !== undefined) { try { readBodyWord(Q.body, 'body'); } catch (e) { throw fail(`.${e.message}`); } }
   if (Q.hero !== undefined && Q.hero !== false && !isObj(Q.hero)) throw fail('.hero is a hero-door spec (get_solid_vocab({ id: \'layered\' })), { ref } for a hero or mascot made with create_character, { mascot: true | { brief?, facets?, seed? } } for a mascot on foot, or false for first person');
   if (isObj(Q.hero) && Q.hero.mascot !== undefined) {
+    if (Q.hero.mascot?.tune !== undefined) {
+      const errors = validateTune(Q.hero.mascot.tune);
+      if (errors.length) throw fail('.hero.mascot ' + errors.join(', '));
+    }
     const M = Q.hero.mascot;
-    if (Object.keys(Q.hero).length !== 1) throw fail('.hero { mascot } is a mascot on foot alone (its words are the mascot\'s: brief, facets, seed)');
-    if (!(M === true || (isObj(M) && Object.keys(M).every((k) => ['brief', 'facets', 'seed'].includes(k))))) throw fail('.hero.mascot is true (rolled in the game\'s setting) or { brief?, facets?, seed? } (docs/mascot.md)');
+    if (Object.keys(Q.hero).length !== 1) throw fail('.hero { mascot } is a mascot on foot alone (its words are the mascot\'s: brief, facets, seed, tune)');
+    if (!(M === true || (isObj(M) && Object.keys(M).every((k) => ['brief', 'facets', 'seed', 'tune'].includes(k))))) throw fail('.hero.mascot is true (rolled in the game\'s setting) or { brief?, facets?, seed?, tune? } (docs/mascot.md)');
   }
   if (isObj(Q.hero) && Q.hero.ref !== undefined && (Object.keys(Q.hero).length !== 1 || !(typeof Q.hero.ref === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(Q.hero.ref)))) throw fail('.hero { ref } adopts a hero made with create_character, by its sketch ref alone (its words are its own row\'s)');
   if (Q.climb !== undefined && typeof Q.climb !== 'boolean') throw fail('.climb is true or false');
@@ -519,12 +527,12 @@ export function readQuick(Q) {
   if (Q.geotown !== undefined) {
     if (!isObj(Q.geotown)) throw fail('.geotown is a town to walk { pattern?, streetscape?, segment? | neighbourhood?, evoke? } (the geocube kind\'s geotown)');
     if (Q.building !== undefined || Q.climb || Q.ride || Q.run !== undefined || Q.roadway !== undefined || Q.runner !== undefined || Q.racers || Q.supercars || Q.transformer || Q.craft || Q.airspace !== undefined) throw fail('.geotown is the town alone: no building, climb, ride, run, roadway, runner, racers, supercars, transformer or craft');
-    if (Q.goal !== undefined && !['reach', 'collect', 'survive'].includes(Q.goal)) throw fail('.geotown is walked to reach, collect or survive');
+    if (Q.goal !== undefined && !['reach', 'collect', 'survive', 'animal-mischief'].includes(Q.goal)) throw fail('.geotown is walked to reach, collect or survive, or for animal-mischief');
   }
   if (Q.building !== undefined && !isObj(Q.building)) throw fail('.building is a building level { use, seed?, goal?, … } (card game-building)');
   if (Q.building !== undefined && Q.climb) throw fail('.climb and .building: a building is its own level, not a climb after a trail');
   if (Q.building !== undefined && Q.goal === 'avoid') throw fail('.building has no hazards to avoid (reach, collect or survive)');
-  if (Q.goal !== 'collect' && Q.pickup !== undefined) throw fail('.pickup belongs to the collect goal');
+  if (Q.goal !== 'collect' && Q.goal !== 'animal-mischief' && Q.pickup !== undefined) throw fail('.pickup belongs to the collect goal or animal-mischief');
   if (Q.goal !== 'survive' && Q.goal !== 'deathmatch' && Q.goal !== 'contest' && Q.goal !== 'mash' && Q.seconds !== undefined) throw fail('.seconds belongs to the survive and deathmatch goals, and a contest\'s periods');
   // the RUNNER (worlds/controllable/runner.js): its settings, and a distance that wins it (absent: endless)
   if (Q.goal !== 'runner' && Q.goal !== 'meet' && (Q.runner !== undefined || Q.distance !== undefined)) throw fail('.runner and .distance belong to the runner goal (a meet\'s distance is its event\'s)');
@@ -574,7 +582,7 @@ export function readQuick(Q) {
   if (Q.rivals !== undefined && !Q.ride) throw fail('.rivals drive the same car as you: name a ride');
   if (Q.track === 'trail' && Q.laps > 1) throw fail('.laps: a trail is run once, end to end (track loop goes round)');
   if ((Q.track === 'loop' || Q.rivals) && (Q.climb || Q.building !== undefined)) throw fail('.track loop is laid on a trail\'s land: no climb, no building');
-  for (const k of ['guards', 'guard', 'alarms']) if (Q.goal !== 'sneak' && Q[k] !== undefined) throw fail(`.${k} belongs to the sneak goal`);
+  for (const k of ['guards', 'guard', 'alarms']) if (Q.goal !== 'sneak' && Q.goal !== 'animal-mischief' && Q[k] !== undefined) throw fail(`.${k} belongs to the sneak goal or animal-mischief`);
   if (Q.guards !== undefined && !(Number.isInteger(Q.guards) && Q.guards >= 1 && Q.guards <= 8)) throw fail('.guards is how many guards keep the trail, 1 to 8');
   if (Q.alarms !== undefined && !(Number.isInteger(Q.alarms) && Q.alarms >= 1 && Q.alarms <= 9)) throw fail('.alarms is how many sightings end the run, 1 to 9');
   if (Q.guard !== undefined && !isObj(Q.guard)) throw fail('.guard is a hero-door spec, as .hero is');
@@ -1472,6 +1480,10 @@ export function quickWorld({ quick: asked0, id, name: named0, seed, style, ...re
   // words, and its name the game's unless the world names its own
   const housed = isObj(asked0) && asked0.goal === 'fight' && asked0.house !== undefined && FIGHT_HOUSE_IDS.includes(asked0.house);
   let asked = asked0;
+  if (asked0?.goal === 'animal-mischief') asked = {
+    geotown: { ...mischiefTown(), enter: [] }, hero: { mascot: mischiefHero() }, pickup: 'pastry',
+    guards: 2, alarms: 3, camera: 'third-person', ...asked0,
+  };
   if (housed) { try { asked = houseQuick(asked0); } catch (e) { throw fail(e.message); } }
   const name = named0 ?? (housed ? houseOf(asked0.house).name : undefined);
   // a vehicle word is read through the vehicle registry first (vehicle-registry/doors.js): a word it names is written as
@@ -1577,6 +1589,7 @@ export function goalMechanics(quick, ends) {
   const exit = { kind: 'reach-exit', at: ends.exit, radius: 2.5, ...(ends.planar ? {} : { planar: false }) };
   const along = (ends.beats ?? []).filter((b) => b.beat !== 'exit' && b.beat !== 'trailhead');
   switch (quick.goal) {
+    case 'animal-mischief': return mischiefGoal(quick, along, exit, guardPosts(quick, ends));
     case 'collect': {
       const pickups = along.map((b) => ({ item: quick.pickup ?? 'gem', at: b.at, radius: 1.6 }));
       // the bag carried level to level (the bag mechanic): what was picked up, used or bought goes on
@@ -2255,7 +2268,7 @@ export function quickStore(quick) {
   return {
     slices: [
       ...(quick.goal === 'avoid' || quick.goal === 'battle' || quick.goal === 'shoot' ? [{ name: 'hero', kind: 'character', init: { stats: { hp: 100 } } }] : []),
-      ...(quick.goal === 'collect' ? [{ name: 'bag', kind: 'inventory' }] : []),
+      ...(['collect', 'animal-mischief'].includes(quick.goal) ? [{ name: 'bag', kind: 'inventory' }] : []),
       { name: 'campaign', kind: 'progression' },
     ],
   };

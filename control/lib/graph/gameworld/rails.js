@@ -179,6 +179,10 @@ export const RAILS = Object.freeze({
         ask: row({ step: 'box', does: 'ASK FIRST: their box (its premise, its size in screens, its regions, its powers and bosses: theirs to design; the planet\'s if they have none), its cube (the planet\'s, or another cube with a box) and their explorer', card: 'gameworld-box' }),
         box: row({ game: 'xenojager', cube: 'xenojager', library: 'xeno' }) }),
     }) }),
+  'animal-mischief': row({ name: 'Animal Mischief', like: 'a small animal stealing treats and dodging watchful neighbours',
+    handles: row({ genres: list([]), quick: list(['animal-mischief']) }), sizes: list(['quick']),
+    level1: 'a neighbourhood raid: fill the bag and get away before the third sighting',
+    words: list(['animal mischief', 'raccoon heist', 'trash panda', 'mischievous animal', 'goose game', 'raccoon game']) }),
   'steel-serpents': row({ name: 'Steel Serpents', like: 'stealth action: guards who see what is in front of them, slipped past or taken down',
     // (seen in the third person, the operator's word: the template's lab view is from overhead and the espionage cube's
     // from above, neither the game's camera)
