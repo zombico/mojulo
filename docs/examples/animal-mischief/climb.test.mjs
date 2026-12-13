@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {cap} from './yards.mjs';
-import {fenceGrip,fencePose,footHeight,canClimb,supports,shaftPose,anchorHeight} from './climb.mjs';
+import {transfer,roofHeight,jumpPose,fenceGrip,fencePose,footHeight,canClimb,supports,shaftPose,anchorHeight} from './climb.mjs';
 
 const grande={hand:1.34,step:.366,wrap:.2};
 test('the first brace brings the cap within reach',()=>{
@@ -40,4 +40,40 @@ test('a diagonal pair stays braced on every shaft step, in either direction',()=
   assert.ok(anchorHeight(steps,rise)>=0&&anchorHeight(steps,rise)<=.88);
  }
  for(let i=0;i<=steps.length;i++)assert.equal(anchorHeight(steps,i),steps[i-1]??0);
+});
+
+test('only fixed ladders and secured pipes lead to the roof',()=>{
+ const routes=supports.filter(s=>s.roof);
+ assert.deepEqual(routes.map(s=>s.kind).sort(),['ladder','pipe']);
+ for(const s of routes){
+  assert.ok(!canClimb({...s,secured:false},grande));
+  assert.ok(!canClimb({...s,steps:s.steps.slice(0,5)},grande));
+  assert.equal(transfer(s,.76).rise,s.steps.at(-1));
+  assert.equal(transfer(s,1).rise,roofHeight);
+ }
+});
+test('trees finish at a braced branch, poles stop at a hold',()=>{
+ for(const s of supports.filter(s=>s.kind==='bark')){
+  assert.ok(s.branch>1);
+  assert.equal(transfer(s,1).rise,s.steps.at(-1));
+ }
+ const pole=supports.find(s=>s.kind==='timber');
+ assert.ok(!pole.branch&&!pole.roof);
+});
+test('short jumps load first, fall under gravity and settle on the ground',()=>{
+ for(const height of [cap,2.24,roofHeight]){
+  assert.equal(jumpPose(height,.1).u,0);
+  assert.ok(jumpPose(height,.1).dip>0);
+  let prev=0,impact=false;
+  for(let i=0;i<=150;i++){
+   const p=jumpPose(height,i/100);
+   assert.ok(p.u>=prev&&p.u<=1);
+   assert.ok(p.z>=0&&p.z<height+.03);
+   if(p.u===1&&p.dip>.1)impact=true;
+   prev=p.u;
+  }
+  assert.ok(impact);
+  const end=jumpPose(height,1.5);
+  assert.ok(end.done&&end.u===1&&end.z<1e-6&&end.dip<1e-6);
+ }
 });

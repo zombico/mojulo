@@ -56,7 +56,11 @@ The corner opens in view **5**, beside the lane fence. Press **Space** to climb 
 
 Grande steps in, grips the high crosspiece and braces his rear paws on the lower rails before pulling over the cap. For a quick crossing, press **Space** from view **5**, wait for the quiet walk prompt, then hold **A** and tap **Space**. He backs down facing the fence and releases just above the ground.
 
-Try **6** for the garage drainpipe, **7** for the maple and **8** for the cedar pole. Press **Space** to climb and press it again to descend, including partway up. These three routes end in a hanging pose. The ramp still provides roof access.
+Try **7** beside the maple. Press **Space** to climb, then move along the branch with **A/D** in the starting camera view. Space walks Grande back to the trunk and down. There is another climbable maple at the far end of the lane.
+
+**6** starts at the secured downspout, **9** at the fixed ladder and **8** at the cedar pole. The ladder and pipe lead to the garage roof. Approach either route from above and press **Space** to descend. The pole ends in a hanging pose. Space also reverses an in-progress vertical climb.
+
+Press **J** for a short jump down from a branch, a fence, a vertical hold or a clear garage roof edge. On the roof, move to the lip between the ladder and the pipe first. Directional input selects a side on fences and branches. The jump checks the path and landing and covers less than a metre horizontally. It cannot launch from the ground.
 
 The corner derives reach, step height and grip width from Grande’s rig. Routes in `climb.mjs` supply the actual supports. A smooth wall or an unbracketed pipe provides no route. The first brace must put the cap within reach, and each later foothold must be close enough to the previous one.
 

@@ -4,18 +4,21 @@ export const fenceSteps=[.31,.63,.94,1.2];
 export const fenceGrip={kind:'fence',steps:fenceSteps,top:1.52};
 export const handOffset=.96;
 export const supports=[
- {kind:'bark',label:'Maple',x:26,y:6,radius:.238},
+ ...[6,27].map(y=>({kind:'bark',label:'Maple',x:26,y,radius:.238,branch:2.65})),
  {kind:'timber',label:'Cedar pole',x:23,y:2,radius:.109},
- {kind:'pipe',label:'Drainpipe',x:26.44,y:9.6,radius:.088}
+ {kind:'pipe',label:'Drainpipe',x:26.44,y:9.6,radius:.088,secured:true,roof:true},
+ {kind:'ladder',label:'Ladder',x:24,y:9.6,radius:.064,secured:true,roof:true}
 ].map(item=>({...item,steps:Array.from({length:7},(_,i)=>(i+1)*.32)}));
 
 export function canClimb(surface,reach){
- if(!surface||!['fence','bark','timber','pipe'].includes(surface.kind))return false;
- const {steps,top}=surface;
+ if(!surface||!['fence','bark','timber','pipe','ladder'].includes(surface.kind))return false;
+ const {steps,top,kind}=surface;
+ if((kind==='pipe'||kind==='ladder')&&!surface.secured)return false;
  if(!steps?.length||!(reach.hand>0&&reach.step>0))return false;
  if(surface.kind!=='fence'){
+  if(surface.roof&&(roofHeight<=steps.at(-1)||roofHeight-steps.at(-1)>reach.hand))return false;
   if(!(surface.radius>0)||handOffset>reach.hand)return false;
-  if(surface.kind!=='bark'&&!(surface.radius<=reach.wrap))return false;
+  if(['timber','pipe'].includes(kind)&&!(surface.radius<=reach.wrap))return false;
  }
  // The high crosspiece must be reachable from the floor. The first
  // foothold then has to bring the cap within forepaw reach.
@@ -65,4 +68,29 @@ export function shaftPose(step,count){
  const k=Math.max(0,Math.min(count,step)),i=Math.floor(k),u=k-i;
  const part=(a,b)=>Math.min(count,i+ease(a,b,u));
  return {rise:part(.14,.9),left:part(0,.43),right:part(.52,.97)};
+}
+
+// The garage lip replaces the highest rung. Grande must still be able
+// to grab it while both rear feet are braced on the last support.
+export const roofHeight=3.07;
+export function transfer(s,t){
+ const u=ease(.76,1,t);
+ const last=s.steps.at(-1);
+ return {
+  rise:last+(s.roof?roofHeight-last:0)*ease(.76,.96,t),
+  over:u,low:ease(.76,.95,t),perch:ease(.86,1,t)
+ };
+}
+export const maxJump=.99;
+export function jumpPose(height,time){
+ // A small push off, then gravity. Horizontal range stays short even
+ // when the launch is high above the ground.
+ const v=.65,g=9.81,flight=(v+Math.sqrt(v*v+2*g*height))/g;
+ const elapsed=Math.min(flight,Math.max(0,time-.15));
+ const u=elapsed/flight;
+ const load=ease(0,.09,time)*(1-ease(.09,.18,time));
+ const land=Math.max(0,time-.15-flight);
+ return {u,z:Math.max(0,height+v*elapsed-g*elapsed*elapsed/2),
+  tuck:Math.sin(Math.PI*u),dip:.085*load+.115*Math.sin(Math.PI*Math.min(1,land/.24)),
+  done:land>=.24};
 }
