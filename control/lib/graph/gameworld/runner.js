@@ -663,8 +663,9 @@ export function runSteps(world, { ref, lookup, composite } = {}) {
     // (as many sixes of different people as its crowd rolls, geocity/crowd.js: a busy downtown two, a packed one three)
     const geo = s.section === 'geocity' ? G.levels[s.level]?.geocity ?? {} : null;
     const people = geo ? peopleExtra(G, { sets: crowdSets(geo), realistic: peopleOf(geo) === 'realistic', locale: geo.mix ?? null }) : null;
-    // (a side map's boss in its last room: side-map/boss-cast.js)
-    const sideBoss = s.section === 'sidemap' && G.levels[s.level]?.sidemap?.boss ? (ends) => sideMapBossCast(G, ends, { refs: bossRefs, ...(heroStature ? { stature: heroStature } : {}) }) : null;
+    // (a side map's last boss or a mid-stage arena: side-map/boss-cast.js)
+    const sideMap = s.section === 'sidemap' ? G.levels[s.level]?.sidemap : null;
+    const sideBoss = sideMap && (sideMap.boss || sideMap.zones.some(z => z.mini)) ? (ends) => sideMapBossCast(G, ends, { refs: bossRefs, ...(heroStature ? { stature: heroStature } : {}) }) : null;
     // (an office tower's desk, temp-agency.js: its shift's round in the ground floor's office, reception's word)
     // (City Hall's clerk's desk the same, its shift work orders, municipal.js)
     const desk = s.desk ? (ends) => deskCast(G, s, ends) : s.clerk ? (ends) => deskCast(G, s, ends, CLERK_DESK) : null;
@@ -963,7 +964,7 @@ export const levelLit = (G, args) => {
 const levelPrint = (G, args, hostile) => (hostile ? fingerprint({ args, foes: bestiaryOf(G) }) : fingerprint(args));
 // the side maps' bosses: the roster ids their chains name, each minted through the hero door (bosses.js bossSpec)
 // (a worker bot, a roster boss with a `workbot` body, is stood as its card's rig: nothing to mint)
-const sideMapBossIds = (G) => [...new Set(G.ids.map((id) => G.levels[id].sidemap?.boss).filter((id) => id && !BOSSES[id]?.workbot))];
+const sideMapBossIds = (G) => [...new Set(G.ids.flatMap((id) => { const map = G.levels[id].sidemap; return map ? [map.boss, ...map.zones.map(z => z.mini)] : []; }).filter((id) => id && !BOSSES[id]?.workbot))];
 const sideMapBossRefs = (G, ref) => Object.fromEntries(sideMapBossIds(G).map((id) => [id, childRef(ref, `foe-${id}`)]));
 // a metroidvania's castle bosses (metroidvania/bosses.js CASTLE_FIGURES): each the box names, made by its door as
 // `boss-<id>`, the level standing it in its room once its foes join

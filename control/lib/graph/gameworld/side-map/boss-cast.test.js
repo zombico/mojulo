@@ -27,6 +27,27 @@ describe('the side map\'s boss', () => {
     const W = { id: 'gb', ...platformerGame({ pole: 'galaxy-boy' }).words };
     expect(() => readGameworld({ ...W, levels: { first: { ...W.levels.first, sidemap: { ...W.levels.first.sidemap, boss: 'nobody' } } } })).toThrow(/a boss of the roster/);
   });
+  it('carries opt-in recovery through the map and cast, without changing the stock boss', () => {
+    const base = { id: 'relay', ...platformerGame({ pole: 'galaxy-boy' }).words };
+    const recovery = { on: 'missed-throw', seconds: 2.6, bonus: 28 };
+    const room = { room: [1, 1], teach: 'boss' };
+    const make = (extra) => ({ boss: 'bulwark', zones: [{ run: 'across', screens: 1 }, { ...room, ...extra }] });
+    const lower = (map, id) => {
+      const w = { ...base, levels: { first: { sidemap: map } } };
+      const G = readGameworld(w), [stage] = gameStages(G);
+      const extras = (ends) => sideMapBossCast(G, ends);
+      return stageLevelOrder(G, stage, { ref: 'lvl', heroRef: 'hero-ref', extra: extras }).args.manifest.entities.find(e => e.id === id);
+    };
+    expect(lower(make({}), 'hero').body.hittable).toBeUndefined();
+    expect(lower(make({ recovery }), 'hero').body.hittable).toBe(true);
+    expect(lower(make({}), 'boss-bulwark').rule.foe.rock.conduit).toBeUndefined();
+    expect(lower(make({ recovery }), 'boss-bulwark').rule.foe.rock.conduit).toEqual({ seconds: 2.6, bonus: 28 });
+    expect(lower({ zones: [{ run: 'across', screens: 1 }, { room: [1, 1], mini: 'bulwark', recovery }, { run: 'across', screens: 1 }] }, 'mini-bulwark').rule.foe.rock.conduit.bonus).toBe(28);
+    expect(() => readSideMap({ ...make({ recovery }), boss: 'drake' })).toThrow(/single rock throw/);
+    expect(() => readSideMap(make({ recovery: { ...recovery, seconds: 0 } }))).toThrow(/0.75/);
+    expect(() => readSideMap({ zones: [{ run: 'across', screens: 1, recovery }] })).toThrow(/boss or mini-boss room/);
+    expect(() => readSideMap({ zones: [room, { ...room, recovery }] })).toThrow(/single rock throw/);
+  });
   it('stood in its room, on the rail at its tier, in the hero\'s light; its fall the level\'s end', () => {
     const G = galaxy(), [stage] = gameStages(G), id = G.levels.first.sidemap.boss, B = BOSSES[id];
     const { layout } = sideMapOf({ ...stage.manifest, feel: G.feel, stature: 1.67 }), place = bossPlace(layout, id), Z = layout.zones.at(-1);

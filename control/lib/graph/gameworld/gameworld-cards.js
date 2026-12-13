@@ -1421,10 +1421,9 @@ function courseCard() {
     '    shuttle: { travel, seconds, dwell }; reserve the full swept lane and a safety floor underneath.',
     '    pulse: { offset, width, rest, warning, active, cool }; offset is along the span and cycle times are seconds.',
     '    Leave shoulders at both ends and a continuous safety floor. The compiler checks headroom and jump reach.',
-    '    A mid-stage room can name a roster boss with mini; the final boss uses sidemap.boss and a final room',
-    '    with teach: "boss". The map derives checkpoint placement and arena gates; mini is not a custom encounter recipe.',
-    '    Revise one span with design_game patch at /levels/<id>/sidemap/zones/<i>/gantry/<j>. Read the Game Bible’s',
-    '    side-map page for layout and measured laws. Play the cue at normal speed.',
+    '    Roster mini-boss: room.mini. Final boss: sidemap.boss with a final room tagged teach: "boss".',
+    '    Compatible single-throw workbots can opt in on that zone: recovery: { on: "missed-throw", seconds, bonus }.',
+    '    Patch /levels/<id>/sidemap/zones/<i>/gantry/<j> to edit one span. See timing and laws in the Game Bible.',
   );
 }
 

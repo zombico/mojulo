@@ -117,7 +117,12 @@ export function sideMapLevelOrder(G, stage, { ref, heroRef, costar = null, heroG
   // (`foeFrom`: the level's `from`, its bestiary's ids read by levels.js)
   const X = extra ? extra(sideMapEnds(L, foeFrom, { spawn: P.spawn, boss: stage.manifest.sidemap?.boss ?? null })) : null;
   // (a hit off a foe KNOCKS the hero back, a run and gun's: SIDE_KNOCK over the cast's touch)
-  const XP = X?.pilot ? { ...X.pilot, rule: { ...(X.pilot.rule ?? {}), ...(X.pilot.rule?.stomp?.mercy > 0 ? { mercy: X.pilot.rule.stomp.mercy } : {}), stomp: { ...(X.pilot.rule?.stomp ?? {}), ...SIDE_KNOCK } } } : null;
+  // A boss-only stage has no hostile cast to give the pilot a hit volume.
+  // A missed-throw arena still needs one or every throw would count as a dodge.
+  const recoveryPilot = L.zones.some(z => z.recovery)
+    ? { body: { hittable: true, radius: .35, egg: { a: .35, c: stature / 2, cz: stature / 2 }, hpBar: 'none' } }
+    : null;
+  const XP = X?.pilot ? { ...X.pilot, rule: { ...(X.pilot.rule ?? {}), ...(X.pilot.rule?.stomp?.mercy > 0 ? { mercy: X.pilot.rule.stomp.mercy } : {}), stomp: { ...(X.pilot.rule?.stomp ?? {}), ...SIDE_KNOCK } } } : recoveryPilot;
   const hero1 = XP ? { ...hero0, ...XP, rule: { ...hero0.rule, ...(XP.rule ?? {}), ...(written ?? {}) }, body: { ...hero0.body, ...(XP.body ?? {}) } } : hero0;
   // THE CO-STAR (characters.costar, `costar`: { ref, name, variant? }): a second hero stood where the hero stands, playing
   // the feel's `variant` (its own rule and its own takes), both in the player's seat (`seat: 'player'`, each its rule kept

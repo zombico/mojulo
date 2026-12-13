@@ -120,6 +120,8 @@ export function buildFoe(E) {
   function rockStep(e, r, dt, world) {
     const K = r.foe.rock, t = e.transform, H = r.collideHeight ?? 1.7;
     if (!e.foeRock) {
+      // Wait for the tracked throw to resolve; a second one would replace its id.
+      if (K.conduit && e.conduitShot != null) return false;
       e.foeRockT = (e.foeRockT ?? 0) + dt;
       if (e.foeRockT < K.every) return false;
       const P = nearestPilot(e, world), f = fwdXY(t.heading);
