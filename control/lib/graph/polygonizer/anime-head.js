@@ -1083,7 +1083,7 @@ function animeEar(studio, register, pivot, pitch, refined) {
   const ids = Object.keys(e.points), at = Object.fromEntries(ids.map((id, i) => [id, i]));
   return { points: ids.map((id) => back(e.points[id])), faces: e.faces.map((f) => f.map((id) => at[id])), groups: e.groups };
 }
-export function animeHead({ preset = 'female', face = {}, hair, hat, eyewear, faceMarks, eyeEffect, formWarps, hairLift, expression = 'neutral', register = 'round', scale = 1, skin, hairColor, palette = {}, hairFit = true, sculpt, only = null, body = null, paint = false, nose = null, drawing = null, grade = null } = {}) {
+export function animeHead({ preset = 'female', fringeVersion, face = {}, hair, hat, eyewear, faceMarks, eyeEffect, formWarps, hairLift, expression = 'neutral', register = 'round', scale = 1, skin, hairColor, palette = {}, hairFit = true, sculpt, only = null, body = null, paint = false, nose = null, drawing = null, grade = null } = {}) {
   if (!ANIME_PRESETS.includes(preset)) throw new Error(`anime head: unknown design base '${preset}' (have ${ANIME_PRESETS.join(', ')})`);
   if (!(Number.isFinite(scale) && scale > 0)) throw new Error('anime head: scale must be positive');
   const bald = hair === 'none';
@@ -1105,7 +1105,7 @@ export function animeHead({ preset = 'female', face = {}, hair, hat, eyewear, fa
   const HAIR_FORM = bald ? null : animeHairForm(H);
   // (the PLAY grade, figure-grades.js: the coarse sampling, the game lenses and the play hair, whatever the register)
   const PLAY = grade === 'play', COARSE = register === 'lowpoly' || PLAY;
-  const model = buildAnime(recipe, { hat, faceMarks: marks, coarse: COARSE, weld: true, fitHair: hairFit, forms: !(H.strands > 0), ...(SCULPT ? { sculpt: recipe.sculpt, ...(COARSE ? { budget: 'game' } : {}) } : {}), ...(PLAY ? { grade: 'play' } : {}), ...(HAIR_FORM ? { hairForm: HAIR_FORM } : {}), ...(body && HAIR_FORM ? { body: { registration: REG, rings: body } } : {}), sideburnPatch: true, ...(paint ? { paint: typeof paint === 'object' ? paint : {} } : {}), ...(nose ? { nose } : {}), ...(drawing ? { drawing } : {}) });
+  const model = buildAnime(recipe, { fringeVersion, hat, faceMarks: marks, coarse: COARSE, weld: true, fitHair: hairFit, forms: !(H.strands > 0), ...(SCULPT ? { sculpt: recipe.sculpt, ...(COARSE ? { budget: 'game' } : {}) } : {}), ...(PLAY ? { grade: 'play' } : {}), ...(HAIR_FORM ? { hairForm: HAIR_FORM } : {}), ...(body && HAIR_FORM ? { body: { registration: REG, rings: body } } : {}), sideburnPatch: true, ...(paint ? { paint: typeof paint === 'object' ? paint : {} } : {}), ...(nose ? { nose } : {}), ...(drawing ? { drawing } : {}) });
 
   // registration: the studio's pitched head → hero metres, by the fitted heads' numbers for this pole
   const skinFlat = model.parts.skin, faceEnd = model.ears.start;

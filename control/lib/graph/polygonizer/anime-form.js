@@ -1244,6 +1244,11 @@ export function buildAnime(r, options = {}) {
     const cols = [{ edge: 0, dir: side(0, 1), x: -0.5 }, ...members.flatMap((_, i) => (i < k - 1 ? [{ m: i, x: i }, { mid: i, x: i + 0.5 }] : [{ m: i, x: i }])), { edge: k - 1, dir: side(k - 1, k - 2), x: k - 0.5 }];
     // the V hem: a column reaches the full length at the section's centre, `notch` of it at the section's edges
     const p = (k - 1) / 2, reach = (x) => 1 - (1 - g.notch) * Math.min(1, Math.abs(x - p) / (p + 0.5));
+    // Modern fitted fringe. Each bank keeps its guide curves but rolls into
+    // one swept point. The small end ring keeps the welded shell closed.
+    const petal = options.fringeVersion === 1 && FIT && g.name.startsWith('formFringe') &&
+      !hime && !SB && !SP && !blend && !HF?.shapes && HF?.fringeNotch === undefined;
+    const bank = members[0].tip[0] + members[k - 1].tip[0] < 0 ? -1 : 1;
     const at = (col, s) => {
       // Recess the valley at the hem, preserving a straight hime cut.
       const valley = softLocks && h.style !== 'hime' && g.name.startsWith('formFringe') && HF?.fringeNotch === undefined && col.mid !== undefined ? (split ? (0.09 + 0.09 * split) * s ** 4 : accents ? 0.074 * s * s * s : 0.032 * s * s) : 0;
@@ -1253,7 +1258,7 @@ export function buildAnime(r, options = {}) {
         ? 0.065 * s ** 5 : 0;
       // Shallow uneven cuts confined to the lip of the fringe.
       const nick = blend && col.mid !== undefined ? blend * (col.mid % 3 === 1 ? 0.076 : 0.031) * s ** 9 : 0;
-      const t = s * reach(col.x) * (1 - valley - notch - nick);
+      const t = petal ? s * (0.60 + 0.40 * reach(col.x)) : s * reach(col.x) * (1 - valley - notch - nick);
       if (col.m !== undefined) { const c = curveAt(members[col.m], t); return { center: c.center, T: c.thickDir, th: c.th }; }
       if (col.mid !== undefined) {
         const a = curveAt(members[col.mid], t), b = curveAt(members[col.mid + 1], t), th = (a.th + b.th) / 2;
@@ -1271,11 +1276,29 @@ export function buildAnime(r, options = {}) {
     const rise = RG || FL ? (col) => 1 + RG * tent(col.x) + (col.m !== undefined ? FL : col.mid !== undefined ? -FL : 0) : null;
     for (let r = 0; r <= R; r++) {
       O.push([]); I.push([]);
+      const s = r / R;
+      const spine = petal && at(cols[k], s);
       for (const col of cols) {
-        const s = r / R, p = at(col, s), th = Math.max(0.004, p.th);
+        const q = at(col, s);
+        if (petal) {
+          const u = (col.x - p) / (p + 0.5);
+          const close = 0.98 * s ** 4;
+          const center = mix3(q.center, spine.center, close);
+          center[0] += bank * (0.34 * s ** 5 - 0.175 * s * s) * vx;
+          center[1] -= 0.014 * h.fringe * s ** 3;
+          // Slide the crown of the cross-section toward the leading lip.
+          const arch = (1 - u * u) * (1 + bank * (s - 0.35) * u);
+          const th = Math.max(0.002, q.th * (1 - 0.86 * close));
+          const normal = unit(mix3(q.T, spine.T, close));
+          const base = FIT.drape(center, 0.012 + th, 0.45 * s);
+          O[r].push(add(base, mul(normal, th * (0.18 + (1.15 + RG * 0.5) * arch))));
+          I[r].push(sub(base, mul(normal, th * (0.18 + 0.56 * arch))));
+          continue;
+        }
+        const th = Math.max(0.004, q.th);
         // Bury the upper sheet in the cap and roll out just above the brow.
-        const outer = add(p.center, mul(p.T, rise ? th * rise(col) : th));
-        const inner = sub(p.center, mul(p.T, th));
+        const outer = add(q.center, mul(q.T, rise ? th * rise(col) : th));
+        const inner = sub(q.center, mul(q.T, th));
         if (blend) {
           const roll = clamp((s - 0.27) / 0.69);
           const seat = -0.048 + 0.099 * roll * roll * (3 - 2 * roll) - 0.031 * s ** 8;
