@@ -13,6 +13,8 @@ describe('modern anime trousers', () => {
   it('preserves old, non-opted-in and relaxed cuts', () => {
     const pieces = (fit, laws, shirtSurface) => expandOutfit(outfit(fit, laws), { have, drawn: 'anime', shirtSurface }).garments.filter(p => p.id.startsWith('bottom'));
     for (const fit of ['skin', 'fitted']) {
+      expect(pieces(fit, 11, false)).toEqual(pieces(fit, 10, false));
+      expect(pieces(fit, 10, true).some(p => p.seatProfile)).toBe(false);
       expect(pieces(fit, 10, false)).toEqual(pieces(fit, 9, false));
       expect(pieces(fit, 9, true).some(p => p.thighFlex)).toBe(false);
       expect(pieces(fit, 10, true).filter(p => p.thighFlex).map(p => p.id)).toEqual(['bottomLeg']);
@@ -159,4 +161,26 @@ it('keeps the front thigh covered on a crouching powerhouse', () => {
   const { recipe } = expandLayeredManifest({ kind: 'layered', hero });
   const posed = poseLayered(compileLayered(recipe), recipe, { stance: 1.55, crouch: .65, hinge: 16 }).mesh;
   expect(exposedLowerBody(posed, 1)).toBe(0);
+}, 120000);
+
+it('rounds the trouser profile without moving the body or the shared hip seam', () => {
+  const cut = laws => expandLayeredManifest({ kind: 'layered', hero: heroRecord({
+    cast: 'female', head: 'anime', animeStyle: 'modern-anime', animeBody: 'maki', hair: 'none',
+    outfit: { type: 'outfit', style: 'casual', laws },
+  }) }).recipe;
+  const before = cut(10), after = cut(11);
+  expect(after.parts.pelvis).toEqual(before.parts.pelvis);
+  const at = (recipe, name, u) => recipe.parts[name].stations.find(s => s.u === u).points;
+  for (const side of ['L', 'R']) {
+    const leg = 'bottomLeg_thigh' + side, seat = 'bottomSeat_pelvis';
+    expect(at(after, seat, 2.5)).toEqual(at(before, seat, 2.5));
+    expect(at(after, leg, 0)).toEqual(at(before, leg, 0));
+    expect(at(after, seat, 3.5)['back' + side][1]).toBeLessThan(at(before, seat, 3.5)['back' + side][1]);
+    expect(at(after, leg, .5).back[1]).toBeGreaterThan(at(before, leg, .5).back[1]);
+    expect(at(after, leg, 1.5).back[1]).toBeGreaterThan(at(before, leg, 1.5).back[1]);
+  }
+  const mesh = compileLayered(after);
+  for (const pose of [{}, { stance: 1.55, crouch: .65, hinge: 16 }]) {
+    expect(exposedLowerBody(poseLayered(mesh, after, pose).mesh, -1)).toBe(0);
+  }
 }, 120000);

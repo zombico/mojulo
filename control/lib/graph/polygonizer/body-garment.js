@@ -87,7 +87,7 @@ const YOKE_RAMP = 0.5;
 
 /** a hull piece's part name (body-garment's own: `<id>_skirt`, `_panel`, `_cape`, `_hood`) */
 const HULL_FIT = /_(skirt|panel|cape|hood)$/;
-const GARMENT_FIELDS = ['thighFlex', 'seatSeam', 'seatArc', 'trouserFold', 'joinSeat', 'bridgeChest', 'hangFrom', 'id', 'part', 'u', 'run', 'ease', 'flare', 'over', 'group', 'fit', 'toe', 'heel', 'rings', 'from', 'to', 'drape', 'thick', 'rigidity', 'material', 'proportional', 'dense', 'around', 'girth', 'head', 'open', 'waistband', 'collar', 'swell', 'lie', 'worn', 'point', 'depth', 'budget', 'shoulder', 'armhole', 'cinch', 'capeArm', 'hoodRound', 'hemCut', 'waistEase', 'insideGroup', 'arms', 'torn', 'hang'];
+const GARMENT_FIELDS = ['seatProfile', 'thighFlex', 'seatSeam', 'seatArc', 'trouserFold', 'joinSeat', 'bridgeChest', 'hangFrom', 'id', 'part', 'u', 'run', 'ease', 'flare', 'over', 'group', 'fit', 'toe', 'heel', 'rings', 'from', 'to', 'drape', 'thick', 'rigidity', 'material', 'proportional', 'dense', 'around', 'girth', 'head', 'open', 'waistband', 'collar', 'swell', 'lie', 'worn', 'point', 'depth', 'budget', 'shoulder', 'armhole', 'cinch', 'capeArm', 'hoodRound', 'hemCut', 'waistEase', 'insideGroup', 'arms', 'torn', 'hang'];
 /** a trunk piece's SHOULDER words (`shoulder`): its cloth over a sleeve's head, or ending at an armhole on the shoulder */
 export const SHOULDER_WORDS = Object.freeze(['sleeved', 'sleeveless']);
 /** the tiered body's shoulder forms (tiered-form.js tieredSockets: the ball, its cone to the neck's root, its web) */
@@ -141,6 +141,7 @@ export function validateGarments(G) {
     if (P.waistband !== undefined && !Number.isFinite(P.waistband)) errs.push(`${at}.waistband: the station parameter its waistband starts at (the band sits on what it is worn over, no ease)`);
     for (const [k, W] of Object.entries(HOOD_WORDS)) if (P[k] !== undefined && !(P.fit === 'hood' && W.includes(P[k]))) errs.push(`${at}.${k}: a hood's (fit 'hood'), ${W.map((w) => `'${w}'`).join(' | ')}`);
     if (P.seatSeam !== undefined && typeof P.seatSeam !== 'boolean') errs.push(`${at}.seatSeam: a boolean`);
+    if (P.seatProfile !== undefined && typeof P.seatProfile !== 'boolean') errs.push(`${at}.seatProfile: a boolean`);
     if (P.thighFlex !== undefined && typeof P.thighFlex !== 'boolean') errs.push(`${at}.thighFlex: a boolean`);
     if (P.seatArc !== undefined && typeof P.seatArc !== 'boolean') errs.push(`${at}.seatArc: a boolean`);
     if (P.trouserFold !== undefined && typeof P.trouserFold !== 'boolean') errs.push(`${at}.trouserFold: a boolean`);
@@ -419,7 +420,7 @@ export function garmentParts(parts, garments, dials = {}) {
       if (P.joinSeat && /^thigh[RL]$/.test(src)) joinSeat(parts.bottomSeat_pelvis, parts[name], src.endsWith('R') ? 1 : -1, parts.pelvis.caps.back[2], P.thighFlex);
       if (P.trouserFold) fitTrouserFold(parts, parts[name], P, src);
       if (P.seatArc && src === 'thighL') roundSeat(parts);
-      if (P.seatSeam && src === 'thighL') sewSeat(parts);
+      if (P.seatSeam && src === 'thighL') sewSeat(parts, P.seatProfile);
       for (const d of Object.values(dials)) if (Array.isArray(d.parts) && d.parts.includes(src)) d.parts = [...d.parts, name];
     }
   });
@@ -1529,7 +1530,7 @@ function roundSeat(parts) {
 
 // The two trouser backs share the pelvis at the lip. Carry that seam down
 // to the fork so the underlying gusset cannot appear between moving panels.
-function sewSeat(parts) {
+function sewSeat(parts, seatProfile) {
   const seat = parts.bottomSeat_pelvis;
   const lip = seat?.stations.find(s => s.u === 2.5);
   if (!lip?.points.innerSeatR) return;
@@ -1549,6 +1550,16 @@ function sewSeat(parts) {
         v[1] = r6(v[1] + w * (slot === 'innerSeat' ? .066 : .033));
       }
     }
+    // Let the cloth turn gradually from the waistband over the upper hip.
+    // The shared lip, centre seam and side width stay fixed.
+    if (seatProfile) for (const { u, points } of seat.stations) {
+      const fill = u === 3 ? .055 : u === 3.5 ? .085 : u === 4 ? .066 : u === 4.5 ? .018 : 0;
+      if (!fill) continue;
+      for (const [slot, gain] of [['innerSeat', .8], ['back', 1], ['outerSeat', u === 3 ? 2 : 1.35], ['backSide', .95]]) {
+        const v = points[slot + side];
+        v[1] = r6(v[1] - w * fill * gain);
+      }
+    }
     const key = 'b2' + inner;
     leg.stations[0].points[key] = [...seam];
     for (const { points: p, id, u } of leg.stations) {
@@ -1565,6 +1576,13 @@ function sewSeat(parts) {
       if (u === 1.5 || u === 2) {
         const lift = w * (u === 1.5 ? .088 : .044);
         for (const k of ['b1L','back','b1R']) p[k][1] = r6(p[k][1] - lift * (k === 'back' ? 1 : .75));
+      }
+      // Flatten the projecting half-band and tuck back under the fold.
+      if (seatProfile && (u === .5 || u === 1.5)) {
+        const tuck = w * (u === .5 ? .043 : .055);
+        for (const [slot, gain] of [['b1' + inner, .68], ['back', 1], ['b1' + side, .86], ['b2' + side, .35]]) {
+          p[slot][1] = r6(p[slot][1] + tuck * gain);
+        }
       }
     }
   }

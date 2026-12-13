@@ -274,6 +274,7 @@ export function expandOutfit(build, { have, scale: k = 1, drawn = null, shirtSur
         if (p.id === 'bottomLeg' && (build.laws ?? OUTFIT_LAWS_VERSION) >= 8) p.seatArc = true;
         if (p.seatArc && (build.laws ?? OUTFIT_LAWS_VERSION) >= 9) p.seatSeam = true;
         if (p.seatSeam && (build.laws ?? OUTFIT_LAWS_VERSION) >= 10) p.thighFlex = true;
+        if (p.thighFlex && (build.laws ?? OUTFIT_LAWS_VERSION) >= 11) p.seatProfile = true;
         if (p.id === 'bottomLeg' || p.id === 'bottomShin') p.trouserFold = true;
       }
     }
