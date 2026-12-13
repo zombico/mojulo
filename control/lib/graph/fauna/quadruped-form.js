@@ -1,3 +1,4 @@
+import { familyForm } from './family-form.js';
 // Preserve joint centres, cap locations on the trunk, and the names of
 // existing stations. Profile strength follows the animal's build.
 const runners = new Set(['canine','feline','cervid','equine','giraffid']);
@@ -56,7 +57,8 @@ function muscle(s, strength, hind) {
 // These legacy patterns sit on their own rings, just above the torso.
 export const torsoCoats = new Set(['stripes', 'rosettes', 'spots', 'shoulderBand']);
 
-export function sculptBody(plan, family) {
+export function sculptBody(plan, family, id) {
+  if (familyForm(plan,family,id)) return plan;
   const { hip, shoulder } = plan.joints;
   const byName = Object.fromEntries(plan.segments.map(s => [s.name,s]));
   const strength = runners.has(family) ? 1 : compact.has(family) ? .65 : heavy.has(family) ? .78 : 0;

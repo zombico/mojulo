@@ -36,6 +36,8 @@ import { BEHAVIORS, resolveBehavior, repertoire } from './behavior/index.js';
 import { posable, behaviorFrames, prepare as preparePose } from './behavior/pose.js';
 import { reactsOf, reactionFrames, REACTION_SECONDS } from './behavior/react.js';
 import { strikesOf, strikeWaysOf, strikeFrames, strikeSeconds, strikeTiming, STRIKE_WAYS } from './behavior/strike.js';
+import { familyTint, finMotion } from './family-motion.js';
+import { armMotion } from './arm-motion.js';
 import { shellFinish, withFinishes } from './animal-finish.js';
 import { packLayeredRig } from '../polygonizer/station-loft-rig.js';
 import { shapeId } from '../polygonizer/station-loft-plan.js';
@@ -156,6 +158,10 @@ export function withMotion(plan, id, gaits = motionGaits(id), keys = 24, { behav
   if (out.heads?.length) out.heads[0] = { ...out.heads[0], bind: B.head };
   out.motion = { species: id, gaits: [...gaits], keys };
   if (plan.bodyForm === "sculpted") out.motion.bodyForm = plan.bodyForm;
+  if (plan.bodyForm === 'family' || plan.bodyForm === 'mantle') out.motion.bodyForm = plan.bodyForm;
+  // The swim wave straightens the spine. A nautilus shell is rigid and
+  // rides the neck at the aperture instead of stretching along that wave.
+  if (plan.bodyForm === 'mantle' && id === 'nautilus') out.segments.find(s=>s.name==='torso').bind = 'neck0';
   if (behaviors.length) out.motion.behaviors = [...behaviors];
   if (Object.keys(variants || {}).length) out.motion.variants = { ...variants };
   if (reactions.length) out.motion.reactions = [...reactions];
@@ -232,6 +238,8 @@ export function packFaunaRig(mesh, skin, motion, opts = {}) {
   const S = faunaSkeleton(id);
   const deformation = motion.bodyForm === 'sculpted'
     ? eyeMotion(mesh, expressionMotion(mesh, jointMotion(mesh, skin, S.bones, quatOfRows), behaviors), behaviors)
+    : motion.bodyForm === 'family' ? finMotion(S.bones)
+    : motion.bodyForm === 'mantle' ? armMotion(mesh,skin,S.bones)
     : gaits.some(g => g === 'fly' || g === 'glide') && flightWings(id, mesh, skin, S.bones);
   const bones = deformation?.bones ?? S.bones;
   const stand = { joints: {}, bones: bones.map((b) => ({ id: b.id, head: `${b.id}:h`, tail: `${b.id}:t` })) };
@@ -241,6 +249,7 @@ export function packFaunaRig(mesh, skin, motion, opts = {}) {
   if (motion.surface === 'natural-v1') opts = naturalSurface(mesh, dog ? 'dog' : id, opts);
   else if (motion.surface) opts = coatOptions(mesh, id, motion.surface, opts, motion.catStyle);
   if (dog) ({mesh,opts}=dogCoat(mesh,dog,opts));
+  if (motion.bodyForm === 'family' || motion.bodyForm === 'mantle') opts = familyTint(mesh,id,opts);
   if (mesh.groups.includes('ShellSeam')) opts = { ...opts, finishAt: shellFinish };
   const pack = packLayeredRig(mesh, deformation?.skin ?? skin, stand, { ...opts, clips: {} });
   if (opts.finishAt) withFinishes(pack);
@@ -256,7 +265,7 @@ export function packFaunaRig(mesh, skin, motion, opts = {}) {
     }
     return flat;
   };
-  for (const g of gaits) clips[g] = { k: keys, b: packed(gaitFrames(id, g, keys, { support: motion.bodyForm === 'sculpted' })), s: strideSeconds(id, g) };
+  for (const g of gaits) clips[g] = { k: keys, b: packed(gaitFrames(id, g, keys, { support: motion.bodyForm === 'sculpted' }), ['family','mantle'].includes(motion.bodyForm) ? g : undefined), s: strideSeconds(id, g) };
   for (const w of behaviors) {
     const variant = variants?.[w];
     const loop = w === 'eat' ? resolveBehavior(id,w,{variant}).loop : w;

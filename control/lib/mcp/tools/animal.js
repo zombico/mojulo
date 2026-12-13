@@ -202,7 +202,7 @@ export async function createAnimalHandler(input) {
   if (oozeErrs.length) throw new Error(`animal: ${oozeErrs.join('; ')} — read get_solid_vocab({ id: 'animal' }) (Oozes)`);
   const oozed = (ooze !== undefined && ooze !== null) || (stylism !== undefined && stylism !== null);
   if (input.body != null && (input.body !== "sculpted" || !species || maker || archetype || bug || oozed)) {
-    throw new Error("Use body: sculpted with an unmutated quadruped species");
+    throw new Error("Use body: sculpted with an unmutated supported fauna species");
   }
   const sculpt = input.face === 'sculpted';
   if (input.face != null && !sculpt) throw new Error("animal: use face: 'sculpted' or omit face");
@@ -331,7 +331,7 @@ export async function createAnimalHandler(input) {
     // Fit the body before fur is pinned to individual triangles.
     const shapeBody = (dog || input.body === "sculpted") ? sculptBody : undefined;
     const seat = B?.report ?? {}, plan = style ? catPlan(speciesParams(species), colors, style, shapeBody) : winter ? winterPlan(species, shapeBody) : (sculpt || dog) ? sculptedPlan(dog ? rid : species, colors) : M ? B.plan : colors ? buildFauna({ ...speciesParams(species), colors }) : speciesPlan(species);
-    if (shapeBody && !style && !winter) shapeBody(plan, FAUNA[species].family);
+    if (shapeBody && !style && !winter) shapeBody(plan, FAUNA[species].family, species);
     if (dog || style || input.paws === "rounded") roundedPaws(plan, FAUNA[species].family);
     const moved = motion ? withMotion(plan, rid, motion.gaits, motion.keys, motion) : plan;
     if (style) moved.motion.catStyle = style;
