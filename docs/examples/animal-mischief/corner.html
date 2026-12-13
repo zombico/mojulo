@@ -9,10 +9,17 @@ body{margin:0;overflow:hidden;background:#654c89;color:#fff5dd;font:500 14px sys
 nav{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);white-space:nowrap;background:#21182adb;padding:11px 18px;border-radius:28px;box-shadow:0 4px 20px #24132d44}
 button{font:inherit;background:none;border:0;color:#ffd586;cursor:pointer}span{margin:0 10px}
 @media(max-width:750px){span{display:none}}
+#time{bottom:auto;top:16px;display:flex;align-items:center;gap:10px;padding:9px 14px}
+#clock{min-width:74px;font-variant-numeric:tabular-nums}input{width:min(23vw,230px);accent-color:#ffbc59}
+nav[hidden],#time[hidden]{display:none}
+@media(max-width:920px){nav span{display:none}nav{font-size:12px;padding:6px}#time{gap:3px}}
 </style>
-<nav><button data-view="1">1　Porch</button> · <button data-view="2">2　Lane</button> · <button data-view="3">3　Crossing</button><span>WASD move　 Drag look　 Shift dash</span><button id="clock"></button> · <button id="hide">H　Hide</button></nav>
+<nav><button data-view="1">1　Porch</button> · <button data-view="2">2　Lane</button> · <button data-view="3">3　Crossing</button><span>WASD move　 Drag look　 Shift dash</span><button data-view="4">4　Grande</button> · <button id="hide">H　Hide</button></nav>
+<nav id="time"><output id="clock"></output><input id="seek" aria-label="Minutes from dusk" type="range" min="0" max="360" step=".1"><button id="pause"></button><button id="rate">1×</button></nav>
+<nav id="acts" style="bottom:78px" hidden><button data-act="blink">Blink</button> · <button data-act="sniff">Sniff</button> · <button data-act="scratch">Scratch</button></nav>
 <script type="importmap">/*modules*/</script>
 <script type="module">
+import {end,routines,smooth,timeLabel,windowFade} from 'evening';
 import * as T from 'three';
 import {GLTFLoader} from 'loader';
 const pi=Math.PI, V=T.Vector3;
@@ -84,11 +91,13 @@ const shade=soft(.96),halo=soft(.38,true);
 const night={value:0},panes=[];
 const batches=new Map(),lights=[],blocks=[];
 const block=(x,y,w,d)=>blocks.push([x,y,w/2,d/2]);
+const residents=[];
+let actor=null,limb=0;
 function put(x,y,z,w,d,h,c,geo=cube,mat=paint){
  if(mat===walls)geo=wallBox;
- const key=geo.id+':'+mat.id;
+ const key=geo.id+':'+mat.id+(actor?':resident':'');
  if(!batches.has(key))batches.set(key,{geo,mat,list:[]});
- const o=new T.Object3D();o.position.set(x,y,z);o.scale.set(w,d,h);batches.get(key).list.push([o,new T.Color(c)]);return o;
+ const o=new T.Object3D();o.position.set(x,y,z);o.scale.set(w,d,h);if(actor)o.userData={actor,limb};batches.get(key).list.push([o,new T.Color(c)]);return o;
 }
 const bulb=(x,y,z,w,d,h,c)=>put(x,y,z,w,d,h,c,sphere);
 const post=(x,y,z,r,h,c)=>put(x,y,z,r,r,h,c,cylinder);
@@ -127,7 +136,14 @@ function finish(){
   const mesh=new T.InstancedMesh(geo,mat,list.length);
   list.forEach(([o,c],i)=>{o.updateMatrix();mesh.setMatrixAt(i,o.matrix);mesh.setColorAt(i,c)});
   if(mat===lit)panes.push({mesh,list});
-  mesh.castShadow=mat===paint||mat===walls;mesh.receiveShadow=mesh.castShadow||mat===paving;scene.add(mesh);
+  list.forEach(([o],index)=>{
+   const {actor,limb}=o.userData;
+   if(actor)actor.parts.push({mesh,index,limb,bind:o.matrix.clone()});
+  });
+  mesh.receiveShadow=mat===paint||mat===walls||mat===paving;
+  mesh.castShadow=(mat===paint||mat===walls)&&!list[0][0].userData.actor;
+  if(list[0][0].userData.actor)mesh.frustumCulled=false;
+  scene.add(mesh);
  }
 }
 const town=JSON.parse(new TextDecoder().decode(await unpack('/*street*/')));
@@ -245,23 +261,61 @@ put(25,14,2.95,5.56,8.6,.24,slate);bird(22.61,10.1,3.07);light(22.17,16.92,2.44)
 for(let i=0;i<19;i++)put(21.5,9.85+i*.24,.081+i*.161,1.47,.266,.102,i%2?0xfab56a:0xe69856).rotation.x=.59;
 for(let j=0;j<4;j++)put(21.5,10+j*1.19,.25+j*.8,1.46,.116,.093,cream).rotation.x=.59;
 for(let i=0;i<3;i++)put(21.53,13.6,.46+i*.9,1.4,1.1,.89,wood);
-function resident(x,y,chef){
+function resident(chef){
+ const x=0,y=0;
+ actor={parts:[],bounds:[0,0,.30,.25]};
+ residents.push(actor);blocks.push(actor.bounds);
+ limb='shadow';
  shadow(x,y,1.85,1.02);
  const shirt=chef?0xffefd4:0xb96836;
  for(const s of [-1,1]){
+  limb=s;
   post(x+s*.131,y,.34,.12,.59,slate);bulb(x+s*.131,y-.063,.093,.135,.2,.092,ink);
+  limb=2*s;
   bulb(x+s*.3,y,.97,.114,.122,.305,shirt).rotation.x=-.47;
   bulb(x+s*.3,y-.155,.735,.093,.09,.115,0xf8ae7a);
+  limb=0;
   bulb(x+s*.084,y-.2,1.52,.046,.035,.06,cream);bulb(x+s*.084,y-.23,1.516,.027,.018,.035,ink);
   bulb(x+s*.055,y-.228,1.405,.087,.04,.041,ink);
  }
  bulb(x,y,.939,.345,.267,.499,shirt);bulb(x,y,1.49,.24,.229,.268,0xe79669);
  bulb(x,y-.226,1.454,.065,.074,.06,0xf18b56);bulb(x,y+.025,1.65,.25,.238,.161,ink);
  if(chef){post(x,y,1.78,.247,.22,cream);bulb(x,y,1.94,.33,.278,.176,0xfff8db)}
- else{beam([x-.34,y-.18,1.25],[x+.49,y-.21,.1],.05,wood);put(x+.49,y-.21,.09,.4,.1,.18,cream)}
- block(x,y,.6,.5);
+ else{limb=2;beam([x-.34,y-.18,1.25],[x+.49,y-.21,.1],.05,wood);put(x+.49,y-.21,.09,.4,.1,.18,cream)}
+ actor=null;limb=0;
 }
-resident(-1.81,10.7,false);resident(16.97,16.6,true);
+resident(false);resident(true);
+// Resident meshes stay in the same batches. Store the bind transforms for
+// their pieces so seeking the clock never accumulates motion or stale cover.
+function updateResidents(t,seconds){
+ const states=routines(t);
+ residents.forEach(({parts,bounds},i)=>{
+  const r=states[i], hidden=r.task==='inside',walking=r.task==='walk';
+  const stride=Math.sin(r.step*6.6),sweep=r.task==='sweep'?Math.sin(seconds*3):0;
+  const lean=r.task==='bins'?.25+.13*Math.sin(seconds*4):0;
+  bounds[0]=hidden?Infinity:r.x;bounds[1]=r.y;
+  root.position.set(r.x,r.y,r.z);
+  root.rotation.z=r.angle+(r.task==='check'?.55*Math.sin(seconds*.9):.13*sweep);
+  root.scale.setScalar(hidden?0:1);root.updateMatrix();
+  for(const {mesh,index,bind,limb} of parts){
+   const foot=Math.abs(limb)===1;
+   joint.identity();
+   if(foot&&walking){
+    joint.makeTranslation(0,limb*stride*.21,.10*Math.max(0,limb*Math.cos(r.step*6.6)));
+   }else if(!foot&&limb!=='shadow'){
+    const hand=limb===2||limb===-2;
+    const lift=walking?.035*Math.abs(stride):.009*Math.sin(seconds*2);
+    joint.makeTranslation(hand?.17*sweep:0,hand&&walking?-limb*stride*.068:0,.65+lift);
+    turn.makeRotationX(lean+(hand&&r.task==='bins'?-1.5:0));
+    joint.multiply(turn).multiply(turn.makeTranslation(0,0,-.65));
+   }
+   joint.multiply(bind).premultiply(root.matrix);
+   mesh.setMatrixAt(index,joint);mesh.instanceMatrix.needsUpdate=true;
+  }
+ });
+}
+const root=new T.Object3D(),turn=new T.Matrix4(),joint=new T.Matrix4();
+
 const fall=[0xfc791e,0xd33b17,0xf65616,0xffac29,0xb23420];
 function tree(x,y,h){
  block(x,y,.54,.54);shadow(x,y,4.5,3);
@@ -429,37 +483,60 @@ function afterHours(o,c,i){
  const {y}=o.position;
  if(o.scale.z<.5 || Math.abs(y-29.36)<.28)return c;
  const highRise=y>45;
+ if(Math.abs(y-19.48)<.28)return new T.Color(0x192648);
  const room=o.userData.room ?? i;
  const roll=(Math.imul(room+31,2654435761)>>>0)/4294967296;
- if(c.r>.48 && (roll < (highRise ? .30 : .21) || Math.abs(y-19.48)<.27))
+ if(c.r>.48 && (roll < (highRise ? .30 : .21)))
   return c.clone().multiplyScalar(highRise ? .7:.55);
  return new T.Color(roll<.45?0x152143:0x233056);
 }
 for(const {list} of panes)list.forEach(([o,c],i)=>list[i].push(afterHours(o,c,i)));
 const porch=new T.PointLight(0xff9d54,0,5,2);
 porch.position.set(.91,4.84,2.65);scene.add(porch);
-const clock=document.querySelector('#clock');
-function setTime(late){
- night.value=Number(late);
- clock.textContent=late?'N　Dusk':'N　1 AM';
- document.title='Grande Trash Panda • The Annex at '+(late?'1 AM':'dusk');
- dome.material.map=late?midnight:sky;
- scene.fog.color.set(late?0x36396a:0xd193b5);
- scene.fog.density=late ? .016:.014;
- sun.color.set(late?0x9abaff:0xffbb79);sun.intensity=late ? .88:1.64;
- rim.color.set(late?0x89caff:0xff9752);rim.intensity=late?1.67:1.24;
- hemi.color.set(late?0x849aff:0xffe1ff);hemi.groundColor.set(late?0x9569ae:0xb69bcf);
- hemi.intensity=late ? .69:1.43;
- porch.intensity=late?6:0;
- district.color.set(late?0x536198:0xffffff);
- halo.opacity=late ? .29:.38;
+const clock=document.querySelector('#clock'), slider=document.querySelector('#seek');
+const rate=document.querySelector('#rate'), pause=document.querySelector('#pause');
+const nightStart=/*clock*/false;
+let minute=nightStart?end:0, running=!nightStart, speed=1;
+const blend=(a,b)=>[new T.Color(a),new T.Color(b)];
+const palette=[
+ [scene.fog, ...blend(0xd193b5,0x36396a)], [sun,...blend(0xffbb79,0x9abaff)],
+ [rim,...blend(0xff9752,0x89caff)], [hemi,...blend(0xffe1ff,0x849aff)],
+ [district,...blend(0xffffff,0x536198)]
+];
+const groundColors=blend(0xb69bcf,0x9569ae);
+const stars=new T.Mesh(dome.geometry,new T.MeshBasicMaterial({
+ map:midnight,side:T.BackSide,fog:false,transparent:true,depthWrite:false}));
+stars.rotation.copy(dome.rotation);stars.renderOrder=-5;scene.add(stars);
+const paneTint=new T.Color();
+let previous=-1;
+function setTime(t){
+ minute=Math.min(end,Math.max(0,t));
+ if(minute===end)running=false;
+ slider.value=minute;clock.textContent=timeLabel(minute);
+ pause.textContent=minute===end?'Replay':running?'Pause':'Play';
+ // Night falls early. The city keeps changing after the sky has gone dark.
+ const k=smooth(0,156,minute);
+ night.value=stars.material.opacity=k;
+ for(const [lamp,a,b] of palette)lamp.color.lerpColors(a,b,k);
+ hemi.groundColor.lerpColors(...groundColors,k);
+ scene.fog.density=.014+.002*k;
+ sun.intensity=1.64-.76*k;rim.intensity=1.24+.43*k;
+ hemi.intensity=1.43-.74*k;porch.intensity=6*k;halo.opacity=.38-.09*k;
+ const tick=Math.floor(minute*10);
+ if(tick===previous)return;
+ previous=tick;
  for(const {mesh,list} of panes){
-  list.forEach((entry,i)=>mesh.setColorAt(i,entry[late?2:1]));
+  list.forEach(([o,c,late],i)=>{
+   const fade=windowFade(o.userData.room??i,o.position.y,minute);
+   mesh.setColorAt(i,paneTint.lerpColors(c,late,fade));
+  });
   mesh.instanceColor.needsUpdate=true;
  }
 }
-clock.onclick=()=>setTime(!night.value);
-setTime(/*clock*/false);
+slider.oninput=()=>{running=false;setTime(Number(slider.value))};
+pause.onclick=()=>{running=!running;setTime(minute===end?0:minute)};
+rate.onclick=()=>{speed=speed===1?6:1;rate.textContent=speed+'×'};
+setTime(minute);
 const glb=await new GLTFLoader().parseAsync(await unpack('/*model*/'),'');
 const panda=new T.Group();scene.add(panda);panda.add(glb.scene);
 glb.scene.rotation.x=pi/2;panda.scale.setScalar(1.39);
@@ -474,7 +551,8 @@ glb.scene.traverse(m=>{
   s.vertexShader='varying vec3 world;\n'+s.vertexShader.replace('#include <project_vertex>',
    '#include <project_vertex>\nworld=(modelMatrix*vec4(transformed,1.)).xyz;');
   s.fragmentShader='varying vec3 world; uniform float late; uniform vec4 pools['+lights.length+'];\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
-   if(late>.5){
+   if(late>0.){
+    vec3 duskLight=outgoingLight;
     float spill=0.;
     for(int i=0;i<${lights.length};i++){
      vec3 diff=(world-pools[i].xyz)/(pools[i].w*1.32);
@@ -484,6 +562,7 @@ glb.scene.traverse(m=>{
     float edge=pow(1.-clamp(dot(n,normalize(cameraPosition-world)),0.,1.),3.);
     outgoingLight*=mix(vec3(.32,.46,.84),vec3(1.24,.89,.68),spill);
     outgoingLight+=edge*max(0.,n.z+.24)*mix(vec3(.075,.15,.34),vec3(.32,.14,.05),spill);
+    outgoingLight=mix(duskLight,outgoingLight,late);
    }
    #include <opaque_fragment>`);
  };
@@ -497,24 +576,92 @@ function animate(name){
  else a.reset().play();
  current=a;
 }
-let repose;
+// The exported joints are siblings in mascot space. Rotate each entire
+// chain around its pivot and restore the mixer pose before sampling again.
+const bones={},saved=[];
+glb.scene.traverse(b=>{
+ if(!b.isBone)return;
+ bones[b.name.replace(/^body:?/,'')]=b;
+ saved.push([b,new V(),new T.Quaternion()]);
+});
+const face=saved.map(([b])=>b).filter(b=>/head|eye|lid|brow|jaw|mouth/i.test(b.name));
+const paw=saved.map(([b])=>b).filter(b=>/(digit.*|hand)R$/.test(b.name));
+const axis=new T.Quaternion(),angles=new T.Euler();
+function rotate(chain,pivot,rx,ry,rz){
+ axis.setFromEuler(angles.set(rx,ry,rz));
+ for(const b of chain){
+  b.position.sub(pivot).applyQuaternion(axis).add(pivot);
+  b.quaternion.premultiply(axis);
+ }
+}
+let rest=0,requested='',elapsed=0;
+const durations={blink:.24,sniff:1.75,scratch:2.1};
+function gesture(name){
+ requested=name;elapsed=rest=0;
+}
+function idle(dt,moving,low){
+ if(moving){rest=0;requested='';return}
+ rest+=dt;elapsed+=dt;
+ if(requested&&elapsed>durations[requested]){requested='';rest=0}
+ const cycle=rest%14;
+ const beat=(start,duration)=>smooth(start,start+.06,cycle)*(1-smooth(start+.093,start+duration,cycle));
+ const sniff=requested?(requested==='sniff'?elapsed:-1):cycle-2.2;
+ const scratch=requested?(requested==='scratch'?elapsed:-1):cycle-7;
+ let shut=requested==='blink'?smooth(0,.065,elapsed)*(1-smooth(.10,.22,elapsed)):
+  Math.max(beat(1,.19),beat(5.3,.22),beat(10.8,.19),beat(11.08,.16));
+ if(sniff>=0&&sniff<1.75){
+  const lift=smooth(0,.38,sniff)*(1-smooth(1.16,1.75,sniff));
+  const pulse=lift*(.5+.5*Math.cos(16*sniff));
+  rotate(face,bones.head.position.clone(),.21*lift+.11*pulse,0,.15*lift*Math.sin(3*sniff));
+  bones.jawOpen.rotateX(-.08*pulse);
+  for(const b of face)if(/brow/.test(b.name))b.position.z+=pulse*.012;
+ }
+ if(!low&&scratch>=0&&scratch<2.1){
+  const lift=smooth(0,.46,scratch)*(1-smooth(1.55,2.1,scratch));
+  const rub=lift*Math.sin((scratch-.46)*18);
+  const arm=bones.upperArmR,elbow=bones.foreArmR;
+  rotate(face,bones.head.position.clone(),-.11*lift,.21*lift+.022*rub,-.09*lift);
+  rotate([arm,elbow,...paw],arm.position.clone(),-.09*lift,-1.49*lift+.084*rub,0);
+  rotate([elbow,...paw],elbow.position.clone(),0,-1.22*lift+.13*rub,.31*lift);
+  shut=Math.max(shut,.86*lift);
+ }
+ if(shut>0)for(const side of ['R','L']){
+  bones['lid'+side].rotateX(-1.35*shut);
+  bones['lidLow'+side].rotateX(.32*shut);
+ }
+}
+let repose,portrait=false;
+const acts=document.querySelector('#acts'),timePanel=document.querySelector('#time');
+for(const b of acts.children)b.onclick=()=>gesture(b.dataset.act);
 const keys=new Set(),nav=document.querySelector('nav');
 const feet=new T.Mesh(disk,shade.clone());feet.material.color.set(0x24102c);feet.scale.set(2.14,1.58,1);scene.add(feet);
 let x,y,z,yaw,facing,dist,height,pitch,pose;
-function view(n){
+function view(index){
+ const n=Number(index);
  [x,y,yaw,facing,dist,height,pitch]=[
   [-.51,3.09,.058,-1.88,3.78,1.34,-.018],
   [18.89,6.7,-.059,0,5.85,2.3,.104],
-  [-1.13,22,-.3,-.58,5,1.62,.015]
+  [-1.13,22,-.3,-.58,5,1.62,.015],
+  [-.51,3.09,.058,-2.69,2.76,1.14,.137]
  ][n-1];
  repose=n===2?"fours":n===1?"smirk":"idle";
- camera.fov=n===2?61:54;camera.updateProjectionMatrix();z=0;pose=true;mixer.stopAllAction();current=null;
+ portrait=n===4;acts.hidden=!portrait||nav.hidden;rest=0;requested='';
+ camera.fov=portrait?44:n===2?61:54;camera.updateProjectionMatrix();z=0;pose=true;mixer.stopAllAction();current=null;
 }
 view(1);
 document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>view(b.dataset.view));
-function hide(){nav.hidden=!nav.hidden}
+function hide(){nav.hidden=timePanel.hidden=!nav.hidden;acts.hidden=nav.hidden||!portrait}
 document.querySelector('#hide').onclick=hide;
-onkeydown=e=>{keys.add(e.code);if(!e.repeat&&['1','2','3'].includes(e.key))view(e.key);if(e.code==='KeyN'&&!e.repeat)clock.click();if(e.code==='KeyH'&&!e.repeat)hide()};
+const actions={KeyB:'blink',KeyF:'sniff',KeyC:'scratch'};
+onkeydown=e=>{
+ if(e.target===slider&&e.code.startsWith('Arrow'))return;
+ keys.add(e.code);
+ if(e.repeat)return;
+ if(['1','2','3','4'].includes(e.key))view(e.key);
+ if(e.code==='KeyN'){running=minute===end;setTime(running?0:end)}
+ if(portrait&&actions[e.code])gesture(actions[e.code]);
+ if(e.code==='KeyH')hide();
+};
 onkeyup=e=>keys.delete(e.code);onblur=()=>keys.clear();
 const canvas=renderer.domElement;
 canvas.onpointerdown=e=>canvas.setPointerCapture(e.pointerId);
@@ -527,9 +674,12 @@ function ground(a,b){
  if(a< -2.62||a>26.95||b<.32||b>27||blocks.some(([u,v,w,d])=>Math.abs(a-u)<w+.24&&Math.abs(b-v)<d+.24))return null;
  return ramp(a,b);
 }
-let last=performance.now();
+let last=performance.now(),seconds=0;
 function frame(now){
- const dt=Math.min(.07,(now-last)/1000);last=now;
+ const delta=Math.max(0,(now-last)/1000),dt=Math.min(.07,delta);last=now;
+ seconds+=dt;
+ if(running)setTime(minute+delta*speed);
+ updateResidents(minute,seconds);
  const held=(k,a)=>Number(keys.has('Key'+k)||keys.has('Arrow'+a));
  const f=held('W','Up')-held('S','Down'),s=held('D','Right')-held('A','Left');
  const run=keys.has('ShiftLeft')||keys.has('ShiftRight');
@@ -544,6 +694,8 @@ function frame(now){
   }
  }
  animate(f||s?(run?'gallop':'trot'):pose?repose:'idle');mixer.update(dt);
+ for(const [b,p,q] of saved){p.copy(b.position);q.copy(b.quaternion)}
+ idle(dt,f||s,pose&&repose==='fours');
  panda.position.set(x,y,z);panda.rotation.z=facing;feet.position.set(x,y,z+.029);
  let len=dist;
  if(!pose&&z<2.68)for(let t=.39;t<dist;t+=.15){
@@ -551,7 +703,9 @@ function frame(now){
  }
  camera.position.set(x-dx*len,y-dy*len,z+height*len/dist+.85*(1-len/dist));
  camera.lookAt(x+dx,y+dy,camera.position.z-(len+1)*Math.tan(pitch));
- renderer.render(scene,camera);requestAnimationFrame(frame);
+ renderer.render(scene,camera);
+ for(const [b,p,q] of saved){b.position.copy(p);b.quaternion.copy(q)}
+ requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
 </script>

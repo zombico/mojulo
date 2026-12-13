@@ -32,7 +32,7 @@ Open the resulting file in a WebGL 2 browser. The file embeds its model, geometr
 
 On the minimap, gold marks errands, red marks neighbours, green marks bins and cyan marks home. The white line points along the camera. Hedges block sight. Chatter draws nearby neighbours toward the sound for four seconds. If the attention bar fills, Grande returns home. The third sighting resets the errands. Complete all three, then interact at the den to finish.
 
-## Annex corner at dusk
+## The Annex from dusk to 1 AM
 
 For a walkable visual study with the Grande mascot and the same GeoTown seed, run this from control.
 
@@ -42,4 +42,10 @@ node ../docs/examples/animal-mischief/build.mjs Annex.html --corner
 
 Open the file in a desktop WebGL 2 browser. Keys 1, 2 and 3 reset Grande and the camera at the porch, lane and crossing. Press H to hide or restore the controls. Press N to switch between dusk and 1 AM at the current camera position. Use `--night` in place of `--corner` to start at 1 AM. Move with WASD or arrows, hold Shift to dash, drag to turn and scroll to zoom. From the porch, back up and turn right to go around the houses. Approach the wooden ramp from the lane to get onto the garage.
 
-The foreground uses hand-placed instanced geometry, generated textures and a static shadow map. GeoTown provides the outer streets. The study isolates lighting, scale and walking routes. The latch, residents, birds and streetcar are scenery. Omit `--corner` to build the original Bun Run mission.
+One second advances a minute in town. The evening runs for six minutes, or one minute at 6×. Scrubbing pauses the clock. Play continues from there, and Replay restarts at dusk. Pausing holds the schedule and lighting while Grande and the camera stay responsive.
+
+The neighbour sweeps until 8:30 PM and climbs the porch. The cook checks the bins hourly, walks to the crossing at 11 PM and goes inside by 11:46 PM. Kitchen windows go dark just afterward. These routines follow the same timeline when seeking in either direction. Run `node --test evening.test.mjs` in the example directory to check the schedule.
+
+Press 4 for Grande’s portrait. B blinks, F sniffs and C scratches. The gestures also play automatically when standing still. Movement interrupts them. On all fours Grande skips the scratch.
+
+The foreground uses hand-placed instanced geometry, generated textures and a static shadow map. GeoTown provides the outer streets. The study isolates lighting, scale and walking routes. The latch, birds and streetcar are scenery. The two residents follow scripted routines without detection or pursuit. Omit `--corner` to build the original Bun Run mission.
