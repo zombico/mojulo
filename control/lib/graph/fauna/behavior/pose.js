@@ -91,8 +91,8 @@ export function poseBehavior(id, behavior, t = 0, { variant, ctx = prepare(id) }
 }
 
 /** n evenly spaced poses of one loop (a hold breathes through it). */
-export function behaviorFrames(id, behavior, n = 24, { variant } = {}) {
-  const ctx = prepare(id);
+export function behaviorFrames(id, behavior, n = 24, { variant, attention } = {}) {
+  const ctx = attention ? { ...prepare(id), attention } : prepare(id);
   return Array.from({ length: n }, (_, i) => poseBehavior(id, behavior, i / n, { variant, ctx }));
 }
 
@@ -606,6 +606,10 @@ function tailTurns(ctx, r, t, turn) {
 function loopTurns(ctx, r, t, turn) {
   const { spine, neck } = ctx, s = Math.sin(TAU * t);
   const mid = spine[Math.floor(spine.length / 2)];
+  if (ctx.attention && (r.loop === 'scan' || r.loop === 'stare')) {
+    turn('head',rotZ(-ctx.attention(t).turn));
+    return;
+  }
   switch (r.loop) {
     case 'breathe': {
       if (mid) turn(mid.id, rotX(.8*DEG*s));

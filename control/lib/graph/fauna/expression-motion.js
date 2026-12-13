@@ -1,10 +1,10 @@
-import { add, sub, mv, mm, rotX, rotY } from './vec.js';
+import { add, sub, mv, mm, rotX, rotY, rotZ } from './vec.js';
 
 // These are the same pivots used by the static jawOpen dial and ear pins.
 // Only allocate animation channels for features used by the selected clips.
-export function expressionMotion(mesh, rig, behaviors) {
+export function expressionMotion(mesh, rig, behaviors, attention) {
   const eating = behaviors.includes('eat'), resting = behaviors.includes('relax');
-  if (!eating && !resting) return rig;
+  if (!eating && !resting && !attention) return rig;
   const head = rig.bones.find(b => b.id === 'head');
   const extra = [];
   const point = id => mesh.vertices[mesh.pointIds.indexOf(id)];
@@ -34,13 +34,30 @@ export function expressionMotion(mesh, rig, behaviors) {
       return rotX(-angle*Math.PI/180*Math.sin(Math.PI*cycles*t)**2);
     });
   }
-  if (resting) for (const side of ['R','L']) {
-    const base = point('ear'+side+'/back');
+  if (resting || attention) for (const side of ['R','L']) {
+    const ear = (mesh.parts['fanEar'+side] ? 'fanEar' : 'ear')+side;
+    const base = point(ear+'/back');
     if (!base) continue;
     const sign = side === 'R' ? 1 : -1;
-    hinge('face.ear'+side,base,point('ear'+side+'/tip'),
-      part => part === 'ear'+side || part === 'earInner'+side ? 1 : 0,
-      (loop,t) => rotY(loop === 'relax' ? sign*.16*Math.max(0,Math.sin(2*Math.PI*(t-sign*.12)))**8 : 0));
+    hinge('face.ear'+side,base,point(ear+'/tip'),
+      part => part === ear || part === 'earInner'+side ? 1 : 0,
+      (loop,t) => {
+        const aim = loop === 'alert' && attention ? attention(t).listen : 0;
+        const flick = loop === 'relax' ? Math.max(0,Math.sin(2*Math.PI*(t-sign*.12)))**8 : 0;
+        return mm(rotZ(-.22*aim),rotY(sign*(.16*flick+.17*Math.max(0,sign*aim))));
+      });
+  }
+  const trunk = point('trunkR/back');
+  if (trunk && (resting || attention)) {
+    // Keep the root fixed. Increase influence along the curved sweep.
+    hinge('face.trunk',trunk,point('trunkR/tip'),(part,i) => {
+      if (part !== 'trunkR') return 0;
+      const station = mesh.pointIds[i].match(/\/st(\d+)/);
+      return station ? Math.min(1,(Number(station[1])/4)**1.5) : Number(mesh.pointIds[i].endsWith('/tip'));
+    },(loop,t) => {
+      const swing = loop === 'alert' ? .095 : loop === 'relax' ? .055 : 0;
+      return mm(rotY(swing*Math.sin(2*Math.PI*t)),rotX(.45*swing*Math.sin(4*Math.PI*t)));
+    });
   }
   return { bones:[...rig.bones,...extra], skin:rig.skin, pose(f,loop,t) {
     const out = rig.pose(f,loop,t), parent = out.head;

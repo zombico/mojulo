@@ -1,3 +1,4 @@
+import { herbivorePlan } from './herbivores.js';
 import { catPlan } from './cat.js';
 // Optional mammal portraits. Keep the species' ring indices, expression addresses,
 // nape, jaw hinge and body bindings. Dimensions below are in the family's head
@@ -36,7 +37,7 @@ const extensions = {
 function portrait(id, p) {
   if (profiles[id]) return [id, profiles[id]];
   const key = ['donkey','zebra'].includes(id) ? 'horse' : templates[p?.family];
-  if (!key) throw new Error('Sculpted faces support canines, felines, ursines, deer, mustelids, leporids, horse, donkey and zebra');
+  if (!key) throw new Error('Sculpted faces support canines, felines, ursines, deer, mustelids, pachyderms, bovids, rodents, leporids, horse, donkey and zebra');
   const s = { ...(profiles[key] || extensions[key]) };
   const rise = p.earH ?? 1;
   switch (key) {
@@ -76,6 +77,7 @@ function portrait(id, p) {
 export function sculptedPlan(id, colors) {
   const p = bodyParams(id), dog = dogStyleOf(id);
   if (id === 'houseCat') return catPlan(p, colors);
+  if (['pachyderm','bovid','rodent'].includes(p?.family)) return herbivorePlan(id,p,colors);
   const [key,s] = portrait(dog ? 'dog' : id,p);
   if (dog) {
     // Round the forehead and seat the eye above the bridge of the nose.

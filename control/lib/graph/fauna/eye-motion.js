@@ -59,7 +59,7 @@ function sockets(mesh) {
   return sockets;
 }
 
-function expression(loop,t,keys) {
+function expression(loop,t,keys,attention) {
   if (!loop) return [0,0,0];
   if (loop==='sleep') return [1,0,0];
   const alert = loop==='alert', rest = loop==='relax';
@@ -67,10 +67,10 @@ function expression(loop,t,keys) {
   const blink = Math.max(0,1-Math.abs(t-peak)/(t<peak?.045:.088));
   const open = alert ? -.055 : rest ? .17 : .1;
   const glance = Math.tanh(5*Math.sin(2*Math.PI*t));
-  return [open+(1-open)*blink,glance*(alert?.22:rest?.14:.045),alert?.07:rest?-.025:-.15];
+  return [open+(1-open)*blink,alert && attention ? attention(t).gaze : glance*(alert?.22:rest?.14:.045),alert?.07:rest?-.025:-.15];
 }
 
-export function eyeMotion(mesh,rig,behaviors) {
+export function eyeMotion(mesh,rig,behaviors,attention) {
   if (!behaviors.length) return rig;
   const eyes = sockets(mesh);
   if (!eyes.length) return rig;
@@ -101,7 +101,7 @@ export function eyeMotion(mesh,rig,behaviors) {
     g==='Rim' && mesh.faces[i].some(k=>outer.has(k)) ? 'Skull' : g) : mesh.groups;
   return { bones,skin:rig.skin,groups,pose(f,loop,t,keys=24) {
     const out=rig.pose(f,loop,t), p=out.head;
-    const [close,yaw,pitch]=expression(loop,t,keys);
+    const [close,yaw,pitch]=expression(loop,t,keys,attention);
     axes.forEach((a,i)=>{
       out['face.lid'+i]={head:add(p.head,mv(p.m,mul(a,span*close))),m:p.m};
     });

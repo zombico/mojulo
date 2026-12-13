@@ -1,3 +1,5 @@
+import { attentionFor } from './attention.js';
+import { SPECIES } from './species.js';
 import { dogStyleOf, dogCoat } from './dog-styles.js';
 import { eyeMotion } from './eye-motion.js';
 import { expressionMotion } from './expression-motion.js';
@@ -236,8 +238,10 @@ export function behaviorSeconds(id, behavior, { variant } = {}) {
 export function packFaunaRig(mesh, skin, motion, opts = {}) {
   const { species: id, gaits = [], behaviors = [], variants = {}, reactions = [], strike, strikes, keys = 24 } = motion, dz = opts.dz || 0;
   const S = faunaSkeleton(id);
+  const attention = motion.bodyForm === 'sculpted' && behaviors.includes('alert')
+    ? attentionFor(SPECIES[id]?.family) : undefined;
   const deformation = motion.bodyForm === 'sculpted'
-    ? eyeMotion(mesh, expressionMotion(mesh, jointMotion(mesh, skin, S.bones, quatOfRows), behaviors), behaviors)
+    ? eyeMotion(mesh, expressionMotion(mesh, jointMotion(mesh, skin, S.bones, quatOfRows), behaviors, attention), behaviors, attention)
     : motion.bodyForm === 'family' ? finMotion(S.bones)
     : motion.bodyForm === 'mantle' ? armMotion(mesh,skin,S.bones)
     : gaits.some(g => g === 'fly' || g === 'glide') && flightWings(id, mesh, skin, S.bones);
@@ -269,7 +273,7 @@ export function packFaunaRig(mesh, skin, motion, opts = {}) {
   for (const w of behaviors) {
     const variant = variants?.[w];
     const loop = w === 'eat' ? resolveBehavior(id,w,{variant}).loop : w;
-    clips[w] = { k: keys, b: packed(behaviorFrames(id, w, keys, { variant }),loop), s: behaviorSeconds(id, w, { variant }) };
+    clips[w] = { k: keys, b: packed(behaviorFrames(id, w, keys, { variant, attention: w === 'alert' ? attention : undefined }),loop), s: behaviorSeconds(id, w, { variant }) };
   }
   // a reaction (behavior/react.js): a one-shot, its keys 0 … 1 inclusive, at its own seconds
   for (const w of reactions) clips[w] = { k: keys, b: packed(reactionFrames(id, w, keys)), s: REACTION_SECONDS[w] };

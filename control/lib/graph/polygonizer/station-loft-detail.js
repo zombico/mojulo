@@ -399,7 +399,7 @@ function build(head, x) {
       brow: brow.edge0, browRest: restBrow.edge0, orbit: Rg.orbit });
     for (const [k, v] of Object.entries(eye)) parts[`${k}${side}`] = v;
     // nostril: sneer slides it back and up, flare widens it
-    { const sn = ctl(x, 'sneer', side), fl = ctl(x, 'nostrilFlare', side); const r0 = Rg.nostril.r;
+    if (!Rg.nostril.hidden) { const sn = ctl(x, 'sneer', side), fl = ctl(x, 'nostrilFlare', side); const r0 = Rg.nostril.r;
       // built ONCE in the right pin frame's local coordinates (x tangent, y bitangent, z normal; the rim's long axis is
       // world-horizontal, read through that frame), then pinned per side, so the left nostril mirrors the right by name
       const fR = frameAt(skin, 'cranium', Rg.nostril.at, 'R'); const zl = [dot(fR.tangent, [0, 0, 1]), dot(fR.bitangent, [0, 0, 1]), dot(fR.normal, [0, 0, 1])];
@@ -409,7 +409,7 @@ function build(head, x) {
       parts[`nostril${side}`] = pinned(skin, 'cranium', Rg.nostril.at, side, local, 'Nostrils'); }
     // fold: a strip whose height is DRIVEN by sneer + cheekBunch
     { const drive = Math.max(0, ctl(x, 'sneer', side)) + 0.7 * Math.max(0, bunch); const m = Rg.fold.strip.length;
-      parts[`fold${side}`] = { group: 'Folds', creases: [], ...strip(skin, 'cranium', Rg.fold.strip, side, (j) => { const tp = dmath.sin(Math.PI * (j + 0.5) / m); const w = 0.007 * tp, h = (0.002 + 0.009 * drive) * tp; return [[-w, -0.002], [0, h], [w, -0.002], [0, -0.004]]; }) }; }
+      parts[`fold${side}`] = { group: 'Folds', creases: [], ...strip(skin, 'cranium', Rg.fold.strip, side, (j) => { const tp = dmath.sin(Math.PI * (j + 0.5) / m), scale = Rg.fold.scale ?? 1; const w = 0.007 * tp * scale, h = (0.002 + 0.009 * drive) * tp * scale; return [[-w, -0.002 * scale], [0, h], [w, -0.002 * scale], [0, -0.004 * scale]]; }) }; }
     parts[`web${side}`] = cheekWeb({ skin, bone, cran: Rg.web.cranium, jaw: Rg.web.jaw, side, retract: ctl(x, 'cornerRetract', side), bunch });
     for (const [k, v] of Object.entries(head.ornaments({ bone, skin, rest: rest.bone, side, x, ctl: (key) => ctl(x, key, side) }))) parts[`${k}${side}`] = v;
     (Rg.wrinkles || []).forEach((D, i) => { parts[`wrinkle${i}${side}`] = drivenStrip(skin, side, D, x); });
