@@ -63,11 +63,22 @@ describe('modern-anime', () => {
   for (const grade of ['play', undefined]) it('seats three long rear sections in wind at ' + (grade || 'full') + ' detail', () => {
     const hero = character('female', 'modern-anime', 'heroine');
     const current = animeHeroEffective(hero);
-    expect(current.rearHairVersion).toBe(1);
+    expect(current.rearHairVersion).toBe(2);
     delete hero.animeStyleResolved.rearHairVersion;
     const draw = spec => animeHead({ ...spec, preset: heroHeadPole(hero), grade });
     const legacy = draw(animeHeroEffective(hero));
     const still = draw(current);
+    const previous = draw({ ...current, rearHairVersion: 1 });
+    // Measure across the lower sweep before the centre section closes.
+    const lowerSpan = head => {
+      const pts = Object.values(head.parts.hairFormBackC.offsets);
+      const heights = pts.map(p => p[2]);
+      const top = Math.max(...heights), length = top - Math.min(...heights);
+      const xs = pts.filter(p => Math.abs((top - p[2]) / length - 0.75) < 0.07).map(p => p[0]);
+      return Math.max(...xs) - Math.min(...xs);
+    };
+    expect(lowerSpan(still)).toBeGreaterThan(lowerSpan(previous) * 1.05);
+    expect(still.parts.hairFormBackC.offsets.v0).toEqual(previous.parts.hairFormBackC.offsets.v0);
     const wind = draw({ ...current, hair: { ...current.hair, spine: { wind: { R: 0.85, dir: 90 } } } });
     const mesh = compileLayered(still), blown = compileLayered(wind);
     const calmAudit = auditLayered(mesh), windAudit = auditLayered(blown);
@@ -86,6 +97,28 @@ describe('modern-anime', () => {
     expect(tips[2][0] - tips[1][0]).toBeGreaterThan(0.12);
     for (const name of ['hairFormFringeL', 'hairFormSideR', 'hairCap']) expect(still.parts[name]).toEqual(legacy.parts[name]);
   }, 60000);
+
+  for (const [cast, look] of [['female', 'rival'], ['male', 'stoic'], ['male', 'lead']]) {
+    it(look + ' rolls the compact rear hem without changing the crown or fringe', () => {
+      const hero = character(cast, 'modern-anime', look);
+      const draw = () => animeHead({ ...animeHeroEffective(hero), preset: heroHeadPole(hero), grade: 'play' });
+      const current = draw();
+      hero.animeStyleResolved.rearHairVersion = 1;
+      const old = draw();
+      delete hero.animeStyleResolved.rearHairVersion;
+      const rear = Object.keys(old.parts).filter(name => /^hair(Form)?Back/.test(name));
+      expect(rear).toHaveLength(look === 'rival' ? 3 : 11);
+      const legacy = draw();
+      const audit = auditLayered(compileLayered(current));
+      for (const part of rear) {
+        expect(legacy.parts[part]).toEqual(old.parts[part]);
+        expect(audit[part].pass).toBe(true);
+        expect(current.parts[part].faces).toEqual(old.parts[part].faces);
+        expect(current.parts[part].offsets).not.toEqual(old.parts[part].offsets);
+      }
+      for (const part of Object.keys(old.parts).filter(k => /hair(Cap|FormFringe|FormSide)/.test(k))) expect(current.parts[part]).toEqual(old.parts[part]);
+    }, 60000);
+  }
 
   it('the bell cut blends one joined fringe while keeping the irises clear', () => {
     for (const blend of [-1, 1.1, 'full']) expect(validateAnimeHair({ hairline: { blend } })).toHaveLength(1);
