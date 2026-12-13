@@ -17,13 +17,38 @@ const addresses = (plan, name) => {
 
 describe('modern anime adult contours', () => {
   for (const [cast, animeBody] of [['male', 'toji'], ['female', 'maki']]) {
+    it('blends the ' + cast + ' shoulder into the arm and preserves earlier contours', () => {
+      const hero = make(cast);
+      expect(hero.animeStyleResolved.bodyContour).toBe(2);
+      const plan = heroPlanOf(hero);
+      const arm = get(plan, 'upperArmR');
+      const stored = structuredClone(hero);
+      stored.animeStyleResolved.bodyContour = 1;
+      const prior = expandLayeredManifest({ kind: 'layered', hero: stored }).plan;
+      expect(get(prior, 'upperArmR').over[0]).toBeLessThan(0);
+      expect(arm.over[0]).toBeGreaterThan(0);
+      expect(plan.joints).toEqual(prior.joints);
+      const [socket, belly, ...rest] = addresses(plan, 'upperArmR');
+      expect(rest).toEqual(addresses(prior, 'upperArmR'));
+      const weights = ['st0', socket, belly].map(id => arm.bind.blend[id]);
+      for (const w of weights) expect(w.clavicleR + w.upperArmR).toBeCloseTo(1);
+      expect(weights[0].clavicleR).toBeGreaterThan(weights[1].clavicleR);
+      expect(weights[1].clavicleR).toBeGreaterThan(weights[2].clavicleR);
+      for (const side of ['R','L']) {
+        const fold = get(plan, 'torso').bind.blend['st2_st3_50.side' + side];
+        expect(fold['upperArm' + side]).toBeGreaterThan(0);
+        expect(Object.values(fold).reduce((a,b) => a+b)).toBeCloseTo(1);
+      }
+    });
+
     it('shapes the ' + cast + ' silhouette without moving joints or attachment addresses', () => {
       const hero = make(cast, { animeBody, tune: { shoulders: 1.04 } });
       const old = heroPlanOf(previous(hero)), plan = heroPlanOf(hero);
       expect(plan.joints).toEqual(old.joints);
       expect(plan.rig).toEqual(old.rig);
       for (const limb of ['upperArmR','foreArmR','shankR']) {
-        expect(addresses(plan, limb)).toEqual(addresses(old, limb));
+        const prior = addresses(old, limb);
+        expect(addresses(plan, limb).filter(id => prior.includes(id))).toEqual(prior);
         expect(get(plan, limb).rMid[0]).toBeGreaterThan(get(old, limb).rMid[0]);
       }
       const torso = get(plan, 'torso').stations;

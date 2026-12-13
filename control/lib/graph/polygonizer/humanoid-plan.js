@@ -66,10 +66,10 @@ export function humanoidPlan({ preset = 'male', body = {}, face = {}, register =
   // plan without a head (the head sits at the atlas, so the rings are taken about it, in the head's unscaled metres)
   const neckForm = anime && props !== 'hero' && heroCast && Object.hasOwn(ANIME_NECK_FORMS, castPole(preset)) ? ANIME_NECK_FORMS[castPole(preset)] : null;
   const planArgs = { cast: preset, register, girth, headScale: resolvedHeadScale, palette: colours, body, tune, ...(chest ? { chest } : {}), ...(props !== 'hero' ? { proportions: props } : {}), ...(neckForm ? { neckForm } : {}), ...(core !== undefined ? { core } : {}), ...(laws !== undefined ? { laws } : {}), ...(seat === false ? { seat } : {}), ...(feet ? { feet } : {}), ...((detail === 'swimsuit' || bare) && !child ? { bare: true } : {}) };
-  const contour = anime && !child && bodyContour === 1 && isAnimeFrame({ laws, core, proportions: props });
+  const contour = anime && !child && (bodyContour === 1 || bodyContour === 2) && isAnimeFrame({ laws, core, proportions: props });
   const shape = plan => {
     starterTorso(plan, { register, neckForm, heroCast });
-    if (contour) contourAnimeBody(plan, heroCast?.silhouette === 'female');
+    if (contour) contourAnimeBody(plan, heroCast?.silhouette === 'female', bodyContour);
     return plan;
   };
   const clearance = () => {
