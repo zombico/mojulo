@@ -1,7 +1,8 @@
 import { renderBeatsMidi } from "./beats-midi.js";
 import { renderBeatsOffline, renderBeatsPlan } from "./beats-render.js";
 import { expect, it } from 'vitest';
-import { buildBeatsKernel } from './beats-kernel.js';
+import { buildBeatsKernel, emitBeatsKernel } from './beats-kernel.js';
+import { beatsFeatures } from './beats-features.js';
 import { validateBeatsManifest } from './beats-manifest.js';
 
 const K = buildBeatsKernel();
@@ -24,9 +25,16 @@ it('reverses the ungated rhythm first and keeps the chord together', () => {
   expect(times(m)).toEqual([[2, 1.5], [3, .75]]);
   expect(K.scoreEvents(m).events[0].notes).toEqual(['F5','A5']);
 });
-it('scales dynamic marks as well as numeric velocities', () => {
-  const base = K.scoreEvents(score()).events;
-  K.scoreEvents(score({vel:.5})).events.forEach((e,i) => expect(e.vel).toBeCloseTo(base[i].vel / 2));
+it('scales dynamic marks on the opt-in phrase-time path, without changing legacy forms', () => {
+  const base = K.scoreEvents(score({ gate: 1 })).events;
+  const changed = score({ gate: 1, vel: .5 });
+  const emitted = m => Function('return (' + emitBeatsKernel(beatsFeatures(m)) + ')')()();
+  const tuned = K.scoreEvents(changed);
+  tuned.events.forEach((e,i) => expect(e.vel).toBeCloseTo(base[i].vel / 2));
+  expect(emitted(changed).scoreEvents(changed)).toEqual(tuned);
+  const legacy = score({ vel: .5 });
+  expect(beatsFeatures(legacy)).not.toContain('phraseTime');
+  expect(emitted(legacy).scoreEvents(legacy)).toEqual(K.scoreEvents(legacy));
 });
 it('converts stretched notes across a tempo change', () => {
   const m = score({ stretch: 2 });

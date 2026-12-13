@@ -100,6 +100,10 @@ import { buildBeatsKernel as buildBeatsKernel21 } from './beats-kernel-2.1.js';
 //   perform  per-instrument phrasing and release timing
 //   arrange  shared rests, solo space, melodic replies and fill support
 //   pocket   ensemble timing and accents from a leader's resolved attacks
+//   phraseTime  opt-in phrase stretch and gate
+//   sequencer   explicit step lengths and patch locks
+//   playedDuck  probability-aware sidechain source
+//   recorded    recorded note touch, pitch limits and synth layers
 // Regions nest: a region inside another region's new lines is resolved
 // first (innermost out), so a hook for a newer feature can sit inside an
 // older feature's lines. A nested feature implies its host (IMPLIES).
@@ -109,8 +113,8 @@ import { buildBeatsKernel as buildBeatsKernel21 } from './beats-kernel-2.1.js';
 // same transform a 2.1 page's did. A slice is syntax-checked once; if a
 // transform disturbed the markers (a minifier drops comments), the page gets
 // this whole function, whose markers are inert.
-export const BEATS_KERNEL_FEATURES = ['x', 'voice', 'strings', 'mix', 'sfx', 'ev', 'score', 'orch', 'perc', 'va', 'fx', 'anthem', 'timbre', 'loop', 'sfxmix', 'sustain', 'trace', 'syrinx', 'sampler', 'perform', 'pocket', 'arrange'];
-export const IMPLIES = { arrange: ['score', 'voice', 'ev'], perform: ['score', 'voice', 'ev'], ev: ['voice'], score: ['voice', 'ev'], orch: ['voice'], perc: ['voice', 'ev'], va: ['voice', 'ev'], fx: ['voice', 'ev', 'mix'], anthem: ['voice', 'ev', 'mix'], timbre: ['voice', 'ev', 'orch', 'mix'], sfxmix: ['sfx', 'mix'], sustain: ['sfxmix', 'sfx', 'mix'], trace: ['sfx'], syrinx: ['sfx'], sampler: ['voice'] };
+export const BEATS_KERNEL_FEATURES = ['x', 'voice', 'strings', 'mix', 'sfx', 'ev', 'score', 'orch', 'perc', 'va', 'fx', 'anthem', 'timbre', 'loop', 'sfxmix', 'sustain', 'trace', 'syrinx', 'sampler', 'perform', 'pocket', 'arrange', 'phraseTime', 'sequencer', 'playedDuck', 'recorded'];
+export const IMPLIES = { phraseTime: ['score', 'voice', 'ev'], sequencer: ['va', 'voice', 'ev'], playedDuck: ['fx', 'va', 'voice', 'ev', 'mix'], recorded: ['sampler', 'voice'], arrange: ['score', 'voice', 'ev'], perform: ['score', 'voice', 'ev'], ev: ['voice'], score: ['voice', 'ev'], orch: ['voice'], perc: ['voice', 'ev'], va: ['voice', 'ev'], fx: ['voice', 'ev', 'mix'], anthem: ['voice', 'ev', 'mix'], timbre: ['voice', 'ev', 'orch', 'mix'], sfxmix: ['sfx', 'mix'], sustain: ['sfxmix', 'sfx', 'mix'], trace: ['sfx'], syrinx: ['sfx'], sampler: ['voice'] };
 // an innermost region: no region marker inside either half.
 const REGION = /\/\*@(\w+)\{\*\/\n((?:(?!\/\*@)[\s\S])*?)\/\*\|\n((?:(?!\/\*@)[\s\S])*?)@\*\/\n/g;
 export function sliceKernelText(text, keep) {
@@ -460,8 +464,11 @@ export function buildBeatsKernel() {
       const base = clock.q(f.at), L = clock.len('1:0:0', base);
       const evs = ph.map(readEvent).map((e) => ({ e: e, rq: typeof e.at === 'number' ? e.at : clock.len(e.at, 0, L) }));
       evs.forEach((x) => { x.dq = x.e.dur == null ? 1 : clock.len(x.e.dur, 0, L); });
+/*@phraseTime{*/
       // Work in quarter notes before tempo conversion. Gate leaves the onset grid intact.
       const stretch = f.stretch == null ? 1 : f.stretch, gate = f.gate == null ? 1 : f.gate;
+/*|
+@*/
       const span = evs.reduce((m, x) => Math.max(m, x.rq + x.dq), 0);
       const first = evs.length ? [].concat(evs[0].e.notes)[0] : null;
       const pivot = f.invert && first != null ? (typeof first === 'number' ? first : midiOf(first)) : null;
@@ -469,7 +476,14 @@ export function buildBeatsKernel() {
         const notes = [].concat(x.e.notes).map((n) => shiftNote(n, f.transpose || 0, pivot));
         const rq = f.retro ? span - (x.rq + x.dq) : x.rq;
         const v = (x.e.dyn ? DYN[x.e.dyn] : x.e.vel == null ? 0.8 : x.e.vel) * (f.vel == null ? 1 : f.vel);
-        push(Object.assign({}, x.e, { notes: notes }), base + rq * stretch, x.dq * stretch * gate, { vel: Math.min(1, v) });
+/*@phraseTime{*/
+        if (f.stretch != null || f.gate != null) {
+          push(Object.assign({}, x.e, { notes: notes }), base + rq * stretch, x.dq * stretch * gate, { vel: Math.min(1, v) });
+          continue;
+        }
+/*|
+@*/
+        push(Object.assign({}, x.e, { notes: notes, vel: Math.min(1, v), dyn: x.e.dyn }), base + rq, x.dq);
       }
     }
     return out;
@@ -924,11 +938,18 @@ export function buildBeatsKernel() {
     for (const r of list) {
       if (!r || !(r.gate || r.duck)) continue;
       let onsets = null;
+/*@playedDuck{*/
       if (r.duck && !(recipe.kind === 'beats-pattern' && r.duck.source === 'played')) {
+/*|
+      if (r.duck) {
+@*/
         onsets = [...new Set(events.filter((e) => e.channel === r.duck.by).map((e) => e.t))];
         if (loop) onsets = onsets.concat(onsets.map((o) => o - loop), onsets.map((o) => o + loop));
       }
+/*@playedDuck{*/
       if (!onsets && !r.gate) continue;
+/*|
+@*/
       for (const e of events) {
         if (e.channel !== r.name) continue;
         const span = e.dur + (r.gate && r.gate.tail != null ? r.gate.tail : 1.5);
@@ -957,7 +978,11 @@ export function buildBeatsKernel() {
         const i = Math.round(e.t / six) % N, acc = at(tr.accent, i), p = at(tr.prob, i), r = at(tr.ratchet, i);
         if (acc) { run++; e.pp = Object.assign({}, e.pp, { accent: Math.min(2, (acc === true ? 1 : acc) * (1 + 0.5 * (run - 1))) }); e.vel = Math.min(1, e.vel * 1.2); } else run = 0;
         if (p != null && p < 1) e.prob = p;
-        if (r > 1) { const d = six / r; e.dur = e.dur / r * 0.9; for (let q = 1; q < r; q++) events.push(Object.assign({}, e, { t: e.t + q * d, vel: e.vel * (1 - 0.08 * q) })); }
+/*@sequencer{*/
+        if (r > 1) { const d = tr.lengths != null ? six / r : e.dur / r; e.dur = e.dur / r * 0.9; for (let q = 1; q < r; q++) events.push(Object.assign({}, e, { t: e.t + q * d, vel: e.vel * (1 - 0.08 * q) })); }
+/*|
+        if (r > 1) { const d = e.dur / r; e.dur = d * 0.9; for (let q = 1; q < r; q++) events.push(Object.assign({}, e, { t: e.t + q * d, vel: e.vel * (1 - 0.08 * q) })); }
+@*/
       });
       if (!tr.slide) continue;
       for (let k = 0; k < mine.length - 1; k++) {
@@ -972,7 +997,7 @@ export function buildBeatsKernel() {
       for (let k = events.length - 1; k >= 0; k--) if (events[k].gone) events.splice(k, 1);
     }
   }
-/*@fx{*/
+/*@playedDuck{*/
   // Keep the canonical event indices for feel, glide and probability. Resolve
   // sidechains only after the final sort, including tails across loop edges.
   function patternLoop(recipe, pat, cursor) {
@@ -1170,6 +1195,7 @@ export function buildBeatsKernel() {
           const entry = Array.isArray(tr.notes) && tr.notes.length ? tr.notes[i % tr.notes.length] : (tr.note || 'C3');
           notes = Array.isArray(entry) ? entry.slice() : [entry];
         }
+/*@sequencer{*/
         const cell = lane => Array.isArray(lane) ? lane[i % lane.length] : lane;
         const length = cell(tr.lengths) ?? 1;
         if (!length) continue;
@@ -1177,6 +1203,9 @@ export function buildBeatsKernel() {
         const lock = cell(tr.locks);
         if (lock) hit.pp = { stepLock:lock };
         events.push(hit);
+/*|
+        events.push({ t, channel: tr.name, notes, dur: sixteenth, vel: v === true ? 0.9 : v });
+@*/
       }
     }
 /*@va{*/
@@ -2606,7 +2635,7 @@ export function buildBeatsKernel() {
 /*@voice{*/
     // key (optional): the noteKey seed behind the opt-in per-hit variation.
     function playVoice(patch, hz, t, dur, vel, dest, key) {
-/*@va{*/
+/*@sequencer{*/
       // Copy nested patch objects so one hit cannot retune the shelf or its neighbours.
       if (patch.stepLock) {
         const lock = patch.stepLock;
@@ -2757,6 +2786,7 @@ export function buildBeatsKernel() {
       if (voice === 'sample') {
         const Z = patch.zones ? sampleZone(patch, nk, hz, vel) : null;
         sbuf = Z ? Z.buf : patch.zones ? null : sampleBuf(patch, nk);
+/*@recorded{*/
         const shift = Z ? Math.abs(69 + 12 * Math.log2(hz / 440) - Z.root) : 0;
         const far = Z && patch.maxSampleShift != null && shift > patch.maxSampleShift + 1e-7;
         if (far) sbuf = null;
@@ -2764,7 +2794,10 @@ export function buildBeatsKernel() {
         if (opts && opts.onSample) opts.onSample(patch.library,
           sbuf ? (layer ? 'layered' : 'recorded') : patch.fallback ? 'fallback' : 'missing',
           shift, sbuf ? null : far ? 'pitch limit' : 'no decoded take');
+/*|
+@*/
         if (!sbuf) return patch.fallback ? playVoice(patch.fallback, hz, t, dur, vel, dest, key) : undefined;
+/*@recorded{*/
         if (layer) {
           const under = Object.assign({}, patch.fallback, { volume: (patch.fallback.volume || 0) + patch.synthLayerDb });
           playVoice(under, hz, t, dur, vel, dest, key);
@@ -2792,6 +2825,8 @@ export function buildBeatsKernel() {
             patch.attack = Math.min(.35 * dur, patch.attack * 1.5);
           }
         }
+/*|
+@*/
         const root = Z ? Z.root : patch.root;
         srate = root ? hz / (440 * Math.pow(2, (root - 69) / 12)) : 1;
         sloop = patch.loop && Z && Z.loop ? Z.loop : null;
@@ -4068,12 +4103,11 @@ export function buildBeatsKernel() {
           // pattern loops by construction; a track's instrument is a patch OR a
           // gesture/cue (B5.1 move 1 — the foley vocabulary doubles as the drum kit).
           while (cursor * pat.duration <= horizon) {
-/*@fx{*/
-            const cycle = typeof patternLoop === 'function' ? patternLoop(recipe, pat, cursor) : pat.events;
+/*@playedDuck{*/
+            patternLoop(recipe, pat, cursor).forEach((ev, ei) => {
 /*|
-            const cycle = pat.events;
+            pat.events.forEach((ev, ei) => {
 @*/
-            cycle.forEach((ev, ei) => {
 /*@va{*/
               if (ev.prob != null && !stepKeep(recipe.seed, cursor, ei, ev.prob)) return;
 /*|
@@ -4304,7 +4338,7 @@ export function buildBeatsKernel() {
 @*/
 /*@va{*/
     stepKeep,
-/*@fx{*/
+/*@playedDuck{*/
     patternLoop,
 /*|
 @*/
@@ -4313,7 +4347,10 @@ export function buildBeatsKernel() {
 /*@score{*/
     scored,
     scoreClock,
+/*@arrange{*/
     partQuarters,
+/*|
+@*/
     scoreEvents,
 /*|
 @*/

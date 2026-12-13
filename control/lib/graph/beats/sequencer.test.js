@@ -3,7 +3,7 @@ import {buildBeatsKernel,emitBeatsKernel} from './beats-kernel.js';
 import {beatsFeatures} from './beats-features.js';
 import {validateBeatsManifest, normalizeBeatsManifest} from './beats-manifest.js';
 import {diffBeatsManifests} from './beats-diff.js';
-import {renderBeatsPlan,renderBeatsOffline} from './beats-render.js';
+import {renderBeatsPlan,renderBeatsOffline,renderWithKernel} from './beats-render.js';
 import {directPattern,varyPattern,patternToScore} from './pattern-arranger.js';
 
 const k=buildBeatsKernel();
@@ -31,6 +31,18 @@ it('wraps lanes, preserves retrigger positions and leaves the loop clock alone',
   expect(pat.duration).toBe(1);
   expect(pat.events.map(e=>e.t)).toEqual([0,.0625,.5,.5625]);
   expect(pat.events.every(e=>e.dur===.1125 && e.pp.stepLock.decay===.18)).toBe(true);
+});
+it('emits length-only playback for a legacy patch, including zero-length rests', async () => {
+  const m = normalizeBeatsManifest(make({ patch: 'sinePluck', lengths: [2, 0] }));
+  expect(beatsFeatures(make({ patch: 'sinePluck' }))).toEqual([]);
+  expect(beatsFeatures(m)).toContain('sequencer');
+  const full = k.patternEvents(m);
+  const emitted = live(m);
+  const page = emitted.patternEvents(m);
+  expect(page).toEqual(full);
+  expect(page.events.map(({ t, dur }) => [t, dur])).toEqual([[0, .25], [.5, .25]]);
+  const opts = { loops: 2, tail: .1 };
+  expect((await renderWithKernel(emitted, m, opts)).wav.equals((await renderBeatsOffline(m, opts)).wav)).toBe(true);
 });
 it('changes the actual WAV and does not mutate a neighbouring render',async()=>{
   const wav=async fields=>(await renderBeatsOffline(normalizeBeatsManifest(make(fields)),{loops:1,tail:.1})).wav;

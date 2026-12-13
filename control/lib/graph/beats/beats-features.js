@@ -128,7 +128,10 @@ function collect(m, set) {
     if (row.desk) { set.add('mix'); set.add('orch'); }
     if (row.players) set.add('orch');
     if (row.choke) set.add('perc');
-    if (row.accent || row.ratchet || row.prob != null || row.locks || row.duck?.source === 'played') set.add('va');
+    if (row.accent || row.ratchet || row.prob != null) set.add('va');
+    if (m.kind === 'beats-pattern' && (row.lengths != null || row.locks != null)) set.add('sequencer');
+    if (m.kind === 'beats-pattern' && row.duck?.source === 'played') set.add('playedDuck');
+    if (m.kind === 'beats-composition' && Array.isArray(row.form) && row.form.some(f => f && (f.stretch != null || f.gate != null))) set.add('phraseTime');
     if (row.slide) { set.add('va'); set.add('orch'); }
     const fl = row.feel && typeof row.feel === 'object' ? row.feel : null;
     if (fl && (fl.laid || fl.accent || fl.flam)) set.add('perc');
@@ -162,6 +165,7 @@ function patchFeatures(p, set) {
   if (p && (p.harmonics || p.tremolo || p.pedal || p.players)) set.add('orch');
   if (p && (p.velMap || p.claps || p.drive || p.excite === 'noise' || p.chokes || (p.partials || []).some((q) => q && q.rise))) set.add('perc');
   if (p && (p.wave === 'pulse' || p.wave === 'supersaw' || p.sub || p.noise || p.lfo || p.voice === 'fm4' || (p.filter && p.filter.slope) || (p.filterEnv && (p.filterEnv.amount != null || p.filterEnv.velAmount)))) set.add('va');
+  if (p?.voice === 'sample' && (p.sampleTouch != null || p.maxSampleShift != null || p.synthLayerDb != null)) set.add('recorded');
   if (p && p.bend) set.add('orch');
   if (p && (p.harmonicsLoud || p.life || p.damper || p.ringExact)) set.add('timbre');
   if (p && p.unisonSpread) { set.add('timbre'); set.add('anthem'); } // the second string's ring sits in the anthem string clause
@@ -179,7 +183,7 @@ function addSustains(set, specs) {
   }
 }
 
-const ORDER = ['x', 'voice', 'strings', 'mix', 'sfx', 'ev', 'score', 'orch', 'perc', 'va', 'fx', 'anthem', 'timbre', 'loop', 'sfxmix', 'sustain', 'trace', 'syrinx', 'sampler', 'perform', 'pocket', 'arrange'];
+const ORDER = ['x', 'voice', 'strings', 'mix', 'sfx', 'ev', 'score', 'orch', 'perc', 'va', 'fx', 'anthem', 'timbre', 'loop', 'sfxmix', 'sustain', 'trace', 'syrinx', 'sampler', 'perform', 'pocket', 'arrange', 'phraseTime', 'sequencer', 'playedDuck', 'recorded'];
 const sorted = (set) => {
   for (const f of [...set]) for (const g of IMPLIES[f] || []) set.add(g);
   return ORDER.filter((f) => set.has(f));
