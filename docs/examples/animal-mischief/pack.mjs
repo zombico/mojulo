@@ -8,8 +8,10 @@ export const souvenirs={
  token:['Subway token','One ride to somewhere. Probably.'],
  key:['Brass key','A tiny key with a leaf stamped on it.'],
  marble:['Cat’s-eye marble','The whole sky fits inside.'],
- button:['Lucky button','Four holes. Endless possibilities.']
+ button:['Lucky button','Four holes. Endless possibilities.'],
+ acorn:['Golden acorn','Some squirrel is going to be furious.']
 };
+export const binExtras=['token','key','marble','button'];
 export const bins=[
  {name:'Porch',x:1.26,y:4.32},
  {name:'Pizzeria west',x:15.87,y:19},
@@ -33,7 +35,7 @@ export function reward(pack,index){
  const slot=(pack.night-1)*bins.length+index;
  const food=Object.keys(menu)[slot%Object.keys(menu).length];
  // Guarantee an early surprise and a complete set without grinding.
- const extra=slot%2===0?Object.keys(souvenirs)[slot/2%Object.keys(souvenirs).length]:null;
+ const extra=slot%2===0?binExtras[slot/2%binExtras.length]:null;
  return {food,extra:pack.kept.includes(extra)?null:extra};
 }
 export function collect(pack,index){

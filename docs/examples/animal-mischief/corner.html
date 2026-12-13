@@ -63,16 +63,18 @@ nav[hidden],#time[hidden]{display:none}
 #radar output{display:inline-block;background:#182226eb;color:#ffce92;font-weight:700;font-size:12px;padding:6px 10px;border-radius:20px}
 .looking #radar{top:14px}
 @media(max-width:760px){#radar{top:113px;width:132px}#radar output{font-size:10px}.looking #radar{top:104px}}
+.digging nav,.digging #time,.digging #sniff{display:none}
 </style>
 <div id="radar" hidden><canvas width="400" height="400" aria-label="Scent map"></canvas><output></output></div>
 <button id="sniff">L1 / Q　Trash sense</button>
 <button id="bag" aria-haspopup="dialog">I　Backpack</button><dialog id="book" aria-label="Grande’s backpack"></dialog>
-<nav><button data-view="13">T Trail</button> · <button data-view="10">B Porch bin</button> · <button id="pie">P Pizza bins</button> · <button data-view="0">0 Rooftops</button> · <button data-view="7">7 Tree</button> · <button data-view="9">9 Ladder</button> · <button data-view="6">6　Drain</button> · <button data-view="5">5　Fences</button> · <button data-view="1">1　Porch</button> · <button data-view="2">2　Lane</button> · <button data-view="3">3　Crossing</button><span>WASD　Drag look　Space climb　J jump down　E use</span><button data-view="4">4　Grande</button> · <button id="hide">H　Hide</button></nav>
+<nav><button data-view="14">G Dig</button> · <button data-view="13">T Trail</button> · <button data-view="10">B Porch bin</button> · <button id="pie">P Pizza bins</button> · <button data-view="0">0 Rooftops</button> · <button data-view="7">7 Tree</button> · <button data-view="9">9 Ladder</button> · <button data-view="6">6　Drain</button> · <button data-view="5">5　Fences</button> · <button data-view="1">1　Porch</button> · <button data-view="2">2　Lane</button> · <button data-view="3">3　Crossing</button><span>WASD　Drag look　Space climb　J jump down　E use</span><button data-view="4">4　Grande</button> · <button id="hide">H　Hide</button></nav>
 <nav id="time"><output id="clock"></output><input id="seek" aria-label="Minutes from dusk" type="range" min="0" max="360" step=".1"><button id="pause"></button><button id="rate">1×</button></nav>
 <nav id="hint" hidden></nav>
 <nav id="acts" style="bottom:78px" hidden><button data-act="blink">Blink</button> · <button data-act="sniff">Sniff</button> · <button data-act="scratch">Scratch</button></nav>
 <script type="importmap">/*modules*/</script>
 <script type="module">
+import {patch,strokes,scoop,finish as digFinish,closeToSoil,makeSoil} from 'dig';
 import {foodScent,scentMap,trailStart} from 'scent';
 import {makeLook,lookInput} from 'look';
 import {menu,souvenirs,bins,storageKey,backpack,reward,collect,eat,nextNight} from 'pack';
@@ -1021,6 +1023,7 @@ function printItem(id){
  return '<img alt="" src="'+prints.get(id)+'">';
 }
 function showPack(message=''){
+ if(digging)return;
  latched=false;
  const foods=Object.keys(menu),extras=Object.keys(souvenirs),full=pack.eaten.length===foods.length;
  const snacks=foods.filter(id=>pack.food[id]).map(id=>'<button data-eat="'+id+'">Eat '+menu[id]+(pack.food[id]>1?' × '+pack.food[id]:'')+'</button>');
@@ -1059,10 +1062,11 @@ book.onclick=e=>{
 };
 let yardView,x,y,z,yaw,facing,dist,height,pitch,pose,camBlend,binBlend=0;
 function view(index){
+ if(digging)return;
  latched=looking=tracking=false;binBlend=0;
  if(heist)leaveBin();
  travel=pace=balance=0;camBlend=null;riding=false;track=climb=branch=jump=null;until=alert=0;seen=false;
- const n=Number(index);yardView=n===5||n===0;
+ const n=Number(index);yardView=n===5||n===0||n===14;
  [x,y,yaw,facing,dist,height,pitch]=[
   [-.51,3.09,.058,-1.88,3.78,1.34,-.018],
   [18.89,6.7,-.059,0,5.85,2.3,.104],
@@ -1075,7 +1079,8 @@ function view(index){
   [24,8.82,.54,0,3.6,1.66,.2],
   [18,6,0,-pi/2,3.65,2.95,.39],
   ...bins.map(b=>[b.x+.25,b.y-1.01,.91,0,2.94,1.57,.21]),
-  [...trailStart,pi,pi,3.65,2.56,.37]
+  [...trailStart,pi,pi,3.65,2.56,.37],
+  [patch.x,patch.y-1.11,0,0,2.14,2.18,.46]
  ][n===0?9:n>=10?n:n-1];
  repose=n===2?"fours":n===1?"smirk":"idle";
  portrait=n===4;acts.hidden=!portrait||nav.hidden;rest=0;requested='';
@@ -1088,6 +1093,8 @@ function hide(){bag.hidden=nav.hidden=timePanel.hidden=!nav.hidden;acts.hidden=n
 document.querySelector('#hide').onclick=hide;
 const actions={KeyB:'blink',KeyF:'sniff',KeyC:'scratch'};
 onkeydown=e=>{
+ if(digging)return;
+ if(!book.open&&e.code==="KeyG"&&!e.repeat){view(14);return}
  if(book.open){
   if(e.code==='KeyI'&&!e.repeat)book.close();
   return;
@@ -1319,6 +1326,7 @@ function progressJump(dt){
  if(p.done){x=j.p.x;y=j.p.y;z=0;jump=null}
 }
 function action(key){
+ if(key==='KeyE'&&atSoil())return sniffed?startDig():say('L1 / Q  ·  Sniff the loose soil');
  if(key==='KeyE'&&nearVault()>=0)return openBin(nearVault());
  if(jump)return;
  if(key==='KeyJ'&&!riding)return jumpDown();
@@ -1389,7 +1397,7 @@ function feedback(dt){
  if(riding&&notice.startsWith('Spotted'))until=0;
  const grip=target();
  const site=nearVault();
- const prompt=!tracking&&!pack.searched.includes(0)&&Math.hypot(x-trailStart[0],y-trailStart[1])<2?'L1 / Q  ·  Pick up the scent of dinner':site>=0?(pack.searched.includes(site)?'Empty  ·  I to open backpack':'E  ·  Crack the green bin'):jump?'':track?({fork:'Maple fork',arbor:'Garden arbor',trellis:'Cedar trellis'})[track.kind]+'  ·  Walk across or J to jump down':
+ const prompt=atSoil()?(sniffed?'E  ·  Dig here':'L1 / Q  ·  Sniff the loose soil'):!tracking&&!pack.searched.includes(0)&&Math.hypot(x-trailStart[0],y-trailStart[1])<2?'L1 / Q  ·  Pick up the scent of dinner':site>=0?(pack.searched.includes(site)?'Empty  ·  I to open backpack':'E  ·  Crack the green bin'):jump?'':track?({fork:'Maple fork',arbor:'Garden arbor',trellis:'Cedar trellis'})[track.kind]+'  ·  Walk across or J to jump down':
   branch?'Maple  ·  Follow the fork to the roof or Space to climb down':
   riding&&(Math.abs(y-6)<.38||Math.abs(y-16)<.38)&&x>17.65?'Follow the pale beam across the lane  ·  WASD to walk':
   climb?.shaft?climb.s.label+'  ·  Space climb down  ·  J jump down':riding?'Quiet walk  ·  Direction + Space to lower or J to jump':
@@ -1536,6 +1544,7 @@ function rob(dt){
  }
 }
 function move(dt){
+ if(digging){dig(dt);return}
  if(heist){rob(dt);return}
  panda.rotation.set(0,0,0);
  const wasClimbing=!!climb,previousFacing=facing;
@@ -1623,7 +1632,7 @@ function move(dt){
 let pollGamepads=!!navigator.getGamepads;
 let vision,looking=false,pan=0,tilt=0,latched=false;
 const sniffButton=document.querySelector('#sniff');
-sniffButton.onclick=()=>{if(!heist&&!portrait)latched=!latched};
+sniffButton.onclick=()=>{if(!heist&&!portrait&&!digging)latched=!latched};
 const eyeHeight=bones.head.position.z*size+.07;
 const landmarks=[
  ...rails.map(r=>[(r.x+r.u)/2,(r.y+r.v)/2,cap-.04,Math.abs(r.u-r.x)/2+railWidth/2+.008,Math.abs(r.v-r.y)/2+railWidth/2+.008,.052,.49]),
@@ -1654,19 +1663,21 @@ function updateLook(dt){
   pad=Array.from(navigator.getGamepads()).find(p=>p?.mapping==='standard'&&p.buttons[4]?.pressed);
  }catch{pollGamepads=false}
  const input=lookInput(keys,pad);
- const active=(latched||input.active)&&!portrait&&!heist&&!jump&&!climb&&!branch?.returning;
+ const active=(latched||input.active)&&!digging&&!portrait&&!heist&&!jump&&!climb&&!branch?.returning;
  if(active&&!looking){
-  vision??=makeLook(T,renderer,landmarks.length+bins.length+1);
+  vision??=makeLook(T,renderer,landmarks.length+bins.length+2);
   const site=bins[nearVault()];
   pan=site?Math.atan2(site.x-x,site.y-.54-y):yaw;
-  tilt=site?-.075:!pack.searched.includes(0)&&drift.line.some(p=>Math.hypot(p.x-x,p.y-y)<2)?-.29:0;
+  if(atSoil()){pan=Math.atan2(patch.x-x,patch.y-y);tilt=-.65}
+  else tilt=site?-.075:!pack.searched.includes(0)&&drift.line.some(p=>Math.hypot(p.x-x,p.y-y)<2)?-.29:0;
  }
  looking=active;
  document.body.classList.toggle('looking',looking);
- sniffButton.hidden=nav.hidden||portrait||!!heist;
+ sniffButton.hidden=nav.hidden||!!digging||portrait||!!heist;
  if(looking)aim(input.pan*dt*2.15,input.tilt*dt*1.52);
 }
 function scentHint(){
+ if(sniffSoil()){sniffed=true;return 'Something nutty under here…'}
  const i=nearVault();
  if(i>=0&&Math.cos(pan-Math.atan2(bins[i].x-x,bins[i].y-.54-y))>.73&&Math.abs(tilt)<.87){
   if(pack.searched.includes(i))return 'Just the smell of victory.';
@@ -1692,9 +1703,94 @@ function sniffView(){
   boxes.push([b.x,b.y,1.07,.62,.74,1.03,1]);
  });
  panda.visible=feet.visible=false;
+ if(buried()){
+  soil.scent.visible=true;soil.scent.position.z=.035+.023*Math.sin(seconds*4);
+  boxes.push([patch.x,patch.y,.315,.398,.282,.259,1]);
+ }
  vision.draw(scene,boxes,seconds,drift.overlay);
+ soil.scent.visible=false;
  panda.visible=true;
  for(const steam of aromas)steam.visible=false;
+}
+
+const soil=makeSoil(T,scene),acorn=trinket(T,'acorn');
+scene.add(acorn);acorn.visible=false;
+let digging=null,sniffed=false;
+function buried(){return !pack.kept.includes('acorn')}
+if(!buried())soil.update(digFinish);
+function atSoil(){return buried()&&!climb&&!jump&&!riding&&closeToSoil(x,y,z)}
+function sniffSoil(){
+ if(!atSoil())return false;
+ const dx=patch.x-x,dy=patch.y-y;
+ const distance=Math.hypot(dx,dy);
+ return distance<.28||(Math.sin(pan)*dx+Math.cos(pan)*dy>.68*distance&&Math.abs(tilt+Math.atan2(eyeHeight-.14,distance))<.68);
+}
+function startDig(){
+ document.body.classList.add('digging');
+ if(window.AudioContext){
+  audio??=new AudioContext();audio.resume().catch(()=>{});
+ }
+ digging={t:0,x,y,facing,eye:camera.position.clone(),aim:camera.getWorldDirection(new V()).multiplyScalar(dist).add(camera.position)};
+ pose=false;until=rest=0;requested='';bag.hidden=true;hint.hidden=true;
+}
+function dig(dt){
+ const d=digging,prev=d.t,t=d.t+=dt;
+ const enter=smooth(0,.51,t),close=enter*(1-smooth(4.03,digFinish,t));
+ const work=smooth(.46,.7,t)*(1-smooth(2.67,2.93,t));
+ const lift=smooth(2.77,3.39,t),stash=smooth(3.81,4.33,t);
+ const sway=Math.sin((t-.56)*2*pi/.7)*work;
+ x=mix(d.x,patch.x,enter);y=mix(d.y,patch.y-.54,enter);
+ facing=d.facing+turnAngle(d.facing,0)*enter;
+ animate(t<2.86?'fours':t<4.06?'joy':'idle');
+ if(current===clips.fours)current.time=current.getClip().duration*.5;
+ mixer.update(dt);
+ for(const [b,v,q] of saved){v.copy(b.position);q.copy(b.quaternion)}
+ panda.position.set(x,y,0);panda.rotation.set(0,0,facing);
+ feet.position.set(x,y+.16,.029);feet.scale.set(1.58,1.82,1);
+ const dip=.026*work*(1-Math.cos((t-.55)*4*pi/.7));
+ for(const b of [bones.torso,bones.neck,...face]){
+  b.position.z-=dip/size;b.position.x+=sway*.024/size;
+ }
+ rotate(face,bones.head.position.clone(),-.19*work+.08*lift*(1-stash),.05*sway,-.25*lift*(1-stash));
+ rotate(tail,bones.tail.position.clone(),.24*work,0,-.33*sway+.13*Math.sin(t*6)*close);
+ for(const leg of legs){
+  if(!leg.front)continue;
+  const {side,upper}=leg;
+  const pad=scoop(t,side);
+  upper.position.z-=(.036*work+dip)/size;
+  upper.position.x+=sway*.024/size;
+  const goal=new V(.243*side,pad.y,pad.z);
+  goal.lerp(side>0?new V(.34,.28,1.02+.036*Math.sin(t*10)):new V(-.34,.26,.75),lift);
+  if(side>0)goal.lerp(new V(.37,-.17,1.1),stash);
+  gripLimb(leg,goal.divideScalar(size),smooth(.4,.6,t)*(1-smooth(4.14,4.53,t)));
+ }
+ soil.update(t);
+ acorn.visible=t>2.6&&t<4.33;
+ if(acorn.visible){
+  const hand=bones.handR.position.clone().multiplyScalar(size).add(panda.position);
+  acorn.position.set(x+.19,patch.y,.08).lerp(hand,smooth(2.6,2.91,t))
+   .lerp(new V(x,y-.29,.79),smooth(4.04,4.33,t));
+  acorn.scale.setScalar(.64*smooth(2.6,2.82,t)*(1-smooth(4.1,4.33,t)));
+  acorn.rotation.y=-.33+.11*Math.sin(t*9);
+ }
+ for(const beat of strokes)if(prev<beat&&t>=beat)chime(122,.09,.04);
+ if(prev<3.26&&t>=3.26)chime(920,.31);
+ const eye=new V(patch.x+1.74-.6*lift,patch.y+.67+1.05*lift,.91+.44*lift);
+ const aim=new V(patch.x,patch.y-.28,.39+.35*lift);
+ // Orbit the patch so the lens never cuts through Grande during the reveal.
+ const a=Math.atan2(d.eye.y-aim.y,d.eye.x-aim.x);
+ const angle=a+turnAngle(a,Math.atan2(eye.y-aim.y,eye.x-aim.x))*close;
+ const arc=Math.sin(pi*close);
+ const radius=mix(Math.hypot(d.eye.y-aim.y,d.eye.x-aim.x),Math.hypot(eye.y-aim.y,eye.x-aim.x),close)*(1-.46*arc);
+ camera.position.set(aim.x+radius*Math.cos(angle),aim.y+radius*Math.sin(angle),mix(d.eye.z,eye.z,close)+.57*arc);
+ camera.lookAt(d.aim.clone().lerp(aim,close));
+ // Cull the scarecrow only when the orbit passes through its hat or sleeves.
+ crow.visible=close===0||Math.hypot(camera.position.x-crow.position.x,camera.position.y-crow.position.y)>1.32;
+ if(t>=digFinish){
+  document.body.classList.remove('digging');
+  pack.kept.push('acorn');persist();digging=null;bag.hidden=nav.hidden;
+  say('Golden acorn  ·  I to unpack');
+ }
 }
 
 const drift=foodScent(T),radar=document.querySelector('#radar');
@@ -1708,7 +1804,7 @@ function updateScent(){
  if(!near)tracking=false;
  else if(looking)tracking=true;
  drift.update(scene,looking,seconds,tracking&&!heist&&!portrait?(looking?1:.65):0);
- radar.hidden=nav.hidden||portrait||heist?.stage===2;
+ radar.hidden=nav.hidden||!!digging||portrait||heist?.stage===2;
  if(!radar.hidden){
   camera.getWorldDirection(mapForward);
   const heading=looking?pan:Math.atan2(mapForward.x,mapForward.y);

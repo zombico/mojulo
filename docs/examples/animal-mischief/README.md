@@ -76,7 +76,11 @@ The evening continues during the puzzle. **Esc** lets Grande step away before th
 
 Press **I** for the backpack. This pauses the scene. Choose **Eat** to check off a dish. Only food eaten from a bin counts toward **Garbage Gourmand**. The picnic table slice is separate. Bonus keepsakes stay in the backpack.
 
-Search all three bins to enable **Next night** in the backpack. The nine dishes and four keepsakes are available over three nights. Later nights repeat the dishes. Replay and the time slider leave the collection and searched bins alone. Progress saves locally in the same browser when storage is available. Moving the HTML file can start a fresh save.
+Search all three bins to enable **Next night** in the backpack. The nine dishes and four bin keepsakes are available over three nights. Later nights repeat the dishes. Replay and the time slider leave the collection and searched bins alone. Progress saves locally in the same browser when storage is available. Moving the HTML file can start a fresh save.
+
+### Digging for a buried scent
+
+Enter the pumpkin patch from the fence or press **G** to start beside the loose soil near the back door. Hold **Q / L1** to sniff the mound, release, then press **E**. Grande plants his hind paws, rakes the soil six times and pockets a golden acorn. This fifth keepsake stays in the backpack across nights. Once collected, the disturbed ground remains and its scent disappears.
 
 ### Above the lane
 

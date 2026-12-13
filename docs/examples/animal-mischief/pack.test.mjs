@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {backpack, collect, eat, nextNight, menu, souvenirs, bins} from './pack.mjs';
+import {backpack, collect, eat, nextNight, menu, binExtras, bins} from './pack.mjs';
 
 test('finding dinner is separate from tasting it and keepsakes cannot be eaten',()=>{
  const p=backpack();
@@ -17,7 +17,7 @@ test('finding dinner is separate from tasting it and keepsakes cannot be eaten',
  assert.deepEqual(p.eaten,['chicken']);
 });
 
-test('three nights complete both lists regardless of route, with no duplicate credit',()=>{
+test('three nights complete the bin collections regardless of route, with no duplicate credit',()=>{
  let p=backpack();
  for(let night=1;night<=6;night++){
   assert.equal(p.night,night);
@@ -27,7 +27,7 @@ test('three nights complete both lists regardless of route, with no duplicate cr
    assert.equal(collect(p,index),null);
   }
   if(night===3 || night===6){
-   assert.deepEqual(p.kept,Object.keys(souvenirs));
+   assert.deepEqual(p.kept,binExtras);
    for(const id of Object.keys(menu)){
     assert.equal(p.food[id],1);
     assert.ok(eat(p,id));
