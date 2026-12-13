@@ -4,11 +4,9 @@
  * is a muscle card (musculature/cards.js) worn over that same base by the hero's `muscleShirt`. So the two always relate:
  * the shirt adds muscle to the body the simplified form drew, never to another.
  *
- * A codename names a body, not a head: any anime head wears any body of its pole, the style's head size kept (a body's
- * tune names every body word but `head`). Toji and Mizuki are the base, the grown martial hero's (Z-Fighter's body, so a
- * Z-Fighter hero reads as it did); Satoru and Maki the slim; Armstrong and Kale the hulking. SHONEN HIGH is the lead's
- * lean body, the anime frame's default (Shonen High's own, either pole, its tune read from the style so the two never
- * part), named so a game can put it under any head; its muscular form wears the base card, as the default body does.
+ * Omit animeBody for a style's own proportions. For an override pick one id for the pole and build.
+ * Shonen High supplies the lean frame for either pole. Satoru and Maki are athletic, Toji and Mizuki
+ * strong (Z-Fighter's native frame), Armstrong and Kale powerhouses. Each tune leaves head size to the style.
  *
  * The door stores the word beside a RESOLVED stamp (`animeBodyResolved`), so a later retune here never moves a stored
  * row until its word is set again. Pure data and resolvers; no dice.
@@ -49,23 +47,36 @@ const ARMSTRONG = Object.freeze({ stature: 1.08, torso: 1.03, neck: 0.88, neckGi
 const KALE = Object.freeze({ stature: 1.07, torso: 1.02, neck: 0.9, neckGirth: 1.1, shoulders: 1.13, depth: 1.1, waist: 1.03, hips: 1.08, upperArm: 1.26, forearm: 1.2, thigh: 1.24, calf: 1.16 });
 
 export const ANIME_BODIES = Object.freeze({
-  toji: Object.freeze({ home: 'z-fighter', pole: 'male', note: 'the base: a grown martial hero, tall and heavy, the neck short and thick', tune: TOJI, card: 'toji' }),
-  mizuki: Object.freeze({ home: 'z-fighter', pole: 'female', note: 'the base\'s female: a grown martial heroine, strong and full', tune: MIZUKI, card: 'mizuki' }),
-  satoru: Object.freeze({ home: 'shonen-high', pole: 'male', note: 'slim: a tall, long-limbed swimmer\'s V, a broad shoulder over a narrow waist', tune: SATORU, card: 'satoru' }),
-  maki: Object.freeze({ home: 'shonen-high', pole: 'female', note: 'slim: an athlete, a square shoulder, a held waist, full thighs and calves', tune: MAKI, card: 'maki' }),
-  armstrong: Object.freeze({ home: 'z-fighter', pole: 'male', note: 'hulking: a strongman-bodybuilder\'s mass, the neck buried in the yoke, the arms and the legs massive', tune: ARMSTRONG, card: 'armstrong' }),
-  kale: Object.freeze({ home: 'z-fighter', pole: 'female', note: 'hulking: a powerhouse, broad in the shoulder and the hip, the arms and the legs massive', tune: KALE, card: 'kale' }),
+  toji: Object.freeze({ home: 'z-fighter', pole: 'male', build: 'strong', note: 'tall martial artist with a thick neck', tune: TOJI, card: 'toji' }),
+  mizuki: Object.freeze({ home: 'z-fighter', pole: 'female', build: 'strong', note: 'martial artist with a full frame', tune: MIZUKI, card: 'mizuki' }),
+  satoru: Object.freeze({ home: 'shonen-high', pole: 'male', build: 'athletic', note: 'long limbs and a tapered swimmer build', tune: SATORU, card: 'satoru' }),
+  maki: Object.freeze({ home: 'shonen-high', pole: 'female', build: 'athletic', note: 'square shoulders, defined waist and powerful legs', tune: MAKI, card: 'maki' }),
+  armstrong: Object.freeze({ home: 'z-fighter', pole: 'male', build: 'powerhouse', note: 'heavy neck, massive arms and legs', tune: ARMSTRONG, card: 'armstrong' }),
+  kale: Object.freeze({ home: 'z-fighter', pole: 'female', build: 'powerhouse', note: 'broad shoulders and hips with heavy limbs', tune: KALE, card: 'kale' }),
   // (either pole: its tune by the hero's)
-  'shonen-high': Object.freeze({ home: 'shonen-high', pole: null, note: 'the lead\'s lean body, the anime frame\'s default: long in the leg, a V on the male, slim on the female', tune: Object.freeze({ male: ANIME_STYLES['shonen-high'].male.tune, female: ANIME_STYLES['shonen-high'].female.tune }), card: 'saikyo' }),
+  'shonen-high': Object.freeze({ home: 'shonen-high', pole: null, build: 'lean', note: 'long legs and a slim frame', tune: Object.freeze({ male: ANIME_STYLES['shonen-high'].male.tune, female: ANIME_STYLES['shonen-high'].female.tune }), card: 'saikyo' }),
 });
 export const ANIME_BODY_NAMES = Object.freeze(Object.keys(ANIME_BODIES));
+
+// Descriptions for picking an existing body. Only the id goes on a hero.
+export function animeBodyChoices(pole) {
+  return Object.fromEntries(ANIME_BODY_NAMES
+    .filter(id => !ANIME_BODIES[id].pole || ANIME_BODIES[id].pole === pole)
+    .map(id => [ANIME_BODIES[id].build, id]));
+}
 
 /** Error strings (empty = valid): a body is one of ANIME_BODY_NAMES, of the hero's pole when it has one */
 export function validateAnimeBody(spec, pole = null, label = 'animeBody') {
   if (spec === undefined || spec === null) return [];
-  const B = typeof spec === 'string' ? ANIME_BODIES[spec] : null;
-  if (!B) return [`${label}: one of ${ANIME_BODY_NAMES.join(', ')} (a body codename, its simplified form a tune and its muscular form the muscleShirt over the same base; ${ANIME_BODY_NAMES.map((n) => `${n} (${ANIME_BODIES[n].pole}): ${ANIME_BODIES[n].note}`).join('; ')})`];
-  if (pole && B.pole && pole !== B.pole) return [`${label}: ${spec} is a ${B.pole} body; the ${pole}'s are ${ANIME_BODY_NAMES.filter((n) => ANIME_BODIES[n].pole === pole).join(', ')}`];
+  const B = typeof spec === 'string' && Object.hasOwn(ANIME_BODIES, spec) ? ANIME_BODIES[spec] : null;
+  if (!B || (pole && B.pole && pole !== B.pole)) {
+    const choices = pole ? Object.values(animeBodyChoices(pole)) : ANIME_BODY_NAMES;
+    const hint = B ? `${spec} is a ${B.pole} body. ` : '';
+    return [`${label}: ${hint}Omit for the style default or choose one of ${choices.map(id => {
+      const b = ANIME_BODIES[id];
+      return `${id} (${b.build}${!pole && b.pole ? ', ' + b.pole : ''})`;
+    }).join(', ')}`];
+  }
   return [];
 }
 /** a style's head size against Shonen High's, per pole (measured on every body: anime-bodies.test.js holds it) */

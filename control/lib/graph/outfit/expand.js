@@ -259,7 +259,7 @@ export function expandOutfit(build, { have, scale: k = 1, drawn = null, shirtSur
       if (piece.id === 'topTail') piece.lie = 0;
     }
   }
-  // Modern anime alone opts into the continuous clothing surface. Keep paint
+  // Adult anime with the shared finish opts into the continuous clothing surface. Keep paint
   // under a close knit and give its shell a construction allowance, independent of hang.
   if ((build.laws ?? OUTFIT_LAWS_VERSION) >= 6 && shirtSurface && drawn === 'anime' && structured
     && !skirt && !bottom?.girth && bottom?.cut !== 'breeches' && ['skin', 'fitted'].includes(bottom?.fit) && bottoms.some(p => p.id === 'bottomLeg')) {
@@ -273,6 +273,7 @@ export function expandOutfit(build, { have, scale: k = 1, drawn = null, shirtSur
         if (p.id === 'bottomSeat') p.ease = Math.max(p.ease, .00535 * k);
         if (p.id === 'bottomLeg' && (build.laws ?? OUTFIT_LAWS_VERSION) >= 8) p.seatArc = true;
         if (p.seatArc && (build.laws ?? OUTFIT_LAWS_VERSION) >= 9) p.seatSeam = true;
+        if (p.seatSeam && (build.laws ?? OUTFIT_LAWS_VERSION) >= 10) p.thighFlex = true;
         if (p.id === 'bottomLeg' || p.id === 'bottomShin') p.trouserFold = true;
       }
     }

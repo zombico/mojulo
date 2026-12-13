@@ -67,7 +67,8 @@
 // Version 7 supports the gusset, knee fold and boot opening on those trousers.
 // Version 8 carries the rounded seat into the rear panels of close trousers.
 // Version 9 carries a shared centre seam from the hip to the lower seat.
-export const OUTFIT_LAWS_VERSION = 9;
+// Version 10 gives the first free trouser band room for a raised thigh.
+export const OUTFIT_LAWS_VERSION = 10;
 
 export const OUTFIT_DIALS = Object.freeze({
   stylize: 'realism 0 → stylized 1: one proportion curve for the whole outfit (law 8)',

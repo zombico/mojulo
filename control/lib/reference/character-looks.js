@@ -42,7 +42,7 @@ export const CHARACTER_MENUS = Object.freeze({
   poles: Object.freeze(Object.keys(HERO_CASTS)),
   builds: HERO_BUILD_NAMES,
   animeStyles: menu(ANIME_STYLES, (s) => ({ note: s.note })),
-  animeBodies: menu(ANIME_BODIES, (b) => ({ note: b.note, ...(b.pole ? { pole: b.pole } : {}) })),
+  animeBodies: menu(ANIME_BODIES, (b) => ({ build: b.build, note: b.note, ...(b.pole ? { pole: b.pole } : {}) })),
   animeLooks: LOOK_WORDS,
   physiques: Object.freeze(Object.keys(PHYSIQUES)),
   statues: menu(SEEDED_STATUES, (s) => ({ period: s.period, place: s.place })),
@@ -73,7 +73,7 @@ export const CHARACTER_LOOKS = Object.freeze({
     words: Object.freeze({ head: 'anime' }),
     choose: Object.freeze({
       animeStyle: Object.freeze({ from: 'animeStyles', default: ANIME_STYLE_DEFAULT, note: "the head's cast: a figure's scale and theme (a child or a chibi wears none)" }),
-      animeBody: Object.freeze({ from: 'animeBodies', note: 'a body codename over the same base; absent, the body follows the head cast' }),
+      animeBody: Object.freeze({ from: 'animeBodies', note: 'Omit to keep the style proportions. For a different build, pick the matching lean, athletic, strong or powerhouse id for the cast.' }),
       look: Object.freeze({ from: 'animeLooks', note: 'archetypes, face and hair traits, cuts and poses, as one list of words that compose' }),
     }),
     suits: 'cel anime, manga, a light-novel cover, a visual-novel sprite: large clear eyes, graphic features, clump hair',

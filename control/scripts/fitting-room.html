@@ -41,12 +41,16 @@ td:first-child,th:first-child{text-align:left}
 <p>Drag to turn both figures. Click a covered area to sample the gap along the viewing ray. Negative means the body is in front. Avoid occluding arms, belts and open edges. Red in Breakthrough marks visible body surfaces beneath garment zones, including painted lining. Check openings and short hems visually. These are candidates, not a collision count.</p>
 <p>Measurements use rest rings in cm. Yoke compares the top of the thigh to its half of the seat. Equivalent gap = girth gain ÷ 2π in mm, an average for a circular cut. Fabric uses card colours and field prints. Headgear is off. No export fabric maps. Previous fit available on casual, biker and yoga.</p>
 <script>
-const {models,poses,walkFrames}=/*MODELS*/;
+const {models,poses,walkFrames,castMode}=/*MODELS*/;
 const $=id=>document.getElementById(id);
 function options(id,items){
  const prev=$(id).value;
  $(id).replaceChildren(...[...new Set(items)].map(x=>new Option(x,x)));
  if(items.includes(prev))$(id).value=prev;
+}
+if(castMode){
+ document.querySelector('h1').textContent='Anime builds · Casual';
+ $('style').setAttribute('aria-label','Anime style');
 }
 options('style',models.map(m=>m.style));
 options('pose',poses);
@@ -57,7 +61,7 @@ if(walkFrames){
  $('phase').max=walkFrames-1;
  $('pose').add(new Option('Walk','Walk'));
 }
-$('total').textContent=$('style').length+' cards • '+models.length+' fits';
+$('total').textContent=$('style').length+(castMode?' styles • ':' cards • ')+models.length+' fits';
 function scene(section){
  section.innerHTML='<small></small><canvas width="820" height="820"></canvas><output></output><div></div>';
  const canvas=section.querySelector('canvas');
@@ -141,7 +145,7 @@ function scene(section){
    const raw=await new Response(blob.stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
    if(ticket!==t)return;
    model=m;bytes=raw;
-   section.querySelector('small').textContent=m.cast+'   /   v'+m.laws+(m.joined?'   •   joined seat':'');
+   section.querySelector('small').textContent=m.cast+'   /   '+(castMode?(m.laws===9?'Before':'Current'):'v'+m.laws)+(m.joined?'   •   joined seat':'');
    const rows=Object.entries(m.fit?.landmarks||{}).map(([label,v])=>
     '<tr><td>'+(m.joined&&label==='thigh'&&v.at==='st0'?'yoke':label)+'</td><td>'+v.body+'</td><td>'+v.cloth+'</td><td>'+(v.gain*10/(2*Math.PI)).toFixed(1)+'</td></tr>');
    section.querySelector('div').innerHTML='<p>'+(m.base??m.count).toLocaleString()+' triangles</p><table><tr><th>Ring</th><th>Body</th><th>Cloth</th><th>Gap ≈</th></tr>'+rows.join('')+'</table>';

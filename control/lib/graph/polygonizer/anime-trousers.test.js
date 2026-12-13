@@ -13,6 +13,9 @@ describe('modern anime trousers', () => {
   it('preserves old, non-opted-in and relaxed cuts', () => {
     const pieces = (fit, laws, shirtSurface) => expandOutfit(outfit(fit, laws), { have, drawn: 'anime', shirtSurface }).garments.filter(p => p.id.startsWith('bottom'));
     for (const fit of ['skin', 'fitted']) {
+      expect(pieces(fit, 10, false)).toEqual(pieces(fit, 9, false));
+      expect(pieces(fit, 9, true).some(p => p.thighFlex)).toBe(false);
+      expect(pieces(fit, 10, true).filter(p => p.thighFlex).map(p => p.id)).toEqual(['bottomLeg']);
       expect(pieces(fit, 9, false)).toEqual(pieces(fit, 8, false));
       expect(pieces(fit, 8, true).some(p => p.seatSeam)).toBe(false);
       expect(pieces(fit, 8, false)).toEqual(pieces(fit, 7, false));
@@ -149,3 +152,11 @@ for (const cast of ['female', 'male']) {
     }
   }, 120000);
 }
+
+it('keeps the front thigh covered on a crouching powerhouse', () => {
+  const hero = heroRecord({ cast: 'male', head: 'anime', animeStyle: 'z-fighter', animeBody: 'armstrong',
+    hair: 'none', outfit: { type: 'outfit', style: 'casual', laws: 10 } });
+  const { recipe } = expandLayeredManifest({ kind: 'layered', hero });
+  const posed = poseLayered(compileLayered(recipe), recipe, { stance: 1.55, crouch: .65, hinge: 16 }).mesh;
+  expect(exposedLowerBody(posed, 1)).toBe(0);
+}, 120000);

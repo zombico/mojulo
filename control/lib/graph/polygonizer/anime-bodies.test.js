@@ -4,7 +4,7 @@
 // the codename's own card; the door stores a resolved stamp.
 import { animeHeroEffective } from './anime-looks.js';
 import { describe, it, expect } from 'vitest';
-import { ANIME_BODIES, ANIME_BODY_NAMES, validateAnimeBody, resolveAnimeBody, headFit, neckFit, HEAD_SIZE, FIT_ALPHA } from './anime-bodies.js';
+import { ANIME_BODIES, ANIME_BODY_NAMES, animeBodyChoices, validateAnimeBody, resolveAnimeBody, headFit, neckFit, HEAD_SIZE, FIT_ALPHA } from './anime-bodies.js';
 import { normalizeHero } from '../../mcp/tools/layered.js';
 import { MUSCLE_CARDS, validateMuscleCard, muscleShirt } from '../musculature/index.js';
 import { heroRecord, expandLayeredManifest } from '../../mcp/tools/layered.js';
@@ -131,4 +131,11 @@ describe('reference proportions on named physiques', () => {
       }
     });
   }
+});
+
+it('offers one id per build for each cast and accepts only the original ids', () => {
+  expect(animeBodyChoices('female')).toEqual({ lean: 'shonen-high', athletic: 'maki', strong: 'mizuki', powerhouse: 'kale' });
+  expect(animeBodyChoices('male')).toEqual({ lean: 'shonen-high', athletic: 'satoru', strong: 'toji', powerhouse: 'armstrong' });
+  expect(validateAnimeBody('athletic', 'male')[0]).toContain('satoru (athletic)');
+  expect(validateAnimeBody('satoru', 'female')[0]).toContain('maki (athletic)');
 });

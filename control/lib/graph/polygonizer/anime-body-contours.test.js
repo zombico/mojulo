@@ -119,3 +119,15 @@ for (const cast of ['male', 'female']) {
     expect(hip[2].push.backR[2]).toBeLessThan(hip[2].push.back[2]);
   });
 }
+
+for (const [animeStyle, cast] of [['shonen-high', 'female'], ['z-fighter', 'male']]) {
+  it('shares the adult finish and preserves the stored ' + animeStyle + ' skeleton', () => {
+    const hero = make(cast, { animeStyle });
+    const plan = heroPlanOf(hero);
+    const old = expandLayeredManifest({ kind: 'layered', hero: previous(hero) }).plan;
+    expect(hero.animeStyleResolved.bodyContour).toBe(4);
+    expect(plan.joints).toEqual(old.joints);
+    expect(get(plan, 'upperArmR').over[0]).toBeGreaterThan(0);
+    expect(get(old, 'upperArmR').over[0]).toBeLessThan(0);
+  });
+}

@@ -1,4 +1,5 @@
 // node scripts/fitting-room.mjs [output.html] [casual,biker,...] [shonen-high,maki/toji,...] [--walk]
+// node scripts/fitting-room.mjs Builds.html --cast   (casual outfit, adult anime styles)
 // Offline review. Every build is compiled once, then sampled on the production rig.
 import { registerMojuloLoader } from './register-loader.mjs';
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -24,10 +25,14 @@ const poses = {
   Reach: { armR: { x: .45, y: .08, z: .89 }, armL: { x: -.45, y: .08, z: .89 } },
 };
 
-function capture(style, cast, animeBody, laws) {
+const castMode = process.argv.includes('--cast');
+function capture(style, cast, animeBody, laws, animeStyle = 'modern-anime', build = animeBody) {
   const [female, male = female] = animeBody.split('/');
-  const hero = heroRecord({ head: 'anime', cast, animeStyle: 'modern-anime', animeBody: cast === 'male' ? male : female,
+  const hero = heroRecord({ head: 'anime', cast, animeStyle,
+    ...(animeBody ? { animeBody: cast === 'male' ? male : female } : {}),
     hair: cast === 'female' ? 'bob' : 'textured-crop', outfit: { type: 'outfit', style, laws, language: { head: false } } });
+  // Compare with the stored Shonen High and Z-Fighter stamps before the shared finish.
+  if (castMode && laws === 9 && animeStyle !== 'modern-anime') delete hero.animeStyleResolved.bodyContour;
   const { recipe, plan } = expandLayeredManifest({ kind: 'layered', hero });
   const mesh = compileLayered(recipe), R = validateRig(recipe.rig), skin = bindLayered(mesh, recipe, R);
   const { parts, palette } = recipe;
@@ -89,22 +94,39 @@ function capture(style, cast, animeBody, laws) {
   });
   const indices = new Uint32Array(faces.flat());
   const bytes = Buffer.concat([...positions, indices, colors].map(a => Buffer.from(a.buffer)));
-  return { style, cast, animeBody, laws, knee, boot, fit: dressSilhouette(recipe), hip: parts.pelvis.stations.find(s => s.id === 'st2').points.front[2],
+  return { style: castMode ? animeStyle : style, cast, animeBody: build, laws, knee, boot, fit: dressSilhouette(recipe), hip: parts.pelvis.stations.find(s => s.id === 'st2').points.front[2],
     joined: plan.garments?.some(p => p.joinSeat), n: mesh.vertices.length + extra.length, count: faces.length, base: mesh.faces.length,
     data: gzipSync(bytes, { level: 3 }).toString('base64') };
 }
-const [file = 'Fitting-Room.html', selection, builds] = process.argv.slice(2).filter(arg => arg !== '--walk');
+const [file = 'Fitting-Room.html', selection, builds] = process.argv.slice(2).filter(arg => arg !== '--walk' && arg !== '--cast');
 const cards = selection?.split(',') ?? Object.keys(SEEDED_OUTFITS);
 const models = [];
-for (const style of cards) if (!Object.hasOwn(SEEDED_OUTFITS, style)) throw Error('Unknown card ' + style);
-const compare = ['casual', 'biker', 'yoga'];
-const pairs = style => builds?.split(',') ?? (compare.includes(style) ? ['shonen-high', 'maki/toji'] : ['shonen-high']);
-for (const style of cards) for (const animeBody of pairs(style)) for (const cast of ['female','male']) {
-  for (const laws of [OUTFIT_LAWS_VERSION, 8]) {
-    if (laws === 8 && !compare.includes(style)) continue;
-    console.error(style, animeBody, cast, laws);
-    models.push(capture(style, cast, animeBody, laws));
+if (castMode) {
+  const { animeBodyChoices } = await load('anime-bodies');
+  const female = animeBodyChoices('female'), male = animeBodyChoices('male');
+  for (const [look, native] of [['shonen-high', 'lean'], ['z-fighter', 'strong'], ['modern-anime', null]]) {
+    for (const build of ['default', 'lean', 'athletic', 'strong', 'powerhouse']) {
+      if (build === native) continue;
+      const pair = build === 'default' ? '' : female[build] + '/' + male[build];
+      const label = pair ? build + ' · ' + pair : native ? 'default · ' + native : 'default';
+      for (const cast of ['female', 'male']) {
+        console.error(look, label, cast);
+        models.push(capture('casual', cast, pair, OUTFIT_LAWS_VERSION, look, label));
+        if (look !== 'modern-anime') models.push(capture('casual', cast, pair, 9, look, label));
+      }
+    }
+  }
+} else {
+  for (const style of cards) if (!Object.hasOwn(SEEDED_OUTFITS, style)) throw Error('Unknown card ' + style);
+  const compare = ['casual', 'biker', 'yoga'];
+  const pairs = style => builds?.split(',') ?? (compare.includes(style) ? ['shonen-high', 'maki/toji'] : ['shonen-high']);
+  for (const style of cards) for (const animeBody of pairs(style)) for (const cast of ['female','male']) {
+    for (const laws of [OUTFIT_LAWS_VERSION, 8]) {
+      if (laws === 8 && !compare.includes(style)) continue;
+      console.error(style, animeBody, cast, laws);
+      models.push(capture(style, cast, animeBody, laws));
+    }
   }
 }
 const html = readFileSync(new URL('./fitting-room.html', import.meta.url), 'utf8');
-writeFileSync(file, html.replace('/*MODELS*/', () => JSON.stringify({ poses: Object.keys(poses), walkFrames, models }).replaceAll('<', '\\u003c')));
+writeFileSync(file, html.replace('/*MODELS*/', () => JSON.stringify({ poses: Object.keys(poses), walkFrames, castMode, models }).replaceAll('<', '\\u003c')));

@@ -87,7 +87,7 @@ const YOKE_RAMP = 0.5;
 
 /** a hull piece's part name (body-garment's own: `<id>_skirt`, `_panel`, `_cape`, `_hood`) */
 const HULL_FIT = /_(skirt|panel|cape|hood)$/;
-const GARMENT_FIELDS = ['seatSeam', 'seatArc', 'trouserFold', 'joinSeat', 'bridgeChest', 'hangFrom', 'id', 'part', 'u', 'run', 'ease', 'flare', 'over', 'group', 'fit', 'toe', 'heel', 'rings', 'from', 'to', 'drape', 'thick', 'rigidity', 'material', 'proportional', 'dense', 'around', 'girth', 'head', 'open', 'waistband', 'collar', 'swell', 'lie', 'worn', 'point', 'depth', 'budget', 'shoulder', 'armhole', 'cinch', 'capeArm', 'hoodRound', 'hemCut', 'waistEase', 'insideGroup', 'arms', 'torn', 'hang'];
+const GARMENT_FIELDS = ['thighFlex', 'seatSeam', 'seatArc', 'trouserFold', 'joinSeat', 'bridgeChest', 'hangFrom', 'id', 'part', 'u', 'run', 'ease', 'flare', 'over', 'group', 'fit', 'toe', 'heel', 'rings', 'from', 'to', 'drape', 'thick', 'rigidity', 'material', 'proportional', 'dense', 'around', 'girth', 'head', 'open', 'waistband', 'collar', 'swell', 'lie', 'worn', 'point', 'depth', 'budget', 'shoulder', 'armhole', 'cinch', 'capeArm', 'hoodRound', 'hemCut', 'waistEase', 'insideGroup', 'arms', 'torn', 'hang'];
 /** a trunk piece's SHOULDER words (`shoulder`): its cloth over a sleeve's head, or ending at an armhole on the shoulder */
 export const SHOULDER_WORDS = Object.freeze(['sleeved', 'sleeveless']);
 /** the tiered body's shoulder forms (tiered-form.js tieredSockets: the ball, its cone to the neck's root, its web) */
@@ -141,6 +141,7 @@ export function validateGarments(G) {
     if (P.waistband !== undefined && !Number.isFinite(P.waistband)) errs.push(`${at}.waistband: the station parameter its waistband starts at (the band sits on what it is worn over, no ease)`);
     for (const [k, W] of Object.entries(HOOD_WORDS)) if (P[k] !== undefined && !(P.fit === 'hood' && W.includes(P[k]))) errs.push(`${at}.${k}: a hood's (fit 'hood'), ${W.map((w) => `'${w}'`).join(' | ')}`);
     if (P.seatSeam !== undefined && typeof P.seatSeam !== 'boolean') errs.push(`${at}.seatSeam: a boolean`);
+    if (P.thighFlex !== undefined && typeof P.thighFlex !== 'boolean') errs.push(`${at}.thighFlex: a boolean`);
     if (P.seatArc !== undefined && typeof P.seatArc !== 'boolean') errs.push(`${at}.seatArc: a boolean`);
     if (P.trouserFold !== undefined && typeof P.trouserFold !== 'boolean') errs.push(`${at}.trouserFold: a boolean`);
     if (P.joinSeat !== undefined && typeof P.joinSeat !== 'boolean') errs.push(`${at}.joinSeat: a boolean`);
@@ -415,7 +416,7 @@ export function garmentParts(parts, garments, dials = {}) {
         piece.bind = { bone: typeof part.bind === 'string' ? part.bind : part.bind.bone, blend: { ...blend, back: own(rings[0]), tip: own(rings[n - 1]) } };
       }
       parts[name] = stiff(piece); (worn[src] ??= []).push(name);
-      if (P.joinSeat && /^thigh[RL]$/.test(src)) joinSeat(parts.bottomSeat_pelvis, parts[name], src.endsWith('R') ? 1 : -1, parts.pelvis.caps.back[2]);
+      if (P.joinSeat && /^thigh[RL]$/.test(src)) joinSeat(parts.bottomSeat_pelvis, parts[name], src.endsWith('R') ? 1 : -1, parts.pelvis.caps.back[2], P.thighFlex);
       if (P.trouserFold) fitTrouserFold(parts, parts[name], P, src);
       if (P.seatArc && src === 'thighL') roundSeat(parts);
       if (P.seatSeam && src === 'thighL') sewSeat(parts);
@@ -1375,7 +1376,7 @@ function seatShirt(stations, rings, slots, normals) {
 // Split one 12-slot pelvic ring between the two 16-slot legs. Twelve edges
 // follow the outside half (two per seat edge), four return down the centre.
 // Both lips already ride the pelvis. Retain the fold weights below that lip.
-function joinSeat(seat, leg, side, capZ) {
+function joinSeat(seat, leg, side, capZ, thighFlex) {
   const lip = seat?.stations.find(s => s.id === 'st2_st3_g500');
   const hip = seat?.stations.find(s => s.id === 'st2');
   const [root, fold, thigh] = leg.stations;
@@ -1417,9 +1418,13 @@ function joinSeat(seat, leg, side, capZ) {
     fold.points[key] = f;
   }
   // The knee lift bows the front of the first free band in a crouch.
-  const bend = leg.stations.find(s => s.id === 'st1_st2_g500');
-  if (bend) for (const k of ['f2L', 'f1L', 'front', 'f1R', 'f2R']) {
-    bend.points[k][1] = r6(bend.points[k][1] + allowance);
+  for (const ring of leg.stations) {
+    const bend = ring.id === 'st1_st2_g500';
+    if (!bend && !(thighFlex && ring.id === 'st1')) continue;
+    const room = bend ? (thighFlex ? 2.25 : 1) : 1.15;
+    for (const k of ['f2L', 'f1L', 'front', 'f1R', 'f2R']) {
+      ring.points[k][1] = r6(ring.points[k][1] + allowance * room);
+    }
   }
   leg.caps.back = mean(leg.slots.map(k => root.points[k])).map(r6);
   leg.caps.back[2] = r6(lip.points.front[2] + (lip.points.front[2] - hip.points.front[2]) * .5);

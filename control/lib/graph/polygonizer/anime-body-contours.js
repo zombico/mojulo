@@ -1,6 +1,6 @@
 import { segmentShape } from './station-loft-plan.js';
 
-// Modern anime adult graybox. Work on the freshly built plan, before
+// Shared adult anime graybox. Work on the freshly built plan, before
 // dressing, in fractions of its own radii. Preserve the ring IDs, joint
 // centres, fold bindings and the shared waist seam.
 const pair = ([x,y], width, depth = width) => [x * width, y * depth];
