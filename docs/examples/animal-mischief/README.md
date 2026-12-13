@@ -31,3 +31,15 @@ Open the resulting file in a WebGL 2 browser. The file embeds its model, geometr
 | Pause or resume | Escape | Start |
 
 On the minimap, gold marks errands, red marks neighbours, green marks bins and cyan marks home. The white line points along the camera. Hedges block sight. Chatter draws nearby neighbours toward the sound for four seconds. If the attention bar fills, Grande returns home. The third sighting resets the errands. Complete all three, then interact at the den to finish.
+
+## Annex corner at dusk
+
+For a walkable visual study with the Grande mascot and the same GeoTown seed, run this from control.
+
+```sh
+node ../docs/examples/animal-mischief/build.mjs Annex.html --corner
+```
+
+Open the file in a desktop WebGL 2 browser. Keys 1, 2 and 3 reset Grande and the camera at the porch, lane and crossing. Press H to hide or restore the controls. Move with WASD or arrows, hold Shift to dash, drag to turn and scroll to zoom. From the porch, back up and turn right to go around the houses. Approach the wooden ramp from the lane to get onto the garage.
+
+The foreground uses hand-placed instanced geometry, generated textures and a static shadow map. GeoTown provides the outer streets. The study isolates lighting, scale and walking routes. The latch, residents, birds and streetcar are scenery. Omit `--corner` to build the original Bun Run mission.

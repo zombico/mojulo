@@ -23,13 +23,20 @@ async function town() {
   const scene = assembleGeotownScene({ cube:'valley-morning', seed:7, geotown:{ ...mischiefTown(), hills:{height:0} } });
   return { faces:scene.faces.map(f=>[f.corners,f.fill,f.group]) };
 }
-const [out,model,layout] = process.argv.slice(2);
+const args = process.argv.slice(2);
+const corner = args.includes('--corner');
+const [out,model,layout] = args.filter(arg => arg !== '--corner');
 if(!out) throw Error('Supply an output HTML path');
 const bytes = model ? readFileSync(model) : await hero();
 const { faces } = layout ? JSON.parse(readFileSync(layout)) : await town();
 // One street, in the local frame of the first two blocks.
 const street = faces.filter(([p])=>p.some(([x,y])=>x<150 && y>46 && y<160))
   .map(([p,c,g])=>[p.map(([x,y,z])=>[+(x-43).toFixed(3),+(y-105.5).toFixed(3),z]),c,g]);
+// Reserve a contiguous foreground lot for the handcrafted corner. GeoTown
+// fills the perimeter, leaving the view down the street open for the skyline.
+const backdrop = corner ? street.filter(([p]) =>
+  p.every(([x,y]) => x>36 || x< -28 || y>35 || y< -25) &&
+  !p.some(([x,y]) => y>26 && x> -18 && x<30)) : street;
 const uri = code => 'data:text/javascript;base64,'+Buffer.from(code).toString('base64');
 const vendor = path => read('../../../control/public/vendor/three/'+path);
 const imports = { core:uri(vendor('three.core.min.js')), three:uri(vendor('three.module.min.js').replaceAll('./three.core.min.js','core')),
@@ -37,6 +44,6 @@ const imports = { core:uri(vendor('three.core.min.js')), three:uri(vendor('three
   loader:uri(vendor('addons/loaders/GLTFLoader.js').replaceAll('../utils/BufferGeometryUtils.js','buffer').replaceAll('../utils/SkeletonUtils.js','skeleton')),
   block:uri(read(base+'gameworld/animal-mischief/block.js')) };
 const pack = data => gzipSync(data).toString('base64');
-writeFileSync(out,read('street.html').replace('/*modules*/',JSON.stringify({imports}))
-  .replace('/*model*/',pack(bytes)).replace('/*street*/',pack(JSON.stringify(street)))
+writeFileSync(out,read(corner ? 'corner.html' : 'street.html').replace('/*modules*/',JSON.stringify({imports}))
+  .replace('/*model*/',pack(bytes)).replace('/*street*/',pack(JSON.stringify(backdrop)))
   .replace('/*license*/',vendor('LICENSE')));
