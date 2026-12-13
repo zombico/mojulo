@@ -17,12 +17,13 @@ nav[hidden],#time[hidden]{display:none}
 @media(max-width:1360px){nav span{display:none}}
 @media(max-width:805px){nav:first-of-type{white-space:normal;text-align:center;width:95vw}}
 </style>
-<nav><button data-view="0">0 Rooftops</button> · <button data-view="7">7 Tree</button> · <button data-view="9">9 Ladder</button> · <button data-view="6">6　Drain</button> · <button data-view="5">5　Fences</button> · <button data-view="1">1　Porch</button> · <button data-view="2">2　Lane</button> · <button data-view="3">3　Crossing</button><span>WASD　Drag look　Space climb　J jump down　E use</span><button data-view="4">4　Grande</button> · <button id="hide">H　Hide</button></nav>
+<nav><button data-view="10">B Bin</button> · <button data-view="0">0 Rooftops</button> · <button data-view="7">7 Tree</button> · <button data-view="9">9 Ladder</button> · <button data-view="6">6　Drain</button> · <button data-view="5">5　Fences</button> · <button data-view="1">1　Porch</button> · <button data-view="2">2　Lane</button> · <button data-view="3">3　Crossing</button><span>WASD　Drag look　Space climb　J jump down　E use</span><button data-view="4">4　Grande</button> · <button id="hide">H　Hide</button></nav>
 <nav id="time"><output id="clock"></output><input id="seek" aria-label="Minutes from dusk" type="range" min="0" max="360" step=".1"><button id="pause"></button><button id="rate">1×</button></nav>
 <nav id="hint" hidden></nav>
 <nav id="acts" style="bottom:78px" hidden><button data-act="blink">Blink</button> · <button data-act="sniff">Sniff</button> · <button data-act="scratch">Scratch</button></nav>
 <script type="importmap">/*modules*/</script>
 <script type="module">
+import {porchBin,startDial,turn as turnDial,warmth,listen,rummage,makeBin} from 'bin';
 import {fenceSteps,fenceGrip,supports,canClimb,fencePose,footHeight,handOffset,anchorHeight,shaftPose,transfer,roofHeight,jumpPose,maxJump} from 'climb';
 import {garages,onRoof,highRoutes,highStep,supportPoint,rails,cap,railWidth,stride,footfall,nearRail,along,landing,yardAt,spots} from 'yards';
 import {end,routines,smooth,timeLabel,windowFade} from 'evening';
@@ -229,7 +230,8 @@ function bin(x,y){
  bulb(x,y-.404,.75,.09,.034,.106,0xffdf9d);
  bulb(x+.06,y-.41,.887,.067,.025,.034,cream).rotation.y=-.48;
 }
-bin(1.26,4.32);bin(16.5,19);bin(17.58,19);
+const vault=makeBin(T,scene);block(porchBin.x,porchBin.y,1.1,1.1);shadow(porchBin.x,porchBin.y,2.3,1.5);
+bin(16.5,19);bin(17.58,19);
 function bird(x,y,z){
  bulb(x,y,z+.19,.15,.218,.175,0x8683ae);bulb(x,y-.13,z+.36,.133,.135,.14,0x534675);
  bulb(x,y-.11,z+.265,.127,.13,.06,0x447e82);
@@ -481,7 +483,7 @@ for(const x of [1.9,2.53]){
   put(x+.37*Math.cos(a),5.33+rand()*1.02,.21+rand()*.63,.23,.25,1,pick([0x487248,0x566933,0x7a9339]),disk,leaves).rotation.set(rand()*3,rand()*3,a);
  }
 }
-for(const [x,y] of [[1.26,4.32],[16.5,19],[17.58,19]]){
+for(const [x,y] of [[16.5,19],[17.58,19]]){
  shadow(x,y,2.58,2.01);
  for(const k of [-1,1])put(x+k*.41,y-.39,.69,.032,.034,1.02,0x324637);
  put(x,y-.442,1.18,.96,.06,.042,0x152f2a);
@@ -950,6 +952,7 @@ const keys=new Set(),nav=document.querySelector('nav');
 const feet=new T.Mesh(disk,shade.clone());feet.material.color.set(0x24102c);feet.scale.set(2.14,1.58,1);scene.add(feet);
 let yardView,x,y,z,yaw,facing,dist,height,pitch,pose,camBlend;
 function view(index){
+ if(heist)leaveBin();
  travel=pace=balance=0;camBlend=null;riding=false;track=climb=branch=jump=null;until=alert=0;seen=false;
  const n=Number(index);yardView=n===5||n===0;
  [x,y,yaw,facing,dist,height,pitch]=[
@@ -962,8 +965,9 @@ function view(index){
   [26,5.2,.75,0,3.48,1.55,.18],
   [23,1.28,.82,0,3.48,1.55,.18],
   [24,8.82,.54,0,3.6,1.66,.2],
-  [18,6,0,-pi/2,3.65,2.95,.39]
- ][n===0?9:n-1];
+  [18,6,0,-pi/2,3.65,2.95,.39],
+  [1.51,3.31,.91,0,2.94,1.57,.21]
+ ][n===0?9:n===10?10:n-1];
  repose=n===2?"fours":n===1?"smirk":"idle";
  portrait=n===4;acts.hidden=!portrait||nav.hidden;rest=0;requested='';
  camera.fov=portrait?44:n===2?61:54;camera.updateProjectionMatrix();riding=n===0;z=riding?cap:0;pose=!riding;mixer.stopAllAction();current=null;
@@ -976,6 +980,8 @@ onkeydown=e=>{
  if(e.target===slider&&e.code.startsWith('Arrow'))return;
  keys.add(e.code);
  if(e.repeat)return;
+ if(heist&&['KeyE','Escape','Space','KeyJ'].includes(e.code)){e.preventDefault();binKey(e.code);return}
+ if(e.code==='KeyB'&&!portrait)view(10);
  if(['0','1','2','3','4','5','6','7','8','9'].includes(e.key))view(e.key);
  if(['Space','KeyE','KeyJ'].includes(e.code)){e.preventDefault();action(e.code)}
  if(e.code==='KeyN'){running=minute===end;setTime(running?0:end)}
@@ -1192,6 +1198,7 @@ function progressJump(dt){
  if(p.done){x=j.p.x;y=j.p.y;z=0;jump=null}
 }
 function action(key){
+ if(key==="KeyE"&&nearVault())return openBin();
  if(jump)return;
  if(key==='KeyJ'&&!riding)return jumpDown();
  if(track){
@@ -1259,7 +1266,7 @@ function feedback(dt){
  if(!alert)seen=false;
  if(riding&&notice.startsWith('Spotted'))until=0;
  const grip=target();
- const prompt=jump?'':track?({fork:'Maple fork',arbor:'Garden arbor',trellis:'Cedar trellis'})[track.kind]+'  ·  Walk across or J to jump down':
+ const prompt=nearVault()?(dinner?'Dinner packed  ·  Roast chicken':'E  ·  Crack the green bin'):jump?'':track?({fork:'Maple fork',arbor:'Garden arbor',trellis:'Cedar trellis'})[track.kind]+'  ·  Walk across or J to jump down':
   branch?'Maple  ·  Follow the fork to the roof or Space to climb down':
   riding&&(Math.abs(y-6)<.38||Math.abs(y-16)<.38)&&x>17.65?'Follow the pale beam across the lane  ·  WASD to walk':
   climb?.shaft?climb.s.label+'  ·  Space climb down  ·  J jump down':riding?'Quiet walk  ·  Direction + Space to lower or J to jump':
@@ -1296,7 +1303,109 @@ function crossHigh(a,b,step){
  }else track=r;
  return true;
 }
+let heist=null,dinner=false,audio;
+const mix=T.MathUtils.lerp;
+function chime(hz,len=.065,level=.07){
+ if(!audio)return;
+ const osc=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime;
+ osc.type=hz>400?'sine':'triangle';osc.frequency.setValueAtTime(hz,t);
+ osc.frequency.exponentialRampToValueAtTime(hz*.86,t+len);
+ g.gain.setValueAtTime(level,t);g.gain.exponentialRampToValueAtTime(.0001,t+len);
+ osc.connect(g).connect(audio.destination);osc.start(t);osc.stop(t+len);
+}
+function nearVault(){
+ return !climb&&!jump&&!riding&&!branch&&!track&&z<.05&&Math.abs(x-porchBin.x)<.88&&y<porchBin.y-.55&&y>porchBin.y-1.77;
+}
+function leaveBin(){
+ heist=null;vault.update();panda.rotation.set(0,0,facing);
+ feet.visible=true;camBlend=null;pose=false;
+}
+function openBin(){
+ if(dinner)return say('Already emptied  ·  Dinner packed');
+ if(window.AudioContext){
+  audio??=new AudioContext();audio.resume().catch(()=>{});
+ }
+ heist={...startDial(),x,y,facing,eye:camera.position.clone(),look:camera.getWorldDirection(new V()).multiplyScalar(dist).add(camera.position)};
+ pose=false;until=rest=0;requested='';chime(245);
+}
+function binKey(key){
+ const d=heist;
+ if(d.stage===2)return;
+ if(key==='Escape'){leaveBin();return}
+ if(key!=='KeyE')return;
+ if(listen(d))chime(d.stage===1?790:1030,.32,.13);
+ else chime(93,.23,.18);
+}
+function rob(dt){
+ const d=heist,{x:bx,y:by}=porchBin;
+ const dir=Number(keys.has('KeyD')||keys.has('ArrowRight'))-Number(keys.has('KeyA')||keys.has('ArrowLeft'));
+ const prev=d.time;
+ if(turnDial(d,dir,dt))chime(170+warmth(d)*520,.048,.044);
+ const t=d.time,p=rummage(t),heat=warmth(d);
+ for(const [cue,hz] of [[.24,163],[1.13,83],[1.69,143],[2.38,121],[3.47,395],[4.04,107],[4.46,659],[4.61,830],[4.76,988],[5,1318]])
+  if(prev<cue&&t>=cue)chime(hz,hz>500?.42:.16,.11);
+ const focus=smooth(0,.48,d.elapsed),listenPose=focus*(1-smooth(.01,.47,t)),reveal=smooth(3.39,4.18,t);
+ const approach=1-smooth(3.64,4.14,t);
+ x=mix(d.x,bx+.34*approach,focus);
+ y=mix(d.y,by-1.01-.14*(1-approach),focus);
+ facing=d.facing+turnAngle(d.facing,0)*focus+2.64*p.spin;
+ vault.update(d,p);
+ animate(t>4.25?'joy':'idle');mixer.update(dt);
+ for(const [b,v,q] of saved){v.copy(b.position);q.copy(b.quaternion)}
+ const wave=Math.sin(t*10)*p.wiggle;
+ const tilt=-pi*.94*p.dive-.08*listenPose;
+ const crouch=.055*listenPose;
+ panda.rotation.set(tilt,p.rock, facing,'ZYX');
+ const hips=new V(0,0,.49);
+ const offset=hips.clone().applyQuaternion(panda.quaternion);
+ panda.position.set(mix(x,bx+1.46*Math.sin(p.rock),p.dive)-offset.x,
+  mix(y,by-.055,p.dive)-offset.y,.49+p.rise-crouch-offset.z);
+ feet.position.set(x,y,.029);feet.visible=p.rise<.12;
+ feet.scale.set(1.6,1,1);
+ rotate(face,bones.head.position.clone(),-.1*listenPose+.15*p.prize,(-.21-.15*heat)*listenPose,
+  (.62+.12*heat)*listenPose+.2*reveal);
+ if(d.miss)for(const side of ['R','L'])bones['lid'+side].rotateX(-.87*Math.sin(pi*d.miss/.46));
+ for(const leg of legs){
+  const {front,side,upper,lower,tip,ends}=leg;
+  if(!front){
+   const flex=p.kick*side;
+   rotate([upper,lower,tip,...ends],upper.position.clone(),.51*p.dive+.81*flex,-side*.29*p.dive,0);
+   rotate([lower,tip,...ends],lower.position.clone(),-.42*p.dive+.48*flex,0,0);
+   continue;
+  }
+  const a=d.angle;
+  const hand=side<0?new V(-.34+.093*Math.sin(a),.33,1.06+.093*Math.cos(a)):new V(.105,.44,1.23);
+  gripLimb(leg,hand.divideScalar(size),listenPose);
+  if(reveal){
+   const pose=side>0?new V(.36,.29,1.04+.05*Math.sin(6*t)):new V(-.28,.27,.83);
+   if(side>0)pose.lerp(new V(.39,-.14,1.16),smooth(5.4,5.86,t));
+   gripLimb(leg,pose.divideScalar(size),reveal*(1-smooth(5.88,6.28,t)));
+  }
+ }
+ rotate(tail,bones.tail.position.clone(),1.04*p.dive+.21*wave,0,.46*p.dive+.6*wave+.19*reveal*Math.sin(10*t));
+ if(p.prize){
+  const pack=smooth(5.78,6.16,t);
+  vault.prize.position.copy(bones.handR.position).multiplyScalar(size).lerp(new V(.04,-.34,.83),pack).applyQuaternion(panda.quaternion).add(panda.position);
+  vault.prize.rotation.set(.13,-.48+pack*.92,0);
+  vault.prize.scale.setScalar(p.prize);
+ }
+ const wide=smooth(.04,.68,t),win=smooth(3.46,4.42,t),front=smooth(.69,1.56,t)-smooth(2.74,3.66,t);
+ const eye=new V(bx-1.3-1.18*wide+1.65*win+1.34*front,by-2.12+.27*wide-1.68*win-.64*front,1.52+.55*wide-.56*win+.23*front);
+ const look=new V(bx,by-.73+.63*wide-.65*win,1.075+.23*wide+.62*p.hop-.395*win);
+ const blend=focus*(1-smooth(5.87,6.3,t));
+ camera.position.copy(d.eye).lerp(eye,blend);camera.lookAt(d.look.clone().lerp(look,blend));
+ const watched=actorSight.some(r=>spots(r,x,y,0,opaque));
+ alert=Math.max(0,Math.min(1,alert+(watched?dt:-dt*1.5)));
+ if(alert>=1&&d.stage<2){leaveBin();say('Spotted!  ·  Come back when it’s quiet');return}
+ const cue=d.miss?'Clunk!':heat>=.92?'E  ·  Click!':heat>.46?'Getting warm…':d.stage===0?'Turn right →':'← Turn left';
+ hint.textContent=d.stage===2?(t>4.45?'Roast chicken!':''):
+  (watched?'In sight!  ·  ':'')+'A / D   ·   '+cue+'   ·   Esc to leave';
+ hint.hidden=nav.hidden||!hint.textContent;
+ if(p.done){dinner=true;leaveBin();say('Dinner packed  ·  Roast chicken')}
+}
 function move(dt){
+ if(heist){rob(dt);return}
+ panda.rotation.set(0,0,0);
  const wasClimbing=!!climb,previousFacing=facing;
  const [a,b]=direction(),run=keys.has('ShiftLeft')||keys.has('ShiftRight');
  const dx=Math.sin(yaw),dy=Math.cos(yaw),ox=x,oy=y;
@@ -1370,7 +1479,7 @@ function move(dt){
   T.MathUtils.lerp(camera.position.z-(len+1)*Math.tan(pitch),z+.68-Math.sin(pitch-.2),camBlend));
 }
 
-view(0);
+view(10);
 let last=performance.now(),seconds=0;
 function frame(now){
  const delta=Math.max(0,(now-last)/1000),dt=Math.min(.07,delta);last=now;

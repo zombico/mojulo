@@ -48,11 +48,21 @@ The neighbour sweeps until 8:30 PM and climbs the porch. The cook checks the bin
 
 Press 4 for Grande’s portrait. B blinks, F sniffs and C scratches. The gestures also play automatically when standing still. Movement interrupts them. On all fours Grande skips the scratch.
 
-The foreground uses hand-placed instanced geometry, generated textures and a static shadow map. GeoTown provides the outer streets. The study isolates lighting, scale and walking routes. The latch, birds and streetcar are scenery. The two residents follow scripted routines without pursuit. Omit `--corner` to build the original Bun Run mission.
+The foreground uses hand-placed instanced geometry, generated textures and a static shadow map. GeoTown provides the outer streets. The porch bin is interactive. The two bins at the pizzeria, birds and streetcar are scenery. The two residents follow scripted routines without pursuit. Omit `--corner` to build the original Bun Run mission.
+
+### The porch vault
+
+The corner opens beside the green bin. Press **B** to return here from a street view, or click **Bin** from the portrait. From the street, approach the front of the bin.
+
+1. Press **E** to listen. Hold **D** or **Right** until the clicks rise in pitch and the first lamp turns green. Release the key and press **E** to set the dial.
+2. Turn back with **A** or **Left**. Press **E** at the second green light. A miss gives a clunk and keeps the first setting. The dial slows as it approaches each click.
+3. Grande opens the lid, dives in, kicks his hind paws and comes out with a drumstick. He packs one dinner per page load. Reload the page to play again.
+
+The evening continues during the puzzle. **Esc** lets Grande step away before the lid opens. If the neighbour spots him while he works the dial, he loses the attempt. The reveal plays through once both lamps are lit. To practise without the neighbour, switch to 1 AM with **N**.
 
 ### Above the lane
 
-The corner opens in **0**, on the fence above the pumpkin patch. Leave the camera where it starts for these directions.
+Press **0** to start on the fence above the pumpkin patch. Leave the camera where it starts for these directions.
 
 1. Hold **D** across the pale arbor to the maple. Turn with **W** to follow the rising fork onto the first garage.
 2. On the roofs, move freely in any direction. Follow the paw prints across the seam to reach the rear maple. Press **Space** there to climb down, or turn back with **S**.
@@ -78,4 +88,4 @@ From view **5**, climb and follow the cap forward. Drop left into the pumpkin pa
 
 The neighbour and cook can spot Grande on the ground. Climbing a fence or breaking their line of sight lets attention fade. A sighting gives feedback without failing this exploration study.
 
-The fence endpoints in `yards.mjs` define the planks, collision and climbable routes together. A junction needs a common endpoint. Run `node --test climb.test.mjs yards.test.mjs evening.test.mjs` from this directory.
+The fence endpoints in `yards.mjs` define the planks, collision and climbable routes together. A junction needs a common endpoint. Run `node --test *.test.mjs` from this directory.
