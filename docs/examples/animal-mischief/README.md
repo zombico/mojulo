@@ -40,6 +40,6 @@ For a walkable visual study with the Grande mascot and the same GeoTown seed, ru
 node ../docs/examples/animal-mischief/build.mjs Annex.html --corner
 ```
 
-Open the file in a desktop WebGL 2 browser. Keys 1, 2 and 3 reset Grande and the camera at the porch, lane and crossing. Press H to hide or restore the controls. Move with WASD or arrows, hold Shift to dash, drag to turn and scroll to zoom. From the porch, back up and turn right to go around the houses. Approach the wooden ramp from the lane to get onto the garage.
+Open the file in a desktop WebGL 2 browser. Keys 1, 2 and 3 reset Grande and the camera at the porch, lane and crossing. Press H to hide or restore the controls. Press N to switch between dusk and 1 AM at the current camera position. Use `--night` in place of `--corner` to start at 1 AM. Move with WASD or arrows, hold Shift to dash, drag to turn and scroll to zoom. From the porch, back up and turn right to go around the houses. Approach the wooden ramp from the lane to get onto the garage.
 
 The foreground uses hand-placed instanced geometry, generated textures and a static shadow map. GeoTown provides the outer streets. The study isolates lighting, scale and walking routes. The latch, residents, birds and streetcar are scenery. Omit `--corner` to build the original Bun Run mission.

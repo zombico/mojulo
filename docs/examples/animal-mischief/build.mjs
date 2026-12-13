@@ -24,8 +24,9 @@ async function town() {
   return { faces:scene.faces.map(f=>[f.corners,f.fill,f.group]) };
 }
 const args = process.argv.slice(2);
-const corner = args.includes('--corner');
-const [out,model,layout] = args.filter(arg => arg !== '--corner');
+const night = args.includes('--night');
+const corner = night || args.includes('--corner');
+const [out,model,layout] = args.filter(arg => arg !== '--corner' && arg !== '--night');
 if(!out) throw Error('Supply an output HTML path');
 const bytes = model ? readFileSync(model) : await hero();
 const { faces } = layout ? JSON.parse(readFileSync(layout)) : await town();
@@ -45,5 +46,6 @@ const imports = { core:uri(vendor('three.core.min.js')), three:uri(vendor('three
   block:uri(read(base+'gameworld/animal-mischief/block.js')) };
 const pack = data => gzipSync(data).toString('base64');
 writeFileSync(out,read(corner ? 'corner.html' : 'street.html').replace('/*modules*/',JSON.stringify({imports}))
+  .replace('/*clock*/false',String(night))
   .replace('/*model*/',pack(bytes)).replace('/*street*/',pack(JSON.stringify(backdrop)))
   .replace('/*license*/',vendor('LICENSE')));

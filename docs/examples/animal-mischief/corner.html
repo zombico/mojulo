@@ -10,7 +10,7 @@ nav{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);white-space:n
 button{font:inherit;background:none;border:0;color:#ffd586;cursor:pointer}span{margin:0 10px}
 @media(max-width:750px){span{display:none}}
 </style>
-<nav><button data-view="1">1　Porch</button> · <button data-view="2">2　Lane</button> · <button data-view="3">3　Crossing</button><span>WASD move　 Drag look　 Shift dash</span><button id="hide">H　Hide</button></nav>
+<nav><button data-view="1">1　Porch</button> · <button data-view="2">2　Lane</button> · <button data-view="3">3　Crossing</button><span>WASD move　 Drag look　 Shift dash</span><button id="clock"></button> · <button id="hide">H　Hide</button></nav>
 <script type="importmap">/*modules*/</script>
 <script type="module">
 import * as T from 'three';
@@ -81,6 +81,7 @@ const paint=new T.MeshLambertMaterial(),lit=new T.MeshBasicMaterial(),walls=new 
 const leaves=new T.MeshLambertMaterial({map:leaf,alphaTest:.45,side:T.DoubleSide});
 const soft=(opacity,add=false)=>new T.MeshBasicMaterial({map:glow,transparent:true,opacity,depthWrite:false,blending:add?T.AdditiveBlending:T.NormalBlending});
 const shade=soft(.96),halo=soft(.38,true);
+const night={value:0},panes=[];
 const batches=new Map(),lights=[],blocks=[];
 const block=(x,y,w,d)=>blocks.push([x,y,w/2,d/2]);
 function put(x,y,z,w,d,h,c,geo=cube,mat=paint){
@@ -109,21 +110,23 @@ function finish(){
  for(const mat of [paint,walls,paving,leaves]){
   mat.onBeforeCompile=s=>{
    s.vertexShader='varying vec3 place;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nplace=(modelMatrix*instanceMatrix*vec4(position,1.)).xyz;');
+   s.uniforms.late=night;
    s.uniforms.pools={value:lights.map(a=>new T.Vector4(...a))};
-   s.fragmentShader='varying vec3 place; uniform vec4 pools['+lights.length+'];\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
+   s.fragmentShader='varying vec3 place; uniform float late; uniform vec4 pools['+lights.length+'];\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
     float warm=0.;
     for(int i=0;i<${lights.length};i++){
      vec3 diff=(place-pools[i].xyz)/pools[i].w;
      float f=max(0.,1.-dot(diff,diff));warm+=f*f;
     }
     outgoingLight*=vec3(.82,.77,1.03);
-    outgoingLight+=warm*(diffuseColor.rgb*vec3(2.5,1.03,.19)+vec3(.07,.022,.002));
+    outgoingLight+=warm*mix(1.,.77,late)*(diffuseColor.rgb*vec3(2.5,1.03,.19)+vec3(.07,.022,.002));
     #include <opaque_fragment>`);
   };
  }
  for(const {geo,mat,list} of batches.values()){
   const mesh=new T.InstancedMesh(geo,mat,list.length);
   list.forEach(([o,c],i)=>{o.updateMatrix();mesh.setMatrixAt(i,o.matrix);mesh.setColorAt(i,c)});
+  if(mat===lit)panes.push({mesh,list});
   mesh.castShadow=mat===paint||mat===walls;mesh.receiveShadow=mesh.castShadow||mat===paving;scene.add(mesh);
  }
 }
@@ -137,7 +140,8 @@ for(const [p,c,g] of town){
 }
 const geo=new T.BufferGeometry();
 geo.setAttribute('position',new T.Float32BufferAttribute(points,3));geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));
-scene.add(new T.Mesh(geo,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide})));
+const district=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide});
+scene.add(new T.Mesh(geo,district));
 put(0,0,-.15,160,160,.24,0x655675);
 for(let x=-15;x<35;x+=5)for(let y=-10;y<40;y+=5)put(x,y,-.065,5,5,.12,0x796984,cube,paving);
 for(let i=-3;i<15;i++)for(let j=0;j<3;j++)put(-2+j*2,i*2,-.06,1.987,1.986,.12,pick([0xbc9c9e,0xb699a0,0xc49f9b]),cube,paving);
@@ -326,7 +330,7 @@ for(const y of [12]){
 for(const y of [7,11,16,20]){
  put(14.12,y,3.23,.24,2.28,2.21,cream);
  put(14.26,y,3.23,.06,2.09,2.05,ink);
- for(const j of [-1,1])put(14.31,y+j*.49,3.23,.06,.9,1.9,0xffb757,cube,lit);
+ for(const j of [-1,1])put(14.31,y+j*.49,3.23,.06,.9,1.9,0xffb757,cube,lit).userData.room=y;
  put(14.4,y,3.44,.11,2.08,.084,wood);put(14.26,y,2.12,.58,2.57,.18,wood);
 }
 for(let i=0;i<14;i++)put(25,9.95,.108+i*.179,4.11,.17,.165,0x95705e);
@@ -409,10 +413,81 @@ for(let i=0;i<6;i++){
 }
 for(const x of [-9.4,-1.68,6.5,15.62,22.46])light(x,34.18,2.84,4.27);
 finish();
+// Paint the horizon separately. This stream never advances the neighbourhood seed.
+const midnight=texture(2048,(g,n)=>{
+ const a=g.createLinearGradient(0,0,0,n);
+ for(const [i,c] of [[0,'#030824'],[.32,'#0a1240'],[.4,'#15275b'],[.455,'#364784'],[.5,'#795781'],[1,'#15152b']])a.addColorStop(i,c);
+ g.fillStyle=a;g.fillRect(0,0,n,n);
+ for(let i=0;i<1850;i++){
+  const x=rand()*n,y=rand()*n*.454,r=.32+rand()*.69;
+  g.fillStyle='rgba(210,230,255,'+(.23+rand()*.61)+')';
+  g.beginPath();g.ellipse(x,y,r,r*.62,0,0,pi*2);g.fill();
+ }
+});
+// Retain the tram, lamps and latches. Most bedrooms and shop fronts go dark.
+function afterHours(o,c,i){
+ const {y}=o.position;
+ if(o.scale.z<.5 || Math.abs(y-29.36)<.28)return c;
+ const highRise=y>45;
+ const room=o.userData.room ?? i;
+ const roll=(Math.imul(room+31,2654435761)>>>0)/4294967296;
+ if(c.r>.48 && (roll < (highRise ? .30 : .21) || Math.abs(y-19.48)<.27))
+  return c.clone().multiplyScalar(highRise ? .7:.55);
+ return new T.Color(roll<.45?0x152143:0x233056);
+}
+for(const {list} of panes)list.forEach(([o,c],i)=>list[i].push(afterHours(o,c,i)));
+const porch=new T.PointLight(0xff9d54,0,5,2);
+porch.position.set(.91,4.84,2.65);scene.add(porch);
+const clock=document.querySelector('#clock');
+function setTime(late){
+ night.value=Number(late);
+ clock.textContent=late?'N　Dusk':'N　1 AM';
+ document.title='Grande Trash Panda • The Annex at '+(late?'1 AM':'dusk');
+ dome.material.map=late?midnight:sky;
+ scene.fog.color.set(late?0x36396a:0xd193b5);
+ scene.fog.density=late ? .016:.014;
+ sun.color.set(late?0x9abaff:0xffbb79);sun.intensity=late ? .88:1.64;
+ rim.color.set(late?0x89caff:0xff9752);rim.intensity=late?1.67:1.24;
+ hemi.color.set(late?0x849aff:0xffe1ff);hemi.groundColor.set(late?0x9569ae:0xb69bcf);
+ hemi.intensity=late ? .69:1.43;
+ porch.intensity=late?6:0;
+ district.color.set(late?0x536198:0xffffff);
+ halo.opacity=late ? .29:.38;
+ for(const {mesh,list} of panes){
+  list.forEach((entry,i)=>mesh.setColorAt(i,entry[late?2:1]));
+  mesh.instanceColor.needsUpdate=true;
+ }
+}
+clock.onclick=()=>setTime(!night.value);
+setTime(/*clock*/false);
 const glb=await new GLTFLoader().parseAsync(await unpack('/*model*/'),'');
 const panda=new T.Group();scene.add(panda);panda.add(glb.scene);
 glb.scene.rotation.x=pi/2;panda.scale.setScalar(1.39);
-glb.scene.traverse(m=>{m.frustumCulled=false;m.receiveShadow=true});
+// Grande exports with painted, unlit materials. Preserve them at dusk and
+// blend moonlight and warm spill over the animated mesh after dark.
+glb.scene.traverse(m=>{
+ m.frustumCulled=false;m.receiveShadow=true;
+ if(!m.isMesh || !m.material.isMeshBasicMaterial)return;
+ m.material.onBeforeCompile=s=>{
+  s.uniforms.late=night;
+  s.uniforms.pools={value:lights.map(a=>new T.Vector4(...a))};
+  s.vertexShader='varying vec3 world;\n'+s.vertexShader.replace('#include <project_vertex>',
+   '#include <project_vertex>\nworld=(modelMatrix*vec4(transformed,1.)).xyz;');
+  s.fragmentShader='varying vec3 world; uniform float late; uniform vec4 pools['+lights.length+'];\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
+   if(late>.5){
+    float spill=0.;
+    for(int i=0;i<${lights.length};i++){
+     vec3 diff=(world-pools[i].xyz)/(pools[i].w*1.32);
+     spill=max(spill,max(0.,1.-dot(diff,diff)));
+    }
+    vec3 n=normalize(cross(dFdx(world),dFdy(world)));
+    float edge=pow(1.-clamp(dot(n,normalize(cameraPosition-world)),0.,1.),3.);
+    outgoingLight*=mix(vec3(.32,.46,.84),vec3(1.24,.89,.68),spill);
+    outgoingLight+=edge*max(0.,n.z+.24)*mix(vec3(.075,.15,.34),vec3(.32,.14,.05),spill);
+   }
+   #include <opaque_fragment>`);
+ };
+});
 const mixer=new T.AnimationMixer(glb.scene),clips={};
 for(const clip of glb.animations)clips[clip.name.split(':').pop()]=mixer.clipAction(clip);
 let current;
@@ -439,7 +514,7 @@ view(1);
 document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>view(b.dataset.view));
 function hide(){nav.hidden=!nav.hidden}
 document.querySelector('#hide').onclick=hide;
-onkeydown=e=>{keys.add(e.code);if(!e.repeat&&['1','2','3'].includes(e.key))view(e.key);if(e.code==='KeyH'&&!e.repeat)hide()};
+onkeydown=e=>{keys.add(e.code);if(!e.repeat&&['1','2','3'].includes(e.key))view(e.key);if(e.code==='KeyN'&&!e.repeat)clock.click();if(e.code==='KeyH'&&!e.repeat)hide()};
 onkeyup=e=>keys.delete(e.code);onblur=()=>keys.clear();
 const canvas=renderer.domElement;
 canvas.onpointerdown=e=>canvas.setPointerCapture(e.pointerId);
