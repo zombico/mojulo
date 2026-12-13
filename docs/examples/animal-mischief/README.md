@@ -48,17 +48,21 @@ The neighbour sweeps until 8:30 PM and climbs the porch. The cook checks the bin
 
 Press 4 for Grande’s portrait. B blinks, F sniffs and C scratches. The gestures also play automatically when standing still. Movement interrupts them. On all fours Grande skips the scratch.
 
-The foreground uses hand-placed instanced geometry, generated textures and a static shadow map. GeoTown provides the outer streets. The porch bin is interactive. The two bins at the pizzeria, birds and streetcar are scenery. The two residents follow scripted routines without pursuit. Omit `--corner` to build the original Bun Run mission.
+The foreground uses hand-placed instanced geometry, generated textures and a static shadow map. GeoTown provides the outer streets. The porch and both pizzeria bins are interactive. Birds and the streetcar are scenery. The two residents follow scripted routines without pursuit. Omit `--corner` to build the original Bun Run mission.
 
-### The porch vault
+### The Midnight Menu
 
 The corner opens beside the green bin. Press **B** to return here from a street view, or click **Bin** from the portrait. From the street, approach the front of the bin.
 
 1. Press **E** to listen. Hold **D** or **Right** until the clicks rise in pitch and the first lamp turns green. Release the key and press **E** to set the dial.
 2. Turn back with **A** or **Left**. Press **E** at the second green light. A miss gives a clunk and keeps the first setting. The dial slows as it approaches each click.
-3. Grande opens the lid, dives in, kicks his hind paws and comes out with a drumstick. He packs one dinner per page load. Reload the page to play again.
+3. Grande opens the lid, dives in, kicks his hind paws and pulls out dinner. The first porch haul includes a roast chicken drumstick and a subway token. Press **P** to visit the two pizzeria bins in turn.
 
 The evening continues during the puzzle. **Esc** lets Grande step away before the lid opens. If the neighbour spots him while he works the dial, he loses the attempt. The reveal plays through once both lamps are lit. To practise without the neighbour, switch to 1 AM with **N**.
+
+Press **I** for the backpack. This pauses the scene. Choose **Eat** to check off a dish. Only food eaten from a bin counts toward **Garbage Gourmand**. The picnic table slice is separate. Bonus keepsakes stay in the backpack.
+
+Search all three bins to enable **Next night** in the backpack. The nine dishes and four keepsakes are available over three nights. Later nights repeat the dishes. Replay and the time slider leave the collection and searched bins alone. Progress saves locally in the same browser when storage is available. Moving the HTML file can start a fresh save.
 
 ### Above the lane
 

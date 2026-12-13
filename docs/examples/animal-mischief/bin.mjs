@@ -3,7 +3,6 @@ const ramp=(a,b,t)=>{
  const v=Math.min(1,Math.max(0,(t-a)/(b-a)));
  return v*v*(3-2*v);
 };
-export const porchBin={x:1.26,y:4.32};
 export function startDial(){
  return {angle:0,stage:0,time:0,miss:0,elapsed:0};
 }
@@ -42,9 +41,9 @@ export function rummage(t){
   done:t>=6.3};
 }
 
-export function makeBin(T,scene){
+export function makeBin(T,scene,site){
  const root=new T.Group(),lid=new T.Group(),dial=new T.Group(),prize=new T.Group();
- root.position.set(porchBin.x,porchBin.y,0);scene.add(root,prize);root.add(lid,dial);
+ root.position.set(site.x,site.y,0);scene.add(root,prize);root.add(lid,dial);
  const green=0x367c60,light=0x59a572,rubber=0x182733,brass=0xd79237,ivory=0xffe599;
  const box=new T.BoxGeometry(),ball=new T.SphereGeometry(1,16,10);
  const cylinder=new T.CylinderGeometry(1,1,1,40).rotateX(pi/2);
@@ -89,12 +88,13 @@ export function makeBin(T,scene){
  // Embossed apple on the bin.
  add(root,ball,ivory,0,-.502,.482,.092,.018,.104);
  add(root,ball,ivory,.049,-.504,.622,.062,.014,.026).rotation.y=-.5;
- const glow=new T.PointLight(0xffb236,0,2.35);root.add(glow);glow.position.z=1.49;
- add(prize,cylinder,0xffe7b7,0,0,.035,.039,.039,.356);
- for(const k of [-1,1])add(prize,ball,0xffe7b7,k*.043,0,-.145,.057,.062,.067);
- add(prize,ball,0xb54917,0,0,.29,.166,.15,.207);
- add(prize,ball,0xe6822b,0,0,.212,.121,.12,.132);
- for(let i=0;i<7;i++)add(prize,ball,0xffc76b,.15*Math.cos(i*2.4),.137*Math.sin(i*2.4),.29+.045*Math.sin(i),.018,.018,.013);
+ let item=null;
+ function setPrize(id){
+  if(item===id)return;
+  prize.clear();
+  item=id;
+  prize.add(trinket(T,id));
+ }
  prize.visible=false;
  function update(d,p){
   const rock=p?.rock||0;
@@ -102,9 +102,81 @@ export function makeBin(T,scene){
   lid.rotation.x=-2.03*(p?.lid||0);
   dial.rotation.y=d?.angle||0;
   lamps.forEach((m,i)=>m.material.color.set(!d?0x374538:i<d.stage?0x68ff88:d.miss?0xff4934:i===d.stage?warmth(d)>=.92?0xaaff52:0xffae31:0x374538));
-  glow.intensity=(p?.lid||0)*2.4;
+
   prize.visible=!!p?.prize;
  }
  update();
- return {root,prize,update};
+ return {root,prize,setPrize,update};
+}
+
+// Shared geometry for Grande's hand and the backpack thumbnails.
+let kit;
+export function trinket(T,id){
+ const group=new T.Group();
+ kit??={sphere:new T.SphereGeometry(1,20,12),box:new T.BoxGeometry(),
+  disk:new T.CylinderGeometry(1,1,1,32).rotateX(Math.PI/2),
+  wedge:new T.CylinderGeometry(1,1,1,3).rotateX(Math.PI),ring:new T.TorusGeometry(1,.31,10,32).rotateX(Math.PI/2),colors:new Map()};
+ const {sphere,box,disk,ring,colors}=kit;
+ const add=(shape,c,x,y,z,w,d,h)=>{
+  if(!colors.has(c))colors.set(c,new T.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:.28,roughness:.7}));
+  const m=new T.Mesh(shape,colors.get(c));
+  m.position.set(x,y,z);m.scale.set(w,d,h);group.add(m);return m;
+ };
+ const dot=(c,x,y,z,r)=>add(sphere,c,x,y,z,r,r,r);
+ const coin=(c,x,y,z,r,h)=>add(disk,c,x,y,z,r,r,h).rotation.x=Math.PI/2;
+ const gold=0xffb329,bun=0xe58227,red=0xce3021,cream=0xffe7b7,brown=0x72321e,leaf=0x559538;
+ if(id==='chicken'){
+  add(disk,cream,0,0,.035,.039,.039,.356);
+  for(const k of [-1,1])dot(cream,k*.043,0,-.145,.057);
+  add(sphere,0xb54917,0,0,.29,.166,.15,.207);
+  add(sphere,bun,0,0,.212,.121,.12,.132);
+  for(let i=0;i<7;i++)dot(0xffc76b,.15*Math.cos(i*2.4),.137*Math.sin(i*2.4),.29+.045*Math.sin(i),.018);
+ }else if(id==='pizza'){
+  add(kit.wedge,gold,0,0,.12,.33,.064,.39);
+  add(sphere,bun,0,0,.31,.312,.066,.061);
+  for(const [x,z] of [[-.12,.21],[.1,.19],[0,.013]])coin(red,x,-.045,z,.057,.02);
+ }else if(id==='donut'){
+  for(const [y,c] of [[0,bun],[-.055,0xb25b27]])add(ring,c,0,y,.16,.196,.24,.196);
+  for(let i=0;i<15;i++)add(box,[cream,gold,0xf57b91][i%3],.196*Math.cos(i*2.4),-.13,.16+.196*Math.sin(i*2.4),.05,.016,.015).rotation.y=i;
+ }else if(id==='apple'){
+  for(const k of [-1,1])add(sphere,red,k*.076,0,.13,.168,.193,.213);
+  add(box,brown,0,0,.35,.031,.033,.16).rotation.y=.19;
+  add(sphere,leaf,.1,0,.39,.107,.053,.041).rotation.y=-.25;
+ }else if(id==='hotdog'){
+  for(const k of [-1,1])add(sphere,bun,k*.078,0,.14,.09,.089,.29);
+  add(sphere,red,0,-.066,.14,.072,.082,.342);
+  for(let i=0;i<25;i++)dot(gold,.043*Math.sin(i*.61),-.143,-.063+i*.018,.018);
+ }else if(id==='cookie'){
+  coin(0xc76c30,0,0,.15,.243,.087);
+  for(let i=0;i<12;i++)dot(0x4a231c,.055*Math.sqrt(i)*Math.cos(i*2.4),-.04,.15+.055*Math.sqrt(i)*Math.sin(i*2.4),.034);
+ }else if(id==='corn'){
+  add(sphere,gold,0,0,.18,.113,.113,.28);
+  for(let j=0;j<9;j++)for(let i=0;i<6;i++){
+   const a=i*.55+.18,r=.093-.002*(j-4)**2;
+   dot(j%2?gold:0xffdd53,r*Math.cos(a),-r*Math.sin(a),j*.052-.03,.032);
+  }
+  for(const k of [-1,1])add(sphere,leaf,k*.094,-.02,-.008,.054,.069,.179).rotation.y=k*.43;
+ }else if(id==='burger'){
+  for(const [c,h,r] of [[bun,-.018,.094],[leaf,.04,.045],[brown,.114,.068],[gold,.177,.034],[red,.21,.043],[bun,.276,.132]])
+   add(sphere,c,0,0,h,.261,.218,r);
+  for(let i=-2;i<=2;i++)add(sphere,cream,i*.064,-.127,.379-.006*i*i,.019,.018,.01);
+ }else if(id==='pretzel'){
+  for(const k of [-1,1])add(ring,bun,k*.095,0,.14,.123,.16,.154).rotation.y=k*.52;
+  add(sphere,bun,0,-.025,.019,.199,.053,.05);
+  for(const k of [-1,1])add(box,bun,0,-.03,.14,.062,.059,.334).rotation.y=k*.73;
+ }else if(id==='token'){
+  coin(gold,0,0,.14,.24,.055);coin(0x9f5428,0,-.041,.14,.2,.034);
+  add(box,gold,0,-.067,.14,.055,.04,.26);add(box,gold,0,-.067,.25,.25,.04,.05);
+ }else if(id==='key'){
+  add(ring,gold,0,0,.33,.117,.117,.1);
+  add(box,gold,0,0,.04,.065,.067,.36);
+  for(const z of [-.1,-.013])add(box,gold,.057,0,z,.16,.07,.054);
+ }else if(id==='marble'){
+  dot(0x218798,0,0,.14,.23);add(sphere,0x98e8ac,0,-.211,.14,.055,.031,.17).rotation.y=.44;
+  dot(cream,-.082,-.183,.248,.047);
+ }else if(id==='button'){
+  coin(red,0,0,.14,.22,.068);add(ring,0xe75b31,0,-.027,.14,.19,.19,.102);
+  for(const x of [-.053,.053])for(const z of [.09,.19])coin(0x531f23,x,-.044,z,.029,.02);
+ }
+ return group;
 }

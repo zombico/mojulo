@@ -14,16 +14,53 @@ button{font:inherit;background:none;border:0;color:#ffd586;cursor:pointer}span{m
 nav[hidden],#time[hidden]{display:none}
 @media(max-width:920px){nav span{display:none}nav{font-size:12px;padding:6px}#time{gap:3px}}
 #hint{bottom:76px;color:#ffe5ac}nav:first-of-type{max-width:96vw;box-sizing:border-box}
-@media(max-width:1360px){nav span{display:none}}
-@media(max-width:805px){nav:first-of-type{white-space:normal;text-align:center;width:95vw}}
+@media(max-width:1490px){nav span{display:none}}
+@media(max-width:940px){nav:first-of-type{white-space:normal;text-align:center;width:95vw}}
+#bag{position:fixed;top:16px;right:16px;background:#281b2ded;color:#fff4cf;padding:11px 16px;border-radius:24px;font-weight:700}
+#bag b{color:#ffbd60;margin-left:9px}
+#book{width:min(738px,94vw);max-height:91vh;padding:0;color:#422834;background:#fff3d8;border:0;border-radius:24px;box-shadow:0 24px 80px #15081877;touch-action:pan-y;overscroll-behavior:contain}
+#book::backdrop{background:#20132b95;backdrop-filter:blur(5px)}
+#book *{box-sizing:border-box}
+#book header{padding:20px 24px;background:linear-gradient(115deg,#174a43,#276457);color:#fff6d9;border-bottom:4px solid #efb75e}
+#book h1{font:900 32px Georgia;margin:2px 0 5px;letter-spacing:-1px}
+#book small{font-size:11px;letter-spacing:1.7px;font-weight:800;color:#ffd48c;text-transform:uppercase}
+#book strong{font-size:13px}
+#book button{font-weight:750;color:#fff6da;background:#9c4026;padding:7px 13px;border-radius:18px}
+#book button:hover{background:#592f36}
+#book #shut{float:right;font-size:23px;background:#ffffff22;padding:1px 10px}
+#book main{padding:12px 22px 18px}
+#book .spread{display:grid;grid-template-columns:1.7fr 1fr;gap:22px}
+#book h2{font-size:15px;margin:4px 0 10px}
+#book h2 b{float:right;color:#975036}
+#book .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#book figure{background:#f5e6c8;border-radius:13px;position:relative;margin:0;text-align:center;font-size:12px;font-weight:700;padding:5px 2px 8px}
+#book figure.ready{background:#ffda92}
+#book figure.tasted{background:#d9e9ca}
+#book figure i{position:absolute;top:5px;right:6px;border-radius:50%;background:#226750;color:#fff;font-style:normal;padding:2px 5px}
+#book img{display:block;width:64px;height:60px;margin:auto;object-fit:contain;mix-blend-mode:multiply}
+#book .unknown img{filter:grayscale(1);opacity:.25}
+#book .row{display:flex;align-items:center;gap:8px;border-bottom:1px dashed #af79495c;padding:5px 0;font-size:12px}
+#book .row img{margin:0;width:47px;height:47px}
+#book .row div{flex:1}
+#book .row b{display:block;font-size:13px}
+#book .snacks{display:flex;gap:7px;flex-wrap:wrap;margin:0 0 15px}
+#book .snacks button{background:#226750;font-size:13px}
+#book footer{margin-top:15px;border-top:1px dashed #af794989;padding-top:10px;font-size:12px;line-height:1.7}
+#book footer button{float:right}
+#book #note{font-size:13px;margin-bottom:10px;color:#864627;font-weight:700}
+#book .stamp{color:#ffe089}
+@media(max-width:660px){#book .spread{grid-template-columns:1fr}#book main{padding:12px}#bag{top:63px}#book h1{font-size:26px}}
+@media(max-height:640px){#book header{padding:10px 16px}#book img{height:43px}#book h1{font-size:24px}}
 </style>
-<nav><button data-view="10">B Bin</button> · <button data-view="0">0 Rooftops</button> · <button data-view="7">7 Tree</button> · <button data-view="9">9 Ladder</button> · <button data-view="6">6　Drain</button> · <button data-view="5">5　Fences</button> · <button data-view="1">1　Porch</button> · <button data-view="2">2　Lane</button> · <button data-view="3">3　Crossing</button><span>WASD　Drag look　Space climb　J jump down　E use</span><button data-view="4">4　Grande</button> · <button id="hide">H　Hide</button></nav>
+<button id="bag" aria-haspopup="dialog">I　Backpack</button><dialog id="book" aria-label="Grande’s backpack"></dialog>
+<nav><button data-view="10">B Porch bin</button> · <button id="pie">P Pizza bins</button> · <button data-view="0">0 Rooftops</button> · <button data-view="7">7 Tree</button> · <button data-view="9">9 Ladder</button> · <button data-view="6">6　Drain</button> · <button data-view="5">5　Fences</button> · <button data-view="1">1　Porch</button> · <button data-view="2">2　Lane</button> · <button data-view="3">3　Crossing</button><span>WASD　Drag look　Space climb　J jump down　E use</span><button data-view="4">4　Grande</button> · <button id="hide">H　Hide</button></nav>
 <nav id="time"><output id="clock"></output><input id="seek" aria-label="Minutes from dusk" type="range" min="0" max="360" step=".1"><button id="pause"></button><button id="rate">1×</button></nav>
 <nav id="hint" hidden></nav>
 <nav id="acts" style="bottom:78px" hidden><button data-act="blink">Blink</button> · <button data-act="sniff">Sniff</button> · <button data-act="scratch">Scratch</button></nav>
 <script type="importmap">/*modules*/</script>
 <script type="module">
-import {porchBin,startDial,turn as turnDial,warmth,listen,rummage,makeBin} from 'bin';
+import {menu,souvenirs,bins,storageKey,backpack,reward,collect,eat,nextNight} from 'pack';
+import {trinket,startDial,turn as turnDial,warmth,listen,rummage,makeBin} from 'bin';
 import {fenceSteps,fenceGrip,supports,canClimb,fencePose,footHeight,handOffset,anchorHeight,shaftPose,transfer,roofHeight,jumpPose,maxJump} from 'climb';
 import {garages,onRoof,highRoutes,highStep,supportPoint,rails,cap,railWidth,stride,footfall,nearRail,along,landing,yardAt,spots} from 'yards';
 import {end,routines,smooth,timeLabel,windowFade} from 'evening';
@@ -218,20 +255,11 @@ function house(y,color){
  light(2.68,y-.98,3.13,4.65);
 }
 house(9,0xb44d38);house(18.6,0x994133);
-function bin(x,y){
- const green=0x508161;
- block(x,y,.88,.78);shadow(x,y,2.3,1.35);
- for(let i=0;i<10;i++)put(x,y,.16+i*.109,.75+i*.014,.68+i*.012,.115,green);
- for(const k of [-1,1])post(x+k*.396,y+.23,.17,.162,.14,ink).rotation.y=pi/2;
- put(x,y,1.255,.98,.9,.12,0x213737);put(x,y,1.33,.99,.92,.087,green);
- put(x,y,1.4,.86,.77,.07,0x526642);
- for(const [r,c,d] of [[.166,0x6b4220,.48],[.139,0xffb930,.505]])post(x,y-d,1.26,r,.062,c).rotation.x=pi/2;
- put(x,y-.568,1.26,.38,.068,.096,0xb86819);put(x,y-.604,1.277,.375,.039,.069,0xffc34a,cube,lit);
- bulb(x,y-.404,.75,.09,.034,.106,0xffdf9d);
- bulb(x+.06,y-.41,.887,.067,.025,.034,cream).rotation.y=-.48;
-}
-const vault=makeBin(T,scene);block(porchBin.x,porchBin.y,1.1,1.1);shadow(porchBin.x,porchBin.y,2.3,1.5);
-bin(16.5,19);bin(17.58,19);
+const vaults=bins.map(site=>{
+ block(site.x,site.y,1.1,1.1);shadow(site.x,site.y,2.3,1.5);
+ return makeBin(T,scene,site);
+});
+const binLight=new T.PointLight(0xffb236,0,2.35);scene.add(binLight);
 function bird(x,y,z){
  bulb(x,y,z+.19,.15,.218,.175,0x8683ae);bulb(x,y-.13,z+.36,.133,.135,.14,0x534675);
  bulb(x,y-.11,z+.265,.127,.13,.06,0x447e82);
@@ -482,13 +510,6 @@ for(const x of [1.9,2.53]){
   const a=rand()*6.28;
   put(x+.37*Math.cos(a),5.33+rand()*1.02,.21+rand()*.63,.23,.25,1,pick([0x487248,0x566933,0x7a9339]),disk,leaves).rotation.set(rand()*3,rand()*3,a);
  }
-}
-for(const [x,y] of [[16.5,19],[17.58,19]]){
- shadow(x,y,2.58,2.01);
- for(const k of [-1,1])put(x+k*.41,y-.39,.69,.032,.034,1.02,0x324637);
- put(x,y-.442,1.18,.96,.06,.042,0x152f2a);
- put(x,y-.43,1.375,.79,.079,.048,0x759465);
- for(const k of [-1,1])bulb(x+k*.138,y-.576,1.26,.048,.047,.05,0xffc342);
 }
 for(let i=0;i<6;i++){
  put(-8.41,29.18,.59+i*.072,.82,.08,.03,cream);
@@ -950,6 +971,75 @@ const acts=document.querySelector('#acts'),timePanel=document.querySelector('#ti
 for(const b of acts.children)b.onclick=()=>gesture(b.dataset.act);
 const keys=new Set(),nav=document.querySelector('nav');
 const feet=new T.Mesh(disk,shade.clone());feet.material.color.set(0x24102c);feet.scale.set(2.14,1.58,1);scene.add(feet);
+const bag=document.querySelector('#bag'),book=document.querySelector('#book');
+let pack=backpack(),stored=true;
+try{pack=backpack(localStorage.getItem(storageKey))}catch{stored=false}
+const count=()=>Object.values(pack.food).reduce((a,b)=>a+b,0);
+function badge(){bag.innerHTML='I　Backpack '+(pack.eaten.length===Object.keys(menu).length?'★ ':'')+'<b>'+count()+'</b>'}
+function persist(){
+ try{localStorage.setItem(storageKey,JSON.stringify(pack));stored=true}catch{stored=false}
+ badge();
+}
+badge();
+// Render each inventory illustration once from the model Grande holds.
+const prints=new Map();
+function printItem(id){
+ if(!prints.has(id)){
+  const studio=new T.Scene(),cam=new T.OrthographicCamera(-.41,.41,.41,-.41,.01,8);
+  studio.background=new T.Color(0xffffff);
+  cam.up.set(0,0,1);cam.position.set(.52,-2,.72);cam.lookAt(0,0,.14);
+  const key=new T.DirectionalLight(0xffebca,2.25);key.position.set(-2,-3,5);
+  const model=trinket(T,id);model.rotation.y=-.24;
+  studio.add(model,key,new T.HemisphereLight(0xfff2ee,0xf2b493,1.82));
+  const target=new T.WebGLRenderTarget(144,144,{samples:4});
+  target.texture.colorSpace=T.SRGBColorSpace;
+  const data=new Uint8Array(144*144*4);
+  renderer.setRenderTarget(target);renderer.render(studio,cam);
+  renderer.readRenderTargetPixels(target,0,0,144,144,data);
+  renderer.setRenderTarget(null);target.dispose();
+  const tile=document.createElement('canvas');tile.width=tile.height=144;
+  const ctx=tile.getContext('2d'),pixels=ctx.createImageData(144,144);
+  for(let i=0;i<144;i++)pixels.data.set(data.subarray(i*576,(i+1)*576),(143-i)*576);
+  ctx.putImageData(pixels,0,0);prints.set(id,tile.toDataURL());
+ }
+ return '<img alt="" src="'+prints.get(id)+'">';
+}
+function showPack(message=''){
+ const foods=Object.keys(menu),extras=Object.keys(souvenirs),full=pack.eaten.length===foods.length;
+ const snacks=foods.filter(id=>pack.food[id]).map(id=>'<button data-eat="'+id+'">Eat '+menu[id]+(pack.food[id]>1?' × '+pack.food[id]:'')+'</button>');
+ const cards=foods.map(id=>{
+  const tasted=pack.eaten.includes(id),have=pack.food[id];
+  return '<figure class="'+(tasted?'tasted':have?'ready':'unknown')+'">'+(tasted?'<i aria-label="Eaten">✓</i>':'')+printItem(id)+menu[id]+'</figure>';
+ });
+ const finds=extras.map(id=>{
+  const kept=pack.kept.includes(id),[name,detail]=souvenirs[id];
+  return '<div class="row '+(kept?'':'unknown')+'">'+printItem(id)+'<div><b>'+(kept?name:'Undiscovered')+'</b>'+(kept?detail:'')+'</div></div>';
+ });
+ const left=bins.filter((b,i)=>!pack.searched.includes(i));
+ book.innerHTML='<header><button id="shut" aria-label="Close backpack">×</button><small>Grande’s backpack　 /　 Night '+pack.night+'</small>'+
+  '<h1>The Midnight Menu</h1><strong class="stamp">'+(full?'★  Garbage Gourmand earned!':'Eat all nine bin finds to earn Garbage Gourmand.')+'</strong></header>'+
+  '<main><div id="note" role="status">'+(message||'On hand　·　'+count()+(count()===1?' snack':' snacks'))+'</div>'+
+  '<div class="snacks">'+(snacks.join('')||'No snacks packed. Look for a green bin.')+'</div>'+
+  '<div class="spread"><section><h2>Foods eaten <b>'+pack.eaten.length+' / '+foods.length+'</b></h2><div class="grid">'+cards.join('')+'</div></section>'+
+  '<section><h2>Keepsakes <b>'+pack.kept.length+' / '+extras.length+'</b></h2>'+finds.join('')+'</section></div>'+
+  '<footer>'+(left.length?'Still to search　·　'+left.map(b=>b.name).join('　/　'):'<button id="tomorrow">Next night →</button>All three bins searched.')+
+  '<br>'+(stored?'Progress saves in this browser.':'Storage unavailable. Progress lasts until you close this page.')+'</footer></main>';
+ if(!book.open){keys.clear();book.showModal()}
+}
+bag.onclick=()=>{if(!heist)showPack()};
+book.onclick=e=>{
+ const b=e.target.closest('button');
+ if(!b)return;
+ if(b.id==='shut')book.close();
+ else if(b.id==='tomorrow'&&nextNight(pack)){
+  persist();book.close();running=true;setTime(0);view(10);say('Night '+pack.night+'  ·  Fresh bins');
+ }else if(b.dataset.eat){
+  const id=b.dataset.eat,known=pack.eaten.includes(id);
+  if(!eat(pack,id))return;
+  persist();chime(known?460:860,.26);
+  showPack(menu[id]+(known?'  ·  Still delicious.':'  ·  New tasting!'));
+ }
+};
 let yardView,x,y,z,yaw,facing,dist,height,pitch,pose,camBlend;
 function view(index){
  if(heist)leaveBin();
@@ -966,17 +1056,25 @@ function view(index){
   [23,1.28,.82,0,3.48,1.55,.18],
   [24,8.82,.54,0,3.6,1.66,.2],
   [18,6,0,-pi/2,3.65,2.95,.39],
-  [1.51,3.31,.91,0,2.94,1.57,.21]
- ][n===0?9:n===10?10:n-1];
+  ...bins.map(b=>[b.x+.25,b.y-1.01,.91,0,2.94,1.57,.21])
+ ][n===0?9:n>=10?n:n-1];
  repose=n===2?"fours":n===1?"smirk":"idle";
  portrait=n===4;acts.hidden=!portrait||nav.hidden;rest=0;requested='';
  camera.fov=portrait?44:n===2?61:54;camera.updateProjectionMatrix();riding=n===0;z=riding?cap:0;pose=!riding;mixer.stopAllAction();current=null;
 }
 document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>view(b.dataset.view));
-function hide(){nav.hidden=timePanel.hidden=!nav.hidden;acts.hidden=nav.hidden||!portrait}
+function pizzaBins(){view(Math.abs(x-bins[1].x)<.9&&Math.abs(y-18)<1?12:11)}
+document.querySelector('#pie').onclick=pizzaBins;
+function hide(){bag.hidden=nav.hidden=timePanel.hidden=!nav.hidden;acts.hidden=nav.hidden||!portrait}
 document.querySelector('#hide').onclick=hide;
 const actions={KeyB:'blink',KeyF:'sniff',KeyC:'scratch'};
 onkeydown=e=>{
+ if(book.open){
+  if(e.code==='KeyI'&&!e.repeat)book.close();
+  return;
+ }
+ if(e.code==='KeyI'&&!e.repeat&&!heist){showPack();return}
+ if(e.code==='KeyP'&&!e.repeat){pizzaBins();return}
  if(e.target===slider&&e.code.startsWith('Arrow'))return;
  keys.add(e.code);
  if(e.repeat)return;
@@ -1198,7 +1296,7 @@ function progressJump(dt){
  if(p.done){x=j.p.x;y=j.p.y;z=0;jump=null}
 }
 function action(key){
- if(key==="KeyE"&&nearVault())return openBin();
+ if(key==='KeyE'&&nearVault()>=0)return openBin(nearVault());
  if(jump)return;
  if(key==='KeyJ'&&!riding)return jumpDown();
  if(track){
@@ -1266,7 +1364,8 @@ function feedback(dt){
  if(!alert)seen=false;
  if(riding&&notice.startsWith('Spotted'))until=0;
  const grip=target();
- const prompt=nearVault()?(dinner?'Dinner packed  ·  Roast chicken':'E  ·  Crack the green bin'):jump?'':track?({fork:'Maple fork',arbor:'Garden arbor',trellis:'Cedar trellis'})[track.kind]+'  ·  Walk across or J to jump down':
+ const site=nearVault();
+ const prompt=site>=0?(pack.searched.includes(site)?'Empty  ·  I to open backpack':'E  ·  Crack the green bin'):jump?'':track?({fork:'Maple fork',arbor:'Garden arbor',trellis:'Cedar trellis'})[track.kind]+'  ·  Walk across or J to jump down':
   branch?'Maple  ·  Follow the fork to the roof or Space to climb down':
   riding&&(Math.abs(y-6)<.38||Math.abs(y-16)<.38)&&x>17.65?'Follow the pale beam across the lane  ·  WASD to walk':
   climb?.shaft?climb.s.label+'  ·  Space climb down  ·  J jump down':riding?'Quiet walk  ·  Direction + Space to lower or J to jump':
@@ -1303,7 +1402,7 @@ function crossHigh(a,b,step){
  }else track=r;
  return true;
 }
-let heist=null,dinner=false,audio;
+let heist=null,audio;
 const mix=T.MathUtils.lerp;
 function chime(hz,len=.065,level=.07){
  if(!audio)return;
@@ -1314,18 +1413,22 @@ function chime(hz,len=.065,level=.07){
  osc.connect(g).connect(audio.destination);osc.start(t);osc.stop(t+len);
 }
 function nearVault(){
- return !climb&&!jump&&!riding&&!branch&&!track&&z<.05&&Math.abs(x-porchBin.x)<.88&&y<porchBin.y-.55&&y>porchBin.y-1.77;
+ if(climb||jump||riding||branch||track||z>=.05)return -1;
+ return bins.findIndex(b=>Math.abs(x-b.x)<.88&&y<b.y-.55&&y>b.y-1.77);
 }
 function leaveBin(){
- heist=null;vault.update();panda.rotation.set(0,0,facing);
+ heist.vault.update();heist=null;binLight.intensity=0;bag.hidden=nav.hidden;panda.rotation.set(0,0,facing);
  feet.visible=true;camBlend=null;pose=false;
 }
-function openBin(){
- if(dinner)return say('Already emptied  ·  Dinner packed');
+function openBin(index){
+ if(pack.searched.includes(index))return showPack();
+ const loot=reward(pack,index),vault=vaults[index];
+ vault.setPrize(loot.food);
+ bag.hidden=true;
  if(window.AudioContext){
   audio??=new AudioContext();audio.resume().catch(()=>{});
  }
- heist={...startDial(),x,y,facing,eye:camera.position.clone(),look:camera.getWorldDirection(new V()).multiplyScalar(dist).add(camera.position)};
+ heist={...startDial(),index,loot,vault,x,y,facing,eye:camera.position.clone(),look:camera.getWorldDirection(new V()).multiplyScalar(dist).add(camera.position)};
  pose=false;until=rest=0;requested='';chime(245);
 }
 function binKey(key){
@@ -1337,7 +1440,7 @@ function binKey(key){
  else chime(93,.23,.18);
 }
 function rob(dt){
- const d=heist,{x:bx,y:by}=porchBin;
+ const d=heist,{index,vault,loot}=d,{x:bx,y:by}=bins[index];
  const dir=Number(keys.has('KeyD')||keys.has('ArrowRight'))-Number(keys.has('KeyA')||keys.has('ArrowLeft'));
  const prev=d.time;
  if(turnDial(d,dir,dt))chime(170+warmth(d)*520,.048,.044);
@@ -1349,7 +1452,7 @@ function rob(dt){
  x=mix(d.x,bx+.34*approach,focus);
  y=mix(d.y,by-1.01-.14*(1-approach),focus);
  facing=d.facing+turnAngle(d.facing,0)*focus+2.64*p.spin;
- vault.update(d,p);
+ vault.update(d,p);binLight.position.set(bx,by,1.49);binLight.intensity=p.lid*2.4;
  animate(t>4.25?'joy':'idle');mixer.update(dt);
  for(const [b,v,q] of saved){v.copy(b.position);q.copy(b.quaternion)}
  const wave=Math.sin(t*10)*p.wiggle;
@@ -1384,13 +1487,14 @@ function rob(dt){
  }
  rotate(tail,bones.tail.position.clone(),1.04*p.dive+.21*wave,0,.46*p.dive+.6*wave+.19*reveal*Math.sin(10*t));
  if(p.prize){
-  const pack=smooth(5.78,6.16,t);
-  vault.prize.position.copy(bones.handR.position).multiplyScalar(size).lerp(new V(.04,-.34,.83),pack).applyQuaternion(panda.quaternion).add(panda.position);
-  vault.prize.rotation.set(.13,-.48+pack*.92,0);
+  const stow=smooth(5.78,6.16,t);
+  vault.prize.position.copy(bones.handR.position).multiplyScalar(size).lerp(new V(.04,-.34,.83),stow).applyQuaternion(panda.quaternion).add(panda.position);
+  vault.prize.rotation.set(.13,-.48+stow*.92,0);
   vault.prize.scale.setScalar(p.prize);
  }
  const wide=smooth(.04,.68,t),win=smooth(3.46,4.42,t),front=smooth(.69,1.56,t)-smooth(2.74,3.66,t);
  const eye=new V(bx-1.3-1.18*wide+1.65*win+1.34*front,by-2.12+.27*wide-1.68*win-.64*front,1.52+.55*wide-.56*win+.23*front);
+ if(index)eye.z+=win*1.28;
  const look=new V(bx,by-.73+.63*wide-.65*win,1.075+.23*wide+.62*p.hop-.395*win);
  const blend=focus*(1-smooth(5.87,6.3,t));
  camera.position.copy(d.eye).lerp(eye,blend);camera.lookAt(d.look.clone().lerp(look,blend));
@@ -1398,10 +1502,14 @@ function rob(dt){
  alert=Math.max(0,Math.min(1,alert+(watched?dt:-dt*1.5)));
  if(alert>=1&&d.stage<2){leaveBin();say('Spotted!  ·  Come back when it’s quiet');return}
  const cue=d.miss?'Clunk!':heat>=.92?'E  ·  Click!':heat>.46?'Getting warm…':d.stage===0?'Turn right →':'← Turn left';
- hint.textContent=d.stage===2?(t>4.45?'Roast chicken!':''):
+ hint.textContent=d.stage===2?(t>4.45?menu[loot.food]+'!':''):
   (watched?'In sight!  ·  ':'')+'A / D   ·   '+cue+'   ·   Esc to leave';
  hint.hidden=nav.hidden||!hint.textContent;
- if(p.done){dinner=true;leaveBin();say('Dinner packed  ·  Roast chicken')}
+ if(p.done){
+  collect(pack,index);persist();leaveBin();
+  say(menu[loot.food]+(loot.extra?' + '+souvenirs[loot.extra][0]:'')+'  ·  I to unpack');
+  until=seconds+4;
+ }
 }
 function move(dt){
  if(heist){rob(dt);return}
@@ -1483,6 +1591,7 @@ view(10);
 let last=performance.now(),seconds=0;
 function frame(now){
  const delta=Math.max(0,(now-last)/1000),dt=Math.min(.07,delta);last=now;
+ if(book.open){requestAnimationFrame(frame);return}
  seconds+=dt;
  if(running)setTime(minute+delta*speed);
  updateResidents(minute,seconds);
