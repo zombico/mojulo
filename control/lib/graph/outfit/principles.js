@@ -64,7 +64,8 @@
 // a knee coat over a waistcoat belled from the waist. Everything else is version 3's.
 // Version 5 gives new modern anime shirts a continuous cloth front over their painted lining.
 // Version 6 joins close modern anime trouser legs to their seat at a shared pelvic ring.
-export const OUTFIT_LAWS_VERSION = 6;
+// Version 7 supports the gusset, knee fold and boot opening on those trousers.
+export const OUTFIT_LAWS_VERSION = 7;
 
 export const OUTFIT_DIALS = Object.freeze({
   stylize: 'realism 0 → stylized 1: one proportion curve for the whole outfit (law 8)',

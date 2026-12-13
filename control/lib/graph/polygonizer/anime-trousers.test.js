@@ -13,10 +13,13 @@ describe('modern anime trousers', () => {
   it('preserves old, non-opted-in and relaxed cuts', () => {
     const pieces = (fit, laws, shirtSurface) => expandOutfit(outfit(fit, laws), { have, drawn: 'anime', shirtSurface }).garments.filter(p => p.id.startsWith('bottom'));
     for (const fit of ['skin', 'fitted']) {
+      expect(pieces(fit, 7, false)).toEqual(pieces(fit, 6, false));
+      expect(pieces(fit, 6, true).some(p => p.trouserFold)).toBe(false);
+      expect(pieces(fit, 7, true).filter(p => p.trouserFold).map(p => p.id)).toEqual(['bottomLeg', 'bottomShin']);
       expect(pieces(fit, 6, false)).toEqual(pieces(fit, 5, true));
       expect(pieces(fit, 6, true).find(p => p.id === 'bottomLeg').joinSeat).toBe(true);
     }
-    for (const fit of ['loose', 'eased']) expect(pieces(fit, 6, true)).toEqual(pieces(fit, 5, true));
+    for (const fit of ['loose', 'eased']) expect(pieces(fit, 7, true)).toEqual(pieces(fit, 5, true));
   });
 
   for (const [cast, fit] of [['female', 'fitted'], ['male', 'skin']]) {
@@ -41,3 +44,57 @@ describe('modern anime trousers', () => {
     }, 120000);
   }
 });
+
+// Sample front and back at 2 mm intervals. Test actual surfaces, including
+// same-colour painted lining. The ankle and waistband are outside the probe.
+function exposedLowerBody(mesh, side) {
+  const width = 320, depth = new Float64Array(width * 550).fill(-Infinity);
+  const visible = new Uint8Array(depth.length);
+  const vertices = mesh.vertices.map(([x,y,z]) => [x * 500 + width / 2, z * 500, side * y]);
+  for (const face of mesh.faces) {
+    const [a,b,c] = face.map(i => vertices[i]);
+    const low = Math.max(55, Math.ceil(Math.min(a[1],b[1],c[1])));
+    const high = Math.min(549, Math.max(a[1],b[1],c[1]));
+    if (low > high) continue;
+    const left = Math.max(0, Math.ceil(Math.min(a[0],b[0],c[0])));
+    const right = Math.min(width - 1, Math.max(a[0],b[0],c[0]));
+    const bx = b[0]-a[0], by = b[1]-a[1], cx = c[0]-a[0], cy = c[1]-a[1];
+    const det = bx*cy - by*cx;
+    if (Math.abs(det) < 1e-9) continue;
+    const body = /^(pelvis|thigh[RL]|shank[RL])$/.test(mesh.provenance[face[0]].part);
+    for (let y = low; y <= high; y++) for (let x = left; x <= right; x++) {
+      const u = ((x-a[0])*cy - (y-a[1])*cx) / det;
+      const v = ((y-a[1])*bx - (x-a[0])*by) / det;
+      if (u < 0 || v < 0 || u+v > 1) continue;
+      const d = a[2] + u*(b[2]-a[2]) + v*(c[2]-a[2]), index = y*width+x;
+      if (d > depth[index]) { depth[index] = d; visible[index] = Number(body); }
+    }
+  }
+  return visible.reduce((sum,n) => sum+n, 0);
+}
+
+for (const cast of ['female','male']) {
+  it('covers the seat and knees in the casual crouch, ' + cast, () => {
+    const hero = heroRecord({ cast, head: 'anime', animeStyle: 'modern-anime', animeBody: 'shonen-high',
+      hair: 'none', outfit: { type: 'outfit', style: 'casual', laws: 7 } });
+    const { recipe } = expandLayeredManifest({ kind: 'layered', hero });
+    const mesh = compileLayered(recipe);
+    expect(Object.entries(auditLayered(mesh)).filter(([,a]) => !a.pass).map(([k]) => k)).toEqual([]);
+    for (const side of ['R','L']) {
+      const shaft = recipe.parts['bootShaft_shank' + side];
+      expect(shaft.stations[1].u).toBeCloseTo(.94);
+      expect(shaft.bind.blend[shaft.stations[0].id]).toEqual(shaft.bind.blend[shaft.stations[1].id]);
+    }
+    const posed = poseLayered(mesh, recipe, { stance: 1.55, crouch: .65, hinge: 16 }).mesh;
+    for (const m of [mesh, posed]) for (const side of [-1,1]) expect(exposedLowerBody(m, side)).toBe(0);
+  }, 120000);
+}
+
+it('keeps a close knit and its painted lining covered on a crouching Toji', () => {
+  const hero = heroRecord({ cast: 'male', head: 'anime', animeStyle: 'modern-anime', animeBody: 'toji',
+    hair: 'none', outfit: { type: 'outfit', style: 'yoga', laws: 7 } });
+  const { recipe } = expandLayeredManifest({ kind: 'layered', hero });
+  const mesh = compileLayered(recipe);
+  const posed = poseLayered(mesh, recipe, { stance: 1.55, crouch: .65, hinge: 16 }).mesh;
+  for (const side of [-1,1]) expect(exposedLowerBody(posed, side)).toBe(0);
+}, 120000);

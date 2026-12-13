@@ -31,11 +31,11 @@ td:first-child,th:first-child{text-align:left}
 <select id="compare" aria-label="Compare"><option value="">Both casts</option><option value="female">Female · before / after</option><option value="male">Male · before / after</option></select>
 <select id="pose" aria-label="Pose"></select>
 <select id="mode" aria-label="Material"><option>Fabric</option><option>Clay</option><option>Silhouette</option><option>Breakthrough</option></select>
-<select id="zoom" aria-label="Framing"><option>Full figure</option><option>Hip seam</option><option>Shirt</option></select>
+<select id="zoom" aria-label="Framing"><option>Full figure</option><option>Hip seam</option><option>Shirt</option><option>Knee</option><option>Boot opening</option></select>
 </nav>
 <main><section></section><section></section></main>
 <footer><button data-angle="0">Front</button><button data-angle="90">Side</button><button data-angle="180">Back</button><input aria-label="Rotation" id="angle" type="range" min="-180" max="180" value="0"><span id="degrees"></span></footer>
-<p>Drag to turn both figures. Click the hip or shirt to sample the gap along the viewing ray. Negative means the body is in front. Avoid occluding arms, belts and open edges. Red in Breakthrough marks visible body surfaces beneath garment zones, including painted lining. Check openings and short hems visually. These are candidates, not a collision count.</p>
+<p>Drag to turn both figures. Click a covered area to sample the gap along the viewing ray. Negative means the body is in front. Avoid occluding arms, belts and open edges. Red in Breakthrough marks visible body surfaces beneath garment zones, including painted lining. Check openings and short hems visually. These are candidates, not a collision count.</p>
 <p>Measurements use rest rings in cm. Yoke compares the top of the thigh to its half of the seat. Equivalent gap = girth gain ÷ 2π in mm, an average for a circular cut. Fabric uses card colours and field prints. Headgear is off. No export fabric maps. Previous fit available on casual, biker and yoga.</p>
 <script>
 const {models,poses}=/*MODELS*/;
@@ -92,7 +92,7 @@ function scene(section){
    gl.enableVertexAttribArray(k);
    gl.vertexAttribPointer(k,k?4:3,gl.FLOAT,false,28,k*12);
  }
- let model,bytes,hip,lo,hi,data,center,scale;
+ let model,bytes,hip,knee,boot,lo,hi,data,center,scale;
  function rePose(){
    if(!model)return;
    const {n,count}=model;
@@ -107,15 +107,20 @@ function scene(section){
      for(let j=0;j<4;j++)data[i*7+3+j]=colors[c+j]/255;
      lo=Math.min(lo,data[i*7+2]);hi=Math.max(hi,data[i*7+2]);
    }
-   // Follow the waistband in a squat, independent of raised hands.
+   // Follow each landmark in a squat using the same rest vertices on every pose.
    const rest=new Int16Array(bytes,0,3*n);
-   let dz=0,samples=0;
-   for(let i=0;i<rest.length;i+=3){
-     if(Math.abs(rest[i+2]/10000-model.hip)<.02&&Math.abs(rest[i])<1400&&Math.abs(rest[i+1])<1400){
-       dz+=xyz[i+2]-rest[i+2];samples++;
+   function follow(height){
+     let dz=0,samples=0;
+     for(let i=0;i<rest.length;i+=3){
+       if(Math.abs(rest[i+2]/10000-height)<.02&&Math.abs(rest[i])<1700&&Math.abs(rest[i+1])<1500){
+         dz+=xyz[i+2]-rest[i+2];samples++;
+       }
      }
+     return height+dz/(10000*Math.max(1,samples));
    }
-   hip=model.hip+dz/(10000*Math.max(1,samples));
+   hip=follow(model.hip);
+   knee=follow(model.knee);
+   boot=follow(model.boot);
    gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);
  }
  let ticket=0;
@@ -135,8 +140,8 @@ function scene(section){
    if(!model)return;
    const z=$('zoom').selectedIndex;
    section.querySelector('output').textContent='';
-   center=[(hi+lo)/2,hip,hip+.32][z];
-   scale=[1.89/(hi-lo),3.55,2.58][z];
+   center=[(hi+lo)/2,hip,hip+.32,knee,boot][z];
+   scale=[1.89/(hi-lo),3.55,2.58,3.4,3.4][z];
    gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
    for(const [k,v] of Object.entries({center,scale,a:+$('angle').value*Math.PI/180}))gl.uniform1f(gl.getUniformLocation(program,k),v);
    gl.uniform1i(gl.getUniformLocation(program,'mode'),$('mode').selectedIndex);

@@ -87,7 +87,7 @@ const YOKE_RAMP = 0.5;
 
 /** a hull piece's part name (body-garment's own: `<id>_skirt`, `_panel`, `_cape`, `_hood`) */
 const HULL_FIT = /_(skirt|panel|cape|hood)$/;
-const GARMENT_FIELDS = ['joinSeat', 'bridgeChest', 'hangFrom', 'id', 'part', 'u', 'run', 'ease', 'flare', 'over', 'group', 'fit', 'toe', 'heel', 'rings', 'from', 'to', 'drape', 'thick', 'rigidity', 'material', 'proportional', 'dense', 'around', 'girth', 'head', 'open', 'waistband', 'collar', 'swell', 'lie', 'worn', 'point', 'depth', 'budget', 'shoulder', 'armhole', 'cinch', 'capeArm', 'hoodRound', 'hemCut', 'waistEase', 'insideGroup', 'arms', 'torn', 'hang'];
+const GARMENT_FIELDS = ['trouserFold', 'joinSeat', 'bridgeChest', 'hangFrom', 'id', 'part', 'u', 'run', 'ease', 'flare', 'over', 'group', 'fit', 'toe', 'heel', 'rings', 'from', 'to', 'drape', 'thick', 'rigidity', 'material', 'proportional', 'dense', 'around', 'girth', 'head', 'open', 'waistband', 'collar', 'swell', 'lie', 'worn', 'point', 'depth', 'budget', 'shoulder', 'armhole', 'cinch', 'capeArm', 'hoodRound', 'hemCut', 'waistEase', 'insideGroup', 'arms', 'torn', 'hang'];
 /** a trunk piece's SHOULDER words (`shoulder`): its cloth over a sleeve's head, or ending at an armhole on the shoulder */
 export const SHOULDER_WORDS = Object.freeze(['sleeved', 'sleeveless']);
 /** the tiered body's shoulder forms (tiered-form.js tieredSockets: the ball, its cone to the neck's root, its web) */
@@ -140,6 +140,7 @@ export function validateGarments(G) {
     if (P.proportional !== undefined && !(Number.isFinite(P.proportional) && P.proportional > 0)) errs.push(`${at}.proportional: the radius (m) at which the ease is as given; each ring's ease scales with its own radius, so the body's taper survives (> 0)`);
     if (P.waistband !== undefined && !Number.isFinite(P.waistband)) errs.push(`${at}.waistband: the station parameter its waistband starts at (the band sits on what it is worn over, no ease)`);
     for (const [k, W] of Object.entries(HOOD_WORDS)) if (P[k] !== undefined && !(P.fit === 'hood' && W.includes(P[k]))) errs.push(`${at}.${k}: a hood's (fit 'hood'), ${W.map((w) => `'${w}'`).join(' | ')}`);
+    if (P.trouserFold !== undefined && typeof P.trouserFold !== 'boolean') errs.push(`${at}.trouserFold: a boolean`);
     if (P.joinSeat !== undefined && typeof P.joinSeat !== 'boolean') errs.push(`${at}.joinSeat: a boolean`);
     if (P.bridgeChest !== undefined && typeof P.bridgeChest !== 'boolean') errs.push(`${at}.bridgeChest: a boolean`);
     if (P.lie !== undefined && !Number.isFinite(P.lie)) errs.push(`${at}.lie: the station parameter from which the cloth lies smooth (its dents between rings bridged)`);
@@ -413,6 +414,7 @@ export function garmentParts(parts, garments, dials = {}) {
       }
       parts[name] = stiff(piece); (worn[src] ??= []).push(name);
       if (P.joinSeat && /^thigh[RL]$/.test(src)) joinSeat(parts.bottomSeat_pelvis, parts[name], src.endsWith('R') ? 1 : -1, parts.pelvis.caps.back[2]);
+      if (P.trouserFold) fitTrouserFold(parts, parts[name], P, src);
       for (const d of Object.values(dials)) if (Array.isArray(d.parts) && d.parts.includes(src)) d.parts = [...d.parts, name];
     }
   });
@@ -1417,4 +1419,56 @@ function joinSeat(seat, leg, side, capZ) {
   }
   leg.caps.back = mean(leg.slots.map(k => root.points[k])).map(r6);
   leg.caps.back[2] = r6(lip.points.front[2] + (lip.points.front[2] - hip.points.front[2]) * .5);
+}
+
+// The garment's interpolated bands run straight between body stations. Give
+// the folds room for the curved skin and the hinge, independent of cut ease.
+function fitTrouserFold(parts, piece, { id, ease, proportional }, src) {
+  // Fade the additional support out as the authored ease takes over.
+  const close = proportional ? Math.max(0, Math.min(1, (.05 - ease / proportional) / .017)) : 0;
+  const rings = piece.stations;
+  const expand = (ring, gain, drop = 0) => {
+    const centre = mean(Object.values(ring.points));
+    for (const p of Object.values(ring.points)) {
+      for (const i of [0, 1]) p[i] = r6(p[i] + (p[i] - centre[i]) * gain);
+      p[2] = r6(p[2] - drop);
+    }
+  };
+  if (id === 'bottomLeg' && /^thigh[RL]$/.test(src)) {
+    const seat = parts.bottomSeat_pelvis;
+    if (seat && src === 'thighR') {
+      const drop = Math.abs(seat.stations[0].points.sideR[0]) * .18;
+      seat.caps.back = parts.pelvis.caps.back.map((v, i) => r6(i === 2 ? v - drop : v));
+      for (const ring of seat.stations) {
+        if (ring.u === 0) expand(ring, .1, drop);
+        if (ring.u === .5) expand(ring, .07, drop * .65);
+        if (ring.u === 1) expand(ring, .03, drop * .3);
+      }
+    }
+    const fold = rings.find(r => r.id === 'st1_st2_g500');
+    if (fold) expand(fold, .025 + close * .052);
+    if (close) for (const ring of rings) {
+      if (ring.u === .5 || ring.u === 1 || ring.u === 2) expand(ring, close * .038);
+      if (ring.u > 2 && ring.u < 3.7) expand(ring, close * .02);
+    }
+    if (rings.at(-1).id === 'st4') {
+      expand(rings.at(-3), .045);
+      expand(rings.at(-2), .13);
+      expand(rings.at(-1), .1);
+    }
+  }
+  if (!/^shank[RL]$/.test(src)) return;
+  if (id === 'bottomShin' && rings[0].id === 'st0') {
+    expand(rings[0], .1);
+    expand(rings[1], .155);
+    if (rings[2]) expand(rings[2], .04);
+    if (close) for (const ring of rings) expand(ring, close * (ring.u > 1.5 ? .065 : .04));
+  }
+  if (id === 'bootShaft') {
+    // Turn the top of the shaft back over the tucked trouser. Keep its
+    // closure just inside the opening so it reads as a rim, not a dome.
+    expand(rings[0], .06);
+    expand(rings[1], .05);
+    piece.caps.back = mean(Object.values(rings[0].points)).map(r6);
+  }
 }

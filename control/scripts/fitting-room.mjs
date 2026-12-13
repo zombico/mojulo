@@ -58,6 +58,14 @@ function capture(style, cast, animeBody, laws) {
     }));
   });
   // Fourth byte marks body geometry beneath a physical piece, even if painted.
+  const shin = parts.bottomShin_shankR;
+  const height = ring => {
+    const points = Object.values(ring.points);
+    return points.reduce((sum, p) => sum + p[2], 0) / points.length;
+  };
+  const knee = height(parts.shankR.stations[0]);
+  const boot = height(parts.bootShaft_shankR?.stations[0] ?? parts.shankR.stations[1]);
+  const hem = shin ? height(shin.stations.at(-1)) : Infinity;
   const colors = new Uint8Array(faces.length * 4);
   faces.forEach(([v], i) => {
     if (v >= mesh.vertices.length) v = extra[v - mesh.vertices.length].face[0];
@@ -66,13 +74,14 @@ function capture(style, cast, animeBody, laws) {
     const rgb = parseInt(hex.slice(1), 16);
     const under = (part === 'pelvis' && parts.bottomSeat_pelvis)
       || (/^thigh[RL]$/.test(part) && parts['bottomLeg_' + part])
+      || (/^shank[RL]$/.test(part) && mesh.vertices[v][2] > hem)
       || (/^(bust|pectoral)[RL]$/.test(part) && parts.top_torso)
       || (part === 'torso' && parts.top_torso);
     colors.set([rgb >> 16, rgb >> 8, rgb, under ? 1 : 0], i * 4);
   });
   const indices = new Uint32Array(faces.flat());
   const bytes = Buffer.concat([...positions, indices, colors].map(a => Buffer.from(a.buffer)));
-  return { style, cast, animeBody, laws, fit: dressSilhouette(recipe), hip: parts.pelvis.stations.find(s => s.id === 'st2').points.front[2],
+  return { style, cast, animeBody, laws, knee, boot, fit: dressSilhouette(recipe), hip: parts.pelvis.stations.find(s => s.id === 'st2').points.front[2],
     joined: plan.garments?.some(p => p.joinSeat), n: mesh.vertices.length + extra.length, count: faces.length, base: mesh.faces.length,
     data: gzipSync(bytes, { level: 3 }).toString('base64') };
 }
@@ -83,8 +92,8 @@ for (const style of cards) if (!Object.hasOwn(SEEDED_OUTFITS, style)) throw Erro
 const compare = ['casual', 'biker', 'yoga'];
 const pairs = style => builds?.split(',') ?? (compare.includes(style) ? ['shonen-high', 'maki/toji'] : ['shonen-high']);
 for (const style of cards) for (const animeBody of pairs(style)) for (const cast of ['female','male']) {
-  for (const laws of [OUTFIT_LAWS_VERSION, 5]) {
-    if (laws === 5 && !compare.includes(style)) continue;
+  for (const laws of [OUTFIT_LAWS_VERSION, 6]) {
+    if (laws === 6 && !compare.includes(style)) continue;
     console.error(style, animeBody, cast, laws);
     models.push(capture(style, cast, animeBody, laws));
   }

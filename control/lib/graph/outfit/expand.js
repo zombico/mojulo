@@ -267,6 +267,13 @@ export function expandOutfit(build, { have, scale: k = 1, drawn = null, shirtSur
       for (const { flare, ...piece } of bottoms) bottoms2.push({ ...piece, ease: r6(.003 * k) });
     }
     bottoms2.find(p => p.id === 'bottomLeg').joinSeat = true;
+    if ((build.laws ?? OUTFIT_LAWS_VERSION) >= 7) {
+      // The pelvic shell spans both legs even on a skinny cut.
+      for (const p of bottoms2) {
+        if (p.id === 'bottomSeat') p.ease = Math.max(p.ease, .00535 * k);
+        if (p.id === 'bottomLeg' || p.id === 'bottomShin') p.trouserFold = true;
+      }
+    }
   }
   tops.splice(0, tops.length, ...tops2); bottoms.splice(0, bottoms.length, ...bottoms2); outs.splice(0, outs.length, ...outs2);
   // THE STOCKING (`outer.stocking`): a second skin of the outer layer's own colour under it at the shoulders, the whole
@@ -286,6 +293,10 @@ export function expandOutfit(build, { have, scale: k = 1, drawn = null, shirtSur
   if (footCard && !structured) { const base = footCard.sock === false ? 'shoes' : footCard.sock?.height === 'boot' ? 'boots' : 'shoes'; if (base === 'boots') shoes.push({ id: 'bootShaft', part: 'shank', run: [0.45, 1], ease: 0.008 * k, flare: [0.004 * k, 0], group: 'Shoes' }, { id: 'boot', part: 'foot', fit: 'shoe', ease: 0.006 * k, over: toes, group: 'Shoes' }); else shoes.push({ id: 'shoe', part: 'foot', fit: 'shoe', ease: 0.005 * k, toe: 0.9, over: toes, group: 'Shoes' }); }
   else if (feet === 'boots') shoes.push({ id: 'bootShaft', part: 'shank', run: [0.45, 1], ease: 0.008 * k, flare: [0.004 * k, 0], group: 'Shoes' }, { id: 'boot', part: 'foot', fit: 'shoe', ease: 0.006 * k, over: toes, group: 'Shoes' });
   else if (feet === 'shoes') shoes.push({ id: 'shoe', part: 'foot', fit: 'shoe', ease: 0.005 * k, toe: 0.9, over: toes, group: 'Shoes' });
+  if (bottoms2.some(p => p.id === 'bottomShin' && p.trouserFold && p.run[1] > .5)) {
+    const shaft = shoes.find(p => p.id === 'bootShaft');
+    if (shaft) { shaft.trouserFold = true; shaft.rings = { run: [.47] }; }
+  }
   // ── 3 LAYER: tucked, the top first and the bottom over its tail; worn out, the bottom first; shoes over both
   const keep = (E) => { const ps = (Array.isArray(E.part) ? E.part : [E.part]).filter((n) => have.has(n)); return ps.length ? [{ ...E, part: ps, ...(E.over ? { over: E.over.filter((n) => have.has(n)) } : {}) }] : []; };
   // every copy piece keeps the body's ratios (proportional ease) on a dense, rounded ring (body-garment.js)
