@@ -152,6 +152,53 @@ export function buildRulesBasic(E) {
     if (steer) {
       if (e.camYaw == null) e.camYaw = tgt.transform.heading;
       const wrapA = (a) => ((a + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI;
+      if (steer === 'orbit' && r.tactical) {
+        // Use the same yaw for movement and the drawn view. Capture the heading
+        // once on recenter so moving the stick cannot steer the camera in circles.
+        const a = r.tactical, dx = input.lookDX || 0, dy = input.lookDY || 0;
+        const moving = Math.hypot(input.forward || 0, (input.strafe || 0) + (input.turn || 0)) > 0.15;
+        const climbing = !!(tgt.fr || tgt.ledge || tgt.locomotion === 'mantle');
+        const delta = wrapA(tgt.transform.heading - e.camYaw);
+        if (input.recenter && !e.centerHeld) {
+          e.center = { yaw: e.camYaw, pitch: e.camPitch || 0, delta, t: 0 };
+          e.quiet = 0; e.assist = null; e.runTime = 0;
+        }
+        e.centerHeld = !!input.recenter;
+        if (dx || dy) {
+          e.center = null; e.quiet = 0; e.assist = null; e.runTime = 0;
+          e.camYaw = wrapA(e.camYaw + dx*a.sensitivity);
+          e.camPitch = Math.max(-0.46, Math.min(0.68, (e.camPitch || 0) + dy*a.vertical));
+        } else if (e.center) {
+          const m = e.center, u = m.t = Math.min(1, m.t + dt/0.35), w = u*u*(3-2*u);
+          e.camYaw = wrapA(m.yaw + m.delta*w); e.camPitch = m.pitch*(1-w);
+          if (u === 1) e.center = null;
+        } else {
+          e.quiet = (e.quiet || 0) + dt;
+          // After a sustained diagonal run, help the player settle behind the
+          // actor on release. Never rotate during strafing, backing up or climbing.
+          if (moving) {
+            e.runTime = (e.runTime || 0) + dt; e.assist = null;
+          } else {
+            if (e.runTime > 0.35 && e.quiet >= a.delay && Math.abs(delta) < 1.75 && !climbing)
+              e.assist = tgt.transform.heading;
+            e.runTime = 0;
+            if (e.assist != null && !climbing && e.quiet >= a.delay)
+              e.camYaw = wrapA(e.camYaw + wrapA(e.assist-e.camYaw)*smooth(3, dt));
+          }
+        }
+        const crouch = tgt.crouched ? 0.34 : 0;
+        const z = tgt.transform.pos[2] + 1.04 - crouch;
+        e.focusZ = e.focusZ == null ? z : e.focusZ + (z-e.focusZ)*smooth(climbing ? 12 : 8, dt);
+        e.traverse = (e.traverse || 0) + ((climbing ? 1 : 0)-(e.traverse || 0))*smooth(5, dt);
+        const angle = a.elevation - (e.camPitch || 0) + 0.13*e.traverse;
+        const range = a.distance + 0.65*e.traverse;
+        const q = tgt.transform.pos, f = fwdXY(e.camYaw);
+        e.pivot = [q[0], q[1], e.focusZ];
+        e.transform.pos = [q[0]-range*f[0]*Math.cos(angle), q[1]-range*f[1]*Math.cos(angle), e.focusZ+range*Math.sin(angle)];
+        e.lookAt = [q[0]+0.38*f[0], q[1]+0.38*f[1], e.focusZ];
+        e.boomAngle = angle; e.boomLength = range;
+        return;
+      }
       if (steer === 'orbit') {
         const sens = r.lookSens ?? 0.0035;
         e.camYaw = wrapA(e.camYaw + (input.lookDX || 0) * sens);

@@ -38,3 +38,9 @@ Run into the low barrier or keep pressing into the taller wall while upright.
 Crouching or crawling keeps Coral in cover. The profile fits the climb to the lower
 of the two wrist heights at each key and times the vault tuck to the obstacle depth.
 These are root motion adjustments. Individual fingers and feet can still drift.
+
+### Camera rehearsal
+
+From control, run `node scripts/spikes/jericho/camera.mjs camera.html` and open the result in a desktop browser. The room uses Coral's movement rig and the operative camera on a small obstacle course without encounters. Select a station, move with WASD and use the arrow keys or click to capture the mouse. Esc releases the pointer. B switches between the original and assisted views at the current position and yaw. Home recenters. Arrow look and comparison buttons are specific to this room.
+
+The stealth-operative profile enables `camera.tactical`. Its distance is in metres, elevation in radians, delay in seconds and mouse gains in radians per pixel. The follow rule keeps yaw under player control while moving. After sustained movement it can align to Coral on release if look input has been quiet. Home, middle click or R3 requests a smooth reset. The renderer adjusts height and distance for clearance without steering movement.

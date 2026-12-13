@@ -170,7 +170,7 @@ export function infiltrationRoom(G, { refs = {}, movement = null, cast = 'male',
     carry: { quick: true, items: [{ id: 'ration', name: 'ration', count: 3, heal: 40 }] },
     ...(kit ? { loadout: kit, gunplay: true } : {}), ...(hasKnife ? { knife: knifeOf(TARGET_HP) } : {}),
   };
-  const P = playerWorld({ fit: operative, ...(operative ? { gaits: ['sprint'], run: 'sprint' } : {}), heroRef: own ? refs.hero : 'stand-in', id: 'hero', title: 'infiltration yard', controls: INFILTRATION_LEGEND, rule });
+  const P = playerWorld({ fit: operative, ...(operative ? { gaits: ['sprint'], run: 'sprint' } : {}), heroRef: own ? refs.hero : 'stand-in', id: 'hero', title: 'infiltration yard', controls: INFILTRATION_LEGEND + (operative ? ' · Home / middle mouse / R3  recenter' : ''), rule });
   const { heroRef: _r, ...lib } = P.figures.hero;
   // (what plays a vault and a climb: the hero's own vault clip where it has one, `vault` its name (the free-run
   // library's: hero motion `stepVault`, `speedVault`, `hurdle`, `kongVault`), else a state every player plays)
@@ -190,7 +190,8 @@ export function infiltrationRoom(G, { refs = {}, movement = null, cast = 'male',
     // a body running along a wall is not swung round: channels/controllable/index.js THE CLEAR LINE)
     // (and in on the body: four fifths of the feel's distance and height, its angle kept, so the body is more of the frame
     // and less of it is ground to paint)
-    camera: { ...P.camera, ...(Number.isFinite(P.camera?.dist) ? { dist: Math.round(P.camera.dist * 80) / 100 } : {}), ...(Number.isFinite(P.camera?.height) ? { height: Math.round(P.camera.height * 80) / 100 } : {}), steer: 'orbit', mouseLook: true, clear: 'rise' }, events: { ...(P.events ?? {}) },
+    camera: { ...P.camera, ...(Number.isFinite(P.camera?.dist) ? { dist: Math.round(P.camera.dist * 80) / 100 } : {}), ...(Number.isFinite(P.camera?.height) ? { height: Math.round(P.camera.height * 80) / 100 } : {}), steer: 'orbit', mouseLook: true, clear: 'rise',
+      ...(operative ? { tactical: { distance: 5.4, elevation: 0.49, delay: 1.2, sensitivity: 0.0023, vertical: 0.0014 } } : {}) }, events: { ...(P.events ?? {}) },
     blocks: BLOCKS.map((b) => ({ ...b, at: b.at.slice() })),
     // (the hero baked as a level bakes it: the play grade, figure-grades.js)
     figureGrade: PLAY_GRADE,

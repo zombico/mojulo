@@ -23,6 +23,7 @@ import { DEVICES } from '../../../controls/devices.js';
 import { buildSeatsKernel } from '../../../controls/seats-kernel.js';
 import { touchLayout, touchScript } from './touch.js';
 import { runnerViewScript } from './runner-view.js';
+import { tacticalBoom } from './tactical-camera.js';
 import { followPullIn } from './follow-pull-in.js';
 import { plantOf, legReach } from './foot-plant.js';
 import { gunplayScript } from './gunplay-view.js';
@@ -1030,7 +1031,8 @@ export function controllableChannelScript(entities, camera, figures0, { elementa
   // or a ceiling would pull the eye in onto the body, not on a stair alone; absent, not a byte
   // (`clear: 'rise'`: the calm clear line, a person's stealth game's: it only rises over the body, never swings to its side,
   // eases onto a line more slowly and takes another only when it is much clearer; the eye stays behind the body)
-  const clearRise = !!(camera && camera.clear === 'rise'), clearAll = !!(camera && (camera.clear === true || clearRise)), clearOn = stairsOn || clearAll;
+  const tactical = !!camera?.tactical;
+  const clearRise = !!(camera && camera.clear === 'rise'), clearAll = !!(camera && (camera.clear === true || clearRise)), clearOn = stairsOn || clearAll || tactical;
   // (what the eye's line back from the look point passes through, read by the wall pull-in and the clear line's search alike)
   // (a page with cars to drive, its cabs: while the camera follows a car it pulls in for walls alone, never for the street's
   // kit, its trees or the traffic, every one of them drawn instanced, which crossed the line back from a car every second
@@ -3767,7 +3769,8 @@ function __clearSees(e, H, own) {
   }
   return true;
 }` : ''}
-const __followPullIn = ${followPullIn.toString()};
+${tactical ? `const __tacticalBoom = ${tacticalBoom.toString()};
+` : ''}const __followPullIn = ${followPullIn.toString()};
 ${splitOn ? `const __mainCam = camera;   // (the page's own camera: a split view drives its own through the same driver)
 ` : ''}function __driveCamera(dt) { const __t0 = performance.now(); if (__gridN < 0) { __gridN = scene.children.length; __gridMeshes(); } __driveCameraBy(dt); __mojCost._r += performance.now() - __t0; }   // (the grid built by the camera's first ray too, not only the ground's)
 function __driveCameraBy(dt${splitOn ? ', c0, cam0' : ''}) {${splitOn ? `
@@ -3777,7 +3780,13 @@ function __driveCameraBy(dt${splitOn ? ', c0, cam0' : ''}) {${splitOn ? `
   let look = c.lookAt;
   if (!look) { const h = c.transform.heading, pi = c.transform.pitch || 0; look = [p[0] + Math.cos(pi) * Math.cos(h), p[1] + Math.cos(pi) * Math.sin(h), p[2] + Math.sin(pi)]; }
   let px = p[0], py = p[1], pz = p[2];
-  if (c.rule && c.rule.type === 'follow') {
+  ${tactical ? `if (c.rule && c.rule.tactical && c.pivot && c.rule.type === 'follow') {
+    const own = __camOwn(), boom = c.boom || (c.boom = {});
+    const ray = (q,d,len) => __clearHit(q,d,len,own,c);
+    [px,py,pz] = __tacticalBoom(boom,c.pivot,c.camYaw,c.boomAngle,c.boomLength,__world.colliders,ray,dt || 0,Math.max(0.14,camera.near*1.5));
+    const w = Math.min(1, boom.range / 3);
+    look = c.pivot.map((v,i) => v + (look[i]-v)*w);
+  } else ` : ''}if (c.rule && c.rule.type === 'follow') {
     const dx = p[0] - look[0], dy = p[1] - look[1], dz = p[2] - look[2];
     const full = Math.hypot(dx, dy, dz);
     if (full > 1e-3) {
@@ -4209,7 +4218,14 @@ window.addEventListener('message', (e) => {
   const d = e.data;
   if (d && d.moj === '${GAME_MSG_AI}' && typeof d.on === 'boolean') __aiWant = d.on;
 });
-function __readInput() {
+${tactical ? `let __centerRequest = false;
+__canvas.addEventListener('mousedown', ev => {
+  if (ev.button === 1 && !window.__mojMenuOpen) { ev.preventDefault(); __centerRequest = true; }
+});
+window.addEventListener('keydown', ev => {
+  if (ev.code === 'Home' && !ev.repeat && !window.__mojMenuOpen) { ev.preventDefault(); __centerRequest = true; }
+});
+` : ''}function __readInput(${tactical ? 'frameDt = 1/60' : ''}) {
   // a menu is up (events channel): the figure takes nothing — not a key held as it opened, not the pad, not the look.
   // The edges read as held, so the key that picked doesn't jump or interact again when the menu goes.
   if (window.__mojMenuOpen) { __lookDX = 0; __lookDY = 0; __fireDown = false; __prevJump = true; __prevInteract = true; return { ...__CW.ZERO_INPUT${framePilot ? ', held: 1' : ''} }; }
@@ -4260,7 +4276,7 @@ function __readInput() {
   // looks right, drag worlds keep the drag sign). Stick look never needs pointer capture — a
   // match is fully playable without a single mouse click.
   if (__pad && (__pad.lookX || __pad.lookY)) {
-    const __ps = __padCfg.lookScale, __py = __padCfg.invertY ? -1 : 1;
+    const __ps = __padCfg.lookScale${tactical ? " * (__world.camera.rule.tactical ? Math.min(3,frameDt*60) : 1)" : ""}, __py = __padCfg.invertY ? -1 : 1;
     if (__MOUSELOOK) { __lookDX -= __pad.lookX * __ps; __lookDY -= __pad.lookY * __ps * __py; }
     else { __lookDX += __pad.lookX * __ps; __lookDY += __pad.lookY * __ps * __py; }
   }
@@ -4268,7 +4284,7 @@ function __readInput() {
   // so a remap gives a keyboard-only player the camera
   const __klx = __kx('lookRight', 'lookLeft'), __kly = __kx('lookDown', 'lookUp');
   if (__klx || __kly) {
-    const __ks = __padCfg.lookScale;
+    const __ks = __padCfg.lookScale${tactical ? " * (__world.camera.rule.tactical ? Math.min(3,frameDt*60) : 1)" : ""};
     if (__MOUSELOOK) { __lookDX -= __klx * __ks; __lookDY -= __kly * __ks; }
     else { __lookDX += __klx * __ks; __lookDY += __kly * __ks; }
   }
@@ -4326,7 +4342,9 @@ ${framePilot ? `    // the frame's own (rules-frame.js; controls/schemes.js FRAM
     lookDX: __MOUSELOOK ? -__lookDX : __lookDX, lookDY: __MOUSELOOK ? -__lookDY : __lookDY,
 ` : `    lookDX: __lookDX, lookDY: __lookDY,
 `}  };
-  __lookDX = 0; __lookDY = 0;
+  ${tactical ? `inp.recenter = __centerRequest || !!(__pad && __pad.lock);
+  __centerRequest = false;
+  ` : ''}__lookDX = 0; __lookDY = 0;
   return ${xr ? '__xrCtl ? __xrCtl.input(inp) : ' : ''}inp;
 }
 ${seats ? seatsScript(seats, seatUses) : ''}// active whenever there are entities to step; the camera is OWNED only if a camera entity exists
@@ -6757,7 +6775,7 @@ ${hangarHook}  __msHookParams();${seats && seats.join === 'lobby' ? `
   if (__SEATS.open) { __SEATS = __SK.step(__SEATS, __seatFrame()); __seatStrip(); }   // (the lobby's seats, taken while the world is held)` : ''}
   if (dt > 0 && !window.__mojFreeze${landHold ? ' && window.__formReady' : ''}) {   // a menu up freezes the world (interact-channel)${landHold ? `
     // (and a form land: the world waits for the form render's land, the only ground the page sends, scene-three.js)` : ''}
-    ${commanderStep}__CW.stepWorld(__world, inputOverride || ${seats ? '__withSeats(__readInput())' : '__readInput()'}, dt, { ground: __ground${driveSurface ? ', surface: __surface' : ''}${driveSurface && driveSurface.pads ? ', padAt: __pad' : ''} });${tempo ? `
+    ${commanderStep}__CW.stepWorld(__world, inputOverride || ${seats ? '__withSeats(__readInput())' : tactical ? '__readInput(dt)' : '__readInput()'}, dt, { ground: __ground${driveSurface ? ', surface: __surface' : ''}${driveSurface && driveSurface.pads ? ', padAt: __pad' : ''} });${tempo ? `
     const wdt = dt * __CW.tempoScale(__world);   // the world clock: the bodies and their effects on the world's step, the camera on the real one
     // a moment that fires cues the live shoot plan's shot waiting on it (on: 'tempo:<what fired it>'): the impact cam
     if (__world.tempo && __world.tempo.playing !== __tmLast) { __tmLast = __world.tempo.playing; if (__tmLast && window.__mojShoot && window.__mojShoot.cue) window.__mojShoot.cue('tempo:' + __tmLast.on); }` : ''}
