@@ -64,3 +64,15 @@ Use the same optional Canvas setup as the overhead study. Set ART to a local dir
     node scripts/westwind.mjs "$ART" sequence "$R" | ffmpeg -f image2pipe -framerate 24 -vcodec mjpeg -i - -i "$ART/score.m4a" -map 0:v -map 1:a -c:v libx264 -pix_fmt yuv420p -crf 15 -c:a copy -shortest crossing.mp4
 
 This example renderer is specific to the cross event and its single courier. It uses fixed registration for top and threeQuarter with Form visibility, and a mirrored profile over a painted valley with a moving screen-space light. The profile remaps its blue hair accent using the Western palette. Edit the shot list to retime cuts. Keep 192 frames at 24 fps for the supplied path, blink and score. No interpolation or temporal filtering is applied to the pose changes.
+
+## Ink, direction and performance
+
+Use direct2D({drawing, paint, timing}) from direction.js to choose dusk, petal or pop independently. Put the result in recipe.direction for the bible. Append direction.ink to the cast identity, include the drawing id in the cast revision, and use direction.cue for the three keys of a 72-frame recognition take at 24 fps. Keep colours and shot timing outside the ink revision. The first six hex colours cover hair, skin, scarf, uniform, metal and eye whites. The next six are their shadow colours. Convert them to RGB triples before painting.
+
+inkRegions(page, {close:true}) labels four-connected white regions of an opaque monochrome RGBA drawing. Leave a white margin around the artwork and seal any open ends first. All paper connected to the border is clear. Inspect small gaps before approval, especially in hair and eyes. Assign each enclosed region a material index. paintInk(page, map, materials, palette, shadow) takes pairs of light and dark RGB triples, and an optional byte shadow mask. It returns fresh RGBA pixels for lightCel. Re-register regions when the drawing changes.
+
+Give events an optional acting map keyed by cast member. For example
+
+    {"courier":[{"frame":0,"target":[30,120]},{"frame":12,"blink":1},{"frame":15,"blink":0,"mouth":0.5,"brow":-0.3}]}
+
+frameLayers exposes held values in cast[].acting. Use chronological integer event frames starting at zero. Blink and mouth run from 0 to 1, brow from -1 to 1. A cue changes only its named properties. Convert the target from shot to cel coordinates before calling gazeAt(eyes, target). Each eye is [SVG aperture path, x, y, iris radius x, iris radius y, travel x, travel y, roll radians]. Supply an empty list for a closed pose. The returned centres are bounded. Clip the iris drawing to its aperture. The renderer owns the registration for each view, eyebrow drawing and speech timing.

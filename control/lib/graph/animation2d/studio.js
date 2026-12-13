@@ -1,3 +1,4 @@
+import { actingTracks } from './acting.js';
 import { coverage, shotView } from './coverage.js';
 // The order is the client's brief. The bible keeps approved design decisions and inventory.
 // Recompute the plan on every read. Time and event ids never become part of a drawing's key.
@@ -52,6 +53,7 @@ export function plan2D(input) {
       waiting = [],
       exposures = [];
     const shots = coverage(e);
+    const acting = actingTracks(e);
     for (const shot of shots) {
       if (shot.place != null) {
         check(id(shot.place) && Object.hasOwn(bible.places, shot.place), 'Unknown place ' + shot.place);
@@ -118,6 +120,7 @@ export function plan2D(input) {
     for (const k of keys) if (jobs.get(k).action !== 'reuse') waiting.push(k);
     return {
       id: e.id,
+      ...(e.acting ? { acting } : {}),
       ...(e.shots ? { shots } : {}),
       keys: [...keys],
       waiting,
@@ -153,5 +156,12 @@ export function plan2D(input) {
     const instruction = job.dependency ? part + ' — ' + bible.cast[who].views[view][part][value] : job.kind;
     sheets.get(key).items.push({ key: job.key, instruction });
   }
-  return { events, assets, counts, commissions: [...sheets.values()], assetsReady: events.every((e) => e.assetsReady) };
+  return {
+    ...(input.direction ? { direction: input.direction } : {}),
+    events,
+    assets,
+    counts,
+    commissions: [...sheets.values()],
+    assetsReady: events.every((e) => e.assetsReady),
+  };
 }

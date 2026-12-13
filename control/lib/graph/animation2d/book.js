@@ -20,6 +20,7 @@ export function book2D(recipe) {
 <p>${list(Object.entries(plan.counts), ([action, count]) => `<strong>${count}</strong> ${action} &nbsp; `)}</p></header>
 <!-- stills -->
 <h2>01 / Direction</h2><p>${h(bible.finish)}</p>
+${plan.direction ? `<article><b>${h([plan.direction.drawing, plan.direction.paint, plan.direction.timing].join(' / '))}</b><p>${h(plan.direction.paintNotes)}</p></article>` : ''}
 ${list(
   Object.entries(bible.cast),
   ([name, c]) => `<section><b>${h(name)} · ${h(c.revision)}</b><p>${h(c.identity)}</p>

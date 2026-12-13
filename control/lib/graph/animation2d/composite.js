@@ -1,3 +1,4 @@
+import { actingAt } from './acting.js';
 import { lightAt } from './lighting.js';
 import { sunLitFaces } from '../form/sun-light.js';
 import { makeSunShadow } from '../era/sun.js';
@@ -102,7 +103,11 @@ export function frameLayers(plan, eventId, frame) {
   const plates = keys.map((k) => assets.get(k)).filter((a) => a.kind === 'background' || a.kind === 'pass');
   const cast = event.exposures
     .filter((x) => x.start <= frame && frame < x.end)
-    .map((x) => ({ who: x.who, drawings: x.layers.map((key) => assets.get(key)) }));
+    .map((x) => ({
+      who: x.who,
+      ...(Object.hasOwn(event.acting ?? {}, x.who) ? { acting: actingAt(event.acting[x.who], frame) } : {}),
+      drawings: x.layers.map((key) => assets.get(key)),
+    }));
   return {
     plates,
     cast,
