@@ -518,7 +518,7 @@ export function manaCss(scope = '.mana-root') {
     `${s} .mana-hud .mana-place[data-at=center]:has(.mana-carry){left:auto;right:${SX};transform:translateY(-50%);max-width:90%;z-index:3}`,
     `${s} .mana-hud .mana-place[data-at=center]:has(.mana-carry[data-side=left]){right:auto;left:${SX}}`,
     `${s} .mana-place>.mana-region:has(>.mana-carry){border:0;box-shadow:none;padding:0;background:none}`,
-    `${s} .mana-carry{width:clamp(255px,25vw,370px);max-width:80vw;display:grid;gap:3px;padding:8px;background:color-mix(in srgb,${v('panel')} 94%,transparent);border-top:3px solid ${v('accent')};box-shadow:0 12px 32px #0006;text-shadow:none;text-align:left;color:${v('ink')}}`,
+    `${s} .mana-carry{width:clamp(255px,25vw,370px);max-width:80vw;display:grid;gap:3px;padding:8px;background:color-mix(in srgb,${v('panel')} 94%,transparent);border-top:3px solid ${v('accent')};box-shadow:0 12px 32px color-mix(in srgb,${v('shade')} 40%,transparent);text-shadow:none;text-align:left;color:${v('ink')}}`,
     `${s} .mana-carry-title,${s} .mana-carry-help{padding:9px 7px;font:700 clamp(11px,.86vw,15px)/1.35 ${v('mono')};letter-spacing:.06em;color:${v('accent2')};white-space:normal}`,
     `${s} .mana-carry-title{color:${v('accent')};text-transform:uppercase}`,
     `${s} .mana-carry-row{display:flex;align-items:center;gap:10px;background:color-mix(in srgb,currentColor 8%,transparent);padding:clamp(8px,1.7vh,18px) 10px;font:750 clamp(14px,1.25vw,21px)/1.15 ${v('font')};letter-spacing:.02em;text-transform:uppercase}`,
