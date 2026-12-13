@@ -272,6 +272,7 @@ export function expandOutfit(build, { have, scale: k = 1, drawn = null, shirtSur
       for (const p of bottoms2) {
         if (p.id === 'bottomSeat') p.ease = Math.max(p.ease, .00535 * k);
         if (p.id === 'bottomLeg' && (build.laws ?? OUTFIT_LAWS_VERSION) >= 8) p.seatArc = true;
+        if (p.seatArc && (build.laws ?? OUTFIT_LAWS_VERSION) >= 9) p.seatSeam = true;
         if (p.id === 'bottomLeg' || p.id === 'bottomShin') p.trouserFold = true;
       }
     }

@@ -13,6 +13,8 @@ describe('modern anime trousers', () => {
   it('preserves old, non-opted-in and relaxed cuts', () => {
     const pieces = (fit, laws, shirtSurface) => expandOutfit(outfit(fit, laws), { have, drawn: 'anime', shirtSurface }).garments.filter(p => p.id.startsWith('bottom'));
     for (const fit of ['skin', 'fitted']) {
+      expect(pieces(fit, 9, false)).toEqual(pieces(fit, 8, false));
+      expect(pieces(fit, 8, true).some(p => p.seatSeam)).toBe(false);
       expect(pieces(fit, 8, false)).toEqual(pieces(fit, 7, false));
       expect(pieces(fit, 7, true).some(p => p.seatArc)).toBe(false);
       expect(pieces(fit, 7, false)).toEqual(pieces(fit, 6, false));
@@ -123,5 +125,27 @@ for (const cast of ['female','male']) {
     expect(Object.entries(auditLayered(mesh)).filter(([,a]) => !a.pass).map(([k]) => k)).toEqual([]);
     const posed = poseLayered(mesh, recipe, { stance: 1.55, crouch: .65, hinge: 16 }).mesh;
     for (const m of [mesh, posed]) expect(exposedLowerBody(m, -1)).toBe(0);
+  }, 120000);
+}
+
+for (const cast of ['female', 'male']) {
+  it('keeps the centre seam closed as each leg advances, ' + cast, () => {
+    const hero = heroRecord({ cast, head: 'anime', animeStyle: 'modern-anime', animeBody: 'shonen-high',
+      hair: 'none', outfit: outfit('fitted', 9) });
+    const { recipe } = expandLayeredManifest({ kind: 'layered', hero });
+    const mesh = compileLayered(recipe);
+    expect(Object.entries(auditLayered(mesh)).filter(([,a]) => !a.pass).map(([k]) => k)).toEqual([]);
+    const indices = (side, slot) => recipe.parts['bottomLeg_thigh' + side].stations
+      .filter(s => s.u <= 1).map(s => mesh.provenance.findIndex(p =>
+        !p.mix && p.part === 'bottomLeg_thigh' + side && p.station === s.id && p.slot === slot));
+    const right = indices('R', 'b2L'), left = indices('L', 'b2R');
+    expect(right).toHaveLength(3);
+    expect(left).toHaveLength(3);
+    expect(Math.min(...left, ...right)).toBeGreaterThanOrEqual(0);
+    for (const pose of [{}, { crouch: .65, stance: 1.55 }, { stagger: .74, crouch: .23 }, { stagger: -.74, crouch: .23 }]) {
+      const m = poseLayered(mesh, recipe, pose).mesh;
+      for (let i = 0; i < right.length; i++) expect(m.vertices[left[i]]).toEqual(m.vertices[right[i]]);
+      expect(exposedLowerBody(m, -1)).toBe(0);
+    }
   }, 120000);
 }

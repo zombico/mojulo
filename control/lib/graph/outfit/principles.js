@@ -66,7 +66,8 @@
 // Version 6 joins close modern anime trouser legs to their seat at a shared pelvic ring.
 // Version 7 supports the gusset, knee fold and boot opening on those trousers.
 // Version 8 carries the rounded seat into the rear panels of close trousers.
-export const OUTFIT_LAWS_VERSION = 8;
+// Version 9 carries a shared centre seam from the hip to the lower seat.
+export const OUTFIT_LAWS_VERSION = 9;
 
 export const OUTFIT_DIALS = Object.freeze({
   stylize: 'realism 0 → stylized 1: one proportion curve for the whole outfit (law 8)',

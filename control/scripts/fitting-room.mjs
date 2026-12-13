@@ -1,4 +1,4 @@
-// node scripts/fitting-room.mjs [output.html] [casual,biker,...] [shonen-high,maki/toji,...]
+// node scripts/fitting-room.mjs [output.html] [casual,biker,...] [shonen-high,maki/toji,...] [--walk]
 // Offline review. Every build is compiled once, then sampled on the production rig.
 import { registerMojuloLoader } from './register-loader.mjs';
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -14,6 +14,8 @@ const { poseLayered } = await load('hero-gesture');
 const { dressSilhouette } = await load('dress-silhouette');
 const { heroFieldPaint } = await load('hero-emblem');
 const { fieldPaintOf, fieldColours } = await load('field-paint');
+const { heroLocomotion, motionPlan, stampHeroMotion } = await load('hero-motion');
+const walkFrames = process.argv.includes('--walk') ? 24 : 0;
 const poses = {
   Idle: null,
   Stride: { support: 'both', stagger: -.74, crouch: .23, heelL: -32,
@@ -26,7 +28,6 @@ function capture(style, cast, animeBody, laws) {
   const [female, male = female] = animeBody.split('/');
   const hero = heroRecord({ head: 'anime', cast, animeStyle: 'modern-anime', animeBody: cast === 'male' ? male : female,
     hair: cast === 'female' ? 'bob' : 'textured-crop', outfit: { type: 'outfit', style, laws, language: { head: false } } });
-  if (laws === 7) hero.animeStyleResolved.bodyContour = 3;
   const { recipe, plan } = expandLayeredManifest({ kind: 'layered', hero });
   const mesh = compileLayered(recipe), R = validateRig(recipe.rig), skin = bindLayered(mesh, recipe, R);
   const { parts, palette } = recipe;
@@ -47,7 +48,13 @@ function capture(style, cast, animeBody, laws) {
       }
     }
   });
-  const positions = Object.values(poses).map(pose => {
+  const samples = Object.values(poses);
+  if (walkFrames) {
+    const gait = motionPlan(stampHeroMotion({ walk: true })).walk;
+    const walk = heroLocomotion(gait.spec, R, { tilt: gait.tilt });
+    for (let i = 0; i < walkFrames; i++) samples.push(walk.fn(i / walkFrames));
+  }
+  const positions = samples.map(pose => {
     const vertices = pose ? poseLayered(mesh, recipe, pose, { R, skin }).mesh.vertices : mesh.vertices;
     const points = vertices.flat();
     for (const { face, w } of extra) for (let k = 0; k < 3; k++) {
@@ -86,18 +93,18 @@ function capture(style, cast, animeBody, laws) {
     joined: plan.garments?.some(p => p.joinSeat), n: mesh.vertices.length + extra.length, count: faces.length, base: mesh.faces.length,
     data: gzipSync(bytes, { level: 3 }).toString('base64') };
 }
-const [file = 'Fitting-Room.html', selection, builds] = process.argv.slice(2);
+const [file = 'Fitting-Room.html', selection, builds] = process.argv.slice(2).filter(arg => arg !== '--walk');
 const cards = selection?.split(',') ?? Object.keys(SEEDED_OUTFITS);
 const models = [];
 for (const style of cards) if (!Object.hasOwn(SEEDED_OUTFITS, style)) throw Error('Unknown card ' + style);
 const compare = ['casual', 'biker', 'yoga'];
 const pairs = style => builds?.split(',') ?? (compare.includes(style) ? ['shonen-high', 'maki/toji'] : ['shonen-high']);
 for (const style of cards) for (const animeBody of pairs(style)) for (const cast of ['female','male']) {
-  for (const laws of [OUTFIT_LAWS_VERSION, 7]) {
-    if (laws === 7 && !compare.includes(style)) continue;
+  for (const laws of [OUTFIT_LAWS_VERSION, 8]) {
+    if (laws === 8 && !compare.includes(style)) continue;
     console.error(style, animeBody, cast, laws);
     models.push(capture(style, cast, animeBody, laws));
   }
 }
 const html = readFileSync(new URL('./fitting-room.html', import.meta.url), 'utf8');
-writeFileSync(file, html.replace('/*MODELS*/', () => JSON.stringify({ poses: Object.keys(poses), models }).replaceAll('<', '\\u003c')));
+writeFileSync(file, html.replace('/*MODELS*/', () => JSON.stringify({ poses: Object.keys(poses), walkFrames, models }).replaceAll('<', '\\u003c')));

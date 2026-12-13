@@ -32,13 +32,16 @@ td:first-child,th:first-child{text-align:left}
 <select id="pose" aria-label="Pose"></select>
 <select id="mode" aria-label="Material"><option>Fabric</option><option>Clay</option><option>Silhouette</option><option>Breakthrough</option></select>
 <select id="zoom" aria-label="Framing"><option>Full figure</option><option>Hip seam</option><option>Shirt</option><option>Knee</option><option>Boot opening</option></select>
+<button hidden id="walk">Play walk</button>
+<input hidden aria-label="Step through walk" type="range" id="phase" min="0" value="0">
+<select id="pitch" aria-label="Camera elevation"><option value="0">Level</option><option value="14">Chase camera</option></select>
 </nav>
 <main><section></section><section></section></main>
 <footer><button data-angle="0">Front</button><button data-angle="90">Side</button><button data-angle="180">Back</button><input aria-label="Rotation" id="angle" type="range" min="-180" max="180" value="0"><span id="degrees"></span></footer>
 <p>Drag to turn both figures. Click a covered area to sample the gap along the viewing ray. Negative means the body is in front. Avoid occluding arms, belts and open edges. Red in Breakthrough marks visible body surfaces beneath garment zones, including painted lining. Check openings and short hems visually. These are candidates, not a collision count.</p>
 <p>Measurements use rest rings in cm. Yoke compares the top of the thigh to its half of the seat. Equivalent gap = girth gain ÷ 2π in mm, an average for a circular cut. Fabric uses card colours and field prints. Headgear is off. No export fabric maps. Previous fit available on casual, biker and yoga.</p>
 <script>
-const {models,poses}=/*MODELS*/;
+const {models,poses,walkFrames}=/*MODELS*/;
 const $=id=>document.getElementById(id);
 function options(id,items){
  const prev=$(id).value;
@@ -47,6 +50,13 @@ function options(id,items){
 }
 options('style',models.map(m=>m.style));
 options('pose',poses);
+let frame=0,playing=false;
+if(walkFrames){
+ $('walk').hidden=false;
+ $('phase').hidden=false;
+ $('phase').max=walkFrames-1;
+ $('pose').add(new Option('Walk','Walk'));
+}
 $('total').textContent=$('style').length+' cards • '+models.length+' fits';
 function scene(section){
  section.innerHTML='<small></small><canvas width="820" height="820"></canvas><output></output><div></div>';
@@ -64,10 +74,11 @@ function scene(section){
  shader(gl.VERTEX_SHADER,`
  layout(location=0) in vec3 p;
  layout(location=1) in vec4 color;
- uniform float a,center,scale;
+ uniform float a,center,scale,pitch;
  out vec4 col; out vec3 position;
  void main(){
    position=vec3(p.x*cos(a)+p.y*sin(a),p.y*cos(a)-p.x*sin(a),p.z);
+   position.yz=mat2(cos(pitch),-sin(pitch),sin(pitch),cos(pitch))*vec2(position.y,p.z-center)+vec2(0.,center);
    gl_Position=vec4(position.x*scale,(p.z-center)*scale,-position.y*.5,1.);
    col=color;
  }`);
@@ -96,10 +107,10 @@ function scene(section){
  function rePose(){
    if(!model)return;
    const {n,count}=model;
-   const xyz=new Int16Array(bytes,6*n*$('pose').selectedIndex,3*n);
-   const start=6*n*poses.length;
+   const xyz=new Int16Array(bytes,6*n*($('pose').value==='Walk'?poses.length+frame:$('pose').selectedIndex),3*n);
+   const start=6*n*(poses.length+walkFrames);
    const ids=new Uint32Array(bytes,start,3*count),colors=new Uint8Array(bytes,start+12*count);
-   data=new Float32Array(21*count);
+   if(data?.length!==21*count)data=new Float32Array(21*count);
    lo=Infinity;hi=-Infinity;
    for(let i=0;i<ids.length;i++){
      const p=ids[i]*3,c=Math.floor(i/3)*4;
@@ -143,7 +154,7 @@ function scene(section){
    center=[(hi+lo)/2,hip,hip+.32,knee,boot][z];
    scale=[1.89/(hi-lo),3.55,2.58,3.4,3.4][z];
    gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-   for(const [k,v] of Object.entries({center,scale,a:+$('angle').value*Math.PI/180}))gl.uniform1f(gl.getUniformLocation(program,k),v);
+   for(const [k,v] of Object.entries({center,scale,pitch:+$('pitch').value*Math.PI/180,a:+$('angle').value*Math.PI/180}))gl.uniform1f(gl.getUniformLocation(program,k),v);
    gl.uniform1i(gl.getUniformLocation(program,'mode'),$('mode').selectedIndex);
    gl.drawArrays(gl.TRIANGLES,0,model.count*3);
  }
@@ -154,10 +165,13 @@ function scene(section){
    const x=((event.clientX-rect.left)/rect.width*2-1)/scale;
    const z=center+(1-(event.clientY-rect.top)/rect.height*2)/scale;
    const a=+$('angle').value*Math.PI/180,co=Math.cos(a),si=Math.sin(a);
+   const pitch=+$('pitch').value*Math.PI/180,cp=Math.cos(pitch),sp=Math.sin(pitch);
    const depths=[-Infinity,-Infinity];
-   const X=i=>data[i]*co+data[i+1]*si, Y=i=>data[i+1]*co-data[i]*si;
+   const X=i=>data[i]*co+data[i+1]*si, depth=i=>data[i+1]*co-data[i]*si;
+   const Y=i=>depth(i)*cp+(data[i+2]-center)*sp;
+   const Z=i=>(data[i+2]-center)*cp-depth(i)*sp+center;
    for(let i=0;i<data.length;i+=21){
-     const az=data[i+2],bz=data[i+9],cz=data[i+16];
+     const az=Z(i),bz=Z(i+7),cz=Z(i+14);
      if(z<Math.min(az,bz,cz)||z>Math.max(az,bz,cz))continue;
      const ax=X(i),bx=X(i+7)-ax,cx=X(i+14)-ax;
      const det=bx*(cz-az)-cx*(bz-az);
@@ -193,8 +207,27 @@ async function show(){
  drawAll();
 }
 for(const k of ['style','build','compare'])$(k).onchange=()=>window.ready=show();
-$('pose').onchange=()=>{scenes.forEach(s=>s.rePose());drawAll()};
+function poseChanged(){scenes.forEach(s=>s.rePose());drawAll()}
+function pause(){playing=false;$('walk').textContent='Play walk'}
+$('pose').onchange=()=>{pause();poseChanged()};
+$('pitch').onchange=drawAll;
+$('phase').oninput=()=>{pause();$('pose').value='Walk';frame=+$('phase').value;poseChanged()};
+$('walk').onclick=()=>{
+ if(playing){pause();return}
+ playing=true;
+ $('walk').textContent='Pause';
+ $('pose').value='Walk';
+ const start=performance.now()-frame*1000/walkFrames;
+ function tick(t){
+   if(!playing)return;
+   const next=Math.floor((t-start)*walkFrames/1000)%walkFrames;
+   if(next!==frame){frame=next;$('phase').value=frame;poseChanged()}
+   requestAnimationFrame(tick);
+ }
+ poseChanged();
+ requestAnimationFrame(tick);
+};
 $('angle').oninput=$('zoom').onchange=$('mode').onchange=drawAll;
-for(const b of document.querySelectorAll('button'))b.onclick=()=>{$('angle').value=b.dataset.angle;drawAll()};
+for(const b of document.querySelectorAll('[data-angle]'))b.onclick=()=>{$('angle').value=b.dataset.angle;drawAll()};
 window.ready=show();
 </script>
