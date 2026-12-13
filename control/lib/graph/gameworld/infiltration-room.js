@@ -128,7 +128,11 @@ export function infiltrationRoom(G, { refs = {}, movement = null, cast = 'male',
   const { boostSpeed, boostMax: _bm, boostRegen: _br, overheatRegen: _or, boostUnlockFrac: _bu, stamina: _st, sprintSpeed, sprint: _sp,
     dodge: _d, dodgeDur: _dd, dodgeSpeed: _ds, dodgeBoostCost: _dc, dodgeOverheat: _do, dodgeCooldown: _dl, ...felt } = G?.feel != null ? feelRule(G.feel) : {};
   if (movement && movement !== 'stealth-operative') throw new Error('infiltration: unknown movement profile ' + movement);
-  const operative = movement === 'stealth-operative';
+  const profile = G?.player ?? {};
+  const operative = (profile.movement ?? movement) === 'stealth-operative';
+  const tactical = profile.camera ? profile.camera === 'tactical-follow' : operative;
+  const grounded = profile.traversal ? profile.traversal === 'grounded' : operative;
+  const paired = profile.performance ? profile.performance === 'paired-contact' : operative;
   const fast = boostSpeed ?? sprintSpeed ?? null;
   const rule = {
     ...felt, ...(fast > (felt.speed ?? 0) ? { speed: fast } : {}), move: 'camera', collideRadius: 0.3, collideHeight: 1.7,
@@ -152,15 +156,21 @@ export function infiltrationRoom(G, { refs = {}, movement = null, cast = 'male',
     ledge: true,
     ...DIVE,
     // Opt in per actor. Keep the default infiltration yard and other heroes unchanged.
-    ...(operative ? {
+    ...(paired ? {
       takedown: { paired: true, clip: 'idle', dur: 1.28, at: 0.46, spacing: 0.64 },
       fistActing: true,
+    } : {}),
+    ...(operative ? {
       speed: 4.6, walkSpeed: 1.3, accel: 14, decel: 20, faceRate: 3 * Math.PI,
       dodgeDur: 0.72, dodgeSpeed: 6.1,
+    } : {}),
+    ...(grounded ? {
       // The six-key climbUp ends at frame 10 of 12. The last interval loops back to the reach.
       freeRun: { on: 'push', hold: 0.19, ...(vault ? { clipH: VAULT_CLIP_H, clearance: true } : {}),
         ...(climb === 'climbUp' ? { mantleEnd: 5 / 6 } : {}) },
       ledge: { hands: 1.96, shimmy: 1.05, pullT: 1.08, inset: 0.02, planted: true },
+    } : {}),
+    ...(operative ? {
       stance: {
         crouch: { speed: 1.65, height: 1.1, stride: 0.88 },
         prone: { speed: 0.75, height: 0.45, stride: 0.67, view: 'eye' },
@@ -172,7 +182,7 @@ export function infiltrationRoom(G, { refs = {}, movement = null, cast = 'male',
     carry: { quick: true, items: [{ id: 'ration', name: 'ration', count: 3, heal: 40 }] },
     ...(kit ? { loadout: kit, gunplay: true } : {}), ...(hasKnife ? { knife: knifeOf(TARGET_HP) } : {}),
   };
-  const P = playerWorld({ fit: operative, ...(operative ? { gaits: ['sprint'], run: 'sprint' } : {}), heroRef: own ? refs.hero : 'stand-in', id: 'hero', title: 'infiltration yard', controls: INFILTRATION_LEGEND + (operative ? ' · Home / middle mouse / R3  recenter' : ''), rule });
+  const P = playerWorld({ fit: operative, ...(operative ? { gaits: ['sprint'], run: 'sprint' } : {}), heroRef: own ? refs.hero : 'stand-in', id: 'hero', title: 'infiltration yard', controls: INFILTRATION_LEGEND + (tactical ? ' · Home / middle mouse / R3  recenter' : ''), rule });
   const { heroRef: _r, ...lib } = P.figures.hero;
   // (what plays a vault and a climb: the hero's own vault clip where it has one, `vault` its name (the free-run
   // library's: hero motion `stepVault`, `speedVault`, `hurdle`, `kongVault`), else a state every player plays)
@@ -193,7 +203,7 @@ export function infiltrationRoom(G, { refs = {}, movement = null, cast = 'male',
     // (and in on the body: four fifths of the feel's distance and height, its angle kept, so the body is more of the frame
     // and less of it is ground to paint)
     camera: { ...P.camera, ...(Number.isFinite(P.camera?.dist) ? { dist: Math.round(P.camera.dist * 80) / 100 } : {}), ...(Number.isFinite(P.camera?.height) ? { height: Math.round(P.camera.height * 80) / 100 } : {}), steer: 'orbit', mouseLook: true, clear: 'rise',
-      ...(operative ? { tactical: { distance: 5.4, elevation: 0.49, delay: 1.2, sensitivity: 0.0023, vertical: 0.0014 } } : {}) }, events: { ...(P.events ?? {}) },
+      ...(tactical ? { tactical: { distance: 5.4, elevation: 0.49, delay: 1.2, sensitivity: 0.0023, vertical: 0.0014 } } : {}) }, events: { ...(P.events ?? {}) },
     blocks: BLOCKS.map((b) => ({ ...b, at: b.at.slice() })),
     // (the hero baked as a level bakes it: the play grade, figure-grades.js)
     figureGrade: PLAY_GRADE,

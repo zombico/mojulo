@@ -354,6 +354,10 @@ export function reflexMoment(P) {
 // STUNT_CLIPS, stuntStates)
 const MOVE_KEYS = Object.freeze(['movement', 'vault', 'roll', 'climb', 'crouch', 'prone', 'toss', 'stunt']);
 export function infiltrationCast(G, P0, { refs = {}, stunt = false, moves = null } = {}) {
+  if (G?.player) {
+    refs = {...refs, guards:{...G.player.guards,...refs.guards}};
+    moves = {...G.player.clips,...moves};
+  }
   const P = onLand(P0), fl = P.floor ?? 0;
   // (its kit, where the level names one: carried as a quick kit is, loadout.js, in place of the world's)
   if (moves) for (const k of Object.keys(moves)) if (!MOVE_KEYS.includes(k)) throw new Error(`infiltration: moves.${k} is not one of the hero's own moves (${MOVE_KEYS.join(', ')})`);

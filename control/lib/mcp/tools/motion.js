@@ -39,6 +39,7 @@ import { randomUUID } from 'node:crypto';
 import { registerTool } from '@/lib/mcp/server';
 import { pluginProfileActive, pluginProfileNotice, profileEdit, withPluginProfile } from '@/lib/mcp/plugin-profile';
 import { RENDER_TOOL_TIMEOUT_MS } from '@/lib/mcp/telemetry';
+import { coverageBrief, directionSchema, sequenceBrief } from '@/lib/graph/shoot/direction';
 import { getMotionVocabCatalog } from '@/lib/graph/motion-vocab/loader';
 import { SketchRepository } from '@/lib/db/repositories/sketches';
 import { StashRepository } from '@/lib/db/repositories/stashes';
@@ -444,6 +445,20 @@ function renderEffectShot(resolved, motion, shot) {
 // is a motion to the user, so its plan is this door's. With `shot: { motion: 'plan' }` beside it, the same call writes
 // the plan and renders it.
 export async function forgeMotionHandler(input) {
+  if (input?.direct !== undefined) {
+    const sequence = input.direct?.moments !== undefined;
+    if (Object.keys(input).some(k => k !== 'direct' && (sequence || k !== 'subject')) ||
+        !input.direct || typeof input.direct !== 'object' || Array.isArray(input.direct))
+      throw Error('direct takes a sequence alone, or coverage with subject.world_ref');
+    const { randomBytes } = await import('node:crypto');
+    const brief = { seed: randomBytes(4).readUInt32LE(), ...input.direct };
+    if (sequence) return { ok:true, saved:false, direct:brief, ...sequenceBrief(brief) };
+    const ref = input.subject?.world_ref;
+    if (!ref || Object.keys(input.subject).some(k=>k!=='world_ref')) throw Error('Coverage needs subject.world_ref only');
+    const { shootPlanHandler } = await import('@/lib/mcp/tools/shoot-plan');
+    const result = await shootPlanHandler({ref, ...coverageBrief(brief)});
+    return {...result, direct:brief, apply:{subject:{world_ref:ref},shoot:{plan:result.plan,size:result.size}}};
+  }
   // A FILM (the animation studio: scenes, one cast, sets, an edit) is written, approved and run here (lib/mcp/tools/film.js)
   if (input && typeof input === 'object' && input.film !== undefined) {
     const others = Object.keys(input).filter((k) => k !== 'film');
@@ -882,6 +897,41 @@ export async function stitchMotionHandler(input) {
   };
 }
 
+const scoutSchema = { type: 'object', properties: {
+  preset: { type: 'string', enum: ['classic','pursuit','discovery','architecture','product','confrontation','fight'] },
+  group: { type: 'string', description: 'Static face group instead of on.' },
+  heading: { type: 'number', description: 'Front of a static group in degrees from +x.' },
+  gestures: { type: 'array', items: { type: 'number' }, maxItems: 64 },
+  motion: { type: 'boolean', description: 'Align cuts to turns and speed changes (default true).' },
+  preview: { type: 'boolean', description: 'Write an adaptive flat-colour sheet of the recommended take.' },
+  fill: { type: 'string', description: 'Proxy colour #rrggbb for moving subjects.' },
+  cinema: { type: 'object', required: ['events'], properties: {
+    sakuga: { anyOf: [{type:'boolean'}, {type:'object', additionalProperties:false, properties:{
+      intensity:{type:'number',minimum:0,maximum:1}, impactFrames:{type:'boolean'}, smear:{type:'boolean'}, cuts:{type:'boolean'}
+    }}], description:'Variable cadence and event inserts on sampled film. Set impactFrames false to omit ink frames.' },
+    style: { type:'string', enum:['samurai','anime','fantasy','realism','graphic'] },
+    seed: { type:'integer', minimum:0, maximum:4294967295 },
+    events: { type:'array', minItems:1, maxItems:16, items:{type:'object',required:['at','point'],properties:{
+      sweeps:{type:'array',maxItems:32,items:{type:'array',minItems:4,maxItems:4,items:{type:'array',minItems:3,maxItems:3,items:{type:'number'}}}},
+      trails:{type:'array',maxItems:8,items:{type:'array',minItems:3,maxItems:3,items:{type:'number'}}},
+      at:{type:'number',minimum:0},point:{type:'array',minItems:3,maxItems:3,items:{type:'number'}}
+    }}}
+  }, description:'Seeded raster treatment around world-time events at world-space points.' },
+  against: { type: 'string', description: 'Fight partner subject ID.' },
+  seed: { type: 'integer',minimum:0,maximum:4294967295,description:'Fight camera seed, generated and returned when omitted.' },
+  pairs: { type:'array',minItems:3,maxItems:3,items:{type:'array',minItems:2,maxItems:2,items:{anyOf:[{type:'string'},{type:'object',additionalProperties:true}]}} },
+  action: { type: 'object', required: ['poses'], description: 'Three articulated camera guides, one per shot. Does not animate the actor. See shoot vocabulary.', properties: {
+    poses: { type: 'array', minItems: 3, maxItems: 3, items: { anyOf: [
+      { type: 'string', enum: ['sprint','anticipation','leap','twist','landing','recovery'] },
+      { type: 'object', additionalProperties: true },
+    ] } },
+    style: { type: 'string', description: 'athletic, kinetic, heroic, acrobatic, spectacle, impact, intimate or handheld' },
+    styles: { type: 'array', minItems: 3, maxItems: 3, items: { type: 'string' } },
+  } },
+  on: { type: 'string' }, start: { type: 'number', minimum: 0 }, seconds: { type: 'number', minimum: 1, maximum: 60 },
+  side: { type: 'string', enum: ['left', 'right'] },
+}, description: 'Preview three cuts on a subject, comparing sides without changing the plan. Pass returned plan and size to shoot.' };
+
 export async function getMotionVocabHandler(input) {
   const { id, family } = input && typeof input === 'object' ? input : {};
   const catalog = getMotionVocabCatalog();
@@ -892,7 +942,15 @@ export async function getMotionVocabHandler(input) {
         `get_motion_vocab: unknown card '${id}'. Known: ${[...catalog.keys()].join(', ')}. Call get_motion_vocab() with no id for the full catalog.`,
       );
     }
-    return { ok: true, card, _telemetrySignal: { id_requested: true, found: true } };
+    // Keep detailed schemas off the connection payload until the agent asks.
+    let schema;
+    if (id === 'shoot') schema = scoutSchema;
+    if (id === 'interactive-explainer') schema = (await import('@/lib/graph/exhibit/explain')).explainSchema;
+    if (['cinematography','action-direction'].includes(id)) schema = directionSchema.oneOf[0];
+    if (['dramaturgy','cutscene-direction','character-performance'].includes(id)) schema = directionSchema.oneOf[1];
+    if (['movement-profiles','gameplay-camera'].includes(id)) schema = (await import('@/lib/graph/gameworld/player-profile')).playerSchema;
+    if (id === 'rehearsal-studio') schema = (await import('./rehearsal')).rehearseSchema;
+    return { ok: true, card, ...(schema ? { schema } : {}), _telemetrySignal: { id_requested: true, found: true } };
   }
   let cards = [...catalog.values()];
   if (family) cards = cards.filter((c) => c.family === family);
@@ -911,49 +969,17 @@ export function registerMotionTools() {
     // May fetch Chrome for Testing or ffmpeg first, then bake frames: past the 120 s default.
     timeoutMs: RENDER_TOOL_TIMEOUT_MS,
     description:
-      `Put a mojulo subject in MOTION and render it: a self-contained flipbook SVG plus a GIF, an MP4 opt-in. A deterministic recipe (subject + shot). Reach for "animate / make it move / turn it into a gif / spin it / a turntable / fly through / zoom in / orbit it / set up a camera / plan the shots", and "play these charts / a slideshow / a deck / an explainer / a report in motion". Subject families behind one door — read yours via get_motion_vocab({ id }) (by intent: semantic_search({ kinds: ['motion_vocab'] })): 'camera' (turntable/orbit/push_in/dolly_zoom/flythrough over a manji-tree, figure rig, or terrain subject); 'deck' (a slideshow over charts/sketches, reveals, themes); 'effect' (materialize/transfigure over a carved solid); 'world' (camera moves or a 'traversal' input script over a three.js world, to gif/mp4); 'scene-film' (a SCREENPLAY acted by its cast, shot by its coverage: boarded, filmed in Blender); 'film-studio' (a FILM of scenes: film: { write | ref, run }); its cameras as a SHOOT PLAN (After Effects terms): shoot: { plan } writes, { ops } edits, shot.motion 'plan' renders. Pass the family's subject field (sketch_ref/manji_tree | deck/stash_ref | carved_solid/from/to | world_ref | screenplay) plus shot ({ motion, params, frames, fps }) and export. RE-FORGE (the iterate surface): pass recipe_ref (an existing motion ref) or its edited recipe.json as recipe — subject+shot come from the recipe. Returns { motion_ref, tag_ref, stash_ref, url, ... }. (Contrast: draw me X → create_sketch / mint_solid; write up / publish X → cook.)`,
+      `Render MOTION from subject + shot to SVG/GIF or MP4. Use direct for seeded coverage or timed moments. Read get_motion_vocab({ id }) for schemas (cinematography, dramaturgy) or subject families: 'camera' (turntable/orbit/push_in/dolly_zoom/flythrough over a manji-tree, figure rig, or terrain subject); 'deck' (a slideshow over charts/sketches, reveals, themes); 'effect' (materialize/transfigure over a carved solid); 'world' (camera moves or a 'traversal' input script over a three.js world, to gif/mp4); 'scene-film' (a SCREENPLAY acted by its cast, shot by its coverage: boarded, filmed in Blender); 'film-studio' (a FILM of scenes: film: { write | ref, run }); its cameras as a SHOOT PLAN (After Effects terms): shoot: { plan } writes, { ops } edits, shot.motion 'plan' renders. Pass the family's subject field (sketch_ref/manji_tree | deck/stash_ref | carved_solid/from/to | world_ref | screenplay) plus shot ({ motion, params, frames, fps }) and export. RE-FORGE (the iterate surface): pass recipe_ref (an existing motion ref) or its edited recipe.json as recipe — subject+shot come from the recipe. Returns { motion_ref, tag_ref, stash_ref, url, ... }. (Contrast: draw me X → create_sketch / mint_solid; write up / publish X → cook.)`,
     inputSchema: {
       type: 'object',
       required: [],
       properties: {
+        direct: { type:'object', description:'{intent,subjects} with world_ref or {moments,arc?}. Read-only.' },
         shoot: {
           type: 'object',
           description: "WORLD: subject.world_ref's shoot plan, cameras as visible objects (get_motion_vocab({ id: 'shoot' })). { plan } writes, { ops } edits, {} lists what a key can follow; with shot.motion 'plan' it renders too.",
           properties: {
-            scout: { type: 'object', properties: {
-              preset: { type: 'string', enum: ['classic','pursuit','discovery','architecture','product','confrontation','fight'] },
-              group: { type: 'string', description: 'Static face group instead of on.' },
-              heading: { type: 'number', description: 'Front of a static group in degrees from +x.' },
-              gestures: { type: 'array', items: { type: 'number' }, maxItems: 64 },
-              motion: { type: 'boolean', description: 'Align cuts to turns and speed changes (default true).' },
-              preview: { type: 'boolean', description: 'Write an adaptive flat-colour sheet of the recommended take.' },
-              fill: { type: 'string', description: 'Proxy colour #rrggbb for moving subjects.' },
-              cinema: { type: 'object', required: ['events'], properties: {
-                sakuga: { anyOf: [{type:'boolean'}, {type:'object', additionalProperties:false, properties:{
-                  intensity:{type:'number',minimum:0,maximum:1}, impactFrames:{type:'boolean'}, smear:{type:'boolean'}, cuts:{type:'boolean'}
-                }}], description:'Variable cadence and event inserts on sampled film. Set impactFrames false to omit ink frames.' },
-                style: { type:'string', enum:['samurai','anime','fantasy','realism','graphic'] },
-                seed: { type:'integer', minimum:0, maximum:4294967295 },
-                events: { type:'array', minItems:1, maxItems:16, items:{type:'object',required:['at','point'],properties:{
-                  sweeps:{type:'array',maxItems:32,items:{type:'array',minItems:4,maxItems:4,items:{type:'array',minItems:3,maxItems:3,items:{type:'number'}}}},
-                  trails:{type:'array',maxItems:8,items:{type:'array',minItems:3,maxItems:3,items:{type:'number'}}},
-                  at:{type:'number',minimum:0},point:{type:'array',minItems:3,maxItems:3,items:{type:'number'}}
-                }}}
-              }, description:'Seeded raster treatment around world-time events at world-space points.' },
-              against: { type: 'string', description: 'Fight partner subject ID.' },
-              seed: { type: 'integer',minimum:0,maximum:4294967295,description:'Fight camera seed, generated and returned when omitted.' },
-              pairs: { type:'array',minItems:3,maxItems:3,items:{type:'array',minItems:2,maxItems:2,items:{anyOf:[{type:'string'},{type:'object',additionalProperties:true}]}} },
-              action: { type: 'object', required: ['poses'], description: 'Three articulated camera guides, one per shot. Does not animate the actor. See shoot vocabulary.', properties: {
-                poses: { type: 'array', minItems: 3, maxItems: 3, items: { anyOf: [
-                  { type: 'string', enum: ['sprint','anticipation','leap','twist','landing','recovery'] },
-                  { type: 'object', additionalProperties: true },
-                ] } },
-                style: { type: 'string', description: 'athletic, kinetic, heroic, acrobatic, spectacle, impact, intimate or handheld' },
-                styles: { type: 'array', minItems: 3, maxItems: 3, items: { type: 'string' } },
-              } },
-              on: { type: 'string' }, start: { type: 'number', minimum: 0 }, seconds: { type: 'number', minimum: 1, maximum: 60 },
-              side: { type: 'string', enum: ['left', 'right'] },
-            }, description: 'Preview three cuts on a subject, comparing sides without changing the plan. Pass returned plan and size to shoot.' },
+            scout: { type:'object', description:'Read-only {on,preset?,preview?}. See get_motion_vocab({id:"shoot"}) for full schema including action, pairs and cinema.' },
             size: { type: 'object', required: ['width', 'height'], properties: { width: { type: 'integer', minimum: 1 }, height: { type: 'integer', minimum: 1 } }, description: 'Framing and sheet dimensions. Match shot.params width and height for film.' },
             plan: { type: 'object', additionalProperties: true, description: "{ fps?, cameras: [{ id?, type?: 'two-node'|'one-node', lens?: '35mm', keys: [{ t, pos, poi?, ease? }] }], shots? }; replaces the plan" },
             ops: { type: 'array', items: { type: 'object', additionalProperties: true }, description: "{ op: 'set_key', camera, t, … }, in order" },
@@ -1074,7 +1100,7 @@ export function registerMotionTools() {
       type: 'object',
       properties: {
         detail: DETAIL_PROPERTY,
-        id: { type: 'string', description: 'Card id (a motion subject family: camera / deck / effect / world / stitch).' },
+        id: { type: 'string', description: 'Card id e.g. cinematography, dramaturgy, rehearsal-studio, film-studio, shoot, camera, deck, effect, world, stitch.' },
         family: { type: 'string', description: 'Optional list filter (all cards are family `motion`).' },
       },
       required: [],

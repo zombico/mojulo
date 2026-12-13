@@ -130,7 +130,7 @@ export const PACKS = [
     form: 'game',
     title: 'Game',
     description:
-      "GAMES — the game rail first: design_game designs a game top down (a hero, its powers, gear and systems) and makes it. Then the doors it calls and the rest: create_game (levels are worlds with a game contract), pixelizer 2D games, sprite sheets, the game and play drawers, export_game. Open for 'a game where my hero gains powers', 'a playable dungeon crawler I can walk around in', 'a roguelike where my gear persists', 'a pixel-art game with sprites', 'export my game so a friend can play it'.",
+      "GAMES — rehearse actors and cameras with design_game.rehearse. design_game builds heroes, powers, gear and systems. Also: create_game (levels are worlds with a game contract), pixelizer 2D games, sprite sheets, the game and play drawers, export_game. Open for 'a game where my hero gains powers', 'a playable dungeon crawler I can walk around in', 'a roguelike where my gear persists', 'a pixel-art game with sprites', 'export my game so a friend can play it'.",
     members: [
       'design_game',
       'tune_ground',
@@ -157,7 +157,7 @@ export const PACKS = [
     form: 'exhibit',
     title: 'Exhibits by hall',
     description:
-      "EXHIBITS — study objects, science demos from laws and historic cities, by hall (science, space, earth, life, math, history): create_exhibit, get_exhibit (a card, a hall, a made one's SI time series), save_recipe to KEEP a tuned setup in the operator's cookbook, recallable by intent. Open for 'help my kid understand black holes', 'a museum exhibit about a dam', 'show me ancient Egypt', 'measure the orbit', 'save this setup for my class'.",
+      "EXHIBITS — pendulum films via create_exhibit.explain, science demos from laws and historic cities, by hall (science, space, earth, life, math, history): create_exhibit, get_exhibit (a card, a hall, a made one's SI time series), save_recipe to KEEP a tuned setup in the operator's cookbook, recallable by intent. Open for 'help my kid understand black holes', 'a museum exhibit about a dam', 'show me ancient Egypt', 'measure the orbit', 'save this setup for my class'.",
     members: ['create_exhibit', 'get_exhibit', 'save_recipe'],
   },
   {
@@ -168,7 +168,7 @@ export const PACKS = [
     forms: ['motion', 'motion-comic'],
     title: 'Motion, film & motion-comic',
     description:
-      "MOTION & FILM (+ motion-comic) — add TIME to a static subject: forge_motion (camera moves and performances rendered to flipbook SVG + GIF), stitch_motion (clips → one film), motion-vocab cards, and the click-gated motion-comic authored via update_sketch. Open for 'give me a spinning view of that molecule', 'record the hero clearing the chasm and show me the clip', 'walk to the exit to check the level is beatable' (traversal proof), 'present these charts one after another as a click-through deck', 'merge the clips into a single movie'.",
+      "MOTION & FILM (+ motion-comic) — forge_motion.direct scouts shots or paces moments. forge_motion (camera and performances to SVG + GIF), stitch_motion (clips → one film), motion-vocab cards, and the click-gated motion-comic authored via update_sketch. Open for 'give me a spinning view of that molecule', 'record the hero clearing the chasm and show me the clip', 'walk to the exit to check the level is beatable' (traversal proof), 'present these charts one after another as a click-through deck', 'merge the clips into a single movie'.",
     members: ['forge_motion', 'stitch_motion', 'get_motion_vocab'],
     shared: ['update_sketch', 'get_sketch_vocab'],
   },

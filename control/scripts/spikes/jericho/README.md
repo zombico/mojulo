@@ -50,3 +50,19 @@ The stealth-operative profile enables `camera.tactical`. Its distance is in metr
 Run `node scripts/spikes/jericho/contact.mjs contact.html` from control. The two stations replay fixed 60 Hz inputs on Coral and a stationary practice partner wearing the sentry outfit. B restarts the current action with the other animation pass. Switch between side and follow cameras, pause, or use half speed. Manual mode uses J for a light punch, K for heavy, E for the paired action and R for reset. These shortcuts are local to the rehearsal. The campaign keeps the existing inputs.
 
 The operative profile opts into `fistActing` and `takedown.paired`. The former retimes the existing strike clips, with a brief contact hold and a separate reaction on confirmed hits. The latter reserves the partner for the duration of the approach, turn and release. The regular knockout system owns the fall, sleep and recovery.
+
+### Rehearsing from MCP and the CLI
+
+From `control`, use the same arguments you would send to each MCP tool. The sample rooms need no saved campaign.
+
+```sh
+node scripts/mcp-stdio.mjs call get_motion_vocab --json '{"id":"rehearsal-studio"}'
+node scripts/mcp-stdio.mjs call design_game --json '{"rehearse":{"study":"camera"}}'
+node scripts/mcp-stdio.mjs call forge_motion --json '{"direct":{"arc":"suspense","seed":42,"moments":[{"type":"intent"},{"type":"release"},{"type":"reaction"}]}}'
+```
+
+Open the returned HTML path. Swap camera for movement, traversal or contact to change the 3D room. Set `rehearse.actor` to a minted humanoid sketch ref to bring your own actor. Realistic actors use a practice proxy with their outfit, palette and clips. Use `world.player` in an infiltration recipe to adopt the settings. See the movement-profiles card for clip names and overrides.
+
+For a scene, pass the returned `direct` object to `design_game` inside `rehearse` with study `performance` or `cutscene`. This gives you a scrubber for timed cues. To make a film, review the cast and sets in the returned film order before submitting it through `forge_motion`. A three-moment plan also returns a `create_exhibit` request that transfers the two cut fractions to the pendulum film.
+
+For shot comparisons on a built world, start with the cinematography card. Keep the seed to reproduce a take. Change it to explore another composition. Only submit the returned `apply` request after reviewing the sheet, since it replaces the world's shoot plan.

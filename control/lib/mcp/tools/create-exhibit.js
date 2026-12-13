@@ -10,7 +10,7 @@
  * kind its card always minted, so nothing already minted changes.
  */
 
-import { explainSchema, produceExplanation } from '@/lib/graph/exhibit/explain';
+import { produceExplanation } from '@/lib/graph/exhibit/explain';
 import { registerTool } from '@/lib/mcp/server';
 import { isToolRefusal } from '@/lib/errors/tool-refusal';
 import { listingRows, DETAIL_PROPERTY } from '@/lib/mcp/vocab-listing';
@@ -277,17 +277,14 @@ export function registerExhibitTools() {
   registerTool({
     name: 'create_exhibit',
     description:
-      'Use explain alone for an offline HTML study with guided playback, prediction and paired experiments. '
-      + 'Make an EXHIBIT: an animated 3D study object, a science demo composed from laws, or a historic city at its period, '
-      + 'served live at `/api/sketches/<ref>/world` (a tiny deterministic recipe, regenerated on render). Ask by hall: '
-      + '`<hall>/<id>`, halls science, space, earth, life, math, history (`science/fission`, `earth/hydro`, `life/dna`, '
-      + "`math/derivative`, `history/pompeii`). Find one via semantic_search({ kinds: ['view_vocab'] }) or "
-      + 'get_exhibit({ hall }); read its manual with get_exhibit({ id }) before passing `params`. Reach for "teach me '
-      + '<phenomenon>", "a museum exhibit about…", "show me ancient Egypt", "a demo for my class". `rooms` joins made ones as a gallery.',
+      'Make an EXHIBIT. Use explain alone for offline HTML with prediction, paired experiments and optional pendulum film. '
+      + 'For live 3D studies, science from laws or historic cities pick <hall>/<id> via get_exhibit({hall}) or semantic_search({kinds:["view_vocab"]}). '
+      + 'Halls include science, space, earth, life, math and history. Read get_exhibit({id}) before passing params. '
+      + 'Open /api/sketches/<ref>/world. Use rooms to join exhibits as a gallery.',
     inputSchema: {
       type: 'object',
       properties: {
-        explain: explainSchema,
+        explain: { type:'object', description:'{topic,cutscene?}. See get_motion_vocab with interactive-explainer.' },
         id: { type: 'string', description: "The exhibit, '<hall>/<id>'. Manual: get_exhibit({ id })." },
         params: { type: 'object', description: "Its own knobs (its card's manual). A history culture's: scene, focus, form, view, seed, people." },
         title: { type: 'string', description: 'Title for the resulting sketch.' },

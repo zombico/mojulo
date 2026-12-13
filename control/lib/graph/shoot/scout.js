@@ -72,7 +72,7 @@ export function scoutShots(options = {}, { subjects, faces = [], metersPerUnit =
   const figure = ['walker', 'entity', 'figure'].includes(subject.kind);
   const height = subject.box?.hgt ?? FIGURE_H / metersPerUnit;
   const [fractions, ...beats] = sequences[preset];
-  const { cuts, decisions } = timeCuts(subject, start, seconds, fractions, gestures, motion);
+  const { cuts, decisions } = timeCuts(subject, start, seconds, options.direction?.timing ?? fractions, gestures, motion);
   const target = group ? { on: subject.at().pos, height: height * metersPerUnit, heading } : { on };
   const action = options.action;
   if (
@@ -92,7 +92,8 @@ export function scoutShots(options = {}, { subjects, faces = [], metersPerUnit =
     const poses = [];
     const raw = {
       ...(options.cinema ? { cinema: cinemaPlan({ seed: options.seed, ...options.cinema }) } : {}),
-      cameras: beats.map(([id, scale, angle, degrees], i) => {
+      cameras: beats.map(([id, scale, angle, bearing], i) => {
+        const degrees = options.direction ? Math.max(0, Math.min(180, bearing + (options.direction.offset ?? 0))) : bearing;
         if (action) {
           const style = action.styles?.[i] ?? action.style ?? 'athletic';
           const { read, key } = actionCamera({

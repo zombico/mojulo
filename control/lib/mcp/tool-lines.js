@@ -73,7 +73,7 @@ export const TOOL_LINES = {
   translate_modeler_lingo: L('orient', 'Modeler words (blockout, kitbash, retopo, bake, rig, LOD) → what mojulo does and the `export_model` handoff for the rest.'),
 
   // ── games ─────────────────────────────────────────────────────────────────
-  design_game: L('compose', 'THE GAME RAIL: a game designed top down (hero, powers, gear, systems: `world: { name }` says what to ask), a world from a sentence (`compose`), or only one level (`quick`); `run: true` makes it.'),
+  design_game: L('compose', 'Rehearse controls and cutscenes or use the GAME RAIL: a game designed top down (hero, powers, gear, systems: `world: { name }` says what to ask), a world from a sentence (`compose`), or only one level (`quick`); `run: true` makes it.'),
   pick_palette: L('orient', "Colours solved for what a world is by colour theory (key, chroma, scheme, ramps, checks); pass the spec to design_game, create_game, create_cover."),
   tune_ground: L('update', "A gameworld level's ground on a top-down grid: amplitude and depth dials, cliffs, gorges, raises by cell; a map and hotspots back."),
   create_game: L('compose', 'A playable game: a shell with a typed store and levels that are worlds. Store design: `get_game_vocab`; revise: `update_sketch`.'),
@@ -95,7 +95,7 @@ export const TOOL_LINES = {
   create_cover: L('create', 'A publication cover: illustration, title and metadata under one art direction, ready to bind onto a `cook` outcome.'),
   reference_protocol: L('orient', 'Step 1 of reading a picture YOU can see into dials (a scene, a pose, an object, a landscape or a character); returns the protocol and the `capture_reference` call to make.'),
   capture_reference: L('create', 'Step 2: file what you read from a picture into a stash (a cage sketch, or for a character the hero itself, drawn back); feeds `mint_solid` pose, `update_character`, `forge_motion` or `cook`.'),
-  create_exhibit: L('create', 'An exhibit: a study object, a science demo, a historic city (`<hall>/<id>`), or, for someone\'s own people and time, `start` first: the one question to ask, the fit. Nothing built.'),
+  create_exhibit: L('create', 'An interactive explainer with optional film, a study object, a science demo, a historic city (`<hall>/<id>`), or, for someone\'s own people and time, `start` first: the one question to ask, the fit. Nothing built.'),
   get_exhibit: L('orient', "An exhibit's card, a hall's rows, or a made exhibit's SI time series (`ref`). Omit `id` for the halls."),
   get_view_vocab: L('orient', 'A `compose_world` manual: a base, an override, a stage kit or look, the city plan; `themes` lists the theme packs. Omit `id` for the index.'),
   save_recipe: L('maintain', "Keep a tuned study object, beats loop or solid in the operator's cookbook, recallable by intent through `semantic_search`."),
@@ -114,9 +114,9 @@ export const TOOL_LINES = {
   get_voice_vocab: L('orient', 'The voice drawer: recipe shape, banks, calibration, the worker ladder. Pull before your first `create_voice`.'),
 
   // ── observe: motion ───────────────────────────────────────────────────────
-  forge_motion: L('observe', 'Put a subject in motion: camera moves, a slideshow deck, a flythrough, a recorded run; a world\'s cameras keyed as a shoot plan (`shoot`). Decks read a `gather`ed stash.'),
+  forge_motion: L('observe', 'Scout shots or plan dramatic moments with direct. Put a subject in motion: camera moves, a slideshow deck, a flythrough, a recorded run; a world\'s cameras keyed as a shoot plan (`shoot`). Decks read a `gather`ed stash.'),
   stitch_motion: L('compose', 'Join forged `forge_motion` clips end to end into one MP4 film.'),
-  get_motion_vocab: L('orient', 'A `forge_motion` / `stitch_motion` family manual (camera, deck, effect, world, stitch).'),
+  get_motion_vocab: L('orient', 'A `forge_motion` / `stitch_motion` family manual (cinematography, dramaturgy, rehearsal-studio, camera, deck, effect, world, stitch).'),
 
   // ── workflows: catalysts, workers, connected MCPs ─────────────────────────
   recommend_catalysts: L('orient', 'The workflow shelf with what each needs and what it gives. The entry for "what can I automate?"; then `get_catalyst`.'),
