@@ -129,6 +129,27 @@ function detachedSleeve(p, B, G, I) {
   })) };
 }
 
+// Independent cloth pieces. The yoke follows the trunk so it can end
+// above a bare shoulder without being dragged up by a lifted sleeve.
+function neckline(p, B, G) {
+  const neck = p.kind === 'standCollar', k = B.k, trim = G({ colour: 'trim' });
+  const thick = 0.0025 * k, gap = (neck ? 0.004 : 0.008) * k;
+  return { adorn: [{
+    id: p.id ?? p.kind, mode: 'shell', part: neck ? 'neck' : 'torso', share: true,
+    s: neck ? [0.296, 0.421] : [0.81, 0.94], t: 'wrap', ns: 8, nt: neck ? 16 : 24,
+    ...(neck ? {} : { pin: [2.5, 0, 'R'], frontDrop: 1.15, followSurface: true, bead: 0.025 }),
+    group: G(p), edge: 'roll', rim: { group: trim, at: 'low' }, interior: G({ colour: 'shade' }),
+    mugen: (neck ? 0.005 : 0.01) * k, thick, rad: (neck ? 0.018 : 0.035) * k,
+    mugenProfile: [
+      { at: 0, gap, hold: neck ? 1 : 0, wall: thick * 1.6 },
+      { at: 0.375, gap, hold: 1 },
+      { at: 1, gap, hold: neck ? 0 : 1 },
+    ],
+    signature: { kind: 'boss', k: 0, j: 'mid', r: (neck ? 0.008 : 0.014) * k,
+      h: 0.004 * k, m: 4, group: trim },
+  }] };
+}
+
 export const OUTFIT_KINDS = Object.freeze({
   // L2: a GOWN, a ROBE, a TUNIC: a fitted bodice and a skirt tailored from the waist to its hem
   gown: { layer: 2, cls: 'soft', colour: 'base', compile: (p, B, G, I) => gownOf(p, B, G, { hem: 'shin', flare: 0.45, material: 'silk' }) },
@@ -265,6 +286,8 @@ export const OUTFIT_KINDS = Object.freeze({
       // the COP capping the shoulder from the yoke, over the arm and its lames, crowned into a cup; its field the motif
       plate(S, `${base}${S}`, { part: 'torso', over: [`upperArm${S}`], s: capWindow(B), t: [1.1, 2.9], ns: 7, mugen: r3(mugen + 3 * th * 0.6), crown: r3(0.016 * B.k), rad: r3(0.05 * B.k), support: 3.45, ramp: 0.5,
         ...(p.float ? { hover: true } : { liner: { group: G({ colour: 'shade' }), seat: r3(0.004 * B.k) } }), signature: armourMotif(p, B, G) })]) }; } },
+  standCollar: { layer: 3, cls: 'stiff', colour: 'shade', compile: neckline },
+  shoulderYoke: { layer: 3, cls: 'soft', colour: 'secondary', compile: neckline },
   detachedSleeve: { layer: 3, cls: 'soft', colour: 'secondary', compile: detachedSleeve },
   // a BRACER in two bands (the wrist and the forearm), the skin or sleeve between them
   // (a `pair` on both arms whatever the order, as arm rings are)
