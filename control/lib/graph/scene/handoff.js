@@ -64,7 +64,7 @@ import { resolveWorldScene, levelSketch } from '../worlds/world-scene.js';
 import { geocubeMoonlitOf } from '../era/geocube.js';
 import { landField, fieldStandsForPart, HANDOFF_LANDS } from './land-field.js';
 import { facesToGlb } from './scene-gltf.js';
-import { stoneForms } from '../form/land-stones.js';
+import { stoneForms, SINK } from '../form/land-stones.js';
 import { dressedMaterial } from '../matte-paint/dressed.js';
 import { FORM_ROUGH } from '../form/room-form.js';
 import { detailSpec } from '../matte-paint/detail.js';
@@ -614,6 +614,35 @@ export const HANDOFF_LISTED = Object.freeze(['form:stones:', 'form:flora:']);
 /** Is this instance set one a list carries (a listed name, more than one copy)? */
 export const listedSet = (x) => HANDOFF_LISTED.some((p) => String(x?.name).startsWith(p)) && x.transforms?.length > 1;
 
+/** Who places a land's scree stones: mojulo, each one where the page stands it; or the engine, scattered by the field's
+ *  scree. */
+export const HANDOFF_STONES = Object.freeze(['placed', 'scatter']);
+/** The ground an engine scatters stones by, and the share of it under which the page stands none. */
+export const STONES_GROUND = 'scree', STONES_LEAST = 0.02;
+
+/** `stones: 'scatter'`: what an engine needs to scatter the stones itself, read off the stones the page stands. A stone
+ *  set is a shape at a size class and a tone; a class (far: the small ones, near: the ones big enough to cast) carries
+ *  its share of the stones, the radii most of them have (metres: a set's mesh is a stone of radius one) and how far a
+ *  stone's centre stands over the ground (the page sinks a stone SINK of its radius). `n` is how many the page stood,
+ *  and `per_m2` what that comes to over the field's scree (`field`: its points, its cell and its scree's share): stones
+ *  a square metre where the ground is all scree, so an engine that scatters by the scree alone stands about as many
+ *  (the page's own density is higher, and it stands none on a steep face, a trail or ground a trunk has claimed).
+ *  → the record, or null with no stones or no scree. */
+export function scatteredStones(sets, field) {
+  const stones = (sets || []).filter((x) => String(x?.name).startsWith('form:stones:'));
+  const n = stones.reduce((t, x) => t + x.transforms.length, 0);
+  const scree = (field?.grounds?.find((G) => G.id === STONES_GROUND)?.share ?? 0) * (field?.nx ?? 0) * (field?.ny ?? 0) * (field?.dx ?? 0) ** 2;
+  if (!n || !(scree > 0)) return null;
+  const r3 = (v) => Math.round(v * 1e3) / 1e3;
+  const classes = ['far', 'near'].map((id) => {
+    const of = stones.filter((x) => x.name.split(':')[3] === id), rs = of.flatMap((x) => x.transforms.map((t) => t.scale[2])).sort((a, b) => a - b);
+    if (!rs.length) return null;
+    const q = (f) => rs[Math.min(rs.length - 1, Math.floor(f * rs.length))], mean = rs.reduce((t, v) => t + v, 0) / rs.length;
+    return { id, share: r3(rs.length / n), r: [r3(q(0.05)), r3(q(0.95))], lift: r3(mean * (1 - SINK)), sets: of.map((x) => ({ name: x.name, n: x.transforms.length })) };
+  }).filter(Boolean);
+  return { ground: STONES_GROUND, least: STONES_LEAST, per_m2: r3(n / scree), scree_m2: Math.round(scree), n, classes };
+}
+
 /** A field's grass (`land: 'field'` on a green land): ONE TUFT, a metre tall at scale one, standing where the grass is
  *  thickest, for an engine to scatter by the field's grass map (the page grows its blades in a shader, which no engine
  *  reads). Blades as tapered strips leaning out of a foot, both faces, in the grass's solved colour. → [set] */
@@ -656,20 +685,29 @@ export function listedRepeats(repeats) {
   return out;
 }
 
-export async function resolveHandoff(sketch, { what = 'level', land: landAs = 'mesh', clouds = true, leaves = 1, copies = 'nodes' } = {}) {
+export async function resolveHandoff(sketch, { what = 'level', land: landAs = 'mesh', clouds = true, leaves = 1, copies = 'nodes', stones: stonesAs = 'placed' } = {}) {
   if (!HANDOFF_COPIES.includes(copies)) throw new Error(`handoff: copies is ${HANDOFF_COPIES.join(' | ')} (got '${copies}')`);
   if (!(Number.isInteger(leaves) && leaves >= 1 && leaves <= HANDOFF_LEAVES_MOST)) throw new Error(`handoff: leaves is a whole multiple of a crown's clumps, 1 to ${HANDOFF_LEAVES_MOST} (got '${leaves}')`);
   if (!HANDOFF_WHATS.includes(what)) throw new Error(`handoff: what is ${HANDOFF_WHATS.join(' | ')} (got '${what}')`);
+  if (!HANDOFF_STONES.includes(stonesAs)) throw new Error(`handoff: stones is ${HANDOFF_STONES.join(' | ')} (got '${stonesAs}')`);
   if (!HANDOFF_LANDS.includes(landAs)) throw new Error(`handoff: land is ${HANDOFF_LANDS.join(' | ')} (got '${landAs}')`);
   const { payload, kind } = await resolveWorldScene(sketch, { unshaded: true, era: HANDOFF_ERA, handoff: true });
   if (!payload) throw new Error(`handoff: '${sketch?.ref ?? sketch?.title ?? '?'}' resolves to no scene`);
   const land = payload.form?.land ?? null, hides = new Set(landHides(land));
   // (`land: 'field'`: the form render's land leaves as its field, heights and grounds for an engine's own terrain
   // (scene/land-field.js), and the parts the field stands for stay; a cliff's face and the boulders are polygons still)
-  const field = landAs === 'field' ? landField(payload) : null;
+  let field = landAs === 'field' ? landField(payload) : null;
   if (landAs === 'field' && !field) throw new Error(`handoff: '${sketch?.ref ?? sketch?.title ?? '?'}' has no land field: a field is read off the form render's land (a geocube's island or trail), and this level has none (a painted stage, a room, a town of streets). Hand it off with land: 'mesh'`);
   const parts = landParts(land), stood = field ? parts.filter((s) => fieldStandsForPart(s.name)).length : 0;
-  const instances = [...(field ? parts.filter((s) => !fieldStandsForPart(s.name)) : parts), ...seaPlane(land), ...stoneInstances(land?.stones), ...floraInstances(payload.form?.flora, { leaves }), ...grassTuft(field, land?.grass?.base)];
+  // (`stones: 'scatter'`: the scree's stones are the engine's to scatter, by the field's scree: each set leaves as its
+  // first stone, the mesh an engine scatters, and the field says how thick, how big and how many the page stood. A
+  // trail's rubble, the ground a trunk or a boulder has claimed and a face too steep to hold one are the page's own
+  // judgments and do not cross: the engine's stones lie by the scree alone)
+  const stoneSets = stoneInstances(land?.stones), strewn = stonesAs === 'scatter' ? scatteredStones(stoneSets, field) : null;
+  if (stonesAs === 'scatter' && !field) throw new Error(`handoff: stones: 'scatter' is by a field's scree: hand it off with land: 'field'`);
+  if (stonesAs === 'scatter' && !field.grounds.some((G) => G.id === STONES_GROUND && G.share > 0)) throw new Error(`handoff: stones: 'scatter' is by a field's scree, and '${sketch?.ref ?? sketch?.title ?? '?'}' has none: hand it off with stones: 'placed'`);
+  if (strewn) field = { ...field, stones: strewn };
+  const instances = [...(field ? parts.filter((s) => !fieldStandsForPart(s.name)) : parts), ...seaPlane(land), ...(strewn ? stoneSets.map((x) => ({ ...x, transforms: x.transforms.slice(0, 1) })) : stoneSets), ...floraInstances(payload.form?.flora, { leaves }), ...grassTuft(field, land?.grass?.base)];
   // (the painted faces the form's land stands for leave: the land is its parts above)
   const lamps = [...roomLamps(payload.form?.room), ...streetLamps(payload.faces)];
   // (`clouds: false`: the painted clouds' cards leave, for an engine that draws its own sky; the ledger says how many)
@@ -713,6 +751,7 @@ export async function resolveHandoff(sketch, { what = 'level', land: landAs = 'm
       ...(landSets.length ? { land: { parts: landSets.length, layered: landSets.filter((s) => s.terrain).length, vertices: landSets.reduce((a, s) => a + s.positions.length / 3, 0), reliefCut: landSets.reduce((a, s) => a + (s.relief ?? 0), 0) } } : {}), materials: { dressed: Object.keys(materials).length, painted: new Set(keys).size - Object.keys(materials).length } },
     stays: [...STAYS],
     ...(cloudsLeft ? { left: { clouds: cloudsLeft } } : {}),
+    ...(strewn ? { scattered: { stones: strewn.n } } : {}),
   };
   // (how the page stands each rigged figure at its clock's zero: an adapter stands it so)
   const stands = figureStands(handed);

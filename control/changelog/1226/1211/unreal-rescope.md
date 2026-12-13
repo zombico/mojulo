@@ -164,6 +164,15 @@
 - **Play starts at the level's spawn.** The level's record says where a player spawns and the importer made it a
   marker only: Play began at the world's origin, under a field's ground. The importer now places a PlayerStart at
   the first spawn marker, a little over the ground.
+- **`stones: 'scatter'`: the scree's stones are the engine's to scatter.** `resolveHandoff(…, { stones })`, `'placed'`
+  as it was. On a field with scree each stone set leaves as its first stone, a mesh, and `field.stones` says what the
+  page stood: how many, what that comes to a square metre of the field's scree, and for the small stones and the
+  ones big enough to cast their share, their radii and how far a centre stands over the ground. The land script
+  builds a PCG graph beside the grass's (`PCG_MojuloStones`, a volume `MojuloStones`): a point kept as often as the
+  ground there is scree, turned, sized, lifted, one of the class's sets by how many the page stood of each. The
+  list beside the GLB is the plants' alone. On a forest trail the engine stood about four fifths of the page's
+  count; the page's own lie about a quarter off the scree, a trail's rubble, which does not cross, nor the ground a
+  trunk has claimed, nor a face too steep. The frame is the same either way. Not reachable from an export tool yet.
 - **Tried, not in the pack: plants by PCG, through the editor's own MCP server** (Unreal 5.8.2, the valley-morning
   path's field). With `ModelContextProtocol`, `AllToolsets` and `PCG` enabled in the project, the full editor run
   offscreen with `-ModelContextProtocolStartServer` serves its tools over HTTP on this machine, and a client outside

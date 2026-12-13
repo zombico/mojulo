@@ -102,7 +102,7 @@ const uproject = (title, field = false) => `${JSON.stringify({
     // (a field's land is laid as a Landscape Patch, handoff_land.py)
     ...(field ? [{ Name: 'LandscapePatch', Enabled: true }] : []),
     // (a green field's grass is scattered by a PCG graph the land script builds: Unreal's own plugin)
-    ...(field?.grass ? [{ Name: 'PCG', Enabled: true }] : [])],
+    ...(field?.grass || field?.stones ? [{ Name: 'PCG', Enabled: true }] : [])],
 }, null, 2)}\n`;
 
 // (the page lights with its solve, the sun, the lamps and the ambient, nothing else: no Lumen, no screen-space

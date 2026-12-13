@@ -524,6 +524,152 @@ def grow():
     log('the grass: a PCG graph', path, 'on the field,', GRASS_PER_M2, 'points a square metre', ('- missed ' + '; '.join(missed)) if missed else '')
 
 
+STONE_REACH = float(os.environ.get('MOJULO_STONE_REACH', '250'))
+STONE_REACH_LEAST = 60.0
+
+
+def strew():
+    """THE SCREE'S STONES, Unreal's own way (a handoff resolved with `stones: 'scatter'`, handoff.json `field.stones`): a
+    PCG graph over the field, as the grass's. For each size class of the page's stones (far: the small ones; near: the
+    ones big enough to cast) the Landscape is sampled the class's share of the page's own stones a square metre, a point
+    kept as often as the ground there is scree (the field's scree weights; a die against it, so half-scree ground holds
+    half the stones, as the page's does), turned about, sized between the radii most of the page's have, lifted the
+    page's share of a radius over the ground, and one of the class's sets (a shape in a tone) spawned on it by how many
+    the page stood of each. Not carried: a trail's rubble, the ground a trunk has claimed, a face too steep to hold a
+    stone. Each stone is drawn out to STONE_REACH times its radius (STONE_REACH_LEAST metres at the least)."""
+    S = F.get('stones') if F else None
+    if not isinstance(S, dict):
+        return
+    if not hasattr(unreal, 'PCGGraph') or not hasattr(unreal, 'PCGVolume'):
+        OUT['strewn'] = {'skipped': 'the PCG plugin is not enabled in this project'}
+        return
+    eal, eas, missed = unreal.EditorAssetLibrary, unreal.get_editor_subsystem(unreal.EditorActorSubsystem), []
+    tex = unreal.load_asset(FIELD + '/T_Land_' + str(S.get('ground', 'scree')))
+    if tex is None:
+        OUT['strewn'] = {'skipped': 'the field carries no ' + str(S.get('ground')) + ' weights'}
+        return
+    meshes = {}
+    for a in eal.list_assets(ROOT, True, False):
+        m = a.split('.')[0]
+        if '/form_stones_' in m and m.rsplit('/', 1)[1] not in meshes:
+            o = unreal.load_asset(m)
+            if isinstance(o, unreal.StaticMesh):
+                meshes[m.rsplit('/', 1)[1]] = o
+    clean = lambda n: ''.join(c if c.isalnum() else '_' for c in str(n))  # noqa: E731
+
+    def put(o, **kw):
+        for k, v in kw.items():
+            try:
+                o.set_editor_property(k, v)
+            except Exception as e:  # noqa: BLE001 - a property this Unreal names otherwise: reported, the rest goes on
+                missed.append(o.get_class().get_name() + '.' + k + ': ' + str(e)[:80])
+
+    path = FIELD + '/PCG_MojuloStones'
+    for a in eas.get_all_level_actors():
+        if a.get_actor_label() == 'MojuloStones':
+            eas.destroy_actor(a)
+    if eal.does_asset_exist(path):
+        eal.delete_asset(path)
+    graph = unreal.AssetToolsHelpers.get_asset_tools().create_asset('PCG_MojuloStones', FIELD, unreal.PCGGraph, unreal.PCGGraphFactory() if hasattr(unreal, 'PCGGraphFactory') else None)
+    if graph is None:
+        raise RuntimeError('cannot create ' + path)
+
+    def node(cls, **kw):
+        n, st = graph.add_node_of_type(cls)
+        put(st, **kw)
+        return n, st
+
+    def edge(a, ap, b, bp):
+        if graph.add_edge(a, ap, b, bp) is None:
+            missed.append('edge ' + ap + ' -> ' + bp)
+
+    cx, cy = centre_cm()
+    hx, hy = F['nx'] * F['dx'] * 50.0, F['ny'] * F['dx'] * 50.0
+    # (the ground by a ray onto the Landscape's collision, as the grass's: PCG's own Landscape data is the Landscape
+    # before the patch, in the session that laid it)
+    if hasattr(unreal, 'PCGWorldRayHitSettings'):
+        land, lst = node(unreal.PCGWorldRayHitSettings)
+        try:
+            qp = lst.get_editor_property('query_params')
+            qp.set_editor_property('select_landscape_hits', unreal.PCGWorldQuerySelectLandscapeHits.REQUIRE)
+            lst.set_editor_property('query_params', qp)
+        except Exception as e:  # noqa: BLE001
+            missed.append('ray hit: ' + str(e)[:100])
+    else:
+        land, _ = node(unreal.PCGGetLandscapeSettings)
+    cover, _ = node(unreal.PCGTextureSamplerSettings, texture=tex, use_absolute_transform=True, color_channel=unreal.PCGTextureColorChannel.RED,
+                    transform=unreal.Transform(unreal.Vector(cx, cy, 0), unreal.Rotator(0, 0, 0), unreal.Vector(hx, hy, 100000.0)), force_editor_only_cpu_sampling=True, synchronous_load=True)
+    per, least, classes = float(S.get('per_m2', 1.6)), float(S.get('least', 0.02)), []
+    for n, C in enumerate(S.get('classes') or []):
+        sets = [(meshes.get(clean(x['name'])), x) for x in C.get('sets') or []]
+        lost = [x['name'] for m, x in sets if m is None]
+        if lost:
+            missed.append(str(len(lost)) + ' sets with no mesh, as ' + lost[0])
+        sets = [(m, x) for m, x in sets if m is not None]
+        if not sets:
+            continue
+        lo, hi = float(C['r'][0]), float(C['r'][1])
+        scatter, _ = node(unreal.PCGSurfaceSamplerSettings, points_per_squared_meter=per * float(C['share']), point_extents=unreal.Vector(lo * 100, lo * 100, lo * 100), looseness=1.0, seed=7919 * (n + 1))
+        at, _ = node(unreal.PCGSampleTextureSettings, density_merge_function=unreal.PCGDensityMergeOperation.SET, clamp_output_density=True)
+        # (a die against the scree's share: the share less a number from none to one, kept where any of it is left)
+        die, _ = node(unreal.PCGAttributeNoiseSettings, mode=unreal.PCGAttributeNoiseMode.ADD, noise_min=-1.0, noise_max=0.0, clamp_result=True)
+        keep, _ = node(unreal.PCGDensityFilterSettings, lower_bound=0.0001, upper_bound=1.0)
+        # (a set's mesh is Y-up, as the tuft's: rolled back to stand, turned about, sized to a radius, lifted)
+        turn, _ = node(unreal.PCGTransformPointsSettings, rotation_min=unreal.Rotator(roll=-90, pitch=0, yaw=0), rotation_max=unreal.Rotator(roll=-90, pitch=0, yaw=360), absolute_rotation=True,
+                       scale_min=unreal.Vector(lo, lo, lo), scale_max=unreal.Vector(hi, hi, hi), uniform_scale=True, absolute_scale=True,
+                       offset_min=unreal.Vector(0, 0, float(C.get('lift', 0)) * 100), offset_max=unreal.Vector(0, 0, float(C.get('lift', 0)) * 100), absolute_offset=True)
+        spawn, sp = node(unreal.PCGStaticMeshSpawnerSettings)
+        reach = int(max(STONE_REACH_LEAST, hi * STONE_REACH) * 100)
+        try:
+            sel = sp.get_editor_property('mesh_selector_parameters')
+            entries = []
+            for m, x in sets:
+                entry = unreal.PCGMeshSelectorWeightedEntry()
+                d = entry.get_editor_property('descriptor')
+                d.set_editor_property('static_mesh', m)
+                for k, v in (('instance_start_cull_distance', int(reach * 0.85)), ('instance_end_cull_distance', reach), ('affect_distance_field_lighting', False)):
+                    try:
+                        d.set_editor_property(k, v)
+                    except Exception as e:  # noqa: BLE001 - a property this Unreal names otherwise
+                        missed.append('stone ' + k + ': ' + str(e)[:80])
+                entry.set_editor_property('descriptor', d)
+                entry.set_editor_property('weight', max(1, int(x.get('n', 1))))
+                entries.append(entry)
+            sel.set_editor_property('mesh_entries', entries)
+        except Exception as e:  # noqa: BLE001
+            missed.append('mesh entries: ' + str(e)[:120])
+        edge(land, 'Out', scatter, 'Surface')
+        edge(scatter, 'Out', at, 'Point')
+        edge(cover, 'Out', at, 'BaseTexture')
+        edge(at, 'Out', die, 'In')
+        edge(die, 'Out', keep, 'In')
+        edge(keep, 'Out', turn, 'In')
+        edge(turn, 'Out', spawn, 'In')
+        classes.append({'id': C.get('id'), 'per_m2': round(per * float(C['share']), 3), 'r': [lo, hi], 'sets': len(sets), 'reach_m': reach / 100})
+    if not classes:
+        OUT['strewn'] = {'skipped': 'no stone set of the handoff was found as a mesh', **({'missed': missed} if missed else {})}
+        return
+    eal.save_asset(path, False)
+    vol = eas.spawn_actor_from_class(unreal.PCGVolume, unreal.Vector(cx, cy, (F['z0'] + F['z1']) * 50.0))
+    vol.set_actor_label('MojuloStones')
+    try:
+        vol.set_editor_property('is_spatially_loaded', False)
+    except Exception as e:  # noqa: BLE001
+        missed.append('spatially loaded: ' + str(e)[:80])
+    vol.set_folder_path('Mojulo/Field')
+    vol.set_actor_scale3d(unreal.Vector(hx / 100.0, hy / 100.0, max(10.0, (F['z1'] - F['z0']) * 1.0)))
+    comp = vol.get_editor_property('pcg_component')
+    comp.set_graph(graph)
+    try:
+        comp.set_editing_mode(unreal.PCGEditorDirtyMode.NORMAL, unreal.PCGEditorDirtyMode.NORMAL)
+    except Exception as e:  # noqa: BLE001
+        missed.append('editing mode: ' + str(e)[:80])
+    comp.generate(True)
+    ST['stones'] = comp
+    OUT['strewn'] = {'graph': path, 'volume': 'MojuloStones', 'ground': S.get('ground'), 'page': S.get('n'), 'classes': classes, **({'missed': missed} if missed else {})}
+    log('the stones: a PCG graph', path, 'on the field,', per, 'a square metre of', S.get('ground'), ('- missed ' + '; '.join(missed)) if missed else '')
+
+
 def one_sided(mesh):
     """The tuft's material draws one side of a face. The pack's masters draw both, and Unreal turns a back face's normal
     over: a blade carries its two faces and a normal of its own for each (bent up, lit as the ground is), so drawn both
@@ -541,9 +687,9 @@ def one_sided(mesh):
         return str(e)[:120]
 
 
-def grown():
-    """How many tufts stand, read off the volume's instanced components once the graph has run."""
-    comp = ST.get('grass')
+def grown(what='grass'):
+    """How many tufts stand (or stones lie, `what`), read off the volume's instanced components once the graph has run."""
+    comp = ST.get(what)
     if comp is None:
         return None
     n = 0
@@ -624,31 +770,42 @@ def tick(dt):
                     grow()
                 except Exception as e:  # noqa: BLE001 - the land is laid whatever the grass does
                     OUT['grown'] = {'error': str(e)[:300]}
-                if ST.get('grass') is None:
+                try:
+                    strew()
+                except Exception as e:  # noqa: BLE001 - nor the stones
+                    OUT['strewn'] = {'error': str(e)[:300]}
+                if ST.get('grass') is None and ST.get('stones') is None:
                     finish()
                 else:
                     ST['grew'] = now
             else:
                 ST['next'] = now + 4
         elif ST.get('grew') is not None and now >= ST.get('next_grass', ST['grew'] + 5):
-            n = grown()
-            if (n and n == ST.get('tufts')) or now - ST['grew'] > 120:
-                OUT['grown']['tufts'] = n
-                try:
-                    OUT['grown']['off'] = tufts_off()
-                except Exception as e:  # noqa: BLE001
-                    OUT['grown']['off'] = str(e)[:120]
-                # (the volume is the level's own actor, in a file of its own: saved by name, where the save of what is
+            n, k = grown(), grown('stones')
+            stood = (ST.get('grass') is None or (n and n == ST.get('tufts'))) and (ST.get('stones') is None or (k and k == ST.get('lain')))
+            if stood or now - ST['grew'] > 120:
+                if ST.get('grass') is not None:
+                    OUT['grown']['tufts'] = n
+                    try:
+                        OUT['grown']['off'] = tufts_off()
+                    except Exception as e:  # noqa: BLE001
+                        OUT['grown']['off'] = str(e)[:120]
+                if ST.get('stones') is not None:
+                    OUT['strewn']['stones'] = k
+                # (a volume is the level's own actor, in a file of its own: saved by name, where the save of what is
                 # dirty left it out, measured in 5.8.2)
-                try:
-                    vol = ST['grass'].get_owner()
-                    vol.modify()
-                    OUT['grown']['saved'] = bool(unreal.EditorLoadingAndSavingUtils.save_packages([vol.get_package()], False))
-                except Exception as e:  # noqa: BLE001
-                    OUT['grown']['saved'] = str(e)[:120]
+                for key, rec in (('grass', 'grown'), ('stones', 'strewn')):
+                    if ST.get(key) is None:
+                        continue
+                    try:
+                        vol = ST[key].get_owner()
+                        vol.modify()
+                        OUT[rec]['saved'] = bool(unreal.EditorLoadingAndSavingUtils.save_packages([vol.get_package()], False))
+                    except Exception as e:  # noqa: BLE001
+                        OUT[rec]['saved'] = str(e)[:120]
                 finish()
             else:
-                ST['tufts'] = n
+                ST['tufts'], ST['lain'] = n, k
                 ST['next_grass'] = now + 5
     except Exception as e:  # noqa: BLE001
         finish(str(e))

@@ -400,6 +400,34 @@ describe('the handoff as an Unreal project', () => {
     await expect(resolveHandoff(sk, { copies: 'some' })).rejects.toThrow(/copies/);
   }, 240_000);
 
+  it('stones: \'scatter\' leaves the scree\'s stones to the engine: a mesh a set, and the field says how thick, how big and how many', async () => {
+    const sk = { ref: 'sk_forest', title: 'forest', manifest: { kind: 'geocube', cube: 'valley-morning', show: 'path', seed: 1, biocube: 'forest' } };
+    const placed = await resolveHandoff(sk, { land: 'field', copies: 'list' }), strewn = await resolveHandoff(sk, { land: 'field', copies: 'list', stones: 'scatter' });
+    const stones = (h) => h.instances.filter((x) => x.name.startsWith('form:stones:'));
+    const n = stones(placed).reduce((a, x) => a + x.transforms.length, 0), S = strewn.field.stones;
+    expect(n).toBeGreaterThan(stones(placed).length);
+    expect(placed.field.stones).toBeUndefined();
+    // (each set leaves as its first stone, and is no listed set: the list is the plants')
+    expect(stones(strewn).map((x) => [x.name, x.transforms.length])).toEqual(stones(placed).map((x) => [x.name, 1]));
+    expect(strewn.listed.some((name) => name.startsWith('form:stones:'))).toBe(false);
+    expect(strewn.ledger.scattered).toEqual({ stones: n });
+    // (the record: the page's count, over the field's scree; the classes' shares are of one, their sets every set)
+    const F = strewn.field, scree = F.grounds.find((G) => G.id === 'scree').share * F.nx * F.ny * F.dx ** 2;
+    expect(S).toMatchObject({ ground: 'scree', n });
+    expect(S.per_m2).toBeCloseTo(n / scree, 2);
+    expect(S.classes.reduce((a, C) => a + C.share, 0)).toBeCloseTo(1, 2);
+    expect(S.classes.flatMap((C) => C.sets.map((x) => x.name)).sort()).toEqual(stones(placed).map((x) => x.name).sort());
+    expect(S.classes.reduce((a, C) => a + C.sets.reduce((b, x) => b + x.n, 0), 0)).toBe(n);
+    for (const C of S.classes) { expect(C.r[0]).toBeLessThan(C.r[1]); expect(C.lift).toBeGreaterThan(0); expect(C.lift).toBeLessThan(C.r[1]); }
+    // (the pack: the record in handoff.json's field, and PCG asked of the project)
+    const files = handoffUnrealFiles(strewn, { look: 'engine' });
+    expect(JSON.parse(fileOf(files, 'mojulo/handoff.json').data).field.stones).toEqual(S);
+    expect(JSON.parse(fileOf(files, HANDOFF_UPROJECT).data).Plugins.some((P) => P.Name === 'PCG')).toBe(true);
+    // (by a field's scree: no field, no scatter)
+    await expect(resolveHandoff(sk, { stones: 'scatter' })).rejects.toThrow(/land: 'field'/);
+    await expect(resolveHandoff(sk, { stones: 'some' })).rejects.toThrow(/stones/);
+  }, 240_000);
+
   it('a listed repeat: every stamp\'s place as a set\'s copies are, a name of its own though its group is another\'s too', () => {
     const tpl = [{ corners: [[0, 0, 0], [1, 0, 0], [1, 1, 0]], fill: '#808080' }];
     const reps = [
