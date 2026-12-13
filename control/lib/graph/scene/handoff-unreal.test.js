@@ -18,7 +18,8 @@ import os from 'node:os';
 import path from 'node:path';
 
 import { resolveHandoff, listedRepeats } from './handoff.js';
-import { copyList } from './handoff-common.js';
+import { copyList, handoffJson, HANDOFF_GLOWS } from './handoff-common.js';
+import { geocubeMoonlitOf } from '../era/geocube.js';
 import { handoffUnrealFiles, writeHandoffUnreal, handoffUnrealCommands, whiteHdr, HANDOFF_UNREAL_VERSION, HANDOFF_UPROJECT, HANDOFF_UNREAL_PATHS, HANDOFF_UNREAL_INI, HANDOFF_UNREAL_PLUGIN, HANDOFF_UNREAL_PLUGIN_SOURCES, HANDOFF_UNREAL_TOOLSET } from './handoff-unreal.js';
 
 const UNREAL = process.env.MOJULO_UNREAL;
@@ -422,6 +423,25 @@ describe('the handoff as an Unreal project', () => {
     expect(C.data.readFloatLE((4 * 10 + 2) * 4)).toBe(15);
     expect(copyList({ instances: [] }, 'copies.bin')).toBeNull();
   });
+
+  it('a night of a cube\'s own says its key is a moon, and the record names the groups that are a night\'s lights', async () => {
+    const cube = (c, more = {}) => ({ kind: 'geocube', cube: c, ...more });
+    expect(['city-night', 'gothic-night', 'valley-morning', 'island-noon'].map((c) => geocubeMoonlitOf(cube(c)))).toEqual([true, true, false, false]);
+    expect(geocubeMoonlitOf(cube('city-night', { show: 'room' }))).toBe(false);
+    expect(geocubeMoonlitOf({ kind: 'stage' })).toBe(false);
+    // (the level's record: no hour written, the key said; a written hour says for itself)
+    const env = async (m) => (await resolveHandoff({ ref: 'sk_n', title: 'n', manifest: m }, { what: 'level' })).level.environment;
+    const own = await env({ kind: 'geocube', cube: 'gothic-night', show: 'trail', seed: 1 });
+    expect(own.hour).toBeUndefined();
+    expect(own.key).toBe('moon');
+    const day = await env({ kind: 'geocube', cube: 'island-noon', show: 'trail', seed: 1 });
+    expect(day.key).toBeUndefined();
+    const set = await env({ kind: 'geocube', cube: 'gothic-night', show: 'trail', seed: 1, hour: 12 });
+    expect(set.hour).toBe(12);
+    expect(set.key).toBeUndefined();
+    expect(JSON.parse(handoffJson({ ledger: {}, level: null }, 'v', { materials: {} })).glows).toEqual([...HANDOFF_GLOWS]);
+    expect(HANDOFF_GLOWS).toContain(':night-window');
+  }, 240_000);
 
   it('a trail\'s colour is the same at every hour: the hour\'s light is the engine\'s to cast, not the ground\'s to wear', async () => {
     const at = async (hour) => (await resolveHandoff({ ref: 'sk_forest', title: 'forest', manifest: { kind: 'geocube', cube: 'valley-morning', show: 'path', seed: 1, biocube: 'forest', ...(hour === null ? {} : { hour }) } })).payload.form.land.layers;

@@ -1363,6 +1363,20 @@ export function geocubeAirOf(manifest) {
   return solveCubeAir(cube, { sky: ref.air.dome.horizon, key: ref.light.key?.color ?? cube.light.moon?.color ?? null });
 }
 
+/** Is the outside of the cube a world manifest is painted by lit by a MOON at its own hour: its reference has no sun
+ *  (the cube's `light.moon` is its key)? false for a cube under a sun, an inside, a manifest no cube paints. A manifest's
+ *  own `hour` is not read here: a written hour says for itself where the sun is. */
+export function geocubeMoonlitOf(manifest) {
+  const m = manifest ?? {};
+  if (m.kind === 'layered' || m.show === 'room' || m.show === 'hall') return false;
+  const spec = cubeSpecOf(m);
+  if (spec === undefined || spec === null) return false;
+  let cube;
+  try { cube = readGeocube(spec); } catch { return false; }
+  const ref = SIXTH_GEN_REFERENCES[resolveLook(cube.light.reference)];
+  return !ref?.light?.key && !!cube.light.moon;
+}
+
 /** The bloom the cube a world manifest is painted by asks its pages for (`light.glow`), as a recipe's `light.finish`
  *  word, or null: a cube with no glow, or one whose glow says `bloom: false`. */
 export function geocubeGlowFinishOf(manifest) {

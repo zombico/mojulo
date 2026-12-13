@@ -139,6 +139,18 @@ ENGINE_MOON = 0.125
 ENGINE_NIGHT_EXPOSURE = 0.45
 ENGINE_NIGHT_SATURATION = 0.8
 ENGINE_NIGHT_GAIN = (0.92, 0.98, 1.1)
+# A night's own lights (the handoff's `glows`: lit panes, lamps' lenses) give off their colour this many times over,
+# and the sky's fill is this many times its capture: a moon's shadow in a street is black without it (seen in 5.8.2).
+ENGINE_NIGHT_GLOW = 0.6
+ENGINE_NIGHT_FILL = 12.0
+NIGHT_GLOWS = ()
+
+
+def moonlit(env):
+    """Is the level's key a moon: its hour past the dial's day (era/geocube-hours.js: the sun up from 6 to 18), or, with
+    no hour, a record that says so (`key: 'moon'`: a cube that is a night of its own, a city's)?"""
+    hour = (env or {}).get('hour')
+    return (not (6 <= float(hour) <= 18)) if isinstance(hour, (int, float)) else (env or {}).get('key') == 'moon'
 
 EAL = unreal.EditorAssetLibrary
 ML = unreal.MaterialEditingLibrary
@@ -428,7 +440,15 @@ def lit_master(translucent, masked=False):
     em = expr(m, unreal.MaterialExpressionMultiply, -400, 900)
     ML.connect_material_expressions(emi, 'RGB', em, 'A')
     ML.connect_material_expressions(ef, '', em, 'B')
-    ML.connect_material_property(em, '', unreal.MaterialProperty.MP_EMISSIVE_COLOR)
+    # (and a night's own lights, the handoff's `glows`: the surface's own colour given off, Glow times over; 0, none)
+    gl = scalar_param(m, 'Glow', -600, 1100, 0.0)
+    gm = expr(m, unreal.MaterialExpressionMultiply, -400, 1100)
+    ML.connect_material_expressions(m2, '', gm, 'A')
+    ML.connect_material_expressions(gl, '', gm, 'B')
+    ea = expr(m, unreal.MaterialExpressionAdd, -200, 1000)
+    ML.connect_material_expressions(em, '', ea, 'A')
+    ML.connect_material_expressions(gm, '', ea, 'B')
+    ML.connect_material_property(ea, '', unreal.MaterialProperty.MP_EMISSIVE_COLOR)
     if translucent:
         a1 = expr(m, unreal.MaterialExpressionMultiply, -600, -200)
         ML.connect_material_expressions(base, 'A', a1, 'A')
@@ -708,6 +728,9 @@ class Mats:
         set_scalar(mi, 'RoughnessFactor', pbr.get('roughnessFactor', 1.0))
         set_scalar(mi, 'MetallicFactor', pbr.get('metallicFactor', 1.0))
         set_vec(mi, 'EmissiveFactor', list(g.get('emissiveFactor', [0, 0, 0])) + [1])
+        if NIGHT_GLOWS and key.endswith(NIGHT_GLOWS):
+            set_scalar(mi, 'Glow', ENGINE_NIGHT_GLOW)
+            self.stats['glow'] = self.stats.get('glow', 0) + 1
         if 'base' in tex:
             set_tex(mi, 'BaseTex', tex['base'])
         if 'normal' in tex and g.get('normalTexture'):
@@ -1118,7 +1141,7 @@ def engine_environment(env):
     # (a night's key is the moon, the level's hour past the dial's day (era/geocube-hours.js: the sun up from 6 to 18):
     # ENGINE_MOON of the sun's lux, lighting the atmosphere as the sun does, under a held exposure (above))
     hour = env.get('hour')
-    moon = isinstance(hour, (int, float)) and not (6 <= float(hour) <= 18)
+    moon = moonlit(env)
     out['key'] = 'moon' if moon else 'sun'
     lc.set_editor_property('intensity', ENGINE_SUN_LUX * (ENGINE_MOON if moon else 1.0) * float(s.get('intensity', math.pi)) / math.pi)
     lc.set_light_color(lin(s.get('color', [1, 1, 1])))
@@ -1151,6 +1174,8 @@ def engine_environment(env):
     slc = sl.light_component
     slc.set_editor_property('mobility', unreal.ComponentMobility.MOVABLE)
     slc.set_editor_property('real_time_capture', True)
+    if moon:
+        slc.set_editor_property('intensity', ENGINE_NIGHT_FILL)
     tag(sl, 'mojulo:ambient')
     hz = out['haze']
     if hz:
@@ -1378,6 +1403,8 @@ def build():
     glb = glb_json(rel('level.glb'))
     level = H.get('level') if isinstance(H.get('level'), dict) else None
     env = (level or {}).get('environment', {}) if level else {}
+    global NIGHT_GLOWS
+    NIGHT_GLOWS = tuple(clean(g) for g in H.get('glows', [])) if ENGINE_LOOK and moonlit(env) else ()
     open_sublevel()
     new = import_glb()
     M = Mats(glb)

@@ -39,6 +39,9 @@ import { decodePng } from '../era/tone.js';
 import { encodePng, encodePngRgba } from '../landscape/surface-textures.js';
 
 export const HANDOFF_INSTANCED = Object.freeze(['form:stones:', 'form:flora:', 'form:grass:']);
+/** The groups that are a night's own lights, painted in their lit colour with nothing to say so (a city's lit panes, its
+ *  lamps' lenses, a shop's lit inside): a material whose name ends with one glows in an engine that casts its own night. */
+export const HANDOFF_GLOWS = Object.freeze([':night-window', ':night-shop', ':lamp-glow', ':front-interior-lit']);
 
 export const glbJson = (bytes) => { const b = Buffer.from(bytes); return JSON.parse(b.subarray(20, 20 + b.readUInt32LE(12)).toString('utf8')); };
 export const dataUrlBytes = (u) => Buffer.from(String(u).split(',')[1] ?? '', 'base64');
@@ -115,7 +118,7 @@ export function copyList(h, file) {
 
 export function handoffJson(h, version, { head = {}, materials, terrain = null, sea = null, field = null, copies = null }) {
   const json = { version, handoff: h.ledger?.version ?? null, ...head, level: h.level ?? null, ledger: h.ledger ?? null,
-    materials, instanced: [...HANDOFF_INSTANCED], ...(terrain ? { terrain } : {}), ...(sea ? { sea } : {}), ...(field ? { field } : {}), ...(copies ? { copies } : {}),
+    materials, instanced: [...HANDOFF_INSTANCED], glows: [...HANDOFF_GLOWS], ...(terrain ? { terrain } : {}), ...(sea ? { sea } : {}), ...(field ? { field } : {}), ...(copies ? { copies } : {}),
     ...(h.stands && Object.keys(h.stands).length ? { stands: h.stands } : {}), ...(h.lamps?.length ? { lamps: h.lamps } : {}) };
   return `${JSON.stringify(json, null, 1)}\n`;
 }

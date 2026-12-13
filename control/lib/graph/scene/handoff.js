@@ -61,6 +61,7 @@
  * handoff (the web build, the sound) join as their phases land.
  */
 import { resolveWorldScene, levelSketch } from '../worlds/world-scene.js';
+import { geocubeMoonlitOf } from '../era/geocube.js';
 import { landField, fieldStandsForPart, HANDOFF_LANDS } from './land-field.js';
 import { facesToGlb } from './scene-gltf.js';
 import { stoneForms } from '../form/land-stones.js';
@@ -344,6 +345,9 @@ function environmentOf(sketch, payload) {
   const sky = land?.sky ?? payload.sky ?? null, sun = land?.sun ?? null, sunL = land?.light?.sun ?? null;
   const env = {};
   if (M.hour !== undefined) env.hour = M.hour;
+  // (a cube that is a night of its own, a city under its moon, writes no hour: its key is said to be the moon, for an
+  // engine that casts its own night; a written hour says for itself)
+  else if (geocubeMoonlitOf(M)) env.key = 'moon';
   if (typeof payload.bg === 'string') env.background = payload.bg;
   if (sky && (sky.zenith || sky.horizon)) env.sky = { ...(sky.zenith ? { zenith: hexOf(sky.zenith) } : {}), ...(sky.horizon ? { horizon: hexOf(sky.horizon) } : {}) };
   // (the sun's light in the solve's units, out = base × light: a renderer's directional light is π × its level, as a lamp's)

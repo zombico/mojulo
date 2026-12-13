@@ -131,6 +131,13 @@
   a tenth of a centimetre. A listed set no imported node names is a warning. The full-extent city, its land as mesh:
   well over a million copies and stamps in the list, the import in minutes, under two hundred actors. As a field it
   does not resolve: the height map of a land that size at the field's spacing runs the process out of memory.
+- **A night of a cube's own is a night in Unreal.** The importer knew a night by the level's hour, and a cube that is
+  a night by its own light (a city under its moon) writes none: it came in under a day's sun. The level's record now
+  says `key: 'moon'` where the cube's outside is moonlit and no hour is written, and the importer casts its night on
+  that. With it, two things a city showed: the groups that are a night's own lights (lit panes, a lamp's lens, a lit
+  shop: the record's `glows`) give off their colour at night, and the sky's fill is raised at night, so a moon's
+  shadow is not black. A forest's night under trees reads further for it. A street is still dark: a city's lamps
+  cast no light, the handoff carries none for them.
 - **Tried, not in the pack: plants by PCG, through the editor's own MCP server** (Unreal 5.8.2, the valley-morning
   path's field). With `ModelContextProtocol`, `AllToolsets` and `PCG` enabled in the project, the full editor run
   offscreen with `-ModelContextProtocolStartServer` serves its tools over HTTP on this machine, and a client outside
