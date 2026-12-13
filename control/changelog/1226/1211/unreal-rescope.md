@@ -148,6 +148,14 @@
   puts an unbound volume in mojulo's sublevel that says no Lumen; the project's settings stay the developer's, and
   a machine that draws Nanite gets no such volume. The same measure on a city says its cost is elsewhere: every
   instance in view is drawn in full at any distance, and from above a full-extent city is a few frames a second.
+- **A thing is drawn as far as it can be seen.** Under the engine's look each instanced set is drawn out to a multiple
+  of its copies' size and no further (a pebble leaves a street away, a tree's crown past a kilometre;
+  `MOJULO_REACH`, 0 for none); a grass tuft to a fixed reach, and out of the distance-field shadows; a street lamp
+  lights to a fixed reach from the eye and fades out. Measured as frame times on an M1 Max, the level run as a game:
+  a full-extent city seen from over it went from a few frames a second to well past a display's rate, its street
+  from under twenty to the high twenties; a night city's street on a field with grass from under ten to the high
+  thirties, the grass's distance fields having been half its frame and its lamps a fifth. The stills are the same
+  but for a park seen from far above, which is its ground without its tufts. No simpler far mesh is made yet.
 - **Tried, not in the pack: plants by PCG, through the editor's own MCP server** (Unreal 5.8.2, the valley-morning
   path's field). With `ModelContextProtocol`, `AllToolsets` and `PCG` enabled in the project, the full editor run
   offscreen with `-ModelContextProtocolStartServer` serves its tools over HTTP on this machine, and a client outside

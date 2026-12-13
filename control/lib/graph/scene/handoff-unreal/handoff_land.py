@@ -401,6 +401,7 @@ def measure():
 GRASS_PER_M2 = float(os.environ.get('MOJULO_GRASS_PER_M2') or 5.0)
 GRASS_TUFT = 'form_grass_tuft'
 GRASS_KEEP = 0.3
+GRASS_REACH = float(os.environ.get('MOJULO_GRASS_REACH', '120'))
 
 
 def grow():
@@ -484,6 +485,14 @@ def grow():
         entry = unreal.PCGMeshSelectorWeightedEntry()
         d = entry.get_editor_property('descriptor')
         d.set_editor_property('static_mesh', tuft)
+        # (a tuft is drawn to GRASS_REACH metres and no further, and stays out of the distance-field shadows: a
+        # city's parks are hundreds of thousands of tufts, and their distance fields were half a night street's
+        # frame, measured in 5.8.2 on an M1 Max. Its own cast shadow stays)
+        for k, v in (('instance_start_cull_distance', int(GRASS_REACH * 100 * 0.85)), ('instance_end_cull_distance', int(GRASS_REACH * 100)), ('affect_distance_field_lighting', False)):
+            try:
+                d.set_editor_property(k, v)
+            except Exception as e:  # noqa: BLE001 - a property this Unreal names otherwise
+                missed.append('tuft ' + k + ': ' + str(e)[:80])
         entry.set_editor_property('descriptor', d)
         entry.set_editor_property('weight', 1)
         sel.set_editor_property('mesh_entries', [entry])

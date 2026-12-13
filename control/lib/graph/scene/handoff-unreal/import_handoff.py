@@ -147,6 +147,7 @@ NIGHT_GLOWS = ()
 # (a street lamp's GLB node, and how many times the page's share of the night's light it casts: tuned by eye)
 STREET_LAMP = 'light:form:lamp:street:'
 ENGINE_NIGHT_LAMP = 1.0
+ENGINE_LAMP_REACH = 200.0
 
 
 def moonlit(env):
@@ -971,6 +972,13 @@ def collision(new, M):
 # ---- the instance sets ----------------------------------------------------------------------------------------------
 
 INSTANCES = os.environ.get('MOJULO_INSTANCES', '1') != '0'
+# A SET'S REACH: an instanced set is drawn out to ENGINE_REACH times its copies' size (the mesh's bounding radius at
+# the largest copy's scale) and no further, never under ENGINE_REACH_LEAST metres: a pebble a street away and a blind
+# a district away are a pixel or two each and a city's whole cost from above (measured in 5.8.2: a full-extent city
+# seen from over it, every instance drawn, a few frames a second). At 250 a thing leaves at about four pixels of a
+# 1080-line frame. `MOJULO_REACH` says another multiple; 0, every copy at any distance. The engine's look only.
+ENGINE_REACH = float(os.environ.get('MOJULO_REACH', '250'))
+ENGINE_REACH_LEAST = 60.0
 
 
 COPY_BATCH = 50000
@@ -1077,6 +1085,11 @@ def instance_sets(new):
             comp.set_editor_property('cast_shadow', bool(first.get_editor_property('cast_shadow')))
             for i in range(0, len(places), COPY_BATCH):
                 comp.add_instances(places[i:i + COPY_BATCH], False, True)
+            if ENGINE_LOOK and ENGINE_REACH > 0:
+                big = max(max(abs(t.scale3d.x), abs(t.scale3d.y), abs(t.scale3d.z)) for t in places[::max(1, len(places) // 2000)])
+                reach = int(max(ENGINE_REACH_LEAST * CM, float(mesh.get_bounds().sphere_radius) * big * ENGINE_REACH))
+                comp.set_cull_distances(reach, reach)
+                stats['reach'] = stats.get('reach', 0) + 1
             if comp.get_instance_count() != len(places):
                 raise RuntimeError('%d instances of %d copies' % (comp.get_instance_count(), len(places)))
         except Exception as e:  # noqa: BLE001 - a set this Unreal will not instance stays an actor a copy
@@ -1120,6 +1133,14 @@ def lamps(new, glb, names, night=False):
             if night and str((nd or {}).get('name', '')).startswith(STREET_LAMP):
                 cd *= ENGINE_SUN_LUX * ENGINE_MOON / math.pi * ENGINE_NIGHT_LAMP
             c.set_editor_property('intensity', cd)
+            # (a street's lamps light to ENGINE_LAMP_REACH metres from the eye and fade out over the last fifth: a city's
+            # hundreds, every one lit at any distance, were two fifths of a skyline's frame, measured in 5.8.2)
+            if ENGINE_LOOK and str((nd or {}).get('name', '')).startswith(STREET_LAMP):
+                try:
+                    c.set_editor_property('max_draw_distance', ENGINE_LAMP_REACH * CM)
+                    c.set_editor_property('max_distance_fade_range', ENGINE_LAMP_REACH * CM * 0.2)
+                except Exception as e:  # noqa: BLE001 - a property this Unreal names otherwise
+                    warn('lamp reach', e)
             c.set_editor_property('use_inverse_squared_falloff', True)
             if li.get('range'):
                 c.set_editor_property('attenuation_radius', float(li['range']) * CM)
