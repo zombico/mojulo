@@ -38,6 +38,28 @@ describe('modern-anime', () => {
     for (const style of ['shonen-high', 'z-fighter']) expect(resolveAnimeStyle(style).fringeVersion).toBeUndefined();
   }, 60000);
 
+  for (const look of ['rival', 'heroine']) it(look + ' carries the fringe onto the crown without changing the grid', () => {
+    const hero = character('female', 'modern-anime', look);
+    const eff = animeHeroEffective(hero);
+    expect(eff.fringeVersion).toBe(2);
+    hero.animeStyleResolved.fringeVersion = 1;
+    const prior = animeHeroEffective(hero);
+    expect(prior.fringeVersion).toBe(1);
+    for (const grade of ['play', undefined]) {
+      const draw = spec => animeHead({ ...spec, preset: heroHeadPole(hero), grade });
+      const head = draw(eff), old = draw(prior);
+      expect(animeFaceZoneWarnings(head.hairCoverage, eff.hair)).toEqual([]);
+      expect(Object.values(auditLayered(compileLayered(head))).every(r => r.pass)).toBe(true);
+      for (const name of ['hairFormSideL', 'hairFormSideR', 'hairTempleL4', 'hairTempleR4',
+        ...Object.keys(head.parts).filter(name => name.startsWith('hairFormFringe'))]) {
+        expect(head.parts[name].faces).toEqual(old.parts[name].faces);
+        expect(head.parts[name].offsets).not.toEqual(old.parts[name].offsets);
+      }
+      expect(head.parts.hairCap).toEqual(old.parts.hairCap);
+      expect(head.parts.hairFormBackC).toEqual(old.parts.hairFormBackC);
+    }
+  }, 60000);
+
   it('the bell cut blends one joined fringe while keeping the irises clear', () => {
     for (const blend of [-1, 1.1, 'full']) expect(validateAnimeHair({ hairline: { blend } })).toHaveLength(1);
     const h = { ...character('female', 'modern-anime', 'heroine'), hair: 'bell-cut' };

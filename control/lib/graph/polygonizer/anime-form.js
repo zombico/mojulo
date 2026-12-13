@@ -856,6 +856,9 @@ export function buildAnime(r, options = {}) {
   // Keep the roots buried together so the split shows forehead, not scalp.
   const split = !SB && !SP && !hime ? HF?.hairline?.split ?? 0 : 0;
   const boundary = h.part < 0 ? 3 : 4;
+  const sweptBanks = [1, 2].includes(options.fringeVersion) && FIT && !hime && !SB && !SP &&
+    !HF?.hairline?.blend && HF?.fringeNotch === undefined && !HF?.shapes;
+  const crownFlow = sweptBanks && options.fringeVersion === 2 && FORMS && fringeFit && !options.hat;
   // Sparse cuts keep the centre return and the two cheek points.
   const sparse = HF?.fineLocks === 'sparse';
   const accentRings = PLAY ? 4 : 7;
@@ -912,6 +915,7 @@ export function buildAnime(r, options = {}) {
   const bow = fastener === 'ribbon';
   const ST = arrangement ? null : bow ? { amount: 1, side: 'right', width: 1.04, height: .57, length: h.style === 'long' || hime ? .95 : .52, ...HF.sideTail } : HF?.sideTail ?? null, tailS = ST ? (ST.side === 'right' ? 1 : -1) : 0;
   const tie = ST ? [tailS * (bow ? .91 : .66) * vx, -0.42 + (ST.height ?? 0), 0.42 * depth] : null;
+  const frameCheek = crownFlow && !SS && !ST && !FP && !arrangement;
   const gathered = (control, tip, k) => { if (!ST) return [control, tip]; const A = ST.amount, at = add(tie, [0, 0.05 * Math.sin(k * 1.7), -0.05 * Math.cos(k * 1.3)]); return [mix3(control, mul(add(control, at), 0.5), 0.55 * A), mix3(tip, at, A)]; };
   // sweepSides { amount, from, controlY, tipX, tipY, tipZ }: the temple clumps from index `from` swept back over the ear
   // (the swept-back cut's sides); the ones before it still fall as temple locks
@@ -953,7 +957,13 @@ export function buildAnime(r, options = {}) {
     if (!r.locks?.[temple + 0]) {
       // A longer point splits from the face frame. Its neighbour
       // swings out, exposing a wedge of the background at the tips.
-      lock(temple + 4, capPoint(side * 0.95, 0.52),
+      if (frameCheek) {
+        // A shorter return sweeps in at the jaw, clear of the long side panel.
+        lock(temple + 4, add(capPoint(side * 0.76, 0.31), [-side * 0.044, -0.065, 0.044]),
+          [side * 1.07 * vx, 0.26, -0.67 * depth],
+          [side * 0.60 * vx, (long ? -0.61 : -0.46) * h.length + 0.07 * sign, -0.58 * depth],
+          0.145, [side, 0, -0.78], 1.5, 0.86, false, accentRings);
+      } else lock(temple + 4, capPoint(side * 0.95, 0.52),
         [side * 1.02 * vx, 0.27, -0.63 * depth],
         [side * (short ? 0.86 : 0.70) * vx, y + 0.10 + 0.08 * sign, -0.53 * depth],
         0.082, [side, 0, -0.65], 1.35, 0.68, false, accentRings);
@@ -1246,8 +1256,9 @@ export function buildAnime(r, options = {}) {
     const p = (k - 1) / 2, reach = (x) => 1 - (1 - g.notch) * Math.min(1, Math.abs(x - p) / (p + 0.5));
     // Modern fitted fringe. Each bank keeps its guide curves but rolls into
     // one swept point. The small end ring keeps the welded shell closed.
-    const petal = options.fringeVersion === 1 && FIT && g.name.startsWith('formFringe') &&
-      !hime && !SB && !SP && !blend && !HF?.shapes && HF?.fringeNotch === undefined;
+    const petal = sweptBanks && g.name.startsWith('formFringe');
+    const firstGuide = petal ? Number(g.members[0].slice('fringe-'.length)) : 0;
+    const temple = frameCheek && g.name.startsWith('formSide');
     const bank = members[0].tip[0] + members[k - 1].tip[0] < 0 ? -1 : 1;
     const at = (col, s) => {
       // Recess the valley at the hem, preserving a straight hime cut.
@@ -1258,7 +1269,7 @@ export function buildAnime(r, options = {}) {
         ? 0.065 * s ** 5 : 0;
       // Shallow uneven cuts confined to the lip of the fringe.
       const nick = blend && col.mid !== undefined ? blend * (col.mid % 3 === 1 ? 0.076 : 0.031) * s ** 9 : 0;
-      const t = petal ? s * (0.60 + 0.40 * reach(col.x)) : s * reach(col.x) * (1 - valley - notch - nick);
+      const t = (petal || temple) ? s * (0.60 + 0.40 * reach(col.x)) : s * reach(col.x) * (1 - valley - notch - nick);
       if (col.m !== undefined) { const c = curveAt(members[col.m], t); return { center: c.center, T: c.thickDir, th: c.th }; }
       if (col.mid !== undefined) {
         const a = curveAt(members[col.mid], t), b = curveAt(members[col.mid + 1], t), th = (a.th + b.th) / 2;
@@ -1277,22 +1288,49 @@ export function buildAnime(r, options = {}) {
     for (let r = 0; r <= R; r++) {
       O.push([]); I.push([]);
       const s = r / R;
-      const spine = petal && at(cols[k], s);
-      for (const col of cols) {
-        const q = at(col, s);
-        if (petal) {
+      const row = cols.map(col => at(col, s));
+      const spine = row[k];
+      for (let i = 0; i < cols.length; i++) {
+        const col = cols[i], q = row[i];
+        if (petal || temple) {
           const u = (col.x - p) / (p + 0.5);
           const close = 0.98 * s ** 4;
-          const center = mix3(q.center, spine.center, close);
-          center[0] += bank * (0.34 * s ** 5 - 0.175 * s * s) * vx;
-          center[1] -= 0.014 * h.fringe * s ** 3;
+          // Ease a sharp change between edited guides without smoothing
+          // across a parting or shortening the centre guide at its tip.
+          const fair = crownFlow && i > 0 && i < cols.length - 1
+            ? mix3(q.center, mix3(row[i - 1].center, row[i + 1].center, 0.5), 0.60)
+            : q.center;
+          const center = mix3(fair, spine.center, close);
+          if (temple) {
+            center[0] += bank * (0.11 * s - 0.18 * s ** 4) * vx;
+            center[2] -= 0.27 * s ** 3 * depth;
+          } else {
+            center[0] += bank * (0.34 * s ** 5 - 0.175 * s * s) * vx;
+            center[1] -= 0.014 * h.fringe * s ** 3;
+          }
           // Slide the crown of the cross-section toward the leading lip.
           const arch = (1 - u * u) * (1 + bank * (s - 0.35) * u);
           const th = Math.max(0.002, q.th * (1 - 0.86 * close));
           const normal = unit(mix3(q.T, spine.T, close));
-          const base = FIT.drape(center, 0.012 + th, 0.45 * s);
-          O[r].push(add(base, mul(normal, th * (0.18 + (1.15 + RG * 0.5) * arch))));
-          I[r].push(sub(base, mul(normal, th * (0.18 + 0.56 * arch))));
+          // Below the jaw, preserve the free fall. Pulling a temple back
+          // onto the skull until the last fitted row puts a kink in the tip.
+          const base = FIT.drape(center, 0.012 + th, temple ? 0 : 0.45 * s);
+          let outer = add(base, mul(normal, th * (0.18 + (1.15 + RG * 0.5) * arch)));
+          let inner = sub(base, mul(normal, th * (0.18 + 0.56 * arch)));
+          // Both banks emerge from the part. Lay the closed root on the
+          // same dome as the cap, then hand back to the edited guides.
+          const release = temple ? 0.50 : 0.68;
+          if (crownFlow && s < release) {
+            const f = s / release, weight = f * f * (3 - 2 * f);
+            const az = temple ? bank * (1.06 + 0.38 * u + 0.32 * f)
+              : h.part * (1 - f) + (firstGuide + col.x - 4) * (0.15 + 0.13 * f);
+            const seat = capPoint(az, 0.04 + 0.79 * f);
+            const n = unit(sub(seat, [0, 0.28, 0.1]));
+            outer = mix3(add(seat, mul(n, -0.018 + f * (0.052 + 0.125 * arch))), outer, weight);
+            inner = mix3(sub(seat, mul(n, 0.04)), inner, weight);
+          }
+          O[r].push(outer);
+          I[r].push(inner);
           continue;
         }
         const th = Math.max(0.004, q.th);
