@@ -54,8 +54,14 @@ The foreground uses hand-placed instanced geometry, generated textures and a sta
 
 The corner opens in view **5**, beside the lane fence. Press **Space** to climb at any reachable stretch of pale cedar. Move with WASD or arrows. Grande balances automatically. Steer toward a branch at the junction. Hold a direction and press Space to drop on that side. If there is no clear landing, move along the fence. On a fence Grande automatically uses a quiet four-beat walk. Shift quickens the steps without breaking into a trot. The animation follows distance along the cap, with the hind paws tracing the forepaw path and the tail counterbalancing turns.
 
+Grande steps in, grips the high crosspiece and braces his rear paws on the lower rails before pulling over the cap. For a quick crossing, press **Space** from view **5**, wait for the quiet walk prompt, then hold **A** and tap **Space**. He backs down facing the fence and releases just above the ground.
+
+Try **6** for the garage drainpipe, **7** for the maple and **8** for the cedar pole. Press **Space** to climb and press it again to descend, including partway up. These three routes end in a hanging pose. The ramp still provides roof access.
+
+The corner derives reach, step height and grip width from Grande’s rig. Routes in `climb.mjs` supply the actual supports. A smooth wall or an unbracketed pipe provides no route. The first brace must put the cap within reach, and each later foothold must be close enough to the previous one.
+
 From the starting view, climb and follow the cap forward. Drop left into the pumpkin patch. Press **E** near the scarecrow. Cross the divider to reach the laundry court and check the open box on the picnic table. The slice can be taken once per page load. The time slider changes lighting and resident schedules independently of the collected item.
 
 The neighbour and cook can spot Grande on the ground. Climbing a fence or breaking their line of sight lets attention fade. A sighting gives feedback without failing this exploration study.
 
-The fence endpoints in `yards.mjs` define the planks, collision and climbable routes together. A junction needs a common endpoint. Run `node --test yards.test.mjs evening.test.mjs` from this directory.
+The fence endpoints in `yards.mjs` define the planks, collision and climbable routes together. A junction needs a common endpoint. Run `node --test climb.test.mjs yards.test.mjs evening.test.mjs` from this directory.

@@ -17,12 +17,13 @@ nav[hidden],#time[hidden]{display:none}
 @media(max-width:1050px){nav span{display:none}}
 @media(max-width:530px){nav:first-of-type{white-space:normal;text-align:center;width:95vw}}
 </style>
-<nav><button data-view="5">5　Fences</button> · <button data-view="1">1　Porch</button> · <button data-view="2">2　Lane</button> · <button data-view="3">3　Crossing</button><span>WASD　Drag look　Space climb/drop　E use</span><button data-view="4">4　Grande</button> · <button id="hide">H　Hide</button></nav>
+<nav><button data-view="6">6　Drain</button> · <button data-view="5">5　Fences</button> · <button data-view="1">1　Porch</button> · <button data-view="2">2　Lane</button> · <button data-view="3">3　Crossing</button><span>WASD　Drag look　Space climb/drop　E use</span><button data-view="4">4　Grande</button> · <button id="hide">H　Hide</button></nav>
 <nav id="time"><output id="clock"></output><input id="seek" aria-label="Minutes from dusk" type="range" min="0" max="360" step=".1"><button id="pause"></button><button id="rate">1×</button></nav>
 <nav id="hint" hidden></nav>
 <nav id="acts" style="bottom:78px" hidden><button data-act="blink">Blink</button> · <button data-act="sniff">Sniff</button> · <button data-act="scratch">Scratch</button></nav>
 <script type="importmap">/*modules*/</script>
 <script type="module">
+import {fenceSteps,fenceGrip,supports,canClimb,fencePose,footHeight,handOffset,anchorHeight,shaftPose} from 'climb';
 import {rails,cap,railWidth,stride,footfall,nearRail,along,landing,yardAt,spots} from 'yards';
 import {end,routines,smooth,timeLabel,windowFade} from 'evening';
 import * as T from 'three';
@@ -463,6 +464,23 @@ for(let i=0;i<6;i++){
  put(2.34,29.18,.59+i*.072,.82,.08,.03,cream);
 }
 for(const x of [-9.4,-1.68,6.5,15.62,22.46])light(x,34.18,2.84,4.27);
+// Three climbable lane props. Bare walls never register a grip.
+for(const s of supports){
+ const holds=[...new Set([...s.steps,handOffset,...s.steps.map(h=>h+handOffset)].map(h=>Math.round(1000*h)/1000))];
+ if(s.kind==='pipe'){
+  post(s.x,s.y,1.73,s.radius,3.46,0x50717b);
+  block(s.x,s.y,.24,.24);
+  beam([s.x,s.y,3.4],[s.x,10.25,3.4],.166,0x516975);
+  for(const z of holds){
+   put(s.x,s.y+.066,z-.028,.44,.31,.056,0xc38c61);
+   post(s.x,s.y,z,.113,.065,0x423342);
+  }
+ }else if(s.kind==='timber'){
+  for(const z of holds)put(s.x,s.y,z-.026,.375,.191,.052,0xa56a45);
+ }else{
+  for(const z of holds)post(s.x,s.y,z-.025,s.radius+.022,.05,0x673e30);
+ }
+}
 const buildings=blocks.filter(([, ,w,d])=>w>=2&&d>=2);
 const opaque=[...buildings];
 const firstFence=blocks.length;
@@ -474,7 +492,7 @@ for(const r of rails){
   rail((j+.5)*w,.68,w-.01,.065,1.36,pick([0xb26348,0x934538,0xab5340,0x85463f]));
   if(j%9===0)rail(j*w,.72,.19,.19,1.44,wood);
  }
- for(const z of [.22,1.2])rail(length/2,z,length,.15,.095,0x763d35);
+ for(const z of fenceSteps)rail(length/2,z-.038,length,.165,.076,0x763d35);
  rail(length/2,1.39,length,.15,.12,wood);
  rail(length/2,1.48,length+.06,railWidth,.08,0xefad69);
  for(const a of [0,length])rail(a,1.47,.27,.27,.105,cream);
@@ -784,11 +802,11 @@ function placeLeg({side,front,upper,lower,tip,ends},amount,lean){
  alignBone(lower,second,tip.position.clone().sub(lower.position));
 }
 function narrowWalk(dt,distance){
- // Roll into the pose in the air. On a halt settle any raised paw, with
+ // Settle each paw as the chest comes over the cap, with
  // no cycling of the legs while standing still.
- const amount=jump?(jump.h===cap?smooth(.2,.93,jump.t):1-smooth(.07,.8,jump.t)):Number(riding);
+ const amount=climb?climb.p.perch:Number(riding);
  if(!amount){travel=pace=balance=0;return}
- const walking=riding&&!jump&&distance>0;
+ const walking=riding&&!climb&&distance>0;
  if(walking)travel+=distance;
  pace+=(Number(walking)-pace)*(1-Math.exp(-dt*(walking?16:22)));
  const phase=2*pi*travel/stride;
@@ -852,14 +870,17 @@ const keys=new Set(),nav=document.querySelector('nav');
 const feet=new T.Mesh(disk,shade.clone());feet.material.color.set(0x24102c);feet.scale.set(2.14,1.58,1);scene.add(feet);
 let yardView,x,y,z,yaw,facing,dist,height,pitch,pose,camBlend;
 function view(index){
- travel=pace=balance=0;camBlend=null;riding=false;jump=null;until=alert=0;seen=false;
+ travel=pace=balance=0;camBlend=null;riding=false;climb=null;until=alert=0;seen=false;
  const n=Number(index);yardView=n===5;
  [x,y,yaw,facing,dist,height,pitch]=[
   [-.51,3.09,.058,-1.88,3.78,1.34,-.018],
   [18.89,6.7,-.059,0,5.85,2.3,.104],
   [-1.13,22,-.3,-.58,5,1.62,.015],
   [-.51,3.09,.058,-2.69,2.76,1.14,.137],
-  [18.81,4.82,-.40,1.57,4.27,3.65,.45]
+  [18.81,4.82,-.40,1.57,4.27,3.65,.45],
+  [26.44,8.82,.93,0,3.42,1.51,.16],
+  [26,5.2,.75,0,3.48,1.55,.18],
+  [23,1.28,.82,0,3.48,1.55,.18]
  ][n-1];
  repose=n===2?"fours":n===1?"smirk":"idle";
  portrait=n===4;acts.hidden=!portrait||nav.hidden;rest=0;requested='';
@@ -873,7 +894,7 @@ onkeydown=e=>{
  if(e.target===slider&&e.code.startsWith('Arrow'))return;
  keys.add(e.code);
  if(e.repeat)return;
- if(['1','2','3','4','5'].includes(e.key))view(e.key);
+ if(['1','2','3','4','5','6','7','8'].includes(e.key))view(e.key);
  if(['Space','KeyE'].includes(e.code)){e.preventDefault();action(e.code)}
  if(e.code==='KeyN'){running=minute===end;setTime(running?0:end)}
  if(portrait&&actions[e.code])gesture(actions[e.code]);
@@ -891,23 +912,137 @@ function ground(a,b){
  if(a< -2.62||a>26.95||b<.32||b>27||blocks.some(([u,v,w,d])=>Math.abs(a-u)<w+.24&&Math.abs(b-v)<d+.24))return null;
  return ramp(a,b);
 }
-let riding=false,jump=null,gotSlice=false,spin=0,notice='',until=0,alert=0,seen=false;
+let riding=false,climb=null,gotSlice=false,spin=0,notice='',until=0,alert=0,seen=false;
 const hint=document.querySelector('#hint');
 function say(msg){notice=msg;until=seconds+2.3}
-function target(){
- if(nearRail(x,y).d<1.16&&z<.2)return 'Climb';
- return '';
+// The bind pose sets the reach. Allow a little for the fingers and keep
+// a bent elbow when reaching forward across the belly.
+const size=panda.scale.x;
+const reach={
+ hand:size*(bones.upperArmR.position.z+.08+
+  bones.upperArmR.position.distanceTo(bones.foreArmR.position)+
+  bones.foreArmR.position.distanceTo(bones.handR.position)),
+ step:size*(bones.thighR.position.z-bones.metaR.position.z)*.9,
+ wrap:size*bones.upperArmR.position.x
+};
+function obstacleBetween(a,b,u,v){
+ for(let i=1;i<9;i++){
+  const k=i/10;
+  if(blocks.some(([cx,cy,w,d])=>Math.abs(a+(u-a)*k-cx)<w+.09&&Math.abs(b+(v-b)*k-cy)<d+.09))return true;
+ }
+ return false;
 }
-function hop(u,v,h){
- const approach=-Math.atan2(u-x,v-y);
- const {dx,dy}=nearRail(u,v).r;
+function target(){
+ if(z>.04||riding||climb)return null;
+ const p=nearRail(x,y);
+ const surfaces=[{...fenceGrip,x:p.x,y:p.y,radius:railWidth/2,label:'Fence'},...supports];
+ for(const s of surfaces){
+  const d=Math.hypot(s.x-x,s.y-y);
+  if(d-s.radius>reach.step*2||!canClimb(s,reach))continue;
+  // Walk the short approach only if it is clear.
+  const k=Math.max(0,1-(s.radius+.37)/d);
+  if(!obstacleBetween(x,y,x+(s.x-x)*k,y+(s.y-y)*k))return s;
+ }
+ return null;
+}
+const turnAngle=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));
+function beginClimb(s,gx,gy,descending=false){
+ const approach=-Math.atan2(s.x-gx,s.y-gy);
+ const {dx,dy}=nearRail(s.x,s.y).r;
  const sign=dx*Math.sin(yaw)+dy*Math.cos(yaw)<0?-1:1;
- const end=h===cap?-Math.atan2(dx*sign,dy*sign):approach;
- jump={x,y,z,u,v,h,t:0,start:facing,approach,end};
- pose=false;
+ const end=descending?facing:-Math.atan2(dx*sign,dy*sign);
+ climb={s,gx,gy,approach,end,start:descending?approach:facing,descending,
+  t:descending?1:0,shaft:s.kind!=='fence'};
+ riding=false;pose=false;pace=balance=travel=0;
+}
+function progressGrip(dt){
+ const j=climb,{s,shaft,descending}=j;
+ const duration=shaft?3.05:descending?1.18:1.59;
+ j.t=T.MathUtils.clamp(j.t+(descending?-dt:dt)/duration,0,1);
+ const t=j.t;
+ const p=fencePose(t);
+ if(shaft){
+  const contact=shaftPose((t-.18)/.82*s.steps.length,s.steps.length);
+  p.close=smooth(0,.17,t);p.over=p.low=p.perch=0;
+  p.rise=anchorHeight(s.steps,contact.rise);p.reach=p.push=smooth(.07,.18,t);
+  p.left=anchorHeight(s.steps,contact.left);p.right=anchorHeight(s.steps,contact.right);
+ }
+ // Back down facing the support. Let go only over the last low step.
+ if(descending&&!shaft){
+  p.rise=.32*smooth(.24,.36,t)+Math.max(0,p.rise-.32);
+  p.reach*=smooth(.27,.36,t);
+  p.push*=smooth(.24,.36,t);
+  p.dip=.072*Math.sin(pi*smooth(.11,.245,t));
+ }
+ const distance=T.MathUtils.lerp(Math.hypot(s.x-j.gx,s.y-j.gy),s.radius+.358,p.close)*(1-p.over);
+ x=s.x+Math.sin(j.approach)*distance;
+ y=s.y-Math.cos(j.approach)*distance;
+ z=p.rise;
+ facing=j.start+turnAngle(j.start,j.approach)*p.close+turnAngle(j.approach,j.end)*p.perch;
+ j.p=p;j.distance=distance;
+ if(descending&&t===0){x=j.gx;y=j.gy;z=0;climb=null}
+ if(!descending&&t===1&&!shaft){riding=true;z=cap;climb=null}
+}
+// Solve each arm and leg towards a grip in world space. Carry the digits
+// with the wrist, including the rotation from reach to palm-down contact.
+function gripLimb(leg,target,weight){
+ const {upper,lower,tip,ends,side,front}=leg;
+ const first=lower.position.clone().sub(upper.position),second=tip.position.clone().sub(lower.position);
+ const old=tip.position.clone();
+ tip.position.lerp(target,weight);
+ const dir=tip.position.clone().sub(upper.position);
+ const len=Math.max(.001,dir.length());dir.divideScalar(len);
+ const outward=new V(side*.68,front?-.92:1,-.45);
+ outward.addScaledVector(dir,-outward.dot(dir)).normalize();
+ const a=first.length(),b=second.length();
+ const split=T.MathUtils.clamp((len*len+a*a-b*b)/(2*len),.14*len,.86*len);
+ const elbow=upper.position.clone().addScaledVector(dir,split)
+  .addScaledVector(outward,Math.sqrt(Math.max(.001,a*a-split*split)));
+ lower.position.lerp(elbow,weight);
+ alignBone(upper,first,lower.position.clone().sub(upper.position));
+ alignBone(lower,second,tip.position.clone().sub(lower.position));
+ const rot=axis.clone();
+ for(const b of ends){
+  b.position.sub(old);
+  if(front){b.position.applyQuaternion(rot);b.quaternion.premultiply(rot)}
+  b.position.add(tip.position);
+ }
+ if(front)tip.quaternion.premultiply(rot);
+}
+function gripPose(j){
+ const {p,s,t,shaft,descending}=j;
+ const weight=1-p.perch;
+ const pull=p.reach*weight;
+ const dip=(p.dip||0)/size;
+ const shift=.041*pull;
+ for(const b of balancingBody){b.position.y-=shift;b.position.z-=dip}
+ rotate(face,bones.head.position.clone(),.19*pull-.29*p.low*weight,0,0);
+ rotate(tail,bones.tail.position.clone(),-.23*pull,0,.13*Math.sin(t*10)*pull);
+ for(const leg of legs){
+  const {side,front}=leg;
+  const lateral=side*(shaft?Math.min(.175,s.radius+.035):.214);
+  const near=j.distance-s.radius;
+  let h,amount,forward;
+  if(front){
+   const lead=side<0?.035:0;
+   h=shaft?handOffset+(side>0?p.left:p.right):T.MathUtils.lerp(s.steps.at(-1),s.top,smooth(.302+lead,.421+lead,t));
+   forward=near-.056;
+   amount=p.reach*weight;
+  }else{
+   h=shaft?(side>0?p.right:p.left):footHeight(t,side);
+   if(descending&&!shaft)h*=smooth(.24,.36,t);
+   forward=near-.15;
+   amount=p.push*weight;
+  }
+  const target=new V(lateral/size,forward/size,(h-z+(front?-.012:.059))/size);
+  gripLimb(leg,target,amount);
+ }
 }
 function action(key){
- if(jump)return;
+ if(climb){
+  if(key==='Space'&&climb.shaft)climb.descending=true;
+  return;
+ }
  if(key==='KeyE'){
   if(riding||z>.17)return;
   if(yardAt(x,y)==='Laundry court'&&!gotSlice&&Math.hypot(x-15.51,y-14.91)<1.62){
@@ -920,7 +1055,8 @@ function action(key){
  if(riding){
   const [ax,ay]=direction();
   const p=landing(x,y,ax,ay,(u,v)=>{
-   if(ground(u,v)!==0)return false;
+   if(ground(u,v)!==0||Math.hypot(x-u,y-v)>1.04)return false;
+   if(obstacleBetween(u,v,x+(u-x)*.46,y+(v-y)*.46))return false;
    // The clothesline spans the right side of the deck.
    if((x-17.4)*(u-17.4)<0){
     const crossing=y+(v-y)*(17.4-x)/(u-x);
@@ -929,9 +1065,11 @@ function action(key){
    return true;
   });
   if(!p)return say('Move along the fence for a clear landing');
-  hop(p.x,p.y,0);
- }else if(target()){
-  const p=nearRail(x,y);hop(p.x,p.y,cap);
+  beginClimb({...fenceGrip,x,y,radius:railWidth/2},p.x,p.y,true);
+ }else{
+  const s=target();
+  if(s)beginClimb(s,x,y);
+  else say('Move closer to a grip and a foothold');
  }
 }
 function direction(){
@@ -947,34 +1085,25 @@ function feedback(dt){
  crow.rotation.y=.075*spin*Math.sin(17*spin);
  slice.rotation.z=.09*Math.sin(seconds*2);
  const observers=actorSight;
- const watched=!riding&&!jump&&observers.some(r=>spots(r,x,y,z,opaque));
+ const watched=!riding&&!climb&&observers.some(r=>spots(r,x,y,z,opaque));
  alert=Math.max(0,Math.min(1,alert+dt*(watched?.74:-1.34)));
  if(alert>=1&&!seen){say('Spotted!  ·  Break sight or climb');seen=true}
  if(!alert)seen=false;
  if(riding&&notice.startsWith('Spotted'))until=0;
- const prompt=riding?'Quiet walk  ·  Hold a direction + Space to drop':
-  jump?'':yard==='Laundry court'&&!gotSlice&&z<.2&&Math.hypot(x-15.51,y-14.91)<1.62?'E  ·  Pocket a pizza slice':
+ const grip=target();
+ const prompt=climb?.shaft?climb.s.label+'  ·  Space to lower yourself':riding?'Quiet walk  ·  Hold a direction + Space to drop':
+  climb?'':yard==='Laundry court'&&!gotSlice&&z<.2&&Math.hypot(x-15.51,y-14.91)<1.62?'E  ·  Pocket a pizza slice':
   yard==='Pumpkin patch'&&z<.2&&Math.hypot(x-17.34,y-5.66)<1.64?'E  ·  Spin the scarecrow':
-  target()?'Space  ·  Climb fence':yard;
+  grip?'Space  ·  Climb '+grip.label.toLowerCase():yard;
  hint.textContent=seconds<until?notice:watched?'In sight  ·  '+Math.round(alert*100)+'%':prompt;
  hint.hidden=nav.hidden||portrait||!hint.textContent;
 }
 function move(dt){
- const wasJumping=!!jump,previousFacing=facing;
+ const wasClimbing=!!climb,previousFacing=facing;
  const [a,b]=direction(),run=keys.has('ShiftLeft')||keys.has('ShiftRight');
  const dx=Math.sin(yaw),dy=Math.cos(yaw),ox=x,oy=y;
- if(jump){
-  const j=jump;
-  j.t=Math.min(1,j.t+dt/.54);
-  const t=j.t,k=t*t*(3-2*t);
-  const turn=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));
-  facing=j.start+turn(j.start,j.approach)*smooth(0,.32,t)+turn(j.approach,j.end)*smooth(.56,1,t);
-  x=j.x+(j.u-j.x)*k;y=j.y+(j.v-j.y)*k;
-  z=j.z+(j.h-j.z)*k+.53*Math.sin(t*pi);
-  if(t>=1){
-   z=j.h;riding=z===cap;jump=null;
-
-  }
+ if(climb){
+  progressGrip(dt);
  }else if(a||b){
   pose=false;
   if(riding){
@@ -989,29 +1118,31 @@ function move(dt){
   }
  }
  const moving=Math.hypot(x-ox,y-oy)>.0001;
- if(moving&&!wasJumping){
+ if(moving&&!wasClimbing){
   const diff=-Math.atan2(x-ox,y-oy)-facing;
   facing+=Math.atan2(Math.sin(diff),Math.cos(diff))*(1-Math.exp(-dt*21));
  }
  feedback(dt);
- const low=riding||wasJumping||pose&&repose==='fours';
- animate(wasJumping||riding?'fours':moving?(run?'gallop':'trot'):pose?repose:'idle');mixer.update(dt);
+ const low=riding||wasClimbing||pose&&repose==='fours';
+ animate(climb||riding?'fours':wasClimbing?'idle':moving?(run?'gallop':'trot'):pose?repose:'idle');
+ if(clips.fours===current)current.time=current.getClip().duration*(climb?climb.p.low*.34+.16*smooth(.94,1,climb.t):.5);
+ mixer.update(dt);
  for(const [b,p,q] of saved){p.copy(b.position);q.copy(b.quaternion)}
- idle(dt,moving||jump,low);
+ idle(dt,moving||climb,low);
  panda.position.set(x,y,z);panda.rotation.z=facing;
- panda.rotation.x=jump?(jump.h>.2 ? .59 : -.34)*Math.sin(jump.t*pi):0;
+ if(climb)gripPose(climb);
  const yawDelta=facing-previousFacing;
  balance+=(T.MathUtils.clamp(Math.sin(yawDelta)/Math.max(.01,dt*6),-1,1)-balance)*(1-Math.exp(-dt*8));
- narrowWalk(dt,wasJumping?0:Math.hypot(x-ox,y-oy));
- feet.visible=!jump;feet.position.set(x,y,z+.029);
+ narrowWalk(dt,wasClimbing?0:Math.hypot(x-ox,y-oy));
+ feet.visible=!climb||z<.05;feet.position.set(x,y,z+.029);
  feet.scale.set(riding ? railWidth*1.16 : 2.14,riding?1.14:1.58,1);
  feet.rotation.z=facing;
  // Lift over the low fences. Keep the camera on this side of tall buildings.
  const garden=(!pose||yardView)&&x>13.86&&x<20.35&&y>2.4&&y<17.5;
- const raised=garden||riding||jump;
+ const raised=garden||riding||(climb&&!climb.shaft);
  let len=dist;
  if(!pose||raised)for(let t=.46;t<dist;t+=.12){
-  const obstacles=raised?buildings:blocks;
+  const obstacles=raised||climb?buildings:blocks;
   if(z<2.68&&obstacles.some(([a,b,w,d])=>Math.abs(x-t*dx-a)<w+.12&&Math.abs(y-t*dy-b)<d+.12)){len=t;break}
  }
  const goal=raised?1:0;
