@@ -143,6 +143,10 @@ ENGINE_NIGHT_GAIN = (0.92, 0.98, 1.1)
 # and the sky's fill is this many times its capture: a moon's shadow in a street is black without it (seen in 5.8.2).
 ENGINE_NIGHT_GLOW = 0.6
 ENGINE_NIGHT_FILL = 12.0
+# (with no Lumen (no Nanite here) the sky's fill reaches into every street unshadowed: at Lumen's strength it is a pale
+# blue wash over a lamp's own light, seen in 5.8.2. There it is this much, turned from the sky's blue toward neutral)
+ENGINE_NIGHT_FILL_OPEN = 3.0
+ENGINE_NIGHT_FILL_TINT = (1.0, 0.88, 0.72)
 NIGHT_GLOWS = ()
 # (a street lamp's GLB node, and how many times the page's share of the night's light it casts: tuned by eye)
 STREET_LAMP = 'light:form:lamp:street:'
@@ -1221,7 +1225,12 @@ def engine_environment(env):
     slc.set_editor_property('mobility', unreal.ComponentMobility.MOVABLE)
     slc.set_editor_property('real_time_capture', True)
     if moon:
-        slc.set_editor_property('intensity', ENGINE_NIGHT_FILL)
+        slc.set_editor_property('intensity', ENGINE_NIGHT_FILL if NANITE else ENGINE_NIGHT_FILL_OPEN)
+        if not NANITE:
+            try:
+                slc.set_light_color(unreal.LinearColor(ENGINE_NIGHT_FILL_TINT[0], ENGINE_NIGHT_FILL_TINT[1], ENGINE_NIGHT_FILL_TINT[2], 1.0))
+            except Exception as e:  # noqa: BLE001 - a method this Unreal names otherwise
+                warn('fill tint', e)
     tag(sl, 'mojulo:ambient')
     hz = out['haze']
     if hz:
