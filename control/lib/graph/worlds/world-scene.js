@@ -445,12 +445,15 @@ export async function heroFigure(name, spec, { swing = null, swings = null, hand
   // A rigid split by majority bone tears the triangles spanning the hip.
   // Preserve the authored per-corner weights there, leaving armour rigid.
   const hipSkin = !skinParts && cel && H?.adorn?.language?.orbit && pack.toon;
-  const tail=H?.adorn?.with?.find(piece=>piece.signature?.ponytail)?.signature.ponytail;
+  // A cast may supply the kit directly. On an array, .with is a method.
+  const kit = Array.isArray(H?.adorn) ? H.adorn : H?.adorn?.with;
+  const pieces = Array.isArray(kit) ? kit : [];
+  const tail = pieces.find(piece => piece?.signature?.ponytail)?.signature.ponytail;
   const tailLocks=hipSkin && tail?.twin ? (tail.n ?? 9) : 0;
   const out = { ...pack, clips, ...(tailLocks ? {tailLocks} : {}), ...(hipSkin ? { skinParts: true, hipSkin: true } : {}), ...(held ? { held } : {}), ...(spec.drag && typeof spec.drag === 'object' ? { drag: { ...spec.drag } } : {}), ...(spec.lantern && typeof spec.lantern === 'object' ? { lantern: { ...spec.lantern } } : {}), ...(face ? { face } : {}), ...(response && response.length ? { response } : {}), ...(battle ? { battle } : {}), ...(skinParts ? { skinParts: true } : {}), ...(haloHair ? { haloHair } : {}) };
   // (its palette, held for the cast rig's value and separation reads, color-theorist/cast-rig.js; never on the page)
   if (manifest && manifest.recipe && manifest.recipe.palette) Object.defineProperty(out, 'palette', { value: manifest.recipe.palette, enumerable: false });
-  if (H?.adorn?.with?.some(h=>h.signature?.flight)) out.flightVisor=true;
+  if (pieces.some(piece => piece?.signature?.flight)) out.flightVisor = true;
   return out;
 }
 /** THE HALO'S MARKS (a game whose meter carries a halo, worlds/controllable/style.js): the piloted hero's corners marked
