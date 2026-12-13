@@ -42,6 +42,17 @@ if (nodeMajor < 22 || (nodeMajor === 22 && nodeMinor < 14)) {
   process.exit(1);
 }
 
+if (process.argv[2] === 'sounds') {
+  try {
+    const { sounds } = await import('../lib/graph/sound-library/command.js');
+    console.log(JSON.stringify(await sounds(process.argv.slice(3)), null, 2));
+  } catch (error) {
+    console.error('mojulo sounds:', error.message);
+    process.exitCode = 1;
+  }
+  process.exit(process.exitCode || 0);
+}
+
 // `npx mojulo init` — one-shot installer. Branch out BEFORE this process
 // configures itself as an stdio MCP server (register loader, chdir, the
 // stdout→stderr pin, tool registration, embedder preload). mcp-init.mjs is

@@ -107,14 +107,24 @@ function gridRows(manifest, annotations) {
   }
   const rows = manifest.tracks.map((tr) => {
     const cells = Array.from({ length: N }, (_, i) => {
-      const v = tr.mask[i % tr.mask.length] || 0;
+      const at = lane => Array.isArray(lane) ? lane[i % lane.length] : lane;
+      const len = at(tr.lengths) ?? 1, lock = at(tr.locks);
+      const v = len ? tr.mask[i % tr.mask.length] || 0 : 0;
+      const tags = [];
+      if (at(tr.accent)) tags.push('accent');
+      if (at(tr.slide)) tags.push('slide');
+      if (at(tr.ratchet)>1) tags.push('×'+at(tr.ratchet));
+      if (at(tr.prob)!=null) tags.push(Math.round(100*at(tr.prob))+'%');
+      if (lock) tags.push(...Object.entries(lock).map(([k,x])=>k+' '+x));
       const anns = [...(marks.get(`${tr.name}|${i}`) || []), ...(marks.get(`|${i}`) || [])];
-      const mark = anns.length ? ` mark" title="${esc(anns.map((a) => a.body).join(' · '))}` : '';
-      return `<i class="cell${v ? ' on' : ''}${mark}" style="${v ? `opacity:${(0.35 + v * 0.65).toFixed(2)}` : ''}" data-s="${i}"></i>`;
+      const label = [tr.name, 'step '+(i+1), v ? 'length '+len : 'rest', ...tags, ...anns.map(a=>a.body)].join(' · ');
+      const title = esc(label).replace(/"/g,'&quot;');
+      const cls = ['cell',v && 'on',anns.length && 'mark',lock && 'locked',len>1 && 'held'].filter(Boolean).join(' ');
+      return `<i class="${cls}" title="${title}" aria-label="${title}" style="${v ? `opacity:${(0.35 + v * 0.65).toFixed(2)}` : ''}" data-s="${i}">${v ? at(tr.ratchet)>1 ? '×'+at(tr.ratchet) : at(tr.slide) ? '↗' : at(tr.accent) ? '›' : '' : ''}</i>`;
     }).join('');
     return `<div class="gtrack"><span class="glabel">${esc(tr.name)}</span><span class="gcells" style="grid-template-columns:repeat(${N},1fr)">${cells}</span></div>`;
   }).join('');
-  return `<div class="grid" id="grid" data-steps="${N}">${rows}</div>`;
+  return `<div class="grid" id="grid" data-steps="${N}">${rows}</div>${manifest.tracks.some(t=>t.locks || t.lengths || t.slide || t.ratchet || t.accent) ? '<small>Amber · parameter lock &nbsp; Underline · held &nbsp; ↗ slide &nbsp; › accent &nbsp; × repeats</small>' : ''}`;
 }
 
 export function emitBeatsPlayer(manifest, opts = {}) {
@@ -173,6 +183,9 @@ export function emitBeatsPlayer(manifest, opts = {}) {
     overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .gcells { display:grid; gap:2px; }
   .gcells .cell { display:block; height:16px; border-radius:2px; background:#23233a; position:relative; }
+  .gcells .cell { font: bold 10px/16px monospace; text-align:center; color:#101627; }
+  .gcells .cell.locked.on { background:var(--amber); }
+  .gcells .cell.held.on { box-shadow:inset 0 -3px #fff9; }
   .gcells .cell.on { background:var(--teal); }
   .gcells .cell.mark::after { content:''; position:absolute; top:-3px; left:50%; margin-left:-3px; width:6px; height:6px; border-radius:50%; background:var(--amber); }
   .gcells .cell.head { outline:1px solid var(--amber); outline-offset:0; }
