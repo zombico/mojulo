@@ -1,3 +1,4 @@
+import { livePads } from '../controls/live-pads.js';
 /**
  * play-shell — the light game shell: one self-contained page that runs a game whose levels are worlds, for
  * quick games end to end and as the playtester of the big design loop (design_game's levels).
@@ -275,7 +276,8 @@ ${bareHud ? '  @media (hover:hover) and (pointer:fine){#pauseBtn{display:none!im
 <div id="playtag">playtest · nothing is saved</div>
 <details id="debug"><summary>debug</summary><div class="body" id="debugBody"></div></details>
 <div id="toast" role="status"></div>
-<script>${front ? `
+<script>window.__mojReadPads = ${livePads.toString()};
+${front ? `
 const __mojFront = (${playFrontRuntime.toString()});` : ''}${stageCard ? `
 const __mojStage = (${stageSource(playStageRuntime, stageCard, cfg.stage.background, cfg.stage.titleArt, mana && uiArt)});` : ''}${mana ? `
 ${shellManaScript(manaSounds ? { sounds: manaSounds, soundsK, soundsOf } : null, uiArt)}` : ''}${cine ? `
@@ -1033,7 +1035,12 @@ export function playShellRuntime(cfg, K) {
     requestAnimationFrame(padPoll);
     const cine = FLOW.steps[at.step] && (FLOW.steps[at.step].kind === 'cinematic' || FLOW.steps[at.step].kind === 'cutscene');   // a cinematic has no pause
     if (screen !== 'level' || cine || !navigator.getGamepads) { for (const k in padPrev) delete padPrev[k]; return; }
-    const ps = navigator.getGamepads();
+    const ps = window.__mojReadPads();
+    for (const id in padPrev) {
+      if (ps[Number(id.slice(4))]?.connected) continue;
+      delete padPrev[id];
+      if (pauseBy === id && !seatList.length) pauseBy = null;
+    }
     for (let i = 0; i < ps.length; i++) {
       const p = ps[i];
       if (!p || !p.connected) continue;

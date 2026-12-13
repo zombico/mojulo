@@ -3,7 +3,7 @@
 Audit baseline: `1129-rc` at `5100851`, including PRs #203 and #204 (visuals,
 vehicle registry and its Mana UI/side-map ancestry, Game Bible Studio and
 audio). This is an inventory of merged work, not a feature list for npm
-3.3.0. PR #205 was open at the audit baseline and is not part of this pass.
+3.3.0. For the next merged wave see the [PR #205 audit](astra-205-tool-catchup.md).
 The CLI's `mojulo call` and MCP dispatch through the same registry. Prefer
 the existing tool plus a focused vocabulary card over a second entry point.
 

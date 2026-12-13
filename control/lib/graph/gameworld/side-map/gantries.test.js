@@ -18,3 +18,14 @@ it('guards takeoff, clearance, reach, camera bounds and the floor below a breaka
     expect(() => lay({ ...span, ...change })).toThrow(reason);
   }
 });
+
+it('reserves the swept lane, warning interval and safe landing shoulders', () => {
+  const shuttle={travel:2,seconds:1,dwell:1};
+  const pulse={offset:1,width:1,rest:2,warning:1,active:.5,cool:.6};
+  expect(lay({...span,pulse})[0].pulse).toEqual(pulse);
+  expect(()=>lay({...span,shuttle})).toThrow(/safety/);
+  expect(()=>readGantry([{...span,shuttle},{...span,start:6,end:9}],'test')).toThrow();
+  for(const extra of [{shuttle,pulse},{pulse:{...pulse,warning:.1}},{pulse:{...pulse,width:2}},
+    {shuttle:{...shuttle,seconds:0}},{shuttle,fragile:true}])
+    expect(()=>readGantry([{...span,...extra}],'test')).toThrow();
+});

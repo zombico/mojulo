@@ -1,3 +1,5 @@
+import {driverSource} from '../../playscape/elements/impact-drivers.js';
+import { elementBurst } from '../../playscape/elements/element-burst.js';
 import { safeJson } from '../emit-util.js';
 import { AURA_SRC } from './aura-src.js';
 import { FIRE_COLORANTS } from '../../fire/fire.js';
@@ -130,9 +132,11 @@ function __sprDrop(P) { for (const s of P.sprs) { scene.remove(s); s.material.di
 export function momentScript(kinds, { fx = false, fps = false, cel = false, aura = false, voxel = false, pool = false, bloom = false, flow = null } = {}) {
   const K = kinds.filter((k) => MOMENTS[k]), shake = kinds.includes('shake'), boom = kinds.includes('explosion');
   const spec = Object.fromEntries(K.map((k) => [k, { ...MOMENTS[k], key: MOMENT_KEYS[k] }]));
+  const elemental = K.some(k=>MOMENTS[k].element);
   const bolt = K.some((k) => MOMENTS[k].bolt), light = boom || K.some((k) => MOMENTS[k].light);
   return `
 // MOMENTS: a puff where it was put (${K.join(', ') || 'none'})${boom ? ', explosions (each carries its parts)' : ''}${shake ? ', and the camera shaking' : ''}, once each, on the world clock
+${elemental ? 'const __moDrivers = '+driverSource(K)+';const __moElement = '+elementBurst.toString()+';' : ''}
 const __MO = ${safeJson(spec)};${fx ? `
 const __moTint = (M) => { const c = M.color; if (Array.isArray(c)) return c; if (typeof c === 'string' && c[0] === '#') return [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16) / 255); return __FXLR.tint[M.spec ? 'explosion' : M.is] || [1, 0.92, 0.8]; };` : ''}
 const __moCol = ${safeJson(FIRE_COLORANTS)};
@@ -194,6 +198,12 @@ const __moAir = __moCanvas((x) => { const g = x.createRadialGradient(64, 64, 40,
 `}const __moLive = {};
 function __moMake(M) {
   const S = M.spec || __MO[M.is], col = M.color != null ? __moRgb(M.color) : null, at = M.at, I = { S, at, t0: M.t0, sc: M.scale || 1, sprays: [], extra: [] };
+${elemental ? `  if(S.element){
+    I.element=__moElement(THREE,S.element,col||S.color,S.life,I.sc,at,window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches,__moDrivers,window,M.t0);
+    scene.add(I.element.mesh); I.extra.push(I.element.mesh);
+  }` : ''}
+  if (S.scorch) window.__mojMemory?.scorch(at, S.scorch.r * I.sc, S.scorch.delay + .6 * S.scorch.life);
+  if (S.flow || S.shake || S.scorch) window.__mojWake?.emit(at, I.sc * (S.flow?.size || S.shake || .65));
   S.parts.forEach((p, i) => { const k = col && S.key.includes(i); I.sprays.push(__moSprMake(k && p.ramp ? { ...p, ramp: p.ramp.map((c) => (S.color && c.every((x, j) => x === S.color[j]) ? col : c)) } : p, k ? col : p.color || [1, 1, 1], __moGlyph)); });${flow ? `
   if (S.flow) { I.E = __moFlowEnv(S, at, I.sc); I.sprays.forEach((P) => { if (P.S.flow) P.F = { ...P.S, r: (P.S.r || S.flow.size) * I.sc, size: P.S.size * I.sc }; }); }` : ''}
   const mat = (m) => { m.userData.__fire = true; return m; };
@@ -220,9 +230,10 @@ function __moStep(I, age) {
   const S = I.S, at = I.at, sc = I.sc, sm = (x) => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };${aura ? `
   // the aura blooms (fast, easing out), holds, and fades over its last third
   if (I.aura) { const Q = S.aura, u = (age - Q.delay) / Q.life; __moAU.step(I.aura, at, age, (u <= 0 ? 0 : Math.min(1, Math.sqrt(u / 0.18))) * sc, u > 0 && u < 1, u > 0.65 ? Math.max(0, (1 - u) / 0.35) : 1); }` : ''}
+  ${elemental ? 'if(I.element)I.element.step(age,camera);' : ''}
   // a scaled one: every point out from the spot, every size, by its scale
   const big = (pts) => (sc === 1 ? pts : pts.map((q) => ({ ...q, p: [at[0] + (q.p[0] - at[0]) * sc, at[1] + (q.p[1] - at[1]) * sc, at[2] + (q.p[2] - at[2]) * sc], s: q.s * sc })));
-  I.sprays.forEach((P) => __moSprStep(P, ${flow ? 'P.F && I.E ? __moVayo(P.F, I.E, age, false) : ' : ''}big(__moSpray(P.S, at, age, false)), 1, true));
+  I.sprays.forEach((P,j) => __moSprStep(P, ${elemental?'I.element?.fire ? big(I.element.fire.spray(j,P.S.count,age,S.dur)) : ':''}${flow ? 'P.F && I.E ? __moVayo(P.F, I.E, age, false) : ' : ''}big(__moSpray(P.S, at, age, false)), 1, true));
   if (I.star) { const u = (age - (S.star.delay || 0)) / S.star.life; I.star.visible = u >= 0 && u < 1; I.star.position.set(at[0], at[1], at[2] + S.star.z * sc); const k = sm(u * 4) * (1 - u); I.star.scale.setScalar(sc * S.star.size * (0.4 + 0.8 * Math.sqrt(Math.max(0, Math.min(1, u))))); I.star.material.opacity = Math.min(1, 1.6 * k); I.star.material.rotation = age * 0.6; }
 ${pool ? `  if (I.pool) { const P = S.pool, u = (age - (P.delay || 0)) / P.life; I.pool.visible = u >= 0 && u < 1; if (I.pool.visible) { I.pool.scale.setScalar(P.r * sc * (0.7 + 0.3 * sm(u * 5))); I.pool.material.opacity = P.k * 0.8 * sm(u * 12) * (1 - u) * (1 - u); } }
 ` : ''}${bloom ? `  if (I.bloom) { const B = S.bloom, u = (age - (B.delay || 0)) / B.life; I.bloom.visible = u >= 0 && u < 1; if (I.bloom.visible) { I.bloom.position.set(at[0], at[1], at[2] + B.z * sc); I.bloom.scale.setScalar(B.size * sc * (0.75 + 0.25 * sm(u * 3))); I.bloom.material.opacity = B.k * 0.9 * sm(u * 10) * (1 - u); } }
@@ -270,7 +281,7 @@ ${flow ? `  // the world's bursts, each the flow's blast as big as its reach (a 
     const S = M.spec || __MO[M.is]; if (!S) continue;
     const key = M.is + '|' + M.t0 + '|' + M.at.join(',');
     if (!__moLive[key] && age >= 0 && age < S.dur) __moLive[key] = __moMake(M);${light ? `
-    if (S.light) { const u = (age - (S.light.delay || 0)) / S.light.life; if (u >= 0 && u < 1) { const k = S.light.k * (M.scale || 1) * (1 - u) * (1 - u); if (k > lk) { lk = k; __moLight.position.set(M.at[0], M.at[1], M.at[2] + S.light.z * (M.scale || 1)); }${fx ? `
+    if (S.light) { const u = (age - (S.light.delay || 0)) / S.light.life; if (u >= 0 && u < 1) { const k = S.light.k * ${elemental?'(__moLive[key]?.element?.fire?.K.light(0,age) ?? 1) * ':''}(M.scale || 1) * (1 - u) * (1 - u); if (k > lk) { lk = k; __moLight.position.set(M.at[0], M.at[1], M.at[2] + S.light.z * (M.scale || 1)); }${fx ? `
       // the effect light (fxLight): every moment's own, tinted by its colour, else its kind's
       __fxlPush([M.at[0], M.at[1], M.at[2] + S.light.z * (M.scale || 1)], __moTint(M), __FXLR.moment * k, (__FXLR.momentReach * (M.scale || 1)) ** 2);` : ''} } }` : ''}
   }

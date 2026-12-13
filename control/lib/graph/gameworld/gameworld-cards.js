@@ -105,6 +105,7 @@ import { PACKS, JOINER_CLASSES, BATTLE_CLASSES } from './battles.js';
 import { STALLS as MINIGAME_IDS } from '../playscape/ui/minigames.js';
 import { ROOMS_KEPT } from './minigames.js';
 import { JUICE_REGISTERS, JUICE_LOOKS, JUICE_FLAVORS, JUICE_DIALS, juiceFloor, juiceSignature } from '../scene/juice-style.js';
+import { DECK_PROFILES } from './side-map/zones.js';
 import { WCD_KINDS, WCD_VIAS, WCD_PRINCIPLES } from '../wcd/wcd.js';
 import { QOW_PRINCIPLES, SIGHT } from '../qow/qow.js';
 import { ATLAS_LOOK_IDS } from './atlas-html.js';
@@ -1408,6 +1409,22 @@ function courseCard() {
     'both as a patch (next: first-level; 2D unless the camera or the brief says the round, the other as `or`). Never laid.',
     'The readout\'s laws (course:gap-n) say each gap\'s width, its rise and what the move it teaches reaches; a fall into',
     'a gap puts the hero back on the floor it left. Its floors are the stage\'s beats: what stands on it stands on them.',
+    '',
+    'ZONE-BASED SIDE SCROLLER: use camera: "side" and levels.<id>.sidemap instead of course or walk. Write',
+    'zones as { run: "across" | "up" | "down", screens } or { room: [wide, tall] }. Teach a safe move first,',
+    'test it over a recovery floor, then combine it with a foe. With spawners,',
+    'provide exactly one stations role per spawner. A one-way drop uses drop: "chute" on a down run.',
+    `    deckProfile (visual only): ${DECK_PROFILES.join(' | ')}.`,
+    '    panorama: { theme: "relay" | "sunrise", image? } on an open across run; omit the local image for procedural art.',
+    '    gantry: [{ start, end, rise, fragile? | shuttle? | pulse? }] on an across run. Distances are metres',
+    '    relative to the zone entry. A plain span is static; choose at most one dynamic behavior per span.',
+    '    shuttle: { travel, seconds, dwell }; reserve the full swept lane and a safety floor underneath.',
+    '    pulse: { offset, width, rest, warning, active, cool }; offset is along the span and cycle times are seconds.',
+    '    Leave shoulders at both ends and a continuous safety floor. The compiler checks headroom and jump reach.',
+    '    A mid-stage room can name a roster boss with mini; the final boss uses sidemap.boss and a final room',
+    '    with teach: "boss". The map derives checkpoint placement and arena gates; mini is not a custom encounter recipe.',
+    '    Revise one span with design_game patch at /levels/<id>/sidemap/zones/<i>/gantry/<j>. Read the Game Bible’s',
+    '    side-map page for layout and measured laws. Play the cue at normal speed.',
   );
 }
 

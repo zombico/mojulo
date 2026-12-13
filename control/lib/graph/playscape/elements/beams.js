@@ -157,7 +157,7 @@ export function readStrand(v, where) {
   return out;
 }
 
-export const BEAM_LAYERS = Object.freeze(['color', 'strands', 'charge', 'rings', 'sparks', 'impact', 'shake']);
+export const BEAM_LAYERS = Object.freeze(['color', 'strands', 'charge', 'rings', 'sparks', 'impact', 'shake', 'energy', 'energyGlow']);
 /** An attack: a preset's name (or one in `beams`, play.beams read), or a spec. */
 export function readBeam(v, where, beams = null, explosions = null) {
   if (typeof v === 'string') {
@@ -171,6 +171,10 @@ export function readBeam(v, where, beams = null, explosions = null) {
   const list = v.strands === undefined ? null : Array.isArray(v.strands) ? v.strands : [v.strands];
   if (!list || !list.length) throw new Error(`${where}.strands is one strand or a list ({ form: ray | bolt, speed, width, … })`);
   const out = { color: v.color === undefined ? [1, 1, 1] : readColor(v.color, `${where}.color`), strands: [] };
+  if (v.energy !== undefined && typeof v.energy !== "boolean") throw new Error(where+".energy must be boolean");
+  if (v.energy) out.energy=true;
+  if (v.energyGlow !== undefined && typeof v.energyGlow !== 'boolean') throw new Error(where+'.energyGlow must be boolean');
+  if (v.energyGlow === false) out.energyGlow=false;
   if (v.charge !== undefined && v.charge !== false) {
     const c = v.charge === true ? {} : v.charge;
     if (!isObj(c)) throw new Error(`${where}.charge is { time, size, at: hand | above }`);
@@ -219,17 +223,17 @@ export function readBeams(play) {
 const P = (spec) => readBeam(spec, 'preset');
 export const BEAMS = Object.freeze({
   // a ball of light from cupped hands, a short tail behind it
-  orb: P({ color: [0.45, 0.75, 1], charge: { time: 0.35, size: 0.22 }, strands: { form: 'bolt', speed: 9, width: 0.26, length: 1.1, head: 1.35, taper: 0.85, edge: 'both' }, sparks: { glyph: 'spark', count: 8, from: 'point', z: 0, v: 1.6, life: 0.35, size: 0.07 }, impact: 'flash' }),
+  orb: P({ energy:true, color: [0.45, 0.75, 1], charge: { time: 0.35, size: 0.22 }, strands: { form: 'bolt', speed: 9, width: 0.26, length: 1.1, head: 1.35, taper: 0.85, edge: 'both' }, sparks: { glyph: 'spark', count: 8, from: 'point', z: 0, v: 1.6, life: 0.35, size: 0.07 }, impact: 'flash' }),
   // a long body slithering after its head, pouring into the target
-  serpent: P({ color: [1, 0.48, 0.12], strands: { form: 'bolt', speed: 7, width: 0.3, length: 7, head: 1.7, taper: 0.92, wave: [0.6, 0.28], edge: 'glow' }, sparks: { glyph: 'spark', count: 14, from: 'point', z: 0, v: 1.2, gravity: -1, life: 0.6, size: 0.08 }, impact: 'sparks' }),
+  serpent: P({ energy:true, color: [1, 0.48, 0.12], strands: { form: 'bolt', speed: 7, width: 0.3, length: 7, head: 1.7, taper: 0.92, wave: [0.6, 0.28], edge: 'glow' }, sparks: { glyph: 'spark', count: 14, from: 'point', z: 0, v: 1.2, gravity: -1, life: 0.6, size: 0.08 }, impact: 'sparks' }),
   // gathered at the hands, then a column that reaches, holds and goes
-  ray: P({ color: [0.5, 0.8, 1], charge: { time: 1.2, size: 0.4 }, strands: { form: 'ray', speed: 24, width: 0.42, hold: 1.4, head: 1.5, pulse: 14, edge: 'both' }, rings: { every: 1.8, size: 2.1 }, impact: 'flash', shake: 0.6 }),
+  ray: P({ energy:true, color: [0.5, 0.8, 1], charge: { time: 1.2, size: 0.4 }, strands: { form: 'ray', speed: 24, width: 0.42, hold: 1.4, head: 1.5, pulse: 14, edge: 'both' }, rings: { every: 1.8, size: 2.1 }, impact: 'flash', shake: 0.6 }),
   // a great ball raised over the head, sent slowly down
-  nova: P({ color: [1, 0.55, 0.25], charge: { time: 1.6, size: 1.1, at: 'above' }, strands: { form: 'bolt', speed: 3.2, width: 1.1, length: 0, head: 1, edge: 'ink' }, impact: 'blast', shake: 1 }),
+  nova: P({ energy:true, color: [1, 0.55, 0.25], charge: { time: 1.6, size: 1.1, at: 'above' }, strands: { form: 'bolt', speed: 3.2, width: 1.1, length: 0, head: 1, edge: 'ink' }, impact: 'blast', shake: 1 }),
   // many thin bolts from one hand, each its own speed and curve, all landing
   barrage: P({ color: [1, 0.35, 0.6], strands: { form: 'bolt', speed: 13, width: 0.05, length: 1.4, head: 2, taper: 1, count: 14, stagger: 0.07, vary: 0.55, bow: 2.6, edge: 'glow' }, impact: 'sparks' }),
   // two rays braiding round the line, meeting at the target
-  braid: P({ color: [0.7, 0.5, 1], strands: [{ form: 'ray', speed: 16, width: 0.13, hold: 0.9, head: 1.6, twist: 0.45, wave: [0.42, 0], edge: 'glow' }, { form: 'ray', speed: 16, width: 0.13, hold: 0.9, head: 1.6, twist: 0.45, wave: [0.42, 0], phase: 0.5, edge: 'glow', color: [0.45, 1, 0.8] }], impact: 'flash' }),
+  braid: P({ energy:true, color: [0.7, 0.5, 1], strands: [{ form: 'ray', speed: 16, width: 0.13, hold: 0.9, head: 1.6, twist: 0.45, wave: [0.42, 0], edge: 'glow' }, { form: 'ray', speed: 16, width: 0.13, hold: 0.9, head: 1.6, twist: 0.45, wave: [0.42, 0], phase: 0.5, edge: 'glow', color: [0.45, 1, 0.8] }], impact: 'flash' }),
   // a thin line, there at once, flickering, inked
   laser: P({ color: [1, 0.2, 0.2], strands: { form: 'ray', speed: 90, width: 0.045, hold: 0.35, head: 2.4, pulse: 30, edge: 'ink' }, impact: 'sparks' }),
   // a crackling arc, struck again and again, forking

@@ -1,3 +1,8 @@
+// Re-pinned action-hero for self-contained memory code and non-walkable surface marks.
+// Re-pinned 2026-12-12 after comparing the Mana UI merge with 1129-rc. The controllable fixtures
+// embed new combat and pilot logic. The Mana screens read live pads, water shares the refraction
+// pass, action-hero adds surface memory and sprite-sfx embeds new effects. Pages without those
+// changes keep their hashes, including bare scenes without a wake or memory script.
 // Re-pinned 2026-12-12 after the vehicle registry merge: 18 fixtures embed the changed controllable
 // client, including the follow/drive and side-map changes. The other output hashes are unchanged.
 // Re-pinned 2026-12-05 (a foe gun winds up, its tell rising; a saber's cut in the air carries the drift): every fixture

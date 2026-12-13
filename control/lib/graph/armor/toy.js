@@ -28,7 +28,7 @@ import { r4 } from './plate.js';
 
 export const TOY_ORDER = Object.freeze([[0.0, 'chest'], [0.1, 'boot'], [0.2, 'forearm'], [0.3, 'pauldron'], [0.45, 'brief'], [0.55, 'knee'],
   [0.65, 'collar'], [0.8, 'thighRim'], [0.9, 'plaque']]);
-export const TOY_WORDS = Object.freeze({ pauldron: ['ball', 'none'], chest: ['barrel', 'bodice', 'none'], arms: ['football', 'none'], legs: ['cone', 'none'],
+export const TOY_WORDS = Object.freeze({ orbit: ['flight', 'comet'], pauldron: ['ball', 'none'], chest: ['barrel', 'bodice', 'none'], arms: ['football', 'none'], legs: ['cone', 'none'],
   knees: ['cap', 'none'], collar: ['band', 'none'], brief: ['brief', 'skirt', 'none'], cannon: ['none', 'R', 'L'], gun: ['none', 'R', 'L'] });
 /** the pieces the `gear` word can name: the boots (the boot and its sole), the buster (the arm cannon), the chest */
 export const TOY_GEAR = Object.freeze(['boots', 'buster', 'chest']);
@@ -100,7 +100,7 @@ const PIECES = Object.freeze({
 
 // a piece's mirror: the left part, the left side, a plaque's place across the chest turned over
 const mirror = (p) => {
-  const sig = p.signature ? { ...p.signature, ...(p.signature.kind === 'plaque' && Number.isFinite(p.signature.c) ? { c: -p.signature.c } : {}), ...(p.signature.shape === 'plate' && p.signature.side ? { side: 'L' } : {}) } : p.signature;
+  const sig = p.signature ? { ...p.signature, ...(p.signature.kind === 'plaque' && Number.isFinite(p.signature.c) ? { c: -p.signature.c } : {}), ...((p.signature.shape === 'plate' || p.signature.hub) && p.signature.side ? { side: 'L' } : {}) } : p.signature;
   return { ...p, part: p.part.replace(/R$/, 'L'), ...(p.side ? { side: 'L' } : {}), signature: sig };
 };
 // mass: how far a volume swells past its limb (girth 1 the limb's own)
@@ -119,8 +119,36 @@ export function toySuit(dials, ctx = {}, lang = {}) {
     if (!paired) { kit.push({ id, ...q }); return; }
     kit.push({ id: `${id}R`, ...q }, { id: `${id}L`, ...mirror(q) });
   };
+  const comet=lang.orbit==='comet', powered=has('chest');
+  const trim=powered && comet ? 'Gem' : 'Cuff';
+  const lens=comet ? 'Gem' : 'Plaque';
+  // The rounded cap seats on the arm itself. It replaces the angular overplate.
+  const cap={ ...PIECES.pauldron, signature:{...PIECES.pauldron.signature,
+    side:'R', girth:(comet ? 2.22 : 2.36)*(powered ? 1.13 : 1),
+    squashAlong:comet ? .79 : .87, at:.24, n:2.3,
+    hub:{trim,lens,group:powered ? 'Galaxy' : 'Pec',powered} } };
   const PIECE = {
-    chest: () => { lay('chest', has('chest') ? (lang.chest === 'bodice' ? GEAR.bodice : GEAR.chest) : lang.chest === 'bodice' ? PIECES.bodice : PIECES.chest, false); if (has('chest')) lay('shoulderPlate', GEAR.shoulderPlate, true); },
+    chest: () => {
+      const set=powered ? GEAR : PIECES;
+      const chest=lang.chest==='bodice' ? set.bodice : set.chest;
+      if (!lang.orbit) {
+        lay('chest',chest,false);
+        if (powered) lay('shoulderPlate',GEAR.shoulderPlate,true);
+        return;
+      }
+      // A separate wrap on the lower torso follows the lumbar joint in a bend.
+      lay('waist', { ...PIECES.chest, s: [0, 1.35], group: 'Armor',
+        signature: { kind: 'volume', group: 'Armor', shape: 'slab', n: 2.3, m: 32,
+          girth: 1.08, squash: comet ? [1.32, 1.09] : [1.26, .97],
+          waist: { comet, powered, trim, lens, ornament: orn >= 1 } }
+      }, false);
+      const shell=chest.signature;
+      lay('chest',{...chest,signature:{...shell,
+        mouth:comet ? .64 : .61, base:.68, n:powered ? 2.48 : 2.15,
+        lip:{...shell.lip,w:.065,group:'Pec'},
+        yoke:{comet,trim,lens,group:'Pec',powered}
+      }},false);
+    },
     boot: () => { lay('boot', has('boots') ? GEAR.boot : PIECES.boot, true); lay('sole', has('boots') ? GEAR.sole : PIECES.sole, true); if (has('boots')) lay('bootFin', GEAR.bootFin, true); },
     forearm: () => {
       // (a fixed GUN, `gun`: the cannon under its own id, `gun<S>`, so it rides the hand as the suit does and no buster
@@ -134,7 +162,13 @@ export function toySuit(dials, ctx = {}, lang = {}) {
       // (the buster's VANE along the outside of the cannon arm's forearm)
       if (has('buster')) { const v = massed(GEAR.busterFin, mass); kit.push({ id: `busterFin${C}`, ...(C === 'L' ? mirror(v) : v) }); }
     },
-    pauldron: () => lay('shoulder', PIECES.pauldron, true),
+    pauldron: () => {
+      lay('shoulder', lang.orbit ? cap : PIECES.pauldron, true);
+      // Flexible joint between the rotating upper sleeve and the forearm.
+      if (lang.orbit) lay('elbowHub',{ ...PIECES.pauldron, s:[1.45,1.99],
+        signature:{...PIECES.pauldron.signature,at:.92,girth:1.39,squashAlong:1.12,m:16,rings:9}
+      },true);
+    },
     brief: () => lay('brief', lang.brief === 'skirt' ? PIECES.skirt : PIECES.brief, false),
     knee: () => lay('knee', PIECES.knee, true),
     collar: () => lay('neckband', PIECES.collar, false),

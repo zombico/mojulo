@@ -1,9 +1,32 @@
+import { mountRelay } from './relay-view.js';
+import { buildLineRunner, runnerClock } from './line-runner.js';
 // The camera recipe owns the one-way collision planes. Draw one batched mesh
 // per span so a falling span can leave independently. +x faces the player.
-export function mountGantries(THREE, scene, world) {
-  const moving = [];
+export function mountGantries(THREE, scene, world, engine, runner = buildLineRunner, clock = runnerClock, relay = mountRelay) {
+  const moving = [], mechanisms = [];
   for (const zone of world.camera.rule.zones) for (const deck of zone.gantry || []) {
     const w = deck.s1 - deck.s0, hot = deck.delay > 0;
+    if (deck.shuttle) {
+      const q = deck.shuttle, start = deck.s0 + w/2;
+      const {shell,guide,update} = runner(THREE,w,q.travel);
+      guide.position.set(0,start + q.travel/2,deck.top);
+      shell.position.set(0,start,deck.top);
+      scene.add(guide,shell);
+      mechanisms.push(t => {
+        const offset=engine.shuttleOffset(q,t);
+        shell.position.y=start+offset;
+        const pilot=world.byId?.[world.pilotId], pos=pilot?.transform?.pos;
+        const delta=pos ? pos[1]-shell.position.y : Infinity;
+        const height=pos ? pos[2]-(pilot.rule?.eye||0)-deck.top : Infinity;
+        const distance=Math.hypot(delta,height);
+        if(distance>Math.max(18,world.camera.rule.screen?.[0]||0)+w) return;
+        const foot=pilot?.grounded && delta>=-w/2 && delta<w/2 && Math.abs(height)<.01 ? delta : null;
+        const play=distance<11 && typeof __beatsCue==='function'
+          ? cue=>__beatsCue(cue,.7*(1-distance/11)) : null;
+        update(t,offset,clock(q,t),foot,play);
+      });
+      continue;
+    }
     const lit = hot ? 0xffd24a : 0x61ffff, mid = hot ? 0xd6631d : 0x117eae;
     const dark = 0x101c36, trim = 0x536581;
     const v = [], c = [];
@@ -41,6 +64,17 @@ export function mountGantries(THREE, scene, world) {
         strip(.74,y+.05,-.31,.12,.11,lit);
       }
     }
+    if (deck.pulse) {
+      const {offset,width} = deck.pulse;
+      strip(.74,offset,-.44,width,.44,0x34172e);
+      for(let i=0;i<6;i++) strip(.75,offset+i*width/6,-.39,.09,.27,0xff9632,.1);
+      for (const y of [offset,offset+width]) {
+        strip(-.18,y-.14,0,.28,.52,dark);
+        strip(-.17,y-.08,.06,.16,.38,0xff7223);
+        for(let i=0;i<3;i++) strip(-.15,y-.15,.08+.11*i,.3,.05,trim);
+        strip(-.13,y-.11,.45,.22,.09,0xffed95);
+      }
+    }
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute('position',new THREE.Float32BufferAttribute(v,3));
     geometry.setAttribute('color',new THREE.Float32BufferAttribute(c,3));
@@ -50,6 +84,20 @@ export function mountGantries(THREE, scene, world) {
     mesh.name = 'gantry-' + deck.s0;
     mesh.raycast = () => {};
     scene.add(mesh);
+    if (deck.pulse) {
+      const p=deck.pulse;
+      const y=deck.s0+p.offset+p.width/2;
+      const span=zone.deck?.profile==='relay' && zone.deck.spans.find(([a,b])=>a<=y && b>=y && b-a>=8);
+      // Same dish pivot as deck-view. Other sets feed their relay locally.
+      const source=span ? span[0]+(span[1]-span[0])*.7-.24 : y;
+      const high=span ? span[3]+2.1 : deck.top;
+      const draw=relay(THREE,scene,world,p.width);
+      mechanisms.push(t=>{
+        const {phase,progress}=engine.pulseAt(p,t);
+        draw(phase,progress,y,deck.top,source,high);
+      });
+    }
+
     if (hot) {
       // Two small showers at the broken joints. Reuse the same buffers on reset.
       const streaks = new THREE.BufferGeometry();
@@ -63,7 +111,18 @@ export function mountGantries(THREE, scene, world) {
       moving.push({ mesh, deck, sparks, points });
     }
   }
+  for (const e of world.entities || []) {
+    const spec=e.rule?.foe?.rock?.relay;
+    if(!spec)continue;
+    const draw=relay(THREE,scene,world,spec.width,true);
+    mechanisms.push(()=>{
+      const r=e.foeRock?.relay;
+      if(!r || e.gone || e.downed)return draw(null);
+      draw(r.phase,r.progress,r.y,r.z,e.transform.pos[1],r.z+.38);
+    });
+  }
   return function updateGantries() {
+    for (const update of mechanisms) update(world.time);
     for (const { mesh, deck, sparks, points } of moving) {
       const start = world.camera._deckTimes?.[deck.s0];
       const age = start == null ? 0 : world.time - start;
@@ -91,5 +150,5 @@ export function mountGantries(THREE, scene, world) {
 }
 
 export function gantryScript() {
-  return 'const __updateGantries = (' + mountGantries.toString() + ')(THREE, scene, __world);\n';
+  return 'const __updateGantries = (' + mountGantries.toString() + ')(THREE, scene, __world, __CW, (' + buildLineRunner.toString() + '), (' + runnerClock.toString() + '), (' + mountRelay.toString() + '));\n';
 }

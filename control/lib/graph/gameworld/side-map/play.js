@@ -49,7 +49,14 @@ export function sideMapPlay(layout, { stature, target = 'hero' } = {}) {
     const panorama = Z.panorama && { ...Z.panorama, floors: L.solids
       .filter(r => r.zone === Z.i && r.role === 'floor')
       .map(r => [r.s0, r.s1, r.z0, r.z1]) };
-    return { rect: Z.rect, lock: Z.lock, ...(panorama ? { panorama } : {}), ...(Z.gantry ? { gantry: Z.gantry } : {}), ...(held.has(Z.i) ? { hold: true } : {}), ...(R ? { rise: R.pace } : {}), ...(cp ? { checkpoint: cp.at } : {}), ...(shut ? { shut } : {}), ...(gate ? { gate } : {}) };
+    // Derive the skin from exact solid extents. Never bridge a pit or a doorway.
+    const deck = Z.deckProfile && { profile: Z.deckProfile,
+      walls: L.solids.filter(r=>r.zone===Z.i && r.role==='wall')
+        .map(r=>[r.s0,r.s1,r.z0,r.z1]),
+      spans: L.solids
+      .filter(r => r.zone === Z.i && ['floor','step','slab','rest'].includes(r.role))
+      .map(r => [r.s0,r.s1,r.z0,r.z1]) };
+    return { rect: Z.rect, lock: Z.lock, ...(deck ? { deck } : {}), ...(panorama ? { panorama } : {}), ...(Z.gantry ? { gantry: Z.gantry } : {}), ...(held.has(Z.i) ? { hold: true } : {}), ...(R ? { rise: R.pace } : {}), ...(cp ? { checkpoint: cp.at } : {}), ...(shut ? { shut } : {}), ...(gate ? { gate } : {}) };
   });
   const ladders = L.ladders.map((l, i) => {
     const base = [0, l.foot[0], l.foot[1]], length = r3(l.lip[1] - l.foot[1]);

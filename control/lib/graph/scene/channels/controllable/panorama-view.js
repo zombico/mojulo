@@ -175,7 +175,7 @@ export function mountPanoramas(THREE, scene, world) {
     return map;
   }
   const tops=new Map();
-  for (const {rect,panorama:p} of rule.zones) {
+  for (const {rect,panorama:p,deck:skin} of rule.zones) {
     if (!p) continue;
     const [a,b,lo,hi] = rect, w=b-a, h=hi-lo, mid=(a+b)/2, z=(lo+hi)/2;
     const dawn=p.theme==='sunrise';
@@ -189,7 +189,7 @@ export function mountPanoramas(THREE, scene, world) {
       sky.material.map=map;
       far.dispose();
     });
-    const cables=dawn ? paint(1200,600,suspension) : null;
+    const cables=dawn && !skin ? paint(1200,600,suspension) : null;
     if (cables) {
       cables.wrapS=THREE.RepeatWrapping;
       panel(-1.8,mid,z+.88,w,h*1.27,cables,true);
@@ -205,6 +205,62 @@ export function mountPanoramas(THREE, scene, world) {
         cables.offset.x=.23-(center-a)/29+(center-mid)*.45/29;
       }
     };
+    if (skin) {
+      // The baked floor remains solid for collision. Project the same horizon
+      // through the openings under the new fascia, accounting for perspective
+      // so the image stays continuous across gaps as the camera moves.
+      const verts=[];
+      for (const [left,right,bottom,top] of p.floors) {
+        const l=left-.035,r=right+.035,base=bottom-.12;
+        const t=top-1.19, x=1.716;
+        if (t<=base) continue;
+        verts.push(x,l,base,x,r,base,x,r,t, x,l,base,x,r,t,x,l,t);
+        // Wrap the exposed ends too. At oblique views a front-only mask
+        // leaves a vertical strip of the baked slab hanging into each pit.
+        for(const y of [l,r]) {
+          const rear=-1.53;
+          verts.push(x,y,base,rear,y,base,rear,y,t, x,y,base,rear,y,t,x,y,t);
+        }
+      }
+      if(verts.length) {
+        const g=new THREE.BufferGeometry();
+        g.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));
+        const mat=new THREE.ShaderMaterial({
+          side:THREE.DoubleSide,
+          uniforms:{skyTex:{value:far},skyCenter:{value:new THREE.Vector2(mid,z+.88)},
+            skySize:{value:new THREE.Vector2(w,h*1.27)},scroll:{value:new THREE.Vector2()}},
+          vertexShader:`#include <common>
+            #include <logdepthbuf_pars_vertex>
+            uniform vec2 skyCenter,skySize,scroll;
+            varying vec2 skyUV;
+            void main(){
+              vec3 ray=position-cameraPosition;
+              vec2 at=cameraPosition.yz+ray.yz*((-2.5-cameraPosition.x)/ray.x);
+              vec2 baseUV=(at-skyCenter)/skySize+.5;
+              skyUV=vec2(baseUV.x*scroll.x+scroll.y,baseUV.y);
+              gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+              #include <logdepthbuf_vertex>
+            }`,
+          fragmentShader:`#include <logdepthbuf_pars_fragment>
+            uniform sampler2D skyTex;
+            varying vec2 skyUV;
+            void main(){
+              gl_FragColor=texture2D(skyTex,skyUV);
+              #include <logdepthbuf_fragment>
+              #include <colorspace_fragment>
+            }`});
+        const view=new THREE.Mesh(g,mat);
+        view.name='deck-horizon'; view.raycast=()=>{};
+        view.onBeforeRender=(renderer,stage,camera)=>{
+          sky.onBeforeRender(renderer,stage,camera);
+          const map=sky.material.map;
+          mat.uniforms.skyTex.value=map;
+          mat.uniforms.scroll.value.set(map.repeat.x,map.offset.x);
+        };
+        scene.add(view);
+      }
+      continue;
+    }
     if (!tops.has(dawn)) tops.set(dawn,deck(dawn));
     for (const [left,right,bottom,top] of p.floors) {
       const width=right-left, depth=top-bottom, center=(left+right)/2;

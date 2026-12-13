@@ -28,7 +28,11 @@ export function syncWorkbot(THREE,e,rig) {
   state.y=y;
   const last=r?.n ? lift+(r.n-1)*gap : -1;
   const pulse=r?.n ? 1-smooth((t-last)/.22) : 0;
-  const open=smooth((u-.56)/.44)*settle;
+  // The floor charge travels down to the tread. Keep the jaws shut until
+  // the fireball tell, and bow over the front foot during the opening.
+  const ground=r?.relay;
+  const bowed=ground ? smooth(u/.55)*(ground.phase==='cool' ? 1-smooth((ground.progress-.62)/.38) : 1) : 0;
+  const open=ground ? 0 : smooth((u-.56)/.44)*settle;
   const reach=smooth(u/.32), raise=smooth((u-.35)/.65);
   for (const {id,head,mount} of bones) {
     const mesh=meshes[id];
@@ -36,12 +40,15 @@ export function syncWorkbot(THREE,e,rig) {
     const mat=mesh.matrix;
     if (mount) mat.copy(meshes[mount].matrix);
     if (id.startsWith('axle')) rotate(mat,head,state.roll);
-    else if (id==='head' && drake) rotate(mat,head,.095*open+.05*pulse,hinge);
+    else if (e.conduit && !drake && !mount && id.startsWith('arm')) {
+      rotate(mat,head,.9*smooth(Math.min(e.conduit.left, e.rule.foe.rock.conduit.seconds-e.conduit.left)/.16));
+    }
+    else if (id==='head' && drake) rotate(mat,head,.095*open+.05*pulse-.37*bowed,hinge);
     else if (id==='jaw') rotate(mat,head,-.39*open-.18*pulse,hinge);
     else if (id.startsWith('fin')) {
       // Light the low vane first and chase up toward the mouth.
-      const delay=(2-Number(id.at(-1)))*.26;
-      const heat=smooth((u-delay)/.28)*settle;
+      const delay=(ground ? Number(id.at(-1)) : 2-Number(id.at(-1)))*.26;
+      const heat=smooth((u-delay)/.28)*(ground ? (ground.phase==='cool'?0:1) : settle);
       mesh.material.color.setRGB(1+heat*3,1+heat*(12+pulse*14),1+heat*pulse*2);
     } else if (id.startsWith('arm') && !drake) {
       const lag=id.startsWith('armL') ? .045 : 0;
