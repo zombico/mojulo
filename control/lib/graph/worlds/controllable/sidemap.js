@@ -138,7 +138,11 @@ export function buildSideMap(E) {
           const b = world.byId[id], o = e._roomOf[k][id];
           if (!b || b.gone) continue;
           b.transform.pos = o.pos.slice(); b.transform.heading = o.heading; if (b.body && o.hp != null) b.body.hp = o.hp;
-          b.vel = [0, 0, 0]; b.downed = false; b.foeRock = null; b.foeRockT = 0; b.foeT = 0; b.hits = 0;
+          if (b.rule?.foe?.rock?.conduit) {
+            if (b.conduitShot != null) world.projectiles = world.projectiles.filter(p => p.id !== b.conduitShot);
+            b.conduit = null; b.conduitShot = null;
+          }
+          b.vel = [0, 0, 0]; b.downed = false; b.foeRock = null; if (b.relayTurn != null) b.relayTurn = false; b.foeRockT = 0; b.foeT = 0; b.hits = 0;
         }
         cp = [S.s - (r.backOut ?? 2.5), S.z0]; k = k - 1;
       }
@@ -203,7 +207,27 @@ export function buildSideMap(E) {
   // opened by zone; the page's gate goes up), the way on
   const step0 = E.stepWorld;
   E.stepWorld = function stepWithShutters(state, input, dt, hooks) {
-    const out = step0(state, input, dt, hooks), cam = state.camera, Zs = cam && cam.rule && cam.rule.type === 'side-map' && cam.rule.zones;
+    const cam = state.camera, Zs = cam && cam.rule && cam.rule.type === 'side-map' && cam.rule.zones;
+    const pilot = Zs && state.byId?.[state.pilotId];
+    const rule = pilot?.rule;
+    const before = pilot?.hits || 0;
+    // Keep a charged release through hit recovery or a missing gamepad sample.
+    // The ordinary release path consumes it once. Never award extra hold time.
+    const hold = pilot && !pilot.downed && !pilot.gone && !input?.fire &&
+      (input?.padLost || pilot.flinchT > 0 || before > pilot.flinchHits) &&
+      (pilot.busterOn || pilot.ssHold > 0);
+    const buster = pilot?.busterT, saber = pilot?.ssHold;
+    const out = step0(state, hold ? { ...input, fire: 1 } : input, dt, hooks);
+    if (hold) {
+      if (pilot.busterOn) pilot.busterT = buster;
+      if (pilot.ssHold) pilot.ssHold = saber;
+    }
+    // Arm immediately, including hits processed after the platform rule.
+    if (rule?.mercy > 0 && pilot.hits > before && !pilot.downed) {
+      pilot.mercyHits = pilot.hits;
+      pilot.mercyT = rule.mercy;
+      pilot.invincible = pilot.mercyOn = true;
+    }
     if (!Zs) return out;
     const gates = Zs.some((Z) => Z && Z.gate);
     if (!(cam._shut || cam._shutWalls || gates)) return out;

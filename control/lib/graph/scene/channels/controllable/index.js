@@ -1,3 +1,5 @@
+import { sidePadPoll, livePads } from '../../../controls/live-pads.js';
+import { pilotSelection, padMovement } from './side-pilot.js';
 import {slashSurface,slashGeometry,bladeTrailSource,mountCuts} from './slash-light.js';
 import { contactsSource } from '../contact-3d.js';
 import { flailDragScript } from './flail-drag.js';
@@ -3881,6 +3883,7 @@ window.addEventListener('mouseup', (e) => { if (__mb('lock', e)) __midDown = fal
 // ranged weapon, RB+Y (PS △) = the main melee, RB+B/A = the remaining slots in shelf order (a
 // chord suppresses the face button's solo action). Start is the SHELL's (pause) — the world
 // ignores it. Prefs arrive over the game-gamepad sidecar; a shell-less world plays the defaults.
+${camera?.rule === 'side-map' && !seats ? `window.__mojReadPads = ${livePads.toString()};` : ''}
 let __padOn = true, __padIdx = -1, __padSeen = false;
 // the pad a camera or watch control reads outside the pilot's poll: the one the pilot holds, else the first connected
 const __padNow = () => { if (!__padOn || !navigator.getGamepads) return null; const ps = navigator.getGamepads(); if (__padIdx >= 0 && ps[__padIdx] && ps[__padIdx].connected) return ps[__padIdx]; for (let i = 0; i < ps.length; i++) if (ps[i] && ps[i].connected) return ps[i]; return null; };
@@ -3979,20 +3982,20 @@ ${seats ? `  // SEATS: seat 1 reads only its own pad (none when the keyboard is 
 ` : ''}${touchLayer ? `  // the screen's virtual pad (touch.js) when no real one is connected: read through the same bindings, never counted
   // as a pad the player plugged in (the legend, the prompts and the printed layout stay the keyboard's)
   const __tp = __touchPad();
-  if ((!__padOn || !navigator.getGamepads) && !__tp) return null;
+${camera?.rule === 'side-map' && !seats ? sidePadPoll + '\n' : `  if ((!__padOn || !navigator.getGamepads) && !__tp) return null;
   const pads = __padOn && navigator.getGamepads ? navigator.getGamepads() : [];
   let g = (__padIdx >= 0 && pads[__padIdx] && pads[__padIdx].connected) ? pads[__padIdx] : null;
   if (!g) { for (let i = 0; i < pads.length; i++) if (pads[i] && pads[i].connected) { g = pads[i]; __padIdx = i; break; } }
-  if (!g && __tp) g = __tp;
+`}  if (!g && __tp) g = __tp;
   if (!g) { __wcHide(); __wcPrevRB = false; return null; }
   const __virt = g === __tp;
   if (!__virt) __padSeen = true;
   // the pad's printed layout (Xbox, PlayStation, Nintendo): the glyphs it shows, and where confirm / cancel sit
-  const __lay = __virt ? __padLayout : __CTL.padLayout(g.id);` : `  if (!__padOn || !navigator.getGamepads) return null;
+  const __lay = __virt ? __padLayout : __CTL.padLayout(g.id);` : `${camera?.rule === 'side-map' && !seats ? sidePadPoll + '\n' : `  if (!__padOn || !navigator.getGamepads) return null;
   const pads = navigator.getGamepads();
   let g = (__padIdx >= 0 && pads[__padIdx] && pads[__padIdx].connected) ? pads[__padIdx] : null;
   if (!g) { for (let i = 0; i < pads.length; i++) if (pads[i] && pads[i].connected) { g = pads[i]; __padIdx = i; break; } }
-  if (!g) { __wcHide(); __wcPrevRB = false; return null; }
+`}  if (!g) { __wcHide(); __wcPrevRB = false; return null; }
   __padSeen = true;
   // the pad's printed layout (Xbox, PlayStation, Nintendo): the glyphs it shows, and where confirm / cancel sit
   const __lay = __CTL.padLayout(g.id);`}
@@ -4000,7 +4003,7 @@ ${seats ? `  // SEATS: seat 1 reads only its own pad (none when the keyboard is 
   const b = (i) => !!(g.buttons[i] && (g.buttons[i].pressed || g.buttons[i].value > 0.5));
   const __gr = __CTL.gamepadRead(g, __DEV), __ga = __CTL.gamepadRead(g, __DEV, true);
   const pb = (id, quiet) => __CTL.held(__BIND, id, 'gamepad', __gr, quiet ? __DEV.gamepad.faces : null);   // quiet: a held RB silences the face buttons (they chord)
-  const [mx, my] = __padStick(g.axes[0] || 0, g.axes[1] || 0);
+${padMovement}
   const [lx, ly] = __padStick(g.axes[2] || 0, g.axes[3] || 0);
   if (${touchLayer ? '!__virt && (' : ''}mx || my || lx || ly || g.buttons.some((x) => x && x.pressed)${touchLayer ? ')' : ''}) __usePad = true;
   // RB state machine: press starts the tap/hold clock; the hold raises the selector; face-button
@@ -4031,7 +4034,7 @@ ${seats ? `  // SEATS: seat 1 reads only its own pad (none when the keyboard is 
     moveX: mx, moveY: -my,                     // stick up = forward
     lookX: lx, lookY: ly,
     fire: pb('fire'), boost: pb('boost'),${moveset ? `
-    light: pb('light', rb), heavy: pb('heavy', rb), special: pb('special', rb),   // a moveset's beats: the left, top and right faces
+    light: pb('light', rb)${camera?.rule === 'side-map' && padOver?.gamepad?.fire?.includes('rt') ? " || (!rb && pb('fire'))" : ''}, heavy: pb('heavy', rb), special: pb('special', rb),   // a moveset's beats: the left, top and right faces
     mod: pb('modifier'),   // the modifier held: the right trigger (a face with it is its special)` : ''}${guards ? `
     guard: pb('guard'),   // the guard held: the left shoulder` : ''}${flasks ? `
     drink: pb('drink'),   // a flask drunk: the D-pad's left` : ''}
@@ -4186,7 +4189,7 @@ function __readInput() {
     boost: __k('boost') || (__pad && __pad.boost && !__veh) ? 1 : 0,   // thrusters (platform rule): held = boost locomotion
     walk: __k('walk') ? 1 : 0,       // a person's walk, held (platform rule, walkSpeed); a pad walks by the stick's travel
     kneel: __k('kneel') || (__pad && __pad.kneel) ? 1 : 0,   // one-knee hold (platform rule, opt-in kneel:true) / space descend
-    fire: __fireDown || (__pad && (${moveset ? '__pad.light' : '__pad.fire'}) && !__veh) ? 1 : 0,   // left mouse or RT (weapon subsystem; RT is throttle in a vehicle)${moveset ? `
+${camera?.rule === 'side-map' && !seats ? '    padLost: __usePad && !__pad,\n' : ''}    fire: __fireDown || (__pad && (${moveset ? '__pad.light' : '__pad.fire'}) && !__veh) ? 1 : 0,   // left mouse or RT (weapon subsystem; RT is throttle in a vehicle)${moveset ? `
     heavy: __heavyDown || (__pad && __pad.heavy) ? 1 : 0, special: __specialDown || __k('special') || (__pad && __pad.special) ? 1 : 0,   // a moveset's heavy and special beats (the special on its key too)
     mod: __k('modifier') || (__pad && __pad.mod) ? 1 : 0,   // the modifier held (left Ctrl, the right trigger): a moveset's specials` : ''}${guards ? `
     guard: ${guardHeld ? `!(window.__mojBus && window.__mojBus.state.vars[${JSON.stringify(guardHeld)}] >= 1) ? 0 : ` : ''}__k('guard') || (__pad && __pad.guard) ? 1 : 0,   // the guard held (Shift, the left shoulder)${guardHeld ? '; not yet the hero\'s until its flag is set' : ''}` : ''}${flasks ? `
@@ -6488,7 +6491,7 @@ ${garageCfg ? frameGarageScript(garageCfg) : ''}
     if (cur) { cur.rule = cur.ambientRule; cur.moving = false; }
     const nxt = __world.byId[want];
     nxt.rule = nxt.pilotRule;
-    __world.pilotId = want;
+${pilotSelection}
     if (__world.camera && __world.camera.rule && cur && __world.camera.rule.target === cur.id) __world.camera.rule.target = want;
   }
   // LIVERY (livery-ingame.plan.md): the shell carries the picked wear on the roster entry

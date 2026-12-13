@@ -1,3 +1,4 @@
+import { workbotConduit } from './conduit-view.js';
 import { syncWorkbot } from './workbot-motion.js';
 // Extra silhouette and readable wind-up on the side map's cel robots.
 // One unlit vertex-coloured mesh per rig, in bind space (+y forward, z up).
@@ -145,5 +146,10 @@ export function syncBotTrim(THREE, e, group) {
 }
 
 export function botTrimScript() {
-  return 'const __workMotion = ' + syncWorkbot.toString() + ';\nconst __botTrim = ' + syncBotTrim.toString() + ';\n';
+  return `const __workMotion = ${syncWorkbot.toString()};
+const __botTrim = ((trim,hatch) => (T,e,m) => {
+  trim(T,e,m);
+  if (e.rule?.foe?.rock?.conduit) hatch(T,scene,e,m.userData,__world.time);
+})(${syncBotTrim.toString()}, ${workbotConduit.toString()});
+`;
 }
