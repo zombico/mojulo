@@ -259,6 +259,15 @@ export function expandOutfit(build, { have, scale: k = 1, drawn = null, shirtSur
       if (piece.id === 'topTail') piece.lie = 0;
     }
   }
+  // Modern anime alone opts into the continuous clothing surface. Keep paint
+  // under a close knit and give its shell a construction allowance, independent of hang.
+  if ((build.laws ?? OUTFIT_LAWS_VERSION) >= 6 && shirtSurface && drawn === 'anime' && structured
+    && !skirt && !bottom?.girth && bottom?.cut !== 'breeches' && ['skin', 'fitted'].includes(bottom?.fit) && bottoms.some(p => p.id === 'bottomLeg')) {
+    if (bottom.fit === 'skin') {
+      for (const { flare, ...piece } of bottoms) bottoms2.push({ ...piece, ease: r6(.003 * k) });
+    }
+    bottoms2.find(p => p.id === 'bottomLeg').joinSeat = true;
+  }
   tops.splice(0, tops.length, ...tops2); bottoms.splice(0, bottoms.length, ...bottoms2); outs.splice(0, outs.length, ...outs2);
   // THE STOCKING (`outer.stocking`): a second skin of the outer layer's own colour under it at the shoulders, the whole
   // upper arm and the yoke round them, worn over whatever second skin is under it there; so what a bent arm opens under a
@@ -460,5 +469,5 @@ export const outfitTones = (build) => { const c = isOutfitBuild(build) ? cardOf(
  * pieces, the edges spent, any warnings). `plan`: the hero's plan (its parts and scale are read as the dress read them). */
 export function outfitReadout(build, plan, { drawn = null } = {}) {
   const have = new Set((plan?.segments || []).map((s) => s.name.replace(/[RL]$/, '')));
-  return expandOutfit(build, { have, scale: 1, drawn, shirtSurface: plan?.garments?.some(p => p.bridgeChest) }, plan?.palette || {}).trace;   // the trace reads no metres
+  return expandOutfit(build, { have, scale: 1, drawn, shirtSurface: plan?.garments?.some(p => p.bridgeChest || p.joinSeat) }, plan?.palette || {}).trace;   // the trace reads no metres
 }

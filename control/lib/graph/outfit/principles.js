@@ -63,7 +63,8 @@
 // hem for the hips, and the cloth held out from it to the hem: an apron over an open vest stood off the legs as a board,
 // a knee coat over a waistcoat belled from the waist. Everything else is version 3's.
 // Version 5 gives new modern anime shirts a continuous cloth front over their painted lining.
-export const OUTFIT_LAWS_VERSION = 5;
+// Version 6 joins close modern anime trouser legs to their seat at a shared pelvic ring.
+export const OUTFIT_LAWS_VERSION = 6;
 
 export const OUTFIT_DIALS = Object.freeze({
   stylize: 'realism 0 → stylized 1: one proportion curve for the whole outfit (law 8)',

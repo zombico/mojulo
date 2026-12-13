@@ -1,0 +1,195 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mojulo • Fitting room</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;background:#f1f0eb;color:#1b303b;font:15px system-ui;max-width:1300px;padding:22px}
+header,nav,footer{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+header{justify-content:space-between;border-bottom:1px solid #c9cfc9;padding-bottom:15px}
+b,small{font:600 12px monospace;letter-spacing:1.5px;text-transform:uppercase}
+h1{font-size:29px;font-weight:550;letter-spacing:-1px;margin:0}
+nav{margin:15px 0}
+button,select{font:inherit;border:1px solid #d4d8d3;border-radius:6px;padding:8px 11px;background:#fff;color:inherit;cursor:pointer}
+select#style,button:hover{background:#193e45;color:white}
+main{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+section{min-width:0;background:radial-gradient(white,#e0e4e0);border-radius:12px;text-align:center;padding:12px 0}
+output{display:block;height:18px;font:13px monospace;color:#13585c}
+canvas{display:block;margin:auto;max-width:100%;width:min(56vh,590px);touch-action:none;cursor:grab}
+footer{justify-content:center;margin:12px}
+input{accent-color:#17615d;width:min(22vw,260px)}
+p{font-size:13px;line-height:1.55;color:#51636b;margin:6px 0}
+table{margin:6px auto;border-collapse:collapse;font:13px monospace;font-variant-numeric:tabular-nums}
+td,th{padding:3px 9px;text-align:right}
+td:first-child,th:first-child{text-align:left}
+@media(max-width:660px){body{font-size:12px;padding:8px}nav{gap:4px}td,th{padding:2px;font-size:10px}section p{font-size:11px}small{font-size:10px;letter-spacing:0}main{gap:4px}}
+</style>
+<header><b>Mojulo &nbsp; / &nbsp; Character lab</b><h1>Fitting room</h1><b id="total"></b></header>
+<nav>
+<select id="style" aria-label="Outfit"></select>
+<select id="build" aria-label="Build"></select>
+<select id="compare" aria-label="Compare"><option value="">Both casts</option><option value="female">Female · before / after</option><option value="male">Male · before / after</option></select>
+<select id="pose" aria-label="Pose"></select>
+<select id="mode" aria-label="Material"><option>Fabric</option><option>Clay</option><option>Silhouette</option><option>Breakthrough</option></select>
+<select id="zoom" aria-label="Framing"><option>Full figure</option><option>Hip seam</option><option>Shirt</option></select>
+</nav>
+<main><section></section><section></section></main>
+<footer><button data-angle="0">Front</button><button data-angle="90">Side</button><button data-angle="180">Back</button><input aria-label="Rotation" id="angle" type="range" min="-180" max="180" value="0"><span id="degrees"></span></footer>
+<p>Drag to turn both figures. Click the hip or shirt to sample the gap along the viewing ray. Negative means the body is in front. Avoid occluding arms, belts and open edges. Red in Breakthrough marks visible body surfaces beneath garment zones, including painted lining. Check openings and short hems visually. These are candidates, not a collision count.</p>
+<p>Measurements use rest rings in cm. Yoke compares the top of the thigh to its half of the seat. Equivalent gap = girth gain ÷ 2π in mm, an average for a circular cut. Fabric uses card colours and field prints. Headgear is off. No export fabric maps. Previous fit available on casual, biker and yoga.</p>
+<script>
+const {models,poses}=/*MODELS*/;
+const $=id=>document.getElementById(id);
+function options(id,items){
+ const prev=$(id).value;
+ $(id).replaceChildren(...[...new Set(items)].map(x=>new Option(x,x)));
+ if(items.includes(prev))$(id).value=prev;
+}
+options('style',models.map(m=>m.style));
+options('pose',poses);
+$('total').textContent=$('style').length+' cards • '+models.length+' fits';
+function scene(section){
+ section.innerHTML='<small></small><canvas width="820" height="820"></canvas><output></output><div></div>';
+ const canvas=section.querySelector('canvas');
+ const gl=canvas.getContext('webgl2',{antialias:true,preserveDrawingBuffer:true});
+ if(!gl)throw Error('WebGL 2 required');
+ const program=gl.createProgram();
+ function shader(type,source){
+   const s=gl.createShader(type);
+   gl.shaderSource(s,'#version 300 es\n'+source);
+   gl.compileShader(s);
+   if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));
+   gl.attachShader(program,s);
+ }
+ shader(gl.VERTEX_SHADER,`
+ layout(location=0) in vec3 p;
+ layout(location=1) in vec4 color;
+ uniform float a,center,scale;
+ out vec4 col; out vec3 position;
+ void main(){
+   position=vec3(p.x*cos(a)+p.y*sin(a),p.y*cos(a)-p.x*sin(a),p.z);
+   gl_Position=vec4(position.x*scale,(p.z-center)*scale,-position.y*.5,1.);
+   col=color;
+ }`);
+ shader(gl.FRAGMENT_SHADER,`
+ precision highp float;
+ in vec4 col; in vec3 position;
+ uniform int mode;
+ out vec4 pixel;
+ void main(){
+   vec3 n=normalize(cross(dFdy(position),dFdx(position)));
+   float light=clamp(dot(n,normalize(vec3(-.52,.56,.7)))*.65+.35,0.,1.);
+   vec3 clay=mix(vec3(.28,.34,.4),vec3(.92,.94,.95),light);
+   vec3 c=mode==0?col.rgb*(.62+.48*light):mode==2?vec3(.09,.17,.21):clay;
+   if(mode==3 && col.a>0.) c=vec3(1.,.17,.09);
+   pixel=vec4(c,1.);
+ }`);
+ gl.linkProgram(program);
+ if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
+ gl.useProgram(program); gl.enable(gl.DEPTH_TEST);
+ gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
+ for(const k of [0,1]){
+   gl.enableVertexAttribArray(k);
+   gl.vertexAttribPointer(k,k?4:3,gl.FLOAT,false,28,k*12);
+ }
+ let model,bytes,hip,lo,hi,data,center,scale;
+ function rePose(){
+   if(!model)return;
+   const {n,count}=model;
+   const xyz=new Int16Array(bytes,6*n*$('pose').selectedIndex,3*n);
+   const start=6*n*poses.length;
+   const ids=new Uint32Array(bytes,start,3*count),colors=new Uint8Array(bytes,start+12*count);
+   data=new Float32Array(21*count);
+   lo=Infinity;hi=-Infinity;
+   for(let i=0;i<ids.length;i++){
+     const p=ids[i]*3,c=Math.floor(i/3)*4;
+     for(let j=0;j<3;j++)data[i*7+j]=xyz[p+j]/10000;
+     for(let j=0;j<4;j++)data[i*7+3+j]=colors[c+j]/255;
+     lo=Math.min(lo,data[i*7+2]);hi=Math.max(hi,data[i*7+2]);
+   }
+   // Follow the waistband in a squat, independent of raised hands.
+   const rest=new Int16Array(bytes,0,3*n);
+   let dz=0,samples=0;
+   for(let i=0;i<rest.length;i+=3){
+     if(Math.abs(rest[i+2]/10000-model.hip)<.02&&Math.abs(rest[i])<1400&&Math.abs(rest[i+1])<1400){
+       dz+=xyz[i+2]-rest[i+2];samples++;
+     }
+   }
+   hip=model.hip+dz/(10000*Math.max(1,samples));
+   gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);
+ }
+ let ticket=0;
+ async function load(m){
+   const t=++ticket;
+   const blob=new Blob([Uint8Array.from(atob(m.data),c=>c.charCodeAt(0))]);
+   const raw=await new Response(blob.stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+   if(ticket!==t)return;
+   model=m;bytes=raw;
+   section.querySelector('small').textContent=m.cast+'   /   v'+m.laws+(m.joined?'   •   joined seat':'');
+   const rows=Object.entries(m.fit?.landmarks||{}).map(([label,v])=>
+    '<tr><td>'+(m.joined&&label==='thigh'&&v.at==='st0'?'yoke':label)+'</td><td>'+v.body+'</td><td>'+v.cloth+'</td><td>'+(v.gain*10/(2*Math.PI)).toFixed(1)+'</td></tr>');
+   section.querySelector('div').innerHTML='<p>'+(m.base??m.count).toLocaleString()+' triangles</p><table><tr><th>Ring</th><th>Body</th><th>Cloth</th><th>Gap ≈</th></tr>'+rows.join('')+'</table>';
+   rePose();
+ }
+ function draw(){
+   if(!model)return;
+   const z=$('zoom').selectedIndex;
+   section.querySelector('output').textContent='';
+   center=[(hi+lo)/2,hip,hip+.32][z];
+   scale=[1.89/(hi-lo),3.55,2.58][z];
+   gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+   for(const [k,v] of Object.entries({center,scale,a:+$('angle').value*Math.PI/180}))gl.uniform1f(gl.getUniformLocation(program,k),v);
+   gl.uniform1i(gl.getUniformLocation(program,'mode'),$('mode').selectedIndex);
+   gl.drawArrays(gl.TRIANGLES,0,model.count*3);
+ }
+ // Intersect the viewing ray with both surfaces. This is a local projected
+ // clearance, so an arm in front of the hip can invalidate the sample.
+ function probe(event){
+   const rect=canvas.getBoundingClientRect();
+   const x=((event.clientX-rect.left)/rect.width*2-1)/scale;
+   const z=center+(1-(event.clientY-rect.top)/rect.height*2)/scale;
+   const a=+$('angle').value*Math.PI/180,co=Math.cos(a),si=Math.sin(a);
+   const depths=[-Infinity,-Infinity];
+   const X=i=>data[i]*co+data[i+1]*si, Y=i=>data[i+1]*co-data[i]*si;
+   for(let i=0;i<data.length;i+=21){
+     const az=data[i+2],bz=data[i+9],cz=data[i+16];
+     if(z<Math.min(az,bz,cz)||z>Math.max(az,bz,cz))continue;
+     const ax=X(i),bx=X(i+7)-ax,cx=X(i+14)-ax;
+     const det=bx*(cz-az)-cx*(bz-az);
+     if(Math.abs(det)<1e-10)continue;
+     const u=((x-ax)*(cz-az)-cx*(z-az))/det;
+     const v=(bx*(z-az)-(x-ax)*(bz-az))/det;
+     if(u<0||v<0||u+v>1)continue;
+     const layer=data[i+6]>0?1:0;
+     depths[layer]=Math.max(depths[layer],(1-u-v)*Y(i)+u*Y(i+7)+v*Y(i+14));
+   }
+   const mm=(depths[0]-depths[1])*1000;
+   section.querySelector('output').textContent=Math.abs(mm)<50?'View gap '+mm.toFixed(1)+' mm':'No close surface pair';
+ }
+ let drag;
+ canvas.onpointerup=e=>{if(data&&drag&&Math.abs(e.clientX-drag[0])<3)probe(e)};
+ canvas.onpointerdown=e=>{drag=[e.clientX,+$('angle').value];canvas.setPointerCapture(e.pointerId)};
+ canvas.onpointermove=e=>{if(drag&&Math.abs(e.clientX-drag[0])>2){$('angle').value=((drag[1]+(e.clientX-drag[0])*.7+1980)%360)-180;drawAll()}};
+ canvas.onlostpointercapture=()=>drag=null;
+ return {load,rePose,draw};
+}
+const scenes=[...document.querySelectorAll('section')].map(scene);
+function drawAll(){scenes.forEach(s=>s.draw());$('degrees').textContent=$('angle').value+'°'}
+async function show(){
+ const card=models.filter(m=>m.style===$('style').value);
+ options('build',card.map(m=>m.animeBody));
+ const set=card.filter(m=>m.animeBody===$('build').value);
+ $('compare').disabled=set.length<4;
+ if($('compare').disabled)$('compare').value='';
+ const cast=$('compare').value;
+ const latest=Math.max(...set.map(m=>m.laws));
+ const pair=cast?set.filter(m=>m.cast===cast).sort((a,b)=>a.laws-b.laws):set.filter(m=>m.laws===latest);
+ await Promise.all(scenes.map((s,i)=>s.load(pair[i])));
+ drawAll();
+}
+for(const k of ['style','build','compare'])$(k).onchange=()=>window.ready=show();
+$('pose').onchange=()=>{scenes.forEach(s=>s.rePose());drawAll()};
+$('angle').oninput=$('zoom').onchange=$('mode').onchange=drawAll;
+for(const b of document.querySelectorAll('button'))b.onclick=()=>{$('angle').value=b.dataset.angle;drawAll()};
+window.ready=show();
+</script>
