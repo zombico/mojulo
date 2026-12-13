@@ -121,7 +121,10 @@ export function buildStance(E) {
             : next.endsWith('idle') ? timing.stop : timing.start;
         }
         p.crMode = next;
-      } else { p.crMode = null; p.gaitBlend = null; }
+      } else {
+        p.crMode = null;
+        p.gaitBlend = p.locomotion === 'vault' ? 0.075 : p.locomotion === 'mantle' ? 0.11 : null;
+      }
       // Ease the body around the hips. Collision and headroom remain authoritative.
       const target = p.prone ? 1 : 0;
       const u = p.crTilt = active ? Math.max(0, Math.min(1, (p.crTilt || 0) + (target ? dt / timing.lower : -dt / timing.rise))) : target;

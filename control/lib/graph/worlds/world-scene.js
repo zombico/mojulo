@@ -2036,7 +2036,8 @@ export async function resolveWorldScene(sketch, viewOpts = {}) {
           // `fit`): its run, walk and sprint so (playscape/player.js heroGaitFit). (`'run'`, a hero on foot,
           // gameworld/levels.js: its run and its sprint measured, the walk the library's own.) None asks ⇒ as it was
           if ((payload.entities || []).some((e) => e && e.rule && e.rule.gaitFit && e.body && e.body.figure === name)) {
-            const [{ gaitFit }, { heroGaitFit }] = await Promise.all([import('@/lib/graph/gameworld/foe-families.js'), import('@/lib/graph/playscape/player.js')]), F = payload.figures[name] ?? figure;
+            const [{ gaitFit }, { heroGaitFit, traversalKeys }] = await Promise.all([import('@/lib/graph/gameworld/foe-families.js'), import('@/lib/graph/playscape/player.js')]), F = payload.figures[name] ?? figure;
+            for (const e of payload.entities) if (e?.body?.figure === name && e.rule?.gaitFit) traversalKeys(F, e.rule, e.body.scale ?? 1);
             const fitOf = (e) => (typeof e.rule.gaitFit === 'object' ? heroGaitFit(F, e.body.scale ?? 1, e.rule) : gaitFit(F, e.body.scale ?? 1, e.rule.gaitFit === 'run' ? { walks: false, sprints: true } : undefined));
             payload.entities = payload.entities.map((e) => (e && e.rule && e.rule.gaitFit && e.body && e.body.figure === name ? { ...e, rule: { ...e.rule, ...fitOf(e) } } : e));
           }

@@ -155,6 +155,10 @@ export function infiltrationRoom(G, { refs = {}, movement = null, cast = 'male',
     ...(operative ? {
       speed: 4.6, walkSpeed: 1.3, accel: 14, decel: 20, faceRate: 3 * Math.PI,
       dodgeDur: 0.72, dodgeSpeed: 6.1,
+      // The six-key climbUp ends at frame 10 of 12. The last interval loops back to the reach.
+      freeRun: { on: 'push', hold: 0.19, ...(vault ? { clipH: VAULT_CLIP_H, clearance: true } : {}),
+        ...(climb === 'climbUp' ? { mantleEnd: 5 / 6 } : {}) },
+      ledge: { hands: 1.96, shimmy: 1.05, pullT: 1.08, inset: 0.02, planted: true },
       stance: {
         crouch: { speed: 1.65, height: 1.1, stride: 0.88 },
         prone: { speed: 0.75, height: 0.45, stride: 0.67, view: 'eye' },

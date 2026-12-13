@@ -1,6 +1,6 @@
 // The two actors use the page's own bone interpolation and camera. Keep the camera
 // outside during prone so both performances stay visible through the transition.
-export function comparison({ THREE, renderer, scene, camera, world, bodies, sync }, tracks) {
+export function comparison({ THREE, renderer, scene, camera, world, bodies, sync, course }, tracks) {
   const ui = document.createElement('div');
   ui.id = 'review';
   ui.innerHTML = `<style>
@@ -23,6 +23,7 @@ export function comparison({ THREE, renderer, scene, camera, world, bodies, sync
     const mesh = new THREE.Mesh(new THREE.BoxGeometry(w,d,h), new THREE.MeshBasicMaterial({color}));
     mesh.position.set(x,y,z);
     scene.add(mesh);
+    return mesh;
   };
   scene.background = new THREE.Color('#132530');
   box(5,0,-0.062,46,25,0.1,'#374e57');
@@ -34,24 +35,34 @@ export function comparison({ THREE, renderer, scene, camera, world, bodies, sync
     box(x,-0.85,0,0.025,0.26,0.01,'#c9c5a2');
   }
   for (let y=-10;y<5;y++) box(5,y,-0.006,46,0.014,0.01,'#25383f');
+  const sets = course?.map(({min,max})=>{
+    const x=(min[0]+max[0])/2, w=max[0]-min[0], h=max[2], parts=[];
+    parts.push(box(x,0,(h-0.09)/2,w,4,h-0.09,'#415e6b'),box(x,0,h-0.045,w+0.01,4.01,0.09,'#f6b455'),box(x,0,h-0.012,w-0.14,3.87,0.032,'#5a7983'));
+    for(let j=0;j<4;j++) parts.push(box(min[0]-0.005,j-1.5,h/2,0.015,0.04,h-0.2,'#203945'));
+    for(let j=min[0]+0.12;j<max[0];j+=1) parts.push(box(j,-2,h/2,0.045,0.02,h-0.2,'#203945'));
+    return parts;
+  });
   const actors = ['before','after'];
   let wide=false, rate=1, running=true, time=0, last=0, frame=-1;
+  const station = n => n < 180 ? 0 : n < 420 ? 1 : 2;
   function seek(n) {
+    const index = station(n);
+    if (sets) sets.forEach((set,i)=>set.forEach(mesh=>mesh.visible=i===index));
     let start=frame+1;
-    if(n<frame || n-frame>32) {
-      start=Math.max(0,n-32);
+    if(n<frame || n-frame>32 || (course && station(frame)!==index)) {
+      start=Math.max(course ? [0,180,420][index] : 0,n-32);
       for(const id of actors) bodies[id].userData.rigFig.mix={};
     }
     for(let k=start;k<=n;k++) actors.forEach((id,i)=>{
-      const [x,y,h,mode,u,blend,a,rise]=tracks[i][k], e=world.byId[id];
-      e.transform={pos:[x,y,0],heading:h};
+      const [x,y,h,mode,u,blend,a,rise,z]= tracks[i][k], e=world.byId[id];
+      e.transform={pos:[x,y,z],heading:h};
       e.moving=mode!=='idle'; e.grounded=true; e.locomotion=mode;
       e.gaitPhase=u; e.gaitBlend=blend;
       e.tumble=a ? {axis:[-Math.sin(h),Math.cos(h),0],angle:a,rise,at:0.5} : null;
       sync(e,1/60);
     });
     frame=n; slider.value=n;
-    const phase=[[165,'Run / stop'],[292,'Reversal'],[428,'Crouch'],[556,'Crawl'],[636,'Recover'],[720,'Roll']].find(([end])=>n<end);
+    const phase=course ? [0,["Vault","Climb","Shimmy / pull"][index]] : [[165,'Run / stop'],[292,'Reversal'],[428,'Crouch'],[556,'Crawl'],[636,'Recover'],[720,'Roll']].find(([end])=>n<end);
     ui.querySelector('span').textContent=phase[1]+' · '+(n/60).toFixed(1)+'s';
     const W=innerWidth/2,H=innerHeight;
     if(renderer.domElement.clientHeight!==H || renderer.domElement.clientWidth!==innerWidth) renderer.setSize(innerWidth,H);
@@ -61,7 +72,12 @@ export function comparison({ THREE, renderer, scene, camera, world, bodies, sync
       actors.forEach(key=>bodies[key].visible=key===id);
       const [x,y]=tracks[i][n], d=Math.max(1,0.84/camera.aspect);
       camera.position.set(x+(wide?-3.6:0.55)*d,y-(wide?4.8:3.85)*d,0.88+(wide?4.7:0.65)*d);
-      camera.lookAt(x,y,0.86);
+      if (course) {
+        const z = tracks[i][n][8], h = z+0.9;
+        const dist = (wide ? 6.3 : index === 0 ? 4.8 : 5.25)*d;
+        camera.position.set(x-dist*(wide ? 0.65 : 0.33), y-dist*0.9, h+dist*(wide ? 0.8 : 0.24));
+        camera.lookAt(x+0.15,y,h);
+      } else camera.lookAt(x,y,0.86);
       renderer.setViewport(i*W,0,W,H);renderer.setScissor(i*W,0,W,H);
       renderer.render(scene,camera);
     });

@@ -30,3 +30,11 @@ The close and elevated inspection cameras stay outside the body through prone.
 The campaign still switches to first person for crawling. The timeline supports seeking,
 pausing and slow motion. The two cameras follow each lane independently, so use the
 floor markings to compare travel.
+
+For the obstacle course, run `node scripts/spikes/jericho/movement.mjs --parkour parkour.html`.
+The three stations reset independently at 0, 3 and 7 seconds. They compare a 0.95 m vault,
+a 1.85 m standing climb and a falling catch on a 3.2 m ledge with a shimmy and pull-up.
+Run into the low barrier or keep pressing into the taller wall while upright.
+Crouching or crawling keeps Coral in cover. The profile fits the climb to the lower
+of the two wrist heights at each key and times the vault tuck to the obstacle depth.
+These are root motion adjustments. Individual fingers and feet can still drift.
