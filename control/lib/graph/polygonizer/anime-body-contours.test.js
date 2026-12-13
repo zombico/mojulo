@@ -21,7 +21,7 @@ describe('modern anime adult contours', () => {
   for (const [cast, animeBody] of [['male', 'toji'], ['female', 'maki']]) {
     it('blends the ' + cast + ' shoulder into the arm and preserves earlier contours', () => {
       const hero = make(cast);
-      expect(hero.animeStyleResolved.bodyContour).toBe(3);
+      expect(hero.animeStyleResolved.bodyContour).toBe(4);
       const plan = heroPlanOf(hero);
       const arm = get(plan, 'upperArmR');
       const stored = structuredClone(hero);
@@ -103,3 +103,19 @@ describe('modern anime adult contours', () => {
     expect(m.plan.segments).toEqual(heroPlanOf(stored).segments);
   });
 });
+
+for (const cast of ['male', 'female']) {
+  it('rounds the ' + cast + ' seat while preserving the v3 waist and rig', () => {
+    const hero = make(cast);
+    const current = heroPlanOf(hero);
+    hero.animeStyleResolved.bodyContour = 3;
+    const prior = heroPlanOf(hero);
+    const hip = get(current, 'pelvis').stations, old = get(prior, 'pelvis').stations;
+    expect(current.joints).toEqual(prior.joints);
+    expect(current.rig).toEqual(prior.rig);
+    expect(hip.slice(4)).toEqual(old.slice(4));
+    expect(hip[1].push.backR[0]).toBeGreaterThan(old[1].push.backR[0]);
+    expect(hip[2].push.backR[1]).toBeLessThan(old[2].push.backR[1]);
+    expect(hip[2].push.backR[2]).toBeLessThan(hip[2].push.back[2]);
+  });
+}

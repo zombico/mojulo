@@ -13,6 +13,8 @@ describe('modern anime trousers', () => {
   it('preserves old, non-opted-in and relaxed cuts', () => {
     const pieces = (fit, laws, shirtSurface) => expandOutfit(outfit(fit, laws), { have, drawn: 'anime', shirtSurface }).garments.filter(p => p.id.startsWith('bottom'));
     for (const fit of ['skin', 'fitted']) {
+      expect(pieces(fit, 8, false)).toEqual(pieces(fit, 7, false));
+      expect(pieces(fit, 7, true).some(p => p.seatArc)).toBe(false);
       expect(pieces(fit, 7, false)).toEqual(pieces(fit, 6, false));
       expect(pieces(fit, 6, true).some(p => p.trouserFold)).toBe(false);
       expect(pieces(fit, 7, true).filter(p => p.trouserFold).map(p => p.id)).toEqual(['bottomLeg', 'bottomShin']);
@@ -26,6 +28,7 @@ describe('modern anime trousers', () => {
     it('keeps both half-rings on the pelvis through a crouch, ' + cast, () => {
       const hero = heroRecord({ cast, head: 'anime', animeStyle: 'modern-anime', animeBody: 'shonen-high',
         hair: 'none', outfit: outfit(fit, 6) });
+      hero.animeStyleResolved.bodyContour = 3;
       const { recipe } = expandLayeredManifest({ kind: 'layered', hero });
       const mesh = compileLayered(recipe);
       expect(Object.entries(auditLayered(mesh)).filter(([,a]) => !a.pass).map(([k]) => k)).toEqual([]);
@@ -77,6 +80,7 @@ for (const cast of ['female','male']) {
   it('covers the seat and knees in the casual crouch, ' + cast, () => {
     const hero = heroRecord({ cast, head: 'anime', animeStyle: 'modern-anime', animeBody: 'shonen-high',
       hair: 'none', outfit: { type: 'outfit', style: 'casual', laws: 7 } });
+    hero.animeStyleResolved.bodyContour = 3;
     const { recipe } = expandLayeredManifest({ kind: 'layered', hero });
     const mesh = compileLayered(recipe);
     expect(Object.entries(auditLayered(mesh)).filter(([,a]) => !a.pass).map(([k]) => k)).toEqual([]);
@@ -93,8 +97,31 @@ for (const cast of ['female','male']) {
 it('keeps a close knit and its painted lining covered on a crouching Toji', () => {
   const hero = heroRecord({ cast: 'male', head: 'anime', animeStyle: 'modern-anime', animeBody: 'toji',
     hair: 'none', outfit: { type: 'outfit', style: 'yoga', laws: 7 } });
+  hero.animeStyleResolved.bodyContour = 3;
   const { recipe } = expandLayeredManifest({ kind: 'layered', hero });
   const mesh = compileLayered(recipe);
   const posed = poseLayered(mesh, recipe, { stance: 1.55, crouch: .65, hinge: 16 }).mesh;
   for (const side of [-1,1]) expect(exposedLowerBody(posed, side)).toBe(0);
 }, 120000);
+
+for (const cast of ['female','male']) {
+  it('keeps the curved rear panels joined and covered in a crouch, ' + cast, () => {
+    const hero = heroRecord({ cast, head: 'anime', animeStyle: 'modern-anime', animeBody: 'shonen-high',
+      hair: 'none', outfit: { type: 'outfit', style: 'casual', laws: 8 } });
+    const { recipe } = expandLayeredManifest({ kind: 'layered', hero });
+    const seat = recipe.parts.bottomSeat_pelvis;
+    const lip = seat.stations.find(s => s.u === 2.5).points;
+    for (const side of ['R','L']) {
+      const root = recipe.parts['bottomLeg_thigh' + side].stations[0].points;
+      const inside = side === 'R' ? 'L' : 'R';
+      expect(root['b2' + inside]).toEqual(lip.back);
+      expect(root['b1' + inside]).toEqual(lip['innerSeat' + side]);
+      expect(root['b1' + side]).toEqual(lip['outerSeat' + side]);
+      expect(lip['back' + side][1]).toBeLessThan(lip.back[1]);
+    }
+    const mesh = compileLayered(recipe);
+    expect(Object.entries(auditLayered(mesh)).filter(([,a]) => !a.pass).map(([k]) => k)).toEqual([]);
+    const posed = poseLayered(mesh, recipe, { stance: 1.55, crouch: .65, hinge: 16 }).mesh;
+    for (const m of [mesh, posed]) expect(exposedLowerBody(m, -1)).toBe(0);
+  }, 120000);
+}

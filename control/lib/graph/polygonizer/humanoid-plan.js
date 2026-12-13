@@ -66,8 +66,8 @@ export function humanoidPlan({ preset = 'male', body = {}, face = {}, register =
   // plan without a head (the head sits at the atlas, so the rings are taken about it, in the head's unscaled metres)
   const neckForm = anime && props !== 'hero' && heroCast && Object.hasOwn(ANIME_NECK_FORMS, castPole(preset)) ? ANIME_NECK_FORMS[castPole(preset)] : null;
   const planArgs = { cast: preset, register, girth, headScale: resolvedHeadScale, palette: colours, body, tune, ...(chest ? { chest } : {}), ...(props !== 'hero' ? { proportions: props } : {}), ...(neckForm ? { neckForm } : {}), ...(core !== undefined ? { core } : {}), ...(laws !== undefined ? { laws } : {}), ...(seat === false ? { seat } : {}), ...(feet ? { feet } : {}), ...((detail === 'swimsuit' || bare) && !child ? { bare: true } : {}) };
-  const contour = anime && !child && (bodyContour === 1 || bodyContour === 2 || bodyContour === 3) && isAnimeFrame({ laws, core, proportions: props });
-  if (contour && bodyContour === 3 && register === 'round' && heroCast?.silhouette === 'female') planArgs.chest = animeChest(chest);
+  const contour = anime && !child && (bodyContour === 1 || bodyContour === 2 || bodyContour === 3 || bodyContour === 4) && isAnimeFrame({ laws, core, proportions: props });
+  if (contour && bodyContour >= 3 && register === 'round' && heroCast?.silhouette === 'female') planArgs.chest = animeChest(chest);
   const shape = plan => {
     starterTorso(plan, { register, neckForm, heroCast });
     if (contour) contourAnimeBody(plan, heroCast?.silhouette === 'female', bodyContour);
@@ -85,7 +85,7 @@ export function humanoidPlan({ preset = 'male', body = {}, face = {}, register =
   // the anime head waves its own way, whatever the proportions (hero-form.js ANIME_WAVE: the elbow out and down, the
   // forearm upright); every other head keeps the form's wave. A hand with digits opens and turns its palm to the front
   if (anime) plan.clips.wave = plan.rig?.hands ? withWaveHand(JSON.parse(JSON.stringify(ANIME_WAVE)), WAVE_TWIST.anime) : JSON.parse(JSON.stringify(ANIME_WAVE));
-  dressPlan(plan, { detail, adorn, paint, outfit, laws, operatorPalette: palette, scale: (heroCast?.scale ?? 1) * resolveTune(tune).stature, figure: { female: heroCast?.silhouette === 'female', child, anime, shirtSurface: contour && bodyContour === 3 && register === 'round' } });
+  dressPlan(plan, { detail, adorn, paint, outfit, laws, operatorPalette: palette, scale: (heroCast?.scale ?? 1) * resolveTune(tune).stature, figure: { female: heroCast?.silhouette === 'female', child, anime, shirtSurface: contour && bodyContour >= 3 && register === 'round' } });
   plan.frame.note = anime
     ? `1 unit = 1 m; humanoid ${castLabel(preset)} starter, the anime head (Anime Form Studio, ${pole} base), ${register}; proportions are body controls, hair and palette independent${(() => { const d = ANIME_FACE.describe(resolveAnimeFace(face)); return d ? `; ${d}` : ''; })()}`
     : `1 unit = 1 m; humanoid ${castLabel(preset)} starter, face v${FACE_VERSION}, ${register}; proportions are body controls, hair and palette independent${(() => { const d = FACE.describe(resolveFace(face)); return d ? `; ${d}` : ''; })()}`;

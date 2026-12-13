@@ -26,6 +26,7 @@ function capture(style, cast, animeBody, laws) {
   const [female, male = female] = animeBody.split('/');
   const hero = heroRecord({ head: 'anime', cast, animeStyle: 'modern-anime', animeBody: cast === 'male' ? male : female,
     hair: cast === 'female' ? 'bob' : 'textured-crop', outfit: { type: 'outfit', style, laws, language: { head: false } } });
+  if (laws === 7) hero.animeStyleResolved.bodyContour = 3;
   const { recipe, plan } = expandLayeredManifest({ kind: 'layered', hero });
   const mesh = compileLayered(recipe), R = validateRig(recipe.rig), skin = bindLayered(mesh, recipe, R);
   const { parts, palette } = recipe;
@@ -92,8 +93,8 @@ for (const style of cards) if (!Object.hasOwn(SEEDED_OUTFITS, style)) throw Erro
 const compare = ['casual', 'biker', 'yoga'];
 const pairs = style => builds?.split(',') ?? (compare.includes(style) ? ['shonen-high', 'maki/toji'] : ['shonen-high']);
 for (const style of cards) for (const animeBody of pairs(style)) for (const cast of ['female','male']) {
-  for (const laws of [OUTFIT_LAWS_VERSION, 6]) {
-    if (laws === 6 && !compare.includes(style)) continue;
+  for (const laws of [OUTFIT_LAWS_VERSION, 7]) {
+    if (laws === 7 && !compare.includes(style)) continue;
     console.error(style, animeBody, cast, laws);
     models.push(capture(style, cast, animeBody, laws));
   }

@@ -271,6 +271,7 @@ export function expandOutfit(build, { have, scale: k = 1, drawn = null, shirtSur
       // The pelvic shell spans both legs even on a skinny cut.
       for (const p of bottoms2) {
         if (p.id === 'bottomSeat') p.ease = Math.max(p.ease, .00535 * k);
+        if (p.id === 'bottomLeg' && (build.laws ?? OUTFIT_LAWS_VERSION) >= 8) p.seatArc = true;
         if (p.id === 'bottomLeg' || p.id === 'bottomShin') p.trouserFold = true;
       }
     }

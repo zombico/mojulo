@@ -65,7 +65,8 @@
 // Version 5 gives new modern anime shirts a continuous cloth front over their painted lining.
 // Version 6 joins close modern anime trouser legs to their seat at a shared pelvic ring.
 // Version 7 supports the gusset, knee fold and boot opening on those trousers.
-export const OUTFIT_LAWS_VERSION = 7;
+// Version 8 carries the rounded seat into the rear panels of close trousers.
+export const OUTFIT_LAWS_VERSION = 8;
 
 export const OUTFIT_DIALS = Object.freeze({
   stylize: 'realism 0 → stylized 1: one proportion curve for the whole outfit (law 8)',

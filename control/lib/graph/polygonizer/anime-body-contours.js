@@ -59,8 +59,9 @@ export function contourAnimeBody(plan, female, version = 1) {
   endRadius(arm, 1, .94, .97);
   if (version >= 2) shapeShoulder(plan, arm, torso, chest, female);
   if (version === 2 && female) softenChest(part('bustR'));
-  if (version === 3) {
+  if (version >= 3) {
     shapeTrunk(chest, hip, female);
+    if (version >= 4) shapeSeat(hip, female);
     if (female) blendBust(part('bustR'));
   }
   endRadius(fore, 0, .96, .97);
@@ -197,4 +198,23 @@ function blendBust(bust) {
   for (const ring of bust.stations) Object.values(ring.points).forEach(blend);
   blend(bust.caps.back);
   blend(bust.caps.tip);
+}
+
+// Carry the lower bellies toward the legs, with the broadest arc below
+// the waist. The mirrored pushes leave front, side and waist addresses fixed.
+function shapeSeat(hip, female) {
+  const scale = hip.st2.r[0];
+  const move = (ring, slot, x, y, z) => {
+    const delta = [x, y, z];
+    ring.push[slot] = delta.map((d, i) => (ring.push[slot]?.[i] ?? 0) + scale * d);
+  };
+  move(hip.st1, 'back', 0, .055, .045);
+  move(hip.st1, 'backR', .125, .035, -.025);
+  move(hip.st1, 'backSideR', .035, -.07, .035);
+  move(hip.st2, 'back', 0, .035, .04);
+  move(hip.st2, 'backR', -.045, female ? -.112 : -.085, -.04);
+  move(hip.st2, 'backSideR', -.012, -.095, 0);
+  move(hip.st3, 'back', 0, .02, .015);
+  move(hip.st3, 'backR', -.03, -.028, -.018);
+  move(hip.st3, 'backSideR', -.012, -.057, 0);
 }
