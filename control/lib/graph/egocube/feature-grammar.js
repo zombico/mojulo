@@ -1,4 +1,4 @@
-import { grandeMuzzle, grandeMask, grandeEye, grandeCheeks } from './feature-grande.js';
+import { grandeBody, grandeMuzzle, grandeMask, grandeEye, grandeCheeks } from './feature-grande.js';
 /**
  * THE FEATURE GRAMMAR: the feature style's principles as numbers, and the converter that applies them to any animal in
  * the fauna roster (docs/feature-style.md). A species' mascot card (mascot-animals.js animalCard: its family and its kit)
@@ -498,7 +498,7 @@ function tuneRead(tune, fn) {
   const moved = Object.fromEntries(Object.entries(tune.structure).filter(([, v]) => v !== 1)), notes = [];
   if (fn?.held?.includes('arms')) notes.push(`the arms asked ${moved.arms}× are kept as long as the forepaws need to reach the floor on all fours`);
   if (fn?.held?.includes('legs')) notes.push(`the legs asked ${moved.legs}× are kept as long as the trunk needs to clear the floor on all fours`);
-  return { ...(tune.portrait ? { portrait:tune.portrait } : {}), structure: moved, decoration: { ...tune.decor }, ...(tune.tuft ? { tuft: tune.tuft } : {}), detail: tune.detail.id, ...(notes.length ? { notes } : {}) };
+  return { ...(tune.backpack ? { backpack: true } : {}), ...(tune.portrait ? { portrait:tune.portrait } : {}), structure: moved, decoration: { ...tune.decor }, ...(tune.tuft ? { tuft: tune.tuft } : {}), detail: tune.detail.id, ...(notes.length ? { notes } : {}) };
 }
 
 export function featureBuild(card, { decor = {}, tune = null } = {}) {
@@ -725,6 +725,7 @@ export function featureBuild(card, { decor = {}, tune = null } = {}) {
     }
     B.tufts.push(headTuft(dialled({ name: 'forelock', root: [0, -0.02, 3.36], aim: [0.1, 0.75, -0.35], len: 0.36, r: 0.12, tip: 0.2, curl: 25, bend: [0, 0, -1], bone: 'head', group: 'Mane', join: 0.05 }, D.mane)));
   }
+  if (grande) grandeBody(B, D.tufts);
   const eye0 = grande ? grandeEye : { ...P.eye, ...(K.eyes === 'top' ? { el: 32, az: 20 } : {}), proud: 0.42, ...(T.eye ?? {}) }, kY = (Z?.eyes ?? 1) * kH;
   // (eyes bulging on domes: a frog's, on top of its head; each dome on the ray the face seats its globe along, so the
   // globe sits on it: feature-face.js)
@@ -740,6 +741,7 @@ export function featureBuild(card, { decor = {}, tune = null } = {}) {
   const has = (n) => names.has(n);
   const zone = (name, group, eggs) => { const own = eggs.filter(has); if (own.length) B.marks.push({ name, group, eggs: own }); };
   if (mz.eggs.some((e) => e.name === 'muzzle' && e.group === 'Belly')) zone('muzzle', 'Belly', ['muzzle', 'chin', 'jowlR', 'jowlL', ...(grande ? ['padR','padL','jaw'] : [])]);
+  if (grande) zone('bib', 'Belly', ['bib']);
   if (mz.nose && mz.nose !== 'beak' && mz.nose !== 'bill') zone('nose', 'Nose', [mz.nose]);
   if (mz.pale) zone('throat', 'Belly', mz.pale);
   // (the belly: the species' own, on this silhouette, or none)
@@ -766,7 +768,7 @@ export function featureBuild(card, { decor = {}, tune = null } = {}) {
   for (const x of [...B.eggs, ...B.tufts, ...B.limbs]) if (x?.group && !['Body', 'Belly'].includes(x.group)) for (const n of /R$/.test(x.name) ? [x.name, x.name.replace(/R$/, 'L')] : [x.name]) if (!zoned.has(n)) (byGroup[x.group] ??= []).push(n);
   for (const [g, eggs] of Object.entries(byGroup)) B.marks.push({ name: `zone${g}`, group: g, eggs });
   const layers = [];
-  if (grande) layers.push(...grandeMask(onHead,kH));
+  if (grande) layers.push(...grandeMask(onHead, kH, tune.detail.id));
   else if (K.pattern === 'mask') layers.push(
     { name: 'mask', group: 'Patch', on: 'head', strokes: [{ both: true, points: [[0.04, 0.68, 2.8], [0.3, 0.56, 2.79], [0.5, 0.38, 2.62], [0.66, 0.22, 2.44]].map(onHead), r: [0.1, 0.19, 0.13, 0.025] }] },
     { name: 'stripe', group: 'Patch', on: 'head', strokes: [{ points: [[0, 0.7, 2.92], [0, 0.55, 3.18], [0, 0.2, 3.36]].map(onHead), r: [0.05, 0.08, 0.02] }] });

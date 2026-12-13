@@ -4,7 +4,7 @@ export function grandeMuzzle() {
   return {
     eggs: [
       { name: 'muzzle', c: [0,.48,2.56], u: [0,1,-.12], r: [.32,.25,.2], e: .43, bone: 'head', group: 'Belly', join: .13 },
-      { name: 'padR', c: [.125,.605,2.516], u: [0,1,-.06], r: [.17,.174,.135], e: .2, bone: 'head', group: 'Belly', join: .085 },
+      { name: 'padR', c: [.125,.61,2.516], u: [0,1,-.06], r: [.17,.174,.135], e: .2, bone: 'head', group: 'Belly', join: .085 },
       { name: 'chin', c: [0,.452,2.38], u: [0,1,0], r: [.215,.325,.152], bone: 'head', group: 'Belly', join: .14 },
       { name: 'nose', c: [0,.795,2.605], u: [0,1,.18], r: [.094,.119,.078], bone: 'head', group: 'Nose', join: .026 },
     ],
@@ -22,9 +22,9 @@ export function grandeCheeks(eggs, at, scale) {
 
 // A pale eyebrow sweep follows the dark band into the cheek fan.
 // Leave the bridge between the two eyes in the coat colour.
-export function grandeMask(at, scale) {
+export function grandeMask(at, scale, detail) {
   const sweep = (name,group,points,widths) => ({
-    name, group, on:'head', weld:true, strokes:[{ both:true, points:points.map(at), r:widths.map(w=>w*scale) }],
+    name, group, on:'head', weld:true, ...(detail === 'game' ? { levels: 0 } : {}), strokes:[{ both:true, points:points.map(at), r:widths.map(w=>w*scale) }],
   });
   return [
     sweep('mask','Patch',[[.157,.66,2.765],[.304,.61,2.777],[.53,.44,2.682],[.78,.27,2.56],[.89,.13,2.51]],
@@ -41,3 +41,47 @@ export const grandeColours = {
   Body:'#886f63', Belly:'#ffe3bf', Patch:'#36272a', EarInner:'#ac6e5f',
   Iris:'#995729', Pupil:'#21151a', Sclera:'#fff4dd', Nose:'#281b1b', Ink:'#321c1b',
 };
+
+// Keep the stride pivots fixed. Give the shoulder a sloping seat under the
+// ruff and carry the dark glove up the forearm, clear of the elbow crease.
+export function grandeBody(B, tufts) {
+  const egg = name => B.eggs.find(e => e.name === name);
+  const neck = egg('neck'), chest = egg('chest');
+  neck.r = [.32, chest.r[1] * 1.04, chest.r[2] * .84];
+  neck.join = .21;
+  chest.r[1] *= 1.21;
+  chest.r[2] *= 1.08;
+  // Blend the haunches into the belly, leaving the sole and toe targets fixed.
+  const belly = egg('belly'), front = egg('front'), thigh = egg('haunchR');
+  belly.r[1] *= 1.14;
+  front.r[1] *= 1.12;
+  thigh.r[1] *= 1.22;
+  thigh.join = .32;
+  for (const t of B.eggs.filter(e => /^tail[23]$/.test(e.name))) {
+    t.r[1] *= 1.18;
+    t.r[2] *= 1.18;
+  }
+  const [x, y, z] = B.joints.shoulder;
+  B.eggs.push(
+    { name: 'mantleR', c: [x*.72,y-.075,z+.075], u: [1,0,-.46], r: [.46,.32,.245],
+      hint: [0,1,0], bone: 'torso', join: .17 },
+    { name: 'bib', c: [0,chest.r[2]*.78,z-.03], u: [0,-.38,1], r: [.49,.34,.22],
+      hint: [1,0,0], bone: 'torso', group: 'Belly', join: .14 }
+  );
+  const arm = B.limbs.find(l => l.name === 'upperArmR');
+  const fore = B.limbs.find(l => l.name === 'foreArmR');
+  Object.assign(arm, { ra: .266, rb: .192, join: .115 });
+  Object.assign(fore, { ra: .218, rb: .162, join: .072, group: 'Patch' });
+  const paw = egg('pawR'), foot = egg('footR');
+  paw.r = paw.r.map((v,i) => v * [1.18,1.54,1.58][i]);
+  paw.join = .06;
+  foot.r = foot.r.map((v,i) => v * [1.1,1.28,1.08][i]);
+  const digits = B.digits;
+  for (const [key, scale] of Object.entries({ at: 1.24, offset: 1.58, len: 1.13, r: 1.6 }))
+    digits[key] = digits[key].map(v => v * scale);
+  digits.fan = [-42,-18,2,21,63];
+  if (tufts > 0) for (const [i,dx,dz,len] of [[0,.66,.17,.48],[1,.80,.09,.42]]) {
+    B.tufts.push({ name: `shoulder${i}R`, root: [x*dx,.22,z+dz], aim: [.87,.55,-.38],
+      len: len*tufts, r: .15, curl: 24, bend: [0,0,-1], bone: 'torso', join: .065 });
+  }
+}

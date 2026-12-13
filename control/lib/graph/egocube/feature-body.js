@@ -1,3 +1,4 @@
+import { grandePack, packColours } from './feature-grande-pack.js';
 import { grandeColours } from './feature-grande.js';
 /**
  * THE FEATURE BODY: a mascot in the `feature` style (feature animation's animals: docs/mascot.md) drawn as ONE SKIN OF
@@ -312,6 +313,7 @@ function featurePalette(pal, id, build) {
   const F = build.face ? speciesParams(build.face)?.colors : null;
   if (F?.nose) spot.Nose = F.nose;
   if (F?.ash) spot.Belly = F.ash;
+  if (build.tune?.backpack) Object.assign(spot, packColours);
   if (build.tune?.portrait === 'grande') Object.assign(spot, grandeColours);
   if (build.plan !== 'bird') return { ...pal, Sock: pal.Beak, Wing: pal.Body, Flight: pal.Body, ...spot };
   const P = plumageOf(id), C = speciesParams(id)?.colors ?? {}, own = build.belly !== 'none' && build.belly !== 'tuxedo' && C.belly;
@@ -354,6 +356,7 @@ export function featurePlan(sheet, { title = 'a feature animal', reactions = fal
     { name: 'skin', kind: 'mesh', group: 'Body', mesh: skin.mesh, bind: { bone: 'pelvis', blend: L.tail ? rumped(skin, L.tail) : skin.blend } },
     ...coat,
     ...face.segments,
+    ...(build.tune?.backpack ? [grandePack(build, L.h)] : []),
   ];
   const faceNames = face.segments.flatMap((s) => (s.mirror === 'name' ? [s.name, twin(s.name)] : [s.name]));
   // (a head raised well clear of its body on a neck (a giraffe's, a horse's) turns at the top of that neck, so the neck's

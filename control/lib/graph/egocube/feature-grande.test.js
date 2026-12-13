@@ -9,22 +9,35 @@ import { compileLayered, auditLayered } from '../polygonizer/station-loft.js';
 import { poseLayered } from '../polygonizer/hero-gesture.js';
 
 const tune = { portrait: 'grande' };
-const sheet = animal => rollMascot({ facets: { style: 'feature', animal }, tune, seed: 1 });
+const sheet = (animal, backpack = false) => rollMascot({
+  facets: { style: 'feature', animal }, tune: { ...tune, backpack }, seed: 1,
+});
 
 describe('Grande raccoon portrait', () => {
   it('requires the raccoon and preserves its stance and stride geometry', () => {
     expect(() => sheet('houseCat')).toThrow(/raccoon/);
     expect(validateTune({ portrait: 'unknown' }).length).toBeGreaterThan(0);
+    expect(validateTune({ backpack: true }).length).toBeGreaterThan(0);
+    expect(validateTune({ ...tune, backpack: 'yes' }).length).toBeGreaterThan(0);
     const card = animalCard('raccoon'), original = featureBuild(card);
     const grande = featureBuild(card, { tune: resolveTune(tune) });
-    for (const k of ['joints', 'fours', 'limbs', 'dog']) expect(grande[k]).toEqual(original[k]);
+    expect(grande.digits.r[0]).toBeGreaterThan(original.digits.r[0]);
+    expect(grande.digits.at).toHaveLength(5);
+    expect(grande.limbs.find(l => l.name === 'foreArmR').rb)
+      .toBeGreaterThan(original.limbs.find(l => l.name === 'foreArmR').rb);
+    for (const k of ['joints', 'fours', 'dog']) expect(grande[k]).toEqual(original[k]);
   });
 
-  it('round trips through the game plan with clean face geometry in budget', () => {
-    const plan = JSON.parse(JSON.stringify(mascotPlanFromSheet(sheet('raccoon')).create.spec.plan));
+  it.each([false, true])('round trips the game plan in budget with backpack %s', backpack => {
+    const plan = JSON.parse(JSON.stringify(mascotPlanFromSheet(sheet('raccoon', backpack)).create.spec.plan));
     expect(plan.mascot.tune.portrait).toBe('grande');
+    const pack = plan.segments.find(s => s.name === 'backpack');
+    expect(Boolean(pack)).toBe(backpack);
+    expect(Boolean(plan.mascot.tune.backpack)).toBe(backpack);
+    if (backpack) expect(pack.bind.bone).toBe('torso');
     expect(plan.clips.run).toEqual(plan.clips.gallop);
     const recipe = expandPlan(plan), mesh = compileLayered(recipe), audit = auditLayered(mesh);
+    if (backpack) expect(audit.backpack.pass).toBe(true);
     expect(mesh.faces.length).toBeLessThanOrEqual(18000);
     for (const k of ['skin', 'coatMask', 'coatMantle', 'mouthOpen', 'lidR', 'lidL', 'lidLowR', 'lidLowL'])
       expect(audit[k]?.pass, k).toBe(true);

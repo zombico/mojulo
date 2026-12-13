@@ -118,8 +118,10 @@ export function validateTune(tune) {
   if (tune === undefined) return [];
   if (!isPlain(tune)) return ['tune: { structure?: { <dial>: a multiplier }, decoration?: { <dial>: 0–3 }, tuft?: a style or { style, colour?, size? }, detail?: \'game\' | \'gen7\' }'];
   const errs = [...validateTuft(tune.tuft)];
-  for (const k of Object.keys(tune)) if (!['structure', 'decoration', 'tuft', 'detail', 'hips', 'portrait'].includes(k)) errs.push(`tune.${k}: not a tune word (structure, decoration, tuft, detail, hips, portrait)`);
+  for (const k of Object.keys(tune)) if (!['structure', 'decoration', 'tuft', 'detail', 'hips', 'portrait', 'backpack'].includes(k)) errs.push(`tune.${k}: not a tune word (structure, decoration, tuft, detail, hips, portrait, backpack)`);
   if (tune.portrait !== undefined && tune.portrait !== 'grande') errs.push("tune.portrait must be 'grande'");
+  if (tune.backpack !== undefined && (typeof tune.backpack !== 'boolean' || (tune.backpack && tune.portrait !== 'grande')))
+    errs.push("tune.backpack expects a boolean and requires portrait: 'grande' when enabled");
   if (tune.hips !== undefined && !['below', 'side'].includes(tune.hips)) errs.push("tune.hips: 'side' (a round body's legs on its sides at its centre, as designed) or 'below' (from the bottom of its ball)");
   const dials = (o, name, keys, range) => {
     if (o === undefined) return;
@@ -140,7 +142,7 @@ export function resolveTune(tune) {
   const errs = validateTune(tune);
   if (errs.length) throw new Error(`mascot: the tune refused:\n - ${errs.join('\n - ')}`);
   const T = tune ?? {}, id = T.detail ?? 'game';
-  return { structure: { ...Object.fromEntries(STRUCTURE_KEYS.map((k) => [k, 1])), ...(T.structure ?? {}) }, decor: { ...(T.decoration ?? {}) }, tuft: resolveTuft(T.tuft), ...(T.portrait ? { portrait: T.portrait } : {}), ...(T.hips ? { hips: T.hips } : {}), detail: { ...FEATURE_DETAIL[id], id } };
+  return { structure: { ...Object.fromEntries(STRUCTURE_KEYS.map((k) => [k, 1])), ...(T.structure ?? {}) }, decor: { ...(T.decoration ?? {}) }, tuft: resolveTuft(T.tuft), ...(T.backpack ? { backpack: true } : {}), ...(T.portrait ? { portrait: T.portrait } : {}), ...(T.hips ? { hips: T.hips } : {}), detail: { ...FEATURE_DETAIL[id], id } };
 }
 
 /** the longest tuning phrase, in words */
@@ -173,7 +175,7 @@ export function mergeTune(a, b) {
   if (!a) return b ?? undefined;
   if (!b) return a;
   const structure = { ...(a.structure ?? {}), ...(b.structure ?? {}) }, decoration = { ...(a.decoration ?? {}), ...(b.decoration ?? {}) }, detail = b.detail ?? a.detail, tuft = b.tuft ?? a.tuft, hips = b.hips ?? a.hips;
-  return { ...(Object.keys(structure).length ? { structure } : {}), ...(Object.keys(decoration).length ? { decoration } : {}), ...(tuft ? { tuft } : {}), ...((b.portrait ?? a.portrait) ? { portrait:b.portrait ?? a.portrait } : {}), ...(hips ? { hips } : {}), ...(detail ? { detail } : {}) };
+  return { ...(Object.keys(structure).length ? { structure } : {}), ...(Object.keys(decoration).length ? { decoration } : {}), ...(tuft ? { tuft } : {}), ...((b.backpack ?? a.backpack) ? { backpack: true } : {}), ...((b.portrait ?? a.portrait) ? { portrait:b.portrait ?? a.portrait } : {}), ...(hips ? { hips } : {}), ...(detail ? { detail } : {}) };
 }
 
 /** an egg's lowest point (its extent down the z axis, its frame as feature-body.js egg() makes it) */

@@ -344,13 +344,15 @@ Use `tune.portrait` to give the feature raccoon broader cheeks, a cream brow swe
 ```js
 create_character({
   as: 'mascot',
-  spec: { facets: { style: 'feature', animal: 'raccoon' }, tune: { portrait: 'grande' } }
+  spec: { facets: { style: 'feature', animal: 'raccoon' }, tune: { portrait: 'grande', backpack: true } }
 })
 ```
 
 Grande uses the same body rig, upright expressions and four-legged gaits as the standard raccoon.
-The portrait includes warm coat colours and works with either detail tier. Omit the portrait to use the
-standard head. Other feature species reject this portrait.
+The warm coat, fuller shoulders, chest bib, five-fingered paws and thicker tail work with either detail tier.
+Leave out `backpack` to keep Grande without the travel gear. The optional canvas pack, harness and bedroll
+ride the torso as a single rigid mesh. There is no strap simulation. Omit both options for the standard
+raccoon. Other feature species reject this portrait.
 
 ### The detail tiers
 
