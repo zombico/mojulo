@@ -1102,6 +1102,7 @@ export function controllableChannelScript(entities, camera, figures0, { elementa
   const wardTint = wardOn && entities.some((e) => e && e.rule && typeof e.rule.guardTint === 'string');
   // (a body that rolls on its own roll clip, feel/lower.js rollingHero: the clip blended in at once, so its first moves, a
   // dive's launch, are not lost under the run it left; only on such a page)
+  const gaitBlend = entities.some(e => e?.rule?.stance?.transition) ? '(e.gaitBlend || rig.blendTime)' : 'rig.blendTime';
   const rollClipOn = entities.some((e) => e && e.rule && e.rule.rollClip && e.rule.dive && e.rule.dive.clip);
   // (and its buster's GALAXY SHOT, a round drawn \`look: 'galaxy'\` (gameworld/galaxy-gear.js): a dark starfield orb at its head)
   const galShot = entities.some((e) => e && e.rule && e.rule.buster && Array.isArray(e.rule.buster.levels) && e.rule.buster.levels.some((L) => L && L.look === 'galaxy'));
@@ -3319,7 +3320,7 @@ ${fires ? `  // (a hold is a clip played once and held: firing, it comes up over
   // where it carries none), never the gait's phase, which stands still on a body that stands; a held idle stays held
   const SC = !e.moving && (mode === 'idle' || mode === e.idleClip) && fig.clips && fig.clips[mode], standing = !!SC && !SC.held && !SC.once && SC.k > 2;
   if (standing) rig.standU = ((rig.standU || 0) + (dt || 0) / (SC.s > 0 ? SC.s : 3)) % 1;
-  const mix = __CW.advanceGaitMix(rig.mix, mode, ${glide ? 'performed ? phaseOfTake : ' : ''}standing ? rig.standU : ${bossOn ? 'BW ? BW.phase : ' : ''}${fires ? 'heldU != null ? heldU : ' : ''}${takes ? `tk ? Math.min(tk.u, 0.999) : ` : ''}${moveset ? `(AP && mode === AP.clip ? AP.phase : ${acts ? 'phase' : 'e.gaitPhase'})` : acts ? 'phase' : 'e.gaitPhase'}, dt || 0, ${glide ? 'performed ? 0.045 : ' : ''}${rollClipOn ? "(mode === 'dodge_roll' && e.rule && e.rule.rollClip ? 0.05 : " : ''}${moveset ? "(typeof mode === 'string' && mode.indexOf('mv_') === 0 && e.rule && e.rule.moveset ? e.rule.moveset.blend : rig.blendTime)" : 'rig.blendTime'}${rollClipOn ? ')' : ''});${moveset ? '   // (into a move\'s own clip: the moveset\'s blend, its travel waiting it out: no foot slides)' : ''}
+  const mix = __CW.advanceGaitMix(rig.mix, mode, ${glide ? 'performed ? phaseOfTake : ' : ''}standing ? rig.standU : ${bossOn ? 'BW ? BW.phase : ' : ''}${fires ? 'heldU != null ? heldU : ' : ''}${takes ? `tk ? Math.min(tk.u, 0.999) : ` : ''}${moveset ? `(AP && mode === AP.clip ? AP.phase : ${acts ? 'phase' : 'e.gaitPhase'})` : acts ? 'phase' : 'e.gaitPhase'}, dt || 0, ${glide ? 'performed ? 0.045 : ' : ''}${rollClipOn ? "(mode === 'dodge_roll' && e.rule && e.rule.rollClip ? 0.05 : " : ''}${moveset ? "(typeof mode === 'string' && mode.indexOf('mv_') === 0 && e.rule && e.rule.moveset ? e.rule.moveset.blend : " + gaitBlend + ")" : gaitBlend}${rollClipOn ? ')' : ''});${moveset ? '   // (into a move\'s own clip: the moveset\'s blend, its travel waiting it out: no foot slides)' : ''}
   const w = mix.prevMode ? mix.w * mix.w * (3 - 2 * mix.w) : 1;
   // head-look-at overlay (renderer-convergence step 2, procedural rung): ease the head bone's
   // yaw toward a tracked entity, clamped to a natural range — a runtime joint override no

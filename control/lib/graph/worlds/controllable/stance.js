@@ -31,6 +31,7 @@
  */
 export function buildStance(E) {
   const step = E.stepWorld;
+  const ground = ['idle', 'walk', 'forward', 'strafe', 'turn', 'crouch_walk', 'crouch_idle', 'prone_idle', 'prone_crawl'];
   E.stepWorld = function stepWithStance(state, input, dt, hooks) {
     const p = state.pilotId ? state.byId[state.pilotId] : null, T = p && p.rule && p.rule.stance, S = T && T.crouch;
     if (!S || !input) return step(state, input, dt, hooks);
@@ -74,6 +75,15 @@ export function buildStance(E) {
     }
     const want = p.prone ? { speed: P.speed ?? 0.9, collideHeight: P.height ?? 0.45 } : p.crouched ? { speed: S.speed ?? 2.2, collideHeight: S.height ?? 1.1 } : p.crBase;
     for (const r of [p.rule, p.av && p.av.rule, p.carry && p.carry.rule, p.crEye && p.crEye.rule]) if (r && (r.speed !== want.speed || r.collideHeight !== want.collideHeight)) { r.speed = want.speed; r.collideHeight = want.collideHeight; }
+    let tilt = null;
+    // crStep tracks distance independently of the idle breathing phase.
+    const timing = T.transition;
+    const x = p.transform.pos[0], y = p.transform.pos[1], heading = p.transform.heading;
+    // The analog walk threshold must never let half-stick crawl faster than full-stick.
+    if (timing && p.rule.walkSpeed > 0) {
+      if (p.crWalk == null) p.crWalk = p.rule.walkSpeed;
+      p.rule.walkSpeed = Math.min(p.crWalk, want.speed);
+    }
     const out = step(state, input, dt, hooks);
     if ((p.crouched || p.prone) && p.dodgeT == null && !p.fr && p.swingT == null && p.grounded !== false) {
       // (the gait's own states, still or moving: the body's stand and its turn on the spot are the still ones)
@@ -85,9 +95,46 @@ export function buildStance(E) {
         if (still) { p.moving = true; p.crT = ((p.crT || 0) + dt / 3) % 1; p.gaitPhase = p.crT; }
       }
     }
+    if (timing) {
+      const prev = p.crMode || 'idle', mode = p.moving ? p.locomotion : 'idle';
+      const low = p.prone ? P : p.crouched ? S : null;
+      const dx = p.transform.pos[0] - x, dy = p.transform.pos[1] - y;
+      const distance = Math.hypot(dx, dy), h = p.transform.heading;
+      const yaw = Math.atan2(Math.sin(h - heading), Math.cos(h - heading));
+      const active = !p.fr && p.dodgeT == null && !p.downed && p.grounded && p.swingT == null;
+      if (active && ground.includes(mode)) {
+        const turn = !low && Math.abs(yaw) > dt * 5 && dx * Math.cos(h) + dy * Math.sin(h) < distance * 0.72;
+        const stride = low ? low.stride : mode === 'walk' ? p.rule.walkStride : p.rule.stride;
+        if (turn) {
+          p.locomotion = 'turn'; p.moving = true;
+          p.crStep = (p.crStep || 0) + Math.abs(yaw) / Math.PI;
+        } else if (distance > 1e-6 && stride > 0) {
+          const sign = p.prone && dx * Math.cos(h) + dy * Math.sin(h) < 0 ? -1 : 1;
+          p.crStep = (p.crStep || 0) + sign * distance / stride;
+        }
+        if ((turn || distance > 1e-6) && p.crStep != null) p.gaitPhase = p.crStep;
+        const next = p.moving ? p.locomotion : 'idle';
+        if (prev !== next) {
+          const changes = (prefix) => prev.startsWith(prefix) !== next.startsWith(prefix);
+          p.gaitBlend = changes('prone') ? (p.prone ? timing.lower : timing.rise)
+            : changes('crouch') ? timing.crouch : next === 'turn' ? timing.pivot
+            : next.endsWith('idle') ? timing.stop : timing.start;
+        }
+        p.crMode = next;
+      } else { p.crMode = null; p.gaitBlend = null; }
+      // Ease the body around the hips. Collision and headroom remain authoritative.
+      const target = p.prone ? 1 : 0;
+      const u = p.crTilt = active ? Math.max(0, Math.min(1, (p.crTilt || 0) + (target ? dt / timing.lower : -dt / timing.rise))) : target;
+      if (u > 0 && active) {
+        const a = u * u * (3 - 2 * u) * Math.PI / 2;
+        tilt = { axis: [-Math.sin(h), Math.cos(h), 0], angle: a, at: 0.5,
+          rise: standH * 0.5 * Math.cos(a) + (P.rise ?? 0.16) * Math.sin(a) };
+      }
+    }
     // lying, the whole body is turned onto its front about its middle, which rests a body's depth over the floor (the
     // page's whole-body turn, the dodge's own: `at` the pivot's share of the body's height, `rise` where it rests)
-    if (p.prone && p.dodgeT == null && !p.fr) { const h = p.transform.heading; p.tumble = { axis: [-Math.sin(h), Math.cos(h), 0], angle: Math.PI / 2, at: 0.5, rise: P.rise ?? 0.16 }; p.crLay = true; }
+    if (tilt) { p.tumble = tilt; p.crLay = true; }
+    else if (p.prone && p.dodgeT == null && !p.fr) { const h = p.transform.heading; p.tumble = { axis: [-Math.sin(h), Math.cos(h), 0], angle: Math.PI / 2, at: 0.5, rise: P.rise ?? 0.16 }; p.crLay = true; }
     else if (p.crLay) { p.crLay = false; if (p.dodgeT == null) p.tumble = null; }
     // (the eye's camera rides the lowered eye)
     const C = state.camera, A = p.rule.aimView;

@@ -2,6 +2,7 @@
   "hero": {
     "ref": "sk_xljulg6rdq",
     "moves": {
+      "movement": "stealth-operative",
       "vault": "speedVault",
       "roll": "rollForward",
       "climb": "climbUp",

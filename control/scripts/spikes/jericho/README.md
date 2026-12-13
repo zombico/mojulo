@@ -16,3 +16,17 @@ Tap **G** or **D-pad up** to switch between empty hands and the last equipment s
 ## Guard casting
 
 The default build uses the saved cast. In-memory builds and rehearsals resolve those same recipes inline. A partial `--garrison` override replaces only the named roles. Use `--no-cast` for stand-ins. Run `node scripts/spikes/jericho/build.mjs --inline-cast --check` to check named roles, including reinforcements and characters who start on the floor, before rendering.
+
+### Coral movement rehearsal
+
+From `control`, run `node scripts/spikes/jericho/movement.mjs movement.html` and open the resulting page.
+Both lanes run the same 12 seconds of inputs through the infiltration controller at 60 Hz.
+The baseline lane uses the default infiltration settings. The revised lane reads
+`hero.moves.movement` from `cast.json`. The `stealth-operative` profile requires the actor's
+own sprint clip and uses fitted strides for upright motion.
+
+The rehearsal uses Coral's wardrobe, hair and clips on the lightweight rehearsal body.
+The close and elevated inspection cameras stay outside the body through prone.
+The campaign still switches to first person for crawling. The timeline supports seeking,
+pausing and slow motion. The two cameras follow each lane independently, so use the
+floor markings to compare travel.
