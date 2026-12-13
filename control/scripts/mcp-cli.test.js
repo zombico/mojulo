@@ -140,6 +140,16 @@ describe('coerceFlags', () => {
     expect(coerceFlags([['on', true]], schema)).toEqual({ args: { on: true } });
   });
 
+  it('accepts a bare name, a quoted name or a JSON list for string-or-list flags', () => {
+    const section = { anyOf: [{ type: 'string' }, { type: 'array', items: { type: 'string' } }] };
+    const read = value => coerceFlags([['section', value]], { properties: { section } });
+    expect(read('hero-anime')).toEqual({ args: { section: 'hero-anime' } });
+    expect(read('"hero-anime"')).toEqual(read('hero-anime'));
+    expect(read(' ["hero-anime","hero-performance"]')).toEqual({ args: { section: ['hero-anime', 'hero-performance'] } });
+    expect(read('[bad]')).toHaveProperty('error');
+    expect(read(true)).toHaveProperty('error');
+  });
+
   it('takes JSON literals for nested/untyped properties', () => {
     expect(coerceFlags([['cfg', '{"a":1}']], schema)).toEqual({ args: { cfg: { a: 1 } } });
     expect(coerceFlags([['anything', '[1,2]']], schema)).toEqual({ args: { anything: [1, 2] } });

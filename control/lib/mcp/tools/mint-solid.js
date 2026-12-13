@@ -340,7 +340,7 @@ export function registerMintSolidTools() {
         detail: DETAIL_PROPERTY,
         id: { type: 'string', description: 'Card id (= the mint_solid kind or edit_solid op).' },
         family: { type: 'string', enum: ['figure', 'creature', 'object', 'structure', 'vehicle', 'edit'], description: 'Optional list filter.' },
-        section: { description: 'With `id`: a section name, or a list.' },
+        section: { anyOf: [{ type: 'string' }, { type: 'array', items: { type: 'string' }, minItems: 1 }], description: 'With `id`: a section name, or a list.' },
       },
       required: [],
     },

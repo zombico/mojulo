@@ -2127,8 +2127,9 @@ const cutNames = new Map(Object.entries(ANIME_HAIR_MOVES).filter(([, v]) => v.ha
 export function animeDesign(hero, recipe) {
   const active = henshinAppearance(hero), eff = animeEffective(active);
   const hair = eff.hair === 'none' ? { style: 'none' } : eff.hair;
-  const cut = active.hair && active.hair !== 'none' && cutNames.get(cutKey(active.hair));
+  const cut = active.hair && active.hair !== 'none' && cutNames.get(cutKey(resolveAnimeHair(active.hair)));
   const clips = recipe?.clips ?? {}, motion = recipe?.locomotion ?? {};
+  const gaits = ['walk', 'jog', 'sprint'];
   const posture = gestureWord(heroGesture(hero));
   const seconds = heroClipSeconds(hero, clips)?.idle;
   const idle = !clips.idle ? null : hero.clips?.idle ? 'authored'
@@ -2139,7 +2140,8 @@ export function animeDesign(hero, recipe) {
       ...(hair.fastener ? { fastener: hair.fastener } : {}), ...(hair.arrangement ? { arrangement: hair.arrangement } : {}),
       ...(eff.sculpt?.eyeStyle ? { eyes: eff.sculpt.eyeStyle } : {}) },
     performance: { posture, idle, ...(idle ? { idleSeconds: seconds } : {}),
-      locomotion: ['walk', 'jog', 'sprint'].filter(k => motion[k] || clips[k]) },
+      locomotion: gaits.filter(k => motion[k] || clips[k]),
+      actions: Object.keys(motion).filter(k => !gaits.includes(k)) },
     wardrobe: { style: isOutfitBuild(outfit) ? (typeof outfit.style === 'object' ? 'custom' : outfit.style ?? 'casual')
       : typeof outfit === 'string' ? outfit : outfit ? 'custom' : null, headgear: hero.headgear ?? null },
     transformation: { active: hero.henshinState ?? 'base', states: Object.keys(hero.henshin ?? {}) },

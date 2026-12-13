@@ -36,6 +36,14 @@ describe('anime access', () => {
     expect(animeDesign(hero, { clips: {} }).performance.idle).toBeNull();
   });
 
+  it('reads a raw hair edit the same way as a resolved cut and separates jumps from gaits', () => {
+    const recipe = { locomotion: { walk: {}, runningJump: {} } };
+    const edited = animeDesign({ ...row.manifest.hero, hair: 'swept-back' }, recipe);
+    expect(edited.identity).toMatchObject({ hair: 'swept-back', family: 'short' });
+    expect(edited.identity).toEqual(animeDesign(heroRecord({ ...spec, hair: 'swept-back' }), recipe).identity);
+    expect(edited.performance).toMatchObject({ locomotion: ['walk'], actions: ['runningJump'] });
+  });
+
   it('plans each mode without modifying either saved character', () => {
     const before = JSON.stringify(row);
     const other = { ...row, ref: 'b' };
