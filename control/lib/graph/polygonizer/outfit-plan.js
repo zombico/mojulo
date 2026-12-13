@@ -21,6 +21,7 @@
  *     ctx: { order?: 0 bound … 1 free, mustSee?: [families], height?: m, record? }
  */
 import { hexLch, lchHex } from './station-loft-shade.js';
+import { rigidityErrors } from './rigidity.js';
 import { expandOutfit } from '../outfit/expand.js';
 import { HOOD_WORDS } from './body-garment.js';
 
@@ -148,6 +149,50 @@ function neckline(p, B, G) {
     signature: { kind: 'boss', k: 0, j: 'mid', r: (neck ? 0.008 : 0.014) * k,
       h: 0.004 * k, m: 4, group: trim },
   }] };
+}
+
+export function waistFallErrors(p, at) {
+  if (!['hipPanel', 'coatTails', 'waistRibbon'].includes(p?.kind)) return [];
+  const errors = rigidityErrors(p.rigidity, at + '.rigidity');
+  if (p.len !== undefined && !(Number.isFinite(p.len) && p.len >= 0.15 && p.len <= 0.85))
+    errors.push(at + '.len: expected 0.15–0.85 metres');
+  if (p.side !== undefined && !['R', 'L'].includes(p.side)) errors.push(at + '.side: R or L');
+  if (p.pair !== undefined && typeof p.pair !== 'boolean') errors.push(at + '.pair: expected a boolean');
+  return errors;
+}
+
+// Separate waist attachments, ordered from the front hip to the back.
+// The root is sized to its clasp. The cut fans out below the waistband.
+function waistFall(p, B, G, I) {
+  const errors = waistFallErrors(p, p.kind);
+  if (errors.length) throw new Error(errors.join(', '));
+  const tails = p.kind === 'coatTails', ribbon = p.kind === 'waistRibbon';
+  const k = B.k, sides = tails || p.pair ? ['R', 'L'] : [p.side ?? I.side ?? 'R'];
+  const t = tails ? 0.85 : ribbon ? 0.69 : 0.235;
+  const length = (p.len ?? (tails ? 0.58 : ribbon ? 0.49 : 0.38)) * k;
+  const thick = (ribbon ? 0.002 : 0.003) * k, gap = (tails ? 0.10 : ribbon ? 0.1 : 0.07) * k;
+  const trim = G({ colour: 'trim' });
+  return { adorn: sides.map(side => {
+    const sign = side === 'R' ? 1 : -1;
+    const out = tails ? [0.28 * sign, -0.96, 0] : ribbon ? [0.8 * sign, -0.6, 0] : [0.42 * sign, 0.91, 0];
+    const fall = { mugen: 0, thick, out, trim, lining: G({ colour: 'shade' }), mugenProfile: [
+      { at: 0, gap, hold: 1, wall: thick * 1.5 },
+      { at: 0.24, gap, hold: 0 },
+      { at: 1, gap: gap * 1.25, hold: 0 },
+    ] };
+    return { id: (p.id ?? p.kind) + side, mode: 'shell', part: 'pelvis', side, share: true,
+      s: [0.68, 0.75], t: [t - 0.04, t + 0.04], nt: 4, ns: 2, group: trim,
+      mugen: 0.009 * k, thick: 0.005 * k, rad: 0.042 * k,
+      signature: { kind: 'ribbon', k: 2, j: 1, group: G(p), fall, thick,
+        width: (tails ? 0.124 : ribbon ? 0.032 : 0.109) * k, rows: 20, cols: 9,
+        across: [-out[1], out[0], 0], twist: sign * (ribbon ? 52 : 12),
+        tip: ribbon ? 'swallow' : 'point', notch: ribbon ? 0.09 : 0.18,
+        rigidity: p.rigidity ?? (ribbon ? 0.36 : tails ? 0.5 : 0.8),
+        spine: [[0, 0, 0], [0, 0, -0.24], [0.03, -0.06, -0.56],
+          [0.08, -0.12, -0.83], [0.1, -0.21, -1]].map(([x, y, z]) =>
+          [x * sign * length, y * length * (ribbon ? 1.6 : 1), z * length]) },
+    };
+  }) };
 }
 
 export const OUTFIT_KINDS = Object.freeze({
@@ -286,6 +331,9 @@ export const OUTFIT_KINDS = Object.freeze({
       // the COP capping the shoulder from the yoke, over the arm and its lames, crowned into a cup; its field the motif
       plate(S, `${base}${S}`, { part: 'torso', over: [`upperArm${S}`], s: capWindow(B), t: [1.1, 2.9], ns: 7, mugen: r3(mugen + 3 * th * 0.6), crown: r3(0.016 * B.k), rad: r3(0.05 * B.k), support: 3.45, ramp: 0.5,
         ...(p.float ? { hover: true } : { liner: { group: G({ colour: 'shade' }), seat: r3(0.004 * B.k) } }), signature: armourMotif(p, B, G) })]) }; } },
+  hipPanel: { layer: 6, cls: 'loose', colour: 'secondary', compile: waistFall },
+  coatTails: { layer: 6, cls: 'loose', colour: 'secondary', compile: waistFall },
+  waistRibbon: { layer: 7, cls: 'loose', colour: 'trim', compile: waistFall },
   standCollar: { layer: 3, cls: 'stiff', colour: 'shade', compile: neckline },
   shoulderYoke: { layer: 3, cls: 'soft', colour: 'secondary', compile: neckline },
   detachedSleeve: { layer: 3, cls: 'soft', colour: 'secondary', compile: detachedSleeve },
@@ -839,6 +887,10 @@ function distorted(A, p, D) {
   const f = (p.scale ?? 1) * lean, chunk = A.rigid || ['torc', 'armRings', 'anklets', 'tailRing'].includes(p.kind) ? 1 + ((D?.chunk ?? 1) - 1) * a : 1, flare = 1 + ((D?.flare ?? 1) - 1) * a;
   if (f === 1 && chunk === 1 && flare === 1) return A;
   const sig = { ...A.signature }; for (const k of SIZE_KEYS) if (Number.isFinite(sig[k])) sig[k] = r3(sig[k] * f);
+  if (sig.fall) {
+    sig.width *= f * flare;
+    sig.spine = sig.spine.map(point => point.map(v => v * f));
+  }
   if (A.mugenProfile) return { ...A, thick: A.thick * f * chunk, signature: sig,
     mugenProfile: A.mugenProfile.map(v => ({ ...v, gap: v.gap * f * flare, ...(v.wall === undefined ? {} : { wall: v.wall * f * chunk }) })) };
   return { ...A, thick: r3(A.thick * f * chunk), mugen: r3(A.mugen * Math.max(1, f)), ...(A.width ? { width: r3(A.width * f * flare) } : {}), ...(A.ramp ? { ramp: r3(A.ramp * flare * Math.max(1, f)) } : {}), signature: sig };

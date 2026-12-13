@@ -161,7 +161,7 @@ import { lookReadout } from '../../graph/era/looks.js';
 import { noseDialErrors, paintedNose } from '../../graph/polygonizer/anime-nose.js';
 import { tieredChest, tieredJoints, tieredSockets, tieredFace, tieredPole, tieredGarments, tieredKit, TIERED_FACE } from '../../graph/polygonizer/tiered-form.js';
 import { drawnPlan } from '../../graph/polygonizer/creature-drawn.js';
-import { compileOutfit, detachedSleeveErrors, OUTFIT_KIND_NAMES, uOfStation, pieceChannels } from '../../graph/polygonizer/outfit-plan.js';
+import { compileOutfit, detachedSleeveErrors, waistFallErrors, OUTFIT_KIND_NAMES, uOfStation, pieceChannels } from '../../graph/polygonizer/outfit-plan.js';
 import { tierKit } from '../../graph/polygonizer/adorn-tier.js';
 import { styleMeasures, styleCritic, chestMeasures, chestCritic } from '../../graph/polygonizer/hero-style-critic.js';
 import { stampHero, withDefaultWalk, withDefaultForm } from '../../graph/polygonizer/motion-stamp.js';
@@ -1331,6 +1331,7 @@ export function validateHeroSpec(spec, { staleScale = false } = {}) {
   if (!hg.length && spec.headgear !== undefined && spec.headgear !== null) errs.push(...validateHeroSpec(wearHeadgear(spec), { staleScale }).map((e) => `headgear '${spec.headgear}': ${e}`));
   if (isOutfitBuild(spec.outfit)) for (const [i, P] of outfitPieces(spec.outfit).entries()) {
     if (P && typeof P.kind === 'string' && !OUTFIT_KIND_NAMES.includes(P.kind)) errs.push(`outfit.pieces[${i}].kind: '${P.kind}' is not a piece (${OUTFIT_KIND_NAMES.join(', ')})`);
+    errs.push(...waistFallErrors(P, 'outfit.pieces[' + i + ']'));
     if (P?.kind === 'detachedSleeve') errs.push(...detachedSleeveErrors(P, 'outfit.pieces[' + i + ']'));
   }
   // the hand's words (wrist, fingers) on a hero whose hand has them: the structured core

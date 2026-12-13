@@ -25,7 +25,7 @@
  */
 import { compileLayered } from './station-loft.js';
 import { layeredExposure } from './station-loft-exposure.js';
-import { frameAt, loftParts, ringLoft, sweep, ringAt, projectOnto, address, vec } from './station-loft-detail.js';
+import { frameAt, loftLabels, loftParts, ringLoft, sweep, ringAt, projectOnto, address, vec } from './station-loft-detail.js';
 import { dominance, bakePart } from './station-loft-body.js';
 import * as dmath from '../../util/dmath.js';
 import { rigidityErrors } from './rigidity.js';
@@ -276,7 +276,7 @@ export function disc(c, n, r, h, m = 12, rim = 0.8) { const ring = (rr, z) => ri
  * `notch` the cut's depth (a share of the length). `across` the direction its width lies (default: level, across the
  * line). A closed loft (loftParts): each ring the section's outline, outer face across then inner face back.
  */
-export function ribbonMesh(spine, { width = 0.03, thick = 0.004, cols = 5, rows = 12, taper = 0, ridge = 0, flute = 0, twist = 0, tip = 'square', notch = 0.15, across = null } = {}) {
+export function ribbonMesh(spine, { width = 0.03, thick = 0.004, cols = 5, rows = 12, taper = 0, ridge = 0, flute = 0, twist = 0, tip = 'square', notch = 0.15, across = null, fall, group } = {}) {
   // the spine as one smooth curve by arc length (Catmull-Rom through its points)
   const P = spine, n = P.length - 1;
   const cr = (i, t) => { const p0 = P[Math.max(0, i - 1)], p1 = P[i], p2 = P[Math.min(n, i + 1)], p3 = P[Math.min(n, i + 2)], t2 = t * t, t3 = t2 * t;
@@ -295,11 +295,30 @@ export function ribbonMesh(spine, { width = 0.03, thick = 0.004, cols = 5, rows 
     let A = across ? sub(across, mul(T, dot(across, T))) : cross(T, [0, 0, 1]); if (dmath.hypot(...A) < 1e-6) A = cross(T, [0, 1, 0]); A = unit(A);
     let N = unit(cross(T, A));
     if (twist) { const a = (twist * s * Math.PI) / 180, ca = dmath.cos(a), sa = dmath.sin(a); [A, N] = [add(mul(A, ca), mul(N, sa)), sub(mul(N, ca), mul(A, sa))]; }
-    const w = width * (1 - taper * s) / 2, h = thick / 2;
+    const w = width * (1 - taper * s) / 2 * (fall ? 0.23 + 0.77 * easeS(s / 0.43) : 1);
+    const h = (fall ? mugenAt(fall, s).wall : thick) / 2;
     const lift = outer ? h * (1 + ridge * tent(x) + flute * fl(c)) : -h;
     return add(add(C, mul(A, x * w)), mul(N, lift));
   };
   const rings = Array.from({ length: rows + 1 }, (_, r) => [...xs.map((x, c) => point(x, c, r / rows, true)), ...[...xs].reverse().map((x, i) => point(x, cols - 1 - i, r / rows, false))]);
+  if (fall) {
+    // Close the shaped hem column by column. A fan across a fork would
+    // fill in its notch. The trim shares the fabric's vertices.
+    const mesh = loftParts(rings, at(0).c, at(1).c), m = mesh.m;
+    const labels = loftLabels(mesh, (j, c) => j === rows - 1 || c === cols - 1 || c === m - 1
+      ? fall.trim : c < cols - 1 ? group : fall.lining, fall.trim);
+    mesh.faces.splice(-2 * m);
+    labels.splice(-2 * m);
+    delete mesh.points.back;
+    delete mesh.points.tip;
+    for (const r of [0, rows]) for (let c = 0; c < cols - 1; c++) {
+      const ring = mesh.rings[r], a = ring[c], b = ring[c + 1], d = ring[m - 1 - c], e = ring[m - 2 - c];
+      const forward = mesh.faces.some(f => f.includes(a) && f[(f.indexOf(a) + 1) % 3] === b);
+      mesh.faces.push(...(forward ? [[b, a, d], [b, d, e]] : [[a, b, d], [b, e, d]]));
+      labels.push(fall.trim, fall.trim);
+    }
+    return { ...mesh, faceGroups: labels };
+  }
   const back = sub(at(0).c, mul(at(0).T, thick)), end = at(lenOf(0)).c;
   return loftParts(rings, back, tip === 'swallow' ? add(end, mul(at(lenOf(0)).T, -thick * 0.5)) : end);
 }
@@ -1027,11 +1046,17 @@ export const SIGNATURES = {
           if (h > -clear) P[i] = add(P[i], mul(out, h + clear)); }
         for (let i = 1; i <= n; i++) { const d = sub(P[i], P[i - 1]), l = dmath.hypot(...d) || 1; P[i] = add(P[i - 1], mul(d, len / l)); } }
       return P; };
-    const spineOf = (x) => (S.drape ? lay(add(p, [x * (S.drape.apart ?? 0.012), 0, 0]), S.drape) : S.spine.map(([a, b, c]) => add(p, [a * x, b, c])));
+    const spineOf = (x) => (S.drape ? lay(add(p, [x * (S.drape.apart ?? 0.012), 0, 0]), S.drape) : S.spine.map(([a, b, c]) => {
+      const point = add(p, [a * x, b, c]);
+      return S.fall ? add(point, mul(S.fall.out, mugenAt(S.fall, c / S.spine.at(-1)[2]).gap)) : point;
+    }));
     return (S.spread ?? [1]).map((x) => ({ ...ribbonMesh(spineOf(x), { ...S, across: S.across ? [S.across[0] * x, S.across[1], S.across[2]] : null }), root: p.map((v) => +v.toFixed(6)) })); },
   /** a fan of flattened sweeps from one grid point: { spine: [[x,y,z]…] (x scaled by each `spread`), spread, r, m?, squash? } */
   plume: (fig, g, _b, S) => { const [k, j] = gridAt(g, { k: 0, j: 2, ...S }, S.side); const p = g.outer[k][j];
-    return S.spread.map((x) => sweep(S.spine.map(([a, b, c]) => add(p, [a * x, b, c])), S.r, S.m ?? 6, { squash: S.squash ?? [1, 0.45] })); },
+    return S.spread.map((x) => sweep(S.spine.map(([a, b, c]) => {
+      const point = add(p, [a * x, b, c]);
+      return S.fall ? add(point, mul(S.fall.out, mugenAt(S.fall, c / S.spine.at(-1)[2]).gap)) : point;
+    }), S.r, S.m ?? 6, { squash: S.squash ?? [1, 0.45] })); },
   /** a bell on a short chain from the shell's rim: { after, side, links, len, clear, link, profile, r, top, step, m?, capTop, capBottom } */
   bell: (fig, g, beneath, S) => { const [k] = gridAt(g, S, S.side); const a = g.outer[k][g.S.length - 1]; const { P, meshes } = hang(beneath, a, { links: S.links, len: S.len, clear: S.clear, r: S.link, ...(S.linkSides ? { sides: S.linkSides } : {}) }); const e = P[P.length - 1];
     return { links: meshes, element: loftParts(S.profile.map((q, i) => ringAt(add(e, [0, 0, -S.top - S.step * i]), [0, 0, 1], S.r * q, S.m ?? 10)), add(e, [0, 0, -S.capTop]), add(e, [0, 0, -S.capBottom])) }; },
