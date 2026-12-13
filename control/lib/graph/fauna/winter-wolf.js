@@ -1,3 +1,4 @@
+import { posePortrait } from './heads/expression.js';
 import { sculptedPlan } from './heads/sculpt.js';
 import { wearPelage } from './pelage.js';
 
@@ -90,7 +91,7 @@ const fields = [
   ]],
 ];
 
-export function winterWolfPlan(shapeBody) {
+export function winterWolfPlan(shapeBody, pose) {
   const plan = sculptedPlan('wolf'), head = plan.heads[0].plan;
   const colors = { Coal: '#343b45', Slate: '#454d58', Guard: '#606a75', Silver: '#818b94', Mist: '#a6acb0',
     Frost: '#d5d6cf', Ivory: '#efe8da', Ink: '#242632' };
@@ -113,6 +114,7 @@ export function winterWolfPlan(shapeBody) {
   head.eye.pupilAngle = 25;
   head.regions.brow.h *= 1.25;
   head.regions.orbit.open = [.56, .42];
+  if (pose) posePortrait(plan, pose);
   const byName = Object.fromEntries(plan.segments.map(s => [s.name, s]));
   const { torso, neck, tail } = byName;
   byName.foreArmR.rMid = [.052, .05];

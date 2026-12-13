@@ -362,3 +362,11 @@ it('stores a replayable dog build and rejects invalid dog styles', async () => {
     species:'dog~corgi',surface:'natural-v1',bodyForm:'sculpted',gaits:['walk']
   });
 },30000);
+
+it('stores an expressive portrait and rejects unknown expressions', async () => {
+  const mint = expression => mintSolidHandler({kind:'animal',title:'Listening',ref:'an_listening',
+    spec:{species:'wolf',face:'sculpted',expression}});
+  await expect(mint('smirk')).rejects.toThrow(/expression/);
+  await expect(mint('curiosity')).resolves.toMatchObject({ok:true});
+  expect(SketchRepository.getByRef('an_listening').manifest.plan.heads[0].expression.browRaise).toBeGreaterThan(0);
+});

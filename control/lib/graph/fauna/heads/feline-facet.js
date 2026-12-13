@@ -117,9 +117,12 @@ function cup(back, rings, centre) {
   return { V,F,G };
 }
 
-function catDetails(pair) {
+function catDetails(pair, pose) {
   // Tilt the optical axis outwards and sweep the outer corner upward.
-  const at = (x,y,z) => [.46+x+.21*y,.201+.8*y-.33*x,.11+z+.17*x];
+  const at = (x,y,z) => {
+    const height = pose ? z*pose.open+x*pose.tilt : z;
+    return [.46+x+.21*y,.201+.8*y-.33*x,.11+height+.17*x];
+  };
   const ring = (g,w,h,y,power=1) => [g, Array.from({length:20}, (_,i) => {
     const a = i*18*DEG, x = dmath.cos(a), z = dmath.sin(a);
     return at(w*x,y,h*z*(1-(1-power)*x*x));
@@ -127,7 +130,7 @@ function catDetails(pair) {
   pair(cup(at(0,-.25,0), [
     ring('Skull',.345,.278,-.092,.68), ring('Rim',.311,.221,.018,.69),
     ring('Rim',.282,.193,.047,.64), ring('Eyes',.21,.18,.101),
-    ring('IrisGold',.116,.155,.132), ring('Pupil',.069,.133,.147),
+    ring('IrisGold',.116,.155,.132), ring('Pupil',.069*(pose?.pupil ?? 1),.133,.147),
   ], at(0,.16,0)));
   const spot = (group,p,r) => pair(blob(ellipsoid([p,r]),8,5,()=>group));
   spot('Glint',at(-.07,.153,.085),[.039,.024,.039]);
@@ -137,9 +140,16 @@ function catDetails(pair) {
     [1.077,1.348],[1.04,1.45],[.966,1.443],[.674,1.19],[.439,.9]];
   const ear = (g,s,d) => [g,edge.map(([x,z]) => [.757+(x-.757)*s,
     -.205-.31*(x-.65)-.22*(z-.65)+d,.782+(z-.782)*s])];
-  pair(cup([.7,-1,.68], [ear('Ears',.88,-.27),ear('Ears',1,-.063),
+  const pinna = cup([.7,-1,.68], [ear('Ears',.88,-.27),ear('Ears',1,-.063),
     ear('Skull',.94,.022),ear('Skull',.76,.047),ear('EarFold',.67,-.019),
-    ear('EarInset',.43,-.105)], [.78,-.49,.79]));
+    ear('EarInset',.43,-.105)], [.78,-.49,.79]);
+  if (pose) for (const v of pinna.V) {
+    const reach = Math.max(0,v[2]-.62);
+    v[0] += reach*dmath.sin(pose.ear)*.78;
+    v[1] -= reach*dmath.sin(pose.ear)*.42;
+    v[2] -= reach*(1-dmath.cos(pose.ear*1.52));
+  }
+  pair(pinna);
   spot('Muzzle',[.192,.375,-.463],[.293,.251,.221]);
   for (const [x,y,z] of [[.24,.623,-.424],[.31,.6,-.47],[.205,.619,-.526]]) {
     spot('Freckle',[x,y,z],[.019,.013,.015]);
@@ -211,7 +221,7 @@ export function felineFacetHead(over = {}) {
   const mirrorPart = (P) => ({ V: P.V.map((p) => [-p[0], p[1], p[2]]), F: P.F.map((f) => [f[0], f[2], f[1]]), G: P.G });
 
   // the eyes: almond balls, the front an iris; the pupil a vertical slit on it, a thin shell of its own
-  if (L.sculpt) catDetails(P => { part(P); part(mirrorPart(P)); });
+  if (L.sculpt) catDetails(P => { part(P); part(mirrorPart(P)); },L.pose);
   else {
     const E = ellipsoid(L.eye);
     const eye = blob(E, 12, 8, (l) => (l[1] > 0.35 ? 'Eyes' : 'Socket'));

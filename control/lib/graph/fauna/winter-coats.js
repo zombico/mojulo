@@ -82,11 +82,11 @@ const coats = {
 
 export const hasWinterCoat = id => id === 'wolf' || Object.hasOwn(coats, id);
 
-export function winterPlan(id, shapeBody) {
-  if (id === 'wolf') return winterWolfPlan(shapeBody);
+export function winterPlan(id, shapeBody, pose) {
+  if (id === 'wolf') return winterWolfPlan(shapeBody, pose);
   if (!hasWinterCoat(id)) throw new Error('Unknown winter coat');
   const { family, colours, fields } = coats[id];
-  const plan = sculptedPlan(id);
+  const plan = sculptedPlan(id, undefined, pose);
   const [Coal, Slate, Guard, Silver, Mist, Frost, Ivory] = colours;
   Object.assign(plan.palette, { Coal, Slate, Guard, Silver, Mist, Frost, Ivory, Coat: Silver, Belly: Frost });
   Object.assign(plan.heads[0].plan.palette, {

@@ -1,3 +1,4 @@
+import { posePortrait } from './expression.js';
 import { herbivorePlan } from './herbivores.js';
 import { catPlan } from './cat.js';
 // Optional mammal portraits. Keep the species' ring indices, expression addresses,
@@ -74,9 +75,15 @@ function portrait(id, p) {
   return [key,s];
 }
 
-export function sculptedPlan(id, colors) {
+export function sculptedPlan(id, colors, pose) {
+  const plan = portraitPlan(id, colors, pose);
+  if (pose && id !== 'houseCat') posePortrait(plan,pose);
+  return plan;
+}
+
+function portraitPlan(id, colors, pose) {
   const p = bodyParams(id), dog = dogStyleOf(id);
-  if (id === 'houseCat') return catPlan(p, colors);
+  if (id === 'houseCat') return catPlan(p, colors, undefined, undefined, pose);
   if (['pachyderm','bovid','rodent'].includes(p?.family)) return herbivorePlan(id,p,colors);
   const [key,s] = portrait(dog ? 'dog' : id,p);
   if (dog) {

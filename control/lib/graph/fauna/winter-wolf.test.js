@@ -1,3 +1,5 @@
+import { expressionPose } from './heads/expression.js';
+import { winterPlan } from './winter-coats.js';
 import { expect, it } from 'vitest';
 import { winterWolfPlan } from './winter-wolf.js';
 import { sculptedPlan } from './heads/sculpt.js';
@@ -35,3 +37,10 @@ it('keeps the wolf rig, closed coat clumps, working jaw and reproducible stored 
   expect(skin.weights.every(w => Math.abs(w.reduce((a, b) => a + b) - 1) < 1e-6)).toBe(true);
   expect(Object.keys(packFaunaRig(mesh, skin, moving.motion).clips)).toEqual(moving.motion.gaits);
 });
+
+it('carries a winter wolf expression through the special coat builder', () => {
+  const plan = winterPlan('wolf', undefined, expressionPose('fear'));
+  expect(plan.heads[0].expression.browRaise).toBeGreaterThan(0);
+  expect(plan.heads[0].plan.regions.orbit.open[0]).toBeGreaterThan(.56);
+  expect(compileLayered(expandPlan(plan)).vertices.every(p=>p.every(Number.isFinite))).toBe(true);
+},30000);

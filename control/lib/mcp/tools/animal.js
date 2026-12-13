@@ -1,3 +1,4 @@
+import { expressionPose } from '@/lib/graph/fauna/heads/expression.js';
 import { dogStyles } from '@/lib/graph/fauna/dog-styles.js';
 import { sculptBody } from "@/lib/graph/fauna/quadruped-form.js";
 import { roundedPaws, hasPaws } from '@/lib/graph/fauna/heads/paws.js';
@@ -204,6 +205,7 @@ export async function createAnimalHandler(input) {
   if (input.body != null && (input.body !== "sculpted" || !species || maker || archetype || bug || oozed)) {
     throw new Error("Use body: sculpted with an unmutated supported fauna species");
   }
+  const pose = expressionPose(input.expression);
   const sculpt = input.face === 'sculpted';
   if (input.face != null && !sculpt) throw new Error("animal: use face: 'sculpted' or omit face");
   if (sculpt && (!species || maker || archetype || bug || oozed)) throw new Error('Sculpted faces require an unmutated fauna species');
@@ -278,6 +280,7 @@ export async function createAnimalHandler(input) {
   if (style != null && (typeof style !== 'string' || !Object.hasOwn(catStyles, style) || species !== 'houseCat' || oozed || setting || coatWorld || carved.statue || input.motion === false)) {
     throw new Error('catStyle requires a plain animated houseCat. Choose ' + Object.keys(catStyles).join(', '));
   }
+  if (pose && !(sculpt || dog || style || winter)) throw new Error('Use an expression with face: sculpted, dogStyle, catStyle or a winter coat');
   const surface = input.surface ?? (dog ? 'natural-v1' : style ? 'painted-v1' : null);
   if (input.paws != null && (input.paws !== "rounded" || !hasPaws(FAUNA[species]?.family) || oozed || winter)) throw new Error("Use rounded paws on a canine, feline, ursine, mustelid or leporid without mutation or winter coat");
   if (surface === 'natural-v1') {
@@ -330,7 +333,7 @@ export async function createAnimalHandler(input) {
     const motion = motionSpec(rid, input.motion ?? (style || dog ? 'walk' : undefined));
     // Fit the body before fur is pinned to individual triangles.
     const shapeBody = (dog || input.body === "sculpted") ? sculptBody : undefined;
-    const seat = B?.report ?? {}, plan = style ? catPlan(speciesParams(species), colors, style, shapeBody) : winter ? winterPlan(species, shapeBody) : (sculpt || dog) ? sculptedPlan(dog ? rid : species, colors) : M ? B.plan : colors ? buildFauna({ ...speciesParams(species), colors }) : speciesPlan(species);
+    const seat = B?.report ?? {}, plan = style ? catPlan(speciesParams(species), colors, style, shapeBody, pose) : winter ? winterPlan(species, shapeBody, pose) : (sculpt || dog) ? sculptedPlan(dog ? rid : species, colors, pose) : M ? B.plan : colors ? buildFauna({ ...speciesParams(species), colors }) : speciesPlan(species);
     if (shapeBody && !style && !winter) shapeBody(plan, FAUNA[species].family, species);
     if (dog || style || input.paws === "rounded") roundedPaws(plan, FAUNA[species].family);
     const moved = motion ? withMotion(plan, rid, motion.gaits, motion.keys, motion) : plan;
