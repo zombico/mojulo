@@ -42,7 +42,7 @@ function capture(cast, animeBody) {
   console.error(cast, n, mesh.faces.length);
   for (const gesture of gestures) {
     const plan = motionPlan(make(gesture).motion);
-    if (recipe.locomotion.walk.girths) plan.walk.girths = recipe.locomotion.walk.girths;
+    for (const name of motions) if (recipe.locomotion[name].girths) plan[name].girths = recipe.locomotion[name].girths;
     const baked = locomotionClips(plan, R, { keys: frames });
     clips[gesture] = {};
     for (const name of motions) {

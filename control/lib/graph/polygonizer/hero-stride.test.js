@@ -63,3 +63,29 @@ describe('the legs pass each other', () => {
     expect(Math.min(...sep)).toBeGreaterThan(0.08);
   });
 });
+
+describe('adult anime foot tracks', () => {
+  for (const [cast, animeBody] of [['male', 'armstrong'], ['male', 'satoru'], ['female', 'maki']]) {
+    it('keeps knees apart and each planted toe on a fixed line for ' + animeBody, () => {
+      const hero = heroRecord(stampHero(withDefaultForm({ head: 'anime', animeStyle: 'modern-anime', cast, animeBody,
+        motion: { walk: true, jog: true, sprint: true } })));
+      const { recipe } = expandLayeredManifest({ kind: 'layered', hero });
+      const R = validateRig(recipe.rig);
+      for (const [name, fn] of Object.entries(locomotionClips(recipe.locomotion, R).clips)) {
+        const G = recipe.locomotion[name].girths;
+        expect(G).toBeDefined();
+        const T = Array.from({ length: 48 }, (_, i) => rigNodesAt(R, fn(i / 48)).nodes);
+        const at = animeBody + ' ' + name;
+        expect(Math.min(...T.map(n => legClearance(R, n, G).clear)), at).toBeGreaterThan(.004);
+        expect(Math.min(...T.map(n => n.kneeR[0] - n.kneeL[0])), at).toBeGreaterThan(cast === 'male' ? .17 : .13);
+        for (const side of ['L','R']) {
+          const toe = R.legs[side].toeBase;
+          const X = T.filter(n => n[toe][2] <= R.joints[toe][2] + 1e-6).map(n => n[toe][0]);
+          expect(X.length).toBeGreaterThan(1);
+          expect(Math.max(...X) - Math.min(...X), at).toBeLessThan(1e-6);
+          expect((side === 'L' ? -2 : 2) * X[0], at).toBeGreaterThanOrEqual(hero.motion[name].stepWidth - 1e-6);
+        }
+      }
+    }, 120000);
+  }
+});

@@ -17,15 +17,18 @@ import { ANIME_STYLE_DEFAULT } from './anime-styles.js';
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 
+function adultAnime(hero) {
+  return hero?.head === 'anime' && hero.form !== 'realistic' && hero.animeStyle !== 'school-kid-hero'
+    && hero.proportions !== 'hero';
+}
 // Gesture lists can refine a stand with head or arm overrides.
 function postureOf(hero) {
-  if (hero?.head !== 'anime' || hero.form === 'realistic' || hero.animeStyle === 'school-kid-hero'
-    || hero.proportions === 'hero' || !walkPole(hero)) return null;
+  if (!adultAnime(hero) || !walkPole(hero)) return null;
   const word = [hero.gesture].flat().findLast(g => typeof g === 'string');
   return Object.hasOwn(POSTURE_GAITS, word) ? word : null;
 }
 
-const gaitOptions = (hero, posture) => ({ pole: walkPole(hero), scale: figureScale(hero), posture });
+const gaitOptions = (hero, posture) => ({ pole: walkPole(hero), scale: figureScale(hero), anime: adultAnime(hero), posture });
 
 /** Store posture with the gait. On a change of stand only replace dials
  * still at the previous defaults, retaining hand-tuned motion. */

@@ -65,3 +65,9 @@ export const POSTURE_GAITS = Object.freeze({
     sprint: Object.freeze({ strideLength: .66, seconds: .53, shoulderRot: 13, armSwing: 49, tilt: 20, lean: .125 }),
   }),
 });
+
+// Centre-to-centre planted foot lines, metres before stature scaling.
+export const ANIME_TRACKS = Object.freeze({
+  male: Object.freeze({ walk: .20, jog: .17, sprint: .15 }),
+  female: Object.freeze({ walk: .14, jog: .12, sprint: .11 }),
+});

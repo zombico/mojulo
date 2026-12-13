@@ -513,6 +513,12 @@ export function rigNodesAt(R, pose = {}) {
       let pole = L.pole;
       if (splay) { nodes[L.toeTip] = rotAxis(nodes[L.toeTip], nodes[L.toeBase], 2, splay); metaDir = rotAxis(metaDir, [0, 0, 0], 2, splay); pole = rotAxis(pole, [0, 0, 0], 2, splay); for (const j of [L.hip, L.knee, L.hock, L.toeBase]) legYaw[j] = splay; }
       let hock = add(nodes[L.toeBase], mul(metaDir, meta)); let metaError = 0;
+      // Keep a running knee in its own fore-aft plane. Projecting a
+      // forward pole onto a nearly horizontal folded leg can flip it inward.
+      if (pose.kneeTrack && target) {
+        const [,dy,dz] = sub(hock, nodes[L.hip]);
+        if (Math.hypot(dy, dz) > 1e-8) pole = [0, -dz, dy];
+      }
       let sol = solveTwoBone(nodes[L.hip], hock, femur, tibia, pole);
       if (!sol.ok) {
         // (a miss under a millimetre is a pose's float noise, a gait key's rounding: clamped as 'clamp' does, never refused)

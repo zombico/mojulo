@@ -159,7 +159,7 @@ describe('posture on the game rig', () => {
       expect(bindLayered(mesh, recipe, R).weights.length).toBe(mesh.vertices.length);
       for (const gesture of ['proud', 'reserved']) {
         const plan = motionPlan(make(gesture).motion);
-        if (recipe.locomotion.walk.girths) plan.walk.girths = recipe.locomotion.walk.girths;
+        for (const name of Object.keys(plan)) plan[name].girths = recipe.locomotion[name].girths;
         const baked = locomotionClips(plan, R, { keys: N });
         for (const [name, fn] of Object.entries(baked.clips)) {
           const T = trace(R, fn), step = baked.speeds[name] * baked.seconds[name] / N;

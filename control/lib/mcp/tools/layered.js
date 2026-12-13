@@ -266,12 +266,12 @@ export function expandLayeredManifest(manifest, { from = 'auto' } = {}) {
   const dials = Object.fromEntries(Object.entries(manifest.dials || {}).filter(([k]) => known.has(k)));
   return { ...manifest, ...(hero ? { hero } : {}), plan, recipe, dials: resolveLayeredDials(recipe.dials || {}, dials) };
 }
-/** A recipe whose walk keeps the legs clear as they pass (hero-gaits.js HERO_WALK `swingClear`) carries the body's leg
- * girths on that gait (hero-stride.js legGirths), read off the recipe as built (the realistic body's own legs), so every
- * reader compiles the same walk. Any other recipe: as it was. */
+/** Carry the built leg radii on each gait that solves clearance, so
+ * every reader plans the same foot spacing and swing. */
 function withLegGirths(recipe) {
   const L = recipe?.locomotion; if (!L || !recipe.rig) return recipe;
-  const wants = Object.entries(L).filter(([, g]) => Number.isFinite(g?.spec?.walk?.swingClear));
+  const wants = Object.entries(L).filter(([, g]) => Number.isFinite(g?.spec?.walk?.swingClear)
+    || (g?.spec?.sprint?.trackFeet && Number.isFinite(g.spec.sprint.swingClear)));
   if (!wants.length) return recipe;
   const girths = legGirths(recipe, validateRig(recipe.rig)); if (!girths) return recipe;
   return { ...recipe, locomotion: { ...L, ...Object.fromEntries(wants.map(([n, g]) => [n, { ...g, girths }])) } };

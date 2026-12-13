@@ -203,3 +203,17 @@ describe('adult anime posture in locomotion', () => {
     }
   });
 });
+
+it('fits new adult anime tracks without reinterpreting saved widths or crossover walks', () => {
+  const base = { head: 'anime', cast: 'male', motion: { walk: true, jog: true, sprint: true } };
+  const male = stampHero(base).motion, female = stampHero({ ...base, cast: 'female' }).motion;
+  for (const name of Object.keys(male)) {
+    expect(male[name].trackFeet).toBe(true);
+    expect(male[name].stepWidth).toBeGreaterThan(female[name].stepWidth);
+  }
+  const stored = { ...base, motion: stampHeroMotion(base.motion, { pole: 'male' }) };
+  expect(stampHero(stored)).toBe(stored);
+  for (const walk of [{ cross: .06 }, { stepWidth: .08 }]) {
+    expect(stampHero({ ...base, motion: { walk } }).motion.walk.trackFeet).toBeUndefined();
+  }
+});
