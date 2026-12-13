@@ -355,6 +355,41 @@ export function withHeroClips(plan, clips) {
  * raises the hand, strokes out and back twice and lowers it, a third of a second a key.
  */
 export const ANIME_CLIP_SECONDS = Object.freeze({ gesture: 1, idle: 4, walk: 1, wave: 2 });
+// Two breaths per loop. Times are seconds, drift is a fraction of half hip
+// width. The head leads the turn, then the shoulders and elbow settle.
+const IDLES = {
+  relaxed:  { at: 1.5, hold: 1.5, yaw: -23, nod: 4, drift: .18, breath: .085, flex: 7 },
+  proud:    { at: 3,   hold: 2,   yaw:  17, nod: 3, drift: .09, breath: .115, flex: 3 },
+  reserved: { at: 4.5, hold: .75, yaw:  13, nod: -5, drift: -.12, breath: .055, flex: 5 },
+};
+const IDLE_SECONDS = ANIME_CLIP_SECONDS.idle * 2;
+const easeIn = t => (1 - Math.cos(Math.PI * Math.max(0, Math.min(1, t)))) / 2;
+
+export function withAnimeIdle(plan, hero, stand) {
+  const word = heroGesture(hero);
+  if (!plan.clips?.idle || stand?.support !== 'both' || typeof word !== 'string' || !Object.hasOwn(IDLES, word)
+    || hero.gear?.left || hero.gear?.right || Object.hasOwn(hero.clips ?? {}, 'idle')) return plan;
+  const { at, hold, yaw, nod, drift, breath, flex } = IDLES[word];
+  const width = plan.rig.joints.hip$S.at[0];
+  const turn = t => easeIn((t - at) / .5) - easeIn((t - at - .5 - hold) / 1);
+  const idle = Array.from({ length: 32 }, (_, i) => {
+    const t = i * IDLE_SECONDS / 32;
+    const air = (1 - Math.cos(Math.PI * t / 2)) / 2;
+    const load = drift * easeIn((t - at + 1) / 1.75) * easeIn((IDLE_SECONDS - t) / 2);
+    const look = turn(t), follow = turn(t - .25);
+    return {
+      ...stand, shift: { x: width * load }, crouch: stand.crouch + .025 * Math.abs(load) - .004 * air,
+      spine: { ...stand.spine, arch: (stand.spine.arch ?? 0) + air * breath },
+      shoulders: (stand.shoulders ?? 0) + follow * yaw * .15,
+      neck: { ...stand.neck, yaw: (stand.neck?.yaw ?? 0) + look * yaw * .35 },
+      head: { ...stand.head, yaw: stand.head.yaw + look * yaw * .65, pitch: stand.head.pitch + look * nod - air * 1.5 },
+      shL: { ...stand.shL, pitch: stand.shL.pitch - air * 2 },
+      shR: { ...stand.shR, pitch: stand.shR.pitch - air * 2 + follow * 2 },
+      elbowR: stand.elbowR + flex * follow,
+    };
+  });
+  return { ...plan, clips: { ...plan.clips, idle } };
+}
 /** Every clip's designed duration on the ANIME hero (null on any other: its clips play one second in an export and three
  * on the World page): `{ <name>: seconds }` over the recipe's clips — the door clip's own `seconds`, else the hero's own
  * clip's (ANIME_CLIP_SECONDS), else half a second a key (a second at least). */
@@ -362,6 +397,7 @@ export function heroClipSeconds(hero, clips) {
   if (hero?.head !== 'anime' || !clips) return null;
   return Object.fromEntries(Object.entries(clips).map(([name, keys]) => {
     const door = hero.clips && Object.hasOwn(hero.clips, name) ? hero.clips[name] : null;
+    if (name === 'idle' && !door && hero.animeStyleResolved?.idleVersion === 1 && keys[0]?.shift) return [name, IDLE_SECONDS];
     return [name, isObj(door) && fin(door.seconds) ? door.seconds : Object.hasOwn(ANIME_CLIP_SECONDS, name) ? ANIME_CLIP_SECONDS[name] : Math.max(1, 0.5 * keys.length)];
   }));
 }
