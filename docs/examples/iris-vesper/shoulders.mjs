@@ -9,6 +9,8 @@ const { resolveWorldScene } = await import('@/lib/graph/worlds/world-scene.js');
 const { emitThreeWorld } = await import('@/lib/graph/scene/scene-three.js');
 const { compileLayered, auditLayered } = await import('@/lib/graph/polygonizer/station-loft.js');
 
+const { ANIME_WAVE, WAVE_TWIST, withWaveHand } = await import('@/lib/graph/polygonizer/hero-form.js');
+
 const out = process.argv[2];
 if (!out) throw new Error('Supply an output directory.');
 mkdirSync(out, { recursive: true });
@@ -24,7 +26,8 @@ writeFileSync(join(out, 'Iris-Shoulders.json'), JSON.stringify(outfit, null, 2) 
 for (const [name, input] of [
   ['Original', original],
   ['Strapless', outfit],
-  ['Arm raised', { ...outfit, gesture: { armR: ['forward', 'up'], elbowR: 38 } }],
+  // The outward wave key keeps the elbow bend open enough to show the cuff.
+  ['Greeting pose', { ...outfit, gesture: ['relaxed', withWaveHand(ANIME_WAVE, WAVE_TWIST.anime)[2]] }],
 ]) {
   const errors = validateHeroSpec(input);
   if (errors.length) throw new Error(errors.join('\n'));
