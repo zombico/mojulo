@@ -103,7 +103,7 @@ export function wetRoadScript(cfg, metersPerUnit) {
         #include <logdepthbuf_fragment>
         vec2 p = (vW.xy - uOrigin) * meters;
         float pool=sin(p.x*3.6+p.y*.5)+cos(p.y*3.)+.48*sin(p.x*5.+p.y*5.)+.23*sin(p.x*17.+p.y*11.);
-        float puddle=smoothstep(.6,.69,pool);
+        float puddle=${cfg.authored ? '(.88 + .08*sin(p.x*3.+p.y*2.))' : 'smoothstep(.6,.69,pool)'};
         vec2 off=vec2(sin(p.y*61.+p.x*8.),sin(p.x*74.+sin(p.y*45.)*3.))*mix(.012,.002,puddle);
         vec3 V = normalize(cameraPosition - vW);
         vec3 N = normalize(cross(dFdx(vW), dFdy(vW)));

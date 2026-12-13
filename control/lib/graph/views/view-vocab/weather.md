@@ -50,3 +50,26 @@ rainLights: [{ at: [2, 4, 2.2], color: [255, 166, 70], radius: 3.2, strength: 1.
 Positions use world units, Z up, and colors are byte RGB. Strength is 0–2, default 1. Use existing
 lantern or shop-light positions; these pools brighten rain, not scenery. Drops can follow the view
 volume; their impact rings stay on the ground. Rain does not by itself mark reflective pavement.
+
+## Place a puddle (flat paved worlds)
+
+Add `overrides.puddles` beside `overrides.weather` in `compose_world` (e.g.
+city base with `overrides.plan`); or use `manifest.puddles` on a supported
+mesh scene in `create_sketch`. Example:
+
+```json
+{"puddles":{"patches":{"by-stall":{"at":[12,8],"size":[2.2,1.3]}},"reflection":"mirror"}}
+```
+
+The keyed patches are stable IDs. Positions and full width/length are in
+native world units, X/Y. For a city plan, divide board metres by 3.66. Place the centre on a flat section of rendered road,
+sidewalk or paved plaza. The patch clips against the visible paving and
+does not spill onto another elevation. Supported surfaces include the city
+plan, level areas of GeoCity or street stages, and existing wet pavement.
+Ramps, unmarked ground and oceans are not supported. Switch to `sky` to skip
+the extra scene render. This is a World-page effect, not a mesh material or
+collision change. Rain plays independently.
+
+Move one with `update_sketch`, patch path `/puddles/patches/by-stall/at`;
+remove it at `/puddles/patches/by-stall`. Omit the whole channel to keep
+the recipe's old wet-road behavior; `patches:{ }` turns the wet-road film off.
