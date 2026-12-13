@@ -104,6 +104,31 @@ export function shell(fig, A, side) { const L1 = fig.mesh.parts; const P = L1[A.
     if (!closed) for (let q = 0; q < m; q++) G.push(ends ? rim.group : A.group, ends ? rim.group : A.group);
     mesh.faceGroups = G; }
   return { mesh: { ...mesh, group: A.group }, grid: { inner, outer, F, S, list, closed } }; }
+/** Local wrapped cloth. A stop is a share of the window. Hold removes
+ * discretionary room only, leaving the minimum gap and fabric gauge intact.
+ * The inside of a limb can sit closer and start lower than the outer lip. */
+export function mugenAt(A, u, inside = 0) {
+  const P = A.mugenProfile;
+  let i = 1;
+  while (i < P.length - 1 && P[i].at < u) i++;
+  const a = P[i - 1], b = P[i], f = easeS((u - a.at) / (b.at - a.at));
+  const gap = lerp(a.gap, b.gap, f), hold = lerp(a.hold, b.hold, f);
+  return { gap: A.mugen + gap * (1 - hold) * (1 - inside * (A.innerTaper ?? 0)),
+    wall: lerp(a.wall ?? A.thick, b.wall ?? A.thick, f) };
+}
+
+function profileErrors(A, at) {
+  const P = A.mugenProfile;
+  if (A.mode !== 'shell' || A.t !== 'wrap' || A.edge !== 'roll' || A.within != null || A.liner != null || !(A.thick > 0 && A.mugen >= 0) ||
+      !Array.isArray(P) || P.length < 2 || P.length > 16 || P[0]?.at !== 0 || P.at(-1)?.at !== 1 ||
+      P.some((v, i) => !v || !Number.isFinite(v.at) || (i && v.at - P[i - 1].at < 0.001) ||
+        !Number.isFinite(v.gap) || v.gap < 0 || !Number.isFinite(v.hold) || v.hold < 0 || v.hold > 1 ||
+        (v.wall !== undefined && !(Number.isFinite(v.wall) && v.wall > 0))))
+    return [at + '.mugenProfile: a rolled wrap with 2–16 ordered { at, gap, hold, wall? } stops from 0 to 1, gap ≥ 0, hold 0–1 and positive wall in metres'];
+  return ['innerDrop', 'innerTaper'].filter(k => A[k] !== undefined &&
+    !(Number.isFinite(A[k]) && A[k] >= 0 && A[k] <= (k === 'innerDrop' ? 0.8 : 1))).map(k => at + '.' + k + ': invalid fraction');
+}
+
 /** HOLLOW SHELL (`edge` given): a PLATE, not a slab — what reads as worked metal or boiled leather is a thin wall whose
  * thickness shows only at its edge, and a curve of its own over the form beneath:
  *   edge   'roll' (the wall swells to `thick` at every free edge and the edge rounds over: a rolled bead) | 'flat' (the
@@ -120,10 +145,16 @@ export function shell(fig, A, side) { const L1 = fig.mesh.parts; const P = L1[A.
 function hollowShell(fig, A, side, beneath) { const L1 = fig.mesh.parts, P = L1[A.part];
   const e = A.bead ?? 0.07, r6 = (x) => Math.round(x * 1e6) / 1e6;
   const fr = (n) => [...new Set([...Array.from({ length: n + 1 }, (_, i) => i / n), e, 1 - e].map(r6))].sort((a, b) => a - b);
-  const fs = fr(Math.max(A.ns ?? 4, 6)), S = fs.map((f) => lerp(A.s[0], A.s[1], f));
+  const profile = A.mugenProfile;
+  const uniform = fr(Math.max(A.ns ?? 4, 6));
+  const fs = profile ? [...new Set([...uniform, ...profile.map(v => r6(v.at))])].sort((a, b) => a - b) : uniform;
+  const S = fs.map((f) => lerp(A.s[0], A.s[1], f));
   const closed = A.t === 'wrap', fk = closed ? null : fr(Math.max(A.nt ?? 12, 12));
   const list = closed ? around(P, 'wrap', side, Math.max(A.nt ?? 12, 12)).list : fk.map((f) => [lerp(A.t[0], A.t[1], f), side]);
-  const F = list.map(([t, sd]) => S.map((s) => frameAt(L1, A.part, [s, t], sd)));
+  const innerSide = k => (1 - (side === 'L' ? -1 : 1) * dmath.sin(2 * Math.PI * k / list.length)) / 2;
+  const F = list.map(([t, sd], k) => S.map(s => frameAt(L1, A.part,
+    [profile ? lerp(s, A.s[1], innerSide(k) * (A.innerDrop ?? 0)) : s, t], sd)));
+  const cloth = profile && list.map((_, k) => fs.map(u => mugenAt(A, u, innerSide(k))));
   // `slab` (m): a plate clears only what lies BESIDE it (its own slab along the part, that far each way): a bust's
   // overhang lifts the plate over the bust, not the fauld under it; and the lift is smoothed round the ring only, never
   // along the part (a dilation along it would fill the under-bust and the waist): a plate MOULDED, coming back in under a
@@ -139,14 +170,18 @@ function hollowShell(fig, A, side, beneath) { const L1 = fig.mesh.parts, P = L1[
   const J = S.length, K = list.length, wall = A.wall ?? A.thick * 0.3, roll = A.edge === 'roll';
   const atEdge = (k, j) => j === 0 || j === J - 1 || (!closed && (k === 0 || k === K - 1));
   const rise = (k, j) => (A.crown ?? 0) * dmath.sin(Math.PI * fs[j]) * (closed ? 1 : dmath.sin(Math.PI * fk[k])) + (closed || !A.keel ? 0 : A.keel * Math.max(0, 1 - fk[k] / 0.3));
-  const outAt = (k, j) => H[k][j] + mug(S[j]) + A.thick + rise(k, j);
+  const outAt = (k, j) => cloth ? H[k][j] + cloth[k][j].gap + cloth[k][j].wall
+    : H[k][j] + mug(S[j]) + A.thick + rise(k, j);
   // the plate is FAIRER than the body under it (a smith beats out the muscle's bumps): the outer face relaxed toward its
   // neighbours' mean a few times, then held clear of what it covers (no point nearer the body than its own stand-off)
   // (no point moves farther than `fairCap` m: small bumps are ironed out, a form as big as a bust is kept and the plate
   // comes back in under it)
   const raw = F.map((row, k) => row.map((f, j) => add(f.origin, mul(f.normal, outAt(k, j))))), cap = A.fairCap ?? 0.008;
   let outer = raw;
-  for (let it = 0; it < (A.fair ?? 6); it++) outer = outer.map((row, k) => row.map((p, j) => {
+  // Fair the opening around the arm without blurring the binding along it.
+  if (cloth) for (let pass = 0; pass < 2; pass++) outer = outer.map((row, k) => row.map((p, j) =>
+    mean([p, p, outer[(k + K - 1) % K][j], outer[(k + 1) % K][j]])));
+  for (let it = 0; it < (cloth ? 0 : A.fair ?? 6); it++) outer = outer.map((row, k) => row.map((p, j) => {
     const ks = closed ? [(k + K - 1) % K, (k + 1) % K] : [k - 1, k + 1].filter((x) => x >= 0 && x < K), js = [j - 1, j + 1].filter((x) => x >= 0 && x < J);
     if (j === 0 || j === J - 1 || (!closed && (k === 0 || k === K - 1))) return p;   // the edges hold the window (two halves meeting on a seam stay met)
     const q = mean([...ks.map((x) => outer[x][j]), ...js.map((x) => outer[k][x])]), f = F[k][j], lifted = add(p, mul(sub(q, p), 0.5));
@@ -160,7 +195,7 @@ function hollowShell(fig, A, side, beneath) { const L1 = fig.mesh.parts, P = L1[
   // `hover`ing plate (a detached genre's: alien) keeps its gap and scales only what stands past it.
   // (the width is that of what the plate COVERS, its part and `over`: a breastplate is held to the torso, a pauldron
   // over the arm to the arm's line)
-  if (A.within != null) { const covered = new Set([A.part, ...(A.over || [])]), body = Object.entries(L1).filter(([n, Q]) => (Q.layer ?? 1) === 1 && (covered.has(n) || [...covered].some((c) => n.endsWith(`_${c}`)))).flatMap(([, Q]) => Object.values(Q.points));
+  if (!cloth && A.within != null) { const covered = new Set([A.part, ...(A.over || [])]), body = Object.entries(L1).filter(([n, Q]) => (Q.layer ?? 1) === 1 && (covered.has(n) || [...covered].some((c) => n.endsWith(`_${c}`)))).flatMap(([, Q]) => Object.values(Q.points));
     const reach = (z) => body.reduce((w, v) => (Math.abs(v[2] - z) < 0.04 && Math.abs(v[0]) > w ? Math.abs(v[0]) : w), 0);
     const base = outer.map((row, k) => row.map((p, j) => { const f = F[k][j], floor = H[k][j] + wall + (A.hover ? mug(S[j]) : 0); return { f, floor, h: dot(sub(p, f.origin), f.normal) }; }));
     const lims = outer.map((row) => row.map((p) => reach(p[2]) + A.within));
@@ -168,11 +203,12 @@ function hollowShell(fig, A, side, beneath) { const L1 = fig.mesh.parts, P = L1[
     const fits = (x) => base.every((row, k) => row.every((c, j) => Math.abs(at(c, x)[0]) <= lims[k][j] + 1e-9));
     if (!fits(1)) { let lo = 0, hi = 1; for (let it = 0; it < 12; it++) { const m = (lo + hi) / 2; if (fits(m)) lo = m; else hi = m; }
       outer = base.map((row) => row.map((c) => at(c, lo))); } }
-  const inner = outer.map((row, k) => row.map((p, j) => add(p, mul(F[k][j].normal, -(roll && atEdge(k, j) ? A.thick : wall)))));
+  const inner = outer.map((row, k) => row.map((p, j) => add(p, mul(F[k][j].normal, -(cloth ? cloth[k][j].wall : roll && atEdge(k, j) ? A.thick : wall)))));
   const mid = (k, j) => mul(add(outer[k][j], inner[k][j]), 0.5), r = (roll ? A.thick : wall) * 0.45;
   const away = (k, a, b) => unit(sub(F[k][a].origin, F[k][b].origin));
+  const lip = (k, j) => cloth ? cloth[k][j].wall * 0.45 : r;
   // a section per ring sample: the inner face up the window, over the high edge, the outer face back, under the low edge
-  const sections = F.map((_, k) => [...inner[k], add(mid(k, J - 1), mul(away(k, J - 1, J - 2), r)), ...[...outer[k]].reverse(), add(mid(k, 0), mul(away(k, 0, 1), r))]);
+  const sections = F.map((_, k) => [...inner[k], add(mid(k, J - 1), mul(away(k, J - 1, J - 2), lip(k, J - 1))), ...[...outer[k]].reverse(), add(mid(k, 0), mul(away(k, 0, 1), lip(k, 0)))]);
   const m = 2 * J + 2, jOf = (q) => (q < J ? q : q === J ? J - 1 : q <= 2 * J ? 2 * J - q : 0);
   let mesh;
   if (closed) mesh = ringLoft(sections);
@@ -1523,6 +1559,7 @@ export function validateKit(kit, parts) {
     if (A.mode === 'strap') { if (!Array.isArray(A.path) || A.path.length < 2) errs.push(`${at}.path: two or more [s, t, side] addresses`); if (!Number.isFinite(A.width)) errs.push(`${at}.width: metres`); }
     else if (A.mode) { if (!Array.isArray(A.s) || A.s.length !== 2) errs.push(`${at}.s: [s0, s1]`); if (!(A.t === 'wrap' || (Array.isArray(A.t) && A.t.length === 2))) errs.push(`${at}.t: 'wrap' or [t0, t1]`); }
     for (const k of ['mugen', 'thick']) if (!Number.isFinite(A[k])) errs.push(`${at}.${k}: metres`);
+    if (A.mugenProfile !== undefined) errs.push(...profileErrors(A, at));
     if (A.seat !== undefined && (A.mode !== 'shell' || !Number.isFinite(A.seat) || A.seat < 0)) errs.push(`${at}.seat: metres ≥ 0 (a shell filled down to it off the body)`);
     if (A.edge !== undefined && (A.mode === 'strap' || !['roll', 'flat'].includes(A.edge))) errs.push(`${at}.edge: 'roll' | 'flat' (a shell drawn as a plate: a thin wall, its edge rolled or flat)`);
     for (const k of ['wall', 'crown', 'keel']) if (A[k] !== undefined && (A.edge === undefined || !Number.isFinite(A[k]) || A[k] < 0)) errs.push(`${at}.${k}: metres ≥ 0, on a shell with an \`edge\``);

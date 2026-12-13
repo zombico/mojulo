@@ -88,6 +88,47 @@ const shell = (id, part, s, extra = {}) => ({ id, mode: 'shell', part, s: s.map(
 /** THE CATALOGUE: each kind's layer, class, colour role and compile (piece, body, groupOf) → { garments?, adorn?, segments? } */
 /** the parts a glove paints beside the hand, where the body has them: its digits and the bridge at its wrist */
 const GLOVED = Object.freeze(['thumb', 'index', 'middle', 'ring', 'little', 'pinky', 'wristBridge']);
+export function detachedSleeveErrors(p, at) {
+  const errors = [];
+  for (const [key, lo, hi] of [['gap', 0, 0.05], ['thick', 0.001, 0.008], ['hold', 0, 1]]) {
+    if (p[key] !== undefined && !(Number.isFinite(p[key]) && p[key] >= lo && p[key] <= hi))
+      errors.push(at + '.' + key + ': expected ' + lo + '–' + hi);
+  }
+  if (p.side !== undefined && !['R', 'L'].includes(p.side)) errors.push(at + '.side: R or L');
+  return errors;
+}
+
+// The flared lip clears the deltoid. A narrow binding holds the middle
+// against the arm, then the fabric releases and returns at the low cuff.
+function detachedSleeve(p, B, G, I) {
+  const errors = detachedSleeveErrors(p, 'detachedSleeve');
+  if (errors.length) throw new Error(errors.join(', '));
+  const sides = p.side ? [p.side] : I.symmetry === 'symmetric' || p.pair ? ['R', 'L'] : [I.side];
+  const gap = (p.gap ?? 0.024) * B.k, thick = (p.thick ?? 0.003) * B.k, hold = p.hold ?? 1;
+  const trim = G({ colour: 'trim' });
+  // Leave the shoulder cap under the armhole in the shirt's own group.
+  const paint = sides.flatMap(side => [
+    { part: 'upperArm' + side, run: [0.08, 1], only: ['Top'], group: 'Skin' },
+    { part: 'foreArm' + side, only: ['Top'], group: 'Skin' },
+  ]);
+  return { paint, adorn: sides.map(side => ({
+    id: (p.id ?? 'detachedSleeve') + side, mode: 'shell', part: 'upperArm' + side, side,
+    share: true, s: [0.32, 0.79], t: 'wrap', ns: 12, nt: 12, group: G(p),
+    edge: 'roll', rim: { group: trim, at: 'low' }, interior: G({ colour: 'shade' }),
+    mugen: 0.009 * B.k, thick, bead: 0.055, innerDrop: 0.62, innerTaper: 0.92,
+    slab: 0.012 * B.k, rad: 0.022 * B.k,
+    mugenProfile: [
+      { at: 0, gap, hold: 0, wall: thick * 2 },
+      { at: 0.055, gap, hold: 0 },
+      { at: 0.333333, gap: gap * 0.55, hold },
+      { at: 0.416667, gap: gap * 0.55, hold },
+      { at: 0.75, gap: gap * 0.58, hold: 0 },
+      { at: 1, gap: gap * 0.5, hold, wall: thick * 1.4 },
+    ],
+    signature: { kind: 'studs', j: 5, from: side === 'R' ? 4 : 20, to: side === 'R' ? 4 : 20, count: 1, r: 0.006 * B.k, h: 0.003 * B.k, group: trim },
+  })) };
+}
+
 export const OUTFIT_KINDS = Object.freeze({
   // L2: a GOWN, a ROBE, a TUNIC: a fitted bodice and a skirt tailored from the waist to its hem
   gown: { layer: 2, cls: 'soft', colour: 'base', compile: (p, B, G, I) => gownOf(p, B, G, { hem: 'shin', flare: 0.45, material: 'silk' }) },
@@ -224,6 +265,7 @@ export const OUTFIT_KINDS = Object.freeze({
       // the COP capping the shoulder from the yoke, over the arm and its lames, crowned into a cup; its field the motif
       plate(S, `${base}${S}`, { part: 'torso', over: [`upperArm${S}`], s: capWindow(B), t: [1.1, 2.9], ns: 7, mugen: r3(mugen + 3 * th * 0.6), crown: r3(0.016 * B.k), rad: r3(0.05 * B.k), support: 3.45, ramp: 0.5,
         ...(p.float ? { hover: true } : { liner: { group: G({ colour: 'shade' }), seat: r3(0.004 * B.k) } }), signature: armourMotif(p, B, G) })]) }; } },
+  detachedSleeve: { layer: 3, cls: 'soft', colour: 'secondary', compile: detachedSleeve },
   // a BRACER in two bands (the wrist and the forearm), the skin or sleeve between them
   // (a `pair` on both arms whatever the order, as arm rings are)
   bracers: { layer: 4, cls: 'rigid', colour: 'leather', compile: (p, B, G, I) => ({ adorn: (I.symmetry === 'symmetric' || p.pair ? ['R', 'L'] : [I.side ?? 'R']).flatMap((S) => [[0.62, 0.86], [0.94, 1.2]].map((s, i) => ({ id: `${p.id ?? 'bracer'}${S}${i ? '' : 'Wrist'}`, mode: 'shell', part: `foreArm${S}`, s, t: 'wrap', mugen: r3(0.012 * B.k), thick: r3(0.01 * B.k), edge: 'roll', crown: r3(0.004 * B.k), interior: G({ colour: 'shade' }), group: G(p), rigid: true,
@@ -774,6 +816,8 @@ function distorted(A, p, D) {
   const f = (p.scale ?? 1) * lean, chunk = A.rigid || ['torc', 'armRings', 'anklets', 'tailRing'].includes(p.kind) ? 1 + ((D?.chunk ?? 1) - 1) * a : 1, flare = 1 + ((D?.flare ?? 1) - 1) * a;
   if (f === 1 && chunk === 1 && flare === 1) return A;
   const sig = { ...A.signature }; for (const k of SIZE_KEYS) if (Number.isFinite(sig[k])) sig[k] = r3(sig[k] * f);
+  if (A.mugenProfile) return { ...A, thick: A.thick * f * chunk, signature: sig,
+    mugenProfile: A.mugenProfile.map(v => ({ ...v, gap: v.gap * f * flare, ...(v.wall === undefined ? {} : { wall: v.wall * f * chunk }) })) };
   return { ...A, thick: r3(A.thick * f * chunk), mugen: r3(A.mugen * Math.max(1, f)), ...(A.width ? { width: r3(A.width * f * flare) } : {}), ...(A.ramp ? { ramp: r3(A.ramp * flare * Math.max(1, f)) } : {}), signature: sig };
 }
 
