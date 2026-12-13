@@ -16,6 +16,7 @@
  * self-contained form.
  */
 
+import { applyExpression, checkExpression } from './expression.js';
 import { PATCHES, TABLES, RECORDED_TWINS } from './audio-patches.js';
 import { INSTRUMENTS, FEEL_PRESETS, resolveInstrument, resolveFeel, rangeOfPatch } from './instruments.js';
 import { expandBeatsManifest, checkAuthoring } from './beats-authoring.js';
@@ -302,6 +303,9 @@ function checkMacros(node, where, errors) {
 // `patchParams` merges over the named patch (the shelf entry is never edited)
 // — the door to the voice-level opt-ins below on any patch or instrument.
 const PATCH_PARAM_CHECKS = {
+  sampleTouch: [(v) => ['wind','bow','pluck','keys','mute'].includes(v), 'wind, bow, pluck, keys or mute'],
+  maxSampleShift: [(v) => inRange(v, 0, 24), 'a semitone limit in [0,24]'],
+  synthLayerDb: [(v) => inRange(v, -60, 0), 'a synth layer level in [-60,0] dB'],
   curve: [(v) => v === 'exp' || v === 'linear', "'exp' (exponential decay/release) or 'linear'"],
   vary: [(v) => typeof v === 'boolean', 'true | false (per-hit noise variation)'],
   width: [(v) => Number.isFinite(v) && v >= 0 && v <= 1, 'a number in [0, 1] (unison/partial stereo spread)'],
@@ -405,6 +409,15 @@ function checkSteps(tr, where, errors) {
     if (v === undefined) return;
     if (!(Array.isArray(v) ? v.length && v.every(ok) : ok(v))) errors.push(`${where}.${k} must be ${want} — per step, wrapping like mask`);
   };
+  arr('lengths', x => inRange(x, 0, 16), 'a duration in sixteenths [0, 16], zero rests');
+  const limits = { cutoff:[20,20000], resonance:[0,24], decay:[.001,4] };
+  arr('locks', x => x === null || (isObj(x) && Object.keys(x).length > 0 &&
+    Object.entries(x).every(([k,v]) => Object.hasOwn(limits,k) && inRange(v,...limits[k]))),
+    'null or {cutoff:20..20000 Hz, resonance:0..24, decay:0.001..4 seconds} with at least one field');
+  if ((tr.locks !== undefined || tr.lengths !== undefined) && (tr.gesture || tr.cue))
+    errors.push(where + ' lengths and locks require a patch or instrument');
+  if (tr.duck?.source !== undefined && !['grid','played'].includes(tr.duck.source))
+    errors.push(where + '.duck.source must be grid or played');
   arr('accent', (x) => x === true || x === false || inRange(x, 0, 2), 'a level (0 off, 1 on, up to 2) or true/false');
   arr('slide', (x) => x === true || x === false || x === 0 || x === 1, '1/0 (true/false): hold into the next note with a 60 ms glide');
   arr('ratchet', (x) => Number.isInteger(x) && x >= 1 && x <= 8, 'a retrigger count in [1, 8]');
@@ -764,14 +777,16 @@ function checkScore(m, errors) {
 }
 function checkPartScore(p, where, m, errors, warnings) {
   if (p.form !== undefined) {
-    if (!Array.isArray(p.form)) errors.push(`${where}.form must be [{ phrase, at, transpose?, vel?, invert?, retro? }]`);
+    if (!Array.isArray(p.form)) errors.push(`${where}.form must be [{ phrase, at, transpose?, vel?, invert?, retro?, stretch?, gate? }]`);
     else p.form.forEach((f, j) => {
       const w = `${where}.form[${j}]`;
-      if (!isObj(f)) { errors.push(`${w} must be { phrase, at, transpose?, vel?, invert?, retro? }`); return; }
+      if (!isObj(f)) { errors.push(`${w} must be { phrase, at, transpose?, vel?, invert?, retro?, stretch?, gate? }`); return; }
       if (!m.phrases || !m.phrases[f.phrase]) errors.push(`${w}.phrase '${f.phrase}' is not in the manifest's phrases (${Object.keys(m.phrases || {}).join(', ') || 'none defined'})`);
       if (!isTime(f.at)) errors.push(`${w}.at must be "bar:beat:sixteenth" or beats`);
       if (f.transpose !== undefined && !(Number.isInteger(f.transpose) && Math.abs(f.transpose) <= 48)) errors.push(`${w}.transpose must be whole semitones in [-48, 48]`);
       if (f.vel !== undefined && !inRange(f.vel, 0, 2)) errors.push(`${w}.vel must be a velocity scale in [0, 2]`);
+      if (f.stretch !== undefined && !inRange(f.stretch, 1 / 16, 16)) errors.push(w + '.stretch must be a duration multiplier in [0.0625, 16]');
+      if (f.gate !== undefined && !inRange(f.gate, 0.01, 4)) errors.push(w + '.gate must be a note length multiplier in [0.01, 4]');
       for (const k of ['invert', 'retro']) if (f[k] !== undefined && typeof f[k] !== 'boolean') errors.push(`${w}.${k} must be true | false`);
     });
   }
@@ -798,11 +813,59 @@ function checkPartScore(p, where, m, errors, warnings) {
   }
 }
 
+function checkArrangement(m, errors) {
+  if (m.arrangement === undefined) return;
+  if (m.kind !== 'beats-composition' || !Array.isArray(m.arrangement) || !m.arrangement.length) {
+    errors.push('arrangement needs a composition and a nonempty list of rules');
+    return;
+  }
+  const names = new Set((Array.isArray(m.parts) ? m.parts : []).filter(p => p && p.patch !== VOICE_PATCH &&
+    p.cue === undefined && p.gesture === undefined).map(p => p.name));
+  m.arrangement.forEach((r,i) => {
+    const w = 'arrangement[' + i + ']';
+    if (!isObj(r)) { errors.push(w + ' must be a rule'); return; }
+    if (!Array.isArray(r.bars) || r.bars.length !== 2 || !r.bars.every(Number.isSafeInteger) ||
+      r.bars[0] < 0 || r.bars[1] <= r.bars[0] || r.bars[1] > 10000) errors.push(w + '.bars must be [start, end) within 0..10000');
+    const fields = r.rest !== undefined ? ['rest'] : r.solo !== undefined ? ['solo','space','reply'] : ['fill','simplify'];
+    for (const k of Object.keys(r)) if (k !== 'bars' && !fields.includes(k)) errors.push(w + '.' + k + ' is not valid for this rule');
+    if (fields[0] === 'solo' && r.space === undefined && r.reply === undefined) errors.push(w + ' needs space or reply');
+    const used = new Set();
+    for (const k of fields) {
+      if (r[k] === undefined && (k === 'space' || k === 'reply')) continue;
+      const list = ['solo','reply','fill'].includes(k) ? [r[k]] : r[k];
+      if (!Array.isArray(list) || !list.length) { errors.push(w + '.' + k + ' needs a nonempty list of parts'); continue; }
+      for (const name of list) {
+        if (typeof name !== 'string' || !names.has(name) || used.has(name)) errors.push(w + '.' + k + ' needs distinct instrumental part names');
+        used.add(name);
+      }
+    }
+  });
+}
+
+function checkPocket(m, errors) {
+  const p = m.pocket;
+  if (p === undefined) return;
+  if (m.kind !== 'beats-composition' || !isObj(p) || !isObj(p.roles) || !Object.keys(p.roles).length) {
+    errors.push('pocket requires a composition, a leader and a nonempty roles map');
+    return;
+  }
+  for (const k of Object.keys(p)) if (!['leader', 'amount', 'roles'].includes(k)) errors.push('unknown pocket setting ' + k);
+  const names = new Set((Array.isArray(m.parts) ? m.parts : []).filter(r => r && r.patch !== VOICE_PATCH &&
+    r.cue === undefined && r.gesture === undefined).map(r => r.name));
+  if (typeof p.leader !== 'string' || !names.has(p.leader)) errors.push('pocket.leader must name an instrumental part');
+  if (p.amount !== undefined && !inRange(p.amount, 0, 1)) errors.push('pocket.amount must be 0 to 1');
+  for (const [name, role] of Object.entries(p.roles)) {
+    if (!names.has(name) || name === p.leader) errors.push('pocket.roles.' + name + ' must name another instrumental part');
+    if (!['lock', 'behind', 'push', 'answer'].includes(role)) errors.push('pocket.roles.' + name + ' must be lock, behind, push or answer');
+  }
+}
+
 export function validateBeatsManifest(manifest) {
   const errors = [];
   const warnings = [];
   if (!manifest || typeof manifest !== 'object') return { ok: false, errors: ['manifest must be an object'] };
   const kind = manifest.kind;
+  checkExpression(manifest, errors);
   if (!KIND_SET.has(kind)) {
     return { ok: false, errors: [`manifest.kind must be one of: ${BEATS_KINDS.join(', ')}`] };
   }
@@ -819,6 +882,8 @@ export function validateBeatsManifest(manifest) {
   checkAuthoring(manifest, errors);
   if (errors.length > nBefore) return { ok: false, errors };
   manifest = expandBeatsManifest(manifest);
+  checkPocket(manifest, errors);
+  checkArrangement(manifest, errors);
 
   if (kind === 'beats-ambient') {
     if (!Number.isFinite(manifest.bpm) || manifest.bpm < 20 || manifest.bpm > 300) errors.push('bpm must be a number in [20, 300]');
@@ -880,6 +945,10 @@ export function validateBeatsManifest(manifest) {
       manifest.parts.forEach((p, i) => {
         const where = `parts[${i}]`;
         if (!p || typeof p.name !== 'string' || !p.name) errors.push(`${where}.name is required (string)`);
+        if (p && p.performance !== undefined && (!['wind', 'bow', 'keys', 'pluck'].includes(p.performance) ||
+            p.cue !== undefined || p.gesture !== undefined || p.patch === VOICE_PATCH)) {
+          errors.push(where + '.performance requires a pitched instrument part and wind, bow, keys or pluck');
+        }
         // a cue part (anthem styles): fires a gesture list at each event.
         if (p && (p.cue !== undefined || p.gesture !== undefined)) {
           const voices = ['patch', 'instrument', 'gesture', 'cue'].filter((k) => p[k] !== undefined);
@@ -1151,6 +1220,7 @@ export function normalizeBeatsManifest(manifest) {
       return lowerPlayers(out);
     });
     if (m.seating) m.parts = seatRows(m.parts, m.seating);
+    applyExpression(m);
   }
   if (m.kind === 'beats-pattern') {
     if (m.swing === undefined) m.swing = 0;

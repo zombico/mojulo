@@ -277,7 +277,7 @@ export function registerExhibitTools() {
         scene: { type: 'object', description: 'Optional scene options, e.g. { bg: "#05040a" }.' },
         ref: { type: 'string', description: 'Optional stable sketch ref.' },
         folder_ref: { type: 'string', description: 'Optional sketch folder to file under.' },
-        tour: { type: 'object', description: "Optional stops to step through: { stops: [{ caption, camera, highlight? }] }. Manual: get_view_vocab({ id: 'tour' })." },
+        tour: { type: 'object', description: "Optional tour. Add soundtrack (still, tide, dusk or an inline Beats music recipe) beside stops for visitor-controlled background music. { stops: [{ caption, camera, highlight? }] }. Manual: get_view_vocab({ id: 'tour' })." },
         curation: { type: 'object', description: "Optional, the expert's brief: { aims, audiences?, claims: [{ id, text, cite, grade }], expert? }. Manual: get_view_vocab({ id: 'tour' })." },
         states: { type: 'object', description: "Prepared versions of `id`, switched in one page: { label?, control?: slider|toggle|carousel, of: [{ label, params, caption? }] }." },
         rooms: { type: 'array', items: { type: 'string' }, description: 'Instead of id: made exhibits (refs) joined as one gallery; params: { intro, kiosk, curation }.' },

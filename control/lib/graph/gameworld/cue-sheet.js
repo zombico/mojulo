@@ -33,6 +33,7 @@
  *
  * Pure: the world in, the sheet out. A game with no `music` is asked nothing by a run: its levels are what they were.
  */
+import { praetorScore } from './praetor-audio.js';
 import { readGameworld } from './world.js';
 import { TASKS_GAUNTLET } from './tasks.js';
 import { arenaSealVar } from '../game/wave-gauntlet.js';
@@ -137,6 +138,8 @@ export function cueSheet(world, { game = null } = {}) {
     mood, ...(style === 'club' ? { style: 'club' } : {}),
     ...(identity !== null ? { game: identity } : {}),
     // (a flow's cue has no world ref to seed it: its own request's; a level's is its level's ref, as it ever was)
+    ...(extra.bpm !== undefined ? {bpm:extra.bpm} : {}),
+    ...(extra.mix ? {mix:extra.mix} : {}),
     ...(extra.seed !== undefined ? { seed: extra.seed } : R.by === 'levels' || R.by === 'foes' ? {} : { seed: seedOfRef(`${identity ?? 0}:${R.role}:${mood}`) }),
     ...(extra.cast ?? D.cast ? { cast: { ...(D.cast ?? {}), ...(extra.cast ?? {}) } } : {}),
     // (its loudness, the cue's own or the direction's: the LUFS its render is normalized to)
@@ -170,6 +173,8 @@ export function cueSheet(world, { game = null } = {}) {
     }
     // a fight, a boss: the orchestra's battle and boss, an electronic game's rave and peak
     const mood = D.style === 'club' ? (R.role === 'boss' ? 'peak' : 'rave') : R.role === 'boss' ? 'boss' : 'battle';
+    const solo = mood === 'boss' && !D.cast ? praetorScore(G, R.level) : null;
+    if (solo) return { ...base, mood, style: D.style, source: 'suggested', why: `${solo.id} calls on ${solo.cast.brass} over ${solo.cast.motion}`, cue: cueOf(R, mood, D.style, solo) };
     return { ...base, mood, style: D.style, source: 'suggested', why: R.role === 'boss' ? 'the boss: darker and faster' : 'a fight: coming in with the tension', cue: cueOf(R, mood, D.style) };
   });
   const asked = new Set(rows.map((r) => r.id));

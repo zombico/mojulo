@@ -19,9 +19,8 @@ The Production desk reads the existing chapter registry and review gates. “Wri
 
 ### Soundtrack decisions
 
-The Score Book owns auditioning and tuning. When integrating the audio branch, keep
-Studio's existing live Score Book link, rather than inlining a second Score Book in
-the main Bible. The companion route passes the actual sketch reference to the score
+The Score Book owns auditioning and tuning. In a scored game, open **Score book**
+from Studio's live companion links. The companion route passes the actual sketch reference to the score
 resolver, which matters for seed-stable cues. A portable Score Book can be exported
 separately; the main Bible download should not start or embed an audio player.
 Check that a cue decision exported by the companion resolves to the same parts and

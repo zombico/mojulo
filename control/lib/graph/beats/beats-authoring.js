@@ -281,6 +281,54 @@ function inBars(bars, x) {
   const list = Array.isArray(bars[0]) ? bars : [bars];
   return list.some(([a, b]) => x >= a - 1e-9 && x < b - 1e-9);
 }
+// Keep the first chord as the register anchor. For each later chord try
+// close inversions within an octave of that anchor, including the written
+// position. A slash chord fixes its bass and its authored upper structure.
+function alternatives(ch, octave, anchor) {
+  const original = voiceChord(ch, { octave });
+  if (ch.bass != null) return [original];
+  const pcs = [...new Set(original.map(n => n % 12))].sort((a, b) => a - b);
+  const choices = [original];
+  for (let low = Math.max(12, anchor - 12); low <= Math.min(107, anchor + 12); low++) {
+    if (!pcs.includes(low % 12)) continue;
+    const notes = pcs.map(pc => low + (pc - low % 12 + 12) % 12).sort((a, b) => a - b);
+    if (notes.at(-1) <= 119 && notes.some((n, i) => n !== original[i])) choices.push(notes);
+  }
+  return choices;
+}
+
+// Equal ensembles pair low to high. When a voice enters or leaves, count
+// nearest neighbours in both directions so dropping notes isn't free.
+function travel(a, b) {
+  return a.length === b.length ? distance(a, b) : (distance(a, b) + distance(b, a)) / 2;
+}
+
+export function planVoicings(chords, { octave = 3, loop = false } = {}) {
+  if (!chords.length) return [];
+  const first = voiceChord(chords[0], { octave });
+  let row = [{ notes: first, cost: 0, drift: 0, prev: null }];
+  const better = (a, b) => !b || a.cost < b.cost || (a.cost === b.cost && a.drift < b.drift);
+  for (let i = 1; i < chords.length; i++) {
+    row = alternatives(chords[i], octave, first[0]).map(notes => {
+      let best;
+      for (const prev of row) {
+        const next = { notes, prev, cost: prev.cost + travel(prev.notes, notes),
+          drift: prev.drift + Math.abs(notes[0] - first[0]) };
+        if (better(next, best)) best = next;
+      }
+      return best;
+    });
+  }
+  let end;
+  for (const last of row) {
+    const candidate = { ...last, cost: last.cost + (loop ? travel(last.notes, first) : 0) };
+    if (better(candidate, end)) end = candidate;
+  }
+  const result = [];
+  for (; end; end = end.prev) result.push(end.notes);
+  return result.reverse();
+}
+
 // one chart-voicing part → literal tuples [quarter, notes, dur (quarters), vel].
 function voicePart(p, chart, clock, key, seed = 1) {
   const mode = p.chordVoice === true ? 'chord' : p.chordVoice;
@@ -292,12 +340,28 @@ function voicePart(p, chart, clock, key, seed = 1) {
   const scale = scaleSet(key);
   const out = [];
   let prev = null, arpI = 0, octI = 0, line = null;
+  const hitsFor = (q0, q1) => {
+    const hits = [];
+    for (let k = Math.ceil(q0 * 4 - 1e-9); k < q1 * 4 - 1e-9; k++) {
+      const v = mask[((k % mask.length) + mask.length) % mask.length];
+      if (v) hits.push([k / 4, v]);
+    }
+    return hits;
+  };
+  // Masked sections and silent chords must not steer the sounding voices.
+  const planned = p.lead === 'phrase' || p.lead === 'loop';
+  const active = [];
   chart.forEach((seg, si) => {
     if (!inBars(p.bars, seg.at)) return;
     const ch = parseChord(seg.sym, key);
     if (!ch) return;
     const q0 = clock.barQ(seg.at), q1 = clock.barQ(seg.at + seg.bars);
-    let full = voiceChord(ch, { voicing, octave, prev, lead: !!p.lead });
+    const hits = hitsFor(q0, q1);
+    if (!planned || hits.length) active.push({ seg, si, ch, q0, q1, hits });
+  });
+  const path = planned ? planVoicings(active.map(s => s.ch), { octave, loop: p.lead === 'loop' }) : null;
+  active.forEach(({ seg, si, ch, q0, q1, hits }, index) => {
+    const full = path ? path[index] : voiceChord(ch, { voicing, octave, prev, lead: !!p.lead });
     prev = full;
     const rootN = ch.bass != null ? full[0] : rootMidi(ch.root, octave == null ? 2 : octave);
     const iv = ch.intervals;
@@ -305,8 +369,6 @@ function voicePart(p, chart, clock, key, seed = 1) {
     // the next chord (the walk aims at its root); none at the end of the chart.
     const nextSeg = chart[si + 1] && chart[si + 1].at === seg.at + seg.bars ? chart[si + 1] : null;
     const nextCh = nextSeg ? parseChord(nextSeg.sym, key) : null;
-    const hits = [];
-    for (let k = Math.ceil(q0 * 4 - 1e-9); k < q1 * 4 - 1e-9; k++) { const v = mask[((k % mask.length) + mask.length) % mask.length]; if (v) hits.push([k / 4, v]); }
     const rng = mulberry32(hashSeed(seed, si + 1));
     hits.forEach(([q, v], i) => {
       const next = i + 1 < hits.length ? hits[i + 1][0] : q1;
@@ -624,9 +686,15 @@ function modulationAt(mods, clock) {
 function checkChordField(sym, where, key, errors) {
   if (!parseChord(sym, key)) errors.push(`${where}: ${chordError(sym, key)}`);
 }
-function checkVoiceOpts(o, where, errors) {
+function checkVoiceOpts(o, where, errors, chartPart = false) {
   if (o.voicing !== undefined && !VOICINGS.includes(o.voicing)) errors.push(`${where}.voicing must be one of: ${VOICINGS.join(', ')}`);
   if (o.octave !== undefined && !(Number.isInteger(o.octave) && o.octave >= 0 && o.octave <= 7)) errors.push(`${where}.octave must be an integer in [0, 7] (where the chord's root sits)`);
+  if (chartPart && (o.lead === 'phrase' || o.lead === 'loop')) {
+    if (![true, 'chord', 'block', 'strum', 'arp'].includes(o.chordVoice) || (o.voicing && o.voicing !== 'close')) {
+      errors.push(where + '.lead phrase or loop requires close voicing on a chord, block, strum or arp chart part');
+    }
+    return;
+  }
   if (o.lead !== undefined && typeof o.lead !== 'boolean') errors.push(`${where}.lead must be true | false (nearest voice leading from the previous chord)`);
 }
 function checkEventChords(list, where, key, errors) {
@@ -729,6 +797,7 @@ export function checkAuthoring(m, errors) {
     (Array.isArray(m.parts) ? m.parts : []).forEach((p, i) => {
       if (!isObj(p)) return;
       const w = `parts[${i}]`;
+      if (p.chordVoice === undefined && (p.lead === 'phrase' || p.lead === 'loop')) errors.push(w + '.lead phrase or loop needs chordVoice');
       checkEventChords(p.events, `${w}.events`, key, errors);
       if (p.chordVoice !== undefined) {
         if (p.chordVoice !== true && !CHORD_VOICE_MODES.includes(p.chordVoice)) errors.push(`${w}.chordVoice must be one of: ${CHORD_VOICE_MODES.join(', ')} (or true = chord)`);
@@ -740,7 +809,7 @@ export function checkAuthoring(m, errors) {
         if (p.arp !== undefined && !['up', 'down', 'updown'].includes(p.arp)) errors.push(`${w}.arp must be 'up', 'down' or 'updown'`);
         if (p.walkup !== undefined && (typeof p.walkup !== 'boolean' || p.chordVoice !== 'root-fifth')) errors.push(`${w}.walkup is true | false on a chordVoice: 'root-fifth' bass (two quarters stepping into each new root)`);
         if (p.strokes !== undefined && (!Number.isInteger(p.strokes) || p.strokes < 3 || p.strokes > 5 || p.chordVoice !== 'rasgueado')) errors.push(`${w}.strokes is 3–5 on a chordVoice: 'rasgueado' part (the fingers in the fan)`);
-        checkVoiceOpts(p, w, errors);
+        checkVoiceOpts(p, w, errors, true);
         checkBars(p.bars, w, errors);
       } else for (const k of ['rhythm', 'arp', 'art', 'hold', 'walkup', 'strokes']) if (p[k] !== undefined) errors.push(`${w}.${k} belongs to a chart-voicing part (set chordVoice)`);
       if (p.modulate !== undefined && p.modulate !== false) errors.push(`${w}.modulate may only be false (this part ignores the key change)`);
