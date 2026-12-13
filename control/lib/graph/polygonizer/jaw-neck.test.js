@@ -59,3 +59,25 @@ it('varies neck definition while keeping the jaw attachment and root fixed acros
   expect(strong[4].points[5][0]).toBeGreaterThan(soft[4].points[5][0]);
   expect(strong[4].points[27][0]).toBe(-strong[4].points[5][0]);
 });
+
+it('carries the paired muscle above the jaw and fades at the ear and collar', () => {
+  const slots = Array.from({ length: 32 }, (_, i) => String(i));
+  function build(strength, path) {
+    const stations = Array.from({ length: 12 }, (_, i) => ({
+      points: Object.fromEntries(slots.map(s => {
+        const a = Number(s) * Math.PI / 16;
+        return [s, [0.05 * Math.sin(a), 0.05 * Math.cos(a), i * 0.015]];
+      })),
+    }));
+    fitJawNeck({ slots, stations }, 4, [0.045, 0.018, 0.105], [0, 0.08, 0.06], strength, path ? [0.07, 0, 0.15] : null);
+    return stations;
+  }
+  const original = build(1, false), current = build(1, true), soft = build(0.5, true);
+  for (const i of [0, 1, 10, 11]) expect(current[i]).toEqual(original[i]);
+  expect(current[8].points[8][0]).toBeGreaterThan(soft[8].points[8][0]);
+  expect(soft[8].points[8][0]).toBeGreaterThan(original[8].points[8][0]);
+  for (let i = 2; i < 10; i++) {
+    expect(current[i].points[8][0]).toBe(-current[i].points[24][0]);
+    expect(current[i].points[8][2]).toBe(original[i].points[8][2]);
+  }
+});

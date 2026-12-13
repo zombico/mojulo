@@ -101,6 +101,8 @@ function fieldNormal(fn, p, nu, { eps, tol, project, step, trust }) {
     q = [q[0] - s * g[0], q[1] - s * g[1], q[2] - s * g[2]];
     [f, g] = valGrad(fn, q, eps);
   }
+  // Filter only the lighting gradient. Projection and trust use the exact field.
+  if (w > 0 && fn.shadingGradient) g = fn.shadingGradient(q, g);
   const n = w > 0 ? unit(g) : null, back = !!(n && !(dot(n, nu) > 0));
   return { n: back ? null : n, w, lost, back };
 }

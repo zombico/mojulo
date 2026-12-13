@@ -117,7 +117,7 @@ function fitOf(parts, head, eared) {
 // narrower column from below the seam, preserving the nape and lower neck.
 // The fitted stations are stored in the neck and headFit.column, so the
 // relief bake reads exactly the profile used to build the skin.
-export function fitJawNeck(neck, seam, go, chin, contour = false) {
+export function fitJawNeck(neck, seam, go, chin, contour = false, ear = null) {
   const rings = neck.stations, points = (st) => neck.slots.map((s) => st.points[s]);
   const start = Math.max(0, seam - 2), z0 = mean(points(rings[start]))[2];
   const height = go[2] - z0;
@@ -139,6 +139,11 @@ export function fitJawNeck(neck, seam, go, chin, contour = false) {
     // relief with the local section. Leave the shoulder attachment alone.
     const t = ramp((z - root) / (go[2] - root));
     const relief = contour ? Math.sin(Math.PI * t) : 0;
+    // Laws 76. Follow the sternocleidomastoid past the jaw to the
+    // mastoid behind the ear. Both ends fade into their original rings.
+    const path = ear && sculpt && ear[2] > go[2];
+    const travel = path ? ramp((z - root) / (ear[2] - root)) : 0;
+    const belly = path ? Math.sin(Math.PI * travel) : 0;
     for (const slot of neck.slots) {
       const [x, y, h] = st.points[slot];
       // Tuck the anterolateral wall under the ramus, leaving the nape full.
@@ -159,11 +164,20 @@ export function fitJawNeck(neck, seam, go, chin, contour = false) {
         const throat = Math.exp(-((angle / 0.32) ** 2));
         const radius = Math.min(width, (front - back) / 2);
         const lift = sculpt
-          ? radius * Math.sqrt(relief) * contour * (0.185 * ridge + 0.055 * throat)
+          ? radius * Math.sqrt(relief) * contour * ((path ? 0 : 0.185 * ridge) + 0.055 * throat)
           : radius * relief * (0.125 * ridge + 0.04 * throat);
         side = side * (1 - 0.105 * relief) + Math.sign(x) * Math.sin(angle) * lift;
         const lean = 0.28 * ramp((t - 0.36) / 0.44) - 0.11;
         depth += Math.cos(angle) * lift + radius * relief * lean * ramp(u / 0.55);
+      }
+      if (belly > 1e-8) {
+        const a = Math.atan2(Math.abs(x) / width, 2 * u - 1);
+        const mastoid = Math.atan2(width, ear[1] - 0.5 * (front + back) - 0.38 * jaw);
+        const centre = 0.32 + (mastoid - 0.32) * travel;
+        const band = Math.exp(-(((a - centre) / 0.42) ** 2));
+        const lift = Math.min(width, (front - back) / 2) * 0.113 * contour * belly * band;
+        side += Math.sign(x) * Math.sin(a) * lift;
+        depth += Math.cos(a) * lift;
       }
       st.points[slot] = rp([side, depth, h]);
     }
@@ -612,7 +626,7 @@ function oneSkinRecipe(r, recipe, { sex, own, own_, head, k, ty, men, toHero, in
   let seam = -1;
   for (let i = neck.stations.length - 1; i >= 0 && seam < 0; i--) if (neck.slots.every((s) => fH(neck.stations[i].points[s]) > C.join)) seam = i;
   if (seam < 1) throw new Error('hero-relational-head: no neck ring stands clear of the head');
-  if (opts.jawNeck) fitJawNeck(neck, seam, toHero(head.points.goR), toHero(head.points.me), opts.neckContour);
+  if (opts.jawNeck) fitJawNeck(neck, seam, toHero(head.points.goR), toHero(head.points.me), opts.neckContour, opts.neckPath ? toHero(head.points.porionR) : null);
   const fN = neckField(neck, seam - 1), seamSt = neck.stations[seam], N = neck.slots.length, H = N * C.multiple;
   const seamPts = Array.from({ length: H }, (_, j) => { const i = Math.floor(j / C.multiple), t = (j % C.multiple) / C.multiple; return lerp3(seamSt.points[neck.slots[i]], seamSt.points[neck.slots[(i + 1) % N]], t); });
   const nb = neck.bind?.blend || {}, nbone = typeof neck.bind === 'string' ? neck.bind : neck.bind.bone;
@@ -674,6 +688,25 @@ function oneSkinRecipe(r, recipe, { sex, own, own_, head, k, ty, men, toHero, in
   return r;
 }
 
+// Laws 75. Sample across neighbouring neck panels for lighting, with a
+// shorter vertical span to retain muscle relief. Fade to the exact
+// gradient where the head takes over the smooth union.
+export function neckShadingGradient(column, head, join, scale) {
+  const span = [0.006, 0.006, 0.004].map(x => x * scale);
+  return (q, g) => {
+    const d = column(q);
+    if (d > join + 0.008) return g;
+    const w = ramp(0.5 + (head(q) - d) / (2 * Math.max(join, 1e-9)));
+    if (!w) return g;
+    return span.map((h, i) => {
+      const a = [...q], b = [...q];
+      a[i] += h;
+      b[i] -= h;
+      return g[i] * (1 - w) + w * (column(a) - column(b)) / (2 * h);
+    });
+  };
+}
+
 /**
  * THE ONE SKIN'S OWN FIELDS, rebuilt from a minted recipe (its `headFit` and its neck): what the normal bake reads
  * (normal-bake.js, epidermis/dermal-relief.js). `skin` the head's field (globes and ears out) joined smoothly to the
@@ -693,7 +726,9 @@ export function oneSkinFields(recipe, { join = recipe?.headFit?.neckJoin ?? RELA
   const { k, ty, men } = fit, inHead = (f) => (q) => f({ x: q[0] / k, y: (q[1] - ty) / k, z: (q[2] - men) / k }) * k;
   const head = relationalHead({ sex: fit.sex, tune: fit.tune ?? HEAD_TUNES[fit.sex], ears: false, globes: false, ...own });
   const fH = inHead(head.field), fN = neckField(neck), earR = head.earFields.find((e) => e.side === 'R'), fE = earR ? inHead(earR.field) : null;
-  return { skin: (q) => smin(fH(q), fN(q), join), head: fH, ...(fE ? { earR: fE, earL: (q) => fE([-q[0], q[1], q[2]]) } : {}), landmark: (name) => (head.points[name] ? [head.points[name].x * k, head.points[name].y * k + ty, head.points[name].z * k + men] : null) };
+  const skin = (q) => smin(fH(q), fN(q), join);
+  if (fit.relations?.neckSmooth) skin.shadingGradient = neckShadingGradient(fN, fH, join, k);
+  return { skin, head: fH, ...(fE ? { earR: fE, earL: (q) => fE([-q[0], q[1], q[2]]) } : {}), landmark: (name) => (head.points[name] ? [head.points[name].x * k, head.points[name].y * k + ty, head.points[name].z * k + men] : null) };
 }
 
 /** how one skin FOLLOWS an action (oneSkinFollow): the muscle's beads near a point carry it (a Gaussian of the bead's
