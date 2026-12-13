@@ -1,3 +1,4 @@
+import { coverage, shotView } from './coverage.js';
 // The order is the client's brief. The bible keeps approved design decisions and inventory.
 // Recompute the plan on every read. Time and event ids never become part of a drawing's key.
 const object = (v) => v && typeof v === 'object' && !Array.isArray(v);
@@ -50,16 +51,21 @@ export function plan2D(input) {
     const keys = new Set(),
       waiting = [],
       exposures = [];
-    if (e.place != null) {
-      check(id(e.place) && Object.hasOwn(bible.places, e.place), 'Unknown place ' + e.place);
-      const p = bible.places[e.place];
-      check(nonempty(p?.brief) && ['paint', '3d'].includes(p.mode) && id(p.revision), 'Invalid place ' + e.place);
-      if (p.mode === '3d') check(nonempty(p.ref) && id(e.camera), '3D pass needs a set ref and camera id');
-      const pass = p.mode === '3d';
-      const key = ['place', e.place, p.revision, p.mode, ...(pass ? [e.camera] : [])].join('/');
-      keys.add(
-        need(key, pass ? 'pass' : 'background', pass ? p.ref + ' / ' + e.camera + ' / ' + p.brief : p.brief, e.id).key,
-      );
+    const shots = coverage(e);
+    for (const shot of shots) {
+      if (shot.place != null) {
+        check(id(shot.place) && Object.hasOwn(bible.places, shot.place), 'Unknown place ' + shot.place);
+        const p = bible.places[shot.place];
+        check(nonempty(p?.brief) && ['paint', '3d'].includes(p.mode) && id(p.revision), 'Invalid place ' + shot.place);
+        if (p.mode === '3d') check(nonempty(p.ref) && id(shot.camera), '3D pass needs a set ref and camera id');
+        const pass = p.mode === '3d';
+        const key = ['place', shot.place, p.revision, p.mode, ...(pass ? [shot.camera] : [])].join('/');
+        shot.plate = key;
+        keys.add(
+          need(key, pass ? 'pass' : 'background', pass ? p.ref + ' / ' + shot.camera + ' / ' + p.brief : p.brief, e.id)
+            .key,
+        );
+      }
     }
     if (e.tracks != null) check(object(e.tracks), 'Expected tracks by actor');
     for (const [who, cues] of Object.entries(e.tracks ?? {})) {
@@ -69,41 +75,55 @@ export function plan2D(input) {
       check(Array.isArray(cues) && cues.length && cues[0]?.[0] === 0, 'Start track at zero for ' + who);
       for (const [i, cue] of cues.entries()) {
         check(Array.isArray(cue) && cue.length >= 2 && cue.length <= 4, 'Expected [frame, view, eyes?, mouth?]');
-        const [f, view, eyes = 'base', mouth = 'rest'] = cue;
+        const [f, source, eyes = 'base', mouth = 'rest'] = cue;
         check(Number.isSafeInteger(f) && f < e.frames && (!i || f > cues[i - 1][0]), 'Invalid cue time in ' + e.id);
-        check(id(view) && Object.hasOwn(c.views, view), 'Unknown view ' + view);
-        const v = c.views[view],
-          root = [who, c.revision, view].join('/');
-        check(nonempty(v?.brief), 'Missing drawing brief for ' + root);
-        const style = [c.identity, bible.finish, v.brief].join(' ');
-        need(root, 'pose', style, e.id);
-        const layers = [root];
-        for (const [part, value, base] of [
-          ['eyes', eyes, 'base'],
-          ['mouth', mouth, 'rest'],
-        ]) {
-          if (value === base) continue;
-          check(
-            id(value) && object(v[part]) && Object.hasOwn(v[part], value) && nonempty(v[part][value]),
-            'Unsupported ' + view + ' ' + part + ' ' + value,
-          );
-          const key = root + '/' + part + '/' + value;
-          const patch = need(
-            key,
-            part,
-            style + ' Match the registered pose. Change only the ' + part + '. ' + v[part][value],
-            e.id,
-            root,
-          );
-          layers.push(patch.key);
+        check(id(source), 'Bad view id');
+        for (const shot of shots) {
+          const start = Math.max(f, shot.start),
+            end = Math.min(cues[i + 1]?.[0] ?? e.frames, shot.end);
+          if (start >= end) continue;
+          const view = shotView(shot, who, source);
+          check(id(view) && Object.hasOwn(c.views, view), 'Unknown view ' + view);
+          const v = c.views[view],
+            root = [who, c.revision, view].join('/');
+          check(nonempty(v?.brief), 'Missing drawing brief for ' + root);
+          const style = [c.identity, bible.finish, v.brief].join(' ');
+          need(root, 'pose', style, e.id);
+          const layers = [root];
+          for (const [part, value, base] of [
+            ['eyes', eyes, 'base'],
+            ['mouth', mouth, 'rest'],
+          ]) {
+            if (value === base) continue;
+            check(
+              id(value) && object(v[part]) && Object.hasOwn(v[part], value) && nonempty(v[part][value]),
+              'Unsupported ' + view + ' ' + part + ' ' + value,
+            );
+            const key = root + '/' + part + '/' + value;
+            const patch = need(
+              key,
+              part,
+              style + ' Match the registered pose. Change only the ' + part + '. ' + v[part][value],
+              e.id,
+              root,
+            );
+            layers.push(patch.key);
+          }
+          for (const key of layers) keys.add(key);
+          exposures.push({ who, start, end, layers });
         }
-        for (const key of layers) keys.add(key);
-        exposures.push({ who, start: f, end: cues[i + 1]?.[0] ?? e.frames, layers });
       }
     }
-    if (!exposures.length && !(e.backgroundOnly === true && e.place)) waiting.push('layout');
+    if (!exposures.length && !(e.backgroundOnly === true && shots.every((s) => s.plate))) waiting.push('layout');
     for (const k of keys) if (jobs.get(k).action !== 'reuse') waiting.push(k);
-    return { id: e.id, keys: [...keys], waiting, exposures, assetsReady: !waiting.length };
+    return {
+      id: e.id,
+      ...(e.shots ? { shots } : {}),
+      keys: [...keys],
+      waiting,
+      exposures,
+      assetsReady: !waiting.length,
+    };
   });
   const assets = [...jobs.values()];
   const counts = Object.fromEntries(

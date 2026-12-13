@@ -33,6 +33,7 @@ ${list(plan.events, (e, i) => {
   return `<section><small>${h(e.id)} / ${src.frames} frames / ${h(src.camera)} / ${h(src.place)}</small>
 <p>${h(src.notes)}</p>${list(src.lines ?? [], (l) => `<p><code>[${h(l.start)}, ${h(l.end)})</code> &nbsp; ${h(l.text)}</p>`)}
 <b>${e.assetsReady ? 'Inventory covered' : 'Waiting for ' + h(e.waiting.join(', '))}</b>
+${e.shots ? list(e.shots, (s) => `<p><code>[${s.start}, ${s.end})</code> &nbsp; <b>${h(s.camera)}</b> · ${h(s.place ?? 'No plate')} · ${h(s.light?.mode ?? 'Unlit cel')}</p>`) : ''}
 <details><summary>${e.exposures.length} holds</summary>${list(e.exposures, (x) => `<p><code>[${x.start}, ${x.end}) &nbsp; ${h(x.layers.join(' + '))}</code></p>`)}</details></section>`;
 })}
 <h2>03 / Asset desk</h2>

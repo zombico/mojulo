@@ -33,3 +33,34 @@ Proof writes Court.jpg. Movie emits 192 silent frames. The shot holds each drawi
 Use frameLayers(plan, eventId, frame) for the active drawings. composite(ctx, layers, shot) draws in ascending depth, with stable ties, optional opacity and half-open start/end. Each layer supplies draw(ctx, shot). overhead projects world metres to pixels and plane reverses the projection at a specified height.
 
 formStage builds a light-space triangle index with era/sun and gets the two direct visibility responses from Form sunLitFaces. shadePass applies one response per nontransparent sample in linear light. The study uses an upward normal and a height approximation over the painted character. A joint silhouette projects her shadow. The posts and rails are 3D geometry, with painted ground and foliage layers. Depth ordering is authored. This is a fixed-view example with no general depth buffer, automatic foot locking or inferred character geometry.
+
+## Multiple angles on one performance
+
+Use crossing.json as a working example. From control, set R=lib/graph/animation2d/crossing.json and run
+
+    node scripts/animation2d.mjs plan "$R" > crossing-plan.json
+    node scripts/animation2d.mjs book "$R" > crossing.html
+    node scripts/animation2d.mjs frame "$R" cross 51
+
+An event may have shots ordered by start frame. Begin at zero. Each camera runs until the next cut, exclusive, or the end of the event. A shot inherits the event place unless it supplies a place or explicitly clears it with null. Each 3D camera has its own plate key. The performance keeps the event clock even if a cut falls inside a hold. A shot's optional views map replaces track view ids per actor, leaving eye and mouth cues intact. Declare matching patches for the new view. Without a mapping the original drawing remains active.
+
+    {"start":51,"camera":"threeQuarter","views":{"courier":{"walk-02":"angled-02"}},
+     "light":{"mode":"rim","from":[-1,-1],"to":[1,-1],"width":4,"strength":0.85}}
+
+frameLayers(plan, eventId, frame) returns the active cast and plates. With shots it also returns camera, localFrame and the resolved light. Local frame zero is the first frame after a cut. Use this to drive camera movement, while the event frame controls movement through the set. Shots describe authored coverage and do not choose angles automatically.
+
+## Lighting transparent cels
+
+Call lightCel(pixels, view.light, options) on an isolated straight RGBA buffer after basic shading and before compositing. It modifies RGB in place and preserves alpha. Omit the light for an unchanged cel. Start from the clean drawing on every frame. A rim uses a nonzero direction toward the light in local cel coordinates (right, down). A backlight uses a normalized source position in the cel. Transform a scene source into the drawing's coordinates before calling. A moving light interpolates between its two keys across the shot, rotating directions along the shorter arc. For a single frame the start value wins.
+
+    {"mode":"back","from":[0.65,0.2],"to":[0.2,0.3],"fill":0.45,"radius":0.4,"color":"#ffce79","width":7}
+
+Width is an integer from 1 to 64 cel pixels. Strength and backlight fill range from zero to one. Radius is a fraction of the longest side. The optional visible scalar or callback (x,y) gives direct visibility from zero to one. Passing zero retains ambient fill under backlighting. Supply an optional accent mask as one byte per pixel for interior highlights. Draw the source disc behind the cel so the silhouette hides it. This is an illustrated edge treatment, with no inferred normals.
+
+## Westwind sequence renderer
+
+Use the same optional Canvas setup as the overhead study. Set ART to a local directory containing walk/walk-01.png through walk/walk-08.png, iso.png (four columns by two rows of 384 by 512 cels), portrait.png (the Western profile) and valley.png. Use the matching artwork in the companion kit. The two courtyard passes are built procedurally. For the optional score use
+
+    node scripts/westwind.mjs "$ART" sequence "$R" | ffmpeg -f image2pipe -framerate 24 -vcodec mjpeg -i - -i "$ART/score.m4a" -map 0:v -map 1:a -c:v libx264 -pix_fmt yuv420p -crf 15 -c:a copy -shortest crossing.mp4
+
+This example renderer is specific to the cross event and its single courier. It uses fixed registration for top and threeQuarter with Form visibility, and a mirrored profile over a painted valley with a moving screen-space light. The profile remaps its blue hair accent using the Western palette. Edit the shot list to retime cuts. Keep 192 frames at 24 fps for the supplied path, blink and score. No interpolation or temporal filtering is applied to the pose changes.

@@ -1,3 +1,4 @@
+import { lightAt } from './lighting.js';
 import { sunLitFaces } from '../form/sun-light.js';
 import { makeSunShadow } from '../era/sun.js';
 import { decodeSrgb, encodeSrgb } from '../color-theorist/light.js';
@@ -95,9 +96,44 @@ export function frameLayers(plan, eventId, frame) {
   const event = plan.events.find((e) => e.id === eventId);
   if (!event || !Number.isSafeInteger(frame) || frame < 0) throw Error('Invalid event or frame');
   const assets = new Map(plan.assets.map((a) => [a.key, a]));
-  const plates = event.keys.map((k) => assets.get(k)).filter((a) => a.kind === 'background' || a.kind === 'pass');
+  const shot = event.shots?.find((s) => s.start <= frame && frame < s.end);
+  if (event.shots && !shot) throw Error('Frame outside coverage');
+  const keys = shot ? (shot.plate ? [shot.plate] : []) : event.keys;
+  const plates = keys.map((k) => assets.get(k)).filter((a) => a.kind === 'background' || a.kind === 'pass');
   const cast = event.exposures
     .filter((x) => x.start <= frame && frame < x.end)
     .map((x) => ({ who: x.who, drawings: x.layers.map((key) => assets.get(key)) }));
-  return { plates, cast };
+  return {
+    plates,
+    cast,
+    ...(shot ? { camera: shot.camera, localFrame: frame - shot.start, light: lightAt(shot, frame) } : {}),
+  };
+}
+
+// Parallel, z-up. Elevation is measured from the horizon, target is the height at frame centre.
+export function parallelCamera({ width, height, span, roll = 0, elevation = Math.PI / 4, target = 0 }) {
+  if (
+    ![width, height, span].every((n) => Number.isFinite(n) && n > 0) ||
+    ![roll, elevation, target].every(Number.isFinite) ||
+    elevation <= 0 ||
+    elevation > Math.PI / 2
+  )
+    throw Error('Invalid parallel camera');
+  const k = width / span,
+    c = Math.cos(roll),
+    s = Math.sin(roll),
+    sn = Math.sin(elevation),
+    cs = Math.cos(elevation);
+  return {
+    scale: () => k,
+    project: ([x, y, z = 0]) => [
+      width / 2 + k * (x * c - y * s),
+      height / 2 - k * ((x * s + y * c) * sn + (z - target) * cs),
+    ],
+    plane: (u, v, z = 0) => {
+      const a = (u - width / 2) / k,
+        b = ((height / 2 - v) / k - (z - target) * cs) / sn;
+      return [a * c + b * s, b * c - a * s, z];
+    },
+  };
 }
