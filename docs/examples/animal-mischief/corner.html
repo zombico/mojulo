@@ -79,7 +79,7 @@ import {foodScent,scentMap,trailStart} from 'scent';
 import {makeLook,lookInput} from 'look';
 import {menu,souvenirs,bins,storageKey,backpack,reward,collect,eat,nextNight} from 'pack';
 import {trinket,startDial,turn as turnDial,warmth,listen,rummage,makeBin} from 'bin';
-import {fenceSteps,fenceGrip,supports,canClimb,fencePose,footHeight,handOffset,anchorHeight,shaftPose,transfer,roofHeight,jumpPose,maxJump} from 'climb';
+import {fenceSteps,fenceGrip,supports,canClimb,fencePose,footHeight,handOffset,anchorHeight,shaftPose,trunkPose,transfer,roofHeight,jumpPose,maxJump} from 'climb';
 import {garages,onRoof,highRoutes,highStep,supportPoint,rails,cap,railWidth,stride,footfall,nearRail,along,landing,yardAt,spots} from 'yards';
 import {end,routines,smooth,timeLabel,windowFade} from 'evening';
 import * as T from 'three';
@@ -1182,15 +1182,17 @@ function beginClimb(s,gx,gy,descending=false){
 function progressGrip(dt){
  const j=climb,{s,shaft,descending}=j;
  const finish=s.roof||s.branch;
- const duration=shaft?(finish?3.64:3.05):descending?1.18:1.59;
+ const trunk=s.kind==='bark'||s.kind==='timber';
+ const duration=shaft?(trunk?(finish?4.82:4.05):finish?3.64:3.05):descending?1.18:1.24;
  j.t=T.MathUtils.clamp(j.t+(descending?-dt:dt)/duration,0,1);
  const t=j.t;
- const p=fencePose(t);
+ const p=shaft?{}:fencePose(t,descending);
  if(shaft){
-  const contact=shaftPose((t-.15)/(finish ? .61 : .85)*s.steps.length,s.steps.length);
-  p.close=smooth(0,.17,t);p.over=p.low=p.perch=0;
+  const contact=(trunk?trunkPose:shaftPose)((t-.15)/(finish ? .61 : .85)*s.steps.length,s.steps.length);
+  p.close=smooth(0,.15,t);p.over=p.low=p.perch=p.dip=p.tuck=0;
+  p.trunk=trunk;p.lean=contact.lean||0;p.free=contact.moving;p.arc=contact.arc||0;
   p.rise=anchorHeight(s.steps,contact.rise);p.reach=p.push=smooth(.07,.18,t);
-  if(finish&&t>=.76)Object.assign(p,transfer(s,t));
+  if(finish&&t>=.76)Object.assign(p,transfer(s,t,j.fromRoof));
   p.left=anchorHeight(s.steps,contact.left);p.right=anchorHeight(s.steps,contact.right);
  }
  // Back down facing the support. Let go only over the last low step.
@@ -1259,26 +1261,45 @@ function gripPose(j){
  const pull=p.reach*weight;
  const dip=(p.dip||0)/size;
  const shift=.041*pull;
- for(const b of balancingBody){b.position.y-=shift;b.position.z-=dip}
+ const lean=p.lean||0;
+ for(const b of balancingBody){b.position.y-=shift;b.position.z-=dip;b.position.x+=.042*lean/size}
+ if(lean){
+  rotate(balancingBody,bones.pelvis.position.clone(),0,.051*lean,-.095*lean);
+  for(const leg of legs){
+   leg.upper.position.z-=leg.side*(leg.front?1:-1)*lean*.046/size;
+   leg.upper.position.x+=.032*lean/size;
+  }
+ }
+ if(p.tuck)rotate(tail,bones.tail.position.clone(),.52*p.tuck,0,0);
  rotate(face,bones.head.position.clone(),.19*pull-.29*p.low*weight,0,0);
  rotate(tail,bones.tail.position.clone(),-.23*pull,0,.13*Math.sin(t*10)*pull);
  for(const leg of legs){
   const {side,front}=leg;
-  const lateral=side*(shaft?Math.min(.175,s.radius+.035):.214);
+  const lateral=side*(shaft?Math.min(.175,s.radius+(p.trunk?.022:.035)):.214);
   const near=j.distance-s.radius;
   let h,amount,forward;
   if(front){
-   const lead=side<0?.035:0;
-   h=shaft?handOffset+(side>0?p.left:p.right):T.MathUtils.lerp(s.steps.at(-1),s.top,smooth(.302+lead,.421+lead,t));
+   const lead=descending&&side<0?.035:0;
+   h=shaft?handOffset+(side>0?p.left:p.right):T.MathUtils.lerp(s.steps.at(-1),s.top,descending?smooth(.302+lead,.421+lead,t):smooth(.185,.32,t));
    if(s.roof)h=Math.min(h,roofHeight);
-   forward=near-.056;
+   // Wrap the forepaws around a trunk, reaching higher on the open bark.
+   if(p.trunk)h+=.112;
+   forward=near-(p.trunk?-.018:.056);
    amount=p.reach*weight;
   }else{
-   h=shaft?(side>0?p.right:p.left):footHeight(t,side);
+   h=shaft?(side>0?p.right:p.left):footHeight(t,side,descending);
    if(descending&&!shaft)h*=smooth(.24,.36,t);
-   forward=near-.15;
+   forward=near-(p.trunk?.084:.15);
    amount=p.push*weight;
   }
+  if(p.arc&&p.free===(front?side:-side))forward-=.116*p.arc;
+  if(!j.fromRoof&&s.roof&&t>=.76){
+   // Grip the highest bracket together. Move onto the coping as
+   // the chest comes level, without reaching across the roof gap.
+   if(front)forward+=.06*smooth(.76,.8,t)+.37*smooth(.85,.925,t)-(.52+s.radius+.358)*p.over;
+   else h=mix(s.steps.at(-1),roofHeight,smooth(.81,.948,t));
+  }
+  if(!front&&p.tuck){forward-=.19*p.tuck;h+=.173*p.tuck}
   const target=new V(lateral/size,forward/size,(h-z+(front?-.012:.059))/size);
   gripLimb(leg,target,amount);
  }

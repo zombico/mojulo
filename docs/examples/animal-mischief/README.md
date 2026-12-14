@@ -98,6 +98,8 @@ Press **5** to start on the ground beside the lane fence. Press **Space** to cli
 
 Grande steps in, grips the high crosspiece and braces his rear paws on the lower rails before pulling over the cap. For a quick crossing, press **Space** from view **5**, wait for the quiet walk prompt, then hold **A** and tap **Space**. He backs down facing the fence and releases just above the ground.
 
+Grande catches a ledge with both forepaws, loads both rear feet and hops onto the cap. Bark and cedar poles use alternating diagonal pairs. One forepaw and the opposite hind foot stay planted while the other pair passes them. Ladder rungs and secured drain brackets retain discrete steps until the two-paw transfer onto the garage.
+
 Try **7** beside the maple. Press **Space** to climb, then move along the branch with **A/D** in the starting camera view. Space walks Grande back to the trunk and down. There is another climbable maple at the far end of the lane.
 
 **6** starts at the secured downspout, **9** at the fixed ladder and **8** at the cedar pole. The ladder and pipe lead to the garage roof. Approach either route from above and press **Space** to descend. The pole ends in a hanging pose. Space also reverses an in-progress vertical climb.

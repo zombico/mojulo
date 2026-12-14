@@ -36,9 +36,23 @@ export const ease=(a,b,t)=>{
  const k=Math.max(0,Math.min(1,(t-a)/(b-a)));
  return k*k*(3-2*k);
 };
-export function fencePose(t){
- // The climb and descent share contact points. The feet rise first on
- // the way up and the hands release last on the way down.
+// A hand-supported vault starts from a reachable brace. Both paws stay
+// on the lip through takeoff. The rear feet arrive together after the hips.
+export function vaultPose(u){
+ const spring=ease(.19,.75,u),land=ease(.75,1,u);
+ const load=ease(.04,.19,u)*(1-ease(.19,.36,u));
+ return {rise:spring+.085*Math.sin(Math.PI*spring)-.048*land*(1-land)*4,
+  over:ease(.34,.96,u),low:ease(.3,.83,u),perch:ease(.61,.96,u),
+  tuck:Math.sin(Math.PI*ease(.21,.82,u)),dip:.076*load};
+}
+export function fencePose(t,descending=false){
+ if(!descending){
+  const p=vaultPose((t-.38)/.62);
+  const brace=fenceSteps[1];
+  return {...p,rise:fenceSteps[0]*ease(.13,.28,t)+(brace-fenceSteps[0])*ease(.28,.42,t)
+   +(fenceGrip.top-brace)*p.rise,close:ease(0,.14,t),reach:ease(.08,.23,t),push:ease(.11,.21,t)};
+ }
+ // Keep the controlled descent separate from the upward hop.
  const pull=ease(.43,.86,t),over=ease(.68,.96,t);
  const rise=.32*ease(.26,.43,t)+.88*pull+.32*over;
  return {
@@ -51,7 +65,11 @@ export function fencePose(t){
   push:ease(.2,.30,t),
  };
 }
-export function footHeight(t,side){
+export function footHeight(t,side,descending=false){
+ if(!descending){
+  const [a,b]=fenceSteps;
+  return a*ease(.105,.225,t)+(b-a)*ease(.265,.385,t)+(fenceGrip.top-b)*ease(.51,.85,t);
+ }
  const lead=side>0?0:.066;
  const at=t-lead;
  const [a,b,c,d]=fenceSteps;
@@ -70,10 +88,30 @@ export function shaftPose(step,count){
  return {rise:part(.14,.9),left:part(0,.43),right:part(.52,.97)};
 }
 
+// On a continuous grip the free pair passes the planted pair, rather
+// than matching its height. A half-step starts and ends the sequence.
+// Fractional step indices let descent sample precisely the same contacts.
+export function trunkPose(step,count){
+ const k=Math.max(0,Math.min(count,step));
+ const beat=k/count*(2*count+1),i=Math.min(2*count,Math.floor(beat)),u=beat-i;
+ const moving=i%2===0?1:-1;
+ const start=Math.max(0,(i-1)/2),stop=Math.min(count,(i+1)/2);
+ const fixed=i/2;
+ const swing=ease(.045,.945,u);
+ const free=start+(stop-start)*swing;
+ const arc=Math.sin(Math.PI*swing);
+ return {left:moving>0?free:fixed,right:moving>0?fixed:free,
+  rise:(fixed+free)/2,lean:-moving*arc,arc,moving};
+}
+
 // The garage lip replaces the highest rung. Grande must still be able
 // to grab it while both rear feet are braced on the last support.
 export const roofHeight=3.07;
-export function transfer(s,t){
+export function transfer(s,t,descending=false){
+ if(s.roof&&!descending){
+  const p=vaultPose((t-.76)/.24),last=s.steps.at(-1);
+  return {...p,rise:last+(roofHeight-last)*p.rise};
+ }
  const u=ease(.76,1,t);
  const last=s.steps.at(-1);
  return {

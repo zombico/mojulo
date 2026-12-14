@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {cap} from './yards.mjs';
-import {transfer,roofHeight,jumpPose,fenceGrip,fencePose,footHeight,canClimb,supports,shaftPose,anchorHeight} from './climb.mjs';
+import {trunkPose,transfer,roofHeight,jumpPose,fenceGrip,fencePose,footHeight,canClimb,supports,shaftPose,anchorHeight} from './climb.mjs';
 
 const grande={hand:1.34,step:.366,wrap:.2};
 test('the first brace brings the cap within reach',()=>{
@@ -29,7 +29,10 @@ test('fence animation starts on the ground and transfers both paws to the cap',(
   assert.equal(footHeight(0,side),0);
   assert.equal(footHeight(1,side),cap);
   const heights=Array.from({length:201},(_,i)=>footHeight(i/200,side));
-  for(const hold of fenceGrip.steps)assert.ok(heights.some(h=>Math.abs(h-hold)<1e-6));
+  for(const hold of fenceGrip.steps.slice(0,2))assert.ok(heights.includes(hold));
+  // Backing down still uses all four crosspieces.
+  const descent=heights.map((_,i)=>footHeight(1-i/200,side,true));
+  for(const hold of fenceGrip.steps)assert.ok(descent.some(h=>Math.abs(h-hold)<1e-6));
  }
 });
 test('a diagonal pair stays braced on every shaft step, in either direction',()=>{
@@ -75,5 +78,37 @@ test('short jumps load first, fall under gravity and settle on the ground',()=>{
   assert.ok(impact);
   const end=jumpPose(height,1.5);
   assert.ok(end.done&&end.u===1&&end.z<1e-6&&end.dip<1e-6);
+ }
+});
+
+test('both feet load, launch and tuck together after the reach',()=>{
+ assert.equal(fencePose(.39).reach,1);
+ assert.ok(fencePose(.5).dip>.07);
+ assert.equal(footHeight(.5,1),.63);
+ assert.ok(fencePose(.7).tuck>.9);
+ for(let i=0;i<=100;i++)assert.equal(footHeight(i/100,1),footHeight(i/100,-1));
+ for(const s of supports.filter(s=>s.roof)){
+  assert.ok(transfer(s,.8).dip>.06);
+  assert.ok(transfer(s,.88).tuck>.9);
+ }
+});
+test('trunk grips pass each other while one diagonal pair remains fixed',()=>{
+ for(const s of supports.filter(s=>['bark','timber'].includes(s.kind))){
+  const n=s.steps.length,beats=n*2+1;
+  for(let i=0;i<beats;i++){
+   const at=u=>trunkPose(n*(i+u)/beats,n);
+   const fixed=i%2?'left':'right',free=i%2?'right':'left';
+   assert.equal(at(.08)[fixed],at(.92)[fixed]);
+   assert.ok(at(.08)[free]<at(.92)[free]);
+   assert.ok(at(.5).arc>.99);
+   if(i&&i<beats-1){
+    assert.ok(at(.08)[free]<at(.08)[fixed]);
+    assert.ok(at(.92)[free]>at(.92)[fixed]);
+   }
+  }
+  for(const k of [0,n]){
+   const p=trunkPose(k,n);
+   assert.equal(p.left,k);assert.equal(p.right,k);assert.equal(p.rise,k);
+  }
  }
 });
