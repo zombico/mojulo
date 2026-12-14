@@ -81,7 +81,31 @@ describe('the cards', () => {
     const back = offset => skirt.stations[piping + offset].points.back[1];
     // The gold cord stands proud of the straight line to the hem.
     expect(back(0)).toBeLessThan(back(-1) * .14 + back(2) * .86);
-    for (const id of ['petalWaist', 'skirt_skirt', 'outerSkirt_skirt', 'hairFormBackC']) expect(audit[id].pass).toBe(true);
+    const bodice = recipe.parts.outer_torso;
+    expect(recipe.parts.top_torso.slots).not.toContain('frontJoinR');
+    expect(bodice.slots).toContain('frontJoinR');
+    const half = bodice.slots.length / 2;
+    const path = bodice.slots.slice(0, half + 1).map(s => bodice.slotT[s]);
+    for (let j = 1; j < half; j++) {
+      expect(bodice.slots.at(-j)).toBe(bodice.slots[j].replace(/R$/, 'L'));
+      expect(path[j]).toBeGreaterThan(path[j - 1]);
+    }
+    const facing = bodice.stations.slice(-5);
+    expect(bodice.bandGroups['st_neck0-st_neck1']).toEqual(Array(half).fill('Buckle'));
+    for (const row of facing.slice(1, -1)) {
+      for (const slot of bodice.slots) {
+        const weights = bodice.bind.blend[row.id + '.' + slot];
+        expect(Object.values(weights).reduce((a, b) => a + b, 0)).toBeCloseTo(1);
+      }
+    }
+    const lip = facing.at(-1).points.front;
+    expect(bodice.caps.tip[2]).toBeLessThan(lip[2]);
+    const slip = recipe.parts.top_torso.stations.map(row => row.points.front);
+    const k = slip.findIndex(p => p[2] >= lip[2]);
+    expect(k).toBeGreaterThan(0);
+    const lo = slip[k - 1], hi = slip[k];
+    expect(lip[1]).toBeGreaterThan(lo[1] + (hi[1] - lo[1]) * (lip[2] - lo[2]) / (hi[2] - lo[2]));
+    for (const id of ['outer_torso', 'petalWaist', 'skirt_skirt', 'outerSkirt_skirt', 'hairFormBackC']) expect(audit[id].pass).toBe(true);
   });
   it('fits both library cards on the authored anime rig and keeps narrow trim above the ankle', () => {
     const outfit = build('casual', { language: { hands: 'vesperGloves', feet: 'vesperBoots' } });
@@ -118,6 +142,7 @@ describe('the cards', () => {
     expect(width(waist)).toBeLessThan(width(above) + 0.6 * (above.points.front[2] - waist.points.front[2]));
     expect(width(waist)).toBeLessThan(width(outer.stations[1]));
     expect(recipe.parts.petalWaist).toBeUndefined();
+    expect(recipe.parts.outer_torso.slots).not.toContain('frontJoinR');
     expect(recipe.parts.petalClasp.stations[1].points.front[1]).toBeGreaterThan(hem.front[1]);
     expect(hem.front[2]).toBeGreaterThan(hem.back[2]);
     expect(hem.back[2]).toBeGreaterThan(slip.stations[11].points.back[2]);
