@@ -76,6 +76,8 @@ The evening continues during the puzzle. **Esc** lets Grande step away before th
 
 Press **I** for the backpack. This pauses the scene. Choose **Eat** to check off a dish. Only food eaten from a bin counts toward **Garbage Gourmand**. The picnic table slice is separate. Bonus keepsakes stay in the backpack.
 
+Choosing **Eat** plays a short portrait cutaway and returns to the backpack. The night pauses. **Space** or **Esc** skips the performance. The serving is counted once when selected. Press **M** in the street to cycle through free previews of the nine eating animations. Previews leave the collection alone.
+
 Search all three bins to enable **Next night** in the backpack. The nine dishes and four bin keepsakes are available over three nights. Later nights repeat the dishes. Replay and the time slider leave the collection and searched bins alone. Progress saves locally in the same browser when storage is available. Moving the HTML file can start a fresh save.
 
 ### Digging for a buried scent

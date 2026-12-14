@@ -64,16 +64,21 @@ nav[hidden],#time[hidden]{display:none}
 .looking #radar{top:14px}
 @media(max-width:760px){#radar{top:113px;width:132px}#radar output{font-size:10px}.looking #radar{top:104px}}
 .digging nav,.digging #time,.digging #sniff{display:none}
+.eating nav,.eating #time,.eating #radar,.eating #sniff,.eating #bag{display:none}
+#mealbar{display:none}
+.eating #mealbar{display:block;position:fixed;bottom:16px;left:50%;transform:translateX(-50%);padding:9px 16px;background:#21182ad9;border-radius:22px;white-space:nowrap}
 </style>
+<div id="mealbar"><strong id="course"></strong>　<button id="skip">Skip ›</button></div>
 <div id="radar" hidden><canvas width="400" height="400" aria-label="Scent map"></canvas><output></output></div>
 <button id="sniff">L1 / Q　Trash sense</button>
 <button id="bag" aria-haspopup="dialog">I　Backpack</button><dialog id="book" aria-label="Grande’s backpack"></dialog>
-<nav><button data-view="14">G Dig</button> · <button data-view="13">T Trail</button> · <button data-view="10">B Porch bin</button> · <button id="pie">P Pizza bins</button> · <button data-view="0">0 Rooftops</button> · <button data-view="7">7 Tree</button> · <button data-view="9">9 Ladder</button> · <button data-view="6">6　Drain</button> · <button data-view="5">5　Fences</button> · <button data-view="1">1　Porch</button> · <button data-view="2">2　Lane</button> · <button data-view="3">3　Crossing</button><span>WASD　Drag look　Space climb　J jump down　E use</span><button data-view="4">4　Grande</button> · <button id="hide">H　Hide</button></nav>
+<nav><button id="taste">M Taste</button> · <button data-view="14">G Dig</button> · <button data-view="13">T Trail</button> · <button data-view="10">B Porch bin</button> · <button id="pie">P Pizza bins</button> · <button data-view="0">0 Rooftops</button> · <button data-view="7">7 Tree</button> · <button data-view="9">9 Ladder</button> · <button data-view="6">6　Drain</button> · <button data-view="5">5　Fences</button> · <button data-view="1">1　Porch</button> · <button data-view="2">2　Lane</button> · <button data-view="3">3　Crossing</button><span>WASD　Drag look　Space climb　J jump down　E use</span><button data-view="4">4　Grande</button> · <button id="hide">H　Hide</button></nav>
 <nav id="time"><output id="clock"></output><input id="seek" aria-label="Minutes from dusk" type="range" min="0" max="360" step=".1"><button id="pause"></button><button id="rate">1×</button></nav>
 <nav id="hint" hidden></nav>
 <nav id="acts" style="bottom:78px" hidden><button data-act="blink">Blink</button> · <button data-act="sniff">Sniff</button> · <button data-act="scratch">Scratch</button></nav>
 <script type="importmap">/*modules*/</script>
 <script type="module">
+import {meals,bitePose,crunchSamples} from 'meal';
 import {patch,strokes,scoop,finish as digFinish,closeToSoil,makeSoil} from 'dig';
 import {foodScent,scentMap,trailStart} from 'scent';
 import {makeLook,lookInput} from 'look';
@@ -1056,8 +1061,8 @@ book.onclick=e=>{
  }else if(b.dataset.eat){
   const id=b.dataset.eat,known=pack.eaten.includes(id);
   if(!eat(pack,id))return;
-  persist();chime(known?460:860,.26);
-  showPack(menu[id]+(known?'  ·  Still delicious.':'  ·  New tasting!'));
+  persist();
+  startMeal(id,menu[id]+(known?'  ·  Still delicious.':'  ·  New tasting!'));
  }
 };
 let yardView,x,y,z,yaw,facing,dist,height,pitch,pose,camBlend,binBlend=0;
@@ -1092,7 +1097,15 @@ document.querySelector('#pie').onclick=pizzaBins;
 function hide(){bag.hidden=nav.hidden=timePanel.hidden=!nav.hidden;acts.hidden=nav.hidden||!portrait}
 document.querySelector('#hide').onclick=hide;
 const actions={KeyB:'blink',KeyF:'sniff',KeyC:'scratch'};
+let sampleIndex=0;
+function previewMeal(){
+ if(!dinner&&!book.open&&!digging&&!heist&&!jump&&!climb)startMeal(samples[sampleIndex++%samples.length]);
+}
+document.querySelector('#taste').onclick=previewMeal;
+document.querySelector('#skip').onclick=()=>{if(dinner)finishMeal()};
 onkeydown=e=>{
+ if(dinner){if(['Escape','Space'].includes(e.code)){e.preventDefault();finishMeal()}return}
+ if(!book.open&&e.code==='KeyM'&&!e.repeat){previewMeal();return}
  if(digging)return;
  if(!book.open&&e.code==="KeyG"&&!e.repeat){view(14);return}
  if(book.open){
@@ -1834,10 +1847,118 @@ function updateScent(){
  }
 }
 
+// A dinner cutaway uses the portrait corner at the current time of night.
+// Sample the bind pose without advancing the live mixer or moving the player.
+let dinner=null,tasting=0;
+const dinnerCam=new T.PerspectiveCamera(39,1,.035,220);
+dinnerCam.up.set(0,0,1);
+const dishes=new Map(),tray=new T.Group();
+scene.add(tray);tray.visible=false;
+const crumbGeo=new T.DodecahedronGeometry(.014),crumbMat=new T.MeshBasicMaterial({color:0xffcf71});
+const crumbs=Array.from({length:9},()=>{const c=new T.Mesh(crumbGeo,crumbMat);tray.add(c);return c});
+const bind=saved.map(([b])=>[b,b.position.clone(),b.quaternion.clone()]);
+const samples=['chicken','burger','corn','cookie','pizza','hotdog','apple','donut','pretzel'];
+function startMeal(id,caption=''){
+ if(book.open)book.close();
+ keys.clear();latched=looking=false;
+ if(!dishes.has(id)){
+  const prop=new T.Group(),food=trinket(T,id);
+  if(id==='chicken'){
+   // Keep the handle planted in the paw as the meat disappears.
+   const meat=new T.Group();
+   for(const piece of food.children.slice(3)){
+    piece.position.z-=.24;meat.add(piece);
+   }
+   meat.position.z=.24;food.add(meat);prop.userData.meat=meat;
+  }
+  food.position.z=-.14;prop.add(food);dishes.set(id,prop);
+ }
+ const food=dishes.get(id);
+ tray.add(food);tray.visible=true;
+ dinner={id,food,caption,t:0,variant:tasting++,pos:panda.position.clone(),rot:panda.quaternion.clone(),shadow:feet.visible};
+ document.body.classList.add('eating');
+ document.querySelector('#course').textContent=(caption?'':'Preview　·　')+menu[id];
+ if(window.AudioContext){audio??=new AudioContext();audio.resume().catch(()=>{})}
+}
+function finishMeal(){
+ const {food,caption,pos,rot,shadow}=dinner;
+ tray.remove(food);tray.visible=false;
+ panda.position.copy(pos);panda.quaternion.copy(rot);feet.visible=shadow;
+ dinner=null;document.body.classList.remove('eating');
+ if(caption)showPack(caption);
+}
+function dine(dt){
+ const d=dinner,{id,food,variant}=d,prev=d.t,t=d.t+=dt;
+ const p=bitePose(id,t,variant),{side,hold,reach,swallow,crunch}=p;
+ for(const [b,v,q] of saved){v.copy(b.position);q.copy(b.quaternion)}
+ for(const [b,v,q] of bind){b.position.copy(v);b.quaternion.copy(q)}
+ panda.position.set(-.51,3.09,0);panda.rotation.set(0,0,-pi+.32*side);
+ tray.position.copy(panda.position);tray.quaternion.copy(panda.quaternion);feet.visible=false;
+ const bone=id==='chicken',after=t-meals[id].beats.at(-1);
+ const bounce=.034*crunch+.038*swallow-.02*reach;
+ for(const b of [bones.neck,bones.torso,...face])b.position.z+=bounce/size;
+ const nod=-.18*hold-.135*reach+.09*crunch+.32*swallow;
+ rotate(face,bones.head.position.clone(),nod,.09*side*(hold-reach*.7)-.14*side*swallow,-.12*p.slide);
+ bones.jawOpen.rotateX(-p.open);
+ for(const k of ['L','R']){
+  bones['lid'+k].rotateX(-1.32*p.blink);bones['lidLow'+k].rotateX(.33*p.blink);
+  bones['brow'+k].position.z+=(p.open*.024+.014*swallow)/size;
+  bones['mouthCorner'+k].position.z+=.018*swallow/size;
+ }
+ rotate(tail,bones.tail.position.clone(),-.22*swallow,0,.28*Math.sin(t*7)+.44*swallow);
+ const carry=p.single?.19:.075;
+ const centre=new V(side*carry*(1-reach)+p.slide,.395+.033*hold,.73+.11*hold);
+ centre.z+=reach*(bone?.065:p.big?.13:.16)+.015*crunch;
+ if(bone){centre.z+=.045*swallow;centre.x+=side*.077*reach}
+ centre.y+=reach*(p.big?.04:-.032);
+ food.position.copy(centre);food.scale.setScalar(p.scale);
+ food.rotation.set(id==='pizza'?-.62:-.18,id==='pizza'?pi:p.roll?pi/2:p.single?-.62*side:.08*Math.sin(9*t),pi);
+ if(bone){
+  food.scale.setScalar(.65*smooth(.065,.26,t)*(1-smooth(.24,.5,after)));
+  food.userData.meat.scale.setScalar(p.scale/.61);
+ }
+ for(const leg of legs){
+  if(!leg.front)continue;
+  const s=leg.side,hand=centre.clone();
+  if(p.single&&side===s){
+   if(bone)hand.add(new V(0,0,-.086).applyQuaternion(food.quaternion));
+   else{hand.x+=side*.066;hand.z-=.067}
+  }else if(p.single){
+   hand.set(-side*.208,.32,.69+.048*Math.sin(t*9));
+  }else{
+   hand.x+=s*(p.roll?.158:Math.max(.09,p.scale*.31));hand.z-=p.roll?.008:.059;
+  }
+  hand.y-=bone?.009:.035;
+  hand.lerp(new V(s*.31,.21,.71),1-hold);
+  leg.upper.position.y+=.067*hold/size;
+  gripLimb(leg,hand.divideScalar(size),Math.min(1,hold*1.6+.31*swallow));
+ }
+ const beats=meals[id].beats;
+ const last=beats.findLast(v=>v<=t),age=t-last;
+ if(last>prev&&audio){
+  const samples=crunchSamples(id,beats.indexOf(last),audio.sampleRate);
+  const sound=audio.createBufferSource();sound.buffer=audio.createBuffer(1,samples.length,audio.sampleRate);
+  sound.buffer.copyToChannel(samples,0);sound.connect(audio.destination);sound.start();
+ }
+ crumbs.forEach((c,i)=>{
+  c.visible=age>=0&&age<.36;
+  if(!c.visible)return;
+  c.position.set(.03*side+age*Math.sin(7.7*i)*.89,.395+age*(.31+.4*Math.sin(i*3)),1.02+age*(.3+.7*Math.cos(9*i))-4.9*age*age);
+  c.scale.setScalar((1-age/.36)*(1+.26*(i%3)));
+ });
+ dinnerCam.aspect=innerWidth/innerHeight;dinnerCam.updateProjectionMatrix();
+ dinnerCam.position.set(-.51,3.09-Math.max(1.91,1.51/dinnerCam.aspect),1.05);
+ dinnerCam.lookAt(-.51,3.09,.931);
+ renderer.render(scene,dinnerCam);
+ for(const [b,v,q] of saved){b.position.copy(v);b.quaternion.copy(q)}
+ if(p.done)finishMeal();
+}
+
 view(pack.searched.includes(0)?10:13);
 let last=performance.now(),seconds=0;
 function frame(now){
  const delta=Math.max(0,(now-last)/1000),dt=Math.min(.07,delta);last=now;
+ if(dinner){dine(dt);requestAnimationFrame(frame);return}
  if(book.open){requestAnimationFrame(frame);return}
  seconds+=dt;
  if(running)setTime(minute+delta*speed);
