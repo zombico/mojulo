@@ -290,3 +290,24 @@ it('supports a short outer panel halfway down a longer slip without moving the s
   expect(.24 + result.d[0]).toBeCloseTo(.23, 3);
   expect(Math.hypot(result.d[0], result.d[1], result.d[2] - .5)).toBeCloseTo(.5, 8);
 });
+
+it('cuts and animates the petal shell from outer.cloth while keeping the waist and slip', () => {
+  const dress = cloth => {
+    const { mesh, recipe, hero, manifest } = heroOf({ cast: 'female', head: 'anime', animeStyle: 'modern-anime', animeFlow: true,
+      outfit: { type: 'outfit', style: 'casual', language: {
+        dress: true, tuck: true, top: { neckline: 'strapless', sleeve: 'none' },
+        bottom: { kind: 'skirt', leg: 'midi', cut: 'aline' },
+        outer: { neckline: 'strapless', hem: 'knee', drapeCut: 'petal', cloth },
+      } } });
+    const H = heroClothRig(mesh, recipe, hero, manifest.plan);
+    const shell = recipe.parts.outerSkirt_skirt.stations;
+    return { waist: shell[0], hem: shell[shell.length / 2 - 1], slip: recipe.parts.skirt_skirt.stations,
+      params: H.strings.find(s => s.part === 'outerSkirt_skirt').params };
+  };
+  const silk = dress('silk'), canvas = dress('canvas');
+  expect(canvas.waist).toEqual(silk.waist);
+  expect(canvas.slip).toEqual(silk.slip);
+  expect(canvas.hem.points.back[1]).toBeLessThan(silk.hem.points.back[1]);
+  expect(canvas.params.stiffness).toBeGreaterThan(silk.params.stiffness);
+  expect(canvas.params.sail).toBeLessThan(silk.params.sail);
+}, 180000);

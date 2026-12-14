@@ -1,3 +1,38 @@
+// Outfit cloth words share the motion law's nearest material. Fold depth
+// and flare are fractions of the back drop. Bias curves the folds on the grain.
+const fabrics = {
+  silk:   { folds: 13, depth: .037, flare: .006, bias: 1.8, edge: .013, motion: { material: 'silk', sail: 1.8, share: .53 } },
+  cotton: { folds: 9, depth: .045, flare: .012, bias: .65, edge: .008, motion: { material: 'linen', share: .53 } },
+  canvas: { folds: 5, depth: .021, flare: .084, bias: 0, edge: 0, motion: { material: 'linen', rigidity: .81, share: .35 } },
+  wool:   { folds: 6, depth: .062, flare: 0, bias: .35, edge: .004, motion: { material: 'wool', share: .46 } },
+};
+export const petalFabric = cloth => Object.hasOwn(fabrics, cloth) ? fabrics[cloth] : null;
+
+// Release below the fitted hip. Displace lining and face together, outward
+// from the slip clearance envelope, before the piping is cut into the hem.
+function foldPetals({ stations, slots }, fabric) {
+  const end = stations.length / 2 - 1, waist = stations[0].points.back[2];
+  const drop = waist - stations[end].points.back[2];
+  if (drop <= 0) return;
+  for (let j = 1; j <= end; j++) {
+    slots.forEach((slot, k) => {
+      const p = stations[j].points[slot], q = stations.at(-1 - j).points[slot];
+      const r = Math.hypot(p[0], p[1]), u = (waist - p[2]) / drop;
+      if (!r || u <= .16) return;
+      const t = (u - .16) / .84, a = 2 * Math.PI * k / slots.length;
+      const phase = a * fabric.folds + .48 * Math.sin(3 * a) + fabric.bias * t * Math.sin(2 * a);
+      const wave = .5 + .5 * Math.cos(phase);
+      const lift = drop * t * (fabric.flare + fabric.depth * wave);
+      const dx = lift * p[0] / r, dy = lift * p[1] / r, dz = drop * fabric.edge * t * t * wave;
+      for (const v of [p, q]) {
+        v[0] = round(v[0] + dx);
+        v[1] = round(v[1] + dy);
+        v[2] = round(v[2] + dz);
+      }
+    });
+  }
+}
+
 // Resample the fitted skirts in polar coordinates. Each meridian follows the
 // original leg envelope down to its own hem and returns up the inside.
 const mix = (a, b, t) => a + (b - a) * t;
@@ -46,7 +81,7 @@ function cutSkirt(part, petal) {
 
 // The overlapping waist rings inherit the widest point of the hip. Grade
 // their ease from the fitted torso, preserving the front dart. Fade the correction before the full skirt flare.
-export function gradePetalWaist(parts, trim) {
+export function gradePetalWaist(parts, trim, cloth) {
   const { top_torso: slip, outer_torso: bodice, skirt_skirt: skirt, outerSkirt_skirt: petals } = parts;
   if (!bodice || !slip || !petals || !skirt || !parts.pelvis?.stations) return;
   const width = s => Math.max(...Object.values(s.points).map(p => Math.abs(p[0])));
@@ -82,6 +117,8 @@ export function gradePetalWaist(parts, trim) {
     }
   }
   clearPleats(skirt, petals, depth);
+  const fabric = petalFabric(cloth);
+  if (fabric) foldPetals(petals, fabric);
   // A diamond clasp straddles the junction of the two turned edges.
   const hem = petals.stations[(petals.stations.length / 2) - 1].points.front;
   const y = hem[1], z = hem[2];

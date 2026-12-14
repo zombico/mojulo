@@ -86,7 +86,16 @@ const breeze = { ...flow, motion: { ...flow.motion, walkStop: { seconds: 0.95 } 
 } };
 writeFileSync(join(out, 'Iris-Breeze.json'), JSON.stringify(breeze, null, 2) + '\n');
 const studies = { Breeze: breeze, Flow: flow, Dusk: dusk, Waves: waves, Silk: silk, Iris: iris, Evening: evening };
+// Append Breeze-silk, Breeze-cotton, Breeze-canvas or Breeze-wool to
+// compare the same dress and clips with only language.outer.cloth changed.
 const study = process.argv[3];
+for (const cloth of ['silk', 'cotton', 'canvas', 'wool']) {
+  if (study !== 'Breeze-' + cloth) continue;
+  const variant = structuredClone(breeze);
+  variant.outfit.language.outer.cloth = cloth;
+  studies[study] = variant;
+  writeFileSync(join(out, 'Iris-' + study + '.json'), JSON.stringify(variant, null, 2) + '\n');
+}
 for (const [name, input] of Object.hasOwn(studies, study) ? [[study, studies[study]]] : [
   ['Petal', petal],
   ...(process.argv.includes('--petal') ? [] : [

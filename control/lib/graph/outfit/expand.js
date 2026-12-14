@@ -216,7 +216,7 @@ export function expandOutfit(build, { have, scale: k = 1, drawn = null, shirtSur
     if (overdress) {
       Object.assign(outs[0], {
         ...(outer.petalTrim ? { petalTrim: outer.petalTrim } : {}),
-        ...(outer.drapeCut === 'petal' ? { drapeCut: 'petal' } : {}),
+        ...(outer.drapeCut === 'petal' ? { drapeCut: 'petal', ...(outer.cloth ? { petalCloth: outer.cloth } : {}) } : {}),
         u: [0, overdressEdge], ease: r6(0.009 * k), lie: 1, bridgeChest: true,
         rings: { u: [overdressEdge - EDGE.hem] },
       });

@@ -432,7 +432,7 @@ export function expandPlan(plan, { body = null, kit = null } = {}) {
     if (adorn) adorn = adorn.filter((A) => !K.taken.has(A.id));
   }
   // The kit adds the hidden waist facing and belt. Fit the full stack before baking adornments.
-  if (petalDress) gradePetalWaist(recipe.parts, petalDress.petalTrim);
+  if (petalDress) gradePetalWaist(recipe.parts, petalDress.petalTrim, petalDress.petalCloth);
   if (plan.body || adorn?.length) {
     const errs = [...(plan.body ? validateBody(plan.body, recipe.parts) : []), ...(adorn ? validateKit(adorn, recipe.parts) : [])];
     if (errs.length) fail(errs.join('; '));
