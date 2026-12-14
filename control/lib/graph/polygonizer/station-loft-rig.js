@@ -518,7 +518,11 @@ export function rigNodesAt(R, pose = {}) {
       // forward pole onto a nearly horizontal folded leg can flip it inward.
       if (pose.kneeTrack && target) {
         const [,dy,dz] = sub(hock, nodes[L.hip]);
-        if (Math.hypot(dy, dz) > 1e-8) pole = [0, -dz, dy];
+        if (Math.hypot(dy, dz) > 1e-8) {
+          // A braking leg eases from the running plane to the standing pole.
+          const track = [0, -dz, dy], w = pose.kneeTrack;
+          pole = w > 0 && w < 1 ? add(mul(unit(pole), 1 - w), mul(unit(track), w)) : track;
+        }
       }
       let sol = solveTwoBone(nodes[L.hip], hock, femur, tibia, pole);
       if (!sol.ok) {

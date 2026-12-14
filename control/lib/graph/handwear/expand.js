@@ -20,7 +20,7 @@ import { standOff, mittenShell, bindAmong } from './parts.js';
 import { HAND_POSES } from '../polygonizer/station-loft-rig.js';
 import { GLOVE_REGIONS, FINGER_KINDS, kindsOf, cutPiece, shellOf, extentOf } from './cutter.js';
 import { slotOf } from '../plating/shell.js';
-import { bindNearest, block, mean, unitv, scalePart, scaleParts, scalePoints } from '../footwear/parts.js';
+import { strapBand, bindNearest, block, mean, unitv, scalePart, scaleParts, scalePoints } from '../footwear/parts.js';
 import { toeSpike, ribbon, helixOn, flareTop, furRing } from '../footwear/fantasy.js';
 import { HANDWEAR, HANDWEAR_TONES, SKINS } from './styles.js';
 import { readTones } from '../footwear/expand.js';
@@ -36,7 +36,7 @@ export const ADORN_PRIMS = Object.freeze({
   buttons: { keys: ['count', 'size', 'group'], group: 'Button', what: "a row of buttons at the wrist's opening: on the palm's side of the wrist, or up the inner forearm along a long cuff (an opera glove's)" },
   ribs: { keys: ['count', 'from', 'to', 'around', 'width', 'lift', 'group'], group: 'Overlay', what: "bands laid across a mitten's shell (a mitten gauntlet's lames, a beast's scales, a stone fist's cracks): `count` of them between `from` and `to` of its length from the wrist, over its back `around` (a share round, 0.65), each `width` (m) along it" },
   perf: { keys: ['region', 'rows', 'cols', 'size', 'group'], group: 'Perf', what: "perforation: a grid of small holes over a region (a driving glove's, a golfer's), `rows` along it and `cols` across, on each digit of a digits region" },
-  cuff: { keys: ['width', 'lift', 'group'], group: 'Cuff', what: "a turned band at the glove's top" },
+  cuff: { keys: ['fine', 'width', 'lift', 'group'], group: 'Cuff', what: "a turned band at the glove's top" },
   strap: { keys: ['at', 'width', 'lift', 'buckle', 'group'], group: 'Strap', what: 'a band round the wrist (`at` 0) or up the forearm (a share of it); `buckle` true a buckle on its back, false a snap' },
   flare: { keys: ['height', 'spread', 'group'], group: 'Cuff', what: "a gauntlet cuff: a funnel from the wrist up the forearm, opening out (a cavalier's, a falconer's, a welder's)" },
   knuckles: { keys: ['lift', 'group'], group: 'Guard', what: "a hard knuckle guard: a domed bar over the knuckles, a plate over each finger's first joint (a rider's, a fighter's)" },
@@ -117,6 +117,7 @@ export function validateHandwear(spec, label = 'handwear') {
     const num = (k, lo, hi, what) => { if (a[k] !== undefined && !(typeof a[k] === 'number' && a[k] >= lo && a[k] <= hi)) errs.push(`${at}.${k}: ${what}, ${lo} … ${hi}`); };
     num('lift', 0, 0.02, 'metres'); num('thick', 0.0005, 0.01, 'metres'); num('width', 0.002, 0.08, 'metres'); num('height', 0.01, 0.25, 'metres'); num('spread', 1, 3, 'times the top');
     num('size', 0.002, 0.03, 'metres'); num('length', 0.005, 0.15, 'metres'); num('curl', 0, 180, 'degrees'); num('turns', 0.5, 12, 'turns'); num('w', 0.002, 0.04, 'metres');
+    if (a.fine !== undefined && typeof a.fine !== 'boolean') errs.push(`${at}.fine: expected a boolean`);
     num('lines', 1, 5, 'lines'); num('droop', 0, 2, 'times its length');
     for (const [k, hi] of [['count', 8], ['rows', 8], ['cols', 6]]) if (a[k] !== undefined && !(Number.isInteger(a[k]) && a[k] >= 1 && a[k] <= hi)) errs.push(`${at}.${k}: a whole number, 1 … ${hi}`);
     if (a.seed !== undefined && !Number.isInteger(a.seed)) errs.push(`${at}.seed: a whole number`);
@@ -260,7 +261,9 @@ function wearSized(A, spec = 'gloves', { id = 'gloves', group = 'Gloves' } = {})
         if (!where?.P) continue;
         const F = shellOf(where.P), len = (F.length || 0.05) / Math.max(0.05, extentOf(where.P, where.kind, A)[1] - extentOf(where.P, where.kind, A)[0]), w = (a.width ?? (a.prim === 'cuff' ? 0.02 : 0.016)) / len;
         const t0 = a.prim === 'cuff' ? where.t : Math.max(0, where.t - w / 2), base = name(Cap(a.prim));
-        const band = cutPiece(where.P, S, where.kind, A, { t: [t0, t0 + w], s: [-1, 1] }, { lift: lift ?? 0.0025, thick: 0.004 });
+        const band = a.fine
+          ? strapBand(where.P, A.u(where.kind, t0), { fine: true, width: a.width ?? 0.02, lift: lift ?? 0.0025 })
+          : cutPiece(where.P, S, where.kind, A, { t: [t0, t0 + w], s: [-1, 1] }, { lift: lift ?? 0.0025, thick: 0.004 });
         lay(base, where.seg, where.P, band, grp);
         if (a.prim === 'strap' && band && a.buckle !== undefined) {
           // (its snap or buckle on its back: the back of the hand at the wrist, the back of the forearm up it)

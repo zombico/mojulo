@@ -75,7 +75,11 @@ a crescent facing the key whose edges follow the position, so they run smooth ac
 — N·L above `threshold` (0.5) inside the band ([0, 0.4]) only; `gloss` — N·L above a high `threshold` (0.86) anywhere
 on the group, no band: the moulded-plastic hot spot on each rounded form facing the key (a hero robot's armour); `parts: 'fringe'` keeps it to the fringe; its colour the
 palette's `<group>Highlight`, else derived: a quarter of the way from the base's L* to white, chroma × 1.15 — always
-lighter, and none on a base above about L* 84, whose lit side keeps one tone; `false` none), `strands: { <group>: {
+lighter, and none on a base above about L* 84, whose lit side keeps one tone. Modern anime satin hair
+uses a separate ramp that keeps a light glint on ivory, warms copper highlights and cools dark ones.
+Its automatic band narrows on compact cuts using hair height relative to face height in the rest pose.
+Set `palette.HairHighlight` and `toon.light.shade.Hair` to keep an authored pair, or set the
+Hair highlight rule to `false` to omit the band), `strands: { <group>: {
 count?, width?, reach?, below?, tone? } | true | false }` (LINES INSIDE the group's mass in its OWN tone darkened, never
 the ink's black: `count` (22) lines about the head's vertical axis, each `width` (0.003 m), rising from the group's
 lowest edge to a top staggered across `reach` ([0.15, 0.5] of the head's height below the crown), none below `below`
@@ -227,6 +231,89 @@ GLB's baked ink (`bake: true`) cannot stencil: it leaves out only the outline of
   and its advice. A `/plan` patch is honoured and kept until the next `/hero` edit, which regenerates and SAYS it replaced
   those hand edits (the archived revision keeps them). The live dials (`bulk`, `stance`, `lean`, a worn head's `jawOpen`)
   are post-expansion moves under `/dials`; a tune is authored proportion. The `create-hero` catalyst is the loop.
+<!-- section: hero-anime | Anime character quick start | create, revise and compare an original character across face, body and performance -->
+Use pack_character with create_character. Pick a head style, physique, hair silhouette and stand together.
+Each example is a complete call body. Body names select proportions only.
+
+A reserved investigator has long limbs, a quiet eye line and short hair that leaves the eyes visible.
+```json
+{"as":"hero","title":"North","spec":{"cast":"male","head":"anime","animeStyle":"modern-anime","animeBody":"satoru","gesture":"reserved","sculpt":{"eyeStyle":"natural"},"hair":"textured-crop","outfit":{"type":"outfit","style":"casual","language":{"head":false}},"motion":{"walk":true,"jog":true,"sprint":true}}}
+```
+An athletic courier has an open stance and a tied silhouette that reads from behind.
+```json
+{"as":"hero","title":"Relay","spec":{"cast":"female","head":"anime","animeStyle":"modern-anime","animeBody":"maki","gesture":"proud","sculpt":{"eyeStyle":"ink"},"hair":["long","high-ponytail","ribbon"],"outfit":{"type":"outfit","style":"casual","language":{"head":false}}}}
+```
+Read hero.design and keep the ref. Edits report stats.hero.design in the full response.
+For a compact read without editing, send update_character {"ref":"<ref>","readout":"design"}. For a softer reading try update_character with
+`{"ref":"<ref>","spec":{"gesture":"relaxed","sculpt":{"eyeStyle":"shojo"}}}`.
+Compare with `{"ref":"<ref>","review":{"mode":"idle","values":["relaxed","proud","reserved"]}}`.
+Use get_solid_vocab with id layered and section hero-anime-style, hero-anime-body, hero-anime-face,
+hero-anime-hair, hero-accessories, hero-henshin or hero-performance. A list reads several together.
+
+<!-- /section -->
+<!-- section: hero-anime-face | Anime features | eye drawing, nose, mouth and expression controls -->
+Choose the face with look (hero-looks), then use spec.sculpt for drawing choices.
+Try {"eyeStyle":"natural","mouthShape":"firm"} for a restrained lead. Use ink for graphic contrast or
+shojo for a decorative eye. Change expression separately to preserve the drawing. Compare with review mode expression.
+
+<!-- /section -->
+<!-- section: hero-anime-hair | Anime hair | families, cuts, fasteners and arrangements -->
+Set spec.hair to a family or cut, or combine one cut with an arrangement and fastener.
+Try "crew-cut" for a close silhouette, ["bell-cut","clasp"] for a continuous fringe or
+["long","half-up","bandana-under"] for a tied fall. Keep a spiked silhouette distinct from a soft cut.
+Replace the full hair list when switching family. See hero-anime-head for individual controls.
+
+<!-- /section -->
+<!-- section: hero-accessories | Accessories and outfits | eyewear, hair ties and wardrobe -->
+Use spec.headgear for one frame such as "roundGlasses". Set it to null to remove it.
+A wrap in spec.hair works above the fringe with bandana and behind it with bandana-under.
+Set outfit to {"type":"outfit","style":"casual","language":{"head":false}} to leave the head visible.
+See hero-outfit for garment tuning and hero-headgear for other headwear.
+
+<!-- /section -->
+<!-- section: hero-henshin | On-model changes | marks, eye effects, colour and minor changes to the head -->
+Give the character a base and named changes in spec. Each state resolves from the base.
+```json
+{"faceMarks":["freckles"],"henshin":{"dawn":{"eyeEffect":"slit","hair":"swept-back","palette":{"Hair":"#ffaa55","Iris":"#337755"},"faceMarks":["cheek-stripes"],"sculpt":{"eyeStyle":"ink"}}}}
+```
+Compare with review mode henshin. Set spec.henshinState to "dawn" to wear it and "base" to return.
+Use formWarps inside the named change for relative head changes.
+
+<!-- /section -->
+<!-- section: hero-performance | Posture and rehearsal | gestures, idle, gaits and read-only World comparisons -->
+Relaxed, proud and reserved give newly stamped adult fitted anime heroes two breaths over eight seconds.
+An authored idle takes precedence. Check hero.design.performance for the actual idle and available gaits.
+Enable travel with spec.motion {"walk":true,"jog":true,"sprint":true}. See hero-motion and hero-stand.
+New adult anime characters on default tracks reach forward on the walk and recover the heel higher
+on a sprint than a jog. Use gesture relaxed, proud or reserved for bearing and timing. Keep stepWidth
+unset to use the cast's track. Customise swingLift on the walk or swingTuck on the jog and sprint.
+On a walk, jog or sprint, armLag delays the arm swing by 0 to 0.125 of a stride. New adult anime
+tracks use 0.08, 0.058 and 0.046 respectively. On a jog or sprint, elbowSwing varies the bend by up
+to 45 degrees either side of elbowBend. Set elbowSwing to 0 for a fixed bend. On a walk, elbowSwing
+is added to elbowBase. For example, `"motion":{"jog":{"armLag":0.05,"elbowSwing":8}}`.
+Request the matching gait with walkStop, jogStop or sprintStop to carry that stride into the stop.
+Set spec.animeFlow to true for secondary motion on an anime hero. The clip bake moves the back and side locks,
+pleated skirt, outer skirt and detached sleeves where present. For clearance around a wide hem try
+`"motion":{"walk":{"armOut":8}}` (0 to 45 degrees per shoulder). The fringe keeps its pose.
+For a planted turn use a facing angle in degrees (±45) on clip keys. Both knees soften with the turn
+when the key leaves crouch, stance and stagger unspecified. For example,
+`"clips":{"turn":{"seconds":2,"keys":[{"facing":-15},{"facing":20},{"facing":20},{"facing":-15}]}}`.
+With animeFlow enabled, add a gust to a clip to lift the loose pieces even during a held pose.
+`"clips":{"wind":{"seconds":3,"keys":[{}],"gust":[3.8,-2.8,0.55]}}` uses model-space air velocity
+in metres per second (Z up, vector length at most 8). It rises, fades and leaves time to settle.
+The wind is baked into that clip. For braking, use `"motion":{"walk":{"armOut":8},"walkStop":{"seconds":0.95}}`
+to carry the walk's cloth motion and arm clearance into the stop.
+Run `mojulo pack_character update_character --json '{"ref":"<ref>","review":{"mode":"gait"}}'`.
+MCP uses the same arguments. Send only ref and review. Open review.file locally or review.url on the server.
+Each panel is an independent World viewer. Drag to orbit and use the clip selector to change playback.
+Review modes and optional review.values (one to three distinct words) follow.
+- turntable spins the saved character. Omit values.
+- expression accepts pose words, hair accepts cuts, wardrobe accepts outfit styles. These preview temporary replacements.
+- gait plays available walk, jog and sprint. idle plays the saved idle or compares relaxed, proud and reserved.
+- henshin adds the base before up to two named states. ensemble adds the saved character before one or two other anime refs.
+Review never archives a revision. Apply the choice separately with update_character and spec.
+
+<!-- /section -->
 <!-- section: hero-face | The face | the landmark head by default, the face moves and dials, the head's landmarks in the readout -->
   THE FACE. A hero wears the fitted LANDMARK HEAD by default (`head: 'landmark'`; `'none'` is a blank head trunk; a
   baked include is worn as given). `face` is the face proportion lab's contract on the fitted head, ratios about the fit
@@ -528,6 +615,7 @@ GLB's baked ink (`bake: true`) cannot stencil: it leaves out only the outline of
   A minted adult anime hero wears `shonen-high` unless it names another; `null` is the form's bare head (a child, a
   chibi and the studio's face wear none). The cast sits under the child's face, the look, the hero's own words and
   genki, which compose on it, and is the base `/hero/face/<control>` moves off; its body tune follows the head.
+  `modern-anime` combines curved cheeks, tapered lashes and painted eyes. Start here for modern leads.
   `shonen-high` (high-school-sized, action-themed): a long, narrow face, flat cheeks, a narrow V chin; small eyes under a
   hard lid angled to its tail; thin, low brows; a lean body under a smaller head. `z-fighter` (grown-hero-sized,
   martial-arts-themed): a broad, square-jawed head, wide low eyes under heavy lids, thick brows angled to the bridge, on
@@ -740,6 +828,7 @@ GLB's baked ink (`bake: true`) cannot stencil: it leaves out only the outline of
   an x-like hero (`X-like: inspired by …`), and it is patched or taken off (`null`) like any word.
 <!-- /section -->
 <!-- section: hero-stand | The stand | gesture: the pose the figure holds -->
+  Choose `proud` for a wide stance with the chin raised or `reserved` for a narrower stance with the chin lowered.
   THE STAND. `gesture` is the pose the figure holds, in the rig's own pose words: `relaxed` (weight on the left leg,
   hips and chest counter-turned, the shoulder line dropping to the support side, the head tilted toward the high
   shoulder, chin a little down; the far arm hanging, the near arm curved, its forearm carried forward), `hand-on-hip`

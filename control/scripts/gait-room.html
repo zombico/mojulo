@@ -16,6 +16,7 @@ button:hover,#play,select#gait{background:#16564f;color:white}
 #play{min-width:88px}
 main{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 section{min-width:0;background:linear-gradient(#fffef9 0%,#f6f7f2 74%,#e0e7df 74%,#eff1eb);border:1px solid #cdd4cc;border-radius:12px;position:relative;overflow:hidden}
+.portrait section:before{display:none}
 section:before{content:'';position:absolute;width:57%;height:4%;left:21.5%;bottom:var(--ground,11%);background:radial-gradient(ellipse,#374b4c43,transparent 70%)}
 h2{margin:16px 0 0;text-align:center;font-size:21px}
 canvas{position:relative;display:block;width:100%;height:clamp(340px,56vh,640px);cursor:grab;touch-action:none}
@@ -31,6 +32,7 @@ p{margin:4px 0;color:#466164;font-size:14px}
 <select id="clock" aria-label="Timing"><option>Matched phase</option><option>Natural timing</option></select>
 <select id="rate" aria-label="Playback rate"><option value="1">1× speed</option><option value=".5">½ speed</option><option value=".25">¼ speed</option></select>
 <button data-view="0">Front</button><button data-view="90">Side</button><button data-view="180">Rear</button><button data-view="180" data-chase="1">Chase</button>
+<button id="zoom">Portrait</button>
 <select id="paint" aria-label="Material"><option>Outfit</option><option>Clay</option><option>Silhouette</option></select>
 </nav>
 <main></main>
@@ -39,7 +41,7 @@ p{margin:4px 0;color:#466164;font-size:14px}
 <button id="next" aria-label="Next frame">+</button><small id="count"></small></footer>
 <p id="note">Loading the rig…</p>
 <script>
-const {models, gestures, frames, animeStyle, style} = /*DATA*/;
+const {models, gestures, motions, frames, animeStyle, style} = /*DATA*/;
 const $ = id => document.getElementById(id);
 const title = s => s[0].toUpperCase()+s.slice(1);
 $('style').textContent=animeStyle+' / '+style;
@@ -49,7 +51,13 @@ async function unpack(data,Type){
   const bytes=Uint8Array.from(atob(data), c=>c.charCodeAt(0));
   return new Type(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
 }
-let angle=62, pitch=0, time=0, playing=true, current=null, serial=0, last=0;
+const idle=motions[0]==='idle';
+if(idle){
+  document.title=document.querySelector('h1').textContent='Idle rehearsal';
+  $('gait').replaceChildren(new Option('Idle'));
+  $('gait').hidden=$('clock').hidden=true;
+}
+let angle=idle?15:62, pitch=0, time=0, playing=true, current=null, serial=0, last=0;
 const gait=()=>$('gait').value.toLowerCase();
 function panel(word){
   const box=document.createElement('section');
@@ -108,7 +116,7 @@ function panel(word){
       if(i===0)gl.vertexAttribIPointer(i,1,gl.UNSIGNED_INT,0,0);
       else gl.vertexAttribPointer(i,3,gl.UNSIGNED_BYTE,true,0,0);
     }
-    box.querySelector('output').textContent=c.speed.toFixed(2)+' m/s · '+c.seconds.toFixed(2)+' s';
+    box.querySelector('output').textContent=idle?c.seconds+' s · '+(c.seconds===8?'two breaths':'one breath'):c.speed.toFixed(2)+' m/s · '+c.seconds.toFixed(2)+' s';
   }
   function draw(m,t){
     const w=Math.round(canvas.clientWidth*Math.min(2,devicePixelRatio)),h=Math.round(canvas.clientHeight*Math.min(2,devicePixelRatio));
@@ -117,9 +125,9 @@ function panel(word){
     for(let j=0;j<n;j++)xyz[j]=(clip.points[a+j]*(1-k)+clip.points[b+j]*k)*.0001;
     gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,256,rows,gl.RGB,gl.FLOAT,xyz);
     const span=Math.min(pitch?1.70:1.87, (gait()==='walk'?2.7:2.02)*w/h);
-    const scale=span/(m.top-m.floor);
+    const scale=(portrait?Math.min(4.3,5.4*w/h):span)/(m.top-m.floor);
     box.style.setProperty('--ground', (box.clientHeight-canvas.clientHeight + canvas.clientHeight*(.5-span/4)-canvas.offsetTop-box.clientHeight*.02)+'px');
-    for(const [key,val] of Object.entries({a:angle*Math.PI/180,pitch,scale,aspect:h/w,center:(m.top+m.floor)/2}))gl.uniform1f(uniforms[key],val);
+    for(const [key,val] of Object.entries({a:angle*Math.PI/180,pitch,scale,aspect:h/w,center:portrait?m.top-.93/scale:(m.top+m.floor)/2}))gl.uniform1f(uniforms[key],val);
     gl.uniform1i(uniforms.paint,$('paint').selectedIndex);
     gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.drawArrays(gl.TRIANGLES,0,length);
   }
@@ -128,6 +136,13 @@ function panel(word){
   canvas.onpointermove=e=>{if(canvas.hasPointerCapture(e.pointerId)){angle+=(e.clientX-x)*.55;x=e.clientX;render()}};
   return {bind,draw};
 }
+let portrait=false;
+$('zoom').onclick=()=>{
+  portrait=!portrait;
+  $('zoom').textContent=portrait?'Full body':'Portrait';
+  document.body.classList.toggle('portrait',portrait);
+  render();
+};
 const panels=gestures.map(panel);
 async function load(){
   const ticket=++serial, m=models[+$('cast').value], key=gait();
@@ -160,7 +175,7 @@ function render(){
   const frame=Math.floor((time/base%1)*frames+1e-6)%frames;
   $('phase').value=frame;$('count').textContent=(frame+1)+' / '+frames;
   $('play').textContent=playing?'Pause':'Play';
-  $('note').textContent=(sync?'Matched to the relaxed cycle.':'Each figure plays at its own cadence.')+' Labels show native speed and cycle time. Drag a figure to rotate all three. Scrubbing aligns their phases.';
+  $('note').textContent=idle?'Drag to orbit. Pause and scrub to compare weight shifts and head turns.':(sync?'Matched to the relaxed cycle.':'Each figure plays at its own cadence.')+' Labels show native speed and cycle time. Drag a figure to rotate all three. Scrubbing aligns their phases.';
 }
 function scrub(i){
   if(!current)return;

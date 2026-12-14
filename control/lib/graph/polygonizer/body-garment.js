@@ -87,7 +87,7 @@ const YOKE_RAMP = 0.5;
 
 /** a hull piece's part name (body-garment's own: `<id>_skirt`, `_panel`, `_cape`, `_hood`) */
 const HULL_FIT = /_(skirt|panel|cape|hood)$/;
-const GARMENT_FIELDS = ['seatProfile', 'thighFlex', 'seatSeam', 'seatArc', 'trouserFold', 'joinSeat', 'bridgeChest', 'hangFrom', 'id', 'part', 'u', 'run', 'ease', 'flare', 'over', 'group', 'fit', 'toe', 'heel', 'rings', 'from', 'to', 'drape', 'thick', 'rigidity', 'material', 'proportional', 'dense', 'around', 'girth', 'head', 'open', 'waistband', 'collar', 'swell', 'lie', 'worn', 'point', 'depth', 'budget', 'shoulder', 'armhole', 'cinch', 'capeArm', 'hoodRound', 'hemCut', 'waistEase', 'insideGroup', 'arms', 'torn', 'hang'];
+const GARMENT_FIELDS = ['petalCloth', 'petalTrim', 'drapeCut', 'seatProfile', 'thighFlex', 'seatSeam', 'seatArc', 'trouserFold', 'joinSeat', 'bridgeChest', 'hangFrom', 'id', 'part', 'u', 'run', 'ease', 'flare', 'over', 'group', 'fit', 'toe', 'heel', 'rings', 'from', 'to', 'drape', 'thick', 'rigidity', 'material', 'proportional', 'dense', 'around', 'girth', 'head', 'open', 'waistband', 'collar', 'swell', 'lie', 'worn', 'point', 'depth', 'budget', 'shoulder', 'armhole', 'cinch', 'capeArm', 'hoodRound', 'hemCut', 'waistEase', 'insideGroup', 'arms', 'torn', 'hang'];
 /** a trunk piece's SHOULDER words (`shoulder`): its cloth over a sleeve's head, or ending at an armhole on the shoulder */
 export const SHOULDER_WORDS = Object.freeze(['sleeved', 'sleeveless']);
 /** the tiered body's shoulder forms (tiered-form.js tieredSockets: the ball, its cone to the neck's root, its web) */
@@ -141,7 +141,7 @@ export function validateGarments(G) {
     if (P.waistband !== undefined && !Number.isFinite(P.waistband)) errs.push(`${at}.waistband: the station parameter its waistband starts at (the band sits on what it is worn over, no ease)`);
     for (const [k, W] of Object.entries(HOOD_WORDS)) if (P[k] !== undefined && !(P.fit === 'hood' && W.includes(P[k]))) errs.push(`${at}.${k}: a hood's (fit 'hood'), ${W.map((w) => `'${w}'`).join(' | ')}`);
     if (P.seatSeam !== undefined && typeof P.seatSeam !== 'boolean') errs.push(`${at}.seatSeam: a boolean`);
-    if (P.seatProfile !== undefined && typeof P.seatProfile !== 'boolean') errs.push(`${at}.seatProfile: a boolean`);
+    if (P.seatProfile !== undefined && typeof P.seatProfile !== 'boolean' && P.seatProfile !== 'straight') errs.push(`${at}.seatProfile: a boolean or straight`);
     if (P.thighFlex !== undefined && typeof P.thighFlex !== 'boolean') errs.push(`${at}.thighFlex: a boolean`);
     if (P.seatArc !== undefined && typeof P.seatArc !== 'boolean') errs.push(`${at}.seatArc: a boolean`);
     if (P.trouserFold !== undefined && typeof P.trouserFold !== 'boolean') errs.push(`${at}.trouserFold: a boolean`);
@@ -1558,6 +1558,19 @@ function sewSeat(parts, seatProfile) {
       for (const [slot, gain] of [['innerSeat', .8], ['back', 1], ['outerSeat', u === 3 ? 2 : 1.35], ['backSide', .95]]) {
         const v = points[slot + side];
         v[1] = r6(v[1] - w * fill * gain);
+      }
+    }
+    // Ease the wider straight-leg yoke into the waist. The lip is shared
+    // with the thigh, so leave it and its skin weights exactly in place.
+    if (seatProfile === 'straight') {
+      const waist = seat.stations.find(s => s.u === 4);
+      if (waist) for (const { u, points } of seat.stations) {
+        if (u <= lip.u || u >= waist.u) continue;
+        const t = (u - lip.u) / (waist.u - lip.u);
+        for (const slot of ['side', 'backSide', 'outerSeat']) {
+          const k = slot + side, a = lip.points[k][0], b = waist.points[k][0];
+          points[k][0] = r6(a + (b - a) * t * t * (2 - t));
+        }
       }
     }
     const key = 'b2' + inner;

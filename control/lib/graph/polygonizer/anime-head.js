@@ -479,7 +479,7 @@ export const ANIME_HAIR_MOVES = Object.freeze({
  * shape, its hard limits (a value past them refuses) and, for the numbers, the comfortable range the advice reads. */
 /** the largest lock edit (construction units, either way) the door takes: the sweep fields' own bound */
 export const LOCK_EDIT_MAX = 3;
-export const ANIME_HAIR_FORM_WORDS = Object.freeze(['lift', 'section', 'ridge', 'flute', 'fineLocks', 'arrangement', 'fastener', 'crownAccents', 'sweepBack', 'hairline', 'sweepSides', 'fringeGroups', 'backNotch', 'fringeNotch', 'flip', 'spikes', 'sideTail', 'shapes', 'sideburns', 'moustache', 'veil', 'spine']);
+export const ANIME_HAIR_FORM_WORDS = Object.freeze(['lift', 'section', 'ripple', 'ridge', 'flute', 'fineLocks', 'arrangement', 'fastener', 'crownAccents', 'sweepBack', 'hairline', 'sweepSides', 'fringeGroups', 'backNotch', 'fringeNotch', 'flip', 'spikes', 'sideTail', 'shapes', 'sideburns', 'moustache', 'veil', 'spine']);
 const LIFT_KEYS = Object.freeze(['crown', 'temple', 'fringe', 'nape']);
 const SWEEP_BACK_KEYS = Object.freeze(['amount', 'keep', 'rise', 'riseFall', 'controlX', 'controlZ', 'spread', 'tipY', 'tipZ', 'stagger', 'rootY', 'rootZ']);
 const SWEEP_SIDES_KEYS = Object.freeze(['amount', 'from', 'controlY', 'tipX', 'tipY', 'tipZ']);
@@ -523,6 +523,7 @@ function hairFormErrors(entry, at) {
     else if (k === 'arrangement') { if (typeof v !== 'string' || !Object.hasOwn(ARRANGEMENTS, v)) errs.push(`${at}.arrangement: ${Object.keys(ARRANGEMENTS).join(', ')} or false`); }
     else if (k === 'fastener') { if (!['ribbon', 'clasp', 'hairband', 'bandana', 'bandana-under'].includes(v)) errs.push(`${at}.fastener: ribbon, clasp, hairband, bandana, bandana-under or false`); }
     else if (k === 'fineLocks') { if (v !== true && v !== 'sparse') errs.push(`${at}.fineLocks: true, false or sparse`); }
+    else if (k === 'ripple') num(k, v, 0, 1);
     else if (k === 'ridge') num(k, v, 0, 2);
     else if (k === 'flute') num(k, v, 0, 1);
     else if (k === 'veil') num(k, v, 0, 1);
@@ -630,6 +631,7 @@ export function animeHairForm(H) {
   if (on('arrangement')) out.arrangement = H.arrangement;
   if (on('fastener')) out.fastener = H.fastener;
   if (on('fineLocks')) out.fineLocks = H.fineLocks;
+  if (H.ripple) out.ripple = H.ripple;
   if (on('ridge')) out.ridge = H.ridge;
   if (on('flute')) out.flute = H.flute;
   if (on('crownAccents') && H.crownAccents !== 'grow') out.crown = H.crownAccents;
@@ -1083,7 +1085,7 @@ function animeEar(studio, register, pivot, pitch, refined) {
   const ids = Object.keys(e.points), at = Object.fromEntries(ids.map((id, i) => [id, i]));
   return { points: ids.map((id) => back(e.points[id])), faces: e.faces.map((f) => f.map((id) => at[id])), groups: e.groups };
 }
-export function animeHead({ preset = 'female', face = {}, hair, hat, eyewear, faceMarks, eyeEffect, formWarps, hairLift, expression = 'neutral', register = 'round', scale = 1, skin, hairColor, palette = {}, hairFit = true, sculpt, only = null, body = null, paint = false, nose = null, drawing = null, grade = null } = {}) {
+export function animeHead({ preset = 'female', fringeVersion, rearHairVersion, face = {}, hair, hat, eyewear, faceMarks, eyeEffect, formWarps, hairLift, expression = 'neutral', register = 'round', scale = 1, skin, hairColor, palette = {}, hairFit = true, sculpt, only = null, body = null, paint = false, nose = null, drawing = null, grade = null } = {}) {
   if (!ANIME_PRESETS.includes(preset)) throw new Error(`anime head: unknown design base '${preset}' (have ${ANIME_PRESETS.join(', ')})`);
   if (!(Number.isFinite(scale) && scale > 0)) throw new Error('anime head: scale must be positive');
   const bald = hair === 'none';
@@ -1105,7 +1107,7 @@ export function animeHead({ preset = 'female', face = {}, hair, hat, eyewear, fa
   const HAIR_FORM = bald ? null : animeHairForm(H);
   // (the PLAY grade, figure-grades.js: the coarse sampling, the game lenses and the play hair, whatever the register)
   const PLAY = grade === 'play', COARSE = register === 'lowpoly' || PLAY;
-  const model = buildAnime(recipe, { hat, faceMarks: marks, coarse: COARSE, weld: true, fitHair: hairFit, forms: !(H.strands > 0), ...(SCULPT ? { sculpt: recipe.sculpt, ...(COARSE ? { budget: 'game' } : {}) } : {}), ...(PLAY ? { grade: 'play' } : {}), ...(HAIR_FORM ? { hairForm: HAIR_FORM } : {}), ...(body && HAIR_FORM ? { body: { registration: REG, rings: body } } : {}), sideburnPatch: true, ...(paint ? { paint: typeof paint === 'object' ? paint : {} } : {}), ...(nose ? { nose } : {}), ...(drawing ? { drawing } : {}) });
+  const model = buildAnime(recipe, { fringeVersion, rearHairVersion, hat, faceMarks: marks, coarse: COARSE, weld: true, fitHair: hairFit, forms: !(H.strands > 0), ...(SCULPT ? { sculpt: recipe.sculpt, ...(COARSE ? { budget: 'game' } : {}) } : {}), ...(PLAY ? { grade: 'play' } : {}), ...(HAIR_FORM ? { hairForm: HAIR_FORM } : {}), ...(body && HAIR_FORM ? { body: { registration: REG, rings: body } } : {}), sideburnPatch: true, ...(paint ? { paint: typeof paint === 'object' ? paint : {} } : {}), ...(nose ? { nose } : {}), ...(drawing ? { drawing } : {}) });
 
   // registration: the studio's pitched head → hero metres, by the fitted heads' numbers for this pole
   const skinFlat = model.parts.skin, faceEnd = model.ears.start;
@@ -1255,6 +1257,7 @@ export function animeHead({ preset = 'female', face = {}, hair, hat, eyewear, fa
       offsets: Object.fromEntries(m.points.map((p, i) => [`v${i}`, surfaceLocalOffset(frame, p).map(r6)])),
       faces: Object.fromEntries(m.faces.map((f, i) => [`f${i}`, f.map((v) => `v${v}`)])), ...(groups ? { groups } : {}), ...(SCULPT ? layerFlag(name) : {}), ...(name === 'face' && painted ? { paint: painted } : {}),
       ...(name === 'face' && recipe.sculpt?.softContour ? { softContour: true } : {}),
+      ...(HAIR_FORM?.ripple && group === 'Hair' ? { hairRipple: HAIR_FORM.ripple } : {}),
       ...(m.hairCrest ? { hairCrest: m.hairCrest } : {}),
       ...(HAIR_FORM?.hairline?.blend && H.style !== 'hime' && !HAIR_FORM.sweepBack && name.startsWith('hairFormFringe') ? { hairBlend: HAIR_FORM.hairline.blend } : {}),
       ...(m.coat ? { coat: { spec: m.coat.spec, uv: Object.fromEntries(m.coat.uv.map((q, i) => [`v${i}`, [r6(q[0]), r6(q[1])]])), length: r6(m.coat.length), radius: r6(m.coat.radius), span: r6(m.coat.span) } } : {}) };

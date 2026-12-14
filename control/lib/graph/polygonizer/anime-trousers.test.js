@@ -184,3 +184,30 @@ it('rounds the trouser profile without moving the body or the shared hip seam', 
     expect(exposedLowerBody(poseLayered(mesh, after, pose).mesh, -1)).toBe(0);
   }
 }, 120000);
+
+for (const cast of ['female', 'male']) {
+  it('joins straight suit trousers without widening the lower leg, ' + cast, () => {
+    const cut = laws => expandLayeredManifest({ kind: 'layered', hero: heroRecord({
+      cast, head: 'anime', animeStyle: 'modern-anime', hair: 'none',
+      outfit: { type: 'outfit', style: 'suit', laws },
+    }) }).recipe;
+    const old = cut(11), recipe = cut(12);
+    expect(recipe.parts.pelvis).toEqual(old.parts.pelvis);
+    const seat = recipe.parts.bottomSeat_pelvis;
+    const at = u => seat.stations.find(s => s.u === u).points;
+    expect(at(2.5).innerSeatR).toBeDefined();
+    for (const side of ['R', 'L']) {
+      const leg = recipe.parts['bottomLeg_thigh' + side];
+      const root = leg.stations[0].points;
+      expect(root.back).toEqual(at(2.5)['back' + side]);
+      expect(root['b1' + side]).toEqual(at(2.5)['outerSeat' + side]);
+      expect(recipe.parts['bottomShin_shank' + side]).toEqual(old.parts['bottomShin_shank' + side]);
+    }
+    expect(at(2.5).sideR[0] - at(3).sideR[0]).toBeLessThan(at(3).sideR[0] - at(3.5).sideR[0]);
+    const mesh = compileLayered(recipe);
+    expect(Object.entries(auditLayered(mesh)).filter(([,a]) => !a.pass).map(([k]) => k)).toEqual([]);
+    for (const pose of [{}, { stagger: .74, crouch: .23 }, { stance: 1.55, crouch: .65, hinge: 16 }]) {
+      expect(exposedLowerBody(poseLayered(mesh, recipe, pose).mesh, -1)).toBe(0);
+    }
+  }, 120000);
+}

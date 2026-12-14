@@ -1,18 +1,19 @@
-// node scripts/gait-room.mjs Gaits.html [modern-anime] [casual] [maki/satoru]
+// node scripts/gait-room.mjs Gaits.html [modern-anime] [casual] [maki/satoru] [--idle]
 // One mesh per cast, real rig clips at their export sampling rate.
 import { registerMojuloLoader } from './register-loader.mjs';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 await registerMojuloLoader();
-const { heroRecord, expandLayeredManifest } = await import('@/lib/mcp/tools/layered.js');
+const { heroRecord, heroPlanOf, expandLayeredManifest } = await import('@/lib/mcp/tools/layered.js');
 const { compileLayered } = await import('@/lib/graph/polygonizer/station-loft.js');
-const { validateRig, bindLayered } = await import('@/lib/graph/polygonizer/station-loft-rig.js');
-const { poseLayered, gestureClearance } = await import('@/lib/graph/polygonizer/hero-gesture.js');
+const { validateRig, layeredClip, bindLayered } = await import('@/lib/graph/polygonizer/station-loft-rig.js');
+const { poseLayered, heroClipSeconds, gestureClearance } = await import('@/lib/graph/polygonizer/hero-gesture.js');
 const { locomotionClips, motionPlan } = await import('@/lib/graph/polygonizer/hero-motion.js');
 const { stampHero, withDefaultForm } = await import('@/lib/graph/polygonizer/motion-stamp.js');
-const [file = 'Gaits.html', animeStyle = 'modern-anime', style = 'casual', pair = 'maki/satoru'] = process.argv.slice(2);
+const idle = process.argv.includes('--idle');
+const [file = idle ? 'Idle.html' : 'Gaits.html', animeStyle = 'modern-anime', style = 'casual', pair = 'maki/satoru'] = process.argv.slice(2).filter(a => a !== '--idle');
 const [female, male = female] = pair.split('/');
-const frames = 24, gestures = ['relaxed', 'proud', 'reserved'], motions = ['walk', 'jog', 'sprint'];
+const frames = idle ? 64 : 24, gestures = ['relaxed', 'proud', 'reserved'], motions = idle ? ['idle'] : ['walk', 'jog', 'sprint'];
 const pack = a => gzipSync(Buffer.from(a.buffer), { level: 4 }).toString('base64');
 // Delta from the previous frame, separating each axis and byte so gzip
 // can reuse the small changes. Keep the original 0.1 mm coordinates.
@@ -41,9 +42,15 @@ function capture(cast, animeBody) {
   const n = mesh.vertices.length, clips = {};
   console.error(cast, n, mesh.faces.length);
   for (const gesture of gestures) {
-    const plan = motionPlan(make(gesture).motion);
-    for (const name of motions) if (recipe.locomotion[name].girths) plan[name].girths = recipe.locomotion[name].girths;
-    const baked = locomotionClips(plan, R, { keys: frames });
+    let baked;
+    if (idle) {
+      const hero = heroRecord(make(gesture)), { clips } = heroPlanOf(hero);
+      baked = { clips: { idle: layeredClip(clips.idle, R) }, seconds: heroClipSeconds(hero, clips), speeds: { idle: 0 } };
+    } else {
+      const plan = motionPlan(make(gesture).motion);
+      for (const name of motions) if (recipe.locomotion[name].girths) plan[name].girths = recipe.locomotion[name].girths;
+      baked = locomotionClips(plan, R, { keys: frames });
+    }
     clips[gesture] = {};
     for (const name of motions) {
       const points = new Int16Array(frames * 3 * n);

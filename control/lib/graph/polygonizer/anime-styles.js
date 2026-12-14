@@ -269,7 +269,7 @@ export function resolveAnimeStyle(word) {
   // The same adult styles that fit a physique share the body and cloth
   // finish. Proportions and drawing stay with the style. A stored style
   // without the contour stamp continues to use its original construction.
-  return { word, ...(bodyFit ? { bodyFit, cuts, bodyContour: 4 } : {}), male: pole(S.male), female: pole(S.female), ...(noses ? { noses, ...(brows ? { brows, gaze: true } : {}), mouths: { heroine: 'petal', lead: 'confident', rival: 'knowing', stoic: 'firm' } } : {}) };
+  return { word, ...(word === 'modern-anime' ? { fringeVersion: 2, rearHairVersion: 2 } : {}), ...(bodyFit ? { bodyFit, cuts, bodyContour: 4, idleVersion: 1 } : {}), male: pole(S.male), female: pole(S.female), ...(noses ? { noses, ...(brows ? { brows, gaze: true } : {}), mouths: { heroine: 'petal', lead: 'confident', rival: 'knowing', stoic: 'firm' } } : {}) };
 }
 /** a hero's style layer for its design base (`pole`): { face, sculpt, tune, bands, word } from its stamp, or null */
 export const animeStyleOf = (hero, pole) => (hero?.animeStyle && hero.animeStyleResolved?.[pole] ? { word: hero.animeStyleResolved.word, ...hero.animeStyleResolved[pole] } : null);

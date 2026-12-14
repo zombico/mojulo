@@ -828,3 +828,19 @@ describe('a part lit as one volume', () => {
     expect(layeredShadingNormals(mesh, { parts: { cranium: {}, hair: { volume: { heart: 'nose' } } } }, { proxy: false })).toEqual(own);
   });
 });
+
+describe('character bounce', () => {
+  it('grades existing corners without moving a cut or tinting marks and glow', () => {
+    const mesh = sphere({ groupOf: (_, i) => i < 3 ? 'Ink' : i > 12 ? 'Glow' : 'Skin' });
+    const render = bounce => characterLitPieces(mesh, {
+      light: resolveToonLight({ bounce, soft: 0.16, unlit: ['Ink'] }), glows: ['Glow'],
+      palette: { Skin: '#ca945c', Glow: '#fff100', Ink: '#201920' },
+    });
+    const plain = render(0), filled = render(0.85);
+    expect(filled.map(p => p.refs)).toEqual(plain.map(p => p.refs));
+    expect(filled.some((p, i) => p.soft && !plain[i].soft)).toBe(true);
+    for (const p of filled) if (mesh.groups[p.fi] !== 'Skin') expect(p.soft).toBeUndefined();
+    expect(resolveToonLight({ bounce: 0 })).toEqual(resolveToonLight(true));
+    for (const bounce of [-1, 1.1, 'high', NaN]) expect(resolveToonLight({ bounce })).toBeNull();
+  });
+});

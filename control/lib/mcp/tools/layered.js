@@ -90,7 +90,7 @@ import { fitEvidence } from '@/lib/graph/polygonizer/humanoid-head-fit';
 import { henshinErrors, henshinAppearance, prepareHenshin } from '@/lib/graph/polygonizer/anime-henshin';
 import { faceMarkErrors, resolveFaceMarks } from '@/lib/graph/polygonizer/anime-marks';
 import { ANIME_FACE, ANIME_HAIR, ANIME_FACE_KEYS, ANIME_HAIR_KEYS, ANIME_POSES, ANIME_PRESETS, resolveAnimeFace, validateAnimeFace, animeFaceWarnings, resolveAnimeHair, validateAnimeHair, animeHairWarnings, resolveAnimeExpression, validateAnimeExpression, animeExpressionWarnings, animeCoverageWarnings, animeFaceZoneWarnings, ANIME_HAIR_BASE, ANIME_HAIR_FORM_WORDS } from '@/lib/graph/polygonizer/anime-head';
-import { ANIME_HAIR_STYLES } from '@/lib/graph/polygonizer/anime-head';
+import { ANIME_HAIR_STYLES, ANIME_HAIR_MOVES } from '@/lib/graph/polygonizer/anime-head';
 import { validateGenki, genkiStand } from '@/lib/graph/polygonizer/anime-genki';
 import { ANIME_STYLE_NAMES, validateAnimeStyle, resolveAnimeStyle, animeStyleOf } from '@/lib/graph/polygonizer/anime-styles';
 import { muscleShirt, validateMuscleShirt } from '@/lib/graph/musculature';
@@ -147,7 +147,7 @@ import { ARMORY_VERSION } from '@/lib/graph/equipment/armory';
 import { validateAttach, attachRecord, attachMounts, attachReadout } from '@/lib/graph/polygonizer/hero-attach';
 import { isSwing, SWING_HAND, heroSwing } from '@/lib/graph/polygonizer/hero-swing';
 import { expandEquipment } from '@/lib/graph/equipment/expand';
-import { GESTURE_CLIP, GESTURE_WORDS, GESTURE_KEYS, STRUCTURED_SWING_BASE, heroGesture, validateGesture, resolveGesture, withGestureClip, gestureWord, standPose, poseLayered, gestureClearance, validateHeroClips, withHeroClips, heroClipSeconds, CLIP_KEYS } from '@/lib/graph/polygonizer/hero-gesture';
+import { GESTURE_CLIP, GESTURE_WORDS, GESTURE_KEYS, STRUCTURED_SWING_BASE, heroGesture, validateGesture, resolveGesture, withAnimeIdle, withGestureClip, gestureWord, standPose, poseLayered, gestureClearance, validateHeroClips, withHeroClips, heroClipSeconds, CLIP_KEYS } from '@/lib/graph/polygonizer/hero-gesture';
 import { validateHeroMotion, motionPlan, locomotionClips } from '../../graph/polygonizer/hero-motion.js';
 import { legGirths } from '../../graph/polygonizer/hero-stride.js';
 import { targetError, readTarget, RESOLUTIONS, FRAMINGS, DEFAULT_TARGET } from '../../graph/era/target.js';
@@ -163,7 +163,7 @@ import { lookReadout } from '../../graph/era/looks.js';
 import { noseDialErrors, paintedNose } from '../../graph/polygonizer/anime-nose.js';
 import { tieredChest, tieredJoints, tieredSockets, tieredFace, tieredPole, tieredGarments, tieredKit, TIERED_FACE } from '../../graph/polygonizer/tiered-form.js';
 import { drawnPlan } from '../../graph/polygonizer/creature-drawn.js';
-import { compileOutfit, OUTFIT_KIND_NAMES, uOfStation, pieceChannels } from '../../graph/polygonizer/outfit-plan.js';
+import { compileOutfit, detachedSleeveErrors, waistFallErrors, OUTFIT_KIND_NAMES, uOfStation, pieceChannels } from '../../graph/polygonizer/outfit-plan.js';
 import { tierKit } from '../../graph/polygonizer/adorn-tier.js';
 import { styleMeasures, styleCritic, chestMeasures, chestCritic } from '../../graph/polygonizer/hero-style-critic.js';
 import { stampHero, withDefaultWalk, withDefaultForm } from '../../graph/polygonizer/motion-stamp.js';
@@ -650,8 +650,13 @@ export function planMaterialsErrors(m) {
  * and its plan's `materials` standing where a hero's armour card does. Absent: the recipe as it was. */
 function withDressMaterials(recipe, hero, plan = null, geocube = null) {
   const G = hero ? hero.geocube : geocube;
-  if (!G) return recipe;
-  const M = readGeocube(G).materials;
+  // An outfit can carry its finish into a neutral fitting studio. Scene
+  // overrides still win, including an explicit opt-out.
+  const own = isOutfitBuild(hero?.outfit) ? hero.outfit.materials : undefined;
+  if (!G && !own) return recipe;
+  const scene = G ? readGeocube(G).materials : undefined;
+  const M = scene === false || !own ? scene : scene === undefined ? own :
+    { ...(own === true ? {} : own), ...(scene === true ? {} : scene) };
   if (M === undefined || M === false) return recipe;
   // a creature's groups are painted by its parts' tints (no palette): those are its tones
   const tones = hero ? recipe.palette || {} : recipeTones(recipe);
@@ -987,7 +992,7 @@ function wearHands(R, hero, W) {
 /** the AUTHORED body's wearables: the handwear words on its hands (lib/graph/handwear, the authored adapter) */
 function authoredWear(R, hero) {
   const words = Array.isArray(hero?.outfit) ? hero.outfit : typeof hero?.outfit === 'string' ? [hero.outfit] : [];
-  const handWords = words.filter((w) => HANDWEAR[w]);
+  const handWords = [...words.filter((w) => HANDWEAR[w]), ...libraryHands(hero?.outfit)];
   if (handWords.length && R.rig?.hands) for (const w of handWords) wearHands(R, hero, handwearAuthored(R, validateRig(R.rig), w, { id: w }));
   // the FOOTWEAR library's cards on the bare foot the plan kept for them (lib/graph/footwear, the authored adapter)
   for (const w of libraryFeet(hero?.outfit)) { const W = footwearAuthored(R, validateRig(R.rig), w, { id: w }); if (W) wearFeet(R, hero, W, w); }
@@ -1201,7 +1206,7 @@ export const STREAMLINED_DEPRECATED = "the streamlined core (core: 'streamlined'
  * 34: carry the neck into the clavicles and upper trapezius. */
 export const REALISTIC_LAWS_VERSION = 77;
 const MAX_REALISTIC_PHYSIQUE_LAWS = 79; // 78 and 79 remain opt-in while testing the hip joint.
-export const HERO_FIELDS = ['cast', 'register', 'tune', 'body', 'girth', 'headScale', 'scale', 'palette', 'head', 'face', 'hair', 'expression', 'headPreset', 'look', 'proportions', 'detail', 'adorn', 'paint', 'outfit', 'gesture', 'sculpt', 'clips', 'blink', 'gear', 'core', 'statue', 'genki', 'motion', 'target', 'geocube', 'form', 'physique', 'skin', 'painterly', 'faceMarks', 'henshin', 'henshinState', 'stylism', 'laws', 'headLaws', 'kit', 'headgear', 'name', 'emblem', 'undead', 'beast', 'perform', 'emote', 'acting', 'animeStyle', 'animeBody', 'muscleShirt', 'attach', 'reference', 'xenoHeaddress', 'xenoSpecies', 'stocking'];
+export const HERO_FIELDS = ['cast', 'register', 'tune', 'body', 'girth', 'headScale', 'scale', 'palette', 'head', 'face', 'hair', 'expression', 'headPreset', 'look', 'proportions', 'detail', 'adorn', 'paint', 'outfit', 'gesture', 'sculpt', 'clips', 'blink', 'gear', 'core', 'statue', 'genki', 'motion', 'target', 'geocube', 'form', 'physique', 'skin', 'painterly', 'animeFlow', 'faceMarks', 'henshin', 'henshinState', 'stylism', 'laws', 'headLaws', 'kit', 'headgear', 'name', 'emblem', 'undead', 'beast', 'perform', 'emote', 'acting', 'animeStyle', 'animeBody', 'muscleShirt', 'attach', 'reference', 'xenoHeaddress', 'xenoSpecies', 'stocking'];
 /** what the hero door takes beside a hero's own words: the mint's (the layered kind's top-level keys) and `vibe` */
 /** A named hero's name is its own on this machine: refused when another hero (any ref but `ref`) holds it, as names are
  * compared (case and spacing aside), naming the hero that holds it. */
@@ -1336,6 +1341,8 @@ export function validateHeroSpec(spec, { staleScale = false } = {}) {
   }
   errs.push(...validateTune(spec.tune));
   errs.push(...validateGenki(spec));
+  if (spec.animeFlow !== undefined && (typeof spec.animeFlow !== 'boolean' || (spec.animeFlow && (spec.head !== 'anime' || spec.form === 'realistic' || (spec.laws ?? HERO_LAWS_VERSION) < 23))))
+    errs.push('animeFlow: a boolean for an anime hero with cloth laws 23 or later');
   errs.push(...validateHeroMotion(spec.motion));
   if (spec.body !== undefined) {
     if (!spec.body || typeof spec.body !== 'object' || Array.isArray(spec.body)) errs.push(`body: an object of radii in metres (have ${Object.keys(BODY_DEFAULTS).join(', ')}); for PERCENTAGES of the cast use tune`);
@@ -1382,7 +1389,11 @@ export function validateHeroSpec(spec, { staleScale = false } = {}) {
   const hg = headgearErrors(spec.headgear, spec);
   errs.push(...hg);
   if (!hg.length && spec.headgear !== undefined && spec.headgear !== null) errs.push(...validateHeroSpec(wearHeadgear(spec), { staleScale }).map((e) => `headgear '${spec.headgear}': ${e}`));
-  if (isOutfitBuild(spec.outfit)) for (const [i, P] of outfitPieces(spec.outfit).entries()) if (P && typeof P.kind === 'string' && !OUTFIT_KIND_NAMES.includes(P.kind)) errs.push(`outfit.pieces[${i}].kind: '${P.kind}' is not a piece (${OUTFIT_KIND_NAMES.join(', ')})`);
+  if (isOutfitBuild(spec.outfit)) for (const [i, P] of outfitPieces(spec.outfit).entries()) {
+    if (P && typeof P.kind === 'string' && !OUTFIT_KIND_NAMES.includes(P.kind)) errs.push(`outfit.pieces[${i}].kind: '${P.kind}' is not a piece (${OUTFIT_KIND_NAMES.join(', ')})`);
+    errs.push(...waistFallErrors(P, 'outfit.pieces[' + i + ']'));
+    if (P?.kind === 'detachedSleeve') errs.push(...detachedSleeveErrors(P, 'outfit.pieces[' + i + ']'));
+  }
   // the hand's words (wrist, fingers) on a hero whose hand has them: the structured core
   const hands = (spec.core ?? DEFAULT_CORE) === 'structured';
   errs.push(...validateGesture(spec.gesture, 'gesture', { hands }));
@@ -1392,7 +1403,7 @@ export function validateHeroSpec(spec, { staleScale = false } = {}) {
   // `seconds` only on the anime head
   const landmark = spec.head === undefined || spec.head === 'landmark', relational = spec.head === 'relational' || (spec.form === 'realistic' && spec.head === undefined);
   // (and the channels its worn pieces add: the wings' beat, outfit-plan.js pieceChannels)
-  errs.push(...validateHeroClips(spec.clips, { jaw: jawedHead(spec), face: spec.head === 'anime', western: landmark || relational, expression: landmark, hands, channels: isOutfitBuild(spec.outfit) ? pieceChannels(outfitPieces(spec.outfit)) : [] }));
+  errs.push(...validateHeroClips(spec.clips, { animeFlow: spec.animeFlow, jaw: jawedHead(spec), face: spec.head === 'anime', western: landmark || relational, expression: landmark, hands, channels: isOutfitBuild(spec.outfit) ? pieceChannels(outfitPieces(spec.outfit)) : [] }));
   if (spec.blink !== undefined && spec.blink !== null) {
     if (spec.head !== 'anime' && !landmark) errs.push(`blink: the ambient blink is the anime or the landmark head's (head: 'anime' | 'landmark')`);
     else if (typeof spec.blink !== 'boolean') errs.push('blink: false turns the hero\'s ambient blink off (true is the default and not stored)');
@@ -1700,6 +1711,7 @@ export function heroRecord(spec, { staleScale = false } = {}) {
     const marks = resolveFaceMarks(spec.faceMarks);
     if (marks.length) { hero.faceMarks = marks; hero.painterly = true; }
     // the painterly look (face-paint.js, the soft ramp): stored only when on
+    if (spec.animeFlow) hero.animeFlow = true;
     if (spec.painterly === true) hero.painterly = true;
     else if (spec.painterly && typeof spec.painterly === 'object') hero.painterly = { ...(spec.painterly.nose ? { nose: { ...spec.painterly.nose } } : {}) };
   }
@@ -1794,7 +1806,10 @@ export function heroPlanOf(hero) {
   if (swing && (hero.core ?? DEFAULT_CORE) === 'structured') swing = { ...swing, keys: swing.keys.map((k) => ({ ...STRUCTURED_SWING_BASE, ...k, crouch: Math.max(k.crouch ?? 0, STRUCTURED_SWING_BASE.crouch) })) };
   if (swing) { const p = withGestureClip(own, swing.keys[0]); return withLocomotion(hero, gripHands(p.rig ? { ...p, clips: { [GESTURE_CLIP]: p.clips[GESTURE_CLIP], [swing.word]: swing.keys, ...Object.fromEntries(Object.entries(p.clips).filter(([k]) => k !== GESTURE_CLIP)) } } : p, hero)); }
   // genki moves the resolved stand (the stance, the chest, the chin); a swing's keys are its own and stay as they are
-  return withLocomotion(hero, gripHands(withGestureClip(own, genkiStand(resolveGesture(heroGesture(hero), gestureCast(hero.cast), { core: hero.core ?? DEFAULT_CORE }), hero)), hero));
+  const stand = genkiStand(resolveGesture(heroGesture(hero), gestureCast(hero.cast), { core: hero.core ?? DEFAULT_CORE }), hero);
+  const animated = hero.head === 'anime' && hero.animeStyleResolved?.idleVersion === 1 && animeFrameOf(hero) && !childCoding(hero)
+    ? withAnimeIdle(own, hero, stand) : own;
+  return withLocomotion(hero, gripHands(withGestureClip(animated, stand), hero));
 }
 /** The DESIGNED pieces an outfit build carries (`outfit.pieces`, an Egocube's designed dress: mantle, pauldron, sash,
  * bracers …), worn over the cut on the hero's own landmarks (outfit-plan.js compileOutfit, as a creature wears them), in
@@ -1971,7 +1986,7 @@ function heroFormPlanOf(hero) {
   }
   if (hero.head === 'anime') {
     const eff = animeEffective(hero);   // the look's stamp, the own layer on top, the hair base under them
-    return humanoidPlan({ preset: cast, ...common, tune: eff.tune, ...(eff.chest ? { chest: eff.chest } : {}), head: 'anime', bodyContour: hero.animeStyleResolved?.bodyContour, hat: hero.animeHat, eyewear: hero.animeEyewear, faceMarks: hero.faceMarks, eyeEffect: hero.eyeEffect, formWarps: hero.formWarps, hairLift: hero.hairLift, face: eff.face, hair: eff.hair, expression: eff.expression, sculpt: eff.sculpt, palette: { ...ANIME_HERO_PALETTE[heroHairPole(hero)], ...(hero.palette ?? {}) }, ...(hero.painterly ? { facePaint: { dense: facePaintDense(heroTarget(hero)), ...paintedNose(eff.sculpt, hero.painterly?.nose) } } : {}), ...(hero.headPreset || heroHairPole(hero) !== headPoleOf(hero) ? { headPreset: headPoleOf(hero) } : {}), ...(hero.proportions ? { proportions: hero.proportions } : {}), ...dress });
+    return humanoidPlan({ preset: cast, ...common, tune: eff.tune, ...(eff.chest ? { chest: eff.chest } : {}), head: 'anime', bodyContour: hero.animeStyleResolved?.bodyContour, hat: hero.animeHat, eyewear: hero.animeEyewear, faceMarks: hero.faceMarks, eyeEffect: hero.eyeEffect, formWarps: hero.formWarps, hairLift: hero.hairLift, face: eff.face, hair: eff.hair, fringeVersion: eff.fringeVersion, rearHairVersion: eff.rearHairVersion, expression: eff.expression, sculpt: eff.sculpt, palette: { ...ANIME_HERO_PALETTE[heroHairPole(hero)], ...(hero.palette ?? {}) }, ...(hero.painterly ? { facePaint: { dense: facePaintDense(heroTarget(hero)), ...paintedNose(eff.sculpt, hero.painterly?.nose) } } : {}), ...(hero.headPreset || heroHairPole(hero) !== headPoleOf(hero) ? { headPreset: headPoleOf(hero) } : {}), ...(hero.proportions ? { proportions: hero.proportions } : {}), ...dress });
   }
   // the blank trunk and a baked include take `proportions` too (the anime casts), as the two worn heads do
   const plan = heroPlan({ cast, ...common, scale: hero.scale, palette: hero.palette || dress.adorn || isOutfitBuild(dress.outfit) ? { ...HERO_PALETTE, ...kitPalette(dress.adorn), ...outfitTones(dress.outfit), ...(hero.palette || {}) } : HERO_PALETTE, head: hero.head === 'none' ? null : hero.head, ...(hero.proportions ? { proportions: hero.proportions } : {}), ...((hero.detail === 'swimsuit' && !childCoding(hero)) || hero.beast ? { bare: true } : {}) });
@@ -2174,6 +2189,39 @@ function clipsReadout(hero, recipe) {
   return { plays: Object.keys(recipe?.clips || {}), authored: names.filter((n) => hero.clips[n] !== false), ...(removed.length ? { removed } : {}), ...(Object.keys(seconds).length ? { seconds } : {}), ...(face.length ? { face } : {}) };
 }
 
+// The stored record keeps resolved hair controls. Only name a cut when
+// those controls match it exactly, independent of ties and fasteners.
+const cutKey = ({ arrangement, fastener, ...shape }) => JSON.stringify(shape);
+const cutNames = new Map(Object.entries(ANIME_HAIR_MOVES).filter(([, v]) => v.hair.style)
+  .map(([name]) => [cutKey(resolveAnimeHair(name)), name]));
+
+// Read resolved appearance and actual clip availability. The design summary
+// is derived on read, so an old stamp never acquires a newer default idle.
+export function animeDesign(hero, recipe) {
+  const active = henshinAppearance(hero), eff = animeEffective(active);
+  const hair = eff.hair === 'none' ? { style: 'none' } : eff.hair;
+  const cut = active.hair && active.hair !== 'none' && cutNames.get(cutKey(resolveAnimeHair(active.hair)));
+  const clips = recipe?.clips ?? {}, motion = recipe?.locomotion ?? {};
+  const gaits = ['walk', 'jog', 'sprint'];
+  const posture = gestureWord(heroGesture(hero));
+  const seconds = heroClipSeconds(hero, clips)?.idle;
+  const idle = !clips.idle ? null : hero.clips?.idle ? 'authored'
+    : hero.animeStyleResolved?.idleVersion === 1 && clips.idle[0]?.shift ? posture : 'standard';
+  const outfit = hero.outfit;
+  return {
+    identity: { style: hero.animeStyle ?? null, body: hero.animeBody ?? null, hair: cut || eff.hairCut || hair.style, family: hair.style,
+      ...(hair.fastener ? { fastener: hair.fastener } : {}), ...(hair.arrangement ? { arrangement: hair.arrangement } : {}),
+      ...(eff.sculpt?.eyeStyle ? { eyes: eff.sculpt.eyeStyle } : {}) },
+    performance: { posture, idle, ...(idle ? { idleSeconds: seconds } : {}),
+      ...(hero.animeFlow ? { animeFlow: true } : {}),
+      locomotion: gaits.filter(k => motion[k] || clips[k]),
+      actions: Object.keys(motion).filter(k => !gaits.includes(k)) },
+    wardrobe: { style: isOutfitBuild(outfit) ? (typeof outfit.style === 'object' ? 'custom' : outfit.style ?? 'casual')
+      : typeof outfit === 'string' ? outfit : outfit ? 'custom' : null, headgear: hero.headgear ?? null },
+    transformation: { active: hero.henshinState ?? 'base', states: Object.keys(hero.henshin ?? {}) },
+  };
+}
+
 /** The hero readout that rides the mint and every `/hero` edit: cast, register, the tune with its trail, metres, the
  * stand, the door's clips, the budget, advice. `mesh` is the compiled figure the row shows (its dials and channels);
  * `dressMesh` the one the dress ledgers read (the door's is compiled at rest, as it always was; default `mesh`). */
@@ -2224,7 +2272,7 @@ export function heroReadout(hero, plan, stats, extraWarnings = [], { mesh, recip
     head: landmark ? 'landmark' : typeof hero.head === 'string' ? hero.head : 'include', ...(hero.genki ? { genki: hero.genki } : {}),
     ...(hero.reference ? { reference: heroReferenceReadout(hero.reference) } : {}), ...(hero.xenoHeaddress || hero.xenoSpecies ? { xeno: xenoReadout(hero, recipe) } : {}), ...(hero.xenoSpecies ? { xenoSpecies: speciesReadout(hero) } : {}),
     ...((F) => (F ? { realisticFace: F } : {}))(faceReadout(hero)),
-    ...(anime ? { base: headPoleOf(hero), ...(hero.animeStyle ? { animeStyle: hero.animeStyle } : {}), proportions: hero.proportions ?? 'anime', ...(inc?.faceMeasures ? (() => { const fm = faceMeasures(hero, plan); return { headsTall: Math.round((inc.shift[2] + fm.crown_z) / fm.head_m * 100) / 100 }; })() : {}), face: animeFace, ...(hero.faceFrom ? { faceFrom: hero.faceFrom } : {}), faceMoved: ((B) => Object.fromEntries(Object.entries(animeFace).filter(([k, v]) => v !== B[k])))(animeFaceBase(hero)),
+    ...(anime ? { design: animeDesign(hero, recipe ?? plan), base: headPoleOf(hero), ...(hero.animeStyle ? { animeStyle: hero.animeStyle } : {}), proportions: hero.proportions ?? 'anime', ...(inc?.faceMeasures ? (() => { const fm = faceMeasures(hero, plan); return { headsTall: Math.round((inc.shift[2] + fm.crown_z) / fm.head_m * 100) / 100 }; })() : {}), face: animeFace, ...(hero.faceFrom ? { faceFrom: hero.faceFrom } : {}), faceMoved: ((B) => Object.fromEntries(Object.entries(animeFace).filter(([k, v]) => v !== B[k])))(animeFaceBase(hero)),
       sculpt: eff.sculpt === false ? false : sparseSculpt(eff.sculpt) ?? {},
       // hairMoved: what moved off the hair base the door applied (its form, and its cut when worn), the look's moves included
       hair, hairMoved: hair.style === 'none' ? {} : (() => { const B = animeHairBaseOf(hero, eff); const lockMoved = Object.keys(hair.locks || {}).filter((n) => JSON.stringify(hair.locks[n]) !== JSON.stringify(B.locks[n])); return { ...Object.fromEntries(ANIME_HAIR_KEYS.filter((k) => hair[k] !== B[k]).map((k) => [k, hair[k]])), ...(lockMoved.length ? { locks: lockMoved } : {}) }; })(),

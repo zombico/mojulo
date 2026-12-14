@@ -1,0 +1,135 @@
+// From control run node ../docs/examples/iris-vesper/dress.mjs /path/to/output
+import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { registerMojuloLoader } from '../../../control/scripts/register-loader.mjs';
+
+await registerMojuloLoader();
+const { stampHero } = await import('@/lib/graph/polygonizer/motion-stamp.js');
+const { heroRecord, expandLayeredManifest, validateHeroSpec } = await import('@/lib/mcp/tools/layered.js');
+const { resolveWorldScene } = await import('@/lib/graph/worlds/world-scene.js');
+const { emitThreeWorld } = await import('@/lib/graph/scene/scene-three.js');
+const { compileLayered, auditLayered } = await import('@/lib/graph/polygonizer/station-loft.js');
+
+const { ANIME_WAVE, WAVE_TWIST, withWaveHand } = await import('@/lib/graph/polygonizer/hero-form.js');
+
+const out = process.argv[2];
+if (!out) throw new Error('Supply an output directory.');
+mkdirSync(out, { recursive: true });
+const original = JSON.parse(readFileSync(new URL('./hero.json', import.meta.url), 'utf8'));
+const outfit = structuredClone(original);
+outfit.paint = ['gloves'];
+const fittingStand = { shL: { yaw: 25, pitch: 16 }, elbowL: 15 };
+outfit.gesture = ['relaxed', fittingStand];
+outfit.palette.Top = '#483677';
+outfit.palette.Outer = '#F3EBDF';
+outfit.outfit.language = {
+  ...outfit.outfit.language,
+  top: { neckline: 'strapless', sleeve: 'none', collar: false, fit: 'fitted' },
+  bottom: { kind: 'skirt', family: 'woven', leg: 'midi', cut: 'aline' },
+  dress: true,
+  tuck: true,
+};
+outfit.outfit.pieces = outfit.outfit.pieces.filter(piece =>
+  ['standCollar', 'detachedSleeve', 'bracers', 'waistRibbon'].includes(piece.kind));
+outfit.outfit.pieces.find(piece => piece.kind === 'detachedSleeve').gap = 0.019;
+const layered = structuredClone(outfit);
+layered.outfit.language.outer = {
+  neckline: 'strapless', family: 'woven', sleeve: 'none', hem: 'knee', cut: 'aline',
+};
+
+writeFileSync(join(out, 'Iris-Layered-Dress.json'), JSON.stringify(layered, null, 2) + '\n');
+const petal = structuredClone(layered);
+petal.outfit.language.outer.drapeCut = 'petal';
+petal.outfit.pieces.find(p => p.kind === 'detachedSleeve').flareGap = 0.034;
+writeFileSync(join(out, 'Iris-Petal.json'), JSON.stringify(petal, null, 2) + '\n');
+const waves = structuredClone(petal);
+Object.assign(waves.hair, { ripple: 0.52, part: -0.31, sweep: 0.32, fringe: 1.12, ridge: 0.86, flute: 0.16 });
+waves.palette.Hair = '#A998E7';
+const silk = structuredClone(waves);
+silk.outfit.materials = {
+  Outer: 'silk', Top: 'silk', TopFold: 'velvet', OutfitSecond: 'silk',
+  Glove: 'leather', Shoes: 'leather', OutfitTrim: 'gold', Buckle: 'gold',
+};
+const iris = structuredClone(silk);
+iris.outfit.language.outer.petalTrim = 'diamond';
+iris.outfit.intent.palette.accent = '#547CA1';
+writeFileSync(join(out, 'Iris-Finish.json'), JSON.stringify(iris, null, 2) + '\n');
+const evening = structuredClone(iris);
+evening.paint = [];
+evening.outfit.pieces = evening.outfit.pieces.filter(p => p.kind !== 'bracers');
+Object.assign(evening.outfit.language, { hands: 'vesperGloves', feet: 'vesperBoots' });
+Object.assign(evening.outfit.materials, { Gloves: 'leather', Cap: 'satin', Gilt: 'gold', Gem: 'glass' });
+const rest = {
+  index: { mcp: 6, pip: 8, dip: 4, spread: 3 }, middle: { mcp: 11, pip: 13, dip: 6 },
+  ring: { mcp: 16, pip: 19, dip: 8 }, little: { mcp: 19, pip: 23, dip: 10, spread: -3 },
+};
+evening.gesture.push({ fingersR: rest, fingersL: rest, wristR: { flex: 5 }, wristL: { flex: 7 } });
+writeFileSync(join(out, 'Iris-Evening.json'), JSON.stringify(evening, null, 2) + '\n');
+const dusk = structuredClone(evening);
+dusk.toon = { light: {
+  toLight: [0.68, 0.62, 0.58], bounce: 0.9, soft: 0.16,
+  thresholds: { Skin: -0.08, Hair: 0.31 },
+  shade: { Hair: '#62539C' },
+} };
+dusk.palette.HairHighlight = '#DAC8FF';
+writeFileSync(join(out, 'Iris-Dusk.json'), JSON.stringify(dusk, null, 2) + '\n');
+const flow = { ...dusk, animeFlow: true, motion: { walk: { armOut: 8, armSwing: 16, strideLength: 0.48, stanceKnee: 0, swingLift: 24, heelMax: 65 } } };
+writeFileSync(join(out, 'Iris-Flow.json'), JSON.stringify(flow, null, 2) + '\n');
+const pivot = (facing, yaw, shoulders = 0) => ({
+  facing, shoulders, head: { yaw }, crouch: 0.045,
+  shL: { yaw: 10, pitch: 5 }, shR: { yaw: -10, pitch: -5 }, elbowL: 12, elbowR: 15,
+});
+const breeze = { ...flow, motion: { ...flow.motion, walkStop: { seconds: 0.95 } }, clips: {
+  turn: { seconds: 2.4, keys: [pivot(-18, -6), pivot(-16, 18, 5), pivot(23, 14, 9),
+    pivot(21, 4, 1), pivot(21, 4), pivot(18, -16, -6), pivot(-20, -10, -7), pivot(-18, -6)] },
+  crosswind: { seconds: 3, gust: [3.8, -2.8, 0.55], keys: [pivot(0, 6)] },
+} };
+writeFileSync(join(out, 'Iris-Breeze.json'), JSON.stringify(breeze, null, 2) + '\n');
+const studies = { Breeze: breeze, Flow: flow, Dusk: dusk, Waves: waves, Silk: silk, Iris: iris, Evening: evening };
+// Append Breeze-silk, Breeze-cotton, Breeze-canvas or Breeze-wool to
+// compare the same dress and clips with only language.outer.cloth changed.
+const study = process.argv[3];
+for (const cloth of ['silk', 'cotton', 'canvas', 'wool']) {
+  if (study !== 'Breeze-' + cloth) continue;
+  const variant = structuredClone(breeze);
+  variant.outfit.language.outer.cloth = cloth;
+  studies[study] = variant;
+  writeFileSync(join(out, 'Iris-' + study + '.json'), JSON.stringify(variant, null, 2) + '\n');
+}
+// Request Jacket, Blouse or Coat to compare construction on the same rig.
+const wardrobe = {
+  Jacket: {style: 'suit', language: {outer: {family: 'woven', hem: 'hip', sleeve: 'long', fit: 'fitted', cloth: 'canvas', front: 'zip'}}, colour: '#497f86'},
+  Blouse: {style: 'blouse', language: {top: {family: 'woven', hem: 'hip', sleeve: 'long', fit: 'fitted', cloth: 'cotton'}}, colour: '#eed5b3'},
+  Coat: {style: 'suit', language: {outer: {family: 'woven', hem: 'knee', sleeve: 'long', fit: 'eased', cloth: 'wool', cut: 'aline', front: 'double', lapel: 'peak', buttons: 3}}, colour: '#9e4956'}
+};
+if (Object.hasOwn(wardrobe, study)) {
+  const { style, language, colour } = wardrobe[study];
+  const variant = structuredClone(breeze);
+  variant.outfit = { type: 'outfit', style, language: { ...language, construction: 'tailored' } };
+  variant.palette = { ...variant.palette, Top: study === 'Blouse' ? colour : '#f2eadd',
+    Outer: colour, Bottom: '#273148', Trim: '#c49a64', Button: '#c49a64' };
+  studies[study] = variant;
+  writeFileSync(join(out, 'Iris-' + study + '.json'), JSON.stringify(variant, null, 2) + '\n');
+}
+for (const [name, input] of Object.hasOwn(studies, study) ? [[study, studies[study]]] : [
+  ['Petal', petal],
+  ...(process.argv.includes('--petal') ? [] : [
+    ['Slip', outfit],
+    ['Overdress', layered],
+    ['Greeting', { ...layered, gesture: ['relaxed', fittingStand, withWaveHand(ANIME_WAVE, WAVE_TWIST.anime)[2]] }],
+  ]),
+]) {
+  const { toon, ...spec } = input;
+  const errors = validateHeroSpec(spec);
+  if (errors.length) throw new Error(errors.join('\n'));
+  const manifest = expandLayeredManifest({ kind: 'layered', hero: stampHero(heroRecord(spec)), ...(toon ? { toon } : {}) });
+  const mesh = compileLayered(manifest.recipe);
+  for (const [part, report] of Object.entries(auditLayered(mesh))) {
+    if (/^(petalWaist|petalClasp|top_torso|outer_torso|skirt_skirt|outerSkirt_skirt|adorn\.(detachedSleeve|standCollar))/.test(part) && !report.pass)
+      throw new Error('Invalid geometry in ' + part);
+  }
+  const { payload } = await resolveWorldScene({ manifest, ref: 'sk_iris', title: name, kind: 'layered' });
+  const view = emitThreeWorld({ ...payload, inline: true, spin: false, reviewFrame: 'portrait', walk: false, hud: false, bg: '#eae5df' });
+  writeFileSync(join(out, name + '.html'), view);
+  console.log(name, mesh.faces.length, 'triangles');
+}
