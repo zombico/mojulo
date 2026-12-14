@@ -323,7 +323,7 @@ let rpcId = 0;
 // told to call forward_context by the initialize preamble; this footer is that
 // pointer for a caller that never sent initialize. stdout, like the
 // uninstalled note: an agent reading the listing must see it.
-const orientFooter = (cmd) => ['', `new here? \`${cmd} orient\` first, then \`${cmd} call forward_context\` (the routing index)`];
+const orientFooter = (cmd) => ['', `new here? \`${cmd} orient\` first. If the route is unclear, use \`${cmd} call forward_context\` (the routing index)`];
 
 /**
  * The command a shell caller should type to reach this CLI again, read from how this process was

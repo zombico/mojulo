@@ -1779,7 +1779,7 @@ export function registerDesignGameTools() {
         ref: { type: 'string' },
         title: { type: 'string' },
         rehearse: { type:'object', description:'{study,actor?,direct?}' },
-        world: { type:'object', description:'Game recipe including optional infiltration player profile.' },
+        world: { type:'object', description:'Game recipe including optional infiltration player profile. When the creator explicitly has no materials, set world.intake to "none" to skip the intake question. Silence leaves it open.' },
         patch: { type: 'array', items: { type: 'object' }, description: 'JSON Pointer ops.' },
         approve: { anyOf: [{ type: 'string' }, { type: 'array', items: { type: 'string' } }], description: 'Part id(s).' },
         revise: { type: 'object', description: '{ part, note }' },

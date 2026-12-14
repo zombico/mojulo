@@ -306,7 +306,7 @@ describe('runCli', () => {
     expect(rows.length).toBe(SPINE.length + PACKS.length);
     expect(rows[0].startsWith(`${SPINE[0]}\t`)).toBe(true);
     expect(rows.at(-1).startsWith(`${PACKS.at(-1).id}\t`)).toBe(true);
-    expect(lines.out.at(-1)).toMatch(/`mojulo orient` first, then `mojulo call forward_context`/);
+    expect(lines.out.at(-1)).toContain('`mojulo orient` first. If the route is unclear, use `mojulo call forward_context`');
   });
 
   // `install creative` installs nothing (creative ships with the base install), so an
@@ -339,6 +339,8 @@ describe('runCli', () => {
     // The CLI translation names the bin forms and the two env vars that stand in for clientInfo.
     expect(text).toMatch(/mojulo call tool --json/);
     expect(text).toMatch(/mojulo pack_x name --json/);
+    expect(text).toContain('If the entry tool is clear, go straight to its help.');
+    expect(text).toContain('Otherwise use `mojulo call forward_context` to choose.');
     expect(text).toMatch(/MOJULO_HOST=<profile>/);
     expect(text).toMatch(/MOJULO_SURFACE=box/);
     // Host ids come from the registry, never a hand-typed list.
@@ -357,7 +359,7 @@ describe('runCli', () => {
     expect(text).not.toMatch(/`mojulo (call|pack_x|help)/);
     const t = capture();
     expect(await runCli(['tools'], { ...t.io, cmd })).toBe(0);
-    expect(t.lines.out.at(-1)).toContain(`\`${cmd} orient\` first, then \`${cmd} call forward_context\``);
+    expect(t.lines.out.at(-1)).toContain(`\`${cmd} orient\` first. If the route is unclear, use \`${cmd} call forward_context\``);
   });
 
   it('pads columns on a TTY, tabs when piped', async () => {
