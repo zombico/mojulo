@@ -881,6 +881,9 @@ export async function designGameHandler(input, context = {}) {
   const before = prior && isGameworldKind(prior.manifest?.kind) ? gameworldOf(prior.manifest) : null;
   // the quick path: one level, one goal; its gameworld is written here, and it is run at once (nothing to review)
   if (quick !== undefined && written !== undefined) throw new Error('design_game: `quick` writes the world itself; pass the world\'s own settings (id, name, style …) beside the goal as quick.world, or a whole `world` without quick');
+  if (isObj(quick) && quick.goal !== undefined && (quick.id !== undefined || quick.world?.id === undefined)) {
+    throw new Error('design_game: use quick.world.id, not quick.id. Choose a short lower-case name, e.g. { quick: { goal: "race", world: { id: "coastlap" } } }.');
+  }
   // the interpreter (gameworld/compose.js): a few words read into a whole world, stored as `world` is
   if (compose !== undefined && (written !== undefined || patch !== undefined || quick !== undefined)) throw new Error('design_game: `compose` writes the world from its words; give it alone, then edit the world with `patch`');
   // THE START (goalposts.js startReadout): a new book with no level yet is answered with what to ask, never refused;
@@ -1787,7 +1790,7 @@ export function registerDesignGameTools() {
         example: { type: 'string' },
         compare: { type: 'string' },
         readout: { type: 'string', enum: ['full', 'changed'] },
-        quick: { type: 'object', description: 'One level, one goal (gameworld-quick).' },
+        quick: { type: 'object', description: 'One level, one goal (gameworld-quick). Supply { goal, world: { id } }. Choose a short lower-case quick.world.id.' },
         compose: { type: 'object', description: '{ prompt, levels?, seed?, name? }' },
         chapter: { type: 'string' },
         req: { type: 'object' },

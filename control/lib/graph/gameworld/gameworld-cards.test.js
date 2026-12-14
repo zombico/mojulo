@@ -167,6 +167,7 @@ describe('the rail\'s cards', () => {
       expect(c, g).not.toBeNull();
       expect(Buffer.byteLength(c.body), c.id).toBeLessThan(4096);
       expect(c.body, g).toContain(QUICK_GOALS[g]);
+      expect(c.body, g).toContain('quick.world.id');
       expect(quick).not.toContain(QUICK_GOALS[g]);
     }
     expect(QUICK_GOAL_CARD_IDS).toEqual(Object.keys(QUICK_GOALS).map((g) => `gameworld-quick-${g}`));
