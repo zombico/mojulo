@@ -67,7 +67,7 @@ import { readWeather } from '@/lib/graph/weather/weather';
 const SEASON_CLIMATES = ['spring-blossom', 'temperate', 'autumn', 'alpine'];
 import { airCard } from '@/lib/graph/era/air';
 import { cubeMotesInput } from '@/lib/graph/era/cube-air';
-import { geocubeContrastOf, geocubeRegisterOf, geocubeStructures, geocubeEraOf, geocubeMatterOf, geocubeTownMatterOf, geocubeWindOf, geocubeAirOf, geocubeGlowFinishOf, geocubeCalmOf, readGeocube } from '@/lib/graph/era/geocube';
+import { sceneCubeReader, geocubeContrastOf, geocubeRegisterOf, geocubeStructures, geocubeEraOf, geocubeMatterOf, geocubeTownMatterOf, geocubeWindOf, geocubeAirOf, geocubeGlowFinishOf, geocubeCalmOf, readGeocube } from '@/lib/graph/era/geocube';
 import { lowerWaterworks, liveBodies } from '@/lib/graph/era/water-live';
 import { readBiocube } from '@/lib/graph/era/biocube';
 import { readHour } from '@/lib/graph/era/geocube-hours';
@@ -617,7 +617,8 @@ export async function resolveWorldScene(sketch, viewOpts = {}) {
   // gen-7 nor an ask: the recipe's own values, and every byte as it was
   // THE ERA IS THE READ'S (era/eras.js: an era is a render of the same recipe, as the engine is): `era` on the read or
   // the export, the cube's own by default, the recipe never written by it. Absent ⇒ the cube's, every byte as it was
-  const era = viewOpts.era !== undefined ? readEra(viewOpts.era) : geocubeEraOf(sketch.manifest);
+  const readCube = sceneCubeReader();
+  const era = viewOpts.era !== undefined ? readEra(viewOpts.era) : geocubeEraOf(sketch.manifest, { readCube });
   // NO FLAT BUILDING POLYGONS (era/solid.js): the recipe's `solid` (stamped at mint on a world that builds), or every
   // world read in the form render; the builders read it from the ctx. Absent and gen-6: the skin as it was
   const solidAsked = sketch.manifest.solid;
@@ -659,7 +660,7 @@ export async function resolveWorldScene(sketch, viewOpts = {}) {
     // the manifest's own winning (false turns the register's off). A kind whose trees are grown here tags them organic
     // when it is on (fractal-city, city); the payload carries it below. Dropped under the unshaded export, as the other
     // baked shading is. Absent ⇒ null ⇒ every byte identical.
-    creases: unshaded ? null : readCreases(sketch.manifest.creases ?? scene.creases ?? geocubeRegisterOf(sketch.manifest) ?? undefined),
+    creases: unshaded ? null : readCreases(sketch.manifest.creases ?? scene.creases ?? geocubeRegisterOf(sketch.manifest, { readCube }) ?? undefined),
     // LIVE LIGHT (scene/live-light.js): a world whose `shadows` ask for actors or the hour has its sun bake write each
     // corner's share of light from the sun (`sunShare`), so an actor's shadow on the page never doubles a baked one.
     // Dropped under the unshaded export (it bakes no sun). Absent ⇒ false ⇒ every byte identical
@@ -959,7 +960,7 @@ export async function resolveWorldScene(sketch, viewOpts = {}) {
   // asks for that bake when it has a contact term, unless the manifest says `ao: false`. Under a tone only value moves.
   // UNSHADED skips it (it is baked shaping). Absent (no cube, or a cube with no contrast) ⇒ no key, byte-identical.
   if (payload && !unshaded && Array.isArray(payload.faces) && payload.faces.length) {
-    const vc = geocubeContrastOf(sketch.manifest, { value: !!payload.tone });
+    const vc = geocubeContrastOf(sketch.manifest, { readCube, value: !!payload.tone });
     if (vc) {
       // a world not measured in metres (the city plan's 3.66 m unit) carries its unit, so the contrast's metres read
       const mpu = Number(payload.metersPerUnit ?? sketch.manifest.metersPerUnit);
@@ -1175,7 +1176,7 @@ export async function resolveWorldScene(sketch, viewOpts = {}) {
   // says otherwise, and a page that is paint is as it was)
   // (and a cube's glow, era/geocube.js `light.glow`: its pages bloomed in either era where the recipe names no finish)
   { const L = sketch.manifest.light, said = L && typeof L === 'object' && L.finish !== undefined;
-    const cubeGlow = !said && payload && !unshaded ? geocubeGlowFinishOf(sketch.manifest) : null;
+    const cubeGlow = !said && payload && !unshaded ? geocubeGlowFinishOf(sketch.manifest, { readCube }) : null;
     const fin = payload && !unshaded ? (said ? readFinish(L) : cubeGlow ? readFinish({ finish: cubeGlow }) : payload.form && (payload.form.land || payload.form.room) ? readFinish({ finish: true }) : null) : null;
     if (fin) payload.finish = fin;
     // (a town's glass, form/town-gloss.js: given back the sky it stands under where its finish asks to reflect; on any
@@ -1402,7 +1403,7 @@ export async function resolveWorldScene(sketch, viewOpts = {}) {
   // the word, nothing: every page as it was
   if (payload && !payload.air && sketch.manifest.kind === 'geocube' && sketch.manifest.air === undefined && sketch.manifest.sea === undefined && !unshaded && viewOpts.paint !== true
     && !payload.form?.room && !(payload.anchors || []).some((a) => a && a.kind === 'cavern')) {
-    const CA = geocubeAirOf(sketch.manifest);
+    const CA = geocubeAirOf(sketch.manifest, { readCube });
     if (CA) {
       const A = readAtmosphere(CA.air, { where: sketch.manifest.show === 'geocity' ? 'city' : 'outside' });
       const sun = payload.sky && !payload.sky.space && Array.isArray(payload.sky.sun?.dir) ? payload.sky.sun.dir : null;
@@ -1416,7 +1417,7 @@ export async function resolveWorldScene(sketch, viewOpts = {}) {
   // THE CUBE'S CALM (era/geocube.js `calm`): the near softened by the frame pass on its outside's pages, in either era,
   // in the page's units
   if (payload && !unshaded && viewOpts.paint !== true && (sketch.manifest.kind === 'geocube' || sketch.manifest.kind === 'stage')) {
-    const N = geocubeCalmOf(sketch.manifest);
+    const N = geocubeCalmOf(sketch.manifest, { readCube });
     if (N) payload.near = { px: N.px, reach: Math.round((N.reach / (payload.metersPerUnit || 1)) * 1e4) / 1e4 };
   }
   // THE SEA a gen-7 geocube page is seen through (channels/sea.js): the recipe's `sea`, its land (or its flooded hall, room
