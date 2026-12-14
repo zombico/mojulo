@@ -3,7 +3,7 @@ import { describe, it, expect } from 'vitest';
 import { SEEDED_OUTFITS, validateOutfitCard } from './styles.js';
 import { expandOutfit, validateOutfitBuild, OUTFIT_LAWS_VERSION, GARMENT_ROLES, MOTIF_NAMES } from './expand.js';
 import { stepLength, outfitProportion } from './principles.js';
-import { heroRecord, heroPlanOf } from '../../mcp/tools/layered.js';
+import { heroRecord, heroPlanOf, expandLayeredManifest } from '../../mcp/tools/layered.js';
 import { expandPlan } from '../polygonizer/station-loft-plan.js';
 import { compileLayered, auditLayered } from '../polygonizer/station-loft.js';
 import { bindLayered } from '../polygonizer/station-loft-rig.js';
@@ -51,6 +51,27 @@ describe('the cards', () => {
     expect(cut.paint).toEqual(expect.arrayContaining([
       { part: ['torso', 'neck', 'shoulderBall', 'shoulderCone', 'shoulderWeb', 'upperArm', 'foreArm'], group: 'Skin' },
     ]));
+  });
+  it('carries the diamond border with the pleats and dresses Iris without changing the studio light', () => {
+    const language = {
+      dress: true, tuck: true, top: { neckline: 'strapless', fit: 'fitted' },
+      bottom: { kind: 'skirt', leg: 'midi', cut: 'aline' },
+      outer: { neckline: 'strapless', hem: 'knee', drapeCut: 'petal', petalTrim: 'diamond' },
+    };
+    const outfit = build('casual', { language, materials: { Outer: 'silk', Buckle: 'gold' } });
+    expect(validateOutfitBuild(outfit)).toEqual([]);
+    expect(validateOutfitBuild({ ...outfit, materials: { Outer: 'missing' } })[0]).toMatch(/materials/);
+    const hero = heroRecord({ cast: 'female', head: 'anime', animeStyle: 'modern-anime', look: ['heroine'],
+      hair: { ripple: 0.52 }, outfit });
+    const { recipe } = expandLayeredManifest({ kind: 'layered', hero });
+    expect(recipe.parts.hairFormBackC.hairRipple).toBe(0.52);
+    expect(recipe.surfaces.Outer).toBe('silk');
+    const mesh = compileLayered(recipe), skin = bindLayered(mesh, recipe);
+    const i = mesh.pointIds.indexOf('skirt_skirt/st_welt.front');
+    expect(i).toBeGreaterThan(-1);
+    expect(skin.weights[i][1]).toBeGreaterThan(0);
+    const audit = auditLayered(mesh);
+    for (const id of ['skirt_skirt', 'outerSkirt_skirt', 'hairFormBackC']) expect(audit[id].pass).toBe(true);
   });
   it('opens the petal hem at the front and keeps the pleated slip underneath', () => {
     const language = {

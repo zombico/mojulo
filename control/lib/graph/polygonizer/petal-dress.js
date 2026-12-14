@@ -46,7 +46,7 @@ function cutSkirt(part, petal) {
 
 // The overlapping waist rings inherit the widest point of the hip. Grade
 // their ease from the fitted torso, preserving the front dart. Fade the correction before the full skirt flare.
-export function gradePetalWaist(parts) {
+export function gradePetalWaist(parts, trim) {
   const { top_torso: slip, outer_torso: bodice, skirt_skirt: skirt, outerSkirt_skirt: petals } = parts;
   if (!bodice || !slip || !petals || !skirt || !parts.pelvis?.stations) return;
   const width = s => Math.max(...Object.values(s.points).map(p => Math.abs(p[0])));
@@ -94,6 +94,11 @@ export function gradePetalWaist(parts) {
   parts.petalClasp = { layer: 1, closure: 'closed', group: 'Buckle', slots, stations,
     caps: { back: [0, y + size * 0.25, z - size * 1.55], tip: [0, y + size * 0.25, z + size * 1.55] },
     bind: { bone: skirt.bind.bone } };
+  if (trim === 'diamond') {
+    finishHem(skirt, true);
+    finishHem(petals, false);
+    parts.petalClasp.bandGroups = { 'st0-st1': ['Buckle', 'Buckle'], 'st1-st2': ['Iris', 'Buckle'] };
+  }
 }
 
 export function shapePetalDress(parts) {
@@ -116,6 +121,44 @@ export function shapePetalDress(parts) {
           }
         }
       }
+    });
+  }
+}
+
+// Work directly into the last interval of the fitted cloth. The hem
+// retains its vertex addresses and skin weights. No floating trim mesh.
+function finishHem(piece, pleated) {
+  const { stations, slots, bind, bandGroups } = piece;
+  const end = stations.length / 2 - 1, hem = stations[end], above = stations[end - 1];
+  const seam = above.id + '-' + hem.id, original = bandGroups[seam];
+  const half = slots.length / 2;
+  const rows = pleated ? [
+    ['motifTop', k => 0.58 - (k % 8 === 4 ? 0.32 : 0)],
+    ['motifBase', k => 0.62 + (k % 8 === 4 ? 0.26 : 0)],
+    ['welt', () => 0.93],
+  ] : [['piping', () => 0.86], ['edge', () => 0.95]];
+  const added = rows.map(([label, fraction]) => {
+    // The rig resolves station weights by the st prefix.
+    const id = 'st_' + label;
+    const points = {};
+    slots.forEach((name, k) => {
+      const t = fraction(k);
+      points[name] = above.points[name].map((v, j) => round(mix(v, hem.points[name][j], t)));
+      const a = bind.blend[above.id + '.' + name], b = bind.blend[hem.id + '.' + name];
+      bind.blend[id + '.' + name] = Object.fromEntries(Object.keys({ ...a, ...b })
+        .map(bone => [bone, mix(a[bone] ?? 0, b[bone] ?? 0, t)]));
+    });
+    return { id, u: mix(above.u, hem.u, fraction(0)), points };
+  });
+  stations.splice(end, 0, ...added);
+  delete bandGroups[seam];
+  const chain = [above, ...added, hem];
+  for (let i = 0; i < chain.length - 1; i++) {
+    const band = chain[i].id + '-' + chain[i + 1].id;
+    bandGroups[band] = Array.from({ length: half }, (_, k) => {
+      if (i === 1 || (pleated && i === 3)) return 'Buckle';
+      if (!pleated && i === 2) return 'Top';
+      return original?.[k] ?? piece.group;
     });
   }
 }

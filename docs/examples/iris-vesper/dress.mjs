@@ -41,7 +41,21 @@ const petal = structuredClone(layered);
 petal.outfit.language.outer.drapeCut = 'petal';
 petal.outfit.pieces.find(p => p.kind === 'detachedSleeve').flareGap = 0.034;
 writeFileSync(join(out, 'Iris-Petal.json'), JSON.stringify(petal, null, 2) + '\n');
-for (const [name, input] of [
+const waves = structuredClone(petal);
+Object.assign(waves.hair, { ripple: 0.52, part: -0.31, sweep: 0.32, fringe: 1.12, ridge: 0.86, flute: 0.16 });
+waves.palette.Hair = '#A998E7';
+const silk = structuredClone(waves);
+silk.outfit.materials = {
+  Outer: 'silk', Top: 'silk', TopFold: 'velvet', OutfitSecond: 'silk',
+  Glove: 'leather', Shoes: 'leather', OutfitTrim: 'gold', Buckle: 'gold',
+};
+const iris = structuredClone(silk);
+iris.outfit.language.outer.petalTrim = 'diamond';
+iris.outfit.intent.palette.accent = '#547CA1';
+writeFileSync(join(out, 'Iris-Finish.json'), JSON.stringify(iris, null, 2) + '\n');
+const studies = { Waves: waves, Silk: silk, Iris: iris };
+const study = process.argv[3];
+for (const [name, input] of Object.hasOwn(studies, study) ? [[study, studies[study]]] : [
   ['Petal', petal],
   ...(process.argv.includes('--petal') ? [] : [
     ['Slip', outfit],

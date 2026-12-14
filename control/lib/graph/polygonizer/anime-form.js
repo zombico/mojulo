@@ -1303,7 +1303,7 @@ export function buildAnime(r, options = {}) {
       }
       const c = curveAt(members[col.edge], t); return { center: add(c.center, mul(c.across, c.w * col.dir)), T: c.thickDir, th: c.th * 0.6 };
     };
-    const R = 14, O = [], I = [];
+    const R = fall && HF?.ripple ? 24 : 14, O = [], I = [];
     // ridge: the section's outer face rises to a spine along its centre column (a tent across the columns), a roof of two
     // planes; flute: each member column raised and each mid column lowered by `flute` of the thickness (a spine per lock)
     const RG = options.hairForm?.ridge ?? (softLocks ? 0.36 : 0), FL = options.hairForm?.flute ?? (softLocks ? 0.20 : 0), tent = (x) => Math.max(0, 1 - Math.abs(x - p) / (p + 0.5));
@@ -1342,6 +1342,15 @@ export function buildAnime(r, options = {}) {
             center[0] += roll * (spine.center[0] * (1 - gather) + drift - u * width - center[0]);
             center[1] += roll * h.length * (0.095 * wave * lift + 0.12 * wing * lift);
             center[2] += roll * (spine.center[2] + trail + depth * (0.11 * wave + 0.045) + u * width * turn - center[2]);
+          }
+          // Phase the outer sections against the centre. Keep the nape
+          // fixed and taper the crosswise roll with the section width.
+          if (HF?.ripple) {
+            const phase = Math.PI * (2.1 * free - wing * 0.32);
+            const weight = HF.ripple * roll;
+            center[0] += weight * vx * (0.44 * dmath.sin(phase) + wing * (0.34 * free - 0.21));
+            center[1] += weight * h.length * (0.14 * dmath.cos(phase) - 0.22 * free);
+            center[2] += weight * (depth * (0.21 * dmath.cos(phase) - 0.48 * lift) + u * width * 0.36 * dmath.sin(phase));
           }
           const normal = unit(mix3(q.T, spine.T, taper));
           const th = Math.max(0.002, (q.th * (1 - roll) + roll * (wing ? 0.115 : 0.18) * h.thickness) * (1 - taper));

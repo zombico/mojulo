@@ -602,8 +602,13 @@ export function planMaterialsErrors(m) {
  * and its plan's `materials` standing where a hero's armour card does. Absent: the recipe as it was. */
 function withDressMaterials(recipe, hero, plan = null, geocube = null) {
   const G = hero ? hero.geocube : geocube;
-  if (!G) return recipe;
-  const M = readGeocube(G).materials;
+  // An outfit can carry its finish into a neutral fitting studio. Scene
+  // overrides still win, including an explicit opt-out.
+  const own = isOutfitBuild(hero?.outfit) ? hero.outfit.materials : undefined;
+  if (!G && !own) return recipe;
+  const scene = G ? readGeocube(G).materials : undefined;
+  const M = scene === false || !own ? scene : scene === undefined ? own :
+    { ...(own === true ? {} : own), ...(scene === true ? {} : scene) };
   if (M === undefined || M === false) return recipe;
   // a creature's groups are painted by its parts' tints (no palette): those are its tones
   const tones = hero ? recipe.palette || {} : recipeTones(recipe);

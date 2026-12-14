@@ -30,6 +30,7 @@ import { camoTone, isCamo } from './camouflage.js';
 import { headOf, helmetKit, helmetTones } from '../headgear/helmets.js';
 import { OUTFIT_LAWS_VERSION, FAMILIES, SKIRT_CUTS, TROUSER_CUTS, BREECHES, BREECHES_SWELL, outfitProportion, stepLength } from './principles.js';
 import { SEEDED_OUTFITS, validateOutfitCard } from './styles.js';
+import { materialsErrors } from '../materials/dress-materials.js';
 import { MOTIFS } from '../polygonizer/station-loft-adorn.js';
 
 export { OUTFIT_LAWS_VERSION };
@@ -60,6 +61,7 @@ export function validateOutfitBuild(build) {
   const errs = [], style = build.style ?? 'casual';
   if (typeof style === 'string') { if (!SEEDED_OUTFITS[style]) errs.push(`outfit.style: '${style}' is not a sample (${Object.keys(SEEDED_OUTFITS).join(', ')}); or pass an inline card`); }
   else errs.push(...validateOutfitCard(style));
+  errs.push(...materialsErrors(build.materials, 'outfit.materials'));
   const d = build.dials || {};
   if (typeof d !== 'object' || Array.isArray(d)) errs.push(`outfit.dials: { ${DIALS.join(', ')} }`);
   for (const k of Object.keys(d)) if (!DIALS.includes(k)) errs.push(`outfit.dials.${k}: not a dial (${DIALS.join(', ')})`);
@@ -81,7 +83,7 @@ export function validateOutfitBuild(build) {
   if (build.pieces !== undefined && !(Array.isArray(build.pieces) && build.pieces.every((P) => P && typeof P === 'object' && !Array.isArray(P) && typeof P.kind === 'string'))) errs.push('outfit.pieces: a list of { kind, role?, colour?, scale?, … } (the outfit catalogue\'s pieces)');
   if (build.intent !== undefined && !(build.intent && typeof build.intent === 'object' && !Array.isArray(build.intent))) errs.push('outfit.intent: { palette: { base, secondary, trim, accent, leather? }, symmetry?, side?, distort? }');
   if (build.intent !== undefined && build.pieces === undefined) errs.push('outfit.intent: the intent of designed pieces; give outfit.pieces with it');
-  for (const k of Object.keys(build)) if (!['type', 'style', 'dials', 'language', 'laws', 'detail', 'pieces', 'intent'].includes(k)) errs.push(`outfit.${k}: not a build field (type, style, dials, language, laws, detail, pieces, intent)`);
+  for (const k of Object.keys(build)) if (!['type', 'style', 'dials', 'language', 'laws', 'detail', 'pieces', 'intent', 'materials'].includes(k)) errs.push(`outfit.${k}: not a build field (type, style, dials, language, laws, detail, pieces, intent, materials)`);
   if (build.laws !== undefined && !(Number.isInteger(build.laws) && build.laws >= 1 && build.laws <= OUTFIT_LAWS_VERSION)) errs.push(`outfit.laws: ${build.laws} is unknown — this kernel carries outfit laws 1 … ${OUTFIT_LAWS_VERSION}`);
   return errs;
 }
@@ -213,6 +215,7 @@ export function expandOutfit(build, { have, scale: k = 1, drawn = null, shirtSur
     outs.push({ id: 'outer', part: 'torso', ...(hem === 'waist' ? { u: [1.4, 4] } : {}), ease: e, over: ['pectoral', 'bust', 'navel'], drape: r6(1 / law.hang), ...(hem === 'waist' ? { rings: { u: [1.4 + EDGE.hem] } } : {}), group: 'Outer', ...shoulderOf(sleeved) });
     if (overdress) {
       Object.assign(outs[0], {
+        ...(outer.petalTrim ? { petalTrim: outer.petalTrim } : {}),
         ...(outer.drapeCut === 'petal' ? { drapeCut: 'petal' } : {}),
         u: [0, overdressEdge], ease: r6(0.009 * k), lie: 1, bridgeChest: true,
         rings: { u: [overdressEdge - EDGE.hem] },

@@ -929,7 +929,11 @@ export function characterLitPieces(mesh, { light = ANIME_CHARACTER_LIGHT, normal
       const pv = rest.provenance[vi];
       const ridge = rest.parts[pv.part]?.hairCrest?.[pv.id.slice(pv.id.lastIndexOf('/') + 1)] ?? 0;
       const streak = ridge * (0.28 + 0.31 * key);
-      sheen.set(vi, Math.min(1, streak + 0.42 * arc * key + 0.36 * arc + 0.18 * dmath.cos(10 * a + h * 0.37) + 0.09 * key - 0.28));
+      // A broken satin band across adjacent locks, anchored in rest space.
+      const ripple = rest.parts[pv.part]?.hairRipple;
+      const sweep = ripple ? ripple * (0.52 * Math.max(0, 1 - Math.abs(h + 0.6 * dmath.sin(3 * a)) / 1.8)
+        + 0.17 * dmath.cos(6 * a + 0.22 * h) - 0.14) : 0;
+      sheen.set(vi, Math.min(1, sweep + streak + 0.42 * arc * key + 0.36 * arc + 0.18 * dmath.cos(10 * a + h * 0.37) + 0.09 * key - 0.28));
     }
     return sheen.get(vi);
   };

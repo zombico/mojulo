@@ -540,6 +540,8 @@ export function validateOutfitCard(card, at = 'outfit.style') {
   if (L.waistcoat && typeof L.waistcoat === 'object') errs.push(...one(L.waistcoat.cloth, CLOTH_WORDS, `${at}.language.waistcoat.cloth`), ...patternErrors(L.waistcoat.pattern, `${at}.language.waistcoat.pattern`));
   if (L.outer !== undefined && L.outer !== false) { if (typeof L.outer !== 'object') errs.push(`${at}.language.outer: { family, sleeve, hem, open?, cut? } or false`);
     else { errs.push(...one(L.outer.family, FAMILY, `${at}.language.outer.family`), ...one(L.outer.sleeve, SLEEVE, `${at}.language.outer.sleeve`), ...one(L.outer.hem, COAT, `${at}.language.outer.hem`), ...one(L.outer.cut, CUT, `${at}.language.outer.cut`));
+      if (L.outer.petalTrim !== undefined && (L.outer.petalTrim !== 'diamond' || L.outer.drapeCut !== 'petal'))
+        errs.push(at + ".language.outer.petalTrim: 'diamond' requires a petal cut");
       errs.push(...one(L.outer.drapeCut, ['petal'], `${at}.language.outer.drapeCut`));
       if (L.outer.drapeCut === 'petal' && (L.outer.neckline !== 'strapless' || !L.dress || L.bottom?.kind !== 'skirt' || L.outer.hem !== 'knee')) errs.push(at + '.language.outer.drapeCut: petal requires a knee length strapless overdress over a skirt dress');
       errs.push(...one(L.outer.neckline, ['strapless'], `${at}.language.outer.neckline`));
