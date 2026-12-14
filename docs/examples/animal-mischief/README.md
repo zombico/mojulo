@@ -50,7 +50,7 @@ Press 4 for Grande’s portrait. B blinks, F sniffs and C scratches. The gesture
 
 ### Laundry day in 3D
 
-Build the Annex with `--yard` to start by the sprinkler, or press **Y** in the street example. Walk out through the gap beside the barbecue to return to the lane. **WASD** moves, dragging orbits the camera, **E** uses the nearest prop and **R** restores the yard. Moving during the reaction brings the camera back to Grande.
+Build the Annex with `--yard` to start in the rear lane facing the barbecue yard, or press **Y** in the street example. Enter through the gate between the bins and the fence. **WASD** moves, dragging orbits the camera, **E** uses the nearest prop and **R** restores the yard. Moving during the reaction brings the camera back to Grande.
 
 Release the red reel while the sheet is dry. Reset, turn on the sprinkler, wait for the linen to turn blue, then release it again. Try folding the umbrella, locking the wheels on the right or pushing the barbecue from the left. The dog investigates nearby sounds and switches to chasing loose food. The physical interactions work independently of the picnic objective.
 
@@ -72,9 +72,9 @@ The example uses a 120 Hz fixed step, ballistic water samples, a constrained sli
 
 ### Three yards, one cookie
 
-The **Y** shortcut and `--yard` start at the barbecue. The opening beside the cart leads back into the Annex. The other two yards lie east through the staggered cedar panels. Follow the stepping stones to the potting bench and then the striped canopy. Climb with **Space**, walk the connected fence tops and direct a drop with **J**. A higher camera clears the awnings above the back rail.
+Hold **O** in the yards or lane to see the three properties. From the **Y** or `--yard` starting view, follow the lane left past the barbecue yard to the potting bench gate. The picnic table sits one lot farther along, under the striped canopy. Each yard has its own rear gate. Continuous cedar fences run from the houses to the lane. Climb with **Space**, walk the fence tops and press **J** with a direction to drop into a neighbouring yard.
 
-The homeowner protects the picnic table. Use **E** to ring the hanging pots, or cause a hard stop at the barbecue. The homeowner checks the sound, walks via the gates, inspects the source and returns. A loud crash takes priority over the pots. The street's sight test, solid cover and scent markers also apply to this resident.
+The homeowner protects the picnic table. Use **E** to ring the hanging pots, or cause a hard stop at the barbecue. The homeowner checks the sound, walks out to the shared lane and in through the other rear gate, inspects the source and returns. A loud crash takes priority over the pots. The street's sight test, solid cover and scent markers also apply to this resident.
 
 Take the cookie when the homeowner is away and bring it to the dog bed. Use **E** to stash it. Sustained detection by the homeowner sends Grande back to the first yard and returns the cookie to the table. Switching camera locations also forfeits an unstashed cookie. **R** replays the yard. Only the first success each night adds food to the backpack.
 
@@ -84,7 +84,7 @@ For a headless trial, put the following in a JSON file and pass it to `node yard
 {
   "threeYards": true,
   "actions": [[0, "tap"], [3, "post"], [4, "ring"]],
-  "until": 14
+  "until": 20
 }
 ```
 

@@ -113,7 +113,8 @@ import {makeLook,lookInput} from 'look';
 import {menu,souvenirs,bins,storageKey,backpack,stashPicnic,reward,collect,eat,nextNight} from 'pack';
 import {trinket,startDial,turn as turnDial,warmth,listen,rummage,makeBin} from 'bin';
 import {fenceSteps,fenceGrip,supports,canClimb,fencePose,footHeight,handOffset,anchorHeight,shaftPose,trunkPose,transfer,roofHeight,jumpPose,maxJump} from 'climb';
-import {garages,onRoof,highRoutes,highStep,supportPoint,rails,cap,railWidth,stride,footfall,nearRail,along,landing,yardAt,spots} from 'yards';
+import {residentialRow} from 'residential';
+import {lots,rear as gateLine,garages,onRoof,highRoutes,highStep,supportPoint,rails,cap,railWidth,stride,footfall,nearRail,along,landing,yardAt,spots} from 'yards';
 import {end,routines,smooth,timeLabel,windowFade} from 'evening';
 import * as T from 'three';
 import {GLTFLoader} from 'loader';
@@ -495,14 +496,14 @@ for(let i=-3;i<=6;i++){
  put(x,35,3.26,6,1.46,.28,i%2?0xba3830:0x336258).rotation.x=.38;
 }
 for(const x of [-3.66,23]){
- for(const y of [2,25]){
+ for(const y of [x===23?2.86:2,25]){
   block(x,y,.22,.22);
   post(x,y,3.61,.109,7.22,wood);put(x,y,6.95,1.7,.11,.13,ink);
-  const lampX=x+(x===23&&y===2?1.17:-1.17);
+  const lampX=x+(x===23&&y===2.86?1.17:-1.17);
   beam([x,y,4.64],[lampX,y,5.08],.091,ink);light(lampX,y,4.88,5.8);
  }
  for(const dx of [-.69,.69])for(let i=0;i<16;i++){
-  const node=t=>[x+dx,2+t*23,7-.95*Math.sin(pi*t)];beam(node(i/16),node((i+1)/16),.026,ink);
+  const node=t=>[x+dx,2+t*23+(x===23?.86*(1-t):0),7-.95*Math.sin(pi*t)];beam(node(i/16),node((i+1)/16),.026,ink);
  }
 }
 for(const z of [5.8,6.12])beam([-22,31,z],[36,31,z],.027,ink);
@@ -594,6 +595,12 @@ for(const x of [1.9,2.53]){
 for(let i=0;i<6;i++){
  put(-8.41,29.18,.59+i*.072,.82,.08,.03,cream);
  put(2.34,29.18,.59+i*.072,.82,.08,.03,cream);
+}
+for(let j=0;j<19;j++){
+ const x=-21+j*4.27,h=9+11*Math.sin(j*12.51+1.37)**2+6*Math.cos(3.54*j)**2;
+ put(x,-38-j%4*1.76,h/2,4.08,5,h,0x584974);
+ for(let k=0;k<3;k++)for(let f=0;f<h-6;f+=1.42)
+  put(x-1.32+k*1.31,-35.46-j%4*1.76,f+5,.79,.06,.59,(k+j+Math.floor(f))%6?0x63527b:0xffbf61,cube,lit);
 }
 for(const x of [-9.4,-1.68,6.5,15.62,22.46])light(x,34.18,2.84,4.27);
 // Climbable lane props. Bare walls never register a grip.
@@ -805,30 +812,52 @@ for(let j=0;j<82;j++){
  const a=14.3+rand()*3.45,b=3.86+rand()*5.94;
  put(a,b,.058,.14,.14,1,pick(fall),disk,leaves).rotation.z=rand()*pi;
 }
-// The fourth side opens to the lane. The existing cedar rail at y=3.5
-// remains reachable from both gardens.
-put(11.55,-3.48,.001,11.84,7.64,.035,0x839348,cube,paving);
-for(let j=0;j<14;j++)put(11.53,-3.57+j*.259,.022,10.96,.25,.023,j%2?0xc18161:0xb87553,cube,paving);
-for(let j=0;j<10;j++)put(16.72,-6.43+j*.692,.026,.81,.674,.035,0xb27868,cube,paving);
-for(const side of [5.76]){
- for(let j=0;j<42;j++)put(side,-7.17+j*.18,.69,.094,.174,1.38,j%3?0xa85b44:0xba7054);
- for(const z of [.3,1.37])put(side,-3.47,z,.154,7.65,.113,cream);
- for(const y of [-6.92,-3.38,.16]){
-  post(side,y,1.46,.078,2.92,wood);
-  light(side,y,2.88,3);
+// The row continues beyond the playable lots. A lane garage and a mature
+// tree close the gap to the next street without widening the first yard.
+put(5.81,-5.12,.005,5.48,10.92,.033,0x69783d,cube,paving);
+put(5.66,-2.05,1.43,4.64,4.44,2.86,0x935038,cube,walls);
+put(5.66,-2.05,2.94,4.92,4.78,.22,slate);
+put(5.66,.21,1.28,3.86,.13,2.45,cream);
+for(let j=0;j<10;j++)put(5.66,.29,.173+j*.233,3.56,.07,.207,0x346264);
+for(let j=0;j<4;j++)put(4.34+j*.88,.33,2.05,.72,.05,.23,ink);
+block(5.66,-2.05,4.64,4.44);
+for(const [a,b,h] of [[6.48,-6.5,6.03],[28.68,-8.24,5.61]]){
+ post(a,b,h/2,.18,h,wood);
+ for(let j=0;j<9;j++){
+  const angle=j*2.399,r=1.14+.7*Math.sin(j*7.3),u=a+r*Math.cos(angle),v=b+r*Math.sin(angle);
+  beam([a,b,h*.53],[u,v,h+.61*Math.cos(j)],.11,wood);
+  for(let k=0;k<12;k++){
+   const m=j*13+k;
+   put(u+.87*Math.cos(1.2*m),v+.76*Math.sin(m*2.83),h+.61*Math.cos(j)+.93*Math.sin(m*2.39),.93,.83,.67,
+    [0xc84321,0xeb792a,0xb93724,0xda5312,0xf3a13a][m%5],rock);
+  }
  }
 }
-for(let j=0;j<118;j++)put(5.91+j*.18,-7.28,.11,.175,.09,.22,j%2?0x874630:wood);
-put(16.48,-7.28,.243,21.42,.15,.09,cream);
-for(let j=0;j<44;j++)put(5.91+j*.18,.31,.63,.175,.088,1.26,j%3?0xbd714c:0x974136);
-put(9.74,.31,1.3,7.98,.19,.15,cream);block(9.74,.31,7.98,.12);
-for(let j=0;j<24;j++){
- const end=i=>[5.76+.484*i,.16,2.88-.55*Math.sin(i*pi/24)];
- beam(end(j),end(j+1),.022,ink);
+// Shade beds, climbing vines and a few leaves caught against the boards.
+for(const [x,side,count] of [[8.76,1,19],[17.15,-1,14],[22.21,-1,9],[27.01,-1,19]]){
+ for(let i=0;i<count;i++){
+  const b=-9.46+i*.413;
+  for(let j=0;j<4;j++){
+   const h=.09+.71*Math.sin(i*.47+j*.3)**4;
+   bulb(x+side*.124*Math.cos(i+j),b+.12*Math.sin(j*2),h,.147,.19,.144,[0x9c3d28,0x657635,0x82542f,0x415536][(i+j)%4]);
+  }
+ }
+}
+for(let i=0;i<140;i++){
+ const x=9+17.85*(i*.618%1),y=-9.75+9.62*(i*.38273%1);
+ put(x,y,.063,.152,.16,1,[0xba501d,0xe6a533,0x984223][i%3],disk,leaves).rotation.z=i*2.4;
+}
+residentialRow(lots,{put,post,beam,bulb,block,shadow,light,pot,cube,walls,lit,paving});
+for(let j=0;j<12;j++)put(13.32,-3.57+j*.259,.024,7.58,.25,.023,j%2?0xc18161:0xb87553,cube,paving);
+for(const a of [8.78,17.18]){
+ post(a,-3.2,1.56,.053,3.12,wood);
+ light(a,-3.2,3.14,3.3);
+}
+for(let j=0;j<19;j++){
+ const end=i=>[8.78+8.4*i/19,-3.2,3.16-.43*Math.sin(i*pi/19)];
+ beam(end(j),end(j+1),.021,ink);
  const [a,b,c]=end(j);
- post(a,b,c-.08,.022,.15,ink);
- put(a,b,c-.18,.068,.068,.095,j%3?0xffe89a:0xff9857,sphere,lit);
- put(a,b-.08,c-.18,.56,.56,1,0xffb057,disk,halo).rotation.x=pi/2;
+ put(a,b,c-.115,.068,.068,.095,j%3?0xffe89a:0xff9857,sphere,lit);
 }
 for(const [a,b] of [layout.post,layout.end]){
  const h=a===layout.post[0]?2.37:1.9;
@@ -837,55 +866,25 @@ for(const [a,b] of [layout.post,layout.end]){
 beam([...layout.post,2.37],[...layout.end,1.9],.025,cream);
 put(layout.stop+.77,-2.15,.118,.177,1.01,.205,wood);
 for(let j=0;j<34;j++){
- const a=6.35+(j*4.55)%10.52,b=-6.94+(j*2.37)%6.59;
+ const a=8.85+(j*4.55)%8.11,b=-6.94+(j*2.37)%6.59;
  put(a,b,.052,.174,.174,1,j%2?0xe19938:0xc25c32,disk,leaves).rotation.z=j;
 }
 
-// Two connected lots beyond the sprinkler. Keep the through path open.
-put(19.87,-3.48,.001,4.99,7.57,.036,0x7e954b,cube,paving);
-put(24.79,-3.48,.001,4.83,7.57,.036,0x987044,cube,paving);
-for(let j=0;j<17;j++)put(24.78,-7.06+j*.439,.027,4.69,.42,.031,j%2?0xc48058:0xaa5f46,cube,paving);
-for(let j=0;j<9;j++)put(17.68+j*.534,-4.33+.1*Math.cos(j*2),.04,.252,.339,.06,j%2?0xcb9c7d:0xd6ae77,cylinder);
-for(const x of [17.38,22.37,27.2]){
- for(const y of [-5.38,-3.28]){
-  if(x===27.2)continue;
-  put(x,y,.81,.18,.18,1.64,teal);
-  bulb(x,y,1.69,.12,.12,.13,cream);
- }
- post(x,.91,1.71,.06,3.42,wood);light(x,.91,3.45,3.8);
- beam([x,.91,3.42],[x,-.02,3.45],.064,wood);
+// A small cold frame and potting bench occupy one side of the second lot.
+put(18.79,-7.87,.487,2.23,.98,.92,teal);block(18.79,-7.87,2.23,.98);
+put(18.79,-7.87,.985,2.38,1.1,.116,cedar);
+for(let j=0;j<4;j++){
+ const a=18.01+j*.51;
+ post(a,-7.84,1.198,.181,.32,j%2?0xcc5630:0x419487);
+ for(let k=0;k<6;k++)bulb(a+.12*Math.cos(k),-7.84+.1*Math.sin(k),1.42,.085,.065,.198,k%2?0x55732c:0x9fb633).rotation.y=.65*Math.cos(k);
+ bulb(a,-7.84,1.67,.11,.118,.096,j%2?0xffac36:0xe85851);
 }
-for(const u of [17.38,22.37]){
- const w=u<20?4.99:4.83;
- for(let j=0;j<12;j++){
-  const at=k=>[u+w*k/12,-.02,3.45-.42*Math.sin(pi*k/12)];
-  beam(at(j),at(j+1),.025,ink);
-  const [a,b,c]=at(j);
-  post(a,b,c-.097,.028,.17,ink);
-  put(a,b,c-.21,.074,.074,.111,j%3?0xffe28a:0xff9760,sphere,lit);
- }
-}
-// Lean-to potting shed and ceramic bells.
-for(let j=0;j<10;j++){
- const a=17.74+j*.451;
- put(a,-.33,1.56,.438,.14,2.91,0x27565b);
- put(a,-.42,1.98,.39,.06,1.52,j%3?0xa96d67:0xffaf55,cube,lit);
- put(a,-.81,3,.447,1.31,.115,j%2?teal:0x276165).rotation.x=.34;
-}
-for(const h of [1.15,1.95,2.81])put(19.8,-.47,h,4.59,.13,.099,teal);
-put(19.79,-.83,.92,4.28,.92,.14,cedar);block(19.8,-.8,4.22,.94);
-for(const a of [17.88,19.43,21.72])post(a,-1.18,.51,.081,.9,wood);
-for(let j=0;j<7;j++){
- const a=18.01+j*.57;
- post(a,-.87,1.121,.183,.33,j%2?0xcc5630:0x419487);
- for(let k=0;k<6;k++)bulb(a+.12*Math.cos(k),-.89+.1*Math.sin(k),1.42,.085,.065,.198,k%2?0x55732c:0x9fb633).rotation.y=.65*Math.cos(k);
- bulb(a,-.88,1.67,.11,.118,.096,j%2?0xffac36:0xe85851);
-}
-beam([18.83,-.38,2.63],[18.83,-1.69,2.63],.077,wood);
-put(18.89,-1.69,2.62,1.29,.08,.085,wood);
+post(18.01,-7.36,1.34,.055,2.68,wood);
+beam([18.01,-7.36,2.63],[18.89,-6.55,2.63],.077,wood);
+put(18.89,-6.55,2.62,1.29,.08,.085,wood);
 const chimes=[];
 for(let i=-1;i<=1;i++){
- const g=new T.Group();g.position.set(18.89+i*.431,-1.69,2.62);scene.add(g);
+ const g=new T.Group();g.position.set(18.89+i*.431,-6.55,2.62);scene.add(g);
  const len=1.01-.21*Math.abs(i);
  const bell=new T.Mesh(new T.CylinderGeometry(.119,.201,.267,14).rotateX(pi/2),new T.MeshLambertMaterial({color:[0xff9849,0x59b5b0,0xffc650][i+1]}));
  bell.position.z=-len;
@@ -895,10 +894,10 @@ for(let i=-1;i<=1;i++){
  bead.position.z=-len-.2;bead.scale.setScalar(.064);
  g.add(thread,bell,bead);chimes.push(g);
 }
-for(const a of [18.38,20.1,21.48]){
- put(a,-6.56,.192,1.13,.78,.41,cedar);block(a,-6.56,1.14,.77);
+for(const a of [18.38,19.66,20.94]){
+ put(18.19,-2-(a-18.38),.192,1.13,.78,.41,cedar);block(18.19,-2-(a-18.38),1.14,.77);
  for(let k=0;k<7;k++){
-  const u=a+.41*Math.sin(k*3.9),v=-6.53+.25*Math.cos(k*4),h=.86+.22*Math.cos(k*1.4);
+  const u=18.19+.41*Math.sin(k*3.9),v=-2-(a-18.38)+.25*Math.cos(k*4),h=.86+.22*Math.cos(k*1.4);
   post(u,v,h/2,.024,h,0x41602c);
   bulb(u,v,h*.68,.177,.101,.069,0x66903c).rotation.y=.61*Math.sin(k);
   for(let i=0;i<6;i++)bulb(u+.125*Math.sin(i*pi/3),v-.02,h+.125*Math.cos(i*pi/3),.073,.053,.084,0xffae1a);
@@ -923,24 +922,25 @@ for(let i=0;i<19;i++){
  bulb(28.41,b,.94,.33,.34,.25,i%2?0xce6339:0xaa4245);
 }
 // A red checked picnic table, thermos, and stack of chocolate chip cookies.
-for(const a of [23.14,26.81]){
- post(a,-.49,1.41,.064,2.82,wood);
- for(const b of [-6.53,-.92])pot(a,b);
+for(let j=0;j<12;j++)put(24.79,-8.61+j*.346,.029,4.53,.341,.026,j%2?0xc48058:0xaa5f46,cube,paving);
+for(const a of [22.69,26.88]){
+ post(a,-8.61,1.58,.064,3.16,wood);
+ for(const b of [-5.69,-1.29])pot(a,b);
 }
 for(let j=0;j<12;j++){
  const a=23+j*.328;
- put(a,-.96,2.85,.329,1.69,.091,j%2?cream:0xd54042).rotation.x=.15;
- bulb(a,-1.78,2.62,.164,.072,.13,j%2?cream:0xd54042);
+ put(a,-8.84,3.01,.329,1.39,.091,j%2?cream:0xd54042).rotation.x=-.15;
+ bulb(a,-8.15,2.82,.164,.072,.13,j%2?cream:0xd54042);
 }
-for(const a of [24.11,26.09])for(const b of [-1.22,-2.1])post(a,b,.49,.069,.97,wood);
-put(25.1,-1.61,.938,2.57,1.28,.138,wood);block(25.1,-1.61,2.57,1.28);
+for(const a of [24.11,26.09])for(const b of [-7.18,-8.06])post(a,b,.49,.069,.97,wood);
+put(25.1,-7.57,.938,2.57,1.28,.138,wood);block(25.1,-7.57,2.57,1.28);
 for(let j=0;j<12;j++)for(let k=0;k<7;k++){
  const c=[0xffe7c3,0xe89577,0xcb3734][j%2+k%2];
- put(23.885+j*.22,-2.27+k*.22,1.032,.221,.221,.045,c);
- if(!k)put(23.885+j*.22,-2.36,.864,.221,.05,.34,c);
+ put(23.885+j*.22,-8.23+k*.22,1.032,.221,.221,.045,c);
+ if(k===6)put(23.885+j*.22,-6.825,.864,.221,.05,.34,c);
 }
-post(24.33,-1.42,1.359,.144,.61,teal);post(24.33,-1.42,1.698,.142,.079,cream);
-post(24.76,-1.87,1.159,.126,.23,cream);post(24.76,-1.87,1.281,.099,.022,ink);
+post(24.33,-7.38,1.359,.144,.61,teal);post(24.33,-7.38,1.698,.142,.079,cream);
+post(24.76,-7.83,1.159,.126,.23,cream);post(24.76,-7.83,1.281,.099,.022,ink);
 post(picnic.x,picnic.y,1.092,.487,.064,cream);
 const cookies=new T.Group();scene.add(cookies);
 const parcel=trinket(T,'cookie');scene.add(parcel);
@@ -1291,7 +1291,7 @@ function view(index){
   [18.81,4.82,-.40,1.57,4.27,3.65,.45],
   [26.44,8.82,.93,0,3.42,1.51,.16],
   [26,5.2,.75,0,3.48,1.55,.18],
-  [23,1.28,.82,0,3.48,1.55,.18],
+  [23,2.14,.82,0,3.48,1.55,.18],
   [24,8.82,.54,0,3.6,1.66,.2],
   [18,6,0,-pi/2,3.65,2.95,.39],
   ...bins.map(b=>[b.x+.25,b.y-1.01,.91,0,2.94,1.57,.21]),
@@ -1355,7 +1355,7 @@ canvas.onwheel=e=>{if(inside)return;if(!looking)dist=T.MathUtils.clamp(dist+e.de
 const ramp=(a,b)=>Math.abs(a-21.5)<.82&&b>9.68&&b<14.45?(b-9.68)*.66:0;
 function ground(a,b,below=false){
  if(!below&&z>2.68&&(bridge(a,b)||onRoof(a,b)||(a>=20.78&&a<=22.32&&b>14.02&&b<14.84)))return roofHeight;
- if(b<.32&&(a<6.09||a>26.95||b< -6.93))return null;
+ if(b<.32&&(a<8.76||a>26.95||b<lots[yardIndex(a)].wall+.31))return null;
  if(b<.32){
   const g=garden;
   if(Math.hypot(a-layout.bed[0],(b-layout.bed[1])*1.47)<.89)return null;
@@ -1894,7 +1894,7 @@ function move(dt){
   const u=x-b.x,v=y-b.y,t=u*dx+v*dy;
   return t>0&&t<dist+1&&Math.abs(u*dy-v*dx)<1.48;
  });
- const raised=(inGarden()&&x>16.7)||rearYard||overBin||riding||track||(climb&&!climb.shaft);
+ const raised=inGarden()||rearYard||overBin||riding||track||(climb&&!climb.shaft);
  let len=dist;
  if(!pose||raised)for(let t=.46;t<dist;t+=.12){
   const obstacles=raised||climb||branch||jump?buildings:blocks;
@@ -1904,13 +1904,20 @@ function move(dt){
  camBlend=camBlend===null?goal:camBlend+(goal-camBlend)*(1-Math.exp(-dt*8));
  binBlend+=(Number(overBin)-binBlend)*(1-Math.exp(-dt*10));
  len=T.MathUtils.lerp(len,Math.min(1.08,len),binBlend);
- // Approach the rear coping from above the shed and picnic awning.
- const overhead=x>=17.18&&x<=27.4&&y<1.8?smooth(-2.1,-.16,y)*(1-smooth(.4,1.8,y))*smooth(.1,1.45,z):0;
+ // Keep the camera inside the laneway when the other row is behind us.
+ const overhead=inGarden()?smooth(-7.75,-9.85,y):0;
  len=mix(len,1.37,overhead);
  const lift=Math.max(height,3.45+pitch+1.16*binBlend)+overhead*2.57;
  camera.position.set(x-dx*len,y-dy*len,z+T.MathUtils.lerp(height*len/dist+.85*(1-len/dist),lift,camBlend));
  camera.lookAt(x+dx*(1-.35*camBlend),y+dy*(1-.35*camBlend),
   T.MathUtils.lerp(camera.position.z-(len+1)*Math.tan(pitch),z+.68-Math.sin(pitch-.2),camBlend));
+ if(inGarden()&&!jump&&!climb&&!riding&&!looking){
+  const lane=smooth(-2.5,1.64,y);
+  const back=Math.min(dist,dy<-.1?Math.max(2.43,(4.17-y)/-dy):dist);
+  const h=2.92+lane*.38;
+  camera.position.set(x-dx*back,y-dy*back,z+h);
+  camera.lookAt(x+dx*1.1,y+dy*1.1,z+1.02-.22*lane);
+ }
 }
 
 // A brief sniff from Grande's eye level. The world and sight checks keep running.
@@ -2339,19 +2346,19 @@ function courtyardUI(){
  for(let i=0;i<3;i++)chimes[i].rotation.y=Math.exp(-ringAge*1.6)*.91*Math.sin(ringAge*11+i);
  const r=garden.owner;
  const state={watch:'Guarding the picnic',listening:'Heard something',out:'Investigating',inspect:'Distracted',return:'Heading back'};
- const label=complete?'Dinner stashed':carrying?'← Return to the dog bed':
-  x>22.37?'Take the cookie':x>17.38?'Distract the homeowner':'Find the picnic cookie →';
+ const label=complete?'Dinner stashed':carrying?'Return to the dog bed':
+  x>22.37?'Take the cookie':x>17.38?'Distract the homeowner':'Find the picnic cookie';
  yardPanel.hidden=!inGarden()||nav.hidden||looking||inside||dinner||book.open;
  if(yardPanel.hidden)return;
- const words=[yardNames[yardIndex(x)],label,observed()?'In sight!':state[r.phase]];
+ const words=[y>gateLine?'Laneway':yardNames[yardIndex(x)],label,(observed()?'In sight!':state[r.phase])+'   ·   O  Overview'];
  for(let i=0;i<3;i++)if(yardPanel.children[i].textContent!==words[i])yardPanel.children[i].textContent=words[i];
 }
 const drawGarden=furnish(T,scene,soft);
 let garden=neighbourhood(),lastReaction,follow=0,focusX=0,closeup=0,reachFor=null;
-const inGarden=()=>x>5.78&&x<27.3&&y<=.32;
+const inGarden=()=>x>8.4&&x<27.42&&y<=2.41;
 function patioView(){
  if(inside||book.open||digging||heist||dinner)return;
- view(1);keys.clear();x=8.61;y=-5.59;z=0;yaw=0;facing=0;dist=5.15;height=3.58;pitch=.352;pose=false;
+ view(1);keys.clear();x=14.84;y=1.72;z=0;yaw=pi;facing=pi;dist=4.18;height=3.84;pitch=.22;pose=false;
  follow=closeup=0;reachFor=null;
 }
 function patioUse(){
@@ -2379,6 +2386,10 @@ function patioTick(dt){
  document.body.classList.toggle('patio',inGarden()&&!looking&&!inside&&!dinner&&!nav.hidden);
 }
 function patioCamera(dt){
+ if(inGarden()&&!looking&&keys.has('KeyO')){
+  camera.position.set(18.88,9.37,14.96);
+  camera.lookAt(17.92,-5.21,1.59);return;
+ }
  if(!inGarden()||x>17.38||looking||jump||climb){follow=closeup=0;return}
  const {sheet,shade,cart,snack,dog}=garden;
  const watching=sheet.v>0||shade.w>0||cart.v>0||snack.mode==='air'||dog.mood==='chase'||dog.mood==='carry'||(snack.mode==='mouth'&&garden.field.time-lastReaction.time<2.38);
@@ -2394,7 +2405,7 @@ function patioCamera(dt){
  const aim=camera.getWorldDirection(new V()).multiplyScalar(dist).add(camera.position);
  const chaseX=Math.min(15.35,focusX);
  const centre=new V(mid,-2.88,.94).lerp(new V(chaseX,snack.mode==='mouth'?dog.y:-3.02,.72),closeup);
- const vantage=new V(mid,-8.56-w*.41,4.48+w*.21).lerp(new V(chaseX-1.84,centre.y-3.79,2.32),closeup);
+ const vantage=new V(mid,3.47+w*.38,4.48+w*.21).lerp(new V(chaseX-1.84,centre.y+3.79,2.96),closeup);
  camera.position.lerp(vantage,follow);
  camera.lookAt(aim.lerp(centre,follow));
 }

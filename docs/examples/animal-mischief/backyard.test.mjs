@@ -59,8 +59,8 @@ test('fixed substeps agree across input frame rates and recipe round trips',()=>
 });
 test('interaction reach uses height and location',()=>{
  const s=playYard();
- assert.equal(s.nearby(8.61,-5.59,0).id,'tap');
- assert.equal(s.nearby(8.61,-5.59,1.52),undefined);
+ assert.equal(s.nearby(11.2,-6.41,0).id,'tap');
+ assert.equal(s.nearby(11.2,-6.41,1.52),undefined);
  assert.equal(s.nearby(13.94,-3.1,0).id,'brake');
  assert.equal(s.nearby(12.74,-3.1,0).id,'push');
  assert.equal(s.nearby(8,-6.7,0),undefined);

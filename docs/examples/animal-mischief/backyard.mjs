@@ -1,7 +1,7 @@
 import {reactionField,flight,bindReactions} from '../../../control/lib/graph/rupa/reactions.js';
 
 export const layout={
- post:[7.3,-2.15],end:[10.62,-2.15],tap:[9.33,-4.45],shade:[11.65,-2.15],
+ post:[9.72,-4.98],end:[10.62,-2.15],tap:[11.75,-7.28],shade:[11.65,-2.15],
  cart:[13.32,-2.15],bed:[15.72,-5.6],stop:15.72
 };
 const at=([x,y],z=0)=>({x,y,z});

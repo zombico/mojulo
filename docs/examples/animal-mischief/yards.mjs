@@ -1,10 +1,19 @@
 // Each run drives both the cedar geometry and movement. Shared points are junctions.
 export const cap=1.52;
+// Rear gates open north onto the shared lane. Each lot owns the ground
+// between its two side fences, all the way back to its house.
+export const rear=.31,lane=1.58,gateHalf=.84;
+export const lots=[
+ {left:8.58,right:17.38,gate:14.84,wall:-10.72},
+ {left:17.38,right:22.37,gate:20.69,wall:-11.48},
+ {left:22.37,right:27.2,gate:24.28,wall:-10.29}
+];
 export const runs=[
- [[17.38,.31],[22.37,.31],[27.2,.31]],
- [[17.38,-7.28],[17.38,-5.38]],[[17.38,-3.28],[17.38,.31]],
- [[22.37,-7.28],[22.37,-5.38]],[[22.37,-3.28],[22.37,.31]],
- [[27.2,.31],[27.2,-7.28]],
+ ...lots.flatMap(({left,right,gate,wall},i)=>[
+  [[left,Math.max(wall,lots[i-1]?.wall??wall)],[left,rear],[gate-gateHalf,rear]],
+  [[gate+gateHalf,rear],[right,rear]]
+ ]),
+ [[lots.at(-1).right,rear],[lots.at(-1).right,lots.at(-1).wall]],
  [[2.43,6],[2.43,3.5],[18,3.5],[18,10],[18,16],[14.75,16]],
  [[18,10],[14.75,10]],
  [[2.43,8.86],[2.43,15.58]],[[2.43,18.6],[2.43,22.17]]

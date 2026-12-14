@@ -1,20 +1,25 @@
 import {playYard,layout,links} from './backyard.mjs';
 
-export const planter={x:18.89,y:-1.69,z:1.25};
-export const picnic={x:25.55,y:-1.51,z:1};
-export const gateY=-4.33;
+import {lots,lane,rear} from './yards.mjs';
+export const planter={x:18.89,y:-6.55,z:1.25};
+export const picnic={x:25.55,y:-7.47,z:1};
+export const gateY=lane;
 export const yardNames=['Barbecue','Potting garden','Picnic'];
-export const yardIndex=x=>x<17.38?0:x<22.37?1:2;
-const home={x:24.28,y:-2.58};
+export const yardIndex=x=>x<lots[0].right?0:x<lots[1].right?1:2;
+const home={x:24.28,y:-6.29};
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 export function neighbourhood(plan=layout,connections=links){
- const owner={...home,z:0,task:'check',name:'Homeowner',angle:2.18,step:0,phase:'watch'};
+ const owner={...home,z:0,task:'check',name:'Homeowner',angle:.69,step:0,phase:'watch'};
  const pots={...planter};
  let path=[],hold=0,priority=0,ringAt=-10,carrying=false,complete=false;
  // Each destination has an approach from the shared path. Reverse along
  // that path first so a new sound never sends the resident through a fence.
  function walkTo(destination){
-  path=[{x:owner.x,y:gateY},{x:destination.x,y:gateY},destination];
+  const exit=lots[yardIndex(owner.x)].gate,entry=lots[yardIndex(destination.x)].gate;
+  path=[];
+  if(owner.y<rear)path.push({x:exit,y:owner.y},{x:exit,y:gateY});
+  else if(owner.y<gateY)path.push({x:owner.x,y:gateY});
+  path.push({x:entry,y:gateY},{x:entry,y:destination.y},destination);
  }
  function investigate(r,e){
   const crash=e.kind==='stop';
@@ -22,7 +27,7 @@ export function neighbourhood(plan=layout,connections=links){
   const rank=crash?2:1;
   if(rank<priority)return;
   priority=rank;
-  const destination=crash?{x:e.x-.73,y:-3.29}:{x:e.x+.32,y:e.y-.91};
+  const destination=crash?{x:e.x-.73,y:-.99}:{x:e.x+.32,y:e.y+.95};
   walkTo(destination);
   r.phase='listening';r.task='check';hold=.78;
   r.angle=Math.atan2(e.x-r.x,r.y-e.y);
@@ -37,8 +42,8 @@ export function neighbourhood(plan=layout,connections=links){
   while(path.length&&dist(owner,path[0])<.001)path.shift();
   if(!path.length){
    owner.task='check';
-   if(owner.phase==='return'){owner.phase='watch';owner.angle=2.18}
-   else{owner.phase='inspect';owner.angle=priority===2?2.67:-2.82;hold=priority===2?14:9}
+   if(owner.phase==='return'){owner.phase='watch';owner.angle=.69}
+   else{owner.phase='inspect';owner.angle=priority===2?.58:-.31;hold=priority===2?14:9}
    return;
   }
   owner.task='walk';

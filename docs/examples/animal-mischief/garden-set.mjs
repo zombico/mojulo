@@ -24,12 +24,12 @@ export function furnish(T,scene,soft){
  post(spinner,sea,0,0,-.23,.32,.16);post(spinner,gold,0,0,-.09,.088,.25);
  post(spinner,red,0,0,.04,.071,.64).rotation.x=pi/2;
  oval(spinner,gold,0,.29,.04,.115,.09,.106);
- const path=new T.CatmullRomCurve3([[6,-4.7,.29],[6.5,-4.9,.09],[7.2,-5.43,.09],[8.25,-5.1,.103],[7.86,-4.83,.09],[7.34,-5.4,.061],[8.27,-5.57,.071],[...layout.tap,.1]].map(a=>new T.Vector3(...a)));
+ const path=new T.CatmullRomCurve3([[9.21,-10.64,.43],[9.33,-8.98,.09],[10.08,-8.33,.09],[11.16,-8.18,.103],[10.66,-7.81,.09],[10.01,-8.24,.061],[10.94,-8.4,.071],[...layout.tap,.1]].map(a=>new T.Vector3(...a)));
  piece(root,new T.TubeGeometry(path,60,.045,8),sea,0,0,0,1,1,1);
  const drops=new T.InstancedMesh(ball,new T.MeshBasicMaterial({color:0xa5eeff,transparent:true,opacity:.83,depthWrite:false}),126);
  drops.frustumCulled=false;root.add(drops);
  const dummy=new T.Object3D();
- const puddle=oval(root,0x54868a,9.36,-1.1,.033,1,1,.011);
+ const puddle=oval(root,0x54868a,10.25,-4.23,.033,1,1,.011);
  const laundry=group(root);
  const towel=new T.PlaneGeometry(1.68,1.32,18,10).rotateX(pi/2);
  const cloth=piece(laundry,towel,white,0,0,0,1,1,1);
@@ -125,7 +125,7 @@ export function furnish(T,scene,soft){
    dummy.scale.setScalar(.021+.017*a);dummy.updateMatrix();drops.setMatrixAt(n++,dummy.matrix);
   }
   drops.count=n;drops.instanceMatrix.needsUpdate=true;
-  laundry.position.set(sheet.x,sheet.y,sheet.z);peg.rotation.y=sheet.free?1.5:0;
+  laundry.position.set(sheet.x,sheet.y,sheet.z);laundry.rotation.z=Math.atan2(layout.end[1]-layout.post[1],layout.end[0]-layout.post[0]);peg.rotation.y=sheet.free?1.5:0;
   cloth.material.color.set(white).lerp(new T.Color(0x65a7ca),sheet.wet);
   for(let i=0;i<pos.count;i++){
    const x=base[i*3],z=base[i*3+2],f=.66-z;

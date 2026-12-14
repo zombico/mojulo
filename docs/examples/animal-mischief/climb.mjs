@@ -5,7 +5,7 @@ export const fenceGrip={kind:'fence',steps:fenceSteps,top:1.52};
 export const handOffset=.96;
 export const supports=[
  ...[6,27].map(y=>({kind:'bark',label:'Maple',x:26,y,radius:.238,branch:2.65})),
- {kind:'timber',label:'Cedar pole',x:23,y:2,radius:.109},
+ {kind:'timber',label:'Cedar pole',x:23,y:2.86,radius:.109},
  {kind:'pipe',label:'Drainpipe',x:26.44,y:9.6,radius:.088,secured:true,roof:true},
  {kind:'ladder',label:'Ladder',x:24,y:9.6,radius:.064,secured:true,roof:true}
 ].map(item=>({...item,steps:Array.from({length:7},(_,i)=>(i+1)*.32)}));
