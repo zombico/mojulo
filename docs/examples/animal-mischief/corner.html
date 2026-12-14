@@ -77,6 +77,8 @@ nav[hidden],#time[hidden]{display:none}
 #kitchen button:active{background:#316864;border-radius:12px}
 #kitchen footer{padding:.23em}
 @media(max-width:560px){#kitchen button{padding:.7em .4em}}
+.patio nav:first-of-type,.patio #radar,.patio #time,.patio #sniff,.patio #bag{display:none!important}
+.patio #hint{bottom:16px;font-size:clamp(11px,1.55vw,15px)}
 </style>
 <div id="mealbar"><strong id="course"></strong>　<button id="skip">Skip ›</button></div>
 <div id="radar" hidden><canvas width="400" height="400" aria-label="Scent map"></canvas><output></output></div>
@@ -89,12 +91,14 @@ nav[hidden],#time[hidden]{display:none}
 <button data-key="KeyE">E Use</button><button data-key="Tab">Tab View</button>
 <button data-key="KeyR" hidden>R Replay</button><button data-key="Escape">Esc Exit</button></footer>
 </section>
-<nav><button id="bake">K Bakery</button> · <button id="taste">M Taste</button> · <button data-view="14">G Dig</button> · <button data-view="13">T Trail</button> · <button data-view="10">B Porch bin</button> · <button id="pie">P Pizza bins</button> · <button data-view="0">0 Rooftops</button> · <button data-view="7">7 Tree</button> · <button data-view="9">9 Ladder</button> · <button data-view="6">6　Drain</button> · <button data-view="5">5　Fences</button> · <button data-view="1">1　Porch</button> · <button data-view="2">2　Lane</button> · <button data-view="3">3　Crossing</button><span>WASD　Drag look　Space climb　J jump down　E use</span><button data-view="4">4　Grande</button> · <button id="hide">H　Hide</button></nav>
+<nav><button id="patio">Y Yard</button> · <button id="taste">M Taste</button> · <button data-view="14">G Dig</button> · <button data-view="13">T Trail</button> · <button data-view="10">B Porch bin</button> · <button id="pie">P Pizza bins</button> · <button data-view="0">0 Rooftops</button> · <button data-view="7">7 Tree</button> · <button data-view="9">9 Ladder</button> · <button data-view="6">6　Drain</button> · <button data-view="5">5　Fences</button> · <button data-view="1">1　Porch</button> · <button data-view="2">2　Lane</button> · <button data-view="3">3　Crossing</button><span>WASD　Drag look　Space climb　J jump down　E use</span><button data-view="4">4　Grande</button> · <button id="hide">H　Hide</button></nav>
 <nav id="time"><output id="clock"></output><input id="seek" aria-label="Minutes from dusk" type="range" min="0" max="360" step=".1"><button id="pause"></button><button id="rate">1×</button></nav>
 <nav id="hint" hidden></nav>
 <nav id="acts" style="bottom:78px" hidden><button data-act="blink">Blink</button> · <button data-act="sniff">Sniff</button> · <button data-act="scratch">Scratch</button></nav>
 <script type="importmap">/*modules*/</script>
 <script type="module">
+import {playYard,layout} from 'backyard';
+import {furnish} from 'gardenSet';
 import {bakerySet} from 'pasticceria';
 import {floors,liftX,doors,bridge,entrance,routes,restore,nearby,operate,objective} from 'bakery';
 import {meals,bitePose,crunchSamples} from 'meal';
@@ -792,6 +796,42 @@ for(let j=0;j<82;j++){
  const a=14.3+rand()*3.45,b=3.86+rand()*5.94;
  put(a,b,.058,.14,.14,1,pick(fall),disk,leaves).rotation.z=rand()*pi;
 }
+// The fourth side opens to the lane. The existing cedar rail at y=3.5
+// remains reachable from both gardens.
+put(11.55,-3.48,.001,11.84,7.64,.035,0x839348,cube,paving);
+for(let j=0;j<14;j++)put(11.53,-3.57+j*.259,.022,10.96,.25,.023,j%2?0xc18161:0xb87553,cube,paving);
+for(let j=0;j<10;j++)put(16.72,-6.43+j*.692,.026,.81,.674,.035,0xb27868,cube,paving);
+for(const side of [5.76,17.38]){
+ for(let j=0;j<42;j++)put(side,-7.17+j*.18,.69,.094,.174,1.38,j%3?0xa85b44:0xba7054);
+ for(const z of [.3,1.37])put(side,-3.47,z,.154,7.65,.113,cream);
+ for(const y of [-6.92,-3.38,.16]){
+  post(side,y,1.46,.078,2.92,wood);
+  light(side,y,2.88,3);
+ }
+}
+for(let j=0;j<64;j++)put(5.91+j*.18,-7.28,.11,.175,.09,.22,j%2?0x874630:wood);
+put(11.58,-7.28,.243,11.67,.15,.09,cream);
+for(let j=0;j<44;j++)put(5.91+j*.18,.31,.63,.175,.088,1.26,j%3?0xbd714c:0x974136);
+put(9.74,.31,1.3,7.98,.19,.15,cream);block(9.74,.31,7.98,.12);
+for(let j=0;j<24;j++){
+ const end=i=>[5.76+.484*i,.16,2.88-.55*Math.sin(i*pi/24)];
+ beam(end(j),end(j+1),.022,ink);
+ const [a,b,c]=end(j);
+ post(a,b,c-.08,.022,.15,ink);
+ put(a,b,c-.18,.068,.068,.095,j%3?0xffe89a:0xff9857,sphere,lit);
+ put(a,b-.08,c-.18,.56,.56,1,0xffb057,disk,halo).rotation.x=pi/2;
+}
+for(const [a,b] of [layout.post,layout.end]){
+ const h=a===layout.post[0]?2.37:1.9;
+ post(a,b,h/2,.061,h,teal);bulb(a,b,h,.109,.109,.109,cream);
+}
+beam([...layout.post,2.37],[...layout.end,1.9],.025,cream);
+put(layout.stop+.77,-2.15,.118,.177,1.01,.205,wood);
+for(let j=0;j<34;j++){
+ const a=6.35+(j*4.55)%10.52,b=-6.94+(j*2.37)%6.59;
+ put(a,b,.052,.174,.174,1,j%2?0xe19938:0xc25c32,disk,leaves).rotation.z=j;
+}
+
 finish();
 // Paint the horizon separately. This stream never advances the neighbourhood seed.
 const midnight=texture(2048,(g,n)=>{
@@ -1148,6 +1188,10 @@ function previewMeal(){
 document.querySelector('#taste').onclick=previewMeal;
 document.querySelector('#skip').onclick=()=>{if(dinner)finishMeal()};
 onkeydown=e=>{
+ if(!inside&&!book.open&&!dinner&&!heist&&!digging&&!e.repeat){
+  if(e.code==='KeyY')return patioView();
+  if(e.code==='KeyR'&&inGarden()){garden=playYard();lastReaction=null;patioView();return}
+ }
  if(inside){e.preventDefault();keys.add(e.code);if(!e.repeat)kitchenKey(e.code);return}
  if(e.code==='KeyK'&&!e.repeat)return enterBakery(doors[0]);
  if(dinner){if(['Escape','Space'].includes(e.code)){e.preventDefault();finishMeal()}return}
@@ -1184,7 +1228,13 @@ canvas.onwheel=e=>{if(inside)return;if(!looking)dist=T.MathUtils.clamp(dist+e.de
 const ramp=(a,b)=>Math.abs(a-21.5)<.82&&b>9.68&&b<14.45?(b-9.68)*.66:0;
 function ground(a,b,below=false){
  if(!below&&z>2.68&&(bridge(a,b)||onRoof(a,b)||(a>=20.78&&a<=22.32&&b>14.02&&b<14.84)))return roofHeight;
- if(a< -2.62||a>26.95||b<.32||b>27||blocks.some(([u,v,w,d])=>Math.abs(a-u)<w+.24&&Math.abs(b-v)<d+.24))return null;
+ if(b<.32&&(a<6.09||a>17.08||b< -6.93))return null;
+ if(b<.32){
+  const g=garden;
+  if([layout.post,layout.end,layout.shade].some(([u,v])=>Math.hypot(a-u,b-v)<.405)||
+   (Math.abs(a-g.cart.x)<1.08&&Math.abs(b-g.cart.y)<.69))return null;
+ }
+ if(a< -2.62||a>26.95||b>27||blocks.some(([u,v,w,d])=>Math.abs(a-u)<w+.24&&Math.abs(b-v)<d+.24))return null;
  return ramp(a,b);
 }
 let track=null,riding=false,climb=null,branch=null,jump=null,gotSlice=false,spin=0,notice='',until=0,alert=0,seen=false;
@@ -1406,6 +1456,7 @@ function progressJump(dt){
  if(p.done){x=j.p.x;y=j.p.y;z=0;jump=null}
 }
 function action(key){
+ if(key==='KeyE'&&inGarden()&&!climb&&!jump)return patioUse();
  const door=entrance(x,y,z);
  if(key==='KeyE'&&door)return enterBakery(door);
  if(key==='KeyE'&&atSoil())return sniffed?startDig():say('L1 / Q  ·  Sniff the loose soil');
@@ -1480,7 +1531,10 @@ function feedback(dt){
  const grip=target();
  const site=nearVault();
  const doorway=entrance(x,y,z);
- const prompt=doorway?'E  ·  Cannoli bakery  /  '+doorway.name:atSoil()?(sniffed?'E  ·  Dig here':'L1 / Q  ·  Sniff the loose soil'):!tracking&&!pack.searched.includes(0)&&Math.hypot(x-trailStart[0],y-trailStart[1])<2?'L1 / Q  ·  Pick up the scent of dinner':site>=0?(pack.searched.includes(site)?'Empty  ·  I to open backpack':'E  ·  Crack the green bin'):jump?'':track?({fork:'Maple fork',arbor:'Garden arbor',trellis:'Cedar trellis'})[track.kind]+'  ·  Walk across or J to jump down':
+ const prop=inGarden()&&garden.nearby(x,y,z);
+ const yardHint=prop?'E  ·  '+prop.label+'     /     WASD  Move     /     R  Reset':
+  'WASD  Move   ·   Drag  Look   ·   E  Use   ·   R  Reset';
+ const prompt=inGarden()?yardHint:doorway?'E  ·  Cannoli bakery  /  '+doorway.name:atSoil()?(sniffed?'E  ·  Dig here':'L1 / Q  ·  Sniff the loose soil'):!tracking&&!pack.searched.includes(0)&&Math.hypot(x-trailStart[0],y-trailStart[1])<2?'L1 / Q  ·  Pick up the scent of dinner':site>=0?(pack.searched.includes(site)?'Empty  ·  I to open backpack':'E  ·  Crack the green bin'):jump?'':track?({fork:'Maple fork',arbor:'Garden arbor',trellis:'Cedar trellis'})[track.kind]+'  ·  Walk across or J to jump down':
   branch?'Maple  ·  Follow the fork to the roof or Space to climb down':
   riding&&(Math.abs(y-6)<.38||Math.abs(y-16)<.38)&&x>17.65?'Follow the pale beam across the lane  ·  WASD to walk':
   climb?.shaft?climb.s.label+'  ·  Space climb down  ·  J jump down':riding?'Quiet walk  ·  Direction + Space to lower or J to jump':
@@ -1671,6 +1725,16 @@ function move(dt){
  for(const [b,p,q] of saved){p.copy(b.position);q.copy(b.quaternion)}
  idle(dt,moving||climb||jump,low);
  panda.position.set(x,y,z);panda.rotation.z=facing;
+ if(reachFor){
+  reachFor.t+=dt;
+  const a=reachFor,weight=Math.sin(pi*Math.min(1,a.t/.56));
+  if(!moving&&inGarden()&&!climb&&!jump){
+   const low=a.height<.7;
+   rotate(balancingBody,bones.pelvis.position.clone(),low?-.47*weight:0,0,0);
+   for(const leg of legs)if(leg.front)gripLimb(leg,new V(.145*leg.side,.55,a.height).divideScalar(size),weight);
+  }
+  if(a.t>=.56||moving||!inGarden())reachFor=null;
+ }
  if(climb)gripPose(climb);
  if(jump){
   const {dip,tuck}=jump.pose;
@@ -1688,14 +1752,14 @@ function move(dt){
  feet.scale.set(riding||track||branch ? railWidth*1.16 : 2.14,riding||track||branch?1.14:1.58,1);
  feet.rotation.z=facing;
  // Lift over the low fences. Keep the camera on this side of tall buildings.
- const garden=(!pose||yardView)&&x>13.86&&x<20.35&&y>2.4&&y<17.5;
+ const rearYard=(!pose||yardView)&&x>13.86&&x<20.35&&y>2.4&&y<17.5;
  // The trail hooks around the bin. Lift before the lid gets between
  // Grande and the follow camera, including when retracing an empty bin.
  const overBin=!pose&&bins.some(b=>{
   const u=x-b.x,v=y-b.y,t=u*dx+v*dy;
   return t>0&&t<dist+1&&Math.abs(u*dy-v*dx)<1.48;
  });
- const raised=garden||overBin||riding||track||(climb&&!climb.shaft);
+ const raised=rearYard||overBin||riding||track||(climb&&!climb.shaft);
  let len=dist;
  if(!pose||raised)for(let t=.46;t<dist;t+=.12){
   const obstacles=raised||climb||branch||jump?buildings:blocks;
@@ -2041,7 +2105,6 @@ function kitchenKey(k){
   if(to>=0&&to<4){a.ride={to,time:0};a.x=liftX;a.timer=0;chime(202,.3)}
  }
 }
-document.querySelector('#bake').onclick=()=>enterBakery(doors[0]);
 for(const b of kitchen.querySelectorAll('button')){
  const k=b.dataset.key;
  b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);keys.add(k);kitchenKey(k)};
@@ -2107,7 +2170,61 @@ function inBakery(dt){
  if(touch)for(const [b,v,q] of saved){b.position.copy(v);b.quaternion.copy(q)}
  night.value=evening;
 }
+const drawGarden=furnish(T,scene,soft);
+let garden=playYard(),lastReaction,follow=0,focusX=0,closeup=0,reachFor=null;
+const inGarden=()=>x>5.78&&x<17.46&&y<.31;
+function patioView(){
+ if(inside||book.open||digging||heist||dinner)return;
+ view(1);keys.clear();x=8.61;y=-5.59;z=0;yaw=0;facing=0;dist=5.15;height=3.58;pitch=.352;pose=false;
+ follow=closeup=0;reachFor=null;
+}
+function patioUse(){
+ const item=garden.nearby(x,y,z);
+ if(!item)return;
+ if(window.AudioContext){audio??=new AudioContext();audio.resume().catch(()=>{})}
+ if(!garden.use(item.id))return;
+ const goal=item.id==='post'?layout.post:item.id==='tap'?layout.tap:item.id==='shade'?layout.shade:[garden.cart.x,garden.cart.y];
+ facing=-Math.atan2(goal[0]-x,goal[1]-y);
+ reachFor={t:0,height:({tap:.42,post:1.07,shade:1.06,push:.97,brake:.42})[item.id]};
+}
+function patioTick(dt){
+ const slow=inGarden()&&garden.snack.mode==='air'&&!direction().some(Boolean);
+ garden.field.advance(dt*(slow?.58:1));
+ const latest=garden.field.history.at(-1);
+ if(latest!==lastReaction){
+  lastReaction=latest;
+  if(inGarden()&&latest){
+   chime(({water:370,soaked:670,linen:125,rustle:203,rattle:228,dinner:783,fetch:990})[latest.kind]||288,.21);
+   if(latest.kind==='soaked')say('Dripping wet  ·  Try the red reel');
+   if(latest.kind==='fetch')say('Somebody got dinner!');
+  }
+ }
+ drawGarden(garden);
+ document.body.classList.toggle('patio',inGarden()&&!looking&&!inside&&!dinner&&!nav.hidden);
+}
+function patioCamera(dt){
+ if(!inGarden()||looking||jump||climb){follow=closeup=0;return}
+ const {sheet,shade,cart,snack,dog}=garden;
+ const watching=sheet.v>0||shade.w>0||cart.v>0||snack.mode==='air'||dog.mood==='chase'||dog.mood==='carry'||(snack.mode==='mouth'&&garden.field.time-lastReaction.time<2.38);
+ const lead=snack.mode==='mouth'?dog:snack.mode!=='grill'?snack:cart.v?cart:shade.angle?shade:sheet;
+ const weight=watching&&!direction().some(Boolean)?1:0;
+ closeup=mix(closeup,Number(watching&&snack.mode!=='grill'),1-Math.exp(-dt*3.8));
+ if(!follow)focusX=x;
+ if(watching)focusX=mix(focusX,lead.x,1-Math.exp(-dt*5));
+ follow=mix(follow,weight,1-Math.exp(-dt*(weight?4:1.86)));
+ if(follow<.002){follow=0;return}
+ // Widen to retain the player, then ease back to the original orbit.
+ const mid=(x+focusX)/2,w=Math.min(6,Math.abs(x-focusX));
+ const aim=camera.getWorldDirection(new V()).multiplyScalar(dist).add(camera.position);
+ const chaseX=Math.min(15.35,focusX);
+ const centre=new V(mid,-2.88,.94).lerp(new V(chaseX,snack.mode==='mouth'?dog.y:-3.02,.72),closeup);
+ const vantage=new V(mid,-8.56-w*.41,4.48+w*.21).lerp(new V(chaseX-1.84,centre.y-3.79,2.32),closeup);
+ camera.position.lerp(vantage,follow);
+ camera.lookAt(aim.lerp(centre,follow));
+}
+document.querySelector('#patio').onclick=patioView;
 view(pack.searched.includes(0)?10:13);
+if(/*yard*/false||location.hash==='#yard')patioView();
 if(/*bakery*/false||location.hash==='#bakery')enterBakery(doors[0]);
 let last=performance.now(),seconds=0;
 function frame(now){
@@ -2119,7 +2236,9 @@ function frame(now){
  if(running)setTime(minute+delta*speed);
  updateResidents(minute,seconds);
  updateLook(dt);
+ patioTick(dt);
  move(dt);
+ patioCamera(dt);
  updateScent();
  if(looking)sniffView();else renderer.render(scene,camera);
  for(const [b,p,q] of saved){b.position.copy(p);b.quaternion.copy(q)}

@@ -48,6 +48,28 @@ The neighbour sweeps until 8:30 PM and climbs the porch. The cook checks the bin
 
 Press 4 for Grande’s portrait. B blinks, F sniffs and C scratches. The gestures also play automatically when standing still. Movement interrupts them. On all fours Grande skips the scratch.
 
+### Laundry day in 3D
+
+Build the Annex with `--yard` to start by the sprinkler, or press **Y** in the street example. Walk out through the gap beside the barbecue to return to the lane. **WASD** moves, dragging orbits the camera, **E** uses the nearest prop and **R** restores the yard. Moving during the reaction brings the camera back to Grande.
+
+Release the red reel while the sheet is dry. Reset, turn on the sprinkler, wait for the linen to turn blue, then release it again. Try folding the umbrella, locking the wheels on the right or pushing the barbecue from the left. The dog investigates nearby sounds and switches to chasing loose food. There is no quest flag.
+
+**Testing a variation** — From this example directory, run `node yard-run.mjs` for the wet route or `node yard-run.mjs trial.json` with a file like this.
+
+```json
+{
+  "positions": { "cart": [15, -2] },
+  "actions": [[0, "tap"], [3, "post"]],
+  "until": 10
+}
+```
+
+The report includes accepted inputs, the last 64 events and final body states. Inputs use simulation seconds and the verbs `tap`, `post`, `shade`, `push` and `brake`. The runner injects actions at the prop, bypassing player navigation. Position overrides are for simulation experiments. Keep the grill to the left of the wheel stop and use distinct line endpoints.
+
+**Reusing reactions** — The `links` array in `backyard.mjs` is JSON data. Supply `connections` to replace it in a trial. Each link selects a source, event, target, 3D range in metres and named effect. For instance, `{"from":"shade","on":"knock","to":"cart","range":1.03,"effect":"roll"}` passes the impact to the cart only within reach. The roll effect checks its brake. Effects are host functions and can emit another spatial event. Use `bindReactions` and `reactionField` from `control/lib/graph/rupa/reactions.js` with custom bodies and effects for another scene.
+
+The example uses a 120 Hz fixed step, ballistic water samples, a constrained slide and pivot, wheel drag, a bouncing projectile and contextual behaviour. Range checks approximate collisions. The existing fence, player and street furniture remain outside that solver. The camera briefly slows airborne food in the browser. The runner reports simulation time throughout.
+
 ### The Great Cannoli Incident
 
 Build with `--bakery` to start inside the pastry shop. In the regular Annex, use **K** for a shortcut or **E** near the striped front steps, the laundry yard door or the upstairs door across the garage walkway. Grande can leave through a different door. The street clock pauses indoors.

@@ -26,8 +26,9 @@ async function town() {
 const args = process.argv.slice(2);
 const night = args.includes('--night');
 const bakery=args.includes('--bakery');
-const corner = bakery || night || args.includes('--corner');
-const [out,model,layout] = args.filter(arg => arg !== '--bakery' && arg !== '--corner' && arg !== '--night');
+const yard=args.includes('--yard');
+const corner = yard || bakery || night || args.includes('--corner');
+const [out,model,layout] = args.filter(arg => arg !== '--yard' && arg !== '--bakery' && arg !== '--corner' && arg !== '--night');
 if(!out) throw Error('Supply an output HTML path');
 const bytes = model ? readFileSync(model) : await hero();
 const { faces } = layout ? JSON.parse(readFileSync(layout)) : await town();
@@ -44,10 +45,15 @@ const vendor = path => read('../../../control/public/vendor/three/'+path);
 const imports = { core:uri(vendor('three.core.min.js')), three:uri(vendor('three.module.min.js').replaceAll('./three.core.min.js','core')),
   buffer:uri(vendor('addons/utils/BufferGeometryUtils.js')), skeleton:uri(vendor('addons/utils/SkeletonUtils.js')),
   loader:uri(vendor('addons/loaders/GLTFLoader.js').replaceAll('../utils/BufferGeometryUtils.js','buffer').replaceAll('../utils/SkeletonUtils.js','skeleton')),
-  ...(corner ? {bakery:uri(read('bakery.mjs').replace('../../../control/lib/graph/gameworld/animal-mischief/chain.js','chain')),chain:uri(read(base+'gameworld/animal-mischief/chain.js')),pasticceria:uri(read('pasticceria.mjs')),meal:uri(read('meal.mjs')),dig:uri(read('dig.mjs')),scent:uri(read('scent.mjs').replaceAll("'./pack.mjs'","'pack'").replaceAll("'./yards.mjs'","'yards'")),look:uri(read(base+'gameworld/animal-mischief/look.js')),pack:uri(read('pack.mjs')),bin:uri(read('bin.mjs')),climb:uri(read('climb.mjs')),evening:uri(read('evening.mjs')),yards:uri(read('yards.mjs'))} : {}),
+  ...(corner ? {
+    reactions:uri(read(base+'rupa/reactions.js')),
+    backyard:uri(read('backyard.mjs').replace('../../../control/lib/graph/rupa/reactions.js','reactions')),
+    gardenSet:uri(read('garden-set.mjs').replace('./backyard.mjs','backyard')),
+    bakery:uri(read('bakery.mjs').replace('../../../control/lib/graph/gameworld/animal-mischief/chain.js','chain')),chain:uri(read(base+'gameworld/animal-mischief/chain.js')),pasticceria:uri(read('pasticceria.mjs')),meal:uri(read('meal.mjs')),dig:uri(read('dig.mjs')),scent:uri(read('scent.mjs').replaceAll("'./pack.mjs'","'pack'").replaceAll("'./yards.mjs'","'yards'")),look:uri(read(base+'gameworld/animal-mischief/look.js')),pack:uri(read('pack.mjs')),bin:uri(read('bin.mjs')),climb:uri(read('climb.mjs')),evening:uri(read('evening.mjs')),yards:uri(read('yards.mjs'))} : {}),
   block:uri(read(base+'gameworld/animal-mischief/block.js')) };
 const pack = data => gzipSync(data).toString('base64');
 writeFileSync(out,read(corner ? 'corner.html' : 'street.html').replace('/*modules*/',JSON.stringify({imports}))
+  .replace('/*yard*/false',String(yard))
   .replace('/*bakery*/false',String(bakery))
   .replace('/*clock*/false',String(night))
   .replace('/*model*/',pack(bytes)).replace('/*street*/',pack(JSON.stringify(backdrop)))
