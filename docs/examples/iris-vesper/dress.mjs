@@ -37,17 +37,24 @@ layered.outfit.language.outer = {
 };
 
 writeFileSync(join(out, 'Iris-Layered-Dress.json'), JSON.stringify(layered, null, 2) + '\n');
+const petal = structuredClone(layered);
+petal.outfit.language.outer.drapeCut = 'petal';
+petal.outfit.pieces.find(p => p.kind === 'detachedSleeve').flareGap = 0.034;
+writeFileSync(join(out, 'Iris-Petal.json'), JSON.stringify(petal, null, 2) + '\n');
 for (const [name, input] of [
-  ['Slip', outfit],
-  ['Overdress', layered],
-  ['Greeting', { ...layered, gesture: ['relaxed', fittingStand, withWaveHand(ANIME_WAVE, WAVE_TWIST.anime)[2]] }],
+  ['Petal', petal],
+  ...(process.argv.includes('--petal') ? [] : [
+    ['Slip', outfit],
+    ['Overdress', layered],
+    ['Greeting', { ...layered, gesture: ['relaxed', fittingStand, withWaveHand(ANIME_WAVE, WAVE_TWIST.anime)[2]] }],
+  ]),
 ]) {
   const errors = validateHeroSpec(input);
   if (errors.length) throw new Error(errors.join('\n'));
   const manifest = expandLayeredManifest({ kind: 'layered', hero: heroRecord(input) });
   const mesh = compileLayered(manifest.recipe);
   for (const [part, report] of Object.entries(auditLayered(mesh))) {
-    if (/^(top_torso|outer_torso|skirt_skirt|outerSkirt_skirt|adorn\.(detachedSleeve|standCollar))/.test(part) && !report.pass)
+    if (/^(petalClasp|top_torso|outer_torso|skirt_skirt|outerSkirt_skirt|adorn\.(detachedSleeve|standCollar))/.test(part) && !report.pass)
       throw new Error('Invalid geometry in ' + part);
   }
   const { payload } = await resolveWorldScene({ manifest, ref: 'sk_iris', title: name, kind: 'layered' });

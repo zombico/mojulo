@@ -52,6 +52,25 @@ describe('the cards', () => {
       { part: ['torso', 'neck', 'shoulderBall', 'shoulderCone', 'shoulderWeb', 'upperArm', 'foreArm'], group: 'Skin' },
     ]));
   });
+  it('opens the petal hem at the front and keeps the pleated slip underneath', () => {
+    const language = {
+      dress: true, tuck: true,
+      top: { neckline: 'strapless', fit: 'fitted' },
+      bottom: { kind: 'skirt', leg: 'midi', cut: 'aline' },
+      outer: { neckline: 'strapless', hem: 'knee', drapeCut: 'petal' },
+    };
+    const outfit = build('casual', { language });
+    expect(validateOutfitBuild(outfit)).toEqual([]);
+    const { recipe, mesh } = wear({ cast: 'female', head: 'anime', animeStyle: 'modern-anime', outfit });
+    const { outerSkirt_skirt: outer, skirt_skirt: slip } = recipe.parts;
+    const hem = outer.stations[11].points;
+    expect(hem.front[2]).toBeGreaterThan(hem.back[2]);
+    expect(hem.back[2]).toBeGreaterThan(slip.stations[11].points.back[2]);
+    expect(slip.bandGroups['st9-st10']).toContain('TopFold');
+    const audit = auditLayered(mesh);
+    for (const id of ['outer_torso', 'outerSkirt_skirt', 'skirt_skirt', 'petalClasp']) expect(audit[id].pass).toBe(true);
+    expect(validateOutfitBuild(build('casual', { language: { ...language, dress: false } }))[0]).toMatch(/drapeCut/);
+  });
   it('cuts a shorter strapless dress over a separate slip', () => {
     const language = {
       dress: true, tuck: true,

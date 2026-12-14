@@ -91,7 +91,7 @@ const shell = (id, part, s, extra = {}) => ({ id, mode: 'shell', part, s: s.map(
 const GLOVED = Object.freeze(['thumb', 'index', 'middle', 'ring', 'little', 'pinky', 'wristBridge']);
 export function detachedSleeveErrors(p, at) {
   const errors = [];
-  for (const [key, lo, hi] of [['gap', 0, 0.05], ['thick', 0.001, 0.008], ['hold', 0, 1]]) {
+  for (const [key, lo, hi] of [['flareGap', 0, 0.045], ['gap', 0, 0.05], ['thick', 0.001, 0.008], ['hold', 0, 1]]) {
     if (p[key] !== undefined && !(Number.isFinite(p[key]) && p[key] >= lo && p[key] <= hi))
       errors.push(at + '.' + key + ': expected ' + lo + '–' + hi);
   }
@@ -123,8 +123,8 @@ function detachedSleeve(p, B, G, I) {
       { at: 0.055, gap, hold: 0 },
       { at: 0.333333, gap: gap * 0.55, hold },
       { at: 0.416667, gap: gap * 0.55, hold },
-      { at: 0.75, gap: gap * 0.58, hold: 0 },
-      { at: 1, gap: gap * 0.5, hold, wall: thick * 1.4 },
+      { at: 0.75, gap: gap * 0.58 + (p.flareGap ?? 0) * B.k * 0.5, hold: 0 },
+      { at: 1, gap: gap * 0.5 + (p.flareGap ?? 0) * B.k, hold, wall: thick * 1.4 },
     ],
     signature: { kind: 'studs', j: 5, from: side === 'R' ? 4 : 20, to: side === 'R' ? 4 : 20, count: 1, r: 0.006 * B.k, h: 0.003 * B.k, group: trim },
   })) };

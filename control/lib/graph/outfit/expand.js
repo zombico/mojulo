@@ -213,6 +213,7 @@ export function expandOutfit(build, { have, scale: k = 1, drawn = null, shirtSur
     outs.push({ id: 'outer', part: 'torso', ...(hem === 'waist' ? { u: [1.4, 4] } : {}), ease: e, over: ['pectoral', 'bust', 'navel'], drape: r6(1 / law.hang), ...(hem === 'waist' ? { rings: { u: [1.4 + EDGE.hem] } } : {}), group: 'Outer', ...shoulderOf(sleeved) });
     if (overdress) {
       Object.assign(outs[0], {
+        ...(outer.drapeCut === 'petal' ? { drapeCut: 'petal' } : {}),
         u: [0, overdressEdge], ease: r6(0.009 * k), lie: 1, bridgeChest: true,
         rings: { u: [overdressEdge - EDGE.hem] },
       });

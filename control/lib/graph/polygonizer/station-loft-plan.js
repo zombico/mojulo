@@ -1,3 +1,4 @@
+import { shapePetalDress } from './petal-dress.js';
 /**
  * station-loft-plan — the RING PLAN: the compact, species-free authoring form of a layered recipe.
  *
@@ -386,6 +387,8 @@ export function expandPlan(plan, { body = null, kit = null } = {}) {
   // second-skin paint (body-paint.js) on the expanded rings — a segment's generated rings take it like a loft's, and a
   // garment's, so an outfit's trims paint its hems and cuffs
   if (plan.paint?.length) { try { paintParts(parts, plan.paint); } catch (err) { fail(err.message); } }
+  // Finalize the garment topology before any surface pins are resolved.
+  if (plan.garments?.some(g => g.drapeCut === 'petal')) shapePetalDress(parts);
   const recipe = { schema: 'layered-v1', frame: plan.frame, symmetry: plan.symmetry || { plane: 'x=0', policy: 'midline parts: right half authored, left half mirrored by name; side parts: right authored, left mirrored in x with R ↔ L renamed on the part and the slot' }, dials, parts, creases };
   if (palette) recipe.palette = palette;
   if (plan.emissive?.length) recipe.emissive = [...plan.emissive];   // groups that glow: baked full-bright, unshaded
