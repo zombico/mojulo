@@ -515,7 +515,13 @@ const CAMS = Object.fromEntries(SC.cameras.map((c) => [c.name, c]));
 if (!SC.cameras.length) CAMS.spawn = { at: [SC.spawn[0], SC.spawn[1], SC.spawn[2] + 1.7], look: [SC.spawn[0], SC.spawn[1] + 5, SC.spawn[2] + 1.5] };
 let YFOV = 0.9, eye, yaw, pitch, walking = false, camName;
 const setCam = (name) => { camName = CAMS[name] ? name : Object.keys(CAMS)[0]; const c = CAMS[camName], d = c.look.map((v, i) => v - c.at[i]); eye = [...c.at]; yaw = Math.atan2(d[1], d[0]); pitch = Math.atan2(d[2], Math.hypot(d[0], d[1])); YFOV = c.yfov || 0.9; walking = false; };
-setCam(QS.get('cam'));
+// (a camera of your own, as the level's are said: ?at=x,y,z&look=x,y,z&yfov=radians; ?res=WxH fixes the canvas's pixels,
+// for a measure at a known size; ?hud=0 leaves the picture alone)
+const triple = (k) => { const v = (QS.get(k) || '').split(',').map(Number); return v.length === 3 && v.every(Number.isFinite) ? v : null; };
+if (triple('at') && triple('look')) CAMS.asked = { at: triple('at'), look: triple('look'), yfov: +QS.get('yfov') || 0.9 };
+const RES = (QS.get('res') || '').split('x').map(Number);
+if (QS.get('hud') === '0') { hud.style.display = 'none'; document.getElementById('bar').style.display = 'none'; }
+setCam(CAMS.asked ? 'asked' : QS.get('cam'));
 document.getElementById('bar').innerHTML = PACKS.map((n) => `<button data-pack="${n}" class="${n === PACK ? 'on' : ''}">${n}</button>`).join(' ') + '<br>' + Object.keys(CAMS).map((n) => `<button data-cam="${n}">${n}</button>`).join(' ');
 document.querySelectorAll('button[data-cam]').forEach((b) => b.addEventListener('click', () => setCam(b.dataset.cam)));
 document.querySelectorAll('button[data-pack]').forEach((b) => b.addEventListener('click', () => { location.search = '?pack=' + b.dataset.pack; }));
@@ -524,16 +530,16 @@ addEventListener('keydown', (e) => { keys.add(e.key.toLowerCase()); if ('wasd'.i
 canvas.addEventListener('pointermove', (e) => { if (e.buttons & 1) { yaw -= e.movementX * 0.004; pitch = Math.max(-1.4, Math.min(1.4, pitch - e.movementY * 0.004)); } });
 
 const qset = TIMED && device.createQuerySet({ type: 'timestamp', count: 2 }), qB = TIMED && device.createBuffer({ size: 16, usage: GPUBufferUsage.QUERY_RESOLVE | GPUBufferUsage.COPY_SRC });
-let colourTex, depthTex, last = performance.now(), frames = 0, fpsT = last, fps = 0, visibleN = 0, reading = false, n = 0, slow = 0, gpuMs = 0;
+let colourTex, depthTex, last = performance.now(), frames = 0, fpsT = last, fps = 0, visibleN = 0, reading = false, n = 0, slow = 0, gpuMs = 0, cpuMs = 0;
 function size() {
-  const w = Math.max(1, Math.round(canvas.clientWidth * devicePixelRatio)), h = Math.max(1, Math.round(canvas.clientHeight * devicePixelRatio));
+  const w = RES[0] > 0 && RES[1] > 0 ? RES[0] : Math.max(1, Math.round(canvas.clientWidth * devicePixelRatio)), h = RES[0] > 0 && RES[1] > 0 ? RES[1] : Math.max(1, Math.round(canvas.clientHeight * devicePixelRatio));
   if (canvas.width === w && canvas.height === h && colourTex) return;
   canvas.width = w; canvas.height = h; colourTex?.destroy(); depthTex?.destroy();
   colourTex = device.createTexture({ size: [w, h], format, sampleCount: SAMPLES, usage: GPUTextureUsage.RENDER_ATTACHMENT });
   depthTex = device.createTexture({ size: [w, h], format: 'depth24plus', sampleCount: SAMPLES, usage: GPUTextureUsage.RENDER_ATTACHMENT });
 }
 function frame(now) {
-  const dt = Math.min(0.1, (now - last) / 1000); if (n > 30) slow = Math.max(slow, now - last); last = now; size();
+  const c0 = performance.now(), dt = Math.min(0.1, (now - last) / 1000); if (n > 30) slow = Math.max(slow, now - last); last = now; size();
   const f = [Math.cos(yaw) * Math.cos(pitch), Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch)], r = norm(cross(f, [0, 0, 1])), up = cross(r, f);
   const sp = (keys.has('shift') ? 9 : 3.5) * dt, fl = F ? norm([f[0], f[1], 0]) : f;
   if (keys.has('w')) for (let c = 0; c < 3; c++) eye[c] += fl[c] * sp; if (keys.has('s')) for (let c = 0; c < 3; c++) eye[c] -= fl[c] * sp;
@@ -561,9 +567,9 @@ function frame(now) {
   device.queue.submit([e.finish()]);
   if (read) { reading = true; readB.mapAsync(GPUMapMode.READ).then(() => { const a = readB.getMappedRange().slice(0, 32); visibleN = new Uint32Array(a)[1]; if (TIMED) { const q = new BigUint64Array(a, 16, 2); const ms = Number(q[1] - q[0]) / 1e6; if (ms > 0 && ms < 1000) gpuMs = gpuMs ? gpuMs * 0.8 + ms * 0.2 : ms; } readB.unmap(); reading = false; }); }
   if (n === 0) device.queue.onSubmittedWorkDone().then(() => { stats.firstFrameMs = performance.now() - T0; });
-  n++; frames++;
+  n++; frames++; cpuMs = cpuMs * 0.95 + (performance.now() - c0) * 0.05;
   if (now - fpsT >= 1000) { fps = frames * 1000 / (now - fpsT); frames = 0; fpsT = now; }
-  Object.assign(stats, { pack: PACK, cam: camName, fps, gpuMs, visible: visibleN, frames: n, canvas: [canvas.width, canvas.height], slowestMs: slow });
+  Object.assign(stats, { pack: PACK, cam: camName, fps, gpuMs, cpuMs, visible: visibleN, frames: n, canvas: [canvas.width, canvas.height], slowestMs: slow });
   const eq = (a, b) => (a === b ? 'equal' : 'DIFFERENT');
   say([`mojulo geocube on WebGPU: ${PACK}`,
     F ? `land   a field ${nx} x ${ny}, ${NG} grounds` : 'land   meshes (no field in this pack)',
