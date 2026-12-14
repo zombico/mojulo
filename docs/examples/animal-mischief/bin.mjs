@@ -174,6 +174,11 @@ export function trinket(T,id){
  }else if(id==='marble'){
   dot(0x218798,0,0,.14,.23);add(sphere,0x98e8ac,0,-.211,.14,.055,.031,.17).rotation.y=.44;
   dot(cream,-.082,-.183,.248,.047);
+ }else if(id==='bell'){
+  add(ring,gold,0,0,.34,.073,.073,.07);
+  dot(gold,0,0,.11,.213);dot(brown,0,-.202,.085,.048);
+  add(box,brown,0,-.2,.045,.024,.031,.091);
+  dot(cream,-.081,-.181,.18,.032);
  }else if(id==='acorn'){
   add(sphere,gold,0,0,.1,.18,.18,.22);
   add(sphere,brown,0,0,.264,.204,.204,.1);

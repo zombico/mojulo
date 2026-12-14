@@ -48,6 +48,17 @@ The neighbour sweeps until 8:30 PM and climbs the porch. The cook checks the bin
 
 Press 4 for Grande’s portrait. B blinks, F sniffs and C scratches. The gestures also play automatically when standing still. Movement interrupts them. On all fours Grande skips the scratch.
 
+### The Great Cannoli Incident
+
+Build with `--bakery` to start inside the pastry shop. In the regular Annex, use **K** for a shortcut or **E** near the striped front steps, the laundry yard door or the upstairs door across the garage walkway. Grande can leave through a different door. The street clock pauses indoors.
+
+Hold **Tab** for a four-floor cutaway. Walk with **A/D**, press **W/S** once per floor at the brass bread hoist on the far left, and use **E** at a sparkle or door. The on-screen controls also accept touch. **Esc** returns to the entrance. **R** after a rescue resets the puzzle and keeps the souvenir.
+
+- To rescue Pip quietly, take the brass crank from the flat to the cellar winch.
+- To make a mess, hook up the basket in the shop and tug the washing line in the loft.
+
+The browser saves the basket, crank and completed rescue when local storage is available. Leaving during a chain reaction lets you start it again. `bakery.mjs` defines the interactions and sequences, `pasticceria.mjs` builds the cutaway and `chain.js` samples the timed actions and their sound cues.
+
 The foreground uses hand-placed instanced geometry, generated textures and a static shadow map. GeoTown provides the outer streets. The porch and both pizzeria bins are interactive. Birds and the streetcar are scenery. The two residents follow scripted routines without pursuit. Omit `--corner` to build the original Bun Run mission.
 
 ### L1 · Trash sense

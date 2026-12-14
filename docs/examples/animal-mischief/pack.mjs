@@ -9,6 +9,7 @@ export const souvenirs={
  key:['Brass key','A tiny key with a leaf stamped on it.'],
  marble:['Cat’s-eye marble','The whole sky fits inside.'],
  button:['Lucky button','Four holes. Endless possibilities.'],
+ bell:['Pip’s bell','A tiny thank-you from the pastry lift.'],
  acorn:['Golden acorn','Some squirrel is going to be furious.']
 };
 export const binExtras=['token','key','marble','button'];
