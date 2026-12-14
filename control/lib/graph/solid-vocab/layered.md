@@ -280,10 +280,15 @@ Use formWarps inside the named change for relative head changes.
 Relaxed, proud and reserved give newly stamped adult fitted anime heroes two breaths over eight seconds.
 An authored idle takes precedence. Check hero.design.performance for the actual idle and available gaits.
 Enable travel with spec.motion {"walk":true,"jog":true,"sprint":true}. See hero-motion and hero-stand.
+New adult anime characters on default tracks reach forward on the walk and recover the heel higher
+on a sprint than a jog. Use gesture relaxed, proud or reserved for bearing and timing. Keep stepWidth
+unset to use the cast's track. Customise swingLift on the walk or swingTuck on the jog and sprint.
+Request the matching gait with walkStop, jogStop or sprintStop to carry that stride into the stop.
 Set spec.animeFlow to true for secondary motion on an anime hero. The clip bake moves the back and side locks,
 pleated skirt, outer skirt and detached sleeves where present. For clearance around a wide hem try
 `"motion":{"walk":{"armOut":8}}` (0 to 45 degrees per shoulder). The fringe keeps its pose.
-For a planted turn use a facing angle in degrees (±45) on clip keys. For example,
+For a planted turn use a facing angle in degrees (±45) on clip keys. Both knees soften with the turn
+when the key leaves crouch, stance and stagger unspecified. For example,
 `"clips":{"turn":{"seconds":2,"keys":[{"facing":-15},{"facing":20},{"facing":20},{"facing":-15}]}}`.
 With animeFlow enabled, add a gust to a clip to lift the loose pieces even during a held pose.
 `"clips":{"wind":{"seconds":3,"keys":[{}],"gust":[3.8,-2.8,0.55]}}` uses model-space air velocity

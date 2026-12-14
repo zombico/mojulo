@@ -206,3 +206,39 @@ it('a tracked walk in heels plans the drop from the boot sole and pitch', () => 
     }
   }
 });
+
+describe('adult anime gait contacts', () => {
+  for (const cast of ['female', 'male']) it(`${cast} reaches forward, recovers by speed and brakes on either foot`, () => {
+    const input = stampHero(withDefaultForm({ cast, head: 'anime', animeStyle: 'modern-anime',
+      motion: { walk: true, jog: true, sprint: true, walkStop: true, jogStop: true, sprintStop: true },
+      clips: { pivot: [{ facing: -45 }, { facing: 45 }, { facing: 10, crouch: .1 }] } }));
+    const { recipe } = expandLayeredManifest({ kind: 'layered', hero: heroRecord(input) });
+    const R = validateRig(recipe.rig), { clips } = locomotionClips(recipe.locomotion, R);
+    const leg = R.legs.L;
+    for (const p of recipe.clips.pivot) {
+      const v = rigNodesAt(R, p).nodes;
+      for (const L of Object.values(R.legs)) expect(v[L.toeBase]).toEqual(R.joints[L.toeBase]);
+    }
+    expect(recipe.clips.pivot[2].crouch).toBe(.1);
+    const pitch = (a, b) => Math.atan2(b[1] - a[1], a[2] - b[2]) * 180 / Math.PI;
+    const flex = v => pitch(v[leg.hip], v[leg.knee]) - pitch(v[leg.knee], v[leg.hock]);
+    const contact = rigNodesAt(R, clips.walk(0)).nodes;
+    expect(flex(contact)).toBeLessThan(18);
+    expect(contact[leg.hock][1]).toBeGreaterThan(contact[leg.knee][1]);
+    for (const [name, low, high] of [['walk', 25, 60], ['jog', 70, 110], ['sprint', 110, 140]]) {
+      const peak = Math.max(...Array.from({ length: 48 }, (_, i) => flex(rigNodesAt(R, clips[name](i / 48)).nodes)));
+      expect(peak).toBeGreaterThan(low);
+      expect(peak).toBeLessThan(high);
+      for (const side of ['', 'Left']) {
+        const stop = clips[name + 'Stop' + side], toe = R.legs[side ? 'R' : 'L'].toeBase;
+        const entry = clips[name](stop.stop.phase);
+        expect(stop(0)).toEqual(entry);
+        const start = rigNodesAt(R, entry).nodes[toe];
+        for (const t of [.01, .08, .18, .28]) {
+          const v = rigNodesAt(R, stop(t)).nodes[toe];
+          expect(Math.hypot(...v.map((x, i) => x - start[i]))).toBeLessThan(.001);
+        }
+      }
+    }
+  }, 60000);
+});

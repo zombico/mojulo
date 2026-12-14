@@ -55,7 +55,7 @@ export const HERO_RUN_POLE = Object.freeze({ male: Object.freeze({ stepWidth: 0.
 // contact timing and cast width. Running narrows the difference in bearing.
 export const POSTURE_GAITS = Object.freeze({
   proud: Object.freeze({
-    walk: Object.freeze({ strideLength: .61, seconds: 1.16, pelvisRot: 6, shoulderRot: 8, armSwing: 19, elbowBase: 21, hipSway: .035, headTilt: -5, lean: -.13 }),
+    walk: Object.freeze({ strideLength: .54, seconds: 1.16, pelvisRot: 6, shoulderRot: 8, armSwing: 19, elbowBase: 21, hipSway: .035, headTilt: -5, lean: -.13 }),
     jog: Object.freeze({ strideLength: .54, seconds: .72, shoulderRot: 17, armSwing: 43, tilt: 7, lean: -.035 }),
     sprint: Object.freeze({ strideLength: .75, shoulderRot: 18, armSwing: 58, tilt: 16, lean: .03 }),
   }),
@@ -70,4 +70,12 @@ export const POSTURE_GAITS = Object.freeze({
 export const ANIME_TRACKS = Object.freeze({
   male: Object.freeze({ walk: .20, jog: .17, sprint: .15 }),
   female: Object.freeze({ walk: .14, jog: .12, sprint: .11 }),
+});
+
+// Adult anime: reach ahead at contact, then recover the heel progressively
+// higher as speed rises. Keep the cast's width and the posture's cadence.
+export const ANIME_GAITS = Object.freeze({
+  walk: Object.freeze({ stanceKnee: 0, swingLift: 26, strideLength: .49, heelMax: 65 }),
+  jog: Object.freeze({ swingTuck: 67, flightLift: .042 }),
+  sprint: Object.freeze({ swingTuck: 96 }),
 });

@@ -346,7 +346,17 @@ export function withHeroClips(plan, clips) {
   if (!clips || !plan?.rig || !Object.keys(clips).length) return plan;
   const out = { ...(plan.clips || {}) };
   for (const [name, clip] of Object.entries(clips)) {
-    if (clip !== false) { out[name] = clone(doorKeys(clip).map(poseOf)); continue; }
+    if (clip !== false) {
+      out[name] = clone(doorKeys(clip).map(poseOf));
+      // As the pelvis turns over fixed toes the far hip needs a little
+      // more reach. Ease the knees with the turn, unless the key already
+      // directs the stance. Crouch scales with leg length on the rig.
+      for (const p of out[name]) if (p.facing && (p.support ?? 'both') === 'both'
+        && !p.lift && p.crouch === undefined && p.stance === undefined && p.stagger === undefined) {
+        p.crouch = .024 * (p.facing / 45) ** 2;
+      }
+      continue;
+    }
     if (!Object.hasOwn(out, name)) throw new Error(`clips.${name}: false removes one of the hero's own clips (${Object.keys(plan.clips || {}).join(', ')}); it has no '${name}'`);
     delete out[name];
   }

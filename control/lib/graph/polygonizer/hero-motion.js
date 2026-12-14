@@ -27,7 +27,7 @@ import { STANCES, STANCE_NAMES, heroStance } from './hero-stance.js';
 import { STRIKES, heroStrike } from './hero-strike.js';
 import { BOX_STRIKES, heroBox } from './hero-box.js';
 import { RESTS } from './hero-rest.js';
-import { GAITS, ANIME_TRACKS, POSTURE_GAITS, HERO_WALK, HERO_WALK_POLE, HERO_RUN, HERO_RUN_POLE } from './hero-gaits.js';
+import { GAITS, ANIME_GAITS, ANIME_TRACKS, POSTURE_GAITS, HERO_WALK, HERO_WALK_POLE, HERO_RUN, HERO_RUN_POLE } from './hero-gaits.js';
 import { VAULTS } from './hero-vault-moves.js';
 import { heroVault } from './hero-vault.js';
 import { HOLD_WORDS, GUARD_WORDS, BOW_WORDS, BOW_SECONDS, THROW_WORDS, CATCH_WORDS } from './hero-held-words.js';
@@ -229,10 +229,10 @@ export function heroLocomotion(spec, R, { frames = 24, fine = 240, tilt = 0, gir
   const gait = spec?.walk || spec?.sprint || spec?.gait;
   const width = gait?.trackFeet && Number.isFinite(gait.stepWidth) && !gait.cross
     ? trackWidth(R, girths, gait.stepWidth) : null;
-  // A tracked walk in heels must solve for the same ankle as rigNodesAt.
+  // A tracked gait in heels must solve for the same ankle as rigNodesAt.
   // The free hip already includes the shoe rise. The planted toe takes the
   // sole thickness and the heel cannot drop below the shoe's own pitch.
-  const shoe = walked && width !== null && R.stance;
+  const shoe = width !== null && R.stance;
   const plantNeed = shoe ? (hip, toe, hv, heel, reach) =>
     needAt(hip, [toe[0], toe[1], toe[2] + shoe.toe], hv, Math.max(heel, shoe.pitch), reach) : needAt;
   const footX = width === null ? null : Object.fromEntries(sides.map(S =>
@@ -397,10 +397,12 @@ const armsOf = (pitch, elbow) => ({ shL: { pitch }, shR: { pitch }, ...both2({ e
  * @param {'R'|'L'} lead
  */
 export function heroStop(gait, R, { from = 'walk', lead = 'R', seconds, effort = STOP_EFFORT[from] ?? 0.5, frames = 24 } = {}) {
-  const loco = heroLocomotion(gait.spec, R, { frames, tilt: gait.tilt ?? 0 });
+  const tracked = (gait.spec.walk ?? gait.spec.sprint)?.trackFeet;
+  const loco = heroLocomotion(gait.spec, R, { frames, tilt: gait.tilt ?? 0, girths: tracked ? gait.girths : null });
   const trail = lead === 'R' ? 'L' : 'R'; const st = loco.stance[lead];
   if (!st || !loco.stance[trail]) throw new Error(`hero-motion: a stop needs a gait with a stance on both feet`);
-  const phase = (st.t0 + st.span + STOP_AT * (1 - st.span)) % 1;
+  const rawPhase = (st.t0 + st.span + STOP_AT * (1 - st.span)) % 1;
+  const phase = tracked ? Math.round(rawPhase * 1e4) / 1e4 : rawPhase;
   const { feet, sink, heelL, heelR, ...pose } = loco.fn(phase);
   const heelOf = { L: -heelL, R: -heelR };
   // the gait's arms already roll elbow-down; the timeline rolls them again as it plays, so the frame goes in without it
@@ -430,8 +432,30 @@ export function heroStop(gait, R, { from = 'walk', lead = 'R', seconds, effort =
     p.shR = { ...p.shR, yaw: -armOut };
   }
   const T = seconds ?? MOTION_GAITS[`${from}Stop`]?.seconds ?? 0.75;
+  // The support foot must keep its lateral position until the catch
+  // step lifts it. The incoming swing foot is free to close to rest.
+  if (tracked) {
+    const L = R.legs[trail];
+    const offset = (feet[trail][0] - R.joints[L.toeBase][0]) * Math.sign(R.joints[L.hip][0]);
+    for (const key of keys) key[`out${trail}`] = offset * (1 - smooth(.32, .58, key.t));
+  }
   const J = keyedClip({ seconds: T, keys }, R);
-  return { fn: J.fn, seconds: J.seconds, stop: { from, lead, phase: Math.round(phase * 1e4) / 1e4 } };
+  const stop = { from, lead, phase: Math.round(phase * 1e4) / 1e4 };
+  if (!tracked) return { fn: J.fn, seconds: J.seconds, stop };
+  // The gait has an explicit toe arc and leg clearance. Rebuilding its
+  // first frame from joint angles alone loses both at the handoff.
+  const entry = loco.fn(stop.phase);
+  const fn = t => {
+    if (t <= 0) return loco.fn(stop.phase);
+    const p = J.fn(t);
+    if (entry.kneeTrack && t < .58) p.kneeTrack = 1 - smooth(.18, .58, t);
+    if (t < .18) {
+      const w = smooth(0, .18, t);
+      p.feet[lead] = entry.feet[lead].map((x, i) => x + (p.feet[lead][i] - x) * w);
+    }
+    return p;
+  };
+  return { fn, seconds: J.seconds, stop };
 }
 /** a tilt's share the head takes back, so the gaze runs ahead (a little down) instead of at the floor */
 const GAZE_HOLD = 0.7;
@@ -551,8 +575,8 @@ export function stampHeroMotion(motion, { pole = null, scale = 1, posture = null
     // a hero's gait is the figure's mint table with the hero's own dials over it (hero-gaits.js HERO_WALK, HERO_RUN), and
     // the walk and the run its silhouette's (`pole`, HERO_WALK_POLE and HERO_RUN_POLE: the man's wider base)
     const mint = G.motion === 'walk' ? { ...WALK_MINT, ...HERO_WALK, ...(HERO_WALK_POLE[pole] ?? {}) } : { ...SPRINT_MINT, ...HERO_RUN, ...(HERO_RUN_POLE[pole] ?? {}) };
-    const track = anime && pole && g.trackFeet !== false && !g.cross && !Number.isFinite(g.stepWidth)
-      ? { trackFeet: true, stepWidth: ANIME_TRACKS[pole][name], swingClear: HERO_WALK.swingClear } : {};
+    const track = anime && pole && g.trackFeet !== false && !g.cross && (g.trackFeet === true || !Number.isFinite(g.stepWidth))
+      ? { ...ANIME_GAITS[name], trackFeet: true, stepWidth: ANIME_TRACKS[pole][name], swingClear: HERO_WALK.swingClear } : {};
     return [name, { ...sized({ ...mint, ...G.base, seconds: G.seconds, tilt: G.tilt, ...track, ...POSTURE_GAITS[posture]?.[name] }), ...(g === true ? {} : g) }];
   }));
 }
