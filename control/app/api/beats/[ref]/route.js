@@ -2,7 +2,7 @@
  * GET /api/beats/[ref] — beats' own namespace (B9), thin handlers over the same
  * emitters as the /api/sketches/[ref]/beats(.wav) aliases (which keep working).
  *
- * Two shapes ride one dynamic segment:
+ * These shapes ride one dynamic segment:
  *   /api/beats/<ref>          — the live player page. `?rev=N` plays any
  *                               revision; open annotations render as
  *                               read-only markers.
@@ -10,6 +10,8 @@
  *                               beats-render options bars/loops/cue/variant/far/tail).
  *   /api/beats/<ref>.mid      — the score as a Standard MIDI File (`?rev=`,
  *                               bars/loops) — the musician handoff.
+ *
+ *   /api/beats/<ref>.score.json — editable pattern transcription (?rev=, loops).
  *
  * Nothing is stored any of these ways: the manifest is a tiny seeded recipe
  * and every surface re-derives per request from the same pure plan.
@@ -46,6 +48,22 @@ async function serveMid(ref, searchParams) {
       'Content-Type': 'audio/midi',
       'Content-Disposition': `attachment; filename="${exportName(sketch, ref, rev, 'mid')}"`,
       'Content-Length': String(rendered.mid.length),
+      'Cache-Control': 'no-store',
+    },
+  });
+}
+
+async function serveScore(ref, searchParams) {
+  const { sketch, manifest, rev } = resolveBeatsAt(ref, searchParams.get('rev'));
+  const loops = intParam(searchParams, 'loops');
+  const { renderPatternScore } = await import('@/lib/graph/beats/pattern-arranger.js');
+  let rendered;
+  try { rendered = renderPatternScore(manifest, { loops }); }
+  catch (err) { return NextResponse.json({ error: err.message }, { status: 422 }); }
+  return new Response(rendered.json, {
+    headers: {
+      'Content-Type': 'application/json; charset=utf-8',
+      'Content-Disposition': `attachment; filename="${exportName(sketch, ref, rev, 'score.json')}"`,
       'Cache-Control': 'no-store',
     },
   });
@@ -91,6 +109,7 @@ export async function GET(request, { params }) {
   try {
     const { ref: raw } = await params;
     const { searchParams } = new URL(request.url);
+    if (raw.endsWith('.score.json')) return await serveScore(raw.slice(0, -'.score.json'.length), searchParams);
     if (raw.endsWith('.wav')) return await serveWav(raw.slice(0, -4), searchParams);
     if (raw.endsWith('.mid')) return await serveMid(raw.slice(0, -4), searchParams);
 

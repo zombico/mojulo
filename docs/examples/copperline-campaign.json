@@ -1,0 +1,219 @@
+{
+  "world": {
+    "id": "copperline-campaign",
+    "name": "Copperline Circuit",
+    "mode": "autonomous",
+    "seed": 1213,
+    "feel": {
+      "pole": "galaxy-boy",
+      "takes": true
+    },
+    "camera": "side",
+    "screen": "screen",
+    "ui": {
+      "theme": "galaxy",
+      "colour": "theme"
+    },
+    "front": {
+      "menu": [
+        "continue",
+        "play"
+      ]
+    },
+    "mechanics": {
+      "lives": 3,
+      "coins": true,
+      "legend": "menu"
+    },
+    "characters": {
+      "direction": {
+        "tradition": "anime",
+        "body": "herobot"
+      },
+      "hero": {
+        "called": "Relay Pilot",
+        "motion": {
+          "vibe": [
+            "bold"
+          ]
+        },
+        "actions": {
+          "idiom": "metroidvania-like",
+          "powers": [
+            {
+              "id": "relay-shot",
+              "verb": "send a short pulse",
+              "look": "spiral"
+            }
+          ],
+          "progression": [
+            {
+              "stage": "early",
+              "gains": [
+                "relay-shot"
+              ]
+            },
+            {
+              "stage": "mid"
+            }
+          ]
+        }
+      }
+    },
+    "book": {
+      "layout": "studio",
+      "skin": "dispatch"
+    },
+    "levels": {
+      "relay": {
+        "name": "Copperline Relay",
+        "style": {
+          "geocube": "city-night"
+        },
+        "sidemap": {
+          "premise": "Cross the roof relay, ride the inspection shuttle, and clear the foundry guard.",
+          "start": "Copperline Relay",
+          "boss": "bulwark",
+          "ground": "layered",
+          "backdrop": "skyline",
+          "zones": [
+            {
+              "run": "across",
+              "screens": 1,
+              "beat": "rest",
+              "place": "service roof",
+              "deckProfile": "roof",
+              "open": true
+            },
+            {
+              "run": "across",
+              "screens": 3,
+              "teach": "meet",
+              "place": "copperline switchyard",
+              "deckProfile": "relay",
+              "open": true,
+              "panorama": {
+                "theme": "relay"
+              },
+              "gantry": [
+                {
+                  "start": 26,
+                  "end": 31,
+                  "rise": 1.96
+                },
+                {
+                  "start": 33,
+                  "end": 37,
+                  "rise": 3.55,
+                  "shuttle": {
+                    "travel": 3,
+                    "seconds": 1.65,
+                    "dwell": 1.1
+                  }
+                },
+                {
+                  "start": 42,
+                  "end": 46,
+                  "rise": 3.55,
+                  "pulse": {
+                    "offset": 1.5,
+                    "width": 1.25,
+                    "rest": 2,
+                    "warning": 1,
+                    "active": 0.55,
+                    "cool": 0.65
+                  }
+                }
+              ]
+            },
+            {
+              "run": "across",
+              "screens": 1,
+              "beat": "landing",
+              "place": "maintenance landing",
+              "deckProfile": "plant"
+            },
+            {
+              "room": [
+                1,
+                1
+              ],
+              "teach": "boss",
+              "place": "foundry guard room",
+              "deckProfile": "foundry",
+              "recovery": {
+                "on": "missed-throw",
+                "seconds": 2.6,
+                "bonus": 28
+              }
+            }
+          ]
+        }
+      }
+    },
+    "campaign": {
+      "opening": {
+        "id": "relay",
+        "boss": "bulwark",
+        "name": "Copperline Relay"
+      },
+      "worlds": [
+        {
+          "id": "verdant-engine",
+          "boss": "crucible",
+          "name": "Verdant Engine",
+          "reward": "seed-bloom",
+          "ability": "double-jump"
+        },
+        {
+          "id": "cryogenic-foundry",
+          "boss": "polar-mammoth",
+          "name": "Cryogenic Foundry",
+          "reward": "frost-shard"
+        },
+        {
+          "id": "solar-caravan",
+          "boss": "helio-jackal",
+          "name": "Solar Caravan",
+          "reward": "solar-rush"
+        },
+        {
+          "id": "abyssal-archive",
+          "boss": "abyss-manta",
+          "name": "Abyssal Archive",
+          "reward": "pressure-wave"
+        },
+        {
+          "id": "gravity-cathedral",
+          "boss": "orbit-seraph",
+          "name": "Gravity Cathedral",
+          "reward": "gravity-well",
+          "ability": "wall-kick"
+        },
+        {
+          "id": "emberworks",
+          "boss": "magma-golem",
+          "name": "Emberworks",
+          "reward": "molten-core"
+        },
+        {
+          "id": "tempest-spire",
+          "boss": "cyclone-raptor",
+          "name": "Tempest Spire",
+          "reward": "vortex-drive"
+        },
+        {
+          "id": "prism-observatory",
+          "boss": "prism-lynx",
+          "name": "Prism Observatory",
+          "reward": "mirror-ray"
+        }
+      ],
+      "fortress": {
+        "id": "fortress",
+        "boss": "drake",
+        "name": "The Sky Fortress"
+      }
+    }
+  }
+}

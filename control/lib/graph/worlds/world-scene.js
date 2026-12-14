@@ -3139,6 +3139,15 @@ export async function resolveWorldScene(sketch, viewOpts = {}) {
     }
   }
 
+  // Authored puddles reuse the wet mask's shared pass, never the geometry or
+  // physics. Leave inherited wet surfaces byte-for-byte alone when absent.
+  if (payload && manifest.puddles !== undefined) {
+    const { lowerPuddles } = await import('@/lib/graph/scene/channels/puddles.js');
+    const wet = lowerPuddles(manifest.puddles, payload);
+    if (wet) payload.wetRoad = wet;
+    else delete payload.wetRoad;
+  }
+
   // (a physical stage's tree records serve its blocks only: a world with no one in it, or no physics, never carries them)
   if (payload && payload.physicalTrees !== undefined) delete payload.physicalTrees;
   if (payload && payload.physicalGround !== undefined) delete payload.physicalGround;

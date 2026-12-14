@@ -262,11 +262,11 @@ ${game.chapters ? `  // CHAPTERS carried in (playscape/ui/chapters.js): a chapte
   // holds apply at start; one picked up here applies the moment the bus hears pickup:<power>. Reads only from the bus.
   const __pw = { on: {} };
   function __grant(id) {
-    const g = __GAME.powers.grants[id], w = window.__mojCtrl && window.__mojCtrl.world, e = w && w.byId[__GAME.powers.target];
+    const g = __GAME.powers.grants[id], w = window.__mojCtrl && window.__mojCtrl.world, e = w && w.byId[${game.powers.target === '$pilot' ? 'w.pilotId' : '__GAME.powers.target'}];
     if (!g || !e || __pw.on[id]) return;
     __pw.on[id] = true;
-    if (e.rule) Object.assign(e.rule, g);
-    if (e.pilotRule && e.pilotRule !== e.rule) Object.assign(e.pilotRule, g);
+    if (e.rule) Object.assign(e.rule, g${game.powers.target === '$pilot' ? ', g.airJumps === undefined ? {} : { airJumps: Math.max(e.rule.airJumps || 0, g.airJumps) }' : ''});
+    if (e.pilotRule && e.pilotRule !== e.rule) Object.assign(e.pilotRule, g${game.powers.target === '$pilot' ? ', g.airJumps === undefined ? {} : { airJumps: Math.max(e.pilotRule.airJumps || 0, g.airJumps) }' : ''});
   }
   st.onStart.push(function (params) {
     const s = params && params[__GAME.powers.slice], items = (s && s.items) || {};

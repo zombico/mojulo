@@ -146,5 +146,5 @@ export function bossPlace(layout, id, Z = layout.zones.at(-1)) {
   const s = r3(Z.rect[1] - BOSS_BACK);
   const F = layout.solids.find((r) => r.zone === Z.i && r.role === 'floor' && s >= r.s0 && s <= r.s1);
   // (`span`: its room's floor between its walls, along the lane: what a boss that moves crosses)
-  return { id, at: [0, s, r3(F ? F.z1 : Z.exit[1])], heading: FACING_IN, zone: Z.i, span: [r3(Z.rect[0] + ROOM_WALL), r3(Z.rect[1] - ROOM_WALL)] };
+  return { id, at: [0, s, r3(F ? F.z1 : Z.exit[1])], heading: FACING_IN, zone: Z.i, span: [r3(Z.rect[0] + ROOM_WALL), r3(Z.rect[1] - ROOM_WALL)], ...(Z.recovery ? { recovery: Z.recovery } : {}) };
 }

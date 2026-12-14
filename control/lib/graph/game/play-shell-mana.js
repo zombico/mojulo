@@ -272,12 +272,12 @@ export function playShellManaRuntime(cfg, api) {
       // (a RUN: its rules under the title, how deep the best went in the corner, and its own word for play)
       const R = api.runTitle ? api.runTitle() : null;
       if (R) { u.tagline = F.tagline || R.rules; u.version = R.best; }
-      const label = { continue: 'continue', play: R ? (R.runs ? 'new run' : 'start a run') : api.progress() ? 'new game' : 'start', levels: 'levels', options: 'options', credits: 'credits' };
+      const label = { continue: 'continue', play: api.campaign ? 'campaign' : R ? (R.runs ? 'new run' : 'start a run') : api.progress() ? 'new game' : 'start', levels: 'levels', options: 'options', credits: 'credits' };
       u.menu = entries.filter((k) => api.onOf(k) && (k !== 'continue' || api.continueTo())).map((k) => ({ label: label[k] || k, then: { emit: k } }));
     }
     if (name === 'levels') {
-      u.levelsTitle = 'levels';
-      u.levels = api.levels().map((l) => ({ id: l.ref, name: l.title, about: l.lock || (l.cleared ? 'cleared' : ''), players: '', disabled: !l.open, then: { emit: 'pick', level: l.ref } }));
+      u.levelsTitle = api.campaign ? 'campaign' : 'levels';
+      u.levels = api.levels().map((l) => ({ id: l.ref, name: l.title, about: api.campaign ? [l.lock, l.cleared ? 'cleared' : null, l.reward].filter(Boolean).join(' · ') : l.lock || (l.cleared ? 'cleared' : ''), players: '', disabled: !l.open, then: { emit: 'pick', level: l.ref } }));
       // (and the hero's wardrobe between levels, what is worn under it)
       if (api.wardrobe) u.levels.push({ id: '__wardrobe', name: 'wardrobe', about: api.wardrobe.worn(), players: '', disabled: false, then: { emit: 'wardrobe:open' } });
     }

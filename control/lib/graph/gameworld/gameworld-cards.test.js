@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { gameworldCards, GAMEWORLD_CARD_IDS, QUICK_GOAL_CARD_IDS, quickGoalCardById, genreCardById } from './gameworld-cards.js';
+import { DECK_PROFILES } from './side-map/zones.js';
 import { QOW_PRINCIPLES } from '../qow/qow.js';
 import { WCD_KINDS, WCD_VIAS, WCD_PRINCIPLES } from '../wcd/wcd.js';
 import { BASE_USES } from '../era/programs.js';
@@ -29,6 +30,13 @@ const leaks = (text) => FIXTURE_WORDS.filter((w) => new RegExp(`\\b${w.replace(/
 
 describe('the rail\'s cards', () => {
   const cards = gameworldCards(), all = [...cards.values()].map((c) => c.body).join('\n');
+
+  it('routes zone-based platformers to the existing side-map recipe and validator vocabulary', () => {
+    const body = cards.get('gameworld-course').body;
+    for (const key of ['levels.<id>.sidemap', 'gantry', 'shuttle', 'pulse', 'panorama', ...DECK_PROFILES]) {
+      expect(body).toContain(key);
+    }
+  });
 
   it('the guide first, then a card per page in the loop\'s order, each small', () => {
     expect(GAMEWORLD_CARD_IDS[0]).toBe('gameworld-guide');

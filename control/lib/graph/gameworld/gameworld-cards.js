@@ -105,6 +105,7 @@ import { PACKS, JOINER_CLASSES, BATTLE_CLASSES } from './battles.js';
 import { STALLS as MINIGAME_IDS } from '../playscape/ui/minigames.js';
 import { ROOMS_KEPT } from './minigames.js';
 import { JUICE_REGISTERS, JUICE_LOOKS, JUICE_FLAVORS, JUICE_DIALS, juiceFloor, juiceSignature } from '../scene/juice-style.js';
+import { DECK_PROFILES } from './side-map/zones.js';
 import { WCD_KINDS, WCD_VIAS, WCD_PRINCIPLES } from '../wcd/wcd.js';
 import { QOW_PRINCIPLES, SIGHT } from '../qow/qow.js';
 import { ATLAS_LOOK_IDS } from './atlas-html.js';
@@ -374,7 +375,9 @@ function musicCard() {
     'menus, credits and cinematics are on the sheet and NOT YET PLAYED, answered by stand-ins and listed as owed.',
     '',
     'READ AND HEAR IT: /api/sketches/<ref>/bible?book=score: the direction, every request, who asked, the cue and why,',
-    'each with a play button. Show the creator that page: whether a cue fits is theirs to hear. Never say it passed.',
+    'each with a play button. The Score Book can download an editable cue recipe; add &download=1 for the portable sheet.',
+    'Studio links to it when music is present. The main Bible download does not embed audio. Audition is not mix mastering.',
+    'Show the creator the page: whether a cue fits is theirs to hear. Never say it passed.',
   );
 }
 
@@ -708,21 +711,14 @@ function interfaceCard() {
   const byLook = {};
   for (const [g, l] of Object.entries(INTENT_LOOKS)) (byLook[l] = byLook[l] || []).push(g);
   return lines(
-    'THE INTERFACE: the menus, the front and the HUD, and their LOOK, dressed by the interface department with the',
-    'ART DIRECTOR (the register the game speaks in) and the COLOUR THEORIST (the world\'s palette, solved: ink, panel,',
-    'line, accents, contrast checked). The game UI runtime (mana-ui) draws what they settle.',
+    'THE INTERFACE: menus, front and HUD. The ART DIRECTOR sets the register; the COLOUR THEORIST solves the palette',
+    '(ink, panel, line, accents and contrast). Mana UI draws what they settle.',
     'ui: { theme?, colour?, languages?, language? }:',
-    '  theme      world (the default: the register the intent sets, in the world\'s colours) | a preset | a theme card |',
-    '             { from?: any of those, ...words } (a child theme: say only what changes)',
-    '  colour     world (the colour theorist\'s palette; the default when the world has one) | theme (the look\'s own)',
-    '  languages  { <code>: { <key>: word } }, language the first: the game\'s words and the UI\'s (select, back,',
-    '             loading, rank…) in each language it ships; the options screen picks by languageName; English fills gaps',
-    'IN ORDER, after the world, the feel and the systems: 1 art direction: the intent\'s register (below), or a preset or',
-    'card when the game is not its genre\'s usual; one look for the whole game. 2 colour: world when the world has a',
-    'palette; theme only for a brand of its own (a casino). 3 dress it with words, not colours: layers (backing, crest,',
-    'breakout, stage, material, overlay), motion (motion, slant, transition, backdrop), sound (sounds, cues). 4 read the',
-    'part interface:look (where it came from, its advice: contrast measured, never refused); the eyes gate is the board',
-    '(scripts/mana-board.mjs --theme <id>): a person looks.',
+    '  theme      world (by intent) | preset | theme card | { from?, ...words } (a child theme)',
+    '  colour     world (the world palette when present) | theme (the look\'s own)',
+    '  languages  { <code>: { <key>: word } }; language sets the first. English fills gaps; languageName labels the option.',
+    'Use one look for the game. Pick palette, layers, motion and sound; read interface:look for contrast advice.',
+    'Show the board (scripts/mana-board.mjs --theme <id>): the person decides.',
     'REGISTERS (intent → look; console when none):',
     ...Object.entries(byLook).map(([look, gs]) => `  ${look}: ${gs.join(' ')}`),
     `FAMILIES: ${Object.entries(THEME_FAMILIES).map(([f, ids]) => `${f} ${ids.join(' ')}`).join('; ')}.`,
@@ -737,6 +733,11 @@ function interfaceCard() {
     '  silhouette alive over its picture. Part interface:front; seen on the exported game (export_game). An arena',
     '  shell game\'s is menu.stage (a ref); a versus game\'s title is the champion, drawn. The character on a graphic',
     '  ground, or a picture the creator brings INSTEAD (never both): background: { path } (filed) or { stash, item }.',
+    '  titleArt: { locales:{ en:{ stash,item }, ... }, depth?, entrance?, effect? } uses transparent title lettering.',
+    '  depth: behind-subject | front; entrance: still | fade | impact; effect: none | sheen | glow.',
+    'MENU ART (play shell): ui.art is a table keyed by slots such as loading, loading.<level ref>, screen.<id> or icon.<id>.',
+    '  Values are { image?:{ stash,item }, locales?:{ en:{ stash,item }, ... }, focus?:[0..1,0..1] }.',
+    '  export_game collects the files and reports ui_art warnings. Unavailable art falls back to the unillustrated surface.',
     'WORDS (closed):',
     ...Object.entries(THEME_WORDS).map(([k, ws]) => `  ${k}: ${ws.join('|')}`),
   );
@@ -750,6 +751,11 @@ function flowCard() {
     'Most games say none: the game plays the flow its front, levels and run make, the story\'s cinematics placed in it',
     '(story slots opening, prologue, ending; the main quest\'s ending when its beat is a story moment). Write one only',
     'for an order the default does not give; the review\'s part flow:sequence shows either as a storyboard.',
+    'SIDE-MAP CAMPAIGN: use campaign instead of flow. { opening: { id, boss, name? }, worlds: [{ id, boss, reward,',
+    'ability?: double-jump | wall-kick, name? }], fortress?: { id, boss, name? } }. Build only levels.<opening.id> first;',
+    'later add levels under their roster IDs, with a matching sidemap.boss. The Bible shows written vs planned stages.',
+    'Clear the opener to select built worlds. Boss rewards are shared across pilots; clear the whole roster for the fortress.',
+
     'flow: { start, home?, steps: { <id>: step } }   its levels by the world\'s level ids',
     `  kinds: ${FLOW_KINDS.join(', ')}`,
     '  screen     { screen, on: { <event>: target }, idle?: { after: s, go } }   the interface\'s; left by the player',
@@ -1410,6 +1416,21 @@ function courseCard() {
     'both as a patch (next: first-level; 2D unless the camera or the brief says the round, the other as `or`). Never laid.',
     'The readout\'s laws (course:gap-n) say each gap\'s width, its rise and what the move it teaches reaches; a fall into',
     'a gap puts the hero back on the floor it left. Its floors are the stage\'s beats: what stands on it stands on them.',
+    '',
+    'ZONE-BASED SIDE SCROLLER: use camera: "side" and levels.<id>.sidemap instead of course or walk. Write',
+    'zones as { run: "across" | "up" | "down", screens } or { room: [wide, tall] }. Teach a safe move first,',
+    'test it over a recovery floor, then combine it with a foe. With spawners,',
+    'provide exactly one stations role per spawner. A one-way drop uses drop: "chute" on a down run.',
+    `    deckProfile (visual only): ${DECK_PROFILES.join(' | ')}.`,
+    '    panorama: { theme: "relay" | "sunrise", image? } on an open across run; omit the local image for procedural art.',
+    '    gantry: [{ start, end, rise, fragile? | shuttle? | pulse? }] on an across run. Distances are metres',
+    '    relative to the zone entry. A plain span is static; choose at most one dynamic behavior per span.',
+    '    shuttle: { travel, seconds, dwell }; reserve the full swept lane and a safety floor underneath.',
+    '    pulse: { offset, width, rest, warning, active, cool }; offset is along the span and cycle times are seconds.',
+    '    Leave shoulders at both ends and a continuous safety floor. The compiler checks headroom and jump reach.',
+    '    Roster mini-boss: room.mini. Final boss: sidemap.boss with a final room tagged teach: "boss".',
+    '    Compatible single-throw workbots can opt in on that zone: recovery: { on: "missed-throw", seconds, bonus }.',
+    '    Patch /levels/<id>/sidemap/zones/<i>/gantry/<j> to edit one span. See timing and laws in the Game Bible.',
   );
 }
 
@@ -1623,19 +1644,15 @@ function nextCard() {
   return lines(
     'THE NEXT MOVES — design_game\'s readout ends with `next`: step ids, each with what it needs. What each asks:',
     '',
-    '  review     gated: show the creator the bible, then approve or send back those `parts` ({ ref, approve: [...] } or',
-    '             { ref, revise: { part, note } }). The verdicts are theirs, never yours. The bible\'s look is the world\'s',
-    `             book: { skin: ${Object.keys(BOOK_SKINS).map((k) => `'${k}'`).join(' | ')} | { from?, paper, sheet, ink, muted, rule, accent, signal (#rrggbb),`,
-    '             display, body, mono (font names), frame: rule | bracket, texture: none | grid | scanlines, plates: paper | night } }.',
-    '             Its atlas, the levels, trails and ways drawn as a map (flat or tilted on the table): /bible?book=atlas&look=',
-    `             ${ATLAS_LOOK_IDS.join(' | ')}.`,
-    '  advised    autonomous: the machine gate advises on those `parts`: change the page, or approve it as it stands.',
-    '  goalpost   the next open goalpost (`id`, `met` of `of`): ask the creator its `ask`, then make its `move`. Run',
-    '             whenever there is something to show; a game built while it stands is a DRAFT (`draft`): show, ask, go on.',
-    '             `grow` (a quick game, last): how its one level becomes their game. A `world` with no levels answers them all.',
-    '  play       the game is made: `url`. Its levels are walkable by construction (the hero spawns on each stage\'s ground,',
-    '             its exit is the stage\'s own end); whether they can be beaten is the creator\'s to judge in play: nothing',
-    '             proved it (`gate: eyes`). `playtest` plays it with every level open and nothing saved; ?level=<ref> opens one.',
+    '  review     gated: show the bible. The person verdicts { ref, approve:[...] } or { ref, revise:{ part, note } }.',
+    '             Patch /book with { layout:"studio", skin:"dispatch" } for the production desk and bibleStudio.books.',
+    '             Studio defaults to Atelier; omitted layout or classic keeps the binder.',
+    `             book.skin: ${Object.keys(BOOK_SKINS).join(' | ')} | { from?, paper, sheet, ink, muted, rule, accent, signal (#rrggbb),`,
+    '             display/body/mono (fonts), frame:rule|bracket, texture:none|grid|scanlines, plates:paper|night }.',
+    `             Atlas: /bible?book=atlas&look=${ATLAS_LOOK_IDS.join(' | ')}.`,
+    '  advised    autonomous: read the machine advice on parts; revise or approve.',
+    '  goalpost   ask its ask, make its move. Show runs as drafts until the goalposts settle; grow extends a quick game.',
+    '  play       the game is made, not proven beatable (gate: eyes). playtest opens all levels, saves nothing; ?level=<ref> jumps.',
     '  credit     asked once ever, before share: how the creator is credited (gameworld-credits); credits: { by, remember }.',
     '  share      the game is complete: ask the creator how they want to share it before exporting anything. `can` is',
     '             what this host allows per option (here | carry | ask | no); the call that made the game carries the',
