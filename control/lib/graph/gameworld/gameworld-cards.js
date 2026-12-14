@@ -711,7 +711,8 @@ function interfaceCard() {
   const byLook = {};
   for (const [g, l] of Object.entries(INTENT_LOOKS)) (byLook[l] = byLook[l] || []).push(g);
   return lines(
-    'THE INTERFACE: menus, front and HUD. Art direction gives the register; the palette supplies inks; Mana UI draws it.',
+    'THE INTERFACE: menus, front and HUD. The ART DIRECTOR sets the register; the COLOUR THEORIST solves the palette',
+    '(ink, panel, line, accents and contrast). Mana UI draws what they settle.',
     'ui: { theme?, colour?, languages?, language? }:',
     '  theme      world (by intent) | preset | theme card | { from?, ...words } (a child theme)',
     '  colour     world (the world palette when present) | theme (the look\'s own)',
