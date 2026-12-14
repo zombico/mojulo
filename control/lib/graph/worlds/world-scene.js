@@ -2522,7 +2522,12 @@ export async function resolveWorldScene(sketch, viewOpts = {}) {
     // U5 decoration: drop the box markers the glyphs replaced, and add the per-pickup burst signal
     // reactions — so the decoration's fx.on bindings (above) fire on collect.
     if (mechEvents && decorSuppress && decorSuppress.size && Array.isArray(mechEvents.entities)) {
-      mechEvents.entities = mechEvents.entities.filter((e) => !(e && decorSuppress.has(e.id)));
+      // A glyph replaces the visible marker. Guards still read its on/off state to take a pickup once.
+      const guarded = new Set((mechEvents.reactions || []).map((r) => r.if?.entity).filter(Boolean));
+      mechEvents.entities = mechEvents.entities.flatMap((e) => {
+        if (!e || !decorSuppress.has(e.id)) return [e];
+        return guarded.has(e.id) ? [{ ...e, marker: false }] : [];
+      });
     }
     if (mechEvents && decorReactions && decorReactions.length) {
       mechEvents.reactions = [...(Array.isArray(mechEvents.reactions) ? mechEvents.reactions : []), ...decorReactions];

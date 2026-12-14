@@ -286,6 +286,7 @@ export function eventsChannelScript(events0, { fxDay = null, rollItems = false, 
   // the carved titles (events.titles, game/title-carve.js): the glyph atlas rides its own constant in the title channel, not
   // the bus's EVENTS; the letters are baked in the composed floor's register (anime unless the floor says western)
   const { titles = null, ...evPage } = events;
+  const hiddenMarkers = (events.entities || []).filter((e) => e?.marker === false).map((e) => e.id);
   const juiceRegister = titles && titles.register === 'western' ? 'western' : fxs && typeof fxs === 'object' && fxs.register === 'western' ? 'western' : 'anime';
   const hudBlock = widgets.length || menus ? hudScript(widgets, events.style, events.register, menus, titles, juiceRegister, events.look ?? null) + (menus ? menuScript(menus) : '') : 'function __syncHud() {}';
   return `
@@ -423,9 +424,9 @@ function __ensureMarker(e) {
 ${hudBlock}${reach}${seatReach}${status}${fxl ? fxLightScript({ ...(fxDay == null ? {} : { day: fxDay }), ...(events.fxLight === true ? {} : { world: false }), ...(events.rim || events.trail ? { blows: true } : {}) }) : ''}${rimOn ? rimScript(events.rim) : ''}${trailOn ? swingTrailScript(events.trail) : ''}${moments}${beams}
 // Read-only projection of bus ENTITY state onto meshes. The bus decides WHAT is true; this shows it.
 // Physics body PROXIES (Phase 5b link) are skipped — they already render via the physics channel.
-function __syncBus() {
+${hiddenMarkers.length ? 'const __hiddenMarkers = new Set(' + safeJson(hiddenMarkers) + ');\n' : ''}function __syncBus() {
   for (const e of __busState.entities) {
-    if (__busState._linked && __busState._linked[e.id]) continue;
+    if (__busState._linked && __busState._linked[e.id]) continue;${hiddenMarkers.length ? '\n    if (__hiddenMarkers.has(e.id)) continue;' : ''}
     const m = __ensureMarker(e);
     m.position.set(e.position[0], e.position[1], e.position[2]);
     m.visible = e.on !== false;   // toggle flips .on → hide/show; default shown
