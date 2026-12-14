@@ -72,7 +72,9 @@ dusk.toon = { light: {
 } };
 dusk.palette.HairHighlight = '#DAC8FF';
 writeFileSync(join(out, 'Iris-Dusk.json'), JSON.stringify(dusk, null, 2) + '\n');
-const studies = { Dusk: dusk, Waves: waves, Silk: silk, Iris: iris, Evening: evening };
+const flow = { ...dusk, animeFlow: true, motion: { walk: { armOut: 8, armSwing: 16, heelMax: 43, swingLift: 34 } } };
+writeFileSync(join(out, 'Iris-Flow.json'), JSON.stringify(flow, null, 2) + '\n');
+const studies = { Flow: flow, Dusk: dusk, Waves: waves, Silk: silk, Iris: iris, Evening: evening };
 const study = process.argv[3];
 for (const [name, input] of Object.hasOwn(studies, study) ? [[study, studies[study]]] : [
   ['Petal', petal],

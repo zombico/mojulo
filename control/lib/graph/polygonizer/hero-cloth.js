@@ -5,7 +5,7 @@
  *
  *   • WHAT FLOWS: every part that says how it moves (a `rigidity` below 1 or a `material`, cloth-law.js): the cloak, a
  *     robe's or a gown's skirt, a card's drape panels, a bow's tails, a hood's liripipe (its long point, a strand of the
- *     hood's cloth). Not the realistic body's cape (kept on its skin: its edges sheared into flaps). The hair stays as it is (its own sections are the solver's too; not yet baked here), a hood's body
+ *     hood's cloth). Not the realistic body's cape (kept on its skin: its edges sheared into flaps). The hair stays fixed unless animeFlow is on, a hood's body
  *     is locked to the head (or, worn down, to the shoulders), and a card's panels under a flowing cloak keep
  *     their skin (the layers do not collide with each other yet). What is worked on the cloth (a hem's embroidery, a
  *     trim) rides the flowing vertex nearest it.
@@ -22,7 +22,7 @@
  *   heroClothRig(mesh, recipe, hero)         → flowRig's { R, skin, strings, pairs, form }, or null (nothing flows)
  *   bakeClothClips(H, clips, R, opts)        → the clips, each a function clip carrying its baked `flow` per key
  */
-import { flowRig, simulateClip } from './hero-flow.js';
+import { flowRig, simulateClip, HAIR_SECTIONS } from './hero-flow.js';
 import { layeredClip, validateRig } from './station-loft-rig.js';
 import { CLOTH_REGISTERS, clothRegisterOf, clothRigidity } from './cloth-law.js';
 
@@ -45,7 +45,7 @@ export const CLOTH_SWING = Object.freeze({ share: 0.2 });
 export const clothFlows = (hero) => !!hero && (hero.laws ?? 1) >= CLOTH_LAWS;
 
 /**
- * The cloth's rig: each part that flows hung on the register's strings, the hair locked. Null when nothing flows, when a
+ * The cloth's rig: each part that flows hung on the register's strings, the hair locked by default. Null when nothing flows, when a
  * strand or a curtain finds no hold on the mesh, or when the strings would carry the pack past its bones.
  */
 export function heroClothRig(mesh, recipe, hero, plan = null) {
@@ -69,9 +69,27 @@ export function heroClothRig(mesh, recipe, hero, plan = null) {
   for (const [n, S] of Object.entries(skirts)) pieces[n] = { strings: reg.strings, links: reg.links, ...S };
   if (sways) { const R0 = validateRig(recipe.rig), knee = R0.joints[R0.bones[R0.boneIndex.shankR]?.head]?.[2], hip = R0.joints[R0.bones[R0.boneIndex.thighR]?.head]?.[2], top = knee + CAPE_FROM * (hip - knee);
     for (const n of Object.keys(pieces)) if (/_cape$/.test(n) && Number.isFinite(top)) pieces[n] = { ...pieces[n], top, strings: CAPE_STRINGS, links: 2, rigidity: CAPE_SWAY, carrier: 'pelvis' }; }
-  if (!Object.keys(pieces).length) return null;
+  // Flow only the long fall and side locks. Keep the fringe and expression fixed.
+  // Explicit material and rigidity decisions on a garment take precedence.
+  const hair = {};
+  if (hero?.animeFlow && hero.head === 'anime' && !realistic) {
+    for (const [name, part] of Object.entries(recipe.parts)) {
+      if (part.rigidity !== undefined || part.material !== undefined) continue;
+      if (/^hairForm(Back[CLR]|Side[LR])$/.test(name)) {
+        const back = name.includes('Back');
+        hair[name] = { ...HAIR_SECTIONS[name], ...(back ? { damping: 3.8, stiffness: 26, sail: 3.5 } : {}), share: back ? 0.86 : 0.38 };
+      } else if (name === 'skirt_skirt' || name === 'outerSkirt_skirt') {
+        const outer = name === 'outerSkirt_skirt';
+        pieces[name] = { carrier: 'pelvis', strings: reg.strings, links: reg.links,
+          rigidity: outer ? 0.38 : 0.52, share: outer ? 0.58 : 0.52 };
+      } else if (/^adorn\.detachedSleeve[LR]$/.test(name)) {
+        pieces[name] = { carrier: 'upperArm' + name.slice(-1), layout: 'strand', links: 2, rigidity: 0.64, share: 0.25 };
+      }
+    }
+  }
+  if (!Object.keys(pieces).length && !Object.keys(hair).length) return null;
   const rec = locked.size ? { ...recipe, parts: Object.fromEntries(Object.entries(recipe.parts).map(([n, p]) => [n, locked.has(n) ? (({ rigidity: _r, material: _m, ...q }) => q)(p) : p])) } : recipe;
-  const H = flowRig(mesh, rec, { hair: false, pieces, legs: true });
+  const H = flowRig(mesh, rec, { hair, pieces, legs: true });
   if (!H.strings.length || H.R.bones.length > MAX_BONES) return null;
   ridersOf(mesh, rec, H, new Set(Object.keys(pieces)));
   return { ...H, register: clothRegisterOf(hero) };

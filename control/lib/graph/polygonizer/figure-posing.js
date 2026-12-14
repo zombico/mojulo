@@ -401,8 +401,9 @@ export function gait(params = {}, base = null) {
       toeL: p.toeRoll * Math.max(0, SM.sin(TAU_G * (phase - 0.25))),
       toeR: p.toeRoll * Math.max(0, SM.sin(TAU_G * (phase - 0.75))),
       // arms counter-swing (left arm forward with the right leg).
-      shL: { pitch: -p.armSwing * cyc },
-      shR: { pitch: p.armSwing * cyc },
+      // Optional shoulder abduction for clearance around a flared garment.
+      shL: { pitch: -p.armSwing * cyc, ...(p.armOut ? { yaw: p.armOut } : {}) },
+      shR: { pitch: p.armSwing * cyc, ...(p.armOut ? { yaw: -p.armOut } : {}) },
       elbowL: p.elbowBase + p.elbowSwing * swing(phase),
       elbowR: p.elbowBase + p.elbowSwing * swing(phase - 0.5),
       // hands: a relaxed finger curl, the wrist giving with the arm swing (the hand trails the

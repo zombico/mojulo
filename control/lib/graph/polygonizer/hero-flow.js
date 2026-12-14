@@ -186,10 +186,13 @@ export function flowRig(mesh, recipe, { hair = HAIR_SECTIONS, pieces = {}, legs 
   const skin = bindLayered(mesh, recipe, R);
   // re-weigh what flows: each vertex along its string(s) (u ∈ [0, n]: between the links nearest it; the root's half
   // link shared with the root's own blend)
+  const shares = new Map(want.filter(w => w.share !== undefined).map(w => [w.part, w.share]));
+  const along = new Map();
   const acc = new Map();
   for (const st of strings) {
     const n = st.bones.length, bi = st.bones.map((b) => R.boneIndex[b]);
     for (const { i, a: [[, share]], s } of st.cover || []) {
+      if (shares.has(st.part)) along.set(i, s);
       const u = s * n, b = Math.min(n - 1, Math.floor(u)), t = u - b; let e;
       if (t >= 0.5 && b + 1 < n) e = [[bi[b], 1.5 - t], [bi[b + 1], t - 0.5]];
       else if (t < 0.5 && b > 0) e = [[bi[b - 1], 0.5 - t], [bi[b], 0.5 + t]];
@@ -204,6 +207,14 @@ export function flowRig(mesh, recipe, { hair = HAIR_SECTIONS, pieces = {}, legs 
   // carries the cloth over it instead of passing through it; the hair and the skirts weigh no arm and flow as before
   const drapeBones = new Set(R.bones.map((b, x) => (DRAPE_BONE.test(b.id) ? x : -1)).filter((x) => x >= 0));
   for (const [i, m] of acc) {
+    // A fitted piece stays attached at the root. Ease into its simulated
+    // share towards the tip, keeping the remaining weight on the original rig.
+    if (along.has(i)) {
+      const t = along.get(i), gain = shares.get(mesh.provenance[i].part) * t * t * (3 - 2 * t);
+      for (const x of Object.keys(m)) m[x] *= gain;
+      skin.joints[i].forEach((j, k) => { m[j] = (m[j] || 0) + skin.weights[i][k] * (1 - gain); });
+      continue;
+    }
     const own = skin.joints[i].map((j, k) => [j, skin.weights[i][k]]).filter(([j, w]) => w > 0 && drapeBones.has(j)), h = own.reduce((t, [, w]) => t + w, 0);
     if (h > 1e-6) { const tot = Object.values(m).reduce((t, w) => t + w, 0); for (const x of Object.keys(m)) m[x] *= (1 - h) / tot; for (const [j, w] of own) m[j] = (m[j] || 0) + w; }
   }

@@ -1153,7 +1153,7 @@ export const STREAMLINED_DEPRECATED = "the streamlined core (core: 'streamlined'
  * 29: soften the fold from lower lip to chin on both bases.
  * 30: taper lid margins and blend the socket into the cheek. */
 export const REALISTIC_LAWS_VERSION = 30;
-export const HERO_FIELDS = ['cast', 'register', 'tune', 'body', 'girth', 'headScale', 'scale', 'palette', 'head', 'face', 'hair', 'expression', 'headPreset', 'look', 'proportions', 'detail', 'adorn', 'paint', 'outfit', 'gesture', 'sculpt', 'clips', 'blink', 'gear', 'core', 'statue', 'genki', 'motion', 'target', 'geocube', 'form', 'physique', 'skin', 'painterly', 'faceMarks', 'henshin', 'henshinState', 'stylism', 'laws', 'headLaws', 'kit', 'headgear', 'name', 'emblem', 'undead', 'beast', 'perform', 'emote', 'acting', 'animeStyle', 'animeBody', 'muscleShirt', 'attach', 'reference', 'xenoHeaddress', 'xenoSpecies', 'stocking'];
+export const HERO_FIELDS = ['cast', 'register', 'tune', 'body', 'girth', 'headScale', 'scale', 'palette', 'head', 'face', 'hair', 'expression', 'headPreset', 'look', 'proportions', 'detail', 'adorn', 'paint', 'outfit', 'gesture', 'sculpt', 'clips', 'blink', 'gear', 'core', 'statue', 'genki', 'motion', 'target', 'geocube', 'form', 'physique', 'skin', 'painterly', 'animeFlow', 'faceMarks', 'henshin', 'henshinState', 'stylism', 'laws', 'headLaws', 'kit', 'headgear', 'name', 'emblem', 'undead', 'beast', 'perform', 'emote', 'acting', 'animeStyle', 'animeBody', 'muscleShirt', 'attach', 'reference', 'xenoHeaddress', 'xenoSpecies', 'stocking'];
 /** what the hero door takes beside a hero's own words: the mint's (the layered kind's top-level keys) and `vibe` */
 /** A named hero's name is its own on this machine: refused when another hero (any ref but `ref`) holds it, as names are
  * compared (case and spacing aside), naming the hero that holds it. */
@@ -1288,6 +1288,8 @@ export function validateHeroSpec(spec, { staleScale = false } = {}) {
   }
   errs.push(...validateTune(spec.tune));
   errs.push(...validateGenki(spec));
+  if (spec.animeFlow !== undefined && (typeof spec.animeFlow !== 'boolean' || (spec.animeFlow && (spec.head !== 'anime' || spec.form === 'realistic' || (spec.laws ?? HERO_LAWS_VERSION) < 23))))
+    errs.push('animeFlow: a boolean for an anime hero with cloth laws 23 or later');
   errs.push(...validateHeroMotion(spec.motion));
   if (spec.body !== undefined) {
     if (!spec.body || typeof spec.body !== 'object' || Array.isArray(spec.body)) errs.push(`body: an object of radii in metres (have ${Object.keys(BODY_DEFAULTS).join(', ')}); for PERCENTAGES of the cast use tune`);
@@ -1648,6 +1650,7 @@ export function heroRecord(spec, { staleScale = false } = {}) {
     const marks = resolveFaceMarks(spec.faceMarks);
     if (marks.length) { hero.faceMarks = marks; hero.painterly = true; }
     // the painterly look (face-paint.js, the soft ramp): stored only when on
+    if (spec.animeFlow) hero.animeFlow = true;
     if (spec.painterly === true) hero.painterly = true;
     else if (spec.painterly && typeof spec.painterly === 'object') hero.painterly = { ...(spec.painterly.nose ? { nose: { ...spec.painterly.nose } } : {}) };
   }
@@ -2149,6 +2152,7 @@ export function animeDesign(hero, recipe) {
       ...(hair.fastener ? { fastener: hair.fastener } : {}), ...(hair.arrangement ? { arrangement: hair.arrangement } : {}),
       ...(eff.sculpt?.eyeStyle ? { eyes: eff.sculpt.eyeStyle } : {}) },
     performance: { posture, idle, ...(idle ? { idleSeconds: seconds } : {}),
+      ...(hero.animeFlow ? { animeFlow: true } : {}),
       locomotion: gaits.filter(k => motion[k] || clips[k]),
       actions: Object.keys(motion).filter(k => !gaits.includes(k)) },
     wardrobe: { style: isOutfitBuild(outfit) ? (typeof outfit.style === 'object' ? 'custom' : outfit.style ?? 'casual')

@@ -178,3 +178,11 @@ describe('posture on the game rig', () => {
     }, 120000);
   }
 });
+
+it('allows symmetrical arm clearance on a walk without changing the leg drive', () => {
+  const base = rigCore(HEROES.female);
+  const plain = resolveMotion({ walk: {} }, { base })(0.25);
+  const out = resolveMotion({ walk: { armOut: 8 } }, { base })(0.25);
+  expect(out).toEqual({ ...plain, shL: { ...plain.shL, yaw: 8 }, shR: { ...plain.shR, yaw: -8 } });
+  expect(() => heroRecord({ head: 'anime', motion: { walk: { armOut: 46 } } })).toThrow(/armOut/);
+});

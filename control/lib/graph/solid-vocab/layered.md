@@ -280,6 +280,9 @@ Use formWarps inside the named change for relative head changes.
 Relaxed, proud and reserved give newly stamped adult fitted anime heroes two breaths over eight seconds.
 An authored idle takes precedence. Check hero.design.performance for the actual idle and available gaits.
 Enable travel with spec.motion {"walk":true,"jog":true,"sprint":true}. See hero-motion and hero-stand.
+Set spec.animeFlow to true for secondary motion on an anime hero. The clip bake moves the back and side locks,
+pleated skirt, outer skirt and detached sleeves where present. For clearance around a wide hem try
+`"motion":{"walk":{"armOut":8}}` (0 to 45 degrees per shoulder). The fringe keeps its pose.
 Run `mojulo pack_character update_character --json '{"ref":"<ref>","review":{"mode":"gait"}}'`.
 MCP uses the same arguments. Send only ref and review. Open review.file locally or review.url on the server.
 Each panel is an independent World viewer. Drag to orbit and use the clip selector to change playback.

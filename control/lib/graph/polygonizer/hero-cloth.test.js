@@ -224,3 +224,36 @@ describe('hero-cloth: nothing that flows', () => {
     expect(heroClothRig(BARE.mesh, BARE.recipe, BARE.hero)).toBeNull();
   });
 });
+
+describe('animeFlow', () => {
+  it('bakes the fall, skirts and sleeves while preserving the fringe and body keys', () => {
+    const spec = { cast: 'female', head: 'anime', animeStyle: 'modern-anime', look: ['heroine'],
+      motion: { walk: true }, hair: { length: 1.65 },
+      outfit: { type: 'outfit', style: 'casual', language: {
+        dress: true, tuck: true, top: { neckline: 'strapless', sleeve: 'none' },
+        bottom: { kind: 'skirt', leg: 'midi', cut: 'aline' },
+        outer: { neckline: 'strapless', hem: 'knee', drapeCut: 'petal' },
+      }, pieces: [{ kind: 'detachedSleeve', pair: true, gap: 0.019, flareGap: 0.034 }] } };
+    expect(heroRecord({ ...spec, animeFlow: false })).toEqual(heroRecord(spec));
+    expect(() => heroRecord({ ...spec, animeFlow: 'yes' })).toThrow(/animeFlow/);
+    const { mesh, recipe, hero, manifest } = heroOf({ ...spec, animeFlow: true });
+    const H = heroClothRig(mesh, recipe, hero, manifest.plan), R = validateRig(recipe.rig);
+    const parts = new Set(H.strings.map(s => s.part));
+    for (const name of ['hairFormBackC', 'hairFormSideL', 'skirt_skirt', 'outerSkirt_skirt', 'adorn.detachedSleeveL', 'adorn.detachedSleeveR']) {
+      expect(parts.has(name), name).toBe(true);
+      const ids = mesh.provenance.flatMap((p, i) => p.part === name ? [i] : []);
+      const gain = i => H.skin.weights[i].reduce((sum, w, k) => sum + (H.skin.joints[i][k] >= R.bones.length ? w : 0), 0);
+      expect(Math.min(...ids.map(gain))).toBeLessThan(0.01);
+      expect(Math.max(...ids.map(gain))).toBeGreaterThan(0.1);
+    }
+    expect([...parts].some(p => p.includes('Fringe'))).toBe(false);
+    expect(H.R.bones.length).toBeLessThanOrEqual(256);
+    const L = locomotionClips(recipe.locomotion, R);
+    const walk = bakeClothClips(H, L.clips, R, L).walk;
+    expect(walk(0).flow).toEqual(walk(1).flow);
+    const { flow, ...body } = walk(0.25);
+    expect(body).toEqual(L.clips.walk(0.25));
+    expect(Object.values(flow).flat().every(Number.isFinite)).toBe(true);
+    expect(flow).not.toEqual(walk(0).flow);
+  }, 90000);
+});
