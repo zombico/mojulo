@@ -1409,6 +1409,7 @@ function levelOrder(G, stage, { ref, heroRef, start = null, costar = null, heroG
   // what the game lets break stays broken (the aftermath mechanic: the breaks kept in the world's aftermath slice)
   const after = mechanics?.destruction && mechanics.destruction !== 'none' ? [{ kind: 'aftermath', slice: AFTERMATH_SLICE }] : [];
   const game = { levelRef: ref, mechanics: [...doorMechs, ...(lane ? placed.map((m) => onLane(m, lane)) : placed), ...after], fall: { mode: 'respawn' }, ...(ways && ways.arrive.length ? { arrive: ways.arrive.map((a) => a.from) } : {}), ...(stage.section === 'mission' || journey(G) ? { complete: false } : {}) };
+  if (G.levels?.[stage.level]?.goal?.deliver?.before === 'dusk') game.on = { dusk: { end: 'fail' } };
   // THE LEVEL'S OWN SAVE (a played city with jobs: one long level, scene/channels/game.js `save`): what it keeps, and the
   // moments it is kept at; the game's shell holds it and hands it back on a continue
   if (ways?.save) game.save = ways.save;
@@ -2882,6 +2883,7 @@ export function gameStore(world, book) {
   if (G.topology === 'interconnected' && G.links.some((l) => l.key && !pk.has(l.key))) slices.push({ name: 'bag', kind: 'inventory' });
   // a world with errands carries what they fetch in the bag (errand.js)
   else if (G.errands?.length || G.hidden) slices.push({ name: 'bag', kind: 'inventory' });
+  else if (G.levels[G.ids[0]]?.goal?.deliver) slices.push({ name: 'bag', kind: 'inventory', init: { items: { parcel: Object.keys(G.levels[G.ids[0]].goal.deliver.stops).length } } });
   // a level whose goal collects picks up into the bag (its own goal: quick.js levelGoalMechanics)
   else if (G.ids.some((id) => G.levels[id].goal?.collect)) slices.push({ name: 'bag', kind: 'inventory' });
   // a sketched map whose scenario finds things picks them up into the bag (level/map-sketch.js scenario `find`)

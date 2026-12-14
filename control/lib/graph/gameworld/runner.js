@@ -29,6 +29,7 @@
  *
  * Every run of the same world and the same store decides the same: no dice, no clock.
  */
+import { deliveryRules } from './delivery-goal.js';
 import { FRAME_TRACKS } from './frame-score.js';
 import { deskCast } from './temp-agency.js';
 import { CLERK_DESK } from './municipal.js';
@@ -851,6 +852,7 @@ function goalArgs(G, s, lastOf, ref, { fought = false, ride = null } = {}) {
     return { goal: (ends) => flightGoalMechanics(F, ends), goalCast: (ends) => flightGoalCast(F, ends), ...(legend ? { legend } : {}) };
   }
   const goal = G.levels[s.level]?.goal, foes = G.levels[s.level]?.foes !== undefined;
+  if (goal?.deliver) return { goal: (ends) => deliveryRules(goal.deliver, ends) };
   if (!goal && !foes) return {};
   const last = lastOf[s.level] === s.index;
   let own = {};

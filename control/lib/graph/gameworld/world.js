@@ -138,6 +138,7 @@
  * `resolveLevel(world, id)` answers the level recipe `layLevel` reads, the town's recipe (its castle in it), the
  * level's whole style, who built what, and its ledger. Pure: the same world resolves the same levels.
  */
+import { readDelivery } from './delivery-goal.js';
 import { readLairRun } from './lair.js';
 import { readBackdrop as readPaintedBackdrop } from '../matte-paint/backdrop.js';
 import { readInfiltration } from './infiltration-words.js';
@@ -180,7 +181,7 @@ import { readRail } from './rails.js';
 import { readBox } from './metroidvania/box.js';
 import { isCastle, readCastle, layCastle, segmentsOf } from './metroidvania/castle.js';
 import { readMegaworld } from './megaworld.js';
-import { readLoop } from './core-loop.js';
+import { deliveryLevel, readLoop } from './core-loop.js';
 import { readBookSkin } from './book-skin.js';
 import { tunnelTech } from './tunnel-tech.js';
 import { craftTech } from './tech-crafter.js';
@@ -763,6 +764,11 @@ export function readGameworld(W) {
         if ((fg.kind === 'stage') !== !!L.airspace?.rail) throw new Error(`gameworld: ${at}.goal.flight: ${fg.kind === 'stage' ? 'a stage is flown down a rail (airspace.rail: true)' : 'an airspace with a rail is flown as a stage (goal.flight: \'stage\', or none)'}`);
         if (fg.kind === 'tasks' && fg.tasks.some((t) => t.gates !== undefined || t.reach?.gate !== undefined) && !L.airspace?.course) throw new Error(`gameworld: ${at}.goal.flight: gates are a course's: give the airspace one (airspace.course: true)`);
       }
+    } else if (L.goal?.deliver !== undefined) {
+      if (!isObj(L.glyphs) || !deliveryLevel(W)) {
+        throw new Error(`gameworld: ${at}.goal.deliver needs one standalone glyph map without foes, errands, sketch or play layers`);
+      }
+      readDelivery(L.goal, readGrid(gridOfGlyphs(L.glyphs), 'glyphs'), at);
     } else if (L.goal !== undefined) {
       const Gl = L.goal, shape = `${at}.goal is { collect?: true | '<pickup word>', boss?: true | { win }, health?: true, guards?: true, escape?: true | 1…4, gauntlet?: { arenas } }, at least one`;
       if (W.quick !== undefined && W.quick !== null) throw new Error(`gameworld: ${at}.goal: a quick game's goal is quick.goal`);

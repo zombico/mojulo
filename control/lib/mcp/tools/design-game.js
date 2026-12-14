@@ -42,6 +42,7 @@ import {
 import { sameness, grounding, authorship, compareWorlds, REFERENCES } from '@/lib/graph/gameworld/advice.js';
 import { intentReport, cubeOfWorld } from '@/lib/graph/gameworld/intent.js';
 import { compilerGaps, formGaps } from '@/lib/graph/gameworld/resonance.js';
+import { deliveryPlan } from '@/lib/graph/gameworld/delivery-goal.js';
 import { AUDIT_STEP } from '@/lib/graph/gameworld/runner.js';
 import { stampGlyphEra } from '@/lib/graph/gameworld/world.js';
 import { chapterBook, chapterSteps, CHAPTERS, unitOf, levelStep, chaptersOfPath } from '@/lib/graph/gameworld/chapters.js';
@@ -455,7 +456,7 @@ async function compileReadout(ref, world, { check = false } = {}) {
   // walk; with a check, the stages the walk cannot prove and why
   const report = walkReport(W, steps), walk = report ? { ...(report.plan ? { plan: report.plan } : {}), ...(check && report.unwalked ? { unwalked: report.unwalked } : {}) } : null;
   const levels = steps.filter((s) => s.key.startsWith('level-')).length;
-  return { ...compileCheck(steps, { actions, row: (r) => SketchRepository.getByRef(r), budgetMs: runBudgetMs(), plannedBeats: plays?.planned.length ?? 0 }), ...(walk && Object.keys(walk).length ? { walk: { levels, ...walk } } : {}) };
+  return { ...deliveryPlan(W, steps), ...compileCheck(steps, { actions, row: (r) => SketchRepository.getByRef(r), budgetMs: runBudgetMs(), plannedBeats: plays?.planned.length ?? 0 }), ...(walk && Object.keys(walk).length ? { walk: { levels, ...walk } } : {}) };
 }
 
 // the sport game's laws said when they hold too (gameworld/runner.js sportLaws, sportStyle)
