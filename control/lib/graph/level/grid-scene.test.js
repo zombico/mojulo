@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { assembleGridScene } from './grid-scene.js';
+import { assembleGridScene, gridScene } from './grid-scene.js';
 
 // THE GLYPH MAP'S PAGE: every tile set at its square and composed into one; its laws say it is one walkable level.
 // Stand-in tile pages (a flat ground sheet over the tile, nothing else) show the composing and the laws exactly.
@@ -213,3 +213,19 @@ describe('what a glyph map hands its tiles', () => {
   });
 });
 
+
+it('keeps shadow build order distinct from page order when releasing tile sources', () => {
+  const built = [];
+  const P = gridScene({ level: level(['##H'], { H: { use: 'house' } }) }, {}, {
+    tileCasters: () => ({ trees: [], rocks: [] }),
+    buildStage: ({ tile }) => {
+      const x = tile.origin[0];
+      built.push(x);
+      return { faces: [], walk: {}, soft: ['soft-' + x], sky: { x } };
+    },
+  });
+  expect(built).toEqual([48, 0, 24]);
+  expect(P.soft).toEqual(['soft-48', 'soft-0', 'soft-24']);
+  expect(P.sky).toEqual({ x: 0 });
+  expect(P.map.cells.map((c) => c.c)).toEqual([0, 1, 2]);
+});

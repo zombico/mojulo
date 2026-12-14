@@ -62,3 +62,18 @@ Near-genre timings are inconclusive. One preliminary run that included speed pla
 ### 06 · Follow-up on final scenes
 
 [World revisions](world-revisions.md) compares complete cove payloads after changes to lighting, weather, palette and grit. It separates what can stay on a client from what the compiler can skip calculating.
+
+### 20 · Retain fewer tile sources during map assembly
+
+The grid renderer previously kept every source tile while copying its clipped geometry into the page. It now builds places first for shadow casting, places tiles in row order, and retains only the first tile for page defaults, pending places and the small list of soft groups in build order. The page still owns its placed geometry.
+
+From `control`, run `node --expose-gc scripts/map-budget-study.mjs`. For the baseline, copy the same script into a checkout of `51ab33a`. Node 24.24.0, one fresh process per version. The fixture builds eight path tiles and eight water tiles. The heap measurements subtract the reading just before grid assembly and force garbage collection at each boundary.
+
+| Boundary | Before | After |
+| --- | ---: | ---: |
+| Before building the last tile | 76.5 MiB | 86.2 MiB |
+| As placement of the last tile begins | 137.8 MiB | 88.8 MiB |
+
+Placing as we build means more placed geometry is already live at the first boundary. At the second boundary, the previous sources can be collected. Live heap growth there fell by 35.6%. Both serialized pages hashed to `ff476436c6fadb60ce71cd83cb595071404902a70a7cbcedcd4ffad11cb536c6`.
+
+The [compact Study 19 round](agent-orientation.md#study-19--can-a-player-find-and-complete-the-handoff) provided a separate end-to-end check. Starting with the same saved hero, compile the orders, mint the game and export the folder. With a 2,800 MiB V8 old-space setting, sampled process RSS peaked at 1,661 MiB before and 1,644 MiB after (Linux VmRSS sampled roughly every 100 ms). Elapsed time was 97.5 s and 102.6 s respectively, including startup. All ten files matched byte for byte. One pair of runs with variable startup and other workspace activity cannot establish an export speedup or meaningful reduction in peak RSS. No extrapolation to the full 143-tile page.

@@ -54,7 +54,7 @@ import { goalposts, leadNext, draftAsk, startReadout, producerSteps, producerSay
 import { frontStep } from '@/lib/graph/gameworld/front-stage.js';
 import { patchStageBackgrounds } from '@/lib/graph/game/front-background.js';
 import { loopOf, loopLaws } from '@/lib/graph/gameworld/core-loop.js';
-import { compileCheck, planError } from './design-game-check.js';
+import { compileCheck, mapBudgetAdvice, planError } from './design-game-check.js';
 import { combatGame } from '@/lib/graph/gameworld/combat/game.js';
 import { feelReport } from '@/lib/graph/gameworld/feel/lower.js';
 import { feelSuggestion } from '@/lib/graph/gameworld/feel/suggest.js';
@@ -691,6 +691,8 @@ function readout(ref, world, context = {}) {
   const gauntletGaps = gauntletAdviceOf(world);
   const advice = { authorship: own.line, ...(same.length ? { sameness: same } : {}), ...(questions.length ? { questions } : {}), ...(landGaps.length ? { land: landGaps } : {}), ...(wcdGaps.length ? { wcd: wcdGaps } : {}), ...(!world.wcd && cxGaps.length ? { complex: cxGaps } : {}), ...(qowGaps.length ? { qow: qowGaps } : {}), ...(MQ?.laws.length ? { mainQuest: MQ.laws } : {}), ...(loopGaps.length ? { loop: loopGaps } : {}), ...(errandGaps.length ? { errands: errandGaps } : {}), ...(gauntletGaps.length ? { gauntlet: gauntletGaps } : {}) };
   if (same.length || questions.length) next.push({ step: 'advice', card: 'gameworld-next' });
+  const mapBudget = mapBudgetAdvice(world);
+  if (mapBudget) advice.mapBudget = mapBudget;
   // a beat's level that does not lay what the beat says (gameworld/level-plan.js): said, the write offered
   const planned = beatPlan(world);
   if (planned.length) { advice.plan = planned.map((p) => p.says); next.push({ step: 'plan', levels: [...new Set(planned.map((p) => p.level))], patch: planned.flatMap((p) => p.patch ?? []), card: 'gameworld-main-quest' }); }

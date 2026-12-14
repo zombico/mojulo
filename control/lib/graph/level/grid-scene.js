@@ -576,9 +576,10 @@ export function gridScene(m, ctx = {}, { buildStage, tileCasters = null, dry = f
   const within = (x, y, at, R) => x > at[0] - R && x < at[0] + T + R && y > at[1] - R && y < at[1] + T + R;
   // (the PLACES' tiles built first: a building is planned with its tile's land, so what grows round it is known only
   // once built; their casting faces, on the level's frame, are handed to the tiles round them)
-  const order = (castersOf ? [...G.cells.filter((x) => x.kind === 'place'), ...G.cells.filter((x) => x.kind !== 'place')] : G.cells).filter(builds);
-  const payloads = new Map(), handed = [];
-  for (const cell of order) {
+  // Only places must wait for row-order placement. Other tiles can be placed immediately,
+  // releasing their uncleared geometry before building the next tile. Keep soft groups in build order.
+  const places = new Map(), handed = [], groups = [];
+  function buildTile(cell) {
     const at = squareOf(cell), manifest = manifestOf(cell), own = `${cell.r},${cell.c}`;
     if (castersOf) {
       const cast = standing.filter((t) => t._cell !== own && within(t.x, t.y, at, CAST_REACH)).map(({ _cell, ...t }) => ({ ...t, x: r5(t.x - at[0]), y: r5(t.y - at[1]) }));
@@ -589,18 +590,24 @@ export function gridScene(m, ctx = {}, { buildStage, tileCasters = null, dry = f
       if (castFaces.length) manifest.tile.castFaces = castFaces;
     }
     const payload = build(manifest);
-    payloads.set(own, payload);
+    if (payload.soft?.length) groups.push({ soft: payload.soft });
     if (castersOf && cell.kind === 'place') for (const f of payload.faces || []) {
       if (!Array.isArray(f.corners) || f.corners.length < 3 || !CASTS.test(f.group || '')) continue;
       const corners = f.corners.map((c) => [c[0] + at[0], c[1] + at[1], c[2]]), mid = [corners.reduce((a, c) => a + c[0], 0) / corners.length, corners.reduce((a, c) => a + c[1], 0) / corners.length];
       // (what stands in its own square only: the kit's skirt past it is clipped from the map)
       if (mid[0] >= at[0] && mid[0] <= at[0] + T && mid[1] >= at[1] && mid[1] <= at[1] + T) handed.push({ corners, mid, _cell: own });
     }
+    return payload;
   }
-  if (dry) return null;
+  if (castersOf) for (const cell of G.cells) {
+    if (cell.kind === 'place' && builds(cell)) places.set(cell, buildTile(cell));
+  }
   for (const cell of G.cells) {
     if (!builds(cell)) continue;
-    const at = squareOf(cell), payload = payloads.get(`${cell.r},${cell.c}`), F = frameOf({ at, heading: Math.PI / 2 }, 0);
+    const payload = places.get(cell) ?? buildTile(cell);
+    places.delete(cell);
+    if (dry) continue;
+    const at = squareOf(cell), F = frameOf({ at, heading: Math.PI / 2 }, 0);
     const P = placed(payload, F, `${cell.r},${cell.c}`, { band: [0, T, T], backdrop: !first && !range, outdoorOnly: true });
     // (each ground face remembers its tile, for the seams' law; dropped before the page is emitted)
     // (only the ground wholly in its own square: a kit's far skirt reaching in is not the tile's ground)
@@ -615,6 +622,7 @@ export function gridScene(m, ctx = {}, { buildStage, tileCasters = null, dry = f
     if (!first) first = { payload, F };
     cells.push({ r: cell.r, c: cell.c, glyph: cell.glyph, kind: cell.kind, ...(cell.shape ? { shape: cell.shape } : {}), ...(cell.open?.length ? { open: cell.open } : {}), ...(cell.region ? { region: cell.region } : {}), at });
   }
+  if (dry) return null;
   // THE PATHS KEPT CLEAR of what the tiles were asked to make solid (`tile.solid`: a tree's trunk, a boulder): a tile
   // stands its flora without knowing where a neighbour's path runs or how an author wrote a segment's, so a trunk or a
   // boulder whose collider would stand on a path's line (a walker's width either side) is left drawn and not solid
@@ -626,7 +634,7 @@ export function gridScene(m, ctx = {}, { buildStage, tileCasters = null, dry = f
   // at its path's middle
   const start = mapStart(G);
   const [sx, sy] = Z?.spawn ? Z.spawn.at : [(start.c + 0.5) * T, -(start.r + 0.5) * T];
-  const R = first.payload, page = pageOf(R, [...payloads.values()]);
+  const R = first.payload, page = pageOf(R, groups);
   // (the ground's height at the spawn: the nearest ground corner's)
   let gz = 0, gd = Infinity;
   for (const f of out.faces) if (f.group && /ground|trail/.test(f.group)) for (const c of f.corners) { const d = Math.hypot(c[0] - sx, c[1] - sy); if (d < gd) { gd = d; gz = c[2]; } }

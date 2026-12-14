@@ -72,3 +72,20 @@ Use the Study 18 key with tile size 24, tavern as the layout goal and these rows
 The grid test uses an empty stage builder to verify that the guide reaches the scene. The guide test runs the emitted script against changing positions and delivery flags. For a heavier check, export the level and game from the book's orders with the hero available. Start the play shell so the bag receives its parcels. Use the grid's `walkFrom` predecessors to walk the path tiles between doors. Check receipts and the shell result. The controller can stop as soon as the handoff zone is reached, short of the exact position at its centre.
 
 On the compact Bramble Bay export, two browser runs using the capture controller reached all 28 requested waypoints across both routes. Cottage → tavern → cottage → bakery → workshop took 53.9 simulated seconds, including a six-second start hold. The first three visits left the count at one. Workshop → bakery → cottage took 20.7 simulated seconds. Both won with three receipts. An idle run ended in failure at 18:00. These are scripted runs on one layout. Player times and the original 13 × 11 map remain unmeasured.
+
+## Study 20 · Budget the map before building
+
+A glyph grid is cheap to write. Exporting it builds a stage for each tile, including water. Two worlds with the same four buildings can impose very different workloads.
+
+| Bramble Bay book | Grid | Stage builds | Water tiles | Delivery stops |
+| --- | --- | ---: | ---: | ---: |
+| Original | 13 × 11 | 143 | 58 | 3 |
+| Compact | 7 × 4 | 28 | 15 | 3 |
+
+On an ordinary book write, `advice.mapBudget` points out the largest literal grid above the compact example. To price the planned pages before building, read `design_game` with the book ref and `chapter: "build"`, leaving `run` off. Check `compile.estimate.exportMaps`.
+
+- `largest.tiles` counts stages on the largest single page. `largest.apron` counts the neighboring cells drawn beyond a zone's own boundary, already included in the total.
+- `totalTiles` counts stages across pages, including repeated borders and saved levels that export will render again. The separate seconds and calls estimates cover remaining design work only.
+- The 28-tile comparison is one tested example. Tile complexity depends on terrain, buildings, dressing and render settings. No page size guarantees a memory fit.
+
+When memory is tight, try the critical path in a smaller copy before expanding. Check the map again after resizing because changing the layout moves doors and can change the walk. For planned interconnected maps, check the apron before splitting pages further. A single-page delivery goal does not support conversion into zones. The advisor never shrinks a user's map or substitutes Quick Game.
