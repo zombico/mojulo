@@ -16,7 +16,7 @@ export function markers(people,x,y,z,opaque){
   if(r.task==='inside'||d>range)return [];
   const closing=r.task==='walk'&&dy*Math.cos(r.angle)-dx*Math.sin(r.angle)>.52*d;
   const watching=spots(r,x,y,z,opaque);
-  return [{...r,d,closing,watching,name:i?'Cook':'Neighbour'}];
+  return [{...r,d,closing,watching,name:r.name||(i?'Cook':'Neighbour')}];
  }).sort((a,b)=>Number(b.watching)-Number(a.watching)||Number(b.closing)-Number(a.closing)||a.d-b.d);
 }
 

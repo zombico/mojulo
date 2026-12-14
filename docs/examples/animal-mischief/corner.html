@@ -79,7 +79,11 @@ nav[hidden],#time[hidden]{display:none}
 @media(max-width:560px){#kitchen button{padding:.7em .4em}}
 .patio nav:first-of-type,.patio #radar,.patio #time,.patio #sniff,.patio #bag{display:none!important}
 .patio #hint{bottom:16px;font-size:clamp(11px,1.55vw,15px)}
+#crossing{position:fixed;z-index:4;top:14px;left:50%;transform:translateX(-50%);pointer-events:none;border-radius:17px;padding:9px 17px;background:#192434ed;text-align:center;white-space:nowrap;font-size:clamp(10px,1.5vw,15px);color:#fff2d3}
+#crossing b{color:#ffc774}#crossing small{display:block;margin-top:4px;color:#bbebc2}
+.inside #crossing,.eating #crossing{display:none}
 </style>
+<header id="crossing" hidden><b></b><span style="display:inline"></span><small></small></header>
 <div id="mealbar"><strong id="course"></strong>　<button id="skip">Skip ›</button></div>
 <div id="radar" hidden><canvas width="400" height="400" aria-label="Scent map"></canvas><output></output></div>
 <button id="sniff">L1 / Q　Trash sense</button>
@@ -97,7 +101,8 @@ nav[hidden],#time[hidden]{display:none}
 <nav id="acts" style="bottom:78px" hidden><button data-act="blink">Blink</button> · <button data-act="sniff">Sniff</button> · <button data-act="scratch">Scratch</button></nav>
 <script type="importmap">/*modules*/</script>
 <script type="module">
-import {playYard,layout} from 'backyard';
+import {layout} from 'backyard';
+import {neighbourhood,planter,picnic,yardNames,yardIndex} from 'neighbours';
 import {furnish} from 'gardenSet';
 import {bakerySet} from 'pasticceria';
 import {floors,liftX,doors,bridge,entrance,routes,restore,nearby,operate,objective} from 'bakery';
@@ -105,7 +110,7 @@ import {meals,bitePose,crunchSamples} from 'meal';
 import {patch,strokes,scoop,finish as digFinish,closeToSoil,makeSoil} from 'dig';
 import {foodScent,scentMap,trailStart} from 'scent';
 import {makeLook,lookInput} from 'look';
-import {menu,souvenirs,bins,storageKey,backpack,reward,collect,eat,nextNight} from 'pack';
+import {menu,souvenirs,bins,storageKey,backpack,stashPicnic,reward,collect,eat,nextNight} from 'pack';
 import {trinket,startDial,turn as turnDial,warmth,listen,rummage,makeBin} from 'bin';
 import {fenceSteps,fenceGrip,supports,canClimb,fencePose,footHeight,handOffset,anchorHeight,shaftPose,trunkPose,transfer,roofHeight,jumpPose,maxJump} from 'climb';
 import {garages,onRoof,highRoutes,highStep,supportPoint,rails,cap,railWidth,stride,footfall,nearRail,along,landing,yardAt,spots} from 'yards';
@@ -386,13 +391,13 @@ put(garages[0].x,garages[0].y,roofHeight-.12,garages[0].w,garages[0].d,.24,slate
 for(let i=0;i<19;i++)put(21.5,9.85+i*.24,.081+i*.161,1.47,.266,.102,i%2?0xfab56a:0xe69856).rotation.x=.59;
 for(let j=0;j<4;j++)put(21.5,10+j*1.19,.25+j*.8,1.46,.116,.093,cream).rotation.x=.59;
 for(let i=0;i<3;i++)put(21.53,13.6,.46+i*.9,1.4,1.1,.89,wood);
-function resident(chef){
+function resident(chef,host=false){
  const x=0,y=0;
  actor={parts:[],bounds:[0,0,.30,.25]};
  residents.push(actor);blocks.push(actor.bounds);
  limb='shadow';
  shadow(x,y,1.85,1.02);
- const shirt=chef?0xffefd4:0xb96836;
+ const shirt=host?0x449c94:chef?0xffefd4:0xb96836;
  for(const s of [-1,1]){
   limb=s;
   post(x+s*.131,y,.34,.12,.59,slate);bulb(x+s*.131,y-.063,.093,.135,.2,.092,ink);
@@ -405,19 +410,23 @@ function resident(chef){
  }
  bulb(x,y,.939,.345,.267,.499,shirt);bulb(x,y,1.49,.24,.229,.268,0xe79669);
  bulb(x,y-.226,1.454,.065,.074,.06,0xf18b56);bulb(x,y+.025,1.65,.25,.238,.161,ink);
- if(chef){post(x,y,1.78,.247,.22,cream);bulb(x,y,1.94,.33,.278,.176,0xfff8db)}
+ if(host){
+  post(x,y,1.684,.31,.068,0xa33439);bulb(x,y,1.76,.25,.25,.137,0xdb5940);
+  bulb(x,y,1.906,.069,.069,.062,cream);
+  put(x,y-.265,1.09,.32,.035,.053,cream);
+ }else if(chef){post(x,y,1.78,.247,.22,cream);bulb(x,y,1.94,.33,.278,.176,0xfff8db)}
  else{limb=2;beam([x-.34,y-.18,1.25],[x+.49,y-.21,.1],.05,wood);put(x+.49,y-.21,.09,.4,.1,.18,cream)}
  actor=null;limb=0;
 }
-resident(false);resident(true);
+resident(false);resident(true);resident(false,true);
 // Resident meshes stay in the same batches. Store the bind transforms for
 // their pieces so seeking the clock never accumulates motion or stale cover.
 function updateResidents(t,seconds){
- const states=routines(t);
+ const states=[...routines(t),{...garden.owner}];
  residents.forEach(({parts,bounds},i)=>{
   const r=states[i], hidden=r.task==='inside',walking=r.task==='walk';
   const stride=Math.sin(r.step*6.6),sweep=r.task==='sweep'?Math.sin(seconds*3):0;
-  const lean=r.task==='bins'?.25+.13*Math.sin(seconds*4):0;
+  const lean=r.phase==='inspect'?.31+.12*Math.sin(seconds*2):r.task==='bins'?.25+.13*Math.sin(seconds*4):0;
   bounds[0]=hidden?Infinity:r.x;bounds[1]=r.y;
   root.position.set(r.x,r.y,r.z);
   root.rotation.z=r.angle+(r.task==='check'?.55*Math.sin(seconds*.9):.13*sweep);
@@ -801,7 +810,7 @@ for(let j=0;j<82;j++){
 put(11.55,-3.48,.001,11.84,7.64,.035,0x839348,cube,paving);
 for(let j=0;j<14;j++)put(11.53,-3.57+j*.259,.022,10.96,.25,.023,j%2?0xc18161:0xb87553,cube,paving);
 for(let j=0;j<10;j++)put(16.72,-6.43+j*.692,.026,.81,.674,.035,0xb27868,cube,paving);
-for(const side of [5.76,17.38]){
+for(const side of [5.76]){
  for(let j=0;j<42;j++)put(side,-7.17+j*.18,.69,.094,.174,1.38,j%3?0xa85b44:0xba7054);
  for(const z of [.3,1.37])put(side,-3.47,z,.154,7.65,.113,cream);
  for(const y of [-6.92,-3.38,.16]){
@@ -809,8 +818,8 @@ for(const side of [5.76,17.38]){
   light(side,y,2.88,3);
  }
 }
-for(let j=0;j<64;j++)put(5.91+j*.18,-7.28,.11,.175,.09,.22,j%2?0x874630:wood);
-put(11.58,-7.28,.243,11.67,.15,.09,cream);
+for(let j=0;j<118;j++)put(5.91+j*.18,-7.28,.11,.175,.09,.22,j%2?0x874630:wood);
+put(16.48,-7.28,.243,21.42,.15,.09,cream);
 for(let j=0;j<44;j++)put(5.91+j*.18,.31,.63,.175,.088,1.26,j%3?0xbd714c:0x974136);
 put(9.74,.31,1.3,7.98,.19,.15,cream);block(9.74,.31,7.98,.12);
 for(let j=0;j<24;j++){
@@ -830,6 +839,123 @@ put(layout.stop+.77,-2.15,.118,.177,1.01,.205,wood);
 for(let j=0;j<34;j++){
  const a=6.35+(j*4.55)%10.52,b=-6.94+(j*2.37)%6.59;
  put(a,b,.052,.174,.174,1,j%2?0xe19938:0xc25c32,disk,leaves).rotation.z=j;
+}
+
+// Two connected lots beyond the sprinkler. Keep the through path open.
+put(19.87,-3.48,.001,4.99,7.57,.036,0x7e954b,cube,paving);
+put(24.79,-3.48,.001,4.83,7.57,.036,0x987044,cube,paving);
+for(let j=0;j<17;j++)put(24.78,-7.06+j*.439,.027,4.69,.42,.031,j%2?0xc48058:0xaa5f46,cube,paving);
+for(let j=0;j<9;j++)put(17.68+j*.534,-4.33+.1*Math.cos(j*2),.04,.252,.339,.06,j%2?0xcb9c7d:0xd6ae77,cylinder);
+for(const x of [17.38,22.37,27.2]){
+ for(const y of [-5.38,-3.28]){
+  if(x===27.2)continue;
+  put(x,y,.81,.18,.18,1.64,teal);
+  bulb(x,y,1.69,.12,.12,.13,cream);
+ }
+ post(x,.91,1.71,.06,3.42,wood);light(x,.91,3.45,3.8);
+ beam([x,.91,3.42],[x,-.02,3.45],.064,wood);
+}
+for(const u of [17.38,22.37]){
+ const w=u<20?4.99:4.83;
+ for(let j=0;j<12;j++){
+  const at=k=>[u+w*k/12,-.02,3.45-.42*Math.sin(pi*k/12)];
+  beam(at(j),at(j+1),.025,ink);
+  const [a,b,c]=at(j);
+  post(a,b,c-.097,.028,.17,ink);
+  put(a,b,c-.21,.074,.074,.111,j%3?0xffe28a:0xff9760,sphere,lit);
+ }
+}
+// Lean-to potting shed and ceramic bells.
+for(let j=0;j<10;j++){
+ const a=17.74+j*.451;
+ put(a,-.33,1.56,.438,.14,2.91,0x27565b);
+ put(a,-.42,1.98,.39,.06,1.52,j%3?0xa96d67:0xffaf55,cube,lit);
+ put(a,-.81,3,.447,1.31,.115,j%2?teal:0x276165).rotation.x=.34;
+}
+for(const h of [1.15,1.95,2.81])put(19.8,-.47,h,4.59,.13,.099,teal);
+put(19.79,-.83,.92,4.28,.92,.14,cedar);block(19.8,-.8,4.22,.94);
+for(const a of [17.88,19.43,21.72])post(a,-1.18,.51,.081,.9,wood);
+for(let j=0;j<7;j++){
+ const a=18.01+j*.57;
+ post(a,-.87,1.121,.183,.33,j%2?0xcc5630:0x419487);
+ for(let k=0;k<6;k++)bulb(a+.12*Math.cos(k),-.89+.1*Math.sin(k),1.42,.085,.065,.198,k%2?0x55732c:0x9fb633).rotation.y=.65*Math.cos(k);
+ bulb(a,-.88,1.67,.11,.118,.096,j%2?0xffac36:0xe85851);
+}
+beam([18.83,-.38,2.63],[18.83,-1.69,2.63],.077,wood);
+put(18.89,-1.69,2.62,1.29,.08,.085,wood);
+const chimes=[];
+for(let i=-1;i<=1;i++){
+ const g=new T.Group();g.position.set(18.89+i*.431,-1.69,2.62);scene.add(g);
+ const len=1.01-.21*Math.abs(i);
+ const bell=new T.Mesh(new T.CylinderGeometry(.119,.201,.267,14).rotateX(pi/2),new T.MeshLambertMaterial({color:[0xff9849,0x59b5b0,0xffc650][i+1]}));
+ bell.position.z=-len;
+ const thread=new T.Mesh(cylinder,new T.MeshBasicMaterial({color:cream}));
+ thread.scale.set(.012,.012,len);thread.position.z=-len/2;
+ const bead=new T.Mesh(sphere,new T.MeshBasicMaterial({color:cream}));
+ bead.position.z=-len-.2;bead.scale.setScalar(.064);
+ g.add(thread,bell,bead);chimes.push(g);
+}
+for(const a of [18.38,20.1,21.48]){
+ put(a,-6.56,.192,1.13,.78,.41,cedar);block(a,-6.56,1.14,.77);
+ for(let k=0;k<7;k++){
+  const u=a+.41*Math.sin(k*3.9),v=-6.53+.25*Math.cos(k*4),h=.86+.22*Math.cos(k*1.4);
+  post(u,v,h/2,.024,h,0x41602c);
+  bulb(u,v,h*.68,.177,.101,.069,0x66903c).rotation.y=.61*Math.sin(k);
+  for(let i=0;i<6;i++)bulb(u+.125*Math.sin(i*pi/3),v-.02,h+.125*Math.cos(i*pi/3),.073,.053,.084,0xffae1a);
+  bulb(u,v-.07,h,.092,.054,.093,0x793528);
+ }
+}
+// A neighbouring porch beyond the playable fence closes the view east.
+put(32.7,-3.85,3.21,6.4,8.8,6.42,0xa94a35,cube,walls);
+put(32.7,-3.85,6.47,6.84,9.22,.23,slate);
+for(const b of [-6.43,-3.84,-1.25]){
+ for(const h of [1.95,4.81]){
+  put(29.47,b,h,.14,1.38,1.87,cream);
+  put(29.38,b,h,.11,1.15,1.62,h>3&&b< -5?0x6b5572:0xffaf65,cube,lit);
+  put(29.29,b,h,.07,.06,1.65,wood);
+  put(29.29,b,h,.06,1.16,.071,wood);
+  put(29.3,b,h-.9,.44,1.66,.1,cream);
+ }
+}
+for(let i=0;i<19;i++){
+ const b=-7.4+i*.477;
+ bulb(28.64,b,.56,.567,.51,.68+.14*Math.sin(i),i%2?0x58683a:0x485c38);
+ bulb(28.41,b,.94,.33,.34,.25,i%2?0xce6339:0xaa4245);
+}
+// A red checked picnic table, thermos, and stack of chocolate chip cookies.
+for(const a of [23.14,26.81]){
+ post(a,-.49,1.41,.064,2.82,wood);
+ for(const b of [-6.53,-.92])pot(a,b);
+}
+for(let j=0;j<12;j++){
+ const a=23+j*.328;
+ put(a,-.96,2.85,.329,1.69,.091,j%2?cream:0xd54042).rotation.x=.15;
+ bulb(a,-1.78,2.62,.164,.072,.13,j%2?cream:0xd54042);
+}
+for(const a of [24.11,26.09])for(const b of [-1.22,-2.1])post(a,b,.49,.069,.97,wood);
+put(25.1,-1.61,.938,2.57,1.28,.138,wood);block(25.1,-1.61,2.57,1.28);
+for(let j=0;j<12;j++)for(let k=0;k<7;k++){
+ const c=[0xffe7c3,0xe89577,0xcb3734][j%2+k%2];
+ put(23.885+j*.22,-2.27+k*.22,1.032,.221,.221,.045,c);
+ if(!k)put(23.885+j*.22,-2.36,.864,.221,.05,.34,c);
+}
+post(24.33,-1.42,1.359,.144,.61,teal);post(24.33,-1.42,1.698,.142,.079,cream);
+post(24.76,-1.87,1.159,.126,.23,cream);post(24.76,-1.87,1.281,.099,.022,ink);
+post(picnic.x,picnic.y,1.092,.487,.064,cream);
+const cookies=new T.Group();scene.add(cookies);
+const parcel=trinket(T,'cookie');scene.add(parcel);
+parcel.scale.setScalar(1.15);
+const cookieGlow=new T.Sprite(new T.SpriteMaterial({map:glow,color:0xffcb48,blending:T.AdditiveBlending,transparent:true,depthWrite:false,opacity:.46}));
+cookieGlow.position.set(picnic.x,picnic.y,1.42);cookieGlow.scale.setScalar(1.59);cookies.add(cookieGlow);
+const callout=new T.Group();scene.add(callout);
+for(const [h,r,l] of [[.12,.058,.29],[-.112,.06,.089]]){
+ const m=new T.Mesh(cylinder,new T.MeshBasicMaterial({color:0xffda6b}));
+ m.position.z=h;m.scale.set(r,r,l);callout.add(m);
+}
+for(let j=0;j<3;j++){
+ const cookie=trinket(T,'cookie');cookie.rotation.x=-pi/2;
+ cookie.position.set(picnic.x+.044*Math.sin(j),picnic.y-.15,1.176+j*.096);
+ cookies.add(cookie);
 }
 
 finish();
@@ -1152,6 +1278,7 @@ book.onclick=e=>{
 let yardView,x,y,z,yaw,facing,dist,height,pitch,pose,camBlend,binBlend=0;
 function view(index){
  if(digging)return;
+ if(garden.status().carrying)garden.drop();
  latched=looking=tracking=false;binBlend=0;
  if(heist)leaveBin();
  travel=pace=balance=0;camBlend=null;riding=false;track=climb=branch=jump=null;until=alert=0;seen=false;
@@ -1190,7 +1317,7 @@ document.querySelector('#skip').onclick=()=>{if(dinner)finishMeal()};
 onkeydown=e=>{
  if(!inside&&!book.open&&!dinner&&!heist&&!digging&&!e.repeat){
   if(e.code==='KeyY')return patioView();
-  if(e.code==='KeyR'&&inGarden()){garden=playYard();lastReaction=null;patioView();return}
+  if(e.code==='KeyR'&&inGarden()){garden=neighbourhood();lastReaction=null;patioView();return}
  }
  if(inside){e.preventDefault();keys.add(e.code);if(!e.repeat)kitchenKey(e.code);return}
  if(e.code==='KeyK'&&!e.repeat)return enterBakery(doors[0]);
@@ -1228,9 +1355,10 @@ canvas.onwheel=e=>{if(inside)return;if(!looking)dist=T.MathUtils.clamp(dist+e.de
 const ramp=(a,b)=>Math.abs(a-21.5)<.82&&b>9.68&&b<14.45?(b-9.68)*.66:0;
 function ground(a,b,below=false){
  if(!below&&z>2.68&&(bridge(a,b)||onRoof(a,b)||(a>=20.78&&a<=22.32&&b>14.02&&b<14.84)))return roofHeight;
- if(b<.32&&(a<6.09||a>17.08||b< -6.93))return null;
+ if(b<.32&&(a<6.09||a>26.95||b< -6.93))return null;
  if(b<.32){
   const g=garden;
+  if(Math.hypot(a-layout.bed[0],(b-layout.bed[1])*1.47)<.89)return null;
   if([layout.post,layout.end,layout.shade].some(([u,v])=>Math.hypot(a-u,b-v)<.405)||
    (Math.abs(a-g.cart.x)<1.08&&Math.abs(b-g.cart.y)<.69))return null;
  }
@@ -1456,7 +1584,7 @@ function progressJump(dt){
  if(p.done){x=j.p.x;y=j.p.y;z=0;jump=null}
 }
 function action(key){
- if(key==='KeyE'&&inGarden()&&!climb&&!jump)return patioUse();
+ if(key==='KeyE'&&inGarden()&&!climb&&!jump)return courtyardAction();
  const door=entrance(x,y,z);
  if(key==='KeyE'&&door)return enterBakery(door);
  if(key==='KeyE'&&atSoil())return sniffed?startDig():say('L1 / Q  ·  Sniff the loose soil');
@@ -1523,18 +1651,25 @@ function feedback(dt){
  crow.rotation.y=.075*spin*Math.sin(17*spin);
  slice.rotation.z=.09*Math.sin(seconds*2);
  const observers=actorSight;
- const watched=!riding&&!climb&&observers.some(r=>spots(r,x,y,z,opaque));
+ const watched=!riding&&!climb&&!jump&&observers.some(r=>spots(r,x,y,z,opaque));
  alert=Math.max(0,Math.min(1,alert+dt*(watched?.74:-1.34)));
- if(alert>=1&&!seen){say('Spotted!  ·  Break sight or climb');seen=true}
+ if(alert>=1&&!seen){
+  if(inGarden()&&!jump&&!climb&&!riding&&observed()&&!garden.status().complete){
+   garden.drop();say('Spotted!  ·  Try the fence or make a noise');
+   x=16.52;y=-4.88;z=0;keys.clear();alert=0;seen=false;chime(123,.27);
+  }else{say('Spotted!  ·  Break sight or climb');seen=true}
+ }
  if(!alert)seen=false;
  if(riding&&notice.startsWith('Spotted'))until=0;
  const grip=target();
  const site=nearVault();
  const doorway=entrance(x,y,z);
- const prop=inGarden()&&garden.nearby(x,y,z);
+ const local=garden.station(x,y,z);
+ const prop=local?{label:stationNames[local]}:inGarden()&&garden.nearby(x,y,z);
  const yardHint=prop?'E  ·  '+prop.label+'     /     WASD  Move     /     R  Reset':
   'WASD  Move   ·   Drag  Look   ·   E  Use   ·   R  Reset';
- const prompt=inGarden()?yardHint:doorway?'E  ·  Cannoli bakery  /  '+doorway.name:atSoil()?(sniffed?'E  ·  Dig here':'L1 / Q  ·  Sniff the loose soil'):!tracking&&!pack.searched.includes(0)&&Math.hypot(x-trailStart[0],y-trailStart[1])<2?'L1 / Q  ·  Pick up the scent of dinner':site>=0?(pack.searched.includes(site)?'Empty  ·  I to open backpack':'E  ·  Crack the green bin'):jump?'':track?({fork:'Maple fork',arbor:'Garden arbor',trellis:'Cedar trellis'})[track.kind]+'  ·  Walk across or J to jump down':
+ const prompt=inGarden()?(riding?'Walk the cap   ·   J  Drop into garden':prop?yardHint:
+  grip?'Space  ·  Climb fence':x>17.38?'WASD  Move  ·  E  Use  ·  R  Reset':yardHint):doorway?'E  ·  Cannoli bakery  /  '+doorway.name:atSoil()?(sniffed?'E  ·  Dig here':'L1 / Q  ·  Sniff the loose soil'):!tracking&&!pack.searched.includes(0)&&Math.hypot(x-trailStart[0],y-trailStart[1])<2?'L1 / Q  ·  Pick up the scent of dinner':site>=0?(pack.searched.includes(site)?'Empty  ·  I to open backpack':'E  ·  Crack the green bin'):jump?'':track?({fork:'Maple fork',arbor:'Garden arbor',trellis:'Cedar trellis'})[track.kind]+'  ·  Walk across or J to jump down':
   branch?'Maple  ·  Follow the fork to the roof or Space to climb down':
   riding&&(Math.abs(y-6)<.38||Math.abs(y-16)<.38)&&x>17.65?'Follow the pale beam across the lane  ·  WASD to walk':
   climb?.shaft?climb.s.label+'  ·  Space climb down  ·  J jump down':riding?'Quiet walk  ·  Direction + Space to lower or J to jump':
@@ -1759,7 +1894,7 @@ function move(dt){
   const u=x-b.x,v=y-b.y,t=u*dx+v*dy;
   return t>0&&t<dist+1&&Math.abs(u*dy-v*dx)<1.48;
  });
- const raised=rearYard||overBin||riding||track||(climb&&!climb.shaft);
+ const raised=(inGarden()&&x>16.7)||rearYard||overBin||riding||track||(climb&&!climb.shaft);
  let len=dist;
  if(!pose||raised)for(let t=.46;t<dist;t+=.12){
   const obstacles=raised||climb||branch||jump?buildings:blocks;
@@ -1769,7 +1904,10 @@ function move(dt){
  camBlend=camBlend===null?goal:camBlend+(goal-camBlend)*(1-Math.exp(-dt*8));
  binBlend+=(Number(overBin)-binBlend)*(1-Math.exp(-dt*10));
  len=T.MathUtils.lerp(len,Math.min(1.08,len),binBlend);
- const lift=Math.max(height,3.45+pitch+1.16*binBlend);
+ // Approach the rear coping from above the shed and picnic awning.
+ const overhead=x>=17.18&&x<=27.4&&y<1.8?smooth(-2.1,-.16,y)*(1-smooth(.4,1.8,y))*smooth(.1,1.45,z):0;
+ len=mix(len,1.37,overhead);
+ const lift=Math.max(height,3.45+pitch+1.16*binBlend)+overhead*2.57;
  camera.position.set(x-dx*len,y-dy*len,z+T.MathUtils.lerp(height*len/dist+.85*(1-len/dist),lift,camBlend));
  camera.lookAt(x+dx*(1-.35*camBlend),y+dy*(1-.35*camBlend),
   T.MathUtils.lerp(camera.position.z-(len+1)*Math.tan(pitch),z+.68-Math.sin(pitch-.2),camBlend));
@@ -2170,9 +2308,47 @@ function inBakery(dt){
  if(touch)for(const [b,v,q] of saved){b.position.copy(v);b.quaternion.copy(q)}
  night.value=evening;
 }
+const yardPanel=document.querySelector('#crossing');
+const stationNames={take:'Take cookie',ring:'Ring the pots',finish:'Stash dinner'};
+function observed(){return spots(actorSight[2]||garden.owner,x,y,z,opaque)}
+function courtyardAction(){
+ const id=garden.station(x,y,z);
+ if(!id)return patioUse();
+ if(window.AudioContext){audio??=new AudioContext();audio.resume().catch(()=>{})}
+
+ const text=garden.act(id,observed());
+ if(text){
+  if(id==='take'||id==='ring'){
+   const dest=id==='take'?picnic:planter;
+   facing=-Math.atan2(dest.x-x,dest.y-y);
+   reachFor={t:0,height:1.16};
+  }
+  say(text);chime(id==='ring'?933:545,.31);gesture('sniff')}
+ if(garden.status().complete){
+  if(stashPicnic(pack))persist();
+  else say('Home free!  ·  Already stashed tonight');
+ }
+}
+function courtyardUI(){
+ const {complete,carrying,ringAge}=garden.status();
+ cookies.visible=!complete&&!carrying;
+ parcel.visible=carrying;
+ cookieGlow.material.opacity=.49+.19*Math.sin(seconds*5);
+ callout.visible=garden.owner.phase==='listening'||observed();
+ callout.position.set(garden.owner.x,garden.owner.y,2.39+.063*Math.sin(seconds*8));
+ for(let i=0;i<3;i++)chimes[i].rotation.y=Math.exp(-ringAge*1.6)*.91*Math.sin(ringAge*11+i);
+ const r=garden.owner;
+ const state={watch:'Guarding the picnic',listening:'Heard something',out:'Investigating',inspect:'Distracted',return:'Heading back'};
+ const label=complete?'Dinner stashed':carrying?'← Return to the dog bed':
+  x>22.37?'Take the cookie':x>17.38?'Distract the homeowner':'Find the picnic cookie →';
+ yardPanel.hidden=!inGarden()||nav.hidden||looking||inside||dinner||book.open;
+ if(yardPanel.hidden)return;
+ const words=[yardNames[yardIndex(x)],label,observed()?'In sight!':state[r.phase]];
+ for(let i=0;i<3;i++)if(yardPanel.children[i].textContent!==words[i])yardPanel.children[i].textContent=words[i];
+}
 const drawGarden=furnish(T,scene,soft);
-let garden=playYard(),lastReaction,follow=0,focusX=0,closeup=0,reachFor=null;
-const inGarden=()=>x>5.78&&x<17.46&&y<.31;
+let garden=neighbourhood(),lastReaction,follow=0,focusX=0,closeup=0,reachFor=null;
+const inGarden=()=>x>5.78&&x<27.3&&y<=.32;
 function patioView(){
  if(inside||book.open||digging||heist||dinner)return;
  view(1);keys.clear();x=8.61;y=-5.59;z=0;yaw=0;facing=0;dist=5.15;height=3.58;pitch=.352;pose=false;
@@ -2203,7 +2379,7 @@ function patioTick(dt){
  document.body.classList.toggle('patio',inGarden()&&!looking&&!inside&&!dinner&&!nav.hidden);
 }
 function patioCamera(dt){
- if(!inGarden()||looking||jump||climb){follow=closeup=0;return}
+ if(!inGarden()||x>17.38||looking||jump||climb){follow=closeup=0;return}
  const {sheet,shade,cart,snack,dog}=garden;
  const watching=sheet.v>0||shade.w>0||cart.v>0||snack.mode==='air'||dog.mood==='chase'||dog.mood==='carry'||(snack.mode==='mouth'&&garden.field.time-lastReaction.time<2.38);
  const lead=snack.mode==='mouth'?dog:snack.mode!=='grill'?snack:cart.v?cart:shade.angle?shade:sheet;
@@ -2234,10 +2410,17 @@ function frame(now){
  if(book.open){requestAnimationFrame(frame);return}
  seconds+=dt;
  if(running)setTime(minute+delta*speed);
+ patioTick(dt);
  updateResidents(minute,seconds);
  updateLook(dt);
- patioTick(dt);
  move(dt);
+ courtyardUI();
+ if(parcel.visible){
+  // The backpack follows the spine through the four-paw gait.
+  parcel.quaternion.multiplyQuaternions(panda.quaternion,bones.torso.quaternion);
+  parcel.position.set(0,-.51,-.012).applyQuaternion(bones.torso.quaternion)
+   .addScaledVector(bones.torso.position,size).applyQuaternion(panda.quaternion).add(panda.position);
+ }
  patioCamera(dt);
  updateScent();
  if(looking)sniffView();else renderer.render(scene,camera);

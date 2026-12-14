@@ -48,6 +48,7 @@ const imports = { core:uri(vendor('three.core.min.js')), three:uri(vendor('three
   ...(corner ? {
     reactions:uri(read(base+'rupa/reactions.js')),
     backyard:uri(read('backyard.mjs').replace('../../../control/lib/graph/rupa/reactions.js','reactions')),
+    neighbours:uri(read('neighbours.mjs').replace('./backyard.mjs','backyard')),
     gardenSet:uri(read('garden-set.mjs').replace('./backyard.mjs','backyard')),
     bakery:uri(read('bakery.mjs').replace('../../../control/lib/graph/gameworld/animal-mischief/chain.js','chain')),chain:uri(read(base+'gameworld/animal-mischief/chain.js')),pasticceria:uri(read('pasticceria.mjs')),meal:uri(read('meal.mjs')),dig:uri(read('dig.mjs')),scent:uri(read('scent.mjs').replaceAll("'./pack.mjs'","'pack'").replaceAll("'./yards.mjs'","'yards'")),look:uri(read(base+'gameworld/animal-mischief/look.js')),pack:uri(read('pack.mjs')),bin:uri(read('bin.mjs')),climb:uri(read('climb.mjs')),evening:uri(read('evening.mjs')),yards:uri(read('yards.mjs'))} : {}),
   block:uri(read(base+'gameworld/animal-mischief/block.js')) };

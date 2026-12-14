@@ -23,15 +23,16 @@ export const links=[
 export function flowing(tap,time){
  return tap.on&&time>=tap.changed||tap.bursts.some(([a,b])=>time>=a&&time<b);
 }
-export function playYard(plan=layout,connections=links){
+export function playYard(plan=layout,connections=links,extension={}){
  const tap={...at(plan.tap,.34),on:false,changed:0,bursts:[]};
  const sheet={...at(plan.post,1.69),wet:0,travel:0,v:0,free:false};
  const shade={...at(plan.shade,1.68),angle:0,w:0,bumped:false,folded:false};
  const cart={...at(plan.cart,1),v:0,brake:false};
  const snack={...at(plan.cart,1.425),mode:'grill'};
  const dog={...at(plan.bed,.42),mood:'nap',heading:pi,wait:0,speed:0};
- const bodies={tap,sheet,shade,cart,snack,dog};
- const rules=bindReactions(bodies,connections,{
+ const bodies={tap,sheet,shade,cart,snack,dog,...extension.bodies};
+ const rules=bindReactions(bodies,[...connections,...(extension.links||[])],{
+  ...extension.effects,
   tip(s,e,send){
    if(s.folded||s.angle)return;
    s.w=e.value*.61;send('rustle','shade');
@@ -54,6 +55,7 @@ export function playYard(plan=layout,connections=links){
  const span=distance(at(plan.post),at(plan.end));
  if(!span)throw Error("Clothesline needs two distinct ends");
  const field=reactionField(bodies,rules,(_,dt,emit,t)=>{
+  extension.step?.(dt,t);
   // Sample a jet in flight. Water already in the air survives closing the tap.
   while(tap.bursts.length&&tap.bursts[0][1]<t-1.12)tap.bursts.shift();
   for(let i=1;(tap.on||tap.bursts.length)&&i<=54&&sheet.wet<1;i++){

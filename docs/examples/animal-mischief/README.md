@@ -52,7 +52,7 @@ Press 4 for Grande’s portrait. B blinks, F sniffs and C scratches. The gesture
 
 Build the Annex with `--yard` to start by the sprinkler, or press **Y** in the street example. Walk out through the gap beside the barbecue to return to the lane. **WASD** moves, dragging orbits the camera, **E** uses the nearest prop and **R** restores the yard. Moving during the reaction brings the camera back to Grande.
 
-Release the red reel while the sheet is dry. Reset, turn on the sprinkler, wait for the linen to turn blue, then release it again. Try folding the umbrella, locking the wheels on the right or pushing the barbecue from the left. The dog investigates nearby sounds and switches to chasing loose food. There is no quest flag.
+Release the red reel while the sheet is dry. Reset, turn on the sprinkler, wait for the linen to turn blue, then release it again. Try folding the umbrella, locking the wheels on the right or pushing the barbecue from the left. The dog investigates nearby sounds and switches to chasing loose food. The physical interactions work independently of the picnic objective.
 
 **Testing a variation** — From this example directory, run `node yard-run.mjs` for the wet route or `node yard-run.mjs trial.json` with a file like this.
 
@@ -69,6 +69,26 @@ The report includes accepted inputs, the last 64 events and final body states. I
 **Reusing reactions** — The `links` array in `backyard.mjs` is JSON data. Supply `connections` to replace it in a trial. Each link selects a source, event, target, 3D range in metres and named effect. For instance, `{"from":"shade","on":"knock","to":"cart","range":1.03,"effect":"roll"}` passes the impact to the cart only within reach. The roll effect checks its brake. Effects are host functions and can emit another spatial event. Use `bindReactions` and `reactionField` from `control/lib/graph/rupa/reactions.js` with custom bodies and effects for another scene.
 
 The example uses a 120 Hz fixed step, ballistic water samples, a constrained slide and pivot, wheel drag, a bouncing projectile and contextual behaviour. Range checks approximate collisions. The existing fence, player and street furniture remain outside that solver. The camera briefly slows airborne food in the browser. The runner reports simulation time throughout.
+
+### Three yards, one cookie
+
+The **Y** shortcut and `--yard` start at the barbecue. The opening beside the cart leads back into the Annex. The other two yards lie east through the staggered cedar panels. Follow the stepping stones to the potting bench and then the striped canopy. Climb with **Space**, walk the connected fence tops and direct a drop with **J**. A higher camera clears the awnings above the back rail.
+
+The homeowner protects the picnic table. Use **E** to ring the hanging pots, or cause a hard stop at the barbecue. The homeowner checks the sound, walks via the gates, inspects the source and returns. A loud crash takes priority over the pots. The street's sight test, solid cover and scent markers also apply to this resident.
+
+Take the cookie when the homeowner is away and bring it to the dog bed. Use **E** to stash it. Sustained detection by the homeowner sends Grande back to the first yard and returns the cookie to the table. Switching camera locations also forfeits an unstashed cookie. **R** replays the yard. Only the first success each night adds food to the backpack.
+
+For a headless trial, put the following in a JSON file and pass it to `node yard-run.mjs`.
+
+```json
+{
+  "threeYards": true,
+  "actions": [[0, "tap"], [3, "post"], [4, "ring"]],
+  "until": 14
+}
+```
+
+Inspect `state.owner` and `events`. Remove the sprinkler action and the resident should be checking the pots instead. This tests the distraction and travel independently of player movement. The yard behaviour extends the same reaction field with extra bodies, links, effect handlers and a fixed-step update. Paths use the authored gate positions.
 
 ### The Great Cannoli Incident
 

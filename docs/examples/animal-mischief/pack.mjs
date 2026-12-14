@@ -29,8 +29,14 @@ export function backpack(raw){
   const n=data.food?.[id];
   return [id,Number.isSafeInteger(n)&&n>0?n:0];
  }));
- return {night,food,eaten:known(ids,data.eaten),kept:known(Object.keys(souvenirs),data.kept),
+ return {night,food,...(data.picnicNight===night?{picnicNight:night}:{}),eaten:known(ids,data.eaten),kept:known(Object.keys(souvenirs),data.kept),
   searched:known(bins.map((_,i)=>i),data.searched)};
+}
+export function stashPicnic(pack){
+ if(pack.picnicNight===pack.night)return false;
+ pack.picnicNight=pack.night;
+ pack.food.cookie++;
+ return true;
 }
 export function reward(pack,index){
  const slot=(pack.night-1)*bins.length+index;
