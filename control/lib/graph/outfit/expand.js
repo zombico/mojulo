@@ -303,8 +303,12 @@ export function expandOutfit(build, { have, scale: k = 1, drawn = null, shirtSur
   }
   // Adult anime with the shared finish opts into the continuous clothing surface. Keep paint
   // under a close knit and give its shell a construction allowance, independent of hang.
+  // A straight leg stands off the body. Join its seat without borrowing
+  // the close cut's extra clearance around the knee and shin.
+  const straightSeat = (build.laws ?? OUTFIT_LAWS_VERSION) >= 12 && bottom?.family === 'woven'
+    && bottom.cut === 'straight' && bottom.fit === undefined && lengths.leg === 'long';
   if ((build.laws ?? OUTFIT_LAWS_VERSION) >= 6 && shirtSurface && drawn === 'anime' && structured
-    && !skirt && !bottom?.girth && bottom?.cut !== 'breeches' && ['skin', 'fitted'].includes(bottom?.fit) && bottoms.some(p => p.id === 'bottomLeg')) {
+    && !skirt && !bottom?.girth && bottom?.cut !== 'breeches' && (['skin', 'fitted'].includes(bottom?.fit) || straightSeat) && bottoms.some(p => p.id === 'bottomLeg')) {
     if (bottom.fit === 'skin') {
       for (const { flare, ...piece } of bottoms) bottoms2.push({ ...piece, ease: r6(.003 * k) });
     }
@@ -316,8 +320,8 @@ export function expandOutfit(build, { have, scale: k = 1, drawn = null, shirtSur
         if (p.id === 'bottomLeg' && (build.laws ?? OUTFIT_LAWS_VERSION) >= 8) p.seatArc = true;
         if (p.seatArc && (build.laws ?? OUTFIT_LAWS_VERSION) >= 9) p.seatSeam = true;
         if (p.seatSeam && (build.laws ?? OUTFIT_LAWS_VERSION) >= 10) p.thighFlex = true;
-        if (p.thighFlex && (build.laws ?? OUTFIT_LAWS_VERSION) >= 11) p.seatProfile = true;
-        if (p.id === 'bottomLeg' || p.id === 'bottomShin') p.trouserFold = true;
+        if (p.thighFlex && (build.laws ?? OUTFIT_LAWS_VERSION) >= 11) p.seatProfile = straightSeat ? 'straight' : true;
+        if (!straightSeat && (p.id === 'bottomLeg' || p.id === 'bottomShin')) p.trouserFold = true;
       }
     }
   }
