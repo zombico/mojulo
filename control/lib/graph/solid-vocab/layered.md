@@ -75,7 +75,11 @@ a crescent facing the key whose edges follow the position, so they run smooth ac
 — N·L above `threshold` (0.5) inside the band ([0, 0.4]) only; `gloss` — N·L above a high `threshold` (0.86) anywhere
 on the group, no band: the moulded-plastic hot spot on each rounded form facing the key (a hero robot's armour); `parts: 'fringe'` keeps it to the fringe; its colour the
 palette's `<group>Highlight`, else derived: a quarter of the way from the base's L* to white, chroma × 1.15 — always
-lighter, and none on a base above about L* 84, whose lit side keeps one tone; `false` none), `strands: { <group>: {
+lighter, and none on a base above about L* 84, whose lit side keeps one tone. Modern anime satin hair
+uses a separate ramp that keeps a light glint on ivory, warms copper highlights and cools dark ones.
+Its automatic band narrows on compact cuts using hair height relative to face height in the rest pose.
+Set `palette.HairHighlight` and `toon.light.shade.Hair` to keep an authored pair, or set the
+Hair highlight rule to `false` to omit the band), `strands: { <group>: {
 count?, width?, reach?, below?, tone? } | true | false }` (LINES INSIDE the group's mass in its OWN tone darkened, never
 the ink's black: `count` (22) lines about the head's vertical axis, each `width` (0.003 m), rising from the group's
 lowest edge to a top staggered across `reach` ([0.15, 0.5] of the head's height below the crown), none below `below`
