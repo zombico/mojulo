@@ -4934,16 +4934,17 @@ function __updateRadar() {
       // TEAM battle: same-faction suits read as ALLIES (green), other-faction as enemies (red). Enemy
       // seats are not pilotable, so team mode keys off the TEAM, not the pilotable heuristic; plain
       // targets stay blue. Absent teams → the classic pilotable=red read (byte-identical).
-      const __teamOn = __world.match && __world.match.teamMode;
+      const __teamOn = __world.match && __world.match.teamMode;${frameOn ? `
       const wingman = self.rule?.type === 'frame' && e.rule?.type === 'frame' && e.rule.mind?.ally && (!e.team || e.team === self.team);
-      const ally = wingman || (__teamOn && self.team && e.team && e.team === self.team);
+      const ally = wingman || (__teamOn && self.team && e.team && e.team === self.team);` : `
+      const ally = __teamOn && self.team && e.team && e.team === self.team;`}
       const enemy = __teamOn ? (!ally && !!e.team && e.team !== self.team) : !!e.pilotable${radarRange !== 620 ? " || !!(e.rule && e.rule.type === 'ai')" : ''};
       const bx = C + px, by = C + py, col = ally ? '#5fe08a' : (enemy ? '#ff5a5a' : '#7fd4ff');
-      x.strokeStyle = col; x.fillStyle = col; x.setLineDash([]);
+      x.strokeStyle = col; x.fillStyle = col; x.setLineDash([]);${frameOn ? `
       if (wingman) {
         x.lineWidth = 2; x.beginPath(); x.moveTo(bx - 5, by + 3); x.lineTo(bx, by - 3); x.lineTo(bx + 5, by + 3); x.stroke();
         if (Math.abs(dz) <= band) continue;
-      }
+      }` : ''}
       if (dz > band) { x.lineWidth = enemy ? 3.4 : 2.6; x.beginPath(); x.arc(bx, by, enemy ? 6 : 5, 0, 7); x.stroke(); }          // ABOVE → thick ring
       else if (dz < -band) { x.setLineDash([3, 3]); x.lineWidth = 2; x.beginPath(); x.arc(bx, by, enemy ? 6 : 5, 0, 7); x.stroke(); x.setLineDash([]); }   // BELOW → dotted ring
       else { x.beginPath(); x.arc(bx, by, enemy ? 4.6 : 3.8, 0, 7); x.fill(); }                                                   // LEVEL → filled dot

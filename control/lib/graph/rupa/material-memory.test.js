@@ -27,6 +27,12 @@ it('stirs a shallow pool then transfers moisture onto dry land with separate lif
   expect(step(4,1.8).map(m=>m.kind)).toEqual(['wet','wet']);
   expect(step(11,1.8)).toHaveLength(0);
 });
+it('lands a walker\'s feet on a page with no world',()=>{
+  // (a geocube's path: the page's own walker, no simulation; the tick is called with no world, and threw)
+  const walker={pos:[0,0,0]};
+  const m=mountMemory(mountStride,{__mojWalkers:[walker]});
+  for(const [t,x] of [[0,0],[.2,.6],[.4,1.2]]){walker.pos[0]=x;expect(m.tick(t)).toEqual([]);}
+});
 it('routes each contact to its native bed and rejects airborne feet and teleport bridges',()=>{
   const calls=[];
   const {step,body}=setup({__mojSnow:{plant:f=>f.x<3},__mojStageGrass:{press:x=>calls.push(x)}});
