@@ -1,0 +1,146 @@
+// bake-pack.mjs <pack>/mojulo <name> [<out>]  ->  <out>/geocube.html and <out>/packs/<name>/{scene.bin, scene.json, field/…, tex/…}
+// (<out>: ./webgpu-geocube unless said). A research spike: mojulo's geocubes drawn by WebGPU with nothing between, fed
+// by the handoff pack export_model writes for Unreal (`engine: 'unreal'`, and `land: 'field'` for a path or a trail).
+// Serve <out> over http and open geocube.html?pack=<name>.
+// A handoff pack (any geocube's: a path with its land as a field, a town, a hall) as what the page draws:
+//   scene.bin   one vertex buffer (28 bytes a vertex: place f32x3, normal snorm8x4, colour unorm8x4 sRGB, uv f32x2),
+//               its indices (u32), and the instances (place, turn, scale: 12 floats each)
+//   scene.json  the meshes, their materials, the draws (a mesh at a run of instances), the lamps, the cameras, the
+//               level's light, and the field's record where the pack has one (its images copied beside)
+// Not carried: the figure (a skinned body), normal and roughness maps. Pure: the pack's bytes, no clock, no dice.
+import { readFileSync, writeFileSync, copyFileSync, mkdirSync, existsSync, rmSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const HERE = path.dirname(fileURLToPath(import.meta.url)), PACK = process.argv[2], NAME = process.argv[3];
+if (!PACK || !NAME) { console.error('usage: node bake-pack.mjs <pack>/mojulo <name> [<out>]'); process.exit(1); }
+const ROOT = path.resolve(process.argv[4] || 'webgpu-geocube'), OUT = path.join(ROOT, 'packs', NAME);
+rmSync(OUT, { recursive: true, force: true }); mkdirSync(path.join(OUT, 'tex'), { recursive: true });
+const H = JSON.parse(readFileSync(path.join(PACK, 'handoff.json'), 'utf8'));
+const glb = readFileSync(path.join(PACK, 'level.glb'));
+const jsonLen = glb.readUInt32LE(12), G = JSON.parse(glb.subarray(20, 20 + jsonLen).toString('utf8')), BIN = glb.subarray(20 + jsonLen + 8);
+const HO = G.scenes[0].extras?.['moj:handoff'] || {}, F = H.field || null;
+
+const SIZE = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4 };
+function read(i) {
+  const a = G.accessors[i], v = G.bufferViews[a.bufferView], n = SIZE[a.type], at = (v.byteOffset || 0) + (a.byteOffset || 0);
+  const [bytes, get, norm] = a.componentType === 5126 ? [4, (o) => BIN.readFloatLE(o), 1] : a.componentType === 5125 ? [4, (o) => BIN.readUInt32LE(o), 1] : a.componentType === 5123 ? [2, (o) => BIN.readUInt16LE(o), a.normalized ? 65535 : 1] : [1, (o) => BIN.readUInt8(o), a.normalized ? 255 : 1];
+  const stride = v.byteStride || bytes * n, out = new Float64Array(a.count * n);
+  for (let k = 0; k < a.count; k++) for (let c = 0; c < n; c++) out[k * n + c] = get(at + k * stride + c * bytes) / norm;
+  return out;
+}
+const srgb = (c) => Math.round(255 * Math.max(0, Math.min(1, c <= 0.0031308 ? c * 12.92 : 1.055 * c ** (1 / 2.4) - 0.055)));
+
+// --- which nodes are drawn, and how
+const root = G.scenes[0].nodes[0], parent = new Map();
+G.nodes.forEach((nd, i) => (nd.children || []).forEach((c) => parent.set(c, i)));
+const sets = new Map((H.copies?.sets || []).map((s) => [s.name, s]));
+const stoneVariants = new Map();                                    // a stone shape's name -> its mesh, where the field scatters them
+if (F?.stones) for (const c of F.stones.classes) for (const s of c.sets) stoneVariants.set(s.name, null);
+const templates = (H.instanced || []);
+const images = new Map();                                           // glb image index -> file
+const image = (ti) => {
+  const src = G.textures[ti].source;
+  if (!images.has(src)) { const im = G.images[src], v = G.bufferViews[im.bufferView], ext = im.mimeType === 'image/jpeg' ? 'jpg' : 'png'; const f = `tex/${src}.${ext}`; writeFileSync(path.join(OUT, f), BIN.subarray(v.byteOffset || 0, (v.byteOffset || 0) + v.byteLength)); images.set(src, f); }
+  return images.get(src);
+};
+
+const chunks = [], indices = [], meshes = [], materials = [], matAt = new Map(), skipped = [];
+let vertexCount = 0;
+const rows = [], draws = [], lights = [];
+const bounds = { min: [1e9, 1e9, 1e9], max: [-1e9, -1e9, -1e9] };
+const material = (mi, name) => {
+  if (matAt.has(mi)) return matAt.get(mi);
+  const m = G.materials[mi], p = m.pbrMetallicRoughness || {};
+  const water = /^form:sea|^water/.test(name);
+  const out = {
+    name: m.name, tex: p.baseColorTexture ? image(p.baseColorTexture.index) : null,
+    cutoff: m.alphaMode === 'MASK' ? (m.alphaCutoff ?? 0.5) : 0, blend: m.alphaMode === 'BLEND' || water, alpha: (p.baseColorFactor || [1, 1, 1, 1])[3],
+    unlit: !!m.extensions?.KHR_materials_unlit, leaf: /:crown$|:leaf|:blossom|:frond/.test(name), water, cloud: /cloud/.test(name),
+    emissive: m.emissiveFactor || null,
+  };
+  materials.push(out); matAt.set(mi, materials.length - 1); return materials.length - 1;
+};
+
+G.nodes.forEach((nd, ni) => {
+  if (nd.extensions?.KHR_lights_punctual) {
+    const L = G.extensions.KHR_lights_punctual.lights[nd.extensions.KHR_lights_punctual.light];
+    if (L.type === 'point') lights.push({ at: nd.translation || [0, 0, 0], color: L.color || [1, 1, 1], intensity: L.intensity ?? 1, range: L.range ?? 10 });
+    return;
+  }
+  if (nd.mesh == null) return;
+  const name = nd.name.replace(/:0$/, '');
+  if (parent.get(ni) !== root || nd.skin != null) { skipped.push(nd.name); return; }
+  const copied = sets.get(name), scattered = stoneVariants.has(name);
+  if (!copied && !scattered && templates.some((t) => name.startsWith(t)) && F) { skipped.push(nd.name); return; }   // a set's shape nothing places here (the grass tuft: the page grows its own)
+  const prims = G.meshes[nd.mesh].primitives;
+  prims.forEach((p, pi) => {
+    const mat = G.materials[p.material], f = mat.pbrMetallicRoughness?.baseColorFactor || [1, 1, 1, 1];
+    const P = read(p.attributes.POSITION), N = p.attributes.NORMAL != null ? read(p.attributes.NORMAL) : null, C = p.attributes.COLOR_0 != null ? read(p.attributes.COLOR_0) : null, T = p.attributes.TEXCOORD_0 != null ? read(p.attributes.TEXCOORD_0) : null;
+    const cs = C ? SIZE[G.accessors[p.attributes.COLOR_0].type] : 0, I = p.indices != null ? read(p.indices) : null, count = I ? I.length : P.length / 3;
+    const seen = new Map(), base = vertexCount, first = indices.length, buf = Buffer.alloc(28), mine = [];
+    const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9];
+    for (let k = 0; k < count; k++) {
+      const v = I ? I[k] : k;
+      for (let c = 0; c < 3; c++) { buf.writeFloatLE(P[v * 3 + c], c * 4); lo[c] = Math.min(lo[c], P[v * 3 + c]); hi[c] = Math.max(hi[c], P[v * 3 + c]); }
+      for (let c = 0; c < 3; c++) buf.writeInt8(N ? Math.round(127 * Math.max(-1, Math.min(1, N[v * 3 + c]))) : (c === 2 ? 127 : 0), 12 + c);
+      buf.writeInt8(0, 15);
+      for (let c = 0; c < 3; c++) buf.writeUInt8(srgb((C ? C[v * cs + c] : 1) * f[c]), 16 + c);
+      buf.writeUInt8(255, 19);
+      buf.writeFloatLE(T ? T[v * 2] : 0, 20); buf.writeFloatLE(T ? T[v * 2 + 1] : 0, 24);
+      const key = buf.toString('latin1');
+      let at = seen.get(key);
+      if (at == null) { at = seen.size; seen.set(key, at); mine.push(Buffer.from(buf)); }
+      indices.push(at);
+    }
+    chunks.push(Buffer.concat(mine)); vertexCount += seen.size;
+    const mi = material(p.material, name), M = materials[mi];
+    const t = nd.translation || [0, 0, 0], q = nd.rotation || [0, 0, 0, 1], s = nd.scale || [1, 1, 1];
+    const far = Math.max(hi[0] - lo[0], hi[1] - lo[1]) * Math.max(s[0], s[1]) > 300 || M.cloud;
+    const mesh = { name: prims.length > 1 ? `${name}#${pi}` : name, firstIndex: first, indexCount: count, baseVertex: base, vertices: seen.size, material: mi, far, r: Math.hypot(...hi.map((h, c) => Math.max(Math.abs(h), Math.abs(lo[c])))) };
+    meshes.push(mesh);
+    if (scattered) { if (pi === 0) stoneVariants.set(name, meshes.length - 1); return; }
+    if (copied) { draws.push({ mesh: meshes.length - 1, set: name }); return; }
+    draws.push({ mesh: meshes.length - 1, first: rows.length, count: 1 });
+    rows.push([t[0], t[1], t[2], 0, q[0], q[1], q[2], q[3], s[0], s[1], s[2], 0]);
+    const still = Math.abs(q[3]) > 0.9999, R = mesh.r * Math.max(...s);
+    if (!far && !M.water) for (let c = 0; c < 3; c++) { bounds.min[c] = Math.min(bounds.min[c], still ? lo[c] * s[c] + t[c] : t[c] - R); bounds.max[c] = Math.max(bounds.max[c], still ? hi[c] * s[c] + t[c] : t[c] + R); }
+  });
+});
+// --- the copies list: a set's rows once, every primitive of its mesh drawn at them
+if (H.copies?.sets?.length) {
+  const raw = readFileSync(path.join(PACK, H.copies.file)), stride = H.copies.stride, at = new Map();
+  for (const S of H.copies.sets) {
+    at.set(S.name, { first: rows.length, count: S.n });
+    for (let k = 0; k < S.n; k++) { const r = []; for (let c = 0; c < stride; c++) r.push(raw.readFloatLE(((S.at + k) * stride + c) * 4)); rows.push([r[0], r[1], r[2], 0, r[3], r[4], r[5], r[6], r[7], r[8], r[9], 0]);
+      for (let c = 0; c < 3; c++) { bounds.min[c] = Math.min(bounds.min[c], r[c] - 1); bounds.max[c] = Math.max(bounds.max[c], r[c] + (c === 2 ? 16 : 3)); } }
+  }
+  for (const d of draws) if (d.set) { Object.assign(d, at.get(d.set) || { first: 0, count: 0 }); delete d.set; }
+}
+if (F) { bounds.min = [Math.min(bounds.min[0], F.x0), Math.min(bounds.min[1], F.y0), Math.min(bounds.min[2], F.z0)]; bounds.max = [Math.max(bounds.max[0], F.x0 + (F.nx - 1) * F.dx), Math.max(bounds.max[1], F.y0 + (F.ny - 1) * F.dx), Math.max(bounds.max[2], F.z1)]; }
+
+const V = Buffer.concat(chunks), I32 = Buffer.from(new Uint32Array(indices).buffer), INST = Buffer.from(new Float32Array(rows.flat()).buffer);
+const files = [];
+const field = F && {
+  nx: F.nx, ny: F.ny, dx: F.dx, x0: F.x0, y0: F.y0, z0: F.z0, z1: F.z1, water: F.water ?? null, height: F.height, colour: F.colour,
+  grass: F.grass ? { cover: F.grass.cover, colour: F.grass.colour, per_m2: F.grass.per_m2 ?? 5 } : null,
+  grounds: F.grounds.map((g) => ({ id: g.id, metres: g.metres, mean: g.mean, tint: g.tint, colour: g.colour, weights: g.weights, base: g.layer?.base && existsSync(path.join(PACK, g.layer.base)) ? g.layer.base : null })),
+  stones: F.stones ? { maps: F.stones.maps, classes: F.stones.classes.map((c) => ({ id: c.id, by: c.by, n: c.n, per_m2: c.per_m2, r: c.r, lift: c.lift, variants: c.sets.map((s) => stoneVariants.get(s.name)).filter((i) => i != null) })) } : null,
+};
+if (field) { files.push(field.height, field.colour, ...(field.grass ? [field.grass.cover] : []), ...field.grounds.flatMap((g) => [g.weights, g.base]), ...Object.values(field.stones?.maps || {})); }
+for (const f of files.filter(Boolean)) { mkdirSync(path.dirname(path.join(OUT, f)), { recursive: true }); copyFileSync(path.join(PACK, f), path.join(OUT, f)); }
+const out = {
+  title: H.title, vertexBytes: V.length, indexBytes: I32.length, instanceBytes: INST.length, instances: rows.length,
+  meshes, materials, draws: draws.filter((d) => d.count), lights, bounds, field, sea: H.sea?.read || null,
+  environment: HO.environment || {},
+  cameras: (HO.markers || []).filter((m) => m.kind === 'camera').map((m) => ({ name: m.name.replace('camera:', ''), at: m.at, look: m.look, yfov: m.yfov })),
+  spawn: (HO.markers || []).find((m) => m.kind === 'spawn')?.at || null,
+};
+writeFileSync(path.join(OUT, 'scene.bin'), Buffer.concat([V, I32, INST]));
+writeFileSync(path.join(OUT, 'scene.json'), JSON.stringify(out));
+// (the page beside the packs, and the list of them it offers)
+copyFileSync(path.join(HERE, 'geocube.html'), path.join(ROOT, 'geocube.html'));
+const INDEX = path.join(ROOT, 'packs', 'index.json'), names = existsSync(INDEX) ? JSON.parse(readFileSync(INDEX, 'utf8')) : [];
+if (!names.includes(NAME)) names.push(NAME);
+writeFileSync(INDEX, JSON.stringify(names));
+console.log(JSON.stringify({ name: NAME, vertices: V.length / 28, triangles: indices.length / 3, meshes: meshes.length, materials: materials.length, textures: images.size, draws: out.draws.length, instances: rows.length, lights: lights.length, field: field ? `${field.nx}x${field.ny}` : null, grass: !!field?.grass, stones: field?.stones?.classes.length || 0, water: field?.water, sceneMB: +((V.length + I32.length + INST.length) / 1048576).toFixed(2), skipped: skipped.length, cams: out.cameras.map((c) => c.name).join(',') }));

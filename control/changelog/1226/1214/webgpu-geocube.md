@@ -1,0 +1,19 @@
+### Research: a geocube drawn by WebGPU, with nothing between
+
+- **A spike, not an export.** `scripts/webgpu-geocube/`: `bake-pack.mjs` turns the handoff pack `export_model` writes for
+  Unreal into one vertex buffer, its copies as instances and the field's images; `geocube.html` draws it with WebGPU and
+  WGSL alone, no three.js and no engine. Not on the tool surface, not in `export_model`, no tests.
+- **The page carries maps and rules, not placed things.** Where a pack has its land as a field, a compute pass places
+  the grass tufts from the cover map and a second strews the stones from their maps, once; a third culls the tufts each
+  frame into an indirect draw. The rule is integer arithmetic on a hash, so JavaScript runs the same rule and the two
+  counts are compared on the page.
+- **What it reads of a pack.** The field's heights, solved colour and grounds (each ground's tile about its mean), the
+  meshes at their copies, a material's base texture, mask and blend, water, point lamps, the level's sun or moon, sky
+  and haze, one shadow map of the sun over the whole level, the level's cameras. A pack with no field (a town, a hall)
+  is drawn from its meshes.
+- **Seen in Chromium on one Mac:** paths on several cubes, a trail with a sea, a town and a hall draw with no console
+  or GPU error, the tuft and stone counts equal between the GPU and JavaScript, the render pass a few milliseconds at
+  the screen's size with 4x MSAA. The eyes gate is not claimed.
+- **Not done.** The figure (a skinned body), normal and roughness maps, the terrain material on cliff meshes, mesh
+  culling and levels of detail, shadows from lamps, the cube's own air, weather, the game's rules, Safari. A hall's
+  pack carries value maps and no colour, so it draws grey.
