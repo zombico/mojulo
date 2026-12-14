@@ -27,8 +27,8 @@ const r6 = (x) => Math.round(x * 1e6) / 1e6;
 /** THE ADORNMENT PRIMITIVES: each one's keys, its group, and what it is */
 export const ADORN_PRIMS = Object.freeze({
   strap: { keys: ['on', 'at', 'width', 'lift', 'buckle', 'group'], group: 'Strap', what: 'a band round the sock (or the bare foot) at a share, a buckle on its outer side' },
-  band: { keys: ['on', 'at', 'width', 'lift', 'group'], group: 'Gilt', what: 'a thin ring of gilding at a share' },
-  cuff: { keys: ['width', 'lift', 'group'], group: 'Cuff', what: "a turned band at the sock's collar" },
+  band: { keys: ['fine', 'on', 'at', 'width', 'lift', 'group'], group: 'Gilt', what: 'a thin ring of gilding at a share' },
+  cuff: { keys: ['fine', 'width', 'lift', 'group'], group: 'Cuff', what: "a turned band at the sock's collar" },
   panel: { keys: ['region', 'on', 'lift', 'thick', 'rise', 'group'], group: 'Overlay', what: 'a pattern piece laid over the sock on a cobbler region (cobbler.js COBBLER_REGIONS: tongue, eyestay, quarter …, or { along, around, sides, shaft? }), a matching pair on both sides where the region has two; on a boot carried up the shaft where the region has one' },
   laces: { keys: ['rows', 'shaftRows', 'lift', 'w', 'group'], group: 'Lace', what: "criss-cross laces between the eyestays' inner edges, over the tongue (on a boot on up the shaft: `shaftRows`)" },
   toePoint: { keys: ['length', 'curl', 'taper', 'bell', 'group'], group: 'Shoes', what: "the toe drawn out past the toes, tapering, curled up by `curl` degrees (a poulaine's, a jester's with a `bell` on its tip, a Persian slipper's)" },
@@ -152,6 +152,7 @@ export function validateFootwear(spec, label = 'footwear') {
     const P = ADORN_PRIMS[a?.prim], at = `${label}.adorn[${i}]`;
     if (!P) { errs.push(`${at}.prim: one of ${Object.keys(ADORN_PRIMS).join(', ')}`); return; }
     for (const k of Object.keys(a)) if (k !== 'prim' && !P.keys.includes(k)) errs.push(`${at}: ${a.prim} takes ${P.keys.join(', ')}, not '${k}'`);
+    if (a.fine !== undefined && typeof a.fine !== 'boolean') errs.push(`${at}.fine: expected a boolean`);
     if (a.shaftRows !== undefined && !(Number.isInteger(a.shaftRows) && a.shaftRows >= 0 && a.shaftRows <= 16)) errs.push(`${at}.shaftRows: a whole number of rows up a boot's shaft, 0 … 16`);
     if (P.keys.includes('on') && !['panel', 'wrap', 'fur'].includes(a.prim) && !SEGS.includes(a.on)) errs.push(`${at}.on: ${SEGS.join(' or ')}`);
     if (a.prim !== 'jewel' && a.at !== undefined && !share(a.at)) errs.push(`${at}.at: a share, 0 to 1`);
@@ -307,7 +308,7 @@ function wearSized(A, spec = 'boots', { id = 'boots', group = 'Shoes' } = {}) {
         const strap = a.prim === 'strap', k = n[a.prim] ?? 0; if (a.prim !== 'cuff') n[a.prim]++;
         const where = a.prim === 'cuff' ? { on: collar.on, at: Math.min(1, collar.at + 0.02) } : a, seg = A.seg(where.on, S), P = on(seg); if (!P) continue;
         const dims = { strap: [0.0025, 0.015], band: [0.003, 0.006], cuff: [0.005, 0.03] }[a.prim];
-        const band = strapBand(P, A.u(where.on, where.at), { lift: a.lift ?? dims[0], width: a.width ?? dims[1] }); if (!band) continue;
+        const band = strapBand(P, A.u(where.on, where.at), { fine: a.fine, lift: a.lift ?? dims[0], width: a.width ?? dims[1] }); if (!band) continue;
         const name = { strap: `${id}Strap${k}`, band: `${id}Band${k}`, cuff: `${id}Cuff` }[a.prim];
         put(`${name}_${seg}`, { ...band, group: a.group ?? ADORN_PRIMS[a.prim].group });
         if (strap && a.buckle) { const b = buckleOn(band, S === 'R' ? 1 : -1); put(`${id}Buckle${k}_${seg}`, { ...b, group: 'Brass', bind: bindNearest(b, P) }); }

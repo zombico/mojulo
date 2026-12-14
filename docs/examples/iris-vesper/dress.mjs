@@ -53,7 +53,18 @@ const iris = structuredClone(silk);
 iris.outfit.language.outer.petalTrim = 'diamond';
 iris.outfit.intent.palette.accent = '#547CA1';
 writeFileSync(join(out, 'Iris-Finish.json'), JSON.stringify(iris, null, 2) + '\n');
-const studies = { Waves: waves, Silk: silk, Iris: iris };
+const evening = structuredClone(iris);
+evening.paint = [];
+evening.outfit.pieces = evening.outfit.pieces.filter(p => p.kind !== 'bracers');
+Object.assign(evening.outfit.language, { hands: 'vesperGloves', feet: 'vesperBoots' });
+Object.assign(evening.outfit.materials, { Gloves: 'leather', Cap: 'satin', Gilt: 'gold', Gem: 'glass' });
+const rest = {
+  index: { mcp: 6, pip: 8, dip: 4, spread: 3 }, middle: { mcp: 11, pip: 13, dip: 6 },
+  ring: { mcp: 16, pip: 19, dip: 8 }, little: { mcp: 19, pip: 23, dip: 10, spread: -3 },
+};
+evening.gesture.push({ fingersR: rest, fingersL: rest, wristR: { flex: 5 }, wristL: { flex: 7 } });
+writeFileSync(join(out, 'Iris-Evening.json'), JSON.stringify(evening, null, 2) + '\n');
+const studies = { Waves: waves, Silk: silk, Iris: iris, Evening: evening };
 const study = process.argv[3];
 for (const [name, input] of Object.hasOwn(studies, study) ? [[study, studies[study]]] : [
   ['Petal', petal],

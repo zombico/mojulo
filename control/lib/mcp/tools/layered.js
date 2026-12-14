@@ -944,7 +944,7 @@ function wearHands(R, hero, W) {
 /** the AUTHORED body's wearables: the handwear words on its hands (lib/graph/handwear, the authored adapter) */
 function authoredWear(R, hero) {
   const words = Array.isArray(hero?.outfit) ? hero.outfit : typeof hero?.outfit === 'string' ? [hero.outfit] : [];
-  const handWords = words.filter((w) => HANDWEAR[w]);
+  const handWords = [...words.filter((w) => HANDWEAR[w]), ...libraryHands(hero?.outfit)];
   if (handWords.length && R.rig?.hands) for (const w of handWords) wearHands(R, hero, handwearAuthored(R, validateRig(R.rig), w, { id: w }));
   // the FOOTWEAR library's cards on the bare foot the plan kept for them (lib/graph/footwear, the authored adapter)
   for (const w of libraryFeet(hero?.outfit)) { const W = footwearAuthored(R, validateRig(R.rig), w, { id: w }); if (W) wearFeet(R, hero, W, w); }

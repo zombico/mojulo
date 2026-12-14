@@ -202,6 +202,13 @@ export const FOOTWEAR = Object.freeze({
   // the cavalier's: a tall riding boot under a bucket top, spurred
   cavalierBoots: { from: 'ridingBoots', family: 'historic', sock: { shaft: 0.82, thick: 0.004 },
     adornPlus: [{ prim: 'flare', height: 0.09, spread: 1.7 }, { prim: 'spur' }], tones: { Shoes: '#3a2617', Steel: '#b9b9bd' } },
+  vesperBoots: { family: 'dress', sock: { height: 'boot', shaft: 0.25, thick: 0.003 },
+    sole: { welt: 0.002 }, heels: { height: 0.044, toe: 0.007, kind: 'block' },
+    adorn: [{ prim: 'panel', region: 'counter', lift: 0.0015 }, { prim: 'toeCap', lift: 0.0015, room: 0.012, group: 'Cap' },
+      { prim: 'cuff', fine: true, width: 0.018, lift: 0.007 }, { prim: 'band', fine: true, on: 'shank', at: 0.795, width: 0.007, lift: 0.007 },
+      { prim: 'strap', on: 'foot', at: 0.47, width: 0.016 }, { prim: 'jewel', at: 'instep', size: 0.012 }],
+    tones: { Shoes: '#39264e', Cap: LEATHER(0.13), Counter: LEATHER(-0.14), Heel: '#251932', Sole: '#1d172d',
+      Strap: '#715293', Cuff: '#664489', Gilt: '#eab968', Gem: '#44c7c5' } },
   // the Victorian button boot: a buttoned side, a cap toe, a louis heel the body stands on
   buttonBoots: { family: 'historic', sock: { height: 'boot', shaft: 0.36, thick: 0.0035 }, sole: { welt: 0.002 }, heels: { height: 0.05, toe: 0.007, kind: 'kitten' },
     adorn: [{ prim: 'buttons', count: 8, side: 'lateral', around: 0.3, size: 0.006 }, { prim: 'panel', region: 'counter', lift: 0.001 }, { prim: 'toeCap', lift: 0.0015, room: 0.014, group: 'Cap' }],

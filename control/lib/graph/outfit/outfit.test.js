@@ -73,6 +73,23 @@ describe('the cards', () => {
     const audit = auditLayered(mesh);
     for (const id of ['skirt_skirt', 'outerSkirt_skirt', 'hairFormBackC']) expect(audit[id].pass).toBe(true);
   });
+  it('fits both library cards on the authored anime rig and keeps narrow trim above the ankle', () => {
+    const outfit = build('casual', { language: { hands: 'vesperGloves', feet: 'vesperBoots' } });
+    const hero = heroRecord({ cast: 'female', head: 'anime', animeStyle: 'modern-anime', look: ['heroine'], outfit });
+    const { recipe } = expandLayeredManifest({ kind: 'layered', hero });
+    const mesh = compileLayered(recipe), audit = auditLayered(mesh);
+    bindLayered(mesh, recipe);
+    for (const side of ['R', 'L']) {
+      for (const name of ['vesperGloves_hand', 'vesperGloves_index', 'vesperGlovesCuff_foreArm', 'vesperBootsHeel_foot', 'vesperBootsBand0_shank']) {
+        expect(audit[name + side]?.pass, name + side).toBe(true);
+      }
+      const band = recipe.parts['vesperBootsBand0_shank' + side];
+      const [a, b] = band.stations.map(st => st.points.front);
+      expect(Math.hypot(...a.map((x, i) => x - b[i]))).toBeLessThan(0.009);
+      expect(band.bind.bone).toBe('shank' + side);
+      expect(Object.values(band.bind.blend).some(weights => weights['foot' + side])).toBe(false);
+    }
+  });
   it('opens the petal hem at the front and keeps the pleated slip underneath', () => {
     const language = {
       dress: true, tuck: true,
