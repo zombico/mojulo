@@ -88,7 +88,7 @@ function needAt(hip, toe, heelRest, heel, reach) {
  *   caller has planned them over the cycle (heroLocomotion), else found here for this phase alone; `swingFoot` a timed
  *   swing's foot following its own shank (HERO_RUN)
  */
-export function groundedPose(R, dof, { footY = {}, swing = {}, sink: sinkAt = null, heel: heelAt = null, swingFoot = false, flare = {}, footX = null } = {}) {
+export function groundedPose(R, dof, { footY = {}, swing = {}, sink: sinkAt = null, heel: heelAt = null, swingFoot = false, flare = {}, footX = null, shoe = null } = {}) {
   const { plant, support, heelLift: _heel, ...own } = dof || {};   // the rig lifts its own heels (heelL / heelR, below)
   const free = rigNodesAt(R, { ...own, support: 'none' }).nodes;
   const sides = Object.keys(R.legs); const rest = R.joints; const legs = {};
@@ -135,16 +135,16 @@ export function groundedPose(R, dof, { footY = {}, swing = {}, sink: sinkAt = nu
     }
     const hip = [free[L.hip][0], free[L.hip][1], free[L.hip][2] - sink];
     // the forward toe rode the root down by `sink`; the plant weight brings it to the floor
-    let z = Math.max(floor, (1 - w) * (fk[2] - sink) + w * floor);
+    let z = Math.max(floor, (1 - w) * (fk[2] - sink - (shoe ? shoe.toe : 0)) + w * floor);
     // a timed swing (0 at lift-off … 1 at landing) is off the floor between its ends, whatever the forward toe does
     if (Number.isFinite(swing[S])) z = Math.max(z, floor + CLEAR * Math.sin(Math.PI * swing[S]));
     // `flare` (heroLocomotion's PASS, hero-stride.js): a foot in its swing carried out from its line by this much (m,
     // signed along x), so the leg goes round the planted one
     const x = fk[0] + (Number.isFinite(swing[S]) && Number.isFinite(flare[S]) ? flare[S] : 0);
     // still out of reach (a long stride at a light plant): the foot rises along its line until the leg reaches
-    const hv = rotX(heelRest, -heel);
+    const hv = rotX(heelRest, shoe ? -Math.max(heel, shoe.pitch) : -heel);
     const dh = Math.hypot(hip[0] - x - hv[0], hip[1] - y - hv[1]);
-    const zMin = hip[2] - hv[2] - Math.sqrt(Math.max(0, reach * reach - dh * dh));
+    const zMin = hip[2] - (shoe ? shoe.toe : 0) - hv[2] - Math.sqrt(Math.max(0, reach * reach - dh * dh));
     if (z < zMin) z = zMin;
     feet[S] = [x, y, z]; heels[`heel${S}`] = -Math.round(heel * 1000) / 1000;   // the rig's heel word: negative raises the heel
     // (the turned toes keep their tip off the floor: just after the lift-off the ball is barely up, and a full turn
@@ -229,6 +229,12 @@ export function heroLocomotion(spec, R, { frames = 24, fine = 240, tilt = 0, gir
   const gait = spec?.walk || spec?.sprint || spec?.gait;
   const width = gait?.trackFeet && Number.isFinite(gait.stepWidth) && !gait.cross
     ? trackWidth(R, girths, gait.stepWidth) : null;
+  // A tracked walk in heels must solve for the same ankle as rigNodesAt.
+  // The free hip already includes the shoe rise. The planted toe takes the
+  // sole thickness and the heel cannot drop below the shoe's own pitch.
+  const shoe = walked && width !== null && R.stance;
+  const plantNeed = shoe ? (hip, toe, hv, heel, reach) =>
+    needAt(hip, [toe[0], toe[1], toe[2] + shoe.toe], hv, Math.max(heel, shoe.pitch), reach) : needAt;
   const footX = width === null ? null : Object.fromEntries(sides.map(S =>
     [S, Math.sign(rest[R.legs[S].hip][0]) * width / 2]));
   for (const S of sides) {
@@ -236,7 +242,7 @@ export function heroLocomotion(spec, R, { frames = 24, fine = 240, tilt = 0, gir
     const reach = REACH * (len(sub(rest[L.knee], rest[L.hip])) + len(sub(rest[L.hock], rest[L.knee]))); const heelRest = sub(rest[L.hock], rest[L.toeBase]);
     const off = (st.t0 + st.span) % 1; const free = rigNodesAt(R, { ...move(off), plant: undefined, support: 'none' }).nodes;
     const toe = [footX?.[S] ?? free[L.toeBase][0], st.y1, rest[L.toeBase][2]];
-    let lo = 0, hi = heelCap; if (needAt(free[L.hip], toe, heelRest, 0, reach) > 0) { for (let k = 0; k < 30; k++) { const m = (lo + hi) / 2; if (needAt(free[L.hip], toe, heelRest, m, reach) > 0) lo = m; else hi = m; } } else hi = 0;
+    let lo = 0, hi = heelCap; if (plantNeed(free[L.hip], toe, heelRest, 0, reach) > 0) { for (let k = 0; k < 30; k++) { const m = (lo + hi) / 2; if (plantNeed(free[L.hip], toe, heelRest, m, reach) > 0) lo = m; else hi = m; } } else hi = 0;
     legOf[S] = { L, reach, heelRest, end: hi };
   }
   // the rolled heel (heelRoll): per stance sample, the least heel at which the planted leg reaches its foot, a running
@@ -249,7 +255,7 @@ export function heroLocomotion(spec, R, { frames = 24, fine = 240, tilt = 0, gir
       const ph = (st.t0 + (k / n) * st.span) % 1; const free = rigNodesAt(R, { ...move(ph), plant: undefined, support: 'none' }).nodes;
       const toe = [footX?.[S] ?? free[g.L.toeBase][0], st.y0 + (st.y1 - st.y0) * (k / n), rest[g.L.toeBase][2]];
       let lo = 0, hi = heelCap;
-      if (toe[1] < free[g.L.hip][1] && needAt(free[g.L.hip], toe, g.heelRest, 0, g.reach) > 0) { for (let it = 0; it < 24; it++) { const m = (lo + hi) / 2; if (needAt(free[g.L.hip], toe, g.heelRest, m, g.reach) > 0) lo = m; else hi = m; } } else hi = 0;
+      if (toe[1] < free[g.L.hip][1] && plantNeed(free[g.L.hip], toe, g.heelRest, 0, g.reach) > 0) { for (let it = 0; it < 24; it++) { const m = (lo + hi) / 2; if (plantNeed(free[g.L.hip], toe, g.heelRest, m, g.reach) > 0) lo = m; else hi = m; } } else hi = 0;
       run = Math.max(run, hi); arr[k] = run;
     }
     rolled[S] = { arr, n, end: arr[n] };
@@ -271,7 +277,7 @@ export function heroLocomotion(spec, R, { frames = 24, fine = 240, tilt = 0, gir
   const need = samples.map((d, i) => {
     const ph = i / fine; const t = timing(ph); const free = rigNodesAt(R, { ...d, plant: undefined, support: 'none' }).nodes;
     let n = 0;
-    for (const S of sides) { const g = legOf[S]; if (!g || !Number.isFinite(t.footY[S])) continue; n = Math.max(n, needAt(free[g.L.hip], [footX?.[S] ?? free[g.L.toeBase][0], t.footY[S], rest[g.L.toeBase][2]], g.heelRest, heelOf(S, ph), g.reach)); }
+    for (const S of sides) { const g = legOf[S]; if (!g || !Number.isFinite(t.footY[S])) continue; n = Math.max(n, plantNeed(free[g.L.hip], [footX?.[S] ?? free[g.L.toeBase][0], t.footY[S], rest[g.L.toeBase][2]], g.heelRest, heelOf(S, ph), g.reach)); }
     return n;
   });
   const coef = [];
@@ -279,7 +285,7 @@ export function heroLocomotion(spec, R, { frames = 24, fine = 240, tilt = 0, gir
   const series = (phase) => coef.reduce((o, [re, im], h) => { const a = 2 * Math.PI * h * phase; return o + (h ? 2 : 1) * (re * Math.cos(a) - im * Math.sin(a)); }, 0);
   const lift = Math.max(0, ...need.map((x, i) => x - series(i / fine)), ...need.map((_, i) => -series(i / fine)));
   const sinkOf = (phase) => series(phase) + lift;
-  const grounded = (phase, flare) => groundedPose(R, move(phase), { ...timing(phase), footX, sink: sinkOf(phase), heel: Object.fromEntries(sides.map((S) => [S, heelOf(S, phase)])), swingFoot, ...(flare ? { flare } : {}) }).pose;
+  const grounded = (phase, flare) => groundedPose(R, move(phase), { ...timing(phase), footX, shoe, sink: sinkOf(phase), heel: Object.fromEntries(sides.map((S) => [S, heelOf(S, phase)])), swingFoot, ...(flare ? { flare } : {}) }).pose;
   // THE PASS (hero-stride.js; `swingClear`, a gait dial: the least gap, m, the legs keep as they pass, with the
   // body's leg `girths` the caller reads off its recipe): each foot in its swing goes round the planted leg, out from its
   // line after the lift-off, held wide through the pass and back onto the line late, past the planted foot (swingBump),

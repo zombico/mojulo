@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { registerMojuloLoader } from '../../../control/scripts/register-loader.mjs';
 
 await registerMojuloLoader();
+const { stampHero } = await import('@/lib/graph/polygonizer/motion-stamp.js');
 const { heroRecord, expandLayeredManifest, validateHeroSpec } = await import('@/lib/mcp/tools/layered.js');
 const { resolveWorldScene } = await import('@/lib/graph/worlds/world-scene.js');
 const { emitThreeWorld } = await import('@/lib/graph/scene/scene-three.js');
@@ -72,7 +73,7 @@ dusk.toon = { light: {
 } };
 dusk.palette.HairHighlight = '#DAC8FF';
 writeFileSync(join(out, 'Iris-Dusk.json'), JSON.stringify(dusk, null, 2) + '\n');
-const flow = { ...dusk, animeFlow: true, motion: { walk: { armOut: 8, armSwing: 16, heelMax: 43, swingLift: 34 } } };
+const flow = { ...dusk, animeFlow: true, motion: { walk: { armOut: 8, armSwing: 16, strideLength: 0.48, stanceKnee: 0, swingLift: 24, heelMax: 65 } } };
 writeFileSync(join(out, 'Iris-Flow.json'), JSON.stringify(flow, null, 2) + '\n');
 const pivot = (facing, yaw, shoulders = 0) => ({
   facing, shoulders, head: { yaw }, crouch: 0.045,
@@ -97,7 +98,7 @@ for (const [name, input] of Object.hasOwn(studies, study) ? [[study, studies[stu
   const { toon, ...spec } = input;
   const errors = validateHeroSpec(spec);
   if (errors.length) throw new Error(errors.join('\n'));
-  const manifest = expandLayeredManifest({ kind: 'layered', hero: heroRecord(spec), ...(toon ? { toon } : {}) });
+  const manifest = expandLayeredManifest({ kind: 'layered', hero: stampHero(heroRecord(spec)), ...(toon ? { toon } : {}) });
   const mesh = compileLayered(manifest.recipe);
   for (const [part, report] of Object.entries(auditLayered(mesh))) {
     if (/^(petalClasp|top_torso|outer_torso|skirt_skirt|outerSkirt_skirt|adorn\.(detachedSleeve|standCollar))/.test(part) && !report.pass)

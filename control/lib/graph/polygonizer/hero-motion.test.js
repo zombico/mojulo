@@ -186,3 +186,23 @@ it('allows symmetrical arm clearance on a walk without changing the leg drive', 
   expect(out).toEqual({ ...plain, shL: { ...plain.shL, yaw: 8 }, shR: { ...plain.shR, yaw: -8 } });
   expect(() => heroRecord({ head: 'anime', motion: { walk: { armOut: 46 } } })).toThrow(/armOut/);
 });
+
+it('a tracked walk in heels plans the drop from the boot sole and pitch', () => {
+  const R = { ...HEROES.female, stance: { rise: .01966, toe: .004526, pitch: 12.95 } };
+  const walk = { trackFeet: true, stepWidth: .14, heelRoll: true, swingFoot: true,
+    strideLength: .48, stanceKnee: 0, swingLift: 24, heelMax: 65, duty: .55 };
+  const { fn, stance } = heroLocomotion({ walk }, R);
+  for (const S of ['L', 'R']) {
+    const leg = R.legs[S], start = stance[S].t0;
+    const { nodes } = rigNodesAt(R, fn(start));
+    const hip = nodes[leg.hip], knee = nodes[leg.knee], ankle = nodes[leg.hock];
+    const angle = (a, b) => Math.atan2(b[1] - a[1], a[2] - b[2]) * 180 / Math.PI;
+    expect(angle(knee, ankle)).toBeGreaterThan(0);
+    expect(angle(hip, knee) - angle(knee, ankle)).toBeLessThan(18);
+    for (let i = 0; i <= 20; i++) {
+      const p = fn((start + stance[S].span * i / 20) % 1);
+      const v = rigNodesAt(R, p).nodes;
+      expect(v[leg.toeBase][2]).toBeCloseTo(R.joints[leg.toeBase][2] + R.stance.toe, 5);
+    }
+  }
+});
