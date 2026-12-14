@@ -8,6 +8,26 @@ Keep the existing character calls. Port the study into the versioned realistic b
 
 The browser study is a visual reference. It deforms four example meshes, uses local vertex indices, and assembles some surfaces after rig generation. It has no production weight, motion, garment or export guarantee. Do not embed the viewer, its sample meshes or its absolute indices in the compiler.
 
+## Ankle preview and contact check
+
+Set physique.laws to 81 for the ankle preview. This adds ankle and Achilles relief to version 80 using one displacement on the overlapping foot and shank after binding. The original tread height and toe geometry stay fixed. Use 80 to isolate the ankle change or 79 to compare both lower-leg passes.
+
+Set physique.laws to 82 for a rounded heel pad, lifted medial arch and toe overlap correction. The heel and ball retain contact in the standing pose. Both ends of the overlap follow the bone on their own side of the toe pivot once they clear the blend band. Inspect the underside on heel lift, especially the rear of the toe shell.
+
+Set physique.laws to 83 to taper the outer ball, round the heel, raise the instep and roll up the toe tips. It uses the version 82 skeleton, weights and vertex count.
+
+Set physique.laws to 84 to join the shin and foot at compile time. The shared ankle strip replaces their overlapping ends. The station tables, point IDs and weights stay intact for binding and attachments. A standalone foot retains its original cap when the shin is absent.
+
+Set physique.laws to 85 for the fitted realistic head. The neck tapers from a torso ring into the existing jaw attachment. The compiler removes the overlapping caps and bridges the two rings. Lower neck weights follow the shoulder surface and blend into the original upper neck weights.
+
+Set physique.laws to 86 to continue the paired muscle contours up the column. The upper strip reuses the fitted head boundary, including the points between neck slots. This removes the hidden neck cap. Existing vertex addresses and bone weights are retained. A neck compiled without its head keeps the cap.
+
+Set physique.laws to 87 to reshape the clavicles and pectorals relative to shoulder span. Version 88 also carries positive physique weight through the lower face, throat and chest. The same displacement acts on the neck and head boundary. Breast fullness and descent follow the existing weight dial. The head scale and skeleton stay fixed.
+
+Set physique.laws to 89 to include the lower abdomen and flanks for positive physique weight. The torso begins on a pelvic ring, with both surfaces using the same indices after compilation. The change keeps the existing rig, vertex addresses and hip attachment. Zero and negative weight retain version 88 geometry.
+
+From control/ run `node ../docs/studies/realistic-figures/foot-contact.mjs 81 82 83 84`. The study uses the same default gait plan for both athletic casts, sampling 240 phases per cycle and 121 samples for each braking lead. It checks both toe bases and tracks the minimum height of the skinned right foot and toes relative to their own rest surface. It reports penetration separately from joint checks. The baseline already dips about 6 mm at the forefoot while the toe base stays planted. This is a bind and foot roll issue to review with motion.
+
 ## Read-only measurements for motion
 
 Import `measureAnatomy` from `control/lib/graph/polygonizer/hero-anatomy.js` and call it once per expanded figure with `measureAnatomy(recipe, { female: hero.cast === 'female', rig: validateRig(recipe.rig) })`. Omit rig to validate internally. Use the bare body for skin clearance. A dressed foot measures the shoe.
@@ -22,7 +42,7 @@ Paths below are relative to control/. These are findings from source inspection.
 |---|---|---|
 | Tool dispatch | scripts/mcp-stdio.mjs and scripts/mcp-cli.mjs, especially the tools/call dispatch | CLI and MCP share the registry. Test the same request over both. |
 | Character creation | lib/mcp/tools/create-character.js, CHARACTER_DOORS.hero | create_character with as = hero delegates to mint_solid with kind = layered and via = hero. Keep both entry points. |
-| Validation and version | lib/mcp/tools/layered.js, validateHeroSpec, heroRecord, realisticBuild, realisticLawsOf | Current default is 77. Version 80 is the current opt-in maximum. Version 78 enables hip continuity. Version 79 also requests shared hips. Head version validation is separate. |
+| Validation and version | lib/mcp/tools/layered.js, validateHeroSpec, heroRecord, realisticBuild, realisticLawsOf | Current default is 77. Version 89 is the current opt-in maximum. Version 78 enables hip continuity. Version 79 also requests shared hips. Head version validation is separate. |
 | Regeneration | layered.js, expandLayeredManifest, expandAware, realisticExpand, realisticRecipe | The bare body is sliced before dressing and the relational head is attached after slice retrieval. Preserve that ordering and the face seed. |
 | Geometry | lib/graph/polygonizer/body-relational.js, formSlice | Drive shapes from joints, station coordinates, cast and continuous physique dials. Preserve old code paths for old versions. |
 | Mesh and binding | station-loft.js, hip-stitch.js, station-loft-rig.js, station-loft-shade.js in the same directory | Preserve point IDs, origin metadata, face groups, normals, blend weights and derived point dependencies. |

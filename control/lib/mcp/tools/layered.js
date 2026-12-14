@@ -107,6 +107,9 @@ import { cervicalNeck, roundOut, maleHips, withHipSpan, throatLine, flatBelly, f
 import { envelopeParts } from '@/lib/graph/polygonizer/body-relational-envelope';
 import { bodyPartMap } from '@/lib/graph/polygonizer/body-relational-map';
 import { tuckCollar } from '@/lib/graph/polygonizer/body-relational-field';
+import { fitNeckBase } from '@/lib/graph/polygonizer/neck-stitch.js';
+import { shapeChest, carryWeight } from '@/lib/graph/polygonizer/upper-body.js';
+import { fitWaist } from '@/lib/graph/polygonizer/waist-stitch.js';
 import { fieldGarment, FIELD_GARMENTS } from '@/lib/graph/polygonizer/body-relational-garment';
 import { fitPlates, fieldPlates, wornPieces } from '@/lib/graph/polygonizer/body-relational-armour';
 import { FOOTWEAR, FOOTWEAR_TONES, readTones } from '@/lib/graph/footwear';
@@ -363,7 +366,14 @@ function realisticBuild(hero) {
   const R20 = laws >= 20 ? flatBelly(R18, name) : R18;
   const R21 = laws >= 21 ? headNeckOf(R20, hero, name) : R20;
   // Opt-in while the fitted garment edge still clips in deep hip flexion.
-  if (laws >= 78) return { ...R21, collarRelief: true, jointContours: true, hipContinuity: true, sharedHip: laws >= 79, ...(laws >= 80 ? { kneeCalf: true } : {}) };
+  if (laws >= 78) return {
+    ...R21, collarRelief: true, jointContours: true, hipContinuity: true, sharedHip: laws >= 79,
+    ...(laws >= 80 ? { kneeCalf: true } : {}),
+    ...(laws >= 81 ? { ankleRelief: true } : {}),
+    ...(laws >= 82 ? { heelBlend: true, toeOverlap: true } : {}),
+    ...(laws >= 83 ? { footProfile: true } : {}),
+    ...(laws >= 84 ? { sharedAnkle: true } : {}),
+  };
   if (laws >= 77) return { ...R21, collarRelief: true, jointContours: true };
   return laws >= 34 ? { ...R21, collarRelief: true } : R21;
 }
@@ -407,7 +417,8 @@ function realisticRecipe(recipe, hero) {
   const K = structuredClone(kept), parts = Object.fromEntries(Object.entries(recipe.parts).filter(([k]) => !K.removed.includes(k)));
   const S = { ...recipe, parts: { ...parts, ...K.parts }, rig: K.rig, dials: K.dials, ...(K.correctives ? { correctives: K.correctives } : {}) };
   // (the relational head, `head: 'relational'`, swapped in on the sliced body: hero-relational-head.js)
-  return hero.head === 'relational' ? relationalHeadWorn(S, hero, B.physique) : S;
+  const body = realisticLawsOf(hero) >= 89 ? fitWaist(S, B.physique?.weight) : S;
+  return hero.head === 'relational' ? relationalHeadWorn(body, hero, B.physique) : body;
 }
 /** the realistic laws a hero reads: the realistic body's stamped on its physique, a lofted body wearing the realistic
  * head its own stamp (`headLaws`, fighter wiring), else 1 */
@@ -427,8 +438,12 @@ function relationalHeadWorn(S, hero, physique) {
   const { bulk = 0, tone = 0, weight = 0 } = physique || {};
   const definition = Math.max(0.35, Math.min(1.65, 1 + 0.24 * bulk + 0.35 * tone - 0.52 * weight));
   const face = realisticFaceOf(hero), built = relationalHeadOn(S, femaleOf(hero) ? 'female' : 'male', face, { oneSkin: one, rung: one && hero.target ? heroHairLevel(hero) : null, column: one && laws >= 5, seat: one && laws >= 11 && (laws >= 14 ? 2 : true), teeth: one && laws >= 12, ...headLawFlags(laws), age: hero.face?.age, jawNeck: laws >= 32, neckContour: laws >= 35 ? definition : laws >= 33, base: laws >= 22 });
-  const fitted = laws >= 34 && one ? { ...built, parts: { ...built.parts, torso: tuckCollar(built.parts.torso, laws >= 35) } } : built;
+  const mass = laws >= 88 ? Math.max(0, weight) : 0;
+  const chest = laws >= 87 ? shapeChest(built, femaleOf(hero), definition, mass) : built;
+  const joined = laws >= 85 && one ? fitNeckBase(chest, laws >= 86 ? definition : 0) : laws >= 34 && one ? { ...built, parts: { ...built.parts, torso: tuckCollar(built.parts.torso, laws >= 35) } } : built;
+  const fitted = carryWeight(joined, mass);
   const H = laws >= 31 && built.headFit ? { ...fitted, headFit: { ...built.headFit, eyePaint: true } } : fitted;
+  if (mass) HEAD_OF.set(H, JSON.stringify([wornHead(built), 'weight88', mass]));
   // THE FACE'S PIERCINGS on its head (hero-head-layers.js): the composed face's, pinned to the visage, their metals'
   // colours under the palette's own
   if (!face || !H.headFit) return H;
@@ -1205,7 +1220,7 @@ export const STREAMLINED_DEPRECATED = "the streamlined core (core: 'streamlined'
  * 33: carry the neck muscles up to the jaw and incline the throat.
  * 34: carry the neck into the clavicles and upper trapezius. */
 export const REALISTIC_LAWS_VERSION = 77;
-const MAX_REALISTIC_PHYSIQUE_LAWS = 80; // Hip and leg studies remain opt-in.
+const MAX_REALISTIC_PHYSIQUE_LAWS = 89; // Body studies remain opt-in.
 export const HERO_FIELDS = ['cast', 'register', 'tune', 'body', 'girth', 'headScale', 'scale', 'palette', 'head', 'face', 'hair', 'expression', 'headPreset', 'look', 'proportions', 'detail', 'adorn', 'paint', 'outfit', 'gesture', 'sculpt', 'clips', 'blink', 'gear', 'core', 'statue', 'genki', 'motion', 'target', 'geocube', 'form', 'physique', 'skin', 'painterly', 'animeFlow', 'faceMarks', 'henshin', 'henshinState', 'stylism', 'laws', 'headLaws', 'kit', 'headgear', 'name', 'emblem', 'undead', 'beast', 'perform', 'emote', 'acting', 'animeStyle', 'animeBody', 'muscleShirt', 'attach', 'reference', 'xenoHeaddress', 'xenoSpecies', 'stocking'];
 /** what the hero door takes beside a hero's own words: the mint's (the layered kind's top-level keys) and `vibe` */
 /** A named hero's name is its own on this machine: refused when another hero (any ref but `ref`) holds it, as names are

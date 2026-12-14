@@ -5,7 +5,7 @@ const distance2 = (a, b) => (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 + (a[2] - b[
 
 // Triangulate two unequal loops in winding order. A shortest path across
 // the grid of index pairs minimises the sum of squared cross-ring edges.
-function bridge(vertices, top, bottom) {
+export function bridge(vertices, top, bottom) {
   const n = top.length, m = bottom.length;
   const a = i => top[i % n], b = j => bottom[j % m];
   const cost = Array.from({ length: n + 1 }, () => new Float64Array(m + 1));

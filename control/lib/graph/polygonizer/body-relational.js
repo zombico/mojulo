@@ -25,7 +25,7 @@ import { BODY_BUILDS } from './body-relational-builds.js';
 import { sdPrim, lse, bodyFrame, bodyField, limbField, crossing } from './body-relational-field.js';
 import { ringSlots, resamplePart, mixW, four, swapRL, mirrorPart } from './body-relational-resample.js';
 import { correctiveRest, shoulderBlend } from './body-relational-correctives.js';
-import { feetFrame, feetFields, footPart } from './body-relational-feet.js';
+import { feetFrame, feetFields, footPart, ankleRelief, heelBlend, footProfile } from './body-relational-feet.js';
 
 // the form field's modules, read from here as one: body-relational-builds (the builds and the physique), -field (the
 // distances, the fields and the ways onto them), -resample (a part re-sampled), -correctives (the correctives)
@@ -402,7 +402,11 @@ export function formSlice(recipe, R, build, opts = {}) {
     const J0 = R.joints[`${joint}R`], dirL = unit(sub(R.joints[`${toward}R`], J0)), b = P.bind, blend = { ...(b.blend || {}) };
     const mine = new RegExp(`^(${upper}|${fold}|${lower})[RL]$`), own = { [b.bone]: 1 };
     const ride = (key, fallback, p) => {
-      const q = [Math.abs(p[0]), p[1], p[2]], t = dot(sub(q, J0), dirL); if (Math.abs(t) >= hb) return;
+      const q = [Math.abs(p[0]), p[1], p[2]], t = dot(sub(q, J0), dirL);
+      // Both foot shells extend beyond the toe blend band. A buried end
+      // past the pivot must follow the other bone, including its cap.
+      const crossed = B.toeOverlap && joint === 'toeBase' && (b.bone === 'footR' ? t > 0 : t < 0);
+      if (Math.abs(t) >= hb && !crossed) return;
       const w0 = blend[key] || fallback || own; if (!Object.keys(w0).every((k) => mine.test(k))) return;
       const S = p[0] < 0 ? 'L' : 'R', f = sm((t + hb) / (2 * hb)), F = R.joints[`${fold}R`] ? `${fold}${S}` : null, C = F && creaseOf[F];
       // (the middle: the fold on the bend's outside, the crease on its inside, eased round the limb)
@@ -458,6 +462,12 @@ export function formSlice(recipe, R, build, opts = {}) {
     if (B.kneeCalf && a === 'thigh' && b === 'shank') kneeCalf(R.joints, r.parts.thighR, r.parts.shankR);
     for (const n of [a, b]) if (r.parts[`${n}L`]) r.parts[`${n}L`] = mirrorPart(r.parts[`${n}R`], r.parts[`${n}L`]);
   }
+  if (B.ankleRelief && feet && r.parts.footR && r.parts.shankR) {
+    ankleRelief(R.joints, feet.ground, r.parts.shankR, r.parts.footR);
+    if (B.heelBlend) heelBlend(R.joints, feet.ground, r.parts.shankR, r.parts.footR, r.parts.toesR);
+    if (B.footProfile) footProfile(R.joints, feet.ground, r.parts.shankR, r.parts.footR, r.parts.toesR);
+    for (const n of B.heelBlend ? ['shank', 'foot', 'toes'] : ['shank', 'foot']) if (r.parts[n + 'R'] && r.parts[n + 'L']) r.parts[n + 'L'] = mirrorPart(r.parts[n + 'R'], r.parts[n + 'L']);
+  }
   // (a stage over the arm's top: the arm sampled again with the stage's mass in its field, the same rays, the difference
   // its own offsets; the left the right's mirror, slot for slot)
   for (const c of r.correctives) if (c.arm && c.id.endsWith('R') && limbOpts.upperArm && recipe.parts.upperArmR) {
@@ -472,6 +482,10 @@ export function formSlice(recipe, R, build, opts = {}) {
   for (const c of r.correctives) delete c.arm;
   if (r.correctives.length && limbs.upperArm && r.parts.upperArmR) shoulderBlend(r);
   if (B.jointContours) r.parts.torso.jointRadius = r6(0.105 * W0);
+  if (B.sharedAnkle && feet) for (const side of ['R', 'L']) {
+    const foot = r.parts['foot' + side];
+    if (foot) foot.sharedAnkle = { level: r6(feet.zc - 0.04 * W0) };
+  }
   if (B.sharedHip && pelvic && limbs.thigh) r.parts.pelvis.sharedHip = true;
   if (!r.correctives.length) delete r.correctives;
   const gone = Object.keys(r.parts).filter((k) => /^(pectoral|bust)[RL]$/.test(k));
