@@ -77,7 +77,7 @@ export function mountMemoryRuntime(strider,host,actors,animals){
     }
     state.lastFeet=feet;
     const snow=host.__mojSnow, sand=host.__mojGround;
-    const pools=world.rupa?.pools || [];
+    const pools=world?.rupa?.pools || [];
     function poolAt(x,y,z){
       for(const b of pools)if(b?.min && b.max && x>=b.min[0] && x<=b.max[0] &&
         y>=b.min[1] && y<=b.max[1] && z>=b.min[2] && z<=b.max[2])return b;
