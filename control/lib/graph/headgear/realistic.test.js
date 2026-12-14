@@ -21,7 +21,7 @@ const volumes = (M) => M.shells.map(([a, b]) => { let v = 0; for (let f = a; f <
 
 describe('headwear on the realistic head', () => {
   const H = head();
-  for (const id of ['circlet', 'bandana', 'travelerHat', 'wizardHat']) {
+  for (const id of ['circlet', 'bandana', 'tacticalHelmet', 'travelerHat', 'wizardHat']) {
     it(`${id}: clears the head and the hair it covers, every shell faced out, the same twice`, () => {
       const B = buildHeadwear(H.cloud, H, HEADWEAR[id]), law = headwearGaps({ ...H, made: B.made });
       expect(law.points).toBeGreaterThan(20);
@@ -121,7 +121,7 @@ describe('headwear on the realistic head', () => {
     expect(JSON.stringify(buildHeadwear(cloud, { ...H, face }, W).M.vertices)).toBe(JSON.stringify(B.M.vertices));
   });
   it('the cards lower to the headwear word on the realistic body from the hero laws 23, and refuse it before', () => {
-    for (const id of ['circlet', 'bandana', 'travelerHat', 'wizardHat', 'greatHelm']) {
+    for (const id of ['circlet', 'bandana', 'tacticalHelmet', 'travelerHat', 'wizardHat', 'greatHelm']) {
       const worn = withHeadgear({ form: 'realistic', palette: { Helmet: '#112233' } }, 'realistic', id);
       expect(worn.headwear).toBe(id);
       expect(worn.hair).toBeUndefined();

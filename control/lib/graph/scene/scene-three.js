@@ -90,6 +90,8 @@ import { metalChannelScript, metalChannelInputs } from './channels/metal.js';
 import { crystalPrintsFor, crystalLivePrints, crystalGlowPools, crystalSun } from './crystal-prints.js';
 import { crystalLightChannelScript } from './channels/crystal-light.js';
 import { doorsChannelScript } from './channels/doors.js';
+import { memoryScript } from './channels/material-memory.js';
+import { sceneryWakeScript } from './channels/scenery-wake.js';
 import { stageSwayScript } from './channels/stage-sway.js';
 import { ambientScript } from './channels/ambient.js';
 import { stageFlickerScript } from './channels/stage-flicker.js';
@@ -138,7 +140,7 @@ const hexRgb255 = (h) => (typeof h === 'string' && /^#[0-9a-f]{6}$/i.test(h) ? [
 // a cue (or a scene's beat) that walks finding its way (a walk's `find`): the page's route-finder opted in
 // (worlds/controllable/route-find.js); a world with none emits not a byte of it
 // (a body carried, a cue's glide: worlds/controllable/glide.js)
-const glides = (ev) => { const seen = (x) => (Array.isArray(x) ? x.some(seen) : !!x && typeof x === 'object' && (x.op === 'glide' || Object.values(x).some(seen))); return seen(ev.reactions) || seen(ev.sequences); };
+const glides = (ev) => { const seen = (x) => (Array.isArray(x) ? x.some(seen) : !!x && typeof x === 'object' && (x.op === 'glide' || x.op === 'pin' || Object.values(x).some(seen))); return seen(ev.reactions) || seen(ev.sequences); };
 const walksFinding = (ev) => { const seen = (x) => (Array.isArray(x) ? x.some(seen) : !!x && typeof x === 'object' && ((x.op === 'walk' && x.find === true) || Object.values(x).some(seen))); return seen(ev.reactions) || seen(ev.sequences); };
 
 // horizontal fov (deg) + aspect → vertical fov (deg) for THREE.PerspectiveCamera
@@ -602,7 +604,7 @@ export function emitThreeWorld({ cityMap = null, bagUi = null, phoneUi = null, j
   // them for what reads faces on the server (the handoff, the seabed, measures). No form land, as it was
   if (formDrops) for (const name of formDrops) groupMap.delete(name);
   const groups = [...groupMap].map(([name, fs]) => {
-    const gm = faceListToMesh(fs, { decollide: false }); // already de-collided globally above
+    const gm = faceListToMesh(fs, { decollide: false, withSpecNormals: true }); // already de-collided globally above
     const nf = fs.find((f) => Array.isArray(f.normal));
     const hideable = name.startsWith('shell:') && !name.endsWith('floor') && !!nf;
     // a group whose faces ask for it renders as a see-through edge cage (x-ray walls)
@@ -636,7 +638,7 @@ export function emitThreeWorld({ cityMap = null, bagUi = null, phoneUi = null, j
     const crystal = cryFace ? { gems: gm.cryGems, a: b64(gm.crys), cmu: Number.isFinite(cryFace.crystal.cmu) ? cryFace.crystal.cmu : 1 } : null;
     // per-vertex metal data (metal-surfaces S2) — the key is only present when the group carries a metal face
     const metal = gm.mets ? { surfaces: gm.metSurfaces, a: b64(gm.mets), ...(gm.metP ? { p: b64(gm.metP) } : {}) } : null;
-    return { name, ...(pack ? packGroupArrays(gm) : { pos: b64(gm.positions), col: b64(gm.colors) }), center: gm.center, normal: nf ? nf.normal : null, hideable, wireframe, tex, alpha, ...(gm.specs ? { spec: b64(gm.specs) } : {}), ...(singleSide ? { singleSide: true } : {}), ...(ink ? { ink } : {}), ...(crystal ? { crystal } : {}), ...(layerOf.has(name) ? { layer: layerOf.get(name) } : {}), ...(metal ? { metal } : {}), ...(creasesCfg && creaseOf(fs) ? { crease: creaseOf(fs) } : {}), ...(liveShadows && gm.suns ? { sun: b64(gm.suns) } : {}), ...(litPack && gm.lits ? { lt: b64(gm.lits) } : {}) };
+    return { name, ...(pack ? packGroupArrays(gm) : { pos: b64(gm.positions), col: b64(gm.colors) }), center: gm.center, normal: nf ? nf.normal : null, hideable, wireframe, tex, alpha, ...(gm.specs ? { spec: b64(gm.specs) } : {}), ...(gm.specNormals ? { specNrm: b64(gm.specNormals) } : {}), ...(singleSide ? { singleSide: true } : {}), ...(ink ? { ink } : {}), ...(crystal ? { crystal } : {}), ...(layerOf.has(name) ? { layer: layerOf.get(name) } : {}), ...(metal ? { metal } : {}), ...(creasesCfg && creaseOf(fs) ? { crease: creaseOf(fs) } : {}), ...(liveShadows && gm.suns ? { sun: b64(gm.suns) } : {}), ...(litPack && gm.lits ? { lt: b64(gm.lits) } : {}) };
   });
   const hasRepeatTextures = packedRepeats.some((r) => r.tex);
   const hasAxisScale = packedRepeats.some((r) => r.t.some((t) => t.length > 5));   // absent: the uniform line, byte-identical
@@ -691,7 +693,7 @@ export function emitThreeWorld({ cityMap = null, bagUi = null, phoneUi = null, j
   const anyRigSpec = Object.values(figures || {}).some((f) => f && f.rig
     && Array.isArray(f.parts) && f.parts.some((p) => p && p.spec));
   const specBlock = (anyRigSpec || groups.some((g) => g.spec || (g.tex || []).some((t) => t.spec)))
-    ? specularChannelScript(PL.toLight, finish && finish.reflect && !PL.indoor ? skyEnv(PL.sky) : null)
+    ? specularChannelScript(PL.toLight, finish && finish.reflect && !PL.indoor ? skyEnv(PL.sky) : null, groups.some((g) => g.specNrm))
     : '';
 
   // Shadow decals: the CSS-3D cast/contact shadows, realized as flat dark ground quads.
@@ -774,7 +776,7 @@ export function emitThreeWorld({ cityMap = null, bagUi = null, phoneUi = null, j
   const HH = ${safeJson(hazeHeight)}, prevBR = scene.onBeforeRender;
   let __hzBase = scene.fog.density, __hzLast = -1;
   scene.onBeforeRender = function (r, s, cam, rt) {
-    if (prevBR) prevBR.call(this, r, s, cam, rt);
+    if (prevBR) prevBR.call(this, r, s, cam, rt);${wetRoad?.quads?.length ? '\n    // The wet-road mirror samples the main eye atmosphere; its virtual eye must not rewrite it.\n    if (cam !== camera) return;' : ''}
     if (!scene.fog || !scene.fog.isFogExp2) return;
     if (scene.fog.density !== __hzLast) __hzBase = scene.fog.density;
     scene.fog.density = __hzBase * HH / (HH + Math.max(0, cam.position.z));
@@ -844,7 +846,7 @@ export function emitThreeWorld({ cityMap = null, bagUi = null, phoneUi = null, j
   // a level's field fauna (channels/fauna.js: swarms, birds, ducks, a room's roaches and mice, a biocube's); absent ⇒ no bytes
   const faunaBlock = fauna && ['gnats', 'fireflies', 'butterflies', 'birds', 'ducks', 'roaches', 'mice'].some((k) => fauna[k]) ? faunaScript(fauna, (liveShadows && liveShadows.actors) ? { cast: true } : {}) : '';
   // a wet road (roads/race-mood.js): the sky and the lamps thrown back off the road's film; absent ⇒ not emitted
-  const wetRoadBlock = wetRoad && Array.isArray(wetRoad.quads) && wetRoad.quads.length ? wetRoadScript(wetRoad) : '';
+  const wetRoadBlock = wetRoad && Array.isArray(wetRoad.quads) && wetRoad.quads.length ? wetRoadScript(wetRoad, metersPerUnit) : '';
   // the air of a gen-7 page (channels/atmosphere.js): a fog by its visibility, lying low outside, the far softened; before the
   // weather's and the form's blocks, which thicken and recolour the fog it makes; absent ⇒ no bytes
   const airOn = !!(air && Number.isFinite(air.sigma) && air.sigma > 0), airBlock = airOn ? atmosphereScript(air) : '';
@@ -988,7 +990,7 @@ export function emitThreeWorld({ cityMap = null, bagUi = null, phoneUi = null, j
   // the level's in-play HUD on mana-ui (channels/mana-hud.js): a level that carries one; absent, not a byte
   // (a building's stairs, their footprints and floors, storeys.js anchors: the follow camera's stair rule)
   const stairZones = Array.isArray(anchors) ? (((Z) => (Z.length ? Z : null))(anchors.filter((a) => a && a.kind === 'stair' && Array.isArray(a.rect) && Array.isArray(a.at) && Array.isArray(a.to)).map((a) => ({ rect: a.rect, z0: Math.min(a.at[2], a.to[2]), z1: Math.max(a.at[2], a.to[2]) })))) : null;
-  const manaHudBlock = manaHud && !capture ? manaHudScript(manaHud, { game: !!game, rows: guideMana && Array.isArray(events?.hud) ? events.hud.filter((r) => !(r && typeof r === 'object' && typeof r.text === 'string' && r.var === undefined && r.on === undefined && r.press === undefined && r.as === undefined)) : events?.hud ?? null, register: events?.register ?? null, touch: !!screen && !courseTouch && !runner, ...(radarMap ? { radarMap } : {}), ...(Array.isArray(entities) && entities.some((e) => e && e.rule && e.rule.boss) ? { boss: true } : {}), ...(manaShared ? { shared: manaShared } : {}), talk: hasEvents && Array.isArray(events.scenes) && events.scenes.length > 0 && (talkFaces ? { faces: true, speakers: events.speakers || {}, ...(entities.some((e) => e && e.body && e.body.orb) ? { lights: true } : {}) } : true) }) : '';
+  const manaHudBlock = manaHud && !capture ? manaHudScript(manaHud, { game: !!game, mission: game, rows: guideMana && Array.isArray(events?.hud) ? events.hud.filter((r) => !(r && typeof r === 'object' && typeof r.text === 'string' && r.var === undefined && r.on === undefined && r.press === undefined && r.as === undefined)) : events?.hud ?? null, register: events?.register ?? null, touch: !!screen && !courseTouch && !runner, ...(radarMap ? { radarMap } : {}), ...(Array.isArray(entities) && entities.some((e) => e && e.rule && e.rule.boss) ? { boss: true } : {}), ...(manaShared ? { shared: manaShared } : {}), talk: hasEvents && Array.isArray(events.scenes) && events.scenes.length > 0 && (talkFaces ? { faces: true, speakers: events.speakers || {}, ...(entities.some((e) => e && e.body && e.body.orb) ? { lights: true } : {}) } : true) }) : '';
   const versusBlock = versus && !capture ? versusChannelScript(versus) : '';
   // a brawl on the world (lib/graph/brawl: the practice yard): it owns the camera; never on a capture run
   const brawlBlock = brawl && !capture ? brawlChannelScript(brawl) : '';
@@ -1146,6 +1148,7 @@ export function emitThreeWorld({ cityMap = null, bagUi = null, phoneUi = null, j
   // walkers that wait at signalled crossings (the planned city's) read the cars' signals; any other walks as before
   // (a played district's people react to the street, walkers.js `react`: where its pilot gets into cars, a played city)
   const walkersReact = !capture && walkerList.some((w) => w.blend) && (Array.isArray(entities) ? entities : []).some((e) => e && e.mount && e.mount.cab);
+  const walkerFollow = !capture && walkerList.some(w => w.follow);
   const walkersBlock = walkerList.length ? walkersChannelScript(walkerList, walkerBank, { cast: castsActors, capture: !!capture, ...(walkerList.some((w) => Array.isArray(w.holds)) ? { signals: Array.isArray(signals) ? signals : [] } : {}), ...(walkersReact ? { react: true } : {}) }) : '';
   // rig preview channel (rig-preview plan): a packed figure carrying `preview` plays its clips in place
   // on this page (the eyes gate for a rigged layered solid). The bank carries the figure once, without
@@ -1202,7 +1205,7 @@ export function emitThreeWorld({ cityMap = null, bagUi = null, phoneUi = null, j
   // whose finish asks to reflect; any other page draws them as it did)
   const coatEnv = hasPool && (flow || entityList.some((e) => e.mount && e.mount.cab)) && finish && finish.reflect && !PL.indoor ? skyEnv(PL.sky) : null;
   const carPaintBlock = coatEnv ? carPaintScript(coatEnv, PL.toLight) : '', coat = !!carPaintBlock;
-  const cabPoolBlock = hasPool && entityList.some((e) => e.mount && e.mount.cab && (e.mount.pool || e.mount.spare)) ? cabPoolScript({ ...(coat ? { coat } : {}), mayhem: hasEvents && events.reactions.some((r) => r && typeof r.on === 'string' && r.on.startsWith('mayhem:')), patrol: entityList.some((e) => e.carBody), ...(entityList.some((e) => e.mount && e.mount.pool && e.mount.pool.gate) ? { gate: true } : {}), ...(flow && Number.isFinite(flow.witness) ? { witness: flow.witness } : {}) }) : '';
+  const cabPoolBlock = hasPool && entityList.some((e) => e.mount && e.mount.cab && (e.mount.pool || e.mount.spare)) ? cabPoolScript({ kinds: flow?.kinds, ...(coat ? { coat } : {}), mayhem: hasEvents && events.reactions.some((r) => r && typeof r.on === 'string' && r.on.startsWith('mayhem:')), patrol: entityList.some((e) => e.carBody), ...(entityList.some((e) => e.mount && e.mount.pool && e.mount.pool.gate) ? { gate: true } : {}), ...(flow && Number.isFinite(flow.witness) ? { witness: flow.witness } : {}) }) : '';
   // what happens at a played city's jobs' stops (channels/job-stops.js): bins tipped into the truck, a passenger in and
   // out, a parcel handed over; none ⇒ ''
   const jobStopsBlock = jobStops && !capture ? jobStopsScript(jobStops) : '';
@@ -1277,7 +1280,20 @@ scene.add(__eQuad${i});${fxDepth ? ` __fxQuads.push(__eQuad${i});` : ''}
   // (its frame is its size), a headset's (its own) or the pixel look's (its own density). Every other page keeps its bytes
   const pixelBudget = !!(hasControllable && !capture && !xrCfg && !pixel);
   const compileAhead = !!(hasControllable && !capture && !xrCfg);   // (a game's shaders built before its first frame: __mojLoop)
-  const controllableBlock = hasControllable ? controllableChannelScript(entityList, camera, packedFigures, { exposeBodies: !!capture || pixelLens || talkFaces || !!fxNorm || !!(fire && Array.isArray(fire.sources) && fire.sources.some((x) => x.follow && Number.isFinite(x.char))) || (hasEvents && events.cast === true && (statusElements(events).length > 0 || transitKinds(events).length > 0 || bodiesWanted(events))) || (hasEvents && (events.wreck === true || events.layer0 === true || Array.isArray(events.arrive))), pilot, spectate, ai, colliders, breakables, breakPieces, ...(loose ? { loose } : {}), ...(heave ? { heave } : {}), ...(drivers ? { drivers } : {}), ...(shipSea ? { shipSea } : {}), ...(rupa ? { rupa } : {}), hangar, match, shadows, smoke, wreckExplodes, tutorial, aiDifficulty, lock, commander, key: shadowKey, toonInk: toonInkCfg, driveSurface, ...(screen ? { touch: true, ...(courseTouch ? { courseTouch } : {}), ...(manaHudBlock ? { touchView: 'mana' } : {}) } : {}), ...(runner ? { runner } : {}), ...(roll ? { roll, rollWaits: !!game } : {}), ...(seats ? { seats, ...(hasEvents && Array.isArray(events.sources) && events.sources.some((x) => x && x.seatUse) ? { seatUses: true } : {}) } : {}), gearGranted: !!(game && game.powers && Object.values(game.powers.grants || {}).some((g) => g && g.gear)), ...(game && game.powers && Object.values(game.powers.grants || {}).some((g) => g && g.vayo) ? { vayoGranted: true } : {}), ...(formSun ? { formSun, ...(form && form.land ? { formLand: true } : {}) } : {}), ...(form && form.land && form.land.lean ? { landHold: true } : {}), ...(tempo ? { tempo } : {}), ...(keying ? { keying } : {}), ...(styleMeter ? { styleMeter } : {}), ...(xrCfg ? { xr: true } : {}), ...(hasEvents && events.rpg && typeof events.rpg === 'object' ? { acts: true } : {}), ...(hasEvents && events.rpg && typeof events.rpg === 'object' && events.rpg.rules?.stage === 'backdrop' ? { backdrop: true } : {}), ...(hasEvents && triggersIn(events) ? { trigger: true } : {}), ...(hasEvents && walksFinding(events) ? { routeFind: true } : {}), ...(hasEvents && glides(events) ? { glide: true } : {}), ...(!capture && Object.values(packedFigures || {}).some((f) => f && f.wake) ? { wake: { air: !(form && form.land && form.land.sky && form.land.sky.void) } } : {}), ...(hasEvents && events.fxStyle && typeof events.fxStyle === 'object' && events.fxStyle.flow ? { flow: true } : {}), ...(fire && fire.gusts && Array.isArray(fire.sources) && fire.sources.length ? { gusts: true } : {}), ...(knock ? { knock } : carriesKnock(entityList, events, game) ? { knock: { attacks: true } } : {}), ...(stillBodies ? { stills: true } : {}), ...(form && form.room && form.room.place ? { place: form.room.place } : {}), ...(Array.isArray(veils) && veils.length ? { veils } : {}), ...(Array.isArray(barriers) && barriers.length ? { barriers } : {}), ...(heldGates && typeof heldGates === 'object' ? { heldGates } : {}), ...(trees && typeof trees === 'object' ? { trees } : {}), ...(explored && typeof explored === 'object' ? { explored } : {}), ...(stairZones ? { stairs: stairZones } : {}), ...(form && form.room && form.room.figures ? { roomLit: true } : {})  }) : '';
+  const windSource=liveGrass?.wind || terrain?.wind || sway?.wind;
+  const wakeKinds={plant:!!(grassBlock||terrain?.wind),cloth:!!swayBlock,water:!!(liquidMesh||shallowsBlock||seawayBlock||surfaces?.some(s=>s?.aqua))};
+  const animalFigures=Object.keys(figures||{}).filter(k=>{
+    const f=figures[k];return f && (f.kind==='animal'||f.fauna||f.species);
+  });
+  const useWake=(hasControllable||hasEvents||capture||walkerList.length) && Object.values(wakeKinds).some(Boolean);
+  const useMemory=(hasEvents && (events.cast===true || events.fxStyle)) || ((hasControllable||walkerList.length) && (snowPrintsBlock || softGroundBlock || grassBlock || rupa?.pools?.length));
+  const wakeBlock=useWake ? sceneryWakeScript({...wakeKinds,animals:animalFigures,wind:Number.isFinite(windSource?.speed) && Number.isFinite(windSource.dir) ?
+    [windSource.speed*Math.cos(windSource.dir),windSource.speed*Math.sin(windSource.dir)] : [0,0]}) : '';
+  const elementalContacts = hasEvents && events.cast === true && (
+    (events.reactions || []).some(r => r?.op === 'beam' || (r?.op === 'puff' && ['ignite','freeze','thunder','sparks'].includes(r.is))) ||
+    events.rpg?.juice?.fx?.puffs?.some(k => ['ignite','freeze','thunder','sparks'].includes(k)) ||
+    Object.keys(events.rpg?.juice?.fx?.beams || {}).length > 0);
+  const controllableBlock = hasControllable ? controllableChannelScript(entityList, camera, packedFigures, { elementalContacts, exposeBodies: !!capture || pixelLens || talkFaces || !!fxNorm || !!(fire && Array.isArray(fire.sources) && fire.sources.some((x) => x.follow && Number.isFinite(x.char))) || (hasEvents && events.cast === true && (statusElements(events).length > 0 || transitKinds(events).length > 0 || bodiesWanted(events))) || (hasEvents && (events.wreck === true || events.layer0 === true || Array.isArray(events.arrive))), pilot, spectate, ai, colliders, breakables, breakPieces, ...(loose ? { loose } : {}), ...(heave ? { heave } : {}), ...(drivers ? { drivers } : {}), ...(shipSea ? { shipSea } : {}), ...(rupa ? { rupa } : {}), hangar, match, shadows, smoke, wreckExplodes, tutorial, aiDifficulty, lock, commander, key: shadowKey, toonInk: toonInkCfg, driveSurface, ...(screen ? { touch: true, ...(courseTouch ? { courseTouch } : {}), ...(manaHudBlock ? { touchView: 'mana' } : {}) } : {}), ...(runner ? { runner } : {}), ...(roll ? { roll, rollWaits: !!game } : {}), ...(seats ? { seats, ...(hasEvents && Array.isArray(events.sources) && events.sources.some((x) => x && x.seatUse) ? { seatUses: true } : {}) } : {}), gearGranted: !!(game && game.powers && Object.values(game.powers.grants || {}).some((g) => g && g.gear)), ...(game && game.powers && Object.values(game.powers.grants || {}).some((g) => g && g.vayo) ? { vayoGranted: true } : {}), ...(formSun ? { formSun, ...(form && form.land ? { formLand: true } : {}) } : {}), ...(form && form.land && form.land.lean ? { landHold: true } : {}), ...(tempo ? { tempo } : {}), ...(keying ? { keying } : {}), ...(styleMeter ? { styleMeter } : {}), ...(xrCfg ? { xr: true } : {}), ...(hasEvents && events.rpg && typeof events.rpg === 'object' ? { acts: true } : {}), ...(hasEvents && events.rpg && typeof events.rpg === 'object' && events.rpg.rules?.stage === 'backdrop' ? { backdrop: true } : {}), ...(hasEvents && triggersIn(events) ? { trigger: true } : {}), ...(hasEvents && walksFinding(events) ? { routeFind: true } : {}), ...(hasEvents && glides(events) ? { glide: true } : {}), ...(!capture && Object.values(packedFigures || {}).some((f) => f && f.wake) ? { wake: { air: !(form && form.land && form.land.sky && form.land.sky.void) } } : {}), ...(hasEvents && events.fxStyle && typeof events.fxStyle === 'object' && events.fxStyle.flow ? { flow: true } : {}), ...(fire && fire.gusts && Array.isArray(fire.sources) && fire.sources.length ? { gusts: true } : {}), ...(knock ? { knock } : carriesKnock(entityList, events, game) ? { knock: { attacks: true } } : {}), ...(stillBodies ? { stills: true } : {}), ...(form && form.room && form.room.place ? { place: form.room.place } : {}), ...(Array.isArray(veils) && veils.length ? { veils } : {}), ...(Array.isArray(barriers) && barriers.length ? { barriers } : {}), ...(heldGates && typeof heldGates === 'object' ? { heldGates } : {}), ...(trees && typeof trees === 'object' ? { trees } : {}), ...(explored && typeof explored === 'object' ? { explored } : {}), ...(stairZones ? { stairs: stairZones } : {}), ...(form && form.room && form.room.figures ? { roomLit: true } : {})  }) : '';
   // the headset: on a page with a controllable channel it drives the pilot (channels/xr.js `ctrl`), else it walks
   // (and on a pilot whose figure carries its hands, hero-xr-hands.js, the hands on the controllers)
   // (a page with a mana-ui surface, a party's battles: its screens on a panel in the headset, the controllers its own)
@@ -1464,7 +1480,7 @@ function __budget(t) {
 }` : 'renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));'}
 
 const scene = new THREE.Scene();
-${backdropUrl ? `scene.background = null; renderer.setClearColor(0x000000, 0);   // backdrop: the page's image shows through` : `scene.background = new THREE.Color(BG);`}${airEarly}${seaEarly}${frameEarly}
+${wakeBlock}${useMemory ? memoryScript(animalFigures) : ''}${wakeBlock || useMemory ? '\n' : ''}${backdropUrl ? `scene.background = null; renderer.setClearColor(0x000000, 0);   // backdrop: the page's image shows through` : `scene.background = new THREE.Color(BG);`}${airEarly}${seaEarly}${frameEarly}
 
 // One mesh per render group. Hideable groups (walls/ceiling) get a transparent material so
 // they can fade; static groups (furniture, floor, whole cities) stay opaque.
@@ -1653,8 +1669,8 @@ controls.addEventListener('start', () => { controls.autoRotate = false; });
 ` : ''}
 
 ${screen ? `let __camAt = 0;
-` : ''}function applyCam(i){
-  const c = CAMS[i];${screen ? ' __camAt = i;' : ''}
+` : ''}function applyCam(i${walkerFollow ? ', pin = false' : ''}){
+${walkerFollow ? '  if (pin) __releaseWalkerFollow();\n' : ''}  const c = CAMS[i];${screen ? ' __camAt = i;' : ''}
   camera.position.set(c.pos[0], c.pos[1], c.pos[2]);
   controls.target.set(c.target[0], c.target[1], c.target[2]);
   camera.fov = ${screen ? 'screenFov(c.vfov)' : 'c.vfov'}; camera.updateProjectionMatrix();
@@ -1697,7 +1713,7 @@ ${spin ? `  // showcase FIT (?spin=1): the preset shots frame tight (and target 
 ` : ''}  controls.update();
   [...hud.children].forEach((b, k) => b.classList.toggle('on', k === i));
 }
-CAMS.forEach((c, i) => { const b = document.createElement('button'); b.textContent = c.name; b.onclick = () => applyCam(i); hud.appendChild(b); });
+CAMS.forEach((c, i) => { const b = document.createElement('button'); b.textContent = c.name; b.onclick = () => applyCam(i${walkerFollow ? ', true' : ''}); hud.appendChild(b); });
 
 // Wireframe (construction) mode: hide the lit fills, show feature-edge lines built per group with
 // EdgesGeometry — coplanar quad diagonals are dropped (a clean ring/profile cage, not triangle
@@ -1869,7 +1885,7 @@ ${channelRuntimeSection(chBlocks)}${manaHudBlock}${walkersBlock}${rigPreviewBloc
 // channel stepped to t) instead of running the rAF loop — a deterministic still/thumbnail that doesn't
 // depend on how long the page has been open (and doesn't fight headless virtual-time budgets). Orbit
 // still works: the camera re-renders on control change. No ?t → the normal live loop, unchanged.
-${fxNorm ? 'let stepFx = () => {};\n' : ''}${spriteSfxList.length ? 'let stepSpriteSfx = () => {};\n' : ''}${marksList.length ? 'let stepMarks = () => {};\n' : ''}${shootBlock ? 'let stepShoot = () => {}, __shClock = (t) => t;\n' : ''}${shootSetBlock ? 'let stepShootSet = () => {}, __shSetShot = 0, __shSetT = null;\n' : ''}${versusBlock ? 'let stepFight = () => {};\n' : ''}${brawlBlock ? 'let stepBrawlPage = () => {};\n' : ''}${boardBlock ? 'let stepBoard = () => {};\n' : ''}${meetBlock ? 'let stepContest = () => {};\n' : ''}${courtBlock ? 'let stepCourt = () => {};\n' : ''}${turnsBlock ? 'let stepTurnSport = () => {};\n' : ''}${pitchBlock ? 'let stepPitch = () => {};\n' : ''}${holoBlock ? 'let stepHolo = () => {};\n' : ''}${match3Block ? 'let stepMatch3 = () => {};\n' : ''}${inningsBlock ? 'let stepInnings = () => {};\n' : ''}${broadcastsBlock ? 'let stepBroadcasts = () => {};\n' : ''}function __mojStep(t) { ${mojStepCalls()}${weatherBlock ? ' stepWeather(t);' : ''}${walkersBlock ? ' stepWalkers(t);' : ''}${rigPreviewBlock ? ' stepRigPreview(t);' : ''}${carsBlock ? ' stepCars(t);' : ''}${flowBlock ? ' stepFlow(t);' : ''}${beaconsBlock ? ' stepBeacons(t);' : ''}${crystalLightBlock ? ' stepCrystalLight(t);' : ''}${doorsBlock ? ' stepDoors(t);' : ''}${shallowsBlock ? ' stepShallows(t);' : ''}${seawayBlock ? ' stepSeaway(t);' : ''}${jetBlock ? ' stepJets(t);' : ''}${wetSandBlock ? ' stepWetSand(t);' : ''}${softGroundBlock ? ' stepSoftGround(t);' : ''}${snowPrintsBlock ? ' stepSnowPrints(t);' : ''}${fireBlock ? ' stepFire(t);' : ''}${scienceBlock ? ' stepScience(t);' : ''}${fxNorm ? ' stepFx(t);' : ''}${spriteSfxList.length ? ' stepSpriteSfx(t);' : ''}${marksList.length ? ' stepMarks(t);' : ''}${shootBlock ? ' stepShoot(t);' : ''}${shootSetBlock ? ' stepShootSet(t);' : ''}${versusBlock ? ' stepFight(t);' : ''}${brawlBlock ? ' stepBrawlPage(t);' : ''}${boardBlock ? ' stepBoard(t);' : ''}${meetBlock ? ' stepContest(t);' : ''}${courtBlock ? ' stepCourt(t);' : ''}${turnsBlock ? ' stepTurnSport(t);' : ''}${pitchBlock ? ' stepPitch(t);' : ''}${holoBlock ? ' stepHolo(t);' : ''}${match3Block ? ' stepMatch3(t);' : ''}${inningsBlock ? ' stepInnings(t);' : ''}${broadcastsBlock ? ' stepBroadcasts(t);' : ''} }
+${fxNorm ? 'let stepFx = () => {};\n' : ''}${spriteSfxList.length ? 'let stepSpriteSfx = () => {};\n' : ''}${marksList.length ? 'let stepMarks = () => {};\n' : ''}${shootBlock ? 'let stepShoot = () => {}, __shClock = (t) => t;\n' : ''}${shootSetBlock ? 'let stepShootSet = () => {}, __shSetShot = 0, __shSetT = null;\n' : ''}${versusBlock ? 'let stepFight = () => {};\n' : ''}${brawlBlock ? 'let stepBrawlPage = () => {};\n' : ''}${boardBlock ? 'let stepBoard = () => {};\n' : ''}${meetBlock ? 'let stepContest = () => {};\n' : ''}${courtBlock ? 'let stepCourt = () => {};\n' : ''}${turnsBlock ? 'let stepTurnSport = () => {};\n' : ''}${pitchBlock ? 'let stepPitch = () => {};\n' : ''}${holoBlock ? 'let stepHolo = () => {};\n' : ''}${match3Block ? 'let stepMatch3 = () => {};\n' : ''}${inningsBlock ? 'let stepInnings = () => {};\n' : ''}${broadcastsBlock ? 'let stepBroadcasts = () => {};\n' : ''}function __mojStep(t) { ${mojStepCalls()}${weatherBlock ? ' stepWeather(t);' : ''}${walkersBlock ? ' stepWalkers(t);' : ''}${useMemory ? ' {const w=window.__mojCtrl?.world;window.__mojMemory.tick(w?.time ?? t/1000,w);}' : ''}${useWake ? ' {const w=window.__mojCtrl?.world;window.__mojWake.tick(w?.time ?? t/1000,w);}' : ''}${rigPreviewBlock ? ' stepRigPreview(t);' : ''}${carsBlock ? ' stepCars(t);' : ''}${flowBlock ? ' stepFlow(t);' : ''}${beaconsBlock ? ' stepBeacons(t);' : ''}${crystalLightBlock ? ' stepCrystalLight(t);' : ''}${doorsBlock ? ' stepDoors(t);' : ''}${shallowsBlock ? ' stepShallows(t);' : ''}${seawayBlock ? ' stepSeaway(t);' : ''}${jetBlock ? ' stepJets(t);' : ''}${wetSandBlock ? ' stepWetSand(t);' : ''}${softGroundBlock ? ' stepSoftGround(t);' : ''}${snowPrintsBlock ? ' stepSnowPrints(t);' : ''}${fireBlock ? ' stepFire(t);' : ''}${scienceBlock ? ' stepScience(t);' : ''}${fxNorm ? ' stepFx(t);' : ''}${spriteSfxList.length ? ' stepSpriteSfx(t);' : ''}${marksList.length ? ' stepMarks(t);' : ''}${shootBlock ? ' stepShoot(t);' : ''}${shootSetBlock ? ' stepShootSet(t);' : ''}${versusBlock ? ' stepFight(t);' : ''}${brawlBlock ? ' stepBrawlPage(t);' : ''}${boardBlock ? ' stepBoard(t);' : ''}${meetBlock ? ' stepContest(t);' : ''}${courtBlock ? ' stepCourt(t);' : ''}${turnsBlock ? ' stepTurnSport(t);' : ''}${pitchBlock ? ' stepPitch(t);' : ''}${holoBlock ? ' stepHolo(t);' : ''}${match3Block ? ' stepMatch3(t);' : ''}${inningsBlock ? ' stepInnings(t);' : ''}${broadcastsBlock ? ' stepBroadcasts(t);' : ''} }
 ${channelSetupSection('post-step', setupBlocks)}${fog ? `
 // ---- effects layer: volumetric fog composited over the rasterized world ----
 const __fogU = { uCamPos:{value:new THREE.Vector3()}, uCamBasis:{value:new THREE.Matrix3()}, uRes:{value:new THREE.Vector2()}, uTime:{value:0}, uFov:{value:1}, ${fogExtras} };

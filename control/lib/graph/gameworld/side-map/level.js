@@ -117,7 +117,7 @@ export function sideMapLevelOrder(G, stage, { ref, heroRef, costar = null, heroG
   // (`foeFrom`: the level's `from`, its bestiary's ids read by levels.js)
   const X = extra ? extra(sideMapEnds(L, foeFrom, { spawn: P.spawn, boss: stage.manifest.sidemap?.boss ?? null })) : null;
   // (a hit off a foe KNOCKS the hero back, a run and gun's: SIDE_KNOCK over the cast's touch)
-  const XP = X?.pilot ? { ...X.pilot, rule: { ...(X.pilot.rule ?? {}), stomp: { ...(X.pilot.rule?.stomp ?? {}), ...SIDE_KNOCK } } } : null;
+  const XP = X?.pilot ? { ...X.pilot, rule: { ...(X.pilot.rule ?? {}), ...(X.pilot.rule?.stomp?.mercy > 0 ? { mercy: X.pilot.rule.stomp.mercy } : {}), stomp: { ...(X.pilot.rule?.stomp ?? {}), ...SIDE_KNOCK } } } : null;
   const hero1 = XP ? { ...hero0, ...XP, rule: { ...hero0.rule, ...(XP.rule ?? {}), ...(written ?? {}) }, body: { ...hero0.body, ...(XP.body ?? {}) } } : hero0;
   // THE CO-STAR (characters.costar, `costar`: { ref, name, variant? }): a second hero stood where the hero stands, playing
   // the feel's `variant` (its own rule and its own takes), both in the player's seat (`seat: 'player'`, each its rule kept
@@ -174,7 +174,7 @@ export function sideMapLevelOrder(G, stage, { ref, heroRef, costar = null, heroG
     ...manifest0, title: name,
     // (the world's pixel look, as every other level carries it: levels.js; scene/pixel-lens.js)
     ...(G.style?.pixel ? { pixel: G.style.pixel } : {}),
-    figures, entities: [hero, ...(costarE ? [costarE] : []), ...fullEs, ...P.ladders, ...(X?.entities ?? []).map((e) => (e.team === 'foes' ? sideTouch(sideFoe(e, stature)) : e))], camera: lamped, events, colliders: P.colliders,
+    figures, entities: [hero, ...(costarE ? [costarE] : []), ...fullEs, ...P.ladders, ...(X?.entities ?? []).map((e) => (e.team === 'foes' ? sideTouch(sideFoe(e, stature, L)) : e))], camera: lamped, events, colliders: P.colliders,
     ...(mechanics?.play || X?.play ? { play: mergePlay(mechanics?.play ?? null, X?.play ?? null) } : {}),
     // (a cel body's line round each of its parts, the bodies' alone, CEL_INK px wide on the side map's screen: 720 rows)
     ...(light === 'cel' && !manifest0.toon ? { toon: { ink: { only: 'bodies', color: CEL_INK.color, widthAbs: r3((CEL_INK.px * L.screen.height) / 720), lines: false } } } : {}),

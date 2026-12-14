@@ -79,7 +79,23 @@ export function vayoEnvelope(at, o = {}) {
   const cdf = (pick) => { let s = 0; const c = dirs.map((x) => (s += pick(x) ? x.open * x.open : 0)); return s > 0 ? c.map((v) => v / s) : dirs.map((_, i) => (i + 1) / dirs.length); };
   const pool = (Array.isArray(o.pools) ? o.pools : []).find((p) => p && p.min && p.max && at[0] >= p.min[0] && at[0] <= p.max[0] && at[1] >= p.min[1] && at[1] <= p.max[1] && at[2] >= p.min[2] && at[2] <= p.max[2]);
   const w = Array.isArray(o.wind) ? o.wind : [0, 0];
-  return { at: [at[0], at[1], at[2]], o: o0, size, reach, floor, dirs, planes, all: cdf(() => true), up: cdf((x) => x.d[2] > -0.2), flat: cdf((x) => Math.abs(x.d[2]) < 0.45),
+  // Exact sight lines for nearby scenery. Keep these out of the particle
+  // distribution so registering a prop cannot change an existing spray.
+  const paths = o.probes?.map(p => {
+    const v = p.map((x,i) => x-o0[i]), distance = Math.hypot(...v);
+    if (distance > reach) return null;
+    const dir = distance ? v.map(x => x/distance) : [0,0,1];
+    for (const box of near) {
+      const h = slab(box,dir);
+      if (h && h.t < distance-1e-5) return null;
+    }
+    if (ground) for (let i=1;i<8;i++) {
+      const z = gAt(o0[0]+v[0]*i/8,o0[1]+v[1]*i/8);
+      if (z !== null && z > o0[2]+v[2]*i/8) return null;
+    }
+    return {distance,dir};
+  });
+  return { ...(paths ? {paths} : {}), at: [at[0], at[1], at[2]], o: o0, size, reach, floor, dirs, planes, all: cdf(() => true), up: cdf((x) => x.d[2] > -0.2), flat: cdf((x) => Math.abs(x.d[2]) < 0.45),
     wind: [w[0] || 0, w[1] || 0], medium: pool ? 'water' : 'air', surface: pool ? pool.max[2] : null, density: o.density > 0 ? o.density : 1.2, g: o.g > 0 ? o.g : 9.81 };
 }
 

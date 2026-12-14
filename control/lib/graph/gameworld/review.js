@@ -71,7 +71,7 @@ export function reviewParts(world) {
   // words and its colours came from, the words that make it, its colours, and what they read like (advice, never a refusal)
   if (G.ui !== undefined) {
     const L = interfaceLook(G), T = readTheme(L.theme), WORDS_SAID = ['frame', 'corner', 'plate', 'focus', 'motion', 'slant', 'transition', 'backdrop', 'material', 'backing', 'crest', 'breakout', 'overlay', 'stage', 'sounds'];
-    parts.push({ id: 'interface:look', name: 'The interface\'s look', content: { from: L.from, preset: T.from, words: Object.fromEntries(WORDS_SAID.map((k) => [k, T[k]])), tokens: { ink: T.tokens.ink, panel: T.tokens.panel, line: T.tokens.line, accent: T.tokens.accent, accent2: T.tokens.accent2 }, languages: Object.keys((G.ui && G.ui.languages) || {}), advice: L.advice.map((a) => `${a.law}: ${a.advice}`) } });
+    parts.push({ id: 'interface:look', name: 'The interface\'s look', content: { from: L.from, preset: T.from, words: Object.fromEntries(WORDS_SAID.map((k) => [k, T[k]])), tokens: { ink: T.tokens.ink, panel: T.tokens.panel, line: T.tokens.line, accent: T.tokens.accent, accent2: T.tokens.accent2 }, ...(G.ui?.art ? { artwork: Object.keys(G.ui.art) } : {}), languages: Object.keys((G.ui && G.ui.languages) || {}), advice: L.advice.map((a) => `${a.law}: ${a.advice}`) } });
   }
   // the start screen's stage (front-stage.js): its card and the subjects standing on it, seen on the exported game
   const FP = frontPart(world);

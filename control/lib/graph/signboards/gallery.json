@@ -1,0 +1,19 @@
+{
+  "kind": "workbench",
+  "title": "Signboard studies",
+  "units": "m",
+  "signboards": [
+    {"id":"cafe","style":"shop","text":"NIGHT OWL","detail":"COFFEE AND RECORDS","width":4.6,"height":1.55,"at":[-2.6,0,5.8]},
+    {"id":"ridge","style":"poster","text":"ALPINE","detail":"TRAIL CLUB","symbol":"peak","width":4.6,"height":1.75,"at":[2.6,0,5.7]},
+    {"id":"train","style":"guide","text":"Central","detail":"LINE 4","arrow":"right","background":"#154988","mount":"hanging","rise":0.48,"width":4.6,"height":1.5,"at":[-2.6,0,3.3]},
+    {"id":"ferry","use":"train","text":"Harbour","detail":"PIER 8","arrow":"up-left","background":"#08604d","at":[2.6,0,3.3]},
+    {"id":"works","style":"warning","text":"KEEP CLEAR","detail":"LOADING BAY","mount":"pair","width":4.6,"height":1.4,"rise":0.96,"at":[-2.6,0,0]},
+    {"id":"track","mount":"post","width":4.6,"height":1.55,"rise":0.9,"at":[2.6,0,0],"background":"#22183e","layers":[
+      {"kind":"rect","fill":"#ff415d","box":[0,0,0.31,1]},
+      {"kind":"ellipse","fill":"#fff1bf","box":[0.032,0.135,0.246,0.73]},
+      {"kind":"text","text":"08","fill":"#271a47","box":[0.05,0.27,0.21,0.46]},
+      {"kind":"text","text":"MIDNIGHT","box":[0.35,0.44,0.60,0.43]},
+      {"kind":"text","text":"CITY CIRCUIT","fill":"#66ebdc","box":[0.38,0.15,0.54,0.19]}
+    ]}
+  ]
+}

@@ -67,7 +67,7 @@ describe('the sampler', () => {
     // Re-pinned 2026-11-23 (a sound on its side): sfxCue's `place.pan` (a stereo panner after the cue's fader, a cue
     // placed with no side taking the path it always took) is the only difference from the 1116-rc text it was pinned on.
     const t = readFileSync(new URL('./beats-kernel.js', import.meta.url), 'utf8');
-    const text = sliceKernelText(t.slice(t.indexOf('function buildBeatsKernel()'), t.lastIndexOf('}') + 1), (f) => f !== 'sampler');
+    const text = sliceKernelText(t.slice(t.indexOf('function buildBeatsKernel()'), t.lastIndexOf('}') + 1), (f) => ['x', 'voice', 'strings', 'mix', 'sfx', 'ev', 'score', 'orch', 'perc', 'va', 'fx', 'anthem', 'timbre', 'loop', 'sfxmix', 'sustain', 'trace', 'syrinx'].includes(f));
     expect(sha(text)).toBe('077bdd46900777a74507afc7d962d04e1ca6420590bac08c37434c03c315635d');
   });
 

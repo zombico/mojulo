@@ -208,3 +208,18 @@ describe('the play shell runs a turn', () => {
     P.close();
   });
 });
+
+it('releases the staged title layout during hero selection and restores it on back', async () => {
+  const g = game({ picks: PICKS }, { ui: { theme: 'console' }, front: { stage: { composition: 'hero-pose' } } });
+  const html = emitPlayShell(g, [{ ref: 'vale', contract }], { frontStage: { plates: [] } });
+  const dom = new JSDOM(html, { runScripts: 'dangerously', pretendToBeVisual: true, url: 'http://localhost/game.html' });
+  try {
+    const { document, __mojManaUi: rt } = dom.window;
+    expect(document.body.dataset.screen).toBe('title');
+    rt.press('accept');
+    expect(document.body.dataset.screen).toBe('pick');
+    expect(rt.view()).toContain('Choose a difficulty');
+    rt.press('back');
+    expect(document.body.dataset.screen).toBe('title');
+  } finally { dom.window.close(); }
+});

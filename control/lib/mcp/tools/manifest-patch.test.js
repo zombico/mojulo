@@ -174,3 +174,14 @@ describe('applyManifestPatch — refusals name the op and the reason', () => {
     expect(typeof Object.prototype.hasOwnProperty).toBe('function');
   });
 });
+
+it('patches a sign by id and protects a design still used by another sign', () => {
+  const doc = { signboards: [{id:'map', text:'WEST'}] };
+  const { manifest } = applyManifestPatch(doc, [
+    {op:'set', id:'map', ink:'#ffffff'},
+    {op:'add', into:'signboards', entry:{id:'other', use:'map', text:'EAST'}},
+  ]);
+  expect(manifest.signboards[0].ink).toBe('#ffffff');
+  for (const target of [{id:'map'}, {path:'/signboards/0'}])
+    expect(() => applyManifestPatch(manifest,[{op:'remove',...target}])).toThrow(/still uses/);
+});

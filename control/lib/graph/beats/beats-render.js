@@ -262,7 +262,7 @@ export function renderBeatsPlan(manifest, opts = {}) {
     for (let cursor = 0; cursor < loops; cursor++) {
       const base = cursor * pat.duration;
       const glideFor = glides[cursor ? 1 : 0];
-      pat.events.forEach((ev, ei) => {
+      kernel.patternLoop(manifest, pat, cursor).forEach((ev, ei) => {
         // a step with prob: the same seeded coin per (loop, event) as the live transport.
         if (ev.prob != null && !kernel.stepKeep(manifest.seed, cursor, ei, ev.prob)) return;
         const tr = tracks.find((c) => c.name === ev.channel);
@@ -551,6 +551,25 @@ export function encodeWav(audioBuffer, { bitDepth = 16, dither = false, seed = 1
   return buf;
 }
 
+// Use the same tuned, transposed notes and post-feel velocities as playVoice.
+// Direct cards, unzoned samples and custom slices retain their usual behavior.
+export function renderScoreNotes(manifest, plan) {
+  const rows = new Map((manifest.channels || manifest.parts || manifest.tracks || []).map((r) => [r.name, r]));
+  const notes = new Map();
+  for (const e of plan.entries) {
+    if (e.type !== 'note') continue;
+    const row = rows.get(e.channel);
+    const patch = kernel.resolvePatch(PATCHES, { patch: e.patch, patchParams: row?.patchParams }, e.note);
+    const p = e.pp ? { ...patch, ...e.pp } : patch;
+    if (p?.voice !== 'sample' || !p.zones) continue;
+    const hz = p.pitch || kernel.noteHz(e.note) * ((manifest.a4 || 440) / 440) * Math.pow(2, (row?.transpose || 0) / 12);
+    const midi = 69 + 12 * Math.log2(hz / 440);
+    if (!notes.has(p.library)) notes.set(p.library, []);
+    notes.get(p.library).push({ midi, velocity: e.vel ?? 0.8 });
+  }
+  return notes;
+}
+
 /**
  * Render a normalized beats manifest to a WAV Buffer via the kernel's own
  * realizer on an OfflineAudioContext. Deterministic for the same
@@ -592,13 +611,24 @@ export async function renderWithKernel(K, manifest, opts = {}) {
   // Lazy native import: create_beats / the player never load the audio backend.
   const { OfflineAudioContext } = await import('node-web-audio-api');
   const ctx = new OfflineAudioContext(2, Math.max(1, Math.ceil(total * sampleRate)), sampleRate);
-  const engine = K.createEngine(ctx);
+  // Count the sampler's decisions at voice scheduling time. A loaded
+  // kit or slice alone cannot tell us which notes used a recording.
+  const playback = new Map();
+  let current = null;
+  function onSample(library, source, shift, reason) {
+    if (!current) return;
+    current[source]++;
+    current.libraries[library] = (current.libraries[library] || 0) + 1;
+    if (reason) current.reasons[reason] = (current.reasons[reason] || 0) + 1;
+    if (source === 'recorded' || source === 'layered') current.maxShift = Math.max(current.maxShift, +shift.toFixed(2));
+  }
+  const engine = K.createEngine(ctx, opts.reportPlayback ? { onSample } : undefined);
   if (engine.setMaster) engine.setMaster(manifest.master);
   // recorded pieces (the sound library's): their samples decoded before a note is scheduled (`opts.samples`, else the
   // installed library's); with none, each piece plays the synthesized piece it stands in for.
   if (engine.loadSamples) {
     const cards = sampleCards(manifest);
-    const slice = cards.length ? (opts.samples !== undefined ? opts.samples : sampleSlice(cards)) : null;
+    const slice = cards.length ? (opts.samples !== undefined ? opts.samples : sampleSlice(cards, { notesByInstrument: manifest.kind === 'beats-sfx' ? undefined : renderScoreNotes(manifest, plan) })) : null;
     if (slice) await engine.loadSamples({ cards: slice.cards, bytes: Object.fromEntries(Object.entries(slice.bytes).map(([id, b]) => [id, b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength)])), ...(slice.roots ? { roots: slice.roots } : {}), ...(slice.loops ? { loops: slice.loops } : {}), ...(slice.vels ? { vels: slice.vels } : {}), ...(slice.keyAt ? { keyAt: slice.keyAt } : {}), ...(slice.keyRoot ? { keyRoot: slice.keyRoot } : {}) });
   }
   // the SFX mixer (a beats-sfx manifest's `mix`): its bus and space, before any row routes.
@@ -666,12 +696,21 @@ export async function renderWithKernel(K, manifest, opts = {}) {
     } else {
       const row = rowFor[e.channel];
       const resolved = kernel.resolvePatch(PATCHES, { patch: e.patch, patchParams: row && row.patchParams }, e.note);
+      if (opts.reportPlayback) {
+        if (!playback.has(e.channel)) playback.set(e.channel, { part: e.channel, patch: e.patch,
+          recorded: 0, synthesized: 0, layered: 0, fallback: 0, missing: 0, maxShift: 0,
+          libraries: Object.create(null), reasons: Object.create(null) });
+        current = playback.get(e.channel);
+        if (!resolved) { current.missing++; current.reasons['unmapped kit note'] = (current.reasons['unmapped kit note'] || 0) + 1; current = null; }
+      }
       if (!resolved) continue; // a kit note with no piece
       const patch = e.pp ? { ...resolved, ...e.pp } : resolved;
       let p = e.pluck ? { ...patch, pick: clamp01((patch.pick || 0) + e.pluck) } : patch;
       if (e.glideFrom != null) p = { ...p, glide: row.glide, glideFrom: kernel.noteHz(e.glideFrom) * a4r * (transposeFor[e.channel] || 1) };
       const hz = kernel.noteHz(e.note) * a4r * (transposeFor[e.channel] || 1);
+      if (current && p.voice !== 'sample') current.synthesized++;
       engine.playVoice(p, hz, t, e.dur, e.vel, chains[e.channel], kernel.noteKey(manifest.seed, e.channel, e.t, hz));
+      current = null;
     }
   }
 
@@ -680,7 +719,7 @@ export async function renderWithKernel(K, manifest, opts = {}) {
   if (loop) rendered = foldLoop(rendered, loopSamples);
   const ex = { ...(manifest.export || {}) };
   for (const k of ['bitDepth', 'dither', 'normalize']) if (opts[k] !== undefined) ex[k] = opts[k];
-  let meta = plan.meta;
+  let meta = opts.reportPlayback ? { ...plan.meta, playback: [...playback.values()] } : plan.meta;
   const style = manifest.master && STYLE_TARGETS[manifest.master.style];
   let out = null;
   if (style && ex.normalize === undefined) {

@@ -77,6 +77,10 @@ export function carParts(S, stations, { P, lift }) {
   const bumpZ = (sgn) => { const b = capBot(sgn); return bumper === 'chrome' ? [b + 0.05, b + 0.15] : bumper === 'steel' ? [b + 0.02, b + 0.2] : [b + 0.03, b + 0.19]; };
   for (const sgn of [1, -1]) {
     const [z0, z1] = bumpZ(sgn);
+    if (bumper === 'body' && S.screen) {
+      // The lower valance follows the bumper around the corner, below the intake.
+      endBand(sgn, z0 - 0.025, z0 + 0.018, 0.006, M('valance', 'carbon', C.plastic), { reach: 0.7 });
+    }
     if (bumper === 'chrome') endBand(sgn, z0, z1, barDepth, M('bumper', 'chrome', C.chrome), { reach: 0.75 });
     else if (bumper === 'steel') endBand(sgn, z0, z1, barDepth, M('bumper', 'steel', C.steel), { reach: 0.35 });
     else if (bumper === 'black') endBand(sgn, z0, z1, barDepth, M('bumper', 'carbon', C.plastic), { reach: 0.7 });
@@ -85,7 +89,7 @@ export function carParts(S, stations, { P, lift }) {
   // ── the face ────────────────────────────────────────────────────────────────
   {
     const top = capTop(1), [b0, b1] = bumpZ(1), e = (z) => capHalf(1, z);
-    const lampH = Pt.lamps === 'bar' ? 0.035 : Pt.lamps === 'slim' ? 0.06 : Pt.lamps === 'eyes' ? 0.2 : Pt.lamps === 'round' || Pt.lamps === 'quad' ? 0.16 : 0.11;
+    const lampH = Pt.lamps === 'bar' ? 0.035 : Pt.lamps === 'slim' ? (S.family ? 0.105 : 0.06) : Pt.lamps === 'eyes' ? 0.2 : Pt.lamps === 'round' || Pt.lamps === 'quad' ? 0.16 : 0.11;
     const lz1 = top - 0.015, lz0 = Math.max(b1 + 0.06, lz1 - lampH), lzc = (lz0 + lz1) / 2;
     const lamp = M('headlamp', 'lamp', C.lamp);
     // a round lamp: its bezel, its lens, the reflector's bowl a shade deeper inside it
@@ -99,7 +103,8 @@ export function carParts(S, stations, { P, lift }) {
       // a smoked housing sweeping out round the corner, its light a line along its top
       const o = { reach: 0.42, side: s, ...(s > 0 ? { from: e(lzc) * 0.36, to: e(lzc) } : { from: -e(lzc), to: -e(lzc) * 0.36 }) };
       band(endPath(1, lz0, o), endPath(1, lz1, o), 0.004, M('lamp.bezel', 'carbon', C.smoke));
-      band(endPath(1, lz1 - 0.018, o), endPath(1, lz1, o), 0.007, lamp);
+      const lens = S.family ? 0.055 : 0.018;
+      band(endPath(1, lz1 - lens, o), endPath(1, lz1, o), 0.007, lamp);
     });
     else if (Pt.lamps === 'bar') endBand(1, lz0, lz1, 0.005, lamp, { reach: 0.5 });
     // the grille, between and below the lamps
@@ -170,12 +175,14 @@ export function carParts(S, stations, { P, lift }) {
     for (const s of mid) { const zh = s.zs + (s.belt - s.zs) * (Pt.strip === 'chrome' ? 0.62 : 0.45); if (s.z0 < zh - h) run.push({ ...s, zh }); else flush(); }
     flush();
   });
-  if (Pt.flares) both((sx) => {
+  const archTrim = Pt.clad && S.screen;
+  if (Pt.flares || archTrim) both((sx) => {
     for (const ay of S.axles) {
       const run = stations.filter((s) => Math.abs(s.y - ay) < S.archR + 0.08);
       if (run.length < 2) continue;
-      const lo = run.map((s) => P(s, [sx * s.xAt(s.z0), s.z0])), hi = run.map((s) => P(s, [sx * s.xAt(s.z0 + 0.07), s.z0 + 0.07]));
-      band(sx > 0 ? lo : lo.slice().reverse(), sx > 0 ? hi : hi.slice().reverse(), FLARE, M('flare', 'carbon', C.plastic));
+      const lip = Pt.flares ? 0.07 : 0.045;
+      const lo = run.map((s) => P(s, [sx * s.xAt(s.z0), s.z0])), hi = run.map((s) => P(s, [sx * s.xAt(s.z0 + lip), s.z0 + lip]));
+      band(sx > 0 ? lo : lo.slice().reverse(), sx > 0 ? hi : hi.slice().reverse(), Pt.flares ? FLARE : 0.006, M('flare', 'carbon', C.plastic));
     }
   });
   // ── the top ─────────────────────────────────────────────────────────────────
@@ -194,7 +201,9 @@ export function carParts(S, stations, { P, lift }) {
     const f0 = S.A + (S.peak - S.A) * 0.3, f1 = S.peak + (S.B - S.peak) * 0.3, run = roofRun.filter((s) => s.f >= f0 && s.f <= f1), hx = Fr.W * D.lang.roofW * 0.25;
     for (let i = 0; i < run.length - 1; i++) {
       const a = run[i], b = run[i + 1], q = (s, x) => { const p = P(s, [x, topZ(s, x) + 0.004]); return p; };
-      push(face([q(a, -hx), q(a, hx), q(b, hx), q(b, -hx)], 'glass.sunroof', 'glass', C.glass, [0, 0, 1]));
+      // Follow the roof crown so it cannot poke through the middle of the pane.
+      const spans = S.family ? [[-hx, 0], [0, hx]] : [[-hx, hx]];
+      for (const [l, r] of spans) push(face([q(a, l), q(a, r), q(b, r), q(b, l)], 'glass.sunroof', 'glass', C.glass, [0, 0, 1]));
     }
   }
   if (Pt.stripes !== 'none') {

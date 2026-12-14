@@ -493,7 +493,7 @@ describe('design_game quick', () => {
     expect(payload.faces.some((f) => f.glow)).toBe(true);
     expect(payload.weather).toBeTruthy();
     const page = emitThreeWorld({ ...payload });
-    expect(page).toMatch(/wet road: the sky and the lamps/);
+    expect(page).toMatch(/wet road: patterned puddles and planar scene reflections/);
     // the cars' own light: the headlamps' pool, the tail lamps' ribbons
     expect(payload.figures.ride.juice).toMatchObject({ beams: expect.any(Object), trails: expect.any(Object) });
     expect(page).toMatch(/__rjLightsTick/);

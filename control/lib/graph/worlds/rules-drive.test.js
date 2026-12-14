@@ -208,3 +208,43 @@ describe('the D4 composition: walk up, T to board, drive (the proving-ground rep
     expect(driver.transform.pos).toEqual(d0);            // the vacated driver stood still (ambient static)
   });
 });
+
+describe('arcade driver inputs', () => {
+  const rule = { tuning: 'arcade', lateralGrip: true, drag: 0, rollResist: 0 };
+  it('settles at rest before engaging reverse and releases the hold on a new press', () => {
+    const w = car(rule), e = w.byId.car;
+    e.speed = 0.05;
+    run(w, { forward: -1 }, 9);
+    expect(e.speed).toBe(0);
+    expect(e.braking).toBe(true);
+    run(w, { forward: -1 }, 9);
+    expect(e.speed).toBeLessThan(0);
+    e.speed = 0.05;
+    run(w, {forward:-1}, 1);
+    run(w, {}, 1);
+    run(w, {forward:-1}, 1);
+    expect(e.speed).toBeLessThan(0);
+  });
+  it('ramps high-speed lock by elapsed time, recentres faster and preserves analog finesse', () => {
+    const steer = (hz, turn) => {
+      const w = car(rule), e = w.byId.car;
+      e.speed = 25;
+      for (let i=0; i<hz/10; i++) stepWorld(w,{turn},1/hz,flat);
+      const tap = e.steerAngle;
+      run(w, {turn}, 30);
+      const held = e.steerAngle;
+      for (let i=0; i<hz/6; i++) stepWorld(w,{turn:-turn},1/hz,flat);
+      const opposite = e.steerAngle;
+      run(w, {}, 7);
+      expect(e.steerAngle).toBeCloseTo(0, 6);
+      return {tap,held,opposite};
+    };
+    const full = steer(60,-1);
+    expect(full.tap).toBeGreaterThan(0);
+    expect(full.tap).toBeLessThan(full.held/2);
+    expect(steer(30,-1).tap).toBeCloseTo(steer(120,-1).tap,6);
+    expect(full.opposite).toBeLessThan(0);
+    expect(steer(30,-1).opposite).toBeCloseTo(steer(120,-1).opposite,6);
+    expect(steer(60,-.5).held).toBeLessThan(full.held/2);
+  });
+});

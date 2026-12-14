@@ -1,3 +1,15 @@
+// The carry panel now mixes the shared shade at 40% opacity. Re-pinned the six pages
+// embedding its stylesheet (brawl, briefing, holo, lesson, mission and seat-lobby).
+// Re-pinned 2026-12-13 against 1129-rc after #205. Shared controllable camera,
+// movement, contact and Mana UI sources changed these 23 embedded pages only.
+// action-hero, brawl, briefing, capture-controllable, cast-shadows, controllable, controllable-figure, controllable-hangar, controllable-lock, controllable-shadows, controllable-smoke, fx, holo, kitchen-sink, kitchen-sink-capture, lesson, live-shadows-actors, live-shadows-both, mission, seat-lobby, shoot-live, toon-ink-controllable, toon-ink-fx.
+// Re-pinned action-hero for self-contained memory code and non-walkable surface marks.
+// Re-pinned 2026-12-12 after comparing the Mana UI merge with 1129-rc. The controllable fixtures
+// embed new combat and pilot logic. The Mana screens read live pads, water shares the refraction
+// pass, action-hero adds surface memory and sprite-sfx embeds new effects. Pages without those
+// changes keep their hashes, including bare scenes without a wake or memory script.
+// Re-pinned 2026-12-12 after the vehicle registry merge: 18 fixtures embed the changed controllable
+// client, including the follow/drive and side-map changes. The other output hashes are unchanged.
 // Re-pinned 2026-12-05 (a foe gun winds up, its tell rising; a saber's cut in the air carries the drift): every fixture
 // that embeds the controllable runtime. The page runs combat-ranged.js's, tell.js's and rules-platform.js's source, which
 // gained the `windup` branch (a gun without one fires as it did) and the `airCarry` word (a rule without it roots as it

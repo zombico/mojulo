@@ -50,3 +50,53 @@ describe('a body carried', () => {
     expect(emissionSource({ glide: true })).toContain("registerBodyOwner('glide'");
   });
 });
+
+describe('paced arrivals', () => {
+  it.each([[1.2, 'walk'], [2.7, 'jog'], [5, 'sprint']])('matches travel of %s metres in a second to %s', (x, mode) => {
+    const w = world(), e = w.byId.pod;
+    const cue = { glide: { who: 'pod', to: [x, 0], seconds: 1, face: 180, walk: 'paced' } };
+    const frag = { reactions: [] };
+    lowerCastEffect(readCastEffect('glide', cue, 'cue'), 'go', frag);
+    E.castOps(w, frag.reactions);
+    const samples = [];
+    run(w, 1, p => samples.push({ x: p.transform.pos[0], mode: p.locomotion, face: p.transform.heading }));
+    expect(samples[29].mode).toBe(mode);
+    const cruise = samples[29].x - samples[23].x;
+    expect(samples[5].x).toBeLessThan(cruise);
+    expect(x - samples[53].x).toBeLessThan(cruise);
+    expect(Math.abs(samples[53].face)).toBeGreaterThan(0);
+    expect(Math.abs(samples[53].face)).toBeLessThan(Math.PI);
+    expect(e.transform.heading).toBeCloseTo(Math.PI);
+    expect(e.transform.pos).toEqual([x, 0, 60]);
+    expect(e.gaitPhase * 2).toBeCloseTo(Math.round(e.gaitPhase * 2));
+    expect(e.moving).toBe(false);
+  });
+
+  it('requires a single mark, leaving ordinary multi-leg walks alone', () => {
+    const cue = walk => readCastEffect('glide', { glide: { who: 'pod', to: [[1, 0], [2, 0]], walk } }, 'cue');
+    expect(() => cue('paced')).toThrow(/single destination/);
+    expect(cue(true).walk).toBe(true);
+  });
+});
+
+it('skips a moving transformation onto the final mark without carrying momentum', () => {
+  const w = E.createWorld({ entities: [{ id: 'pod', forms: {
+    walker: { rule: { type: 'static' } }, folded: { rule: { type: 'static' } }
+  }, transform: { pos: [0, 0, 60], heading: 0 } }] });
+  const e = w.byId.pod;
+  E.castOps(w, [{ op: 'glide', who: 'pod', points: [[10, 0, 60]], seconds: 3 }]);
+  run(w, 1);
+  expect(e.formVel[0]).toBeGreaterThan(0);
+  E.castOps(w, [{ op: 'form', who: 'pod', to: 'folded' },
+    { op: 'glide', who: 'pod', points: [[10, 20, -8]], seconds: 3 }, { op: 'finish' }]);
+  run(w, 2);
+  expect(e.form).toBe('folded');
+  expect(e.transform.pos).toEqual([10, 20, -8]);
+});
+
+it('keeps the performance duration for nearly coincident marks', () => {
+  const w = world();
+  E.castOps(w, [{ op: 'glide', who: 'pod', points: [[0, 0, 60.0000001]], seconds: 2, clip: 'lookUp' }]);
+  run(w, 1);
+  expect(w.byId.pod.glide.phase).toBeCloseTo(.5);
+});

@@ -76,6 +76,8 @@
 
 import { assembleBoxCityScene, emitPreserve3dScene } from '../scene/scene-css3d.js';
 import { makeLight, scaleHex, FLAT_LIGHT, withBands, resolveToon } from '../polygonizer/vexar.js';
+import { closeShops, readStreetDetail } from './street-detail.js';
+import { fractalSignCrossings, placeStreetSigns, readStreetSigns, sidewalkSupport, streetSignFaces } from './street-signs.js';
 import { makeRowhouseFacade, faceFrame } from '../architecture/building-facade.js';
 import { buildSignals } from '../scene/channels/traffic-model.js';
 import { straightPath, sinePath, chainPaths, roadRibbons, groundStreet, offsetPath } from './roads.js';
@@ -84,7 +86,7 @@ import { isLandmarkShape, LANDMARK_HEIGHTS } from '../landmarks/index.js';
 import { pedestrianFaces, IDLE_POSES, STROLL_POSES, PALETTES } from '../figures/pedestrian-asset.js';
 import { CITY_FLAVORS, normalizeCityFlavor } from './city-flavors.js';
 import { planCanalCity, canalCameras, CANAL } from './canal-city.js';
-import { roundStreetKit, isRoundKitShape } from './round-kit.js';
+import { polishStreetKit, roundStreetKit, isRoundKitShape } from './round-kit.js';
 import { SM, withMath } from '../../util/math-scope.js';
 import * as dmath from '../../util/dmath.js';
 
@@ -4163,7 +4165,7 @@ function extractFurnitureRepeats(boxes) {
     if ((b.shape && !isRoundKitShape(b.shape)) || b.roof || b.curtainwall || b.facade || b.plant || b.class) continue;
     // a metal kit piece stays expanded: the instanced channel packs no per-vertex metal data, so an instanced aluminium
     // standard would draw as its flat hex fill instead of reflecting
-    if (b.metal) continue;
+    if (b.metal || b.streetPolish) continue;
     // a round-kit piece is position-independent too (lit by its true normal); its shape and dress join the signature
     const kit = isRoundKitShape(b.shape) ? `|${b.shape}|${JSON.stringify([b.round || null, b.metal || null, b.hood || null])}` : '';
     const sig = `${b.kind}|${b.w.toFixed(6)}|${b.d.toFixed(6)}|${(b.z0 || 0).toFixed(6)}|${b.z1.toFixed(6)}|${b.tint || ''}${kit}`;
@@ -4215,6 +4217,18 @@ function assembleFractalCitySceneIn(opts = {}) {
   let sources = unshaded ? [] : (night ? (opts.sources || plan.sources) : day ? [daySun(region)] : (opts.sources || []));
   const cap = opts.maxLamps ?? 20;                              // sample lamps down so the night bake stays bounded
   if (night && sources.length > cap) sources = Array.from({ length: cap }, (_, i) => sources[Math.floor(i * (sources.length / cap))]);
+  const signSpec = readStreetSigns(opts.streetSigns);
+  if (signSpec && !plan.stats.fidelity && opts.profile !== 'canal') {
+    const scale = opts.baseScale > 0 && Number.isFinite(opts.baseScale) ? opts.baseScale : 1;
+    const m = scale / CITY_METERS_PER_UNIT;
+    const crossings = fractalSignCrossings(grounds, ribbons, scale, boxes, opts.profile === 'metro');
+    const at = placeStreetSigns(crossings, signSpec, { seed: opts.seed, m, boxes, support: sidewalkSupport(grounds, m) });
+    const replace = new Set(at.flatMap(s => s.replace || []));
+    boxes = boxes.filter(b => !replace.has(b));
+    faces = [...faces, ...streetSignFaces(at, m)];
+  }
+  const detail = readStreetDetail(opts.streetDetail);
+  if (!plan.stats.fidelity) boxes = polishStreetKit(boxes, detail, opts.profile);
   // instanced street furniture (see extractFurnitureRepeats): opt-in + plain lighting mode only
   const plainLit = !night && !day && !sources.length && !opts.moonlight && !opts.groundShadows;
   let furniture = null;
@@ -4227,8 +4241,10 @@ function assembleFractalCitySceneIn(opts = {}) {
       furniture = { groups: [], skipped: [], disabled: 'position-dependent lighting (night/day/moonlight/groundShadows) — furniture stays expanded' };
     }
   }
+  // Assembly-only adapter for an existing street shot: no change to the legacy plan, dice, or collision boxes.
+  const shops = detail && !plan.stats.fidelity ? closeShops(boxes, detail, { seed: opts.seed, scale: opts.baseScale > 0 && Number.isFinite(opts.baseScale) ? opts.baseScale : 1 }) : null;
   const scene = assembleBoxCityScene({
-    boxes, grounds, ribbons, faces,
+    boxes, grounds, ribbons, faces, shops,
     sources,
     diffusion: unshaded ? {} : (opts.diffusion || (night ? NIGHT_DIFFUSION : day ? DAY_DIFFUSION : {})),
     moonlight: unshaded ? undefined : (opts.moonlight ?? (night ? true : undefined)),  // cool directional moonlight on rooftops / moon-facing walls

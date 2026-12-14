@@ -53,3 +53,46 @@ describe('the toy suit\'s gear', () => {
     expect(validateArmorCard({ family: 'toy', language: { gear: ['boots', 'chest'] } }).join(' ')).not.toMatch(/gear/);
   });
 });
+
+describe('orbital armour',()=>{
+  for(const orbit of ['flight','comet']) it(orbit+' keeps both shoulder pivots through power-up',()=>{
+    for(const gear of [[],['chest']]) {
+      const lang={orbit,gear,collar:'none'};
+      expect(piece(lang,'neckband')).toBeUndefined();
+      expect(piece(lang,'shoulderPlateR')).toBeUndefined();
+      for (const side of ['R','L']) {
+        const cap=piece(lang,'shoulder'+side);
+        expect(cap.part).toBe('upperArm'+side);
+        expect(cap.signature.side).toBe(side);
+        expect(cap.signature.hub.powered).toBe(!!gear.length);
+      }
+      const body=piece(lang,'chest');
+      expect(body.signature.yoke.comet).toBe(orbit==='comet');
+      expect(body.group).toBe(gear.length?'Galaxy':'Chest');
+    }
+  });
+  it('preserves plain suits and respects omitted pieces',()=>{
+    expect(piece({},'chest').signature.yoke).toBeUndefined();
+    expect(piece({},'shoulderR').signature.hub).toBeUndefined();
+    expect(piece({orbit:'flight',pauldron:'none'},'shoulderR')).toBeUndefined();
+  });
+});
+
+describe('orbital waist', () => {
+  it('follows chest gear independently of hip coverage', () => {
+    for (const orbit of ['flight', 'comet']) {
+      for (const gear of [[], ['chest']]) {
+        const waist = piece({ orbit, gear, brief: 'none' }, 'waist');
+        expect(waist.part).toBe('torso');
+        expect(waist.signature.waist).toMatchObject({ comet: orbit === 'comet', powered: gear.length > 0 });
+        expect(waist.s[0]).toBeLessThan(piece({ orbit }, 'chest').s[0]);
+      }
+    }
+  });
+  it('keeps plain suits unchanged and honours coverage and trim', () => {
+    expect(piece({}, 'waist')).toBeUndefined();
+    expect(piece({ orbit: 'flight', chest: 'none' }, 'waist')).toBeUndefined();
+    const suit = toySuit({ coverage: 1, ornament: 0 }, {}, { orbit: 'comet' });
+    expect(suit.kit.find(p => p.id === 'waist').signature.waist.ornament).toBe(false);
+  });
+});

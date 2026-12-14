@@ -131,7 +131,7 @@ export function walkersChannelScript(walkers, bank, { cast = false, signals = nu
   const follow = !capture && walkers.some((w) => w.follow);
   return `
 // ---- walkers channel (ambient rig figures on looped paths) ----
-let stepWalkers = () => {};
+let stepWalkers = () => {};${follow ? '\nlet __releaseWalkerFollow = () => {};' : ''}
 {
 const WALKERS = ${safeJson(walkers)};
 const WBANK = ${safeJson(bank)};
@@ -400,7 +400,13 @@ ${react ? `    wo.down = R.down > 0; wo.fleeing = R.flee > 0;
 const __wF = __walkerRigs.findIndex((r) => r.w.follow), __wFLast = new THREE.Vector3();
 let __wFOn = true, __wFSeat = true;
 const __wFBtn = document.createElement('button'); __wFBtn.textContent = 'follow'; __wFBtn.classList.add('on');
-__wFBtn.onclick = () => { __wFOn = !__wFOn; __wFSeat = true; __wFBtn.classList.toggle('on', __wFOn); };
+function __wSetFollow(on) {
+  __wFOn = on; __wFSeat = true;
+  __wFBtn.classList.toggle('on', on);
+}
+// A picked authored camera is an intentional handoff, not a new orbit offset.
+__releaseWalkerFollow = () => __wSetFollow(false);
+__wFBtn.onclick = () => __wSetFollow(!__wFOn);
 if (hud) hud.appendChild(__wFBtn);
 function __wFollow() {
   if (__wF < 0 || !__wFOn || (typeof walkOn !== 'undefined' && walkOn)) { __wFSeat = true; return; }

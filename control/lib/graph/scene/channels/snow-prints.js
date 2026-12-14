@@ -1,3 +1,4 @@
+import { mountStride } from '../../rupa/material-memory.js';
 import { safeJson } from '../emit-util.js';
 import { buildSandBed } from '../../materials/soft-ground.js';
 
@@ -81,12 +82,13 @@ let stepSnowPrints = () => {};
     geo.setDrawRange(0, n); geo.index.needsUpdate = true;
     geo.attributes.position.needsUpdate = true; geo.attributes.color.needsUpdate = true;
   }
-  let acc = 0, last = null, walked = 0, side = 1, prev = null;
+  const stride = (${mountStride.toString()})();
+  let acc = 0, last = null;
   stepSnowPrints = (t) => {
     const dt = last == null ? 0 : Math.min(0.1, Math.max(0, (t - last) / 1000)); last = t;
     // the bed starts with the first walk; once there it keeps settling and drawing (prints stay when you stop)
-    const on = typeof walkOn !== 'undefined' && walkOn && walkMode === 'walk';
-    if (!on) prev = null;
+    const on = !window.__mojCtrl?.world?.pilotId && typeof walkOn !== 'undefined' && walkOn && walkMode === 'walk';
+    if (!on) stride(null);
     if (!bed && !on) return;
     const p = camera.position, feet = [p.x, p.y];
     if (!bed) make(feet[0], feet[1]);
@@ -98,20 +100,25 @@ let stepSnowPrints = () => {};
   function walkStep(dt, p, feet) {
     const o = bed.origin, cx = o[0] + (C - 1) * cell / 2, cy = o[1] + (R - 1) * cell / 2;
     if (Math.abs(feet[0] - cx) > C * cell / 4 || Math.abs(feet[1] - cy) > R * cell / 4) recentre(feet[0], feet[1]);
-    // a foot every half stride: alternate sides of the path, heading where you walk, the rim pushed that way
-    if (prev) {
-      const dx = feet[0] - prev[0], dy = feet[1] - prev[1], d = Math.hypot(dx, dy);
-      walked += d;
-      if (walked >= SP.stride && d > 0) {
-        walked = 0; side = -side;
-        const ux = dx / d, uy = dy / d, h = Math.atan2(uy, ux), x = feet[0] - uy * SP.foot.offset * side, y = feet[1] + ux * SP.foot.offset * side, spd = dt > 0 ? d / dt : 0;
-        if (maskAt(x, y) & 1) bed.press({ x, y, heading: h, length: SP.foot.length, width: SP.foot.width, sink: SP.sink, rim: SP.foot.rim, push: [ux * Math.min(2, spd / SP.stride), uy * Math.min(2, spd / SP.stride)] });
-      }
-    }
-    prev = feet;
+    stride([...feet,zAt(...feet)],dt,SP.stride,SP.foot.offset,plant);
+  }
+  function plant({x,y,z,heading,ux,uy,speed,primary=true,length=SP.foot.length,width=SP.foot.width}){
+    if(!(maskAt(x,y)&1) || Math.abs(z-zAt(x,y))>SP.foot.length)return false;
+    // A distant follower must not slide the entire bed away from the pilot.
+    if(!primary && bed && (x<bed.origin[0]+cell || x>bed.origin[0]+(C-2)*cell ||
+      y<bed.origin[1]+cell || y>bed.origin[1]+(R-2)*cell))return true;
+    if(!bed)make(x,y);
+    else if(primary && (Math.abs(x-bed.origin[0]-C*cell/2)>C*cell/4 || Math.abs(y-bed.origin[1]-R*cell/2)>R*cell/4))recentre(x,y);
+    const k=Math.min(2,speed/SP.stride);
+    bed.press({x,y,heading,length,width,sink:SP.sink,rim:SP.foot.rim,push:[ux*k,uy*k]});
+    return true;
   }
   // for probes and scripts: the bed (null until the first walk), the ground, a way to place it and press a foot (only
   // on the snow, as a walker's)
-  window.__mojSnow = { get bed() { return bed; }, zAt, maskAt, place: (x, y) => { if (bed) recentre(x, y); else make(x, y); }, press: (f) => { if (!(maskAt(f.x, f.y) & 1)) return false; bed.press(f); const d = bed.takeDirty(); if (d) refresh(d); return true; } };
+  function reset(){
+    if(mesh){scene.remove(mesh);geo.dispose();mesh.material.dispose();}
+    mesh=bed=geo=null;acc=0;last=null;stride(null);
+  }
+  window.__mojSnow = { reset, plant, stride:SP.stride, foot:SP.foot, get bed() { return bed; }, zAt, maskAt, place: (x, y) => { if (bed) recentre(x, y); else make(x, y); }, press: (f) => { if (!(maskAt(f.x, f.y) & 1)) return false; bed.press(f); const d = bed.takeDirty(); if (d) refresh(d); return true; } };
 }`;
 }

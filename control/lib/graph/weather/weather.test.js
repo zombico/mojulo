@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   STATES, STATE_NAMES, CLIMATES, FALL_GLYPHS, IMPACTS, FAMILIES, SOUND_BANKS, FALL_BOX, IMPACT_LIFE, buildWeatherLib,
-  readWeather, weatherAt, weatherRuns, blendState, fallPoints, fallCount, impactPoints, impactCount, flashesIn, skyAt, dice,
+  readWeather, weatherAt, weatherRuns, blendState, fallPoints, fallCount, impactPoints, groundRainImpacts, impactCount, flashesIn, skyAt, dice,
 } from './weather.js';
 
 describe('the states are designed in values', () => {
@@ -177,5 +177,32 @@ describe('weather review fixes', () => {
     const W = readWeather({ climate: { rain: 1, snow: 1 }, dwell: [10, 20], blend: 4 });
     expect(run.weatherAt(W, 7, 33)).toEqual(weatherAt(W, 7, 33));
     expect(run.fallPoints(STATES.rain.fall, [0, 0, 1], 2, 10)).toEqual(fallPoints(STATES.rain.fall, [0, 0, 1], 2, 10));
+  });
+});
+
+describe('world-anchored rain impact slots', () => {
+  it('keeps the same impact position, age, and size when the camera moves inside its footprint', () => {
+    const a = groundRainImpacts(STATES.rain.fall, [0,0,1.6], 2.3, 60, 91);
+    const b = groundRainImpacts(STATES.rain.fall, [0.6,1.1,3], 2.3, 60, 91);
+    const shared = a.filter((v,i)=>v.w > 0.5 && b[i].w > 0.5);
+    expect(shared.length).toBeGreaterThan(30);
+    for (const v of shared) {
+      const next = b[a.indexOf(v)];
+      expect(next.p).toEqual(v.p);
+      expect(next.u).toBe(v.u);
+      expect(next.s).toBe(v.s);
+    }
+    expect(groundRainImpacts(STATES.rain.fall, [0,0,1.6], 2.3, 60, 91)).toEqual(a);
+    expect(groundRainImpacts(STATES.rain.fall, [0,0,1.6], 2.3, 60, 92)).not.toEqual(a);
+  });
+  it('selects a new copy only at the far edge, with an eased zero-alpha seam', () => {
+    const F = STATES.rain.fall, t = 2.3, seed = 91;
+    const [x,y] = groundRainImpacts(F,[0,0,0],t,1,seed)[0].p;
+    const before = groundRainImpacts(F,[x+9-1e-5,y,0],t,1,seed)[0];
+    const after = groundRainImpacts(F,[x+9+1e-5,y,0],t,1,seed)[0];
+    expect(before.p[0]).toBeCloseTo(x);
+    expect(after.p[0]).toBeCloseTo(x+18);
+    expect(before.w).toBeLessThan(1e-8);
+    expect(after.w).toBeLessThan(1e-8);
   });
 });

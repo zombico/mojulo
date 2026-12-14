@@ -33,6 +33,7 @@
  *
  * Pure: the world in, the sheet out. A game with no `music` is asked nothing by a run: its levels are what they were.
  */
+import { praetorScore } from './praetor-audio.js';
 import { readGameworld } from './world.js';
 import { TASKS_GAUNTLET } from './tasks.js';
 import { arenaSealVar } from '../game/wave-gauntlet.js';
@@ -85,10 +86,10 @@ const SCENE_MOODS = [
 ];
 
 /** The requests (see the header): what each department asks for, before it is answered. */
-function spot(world, G) {
+function spot(world, G, laid) {
   const out = [];
   let stages = [];
-  try { stages = gameStages(world).filter((s) => !s.building?.ref); } catch { stages = []; }
+  try { stages = (laid ?? gameStages(world)).filter((s) => !s.building?.ref); } catch { stages = []; }
   const ids = G.ids ?? Object.keys(G.levels ?? {});
   // the flow: the game's own, else the default its front and levels make
   const F = worldFlow(G)?.flow ?? defaultFlow({ levels: ids, ...(G.front !== undefined ? { front: G.front } : {}) });
@@ -128,15 +129,17 @@ function placeContext(G, R) {
 }
 
 /** The game's cue sheet (see the header). */
-export function cueSheet(world, { game = null } = {}) {
+export function cueSheet(world, { game = null, stages = null } = {}) {
   const G = readGameworld(world);
   const D = audioDirection(G, { game }), own = readCues(G.music?.cues), identity = D.identity;
-  const requests = spot(world, G), owed = [];
+  const requests = spot(world, G, stages), owed = [];
   const styleOf = (mood, said) => said ?? (isClub(mood) && !isField(mood) ? 'club' : isField(mood) && !isClub(mood) ? 'field' : D.style);
   const cueOf = (R, mood, style, extra = {}) => ({ score: {
     mood, ...(style === 'club' ? { style: 'club' } : {}),
     ...(identity !== null ? { game: identity } : {}),
     // (a flow's cue has no world ref to seed it: its own request's; a level's is its level's ref, as it ever was)
+    ...(extra.bpm !== undefined ? {bpm:extra.bpm} : {}),
+    ...(extra.mix ? {mix:extra.mix} : {}),
     ...(extra.seed !== undefined ? { seed: extra.seed } : R.by === 'levels' || R.by === 'foes' ? {} : { seed: seedOfRef(`${identity ?? 0}:${R.role}:${mood}`) }),
     ...(extra.cast ?? D.cast ? { cast: { ...(D.cast ?? {}), ...(extra.cast ?? {}) } } : {}),
     // (its loudness, the cue's own or the direction's: the LUFS its render is normalized to)
@@ -170,6 +173,8 @@ export function cueSheet(world, { game = null } = {}) {
     }
     // a fight, a boss: the orchestra's battle and boss, an electronic game's rave and peak
     const mood = D.style === 'club' ? (R.role === 'boss' ? 'peak' : 'rave') : R.role === 'boss' ? 'boss' : 'battle';
+    const solo = mood === 'boss' && !D.cast ? praetorScore(G, R.level) : null;
+    if (solo) return { ...base, mood, style: D.style, source: 'suggested', why: `${solo.id} calls on ${solo.cast.brass} over ${solo.cast.motion}`, cue: cueOf(R, mood, D.style, solo) };
     return { ...base, mood, style: D.style, source: 'suggested', why: R.role === 'boss' ? 'the boss: darker and faster' : 'a fight: coming in with the tension', cue: cueOf(R, mood, D.style) };
   });
   const asked = new Set(rows.map((r) => r.id));

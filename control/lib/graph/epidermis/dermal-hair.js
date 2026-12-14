@@ -160,6 +160,7 @@ export const SCALP_STYLES = Object.freeze({
     cut: { strip: { width: 0.04, min: 0.004, stand: 0.6 }, taper: { min: 0.0005, rise: [0.03, 0.3] } } },
   // the MULLET (the '80s, and again): short at the front and the sides, long at the back
   mullet: { length: 0.28, front: 0.22, sides: 0.3, crown: 0.4, part: 'none', fringe: false },
+  windswept: { length: 0.28, front: 0.67, sides: 0.61, crown: 0.86, part: 'side', fringe: false, type: 'wavy', volume: 0.18, stand: 0.21, ragged: 0.09, frizz: 0.001 },
   // CURTAINS (the '90s): parted in the middle, the front falling away to either side, the sides tapered
   curtains: { length: 0.13, front: 0.9, sides: 0.8, crown: 1, part: 'centre', fringe: false, cut: { taper: { min: 0.012, rise: [0.05, 0.35] } } },
   // the BOWL (the '90s): one length round the head, the fringe cut straight at the brow, clipped short beneath

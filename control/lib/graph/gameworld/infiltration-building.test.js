@@ -16,6 +16,12 @@ describe('a stealth level in a building', () => {
       ship: { vehicle: 'supply ship', at: [0, -5.6], gangway: { side: 'starboard', at: -12, reach: 3.2 } } } },
     guards: [{ id: 'g', kind: 'patrol', at: [16, -30], to: [16, 25] }] };
   const P = readInfiltration(v), T = buildingOf(P);
+  it("carries the authored harbor through to the live sea only when enabled", () => {
+    const building = { ...v.ground.building, harbor: true };
+    const St = infiltrationStage({}, readInfiltration({ ...v, ground: { building } }));
+    expect(St.shipSea.harbor).toMatchObject({ vessel: 'supply ship', floor: T.floor, opening: T.opening, cargo: [] });
+    expect(infiltrationStage({}, P).shipSea.harbor).toBeUndefined();
+  });
 
   it('is the building\'s own recipe: its program, its look, its basement; its hall the frame its places are said in', () => {
     const St = infiltrationStage({}, P);
@@ -194,4 +200,11 @@ describe('a stealth level in a building', () => {
     expect(() => readInfiltration({ ...v, cover: [{ id: 'c', at: [0, 0], size: [1, 1, 1] }] })).toThrow(/stock/);
     expect(() => buildingOf(readInfiltration({ ...v, ground: { building: { use: 'barracks' } } }))).toThrow(/no hall of its own/);
   });
+});
+
+it('passes a cargo conversion to the harbor only for the named submarine', () => {
+  const building = { use: 'sea-pen', ship: { vehicle: 'supply ship', at: [0,-5.6] }, harbor: true, cargoBay: 'carrier' };
+  const level = { ground: { building }, start: [0,-37.6], tasks: [{ act: 'x' }], machines: [{id:'carrier',craft:'attackSub',at:[0,0]}] };
+  expect(infiltrationStage({}, readInfiltration(level)).shipSea.harbor.cargoBay).toBe('carrier');
+  expect(() => readInfiltration({...level, machines:[]})).toThrow(/cargoBay/);
 });

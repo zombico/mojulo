@@ -161,3 +161,42 @@ describe('.glb PBR mapping (P3)', () => {
     expect(factors).toEqual([0, 1]);
   });
 });
+
+describe('opt-in authored bevel highlights', () => {
+  const spec = [0.28, 16];
+  const cn = [[0, 0, 1], [1, 0, 1], [1, 0, 1], [0, 0, 1]];
+  const tagged = () => quad({ spec, cornerNormals: cn, smoothSpec: true });
+
+  it('keeps corner normals aligned after quad clipping and uses zero sentinels for flat faces', () => {
+    const cut = quad({ radius: 0.12, spec, smoothSpec: true, cornerNormals: cn });
+    const moved = tagged();
+    moved.corners = moved.corners.map(([x, y, z]) => [x + 2, y, z]);
+    const legacy = faceListToMesh([cut, moved, quad({ spec })], { decollide: false });
+    const mesh = faceListToMesh([cut, moved, quad({ spec })], { decollide: false, withSpecNormals: true });
+    const offset = faceListToMesh([cut], { decollide: false }).positions.length;
+    expect(legacy.specNormals).toBeUndefined();
+    expect(mesh.positions).toEqual(legacy.positions);
+    expect(mesh.colors).toEqual(legacy.colors);
+    expect(mesh.specNormals).toHaveLength(mesh.positions.length);
+    expect(Array.from(mesh.specNormals.slice(0, offset)).every((v) => v === 0)).toBe(true);
+    expect(Array.from(mesh.specNormals.slice(-18)).every((v) => v === 0)).toBe(true);
+    expect(Array.from(mesh.specNormals.slice(offset, offset + 3))).toEqual([0, 0, 1]);
+    expect(mesh.specNormals[offset + 3]).toBeCloseTo(Math.SQRT1_2);
+  });
+
+  it('does not pack invalid, zero, or non-opted-in normals', () => {
+    const faces = [quad({ spec, cornerNormals: cn }), quad({ spec, smoothSpec: true, cornerNormals: Array(4).fill([0, 0, 0]) })];
+    expect(faceListToMesh(faces, { withSpecNormals: true }).specNormals).toBeUndefined();
+  });
+
+  it('emits separate shader variants without changing untagged page bytes', () => {
+    const render = (faces) => emitThreeWorld({ faces, viewBox: { width: 320, height: 240 } });
+    expect(render([quad({ spec, cornerNormals: cn })])).toBe(render([quad({ spec })]));
+    const html = render([tagged(), quad({ group: 'rigid', spec })]);
+    expect(html).toContain('"specNrm":');
+    expect(html).toContain("setAttribute('aSpecNrm'");
+    expect(html).toContain('normalMatrix * aSpecNrm');
+    expect(html).toContain('customProgramCacheKey');
+    expect(html).toContain('dFdx(vSpecWp)');
+  });
+});

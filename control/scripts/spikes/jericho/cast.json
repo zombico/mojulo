@@ -2,6 +2,7 @@
   "hero": {
     "ref": "sk_xljulg6rdq",
     "moves": {
+      "movement": "stealth-operative",
       "vault": "speedVault",
       "roll": "rollForward",
       "climb": "climbUp",
@@ -789,7 +790,6 @@
   },
   "garrison": {
     "rifleman": {
-      "ref": "sk_dzjbv273ld",
       "mint": {
         "pack": {
           "id": "comic-hero",
@@ -798,11 +798,41 @@
           "colourway": "urban",
           "look": "realistic-night",
           "seed": 11
+        },
+        "spec": {
+          "outfit": {
+            "type": "outfit",
+            "style": "usField",
+            "pieces": [
+              {
+                "kind": "vest",
+                "cut": "rig"
+              },
+              {
+                "kind": "kneepads"
+              }
+            ]
+          },
+          "headgear": "tacticalHelmet",
+          "hair": {
+            "style": "buzz"
+          },
+          "palette": {
+            "Skin": "#a07e56",
+            "Hair": "#3b2a20",
+            "Top": "#a3936f",
+            "Bottom": "#a3936f",
+            "Shoes": "#a98251",
+            "Leather": "#785e3c",
+            "OutfitSecond": "#716444",
+            "OutfitTrim": "#555238",
+            "Helmet": "#88825d",
+            "HelmetTrim": "#4b5039"
+          }
         }
       }
     },
     "sentry": {
-      "ref": "sk_taz0t3ffqn",
       "mint": {
         "pack": {
           "id": "comic-hero",
@@ -811,11 +841,41 @@
           "colourway": "urban",
           "look": "realistic-night",
           "seed": 11
+        },
+        "spec": {
+          "outfit": {
+            "type": "outfit",
+            "style": "usField",
+            "pieces": [
+              {
+                "kind": "vest",
+                "cut": "rig"
+              },
+              {
+                "kind": "kneepads"
+              }
+            ]
+          },
+          "headgear": "tacticalHelmet",
+          "hair": {
+            "style": "buzz"
+          },
+          "palette": {
+            "Skin": "#a07e56",
+            "Hair": "#3b2a20",
+            "Top": "#a3936f",
+            "Bottom": "#a3936f",
+            "Shoes": "#a98251",
+            "Leather": "#785e3c",
+            "OutfitSecond": "#897950",
+            "OutfitTrim": "#555238",
+            "Helmet": "#88825d",
+            "HelmetTrim": "#4b5039"
+          }
         }
       }
     },
     "breacher": {
-      "ref": "sk_h0377is7bo",
       "mint": {
         "pack": {
           "id": "comic-hero",
@@ -824,6 +884,111 @@
           "colourway": "urban",
           "look": "realistic-night",
           "seed": 11
+        },
+        "spec": {
+          "outfit": {
+            "type": "outfit",
+            "style": "usField",
+            "pieces": [
+              {
+                "kind": "vest",
+                "cut": "rig"
+              },
+              {
+                "kind": "kneepads"
+              },
+              {
+                "kind": "elbowpads"
+              },
+              {
+                "kind": "thighPouch"
+              }
+            ]
+          },
+          "headgear": "tacticalHelmet",
+          "hair": {
+            "style": "buzz"
+          },
+          "palette": {
+            "Skin": "#a07e56",
+            "Hair": "#3b2a20",
+            "Top": "#a3936f",
+            "Bottom": "#a3936f",
+            "Shoes": "#a98251",
+            "Leather": "#785e3c",
+            "OutfitSecond": "#64613e",
+            "OutfitTrim": "#555238",
+            "Helmet": "#88825d",
+            "HelmetTrim": "#4b5039"
+          }
+        }
+      }
+    },
+    "commander": {
+      "mint": {
+        "pack": {
+          "id": "comic-hero",
+          "grunt": "privateMilitary",
+          "kind": "rifleman",
+          "colourway": "urban",
+          "look": "realistic-night",
+          "seed": 11
+        },
+        "title": "Commander Krait",
+        "spec": {
+          "gear": {},
+          "hair": {
+            "style": "slick-back",
+            "volume": 1.06,
+            "length": 1.44,
+            "definition": 1.18
+          },
+          "palette": {
+            "Skin": "#a07e56",
+            "Hair": "#d9ab59",
+            "Top": "#a3936f",
+            "Bottom": "#a3936f",
+            "Shoes": "#a98251",
+            "OutfitSecond": "#49503e",
+            "Leather": "#785e3c",
+            "Helmet": "#88825d",
+            "HelmetTrim": "#4b5039",
+            "HairHighlight": "#ffdf91",
+            "OutfitTrim": "#555238"
+          },
+          "expression": {
+            "aperture": 0.82
+          },
+          "face": {
+            "seed": 11,
+            "age": 39,
+            "scalp": {
+              "style": "slick-back",
+              "type": "straight",
+              "length": 0.21,
+              "volume": 0.085,
+              "tousle": 0,
+              "ragged": 0,
+              "frizz": 0,
+              "front": 0.5,
+              "sides": 0.56,
+              "crown": 0.5,
+              "cut": null
+            }
+          },
+          "skin": {
+            "hairColour": "#d9ab59"
+          },
+          "outfit": {
+            "type": "outfit",
+            "style": "usField",
+            "pieces": [
+              {
+                "kind": "vest",
+                "cut": "rig"
+              }
+            ]
+          }
         }
       }
     }

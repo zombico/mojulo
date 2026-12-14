@@ -495,7 +495,7 @@ function __gpHold(e, m, rig, dt) {
   for (const k in __gpHeld) __gpHeld[k].grp.visible = false;
   if (e.id === __world.pilotId && window.__mojMuzzle) __gpMz(e.id, null);
   const camR = __world.camera && __world.camera.rule;
-  if (!camR || camR.type === 'eye' || e.id !== __world.pilotId) return;
+  if (!camR || camR.handsFree || camR.type === 'eye' || e.id !== __world.pilotId) return;
   const lo = e.rule && e.rule.gunplay && Array.isArray(e.rule.loadout) ? e.rule.loadout : null, w = e.weapon;
   const idx = e.loadoutIdx || 0, S0 = lo && lo[idx];
   if (!S0 || !S0.gunplay || !w || e.swingT != null || e.dodgeT != null || e.staggerT != null || e.tumble || e.downed || e.dead) return;

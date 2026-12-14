@@ -15,6 +15,8 @@
  *
  * Anything off the card is refused by name; nothing here rolls a die.
  */
+import { readStreetDetail } from '../street-detail.js';
+import { readStreetSigns } from '../street-signs.js';
 import { readCars } from './traffic.js';
 import { readGreen } from './green.js';
 import { readSeason } from './foliage.js';
@@ -28,7 +30,7 @@ import { readCityLook, readPaint } from './look.js';
 import { readSegments } from './segments.js';
 import { ENTER, readInside } from './doors.js';
 
-export const CITY_KEYS = Object.freeze(['kind', 'seed', 'title', 'grammar', 'paint', 'play', 'board', 'spine', 'districts', 'sites', 'transit', 'lots', 'segments', 'level', 'cars', 'people', 'green', 'season', 'waive', 'fidelity', 'notes', 'cityRef', 'edifices']);
+export const CITY_KEYS = Object.freeze(['kind', 'seed', 'title', 'grammar', 'paint', 'play', 'board', 'spine', 'districts', 'sites', 'transit', 'lots', 'segments', 'level', 'cars', 'people', 'green', 'season', 'waive', 'fidelity', 'streetDetail', 'streetSigns', 'notes', 'cityRef', 'edifices']);
 /** How the world draws it: every lot in its facade (the default), or the massing alone (a plan judged as a plan). */
 export const FIDELITIES = Object.freeze(['facade', 'massing']);
 /** The channels every world kind wears (world-scene.js reads them; the plan never does). The live light's three
@@ -93,6 +95,8 @@ export function readCityPlan(rec) {
   const G = resolveGrammar(grammar);
   readCityLook(rec.look);
   readPaint(rec.paint);
+  const streetDetail = readStreetDetail(rec.streetDetail);
+  const streetSigns = readStreetSigns(rec.streetSigns);
   if (rec.cars !== undefined) readCars(rec.cars);
   if (rec.green !== undefined) readGreen(rec.green, null);
   if (rec.season !== undefined) readSeason(rec.season);
@@ -204,7 +208,7 @@ export function readCityPlan(rec) {
   const waive = list(rec.waive, 'waive');
   if (!waive.every((w) => typeof w === 'string' && w.length)) no("waive is a list of '<law>' or '<law>:<subject>'");
   if (rec.city !== undefined) no(`city: a segment level reads its city by ref ('${rec.city}'); resolve it first (plan/ref.js withCityRef)`);
-  return { seed, grammar, play, board, spine, districts, sites, transit, lots, waive, fidelity, ...(segments ? { segments } : {}), ...(level ? { level } : {}), ...(rec.look !== undefined ? { look: rec.look } : {}), ...(rec.paint !== undefined ? { paint: rec.paint } : {}), ...(rec.cars !== undefined ? { cars: rec.cars } : {}), ...(rec.green !== undefined ? { green: rec.green } : {}), ...(rec.season !== undefined ? { season: rec.season } : {}), ...(rec.people !== undefined ? { people: rec.people } : {}), ...(rec.edifices !== undefined ? { edifices: rec.edifices } : {}) };
+  return { seed, grammar, play, board, spine, districts, sites, transit, lots, waive, fidelity, ...(streetDetail ? { streetDetail } : {}), ...(streetSigns ? { streetSigns } : {}), ...(segments ? { segments } : {}), ...(level ? { level } : {}), ...(rec.look !== undefined ? { look: rec.look } : {}), ...(rec.paint !== undefined ? { paint: rec.paint } : {}), ...(rec.cars !== undefined ? { cars: rec.cars } : {}), ...(rec.green !== undefined ? { green: rec.green } : {}), ...(rec.season !== undefined ? { season: rec.season } : {}), ...(rec.people !== undefined ? { people: rec.people } : {}), ...(rec.edifices !== undefined ? { edifices: rec.edifices } : {}) };
 }
 
 /**
