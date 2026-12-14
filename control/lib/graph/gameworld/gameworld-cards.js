@@ -415,14 +415,14 @@ function mainQuestCard() {
 
 function guide() {
   return lines(
-    'THE GAME BOOK — design a game top down, then let the rail make it. You DESIGN; design_game makes, keeps and remakes.',
+    'THE GAME BOOK — design top down. design_game makes, keeps and remakes.',
+    'Compact loop: get_catalyst({id:"game-studio",stage:"start"}), then design_game with readout:"studio".',
     '',
-    'SIZE THE ASK first. THEIR game (a hero, powers, gear, a story, anything they brought): ask what they brought',
-    '(gameworld-producer), then { world: { name } }: it answers what to ask, nothing stored. Write `levels` once the',
-    'first can be named, never invented; then the book below, by chapter (gameworld-studio), from a ticket:',
-    '`ask: { intent }` with its first patch (gameworld-ledger). ONLY one level, a simple goal (reach, collect, survive,',
-    'avoid), no powers, stats or progression: the QUICK path, one call, made at once, nothing asked first; read',
-    'gameworld-quick only. Several levels, no hero: COMPOSE, { compose: { prompt } }, then run.',
+    'SIZE THE ASK. THEIR game (hero, powers, gear, story or supplied material): ask what they brought',
+    '(gameworld-producer). { world: { name } } returns the next question without storing. Write levels when',
+    'the first can be named. Use chapters (gameworld-studio) and ask: { intent } on the first patch (gameworld-ledger).',
+    'QUICK (gameworld-quick) only for a simple one-level goal (reach, collect, survive, avoid) without powers,',
+    'stats or progression. Several levels without a hero: COMPOSE, { compose: { prompt } }, then run.',
     '',
     'THE LOOP (each page answers ONE question, from the brief and the pages above it; never from a default):',
     '  intent      what game is it? its cube; the world is laid for it (gameworld-intent)',

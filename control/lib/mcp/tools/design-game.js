@@ -42,6 +42,7 @@ import {
 import { sameness, grounding, authorship, compareWorlds, REFERENCES } from '@/lib/graph/gameworld/advice.js';
 import { intentReport, cubeOfWorld } from '@/lib/graph/gameworld/intent.js';
 import { compilerGaps, formGaps } from '@/lib/graph/gameworld/resonance.js';
+import { studioReadout } from '@/lib/graph/gameworld/studio-readout.js';
 import { deliveryPlan } from '@/lib/graph/gameworld/delivery-goal.js';
 import { AUDIT_STEP } from '@/lib/graph/gameworld/runner.js';
 import { stampGlyphEra } from '@/lib/graph/gameworld/world.js';
@@ -434,7 +435,7 @@ async function runWorld(ref, world, { force = false, check = false, budgetMs = r
 
 /** The pre-compile check (design-game-check.js) on the world as it stands: its plan, each order as its door would read
  * it, the refs they name, and the build left, priced. Advice: a run goes ahead whatever it says. */
-async function compileReadout(ref, world, { check = false } = {}) {
+async function compileReadout(ref, world, { check = false, studio = false } = {}) {
   let W = world;
   let steps;
   // (with the levels a run would lay from the main quest, and its planned beats priced apart; a composite's build its
@@ -456,7 +457,8 @@ async function compileReadout(ref, world, { check = false } = {}) {
   // walk; with a check, the stages the walk cannot prove and why
   const report = walkReport(W, steps), walk = report ? { ...(report.plan ? { plan: report.plan } : {}), ...(check && report.unwalked ? { unwalked: report.unwalked } : {}) } : null;
   const levels = steps.filter((s) => s.key.startsWith('level-')).length;
-  return { ...deliveryPlan(W, steps), ...compileCheck(steps, { actions, row: (r) => SketchRepository.getByRef(r), budgetMs: runBudgetMs(), plannedBeats: plays?.planned.length ?? 0 }), ...(walk && Object.keys(walk).length ? { walk: { levels, ...walk } } : {}) };
+  const held = studio && Object.entries(actions).filter(([, action]) => ['taken', 'edited', 'adopt'].includes(action));
+  return { ...(held?.length ? { held: Object.fromEntries(held) } : {}), ...deliveryPlan(W, steps), ...compileCheck(steps, { actions, row: (r) => SketchRepository.getByRef(r), budgetMs: runBudgetMs(), plannedBeats: plays?.planned.length ?? 0 }), ...(walk && Object.keys(walk).length ? { walk: { levels, ...walk } } : {}) };
 }
 
 // the sport game's laws said when they hold too (gameworld/runner.js sportLaws, sportStyle)
@@ -859,7 +861,7 @@ export async function designGameHandler(input, context = {}) {
   // a job's seat (`as`): its own view and its report, nothing else; its chapter defaults to its unit
   const seat = as !== undefined ? jobSeat(input) : null;
   const chapter = named ?? seat?.unit;
-  if (shape !== undefined && shape !== 'full' && shape !== 'changed') throw new Error("design_game: readout is 'full' (the default) or 'changed'");
+  if (shape !== undefined && shape !== 'full' && shape !== 'changed' && shape !== 'studio') throw new Error("design_game: readout is 'full' (the default), 'changed' or 'studio'");
   // one chapter's readout (gameworld/chapter-view.js): checked before anything is written
   if (req !== undefined) checkReq(req);
   // a ticket (gameworld/asks.js): the intent acted on, cut only when the call does work; a trace reads the ledger
@@ -900,6 +902,7 @@ export async function designGameHandler(input, context = {}) {
     if (kept?.world) return { ...(await designGameHandler({ ...input, world: kept.world }, context)), pitch: { stored: true, ...kept.laid } };
     const S0 = startReadout({ ...written, ...(title && written.name === undefined ? { name: title } : {}) });
     const S = kept?.unlaid ? { ...S0, pitch: { stored: false, why: kept.unlaid } } : S0;
+    if (shape === 'studio' && !chapter) return studioReadout(S);
     const rail = (() => { try { return platformerStart(written); } catch { return null; } })();
     return rail ? { ...S, next: [...S.next, { step: 'first-level', rail: 'platformer', ...rail, card: 'gameworld-course' }], cards: [...S.cards, 'gameworld-course'] } : S;
   }
@@ -1547,8 +1550,8 @@ async function afterWrite(ref, { approve, revise, note, run, force, check, compa
   const full = { ...readout(ref, W, { ...context, priorWorld: before ?? null }), ...(await fightReadout(W)) };
   // the pre-compile check, on a run (what is left of the build) and on a chapter's view (each department its own
   // blockers): what a run would hit, found before it is made; a next move while anything blocks
-  if (run || chapter) {
-    full.compile = await compileReadout(ref, W, { check: check === true });
+  if (run || chapter || shape === 'studio') {
+    full.compile = await compileReadout(ref, W, { check: check === true, studio: shape === 'studio' && !chapter });
     if (full.compile.blockers) full.next = [...full.next, { step: 'compile', blockers: full.compile.blockers.length, card: 'gameworld-next' }];
     // a check that walks none says why (the plan's findings, the stages the walk cannot prove), never nothing
     if (check === true && !full.audits && full.compile.walk) { const { levels: of, ...why } = full.compile.walk; full.audits = { gate: 'machine', proved: 0, of, ...why }; }
@@ -1685,6 +1688,10 @@ async function afterWrite(ref, { approve, revise, note, run, force, check, compa
     const R = own ? reqView(ref, own, ledger.L.reqs, { W, parts: ledgerStamps(ref, W), seat, agents: !seat && clientTakesJobAgents(context?.mcpSessionId ? getClientInfo(context.mcpSessionId) : null) }) : null;
     return { ok: true, readout: 'chapter', ...view, ...(seat ? { as: `${seat.job.req}.${seat.job.id}` } : {}), ...(R ? { req: R } : {}), ...(!seat && req !== undefined && full.reqs ? { reqs: full.reqs } : {}), ...(ticket ? { ask: ticket } : {}), ...share };
   }
+  if (shape === 'studio') return { ...studioReadout(full, W, { ran: !!ran }), ...(req !== undefined && full.reqs ? { reqs: full.reqs } : {}),
+    ...(check ? { ...eyes, ...errandProof, ...gauntletProof, ...missionProof, ...flightProof, playthrough: full.playthrough } : {}),
+    ...(comparison ? { comparison } : {}),
+    ...(share.share ? { share: { draft: share.share.draft, ask: share.share.ask } } : {}) };
   if (shape !== 'changed') return { ok: true, ...full, ...(ran ? { ran } : {}), ...(resonance ? { resonance } : {}), ...eyes, ...errandProof, ...gauntletProof, ...missionProof, ...flightProof, ...(comparison ? { comparison } : {}), ...share };
   return { ok: true, readout: 'changed', ...changedOnly(full, before ? readout(ref, before, context) : null), ...(req !== undefined && full.reqs ? { reqs: full.reqs } : {}), ...(ran ? { ran: ran.filter((r) => r.action !== 'keep' && r.action !== 'waiting') } : {}), ...(resonance ? { resonance } : {}), ...eyes, ...errandProof, ...gauntletProof, ...missionProof, ...flightProof, ...(comparison ? { comparison } : {}), ...share };
 }
@@ -1792,7 +1799,7 @@ export function registerDesignGameTools() {
         check: { type: 'boolean' },
         example: { type: 'string' },
         compare: { type: 'string' },
-        readout: { type: 'string', enum: ['full', 'changed'] },
+        readout: { type: 'string', enum: ['full', 'changed', 'studio'], description: 'studio returns the book ref, producer question, machine status and game-studio catalyst stage. Explicit chapters retain their full detail.' },
         quick: { type: 'object', description: 'One level, one goal (gameworld-quick). Supply { goal, world: { id } }. Choose a short lower-case quick.world.id.' },
         compose: { type: 'object', description: '{ prompt, levels?, seed?, name? }' },
         chapter: { type: 'string' },

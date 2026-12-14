@@ -89,3 +89,38 @@ On an ordinary book write, `advice.mapBudget` points out the largest literal gri
 - The 28-tile comparison is one tested example. Tile complexity depends on terrain, buildings, dressing and render settings. No page size guarantees a memory fit.
 
 When memory is tight, try the critical path in a smaller copy before expanding. Check the map again after resizing because changing the layout moves doors and can change the walk. For planned interconnected maps, check the apron before splitting pages further. A single-page delivery goal does not support conversion into zones. The advisor never shrinks a user's map or substitutes Quick Game.
+
+## Study 21 · How much does the agent need to read to keep designing?
+
+Keep the design book in Mojulo. Bring one decision into the conversation. For a new game, start with the first command. When returning to a book in the same store, use the second with its saved ref.
+
+```sh
+mojulo call get_catalyst --json '{"id":"game-studio","stage":"start"}'
+mojulo call design_game --json '{"ref":"<book ref>","readout":"studio"}'
+```
+
+Follow the producer question and any open review. A ready machine cannot answer those for the creator. Intake with only a name gives a question and no saved book. Once the agent writes a level, keep the book ref through edits and builds. Read the indicated stage with the same catalyst id. A missing parcel handoff leads to `delivery`. A pending build stays on the book. Use `gameRef` for the current result, and treat `previousGameRef` as an earlier iteration. The play stage asks the agent to test the experience.
+
+When a decision needs evidence, request an explicit chapter such as `build` or `level:harbor`. Omit the readout selector to inspect the full book. A locally minted method can also use unique `## @name` headings on their own lines. Keep each section self-contained. A stage read gives just that section with its identity and revision. Read the whole method for host and installation instructions.
+
+### Controlled replay
+
+From `control`, run `node scripts/studio-context-study.mjs --run` to include two real builds. Omit `--run` to stop at preflight. Each path gets its own disposable store. Every call starts a new CLI process.
+
+Both paths use the same prewritten Sunset Post book, seed 306, on the compact Bramble Bay layout. Withhold the goal, detect the gap, patch it, verify three guided deliveries by dusk with no exit victory and a 28-tile page, build, then recover the same game ref in another process. The baseline reads the complete catalyst once and uses the build chapter for preflight. The compact path reads all five stages once each.
+
+| UTF-8 bytes | Full | Staged + studio |
+| --- | ---: | ---: |
+| Catalyst guidance | 13,281 | 2,241 |
+| Six design replies | 83,030 | 4,382 |
+| All replies | 96,311 | 6,623 |
+| Largest reply | 20,662 | 936 |
+| Resume alone | 17,913 | 843 |
+| JSON arguments | 2,701 | 2,856 |
+| Arguments and replies | 99,012 | 9,479 |
+
+Both builds and both recoveries passed. The four extra calls cost 155 additional argument bytes across the round. Replies shrank by 93.1%, or 90.4% counting arguments too. Of the 89,688 reply bytes saved, 78,648 came from the design readouts. Paging the instructions alone would still have left the agent reading the book repeatedly.
+
+These numbers count pretty-printed CLI stdout including line endings and compact JSON inputs. They exclude stderr, tool schemas, invocation overhead, model reasoning and conversation history. No token, subscription, speed or memory savings were measured. The five guidance pages have a 512-byte regression test. Long briefs, checks, reviews and larger books can increase studio replies.
+
+This replay supplies the design and patch. It measures the cost of carrying an existing creative decision through a build. Study 19 covers browser play separately. The next test is whether a fresh agent given only the player's words discovers the method, invents a coherent book and verifies the playable outcome within its budget. Count any extra vocabulary, chapter reads and retries in that trial.
