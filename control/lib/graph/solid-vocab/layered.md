@@ -283,6 +283,13 @@ Enable travel with spec.motion {"walk":true,"jog":true,"sprint":true}. See hero-
 Set spec.animeFlow to true for secondary motion on an anime hero. The clip bake moves the back and side locks,
 pleated skirt, outer skirt and detached sleeves where present. For clearance around a wide hem try
 `"motion":{"walk":{"armOut":8}}` (0 to 45 degrees per shoulder). The fringe keeps its pose.
+For a planted turn use a facing angle in degrees (±45) on clip keys. For example,
+`"clips":{"turn":{"seconds":2,"keys":[{"facing":-15},{"facing":20},{"facing":20},{"facing":-15}]}}`.
+With animeFlow enabled, add a gust to a clip to lift the loose pieces even during a held pose.
+`"clips":{"wind":{"seconds":3,"keys":[{}],"gust":[3.8,-2.8,0.55]}}` uses model-space air velocity
+in metres per second (Z up, vector length at most 8). It rises, fades and leaves time to settle.
+The wind is baked into that clip. For braking, use `"motion":{"walk":{"armOut":8},"walkStop":{"seconds":0.95}}`
+to carry the walk's cloth motion and arm clearance into the stop.
 Run `mojulo pack_character update_character --json '{"ref":"<ref>","review":{"mode":"gait"}}'`.
 MCP uses the same arguments. Send only ref and review. Open review.file locally or review.url on the server.
 Each panel is an independent World viewer. Drag to orbit and use the clip selector to change playback.

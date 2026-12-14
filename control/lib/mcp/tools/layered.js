@@ -1350,7 +1350,7 @@ export function validateHeroSpec(spec, { staleScale = false } = {}) {
   // `seconds` only on the anime head
   const landmark = spec.head === undefined || spec.head === 'landmark', relational = spec.head === 'relational' || (spec.form === 'realistic' && spec.head === undefined);
   // (and the channels its worn pieces add: the wings' beat, outfit-plan.js pieceChannels)
-  errs.push(...validateHeroClips(spec.clips, { jaw: jawedHead(spec), face: spec.head === 'anime', western: landmark || relational, expression: landmark, hands, channels: isOutfitBuild(spec.outfit) ? pieceChannels(outfitPieces(spec.outfit)) : [] }));
+  errs.push(...validateHeroClips(spec.clips, { animeFlow: spec.animeFlow, jaw: jawedHead(spec), face: spec.head === 'anime', western: landmark || relational, expression: landmark, hands, channels: isOutfitBuild(spec.outfit) ? pieceChannels(outfitPieces(spec.outfit)) : [] }));
   if (spec.blink !== undefined && spec.blink !== null) {
     if (spec.head !== 'anime' && !landmark) errs.push(`blink: the ambient blink is the anime or the landmark head's (head: 'anime' | 'landmark')`);
     else if (typeof spec.blink !== 'boolean') errs.push('blink: false turns the hero\'s ambient blink off (true is the default and not stored)');

@@ -417,6 +417,12 @@ export function heroStop(gait, R, { from = 'walk', lead = 'R', seconds, effort =
     { t: 0, pose, sink, [`heel${lead}`]: heelOf[lead], [`heel${trail}`]: heelOf[trail], [`ground${lead}`]: 1e-5, [`ground${trail}`]: 1, [`foot${lead}`]: 0, [`foot${trail}`]: f0 },
     ...(lead === 'R' ? k : mirrored(k)),
   ];
+  // Keep the walk's garment clearance through the catch step.
+  const armOut = gait.spec?.walk?.armOut;
+  if (armOut) for (const { pose: p } of keys.slice(1)) {
+    p.shL = { ...p.shL, yaw: armOut };
+    p.shR = { ...p.shR, yaw: -armOut };
+  }
   const T = seconds ?? MOTION_GAITS[`${from}Stop`]?.seconds ?? 0.75;
   const J = keyedClip({ seconds: T, keys }, R);
   return { fn: J.fn, seconds: J.seconds, stop: { from, lead, phase: Math.round(phase * 1e4) / 1e4 } };

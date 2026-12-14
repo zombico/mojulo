@@ -143,7 +143,7 @@ const SPINE_WORDS = { curl: 'amount', arch: 'amount', lean: ['forward', 'back'],
 export const GESTURE_KEYS = ['support', 'crouch', 'spine', 'pelvis', 'hinge', 'shoulders', 'neck', 'head', 'glance', 'armL', 'armR', 'legL', 'legR', 'shL', 'shR', 'hipL', 'hipR', 'elbowL', 'elbowR', 'kneeL', 'kneeR', 'stance', 'stagger', 'heelL', 'heelR'];
 /** Every word a door clip's key takes: the stand's, the rig's heel and lift channels, and the jaw chain on a head that
  * has one. */
-export const CLIP_KEYS = [...GESTURE_KEYS, 'lift', 'jaw'];
+export const CLIP_KEYS = [...GESTURE_KEYS, 'lift', 'jaw', 'facing'];
 /** The hand's words, on a hero whose hand has a wrist and digits (the structured core, hero-hand.js): `wristL` / `wristR`
  * (flex, or { flex, deviation, twist }, degrees) and `fingersL` / `fingersR` (a curl in degrees over the relaxed rest,
  * a curl per digit, a hand word, a HAND SHAPE (hero-digits.js: crane beak, tiger claw … solved on the hero's own rig,
@@ -190,7 +190,7 @@ function gestureObjectErrors(g, label, clip = null, hands = false) {
     if (!KEYS.includes(k)) { errs.push(`${at}: ${INERT[k] ? `${INERT[k]}, so the ${noun} refuses it` : `not a ${noun} word`} (have ${KEYS.join(', ')})`); continue; }
     if (k === 'support') { const S = clip ? ['both', 'L', 'R', 'none'] : ['both', 'L', 'R']; if (!S.includes(v)) errs.push(`${at}: ${S.map((s) => `'${s}'`).join(' | ')} (the planted foot or feet${clip ? '; none: both free' : ''})`); }
     else if (k === 'crouch') { if (!(fin(v) && v >= 0 && v <= 1)) errs.push(`${at}: 0 (standing) … 1 (a deep squat)`); }
-    else if (k === 'pelvis' || k === 'shoulders') { if (!inRange(v, [-RANGE.girdle, RANGE.girdle])) errs.push(`${at}: degrees, within ±${RANGE.girdle} (the girdle's turn)`); }
+    else if (k === 'pelvis' || k === 'shoulders' || k === 'facing') { if (!inRange(v, [-RANGE.girdle, RANGE.girdle])) errs.push(`${at}: degrees, within ±${RANGE.girdle} (the girdle's turn)`); }
     else if (k === 'hinge') { if (!inRange(v, RANGE.hinge)) errs.push(`${at}: degrees, ${RANGE.hinge[0]} … ${RANGE.hinge[1]} (the trunk hinging over the hips)`); }
     else if (k === 'spine') {
       if (!isObj(v)) { errs.push(`${at}: { ${Object.keys(SPINE_WORDS).join(', ')} }`); continue; }
@@ -247,7 +247,7 @@ const CLIP_SECONDS = [0.25, 60];
  * refusal points at). A channel a worn piece adds (`channels`: the wings') takes its degrees. `gesture` is the stand's and
  * refuses here. Another head's refusals read as before the anime forms:
  * an object that names neither `keys` nor `seconds` is refused as a list. */
-export function validateHeroClips(clips, { jaw = false, face = false, western = false, expression = false, hands = false, channels = [] } = {}, label = 'clips') {
+export function validateHeroClips(clips, { animeFlow = false, jaw = false, face = false, western = false, expression = false, hands = false, channels = [] } = {}, label = 'clips') {
   if (clips === undefined || clips === null) return [];
   if (!isObj(clips)) return [`${label}: { <name>: [keys]${face ? ' | { seconds, keys }' : ''} | false } — each key an object of pose words (${CLIP_KEYS.join(', ')})`];
   const errs = [];
@@ -265,7 +265,12 @@ export function validateHeroClips(clips, { jaw = false, face = false, western = 
     else if (keys === false) continue;
     else if (isObj(keys) && (face || 'keys' in keys || 'seconds' in keys)) {
       // the clip with its designed duration: `{ seconds, keys }` (the anime hero's; `{ keys }` alone is the list)
-      for (const k of Object.keys(keys)) if (k !== 'seconds' && k !== 'keys') errs.push(`${at}.${k}: a clip is [keys] or { seconds, keys }`);
+      for (const k of Object.keys(keys)) if (k !== 'seconds' && k !== 'keys' && k !== 'gust') errs.push(`${at}.${k}: a clip is [keys] or { seconds, keys }`);
+      if (keys.gust !== undefined) {
+        if (!face || !animeFlow) errs.push(`${at}.gust: requires animeFlow on an anime hero`);
+        if (!Array.isArray(keys.gust) || keys.gust.length !== 3 || !keys.gust.every(fin) || !(Math.hypot(...keys.gust) <= 8))
+          errs.push(`${at}.gust: [x, y, z] with peak speed at most 8 m/s`);
+      }
       if (keys.seconds !== undefined) {
         if (!face) errs.push(`${at}.seconds: a designed duration is the anime hero's (head: 'anime'); this hero's clips play one second in an export and three on the World page`);
         else if (!inRange(keys.seconds, CLIP_SECONDS)) errs.push(`${at}.seconds: the clip's length in seconds, ${CLIP_SECONDS[0]} … ${CLIP_SECONDS[1]}`);

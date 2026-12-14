@@ -236,7 +236,15 @@ describe('animeFlow', () => {
       }, pieces: [{ kind: 'detachedSleeve', pair: true, gap: 0.019, flareGap: 0.034 }] } };
     expect(heroRecord({ ...spec, animeFlow: false })).toEqual(heroRecord(spec));
     expect(() => heroRecord({ ...spec, animeFlow: 'yes' })).toThrow(/animeFlow/);
-    const { mesh, recipe, hero, manifest } = heroOf({ ...spec, animeFlow: true });
+    const crosswind = { seconds: 2, keys: [{}], gust: [3, -2, 0] };
+    const pivot = { seconds: 2, keys: [{ facing: -14 }, { facing: 16 }] };
+    expect(() => heroRecord({ ...spec, clips: { crosswind } })).toThrow(/gust/);
+    for (const gust of [[6, 6, 0], [1, NaN, 0], [1, 0]]) {
+      expect(() => heroRecord({ ...spec, animeFlow: true, clips: { crosswind: { ...crosswind, gust } } })).toThrow(/gust/);
+    }
+    expect(() => heroRecord({ ...spec, clips: { pivot: [{ facing: 91 }] } })).toThrow(/facing/);
+    const { mesh, recipe, hero, manifest } = heroOf({ ...spec, animeFlow: true,
+      motion: { walk: true, walkStop: true }, clips: { crosswind, pivot } });
     const H = heroClothRig(mesh, recipe, hero, manifest.plan), R = validateRig(recipe.rig);
     const parts = new Set(H.strings.map(s => s.part));
     for (const name of ['hairFormBackC', 'hairFormSideL', 'skirt_skirt', 'outerSkirt_skirt', 'adorn.detachedSleeveL', 'adorn.detachedSleeveR']) {
@@ -249,7 +257,18 @@ describe('animeFlow', () => {
     expect([...parts].some(p => p.includes('Fringe'))).toBe(false);
     expect(H.R.bones.length).toBeLessThanOrEqual(256);
     const L = locomotionClips(recipe.locomotion, R);
-    const walk = bakeClothClips(H, L.clips, R, L).walk;
+    const { walk, walkStop, crosswind: wind, pivot: turn } = bakeClothClips(H, {
+      walk: L.clips.walk, walkStop: L.clips.walkStop, crosswind: recipe.clips.crosswind, pivot: recipe.clips.pivot,
+    }, R, { ...L, seconds: { ...L.seconds, crosswind: 2, pivot: 2 } });
+    expect(turn.keys).toBeGreaterThanOrEqual(40);
+    expect(turn(0).facing).toBe(-14);
+    expect(wind(0).flow).toEqual(wind(1).flow);
+    expect(wind(0.35).flow).not.toEqual(wind(0).flow);
+    const cold = bakeClothClips(H, { walkStop: L.clips.walkStop }, R, L).walkStop;
+    expect(walkStop(0).flow).not.toEqual(cold(0).flow);
+    const { flow: braking, ...contact } = walkStop(0);
+    expect(contact).toEqual(L.clips.walkStop(0));
+    expect(Object.values(braking).flat().every(Number.isFinite)).toBe(true);
     expect(walk(0).flow).toEqual(walk(1).flow);
     const { flow, ...body } = walk(0.25);
     expect(body).toEqual(L.clips.walk(0.25));

@@ -36,6 +36,7 @@ const SOLVE = Object.freeze({ substep: 1 / 120, settle: 4 });
 const MAX_BONES = 256;
 /** the World page's seconds for a clip that carries none (the rig preview's period) */
 const PAGE_PERIOD = 3;
+const smooth = x => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x);
 /** A MOVE's cloth (a moveset's swing clip, `fn.move.family` 'swing': the whole body turned through a blow in under half a
  * second): its sway off the drape it settles to at the move's first pose kept at `share` of what the solver gives, so the
  * cloth answers the turn without its strings lagging so far behind the body that their corners tear into shards */
@@ -92,7 +93,8 @@ export function heroClothRig(mesh, recipe, hero, plan = null) {
   const H = flowRig(mesh, rec, { hair, pieces, legs: true });
   if (!H.strings.length || H.R.bones.length > MAX_BONES) return null;
   ridersOf(mesh, rec, H, new Set(Object.keys(pieces)));
-  return { ...H, register: clothRegisterOf(hero) };
+  const gusts = Object.fromEntries(Object.entries(hero?.clips ?? {}).filter(([, c]) => c?.gust).map(([k, c]) => [k, c.gust]));
+  return { ...H, register: clothRegisterOf(hero), ...(hero?.animeFlow ? { animeFlow: true, gusts } : {}) };
 }
 
 /**
@@ -182,14 +184,35 @@ export function bakeClothClips(H, clips, R, { seconds = null, speeds = null, key
     const fn = typeof clip === 'function' ? clip : layeredClip(clip, R);
     // (simulated over the seconds its consumers play it: the pack's, which the page and an export both play
     // (hero-gesture.js clothClipSeconds), an act's own clock, else the page's period)
-    const K = typeof clip === 'function' && clip.keys > 0 ? clip.keys : keys, once = fn.once === true, s = seconds?.[name] > 0 ? seconds[name] : fn.act?.seconds > 0 ? fn.act.seconds : PAGE_PERIOD;
+    const gust = Object.hasOwn(H.gusts ?? {}, name) ? H.gusts[name] : null;
+    const turn = H.animeFlow && Array.isArray(clip) && clip.some(p => p.facing);
+    const brake = H.animeFlow && fn.stop && typeof clips[fn.stop.from] === 'function' ? fn.stop : null;
+    const K0 = typeof clip === 'function' && clip.keys > 0 ? clip.keys : keys, once = fn.once === true, s = seconds?.[name] > 0 ? seconds[name] : fn.act?.seconds > 0 ? fn.act.seconds : PAGE_PERIOD;
+    // A gust drives a held pose, too. Sample it densely enough to read the recovery.
+    const K = gust || turn ? Math.max(K0, Math.min(96, Math.ceil(s * 20))) : K0;
     // simulated between the keys: `sub` samples a key, the keys among them
     const sub = Math.max(1, Math.ceil((s * SIM_HZ) / Math.max(1, once ? K - 1 : K))), M = once ? (K - 1) * sub + 1 : K * sub;
     const poses = Array.from({ length: M }, (_, m) => fn(once ? (M > 1 ? m / (M - 1) : 0) : m / M));
     const v = speeds?.[name] > 0 ? speeds[name] : 0, air = [0, -reg.travel * v, 0];
     // a held pose (a stand, a one-key clip): settled once, every key the same
-    const still = poses.every((p) => JSON.stringify(p) === JSON.stringify(poses[0]));
-    const sim = still ? simulateClip(H, [poses[0]], s, { ...SOLVE, loop: false, air: () => air }) : simulateClip(H, poses, s, { ...SOLVE, loop: !once, air: () => air });
+    const still = !gust && !brake && poses.every((p) => JSON.stringify(p) === JSON.stringify(poses[0]));
+    let sim;
+    if (brake) {
+      // Lead into the exact braking phase at the stop's sampling rate. Keep
+      // the last cycle's velocities and release the travel wind at contact.
+      const dt = s / (M - 1), period = seconds?.[brake.from] || 1;
+      const count = Math.ceil(period / dt);
+      const run = Array.from({ length: count }, (_, i) => clips[brake.from]((brake.phase + 2 - (count - i) * dt / period) % 1));
+      const speed = speeds?.[brake.from] || 0;
+      sim = simulateClip(H, [...run, ...poses], s + count * dt, { ...SOLVE, loop: false,
+        air: t => [0, -reg.travel * speed * (1 - smooth((t - count * dt) / (0.32 * s))), 0] }).slice(count);
+    } else {
+      const wind = gust ? t => {
+        const u = t / s, strength = smooth((u - 0.08) / 0.2) * (1 - smooth((u - 0.34) / 0.28));
+        return air.map((v, i) => v + strength * gust[i]);
+      } : () => air;
+      sim = simulateClip(H, still ? [poses[0]] : poses, s, { ...SOLVE, loop: !still && !once, air: wind });
+    }
     // (a move's swing calmed toward its drape, CLOTH_SWING)
     const rest = !still && fn.move?.family === 'swing' ? simulateClip(H, [poses[0]], s, { ...SOLVE, loop: false, air: () => air })[0].flow : null;
     const calm = (f) => (rest ? Object.fromEntries(Object.entries(f).map(([q, v]) => [q, rest[q] ? v.map((x, a) => rest[q][a] + (x - rest[q][a]) * CLOTH_SWING.share) : v])) : f);

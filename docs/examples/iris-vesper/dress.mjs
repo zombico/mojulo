@@ -74,7 +74,17 @@ dusk.palette.HairHighlight = '#DAC8FF';
 writeFileSync(join(out, 'Iris-Dusk.json'), JSON.stringify(dusk, null, 2) + '\n');
 const flow = { ...dusk, animeFlow: true, motion: { walk: { armOut: 8, armSwing: 16, heelMax: 43, swingLift: 34 } } };
 writeFileSync(join(out, 'Iris-Flow.json'), JSON.stringify(flow, null, 2) + '\n');
-const studies = { Flow: flow, Dusk: dusk, Waves: waves, Silk: silk, Iris: iris, Evening: evening };
+const pivot = (facing, yaw, shoulders = 0) => ({
+  facing, shoulders, head: { yaw }, crouch: 0.045,
+  shL: { yaw: 10, pitch: 5 }, shR: { yaw: -10, pitch: -5 }, elbowL: 12, elbowR: 15,
+});
+const breeze = { ...flow, motion: { ...flow.motion, walkStop: { seconds: 0.95 } }, clips: {
+  turn: { seconds: 2.4, keys: [pivot(-18, -6), pivot(-16, 18, 5), pivot(23, 14, 9),
+    pivot(21, 4, 1), pivot(21, 4), pivot(18, -16, -6), pivot(-20, -10, -7), pivot(-18, -6)] },
+  crosswind: { seconds: 3, gust: [3.8, -2.8, 0.55], keys: [pivot(0, 6)] },
+} };
+writeFileSync(join(out, 'Iris-Breeze.json'), JSON.stringify(breeze, null, 2) + '\n');
+const studies = { Breeze: breeze, Flow: flow, Dusk: dusk, Waves: waves, Silk: silk, Iris: iris, Evening: evening };
 const study = process.argv[3];
 for (const [name, input] of Object.hasOwn(studies, study) ? [[study, studies[study]]] : [
   ['Petal', petal],
