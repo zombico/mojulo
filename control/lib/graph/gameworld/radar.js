@@ -197,7 +197,13 @@ export function sceneThings(W, me, goal) {
   const out = [];
   if (goal) out.push({ at: goal, kind: 'goal', pin: true });
   for (const e of (W && W.entities) || []) {
-    if (!e || e === me || !e.transform || e.isCamera || e.dormant || e.downed || e.gone || !e.team || e.team === me.team || !e.body || !e.body.hittable) continue;
+    if (!e || e === me || !e.transform || e.isCamera || e.dormant || e.downed || e.gone || !e.body || !e.body.hittable) continue;
+    // A frame wingman may be teamless. Allegiance never comes from its paint.
+    if (me.rule?.type === 'frame' && e.rule?.type === 'frame' && e.rule.mind?.ally && (!e.team || e.team === me.team)) {
+      out.push({ at: e.transform.pos, kind: 'ally', pin: true });
+      continue;
+    }
+    if (!e.team || e.team === me.team) continue;
     const T = { at: e.transform.pos, kind: 'foe' }, r = e.rule;
     // (a watcher whose rule shows its sight: its cone, its reach, whether it is calm, searching or has the pilot; the
     // boxes near it, and the pilot's eye as it stands now)
