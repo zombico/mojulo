@@ -1,4 +1,4 @@
-import { shapePetalDress } from './petal-dress.js';
+import { gradePetalWaist, shapePetalDress } from './petal-dress.js';
 /**
  * station-loft-plan — the RING PLAN: the compact, species-free authoring form of a layered recipe.
  *
@@ -388,7 +388,8 @@ export function expandPlan(plan, { body = null, kit = null } = {}) {
   // garment's, so an outfit's trims paint its hems and cuffs
   if (plan.paint?.length) { try { paintParts(parts, plan.paint); } catch (err) { fail(err.message); } }
   // Finalize the garment topology before any surface pins are resolved.
-  if (plan.garments?.some(g => g.drapeCut === 'petal')) shapePetalDress(parts);
+  const petalDress = plan.garments?.some(g => g.drapeCut === 'petal');
+  if (petalDress) shapePetalDress(parts);
   const recipe = { schema: 'layered-v1', frame: plan.frame, symmetry: plan.symmetry || { plane: 'x=0', policy: 'midline parts: right half authored, left half mirrored by name; side parts: right authored, left mirrored in x with R ↔ L renamed on the part and the slot' }, dials, parts, creases };
   if (palette) recipe.palette = palette;
   if (plan.emissive?.length) recipe.emissive = [...plan.emissive];   // groups that glow: baked full-bright, unshaded
@@ -430,6 +431,8 @@ export function expandPlan(plan, { body = null, kit = null } = {}) {
     Object.assign(recipe.parts, K.parts);
     if (adorn) adorn = adorn.filter((A) => !K.taken.has(A.id));
   }
+  // The kit adds the hidden waist facing and belt. Fit the full stack before baking adornments.
+  if (petalDress) gradePetalWaist(recipe.parts);
   if (plan.body || adorn?.length) {
     const errs = [...(plan.body ? validateBody(plan.body, recipe.parts) : []), ...(adorn ? validateKit(adorn, recipe.parts) : [])];
     if (errs.length) fail(errs.join('; '));

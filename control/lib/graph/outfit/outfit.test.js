@@ -64,6 +64,12 @@ describe('the cards', () => {
     const { recipe, mesh } = wear({ cast: 'female', head: 'anime', animeStyle: 'modern-anime', outfit });
     const { outerSkirt_skirt: outer, skirt_skirt: slip } = recipe.parts;
     const hem = outer.stations[11].points;
+    const width = s => Math.max(...Object.values(s.points).map(p => Math.abs(p[0])));
+    const above = recipe.parts.outer_torso.stations[1];
+    const waist = outer.stations[0];
+    expect(width(waist)).toBeLessThan(width(above) + 0.6 * (above.points.front[2] - waist.points.front[2]));
+    expect(width(waist)).toBeLessThan(width(outer.stations[1]));
+    expect(recipe.parts.petalClasp.stations[1].points.front[1]).toBeGreaterThan(hem.front[1]);
     expect(hem.front[2]).toBeGreaterThan(hem.back[2]);
     expect(hem.back[2]).toBeGreaterThan(slip.stations[11].points.back[2]);
     expect(slip.bandGroups['st9-st10']).toContain('TopFold');

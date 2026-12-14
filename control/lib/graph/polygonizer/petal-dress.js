@@ -44,6 +44,58 @@ function cutSkirt(part, petal) {
   }
 }
 
+// The overlapping waist rings inherit the widest point of the hip. Grade
+// their ease from the fitted torso, preserving the front dart. Fade the correction before the full skirt flare.
+export function gradePetalWaist(parts) {
+  const { top_torso: slip, outer_torso: bodice, skirt_skirt: skirt, outerSkirt_skirt: petals } = parts;
+  if (!bodice || !slip || !petals || !skirt || !parts.pelvis?.stations) return;
+  const width = s => Math.max(...Object.values(s.points).map(p => Math.abs(p[0])));
+  const waist = petals.stations[0], above = bodice.stations[1];
+  const waistZ = waist.points.front[2], span = above.points.front[2] - waistZ;
+  if (span <= 0) return;
+  const target = width(above) + 0.42 * span;
+  const takeIn = Math.max(0, 1 - target / width(waist));
+  const hip = parts.pelvis.stations.reduce((a, b) => width(a) > width(b) ? a : b);
+  const depth = waistZ - hip.points.front[2];
+  if (depth <= 0) return;
+  const belt = Object.entries(parts).filter(([id]) => /^belt.*_skirt$/.test(id)).map(([, p]) => p);
+  const inner = new Set([parts.topTail_pelvis, ...belt]);
+  for (const piece of [bodice, slip, parts.outerTail_pelvis, petals, skirt, ...inner]) {
+    if (!piece?.stations) continue;
+    for (const [i, station] of piece.stations.entries()) {
+      if ((piece === bodice || piece === slip) && i > 0) break;
+      for (const p of Object.values(station.points)) {
+        const t = Math.max(0, (waistZ - p[2]) / depth);
+        const reduction = piece === skirt ? Math.min(0.116, takeIn) * Math.max(0, 1 - t) :
+          takeIn * Math.max(0, 1 - t / 1.45) ** 2;
+        const scale = (1 - reduction) * (inner.has(piece) ? 0.91 : 1);
+        p[0] = round(p[0] * scale);
+        // Keep the front point over the slip. Retain extra room
+        // at the back for pleats over the seat.
+        if (piece === skirt) {
+          p[1] = round(p[1] * (1 - reduction * 0.75 - (p[1] < 0 ? 0.045 * Math.max(0, 1 - t / 1.6) : 0)));
+        } else {
+          const taper = p[1] < 0 ? 0.32 + 0.39 * Math.max(0, 1 - 3 * t) : 0.51;
+          p[1] = round(p[1] * (1 - taper * reduction) * (inner.has(piece) ? 0.9 : 1));
+        }
+      }
+    }
+  }
+  // A diamond clasp straddles the junction of the two turned edges.
+  const hem = petals.stations[(petals.stations.length / 2) - 1].points.front;
+  const y = hem[1], z = hem[2];
+  const size = (bodice.stations.at(-1).points.front[2] - z) * 0.075;
+  const slots = ['front', 'sideR', 'back', 'sideL'];
+  const stations = [-1, 0, 1].map((level, i) => {
+    const w = size * (level ? 0.09 : 1);
+    return { id: 'st' + i, u: i, points: Object.fromEntries(slots.map((name, k) =>
+      [name, [w * Math.sin(k * Math.PI / 2), y + size * 0.25 + w * 0.55 * Math.cos(k * Math.PI / 2), z + level * size * 1.45].map(round)])) };
+  });
+  parts.petalClasp = { layer: 1, closure: 'closed', group: 'Buckle', slots, stations,
+    caps: { back: [0, y + size * 0.25, z - size * 1.55], tip: [0, y + size * 0.25, z + size * 1.55] },
+    bind: { bone: skirt.bind.bone } };
+}
+
 export function shapePetalDress(parts) {
   const { top_torso: slip, outer_torso: bodice, skirt_skirt: skirt, outerSkirt_skirt: petals } = parts;
   if (!slip || !bodice || !skirt || !petals) return;
@@ -66,17 +118,4 @@ export function shapePetalDress(parts) {
       }
     });
   }
-
-  // A diamond clasp straddles the junction of the two turned edges.
-  const [, y, z] = bodice.stations[0].points.front;
-  const size = (bodice.stations.at(-1).points.front[2] - z) * 0.075;
-  const slots = ['front', 'sideR', 'back', 'sideL'];
-  const stations = [-1, 0, 1].map((level, i) => {
-    const w = size * (level ? 0.09 : 1);
-    return { id: 'st' + i, u: i, points: Object.fromEntries(slots.map((name, k) =>
-      [name, [w * Math.sin(k * Math.PI / 2), y + size * 0.25 + w * 0.55 * Math.cos(k * Math.PI / 2), z + level * size * 1.45].map(round)])) };
-  });
-  parts.petalClasp = { layer: 1, closure: 'closed', group: 'Buckle', slots, stations,
-    caps: { back: [0, y + size * 0.25, z - size * 1.55], tip: [0, y + size * 0.25, z + size * 1.55] },
-    bind: { bone: skirt.bind.bone } };
 }
