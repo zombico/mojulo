@@ -64,7 +64,15 @@ const rest = {
 };
 evening.gesture.push({ fingersR: rest, fingersL: rest, wristR: { flex: 5 }, wristL: { flex: 7 } });
 writeFileSync(join(out, 'Iris-Evening.json'), JSON.stringify(evening, null, 2) + '\n');
-const studies = { Waves: waves, Silk: silk, Iris: iris, Evening: evening };
+const dusk = structuredClone(evening);
+dusk.toon = { light: {
+  toLight: [0.68, 0.62, 0.58], bounce: 0.9, soft: 0.16,
+  thresholds: { Skin: -0.08, Hair: 0.31 },
+  shade: { Hair: '#62539C' },
+} };
+dusk.palette.HairHighlight = '#DAC8FF';
+writeFileSync(join(out, 'Iris-Dusk.json'), JSON.stringify(dusk, null, 2) + '\n');
+const studies = { Dusk: dusk, Waves: waves, Silk: silk, Iris: iris, Evening: evening };
 const study = process.argv[3];
 for (const [name, input] of Object.hasOwn(studies, study) ? [[study, studies[study]]] : [
   ['Petal', petal],
@@ -74,9 +82,10 @@ for (const [name, input] of Object.hasOwn(studies, study) ? [[study, studies[stu
     ['Greeting', { ...layered, gesture: ['relaxed', fittingStand, withWaveHand(ANIME_WAVE, WAVE_TWIST.anime)[2]] }],
   ]),
 ]) {
-  const errors = validateHeroSpec(input);
+  const { toon, ...spec } = input;
+  const errors = validateHeroSpec(spec);
   if (errors.length) throw new Error(errors.join('\n'));
-  const manifest = expandLayeredManifest({ kind: 'layered', hero: heroRecord(input) });
+  const manifest = expandLayeredManifest({ kind: 'layered', hero: heroRecord(spec), ...(toon ? { toon } : {}) });
   const mesh = compileLayered(manifest.recipe);
   for (const [part, report] of Object.entries(auditLayered(mesh))) {
     if (/^(petalClasp|top_torso|outer_torso|skirt_skirt|outerSkirt_skirt|adorn\.(detachedSleeve|standCollar))/.test(part) && !report.pass)

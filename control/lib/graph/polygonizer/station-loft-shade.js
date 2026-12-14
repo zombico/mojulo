@@ -623,7 +623,7 @@ function paintedFaceLight(rest, key) {
   const frame = bandFrame(rest, 'Skin');
   if (!frame || key[1] <= 0) return null;
   const { H, axis, top } = frame;
-  const cel = rest.parts.face.paint.cel;
+  const cel = rest.parts.face.paint?.cel;
   const lateral = clamp01(Math.abs(key[0]) * 2), overhead = clamp01(key[2] * 2);
   const side = key[0] < 0 ? -1 : 1;
   // Project just the lower silhouette of the front locks. A bounded
@@ -650,7 +650,7 @@ function paintedFaceLight(rest, key) {
   });
   const tipZ = tip ? level(tip) : 0.29;
   // The painted mark stays at the tip. The bridge plane follows the key.
-  const profile = rest.parts.face.paint.layers?.find(l => l.kind === 'noseUnder')?.profile;
+  const profile = rest.parts.face.paint?.layers?.find(l => l.kind === 'noseUnder')?.profile;
   const slope = { button: 1.2, blade: 0.65, wedge: 0.23, roman: 0.16 }[profile] ?? 0.48;
   const soften = { button: 0.017, blade: 0.009 }[profile] ?? 0;
   const cache = new Map();
@@ -684,8 +684,8 @@ export function characterLitPieces(mesh, { light = ANIME_CHARACTER_LIGHT, normal
   // (conforming), and its pieces carry their corners' colours graded from the shade to the base by N·L (`soft`)
   const SOFT = Number.isFinite(light.soft) && light.soft > 0 ? light.soft : 0;
   const facePaint = rest.parts?.face?.paint;
-  const faceLight = facePaint && SOFT && !unlit.has('Skin') &&
-    (rest.parts.face.softContour || facePaint.cel)
+  const faceLight = (facePaint || (light.bounce && rest.parts?.face?.softContour)) && SOFT && !unlit.has('Skin') &&
+    (rest.parts.face.softContour || facePaint?.cel)
     ? paintedFaceLight(rest, Lv) : null;
   const neckInShade = !!neckShade, top = hairTop ? HAIR_TOP_PLANES : 0;   // THE NECK OCCLUSION RULE, THE HAIR'S TOP PLANES (see above)
   // the jaw line on the structured core's neck (rest positions): the neck's axis, the chin (the face shell's lowest
@@ -855,7 +855,7 @@ export function characterLitPieces(mesh, { light = ANIME_CHARACTER_LIGHT, normal
     // the structured neck: in the jaw's shadow above its line, by N·L under it
     const St = ST.get(g), soft = SOFT && !HI.has(g) && !St && !jawNeck ? SOFT : 0;
     if (faceLight && g === 'Skin' && partName === 'face') {
-      for (let j = 0; j < 3; j++) d0[j] = Math.min(d0[j], t + (facePaint.cel ? 13 : 22) * faceLight(tri[j]));
+      for (let j = 0; j < 3; j++) d0[j] = Math.min(d0[j], t + (facePaint?.cel ? 13 : 22) * faceLight(tri[j]));
     }
     const d = jawNeck ? d0.map((x, j) => Math.min(x, t + NECK_JAW_SHADOW.k * jaw(tri[j]))) : d0; const lit = d.map((x) => x > t - soft / 2);
     // the soft band's upper edge rides the highlight's machinery as a `gloss` line at the band's top: below it the band, above it the base
@@ -948,6 +948,32 @@ export function characterLitPieces(mesh, { light = ANIME_CHARACTER_LIGHT, normal
     if (!sheenColours.has(hex)) sheenColours.set(hex, derivedHighlight(hex) ?? hex);
     return k > 0 ? mixLinear(hex, sheenColours.get(hex), k) : mixLinear(hex, '#1f122e', -k * 0.72);
   };
+  // Character-space fill. Keep the cel cuts and the hair's rest-space sheen.
+  // Sample on the parent triangle so a newly split edge gets the same ramp.
+  const bounce = light.bounce ?? 0;
+  const atCorner = (tri, r, values) => {
+    if (r.mix) return r.mix.reduce((sum, q) => sum + atCorner(tri, q, values), 0) / r.mix.length;
+    return baryOf(tri, r).reduce((sum, w, j) => sum + w * values[j], 0);
+  };
+  const reflected = (piece, f) => {
+    const group = mesh.groups[f.fi];
+    if (piece.mark || glow.has(group) || tint?.[f.fi]) return;
+    const skin = group === 'Skin', hair = group === 'Hair';
+    // A low cool fill opposite the key. Warm the skin terminator and
+    // let the cloth roll away from the key before it crosses the step.
+    const values = N[f.fi].map(n => {
+      const key = dot(n, Lv);
+      const edge = Math.max(0, -n[0] * Math.sign(Lv[0]) * 0.86 - n[1] * 0.42 + n[2] * 0.26);
+      return (hair ? 0.24 : skin ? 0.11 : 0.16) * edge ** 3
+        + 0.08 * Math.max(0, key) ** 3 - (hair ? 0.08 : skin ? 0.13 : 0.22) * (1 - Math.abs(key));
+    });
+    piece.soft = piece.refs.map((r, j) => {
+      const k = bounce * atCorner(f.tri, r, values);
+      const base = piece.soft?.[j] ?? piece.fill;
+      return k > 0 ? mixLinear(base, skin ? '#ffe5cd' : '#e4eaff', k)
+        : mixLinear(base, skin ? '#9e454e' : '#261945', -k);
+    });
+  };
   const emit = (tris, fill, f) => {
     for (const T of tris) {
       if (fill === BAND) pieces.push({ fi: f.fi, refs: T, fill: graded(f, 0.5), soft: T.map((r) => graded(f, (dAt(f, r) - f.soft.lo) / f.soft.w)), outNormal: f.outNormal, part: f.partName, mark: f.mark === true });
@@ -955,6 +981,7 @@ export function characterLitPieces(mesh, { light = ANIME_CHARACTER_LIGHT, normal
         pieces.push({ fi: f.fi, refs: T, fill, soft: T.map(r => tintLock(fill, f, r)), outNormal: f.outNormal, part: f.partName, mark: false });
       }
       else pieces.push({ fi: f.fi, refs: T, fill, outNormal: f.outNormal, part: f.partName, mark: f.mark === true });
+      if (bounce) reflected(pieces[pieces.length - 1], f);
     }
   };
   // a lit ring of a highlit face: split on the highlight's line at its two crossings on the ring (its edge points, the
