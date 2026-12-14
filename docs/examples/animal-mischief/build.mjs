@@ -27,8 +27,9 @@ const args = process.argv.slice(2);
 const night = args.includes('--night');
 const bakery=args.includes('--bakery');
 const yard=args.includes('--yard');
-const corner = yard || bakery || night || args.includes('--corner');
-const [out,model,layout] = args.filter(arg => arg !== '--yard' && arg !== '--bakery' && arg !== '--corner' && arg !== '--night');
+const gardens=args.includes('--gardens');
+const corner = gardens || yard || bakery || night || args.includes('--corner');
+const [out,model,layout] = args.filter(arg => arg !== '--gardens' && arg !== '--yard' && arg !== '--bakery' && arg !== '--corner' && arg !== '--night');
 if(!out) throw Error('Supply an output HTML path');
 const bytes = model ? readFileSync(model) : await hero();
 const { faces } = layout ? JSON.parse(readFileSync(layout)) : await town();
@@ -38,7 +39,7 @@ const street = faces.filter(([p])=>p.some(([x,y])=>x<150 && y>46 && y<160))
 // Reserve a contiguous foreground lot for the handcrafted corner. GeoTown
 // fills the perimeter, leaving the view down the street open for the skyline.
 const backdrop = corner ? street.filter(([p]) =>
-  p.every(([x,y]) => x>36 || x< -28 || y>35 || y< -25) &&
+  p.every(([x,y]) => x>52 || x< -28 || y>35 || y< -25) &&
   !p.some(([x,y]) => y>26 && x> -18 && x<30)) : street;
 const uri = code => 'data:text/javascript;base64,'+Buffer.from(code).toString('base64');
 const vendor = path => read('../../../control/public/vendor/three/'+path);
@@ -55,6 +56,7 @@ const imports = { core:uri(vendor('three.core.min.js')), three:uri(vendor('three
   block:uri(read(base+'gameworld/animal-mischief/block.js')) };
 const pack = data => gzipSync(data).toString('base64');
 writeFileSync(out,read(corner ? 'corner.html' : 'street.html').replace('/*modules*/',JSON.stringify({imports}))
+  .replace('/*gardens*/false',String(gardens))
   .replace('/*yard*/false',String(yard))
   .replace('/*bakery*/false',String(bakery))
   .replace('/*clock*/false',String(night))

@@ -113,8 +113,8 @@ import {makeLook,lookInput} from 'look';
 import {menu,souvenirs,bins,storageKey,backpack,stashPicnic,reward,collect,eat,nextNight} from 'pack';
 import {trinket,startDial,turn as turnDial,warmth,listen,rummage,makeBin} from 'bin';
 import {fenceSteps,fenceGrip,supports,canClimb,fencePose,footHeight,handOffset,anchorHeight,shaftPose,trunkPose,transfer,roofHeight,jumpPose,maxJump} from 'climb';
-import {residentialRow} from 'residential';
-import {lots,rear as gateLine,garages,onRoof,highRoutes,highStep,supportPoint,rails,cap,railWidth,stride,footfall,nearRail,along,landing,yardAt,spots} from 'yards';
+import {residentialRow,sharedGardens} from 'residential';
+import {gardens,gardenAt,lots,rear as gateLine,garages,onRoof,highRoutes,highStep,supportPoint,rails,cap,railWidth,stride,footfall,nearRail,along,landing,yardAt,spots} from 'yards';
 import {end,routines,smooth,timeLabel,windowFade} from 'evening';
 import * as T from 'three';
 import {GLTFLoader} from 'loader';
@@ -821,7 +821,7 @@ put(5.66,.21,1.28,3.86,.13,2.45,cream);
 for(let j=0;j<10;j++)put(5.66,.29,.173+j*.233,3.56,.07,.207,0x346264);
 for(let j=0;j<4;j++)put(4.34+j*.88,.33,2.05,.72,.05,.23,ink);
 block(5.66,-2.05,4.64,4.44);
-for(const [a,b,h] of [[6.48,-6.5,6.03],[28.68,-8.24,5.61]]){
+for(const [a,b,h] of [[6.48,-6.5,6.03],[47.36,-7.1,6.33],[47.21,6.85,6.76]]){
  post(a,b,h/2,.18,h,wood);
  for(let j=0;j<9;j++){
   const angle=j*2.399,r=1.14+.7*Math.sin(j*7.3),u=a+r*Math.cos(angle),v=b+r*Math.sin(angle);
@@ -904,23 +904,27 @@ for(const a of [18.38,19.66,20.94]){
   bulb(u,v-.07,h,.092,.054,.093,0x793528);
  }
 }
-// A neighbouring porch beyond the playable fence closes the view east.
-put(32.7,-3.85,3.21,6.4,8.8,6.42,0xa94a35,cube,walls);
-put(32.7,-3.85,6.47,6.84,9.22,.23,slate);
-for(const b of [-6.43,-3.84,-1.25]){
- for(const h of [1.95,4.81]){
-  put(29.47,b,h,.14,1.38,1.87,cream);
-  put(29.38,b,h,.11,1.15,1.62,h>3&&b< -5?0x6b5572:0xffaf65,cube,lit);
-  put(29.29,b,h,.07,.06,1.65,wood);
-  put(29.29,b,h,.06,1.16,.071,wood);
-  put(29.3,b,h-.9,.44,1.66,.1,cream);
+// Privet outside the east fence and leaves drifting into both rows.
+put(48.96,0,-.028,6.4,24,.061,0x6a733e,cube,paving);
+for(let j=0;j<37;j++){
+ const b=-10.3+.58*j;
+ put(46.81,b,1.04,.97,.87,1.26+.33*Math.cos(j),j%3?0x627131:0x7b8228,rock);
+ put(46.62,b,1.77,.83,.73,.61+.21*Math.sin(j),j%2?0xb64820:0x9b3e21,rock);
+}
+for(let j=0;j<350;j++){
+ const a=27.3+18.3*(j*.61803%1),b=-9.51+19.39*(j*.4193%1);
+ put(a,b,.062,.156,.171,1,[0xca511d,0xeeae38,0x903427][j%3],disk,leaves).rotation.z=j*2.4;
+}
+for(const [a,start,end] of [[27.44,3,9],[33.16,-9,-2],[39.84,1,8],[45.56,-9,9]]){
+ for(let b=start;b<end;b+=.27){
+  const v=Math.sin(b*1.8);
+  bulb(a,b,.24,.23,.32,.39+.15*v,v>0?0x5e7637:0x425932);
+  if(v>0)bulb(a,b,.69+.21*v,.155,.17,.17,v>.8?0xffa32b:0xcf3b1f);
  }
 }
-for(let i=0;i<19;i++){
- const b=-7.4+i*.477;
- bulb(28.64,b,.56,.567,.51,.68+.14*Math.sin(i),i%2?0x58683a:0x485c38);
- bulb(28.41,b,.94,.33,.34,.25,i%2?0xce6339:0xaa4245);
-}
+const beforeGardens=blocks.length;
+sharedGardens(gardens,gateLine,{put,post,beam,bulb,block,shadow,light,pot,cube,walls,lit,paving,flowers,pumpkin});
+buildings.push(...blocks.slice(beforeGardens).filter(([, ,w,d])=>w>=2&&d>=2));
 // A red checked picnic table, thermos, and stack of chocolate chip cookies.
 for(let j=0;j<12;j++)put(24.79,-8.61+j*.346,.029,4.53,.341,.026,j%2?0xc48058:0xaa5f46,cube,paving);
 for(const a of [22.69,26.88]){
@@ -1316,6 +1320,7 @@ document.querySelector('#taste').onclick=previewMeal;
 document.querySelector('#skip').onclick=()=>{if(dinner)finishMeal()};
 onkeydown=e=>{
  if(!inside&&!book.open&&!dinner&&!heist&&!digging&&!e.repeat){
+  if(e.code==='KeyU')return sharedView();
   if(e.code==='KeyY')return patioView();
   if(e.code==='KeyR'&&inGarden()){garden=neighbourhood();lastReaction=null;patioView();return}
  }
@@ -1355,14 +1360,17 @@ canvas.onwheel=e=>{if(inside)return;if(!looking)dist=T.MathUtils.clamp(dist+e.de
 const ramp=(a,b)=>Math.abs(a-21.5)<.82&&b>9.68&&b<14.45?(b-9.68)*.66:0;
 function ground(a,b,below=false){
  if(!below&&z>2.68&&(bridge(a,b)||onRoof(a,b)||(a>=20.78&&a<=22.32&&b>14.02&&b<14.84)))return roofHeight;
- if(b<.32&&(a<8.76||a>26.95||b<lots[yardIndex(a)].wall+.31))return null;
- if(b<.32){
+ if(a>26.95){
+  const link=a<=27.2&&b>gateLine&&b<2.65;
+  if(!link&&!gardenAt(a,b))return null;
+ }else if(b<.32&&(a<8.76||b<lots[yardIndex(a)].wall+.31))return null;
+ if(b<.32&&a<=26.95){
   const g=garden;
   if(Math.hypot(a-layout.bed[0],(b-layout.bed[1])*1.47)<.89)return null;
   if([layout.post,layout.end,layout.shade].some(([u,v])=>Math.hypot(a-u,b-v)<.405)||
    (Math.abs(a-g.cart.x)<1.08&&Math.abs(b-g.cart.y)<.69))return null;
  }
- if(a< -2.62||a>26.95||b>27||blocks.some(([u,v,w,d])=>Math.abs(a-u)<w+.24&&Math.abs(b-v)<d+.24))return null;
+ if(a< -2.62||b>27||blocks.some(([u,v,w,d])=>Math.abs(a-u)<w+.24&&Math.abs(b-v)<d+.24))return null;
  return ramp(a,b);
 }
 let track=null,riding=false,climb=null,branch=null,jump=null,gotSlice=false,spin=0,notice='',until=0,alert=0,seen=false;
@@ -1668,7 +1676,8 @@ function feedback(dt){
  const prop=local?{label:stationNames[local]}:inGarden()&&garden.nearby(x,y,z);
  const yardHint=prop?'E  ·  '+prop.label+'     /     WASD  Move     /     R  Reset':
   'WASD  Move   ·   Drag  Look   ·   E  Use   ·   R  Reset';
- const prompt=inGarden()?(riding?'Walk the cap   ·   J  Drop into garden':prop?yardHint:
+ const shared=gardenAt(x,y);
+ const prompt=shared?shared+'   ·   '+(riding?'J  Drop':'Space  Climb fence')+'   ·   O  Overview':inGarden()?(riding?'Walk the cap   ·   J  Drop into garden':prop?yardHint:
   grip?'Space  ·  Climb fence':x>17.38?'WASD  Move  ·  E  Use  ·  R  Reset':yardHint):doorway?'E  ·  Cannoli bakery  /  '+doorway.name:atSoil()?(sniffed?'E  ·  Dig here':'L1 / Q  ·  Sniff the loose soil'):!tracking&&!pack.searched.includes(0)&&Math.hypot(x-trailStart[0],y-trailStart[1])<2?'L1 / Q  ·  Pick up the scent of dinner':site>=0?(pack.searched.includes(site)?'Empty  ·  I to open backpack':'E  ·  Crack the green bin'):jump?'':track?({fork:'Maple fork',arbor:'Garden arbor',trellis:'Cedar trellis'})[track.kind]+'  ·  Walk across or J to jump down':
   branch?'Maple  ·  Follow the fork to the roof or Space to climb down':
   riding&&(Math.abs(y-6)<.38||Math.abs(y-16)<.38)&&x>17.65?'Follow the pale beam across the lane  ·  WASD to walk':
@@ -1894,7 +1903,7 @@ function move(dt){
   const u=x-b.x,v=y-b.y,t=u*dx+v*dy;
   return t>0&&t<dist+1&&Math.abs(u*dy-v*dx)<1.48;
  });
- const raised=inGarden()||rearYard||overBin||riding||track||(climb&&!climb.shaft);
+ const raised=gardenAt(x,y)||inGarden()||rearYard||overBin||riding||track||(climb&&!climb.shaft);
  let len=dist;
  if(!pose||raised)for(let t=.46;t<dist;t+=.12){
   const obstacles=raised||climb||branch||jump?buildings:blocks;
@@ -2355,7 +2364,12 @@ function courtyardUI(){
 }
 const drawGarden=furnish(T,scene,soft);
 let garden=neighbourhood(),lastReaction,follow=0,focusX=0,closeup=0,reachFor=null;
-const inGarden=()=>x>8.4&&x<27.42&&y<=2.41;
+const inGarden=()=>x>8.4&&x<27.2&&y<=2.41;
+function sharedView(){
+ view(1);keys.clear();x=30.25;y=gateLine;z=cap;riding=true;
+ yaw=pi/2;facing=-yaw;dist=4.34;height=3.58;pitch=.22;pose=false;
+ follow=closeup=0;reachFor=null;
+}
 function patioView(){
  if(inside||book.open||digging||heist||dinner)return;
  view(1);keys.clear();x=14.84;y=1.72;z=0;yaw=pi;facing=pi;dist=4.18;height=3.84;pitch=.22;pose=false;
@@ -2386,6 +2400,10 @@ function patioTick(dt){
  document.body.classList.toggle('patio',inGarden()&&!looking&&!inside&&!dinner&&!nav.hidden);
 }
 function patioCamera(dt){
+ if(gardenAt(x,y)&&!looking&&keys.has('KeyO')){
+  camera.position.set(50.8,-1.8,24.8);
+  camera.lookAt(36.7,.31,1.18);return;
+ }
  if(inGarden()&&!looking&&keys.has('KeyO')){
   camera.position.set(18.88,9.37,14.96);
   camera.lookAt(17.92,-5.21,1.59);return;
@@ -2412,6 +2430,7 @@ function patioCamera(dt){
 document.querySelector('#patio').onclick=patioView;
 view(pack.searched.includes(0)?10:13);
 if(/*yard*/false||location.hash==='#yard')patioView();
+if(location.hash==='#gardens'||(/*gardens*/false&&!location.hash))sharedView();
 if(/*bakery*/false||location.hash==='#bakery')enterBakery(doors[0]);
 let last=performance.now(),seconds=0;
 function frame(now){

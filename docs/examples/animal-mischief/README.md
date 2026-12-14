@@ -90,6 +90,12 @@ For a headless trial, put the following in a JSON file and pass it to `node yard
 
 Inspect `state.owner` and `events`. Remove the sprinkler action and the resident should be checking the pots instead. This tests the distraction and travel independently of player movement. The yard behaviour extends the same reaction field with extra bodies, links, effect handlers and a fixed-step update. Paths use the authored gate positions.
 
+### Six gardens, one fence
+
+Follow the rear lane east through the opening into the laundry yard. The next six houses face away from each other and their gardens meet along one continuous fence. The laundry yard opens into the pool garden. On the opposite side, walk around the supper table to reach the pumpkin beds. Other boundaries require a climb.
+
+Press **U** or build with `--gardens` to start on the shared fence facing east. Hold **O** to survey both rows. Walk forward with **W**, then hold **A** or **D** and press **J** to drop. **Space** climbs back up from beside the fence. **Y** returns to the cookie mission. The gardens are a traversal area with no separate mission.
+
 ### The Great Cannoli Incident
 
 Build with `--bakery` to start inside the pastry shop. In the regular Annex, use **K** for a shortcut or **E** near the striped front steps, the laundry yard door or the upstairs door across the garage walkway. Grande can leave through a different door. The street clock pauses indoors.

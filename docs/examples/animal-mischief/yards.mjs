@@ -8,12 +8,28 @@ export const lots=[
  {left:17.38,right:22.37,gate:20.69,wall:-11.48},
  {left:22.37,right:27.2,gate:24.28,wall:-10.29}
 ];
+// East of the laneway the rear lot lines coincide. One shared cap
+// connects both rows. Breaks in side runs are gates between neighbours.
+export const gardens=[
+ {left:27.2,right:33.4,south:-10.66,north:10.35,labels:['Harvest beds','Wash day']},
+ {left:33.4,right:39.6,south:-9.7,north:11.05,labels:['Supper club','Paddling pool']},
+ {left:39.6,right:45.8,south:-10.9,north:9.9,labels:['Pumpkin patch','Rose terrace']}
+];
+export function gardenAt(x,y){
+ const lot=gardens.find(g=>x>=g.left&&x<=g.right);
+ return lot&&y>=lot.south&&y<=lot.north?lot.labels[Number(y>rear)]:'';
+}
 export const runs=[
+ [[27.2,rear],[45.8,rear]],
+ [[27.2,2.65],[27.2,10.35]],
+ [[33.4,-9.7],[33.4,4.05]],[[33.4,5.66],[33.4,10.35]],
+ [[39.6,-9.7],[39.6,-5.64]],[[39.6,-4.06],[39.6,9.9]],
+ [[45.8,-10.9],[45.8,9.9]],
  ...lots.flatMap(({left,right,gate,wall},i)=>[
   [[left,Math.max(wall,lots[i-1]?.wall??wall)],[left,rear],[gate-gateHalf,rear]],
   [[gate+gateHalf,rear],[right,rear]]
  ]),
- [[lots.at(-1).right,rear],[lots.at(-1).right,lots.at(-1).wall]],
+ [[lots.at(-1).right,rear],[lots.at(-1).right,gardens[0].south]],
  [[2.43,6],[2.43,3.5],[18,3.5],[18,10],[18,16],[14.75,16]],
  [[18,10],[14.75,10]],
  [[2.43,8.86],[2.43,15.58]],[[2.43,18.6],[2.43,22.17]]

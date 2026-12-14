@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {supports,roofHeight} from './climb.mjs';
-import {highRoutes,highStep,supportPoint,onRoof,railWidth,stride,footfall,cap,rails,nearRail,along,landing,yardAt,spots} from './yards.mjs';
+import {gardenAt,gardens,rear,highRoutes,highStep,supportPoint,onRoof,railWidth,stride,footfall,cap,rails,nearRail,along,landing,yardAt,spots} from './yards.mjs';
 
 test('lane to front walk stays on the cap across corners at different frame rates',()=>{
  for(const step of [.035,.158,.249]){
@@ -116,4 +116,34 @@ test('a turn can start near a junction but cannot pull Grande up from the lane',
  assert.equal(p.x,18);
  assert.ok(Math.abs(p.y-6.12)<1e-6);
  assert.equal(p.z,cap);
+});
+
+test('the shared rear fence reaches six distinct gardens without a lane',()=>{
+ const names=new Set();
+ let x=gardens[0].left;
+ for(const g of gardens){
+  const mid=(g.left+g.right)/2;
+  while(x<mid-.001){
+   const next=along(x,rear,1,0,Math.min(.09,mid-x));
+   assert.ok(next&&next.x>x);
+   assert.equal(next.y,rear);
+   x=next.x;
+  }
+  for(const side of [-1,1]){
+   const p=landing(x,rear,0,side,(u,v)=>!!gardenAt(u,v));
+   assert.ok(p&&side*(p.y-rear)>0);
+   names.add(gardenAt(p.x,p.y));
+  }
+  assert.equal(gardenAt(x,g.south-.1),'');
+  assert.equal(gardenAt(x,g.north+.1),'');
+ }
+ assert.equal(names.size,6);
+});
+test('neighbour openings alternate sides and the west entrance meets the lane',()=>{
+ assert.ok(nearRail(27.2,1.58).d>.6);
+ for(const [x,y] of [[33.4,4.85],[39.6,-4.85]]){
+  assert.ok(nearRail(x,y).d>.65);
+  assert.ok(nearRail(x,-y).d<.01);
+  assert.ok(nearRail(x,rear).d<.01);
+ }
 });
