@@ -686,7 +686,7 @@ export function gridScene(m, ctx = {}, { buildStage, tileCasters = null, dry = f
   // the fights stand by them)
   const SK = G.sketch ? sketchMarks(G, Z, seed) : null;
   if (SK && !played) out.faces.push(...SK.faces);
-  const guidance = guideOf(lv, G, Z, { seed });
+  const guidance = played && m.guide?.source === 'delivery' ? m.guide : guideOf(lv, G, Z, { seed });
   // THE PLAY LAYER (play-layer.js, level design's): this page's blocks' pieces in the world's own wood and stone (the
   // tiles' fills), the solid ones colliders; each held to the land it stands on now (`pieces-fit`)
   const PL = lv.play && G.plan ? playOfPage(lv, G, Z, out, { seed }) : null;

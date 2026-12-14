@@ -5,6 +5,7 @@ import { deliveryPlan } from './delivery-goal.js';
 import { deriveLevelPlayer } from '../game/level-synth.js';
 import { composeMechanics } from '../game/mechanics.js';
 import { buildBus } from '../worlds/event-bus.js';
+import { gridScene } from '../level/grid-scene.js';
 import { gridEnds } from '../level/grid-ends.js';
 
 const stops = { cottage: 'H', bakery: 'S', workshop: 'W' };
@@ -113,4 +114,51 @@ it('follows the original Bramble Bay buildings without copying compact-map coord
     expect(p.vars['delivered-' + id]).toBe(1);
   }
   expect(p.end()).toEqual(['success']);
+});
+
+it('catches a unique building with no path beside the door while reading the book', () => {
+  expect(() => plan(route, ['~H.W.I~', '~#####~', '~~...~~', '~~.S.~~'])).toThrow(/bakery .*needs a path/);
+});
+
+it('guides by the nearest unpaid stop and lets a different stop count', async () => {
+  const { guideScript } = await import('../scene/channels/guide.js');
+  const { manifest } = plan(route);
+  const { guide } = gridScene(manifest, {}, { buildStage: () => ({ faces: [], walk: {} }) });
+  expect(guide).toEqual(manifest.guide);
+  expect(plan(route).evidence.guided).toBe(true);
+  const [cottage, bakery, workshop] = manifest.game.mechanics.filter((m) => m.kind === 'deliver');
+  const vars = {}, transform = { pos: bakery.at, heading: 0 };
+  const win = { __mojBus: { state: { vars } }, __mojCtrl: { world: { entities: [{ pilotable: true, transform }] } } };
+  const el = () => ({ appendChild() {}, style: {} });
+  let frame;
+  new Function('window', 'document', 'requestAnimationFrame', 'setTimeout', guideScript(guide))(
+    win, { head: el(), body: el(), createElement: el }, (f) => { frame = f; }, (f) => f());
+  const target = () => { frame(); return win.__mojGuide.view().goal; };
+  expect(target()).toMatchObject({ at: bakery.at, say: 'Deliver to Bakery by 18:00' });
+  // Hold the bakery through a near tie. A clear move to the other side picks the workshop.
+  transform.pos = [84, -35.6, 0];
+  expect(target().at).toEqual(bakery.at);
+  transform.pos = [84, -33, 0];
+  expect(target().at).toEqual(workshop.at);
+  transform.pos = bakery.at;
+  vars['delivered-cottage'] = 1;
+  expect(target().at).toEqual(bakery.at);
+  vars['delivered-bakery'] = 1;
+  transform.pos = cottage.at;
+  expect(target()).toMatchObject({ at: workshop.at, say: 'Deliver to Workshop by 18:00' });
+  vars['delivered-workshop'] = 1;
+  vars['held:bag:receipt'] = 3;
+  expect(target()).toBeNull();
+  expect(win.__mojGuide.view().text).toBe('All parcels delivered');
+  expect(JSON.stringify(plan({ stops }).manifest.guide)).not.toContain('18:00');
+});
+
+it('shows the deadline clock, counts towards the goal and names each handoff', () => {
+  const { manifest, store } = plan(route);
+  const { events } = composeMechanics(manifest.game.mechanics, { ...deriveLevelPlayer(manifest), storeSchema: store });
+  expect(events.hud).toEqual(expect.arrayContaining([
+    expect.objectContaining({ var: 'minute', as: 'clock' }),
+    expect.objectContaining({ var: 'held:bag:receipt', as: 'bar', max: 3 }),
+    expect.objectContaining({ on: 'errand:done:bakery', text: 'Delivered to Bakery' }),
+  ]));
 });

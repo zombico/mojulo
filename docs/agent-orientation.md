@@ -49,3 +49,26 @@ Read `design_game` with the book ref and `chapter: "build"`. In two planning cal
 A build can be ready while the action remains unbound. The diagnostic compares planned orders. It does not certify a playthrough. The check covers one linear glyph level without zones, sketch or play layers, foes or other errands. Existing maps retain their original rules until a goal is written.
 
 From `control`, run `npx vitest run lib/graph/gameworld/delivery-goal.test.js`. The tests use the real event bus, starting inventory from the planned store and door positions from the map. They sample each door directly. All six orders, repeated visits, the old exit, expiry and an untimed round are covered on a compact layout. A second check follows the original 13 × 11 map. Path accessibility, travel time, wayfinding and whether the player understands the handoff remain separate play checks.
+
+## Study 19 · Can a player find and complete the handoff?
+
+Use the same goal as Study 18. Choose short stop IDs that make good names on screen. For example, `boat-yard` becomes “Boat Yard”. An isolated house can decorate a grid, but a delivery stop needs a door beside the connected path network. The designer now checks that when reading the goal.
+
+The level guide reads each stop's position, radius and completion flag from the delivery rules. It shows a name, a camera-relative bearing, metres and a light at the handoff. The active door stays selected until another unfinished door is over two metres closer or the handoff registers. Walking to any other stop works. The timer and progress bar read the same clock and receipts that end the round. The overhead camera pulls back to show more of the lane.
+
+For the agent, `compile.delivery.guided` compares the planned guide targets and completion condition with the compiled delivery rules. It can be checked alongside `bound` without rendering. A bearing points directly at a door. It cannot tell whether a tree or wall blocks the straight line. This check makes no claim about collision-free navigation or player comprehension.
+
+### Reproducing the compact route
+
+Use the Study 18 key with tile size 24, tavern as the layout goal and these rows.
+
+```text
+~H.W.I~
+~#####~
+~~.S.~~
+~~~~~~~
+```
+
+The grid test uses an empty stage builder to verify that the guide reaches the scene. The guide test runs the emitted script against changing positions and delivery flags. For a heavier check, export the level and game from the book's orders with the hero available. Start the play shell so the bag receives its parcels. Use the grid's `walkFrom` predecessors to walk the path tiles between doors. Check receipts and the shell result. The controller can stop as soon as the handoff zone is reached, short of the exact position at its centre.
+
+On the compact Bramble Bay export, two browser runs using the capture controller reached all 28 requested waypoints across both routes. Cottage → tavern → cottage → bakery → workshop took 53.9 simulated seconds, including a six-second start hold. The first three visits left the count at one. Workshop → bakery → cottage took 20.7 simulated seconds. Both won with three receipts. An idle run ended in failure at 18:00. These are scripted runs on one layout. Player times and the original 13 × 11 map remain unmeasured.
