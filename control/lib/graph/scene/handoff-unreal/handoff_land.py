@@ -314,7 +314,11 @@ def lay():
     except Exception as e:  # noqa: BLE001
         OUT['floor_error'] = str(e)[:300]
     p.request_landscape_update()
-    OUT['layers'] = [x.get_class().get_name() for x in land.get_edit_layers_bp()]
+    # The report's list of edit layers only: 5.9 moved the call off the Landscape, and nothing here depends on it.
+    try:
+        OUT['layers'] = [x.get_class().get_name() for x in land.get_edit_layers_bp()]
+    except Exception as e:  # noqa: BLE001
+        OUT['layers_error'] = str(e)[:200]
     ST['land'] = land
     log('laid the field', F['nx'], 'x', F['ny'], 'at', F['dx'], 'm on', land.get_actor_label(), '- patch', OUT['patch'], '-', len(grounds), 'grounds, material', OUT.get('material'))
 
@@ -406,6 +410,15 @@ GRASS_PER_M2 = float(os.environ.get('MOJULO_GRASS_PER_M2') or 5.0)
 GRASS_TUFT = 'form_grass_tuft'
 GRASS_KEEP = 0.3
 GRASS_REACH = float(os.environ.get('MOJULO_GRASS_REACH', '120'))
+
+
+def generate(comp):
+    """Set a PCG component generating. 5.8 has the call on the component; 5.9 took it off and schedules through the
+    PCG editor subsystem, whose result is kept (dropping it abandons the run)."""
+    if hasattr(comp, 'generate'):
+        comp.generate(True)
+        return
+    ST.setdefault('runs', []).append(unreal.get_editor_subsystem(unreal.PCGEditorSubsystem).execute_graph_instance(comp))
 
 
 def grow():
@@ -522,7 +535,7 @@ def grow():
         comp.set_editing_mode(unreal.PCGEditorDirtyMode.NORMAL, unreal.PCGEditorDirtyMode.NORMAL)
     except Exception as e:  # noqa: BLE001
         missed.append('editing mode: ' + str(e)[:80])
-    comp.generate(True)
+    generate(comp)
     ST['grass'] = comp
     OUT['grown'] = {'graph': path, 'volume': 'MojuloGrass', 'per_m2': GRASS_PER_M2, 'grass_m2': round(float(G.get('share', 0)) * F['nx'] * F['ny'] * F['dx'] * F['dx']), **({'missed': missed} if missed else {})}
     log('the grass: a PCG graph', path, 'on the field,', GRASS_PER_M2, 'points a square metre', ('- missed ' + '; '.join(missed)) if missed else '')
@@ -672,7 +685,7 @@ def strew():
         comp.set_editing_mode(unreal.PCGEditorDirtyMode.NORMAL, unreal.PCGEditorDirtyMode.NORMAL)
     except Exception as e:  # noqa: BLE001
         missed.append('editing mode: ' + str(e)[:80])
-    comp.generate(True)
+    generate(comp)
     ST['stones'] = comp
     OUT['strewn'] = {'graph': path, 'volume': 'MojuloStones', 'maps': sorted(texs), 'page': S.get('n'), 'classes': classes, **({'missed': missed} if missed else {})}
     log('the stones: a PCG graph', path, 'on the field,', len(classes), 'classes by', ', '.join(sorted(texs)), ('- missed ' + '; '.join(missed)) if missed else '')

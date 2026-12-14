@@ -101,7 +101,7 @@ describe('the handoff as an Unreal project', () => {
     const [mod, cls] = [HANDOFF_UNREAL_TOOLSET.split('.').slice(0, -1).join('/'), HANDOFF_UNREAL_TOOLSET.split('.').pop()];
     expect(fileOf(files, `${HANDOFF_UNREAL_PLUGIN}/Content/Python/${mod}.py`).data).toContain(`class ${cls}(unreal.ToolsetDefinition)`);
     expect(fileOf(files, `${HANDOFF_UNREAL_PLUGIN}/Content/Python/mojulo_toolset/__init__.py`).data).toContain(`NAME = '${HANDOFF_UNREAL_TOOLSET}'`);
-    expect(JSON.parse(fileOf(files, HANDOFF_UPROJECT).data).Plugins.map((p) => p.Name)).toEqual(['PythonScriptPlugin', 'Interchange', 'ToolsetRegistry']);
+    expect(JSON.parse(fileOf(files, HANDOFF_UPROJECT).data).Plugins.map((p) => p.Name)).toEqual(['PythonScriptPlugin', 'ToolsetRegistry']);
     expect(fileOf(files, 'Config/DefaultEngine.ini').data).toBe(HANDOFF_UNREAL_INI);
     const again = handoffUnrealFiles(h);
     expect(again.map((f) => f.file)).toEqual(files.map((f) => f.file));

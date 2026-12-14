@@ -189,6 +189,29 @@
   `stones: 'scatter'` without `land: 'field'` refuses and says what to pass. The result's `next` says what to run after
   the import when the land left as a field, and names the four words when a level with land was exported the plain
   way; the note describes the engine's look when that was asked for. The tools/list pin moved by the four clauses.
+- **The land step runs in Unreal 5.9 as in 5.8.** 5.9 took two calls off the objects the land script used: a PCG
+  component's `generate` (generation is now scheduled through the PCG editor subsystem, whose result the script keeps)
+  and the Landscape's list of edit layers (read for the report only, now reported as missed where it is absent). The
+  script takes whichever the editor has. Measured on the forest path through `export_model` with all four words
+  (Apple M1 Max): 5.8.2 and 5.9.0 both lay the field, grow 37,308 tufts and scatter 2,060 stones. 5.9.0 drew it slower
+  with the same settings (about 50 frames a second where 5.8.2 drew 67 near and 58 mid; the clouds and the temporal
+  upscale each cost more), not traced. A first import in a new Unreal rebuilds its shader cache (18 minutes here).
+- **A pack that can be packaged for a platform without Interchange.** Two things of the importer's stopped 5.9's web
+  build of a handed-off level, and both are gone from every pack: the project file no longer names `Interchange` (on by
+  default in the editor, and a project that names it cannot be built where it is not supported), and the importer takes
+  Interchange's import notes off the components it placed (it deletes and imports whole, so nothing reads them).
+- **Tried, not in the pack: the forest in a browser tab, by Unreal 5.9's web platform** (experimental; Wasm and WebGPU).
+  The Launcher's 5.9.0 on a Mac has the platform's tools and not its libraries, so it took an engine built from source
+  (about 75 minutes, 85 GB with its dependencies) and emscripten 6.0.10; the project stays content-only. The handed-off
+  forest, with the two fixes above, cooked and ran in Chromium on both of the platform's mobile renderer tiers: the
+  Landscape, its ground, the PCG grass, the trees and the scattered stones drawn, the volumetric clouds not. The page
+  reported a 103 MB download (a Development build; the engine's own wasm is about three quarters of what is staged) and
+  drew its first frame in about half a minute served locally. Safari and a Shipping build were not tried.
+- **Left as it stands.** Not built here, and known: the field is made in one piece (a full city's field fails in
+  mojulo's own step; tiles are the fix, and joined levels follow from them); the engine's scattered stones stand upright
+  and evenly where the page's lean and cluster; a land step that crashes leaves no mark in the pack; scatter is unseen
+  on a mountain level or a city; nothing was measured where Nanite and Lumen run; a handed-off level has no pawn to
+  walk it, and a game's rules stay the web build's.
 - **Tried, not in the pack: plants by PCG, through the editor's own MCP server** (Unreal 5.8.2, the valley-morning
   path's field). With `ModelContextProtocol`, `AllToolsets` and `PCG` enabled in the project, the full editor run
   offscreen with `-ModelContextProtocolStartServer` serves its tools over HTTP on this machine, and a client outside

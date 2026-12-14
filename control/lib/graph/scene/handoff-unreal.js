@@ -33,7 +33,7 @@
  *                                    Unreal MCP offers a connected agent) it registers MojuloHandoff (read_level, status,
  *                                    import_level, probe) and an agent skill (who owns what, how to read the contract);
  *                                    in an Unreal without one it does nothing. Written whole every time, as mojulo/
- *     MojuloHandoff.uproject,        written once (`keep`): the developer's project (Python, Interchange) and its renderer
+ *     MojuloHandoff.uproject,        written once (`keep`): the developer's project (Python) and its renderer
  *     Config/DefaultEngine.ini       settings (no Lumen, no screen-space reflections: the page lights with its solve), so
  *                                    a re-handoff leaves them as the developer left them
  *   writeHandoffUnreal(handoff, outDir, { title? }) → { written, kept }: the files on disk, `keep` files only where missing
@@ -98,7 +98,9 @@ const uproject = (title, field = false) => `${JSON.stringify({
   // (the Toolset Registry: what mojulo's plugin registers its toolset with, in Unreal since 5.8. Named plainly, not as
   // an optional plugin: measured in 5.8.2, an optional one that is off by default is not turned on. A developer on an
   // Unreal before 5.8 takes the line out, and the handoff's commands run as before. Unreal MCP is theirs to turn on)
-  Plugins: [{ Name: 'PythonScriptPlugin', Enabled: true }, { Name: 'Interchange', Enabled: true }, { Name: 'ToolsetRegistry', Enabled: true },
+  // (Interchange, the importer's, is not named: it is on by default in the editor (5.8, 5.9), and a project that names
+  // it cannot be built for a platform it does not support. Measured in 5.9: the web build stops on the line)
+  Plugins: [{ Name: 'PythonScriptPlugin', Enabled: true }, { Name: 'ToolsetRegistry', Enabled: true },
     // (a field's land is laid as a Landscape Patch, handoff_land.py)
     ...(field ? [{ Name: 'LandscapePatch', Enabled: true }] : []),
     // (a green field's grass is scattered by a PCG graph the land script builds: Unreal's own plugin)

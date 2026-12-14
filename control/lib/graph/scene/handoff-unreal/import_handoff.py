@@ -1468,6 +1468,24 @@ def persistent():
 
 # ---- the build ---------------------------------------------------------------------------------------------------------
 
+def no_import_notes():
+    """Interchange leaves a note on each component it places (InterchangeAssetUserData: where it came from, for its own
+    reimport). The importer here deletes and imports whole, so nothing reads it, and a level that carries it cannot be
+    packaged for a platform without Interchange (the web, measured in 5.9: the cook refuses the level). Taken off."""
+    n = 0
+    for a in actors():
+        for c in a.get_components_by_class(unreal.ActorComponent):
+            try:
+                notes = list(c.get_editor_property('asset_user_data'))
+            except Exception:  # noqa: BLE001 - a component without the property
+                continue
+            keep = [d for d in notes if d is not None and 'Interchange' not in d.get_class().get_name()]
+            if len(keep) != len(notes):
+                c.set_editor_property('asset_user_data', keep)
+                n += 1
+    return n
+
+
 def build():
     glb = glb_json(rel('level.glb'))
     level = H.get('level') if isinstance(H.get('level'), dict) else None
@@ -1503,6 +1521,10 @@ def build():
     if level:
         cameras(level)
         nm, ns = markers(level)
+    try:
+        log('took', no_import_notes(), "components' import notes off")
+    except Exception as e:  # noqa: BLE001 - a level that keeps its notes still plays on the desktop
+        warn('import notes', e)
     info = spawn(unreal.TargetPoint, None, 'MojuloLevel', 'Mojulo', None)
     tag(info, 'mojulo:level', 'handoff:' + str(H.get('version', '')), 'ref:' + str((level or {}).get('ref')), 'look:' + LOOK)
     unreal.EditorLoadingAndSavingUtils.save_dirty_packages(True, True)
