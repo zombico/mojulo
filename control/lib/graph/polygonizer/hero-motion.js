@@ -509,6 +509,14 @@ export function validateHeroMotion(motion, dials = { walk: { ...WALK_MINT, ...HE
     if (!isObj(g)) { errs.push(`motion.${name}: true, or an object of the ${G.motion}'s dials, tilt and seconds`); continue; }
     const known = dials[G.motion];
     for (const [k, v] of Object.entries(g)) {
+      if (k === 'armLag') {
+        if (!Number.isFinite(v) || v < 0 || v > .125) errs.push(`motion.${name}.armLag: 0 … 0.125 of a stride`);
+        continue;
+      }
+      if (k === 'elbowSwing' && G.motion === 'sprint') {
+        if (!Number.isFinite(v) || v < 0 || v > 45) errs.push(`motion.${name}.elbowSwing: 0 … 45 degrees`);
+        continue;
+      }
       if (k === 'armOut' && G.motion === 'walk') {
         if (!Number.isFinite(v) || v < 0 || v > 45) errs.push(`motion.${name}.armOut: 0 … 45 degrees of arm clearance`);
         continue;

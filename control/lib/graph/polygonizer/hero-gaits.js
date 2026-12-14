@@ -75,7 +75,8 @@ export const ANIME_TRACKS = Object.freeze({
 // Adult anime: reach ahead at contact, then recover the heel progressively
 // higher as speed rises. Keep the cast's width and the posture's cadence.
 export const ANIME_GAITS = Object.freeze({
-  walk: Object.freeze({ stanceKnee: 0, swingLift: 26, strideLength: .49, heelMax: 65 }),
-  jog: Object.freeze({ swingTuck: 67, flightLift: .042 }),
-  sprint: Object.freeze({ swingTuck: 96 }),
+  walk: Object.freeze({ stanceKnee: 0, swingLift: 26, strideLength: .49, heelMax: 65,
+    armLag: .08, headLevel: 3, spineTwist: .065, elbowSwing: 11 }),
+  jog: Object.freeze({ swingTuck: 67, flightLift: .042, armLag: .058, elbowSwing: 10, headLevel: 2.4, spineGive: .022 }),
+  sprint: Object.freeze({ swingTuck: 96, armLag: .046, elbowSwing: 14, headLevel: 2.4, spineGive: .032 }),
 });

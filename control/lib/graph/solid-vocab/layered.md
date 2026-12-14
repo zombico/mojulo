@@ -283,6 +283,10 @@ Enable travel with spec.motion {"walk":true,"jog":true,"sprint":true}. See hero-
 New adult anime characters on default tracks reach forward on the walk and recover the heel higher
 on a sprint than a jog. Use gesture relaxed, proud or reserved for bearing and timing. Keep stepWidth
 unset to use the cast's track. Customise swingLift on the walk or swingTuck on the jog and sprint.
+On a walk, jog or sprint, armLag delays the arm swing by 0 to 0.125 of a stride. New adult anime
+tracks use 0.08, 0.058 and 0.046 respectively. On a jog or sprint, elbowSwing varies the bend by up
+to 45 degrees either side of elbowBend. Set elbowSwing to 0 for a fixed bend. On a walk, elbowSwing
+is added to elbowBase. For example, `"motion":{"jog":{"armLag":0.05,"elbowSwing":8}}`.
 Request the matching gait with walkStop, jogStop or sprintStop to carry that stride into the stop.
 Set spec.animeFlow to true for secondary motion on an anime hero. The clip bake moves the back and side locks,
 pleated skirt, outer skirt and detached sleeves where present. For clearance around a wide hem try
