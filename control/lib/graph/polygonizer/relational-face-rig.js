@@ -28,6 +28,8 @@
  * deterministic; its builds are of the face alone (hero-relational-head.js `faceOnly`), kept per head in the process and
  * on disk (relational-face-store.js), so a head pays them (most of a minute) once per machine.
  */
+import { carriedBy, CARRY } from './face-carry.js';
+export { CARRY };
 import { compileLayered } from './station-loft.js';
 import { relationalHeadRecipe, oneSkinFollow } from './hero-relational-head.js';
 import { resolveWesternExpression, CHANNEL_RANGES } from './humanoid-head.js';
@@ -183,29 +185,6 @@ function jawOpenOf(m, mesh) {
 export function relationalKnots(authored) {
   const K = westernKnots(authored);
   return { ...K, targets: [...RELATIONAL_FACE_TARGETS], weigh: (F) => relationalWeights(F, K.eyeKnots) };
-}
-
-/** how what rides the face is carried by it: each point that is not the face's moves by the face's points near it,
- * weighed by a Gaussian of their distance (`sigma`), their sum's weight held to at most 1, so a point on the skin moves
- * as the skin does and one a few centimetres off (a long lock's tip) hardly at all. → per point [index, weight, …] */
-export const CARRY = Object.freeze({ sigma: 0.005, reach: 0.02 });
-function carriedBy(V, face) {
-  const cell = CARRY.reach, grid = new Map(), keyOf = (p) => `${Math.floor(p[0] / cell)},${Math.floor(p[1] / cell)},${Math.floor(p[2] / cell)}`;
-  V.forEach((p, i) => { if (face[i]) { const k = keyOf(p); (grid.get(k) || grid.set(k, []).get(k)).push(i); } });
-  return V.map((p, i) => {
-    if (face[i]) return null;
-    const gx = Math.floor(p[0] / cell), gy = Math.floor(p[1] / cell), gz = Math.floor(p[2] / cell), out = [];
-    let sum = 0;
-    for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (let c = -1; c <= 1; c++) for (const j of grid.get(`${gx + a},${gy + b},${gz + c}`) || []) {
-      const q = V[j], d2 = (q[0] - p[0]) ** 2 + (q[1] - p[1]) ** 2 + (q[2] - p[2]) ** 2;
-      if (d2 > CARRY.reach ** 2) continue;
-      const w = Math.exp(-d2 / CARRY.sigma ** 2); if (w < 1e-4) continue;
-      out.push(j, w); sum += w;
-    }
-    const k = sum > 1 ? 1 / sum : 1;
-    for (let j = 1; j < out.length; j += 2) out[j] *= k;
-    return out;
-  });
 }
 
 /** THE BROWS' CARDS WHOLE: each connected card of `brow` (the rest's vertex indices of the brows' faces) moved by its
