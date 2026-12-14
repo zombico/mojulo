@@ -8,22 +8,42 @@ const fabrics = {
 };
 export const petalFabric = cloth => Object.hasOwn(fabrics, cloth) ? fabrics[cloth] : null;
 
-// Release below the fitted hip. Displace lining and face together, outward
-// from the slip clearance envelope, before the piping is cut into the hem.
-function foldPetals({ stations, slots }, fabric) {
+// Gather at paired waist darts and fan out below the clasp. Use the
+// actual hip line for release, leaving the side seam smooth over the hip.
+function foldPetals({ stations, slots }, fabric, hipDepth) {
   const end = stations.length / 2 - 1, waist = stations[0].points.back[2];
   const drop = waist - stations[end].points.back[2];
   if (drop <= 0) return;
+  const clasp = waist - stations[end].points.front[2];
+  const ramp = x => { const t = Math.max(0, Math.min(1, x)); return t * t * (3 - 2 * t); };
+  const ridge = (x, width) => Math.exp(-((x / width) ** 2));
+  const spread = Math.sqrt(9 / fabric.folds);
   for (let j = 1; j <= end; j++) {
     slots.forEach((slot, k) => {
+      if (slot === 'front') return; // The clasp pins the meeting edges.
       const p = stations[j].points[slot], q = stations.at(-1 - j).points[slot];
-      const r = Math.hypot(p[0], p[1]), u = (waist - p[2]) / drop;
-      if (!r || u <= .16) return;
-      const t = (u - .16) / .84, a = 2 * Math.PI * k / slots.length;
+      const r = Math.hypot(p[0], p[1]), h = waist - p[2];
+      if (!r || h <= 0) return;
+      const a = 2 * Math.PI * Math.min(k, slots.length - k) / slots.length;
+      const hip = h / hipDepth, t = h / drop;
+      const release = ramp((hip - .65) / 1.35);
+      const side = 1 - ridge(a - Math.PI / 2, .38);
+      const width = (.105 + .065 * release) * spread;
+      // The two sides of a back dart diverge as its intake is released.
+      const dart = Math.PI - a - .56;
+      const split = .12 + .24 * ramp(hip / 1.8);
+      const back = ridge(dart - split, width) + .8 * ridge(dart + split, width);
+      const fan = (h - clasp) / hipDepth;
+      const front = ramp(fan * 2) * ridge(a - .2 - .52 * fan, width * 1.55)
+        + .8 * ridge(a - .69 - .23 * hip, width);
+      const gather = (back + front) * side * ramp(hip / .65) * (1 - release);
       const phase = a * fabric.folds + .48 * Math.sin(3 * a) + fabric.bias * t * Math.sin(2 * a);
       const wave = .5 + .5 * Math.cos(phase);
-      const lift = drop * t * (fabric.flare + fabric.depth * wave);
-      const dx = lift * p[0] / r, dy = lift * p[1] / r, dz = drop * fabric.edge * t * t * wave;
+      const fall = t * release * wave;
+      const lift = fabric.depth * (hipDepth * 1.85 * gather + drop * fall)
+        + drop * fabric.flare * t * ramp(hip / 1.7);
+      // Move both faces together above the slip clearance envelope.
+      const dx = lift * p[0] / r, dy = lift * p[1] / r, dz = drop * fabric.edge * t * fall;
       for (const v of [p, q]) {
         v[0] = round(v[0] + dx);
         v[1] = round(v[1] + dy);
@@ -118,7 +138,7 @@ export function gradePetalWaist(parts, trim, cloth) {
   }
   clearPleats(skirt, petals, depth);
   const fabric = petalFabric(cloth);
-  if (fabric) foldPetals(petals, fabric);
+  if (fabric) foldPetals(petals, fabric, depth);
   // A diamond clasp straddles the junction of the two turned edges.
   const hem = petals.stations[(petals.stations.length / 2) - 1].points.front;
   const y = hem[1], z = hem[2];

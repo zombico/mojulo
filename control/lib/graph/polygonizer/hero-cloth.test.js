@@ -301,12 +301,19 @@ it('cuts and animates the petal shell from outer.cloth while keeping the waist a
       } } });
     const H = heroClothRig(mesh, recipe, hero, manifest.plan);
     const shell = recipe.parts.outerSkirt_skirt.stations;
-    return { waist: shell[0], hem: shell[shell.length / 2 - 1], slip: recipe.parts.skirt_skirt.stations,
+    return { waist: shell[0], upper: shell[2].points, hem: shell[shell.length / 2 - 1], slip: recipe.parts.skirt_skirt.stations,
       params: H.strings.find(s => s.part === 'outerSkirt_skirt').params };
   };
   const silk = dress('silk'), canvas = dress('canvas');
   expect(canvas.waist).toEqual(silk.waist);
   expect(canvas.slip).toEqual(silk.slip);
+  expect(canvas.hem.points.front).toEqual(silk.hem.points.front);
+  // Paired gathers start above the hip, away from the outer side seam.
+  for (const cut of [silk, canvas]) {
+    const { p30L: left, p30R: right } = cut.upper;
+    expect(left).toEqual([-right[0], right[1], right[2]]);
+  }
+  expect(silk.upper.p30R[1]).toBeLessThan(canvas.upper.p30R[1]);
   expect(canvas.hem.points.back[1]).toBeLessThan(silk.hem.points.back[1]);
   expect(canvas.params.stiffness).toBeGreaterThan(silk.params.stiffness);
   expect(canvas.params.sail).toBeLessThan(silk.params.sail);
