@@ -81,6 +81,7 @@ export function gradePetalWaist(parts, trim) {
       }
     }
   }
+  clearPleats(skirt, petals, depth);
   // A diamond clasp straddles the junction of the two turned edges.
   const hem = petals.stations[(petals.stations.length / 2) - 1].points.front;
   const y = hem[1], z = hem[2];
@@ -159,6 +160,38 @@ function finishHem(piece, pleated) {
       if (i === 1 || (pleated && i === 3)) return 'Buckle';
       if (!pleated && i === 2) return 'Top';
       return original?.[k] ?? piece.group;
+    });
+  }
+}
+
+
+// Fit the lining to the pleat crests at the same height. The petal hem
+// rises towards the front, so corresponding row numbers do not match.
+// Move both faces together to preserve the turned edge and wall thickness.
+function clearPleats(skirt, petals, depth) {
+  const rows = skirt.stations.slice(0, skirt.stations.length / 2);
+  const waist = rows[0].points.front[2], count = skirt.slots.length;
+  const radius = (row, k) => Math.hypot(...row.points[skirt.slots[(k + count) % count]].slice(0, 2));
+  const crest = (row, k) => Math.max(radius(row, k), radius(row, k - 1), radius(row, k + 1));
+  for (let j = 1; j < petals.stations.length / 2; j++) {
+    const outer = petals.stations[j].points, lining = petals.stations.at(-1 - j).points;
+    const ease = petals.slots.map((slot, k) => {
+      const [x, y, z] = lining[slot], r = Math.hypot(x, y);
+      const i = rows.findIndex(row => row.points.front[2] <= z);
+      if (i <= 0 || r < 1e-6) return 0;
+      const a = rows[i - 1], b = rows[i];
+      const t = (a.points.front[2] - z) / (a.points.front[2] - b.points.front[2]);
+      const room = .065 * depth * Math.min(1, (waist - z) / (.6 * depth));
+      return Math.max(0, mix(crest(a, k), crest(b, k), t) + room - r);
+    });
+    petals.slots.forEach((slot, k) => {
+      const [x, y] = lining[slot], r = Math.hypot(x, y);
+      const d = Math.max(ease[k], .75 * ease[(k + count - 1) % count], .75 * ease[(k + 1) % count]);
+      if (!d || !r) return;
+      for (const p of [outer[slot], lining[slot]]) {
+        p[0] = round(p[0] + d * x / r);
+        p[1] = round(p[1] + d * y / r);
+      }
     });
   }
 }

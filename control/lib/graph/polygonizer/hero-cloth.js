@@ -173,6 +173,57 @@ function closest(p, [a, b, c]) {
   const den = 1 / (va + vb + vc), v = vb * den, w = vc * den; return at([1 - v - w, v, w]);
 }
 
+// A one-way contact in pelvis space. Match each outer link to the
+// nearest slip meridian at its own height. The open front has no links
+// to pull across the slit. The slip and the fitted roots never move.
+export function skirtContact(strings) {
+  const slip = strings.filter(s => s.part === 'skirt_skirt');
+  const shell = strings.filter(s => s.part === 'outerSkirt_skirt');
+  if (!slip.length || !shell.length) return null;
+  const guides = shell.map(s => s.rest.slice(1).map(([x, y, z]) => {
+    const r = Math.hypot(x, y);
+    if (!r) return null;
+    let nearest = null, distance = Infinity;
+    for (const inner of slip) {
+      if (inner.carrier !== s.carrier) continue;
+      for (let j = 1; j < inner.rest.length; j++) {
+        const a = inner.rest[j - 1], b = inner.rest[j];
+        if (a[2] <= b[2] || z > a[2] || z < b[2]) continue;
+        const t = (a[2] - z) / (a[2] - b[2]);
+        const dx = x - a[0] - t * (b[0] - a[0]), dy = y - a[1] - t * (b[1] - a[1]);
+        const d = Math.hypot(dx, dy);
+        if (d >= distance) continue;
+        distance = d;
+        nearest = { a: inner.joints[j - 1], b: inner.joints[j], t, nx: x / r, ny: y / r,
+          ease: Math.max(0, (dx * x + dy * y) / r) * .5 };
+      }
+    }
+    return nearest;
+  }));
+  return flow => {
+    const out = { ...flow };
+    shell.forEach((s, i) => {
+      let prev = s.rest[0].map((v, k) => v + flow[s.joints[0]][k]);
+      guides[i].forEach((guide, j) => {
+        const id = s.joints[j + 1], rest = s.rest[j + 1], delta = flow[id];
+        const link = rest.map((x, k) => x + delta[k] - prev[k]);
+        if (guide) {
+          const { a, b, t, nx, ny, ease } = guide;
+          const closing = k => flow[a][k] * (1 - t) + flow[b][k] * t - delta[k];
+          const push = Math.max(0, closing(0) * nx + closing(1) * ny - ease);
+          link[0] += nx * push;
+          link[1] += ny * push;
+        }
+        // Reproject down the chain to keep the fabric from stretching.
+        const scale = s.lengths[j] / (Math.hypot(...link) || 1);
+        prev = link.map((x, k) => prev[k] + scale * x);
+        out[id] = prev.map((x, k) => x - rest[k]);
+      });
+    });
+    return out;
+  };
+}
+
 /**
  * Each clip with its cloth baked: a function clip (its own key count and flags kept) whose pose at each of the packer's
  * keys carries the strings' `flow`. `clips` the pack's clips (keyposes or function clips), `R` the body's rig they were
@@ -180,6 +231,7 @@ function closest(p, [a, b, c]) {
  */
 export function bakeClothClips(H, clips, R, { seconds = null, speeds = null, keys = 12, register = H.register ?? 'round' } = {}) {
   const reg = CLOTH_REGISTERS[register] ?? CLOTH_REGISTERS.round, out = {};
+  const separate = H.animeFlow && skirtContact(H.strings);
   for (const [name, clip] of Object.entries(clips || {})) {
     const fn = typeof clip === 'function' ? clip : layeredClip(clip, R);
     // (simulated over the seconds its consumers play it: the pack's, which the page and an export both play
@@ -217,7 +269,7 @@ export function bakeClothClips(H, clips, R, { seconds = null, speeds = null, key
     const rest = !still && fn.move?.family === 'swing' ? simulateClip(H, [poses[0]], s, { ...SOLVE, loop: false, air: () => air })[0].flow : null;
     const calm = (f) => (rest ? Object.fromEntries(Object.entries(f).map(([q, v]) => [q, rest[q] ? v.map((x, a) => rest[q][a] + (x - rest[q][a]) * CLOTH_SWING.share) : v])) : f);
     const flowAt = (k) => (still ? sim[0].flow : calm(sim[(k - (k % reg.hold)) * sub].flow));
-    const flows = Array.from({ length: K }, (_, k) => flowAt(k));
+    const flows = Array.from({ length: K }, (_, k) => separate ? separate(flowAt(k)) : flowAt(k));
     const baked = (phase) => { const k = once ? Math.round(Math.max(0, Math.min(1, phase)) * (K - 1)) : ((Math.round(phase * K) % K) + K) % K, p = fn(phase); return { ...p, flow: p.flow ? { ...p.flow, ...flows[k] } : flows[k] }; };
     out[name] = Object.assign(baked, fn, { keys: K });
   }

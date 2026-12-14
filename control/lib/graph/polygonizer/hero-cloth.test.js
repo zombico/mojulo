@@ -9,7 +9,7 @@ import { locomotionClips } from './hero-motion.js';
 import { REGISTERS, HERO_LAWS_VERSION } from './hero-form.js';
 import { MATERIALS, MATERIAL_NAMES, CLOTH_REGISTERS, materialParams, materialErrors, clothRegisterOf, clothRigidity } from './cloth-law.js';
 import { RIGIDITY_WORDS, rigidityParams } from './rigidity.js';
-import { CLOTH_LAWS, clothFlows, heroClothRig, bakeClothClips, tailoredSkirts, CAPE_SWAY, CAPE_FROM, CAPE_STRINGS, CLOTH_SWING } from './hero-cloth.js';
+import { skirtContact, CLOTH_LAWS, clothFlows, heroClothRig, bakeClothClips, tailoredSkirts, CAPE_SWAY, CAPE_FROM, CAPE_STRINGS, CLOTH_SWING } from './hero-cloth.js';
 import { heroRecord, heroPlanOf, planLayered, expandLayeredManifest } from '../../mcp/tools/layered.js';
 import { clothClipSeconds, ANIME_CLIP_SECONDS } from './hero-gesture.js';
 
@@ -275,4 +275,18 @@ describe('animeFlow', () => {
     expect(Object.values(flow).flat().every(Number.isFinite)).toBe(true);
     expect(flow).not.toEqual(walk(0).flow);
   }, 90000);
+});
+
+it('supports a short outer panel halfway down a longer slip without moving the slip or stretching the panel', () => {
+  const slip = { part: 'skirt_skirt', carrier: 'pelvis', rest: [[.2, 0, 1], [.2, 0, 0]], joints: ['a', 'b'], lengths: [1] };
+  const panel = { part: 'outerSkirt_skirt', carrier: 'pelvis', rest: [[.24, 0, 1], [.24, 0, .5]], joints: ['c', 'd'], lengths: [.5] };
+  expect(skirtContact([slip])).toBeNull();
+  const support = skirtContact([slip, panel]);
+  const flow = { a: [0, 0, 0], b: [.02, 0, 0], c: [0, 0, 0], d: [-.12, 0, .0146] };
+  const result = support(flow);
+  expect(result).toEqual(support(flow));
+  expect(result).toMatchObject({ a: flow.a, b: flow.b, c: flow.c });
+  expect(flow.d[0]).toBe(-.12);
+  expect(.24 + result.d[0]).toBeCloseTo(.23, 3);
+  expect(Math.hypot(result.d[0], result.d[1], result.d[2] - .5)).toBeCloseTo(.5, 8);
 });
