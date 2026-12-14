@@ -23,6 +23,7 @@ import { getClientInfo } from '@/lib/mcp/client-bindings';
 import { shareForContext, workshopForContext } from '@/lib/mcp/hosts/handoff';
 import { shareBrief } from '@/lib/graph/game/share-offer.js';
 import { RENDER_TOOL_TIMEOUT_MS } from '@/lib/mcp/telemetry';
+import { rehearse } from './rehearsal';
 import { SketchRepository } from '@/lib/db/repositories/sketches';
 import { SketchRevisionRepository } from '@/lib/db/repositories/sketch-revisions';
 import { createSketchHandler, updateSketchHandler } from './sketches.js';
@@ -852,6 +853,11 @@ export function heroWordsChecked(world, heroes) {
 }
 
 export async function designGameHandler(input, context = {}) {
+  if (input?.rehearse !== undefined) return rehearse(input, {heroRefOf, game(ref) {
+    const row = SketchRepository.getByRef(ref);
+    if (!isGameworldKind(row?.manifest?.kind)) throw Error('Rehearsal needs a gameworld ref');
+    return gameworldOf(row.manifest);
+  }});
   if (!isObj(input)) throw new Error('design_game takes { ref?, title?, world?, compose?, patch?, approve?, revise?, note?, run?, force?, check?, example?, compare?, chapter?, req?, ask?, trace?, preview?, production?, credits?, as?, vary? }');
   const { ref: given, title, world: written, patch, approve, revise, note, run: asked, force, check, example, compare, quick, compose, readout: shape, chapter: named, req, ask, trace, preview, production, credits, as } = input;
   // a job's seat (`as`): its own view and its report, nothing else; its chapter defaults to its unit
@@ -1767,20 +1773,17 @@ export function registerDesignGameTools() {
     // a run mints the hero, the systems world and the gear in one call
     timeoutMs: RENDER_TOOL_TIMEOUT_MS,
     description:
-      'The GAME rail: design a game top down and let mojulo make it. A gameworld (levels, hero, gear, systems) is '
-      + 'a sketch; this writes it (`world`, `patch`), takes verdicts (`approve`, `revise` { part, note }) and, '
-      + 'with `run: true`, makes every ready step through the real doors, keeping what did not move and hand edits '
-      + '(`force` overwrites). Answers stamps, what was made, advice and the next moves as step ids '
-      + '(`readout: \'changed\'`: only what moved). Read '
-      + 'get_game_vocab({ id: \'gameworld-guide\' }) first. `world: { name }` alone answers what to ask. '
-      + '`example`: a reference, only when asked; '
-      + '`compare`: one against a made world. `compose: { prompt }`: words to a world. `chapter`: a chapter\'s view.',
+      'Design a GAME. Start with get_game_vocab({id:"gameworld-guide"}) or world:{name} for the next question. '
+      + 'Write a gameworld sketch with world or patch. Give verdicts via approve or revise. run:true builds ready steps, '
+      + 'preserving hand edits unless forced. readout:"changed" limits results. compose:{prompt} drafts a world. '
+      + 'Use rehearse alone for isolated studies. See get_motion_vocab for rehearsal-studio and movement-profiles.',
     inputSchema: {
       type: 'object',
       properties: {
         ref: { type: 'string' },
         title: { type: 'string' },
-        world: { type: 'object', description: 'The recipe (get_game_vocab).' },
+        rehearse: { type:'object', description:'{study,actor?,direct?}' },
+        world: { type:'object', description:'Game recipe including optional infiltration player profile.' },
         patch: { type: 'array', items: { type: 'object' }, description: 'JSON Pointer ops.' },
         approve: { anyOf: [{ type: 'string' }, { type: 'array', items: { type: 'string' } }], description: 'Part id(s).' },
         revise: { type: 'object', description: '{ part, note }' },

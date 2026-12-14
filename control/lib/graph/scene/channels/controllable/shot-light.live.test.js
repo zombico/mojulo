@@ -153,12 +153,18 @@ describe('the shot light on a side map\'s page', () => {
     const p = await browser.newPage();
     const errors = [];
     p.on('pageerror', (e) => errors.push(String(e)));
-    await p.setContent(html, { waitUntil: 'domcontentloaded' });
+    // Spark directions depend on the simulation time of the burst. Hold the page from
+    // startup so a slow renderer and a fast renderer start the effect with the same seed.
+    await p.setContent(html.replace('<head>', '<head><script>window.__mojFreeze = true;</script>'), { waitUntil: 'domcontentloaded' });
     await p.waitForFunction(() => window.__mojCtrl && window.__mojCtrl.shotLight, { timeout: 20000 });
     const frames = (n) => p.evaluate((n) => new Promise((r) => { const f = () => (--n ? requestAnimationFrame(f) : r()); requestAnimationFrame(f); }), n);
-    await frames(60);
-    // (the world held for the quiet frame as well, so the two frames differ by the blast alone)
-    await p.evaluate(() => { window.__mojFreeze = true; });
+    const start = await p.evaluate(() => {
+      window.__mojFreeze = false;
+      for (let k = 0; k < 60; k++) window.__mojCtrl.step(1 / 60, {});
+      window.__mojFreeze = true;
+      return window.__mojCtrl.world.time;
+    });
+    expect(start).toBeCloseTo(1, 6);
     await frames(3);
     const quiet = await p.screenshot();
     // (set off and held 0.08 s after, the world stepped by hand in one go and then frozen (a menu's freeze), so the frame

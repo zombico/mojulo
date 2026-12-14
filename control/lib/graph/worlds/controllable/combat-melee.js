@@ -115,6 +115,11 @@ export function buildCombatMelee(E) {
       e.struckThisSwing[tg.id] = true;
       e.meleeHitCount = (e.meleeHitCount || 0) + 1;
       e.lastStrike = { targetId: tg.id, t: state.time };
+      const fist = e.rule.fistActing && e.swingClip?.startsWith('mv_fist_');
+      if (fist) {
+        tg.fistReaction = { t: state.time, move: e.mvMove };
+        e.fistBeat = { count: e.swingCount };
+      }
       tg.hitFlash = state.time; tg.hits = (tg.hits || 0) + 1;
       tg.lastHitBy = e.id;   // match-layer attribution
       // contact-spark record (melee-clash-fx) — the spark seam: seq-keyed like state.bursts so the
@@ -141,6 +146,7 @@ export function buildCombatMelee(E) {
         t: state.time,
         fxColor: P.fx && P.fx.color != null ? P.fx.color : null,
         fxScale: P.fx && P.fx.scale != null ? P.fx.scale : null,
+        ...(fist ? { fxScale: 0.065, n: 4 } : {}),
       });
       const mst = matchStat(state, e.id);
       if (tg.body && Number.isFinite(tg.body.hp)) {

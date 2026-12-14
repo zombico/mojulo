@@ -46,6 +46,7 @@ import { actRead } from './interpret.js';
 import { parseScreenplay } from './screenplay.js';
 const TIME_KINDS = ['slow', 'real', 'hold'];
 import { styleOf } from './style.js';
+import { performIntent } from '../shoot/performance.js';
 import { READ_GAZE, READ_PAD } from '../persona/read.js';
 import { deliveryOf } from '../persona/delivery.js';
 import { mulberry32 } from '../polygonizer/floorplan-glyphs.js';
@@ -124,7 +125,7 @@ export function fittedRead(text, C, rec, seed = 1) {
 export function actScene(scene) {
   const cast = scene.cast ?? {}, names = Object.keys(cast);
   if (names.length < 1) throw new Error('scene: a cast of one actor at least ({ <who>: { register?, style?, role?, mark? } })');
-  const marks = marksOf(scene), beats = parseScreenplay(scene.script, { cast, marks });
+  const marks = marksOf(scene), beats = parseScreenplay(scene.script, { cast, marks, silent: !!scene.cinematic });
   for (const [w, C] of Object.entries(cast)) if (C.mark !== undefined && !Object.hasOwn(marks, C.mark)) throw new Error(`scene: ${w}'s mark '${C.mark}' is not in the set (${Object.keys(marks).join(', ')})`);
 
   // ─── the blocking: where each stands to begin with, facing the nearest other ─────────────────────────────────────
@@ -222,6 +223,11 @@ export function actScene(scene) {
 
   // ─── each actor's read on the clock: its own lines, every other beat a silence of its length ───────────────────────
   const rnd = mulberry32(((scene.seed ?? 1) >>> 0) * 2654435761 >>> 0);
+  // A silent entrance has no spoken turns to trigger gaze updates. Follow the moving partner at blocking keys.
+  const gazeKeys = scene.cinematic?.blocking && !turns.length
+    ? [...new Set([...Object.values(root).flatMap(keys => keys.map(k => k.t)), ...looks.map(l => l.at)])]
+        .filter(t => t > 0).sort((a,b) => a-b).map(at => ({ at }))
+    : [];
   const actors = {};
   for (const w of names) {
     const C = cast[w], parts = [];
@@ -231,7 +237,7 @@ export function actScene(scene) {
       if (T.who === w) { parts.push(T.recording ? `[pause ${r3(T.hold)}]` : T.text); cursor = T.at + T.hold; }
       else { parts.push(`[pause ${r3(T.hold)}]`); cursor = T.at + T.hold; }
     }
-    if (!turns.some((T) => T.who === w)) { actors[w] = silentActor(w, C, seconds, root[w], walks[w], gazeOf, turns); continue; }
+    if (!turns.some((T) => T.who === w)) { actors[w] = silentActor(w, C, seconds, root[w], walks[w], gazeOf, turns, gazeKeys); continue; }
     const vOf = (T) => voice[T.line] ?? voice[String(T.line)];
     // (every line of its recorded: no words left to read, so its read is the first line's fitted read with nothing spoken
     // but its opening, each recorded line then laid in)
@@ -264,6 +270,9 @@ export function actScene(scene) {
     if (nods > 0) for (const T of turns.filter((x) => x.who !== w)) for (const word of stressedWords(T, cast)) if (rnd() < nods) body.push({ t: r3(T.at + word + NOD.after), gesture: 'nod', cause: 'listen' });
     body.sort((x, y) => x.t - y.t);
     actors[w] = { register: read.register, ...(C.style ? { style: styleOf(C.style).name } : {}), read: { ...read, seconds, beats: clean, body }, speaks, listens, root: root[w], walks: walks[w] };
+  }
+  if (scene.cinematic?.performance && !turns.length) {
+    for (const w of names) actors[w].read = performIntent(scene.cinematic, names, w, actors[w].read, walks[w]);
   }
   return { seconds, beats, marks, turns: turns.map(({ i: _i, ...T }) => T), ...(time.length ? { time: time.sort((x, y) => (x.at ?? x.span[0]) - (y.at ?? y.span[0]) || (x.at !== undefined ? -1 : 1)) } : {}), actors };
 }
@@ -302,8 +311,8 @@ function withRecorded(read, T, F, rec) {
 }
 
 /** an actor with no line: a held read of the scene's length, listening throughout, watching */
-function silentActor(w, C, seconds, root, walks, gazeOf, turns) {
+function silentActor(w, C, seconds, root, walks, gazeOf, turns, gazeKeys) {
   const listens = turns.map((T) => [T.at, T.end]), beats = [{ at: 0, face: C.role?.face ?? 'neutral', state: 'listening', gaze: gazeOf(w, 0), ...(C.role?.emote ? { emote: C.role.emote } : {}) }];
-  for (const T of turns) beats.push({ ...beats[0], at: T.at, gaze: gazeOf(w, T.at) });
+  for (const T of turns.concat(gazeKeys)) beats.push({ ...beats[0], at: T.at, gaze: gazeOf(w, T.at) });
   return { register: C.register ?? 'anchor', ...(C.style ? { style: styleOf(C.style).name } : {}), read: { register: C.register ?? 'anchor', seconds, lines: [], beats, body: [], voice: {} }, speaks: [], listens, root, walks };
 }

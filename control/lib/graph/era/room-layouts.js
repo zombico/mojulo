@@ -95,6 +95,27 @@ export const LAYOUTS = Object.freeze({
       return out;
     },
   }),
+  stations: Object.freeze({
+    reads: 'single banks of workstations flanking a continuous central aisle, with cross passages between groups',
+    dials: Object.freeze({ piece: 'bench', end: 'instrument-rack', per: 2, lane: 3, margin: 2, spacing: 7, fill: 1 }), nudge: false,
+    lay(room, o, piece, dice) {
+      const F = frame(room), P = piece(o.piece), E = o.end && piece(o.end);
+      const width = o.per * (P.w + SEAM) + (E ? E.d : 0), depth = Math.max(P.d, E ? E.w : 0);
+      const pitch = Math.max(o.spacing, depth + o.lane);
+      const cols = Math.floor((F.Lu - 2 * o.margin + o.lane) / (width + o.lane));
+      const rows = 1 + Math.floor(((F.Lv - o.lane) / 2 - o.margin - depth) / pitch);
+      const start = (F.Lu - cols * (width + o.lane) + o.lane) / 2, out = [];
+      for (const side of [-1, 1]) for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
+        if (o.fill < 1 && (i || j) && dice() >= o.fill) continue;
+        const v = F.Lv / 2 + side * ((o.lane + depth) / 2 + j * pitch);
+        const u = start + i * (width + o.lane), left = dice() < 0.5, group = `station-${side}-${j}-${i}`;
+        const first = u + (left && E ? E.d + SEAM : 0);
+        for (let k = 0; k < o.per; k++) out.push({ group, kind: o.piece, at: F.at(first + k * (P.w + SEAM) + P.w / 2, v), facing: F.across(-side) });
+        if (E) out.push({ group, kind: o.end, at: F.at(u + (left ? E.d / 2 : width - E.d / 2), v), facing: F.down(left ? 1 : -1) });
+      }
+      return out;
+    },
+  }),
   islands: Object.freeze({
     reads: 'pods of desks back to back, a cabinet at one end: an office floor, a control room; low cover a crouch or a crawl keeps behind, a gaze over it',
     dials: Object.freeze({ piece: 'desk', end: 'filing', per: 2, lane: 2, margin: 1.6 }), nudge: true,

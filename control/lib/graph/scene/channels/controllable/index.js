@@ -23,6 +23,8 @@ import { DEVICES } from '../../../controls/devices.js';
 import { buildSeatsKernel } from '../../../controls/seats-kernel.js';
 import { touchLayout, touchScript } from './touch.js';
 import { runnerViewScript } from './runner-view.js';
+import { fistPhase, contactActing } from './contact-acting.js';
+import { tacticalBoom } from './tactical-camera.js';
 import { followPullIn } from './follow-pull-in.js';
 import { plantOf, legReach } from './foot-plant.js';
 import { gunplayScript } from './gunplay-view.js';
@@ -1030,7 +1032,8 @@ export function controllableChannelScript(entities, camera, figures0, { elementa
   // or a ceiling would pull the eye in onto the body, not on a stair alone; absent, not a byte
   // (`clear: 'rise'`: the calm clear line, a person's stealth game's: it only rises over the body, never swings to its side,
   // eases onto a line more slowly and takes another only when it is much clearer; the eye stays behind the body)
-  const clearRise = !!(camera && camera.clear === 'rise'), clearAll = !!(camera && (camera.clear === true || clearRise)), clearOn = stairsOn || clearAll;
+  const tactical = !!camera?.tactical;
+  const clearRise = !!(camera && camera.clear === 'rise'), clearAll = !!(camera && (camera.clear === true || clearRise)), clearOn = stairsOn || clearAll || tactical;
   // (what the eye's line back from the look point passes through, read by the wall pull-in and the clear line's search alike)
   // (a page with cars to drive, its cabs: while the camera follows a car it pulls in for walls alone, never for the street's
   // kit, its trees or the traffic, every one of them drawn instanced, which crossed the line back from a car every second
@@ -1102,6 +1105,7 @@ export function controllableChannelScript(entities, camera, figures0, { elementa
   const wardTint = wardOn && entities.some((e) => e && e.rule && typeof e.rule.guardTint === 'string');
   // (a body that rolls on its own roll clip, feel/lower.js rollingHero: the clip blended in at once, so its first moves, a
   // dive's launch, are not lost under the run it left; only on such a page)
+  const gaitBlend = entities.some(e => e?.rule?.stance?.transition) ? '(e.gaitBlend || rig.blendTime)' : 'rig.blendTime';
   const rollClipOn = entities.some((e) => e && e.rule && e.rule.rollClip && e.rule.dive && e.rule.dive.clip);
   // (and its buster's GALAXY SHOT, a round drawn \`look: 'galaxy'\` (gameworld/galaxy-gear.js): a dark starfield orb at its head)
   const galShot = entities.some((e) => e && e.rule && e.rule.buster && Array.isArray(e.rule.buster.levels) && e.rule.buster.levels.some((L) => L && L.look === 'galaxy'));
@@ -1327,6 +1331,7 @@ function __updateGearLines() {
   // worlds/world-scene.js): while it clings the body is drawn that much nearer the wall. No rule carries one ⇒ not a byte
   const figHasHug = (entities || []).some((e) => e && e.rule && e.rule.cling && e.rule.cling.hug > 0);
   // (a body that lies down, stance.js: its whole-body turn says where it pivots and how high that point rests)
+  const contactOn = (entities || []).some(e => e.rule?.fistActing || e.rule?.takedown?.paired);
   const figLies = (entities || []).some((e) => e && e.rule && e.rule.stance && e.rule.stance.prone);
   // a figure whose FEET ARE SET ON THE GROUND under them (`body.plant`, a fitted hero's, playscape/player.js; the view
   // only, foot-plant.js): none asks ⇒ not a byte
@@ -1762,7 +1767,7 @@ for (const k in __FIGSAME) __FIG[k] = __FIG[__FIGSAME[k]];` : '';
 const __FIG = ${safeJson(pooled.fig)};   // name → packed baked figure frames (pos/col b64 or {__p:i} into __FIGPOOL)
 (function __unpool(o) { for (const k in o) { const v = o[k]; if (v && typeof v === 'object') { if (v.__p != null) o[k] = __FIGPOOL[v.__p]; else __unpool(v); } } })(__FIG);${unclip}${again}`;
   })()}
-const __bodies = {};
+const __bodies = {};${shipSea?.harbor ? ' let __harbor;' : ''}
 // figure-frames body: re-expand baked frames (Uint16 corners + Uint8 colour) into raw Float32
 // position arrays, feet planted at the body's local z=0 (FOOT subtracted) — packFigureFrames'
 // compact encoding. The body owns ONE live BufferGeometry; each sync writes an INTERPOLATED pose
@@ -2312,7 +2317,91 @@ ${place ? 'let __castNow = null;   // (the body being made: its own set of the r
   }
 ${orbMake}  const geo = b.shape === 'box' ? new THREE.BoxGeometry((b.size||[1,1,1])[0], (b.size||[1,1,1])[1], (b.size||[1,1,1])[2]) : new THREE.SphereGeometry(b.radius || 0.5, 24, 16);
   const mesh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: new THREE.Color(b.color != null ? b.color : 0xff7a59) }));${castHook}
-  if (b.marker !== false) {   // a dark nub on local +X so heading/yaw is visible
+${entities.some(e => e.body?.propDetail) ? `  if (b.propDetail) {
+    const [x,y,z] = b.size;
+    const strip = (w,d,h,u,v,t,color) => {
+      const layer = new THREE.Mesh(new THREE.BoxGeometry(w*x,d*y,h*z),new THREE.MeshBasicMaterial({color}));
+      layer.position.set(u*x,v*y,t*z); mesh.add(layer);
+    };
+    if (b.propDetail === 'helmet') {
+      mesh.geometry.dispose();
+      const dome = new THREE.SphereGeometry(1,20,10,0,Math.PI*2,0,Math.PI/2);
+      dome.rotateX(Math.PI/2); dome.scale(x/2,y/2,z); dome.translate(0,0,-z/2);
+      mesh.geometry = dome;
+      const band = new THREE.Mesh(new THREE.CylinderGeometry(.5,.51,.15,20),new THREE.MeshBasicMaterial({color:0x1e2b34}));
+      band.rotation.x = Math.PI/2; band.scale.set(x,z,y); band.position.z = -.45*z; mesh.add(band);
+      strip(.25,.68,.09,.43,0,-.44,0x263540);
+    } else if (b.propDetail === 'sidearm') {
+      // Purely a stage silhouette. Local +Y follows the actor, with the origin at the hand.
+      mesh.geometry.scale(1, 1, .32);
+      mesh.geometry.translate(0, y*.31, z*.23);
+      strip(.85,.24,.76,0,0,-.22,0x151d28);
+      strip(.92,.94,.055,0,.31,.41,0x9daaba);
+      strip(1.03,.22,.12,0,.12,.26,0x738093);
+    } else if (b.propDetail === 'keycard' || b.propDetail === 'access-pass') {
+      const access = b.propDetail === 'access-pass';
+      // A brushed foil reflection in card space, also visible in rooms without an environment map.
+      // The reflected bands sweep across both faces with camera motion, independent of game time.
+      const gold = mesh.material.color.clone();
+      mesh.material.dispose();
+      mesh.material = new THREE.ShaderMaterial({
+        uniforms: { gold: { value: gold } },
+        vertexShader: [
+          '#include <common>',
+          '#include <logdepthbuf_pars_vertex>',
+          'varying vec2 st, eye;',
+          'void main(){',
+          '  st=uv;',
+          '  vec3 view=(modelViewMatrix*vec4(position,1.)).xyz;',
+          '  eye=(-normalize(view)*mat3(modelViewMatrix)).xy;',
+          '  gl_Position=projectionMatrix*vec4(view,1.);',
+          '  #include <logdepthbuf_vertex>',
+          '}'
+        ].join('\\n'),
+        fragmentShader: [
+          '#include <logdepthbuf_pars_fragment>',
+          'uniform vec3 gold;',
+          'varying vec2 st, eye;',
+          'void main(){',
+          '  #include <logdepthbuf_fragment>',
+          '  vec2 p=st-.5;',
+          '  vec2 q=abs(p)*vec2(1.59,1.);',
+          ...(access ? [
+            '  float edge=min(min(.795-q.x,.5-q.y),1.13-q.x-q.y);',
+            '  if(edge<0.)discard;',
+            '  vec2 d=vec2((p.x+.10)*1.59,p.y);',
+            '  float ring=max(abs(d.y),dot(abs(d),vec2(.866,.5)));',
+            '  vec3 cyan=vec3(.07,.92,1.);',
+            '  vec3 c=vec3(.012,.033,.062)+.055*exp(-6.*ring);',
+            '  if(edge<.046)c=gold;',
+            '  if(edge<.014)c=vec3(1.,.93,.71);',
+            '  if(abs(ring-.265)<.028||ring<.09)c=cyan;',
+            '  if(abs(ring-.19)<.015)c=gold;',
+            '  if(p.x>.255 && p.x<.455 && q.y<.325 && fract((p.y+.32)*8.)<.68)c=gold;',
+            '  if(p.x<-.32 && q.y<.28 && fract((p.y+.32)*6.)<.27)c=cyan;',
+            '  if(q.x<.33 && abs(q.y-.392)<.02)c=vec3(.37,.62,.77);',
+            '  float flash=pow(.5+.5*cos(8.*(p.x+.31*p.y+.63*eye.x+.55*eye.y)),22.);',
+            '  c+=vec3(1.,.96,.83)*flash*(.16+.86*c.r);',
+          ] : [
+          '  float rim=length(max(q-vec2(.73,.435),0.));',
+          '  if(rim>.065) discard;',
+          '  float band=p.x+.38*p.y+.70*eye.x+.52*eye.y;',
+          '  float shine=pow(.5+.5*cos(9.*band),18.);',
+          '  vec3 c=gold*(.72+.38*cos(9.*band));',
+          '  if(abs(p.y-.22)<.098)c=vec3(.009,.021,.039);',
+          '  if(abs(p.x+.24)<.105 && abs(p.y+.14)<.13)c=vec3(1.,.86,.47);',
+          '  if(abs(p.x-.17)<.18 && abs(p.y+.16)<.03)c=vec3(.07,.036,.006);',
+          '  c+=vec3(1.,.96,.8)*(1.45*shine+.36*pow(.5+.5*cos(9.*band),3.));',
+          '  if(rim>.043)c=vec3(1.,.94,.64);',
+          ]),
+          '  gl_FragColor=vec4(c,1.);',
+          '  #include <colorspace_fragment>',
+          '}'
+        ].join('\\n')
+      });
+    }
+  }
+` : ''}  if (b.marker !== false) {   // a dark nub on local +X so heading/yaw is visible
     const s = (b.radius || ((b.size||[1])[0]) || 1) * 0.22;
     const nub = new THREE.Mesh(new THREE.SphereGeometry(s, 10, 8), new THREE.MeshBasicMaterial({ color: 0x10141c }));
     nub.position.set((b.radius || ((b.size||[1,1])[0] / 2) || 0.6) * 1.05, 0, 0);
@@ -3160,6 +3249,8 @@ function __bossWind(e, fig) {
   if (e.rule.boss.recover && __clipLookup(fig.clips, st[0]) && t < Math.max(C.land + __BOSS_STRIKE, (C.openAt + C.openEnd) / 2)) return { mode: st[0], phase: st[2] };
   return null;
 }
+` : ''}${contactOn ? `const __contactActing = ${contactActing.toString()};
+const __fistPhase = ${fistPhase.toString()};
 ` : ''}function __syncRigEntity(e, m, rig, dt) {
   const yawA = e.transform.heading + rig.yaw;
   if (e.tumble && e.tumble.angle) {
@@ -3188,7 +3279,7 @@ function __bossWind(e, fig) {
     if (q) m.scale.set(s0 * q[0], s0 * q[0], s0 * q[1]); else { m.scale.setScalar(s0); m.userData.s0 = null; }
   }
   ` : ''}const fig = rig.fig;
-  ${figHasForms || acts || moveset || takes || fires || bossOn ? 'let' : 'const'} mode = e.moving ? e.locomotion : ${moveset ? "(e.idleClip && rig.fig.clips && rig.fig.clips[e.idleClip] ? e.idleClip : 'idle')" : "'idle'"};${moveset ? '   // (a moveset\'s hero in combat idles in its fighting stance: mv_ready)' : ''}${moveset ? `
+  ${glide || figHasForms || acts || moveset || takes || fires || bossOn ? 'let' : 'const'} mode = e.moving ? e.locomotion : ${moveset ? "(e.idleClip && rig.fig.clips && rig.fig.clips[e.idleClip] ? e.idleClip : 'idle')" : "'idle'"};${moveset ? '   // (a moveset\'s hero in combat idles in its fighting stance: mv_ready)' : ''}${moveset ? `
   // A SIDEARM'S AIM (e.mvPose, combat-melee.js: the archer's draw at its share, the gunslinger's guns): the whole body
   // standing, the body above the hips over the walk (the aim layer in the bone loop, __aimLayer)
   const AP = e.mvPose && e.staggerT == null && fig.clips && fig.clips[e.mvPose.clip] ? e.mvPose : null;   // (none while reeling)
@@ -3216,11 +3307,26 @@ ${fires ? `  // (a hold is a clip played once and held: firing, it comes up over
   // clip played over its first half (rest to wound, wound to struck); then the mix eases it back
   const BW = __bossWind(e, fig);
   if (BW) mode = BW.mode;
-  ` : ''}  // A BODY STANDING BREATHES: its idle (or its fighting stance) a loop on its own clock, the clip's seconds (\`s\`, three
+  ` : ''}${glide ? `
+  if (e.glide && e.glide.pace && mode === 'jog' && fig.clips.Jog_Fwd_Loop) mode = 'Jog_Fwd_Loop';
+  // The scene clock can advance a frame after a timed glide lands. Bridge that gap on the
+  // planted key instead of mixing from idle when the next performance starts.
+  if (e.glide || !e.held) rig.exchangePlant = null;
+  else if (rig.exchangePlant && (rig.exchangePlant.left -= dt || 0) <= 0) rig.exchangePlant = null;
+  const action = e.glide ? e.glide.clip : rig.exchangePlant && rig.exchangePlant.clip;
+  if (action && e.glide && ['gather', 'reach', 'rush', 'brace', 'snatch'].includes(action))
+    rig.exchangePlant = { clip: action, left: 0.14 };
+  const take = action && (action === 'rollForward' ? action : 'exchange_' + action);
+  const performed = take && fig.clips[take];
+  // A pose sequence normally loops back to its first key. Stop before that return.
+  const phaseOfTake = performed && (action === 'rollForward' ? .16 + .68 * e.glide.phase
+    : (e.glide ? e.glide.phase : 1) * (['gather','reach','rush'].includes(action) ? .8 : action === 'offer' ? .75 : 2/3));
+  if (performed) mode = take;
+` : ''}  // A BODY STANDING BREATHES: its idle (or its fighting stance) a loop on its own clock, the clip's seconds (\`s\`, three
   // where it carries none), never the gait's phase, which stands still on a body that stands; a held idle stays held
   const SC = !e.moving && (mode === 'idle' || mode === e.idleClip) && fig.clips && fig.clips[mode], standing = !!SC && !SC.held && !SC.once && SC.k > 2;
   if (standing) rig.standU = ((rig.standU || 0) + (dt || 0) / (SC.s > 0 ? SC.s : 3)) % 1;
-  const mix = __CW.advanceGaitMix(rig.mix, mode, standing ? rig.standU : ${bossOn ? 'BW ? BW.phase : ' : ''}${fires ? 'heldU != null ? heldU : ' : ''}${takes ? `tk ? Math.min(tk.u, 0.999) : ` : ''}${moveset ? `(AP && mode === AP.clip ? AP.phase : ${acts ? 'phase' : 'e.gaitPhase'})` : acts ? 'phase' : 'e.gaitPhase'}, dt || 0, ${rollClipOn ? "(mode === 'dodge_roll' && e.rule && e.rule.rollClip ? 0.05 : " : ''}${moveset ? "(typeof mode === 'string' && mode.indexOf('mv_') === 0 && e.rule && e.rule.moveset ? e.rule.moveset.blend : rig.blendTime)" : 'rig.blendTime'}${rollClipOn ? ')' : ''});${moveset ? '   // (into a move\'s own clip: the moveset\'s blend, its travel waiting it out: no foot slides)' : ''}
+  ${contactOn ? 'const contactPose = __contactActing(THREE,e,__world.time);\n  ' : ''}const mix = __CW.advanceGaitMix(rig.mix, mode, ${glide ? 'performed ? phaseOfTake : ' : ''}standing ? rig.standU : ${bossOn ? 'BW ? BW.phase : ' : ''}${fires ? 'heldU != null ? heldU : ' : ''}${takes ? `tk ? Math.min(tk.u, 0.999) : ` : ''}${moveset ? `(AP && mode === AP.clip ? AP.phase : ${contactOn ? (acts ? '__fistPhase(e,phase)' : '__fistPhase(e,e.gaitPhase)') : acts ? 'phase' : 'e.gaitPhase'})` : acts ? 'phase' : 'e.gaitPhase'}, dt || 0, ${glide ? 'performed ? 0.045 : ' : ''}${rollClipOn ? "(mode === 'dodge_roll' && e.rule && e.rule.rollClip ? 0.05 : " : ''}${moveset ? "(typeof mode === 'string' && mode.indexOf('mv_') === 0 && e.rule && e.rule.moveset ? e.rule.moveset.blend : " + gaitBlend + ")" : gaitBlend}${rollClipOn ? ')' : ''});${moveset ? '   // (into a move\'s own clip: the moveset\'s blend, its travel waiting it out: no foot slides)' : ''}
   const w = mix.prevMode ? mix.w * mix.w * (3 - 2 * mix.w) : 1;
   // head-look-at overlay (renderer-convergence step 2, procedural rung): ease the head bone's
   // yaw toward a tracked entity, clamped to a natural range — a runtime joint override no
@@ -3417,7 +3523,7 @@ ${figHasRide ? `      // (a ridden machine's front turns about the steering axis
     if (JT) { __jtH.set(__rigPA[0], __rigPA[1], __rigPA[2]).applyQuaternion(JT.q); __rigPA[0] = __jtH.x + JT.d[0]; __rigPA[1] = __jtH.y + JT.d[1]; __rigPA[2] = __jtH.z; __rigQA.premultiply(JT.q); }
 ` : ''}${figPlants ? `    // (a leg's bone held for the feet on the ground, set after the loop: __plantFeet)
     if (rig.plant && rig.plant.at[bi] !== undefined) { rig.plant.q[bi].copy(__rigQA); const X = rig.plant.p[bi]; X[0] = __rigPA[0]; X[1] = __rigPA[1]; X[2] = __rigPA[2]; continue; }
-` : ''}    // M·v = head' + q·(v − restHead)  →  compose(position = head' − q·restHead, q, 1)
+` : ''}${contactOn ? '    if (contactPose) contactPose(fig.bones[bi].id,__rigQA,__rigPA);\n' : ''}    // M·v = head' + q·(v − restHead)  →  compose(position = head' − q·restHead, q, 1)
     const rh = fig.bones[bi].head;
     __rigH.set(rh[0], rh[1], rh[2]).applyQuaternion(__rigQA);
     __rigV.set(__rigPA[0] - __rigH.x, __rigPA[1] - __rigH.y, __rigPA[2] - __rigH.z);
@@ -3438,8 +3544,8 @@ ${figHasRide ? `      // (a ridden machine's front turns about the steering axis
   // e.invincible, so both shimmer; the topple FALL (not invincible) does not.
   // Restore full opacity when it ends.${entities.some((x) => x && x.rule && x.rule.dive && x.rule.dive.blink === false) ? `
   // (a dive whose rule says \`blink: false\`, dive.js: invincible through it, and drawn whole: no flicker while it rolls)
-  if (e.invincible && !(e.dodgeT != null && e.rule && e.rule.dive && e.rule.dive.blink === false)) {` : `
-  if (e.invincible) {`}
+  if (e.invincible && !e.transforming && !(e.dodgeT != null && e.rule && e.rule.dive && e.rule.dive.blink === false)) {` : `
+  if (e.invincible && !e.transforming) {`}
     const o = 0.45 + 0.35 * Math.sin(__world.time * 40);
     for (const bm of rig.skin ? [rig.skin] : ${figSkinParts ? '(rig.meshes || rig.boneMeshes)' : 'rig.boneMeshes'}) { if (bm && bm.material) { bm.material.transparent = true; bm.material.opacity = o; } }   // (a merged figure: its one skin)
     rig.__shimmered = true;
@@ -3623,6 +3729,11 @@ ${acts ? `    const act = __actMode(fig, e, m);
       m.rotation.set(0, Math.PI / 2, e.transform.heading, 'ZYX');
       m.position.z = e.transform.pos[2] - ((e.rule && e.rule.eye) || 0) + (Array.isArray(e.body.size) ? e.body.size[0] / 2 : (e.body.radius || 0));
     }
+    else if (e.body?.propDetail === 'sidearm' && !e.pin && (e.glide || e.held)) {
+      // Rest a loose stage prop on its broad side. Complete the tumble before the skid.
+      const fall = e.glide && !e.glide.i ? Math.min(1, e.glide.u / Math.max(.001, e.glide.legs[0])) : 1;
+      m.rotation.set(0, fall * Math.PI / 2, .86 * fall, 'ZYX');
+    }
     else m.rotation.set(0, 0, e.transform.heading);   // yaw about +Z (z-up)
   }
 }
@@ -3662,7 +3773,8 @@ function __clearSees(e, H, own) {
   }
   return true;
 }` : ''}
-const __followPullIn = ${followPullIn.toString()};
+${tactical ? `const __tacticalBoom = ${tacticalBoom.toString()};
+` : ''}const __followPullIn = ${followPullIn.toString()};
 ${splitOn ? `const __mainCam = camera;   // (the page's own camera: a split view drives its own through the same driver)
 ` : ''}function __driveCamera(dt) { const __t0 = performance.now(); if (__gridN < 0) { __gridN = scene.children.length; __gridMeshes(); } __driveCameraBy(dt); __mojCost._r += performance.now() - __t0; }   // (the grid built by the camera's first ray too, not only the ground's)
 function __driveCameraBy(dt${splitOn ? ', c0, cam0' : ''}) {${splitOn ? `
@@ -3672,7 +3784,13 @@ function __driveCameraBy(dt${splitOn ? ', c0, cam0' : ''}) {${splitOn ? `
   let look = c.lookAt;
   if (!look) { const h = c.transform.heading, pi = c.transform.pitch || 0; look = [p[0] + Math.cos(pi) * Math.cos(h), p[1] + Math.cos(pi) * Math.sin(h), p[2] + Math.sin(pi)]; }
   let px = p[0], py = p[1], pz = p[2];
-  if (c.rule && c.rule.type === 'follow') {
+  ${tactical ? `if (c.rule && c.rule.tactical && c.pivot && c.rule.type === 'follow') {
+    const own = __camOwn(), boom = c.boom || (c.boom = {});
+    const ray = (q,d,len) => __clearHit(q,d,len,own,c);
+    [px,py,pz] = __tacticalBoom(boom,c.pivot,c.camYaw,c.boomAngle,c.boomLength,__world.colliders,ray,dt || 0,Math.max(0.14,camera.near*1.5));
+    const w = Math.min(1, boom.range / 3);
+    look = c.pivot.map((v,i) => v + (look[i]-v)*w);
+  } else ` : ''}if (c.rule && c.rule.type === 'follow') {
     const dx = p[0] - look[0], dy = p[1] - look[1], dz = p[2] - look[2];
     const full = Math.hypot(dx, dy, dz);
     if (full > 1e-3) {
@@ -4104,7 +4222,14 @@ window.addEventListener('message', (e) => {
   const d = e.data;
   if (d && d.moj === '${GAME_MSG_AI}' && typeof d.on === 'boolean') __aiWant = d.on;
 });
-function __readInput() {
+${tactical ? `let __centerRequest = false;
+__canvas.addEventListener('mousedown', ev => {
+  if (ev.button === 1 && !window.__mojMenuOpen) { ev.preventDefault(); __centerRequest = true; }
+});
+window.addEventListener('keydown', ev => {
+  if (ev.code === 'Home' && !ev.repeat && !window.__mojMenuOpen) { ev.preventDefault(); __centerRequest = true; }
+});
+` : ''}function __readInput(${tactical ? 'frameDt = 1/60' : ''}) {
   // a menu is up (events channel): the figure takes nothing — not a key held as it opened, not the pad, not the look.
   // The edges read as held, so the key that picked doesn't jump or interact again when the menu goes.
   if (window.__mojMenuOpen) { __lookDX = 0; __lookDY = 0; __fireDown = false; __prevJump = true; __prevInteract = true; return { ...__CW.ZERO_INPUT${framePilot ? ', held: 1' : ''} }; }
@@ -4155,7 +4280,7 @@ function __readInput() {
   // looks right, drag worlds keep the drag sign). Stick look never needs pointer capture — a
   // match is fully playable without a single mouse click.
   if (__pad && (__pad.lookX || __pad.lookY)) {
-    const __ps = __padCfg.lookScale, __py = __padCfg.invertY ? -1 : 1;
+    const __ps = __padCfg.lookScale${tactical ? " * (__world.camera.rule.tactical ? Math.min(3,frameDt*60) : 1)" : ""}, __py = __padCfg.invertY ? -1 : 1;
     if (__MOUSELOOK) { __lookDX -= __pad.lookX * __ps; __lookDY -= __pad.lookY * __ps * __py; }
     else { __lookDX += __pad.lookX * __ps; __lookDY += __pad.lookY * __ps * __py; }
   }
@@ -4163,7 +4288,7 @@ function __readInput() {
   // so a remap gives a keyboard-only player the camera
   const __klx = __kx('lookRight', 'lookLeft'), __kly = __kx('lookDown', 'lookUp');
   if (__klx || __kly) {
-    const __ks = __padCfg.lookScale;
+    const __ks = __padCfg.lookScale${tactical ? " * (__world.camera.rule.tactical ? Math.min(3,frameDt*60) : 1)" : ""};
     if (__MOUSELOOK) { __lookDX -= __klx * __ks; __lookDY -= __kly * __ks; }
     else { __lookDX += __klx * __ks; __lookDY += __kly * __ks; }
   }
@@ -4221,7 +4346,9 @@ ${framePilot ? `    // the frame's own (rules-frame.js; controls/schemes.js FRAM
     lookDX: __MOUSELOOK ? -__lookDX : __lookDX, lookDY: __MOUSELOOK ? -__lookDY : __lookDY,
 ` : `    lookDX: __lookDX, lookDY: __lookDY,
 `}  };
-  __lookDX = 0; __lookDY = 0;
+  ${tactical ? `inp.recenter = __centerRequest || !!(__pad && __pad.lock);
+  __centerRequest = false;
+  ` : ''}__lookDX = 0; __lookDY = 0;
   return ${xr ? '__xrCtl ? __xrCtl.input(inp) : ' : ''}inp;
 }
 ${seats ? seatsScript(seats, seatUses) : ''}// active whenever there are entities to step; the camera is OWNED only if a camera entity exists
@@ -6652,7 +6779,7 @@ ${hangarHook}  __msHookParams();${seats && seats.join === 'lobby' ? `
   if (__SEATS.open) { __SEATS = __SK.step(__SEATS, __seatFrame()); __seatStrip(); }   // (the lobby's seats, taken while the world is held)` : ''}
   if (dt > 0 && !window.__mojFreeze${landHold ? ' && window.__formReady' : ''}) {   // a menu up freezes the world (interact-channel)${landHold ? `
     // (and a form land: the world waits for the form render's land, the only ground the page sends, scene-three.js)` : ''}
-    ${commanderStep}__CW.stepWorld(__world, inputOverride || ${seats ? '__withSeats(__readInput())' : '__readInput()'}, dt, { ground: __ground${driveSurface ? ', surface: __surface' : ''}${driveSurface && driveSurface.pads ? ', padAt: __pad' : ''} });${tempo ? `
+    ${commanderStep}__CW.stepWorld(__world, inputOverride || ${seats ? '__withSeats(__readInput())' : tactical ? '__readInput(dt)' : '__readInput()'}, dt, { ground: __ground${driveSurface ? ', surface: __surface' : ''}${driveSurface && driveSurface.pads ? ', padAt: __pad' : ''} });${tempo ? `
     const wdt = dt * __CW.tempoScale(__world);   // the world clock: the bodies and their effects on the world's step, the camera on the real one
     // a moment that fires cues the live shoot plan's shot waiting on it (on: 'tempo:<what fired it>'): the impact cam
     if (__world.tempo && __world.tempo.playing !== __tmLast) { __tmLast = __world.tempo.playing; if (__tmLast && window.__mojShoot && window.__mojShoot.cue) window.__mojShoot.cue('tempo:' + __tmLast.on); }` : ''}
@@ -6682,7 +6809,74 @@ ${hangarHook}  __msHookParams();${seats && seats.join === 'lobby' ? `
   // (a fight holds the world, but its bodies act and stand where it stages them: a figure with a battle act or a staged
   // place is drawn on, the rest stand as they were)
   else if (dt > 0) for (const e of __world.entities) if (e.act || e.staged) __syncEntity(e, dt);` : ''}
-  if (__ctrlOwnsCamera${xr ? ' && !__xrCtl' : ''}) __driveCamera(dt);${seats && seats.frame === 'split' ? '\n  __splitDrive(dt);   // (a view a seat: its camera)' : ''}${xr ? '   // (in the headset the head is the camera)' : ''}${figPose ? `
+${glide ? `  // Read the posed bone after both bodies sync. Keep the camera's world point with the visible prop.
+  for (const e of __world.entities) if (e.pin && !e.gone) {
+    const parent = __bodies[e.pin.target], prop = __bodies[e.id], rig = parent && parent.userData.rigFig;
+    if (!rig || !prop) continue;
+    const i = rig.fig.bones.findIndex(b => b.id === e.pin.bone);
+    if (i < 0 || !rig.boneMeshes[i]) continue;
+    const bone = rig.fig.bones[i], head = e.pin.bone === 'head';
+    const p = new THREE.Vector3().fromArray(head ? bone.head : bone.tail || bone.head);
+    if (head) p.z += (bone.tail[2] - bone.head[2]) * 1.46;
+    if (e.body?.propDetail === 'sidearm') p.lerp(new THREE.Vector3().fromArray(bone.head), .36);
+    rig.boneMeshes[i].localToWorld(p);
+    const actor = __world.byId[e.pin.target];
+    const card = e.body?.propDetail === 'keycard' || e.body?.propDetail === 'access-pass';
+    if (card) {
+      // Show the free edge beyond the fingertips, even on a compact pass.
+      const lip = Math.min(.048, e.body.size[0] * .55);
+      p.x += lip * Math.cos(actor.transform.heading);
+      p.y += lip * Math.sin(actor.transform.heading);
+      p.z -= lip * .62;
+    }
+    // Leave the card flat at first contact. Ease from the last floor position into the closing hand.
+    const pickup = !head && actor.glide && actor.glide.clip === 'snatch';
+    let tilt = 1;
+    if (pickup) {
+      if (prop.userData.grip !== e.pin) {
+        prop.userData.grip = e.pin;
+        prop.userData.restPoint = new THREE.Vector3().fromArray(e.transform.pos);
+      }
+      const u = Math.min(1, actor.glide.phase * 2.5);
+      tilt = u * u * (3 - 2 * u);
+      p.lerp(prop.userData.restPoint, 1 - tilt);
+    }
+    prop.position.copy(p);
+    if (e.body?.propDetail === 'sidearm') {
+      // Carry the stage prop in the animated hand frame, including the wrist swing and roll.
+      rig.boneMeshes[i].getWorldQuaternion(prop.quaternion);
+      prop.rotateX(-1.69);
+      // Curl the posed digits with the hand. Cache the rest-space bends, never accumulate
+      // them on the previous frame. Simpler casts without finger bones keep their hand pose.
+      const palm = rig.boneMeshes[i];
+      if (!palm.userData.carryBends) {
+        const bends = [], side = bone.id.slice(-1);
+        for (const digit of ['index','middle','ring','little']) {
+          const chain = new THREE.Matrix4();
+          for (let n=1; n<=3; n++) {
+            const j = rig.fig.bones.findIndex(b => b.id === digit+n+side);
+            if (j < 0 || !rig.boneMeshes[j]) break;
+            const [x,y,z] = rig.fig.bones[j].head;
+            const angle = [0,.86,1.05,.58][n] * (side === 'R' ? 1 : -1);
+            chain.multiply(new THREE.Matrix4().makeTranslation(x,y,z))
+              .multiply(new THREE.Matrix4().makeRotationY(angle))
+              .multiply(new THREE.Matrix4().makeTranslation(-x,-y,-z));
+            bends.push([j,chain.clone()]);
+          }
+        }
+        palm.userData.carryBends = bends;
+      }
+      for (const [j,bend] of palm.userData.carryBends) {
+        const digit = rig.boneMeshes[j];
+        digit.matrix.multiplyMatrices(palm.matrix, bend);
+        digit.matrixWorldNeedsUpdate = true;
+      }
+    } else {
+      prop.rotation.set(head ? 0 : tilt * Math.PI/2, 0, tilt * (actor.transform.heading - (card ? 1.15 : 0)), 'ZXY');
+    }
+    e.transform.pos = p.toArray();
+  }
+` : ''}  if (__ctrlOwnsCamera${xr ? ' && !__xrCtl' : ''}) __driveCamera(dt);${shipSea?.harbor ? " if (__harbor) __harbor(__world.camera, __world.byId.ship, dt);" : ""}${seats && seats.frame === 'split' ? '\n  __splitDrive(dt);   // (a view a seat: its camera)' : ''}${xr ? '   // (in the headset the head is the camera)' : ''}${figPose ? `
   __poseFrame();   // (the pose grade cut in on the figures a close shot is on)` : ''}${figFar ? `
   __farFrame();   // (a figure far off drawn as its far twin)` : ''}${tempoLook ? `
   // a moment's look over the world's grade (channels/grade.js), by the moment's weight; its impact frame hard for its
@@ -6850,7 +7044,7 @@ function __mojBackdrop(from, look, shift) {
     m.needsUpdate = true;
   };
   // the shadow: a body's twins on one plane, from points of its key lamp a penumbra apart (PEN m across the flame)
-  const SLOTS = 3, MAX = 4.2, PEN = 0.5, DEEP = 0.6;
+  const SLOTS = ${shipSea?.harbor ? 1 : 3}, MAX = 4.2, PEN = 0.5, DEEP = 0.6;
   // (each copy darkens a pixel once: it marks the stencil where it draws, its own value, and draws nowhere already marked;
   // a depth test between a silhouette's own triangles let some through in stripes, plain to see in a shadow this light.
   // The characters' rim marks 1 (effect-rim.js): the copies mark past it, and are drawn before the bodies that mark it)
@@ -6910,7 +7104,27 @@ function __mojBackdrop(from, look, shift) {
       for (let i = 0; i < K; i++) { const l = near[i] && near[i][0]; U.uRlP.value[i].set(...(l ? l.at : [0, 0, -100])); U.uRlK.value[i].set(...(l ? l.key : [0, 0, 0])); U.uRlR.value[i] = l ? l.r : 1; }
       // (a body keeps a deeper shade than the stone round it: its fill a share of the room's, so the lamps model it in a room
       // lit to be read, as the seventh generation lit its cast harder than its set)
-      U.uRlAmb.value.set(R.amb[0] * FILL, R.amb[1] * FILL, R.amb[2] * FILL); U.uRlFall.value = R.fall;
+      U.uRlAmb.value.set(R.amb[0] * FILL, R.amb[1] * FILL, R.amb[2] * FILL); U.uRlFall.value = R.fall;${shipSea?.harbor ? `
+      // Use an existing shader slot for the work light. Keep the deck readable
+      // when the six nearest indoor lamps are behind the ship's superstructure.
+      const deck = __world.byId.hero?.transform.pos;
+      if (deck) {
+        U.uRlP.value[K - 1].set(deck[0] + 3, deck[1] - 1, deck[2] + 3);
+        const pass = __harbor?.light || 0;
+        U.uRlK.value[K - 1].set(2.5 + 3 * pass, 1.8 + pass, 1.5);
+        U.uRlR.value[K - 1] = 16;
+        U.uRlAmb.value.addScalar(0.16);
+        // Light the cast at the closest suspended fixture in the camera's bay.
+        const rect = ${JSON.stringify(shipSea.harbor.opening || null)};
+        if (rect && !C?.rule?.passage) {
+          const x = at[0] < (rect[0]+rect[2])/2 ? rect[0]-4 : rect[2]+4;
+          const first = rect[1]+5, last = Math.max(0,Math.floor((rect[3]-first)/12));
+          const y = first + 12*Math.max(0,Math.min(last,Math.round((at[1]-first)/12)));
+          U.uRlP.value[K - 2].set(x, y, ${shipSea.harbor.floor}+8.75);
+          U.uRlK.value[K - 2].set(6.5, 3.9, 1.9);
+          U.uRlR.value[K - 2] = 22;
+        }
+      }` : ''}
     }
     for (const id in __bodies) {
       const g = __bodies[id], e = __world.byId[id]; if (!g || !e || !e.transform) continue;
@@ -6926,7 +7140,7 @@ function __mojBackdrop(from, look, shift) {
       const sx = w ? -(w[0].at[1] - P[1]) : 0, sy = w ? w[0].at[0] - P[0] : 0, sl = Math.hypot(sx, sy) || 1;
       B.slots.forEach((S, i) => {
         S.mat.opacity = each; S.mat.visible = a > 0.02;
-        const o = ((i / Math.max(1, SLOTS - 1)) - 0.5) * PEN;
+        const o = SLOTS === 1 ? 0 : ((i / (SLOTS - 1)) - 0.5) * PEN;
         if (w) { S.mat.userData.S.uShL.value.set(w[0].at[0] + (sx / sl) * o, w[0].at[1] + (sy / sl) * o, Math.max(w[0].at[2], B.z + 2.2)); S.mat.userData.S.uShZ.value = B.z + i * 0.004; S.mat.userData.S.uShO.value.set(P[0], P[1]); }
       });
       B.feet.visible = live; B.feet.position.set(P[0], P[1], B.z + 0.012); const up = Math.max(0, (P[2] || 0) - B.z); B.feet.scale.setScalar(1 / (1 + up)); B.feet.material.opacity = Math.min(0.7, 0.25 + a);

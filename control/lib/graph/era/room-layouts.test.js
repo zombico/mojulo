@@ -83,3 +83,16 @@ describe('room layouts', () => {
     expect(asWalls.says).not.toEqual(seenAll.says);
   });
 });
+
+it('keeps the stations aisle open along either long axis and thins only whole groups', () => {
+  for (const room of [{ x0: 0, x1: 60, y0: 0, y1: 48 }, { x0: 0, x1: 48, y0: 0, y1: 60 }]) {
+    const axis = room.x1 > room.y1 ? 1 : 0;
+    const sparse = lay('stations', room, { lane: 4, fill: 0.55 });
+    expect(sparse.length).toBeLessThan(lay('stations', room, { lane: 4 }).length);
+    expect(new Set(sparse.map(p => p.group)).size * 3).toBe(sparse.length);
+    for (const item of sparse) {
+      const f = footprintOf(item);
+      expect(f.max[axis] <= 22 || f.min[axis] >= 26).toBe(true);
+    }
+  }
+});

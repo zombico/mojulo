@@ -282,3 +282,28 @@ export function playerWorld({ hero, heroRef, gaits, id = 'hero', library: lib = 
     ...(legend ? { events: compose(...lowerIdioms([{ kind: 'legend', text: legend, slot: 'bottom', ttl: 12 }])) } : {}),
   };
 }
+
+// The two shimmy grips and six climbUp poses are cyclic hero keys. Baked
+// intermediate Euler rotations can send both arms below the lip. Let the rig
+// interpolate the authored bone positions and quaternions directly instead.
+export function traversalKeys(figure, rule, scale = 1) {
+  const clips = figure.clips;
+  for (const [state, count] of [['shimmy', 2], ['mantle', 6]]) {
+    if (!(state === 'shimmy' ? rule.ledge?.planted : rule.freeRun?.mantleEnd)) continue;
+    const c = clips?.[state];
+    if (!c || c.once || c.k <= count || c.k % count) continue;
+    const width = figure.bones.length * 7, b = [];
+    for (let i = 0; i < c.k; i += c.k / count) b.push(...c.b.slice(i * width, (i + 1) * width));
+    clips[state] = { ...c, k: count, b };
+  }
+  // Fit the climb to the actor's wrist heights. Keep a small palm clearance.
+  const c = clips?.mantle;
+  if (!rule.freeRun?.mantleEnd || c?.k !== 6) return;
+  const hands = ['handL','handR'].map(id => figure.bones.findIndex(b => b.id === id));
+  if (hands.includes(-1)) return;
+  const grip = Array.from({ length: 5 }, (_, i) => {
+    const heights = hands.map(j => c.b[7 * (i * figure.bones.length + j) + 6]);
+    return Math.round((Math.min(...heights) * scale - 0.045) * 1000) / 1000;
+  });
+  rule.freeRun = { ...rule.freeRun, grip };
+}

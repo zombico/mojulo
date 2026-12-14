@@ -256,6 +256,14 @@ export const SEEDED_OUTFITS = Object.freeze({
       "head": { "helmet": "m1", "band": true }, "feet": "jungleBoots", "tuck": false, "focal": "placket" },
     "tones": { "Top": "#4f5735", "Bottom": "#454c2f", "Button": "#2f3322", "Leather": "#2b2622", "Buckle": "#5c5c58" }
   },
+  usField: {
+    "id": "usField",
+    "dials": { "stylize": 0.15, "fit": 0.68, "coverage": 1, "ornament": 2 },
+    "language": { "top": { "family": "knit", "fit": "fitted", "sleeve": "long", "hem": "hip", "collar": { "kind": "band", "open": false }, "pattern": "multicam" },
+      "bottom": { "family": "woven", "leg": "long", "cut": "straight", "into": "boots", "pockets": "cargo", "pattern": "multicam" },
+      "feet": "desertBoots", "tuck": false, "focal": "placket" },
+    "tones": { "OutfitSecond": "#81734f", "OutfitTrim": "#59573c", "Shoes": "#967446", "Leather": "#70573a", "Button": "#554d37", "Buckle": "#514f39" }
+  },
   bdu: {
     "id": "bdu",
     "dials": { "stylize": 0.15, "fit": 0.6, "coverage": 1, "ornament": 2 },

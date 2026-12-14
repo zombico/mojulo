@@ -57,6 +57,11 @@ describe('the chapters', () => {
     for (const k of CHARACTER_HERO_KEYS) expect(chaptersOfPath(`/characters/hero/${k}`), k).toHaveLength(1);
     // the deepest path owns: the hero's motion is the motion's, a level's goal the levels', a hero's looks the hero's
     expect(chaptersOfPath('/characters/hero/motion/jog')[0].id).toBe('motion');
+    expect(chaptersOfPath('/player').map(c => c.id)).toEqual(['motion', 'actions', 'foes', 'camera']);
+    for (const [key, chapter] of Object.entries({ movement: 'motion', traversal: 'motion', 'clips/climb': 'motion',
+      camera: 'camera', performance: 'actions', 'guards/sentry': 'foes' })) {
+      expect(chaptersOfPath('/player/' + key).map(c => c.id), key).toEqual([chapter]);
+    }
     expect(chaptersOfPath('/levels/one/goal')[0].id).toBe('levels');
     expect(chaptersOfPath('/characters/hero/looks/hair')[0].id).toBe('hero');
     // a write above every path touches every chapter under it

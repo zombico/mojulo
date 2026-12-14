@@ -1,3 +1,8 @@
+// The carry panel now mixes the shared shade at 40% opacity. Re-pinned the six pages
+// embedding its stylesheet (brawl, briefing, holo, lesson, mission and seat-lobby).
+// Re-pinned 2026-12-13 against 1129-rc after #205. Shared controllable camera,
+// movement, contact and Mana UI sources changed these 23 embedded pages only.
+// action-hero, brawl, briefing, capture-controllable, cast-shadows, controllable, controllable-figure, controllable-hangar, controllable-lock, controllable-shadows, controllable-smoke, fx, holo, kitchen-sink, kitchen-sink-capture, lesson, live-shadows-actors, live-shadows-both, mission, seat-lobby, shoot-live, toon-ink-controllable, toon-ink-fx.
 // Re-pinned action-hero for self-contained memory code and non-walkable surface marks.
 // Re-pinned 2026-12-12 after comparing the Mana UI merge with 1129-rc. The controllable fixtures
 // embed new combat and pilot logic. The Mana screens read live pads, water shares the refraction
