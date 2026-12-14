@@ -153,6 +153,7 @@ export function gradePetalWaist(parts, trim, cloth) {
     caps: { back: [0, y + size * 0.25, z - size * 1.55], tip: [0, y + size * 0.25, z + size * 1.55] },
     bind: { bone: skirt.bind.bone } };
   if (trim === 'diamond') {
+    parts.petalWaist = petalWaist(petals, depth);
     finishHem(skirt, true);
     finishHem(petals, false);
     parts.petalClasp.bandGroups = { 'st0-st1': ['Buckle', 'Buckle'], 'st1-st2': ['Iris', 'Buckle'] };
@@ -183,6 +184,43 @@ export function shapePetalDress(parts) {
   }
 }
 
+// Cut the band on the finished waist, following the front point down
+// to the clasp. Each edge samples its own meridian and skin weights.
+function petalWaist({ slots, stations, bind }, depth) {
+  const end = stations.length / 2 - 1, z = stations[0].points.front[2];
+  const drop = z - stations[end].points.front[2];
+  const width = Math.min(.22 * depth, .56 * drop);
+  const blend = {}, bandGroups = {};
+  // Position across the band, relief in band widths, colour below the row.
+  const profile = [
+    [0, .055, 'Top'], [.07, .175, 'Top'], [.16, .14, 'Top'],
+    [.80, .14, 'Buckle'], [.88, .18, 'Top'], [.96, .14, 'Top'], [1, .045],
+  ];
+  const rows = profile.map(([t, relief, group], i) => {
+    const id = 'st' + i, points = {};
+    if (group) bandGroups[id + '-st' + (i + 1)] = Array(slots.length / 2).fill(group);
+    slots.forEach((slot, k) => {
+      const angle = 2 * Math.PI * Math.min(k, slots.length - k) / slots.length;
+      const dip = Math.max(0, 1 - angle / 1.4) ** 2;
+      const h = width * t + (.91 * drop - width) * dip * (.5 + .5 * t);
+      const row = Math.min(end, h * end / (z - stations[end].points[slot][2]));
+      const j = Math.min(end - 1, Math.floor(row)), f = row - j;
+      const a = stations[j], b = stations[j + 1];
+      const [x, y, height] = a.points[slot].map((v, d) => mix(v, b.points[slot][d], f));
+      // Clear the tucked bodice at the back and ease down to the clasp.
+      const ease = (1 - dip) * (.09 + .08 * Math.max(0, -Math.cos(angle)) ** 8);
+      const scale = 1 + (relief + ease) * width / Math.hypot(x, y);
+      points[slot] = [x * scale, y * scale, height].map(round);
+      const A = bind.blend[a.id + '.' + slot], B = bind.blend[b.id + '.' + slot];
+      blend[id + '.' + slot] = Object.fromEntries(Object.keys({ ...A, ...B })
+        .map(bone => [bone, mix(A[bone] ?? 0, B[bone] ?? 0, f)]));
+    });
+    return { id, u: i, points };
+  });
+  return { layer: 1, closure: 'closed', group: 'Top', slots, stations: rows, bandGroups,
+    caps: { back: [0, 0, z], tip: [0, 0, z - width] }, bind: { bone: bind.bone, blend } };
+}
+
 // Work directly into the last interval of the fitted cloth. The hem
 // retains its vertex addresses and skin weights. No floating trim mesh.
 function finishHem(piece, pleated) {
@@ -202,6 +240,14 @@ function finishHem(piece, pleated) {
     slots.forEach((name, k) => {
       const t = fraction(k);
       points[name] = above.points[name].map((v, j) => round(mix(v, hem.points[name][j], t)));
+      // Roll the facing out into the piping, then back to the original hem.
+      if (!pleated) {
+        const [x, y] = points[name];
+        const lip = Math.min(.0018, .055 * (above.points[name][2] - hem.points[name][2]));
+        const scale = 1 + lip * (label === 'piping' ? 1 : .65) / Math.hypot(x, y);
+        points[name][0] = round(x * scale);
+        points[name][1] = round(y * scale);
+      }
       const a = bind.blend[above.id + '.' + name], b = bind.blend[hem.id + '.' + name];
       bind.blend[id + '.' + name] = Object.fromEntries(Object.keys({ ...a, ...b })
         .map(bone => [bone, mix(a[bone] ?? 0, b[bone] ?? 0, t)]));

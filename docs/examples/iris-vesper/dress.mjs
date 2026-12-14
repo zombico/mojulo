@@ -110,7 +110,7 @@ for (const [name, input] of Object.hasOwn(studies, study) ? [[study, studies[stu
   const manifest = expandLayeredManifest({ kind: 'layered', hero: stampHero(heroRecord(spec)), ...(toon ? { toon } : {}) });
   const mesh = compileLayered(manifest.recipe);
   for (const [part, report] of Object.entries(auditLayered(mesh))) {
-    if (/^(petalClasp|top_torso|outer_torso|skirt_skirt|outerSkirt_skirt|adorn\.(detachedSleeve|standCollar))/.test(part) && !report.pass)
+    if (/^(petalWaist|petalClasp|top_torso|outer_torso|skirt_skirt|outerSkirt_skirt|adorn\.(detachedSleeve|standCollar))/.test(part) && !report.pass)
       throw new Error('Invalid geometry in ' + part);
   }
   const { payload } = await resolveWorldScene({ manifest, ref: 'sk_iris', title: name, kind: 'layered' });

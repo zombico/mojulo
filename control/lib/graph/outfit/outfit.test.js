@@ -71,7 +71,17 @@ describe('the cards', () => {
     expect(i).toBeGreaterThan(-1);
     expect(skin.weights[i][1]).toBeGreaterThan(0);
     const audit = auditLayered(mesh);
-    for (const id of ['skirt_skirt', 'outerSkirt_skirt', 'hairFormBackC']) expect(audit[id].pass).toBe(true);
+    const band = recipe.parts.petalWaist, skirt = recipe.parts.outerSkirt_skirt;
+    const bottom = band.stations.at(-1).points;
+    expect(bottom.front[2]).toBeLessThan(bottom.back[2]);
+    expect(bottom.front[2]).toBeGreaterThan(recipe.parts.petalClasp.stations[1].points.front[2]);
+    expect(band.bandGroups['st3-st4']).toContain('Buckle');
+    expect(Object.keys(band.bind.blend)).toHaveLength(band.slots.length * band.stations.length);
+    const piping = skirt.stations.findIndex(s => s.id === 'st_piping');
+    const back = offset => skirt.stations[piping + offset].points.back[1];
+    // The gold cord stands proud of the straight line to the hem.
+    expect(back(0)).toBeLessThan(back(-1) * .14 + back(2) * .86);
+    for (const id of ['petalWaist', 'skirt_skirt', 'outerSkirt_skirt', 'hairFormBackC']) expect(audit[id].pass).toBe(true);
   });
   it('fits both library cards on the authored anime rig and keeps narrow trim above the ankle', () => {
     const outfit = build('casual', { language: { hands: 'vesperGloves', feet: 'vesperBoots' } });
@@ -107,6 +117,7 @@ describe('the cards', () => {
     const waist = outer.stations[0];
     expect(width(waist)).toBeLessThan(width(above) + 0.6 * (above.points.front[2] - waist.points.front[2]));
     expect(width(waist)).toBeLessThan(width(outer.stations[1]));
+    expect(recipe.parts.petalWaist).toBeUndefined();
     expect(recipe.parts.petalClasp.stations[1].points.front[1]).toBeGreaterThan(hem.front[1]);
     expect(hem.front[2]).toBeGreaterThan(hem.back[2]);
     expect(hem.back[2]).toBeGreaterThan(slip.stations[11].points.back[2]);
