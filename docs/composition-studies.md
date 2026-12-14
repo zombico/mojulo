@@ -58,3 +58,7 @@ Median milliseconds per call, before → after. Three processes alternated old a
 | Sports car perception | 1.233 → 1.107 | 1.357 → 1.126 | 1.272 → 1.081 |
 
 Near-genre timings are inconclusive. One preliminary run that included speed planning while other work was running was slower for both vehicles. Track construction and speed planning can dominate the perception loop. No claim about total scene time, inference savings or frame rate follows from these measurements.
+
+### 06 · Follow-up on final scenes
+
+[World revisions](world-revisions.md) compares complete cove payloads after changes to lighting, weather, palette and grit. It separates what can stay on a client from what the compiler can skip calculating.
