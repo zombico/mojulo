@@ -135,6 +135,30 @@ describe("export_model engine: 'godot'", () => {
     expect(g.note).toContain('Unreal project');
   }, 300_000);
 
+  it('Unreal\'s own way from the tool: the land as a field, the engine\'s look, the copies as a list, the stones scattered; a bad word refuses', async () => {
+    SketchRepository.create({ ref: 'sk_xe_trail', title: 'trail', manifest: { kind: 'geocube', cube: 'valley-morning', show: 'path', seed: 1, biocube: 'forest' } });
+    const r = await exportModelHandler({ ref: 'sk_xe_trail', engine: 'unreal', land: 'field', look: 'engine', copies: 'list', stones: 'scatter' });
+    expect(r).toMatchObject({ ok: true, engine: 'unreal', what: 'level' });
+    for (const f of ['mojulo/handoff_land.py', 'mojulo/field/height.png', 'mojulo/field/grass.png', 'mojulo/field/stones_scree.png', 'mojulo/field/stones_rubble.png', 'mojulo/copies.bin']) {
+      expect(r.files, f).toContain(f);
+      expect(existsSync(path.join(r.dir, f)), f).toBe(true);
+    }
+    const J = JSON.parse(readFileSync(path.join(r.dir, 'mojulo/handoff.json'), 'utf8'));
+    expect(J.look).toBe('engine');
+    expect(J.field.stones.n).toBeGreaterThan(0);
+    expect(Object.keys(J.field.stones.maps)).toEqual(['scree', 'rubble']);
+    expect(J.copies).toBeTruthy();
+    expect(r.commands.land).toContain('handoff_land.py');
+    expect(r.next).toMatch(/commands\.land.*grows the grass and scatters the stones/);
+    // (asked the plain way, a level with land is told the words; a level with none is told nothing)
+    const plain = await exportModelHandler({ ref: 'sk_xe_trail', engine: 'unreal' });
+    expect(plain.next).toMatch(/land: 'field'.*look: 'engine'.*copies: 'list'.*stones: 'scatter'/);
+    expect((await exportModelHandler({ ref: 'sk_xe_couch', engine: 'unreal' })).next).toBeUndefined();
+    // (each word checked at the door; the scatter is a field's)
+    for (const [k, v] of [['land', 'tiles'], ['look', 'mine'], ['copies', 'some'], ['stones', 'some']]) await expect(exportModelHandler({ ref: 'sk_xe_trail', engine: 'unreal', [k]: v })).rejects.toThrow(new RegExp('`' + k + '`'));
+    await expect(exportModelHandler({ ref: 'sk_xe_trail', engine: 'unreal', stones: 'scatter' })).rejects.toThrow(/land: 'field'/);
+  }, 300_000);
+
   it('Blender takes the same handoff: the folder its importer builds level.blend from; a re-handoff keeps the artist\'s', async () => {
     const r = await exportModelHandler({ ref: 'sk_xe_couch', engine: 'blender' });
     expect(r).toMatchObject({ ok: true, engine: 'blender', what: 'level', kept: [] });

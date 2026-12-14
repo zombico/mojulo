@@ -39,7 +39,7 @@ import { occupancyOf } from '@/lib/graph/structure/programs';
 import { scheduleFiles, sheetFiles, allTables } from '@/lib/graph/structure/tables';
 import { buildBlenderPack } from '@/lib/graph/scene/blender-pack';
 import { buildUnrealAssetPack } from '@/lib/graph/scene/unreal-pack';
-import { resolveHandoff, HANDOFF_WHATS } from '@/lib/graph/scene/handoff';
+import { resolveHandoff, HANDOFF_WHATS, HANDOFF_COPIES, HANDOFF_STONES } from '@/lib/graph/scene/handoff';
 import { HANDOFF_LANDS } from '@/lib/graph/scene/land-field';
 import { writeHandoffGodot } from '@/lib/graph/scene/handoff-godot';
 import { writeHandoffBlender } from '@/lib/graph/scene/handoff-blender';
@@ -581,15 +581,16 @@ async function engineExport(input) {
   const what = input.what ?? 'level', E = HANDOFF_ENGINES[engine], opts = E.opts ? E.opts(input) : {};
   if (sketch.manifest.kind === 'game') return gameHandoff(sketch, what, engine, opts);
   const one = await handoffTo(engine, sketch, what, path.join(outcomeDirFor(ref), ENGINES[engine].handoff), opts);
-  return { ok: true, ref, engine, what, ...one, note: E.note(one) };
+  return { ok: true, ref, engine, what, ...one, note: E.note(one, opts) };
 }
 
 // one world handed to an engine into `dir`, by its adapter: what it carried, wrote and kept, the adapter's own fields, the
 // commands that import, probe and render it, and the visual gate's
 async function handoffTo(engine, sketch, what, dir, opts) {
-  const E = HANDOFF_ENGINES[engine], h = await resolveHandoff(sketch, { what, ...(opts?.land ? { land: opts.land } : {}), ...(opts?.look === 'engine' ? { clouds: false } : {}) });
+  const E = HANDOFF_ENGINES[engine], h = await resolveHandoff(sketch, { what, ...(opts?.land ? { land: opts.land } : {}), ...(opts?.look === 'engine' ? { clouds: false } : {}), ...(opts?.copies ? { copies: opts.copies } : {}), ...(opts?.stones ? { stones: opts.stones } : {}) });
   const w = await E.write(h, dir, { title: sketch.title ?? null, sketch, ...opts });
-  return { ...handoffSummary(h, dir, w.written, w.kept), ...(E.fields ? E.fields(w) : {}), commands: { ...E.commands(dir, w), ...visualGate(sketch, h, engine) } };
+  const next = E.next ? E.next(h, opts ?? {}) : null;
+  return { ...handoffSummary(h, dir, w.written, w.kept), ...(E.fields ? E.fields(w) : {}), commands: { ...E.commands(dir, w), ...visualGate(sketch, h, engine) }, ...(next ? { next } : {}) };
 }
 
 // (the visual gate on a level's handoff, scripts/visual-gate.mjs: its shots on the World page and in this engine, scored,
@@ -634,17 +635,30 @@ const HANDOFF_ENGINES = Object.freeze({
     // (`land`: 'mesh', the default, or 'field': the land as heights and grounds for Unreal's own Landscape, scene/land-field.js)
     // (`look`: 'page', the default, or 'engine': Unreal's own light, sky and tone in place of the page's, scene/handoff-unreal.js)
     // (the engine's look leaves the painted clouds out of the handoff: Unreal draws its own; the page's look keeps them)
+    // (`copies`: 'nodes', the default, or 'list': the plants' and stones' copies as a list beside the GLB, instanced by
+    // the importer. `stones`: 'placed', the default, or 'scatter': the stones Unreal's to scatter by the field's stone
+    // maps, so a field's: asked on a mesh land it is refused here, with what to pass)
     opts: (input) => {
       if (input.look != null && !HANDOFF_UNREAL_LOOKS.includes(input.look)) throw new Error(`\`look\` is one of ${HANDOFF_UNREAL_LOOKS.join(', ')}`);
       if (input.land != null && !HANDOFF_LANDS.includes(input.land)) throw new Error(`\`land\` is one of ${HANDOFF_LANDS.join(', ')}`);
-      return { ...(input.look ? { look: input.look } : {}), ...(input.land ? { land: input.land } : {}) };
+      if (input.copies != null && !HANDOFF_COPIES.includes(input.copies)) throw new Error(`\`copies\` is one of ${HANDOFF_COPIES.join(', ')}`);
+      if (input.stones != null && !HANDOFF_STONES.includes(input.stones)) throw new Error(`\`stones\` is one of ${HANDOFF_STONES.join(', ')}`);
+      if (input.stones === 'scatter' && input.land !== 'field') throw new Error("`stones: 'scatter'` is by Unreal's own terrain: pass `land: 'field'` with it");
+      return { ...(input.look ? { look: input.look } : {}), ...(input.land ? { land: input.land } : {}), ...(input.copies ? { copies: input.copies } : {}), ...(input.stones ? { stones: input.stones } : {}) };
     },
     write: (h, dir, { title, look }) => writeHandoffUnreal(h, dir, { title, ...(look ? { look } : {}) }),
     fields: () => ({ map: HANDOFF_UNREAL_PATHS.map }),
+    // (a level with land: what to run after the import when it left as a field, and the words to Unreal's own way when
+    // it did not; a level with no land says nothing)
+    next: (h, opts) => (h.field
+      ? `Run commands.import, then commands.land: it lays the land on Unreal's Landscape${h.field.grass ? ', grows the grass' : ''}${h.field.stones ? ' and scatters the stones' : ''}.`
+      : h.payload?.form?.land && !opts.land
+        ? "This level has land. Unreal's own way: export again with land: 'field' (its Landscape and PCG grass), look: 'engine' (its sun, sky and tone), copies: 'list' (plants and stones instanced) and, where the land has scree, stones: 'scatter'."
+        : null),
     commands: (dir, w) => handoffUnrealCommands(dir, findUnreal() ?? undefined, { field: (w?.written ?? []).includes('mojulo/handoff_land.py') }),
-    note: (one) => `An Unreal Engine 5 project in ${one.dir}: its importer (commands.import, headless, or from the editor's Output Log) builds `
+    note: (one, opts) => `An Unreal Engine 5 project in ${one.dir}: its importer (commands.import, headless, or from the editor's Output Log) builds `
       + `${one.map}, streaming mojulo's sublevel in: the materials, ${one.shaded.length ? `${one.shaded.join(' and ')} as HLSL ported from the page, ` : ''}`
-      + 'collision, the sun, lamps, sky light and dome, the page\'s tone and haze as a post-process, a camera per camera marker, and every marker and seat as a tagged TargetPoint. '
+      + `collision, ${opts?.look === 'engine' ? 'Unreal\'s own sun, sky, clouds, fog and tone in place of the page\'s, the lamps' : 'the sun, lamps, sky light and dome, the page\'s tone and haze as a post-process'}, a camera per camera marker, and every marker and seat as a tagged TargetPoint. `
       + `A re-handoff replaces mojulo/ and /Game/Mojulo/ only${one.kept.length ? `; kept: ${one.kept.join(', ')}` : ''}, and ${one.map} keeps what the developer added. What stayed the web's is in \`stays\`. Unreal runs on the operator's machine; mojulo did not launch it.`,
     each: (root) => `each an Unreal project under ${root}/<level>/ (run its importer to build its ${HANDOFF_UNREAL_PATHS.map}). `,
   },

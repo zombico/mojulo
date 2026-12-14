@@ -489,7 +489,10 @@ const DESCRIPTION_ALLOWLIST = {
 // listed tool: pixel assets painted cell by cell with no renders (create, paint, read, slots, place), a phrasing no
 // listed door owned (create_sprite_sheet paints through an image worker; create_pixelizer_game mints a game, not its
 // art). Its schema descriptions are kept to a clause each.
-const PAYLOAD_CEILING = 183_600;
+// Raised 2026-12-13 on 1211-unreal-rescope (183_600 -> 184_300; measured 184,141) for export_model's four words to
+// Unreal's own way (`land`, `look`, `copies`, `stones`): arguments on the door that owns the engine handoff, which the
+// handler took and the schema did not say, so no agent could reach them. A clause each.
+const PAYLOAD_CEILING = 184_300;
 
 async function listedTools() {
   const { ensureToolsRegistered, listTools } = await import('@/lib/mcp/server');

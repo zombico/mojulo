@@ -183,6 +183,12 @@
   its map and adds no rule of its own. On the forest trail the engine stood within a few in a hundred of the page's
   count, the trail's verge has its small stones, and the frame is the same. A stone's size is drawn evenly between
   the radii most of the page's have, where the page's lean small: the engine's run a little larger.
+- **Unreal's own way is asked for at the door.** `export_model { engine: 'unreal' }` takes `land` ('mesh' | 'field'),
+  `look` ('page' | 'engine'), `copies` ('nodes' | 'list') and `stones` ('placed' | 'scatter'), each checked there. The
+  handler took the first two and the schema said neither, so no agent could reach them; the last two were code's alone.
+  `stones: 'scatter'` without `land: 'field'` refuses and says what to pass. The result's `next` says what to run after
+  the import when the land left as a field, and names the four words when a level with land was exported the plain
+  way; the note describes the engine's look when that was asked for. The tools/list pin moved by the four clauses.
 - **Tried, not in the pack: plants by PCG, through the editor's own MCP server** (Unreal 5.8.2, the valley-morning
   path's field). With `ModelContextProtocol`, `AllToolsets` and `PCG` enabled in the project, the full editor run
   offscreen with `-ModelContextProtocolStartServer` serves its tools over HTTP on this machine, and a client outside
