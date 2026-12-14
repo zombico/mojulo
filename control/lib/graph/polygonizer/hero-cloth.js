@@ -25,7 +25,7 @@
 import { flowRig, simulateClip, HAIR_SECTIONS } from './hero-flow.js';
 import { layeredClip, validateRig } from './station-loft-rig.js';
 import { CLOTH_REGISTERS, clothRegisterOf, clothRigidity } from './cloth-law.js';
-import { petalFabric } from './petal-dress.js';
+import { fabricOf } from './garment-finish.js';
 
 /** the hero laws from which a hero's loose cloth flows */
 export const CLOTH_LAWS = 23;
@@ -82,7 +82,7 @@ export function heroClothRig(mesh, recipe, hero, plan = null) {
         hair[name] = { ...HAIR_SECTIONS[name], ...(back ? { damping: 3.8, stiffness: 26, sail: 3.5 } : {}), share: back ? 0.86 : 0.38 };
       } else if (name === 'skirt_skirt' || name === 'outerSkirt_skirt') {
         const outer = name === 'outerSkirt_skirt';
-        const fabric = outer && petalFabric(plan?.garments?.find(g => g.drapeCut === 'petal')?.petalCloth);
+        const fabric = outer && fabricOf(plan?.garments?.find(g => g.drapeCut === 'petal')?.petalCloth);
         pieces[name] = { carrier: 'pelvis', strings: reg.strings, links: reg.links,
           ...(fabric ? fabric.motion : { rigidity: outer ? 0.38 : 0.52, share: outer ? 0.58 : 0.52 }) };
       } else if (/^adorn\.detachedSleeve[LR]$/.test(name)) {

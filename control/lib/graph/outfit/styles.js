@@ -512,7 +512,7 @@ const PANEL_AT = ['back', 'front', 'sides', 'sideR', 'sideL'], TCUT = ['skinny',
 /** an outfit's language words by the key they are written under (what a variation may swap a word for: lib/graph/
  * mangekyou; a key's words are every layer's, a layer that takes fewer refusing the rest at its mint) */
 export const OUTFIT_WORDS = Object.freeze({
-  family: FAMILY, sleeve: SLEEVE, hem: [...new Set([...HEM, ...COAT])], leg: [...new Set([...LEG, ...SKIRT])], cut: [...new Set([...TCUT, ...CUT])],
+  construction: Object.freeze(['tailored']), family: FAMILY, sleeve: SLEEVE, hem: [...new Set([...HEM, ...COAT])], leg: [...new Set([...LEG, ...SKIRT])], cut: [...new Set([...TCUT, ...CUT])],
   fit: FITS, cloth: CLOTH_WORDS, pattern: PATTERN_WORDS, collar: COLLAR_WORDS, lapel: OUTER_LAPELS, front: OUTER_FRONTS,
   shoulder: OUTER_SHOULDERS, waist: OUTER_WAISTS, pockets: OUTER_POCKETS, feet: FEET,
 });
@@ -525,6 +525,7 @@ export const PANEL_HEMS = Object.freeze(['petal', 'cutaway']);
 export function validateOutfitCard(card, at = 'outfit.style') {
   if (!card || typeof card !== 'object' || Array.isArray(card)) return [`${at}: a card { dials?, language, tones? }`];
   const errs = [], L = card.language ?? {};
+  errs.push(...one(L.construction, OUTFIT_WORDS.construction, at + '.language.construction'));
   if (typeof L !== 'object' || Array.isArray(L)) return [`${at}.language: { top, bottom, feet, tuck, focal }`];
   if (L.top !== undefined && L.top !== false) { if (typeof L.top !== 'object') errs.push(`${at}.language.top: { family, sleeve, hem, collar? } or false`);
     else errs.push(...one(L.top.family, FAMILY, `${at}.language.top.family`), ...one(L.top.sleeve, SLEEVE, `${at}.language.top.sleeve`), ...one(L.top.hem, HEM, `${at}.language.top.hem`), ...one(L.top.neckline, ['strapless'], `${at}.language.top.neckline`), ...one(L.top.cloth, CLOTH_WORDS, `${at}.language.top.cloth`), ...collarErrors(L.top.collar, `${at}.language.top.collar`)); }

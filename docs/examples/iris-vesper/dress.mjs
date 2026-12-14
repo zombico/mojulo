@@ -96,6 +96,21 @@ for (const cloth of ['silk', 'cotton', 'canvas', 'wool']) {
   studies[study] = variant;
   writeFileSync(join(out, 'Iris-' + study + '.json'), JSON.stringify(variant, null, 2) + '\n');
 }
+// Request Jacket, Blouse or Coat to compare construction on the same rig.
+const wardrobe = {
+  Jacket: {style: 'suit', language: {outer: {family: 'woven', hem: 'hip', sleeve: 'long', fit: 'fitted', cloth: 'canvas', front: 'zip'}}, colour: '#497f86'},
+  Blouse: {style: 'blouse', language: {top: {family: 'woven', hem: 'hip', sleeve: 'long', fit: 'fitted', cloth: 'cotton'}}, colour: '#eed5b3'},
+  Coat: {style: 'suit', language: {outer: {family: 'woven', hem: 'knee', sleeve: 'long', fit: 'eased', cloth: 'wool', cut: 'aline', front: 'double', lapel: 'peak', buttons: 3}}, colour: '#9e4956'}
+};
+if (Object.hasOwn(wardrobe, study)) {
+  const { style, language, colour } = wardrobe[study];
+  const variant = structuredClone(breeze);
+  variant.outfit = { type: 'outfit', style, language: { ...language, construction: 'tailored' } };
+  variant.palette = { ...variant.palette, Top: study === 'Blouse' ? colour : '#f2eadd',
+    Outer: colour, Bottom: '#273148', Trim: '#c49a64', Button: '#c49a64' };
+  studies[study] = variant;
+  writeFileSync(join(out, 'Iris-' + study + '.json'), JSON.stringify(variant, null, 2) + '\n');
+}
 for (const [name, input] of Object.hasOwn(studies, study) ? [[study, studies[study]]] : [
   ['Petal', petal],
   ...(process.argv.includes('--petal') ? [] : [

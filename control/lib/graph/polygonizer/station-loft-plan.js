@@ -1,3 +1,4 @@
+import { finishOutfit } from './garment-finish.js';
 import { gradePetalWaist, shapePetalDress } from './petal-dress.js';
 /**
  * station-loft-plan — the RING PLAN: the compact, species-free authoring form of a layered recipe.
@@ -432,6 +433,7 @@ export function expandPlan(plan, { body = null, kit = null } = {}) {
     if (adorn) adorn = adorn.filter((A) => !K.taken.has(A.id));
   }
   // The kit adds the hidden waist facing and belt. Fit the full stack before baking adornments.
+  if (plan.tailoring?.finish && !petalDress) finishOutfit(recipe.parts, plan.tailoring.finish);
   if (petalDress) gradePetalWaist(recipe.parts, petalDress.petalTrim, petalDress.petalCloth);
   if (plan.body || adorn?.length) {
     const errs = [...(plan.body ? validateBody(plan.body, recipe.parts) : []), ...(adorn ? validateKit(adorn, recipe.parts) : [])];

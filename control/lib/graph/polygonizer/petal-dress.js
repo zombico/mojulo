@@ -1,12 +1,4 @@
-// Outfit cloth words share the motion law's nearest material. Fold depth
-// and flare are fractions of the back drop. Bias curves the folds on the grain.
-const fabrics = {
-  silk:   { folds: 13, depth: .037, flare: .006, bias: 1.8, edge: .013, motion: { material: 'silk', sail: 1.8, share: .53 } },
-  cotton: { folds: 9, depth: .045, flare: .012, bias: .65, edge: .008, motion: { material: 'linen', share: .53 } },
-  canvas: { folds: 5, depth: .021, flare: .084, bias: 0, edge: 0, motion: { material: 'linen', rigidity: .81, share: .35 } },
-  wool:   { folds: 6, depth: .062, flare: 0, bias: .35, edge: .004, motion: { material: 'wool', share: .46 } },
-};
-export const petalFabric = cloth => Object.hasOwn(fabrics, cloth) ? fabrics[cloth] : null;
+import { fabricOf, panelSeams, facing } from './garment-finish.js';
 
 // Gather at paired waist darts and fan out below the clasp. Use the
 // actual hip line for release, leaving the side seam smooth over the hip.
@@ -137,7 +129,7 @@ export function gradePetalWaist(parts, trim, cloth) {
     }
   }
   clearPleats(skirt, petals, depth);
-  const fabric = petalFabric(cloth);
+  const fabric = fabricOf(cloth);
   if (fabric) foldPetals(petals, fabric, depth);
   // A diamond clasp straddles the junction of the two turned edges.
   const hem = petals.stations[(petals.stations.length / 2) - 1].points.front;
@@ -185,49 +177,10 @@ export function shapePetalDress(parts) {
   }
 }
 
-// Split the panels along the existing front and back shaping lines. Retain
-// their addresses, laying a narrow raised seam between two new meridians.
 function finishBodice(piece) {
-  // The garment initially shares the body's slot list.
-  piece.slots = [...piece.slots];
-  piece.slotT ??= Object.fromEntries(piece.slots.slice(0, piece.slots.length / 2 + 1).map((s, k) => [s, k]));
-  piece.bandGroups ??= {};
-  const { stations, slots, bind, slotT, bandGroups } = piece;
-  const weights = (row, slot) => bind.blend[row.id + '.' + slot] ?? bind.blend[row.id] ?? { [bind.bone]: 1 };
-  const blend = (a, b, t) => Object.fromEntries(Object.keys({ ...a, ...b })
-    .map(k => [k, mix(a[k] ?? 0, b[k] ?? 0, t)]));
-  const offset = (p, amount) => {
-    const scale = 1 + amount / Math.hypot(p[0], p[1]);
-    return [round(p[0] * scale), round(p[1] * scale), p[2]];
-  };
+  const { stations } = piece;
   const height = stations.at(-1).points.back[2] - stations[0].points.back[2];
-  for (const line of ['front', 'back']) {
-    const i = slots.indexOf(line + 'R');
-    if (i < 1) continue;
-    for (const side of ['R', 'L']) {
-      const slot = line + side, j = slots.indexOf(slot);
-      const edges = [line + 'Fold' + side, line + 'Join' + side];
-      if (side === 'L') edges.reverse();
-      for (const [k, name] of edges.entries()) {
-        const neighbour = slots[(j + (k ? 1 : -1)) % slots.length];
-        const f = .05;
-        if (side === 'R') slotT[name] = mix(slotT[slot], slotT[neighbour], f);
-        for (const row of stations) {
-          const p = row.points[slot], q = row.points[neighbour];
-          row.points[name] = p.map((x, d) => round(mix(x, q[d], f)));
-          bind.blend[row.id + '.' + name] = blend(weights(row, slot), weights(row, neighbour), f);
-        }
-      }
-      slots.splice(j, 1, edges[0], slot, edges[1]);
-      for (const row of stations.slice(1)) row.points[slot] = offset(row.points[slot], height * .007);
-    }
-    for (let k = 1; k < stations.length; k++) {
-      const key = stations[k - 1].id + '-' + stations[k].id;
-      const colours = bandGroups[key] ??= Array(slots.length / 2 - 2).fill(piece.group);
-      colours.splice(i, 0, piece.group, 'OuterBinding');
-    }
-  }
-
+  panelSeams(piece, ['front', 'back'], 'OuterBinding', height * .007);
   // Turn the top edge back over the panels. Both the piping and the
   // facing inherit the local armhole blends at each side of the chest.
   const [a, b] = stations.slice(-2);
@@ -239,21 +192,8 @@ function finishBodice(piece) {
   front[2] = round(Math.max(front[2], base[2] + height * .032));
   // Close inside the neckline so the cap cannot show through the slip.
   piece.caps.tip[2] = Math.min(piece.caps.tip[2], round(front[2] - height * .025));
-  const rows = [[.22, .012], [.4, .017], [.82, .014]].map(([t, lift], i) => {
-    const id = 'st_neck' + i, points = {};
-    for (const slot of slots) {
-      const p = a.points[slot].map((v, d) => round(mix(v, b.points[slot][d], t)));
-      points[slot] = offset(p, height * lift);
-      bind.blend[id + '.' + slot] = blend(weights(a, slot), weights(b, slot), t);
-    }
-    return { id, u: mix(a.u, b.u, t), points };
-  });
-  stations.splice(stations.length - 1, 0, ...rows);
-  delete bandGroups[a.id + '-' + b.id];
-  const chain = [a, ...rows, b];
-  ['OuterBinding', 'Buckle', 'Outer', 'OuterBinding'].forEach((group, i) => {
-    bandGroups[chain[i].id + '-' + chain[i + 1].id] = Array(slots.length / 2).fill(group);
-  });
+  facing(piece, stations.length - 1, 'neck', [[.22, height * .012], [.4, height * .017], [.82, height * .014]],
+    ['OuterBinding', 'Buckle', 'Outer', 'OuterBinding']);
 }
 
 // Cut the band on the finished waist, following the front point down

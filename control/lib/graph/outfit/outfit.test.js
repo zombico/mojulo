@@ -461,3 +461,41 @@ describe('a coat\'s storm flap', () => {
     expect(validateOutfitBuild(coat({ posed: true }))).toEqual([]);
   });
 });
+
+describe('tailored construction on adult anime outfits', () => {
+  const cases = [
+    ['jacket', 'suit', { outer: { fit: 'fitted', front: 'zip', cloth: 'canvas' } }],
+    ['blouse', 'blouse', { top: { fit: 'fitted', cloth: 'cotton' } }],
+    ['coat', 'suit', { outer: { hem: 'knee', cloth: 'wool', front: 'double', lapel: 'peak', buttons: 3 } }],
+  ];
+  it.each(cases)('finishes the visible layer of the %s and preserves skinning', (name, style, language) => {
+    const outfit = build(style, { language: { ...language, construction: 'tailored' } });
+    const hero = heroRecord({ cast: 'female', head: 'anime', animeStyle: 'modern-anime', look: ['heroine'], outfit });
+    const { recipe } = expandLayeredManifest({ kind: 'layered', hero });
+    const mesh = compileLayered(recipe), audit = auditLayered(mesh);
+    bindLayered(mesh, recipe);
+    const layer = name === 'blouse' ? 'top' : 'outer';
+    const torso = recipe.parts[layer + '_torso'];
+    expect(torso.slots.filter(s => s.endsWith('FoldR'))).toHaveLength(2);
+    expect(Object.values(torso.bandGroups).flat()).toContain('PanelSeam');
+    expect(audit[layer + '_torso'].pass).toBe(true);
+    for (const side of ['R', 'L']) {
+      const id = layer + 'Cuff_foreArm' + side;
+      expect(recipe.parts[id].stations.some(s => s.id === 'st_cuff1')).toBe(true);
+      expect(audit[id].pass).toBe(true);
+    }
+    if (name === 'jacket') {
+      expect(recipe.parts.outerZipTape).toBeDefined();
+      expect(recipe.parts.topCollar_neck).toBeUndefined();
+    }
+    if (name === 'coat') expect(audit.outerSkirt_skirt.pass).toBe(true);
+  }, 120000);
+  it('requires explicit selection on the anime surface', () => {
+    const surface = { have: new Set(['torso', 'pelvis', 'neck', 'upperArm', 'foreArm']), drawn: 'anime', shirtSurface: true };
+    const outfit = build('blouse', { language: { construction: 'tailored' } });
+    expect(expandOutfit(build('blouse'), surface).tailoring?.finish).toBeUndefined();
+    expect(expandOutfit(outfit, { ...surface, drawn: null }).tailoring?.finish).toBeUndefined();
+    expect(expandOutfit(outfit, { ...surface, shirtSurface: false }).tailoring?.finish).toBeUndefined();
+    expect(validateOutfitBuild(build('blouse', { language: { construction: 'missing' } })).join()).toMatch(/construction/);
+  });
+});
