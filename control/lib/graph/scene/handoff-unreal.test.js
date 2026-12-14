@@ -17,7 +17,7 @@ import { spawnSync } from 'node:child_process';
 import os from 'node:os';
 import path from 'node:path';
 
-import { resolveHandoff, listedRepeats, streetLamps, HANDOFF_STREET_LAMP } from './handoff.js';
+import { resolveHandoff, listedRepeats, streetLamps, HANDOFF_STREET_LAMP, STONES_BY } from './handoff.js';
 import { copyList, handoffJson, HANDOFF_GLOWS } from './handoff-common.js';
 import { geocubeMoonlitOf } from '../era/geocube.js';
 import { handoffUnrealFiles, writeHandoffUnreal, handoffUnrealCommands, whiteHdr, HANDOFF_UNREAL_VERSION, HANDOFF_UPROJECT, HANDOFF_UNREAL_PATHS, HANDOFF_UNREAL_INI, HANDOFF_UNREAL_PLUGIN, HANDOFF_UNREAL_PLUGIN_SOURCES, HANDOFF_UNREAL_TOOLSET } from './handoff-unreal.js';
@@ -400,28 +400,47 @@ describe('the handoff as an Unreal project', () => {
     await expect(resolveHandoff(sk, { copies: 'some' })).rejects.toThrow(/copies/);
   }, 240_000);
 
-  it('stones: \'scatter\' leaves the scree\'s stones to the engine: a mesh a set, and the field says how thick, how big and how many', async () => {
+  it('stones: \'scatter\' leaves the stones to the engine: a mesh a set, and the field\'s maps say where (the scree, the trail\'s verge, no steep face, no claimed ground)', async () => {
     const sk = { ref: 'sk_forest', title: 'forest', manifest: { kind: 'geocube', cube: 'valley-morning', show: 'path', seed: 1, biocube: 'forest' } };
     const placed = await resolveHandoff(sk, { land: 'field', copies: 'list' }), strewn = await resolveHandoff(sk, { land: 'field', copies: 'list', stones: 'scatter' });
     const stones = (h) => h.instances.filter((x) => x.name.startsWith('form:stones:'));
-    const n = stones(placed).reduce((a, x) => a + x.transforms.length, 0), S = strewn.field.stones;
+    const n = stones(placed).reduce((a, x) => a + x.transforms.length, 0), S = strewn.field.stones, F = strewn.field;
     expect(n).toBeGreaterThan(stones(placed).length);
     expect(placed.field.stones).toBeUndefined();
     // (each set leaves as its first stone, and is no listed set: the list is the plants')
     expect(stones(strewn).map((x) => [x.name, x.transforms.length])).toEqual(stones(placed).map((x) => [x.name, 1]));
     expect(strewn.listed.some((name) => name.startsWith('form:stones:'))).toBe(false);
     expect(strewn.ledger.scattered).toEqual({ stones: n });
-    // (the record: the page's count, over the field's scree; the classes' shares are of one, their sets every set)
-    const F = strewn.field, scree = F.grounds.find((G) => G.id === 'scree').share * F.nx * F.ny * F.dx ** 2;
+    // (the record: every stone the page stood is in one class, by what it lies by and its size; a class's density is
+    // its stones over its map)
     expect(S).toMatchObject({ ground: 'scree', n });
-    expect(S.per_m2).toBeCloseTo(n / scree, 2);
-    expect(S.classes.reduce((a, C) => a + C.share, 0)).toBeCloseTo(1, 2);
-    expect(S.classes.flatMap((C) => C.sets.map((x) => x.name)).sort()).toEqual(stones(placed).map((x) => x.name).sort());
-    expect(S.classes.reduce((a, C) => a + C.sets.reduce((b, x) => b + x.n, 0), 0)).toBe(n);
-    for (const C of S.classes) { expect(C.r[0]).toBeLessThan(C.r[1]); expect(C.lift).toBeGreaterThan(0); expect(C.lift).toBeLessThan(C.r[1]); }
-    // (the pack: the record in handoff.json's field, and PCG asked of the project)
-    const files = handoffUnrealFiles(strewn, { look: 'engine' });
-    expect(JSON.parse(fileOf(files, 'mojulo/handoff.json').data).field.stones).toEqual(S);
+    expect(Object.keys(S.maps)).toEqual([...STONES_BY]);
+    expect(S.classes.reduce((a, C) => a + C.n, 0)).toBe(n);
+    expect(new Set(S.classes.map((C) => C.by))).toEqual(new Set(STONES_BY));
+    expect([...new Set(S.classes.flatMap((C) => C.sets.map((x) => x.name)))].sort()).toEqual(stones(placed).map((x) => x.name).sort());
+    const whole = (by) => (S.maps[by].reduce((a, v) => a + v, 0) / 255) * F.dx ** 2;
+    for (const C of S.classes) {
+      expect(C.sets.reduce((a, x) => a + x.n, 0)).toBe(C.n);
+      expect(C.per_m2).toBeCloseTo(C.n / whole(C.by), 2);
+      expect(C.r[0]).toBeLessThan(C.r[1]); expect(C.lift).toBeGreaterThan(0); expect(C.lift).toBeLessThan(C.r[1]);
+    }
+    // (the maps: a point is the scree's or the rubble's, never both; the rubble lies by the trail, where the scree's
+    // own weights are thin; none on a face too steep, none in ground a plant has claimed)
+    const N = F.nx * F.ny, at = (i, j) => F.z0 + (F.heights[Math.max(0, Math.min(F.ny - 1, j)) * F.nx + Math.max(0, Math.min(F.nx - 1, i))] / 65535) * (F.z1 - F.z0);
+    let both = 0, steep = 0, rubbleOffScree = 0;
+    for (let k = 0; k < N; k++) {
+      const i = k % F.nx, j = (k - i) / F.nx, on = S.maps.scree[k] || S.maps.rubble[k];
+      if (S.maps.scree[k] && S.maps.rubble[k]) both++;
+      if (on && 1 / Math.hypot((at(i + 1, j) - at(i - 1, j)) / (2 * F.dx), (at(i, j + 1) - at(i, j - 1)) / (2 * F.dx), 1) < S.steep) steep++;
+      if (S.maps.rubble[k] && F.weights.scree[k] < S.maps.rubble[k]) rubbleOffScree++;
+    }
+    expect(both).toBe(0); expect(steep).toBe(0); expect(rubbleOffScree).toBeGreaterThan(0);
+    const claims = strewn.payload?.plants?.clear ?? [];
+    for (const [x, y] of claims.slice(0, 50)) { const k = Math.round((y - F.y0) / F.dx) * F.nx + Math.round((x - F.x0) / F.dx); if (k >= 0 && k < N) expect(S.maps.scree[k] + S.maps.rubble[k]).toBe(0); }
+    // (the pack: the record in handoff.json's field, each map an image beside it, and PCG asked of the project)
+    const files = handoffUnrealFiles(strewn, { look: 'engine' }), J = JSON.parse(fileOf(files, 'mojulo/handoff.json').data).field.stones;
+    expect(J).toEqual({ ...S, maps: Object.fromEntries(STONES_BY.map((by) => [by, `field/stones_${by}.png`])) });
+    for (const by of STONES_BY) expect(fileOf(files, `mojulo/field/stones_${by}.png`).data.length).toBeGreaterThan(0);
     expect(JSON.parse(fileOf(files, HANDOFF_UPROJECT).data).Plugins.some((P) => P.Name === 'PCG')).toBe(true);
     // (by a field's scree: no field, no scatter)
     await expect(resolveHandoff(sk, { stones: 'scatter' })).rejects.toThrow(/land: 'field'/);

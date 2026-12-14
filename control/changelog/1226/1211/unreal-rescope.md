@@ -173,6 +173,16 @@
   list beside the GLB is the plants' alone. On a forest trail the engine stood about four fifths of the page's
   count; the page's own lie about a quarter off the scree, a trail's rubble, which does not cross, nor the ground a
   trunk has claimed, nor a face too steep. The frame is the same either way. Not reachable from an export tool yet.
+- **The scattered stones lie by the page's own rules: a trail's rubble, no steep face, no claimed ground.** With
+  `stones: 'scatter'` the field carries a map for each thing a stone lies by (`field.stones.maps`, an image each
+  beside the grounds'): the scree, and a trail's rubble by its distance to the trail (thickest just past its edge, a
+  few on it), a point one or the other, whichever is the greater. Both are nothing where the field is too steep to
+  hold a stone (read off its heights) and in ground a trunk, a boulder or a bush has claimed (a claim narrower than
+  a cell takes its cell). A class is now what its stones lie by and their size, with its own count a square metre of
+  its map, so the engine's die against the map stands about the page's count. The land script scatters each class by
+  its map and adds no rule of its own. On the forest trail the engine stood within a few in a hundred of the page's
+  count, the trail's verge has its small stones, and the frame is the same. A stone's size is drawn evenly between
+  the radii most of the page's have, where the page's lean small: the engine's run a little larger.
 - **Tried, not in the pack: plants by PCG, through the editor's own MCP server** (Unreal 5.8.2, the valley-morning
   path's field). With `ModelContextProtocol`, `AllToolsets` and `PCG` enabled in the project, the full editor run
   offscreen with `-ModelContextProtocolStartServer` serves its tools over HTTP on this machine, and a client outside

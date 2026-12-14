@@ -64,7 +64,7 @@ import { resolveWorldScene, levelSketch } from '../worlds/world-scene.js';
 import { geocubeMoonlitOf } from '../era/geocube.js';
 import { landField, fieldStandsForPart, HANDOFF_LANDS } from './land-field.js';
 import { facesToGlb } from './scene-gltf.js';
-import { stoneForms, SINK } from '../form/land-stones.js';
+import { stoneForms, SINK, STONE_N, RUBBLE_AT, RUBBLE_SPREAD, RUBBLE_ON } from '../form/land-stones.js';
 import { dressedMaterial } from '../matte-paint/dressed.js';
 import { FORM_ROUGH } from '../form/room-form.js';
 import { detailSpec } from '../matte-paint/detail.js';
@@ -614,33 +614,67 @@ export const HANDOFF_LISTED = Object.freeze(['form:stones:', 'form:flora:']);
 /** Is this instance set one a list carries (a listed name, more than one copy)? */
 export const listedSet = (x) => HANDOFF_LISTED.some((p) => String(x?.name).startsWith(p)) && x.transforms?.length > 1;
 
-/** Who places a land's scree stones: mojulo, each one where the page stands it; or the engine, scattered by the field's
- *  scree. */
+/** Who places a land's stones: mojulo, each one where the page stands it; or the engine, scattered by the field's
+ *  stone maps. */
 export const HANDOFF_STONES = Object.freeze(['placed', 'scatter']);
 /** The ground an engine scatters stones by, and the share of it under which the page stands none. */
 export const STONES_GROUND = 'scree', STONES_LEAST = 0.02;
+/** What a scattered stone lies by: the scree (a talus), or a trail's rubble (its verge and a few on it). */
+export const STONES_BY = Object.freeze(['scree', 'rubble']);
 
-/** `stones: 'scatter'`: what an engine needs to scatter the stones itself, read off the stones the page stands. A stone
- *  set is a shape at a size class and a tone; a class (far: the small ones, near: the ones big enough to cast) carries
- *  its share of the stones, the radii most of them have (metres: a set's mesh is a stone of radius one) and how far a
- *  stone's centre stands over the ground (the page sinks a stone SINK of its radius). `n` is how many the page stood,
- *  and `per_m2` what that comes to over the field's scree (`field`: its points, its cell and its scree's share): stones
- *  a square metre where the ground is all scree, so an engine that scatters by the scree alone stands about as many
- *  (the page's own density is higher, and it stands none on a steep face, a trail or ground a trunk has claimed).
- *  → the record, or null with no stones or no scree. */
-export function scatteredStones(sets, field) {
+/** `stones: 'scatter'`: what an engine needs to scatter the stones itself, read off the stones the page stands and the
+ *  rules it stands them by (form/land-stones.js), at the field's points.
+ *  `maps`: a byte a point for each of STONES_BY, how likely a stone is there (255 certain): `scree` the field's scree
+ *  (the share under the trail's own), `rubble` a trail's verge by its distance to the trail (`path` the trail's mask,
+ *  `dress` its dress), each where it is the greater of the two. Both are nothing where the field is too steep to hold
+ *  a stone (its normal under STONE_N of up, read off the heights) and in ground a thing has claimed (`clear`
+ *  [[x, y, r]]: a trunk's, a boulder's, a bush's; a claim narrower than a cell takes its cell).
+ *  `classes`: a class is what its stones lie by and their size (far: the small ones, near: the ones big enough to cast).
+ *  It carries how many the page stood (`n`), what that comes to over its map (`per_m2`: stones a square metre where the
+ *  map is whole, so an engine that rolls a die against the map stands about as many), the radii most of them have
+ *  (metres: a set's mesh is a stone of radius one), how far a stone's centre stands over the ground (the page sinks a
+ *  stone SINK of its radius) and its sets, each with how many of the class's stones are its own.
+ *  → the record, or null with no stones or no scree weights. */
+export function scatteredStones(sets, field, { path = null, dress = null, clear = null } = {}) {
   const stones = (sets || []).filter((x) => String(x?.name).startsWith('form:stones:'));
-  const n = stones.reduce((t, x) => t + x.transforms.length, 0);
-  const scree = (field?.grounds?.find((G) => G.id === STONES_GROUND)?.share ?? 0) * (field?.nx ?? 0) * (field?.ny ?? 0) * (field?.dx ?? 0) ** 2;
-  if (!n || !(scree > 0)) return null;
-  const r3 = (v) => Math.round(v * 1e3) / 1e3;
-  const classes = ['far', 'near'].map((id) => {
-    const of = stones.filter((x) => x.name.split(':')[3] === id), rs = of.flatMap((x) => x.transforms.map((t) => t.scale[2])).sort((a, b) => a - b);
-    if (!rs.length) return null;
+  const n = stones.reduce((t, x) => t + x.transforms.length, 0), W = field?.weights?.[STONES_GROUND];
+  if (!n || !W || !(field.grounds?.find((G) => G.id === STONES_GROUND)?.share > 0)) return null;
+  const { nx, ny, dx, x0, y0, z0, z1, heights: H } = field, N = nx * ny, Wp = field.weights.path, r3 = (v) => Math.round(v * 1e3) / 1e3;
+  // (a trail's rubble at a point: the page's verge, by the mask's signed distance in its green)
+  const rub = dress && !dress.pebbles && path ? (dress.rubble ?? 0) : 0, mask = rub > 0 ? Buffer.from(path.px, 'base64') : null;
+  const verge = (x, y) => {
+    if (!mask) return 0;
+    const a = Math.round((x - path.origin[0]) / path.cell), b = Math.round((y - path.origin[1]) / path.cell);
+    if (a < 0 || b < 0 || a >= path.size[0] || b >= path.size[1]) return 0;
+    const d = (mask[(b * path.size[0] + a) * 4 + 1] / 255) * (dress.sdIn + dress.reach) - dress.sdIn;
+    return rub * (d <= 0 ? RUBBLE_ON : Math.exp(-(((d - RUBBLE_AT) / RUBBLE_SPREAD) ** 2)));
+  };
+  const zs = (z1 - z0) / 65535, h = (i, j) => H[Math.max(0, Math.min(ny - 1, j)) * nx + Math.max(0, Math.min(nx - 1, i))] * zs;
+  const maps = Object.fromEntries(STONES_BY.map((by) => [by, new Uint8Array(N)])), kind = new Uint8Array(N);
+  for (let k = 0; k < N; k++) {
+    const i = k % nx, j = (k - i) / nx, p = Wp ? Wp[k] : 0;
+    const talus = p < 255 ? Math.min(1, W[k] / (255 - p)) : 0, r = verge(x0 + i * dx, y0 + j * dx);
+    kind[k] = r > talus ? 1 : 0;
+    if (Math.max(talus, r) <= STONES_LEAST) continue;
+    const gx = (h(i + 1, j) - h(i - 1, j)) / (2 * dx), gy = (h(i, j + 1) - h(i, j - 1)) / (2 * dx);
+    if (1 / Math.hypot(gx, gy, 1) < STONE_N) continue;
+    maps[STONES_BY[kind[k]]][k] = Math.round(Math.max(talus, r) * 255);
+  }
+  for (const [x, y, R] of clear || []) {
+    const q = Math.max(R, dx / 2), a0 = Math.ceil((x - q - x0) / dx), a1 = Math.floor((x + q - x0) / dx), b0 = Math.ceil((y - q - y0) / dx), b1 = Math.floor((y + q - y0) / dx);
+    for (let b = Math.max(0, b0); b <= Math.min(ny - 1, b1); b++) for (let a = Math.max(0, a0); a <= Math.min(nx - 1, a1); a++) if (Math.hypot(x0 + a * dx - x, y0 + b * dx - y) <= q) for (const by of STONES_BY) maps[by][b * nx + a] = 0;
+  }
+  const area = Object.fromEntries(STONES_BY.map((by) => [by, (maps[by].reduce((t, v) => t + v, 0) / 255) * dx * dx]));
+  // (a stone is the rubble's where the verge outweighs the scree under it, as the page chose its size)
+  const byOf = (t) => { const a = Math.round((t.translation[0] - x0) / dx), b = Math.round((t.translation[1] - y0) / dx); return a >= 0 && b >= 0 && a < nx && b < ny ? STONES_BY[kind[b * nx + a]] : STONES_BY[0]; };
+  const classes = STONES_BY.flatMap((by) => ['far', 'near'].map((size) => {
+    const of = stones.filter((x) => x.name.split(':')[3] === size).map((x) => ({ name: x.name, rs: x.transforms.filter((t) => byOf(t) === by).map((t) => t.scale[2]) })).filter((x) => x.rs.length);
+    const rs = of.flatMap((x) => x.rs).sort((a, b) => a - b);
+    if (!rs.length || !(area[by] > 0)) return null;
     const q = (f) => rs[Math.min(rs.length - 1, Math.floor(f * rs.length))], mean = rs.reduce((t, v) => t + v, 0) / rs.length;
-    return { id, share: r3(rs.length / n), r: [r3(q(0.05)), r3(q(0.95))], lift: r3(mean * (1 - SINK)), sets: of.map((x) => ({ name: x.name, n: x.transforms.length })) };
-  }).filter(Boolean);
-  return { ground: STONES_GROUND, least: STONES_LEAST, per_m2: r3(n / scree), scree_m2: Math.round(scree), n, classes };
+    return { id: `${by}:${size}`, by, size, n: rs.length, per_m2: r3(rs.length / area[by]), r: [r3(q(0.05)), r3(q(0.95))], lift: r3(mean * (1 - SINK)), sets: of.map((x) => ({ name: x.name, n: x.rs.length })) };
+  })).filter(Boolean);
+  return { ground: STONES_GROUND, least: STONES_LEAST, steep: STONE_N, n, m2: Object.fromEntries(STONES_BY.map((by) => [by, Math.round(area[by])])), maps, classes };
 }
 
 /** A field's grass (`land: 'field'` on a green land): ONE TUFT, a metre tall at scale one, standing where the grass is
@@ -699,11 +733,10 @@ export async function resolveHandoff(sketch, { what = 'level', land: landAs = 'm
   let field = landAs === 'field' ? landField(payload) : null;
   if (landAs === 'field' && !field) throw new Error(`handoff: '${sketch?.ref ?? sketch?.title ?? '?'}' has no land field: a field is read off the form render's land (a geocube's island or trail), and this level has none (a painted stage, a room, a town of streets). Hand it off with land: 'mesh'`);
   const parts = landParts(land), stood = field ? parts.filter((s) => fieldStandsForPart(s.name)).length : 0;
-  // (`stones: 'scatter'`: the scree's stones are the engine's to scatter, by the field's scree: each set leaves as its
-  // first stone, the mesh an engine scatters, and the field says how thick, how big and how many the page stood. A
-  // trail's rubble, the ground a trunk or a boulder has claimed and a face too steep to hold one are the page's own
-  // judgments and do not cross: the engine's stones lie by the scree alone)
-  const stoneSets = stoneInstances(land?.stones), strewn = stonesAs === 'scatter' ? scatteredStones(stoneSets, field) : null;
+  // (`stones: 'scatter'`: the stones are the engine's to scatter, by the field's stone maps: each set leaves as its
+  // first stone, the mesh an engine scatters, and the field says where, how thick and how big. The maps carry the
+  // page's own judgments: the scree, a trail's rubble, a face too steep, the ground a trunk or a boulder has claimed)
+  const stoneSets = stoneInstances(land?.stones), strewn = stonesAs === 'scatter' ? scatteredStones(stoneSets, field, { path: land?.path, dress: land?.dress, clear: payload.plants?.clear }) : null;
   if (stonesAs === 'scatter' && !field) throw new Error(`handoff: stones: 'scatter' is by a field's scree: hand it off with land: 'field'`);
   if (stonesAs === 'scatter' && !field.grounds.some((G) => G.id === STONES_GROUND && G.share > 0)) throw new Error(`handoff: stones: 'scatter' is by a field's scree, and '${sketch?.ref ?? sketch?.title ?? '?'}' has none: hand it off with stones: 'placed'`);
   if (strewn) field = { ...field, stones: strewn };

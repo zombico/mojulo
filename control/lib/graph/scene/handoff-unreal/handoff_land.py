@@ -299,6 +299,10 @@ def lay():
     if isinstance(F.get('grass'), dict):
         texture(F['grass']['cover'], 'T_Land_Grass', clamp=True)
         OUT['grass'] = '/Game/Mojulo/Field/T_Land_Grass'
+    # (where the level's stones lie, a map for each thing a stone lies by: a PCG graph scatters them by it)
+    if isinstance(F.get('stones'), dict):
+        for by, file in (F['stones'].get('maps') or {}).items():
+            texture(file, 'T_Land_Stones_' + str(by), clamp=True)
     try:
         mat = ground_material(grounds, x, y, cell)
         land.set_editor_property('landscape_material', mat)
@@ -529,14 +533,15 @@ STONE_REACH_LEAST = 60.0
 
 
 def strew():
-    """THE SCREE'S STONES, Unreal's own way (a handoff resolved with `stones: 'scatter'`, handoff.json `field.stones`): a
-    PCG graph over the field, as the grass's. For each size class of the page's stones (far: the small ones; near: the
-    ones big enough to cast) the Landscape is sampled the class's share of the page's own stones a square metre, a point
-    kept as often as the ground there is scree (the field's scree weights; a die against it, so half-scree ground holds
+    """THE LAND'S STONES, Unreal's own way (a handoff resolved with `stones: 'scatter'`, handoff.json `field.stones`): a
+    PCG graph over the field, as the grass's. For each class of the page's stones (what they lie by, the scree or a
+    trail's rubble, and their size: far the small ones, near the ones big enough to cast) the Landscape is sampled the
+    class's stones a square metre, a point kept as often as its map says (a die against it, so half-scree ground holds
     half the stones, as the page's does), turned about, sized between the radii most of the page's have, lifted the
     page's share of a radius over the ground, and one of the class's sets (a shape in a tone) spawned on it by how many
-    the page stood of each. Not carried: a trail's rubble, the ground a trunk has claimed, a face too steep to hold a
-    stone. Each stone is drawn out to STONE_REACH times its radius (STONE_REACH_LEAST metres at the least)."""
+    the page stood of each. The maps are the page's own judgments (the scree, the trail's verge, none on a steep face
+    nor in ground a trunk has claimed): this graph adds none. Each stone is drawn out to STONE_REACH times its radius
+    (STONE_REACH_LEAST metres at the least)."""
     S = F.get('stones') if F else None
     if not isinstance(S, dict):
         return
@@ -544,9 +549,10 @@ def strew():
         OUT['strewn'] = {'skipped': 'the PCG plugin is not enabled in this project'}
         return
     eal, eas, missed = unreal.EditorAssetLibrary, unreal.get_editor_subsystem(unreal.EditorActorSubsystem), []
-    tex = unreal.load_asset(FIELD + '/T_Land_' + str(S.get('ground', 'scree')))
-    if tex is None:
-        OUT['strewn'] = {'skipped': 'the field carries no ' + str(S.get('ground')) + ' weights'}
+    texs = {by: unreal.load_asset(FIELD + '/T_Land_Stones_' + str(by)) for by in (S.get('maps') or {})}
+    texs = {by: t for by, t in texs.items() if t is not None}
+    if not texs:
+        OUT['strewn'] = {'skipped': 'the field carries no stone maps'}
         return
     meshes = {}
     for a in eal.list_assets(ROOT, True, False):
@@ -597,21 +603,23 @@ def strew():
             missed.append('ray hit: ' + str(e)[:100])
     else:
         land, _ = node(unreal.PCGGetLandscapeSettings)
-    cover, _ = node(unreal.PCGTextureSamplerSettings, texture=tex, use_absolute_transform=True, color_channel=unreal.PCGTextureColorChannel.RED,
-                    transform=unreal.Transform(unreal.Vector(cx, cy, 0), unreal.Rotator(0, 0, 0), unreal.Vector(hx, hy, 100000.0)), force_editor_only_cpu_sampling=True, synchronous_load=True)
-    per, least, classes = float(S.get('per_m2', 1.6)), float(S.get('least', 0.02)), []
+    covers = {by: node(unreal.PCGTextureSamplerSettings, texture=t, use_absolute_transform=True, color_channel=unreal.PCGTextureColorChannel.RED,
+                       transform=unreal.Transform(unreal.Vector(cx, cy, 0), unreal.Rotator(0, 0, 0), unreal.Vector(hx, hy, 100000.0)), force_editor_only_cpu_sampling=True, synchronous_load=True)[0]
+              for by, t in texs.items()}
+    classes = []
     for n, C in enumerate(S.get('classes') or []):
         sets = [(meshes.get(clean(x['name'])), x) for x in C.get('sets') or []]
         lost = [x['name'] for m, x in sets if m is None]
         if lost:
             missed.append(str(len(lost)) + ' sets with no mesh, as ' + lost[0])
         sets = [(m, x) for m, x in sets if m is not None]
-        if not sets:
+        cover, per = covers.get(C.get('by')), float(C.get('per_m2', 0))
+        if not sets or cover is None or per <= 0:
             continue
         lo, hi = float(C['r'][0]), float(C['r'][1])
-        scatter, _ = node(unreal.PCGSurfaceSamplerSettings, points_per_squared_meter=per * float(C['share']), point_extents=unreal.Vector(lo * 100, lo * 100, lo * 100), looseness=1.0, seed=7919 * (n + 1))
+        scatter, _ = node(unreal.PCGSurfaceSamplerSettings, points_per_squared_meter=per, point_extents=unreal.Vector(lo * 100, lo * 100, lo * 100), looseness=1.0, seed=7919 * (n + 1))
         at, _ = node(unreal.PCGSampleTextureSettings, density_merge_function=unreal.PCGDensityMergeOperation.SET, clamp_output_density=True)
-        # (a die against the scree's share: the share less a number from none to one, kept where any of it is left)
+        # (a die against the map's share: the share less a number from none to one, kept where any of it is left)
         die, _ = node(unreal.PCGAttributeNoiseSettings, mode=unreal.PCGAttributeNoiseMode.ADD, noise_min=-1.0, noise_max=0.0, clamp_result=True)
         keep, _ = node(unreal.PCGDensityFilterSettings, lower_bound=0.0001, upper_bound=1.0)
         # (a set's mesh is Y-up, as the tuft's: rolled back to stand, turned about, sized to a radius, lifted)
@@ -645,7 +653,7 @@ def strew():
         edge(die, 'Out', keep, 'In')
         edge(keep, 'Out', turn, 'In')
         edge(turn, 'Out', spawn, 'In')
-        classes.append({'id': C.get('id'), 'per_m2': round(per * float(C['share']), 3), 'r': [lo, hi], 'sets': len(sets), 'reach_m': reach / 100})
+        classes.append({'id': C.get('id'), 'per_m2': per, 'page': C.get('n'), 'r': [lo, hi], 'sets': len(sets), 'reach_m': reach / 100})
     if not classes:
         OUT['strewn'] = {'skipped': 'no stone set of the handoff was found as a mesh', **({'missed': missed} if missed else {})}
         return
@@ -666,8 +674,8 @@ def strew():
         missed.append('editing mode: ' + str(e)[:80])
     comp.generate(True)
     ST['stones'] = comp
-    OUT['strewn'] = {'graph': path, 'volume': 'MojuloStones', 'ground': S.get('ground'), 'page': S.get('n'), 'classes': classes, **({'missed': missed} if missed else {})}
-    log('the stones: a PCG graph', path, 'on the field,', per, 'a square metre of', S.get('ground'), ('- missed ' + '; '.join(missed)) if missed else '')
+    OUT['strewn'] = {'graph': path, 'volume': 'MojuloStones', 'maps': sorted(texs), 'page': S.get('n'), 'classes': classes, **({'missed': missed} if missed else {})}
+    log('the stones: a PCG graph', path, 'on the field,', len(classes), 'classes by', ', '.join(sorted(texs)), ('- missed ' + '; '.join(missed)) if missed else '')
 
 
 def one_sided(mesh):

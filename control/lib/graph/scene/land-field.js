@@ -206,7 +206,7 @@ function atlasCell(img, li, size) {
 }
 
 export function fieldFiles(F, dir) {
-  const { heights, weights, grounds, colour, atlas, grass, ...head } = F, files = [{ file: `${dir}/height.png`, data: grey16Png(heights, F.nx, F.ny) }];
+  const { heights, weights, grounds, colour, atlas, grass, stones, ...head } = F, files = [{ file: `${dir}/height.png`, data: grey16Png(heights, F.nx, F.ny) }];
   // (the solved bases, north first as every image of the field's)
   const rows = Buffer.alloc(F.nx * F.ny * 3);
   for (let r = 0; r < F.ny; r++) Buffer.from(colour.buffer, colour.byteOffset + (F.ny - 1 - r) * F.nx * 3, F.nx * 3).copy(rows, r * F.nx * 3);
@@ -222,5 +222,7 @@ export function fieldFiles(F, dir) {
   });
   // (where the grass grows, 0 none to 255 whole: an engine's own blades are scattered by it)
   if (grass) files.push({ file: `${dir}/grass.png`, data: grey8Png(grass.cover, F.nx, F.ny) });
-  return { field: { ...head, rows: 'north-first', height: `${dir}/height.png`, colour: `${dir}/colour.png`, grounds: laid, ...(grass ? { grass: { cover: `${dir}/grass.png`, share: grass.share, colour: grass.colour } } : {}) }, files };
+  // (where an engine scatters the stones, `stones.maps`: a byte a point for each thing a stone lies by)
+  const strewn = stones?.maps ? { ...stones, maps: Object.fromEntries(Object.entries(stones.maps).map(([by, px]) => { const file = `${dir}/stones_${by}.png`; files.push({ file, data: grey8Png(px, F.nx, F.ny) }); return [by, file]; })) } : stones;
+  return { field: { ...head, rows: 'north-first', height: `${dir}/height.png`, colour: `${dir}/colour.png`, grounds: laid, ...(grass ? { grass: { cover: `${dir}/grass.png`, share: grass.share, colour: grass.colour } } : {}), ...(strewn ? { stones: strewn } : {}) }, files };
 }
