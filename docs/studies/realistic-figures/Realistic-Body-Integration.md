@@ -8,6 +8,12 @@ Keep the existing character calls. Port the study into the versioned realistic b
 
 The browser study is a visual reference. It deforms four example meshes, uses local vertex indices, and assembles some surfaces after rig generation. It has no production weight, motion, garment or export guarantee. Do not embed the viewer, its sample meshes or its absolute indices in the compiler.
 
+## Read-only measurements for motion
+
+Import `measureAnatomy` from `control/lib/graph/polygonizer/hero-anatomy.js` and call it once per expanded figure with `measureAnatomy(recipe, { female: hero.cast === 'female', rig: validateRig(recipe.rig) })`. Omit rig to validate internally. Use the bare body for skin clearance. A dressed foot measures the shoe.
+
+The frozen R and L records expose shoulder, hand and leg. Coordinates are rest-space metres with +Y forward and +Z up. The hand gives palm and thumb contact positions and normals from the grip solver. The leg gives hip, knee, ankle, thighLength, shankLength and radii sampled along the thigh and shank. Each radius pair records the fraction along the bone and mean ring radius. The foot gives ankle-relative toeBase, toeTip, rearmost heel sample and soleZ. Use soleZ for the lowest surface. Missing measurements can be null. This snapshot stays outside the serialized rig and pose solver.
+
 ## Where to make the change
 
 Paths below are relative to control/. These are findings from source inspection.
@@ -16,7 +22,7 @@ Paths below are relative to control/. These are findings from source inspection.
 |---|---|---|
 | Tool dispatch | scripts/mcp-stdio.mjs and scripts/mcp-cli.mjs, especially the tools/call dispatch | CLI and MCP share the registry. Test the same request over both. |
 | Character creation | lib/mcp/tools/create-character.js, CHARACTER_DOORS.hero | create_character with as = hero delegates to mint_solid with kind = layered and via = hero. Keep both entry points. |
-| Validation and version | lib/mcp/tools/layered.js, validateHeroSpec, heroRecord, realisticBuild, realisticLawsOf | Current default is 77. The maximum accepted physique version is 79. Version 78 enables hip continuity. Version 79 also requests shared hips. Head version validation is separate. |
+| Validation and version | lib/mcp/tools/layered.js, validateHeroSpec, heroRecord, realisticBuild, realisticLawsOf | Current default is 77. Version 80 is the current opt-in maximum. Version 78 enables hip continuity. Version 79 also requests shared hips. Head version validation is separate. |
 | Regeneration | layered.js, expandLayeredManifest, expandAware, realisticExpand, realisticRecipe | The bare body is sliced before dressing and the relational head is attached after slice retrieval. Preserve that ordering and the face seed. |
 | Geometry | lib/graph/polygonizer/body-relational.js, formSlice | Drive shapes from joints, station coordinates, cast and continuous physique dials. Preserve old code paths for old versions. |
 | Mesh and binding | station-loft.js, hip-stitch.js, station-loft-rig.js, station-loft-shade.js in the same directory | Preserve point IDs, origin metadata, face groups, normals, blend weights and derived point dependencies. |
@@ -26,13 +32,13 @@ Paths below are relative to control/. These are findings from source inspection.
 ## First production change
 
 1. Capture separate fixtures for 77, 78 and 79 using fixed face seeds, identical attire, both casts and all four physique presets. Compare the generated mesh, production normals and actual exported GLB. The study knee seam came from separate vertex identities. Production already matches hinge positions and welds shading under earlier laws. Reproduce any remaining defect in the real renderer before changing topology.
-2. Reserve **80** for an explicit trial if still unused at implementation time. Increase MAX_REALISTIC_PHYSIQUE_LAWS only. Leave REALISTIC_LAWS_VERSION at 77. Give realisticBuild a distinct build flag for the trial so the slice key, which includes the build, distinguishes it from 79. Test warm and cold caches. Audit any cache keyed only by the default version.
+2. **80** inherits the shared hip and adds the kneeCalf build flag to distinguish its slice from 79. The first pass changes the kneecap, back of the joint and calf contours in shin coordinates before mirroring. Keep REALISTIC_LAWS_VERSION at 77. Test warm and cold caches. Audit any cache keyed only by the default version.
 3. Port the knee and calf contours first. Work in the local thigh and shank frame, with relief scaled to the rig and smoothed across the existing common ring. Keep the hinge and its skinning helpers. If separate indices cause actual cracks, bridge at compilation using explicit part and station IDs. Preserve the existing cap policy for closed print surfaces.
 4. Compare 79 with the trial at rest and in motion. Require identical head geometry, pose controls, foot planting and clothing fit except where explicitly targeted. Check the shared hip implementation on actual characters as well as the synthetic tube tests. Hold the default while the remaining ports are developed.
 
 ### Example request for the future opt-in trial
 
-The following arguments target create_character after the trial is implemented. Version 80 is currently unsupported. For a baseline today use 77 or omit laws. Use 79 to isolate the existing shared-hip experiment.
+These create_character arguments select the version 80 leg preview. For a baseline today use 77 or omit laws. Use 79 to isolate the existing shared-hip experiment.
 
 ```json
 {

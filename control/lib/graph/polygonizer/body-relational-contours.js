@@ -1,6 +1,7 @@
 // Laws 77. Use the same offsets on adjacent shells and on the raised-arm
 // corrective fields. Distances are relative to the half shoulder span.
 import * as dmath from '../../util/dmath.js';
+import { add, sub, scl, dot, cross, unit, len, r6 } from './body-relational-vec.js';
 
 const lobe = t => Math.max(0, 1 - t * t) ** 2;
 const ease = t => { const x = Math.min(1, Math.max(0, t)); return x * x * (3 - 2 * x); };
@@ -96,4 +97,36 @@ export function rearHipWeights(p, hip, span, distance, fold) {
     ? { pelvis: (1 - t) ** 2, ['hipFold' + side]: 2 * t * (1 - t), ['thigh' + side]: t * t }
     : { pelvis: 1 - t, ['thigh' + side]: t };
   return { rear, weights };
+}
+
+// Law 80. Work on the newly stitched right parts before mirroring. The two
+// copies of the knee ring must receive exactly the same displacement.
+export function kneeCalf({ kneeR, ankleR }, thigh, shank) {
+  const shin = sub(ankleR, kneeR), scale = len(shin) / 0.38;
+  if (!scale) return;
+  const down = unit(shin), out = unit(cross(down, [0, 1, 0])), front = cross(out, down);
+  const bell = t => dmath.exp(-t * t);
+  for (const part of [thigh, shank]) for (const { points } of part.stations) {
+    const ring = Object.values(points);
+    const centre = scl(ring.reduce(add, [0, 0, 0]), 1 / ring.length);
+    for (const k of Object.keys(points)) {
+      const p = points[k], u = dot(sub(p, kneeR), down) / scale;
+      const fade = ease((u + 0.10) / 0.04) * ease((0.30 - u) / 0.06);
+      if (!fade) continue;
+      const radial = scl(sub(p, centre), 1 / scale);
+      const x = dot(radial, out), y = dot(radial, front);
+      const med = ease(-x / 0.04), lat = ease(x / 0.04), back = ease(-y / 0.05);
+      const bump = (at, width) => bell((u - at) / width);
+      // Patella, tendon recess and the hollow behind the hinge.
+      let dy = ease(y / 0.048) * (0.005 * bump(-0.005, 0.031) * bell(x / 0.031) - 0.003 * bump(0.037, 0.018))
+        + 0.004 * back * bump(0, 0.028);
+      let dx = (med - lat) * (0.001 * bump(-0.01, 0.035) + 0.002 * bump(0.048, 0.026));
+      // Higher lateral head, lower medial head, taper into the Achilles.
+      dx += lat * (0.005 * bump(0.094, 0.047) - 0.004 * bump(0.163, 0.052))
+        - med * (0.006 * bump(0.154, 0.047) - 0.004 * bump(0.095, 0.043))
+        + (med - lat) * 0.005 * bump(0.206, 0.071);
+      dy += back * (0.005 * bump(0.207, 0.077) - (0.004 + 0.004 * med) * bump(0.136 + 0.022 * med, 0.055));
+      points[k] = add(p, scl(add(scl(out, dx), scl(front, dy)), scale * fade)).map(r6);
+    }
+  }
 }

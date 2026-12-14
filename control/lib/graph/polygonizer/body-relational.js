@@ -19,7 +19,7 @@
  * one (its station and slot shares interpolated), the dials' station blends by u, so the rig poses it unchanged. The
  * pectoral and bust parts leave: the field carries their form. The hero door's `form: 'realistic'` (layered.js) and the
  * body lane (`body-study --form`) read it. Pure and deterministic (dmath). */
-import { jointRelief, rearHipWeights } from './body-relational-contours.js';
+import { jointRelief, rearHipWeights, kneeCalf } from './body-relational-contours.js';
 import { add, sub, scl, dot, cross, len, unit, r6 } from './body-relational-vec.js';
 import { BODY_BUILDS } from './body-relational-builds.js';
 import { sdPrim, lse, bodyFrame, bodyField, limbField, crossing } from './body-relational-field.js';
@@ -455,6 +455,7 @@ export function formSlice(recipe, R, build, opts = {}) {
     const A = r.parts[`${a}R`], Bp = r.parts[`${b}R`]; if (!A || !Bp || A.slots.length !== Bp.slots.length) continue;
     r.parts[`${a}R`] = hingeBand(stitched(A, R.joints[B.limbs[a].to], unit(sub(R.joints[B.limbs[a].to], R.joints[B.limbs[a].from])), limbs[a].sd, limbOpts[a].capsAlong, true), ...HINGES[a], 0.35 * W0);
     r.parts[`${b}R`] = hingeBand(stitched(Bp, R.joints[B.limbs[a].to], unit(sub(R.joints[B.limbs[a].to], R.joints[B.limbs[a].from])), limbs[a].sd, limbOpts[b].capsAlong, false, r.parts[`${a}R`]), ...HINGES[b], 0.35 * W0);
+    if (B.kneeCalf && a === 'thigh' && b === 'shank') kneeCalf(R.joints, r.parts.thighR, r.parts.shankR);
     for (const n of [a, b]) if (r.parts[`${n}L`]) r.parts[`${n}L`] = mirrorPart(r.parts[`${n}R`], r.parts[`${n}L`]);
   }
   // (a stage over the arm's top: the arm sampled again with the stage's mass in its field, the same rays, the difference

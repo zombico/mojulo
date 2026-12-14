@@ -363,7 +363,7 @@ function realisticBuild(hero) {
   const R20 = laws >= 20 ? flatBelly(R18, name) : R18;
   const R21 = laws >= 21 ? headNeckOf(R20, hero, name) : R20;
   // Opt-in while the fitted garment edge still clips in deep hip flexion.
-  if (laws >= 78) return { ...R21, collarRelief: true, jointContours: true, hipContinuity: true, sharedHip: laws >= 79 };
+  if (laws >= 78) return { ...R21, collarRelief: true, jointContours: true, hipContinuity: true, sharedHip: laws >= 79, ...(laws >= 80 ? { kneeCalf: true } : {}) };
   if (laws >= 77) return { ...R21, collarRelief: true, jointContours: true };
   return laws >= 34 ? { ...R21, collarRelief: true } : R21;
 }
@@ -1205,7 +1205,7 @@ export const STREAMLINED_DEPRECATED = "the streamlined core (core: 'streamlined'
  * 33: carry the neck muscles up to the jaw and incline the throat.
  * 34: carry the neck into the clavicles and upper trapezius. */
 export const REALISTIC_LAWS_VERSION = 77;
-const MAX_REALISTIC_PHYSIQUE_LAWS = 79; // 78 and 79 remain opt-in while testing the hip joint.
+const MAX_REALISTIC_PHYSIQUE_LAWS = 80; // Hip and leg studies remain opt-in.
 export const HERO_FIELDS = ['cast', 'register', 'tune', 'body', 'girth', 'headScale', 'scale', 'palette', 'head', 'face', 'hair', 'expression', 'headPreset', 'look', 'proportions', 'detail', 'adorn', 'paint', 'outfit', 'gesture', 'sculpt', 'clips', 'blink', 'gear', 'core', 'statue', 'genki', 'motion', 'target', 'geocube', 'form', 'physique', 'skin', 'painterly', 'animeFlow', 'faceMarks', 'henshin', 'henshinState', 'stylism', 'laws', 'headLaws', 'kit', 'headgear', 'name', 'emblem', 'undead', 'beast', 'perform', 'emote', 'acting', 'animeStyle', 'animeBody', 'muscleShirt', 'attach', 'reference', 'xenoHeaddress', 'xenoSpecies', 'stocking'];
 /** what the hero door takes beside a hero's own words: the mint's (the layered kind's top-level keys) and `vibe` */
 /** A named hero's name is its own on this machine: refused when another hero (any ref but `ref`) holds it, as names are
