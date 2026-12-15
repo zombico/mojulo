@@ -292,6 +292,8 @@ tracks use 0.08, 0.058 and 0.046 respectively. On a jog or sprint, elbowSwing va
 to 45 degrees either side of elbowBend. Set elbowSwing to 0 for a fixed bend. On a walk, elbowSwing
 is added to elbowBase. For example, `"motion":{"jog":{"armLag":0.05,"elbowSwing":8}}`.
 Request the matching gait with walkStop, jogStop or sprintStop to carry that stride into the stop.
+Set spec.animeNeck to true on an adult structured anime hero (anime proportions, hero laws 22 or later) for a softer jaw and nape. The matching crew tee and exposed neck root stay with the torso during head turns. Other neckline patterns keep their original fit. Omit it to keep the existing geometry.
+
 Set spec.animeFlow to true for secondary motion on an anime hero. The clip bake moves the back and side locks,
 pleated skirt, outer skirt and detached sleeves where present. For clearance around a wide hem try
 `"motion":{"walk":{"armOut":8}}` (0 to 45 degrees per shoulder). The fringe keeps its pose.
