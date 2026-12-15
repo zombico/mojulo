@@ -124,3 +124,32 @@ Both builds and both recoveries passed. The four extra calls cost 155 additional
 These numbers count pretty-printed CLI stdout including line endings and compact JSON inputs. They exclude stderr, tool schemas, invocation overhead, model reasoning and conversation history. No token, subscription, speed or memory savings were measured. The five guidance pages have a 512-byte regression test. Long briefs, checks, reviews and larger books can increase studio replies.
 
 This replay supplies the design and patch. It measures the cost of carrying an existing creative decision through a build. Study 19 covers browser play separately. The next test is whether a fresh agent given only the player's words discovers the method, invents a coherent book and verifies the playable outcome within its budget. Count any extra vocabulary, chapter reads and retries in that trial.
+
+## Study 22 · Can a fresh agent find the design loop?
+
+At `628494e`, one fresh GPT-6.2 Sol agent received the original request.
+
+> Make me a little seaside village where I play as a courier delivering parcels before sunset. I want it to feel like a cozy summer adventure.
+
+The agent started in an empty workspace with the branch CLI, instructions to begin with `orient` and follow Mojulo's routing, and access to browser testing. It had no prior conversation, example book, catalyst name, or gameplay hints. It could write its own code. A disposable launcher counted stdout from this controlled experiment. No collection was added to Mojulo.
+
+| Observed route | Calls | CLI stdout bytes |
+| --- | ---: | ---: |
+| orient and forward_context | 2 | 14,936 |
+| pack_game and its three-tool manual | 2 | 16,703 |
+| gameworld-quick, gameworld-guide, gameworld-quick-work | 3 | 12,754 |
+| design_game with quick work and studio readout | 1 | 470 |
+| Audio manual, composition and export | 3 | 5,597 |
+| Total | 11 | 50,460 |
+
+The agent found the compact readout. It never called get_catalyst. Its only game write chose the site shift with a courier mascot. The machine correctly returned a built game and stage play. The brief's addresses and deadline were absent from that request, so the compiler had no way to check them.
+
+Sol supplied a separate Canvas game, Saltpost Bay, with four neighbors and a Mojulo score. Independent Chromium input checks reached all four doors, counted a repeat only once, won and then lost on a new round with a simulated clock advance. The saved Mojulo game still describes a work shift. A future edit to the book would leave the playable courier game untouched.
+
+Score player success and editable continuity separately. This run passed the browser task and missed continuity. Study 21 supplied the design in advance. Its 6,623 bytes cannot serve as a baseline for total agent cost here. Counts exclude generated source, browser work, reasoning, input arguments and stderr.
+
+### Follow-up change
+
+Compare the player's action, target and win condition with the preset before selecting Quick Game. One level can still require a custom rule. The CLI orientation and design_game manual now name the first catalyst stage directly. The quick index points back to it when a preset changes the task. Existing recipes are unchanged.
+
+The branch CLI returned the pointer in all three places. Orientation grew from 5,198 to 5,218 bytes. Fetching the start page took another 448 bytes. That measures availability only. Repeat blind with an unused prompt, then ask a new session to change one rule using only the saved book. Check the exported result again before attributing better decisions to the change.

@@ -1779,7 +1779,7 @@ export function registerDesignGameTools() {
     // a run mints the hero, the systems world and the gear in one call
     timeoutMs: RENDER_TOOL_TIMEOUT_MS,
     description:
-      'Design a GAME. Start with get_game_vocab({id:"gameworld-guide"}) or world:{name} for the next question. '
+      'Design a GAME. For the full loop use get_catalyst({id:"game-studio",stage:"start"}) and readout:"studio". See get_game_vocab({id:"gameworld-guide"}) or world:{name} for the next question. '
       + 'Write a gameworld sketch with world or patch. Give verdicts via approve or revise. run:true builds ready steps, '
       + 'preserving hand edits unless forced. readout:"changed" limits results. compose:{prompt} drafts a world. '
       + 'Use rehearse alone for isolated studies. See get_motion_vocab for rehearsal-studio and movement-profiles.',
@@ -1800,7 +1800,7 @@ export function registerDesignGameTools() {
         example: { type: 'string' },
         compare: { type: 'string' },
         readout: { type: 'string', enum: ['full', 'changed', 'studio'], description: 'studio returns the book ref, producer question, machine status and game-studio catalyst stage. Explicit chapters retain their full detail.' },
-        quick: { type: 'object', description: 'One level, one goal (gameworld-quick). Supply { goal, world: { id } }. Choose a short lower-case quick.world.id.' },
+        quick: { type: 'object', description: 'Only if action, target and win condition match a preset (gameworld-quick). Supply { goal, world: { id } }. Choose a short lower-case quick.world.id.' },
         compose: { type: 'object', description: '{ prompt, levels?, seed?, name? }' },
         chapter: { type: 'string' },
         req: { type: 'object' },
