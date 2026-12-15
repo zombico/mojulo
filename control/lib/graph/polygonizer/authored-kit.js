@@ -120,6 +120,9 @@ export function authoredKit(recipe, adorn, { tailoring = null } = {}) {
     // (a belt rides the trunk: on the hips no lower than their widest, never down where the legs part from the pelvis,
     // which a hip belt's window reaches on the game body's short pelvis; a tall one's foot may lap over their top)
     let z = Math.max(zAt(carrier, (W.s[0] + W.s[1]) / 2), hipFloor + width * (A.tall ? 0.2 : 0.5));
+    const dressWaist = tailoring?.transitions?.waist && cloth.top_torso && !cloth.outer_torso && A.part === 'skirt_skirt' && A.id === 'belt'
+      && carrier.stations[0].points.sideR && carrier.stations[0].points.front?.[1] > 0;
+    if (dressWaist) z = zAt(carrier, 0) - width * .16;
     // (hugging: a belt within a hand's width of one already made shares its height, cinched over it)
     const by = zones.map(([lo, hi]) => (lo + hi) / 2).find((m) => Math.abs(m - z) < 0.1); if (by !== undefined) z = by;
     // (on the cloth piece it names; on the skin, or worn on top, the outermost cloth there; none, the skin itself)
@@ -128,10 +131,24 @@ export function authoredKit(recipe, adorn, { tailoring = null } = {}) {
     // (what it is cinched over: the piece it is on, the trunk's cloth inside it, the belts made before it, the skin; a
     // garment wider than it there is worn OVER it, never a girth it is fitted to)
     const rOn = radiusAt(on, z);
-    const under = trunkCloth().filter(([k, P]) => k === onName || !(radiusAt(P, z) > rOn)).map(([, P]) => P);
+    const under = trunkCloth().filter(([k, P]) => k === onName || (dressWaist && k === 'top_torso') || !(radiusAt(P, z) > rOn)).map(([, P]) => P);
     const cinched = [...under, ...belts, ...skin, ...legs].map(readOf).flatMap(pointsOf);
     const band = beltOn(readOf(on), cinched, z, { width, thick, around: BELT_ROUND, rings: true, ...(A.tall ? { shaped: true } : {}) });
     if (!band) continue;
+    if (dressWaist) {
+      // The hem flares below the clasp. Narrow the upper edge and leave
+      // additional clearance over the centre front as the trunk curls.
+      const lip = carrier.stations[0].points;
+      const span = Math.abs(lip.sideR[0]);
+      const half = Math.max(...band.stations.flatMap(row => Object.values(row.points).map(p => p[0])));
+      const guide = cloth.top_torso.stations.find(st => st.u === .5)?.points.sideR?.[0] ?? span;
+      const taper = clamp(1 - (guide * 1.085 + .006) / half, [0, .135]);
+      for (const row of band.stations) for (const p of Object.values(row.points)) {
+        const t = clamp((p[2] - z) / width + .5, [0, 1]);
+        p[0] = r6(p[0] * (1 - t * taper));
+        p[1] = r6(p[1] + span * .11 * clamp(p[1] / lip.front[1], [0, 1]));
+      }
+    }
     parts[`${A.id}_${seg}`] = { ...band, group: A.group ?? 'Leather' };
     const sig = A.signature, made = [band];
     if (sig?.kind === 'buckle' || sig?.kind === 'boss') {
@@ -146,6 +163,7 @@ export function authoredKit(recipe, adorn, { tailoring = null } = {}) {
     // own line within 2 cm above and below
     const bp = made.flatMap(pointsOf), zLo = Math.min(...bp.map((q) => q[2])), zHi = Math.max(...bp.map((q) => q[2])), need = clearanceOver(bp.map((q) => [q[0], q[1], z]));
     for (const [k, P] of trunkCloth()) {
+      if (dressWaist && k === 'top_torso') continue;
       if (k === onName || !(radiusAt(P, z) > rOn)) continue;
       const out = { ...P, stations: P.stations.map((st) => {
         const c = middle(st), t = Math.max(0, Math.min(1, (Math.max(zLo - c[2], c[2] - zHi, 0) - 0.003) / 0.02)), w = 1 - t * t * (3 - 2 * t);
