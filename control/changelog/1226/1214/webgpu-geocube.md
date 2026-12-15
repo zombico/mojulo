@@ -39,3 +39,10 @@ fair unless said, `none` for a bare sky. The page's haze thickens by the square 
 where it was by the distance; `air=` haze, mist or fog is mojulo's opt-in air, clear near the eye, lying low and
 brighter toward the sun (its veil over the sky and its far softening are not drawn). A shadow's edge widens with the
 distance from what casts it, and what is brighter than the screen can show glows. `fx=0` draws the page as it was.
+
+The wind and the view. The converter writes mojulo's own wind beside a pack that has a field: the seeded gust
+field's noise, the table of a stem's bend under a load, and how a tree and a tuft take it, blowing the way the clouds
+drift. The page bends each tree, shrub and tuft of grass as one stem its own height, by the field's past as a damped
+spring remembers it: `wind=` its speed in the address, 0 for still air. The sun's shadows are drawn once and do not
+sway. Each copy of a shape is tested against the view and only the seen are sent to the card (`cull=0`, all of them);
+the stones the card strews are all drawn.

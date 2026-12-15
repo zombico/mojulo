@@ -14,6 +14,7 @@ import { fileURLToPath } from 'node:url';
 import { groundCumulus, GROUND_SKY } from '../../lib/graph/skyscape/sky.js';
 import { cumulusPuffs } from '../../lib/graph/scene/channels/cumulus-puffs.js';
 import { ATMOSPHERE } from '../../lib/graph/scene/channels/atmosphere.js';
+import { windField, windPageChannel, resolveTerrainWind, WIND_TAKERS } from '../../lib/graph/vegetation/wind.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), PACK = process.argv[2], NAME = process.argv[3];
 if (!PACK || !NAME) { console.error('usage: node bake-pack.mjs <pack>/mojulo <name> [<out>]'); process.exit(1); }
@@ -48,6 +49,7 @@ const image = (ti) => {
   return images.get(src);
 };
 
+const plantH = new Map();
 const chunks = [], indices = [], meshes = [], materials = [], matAt = new Map(), skipped = [];
 let vertexCount = 0;
 const rows = [], draws = [], lights = [];
@@ -104,6 +106,8 @@ G.nodes.forEach((nd, ni) => {
     const mi = material(p.material, name), M = materials[mi];
     const t = nd.translation || [0, 0, 0], q = nd.rotation || [0, 0, 0, 1], s = nd.scale || [1, 1, 1];
     const far = Math.max(hi[0] - lo[0], hi[1] - lo[1]) * Math.max(s[0], s[1]) > 300 || M.cloud;
+    // (a plant's height, its wood's and its crown's together: what the wind bends it over)
+    const plant = /^form:flora:\d+:[^:]+/.exec(name)?.[0]; if (plant) plantH.set(plant, Math.max(plantH.get(plant) || 0, hi[2]));
     const mesh = { name: prims.length > 1 ? `${name}#${pi}` : name, firstIndex: first, indexCount: count, baseVertex: base, vertices: seen.size, material: mi, far, r: Math.hypot(...hi.map((h, c) => Math.max(Math.abs(h), Math.abs(lo[c])))) };
     meshes.push(mesh);
     if (scattered) { if (pi === 0) stoneVariants.set(name, meshes.length - 1); return; }
@@ -145,11 +149,22 @@ if (field && sunDir) for (const kind of Object.keys(GROUND_SKY.kinds)) {
   for (let k = 0; k < n; k++) { a.set(P.slice(k * 4, k * 4 + 4), k * 8); a.set(I.slice(k * 4, k * 4 + 4), k * 8 + 4); }
   writeFileSync(path.join(OUT, `clouds-${kind}.bin`), Buffer.from(a.buffer)); clouds[kind] = { file: `clouds-${kind}.bin`, puffs: n, clouds: cu.n, wind: cu.wind, half: cu.half };
 }
+// --- the wind, mojulo's own (vegetation/wind.js: its seeded gust field, how a tree and a tuft take it, the table of a
+// stem's bend under a load), blowing the way the clouds drift; wind.bin: the field's noise, then the table
+for (const m of materials) { const plant = /^form:flora:\d+:[^:]+/.exec(m.name || '')?.[0]; if (plant && plantH.get(plant) > 0) m.sway = +plantH.get(plant).toFixed(3); }
+let wind = null;
+if (field) {
+  const cw = Object.values(clouds)[0]?.wind, spec = resolveTerrainWind(cw ? { dir: Math.atan2(cw[1], cw[0]) * 180 / Math.PI, debris: false } : { debris: false });
+  const ch = windPageChannel(spec, { plantKinds: ['tree'] }), wf = windField(ch), bend = Buffer.from(ch.bend.data.__b64, 'base64');
+  writeFileSync(path.join(OUT, 'wind.bin'), Buffer.concat([Buffer.from(wf.noise.buffer), bend]));
+  wind = { file: 'wind.bin', N: wf.N, speed: ch.speed, dir: ch.dir, gust: ch.gust, scale: ch.scale, evolve: ch.evolve, veer: ch.veer, seed: ch.seed, z0: ch.z0, lags: ch.lags,
+    bend: { NR: ch.bend.NR, NS: ch.bend.NS, NB: ch.bend.NB, R_MAX: ch.bend.R_MAX, B_MAX: ch.bend.B_MAX }, tree: ch.plants[0], tuft: { ...WIND_TAKERS.tuft, phi: spec.flaccidity.grass } };
+}
 // (the air's kinds and their measures, mojulo's own: channels/atmosphere.js)
 const where = field || !lights.length ? 'outside' : 'inside';
 const air = Object.fromEntries(Object.entries(ATMOSPHERE.kinds).map(([k, v]) => [k, { ...v[where], glow: v.glow, contrast: ATMOSPHERE.contrast }]));
 const out = {
-  clouds, air,
+  clouds, air, wind,
   title: H.title, vertexBytes: V.length, indexBytes: I32.length, instanceBytes: INST.length, instances: rows.length,
   meshes, materials, draws: draws.filter((d) => d.count), lights, bounds, field, sea: H.sea?.read || null,
   environment: HO.environment || {},
