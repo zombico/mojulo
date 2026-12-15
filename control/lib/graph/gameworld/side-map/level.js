@@ -33,6 +33,7 @@ import { sideMapLamps } from './light.js';
 import { bodyLightOf, CEL_INK } from '../game-bodies.js';
 import { sideMapEnds, sideFoe } from './cast.js';
 import { sideMapHud, BOSS_TICKS, MENU_KEY } from './hud.js';
+import { CAMPAIGN_ABILITIES, CAMPAIGN_REWARDS } from './campaign.js';
 import { BOSSES } from '../bosses.js';
 import { HEROBOTS, FULL_POWER, herobotSpec, herobotGalaxy } from '../herobots.js';
 import { galaxyGearRule } from '../galaxy-gear.js';
@@ -117,7 +118,12 @@ export function sideMapLevelOrder(G, stage, { ref, heroRef, costar = null, heroG
   // (`foeFrom`: the level's `from`, its bestiary's ids read by levels.js)
   const X = extra ? extra(sideMapEnds(L, foeFrom, { spawn: P.spawn, boss: stage.manifest.sidemap?.boss ?? null })) : null;
   // (a hit off a foe KNOCKS the hero back, a run and gun's: SIDE_KNOCK over the cast's touch)
-  const XP = X?.pilot ? { ...X.pilot, rule: { ...(X.pilot.rule ?? {}), ...(X.pilot.rule?.stomp?.mercy > 0 ? { mercy: X.pilot.rule.stomp.mercy } : {}), stomp: { ...(X.pilot.rule?.stomp ?? {}), ...SIDE_KNOCK } } } : null;
+  // A boss-only stage has no hostile cast to give the pilot a hit volume.
+  // A missed-throw arena still needs one or every throw would count as a dodge.
+  const recoveryPilot = L.zones.some(z => z.recovery)
+    ? { body: { hittable: true, radius: .35, egg: { a: .35, c: stature / 2, cz: stature / 2 }, hpBar: 'none' } }
+    : null;
+  const XP = X?.pilot ? { ...X.pilot, rule: { ...(X.pilot.rule ?? {}), ...(X.pilot.rule?.stomp?.mercy > 0 ? { mercy: X.pilot.rule.stomp.mercy } : {}), stomp: { ...(X.pilot.rule?.stomp ?? {}), ...SIDE_KNOCK } } } : recoveryPilot;
   const hero1 = XP ? { ...hero0, ...XP, rule: { ...hero0.rule, ...(XP.rule ?? {}), ...(written ?? {}) }, body: { ...hero0.body, ...(XP.body ?? {}) } } : hero0;
   // THE CO-STAR (characters.costar, `costar`: { ref, name, variant? }): a second hero stood where the hero stands, playing
   // the feel's `variant` (its own rule and its own takes), both in the player's seat (`seat: 'player'`, each its rule kept
@@ -170,6 +176,8 @@ export function sideMapLevelOrder(G, stage, { ref, heroRef, costar = null, heroG
   const lives = G.mechanics?.lives ? [{ kind: 'lives', start: G.mechanics.lives, falls: [SIDE_FALL], energy: { ...SIDE_ENERGY, ...(armor < 1 ? { hit: r3(SIDE_ENERGY.hit * armor) } : {}), down: SIDE_DOWN.slice() }, ...(G.ui !== undefined ? { continues: true } : {}) }] : [];
   const ev = W0.events ?? {};
   const events = { ...ev, sources: [...(ev.sources ?? []), P.catch] };
+  const grants = Object.fromEntries((G.campaign?.worlds ?? []).filter(w => w.ability).map(w => [w.reward, CAMPAIGN_ABILITIES[w.ability]]));
+  const campaignPowers = Object.keys(grants).length ? { consumes: [{ slice: CAMPAIGN_REWARDS }], powers: { slice: CAMPAIGN_REWARDS, target: '$pilot', grants } } : {};
   const manifest = {
     ...manifest0, title: name,
     // (the world's pixel look, as every other level carries it: levels.js; scene/pixel-lens.js)
@@ -180,7 +188,7 @@ export function sideMapLevelOrder(G, stage, { ref, heroRef, costar = null, heroG
     ...(light === 'cel' && !manifest0.toon ? { toon: { ink: { only: 'bodies', color: CEL_INK.color, widthAbs: r3((CEL_INK.px * L.screen.height) / 720), lines: false } } } : {}),
     // (its crates break: the game's own degree where it says one, else `objects`, the action game's, crates.js)
     ...(L.crates?.length && !manifest0.destruction ? { destruction: mechanics?.destruction ?? 'objects' } : {}),
-    game: { levelRef: ref, mechanics: [...goals, ...lives], fall: 'none' },
+    game: { levelRef: ref, mechanics: [...goals, ...lives], fall: 'none', ...campaignPowers },
     // (its SOUND: the game's sheet and score where it writes them, sound-sheet.js and cue-sheet.js, as every level hears them)
     ...(audio ? { audio } : {}),
     // ITS HUD (hud.js), where the game's screens are the game UI runtime's (its `ui`): the 8-bit action platformer's

@@ -6,7 +6,7 @@ process.env.MOJULO_SEMANTIC_INDEX_DISABLED = '1';
 
 import { describe, it, expect, beforeEach } from 'vitest';
 import { closeDb } from '@/lib/db/index';
-import { mintBeats, updateBeatsHandler, getBeatsHandler, annotateBeatsHandler } from '@/lib/mcp/tools/beats';
+import { mintBeats, updateBeatsHandler, getBeatsHandler, annotateBeatsHandler, exportBeatsHandler } from '@/lib/mcp/tools/beats';
 import { GET as playerGet } from './[ref]/route.js';
 import * as annotationsRoute from './[ref]/annotations/route.js';
 import { GET as metaGet } from './[ref]/meta/route.js';
@@ -53,6 +53,29 @@ describe('/api/beats/[ref] namespace (B9)', () => {
     expect(bytes.subarray(0, 4).toString()).toBe('MThd');
     const missing = await playerGet(req('/api/beats/groove.mid?rev=9'), ctx('groove.mid'));
     expect(missing.status).toBe(404);
+  });
+
+  it('exports the same raw composition through the tool URL, and leaves the pattern unchanged', async () => {
+    mintBeats({ kind: 'beats-pattern', title: 'Groove', params: {
+      ...PATTERN, steps: 16, tracks: [{ name: 'bass', patch: 'acidBass', note: 'D2', mask: [1, 0, 0, 0],
+        lengths: [2, 0, 0, 0], locks: [{ cutoff: 140 }, null, null, null] }],
+    }, ref: 'groove' });
+    const before = (await getBeatsHandler({ ref: 'groove' })).manifest;
+    const out = await exportBeatsHandler({ ref: 'groove', format: 'score', loops: 2, write: false });
+    expect(out).toMatchObject({ ok: true, format: 'score', loops: 2, gridQuarters: 8, warnings: [expect.stringMatching(/locks/)] });
+    expect(out.path).toBeUndefined();
+    const res = await playerGet(req(out.url), ctx('groove.score.json'));
+    expect(res.status).toBe(200);
+    const json = await res.text();
+    expect(Buffer.byteLength(json)).toBe(out.bytes);
+    const composition = JSON.parse(json);
+    expect(composition.kind).toBe('beats-composition');
+    expect(composition.parts[0].events[0]).toEqual([0, 'D2', 0.5, 1]);
+    expect(mintBeats({ kind: composition.kind, title: 'From Score', params: composition, ref: 'score' }).ok).toBe(true);
+    expect((await getBeatsHandler({ ref: 'groove' })).manifest).toEqual(before);
+    const refuse = await exportBeatsHandler({ ref: 'score', format: 'score', write: false });
+    expect(refuse).toMatchObject({ ok: false, reason: expect.stringMatching(/beats-pattern/) });
+    expect((await playerGet(req('/api/beats/groove.score.json?loops=9'), ctx('groove.score.json'))).status).toBe(422);
   });
 
   it('MCP-written annotations flow to player markers + meta; diff answers "what changed"', async () => {

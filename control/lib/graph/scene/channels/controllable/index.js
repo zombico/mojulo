@@ -4934,11 +4934,17 @@ function __updateRadar() {
       // TEAM battle: same-faction suits read as ALLIES (green), other-faction as enemies (red). Enemy
       // seats are not pilotable, so team mode keys off the TEAM, not the pilotable heuristic; plain
       // targets stay blue. Absent teams → the classic pilotable=red read (byte-identical).
-      const __teamOn = __world.match && __world.match.teamMode;
-      const ally = __teamOn && self.team && e.team && e.team === self.team;
+      const __teamOn = __world.match && __world.match.teamMode;${frameOn ? `
+      const wingman = self.rule?.type === 'frame' && e.rule?.type === 'frame' && e.rule.mind?.ally && (!e.team || e.team === self.team);
+      const ally = wingman || (__teamOn && self.team && e.team && e.team === self.team);` : `
+      const ally = __teamOn && self.team && e.team && e.team === self.team;`}
       const enemy = __teamOn ? (!ally && !!e.team && e.team !== self.team) : !!e.pilotable${radarRange !== 620 ? " || !!(e.rule && e.rule.type === 'ai')" : ''};
       const bx = C + px, by = C + py, col = ally ? '#5fe08a' : (enemy ? '#ff5a5a' : '#7fd4ff');
-      x.strokeStyle = col; x.fillStyle = col; x.setLineDash([]);
+      x.strokeStyle = col; x.fillStyle = col; x.setLineDash([]);${frameOn ? `
+      if (wingman) {
+        x.lineWidth = 2; x.beginPath(); x.moveTo(bx - 5, by + 3); x.lineTo(bx, by - 3); x.lineTo(bx + 5, by + 3); x.stroke();
+        if (Math.abs(dz) <= band) continue;
+      }` : ''}
       if (dz > band) { x.lineWidth = enemy ? 3.4 : 2.6; x.beginPath(); x.arc(bx, by, enemy ? 6 : 5, 0, 7); x.stroke(); }          // ABOVE → thick ring
       else if (dz < -band) { x.setLineDash([3, 3]); x.lineWidth = 2; x.beginPath(); x.arc(bx, by, enemy ? 6 : 5, 0, 7); x.stroke(); x.setLineDash([]); }   // BELOW → dotted ring
       else { x.beginPath(); x.arc(bx, by, enemy ? 4.6 : 3.8, 0, 7); x.fill(); }                                                   // LEVEL → filled dot
@@ -6562,7 +6568,7 @@ function __frameRefit(build) {
   if (!P || !P.rule || P.rule.type !== 'frame' || !P.body || !__FIG[P.body.figure] || !__FIG[P.body.figure].frame) return false;
   const fig0 = __FIG[P.body.figure], name = 'frame-hangar';
   try { K.readBuild(build); } catch (err) { console.warn('hangar build not stood:', err.message); return false; }
-  __FIG[name] = K.frameFigure({ build, palette: fig0.frame.palette, wear: fig0.frame.wear }, fig0.form);
+  __FIG[name] = K.frameFigure({ build, palette: fig0.frame.palette, wear: fig0.frame.wear, profile: fig0.frame.profile }, fig0.form);
   // (under a roof the level's own: its ground looked for from a step, its works stopping the frame as wide as it stood)
   const R0 = P.rule, inside = R0.probe != null ? { probe: R0.probe, ...(R0.collideRadius != null ? { collide: { radius: R0.collideRadius, height: R0.collideHeight, step: R0.step } } : {}) } : {};
   const raw = K.frameEntity(build, { id: P.id, at: P.transform.pos.slice(), heading: P.transform.heading, pilot: true, figure: name, gravity: R0.gravity, bound: R0.bound, mounts: K.frameMounts(build), ...inside });

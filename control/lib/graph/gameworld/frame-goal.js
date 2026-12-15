@@ -54,6 +54,7 @@
  *
  * Pure: the dice are the field's, seeded by the group's id.
  */
+import { readFrameProfile, unitLivery } from '../assault-frame/identity.js';
 import { FRAME_TRACKS } from './frame-score.js';
 import { SPECIMENS, readSpecimen, specimenWire } from '../prospect/specimens.js';
 import { unitRadius, GROUND_UNITS, GROUNDFORCE_SCALE, PATROL_PODS, PATROL_GUNS, FORTRESS_GUNS, FORTRESS_CELLS } from '../groundforce/index.js';
@@ -149,6 +150,11 @@ export function readOperation(v, at = 'goal.operation') {
     if (!(Array.isArray(g.at) && g.at.length === 2 && g.at.every((x) => Number.isFinite(x) && Math.abs(x) <= 1))) throw new Error(`${gat}.at is [x, y], each −1..1: a share of the field`);
     const count = g.count ?? 1;
     if (!(Number.isInteger(count) && count >= 1 && count <= 12)) throw new Error(`${gat}.count is 1 to 12`);
+    if (g.profile !== undefined && g.kind !== 'frame') throw new Error(`${gat}.profile applies to a frame`);
+    if (g.livery !== undefined) {
+      if (g.kind === 'frame') throw new Error(`${gat}.livery applies to a unit. Use palette for a frame`);
+      unitLivery(g.livery, gat);
+    }
     if (g.build !== undefined && (g.kind !== 'frame' || !STOCK[g.build])) throw new Error(`${gat}.build is a frame's: ${Object.keys(STOCK).join(', ')}`);
     // (an ace, assault-frame/aces.js: a named frame with its own build and paint and its phases; one of it)
     if (g.ace !== undefined) { if (g.kind !== 'frame') throw new Error(`${gat}.ace is a frame's`); readAce(g.ace, `${gat}.ace`); if (count !== 1) throw new Error(`${gat}.count: an ace is one`); }
@@ -170,7 +176,7 @@ export function readOperation(v, at = 'goal.operation') {
     if (g.squad !== undefined && !(g.kind === 'frame' && isObj(g.squad) && typeof g.squad.id === 'string' && /^[a-z][a-z0-9-]{0,23}$/.test(g.squad.id) && SQUAD_WAYS.includes(g.squad.way))) throw new Error(`${gat}.squad is a frame's: { id, way: ${SQUAD_WAYS.join(' | ')} } (the cosmos mind facet's squad)`);
     // (an intro: a short scene as it first comes, FOE_INTRO)
     const intro = g.intro === undefined || g.intro === false ? null : readIntro(g.intro, `${gat}.intro`);
-    return { id: g.id, kind: g.kind, count, at: g.at.slice(), spread: g.spread ?? 40, ...(g.kind === 'frame' ? { build: g.ace ? ACES[g.ace].build : g.mt ? MTS[g.mt].build : g.build ?? 'raptor' } : {}), ...(g.mt ? { mt: g.mt, palette: MTS[g.mt].palette } : {}), ...(g.ace ? { ace: g.ace, palette: ACES[g.ace].palette } : {}), ...(g.palette ? { palette: g.palette } : {}), ...(g.wary ? { wary: true } : {}), ...(intro ? { intro } : {}), ...(g.reserve ? { reserve: true } : {}), ...(g.comes ? { comes: g.comes } : {}) , ...(g.target !== undefined ? { target: [].concat(g.target) } : {}) , ...(g.squad ? { squad: { id: g.squad.id, way: g.squad.way } } : {}) };
+    return { id: g.id, kind: g.kind, count, at: g.at.slice(), spread: g.spread ?? 40, ...(g.kind === 'frame' ? { build: g.ace ? ACES[g.ace].build : g.mt ? MTS[g.mt].build : g.build ?? 'raptor' } : {}), ...(g.mt ? { mt: g.mt, palette: MTS[g.mt].palette } : {}), ...(g.ace ? { ace: g.ace, palette: ACES[g.ace].palette } : {}), ...(g.palette ? { palette: g.palette } : {}), ...readFrameProfile(g.profile, gat), ...(g.livery ? { livery: g.livery } : {}), ...(g.wary ? { wary: true } : {}), ...(intro ? { intro } : {}), ...(g.reserve ? { reserve: true } : {}), ...(g.comes ? { comes: g.comes } : {}) , ...(g.target !== undefined ? { target: [].concat(g.target) } : {}) , ...(g.squad ? { squad: { id: g.squad.id, way: g.squad.way } } : {}) };
   });
   // (its ship: a patrol ship over the field, SHIP; its pods and its guns two groups of its own, `<id>-pods` and
   // `<id>-guns`, a task's to down, each part riding at its place on the hull)
@@ -437,18 +443,18 @@ function readProps(v, taken, at) {
   });
 }
 
-/** An operation's allies checked (throws, teaching): [{ id, name, build?, palette?, ap?, lead? }]. A wingman: a frame on
+/** An operation's allies checked (throws, teaching): [{ id, name, build?, palette?, profile?, ap?, lead? }]. A wingman: a frame on
  *  the pilot's side (no team, as the pilot has none), its mind an ally's (rules-frame.js): it fights the nearest foe
  *  awake near it, and with none it leads to the operation's places in order (its reaches' and its scans'), waiting at
  *  each for the pilot, then keeps by the pilot. `ap` its armour's share over its build's (a wingman is hard to lose). */
 export const ALLY = Object.freeze({ most: 3, ap: 3, engage: 500, palette: 'federation', build: 'raptor' });
 function readAllies(v, groupIds, at, taskCount = Infinity) {
-  if (!Array.isArray(v) || !v.length || v.length > ALLY.most) throw new Error(`${at} is 1 to ${ALLY.most} allies: [{ id, name, build?, palette?, ap?, lead? }]`);
+  if (!Array.isArray(v) || !v.length || v.length > ALLY.most) throw new Error(`${at} is 1 to ${ALLY.most} allies: [{ id, name, build?, palette?, profile?, ap?, lead? }]`);
   const seen = new Set();
   return v.map((a, i) => {
     const aat = `${at}[${i}]`;
-    if (!isObj(a)) throw new Error(`${aat} is { id, name, build?, palette?, ap?, lead? }`);
-    for (const k of Object.keys(a)) if (!['id', 'name', 'build', 'palette', 'ap', 'lead', 'hold'].includes(k)) throw new Error(`${aat}.${k} is not part of an ally (id, name, build, palette, ap, lead, hold)`);
+    if (!isObj(a)) throw new Error(`${aat} is { id, name, build?, palette?, profile?, ap?, lead? }`);
+    for (const k of Object.keys(a)) if (!['id', 'name', 'build', 'palette', 'profile', 'ap', 'lead', 'hold'].includes(k)) throw new Error(`${aat}.${k} is not part of an ally (id, name, build, palette, profile, ap, lead, hold)`);
     if (typeof a.id !== 'string' || !/^[a-z][a-z0-9-]{0,30}$/.test(a.id) || seen.has(a.id) || groupIds.has(a.id)) throw new Error(`${aat}.id is its own name, lower-case, not a group's`);
     seen.add(a.id);
     if (typeof a.name !== 'string' || !a.name || a.name.length > 24) throw new Error(`${aat}.name is what it is called, up to 24 letters`);
@@ -459,7 +465,7 @@ function readAllies(v, groupIds, at, taskCount = Infinity) {
     // that comes within its reach, and leads nowhere)
     // (or a task's number: it holds till that task begins, then fights and keeps by the pilot)
     if (a.hold !== undefined && typeof a.hold !== 'boolean' && !(Number.isInteger(a.hold) && a.hold >= 2 && a.hold <= taskCount)) throw new Error(`${aat}.hold is true where it stands its ground, an instructor, and leads nowhere; or the number of the task it holds till (2 to ${taskCount})`);
-    return { id: a.id, name: a.name, build: a.build ?? ALLY.build, palette: a.palette ?? ALLY.palette, ap: a.ap ?? ALLY.ap, lead: a.lead !== false && !a.hold, ...(a.hold ? { hold: a.hold } : {}) };
+    return { id: a.id, name: a.name, build: a.build ?? ALLY.build, palette: a.palette ?? ALLY.palette, ...readFrameProfile(a.profile, aat), ap: a.ap ?? ALLY.ap, lead: a.lead !== false && !a.hold, ...(a.hold ? { hold: a.hold } : {}) };
   });
 }
 
@@ -578,8 +584,8 @@ export function operationMechanics(op, ends) {
 // a ship's pods or guns, or a fortress's guns or cells, each mounted at its place on the hull; its guns (and every part of
 // a fortress) shielded till the task that downs them begins
 function shipParts(g, op, ends, asleep, entities, figures) {
-  const U = OPERATION.units[g.kind], fig = `unit-${g.kind}`, R = unitRadius(g.kind), dormant = asleep.has(g.id), guns = g.part.role === 'guns', fort = !!g.part.fortress;
-  figures[fig] = { unit: { kind: g.kind, form: true } };
+  const U = OPERATION.units[g.kind], fig = `unit-${g.kind}${g.livery ? `-${g.livery}` : ''}`, R = unitRadius(g.kind), dormant = asleep.has(g.id), guns = g.part.role === 'guns', fort = !!g.part.fortress;
+  figures[fig] = { unit: { kind: g.kind, form: true, ...(g.livery ? { livery: g.livery } : {}) } };
   membersOf(g, ends).forEach((m, k) => {
     const P = partPlace(g.part.role, k, fort);
     entities.push({
@@ -606,8 +612,9 @@ export function operationCast(op, ends) {
       const dormant = asleep.has(g.id);
       if (g.kind === 'frame') {
         const T = g.mt ? MTS[g.mt] : null;
-        const fig = g.ace ? `frame-ace-${g.ace}` : T ? `frame-mt-${g.mt}` : `frame-${g.build}${g.palette ? `-${g.palette}` : ''}`;
-        figures[fig] = { assault: { build: g.build, palette: g.palette ?? 'ash', ...(T ? { scale: T.scale } : {}) } };
+        const baseFigure = g.ace ? `frame-ace-${g.ace}` : T ? `frame-mt-${g.mt}` : `frame-${g.build}${g.palette ? `-${g.palette}` : ''}`;
+        const fig = g.profile ? `${baseFigure}-profile-${g.id}` : baseFigure;
+        figures[fig] = { assault: { build: g.build, palette: g.palette ?? 'ash', ...readFrameProfile(g.profile), ...(T ? { scale: T.scale } : {}) } };
         // (an ace: its phases on its mind, its armour its row's share over its build's, its name on it for the HUD)
         const A = g.ace ? ACES[g.ace] : null;
         const mind0 = A ? { range: A.phases[0].range, aggression: A.phases[0].aggression, dodge: A.phases[0].dodge, phases: A.phases } : T ? { ...T.mind } : { range: OPERATION.frameRange };
@@ -617,9 +624,9 @@ export function operationCast(op, ends) {
         entities.push({ ...e, ...(dormant ? { dormant: true } : {}) });
         continue;
       }
-      const U = OPERATION.units[g.kind], fig = `unit-${g.kind}`, R = unitRadius(g.kind);
+      const U = OPERATION.units[g.kind], fig = `unit-${g.kind}${g.livery ? `-${g.livery}` : ''}`, R = unitRadius(g.kind);
       // (drawn in the form render as the frames are: its metal lit by the world, its round parts round)
-      figures[fig] = { unit: { kind: g.kind, form: true } };
+      figures[fig] = { unit: { kind: g.kind, form: true, ...(g.livery ? { livery: g.livery } : {}) } };
       entities.push({
         id: m.id, team: 'foes', ...(dormant ? { dormant: true } : {}),
         rule: { type: 'ai', space: true, ...(g.target ? { target: g.target.slice() } : {}), ...(U.crawl ? { crawl: { stride: U.crawl } } : {}), speed: U.flight ? 0 : U.move ?? 0, turn: U.turn ?? 1.4, standoff: U.standoff ?? (U.move ? 120 : 0), ...(U.floor ? { floor: U.floor } : {}), ...(U.missiles ? { missiles: { ...U.missiles } } : {}), ...(U.shieldRaise ? { shieldRaise: U.shieldRaise } : {}), ...(U.flight ? { flight: { ...U.flight } } : {}), fireArc: U.fireArc ?? 14, burst: 0.6, pause: 1.8, sightRange: U.range, eye: R * 0.6, ...(g.wary ? { mind: { aggressiveness: 'defensive' } } : {}) },
@@ -662,7 +669,7 @@ export function operationCast(op, ends) {
   const places = op.tasks.map((t) => t.reach ?? t.scan ? (() => { const [x, y] = placeOf(ends, t.reach ?? t.scan); return { at: [x, y, r2(ends.ground(x, y))], r: t.radius }; })() : null).filter(Boolean);
   (op.allies ?? []).forEach((a, i) => {
     const fig = `frame-ally-${a.id}`, side = i % 2 ? -1 : 1, x = r2(p0[0] + side * (40 + 20 * i)), y = r2(p0[1] - 20), at = [x, y, r2(ends.ground(x, y))];
-    figures[fig] = { assault: { build: a.build, palette: a.palette } };
+    figures[fig] = { assault: { build: a.build, palette: a.palette, ...readFrameProfile(a.profile) } };
     const e = frameEntity(a.build, { id: a.id, at, heading: ends.heading ?? Math.PI / 2, mind: { range: OPERATION.frameRange, aggression: 0.5, dodge: 0.5, ally: true, engage: a.hold ? ALLY.engage / 2 : ALLY.engage, ...(a.lead && places.length ? { lead: places } : {}), ...(a.hold ? { hold: true } : {}) }, figure: fig, gravity: ends.frame?.gravity, bound: ends.frame?.bound, ap: a.ap, ...(ends.frame?.probe ? { probe: ends.frame.probe, collide: ends.frame.collide } : {}) });
     entities.push({ ...e, ally: { name: a.name } });
   });

@@ -171,8 +171,8 @@ export async function exportBeatsHandler(input) {
   if (!ref || typeof ref !== 'string') {
     throw new Error('`ref` is required (string)');
   }
-  if (format !== 'wav' && format !== 'midi') {
-    throw new Error("`format` must be 'wav' (audio render) or 'midi' (the score, for DAWs/notation) if provided");
+  if (!['wav', 'midi', 'score'].includes(format)) {
+    throw new Error("`format` must be 'wav' (audio render), 'midi' (DAWs/notation), or 'score' (editable composition JSON) if provided");
   }
   if (typeof write !== 'boolean') {
     throw new Error('`write` must be a boolean if provided');
@@ -191,6 +191,26 @@ export async function exportBeatsHandler(input) {
         'Audio export covers beats artifacts only (manifest.kind beats-ambient | beats-composition | '
         + 'beats-pattern | beats-sfx, minted via create_beats). For 3D geometry use export_model.',
     };
+  }
+
+  if (format === 'score') {
+    const { renderPatternScore } = await import('@/lib/graph/beats/pattern-arranger.js');
+    let rendered;
+    try { rendered = renderPatternScore(sketch.manifest, { loops }); }
+    catch (err) { return { ok: false, eligible: false, ref, kind: sketch.manifest.kind, reason: err.message }; }
+    const result = {
+      ok: true, ref, kind: sketch.manifest.kind, format,
+      url: `/api/beats/${encodeURIComponent(ref)}.score.json?loops=${rendered.loops}`,
+      bytes: Buffer.byteLength(rendered.json), loops: rendered.loops, ...rendered.report,
+    };
+    if (write) {
+      const dir = exportsBaseDir();
+      await fs.mkdir(dir, { recursive: true });
+      const file = path.join(dir, `${ref}-${rendered.loops}.score.json`);
+      await fs.writeFile(file, rendered.json);
+      result.path = file;
+    }
+    return result;
   }
 
   // MIDI leg (the musician handoff): the score, deterministic, built on the
@@ -634,23 +654,13 @@ export function registerBeatsTools() {
   registerTool({
     name: 'export_beats',
     description:
-      'Render a stored beats artifact to a file — the audio sibling of export_model. Two formats, both '
-      + 'export-only and deterministic (the recipe stays the source of truth; same manifest + options → '
-      + "the same bytes): `format:'wav'` (default) re-synthesizes the AUDIO through the same kernel the "
-      + "player uses; `format:'midi'` writes the SCORE as a Standard MIDI File — the musician handoff, "
-      + 'openable in any DAW or notation tool (MuseScore renders it as sheet music). MIDI carries tempo, '
-      + 'every note with swing/feel/velocity baked in, track names, GM program guesses, and drum hits on '
-      + 'channel 10 — but not synthesis timbre (pair it with the .wav); beats-sfx is wav-only (foley '
-      + 'choreography, not a score). Duration per kind: composition = its own score length; ambient = '
-      + '`bars` (default one progression cycle); pattern = `loops` (default 2); sfx = one `cue` per call. '
-      + '`tail` seconds of ring-out append to wav (default 2). Returns url + bytes plus an on-disk `path` '
-      + 'when `write` (default true); the url regenerates per request. Reach for "export this beat", '
-      + '"give me the audio file", "export the MIDI / sheet music / bring it into my DAW".',
+      "Export stored Beats: wav (audio), midi (DAW/notation), or score (editable pattern transcription JSON). "
+      + "See get_beats_vocab({ id: 'beats-pattern' }) for scoring limits. Returns a URL and, by default, a local path.",
     inputSchema: {
       type: 'object',
       properties: {
         ref: { type: 'string', description: 'Existing beats sketch ref to render.' },
-        format: { type: 'string', enum: ['wav', 'midi'], default: 'wav', description: "'wav' = the audio render; 'midi' = the score (SMF) for DAWs / notation tools." },
+        format: { type: 'string', enum: ['wav', 'midi', 'score'], default: 'wav' },
         bars: { type: 'integer', minimum: 1, description: 'beats-ambient only: bars to render (default: one progression cycle).' },
         loops: { type: 'integer', minimum: 1, description: 'beats-pattern only: pattern repetitions (default 2).' },
         cue: { type: 'string', description: 'beats-sfx only: which cue to render (default: the only cue).' },
@@ -660,7 +670,7 @@ export function registerBeatsTools() {
           type: 'boolean',
           default: true,
           description:
-            'When true (default), write the .wav to disk (under control/data/exports, or $MOJULO_EXPORTS_DIR) '
+            'When true (default), write the file to disk (under control/data/exports, or $MOJULO_EXPORTS_DIR) '
             + 'and return its `path`. Set false to render metadata + the download URL without touching disk.',
         },
       },

@@ -41,6 +41,7 @@
  *
  * Pure.
  */
+import { BOSSES } from '../bosses.js';
 import { readGantry } from './gantries.js';
 import { STATIONS } from './encounters.js';
 import { TEACH } from '../course.js';
@@ -52,7 +53,7 @@ export const SIDE_MAP_KEYS = Object.freeze(['premise', 'fill', 'crates', 'boss',
 export const GROUNDS = Object.freeze(['layered']);
 export const BACKDROPS = Object.freeze(['skyline']);
 export const DECK_PROFILES = Object.freeze(['roof','relay','bridge','plant','market','tower','foundry','reactor']);
-export const ZONE_KEYS = Object.freeze(['run', 'screens', 'room', 'teach', 'beat', 'climb', 'rises', 'drop', 'place', 'fill', 'spawners', 'stations', 'deckProfile', 'panorama', 'gantry', 'pillars', 'ceiling', 'reveal', 'vista', 'open', 'mini']);
+export const ZONE_KEYS = Object.freeze(['run', 'screens', 'room', 'teach', 'beat', 'climb', 'rises', 'drop', 'place', 'fill', 'spawners', 'stations', 'deckProfile', 'panorama', 'gantry', 'pillars', 'ceiling', 'reveal', 'vista', 'open', 'mini', 'recovery']);
 export const RUN_AXES = Object.freeze(['across', 'up', 'down']);
 /** the beats that teach nothing new (a zone's `teach` is the first level's own words) */
 export const BEATS = Object.freeze({
@@ -149,6 +150,16 @@ function readZone(z, at) {
     if (out.teach === 'boss') throw new Error(`side map: ${at} teaches the boss (the last room's) or holds a mini boss (mini), not both`);
     out.mini = z.mini;
   }
+  if (z.recovery !== undefined) {
+    const r = z.recovery;
+    if (out.kind !== 'room' || !(out.mini || out.teach === 'boss')) throw new Error(`side map: ${at}.recovery needs a boss or mini-boss room`);
+    if (!isObj(r) || Object.keys(r).some(k => !['on', 'seconds', 'bonus'].includes(k)) ||
+        r.on !== 'missed-throw' || !Number.isFinite(r.seconds) || r.seconds < .75 || r.seconds > 5 ||
+        !Number.isInteger(r.bonus) || r.bonus < 1 || r.bonus > 100) {
+      throw new Error(`side map: ${at}.recovery is { on: 'missed-throw', seconds: 0.75..5, bonus: 1..100 whole damage }`);
+    }
+    out.recovery = { on: r.on, seconds: r.seconds, bonus: r.bonus };
+  }
   return out;
 }
 
@@ -172,5 +183,13 @@ export function readSideMap(v, at = 'sidemap') {
   if (v.start !== undefined) { if (!(typeof v.start === 'string' && v.start.trim())) throw new Error(`side map: ${at}.start is what the level says as it starts (a few words: 'Mission Start')`); out.start = v.start.trim(); }
   // (a mini boss's room has a way on past it: never the last zone)
   if (out.zones.at(-1).mini !== undefined) throw new Error(`side map: ${at}.zones' last is a mini boss's room, whose gate leads nowhere: a mini boss stands before the end`);
+  out.zones.forEach((z, i) => {
+    if (!z.recovery) return;
+    const id = z.mini ?? (i === out.zones.length - 1 ? out.boss : undefined);
+    const boss = id && Object.hasOwn(BOSSES, id) ? BOSSES[id] : null, throwRule = boss?.roll?.rock;
+    if (!boss?.workbot || !throwRule || throwRule.fire || throwRule.relay || (throwRule.count ?? 1) !== 1) {
+      throw new Error(`side map: ${at}.zones[${i}].recovery needs a roster workbot with a single rock throw (e.g. bulwark)`);
+    }
+  });
   return out;
 }

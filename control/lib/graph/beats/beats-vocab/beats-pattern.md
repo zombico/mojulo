@@ -153,7 +153,17 @@ mask. Existing patterns still play one sixteenth per hit.
 - In the player, hover a cell for its values. Amber identifies a lock and
   an underline identifies a held note.
 
-## Develop a grid
+## Export an editable score
+
+Call `export_beats({ ref, format:'score', loops:2 })` (CLI: `mojulo call export_beats --json …`).
+This writes a `.score.json` Beats composition for patch or kit patterns; pass
+`write:false` for the download URL without local output. Export accepts 1–8
+loops (default 2). Check `warnings` for live effects that need to be recreated;
+`gridQuarters` includes trailing rests even when the final MIDI-style note ends
+earlier. This is a transcription for editing, not a substitute for a WAV render.
+Use the JSON as a new composition, leaving the original pattern untouched.
+
+## Develop a grid (library)
 
 From control/lib/graph/beats/pattern-arranger.js, varyPattern(pattern, edits)
 returns a new pattern. For example, a fill can use

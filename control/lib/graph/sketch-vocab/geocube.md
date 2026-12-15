@@ -391,3 +391,17 @@ Read the cube's offer (the specimen lists its domains with their `reads`) and pi
 the task needs: a climb for a summit, a street for a town, a room for an interior. Compose one when none fits, from
 the cube's own ingredients. Need a land, a room or a landmark the cube lacks? Add it to the cube (a variant with
 `from`), then expand.
+
+## Close-up streets and shop interiors
+
+Use `create_sketch({ title, manifest: { kind: 'geocube', cube, seed, show, ... } })`.
+The typed keys below are part of the recipe, not options on the tool itself.
+Patch those same paths with `update_sketch`; export the edited ref with `export_model`.
+
+- `show: 'geocity'`: inside `geocity`, set `streetDetail: { at:[x,y], radius, limit?, polish:true }` for bevelled street hardware and existing storefront fascias; `streetSigns: { at:[x,y], radius, mode:'generated'|'numeric', limit? }` for eligible arterial crossings. In board metres, not the legacy fractal-city units. Use a detailed evocation (e.g. `evoke:'neighbourhood', at:'core', junctions:'road'`), not just a skyline.
+- `geocity.shopWalk: { path:[[x,y],...], radius?, limit?, destination?, families?, familySeed? }` selects the near window displays along a route. `families:true` gives eligible storefronts their own streetwall proportions; optional integer `familySeed` varies the finish without moving the leases, doors or walk. `destination:[x,y]` picks one threshold for local shadow and warm spill at dusk.
+- `show: 'geotown'`: set `geotown.architecture:true` or `{seed:8}` for real upper-window reveals and trim returns on exposed corners. This is off by default and does not move roofs, houses or doors.
+- On either show, use `shops` under the active settlement options for furnished walk-in slots. Known bookstore, diner and convenience-store cards get their own floor finish and baked light as part of the slot; there is no separate lighting switch.
+
+- `geocity.streetArt:true` adds the built-in wall-art mix where supported. For hand-placed boards, pasteups, graffiti or murals, use their own manifest batches and the street-art section of the Workbench solid card.
+- `show: 'sidemap'` uses `sidemap.zones`. An across zone can set `spawners:2, stations:['rush','swoop']`, `gantry:[{start:5,end:10,rise:1.96,fragile:true}]`, or (on an open horizontal run) `panorama:{theme:'relay'}` / `{theme:'sunrise'}`. A panorama can name a relative PNG, JPEG or WebP `image` shipped beside the level; the procedural sky works without it. Absent those fields, the stock route, encounter placement and sky remain.

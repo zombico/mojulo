@@ -602,7 +602,7 @@ export function frameFieldEnds(stage) {
   const C = readGeocube(stage.manifest.cube), airless = !!(C.light.heavens && C.light.heavens.void);
   const x = cx, y = r3(cy - half * 0.55), ex = cx, ey = r3(cy + half * 0.8);
   // (under a roof, a works' field: its ground looked for a step over a frame's feet, its works' solids stopping it)
-  const frame = { half, centre: [cx, cy], spawn: [x, y, g(x, y)], heading: Math.PI / 2, bound: [r3(cx - half), r3(cy - half), r3(cx + half), r3(cy + half)], gravity: stage.frame.gravity === undefined ? FRAME_WORLD.gravity : frameGravity(stage.frame.gravity), build: stage.frame.build ?? 'vanguard', palette: stage.frame.palette ?? 'federation',
+  const frame = { half, centre: [cx, cy], spawn: [x, y, g(x, y)], heading: Math.PI / 2, bound: [r3(cx - half), r3(cy - half), r3(cx + half), r3(cy + half)], gravity: stage.frame.gravity === undefined ? FRAME_WORLD.gravity : frameGravity(stage.frame.gravity), build: stage.frame.build ?? 'vanguard', palette: stage.frame.palette ?? 'federation', ...(stage.frame.profile ? { profile: stage.frame.profile } : {}),
     ...(F.indoor ? { indoor: true, probe: FRAME_INDOOR.probe, collide: FRAME_INDOOR.collide } : {}), ...(stage.frame.garage ? { garage: true } : {}), ...(stage.frame.shop ? { shop: stage.frame.shop.slice() } : {}), ...(stage.frame.flavor ? { flavor: stage.frame.flavor } : {}), ...(airless ? { airless: true, dust: parseInt((C.colour.sand ?? C.colour.floor).slice(1), 16) } : {}) };
   const out = { spawn: frame.spawn.slice(), heading: frame.heading, exit: [ex, ey, g(ex, ey)], exitFrom: 'the field\'s far side', planar: false, beats: [], hazards: [] };
   for (const [k, v] of Object.entries({ ground: g, rocks: null, frame, airLaws: [], colliders: F.colliders ?? [] })) Object.defineProperty(out, k, { value: v, enumerable: false });
@@ -1448,7 +1448,7 @@ function levelOrder(G, stage, { ref, heroRef, start = null, costar = null, heroG
     const opener = (G.scenes?.[stage.level] ?? []).find((sc) => sc.when?.start);
     if (F.garage) e0.rule.garage = { owned: garageOwned(F.build), ...(F.shop ? { shop: Object.fromEntries(F.shop.map((id) => [id, partPrice(id)])) } : {}), ...(opener ? { after: `scene-end:${opener.id}` } : {}) };
     pilotPart = {
-      figures: { [fig]: { assault: { build: F.build, palette: F.palette } } }, entities: [e0], ...(ends.colliders.length ? { colliders: ends.colliders } : {}),
+      figures: { [fig]: { assault: { build: F.build, palette: F.palette, ...(F.profile ? { profile: F.profile } : {}) } } }, entities: [e0], ...(ends.colliders.length ? { colliders: ends.colliders } : {}),
       camera: { rule: 'follow', target: 'player', ...FRAME_CAMERA },
       events: playerWorld({ heroRef: 'none', id: 'player', title: name, controls: `${OPERATION_LEGEND}${legend ? ` · ${legend}` : ''}` }).events || {},
       // (the page's smoke, world-scene.js `smoke`: billows down a bazooka's, a mortar's and a missile's trail, a rolling
@@ -2887,6 +2887,7 @@ export function gameStore(world, book) {
   // a sketched map whose scenario finds things picks them up into the bag (level/map-sketch.js scenario `find`)
   else if (G.ids.some((id) => (G.levels[id].glyphs?.sketch?.scenario?.beats ?? []).some((b) => b.item))) slices.push({ name: 'bag', kind: 'inventory' });
   if (pk.size) slices.push({ name: 'powers', kind: 'inventory' });
+  if (G.campaign?.worlds.some(w => w.ability)) slices.push({ name: 'campaign-rewards', kind: 'inventory' });
   // the world's scenes read and set flags: a story slice carries them from level to level
   // (and the party's flags the run lays when the book gives none, casting.js laidJoins: a member joining on its level
   // carries the story slice, so the store declares it)

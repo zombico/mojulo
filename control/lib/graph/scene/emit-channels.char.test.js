@@ -1,8 +1,12 @@
+// Re-pinned 2026-12-14 for frame wingmen. Only mission embeds the changed sceneThings radar filter.
+// The canvas chevron is emitted only for frame scenes. All other fixture pages match 1129-rc.
 // The carry panel now mixes the shared shade at 40% opacity. Re-pinned the six pages
 // embedding its stylesheet (brawl, briefing, holo, lesson, mission and seat-lobby).
 // Re-pinned 2026-12-13 against 1129-rc after #205. Shared controllable camera,
 // movement, contact and Mana UI sources changed these 23 embedded pages only.
 // action-hero, brawl, briefing, capture-controllable, cast-shadows, controllable, controllable-figure, controllable-hangar, controllable-lock, controllable-shadows, controllable-smoke, fx, holo, kitchen-sink, kitchen-sink-capture, lesson, live-shadows-actors, live-shadows-both, mission, seat-lobby, shoot-live, toon-ink-controllable, toon-ink-fx.
+// Re-pinned 2026-12-14 (a walker's feet land where the page has no world): action-hero alone, the one fixture that
+// embeds the material memory. Its contact reads `world?.rupa?.pools`. Checked: with material-memory.js as it was, every pin held.
 // Re-pinned action-hero for self-contained memory code and non-walkable surface marks.
 // Re-pinned 2026-12-12 after comparing the Mana UI merge with 1129-rc. The controllable fixtures
 // embed new combat and pilot logic. The Mana screens read live pads, water shares the refraction
