@@ -7,3 +7,5 @@ Pupil spacing now follows the head dimensions independently of eyelid width. The
 The skin normal map softens the inner fold relative to the fitted globe during baking. This adds no runtime shader or texture.
 
 The Law 90 skin bake adds seeded pigment and roughness variation on exposed facial skin. Fine variation fades on coarser texture pages. The L2 close-up normal map also carries stronger pore relief. Existing freckle and mark settings remain independent.
+
+The Law 90 realistic rig bends and turns through three neck spans below the independent head pivot. Two extra bones carry the middle and upper neck. The rear skin widens under the skull and shares a continuous blend across the attachment ring. A raw head-only lift leaves the neck joints stationary. Earlier versions retain their original skeletons.

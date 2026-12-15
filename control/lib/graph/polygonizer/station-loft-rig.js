@@ -45,6 +45,7 @@
  * contract scene-gltf's skinned writer already has.
  */
 import { followFrames, followSkin } from './hair-follow.js';
+import { cervicalWeights, placeCervical } from './cervical-chain.js';
 import { articulate, TWIST_REF_NODES, twistPairFor, SCAPULA_POINTS } from './figure-vajra.js';
 import { resolvePose, aimsHead } from './figure-posing.js';
 import { matToQuat, frameQuat, twistQuat, b64f32, b64u8 } from '../figures/rig-bake.js';
@@ -352,7 +353,7 @@ export function validateRig(rig) {
   // PLANTED: joints that ride nothing and stand where they rest in every pose (a coil on the ground). Absent ⇒ none
   const planted = rig.planted ?? [];
   if (!Array.isArray(planted) || planted.some((n) => !joints[n] || rides[n] || VAJRA_CORE.includes(n))) throw new Error('station-loft-rig: planted names joints that ride nothing and are not the core\'s');
-  return { joints, rides, bones, boneIndex, chains, legs, reach, hands, ...(Object.keys(folds).length ? { folds } : {}), ...(stance ? { stance } : {}), ...(rig.held?.length ? { held: [...rig.held] } : {}), ...(rig.cervical ? { cervical: true } : {}), ...(wave ? { wave } : {}), ...(planted.length ? { planted: [...planted] } : {}) };
+  return { joints, rides, bones, boneIndex, chains, legs, reach, hands, ...(Object.keys(folds).length ? { folds } : {}), ...(stance ? { stance } : {}), ...(rig.held?.length ? { held: [...rig.held] } : {}), ...(rig.cervical ? { cervical: true } : {}), ...(rig.segmentedNeck ? { segmentedNeck: true } : {}), ...(wave ? { wave } : {}), ...(planted.length ? { planted: [...planted] } : {}) };
 }
 
 /**
@@ -467,6 +468,11 @@ export function rigNodesAt(R, pose = {}) {
   // the core, and the head turn's twist pairs when the pose turns the neck or head (absent otherwise)
   const carried = [...coreKeys, ...TWIST_REF_NODES.filter((k) => posed[k])];
   for (const k of carried) nodes[k] = [posed[k].x, posed[k].y, posed[k].z];
+  if (R.segmentedNeck) {
+    const trunk = boneFrame(R.bones[R.boneIndex.torso], rest, nodes);
+    const neck = boneFrame({ head: 'neckHub', tail: 'headBase', twist: twistPairFor('neckHub', 'headBase') }, rest, nodes);
+    carried.push(...placeCervical(rest, nodes, trunk.q, neck.q, (q, v) => mv(quatToMat(q), v)));
+  }
   // crouch: the pelvis (and everything the core carries) drops toward planted toes; lift raises the root
   const support = pose.support ?? 'both'; const lift = Number.isFinite(pose.lift) ? pose.lift : 0; const crouch = Math.max(0, Math.min(1, pose.crouch || 0));
   const legKeys = Object.keys(R.legs); const hipZ = legKeys.length ? Math.min(...legKeys.map((S) => rest[R.legs[S].hip][2])) : 0; const toeZ = legKeys.length ? Math.min(...legKeys.map((S) => rest[R.legs[S].toeBase][2])) : 0;
@@ -651,6 +657,13 @@ export function bindLayered(mesh, recipe, R = validateRig(recipe.rig)) {
       const sum = e.reduce((t, [, w]) => t + w, 0);
       if (!e.length || e.length > 4 || !(sum > 0)) throw new Error(`station-loft-rig: ${name} point ${pid} weighs ${e.length} bones (1 to 4, a positive sum)`);
       per[i] = e.map(([b, w]) => [boneOf(b, `${name}.${pid}`), w / sum]);
+    }
+  }
+  if (R.segmentedNeck) {
+    for (let i = 0; i < n; i++) {
+      const part = mesh.provenance[i].part;
+      const mix = per[i] && cervicalWeights(mesh.vertices[i], per[i], R, part === 'neck' || part === 'headSkin');
+      if (mix) per[i] = topFour(mix);
     }
   }
   const joints = [], weights = [], dominant = [];

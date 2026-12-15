@@ -35,7 +35,8 @@
  * Manual: lib/graph/solid-vocab/layered.md. Reference recipe: docs/examples/dragon-layered; reference plan:
  * docs/examples/dragon-body/seed-recipe.mjs.
  */
-import { fitFacialPlanes, orbitalSpacing } from '@/lib/graph/polygonizer/facial-planes';
+import { cervicalRig } from '@/lib/graph/polygonizer/cervical-chain';
+import { fitFacialPlanes, fitNape, orbitalSpacing } from '@/lib/graph/polygonizer/facial-planes';
 import { SketchRepository } from '@/lib/db/repositories/sketches';
 import { validateHeroName, readHeroName, validateEmblem, heroFieldPaint } from '@/lib/graph/polygonizer/hero-emblem';
 import { validateHeroReference, heroReferenceRecord, heroReferenceReadout } from '@/lib/reference/hero-reference';
@@ -442,14 +443,15 @@ function relationalHeadWorn(S, hero, physique) {
   const mass = laws >= 88 ? Math.max(0, weight) : 0;
   const chest = laws >= 87 ? shapeChest(built, femaleOf(hero), definition, mass) : built;
   const joined = laws >= 85 && one ? fitNeckBase(chest, laws >= 86 ? definition : 0) : laws >= 34 && one ? { ...built, parts: { ...built.parts, torso: tuckCollar(built.parts.torso, laws >= 35) } } : built;
-  const weighted = carryWeight(joined, mass);
+  const massFit = carryWeight(joined, mass);
+  const weighted = laws >= 90 && one ? { ...massFit, rig: cervicalRig(massFit.rig) } : massFit;
   const skin = weighted.parts.headSkin;
-  const mesh = laws >= 90 && skin?.mesh ? fitFacialPlanes(skin.mesh, weighted.headFit, weighted.parts.globeL?.mesh) : null;
+  const mesh = laws >= 90 && skin?.mesh ? fitNape(fitFacialPlanes(skin.mesh, weighted.headFit, weighted.parts.globeL?.mesh), weighted.rig) : null;
   const fitted = mesh && mesh !== skin.mesh
     ? { ...weighted, parts: { ...weighted.parts, headSkin: { ...skin, mesh } } } : weighted;
   const H = laws >= 31 && built.headFit ? { ...fitted, headFit: { ...built.headFit, eyePaint: true } } : fitted;
   if (mass) HEAD_OF.set(H, JSON.stringify([wornHead(built), 'weight88', mass]));
-  if (fitted !== weighted) HEAD_OF.set(H, JSON.stringify([wornHead(H), 'facialPlanes90']));
+  if (fitted !== weighted) HEAD_OF.set(H, JSON.stringify([wornHead(H), 'nape90']));
   // THE FACE'S PIERCINGS on its head (hero-head-layers.js): the composed face's, pinned to the visage, their metals'
   // colours under the palette's own
   if (!face || !H.headFit) return H;

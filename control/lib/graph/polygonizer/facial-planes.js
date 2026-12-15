@@ -150,3 +150,23 @@ export function fitFacialPlanes(mesh,fit,globe) {
 // Keep the existing male pole's fifth as a reference independent of lid width.
 // The wider female lids use a head-height reference with partial width scaling.
 export const orbitalSpacing = sex => sex === 'female' ? { orbitalCenter: 0.1463 } : { orbitalFifths: 0.215 };
+
+// Continue the nape towards the occiput. A shallow waist under the upper
+// pad gives compression room. Fade out before the ears and the shared rim.
+export function fitNape(mesh, rig) {
+  if (!rig?.segmentedNeck || !mesh?.normals) return mesh;
+  const hub = rig.joints.neckHub.at, span = rig.joints.headBase.at[2] - hub[2];
+  const local = p => p.map((v, i) => (v - hub[i]) / span);
+  const edge = new Set(mesh.boundary?.flat());
+  const low = Math.max(0.58, ...[...edge].map(id => local(mesh.points[id])).filter(p => p[1] < -0.1).map(p => p[2]));
+  if (low >= 0.94) return mesh;
+  return deform(mesh, span / 1000, p => local(p).map(v => 1000 * v), (x,y,z) => {
+    if (y >= -35 || z <= low * 1000 || z >= 1470) return [0,0];
+    const a = Math.abs(x);
+    const mask = ease(low*1000, 940, z) * (1-ease(1190,1470,z)) * (1-ease(290,455,a))
+      * ease(35,225,-y) * (1-ease(445,610,-y));
+    const ridge = 91 * bell((z-1100)/245) - 19 * bell((z-900)/82);
+    const side = bell((a-249)/110) * bell((z-1030)/240);
+    return [Math.sign(x) * mask * 28 * side, -mask * (ridge + 18 * side)];
+  });
+}
