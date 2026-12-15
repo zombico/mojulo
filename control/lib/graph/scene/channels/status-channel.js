@@ -1,3 +1,7 @@
+import { taijiRate } from '../../effects/taiji-field.js';
+import { powerWakeSource } from '../../effects/power-wake.js';
+import { mountWake } from '../../rupa/wake.js';
+import { mountStatusWake } from './status-wake.js';
 import { wardHeight } from './ward-fit.js';
 import { sceneCaptureScript } from './aqua-glsl.js';
 import { mountLens } from './status-optics.js';
@@ -442,6 +446,8 @@ export function transitKinds(events) {
 
 export function statusScript(looks, transits = [], { wreck = false, layer0 = false, flow = null } = {}) {
   const L = looks || {}, all = Object.values(L);
+  const wake=all.some(x=>x.wake);
+  const field=all.some(x=>x.wake?.shear!==undefined);
   const chips=all.some(x=>x.debris),lens=all.some(x=>x.refraction);
   const filaments=all.some(x=>x.filaments);
   const blackFlash=all.some(x=>x.bolts?.flash&&!x.bolts.bright);
@@ -463,7 +469,7 @@ const __spray = ${sprayPoints.toString()};
 ${SPRAY_SRC}` : ''}${flown||chips ? `
 // rupa-vayo (rupa/vayo.js): a power-up's flames, motes, pebbles and gust along the air round its body (its floor, the wind)
 const __elVayoEnv = ${vayoEnvelope.toString()};
-const __elVayo = ${vayoPoints.toString()};
+const __elVayo = ${vayoPoints.toString()};${field?'\nconst __fieldRate = '+taijiRate.toString()+';':''}
 const __elWind = ${safeJson((flow && flow.wind) || [0, 0])};
 ${flown?FLOW_GLYPHS_SRC:''};` : ''}${bolts ? `
 ${blackFlash?'const __mountBlackFlash = '+mountBlackFlash.toString()+';':''}
@@ -472,7 +478,8 @@ const kokusenBolts = (() => { const TAU = 6.283185307179586, frac = (x) => x - M
 const __elTex = (() => { const cv = document.createElement('canvas'); cv.width = cv.height = 128; const x = cv.getContext('2d'); const g = x.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.25, 'rgba(255,255,255,0.5)'); g.addColorStop(0.6, 'rgba(255,255,255,0.13)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.beginPath(); x.arc(64, 64, 64, 0, 7); x.fill(); return new THREE.CanvasTexture(cv); })();
 ${transits.length ? `${transitSrc(transits)}
 ` : ''}${wreck ? `${wreckScript()}
-` : ''}const __elLive = {}, __elDying = {};   // '<who>|<is>' → what draws it; and what is fading out
+` : ''}${wake?`const __statusWake=(${mountStatusWake.toString()})(THREE,scene,window,__elTex,${mountWake.toString()},${flown||chips?'__elVayoEnv':vayoEnvelope.toString()},${powerWakeSource()});
+`:''}const __elLive = {}, __elDying = {};   // '<who>|<is>' → what draws it; and what is fading out
 ${surf || encase ? `${SURF}` : ''}${encase ? `
 ${ENCASE}` : ''}
 ${shield ? `// a SHIELD: a half-sphere of hex cells (top-down on its cap, round its wall below), a fresnel rim, the shader noise
@@ -626,7 +633,9 @@ function __elStroke(mesh, bolts, width) {
 function __elFoot(e) { const p = e.transform.pos, r = e.rule || {}, b = e.body || {}; return [p[0], p[1], p[2] - (Number.isFinite(r.eye) ? r.eye : Array.isArray(b.size) ? b.size[2] / 2 : Number.isFinite(b.radius) ? b.radius : 0)]; }
 function __stepStatus() {
   const W = window.__mojCtrl && window.__mojCtrl.world; if (!W) return;
-  const now = W.time || 0, seen = {};
+  const now = W.time || 0, seen = {};${wake?`
+  if(now < __statusWake.time){__statusWake.advance(now);for(const D of Object.values(__elLive))delete D.wakeAt;}
+  __statusWake.time=now;`:''}
   for (const e of W.entities) {
     if (!e.statuses) continue;
     for (const is in e.statuses) {
@@ -635,12 +644,16 @@ function __stepStatus() {
       ${layer0 ? 'let' : 'const'} D = __elLive[key] || (__elLive[key] = __elMake(e, is, st));${layer0 ? `
       // (the body it is drawn as changed, a mode swapped in: the look moves onto it)
       if (D.body !== (window.__mojCtrl.bodies && window.__mojCtrl.bodies[e.id])) { __elDrop(D); D = __elLive[key] = __elMake(e, is, st); }` : ''}
-      const age = now - st.t0, show = !e.gone;
+      const age = now - st.t0, show = !e.gone;${wake?`
+      if(K.wake && show && age>=0 && D.wakeAt!==st.t0){
+        D.wakeAt=st.t0;
+        __statusWake.start(key,K.wake,__elFoot(e),st.t0,W);
+      }`:''}
       const fade = Math.min(1, age / 0.15) * (st.until != null ? Math.min(1, Math.max(0, (st.until - now) / 0.25)) : 1);
       __elDraw(D, e, K, age, fade, show, 0);
     }
   }
-  // a look that comes off fades out over 1.2 s: its layers dim, ice thaws into the ground, water boils off as steam
+${wake?'  __statusWake.advance(now);\n':''}  // a look that comes off fades out over 1.2 s: its layers dim, ice thaws into the ground, water boils off as steam
   for (const key in __elLive) if (!seen[key]) { const D = __elLive[key]; delete __elLive[key]; if(__elDying[key])__elDrop(__elDying[key].D); __elDying[key] = { D, t: now }; }
   for (const key in __elDying) {
     const X = __elDying[key], D = X.D, u = (now - X.t) / 1.2, e = W.byId[D.who];
@@ -684,7 +697,7 @@ function __elDraw(D, e, K, age, fade, show, melt) {
       s.scale.set(sz, sz, 1); s.material.opacity = Math.min(1, 0.3 + 0.7 * b.w) * fade;
     }
   }${drift ? `
-  ${flown ? 'const E = D.drifts.some((P) => P.S.flow) ? __elVayoEnv(cc, { floor: cc[2], wind: __elWind, n: 12, size: 0.5 }) : null;\n  D.drifts.forEach((P) => __sprStep(P, P.S.flow && E ? __elVayo(P.S, E, age, true) : __spray(P.S, cc, age, true), fade, show));' : 'D.drifts.forEach((P) => __sprStep(P, __spray(P.S, cc, age, true), fade, show));'}
+  ${flown ? 'const E = D.drifts.some((P) => P.S.flow) ? __elVayoEnv(cc, { floor: cc[2], wind: __elWind, n: 12, size: 0.5 }) : null;'+(field?'\n  if(E && K.wake?.shear!==undefined && (K.wake.mode==="spiral" || K.wake.mode==="twin")) E.turnRate=(base,r,core)=>__fieldRate(base*K.wake.spin,r,K.wake.shear,core,core*.5);':'')+'\n  D.drifts.forEach((P) => __sprStep(P, P.S.flow && E ? __elVayo(P.S, E, age, true) : __spray(P.S, cc, age, true), fade, show));' : 'D.drifts.forEach((P) => __sprStep(P, __spray(P.S, cc, age, true), fade, show));'}
   for (const q of D.cloud) {
     // the cloud drifts a little about its place, its puffs breathing
     const a = q.i * 2.4, r = q.S.r * (0.25 + 0.6 * ((q.i * 0.37) % 1)), b = Math.sin(age * 0.8 + q.i);

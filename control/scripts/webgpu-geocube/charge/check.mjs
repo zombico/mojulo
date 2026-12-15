@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import {runInNewContext} from 'node:vm';
 import {kernel} from './wake.mjs';
-const {mountWake,vayoEnvelope}=runInNewContext(kernel+'\n;({mountWake,vayoEnvelope})');
+const {mountWake,vayoEnvelope,powerWake}=runInNewContext(kernel+'\n;({mountWake,vayoEnvelope,powerWake})');
 const item={kind:'dust',pos:[2,0,.1],mass:1,phase:1,k:.5};
 function at(t,mode,spin=1,pair=false,blocked=false){
  const f=mountWake(vayoEnvelope,[item],{colliders:blocked?[{min:[1,-1,0],max:[1.2,1,2]}]:[]});
- f.emit([0,0,.1],1,0,mode?{mode,spin,pair}:null);
+ f.emit([0,0,.1],1,0,mode?powerWake({mode:pair?'twin':mode,spin,hold:2.2,leaves:0}):null);
  return f.sample(item,t);
 }
 assert(at(.46).x>0);

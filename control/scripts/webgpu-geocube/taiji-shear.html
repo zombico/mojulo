@@ -31,7 +31,26 @@ label{display:flex;gap:1cqw;align-items:center}input{accent-color:#7ae4df;width:
 // v(p) = Y*L/T + (2*pi*twist/T) * cross(Y, p).
 // Its exact flow map avoids Euler drift and makes playback seekable.
 let slice=false;
+// BEGIN CPU KERNEL
+function taijiRate(rate, r, shear, band, width) {
+  if (!shear) return rate;
+  const u = Math.max(0, Math.min(1, .5 + (r - band) / (2 * width)));
+  return rate * (1 + shear * (1 - 2 * u * u * (3 - 2 * u)));
+}
+function taijiOrbit(x, y, angle, scale = 1) {
+  const c = Math.cos(angle), s = Math.sin(angle);
+  return [(x*c-y*s)*scale, (x*s+y*c)*scale];
+}
+// END CPU KERNEL
 const code = `
+// BEGIN GPU KERNEL
+fn taijiRate(rate:f32, r:f32, shear:f32, band:f32, width:f32)->f32 {
+  return rate*(1.-shear*(2.*smoothstep(band-width,band+width,r)-1.));
+}
+fn taijiOrbit(p:vec2f, angle:f32, scale:f32)->vec2f {
+  return (p*cos(angle)+vec2f(-p.y,p.x)*sin(angle))*scale;
+}
+// END GPU KERNEL
 struct Grain { pos: vec4f, colour: vec4f }
 @group(0) @binding(0) var<uniform> settings: vec4f;
 @group(0) @binding(1) var<storage,read_write> grains: array<Grain>;
@@ -49,8 +68,8 @@ fn velocity(field:Taiji, offset:vec3f)->vec3f {
 fn flow(field:Taiji,p:vec3f,age:f32)->vec3f {
   let turns=field.turns;
   let a = 6.2831853*turns*age;
-  let axis = field.axis;
-  return p*cos(a)+cross(axis,p)*sin(a)+axis*(age-.5)*field.span;
+  let q = taijiOrbit(vec2f(p.x,-p.z),a,1.);
+  return vec3f(q.x,(age-.5)*field.span,-q.y);
 }
 @compute @workgroup_size(64)
 fn advect(@builtin(global_invocation_id) id:vec3u) {
@@ -68,8 +87,7 @@ fn advect(@builtin(global_invocation_id) id:vec3u) {
   // Both sheared flows have the same inner and outer limits.
   // Concentrating the change around the inlet centre steepens dOmega/dr.
   let width=select(.18,.036,side>0.);
-  let profile=1.-2.*smoothstep(.285-width,.285+width,length(seed));
-  let turns=settings.y*select(1.,1.+shear*profile,side>=0.);
+  let turns=taijiRate(settings.y,length(seed),select(0.,shear,side>=0.),.285,width);
   let field=Taiji(vec3f(0,1,0),2.,turns);
   let p=flow(field,seed,age);
   let v=velocity(field,p);
@@ -184,8 +202,7 @@ async function start(params){
 function rate(turns,shear,side,r){
   if(side<0)return turns;
   const width=side===0 ? .18:.036;
-  const u=Math.max(0,Math.min(1,.5+(r-.285)/(2*width)));
-  return turns*(1+shear*(1-2*u*u*(3-2*u)));
+  return taijiRate(turns,r,shear,.285,width);
 }
 function canvasPlayer(surface){
   const ctx=surface.getContext('2d',{willReadFrequently:true});
@@ -218,9 +235,7 @@ function canvasPlayer(surface){
       const radius=Math.hypot(seed.x,seed.z);
       for(let side=-1;side<=1;side++){
         const omega=tau*rate(turns,shear,side,radius);
-        const a=omega*age,ca=Math.cos(a),sa=Math.sin(a);
-        const x=seed.x*ca+seed.z*sa;
-        const z=seed.z*ca-seed.x*sa;
+        const [x,negZ]=taijiOrbit(seed.x,-seed.z,omega*age), z=-negZ;
         const brightness=fade*seed.light*(slice?1:Math.max(.09,.72+.84*(y*s+z*c)))*(1+2*pulse);
         const bin=Math.min(7,Math.round(brightness*8));
         if(!bin)continue;

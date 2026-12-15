@@ -1,15 +1,18 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Power &amp; Presence · Mojulo</title>
 <style>
-*{box-sizing:border-box}body{margin:0;min-height:100dvh;background:#050b14;color:#fdf1de;display:grid;place-items:center;font-family:Arial,sans-serif}main{width:min(100vw,169vh);container-type:inline-size;background:#0c1722}header,footer,nav,section{display:flex;align-items:center}header{padding:1.26cqw 2.3cqw;gap:1.6cqw}b,small,output{font:1cqw monospace;letter-spacing:.08em;color:#f2ce89}b{font:bold 1.1cqw Arial;letter-spacing:.26em;color:#f9dfaf}h1{font:2.15cqw Georgia;margin:0 auto 0 0;letter-spacing:-.03em}section{background:#5e6e78;gap:1px}article{flex:1;min-width:0;position:relative}canvas{width:100%;display:block}aside{position:absolute;top:5%;left:6%;pointer-events:none}h2{font:2.06cqw Georgia;margin:.4cqw 0 .36cqw}p{color:#d6dfeb;margin:0;font:1.02cqw Arial}nav,footer{gap:.8cqw;padding:1.05cqw 2.25cqw}footer{border-top:1px solid #273846}button{font:1.05cqw Arial;color:#dfebef;background:#112031;border:1px solid #435767;border-radius:2cqw;padding:.6cqw 1.14cqw;cursor:pointer}button:hover{background:#253b53}button[aria-pressed=true],#play{background:#f7d49a;color:#0b1520;border-color:#f7d49a}#play{width:7cqw}input{margin:0;accent-color:#f6c885;cursor:pointer;height:1.35cqw}#time{flex:1}#power{width:14cqw}label{margin-left:auto;font-size:1.05cqw}output{letter-spacing:0;width:4cqw}#clock{width:8.6cqw;text-align:center}#phase{color:#afdeea;min-width:12cqw;text-align:right}
+*{box-sizing:border-box}body{margin:0;min-height:100dvh;background:#050b14;color:#fdf1de;display:grid;place-items:center;font-family:Arial,sans-serif}main{width:min(100vw,157vh);container-type:inline-size;background:#0c1722}header,footer,nav,section{display:flex;align-items:center}header{padding:1.26cqw 2.3cqw;gap:1.6cqw}b,small,output{font:1cqw monospace;letter-spacing:.08em;color:#f2ce89}b{font:bold 1.1cqw Arial;letter-spacing:.26em;color:#f9dfaf}h1{font:2.15cqw Georgia;margin:0 auto 0 0;letter-spacing:-.03em}section{background:#5e6e78;gap:1px}article{flex:1;min-width:0;position:relative}canvas{width:100%;display:block}aside{position:absolute;top:5%;left:6%;pointer-events:none}h2{font:2.06cqw Georgia;margin:.4cqw 0 .36cqw}p{color:#d6dfeb;margin:0;font:1.02cqw Arial}nav,footer{gap:.8cqw;padding:1.05cqw 2.25cqw}footer{border-top:1px solid #273846}button{font:1.05cqw Arial;color:#dfebef;background:#112031;border:1px solid #435767;border-radius:2cqw;padding:.6cqw 1.14cqw;cursor:pointer}button:hover{background:#253b53}button[aria-pressed=true],#play{background:#f7d49a;color:#0b1520;border-color:#f7d49a}#play{width:7cqw}input{margin:0;accent-color:#f6c885;cursor:pointer;height:1.35cqw}#time{flex:1}#power{width:14cqw}label{margin-left:auto;font-size:1.05cqw}output{letter-spacing:0;width:4cqw}#clock{width:8.6cqw;text-align:center}#phase{color:#afdeea;min-width:12cqw;text-align:right}
 </style>
-<main><header><b>MOJULO</b><h1>Power &amp; Presence</h1><small>VĀYO &nbsp; / &nbsp; WAKE LAB</small><small id="phase"></small></header>
+<main><header><b>MOJULO</b><h1>Power &amp; Presence</h1><small>VĀYO &nbsp; / &nbsp; TAIJI FIELD</small><small id="phase"></small></header>
 <section>
 <article><canvas width="520" height="624"></canvas><aside><small>01 &nbsp; / &nbsp; IMPULSE</small><h2>Burst</h2><p>Still, then a single outward push.</p></aside></article>
-<article><canvas width="520" height="624"></canvas><aside><small style="color:#7fe6e3">02 &nbsp; / &nbsp; ROTATION</small><h2>Spiral</h2><p>Leaves lift and circle the body.</p></aside></article>
-<article><canvas width="520" height="624"></canvas><aside><small style="color:#d2adff">03 &nbsp; / &nbsp; INWARD PULL</small><h2>Gather &amp; release</h2><p>Draw the field in, then let it fly.</p></aside></article>
+<article><canvas width="520" height="624"></canvas><aside><small style="color:#7fe6e3">02 &nbsp; / &nbsp; ROTATION</small><h2>Spiral</h2><p>Dust lifts and circle the body.</p></aside></article>
+<article><canvas width="520" height="624"></canvas><aside><small style="color:#d2adff">03 &nbsp; / &nbsp; INWARD PULL</small><h2>Gather &amp; release</h2><p>Fine dust draws in, then flies outward.</p></aside></article>
 </section>
 <nav><button id="play">Pause</button><button id="again">Replay</button><input id="time" type="range" min="0" max="5.2" step=".01" value="0" aria-label="Time"><output id="clock"></output><button id="freeze">Peak charge</button><button id="hit">After release</button></nav>
-<footer><button id="hide">Hide aura</button><button id="barrier">Barrier</button><button id="pair">Twin vortices</button><button id="reverse">Reverse spiral</button><button id="slow">Slow motion</button><label for="power">Power</label><input id="power" type="range" min="0" max="150" step="5" value="110"><output id="amount"></output></footer></main>
+<footer><button id="hide">Hide aura</button><button id="barrier">Barrier</button><button id="pair">Twin vortices</button><button id="reverse">Reverse spiral</button><button id="leaves">Add leaves</button><button id="slow">Slow motion</button><label for="power">Power</label><input id="power" type="range" min="0" max="150" step="5" value="110"><output id="amount"></output></footer>
+<footer><small>FIELD</small><label for="shear">Spiral shear</label><input id="shear" type="range" min="0" max="100" value="32"><output id="gradient">32%</output>
+<label for="radius">Radius</label><input id="radius" type="range" min="1" max="8" step=".25" value="6"><output id="range">6.0</output>
+<button id="plant">Grass</button><button id="cloth">Cloth</button><button id="water">Water</button><button id="dust">Dust</button></footer></main>
 <script>
 /*kernel*/
 (()=>{
@@ -21,7 +24,7 @@ const point=(x,y,z)=>[center+x*S,G-y*32-z*S];
 const contexts=[...document.querySelectorAll('canvas')].map(c=>c.getContext('2d'));
 const colors=['#ffb53d','#40ffe2','#bf85ff'],modes=['burst','spiral','gather'];
 const ground=document.createElement('canvas');ground.width=W;ground.height=H;
-let c=ground.getContext('2d'),time=0,play=!location.search.includes('still'),slow=false,hide=false,barrier=false,pair=false,spin=1,power=1.1;
+let c=ground.getContext('2d'),time=0,play=!location.search.includes('still'),slow=false,hide=false,barrier=false,leaves=false,pair=false,spin=1,power=1.1;
 function poly(col,...pts){c.fillStyle=col;c.beginPath();for(let j=0;j<pts.length;j+=2)c.lineTo(pts[j],pts[j+1]);c.closePath();c.fill()}
 function line(col,w,...pts){c.strokeStyle=col;c.lineWidth=w;c.beginPath();for(let j=0;j<pts.length;j+=2)c.lineTo(pts[j],pts[j+1]);c.stroke()}
 function oval(col,x,y,w,h,angle=0){c.fillStyle=col;c.beginPath();c.ellipse(x,y,w,h,angle,0,T);c.fill()}
@@ -89,6 +92,9 @@ for(let i=0;i<540;i++){
  add('plant',x,y,.19+.65*rnd(),.52+.24*rnd())
 }
 for(let j=0;j<4;j++)add('cloth',[-2.46,2.46,-1.5,1.5][j],[.28,.28,2.23,2.23][j],j<2?1.98:1.6,.58);
+for(let i=0;i<54;i++){
+ const a=rnd()*T,r=.78+rnd()*1.8;add('leaf',r*cos(a),r*sin(a),.04,.87)
+}
 for(let i=0;i<276;i++){
  let a=rnd()*T,r=.73+rnd()*2.25;
  add(i%5?'dust':'loose',r*cos(a),r*sin(a),.035,i%5?.55+.22*rnd():.95+.55*rnd())
@@ -97,15 +103,35 @@ for(let i=0;i<4;i++)for(let j=0;j<112;j++){let a=T*j/112,r=3.65+i*.38;add('water
 receivers.sort((a,b)=>b.pos[1]-a.pos[1]);
 const hold=2.2,delay=.32;
 let fields;
+const gains={grass:1,cloth:1,water:1,dust:1};
+for(const id of ['plant','cloth','water','dust']){
+ const key=id==='plant'?'grass':id;
+ $(id).setAttribute('aria-pressed',true);
+ $(id).onclick=()=>{gains[key]=1-gains[key];$(id).setAttribute('aria-pressed',!!gains[key]);build();draw()};
+}
+for(const id of ['radius','shear'])$(id).oninput=()=>{build();draw()};
 function build(){
+ $('gradient').textContent=$('shear').value+'%';
+ $('range').textContent=Number($('radius').value).toFixed(2);
  fields=modes.map(mode=>{
  const f=mountWake(vayoEnvelope,receivers,{floor:0,colliders:barrier?[{min:[1.16,-1.88,0],max:[1.29,1.88,2.3]}]:[]});
- f.emit([0,0,.1],power,0,{mode,spin,hold,pair});return f
+ const {spec,...tuning}=readTaijiField({type:'taiji',pattern:mode==='spiral'&&pair?'twin':mode,
+   shear:+$('shear').value/100,radius:+$('radius').value,chirality:spin===1?'right':'left',hold,leaves:leaves?54:0},gains,'preview');
+ f.emit([0,0,.1],power,0,powerWake({...spec,...tuning}));return f
  })
 }
 function scenery(r,p,t){
  const [x,y,z]=r.pos,[X,Y]=point(x,y,0),[u,v]=point(x+p.x,y+p.y,z+p.z);
  const a=r.phase,k=r.k;
+ if(r.kind==='leaf'&&!leaves)return;
+ if(r.kind==='dust'){
+  if(p.z<=.002)return;
+  c.save();c.globalAlpha=cl(p.z*7);
+  const w=.5+k*1.5;
+  glow(u,v,7+11*k,'#f4cca0',.16);
+  oval('#ffe9ba',u,v,w,w*.85);
+  c.restore();return
+ }
  if(r.kind==='water'){
   const strength=cl(abs(p.z)*21)*(.25+.65*k);
   if(strength<.018)return;
@@ -253,13 +279,14 @@ function draw(){
  }
  }
  $('time').value=time;$('clock').textContent=time.toFixed(2)+' / 5.2 s';$('play').textContent=play?'Pause':'Play';$('amount').textContent=Math.round(power*100)+'%';
- for(const [id,value] of Object.entries({pair,reverse:spin<0,slow,barrier,hide}))$(id).setAttribute('aria-pressed',value)
+ for(const [id,value] of Object.entries({leaves,pair,reverse:spin<0,slow,barrier,hide}))$(id).setAttribute('aria-pressed',value)
 }
 function seek(v,p=false){time=v;play=p;build();draw()}
 $('time').oninput=e=>seek(+e.target.value);
 $('power').oninput=e=>{power=+e.target.value/100;build();draw()};
 $('play').onclick=()=>{play=!play;draw()};
 $('again').onclick=()=>seek(0,true);
+$('leaves').onclick=()=>{leaves=!leaves;build();draw()};
 $('pair').onclick=()=>{pair=!pair;build();draw()};
 $('reverse').onclick=()=>{spin=-spin;build();draw()};
 $('slow').onclick=()=>{slow=!slow;draw()};

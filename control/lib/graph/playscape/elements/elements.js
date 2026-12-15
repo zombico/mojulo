@@ -57,6 +57,8 @@
  * its lights move. Colour comes last.
  */
 import { FIRE_COLORANTS } from '../../fire/fire.js';
+import { readTaijiField } from '../../effects/taiji-field.js';
+import { readPowerWake } from '../../effects/power-wake.js';
 import { readAura, auraSignature } from './aura.js';
 
 const TAU = Math.PI * 2;
@@ -165,7 +167,7 @@ const COAT_SHAPES = ['breathe', 'grow', 'flash', 'flicker', 'hold'];
 const ENVS = ['steady', 'ends', 'in', 'out'];
 const ICE_MODES = ['encase', 'spikes'];
 export const FILAMENTS = Object.freeze(['ssj-aura','charge','accumulate','hit','shock','ward','heal','drain','enchant','sparkle']);
-export const LOOK_LAYERS = Object.freeze(['color', 'coat', 'motes', 'drift', 'bolts', 'fire', 'ice', 'water', 'steam', 'shield', 'aura', 'filaments', 'refraction', 'debris']);
+export const LOOK_LAYERS = Object.freeze(['color', 'coat', 'motes', 'drift', 'bolts', 'fire', 'ice', 'water', 'steam', 'shield', 'aura', 'filaments', 'refraction', 'debris', 'wake', 'field', 'influence']);
 export const GLYPHS = Object.freeze(['dot', 'soft', 'streak', 'drop', 'flake', 'leaf', 'spark', 'chip']);
 const SPRAY_FROM = ['point', 'ground', 'shell', 'cloud'];
 const HEX = /^#[0-9a-f]{6}$/i;
@@ -272,6 +274,12 @@ export function readLook(v, where, looks = null) {
     if (!num(v.refraction)||v.refraction<0||v.refraction>2) throw new Error(where+'.refraction must be 0 to 2');
     if (v.refraction>0) out.refraction=v.refraction;
   }
+  if (v.wake !== undefined && v.wake !== false) out.wake = readPowerWake(v.wake, where+'.wake');
+  if (v.field !== undefined) {
+    if (out.wake) throw new Error(where+' chooses either field or wake');
+    const {spec,...field} = readTaijiField(v.field,v.influence,where);
+    out.wake = {...readPowerWake(spec,where+'.field'),...field};
+  } else if (v.influence !== undefined) throw new Error(where+'.influence needs a field');
   if (v.debris !== undefined) {
     if (!['lift','burst'].includes(v.debris)) throw new Error(where+'.debris must be lift or burst');
     out.debris=v.debris;
@@ -387,5 +395,5 @@ const band = (x, cuts) => cuts.findIndex((c) => x <= c);
 export function valueSignature(L) {
   const c = L.coat;
   return [c && c.dark ? 'dark' : L.bolts && !L.bolts.bright ? 'dark' : 'light', c ? c.shape : 'none', c ? band(c.k, [0.4, 0.7, 2]) : -1, c ? band(c.hz, [0, 0.5, 1, 99]) : -1,
-    L.motes.map(waveSig).join(' + ') || 'still', (L.drift || []).map(spraySig).join(' + '), L.bolts ? (L.bolts.bright ? 'bright bolts' : 'bolts') : '', L.fire ? `fire ${L.fire.size > 2.5 ? 'big' : 'small'}` : '', L.ice ? `ice ${L.ice.mode}` : '', L.water ? 'water' : '', L.steam ? 'steam' : '', ...(L.aura ? [`aura ${auraSignature(L.aura)}`] : [])].join(' | ');
+    L.motes.map(waveSig).join(' + ') || 'still', (L.drift || []).map(spraySig).join(' + '), L.bolts ? (L.bolts.bright ? 'bright bolts' : 'bolts') : '', L.fire ? `fire ${L.fire.size > 2.5 ? 'big' : 'small'}` : '', L.ice ? `ice ${L.ice.mode}` : '', L.water ? 'water' : '', L.steam ? 'steam' : '', ...(L.wake ? ['wake '+L.wake.mode+' '+L.wake.spin] : []), ...(L.aura ? [`aura ${auraSignature(L.aura)}`] : [])].join(' | ');
 }
