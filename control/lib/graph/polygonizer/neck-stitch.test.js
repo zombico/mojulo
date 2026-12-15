@@ -2,7 +2,7 @@ import { it, expect } from 'vitest';
 import { compileLayered } from './station-loft.js';
 import { bindLayered } from './station-loft-rig.js';
 import { ringSlots } from './body-relational-resample.js';
-import { fitNeckBase } from './neck-stitch.js';
+import { anchorCrew, fitNeckBase } from './neck-stitch.js';
 
 function tube(bone, count, heights, x) {
   const slots = ringSlots(count);
@@ -59,4 +59,31 @@ it('uses every head boundary vertex and leaves the standalone neck capped', () =
   const standalone = compileLayered({ parts: { neck: fitted.parts.neck, torso } });
   expect(standalone.faces.flat()).toContain(standalone.pointIds.indexOf('neck/tip'));
   expect(mesh.faces.flat()).not.toContain(mesh.pointIds.indexOf('neck/tip'));
+});
+
+it('anchors both knit edges to the chest and their own shoulder only on the segmented rig', () => {
+  const rig = { segmentedNeck: true, joints: { girdleR: { at: [.16,0,1] } },
+    bones: ['torso','clavicleR','clavicleL'].map(id => ({ id })) };
+  const piece = neck => ({
+    ...tube('neck', 8, [1.3,1.31], 0), garment: true,
+    bind: { bone: 'torso', blend: { st0: { neck, torso: 1-neck }, tip: { neck: 1 } } },
+  });
+  const parts = { top_body: piece(.4), topRib_neck: piece(1), outerCollar_neck: piece(1) };
+  const anchored = anchorCrew(parts, rig);
+  const b = anchored.topRib_neck.bind.blend;
+  expect(b['st0.front']).toEqual({ torso: 1 });
+  expect(b.tip).toEqual({ torso: 1 });
+  for (const [i, side] of [[2,'R'], [6,'L']]) {
+    const key = 'st0.' + parts.top_body.slots[i];
+    const w = b[key];
+    expect(w['clavicle'+side]).toBeGreaterThan(0);
+    expect(w['clavicle'+side]+w.torso).toBeCloseTo(1,10);
+    expect(w.neck).toBeUndefined();
+    expect(anchored.top_body.bind.blend[key].torso).toBeCloseTo(w.torso,10);
+  }
+  expect(anchored.outerCollar_neck).toBe(parts.outerCollar_neck);
+  expect(parts.topRib_neck.bind.blend.tip.neck).toBe(1);
+  expect(anchorCrew(parts, { ...rig, segmentedNeck:false })).toBe(parts);
+  const high = { top_body: parts.top_body, topCollar_neck: piece(1) };
+  expect(anchorCrew(high, rig)).toBe(high);
 });

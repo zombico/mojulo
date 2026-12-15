@@ -109,7 +109,7 @@ import { cervicalNeck, roundOut, maleHips, withHipSpan, throatLine, flatBelly, f
 import { envelopeParts } from '@/lib/graph/polygonizer/body-relational-envelope';
 import { bodyPartMap } from '@/lib/graph/polygonizer/body-relational-map';
 import { tuckCollar } from '@/lib/graph/polygonizer/body-relational-field';
-import { fitNeckBase } from '@/lib/graph/polygonizer/neck-stitch.js';
+import { fitNeckBase, anchorCrew } from '@/lib/graph/polygonizer/neck-stitch.js';
 import { shapeChest, carryWeight } from '@/lib/graph/polygonizer/upper-body.js';
 import { fitWaist } from '@/lib/graph/polygonizer/waist-stitch.js';
 import { fieldGarment, FIELD_GARMENTS } from '@/lib/graph/polygonizer/body-relational-garment';
@@ -767,6 +767,7 @@ function realisticExpand(plan, hero) {
     // (under realistic laws 8 the kit HUGS: a belt one mass fitted to what is worn at its height, body-relational-kit.js)
     const laws = (hero.physique && typeof hero.physique === 'object' ? hero.physique.laws : undefined) ?? 1;
     wear = wearPieces(S, RS, B, bodyPartMap(S, RS, B), plan.garments || [], plan.adorn || [], Array.isArray(plan.paint) ? plan.paint : [], plan.tailoring && { ...plan.tailoring, over: femaleOf(hero) ? 'left' : 'right' }, { hug: laws >= 8 });
+    wear.parts = anchorCrew(wear.parts, S.rig);
     // what the expander placed on a worn piece (a row of buttons, an embroidered emblem, a painted trim) moved to the cloth
     // it is now (its alias), its stations' `u` shifted where the piece was merged (and turned, `k`, on a skirt carried
     // down from its coat: its hem the lowest `u`) and a limb's `run` taken as its `u`; with no window of its own, the

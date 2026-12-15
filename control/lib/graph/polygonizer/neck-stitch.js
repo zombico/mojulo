@@ -138,3 +138,34 @@ function sculptColumn(parts, base, radius, definition) {
   neck.stations = neck.stations.map(row => ({ ...row, points: sculpt(row.points) }));
   parts.headSkin = { ...headSkin, mesh: { ...mesh, points: sculpt(mesh.points) } };
 }
+
+// A knit crew has a separate rib and yoke. Take their common edge off
+// the neck and let the sides rise with the corresponding clavicle.
+// Leave standing collars and any authored layers on their own bindings.
+export function anchorCrew(parts, rig) {
+  const rib = parts.topRib_neck, body = parts.top_body;
+  if (!rig?.segmentedNeck || !rib?.garment || !body?.garment ||
+      !rib.bind?.blend || !body.bind?.blend) return parts;
+  const shoulder = rig.joints.girdleR?.at?.[0];
+  if (!(shoulder > 0) || !['torso','clavicleL','clavicleR'].every(id => rig.bones.some(b => b.id === id))) return parts;
+
+  function anchor(part) {
+    const blend = { ...part.bind.blend };
+    for (const row of part.stations) for (const slot of part.slots) {
+      const key = row.id + '.' + slot;
+      const weights = blend[key] ?? blend[row.id];
+      if (!weights?.neck) continue;
+      const x = row.points[slot][0], side = x > 0 ? 'clavicleR' : 'clavicleL';
+      const t = Math.min(1, Math.abs(x) / (0.53 * shoulder));
+      const carry = 0.18 * t * t * (3 - 2 * t);
+      const { neck, ...rest } = weights;
+      const share = Math.min(neck, Math.max(0, carry - (rest[side] || 0)));
+      if (share) rest[side] = (rest[side] || 0) + share;
+      rest.torso = (rest.torso || 0) + neck - share;
+      blend[key] = four(rest);
+    }
+    for (const cap of ['back', 'tip']) if (blend[cap]?.neck) blend[cap] = { torso: 1 };
+    return { ...part, bind: { ...part.bind, blend } };
+  }
+  return { ...parts, top_body: anchor(body), topRib_neck: anchor(rib) };
+}
