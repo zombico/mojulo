@@ -236,6 +236,9 @@ function handLocal(R, pose) {
     // a link's turn carries the digit's later hinges with it (the thumb's knuckle turns with its root)
     if (f !== undefined) { const c = handValue(R, `fingers${S}`, f); for (const [d, g] of Object.entries(H.digits)) { if (c[d] && typeof c[d] === 'object') { wideDigit(R, H, pts, d, g, c[d], `fingers${S}`); continue; } if (!c[d]) continue; const ax = g.links.map((l) => l.axis ?? g.axis); g.links.forEach((l, i) => { const p = [...pts[l.pivot]], a = c[d] * l.weight; for (const j of l.joints) pts[j] = rotLine(pts[j], p, ax[i], a); for (let n = i + 1; n < ax.length; n++) if (ax[n] !== ax[i]) ax[n] = rotLine(ax[n], [0, 0, 0], ax[i], a); }); } }
     if (w !== undefined) { const v = handValue(R, `wrist${S}`, w), p = R.joints[H.wrist]; for (const k of ['flex', 'deviation', 'twist']) if (v[k]) for (const j of H.joints) pts[j] = rotLine(pts[j], p, H.axes[k], v[k]); }
+    // Axial markers ride the forearm. Flex and deviation belong to the palm alone.
+    if (H.rollMarkers && w?.twist) for (const [j, share] of Object.entries(H.rollMarkers))
+      pts[j] = rotLine(R.joints[j], R.joints[H.wrist], H.axes.twist, w.twist * share);
     Object.assign(out, pts);
   }
   return out;
@@ -337,9 +340,14 @@ export function validateRig(rig) {
     if (!joints[h.wrist]) throw new Error(`${at}.wrist is not a joint`);
     for (const k of ['flex', 'deviation', 'twist']) if (!fin3(h.axes?.[k])) throw new Error(`${at}.axes.${k} must be a direction`);
     // the hand's joints: as listed, else every joint riding the carrier
-    const handJoints = h.joints ?? Object.keys(rides).filter((j) => rides[j] === h.carrier);
+    const markers = h.rollMarkers;
+    if (markers !== undefined && (!markers || typeof markers !== 'object' || Array.isArray(markers) ||
+        Object.entries(markers).some(([j,t]) => rides[j] !== h.carrier || !Number.isFinite(t) || t <= 0 || t > 1)))
+      throw new Error(`${at}.rollMarkers must map carrier riders to twist shares in (0,1]`);
+    const handJoints = h.joints ?? Object.keys(rides).filter((j) => rides[j] === h.carrier && !markers?.[j]);
     if (!Array.isArray(handJoints) || !handJoints.length) throw new Error(`${at}.joints must list the hand's joints (or joints must ride ${h.carrier})`);
     for (const j of handJoints) if (rides[j] !== h.carrier) throw new Error(`${at}: joint ${j} must ride the carrier ${h.carrier}`);
+    if (markers && handJoints.some(j => markers[j])) throw new Error(`${at}: roll markers cannot be hand joints`);
     const own = new Set(handJoints), digits = {};
     for (const [d, g] of Object.entries(h.digits || {})) {
       if (!fin3(g?.axis) || !Array.isArray(g.links) || !g.links.length) throw new Error(`${at}.digits.${d} needs an axis and links`);
@@ -351,7 +359,7 @@ export function validateRig(rig) {
       digits[d] = { axis: unit(g.axis), links };
     }
     for (const ch of [`wrist${S}`, `fingers${S}`]) if (RIG_CHANNELS.includes(ch) || ch in chains) throw new Error(`${at}: the channel ${ch} is taken`);
-    hands[S] = { carrier: h.carrier, wrist: h.wrist, axes: Object.fromEntries(['flex', 'deviation', 'twist'].map((k) => [k, unit(h.axes[k])])), joints: [...handJoints], digits, poses: h.poses || HAND_POSES };
+    hands[S] = { ...(markers ? { rollMarkers: { ...markers } } : {}), carrier: h.carrier, wrist: h.wrist, axes: Object.fromEntries(['flex', 'deviation', 'twist'].map((k) => [k, unit(h.axes[k])])), joints: [...handJoints], digits, poses: h.poses || HAND_POSES };
   }
   if (rig.held !== undefined && !(Array.isArray(rig.held) && rig.held.every((S) => hands[S]))) throw new Error(`station-loft-rig: held lists the rig's hands (${Object.keys(hands).join(', ')}) whose fingers its gloves hold`);
   for (const [id, f] of Object.entries(folds)) for (const b of f.bones) if (boneIndex[b] === undefined) throw new Error(`station-loft-rig: folds.${id}.bones names unknown bone ${b}`);

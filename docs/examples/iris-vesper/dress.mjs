@@ -94,6 +94,7 @@ vesper.tune = { ...vesper.tune, upperArm: 1.045, forearm: .84 };
 vesper.animeNeck = 'segmented';
 vesper.animeElbows = 'rotor';
 vesper.animeShoulders = true;
+vesper.animeWrists = true;
 // Keep the low cuff outside the fuller bend through the entire lift.
 vesper.outfit.pieces.find(p => p.kind === 'detachedSleeve').hold = .74;
 vesper.outfit.laws = 20;
@@ -102,6 +103,10 @@ vesper.outfit.language.outer.cloth = 'silk';
 // Keep her stride and arm carriage. Let the gait solver handle knee and heel timing.
 vesper.motion.walk = { armOut: 8, armSwing: 16, strideLength: .48 };
 vesper.clips.wave = vesperWave();
+// Hold the elbow still to separate forearm roll from wrist bending.
+vesper.clips.palm = { seconds: 4, keys: [0, -42, -75, -90, -75, -42, 0, 42, 75, 85, 75, 42].map(twist => ({
+  ...vesper.clips.wave.keys[4], wristR: { twist },
+})) };
 vesper.clips.bow = { seconds: 3, keys: [0, .08, .65, 1, .94, .42, .04, 0].map(t => ({
   crouch: .045 + .065 * t, hinge: 12 * t, spine: { curl: .52 * t },
   head: { pitch: -12 * t }, shL: { yaw: 10, pitch: 5 + 13 * t },

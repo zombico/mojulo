@@ -57,3 +57,20 @@ The shoulder rotation carries the socket and hand with it. Check any
 fixed hand contacts when enabling this option. The additional glide
 around the ribs affects the blade and its skin weights independently of
 the arm path. The sleeve stays pinned to the arm.
+
+### Forearm roll
+
+Use `palm` to isolate a turn from −90 to +85 degrees with the elbow and
+fingers held still. Then choose `wave` to see the same mechanics during the
+greeting. Omit `animeWrists` and rebuild to compare the original wrist.
+
+The opt-in fit samples one third, two thirds and all of the palm twist
+along each forearm. The elbow stays anchored. The palm still controls
+flexion, deviation and finger articulation. The glove gets a little
+extra room between its two ends so the smoothed forearm stays covered.
+
+For rig authors, `hands[S].rollMarkers` maps extra joints riding the
+hand's carrier bone to twist fractions in (0, 1]. Each marker supplies a
+bone's auxiliary direction. Keep these markers separate from hand joints.
+The existing animation channels and hand targets are unchanged. Bake the
+extra bones with the skin when exporting.
