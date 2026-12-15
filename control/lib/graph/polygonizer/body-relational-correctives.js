@@ -1,3 +1,4 @@
+import { hipOffsets } from './hip-support.js';
 /** body-relational-correctives.js — a sliced recipe's CORRECTIVES (morph-like offsets at rest, by an arm's raise): their sum on a
  * mesh's rest for posed nodes (correctiveRest), and the shoulder's blend overhead (shoulderBlend), computed on the
  * posed slice. */
@@ -29,7 +30,8 @@ export function correctiveRest(mesh, recipe, nodes) {
     const raise = (Math.acos(Math.max(-1, Math.min(1, dot(unit(sub(b, a)), unit(sub(nodes.navel, nodes.neckHub)))))) * 180) / Math.PI;
     const w = sm((raise - c.driver.from) / (c.driver.full - c.driver.from)); if (w <= 0) continue;
     V ??= mesh.vertices.map((v) => [...v]);
-    mesh.pointIds.forEach((id, i) => { const o = c.d[id]; if (o) V[i] = [V[i][0] + o[0] * w, V[i][1] + o[1] * w, V[i][2] + o[2] * w]; });
+    const offsets = hipOffsets(mesh,c);
+    mesh.pointIds.forEach((id, i) => { const o = offsets[id]; if (o) V[i] = [V[i][0] + o[0] * w, V[i][1] + o[1] * w, V[i][2] + o[2] * w]; });
   }
   return V ?? mesh.vertices;
 }

@@ -27,3 +27,5 @@ Law 90 carries body roughness into the same texture as the face and clothing. Sh
 Law 90 smooths the outer pelvis into the upper thigh and tapers the forearm into the palm. A shared wrist strip replaces the facing caps without adding bones or triangles. Skin triangles bridging texture islands use the adjacent rim colour. Earlier versions keep their previous geometry.
 
 The upper neck now uses the neck texture through the shared throat boundary. The skin bake blends the head colour into that edge to remove the dark band under the jaw. The rig and texture dimensions stay unchanged.
+
+Law 90 now shares the upper thigh rotation across the pelvis, hip fold and thigh using a longer arc behind the socket. Pose previews and packs with corrective shapes also support two independent hip compression targets. Standard skeletal playback keeps the same bone count and four weight slots.

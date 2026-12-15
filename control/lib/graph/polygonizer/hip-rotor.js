@@ -1,4 +1,4 @@
-// Experimental sagittal pose study. Coordinates in the pelvis frame (+Z up,
+// Sagittal hip reference and Law 90 bind profile. Coordinates in the pelvis frame (+Z up,
 // +Y forward). Apply after skinning, before reconstructing surface normals.
 // The caller selects lower body vertices and supplies flexion in radians.
 const smooth = x => {
@@ -6,18 +6,26 @@ const smooth = x => {
   return t * t * (3 - 2 * t);
 };
 
-export function hipRotor(rest, posed, hip, span, flex, tissue = false, seated = tissue) {
+// Both the study and the skeletal approximation follow this profile.
+export function hipArc(rest, hip, span) {
   const [x, y, z] = rest;
   const down = (hip[2] - z) / span;
   const rear = (hip[1] - y) / span;
-  const influence = smooth((down + 0.48) / 0.48) * smooth((1.55 - down) / 0.55)
-    * smooth(Math.abs(x) / (0.56 * Math.abs(hip[0]))) * smooth(flex / 0.65);
+  const lateral = smooth(Math.abs(x) / (0.56 * Math.abs(hip[0])));
+  const influence = smooth((down + 0.48) / 0.48) * smooth((1.55 - down) / 0.55) * lateral;
+  const back = smooth((rear + 0.08) / 0.55);
+  const arc = smooth((down + 0.1) / (0.62 + 0.54 * back));
+  return { down, rear, lateral, influence, back, arc };
+}
+
+export function hipRotor(rest, posed, hip, span, flex, tissue = false, seated = tissue) {
+  const [x] = rest;
+  const { down, rear, back, arc, influence: share } = hipArc(rest, hip, span);
+  const influence = share * smooth(flex / 0.65);
   if (!influence) return posed;
 
   // Interpolate angles around the socket instead of interpolating the
   // endpoints of a chord. Carry the back of the seat along a longer arc.
-  const back = smooth((rear + 0.08) / 0.55);
-  const arc = smooth((down + 0.1) / (0.62 + 0.54 * back));
   const theta = flex * arc;
   const s = Math.sin(theta), c = Math.cos(theta);
   const ry = down * s - rear * c, rz = -rear * s - down * c;

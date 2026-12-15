@@ -1,0 +1,68 @@
+// Law 90. Approximate the study's socket arc with the existing half-angle
+// fold and bake its remaining contact displacement into two pose targets.
+import { hipContact } from './hip-contact.js';
+import { hipArc, hipRotor } from './hip-rotor.js';
+import { r6 } from './body-relational-vec.js';
+
+const full = 105, flex = full*Math.PI/180;
+const c = Math.cos(flex), s = Math.sin(flex), ch = Math.cos(flex/2), sh = Math.sin(flex/2);
+
+export function fitHipSupport(recipe) {
+  const {rig} = recipe, folds = { ...rig.folds };
+  if (!recipe.parts.pelvis?.sharedHip || !folds.hipFoldR || !folds.hipFoldL) return recipe;
+  const hip = rig.joints.hipR.at, span = hip[0]*2;
+  if (!(span > 0)) return recipe;
+  const parts = {...recipe.parts}, offsets = {R:{},L:{}};
+  const push = .095*span, contact = hipContact(hip,span,flex,0,flex);
+  for (const key of ['hipFoldR','hipFoldL']) folds[key] = {...folds[key],push:r6(push)};
+  for (const key of ['pelvis','thighR','thighL']) {
+    const part = parts[key], bind = part.bind, blend = {...bind.blend};
+    for (const row of part.stations) for (const slot of part.slots) {
+      const p = row.points[slot], x = p[0], side = x < 0 ? 'L' : 'R';
+      const { down:d, rear, lateral, influence:w, arc } = hipArc(p,hip,span);
+      if (!w) continue;
+      const id = row.id+'.'+slot, fold = 'hipFold'+side, leg = 'thigh'+side;
+      const old = blend[id] ?? blend[row.id] ?? {[bind.bone]:1};
+      const target = {pelvis:Math.max(0,1-2*arc),[fold]:1-Math.abs(2*arc-1),[leg]:Math.max(0,2*arc-1)};
+      const weights = {};
+      for (const name of new Set([...Object.keys(old),...Object.keys(target)])) {
+        const value = (old[name]??0)*(1-w)+(target[name]??0)*w;
+        if (value > 0) weights[name] = value;
+      }
+      if (Object.keys(weights).length > 4) continue;
+      blend[id] = weights;
+
+      // Invert the sagittal blend at full flexion. The target is a rest
+      // offset, so it follows the socket through turns and root motion.
+      const half = weights[fold]??0, thigh = weights[leg]??0;
+      const a = 1-half*(1-ch)-thigh*(1-c), b = half*sh+thigh*s;
+      const shift = half*push*Math.min(folds[fold].cap??.6,1/ch-1);
+      const current = [x,hip[1]+span*(b*d-a*rear)-shift*ch,hip[2]-span*(b*rear+a*d)-shift*sh];
+      const goal = contact(p,hipRotor(p,current,hip,span,flex,true,false));
+      const dy = goal[1]-current[1], dz = goal[2]-current[2];
+      const gain = .82*lateral/Math.max(.5,a*a+b*b);
+      const delta = [.82*(goal[0]-x),gain*(a*dy+b*dz),gain*(a*dz-b*dy)];
+      if (Math.hypot(...delta) > .0001) offsets[side][key+'/'+id] = delta.map(r6);
+    }
+    parts[key] = {...part,bind:{...bind,blend}};
+  }
+  const targets = ['R','L'].map(side=>({id:'hipSupport'+side,
+    driver:{joint:'hip'+side,to:'knee'+side,from:35,full},d:offsets[side]}));
+  return {...recipe,parts,rig:{...rig,folds},correctives:[...(recipe.correctives??[]),...targets]};
+}
+
+// Shared-ring midpoints are created after the recipe is made. Follow
+// their insertion order, just as bindLayered does for bone weights.
+export function hipOffsets(mesh, target) {
+  if (!mesh.hipRings || !/^hipSupport[RL]$/.test(target.id)) return target.d;
+  const d = {...target.d};
+  for (let i=0; i<mesh.pointIds.length; i++) {
+    const key = mesh.pointIds[i];
+    if (!key.startsWith('pelvis/bridge') || d[key]) continue;
+    const mix = mesh.provenance[i].mix;
+    if (!mix) continue;
+    const [a,b] = mix.map(v=>d[mesh.pointIds[v]]);
+    if (a || b) d[key] = [0,1,2].map(j=>((a?.[j]??0)+(b?.[j]??0))/2);
+  }
+  return d;
+}

@@ -1,6 +1,6 @@
 # Realistic figure geometry audit
 
-15 December 2026 · Law 90 · figures branch, baseline 233ac60c plus the hip and wrist port
+15 December 2026 · Law 90 · figures branch, hip support pass following 50c5492d
 
 The hip dip predates the latest anime merge. Matched pelvis and thigh meshes had the same positions and connectivity across that merge. The archived viewer applied a second contour pass after loading its sample geometry. The generator already shared the hip boundary but had skipped that contour pass.
 
@@ -11,7 +11,7 @@ The entry point is realisticRecipe in control/lib/mcp/tools/layered.js. Follow t
 | Study or feature | Status on the realistic path | Evidence and remaining difference |
 |---|---|---|
 | Pelvis, seat and upper thigh | Shared surface active since 79, side contour added in this pass | hip-stitch.js and figure-continuity.js. The fit follows hip and knee height and the local outer widths. It preserves seat depth and the medial leg. The viewer's full posterior sculpt remains a comparison target. |
-| Deep hip flexion and pelvis rotation | Partial | The rig has hip folding and weighted skinning. hip-rotor.js, hip-contact.js and rib-flex.js have standalone tests. The normal pose path does not call their squat, compression or rib corrections. |
+| Deep hip flexion and pelvis rotation | Partial | hip-support.js uses the rotor profile for the existing fold bones and bakes the remaining contact into two optional corrective shapes. Absolute pelvic pitch and rib flexion remain separate studies. |
 | Lumbar bend and lower abdomen | Optional | body-lumbar.js runs with poseLayered and lumbar enabled. Check tucked layers separately. Packed clips still use skeletal skinning. |
 | Knee, calf and shin | Active from 80 | Lower-leg contour and knee motion are available. Compare kneecap volume and the back of the knee at deep flexion before declaring visual parity. |
 | Heel, sole, arch, toes and ankle | Active in 81–84 | Foot contour, overlap correction and ankle stitching are integrated. Use foot-contact.mjs for ground contact. Inspect the lifted heel and toe pivot under motion. |
@@ -37,6 +37,15 @@ For each horizontal slice at 1 mm intervals, take the outermost positive X inter
 
 Two fresh recipes and three rebuilt body fixtures passed checks for opposite edge directions on the wrist strips, normalized four-slot weights and nonzero triangle area at the hips and wrists in eight poses per build. The poses included rest, three wrist bends, twist with deviation, and bilateral leg bends at 45°, 90° and 110°. These checks cannot detect every self-intersection or prove volume preservation.
 
-1. Compare the existing weighted bend against the hip rotor and contact pass on the same pelvis at 45°, 90° and 110°. Track seat volume, inner-thigh penetration, pelvic tilt and waistband clearance. Check both packed playback and the optional lumbar preview.
+1. Check collisions, waistband clearance and pelvic tilt in motion. The initial eight-pose checks above used planted feet, so the requested knee and hip angles did not guarantee those angles at the joint. See the controlled comparison below.
 2. Check the elbow and biceps against Forearm-Contact. Keep the hand target fixed.
 3. Reconcile the thumb pad and palm silhouette with the three grip references. Retest prop contact and sleeves.
+
+
+## Hip support validation
+
+The isolated comparisons use free legs with hip pitch up to 50° and the remainder on the seat channel. The planted comparison uses crouch and hinge pairs (0.32, 14°), (0.72, 32°) and (1, 45°), with an additional 65 mm sink on the last pose. The measured angle between the thigh and downward trunk axis was approximately 42°, 76° and 102° on Mei and Jonah. Both planted solves reported successful reach.
+
+The rotor profile changes the distribution of pelvic, half-angle and femur weights. Two additional rest-space corrections per figure use the existing thigh-to-trunk angle driver, easing from 35° to 105°. The shared hip strip inherits the offsets in subdivision order. The driver uses angle magnitude, so extreme lateral and backward leg motion still needs review. This is a deformation approximation, with no collision solver.
+
+The ordinary World pack receives the skeletal change. The extra contact shapes apply in poseLayered and in packs that request correctives. A four-key pack checked neutral, partial, deep and unilateral activation. Rendered comparisons use the CPU skin, with and without corrections. End-to-end exported playback and garment clipping still need visual verification.

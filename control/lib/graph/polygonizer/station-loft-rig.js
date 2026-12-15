@@ -1,3 +1,4 @@
+import { hipOffsets } from './hip-support.js';
 /**
  * station-loft-rig — a LAYERED solid's rig: declared bindings, a rest skeleton, posing with planted toes,
  * skinning, and the packed rig figure the World runtime plays and the skinned glTF writer exports.
@@ -937,7 +938,7 @@ export function correctiveWeight(driver, nodes) {
  * joint's rest offset from that bone's head, so the joint's posed point is the bone's transform of the offset. */
 function correctivesOf(mesh, R, list) {
   const T = list.length, W = T * 3, at = new Map(), sub = new Int32Array(mesh.vertices.length).fill(-1);
-  list.forEach((c, t) => { for (const [id, o] of Object.entries(c.d)) { let r = at.get(id); if (!r) at.set(id, r = new Float64Array(W)); r[t * 3] = o[0]; r[t * 3 + 1] = o[1]; r[t * 3 + 2] = o[2]; } });
+  list.forEach((c, t) => { for (const [id, o] of Object.entries(hipOffsets(mesh,c))) { let r = at.get(id); if (!r) at.set(id, r = new Float64Array(W)); r[t * 3] = o[0]; r[t * 3 + 1] = o[1]; r[t * 3 + 2] = o[2]; } });
   const rowsL = []; mesh.pointIds.forEach((id, vi) => { const r = at.get(id); if (r) { sub[vi] = rowsL.length; rowsL.push(r); } });
   const rows = new Float64Array(rowsL.length * W); rowsL.forEach((r, k) => rows.set(r, k * W));
   const joints = {};

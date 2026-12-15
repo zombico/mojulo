@@ -114,6 +114,7 @@ import { fitNeckBase, anchorCrew } from '@/lib/graph/polygonizer/neck-stitch.js'
 import { shapeChest, shapeUpperBack, shapeShoulders, carryWeight } from '@/lib/graph/polygonizer/upper-body.js';
 import { fitWaist } from '@/lib/graph/polygonizer/waist-stitch.js';
 import { fitFigureContinuity } from '@/lib/graph/polygonizer/figure-continuity.js';
+import { hipOffsets } from '@/lib/graph/polygonizer/hip-support.js';
 import { fieldGarment, FIELD_GARMENTS } from '@/lib/graph/polygonizer/body-relational-garment';
 import { fitPlates, fieldPlates, wornPieces } from '@/lib/graph/polygonizer/body-relational-armour';
 import { FOOTWEAR, FOOTWEAR_TONES, readTones } from '@/lib/graph/footwear';
@@ -997,11 +998,11 @@ function carriedCorrectives(C, R) {
     if (list.length) near.set(id, list.sort((a, b) => a[0] - b[0]).slice(0, CARRY.k));
   }
   return C.map((c) => {
-    const d = { ...c.d };
+    const offsets = hipOffsets(mesh,c), d = { ...offsets };
     for (const [id, list] of near) {
       if (d[id]) continue;
       let W = 0; const o = [0, 0, 0];
-      for (const [dd, sid] of list) { const w = 1 / (dd + 0.002); W += w; const q = c.d[sid]; if (q) for (let i = 0; i < 3; i++) o[i] += q[i] * w; }
+      for (const [dd, sid] of list) { const w = 1 / (dd + 0.002); W += w; const q = offsets[sid]; if (q) for (let i = 0; i < 3; i++) o[i] += q[i] * w; }
       if (!W || (!o[0] && !o[1] && !o[2])) continue;
       d[id] = o.map((v) => Math.round((v / W) * 1e6) / 1e6);
     }
