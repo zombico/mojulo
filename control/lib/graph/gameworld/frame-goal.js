@@ -54,6 +54,7 @@
  *
  * Pure: the dice are the field's, seeded by the group's id.
  */
+import { FRAME_WEARS } from '../assault-frame/body.js';
 import { readFrameProfile, unitLivery } from '../assault-frame/identity.js';
 import { FRAME_TRACKS } from './frame-score.js';
 import { SPECIMENS, readSpecimen, specimenWire } from '../prospect/specimens.js';
@@ -443,29 +444,30 @@ function readProps(v, taken, at) {
   });
 }
 
-/** An operation's allies checked (throws, teaching): [{ id, name, build?, palette?, profile?, ap?, lead? }]. A wingman: a frame on
+/** An operation's allies checked (throws, teaching): [{ id, name, build?, palette?, profile?, wear?, ap?, lead? }]. A wingman: a frame on
  *  the pilot's side (no team, as the pilot has none), its mind an ally's (rules-frame.js): it fights the nearest foe
  *  awake near it, and with none it leads to the operation's places in order (its reaches' and its scans'), waiting at
  *  each for the pilot, then keeps by the pilot. `ap` its armour's share over its build's (a wingman is hard to lose). */
 export const ALLY = Object.freeze({ most: 3, ap: 3, engage: 500, palette: 'federation', build: 'raptor' });
 function readAllies(v, groupIds, at, taskCount = Infinity) {
-  if (!Array.isArray(v) || !v.length || v.length > ALLY.most) throw new Error(`${at} is 1 to ${ALLY.most} allies: [{ id, name, build?, palette?, profile?, ap?, lead? }]`);
+  if (!Array.isArray(v) || !v.length || v.length > ALLY.most) throw new Error(`${at} is 1 to ${ALLY.most} allies: [{ id, name, build?, palette?, profile?, wear?, ap?, lead? }]`);
   const seen = new Set();
   return v.map((a, i) => {
     const aat = `${at}[${i}]`;
-    if (!isObj(a)) throw new Error(`${aat} is { id, name, build?, palette?, profile?, ap?, lead? }`);
-    for (const k of Object.keys(a)) if (!['id', 'name', 'build', 'palette', 'profile', 'ap', 'lead', 'hold'].includes(k)) throw new Error(`${aat}.${k} is not part of an ally (id, name, build, palette, profile, ap, lead, hold)`);
+    if (!isObj(a)) throw new Error(`${aat} is { id, name, build?, palette?, profile?, wear?, ap?, lead? }`);
+    for (const k of Object.keys(a)) if (!['id', 'name', 'build', 'palette', 'profile', 'wear', 'ap', 'lead', 'hold'].includes(k)) throw new Error(`${aat}.${k} is not part of an ally (id, name, build, palette, profile, ap, lead, hold)`);
     if (typeof a.id !== 'string' || !/^[a-z][a-z0-9-]{0,30}$/.test(a.id) || seen.has(a.id) || groupIds.has(a.id)) throw new Error(`${aat}.id is its own name, lower-case, not a group's`);
     seen.add(a.id);
     if (typeof a.name !== 'string' || !a.name || a.name.length > 24) throw new Error(`${aat}.name is what it is called, up to 24 letters`);
     if (a.build !== undefined) readBuild(a.build, `${aat}.build`);
+    if (a.wear !== undefined && !FRAME_WEARS.includes(a.wear)) throw new Error(`${aat}.wear must be one of ${FRAME_WEARS.join(', ')}`);
     if (a.ap !== undefined && !(Number.isFinite(a.ap) && a.ap > 0 && a.ap <= 10)) throw new Error(`${aat}.ap is its armour's share over its build's, 0 to 10`);
     if (a.lead !== undefined && typeof a.lead !== 'boolean') throw new Error(`${aat}.lead is true where it leads the pilot through the operation's places`);
     // (hold: it stands its ground where it was stood, facing the pilot, an instructor on the range; it fights only a foe
     // that comes within its reach, and leads nowhere)
     // (or a task's number: it holds till that task begins, then fights and keeps by the pilot)
     if (a.hold !== undefined && typeof a.hold !== 'boolean' && !(Number.isInteger(a.hold) && a.hold >= 2 && a.hold <= taskCount)) throw new Error(`${aat}.hold is true where it stands its ground, an instructor, and leads nowhere; or the number of the task it holds till (2 to ${taskCount})`);
-    return { id: a.id, name: a.name, build: a.build ?? ALLY.build, palette: a.palette ?? ALLY.palette, ...readFrameProfile(a.profile, aat), ap: a.ap ?? ALLY.ap, lead: a.lead !== false && !a.hold, ...(a.hold ? { hold: a.hold } : {}) };
+    return { id: a.id, name: a.name, build: a.build ?? ALLY.build, palette: a.palette ?? ALLY.palette, ...readFrameProfile(a.profile, aat), ...(a.wear ? { wear: a.wear } : {}), ap: a.ap ?? ALLY.ap, lead: a.lead !== false && !a.hold, ...(a.hold ? { hold: a.hold } : {}) };
   });
 }
 
@@ -669,7 +671,7 @@ export function operationCast(op, ends) {
   const places = op.tasks.map((t) => t.reach ?? t.scan ? (() => { const [x, y] = placeOf(ends, t.reach ?? t.scan); return { at: [x, y, r2(ends.ground(x, y))], r: t.radius }; })() : null).filter(Boolean);
   (op.allies ?? []).forEach((a, i) => {
     const fig = `frame-ally-${a.id}`, side = i % 2 ? -1 : 1, x = r2(p0[0] + side * (40 + 20 * i)), y = r2(p0[1] - 20), at = [x, y, r2(ends.ground(x, y))];
-    figures[fig] = { assault: { build: a.build, palette: a.palette, ...readFrameProfile(a.profile) } };
+    figures[fig] = { assault: { build: a.build, palette: a.palette, ...readFrameProfile(a.profile), ...(a.wear ? { wear: a.wear } : {}) } };
     const e = frameEntity(a.build, { id: a.id, at, heading: ends.heading ?? Math.PI / 2, mind: { range: OPERATION.frameRange, aggression: 0.5, dodge: 0.5, ally: true, engage: a.hold ? ALLY.engage / 2 : ALLY.engage, ...(a.lead && places.length ? { lead: places } : {}), ...(a.hold ? { hold: true } : {}) }, figure: fig, gravity: ends.frame?.gravity, bound: ends.frame?.bound, ap: a.ap, ...(ends.frame?.probe ? { probe: ends.frame.probe, collide: ends.frame.collide } : {}) });
     entities.push({ ...e, ally: { name: a.name } });
   });
