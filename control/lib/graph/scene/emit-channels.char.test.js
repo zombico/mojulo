@@ -1,3 +1,5 @@
+// Re-pinned 2026-12-14 for frame wingmen. Only mission embeds the changed sceneThings radar filter.
+// The canvas chevron is emitted only for frame scenes. All other fixture pages match 1129-rc.
 // The carry panel now mixes the shared shade at 40% opacity. Re-pinned the six pages
 // embedding its stylesheet (brawl, briefing, holo, lesson, mission and seat-lobby).
 // Re-pinned 2026-12-13 against 1129-rc after #205. Shared controllable camera,

@@ -30,6 +30,7 @@
  * Frame space: metres, +y forward, +x right, +z up, the soles on z = 0 at rest, centred on x = y = 0. Pure and
  * deterministic: the same build, the same body (its wear's dice seeded from the build).
  */
+import { FRAME_LIVERIES, FRAME_PROFILES, readFrameProfile } from './identity.js';
 import { readBuild } from './assemble.js';
 import { partOf, WEAPON_SLOTS } from './parts.js';
 import { mulberry32, strHash } from '../city/plan/dice.js';
@@ -51,6 +52,9 @@ export const FRAME_PALETTES = f({
   // vermilion: an ace's own, a deep lacquered red over black plate, gold trim, white-hot optics
   vermilion: f({ paint: '#9e1b1e', paint2: '#1c1a1d', trim: '#d4a64a', chrome: '#e8e2da', gunmetal: '#2b2a2e', dark: '#121113', seal: '#0e0d0e', lens: '#1a0606', glow: '#fff2e0', stencil: '#f3e3c4', exhaust: '#ff9a6a' }),
   ash: f({ paint: '#4b4e53', paint2: '#33363a', trim: '#e2b021', chrome: '#d7dbdf', gunmetal: '#3c3f44', dark: '#17181a', seal: '#131415', lens: '#160b0b', glow: '#ff4b3a', stencil: '#ecebe6', exhaust: '#ffa36b' }),
+  ...Object.fromEntries(Object.entries(FRAME_LIVERIES).map(([name, colours]) => [name, f({
+    chrome: '#dce1e6', gunmetal: '#464d5a', dark: '#202631', seal: '#141922', lens: '#0d1820', exhaust: '#a1deff', ...colours,
+  })])),
 });
 export const FRAME_WEARS = f(['factory', 'used', 'battered']);
 const WEAR = f({ factory: f({ edge: 0, grime: 0, soot: 0 }), used: f({ edge: 0.12, grime: 0.07, soot: 0.25 }), battered: f({ edge: 0.26, grime: 0.18, soot: 0.5 }) });
@@ -715,7 +719,20 @@ function arm(K, sk, sg, id, cls, weapon) {
       K.drum([0, 0, 0], 0.27 * a, 0.42 * a);
       // (the pauldron: a plate over the shoulder, layered, its band and its number; a vernier on its back)
       const pc = [0.14 * a, -0.02, 0.1 * a], ps = cls === 'heavy' ? [1.0 * a, 1.25 * a, 0.72 * a] : cls === 'light' ? [0.62 * a, 0.86 * a, 0.46 * a] : [0.86 * a, 1.12 * a, 0.6 * a];
+      // Widen outwards only. Never move the shoulder pivot, arm or vernier.
+      if (sk.profile) {
+        const extra = ps[0] * (sk.profile.shoulder * (sg < 0 ? sk.profile.left : 1) - 1);
+        ps[0] += extra;
+        pc[0] += extra / 2;
+        ps[2] *= sk.profile.shoulder;
+      }
       K.in(at([0, 0, 0], ry(0.28)), () => {
+      if (sk.profile) {
+        const depth = ps[1] * 0.26;
+        for (const sign of [-1, 1]) {
+          K.box(add(pc, [0, sign * (ps[1] - depth) / 2, 0]), [ps[0] * 1.04, depth + 0.06, ps[2] * 1.04], 'trim', { ch: 0.045 * a });
+        }
+      }
       K.box(pc, ps, 'paint', { ch: 0.1 * a, taper: [0.82, 0.9] });
       K.on(pc, ps, '+x', () => {
         K.panel(-0.3 * ps[1], -0.22 * ps[2], 0.3 * ps[1], 0.18 * ps[2], 'paint2', 0.04);
@@ -940,6 +957,20 @@ function booster(K, sk, id, cls) {
       K.box([sg * (cw / 2 + 0.06), -0.45, 0.25], [0.14, 0.45, 0.5 * chh], 'gunmetal', { ch: 0.04 });
       K.on([sg * (cw / 2 + 0.06), -0.45, 0.25], [0.14, 0.45, 0.5 * chh], sg > 0 ? '+x' : '-x', () => K.vent(-0.18, -0.2 * chh, 0.18, 0.2 * chh, 4));
     }
+    // A pair of raked fairings reads above the pack from the chase camera.
+    // They follow the booster, clear of the moving arms and the exhaust underneath.
+    if (sk.profile) {
+      K.box([0, -0.98, 0.43 * chh], [cw * 0.88, 0.14, 0.18 * chh], 'trim', { ch: 0.04 });
+      const rise = sk.profile.rack * s;
+      if (rise) for (const sign of [-1, 1]) {
+        const x = sign * cw * 0.35;
+        K.box([x, -0.89, 0.44 * chh + rise / 2], [0.32 * cw, 0.52 * s, rise], 'paint2', { ch: 0.06 * s });
+        K.in(at([x, -0.92, 0.44 * chh + rise], ry(sign * 0.29)), () => {
+          K.box([0, 0, 0], [cw * 0.48, 1.15 * s, 0.51 * s], 'paint', { ch: 0.09 * s, taper: [0.82, 0.9] });
+          K.box([0, -0.54 * s, 0], [cw * 0.36, 0.14 * s, 0.28 * s], 'trim', { ch: 0.04 * s });
+        });
+      }
+    }
     // (the bells, under the cowl's lower back)
     const bells = kind === 'heavy' ? { n: 6, cols: 3, rt: 0.15, rm: 0.27, L: 0.55, dx: 0.56 * s, dz: 0.56 }
       : kind === 'light' ? { n: 2, cols: 2, rt: 0.15, rm: 0.3, L: 1.2, dx: 0.48 * s, dz: 0 }
@@ -956,6 +987,14 @@ function booster(K, sk, id, cls) {
       sk.thrusters.push({ bone: 'booster', at: add(B, p1), dir, r: bells.rm, kind: 'main' });
     }
   });
+}
+
+function recognitionBands(K, sk, side, centre, size) {
+  if (!sk.profile || (side === 'R' && sk.profile.bands === 2)) return;
+  for (let i = 0; i < sk.profile.bands; i++) {
+    const z = size[2] * (0.2 - i * 0.19);
+    K.box(add(centre, [0, size[1] * 0.4, z]), [size[0] * 1.09, size[1] * 0.72, size[2] * 0.115], 'trim', { ch: 0.03 });
+  }
 }
 
 function leg(K, sk, sg, cls) {
@@ -1001,6 +1040,7 @@ function leg(K, sk, sg, cls) {
       K.box([0, -0.04, -0.46 * L2], [0.4 * t, 0.42 * t, L2 * 0.82], 'gunmetal', { ch: 0.04 });
       const sc = [0, 0.1 * t, -0.57 * L2], ss = [0.86 * t, 0.72 * t, 0.8 * L2];
       K.box(sc, ss, 'paint', { ch: 0.1, taper: [0.6, 0.62] });
+      recognitionBands(K, sk, side, sc, ss);
       K.on(sc, ss, '+y', () => {
         K.panel(-0.2 * t, -0.3 * L2, 0.2 * t, 0.0, 'paint2', 0.045);
         K.edge(-0.2 * t, 0.2 * t, 0.36 * L2, 0.05); K.seam(-0.32 * t, -0.36 * L2, 0.32 * t, -0.36 * L2); K.seam(0, 0.02 * L2, 0, 0.3 * L2);
@@ -1083,6 +1123,7 @@ function reverseLeg(K, sk, sg) {
       K.box([0, -0.02, -0.48 * L2], [0.38 * t, 0.38 * t, L2 * 0.9], 'gunmetal', { ch: 0.04 });
       const gc = [0, 0.16 * t, -0.5 * L2], gs = [0.56 * t, 0.26 * t, 0.78 * L2];
       K.box(gc, gs, 'paint', { ch: 0.08, taper: [1.25, 1.3] });
+      recognitionBands(K, sk, side, gc, gs);
       K.on(gc, gs, '+y', () => {
         K.panel(-0.14 * t, -0.25 * L2, 0.14 * t, 0.12 * L2, 'paint2', 0.04);
         K.edge(-0.2 * t, 0.2 * t, 0.36 * L2, 0.05); K.seam(-0.25 * t, -0.3 * L2, 0.25 * t, -0.3 * L2);
@@ -1155,10 +1196,10 @@ function bakeFill(albedo, slot, n) {
   return rgbHex(c.map((v) => v * (0.42 + 0.62 * lam)));
 }
 
-export function readFrameLook({ palette, wear } = {}, at = 'frame') {
-  if (palette !== undefined && !FRAME_PALETTES[palette]) throw new Error(`${at}.palette is one of ${Object.keys(FRAME_PALETTES).join(', ')}`);
+export function readFrameLook({ palette, wear, profile } = {}, at = 'frame') {
+  if (palette !== undefined && (typeof palette !== 'string' || !Object.hasOwn(FRAME_PALETTES, palette))) throw new Error(`${at}.palette is one of ${Object.keys(FRAME_PALETTES).join(', ')}`);
   if (wear !== undefined && !FRAME_WEARS.includes(wear)) throw new Error(`${at}.wear is one of ${FRAME_WEARS.join(', ')}`);
-  return { palette: palette ?? 'federation', wear: wear ?? 'used' };
+  return { palette: palette ?? 'federation', wear: wear ?? 'used', ...readFrameProfile(profile, at) };
 }
 
 /** A body drawn `k` times its size, every place in it scaled about the soles' middle (its bones, faces, mounts, thrusters,
@@ -1178,13 +1219,14 @@ export function scaleBody(body, k) {
   };
 }
 
-export function frameBody(build, { palette, wear, scale = 1 } = {}) {
+export function frameBody(build, { palette, wear, profile, scale = 1 } = {}) {
   if (!(Number.isFinite(scale) && scale >= 0.4 && scale <= 1.5)) throw new Error('frame: scale is 0.4 to 1.5 (an MT some 0.6)');
-  return scaleBody(frameBodyAt(build, { palette, wear }), scale);
+  return scaleBody(frameBodyAt(build, { palette, wear, profile }), scale);
 }
-function frameBodyAt(build, { palette, wear } = {}) {
-  const B = readBuild(build), look = readFrameLook({ palette, wear }), C = FRAME_PALETTES[look.palette], Wr = WEAR[look.wear];
+function frameBodyAt(build, { palette, wear, profile } = {}) {
+  const B = readBuild(build), look = readFrameLook({ palette, wear, profile }), C = FRAME_PALETTES[look.palette], Wr = WEAR[look.wear];
   const sk = skeleton(B);
+  sk.profile = FRAME_PROFILES[look.profile];
   sk.thrusters = []; sk.legThrusters = []; sk.muzzles = {};
   const K = makeKit();
   const cls = (slot) => classOf(slot, B[slot]);
@@ -1269,7 +1311,7 @@ function frameBodyAt(build, { palette, wear } = {}) {
   // (the soles stand on z = 0: the frame was laid out so, and the bounds say how far it reaches)
   const height = r4(hi[2]);
   return {
-    build: B, palette: look.palette, wear: look.wear,
+    build: B, ...look,
     bones, faces, mounts, thrusters, height, hips: r4(sk.H),
     footprint: { L: r4(hi[1] - lo[1]), W: r4(hi[0] - lo[0]), H: r4(hi[2] - Math.min(0, lo[2])) },
     rig: {

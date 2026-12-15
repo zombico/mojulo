@@ -31,6 +31,7 @@
  *
  * Pure and deterministic: the same card, the same unit.
  */
+import { unitLivery } from '../assault-frame/identity.js';
 import { WORKBOT_PRIMITIVES as BASE } from '../workbots/index.js';
 import { packVehicleFigure } from '../vehicle-designer/vehicle-rig.js';
 import { formLight, skyMood } from '../car-designer/form-light.js';
@@ -856,10 +857,10 @@ const normalOf = (C) => {
 };
 
 /** A unit's faces, lit: each its role's colour under the key (the lit parts their own). */
-export function unitFaces(kind) {
+export function unitFaces(kind, livery = undefined) {
   const U = GROUND_UNITS[kind];
   if (!U) throw new Error(`groundforce: '${kind}' is not a unit (${[...GROUND_UNIT_IDS, ...GROUND_PROP_IDS].join(', ')})`);
-  const L = KEY.dir, ll = Math.hypot(...L), C = colours(U);
+  const L = KEY.dir, ll = Math.hypot(...L), C = livery === undefined ? colours(U) : { ...colours(U), ...unitLivery(livery) };
   const k = GROUNDFORCE_SCALE;
   return partsOf(U, false).filter((f) => f.role !== 'blur').map((f) => {
     const corners = f.corners.map((c) => [c[0] * k, c[1] * k, c[2] * k]), base = hexRgb(C[f.role]);
@@ -891,10 +892,10 @@ export const UNIT_MATERIALS = Object.freeze({
 const SMOOTH_COS = Math.cos((40 * Math.PI) / 180);
 /** A unit's faces for the form render: each its role's material slot and its colour (no light in it), its corners'
  *  normals smoothed across the faces that meet there within the crease. */
-export function unitFormFaces(kind) {
+export function unitFormFaces(kind, livery = undefined) {
   const U = GROUND_UNITS[kind];
   if (!U) throw new Error(`groundforce: '${kind}' is not a unit (${GROUND_UNIT_IDS.join(', ')})`);
-  const k = GROUNDFORCE_SCALE, C = colours(U);
+  const k = GROUNDFORCE_SCALE, C = livery === undefined ? colours(U) : { ...colours(U), ...unitLivery(livery) };
   const faces = partsOf(U, true).map((f) => { const corners = f.corners.map((c) => [c[0] * k, c[1] * k, c[2] * k]); return { corners, role: f.role, n: normalOf(corners), w: areaOf(corners), bone: f.bone ?? null }; });
   const key = (p) => p.map((v) => Math.round(v * 200)).join(',');
   const at = new Map();
@@ -919,9 +920,9 @@ export function unitFormFaces(kind) {
 export const UNIT_CEL = Object.freeze({ shade: 0.6, cool: '#26304a', coolBy: 0.18 });
 const celShade = (hex) => { const C = UNIT_CEL, c = hexRgb(hex), k = hexRgb(C.cool); return rgbHex(c.map((v, i) => v * C.shade * (1 - C.coolBy) + k[i] * C.coolBy)); };
 
-export function unitFigure(kind, { form = false, setting = null, cel = false, span = null, palette = null } = {}) {
-  if (cel) return unitCelFigure(kind, { span, palette });
-  const U = GROUND_UNITS[kind], faces = unitFaces(kind);
+export function unitFigure(kind, { form = false, setting = null, cel = false, span = null, palette = null, livery } = {}) {
+  if (cel) return unitCelFigure(kind, { span, palette: livery === undefined ? palette : { ...unitLivery(livery), ...palette } });
+  const U = GROUND_UNITS[kind], faces = unitFaces(kind, livery);
   // (a card with rotors, `hubs`: a bone each, at its hub, spun flat about the vertical by the figure's `roll` clip, each its
   // `turns` way; the rest the root)
   const hubs = U && U.hubs ? U.hubs() : [], spun = hubs.map((_, i) => `rotor${i}`);
@@ -932,9 +933,12 @@ export function unitFigure(kind, { form = false, setting = null, cel = false, sp
   const opts = hubs.length ? { keys: 12, rolls: spun, axis: 'z', ...(U.turns ? { turns: [...U.turns] } : {}) } : { keys: 2, rolls: [] };
   const walk = (fig) => (legs.length ? { ...fig, clips: { ...fig.clips, roll: crawlClip(bones) } } : fig);
   if (form) {
-    const F = unitFormFaces(kind);
+    const F = unitFormFaces(kind, livery);
+    const materials = livery === undefined ? UNIT_MATERIALS : {
+      ...UNIT_MATERIALS, sensor: { ...UNIT_MATERIALS.sensor, emissive: unitLivery(livery).sensor },
+    };
     const fig = walk(packVehicleFigure(bones, byBone(faces), { ...opts, form: byBone(F) }));
-    return { ...fig, form: { ...formLight(skyMood(setting?.sky), UNIT_MATERIALS, {}), normalBias: 0.1 }, groundforce: { kind, label: U.label, faces: F.length, form: true } };
+    return { ...fig, form: { ...formLight(skyMood(setting?.sky), materials, {}), normalBias: 0.1 }, groundforce: { kind, label: U.label, faces: F.length, form: true } };
   }
   const fig = walk(packVehicleFigure(bones, byBone(faces), opts));
   return { ...fig, groundforce: { kind, label: U.label, faces: faces.length } };

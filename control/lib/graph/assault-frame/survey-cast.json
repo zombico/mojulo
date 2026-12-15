@@ -1,0 +1,13 @@
+{
+  "player": { "profile": "survey", "palette": "foundry" },
+  "allies": {
+    "cole": { "profile": "command", "palette": "signal" }
+  },
+  "groups": {
+    "scout": { "livery": "cobalt" },
+    "pair": { "livery": "cobalt" },
+    "swarm": { "livery": "cobalt" },
+    "rhino": { "profile": "bulwark", "palette": "cobalt" },
+    "hunter": { "profile": "pursuit", "palette": "cobalt" }
+  }
+}
