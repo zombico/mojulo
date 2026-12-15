@@ -2,13 +2,13 @@ import { it, expect } from 'vitest';
 import { encodePngRgba } from '../landscape/surface-textures.js';
 import { decodePng } from '../era/tone.js';
 import { mapDecorScript } from '../scene/channels/map-decor.js';
-import { paintMap } from './map-paint.js';
+import { paintMapTextures } from './map-paint.js';
 
 it('retains texture alpha and shade, without recoloring other texture roles', () => {
   const original = 'data:image/png;base64,' + encodePngRgba(Buffer.from([10, 80, 20, 0, 170, 209, 170, 222]), 2, 1).toString('base64');
   const key = 'isekai:isekai-meadow:blades-lit';
   const textures = { [key]: original, 'isekai:isekai-meadow:rock-lit': original };
-  paintMap({}, [], { grass: '#e89730' }, 1, textures);
+  paintMapTextures(textures, { grass: '#e89730' });
   const { px } = decodePng(textures[key]);
   expect([px[3], px[7]]).toEqual([0, 222]);
   expect(px[4]).toBeGreaterThan(px[0]);
@@ -57,3 +57,14 @@ it('keeps the same leaf pattern at the same simulation time with four batches fo
   step(0);
   expect(batches[3].values[0]).toEqual(first);
 });
+
+it('paints generated meadow grass after the texture bank resolves', async () => {
+  const { resolveWorldScene } = await import('../worlds/world-scene.js');
+  const level = { paint: { grass: '#d89138' }, kit: 'isekai-meadow', seed: 2555,
+    grid: { tile: 24, rows: ['...', '###'] } };
+  const { payload } = await resolveWorldScene({ ref: 'autumn', title: 'Autumn', manifest: { kind: 'map', level } });
+  const { px } = decodePng(payload.textures['isekai:isekai-meadow:blades-lit']);
+  let painted = 0;
+  for (let i = 0; i < px.length; i += 4) if (px[i + 3] && px[i] > px[i + 1]) painted++;
+  expect(painted).toBeGreaterThan(0);
+}, 45000);

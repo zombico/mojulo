@@ -708,7 +708,7 @@ export function gridScene(m, ctx = {}, { buildStage, tileCasters = null, dry = f
   // shrubs in the painted ones' place, worlds/world-scene.js; none on a painted read)
   const PLT = onePlants(plants);
   const LG = oneGrass(grass, works.faces.length ? works.paved : null), FA = Z ? oneFauna(fauna, box[2] - box[0], box[3] - box[1], box) : oneFauna(fauna, W, H), HD = oneHerds(fauna);
-  if (paint) paintMap(page, out.faces, paint, seed, out.textures);
+  if (paint) paintMap(page, out.faces, paint, seed);
   return {
     ...page,
     ...(paint?.leaves || spans.length ? { mapDecor: { seed, spans, lanterns: paint.lanterns,

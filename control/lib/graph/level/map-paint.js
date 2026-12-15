@@ -25,26 +25,12 @@ export function readMapPaint(p, at = 'level.paint') {
 const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 const tint = (base, gain) => '#' + rgb(base).map(c => Math.min(255, Math.round(c * gain)).toString(16).padStart(2, '0')).join('');
 
-export function paintMap(page, faces, p, seed, textures) {
+export function paintMap(page, faces, p, seed) {
   if (p.zenith || p.horizon) {
     page.sky = { ...page.sky, ...(p.zenith && { zenith: rgb(p.zenith) }), ...(p.horizon && { horizon: rgb(p.horizon) }) };
     if (p.horizon) page.bg = p.horizon;
   }
   if (p.haze) page.haze = { color: p.haze, density: 0.009 };
-  // Textured cards carry their own colour. Retain alpha (including the cutout) and the baked light.
-  for (const [name, url] of Object.entries(textures)) {
-    const role = name.match(/^isekai:[^:]+:(blades|rock|cumulus)-/)?.[1];
-    const color = p[{ blades: 'grass', rock: 'rock', cumulus: 'cloud' }[role]];
-    if (!color) continue;
-    const image = decodePng(url);
-    if (!image) continue;
-    const { px, W, H } = image, base = rgb(color);
-    for (let i = 0; i < px.length; i += 4) {
-      const gain = 0.2 + (px[i] * 0.25 + px[i + 1] * 0.65 + px[i + 2] * 0.1) / 190;
-      for (let c = 0; c < 3; c++) px[i + c] = Math.min(255, Math.round(base[c] * gain));
-    }
-    textures[name] = 'data:image/png;base64,' + encodePngRgba(px, W, H).toString('base64');
-  }
   const cache = new Map();
   for (const f of faces) {
     const role = roles[f.group];
@@ -89,4 +75,21 @@ export function laneLights(cell, tile, faces) {
     }
     return [a, b, height];
   }).filter(pos => Number.isFinite(pos[2]));
+}
+
+export function paintMapTextures(textures, p) {
+  // Textured cards carry their own colour. Retain alpha (including the cutout) and the baked light.
+  for (const [name, url] of Object.entries(textures)) {
+    const role = name.match(/^isekai:[^:]+:(blades|rock|cumulus)-/)?.[1];
+    const color = p[{ blades: 'grass', rock: 'rock', cumulus: 'cloud' }[role]];
+    if (!color) continue;
+    const image = decodePng(url);
+    if (!image) continue;
+    const { px, W, H } = image, base = rgb(color);
+    for (let i = 0; i < px.length; i += 4) {
+      const gain = 0.2 + (px[i] * 0.25 + px[i + 1] * 0.65 + px[i + 2] * 0.1) / 190;
+      for (let c = 0; c < 3; c++) px[i + c] = Math.min(255, Math.round(base[c] * gain));
+    }
+    textures[name] = 'data:image/png;base64,' + encodePngRgba(px, W, H).toString('base64');
+  }
 }

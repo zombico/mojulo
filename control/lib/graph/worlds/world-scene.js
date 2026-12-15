@@ -1006,6 +1006,11 @@ export async function resolveWorldScene(sketch, viewOpts = {}) {
     const reps = Array.isArray(payload.repeats) ? payload.repeats : Array.isArray(sketch.manifest.repeats) ? sketch.manifest.repeats : [];
     const repeatFaces = reps.flatMap((r) => (Array.isArray(r?.template) ? r.template : []));
     const textures = collectFaceTextures(repeatFaces.length ? [...payload.faces, ...repeatFaces] : payload.faces, { ...(payload.textures || {}) });
+    // Map cards acquire their generated PNGs here, after grid placement. Leave explicit overrides alone.
+    if (sketch.manifest.kind === 'map' && sketch.manifest.level?.paint) {
+      const { paintMapTextures } = await import('../level/map-paint.js');
+      paintMapTextures(textures, sketch.manifest.level.paint);
+    }
     const manifestTex = sketch.manifest.textures;
     if (manifestTex && typeof manifestTex === 'object') {
       for (const [k, v] of Object.entries(manifestTex)) if (typeof v === 'string') textures[k] = v;
