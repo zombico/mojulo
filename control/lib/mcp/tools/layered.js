@@ -97,6 +97,7 @@ import { validateGenki, genkiStand } from '@/lib/graph/polygonizer/anime-genki';
 import { ANIME_STYLE_NAMES, validateAnimeStyle, resolveAnimeStyle, animeStyleOf } from '@/lib/graph/polygonizer/anime-styles';
 import { muscleShirt, validateMuscleShirt } from '@/lib/graph/musculature';
 import { densify, grainOf } from '@/lib/graph/musculature/passes';
+import { balanceAnimeSeat } from '@/lib/graph/polygonizer/anime-body-contours';
 import { withAnimeKnees } from '@/lib/graph/polygonizer/anime-knee';
 import { withAnimeWrists } from '@/lib/graph/polygonizer/anime-wrist';
 import { withAnimeShoulders } from '@/lib/graph/polygonizer/anime-shoulder';
@@ -328,7 +329,10 @@ function expandHeroAwarePlan(plan, hero, geocube = null) {
   const shoulders = hero?.animeShoulders ? withAnimeShoulders(segmented) : segmented;
   const wrists = hero?.animeWrists ? withAnimeWrists(shoulders) : shoulders;
   const knees = hero?.animeKnees ? withAnimeKnees(wrists) : wrists;
-  return hero?.animePelvis ? { ...knees, rig: { ...knees.rig, pelvicRoll: true } } : knees;
+  if (!hero?.animePelvis) return knees;
+  const balanced = hero.animeStyle === 'modern-anime' && castOf(hero.cast, 'anime')?.silhouette === 'female'
+    ? balanceAnimeSeat(knees) : knees;
+  return { ...balanced, rig: { ...balanced.rig, pelvicRoll: true } };
 }
 /** THE REALISTIC HEAD ON THE LOFTED BODY (fighter wiring): a lofted hero (the tiered body, a codename's, under its muscle
  * shirt) wearing `head: 'relational'` has it swapped in on the body as it stands, after the shirt has carried the neck

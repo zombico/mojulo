@@ -36,3 +36,24 @@ for (const cast of ['female','male']) it('keeps the '+cast+' shorts connected ac
   const pinned = { ...recipe.parts, loop:{pin:{parent:'bottomSeat_pelvis'}} };
   expect(joinShorts(mesh,pinned,{})).toBe(mesh);
 },30000);
+
+it('reduces modern female rear projection together with the shorts and keeps the hip sockets and width', () => {
+  const build = animePelvis => expandLayeredManifest({ kind:'layered', hero:heroRecord({
+    cast:'female', head:'anime', animeStyle:'modern-anime', look:'heroine', animePelvis,
+    outfit:{ type:'outfit', style:'bikeShorts', laws:20 },
+  }) }).recipe;
+  const base = build(false), fitted = build(true);
+  expect(fitted.rig.joints).toEqual(base.rig.joints);
+  const rear = (recipe,name) => -Math.min(...recipe.parts[name].stations.flatMap(row=>Object.values(row.points).map(p=>p[1])));
+  for (const name of ['pelvis','bottomSeat_pelvis','bottomLeg_thighR','bottomLeg_thighL']) {
+    const ratio = rear(fitted,name)/rear(base,name);
+    expect(ratio).toBeGreaterThan(.73);
+    expect(ratio).toBeLessThan(.88);
+    const rows = base.parts[name].stations;
+    expect(fitted.parts[name].stations.every(({points},i)=>Object.entries(points).every(([k,[x,y,z]])=>{
+      const p = rows[i].points[k];
+      return x===p[0] && z===p[2] && (p[1]<0 || y===p[1]);
+    }))).toBe(true);
+  }
+  expect(rear(fitted,'bottomSeat_pelvis')).toBeGreaterThan(rear(fitted,'pelvis'));
+});
