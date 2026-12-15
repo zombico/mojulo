@@ -3,15 +3,15 @@ import { heroRecord, heroPlanOf, expandLayeredManifest } from '../../mcp/tools/l
 import { compileLayered, auditLayered } from './station-loft.js';
 import { poseLayered } from './hero-gesture.js';
 
-function build(cast, dress, enabled, bodice = false) {
+function build(cast, dress, enabled, laws) {
   const top = { family: 'woven', fit: 'fitted', sleeve: 'long', hem: 'waist' };
   const language = dress ? { top, dress, bottom: { kind: 'skirt', leg: 'midi', cut: 'aline' }, tuck: true }
     : { top, bottom: { family: 'woven', fit: 'fitted', leg: 'long' } };
   const hero = heroRecord({ cast, head: 'anime', animeStyle: 'modern-anime', hair: 'none',
     look: cast === 'female' ? 'heroine' : 'lead',
-    outfit: { type: 'outfit', style: dress ? 'sundress' : 'casual', language } });
+    outfit: { type: 'outfit', laws, style: dress ? 'sundress' : 'casual', language } });
   const plan = heroPlanOf(hero);
-  if (enabled) plan.tailoring = { ...plan.tailoring, transitions: { knees: !dress, waist: dress, bodice } };
+  if (enabled) plan.tailoring = { ...plan.tailoring, transitions: { knees: !dress, waist: dress } };
   const { recipe } = expandLayeredManifest({ kind: 'layered', hero, plan }, { from: 'plan' });
   const mesh = compileLayered(recipe);
   expect(Object.entries(auditLayered(mesh)).filter(([, a]) => !a.pass).map(([k]) => k)).toEqual([]);
@@ -49,8 +49,8 @@ describe.each(['male', 'female'])('garment transitions on %s', cast => {
 });
 
 it('shapes the fitted front without changing the body, belt or waist', () => {
-  const before = build('female', true, true).recipe.parts;
-  const after = build('female', true, true, true).recipe.parts;
+  const before = build('female', true, true, 12).recipe.parts;
+  const after = build('female', true, true).recipe.parts;
   for (const key of ['torso', 'bustR', 'bustL', 'belt_skirt', 'skirt_skirt']) {
     expect(after[key]).toEqual(before[key]);
   }
@@ -58,6 +58,7 @@ it('shapes the fitted front without changing the body, belt or waist', () => {
   const start = rows.findIndex(row => row.id === 'st1');
   expect(rows.slice(0, start + 1)).toEqual(before.top_torso.stations.slice(0, start + 1));
   const [lower, apex, upper] = rows.slice(start + 2, start + 5).map(row => row.points);
+  expect(apex).not.toEqual(before.top_torso.stations[start + 3].points);
   expect(apex.frontR[1]).toBeGreaterThan(Math.max(lower.frontR[1], upper.frontR[1], apex.front[1]));
   expect(apex.frontL[1]).toEqual(apex.frontR[1]);
   expect(apex.frontL[0]).toEqual(-apex.frontR[0]);

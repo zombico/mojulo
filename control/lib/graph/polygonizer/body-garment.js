@@ -62,6 +62,7 @@
  * (it blouses over the belt). Absent, as before. A piece that RISES to the neck (riseToNeck) is marked
  * `risen`: its upper rings are not level, so what fits it later reads each point at its own height. Pure, deterministic.
  */
+import { shapeBodice, clearBodice } from './garment-transitions.js';
 import { SLOT_FAMILIES } from './station-loft-plan.js';
 import * as dmath from '../../util/dmath.js';
 import { rigidityErrors } from './rigidity.js';
@@ -87,7 +88,7 @@ const YOKE_RAMP = 0.5;
 
 /** a hull piece's part name (body-garment's own: `<id>_skirt`, `_panel`, `_cape`, `_hood`) */
 const HULL_FIT = /_(skirt|panel|cape|hood)$/;
-const GARMENT_FIELDS = ['petalCloth', 'petalTrim', 'drapeCut', 'seatProfile', 'thighFlex', 'seatSeam', 'seatArc', 'trouserFold', 'joinSeat', 'bridgeChest', 'hangFrom', 'id', 'part', 'u', 'run', 'ease', 'flare', 'over', 'group', 'fit', 'toe', 'heel', 'rings', 'from', 'to', 'drape', 'thick', 'rigidity', 'material', 'proportional', 'dense', 'around', 'girth', 'head', 'open', 'waistband', 'collar', 'swell', 'lie', 'worn', 'point', 'depth', 'budget', 'shoulder', 'armhole', 'cinch', 'capeArm', 'hoodRound', 'hemCut', 'waistEase', 'insideGroup', 'arms', 'torn', 'hang'];
+const GARMENT_FIELDS = ['petalCloth', 'petalTrim', 'drapeCut', 'seatProfile', 'thighFlex', 'seatSeam', 'seatArc', 'trouserFold', 'joinSeat', 'bridgeChest', 'contourFront', 'hangFrom', 'id', 'part', 'u', 'run', 'ease', 'flare', 'over', 'group', 'fit', 'toe', 'heel', 'rings', 'from', 'to', 'drape', 'thick', 'rigidity', 'material', 'proportional', 'dense', 'around', 'girth', 'head', 'open', 'waistband', 'collar', 'swell', 'lie', 'worn', 'point', 'depth', 'budget', 'shoulder', 'armhole', 'cinch', 'capeArm', 'hoodRound', 'hemCut', 'waistEase', 'insideGroup', 'arms', 'torn', 'hang'];
 /** a trunk piece's SHOULDER words (`shoulder`): its cloth over a sleeve's head, or ending at an armhole on the shoulder */
 export const SHOULDER_WORDS = Object.freeze(['sleeved', 'sleeveless']);
 /** the tiered body's shoulder forms (tiered-form.js tieredSockets: the ball, its cone to the neck's root, its web) */
@@ -146,6 +147,7 @@ export function validateGarments(G) {
     if (P.seatArc !== undefined && typeof P.seatArc !== 'boolean') errs.push(`${at}.seatArc: a boolean`);
     if (P.trouserFold !== undefined && typeof P.trouserFold !== 'boolean') errs.push(`${at}.trouserFold: a boolean`);
     if (P.joinSeat !== undefined && typeof P.joinSeat !== 'boolean') errs.push(`${at}.joinSeat: a boolean`);
+    if (P.contourFront !== undefined && typeof P.contourFront !== 'boolean') errs.push(`${at}.contourFront: a boolean`);
     if (P.bridgeChest !== undefined && typeof P.bridgeChest !== 'boolean') errs.push(`${at}.bridgeChest: a boolean`);
     if (P.lie !== undefined && !Number.isFinite(P.lie)) errs.push(`${at}.lie: the station parameter from which the cloth lies smooth (its dents between rings bridged)`);
     if (P.girth !== undefined && !(P.girth && typeof P.girth === 'object' && !Array.isArray(P.girth) && Object.entries(P.girth).every(([k, v]) => GIRTH_LANDMARKS.includes(k) && Number.isFinite(v) && v >= 0))) errs.push(`${at}.girth: { landmark: metres of girth over the body (≥ 0) } — landmarks ${GIRTH_LANDMARKS.join(', ')}`);
@@ -391,6 +393,11 @@ export function garmentParts(parts, garments, dials = {}) {
       // the neckline (riseToNeck), never the torso's boxy top turned over as a lid
       const risen = P.shoulder && yoke.some(Boolean);
       if (risen) riseToNeck(stations, rings, C, part.slots, { under: [...overs, ...(worn[src] || []).filter((nm) => !HULL_FIT.test(nm)), ...riseForms(parts, worn, P.group, false)].map((nm) => parts[nm]), forms: riseForms(parts, worn, P.group, true).map((nm) => parts[nm]), ease: formEase(parts, P), armhole: P.shoulder === 'sleeveless', inArm, armIn: inArm ?? armVolume(parts), body: parts[src], easeAt, armpit: armpitOf(parts) });
+      if (P.contourFront && src === 'torso' && parts.bustR) {
+        const inner = parts.vest_torso ?? parts.top_torso;
+        if (inner) clearBodice(stations, inner, easeAt);
+        else shapeBodice(stations, part.slots, parts);
+      }
       const name = `${P.id}_${src}`;
       // the caps pinched on the axis a little beyond the end rings (a cap in its ring's plane has no outward side)
       const axis = unit(sub(C[n - 1], C[0])), rad = (j) => mean(part.slots.map((sl) => [dmath.hypot(...sub(stations[j].points[sl], C[j])), 0, 0]))[0];

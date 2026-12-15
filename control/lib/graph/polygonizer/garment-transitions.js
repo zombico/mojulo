@@ -36,7 +36,7 @@ export function fitGarmentTransitions(parts, { knees, waist, bodice } = {}) {
     roll(leg, true);
     roll(shin, false);
   }
-  if (bodice && !parts.outer_torso && parts.top_torso && parts.bustR) shapeBodice(parts);
+  if (bodice && !parts.outer_torso && parts.top_torso && parts.bustR) shapeBodice(parts.top_torso.stations, parts.top_torso.slots, parts);
   if (!waist || parts.outer_torso || !parts.skirt_skirt || !parts.top_torso) return;
   // Carry the tucked bodice under the waistband. Use the narrow row
   // directly above the seam as a guide so the button line stays put.
@@ -56,12 +56,11 @@ export function fitGarmentTransitions(parts, { knees, waist, bodice } = {}) {
   }
 }
 
-// A fitted woven front spans both sides. Follow the high point on each
+// A close-fitting front spans both sides. Follow the high point on each
 // side, easing back into the rib cage at the armhole and below the bust.
-function shapeBodice({ top_torso: top, bustR, torso }) {
-  const rows = top.stations, start = rows.findIndex(row => row.id === 'st1');
-  if (start < 0 || rows[start + 6]?.id !== 'st2_st3_50' || top.slots.length !== 12) return;
-  if (!['front', 'frontR', 'frontSideR', 'sideR', 'sideL', 'frontSideL', 'frontL'].every(slot => top.slots.includes(slot))) return;
+export function shapeBodice(rows, slots, { bustR, torso }) {
+  if (!bustR?.stations?.length || !torso || slots.length !== 12) return;
+  if (!['front', 'frontR', 'frontSideR', 'sideR', 'sideL', 'frontSideL', 'frontL'].every(slot => slots.includes(slot))) return;
   const apex = bustR.stations.map(row => row.points.front).reduce((a, b) => a[1] > b[1] ? a : b);
   const rib = torso.stations.find(row => row.id === 'st1_st2_50')?.points;
   if (!rib) return;
@@ -76,8 +75,13 @@ function shapeBodice({ top_torso: top, bustR, torso }) {
     [.94, 1.26, .46, .83, .59, 1.29],
     [.72, .81, .53, .88, .27, 1.38],
   ];
-  for (const [i, [centre, depth, panel, turn, flank, width]] of section.entries()) {
-    const p = rows[start + i + 1].points;
+  // Sample by torso coordinate, including the extra rows at a cropped
+  // hem or binding. Leave the original waist and upper yoke in place.
+  for (const { u, points: p } of rows) {
+    if (!(u > 1 && u < 2.5)) continue;
+    const index = clamp(u - 1.25) * 4;
+    const i = Math.floor(index), next = section[Math.min(i + 1, section.length - 1)];
+    const [centre, depth, panel, turn, flank, width] = section[i].map((a, k) => a + (next[k] - a) * (index - i));
     const span = rib.sideR[0] * width;
     p.front[1] = round(rib.front[1] + centre * rise);
     for (const side of ['R', 'L']) {
@@ -88,6 +92,28 @@ function shapeBodice({ top_torso: top, bustR, torso }) {
       outer[0] = round(x * turn);
       outer[1] = round(rib.front[1] + flank * rise);
       p['side' + side][0] = round(x);
+    }
+  }
+}
+
+// Put the outer panel breaks over the inner ones. Otherwise a long
+// triangle from sternum to armpit cuts across the shirt between samples.
+export function clearBodice(rows, inner, easeAt) {
+  for (const [i, { u, points }] of rows.entries()) {
+    if (!(u > 1 && u < 2.5)) continue;
+    const j = inner.stations.findIndex(row => row.u >= u);
+    if (j < 0) continue;
+    const b = inner.stations[j], a = inner.stations[j - 1] ?? b;
+    if (u < a.u) continue;
+    const t = a === b ? 1 : (u - a.u) / (b.u - a.u);
+    const gap = Math.max(.0075, easeAt(i));
+    for (const slot of ['front', 'frontR', 'frontL', 'frontSideR', 'frontSideL']) {
+      const p = points[slot], q = a.points[slot], r = b.points[slot];
+      if (!p || !q || !r) continue;
+      const x = q[0] + (r[0] - q[0]) * t, y = q[1] + (r[1] - q[1]) * t;
+      const side = slot.startsWith('frontSide');
+      p[0] = round(x + Math.sign(x) * gap * (side ? .82 : .25));
+      p[1] = round(Math.max(p[1], y + gap));
     }
   }
 }

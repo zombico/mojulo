@@ -28,7 +28,7 @@ import { collarSpec, collarRun } from './collar.js';
 import { FOOTWEAR } from '../footwear/styles.js';
 import { camoTone, isCamo } from './camouflage.js';
 import { headOf, helmetKit, helmetTones } from '../headgear/helmets.js';
-import { OUTFIT_LAWS_VERSION, FAMILIES, SKIRT_CUTS, TROUSER_CUTS, BREECHES, BREECHES_SWELL, outfitProportion, stepLength } from './principles.js';
+import { OUTFIT_LAWS_VERSION, supportsOutfitLaws, FAMILIES, SKIRT_CUTS, TROUSER_CUTS, BREECHES, BREECHES_SWELL, outfitProportion, stepLength } from './principles.js';
 import { SEEDED_OUTFITS, validateOutfitCard } from './styles.js';
 import { materialsErrors } from '../materials/dress-materials.js';
 import { MOTIFS } from '../polygonizer/station-loft-adorn.js';
@@ -84,7 +84,7 @@ export function validateOutfitBuild(build) {
   if (build.intent !== undefined && !(build.intent && typeof build.intent === 'object' && !Array.isArray(build.intent))) errs.push('outfit.intent: { palette: { base, secondary, trim, accent, leather? }, symmetry?, side?, distort? }');
   if (build.intent !== undefined && build.pieces === undefined) errs.push('outfit.intent: the intent of designed pieces; give outfit.pieces with it');
   for (const k of Object.keys(build)) if (!['type', 'style', 'dials', 'language', 'laws', 'detail', 'pieces', 'intent', 'materials'].includes(k)) errs.push(`outfit.${k}: not a build field (type, style, dials, language, laws, detail, pieces, intent, materials)`);
-  if (build.laws !== undefined && !(Number.isInteger(build.laws) && build.laws >= 1 && build.laws <= OUTFIT_LAWS_VERSION)) errs.push(`outfit.laws: ${build.laws} is unknown — this kernel carries outfit laws 1 … ${OUTFIT_LAWS_VERSION}`);
+  if (build.laws !== undefined && !supportsOutfitLaws(build.laws)) errs.push(`outfit.laws: ${build.laws} is unknown — this kernel carries outfit laws 1–12 and ${OUTFIT_LAWS_VERSION}`);
   return errs;
 }
 // a slot of another KIND (a skirt for trousers) replaces the card's, never merges with it: a trouser's fit or cut is no
@@ -301,6 +301,16 @@ export function expandOutfit(build, { have, scale: k = 1, drawn = null, shirtSur
       if (piece.id === 'topTail') piece.lie = 0;
     }
   }
+  // Shape the inner garment first so jackets and trims read the new surface.
+  // Petal dresses already coordinate the slip and outer bodice in their own pass.
+  const contourFront = (build.laws ?? OUTFIT_LAWS_VERSION) >= 19 && shirtSurface && drawn === 'anime'
+    && have.has('bust') && !top?.girth && outer?.drapeCut !== 'petal'
+    && (top?.fit === 'skin' || top?.fit === 'fitted');
+  if (contourFront && tops2.some(piece => piece.id === 'top')) {
+    for (const piece of [...tops2, ...vests, ...outs2]) {
+      if (['top', 'vest', 'outer'].includes(piece.id)) piece.contourFront = true;
+    }
+  }
   // Adult anime with the shared finish opts into the continuous clothing surface. Keep paint
   // under a close knit and give its shell a construction allowance, independent of hang.
   // A straight leg stands off the body. Join its seat without borrowing
@@ -380,7 +390,7 @@ export function expandOutfit(build, { have, scale: k = 1, drawn = null, shirtSur
       if (strapless || !worn.has('top') || !have.has('neck')) return false; const fam = top.family ?? 'knit';
       garments.push({ id: 'topRib', part: ['neck'], run: [0.1, r6(0.1 + 0.16 * law.trim)],   // from where the neck leaves the top's yoke
         ease: r6(easeOf(fam) * 1.3), proportional: r6(REF_RADIUS * k), dense: true, group: 'Trim' }); worn.add('topRib'); return true; },
-    buttons: () => { if (!wovenTop || !worn.has('top')) return false; if (!structured) { warnings.push('buttons: the streamlined torso has no front slot to set them on; the placket alone'); return false; }
+    buttons: () => { if (strapless && contourFront) return false; if (!wovenTop || !worn.has('top')) return false; if (!structured) { warnings.push('buttons: the streamlined torso has no front slot to set them on; the placket alone'); return false; }
       // (down the top's own window: a cropped top's starts at 1.4 of the torso, and a button below it had no cloth to sit on)
       rows.push({ part: on('top', 'torso'), t: 'front', s: [lengths.hem === 'crop' ? 1.85 : 0.45, 3.6], step: r6(0.55 * law.buttonStep), shape: 'stud', r: r6(0.0045 * law.button * k), h: r6(0.0028 * law.button * k), m: 8, group: 'Button' }); return true; },
     belt: () => { if ((covered && lang.outer.hem !== 'waist' && focal !== 'belt') || !bottom || vest || ((bottom.family ?? 'woven') !== 'woven' && focal !== 'belt')) return false;   // law 7: a knit waist is elastic, no loops; a waistcoat over braces
@@ -512,7 +522,7 @@ export function expandOutfit(build, { have, scale: k = 1, drawn = null, shirtSur
   const finish = constructed && layer
     ? { cloth: layer.cloth ?? (outer ? 'canvas' : 'cotton'), tuck: !!tuck } : null;
   if (finish) tones.PanelSeam = shade((outer ? tones.Outer : T.Top) ?? '#888888', .73);
-  const tailoring = finish || tailored || shaped || tie || vestFront || jacket || shirtFit ? { ...(finish ? { finish } : {}), ...(shirtFit ? { shirt: { fit: true } } : {}), ...(jacket ? { jacket } : {}), ...(vestFront ? { vest: vestFront } : {}), ...(tailored || shaped ? { outer: { ...(tailored ? { front: outer.front ?? 'single', lapel: outer.lapel ?? (outer.front === 'double' ? 'peak' : 'notch'), buttons: outer.buttons ?? (outer.front === 'double' ? 3 : 2), open: !!outer.open } : {}), ...shape } } : {}), ...(tie ? { tie: { group: 'Tie' } } : {}) } : null;
+  const tailoring = finish || tailored || shaped || tie || vestFront || jacket || shirtFit ? { ...(finish ? { finish } : {}), ...(shirtFit ? { shirt: { fit: true, ...(contourFront ? { contourFront: true } : {}) } } : {}), ...(jacket ? { jacket } : {}), ...(vestFront ? { vest: vestFront } : {}), ...(tailored || shaped ? { outer: { ...(tailored ? { front: outer.front ?? 'single', lapel: outer.lapel ?? (outer.front === 'double' ? 'peak' : 'notch'), buttons: outer.buttons ?? (outer.front === 'double' ? 3 : 2), open: !!outer.open } : {}), ...shape } } : {}), ...(tie ? { tie: { group: 'Tie' } } : {}) } : null;
   if (tailored) tones.Lapel = card.tones?.Lapel ?? shade(T.Outer ?? tones.Outer ?? '#444444', finish ? .72 : 1.12);
   // (a jacket's knit rib, the card's `Rib` tone, else a deep shade off the jacket's own)
   if (jacket?.rib) tones.Rib = card.tones?.Rib ?? shade(T.Outer ?? tones.Outer ?? '#444444', 0.55);

@@ -105,7 +105,20 @@ export function authoredKit(recipe, adorn, { tailoring = null } = {}) {
   for (const [k, P] of Object.entries(standCollar(recipe, cloth))) { parts[k] = P; if (cloth[k]) cloth[k] = P; }
   for (const [k, P] of Object.entries(fitJacket(recipe, cloth))) { parts[k] = P; cloth[k] = P; }
   // (a shirt worn outermost, fitted the same way: `tailoring.shirt`)
-  if (tailoring?.shirt?.fit) for (const [k, P] of Object.entries(fitShirt(recipe, cloth))) { parts[k] = P; cloth[k] = P; }
+  if (tailoring?.shirt?.fit) for (const [k, P] of Object.entries(fitShirt(recipe, cloth))) {
+    // The collar pass cinches to the bare trunk. Retain the fitted front
+    // over the separate bust forms while still cinching the back and hem.
+    if (k === 'top_torso' && tailoring.shirt.contourFront && P0.bustR) {
+      for (const [i, row] of P.stations.entries()) {
+        if (row.u <= 1 || row.u >= 2.5) continue;
+        for (const slot of P.slots) if (/^(front|side)/.test(slot)) {
+          row.points[slot] = [...cloth[k].stations[i].points[slot]];
+        }
+      }
+    }
+    parts[k] = P;
+    cloth[k] = P;
+  }
   for (const [k, P] of Object.entries(sleeveSeams(recipe, cloth))) { parts[k] = P; cloth[k] = P; }
   for (const [k, P] of Object.entries(shoulderUnderJacket(recipe, cloth))) { parts[k] = P; if (cloth[k]) cloth[k] = P; }
   const skin = ['torso', 'pelvis'].map((k) => P0[k]).filter(Boolean);

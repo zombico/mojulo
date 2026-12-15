@@ -14,4 +14,12 @@ Use waist for a fitted tucked top with a belted A-line skirt. The top grades fro
 
 Check standing, deep knee bend, trunk curl and reach on both adult anime builds. Compare the knee in profile and the buckle and side edges at the front and three-quarter angles. Revalidate against newer garment laws before promoting.
 
-For the modern anime heroine's fitted woven dress, add `bodice: true` to the transitions object. This study redistributes the existing front panel vertices across five rows. It uses breast projection and rib width to shape the cloth, leaving the skeleton and the skin untouched. The profile is tuned to this cut and build. Check other sizes and fabrics before using it more broadly.
+## December 15 · shared front contour
+
+New adult anime outfit cards use outfit law 19. The source available here carries laws 1–12. Numbers 13–18 are reserved for the separate studies and remain unsupported on this branch. Keep those numbers distinct when integrating. Existing law 12 and earlier recipes retain their recorded fits. To compare a previous outfit, mint a new copy with its outfit law omitted and keep the original for reference.
+
+For a close or fitted top over a bust, the expander selects `contourFront`. The generator samples the profile by torso position, using rib width and bust projection. The front remains continuous across the centre. Waistcoats and jackets follow the inner panel positions before their own tailoring. The collared shirt pass preserves the front while it cinches the back. A strapless top skips the full-height button row.
+
+The earlier `transitions.bodice` switch remains available for authored studies. No switch is required on new eligible cards. Loose and eased tops, explicit girth, Iris petal construction and other body systems retain their own treatment. This change does not enable the knee or waist studies by default.
+
+The tests project bust vertices against the shirt triangles at rest and in a curl and reach. The suit check also projects both shirt peaks against the jacket. These are sampled poses, not a continuous cloth collision solver.
