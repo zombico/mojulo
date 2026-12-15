@@ -1,3 +1,4 @@
+import { fitGarmentTransitions } from './garment-transitions.js';
 import { finishOutfit } from './garment-finish.js';
 import { gradePetalWaist, shapePetalDress } from './petal-dress.js';
 /**
@@ -425,10 +426,13 @@ export function expandPlan(plan, { body = null, kit = null } = {}) {
   // body detail, then adornment: the dragon's passes as data, baked as pinned parts on the refined rest carrier (a
   // pinned part inherits its pin face's weights; refinement extends the bind blends so skinning is unchanged)
   // the KIT as pieces (the `kit` hook): made on the dressed recipe, the kernel baking what it leaves
+  const tailoring = petalDress && plan.tailoring?.transitions
+    ? { ...plan.tailoring, transitions: null } : plan.tailoring ?? null;
+  if (tailoring?.transitions) fitGarmentTransitions(recipe.parts, tailoring.transitions);
   let adorn = plan.adorn;
   if (kit && (adorn?.length || plan.tailoring || plan.garments?.length)) {
     const errs = adorn ? validateKit(adorn, recipe.parts) : []; if (errs.length) fail(`adorn: ${errs.join('; ')}`);
-    let K; try { K = kit(recipe, adorn ?? [], { tailoring: plan.tailoring ?? null }); } catch (err) { fail(`adorn: ${err.message}`); }
+    let K; try { K = kit(recipe, adorn ?? [], { tailoring }); } catch (err) { fail(`adorn: ${err.message}`); }
     Object.assign(recipe.parts, K.parts);
     if (adorn) adorn = adorn.filter((A) => !K.taken.has(A.id));
   }

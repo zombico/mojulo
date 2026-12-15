@@ -12,12 +12,15 @@ const build = (fit, laws) => ({ type: 'outfit', style: 'casual', laws, language:
 
 // Project each chest vertex onto the actual shirt triangles from the front.
 // A matching paint group would hide an intersection in a colour comparison.
-function exposed(mesh) {
+function exposed(mesh, jacket = false) {
   const shirt = [], chest = new Set();
   for (const face of mesh.faces) {
     const name = mesh.provenance[face[0]].part;
-    if (name === 'top_torso') shirt.push(face.map(i => mesh.vertices[i]));
-    if (/^bust[RL]$/.test(name)) for (const i of face) chest.add(i);
+    if (name === (jacket ? 'outer_torso' : 'top_torso')) shirt.push(face.map(i => mesh.vertices[i]));
+    if (jacket && name === 'top_torso') {
+      for (const i of face) if (/st1_st2_50_st2_g500\.front[RL]$/.test(mesh.pointIds[i])) chest.add(i);
+    }
+    if (!jacket && /^bust[RL]$/.test(name)) for (const i of face) chest.add(i);
   }
   expect(chest.size).toBeGreaterThan(0);
   return [...chest].filter(i => {
@@ -60,3 +63,70 @@ describe('modern anime shirt', () => {
     expect(exposed(poseLayered(mesh, recipe, { armR: { x: .5, y: .08, z: .86 }, armL: { x: -.5, y: .08, z: .86 } }).mesh)).toBe(0);
   }, 120000);
 });
+
+describe('shared bust contour', () => {
+  it('selects close adult anime tops and preserves explicit cuts and older stamps', () => {
+    const front = (fit, laws, drawn = 'anime', shirtSurface = true) =>
+      expandOutfit(build(fit, laws), { have, drawn, shirtSurface }).garments.find(p => p.id === 'top')?.contourFront;
+    expect(front('skin')).toBe(true);
+    expect(front('fitted')).toBe(true);
+    expect(front('fitted', 12)).toBeUndefined();
+    expect(front('loose')).toBeUndefined();
+    expect(front('eased')).toBeUndefined();
+    expect(front('fitted', undefined, null)).toBeUndefined();
+    expect(front('fitted', undefined, 'anime', false)).toBeUndefined();
+  });
+
+  it.each([{ hem: 'crop' }, { neckline: 'strapless' }])('fits extra edge rows for %o', cut => {
+    const outfit = build('fitted');
+    outfit.language.top = { family: 'woven', ...cut };
+    const hero = heroRecord({ cast: 'female', head: 'anime', animeStyle: 'modern-anime', hair: 'none', outfit });
+    const { recipe } = expandLayeredManifest({ kind: 'layered', hero });
+    const rows = recipe.parts.top_torso.stations;
+    const apex = rows.find(row => row.u === 1.75).points;
+    expect(apex.frontR[1]).toBeGreaterThan(apex.front[1]);
+    expect(rows.some(row => row.u > 1 && row.u < 2.5 && !Number.isInteger(row.u * 4))).toBe(true);
+    const audit = auditLayered(compileLayered(recipe));
+    expect(Object.keys(audit).filter(key => !audit[key].pass)).toEqual([]);
+  }, 60000);
+
+  for (const [style, animeBody] of [['casual', 'shonen-high'], ['blouse', 'maki'], ['office', 'maki'], ['suit', 'mizuki'], ['sundress', 'kale']]) {
+    it('covers ' + style + ' on ' + animeBody + ' through bend and reach', () => {
+      const hero = heroRecord({ cast: 'female', head: 'anime', animeStyle: 'modern-anime', animeBody,
+        hair: 'none', outfit: { type: 'outfit', style } });
+      const { recipe, plan } = expandLayeredManifest({ kind: 'layered', hero });
+      expect(plan.garments.find(p => p.id === 'top')?.contourFront).toBe(true);
+      const mesh = compileLayered(recipe);
+      for (const pose of [{}, { spine: { curl: .57 } }, { armR: { x: .5, y: .08, z: .86 } }]) {
+        const posed = poseLayered(mesh, recipe, pose).mesh;
+        expect(exposed(posed), JSON.stringify(pose)).toBe(0);
+        if (style === 'suit') expect(exposed(posed, true), 'jacket ' + JSON.stringify(pose)).toBe(0);
+      }
+    }, 120000);
+  }
+});
+
+it('keeps the far panel behind the centre from the high shoulder view', () => {
+  const fit = laws => {
+    const hero = heroRecord({ cast: 'female', head: 'anime', animeStyle: 'modern-anime',
+      look: 'heroine', hair: 'none', outfit: { type: 'outfit', style: 'casual', laws } });
+    return expandLayeredManifest({ kind: 'layered', hero }).recipe.parts;
+  };
+  const old = fit(19), revised = fit(20);
+  // At 79 degrees of yaw the far panel used to extend beyond the
+  // centre. Downward pitch separates the peaks vertically on screen.
+  const yaw = 79 * Math.PI / 180;
+  const screenX = ([x, y]) => x * Math.cos(yaw) + y * Math.sin(yaw);
+  const at = (parts, u) => parts.top_torso.stations.find(row => row.u === u).points;
+  const overhang = parts => screenX(at(parts, 1.75).frontL) - screenX(at(parts, 1.75).front);
+  expect(overhang(old)).toBeGreaterThan(0);
+  expect(overhang(revised)).toBeLessThan(0);
+  for (const side of ['L', 'R']) {
+    const depth = u => at(revised, u)['frontSide' + side][1];
+    expect(depth(2.25) - depth(2.5)).toBeLessThan(.015);
+    expect(at(revised, 1.75)['front' + side][1]).toBeGreaterThan(at(revised, 1.75).front[1]);
+    expect(revised['topSleeve_upperArm' + side]).toEqual(old['topSleeve_upperArm' + side]);
+  }
+  expect(at(revised, 3)).toEqual(at(old, 3));
+  expect(at(revised, 1)).toEqual(at(old, 1));
+}, 60000);
