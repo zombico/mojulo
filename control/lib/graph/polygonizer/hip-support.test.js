@@ -41,6 +41,20 @@ it('carries both hip targets through the shared rings and into clip keys', () =>
     const pose = {...poses[1],...override};
     expect(rigNodesAt(R,pose).nodes).toEqual(rigNodesAt(unbalanced,pose).nodes);
   }
+  // A plain squat should bring the neck over the foot without changing
+  // the leg solution. The upper spine opens and the head stays near level.
+  const plain = {crouch:1,sink:.065};
+  const auto = rigNodesAt(R,plain).nodes;
+  const upright = rigNodesAt(R,{...plain,hinge:0}).nodes;
+  expect(auto.neckHub[1]).toBeGreaterThan(auto.ankleR[1]);
+  expect(auto.neckHub[1]).toBeLessThan(auto.toeTipR[1]);
+  for (const k of ['hipR','kneeR','ankleR','toeBaseR','pelvisHub']) expect(auto[k]).toEqual(upright[k]);
+  const tilt = (n,a,b)=>Math.atan2(n[b][1]-n[a][1],n[b][2]-n[a][2])*180/Math.PI;
+  expect(tilt(auto,'pelvisHub','navel')).toBeGreaterThan(tilt(auto,'navel','neckHub'));
+  expect(Math.abs(tilt(auto,'headBase','headTop'))).toBeLessThan(8);
+  const explicit = rigNodesAt(R,{...plain,hinge:45,bend:0,head:{pitch:0}}).nodes;
+  expect(tilt(explicit,'neckHub','headBase')).toBeCloseTo(45,3);
+  expect(tilt(squat.nodes,'pelvisHub','navel')).toBeCloseTo(45,3);
   const fixed = {...R,pelvicRoll:false};
   for (const pose of [ {}, poses[2], {support:'L',crouch:.8,hinge:35} ]) {
     expect(rigNodesAt(R,pose).nodes.pelvisTilt).toEqual(rigNodesAt(fixed,pose).nodes.pelvisTilt);

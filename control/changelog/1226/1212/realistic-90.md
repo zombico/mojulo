@@ -45,3 +45,5 @@ Law 90 knees now share one surface between thigh and shin. Two extra rows ease t
 At deep hip flexion, the Law 90 hip targets now spread compression across the front of the upper thigh to smooth the peak at the pelvis. This uses the existing clip targets and leaves the standing shape unchanged.
 
 Law 90 flat-footed squats ease into a 40° forward shin limit by moving the hips back. Explicit root shifts, foot targets, stagger, splay, heel rolls and footwear stances keep their authored placement.
+
+Law 90 two-foot squats use hip travel to set the default forward lean, open the upper back and lift the gaze. An explicit hinge sets the hip angle. Supplying a spine curve or bend takes over the trunk, and explicit head or neck controls retain the gaze.

@@ -516,6 +516,21 @@ function squatSetback(R, nodes, pose) {
   return back;
 }
 
+// Move the shoulder girdle forward as the hips retreat. Keep an authored
+// hinge, spine curve or gaze in control of its own channel.
+function counterSquat(dof, rest, back) {
+  if (dof.spine || dof.bend != null) return;
+  const trunk = len(sub(rest.neckHub,rest.pelvisHub));
+  const lean = dmath.asin(Math.min(.7,1.7*back/trunk))*180/Math.PI;
+  dof.hinge ??= lean;
+  const amount = Math.min(lean,Math.max(0,dof.hinge));
+  dof.bend = .16*amount;
+  if (!dof.neck && !dof.head && dof.glance == null) {
+    dof.neck = {pitch:.48*amount};
+    dof.head = {pitch:.30*amount};
+  }
+}
+
 // Use the solved femurs, so a deep two-foot squat can roll the seat under
 // the ribs without moving either foot or changing the authored torso lean.
 function rollSeat(nodes) {
@@ -543,6 +558,27 @@ function rollSeat(nodes) {
 export function rigNodesAt(R, pose = {}) {
   const rest = R.joints; const nodes = {};
   const vajraSpec = Object.fromEntries(Object.entries(pose).filter(([k]) => !RIG_CHANNELS.includes(k) && !(k in R.chains) && !handChannel(R, k)));
+  // crouch: the pelvis (and everything the core carries) drops toward planted toes; lift raises the root
+  const support = pose.support ?? 'both'; const lift = Number.isFinite(pose.lift) ? pose.lift : 0; const crouch = Math.max(0, Math.min(1, pose.crouch || 0));
+  const legKeys = Object.keys(R.legs); const hipZ = legKeys.length ? Math.min(...legKeys.map((S) => rest[R.legs[S].hip][2])) : 0; const toeZ = legKeys.length ? Math.min(...legKeys.map((S) => rest[R.legs[S].toeBase][2])) : 0;
+  // `sink` (metres, a locomotion bake's: hero-motion.js) lowers the root as the walk's vault does, so a planted foot
+  // reached fore or aft stays on the floor. Absent ⇒ 0.
+  const sink = Number.isFinite(pose.sink) ? Math.max(0, pose.sink) : 0;
+  const drop = crouch * 0.45 * (hipZ - toeZ) + sink;
+  // For a straight squat the hip sockets just descend. Solve their travel
+  // before articulation so the spine, shoulder blades and neck share one FK.
+  // Turned sockets still need the final world-space ankle solve below.
+  const balance = R.squatBalance && crouch > 0 && support === 'both' && !lift && !R.stance &&
+      !pose.feet && !pose.shift && !pose.stagger && !pose.splayL && !pose.splayR &&
+      !pose.heelL && !pose.heelR;
+  let setback;
+  if (balance) {
+    const hips = {};
+    for (const {hip} of Object.values(R.legs)) hips[hip] = sub(rest[hip],[0,0,drop]);
+    const travel = squatSetback(R,hips,pose);
+    if (travel) counterSquat(vajraSpec,rest,travel);
+    if (!pose.facing && !pose.pelvis && !pose.twist) setback = travel;
+  }
   // a rig's `pelvisTilt` joint (the structured core's) rides the vajra with the pelvis: it tips with the hip hinge, so
   // the pelvis bone (its roll from it) tips with the trunk over the thighs, and stays put when only the spine bends
   // a rig with collarbones (`girdleL/R`: the structured core's) lifts the shoulder with a raised arm (figure-vajra.js
@@ -561,13 +597,6 @@ export function rigNodesAt(R, pose = {}) {
     const neck = boneFrame({ head: 'neckHub', tail: 'headBase', twist: twistPairFor('neckHub', 'headBase') }, rest, nodes);
     carried.push(...placeCervical(rest, nodes, trunk.q, neck.q, (q, v) => mv(quatToMat(q), v)));
   }
-  // crouch: the pelvis (and everything the core carries) drops toward planted toes; lift raises the root
-  const support = pose.support ?? 'both'; const lift = Number.isFinite(pose.lift) ? pose.lift : 0; const crouch = Math.max(0, Math.min(1, pose.crouch || 0));
-  const legKeys = Object.keys(R.legs); const hipZ = legKeys.length ? Math.min(...legKeys.map((S) => rest[R.legs[S].hip][2])) : 0; const toeZ = legKeys.length ? Math.min(...legKeys.map((S) => rest[R.legs[S].toeBase][2])) : 0;
-  // `sink` (metres, a locomotion bake's: hero-motion.js) lowers the root as the walk's vault does, so a planted foot
-  // reached fore or aft stays on the floor. Absent ⇒ 0.
-  const sink = Number.isFinite(pose.sink) ? Math.max(0, pose.sink) : 0;
-  const drop = crouch * 0.45 * (hipZ - toeZ) + sink;
   for (const k of carried) nodes[k] = [nodes[k][0], nodes[k][1], nodes[k][2] - drop + lift];
   // (the STANCE: the root risen on the shoes)
   const ST = R.stance;
@@ -585,11 +614,8 @@ export function rigNodesAt(R, pose = {}) {
     const X = rotAxis([1, 0, 0], [0, 0, 0], 2, pose.facing), Y = rotAxis([0, 1, 0], [0, 0, 0], 2, pose.facing);
     Object.defineProperty(nodes, '$facing', { value: { M: [[X[0], Y[0], 0], [X[1], Y[1], 0], [0, 0, 1]], unrot, keys: new Set(carried) }, enumerable: false });
   }
-  // Authored footfalls, root shifts and heel rolls own their balance.
-  if (R.squatBalance && crouch > 0 && support === 'both' && !lift && !ST &&
-      !pose.feet && !pose.shift && !pose.stagger && !pose.splayL && !pose.splayR &&
-      !pose.heelL && !pose.heelR) {
-    const back = squatSetback(R,nodes,pose);
+  if (balance) {
+    const back = setback ?? squatSetback(R,nodes,pose);
     if (back) for (const k of carried) nodes[k][1] -= back;
   }
   const legYaw = {};
