@@ -130,3 +130,65 @@ export function kneeCalf({ kneeR, ankleR }, thigh, shank) {
     }
   }
 }
+
+// Shoulder shells slide past one another. Sample both sides of the junction
+// in the current pose, retaining the independent arm and rib skin weights.
+export function blendShoulderNormals(mesh, rest, normals, shoulder) {
+  const [span,, level] = shoulder;
+  if (!(span > 0)) return;
+  const radius = .26 * span, entries = new Map(), bins = new Map();
+  const key = (x,y,z) => x + ',' + y + ',' + z;
+  mesh.faces.forEach((tri, fi) => {
+    const part = mesh.provenance[tri[0]].part;
+    if (part !== 'torso' && part !== 'upperArmR' && part !== 'upperArmL') return;
+    const [a,b,c] = tri.map(id => mesh.vertices[id]);
+    const area = cross(sub(b,a),sub(c,a));
+    tri.forEach((id, k) => {
+      if (mesh.provenance[id].part !== part) return;
+      const [x,y,z] = rest.vertices[id];
+      const u = Math.abs(x)/span, h = (z-level)/span;
+      // Area weighting keeps the tiny, steep triangles under the nape
+      // from cutting a dark ridge across the broader shoulder blades.
+      const rear = part === 'torso' ? ease((-y/span-.18)/.19)
+        * ease((.95-u)/.28) * ease((h+1.4)/.55) * ease((.63-h)/.16) : 0;
+      if (!rear && (Math.abs(u-1) > .55 || Math.abs(h) > .55)) return;
+      if (!entries.has(id)) {
+        const p = mesh.vertices[id], cell = p.map(c => Math.floor(c/radius));
+        const row = { p, cell, part, rear, corners: [], area: [0,0,0], n: normals[fi][k] };
+        entries.set(id,row);
+        const bin = key(...cell);
+        if (!bins.has(bin)) bins.set(bin,[]);
+        bins.get(bin).push(row);
+      }
+      const row = entries.get(id);
+      row.corners.push([fi,k]);
+      row.area = add(row.area,area);
+    });
+  });
+  for (const row of entries.values()) {
+    if (len(row.area) > 1e-12) row.n = unit(row.area);
+  }
+  for (const {p, cell:[x,y,z], part, rear, corners, n} of entries.values()) {
+    const sum = [0,0,0];
+    let contact = 0;
+    for (let i=x-1;i<=x+1;i++) for (let j=y-1;j<=y+1;j++) for (let k=z-1;k<=z+1;k++) {
+      const near = bins.get(key(i,j,k));
+      if (!near) continue;
+      for (const b of near) {
+        if (part !== b.part && part !== 'torso' && b.part !== 'torso') continue;
+        const q = ((p[0]-b.p[0])**2 + (p[1]-b.p[1])**2 + (p[2]-b.p[2])**2)/(radius*radius);
+        if (q >= 1) continue;
+        const align = ease((dot(n,b.n)+.35)/.50);
+        const weight = (1-q)**2 * align;
+        if (part !== b.part) contact = Math.max(contact,weight);
+        for (let t=0;t<3;t++) sum[t] += weight*b.n[t];
+      }
+    }
+    if (!contact && !rear) continue;
+    const target = unit(sum), mix = Math.max(.94 * ease(contact/.76), .82*rear);
+    for (const [fi,k] of corners) {
+      const a = normals[fi][k];
+      if (rear || dot(a,n) > .55) normals[fi][k] = unit(add(a,scl(sub(target,a),mix)));
+    }
+  }
+}

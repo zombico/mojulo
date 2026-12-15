@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { jointRelief, blendJointNormals, rearHipWeights } from './body-relational-contours.js';
+import { jointRelief, blendJointNormals, blendShoulderNormals, rearHipWeights } from './body-relational-contours.js';
 
 const frame = { hipR: [0.09, 0.04, 0.9], shoulderR: [0.18, 0, 1.4], neckHub: [0, 0, 1.43] };
 const relief = jointRelief(frame, 0.2);
@@ -72,4 +72,24 @@ describe('rear hip handover', () => {
       expect(previous).toBe(1);
     }
   });
+});
+
+it('shares shoulder light only across nearby compatible skin, keeping the geometry and clothing intact', () => {
+  const parts = ['torso','upperArmR','shirt','upperArmR'];
+  const vertices = parts.flatMap((_,i) => {
+    const x = .18 + i*.001;
+    return [[x,0,1.4],[x+.01,0,1.4],[x,0,1.41]];
+  });
+  const mesh = { vertices, provenance:parts.flatMap(part=>Array.from({length:3},()=>({part}))),
+    faces:[[0,1,2],[3,4,5],[6,7,8],[9,11,10]] };
+  const normals = [[0,-1,0],[.6,-.8,0],[.6,-.8,0],[0,1,0]].map(n=>[n,n,n]);
+  // Tilt the arm face toward the outside without touching the adjacent shell.
+  vertices[4][1] = .0075;
+  const before = structuredClone({mesh,normals});
+  blendShoulderNormals(mesh,mesh,normals,frame.shoulderR);
+  expect(mesh).toEqual(before.mesh);
+  expect(normals[0][0][0]).toBeGreaterThan(.1);
+  expect(normals[1][0][0]).toBeLessThan(.5);
+  expect(normals.slice(2)).toEqual(before.normals.slice(2));
+  for (const n of normals.flat()) expect(Math.hypot(...n)).toBeCloseTo(1,8);
 });

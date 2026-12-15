@@ -18,4 +18,6 @@ Law 90 gives the existing shoulder blades a directional glide and tilt relative 
 
 The upper arm carries more of the shoulder cap. A lower trapezius slope and a shallower upper back reduce the step into the arm on muscular builds. A small share of shoulder blade motion extends diagonally down the back.
 
-For pose studies, pass `{ lumbar: true }` to `poseLayered` to curve the waist between the pelvic and rib frames. This opt-in correction affects posed body vertices only. Clothing and packed clips retain their original skinning.
+For pose studies, pass `{ lumbar: true }` to `poseLayered` to curve the waist between the pelvic and rib frames. The torso and fitted waist layers share the same bend. Packed clips keep their existing skeletal skinning.
+
+Realistic shoulder shading blends compatible surface normals where the deltoid meets the torso. The upper back uses triangle area to soften sharp lighting changes below the nape. The mesh and bone weights stay unchanged.

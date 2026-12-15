@@ -40,7 +40,7 @@
  *
  * Pure and deterministic: functions of the mesh, the recipe and the light alone.
  */
-import { blendJointNormals } from './body-relational-contours.js';
+import { blendJointNormals, blendShoulderNormals } from './body-relational-contours.js';
 import { hexToRgb, rgbToHex, resolveToon, resolveToonLight, CHARACTER_LIGHT_UNLIT } from './vexar.js';
 import { layeredSeat } from './station-loft-faces.js';
 import { seatPanels, clipCells, SEAT_CLEFT } from './seat-panels.js';
@@ -471,6 +471,7 @@ export function layeredShadingNormals(mesh, recipe = {}, { crease = 35, quantum 
   authoredNormals(mesh, rest, out);
   volumeNormals(mesh, recipe, out);
   if (recipe?.parts?.torso?.jointRadius) blendJointNormals(mesh, out, recipe.parts.torso.jointRadius);
+  if (recipe.rig?.directionalBlades && recipe.rig.joints?.shoulderR?.at) blendShoulderNormals(mesh, rest, out, recipe.rig.joints.shoulderR.at);
   if (mesh.lumbarNormals) F.forEach((tri, fi) => tri.forEach((vi, k) => {
     const target = mesh.lumbarNormals.get(vi);
     if (target) out[fi][k] = unit(out[fi][k].map((x, j) => x + target[3] * (target[j] - x)));
