@@ -29,6 +29,24 @@ describe('Grande raccoon portrait', () => {
     for (const k of ['joints', 'fours', 'dog']) expect(grande[k]).toEqual(original[k]);
   });
 
+  it('carries the coat into the rump without moving the tail joints', () => {
+    const card = animalCard('raccoon');
+    const original = featureBuild(card);
+    const grande = featureBuild(card, { tune: resolveTune(tune) });
+    expect(grande.tail).toEqual(original.tail);
+    const [base, middle, widest, end] = [0, 1, 2, 3].map(i =>
+      grande.eggs.find(e => e.name === 'tail' + i));
+    // The first two volumes overlap along the spine, with a broad
+    // cross-section already at the rump before the rings fan out.
+    expect(base.r[0] + middle.r[0]).toBeGreaterThan(Math.abs(base.c[1] - middle.c[1]));
+    for (const axis of [1, 2]) {
+      expect(base.r[axis]).toBeGreaterThan(.7 * widest.r[axis]);
+      expect(base.r[axis]).toBeLessThan(middle.r[axis]);
+      expect(middle.r[axis]).toBeLessThan(widest.r[axis]);
+      expect(end.r[axis]).toBeLessThan(widest.r[axis]);
+    }
+  });
+
   it.each([false, true])('round trips the game plan in budget with backpack %s', backpack => {
     const spec = mascotPlanFromSheet(sheet('raccoon', backpack)).create.spec;
     expect(spec.toon.light).toBe(false);

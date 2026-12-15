@@ -57,9 +57,23 @@ export function grandeBody(B, tufts) {
   front.r[1] *= 1.12;
   thigh.r[1] *= 1.22;
   thigh.join = .32;
-  for (const t of B.eggs.filter(e => /^tail[23]$/.test(e.name))) {
-    t.r[1] *= 1.18;
-    t.r[2] *= 1.18;
+  // The generic brush has a slim neck. Carry the fur back into the
+  // haunch instead, keeping the tail pivots and ring centres fixed.
+  const base = egg('tail0'), middle = egg('tail1'), brush = egg('tail2'), end = egg('tail3');
+  if (base && middle && brush && end) {
+    base.c = [base.c[0], base.c[1], base.c[2]+.112];
+    base.r = [.69, .46, .43];
+    base.join = .32;
+    middle.c = [middle.c[0], middle.c[1], middle.c[2]+.074];
+    middle.r = [.61, .54, .51];
+    middle.join = .42;
+    brush.r = [.54, .575, .55];
+    end.r = [.44, .43, .415];
+    if (tufts > 0) for (const [i, dx, dz, len] of [[0,.28,.15,.45],[1,.19,.28,.39]]) {
+      B.tufts.push({ name: `brushFringe${i}R`, root: [dx, base.c[1]+.12, base.c[2]+dz],
+        aim: [.46,-1,.08], len: len*tufts, r: .152, curl: 22, bend: [-1,0,-.35],
+        bone: 'tail', join: .085 });
+    }
   }
   const [x, y, z] = B.joints.shoulder;
   B.eggs.push(

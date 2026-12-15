@@ -34,6 +34,8 @@ export function featureFur(plan, mesh, palette) {
     }
   });
 
+  const root = plan.rig?.joints?.tailRoot?.at?.[1];
+  const mid = plan.rig?.joints?.tailMid?.at?.[1];
   function shade(i, group) {
     const p = V[i], x = Math.abs(p[0])/scale, y = p[1]/scale, z = (p[2]-neck)/scale;
     const n = normals[i] || [0,0,0], len = Math.hypot(...n) || 1;
@@ -50,6 +52,10 @@ export function featureFur(plan, mesh, palette) {
     const shade = ease(-up)*.15 + .13*Math.exp(-((z+.10)**2)/.045)*(1-tail);
     const value = (cream ? .98 : dark ? 1.08 : 1.02) + grain*(cream ? .24 : 1) - shade + .07*up;
     const tips = light*(cream ? .06 : dark ? .42 : .34);
+    // Carry the dark mantle into the brush. Fade along the first joint,
+    // feathering the transition across tufts before the first dark ring.
+    const mantle = provenance[i].part === 'brush' && root > mid
+      ? 1 - ease(((root-p[1])/(root-mid) - .14 + grain) / .71) : 0;
     const base = rgb[group];
     // Blend only the shared boundary samples. Keep an opaque dark core
     // through the mask and rings and a clean interior on the bib.
@@ -59,7 +65,7 @@ export function featureFur(plan, mesh, palette) {
       const mix = edge ? (dark ? .32 : .22) : 0;
       const dyed = channel + mix*(target[k]-channel);
       const warm = [1,.69,.38][k]*tips + [.04,-.01,-.045][k]*(1-shade);
-      return Math.round(10000*Math.min(255,dyed*(value+warm))/Math.max(1,channel))/10000;
+      return Math.round(10000*Math.min(255,dyed*(value+warm)*(1-.57*mantle))/Math.max(1,channel))/10000;
     });
   }
   const cache = Object.fromEntries(tones.map(g => [g, []]));
