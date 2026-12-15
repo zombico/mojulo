@@ -44,7 +44,8 @@ export function rummage(t){
 export function makeBin(T,scene,site){
  const root=new T.Group(),lid=new T.Group(),dial=new T.Group(),prize=new T.Group();
  root.position.set(site.x,site.y,0);scene.add(root,prize);root.add(lid,dial);
- const green=0x367c60,light=0x59a572,rubber=0x182733,brass=0xd79237,ivory=0xffe599;
+ const rise=site.rise||0;
+ const green=site.crate?0x58485b:rise?0x285684:0x367c60,light=site.crate?0xae6951:rise?0x568db1:0x59a572,rubber=0x182733,brass=0xd79237,ivory=0xffe599;
  const box=new T.BoxGeometry(),ball=new T.SphereGeometry(1,16,10);
  const cylinder=new T.CylinderGeometry(1,1,1,40).rotateX(pi/2);
  const mats=new Map();
@@ -56,23 +57,23 @@ export function makeBin(T,scene,site){
  const slab=(...a)=>add(a[0],box,...a.slice(1));
  slab(root,rubber,0,0,.16,.95,.88,.14);
  for(const k of [-1,1]){
-  slab(root,green,k*.495,0,.69,.065,.95,1.08).rotation.y=k*.071;
-  slab(root,green,0,k*.455,.69,1.02,.065,1.08).rotation.x=-k*.063;
-  slab(root,light,k*.536,0,1.207,.083,1.08,.102);
-  slab(root,light,0,k*.494,1.207,1.13,.09,.102);
-  slab(root,0x28624e,k*.36,-.489,.65,.067,.072,.81).rotation.x=.063;
+  slab(root,green,k*.495,0,.69+rise/2,.065,.95,1.08+rise).rotation.y=k*.071;
+  slab(root,green,0,k*.455,.69+rise/2,1.02,.065,1.08+rise).rotation.x=-k*.063;
+  slab(root,light,k*.536,0,1.207+rise,.083,1.08,.102);
+  slab(root,light,0,k*.494,1.207+rise,1.13,.09,.102);
+  slab(root,0x28624e,k*.36,-.489,.65+rise/2,.067,.072,.81+rise).rotation.x=.063;
   for(const [r,x,c] of [[.184,.49,rubber],[.107,.565,0x4e5c5c],[.044,.59,brass]])
    add(root,cylinder,c,k*x,.305,.184,r,r,r*.89).rotation.y=pi/2;
-  slab(root,rubber,k*.36,.526,1.24,.145,.13,.14);
+  slab(root,rubber,k*.36,.526,1.24+rise,.145,.13,.14);
  }
  slab(root,0x173f33,0,0,.43,.96,.88,.1);
- lid.position.set(0,.53,1.265);
+ lid.position.set(0,.53,1.265+rise);
  slab(lid,0x215741,0,-.53,.042,1.18,1.14,.084);
  slab(lid,light,0,-.53,.107,1.12,1.075,.058);
  for(let i=-2;i<=2;i++)slab(lid,green,i*.192,-.52,.148,.057,.81,.04);
  add(lid,cylinder,rubber,0,0,.04,.064,.064,1.14).rotation.y=pi/2;
  // Dial housing, engraved index marks, pointer and two status lamps.
- dial.position.set(0,-.54,.97);
+ dial.position.set(0,-.54,.97+rise);
  for(const [r,y,c] of [[.268,.013,rubber],[.24,-.018,brass],[.212,-.047,0x263b40],[.133,-.076,brass],[.102,-.11,0xffc25c]])
   add(dial,cylinder,c,0,y,0,r,r,.053).rotation.x=pi/2;
  for(let i=0;i<48;i++){
@@ -80,11 +81,28 @@ export function makeBin(T,scene,site){
   slab(dial,ivory,.178*Math.sin(a),-.079,.178*Math.cos(a),i%4?.007:.015,.012,i%4?.022:.049).rotation.y=a;
  }
  slab(dial,rubber,0,-.154,.047,.028,.02,.092);
- slab(root,ivory,0,-.562,1.228,.041,.036,.062).rotation.y=pi/4;
+ slab(root,ivory,0,-.562,1.228+rise,.041,.036,.062).rotation.y=pi/4;
  const lamps=[-1,1].map(k=>{
-  const m=add(root,ball,ivory,-.333,-.546,1.01-k*.072,.043,.034,.043);
+  const m=add(root,ball,ivory,-.333,-.546,1.01+rise-k*.072,.043,.034,.043);
   m.material=new T.MeshBasicMaterial();return m;
  });
+ // The steel foot rail supports both rear paws once the hands catch.
+ if(rise){
+  slab(root,rubber,0,-.698,rise-.046,1.14,.52,.083);
+  slab(root,brass,0,-.95,rise-.035,1.14,.04,.074);
+  for(let i=-4;i<=4;i++)slab(root,light,i*.118,-.72,rise,.052,.41,.014);
+  for(const k of [-1,1])slab(root,rubber,k*.43,-.556,rise*.5,.094,.2,rise);
+ }
+ if(site.crate){
+  const {x,height:h}=site.crate;
+  const crate=new T.Group();scene.add(crate);crate.position.set(site.x+x,site.y-1.01,0);
+  for(let i=-2;i<=2;i++)slab(crate,i%2?0xd38a48:0xe4a75a,i*.168,0,h-.028,.16,.79,.056);
+  for(const k of [-1,1]){
+   slab(crate,0x84422b,k*.37,0,h/2,.065,.76,h-.08);
+   for(const z of [.083,h-.115])slab(crate,0xb96536,0,k*.36,z,.82,.064,.12);
+   for(const j of [-1,1])slab(crate,0x623d34,k*.345,j*.365,h*.43,.08,.096,h*.86);
+  }
+ }
  // Embossed apple on the bin.
  add(root,ball,ivory,0,-.502,.482,.092,.018,.104);
  add(root,ball,ivory,.049,-.504,.622,.062,.014,.026).rotation.y=-.5;
@@ -190,4 +208,25 @@ export function trinket(T,id){
   for(const x of [-.053,.053])for(const z of [.09,.19])coin(0x531f23,x,-.044,z,.029,.02);
  }
  return group;
+}
+
+// Relative to the dial face. The approach clock is separate from the
+// combination so input during the reach cannot turn or confirm a notch.
+export function binEntry(time,site,route){
+ const assisted=!!site.crate&&!!route;
+ const start=assisted?1.04:0;
+ const t=time-start,hop=route==='hop',refuse=!route;
+ const align=ramp(0,.4,time),step=assisted?ramp(.29,.96,time):0;
+ const probe=ramp(.34,.77,t)*(1-ramp(.83,1.08,t));
+ const push=hop?ramp(.96,1.44,t):0;
+ const catchAt=hop?1.44:.86;
+ const grab=route?ramp(catchAt-.23,catchAt,t):0;
+ const settle=ramp(catchAt+.1,catchAt+.61,t);
+ const brace=hop?ramp(.76,.98,t)*(1-ramp(.98,1.19,t)):0;
+ const board=assisted?site.crate.height:0;
+ const rise=board*step+(site.rise-board)*push;
+ const lift=rise+.078*Math.sin(Math.PI*step)-.107*brace+
+  .092*Math.sin(Math.PI*push)+Number(hop)*.106*grab*(1-settle);
+ return {align,step,probe,push,grab,settle,brace,lift,
+  ready:!refuse&&t>=catchAt+.61,failed:refuse&&t>=1.19};
 }

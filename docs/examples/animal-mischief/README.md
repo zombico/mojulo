@@ -125,13 +125,21 @@ The map rotates with the camera. Green dots flow toward dinner. Amber markers sh
 
 ### The Midnight Menu
 
-Press **B** to visit the porch bin from a street view, or click **Bin** from the portrait. From the street, approach the front of the bin.
+Approach the front of a bin, or use **B** from the street for the porch and **P** to alternate between the two pizzeria bins.
 
-1. Press **E** to listen. Hold **D** or **Right** until the clicks rise in pitch and the first lamp turns green. Release the key and press **E** to set the dial.
+| Bin | Approach |
+| --- | --- |
+| Green porch | **E** to stand up and test the lid. |
+| Blue pizzeria west | **E** to hop, catch the rim and set both rear paws on the rail. |
+| Plum pizzeria east | **E** falls short. **Space** uses the wooden crate to cross to the higher rail. |
+
+The approach uses Grande’s bind-pose reach and maximum step. The body-length estimate runs from the tail base to the head pivot plus a muzzle allowance. The crate gives him a new takeoff height and a lateral hop of 1.25 body lengths, under the 1.3 limit. This version uses authored bin positions and a fixed crate. The dial becomes active once his feet settle.
+
+1. Wait for the dial prompt. Hold **D** or **Right** until the clicks rise in pitch and the first lamp turns green. Release the key and press **E** to set the dial.
 2. Turn back with **A** or **Left**. Press **E** at the second green light. A miss gives a clunk and keeps the first setting. The dial slows as it approaches each click.
 3. Grande opens the lid, dives in, kicks his hind paws and pulls out dinner. The first porch haul includes a roast chicken drumstick and a subway token. Press **P** to visit the two pizzeria bins in turn.
 
-The evening continues during the puzzle. **Esc** lets Grande step away before the lid opens. If the neighbour spots him while he works the dial, he loses the attempt. The reveal plays through once both lamps are lit. To practise without the neighbour, switch to 1 AM with **N**.
+The evening continues during the puzzle. **Esc** lets Grande step away before the lid opens. If a resident spots him on the approach or while he works the dial, he loses the attempt. The reveal plays through once both lamps are lit. To practise without the neighbour, switch to 1 AM with **N**.
 
 Press **I** for the backpack. This pauses the scene. Choose **Eat** to check off a dish. Only food eaten from a bin counts toward **Garbage Gourmand**. The picnic table slice is separate. Bonus keepsakes stay in the backpack.
 

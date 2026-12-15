@@ -111,8 +111,8 @@ import {patch,strokes,scoop,finish as digFinish,closeToSoil,makeSoil} from 'dig'
 import {foodScent,scentMap,trailStart} from 'scent';
 import {makeLook,lookInput} from 'look';
 import {menu,souvenirs,bins,storageKey,backpack,stashPicnic,reward,collect,eat,nextNight} from 'pack';
-import {trinket,startDial,turn as turnDial,warmth,listen,rummage,makeBin} from 'bin';
-import {fenceSteps,fenceGrip,supports,canClimb,fencePose,footHeight,handOffset,anchorHeight,shaftPose,trunkPose,transfer,roofHeight,jumpPose,maxJump} from 'climb';
+import {trinket,startDial,turn as turnDial,warmth,listen,rummage,makeBin,binEntry} from 'bin';
+import {fenceSteps,fenceGrip,supports,canClimb,fencePose,footHeight,handOffset,anchorHeight,shaftPose,trunkPose,transfer,roofHeight,jumpPose,maxJump,reachRoute} from 'climb';
 import {residentialRow,sharedGardens} from 'residential';
 import {groom,coatResponse,shower,shakePose,shakeSpray,lowShake} from 'groom';
 import {furTile,coatAttribute,furShader} from 'fur';
@@ -337,6 +337,10 @@ for(const [v,h] of [[12.64,0],[16.96,3.07]]){
  bulb(14.3,v+.49,h+1,.09,.09,.09,cream);
 }
 const vaults=bins.map(site=>{
+ if(site.crate){
+  block(site.x+site.crate.x,site.y-1.01,.84,.79);
+  shadow(site.x+site.crate.x,site.y-1.01,1.25,1.05);
+ }
  block(site.x,site.y,1.1,1.1);shadow(site.x,site.y,2.3,1.5);
  return makeBin(T,scene,site);
 });
@@ -1450,7 +1454,7 @@ function view(index){
   [23,2.14,.82,0,3.48,1.55,.18],
   [24,8.82,.54,0,3.6,1.66,.2],
   [18,6,0,-pi/2,3.65,2.95,.39],
-  ...bins.map(b=>[b.x+.25,b.y-1.01,.91,0,2.94,1.57,.21]),
+  ...bins.map(b=>[b.x+.25,b.y-1.01,b.crate ? .24 : .91,0,2.94,b.crate?2.5:1.57,b.crate ? .38 : .21]),
   [...trailStart,pi,pi,3.65,2.56,.37],
   [patch.x,patch.y-1.11,0,0,2.14,2.18,.46]
  ][n===0?9:n>=10?n:n-1];
@@ -1536,6 +1540,8 @@ function say(msg){notice=msg;until=seconds+2.3}
 // a bent elbow when reaching forward across the belly.
 const size=panda.scale.x;
 const reach={
+ // Tail socket to head pivot plus the nose. The brush adds no reach.
+ body:size*(bones.tail.position.distanceTo(bones.head.position)+.18),
  hand:size*(bones.upperArmR.position.z+.08+
   bones.upperArmR.position.distanceTo(bones.foreArmR.position)+
   bones.foreArmR.position.distanceTo(bones.handR.position)),
@@ -1752,7 +1758,8 @@ function action(key){
  const door=entrance(x,y,z);
  if(key==='KeyE'&&door)return enterBakery(door);
  if(key==='KeyE'&&atSoil())return sniffed?startDig():say('L1 / Q  ·  Sniff the loose soil');
- if(key==='KeyE'&&nearVault()>=0)return openBin(nearVault());
+ const bin=nearVault();
+ if(bin>=0&&(key==='KeyE'||key==='Space'&&bins[bin].crate))return openBin(bin,key==='Space');
  if(jump)return;
  if(key==='KeyJ'&&!riding)return jumpDown();
  if(track){
@@ -1834,7 +1841,7 @@ function feedback(dt){
   'WASD  Move   ·   Drag  Look   ·   E  Use   ·   R  Reset';
  const shared=gardenAt(x,y);
  const prompt=shared?shared+'   ·   '+(riding?'J  Drop':'Space  Climb fence')+'   ·   O  Overview':inGarden()?(riding?'Walk the cap   ·   J  Drop into garden':prop?yardHint:
-  grip?'Space  ·  Climb fence':x>17.38?'WASD  Move  ·  E  Use  ·  R  Reset':yardHint):doorway?'E  ·  Cannoli bakery  /  '+doorway.name:atSoil()?(sniffed?'E  ·  Dig here':'L1 / Q  ·  Sniff the loose soil'):!tracking&&!pack.searched.includes(0)&&Math.hypot(x-trailStart[0],y-trailStart[1])<2?'L1 / Q  ·  Pick up the scent of dinner':site>=0?(pack.searched.includes(site)?'Empty  ·  I to open backpack':'E  ·  Crack the green bin'):jump?'':track?({fork:'Maple fork',arbor:'Garden arbor',trellis:'Cedar trellis'})[track.kind]+'  ·  Walk across or J to jump down':
+  grip?'Space  ·  Climb fence':x>17.38?'WASD  Move  ·  E  Use  ·  R  Reset':yardHint):doorway?'E  ·  Cannoli bakery  /  '+doorway.name:atSoil()?(sniffed?'E  ·  Dig here':'L1 / Q  ·  Sniff the loose soil'):!tracking&&!pack.searched.includes(0)&&Math.hypot(x-trailStart[0],y-trailStart[1])<2?'L1 / Q  ·  Pick up the scent of dinner':site>=0?(pack.searched.includes(site)?'Empty  ·  I to open backpack':bins[site].crate?'Space  ·  Use crate     /     E  ·  Try rim':bins[site].rise?'E  ·  Hop to rim':'E  ·  Reach the lock'):jump?'':track?({fork:'Maple fork',arbor:'Garden arbor',trellis:'Cedar trellis'})[track.kind]+'  ·  Walk across or J to jump down':
   branch?'Maple  ·  Follow the fork to the roof or Space to climb down':
   riding&&(Math.abs(y-6)<.38||Math.abs(y-16)<.38)&&x>17.65?'Follow the pale beam across the lane  ·  WASD to walk':
   climb?.shaft?climb.s.label+'  ·  Space climb down  ·  J jump down':riding?'Quiet walk  ·  Direction + Space to lower or J to jump':
@@ -1886,76 +1893,121 @@ function nearVault(){
  return bins.findIndex(b=>Math.abs(x-b.x)<.88&&y<b.y-.55&&y>b.y-1.77);
 }
 function leaveBin(){
+ if(heist.stage!==2){x=heist.x;y=heist.y;facing=heist.facing}
  heist.vault.update();heist=null;binLight.intensity=0;bag.hidden=nav.hidden;panda.rotation.set(0,0,facing);
  feet.visible=true;camBlend=null;pose=false;
 }
-function openBin(index){
+function binRoute(site,assisted){
+ const crate=assisted&&site.crate;
+ return reachRoute(reach,{lip:1.265+site.rise,foot:site.rise,
+  platform:crate?crate.height:0,gap:crate?crate.x-.1:0});
+}
+function openBin(index,assisted=false){
  if(pack.searched.includes(index))return showPack();
  const loot=reward(pack,index),vault=vaults[index];
+ const route=binRoute(bins[index],assisted);
  vault.setPrize(loot.food);
  bag.hidden=true;
  if(window.AudioContext){
   audio??=new AudioContext();audio.resume().catch(()=>{});
  }
- heist={...startDial(),index,loot,vault,x,y,facing,eye:camera.position.clone(),look:camera.getWorldDirection(new V()).multiplyScalar(dist).add(camera.position)};
+ heist={...startDial(),route,entry:0,ready:false,index,loot,vault,x,y,facing,eye:camera.position.clone(),look:camera.getWorldDirection(new V()).multiplyScalar(dist).add(camera.position)};
  pose=false;until=rest=0;requested='';chime(245);
 }
 function binKey(key){
  const d=heist;
  if(d.stage===2)return;
  if(key==='Escape'){leaveBin();return}
- if(key!=='KeyE')return;
+ if(!d.ready||key!=='KeyE')return;
  if(listen(d))chime(d.stage===1?790:1030,.32,.13);
  else chime(93,.23,.18);
 }
 function rob(dt){
  const d=heist,{index,vault,loot}=d,{x:bx,y:by}=bins[index];
  const dir=Number(keys.has('KeyD')||keys.has('ArrowRight'))-Number(keys.has('KeyA')||keys.has('ArrowLeft'));
+ const site=bins[index],rise=site.rise;
+ if(!d.ready)d.entry+=dt;
+ const e=binEntry(d.entry,site,d.route);
+ if(e.failed){
+  leaveBin();say('Too tall!  ·  Space to use the wooden crate');return;
+ }
  const prev=d.time;
- if(turnDial(d,dir,dt))chime(170+warmth(d)*520,.048,.044);
+ if(d.ready&&turnDial(d,dir,dt))chime(170+warmth(d)*520,.048,.044);
  const t=d.time,p=rummage(t),heat=warmth(d);
  if(prev<3.47&&t>=3.47)response.mess=1;
  for(const [cue,hz] of [[.24,163],[1.13,83],[1.69,143],[2.38,121],[3.47,395],[4.04,107],[4.46,659],[4.61,830],[4.76,988],[5,1318]])
   if(prev<cue&&t>=cue)chime(hz,hz>500?.42:.16,.11);
- const focus=smooth(0,.48,d.elapsed),listenPose=focus*(1-smooth(.01,.47,t)),reveal=smooth(3.39,4.18,t);
+ const focus=e.align,listenPose=e.settle*(1-smooth(.01,.47,t)),reveal=smooth(3.39,4.18,t);
  const approach=1-smooth(3.64,4.14,t);
- x=mix(d.x,bx+.34*approach,focus);
- y=mix(d.y,by-1.01-.14*(1-approach),focus);
- facing=d.facing+turnAngle(d.facing,0)*focus+2.64*p.spin;
- vault.update(d,p);binLight.position.set(bx,by,1.49);binLight.intensity=p.lid*2.4;
+ const launch=site.crate&&d.route?mix(.25,site.crate.x,e.step):.1;
+ const sideOffset=mix(launch,.1,e.push)+.13*e.settle;
+ const stepBeat=Math.sin(pi*e.step);
+ const spring=Math.sin(pi*e.push);
+ x=mix(d.x,bx+sideOffset*approach,focus);
+ const latch=e.grab*(1-smooth(.25,.65,t));
+ y=mix(d.y,by-1.01+.145*latch-.14*(1-approach),focus);
+ facing=d.facing+turnAngle(d.facing,0)*focus+2.64*p.spin-1.22*stepBeat+(site.crate&&d.route ? .88*spring+.93*e.probe:0);
+ vault.update(d,p);binLight.position.set(bx,by,1.49+rise);binLight.intensity=p.lid*2.4;
  animate(t>4.25?'joy':'idle');mixer.update(dt);
  for(const [b,v,q] of saved){v.copy(b.position);q.copy(b.quaternion)}
  const wave=Math.sin(t*10)*p.wiggle;
- const tilt=-pi*.94*p.dive-.08*listenPose;
- const crouch=.055*listenPose;
- panda.rotation.set(tilt,p.rock, facing,'ZYX');
+ const tilt=-pi*.94*p.dive-.08*listenPose-.15*e.brace-.16*stepBeat;
+ const perch=e.lift*(1-smooth(3.43,4.04,t));
+ const crouch=.025*listenPose;
+ panda.rotation.set(tilt,p.rock+(site.crate?-.32*spring:0), facing,'ZYX');
  const hips=new V(0,0,.49);
  const offset=hips.clone().applyQuaternion(panda.quaternion);
  panda.position.set(mix(x,bx+1.46*Math.sin(p.rock),p.dive)-offset.x,
-  mix(y,by-.055,p.dive)-offset.y,.49+p.rise-crouch-offset.z);
- feet.position.set(x,y,.029);feet.visible=p.rise<.12;
+  mix(y,by-.055,p.dive)-offset.y,.49+p.rise+perch-crouch-offset.z);
+ feet.position.set(x,y,.029);feet.visible=p.rise+perch<.12;
  feet.scale.set(1.6,1,1);
- rotate(face,bones.head.position.clone(),-.1*listenPose+.15*p.prize,(-.21-.15*heat)*listenPose,
+ rotate(face,bones.head.position.clone(),-.1*listenPose+.15*p.prize+.35*e.probe+.17*e.grab*(1-e.settle),(-.21-.15*heat)*listenPose,
   (.62+.12*heat)*listenPose+.2*reveal);
  if(d.miss)for(const side of ['R','L'])bones['lid'+side].rotateX(-.87*Math.sin(pi*d.miss/.46));
  for(const leg of legs){
   const {front,side,upper,lower,tip,ends}=leg;
   if(!front){
+   const plant=rise?e.grab*(1-e.settle):0;
+   const scuff=plant*Math.sin(d.entry*21+side*1.6);
+   const tuck=e.brace+.62*spring;
    const flex=p.kick*side;
+   if(tuck||plant||e.step>0&&e.step<1){
+    const target=tip.position.clone();
+    target.z+=(.105*e.brace-.06*plant+.032*scuff+.093*Math.sin(pi*e.step)*(1+.6*side))/size;
+    target.y+=(.08*tuck+.045*plant)/size;
+    gripLimb(leg,target,1);
+   }
    rotate([upper,lower,tip,...ends],upper.position.clone(),.51*p.dive+.81*flex,-side*.29*p.dive,0);
    rotate([lower,tip,...ends],lower.position.clone(),-.42*p.dive+.48*flex,0,0);
    continue;
   }
   const a=d.angle;
-  const hand=side<0?new V(-.34+.093*Math.sin(a),.33,1.06+.093*Math.cos(a)):new V(.105,.44,1.23);
-  gripLimb(leg,hand.divideScalar(size),listenPose);
+  const probe=side>0?e.probe:0;
+  if(probe)gripLimb(leg,new V(.23*side,.19,1.21).divideScalar(size),probe);
+  if(spring||stepBeat){
+   gripLimb(leg,new V(side*.215,.27,1.08+.09*spring).divideScalar(size),Math.max(stepBeat*.54,spring));
+  }
+  if(latch){
+   // Keep the paws on the rim as the chest comes up. Slide the
+   // left hand onto the dial only after the rear feet find the rail.
+   const hand=new V(side*.237,.37,1.21+rise-perch);
+   const dial=side<0?new V(-.23+.093*Math.sin(a),.20,1.025+.093*Math.cos(a)):new V(.19,.33,1.18);
+   hand.lerp(dial,e.settle);
+   // Move the shoulder to meet the grip before bending the elbow.
+   const travel=hand.divideScalar(size).sub(upper.position);
+   const span=upper.position.distanceTo(lower.position)+lower.position.distanceTo(tip.position);
+   const glide=travel.clone().clampLength(0,Math.min(.09,Math.max(0,travel.length()-span)));
+   hand.copy(travel).clampLength(0,span+.09).add(upper.position);
+   for(const joint of [upper,lower,tip,...ends])joint.position.addScaledVector(glide,latch);
+   gripLimb(leg,hand,latch);
+  }
   if(reveal){
    const pose=side>0?new V(.36,.29,1.04+.05*Math.sin(6*t)):new V(-.28,.27,.83);
    if(side>0)pose.lerp(new V(.39,-.14,1.16),smooth(5.4,5.86,t));
    gripLimb(leg,pose.divideScalar(size),reveal*(1-smooth(5.88,6.28,t)));
   }
  }
- rotate(tail,bones.tail.position.clone(),1.04*p.dive+.21*wave,0,.46*p.dive+.6*wave+.19*reveal*Math.sin(10*t));
+ rotate(tail,bones.tail.position.clone(),1.04*p.dive+.21*wave-.18*spring,0,(site.crate ? .65*spring : 0)+.46*p.dive+.6*wave+.19*reveal*Math.sin(10*t));
  if(p.prize){
   const stow=smooth(5.78,6.16,t);
   vault.prize.position.copy(bones.handR.position).multiplyScalar(size).lerp(new V(.04,-.34,.83),stow).applyQuaternion(panda.quaternion).add(panda.position);
@@ -1966,11 +2018,26 @@ function rob(dt){
  const eye=new V(bx-1.3-1.18*wide+1.65*win+1.34*front,by-2.12+.27*wide-1.68*win-.64*front,1.52+.55*wide-.56*win+.23*front);
  if(index)eye.z+=win*1.28;
  const look=new V(bx,by-.73+.63*wide-.65*win,1.075+.23*wide+.62*p.hop-.395*win);
+ const follow=rise*(1-smooth(3.43,4.22,t));
+ eye.z+=follow;look.z+=follow;
+ const survey=1-e.settle;
+ if(site.crate){
+  eye.set(bx-.96+.74*wide,by-1.92-1.1*wide,1.53+follow+.11*wide+.68*win);
+  look.z+=.34*wide;
+ }
+ eye.lerp(new V(bx-(site.crate ? .51 : 2.26),by-3.15,site.crate?2.48:1.4+.46*rise),survey);
+ look.lerp(new V(bx+(site.crate ? .57 : 0),by-.66,.81+.46*rise),survey);
  const blend=focus*(1-smooth(5.87,6.3,t));
  camera.position.copy(d.eye).lerp(eye,blend);camera.lookAt(d.look.clone().lerp(look,blend));
  const watched=actorSight.some(r=>spots(r,x,y,0,opaque));
  alert=Math.max(0,Math.min(1,alert+(watched?dt:-dt*1.5)));
  if(alert>=1&&d.stage<2){leaveBin();say('Spotted!  ·  Come back when it’s quiet');return}
+ if(!e.ready){
+  hint.hidden=nav.hidden;
+  hint.textContent=!d.route?'Just out of reach…':e.grab&&rise?'Finding a foothold…':site.crate&&e.step<1?'Up on the crate…':d.route==='hop'?'Reach for the rim…':'Testing the lid…';
+  return;
+ }
+ d.ready=true;
  const cue=d.miss?'Clunk!':heat>=.92?'E  ·  Click!':heat>.46?'Getting warm…':d.stage===0?'Turn right →':'← Turn left';
  hint.textContent=d.stage===2?(t>4.45?menu[loot.food]+'!':''):
   (watched?'In sight!  ·  ':'')+'A / D   ·   '+cue+'   ·   Esc to leave';
@@ -2208,7 +2275,7 @@ function updateLook(dt){
   const site=bins[nearVault()];
   pan=site?Math.atan2(site.x-x,site.y-.54-y):yaw;
   if(atSoil()){pan=Math.atan2(patch.x-x,patch.y-y);tilt=-.65}
-  else tilt=site?-.075:!pack.searched.includes(0)&&drift.line.some(p=>Math.hypot(p.x-x,p.y-y)<2)?-.29:0;
+  else tilt=site?Math.atan2(site.rise-.075,Math.max(.4,site.y-.54-y)):!pack.searched.includes(0)&&drift.line.some(p=>Math.hypot(p.x-x,p.y-y)<2)?-.29:0;
  }
  looking=active;
  document.body.classList.toggle('looking',looking);
@@ -2238,8 +2305,8 @@ function sniffView(){
   if(pack.searched.includes(i))return;
   const steam=aromas[i];
   steam.visible=true;steam.rotation.z=-pan;
-  steam.position.z=1.54+.043*Math.sin(seconds*3+i);
-  boxes.push([b.x,b.y,1.07,.62,.74,1.03,1]);
+  steam.position.z=1.54+b.rise+.043*Math.sin(seconds*3+i);
+  boxes.push([b.x,b.y,1.07+b.rise,.62,.74,1.03,1]);
  });
  panda.visible=feet.visible=false;
  if(buried()){

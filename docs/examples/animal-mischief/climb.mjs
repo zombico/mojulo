@@ -132,3 +132,16 @@ export function jumpPose(height,time){
   tuck:Math.sin(Math.PI*u),dip:.085*load+.115*Math.sin(Math.PI*Math.min(1,land/.24)),
   done:land>=.24};
 }
+
+// Horizontal limits are nose to rump, excluding the tail. Only a secure
+// launch surface renews vertical reach. An edge also needs somewhere to stand.
+export function reachRoute(reach,{lip,foot,platform=0,gap=0}){
+ if(!(reach.body>0&&reach.hand>0&&reach.step>0&&gap>=0&&platform>=0&&lip>foot&&foot>=0))return null;
+ if(platform>reach.step||Math.abs(foot-platform)>reach.step||gap>1.3*reach.body)return null;
+ const rise=lip-platform;
+ if(rise>reach.hand+Math.min(.3*reach.body,reach.step))return null;
+ if(rise>reach.hand||gap>reach.body)return 'hop';
+ if(gap>.85*reach.body)return 'stretch';
+ if(gap>.5*reach.body)return 'bridge';
+ return gap?'step':'stand';
+}

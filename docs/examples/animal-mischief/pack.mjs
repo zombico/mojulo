@@ -14,9 +14,9 @@ export const souvenirs={
 };
 export const binExtras=['token','key','marble','button'];
 export const bins=[
- {name:'Porch',x:1.26,y:4.32},
- {name:'Pizzeria west',x:15.87,y:19},
- {name:'Pizzeria east',x:18.08,y:19}
+ {name:'Porch',x:1.26,y:4.32,rise:0},
+ {name:'Pizzeria west',x:15.87,y:19,rise:.31},
+ {name:'Pizzeria east',x:18.08,y:19,rise:.65,crate:{x:1.42,height:.34}}
 ];
 export const storageKey='grande.annex.backpack.v1';
 export function backpack(raw){
