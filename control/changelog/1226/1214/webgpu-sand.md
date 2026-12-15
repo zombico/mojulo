@@ -16,3 +16,17 @@
   and 36 dB the same way.
 - **What it is not.** Nothing here reads a photograph: the picture the sand is held to is mojulo's own render, so the
   right answer is known. No test covers the page. The eyes gate has not run.
+- **Added: a constructed human skull and a page that fits sand to a photograph of one**
+  (`control/scripts/webgpu-geocube/skull.mjs`, `sand-photo.html`). The skull is a field of named parts (braincase,
+  face, cheekbones, sockets and nose cut away, teeth, jaw) surface-netted by the polygonizer; it also says which
+  parts are the jaw, how open each point is, where a few named points are, and that left mirrors right. The page cuts
+  the subject from a plain backdrop, finds the pose that lands a few hand-marked points, refines place, size and jaw
+  by drawing and scoring guesses on the card, then paints each grain: from the photograph where the camera sees it,
+  from its mirror twin where the camera sees that, and from the construction otherwise.
+- **What was measured (machine gate, one museum photograph, 200,000 grains).** The construction alone matches the
+  photograph at about 20 dB; painted from it, about 25 dB, with about a fifth of the subject's area covered by only
+  one of the two pictures. About a third of the grains are painted from the photograph, a fifth from their mirror
+  twin and the rest guessed. Re-seating by score again adds under a tenth of a decibel. The shape is the limit: the
+  construction is generic proportions, and nothing yet bends it toward the photograph's outline.
+- **What it is not.** The marks were placed by eye; the photograph is not in the repository; depth is the
+  construction's, never measured. The eyes gate has not run.
