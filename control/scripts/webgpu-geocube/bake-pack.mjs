@@ -69,6 +69,8 @@ const material = (mi, name) => {
   materials.push(out); matAt.set(mi, materials.length - 1); return materials.length - 1;
 };
 
+// (a far crown's shares of its leaves, nearer first)
+const LOD_SHARES = [1 / 4, 1 / 16], WOOD_FAR = 0.12, LOD_TALL = 4;
 G.nodes.forEach((nd, ni) => {
   if (nd.extensions?.KHR_lights_punctual) {
     const L = G.extensions.KHR_lights_punctual.lights[nd.extensions.KHR_lights_punctual.light];
@@ -109,6 +111,42 @@ G.nodes.forEach((nd, ni) => {
     // (a plant's height, its wood's and its crown's together: what the wind bends it over)
     const plant = /^form:flora:\d+:[^:]+/.exec(name)?.[0]; if (plant) plantH.set(plant, Math.max(plantH.get(plant) || 0, hi[2]));
     const mesh = { name: prims.length > 1 ? `${name}#${pi}` : name, firstIndex: first, indexCount: count, baseVertex: base, vertices: seen.size, material: mi, far, r: Math.hypot(...hi.map((h, c) => Math.max(Math.abs(h), Math.abs(lo[c])))) };
+    // (a crown seen from far: fewer of its leaves, each bigger, so it covers what it did: a share of its pieces kept by a
+    // seeded draw, each grown about its own middle by the root of what was dropped. The page picks one by a tree's size
+    // on the screen. A piece is the triangles that share corners: a leaf, or a triangle where none are shared)
+    if (/^form:flora:.*:crown/.test(name) && count >= 3 * 64 && hi[2] >= LOD_TALL) {   // (a tree's: a shrub is small on the screen while still near)
+      const nv = seen.size, par = Int32Array.from({ length: nv }, (_, i) => i), find = (i) => { while (par[i] !== i) i = par[i] = par[par[i]]; return i; };
+      const tri = indices.slice(first, first + count);
+      for (let k = 0; k < count; k += 3) { const r = find(tri[k]); par[find(tri[k + 1])] = r; par[find(tri[k + 2])] = r; }
+      const pieces = new Map(); for (let k = 0; k < count; k += 3) { const r = find(tri[k]); let L = pieces.get(r); if (!L) pieces.set(r, (L = [])); L.push(k); }
+      const order = [...pieces.values()].map((L, i) => { let h = Math.imul(i + 1, 0x9e3779b1) ^ 0x85ebca6b; h = Math.imul(h ^ (h >>> 15), 0x2c1b3c6d); h ^= h >>> 12; return [(h >>> 0) / 4294967296, L]; }).sort((x, y) => x[0] - y[0]).map((x) => x[1]);
+      mesh.lods = [];
+      for (const share of LOD_SHARES) {
+        const keep = order.slice(0, Math.max(1, Math.round(order.length * share))), grow = Math.sqrt(order.length / keep.length), b0 = vertexCount, f0 = indices.length, out = [];
+        for (const L of keep) {
+          const ids = [...new Set(L.flatMap((k) => [tri[k], tri[k + 1], tri[k + 2]]))], c = [0, 0, 0];
+          for (const v of ids) for (let x = 0; x < 3; x++) c[x] += mine[v].readFloatLE(x * 4) / ids.length;
+          const at = new Map();
+          for (const v of ids) { const r = Buffer.from(mine[v]); for (let x = 0; x < 3; x++) r.writeFloatLE(c[x] + (r.readFloatLE(x * 4) - c[x]) * grow, x * 4); at.set(v, out.length); out.push(r); }
+          for (const k of L) indices.push(at.get(tri[k]), at.get(tri[k + 1]), at.get(tri[k + 2]));
+        }
+        chunks.push(Buffer.concat(out)); vertexCount += out.length;
+        mesh.lods.push({ firstIndex: f0, indexCount: indices.length - f0, baseVertex: b0 });
+      }
+    }
+    // (a tree's wood seen from far: its twigs left out, the pieces shorter than a share of its height; nearer, all of it)
+    if (/^form:flora:.*:wood/.test(name) && count >= 3 * 64 && hi[2] >= LOD_TALL) {
+      const nv = seen.size, par = Int32Array.from({ length: nv }, (_, i) => i), find = (i) => { while (par[i] !== i) i = par[i] = par[par[i]]; return i; };
+      const tri = indices.slice(first, first + count);
+      for (let k = 0; k < count; k += 3) { const r = find(tri[k]); par[find(tri[k + 1])] = r; par[find(tri[k + 2])] = r; }
+      const box = new Map();
+      for (let v = 0; v < nv; v++) { const r = find(v); let B = box.get(r); if (!B) box.set(r, (B = [1e9, 1e9, 1e9, -1e9, -1e9, -1e9])); for (let x = 0; x < 3; x++) { const q = mine[v].readFloatLE(x * 4); B[x] = Math.min(B[x], q); B[x + 3] = Math.max(B[x + 3], q); } }
+      const long = (B) => Math.hypot(B[3] - B[0], B[4] - B[1], B[5] - B[2]) >= WOOD_FAR * (hi[2] - lo[2]), f0 = indices.length;
+      for (let k = 0; k < count; k += 3) if (long(box.get(find(tri[k])))) indices.push(tri[k], tri[k + 1], tri[k + 2]);
+      const whole = { firstIndex: first, indexCount: count, baseVertex: base };
+      mesh.lods = indices.length - f0 >= 3 && indices.length - f0 < count ? [whole, { firstIndex: f0, indexCount: indices.length - f0, baseVertex: base }] : null;
+      if (!mesh.lods) { indices.length = f0; delete mesh.lods; }
+    }
     meshes.push(mesh);
     if (scattered) { if (pi === 0) stoneVariants.set(name, meshes.length - 1); return; }
     if (copied) { draws.push({ mesh: meshes.length - 1, set: name }); return; }

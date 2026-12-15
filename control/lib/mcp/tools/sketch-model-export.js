@@ -39,7 +39,7 @@ import { occupancyOf } from '@/lib/graph/structure/programs';
 import { scheduleFiles, sheetFiles, allTables } from '@/lib/graph/structure/tables';
 import { buildBlenderPack } from '@/lib/graph/scene/blender-pack';
 import { buildUnrealAssetPack } from '@/lib/graph/scene/unreal-pack';
-import { resolveHandoff, HANDOFF_WHATS, HANDOFF_COPIES, HANDOFF_STONES } from '@/lib/graph/scene/handoff';
+import { resolveHandoff, HANDOFF_WHATS, HANDOFF_COPIES, HANDOFF_STONES, HANDOFF_BUDGET_MOST } from '@/lib/graph/scene/handoff';
 import { HANDOFF_LANDS } from '@/lib/graph/scene/land-field';
 import { writeHandoffGodot } from '@/lib/graph/scene/handoff-godot';
 import { writeHandoffBlender } from '@/lib/graph/scene/handoff-blender';
@@ -587,7 +587,7 @@ async function engineExport(input) {
 // one world handed to an engine into `dir`, by its adapter: what it carried, wrote and kept, the adapter's own fields, the
 // commands that import, probe and render it, and the visual gate's
 async function handoffTo(engine, sketch, what, dir, opts) {
-  const E = HANDOFF_ENGINES[engine], h = await resolveHandoff(sketch, { what, ...(opts?.land ? { land: opts.land } : {}), ...(opts?.look === 'engine' ? { clouds: false } : {}), ...(opts?.copies ? { copies: opts.copies } : {}), ...(opts?.stones ? { stones: opts.stones } : {}) });
+  const E = HANDOFF_ENGINES[engine], h = await resolveHandoff(sketch, { what, ...(opts?.land ? { land: opts.land } : {}), ...(opts?.look === 'engine' ? { clouds: false } : {}), ...(opts?.copies ? { copies: opts.copies } : {}), ...(opts?.stones ? { stones: opts.stones } : {}), ...(opts?.budget ? { budget: opts.budget } : {}) });
   const w = await E.write(h, dir, { title: sketch.title ?? null, sketch, ...opts });
   const next = E.next ? E.next(h, opts ?? {}) : null;
   return { ...handoffSummary(h, dir, w.written, w.kept), ...(E.fields ? E.fields(w) : {}), commands: { ...E.commands(dir, w), ...visualGate(sketch, h, engine) }, ...(next ? { next } : {}) };
@@ -643,8 +643,10 @@ const HANDOFF_ENGINES = Object.freeze({
       if (input.land != null && !HANDOFF_LANDS.includes(input.land)) throw new Error(`\`land\` is one of ${HANDOFF_LANDS.join(', ')}`);
       if (input.copies != null && !HANDOFF_COPIES.includes(input.copies)) throw new Error(`\`copies\` is one of ${HANDOFF_COPIES.join(', ')}`);
       if (input.stones != null && !HANDOFF_STONES.includes(input.stones)) throw new Error(`\`stones\` is one of ${HANDOFF_STONES.join(', ')}`);
+      // (`leaf_budget`: the plants' budget a whole number of times over, scene/handoff.js `budget`: an engine draws more)
+      if (input.leaf_budget != null && !(Number.isInteger(input.leaf_budget) && input.leaf_budget >= 1 && input.leaf_budget <= HANDOFF_BUDGET_MOST)) throw new Error(`\`leaf_budget\` is a whole number, 1 to ${HANDOFF_BUDGET_MOST}`);
       if (input.stones === 'scatter' && input.land !== 'field') throw new Error("`stones: 'scatter'` is by Unreal's own terrain: pass `land: 'field'` with it");
-      return { ...(input.look ? { look: input.look } : {}), ...(input.land ? { land: input.land } : {}), ...(input.copies ? { copies: input.copies } : {}), ...(input.stones ? { stones: input.stones } : {}) };
+      return { ...(input.look ? { look: input.look } : {}), ...(input.land ? { land: input.land } : {}), ...(input.copies ? { copies: input.copies } : {}), ...(input.stones ? { stones: input.stones } : {}), ...(input.leaf_budget > 1 ? { budget: input.leaf_budget } : {}) };
     },
     write: (h, dir, { title, look }) => writeHandoffUnreal(h, dir, { title, ...(look ? { look } : {}) }),
     fields: () => ({ map: HANDOFF_UNREAL_PATHS.map }),

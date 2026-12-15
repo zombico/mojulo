@@ -46,3 +46,13 @@ drift. The page bends each tree, shrub and tuft of grass as one stem its own hei
 spring remembers it: `wind=` its speed in the address, 0 for still air. The sun's shadows are drawn once and do not
 sway. Each copy of a shape is tested against the view and only the seen are sent to the card (`cull=0`, all of them);
 the stones the card strews are all drawn.
+
+Fuller plants for an engine that draws more. `export_model` to Unreal takes `leaf_budget`, a whole number: the
+plants' triangle budget that many times over (the handoff's `budget`). A shrub keeps the clumps, the sprays and the
+leaf outlines its budget made it give up; a broadleaf tree's leafy shoots are gathered in finer cells, each bundle
+the size it has on the plain tree, so its crown fills. Absent or 1, every plant is as it was.
+
+The far trees. The converter writes a tree's crown twice more, a quarter and a sixteenth of its leaves kept by a
+seeded draw and each grown to cover what the dropped ones did, and its wood once more without its twigs; a shrub
+has none. The page picks one a tree by how big it stands on the screen and fades between two by a dither
+(`far=0`, every tree whole; `far_at=`, the sizes they change at).

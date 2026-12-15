@@ -267,6 +267,9 @@ const WSPEED = DIAL('wind', SC.wind?.speed ?? 0), WIND = FX && SC.wind && WSPEED
 const WBIN = WIND ? await (await fetch(BASE + WIND.file)).arrayBuffer() : null;
 // (?cull=0 sends every shape's every copy to the card, seen or not, as the page first did)
 const CULL = QS.get('cull') !== '0';
+// (a far tree's crown: fewer, bigger leaves, the pack's own far versions, picked a tree at a time by how big it stands on
+// the screen and faded in by a dither; ?far=0 every crown whole, ?far_at=a,b the sizes they change at)
+const FAR = CULL && QS.get('far') !== '0', FAR_AT = (QS.get('far_at') || '0.8,0.35').split(',').map(Number), FAR_BAND = 0.2;
 
 // --- draw
 const BLADES = Math.max(1, Math.round(DIAL('blades', 6))), TALL = DIAL('tall', 1), WIDE = DIAL('wide', 1), VERTS = BLADES * 9, SHADOW = 4096, LAMPS = 32, G8 = Math.max(1, NG);
@@ -338,7 +341,7 @@ const L_ROCK = ${ROCK}; const L_SCREE = ${GR.findIndex((g) => g.id === 'scree' &
 @group(1) @binding(2) var matS: sampler;
 @group(1) @binding(3) var matN: texture_2d<f32>;
 @group(1) @binding(4) var matO: texture_2d<f32>;
-struct V { @builtin(position) clip: vec4f, @location(0) world: vec3f, @location(1) n: vec3f, @location(2) uv: vec2f, @location(3) c: vec3f, @location(4) k: vec2f };
+struct V { @builtin(position) clip: vec4f, @location(0) world: vec3f, @location(1) n: vec3f, @location(2) uv: vec2f, @location(3) c: vec3f, @location(4) k: vec2f, @location(5) @interpolate(flat) fd: vec2f };
 struct SV { @builtin(position) clip: vec4f, @location(0) uv: vec2f };
 
 // the sun's shadow: one map over the whole level, drawn once (nothing that casts moves)
@@ -490,7 +493,7 @@ fn fb(p: vec2f) -> f32 { return 0.55 * vn(p) + 0.3 * vn(p * 2.03 + 17.0) + 0.15 
 
 // the meshes: each drawn at its copies, with its own material
 @vertex fn meshV(@location(0) p: vec3f, @location(1) n: vec4f, @location(2) c: vec4f, @location(3) uv: vec2f, @builtin(instance_index) ii: u32) -> V {
-  let I = inst[seen[ii]]; var o: V;
+  let sv = seen[ii]; let I = inst[sv & 0x3fffffu]; var o: V; o.fd = vec2f(f32(sv >> 24u) / 255.0, f32((sv >> 22u) & 1u));
   o.world = I.p.xyz + turn(I.q, p * I.s.xyz);
   ${WIND ? 'if (mat.r.y > 0.0) { o.world += windBend(I.p.xyz, mat.r.y, I.s.z, p, T_TREE, T_TREE2); }' : ''}
   o.clip = u.vp * vec4f(o.world, 1.0);
@@ -504,6 +507,10 @@ fn fb(p: vec2f) -> f32 { return 0.55 * vn(p) + 0.3 * vn(p * 2.03 + 17.0) + 0.15 
   let gx = dpdx(v.world); let gy = dpdy(v.world); let ux = dpdx(v.uv); let uy = dpdy(v.uv);
   let tx = textureSample(matT, matS, v.uv); let tn = textureSample(matN, matS, v.uv).xyz * 2.0 - 1.0; var orm = textureSample(matO, matS, v.uv).rg;
   if (tx.a < mat.f.z) { discard; }
+  if (v.fd.x > 0.0) {                                // changing its far version: this one's share of the pixels, the other's the rest
+    let nz = fract(52.9829189 * fract(dot(v.clip.xy, vec2f(0.06711056, 0.00583715))));
+    if ((v.fd.y < 0.5 && nz < v.fd.x) || (v.fd.y > 0.5 && nz >= v.fd.x)) { discard; }
+  }
   var a = v.c * tx.rgb;
   var n = normalize(v.n); if (!front) { n = -n; }
   if (mat.t.w > 0.5) {                               // rock: the land's rock on it, by its own colours; a cliff's scree and soil where it has them
@@ -768,24 +775,38 @@ if (WIND) {
 }
 // (what the eye can see: each run of copies tested against the view, its ball about its place; the seen ones' numbers
 // packed to the front of the run, and that many drawn. The stones the card strewed are all drawn)
-const NINST = instData.length / 12, seenA = new Uint32Array(NINST).map((_, i) => i), seenB = device.createBuffer({ size: NINST * 4, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST });
-device.queue.writeBuffer(seenB, 0, seenA);
+// (a copy's number in the low bits; over them, while its crown changes version, which side of the dither and how far)
+const NINST = instData.length / 12, seenA = new Uint32Array(NINST * 2), seenB = device.createBuffer({ size: NINST * 8, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST });
 const RUNS = new Map();
-for (const d of DRAWS) { if (d.first >= SC.instances) continue; const r = RUNS.get(d.first) || { first: d.first, count: d.count, R: 0, draws: [] }; r.R = Math.max(r.R, d.r); r.draws.push(d); RUNS.set(d.first, r); }
-for (const d of DRAWS) d.n = d.count;
+for (const d of DRAWS) { if (d.first >= SC.instances) continue; const r = RUNS.get(d.first) || { first: d.first, count: d.count, R: 0, draws: [], lods: 0 }; r.R = Math.max(r.R, d.r); r.lods = Math.max(r.lods, FAR && d.lods ? d.lods.length : 0); r.draws.push(d); RUNS.set(d.first, r); }
+for (const d of DRAWS) { d.levels = [d, ...(d.lods || [])]; d.bins = [{ n: d.count, at: d.first * 2 }]; for (let i = 0; i < d.count; i++) seenA[d.first * 2 + i] = d.first + i; }
+device.queue.writeBuffer(seenB, 0, seenA);
+const BIN = [0, 1, 2].map(() => new Uint32Array(Math.max(1, ...[...RUNS.values()].map((r) => r.count))));
 const cullRuns = (e, f, r, up, tx, ty) => {
-  const kx = Math.hypot(1, tx), ky = Math.hypot(1, ty); let all = 0;
+  const kx = Math.hypot(1, tx), ky = Math.hypot(1, ty), n = [0, 0, 0]; let all = 0;
   for (const run of RUNS.values()) {
-    let k = 0;
+    n[0] = n[1] = n[2] = 0;
     for (let i = 0; i < run.count; i++) {
-      const o = (run.first + i) * 12, x = ROWS[o] - e[0], y = ROWS[o + 1] - e[1], z = ROWS[o + 2] - e[2], R = run.R * Math.max(ROWS[o + 8], ROWS[o + 9], ROWS[o + 10]) + 1;
+      const id = run.first + i, o = id * 12, x = ROWS[o] - e[0], y = ROWS[o + 1] - e[1], z = ROWS[o + 2] - e[2], R = run.R * Math.max(ROWS[o + 8], ROWS[o + 9], ROWS[o + 10]) + 1;
       const d = x * f[0] + y * f[1] + z * f[2];
       if (d < -R || Math.abs(x * r[0] + y * r[1] + z * r[2]) > d * tx + R * kx || Math.abs(x * up[0] + y * up[1] + z * up[2]) > d * ty + R * ky) continue;
-      seenA[run.first + k++] = run.first + i;
+      all++;
+      let L = 0;
+      if (run.lods) {
+        const size = R / (Math.max(d, 0.01) * ty);
+        while (L < run.lods && size < FAR_AT[L] * (1 - FAR_BAND)) L++;
+        if (L < run.lods && size < FAR_AT[L]) {     // between two: both drawn, each its share of the pixels
+          const t = Math.max(1, Math.min(255, Math.round(255 * (FAR_AT[L] - size) / (FAR_AT[L] * FAR_BAND))));
+          BIN[L][n[L]++] = (id | (t << 24)) >>> 0; BIN[L + 1][n[L + 1]++] = (id | (1 << 22) | (t << 24)) >>> 0; continue;
+        }
+      }
+      BIN[L][n[L]++] = id;
     }
-    for (const d of run.draws) d.n = k; all += k;
+    let at = run.first * 2; const bins = [];
+    for (let L = 0; L < 3; L++) { if (n[L]) seenA.set(BIN[L].subarray(0, n[L]), at); bins.push({ n: n[L], at }); at += n[L]; }
+    for (const d of run.draws) d.bins = bins;
   }
-  device.queue.writeBuffer(seenB, 0, seenA, 0, SC.instances);
+  device.queue.writeBuffer(seenB, 0, seenA, 0, SC.instances * 2);
   return all;
 };
 const cullP = ACCEPT && device.createComputePipeline({ layout: 'auto', compute: { module: cullModule, entryPoint: 'cull' } });
@@ -796,7 +817,7 @@ const meshG = device.createBindGroup({ layout: meshL0, entries: [{ binding: 0, r
   { binding: 16, resource: windNT.createView() }, { binding: 17, resource: windBT.createView() }, { binding: 18, resource: tileS }, { binding: 19, resource: B(seenB) }] });
 const castG = device.createBindGroup({ layout: castL0, entries: [{ binding: 0, resource: B(uniB) }, { binding: 10, resource: B(instB) }] });
 const grassG = ACCEPT && bind(grassP, { 0: B(uniB), 3: B(tuftB), 4: B(visB), 5: shadowV, 6: shadowS, ...(WIND ? { 16: windNT.createView(), 17: windBT.createView(), 18: tileS } : {}) });
-const drawMeshes = (p, list, shown = false) => { p.setVertexBuffer(0, meshVB); p.setIndexBuffer(meshIB, 'uint32'); let m = -1; for (const d of list) { if (d.material !== m) { m = d.material; p.setBindGroup(1, MATS[m]); } if (shown ? d.n : d.count) p.drawIndexed(d.indexCount, shown ? d.n : d.count, d.firstIndex, d.baseVertex, d.first); } };
+const drawMeshes = (p, list, shown = false) => { p.setVertexBuffer(0, meshVB); p.setIndexBuffer(meshIB, 'uint32'); let m = -1; for (const d of list) { if (d.material !== m) { m = d.material; p.setBindGroup(1, MATS[m]); } if (!shown) { p.drawIndexed(d.indexCount, d.count, d.firstIndex, d.baseVertex, d.first); continue; } d.bins.forEach((b, L) => { const v = d.levels[Math.min(L, d.levels.length - 1)]; if (b.n) p.drawIndexed(v.indexCount, b.n, v.firstIndex, v.baseVertex, b.at); }); } };
 
 // --- the shadow map: once
 { const e = device.createCommandEncoder(), p = e.beginRenderPass({ colorAttachments: [], depthStencilAttachment: { view: shadowV, depthClearValue: 1, depthLoadOp: 'clear', depthStoreOp: 'store' } });
@@ -854,7 +875,7 @@ function frame(now) {
   for (let c = 0; c < 4; c++) for (let rw = 0; rw < 4; rw++) { let s = 0; for (let k = 0; k < 4; k++) s += proj[k * 4 + rw] * view[c * 4 + k]; Uf[c * 4 + rw] = s; }
   Uf.set([...r, t * asp], 16); Uf.set([...up, t], 20); Uf.set([...f, 0], 24); Uf.set([...eye, 0], 28); Uf.set([...grassCol, 0], 56); Uf[89] = now / 1000;
   device.queue.writeBuffer(uniB, 0, UB);
-  if (CULL) { stats.seen = cullRuns(eye, f, r, up, t * asp, t); stats.drawn = DRAWS.reduce((a, d) => a + d.indexCount / 3 * d.n, 0) + (F ? idx.length / 3 : 0); }
+  if (CULL) { stats.seen = cullRuns(eye, f, r, up, t * asp, t); stats.drawn = DRAWS.reduce((a, d) => a + d.bins.reduce((q, b, L) => q + d.levels[Math.min(L, d.levels.length - 1)].indexCount / 3 * b.n, 0), 0) + (F ? idx.length / 3 : 0); }
   device.queue.writeBuffer(drawB, 0, new Uint32Array([VERTS, 0, 0, 0]));
   const e = device.createCommandEncoder();
   if (ACCEPT) { const c = e.beginComputePass(); c.setPipeline(cullP); c.setBindGroup(0, cullG); c.dispatchWorkgroups(Math.ceil(Uu[69] / 64)); c.end(); }

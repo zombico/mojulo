@@ -1329,7 +1329,8 @@ export async function resolveWorldScene(sketch, viewOpts = {}) {
     if (read && payload.snowMap) payload.form = { ...payload.form, land: { ...payload.form.land, snow: { ...payload.snowMap, base: snowBase(payload.snowMap.albedo, read.light) } } };
     // (its plants grown as form where the trail's placement stood them, form/flora-read.js: the painted trees, bushes and
     // shrubs hidden in their place; a bamboo or a blossom card keeps its own)
-    const flora = read && payload.plants ? floraRead(payload.plants, { kinds: payload.plants.kinds, bushKinds: payload.plants.bushKinds, colours: cube.colour, bases: read.light.linearBases, autumn: F?.autumn ?? 0 }) : null;
+    // (an engine handoff that draws more, scene/handoff.js `budget`: the plants' budget that many times over)
+    const flora = read && payload.plants ? floraRead(viewOpts.handoff === true && viewOpts.floraBudget > 1 ? { ...payload.plants, budget: viewOpts.floraBudget } : payload.plants, { kinds: payload.plants.kinds, bushKinds: payload.plants.bushKinds, colours: cube.colour, bases: read.light.linearBases, autumn: F?.autumn ?? 0 }) : null;
     // (a town's street trees lay no litter, TOWN_FLORA)
     if (flora && town) flora.litter = TOWN_FLORA.litter;
     // (the fall's leaf piles, era/leaf-piles.js: each in its tree's own leaves, packed beside the trees; the level says how
