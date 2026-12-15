@@ -88,7 +88,7 @@ const YOKE_RAMP = 0.5;
 
 /** a hull piece's part name (body-garment's own: `<id>_skirt`, `_panel`, `_cape`, `_hood`) */
 const HULL_FIT = /_(skirt|panel|cape|hood)$/;
-const GARMENT_FIELDS = ['petalCloth', 'petalTrim', 'drapeCut', 'seatProfile', 'thighFlex', 'seatSeam', 'seatArc', 'trouserFold', 'joinSeat', 'bridgeChest', 'contourFront', 'hangFrom', 'id', 'part', 'u', 'run', 'ease', 'flare', 'over', 'group', 'fit', 'toe', 'heel', 'rings', 'from', 'to', 'drape', 'thick', 'rigidity', 'material', 'proportional', 'dense', 'around', 'girth', 'head', 'open', 'waistband', 'collar', 'swell', 'lie', 'worn', 'point', 'depth', 'budget', 'shoulder', 'armhole', 'cinch', 'capeArm', 'hoodRound', 'hemCut', 'waistEase', 'insideGroup', 'arms', 'torn', 'hang'];
+const GARMENT_FIELDS = ['petalCloth', 'petalTrim', 'drapeCut', 'seatProfile', 'thighFlex', 'seatSeam', 'seatArc', 'trouserFold', 'joinSeat', 'bridgeChest', 'contourFront', 'shoulderRoll', 'hangFrom', 'id', 'part', 'u', 'run', 'ease', 'flare', 'over', 'group', 'fit', 'toe', 'heel', 'rings', 'from', 'to', 'drape', 'thick', 'rigidity', 'material', 'proportional', 'dense', 'around', 'girth', 'head', 'open', 'waistband', 'collar', 'swell', 'lie', 'worn', 'point', 'depth', 'budget', 'shoulder', 'armhole', 'cinch', 'capeArm', 'hoodRound', 'hemCut', 'waistEase', 'insideGroup', 'arms', 'torn', 'hang'];
 /** a trunk piece's SHOULDER words (`shoulder`): its cloth over a sleeve's head, or ending at an armhole on the shoulder */
 export const SHOULDER_WORDS = Object.freeze(['sleeved', 'sleeveless']);
 /** the tiered body's shoulder forms (tiered-form.js tieredSockets: the ball, its cone to the neck's root, its web) */
@@ -147,6 +147,7 @@ export function validateGarments(G) {
     if (P.seatArc !== undefined && typeof P.seatArc !== 'boolean') errs.push(`${at}.seatArc: a boolean`);
     if (P.trouserFold !== undefined && typeof P.trouserFold !== 'boolean') errs.push(`${at}.trouserFold: a boolean`);
     if (P.joinSeat !== undefined && typeof P.joinSeat !== 'boolean') errs.push(`${at}.joinSeat: a boolean`);
+    if (P.shoulderRoll !== undefined && typeof P.shoulderRoll !== 'boolean') errs.push(`${at}.shoulderRoll: a boolean`);
     if (P.contourFront !== undefined && typeof P.contourFront !== 'boolean') errs.push(`${at}.contourFront: a boolean`);
     if (P.bridgeChest !== undefined && typeof P.bridgeChest !== 'boolean') errs.push(`${at}.bridgeChest: a boolean`);
     if (P.lie !== undefined && !Number.isFinite(P.lie)) errs.push(`${at}.lie: the station parameter from which the cloth lies smooth (its dents between rings bridged)`);
@@ -396,7 +397,7 @@ export function garmentParts(parts, garments, dials = {}) {
       if (P.contourFront && src === 'torso' && parts.bustR) {
         const inner = parts.vest_torso ?? parts.top_torso;
         if (inner) clearBodice(stations, inner, easeAt);
-        else shapeBodice(stations, part.slots, parts);
+        else shapeBodice(stations, part.slots, parts, P.shoulderRoll);
       }
       const name = `${P.id}_${src}`;
       // the caps pinched on the axis a little beyond the end rings (a cap in its ring's plane has no outward side)

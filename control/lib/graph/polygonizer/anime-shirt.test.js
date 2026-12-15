@@ -105,3 +105,28 @@ describe('shared bust contour', () => {
     }, 120000);
   }
 });
+
+it('keeps the far panel behind the centre from the high shoulder view', () => {
+  const fit = laws => {
+    const hero = heroRecord({ cast: 'female', head: 'anime', animeStyle: 'modern-anime',
+      look: 'heroine', hair: 'none', outfit: { type: 'outfit', style: 'casual', laws } });
+    return expandLayeredManifest({ kind: 'layered', hero }).recipe.parts;
+  };
+  const old = fit(19), revised = fit(20);
+  // At 79 degrees of yaw the far panel used to extend beyond the
+  // centre. Downward pitch separates the peaks vertically on screen.
+  const yaw = 79 * Math.PI / 180;
+  const screenX = ([x, y]) => x * Math.cos(yaw) + y * Math.sin(yaw);
+  const at = (parts, u) => parts.top_torso.stations.find(row => row.u === u).points;
+  const overhang = parts => screenX(at(parts, 1.75).frontL) - screenX(at(parts, 1.75).front);
+  expect(overhang(old)).toBeGreaterThan(0);
+  expect(overhang(revised)).toBeLessThan(0);
+  for (const side of ['L', 'R']) {
+    const depth = u => at(revised, u)['frontSide' + side][1];
+    expect(depth(2.25) - depth(2.5)).toBeLessThan(.015);
+    expect(at(revised, 1.75)['front' + side][1]).toBeGreaterThan(at(revised, 1.75).front[1]);
+    expect(revised['topSleeve_upperArm' + side]).toEqual(old['topSleeve_upperArm' + side]);
+  }
+  expect(at(revised, 3)).toEqual(at(old, 3));
+  expect(at(revised, 1)).toEqual(at(old, 1));
+}, 60000);

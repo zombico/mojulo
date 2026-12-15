@@ -72,8 +72,9 @@
 // Version 12 joins the default woven straight trousers over the anime hip.
 // Versions 13–18 belong to the separate tailoring studies. Do not reinterpret those recipes here.
 // Version 19 follows the bust under close anime tops before subsequent layers are fitted.
-export const OUTFIT_LAWS_VERSION = 19;
-export const supportsOutfitLaws = v => Number.isInteger(v) && ((v >= 1 && v <= 12) || v === OUTFIT_LAWS_VERSION);
+// Version 20 rolls the fitted front into the shoulder instead of ending at the armhole.
+export const OUTFIT_LAWS_VERSION = 20;
+export const supportsOutfitLaws = v => Number.isInteger(v) && ((v >= 1 && v <= 12) || (v >= 19 && v <= OUTFIT_LAWS_VERSION));
 
 export const OUTFIT_DIALS = Object.freeze({
   stylize: 'realism 0 → stylized 1: one proportion curve for the whole outfit (law 8)',

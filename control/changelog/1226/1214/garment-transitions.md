@@ -23,3 +23,9 @@ For a close or fitted top over a bust, the expander selects `contourFront`. The 
 The earlier `transitions.bodice` switch remains available for authored studies. No switch is required on new eligible cards. Loose and eased tops, explicit girth, Iris petal construction and other body systems retain their own treatment. This change does not enable the knee or waist studies by default.
 
 The tests project bust vertices against the shirt triangles at rest and in a curl and reach. The suit check also projects both shirt peaks against the jacket. These are sampled poses, not a continuous cloth collision solver.
+
+## December 15 · shoulder view
+
+Outfit law 20 selects `shoulderRoll` for the close anime front when the garment extends onto the shoulder. It brings the far panel behind the centre in the high side view and eases the side of the chest into the armhole. The correction fades out at the shoulder seam. Collared shirts retain the corrected yoke through the second fitting pass. The body, sleeve pattern and waist keep their existing geometry.
+
+Compare the casual tee from 79 degrees of yaw and about 34 degrees above it. Check both the profile and front bend for a second edge. The earlier law 19 profile remains available through the outfit stamp. Strapless and petal cuts keep their separate edge treatment.

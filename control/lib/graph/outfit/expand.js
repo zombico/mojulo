@@ -84,7 +84,7 @@ export function validateOutfitBuild(build) {
   if (build.intent !== undefined && !(build.intent && typeof build.intent === 'object' && !Array.isArray(build.intent))) errs.push('outfit.intent: { palette: { base, secondary, trim, accent, leather? }, symmetry?, side?, distort? }');
   if (build.intent !== undefined && build.pieces === undefined) errs.push('outfit.intent: the intent of designed pieces; give outfit.pieces with it');
   for (const k of Object.keys(build)) if (!['type', 'style', 'dials', 'language', 'laws', 'detail', 'pieces', 'intent', 'materials'].includes(k)) errs.push(`outfit.${k}: not a build field (type, style, dials, language, laws, detail, pieces, intent, materials)`);
-  if (build.laws !== undefined && !supportsOutfitLaws(build.laws)) errs.push(`outfit.laws: ${build.laws} is unknown — this kernel carries outfit laws 1–12 and ${OUTFIT_LAWS_VERSION}`);
+  if (build.laws !== undefined && !supportsOutfitLaws(build.laws)) errs.push(`outfit.laws: ${build.laws} is unknown — this kernel carries outfit laws 1–12 and 19–${OUTFIT_LAWS_VERSION}`);
   return errs;
 }
 // a slot of another KIND (a skirt for trousers) replaces the card's, never merges with it: a trouser's fit or cut is no
@@ -306,9 +306,13 @@ export function expandOutfit(build, { have, scale: k = 1, drawn = null, shirtSur
   const contourFront = (build.laws ?? OUTFIT_LAWS_VERSION) >= 19 && shirtSurface && drawn === 'anime'
     && have.has('bust') && !top?.girth && outer?.drapeCut !== 'petal'
     && (top?.fit === 'skin' || top?.fit === 'fitted');
+  const shoulderRoll = contourFront && !strapless && (build.laws ?? OUTFIT_LAWS_VERSION) >= 20;
   if (contourFront && tops2.some(piece => piece.id === 'top')) {
     for (const piece of [...tops2, ...vests, ...outs2]) {
-      if (['top', 'vest', 'outer'].includes(piece.id)) piece.contourFront = true;
+      if (['top', 'vest', 'outer'].includes(piece.id)) {
+        piece.contourFront = true;
+        if (shoulderRoll && piece.id === 'top') piece.shoulderRoll = true;
+      }
     }
   }
   // Adult anime with the shared finish opts into the continuous clothing surface. Keep paint
@@ -522,7 +526,7 @@ export function expandOutfit(build, { have, scale: k = 1, drawn = null, shirtSur
   const finish = constructed && layer
     ? { cloth: layer.cloth ?? (outer ? 'canvas' : 'cotton'), tuck: !!tuck } : null;
   if (finish) tones.PanelSeam = shade((outer ? tones.Outer : T.Top) ?? '#888888', .73);
-  const tailoring = finish || tailored || shaped || tie || vestFront || jacket || shirtFit ? { ...(finish ? { finish } : {}), ...(shirtFit ? { shirt: { fit: true, ...(contourFront ? { contourFront: true } : {}) } } : {}), ...(jacket ? { jacket } : {}), ...(vestFront ? { vest: vestFront } : {}), ...(tailored || shaped ? { outer: { ...(tailored ? { front: outer.front ?? 'single', lapel: outer.lapel ?? (outer.front === 'double' ? 'peak' : 'notch'), buttons: outer.buttons ?? (outer.front === 'double' ? 3 : 2), open: !!outer.open } : {}), ...shape } } : {}), ...(tie ? { tie: { group: 'Tie' } } : {}) } : null;
+  const tailoring = finish || tailored || shaped || tie || vestFront || jacket || shirtFit ? { ...(finish ? { finish } : {}), ...(shirtFit ? { shirt: { fit: true, ...(contourFront ? { contourFront: true } : {}), ...(shoulderRoll ? { shoulderRoll: true } : {}) } } : {}), ...(jacket ? { jacket } : {}), ...(vestFront ? { vest: vestFront } : {}), ...(tailored || shaped ? { outer: { ...(tailored ? { front: outer.front ?? 'single', lapel: outer.lapel ?? (outer.front === 'double' ? 'peak' : 'notch'), buttons: outer.buttons ?? (outer.front === 'double' ? 3 : 2), open: !!outer.open } : {}), ...shape } } : {}), ...(tie ? { tie: { group: 'Tie' } } : {}) } : null;
   if (tailored) tones.Lapel = card.tones?.Lapel ?? shade(T.Outer ?? tones.Outer ?? '#444444', finish ? .72 : 1.12);
   // (a jacket's knit rib, the card's `Rib` tone, else a deep shade off the jacket's own)
   if (jacket?.rib) tones.Rib = card.tones?.Rib ?? shade(T.Outer ?? tones.Outer ?? '#444444', 0.55);

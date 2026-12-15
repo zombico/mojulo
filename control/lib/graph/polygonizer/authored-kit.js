@@ -110,7 +110,7 @@ export function authoredKit(recipe, adorn, { tailoring = null } = {}) {
     // over the separate bust forms while still cinching the back and hem.
     if (k === 'top_torso' && tailoring.shirt.contourFront && P0.bustR) {
       for (const [i, row] of P.stations.entries()) {
-        if (row.u <= 1 || row.u >= 2.5) continue;
+        if (row.u <= 1 || row.u >= (tailoring.shirt.shoulderRoll ? 3 : 2.5)) continue;
         for (const slot of P.slots) if (/^(front|side)/.test(slot)) {
           row.points[slot] = [...cloth[k].stations[i].points[slot]];
         }

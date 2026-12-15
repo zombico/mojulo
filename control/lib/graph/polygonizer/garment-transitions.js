@@ -58,7 +58,7 @@ export function fitGarmentTransitions(parts, { knees, waist, bodice } = {}) {
 
 // A close-fitting front spans both sides. Follow the high point on each
 // side, easing back into the rib cage at the armhole and below the bust.
-export function shapeBodice(rows, slots, { bustR, torso }) {
+export function shapeBodice(rows, slots, { bustR, torso }, shoulderRoll = false) {
   if (!bustR?.stations?.length || !torso || slots.length !== 12) return;
   if (!['front', 'frontR', 'frontSideR', 'sideR', 'sideL', 'frontSideL', 'frontL'].every(slot => slots.includes(slot))) return;
   const apex = bustR.stations.map(row => row.points.front).reduce((a, b) => a[1] > b[1] ? a : b);
@@ -68,7 +68,16 @@ export function shapeBodice(rows, slots, { bustR, torso }) {
   if (rise <= 0) return;
   // Centre and princess line depth from the rib plane, then lateral
   // position and depth on the turn toward the side seam.
-  const section = [
+  // From above, a deep outer panel projects a second ledge below the
+  // shoulder. Return it sooner toward the ribs while keeping the high
+  // point forward. The centre still spans both sides without a cleft.
+  const section = shoulderRoll ? [
+    [.45, .48, .52, .83, -.48, .96],
+    [.90, 1.06, .44, .83, -.10, 1.05],
+    [1.115, 1.34, .42, .81, .22, 1.16],
+    [.99, 1.14, .46, .82, .10, 1.29],
+    [.72, .74, .53, .87, -.17, 1.38],
+  ] : [
     [.40, .46, .52, .83, -.34, .96],
     [.81, 1.04, .44, .84, .02, 1.05],
     [.97, 1.44, .42, .82, .46, 1.16],
@@ -78,6 +87,17 @@ export function shapeBodice(rows, slots, { bustR, torso }) {
   // Sample by torso coordinate, including the extra rows at a cropped
   // hem or binding. Leave the original waist and upper yoke in place.
   for (const { u, points: p } of rows) {
+    // Fade the forward turn across the yoke, reaching zero at the
+    // shoulder seam. Keep each cut's own neckline and sleeve attachment.
+    if (shoulderRoll && u >= 2.5 && u < 3) {
+      const fade = (3 - u) * 2;
+      for (const side of ['R', 'L']) {
+        const front = p['front' + side], outer = p['frontSide' + side];
+        front[0] = round(front[0] * (1 - .035 * fade));
+        front[1] = round(front[1] + rise * .22 * fade);
+        outer[1] = round(outer[1] + rise * .15 * Math.min(1, 2 * fade));
+      }
+    }
     if (!(u > 1 && u < 2.5)) continue;
     const index = clamp(u - 1.25) * 4;
     const i = Math.floor(index), next = section[Math.min(i + 1, section.length - 1)];
