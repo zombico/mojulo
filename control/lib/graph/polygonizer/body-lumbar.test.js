@@ -16,6 +16,16 @@ const mesh = {
   faces: [[0, 10, 9]]
 };
 const frame = { bones: [bone(origin, 0), bone(navel, .5)], vertices: mesh.vertices };
+it('carries the petal band, clasp and ribbon root with the waist', () => {
+  const ids = ['petalWaist', 'petalClasp', 'adorn.waistRibbonL.sig0', 'adorn.detachedSleeveL.sig0'];
+  const sample = { ...mesh, pointIds: ids.map(id => id + '/st0.front') };
+  const vertices = frame.vertices.slice(0, ids.length);
+  const v = lumbarTransition(sample, { ...frame, vertices });
+  expect(v[0]).not.toEqual(vertices[0]);
+  expect(v[1]).toEqual(v[0]);
+  expect(v[2]).toEqual(v[0]);
+  expect(v[3]).toBe(vertices[3]);
+});
 it('moves fitted layers and hardware together and leaves limbs and endpoints alone', () => {
   const v = lumbarTransition(mesh, frame);
   expect(v[0]).not.toEqual(frame.vertices[0]);
@@ -53,4 +63,20 @@ it('uses the seam target only at assigned shading corners', () => {
   const after = layeredShadingNormals({ ...surface, lumbarNormals: new Map([[0, [1, 0, 0, 1]]]) }, {}, { proxy: false });
   expect(after[0][0]).toEqual([1, 0, 0]);
   expect(after[0].slice(1)).toEqual(before[0].slice(1));
+});
+
+it('keeps the high skirt with the pelvis and releases both walls toward the original hem weights', () => {
+  const blend = {};
+  const stations = [.8,.7,.6,.5,.4,.3,.2,.204,.4,.5,.6].map((z,i) => {
+    blend['s' + i + '.front'] = { pelvis: .1, thighR: .6, thighL: .3 };
+    return { id: 's' + i, points: { front: [0,.15,z] } };
+  });
+  const skirt = { stations, bind: { bone: 'pelvis', blend } };
+  fitLumbarLayers({ skirt_skirt: skirt });
+  expect(blend['s3.front']).toEqual({ pelvis: 1 });
+  expect(blend['s10.front']).toEqual(blend['s3.front']);
+  expect(blend['s4.front'].pelvis).toBeGreaterThan(.1);
+  expect(blend['s4.front']).toEqual(blend['s9.front']);
+  expect(blend['s6.front']).toEqual({ pelvis: .1, thighR: .6, thighL: .3 });
+  for (const row of Object.values(blend)) expect(Object.values(row).reduce((a,b) => a+b,0)).toBeCloseTo(1);
 });

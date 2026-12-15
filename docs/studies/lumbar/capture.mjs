@@ -38,6 +38,11 @@ for(const [part,issue] of failures){
   console.warn('Existing collar issue',part,issue);
 }
 const R=validateRig(recipe.rig),skin=bindLayered(mesh,recipe,R);
+if(process.argv.includes('--motion-cache')){
+  const {faces,pointIds,groups,vertices}=mesh;
+  writeFileSync(dir+'/'+name,serialize({mesh:{faces,pointIds,groups,vertices},recipe:{rig:recipe.rig,correctives:recipe.correctives},skin}));
+  process.exit(0);
+}
 const poses={
   'Rest':{},
   'Forward curl':{spine:{curl:1},hinge:14},

@@ -178,30 +178,56 @@ export function fitLumbarLayers(parts) {
       }
     }
   }
-  if (skirt) {
-    const rows = skirt.stations;
-    const hem = rows.findIndex((r, i) => i && r.points.front[2] > rows[i - 1].points.front[2]);
-    if (hem < 3 || rows.length <= hem + 1) return;
-    // Reserve a little rear ease over the seat at the top of the lining.
-    // Fade to zero at the waistband and well before the hem.
-    const seat = 2 * hem - rows.length;
-    if (seat > 0) for (let i = 1; i < hem - 1; i++) {
-      const ease = .011 * Math.max(0, 1 - Math.abs(i - seat) / 2);
-      for (const p of Object.values(rows[i].points)) {
-        const rear = clamp(-p[1] / Math.max(.001, Math.hypot(p[0], p[1])));
-        p[1] = round(p[1] - ease * rear);
+  if (skirt) fitSkirtSeat(skirt);
+}
+
+// Work on the original turned walls, before any decorative hem resampling.
+export function fitSkirtSeat(skirt) {
+  const rows = skirt.stations;
+  const hem = rows.findIndex((r, i) => i && r.points.front[2] > rows[i - 1].points.front[2]);
+  if (hem < 3 || rows.length <= hem + 1) return;
+  // Reserve a little rear ease over the seat at the top of the lining.
+  // Fade to zero at the waistband and well before the hem.
+  const seat = 2 * hem - rows.length;
+  // At sprint extension the moving thigh pulls the high seat through
+  // the pelvis. Carry both walls together until the skirt clears it.
+  if (seat > 0 && skirt.bind?.blend && skirt.bind.bone) {
+    const { bone, blend } = skirt.bind;
+    rows.forEach((row, i) => {
+      const outer = i < hem ? i : 2 * hem - 1 - i;
+      const release = clamp((outer - seat) / 3);
+      if (release === 1) return;
+      const free = release * release * (3 - 2 * release);
+      for (const slot of Object.keys(row.points)) {
+        const key = row.id + '.' + slot;
+        if (!blend[key]) continue;
+        const weights = {};
+        let total = 0;
+        for (const [id, w] of Object.entries(blend[key])) {
+          if (id === bone || !free) continue;
+          weights[id] = round(free * w);
+          total += weights[id];
+        }
+        blend[key] = { ...weights, [bone]: round(1 - total) };
       }
+    });
+  }
+  if (seat > 0) for (let i = 1; i < hem - 1; i++) {
+    const ease = .011 * Math.max(0, 1 - Math.abs(i - seat) / 2);
+    for (const p of Object.values(rows[i].points)) {
+      const rear = clamp(-p[1] / Math.max(.001, Math.hypot(p[0], p[1])));
+      p[1] = round(p[1] - ease * rear);
     }
-    for (let i = hem + 1; i < rows.length; i++) {
-      const outer = rows[2 * hem - 1 - i];
-      if (!outer) continue;
-      const t = clamp((i - hem) / (rows.length - 1 - hem));
-      for (const [slot, p] of Object.entries(rows[i].points)) {
-        const q = outer.points[slot];
-        if (!q || Math.abs(q[2] - p[2]) > .001) continue;
-        const inset = .008 * t * t / Math.max(.001, Math.hypot(q[0], q[1]));
-        for (const k of [0, 1]) p[k] = round(q[k] * (1 - inset) + (p[k] - q[k]) * (1 - t * t));
-      }
+  }
+  for (let i = hem + 1; i < rows.length; i++) {
+    const outer = rows[2 * hem - 1 - i];
+    if (!outer) continue;
+    const t = clamp((i - hem) / (rows.length - 1 - hem));
+    for (const [slot, p] of Object.entries(rows[i].points)) {
+      const q = outer.points[slot];
+      if (!q || Math.abs(q[2] - p[2]) > .001) continue;
+      const inset = .008 * t * t / Math.max(.001, Math.hypot(q[0], q[1]));
+      for (const k of [0, 1]) p[k] = round(q[k] * (1 - inset) + (p[k] - q[k]) * (1 - t * t));
     }
   }
 }

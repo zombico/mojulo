@@ -1,6 +1,6 @@
 // Shared post-skin waist field. Inputs are the corrected rest and the current
 // bone frames. Keep sleeves, limbs and free skirt hems on their original drivers.
-export const lumbarPart=id=>/^(?:pelvis|torso|navel|bust[LR]|pectoral[LR]|[^/]+_(?:torso|pelvis|skirt|bottom|body)(?:[.]\d+)?)\//.test(id);
+export const lumbarPart=id=>/^(?:pelvis|torso|navel|petalWaist|petalClasp|adorn\.waistRibbon[^/]*|bust[LR]|pectoral[LR]|[^/]+_(?:torso|pelvis|skirt|bottom|body)(?:[.]\d+)?)\//.test(id);
 const dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0);
 const sub=(a,b)=>a.map((x,i)=>x-b[i]);
 const unit=a=>a.map(x=>x/(Math.hypot(...a)||1));

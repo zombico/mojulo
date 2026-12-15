@@ -1,6 +1,7 @@
 // From control run node ../docs/examples/iris-vesper/dress.mjs /path/to/output
 import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { vesperWave } from './wave.mjs';
 import { registerMojuloLoader } from '../../../control/scripts/register-loader.mjs';
 
 await registerMojuloLoader();
@@ -85,10 +86,69 @@ const breeze = { ...flow, motion: { ...flow.motion, walkStop: { seconds: 0.95 } 
   crosswind: { seconds: 3, gust: [3.8, -2.8, 0.55], keys: [pivot(0, 6)] },
 } };
 writeFileSync(join(out, 'Iris-Breeze.json'), JSON.stringify(breeze, null, 2) + '\n');
-const studies = { Breeze: breeze, Flow: flow, Dusk: dusk, Waves: waves, Silk: silk, Iris: iris, Evening: evening };
+// Current presentation. Keep Breeze as a reproducible design comparison.
+const vesper = structuredClone(breeze);
+vesper.laws = 26;
+// Balance the forearm against the exposed upper arm under the detached sleeve.
+vesper.tune = { ...vesper.tune, upperArm: 1.045, forearm: .84 };
+vesper.animeNeck = 'segmented';
+vesper.animeElbows = 'rotor';
+vesper.animeShoulders = true;
+vesper.animeWrists = true;
+// Keep the low cuff outside the fuller bend through the entire lift.
+vesper.outfit.pieces.find(p => p.kind === 'detachedSleeve').hold = .74;
+vesper.outfit.laws = 20;
+vesper.outfit.language.construction = 'tailored';
+vesper.outfit.language.outer.cloth = 'silk';
+// Keep her stride and arm carriage. Let the gait solver handle knee and heel timing.
+vesper.motion.walk = { armOut: 8, armSwing: 16, strideLength: .48 };
+vesper.clips.wave = vesperWave();
+// Hold the elbow still to separate forearm roll from wrist bending.
+vesper.clips.palm = { seconds: 4, keys: [0, -42, -75, -90, -75, -42, 0, 42, 75, 85, 75, 42].map(twist => ({
+  ...vesper.clips.wave.keys[4], wristR: { twist },
+})) };
+vesper.clips.bow = { seconds: 3, keys: [0, .08, .65, 1, .94, .42, .04, 0].map(t => ({
+  crouch: .045 + .065 * t, hinge: 12 * t, spine: { curl: .52 * t },
+  head: { pitch: -12 * t }, shL: { yaw: 10, pitch: 5 + 13 * t },
+  shR: { yaw: -10, pitch: -5 + 13 * t }, elbowL: 12 + 10 * t, elbowR: 15 + 10 * t,
+})) };
+// Isolate a single shoulder. Keep the opposite arm and rib cage quiet.
+vesper.clips.reach = { seconds: 6, keys: [
+  [0, 12], [42, 20], [84, 15], [84, 15], [26, 50], [-32, 80],
+  [-32, 80], [24, 64], [85, 40], [142, 18], [142, 18], [64, 24],
+].map(([pitch, elbowR]) => ({
+  shR: { yaw: -12, pitch, roll: 0 }, elbowR, shL: { yaw: 10, pitch: 5 }, elbowL: 12,
+})) };
+writeFileSync(join(out, 'Iris-Vesper.json'), JSON.stringify(vesper, null, 2) + '\n');
+const studies = { Vesper: vesper, Breeze: breeze, Flow: flow, Dusk: dusk, Waves: waves, Silk: silk, Iris: iris, Evening: evening };
 // Append Breeze-silk, Breeze-cotton, Breeze-canvas or Breeze-wool to
 // compare the same dress and clips with only language.outer.cloth changed.
 const study = process.argv[3];
+if (['Knee','Pelvis','PelvisBase'].includes(study)) {
+  const variant = structuredClone(vesper);
+  variant.outfit = { type: 'outfit', style: 'bikeShorts', laws: 20, language: {
+    top: { sleeve: 'none', fit: 'fitted' }, construction: 'tailored' } };
+  variant.palette.Shoes = '#eeeaf9';
+  variant.animeKnees = true;
+  variant.paint = [{ part: ['thigh', 'shank', 'foreArm', 'upperArm'], group: 'Skin' }, 'bikeShorts'];
+  variant.clips.bend = { seconds: 4, keys: [0,12,35,65,90,110,120,120,100,69,40,12].map(kneeR => ({
+    support: 'L', hipR: { pitch: .48*kneeR, yaw: -4 }, kneeR,
+    shR: { yaw: -12, pitch: -12 }, shL: { yaw: 12, pitch: 18 }, elbowR: 32, elbowL: 45,
+  })) };
+  if (study !== 'Knee') {
+    if (study === 'Pelvis') variant.animePelvis = true;
+    // Same authored hinge, foot placement and timing in both studies.
+    const squat = [[0,0],[.12,5],[.32,14],[.53,23],[.72,32],[.9,40],[1,45],[1,45],[.85,38],[.6,26],[.32,14],[.09,4]];
+    variant.clips.squat = { seconds: 4, keys: squat.map(([crouch,hinge]) => ({
+      crouch, hinge,
+      support: 'both', head: { pitch: -hinge*.55 },
+      shR: { yaw: -13, pitch: 12+crouch*42 }, shL: { yaw: 13, pitch: 12+crouch*42 },
+      elbowR: 18, elbowL: 18,
+    })) };
+  }
+  studies[study] = variant;
+  writeFileSync(join(out, 'Iris-'+study+'.json'), JSON.stringify(variant, null, 2) + '\n');
+}
 for (const cloth of ['silk', 'cotton', 'canvas', 'wool']) {
   if (study !== 'Breeze-' + cloth) continue;
   const variant = structuredClone(breeze);
@@ -128,8 +188,44 @@ for (const [name, input] of Object.hasOwn(studies, study) ? [[study, studies[stu
     if (/^(petalWaist|petalClasp|top_torso|outer_torso|skirt_skirt|outerSkirt_skirt|adorn\.(detachedSleeve|standCollar))/.test(part) && !report.pass)
       throw new Error('Invalid geometry in ' + part);
   }
+  if (name === 'Vesper') {
+    const { validateRig, bindLayered, layeredClip, rigNodesAt } = await import('@/lib/graph/polygonizer/station-loft-rig.js');
+    const { poseLayered } = await import('@/lib/graph/polygonizer/hero-gesture.js');
+    const { deepStrictEqual, ok } = await import('node:assert/strict');
+    const { recipe } = manifest;
+    const R = validateRig(recipe.rig), skin = bindLayered(mesh, recipe, R);
+    // During the greeting, keep the elbow planted and the fingers leading.
+    const wave = layeredClip(recipe.clips.wave, R);
+    const strokes = Array.from({ length: 26 }, (_, i) => rigNodesAt(R, wave((15 + i) / 60)).nodes);
+    const span = joint => {
+      const xs = strokes.map(n => n[joint][0]);
+      return Math.max(...xs) - Math.min(...xs);
+    };
+    ok(span('elbowR') < .005);
+    ok(span('wristR') < .045);
+    ok(span('middleTipR') > .075);
+    for (const n of strokes) {
+      ok(n.indexMcpR[0] < n.littleMcpR[0], 'palm turned over');
+      ok(n.middleTipR[2] > n.wristR[2], 'hand dropped');
+    }
+    ok(recipe.parts.foreArmR.stations.some(row => row.id === "stElbowArc0"), "elbow rotor missing");
+    const bow = layeredClip(recipe.clips.bow, R, { loop: false });
+    for (const t of [0, .45, 1]) {
+      const pose = bow(t);
+      const base = poseLayered(mesh, recipe, pose, { R, skin });
+      const bent = poseLayered(mesh, recipe, pose, { R, skin, lumbar: true });
+      deepStrictEqual(base.nodes, bent.nodes);
+      ok(bent.mesh.vertices.every(p => p.every(Number.isFinite)));
+      if (t === .45) {
+        for (const part of ['petalWaist', 'petalClasp', 'top_torso', 'outer_torso']) {
+          ok(mesh.pointIds.some((id, i) => id.startsWith(part + '/') &&
+            bent.mesh.vertices[i].some((x, k) => Math.abs(x - base.mesh.vertices[i][k]) > 1e-6)), part);
+        }
+      }
+    }
+  }
   const { payload } = await resolveWorldScene({ manifest, ref: 'sk_iris', title: name, kind: 'layered' });
-  const view = emitThreeWorld({ ...payload, inline: true, spin: false, reviewFrame: 'portrait', walk: false, hud: false, bg: '#eae5df' });
+  const view = emitThreeWorld({ ...payload, inline: true, spin: false, reviewFrame: name === 'Vesper' || name === 'Knee' || name.startsWith('Pelvis') ? 'full' : 'portrait', walk: false, hud: false, bg: '#eae5df' });
   writeFileSync(join(out, name + '.html'), view);
   console.log(name, mesh.faces.length, 'triangles');
 }

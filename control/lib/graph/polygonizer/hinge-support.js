@@ -14,7 +14,8 @@ export function stitchHinges(mesh,parts) {
   for (const {proximal,distal,flag} of active) for (const side of ['R','L']) {
     const upper = proximal+side, lower = distal+side;
     const a = parts[upper], b = parts[lower];
-    if (!a?.[flag] || !b?.slots) continue;
+    // A marked distal ring already has an anime bridge across the joint.
+    if (!a?.[flag] || !b?.slots || b[flag]) continue;
     for (const slot of a.slots) shared.set(ids.get(lower+'/'+b.stations[0].id+'.'+slot),
       ids.get(upper+'/'+a.stations.at(-1).id+'.'+slot));
     caps.add(ids.get(upper+'/tip'));

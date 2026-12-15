@@ -218,3 +218,32 @@ function shapeSeat(hip, female) {
   move(hip.st3, 'backR', -.03, -.028, -.018);
   move(hip.st3, 'backSideR', -.012, -.057, 0);
 }
+
+// Ease the upper seat into the lumbar curve. Map the fitted panels and
+// their carriers together so coincident rims stay coincident. Use the
+// socket spacing as the ruler and leave the front and flank untouched.
+export function balanceAnimeSeat(recipe) {
+  const hip = recipe.rig.joints.hipR?.at;
+  if (!hip || !(hip[0] > 0)) return recipe;
+  const scale = hip[0];
+  const ease = x => {
+    const t = Math.max(0, Math.min(1, x));
+    return t*t*(3-2*t);
+  };
+  function shape(p) {
+    const [x,y,z] = p, height = (z-hip[2])/scale;
+    const rear = ease((-y/scale-.28)/.94);
+    const amount = .265*scale*rear*ease((height+1.58)/1.49)*ease((1.44-height)/1.09);
+    return amount ? [x, Math.round((y+amount)*1e6)/1e6, z] : p;
+  }
+  const parts = { ...recipe.parts };
+  for (const [name,part] of Object.entries(parts)) {
+    if (!/^(?:[^/]+_)?(?:pelvis|thigh[RL])$/.test(name) || part.layer !== 1 || !part.stations) continue;
+    const stations = part.stations.map(row => ({
+      ...row, points:Object.fromEntries(Object.entries(row.points).map(([key,p])=>[key,shape(p)])),
+    }));
+    const caps = Object.fromEntries(Object.entries(part.caps).map(([key,p])=>[key,shape(p)]));
+    parts[name] = { ...part,stations,caps };
+  }
+  return { ...recipe,parts };
+}

@@ -1,3 +1,4 @@
+import { fitSkirtSeat } from './garment-transitions.js';
 import { fabricOf, panelSeams, facing } from './garment-finish.js';
 
 // Gather at paired waist darts and fan out below the clasp. Use the
@@ -153,9 +154,13 @@ export function gradePetalWaist(parts, trim, cloth) {
   }
 }
 
-export function shapePetalDress(parts) {
+export function shapePetalDress(parts, fitted = false) {
   const { top_torso: slip, outer_torso: bodice, skirt_skirt: skirt, outerSkirt_skirt: petals } = parts;
   if (!slip || !bodice || !skirt || !petals) return;
+  if (fitted) {
+    fitSkirtSeat(skirt);
+    fitSkirtSeat(petals);
+  }
   cutSkirt(skirt, false);
   cutSkirt(petals, true);
   for (const piece of [slip, bodice]) {

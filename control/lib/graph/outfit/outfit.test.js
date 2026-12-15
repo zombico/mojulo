@@ -52,6 +52,20 @@ describe('the cards', () => {
       { part: ['torso', 'neck', 'shoulderBall', 'shoulderCone', 'shoulderWeb', 'upperArm', 'foreArm'], group: 'Skin' },
     ]));
   });
+  it('opts the fitted petal slip and shell into a common contour together at laws 20', () => {
+    const surface = { have: new Set([...STRUCT, 'bust']), drawn: 'anime', shirtSurface: true };
+    function panels(laws, construction) {
+      const outfit = build('casual', { laws, language: {
+        construction, dress: true, tuck: true, top: { neckline: 'strapless', fit: 'fitted' },
+        bottom: { kind: 'skirt', leg: 'midi', cut: 'aline' },
+        outer: { neckline: 'strapless', hem: 'knee', drapeCut: 'petal', cloth: 'silk' },
+      } });
+      return expandOutfit(outfit, surface).garments.filter(g => g.contourFront).map(g => g.id);
+    }
+    expect(panels(19, 'tailored')).toEqual([]);
+    expect(panels(20)).toEqual([]);
+    expect(panels(20, 'tailored')).toEqual(['top', 'outer']);
+  });
   it('carries the diamond border with the pleats and dresses Iris without changing the studio light', () => {
     const language = {
       dress: true, tuck: true, top: { neckline: 'strapless', fit: 'fitted' },

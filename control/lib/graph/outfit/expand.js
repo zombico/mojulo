@@ -302,11 +302,13 @@ export function expandOutfit(build, { have, scale: k = 1, drawn = null, shirtSur
     }
   }
   // Shape the inner garment first so jackets and trims read the new surface.
-  // Petal dresses already coordinate the slip and outer bodice in their own pass.
+  // Opt in before the petal pass cuts the neckline and turns the skirt walls.
+  const tailoredPetal = lang.construction === 'tailored' && lang.dress
+    && outer?.drapeCut === 'petal' && (build.laws ?? OUTFIT_LAWS_VERSION) >= 20;
   const contourFront = (build.laws ?? OUTFIT_LAWS_VERSION) >= 19 && shirtSurface && drawn === 'anime'
-    && have.has('bust') && !top?.girth && outer?.drapeCut !== 'petal'
+    && have.has('bust') && !top?.girth && (outer?.drapeCut !== 'petal' || tailoredPetal)
     && (top?.fit === 'skin' || top?.fit === 'fitted');
-  const shoulderRoll = contourFront && !strapless && (build.laws ?? OUTFIT_LAWS_VERSION) >= 20;
+  const shoulderRoll = contourFront && (!strapless || tailoredPetal) && (build.laws ?? OUTFIT_LAWS_VERSION) >= 20;
   if (contourFront && tops2.some(piece => piece.id === 'top')) {
     for (const piece of [...tops2, ...vests, ...outs2]) {
       if (['top', 'vest', 'outer'].includes(piece.id)) {
