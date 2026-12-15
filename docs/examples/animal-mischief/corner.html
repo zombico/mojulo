@@ -2839,12 +2839,20 @@ if(reel){
     const span=tip.position.clone().sub(upper.position);
     upper.position.addScaledVector(span,Math.max(0,1-(first.length()+second.length())*.98/span.length()));
    }else{
+    tip.position.x+=side*.079*pad.fold/size;
     tip.position.y=(pad.foot-p.hip)/size;
     tip.position.z+=(pad.z-p.up)/size;
    }
    for(const digit of ends)digit.position.sub(old).add(tip.position);
    if(!front)rotate([tip,...ends],ends[0].position.clone(),-.95*pad.roll,0,0);
-   solveStep(upper,lower,tip,first,second,side,front,1,.48,.00009);
+   if(!front){
+    // Let the hip follow the planted ankle at full extension. Without
+    // this limit the shin lengthens as the toes leave the rail.
+    const span=tip.position.clone().sub(upper.position);
+    const limit=.994*(first.length()+second.length());
+    if(span.length()>limit)upper.position.addScaledVector(span,1-limit/span.length());
+   }
+   solveStep(upper,lower,tip,first,second,side,front,1,front ? .48 : .62+2*pad.fold,.00009);
    const foot=front?tip:ends[0];
    const y=p.hip+size*foot.position.y;
    const top=y>=0?c.height:c.rail&&y>-.17?c.rail:y>-.628?c.ground[side>0?0:1]:0;
@@ -2900,8 +2908,8 @@ if(reel){
   cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();
   if(vertical){
    const mid=-.42+.78*p.over;
-   const lift=.73+.27*p.stand+.74*p.up;
-   cam.position.set(Math.max(3.94,5.86/cam.aspect),mid-.93,lift+.67);
+   const lift=.73+.14*p.stand+.74*p.up;
+   cam.position.set(Math.max(3.94,5.86/cam.aspect),mid-1.36,lift+.67);
    cam.lookAt(0,mid,lift);
   }else{
   const mid=c.mode?mix(-.26,c.gap+.17,smooth(.04,1.98,time)):-.27;

@@ -52,3 +52,29 @@ test('the smooth wall never gives Grande purchase',()=>{
  }
  assert.deepEqual(ascent(wall,3.2),ascent(wall,0));
 });
+test('bench drive starts with knee flexion and keeps the toes above ground',()=>{
+ const c=cases[0],low=ascent(c,1.28),drive=ascent(c,1.39);
+ assert.ok(low.up<-.06&&drive.up>low.up);
+ assert.ok(drive.pads.every(a=>a.roll>.5&&Math.abs(a.z)<1e-8));
+ for(let i=120;i<170;i++)assert.ok(ascent(c,i/100).pads.every(a=>a.z>=0));
+});
+test('ankles roll on the rail before the two rear paws release in sequence',()=>{
+ const c=cases[2],catchPose=ascent(c,1.7),push=ascent(c,1.78);
+ assert.ok(push.up>catchPose.up+.1);
+ for(const [i,a] of push.pads.entries()){
+  assert.equal(a.z,c.rail);
+  assert.equal(a.foot,catchPose.pads[i].foot);
+  assert.ok(a.roll>catchPose.pads[i].roll+.5);
+ }
+ const [first,last]=ascent(c,1.82).pads;
+ assert.ok(first.z>c.rail&&last.z===c.rail);
+});
+test('hind legs recover in turn and compress on landing without sliding',()=>{
+ for(const c of cases.slice(0,3)){
+  const [lead,trail]=ascent(c,2.4).pads;
+  assert.ok(lead.fold>trail.fold&&lead.foot>trail.foot);
+  const low=ascent(c,2.91),rest=ascent(c,3.2);
+  assert.ok(low.up<rest.up-.06);
+  assert.deepEqual(low.pads,rest.pads);
+ }
+});

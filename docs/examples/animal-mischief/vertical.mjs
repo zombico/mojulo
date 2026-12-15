@@ -31,36 +31,47 @@ export function ascent(c,t){
  const pull=refuse?0:r(catchAt+.035,2.25);
  const over=refuse?0:r(2.03,2.91);
  const push=hop?r(1.27,1.58):0;
- const crouch=hop?hold(1.04,1.265,1.27,1.47):0;
+ // Sink over the heels before the drive, then absorb the rail catch.
+ const crouch=hop?hold(1.04,1.265,1.27,1.44):
+  c.mode==='stand'? .65*hold(1.08,1.28,1.29,1.52):0;
+ const load=hop?hold(1.54,1.69,1.70,1.85):0;
+ const settle=refuse?0:hold(2.72,2.91,2.92,3.19);
  const reach=hold(.55,1.18,refuse?1.67:1.63,refuse?2.38:2.39);
  const rear=base*r(.28,.71);
  const high=rear+c.toe*toe*(1-crouch)-.115*crouch+.256*push;
- const up=mix(mix(high,h-.43,pull),h,over);
+ const up=mix(mix(high,h-.43,pull),h,over)-.055*load-.066*settle;
  const y=mix(mix(-.76,-.354,r(.23,.79))+.038*toe,-.24,pull);
  const retreat=refuse?r(1.94,2.69):0;
- const hip=mix(mix(y,.28,over),-.76,retreat);
+ const hip=mix(mix(y,.28,over),-.76,retreat)-.084*crouch+.066*load-.032*settle;
  const pads=[];
  for(const side of [1,-1]){
   const lag=side<0?1:0,bank=c.ground[lag];
   const step=r(.22+.17*lag,.565+.17*lag)*(1-retreat);
-  const plant=refuse?0:r(2.12+.19*lag,2.72+.19*lag);
-  const brace=hop?hold(1.33+.09*lag,1.61+.09*lag,1.77+.07*lag,2.07+.08*lag):0;
-  const roll=toe*(1-crouch)*(refuse?1:1-r(1.34,1.65));
+  // Push through the ball of each foot before it leaves its support.
+  const start=hop?1.39:1.39+.045*lag;
+  const launch=hop?hold(1.27,1.41,1.42,1.6):
+   c.mode==='stand'?hold(1.29,1.47,1.51,1.76):0;
+  const railPush=hop?hold(1.69,1.825,1.84+.04*lag,2.07+.04*lag):0;
+  const lift=refuse?0:r(start,hop?1.61+.09*lag:1.66+.065*lag);
+  const brace=hop?lift*(1-r(1.795+.038*lag,1.96+.04*lag)):0;
   const heel=mix(-.742,-.337,step);
   const floor=bank*step+.11*Math.sin(Math.PI*step);
-  // Roll around the toe, then let the two knees take turns finding purchase.
-  const drag=refuse?0:r(catchAt+.03+lag*.085,2.1+lag*.1);
-  const scuff=.044*Math.sin(26*t+lag*Math.PI)*drag*(1-plant);
-  let z=mix(floor,up+.07*(1-lag)+scuff,drag);
-  if(hop||drag>0)z=Math.max(z,up-.058);
-  z=mix(z,c.rail||0,brace);
-  const tuck=refuse?0:hold(2.04+.18*lag,2.37+.18*lag,2.58+.16*lag,2.79+.16*lag);
-  z=mix(z,h,plant)+.218*tuck;
-  const foot=mix(mix(heel,-.147,Math.max(brace,drag)),.30,plant);
-  // Clear the corner before the toe swings across the landing.
-  if(plant>0)z=mix(z,Math.max(z,h+.045*Math.sin(Math.PI*plant)),r(.01,.17,plant));
+  // Alternate the recovery strokes. Fold one knee while the trailing
+  // ankle points down, then exchange weight as the belly clears the lip.
+  const knee=refuse?0:hold((hop?1.83:1.53)+.17*lag,(hop?2.01:1.78)+.17*lag,
+    (hop?2.05:1.84)+.17*lag,(hop?2.21:2.06)+.17*lag);
+  const swing=refuse?0:hold(1.61+.18*lag,1.9+.18*lag,2.08+.12*lag,2.32+.12*lag);
+  const roll=Math.max(toe*(1-crouch),launch,railPush,.69*swing);
+  const plant=refuse?0:r(2.27+.16*lag,2.74+.16*lag);
+  const clear=refuse?0:r(2.09+.135*lag,2.39+.135*lag);
+  const free=up+.118*knee-.047*swing;
+  const air=hop?mix(Math.max(floor,up-.073),free,lift):mix(floor,Math.max(floor,free),lift);
+  let z=mix(air,c.rail||0,brace);
+  z=mix(z,h+.046,clear)-.046*plant;
+  const foot=mix(mix(mix(heel,-.255-.09*swing+.097*knee,lift),-.147,brace),.30,plant);
   const hand=refuse?0:r(2.04+.19*lag,2.73+.16*lag);
-  pads.push({side,roll,foot,z,hand,
+  const fold=refuse?0:hold(2.13+.13*lag,2.34+.13*lag,2.56+.13*lag,2.74+.16*lag);
+  pads.push({side,fold,roll,foot,z,hand,
    grip:clasp*(1-hand),handY:mix(-.012,.804,hand),
    handZ:h+.025+.15*Math.sin(Math.PI*hand)});
  }
