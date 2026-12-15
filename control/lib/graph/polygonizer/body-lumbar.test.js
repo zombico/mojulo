@@ -54,3 +54,19 @@ it('uses the seam target only at assigned shading corners', () => {
   expect(after[0][0]).toEqual([1, 0, 0]);
   expect(after[0].slice(1)).toEqual(before[0].slice(1));
 });
+
+it('keeps the high skirt with the pelvis and releases both walls toward the original hem weights', () => {
+  const blend = {};
+  const stations = [.8,.7,.6,.5,.4,.3,.2,.204,.4,.5,.6].map((z,i) => {
+    blend['s' + i + '.front'] = { pelvis: .1, thighR: .6, thighL: .3 };
+    return { id: 's' + i, points: { front: [0,.15,z] } };
+  });
+  const skirt = { stations, bind: { bone: 'pelvis', blend } };
+  fitLumbarLayers({ skirt_skirt: skirt });
+  expect(blend['s3.front']).toEqual({ pelvis: 1 });
+  expect(blend['s10.front']).toEqual(blend['s3.front']);
+  expect(blend['s4.front'].pelvis).toBeGreaterThan(.1);
+  expect(blend['s4.front']).toEqual(blend['s9.front']);
+  expect(blend['s6.front']).toEqual({ pelvis: .1, thighR: .6, thighL: .3 });
+  for (const row of Object.values(blend)) expect(Object.values(row).reduce((a,b) => a+b,0)).toBeCloseTo(1);
+});

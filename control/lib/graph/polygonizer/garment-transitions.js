@@ -185,6 +185,29 @@ export function fitLumbarLayers(parts) {
     // Reserve a little rear ease over the seat at the top of the lining.
     // Fade to zero at the waistband and well before the hem.
     const seat = 2 * hem - rows.length;
+    // At sprint extension the moving thigh pulls the high seat through
+    // the pelvis. Carry both walls together until the skirt clears it.
+    if (seat > 0 && skirt.bind?.blend && skirt.bind.bone) {
+      const { bone, blend } = skirt.bind;
+      rows.forEach((row, i) => {
+        const outer = i < hem ? i : 2 * hem - 1 - i;
+        const release = clamp((outer - seat) / 3);
+        if (release === 1) return;
+        const free = release * release * (3 - 2 * release);
+        for (const slot of Object.keys(row.points)) {
+          const key = row.id + '.' + slot;
+          if (!blend[key]) continue;
+          const weights = {};
+          let total = 0;
+          for (const [id, w] of Object.entries(blend[key])) {
+            if (id === bone || !free) continue;
+            weights[id] = round(free * w);
+            total += weights[id];
+          }
+          blend[key] = { ...weights, [bone]: round(1 - total) };
+        }
+      });
+    }
     if (seat > 0) for (let i = 1; i < hem - 1; i++) {
       const ease = .011 * Math.max(0, 1 - Math.abs(i - seat) / 2);
       for (const p of Object.values(rows[i].points)) {

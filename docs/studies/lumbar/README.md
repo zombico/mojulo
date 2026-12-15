@@ -47,3 +47,51 @@ after that pass. Keep untucked garments on their own fit.
 The Law 90 crew collar has 32 degenerate triangles before posing. The
 capture reports this specific known failure and rejects other audit errors.
 This comparison checks static poses, not continuous cloth collision.
+
+## Motion regression
+
+Use a separate cache with about 700 MB free. From the repository root run
+
+```sh
+cache=$(mktemp -d)
+d=docs/studies/lumbar
+for build in Anime Saikyo Realistic; do
+  node --max-old-space-size=850 --import ./docs/studies/anime-neck/setup.mjs "$d/capture.mjs" "$cache" "$build" --clothes --motion-cache || exit 1
+  node --max-old-space-size=850 --import ./docs/studies/anime-neck/setup.mjs "$d/motion.mjs" "$cache" "$build" || exit 1
+done
+node "$d/check-motion.mjs" "$cache"
+```
+
+The 301 samples cover ten seconds at 30 Hz including both endpoints.
+The study phase-matches walk and sprint, blends to standing, then drives
+a crouch, recovery and alternating twist with lateral flexion. These blends
+belong to the study. The test compares identical joint positions and checks
+the displacement introduced by the lumbar option. Each JSON row records
+the maximum offset, its first and second frame differences in millimetres
+and the vertex with the largest second difference. Bounds in check-motion
+guard against regressions in this sequence. They cannot establish collision
+clearance, foot planting or runtime frame rates.
+
+Each optional rendering stream (.bin) starts with three uint32 counts for
+vertices, triangles and samples, followed by uint32 triangle indices and
+four bytes per face (palette, body, waist, belt). Each frame stores the
+pelvis and navel positions followed by two vertex arrays in the same order,
+standard then lumbar. All coordinates are native float32 XYZ in metres.
+
+### Waist coverage
+
+Run `node "$d/coverage.mjs" "$cache"` after the motion capture, then
+`node "$d/check-motion.mjs" "$cache" --coverage`. To probe a single build,
+append its name to the coverage command. The probe uses fixed orthographic
+front and rear views of the isolated waist. It counts the nearest triangle
+per pixel in the central 229 rows of a 432 by 356 image. A painted body
+triangle visible through a garment still counts as exposed. Arms and legs
+are excluded. The thresholds are specific to this framing and these outfits.
+
+The skirt's two walls now follow the pelvis through the seat, easing back
+to the existing thigh weights over three rings. A sprint with the earlier
+weights exposed 4.73% of the rear crop's occupied pixels at frame 85.
+The new weights eliminated that exposure in this sequence. Saikyo still
+shows up to 0.22% painted body coverage from the front. The realistic
+figure showed none from either probe direction. These are sampled views,
+not a volumetric collision test. Both modes use the same fitted rest outfit.
