@@ -7,10 +7,13 @@
 //               its indices (u32), and the instances (place, turn, scale: 12 floats each)
 //   scene.json  the meshes, their materials, the draws (a mesh at a run of instances), the lamps, the cameras, the
 //               level's light, and the field's record where the pack has one (its images copied beside)
-// Not carried: the figure (a skinned body), normal and roughness maps. Pure: the pack's bytes, no clock, no dice.
+// Not carried: the figure (a skinned body). Pure: the pack's bytes, no clock; the sky's clouds by mojulo's own seeded dice.
 import { readFileSync, writeFileSync, copyFileSync, mkdirSync, existsSync, rmSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { groundCumulus, GROUND_SKY } from '../../lib/graph/skyscape/sky.js';
+import { cumulusPuffs } from '../../lib/graph/scene/channels/cumulus-puffs.js';
+import { ATMOSPHERE } from '../../lib/graph/scene/channels/atmosphere.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), PACK = process.argv[2], NAME = process.argv[3];
 if (!PACK || !NAME) { console.error('usage: node bake-pack.mjs <pack>/mojulo <name> [<out>]'); process.exit(1); }
@@ -133,7 +136,20 @@ const field = F && {
 };
 if (field) { files.push(field.height, field.colour, ...(field.grass ? [field.grass.cover] : []), ...field.grounds.flatMap((g) => [g.weights, g.base, g.normal, g.orm]), ...Object.values(field.stones?.maps || {})); }
 for (const f of files.filter(Boolean)) { mkdirSync(path.dirname(path.join(OUT, f)), { recursive: true }); copyFileSync(path.join(PACK, f), path.join(OUT, f)); }
+// --- the sky's cumulus, mojulo's own (skyscape/sky.js groundCumulus, laid by cumulus-puffs.js), over a pack that has a
+// field: a file a weather, eight numbers a puff (its place and radius; its dice, its share of the sun, its cloud's base and top)
+const sunDir = HO.environment?.sun?.direction, clouds = {};
+if (field && sunDir) for (const kind of Object.keys(GROUND_SKY.kinds)) {
+  const cu = groundCumulus({ kind, cover: 0.5, seed: 1 }); if (!cu?.n) continue;
+  const { P, I } = cumulusPuffs(cu.data, cu.n, cu.wind, { x: sunDir[0], y: sunDir[1], z: sunDir[2] }), n = P.length / 4, a = new Float32Array(n * 8);
+  for (let k = 0; k < n; k++) { a.set(P.slice(k * 4, k * 4 + 4), k * 8); a.set(I.slice(k * 4, k * 4 + 4), k * 8 + 4); }
+  writeFileSync(path.join(OUT, `clouds-${kind}.bin`), Buffer.from(a.buffer)); clouds[kind] = { file: `clouds-${kind}.bin`, puffs: n, clouds: cu.n, wind: cu.wind, half: cu.half };
+}
+// (the air's kinds and their measures, mojulo's own: channels/atmosphere.js)
+const where = field || !lights.length ? 'outside' : 'inside';
+const air = Object.fromEntries(Object.entries(ATMOSPHERE.kinds).map(([k, v]) => [k, { ...v[where], glow: v.glow, contrast: ATMOSPHERE.contrast }]));
 const out = {
+  clouds, air,
   title: H.title, vertexBytes: V.length, indexBytes: I32.length, instanceBytes: INST.length, instances: rows.length,
   meshes, materials, draws: draws.filter((d) => d.count), lights, bounds, field, sea: H.sea?.read || null,
   environment: HO.environment || {},

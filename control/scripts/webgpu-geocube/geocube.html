@@ -70,6 +70,8 @@ const height = new Float32Array(nx * ny), cover = new Uint8Array(nx * ny), colou
 const weightsA = new Uint8Array(nx * ny * 4), weightsB = new Uint8Array(nx * ny * 4), stoneMap = new Uint8Array(nx * ny * 4);
 // (?relief=0 draws the grounds as flat colour laid from above, as the page first did)
 const RELIEF = QS.get('relief') !== '0';
+// (?fx=0 draws the page as it was before the sky's clouds, the softened shadows and the glow: straight to the screen)
+const FX = QS.get('fx') !== '0';
 let GT = [], GN = [], GO = [];
 if (F) {
   const [H16, COL, COVER] = await Promise.all([fpng(F.height), fpng(F.colour), F.grass ? fpng(F.grass.cover) : null]);
@@ -145,7 +147,7 @@ const U_WGSL = /* wgsl */`
 struct U {
   vp: mat4x4f, right: vec4f, up: vec4f, fwd: vec4f, eye: vec4f,
   sun: vec4f, sunCol: vec4f, amb: vec4f, zen: vec4f, hor: vec4f, haze: vec4f, grass: vec4f,
-  field: vec4f, dims: vec4u, misc: vec4u, light: mat4x4f, extra: vec4f,
+  field: vec4f, dims: vec4u, misc: vec4u, light: mat4x4f, extra: vec4f, more: vec4f, air: vec4f,
 };
 struct Inst { p: vec4f, q: vec4f, s: vec4f };
 fn turn(q: vec4f, v: vec3f) -> vec3f { return v + 2.0 * cross(q.xyz, cross(q.xyz, v) + q.w * v); }
@@ -156,12 +158,21 @@ fn skyAt(u: U, d: vec3f) -> vec3f {
   let s = max(dot(d, u.sun.xyz), 0.0);
   return mix(u.hor.rgb, u.zen.rgb, t) + u.sunCol.rgb * u.extra.w * (pow(s, 600.0) * 6.0 + pow(s, 12.0) * 0.18);
 }
+// the air between the eye and a thing. The page's own: thicker by the square of the distance, the near clear. Mojulo's
+// (?air=, channels/atmosphere.js): its extinction by a visibility, clear near the eye, lying low (its density falling
+// with height over the level's base, the depth along the ray in closed form), brighter toward the sun
 fn hazed(u: U, c: vec3f, p: vec3f) -> vec3f {
-  let d = distance(p, u.eye.xyz);
-  let v = normalize(p - u.eye.xyz);
-  return mix(c, mix(u.haze.rgb, skyAt(u, vec3f(v.xy, max(v.z, 0.0))), 0.35), 1.0 - exp(-u.haze.a * d));
+  let ray = p - u.eye.xyz; let d = length(ray); let v = ray / max(d, 0.0001);
+  var f = 0.0;
+  if (u.air.x > 0.0) {
+    var m = 1.0;
+    if (u.air.z > 0.0) { let h0 = max(u.eye.z - u.more.y, 0.0); let h1 = max(p.z - u.more.y, 0.0); let dh = (h1 - h0) / u.air.z; let e0 = exp(-h0 / u.air.z); m = e0; if (abs(dh) > 0.0001) { m = (e0 - exp(-h1 / u.air.z)) / dh; } }
+    f = 1.0 - exp(-u.air.x * max(d - u.air.y, 0.0) * m);
+  } else { let k = u.haze.a * d; f = 1.0 - exp(-${FX ? 'k * k' : 'k'}); }
+  let mu = max(dot(v, u.sun.xyz), 0.0); let m2 = mu * mu; let m4 = m2 * m2;
+  return mix(c, mix(u.haze.rgb, skyAt(u, vec3f(v.xy, max(v.z, 0.0))), 0.35) * (1.0 + u.air.w * m4 * m4), f);
 }
-fn shown(c: vec3f) -> vec4f { return vec4f(pow(c / (1.0 + 0.18 * c), vec3f(1.0 / 2.2)), 1.0); }
+fn shown(c: vec3f) -> vec4f { return ${FX ? 'vec4f(c, 1.0)' : 'vec4f(pow(c / (1.0 + 0.18 * c), vec3f(1.0 / 2.2)), 1.0)'}; }
 fn heightOf(t: texture_2d<f32>, u: U, x: f32, y: f32) -> f32 {
   let fx = clamp((x - u.field.x) / u.field.z, 0.0, f32(u.dims.x) - 1.001);
   let fy = clamp((y - u.field.y) / u.field.z, 0.0, f32(u.dims.y) - 1.001);
@@ -243,6 +254,14 @@ struct Draw { vertices: u32, instances: atomic<u32>, first: u32, base: u32 };
   visible[atomicAdd(&draw.instances, 1u)] = id.x;
 }` });
 
+// --- the sky's clouds: ?clouds= a weather of the pack's (fair unless said; none for a bare sky)
+const CLOUD_KIND = QS.get('clouds') || 'fair', CLOUD = FX && SC.clouds?.[CLOUD_KIND] || null;
+const CLOUD_K = CLOUD ? (Math.SQRT2 * CLOUD.half * 0.95 + 3000) / (0.8 * 1800) : 1;
+const PUFFS = CLOUD ? new Float32Array(await (await fetch(BASE + CLOUD.file)).arrayBuffer()) : null;
+if (PUFFS) stats.loadedBytes += PUFFS.byteLength;
+// (the air: ?air= one of mojulo's kinds, the pack's own measures for where it is)
+const AIR = SC.air?.[QS.get('air')] || null;
+
 // --- draw
 const BLADES = Math.max(1, Math.round(DIAL('blades', 6))), TALL = DIAL('tall', 1), WIDE = DIAL('wide', 1), VERTS = BLADES * 9, SHADOW = 4096, LAMPS = 32, G8 = Math.max(1, NG);
 const v3 = (a) => `vec3f(${a.map((x) => x.toFixed(5)).join(', ')})`, arr = (t, f) => `array<${t}, ${G8}>(${Array.from({ length: G8 }, (_, i) => f(GR[i])).join(', ')})`;
@@ -277,7 +296,7 @@ struct V { @builtin(position) clip: vec4f, @location(0) world: vec3f, @location(
 struct SV { @builtin(position) clip: vec4f, @location(0) uv: vec2f };
 
 // the sun's shadow: one map over the whole level, drawn once (nothing that casts moves)
-fn lit(p: vec3f, n: vec3f) -> f32 {
+fn litHard(p: vec3f, n: vec3f) -> f32 {
   let q = u.light * vec4f(p + n * 0.07, 1.0);
   let uv = q.xy * vec2f(0.5, -0.5) + 0.5;
   let e = 0.6 / ${SHADOW}.0; let d = q.z - 0.0012;
@@ -285,6 +304,26 @@ fn lit(p: vec3f, n: vec3f) -> f32 {
     + textureSampleCompareLevel(shadowT, shadowS, uv + vec2f(-e, e), d) + textureSampleCompareLevel(shadowT, shadowS, uv + vec2f(e, e), d)) * 0.25;
   let inside = step(0.0, uv.x) * step(uv.x, 1.0) * step(0.0, uv.y) * step(uv.y, 1.0) * step(q.z, 1.0);
   return mix(1.0, s, inside);
+}
+// the same, soft: a shadow's edge wider the farther the thing that casts it stands from where it falls (the casters
+// near the point found first, then the map read over a disc as wide as that asks, turned by the point's own dice)
+const DISC = array<vec2f, 16>(vec2f(0.1768, 0.0), vec2f(-0.2258, 0.2069), vec2f(0.0346, -0.3938), vec2f(0.2843, 0.3693), vec2f(-0.5165, -0.1097), vec2f(0.4972, -0.3099), vec2f(-0.1683, 0.6149), vec2f(-0.3070, -0.6120),
+  vec2f(0.6865, 0.2327), vec2f(-0.7137, 0.2864), vec2f(0.3029, -0.7505), vec2f(0.2540, 0.8085), vec2f(-0.8004, -0.3743), vec2f(0.8957, -0.2118), vec2f(-0.4534, 0.8363), vec2f(-0.1606, -0.9710));
+fn lit(p: vec3f, n: vec3f) -> f32 {
+  ${FX ? '' : 'if (true) { return litHard(p, n); }'}
+  let q = u.light * vec4f(p + n * 0.07, 1.0);
+  let uv = q.xy * vec2f(0.5, -0.5) + 0.5;
+  if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0 || q.z > 1.0) { return 1.0; }
+  let d = q.z - 0.0012; let px = uv * ${SHADOW}.0;
+  let a = fract(52.9829189 * fract(dot(p.xy * 41.0 + p.zz * vec2f(23.0, 31.0), vec2f(0.06711056, 0.00583715)))) * 6.2832;
+  let R = mat2x2f(cos(a), sin(a), -sin(a), cos(a));
+  var zb = 0.0; var nb = 0.0;
+  for (var i = 0; i < 16; i += 2) { let z = textureLoad(shadowT, vec2i(px + R * DISC[i] * 7.0), 0); if (z < d) { zb += z; nb += 1.0; } }
+  if (nb < 0.5) { return 1.0; }
+  let w = clamp((d - zb / nb) * u.more.x, 0.9, 7.0) / ${SHADOW}.0;
+  var s = 0.0;
+  for (var i = 0; i < 16; i++) { s += textureSampleCompareLevel(shadowT, shadowS, uv + R * DISC[i] * w, d); }
+  return s / 16.0;
 }
 // a ground's tile at a point, laid from above on flat ground and from the sides on a steep face (so it does not
 // streak down a cliff): its colour about its mean, the lean its normal map gives the face, its occlusion and roughness
@@ -336,6 +375,42 @@ fn lamped(p: vec3f, n: vec3f) -> vec3f {
     c += vec3f(0.9, 0.95, 1.0) * step(0.994, f01(h)) * f01(h >> 16u) * smoothstep(0.38, 0.05, length(f)) * smoothstep(0.02, 0.3, d.z) * 1.6;
   }
   return shown(c);
+}
+
+// the sky's cumulus (mojulo's: channels/sky-cumulus.js): each cloud a cluster of puffs that face the eye, kilometres off,
+// drawn in sky space (its place and its size scaled toward the eye alike) after the sky and before the land; wrapped
+// round the eye as it walks, drifting with the wind; lit as one body by the sun and its height, soft at its rims
+struct Puff { p: vec4f, i: vec4f };
+@group(0) @binding(15) var<storage, read> puffs: array<Puff>;
+struct CV { @builtin(position) clip: vec4f, @location(0) uv: vec2f, @location(1) info: vec4f, @location(2) zd: vec2f, @location(3) rel: vec3f };
+const C_HALF = ${CLOUD ? CLOUD.half.toFixed(1) : '1.0'}; const C_WIND = vec2f(${CLOUD ? CLOUD.wind.map((v) => v.toFixed(4)).join(', ') : '0.0, 0.0'}); const C_K = ${CLOUD_K.toFixed(4)};
+const QUAD = array<vec2f, 6>(vec2f(-1, -1), vec2f(1, -1), vec2f(-1, 1), vec2f(1, -1), vec2f(1, 1), vec2f(-1, 1));
+fn h21(p: vec2f) -> f32 { var q = fract(p.xyx * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+fn vn(p: vec2f) -> f32 { let i = floor(p); let f = fract(p); let w = f * f * (3.0 - 2.0 * f); return mix(mix(h21(i), h21(i + vec2f(1.0, 0.0)), w.x), mix(h21(i + vec2f(0.0, 1.0)), h21(i + vec2f(1.0, 1.0)), w.x), w.y); }
+fn fb(p: vec2f) -> f32 { return 0.55 * vn(p) + 0.3 * vn(p * 2.03 + 17.0) + 0.15 * vn(p * 4.1 + 41.0); }
+@vertex fn cloudV(@builtin(vertex_index) vi: u32, @builtin(instance_index) ii: u32) -> CV {
+  let P = puffs[ii]; let q = QUAD[vi]; let e = u.eye.xyz; var o: CV;
+  var xy = P.p.xy + C_WIND * (4.0 * u.extra.y) - e.xy + C_HALF; xy = xy - floor(xy / (2.0 * C_HALF)) * (2.0 * C_HALF) - C_HALF + e.xy;
+  let rel = vec3f(xy, P.p.z) - e; let sq = select(0.95, 1.0, P.i.x < 0.0);
+  let off = (u.right.xyz * q.x + u.up.xyz * q.y * sq) * P.p.w;
+  o.zd = vec2f(P.p.z + off.z, length(rel.xy)); o.uv = q; o.info = P.i; o.rel = rel;
+  o.clip = u.vp * vec4f(e + (rel + off) / C_K, 1.0); return o;
+}
+@fragment fn cloudF(v: CV) -> @location(0) vec4f {
+  let r2 = dot(v.uv, v.uv); let z = v.zd.x;
+  if (r2 > 1.0 || z < v.info.z) { discard; }
+  let foot = select(smoothstep(0.0, 45.0, z - v.info.z), 1.0, v.info.x < 0.0); let base = smoothstep(0.0, 70.0, z - v.info.z);
+  let n = fb(v.uv * 2.4 + abs(v.info.x) * 13.1); let dens = (1.0 - r2) * (0.4 + 1.1 * n);
+  let a = smoothstep(0.1, 0.55, dens) * foot * (1.0 - smoothstep(C_HALF * 0.7, C_HALF * 0.95, v.zd.y));
+  if (a < 0.01) { discard; }
+  let N = normalize(mix(normalize(u.right.xyz * v.uv.x + u.up.xyz * v.uv.y + normalize(-v.rel) * sqrt(max(0.0, 1.0 - r2))), vec3f(0.0, 0.0, 1.0), 0.4));
+  let sunlit = clamp(0.5 + 0.6 * dot(N, u.sun.xyz), 0.0, 1.0) * v.info.y; let height = smoothstep(v.info.z, v.info.w, z);
+  let light = clamp(mix(0.2, 1.0, pow(height, 0.7)) * (0.35 + 0.8 * sunlit) * (0.85 + 0.3 * n), 0.0, 1.2);
+  let sunL = u.sunCol.rgb * u.sun.w; let sz = max(0.05, u.sun.z);
+  // (white in the sun, the sky's light under it: a cloud is the brightest thing in a fair sky)
+  var c = mix(0.9 * u.amb.rgb * 0.95, 0.9 * (sunL * sz * 1.35 + u.amb.rgb * 1.4), light) * mix(0.78, 1.0, base);
+  c = mix(c, u.haze.rgb, smoothstep(2500.0, C_HALF * 0.8, length(v.rel)) * 0.85);
+  return vec4f(shown(c).rgb, a);
 }
 
 // the land: the field's grid, each ground's tile about its mean on the field's solved colour
@@ -434,7 +509,7 @@ const BLADE = array<vec2f, 9>(vec2f(-1, 0), vec2f(1, 0), vec2f(-.7, .5), vec2f(1
   let foot = t.xyz + vec3f(dir * (0.02 + 0.13 * f01(s2 >> 16u)), 0.0);
   let p = foot + vec3f(-dir.y, dir.x, 0.0) * q.x * w + vec3f(dir * lean * q.y * q.y * h, q.y * h);
   var o: V; o.clip = u.vp * vec4f(p, 1.0); o.world = p; o.uv = q;
-  o.c = u.grass.rgb * (0.82 + 0.36 * f01(s2)); o.k = vec2f(lit(t.xyz + vec3f(0.0, 0.0, 0.15), vec3f(0.0, 0.0, 1.0)), 0.0); return o;
+  o.c = u.grass.rgb * (0.82 + 0.36 * f01(s2)); o.k = vec2f(litHard(t.xyz + vec3f(0.0, 0.0, 0.15), vec3f(0.0, 0.0, 1.0)), 0.0); return o;
 }
 @fragment fn grassF(v: V) -> @location(0) vec4f {
   let a = v.c * mix(0.3, 1.12, v.uv.y);
@@ -523,8 +598,8 @@ const countB = device.createBuffer({ size: 4, usage: GPUBufferUsage.STORAGE | GP
 const stoneCountB = device.createBuffer({ size: NC * VARS * 4, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_SRC });
 const drawB = device.createBuffer({ size: 16, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.INDIRECT | GPUBufferUsage.COPY_DST | GPUBufferUsage.COPY_SRC });
 const readB = device.createBuffer({ size: 64 + NC * VARS * 4, usage: GPUBufferUsage.MAP_READ | GPUBufferUsage.COPY_DST });
-const UB = new ArrayBuffer(368), Uf = new Float32Array(UB), Uu = new Uint32Array(UB);
-const uniB = device.createBuffer({ size: 368, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
+const UB = new ArrayBuffer(400), Uf = new Float32Array(UB), Uu = new Uint32Array(UB);
+const uniB = device.createBuffer({ size: 400, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
 const CB = new ArrayBuffer(NC * 32), Cf = new Float32Array(CB), Cu = new Uint32Array(CB);
 CLASSES.forEach((c, i) => { Cu.set([stoneAccept[i], stoneBy[i], c.variants.length, i * VARS], i * 8); Cf.set([c.r[0], c.r[1], c.lift, 0], i * 8 + 4); });
 const clsB = buffer(new Uint8Array(CB), GPUBufferUsage.UNIFORM);
@@ -543,9 +618,13 @@ Uf.set([x0, y0, dx, REACH], 60); Uu.set([nx, ny, cx, cy], 64); Uu.set([K, 0, ACC
 { const lx = norm(cross([0, 0, 1], L)), ly = cross(L, lx), lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9], Bn = SC.bounds;
   for (const X of [Bn.min[0], Bn.max[0]]) for (const Y of [Bn.min[1], Bn.max[1]]) for (const Z of [Bn.min[2] - 1, Bn.max[2] + 2]) [lx, ly, L].forEach((a, i) => { const v = dot(a, [X, Y, Z]); lo[i] = Math.min(lo[i], v); hi[i] = Math.max(hi[i], v); });
   const hx = (hi[0] - lo[0]) / 2, hy = (hi[1] - lo[1]) / 2, rg = hi[2] - lo[2], mx = (hi[0] + lo[0]) / 2, my = (hi[1] + lo[1]) / 2;
+  // (how many of the map's texels a shadow's edge widens by, for each unit of the map's depth between the caster and the point: the sun a disc, not a point)
+  Uf[92] = rg * 0.05 / (2 * Math.max(hx, hy) / SHADOW);
   Uf.set([lx[0] / hx, ly[0] / hy, -L[0] / rg, 0, lx[1] / hx, ly[1] / hy, -L[1] / rg, 0, lx[2] / hx, ly[2] / hy, -L[2] / rg, 0, -mx / hx, -my / hy, hi[2] / rg, 1], 72); }
 Uf.set([Math.min(LAMPS, SC.lights.length), 0, F?.water ?? -1e6, SUN ? 1 : 0], 88);
 const grassCol = lin(hex(F?.grass?.colour || '#808080'));
+Uf[93] = SC.spawn ? SC.spawn[2] : SC.bounds.min[2];
+if (AIR) Uf.set([-Math.log(AIR.contrast) / (AIR.visibility - AIR.clear), AIR.clear, AIR.height || 0, SUN ? AIR.glow : 0], 96);
 device.queue.writeBuffer(uniB, 0, UB);
 
 // --- place the tufts and strew the stones, then count both
@@ -573,7 +652,7 @@ const SOLID = DRAWS.filter((d) => !SC.materials[d.material].blend), CLEAR = DRAW
 stats.triangles = DRAWS.reduce((a, d) => a + d.indexCount / 3 * d.count, 0) + (F ? idx.length / 3 : 0);
 stats.copies = DRAWS.reduce((a, d) => a + d.count, 0);
 
-const SAMPLES = 4;
+const SAMPLES = 4, TARGET = FX ? 'rgba16float' : format;
 const MESH_BUF = [{ arrayStride: 28, attributes: [{ shaderLocation: 0, offset: 0, format: 'float32x3' }, { shaderLocation: 1, offset: 12, format: 'snorm8x4' }, { shaderLocation: 2, offset: 16, format: 'unorm8x4' }, { shaderLocation: 3, offset: 20, format: 'float32x2' }] }];
 const LAND_BUF = [{ arrayStride: 24, attributes: [{ shaderLocation: 0, offset: 0, format: 'float32x3' }, { shaderLocation: 1, offset: 12, format: 'float32x3' }] }];
 const VF = GPUShaderStage.VERTEX | GPUShaderStage.FRAGMENT;
@@ -581,8 +660,8 @@ const meshL0 = device.createBindGroupLayout({ entries: [{ binding: 0, visibility
   ...[7, 13, 14].map((b) => ({ binding: b, visibility: GPUShaderStage.FRAGMENT, texture: { viewDimension: '2d-array' } })), { binding: 11, visibility: GPUShaderStage.FRAGMENT, sampler: {} }] });
 const castL0 = device.createBindGroupLayout({ entries: [{ binding: 0, visibility: VF, buffer: {} }, { binding: 10, visibility: GPUShaderStage.VERTEX, buffer: { type: 'read-only-storage' } }] });
 const DEPTH = (write) => ({ format: 'depth24plus', depthWriteEnabled: write, depthCompare: 'less-equal' });
-const pipe = (vs, fs, buffers = [], write = true) => device.createRenderPipeline({ layout: 'auto', vertex: { module: drawModule, entryPoint: vs, buffers }, fragment: { module: drawModule, entryPoint: fs, targets: [{ format }] }, primitive: { topology: 'triangle-list', cullMode: 'none' }, depthStencil: DEPTH(write), multisample: { count: SAMPLES } });
-const meshPipe = (blend) => device.createRenderPipeline({ layout: device.createPipelineLayout({ bindGroupLayouts: [meshL0, matLayout] }), vertex: { module: drawModule, entryPoint: 'meshV', buffers: MESH_BUF }, fragment: { module: drawModule, entryPoint: 'meshF', targets: [{ format, ...(blend ? { blend: { color: { srcFactor: 'src-alpha', dstFactor: 'one-minus-src-alpha' }, alpha: { srcFactor: 'one', dstFactor: 'one-minus-src-alpha' } } } : {}) }] }, primitive: { topology: 'triangle-list', cullMode: 'none' }, depthStencil: DEPTH(!blend), multisample: { count: SAMPLES, alphaToCoverageEnabled: false } });
+const pipe = (vs, fs, buffers = [], write = true) => device.createRenderPipeline({ layout: 'auto', vertex: { module: drawModule, entryPoint: vs, buffers }, fragment: { module: drawModule, entryPoint: fs, targets: [{ format: TARGET }] }, primitive: { topology: 'triangle-list', cullMode: 'none' }, depthStencil: DEPTH(write), multisample: { count: SAMPLES } });
+const meshPipe = (blend) => device.createRenderPipeline({ layout: device.createPipelineLayout({ bindGroupLayouts: [meshL0, matLayout] }), vertex: { module: drawModule, entryPoint: 'meshV', buffers: MESH_BUF }, fragment: { module: drawModule, entryPoint: 'meshF', targets: [{ format: TARGET, ...(blend ? { blend: { color: { srcFactor: 'src-alpha', dstFactor: 'one-minus-src-alpha' }, alpha: { srcFactor: 'one', dstFactor: 'one-minus-src-alpha' } } } : {}) }] }, primitive: { topology: 'triangle-list', cullMode: 'none' }, depthStencil: DEPTH(!blend), multisample: { count: SAMPLES, alphaToCoverageEnabled: false } });
 const SHADOW_DEPTH = { format: 'depth32float', depthWriteEnabled: true, depthCompare: 'less', depthBias: 2, depthBiasSlopeScale: 2.5 };
 const skyP = pipe('skyV', 'skyF', [], false), landP = F && pipe('landV', 'landF', LAND_BUF), grassP = ACCEPT && pipe('grassV', 'grassF'), meshP = meshPipe(false), clearP = meshPipe(true);
 const landSP = F && device.createRenderPipeline({ layout: 'auto', vertex: { module: drawModule, entryPoint: 'landShadowV', buffers: [{ arrayStride: 24, attributes: [{ shaderLocation: 0, offset: 0, format: 'float32x3' }] }] }, primitive: { topology: 'triangle-list', cullMode: 'none' }, depthStencil: SHADOW_DEPTH });
@@ -590,6 +669,41 @@ const meshSP = device.createRenderPipeline({ layout: device.createPipelineLayout
 const shadowT = device.createTexture({ size: [SHADOW, SHADOW], format: 'depth32float', usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.TEXTURE_BINDING });
 const shadowV = shadowT.createView(), shadowS = device.createSampler({ compare: 'less-equal', magFilter: 'linear', minFilter: 'linear' });
 const tileS = device.createSampler({ magFilter: 'linear', minFilter: 'linear', mipmapFilter: 'linear', addressModeU: 'repeat', addressModeV: 'repeat', maxAnisotropy: 8 });
+// (the clouds: far to near, sorted again where the eye has walked on)
+const BLEND = { color: { srcFactor: 'src-alpha', dstFactor: 'one-minus-src-alpha' }, alpha: { srcFactor: 'one', dstFactor: 'one-minus-src-alpha' } };
+const NPUFF = PUFFS ? PUFFS.length / 8 : 0, puffB = PUFFS && device.createBuffer({ size: PUFFS.byteLength, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST });
+const cloudP = PUFFS && device.createRenderPipeline({ layout: 'auto', vertex: { module: drawModule, entryPoint: 'cloudV' }, fragment: { module: drawModule, entryPoint: 'cloudF', targets: [{ format: TARGET, blend: BLEND }] }, primitive: { topology: 'triangle-list', cullMode: 'none' }, depthStencil: { format: 'depth24plus', depthWriteEnabled: false, depthCompare: 'always' }, multisample: { count: SAMPLES } });
+const cloudG = PUFFS && bind(cloudP, { 0: B(uniB), 15: B(puffB) });
+const puffOrd = PUFFS && new Uint32Array(NPUFF), puffDist = PUFFS && new Float32Array(NPUFF), puffOut = PUFFS && new Float32Array(PUFFS.length);
+let puffAt = null;
+const sortPuffs = (e, t) => {
+  if (puffAt && Math.hypot(e[0] - puffAt[0], e[1] - puffAt[1]) < 150) return;
+  puffAt = [e[0], e[1]];
+  const half = CLOUD.half, wrap = (v, c) => (((v - c + half) % (2 * half)) + 2 * half) % (2 * half) - half, dx = CLOUD.wind[0] * 4 * t, dy = CLOUD.wind[1] * 4 * t;
+  for (let k = 0; k < NPUFF; k++) { puffOrd[k] = k; const x = wrap(PUFFS[k * 8] + dx, e[0]), y = wrap(PUFFS[k * 8 + 1] + dy, e[1]), z = PUFFS[k * 8 + 2] - e[2]; puffDist[k] = x * x + y * y + z * z; }
+  puffOrd.sort((a, b) => puffDist[b] - puffDist[a]);
+  for (let k = 0; k < NPUFF; k++) puffOut.set(PUFFS.subarray(puffOrd[k] * 8, puffOrd[k] * 8 + 8), k * 8);
+  device.queue.writeBuffer(puffB, 0, puffOut);
+};
+stats.puffs = NPUFF; stats.clouds = CLOUD ? CLOUD_KIND : 'none';
+
+// --- after the picture: the glow of what is brighter than the screen can show (the sun, a cloud's lit top, a glint), spread
+// down a chain of halved copies and back up, laid over the picture; then the picture brought to the screen's range
+const postModule = device.createShaderModule({ code: /* wgsl */`
+@group(0) @binding(0) var t: texture_2d<f32>; @group(0) @binding(1) var s: sampler; @group(0) @binding(2) var g: texture_2d<f32>;
+struct O { @builtin(position) p: vec4f, @location(0) uv: vec2f };
+@vertex fn v(@builtin(vertex_index) i: u32) -> O { let p = vec2f(f32((i << 1u) & 2u), f32(i & 2u)); var o: O; o.p = vec4f(p * 2.0 - 1.0, 0.0, 1.0); o.uv = vec2f(p.x, 1.0 - p.y); return o; }
+fn four(uv: vec2f, k: f32) -> vec3f { let e = k / vec2f(textureDimensions(t)); return (textureSampleLevel(t, s, uv + vec2f(-e.x, -e.y), 0.0).rgb + textureSampleLevel(t, s, uv + vec2f(e.x, -e.y), 0.0).rgb + textureSampleLevel(t, s, uv + vec2f(-e.x, e.y), 0.0).rgb + textureSampleLevel(t, s, uv + vec2f(e.x, e.y), 0.0).rgb) * 0.25; }
+@fragment fn bright(o: O) -> @location(0) vec4f { let c = min(four(o.uv, 1.0), vec3f(40.0)); let l = dot(c, vec3f(0.2126, 0.7152, 0.0722)); return vec4f(c * (max(l - ${DIAL('glow_from', 1.6).toFixed(3)}, 0.0) / max(l, 0.0001)), 1.0); }
+@fragment fn down(o: O) -> @location(0) vec4f { return vec4f(four(o.uv, 1.0), 1.0); }
+@fragment fn up(o: O) -> @location(0) vec4f { return vec4f(four(o.uv, 0.75), 1.0); }
+@fragment fn last(o: O) -> @location(0) vec4f {
+  let c = textureSampleLevel(t, s, o.uv, 0.0).rgb + textureSampleLevel(g, s, o.uv, 0.0).rgb * ${DIAL('glow', 0.14).toFixed(3)};
+  return vec4f(pow(c / (1.0 + 0.18 * c), vec3f(1.0 / 2.2)), 1.0);
+}` });
+const postP = (fs, fmt, add) => device.createRenderPipeline({ layout: 'auto', vertex: { module: postModule, entryPoint: 'v' }, fragment: { module: postModule, entryPoint: fs, targets: [{ format: fmt, ...(add ? { blend: { color: { srcFactor: 'one', dstFactor: 'one' }, alpha: { srcFactor: 'one', dstFactor: 'one' } } } : {}) }] } });
+const brightP = FX && postP('bright', 'rgba16float'), downP = FX && postP('down', 'rgba16float'), upP = FX && postP('up', 'rgba16float', true), lastP = FX && postP('last', format);
+const GLOWS = 5;
 const cullP = ACCEPT && device.createComputePipeline({ layout: 'auto', compute: { module: cullModule, entryPoint: 'cull' } });
 const cullG = ACCEPT && bind(cullP, { 0: B(uniB), 1: B(tuftB), 2: B(visB), 3: B(drawB) });
 const skyG = bind(skyP, { 0: B(uniB) });
@@ -625,12 +739,20 @@ addEventListener('keydown', (e) => { keys.add(e.key.toLowerCase()); if ('wasd'.i
 canvas.addEventListener('pointermove', (e) => { if (e.buttons & 1) { yaw -= e.movementX * 0.004; pitch = Math.max(-1.4, Math.min(1.4, pitch - e.movementY * 0.004)); } });
 
 const qset = TIMED && device.createQuerySet({ type: 'timestamp', count: 2 }), qB = TIMED && device.createBuffer({ size: 16, usage: GPUBufferUsage.QUERY_RESOLVE | GPUBufferUsage.COPY_SRC });
-let colourTex, depthTex, last = performance.now(), frames = 0, fpsT = last, fps = 0, visibleN = 0, reading = false, n = 0, slow = 0, gpuMs = 0, cpuMs = 0;
+let colourTex, depthTex, hdrTex, glowTex = [], postG = [], last = performance.now(), frames = 0, fpsT = last, fps = 0, visibleN = 0, reading = false, n = 0, slow = 0, gpuMs = 0, cpuMs = 0;
 function size() {
   const w = RES[0] > 0 && RES[1] > 0 ? RES[0] : Math.max(1, Math.round(canvas.clientWidth * devicePixelRatio)), h = RES[0] > 0 && RES[1] > 0 ? RES[1] : Math.max(1, Math.round(canvas.clientHeight * devicePixelRatio));
   if (canvas.width === w && canvas.height === h && colourTex) return;
-  canvas.width = w; canvas.height = h; colourTex?.destroy(); depthTex?.destroy();
-  colourTex = device.createTexture({ size: [w, h], format, sampleCount: SAMPLES, usage: GPUTextureUsage.RENDER_ATTACHMENT });
+  canvas.width = w; canvas.height = h; colourTex?.destroy(); depthTex?.destroy(); hdrTex?.destroy(); glowTex.forEach((t) => t.destroy());
+  colourTex = device.createTexture({ size: [w, h], format: TARGET, sampleCount: SAMPLES, usage: GPUTextureUsage.RENDER_ATTACHMENT });
+  if (FX) {
+    const T = (W, H) => device.createTexture({ size: [Math.max(1, W), Math.max(1, H)], format: 'rgba16float', usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.TEXTURE_BINDING });
+    hdrTex = T(w, h); glowTex = Array.from({ length: GLOWS }, (_, i) => T(w >> (i + 1), h >> (i + 1)));
+    const G = (P, a, b) => device.createBindGroup({ layout: P.getBindGroupLayout(0), entries: [{ binding: 0, resource: a.createView() }, { binding: 1, resource: linearS }, ...(b ? [{ binding: 2, resource: b.createView() }] : [])] });
+    // (down the chain, back up it, then the picture and its glow to the screen)
+    postG = [{ P: brightP, G: G(brightP, hdrTex), to: glowTex[0] }, ...glowTex.slice(1).map((t, i) => ({ P: downP, G: G(downP, glowTex[i]), to: t })),
+      ...glowTex.slice(1).map((t, i) => ({ P: upP, G: G(upP, t), to: glowTex[i], add: true })).reverse(), { P: lastP, G: G(lastP, hdrTex, glowTex[0]), to: null }];
+  }
   depthTex = device.createTexture({ size: [w, h], format: 'depth24plus', sampleCount: SAMPLES, usage: GPUTextureUsage.RENDER_ATTACHMENT });
 }
 function frame(now) {
@@ -651,13 +773,16 @@ function frame(now) {
   const e = device.createCommandEncoder();
   if (ACCEPT) { const c = e.beginComputePass(); c.setPipeline(cullP); c.setBindGroup(0, cullG); c.dispatchWorkgroups(Math.ceil(Uu[69] / 64)); c.end(); }
   const read = !reading && n % 20 === 0;
-  const p = e.beginRenderPass({ colorAttachments: [{ view: colourTex.createView(), resolveTarget: ctx.getCurrentTexture().createView(), loadOp: 'clear', storeOp: 'discard', clearValue: [0, 0, 0, 1] }], depthStencilAttachment: { view: depthTex.createView(), depthClearValue: 1, depthLoadOp: 'clear', depthStoreOp: 'discard' }, ...(TIMED && read ? { timestampWrites: { querySet: qset, beginningOfPassWriteIndex: 0, endOfPassWriteIndex: 1 } } : {}) });
+  if (PUFFS) sortPuffs(eye, now / 1000);
+  const p = e.beginRenderPass({ colorAttachments: [{ view: colourTex.createView(), resolveTarget: (FX ? hdrTex : ctx.getCurrentTexture()).createView(), loadOp: 'clear', storeOp: 'discard', clearValue: [0, 0, 0, 1] }], depthStencilAttachment: { view: depthTex.createView(), depthClearValue: 1, depthLoadOp: 'clear', depthStoreOp: 'discard' }, ...(TIMED && read ? { timestampWrites: { querySet: qset, beginningOfPassWriteIndex: 0, ...(FX ? {} : { endOfPassWriteIndex: 1 }) } } : {}) });
   p.setPipeline(skyP); p.setBindGroup(0, skyG); p.draw(3);
+  if (PUFFS) { p.setPipeline(cloudP); p.setBindGroup(0, cloudG); p.draw(6, NPUFF); }
   if (F) { p.setPipeline(landP); p.setBindGroup(0, landG); p.setVertexBuffer(0, landB); p.setIndexBuffer(idxB, 'uint32'); p.drawIndexed(idx.length); }
   p.setPipeline(meshP); p.setBindGroup(0, meshG); drawMeshes(p, SOLID);
   if (ACCEPT) { p.setPipeline(grassP); p.setBindGroup(0, grassG); p.drawIndirect(drawB, 0); }
   if (CLEAR.length) { p.setPipeline(clearP); p.setBindGroup(0, meshG); drawMeshes(p, CLEAR); }
   p.end();
+  for (const s of postG) { const q = e.beginRenderPass({ colorAttachments: [{ view: (s.to || ctx.getCurrentTexture()).createView(), loadOp: s.add ? 'load' : 'clear', storeOp: 'store' }], ...(!s.to && TIMED && read ? { timestampWrites: { querySet: qset, endOfPassWriteIndex: 1 } } : {}) }); q.setPipeline(s.P); q.setBindGroup(0, s.G); q.draw(3); q.end(); }
   if (read) { e.copyBufferToBuffer(drawB, 0, readB, 0, 16); if (TIMED) { e.resolveQuerySet(qset, 0, 2, qB, 0); e.copyBufferToBuffer(qB, 0, readB, 16, 16); } }
   device.queue.submit([e.finish()]);
   if (read) { reading = true; readB.mapAsync(GPUMapMode.READ).then(() => { const a = readB.getMappedRange().slice(0, 32); visibleN = new Uint32Array(a)[1]; if (TIMED) { const q = new BigUint64Array(a, 16, 2); const ms = Number(q[1] - q[0]) / 1e6; if (ms > 0 && ms < 1000) gpuMs = gpuMs ? gpuMs * 0.8 + ms * 0.2 : ms; } readB.unmap(); reading = false; }); }

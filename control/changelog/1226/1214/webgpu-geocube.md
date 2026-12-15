@@ -32,3 +32,10 @@ The rest of the rock. Stones, talus, rubble and pavement wear the land's rock ti
 blends the scree and the soil it carries, a share a vertex in the two bytes a vertex had spare. A material's own
 normal map and its occlusion and roughness are read, the frame they lie in worked out on the screen, so dressed rock
 and bark take theirs. A pack with no field has no rock tile to wear, and its land shapes' own tiles are not read.
+
+The sky and the air. The converter lays mojulo's own cumulus over a pack that has a field, a file a weather, and the
+page draws them in sky space, drifting with the wind and lit by the pack's sun: `clouds=` a weather in the address,
+fair unless said, `none` for a bare sky. The page's haze thickens by the square of the distance, as mojulo's does,
+where it was by the distance; `air=` haze, mist or fog is mojulo's opt-in air, clear near the eye, lying low and
+brighter toward the sun (its veil over the sky and its far softening are not drawn). A shadow's edge widens with the
+distance from what casts it, and what is brighter than the screen can show glows. `fx=0` draws the page as it was.
