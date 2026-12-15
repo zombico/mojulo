@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { compileCheck, planError, stepSeconds, STEP_SECONDS } from './design-game-check.js';
+import { compileCheck, mapBudgetAdvice, planError, stepSeconds, STEP_SECONDS } from './design-game-check.js';
 import { runSteps, MEADOWMARK_HERO } from '@/lib/graph/gameworld/index';
 import { quickWorld } from '@/lib/graph/gameworld/quick.js';
 import { composeGameworld } from '@/lib/graph/gameworld/compose.js';
@@ -67,4 +67,40 @@ describe('the pre-compile check', () => {
     expect(stepSeconds('level-a-0')).toBeGreaterThan(stepSeconds('hero'));
     expect(stepSeconds('guard-2')).toBe(STEP_SECONDS.figure);
   });
+});
+
+describe('map workload reads the export, including kept pages', () => {
+  const page = (key, level) => ({ key, ref: key, order: { manifest: { kind: 'map', level } } });
+  it('counts water as work, reports the largest page and never changes the authored grid', () => {
+    const grid = { rows: ['~H.W.I~', '~#####~', '~~.S.~~', '~~~~~~~'], tile: 24,
+      key: { H: { use: 'house' }, W: { use: 'workshop' }, S: { use: 'shop' }, I: { use: 'tavern', goal: true } } };
+    const small = page('level-small-0', { grid });
+    const big = page('level-big-0', { grid: { ...grid, rows: [...grid.rows, '~~~~~~~'] } });
+    const steps = [small, big], before = structuredClone(steps);
+    const c = compileCheck(steps, { actions: { [small.key]: 'keep', [big.key]: 'keep' } });
+    expect(steps).toEqual(before);
+    expect(c.ready).toBe(true);
+    expect(c.estimate).toMatchObject({ seconds: 0, calls: 0,
+      exportMaps: { pages: 2, totalTiles: 63, largest: { step: big.key, tiles: 35, water: 22, buildings: 4, apron: 0 }, referenceTiles: 28 } });
+    expect(compileCheck([small]).estimate.exportMaps.next).toBeUndefined();
+    expect(compileCheck([]).estimate.exportMaps).toBeUndefined();
+  });
+
+  it('charges each zone only for its own built cells plus its actual edge apron', async () => {
+    const { WORLDMAP_SAMPLE } = await import('@/lib/graph/gameworld/worldmap-bed.js');
+    const { tile, plan, segments } = WORLDMAP_SAMPLE.levels.overworld.glyphs;
+    const zone = (id, apron) => page('level-world-' + id, { grid: { tile, plan, segments }, zone: id, apron });
+    const c = compileCheck([zone('A', 1), zone('B', 0)]);
+    expect(c.estimate.exportMaps).toMatchObject({ pages: 2, totalTiles: 25, largest: { tiles: 16, apron: 7 } });
+  });
+});
+
+it('warns on large plain book pages without charging spaces or guessing at zones', () => {
+  const glyphs = { rows: Array(4).fill('~ # # # # # ~') };
+  const w = { levels: { harbor: { glyphs } } };
+  expect(mapBudgetAdvice(w)).toBeNull();
+  glyphs.rows.push('~ ~ ~ ~ ~ ~ ~');
+  expect(mapBudgetAdvice(w)).toMatch(/harbor builds 35 tiles/);
+  glyphs.zoned = true;
+  expect(mapBudgetAdvice(w)).toBeNull();
 });

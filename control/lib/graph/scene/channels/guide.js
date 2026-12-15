@@ -46,6 +46,7 @@ export function guideScript(guide, { host = false } = {}) {
   // its controls as it is played, the player getting each right before the next; absent, a lesson is let go after its
   // patience and numbered, as it was)
   const strict = guide.strict === true;
+  const namedStops = guide.steps.some((x) => Array.isArray(x?.near) && x.near.some((q) => q?.say));
   return `
 // --- the guide: the level's intro and the way on, one thing at a time (level/guide.js) ---
 (function () {
@@ -81,8 +82,8 @@ export function guideScript(guide, { host = false } = {}) {
   const T3 = typeof THREE !== 'undefined' ? THREE : null, S3 = typeof scene !== 'undefined' ? scene : null;
   function plant() {
     if (!T3 || !S3) return;
-    if (pillar) { S3.remove(pillar); pillar = null; }${rings ? `
-    if (ringOn) { S3.remove(ringOn.g); ringOn = null; } ringDue = null; ringTries = 0;` : ''}
+    if (pillar) { S3.remove(pillar);${namedStops ? ' pillar.geometry.dispose(); pillar.material.dispose();' : ''} pillar = null; }${rings ? `
+    if (ringOn) { S3.remove(ringOn.g);${namedStops ? ' ringOn.g.geometry.dispose(); ringOn.mat.dispose();' : ''} ringOn = null; } ringDue = null; ringTries = 0;` : ''}
     const s = GD.steps[k]; if (!s || s.fight) return;${rings ? `
     // (a place held to be read, a scan's, \`ring\`: a disc laid on the ground, following it, under the frames' feet; its rim
     // and a faint light at rest, the whole surface glowing while it is stood in: GUIDE_RING)
@@ -167,7 +168,8 @@ ${frameFacts ? `    // (a frame's: its boost held a moment, a quick boost or a c
   function tick() {
     const W = window.__mojCtrl && window.__mojCtrl.world;
     if (W) {
-      if (!up) begin();${Array.isArray(guide.rounds) && guide.rounds.length ? `
+      if (!up) begin();${guide.source === 'delivery' ? `
+      if (window.__mojBus?.waitingForWalk === false && phase === 'intro') phase = after;` : ''}${Array.isArray(guide.rounds) && guide.rounds.length ? `
       // (a job taken on the phone: the guide to its own steps, wherever it stood)
       const BV = window.__mojBus && window.__mojBus.state.vars;
       ${guide.roles ? `// Re-selecting an active job only changes guidance. Keep its progress.
@@ -183,7 +185,7 @@ ${frameFacts ? `    // (a frame's: its boost held a moment, a quick boost or a c
       ${guide.roles ? `if (k >= 0) phase = 'play';
       ` : ''}const p = (W.pilotId && W.byId[W.pilotId]) || W.entities.find((e) => e.pilotable), s = GD.steps[k];
 ${guide.steps.some((x) => x && x.near) ? `      // (a step of many places, its 'near': the way to the nearest not yet done, its light moved there)
-      if (s && s.near && p && window.__mojBus) { const NV = window.__mojBus.state.vars, pp = p.transform.pos; let nb = null, nd = Infinity; for (const q of s.near) { if (NV[q.v] >= 1) continue; const dd = Math.hypot(q.at[0] - pp[0], q.at[1] - pp[1]); if (dd < nd) { nd = dd; nb = q; } } if (nb && nb.at !== s.at) { s.at = nb.at; plant(); } }
+      if (s && s.near && p && window.__mojBus) { const NV = window.__mojBus.state.vars, pp = p.transform.pos; let nb = null, nd = Infinity; for (const q of s.near) { if (NV[q.v] >= 1) continue; const dd = Math.hypot(q.at[0] - pp[0], q.at[1] - pp[1])${namedStops ? ' - (q.at === s.at ? 2 : 0)' : ''}; if (dd < nd) { nd = dd; nb = q; } } if (nb && nb.at !== s.at) { s.at = nb.at;${namedStops ? " if (nb.say) s.say = nb.say;" : ''} plant(); } }
 ` : ''}      let dx = 0, dy = 0, d = Infinity, near = false;
       if (p && s) {
         dx = s.at[0] - p.transform.pos[0]; dy = s.at[1] - p.transform.pos[1]; d = Math.hypot(dx, dy);
@@ -216,7 +218,11 @@ ${waits ? `      // (a lesson that waits for its task, \`when\`: the objectives'
       // ONE THING: the line just said, the opening, a held way, a lesson at hand, else the way on
       V.goal = cur ? { say: cur.say, at: cur.at, d: Math.round(d) } : null;
       if (now < sayUntil) put('say', esc(sayText), sayText);
-      else if (phase === 'intro') put('intro', esc(GD.intro), GD.intro);
+      ${guide.source === 'delivery' ? `else if (window.__mojBus?.waitingForWalk) {
+        const tip = 'Walk to start the clock. ' + GD.intro;
+        put('intro', esc(tip), tip);
+      }
+      ` : ''}else if (phase === 'intro') put('intro', esc(GD.intro), GD.intro);
       else if (phase === 'lessons'${waits ? ' && !waiting' : ''}) put('keys', ${strict ? '' : `'<span class="m" style="margin:0 12px 0 0">' + (li + 1) + ' / ' + LS.length + '</span>' + `}capped(LS[li].keys), '', [LS[li].keys]);
       else if (phase === 'keys0') put('keys', GD.introKeys.map(capped).join(''), '', GD.introKeys);
       else if (atHeld) put('held', 'The way on is held while foes stand here', 'The way on is held while foes stand here');

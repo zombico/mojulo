@@ -149,7 +149,12 @@ export function sweep({ n = 500, seed = 1, density = 0.2, roll = 'fair', around 
   const reg = capabilityRegistry(), { members, of } = packageIndex(reg);
   const closures = new Map();
   const closed = (id, keys) => closures.get(id) || closures.set(id, closure(reg, keys)).get(id);
-  const facetKeys = (f) => Object.keys(of).filter((k) => k.startsWith(`${f}.`));
+  // Ask for the facet's keys only on a miss. Computing the argument to
+  // closed() eagerly would scan the full registry for every touched facet.
+  const facetClosure = (f) => {
+    const id = `facet:${f}`;
+    return closures.get(id) || closed(id, Object.keys(of).filter((k) => k.startsWith(`${f}.`)));
+  };
 
   const bases = baseCubes(around), rand = mulberry32(seed);
   const verdicts = { makeable: 0, gaps: 0, blocked: 0 };
@@ -171,7 +176,7 @@ export function sweep({ n = 500, seed = 1, density = 0.2, roll = 'fair', around 
       const k = key(it);
       credit(r, closed(`value:${k}`, [k]), (values[k] ||= row({ key: k, status: it.status })));
     }
-    for (const f of new Set(issues.map((x) => x.facet))) credit(r, closed(`facet:${f}`, facetKeys(f)), facets[f]);
+    for (const f of new Set(issues.map((x) => x.facet))) credit(r, facetClosure(f), facets[f]);
     for (const id of new Set(issues.map((x) => of[key(x)]))) {
       const built = closed(`pkg:${id}`, members[id]);
       if (!packages[id]) {

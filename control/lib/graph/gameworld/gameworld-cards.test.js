@@ -167,6 +167,12 @@ describe('the rail\'s cards', () => {
     on('gameworld-folk', [...FOLK_KEYS, ...Object.keys(SHAPES), ...['D + 0', 'D + P', 'D of F (P + C2)', 'D + C1'], ...SIDEQUEST_KEYS]);
   });
 
+  it('routes a mismatched quick goal back to the staged book before selecting a preset', () => {
+    const index = cards.get('gameworld-quick').body;
+    expect(index).toContain('action, target and win condition');
+    expect(index).toContain('get_catalyst({id:"game-studio",stage:"start"})');
+  });
+
   it('a growing family is an index and a card per member: a quick goal, a genre', () => {
     // the index names each member and grows by a word; the member's card carries it in full, and reading it is one call
     const quick = cards.get('gameworld-quick').body, intent = cards.get('gameworld-intent').body;
@@ -175,6 +181,7 @@ describe('the rail\'s cards', () => {
       expect(c, g).not.toBeNull();
       expect(Buffer.byteLength(c.body), c.id).toBeLessThan(4096);
       expect(c.body, g).toContain(QUICK_GOALS[g]);
+      expect(c.body, g).toContain('quick.world.id');
       expect(quick).not.toContain(QUICK_GOALS[g]);
     }
     expect(QUICK_GOAL_CARD_IDS).toEqual(Object.keys(QUICK_GOALS).map((g) => `gameworld-quick-${g}`));

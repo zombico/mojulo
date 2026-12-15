@@ -1302,12 +1302,26 @@ export function cubeContrast(cube, side, { terrain, value = false, hour } = {}) 
     seed: seed % 100000, mode: value ? 'value' : 'colour' };
 }
 
+/** One render's read-only style queries may share one checked cube. Never keep this
+ * reader on a sketch: a later render can edit the same document in place. A failed
+ * read must not replace the last good entry. Geometry builders keep their own copies. */
+export function sceneCubeReader() {
+  let previous, cube;
+  return (spec) => {
+    if (cube === undefined || spec !== previous) {
+      cube = readGeocube(spec);
+      previous = spec;
+    }
+    return cube;
+  };
+}
+
 /**
  * The resolved contrast of the cube a world manifest is painted by: a stage's `geocube` (its outside with `meru` or a
  * `trail`, else its inside), the geocube kind's `cube` (its `show`), a city's `paint.geocube` (outside). null when no cube
  * paints it or the cube has no contrast. `value`: the payload carries a tone.
  */
-export function geocubeContrastOf(manifest, { value = false } = {}) {
+export function geocubeContrastOf(manifest, { value = false, readCube = readGeocube } = {}) {
   const m = manifest ?? {};
   // a hero on a cube whose contrast names `metal`: its metal alone takes the cube's occlusion (`only: 'metal'`); the rest
   // of it is lit by the cube's cast light, as before (era/cast-light.js)
@@ -1318,7 +1332,7 @@ export function geocubeContrastOf(manifest, { value = false } = {}) {
   }
   const spec = cubeSpecOf(m);
   if (spec === undefined || spec === null) return null;
-  const cube = readGeocube(spec);
+  const cube = readCube(spec);
   if (!readContrast(cube.contrast)) return null;
   // a stage's or a specimen's domain says its side, its terrain and its hour (the recipe's own hour over it)
   const D = (m.kind === 'stage' || m.kind === 'geocube') && m.domain !== undefined ? readDomainAsk(cube, m.domain).domain : null;
@@ -1337,12 +1351,12 @@ const cubeSpecOf = (m) => (m.kind === 'geocube' ? m.cube : m.kind === 'city' ? m
  * its creases and its outline, inked by the colour theorist (colour-register.js). null when no cube paints it, or its
  * register names no ink. A hero's cube lights the hero only: none.
  */
-export function geocubeRegisterOf(manifest) {
+export function geocubeRegisterOf(manifest, { readCube = readGeocube } = {}) {
   const m = manifest ?? {};
   if (m.kind === 'layered') return null;
   const spec = cubeSpecOf(m);
   if (spec === undefined || spec === null) return null;
-  return registerCreases(readGeocube(spec));
+  return registerCreases(readCube(spec));
 }
 
 /**
@@ -1352,12 +1366,12 @@ export function geocubeRegisterOf(manifest) {
  */
 /** The air the cube a world manifest is painted by names for its outside (era/cube-air.js solveCubeAir: { air, toward,
  *  readout }), or null: a cube with no `light.air`, an inside, a layered hero. */
-export function geocubeAirOf(manifest) {
+export function geocubeAirOf(manifest, { readCube = readGeocube } = {}) {
   const m = manifest ?? {};
   if (m.kind === 'layered' || m.show === 'room' || m.show === 'hall') return null;
   const spec = cubeSpecOf(m);
   if (spec === undefined || spec === null) return null;
-  const cube = readGeocube(spec);
+  const cube = readCube(spec);
   if (cube.light.air === undefined) return null;
   const ref = SIXTH_GEN_REFERENCES[resolveLook(cube.light.reference)];
   return solveCubeAir(cube, { sky: ref.air.dome.horizon, key: ref.light.key?.color ?? cube.light.moon?.color ?? null });
@@ -1379,12 +1393,12 @@ export function geocubeMoonlitOf(manifest) {
 
 /** The bloom the cube a world manifest is painted by asks its pages for (`light.glow`), as a recipe's `light.finish`
  *  word, or null: a cube with no glow, or one whose glow says `bloom: false`. */
-export function geocubeGlowFinishOf(manifest) {
+export function geocubeGlowFinishOf(manifest, { readCube = readGeocube } = {}) {
   const m = manifest ?? {};
   if (m.kind === 'layered') return null;
   const spec = cubeSpecOf(m);
   if (spec === undefined || spec === null) return null;
-  const G = glowOf(readGeocube(spec));
+  const G = glowOf(readCube(spec));
   if (!G || G.bloom === false) return null;
   return { bloom: isObj(G.bloom) ? { ...GLOW.bloom, ...G.bloom } : { ...GLOW.bloom } };
 }
@@ -1394,12 +1408,12 @@ export function geocubeGlowFinishOf(manifest) {
 // (measured through the frame law: on the toy hill its chases' near fifth falls to 0.35–0.58 of their middle's detail,
 // where the reference frames' play holds 0.4–0.53)
 export const CALM = Object.freeze({ near: 4, reach: 20 });
-export function geocubeCalmOf(manifest) {
+export function geocubeCalmOf(manifest, { readCube = readGeocube } = {}) {
   const m = manifest ?? {};
   if (m.kind === 'layered' || m.show === 'room' || m.show === 'hall') return null;
   const spec = cubeSpecOf(m);
   if (spec === undefined || spec === null) return null;
-  const C = readGeocube(spec).calm;
+  const C = readCube(spec).calm;
   if (C === undefined || C === false) return null;
   const o = C === true ? {} : C;
   return { px: o.near ?? CALM.near, reach: o.reach ?? CALM.reach };
@@ -1420,12 +1434,12 @@ export function geocubeFramesOf(manifest) {
   return Object.keys(out).length ? out : null;
 }
 
-export function geocubeEraOf(manifest) {
+export function geocubeEraOf(manifest, { readCube = readGeocube } = {}) {
   const m = manifest ?? {};
   if (m.kind === 'layered') return null;
   const spec = cubeSpecOf(m);
   if (spec === undefined || spec === null) return null;
-  return readGeocube(spec).era;
+  return readCube(spec).era;
 }
 
 /**
