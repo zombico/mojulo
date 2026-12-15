@@ -380,7 +380,7 @@ export function validateRig(rig) {
   // PLANTED: joints that ride nothing and stand where they rest in every pose (a coil on the ground). Absent ⇒ none
   const planted = rig.planted ?? [];
   if (!Array.isArray(planted) || planted.some((n) => !joints[n] || rides[n] || VAJRA_CORE.includes(n))) throw new Error('station-loft-rig: planted names joints that ride nothing and are not the core\'s');
-  return { joints, rides, bones, boneIndex, chains, legs, reach, hands, ...(rig.pelvicRoll ? { pelvicRoll:true } : {}), ...(Object.keys(folds).length ? { folds } : {}), ...(stance ? { stance } : {}), ...(rig.held?.length ? { held: [...rig.held] } : {}), ...(rig.cervical ? { cervical: true } : {}), ...(rig.segmentedNeck ? { segmentedNeck: true } : {}), ...(rig.directionalBlades ? { directionalBlades: true } : {}), ...(wave ? { wave } : {}), ...(planted.length ? { planted: [...planted] } : {}) };
+  return { joints, rides, bones, boneIndex, chains, legs, reach, hands, ...(rig.pelvicRoll ? { pelvicRoll:true, squatBalance:true } : {}), ...(Object.keys(folds).length ? { folds } : {}), ...(stance ? { stance } : {}), ...(rig.held?.length ? { held: [...rig.held] } : {}), ...(rig.cervical ? { cervical: true } : {}), ...(rig.segmentedNeck ? { segmentedNeck: true } : {}), ...(rig.directionalBlades ? { directionalBlades: true } : {}), ...(wave ? { wave } : {}), ...(planted.length ? { planted: [...planted] } : {}) };
 }
 
 /**
@@ -486,6 +486,36 @@ export function plantedFoot(R, L, pose = {}) {
   return { toeBase: add(rest[L.toeBase], foot), toeTip: add(rest[L.toeTip], foot) };
 }
 
+// For an unassisted flat-foot squat, spend the remaining descent by
+// sitting back. Measure shin inclination from vertical in the foot plane.
+// A soft stop from 34 to 46 degrees approaches a 40 degree ceiling.
+function squatSetback(R, nodes, pose) {
+  const rest = R.joints;
+  let back = 0;
+  for (const leg of Object.values(R.legs)) {
+    const { hip, knee, hock, pole } = leg, root = nodes[hip];
+    const ankle = add(rest[hock],sub(plantedFoot(R,leg,pose).toeBase,rest[leg.toeBase]));
+    const thigh = len(sub(rest[knee],rest[hip])), shin = len(sub(rest[hock],rest[knee]));
+    const incline = distance => {
+      const sol = solveTwoBone(sub(root,[0,distance,0]),ankle,thigh,shin,pole);
+      if (!sol.ok) return null;
+      const [,y,z] = sub(sol.mid,ankle);
+      return dmath.atan2(y,z)*180/Math.PI;
+    };
+    const angle = incline(0);
+    if (angle === null || angle <= 34) continue;
+    const limit = 40 - Math.max(0,46-angle)**2/24;
+    let lo = 0, hi = .65*thigh;
+    for (let i=0; i<13; i++) {
+      const mid = (lo+hi)/2, test = incline(mid);
+      if (test !== null && test > limit) lo = mid;
+      else hi = mid;
+    }
+    back = Math.max(back,lo);
+  }
+  return back;
+}
+
 // Use the solved femurs, so a deep two-foot squat can roll the seat under
 // the ribs without moving either foot or changing the authored torso lean.
 function rollSeat(nodes) {
@@ -554,6 +584,13 @@ export function rigNodesAt(R, pose = {}) {
     for (const k of carried) { unrot[k] = nodes[k]; nodes[k] = rotAxis(nodes[k], pv, 2, pose.facing); }
     const X = rotAxis([1, 0, 0], [0, 0, 0], 2, pose.facing), Y = rotAxis([0, 1, 0], [0, 0, 0], 2, pose.facing);
     Object.defineProperty(nodes, '$facing', { value: { M: [[X[0], Y[0], 0], [X[1], Y[1], 0], [0, 0, 1]], unrot, keys: new Set(carried) }, enumerable: false });
+  }
+  // Authored footfalls, root shifts and heel rolls own their balance.
+  if (R.squatBalance && crouch > 0 && support === 'both' && !lift && !ST &&
+      !pose.feet && !pose.shift && !pose.stagger && !pose.splayL && !pose.splayR &&
+      !pose.heelL && !pose.heelR) {
+    const back = squatSetback(R,nodes,pose);
+    if (back) for (const k of carried) nodes[k][1] -= back;
   }
   const legYaw = {};
   const report = { legs: {} };

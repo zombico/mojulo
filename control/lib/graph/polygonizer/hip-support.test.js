@@ -15,6 +15,32 @@ it('carries both hip targets through the shared rings and into clip keys', () =>
   expect(correctiveRest(mesh,recipe,R.joints)).toBe(mesh.vertices);
   const poses = [{},{crouch:1,hinge:45,sink:.065},{support:'none',hipR:{pitch:50},seatR:60,kneeR:110}];
   const squat = poseLayered(mesh,recipe,poses[1],{R,skin});
+  const unbalanced = {...R,squatBalance:false};
+  const baseline = rigNodesAt(unbalanced,poses[1]).nodes;
+  const inclination = (n,side)=>{
+    const a = n['ankle'+side], k = n['knee'+side];
+    return Math.atan2(k[1]-a[1],k[2]-a[2])*180/Math.PI;
+  };
+  expect(inclination(baseline,'R')).toBeGreaterThan(55);
+  let previous = R.joints.hipR[1];
+  for (let i=0; i<=40; i++) {
+    const t = i/40;
+    const {nodes,report} = rigNodesAt(R,{crouch:t,hinge:45*t,sink:.065*t});
+    for (const side of ['R','L']) {
+      expect(report.legs[side].reach).toBe('ok');
+      expect(inclination(nodes,side)).toBeLessThan(40.05);
+      for (const id of ['ankle','toeBase','toeTip']) expect(nodes[id+side]).toEqual(baseline[id+side]);
+    }
+    expect(previous-nodes.hipR[1]).toBeGreaterThanOrEqual(-.0001);
+    expect(previous-nodes.hipR[1]).toBeLessThan(.025);
+    previous = nodes.hipR[1];
+  }
+  expect(inclination(squat.nodes,'R')).toBeGreaterThan(39);
+  expect(squat.nodes.hipR[2]).toBe(baseline.hipR[2]);
+  for (const override of [{heelR:-12},{feet:{L:R.joints.toeBaseL}},{shift:{y:-.05}},{support:'L'}]) {
+    const pose = {...poses[1],...override};
+    expect(rigNodesAt(R,pose).nodes).toEqual(rigNodesAt(unbalanced,pose).nodes);
+  }
   const fixed = {...R,pelvicRoll:false};
   for (const pose of [ {}, poses[2], {support:'L',crouch:.8,hinge:35} ]) {
     expect(rigNodesAt(R,pose).nodes.pelvisTilt).toEqual(rigNodesAt(fixed,pose).nodes.pelvisTilt);
