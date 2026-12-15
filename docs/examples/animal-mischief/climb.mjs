@@ -120,19 +120,49 @@ export function transfer(s,t,descending=false){
  };
 }
 export const maxJump=.99;
-export function jumpPose(height,time){
- // A small push off, then gravity. Horizontal range stays short even
- // when the launch is high above the ground.
- const v=.65,g=9.81,flight=(v+Math.sqrt(v*v+2*g*height))/g;
- const elapsed=Math.min(flight,Math.max(0,time-.15));
- const u=elapsed/flight;
- const load=ease(0,.09,time)*(1-ease(.09,.18,time));
- const land=Math.max(0,time-.15-flight);
- return {u,z:Math.max(0,height+v*elapsed-g*elapsed*elapsed/2),
-  tuck:Math.sin(Math.PI*u),dip:.085*load+.115*Math.sin(Math.PI*Math.min(1,land/.24)),
-  done:land>=.24};
+// Keep the walking and running starts within Grande's measured reach.
+export function leapPlan(body,vx,vy,ax,ay,facing,clear){
+ const speed=Math.min(1,Math.hypot(vx,vy)/4.6);
+ let dx=vx+ax*1.2,dy=vy+ay*1.2;
+ const len=Math.hypot(dx,dy);
+ if(len<.01){dx=-Math.sin(facing);dy=Math.cos(facing)}
+ else{dx/=len;dy/=len}
+ const range=body*(.54+.76*speed);
+ let distance=0;
+ for(let i=1;i<=24;i++){
+  const d=range*i/24;
+  if(!clear(dx*d,dy*d))break;
+  distance=d;
+ }
+ if(distance<.32)return null;
+ return {dx:dx*distance,dy:dy*distance,speed:speed*distance/range};
 }
-
+export function jumpPose(height,time,speed=0,distance=0){
+ const flat=height===0;
+ const v=flat?1.93+.39*speed:.65,g=9.81,flight=(v+Math.sqrt(v*v+2*g*height))/g;
+ const takeoff=flat ? .17-.05*speed:.15;
+ const elapsed=Math.min(flight,Math.max(0,time-takeoff));
+ const u=elapsed/flight;
+ const land=Math.max(0,time-takeoff-flight);
+ const load=ease(0,takeoff*.61,time)*(1-ease(takeoff*.61,takeoff,time));
+ // Carry horizontal velocity through launch and bleed it off over the wrists.
+ const entry=flat?speed*takeoff*.7:0,brake=.14;
+ const coast=Math.min(1,land/brake);
+ const duration=entry+flight+brake*.5;
+ const run=Math.min(1,(entry*Math.min(1,time/takeoff)+elapsed+brake*(coast-.5*coast*coast))/duration);
+ const wrist=distance*brake*.5/duration;
+ const catchFront=ease(.52,.98,u),rearDown=ease(.012,.145,land);
+ const absorb=ease(0,.098,land)*(1-ease(.098,.286,land));
+ const spring=ease(takeoff*.56,takeoff,time)*(1-ease(.02,.46,u));
+ const tuck=Math.sin(Math.PI*u);
+ const dive=catchFront*(1-rearDown);
+ return {u,run,z:Math.max(0,height+v*elapsed-g*elapsed*elapsed/2),
+  tuck,load,spring,dive,absorb,land,
+  pitch:.23*spring-.32*dive-.075*absorb,
+  fore:.135*spring+.209*tuck+wrist*catchFront*(1-coast)**2,
+  rear:.146*dive+.118*tuck,
+  dip:.093*load+.112*absorb,done:land>=.286};
+}
 // Horizontal limits are nose to rump, excluding the tail. Only a secure
 // launch surface renews vertical reach. An edge also needs somewhere to stand.
 export function reachRoute(reach,{lip,foot,platform=0,gap=0}){

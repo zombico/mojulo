@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {cap} from './yards.mjs';
-import {trunkPose,transfer,roofHeight,jumpPose,fenceGrip,fencePose,footHeight,canClimb,supports,shaftPose,anchorHeight} from './climb.mjs';
+import {trunkPose,transfer,roofHeight,jumpPose,leapPlan,fenceGrip,fencePose,footHeight,canClimb,supports,shaftPose,anchorHeight} from './climb.mjs';
 
 const grande={hand:1.34,step:.366,wrap:.2};
 test('the first brace brings the cap within reach',()=>{
@@ -110,5 +110,31 @@ test('trunk grips pass each other while one diagonal pair remains fixed',()=>{
    const p=trunkPose(k,n);
    assert.equal(p.left,k);assert.equal(p.right,k);assert.equal(p.rise,k);
   }
+ }
+});
+
+test('leap carries measured movement and ends before blocked ground',()=>{
+ const plan=(velocity,limit=10)=>leapPlan(1,0,velocity,0,0,0,(x,y)=>y<limit);
+ assert.equal(plan(0).dy,.54);
+ assert.ok(plan(2.6).dy>plan(0).dy&&plan(2.6).dy<plan(4.6).dy);
+ assert.equal(plan(6).dy,1.3);
+ assert.ok(plan(4.6,.8).dy<.8);
+ assert.equal(plan(4.6,.25),null);
+ assert.ok(leapPlan(1,4,0,-1,0,0,()=>true).dx>0);
+});
+test('forepaws stay planted as the chest brakes and the hind paws follow',()=>{
+ for(const [height,speed,distance] of [[0,0,.57],[0,1,1.37],[cap,0,.87],[roofHeight,0,.98]]){
+  let previous=0,front=false,rear=false;
+  for(let i=0;i<=150;i++){
+   const p=jumpPose(height,i/100,speed,distance);
+   assert.ok(p.run>=previous&&p.run<=1);
+   previous=p.run;
+   if(p.u<1)continue;
+   assert.ok(Math.abs(p.run*distance+p.fore-distance)<1e-6);
+   if(!front)assert.ok(p.rear>.13&&p.pitch<0);
+   front=true;
+   if(p.land>.15){assert.ok(p.rear<1e-6);rear=true}
+  }
+  assert.ok(front&&rear);
  }
 });

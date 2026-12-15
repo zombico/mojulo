@@ -203,7 +203,7 @@ Try **7** beside the maple. Press **Space** to climb, then move along the branch
 
 **6** starts at the secured downspout, **9** at the fixed ladder and **8** at the cedar pole. The ladder and pipe lead to the garage roof. Approach either route from above and press **Space** to descend. The pole ends in a hanging pose. Space also reverses an in-progress vertical climb.
 
-Press **J** for a short jump down from a branch, a fence, a vertical hold or a clear garage roof edge. On the roof, move to a clear section of the lip between the maple fork and the pipe first. Directional input selects a side on fences and branches. The jump checks the path and landing and covers less than a metre horizontally. It cannot launch from the ground.
+Press **J** for a short jump down from a branch, a fence, a vertical hold or a clear garage roof edge. On the roof, move to a clear section of the lip between the maple fork and the pipe first. Directional input selects a side on fences and branches. The jump checks the path and landing and covers less than a metre horizontally. Use **F** or the **Leap** button for a short leap on level ground, or a directed drop from an elevated support. The standing hop reaches 0.54 body lengths. Build speed with WASD and Shift to reach up to 1.3 body lengths. The path shortens before obstacles. The forepaws catch first and the hind paws settle about 145 ms later. Build with `--leap` or open `#leap` to start in the lane.
 
 The corner derives reach, step height and grip width from Grande’s rig. Routes in `climb.mjs` supply the actual supports. A smooth wall or an unbracketed pipe provides no route. The first brace must put the cap within reach, and each later foothold must be close enough to the previous one.
 
