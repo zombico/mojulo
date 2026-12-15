@@ -157,6 +157,18 @@ export function bodyChart(mesh, recipe, { partMap = null, shown = null } = {}) {
     }
   }
   const chart = { vertices, faces, normals, samples, parts, islands, where, frame: { up: [0, 0, 1], forward: [0, 1, 0] } };
+  // A welded elbow has one position and two atlas addresses. Keep
+  // the forearm address for triangles on that side of the joint.
+  for (const side of ['R','L']) {
+    const upper = recipe.parts['upperArm'+side], lower = recipe.parts['foreArm'+side];
+    if (!upper?.sharedElbow || !lower?.slots) continue;
+    const aliases = chart.elbowUV ??= new Map();
+    for (const slot of upper.slots) {
+      const v = index.get('upperArm'+side+'/'+upper.stations.at(-1).id+'.'+slot);
+      const u = index.get('foreArm'+side+'/'+lower.stations[0].id+'.'+slot);
+      if (where[u]) aliases.set(v,where[u]);
+    }
+  }
   if (recipe.parts.foreArmR?.sharedWrist || recipe.parts.foreArmL?.sharedWrist) chart.joinedSkin = true;
   // the occlusion each part's own folds cast (the neighbours on the same part: a limb at the body's side in the bind
   // would print its shadow on the flank, which a pose takes away), broad and gentle, then eased over each point's
@@ -201,6 +213,10 @@ export function bodyFaceUVs(chart, layout) {
   const N = layout.page, NH = layout.pageH ?? N, byKey = new Map(layout.rects.map((r) => [r.key, r])), white = [(WHITE / 2) / N, 1 - (WHITE / 2) / NH];
   const out = chart.faces.map((tri) => {
     const w = tri.map((v) => chart.where[v]);
+    if (chart.elbowUV) tri.forEach((v,i) => {
+      const alias = chart.elbowUV.get(v);
+      if (alias && w.some(p => p?.key === alias.key)) w[i] = alias;
+    });
     if (w.some((x) => !x)) return null;
     if (w.some(x => x.key !== w[0].key)) {
       if (!chart.joinedSkin) return null;

@@ -33,3 +33,5 @@ Law 90 now shares the upper thigh rotation across the pelvis, hip fold and thigh
 In two-foot squats the pelvis now rolls with the solved thighs while the torso retains its authored lean. A gradual handoff across the waist and inner thighs spreads the bend across the seat. The planted foot targets stay fixed.
 
 The Law 90 pelvis rotates about the solved hip sockets. Deep two-foot squats allow a later tuck, and the central glute now follows part of the thigh rotation through the existing hip fold. No new bones or corrective targets are required.
+
+Law 90 arms share a single elbow ring with separate texture coordinates on each side. Clips packed with correctives use two bend targets per arm to round the biceps and compress the inside of deep curls. The skeleton and wrist path stay unchanged.

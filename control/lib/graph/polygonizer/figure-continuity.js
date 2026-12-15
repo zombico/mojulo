@@ -1,3 +1,4 @@
+import { fitElbows } from './elbow-support.js';
 import { fitHipSupport } from './hip-support.js';
 // Law 90. Fit the cut surfaces before constructing clothing. Distances
 // derive from this figure's skeleton and the actual hand and leg rings.
@@ -66,7 +67,7 @@ export function fitFigureContinuity(recipe) {
   const parts = { ...recipe.parts };
   fitHip(parts,recipe.rig.joints);
   for (const side of ['R','L']) fitWrist(parts,recipe.rig.joints,side);
-  return fitHipSupport({ ...recipe, parts });
+  return fitElbows(fitHipSupport({ ...recipe, parts }));
 }
 
 // The authored palm runs counter to the forearm. Start at the closest

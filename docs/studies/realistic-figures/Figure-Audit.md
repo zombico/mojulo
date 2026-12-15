@@ -18,7 +18,7 @@ The entry point is realisticRecipe in control/lib/mcp/tools/layered.js. Follow t
 | Neck, head and nape | Active in 85–86 and 90 | neck-stitch.js and the segmented neck rig provide lower and upper joins, head lift and independent jaw movement. Check collars under extension. |
 | Girdle, scapula, traps and arm socket | Partial | upper-body.js and the blade rig carry contour and movement. The deltoid and torso still use separate surfaces with blended shading. Check extreme reach. |
 | Chest, breast shape, waist and weight | Active in 87–89 | shapeChest, carryWeight and fitWaist cover the chest, mass distribution and shared torso boundary. Compare fullness, spacing and descent on multiple physiques. |
-| Elbow and forearm contact | Partial | Existing joint weights and folds move the limb. Forearm-Contact.html has additional flexion and biceps shaping. Compare 90° and 120° before porting. |
+| Elbow and forearm contact | Law 90 | Shared ring and bend-driven muscle and contact targets. See the curl checks below. |
 | Wrist | Added in this pass | The distal forearm tapers to the hand root. A strip replaces the two facing caps. Finger anchors and rig addresses stay fixed. |
 | Hand, thumb base and grips | Partial | hero-digits.js, hero-grip.js and station-loft-rig.js provide digits and grip controls. Hand-Grips.html and Thumb-Base.html include palm, knuckle, thumb-pad and contact refinements that still need comparison in pinch, fist and cylinder poses. |
 | Skin across joins | Added in this pass | dermal-body.js extends a matching texture edge across mixed skin triangles. This avoids the white fallback on mapped joins. Check stretched detail under close lighting. |
@@ -38,7 +38,7 @@ For each horizontal slice at 1 mm intervals, take the outermost positive X inter
 Two fresh recipes and three rebuilt body fixtures passed checks for opposite edge directions on the wrist strips, normalized four-slot weights and nonzero triangle area at the hips and wrists in eight poses per build. The poses included rest, three wrist bends, twist with deviation, and bilateral leg bends at 45°, 90° and 110°. These checks cannot detect every self-intersection or prove volume preservation.
 
 1. Check collisions, waistband clearance and pelvic tilt in motion. The initial eight-pose checks above used planted feet, so the requested knee and hip angles did not guarantee those angles at the joint. See the controlled comparison below.
-2. Check the elbow and biceps against Forearm-Contact. Keep the hand target fixed.
+2. Check shoulder elevation with the elbow bent, including a fixed hand target and a sleeve.
 3. Reconcile the thumb pad and palm silhouette with the three grip references. Retest prop contact and sleeves.
 
 
@@ -61,3 +61,9 @@ Compared with 0bee6184, at the 102° planted pose the 95th percentile stretch ra
 The next pass moves the pelvic skin pivot to the midpoint of the solved socket line while retaining the bind origin. The two-foot bend now uses up to 37° of counter-rotation relative to the torso hinge, superseding the earlier 31° tuning. This approximates the orientation of the underside of the pelvic girdle. It does not simulate pelvic floor tissue.
 
 The upper seat stays tied to the waist, while a rear and lateral weight field gives the central seat a share of the existing half-angle fold. On the same 76° to 102° planted test the peak vertices moved 21.8 mm on Mei and 24.9 mm on Jonah relative to the lumbar hub. The bridge edge stretch at the 95th percentile was 1.45 and 1.94 at 102°. Rear waist stretch at that percentile increased from 1.38 to 1.45 and 1.42 to 1.48. These are comparison measurements on the two review builds.
+
+## Elbow flexion
+
+Mei and Jonah were compared at curl settings of 0°, 45°, 90°, 120° and 145°. The lateral carrying angle gives about 7° between the bone directions at rest and 144.4° at the deepest setting. The arm lofts now share one ring without internal caps. The skin atlas keeps an address for each side. Bone-only playback gets the shared surface and the smaller elbow fold.
+
+With correctives enabled, the biceps rounds through mid-flexion. The second target compresses the opposing surfaces as they approach. At 120° and 145° the sampled front vertices between 6% and 64% of upper-arm length from the pivot stayed on their respective sides of the bend bisector in both profiles. This checks local clearance only. It does not rule out triangle intersections or cover every build and shoulder rotation.
