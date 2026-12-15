@@ -21,3 +21,9 @@
 The page takes dials by its address for finding where the picture's cost climbs: `per_m2`, `k`, `blades`, `tall`,
 `wide` and `reach` for the grass, `trees` to stand each tree and shrub more than once, and `crowns` to draw each
 crown more than once about its trunk. A crown drawn several times is a stand-in for a fuller one, not a grown one.
+
+Rock reads as rock. The converter carries each ground's normal map and its occlusion and roughness tile, and marks
+the cliff and rock shapes. The page lays a ground's tile from the sides on a steep face, so it no longer streaks
+down a cliff, leans the face by the normal map, shades it by the occlusion and glints it by the roughness, on the
+field and on the cliff and rock shapes alike (those wear the land's rock tile by their own colours; the blend of
+grounds a cliff carries is not read yet). `relief=0` in the address draws the page as it was.

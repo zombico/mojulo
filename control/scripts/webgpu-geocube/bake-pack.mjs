@@ -54,7 +54,7 @@ const material = (mi, name) => {
   const m = G.materials[mi], p = m.pbrMetallicRoughness || {};
   const water = /^form:sea|^water/.test(name);
   const out = {
-    name: m.name, tex: p.baseColorTexture ? image(p.baseColorTexture.index) : null,
+    name: m.name, rock: /^form:land:(cliff|rock)$/.test(m.name || ''), tex: p.baseColorTexture ? image(p.baseColorTexture.index) : null,
     cutoff: m.alphaMode === 'MASK' ? (m.alphaCutoff ?? 0.5) : 0, blend: m.alphaMode === 'BLEND' || water, alpha: (p.baseColorFactor || [1, 1, 1, 1])[3],
     unlit: !!m.extensions?.KHR_materials_unlit, leaf: /:crown$|:leaf|:blossom|:frond/.test(name), water, cloud: /cloud/.test(name),
     emissive: m.emissiveFactor || null,
@@ -124,10 +124,10 @@ const files = [];
 const field = F && {
   nx: F.nx, ny: F.ny, dx: F.dx, x0: F.x0, y0: F.y0, z0: F.z0, z1: F.z1, water: F.water ?? null, height: F.height, colour: F.colour,
   grass: F.grass ? { cover: F.grass.cover, colour: F.grass.colour, per_m2: F.grass.per_m2 ?? 5 } : null,
-  grounds: F.grounds.map((g) => ({ id: g.id, metres: g.metres, mean: g.mean, tint: g.tint, colour: g.colour, weights: g.weights, base: g.layer?.base && existsSync(path.join(PACK, g.layer.base)) ? g.layer.base : null })),
+  grounds: F.grounds.map((g) => ({ id: g.id, metres: g.metres, mean: g.mean, tint: g.tint, colour: g.colour, weights: g.weights, ...Object.fromEntries(['base', 'normal', 'orm'].map((k) => [k, g.layer?.[k] && existsSync(path.join(PACK, g.layer[k])) ? g.layer[k] : null])) })),
   stones: F.stones ? { maps: F.stones.maps, classes: F.stones.classes.map((c) => ({ id: c.id, by: c.by, n: c.n, per_m2: c.per_m2, r: c.r, lift: c.lift, variants: c.sets.map((s) => stoneVariants.get(s.name)).filter((i) => i != null) })) } : null,
 };
-if (field) { files.push(field.height, field.colour, ...(field.grass ? [field.grass.cover] : []), ...field.grounds.flatMap((g) => [g.weights, g.base]), ...Object.values(field.stones?.maps || {})); }
+if (field) { files.push(field.height, field.colour, ...(field.grass ? [field.grass.cover] : []), ...field.grounds.flatMap((g) => [g.weights, g.base, g.normal, g.orm]), ...Object.values(field.stones?.maps || {})); }
 for (const f of files.filter(Boolean)) { mkdirSync(path.dirname(path.join(OUT, f)), { recursive: true }); copyFileSync(path.join(PACK, f), path.join(OUT, f)); }
 const out = {
   title: H.title, vertexBytes: V.length, indexBytes: I32.length, instanceBytes: INST.length, instances: rows.length,

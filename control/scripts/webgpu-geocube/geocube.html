@@ -67,11 +67,14 @@ if (NG > 8 || MAPS.length > 4) throw new Error('more grounds or stone maps than 
 const { nx, ny, dx, x0, y0, z0, z1 } = F || { nx: 2, ny: 2, dx: 1, x0: 0, y0: 0, z0: 0, z1: 1 };
 const height = new Float32Array(nx * ny), cover = new Uint8Array(nx * ny), colour = new Uint8Array(nx * ny * 4);
 const weightsA = new Uint8Array(nx * ny * 4), weightsB = new Uint8Array(nx * ny * 4), stoneMap = new Uint8Array(nx * ny * 4);
-let GT = [];
+// (?relief=0 draws the grounds as flat colour laid from above, as the page first did)
+const RELIEF = QS.get('relief') !== '0';
+let GT = [], GN = [], GO = [];
 if (F) {
   const [H16, COL, COVER] = await Promise.all([fpng(F.height), fpng(F.colour), F.grass ? fpng(F.grass.cover) : null]);
   const GW = await Promise.all(GR.map((g) => fpng(g.weights))), SM = await Promise.all(MAPS.map((k) => fpng(F.stones.maps[k])));
   GT = await Promise.all(GR.map((g) => (g.base ? fpng(g.base) : null)));
+  GN = await Promise.all(GR.map((g) => (g.normal && RELIEF ? fpng(g.normal) : null))); GO = await Promise.all(GR.map((g) => (g.orm && RELIEF ? fpng(g.orm) : null)));
   // (the images have north first: row j of the field is row ny-1-j of the image)
   for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
     const s = (ny - 1 - j) * nx + i, d = j * nx + i;
@@ -261,6 +264,8 @@ struct Mat { f: vec4f, t: vec4f };
 @group(0) @binding(10) var<storage, read> inst: array<Inst>;
 @group(0) @binding(11) var tileS: sampler;
 @group(0) @binding(12) var<uniform> lamps: array<Lamp, ${LAMPS}>;
+@group(0) @binding(13) var tilesN: texture_2d_array<f32>;
+@group(0) @binding(14) var tilesO: texture_2d_array<f32>;
 @group(1) @binding(0) var<uniform> mat: Mat;
 @group(1) @binding(1) var matT: texture_2d<f32>;
 @group(1) @binding(2) var matS: sampler;
@@ -276,6 +281,33 @@ fn lit(p: vec3f, n: vec3f) -> f32 {
     + textureSampleCompareLevel(shadowT, shadowS, uv + vec2f(-e, e), d) + textureSampleCompareLevel(shadowT, shadowS, uv + vec2f(e, e), d)) * 0.25;
   let inside = step(0.0, uv.x) * step(uv.x, 1.0) * step(0.0, uv.y) * step(uv.y, 1.0) * step(q.z, 1.0);
   return mix(1.0, s, inside);
+}
+// a ground's tile at a point, laid from above on flat ground and from the sides on a steep face (so it does not
+// streak down a cliff): its colour about its mean, the lean its normal map gives the face, its occlusion and roughness
+struct Tile { c: vec3f, n: vec3f, o: vec2f };
+fn tile(i: i32, p: vec3f, N: vec3f, gx: vec3f, gy: vec3f) -> Tile {
+  var b = pow(abs(N), vec3f(6.0)); b = b / (b.x + b.y + b.z);
+  ${RELIEF ? '' : 'b = vec3f(0.0, 0.0, 1.0);'}
+  let m = G_M[i]; var o: Tile; var c = vec3f(0.0); var r = vec2f(0.0); var n = vec3f(0.0);
+  if (b.z > 0.02) {
+    let uv = p.xy / m; let dx = gx.xy / m; let dy = gy.xy / m; let t = textureSampleGrad(tilesN, tileS, uv, i, dx, dy).xyz * 2.0 - 1.0;
+    c += b.z * textureSampleGrad(tilesT, tileS, uv, i, dx, dy).rgb; r += b.z * textureSampleGrad(tilesO, tileS, uv, i, dx, dy).rg; n += b.z * vec3f(t.x, -t.y, 0.0);
+  }
+  if (b.x > 0.02) {
+    let uv = vec2f(p.y, -p.z) / m; let dx = vec2f(gx.y, -gx.z) / m; let dy = vec2f(gy.y, -gy.z) / m; let t = textureSampleGrad(tilesN, tileS, uv, i, dx, dy).xyz * 2.0 - 1.0;
+    c += b.x * textureSampleGrad(tilesT, tileS, uv, i, dx, dy).rgb; r += b.x * textureSampleGrad(tilesO, tileS, uv, i, dx, dy).rg; n += b.x * vec3f(0.0, t.x, t.y);
+  }
+  if (b.y > 0.02) {
+    let uv = vec2f(p.x, -p.z) / m; let dx = vec2f(gx.x, -gx.z) / m; let dy = vec2f(gy.x, -gy.z) / m; let t = textureSampleGrad(tilesN, tileS, uv, i, dx, dy).xyz * 2.0 - 1.0;
+    c += b.y * textureSampleGrad(tilesT, tileS, uv, i, dx, dy).rgb; r += b.y * textureSampleGrad(tilesO, tileS, uv, i, dx, dy).rg; n += b.y * vec3f(t.x, 0.0, t.y);
+  }
+  let s = max(step(0.02, b.z) * b.z + step(0.02, b.x) * b.x + step(0.02, b.y) * b.y, 0.001);
+  o.c = pow(c / s, vec3f(2.2)) / G_MEAN[i].rgb; o.n = n / s; o.o = r / s; return o;
+}
+// the sun on a rough face: the little it glints, by its roughness
+fn glint(n: vec3f, p: vec3f, rough: f32) -> f32 {
+  let h = normalize(u.sun.xyz + normalize(u.eye.xyz - p)); let k = (1.0 - rough) * (1.0 - rough);
+  return pow(max(dot(n, h), 0.0), mix(6.0, 90.0, 1.0 - rough)) * k * 1.2;
 }
 // the lamps: each a point of light that ends at its range
 fn lamped(p: vec3f, n: vec3f) -> vec3f {
@@ -312,18 +344,23 @@ fn lamped(p: vec3f, n: vec3f) -> vec3f {
   let solved = pow(textureSample(colourT, smp, v.uv).rgb, vec3f(2.2));
   let wa = textureSample(weightsA, smp, v.uv); let wb = textureSample(weightsB, smp, v.uv);
   let w = array<f32, 8>(wa.r, wa.g, wa.b, wa.a, wb.r, wb.g, wb.b, wb.a);
-  var a = vec3f(0.0); var sum = 0.0;
+  let gx = dpdx(v.world); let gy = dpdy(v.world); let N = normalize(v.n);
+  var a = vec3f(0.0); var sum = 0.0; var lean = vec3f(0.0); var orm = vec2f(0.0);
   for (var i = 0; i < ${G8}; i++) {
-    let t = mix(vec3f(1.0), pow(textureSample(tilesT, tileS, v.world.xy / G_M[i], i).rgb, vec3f(2.2)) / G_MEAN[i].rgb, G_MEAN[i].a);
-    a += w[i] * t * mix(solved, G_OWN[i].rgb, G_OWN[i].a); sum += w[i];
+    if (w[i] < 0.004) { continue; }
+    var t: Tile; t.c = vec3f(1.0); t.n = vec3f(0.0); t.o = vec2f(1.0, 0.92);
+    if (G_MEAN[i].a > 0.5) { t = tile(i, v.world, N, gx, gy); }
+    a += w[i] * t.c * mix(solved, G_OWN[i].rgb, G_OWN[i].a); lean += w[i] * t.n; orm += w[i] * t.o; sum += w[i];
   }
-  a = mix(solved, a / max(sum, 0.001), step(0.01, sum));
-  let n = normalize(v.n);
+  let has = step(0.01, sum); let inv = 1.0 / max(sum, 0.001);
+  a = mix(solved, a * inv, has); orm = mix(vec2f(1.0, 0.92), orm * inv, has);
+  let n = normalize(N + lean * inv * has);
   // (under the water line the land takes the water's shade, deeper the darker)
   let wet = clamp((u.extra.z - v.world.z) * 0.45, 0.0, 0.85) * step(-9000.0, u.extra.z);
   a = mix(a, a * vec3f(0.25, 0.55, 0.6), wet);
-  let l = u.amb.rgb + u.sunCol.rgb * u.sun.w * max(dot(n, u.sun.xyz), 0.0) * lit(v.world, n);
-  return shown(hazed(u, a * l, v.world));
+  let sh = lit(v.world, N) * step(0.0, dot(N, u.sun.xyz));
+  let l = u.amb.rgb * orm.x + u.sunCol.rgb * u.sun.w * max(dot(n, u.sun.xyz), 0.0) * sh;
+  return shown(hazed(u, a * l + u.sunCol.rgb * u.sun.w * glint(n, v.world, orm.y) * sh * orm.x, v.world));
 }
 
 // the meshes: each drawn at its copies, with its own material
@@ -337,10 +374,17 @@ fn lamped(p: vec3f, n: vec3f) -> vec3f {
 }
 @fragment fn meshShadowF(v: SV) { if (textureSample(matT, matS, v.uv).a < mat.f.z) { discard; } }
 @fragment fn meshF(v: V, @builtin(front_facing) front: bool) -> @location(0) vec4f {
+  let gx = dpdx(v.world); let gy = dpdy(v.world);
   let tx = textureSample(matT, matS, v.uv);
   if (tx.a < mat.f.z) { discard; }
-  let a = v.c * tx.rgb;
+  var a = v.c * tx.rgb;
   var n = normalize(v.n); if (!front) { n = -n; }
+  if (mat.t.w > 0.5) {                               // a rock face: the land's rock on it, by its own colours
+    let t = tile(i32(mat.t.w) - 1, v.world, n, gx, gy); let N = n; n = normalize(N + t.n); a = v.c * t.c;
+    let sh = lit(v.world, N) * step(0.0, dot(N, u.sun.xyz));
+    let l = u.amb.rgb * t.o.x + u.sunCol.rgb * u.sun.w * max(dot(n, u.sun.xyz), 0.0) * sh + lamped(v.world, n);
+    return vec4f(shown(hazed(u, a * l + u.sunCol.rgb * u.sun.w * glint(n, v.world, t.o.y) * sh * t.o.x, v.world)).rgb, 1.0);
+  }
   if (mat.f.w > 0.5) {                               // water: the sky on it by the angle it is seen at, the sun's glint
     let e = normalize(u.eye.xyz - v.world); let t = u.extra.y;
     let r = vec2f(sin(v.world.x * 1.7 + t * 1.3) + sin(v.world.y * 2.3 - t * 1.1 + v.world.x * 0.6), sin(v.world.y * 1.9 + t * 1.2) + sin(v.world.x * 2.6 + t * 0.9 - v.world.y * 0.5));
@@ -402,19 +446,24 @@ const tex = (fmt, data, bytes) => { const t = device.createTexture({ size: [nx, 
 const heightT = tex('r32float', height, 4), coverT = tex('r8uint', cover, 1), colourT = tex('rgba8unorm', colour, 4);
 const weightsAT = tex('rgba8unorm', weightsA, 4), weightsBT = tex('rgba8unorm', weightsB, 4), stoneMapT = tex('rgba8uint', stoneMap, 4);
 // (the grounds' tiles: one array, each with its mips, halved here; a ground with no tile is white, and unread)
+const ROCK = GR.findIndex((g) => g.id === 'rock' && g.base);
 const TS = GT.find(Boolean)?.w || 1, mips = Math.log2(TS) + 1;
-const tilesT = device.createTexture({ size: [TS, TS, Math.max(2, G8)], format: 'rgba8unorm', mipLevelCount: mips, usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST });
-GT.forEach((t, li) => {
-  if (!t) return;
-  let w = TS, cur = new Uint8Array(TS * TS * 4);
-  for (let k = 0; k < TS * TS; k++) cur.set([t.data[k * t.ch], t.data[k * t.ch + 1], t.data[k * t.ch + 2], 255], k * 4);
-  for (let m = 0; m < mips; m++) {
-    device.queue.writeTexture({ texture: tilesT, mipLevel: m, origin: [0, 0, li] }, cur, { bytesPerRow: w * 4 }, [w, w]);
-    const h = w >> 1, nxt = new Uint8Array(Math.max(1, h * h) * 4);
-    for (let y = 0; y < h; y++) for (let x = 0; x < h; x++) for (let c = 0; c < 4; c++) nxt[(y * h + x) * 4 + c] = (cur[((2 * y) * w + 2 * x) * 4 + c] + cur[((2 * y) * w + 2 * x + 1) * 4 + c] + cur[((2 * y + 1) * w + 2 * x) * 4 + c] + cur[((2 * y + 1) * w + 2 * x + 1) * 4 + c]) >> 2;
-    cur = nxt; w = h;
+const tileArray = (list, blank) => {
+  const T = device.createTexture({ size: [TS, TS, Math.max(2, G8)], format: 'rgba8unorm', mipLevelCount: mips, usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST });
+  for (let li = 0; li < Math.max(2, G8); li++) {
+    const t = list[li]; let w = TS, cur = new Uint8Array(TS * TS * 4);
+    for (let k = 0; k < TS * TS; k++) cur.set(t ? [t.data[k * t.ch], t.data[k * t.ch + 1], t.data[k * t.ch + 2], 255] : blank, k * 4);
+    for (let m = 0; m < mips; m++) {
+      device.queue.writeTexture({ texture: T, mipLevel: m, origin: [0, 0, li] }, cur, { bytesPerRow: w * 4 }, [w, w]);
+      const h = w >> 1, nxt = new Uint8Array(Math.max(1, h * h) * 4);
+      for (let y = 0; y < h; y++) for (let x = 0; x < h; x++) for (let c = 0; c < 4; c++) nxt[(y * h + x) * 4 + c] = (cur[((2 * y) * w + 2 * x) * 4 + c] + cur[((2 * y) * w + 2 * x + 1) * 4 + c] + cur[((2 * y + 1) * w + 2 * x) * 4 + c] + cur[((2 * y + 1) * w + 2 * x + 1) * 4 + c]) >> 2;
+      cur = nxt; w = h;
+    }
   }
-});
+  return T;
+};
+// (each ground's three: its colour, its normal map (flat where it has none), its occlusion and roughness)
+const tilesT = tileArray(GT, [255, 255, 255, 255]), tilesNT = tileArray(GN, [128, 128, 255, 255]), tilesOT = tileArray(GO, [255, 235, 128, 255]);
 
 // --- the materials' own textures: the browser decodes them, the GPU halves them into mips
 const mipModule = device.createShaderModule({ code: /* wgsl */`
@@ -445,7 +494,7 @@ async function matTexture(file) {
 }
 const matLayout = device.createBindGroupLayout({ entries: [{ binding: 0, visibility: GPUShaderStage.FRAGMENT, buffer: {} }, { binding: 1, visibility: GPUShaderStage.FRAGMENT, texture: {} }, { binding: 2, visibility: GPUShaderStage.FRAGMENT, sampler: {} }] });
 const MATS = await Promise.all(SC.materials.map(async (m) => device.createBindGroup({ layout: matLayout, entries: [
-  { binding: 0, resource: { buffer: buffer(new Float32Array([m.leaf ? 1 : 0, m.unlit ? 1 : 0, m.cutoff, m.water ? 1 : 0, m.blend ? m.alpha : 1, m.tex ? 1 : 0, m.cloud ? 1 : 0, 0]), GPUBufferUsage.UNIFORM) } },
+  { binding: 0, resource: { buffer: buffer(new Float32Array([m.leaf ? 1 : 0, m.unlit ? 1 : 0, m.cutoff, m.water ? 1 : 0, m.blend ? m.alpha : 1, m.tex ? 1 : 0, m.cloud ? 1 : 0, m.rock && RELIEF && ROCK >= 0 ? ROCK + 1 : 0]), GPUBufferUsage.UNIFORM) } },
   { binding: 1, resource: (await matTexture(m.tex)).createView() }, { binding: 2, resource: matS }] })));
 
 const CAP = Math.ceil(cpuCount * 1.05) + 64;
@@ -509,7 +558,8 @@ const SAMPLES = 4;
 const MESH_BUF = [{ arrayStride: 28, attributes: [{ shaderLocation: 0, offset: 0, format: 'float32x3' }, { shaderLocation: 1, offset: 12, format: 'snorm8x4' }, { shaderLocation: 2, offset: 16, format: 'unorm8x4' }, { shaderLocation: 3, offset: 20, format: 'float32x2' }] }];
 const LAND_BUF = [{ arrayStride: 24, attributes: [{ shaderLocation: 0, offset: 0, format: 'float32x3' }, { shaderLocation: 1, offset: 12, format: 'float32x3' }] }];
 const VF = GPUShaderStage.VERTEX | GPUShaderStage.FRAGMENT;
-const meshL0 = device.createBindGroupLayout({ entries: [{ binding: 0, visibility: VF, buffer: {} }, { binding: 5, visibility: GPUShaderStage.FRAGMENT, texture: { sampleType: 'depth' } }, { binding: 6, visibility: GPUShaderStage.FRAGMENT, sampler: { type: 'comparison' } }, { binding: 10, visibility: GPUShaderStage.VERTEX, buffer: { type: 'read-only-storage' } }, { binding: 12, visibility: GPUShaderStage.FRAGMENT, buffer: {} }] });
+const meshL0 = device.createBindGroupLayout({ entries: [{ binding: 0, visibility: VF, buffer: {} }, { binding: 5, visibility: GPUShaderStage.FRAGMENT, texture: { sampleType: 'depth' } }, { binding: 6, visibility: GPUShaderStage.FRAGMENT, sampler: { type: 'comparison' } }, { binding: 10, visibility: GPUShaderStage.VERTEX, buffer: { type: 'read-only-storage' } }, { binding: 12, visibility: GPUShaderStage.FRAGMENT, buffer: {} },
+  ...[7, 13, 14].map((b) => ({ binding: b, visibility: GPUShaderStage.FRAGMENT, texture: { viewDimension: '2d-array' } })), { binding: 11, visibility: GPUShaderStage.FRAGMENT, sampler: {} }] });
 const castL0 = device.createBindGroupLayout({ entries: [{ binding: 0, visibility: VF, buffer: {} }, { binding: 10, visibility: GPUShaderStage.VERTEX, buffer: { type: 'read-only-storage' } }] });
 const DEPTH = (write) => ({ format: 'depth24plus', depthWriteEnabled: write, depthCompare: 'less-equal' });
 const pipe = (vs, fs, buffers = [], write = true) => device.createRenderPipeline({ layout: 'auto', vertex: { module: drawModule, entryPoint: vs, buffers }, fragment: { module: drawModule, entryPoint: fs, targets: [{ format }] }, primitive: { topology: 'triangle-list', cullMode: 'none' }, depthStencil: DEPTH(write), multisample: { count: SAMPLES } });
@@ -524,8 +574,8 @@ const tileS = device.createSampler({ magFilter: 'linear', minFilter: 'linear', m
 const cullP = ACCEPT && device.createComputePipeline({ layout: 'auto', compute: { module: cullModule, entryPoint: 'cull' } });
 const cullG = ACCEPT && bind(cullP, { 0: B(uniB), 1: B(tuftB), 2: B(visB), 3: B(drawB) });
 const skyG = bind(skyP, { 0: B(uniB) });
-const landG = F && bind(landP, { 0: B(uniB), 1: colourT.createView(), 2: linearS, 5: shadowV, 6: shadowS, 7: tilesT.createView(), 8: weightsAT.createView(), 9: weightsBT.createView(), 11: tileS });
-const meshG = device.createBindGroup({ layout: meshL0, entries: [{ binding: 0, resource: B(uniB) }, { binding: 5, resource: shadowV }, { binding: 6, resource: shadowS }, { binding: 10, resource: B(instB) }, { binding: 12, resource: B(lampB) }] });
+const landG = F && bind(landP, { 0: B(uniB), 1: colourT.createView(), 2: linearS, 5: shadowV, 6: shadowS, 7: tilesT.createView(), 8: weightsAT.createView(), 9: weightsBT.createView(), 11: tileS, 13: tilesNT.createView(), 14: tilesOT.createView() });
+const meshG = device.createBindGroup({ layout: meshL0, entries: [{ binding: 0, resource: B(uniB) }, { binding: 5, resource: shadowV }, { binding: 6, resource: shadowS }, { binding: 10, resource: B(instB) }, { binding: 12, resource: B(lampB) }, { binding: 7, resource: tilesT.createView() }, { binding: 13, resource: tilesNT.createView() }, { binding: 14, resource: tilesOT.createView() }, { binding: 11, resource: tileS }] });
 const castG = device.createBindGroup({ layout: castL0, entries: [{ binding: 0, resource: B(uniB) }, { binding: 10, resource: B(instB) }] });
 const grassG = ACCEPT && bind(grassP, { 0: B(uniB), 3: B(tuftB), 4: B(visB), 5: shadowV, 6: shadowS });
 const drawMeshes = (p, list) => { p.setVertexBuffer(0, meshVB); p.setIndexBuffer(meshIB, 'uint32'); let m = -1; for (const d of list) { if (d.material !== m) { m = d.material; p.setBindGroup(1, MATS[m]); } p.drawIndexed(d.indexCount, d.count, d.firstIndex, d.baseVertex, d.first); } };
