@@ -147,6 +147,8 @@ Enter the pumpkin patch from the fence or press **G** to start beside the loose 
 
 Press **4** for a portrait. **V** or the fur button cycles from Combed fur (default) through Original coat, Fine fur and Scratchy fur. The Annex viewer grows tapered strands once in the bind pose and animates them with Grande’s skeleton. The cheeks fan out, the body fur falls and the tail fur follows its curve. This adds one draw and about 52,000 triangles for Grande. Switch to Fine fur for lighter rendering with a mipmapped stroke texture. The exported GLB keeps its original paint, mesh and clips.
 
+In Combed mode the tips catch sunset and nearby lamps, trail behind movement and spring back on landing. Search a bin to rumple the coat for nine seconds, or press **Ruffle** in the portrait. Toggle **L** for a local shower. The coat darkens and clumps over two seconds and dries over six. The rain is a visual effect and ignores overhead cover.
+
 ### Ground walk
 
 Walk with **WASD** to see Grande pace. The front paw follows the hind paw on the same side, with a brief overlap across pairs. The stride follows distance travelled, so pushing into a closed fence stops the cycle. The shoulders and hips twist against one another as the nose looks around. The pad paths assume flat ground and straight travel. Turns use a body lean and the slope follows the root. **Shift** still selects the gallop. The narrow walk uses its own fence and branch targets.

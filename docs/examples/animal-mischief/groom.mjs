@@ -48,11 +48,12 @@ function faceDepth(position,index,coat){
 
 // One tapered triangle per strand. Share the skeleton, including the
 // animated end joint of the brush, and interpolate weights at the root.
-export function groom(T,skin,night){
+export function groom(T,skin,night,weather){
  const {position,color,skinIndex,skinWeight,coat}=skin.geometry.attributes;
  const index=skin.geometry.index;
  const surface=faceDepth(position,index,coat);
  const count=72000,roots=new Float32Array(count*3),tips=new Float32Array(count*4);
+ const normals=new Float32Array(count*3);
  const tint=new Float32Array(count*3),bones=new Uint16Array(count*4),weights=new Float32Array(count*4);
  let seed=563,i=0;
  const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
@@ -87,6 +88,7 @@ export function groom(T,skin,night){
    D.addScaledVector(N,.33+.46*rand()).normalize();
    const guard=rand()<.125,len=g[3]*(.52+.63*rand())*(guard?1.42:1);
    P.addScaledVector(N,-.001);
+   N.toArray(normals,3*i);
    P.toArray(roots,3*i);
    D.multiplyScalar(len).toArray(tips,4*i);
    tips[4*i+3]=(.00072+.00088*rand())*(guard?.63:1);
@@ -121,7 +123,7 @@ export function groom(T,skin,night){
  const vertices=new Float32Array(i*9);
  for(let j=0;j<i;j++)vertices.set(triangle,j*9);
  geo.setAttribute('position',new T.BufferAttribute(vertices,3));
- for(const [name,data,width] of [['rootPoint',roots,3],['strand',tips,4],['hairTint',tint,3],['skinIndex',bones,4],['skinWeight',weights,4]]){
+ for(const [name,data,width] of [['coatNormal',normals,3],['rootPoint',roots,3],['strand',tips,4],['hairTint',tint,3],['skinIndex',bones,4],['skinWeight',weights,4]]){
   const values=new data.constructor(i*3*width);
   for(let j=0;j<i;j++){
    const sample=data.subarray(j*width,(j+1)*width);
@@ -133,18 +135,52 @@ export function groom(T,skin,night){
  mat.forceSinglePass=true;
  mat.onBeforeCompile=s=>{
   s.uniforms.late=night;
-  s.vertexShader='attribute vec3 rootPoint, hairTint; attribute vec4 strand; varying vec3 fibre;\n'+s.vertexShader
-   .replace('#include <begin_vertex>','vec3 transformed=rootPoint+position.y*strand.xyz;')
+  Object.assign(s.uniforms,weather);
+  s.vertexShader=`attribute vec3 rootPoint, hairTint, coatNormal;
+   attribute vec4 strand;
+   varying vec3 fibre;
+   uniform vec4 motion, lamp;
+   uniform float damp, late;
+   uniform vec3 sunlight;
+  `+s.vertexShader
+   .replace('#include <begin_vertex>',`
+    vec3 n=coatNormal;
+    float len=length(strand.xyz);
+    float phase=dot(rootPoint,vec3(21.,9.,17.));
+    float ripple=sin(phase+sin(rootPoint.z*32.));
+    float bounce=motion.z*sin(motion.z*10.);
+    float wind=motion.y*(.32+.18*sin(motion.x*19.+phase));
+    vec3 bend=vec3(.08*wind*ripple,-wind,.32*bounce);
+    float rumple=.68*motion.w*(.5+.5*ripple);
+    bend+=rumple*(1.1*n+vec3(.57*sin(phase*2.),.23,.68));
+    vec3 tip=strand.xyz+len*bend;
+    // Pull neighbouring tips towards a shared lock on the tangent plane.
+    vec3 lock=(floor(rootPoint*36.)+.5)/36.-rootPoint;
+    lock-=n*dot(lock,n);
+    vec3 slick=strand.xyz-n*dot(n,strand.xyz)*.76+lock*min(.85,len*33.);
+    tip=mix(tip,slick+len*bend*.24,damp);
+    vec3 transformed=rootPoint+position.y*tip;
+   `)
    .replace('#include <project_vertex>',`
     #include <project_vertex>
     mat4 joints=skinWeight.x*boneMatX+skinWeight.y*boneMatY+skinWeight.z*boneMatZ+skinWeight.w*boneMatW;
-    vec3 tangent=mat3(modelViewMatrix)*mat3(bindMatrixInverse*joints*bindMatrix)*strand.xyz;
+    mat3 deform=mat3(modelMatrix)*mat3(bindMatrixInverse*joints*bindMatrix);
+    vec3 tangent=mat3(viewMatrix)*deform*tip;
+    vec3 normalW=normalize(deform*n);
+    vec3 eye=normalize(cameraPosition-(modelMatrix*vec4(transformed,1.)).xyz);
+    float edge=pow(1.-abs(clamp(dot(normalW,eye),-1.,1.)),2.);
+    float gold=max(0.,dot(normalW,sunlight))*(1.-late);
+    float pool=lamp.w*max(0.,dot(normalW,lamp.xyz));
     vec2 across=normalize(vec2(-tangent.y,tangent.x)+vec2(.000001));
     gl_Position.xy+=across*position.x*strand.w*vec2(projectionMatrix[0][0],projectionMatrix[1][1]);
     fibre=hairTint*mix(.90,1.22,position.y)+vec3(.016,.012,.01)*position.y;
+    fibre*=mix(vec3(1.),mix(vec3(.35,.47,.89),vec3(1.24,.89,.68),lamp.w),late);
+    fibre*=1.-.47*damp;
+    vec3 glint=vec3(1.,.51,.16)*(.66*gold+pool)+vec3(.21,.36,.72)*late*max(0.,normalW.z);
+    fibre+=glint*(edge+.075*damp)*(.15+.85*position.y);
    `);
   s.fragmentShader='varying vec3 fibre;uniform float late;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
-   outgoingLight=fibre*mix(vec3(1.),vec3(.35,.47,.89),late);
+   outgoingLight=fibre;
    #include <opaque_fragment>`);
  };
  const hair=new T.SkinnedMesh(geo,mat);
@@ -152,4 +188,42 @@ export function groom(T,skin,night){
  hair.bind(skin.skeleton,skin.bindMatrix);
  skin.add(hair);
  return hair;
+}
+
+// Envelopes are in seconds. Only bends at the tips change, never the rig.
+export function coatResponse(){
+ return {
+  wet:0, speed:0, impact:0, mess:0, raining:false,
+  update(dt,drive){
+   this.speed+=(drive-this.speed)*(1-Math.exp(-dt*10));
+   this.wet=Math.min(1,Math.max(0,this.wet+dt*(this.raining?.52:-.18)));
+   this.impact=Math.max(0,this.impact-dt*2);
+   this.mess=Math.max(0,this.mess-dt/9);
+  }
+ };
+}
+
+export function shower(T){
+ const points=[];
+ for(let i=0;i<1700;i++){
+  const a=(i*.754877666%1-.5)*16,b=(i*.56984029%1-.5)*16,c=(i*.41421356%1)*10;
+  points.push(a,b,c,a,b,c);
+ }
+ const geo=new T.BufferGeometry();
+ geo.setAttribute('position',new T.Float32BufferAttribute(points,3));
+ const material=new T.ShaderMaterial({
+  uniforms:{clock:{value:0}},transparent:true,depthWrite:false,
+  vertexShader:`uniform float clock;
+  void main(){
+   vec3 p=position;
+   p.z=mod(p.z-clock*8.,10.)-2.;
+   p.z+=float(gl_VertexID%2)*.128;
+   p.x+=p.z*.14;
+   gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
+  }`,
+  fragmentShader:'void main(){gl_FragColor=vec4(.74,.84,1.,.31);}'
+ });
+ const rain=new T.LineSegments(geo,material);
+ rain.visible=false;rain.frustumCulled=false;
+ return rain;
 }
