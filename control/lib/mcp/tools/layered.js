@@ -316,7 +316,10 @@ function expandHeroAwarePlan(plan, hero, geocube = null) {
   // (an undead's heavy arm, its bared flesh and its loss on their sides, undead/tiered-layers.js; absent, the recipe as it was)
   const expanded = hero?.undead ? undeadRecipe(expandAware(plan, hero), hero) : expandAware(plan, hero);
   const dressed = withDressMaterials(expanded, hero, plan, geocube);
-  return withLoftedHead(withMuscleShirt(withBodySmooth(withLegGirths(withAnimeNeck(dressed, hero)), hero), hero), hero);
+  const fitted = withLoftedHead(withMuscleShirt(withBodySmooth(withLegGirths(withAnimeNeck(dressed, hero)), hero), hero), hero);
+  // Segment after tailoring so the garments see the same neck landmarks.
+  return hero?.animeNeck === 'segmented' && hero.head === 'anime' && hero.form !== 'realistic'
+    ? { ...fitted, rig: cervicalRig(fitted.rig) } : fitted;
 }
 /** THE REALISTIC HEAD ON THE LOFTED BODY (fighter wiring): a lofted hero (the tiered body, a codename's, under its muscle
  * shirt) wearing `head: 'relational'` has it swapped in on the body as it stands, after the shirt has carried the neck
@@ -1368,9 +1371,9 @@ export function validateHeroSpec(spec, { staleScale = false } = {}) {
   }
   errs.push(...validateTune(spec.tune));
   errs.push(...validateGenki(spec));
-  if (spec.animeNeck !== undefined && (typeof spec.animeNeck !== 'boolean' || (spec.animeNeck &&
+  if (spec.animeNeck !== undefined && (![true, false, 'segmented'].includes(spec.animeNeck) || (spec.animeNeck &&
       (spec.head !== 'anime' || spec.form === 'realistic' || childCoding(spec) || !animeFrameOf({ ...spec, laws:spec.laws ?? HERO_LAWS_VERSION }) || spec.statue))))
-    errs.push('animeNeck: a boolean for an adult structured anime figure with anime proportions and hero laws 22 or later');
+    errs.push('animeNeck: true, false or segmented for an adult structured anime figure with anime proportions and hero laws 22 or later');
   if (spec.animeFlow !== undefined && (typeof spec.animeFlow !== 'boolean' || (spec.animeFlow && (spec.head !== 'anime' || spec.form === 'realistic' || (spec.laws ?? HERO_LAWS_VERSION) < 23))))
     errs.push('animeFlow: a boolean for an anime hero with cloth laws 23 or later');
   errs.push(...validateHeroMotion(spec.motion));
@@ -1743,7 +1746,7 @@ export function heroRecord(spec, { staleScale = false } = {}) {
     const marks = resolveFaceMarks(spec.faceMarks);
     if (marks.length) { hero.faceMarks = marks; hero.painterly = true; }
     // the painterly look (face-paint.js, the soft ramp): stored only when on
-    if (spec.animeNeck) hero.animeNeck = true;
+    if (spec.animeNeck) hero.animeNeck = spec.animeNeck;
     if (spec.animeFlow) hero.animeFlow = true;
     if (spec.painterly === true) hero.painterly = true;
     else if (spec.painterly && typeof spec.painterly === 'object') hero.painterly = { ...(spec.painterly.nose ? { nose: { ...spec.painterly.nose } } : {}) };

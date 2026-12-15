@@ -34,3 +34,19 @@ Run both commands from the repository root with the same Node version. The first
 Open Cervical-Arc.html and scrub the lift, nod and opposing shoulder turns. Both panels share the same head orientation, hair, clothing, and torso reference. The study pairs each head pose with a neutral head at the same shoulder angle. It uses that second pose for the neck root and tee, and carries the hair and eye parts with the skull translation. The right panel rounds the underside of the skull, adjusts the throat under the jaw and reduces nape fullness as the head tips back. The rear taper borrows the principle of the realistic law 90 study without changing the anime skeleton.
 
 The viewer interpolates 24 rig samples per figure. It recomputes smooth normals and uses simplified lighting. It shows short hair and one crew neckline. This only tests a stationary trunk with shoulder rotation. The sample builder checks the lower join and verifies that the new contour leaves the root, tee and hair unchanged from the left panel. It does not detect all intersections or test independent jaw animation. The second pose and packed vertex playback are for inspection only.
+
+## Shared spine comparison
+
+From the repository root, run each build in a fresh process to release its mesh before starting the next one.
+
+```sh
+for build in Anime Saikyo Realistic viewer; do
+  node --import ./docs/studies/anime-neck/setup.mjs docs/studies/anime-neck/spine.mjs /tmp/shared-spine "$build" || exit 1
+done
+```
+
+Open Shared-Spine.html. Switch spans, pose and crop, then drag any panel to orbit. Each pair keeps the same mesh, removing the two additional joints and their helper axes for the single-span reference. In particular, the realistic reference keeps the law 90 surface. It is not a comparison to law 77. The clay viewer leaves out hair and eye details to show the silhouette. It uses male figures and samples two sprint phases.
+
+The builder checks mesh audits, cervical bone length, head orientation, and the positions of the pelvis, navel, neck root, shoulders, hips and ankles between rigs. Displacement is the distance between the two skull base positions at the same pose. The viewer is an inspection tool. It does not measure collisions or certify clothing clearance.
+
+Use `animeNeck: 'segmented'` to select this chain on structured adult anime figures. The same fields for pitch, lateral bend and axial turn apply. Explicit angles still address the named joint, so a raw head-only nod is independent. The study calls cervicalSplit for the combined aim. The exported skeleton adds neckMiddle and neckUpper after the existing bones and shortens neck to the first span. Consumers using fixed bone counts or the old neck endpoint should retain `animeNeck: true` until they support the extended rig.
