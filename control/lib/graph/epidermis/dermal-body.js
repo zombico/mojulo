@@ -135,6 +135,7 @@ export function bodyChart(mesh, recipe, { partMap = null, shown = null } = {}) {
     parts[name] = { part, side, length: L, girth: Math.max(...G), girths: G, axis: C };
   }
   const chart = { vertices, faces, normals, samples, parts, islands, where, frame: { up: [0, 0, 1], forward: [0, 1, 0] } };
+  if (recipe.parts.foreArmR?.sharedWrist || recipe.parts.foreArmL?.sharedWrist) chart.joinedSkin = true;
   // the occlusion each part's own folds cast (the neighbours on the same part: a limb at the body's side in the bind
   // would print its shadow on the flank, which a pose takes away), broad and gentle, then eased over each point's
   // neighbours: the cage is coarse, and a fold read face by face prints a saw's edge under a breast or a buttock
@@ -178,7 +179,14 @@ export function bodyFaceUVs(chart, layout) {
   const N = layout.page, NH = layout.pageH ?? N, byKey = new Map(layout.rects.map((r) => [r.key, r])), white = [(WHITE / 2) / N, 1 - (WHITE / 2) / NH];
   const out = chart.faces.map((tri) => {
     const w = tri.map((v) => chart.where[v]);
-    if (w.some((x) => !x) || w.some((x) => x.key !== w[0].key)) return null;
+    if (w.some((x) => !x)) return null;
+    if (w.some(x => x.key !== w[0].key)) {
+      if (!chart.joinedSkin) return null;
+      // A bridge spans two atlas islands. Extend its paired rim edge
+      // across the third corner instead of sampling the white tile.
+      const rim = w.find((x,i) => w.some((y,j) => i !== j && x.key === y.key)) ?? w[0];
+      for (let i=0; i<w.length; i++) if (w[i].key !== rim.key) w[i] = rim;
+    }
     const I = chart.islands[w[0].key], r = byKey.get(I.id); if (!r) return null;
     const ks = w.map((x) => (x.pole === undefined ? (x.j - I.s + I.N) % I.N : null)), grid = ks.filter((k) => k !== null);
     const across = grid.includes(0) && grid.some((k) => k > I.N / 2);

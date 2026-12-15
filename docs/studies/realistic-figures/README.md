@@ -1,5 +1,7 @@
 # Realistic figure checkpoint
 
+See the [production geometry audit](Figure-Audit.md) for the current port status.
+
 These are the pre-merge visual references for [the body integration map](Realistic-Body-Integration.md). The studies use fixed sample meshes and browser-side geometry experiments. They are outside the shipped package and do not change the production character generator.
 
 From the repository root, run `node docs/studies/realistic-figures/build.mjs /tmp/figure-review` and open the generated HTML files locally in a WebGL-capable browser. Omit the destination to verify the archive without writing files.

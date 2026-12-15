@@ -113,6 +113,7 @@ import { tuckCollar } from '@/lib/graph/polygonizer/body-relational-field';
 import { fitNeckBase, anchorCrew } from '@/lib/graph/polygonizer/neck-stitch.js';
 import { shapeChest, shapeUpperBack, shapeShoulders, carryWeight } from '@/lib/graph/polygonizer/upper-body.js';
 import { fitWaist } from '@/lib/graph/polygonizer/waist-stitch.js';
+import { fitFigureContinuity } from '@/lib/graph/polygonizer/figure-continuity.js';
 import { fieldGarment, FIELD_GARMENTS } from '@/lib/graph/polygonizer/body-relational-garment';
 import { fitPlates, fieldPlates, wornPieces } from '@/lib/graph/polygonizer/body-relational-armour';
 import { FOOTWEAR, FOOTWEAR_TONES, readTones } from '@/lib/graph/footwear';
@@ -425,7 +426,8 @@ function realisticRecipe(recipe, hero) {
   const K = structuredClone(kept), parts = Object.fromEntries(Object.entries(recipe.parts).filter(([k]) => !K.removed.includes(k)));
   const S = { ...recipe, parts: { ...parts, ...K.parts }, rig: K.rig, dials: K.dials, ...(K.correctives ? { correctives: K.correctives } : {}) };
   // (the relational head, `head: 'relational'`, swapped in on the sliced body: hero-relational-head.js)
-  const body = realisticLawsOf(hero) >= 89 ? fitWaist(S, B.physique?.weight) : S;
+  const waist = realisticLawsOf(hero) >= 89 ? fitWaist(S, B.physique?.weight) : S;
+  const body = realisticLawsOf(hero) >= 90 ? fitFigureContinuity(waist) : waist;
   return hero.head === 'relational' ? relationalHeadWorn(body, hero, B.physique) : body;
 }
 /** the realistic laws a hero reads: the realistic body's stamped on its physique, a lofted body wearing the realistic

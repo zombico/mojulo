@@ -1,0 +1,42 @@
+# Realistic figure geometry audit
+
+15 December 2026 · Law 90 · figures branch, baseline 233ac60c plus the hip and wrist port
+
+The hip dip predates the latest anime merge. Matched pelvis and thigh meshes had the same positions and connectivity across that merge. The archived viewer applied a second contour pass after loading its sample geometry. The generator already shared the hip boundary but had skipped that contour pass.
+
+## What reaches a generated figure
+
+The entry point is realisticRecipe in control/lib/mcp/tools/layered.js. Follow the selected physique version through compileLayered and bindLayered, then check the actual posing or export path. A passing test of a standalone deformation only verifies that function. The archive at 264f912f preserves examples. Its viewer scripts run outside the character generator.
+
+| Study or feature | Status on the realistic path | Evidence and remaining difference |
+|---|---|---|
+| Pelvis, seat and upper thigh | Shared surface active since 79, side contour added in this pass | hip-stitch.js and figure-continuity.js. The fit follows hip and knee height and the local outer widths. It preserves seat depth and the medial leg. The viewer's full posterior sculpt remains a comparison target. |
+| Deep hip flexion and pelvis rotation | Partial | The rig has hip folding and weighted skinning. hip-rotor.js, hip-contact.js and rib-flex.js have standalone tests. The normal pose path does not call their squat, compression or rib corrections. |
+| Lumbar bend and lower abdomen | Optional | body-lumbar.js runs with poseLayered and lumbar enabled. Check tucked layers separately. Packed clips still use skeletal skinning. |
+| Knee, calf and shin | Active from 80 | Lower-leg contour and knee motion are available. Compare kneecap volume and the back of the knee at deep flexion before declaring visual parity. |
+| Heel, sole, arch, toes and ankle | Active in 81–84 | Foot contour, overlap correction and ankle stitching are integrated. Use foot-contact.mjs for ground contact. Inspect the lifted heel and toe pivot under motion. |
+| Neck, head and nape | Active in 85–86 and 90 | neck-stitch.js and the segmented neck rig provide lower and upper joins, head lift and independent jaw movement. Check collars under extension. |
+| Girdle, scapula, traps and arm socket | Partial | upper-body.js and the blade rig carry contour and movement. The deltoid and torso still use separate surfaces with blended shading. Check extreme reach. |
+| Chest, breast shape, waist and weight | Active in 87–89 | shapeChest, carryWeight and fitWaist cover the chest, mass distribution and shared torso boundary. Compare fullness, spacing and descent on multiple physiques. |
+| Elbow and forearm contact | Partial | Existing joint weights and folds move the limb. Forearm-Contact.html has additional flexion and biceps shaping. Compare 90° and 120° before porting. |
+| Wrist | Added in this pass | The distal forearm tapers to the hand root. A strip replaces the two facing caps. Finger anchors and rig addresses stay fixed. |
+| Hand, thumb base and grips | Partial | hero-digits.js, hero-grip.js and station-loft-rig.js provide digits and grip controls. Hand-Grips.html and Thumb-Base.html include palm, knuckle, thumb-pad and contact refinements that still need comparison in pinch, fist and cylinder poses. |
+| Skin across joins | Added in this pass | dermal-body.js extends a matching texture edge across mixed skin triangles. This avoids the white fallback on mapped joins. Check stretched detail under close lighting. |
+| Relaxed review stance and training kit | Viewer only | Keep the neutral bind pose. The comparison uses a review palette on generated surfaces. It does not test garment fit. |
+
+## Verification and next decisions
+
+All four archived HTML studies passed the archive checksum check. The new front and oblique comparisons use fresh Law 90 meshes for Mei and Jonah. The earlier review used a viewer UV workaround. Compare silhouettes and joins here, not pixel differences in skin lighting.
+
+For each horizontal slice at 1 mm intervals, take the outermost positive X intersection with pelvis and thigh triangles. Measure the largest dip below the smaller of the two surrounding maximum widths. The windows are specific to these two standing examples.
+
+| Figure | Height window | Previous dip | Revised dip |
+|---|---|---:|---:|
+| Mei | 650–910 mm | 11.6 mm | 4.9 mm |
+| Jonah | 730–980 mm | 19.0 mm | 3.0 mm |
+
+Two fresh recipes and three rebuilt body fixtures passed checks for opposite edge directions on the wrist strips, normalized four-slot weights and nonzero triangle area at the hips and wrists in eight poses per build. The poses included rest, three wrist bends, twist with deviation, and bilateral leg bends at 45°, 90° and 110°. These checks cannot detect every self-intersection or prove volume preservation.
+
+1. Compare the existing weighted bend against the hip rotor and contact pass on the same pelvis at 45°, 90° and 110°. Track seat volume, inner-thigh penetration, pelvic tilt and waistband clearance. Check both packed playback and the optional lumbar preview.
+2. Check the elbow and biceps against Forearm-Contact. Keep the hand target fixed.
+3. Reconcile the thumb pad and palm silhouette with the three grip references. Retest prop contact and sleeves.
