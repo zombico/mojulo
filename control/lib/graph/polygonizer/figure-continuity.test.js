@@ -62,7 +62,7 @@ it('extends a skin rim across the bridge only on opted-in charts', () => {
 it('retains a full forearm triangle at a shared elbow', () => {
   const rim = {key:'arm',i:0,j:0};
   const chart = {faces:[[0,1,2]],where:[{key:'upper'},{key:'arm',i:1,j:0},{key:'arm',i:1,j:1}],
-    elbowUV:new Map([[0,rim]]),islands:{arm:{id:'arm',s:0,N:4,arc:[[0,.01],[0,.01]],
+    hingeUV:new Map([[0,rim]]),islands:{arm:{id:'arm',s:0,N:4,arc:[[0,.01],[0,.01]],
       G:[.04,.04],y:[0,.01],y0:0,capB:0}}};
   const layout = {page:128,mmPerTexel:1,rects:[{key:'arm',density:1,x:32,y:32,w:64}]};
   const uv = bodyFaceUVs(chart,layout)(0);

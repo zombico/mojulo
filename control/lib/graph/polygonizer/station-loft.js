@@ -36,7 +36,7 @@ import * as dmath from '../../util/dmath.js';
 import { stitchHips } from './hip-stitch.js';
 import { stitchWrists } from './figure-continuity.js';
 import { stitchShoulders } from './shoulder-stitch.js';
-import { stitchElbows } from './elbow-support.js';
+import { stitchHinges } from './hinge-support.js';
 import { stitchAnkles } from './ankle-stitch.js';
 import { stitchNeck } from './neck-stitch.js';
 import { stitchWaist } from './waist-stitch.js';
@@ -278,7 +278,7 @@ export function compileLayered(recipe, dials = {}, { details = true, creases = t
   if (recipe.parts.neck?.sharedBase && recipe.parts.torso) mesh = stitchNeck(mesh, recipe.parts);
   if (recipe.parts.footR?.sharedAnkle || recipe.parts.footL?.sharedAnkle) mesh = stitchAnkles(mesh, recipe.parts);
   if (recipe.parts.torso?.sockets) mesh = stitchShoulders(mesh,recipe.parts);
-  if (recipe.parts.upperArmR?.sharedElbow || recipe.parts.upperArmL?.sharedElbow) mesh = stitchElbows(mesh,recipe.parts);
+  mesh = stitchHinges(mesh,recipe.parts);
   if (recipe.parts.foreArmR?.sharedWrist || recipe.parts.foreArmL?.sharedWrist) mesh = stitchWrists(mesh, recipe.parts);
   if (recipe.parts.pelvis?.sharedHip) {
     mesh = stitchHips(mesh, recipe.parts);

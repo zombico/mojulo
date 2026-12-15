@@ -81,3 +81,11 @@ The forward reach, crossed arms, hands behind the head and two-handed wall push 
 For a flat wall, call `palmBraceFrame(mesh,skin,R,side,{at,approach,face})` from `palm-brace.js` once per hand and wall orientation. The approach points into the wall and face points along the fingers. Supply that frame as the `lock` option to `reachTarget`, reusing the previous solution's x as the seed through the push. The default palmHeel feature remains available for unconstrained reaches. This helper requires the complete rigged hand and its visible digits.
 
 In five two-handed samples from 0° through 12° of trunk hinge, the nearest vertex of each digit and palm was within 0.5 mm of the wall on Mei and Jonah. The 17-sample right-hand profile showed peak penetration below 0.3 mm on both figures. The reference open hand reached 24.6 mm and 35.8 mm through the plane respectively. These are sampled mesh measurements before clip interpolation.
+
+## Knee flexion and squat
+
+The knee and elbow use the same ring weld and skin projection. Each knee adds a row above and below its shared rim and removes both internal caps. Bone-only playback gets the revised fold and continuous surface. Corrective playback adds three sparse shapes per knee, driven by the measured hip–knee–ankle angle. The final shape handles the last few degrees of a fully folded leg.
+
+The free-leg sweep used 31 dial samples from 0° to 150°. Mei measured 12° to 160° and Jonah measured 11° to 161°. At roughly 121° the front rim marker was 69 mm from Mei's knee pivot and 77 mm from Jonah's, down from 81 and 94 mm. The clearance test covers posterior samples between 7% and 70% of thigh length from the knee. It checks the sides of the bend bisector and cannot exclude every surface intersection.
+
+The separate planted test used a full crouch with a 45° hinge and 65 mm sink. Mei reached 125° and Jonah 124° with stationary toe targets. The heels lifted at depth. Check ankle range and heel contact before tuning the squat further.
