@@ -97,3 +97,17 @@ skin replaces their hidden caps with a strip between unequal rings.
 Rebuild mesh and skin together. A pin on either span that would be
 split keeps the previous geometry on that side. Omit the flag to
 compare the same outfit and motion with the previous fit.
+
+### Pelvis study
+
+From `control`, build both views and select the `squat` clip.
+
+```sh
+node ../docs/examples/iris-vesper/dress.mjs /tmp/iris PelvisBase
+node ../docs/examples/iris-vesper/dress.mjs /tmp/iris Pelvis
+```
+
+Both use the knee study's shorts and fitted top, identical foot targets and
+a 45° hinge. Only Pelvis enables `animePelvis`. Compare the belt line and
+the lower back at half depth and full depth. This isolates pelvic rotation.
+The upper thigh and shorts still use separate overlapping surfaces.

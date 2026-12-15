@@ -124,7 +124,7 @@ const studies = { Vesper: vesper, Breeze: breeze, Flow: flow, Dusk: dusk, Waves:
 // Append Breeze-silk, Breeze-cotton, Breeze-canvas or Breeze-wool to
 // compare the same dress and clips with only language.outer.cloth changed.
 const study = process.argv[3];
-if (study === 'Knee') {
+if (['Knee','Pelvis','PelvisBase'].includes(study)) {
   const variant = structuredClone(vesper);
   variant.outfit = { type: 'outfit', style: 'bikeShorts', laws: 20, language: {
     top: { sleeve: 'none', fit: 'fitted' }, construction: 'tailored' } };
@@ -135,8 +135,19 @@ if (study === 'Knee') {
     support: 'L', hipR: { pitch: .48*kneeR, yaw: -4 }, kneeR,
     shR: { yaw: -12, pitch: -12 }, shL: { yaw: 12, pitch: 18 }, elbowR: 32, elbowL: 45,
   })) };
-  studies.Knee = variant;
-  writeFileSync(join(out, 'Iris-Knee.json'), JSON.stringify(variant, null, 2) + '\n');
+  if (study !== 'Knee') {
+    if (study === 'Pelvis') variant.animePelvis = true;
+    // Same authored hinge, foot placement and timing in both studies.
+    const squat = [[0,0],[.12,5],[.32,14],[.53,23],[.72,32],[.9,40],[1,45],[1,45],[.85,38],[.6,26],[.32,14],[.09,4]];
+    variant.clips.squat = { seconds: 4, keys: squat.map(([crouch,hinge]) => ({
+      crouch, hinge,
+      support: 'both', head: { pitch: -hinge*.55 },
+      shR: { yaw: -13, pitch: 12+crouch*42 }, shL: { yaw: 13, pitch: 12+crouch*42 },
+      elbowR: 18, elbowL: 18,
+    })) };
+  }
+  studies[study] = variant;
+  writeFileSync(join(out, 'Iris-'+study+'.json'), JSON.stringify(variant, null, 2) + '\n');
 }
 for (const cloth of ['silk', 'cotton', 'canvas', 'wool']) {
   if (study !== 'Breeze-' + cloth) continue;
@@ -214,7 +225,7 @@ for (const [name, input] of Object.hasOwn(studies, study) ? [[study, studies[stu
     }
   }
   const { payload } = await resolveWorldScene({ manifest, ref: 'sk_iris', title: name, kind: 'layered' });
-  const view = emitThreeWorld({ ...payload, inline: true, spin: false, reviewFrame: name === 'Vesper' || name === 'Knee' ? 'full' : 'portrait', walk: false, hud: false, bg: '#eae5df' });
+  const view = emitThreeWorld({ ...payload, inline: true, spin: false, reviewFrame: name === 'Vesper' || name === 'Knee' || name.startsWith('Pelvis') ? 'full' : 'portrait', walk: false, hud: false, bg: '#eae5df' });
   writeFileSync(join(out, name + '.html'), view);
   console.log(name, mesh.faces.length, 'triangles');
 }
