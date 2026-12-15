@@ -111,7 +111,7 @@ const enc = (x) => Math.max(0, Math.min(255, Math.round((x * 0.5 + 0.5) * 255)))
 const dec = (b) => (b / 255) * 2 - 1;
 
 /** The field's relief on the light mesh's UVs (see the head of the file). */
-export function bakeFieldNormals({ V, F, uv, N, T = null, field = null, fieldOf = null, width, height = width, space = 'tangent', project = NORMAL_BAKE.project, tol = NORMAL_BAKE.tol, eps = NORMAL_BAKE.eps, step = NORMAL_BAKE.step, dilate = NORMAL_BAKE.dilate, trust = null, aa = NORMAL_BAKE.aa, trace = false } = {}) {
+export function bakeFieldNormals({ V, F, uv, N, T = null, field = null, fieldOf = null, width, height = width, space = 'tangent', project = NORMAL_BAKE.project, tol = NORMAL_BAKE.tol, eps = NORMAL_BAKE.eps, step = NORMAL_BAKE.step, dilate = NORMAL_BAKE.dilate, trust = null, aa = NORMAL_BAKE.aa, adjustNormal = null, trace = false } = {}) {
   if (!(Number.isInteger(width) && width > 0 && Number.isInteger(height) && height > 0)) throw new Error('normal-bake: width and height are whole texels');
   if (space !== 'tangent' && space !== 'object') throw new Error(`normal-bake: space '${space}' is tangent or object`);
   const W = width, H = height, tangents = space === 'tangent' ? T ?? meshTangents(V, F, uv, N) : null;
@@ -169,6 +169,7 @@ export function bakeFieldNormals({ V, F, uv, N, T = null, field = null, fieldOf 
           n = unit(sum); stats.supersampled++;
         }
       }
+      if (adjustNormal && nf) n = adjustNormal(at(b0, b1), n, fi);
       if (!nf) stats.flat++;
       if (!tangents) { put(i, n); continue; }
       // IN THE TEXEL'S BASIS as an engine rebuilds it: n = normalize(x·T + y·B + z·N), T and N interpolated, B per pixel

@@ -61,6 +61,30 @@ export function reliefRung(recipe) {
 const f32 = Math.fround;
 const unit = (a) => { const l = Math.sqrt(a[0] * a[0] + a[1] * a[1] + a[2] * a[2]); return l > 0 ? [a[0] / l, a[1] / l, a[2] / l] : [0, 0, 1]; };
 
+// Ease the medial fold in object space before packing the tangent map.
+// Anchor to the inside edge of the eyeball and leave the eyeball itself alone.
+export function foldNormalFit(recipe) {
+  const fit = recipe?.headFit, globe = recipe?.parts?.globeL?.mesh?.points;
+  if (!fit?.relations?.eyeContact || !fit.k || !globe) return null;
+  let inner = Infinity, front = -Infinity, low = Infinity, high = -Infinity;
+  for (const [x, y, z] of Object.values(globe)) {
+    inner = Math.min(inner, Math.abs(x));
+    front = Math.max(front, y);
+    low = Math.min(low, z);
+    high = Math.max(high, z);
+  }
+  if (!(high > low)) return null;
+  const mm = fit.k / 1700, centre = (low + high) / 2;
+  const smooth = t => t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t);
+  return ([x, y, z], n) => {
+    const dx = Math.abs((Math.abs(x) - inner) / mm + 5), dz = Math.abs((z - centre) / mm + 2);
+    if (dx >= 8 || dz >= 8 || y < front - 14 * mm) return n;
+    const w = 0.74 * smooth((8 - dx) / 6) * smooth((8 - dz) / 6) * smooth(((y - front) / mm + 14) / 9);
+    const soft = unit([Math.sign(x) * 0.35, 1, -0.05]);
+    return unit(n.map((v, i) => v + (soft[i] - v) * w));
+  };
+}
+
 /** The realistic head's relief map and its tangents (see the head of the file). */
 export function heroRelief(mesh, recipe, paint, normals, { size = null, dilate = 4, trace = false } = {}) {
   const fields = oneSkinFields(recipe);
@@ -86,7 +110,9 @@ export function heroRelief(mesh, recipe, paint, normals, { size = null, dilate =
   // THE MAP: the atlas scaled so its head page is `size` texels across
   const S = size ?? RELIEF_SIZE[reliefRung(recipe)], scale = S / paint.pages.head[0];
   const width = Math.max(1, Math.round(paint.pages.W * scale)), height = Math.max(1, Math.round(paint.pages.H * scale));
-  const bake = bakeFieldNormals({ V, F, uv, N, T, fieldOf: (i) => fieldOfF[i], width, height, dilate, trust: RELIEF_BAKE.trust, step: RELIEF_BAKE.step, trace });
+  const soften = foldNormalFit(recipe);
+  const adjustNormal = soften ? (p, n, i) => fieldOfF[i] === fields.skin ? soften(p, n) : n : null;
+  const bake = bakeFieldNormals({ V, F, uv, N, T, adjustNormal, fieldOf: (i) => fieldOfF[i], width, height, dilate, trust: RELIEF_BAKE.trust, step: RELIEF_BAKE.step, trace });
   if (paint.microSkin && S >= RELIEF_SIZE.L2) applySkinDetail(bake, paint.pages, paint.microSkin);
   // (the atlas's white texel, every unpainted corner's: flat about it, whatever a chart's dilation reached)
   const wx = Math.floor(paint.white[0] * width), wy = Math.floor((1 - paint.white[1]) * height);
