@@ -127,6 +127,37 @@ const COAT_SEAM = 0.1;
 /** a head point this far inside its field (m) is let down under another part's skin */
 const HIDDEN = 0.0003;
 
+// Match the two bakes along the actual shared edge. Use the nearest
+// sample once per texel so extra tessellation cannot amplify the blend.
+function matchThroat(mesh, head, body) {
+  const H = head.maps, B = body.maps, nearest = new Map();
+  const radius = Math.max(2, Math.min(14, 6 / H.mmPerTexel));
+  for (const [fi, local] of head.local) {
+    if (!mesh.faceIds?.[fi]?.startsWith('neck/upper.')) continue;
+    const tri = mesh.faces[fi];
+    if (!tri.every(v => body.chart.where[v])) continue;
+    const src = B.faceUV(fi), dst = H.faceUV(local);
+    tri.forEach((v,k) => {
+      if (body.chart.where[v].rimTurn === undefined) return;
+      const x = dst[k][0]*H.page-.5, y = (1-dst[k][1])*H.pageH-.5;
+      const from = Math.floor(src[k][0]*B.page) + B.page*Math.floor((1-src[k][1])*B.pageH);
+      for (let j=Math.max(0,Math.ceil(y-radius)); j<=y+radius && j<H.pageH; j++) {
+        for (let i=Math.max(0,Math.ceil(x-radius)); i<=x+radius && i<H.page; i++) {
+          const d = (x-i)**2+(y-j)**2, at = j*H.page+i;
+          if (d < radius*radius && d < (nearest.get(at)?.d ?? Infinity)) nearest.set(at,{d,from});
+        }
+      }
+    });
+  }
+  for (const [at,{d,from}] of nearest) {
+    const t = Math.min(1,(1-Math.sqrt(d)/radius)*1.35), w = t*t*(3-2*t);
+    for (let c=0; c<3; c++) {
+      const a = H.albedo[4*at+c], b = B.albedo[4*from+c];
+      H.albedo[4*at+c] = Math.round(a+(b-a)*w);
+    }
+  }
+}
+
 /** The realistic hero's skin: its pages and each face's page and UVs (see the head of this file). */
 export function heroDermis(mesh, recipe, { sex = recipe.headFit?.sex ?? 'male', dermis = null, page = 2048, headPage = 1024 } = {}) {
   const baseDermis = dermis && Object.isFrozen(dermis) && 'seed' in dermis ? dermis : readDermis(dermis || { from: sex, ...BODY_DERMIS[sex] });
@@ -137,6 +168,7 @@ export function heroDermis(mesh, recipe, { sex = recipe.headFit?.sex ?? 'male', 
   // point under what it wears takes no texel
   const covered = coveredSkin(mesh, recipe), shown = (vi) => recipe.parts[partOf(vi)]?.group === 'Skin' && !covered?.[vi];
   const body = bodyDermis(mesh, recipe, { dermis: D, sex, page, ...(head ? { neck: neckTone(head.chart, D) } : {}), shown });
+  if (head && recipe.rig?.segmentedNeck && recipe.parts.neck?.sharedRim) matchThroat(mesh, head, body);
   // (the BEARD'S COAT on the skin's page, the recipe's `faceHairPaint.beard`: each of its points takes the place of the
   // skin's point nearest it, so the coat shows the beard the skin is painted with, its streaks, its colour, where it
   // was one flat colour; a game's shell beard)
@@ -155,6 +187,8 @@ export function heroDermis(mesh, recipe, { sex = recipe.headFit?.sex ?? 'male', 
     if (coatUV && shell(partOf(mesh.faces[fi][0]))) { const uv = coatUV(fi); return uv ? { page: 'head', uv } : null; }
     if (groupOf(fi) !== 'Skin') return null;
     const tri = mesh.faces[fi], part = partOf(tri[0]);
+    if (recipe.rig?.segmentedNeck && mesh.faceIds?.[fi]?.startsWith('neck/upper.') &&
+        tri.every(v => body.chart.where[v])) return { page: 'body', uv: body.maps.faceUV(fi) };
     if (head && HEAD.test(part)) { const l = head.local.get(fi); return l === undefined || !head.skinFace[l] ? null : { page: 'head', uv: head.maps.faceUV(l) }; }
     // (a face off the body's islands, under a garment or an armour, keeps the base colour: no texel)
     if (BODY.test(part)) return tri.every((v) => body.chart.where[v]) ? { page: 'body', uv: body.maps.faceUV(fi) } : null;

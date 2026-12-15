@@ -25,3 +25,5 @@ Realistic shoulder shading blends compatible surface normals where the deltoid m
 Law 90 carries body roughness into the same texture as the face and clothing. Shoulders catch a tighter highlight than elbows and knees. Pigment variation fades at the edges of each skin island and loses its finest detail on smaller texture pages. Textures keep their dimensions, although the added variation can increase compressed file size.
 
 Law 90 smooths the outer pelvis into the upper thigh and tapers the forearm into the palm. A shared wrist strip replaces the facing caps without adding bones or triangles. Skin triangles bridging texture islands use the adjacent rim colour. Earlier versions keep their previous geometry.
+
+The upper neck now uses the neck texture through the shared throat boundary. The skin bake blends the head colour into that edge to remove the dark band under the jaw. The rig and texture dimensions stay unchanged.

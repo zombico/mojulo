@@ -134,6 +134,28 @@ export function bodyChart(mesh, recipe, { partMap = null, shown = null } = {}) {
     });
     parts[name] = { part, side, length: L, girth: Math.max(...G), girths: G, axis: C };
   }
+  // The shared throat replaces the final neck row with a much denser
+  // head boundary. Give it the same atlas row, preserving arc length
+  // between slots and cutting it at the neck's own rear seam.
+  const rim = recipe.parts.neck?.sharedRim;
+  if (rim && recipe.rig?.segmentedNeck) {
+    const I = Object.values(islands).find(x => x.part === 'neck' && x.b === x.M - 1);
+    const loop = rim.map(id => index.get('headSkin/st0.' + id));
+    if (I && loop.length && loop.every(v => v !== undefined)) {
+      const i = I.b, back = vertices[I.grid[i][I.s]];
+      let start = 0;
+      loop.forEach((v,k) => {
+        if (dist(vertices[v],back) < dist(vertices[loop[start]],back)) start = k;
+      });
+      const edge = loop.slice(start).concat(loop.slice(0,start));
+      const arc = [0];
+      edge.forEach((v,k) => arc.push(arc[k] + dist(vertices[v],vertices[edge[(k+1)%edge.length]])));
+      const total = arc.at(-1);
+      if (total > 0) edge.forEach((v,k) => {
+        where[v] = { key:I.id, i, rimTurn:arc[k]/total };
+      });
+    }
+  }
   const chart = { vertices, faces, normals, samples, parts, islands, where, frame: { up: [0, 0, 1], forward: [0, 1, 0] } };
   if (recipe.parts.foreArmR?.sharedWrist || recipe.parts.foreArmL?.sharedWrist) chart.joinedSkin = true;
   // the occlusion each part's own folds cast (the neighbours on the same part: a limb at the body's side in the bind
@@ -188,11 +210,11 @@ export function bodyFaceUVs(chart, layout) {
       for (let i=0; i<w.length; i++) if (w[i].key !== rim.key) w[i] = rim;
     }
     const I = chart.islands[w[0].key], r = byKey.get(I.id); if (!r) return null;
-    const ks = w.map((x) => (x.pole === undefined ? (x.j - I.s + I.N) % I.N : null)), grid = ks.filter((k) => k !== null);
+    const ks = w.map((x) => (x.rimTurn !== undefined ? x.rimTurn * I.N : x.pole === undefined ? (x.j - I.s + I.N) % I.N : null)), grid = ks.filter((k) => k !== null);
     const across = grid.includes(0) && grid.some((k) => k > I.N / 2);
     const xy = w.map((x, q) => {
       if (x.pole !== undefined) return null;
-      const a = across && ks[q] === 0 ? I.G[x.i] : I.arc[x.i][x.j];
+      const a = across && ks[q] === 0 ? I.G[x.i] : x.rimTurn !== undefined ? x.rimTurn * I.G[x.i] : I.arc[x.i][x.j];
       return [a - I.G[x.i] / 2, I.y[x.i]];
     });
     const rest = xy.filter(Boolean), mx = rest.reduce((s, p) => s + p[0], 0) / Math.max(1, rest.length);
