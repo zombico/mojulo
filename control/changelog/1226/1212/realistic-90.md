@@ -21,3 +21,5 @@ The upper arm carries more of the shoulder cap. A lower trapezius slope and a sh
 For pose studies, pass `{ lumbar: true }` to `poseLayered` to curve the waist between the pelvic and rib frames. The torso and fitted waist layers share the same bend. Packed clips keep their existing skeletal skinning.
 
 Realistic shoulder shading blends compatible surface normals where the deltoid meets the torso. The upper back uses triangle area to soften sharp lighting changes below the nape. The mesh and bone weights stay unchanged.
+
+Law 90 carries body roughness into the same texture as the face and clothing. Shoulders catch a tighter highlight than elbows and knees. Pigment variation fades at the edges of each skin island and loses its finest detail on smaller texture pages. Textures keep their dimensions, although the added variation can increase compressed file size.

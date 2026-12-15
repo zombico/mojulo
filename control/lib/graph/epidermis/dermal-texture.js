@@ -201,12 +201,30 @@ export function skinGrainAt(A, D, lerp, beard, mmPerTexel) {
   };
 }
 
+// Law 90. The coarser body page resolves mottling but rarely individual
+// pores. Fade the noise at island boundaries and filter it at lower rungs.
+export function bodyFinishAt(A, D, lerp, mmPerTexel) {
+  const seed = seedOf(A, D);
+  const x = A.around * A.girth * 1000, y = A.along * A.length * 1000;
+  const edge = smooth(0, 12, Math.min(x, A.girth*1000-x, y, A.length*1000-y));
+  const broad = edge * (vnoise(x/12, y/10, seed+271)-.5);
+  const fine = edge * (1-smooth(1, 3, mmPerTexel)) * (vnoise(x/2, y/2, seed+277)-.5);
+  const exposed = lerp(({regions:r}) => Math.max(r.shoulder || 0, .55*(r.chest || 0), .35*(r.back || 0)));
+  const neck = A.part === 'neck' ? smooth(0, .75, A.along) : 0;
+  const pigment = (.055*broad + .105*fine) * (.86 + .42*D.age);
+  const warmth = D.flush * (.032*broad + .022*exposed*(1-neck)) * D.zones;
+  return {
+    gain: [1+pigment+warmth, 1+pigment-.36*warmth, 1+pigment-.55*warmth],
+    rough: .125 - .052*exposed - .023*neck + .046*broad - .055*fine,
+  };
+}
+
 /**
  * Paint one rectangle `r` of the pages: the map at a stride (`grid(i, j)` the address of the stride's node i, j), its
  * masks being smooth, bilinear between; the fine detail per texel (`texel(px, py)` the texel's own address). `flowSign`
  * −1 where the rectangle's u runs against `around` (its hair's flow turned to match). `mpt` the texel's millimetres.
  */
-export function paintIsland(P, r, D, mpt, { grid: gridAt, texel, scalp = true, scalpPaint = 0.8, flowSign = 1, tone = null, softHair = false, clip = null, brows = null, groomFinish = false, beardStreaks = false, scalpStreaks = false }) {
+export function paintIsland(P, r, D, mpt, { grid: gridAt, texel, scalp = true, scalpPaint = 0.8, flowSign = 1, tone = null, softHair = false, clip = null, brows = null, groomFinish = false, beardStreaks = false, scalpStreaks = false, bodyFinish = false }) {
   const { N, albedo, rough, trans, hair, fuzz, detail, classIndex, hairLin } = P;
   const gw = Math.ceil(r.w / STEP) + 1, gh = Math.ceil(r.h / STEP) + 1, grid = new Array(gw * gh);
   for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) grid[j * gw + i] = dermisAt(gridAt(i, j), D, { detail: false });
@@ -224,7 +242,8 @@ export function paintIsland(P, r, D, mpt, { grid: gridAt, texel, scalp = true, s
     const fm = lerp((s) => s.freckleMask);
     if (fm > 0.002) { const f = freckle(A, seedOf(A, D)) * fm; col = col.map((x, k) => x * (1 + ([0.8, 0.68, 0.56][k] - 1) * f)); }
     const scalpW = lerp((s) => s.regions.scalp || 0), beardD = lerp((s) => (s.hair.tract === 'beard' ? s.hair.density : 0));
-    const grain = A.part === 'head' && A.marks?.skinGrain ? skinGrainAt(A, D, lerp, beardD, mpt) : null;
+    const grain = A.part === 'head' && A.marks?.skinGrain ? skinGrainAt(A, D, lerp, beardD, mpt)
+      : bodyFinish ? bodyFinishAt(A, D, lerp, mpt) : null;
     if (grain) col = col.map((v, k) => v * grain.gain[k]);
     // (clipped hair, realistic laws 10: its shadow by its length, mottled as follicles are uneven; from the shell's
     // length on, the paint under the shell as it was)

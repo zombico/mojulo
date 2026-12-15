@@ -169,8 +169,20 @@ export function heroRelief(mesh, recipe, paint, normals, { size = null, dilate =
 
 // The head occupies the rows below the body. Reuse the cloth ORM when present.
 // Without cloth, a small RGB page suffices for these slowly varying zones.
-export function skinRoughness(rough, { W, TH, HW, HH, BH }, ambient) {
+export function skinRoughness(rough, { W, TH, HW, HH, BH }, ambient, body = null) {
   function write(rgb, w, h) {
+    // Body occupies the upper left. Unpainted texels have zero
+    // translucency, including the white fallback tile and atlas padding.
+    if (body) for (let y = 0; y < h; y++) {
+      const row = Math.floor((y + .5) * TH / h);
+      if (row >= BH) break;
+      for (let x = 0; x < w; x++) {
+        const col = Math.floor((x + .5) * W / w);
+        if (col >= body.page) break;
+        const src = row * body.page + col;
+        if (body.translucency[src]) rgb[(y * w + x) * 3 + 1] = body.roughness[src];
+      }
+    }
     for (let y = Math.floor(BH * h / TH); y < h; y++) {
       const row = Math.floor((y + 0.5) * TH / h) - BH;
       if (row < 0) continue;

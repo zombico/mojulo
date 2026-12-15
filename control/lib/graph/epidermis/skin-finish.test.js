@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { finishPages } from './dermal-texture.js';
+import { bodyFinishAt, finishPages } from './dermal-texture.js';
 import { relationalHead } from '../polygonizer/head-relational.js';
 import { headMarks } from './dermal-head.js';
 import { dermisAt, readDermis } from './dermal-map.js';
@@ -106,4 +106,28 @@ it('bounds scattered skin colour variation across ten tones and honours the flus
     expect(result.albedo).not.toEqual(base.albedo);
     result.albedo.forEach((v, i) => expect(Math.abs(v - base.albedo[i])).toBeLessThan(0.11 * base.albedo[i]));
   }
+});
+
+it('copies only covered body roughness, keeping the head, empty tile and adjacent pages separate', () => {
+  const body = { page: 2, translucency: [0, 35, 25, 0], roughness: [140, 155, 170, 140] };
+  const map = skinRoughness([111], { W: 3, TH: 4, HW: 1, HH: 1, BH: 2 }, [210], body);
+  const rgb = new Uint8Array(36).fill(17);
+  map.write(rgb, 3, 4);
+  expect([...rgb].filter(x => x !== 17)).toEqual([155, 170, 210, 111]);
+  expect(rgb[4]).toBe(155);
+  expect(rgb[10]).toBe(170);
+  const small = new Uint8Array(2 * 3).fill(17);
+  map.write(small, 1, 2);
+  expect([...small]).toEqual([17,17,17,17,17,17]);
+});
+
+it('filters body grain and keeps joint highlights broader than the shoulder', () => {
+  const d = readDermis({from:'male', seed:15});
+  const at = (around, regions = {}, scale = 1) => bodyFinishAt(
+    {part:'upperArm', along:.5, around, girth:.3, length:.32}, d, f => f({regions}), scale);
+  expect(at(0)).toEqual(at(1));
+  expect(at(.25)).toEqual(at(.25));
+  expect(at(.25, {shoulder:1}).rough).toBeLessThan(at(.25, {elbow:1}).rough);
+  expect(at(.25, {}, 4)).toEqual(at(.25, {}, 6));
+  expect(at(.25, {}, 4)).not.toEqual(at(.25));
 });

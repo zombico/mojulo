@@ -403,7 +403,7 @@ export function heroSkinPaint(mesh, recipe, opts = {}) {
   // (`faceUV(fi)` a skin face's three corners on the atlas, null off it; `onHead(fi)` a face on the head's page; `pages` the
   // atlas's layout: what the normal bake reads, epidermis/dermal-relief.js)
   const finish = Hd && recipe.faceHairPaint?.skinFinish
-    ? skinRoughness(Hd.roughness, { W, TH, HW, HH, BH }, Hd.ambient) : null;
+    ? skinRoughness(Hd.roughness, { W, TH, HW, HH, BH }, Hd.ambient, recipe.faceHairPaint.skinGrain ? B : null) : null;
   return { key: 'heroSkin', ...(Hd?.micro ? { microSkin: { mask: Hd.micro, ...(recipe.faceHairPaint?.skinGrain ? { skinGrain: true } : {}), seed: H.dermis.seed, age: H.dermis.age } } : {}), ...(finish ? { skinRoughness: finish } : {}), url, painted: (fi) => { if (fis.has(fi)) { face = fi; return true; } return false; }, uvAt, light,
     atlas: { url, w: W, h: TH }, baseUV: (t) => t, white, regionOf: new Map(), regions: [], hidden: [0, 0, 0], targets: 0,
     faceUV: (fi) => fis.get(fi) ?? null, onHead: (fi) => onHeadPage.has(fi), pages: { W, H: TH, body: [BW, BH], head: [HW, HH], ...(cloth ? { cloth: [W, CH] } : {}) },
