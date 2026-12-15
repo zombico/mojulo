@@ -8,13 +8,10 @@
 //
 //   node control/scripts/webgpu-geocube/skull.mjs <out-dir> [--cells 128]
 //
-// Writes <out-dir>/shape.bin and shape.json. Per triangle corner: place (3 floats), normal (3), openness (1: how
-// much sky a point sees, low inside a socket). Per triangle: its part (0 cranium, 1 upper teeth, 2 jaw, 3 lower
-// teeth). Metres, x to the skull's right, y out of the face, z up, the origin in the middle of the braincase.
-import { writeFileSync, mkdirSync } from 'node:fs';
+// Writes <out-dir>/shape.bin and shape.json (shape-emit.mjs says what is in them). Metres, x to the skull's right, y out of the face, z up, the origin in the middle of the braincase.
 import { resolve } from 'node:path';
 import { sphere, ellipsoid, capsule, sweepField, smoothUnion, smoothSubtract, union } from '../../lib/graph/polygonizer/field-terms.js';
-import { surfaceNetFaces } from '../../lib/graph/polygonizer/field-mesh.js';
+import { emitShape } from './shape-emit.mjs';
 
 const args = process.argv.slice(2), OUT = resolve(args.find((a) => !a.startsWith('--')) || '.');
 const CELLS = +(args[args.indexOf('--cells') + 1] || 128) || 128;
@@ -69,26 +66,14 @@ for (const s of [1, -1]) {
   jaw = smoothUnion(jaw, capsule({ a: side(S.jaw.front, s), b: side(S.jaw.coronoid, s), radius: S.jaw.ramus * 0.8 }), 0.02);
 }
 const lower = teeth(S.lower, 0.97);
-const PARTS = [cranium, upper, jaw, lower];
 const whole = union(smoothUnion(cranium, upper, 0.0015), smoothUnion(jaw, lower, 0.0015));
-const d = (p) => whole.d(p);
-
-const bounds = { min: { x: -0.095, y: -0.115, z: -0.145 }, max: { x: 0.095, y: 0.115, z: 0.11 } };
-const t0 = Date.now(), faces = surfaceNetFaces(d, bounds, { cells: CELLS });
-const E = 0.0006, grad = (p) => { const g = [d({ x: p.x + E, y: p.y, z: p.z }) - d({ x: p.x - E, y: p.y, z: p.z }), d({ x: p.x, y: p.y + E, z: p.z }) - d({ x: p.x, y: p.y - E, z: p.z }), d({ x: p.x, y: p.y, z: p.z + E }) - d({ x: p.x, y: p.y, z: p.z - E })], l = Math.hypot(...g) || 1; return g.map((x) => x / l); };
-// openness: how far the field rises along the normal, against how far one walked (a socket's wall meets the other wall)
-const open = (p, n) => [0.006, 0.014, 0.03].reduce((a, s) => a + Math.max(0, Math.min(1, d({ x: p.x + n[0] * s, y: p.y + n[1] * s, z: p.z + n[2] * s }) / s)), 0) / 3;
-const cache = new Map(), corner = (p) => { const k = `${p.x.toFixed(5)},${p.y.toFixed(5)},${p.z.toFixed(5)}`; let v = cache.get(k); if (!v) { const n = grad(p); v = [p.x, p.y, p.z, ...n, open(p, n)]; cache.set(k, v); } return v; };
-const tris = faces.length * 2, data = new Float32Array(tris * 21), part = new Uint8Array(tris);
-let t = 0;
-for (const f of faces) for (const [a, b, c] of [[0, 1, 2], [0, 2, 3]]) {
-  const cs = [f.corners[a], f.corners[b], f.corners[c]]; cs.forEach((p, i) => data.set(corner(p), t * 21 + i * 7));
-  const m = { x: (cs[0].x + cs[1].x + cs[2].x) / 3, y: (cs[0].y + cs[1].y + cs[2].y) / 3, z: (cs[0].z + cs[1].z + cs[2].z) / 3 };
-  let best = 0, bd = 1e9; PARTS.forEach((p, i) => { const v = Math.abs(p.d(m)); if (v < bd) { bd = v; best = i; } }); part[t++] = best;
-}
-mkdirSync(OUT, { recursive: true });
-writeFileSync(resolve(OUT, 'shape.bin'), Buffer.concat([Buffer.from(data.buffer), Buffer.from(part.buffer)]));
-writeFileSync(resolve(OUT, 'shape.json'), JSON.stringify({ name: 'human skull, constructed', triangles: tris, floatsPerCorner: 7, bounds, parts: ['cranium', 'upper teeth', 'jaw', 'lower teeth'], jaw: { joint: S.jaw.joint, parts: [2, 3] }, mirror: 'x', cells: CELLS,
-  // named points a person can find on a photograph, each with whether the jaw carries it
-  marks: { orbitRight: { at: [S.socket.c[0], S.socket.c[1] + 0.004, S.socket.c[2]] }, orbitLeft: { at: [-S.socket.c[0], S.socket.c[1] + 0.004, S.socket.c[2]] }, nose: { at: [0, S.nose.c[1], S.nose.c[2]] }, crown: { at: [0, S.brain.c[1], S.brain.c[2] + S.brain.r[2]] }, back: { at: [0, S.brain.c[1] - S.brain.r[1], S.brain.c[2]] }, upperTeeth: { at: [0, S.arcade.y + S.arcade.ry, S.upper.z[1]] }, chin: { at: [0, S.arcade.y + S.arcade.ry * S.jaw.grow + 0.012, S.jaw.z[1]], jaw: true } } }));
-console.log(`${tris} triangles, ${cache.size} corners, parts ${[0, 1, 2, 3].map((i) => part.reduce((a, b) => a + (b === i), 0)).join(' / ')}, ${Date.now() - t0} ms → ${OUT}`);
+emitShape({
+  out: OUT, name: 'human skull, constructed', cells: CELLS, whole,
+  parts: [{ name: 'cranium', term: cranium }, { name: 'upper teeth', term: upper }, { name: 'jaw', term: jaw }, { name: 'lower teeth', term: lower }],
+  bounds: { min: { x: -0.095, y: -0.115, z: -0.145 }, max: { x: 0.095, y: 0.115, z: 0.11 } },
+  extra: {
+    jaw: { joint: S.jaw.joint, parts: [2, 3] },
+    // named points a person can find on a photograph, each with whether the jaw carries it
+    marks: { orbitRight: { at: [S.socket.c[0], S.socket.c[1] + 0.004, S.socket.c[2]] }, orbitLeft: { at: [-S.socket.c[0], S.socket.c[1] + 0.004, S.socket.c[2]] }, nose: { at: [0, S.nose.c[1], S.nose.c[2]] }, crown: { at: [0, S.brain.c[1], S.brain.c[2] + S.brain.r[2]] }, back: { at: [0, S.brain.c[1] - S.brain.r[1], S.brain.c[2]] }, upperTeeth: { at: [0, S.arcade.y + S.arcade.ry, S.upper.z[1]] }, chin: { at: [0, S.arcade.y + S.arcade.ry * S.jaw.grow + 0.012, S.jaw.z[1]], jaw: true } },
+  },
+});

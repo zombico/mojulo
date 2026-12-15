@@ -30,3 +30,10 @@
   construction is generic proportions, and nothing yet bends it toward the photograph's outline.
 - **What it is not.** The marks were placed by eye; the photograph is not in the repository; depth is the
   construction's, never measured. The eyes gate has not run.
+- **Added: a constructed raccoon, and held-out pictures** (`raccoon.mjs`, `shape-emit.mjs`; `sand-photo.html` now
+  takes any shape, a ready cut-out beside the picture, and `?held=` pictures it only lines up with and scores
+  against). The raccoon is a blockout field of five named parts, its measures read by eye off one picture.
+- **What was measured (machine gate, a generated clay raccoon, the sand painted from its front view only).** Outline
+  overlap with the front view 0.74; with a side view and a back view it never saw, 0.74 and 0.80. An earlier
+  experiment that carved a solid from eight such views reached 0.93 on the views it carved from. The sand needed one
+  view and under a minute; its outline is the blockout's, so it loses wherever the blockout is wrong, the tail most.

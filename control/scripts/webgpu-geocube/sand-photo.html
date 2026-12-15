@@ -9,7 +9,7 @@
 </style>
 <div class="cap"><span>the photograph, cut from its backdrop</span><span>the sand, from the photograph's camera</span><span>where they differ (brighter is worse)</span></div>
 <canvas id="c"></canvas>
-<div class="cap"><span>the sand, from straight ahead</span><span>from the photograph's angle, mirrored to the other side</span><span>from behind</span></div>
+<div class="cap" id="below"></div>
 <div id="hud">loading…</div>
 <script type="module">
 // DIGITAL SAND, FROM A PHOTOGRAPH — a constructed shape, lined up with one photograph and painted from it.
@@ -27,8 +27,8 @@
 //
 // One photograph cannot say how deep anything is: the depth here is the construction's, right or wrong.
 //
-//   ?shape=skull      shapes/<name>/ (skull.mjs writes it)      ?photo=photos/boy.jpg   the photograph
-//   ?key=blue         how the subject is cut out: warmer than a blue backdrop
+//   ?shape=skull      shapes/<name>/ (skull.mjs, raccoon.mjs)   ?photo=photos/boy.jpg   the photograph
+//   ?held=a.png,b.png other pictures of the same subject, only scored against (never painted from)
 //   ?n=200000         grains in the pool                        ?posen=30000  grains while the pose is searched
 //   ?w=768            the picture's width in pixels             ?tile=16      a tile's size in pixels
 //   ?rounds=6         rounds of re-seating                      ?yaw=         a first guess at the turn, degrees
@@ -45,20 +45,28 @@ const h01 = (n) => { let h = Math.imul(n + 1, 2654435761); h ^= h >>> 13; h = Ma
 // ─── the photograph, cut from its backdrop ───
 const bmp = await createImageBitmap(await (await fetch(PHOTO)).blob());
 const W = Math.round(num('w', 768) / TILE) * TILE, H = Math.round(W * bmp.height / bmp.width / TILE) * TILE, TX = W / TILE, TY = H / TILE, NTILE = TX * TY;
-const PIX = (() => { const cv = new OffscreenCanvas(W, H), g = cv.getContext('2d', { willReadFrequently: true }); g.drawImage(bmp, 0, 0, W, H); return g.getImageData(0, 0, W, H).data; })();
-// the subject is whatever is warmer than the backdrop; of that, the largest piece, with its edge softened a pixel
-const MASK = new Float32Array(W * H);
-{ const raw = new Uint8Array(W * H); for (let i = 0; i < W * H; i++) { const r = PIX[i * 4], b = PIX[i * 4 + 2]; raw[i] = r - b > 6 && r > 28 ? 1 : 0; }
+// A picture, read at the working size and cut from its backdrop. A ready cut-out beside it (<picture>.mask.png, white
+// on the subject) is used as it is; without one the subject is whatever is warmer than the backdrop: of that, the
+// largest piece, its inner holes kept, its edge softened a pixel.
+async function picture(url, bitmap) {
+  const read = (b) => { const cv = new OffscreenCanvas(W, H), g = cv.getContext('2d', { willReadFrequently: true }); g.drawImage(b, 0, 0, W, H); return g.getImageData(0, 0, W, H).data; };
+  const pix = read(bitmap || await createImageBitmap(await (await fetch(url)).blob())), mask = new Float32Array(W * H);
+  const ready = await fetch(url.replace(/\.\w+$/, '.mask.png')).then((r) => (r.ok ? r.blob() : null)).catch(() => null);
+  if (ready) { const m = read(await createImageBitmap(ready)); for (let i = 0; i < W * H; i++) mask[i] = m[i * 4] / 255; return { pix, mask, cut: 'a ready cut-out' }; }
+  const raw = new Uint8Array(W * H); for (let i = 0; i < W * H; i++) { const r = pix[i * 4], b = pix[i * 4 + 2]; raw[i] = r - b > 6 && r > 28 ? 1 : 0; }
   const lab = new Int32Array(W * H), stack = new Int32Array(W * H); let best = 0, bestN = 0, id = 0;
   for (let s = 0; s < W * H; s++) { if (!raw[s] || lab[s]) continue; id++; let n = 0, top = 0; stack[top++] = s; lab[s] = id;
     while (top) { const p = stack[--top], x = p % W; n++; for (const q of [p - 1, p + 1, p - W, p + W]) { if (q < 0 || q >= W * H || (q === p - 1 && x === 0) || (q === p + 1 && x === W - 1)) continue; if (raw[q] && !lab[q]) { lab[q] = id; stack[top++] = q; } } }
     if (n > bestN) { bestN = n; best = id; } }
-  // holes inside the piece (a dark socket reads as backdrop) belong to it: flood the backdrop in from the border instead
   const out = new Uint8Array(W * H); let top = 0; const push = (p) => { if (lab[p] !== best && !out[p]) { out[p] = 1; stack[top++] = p; } };
   for (let x = 0; x < W; x++) { push(x); push((H - 1) * W + x); } for (let y = 0; y < H; y++) { push(y * W); push(y * W + W - 1); }
   while (top) { const p = stack[--top], x = p % W; if (x > 0) push(p - 1); if (x < W - 1) push(p + 1); if (p >= W) push(p - W); if (p < W * (H - 1)) push(p + W); }
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { let a = 0, n = 0; for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) { const xx = x + i, yy = y + j; if (xx < 0 || yy < 0 || xx >= W || yy >= H) continue; a += out[yy * W + xx] ? 0 : 1; n++; } MASK[y * W + x] = a / n; }
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { let a = 0, n = 0; for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) { const xx = x + i, yy = y + j; if (xx < 0 || yy < 0 || xx >= W || yy >= H) continue; a += out[yy * W + xx] ? 0 : 1; n++; } mask[y * W + x] = a / n; }
+  return { pix, mask, cut: 'warmer than its backdrop' };
 }
+const SHOT = await picture(PHOTO, bmp), PIX = SHOT.pix, MASK = SHOT.mask;
+// other pictures of the same subject that the sand is NOT painted from: each is only lined up with and scored against
+const HELD = []; for (const url of (QS.get('held') || '').split(',').filter(Boolean)) HELD.push({ url, ...(await picture(url)) });
 const BOX = { x0: W, y0: H, x1: 0, y1: 0 }, BONE = [0, 0, 0]; let AREA_PX = 0;
 for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const m = MASK[y * W + x]; if (m < 0.5) continue; AREA_PX++; BOX.x0 = Math.min(BOX.x0, x); BOX.x1 = Math.max(BOX.x1, x); BOX.y0 = Math.min(BOX.y0, y); BOX.y1 = Math.max(BOX.y1, y); for (let a = 0; a < 3; a++) BONE[a] += PIX[(y * W + x) * 4 + a] / 255; }
 if (AREA_PX < 500) fail('The photograph has no subject the cut-out rule can find.');
@@ -68,11 +76,17 @@ const photoAt = (x, y) => { const xi = Math.max(0, Math.min(W - 1, Math.round(x)
 // ─── the shape ───
 const SJ = await (await fetch(`shapes/${SHAPE}/shape.json`)).json(), SB = await (await fetch(`shapes/${SHAPE}/shape.bin`)).arrayBuffer();
 const NT = SJ.triangles, TD = new Float32Array(SB, 0, NT * 21), TPART = new Uint8Array(SB, NT * 84, NT);
+// every shape is brought to one working size (its height 0.235 m, its middle at the origin), so the camera, the
+// search steps and the depth tolerances are the same for a skull and a standing figure
+{ const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9]; for (let i = 0; i < NT * 3; i++) for (let a = 0; a < 3; a++) { const v = TD[i * 7 + a]; if (v < lo[a]) lo[a] = v; if (v > hi[a]) hi[a] = v; }
+  const k = 0.235 / (hi[2] - lo[2]), mid = [0, (lo[1] + hi[1]) / 2, (lo[2] + hi[2]) / 2], fit = (p) => p.map((v, a) => (v - mid[a]) * k);
+  for (let i = 0; i < NT * 3; i++) for (let a = 0; a < 3; a++) TD[i * 7 + a] = (TD[i * 7 + a] - mid[a]) * k;
+  for (const m of Object.values(SJ.marks || {})) m.at = fit(m.at); if (SJ.jaw) SJ.jaw.joint = fit(SJ.jaw.joint); SJ.metres = hi[2] - lo[2]; }
 const AREA = new Float32Array(NT), CEN = new Float32Array(NT * 3), FN = new Float32Array(NT * 3);
 for (let t = 0; t < NT; t++) { const o = t * 21, e1 = [TD[o + 7] - TD[o], TD[o + 8] - TD[o + 1], TD[o + 9] - TD[o + 2]], e2 = [TD[o + 14] - TD[o], TD[o + 15] - TD[o + 1], TD[o + 16] - TD[o + 2]];
   const c = [e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0]], l = Math.hypot(...c); AREA[t] = l / 2;
   for (let a = 0; a < 3; a++) { CEN[t * 3 + a] = (TD[o + a] + TD[o + 7 + a] + TD[o + 14 + a]) / 3; FN[t * 3 + a] = (TD[o + 3 + a] + TD[o + 10 + a] + TD[o + 17 + a]) / 3; } }
-const JOINT = SJ.jaw.joint, JAWPART = Math.min(...SJ.jaw.parts);
+const JOINT = SJ.jaw ? SJ.jaw.joint : [0, 0, 0], JAWPART = SJ.jaw ? Math.min(...SJ.jaw.parts) : 255;   // a shape with no hinge moves nothing
 
 // a seating of n grains: place + size, facing + part, colour + opacity; and beside it each grain's openness
 function seat(n, gain, grow) {
@@ -188,24 +202,27 @@ const scoreP = device.createComputePipeline({ layout: 'auto', compute: { module:
 const showP = device.createRenderPipeline({ layout: 'auto', vertex: { module: showModule, entryPoint: 'v' }, fragment: { module: showModule, entryPoint: 'f', targets: [{ format }] } });
 const G = (p, entries) => device.createBindGroup({ layout: p.getBindGroupLayout(0), entries: entries.map((r, binding) => ({ binding, resource: r })) });
 const tex = () => device.createTexture({ size: [W, H], format: 'rgba8unorm', usage: TU.RENDER_ATTACHMENT | TU.TEXTURE_BINDING | TU.COPY_DST });
-const photoT = tex(); { const d = new Uint8Array(W * H * 4); for (let i = 0; i < W * H; i++) { const m = MASK[i]; d[i * 4] = PIX[i * 4] * m; d[i * 4 + 1] = PIX[i * 4 + 1] * m; d[i * 4 + 2] = PIX[i * 4 + 2] * m; d[i * 4 + 3] = 255 * m; } device.queue.writeTexture({ texture: photoT }, d, { bytesPerRow: W * 4 }, [W, H]); }
-const sandT = [tex(), tex(), tex(), tex()], camB = sandT.map(() => device.createBuffer({ size: 176, usage: U.UNIFORM | U.COPY_DST })), farB = sandT.map(() => device.createBuffer({ size: N * 4, usage: U.STORAGE | U.COPY_DST }));
+const cutT = (pix, mask) => { const t = tex(), d = new Uint8Array(W * H * 4); for (let i = 0; i < W * H; i++) { const m = mask[i]; d[i * 4] = pix[i * 4] * m; d[i * 4 + 1] = pix[i * 4 + 1] * m; d[i * 4 + 2] = pix[i * 4 + 2] * m; d[i * 4 + 3] = 255 * m; } device.queue.writeTexture({ texture: t }, d, { bytesPerRow: W * 4 }, [W, H]); return t; };
+const photoT = cutT(PIX, MASK), heldT = HELD.map((h) => cutT(h.pix, h.mask));
+const sandT = Array.from({ length: Math.max(4, 1 + HELD.length) }, tex), camB = sandT.map(() => device.createBuffer({ size: 176, usage: U.UNIFORM | U.COPY_DST })), farB = sandT.map(() => device.createBuffer({ size: N * 4, usage: U.STORAGE | U.COPY_DST }));
 const grainB = device.createBuffer({ size: N * 48, usage: U.STORAGE | U.COPY_DST }), sandG = sandT.map((_, i) => G(sandP, [{ buffer: camB[i] }, { buffer: grainB }, { buffer: farB[i] }]));
 const errB = device.createBuffer({ size: NTILE * 16, usage: U.STORAGE | U.COPY_SRC }), readB = device.createBuffer({ size: NTILE * 16, usage: U.MAP_READ | U.COPY_DST });
-const scoreG = G(scoreP, [{ buffer: buf(new Uint32Array([TX, TY, TILE, 0]), U.UNIFORM) }, photoT.createView(), sandT[0].createView(), { buffer: errB }]);
+const scoreU = buf(new Uint32Array([TX, TY, TILE, 0]), U.UNIFORM), scoreG = [photoT, ...heldT].map((t, i) => G(scoreP, [{ buffer: scoreU }, t.createView(), sandT[i].createView(), { buffer: errB }]));
 function draw(e, i, s, pose) {
   const m = matrices(pose), d = new Float32Array(44); d.set(m.vp); d.set(m.model, 16); d.set([JOINT[0], JOINT[1], JOINT[2], m.jaw, W, H, SOFT, JAWPART], 32);
   device.queue.writeBuffer(camB[i], 0, d); device.queue.writeBuffer(farB[i], 0, farFirst(land(s, m), s.n));
   const p = e.beginRenderPass({ colorAttachments: [{ view: sandT[i].createView(), clearValue: [0, 0, 0, 0], loadOp: 'clear', storeOp: 'store' }] }); p.setPipeline(sandP); p.setBindGroup(0, sandG[i]); p.draw(6, s.n); p.end();
 }
 let evals = 0;
-async function judge(s, pose) {
-  const e = device.createCommandEncoder(); draw(e, 0, s, pose);
-  const p = e.beginComputePass(); p.setPipeline(scoreP); p.setBindGroup(0, scoreG); p.dispatchWorkgroups(Math.ceil(TX / 8), Math.ceil(TY / 8)); p.end();
+// draw a pose and score it against picture `k` (0 the photograph, then the held ones)
+async function judge(s, pose, k = 0) {
+  const e = device.createCommandEncoder(); draw(e, k, s, pose);
+  const p = e.beginComputePass(); p.setPipeline(scoreP); p.setBindGroup(0, scoreG[k]); p.dispatchWorkgroups(Math.ceil(TX / 8), Math.ceil(TY / 8)); p.end();
   e.copyBufferToBuffer(errB, 0, readB, 0, NTILE * 16); device.queue.submit([e.finish()]);
   await readB.mapAsync(GPUMapMode.READ); const t = new Float32Array(readB.getMappedRange().slice(0)); readB.unmap(); evals++;
   let sse = 0, ta = 0, sa = 0, off = 0; for (let i = 0; i < NTILE; i++) { sse += t[i * 4]; ta += t[i * 4 + 1]; sa += t[i * 4 + 2]; off += t[i * 4 + 3]; }
-  return { t, sse, ta, sa, off, psnr: 10 * Math.log10(1 / Math.max(1e-9, sse / (3 * W * H))), miss: off / Math.max(1, ta) };
+  // overlap: the area both cover over the area either covers (1 is the same outline)
+  return { t, sse, ta, sa, off, psnr: 10 * Math.log10(1 / Math.max(1e-9, sse / (3 * W * H))), miss: off / Math.max(1, ta), overlap: (ta + sa - off) / Math.max(1, ta + sa + off) };
 }
 
 // ─── 3. the pose ───
@@ -221,11 +238,11 @@ const first = { ...POSE0, tx: ((BOX.x0 + BOX.x1) / W - 1), ty: (1 - (BOX.y0 + BO
 const STEP = { yaw: 10, pitch: 7, roll: 6, tx: 0.05, ty: 0.05, size: 0.08, wide: 0.06, tall: 0.06, jaw: 5 }, KEYS_P = Object.keys(STEP);
 const LIMIT = { pitch: [-40, 40], roll: [-30, 30], wide: [0.8, 1.25], tall: [0.8, 1.25], jaw: [-4, 28], size: [0.2, 4] };
 const clampP = (p) => { for (const k in LIMIT) p[k] = Math.max(LIMIT[k][0], Math.min(LIMIT[k][1], p[k])); return p; };
-async function search(start, scale, levels, keys = KEYS_P) {
-  let best = { ...start }, bc = cost(await judge(rough, best));
+async function search(start, scale, levels, keys = KEYS_P, s = rough, which = 0) {
+  let best = { ...start }, bc = cost(await judge(s, best, which));
   for (let lv = 0; lv < levels; lv++) { let moved = true, pass = 0;
     while (moved && pass++ < 4) { moved = false;
-      for (const k of keys) for (const dir of [1, -1]) { const p = clampP({ ...best, [k]: best[k] + dir * STEP[k] * scale }), c = cost(await judge(rough, p)); if (c < bc - 1e-5) { best = p; bc = c; moved = true; break; } } }
+      for (const k of keys) for (const dir of [1, -1]) { const p = clampP({ ...best, [k]: best[k] + dir * STEP[k] * scale }), c = cost(await judge(s, p, which)); if (c < bc - 1e-5) { best = p; bc = c; moved = true; break; } } }
     scale *= 0.5; say(`lining up… ${evals} guesses, ${(bc).toFixed(4)}`); }
   return { pose: best, cost: bc };
 }
@@ -281,23 +298,41 @@ for (let r = 1; r <= ROUNDS; r++) {
 }
 pool = best.pool; device.queue.writeBuffer(grainB, 0, pool.cloud);
 
-// ─── show: the photograph's view above, three it never saw below ───
+// ─── the held pictures: views the sand was not painted from ───
+// The pool is left as it is. Only the turn, tilt, roll, place and size are searched for each held picture (from eight
+// turns round the subject, the best kept), then the outline's overlap and the match are read. This is the test of
+// what one photograph plus the construction says about the sides it never saw.
+for (const [i, h] of HELD.entries()) {
+  let got = null; const keys = ['yaw', 'pitch', 'roll', 'tx', 'ty', 'size'];
+  let x0 = W, x1 = 0, y0 = H, y1 = 0; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (h.mask[y * W + x] > 0.5) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+  for (let turn = 0; turn < 8; turn++) { const r = await search({ ...POSE, yaw: turn * 45, pitch: 0, roll: 0, tx: (x0 + x1) / W - 1, ty: 1 - (y0 + y1) / H }, 0.5, 2, keys, pool, i + 1); if (!got || r.cost < got.cost) got = r; }
+  got = await search(got.pose, 0.25, 4, keys, pool, i + 1); h.pose = got.pose; h.j = await judge(pool, got.pose, i + 1);
+}
+stats.held = HELD.map((h) => ({ url: h.url, yaw: +h.pose.yaw.toFixed(1), overlap: +h.j.overlap.toFixed(3), psnr: +h.j.psnr.toFixed(2) }));
+
+// ─── show: the photograph's view above; below it the held pictures, or three views nothing saw ───
+canvas.height = H * (1 + Math.max(1, HELD.length));
 { const e = device.createCommandEncoder(); draw(e, 0, pool, POSE);
-  const turns = [{ yaw: 0 }, { yaw: -POSE.yaw }, { yaw: 180 }]; turns.forEach((t, i) => draw(e, i + 1, pool, { ...POSE, ...t, tx: 0, ty: 0, pitch: 0, roll: 0 }));
+  if (HELD.length) HELD.forEach((h, i) => draw(e, i + 1, pool, h.pose));
+  else [{ yaw: 0 }, { yaw: -POSE.yaw }, { yaw: 180 }].forEach((t, i) => draw(e, i + 1, pool, { ...POSE, ...t, tx: 0, ty: 0, pitch: 0, roll: 0 }));
   const p = e.beginRenderPass({ colorAttachments: [{ view: ctx.getCurrentTexture().createView(), loadOp: 'clear', storeOp: 'store' }] }); p.setPipeline(showP);
   const panel = (col, row, mode, a, b) => { p.setViewport(col * W, row * H, W, H, 0, 1); p.setScissorRect(col * W, row * H, W, H); p.setBindGroup(0, G(showP, [{ buffer: buf(new Float32Array([col * W, row * H, mode, 0]), U.UNIFORM) }, a.createView(), b.createView()])); p.draw(3); };
-  panel(0, 0, 0, photoT, photoT); panel(1, 0, 0, sandT[0], sandT[0]); panel(2, 0, 1, photoT, sandT[0]); for (let i = 0; i < 3; i++) panel(i, 1, 0, sandT[i + 1], sandT[i + 1]);
+  panel(0, 0, 0, photoT, photoT); panel(1, 0, 0, sandT[0], sandT[0]); panel(2, 0, 1, photoT, sandT[0]);
+  if (HELD.length) HELD.forEach((h, i) => { panel(0, i + 1, 0, heldT[i], heldT[i]); panel(1, i + 1, 0, sandT[i + 1], sandT[i + 1]); panel(2, i + 1, 1, heldT[i], sandT[i + 1]); });
+  else for (let i = 0; i < 3; i++) panel(i, 1, 0, sandT[i + 1], sandT[i + 1]);
   p.end(); device.queue.submit([e.finish()]); }
+document.getElementById('below').innerHTML = HELD.length ? '<span>rows below the first: a picture the sand was not painted from</span><span>the same sand, lined up with it</span><span>where they differ</span>' : '<span>the sand, from straight ahead</span><span>from the photograph\'s angle, mirrored to the other side</span><span>from behind</span>';
 const f2 = (x) => x.toFixed(2), pc = (x) => (100 * x / N).toFixed(0) + '%';
-stats.byRound = byRound; stats.best = best.round; stats.seen = best.seen; stats.ms = Math.round(performance.now() - t0); stats.miss = best.j.miss;
+stats.byRound = byRound; stats.best = best.round; stats.seen = best.seen; stats.ms = Math.round(performance.now() - t0); stats.miss = best.j.miss; stats.overlap = best.j.overlap; stats.constructedOverlap = linedUp.overlap;
 say([
-  `${SJ.name} · ${NT.toLocaleString()} triangles · ${PHOTO} at ${W}×${H}, the subject ${(100 * AREA_PX / (W * H)).toFixed(0)}% of it`,
+  `${SJ.name} · ${NT.toLocaleString()} triangles · ${PHOTO} at ${W}×${H}, the subject ${(100 * AREA_PX / (W * H)).toFixed(0)}% of it, cut by ${SHOT.cut}`,
   stats.marks ? `${stats.marks.used.length} marked points (${stats.marks.used.join(', ')}) land within ${stats.marks.offPx} px on average before the drawn search` : 'no marked points: the pose was searched from several turns',
   `lined up in ${stats.poseGuesses} guesses (${stats.poseMs} ms): turn ${f2(POSE.yaw)}°, tilt ${f2(POSE.pitch)}°, roll ${f2(POSE.roll)}°, size ${f2(POSE.size)}, wide ${f2(POSE.wide)}, tall ${f2(POSE.tall)}, jaw ${f2(POSE.jaw)}°`,
-  `match, the construction alone (bone colour, no photograph's paint): ${f2(linedUp.psnr)} dB · ${(100 * linedUp.miss).toFixed(0)}% of the subject's area covered by only one of the two`,
-  `match, painted from the photograph: ${f2(byRound[0])} dB even seating → ${f2(best.j.psnr)} dB after re-seating (best was round ${best.round} of ${ROUNDS}) · ${(100 * best.j.miss).toFixed(0)}% covered by only one`,
+  `match, the construction alone (bone colour, no photograph's paint): ${f2(linedUp.psnr)} dB · outline overlap ${f2(linedUp.overlap)} · ${(100 * linedUp.miss).toFixed(0)}% of the subject's area covered by only one of the two`,
+  `match, painted from the photograph: ${f2(byRound[0])} dB even seating → ${f2(best.j.psnr)} dB after re-seating (best was round ${best.round} of ${ROUNDS}) · outline overlap ${f2(best.j.overlap)}`,
   `by round: ${byRound.map(f2).join(' → ')}`,
   `${N.toLocaleString()} grains: ${pc(best.seen.photo)} painted from the photograph, ${pc(best.seen.mirror)} from their mirror twin, ${pc(best.seen.guess)} guessed from the construction`,
+  ...HELD.map((h) => `held picture ${h.url}: lined up at turn ${f2(h.pose.yaw)}° · outline overlap ${f2(h.j.overlap)} · match ${f2(h.j.psnr)} dB`),
   `${stats.ms} ms in all`,
 ].join('\n'));
 stats.done = true;
