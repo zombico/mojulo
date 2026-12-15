@@ -1,6 +1,7 @@
 // From control run node ../docs/examples/iris-vesper/dress.mjs /path/to/output
 import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { vesperWave } from './wave.mjs';
 import { registerMojuloLoader } from '../../../control/scripts/register-loader.mjs';
 
 await registerMojuloLoader();
@@ -88,12 +89,15 @@ writeFileSync(join(out, 'Iris-Breeze.json'), JSON.stringify(breeze, null, 2) + '
 // Current presentation. Keep Breeze as a reproducible design comparison.
 const vesper = structuredClone(breeze);
 vesper.laws = 26;
+// Balance the forearm against the exposed upper arm under the detached sleeve.
+vesper.tune = { ...vesper.tune, upperArm: 1.045, forearm: .84 };
 vesper.animeNeck = 'segmented';
 vesper.outfit.laws = 20;
 vesper.outfit.language.construction = 'tailored';
 vesper.outfit.language.outer.cloth = 'silk';
 // Keep her stride and arm carriage. Let the gait solver handle knee and heel timing.
 vesper.motion.walk = { armOut: 8, armSwing: 16, strideLength: .48 };
+vesper.clips.wave = vesperWave();
 vesper.clips.bow = { seconds: 3, keys: [0, .08, .65, 1, .94, .42, .04, 0].map(t => ({
   crouch: .045 + .065 * t, hinge: 12 * t, spine: { curl: .52 * t },
   head: { pitch: -12 * t }, shL: { yaw: 10, pitch: 5 + 13 * t },
@@ -144,11 +148,25 @@ for (const [name, input] of Object.hasOwn(studies, study) ? [[study, studies[stu
       throw new Error('Invalid geometry in ' + part);
   }
   if (name === 'Vesper') {
-    const { validateRig, bindLayered, layeredClip } = await import('@/lib/graph/polygonizer/station-loft-rig.js');
+    const { validateRig, bindLayered, layeredClip, rigNodesAt } = await import('@/lib/graph/polygonizer/station-loft-rig.js');
     const { poseLayered } = await import('@/lib/graph/polygonizer/hero-gesture.js');
     const { deepStrictEqual, ok } = await import('node:assert/strict');
     const { recipe } = manifest;
     const R = validateRig(recipe.rig), skin = bindLayered(mesh, recipe, R);
+    // During the greeting, keep the elbow planted and the fingers leading.
+    const wave = layeredClip(recipe.clips.wave, R);
+    const strokes = Array.from({ length: 26 }, (_, i) => rigNodesAt(R, wave((15 + i) / 60)).nodes);
+    const span = joint => {
+      const xs = strokes.map(n => n[joint][0]);
+      return Math.max(...xs) - Math.min(...xs);
+    };
+    ok(span('elbowR') < .005);
+    ok(span('wristR') < .045);
+    ok(span('middleTipR') > .075);
+    for (const n of strokes) {
+      ok(n.indexMcpR[0] < n.littleMcpR[0], 'palm turned over');
+      ok(n.middleTipR[2] > n.wristR[2], 'hand dropped');
+    }
     const bow = layeredClip(recipe.clips.bow, R, { loop: false });
     for (const t of [0, .45, 1]) {
       const pose = bow(t);

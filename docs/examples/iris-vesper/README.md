@@ -23,3 +23,12 @@ The build also checks the bow at entry, near maximum flexion and on return
 with the CPU `poseLayered` lumbar option. This checks finite positions, joint
 invariance and movement of both bodices, band and clasp. The standalone HTML
 plays the regular skeletal clips without the CPU post-skin correction.
+
+### Greeting
+
+Vesper overrides the stock wave with a 2.6 second clip. The arm comes forward
+during the lift. The elbow stays in place during the two strokes while wrist
+deviation takes over most of the visible movement. The second stroke is
+smaller. The proportions are local to Iris and apply in all poses. The build
+samples the raised interval at 26 phases to check wrist and fingertip travel,
+elbow drift and hand orientation.
