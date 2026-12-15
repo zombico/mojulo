@@ -188,6 +188,7 @@ import { craftTech } from './tech-crafter.js';
 import { readTechDirection, USES_BY_LIST } from './tech-direction.js';
 import { INTEREST } from '../playscape/objects/laws.js';
 import { composeLook } from './tunnel-land.js';
+import { readMapPaint } from '../level/map-paint.js';
 import { readPaletteSpec, solvePalette, scriptShift } from '../color-theorist/solve.js';
 import { paletteLook } from '../color-theorist/look.js';
 import { pixelPalette } from '../color-theorist/adapters.js';
@@ -371,7 +372,7 @@ export const gridOfGlyphs = (g) => Object.fromEntries(GRID_OF_GLYPHS.filter((k) 
 // ground, heights and marks; read by the miniature, not yet by the build)
 // (`far`: a zoned map's pages see the rest of the map far off, level/far-view.js)
 // (`backdrop`: the map's painted backdrop, matte-paint/backdrop.js; a world's style.horizon lays it on every map too)
-const GLYPHS_LEVEL_KEYS = ['tile', 'rows', 'key', 'regions', 'plan', 'segments', 'cliffs', 'kit', 'biocube', 'grass', 'wind', 'shrubs', 'zoned', 'apron', 'sketch', 'far', 'play', 'ways', 'hats', 'backdrop', 'era', 'crowns', 'wet', 'lair'];
+const GLYPHS_LEVEL_KEYS = ['paint', 'tile', 'rows', 'key', 'regions', 'plan', 'segments', 'cliffs', 'kit', 'biocube', 'grass', 'wind', 'shrubs', 'zoned', 'apron', 'sketch', 'far', 'play', 'ways', 'hats', 'backdrop', 'era', 'crowns', 'wet', 'lair'];
 // an airspace level (skyscape/airspace.js): the map, its ground and its course, as the airspace kind takes them; its sky
 // (skyscape/sky.js: the weather it is flown in)
 // (its `lesson`: a flying lesson's brief, told before it is flown: gameworld/lesson-brief.js)
@@ -925,6 +926,7 @@ export function readGameworld(W) {
       if (['walk', 'building', 'city', 'roadway', 'airspace', 'runner', 'geotown', 'geocity', 'places', 'ground', 'arena'].some((k) => L[k] !== undefined)) throw new Error(`gameworld: ${at}: a glyph-map level is the map alone: no walk, building, city, roadway, airspace, runner, geotown, places, ground or arena beside it`);
       if (!isObj(L.glyphs)) throw new Error(`gameworld: ${at}.glyphs is { rows, key?, regions?, tile?, kit?, … } (a level written as a glyph grid: level/grid.js)`);
       for (const k of Object.keys(L.glyphs)) if (!GLYPHS_LEVEL_KEYS.includes(k)) throw new Error(`gameworld: ${at}.glyphs.${k} is not a glyph map's setting (settings: ${GLYPHS_LEVEL_KEYS.join(', ')})`);
+      if (L.glyphs.paint !== undefined) readMapPaint(L.glyphs.paint, at + '.glyphs.paint');
       try { readGrid(gridOfGlyphs(L.glyphs), 'glyphs'); } catch (e) { throw new Error(`gameworld: ${at}.${e.message.replace(/^level: /, '')}`); }
       // (its era: the render its map is drawn in, the cube that paints it read in it; a kit's map has no cube to read)
       if (L.glyphs.era !== undefined) {

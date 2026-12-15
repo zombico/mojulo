@@ -43,6 +43,7 @@
  * valley's sides, never as a drop into the sky.
  */
 import { VILLAGE_LANGUAGE, villagePlaces, VILLAGE_WAY } from '../era/village-look.js';
+import { laneLights, paintMap, readMapPaint } from './map-paint.js';
 import { readGrid, tileCentre, REGION_WORDS, MAP_WORDS, placeDoors, mapStart, mapGoal } from './grid.js';
 import { pathRanks, wayShape } from './path-ranks.js';
 import { mapWater } from './map-water.js';
@@ -481,6 +482,7 @@ export async function assembleGridScene(m, ctx = {}, { buildStage, tileCasters }
  *  isekaiTileCasters (or none). What reads a level's ends at once (gameworld/levels.js) builds it so. */
 export function gridScene(m, ctx = {}, { buildStage, tileCasters = null, dry = false } = {}) {
   // (its approved segments' sketch lowered, map-sketch.js: their heights in the land, their ground in the tiles' flora)
+  const paint = m.level.paint === undefined ? null : readMapPaint(m.level.paint), spans = [];
   const lv = m.level, G = levelGrid(lv, 'level.grid'), T = G.tile, seed = lv.seed ?? 1;
   // A ZONE (zones.js): one segment of a planned map built as its own page, its apron round it; absent, the whole map
   const zw = readZone(lv), Z = zw ? zoneOf(G, zw.id, { apron: zw.apron, seed }) : null;
@@ -609,6 +611,10 @@ export function gridScene(m, ctx = {}, { buildStage, tileCasters = null, dry = f
     if (dry) continue;
     const at = squareOf(cell), F = frameOf({ at, heading: Math.PI / 2 }, 0);
     const P = placed(payload, F, `${cell.r},${cell.c}`, { band: [0, T, T], backdrop: !first && !range, outdoorOnly: true });
+    if (paint?.lanterns) {
+      const pair = laneLights(cell, T, P.faces);
+      if (pair.length === 2) spans.push(pair);
+    }
     // (each ground face remembers its tile, for the seams' law; dropped before the page is emitted)
     // (only the ground wholly in its own square: a kit's far skirt reaching in is not the tile's ground)
     const inSquare = (c) => c[0] >= at[0] - 0.01 && c[0] <= at[0] + T + 0.01 && c[1] >= at[1] - 0.01 && c[1] <= at[1] + T + 0.01;
@@ -702,8 +708,11 @@ export function gridScene(m, ctx = {}, { buildStage, tileCasters = null, dry = f
   // shrubs in the painted ones' place, worlds/world-scene.js; none on a painted read)
   const PLT = onePlants(plants);
   const LG = oneGrass(grass, works.faces.length ? works.paved : null), FA = Z ? oneFauna(fauna, box[2] - box[0], box[3] - box[1], box) : oneFauna(fauna, W, H), HD = oneHerds(fauna);
+  if (paint) paintMap(page, out.faces, paint, seed, out.textures);
   return {
     ...page,
+    ...(paint?.leaves || spans.length ? { mapDecor: { seed, spans, lanterns: paint.lanterns,
+      leaves: paint.leaves ? [paint.leaves].flat() : undefined } } : {}),
     title: ctx.title || 'mojulo map',
     ...out,
     textures: Object.keys(out.textures).length ? out.textures : undefined,

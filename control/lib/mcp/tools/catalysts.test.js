@@ -822,9 +822,9 @@ describe('staged catalyst reads', () => {
 
   it('returns one self-contained page under 512 bytes for each studio decision', async () => {
     const id = 'game-studio';
-    for (const stage of ['start', 'book', 'delivery', 'build', 'play']) {
+    for (const stage of ['start', 'book', 'delivery', 'build', 'play', 'reference', 'paint', 'compare']) {
       const page = await getCatalystHandler({ id, stage });
-      expect(page).toMatchObject({ id, stage, origin: 'curated', version: 1 });
+      expect(page).toMatchObject({ id, stage, origin: 'curated', version: 2 });
       expect(page.body).not.toContain('## @');
       expect(Buffer.byteLength(JSON.stringify(page, null, 2) + '\n')).toBeLessThanOrEqual(512);
     }

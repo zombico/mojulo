@@ -184,3 +184,57 @@ Run `node scripts/studio-handoff-study.mjs <timed-export> <relaxed-export>` from
 All exported asset files also matched by SHA-256. The level and shell pages changed as expected. Chromium loaded both packaged games and showed the same first destination and clock, with the deadline only in the original. The rule checks send position events directly at door coordinates. Walking the full route, visual fidelity to the brief and human approval remain open.
 
 The opening frame exposed two gaps. The book asked for top-down, while the exported view followed the player at eye height. The woodland was bright green in the opening view. The words about autumn in the brief did not establish an autumn palette. A future handoff check should compare visible promises with a rendered frame as well as comparing recipes.
+
+## Study 24 · Can a reference change the game a second session inherits?
+
+A fresh Sol session received the timed Amberwick book from Study 23, a frame of the green lane and an externally generated autumn village reference. The request was to keep the existing village layout, movement, delivery stops and deadline while revising the visuals in the editable book. The image showed three cottages at a fork, copper and gold trees, a violet sky, hanging lanterns and airborne leaves.
+
+### Two paths through the same book
+
+The agent used the tools at `70a9967`. Its first style settings changed the shell while the map retained its original kit. It recovered by specifying a geocube, dusk and a custom palette. That version retained the grid, player, guide and delivery rules. The geocube rebuilt the outdoors. Its page retained 21 of the original 33 named geometry groups under the comparison below.
+
+In a separate checkout we added `glyphs.paint` and applied the reference colors directly to the original meadow map. The paint pass runs after tile placement. It preserves baked shading, including the alpha of grass cards. Optional lantern spans use straight path tiles and the local ground height. The poles, lanterns and bands use three instanced meshes. Leaves use one more. These additions are visual only. They introduce no collision or win conditions.
+
+Both paths passed the six delivery orders, duplicate visit and deadline checks from Study 23. We checked the same game inventory and level references, grid, entities, camera, guide, events and gameplay manifest. For geometry, compare the referenced groups file from each exported level by name and its quantized position fields (q, o, s). The paint path retained all 33 groups. This check excludes colors, independent texture cards and new scene decorations. Replanning each saved book without its generated refs reproduced its corresponding level manifest exactly.
+
+### A small Dream Loop for the CLI and MCP
+
+Start with `get_catalyst({id:"game-studio",stage:"reference"})`. Follow the paint and compare stages as needed. Each stage fits the 512-byte guidance test. The creator supplies an image or invites a host to generate one. The agent interprets it, edits a book, renders the same view and checks the revision. No image service or collection of user work is built into this path. The blind run preceded these stages, so their effect on discovery and cost is still unmeasured.
+
+For example, on a level called village, set `/levels/village/glyphs/paint` to this object, merging existing fields when appropriate.
+
+```json
+{
+  "foliage": [
+    "#ae2137",
+    "#d4391c",
+    "#f55c15",
+    "#ff9810"
+  ],
+  "grass": "#d89138",
+  "ground": "#b17730",
+  "bark": "#703533",
+  "path": "#ffb668",
+  "rock": "#936077",
+  "horizon": "#ffae87",
+  "zenith": "#7c4eae",
+  "haze": "#d48798",
+  "cloud": "#ffc1ae",
+  "ridge": "#994f7c",
+  "roof": "#8c4341",
+  "wall": "#ffbd72",
+  "lanterns": "#ff9515",
+  "leaves": [
+    "#f9a222",
+    "#d83e0b",
+    "#ffce57",
+    "#ae1c2e"
+  ]
+}
+```
+
+### Where the visual check mattered
+
+The geocube level reached its HUD in a direct Chromium test, but the captured view was a nearly bare burgundy landscape. The shell stalled during warmup and the renderer emitted sampler warnings in this software WebGL environment. The cause is unresolved. Passing a level manifest comparison did not establish that the woodland was visible.
+
+The first paint frame showed turned crowns, a warm sky and the lanterns. Grass still read as green. Its color came from the cutout texture, which the face color had not changed. The follow-up also recolors blade, rock and cloud textures, preserving their alpha. This is why the compare stage asks for a real frame. The artwork remains a direction for the scene. Matching the reference's arrangement of cottages would require a separate decision about layout or camera.

@@ -229,3 +229,22 @@ it('keeps shadow build order distinct from page order when releasing tile source
   expect(P.sky).toEqual({ x: 0 });
   expect(P.map.cells.map((c) => c.c)).toEqual([0, 1, 2]);
 });
+
+describe('reference paint on a retained glyph map', () => {
+  it('keeps the same walk and geometry, spans only the straight tile, and leaves the default page bare', async () => {
+    const buildStage = tileStage(x => x / 100);
+    const base = level(['###']);
+    const paint = { ground: '#c28030', lanterns: '#ffa300', leaves: '#dd2222', horizon: '#ffaa80' };
+    const before = await assembleGridScene({ level: base }, {}, { buildStage });
+    const after = await assembleGridScene({ level: { ...base, paint } }, {}, { buildStage });
+    expect(before.mapDecor).toBeUndefined();
+    expect(after.walk).toEqual(before.walk);
+    expect(after.colliders).toEqual(before.colliders);
+    expect(after.faces.map(f => f.corners)).toEqual(before.faces.map(f => f.corners));
+    expect(after.faces[0].fill).not.toBe(before.faces[0].fill);
+    expect(after.sky.horizon).toEqual([255, 170, 128]);
+    expect(after.mapDecor.spans).toHaveLength(1);
+    expect(after.mapDecor.spans[0][0][0]).toBe(36);
+    expect(after.mapDecor.leaves).toEqual(['#dd2222']);
+  });
+});

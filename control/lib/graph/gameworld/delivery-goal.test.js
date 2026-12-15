@@ -178,3 +178,17 @@ it('can keep the festival clock without losing at dusk or advertising a deadline
   expect(p.end()).toEqual(['success']);
   expect(() => plan({ stops, clock: 'yes' })).toThrow(/clock/);
 });
+
+it('keeps map paint in the level order without moving any delivery target', () => {
+  const paint = { foliage: ['#ad2525', '#ff9014'], haze: '#bc7980' };
+  const world = { id: 'light', levels: { village: { glyphs: { rows: ['H.S.W', '#####'],
+    key: { H: { use: 'house' }, S: { use: 'shop' }, W: { use: 'workshop' } } }, goal: { deliver: route } } } };
+  const level = () => runSteps(world, { ref: 'sk_light' }).find(s => s.key === 'level-village-0').order.manifest;
+  const base = level();
+  world.levels.village.glyphs.paint = paint;
+  expect(level()).toEqual({ ...base, level: { ...base.level, paint } });
+  for (const invalid of [{ foliage: [] }, { ground: 'brown' }, { roof: ['#fefefe'] }, { house: '#abcdef' }]) {
+    world.levels.village.glyphs.paint = invalid;
+    expect(level).toThrow(/paint/);
+  }
+});
