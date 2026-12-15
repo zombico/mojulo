@@ -471,6 +471,10 @@ export function layeredShadingNormals(mesh, recipe = {}, { crease = 35, quantum 
   authoredNormals(mesh, rest, out);
   volumeNormals(mesh, recipe, out);
   if (recipe?.parts?.torso?.jointRadius) blendJointNormals(mesh, out, recipe.parts.torso.jointRadius);
+  if (mesh.lumbarNormals) F.forEach((tri, fi) => tri.forEach((vi, k) => {
+    const target = mesh.lumbarNormals.get(vi);
+    if (target) out[fi][k] = unit(out[fi][k].map((x, j) => x + target[3] * (target[j] - x)));
+  }));
   const ew = typeof ellipsoid === 'object' && ellipsoid ? ellipsoid.w : ellipsoid;
   if (!proxy && ew > 0) return headEllipsoidNormals(mesh, rest, out, ew, ellipsoid?.nose ?? 1, ellipsoid?.brow ?? 1);
   if (!proxy) return out;

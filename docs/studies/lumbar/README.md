@@ -21,7 +21,29 @@ gentler convexity. A shallow inset at the lower torso and a blend of outward
 surface normals across both lofts soften the overlap. These corrections ramp
 in with relative bend. Rest and pure hip hinge must have zero displacement.
 
-This is a post-skinning experiment. The skeleton, topology, production recipes
-and exports are unchanged. The two surfaces still overlap and the normal search
-runs offline. Before runtime use, cache local neighborhoods, check waist clearance
-under clothing and validate intermediate poses and additional proportions.
+## Clothing comparison
+
+Append `--clothes` to both Node commands to produce Lumbar-Fit.html.
+This uses a modern anime female in a fitted dress, Saikyo in a woven shirt and
+trousers and a realistic male using Law 90 in the same trouser outfit.
+The two views share the same fitted rest garments. Highlight underlying body
+shows the painted coverage behind the fabric in peach. The waist crop hides
+limbs and leaves edges open. Inspect the full figure for context.
+
+## Integration
+
+Use `poseLayered(mesh, recipe, pose, { R, skin, lumbar: true })` to enable
+the shared field after skinning. The optional `mesh.lumbarNormals` map is
+consumed by layeredShadingNormals. Neighborhoods are cached per immutable
+rest vertex array. The skeleton, bindings and clip exporter are unchanged.
+This CPU posing option does not bake itself into skeletal animation exports.
+
+For a tucked outfit call `fitLumbarLayers(recipe.parts)` once on a fresh
+expanded recipe before compilation. It grades the shirt to the belt edge,
+rebuilds resampled buckle blocks and insets the skirt lining near the seat.
+The construction pass may change accessory topology. Recompile and bind
+after that pass. Keep untucked garments on their own fit.
+
+The Law 90 crew collar has 32 degenerate triangles before posing. The
+capture reports this specific known failure and rejects other audit errors.
+This comparison checks static poses, not continuous cloth collision.

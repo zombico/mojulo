@@ -10,7 +10,7 @@ button{background:#1b5060;color:white;min-width:145px}section{flex:1;min-width:0
 <nav><select id="pose" aria-label="Pose"><option>Rest</option><option selected>Forward curl</option><option>Back arch</option><option>Side bend</option><option>Crouch and twist</option><option>Hip hinge</option></select>
 <select id="view" aria-label="Crop"><option>Waist cutaway</option><option>Trunk</option><option>Full figure</option></select>
 <select id="angle" aria-label="Camera"><option value="90">Profile</option><option value="145">Rear ¾</option><option value="32">Front ¾</option><option value="0">Front</option></select>
-<button id="chain" aria-pressed="true">Smoothed</button></nav>
+<button id="chain" aria-pressed="true">Smoothed</button><label hidden id="layers"><input type="checkbox" id="shell"> Highlight underlying body</label></nav>
 <main><section><h2>Modern anime</h2><canvas></canvas></section><section><h2>Saikyo</h2><canvas></canvas></section><section><h2>Realistic · 90</h2><canvas></canvas></section></main>
 <p id="status">Loading geometry…</p>
 <script>
@@ -24,24 +24,33 @@ function panel(canvas,d){
  const gl=canvas.getContext('webgl2',{antialias:true,preserveDrawingBuffer:true});
  if(!gl)throw Error('WebGL2 required');
  const program=gl.createProgram();
- for(const [type,src] of [[gl.VERTEX_SHADER,`layout(location=0) in vec3 pos;layout(location=1) in vec3 normal;
+ for(const [type,src] of [[gl.VERTEX_SHADER,`layout(location=0) in vec3 pos;layout(location=1) in vec3 normal;layout(location=2) in vec3 tint;out vec3 color;
  uniform vec3 origin;uniform vec4 cam;out vec3 n;
  vec3 rotate(vec3 v){float a=cam.x,b=cam.y;v.xy=mat2(cos(a),-sin(a),sin(a),cos(a))*v.xy;v.yz=mat2(cos(b),sin(b),-sin(b),cos(b))*v.yz;return v;}
- void main(){vec3 q=rotate(pos-origin);gl_Position=vec4(q.x*cam.w*cam.z,q.z*cam.z,-q.y*.45,1.);n=rotate(normal);}`],
- [gl.FRAGMENT_SHADER,`precision highp float;in vec3 n;out vec4 pixel;
- void main(){float key=dot(normalize(n),normalize(vec3(-.64,.43,.76)));vec3 c=mix(vec3(.35,.41,.48),vec3(.85,.87,.87),smoothstep(-.55,.96,key));pixel=vec4(c,1.);}`]]){
+ void main(){vec3 q=rotate(pos-origin);gl_Position=vec4(q.x*cam.w*cam.z,q.z*cam.z,-q.y*.45,1.);n=rotate(normal);color=tint;}`],
+ [gl.FRAGMENT_SHADER,`precision highp float;in vec3 n;in vec3 color;out vec4 pixel;
+ void main(){float key=dot(normalize(n),normalize(vec3(-.64,.43,.76)));vec3 c=mix(vec3(.35,.41,.48),vec3(.85,.87,.87),smoothstep(-.55,.96,key));pixel=vec4(c*color*1.16,1.);}`]]){
  const sh=gl.createShader(type);gl.shaderSource(sh,'#version 300 es\n'+src);gl.compileShader(sh);
  if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(sh));gl.attachShader(program,sh);
  }
  gl.linkProgram(program);gl.useProgram(program);gl.enable(gl.DEPTH_TEST);gl.clearColor(.90,.91,.89,1);
  const faces=d.faces;
  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,faces,gl.STATIC_DRAW);
+ gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.enableVertexAttribArray(2);
+ gl.vertexAttribPointer(2,3,gl.UNSIGNED_BYTE,true,0,0);
+ const colorBuffer=gl.getParameter(gl.ARRAY_BUFFER_BINDING);
+ let diagnostic;
  const buffers=[0,1].map(i=>{const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,3,gl.FLOAT,false,0,0);return b});
  let prev,drag;
  canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,yaw,pitch]};
  canvas.onlostpointercapture=()=>drag=null;
  canvas.onpointermove=e=>{if(drag){yaw=drag[2]+(e.clientX-drag[0])*.5;pitch=Math.max(-.75,Math.min(.75,drag[3]+(e.clientY-drag[1])*.006));render()}};
  return (i,v)=>{
+ if(diagnostic!==$('shell').checked){
+   diagnostic=$('shell').checked;
+   gl.bindBuffer(gl.ARRAY_BUFFER,colorBuffer);
+   gl.bufferData(gl.ARRAY_BUFFER,diagnostic?d.diagnostic:d.colors,gl.STATIC_DRAW);
+ }
  const {points,neck,hip,waist,shading}=d.frames[i],key=i*2+side;
  if(prev!==key){
   const p=new Float32Array(points.length/2),n=new Float32Array(p.length);
@@ -63,13 +72,19 @@ function panel(canvas,d){
  gl.viewport(0,0,w,h);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
  const center=v===0?waist:v===1?hip.map((x,j)=>(x+neck[j])*.5+(j===2?.09:0)):[0,0,.95];
  gl.uniform3fv(gl.getUniformLocation(program,'origin'),center);
- gl.uniform4f(gl.getUniformLocation(program,'cam'),yaw*Math.PI/180,pitch,[4.55,1.48,.92][v],h/w);
+ gl.uniform4f(gl.getUniformLocation(program,'cam'),yaw*Math.PI/180,pitch,[4.25,1.48,.92][v],h/w);
  gl.drawElements(gl.TRIANGLES,v===0?d.trunkCount:faces.length,gl.UNSIGNED_INT,0);
  }
 }
 let panels=[];
 function render(){panels.forEach(fn=>fn($('pose').selectedIndex,$('view').selectedIndex))}
 window.ready=Promise.all(data.map(async(d,i)=>{
+ if(d.diagnostic){
+   d.diagnostic=await unpack(d.diagnostic,Uint8Array);
+   $('layers').hidden=false;
+   $('shell').onchange=render;
+ }
+ d.colors=await unpack(d.colors,Uint8Array);
  d.faces=await unpack(d.faces,Uint32Array);
  for(const f of d.frames){f.points=await unpack(f.points,Int16Array);f.shading=await unpack(f.shading,Int8Array)}
  return panel(document.querySelectorAll('canvas')[i],d)
