@@ -73,3 +73,11 @@ With correctives enabled, the biceps rounds through mid-flexion. The second targ
 A lateral raise exposed two overlapping closed surfaces at the shoulder. Law 90 now removes the inner arm cap and matching torso patch, bridges their oriented boundaries and blends the two neighboring rows. The original clavicle, scapula and wrist motion remains in place. The blend runs during compilation and binding, without a per-frame solver.
 
 The front and rear studies of Mei and Jonah cover 0° to 180° in 5° steps. The regression test checks that every seam edge is paired with opposite winding, that both arms reach the five reference elevations and that no seam edge exceeds 28% of upper-arm length in the athletic female fixture. Short edges can still elongate at full elevation. Check reaching across the chest, a planted hand and sleeve clearance separately.
+
+## Reaching and bracing
+
+The forward reach, crossed arms, hands behind the head and two-handed wall push use the existing shoulder, arm and hand bones. The rear armpit now shares some arm rotation with the shoulder fold. A crease remains under strong adduction. The behind-head pose uses a small forward neck bend fitted per figure. It is a pose study without a general skull or finger collision solve.
+
+For a flat wall, call `palmBraceFrame(mesh,skin,R,side,{at,approach,face})` from `palm-brace.js` once per hand and wall orientation. The approach points into the wall and face points along the fingers. Supply that frame as the `lock` option to `reachTarget`, reusing the previous solution's x as the seed through the push. The default palmHeel feature remains available for unconstrained reaches. This helper requires the complete rigged hand and its visible digits.
+
+In five two-handed samples from 0° through 12° of trunk hinge, the nearest vertex of each digit and palm was within 0.5 mm of the wall on Mei and Jonah. The 17-sample right-hand profile showed peak penetration below 0.3 mm on both figures. The reference open hand reached 24.6 mm and 35.8 mm through the plane respectively. These are sampled mesh measurements before clip interpolation.

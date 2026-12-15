@@ -123,7 +123,23 @@ export function stitchShoulders(mesh,parts) {
     faceIds:mesh.faceIds.filter(keep).concat(extra.map(e=>e.id))};
 }
 
-export function smoothSocketWeights(links,per,topFour) {
+export function smoothSocketWeights(links,per,topFour,vertices,R) {
+  // In the posterior axillary fold, pass part of the humeral rotation
+  // through the existing half-angle bone before smoothing the seam.
+  for (const [i] of links) {
+    const p=vertices[i], side=p[0]>0?'R':'L', center=R.joints['shoulder'+side];
+    const arm=R.boneIndex['upperArm'+side], fold=R.boneIndex['shoulderFold'+side];
+    if (fold===undefined || !center) continue;
+    const scale=Math.abs(center[0]), w=Object.fromEntries(per[i]);
+    const back=ramp((center[1]-p[1])/(.29*scale));
+    const under=ramp((center[2]-p[2]+.06*scale)/(.38*scale));
+    const carry=(w[arm]??0)*.58*back*under;
+    if (carry) {
+      w[arm]-=carry;
+      w[fold]=(w[fold]??0)+carry;
+      per[i]=topFour(w);
+    }
+  }
   // Bound inverse-distance weighting on both ends. A short crease must
   // not isolate the adjacent long edge when the arm rotates overhead.
   for (let pass=0;pass<10;pass++) {

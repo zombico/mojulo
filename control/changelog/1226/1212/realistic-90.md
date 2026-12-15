@@ -37,3 +37,5 @@ The Law 90 pelvis rotates about the solved hip sockets. Deep two-foot squats all
 Law 90 arms share a single elbow ring with separate texture coordinates on each side. Clips packed with correctives use two bend targets per arm to round the biceps and compress the inside of deep curls. The skeleton and wrist path stay unchanged.
 
 Law 90 shoulders now join the outer deltoid to the chest and back. The armpit follows the shoulder fold and ribs through elevation. The join uses existing bones and four skin weights per vertex.
+
+The rear shoulder fold now shares the rotation of a forward reach. A new opt-in palm brace fits a locked reach to the compiled hand surface. Stepping reaches that miss with the hand aim at its limit can retry from the solved stance.
