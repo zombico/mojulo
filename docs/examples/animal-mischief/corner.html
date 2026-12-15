@@ -114,6 +114,7 @@ import {menu,souvenirs,bins,storageKey,backpack,stashPicnic,reward,collect,eat,n
 import {trinket,startDial,turn as turnDial,warmth,listen,rummage,makeBin} from 'bin';
 import {fenceSteps,fenceGrip,supports,canClimb,fencePose,footHeight,handOffset,anchorHeight,shaftPose,trunkPose,transfer,roofHeight,jumpPose,maxJump} from 'climb';
 import {residentialRow,sharedGardens} from 'residential';
+import {brushMotion,brushWeight} from 'brush';
 import {cycle,pawStep} from 'pace';
 import {gardens,gardenAt,lots,rear as gateLine,garages,onRoof,highRoutes,highStep,supportPoint,rails,cap,railWidth,stride,footfall,nearRail,along,landing,yardAt,spots} from 'yards';
 import {end,routines,smooth,timeLabel,windowFade} from 'evening';
@@ -1105,6 +1106,34 @@ for(const side of [1,-1]){
   {side,front:false,upper:joint('thigh'),lower:joint('shin'),tip:joint('meta'),ends:[joint('toes')]});
 }
 const tail=[bones.tail,bones.tailEnd];
+const brush=brushMotion();
+// Grande's closed tail mesh and its overlaid rings ship rigidly bound
+// to the base. Give both the same continuous weights in bind space.
+const brushRest=bones.tailEnd.position.clone().sub(bones.tail.position);
+glb.scene.traverse(m=>{
+ if(!m.isSkinnedMesh)return;
+ const base=m.skeleton.bones.indexOf(bones.tail),tip=m.skeleton.bones.indexOf(bones.tailEnd);
+ if(base<0||tip<0)return;
+ const {position,skinIndex,skinWeight}=m.geometry.attributes;
+ for(let i=0;i<position.count;i++){
+  if(skinIndex.getX(i)!==base||skinWeight.getX(i)!==1)continue;
+  const t=brushWeight((position.getY(i)-bones.tail.position.y)/brushRest.y);
+  skinIndex.setY(i,tip);skinWeight.setXY(i,1-t,t);
+ }
+});
+function carryBrush(dt,turn,rail,running){
+ const phase=2*pi*(rail?travel/stride:walked/cycle);
+ const weight=rail?pace:running?1:smooth(0,1,groundBlend);
+ const {yaw,curl,pitch,bend}=brush.step(dt,{turn,phase,pace:weight,rail,run:running,time:seconds});
+ const [base,tip]=tail;
+ // Sibling bones in mascot space. Move the outer pivot with the base,
+ // then flex around that pivot. Keep the bind length through clip blends.
+ tip.position.copy(brushRest).applyQuaternion(base.quaternion).add(base.position);
+ tip.quaternion.copy(base.quaternion);
+ rotate(tail,base.position.clone(),pitch,0,0);
+ rotate([tip],tip.position.clone(),bend,0,curl);
+ rotate(tail,base.position.clone(),0,0,yaw);
+}
 const balancingBody=[bones.pelvis,bones.torso,bones.neck,bones.rump,...face,...tail];
 let travel=0,pace=0,balance=0;
 function alignBone(b,from,to){
@@ -1165,7 +1194,7 @@ function groundPace(dt,distance,walking,settling){
  // A longer, independent glance once every four strides.
  const curious=Math.sin(phase*.25);
  rotate(face,bones.head.position.clone(),w*(.042*bob-.065+.084*curious),.058*w*sway,w*(.09*curious-.17*balance-bend*.62));
- rotate(tail,bones.tail.position.clone(),w*(-.18+.057*Math.cos(phase*2-.87)),0,w*(.17*Math.sin(phase-1.1)-.33*balance));
+
  for(const {side,front,upper,lower,tip,ends} of legs){
   const step=pawStep(walked,side,front);
   const first=lower.position.clone().sub(upper.position),second=tip.position.clone().sub(lower.position);
@@ -1200,8 +1229,7 @@ function narrowWalk(dt,distance){
  const lift=amount*(.101+.006*pace*Math.cos(phase*2));
  for(const b of balancingBody){b.position.x+=lean*amount;b.position.z+=lift}
  rotate(face,bones.head.position.clone(),-.035*amount,-roll*.75,0);
- const sweep=-.21*Math.sin(phase-.54)*pace+.07*Math.sin(seconds*1.64)-balance*.36;
- rotate(tail,bones.tail.position.clone(),-.23*amount,0,amount*sweep);
+ if(climb)rotate(tail,bones.tail.position.clone(),-.23*amount,0,0);
  // The root is at the hips. Centre the support polygon over the route.
  panda.position.x+=Math.sin(facing)*.2*panda.scale.x*amount;
  panda.position.y-=Math.cos(facing)*.2*panda.scale.x*amount;
@@ -1325,7 +1353,7 @@ function view(index){
  if(garden.status().carrying)garden.drop();
  latched=looking=tracking=false;binBlend=0;
  if(heist)leaveBin();
- groundBlend=walked=travel=pace=balance=0;camBlend=null;riding=false;track=climb=branch=jump=null;until=alert=0;seen=false;
+ brush.reset();groundBlend=walked=travel=pace=balance=0;camBlend=null;riding=false;track=climb=branch=jump=null;until=alert=0;seen=false;
  const n=Number(index);yardView=n===5||n===0||n===14;
  [x,y,yaw,facing,dist,height,pitch]=[
   [-.51,3.09,.058,-1.88,3.78,1.34,-.018],
@@ -1933,6 +1961,8 @@ function move(dt){
  balance+=(T.MathUtils.clamp(Math.sin(yawDelta)/Math.max(.01,dt*6),-1,1)-balance)*(1-Math.exp(-dt*8));
  groundPace(dt,Math.hypot(x-ox,y-oy),moving&&!low&&!run&&!climb,!moving&&!low&&!pose&&!climb);
  narrowWalk(dt,wasClimbing?0:Math.hypot(x-ox,y-oy));
+ if(climb||jump||wasClimbing)brush.reset();
+ else carryBrush(dt,yawDelta,!!(riding||track||branch),current===clips.gallop);
  feet.visible=(!climb&&!jump)||z<.05;feet.position.set(x,y,z+.029);
  feet.scale.set(riding||track||branch ? railWidth*1.16 : 2.14,riding||track||branch?1.14:1.58,1);
  feet.rotation.z=facing;

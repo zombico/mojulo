@@ -49,6 +49,7 @@ const imports = { core:uri(vendor('three.core.min.js')), three:uri(vendor('three
   ...(corner ? {
     reactions:uri(read(base+'rupa/reactions.js')),
     backyard:uri(read('backyard.mjs').replace('../../../control/lib/graph/rupa/reactions.js','reactions')),
+    brush:uri(read('brush.mjs')),
     pace:uri(read('pace.mjs')),
     residential:uri(read('lots.mjs')),
     neighbours:uri(read('neighbours.mjs').replace('./backyard.mjs','backyard').replace('./yards.mjs','yards')),

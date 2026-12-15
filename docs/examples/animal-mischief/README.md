@@ -147,6 +147,10 @@ Enter the pumpkin patch from the fence or press **G** to start beside the loose 
 
 Walk with **WASD** to see Grande pace. The front paw follows the hind paw on the same side, with a brief overlap across pairs. The stride follows distance travelled, so pushing into a closed fence stops the cycle. The shoulders and hips twist against one another as the nose looks around. The pad paths assume flat ground and straight travel. Turns use a body lean and the slope follows the root. **Shift** still selects the gallop. The narrow walk uses its own fence and branch targets.
 
+### Tail motion
+
+Walk forward, change diagonals and release the keys to watch the last rings follow the turn. The Annex viewer blends Grande’s rigid brush and its coat onto the existing outer joint at load time. The pivot follows the base at its original distance. The tip lags the change in heading and settles after the turn. Fence walking has a wider counterbalance, while galloping hands the pitch back to the run clip. These are pose adjustments without terrain or prop collision.
+
 ### Above the lane
 
 Press **0** to start on the fence above the pumpkin patch. Leave the camera where it starts for these directions.
