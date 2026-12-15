@@ -35,6 +35,7 @@ import { surfacePinFrame, placeSurfaceOffset, surfaceLocalOffset } from './surfa
 import * as dmath from '../../util/dmath.js';
 import { stitchHips } from './hip-stitch.js';
 import { stitchWrists } from './figure-continuity.js';
+import { stitchShoulders } from './shoulder-stitch.js';
 import { stitchElbows } from './elbow-support.js';
 import { stitchAnkles } from './ankle-stitch.js';
 import { stitchNeck } from './neck-stitch.js';
@@ -276,6 +277,7 @@ export function compileLayered(recipe, dials = {}, { details = true, creases = t
   // absent, the mesh as built)
   if (recipe.parts.neck?.sharedBase && recipe.parts.torso) mesh = stitchNeck(mesh, recipe.parts);
   if (recipe.parts.footR?.sharedAnkle || recipe.parts.footL?.sharedAnkle) mesh = stitchAnkles(mesh, recipe.parts);
+  if (recipe.parts.torso?.sockets) mesh = stitchShoulders(mesh,recipe.parts);
   if (recipe.parts.upperArmR?.sharedElbow || recipe.parts.upperArmL?.sharedElbow) mesh = stitchElbows(mesh,recipe.parts);
   if (recipe.parts.foreArmR?.sharedWrist || recipe.parts.foreArmL?.sharedWrist) mesh = stitchWrists(mesh, recipe.parts);
   if (recipe.parts.pelvis?.sharedHip) {

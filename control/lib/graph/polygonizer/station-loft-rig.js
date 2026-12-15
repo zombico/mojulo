@@ -1,3 +1,4 @@
+import { smoothSocketWeights } from "./shoulder-stitch.js";
 import { hipOffsets } from './hip-support.js';
 /**
  * station-loft-rig — a LAYERED solid's rig: declared bindings, a rest skeleton, posing with planted toes,
@@ -752,6 +753,7 @@ export function bindLayered(mesh, recipe, R = validateRig(recipe.rig)) {
       if (R.directionalBlades && (part === 'torso' || part === 'top_body')) per[i] = bladeBlend(mesh.vertices[i], per[i], R) ?? per[i];
     }
   }
+  if (mesh.socketLinks) smoothSocketWeights(mesh.socketLinks,per,topFour);
   const joints = [], weights = [], dominant = [];
   for (let i = 0; i < n; i++) { const e = per[i]; if (!e) throw new Error(`station-loft-rig: vertex ${mesh.pointIds[i]} unbound`); const j = [0, 0, 0, 0], w = [0, 0, 0, 0]; e.forEach(([bi, ww], k) => { j[k] = bi; w[k] = ww; }); joints.push(j); weights.push(w); dominant.push(e.reduce((b, x) => (x[1] > b[1] ? x : b), e[0])[0]); }
   const hairFollow = recipe.parts.hair?.hairFollow;

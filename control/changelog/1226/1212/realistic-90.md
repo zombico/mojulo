@@ -35,3 +35,5 @@ In two-foot squats the pelvis now rolls with the solved thighs while the torso r
 The Law 90 pelvis rotates about the solved hip sockets. Deep two-foot squats allow a later tuck, and the central glute now follows part of the thigh rotation through the existing hip fold. No new bones or corrective targets are required.
 
 Law 90 arms share a single elbow ring with separate texture coordinates on each side. Clips packed with correctives use two bend targets per arm to round the biceps and compress the inside of deep curls. The skeleton and wrist path stay unchanged.
+
+Law 90 shoulders now join the outer deltoid to the chest and back. The armpit follows the shoulder fold and ribs through elevation. The join uses existing bones and four skin weights per vertex.

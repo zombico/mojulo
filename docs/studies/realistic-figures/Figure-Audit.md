@@ -67,3 +67,9 @@ The upper seat stays tied to the waist, while a rear and lateral weight field gi
 Mei and Jonah were compared at curl settings of 0°, 45°, 90°, 120° and 145°. The lateral carrying angle gives about 7° between the bone directions at rest and 144.4° at the deepest setting. The arm lofts now share one ring without internal caps. The skin atlas keeps an address for each side. Bone-only playback gets the shared surface and the smaller elbow fold.
 
 With correctives enabled, the biceps rounds through mid-flexion. The second target compresses the opposing surfaces as they approach. At 120° and 145° the sampled front vertices between 6% and 64% of upper-arm length from the pivot stayed on their respective sides of the bend bisector in both profiles. This checks local clearance only. It does not rule out triangle intersections or cover every build and shoulder rotation.
+
+## Shoulder elevation
+
+A lateral raise exposed two overlapping closed surfaces at the shoulder. Law 90 now removes the inner arm cap and matching torso patch, bridges their oriented boundaries and blends the two neighboring rows. The original clavicle, scapula and wrist motion remains in place. The blend runs during compilation and binding, without a per-frame solver.
+
+The front and rear studies of Mei and Jonah cover 0° to 180° in 5° steps. The regression test checks that every seam edge is paired with opposite winding, that both arms reach the five reference elevations and that no seam edge exceeds 28% of upper-arm length in the athletic female fixture. Short edges can still elongate at full elevation. Check reaching across the chest, a planted hand and sleeve clearance separately.
