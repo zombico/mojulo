@@ -88,3 +88,27 @@ it('fades jaw spill behind the ears while keeping the chin articulated', () => {
   expect(bind(-.28)[b.neckUpper]).toBeGreaterThan(0);
   expect(bind(.5)[b.jaw]).toBeCloseTo(.4, 10);
 });
+
+it('lets the skull settle under extension without increasing the requested gaze', () => {
+  const pose = { neck: { pitch: 40 }, head: { pitch: 15 } };
+  const { nodes, frame } = solve(pose);
+  const height = R.joints.headBase[2] - R.joints.neckHub[2];
+  const rise = (nodes.headBase[2] - nodes.neckHub[2]) / height;
+  expect(rise).toBeGreaterThan(0.87);
+  expect(rise).toBeLessThan(0.91);
+  expect(frame('head').m[1][1]).toBeCloseTo(Math.cos(55*Math.PI/180), 8);
+  expect(frame('neckUpper').m[1][1]).toBeLessThan(Math.cos(40*Math.PI/180));
+});
+
+it('spreads chin traction down the throat without changing the jaw or the shirt', () => {
+  const hub = R.joints.neckHub, h = R.joints.headBase[2] - hub[2];
+  const b = { ...R.boneIndex, jaw: R.bones.length };
+  const weights = (z, skin) => cervicalWeights([hub[0], hub[1]+.35*h, hub[2]+z*h],
+    [[b.jaw,.1],[b.neck,.9]], { ...R, boneIndex: b }, skin);
+  const low = weights(.38,true), high = weights(.55,true);
+  expect(low[b.head]).toBeGreaterThan(.1);
+  expect(high[b.head]).toBeGreaterThan(low[b.head]);
+  expect(high[b.jaw]).toBeCloseTo(.1, 10);
+  expect(Object.values(high).reduce((a,b)=>a+b)).toBeCloseTo(1,10);
+  expect(weights(.55,false)[b.head]).toBeUndefined();
+});

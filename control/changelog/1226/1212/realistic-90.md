@@ -9,3 +9,5 @@ The skin normal map softens the inner fold relative to the fitted globe during b
 The Law 90 skin bake adds seeded pigment and roughness variation on exposed facial skin. Fine variation fades on coarser texture pages. The L2 close-up normal map also carries stronger pore relief. Existing freckle and mark settings remain independent.
 
 The Law 90 realistic rig bends and turns through three neck spans below the independent head pivot. Two extra bones carry the middle and upper neck. The rear skin widens under the skull and shares a continuous blend across the attachment ring. A raw head-only lift leaves the neck joints stationary. Earlier versions retain their original skeletons.
+
+During upward looks, the middle and upper spans take more of the bend as the neck extends relative to the chest. The rear skin distributes compression over a longer section of the neck. The front skin shares chin movement farther down the throat while preserving the separate jaw channel. The rig uses the same bone count and four-weight limit.
