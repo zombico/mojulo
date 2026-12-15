@@ -1,5 +1,6 @@
 // Opt-in study on the existing kit pass. Keep both slices, their end
 // rings and the rotor. Roll the front of each cuff around the overlap.
+import { frameBuckle } from './body-relational-kit.js';
 import { facing } from './garment-finish.js';
 const round = n => Math.round(n * 1e6) / 1e6;
 const clamp = n => Math.min(1, Math.max(0, n));
@@ -134,6 +135,73 @@ export function clearBodice(rows, inner, easeAt) {
       const side = slot.startsWith('frontSide');
       p[0] = round(x + Math.sign(x) * gap * (side ? .82 : .25));
       p[1] = round(Math.max(p[1], y + gap));
+    }
+  }
+}
+
+// Optional construction pass on a fresh, tucked outfit before compilation.
+// Keep underlayers inside the waistband and the turned skirt lining inside
+// the outer wall as it approaches the seat. Leave the hem and its fold alone.
+export function fitLumbarLayers(parts) {
+  const { top_torso: shirt, belt_pelvis: belt, skirt_skirt: skirt } = parts;
+  // Muscle resampling treats blocks on the pelvis as cloth. Reconstruct the
+  // metal frame from the final band when the original blocks were densified.
+  const buckle = parts.beltBuckleTop_pelvis;
+  if (belt && buckle?.stations[0].id === 'c0' && belt.stations.length >= 6) {
+    const rebuilt = frameBuckle(belt, 'beltBuckle', { group: buckle.group });
+    for (const [id, piece] of Object.entries(rebuilt)) {
+      const key = id + '_pelvis';
+      if (parts[key]) parts[key] = { ...piece, bind: { bone: belt.bind.bone }, group: parts[key].group };
+    }
+  }
+  if (belt && shirt) {
+    const rim = belt.stations.at(-1).points;
+    // The shirt and band have different angular resolutions. Intersect
+    // each shirt ray with the actual rim rather than matching slot names.
+    const ring = Object.values(rim).sort((a,b) => Math.atan2(a[1],a[0]) - Math.atan2(b[1],b[0]));
+    const rise = rim.front[2] - belt.stations[0].points.front[2];
+    if (rise > 0) for (const row of shirt.stations) {
+      for (const p of Object.values(row.points)) {
+        if (p[2] < rim.front[2] - 1.5 * rise || p[2] >= rim.front[2] + rise) continue;
+        const t = clamp((p[2] - rim.front[2]) / rise);
+        let scale = 1;
+        for (let i = 0; i < ring.length; i++) {
+          const a = ring[i], b = ring[(i + 1) % ring.length];
+          const u = a[0]*p[1] - a[1]*p[0], v = p[0]*b[1] - p[1]*b[0];
+          if (u < 0 || v < 0 || u + v < 1e-10) continue;
+          scale = Math.min(1, (a[0]*b[1] - a[1]*b[0]) / (u + v));
+          break;
+        }
+        const gain = scale + (1 - scale) * t * t * (3 - 2 * t);
+        p[0] = round(p[0] * gain);
+        p[1] = round(p[1] * gain);
+      }
+    }
+  }
+  if (skirt) {
+    const rows = skirt.stations;
+    const hem = rows.findIndex((r, i) => i && r.points.front[2] > rows[i - 1].points.front[2]);
+    if (hem < 3 || rows.length <= hem + 1) return;
+    // Reserve a little rear ease over the seat at the top of the lining.
+    // Fade to zero at the waistband and well before the hem.
+    const seat = 2 * hem - rows.length;
+    if (seat > 0) for (let i = 1; i < hem - 1; i++) {
+      const ease = .011 * Math.max(0, 1 - Math.abs(i - seat) / 2);
+      for (const p of Object.values(rows[i].points)) {
+        const rear = clamp(-p[1] / Math.max(.001, Math.hypot(p[0], p[1])));
+        p[1] = round(p[1] - ease * rear);
+      }
+    }
+    for (let i = hem + 1; i < rows.length; i++) {
+      const outer = rows[2 * hem - 1 - i];
+      if (!outer) continue;
+      const t = clamp((i - hem) / (rows.length - 1 - hem));
+      for (const [slot, p] of Object.entries(rows[i].points)) {
+        const q = outer.points[slot];
+        if (!q || Math.abs(q[2] - p[2]) > .001) continue;
+        const inset = .008 * t * t / Math.max(.001, Math.hypot(q[0], q[1]));
+        for (const k of [0, 1]) p[k] = round(q[k] * (1 - inset) + (p[k] - q[k]) * (1 - t * t));
+      }
     }
   }
 }

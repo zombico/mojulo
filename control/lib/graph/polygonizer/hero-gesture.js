@@ -33,8 +33,8 @@
  * posed triangles, depth = the distance to the nearest one), the check a placed hand needs and the readout reports.
  * Pure and deterministic: tables and functions of the mesh, the recipe and the pose alone.
  */
-import { lumbarTransition } from './lumbar-transition.js';
 import { validateRig, bindLayered, rigNodesAt, boneFrames, skinLayered, layeredClip } from './station-loft-rig.js';
+import { lumbarTransition, waistNormals } from './body-lumbar.js';
 import { correctiveRest } from './body-relational-correctives.js';
 import { validateAnimeExpression, resolveAnimeExpression } from './anime-head.js';
 import { westernExpressionErrors, resolveWesternExpression } from './humanoid-head.js';
@@ -493,14 +493,18 @@ export function rigidParts(mesh, skin, R, bone = 'head') {
  * same topology, its vertices posed. `rig` reuses an already validated rig and binding `{ R, skin }`. A sliced recipe's
  * CORRECTIVES (the realistic body's, body-relational-correctives.js) are added to the rest by the weights the pose drives
  * before it is skinned, as an engine's blend shapes are; a recipe without them skins its rest as it is.
+ * Optional lumbar:true carries fitted waist layers along the same bend after skinning.
  */
 export function poseLayered(mesh, recipe, pose, { lumbar = false, R = validateRig(recipe.rig), skin = bindLayered(mesh, recipe, R) } = {}) {
   const { nodes, report } = rigNodesAt(R, pose), rest = correctiveRest(mesh, recipe, nodes);
   const bones = boneFrames(R, R.joints, nodes);
   const vertices = skinLayered({ ...mesh, vertices: rest }, skin, bones);
-  // Opt-in for posed body studies only. Packed clips retain four-weight skinning.
-  const fitted = lumbar ? lumbarTransition({ ...mesh, joints:R.joints, indices:R.boneIndex }, { vertices, bones }) : vertices;
-  return { mesh: { ...mesh, vertices: fitted }, nodes, report };
+  if (lumbar) {
+    const body = { ...mesh, joints: R.joints, indices: R.boneIndex }, frame = { vertices, bones };
+    const bent = lumbarTransition({ ...body, vertices: rest }, frame);
+    if (bent !== vertices) return { mesh: { ...mesh, vertices: bent, lumbarNormals: waistNormals(body, frame, bent) }, nodes, report };
+  }
+  return { mesh: { ...mesh, vertices }, nodes, report };
 }
 
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];

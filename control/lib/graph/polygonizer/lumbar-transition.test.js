@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { lumbarTransition } from './lumbar-transition.js';
+import { lumbarTransition } from './body-lumbar.js';
 
 const mesh = {
   joints:{ pelvisHub:[0,0,0], navel:[0,0,1] }, indices:{pelvis:0,torso:1},
