@@ -100,3 +100,29 @@ export function carryWeight(recipe, mass) {
   }
   return { ...recipe, parts: { ...recipe.parts, neck: { ...neck, stations }, headSkin: { ...headSkin, mesh } } };
 }
+
+// Broad paired planes across the rear rib cage. The blade rises towards
+// the back of the arm, with a shallow channel between the lower traps.
+export function shapeUpperBack(recipe, definition) {
+  const { torso } = recipe.parts, J = recipe.rig.joints;
+  const span = Math.abs(J.shoulderR.at[0]), hub = J.neckHub.at[2];
+  const height = hub - J.navel.at[2];
+  const gain = Math.min(1.2, definition);
+  const stations = torso.stations.map(row => {
+    const points = {};
+    for (const slot of torso.slots) {
+      const p = row.points[slot];
+      const x = Math.abs(p[0]) / span, y = -p[1] / span, t = (hub - p[2]) / height;
+      const mask = ease(y / 0.28) * ease((0.99 - x) / 0.24) * ease((t + 0.09) / 0.20);
+      if (!mask) { points[slot] = p; continue; }
+      const groove = bell(x / 0.25) * bell((t - 0.36) / 0.61);
+      const blade = bell((x - 0.49) / 0.40) * bell((t - 0.36 + 0.31*(x - 0.49)) / 0.52);
+      const ridge = bell((x - 0.28) / 0.22) * bell((t - 0.39 - 0.70*(x - 0.28)) / 0.45);
+      const rear = bell((x - 0.75) / 0.30) * bell((t - 0.20) / 0.31);
+      const relief = 0.041*blade + 0.012*ridge + 0.032*rear - 0.039*groove;
+      points[slot] = [p[0], r6(p[1] - span * gain * mask * relief), p[2]];
+    }
+    return { ...row, points };
+  });
+  return { ...recipe, parts: { ...recipe.parts, torso: { ...torso, stations } } };
+}

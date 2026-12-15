@@ -88,6 +88,28 @@ export const HAND_POSES = Object.freeze({
 });
 /** Rodrigues: p turned about the line through `pivot` along unit `k` by `deg` degrees (right-handed). */
 const rotLine = (p, pivot, k, deg) => { const a = deg * Math.PI / 180, c = dmath.cos(a), s = dmath.sin(a); const v = sub(p, pivot), kv = cross(k, v), d = dot(k, v); return add(pivot, add(add(mul(v, c), mul(kv, s)), mul(k, d * (1 - c)))); };
+// Resolve a reach in the moving rib cage. A forward reach draws the blade
+// around the ribs, a pull draws it inward. Preserve the socket and arm path.
+function glideBlades(nodes) {
+  if (!nodes.girdleL || !nodes.girdleR) return;
+  const right = unit(sub(nodes.girdleR, nodes.girdleL));
+  const forward = unit(cross(sub(nodes.neckHub, nodes.navel), right));
+  const up = cross(right, forward);
+  for (const side of ['L', 'R']) {
+    const keys = SCAPULA_POINTS.map(k => k + side);
+    if (!nodes['clavicle' + side] || !keys.every(k => nodes[k])) continue;
+    const arm = unit(sub(nodes['elbow' + side], nodes['shoulder' + side]));
+    const reach = dot(arm, forward);
+    if (Math.abs(reach) < 1e-8) continue;
+    const pivot = add(nodes['clavicle' + side], mul(sub(nodes['girdle' + side], nodes['clavicle' + side]), 0.45));
+    const arc = (side === 'R' ? 1 : -1) * reach * 9;
+    for (const k of keys) {
+      const around = rotLine(nodes[k], pivot, up, arc);
+      nodes[k] = rotLine(around, pivot, right, 3.5 * reach);
+    }
+  }
+}
+
 /** The hand channels a rig with `hands` reads (`wrist<S>`, `fingers<S>`). */
 const handChannel = (R, n) => { const m = /^(wrist|fingers)([A-Z]\w*)$/.exec(n); return !!(m && R.hands?.[m[2]]); };
 /** A hand channel's value in its full form: a wrist `{ flex, deviation, twist }`, the fingers `{ <digit>: deg }` (a word
@@ -353,7 +375,7 @@ export function validateRig(rig) {
   // PLANTED: joints that ride nothing and stand where they rest in every pose (a coil on the ground). Absent ⇒ none
   const planted = rig.planted ?? [];
   if (!Array.isArray(planted) || planted.some((n) => !joints[n] || rides[n] || VAJRA_CORE.includes(n))) throw new Error('station-loft-rig: planted names joints that ride nothing and are not the core\'s');
-  return { joints, rides, bones, boneIndex, chains, legs, reach, hands, ...(Object.keys(folds).length ? { folds } : {}), ...(stance ? { stance } : {}), ...(rig.held?.length ? { held: [...rig.held] } : {}), ...(rig.cervical ? { cervical: true } : {}), ...(rig.segmentedNeck ? { segmentedNeck: true } : {}), ...(wave ? { wave } : {}), ...(planted.length ? { planted: [...planted] } : {}) };
+  return { joints, rides, bones, boneIndex, chains, legs, reach, hands, ...(Object.keys(folds).length ? { folds } : {}), ...(stance ? { stance } : {}), ...(rig.held?.length ? { held: [...rig.held] } : {}), ...(rig.cervical ? { cervical: true } : {}), ...(rig.segmentedNeck ? { segmentedNeck: true } : {}), ...(rig.directionalBlades ? { directionalBlades: true } : {}), ...(wave ? { wave } : {}), ...(planted.length ? { planted: [...planted] } : {}) };
 }
 
 /**
@@ -468,6 +490,7 @@ export function rigNodesAt(R, pose = {}) {
   // the core, and the head turn's twist pairs when the pose turns the neck or head (absent otherwise)
   const carried = [...coreKeys, ...TWIST_REF_NODES.filter((k) => posed[k])];
   for (const k of carried) nodes[k] = [posed[k].x, posed[k].y, posed[k].z];
+  if (R.directionalBlades) glideBlades(nodes);
   if (R.segmentedNeck) {
     const trunk = boneFrame(R.bones[R.boneIndex.torso], rest, nodes);
     const neck = boneFrame({ head: 'neckHub', tail: 'headBase', twist: twistPairFor('neckHub', 'headBase') }, rest, nodes);
@@ -618,6 +641,29 @@ export function rigNodesAt(R, pose = {}) {
 
 const stationOf = (id) => id.match(/\/(st[^.]+)\.[^.]+$/)?.[1] ?? id.match(/\/(back|tip)$/)?.[1] ?? null;
 const topFour = (acc) => { const e = Object.entries(acc).filter(([, w]) => w > 0).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).slice(0, 4); const s = e.reduce((t, [, w]) => t + w, 0); return e.map(([bi, w]) => [Number(bi), w / s]); };
+// Spread the blade's motion along the lower trap and out to the rear
+// deltoid. Only borrow chest weight. Preserve the midline and arm seam.
+function bladeBlend(p, entries, R) {
+  const B = R.boneIndex, hub = R.joints.neckHub;
+  const side = p[0] > hub[0] ? 'R' : 'L', blade = B['scapula' + side];
+  const edge = R.joints['girdle' + side];
+  if (blade === undefined || !edge || p[1] >= hub[1]) return null;
+  const span = Math.abs(edge[0] - hub[0]);
+  const x = Math.abs(p[0] - hub[0]) / span;
+  const z = (hub[2] - p[2]) / (hub[2] - R.joints.navel[2]);
+  const patch = (a, b) => Math.max(0, 1 - a*a - b*b) ** 2;
+  const trap = patch((x - 0.36) / 0.34, (z - 0.32 - 0.48*(x - 0.36)) / 0.36);
+  const cap = patch((x - 0.73) / 0.34, (z - 0.18) / 0.29);
+  const share = (0.13 * trap + 0.18 * cap) * Math.min(1, (hub[1] - p[1]) / (0.25 * span));
+  if (!share) return null;
+  const acc = Object.fromEntries(entries);
+  const carry = (acc[B.torso] || 0) * share;
+  if (!carry) return null;
+  acc[B.torso] -= carry;
+  acc[blade] = (acc[blade] || 0) + carry;
+  return topFour(acc);
+}
+
 
 /**
  * Bind a compiled layered mesh by declaration. Returns { joints: number[4][] , weights: number[4][], dominant: number[] }
@@ -659,11 +705,13 @@ export function bindLayered(mesh, recipe, R = validateRig(recipe.rig)) {
       per[i] = e.map(([b, w]) => [boneOf(b, `${name}.${pid}`), w / sum]);
     }
   }
-  if (R.segmentedNeck) {
+  if (R.segmentedNeck || R.directionalBlades) {
     for (let i = 0; i < n; i++) {
       const part = mesh.provenance[i].part;
-      const mix = per[i] && cervicalWeights(mesh.vertices[i], per[i], R, part === 'neck' || part === 'headSkin');
+      if (!per[i]) continue;
+      const mix = R.segmentedNeck && cervicalWeights(mesh.vertices[i], per[i], R, part === 'neck' || part === 'headSkin');
       if (mix) per[i] = topFour(mix);
+      if (R.directionalBlades && (part === 'torso' || part === 'top_body')) per[i] = bladeBlend(mesh.vertices[i], per[i], R) ?? per[i];
     }
   }
   const joints = [], weights = [], dominant = [];

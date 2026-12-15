@@ -110,7 +110,7 @@ import { envelopeParts } from '@/lib/graph/polygonizer/body-relational-envelope'
 import { bodyPartMap } from '@/lib/graph/polygonizer/body-relational-map';
 import { tuckCollar } from '@/lib/graph/polygonizer/body-relational-field';
 import { fitNeckBase, anchorCrew } from '@/lib/graph/polygonizer/neck-stitch.js';
-import { shapeChest, carryWeight } from '@/lib/graph/polygonizer/upper-body.js';
+import { shapeChest, shapeUpperBack, carryWeight } from '@/lib/graph/polygonizer/upper-body.js';
 import { fitWaist } from '@/lib/graph/polygonizer/waist-stitch.js';
 import { fieldGarment, FIELD_GARMENTS } from '@/lib/graph/polygonizer/body-relational-garment';
 import { fitPlates, fieldPlates, wornPieces } from '@/lib/graph/polygonizer/body-relational-armour';
@@ -442,9 +442,10 @@ function relationalHeadWorn(S, hero, physique) {
   const face = realisticFaceOf(hero), built = relationalHeadOn(S, femaleOf(hero) ? 'female' : 'male', face, { oneSkin: one, rung: one && hero.target ? heroHairLevel(hero) : null, column: one && laws >= 5, seat: one && laws >= 11 && (laws >= 14 ? 2 : true), teeth: one && laws >= 12, ...headLawFlags(laws), age: hero.face?.age, jawNeck: laws >= 32, neckContour: laws >= 35 ? definition : laws >= 33, base: laws >= 22 });
   const mass = laws >= 88 ? Math.max(0, weight) : 0;
   const chest = laws >= 87 ? shapeChest(built, femaleOf(hero), definition, mass) : built;
-  const joined = laws >= 85 && one ? fitNeckBase(chest, laws >= 86 ? definition : 0) : laws >= 34 && one ? { ...built, parts: { ...built.parts, torso: tuckCollar(built.parts.torso, laws >= 35) } } : built;
+  const trunk = laws >= 90 && one ? shapeUpperBack(chest, definition) : chest;
+  const joined = laws >= 85 && one ? fitNeckBase(trunk, laws >= 86 ? definition : 0) : laws >= 34 && one ? { ...built, parts: { ...built.parts, torso: tuckCollar(built.parts.torso, laws >= 35) } } : built;
   const massFit = carryWeight(joined, mass);
-  const weighted = laws >= 90 && one ? { ...massFit, rig: cervicalRig(massFit.rig) } : massFit;
+  const weighted = laws >= 90 && one ? { ...massFit, rig: { ...cervicalRig(massFit.rig), directionalBlades: true } } : massFit;
   const skin = weighted.parts.headSkin;
   const mesh = laws >= 90 && skin?.mesh ? fitNape(fitFacialPlanes(skin.mesh, weighted.headFit, weighted.parts.globeL?.mesh), weighted.rig) : null;
   const fitted = mesh && mesh !== skin.mesh

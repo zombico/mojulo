@@ -13,3 +13,5 @@ The Law 90 realistic rig bends and turns through three neck spans below the inde
 During upward looks, the middle and upper spans take more of the bend as the neck extends relative to the chest. The rear skin distributes compression over a longer section of the neck. The front skin shares chin movement farther down the throat while preserving the separate jaw channel. The rig uses the same bone count and four-weight limit.
 
 On segmented realistic figures with a knit crew neck, the rib and shirt yoke share the chest and clavicle motion. Head turns and lifts leave the neckline in place. Standing collars keep their existing bindings.
+
+Law 90 gives the existing shoulder blades a directional glide and tilt relative to the rib cage. A forward reach and a side raise now move the blades differently at the same elevation. The upper back has paired surfaces scaled by physique, and the torso and fitted shirt share the blade motion. The socket and hand targets stay in place.
