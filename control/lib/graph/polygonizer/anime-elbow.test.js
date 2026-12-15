@@ -78,3 +78,28 @@ for (const cast of ['female', 'male']) it('grades the ' + cast + ' rotor across 
     }
   }
 });
+
+it('assembles one closed arm with no internal ink caps before and after smoothing', () => {
+  const recipe = build({ ...base, animeElbows: 'rotor', animeWrists: true, animeShoulders: true });
+  for (const rounds of [0,1]) {
+    const mesh = compileLayered({ ...recipe, smoothBody: { rounds } });
+    for (const s of ['L','R']) {
+      const upper = 'upperArm'+s, fore = 'foreArm'+s;
+      const edges = new Map();
+      mesh.faces.forEach((tri,i) => {
+        const name = mesh.faceIds[i].split('/')[0];
+        if (name !== upper && name !== fore) return;
+        for (let j = 0; j < 3; j++) {
+          const u = tri[j], v = tri[(j+1)%3];
+          const key = Math.min(u,v)+'/'+Math.max(u,v);
+          if (!edges.has(key)) edges.set(key,[]);
+          edges.get(key).push({ name, sign: Math.sign(v-u) });
+        }
+      });
+      const uses = [...edges.values()];
+      expect(uses.filter(e => e.length !== 2 || e[0].sign === e[1].sign)).toEqual([]);
+      expect(uses.filter(e => e[0].name !== e[1].name)).toHaveLength(recipe.parts[upper].slots.length * (rounds ? 2 : 1));
+      expect(mesh.faceIds.some(id => id.startsWith(upper+'/tip.') || id.startsWith(fore+'/back.'))).toBe(false);
+    }
+  }
+});

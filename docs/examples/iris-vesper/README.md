@@ -37,7 +37,10 @@ elbow drift and hand orientation.
 
 Iris selects `animeElbows: "rotor"`. This adapts the realistic body's gradual
 hinge weighting to the existing anime fold. The two independently closed arm
-lofts share a rim. Short extra spans on either side carry progressively less
+lofts keep their source caps for pins and individual inspection. When
+the rims coincide, assembly discards the two internal caps and indexes
+both sides of the bend to one ring before smoothing. This keeps the
+outline on the silhouette during the wave. Short extra spans on either side carry progressively less
 of the fold rotation. The fold pushes out by less during flexion. This keeps
 the original joint hierarchy, limb lengths and motion clips.
 

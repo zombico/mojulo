@@ -56,6 +56,7 @@ export function rotorAnimeElbows(recipe) {
     // Never split an existing barycentric attachment.
     if (spans.some(s => pins.some(p => p.startsWith(s.name + '/' + s.band + '.')))) continue;
     folds[id] = { ...folds[id], push: round(.24 * radius) };
+    parts[lower].sharedElbow = true;
     for (const { name, part, a, b, band, fore } of spans) {
       const near = fore ? a : b, far = fore ? b : a;
       const centre = joint.map((_,i) => part.slots.reduce((n,s) => n + far.points[s][i], 0) / part.slots.length);
@@ -89,4 +90,35 @@ export function rotorAnimeElbows(recipe) {
     }
   }
   return { ...joined, rig: { ...recipe.rig, folds } };
+}
+
+// Source lofts stay closed for pins and independent editing. Assemble one
+// indexed skin before subdivision so ink and normals see only the outside.
+export function stitchElbows(mesh, parts) {
+  const remap = new Map(), caps = new Set();
+  const index = new Map(mesh.pointIds.map((id,i) => [id,i]));
+  for (const s of ['R','L']) {
+    const upper = 'upperArm'+s, lower = 'foreArm'+s;
+    const a = parts[upper], b = parts[lower];
+    if (!b?.sharedElbow || !a?.stations || a.slots.length !== b.slots.length) continue;
+    const top = a.stations.at(-1).id, bottom = b.stations[0].id;
+    const pairs = a.slots.map(slot => [
+      index.get(upper+'/'+top+'.'+slot), index.get(lower+'/'+bottom+'.'+slot),
+    ]);
+    // A later tailoring pass may have moved one rim. Never open an unmatched pair.
+    if (!pairs.every(([i,j]) => i !== undefined && j !== undefined &&
+        mesh.vertices[i].every((x,k) => x === mesh.vertices[j][k]))) continue;
+    for (const [i,j] of pairs) remap.set(j,i);
+    caps.add(index.get(upper+'/tip'));
+    caps.add(index.get(lower+'/back'));
+  }
+  if (!remap.size) return mesh;
+  const faces = [], faceIds = [], groups = [];
+  mesh.faces.forEach((tri,i) => {
+    if (tri.some(v => caps.has(v))) return;
+    faces.push(tri.some(v => remap.has(v)) ? tri.map(v => remap.get(v) ?? v) : tri);
+    faceIds.push(mesh.faceIds[i]);
+    groups.push(mesh.groups[i]);
+  });
+  return { ...mesh, faces, faceIds, groups };
 }
