@@ -45,3 +45,15 @@ The option adds local vertices, so rebuild the mesh and skin together.
 On an arm with an attachment pinned to a span that would be split, the
 generator retains the basic joined fit. The realistic crease bone and the
 study's pose-dependent muscle compression are outside this approximation.
+
+### Shoulder study
+
+Choose `reach` in the clip menu to see the right arm reach forward, pull
+back and lift overhead in six seconds. Orbit behind the right sleeve to
+check the curve from the shoulder blade into the upper arm. To compare
+with the previous fit, omit `animeShoulders` and rebuild the same clip.
+
+The shoulder rotation carries the socket and hand with it. Check any
+fixed hand contacts when enabling this option. The additional glide
+around the ribs affects the blade and its skin weights independently of
+the arm path. The sleeve stays pinned to the arm.

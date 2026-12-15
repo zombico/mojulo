@@ -93,6 +93,7 @@ vesper.laws = 26;
 vesper.tune = { ...vesper.tune, upperArm: 1.045, forearm: .84 };
 vesper.animeNeck = 'segmented';
 vesper.animeElbows = 'rotor';
+vesper.animeShoulders = true;
 // Keep the low cuff outside the fuller bend through the entire lift.
 vesper.outfit.pieces.find(p => p.kind === 'detachedSleeve').hold = .74;
 vesper.outfit.laws = 20;
@@ -105,6 +106,13 @@ vesper.clips.bow = { seconds: 3, keys: [0, .08, .65, 1, .94, .42, .04, 0].map(t 
   crouch: .045 + .065 * t, hinge: 12 * t, spine: { curl: .52 * t },
   head: { pitch: -12 * t }, shL: { yaw: 10, pitch: 5 + 13 * t },
   shR: { yaw: -10, pitch: -5 + 13 * t }, elbowL: 12 + 10 * t, elbowR: 15 + 10 * t,
+})) };
+// Isolate a single shoulder. Keep the opposite arm and rib cage quiet.
+vesper.clips.reach = { seconds: 6, keys: [
+  [0, 12], [42, 20], [84, 15], [84, 15], [26, 50], [-32, 80],
+  [-32, 80], [24, 64], [85, 40], [142, 18], [142, 18], [64, 24],
+].map(([pitch, elbowR]) => ({
+  shR: { yaw: -12, pitch, roll: 0 }, elbowR, shL: { yaw: 10, pitch: 5 }, elbowL: 12,
 })) };
 writeFileSync(join(out, 'Iris-Vesper.json'), JSON.stringify(vesper, null, 2) + '\n');
 const studies = { Vesper: vesper, Breeze: breeze, Flow: flow, Dusk: dusk, Waves: waves, Silk: silk, Iris: iris, Evening: evening };
