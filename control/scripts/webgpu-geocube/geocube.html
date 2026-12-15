@@ -136,6 +136,40 @@ for (let n = 0; n < cx * cy && CLASSES.length; n++) { const f = (((n / cx) | 0) 
 stats.cpuStones = slotCount.reduce((a, b) => a + b, 0);
 const SCAP = Math.max(1, ...slotCount), STONE0 = SC.instances;      // (JavaScript ran the rule first, so each shape's room is exact)
 
+// --- the understory, stood in ARRANGEMENTS (ikebana's: era/out-ikebana.js) and not scattered. A candidate root a cell
+// of the understory's own grid; where its hash falls under the share of its ground that grows it, an arrangement rises
+// from that one root: three principals of three heights (shin the tallest, at the root and near upright; soe three
+// quarters of it, leaning out to one side; hikae three quarters of soe, low and forward), an odd count of fillers in a
+// ring round them, the tall behind and the short in front, one bloom at the foot (ne), and a sector left empty toward
+// one side (ma). The side soe leans to (the hand) turns over from a cell to the next, so neighbours answer each other.
+// The wood's ground turns an arrangement to the wood's materials. What is decided is decided in integers, here and in
+// WGSL below alike (?under= the arrangements against the pack's own count, 0 none; ?under_reach= metres they are drawn to)
+const UN = F && SC.understory && DIAL('under', 1) > 0 ? SC.understory : null, UREACH = DIAL('under_reach', 70);
+const UA = UN ? UN.cell : 1, ucx = UN ? Math.floor((nx - 1) * dx / UA) : 0, ucy = UN ? Math.floor((ny - 1) * dx / UA) : 0;
+const UACC = UN ? Math.min(65536, Math.round(UN.density * DIAL('under', 1) * 65536)) : 0, NSET = UN ? UN.sets.length : 1, NST = UN ? UN.sets[0].stems.length : 1, NFILL = NST - 4, MAH = UN ? Math.round(UN.ma / 360 * 32768) : 0;
+const underMap = new Uint8Array(nx * ny * 2), uSlots = new Uint32Array(UN ? UN.shapes : 1);
+if (UN) {
+  const on = UN.on.map((id) => GR.findIndex((g) => g.id === id)).filter((i) => i >= 0), shade = GR.findIndex((g) => g.id === UN.shade), W = (d, i) => (i < 4 ? weightsA[d * 4 + i] : weightsB[d * 4 + i - 4]);
+  for (let d = 0; d < nx * ny; d++) { underMap[d * 2] = Math.min(255, on.reduce((a, i) => a + W(d, i), 0)); underMap[d * 2 + 1] = shade >= 0 ? W(d, shade) : 0; }
+  // (a tree's shade is the wood's ground too: under its crown, fading to its edge)
+  for (const d of SC.draws) { const m = SC.meshes[d.mesh]; if (!/^form:flora:.*:wood/.test(m.name) || !(SC.materials[m.material].sway >= 4)) continue;
+    for (let i = 0; i < d.count; i++) { const o = (d.first + i) * 12, R = UN.under ?? 5, gx = (ROWS[o] - F.x0) / dx, gy = (ROWS[o + 1] - F.y0) / dx, k = Math.ceil(R / dx);
+      for (let y = Math.max(0, Math.floor(gy - k)); y <= Math.min(ny - 1, gy + k); y++) for (let x = Math.max(0, Math.floor(gx - k)); x <= Math.min(nx - 1, gx + k); x++) { const t = 1 - Math.hypot(x - gx, y - gy) * dx / R; if (t > 0) underMap[(y * nx + x) * 2 + 1] = Math.max(underMap[(y * nx + x) * 2 + 1], Math.round(255 * Math.min(1, t * 1.6))); } } }
+  for (let n = 0; n < ucx * ucy; n++) {
+    const ci = n % ucx, cj = (n / ucx) | 0, f = Math.min(ny - 1, ((cj + 0.5) * UA / dx) | 0) * nx + Math.min(nx - 1, ((ci + 0.5) * UA / dx) | 0);
+    const h = hash((n ^ 0x51ed270b) >>> 0); if ((h & 0xffff) * 255 >= underMap[f * 2] * UACC) continue;
+    const h2 = hash(h), set = NSET > 1 && (h2 & 0xffff) * 255 < underMap[f * 2 + 1] * 65536 ? 0 : NSET - 1, nf = 3 + 2 * ((h2 >>> 16) % 3), ma = hash(h2) >>> 16;
+    for (let st = 0; st < NST; st++) {
+      const fill = st >= 3 && st < 3 + NFILL; if (fill && st - 3 >= nf) continue;
+      const hs = hash((h ^ Math.imul(0x9e3779b9, st + 1)) >>> 0);
+      if (fill) { const d = ((hs >>> 16) - ma) & 0xffff; if (d < MAH || d > 65536 - MAH) continue; }
+      const E = UN.sets[set].stems[st]; uSlots[E.first + (hs & 0xffff) % E.n]++;
+    }
+  }
+}
+stats.cpuUnder = uSlots.reduce((a, b) => a + b, 0);
+const UCAP = Math.max(1, ...uSlots), UNDER0 = STONE0 + NC * VARS * SCAP, USHAPES = UN ? UN.shapes : 0;
+
 const adapter = await navigator.gpu.requestAdapter({ powerPreference: 'high-performance' });
 const TIMED = adapter.features.has('timestamp-query');
 const device = await adapter.requestDevice({ requiredFeatures: TIMED ? ['timestamp-query'] : [] });
@@ -234,6 +268,47 @@ fn qmul(a: vec4f, b: vec4f) -> vec4f { return vec4f(a.w * b.xyz + b.w * a.xyz + 
     let q = qmul(vec4f(vec2f(cos(ax), sin(ax)) * sin(lean * 0.5), 0.0, cos(lean * 0.5)), vec4f(0.0, 0.0, sin(yaw * 0.5), cos(yaw * 0.5)));
     let z = heightOf(heightT, u, x, y) + C.lift * r * 2.0 / (C.rmin + C.rmax);
     inst[${STONE0}u + slot * ${SCAP}u + at] = Inst(vec4f(x, y, z, 0.0), q, vec4f(r, r * (0.8 + 0.3 * f01(hash(h3))), r * (0.85 + 0.25 * f01(hash(h2) >> 16u)), 0.0));
+  }
+}` });
+
+// --- arrange: once. The understory's rule above, on the card: every stem of every arrangement into its shape's room
+const arrangeModule = UN && device.createShaderModule({ code: U_WGSL + /* wgsl */`
+struct Stem { a: vec4u, b: vec4f, c: vec4f };      // (a: its shapes' first and count, its role. b: its size against its shape's, its ring. c: its lean)
+@group(0) @binding(0) var<uniform> u: U;
+@group(0) @binding(1) var heightT: texture_2d<f32>;
+@group(0) @binding(2) var mapT: texture_2d<u32>;
+@group(0) @binding(3) var<storage, read_write> inst: array<Inst>;
+@group(0) @binding(4) var<storage, read_write> counts: array<atomic<u32>, ${Math.max(1, USHAPES)}>;
+@group(0) @binding(5) var<uniform> stems: array<Stem, ${NSET * NST}>;
+fn qmul(a: vec4f, b: vec4f) -> vec4f { return vec4f(a.w * b.xyz + b.w * a.xyz + cross(a.xyz, b.xyz), a.w * b.w - dot(a.xyz, b.xyz)); }
+@compute @workgroup_size(64) fn arrange(@builtin(global_invocation_id) id: vec3u) {
+  let n = id.x; if (n >= ${ucx * ucy}u) { return; }
+  let ci = n % ${ucx}u; let cj = n / ${ucx}u; let A = ${UA.toFixed(4)};
+  let fc = vec2u(min(u.dims.x - 1u, u32((f32(ci) + 0.5) * A / u.field.z)), min(u.dims.y - 1u, u32((f32(cj) + 0.5) * A / u.field.z)));
+  let m = textureLoad(mapT, fc, 0);
+  let h = hash(n ^ 0x51ed270bu); if ((h & 0xffffu) * 255u >= m.r * ${UACC}u) { return; }
+  let h2 = hash(h); var si = ${NSET - 1}u; if (${NSET}u > 1u && (h2 & 0xffffu) * 255u < m.g * 65536u) { si = 0u; }
+  let nf = 3u + 2u * ((h2 >> 16u) % 3u); let h3 = hash(h2); let ma = h3 >> 16u;
+  let root = u.field.xy + (vec2f(f32(ci), f32(cj)) + 0.15 + 0.7 * vec2f(f01(h3), f01(hash(h3)))) * A;
+  let hand = f32((ci + cj) & 1u) * 2.0 - 1.0; let maA = f32(ma) / 65536.0 * 6.2831853;
+  for (var st = 0u; st < ${NST}u; st++) {
+    let fill = st >= 3u && st < ${3 + NFILL}u; if (fill && st - 3u >= nf) { continue; }
+    let hs = hash(h ^ (0x9e3779b9u * (st + 1u)));
+    if (fill) { let d = ((hs >> 16u) - ma) & 0xffffu; if (d < ${MAH}u || d > ${65536 - MAH}u) { continue; } }
+    let E = stems[si * ${NST}u + st];
+    let slot = E.a.x + (hs & 0xffffu) % E.a.y;
+    let at = atomicAdd(&counts[slot], 1u); if (at >= ${UCAP}u) { continue; }
+    let g1 = hash(hs); let g2 = hash(g1); let g3 = hash(g2);
+    var az = f32(hs >> 16u) / 65536.0 * 6.2831853; var leanTo = az; var k = E.b.x * (0.88 + 0.24 * f01(g1));
+    if (st == 0u) { leanTo = maA + hand * 1.5708; }                              // shin: near upright, a little to its hand
+    else if (st == 1u) { az = maA + 3.14159 + hand * 0.9; leanTo = az; }         // soe: behind, out to the hand's side
+    else if (st == 2u) { az = maA - hand * 1.0; leanTo = az; }                   // hikae: low and forward, the other side
+    else if (fill) { k *= mix(1.0, 0.6, 0.5 + 0.5 * cos(az - maA)); }             // the fillers: the tall behind, the short in front
+    else { az = maA + hand * 0.5; leanTo = az; }                                 // ne: the bloom at the foot, by the opening
+    let r = mix(E.b.y, E.b.z, f01(g2)); let p = root + vec2f(cos(az), sin(az)) * r;
+    let lean = radians(mix(E.c.x, E.c.y, f01(g2 >> 16u))); let ax = leanTo + 1.5708; let yaw = f01(g3) * 6.2831853;
+    let q = qmul(vec4f(vec2f(cos(ax), sin(ax)) * sin(lean * 0.5), 0.0, cos(lean * 0.5)), vec4f(0.0, 0.0, sin(yaw * 0.5), cos(yaw * 0.5)));
+    inst[${UNDER0}u + slot * ${UCAP}u + at] = Inst(vec4f(p, heightOf(heightT, u, p.x, p.y) - 0.02, 0.0), q, vec4f(k, k, k, 0.0));
   }
 }` });
 
@@ -494,9 +569,11 @@ fn fb(p: vec2f) -> f32 { return 0.55 * vn(p) + 0.3 * vn(p * 2.03 + 17.0) + 0.15 
 // the meshes: each drawn at its copies, with its own material
 @vertex fn meshV(@location(0) p: vec3f, @location(1) n: vec4f, @location(2) c: vec4f, @location(3) uv: vec2f, @builtin(instance_index) ii: u32) -> V {
   let sv = seen[ii]; let I = inst[sv & 0x3fffffu]; var o: V; o.fd = vec2f(f32(sv >> 24u) / 255.0, f32((sv >> 22u) & 1u));
-  o.world = I.p.xyz + turn(I.q, p * I.s.xyz);
-  ${WIND ? 'if (mat.r.y > 0.0) { o.world += windBend(I.p.xyz, mat.r.y, I.s.z, p, T_TREE, T_TREE2); }' : ''}
-  o.clip = u.vp * vec4f(o.world, 1.0);
+  // (the understory is drawn to its reach: past most of it a plant sinks into its root, and past it is not drawn)
+  var nr = 1.0; if (mat.r.z > 0.0) { nr = 1.0 - smoothstep(0.75 * mat.r.z, mat.r.z, distance(I.p.xyz, u.eye.xyz)); }
+  o.world = I.p.xyz + turn(I.q, p * I.s.xyz * nr);
+  ${WIND ? 'if (mat.r.y > 0.0 && nr > 0.0) { o.world += windBend(I.p.xyz, mat.r.y, I.s.z, p, T_TREE, T_TREE2) * nr; }' : ''}
+  o.clip = u.vp * vec4f(o.world, 1.0); if (nr <= 0.0) { o.clip = vec4f(2.0, 2.0, 2.0, 1.0); }
   o.n = turn(I.q, n.xyz / I.s.xyz); o.c = pow(c.rgb, vec3f(2.2)); o.uv = uv; o.k = vec2f(max(n.w, 0.0), 1.0 - c.a); return o;
 }
 @vertex fn meshShadowV(@location(0) p: vec3f, @location(3) uv: vec2f, @builtin(instance_index) ii: u32) -> SV {
@@ -585,8 +662,8 @@ for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
 { let k = 0; for (let j = 0; j < ny - 1; j++) for (let i = 0; i < nx - 1; i++) { const a = j * nx + i; idx.set([a, a + 1, a + nx, a + 1, a + nx + 1, a + nx], k); k += 6; } }
 const landB = buffer(land, GPUBufferUsage.VERTEX), idxB = buffer(idx, GPUBufferUsage.INDEX);
 const meshVB = buffer(new Uint8Array(SBIN, 0, SC.vertexBytes), GPUBufferUsage.VERTEX), meshIB = buffer(new Uint8Array(SBIN, SC.vertexBytes, SC.indexBytes), GPUBufferUsage.INDEX);
-// (the instances: the pack's own, then room for the stones the GPU strews)
-const INSTN = STONE0 + NC * VARS * SCAP, instData = new Float32Array(INSTN * 12);
+// (the instances: the pack's own, then room for the stones the GPU strews, then for the understory it arranges)
+const INSTN = UNDER0 + USHAPES * UCAP, instData = new Float32Array(INSTN * 12);
 instData.set(ROWS);
 const instB = buffer(instData, GPUBufferUsage.STORAGE);
 
@@ -644,7 +721,7 @@ async function matTexture(file, fmt = 'rgba8unorm-srgb', blank = white) {
 }
 const matLayout = device.createBindGroupLayout({ entries: [{ binding: 0, visibility: GPUShaderStage.VERTEX | GPUShaderStage.FRAGMENT, buffer: {} }, { binding: 1, visibility: GPUShaderStage.FRAGMENT, texture: {} }, { binding: 2, visibility: GPUShaderStage.FRAGMENT, sampler: {} }, { binding: 3, visibility: GPUShaderStage.FRAGMENT, texture: {} }, { binding: 4, visibility: GPUShaderStage.FRAGMENT, texture: {} }] });
 const MATS = await Promise.all(SC.materials.map(async (m) => device.createBindGroup({ layout: matLayout, entries: [
-  { binding: 0, resource: { buffer: buffer(new Float32Array([m.leaf ? 1 : 0, m.unlit ? 1 : 0, m.cutoff, m.water ? 1 : 0, m.blend ? m.alpha : 1, m.tex ? 1 : 0, m.cloud ? 1 : 0, m.rock && RELIEF && ROCK >= 0 ? +m.rock : 0, m.normal && RELIEF ? 1 : 0, m.sway || 0, 0, 0]), GPUBufferUsage.UNIFORM) } },
+  { binding: 0, resource: { buffer: buffer(new Float32Array([m.leaf ? 1 : 0, m.unlit ? 1 : 0, m.cutoff, m.water ? 1 : 0, m.blend ? m.alpha : 1, m.tex ? 1 : 0, m.cloud ? 1 : 0, m.rock && RELIEF && ROCK >= 0 ? +m.rock : 0, m.normal && RELIEF ? 1 : 0, m.sway || 0, m.under ? UREACH : 0, 0]), GPUBufferUsage.UNIFORM) } },
   { binding: 1, resource: (await matTexture(m.tex)).createView() }, { binding: 2, resource: matS },
   { binding: 3, resource: (await matTexture(RELIEF ? m.normal : null, 'rgba8unorm', flatN)).createView() }, { binding: 4, resource: (await matTexture(RELIEF ? m.orm : null, 'rgba8unorm')).createView() }] })));
 
@@ -687,7 +764,7 @@ device.queue.writeBuffer(uniB, 0, UB);
 // --- place the tufts and strew the stones, then count both
 const bind = (pipeline, entries) => device.createBindGroup({ layout: pipeline.getBindGroupLayout(0), entries: Object.entries(entries).map(([b, r]) => ({ binding: +b, resource: r })) });
 const B = (buffer) => ({ buffer });
-stats.gpuCount = 0; stats.gpuStones = 0; let gpuSlots = new Uint32Array(NC * VARS);
+stats.gpuCount = 0; stats.gpuStones = 0; stats.gpuUnder = 0; let gpuSlots = new Uint32Array(NC * VARS), gpuUnder = new Uint32Array(Math.max(1, USHAPES));
 if (F) { const t = performance.now();
   const e = device.createCommandEncoder(), p = e.beginComputePass();
   if (ACCEPT) { const placeP = device.createComputePipeline({ layout: 'auto', compute: { module: placeModule, entryPoint: 'place' } });
@@ -698,12 +775,23 @@ if (F) { const t = performance.now();
   e.copyBufferToBuffer(countB, 0, readB, 0, 4); e.copyBufferToBuffer(stoneCountB, 0, readB, 4, NC * VARS * 4); device.queue.submit([e.finish()]);
   await readB.mapAsync(GPUMapMode.READ); const got = new Uint32Array(readB.getMappedRange().slice(0, 4 + NC * VARS * 4)); readB.unmap();
   stats.gpuCount = got[0]; gpuSlots = got.slice(1); stats.gpuStones = gpuSlots.reduce((a, b) => a + b, 0);
+  if (UN) {
+    const SB = new ArrayBuffer(NSET * NST * 48), Su = new Uint32Array(SB), Sf = new Float32Array(SB);
+    UN.sets.forEach((S, i) => S.stems.forEach((E, j) => { const o = (i * NST + j) * 12; Su.set([E.first, E.n, j, 0], o); Sf.set([E.k, E.r[0], E.r[1], 0, E.lean[0], E.lean[1], 0, 0], o + 4); }));
+    const mapT = device.createTexture({ size: [nx, ny], format: 'rg8uint', usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST }); device.queue.writeTexture({ texture: mapT }, underMap, { bytesPerRow: nx * 2 }, [nx, ny]);
+    const cB = device.createBuffer({ size: USHAPES * 4, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_SRC }), rB = device.createBuffer({ size: USHAPES * 4, usage: GPUBufferUsage.MAP_READ | GPUBufferUsage.COPY_DST });
+    const aP = device.createComputePipeline({ layout: 'auto', compute: { module: arrangeModule, entryPoint: 'arrange' } }), e2 = device.createCommandEncoder(), p2 = e2.beginComputePass();
+    p2.setPipeline(aP); p2.setBindGroup(0, bind(aP, { 0: B(uniB), 1: heightT.createView(), 2: mapT.createView(), 3: B(instB), 4: B(cB), 5: B(buffer(new Uint8Array(SB), GPUBufferUsage.UNIFORM)) })); p2.dispatchWorkgroups(Math.ceil(ucx * ucy / 64)); p2.end();
+    e2.copyBufferToBuffer(cB, 0, rB, 0, USHAPES * 4); device.queue.submit([e2.finish()]);
+    await rB.mapAsync(GPUMapMode.READ); gpuUnder = new Uint32Array(rB.getMappedRange().slice(0)); rB.unmap(); stats.gpuUnder = gpuUnder.reduce((a, b) => a + b, 0);
+  }
   stats.placeMs = performance.now() - t; }
 Uu[69] = Math.min(stats.gpuCount, CAP);
 
 // --- what is drawn: the pack's own draws, then each stone shape at the stones it got
 const DRAWS = SC.draws.map((d) => ({ ...SC.meshes[d.mesh], first: d.first, count: d.count }));
 CLASSES.forEach((c, i) => c.variants.forEach((m, j) => { const n = Math.min(SCAP, gpuSlots[i * VARS + j]); if (n) DRAWS.push({ ...SC.meshes[m], first: STONE0 + (i * VARS + j) * SCAP, count: n }); }));
+for (let k = 0; k < USHAPES; k++) { const n = Math.min(UCAP, gpuUnder[k]); if (n) DRAWS.push({ ...SC.meshes[UN.first + k], first: UNDER0 + k * UCAP, count: n }); }
 DRAWS.sort((a, b) => a.material - b.material);
 const SOLID = DRAWS.filter((d) => !SC.materials[d.material].blend), CLEAR = DRAWS.filter((d) => SC.materials[d.material].blend), CAST = SOLID.filter((d) => !d.far && !SC.materials[d.material].cloud);
 stats.triangles = DRAWS.reduce((a, d) => a + d.indexCount / 3 * d.count, 0) + (F ? idx.length / 3 : 0);
@@ -903,6 +991,7 @@ function frame(now) {
     F ? `land   a field ${nx} x ${ny}, ${NG} grounds` : 'land   meshes (no field in this pack)',
     ACCEPT ? `tufts  GPU ${stats.gpuCount}, JavaScript ${stats.cpuCount}: ${eq(stats.gpuCount, stats.cpuCount)}; ${visibleN} drawn, ${BLADES} blades each` : null,
     CLASSES.length ? `stones GPU ${stats.gpuStones}, JavaScript ${stats.cpuStones}: ${eq(stats.gpuStones, stats.cpuStones)}` : null,
+    UN ? `understory GPU ${stats.gpuUnder}, JavaScript ${stats.cpuUnder}: ${eq(stats.gpuUnder, stats.cpuUnder)}` : null,
     `${SC.meshes.length} shapes at ${stats.copies} places, ${SC.materials.filter((m) => m.tex).length} textured, ${SC.lights.length} lamps`,
     `${(stats.triangles / 1e6).toFixed(2)} M triangles a frame`,
     `${fps.toFixed(0)} frames a second at ${canvas.width} x ${canvas.height}` + (gpuMs ? `; the GPU's share ${gpuMs.toFixed(2)} ms` : ''),

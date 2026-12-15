@@ -14,6 +14,7 @@ import { fileURLToPath } from 'node:url';
 import { groundCumulus, GROUND_SKY } from '../../lib/graph/skyscape/sky.js';
 import { cumulusPuffs } from '../../lib/graph/scene/channels/cumulus-puffs.js';
 import { ATMOSPHERE } from '../../lib/graph/scene/channels/atmosphere.js';
+import { understory } from './understory.mjs';
 import { windField, windPageChannel, resolveTerrainWind, WIND_TAKERS } from '../../lib/graph/vegetation/wind.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), PACK = process.argv[2], NAME = process.argv[3];
@@ -50,6 +51,7 @@ const image = (ti) => {
 };
 
 const plantH = new Map();
+const leafSum = [0, 0, 0, 0];                                       // the crowns' colours, summed: the pack's own leaf green
 const chunks = [], indices = [], meshes = [], materials = [], matAt = new Map(), skipped = [];
 let vertexCount = 0;
 const rows = [], draws = [], lights = [];
@@ -90,13 +92,14 @@ G.nodes.forEach((nd, ni) => {
     const SP = mat.extras?.mojulo?.terrain && p.attributes._SPLAT != null ? read(p.attributes._SPLAT) : null;
     const cs = C ? SIZE[G.accessors[p.attributes.COLOR_0].type] : 0, I = p.indices != null ? read(p.indices) : null, count = I ? I.length : P.length / 3;
     const seen = new Map(), base = vertexCount, first = indices.length, buf = Buffer.alloc(28), mine = [];
-    const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9];
+    const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9], leafy = /^form:flora:.*:crown/.test(name) && !mat.pbrMetallicRoughness?.baseColorTexture;
     for (let k = 0; k < count; k++) {
       const v = I ? I[k] : k;
       for (let c = 0; c < 3; c++) { buf.writeFloatLE(P[v * 3 + c], c * 4); lo[c] = Math.min(lo[c], P[v * 3 + c]); hi[c] = Math.max(hi[c], P[v * 3 + c]); }
       for (let c = 0; c < 3; c++) buf.writeInt8(N ? Math.round(127 * Math.max(-1, Math.min(1, N[v * 3 + c]))) : (c === 2 ? 127 : 0), 12 + c);
       buf.writeInt8(SP ? Math.round(127 * Math.max(0, Math.min(1, SP[v * 4 + 1]))) : 0, 15);
       for (let c = 0; c < 3; c++) buf.writeUInt8(srgb((C ? C[v * cs + c] : 1) * f[c]), 16 + c);
+      if (leafy) { for (let c = 0; c < 3; c++) leafSum[c] += buf.readUInt8(16 + c); leafSum[3]++; }
       // (the last byte: a cliff's soil share taken from one; any other shape's own alpha, a painted shadow's, a shaft of light's, moss thinning out)
       buf.writeUInt8(SP ? 255 - Math.round(255 * Math.max(0, Math.min(1, SP[v * 4 + 2] + SP[v * 4 + 3]))) : C && cs === 4 && mat.alphaMode === 'BLEND' ? Math.round(255 * Math.max(0, Math.min(1, C[v * cs + 3]))) : 255, 19);
       buf.writeFloatLE(T ? T[v * 2] : 0, 20); buf.writeFloatLE(T ? T[v * 2 + 1] : 0, 24);
@@ -169,6 +172,28 @@ if (H.copies?.sets?.length) {
 }
 if (F) { bounds.min = [Math.min(bounds.min[0], F.x0), Math.min(bounds.min[1], F.y0), Math.min(bounds.min[2], F.z0)]; bounds.max = [Math.max(bounds.max[0], F.x0 + (F.nx - 1) * F.dx), Math.max(bounds.max[1], F.y0 + (F.ny - 1) * F.dx), Math.max(bounds.max[2], F.z1)]; }
 
+// --- the understory: the plants between the grass and the trees (understory.mjs), each shape once; the page stands
+// them in arrangements on the field. Their greens are solved from the pack's own leaves and grass
+let under = null;
+if (F?.grass) {
+  const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)), grass = hex(F.grass.colour), foliage = leafSum[3] ? leafSum.slice(0, 3).map((v) => v / leafSum[3]) : grass.map((v, i) => v * [0.55, 0.8, 0.55][i]);
+  const U = understory({ foliage, grass }), first = meshes.length;
+  for (const S of U.shapes) {
+    const out = [], b0 = vertexCount, f0 = indices.length, buf = Buffer.alloc(28); let r = 0;
+    for (const t of S.tris) for (let c = 0; c < 3; c++) {
+      const p = t.p[c]; r = Math.max(r, Math.hypot(...p));
+      for (let x = 0; x < 3; x++) { buf.writeFloatLE(p[x], x * 4); buf.writeInt8(Math.round(127 * t.n[x]), 12 + x); buf.writeUInt8(Math.round(Math.max(0, Math.min(255, t.c[c][x]))), 16 + x); }
+      buf.writeInt8(0, 15); buf.writeUInt8(255, 19); buf.writeFloatLE(0, 20); buf.writeFloatLE(0, 24);
+      indices.push(out.length); out.push(Buffer.from(buf));
+    }
+    chunks.push(Buffer.concat(out)); vertexCount += out.length;
+    materials.push({ name: S.name, rock: 0, normal: null, orm: null, tex: null, cutoff: 0, blend: false, alpha: 1, unlit: false, leaf: true, water: false, cloud: false, emissive: null, sway: +S.height.toFixed(3), under: true });
+    meshes.push({ name: S.name, firstIndex: f0, indexCount: indices.length - f0, baseVertex: b0, vertices: out.length, material: materials.length - 1, far: false, r });
+  }
+  // (the grounds it grows on, and the one whose share turns an arrangement to the wood's set)
+  under = { first, shapes: U.shapes.length, sets: U.sets, on: ['soil', 'undergrowth'], shade: 'undergrowth', cell: 3, density: 0.5, ma: 70 };
+}
+
 const V = Buffer.concat(chunks), I32 = Buffer.from(new Uint32Array(indices).buffer), INST = Buffer.from(new Float32Array(rows.flat()).buffer);
 const files = [];
 const field = F && {
@@ -203,7 +228,7 @@ if (field) {
 const where = field || !lights.length ? 'outside' : 'inside';
 const air = Object.fromEntries(Object.entries(ATMOSPHERE.kinds).map(([k, v]) => [k, { ...v[where], glow: v.glow, contrast: ATMOSPHERE.contrast }]));
 const out = {
-  clouds, air, wind,
+  clouds, air, wind, understory: under,
   title: H.title, vertexBytes: V.length, indexBytes: I32.length, instanceBytes: INST.length, instances: rows.length,
   meshes, materials, draws: draws.filter((d) => d.count), lights, bounds, field, sea: H.sea?.read || null,
   environment: HO.environment || {},
