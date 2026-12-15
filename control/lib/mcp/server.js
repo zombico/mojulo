@@ -82,6 +82,8 @@ What it makes, by what people do with it:
 - **Hear**: scores, sound effects and voices: \`create_beats\`, \`create_voice\`.
 - **Observe**: any of them watched: turntables, flythroughs, recorded runs: \`forge_motion\`.
 
+**Existing game book + visual reference?** Go straight to get_catalyst({id:"game-studio",stage:"reference"}). Skip the tool index.
+
 **No ask yet?** Offer five starts: make a character, design a game, design an object, make a 3D exhibit, design a home or a room. For a game of their own you are its producer first: \`design_game({ world: { name } })\` builds nothing and answers the one question to ask. Ask for the drawings, plans, documents or model files they have; never guess what one would have told you. Choose a rail and size (pixelizer, quick game or full design loop). Build a requested quick game at once only if its action, target and win condition match. Otherwise start with get_catalyst({id:"game-studio",stage:"start"}), even for one level. A first session takes a game from the idea to its first level (the readout's \`goalposts\`): the machine gate proves it, and the person approves it by playing, since it is the game they want to play. Most games are levels played in turns; an open world is laid differently. For their own home (a room to redo, the plan they moved into, a house to build) you are its producer too: \`mint_building({ start: {} })\` builds nothing and asks the one question; the plan or photo they send is read, never asked for.
 
 **Workflows** orchestrate the rest for batches and variations: a plan that chains calls once (\`execute_plan\`), sweeps, stash → cook, and catalysts that reach the other workers and MCPs on this host.
@@ -95,6 +97,8 @@ Tool descriptions self-route. When unsure, call \`forward_context()\`, a cheap r
 // with forward_context behind them, the rules every call keeps, and the secrets rule. The voice registers are not in
 // that build. Paid once per session; kept under a third of SERVER_INSTRUCTIONS (plugin-profile.test.js).
 export const PLUGIN_PROFILE_INSTRUCTIONS = `Mojulo is a **3D creative studio** on this machine: characters, objects, worlds, buildings, games, diagrams, scores and sound effects, each kept as a small deterministic recipe (the recipe is the source; renders regenerate on every read), played in the browser, printed as STL or 3MF, or handed to Godot, Unity, Unreal or Blender.
+
+Existing game book + visual reference? Start with get_catalyst({id:"game-studio",stage:"reference"}).
 
 **The plugin's skills route.** A start skill (a character, a game, an object, a 3D exhibit, a home or a room) names its entry tool and its steps. When none covers the ask, call \`forward_context()\`, the routing index, and the tool on its row.
 

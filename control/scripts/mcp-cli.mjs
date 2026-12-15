@@ -482,7 +482,8 @@ export async function runCli(argv, io = {}) {
 
   const resolveArgs = async (name = parsed.name, flags = parsed.flags) => {
     const base = await resolveCallArguments(parsed.json, {
-      readFile: async (p) => (await import('node:fs/promises')).readFile(p, 'utf8'),
+      // The stdio launcher changes to the package directory for its assets.
+      readFile: (p) => fs.promises.readFile(path.resolve(process.env.MOJULO_INVOKE_CWD || process.cwd(), p), 'utf8'),
       readStdin: io.readStdin ?? readStdinText,
     });
     const tool = server.getRegisteredTool(name);

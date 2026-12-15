@@ -265,3 +265,26 @@ The lane now has pale blue crowns, violet rocks and strings of cyan lanterns. Br
 For a narrow color check, we counted pixels below the top 26% of each image with HSV hue in [165°, 275°), saturation ≥ 0.35 and value ≥ 0.22. The share rose from 0.9% to 61.0% against 98.2% in the reference. This measures palette coverage only.
 
 Next, test whether orientation for an existing book and a reference can point directly to the first page and show one valid set operation. Measure discovery cost separately from whether the agent can identify missing visual features and preserve the game.
+
+## Study 26 · How much does a direct route save?
+
+A fresh Sol session received the same green Amberwick book and frame, this time with a generated tropical sunrise after rain. The request kept the map, controls, three deliveries and deadline. We changed orientation to point to the reference stage, showed a paint set operation and added a gap page for checking a mismatch against the active kit. No method hints or interventions during the run.
+
+| Launcher measure | Study 25, winter | Study 26, sunrise |
+| --- | ---: | ---: |
+| Calls completed before reference | 10 | 2 |
+| Stdout before reference (bytes) | 57,601 | 7,792 |
+| Catalyst pages (bytes) | 1,381 | 1,781 |
+| Calls through revised export | 26 | 31 |
+| Stdout through revised export (bytes) | 79,143 | 64,684 |
+| Nonzero exits through revised export | 4 | 6 |
+
+Sol requested help, orientation and then reference. Neither full tool index read recurred. Discovery stdout fell 86.5%, yet total stdout fell only 18.3%. After reaching reference, Sol received 56,892 bytes versus 21,542 before, including a later forward_context read and adapter guidance. These are two different briefs with one session each. The launcher records completion order, including concurrent work. Output volume excludes stderr, files, images and model reasoning. It cannot establish subscription savings.
+
+The first export process was killed while work overlapped. The cause is uncertain. Sol retried successfully. It opened both compare and gap before the revised export completed. Page access alone cannot establish that the agent performed the visual check. The book changed only in glyph paint and generated receipts. The game recipe stayed byte-identical and rebuilding at the same ref reproduced the level. All 33 geometry group transforms matched. Injected zone visits passed all six orders, duplicate handling and the two-minute failure check.
+
+The standalone browser frame shows emerald and coral crowns, gold lanterns, pink falling leaves and a terracotta path. Sol also supplied a matched comparison at 15:02, 88 m from Foxglove. The scene lacks the rain, reflections and shafts of sunlight that define the reference. The clock still starts at 15:00 and the saved brief still says autumn festival. The edit conveys a sunrise palette without changing the time or season in the fiction.
+
+### Corrections after measurement
+
+Both sessions guessed a missing gameworld-glyphs card and tried a relative JSON file. The reference stage now names gameworld-world. The launcher already records the invoking directory before changing into the package for its assets. The CLI now resolves @files against that saved directory. We also clarified build ordering on the paint page. The table predates these corrections. A later trial should separate which effects this level can express from which tools an agent can locate.

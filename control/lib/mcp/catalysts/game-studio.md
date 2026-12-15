@@ -4,7 +4,7 @@
   "name": "Design a playable game in one editable book",
   "summary": "Read one stage at a time with get_catalyst({id:'game-studio',stage:'start'}).",
   "valueHook": "Keep creative choices, playable rules and revisions together across sessions.",
-  "version": 2,
+  "version": 3,
   "category": "world-building",
   "tier": "design",
   "requires": { "protocols": [], "writeTarget": "none" },
@@ -39,12 +39,16 @@ Play the current game from its shell. For requested exports use export_game({ref
 
 ## @reference
 
-Open design_game({ref,readout:"studio"}) and chapter:"level:<id>". Inspect the supplied reference and the actual frame. If invited, an external image artist can supply a target. Name visible differences and what must stay fixed. Keep a baseline recipe and view. For a painted glyph map read "paint". For other levels check their vocabulary before editing.
+Read design_game({ref,readout:"studio"}) then design_game({ref,chapter:"level:<id>"}). Keep the original recipe and frame. Compare the image and frame. Name what must stay fixed. For glyphs read get_catalyst({id:"game-studio",stage:"paint"}). Glyph map details live on gameworld-world. For other levels use their chapter cards. External art needs an invitation.
 
 ## @paint
 
-Patch /levels/<id>/glyphs/paint on the same ref. Use #rrggbb for ground, grass, path, rock, bark, foliage, wall, roof, cloud, ridge, horizon, zenith, haze, lanterns or leaves. Foliage and leaves accept up to six colors each. Lanterns hang over straight lanes, leaves drift. Keep the kit, grid, seed and rules. Merge existing colors. Run, then read "compare".
+design_game({ref,patch:[{op:"set",path:"/levels/<id>/glyphs/paint",value:{grass:"#669944"}}],run:true,readout:"changed"}). Merge prior colors. Hex keys ground grass path rock bark wall roof cloud ridge horizon zenith haze lanterns (straight lanes), foliage and leaves (up to six colors each). Keep grid, kit, seed and rules. Wait for build before export. Read "compare".
 
 ## @compare
 
-Compare the same camera and moment in the rebuilt game with the baseline and target. Check door positions, controls, timing and win conditions. Verify another session can regenerate the edit from the book. Report mismatches. Keep any further pass focused on the largest visible gap. Share the actual render and book ref. Leave final approval to the creator.
+Export the current gameRef after build. Check the exported recipe, controls, stops, timing and win rules. Compare the same camera and moment against baseline and target. For a visible mismatch read "gap". Verify regeneration from the book. Share the actual frame, book ref and unresolved differences for creator review.
+
+## @gap
+
+Pick the largest visible gap. For color revisit "paint". For layout read get_game_vocab({id:"gameworld-world"}) only if changes are allowed. For light or weather check the level chapter's cards for a matching kit before loading one. Never borrow settings from another kit. If unsupported, name the missing effect. Otherwise patch one thing and compare again.
