@@ -35,7 +35,7 @@
  * Manual: lib/graph/solid-vocab/layered.md. Reference recipe: docs/examples/dragon-layered; reference plan:
  * docs/examples/dragon-body/seed-recipe.mjs.
  */
-import { fitFacialPlanes } from '@/lib/graph/polygonizer/facial-planes';
+import { fitFacialPlanes, orbitalSpacing } from '@/lib/graph/polygonizer/facial-planes';
 import { SketchRepository } from '@/lib/db/repositories/sketches';
 import { validateHeroName, readHeroName, validateEmblem, heroFieldPaint } from '@/lib/graph/polygonizer/hero-emblem';
 import { validateHeroReference, heroReferenceRecord, heroReferenceReadout } from '@/lib/reference/hero-reference';
@@ -614,7 +614,7 @@ function relationalHeadOn(S, sex, face = null, { age = null, eyeContact = false,
   const fullness = Math.min(1, Math.max(0, (fitted.relations?.cheeks ?? 0) / 0.65));
   const youth = youthJowl ? youngJowlWeight(face, age) * (1 - 0.25 * fullness) : 0;
   const own = projectEyes ? { ...fitted, relations: {
-    ...(eyeContact && seat === 2 ? { eyeContact: 3, supportedFold: 1 } : {}),
+    ...(eyeContact && seat === 2 ? { eyeContact: 3, supportedFold: 1, ...orbitalSpacing(sex) } : {}),
     // Follow the blended medial fold, preserving both globe centres and the canthi.
     ...(foldedLids && sex === 'female' && fitted.relations?.tent > 0 ? { foldContour: Math.min(1, fitted.relations.tent) } : {}),
     ...(neckSmooth ? { neckSmooth: 1 } : {}),

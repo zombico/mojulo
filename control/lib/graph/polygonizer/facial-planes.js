@@ -146,3 +146,7 @@ export function fitFacialPlanes(mesh,fit,globe) {
     return [0,-depth*span*height*ease(anchor-12,anchor-1,y)];
   });
 }
+
+// Keep the existing male pole's fifth as a reference independent of lid width.
+// The wider female lids use a head-height reference with partial width scaling.
+export const orbitalSpacing = sex => sex === 'female' ? { orbitalCenter: 0.1463 } : { orbitalFifths: 0.215 };

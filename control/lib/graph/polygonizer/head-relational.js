@@ -219,7 +219,14 @@ export function corePoints(rel = RELATIONS) {
   // Laws 59. Taper broad angles more than narrow ones, retaining the jaw dial.
   const goX = ((R.jaw - jawBalance * Math.max(0, R.jaw - 0.62) * 0.25) * 2 * zyX) / 2;
   const eye = R.fifths * 2 * zyX;                 // one eye's width
-  const enX = (R.intercanthal * eye) / 2, exX = enX + eye, alX = (R.nasalIndex * (zN - zSn)) / 2, chX = R.mouthWidth * alX;
+  // In the seated rig, anchor the globe to the skull. A longer fissure
+  // extends around that centre instead of increasing pupil spacing.
+  // Distances are fractions of head height, calibrated on the review cast.
+  const orbit = R.orbitalFifths != null ? R.orbitalFifths * zyX * (1 + R.intercanthal - 2 * R.globeShift)
+    : R.orbitalCenter == null ? null : R.orbitalCenter
+    + 0.22 * (zyX - 0.30) + 0.027 * (R.intercanthal - 1.12 - 2 * R.globeShift);
+  const enX = orbit == null ? (R.intercanthal * eye) / 2 : orbit - (0.5 - R.globeShift) * eye;
+  const exX = enX + eye, alX = (R.nasalIndex * (zN - zSn)) / 2, chX = R.mouthWidth * alX;
   // the profile, hung off the nasion
   const n = { x: 0, y: g.y - R.nasionDepth, z: zN };
   const sn = { x: 0, y: n.y + 0.01, z: zSn };

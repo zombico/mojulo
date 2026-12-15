@@ -1,12 +1,12 @@
 import { expect, it } from 'vitest';
-import { fitFacialPlanes } from './facial-planes.js';
-import { relationalHead } from './head-relational.js';
+import { fitFacialPlanes, orbitalSpacing } from './facial-planes.js';
+import { corePoints, RELATIONS, RELATION_POLES, relationalHead } from './head-relational.js';
 import { GLOBE } from './head-relational-eye.js';
 
 for (const sex of ['female','male']) {
   it(`keeps the ${sex} eye open in profile and covered during a blink`, () => {
     const make = open => relationalHead({ sex, seat: 2, ears: false, globes: false, eyes: { open },
-      relations: { orbitalWrap: 1, lidRoll: 1, lidDetail: 1, restLids: 1, eyeContact: 3, supportedFold: 1 } });
+      relations: { ...orbitalSpacing(sex), orbitalWrap: 1, lidRoll: 1, lidDetail: 1, restLids: 1, eyeContact: 3, supportedFold: 1 } });
     const head = make(1), blink = make(0), V = head.relational.V;
     for (const [i,g] of head.globes.entries()) {
       const c = g.centre, y = c.y + GLOBE.back * V;
@@ -37,5 +37,20 @@ for (const sex of ['female','male']) {
     expect(out.points.lid).toEqual(points.lid);
     expect(out.points.tip).toEqual(points.tip);
     for (const n of Object.values(out.normals)) expect(Math.hypot(...n)).toBeCloseTo(1,6);
+  });
+}
+
+for (const sex of ['female', 'male']) {
+  it(`changes the ${sex} fissure width independently of pupil spacing`, () => {
+    const r = { ...RELATIONS, ...RELATION_POLES[sex], globeShift: 0.035, intercanthal: 1.25 };
+    const old = corePoints(r);
+    expect(Math.abs(old.eyeR.x / old.zyR.x)).toBeCloseTo(r.fifths * (1 + r.intercanthal - 2 * r.globeShift), 10);
+    const orbit = { ...r, ...orbitalSpacing(sex) };
+    const a = corePoints(orbit), b = corePoints({ ...orbit, fifths: r.fifths + 0.02 });
+    for (const side of ['L', 'R']) {
+      expect(a['eye' + side].x).toBeCloseTo(b['eye' + side].x, 10);
+      expect(Math.abs(a['en' + side].x)).toBeGreaterThan(Math.abs(b['en' + side].x));
+      expect(Math.abs(a['ex' + side].x)).toBeLessThan(Math.abs(b['ex' + side].x));
+    }
   });
 }
