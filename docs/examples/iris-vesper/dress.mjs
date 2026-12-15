@@ -92,7 +92,9 @@ vesper.laws = 26;
 // Balance the forearm against the exposed upper arm under the detached sleeve.
 vesper.tune = { ...vesper.tune, upperArm: 1.045, forearm: .84 };
 vesper.animeNeck = 'segmented';
-vesper.animeElbows = true;
+vesper.animeElbows = 'rotor';
+// Keep the low cuff outside the fuller bend through the entire lift.
+vesper.outfit.pieces.find(p => p.kind === 'detachedSleeve').hold = .74;
 vesper.outfit.laws = 20;
 vesper.outfit.language.construction = 'tailored';
 vesper.outfit.language.outer.cloth = 'silk';
@@ -168,6 +170,7 @@ for (const [name, input] of Object.hasOwn(studies, study) ? [[study, studies[stu
       ok(n.indexMcpR[0] < n.littleMcpR[0], 'palm turned over');
       ok(n.middleTipR[2] > n.wristR[2], 'hand dropped');
     }
+    ok(recipe.parts.foreArmR.stations.some(row => row.id === "stElbowArc0"), "elbow rotor missing");
     const bow = layeredClip(recipe.clips.bow, R, { loop: false });
     for (const t of [0, .45, 1]) {
       const pose = bow(t);

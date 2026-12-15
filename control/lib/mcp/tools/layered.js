@@ -97,7 +97,7 @@ import { validateGenki, genkiStand } from '@/lib/graph/polygonizer/anime-genki';
 import { ANIME_STYLE_NAMES, validateAnimeStyle, resolveAnimeStyle, animeStyleOf } from '@/lib/graph/polygonizer/anime-styles';
 import { muscleShirt, validateMuscleShirt } from '@/lib/graph/musculature';
 import { densify, grainOf } from '@/lib/graph/musculature/passes';
-import { joinAnimeElbows } from '@/lib/graph/polygonizer/anime-elbow';
+import { joinAnimeElbows, rotorAnimeElbows } from '@/lib/graph/polygonizer/anime-elbow';
 import { withAnimeNeck } from '@/lib/graph/polygonizer/anime-neck';
 import { ANIME_BODY_NAMES, validateAnimeBody, resolveAnimeBody, animePoleOf, animeBodyStamped, animeBodyStyle } from '@/lib/graph/polygonizer/anime-bodies';
 import { LOOK_TABLES, validateLook, resolveLook, composeAnime, heroHeadPole as headPoleOf, animeHeroEffective as animeEffective, animeFaceBase, animeSculptBase, animeBodySmooth, castHeadPole as castHeadPoleOf, heroFeatureAdvice, heroHairPole } from '@/lib/graph/polygonizer/anime-looks';
@@ -316,7 +316,8 @@ function expandHeroAwarePlan(plan, hero, geocube = null) {
   if (hero?.statue) return statueRecipeOf(expandAware(plan, hero), plan, hero);
   // (an undead's heavy arm, its bared flesh and its loss on their sides, undead/tiered-layers.js; absent, the recipe as it was)
   const expanded = hero?.undead ? undeadRecipe(expandAware(plan, hero), hero) : expandAware(plan, hero);
-  const dressed = withDressMaterials(hero?.animeElbows ? joinAnimeElbows(expanded) : expanded, hero, plan, geocube);
+  const armFit = hero?.animeElbows === 'rotor' ? rotorAnimeElbows(expanded) : hero?.animeElbows ? joinAnimeElbows(expanded) : expanded;
+  const dressed = withDressMaterials(armFit, hero, plan, geocube);
   const fitted = withLoftedHead(withMuscleShirt(withBodySmooth(withLegGirths(withAnimeNeck(dressed, hero)), hero), hero), hero);
   // Segment after tailoring so the garments see the same neck landmarks.
   return hero?.animeNeck === 'segmented' && hero.head === 'anime' && hero.form !== 'realistic'
@@ -1375,9 +1376,9 @@ export function validateHeroSpec(spec, { staleScale = false } = {}) {
   if (spec.animeNeck !== undefined && (![true, false, 'segmented'].includes(spec.animeNeck) || (spec.animeNeck &&
       (spec.head !== 'anime' || spec.form === 'realistic' || childCoding(spec) || !animeFrameOf({ ...spec, laws:spec.laws ?? HERO_LAWS_VERSION }) || spec.statue))))
     errs.push('animeNeck: true, false or segmented for an adult structured anime figure with anime proportions and hero laws 22 or later');
-  if (spec.animeElbows !== undefined && (typeof spec.animeElbows !== 'boolean' || (spec.animeElbows &&
+  if (spec.animeElbows !== undefined && (![true, false, 'rotor'].includes(spec.animeElbows) || (spec.animeElbows &&
       (spec.head !== 'anime' || spec.form === 'realistic' || childCoding(spec) || !animeFrameOf({ ...spec, laws:spec.laws ?? HERO_LAWS_VERSION }) || spec.statue))))
-    errs.push('animeElbows: a boolean for an adult structured anime figure with anime proportions and hero laws 22 or later');
+    errs.push('animeElbows: true, false or rotor for an adult structured anime figure with anime proportions and hero laws 22 or later');
   if (spec.animeFlow !== undefined && (typeof spec.animeFlow !== 'boolean' || (spec.animeFlow && (spec.head !== 'anime' || spec.form === 'realistic' || (spec.laws ?? HERO_LAWS_VERSION) < 23))))
     errs.push('animeFlow: a boolean for an anime hero with cloth laws 23 or later');
   errs.push(...validateHeroMotion(spec.motion));
@@ -1750,7 +1751,7 @@ export function heroRecord(spec, { staleScale = false } = {}) {
     const marks = resolveFaceMarks(spec.faceMarks);
     if (marks.length) { hero.faceMarks = marks; hero.painterly = true; }
     // the painterly look (face-paint.js, the soft ramp): stored only when on
-    if (spec.animeElbows) hero.animeElbows = true;
+    if (spec.animeElbows) hero.animeElbows = spec.animeElbows;
     if (spec.animeNeck) hero.animeNeck = spec.animeNeck;
     if (spec.animeFlow) hero.animeFlow = true;
     if (spec.painterly === true) hero.painterly = true;

@@ -39,3 +39,42 @@ it('keeps both elbow rims together throughout a wave with closed, independently 
     for (const [a, b] of pairs) expect(vertices[a]).toEqual(vertices[b]);
   }
 });
+
+for (const cast of ['female', 'male']) it('grades the ' + cast + ' rotor across the bend without moving joints', () => {
+  const spec = { ...base, cast, look: cast === 'female' ? 'heroine' : 'lead', animeElbows: 'rotor' };
+  expect(validateHeroSpec(spec)).toEqual([]);
+  expect(heroRecord(spec).animeElbows).toBe('rotor');
+  const recipe = build(spec), original = build({ ...spec, animeElbows: true });
+  expect(recipe.rig.bones).toEqual(original.rig.bones);
+  expect(recipe.rig.joints).toEqual(original.rig.joints);
+  const mesh = compileLayered(recipe), audit = auditLayered(mesh);
+  const R = validateRig(recipe.rig), skin = bindLayered(mesh, recipe, R);
+  for (const side of ['R', 'L']) {
+    const fold = 'elbowFold' + side;
+    expect(recipe.rig.folds[fold].push).toBeLessThan(original.rig.folds[fold].push);
+    for (const part of ['upperArm' + side, 'foreArm' + side]) {
+      expect(audit[part]).toMatchObject({ pass: true, boundaryEdges: 0 });
+      let previous = 1;
+      for (let j = 0; j < 4; j++) {
+        const i = mesh.pointIds.indexOf(part + '/stElbowArc' + j + '.front');
+        expect(i).toBeGreaterThan(-1);
+        const weight = skin.weights[i][skin.joints[i].indexOf(R.boneIndex[fold])];
+        expect(weight).toBeGreaterThan(0);
+        expect(weight).toBeLessThan(previous);
+        previous = weight;
+      }
+    }
+  }
+  for (const angle of [0, 45, 90, 120]) {
+    const pose = { shR: { yaw: -35, pitch: 63, roll: 85 }, elbowR: angle, wristR: { twist: -90, flex: 10 } };
+    const { vertices } = poseLayered(mesh, recipe, pose, { R, skin }).mesh;
+    for (const slot of recipe.parts.upperArmR.slots) {
+      const at = id => vertices[mesh.pointIds.indexOf(id + '.' + slot)];
+      expect(at('upperArmR/st2')).toEqual(at('foreArmR/st0'));
+      for (const part of ['upperArmR', 'foreArmR']) {
+        const p = at(part + '/stElbowArc0'), q = at(part + '/stElbowArc1');
+        expect(Math.hypot(...p.map((x,i) => x - q[i]))).toBeLessThan(.04);
+      }
+    }
+  }
+});

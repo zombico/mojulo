@@ -32,3 +32,16 @@ deviation takes over most of the visible movement. The second stroke is
 smaller. The proportions are local to Iris and apply in all poses. The build
 samples the raised interval at 26 phases to check wrist and fingertip travel,
 elbow drift and hand orientation.
+
+### Elbow rotor
+
+Iris selects `animeElbows: "rotor"`. This adapts the realistic body's gradual
+hinge weighting to the existing anime fold. The two independently closed arm
+lofts share a rim. Short extra spans on either side carry progressively less
+of the fold rotation. The fold pushes out by less during flexion. This keeps
+the original joint hierarchy, limb lengths and motion clips.
+
+The option adds local vertices, so rebuild the mesh and skin together.
+On an arm with an attachment pinned to a span that would be split, the
+generator retains the basic joined fit. The realistic crease bone and the
+study's pose-dependent muscle compression are outside this approximation.

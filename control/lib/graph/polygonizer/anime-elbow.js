@@ -31,3 +31,62 @@ export function joinAnimeElbows(recipe) {
   }
   return { ...recipe, parts };
 }
+
+// Optional local rotor for exposed elbows. Sample the bend in radius units,
+// fading from the half-angle fold to each rigid limb before the muscle belly.
+// Keep existing joints, attachment faces and the original wrist stations.
+export function rotorAnimeElbows(recipe) {
+  const joined = joinAnimeElbows(recipe);
+  const { parts } = joined;
+  const folds = { ...recipe.rig.folds };
+  const pins = Object.values(parts).map(p => p.pin?.face).filter(Boolean);
+  const round = x => Math.round(x * 1e6) / 1e6;
+  const lerp = (x, y, t) => x + (y - x) * t;
+  for (const side of ['L', 'R']) {
+    const id = 'elbowFold' + side, joint = recipe.rig.joints['elbow' + side]?.at;
+    const upper = 'upperArm' + side, lower = 'foreArm' + side;
+    if (!joint || !folds[id] || parts[upper] === recipe.parts[upper]) continue;
+    const radius = Math.hypot(...parts[upper].stations.at(-1).points.front.map((x,i) => x - joint[i]));
+    if (!(radius > 0)) continue;
+    const spans = [upper, lower].map((name, index) => {
+      const part = parts[name], rows = part.stations;
+      const [a, b] = index ? rows.slice(0, 2) : rows.slice(-2);
+      return { name, part, a, b, band: a.id + '-' + b.id, fore: !!index };
+    });
+    // Never split an existing barycentric attachment.
+    if (spans.some(s => pins.some(p => p.startsWith(s.name + '/' + s.band + '.')))) continue;
+    folds[id] = { ...folds[id], push: round(.24 * radius) };
+    for (const { name, part, a, b, band, fore } of spans) {
+      const near = fore ? a : b, far = fore ? b : a;
+      const centre = joint.map((_,i) => part.slots.reduce((n,s) => n + far.points[s][i], 0) / part.slots.length);
+      const length = Math.hypot(...centre.map((x,i) => x - joint[i]));
+      const blend = { ...part.bind.blend }, rows = [];
+      for (const [j, distance] of [.45, .9, 1.45, 2.1, 2.8, 3.6].entries()) {
+        const t = distance * radius / length;
+        if (t >= .95) break;
+        const key = 'stElbowArc' + j;
+        const points = {};
+        for (const slot of part.slots) {
+          const p = near.points[slot], q = far.points[slot];
+          const fullness = (fore ? [1.02, 1.04, 1.035, 1.015, 1, 1] : [1.02, 1.06, 1.065, 1, .95, .92])[j];
+          points[slot] = p.map((v,i) => round(lerp(joint[i], centre[i], t) +
+            fullness * lerp(v - joint[i], q[i] - centre[i], t)));
+        }
+        const weight = [.68, .36, .15, .045, 0, 0][j];
+        if (weight) blend[key] = { [id]: weight, [name]: round(1 - weight) };
+        rows.push({ id: key, u: lerp(near.u, far.u, t), points });
+      }
+      if (!fore) rows.reverse();
+      const stations = part.stations.slice();
+      stations.splice(stations.indexOf(b), 0, ...rows);
+      const bandGroups = { ...part.bandGroups };
+      if (bandGroups[band]) {
+        const span = [a, ...rows, b];
+        for (let i = 1; i < span.length; i++) bandGroups[span[i-1].id + '-' + span[i].id] = bandGroups[band];
+        delete bandGroups[band];
+      }
+      parts[name] = { ...part, stations, bandGroups, bind: { ...part.bind, blend } };
+    }
+  }
+  return { ...joined, rig: { ...recipe.rig, folds } };
+}
