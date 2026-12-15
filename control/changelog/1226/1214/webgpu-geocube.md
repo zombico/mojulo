@@ -17,3 +17,7 @@
 - **Not done.** The figure (a skinned body), normal and roughness maps, the terrain material on cliff meshes, mesh
   culling and levels of detail, shadows from lamps, the cube's own air, weather, the game's rules, Safari. A hall's
   pack carries value maps and no colour, so it draws grey.
+
+The page takes dials by its address for finding where the picture's cost climbs: `per_m2`, `k`, `blades`, `tall`,
+`wide` and `reach` for the grass, `trees` to stand each tree and shrub more than once, and `crowns` to draw each
+crown more than once about its trunk. A crown drawn several times is a stand-in for a fuller one, not a grown one.

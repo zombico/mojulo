@@ -90,9 +90,35 @@ const fieldAt = (x, y) => {
 
 // --- the rule, in integers: a candidate every dx/K metres; it grows a tuft where its hash's low 16 bits fall under
 // its cover's share of the tufts a square metre. The same arithmetic in WGSL below; the stones' beside it.
-const K = 2, CELL = dx / K, cx = F ? (nx - 1) * K : 0, cy = F ? (ny - 1) * K : 0, REACH = 70;
-const ACCEPT = F?.grass ? Math.round(F.grass.per_m2 * CELL * CELL * 65536) : 0;
+// (dials, for finding the ceiling: ?k= candidates a field cell's side, ?per_m2= tufts a square metre at full cover,
+// ?blades= blades a tuft, ?tall= and ?wide= a blade's size against the page's own, ?reach= metres the grass is drawn to)
+const DIAL = (k, d) => (Number.isFinite(parseFloat(QS.get(k))) ? parseFloat(QS.get(k)) : d);
+const K = Math.max(1, Math.round(DIAL('k', 2))), CELL = dx / K, cx = F ? (nx - 1) * K : 0, cy = F ? (ny - 1) * K : 0, REACH = DIAL('reach', 70);
+const PER_M2 = F?.grass ? DIAL('per_m2', F.grass.per_m2) : 0;
+const ACCEPT = F?.grass ? Math.min(65536, Math.round(PER_M2 * CELL * CELL * 65536)) : 0;
 const hash = (x) => { let v = (Math.imul(x, 747796405) + 2891336453) >>> 0; const w = Math.imul(((v >>> ((v >>> 28) + 4)) ^ v) >>> 0, 277803737) >>> 0; return ((w >>> 22) ^ w) >>> 0; };
+// (two more dials: ?trees= each tree and shrub of the pack stood that many times, the others near it on the field at
+// their own turn and size; ?crowns= each crown drawn that many times about its trunk, a fuller head of leaves)
+const TREES = Math.max(1, Math.round(DIAL('trees', 1))), CROWNS = Math.max(1, Math.round(DIAL('crowns', 1)));
+let ROWS = new Float32Array(SBIN.slice(SC.vertexBytes + SC.indexBytes, SC.vertexBytes + SC.indexBytes + SC.instanceBytes));
+if (TREES > 1 || CROWNS > 1) {
+  const extra = [], out = [], qz = (q, a) => { const sn = Math.sin(a / 2), c = Math.cos(a / 2); return [q[0] * c + q[1] * sn, q[1] * c - q[0] * sn, q[2] * c + q[3] * sn, q[3] * c - q[2] * sn]; };
+  for (const d of SC.draws) {
+    const m = SC.meshes[d.mesh]; if (!m.name.startsWith('form:flora')) { out.push(d); continue; }
+    const leaf = SC.materials[m.material].leaf, first = SC.instances + extra.length / 12; let count = 0;
+    for (let i = 0; i < d.count; i++) { const r = ROWS.subarray((d.first + i) * 12, (d.first + i) * 12 + 12);
+      for (let t = 0; t < TREES; t++) {
+        const h = hash((Math.imul(Math.round(r[0] * 100), 73856093) ^ Math.imul(Math.round(r[1] * 100), 19349663) ^ Math.imul(t, 83492791)) >>> 0), h2 = hash(h);
+        const ang = (h & 0xffff) / 65536 * 6.2832, dist = t ? 2 + (h2 & 0xffff) / 65536 * 7 : 0;
+        const x = r[0] + Math.cos(ang) * dist, y = r[1] + Math.sin(ang) * dist, z = t && F ? fieldAt(x, y) - 0.04 : r[2];
+        const yaw = t ? (h2 >>> 16) / 65536 * 6.2832 : 0, sc = t ? 0.75 + (h >>> 16) / 65536 * 0.5 : 1;
+        for (let c = 0; c < (leaf ? CROWNS : 1); c++) { extra.push(x, y, z, 0, ...qz([r[4], r[5], r[6], r[7]], yaw + c * 2.39996), r[8] * sc, r[9] * sc, r[10] * sc, 0); count++; }
+      } }
+    out.push({ mesh: d.mesh, first, count });
+  }
+  const all = new Float32Array(ROWS.length + extra.length); all.set(ROWS); all.set(extra, ROWS.length);
+  ROWS = all; SC.draws = out; SC.instances += extra.length / 12;
+}
 let cpuCount = 0;
 if (ACCEPT) for (let cj = 0; cj < cy; cj++) for (let ci = 0; ci < cx; ci++) if ((hash(cj * cx + ci) & 0xffff) * 255 < cover[((cj / K) | 0) * nx + ((ci / K) | 0)] * ACCEPT) cpuCount++;
 stats.cpuCount = cpuCount;
@@ -214,7 +240,7 @@ struct Draw { vertices: u32, instances: atomic<u32>, first: u32, base: u32 };
 }` });
 
 // --- draw
-const BLADES = 6, VERTS = BLADES * 9, SHADOW = 4096, LAMPS = 32, G8 = Math.max(1, NG);
+const BLADES = Math.max(1, Math.round(DIAL('blades', 6))), TALL = DIAL('tall', 1), WIDE = DIAL('wide', 1), VERTS = BLADES * 9, SHADOW = 4096, LAMPS = 32, G8 = Math.max(1, NG);
 const v3 = (a) => `vec3f(${a.map((x) => x.toFixed(5)).join(', ')})`, arr = (t, f) => `array<${t}, ${G8}>(${Array.from({ length: G8 }, (_, i) => f(GR[i])).join(', ')})`;
 const drawModule = device.createShaderModule({ code: U_WGSL + /* wgsl */`
 const G_M = ${arr('f32', (g) => (g ? g.metres : 1).toFixed(3))};
@@ -341,8 +367,8 @@ const BLADE = array<vec2f, 9>(vec2f(-1, 0), vec2f(1, 0), vec2f(-.7, .5), vec2f(1
   let s0 = hash(bitcast<u32>(t.w) + b * 7919u); let s1 = hash(s0); let s2 = hash(s1);
   let yaw = f01(s0) * 6.2832; let dir = vec2f(cos(yaw), sin(yaw));
   let far = 1.0 - smoothstep(0.7 * u.field.w, u.field.w, distance(t.xyz, u.eye.xyz));
-  let h = (0.26 + 0.4 * f01(s0 >> 16u)) * (0.75 + 0.5 * f01(bitcast<u32>(t.w) >> 8u)) * far;
-  let w = 0.018 + 0.02 * f01(s1);
+  let h = (0.26 + 0.4 * f01(s0 >> 16u)) * (0.75 + 0.5 * f01(bitcast<u32>(t.w) >> 8u)) * far * ${TALL.toFixed(3)};
+  let w = (0.018 + 0.02 * f01(s1)) * ${WIDE.toFixed(3)};
   let wind = sin(u.extra.y * 1.7 + t.x * 0.35 + t.y * 0.27 + f01(s2) * 6.0) * 0.07;
   let lean = 0.2 + 0.5 * f01(s1 >> 16u) + wind;
   let foot = t.xyz + vec3f(dir * (0.02 + 0.13 * f01(s2 >> 16u)), 0.0);
@@ -369,7 +395,7 @@ const landB = buffer(land, GPUBufferUsage.VERTEX), idxB = buffer(idx, GPUBufferU
 const meshVB = buffer(new Uint8Array(SBIN, 0, SC.vertexBytes), GPUBufferUsage.VERTEX), meshIB = buffer(new Uint8Array(SBIN, SC.vertexBytes, SC.indexBytes), GPUBufferUsage.INDEX);
 // (the instances: the pack's own, then room for the stones the GPU strews)
 const INSTN = STONE0 + NC * VARS * SCAP, instData = new Float32Array(INSTN * 12);
-instData.set(new Float32Array(SBIN.slice(SC.vertexBytes + SC.indexBytes, SC.vertexBytes + SC.indexBytes + SC.instanceBytes)));
+instData.set(ROWS);
 const instB = buffer(instData, GPUBufferUsage.STORAGE);
 
 const tex = (fmt, data, bytes) => { const t = device.createTexture({ size: [nx, ny], format: fmt, usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST }); device.queue.writeTexture({ texture: t }, data, { bytesPerRow: nx * bytes }, [nx, ny]); return t; };
@@ -569,11 +595,11 @@ function frame(now) {
   if (n === 0) device.queue.onSubmittedWorkDone().then(() => { stats.firstFrameMs = performance.now() - T0; });
   n++; frames++; cpuMs = cpuMs * 0.95 + (performance.now() - c0) * 0.05;
   if (now - fpsT >= 1000) { fps = frames * 1000 / (now - fpsT); frames = 0; fpsT = now; }
-  Object.assign(stats, { pack: PACK, cam: camName, fps, gpuMs, cpuMs, visible: visibleN, frames: n, canvas: [canvas.width, canvas.height], slowestMs: slow });
+  Object.assign(stats, { blades: BLADES, per_m2: PER_M2, pack: PACK, cam: camName, fps, gpuMs, cpuMs, visible: visibleN, frames: n, canvas: [canvas.width, canvas.height], slowestMs: slow });
   const eq = (a, b) => (a === b ? 'equal' : 'DIFFERENT');
   say([`mojulo geocube on WebGPU: ${PACK}`,
     F ? `land   a field ${nx} x ${ny}, ${NG} grounds` : 'land   meshes (no field in this pack)',
-    ACCEPT ? `tufts  GPU ${stats.gpuCount}, JavaScript ${stats.cpuCount}: ${eq(stats.gpuCount, stats.cpuCount)}; ${visibleN} drawn` : null,
+    ACCEPT ? `tufts  GPU ${stats.gpuCount}, JavaScript ${stats.cpuCount}: ${eq(stats.gpuCount, stats.cpuCount)}; ${visibleN} drawn, ${BLADES} blades each` : null,
     CLASSES.length ? `stones GPU ${stats.gpuStones}, JavaScript ${stats.cpuStones}: ${eq(stats.gpuStones, stats.cpuStones)}` : null,
     `${SC.meshes.length} shapes at ${stats.copies} places, ${SC.materials.filter((m) => m.tex).length} textured, ${SC.lights.length} lamps`,
     `${(stats.triangles / 1e6).toFixed(2)} M triangles a frame`,
