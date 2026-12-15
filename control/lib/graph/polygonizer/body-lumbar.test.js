@@ -16,6 +16,16 @@ const mesh = {
   faces: [[0, 10, 9]]
 };
 const frame = { bones: [bone(origin, 0), bone(navel, .5)], vertices: mesh.vertices };
+it('carries the petal band, clasp and ribbon root with the waist', () => {
+  const ids = ['petalWaist', 'petalClasp', 'adorn.waistRibbonL.sig0', 'adorn.detachedSleeveL.sig0'];
+  const sample = { ...mesh, pointIds: ids.map(id => id + '/st0.front') };
+  const vertices = frame.vertices.slice(0, ids.length);
+  const v = lumbarTransition(sample, { ...frame, vertices });
+  expect(v[0]).not.toEqual(vertices[0]);
+  expect(v[1]).toEqual(v[0]);
+  expect(v[2]).toEqual(v[0]);
+  expect(v[3]).toBe(vertices[3]);
+});
 it('moves fitted layers and hardware together and leaves limbs and endpoints alone', () => {
   const v = lumbarTransition(mesh, frame);
   expect(v[0]).not.toEqual(frame.vertices[0]);

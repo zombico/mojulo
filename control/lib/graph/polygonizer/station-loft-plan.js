@@ -391,7 +391,7 @@ export function expandPlan(plan, { body = null, kit = null } = {}) {
   if (plan.paint?.length) { try { paintParts(parts, plan.paint); } catch (err) { fail(err.message); } }
   // Finalize the garment topology before any surface pins are resolved.
   const petalDress = plan.garments?.find(g => g.drapeCut === 'petal');
-  if (petalDress) shapePetalDress(parts);
+  if (petalDress) shapePetalDress(parts, plan.garments.some(g => g.id === 'top' && g.contourFront));
   const recipe = { schema: 'layered-v1', frame: plan.frame, symmetry: plan.symmetry || { plane: 'x=0', policy: 'midline parts: right half authored, left half mirrored by name; side parts: right authored, left mirrored in x with R ↔ L renamed on the part and the slot' }, dials, parts, creases };
   if (palette) recipe.palette = palette;
   if (plan.emissive?.length) recipe.emissive = [...plan.emissive];   // groups that glow: baked full-bright, unshaded
