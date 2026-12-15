@@ -161,6 +161,12 @@ After at least a short soak, toggle **L** off and stand still. Grande braces, sh
 
 In portrait view (**4**), press **Z** to switch between standing and all fours. The four-paw shake flexes the elbows and knees with the pads planted. It also plays in the lane (**2**) or when stopping a walk with a shake queued. The spray follows the lower spine.
 
+### Crossing studies
+
+Build with `--crossings` or open the corner viewer with `#crossings`. Five staged side views use Grande’s tail-free body length and the same reach thresholds as the bins. The crates, bin, and fence let the forepaws land before the last rear paw leaves. The maple requires a short airborne push. At the rooftops Grande tests the empty space and withdraws.
+
+Use the arrows to switch views, **Space** to pause, **S** for half speed, **R** to replay and **Esc** to return to the Annex. These isolated studies do not add new paths to the free-roaming map.
+
 ### Ground walk
 
 Walk with **WASD** to see Grande pace. The front paw follows the hind paw on the same side, with a brief overlap across pairs. The stride follows distance travelled, so pushing into a closed fence stops the cycle. The shoulders and hips twist against one another as the nose looks around. The pad paths assume flat ground and straight travel. Turns use a body lean and the slope follows the root. **Shift** still selects the gallop. The narrow walk uses its own fence and branch targets.

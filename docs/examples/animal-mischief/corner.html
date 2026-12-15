@@ -99,8 +99,15 @@ nav[hidden],#time[hidden]{display:none}
 <nav id="time"><output id="clock"></output><input id="seek" aria-label="Minutes from dusk" type="range" min="0" max="360" step=".1"><button id="pause"></button><button id="rate">1×</button><button id="rain" aria-pressed="false">L Rain</button></nav>
 <nav id="hint" hidden></nav>
 <nav id="acts" style="bottom:78px" hidden><button data-act="blink">Blink</button> · <button data-act="sniff">Sniff</button> · <button data-act="scratch">Scratch</button> · <button id="stance">Z All fours</button> · <button id="shake" disabled title="Shake off water when wet and standing still">X Shake</button> · <button id="ruffle">Ruffle</button> · <button id="ink">V　Combed fur</button></nav>
+<style>
+body.reel> :is(nav,button,section,div):not(#reel){display:none!important}
+#reel{display:none}.reel #reel{display:flex;align-items:center;gap:8px;max-width:96vw;box-sizing:border-box;white-space:normal;flex-wrap:wrap;justify-content:center;width:max-content}
+#reel small{display:block;color:#ffe1b4;margin-top:3px}
+</style>
+<nav id="reel"><div><strong></strong><small></small></div><button data-c="ArrowLeft">‹</button><button data-c="Space">Pause</button><button data-c="ArrowRight">›</button><button data-c="KeyR">Replay</button><button data-c="KeyS">1×</button><button data-c="Escape">Annex</button></nav>
 <script type="importmap">/*modules*/</script>
 <script type="module">
+import {traverse,buildCrossings} from 'crossings';
 import {layout} from 'backyard';
 import {neighbourhood,planter,picnic,yardNames,yardIndex} from 'neighbours';
 import {furnish} from 'gardenSet';
@@ -2765,5 +2772,85 @@ function frame(now){
  for(const [b,p,q] of saved){b.position.copy(p);b.quaternion.copy(q)}
  requestAnimationFrame(frame);
 }
-requestAnimationFrame(frame);
+const reel=location.hash==='#crossings'||(/*crossings*/false&&!location.hash);
+if(reel){
+ document.body.classList.add('reel');
+ const {scene:stage,camera:cam,lanes,contacts}=buildCrossings(T,reach);
+ stage.add(panda,parcel);
+ const ui=document.querySelector('#reel');
+ let index=0,time=0,paused=false,slow=false;
+ function select(i){
+  index=(i+lanes.length)%lanes.length;time=0;
+  const c=lanes[index];
+  for(const l of lanes)l.group.visible=l===c;
+  ui.querySelector('strong').textContent=c.title;
+  ui.querySelector('small').textContent=c.ratio.toFixed(2)+'× body length   ·   '+(c.mode||'too far');
+ }
+ function control(k){
+  if(k==='ArrowRight')select(index+1);
+  if(k==='ArrowLeft')select(index-1);
+  if(k==='KeyR'){
+   select(index);paused=false;ui.querySelector('[data-c=Space]').textContent='Pause';
+  }
+  if(k==='Space'){paused=!paused;ui.querySelector('[data-c=Space]').textContent=paused?'Play':'Pause'}
+  if(k==='KeyS'){slow=!slow;ui.querySelector('[data-c=KeyS]').textContent=slow?'½×':'1×'}
+  if(k==='Escape'){location.hash='annex';location.reload()}
+ }
+ onkeydown=e=>{
+  if(!['ArrowLeft','ArrowRight','Space','KeyR','KeyS','Escape'].includes(e.code))return;
+  e.preventDefault();
+  if(!e.repeat)control(e.code);
+ };
+ for(const button of ui.querySelectorAll('button'))button.onclick=()=>control(button.dataset.c);
+ select(0);animate('fours');
+ let lastTime=performance.now();
+ function show(now){
+  const dt=Math.min(.08,Math.max(0,(now-lastTime)/1000));lastTime=now;
+  if(!paused)time+=dt*(slow?.5:1);
+  if(time>=2.52)select(index+1);
+  const c=lanes[index],p=traverse(c,time);
+  mixer.update(0);
+  for(const [b,v,q] of saved){v.copy(b.position);q.copy(b.quaternion)}
+  panda.position.set(0,p.hip,p.up);panda.rotation.set(0,0,0);
+  rotate([bones.torso,bones.neck,...face],bones.pelvis.position.clone(),p.pitch,p.roll,0);
+  for(const b of [bones.neck,...face])b.position.y+=p.lean*.65/size;
+  rotate(face,bones.head.position.clone(),-.14*p.check-.11*p.reach,.05*p.check,.19*p.check);
+  rotate(tail,bones.tail.position.clone(),-p.tail,0,.11*Math.sin(5*time));
+  rotate([bones.tailEnd],bones.tailEnd.position.clone(),.12*Math.sin(6*time-.5),0,0);
+  plantHands(1);
+  for(let i=0;i<legs.length;i++){
+   const {front,side,upper,lower,tip,ends}=legs[i],pad=p.pads[i];
+   const a=lower.position.clone().sub(upper.position),b=tip.position.clone().sub(lower.position);
+   const old=tip.position.clone();
+   const narrow=c.left==='fence'||c.left==='tree';
+   const width=narrow?mix(.083,front?.14:.166,smooth(0,c.gap,pad.y)):front?.14:.166;
+   const top=pad.y>0?c.rise:0;
+   const contact=contacts[i];
+   contact.visible=pad.y<-.045||pad.y>c.gap+.04;
+   contact.position.set(side*width*size,pad.y+.035,top+.008);
+   contact.material.opacity=.38*Math.max(0,1-(pad.z-top)*6);
+   tip.position.set(side*width,(pad.y-p.hip)/size,old.z+(pad.z-p.up)/size);
+   for(const digit of ends)digit.position.sub(old).add(tip.position);
+   if(front){
+    upper.position.y+=p.lean/size;
+    upper.position.z+=p.pitch*.26;
+   }
+   const span=tip.position.clone().sub(upper.position);
+   upper.position.addScaledVector(span,Math.max(0,1-(a.length()+b.length())*.98/span.length()));
+   solveStep(upper,lower,tip,a,b,side,front,1,.38,.00008);
+  }
+  parcel.quaternion.copy(bones.torso.quaternion);
+  parcel.position.set(0,-.51,-.012).applyQuaternion(bones.torso.quaternion)
+   .addScaledVector(bones.torso.position,size).add(panda.position);
+  weather.motion.value.set(time,.28*p.reach,0,0);
+  cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();
+  const mid=c.mode?mix(-.26,c.gap+.17,smooth(.04,1.98,time)):-.27;
+  cam.position.set(Math.max(3.69,5.79/cam.aspect),mid+.86,1.06);
+  cam.lookAt(0,mid,.39);
+  renderer.render(stage,cam);
+  for(const [b,v,q] of saved){b.position.copy(v);b.quaternion.copy(q)}
+  requestAnimationFrame(show);
+ }
+ requestAnimationFrame(show);
+}else requestAnimationFrame(frame);
 </script>
