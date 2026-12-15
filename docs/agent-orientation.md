@@ -288,3 +288,5 @@ The standalone browser frame shows emerald and coral crowns, gold lanterns, pink
 ### Corrections after measurement
 
 Both sessions guessed a missing gameworld-glyphs card and tried a relative JSON file. The reference stage now names gameworld-world. The launcher already records the invoking directory before changing into the package for its assets. The CLI now resolves @files against that saved directory. We also clarified build ordering on the paint page. The table predates these corrections. A later trial should separate which effects this level can express from which tools an agent can locate.
+
+[Studies 27–31](catalyst-orchestration.md) pick up that question with a proposed test of what a fresh agent can discover, combine and verify on an inherited game.
