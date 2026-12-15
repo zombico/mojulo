@@ -126,3 +126,48 @@ export function shapeUpperBack(recipe, definition) {
   });
   return { ...recipe, parts: { ...recipe.parts, torso: { ...torso, stations } } };
 }
+
+// Contract the lateral chest overlap into the socket. Move the dome to the
+// humerus so it follows a reach. All distances are relative to the half span.
+export function shapeShoulders(recipe, definition) {
+  const parts = { ...recipe.parts }, J = recipe.rig.joints;
+  const [span,,level] = J.shoulderR.at;
+  const height = J.neckHub.at[2] - J.navel.at[2];
+  const gain = Math.min(1.25, definition);
+  for (const name of ['torso','neck','upperArmL','upperArmR']) {
+    const part = parts[name];
+    if (!part?.stations) continue;
+    function fit(p, row) {
+      const x = Math.abs(p[0])/span, y = p[1]/span, z = (p[2]-level)/span;
+      if (name.startsWith('upperArm')) {
+        if (row < 0) return z > -.15 ? [r6(p[0]-Math.sign(p[0])*.03*span),p[1],r6(level+.205*span)] : p;
+        if (row >= 9) return p;
+        // The closing fan needs a small first ring. The next rings describe
+        // the round cap and fade into the existing biceps before the elbow.
+        const width = [.35,.65,.84,.97,1.05,1.08,1.07,1.04,1.01][row];
+        const lift = [.25,.245,.22,.18,.135,.09,.05,.023,.006][row];
+        return [Math.sign(p[0])*r6(span*(1+(x-1)*width-.13*lift)),r6(p[1]*width),r6(p[2]+span*lift)];
+      }
+      if (name === 'neck' && (row !== 0 || part.stations.length < 2)) return p;
+      const t = (J.neckHub.at[2]-p[2])/height;
+      const back = ease(-y/.35);
+      // Follow a continuous profile from the neck root into the rib cage.
+      const profile = .396 + .30*(.42-z) - .075*x*x;
+      const crown = ease((z+.63)/.52)*ease((.87-x)/.50)*Math.max(0,-y-profile);
+      const column = bell((x-.15)/.17)*bell((t-.57)/.55);
+      const lat = bell((x-.75+.78*(t-.32))/.35)*bell((t-.53)/.45);
+      const blade = bell((x-.50)/.43)*bell((z-.21)/.52);
+      const depth = back*(.87*crown-.078*blade-gain*(.026*column+.042*lat));
+      const slope = .51-.345*x;
+      const excess = Math.max(0,z-slope);
+      const drop = .88*excess*ease((x-.28)/.36)*ease((1.22-x)/.28);
+      const socket = ease((z+.76)/.52)*ease((x-.71)/.39);
+      return [r6(p[0]-Math.sign(p[0])*span*.72*Math.max(0,x-.91)*socket),
+        r6(p[1]*(1-.31*socket)+span*depth),r6(p[2]-span*drop)];
+    }
+    const mapPoints = (points,row) => Object.fromEntries(Object.entries(points).map(([id,p])=>[id,fit(p,row)]));
+    parts[name] = { ...part, stations:part.stations.map((row,i)=>({ ...row, points:mapPoints(row.points,i) })),
+      ...(part.caps ? {caps:mapPoints(part.caps,-1)} : {}) };
+  }
+  return { ...recipe, parts };
+}

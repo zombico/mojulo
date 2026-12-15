@@ -2,7 +2,7 @@ import { expect, it } from 'vitest';
 import { basePositions } from './figure-vajra.js';
 import { cervicalRig } from './cervical-chain.js';
 import { validateRig, rigNodesAt, boneFrames, bindLayered } from './station-loft-rig.js';
-import { shapeUpperBack } from './upper-body.js';
+import { shapeShoulders, shapeUpperBack } from './upper-body.js';
 
 const joints = Object.fromEntries(Object.entries(basePositions()).map(([key,p]) => [key,{at:[p.x,p.y,p.z]}]));
 const bones = [
@@ -66,4 +66,23 @@ it('softens relief with lower definition and leaves the chest intact', () => {
   const fitted = d => shapeUpperBack(recipe,d).parts.torso.stations[0].points;
   expect(fitted(1).front).toEqual(points.front);
   expect(fitted(1).back[1]).toBeLessThan(fitted(.4).back[1]);
+});
+
+it('rounds both arm caps symmetrically without moving the distal arm or neck', () => {
+  const [x,,z] = joints.shoulderR.at;
+  const arm = sign => ({
+    caps:{back:[sign*x,0,z],tip:[sign*x,0,z-.3]},
+    stations:Array.from({length:10},(_,i)=>({points:{outer:[sign*x*1.3,0,z-.02*i]}})),
+  });
+  const neck = {stations:[{points:{rim:[0,-.07,z+.1]}}]};
+  const parts = {neck,upperArmL:arm(-1),upperArmR:arm(1)};
+  const fit = shapeShoulders({rig:source,parts},1).parts;
+  expect(fit.neck).toEqual(neck);
+  expect(fit.upperArmR.caps.back[2]).toBeGreaterThan(z);
+  expect(fit.upperArmR.caps.tip).toEqual(parts.upperArmR.caps.tip);
+  expect(fit.upperArmR.stations[9]).toEqual(parts.upperArmR.stations[9]);
+  for (const [i,row] of fit.upperArmL.stations.entries()) {
+    const [u,v,w] = row.points.outer;
+    expect(fit.upperArmR.stations[i].points.outer).toEqual([-u,v,w]);
+  }
 });

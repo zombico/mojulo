@@ -15,3 +15,7 @@ During upward looks, the middle and upper spans take more of the bend as the nec
 On segmented realistic figures with a knit crew neck, the rib and shirt yoke share the chest and clavicle motion. Head turns and lifts leave the neckline in place. Standing collars keep their existing bindings.
 
 Law 90 gives the existing shoulder blades a directional glide and tilt relative to the rib cage. A forward reach and a side raise now move the blades differently at the same elevation. The upper back has paired surfaces scaled by physique, and the torso and fitted shirt share the blade motion. The socket and hand targets stay in place.
+
+The upper arm carries more of the shoulder cap. A lower trapezius slope and a shallower upper back reduce the step into the arm on muscular builds. A small share of shoulder blade motion extends diagonally down the back.
+
+For pose studies, pass `{ lumbar: true }` to `poseLayered` to curve the waist between the pelvic and rib frames. This opt-in correction affects posed body vertices only. Clothing and packed clips retain their original skinning.

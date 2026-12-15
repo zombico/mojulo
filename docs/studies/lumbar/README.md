@@ -25,3 +25,7 @@ This is a post-skinning experiment. The skeleton, topology, production recipes
 and exports are unchanged. The two surfaces still overlap and the normal search
 runs offline. Before runtime use, cache local neighborhoods, check waist clearance
 under clothing and validate intermediate poses and additional proportions.
+
+The study and the optional `poseLayered(mesh, recipe, pose, { lumbar: true })`
+path now share the same vertex correction. Leave the option off when capturing
+the baseline for this comparison. The normal pass remains offline.

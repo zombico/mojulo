@@ -111,7 +111,7 @@ import { envelopeParts } from '@/lib/graph/polygonizer/body-relational-envelope'
 import { bodyPartMap } from '@/lib/graph/polygonizer/body-relational-map';
 import { tuckCollar } from '@/lib/graph/polygonizer/body-relational-field';
 import { fitNeckBase, anchorCrew } from '@/lib/graph/polygonizer/neck-stitch.js';
-import { shapeChest, shapeUpperBack, carryWeight } from '@/lib/graph/polygonizer/upper-body.js';
+import { shapeChest, shapeUpperBack, shapeShoulders, carryWeight } from '@/lib/graph/polygonizer/upper-body.js';
 import { fitWaist } from '@/lib/graph/polygonizer/waist-stitch.js';
 import { fieldGarment, FIELD_GARMENTS } from '@/lib/graph/polygonizer/body-relational-garment';
 import { fitPlates, fieldPlates, wornPieces } from '@/lib/graph/polygonizer/body-relational-armour';
@@ -451,7 +451,7 @@ function relationalHeadWorn(S, hero, physique) {
   const trunk = laws >= 90 && one ? shapeUpperBack(chest, definition) : chest;
   const joined = laws >= 85 && one ? fitNeckBase(trunk, laws >= 86 ? definition : 0) : laws >= 34 && one ? { ...built, parts: { ...built.parts, torso: tuckCollar(built.parts.torso, laws >= 35) } } : built;
   const massFit = carryWeight(joined, mass);
-  const weighted = laws >= 90 && one ? { ...massFit, rig: { ...cervicalRig(massFit.rig), directionalBlades: true } } : massFit;
+  const weighted = laws >= 90 && one ? { ...shapeShoulders(massFit, definition), rig: { ...cervicalRig(massFit.rig), directionalBlades: true } } : massFit;
   const skin = weighted.parts.headSkin;
   const mesh = laws >= 90 && skin?.mesh ? fitNape(fitFacialPlanes(skin.mesh, weighted.headFit, weighted.parts.globeL?.mesh), weighted.rig) : null;
   const fitted = mesh && mesh !== skin.mesh

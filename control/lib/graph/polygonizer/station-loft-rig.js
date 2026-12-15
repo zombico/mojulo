@@ -654,7 +654,10 @@ function bladeBlend(p, entries, R) {
   const patch = (a, b) => Math.max(0, 1 - a*a - b*b) ** 2;
   const trap = patch((x - 0.36) / 0.34, (z - 0.32 - 0.48*(x - 0.36)) / 0.36);
   const cap = patch((x - 0.73) / 0.34, (z - 0.18) / 0.29);
-  const share = (0.13 * trap + 0.18 * cap) * Math.min(1, (hub[1] - p[1]) / (0.25 * span));
+  // Let the pull fade diagonally from the rear axilla toward the waist.
+  // Stop at the midline so an isolated reach leaves the far blade still.
+  const lat = patch((x - 0.74 + 0.92*(z - 0.33)) / 0.31, (z - 0.49) / 0.34);
+  const share = (0.13 * trap + 0.18 * cap + 0.064 * lat) * Math.min(1, (hub[1] - p[1]) / (0.25 * span));
   if (!share) return null;
   const acc = Object.fromEntries(entries);
   const carry = (acc[B.torso] || 0) * share;
