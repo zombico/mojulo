@@ -493,7 +493,7 @@ function worldCard() {
     "    shops: true enables till trades. Tens of MB, use locally if over cloud limits.",
     "  or glyphs: { rows, key?, regions?, tile? }. Walk to the goal door. # path, . land, letter { use, goal? }, ~ water.",
     "    One standalone map can replace the exit with goal: { deliver: { stops: { home: 'H', shop: 'S' }, before: 'dusk' } }.",
-    "    One parcel per unique building glyph, any order. Omit before for untimed play.",
+    "    One parcel per unique building glyph, any order. Omit before for no deadline. Add clock: true to keep the dial.",
     "    regions grid { name, rise?, biocube?, shore: beach | cliff, path: rank | { rank?, surface?, width? } }.",
     "    ways: one | ranked (roads near places, tracks, paths, traces). Painted by style.geocube.",
     '    or planned: { plan: { size, rows, route, key }, segments? } for rows: segments walked in turn, each written apart, its gates the plan\'s.',

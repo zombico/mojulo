@@ -8,9 +8,9 @@ const receipt = 'held:bag:receipt';
 export function readDelivery(goal, grid, at) {
   const d = goal.deliver;
   const fail = (why) => { throw new Error(`gameworld: ${at}.goal.deliver: ${why}`); };
-  if (Object.keys(goal).length !== 1 || !record(d) || Object.keys(d).some((k) => !['stops', 'before'].includes(k))
-    || !record(d.stops) || !Object.keys(d.stops).length || (d.before !== undefined && d.before !== 'dusk')) {
-    fail("use { stops: { cottage: 'H', shop: 'S' }, before?: 'dusk' } as the only goal");
+  if (Object.keys(goal).length !== 1 || !record(d) || Object.keys(d).some((k) => !['stops', 'before', 'clock'].includes(k))
+    || (d.clock !== undefined && d.clock !== true) || !record(d.stops) || !Object.keys(d.stops).length || (d.before !== undefined && d.before !== 'dusk')) {
+    fail("use { stops: { cottage: 'H', shop: 'S' }, before?: 'dusk', clock?: true } as the only goal");
   }
   const seen = new Set();
   for (const [id, glyph] of Object.entries(d.stops)) {
@@ -32,7 +32,7 @@ export function deliveryRules(d, ends) {
     return { kind: 'deliver', id, message: 'Delivered to ' + stopName(id), at: [x + 4 * N[0], y + 4 * N[1], z], radius: 4.5, planar: true, open: true,
       wants: [{ item: 'parcel' }], reward: [{ item: 'receipt', n: 1 }] };
   });
-  return [{ kind: 'bag', slice: 'bag' }, ...(d.before ? [{ kind: 'clock', start: 15, rate: 1.5, dial: true }] : []),
+  return [{ kind: 'bag', slice: 'bag' }, ...(d.before || d.clock ? [{ kind: 'clock', start: 15, rate: 1.5, dial: true }] : []),
     ...doors, { kind: 'win-when', when: { var: receipt, gte: doors.length }, hud: 'Delivered', progress: true }];
 }
 
@@ -46,12 +46,13 @@ export function deliveryPlan(world, steps) {
   const rules = game?.mechanics ?? [], stops = rules.filter((m) => m.kind === 'deliver');
   const parcels = steps.find((s) => s.key === 'game')?.order?.store?.slices?.find((s) => s.name === 'bag')?.init?.items?.parcel;
   const required = rules.find((m) => m.kind === 'win-when' && m.when?.var === receipt)?.when.gte;
-  const dusk = rules.some((m) => m.kind === 'clock') && game.on?.dusk?.end === 'fail';
+  const clock = rules.some((m) => m.kind === 'clock');
+  const dusk = clock && game.on?.dusk?.end === 'fail';
   const exit = rules.some((m) => m.kind === 'reach-exit');
   const ids = Object.keys(d?.stops ?? {});
   const bound = !!d && !exit && ids.length === required && parcels === required && stops.length === required
     && ids.every((id) => stops.some((s) => s.id === id && s.open && !s.repeat && s.wants?.[0]?.item === 'parcel' && s.reward?.[0]?.item === 'receipt'))
-    && dusk === !!d.before;
+    && clock === !!(d.before || d.clock) && dusk === !!d.before;
   const step = manifest?.guide?.steps?.[0];
   const guided = manifest?.guide?.source === 'delivery' && step?.near?.length === stops.length && stops.length > 0
     && step.when?.var === receipt && step.when.gte === required
@@ -62,9 +63,8 @@ export function deliveryPlan(world, steps) {
 }
 
 // The active zone is also the guide's target. Any door can pay, even while another is highlighted.
-export function deliveryGuide(mechanics) {
+export function deliveryGuide(mechanics, timed) {
   const doors = mechanics.filter((m) => m.kind === 'deliver');
-  const timed = mechanics.some((m) => m.kind === 'clock');
   const near = doors.map(({ id, at }) => ({
     at, v: 'delivered-' + id,
     say: 'Deliver to ' + stopName(id) + (timed ? ' by 18:00' : ''),

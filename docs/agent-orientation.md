@@ -153,3 +153,34 @@ Score player success and editable continuity separately. This run passed the bro
 Compare the player's action, target and win condition with the preset before selecting Quick Game. One level can still require a custom rule. The CLI orientation and design_game manual now name the first catalyst stage directly. The quick index points back to it when a preset changes the task. Existing recipes are unchanged.
 
 The branch CLI returned the pointer in all three places. Orientation grew from 5,198 to 5,218 bytes. Fetching the start page took another 448 bytes. That measures availability only. Repeat blind with an unused prompt, then ask a new session to change one rule using only the saved book. Check the exported result again before attributing better decisions to the change.
+
+## Study 23 · What can the next session inherit?
+
+Two fresh GPT-6.2 Sol sessions used the branch CLI at `a54fe35`. Each started with `orient` and ordinary routing. Neither saw the studies or received tool names beyond the launcher and orientation. The first request was
+
+> Make me a playable little autumn festival game. I'm the lantern keeper in a woodland village. I need to deliver a lantern to each of three different houses before dusk, in any order. I want warm windows and a feeling of hurrying home through falling leaves. Give me a playable export I can come back and edit later.
+
+The creator found all five game-studio pages, built *Before the Last Light* with design_game and exported the native game. The first three discovery reads cost 31,384 bytes. All five catalyst pages together cost 2,241. The creator also wrote a separate 2D adaptation with a 45-second timer. The book only controls the native game, which gives the player 120 simulated seconds.
+
+A second workspace received a SQLite snapshot of the saved book and its two compiled sketches, with no conversation, working files, HTML or export folder. The editor got only the book ref and this request
+
+> I’d like to change my game, book ref [ref]. Remove the deadline so I can take my time, even after dark. Keep everything else as it is. Please update the saved game and give me a playable export.
+
+The editor first tried to export the book ref directly. It recovered by reading the recipes and using design_game. It removed `before` and revised the brief and session description. The rebuild also dropped the visible clock. The agent restored the dial by editing the compiled level, then exported the same game ref. That last choice was missing from the editable book.
+
+| Through first successful native export | CLI calls | Stdout bytes |
+| --- | ---: | ---: |
+| Creator | 18 | 59,983 |
+| Editor | 23 | 55,255 |
+
+These include failed calls and recipe listings. They exclude stderr, written files, other shell and browser work, inputs and reasoning. The editor spent 46,050 bytes through the first studio read, of which the read itself was 894. A single observation cannot establish a change in model success rate or token savings. The scripted cost of reading one page is a poor estimate of the cost of finding it.
+
+### Preserve the clock decision
+
+In a delivery goal, `before: "dusk"` supplies a clock and a loss at 18:00. Omitting both options keeps the existing untimed behavior. To keep a visible clock without a deadline, omit `before` and set `clock: true`. Guide language follows the loss condition. With this option added to the editor's book, planning from scratch reproduced the edited level manifest exactly. The clock is a gameplay dial. This study did not establish a visual day and night cycle.
+
+Run `node scripts/studio-handoff-study.mjs <timed-export> <relaxed-export>` from `control` with two single-level exports. The checker reads their recipe directories. It verifies the same game manifest, level layout, camera, entities, inventory, door rules and clock. It checks that the guide loses its deadline. Both sets of rules passed all six delivery orders and ignored repeated visits. A one-house run failed after 120 seconds in the original and could finish after 600 seconds in the revision. Using the original twice failed the check.
+
+All exported asset files also matched by SHA-256. The level and shell pages changed as expected. Chromium loaded both packaged games and showed the same first destination and clock, with the deadline only in the original. The rule checks send position events directly at door coordinates. Walking the full route, visual fidelity to the brief and human approval remain open.
+
+The opening frame exposed two gaps. The book asked for top-down, while the exported view followed the player at eye height. The woodland was bright green in the opening view. The words about autumn in the brief did not establish an autumn palette. A future handoff check should compare visible promises with a rendered frame as well as comparing recipes.

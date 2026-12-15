@@ -162,3 +162,19 @@ it('shows the deadline clock, counts towards the goal and names each handoff', (
     expect.objectContaining({ on: 'errand:done:bakery', text: 'Delivered to Bakery' }),
   ]));
 });
+
+it('can keep the festival clock without losing at dusk or advertising a deadline', () => {
+  const relaxed = { stops, clock: true };
+  const { manifest, evidence } = plan(relaxed);
+  expect(evidence).toMatchObject({ bound: true, guided: true, dusk: false });
+  expect(manifest.game.mechanics).toEqual(plan(route).manifest.game.mechanics);
+  expect(manifest.guide).toEqual(plan({ stops }).manifest.guide);
+  const p = play(relaxed);
+  p.visit('H');
+  p.wait(600);
+  expect(p.end()).toEqual([]);
+  p.visit('S');
+  p.visit('W');
+  expect(p.end()).toEqual(['success']);
+  expect(() => plan({ stops, clock: 'yes' })).toThrow(/clock/);
+});

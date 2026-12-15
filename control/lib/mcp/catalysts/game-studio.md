@@ -27,7 +27,7 @@ Write world:{id,name,brief,levels} with a short lowercase id. Keep its ref. Add 
 
 ## @delivery
 
-On one compact level use glyphs:{rows,key,tile:24}. # path, . land, ~ water. Put each building letter once beside a connected path. Example key:{H:{use:"house"},S:{use:"shop"}}. Beside glyphs write goal:{deliver:{stops:{home:"H",shop:"S"},before:"dusk"}}. Omit before if untimed. Include "deliver parcels" in loop.moment. Check bound and guided. Read "build".
+On one compact level use glyphs:{rows,key,tile:24}. # path, . land, ~ water. Put each building letter once beside a connected path. Example key:{H:{use:"house"},S:{use:"shop"}}. Beside glyphs write goal:{deliver:{stops:{home:"H",shop:"S"},before:"dusk"}}. No deadline? Omit before. Keep dial with clock:true. Include "deliver parcels" in loop.moment. Check bound and guided. Read "build".
 
 ## @build
 
