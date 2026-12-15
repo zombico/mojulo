@@ -1,6 +1,6 @@
 // Filter velocity changes in world coordinates. Camera orbit alone must
 // never generate acceleration. Seconds, metres and world-space velocity.
-export function accelerationLens(T) {
+export function accelerationLens(T, assaultOnly = false) {
   const previous=new T.Vector3(),accel=new T.Vector3(),filtered=new T.Vector3();
   const inverse=new T.Quaternion(),screen=new T.Vector3();
   let last,owner;
@@ -18,7 +18,14 @@ export function accelerationLens(T) {
     // Reject coasting and ordinary gait. Bound impulse response even for
     // a quick boost applied on a single simulation tick.
     const change=accel.length();
-    const load=Math.max(0,change-10*dt);
+    let load=Math.max(0,change-10*dt);
+    if(assaultOnly){
+      // Ignore steering, braking and lateral impulses even at high speed.
+      const speed=Math.hypot(v[0],v[1],v[2]);
+      const forward=(accel.x*v[0]+accel.y*v[1]+accel.z*v[2])/Math.max(1,speed);
+      if(!body.ab || speed<50 || forward<=28*dt){filtered.set(0,0,0);return;}
+      load=forward-28*dt;
+    }
     const attack=1-Math.exp(-load/12);
     const target=1-Math.exp(-load/(dt*145));
     filtered.multiplyScalar(Math.exp(-dt/.115));

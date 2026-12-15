@@ -95,7 +95,6 @@ const DESCRIPTION_ALLOWLIST = {
   // route curated + local origins and the mint author-guide hand-off.
   // Shrink-only from these snapshots.
   diff_sketches: 875,
-  export_beats: 1124,
   // export_game re-pinned 2026-09-03 (1253 → 1378) to bless an engine-target
   // clause that rode the third-engine-leg commit (that target since retired —
   // the growth predates the greybox seam, which added only input-schema

@@ -30,10 +30,23 @@ export function industrialWorker(T, { kind, paint = 0xe3982b, phase = 0, cargo =
     o.name=name; o.position.set(x,y,z); parent.add(o);
     return o;
   }
+  // Jointed, sheared faces in the same unit envelope as the old ore proxy.
+  // Cut the ridges before baking so the silhouette holds at pallet scale.
+  function oreBlock(){
+    const g=new T.DodecahedronGeometry(1,1),a=g.attributes.position;
+    for(let i=0;i<a.count;i++){
+      const x=a.getX(i),y=a.getY(i),z=a.getZ(i);
+      const chip=.047*Math.sin(12*x+5*z)*Math.cos(8*y-6*z);
+      const r=Math.min(1,.75/Math.abs(.9*x+.43*y-.2*z),
+        .81/Math.abs(.24*x-.25*y+z),.79/Math.abs(.33*x+.92*y+.23*z));
+      a.setXYZ(i,x*(r+chip)+.11*z,y*(r+chip),z*(r+chip)-.06*x);
+    }
+    return g;
+  }
   // Bake local transforms once, leaving only actual joints for the renderer.
   function shape(parent,key,color,pos,size,rotation,glow=false) {
     if (!geometries.has(key)) {
-      const g=key==='rock'?new T.DodecahedronGeometry(1):key==='box'?new T.BoxGeometry():
+      const g=key==='rock'?oreBlock():key==='box'?new T.BoxGeometry():
         new T.CylinderGeometry(1,1,1,key).rotateX(pi/2);
       geometries.set(key,g);
     }
@@ -180,8 +193,15 @@ export function industrialWorker(T, { kind, paint = 0xe3982b, phase = 0, cargo =
         box(load,paint,0,s*1.1,.35,3.4,.14,.39);
         for(const k of sides)box(load,white,k*1.19,s*1.18,.35,.18,.06,.38);
       }
-      shape(load,'rock',0x665655,[0,0,1.04],[1.57,1.13,.91],[.23,.11,.42]);
-      shape(load,'rock',0x90705b,[-.82,.63,.69],[.58,.47,.42],[.1,.12,.8]);
+      shape(load,'rock',0x635b5e,[-.27,-.12,1.03],[1.38,1.04,1.01],[.18,-.22,.15]);
+      shape(load,'rock',0x514d51,[.91,-.14,.9],[.78,.96,.7],[.05,-.39,.27]);
+      shape(load,'rock',0x786d68,[-.53,.16,1.61],[.92,.74,.36],[.08,-.22,.18]);
+      shape(load,'rock',0x504952,[-1.25,-.21,.67],[.47,.65,.32],[.08,-.35,-.22]);
+      for(const s of sides){
+        shape(load,'rock',0x706363,[.29,s*.77,.6],[.52,.31,.24],[.08,-.16,.25]);
+        shape(load,'rock',0x58535a,[1.29,s*.67,.56],[.32,.32,.18],[.14,-.18,-.35]);
+      }
+      shape(load,'rock',0x756861,[-.82,.63,.69],[.58,.47,.42],[.1,.12,.8]);
       shape(load,'rock',0x484955,[.74,.43,.88],[.62,.61,.61],[.5,.2,.8]);
       updates.push(t=>{
         const {grip,lift,travel}=transfer(t), yaw=arc*(1-2*travel);

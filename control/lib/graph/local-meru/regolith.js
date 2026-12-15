@@ -93,22 +93,22 @@ export function regolith(T,{ground,seed=714,x=0,y=0,size=80,fissures=false,keep=
     mat.customProgramCacheKey=()=>cache+'|regolith'+(faults?'|fissures':'');
     mat.onBeforeCompile=function(sh,renderer){
       prev.call(this,sh,renderer);
-      sh.uniforms.uDust={value:ao};sh.uniforms.uTile={value:new T.Vector3(x,y,size)};
+      sh.uniforms.uDust={value:ao};sh.uniforms.uRegolithTile={value:new T.Vector3(x,y,size)};
       sh.vertexShader='varying vec2 vBed;\n'+sh.vertexShader.replace('#include <begin_vertex>',
         '#include <begin_vertex>\nvBed=position.xy;');
-      sh.fragmentShader='varying vec2 vBed; uniform sampler2D uDust; uniform vec3 uTile;\n'+sh.fragmentShader
+      sh.fragmentShader='varying vec2 vBed; uniform sampler2D uDust; uniform vec3 uRegolithTile;\n'+sh.fragmentShader
         .replace('#include <roughnessmap_fragment>',`
           #include <roughnessmap_fragment>
-          vec2 uvBed=(vBed-uTile.xy)/uTile.z+.5;
+          vec2 uvBed=(vBed-uRegolithTile.xy)/uRegolithTile.z+.5;
           float contactBed=texture2D(uDust,clamp(uvBed,0.,1.)).r;
           vec2 cell=mat2(48.,29.,-29.,48.)*vBed+sin(vBed.yx*61.)*.41;
           vec3 rndBed=fract(floor(cell).xyx*vec3(.1031,.11369,.13787));
           rndBed+=dot(rndBed,rndBed.yzx+19.19);
-          float dust=(fract((rndBed.x+rndBed.y)*rndBed.z)-.5)*(1.-smoothstep(.5,3.,length(fwidth(cell))));
-          diffuseColor.rgb*=contactBed*(.94+dust*.86);
+          float regolithDust=(fract((rndBed.x+rndBed.y)*rndBed.z)-.5)*(1.-smoothstep(.5,3.,length(fwidth(cell))));
+          diffuseColor.rgb*=contactBed*(.94+regolithDust*.86);
         `).replace('#include <normal_fragment_maps>',`
           #include <normal_fragment_maps>
-          normal=normalize(normal+vec3(dFdx(dust),dFdy(dust),0.)*.42);
+          normal=normalize(normal+vec3(dFdx(regolithDust),dFdy(regolithDust),0.)*.42);
         `);
       if(faults){
         sh.uniforms.uFaults={value:faults};sh.uniforms.uFaultStrength=strength;
@@ -116,7 +116,7 @@ export function regolith(T,{ground,seed=714,x=0,y=0,size=80,fissures=false,keep=
           .replace('#include <metalnessmap_fragment>',`
             #include <metalnessmap_fragment>
             vec2 jag=.014*sin(vBed.yx*45.+sin(vBed.xy*13.))+.023*sin(vBed.yx*16.);
-            float split=texture2D(uFaults,uvBed+jag/uTile.z).r;
+            float split=texture2D(uFaults,uvBed+jag/uRegolithTile.z).r;
             float cutBed=smoothstep(.02,.75,split)*uFaultStrength;
             diffuseColor.rgb*=1.-.93*cutBed;
           `).replace('#include <normal_fragment_maps>',`
@@ -135,7 +135,7 @@ export function regolith(T,{ground,seed=714,x=0,y=0,size=80,fissures=false,keep=
 
 // Rasterise tapered faults once in tile space. A separate dice stream preserves
 // stone transforms. Widths are visual half-widths in metres.
-function faultMap(T,x,y,size,seed,lines){
+export function faultMap(T,x,y,size,seed,lines){
   const rand=mulberry32(seed^0x51f28),n=Math.min(2048,Math.max(256,2**Math.ceil(Math.log2(size*20))));
   const scale=n/size,pixels=new Uint8Array(n*n);
   function stroke(a,b,c,d,w){

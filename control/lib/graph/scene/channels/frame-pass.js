@@ -148,7 +148,7 @@ export function framePassScript({ air = null, soften = 0, grade = null, bloom = 
   q.frustumCulled = false;
   const BS = new THREE.Scene(), BC = new THREE.Camera(), R0 = renderer.render.bind(renderer), sz = new THREE.Vector2();
 ${B ? `  // the bloom's chain: each level half the last, half-float, drawn down then back up (each level added to the one above)
-${gForce ? `  const lens = (${accelerationLens.toString()})(THREE);
+${gForce ? `  const lens = (${accelerationLens.toString()})(THREE${gForce === 'assault' ? ', true' : ''});
   const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)');
   probe.force = 1;
   BU.uFlightTime = {value:0};

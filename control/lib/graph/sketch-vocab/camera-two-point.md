@@ -43,3 +43,13 @@ A two-point room with paired floor/ceiling grids has many invisible
 constraints (vanishing-point convergence, baseline, eye-line, support
 plane). Declaring the primitive lets Rendrant validate them all at once
 instead of catching errors mark-by-mark.
+
+## Room-floor inlays
+
+For a rectangular room recipe, put the inlay in `manifest.scene.floorBorder`
+when minting the sketch, or patch `/scene/floorBorder` on that sketch. For
+example: `{ axis:'y', centers:[-1.25,1.25], width:0.48, pitch:0.5,
+origin:0.25, diamond:'#c89552', band:'#226261' }`. The strips run along Y;
+`centers` are the X offsets. Coordinates and pitch are in room units. Omit
+`band` to keep the room's floor color. This subdivides the floor, not a decal,
+and doesn't raise the surface or affect collision. Not for round rooms.

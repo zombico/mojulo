@@ -31,3 +31,7 @@ Limit rear steering to a forward sector and use paired shoulder and thigh outlet
 - Add seeded regolith plates, stones, gravel and ground contact shading with per-layer route clearance over a read-only height field.
 
 - Add optional branching surface cracks to the regolith material without changing the support surface or stone placement.
+
+- Shape Mule ore into broken slabs and chips. Use payload-local mineral bands and dusty contact shading while retaining the original cargo motion.
+
+- The Survey uses the GeoCube terrain and regolith together. Scope the dust and tile shader names to avoid colliding with the terrain shader.

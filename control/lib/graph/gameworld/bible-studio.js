@@ -24,19 +24,23 @@ export function bibleStudio(world, stamps, esc) {
   };
 }
 
+export function studioCompanionBooks(world) {
+  return [
+    ['atlas', 'Atlas', true],
+    ['characters', 'Character book', !!world.characters],
+    ['script', 'Script book', hasGameScript(world)],
+    ['sound', 'Sound book', world.sound != null && world.sound !== false],
+    ['score', 'Score book', world.music != null && world.music !== false],
+  ].filter(([, , shown]) => shown);
+}
+
 // Accept generated sections, not recipe-supplied HTML or destinations. Empty sections get no dead tab.
 export function bibleIndex({ sections, levels, live, world }, esc) {
   const sectionsHtml = sections.filter(({ html }) => html).map(({ id, title }) =>
     `<a href="#${esc(id)}">${esc(title)}</a>`).join('');
   const levelsHtml = levels.map(({ id, name }, i) =>
     `<li><a href="#level-${esc(id)}"><span>${String(i + 1).padStart(2, '0')}</span> ${esc(name)}</a></li>`).join('');
-  const companion = live ? [
-    ['atlas', 'Atlas', true],
-    ['characters', 'Character book', !!world.characters],
-    ['script', 'Script book', hasGameScript(world)],
-    ['sound', 'Sound book', world.sound != null && world.sound !== false],
-    ['score', 'Score book', world.music != null && world.music !== false],
-  ].filter(([, , shown]) => shown) : [];
+  const companion = live ? studioCompanionBooks(world) : [];
   return `<nav class="studio-index" aria-label="Game Bible contents">
 <div class="studio-index-section"><span class="eyebrow">Contents</span><div>${sectionsHtml}</div></div>
 <div class="studio-index-levels"><span class="eyebrow">Play order</span><ol>${levelsHtml}</ol></div>

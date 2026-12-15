@@ -20,6 +20,8 @@ weather: '<climate>' | '<state>' | {
   blend?:   seconds,       // how long a change takes (0 to the shortest dwell)
   start?:   '<state>',     // what the world opens in (else the dice)
   surface?: 'leaf' | 'stone' | 'tin' | 'water' | 'sand' | 'snow',   // what the fall lands on (impacts and sound)
+  rainStyle?: 'fine',    // shorter, softer rain near the eye; omit for stock rain
+  rainLights?: [{ at: [x,y,z], color: [r,g,b], radius, strength? }], // up to 8 local light pools
   air?:     { hue?, shade?, depth?, cast?, body?, steps?, skyFollow?, states? }   // tune the style's air (below)
 }
 ```
@@ -40,3 +42,34 @@ Colour is never in the weather. The style guide owns an air card per kit (`airOf
 ## Gates
 
 Machine: the schedule is deterministic per seed; the page's fog, fall and lightning run from it; an absent weather adds not a byte. Eyes and ears: yours, never claimed.
+
+### Close rain
+
+Use e.g. `overrides.weather: { climate: { rain: 1 }, surface: 'stone', rainStyle: 'fine',
+rainLights: [{ at: [2, 4, 2.2], color: [255, 166, 70], radius: 3.2, strength: 1.4 }] }`.
+Positions use world units, Z up, and colors are byte RGB. Strength is 0–2, default 1. Use existing
+lantern or shop-light positions; these pools brighten rain, not scenery. Drops can follow the view
+volume; their impact rings stay on the ground. Rain does not by itself mark reflective pavement.
+
+## Place a puddle (flat paved worlds)
+
+Add `overrides.puddles` beside `overrides.weather` in `compose_world` (e.g.
+city base with `overrides.plan`); or use `manifest.puddles` on a supported
+mesh scene in `create_sketch`. Example:
+
+```json
+{"puddles":{"patches":{"by-stall":{"at":[12,8],"size":[2.2,1.3]}},"reflection":"mirror"}}
+```
+
+The keyed patches are stable IDs. Positions and full width/length are in
+native world units, X/Y. For a city plan, divide board metres by 3.66. Place the centre on a flat section of rendered road,
+sidewalk or paved plaza. The patch clips against the visible paving and
+does not spill onto another elevation. Supported surfaces include the city
+plan, level areas of GeoCity or street stages, and existing wet pavement.
+Ramps, unmarked ground and oceans are not supported. Switch to `sky` to skip
+the extra scene render. This is a World-page effect, not a mesh material or
+collision change. Rain plays independently.
+
+Move one with `update_sketch`, patch path `/puddles/patches/by-stall/at`;
+remove it at `/puddles/patches/by-stall`. Omit the whole channel to keep
+the recipe's old wet-road behavior; `patches:{ }` turns the wet-road film off.

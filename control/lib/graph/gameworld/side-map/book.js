@@ -56,6 +56,11 @@ function zoneFor(z, esc) {
   if (z.beat) w.push(`beat: ${z.beat}`);
   if (z.climb) w.push(`climbed as ${z.climb}`);
   if (z.drop) w.push(`dropped as ${z.drop}`);
+  if (z.recovery) w.push(`missed throw: core exposed for ${z.recovery.seconds} s; first hit +${z.recovery.bonus} damage`);
+  for (const span of z.gantry ?? []) {
+    if (span.shuttle) w.push(`shuttle ${span.shuttle.travel} m / ${span.shuttle.seconds} s; docks ${span.shuttle.dwell} s`);
+    if (span.pulse) w.push(`relay: ${span.pulse.rest} s rest, ${span.pulse.warning} s warning, ${span.pulse.active} s live, ${span.pulse.cool} s cooldown`);
+  }
   return esc(w.join(' · ') || '—');
 }
 

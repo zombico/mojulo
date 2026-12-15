@@ -628,7 +628,57 @@ export function buildRulesFrame(E) {
     return [t.pos[0] + c * m[1] + s * m[0], t.pos[1] + s * m[1] - c * m[0], t.pos[2] + m[2]];
   }
   const TRIGGER = { armR: 'fire', armL: 'alt', backR: 'backR', backL: 'backL' };
+  // One thermal reservoir for either shoulder. Integrate only the fraction of
+  // the last tick that fits. A tripped cutter needs both venting and release.
+  function thermal(s,held,dt,w){
+    if(!held)s.release=false
+    s.beam=null
+    const active=held&&!s.trip&&!s.release
+    const burn=active?Math.min(dt,(1-s.heat)*w.burn):0
+    s.heat=active?Math.min(1,s.heat+burn/w.burn):Math.max(0,s.heat-dt/(s.trip?w.vent:w.cool))
+    if(s.heat>=1-1e-8){s.heat=1;s.trip=true;s.release=true}
+    if(s.heat<1e-8){s.heat=0;s.trip=false}
+    return burn
+  }
+  function cut(e,w,input,dt,state,world){
+    const s=w.st ||= {heat:0,trip:false,release:false,ammo:9999,cd:0,rl:0,charge:0}
+    const burn=thermal(s,!state.cinematic&&!input.held&&!e.stagger&&!!(input.backR||input.backL),dt,w)
+    if(!burn)return
+    s.shots = (s.shots || 0) + 1;
+    const from=mountAt(e,e.rule.mounts?.backR||[1,1,7])
+    const lock=e.locked&&state.byId[e.lockOn]
+    const ray=input.aim
+    let end=lock&&lock.body?.hittable&&!lock.gone&&!lock.downed?lead(from,lock,Infinity):
+      Array.isArray(ray)&&ray.length===6&&ray.every(Number.isFinite)?sightPoint(e,world,ray,w.range):null
+    const delta=end?end.map((x,i)=>x-from[i]):aimDir(e.transform.heading,e.aimPitch||0)
+    const len=Math.hypot(...delta)||1,dir=delta.map(x=>x/len)
+    const point=t=>from.map((x,i)=>x+dir[i]*t)
+    let stop=end?Math.min(w.range,len):w.range,hit=null
+    for(const target of foesOf(e,world)){
+      const v=lead(from,target,Infinity).map((x,i)=>x-from[i])
+      const t=v.reduce((n,x,i)=>n+x*dir[i],0)
+      const r=(target.body.radius||2)+.3
+      const d=r*r-v.reduce((n,x,i)=>n+(x-t*dir[i])**2,0)
+      if(t>0&&d>=0&&t-Math.sqrt(d)<stop){hit=target;stop=Math.max(0,t-Math.sqrt(d))}
+    }
+    if(world.ground)for(let t=0;t<stop;t+=6){
+      const q=point(Math.min(stop,t+6)),z=world.ground([q[0],q[1],q[2]+1])
+      if(z!=null&&q[2]<=z){stop=Math.min(stop,t+6);hit=null;break}
+    }
+    s.beam={from,to:point(stop),contact:!!hit||stop<w.range-.1}
+    if(!hit||hit.invincible||hit.body.ward||!Number.isFinite(hit.body.hp))return
+    const amount=w.power*burn
+    if(E.absorbShield(hit,from,amount,state))return
+    hit.body.hp=Math.max(0,hit.body.hp-amount)
+    if(state.time-(s.lastSpark??-1)>.12||hit.body.hp<=0){
+      hit.hitFlash=s.lastSpark=state.time;hit.hits=(hit.hits||0)+1
+      hit.lastHitBy=e.id;hit.lastHitDmg=amount
+      state.bursts.push({seq:state.burstSeq++,pos:s.beam.to,t:state.time,radius:1.4,fxColor:0x71faff,fxScale:.35})
+    }
+    if(hit.body.hp<=0)E.armReaction(hit,'stagger')
+  }
   function fireSlot(e, slot, W, state, world, inp, dt) {
+    if (W.kind === 'cutter') return cut(e,W,inp,dt,state,world);
     if (!W.st) W.st = { ammo: W.mag ?? 9999, cd: 0, rl: 0, charge: 0 };
     const S = W.st;
     S.cd = Math.max(0, S.cd - dt);
@@ -725,6 +775,12 @@ export function buildRulesFrame(E) {
   E.registerEntityAction('frame-weapons', (e, input, dt, state, world, owns) => {
     if (!(e.rule && e.rule.type === 'frame') || !e.rule.slots || owns.reaction || owns.drop || e.downed || e.gone) return;
     // (reeling: its triggers are dead, but its guns' timers still run, a reload finished in the reel)
+    const cutter = e.rule.slots.backR;
+    if (e.stagger > 0 && cutter?.kind === 'cutter' && cutter.st) {
+      const st = cutter.st, release = st.release;
+      thermal(st, false, dt, cutter);
+      st.release = release;
+    }
     if (e.stagger > 0) { for (const slot of ['armR', 'armL', 'backR', 'backL']) { const W = e.rule.slots[slot]; if (W && W.st) { W.st.cd = Math.max(0, W.st.cd - dt); if (W.st.rl > 0) { W.st.rl = Math.max(0, W.st.rl - dt); if (W.st.rl === 0) W.st.ammo = W.mag ?? 9999; } W.st.prev = false; } } return; }
     if (!state.projectiles) { state.projectiles = []; state.bursts = []; state.projSeq = 0; state.burstSeq = 0; }
     landLunge(e, state);

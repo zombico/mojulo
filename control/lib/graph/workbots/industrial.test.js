@@ -144,3 +144,28 @@ it('isolates frame wear, preserves lamps and keeps armour coordinates on the mov
   set('factory');
   expect(shader.uniforms.wearLevel.value).toBe(0);
 });
+
+it('keeps mineral bands local to the ore on both Mule load mounts',()=>{
+  for(const cargo of [true,false]){
+    const mule=industrialWorker(T,{kind:'mule',cargo});
+    industrialFinish(T,mule.root)({condition:'worked'});
+    let rocks=0;
+    mule.root.traverse(o=>{
+      const g=o.geometry;
+      if(!g?.userData.oreRanges)return;
+      const zone=g.attributes.wearPart;
+      const ranges=g.userData.oreRanges;
+      rocks+=ranges.length;
+      for(let i=0;i<zone.count;i++){
+        const ore=ranges.some(([start,count])=>i>=start&&i<start+count);
+        if(ore)expect(zone.getZ(i)).toBe(cargo?-1:-2);
+        else expect(zone.getZ(i)).toBeGreaterThanOrEqual(0);
+      }
+      const shader={uniforms:{},vertexShader:'',fragmentShader:''};
+      o.material.onBeforeCompile(shader);
+      expect(shader.defines.WORKER_ORE).toBe(1);
+    });
+    expect(rocks).toBeGreaterThan(0);
+    mule.dispose();
+  }
+});

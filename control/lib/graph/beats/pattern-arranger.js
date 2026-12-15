@@ -67,6 +67,15 @@ export function patternToScore(source, cycles=[[]], plan) {
   return result;
 }
 
+// Shared CLI/MCP/HTTP export. Keep the portable file a raw composition recipe;
+// diagnostics describe conversion rather than becoming recipe fields.
+export function renderPatternScore(source, { loops = 2 } = {}) {
+  if (source?.kind !== 'beats-pattern') throw Error('Editable score export requires a beats-pattern');
+  if (!Number.isInteger(loops) || loops < 1 || loops > 8) throw Error('Score loops must be an integer from 1 to 8');
+  const { score, report } = patternToScore(source, Array.from({ length: loops }, () => []));
+  return { json: JSON.stringify(score, null, 2) + '\n', report, loops };
+}
+
 // Direct the source cells before probability, swing, slides and ratchets.
 // Keep the pattern as the source of truth for timbre, timing and playback.
 export function directPattern(source,plan,state='combat') {

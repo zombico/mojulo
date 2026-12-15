@@ -38,6 +38,17 @@ describe('the side map in its book', () => {
     expect(sideMapPage(readGameworld({ id: 'g', name: 'G', ...platformerGame({}).words }), esc)).toBe('');
   });
 
+  it('reads back measured shuttle, hazard and opt-in encounter timings', () => {
+    const zones = words.levels[id].sidemap.zones.slice();
+    zones[zones.length - 1] = { ...zones.at(-1), recovery: { on: 'missed-throw', seconds: 2.6, bonus: 28 } };
+    const W = { ...words, levels: { [id]: { ...words.levels[id], sidemap: { ...words.levels[id].sidemap, boss: 'bulwark', zones } } } };
+    const html = sideMapPage(readGameworld(W), esc);
+    expect(html).toContain('shuttle 3 m / 1.65 s; docks 1.1 s');
+    expect(html).toContain('1 s warning, 0.55 s live');
+    expect(html).toContain('core exposed for 2.6 s; first hit +28 damage');
+    expect(sideMapPage(G, esc)).not.toContain('core exposed for');
+  });
+
   it('is a part of the book: its section, its tab and the level\'s plate', () => {
     const html = gameworldBibleHtml(words);
     expect(html).toContain('id="sidemaps"');

@@ -373,6 +373,18 @@ describe('the handoff as an Unreal project', () => {
     await expect(resolveHandoff(sk, { leaves: 0 })).rejects.toThrow(/leaves/);
   }, 240_000);
 
+  it('budget: the plants grown within their budget that many times over, more of a crown and no tree moved', async () => {
+    const sk = { ref: 'sk_forest', title: 'forest', manifest: { kind: 'geocube', cube: 'valley-morning', show: 'path', seed: 1, biocube: 'forest' } };
+    const flora = (h) => h.instances.filter((x) => /^form:flora:/.test(x.name)), crown = (L) => L.filter((x) => /:crown$/.test(x.name)).reduce((a, x) => a + x.positions.length, 0);
+    const one = flora(await resolveHandoff(sk)), same = flora(await resolveHandoff(sk, { budget: 1 })), four = flora(await resolveHandoff(sk, { budget: 4 }));
+    expect(same.map((x) => [x.name, x.positions.length])).toEqual(one.map((x) => [x.name, x.positions.length]));
+    expect(four.map((x) => x.name)).toEqual(one.map((x) => x.name));
+    for (let i = 0; i < one.length; i++) expect(four[i].transforms.length).toBe(one[i].transforms.length);
+    expect(crown(four)).toBeGreaterThan(crown(one) * 1.3);
+    await expect(resolveHandoff(sk, { budget: 0 })).rejects.toThrow(/budget/);
+    await expect(resolveHandoff(sk, { budget: 1.5 })).rejects.toThrow(/budget/);
+  }, 240_000);
+
   it('copies: \'list\' carries a set\'s copies beside the GLB, a row a copy, and the GLB one node a set', async () => {
     const sk = { ref: 'sk_forest', title: 'forest', manifest: { kind: 'geocube', cube: 'valley-morning', show: 'path', seed: 1, biocube: 'forest' } };
     const nodes = await resolveHandoff(sk), list = await resolveHandoff(sk, { copies: 'list' });

@@ -22,7 +22,7 @@
  *       bark's own), template, soft (1 a bush walked through, SKIRT_FLAG a skirt's tree)
  * Deterministic; templates cached a process (the grower is the cost).
  */
-import { treeForm, crossClumps, massCrown, majorBalls, anchorBlobs } from './tree-form.js';
+import { treeForm, crossClumps, massCrown, majorBalls, anchorBlobs, TREE_FORM } from './tree-form.js';
 import { bambooForm } from './bamboo-form.js';
 import { bushForm, bushBlossom, bushBerries, bushPuffs, ADORN, BUSH_HABITS } from './bush-form.js';
 import { barkMaterial } from './bark-material.js';
@@ -82,12 +82,16 @@ export const FLORA_TALL = 1.25;
  *  its leaves' outlines (a leaf one width, four triangles), and clumps by their rank (at least `least`), each kept
  *  clump grown to hold the crown's cover, the kept ranked again. Every template carries what it spends (`budget`). */
 export const FLORA_BUDGET = Object.freeze({ perM2: 300, floor: 120, least: 3 });
+/** The most a reader that draws more raises the budget by (`plants.budget`, a whole multiple: an engine's handoff,
+ *  scene/handoff.js `budget`). 1, or absent: every template as it was. */
+export const FLORA_BUDGET_MOST = 16;
+const budgetOf = (plants) => (Number.isInteger(plants?.budget) && plants.budget > 1 ? Math.min(FLORA_BUDGET_MOST, plants.budget) : 1);
 
 /** A plant's form within the budget: { clumps, sites, lean, budget: { area, cap, tris, kept } }; `tris` its triangles
  *  as drawn near (wood, clumps, sprays). */
-export function budgeted(form, { clumpTris, leanTris, sprayTris, woodTris, canLean = true }) {
+export function budgeted(form, { clumpTris, leanTris, sprayTris, woodTris, canLean = true, scale = 1 }) {
   const R = Math.max(0.25, ...form.clumps.map((c) => Math.hypot(c.p[0], c.p[1]))), area = 2 * R * form.height;
-  const cap = Math.max(FLORA_BUDGET.floor, FLORA_BUDGET.perM2 * area), n = form.clumps.length;
+  const cap = Math.max(FLORA_BUDGET.floor, FLORA_BUDGET.perM2 * area) * scale, n = form.clumps.length;
   const cost = (k, lean, sprays) => woodTris + k * (lean ? leanTris : clumpTris) + (sprays ? form.sites.length * sprayTris : 0);
   if (cost(n, false, true) <= cap) return { clumps: form.clumps, sites: form.sites, lean: false, budget: { area: r4(area), cap: Math.round(cap), tris: cost(n, false, true), kept: n } };
   if (cost(n, false, false) <= cap) return { clumps: form.clumps, sites: [], lean: false, budget: { area: r4(area), cap: Math.round(cap), tris: cost(n, false, false), kept: n } };
@@ -284,29 +288,35 @@ const SKELETON = new WeakMap();
 /** A realistic template's parts: { chains: [{ pts, rs, order }], puffs: [{ p, o, s }], puff } in the template's own
  *  frame (its foot at the origin, its height the template's), or null for a template drawn plain. */
 export const realisticParts = (T) => SKELETON.get(T) ?? null;
-function treeTemplate(species, height, crowns = null, lean = false) {
+function treeTemplate(species, height, crowns = null, lean = false, budget = 1) {
   // (`crowns`: 'hybrid', a broadleaf's bundles each with a blob in it, vegetation/twigs.js CORE; 'masses', its bundles
   // gathered round a few big blobs, the leaf mass round its branches, and moved onto their surfaces, form/tree-form.js
   // massCrown: the crown's volume for the triangles it had; a needled crown is as it was)
   const core = crowns === 'hybrid', masses = crowns === 'masses', tips = crowns === 'blobs', real = crowns === 'realistic';
-  const key = `tree:${species}:${height}${crowns ? `:${crowns}` : ''}${lean && real ? ':lean' : ''}`;
+  const key = `tree:${species}:${height}${crowns ? `:${crowns}` : ''}${lean && real ? ':lean' : ''}${budget > 1 ? `:x${budget}` : ''}`;
   if (!CACHE.has(key)) {
     // (a broadleaf's crown as CROSSES, vegetation/twigs.js: its wood drawn to the twig, a bundle of small crossed leaves
     // of its own outline along each drawn shoot, no sprays; far off, its card, baked from these same leaves
     // (channels/form-flora.js FLORA_FAR). A needled crown keeps its clumps and sprays)
     const crossed = !needleHabit(species);
+    // (a budget raised, `plants.budget`: its leafy shoots gathered in finer cells, so there are more bundles to keep:
+    // a cell's side by the root of the multiple, the crown's surface holding that many times the bundles)
+    const dense = budget > 1 && crossed ? { clumpCell: TREE_FORM.clumpCell / Math.sqrt(budget) } : {};
     // (a crown a stage's `crowns` reads stands in the CANOPY FORM, form/tree-form.js CANOPY: a bare stem, a wider crown)
     // ('realistic': grown older, REALISTIC.older)
     const S = SPECIES[species], older = real && S.kind === 'tree' ? { years: Math.round((S.growth ? S.growth[S.growth.length - 1].years : S.years) * REALISTIC.older) } : {};
-    const F = treeForm(species, { seed: S.specimen ?? 1, ...older, far: true, twigs: crossed, mature: { toHeight: 0.95, range: [1, 2], cambium: 2.2, aim: height }, ...(crowns && crossed ? { canopy: true } : {}) });
+    const F = treeForm(species, { seed: S.specimen ?? 1, ...older, far: true, twigs: crossed, ...dense, mature: { toHeight: 0.95, range: [1, 2], cambium: 2.2, aim: height }, ...(crowns && crossed ? { canopy: true } : {}) });
     // (a needled crown: its needles in sleeves round its leafy shoots, channels/form-flora.js; no needle a polygon)
     if (!crossed) CACHE.set(key, { ...template('tree', species, F, species), ...(F.sleeve ? { sleeve: packSleeve(F.sleeve) } : {}) });
     else {
       // (within the plants' budget, FLORA_BUDGET: its bundles by rank, each grown)
-      const C0 = crossClumps(F), xt = leafCross(species, { seed: 17, core }).tris.length;
+      // (a budget raised: its bundles as big as the tree's own at the plain budget, so the finer cells fill its crown and
+      // do not only divide it; the plain tree grown once more to read that size)
+      const sOwn = budget > 1 ? (crossClumps(treeForm(species, { seed: S.specimen ?? 1, ...older, far: true, twigs: crossed, mature: { toHeight: 0.95, range: [1, 2], cambium: 2.2, aim: height }, ...(crowns && crossed ? { canopy: true } : {}) }))[0]?.s ?? null) : null;
+      const C0 = crossClumps(F).map((c) => (sOwn && !c.w && c.s < sOwn ? { ...c, s: sOwn } : c)), xt = leafCross(species, { seed: 17, core }).tris.length;
       // ('realistic' only where its crown has masses to read: a species whose growth bears none keeps its plain tree)
       const R = real && C0.length > 0;
-      if (real && !R) CACHE.set(key, treeTemplate(species, height, null));
+      if (real && !R) CACHE.set(key, treeTemplate(species, height, null, false, budget));
       else {
         // ('blobs': the crown's 3 or 4 major balls, its leaves set aside, tree-form.js majorBalls: its form studied alone)
         // ('realistic': the same balls and their joining lobes under its leaves, REALISTIC: its crown's mass near, as its
@@ -323,7 +333,7 @@ function treeTemplate(species, height, crowns = null, lean = false) {
         // (each blob held to the wood that is drawn: none floats over a twig the cut left out)
         // ('realistic': grown again with its wood EVOKED by its balls, tree-form.js EVOKE: a limb only where it carries
         // one, no hair-thin twig; and its leaves only on its balls)
-        const FE = R ? treeForm(species, { seed: S.specimen ?? 1, ...older, far: true, twigs: crossed, mature: { toHeight: 0.95, range: [1, 2], cambium: 2.2, aim: height }, canopy: true, evoke: { balls: M0.blobs, habit: HB } }) : null;
+        const FE = R ? treeForm(species, { seed: S.specimen ?? 1, ...older, far: true, twigs: crossed, ...dense, mature: { toHeight: 0.95, range: [1, 2], cambium: 2.2, aim: height }, canopy: true, evoke: { balls: M0.blobs, habit: HB } }) : null;
         const W = FE ?? F;
         // ('realistic': its crown the CLOUDS on its limbs' sections, tree-form.js CLOUD, its masses only where they led the
         // limbs; its leaves only on its clouds)
@@ -333,7 +343,7 @@ function treeTemplate(species, height, crowns = null, lean = false) {
           M0.blobs = FE.clouds;
           const sMid = [...C0.map((c) => c.s)].sort((a, b) => a - b)[Math.floor(C0.length / 2)] ?? 0.5, tris = (w) => (w.idx || []).length / 3;
           // (the plain tree it stands for: its species at its height, crowned as a scene without `crowns` has it)
-          const plain = treeTemplate(species, height, null).budget.tris;
+          const plain = treeTemplate(species, height, null, false, budget).budget.tris;
           // (its puffs too within it: past what is left once its wood is paid, its smallest puffs given up, the tails of
           // its clouds' runs, so its clouds keep their bodies)
           const pt = lobeTris(17, { ...PUFF, ...(HB.puff || {}) }, PUFF.detail).length, most = Math.max(1, Math.floor((plain - tris(W.wood)) / pt));
@@ -350,7 +360,7 @@ function treeTemplate(species, height, crowns = null, lean = false) {
         // (and never more triangles than the crown it stands for: as many of its least bundles given up as its blobs cost)
         const giveUp = M && masses ? Math.ceil((M.blobs.length * blobGeo.n) / Math.max(1, xt)) : 0;
         const kept0 = M ? [...M.clumps].sort((a, b) => a.r - b.r).slice(0, Math.max(1, M.clumps.length - giveUp)) : C0;
-        const Q = budgeted({ ...W, clumps: kept0, sites: [] }, { clumpTris: xt, leanTris: xt, sprayTris: 0, woodTris: (W.wood.idx || []).length / 3 + (M ? M.blobs.length * blobGeo.n : 0), canLean: false });
+        const Q = budgeted({ ...W, clumps: kept0, sites: [] }, { clumpTris: xt, leanTris: xt, sprayTris: 0, woodTris: (W.wood.idx || []).length / 3 + (M ? M.blobs.length * blobGeo.n : 0), canLean: false, scale: budget });
         // (its crown's reach round its stem: its balls' or its bundles' farthest edge)
         const crownR = r4(Math.max(0.5, ...(M ? M.blobs : Q.clumps).map((b) => Math.hypot(b.p[0], b.p[1]) + (M ? b.s : b.s * 0.5))));
         // (a major ball drawn as a crown's lobe, MASS_BLOB.lobe: its variants, each ball one by its rank)
@@ -389,14 +399,14 @@ function bambooTemplate(species, height, v) {
 }
 // (`flock`: its stage's realistic crowns are flock, FLOCK: a habit with a `flock` row its mass as puffs, form/bush-form.js
 // bushPuffs, drawn as a realistic crown's, its sponge at its own grain; none of its clumps kept)
-function bushTemplate(kind, height, adorn, name, flock = false) {
+function bushTemplate(kind, height, adorn, name, flock = false, budget = 1) {
   const FH = flock ? BUSH_HABITS[readBush(kind).form]?.flock ?? null : null;
-  const key = `bush:${JSON.stringify(kind)}:${height}:${adorn}${FH ? ':flock' : ''}`;
+  const key = `bush:${JSON.stringify(kind)}:${height}:${adorn}${FH ? ':flock' : ''}${budget > 1 ? `:x${budget}` : ''}`;
   if (!CACHE.has(key)) {
     const B0 = bushForm(kind, { seed: 1, height, adorn });
     // (within the plants' budget, FLORA_BUDGET)
     const Q = budgeted(B0, { clumpTris: leafClump(B0.leaf, { seed: 17 }).tris.length, leanTris: leafClump(B0.leaf, { seed: 17, lean: true }).tris.length,
-      sprayTris: leafSpray(B0.leaf, { seed: 31 }).tris.length, woodTris: (B0.wood.idx || []).length / 3 });
+      sprayTris: leafSpray(B0.leaf, { seed: 31 }).tris.length, woodTris: (B0.wood.idx || []).length / 3, scale: budget });
     const PF = FH ? bushPuffs(B0, FH) : [];
     const B = { ...B0, clumps: Q.clumps, sites: Q.sites };
     const extra = adorn ? { adorn: { kind: adorn, list: adorn === 'bloom' ? packBlooms(B.blooms) : packBerries(B.berries), geo: adorn === 'bloom' ? [packGeo(bushBlossom(B.look))] : Array.from({ length: ADORN.berries[1] - ADORN.berries[0] + 1 }, (_, k) => packGeo(bushBerries(B.look, ADORN.berries[0] + k, 1 + k))), lo: ADORN.berries[0] } } : {};
@@ -452,7 +462,7 @@ function treePlan(plants, kindAt) {
   for (const [g, list] of groups) {
     const [sp, way] = g.split('\u0000'), hOf = ([t, K]) => scaled(sp, t.h) * (K?.scale ?? 1);
     const hs = list.map(hOf).sort((a, b) => a - b), aim = Math.max(HEIGHT_STEP, Math.round(hs[Math.floor(hs.length / 2)] / HEIGHT_STEP) * HEIGHT_STEP);
-    const T = treeTemplate(sp, aim, way === 'young' ? null : plants.crowns ?? null, way === 'lean');
+    const T = treeTemplate(sp, aim, way === 'young' ? null : plants.crowns ?? null, way === 'lean', budgetOf(plants));
     for (const e of list) plan.push({ t: e[0], K: e[1], T, h: hOf(e) });
   }
   return plan;
@@ -584,7 +594,7 @@ export function floraRead(plants, { kinds = null, bushKinds = null, colours, bas
   // painted crown it stands for; past the walk, so no litter and never brushed (SKIRT_FLAG). No bubble of foliage left
   if (plants.form !== 'bamboo') for (const s of plants.skirt ?? []) {
     const K = kindAt(s), sp = speciesFor(s, K), S = SPECIES[sp];
-    const T = bySpecies.get(sp) ?? treeTemplate(sp, Math.max(HEIGHT_STEP, Math.round(((S?.heights ? (S.heights[0] + S.heights[1]) / 2 : 9) * FLORA_TALL) / HEIGHT_STEP) * HEIGHT_STEP), plants.crowns ?? null);
+    const T = bySpecies.get(sp) ?? treeTemplate(sp, Math.max(HEIGHT_STEP, Math.round(((S?.heights ? (S.heights[0] + S.heights[1]) / 2 : 9) * FLORA_TALL) / HEIGHT_STEP) * HEIGHT_STEP), plants.crowns ?? null, false, budgetOf(plants));
     bySpecies.set(sp, T);
     push(T, s, r4(tallest(T, (s.r * T.height) / T.radius)), K, SKIRT_FLAG);
   }
@@ -592,11 +602,11 @@ export function floraRead(plants, { kinds = null, bushKinds = null, colours, bas
   for (const b of plants.bushes) {
     const K = readBush(bushKinds[b.kind]), aim = Math.round(((K.height[0] + K.height[1]) / 2) * 10) / 10;
     // (a bush its scene turns, `yaw`: a hedge's segment along its line; any other turned by where it stands)
-    push(bushTemplate(bushKinds[b.kind], aim, null, `bush:${K.form}`, !!flock), b, b.h, K, !!b.soft, Number.isFinite(b.yaw) ? b.yaw : null);
+    push(bushTemplate(bushKinds[b.kind], aim, null, `bush:${K.form}`, !!flock, budgetOf(plants)), b, b.h, K, !!b.soft, Number.isFinite(b.yaw) ? b.yaw : null);
   }
   for (const s of plants.shrubs) {
     const adorn = s.state === 'bloom' || s.state === 'fruit' ? s.state : null;
-    push(bushTemplate(SHRUB_HABIT, 1.2, adorn, `shrub:${SHRUB_HABIT}`, !!flock), s, s.h, null, !!s.soft);
+    push(bushTemplate(SHRUB_HABIT, 1.2, adorn, `shrub:${SHRUB_HABIT}`, !!flock, budgetOf(plants)), s, s.h, null, !!s.soft);
   }
   // (each flock template its leaf, a tree's its species', a bush's its habit's; the page the setting)
   const T = flock ? templates.map((t) => { if (!(t.far && t.nBlobs > 0)) return t; const { flockLeaf: own, flockGrain: grain, ...rest } = t; return { ...rest, flock: { leaf: flock.leaves ? (own !== undefined ? own : flockLeaf(t.name)) : null, ...(grain !== undefined ? { grain } : {}) } }; }) : templates;

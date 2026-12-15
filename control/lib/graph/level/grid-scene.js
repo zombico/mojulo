@@ -43,6 +43,7 @@
  * valley's sides, never as a drop into the sky.
  */
 import { VILLAGE_LANGUAGE, villagePlaces, VILLAGE_WAY } from '../era/village-look.js';
+import { laneLights, paintMap, readMapPaint } from './map-paint.js';
 import { readGrid, tileCentre, REGION_WORDS, MAP_WORDS, placeDoors, mapStart, mapGoal } from './grid.js';
 import { pathRanks, wayShape } from './path-ranks.js';
 import { mapWater } from './map-water.js';
@@ -481,6 +482,7 @@ export async function assembleGridScene(m, ctx = {}, { buildStage, tileCasters }
  *  isekaiTileCasters (or none). What reads a level's ends at once (gameworld/levels.js) builds it so. */
 export function gridScene(m, ctx = {}, { buildStage, tileCasters = null, dry = false } = {}) {
   // (its approved segments' sketch lowered, map-sketch.js: their heights in the land, their ground in the tiles' flora)
+  const paint = m.level.paint === undefined ? null : readMapPaint(m.level.paint), spans = [];
   const lv = m.level, G = levelGrid(lv, 'level.grid'), T = G.tile, seed = lv.seed ?? 1;
   // A ZONE (zones.js): one segment of a planned map built as its own page, its apron round it; absent, the whole map
   const zw = readZone(lv), Z = zw ? zoneOf(G, zw.id, { apron: zw.apron, seed }) : null;
@@ -576,9 +578,10 @@ export function gridScene(m, ctx = {}, { buildStage, tileCasters = null, dry = f
   const within = (x, y, at, R) => x > at[0] - R && x < at[0] + T + R && y > at[1] - R && y < at[1] + T + R;
   // (the PLACES' tiles built first: a building is planned with its tile's land, so what grows round it is known only
   // once built; their casting faces, on the level's frame, are handed to the tiles round them)
-  const order = (castersOf ? [...G.cells.filter((x) => x.kind === 'place'), ...G.cells.filter((x) => x.kind !== 'place')] : G.cells).filter(builds);
-  const payloads = new Map(), handed = [];
-  for (const cell of order) {
+  // Only places must wait for row-order placement. Other tiles can be placed immediately,
+  // releasing their uncleared geometry before building the next tile. Keep soft groups in build order.
+  const places = new Map(), handed = [], groups = [];
+  function buildTile(cell) {
     const at = squareOf(cell), manifest = manifestOf(cell), own = `${cell.r},${cell.c}`;
     if (castersOf) {
       const cast = standing.filter((t) => t._cell !== own && within(t.x, t.y, at, CAST_REACH)).map(({ _cell, ...t }) => ({ ...t, x: r5(t.x - at[0]), y: r5(t.y - at[1]) }));
@@ -589,19 +592,29 @@ export function gridScene(m, ctx = {}, { buildStage, tileCasters = null, dry = f
       if (castFaces.length) manifest.tile.castFaces = castFaces;
     }
     const payload = build(manifest);
-    payloads.set(own, payload);
+    if (payload.soft?.length) groups.push({ soft: payload.soft });
     if (castersOf && cell.kind === 'place') for (const f of payload.faces || []) {
       if (!Array.isArray(f.corners) || f.corners.length < 3 || !CASTS.test(f.group || '')) continue;
       const corners = f.corners.map((c) => [c[0] + at[0], c[1] + at[1], c[2]]), mid = [corners.reduce((a, c) => a + c[0], 0) / corners.length, corners.reduce((a, c) => a + c[1], 0) / corners.length];
       // (what stands in its own square only: the kit's skirt past it is clipped from the map)
       if (mid[0] >= at[0] && mid[0] <= at[0] + T && mid[1] >= at[1] && mid[1] <= at[1] + T) handed.push({ corners, mid, _cell: own });
     }
+    return payload;
   }
-  if (dry) return null;
+  if (castersOf) for (const cell of G.cells) {
+    if (cell.kind === 'place' && builds(cell)) places.set(cell, buildTile(cell));
+  }
   for (const cell of G.cells) {
     if (!builds(cell)) continue;
-    const at = squareOf(cell), payload = payloads.get(`${cell.r},${cell.c}`), F = frameOf({ at, heading: Math.PI / 2 }, 0);
+    const payload = places.get(cell) ?? buildTile(cell);
+    places.delete(cell);
+    if (dry) continue;
+    const at = squareOf(cell), F = frameOf({ at, heading: Math.PI / 2 }, 0);
     const P = placed(payload, F, `${cell.r},${cell.c}`, { band: [0, T, T], backdrop: !first && !range, outdoorOnly: true });
+    if (paint?.lanterns) {
+      const pair = laneLights(cell, T, P.faces);
+      if (pair.length === 2) spans.push(pair);
+    }
     // (each ground face remembers its tile, for the seams' law; dropped before the page is emitted)
     // (only the ground wholly in its own square: a kit's far skirt reaching in is not the tile's ground)
     const inSquare = (c) => c[0] >= at[0] - 0.01 && c[0] <= at[0] + T + 0.01 && c[1] >= at[1] - 0.01 && c[1] <= at[1] + T + 0.01;
@@ -615,6 +628,7 @@ export function gridScene(m, ctx = {}, { buildStage, tileCasters = null, dry = f
     if (!first) first = { payload, F };
     cells.push({ r: cell.r, c: cell.c, glyph: cell.glyph, kind: cell.kind, ...(cell.shape ? { shape: cell.shape } : {}), ...(cell.open?.length ? { open: cell.open } : {}), ...(cell.region ? { region: cell.region } : {}), at });
   }
+  if (dry) return null;
   // THE PATHS KEPT CLEAR of what the tiles were asked to make solid (`tile.solid`: a tree's trunk, a boulder): a tile
   // stands its flora without knowing where a neighbour's path runs or how an author wrote a segment's, so a trunk or a
   // boulder whose collider would stand on a path's line (a walker's width either side) is left drawn and not solid
@@ -626,7 +640,7 @@ export function gridScene(m, ctx = {}, { buildStage, tileCasters = null, dry = f
   // at its path's middle
   const start = mapStart(G);
   const [sx, sy] = Z?.spawn ? Z.spawn.at : [(start.c + 0.5) * T, -(start.r + 0.5) * T];
-  const R = first.payload, page = pageOf(R, [...payloads.values()]);
+  const R = first.payload, page = pageOf(R, groups);
   // (the ground's height at the spawn: the nearest ground corner's)
   let gz = 0, gd = Infinity;
   for (const f of out.faces) if (f.group && /ground|trail/.test(f.group)) for (const c of f.corners) { const d = Math.hypot(c[0] - sx, c[1] - sy); if (d < gd) { gd = d; gz = c[2]; } }
@@ -686,7 +700,7 @@ export function gridScene(m, ctx = {}, { buildStage, tileCasters = null, dry = f
   // the fights stand by them)
   const SK = G.sketch ? sketchMarks(G, Z, seed) : null;
   if (SK && !played) out.faces.push(...SK.faces);
-  const guidance = guideOf(lv, G, Z, { seed });
+  const guidance = played && m.guide?.source === 'delivery' ? m.guide : guideOf(lv, G, Z, { seed });
   // THE PLAY LAYER (play-layer.js, level design's): this page's blocks' pieces in the world's own wood and stone (the
   // tiles' fills), the solid ones colliders; each held to the land it stands on now (`pieces-fit`)
   const PL = lv.play && G.plan ? playOfPage(lv, G, Z, out, { seed }) : null;
@@ -694,8 +708,11 @@ export function gridScene(m, ctx = {}, { buildStage, tileCasters = null, dry = f
   // shrubs in the painted ones' place, worlds/world-scene.js; none on a painted read)
   const PLT = onePlants(plants);
   const LG = oneGrass(grass, works.faces.length ? works.paved : null), FA = Z ? oneFauna(fauna, box[2] - box[0], box[3] - box[1], box) : oneFauna(fauna, W, H), HD = oneHerds(fauna);
+  if (paint) paintMap(page, out.faces, paint, seed);
   return {
     ...page,
+    ...(paint?.leaves || spans.length ? { mapDecor: { seed, spans, lanterns: paint.lanterns,
+      leaves: paint.leaves ? [paint.leaves].flat() : undefined } } : {}),
     title: ctx.title || 'mojulo map',
     ...out,
     textures: Object.keys(out.textures).length ? out.textures : undefined,

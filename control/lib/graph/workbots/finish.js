@@ -7,7 +7,7 @@ export function industrialFinish(T, root, mask = null, frameParts = null) {
     wearArt:{value:0}, wearRepair:{value:0}, wearDust:{value:new T.Color()},
     wearMask:{value:mask},
   };
-  const materials = new Set();
+  const materials = new Set(), oreMaterials = new Set();
   // Store the distances to the three boundaries of each triangle in metres.
   // Suppress coplanar neighbours, including diagonals and cylinder cap fans.
   root.traverse(o=>{
@@ -50,8 +50,9 @@ export function industrialFinish(T, root, mask = null, frameParts = null) {
         meta.set([contact?1:0,heat?1:0,zone,replace?1:0],(i+j)*4);
       }
     }
+    if(g.userData.oreRanges) eligible.forEach(m=>oreMaterials.add(m));
     for(const [start,count] of g.userData.oreRanges||[]) {
-      for(let k=start;k<start+count;k++) meta[k*4+2]=-1;
+      for(let k=start;k<start+count;k++) meta[k*4+2]=part==="ore-pallet" ? -1 : -2;
     }
     g.setAttribute('wearDistance',new T.BufferAttribute(d,3));
     g.setAttribute('wearPart',new T.BufferAttribute(meta,4));
@@ -59,7 +60,8 @@ export function industrialFinish(T, root, mask = null, frameParts = null) {
   });
   for(const m of materials) {
     const prior=m.onBeforeCompile, cache=m.customProgramCacheKey();
-    m.customProgramCacheKey=()=>cache+'|industrial-finish-2';
+    const ore=oreMaterials.has(m);
+    m.customProgramCacheKey=()=>cache+'|industrial-finish-2'+(ore?'|ore':'');
     m.onBeforeCompile=function(s,r){
       prior.call(this,s,r);
       Object.assign(s.uniforms,uniforms);
@@ -68,6 +70,8 @@ export function industrialFinish(T, root, mask = null, frameParts = null) {
         #include <begin_vertex>
         wd=wearDistance; wp=position; wn=normal; wr=wearPart;
       `);
+      // Layering follows the payload, independent of world motion and paint wear.
+      if(ore)s.defines={...s.defines,WORKER_ORE:1};
       s.fragmentShader=vary+`
       uniform float wearInk, wearLoad, wearLevel, wearDirt, wearArt, wearRepair, wearSeed;
       uniform vec3 wearDust;
@@ -142,14 +146,14 @@ export function industrialFinish(T, root, mask = null, frameParts = null) {
           // Armour, working limbs, boots, hot pack. Keep paint identity at range.
           float leg=float(wr.z==9.), pack=float(wr.z==10.);
           float highVis=smoothstep(.1,.45,diffuseColor.r-diffuseColor.b);
-          float abrasion=1.-.35*highVis;
+          float abrasion=1.-mix(.35,.06,wearRepair)*highVis;
           load*=abrasion*(.72+.68*leg+.25*pack);
           dust+=dirt*(leg*.43+.065)*grit;
           soil*=abrasion*(.57+.36*leg);
           baked=pack*level*smoothstep(.32,.93,-wn.y)*(.23+.55*cloud);
           exposed*=abrasion*(.59+.41*detail);
           if(wr.z==8. || leg>.5)exposed+=.24*scoring;
-          exposed=min(1.,exposed);
+          exposed=min(1.,exposed*(1.+.36*wearRepair));
           pit*=.91-.11*highVis;
         }
         float deposit=clamp(load*(grit*.73+seam*(.46+.76*cloud)+line*.12+fleck*.3),0.,.94);
@@ -177,15 +181,45 @@ export function industrialFinish(T, root, mask = null, frameParts = null) {
         paint=mix(paint,wearDust,clamp(dust,0.,.75));
         vec3 fines=mix(vec3(.026,.022,.025),wearDust*.56,clamp(.16+line*.29+n*.53-seam*.31,0.,1.));
         diffuseColor.rgb=mix(paint,fines,deposit*(1.-.65*exposed));
+        #ifdef WORKER_ORE
+          float veinOre=0., reliefOre=0.;
+          if(wr.z<0.){
+            vec2 plane=wp.xy+vec2(.53,-.74)*wp.z;
+            float split=wNoise(plane*7.8);
+            float oreZ=wp.z+(wr.z< -1.5 ? 1.12 : 0.);
+            float bed=oreZ-.29*wp.x+.15*wp.y+.19*wNoise(plane*3.2)+.043*split;
+            float layer=wNoise(vec2(plane.x*6.,bed*39.));
+            float seamOre=min(abs(bed-1.37),abs(bed-1.54+.13*wp.x)*2.5);
+            float gritOre=.54*grain+.28*layer+.18*split;
+            veinOre=(1.-smoothstep(.012,.078+px*.38,seamOre))*
+              smoothstep(.34,.64,gritOre+.12*macroN)*(.52+.48*detail);
+            float edgeOre=(1.-smoothstep(.001,.026+px*.3,dist))*detail;
+            float crack=(1.-smoothstep(.002,.036,abs(split-.49)))*smoothstep(.35,.7,layer);
+            vec3 stone=diffuseColor.rgb*(.18+1.18*gritOre+.38*macroN+.18*edgeOre-.33*crack);
+            stone*=.49+.51*smoothstep(.39,.89,oreZ);
+            vec3 mineral=mix(vec3(.34,.21,.115),vec3(.64,.58,.49),layer);
+            diffuseColor.rgb=mix(stone,mineral*(.5+.86*grain),veinOre);
+            reliefOre=detail*(gritOre+.14*edgeOre-.32*crack);
+          }
+        #endif
       `).replace('#include <roughnessmap_fragment>',`
         #include <roughnessmap_fragment>
         roughnessFactor=clamp(roughnessFactor+.31*deposit+.32*dust+.2*soil-.39*exposed-.11*erosion,.18,1.);
+        #ifdef WORKER_ORE
+          if(wr.z<0.) roughnessFactor=mix(.91,.45,veinOre);
+        #endif
       `).replace('#include <metalnessmap_fragment>',`
         #include <metalnessmap_fragment>
         metalnessFactor=mix(metalnessFactor,.84,exposed)*(1.-.55*min(1.,dust+deposit));
+        #ifdef WORKER_ORE
+          if(wr.z<0.) metalnessFactor=.36*veinOre;
+        #endif
       `).replace('#include <normal_fragment_maps>',`
         #include <normal_fragment_maps>
         normal=normalize(normal+vec3(dFdx(erosion),dFdy(erosion),0.)*.32);
+        #ifdef WORKER_ORE
+          if(wr.z<0.) normal=normalize(normal+vec3(dFdx(reliefOre),dFdy(reliefOre),0.)*.58);
+        #endif
       `);
     };
     m.needsUpdate=true;
@@ -231,5 +265,5 @@ export function frameFinish(T,root,fig,bones,finish,mask=null,command=false){
   }
   const set=finish(T,root,mask,parts);
   return (condition='worked')=>set({condition,age:condition==='veteran'?.98:command?.83:.84,
-    grime:condition==='veteran'?.84:command?.49:.61,maintenance:command?.72:.55,art:!!mask,seed:command?303:107});
+    grime:condition==='veteran'?.84:command?.49:.61,maintenance:condition==='veteran'?.48:command?.72:.55,art:!!mask,seed:command?303:107});
 }

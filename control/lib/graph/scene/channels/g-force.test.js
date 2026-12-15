@@ -30,3 +30,20 @@ it('only includes the force uniform when requested', () => {
   assert.doesNotMatch(framePassScript({ bloom }), /uForce/);
   assert.match(framePassScript({ bloom, gForce: true }), /uForce/);
 });
+
+it('gates the assault lens on acceleration along travel above skate speed', () => {
+  const lens = accelerationLens(T, true), camera = new T.PerspectiveCamera();
+  const body = { v: [0, 0, 0], ab: false };
+  function sample(i, x, y = 0) {
+    body.v = [x, y, 0];
+    lens.sample(body, i * .05);
+    return lens.project(camera).length();
+  }
+  sample(0, 0);
+  assert.equal(sample(1, 0, 98), 0);
+  body.ab = true;
+  assert.equal(sample(2, 45), 0);
+  assert.ok(sample(3, 62) > 0);
+  assert.equal(sample(4, 63), 0);
+  assert.equal(sample(5, 58), 0);
+});
