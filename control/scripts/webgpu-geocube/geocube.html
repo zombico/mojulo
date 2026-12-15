@@ -530,7 +530,8 @@ fn fb(p: vec2f) -> f32 { return 0.55 * vn(p) + 0.3 * vn(p * 2.03 + 17.0) + 0.15 
     let T = p2 * ux.x + p1 * uy.x; let Bt = p2 * ux.y + p1 * uy.y; let m = max(dot(T, T), dot(Bt, Bt));
     if (m > 0.0) { let k = inverseSqrt(m); n = normalize(T * k * tn.x - Bt * k * tn.y + n * tn.z); }
   } else { orm = vec2f(1.0, 1.0); }
-  if (mat.f.w > 0.5) {                               // water: the sky on it by the angle it is seen at, the sun's glint
+  let va = 1.0 - v.k.y;                              // a corner's own alpha: a painted shadow's, a shaft of light's, moss thinning out
+  if (mat.f.w > 0.5 && abs(G.z) > 0.9) {             // water lying flat: the sky on it by the angle it is seen at, the sun's glint
     let e = normalize(u.eye.xyz - v.world); let t = u.extra.y;
     let r = vec2f(sin(v.world.x * 1.7 + t * 1.3) + sin(v.world.y * 2.3 - t * 1.1 + v.world.x * 0.6), sin(v.world.y * 1.9 + t * 1.2) + sin(v.world.x * 2.6 + t * 0.9 - v.world.y * 0.5));
     let wn = normalize(vec3f(r * 0.035, 1.0));
@@ -538,16 +539,16 @@ fn fb(p: vec2f) -> f32 { return 0.55 * vn(p) + 0.3 * vn(p * 2.03 + 17.0) + 0.15 
     let rd = reflect(-e, wn);
     let deep = a * (u.amb.rgb + u.sunCol.rgb * u.sun.w * 0.5 * max(u.sun.z, 0.0));
     let c = mix(deep, skyAt(u, vec3f(rd.xy, abs(rd.z))), fr) + u.sunCol.rgb * u.extra.w * pow(max(dot(rd, u.sun.xyz), 0.0), 220.0) * 3.0 * lit(v.world, wn);
-    return vec4f(shown(hazed(u, c, v.world)).rgb, mix(mat.t.x, 1.0, fr));
+    return vec4f(shown(hazed(u, c, v.world)).rgb, mix(mat.t.x, 1.0, fr) * va);
   }
-  if (mat.f.y > 0.5) { return vec4f(shown(hazed(u, a, v.world)).rgb, mat.t.x * tx.a); }                       // unlit: as painted
+  if (mat.f.y > 0.5 || mat.f.w > 0.5) { return vec4f(shown(hazed(u, a, v.world)).rgb, mat.t.x * tx.a * va); }                       // unlit: as painted
   if (mat.t.z > 0.5) { return shown(mix(a * (u.amb.rgb + u.sunCol.rgb * u.sun.w * 0.75), u.hor.rgb, 0.25)); }   // a cloud: the sky's own
   let d = dot(n, u.sun.xyz);
   // (a leaf takes the sun from behind too)
   let facing = mix(max(d, 0.0), 0.42 + 0.58 * abs(d), mat.f.x);
   let sh = lit(v.world, G);
   let l = u.amb.rgb * mix(1.0, 0.8, mat.f.x) * orm.x + u.sunCol.rgb * u.sun.w * facing * sh + lamped(v.world, n);
-  return vec4f(shown(hazed(u, a * l + u.sunCol.rgb * u.sun.w * glint(n, v.world, orm.y) * sh * orm.x * mat.r.x, v.world)).rgb, mat.t.x * tx.a);
+  return vec4f(shown(hazed(u, a * l + u.sunCol.rgb * u.sun.w * glint(n, v.world, orm.y) * sh * orm.x * mat.r.x, v.world)).rgb, mat.t.x * tx.a * va);
 }
 
 // the grass: the visible tufts, each ${BLADES} blades grown here from the tuft's seed

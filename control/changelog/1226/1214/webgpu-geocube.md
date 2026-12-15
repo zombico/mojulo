@@ -56,3 +56,8 @@ The far trees. The converter writes a tree's crown twice more, a quarter and a s
 seeded draw and each grown to cover what the dropped ones did, and its wood once more without its twigs; a shrub
 has none. The page picks one a tree by how big it stands on the screen and fades between two by a dither
 (`far=0`, every tree whole; `far_at=`, the sizes they change at).
+
+A corner's own alpha. A blended shape whose corners carry an alpha (a painted contact shadow, a shaft of light, moss
+thinning out at its edge) keeps it: the converter writes it where a cliff's soil share goes, and the page fades the
+shape by it. Water's look is for water lying flat; a blended shape that shares its material and stands (a light
+shaft) is drawn as painted. The painted jungle stage draws with its shadows soft and its shafts of light clear.

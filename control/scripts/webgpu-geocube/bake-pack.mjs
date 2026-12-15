@@ -97,7 +97,8 @@ G.nodes.forEach((nd, ni) => {
       for (let c = 0; c < 3; c++) buf.writeInt8(N ? Math.round(127 * Math.max(-1, Math.min(1, N[v * 3 + c]))) : (c === 2 ? 127 : 0), 12 + c);
       buf.writeInt8(SP ? Math.round(127 * Math.max(0, Math.min(1, SP[v * 4 + 1]))) : 0, 15);
       for (let c = 0; c < 3; c++) buf.writeUInt8(srgb((C ? C[v * cs + c] : 1) * f[c]), 16 + c);
-      buf.writeUInt8(SP ? 255 - Math.round(255 * Math.max(0, Math.min(1, SP[v * 4 + 2] + SP[v * 4 + 3]))) : 255, 19);
+      // (the last byte: a cliff's soil share taken from one; any other shape's own alpha, a painted shadow's, a shaft of light's, moss thinning out)
+      buf.writeUInt8(SP ? 255 - Math.round(255 * Math.max(0, Math.min(1, SP[v * 4 + 2] + SP[v * 4 + 3]))) : C && cs === 4 && mat.alphaMode === 'BLEND' ? Math.round(255 * Math.max(0, Math.min(1, C[v * cs + 3]))) : 255, 19);
       buf.writeFloatLE(T ? T[v * 2] : 0, 20); buf.writeFloatLE(T ? T[v * 2 + 1] : 0, 24);
       const key = buf.toString('latin1');
       let at = seen.get(key);
