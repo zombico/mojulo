@@ -1682,7 +1682,10 @@ export function relationalHead({ sex = 'male', relations = {}, layer = 'skin', t
     const advance = wrap ? dy - Math.min(0.014, dy * 0.45) : dy;
     // Apply projection after seating so the socket and corners stay fixed.
     const projection = Math.min(rel.globeProjection ?? 0, Math.max(0, Pt.g.y - y - advance - 0.002));
-    return ['eye', 'en', 'ex'].map((k) => [`${k}${s}`, { ...Pt[`${k}${s}`], y: Pt[`${k}${s}`].y + advance + (k === 'eye' ? projection : 0) }]);
+    // Move the seated eye and both corners together towards the brow.
+    const contact = rel.eyeContact && seat === 2
+      ? Math.min(0.012, Math.max(0.005, Pt.g.y - y - advance - projection + 0.004)) : 0;
+    return ['eye', 'en', 'ex'].map((k) => [`${k}${s}`, { ...Pt[`${k}${s}`], y: Pt[`${k}${s}`].y + advance + contact + (k === 'eye' ? projection : 0) }]);
   })) } : Pt;
   const bridge = skin ? browBridge(Pe, { med: shift('c'), L: shift('a'), R: shift('b') }, { seat }) : null;
   const eyeRigs = skin ? ['L', 'R'].map((s) => {
@@ -1711,7 +1714,7 @@ export function relationalHead({ sex = 'male', relations = {}, layer = 'skin', t
     // at a point there as they do at the inner corner; past the limb the corner had been filled sideways to the
     // canthus's depth, a pale wall standing at the end of the opening)
     const Pr = rel.outerClose || rel.innerClose ? closedEnds(Pe, s, rel.innerClose, rel.outerClose) : Pe;
-    const r = eyeRig(Pr, s, c, rel.fissure, bridge.arcs[s], rel.lidSplit, { foldContour: rel.foldContour, seat, wrap, relaxed: !!rel.restLids, lidRoll: !!rel.lidRoll, detail: seat === 2 && !!rel.lidDetail, contours: !!rel.facialContours, closed: { inner: !!rel.innerClose, outer: !!rel.outerClose } });
+    const r = eyeRig(Pr, s, c, rel.fissure, bridge.arcs[s], rel.lidSplit, { contact: seat === 2 && !!rel.eyeContact, foldContour: rel.foldContour, seat, wrap, relaxed: !!rel.restLids, lidRoll: !!rel.lidRoll, detail: seat === 2 && !!rel.lidDetail, contours: !!rel.facialContours, closed: { inner: !!rel.innerClose, outer: !!rel.outerClose } });
     const V = (p) => ({ x: p.x / sc, y: p.y / sc, z: p.z / sc });
     const near = (p) => Math.hypot(p.x / sc - r.bound.c.x, p.y / sc - r.bound.c.y, p.z / sc - r.bound.c.z) < r.bound.r;
     const medial = seat === 2 && rel.lidDetail ? Math.abs(Pr[`en${s}`].x) * sc : null;
@@ -1774,6 +1777,16 @@ export function relationalHead({ sex = 'male', relations = {}, layer = 'skin', t
       // the lid space cut back out of the skin, the lids' mass on it, the opening carved through it to the globe, the
       // margins and the roll laid on, the crease cut, the globe set in
       // (the medial tent's volume, `tent`, held from the cut: inside it, grown by `MEDIAL_TENT.hold`, the skin as summed)
+      // Roll the outer socket into the temple before adding the lids.
+      if (rel.eyeContact && seat === 2) {
+        const eye = Pe[`eye${e.side}`];
+        const dx = Math.abs(p.x / sc) - Math.abs(eye.x);
+        const dz = Math.abs(p.z / sc - eye.z), dy = p.y / sc - eye.y;
+        const lateral = smoothstep(0.035, 0.091, dx)
+          * (1 - smoothstep(0.112, 0.158, Math.hypot(dx, dy, dz)));
+        d += sc * 0.015 * lateral * (1 - smoothstep(0.008, 0.094, dz))
+          * smoothstep(-0.095, -0.04, dy);
+      }
       const d0 = d;
       d = smax(d, -e.lidSpace(p), 0.005 * sc);
       if (e.seat) d = smax(d, -e.seat(p), (SEAT.blend + 0.01 * planes) * sc);

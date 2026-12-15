@@ -205,7 +205,7 @@ export function browBridge(P, pull = {}, { seat = false } = {}) {
  * at a surface point ('pupil' | 'iris' | 'sclera') or null, and `irisTone(p)` the iris's pattern there (a tone about 1);
  * `margins` are the lash lines (upper, lower) and the upper lid's crease as functions of t.
  */
-export function eyeRig(P, s, c, fissure, arc = browBridge(P).arcs[s], split = 0.6, { seat = false, wrap = false, foldContour = 0, relaxed = false, contours = false, detail = false, lidRoll = false, closed = null } = {}) {
+export function eyeRig(P, s, c, fissure, arc = browBridge(P).arcs[s], split = 0.6, { contact = false, seat = false, wrap = false, foldContour = 0, relaxed = false, contours = false, detail = false, lidRoll = false, closed = null } = {}) {
   const en = P[`en${s}`], ex = P[`ex${s}`], e = P[`eye${s}`];
   const gc = { x: e.x, y: e.y - GLOBE.back, z: e.z };
   // THE GAZE: the axis the cornea, iris and pupil turn to (+yaw toward the figure's right, +pitch up)
@@ -275,6 +275,12 @@ export function eyeRig(P, s, c, fissure, arc = browBridge(P).arcs[s], split = 0.
     // back to the globe's centre where it is open (its corners' dark pockets), but shallow where it thins to a sliver
     // at the canthi: a sliver cut that deep left a slot beside the eye
     const w = smooth01((upZ(tc) - loZ(tc)) / 0.01), back = gc.y * w + (Math.min(en.y, ex.y) - 0.004) * (1 - w);
+    if (contact) {
+      // Taper the opening across the nasal wall to avoid a through-cut.
+      const inset = (1 - smooth01(tc / 0.38)) * Math.max(0, p.y - rideY(p.x, p.z) - 0.008);
+      return smax(Math.max(p.z - upZ(tc), loZ(tc) - p.z) + 0.36 * inset,
+        Math.max(across + 0.45 * inset, back - p.y), 0.003);
+    }
     return Math.max(p.z - upZ(tc), loZ(tc) - p.z, across, back - p.y);
   };
   // the curves as bead chains (ONE min each, so they do not bead): the margins on the ride, the upper thickest at
@@ -308,7 +314,7 @@ export function eyeRig(P, s, c, fissure, arc = browBridge(P).arcs[s], split = 0.
   // Round the change of curvature over the corneal bulge in both the
   // cutting surface and the lid shell. A hard join splits their highlights.
   const rounded = seat === 2 && contours;
-  const LID_T = 0.012, lidR = GLOBE.r + LID_T, LIDC = GLOBE.cornea + LID_T;
+  const LID_T = contact ? 0.007 : 0.012, lidR = GLOBE.r + LID_T, LIDC = GLOBE.cornea + LID_T;
   // (never deeper than just behind the canthi: past the shell's own reach its depth would fall to the globe's centre,
   // a pocket that left a plate of skin under it beside the eye)
   const yFloor = Math.min(en.y, ex.y) - 0.008;
@@ -358,6 +364,7 @@ export function eyeRig(P, s, c, fissure, arc = browBridge(P).arcs[s], split = 0.
   const closing = seat === 2 ? (p) => {
     const t = (p.x - en.x) / span;
     const edge = (Math.abs(t - 0.5) - 0.5) * Math.abs(span);
+    if (contact && t > 0.5) return 0.028 * smooth01((edge + 0.017) / 0.038);
     if (detail) return 0.037 * smooth01((edge + 0.018) / 0.033);
     const [shrink, from, to] = SEAT.ends;
     return shrink * smooth01((edge + from) / (from + to));
@@ -416,10 +423,15 @@ export function eyeRig(P, s, c, fissure, arc = browBridge(P).arcs[s], split = 0.
   const upperEdge = chainF(upperRim), lowerEdge = chainF(lowerRim);
   // A fold spanning the nasal corner can clear a deep socket and
   // become a free-standing tube. Keep only its skin-supported relief.
+  const pad = contact && !shut ? chainF([0.06, 0.14, 0.21].map((t, i) => ({
+    c: pt(t, 0.4 * upZ(t) + 0.6 * loZ(t), 0, 0.003),
+    r: [0.004, 0.006, 0.003][i] * Math.min(1, c.open),
+  }))) : null;
   const rims = (p, skin) => {
     let fold = epi ? epi(p) : Infinity;
     if (epi && skin !== undefined) fold = smax(fold, skin - 0.003, 0.003);
-    return SM.min(upperEdge(p), lowerEdge(p), roll(p), fold, full ? full(p) : Infinity);
+    const edges = SM.min(upperEdge(p), lowerEdge(p), roll(p), fold, full ? full(p) : Infinity);
+    return pad ? smin(edges, pad(p), 0.003) : edges;
   };
   // THE LIDS' MASS: a skin shell over the globe — and over the cornea's bulge, so a shut lid shows the gaze — across
   // the eye's region (an ellipse about it, the canthi's span and a fissure and a crease high), in front of the globe's
@@ -458,6 +470,10 @@ export function eyeRig(P, s, c, fissure, arc = browBridge(P).arcs[s], split = 0.
     const tl = Math.hypot(T.x, T.y, T.z) || 1; T = { x: T.x / tl, y: T.y / tl, z: T.z / tl };
     let w = { x: n.y * T.z - n.z * T.y, y: n.z * T.x - n.x * T.z, z: n.x * T.y - n.y * T.x };
     if ((w.z > 0) !== upper) w = { x: -w.x, y: -w.y, z: -w.z };
+    if (contact) {
+      const shift = upper ? -0.005 : 0.003;
+      return { c: { ...q, z: q.z + shift * taper(t) }, r, n, T, away: w };
+    }
     return { c: q, r, n, T, away: w };
   };
   // (and the upper lid's CREASE on the lid's shell, where the lid ends and the fold over it begins: what follows the

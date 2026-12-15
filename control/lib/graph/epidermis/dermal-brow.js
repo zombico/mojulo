@@ -70,7 +70,10 @@ export function browStrokes(head, epidermis, { lashLine = false, tears = false, 
       const project = ({ c }) => xy(Object.fromEntries(['x', 'y', 'z'].map(a => [a, c[a] * head.relational.V])));
       for (const [kind, path] of [[3, margins.crease], [4, margins.lower]]) {
         let p = project(path(0));
-        if (kind === 4) segs.push([...p, ...p, 5, 1]);
+        if (kind === 4) {
+          const corner = head.relations.eyeContact ? project(path(0.16)) : p;
+          segs.push([...corner, ...corner, 5, 1]);
+        }
         for (let i = 1; i <= 24; i++) {
           const q = project(path(i / 24));
           segs.push([...p, ...q, kind, Math.sin(Math.PI * (i - 0.5) / 24)]);

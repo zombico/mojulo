@@ -35,6 +35,7 @@
  * Manual: lib/graph/solid-vocab/layered.md. Reference recipe: docs/examples/dragon-layered; reference plan:
  * docs/examples/dragon-body/seed-recipe.mjs.
  */
+import { fitFacialPlanes } from '@/lib/graph/polygonizer/facial-planes';
 import { SketchRepository } from '@/lib/db/repositories/sketches';
 import { validateHeroName, readHeroName, validateEmblem, heroFieldPaint } from '@/lib/graph/polygonizer/hero-emblem';
 import { validateHeroReference, heroReferenceRecord, heroReferenceReadout } from '@/lib/reference/hero-reference';
@@ -441,9 +442,14 @@ function relationalHeadWorn(S, hero, physique) {
   const mass = laws >= 88 ? Math.max(0, weight) : 0;
   const chest = laws >= 87 ? shapeChest(built, femaleOf(hero), definition, mass) : built;
   const joined = laws >= 85 && one ? fitNeckBase(chest, laws >= 86 ? definition : 0) : laws >= 34 && one ? { ...built, parts: { ...built.parts, torso: tuckCollar(built.parts.torso, laws >= 35) } } : built;
-  const fitted = carryWeight(joined, mass);
+  const weighted = carryWeight(joined, mass);
+  const skin = weighted.parts.headSkin;
+  const mesh = laws >= 90 && skin?.mesh ? fitFacialPlanes(skin.mesh, weighted.headFit, weighted.parts.globeL?.mesh) : null;
+  const fitted = mesh && mesh !== skin.mesh
+    ? { ...weighted, parts: { ...weighted.parts, headSkin: { ...skin, mesh } } } : weighted;
   const H = laws >= 31 && built.headFit ? { ...fitted, headFit: { ...built.headFit, eyePaint: true } } : fitted;
   if (mass) HEAD_OF.set(H, JSON.stringify([wornHead(built), 'weight88', mass]));
+  if (fitted !== weighted) HEAD_OF.set(H, JSON.stringify([wornHead(H), 'facialPlanes90']));
   // THE FACE'S PIERCINGS on its head (hero-head-layers.js): the composed face's, pinned to the visage, their metals'
   // colours under the palette's own
   if (!face || !H.headFit) return H;
@@ -594,8 +600,8 @@ function youngJowlWeight(face, age) {
   return share * t * t * (3 - 2 * t);
 }
 /** which of the laws' relations a head under these realistic laws takes (lawRelations) */
-const headLawFlags = (laws) => ({ neckPath: laws >= 76, neckSmooth: laws >= 75, femaleContour: laws >= 74, youthJowl: laws >= 73, foldedLids: laws >= 72, drawJowl: laws >= 70, balanceLowerFace: laws >= 71, foreheadLift: laws >= 69, easeMalar: laws >= 68, outerOrbitTaper: laws >= 67, cheekTension: laws >= 66, profile: laws >= 61, bevelJowl: laws >= 60, balanceJaw: laws >= 59, projectEyes: laws >= 58, ear: laws >= 10, even: laws >= 14, squeeze: laws >= 15, periorbital: laws >= 16, temple: laws >= 23, planes: laws >= 24, orbital: laws >= 25, contours: laws >= 26, frontal: laws >= 27, lipSupport: laws >= 29, lidRoll: laws >= 50, templeFrame: laws >= 47, cheekPlane: laws >= 46, cropFlow: laws >= 44, earRelief: laws >= 43, restLids: laws >= 42, chinSweep: laws >= 41, chinShape: laws >= 40, lipShape: laws >= 39, maleNose: laws >= 38, maleJowl: laws >= 37 ? 2 : laws >= 36, lidDetail: laws >= 30 });
-function relationalHeadOn(S, sex, face = null, { age = null, neckPath = false, neckSmooth = false, femaleContour = false, youthJowl = false, foldedLids = false, drawJowl = false, balanceLowerFace = false, foreheadLift = false, easeMalar = false, outerOrbitTaper = false, cheekTension = false, profile = false, bevelJowl = false, balanceJaw = false, projectEyes = false, oneSkin = false, rung = null, column = false, ear = false, seat = false, teeth = false, even = false, squeeze = false, periorbital = false, lidRoll = false, templeFrame = false, cheekPlane = false, cropFlow = false, earRelief = false, restLids = false, chinSweep = false, chinShape = false, lipShape = false, maleNose = false, maleJowl = false, lidDetail = false, lipSupport = false, frontal = false, contours = false, orbital = false, planes = false, temple = false, jawNeck = false, neckContour = false, base = false } = {}) {
+const headLawFlags = (laws) => ({ eyeContact: laws >= 90, neckPath: laws >= 76, neckSmooth: laws >= 75, femaleContour: laws >= 74, youthJowl: laws >= 73, foldedLids: laws >= 72, drawJowl: laws >= 70, balanceLowerFace: laws >= 71, foreheadLift: laws >= 69, easeMalar: laws >= 68, outerOrbitTaper: laws >= 67, cheekTension: laws >= 66, profile: laws >= 61, bevelJowl: laws >= 60, balanceJaw: laws >= 59, projectEyes: laws >= 58, ear: laws >= 10, even: laws >= 14, squeeze: laws >= 15, periorbital: laws >= 16, temple: laws >= 23, planes: laws >= 24, orbital: laws >= 25, contours: laws >= 26, frontal: laws >= 27, lipSupport: laws >= 29, lidRoll: laws >= 50, templeFrame: laws >= 47, cheekPlane: laws >= 46, cropFlow: laws >= 44, earRelief: laws >= 43, restLids: laws >= 42, chinSweep: laws >= 41, chinShape: laws >= 40, lipShape: laws >= 39, maleNose: laws >= 38, maleJowl: laws >= 37 ? 2 : laws >= 36, lidDetail: laws >= 30 });
+function relationalHeadOn(S, sex, face = null, { age = null, eyeContact = false, neckPath = false, neckSmooth = false, femaleContour = false, youthJowl = false, foldedLids = false, drawJowl = false, balanceLowerFace = false, foreheadLift = false, easeMalar = false, outerOrbitTaper = false, cheekTension = false, profile = false, bevelJowl = false, balanceJaw = false, projectEyes = false, oneSkin = false, rung = null, column = false, ear = false, seat = false, teeth = false, even = false, squeeze = false, periorbital = false, lidRoll = false, templeFrame = false, cheekPlane = false, cropFlow = false, earRelief = false, restLids = false, chinSweep = false, chinShape = false, lipShape = false, maleNose = false, maleJowl = false, lidDetail = false, lipSupport = false, frontal = false, contours = false, orbital = false, planes = false, temple = false, jawNeck = false, neckContour = false, base = false } = {}) {
   const own0 = face ? { relations: face.relations, eyes: face.eyes, ...(face.tune ? { tune: face.tune } : {}) } : {};
   const rel = lawRelations(own0.relations, sex, { ear, even, squeeze, periorbital, temple, planes, orbital, contours, frontal, lipSupport, lidRoll, templeFrame, cheekPlane, cropFlow, earRelief, restLids, chinSweep, chinShape, lipShape, maleNose, maleJowl, lidDetail }), own1 = rel === own0.relations ? own0 : { ...own0, relations: rel };
   // (`base`, realistic laws 22, hero-relational-head.js HEAD_BASE: a head with no face wears its sex's base whole, its
@@ -608,6 +614,7 @@ function relationalHeadOn(S, sex, face = null, { age = null, neckPath = false, n
   const fullness = Math.min(1, Math.max(0, (fitted.relations?.cheeks ?? 0) / 0.65));
   const youth = youthJowl ? youngJowlWeight(face, age) * (1 - 0.25 * fullness) : 0;
   const own = projectEyes ? { ...fitted, relations: {
+    ...(eyeContact && seat === 2 ? { eyeContact: 3, supportedFold: 1 } : {}),
     // Follow the blended medial fold, preserving both globe centres and the canthi.
     ...(foldedLids && sex === 'female' && fitted.relations?.tent > 0 ? { foldContour: Math.min(1, fitted.relations.tent) } : {}),
     ...(neckSmooth ? { neckSmooth: 1 } : {}),
@@ -1220,7 +1227,7 @@ export const STREAMLINED_DEPRECATED = "the streamlined core (core: 'streamlined'
  * 33: carry the neck muscles up to the jaw and incline the throat.
  * 34: carry the neck into the clavicles and upper trapezius. */
 export const REALISTIC_LAWS_VERSION = 77;
-const MAX_REALISTIC_PHYSIQUE_LAWS = 89; // Body studies remain opt-in.
+const MAX_REALISTIC_PHYSIQUE_LAWS = 90; // Body studies remain opt-in.
 export const HERO_FIELDS = ['cast', 'register', 'tune', 'body', 'girth', 'headScale', 'scale', 'palette', 'head', 'face', 'hair', 'expression', 'headPreset', 'look', 'proportions', 'detail', 'adorn', 'paint', 'outfit', 'gesture', 'sculpt', 'clips', 'blink', 'gear', 'core', 'statue', 'genki', 'motion', 'target', 'geocube', 'form', 'physique', 'skin', 'painterly', 'animeFlow', 'faceMarks', 'henshin', 'henshinState', 'stylism', 'laws', 'headLaws', 'kit', 'headgear', 'name', 'emblem', 'undead', 'beast', 'perform', 'emote', 'acting', 'animeStyle', 'animeBody', 'muscleShirt', 'attach', 'reference', 'xenoHeaddress', 'xenoSpecies', 'stocking'];
 /** what the hero door takes beside a hero's own words: the mint's (the layered kind's top-level keys) and `vibe` */
 /** A named hero's name is its own on this machine: refused when another hero (any ref but `ref`) holds it, as names are
