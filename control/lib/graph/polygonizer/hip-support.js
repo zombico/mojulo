@@ -15,12 +15,31 @@ export function fitHipSupport(recipe) {
   if (!(span > 0)) return recipe;
   const parts = {...recipe.parts}, offsets = {R:{},L:{}};
   const push = .095*span, contact = hipContact(hip,span,flex,0,flex);
+  // Ease pelvic rotation up through the lumbar span on both sides of
+  // the waist seam, using height rather than the two lofts' row numbers.
+  const height = rig.joints.navel.at[2]-hip[2];
+  for (const key of ['pelvis','torso']) {
+    const part = parts[key], bind = part.bind, blend = {...bind.blend};
+    for (const row of part.stations) for (const slot of part.slots) {
+      const t = (row.points[slot][2]-hip[2])/height;
+      if (t <= .06 || t >= 1) continue;
+      const id = row.id+'.'+slot, old = blend[id] ?? blend[row.id] ?? {[bind.bone]:1};
+      if (Object.keys(old).some(k=>!['pelvis','lumbar','torso'].includes(k))) continue;
+      const pelvis = 1-ease((t-.06)/.94), torso = Math.min(old.torso??0,1-pelvis);
+      blend[id] = {pelvis, lumbar:1-pelvis-torso, torso};
+    }
+    parts[key] = {...part,bind:{...bind,blend}};
+  }
   for (const key of ['hipFoldR','hipFoldL']) folds[key] = {...folds[key],push:r6(push)};
   for (const key of ['pelvis','thighR','thighL']) {
     const part = parts[key], bind = part.bind, blend = {...bind.blend};
     for (const row of part.stations) for (const slot of part.slots) {
-      const p = row.points[slot], x = p[0], side = x < 0 ? 'L' : 'R';
-      const { down:d, rear, lateral, influence:w, back, arc } = hipArc(p,hip,span);
+      const p = row.points[slot], x = p[0], side = key === 'pelvis' ? (x < 0 ? 'L' : 'R') : key.at(-1);
+      const { down:d, rear, influence:original, back, arc } = hipArc(p,hip,span);
+      // The pelvic bridge and inner leg need the same weights even near
+      // the midline, where the lateral rotor alone would fall back to
+      // two different rigid bindings. Hand off to the femur gradually.
+      const w = Math.max(original, ease((d+.12)/.25)*ease((1.32-d)/.32));
       if (!w) continue;
       const id = row.id+'.'+slot, fold = 'hipFold'+side, leg = 'thigh'+side;
       const old = blend[id] ?? blend[row.id] ?? {[bind.bone]:1};
@@ -28,7 +47,9 @@ export function fitHipSupport(recipe) {
       // Share the middle of the arc across all three bones so the fold
       // cannot gather an entire band of skin at one angle.
       const front = ease((.13-rear)/.36);
-      const share = Math.max(0, arc - .084*front*ease(d/.39)*ease((1.2-d)/.81));
+      const lateral = ease(Math.abs(x)/(.96*hip[0]));
+      const inner = ease((d-.26+.15*front)/(.94-.24*front));
+      const share = Math.max(0, arc*lateral+(1-lateral)*inner - .084*front*ease(d/.39)*ease((1.2-d)/.81));
       const middle = 2*share*(1-share)*(1.63-.58*back);
       const hinge = Math.min(2*share,2*(1-share),middle);
       const target = {pelvis:1-share-hinge/2,[fold]:hinge,[leg]:share-hinge/2};
@@ -59,7 +80,7 @@ export function fitHipSupport(recipe) {
   }
   const targets = ['R','L'].map(side=>({id:'hipSupport'+side,
     driver:{joint:'hip'+side,to:'knee'+side,from:35,full},d:offsets[side]}));
-  return {...recipe,parts,rig:{...rig,folds},correctives:[...(recipe.correctives??[]),...targets]};
+  return {...recipe,parts,rig:{...rig,folds,pelvicRoll:true},correctives:[...(recipe.correctives??[]),...targets]};
 }
 
 // Shared-ring midpoints are created after the recipe is made. Follow

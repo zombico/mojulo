@@ -376,7 +376,7 @@ export function validateRig(rig) {
   // PLANTED: joints that ride nothing and stand where they rest in every pose (a coil on the ground). Absent ⇒ none
   const planted = rig.planted ?? [];
   if (!Array.isArray(planted) || planted.some((n) => !joints[n] || rides[n] || VAJRA_CORE.includes(n))) throw new Error('station-loft-rig: planted names joints that ride nothing and are not the core\'s');
-  return { joints, rides, bones, boneIndex, chains, legs, reach, hands, ...(Object.keys(folds).length ? { folds } : {}), ...(stance ? { stance } : {}), ...(rig.held?.length ? { held: [...rig.held] } : {}), ...(rig.cervical ? { cervical: true } : {}), ...(rig.segmentedNeck ? { segmentedNeck: true } : {}), ...(rig.directionalBlades ? { directionalBlades: true } : {}), ...(wave ? { wave } : {}), ...(planted.length ? { planted: [...planted] } : {}) };
+  return { joints, rides, bones, boneIndex, chains, legs, reach, hands, ...(rig.pelvicRoll ? { pelvicRoll:true } : {}), ...(Object.keys(folds).length ? { folds } : {}), ...(stance ? { stance } : {}), ...(rig.held?.length ? { held: [...rig.held] } : {}), ...(rig.cervical ? { cervical: true } : {}), ...(rig.segmentedNeck ? { segmentedNeck: true } : {}), ...(rig.directionalBlades ? { directionalBlades: true } : {}), ...(wave ? { wave } : {}), ...(planted.length ? { planted: [...planted] } : {}) };
 }
 
 /**
@@ -470,6 +470,26 @@ export function plantedFoot(R, L, pose = {}) {
   if (Number.isFinite(pose.stagger)) foot[1] = (rest[L.hip][0] < 0 ? 0.5 : -0.5) * pose.stagger * (rest[L.hip][2] - rest[L.toeBase][2]);
   if (foot[0] === 0 && foot[1] === 0) return { toeBase: [...rest[L.toeBase]], toeTip: [...rest[L.toeTip]] };   // no stance word: the rest foot exactly
   return { toeBase: add(rest[L.toeBase], foot), toeTip: add(rest[L.toeTip], foot) };
+}
+
+// Use the solved femurs, so a deep two-foot squat can roll the seat under
+// the ribs without moving either foot or changing the authored torso lean.
+function rollSeat(nodes) {
+  const hub = nodes.pelvisHub, tilt = sub(nodes.pelvisTilt,hub);
+  const axis = unit(sub(nodes.hipR,nodes.hipL));
+  const up = unit(cross(axis,tilt)), forward = cross(up,axis);
+  const load = side => {
+    const leg = unit(sub(nodes['knee'+side],nodes['hip'+side]));
+    const t = Math.min(1,Math.max(0,(dot(leg,up)+.78)/.99));
+    return t*t*(3-2*t)*Math.min(1,Math.max(0,dot(leg,forward)/.65));
+  };
+  const angle = Math.min(load('R'),load('L')) * 31*Math.PI/180;
+  if (!angle) return;
+  const c = dmath.cos(angle), s = dmath.sin(angle);
+  const rotated = add(mul(tilt,c),add(mul(cross(axis,tilt),s),mul(axis,dot(axis,tilt)*(1-c))));
+  nodes.pelvisTilt = add(hub,rotated);
+  // The solved direction already includes facing. Read it in world space.
+  nodes.$facing?.keys.delete('pelvisTilt');
 }
 
 /**
@@ -588,6 +608,7 @@ export function rigNodesAt(R, pose = {}) {
     }
   }
   if (Object.keys(legYaw).length) Object.defineProperty(nodes, '$legYaw', { value: legYaw, enumerable: false });
+  if (R.pelvicRoll && nodes.pelvisTilt && report.legs.R?.planted && report.legs.L?.planted) rollSeat(nodes);
   // the folds, on the solved limbs (rigNodesAt's own frames for the two limb bones)
   for (const F of Object.values(R.folds || {})) {
     const P = foldPoints(nodes, F, F.bones.map((id) => boneFrame(R.bones[R.boneIndex[id]], rest, nodes)));

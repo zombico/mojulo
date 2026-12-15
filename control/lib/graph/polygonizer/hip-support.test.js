@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 import { heroRecord, expandLayeredManifest } from '../../mcp/tools/layered.js';
 import { compileLayered } from './station-loft.js';
-import { bindLayered, packLayeredRig, validateRig } from './station-loft-rig.js';
+import { bindLayered, packLayeredRig, rigNodesAt, validateRig } from './station-loft-rig.js';
 import { correctiveRest } from './body-relational-correctives.js';
 import { poseLayered } from './hero-gesture.js';
 import { hipOffsets } from './hip-support.js';
@@ -15,6 +15,29 @@ it('carries both hip targets through the shared rings and into clip keys', () =>
   expect(correctiveRest(mesh,recipe,R.joints)).toBe(mesh.vertices);
   const poses = [{},{crouch:1,hinge:45,sink:.065},{support:'none',hipR:{pitch:50},seatR:60,kneeR:110}];
   const squat = poseLayered(mesh,recipe,poses[1],{R,skin});
+  const fixed = {...R,pelvicRoll:false};
+  for (const pose of [ {}, poses[2], {support:'L',crouch:.8,hinge:35} ]) {
+    expect(rigNodesAt(R,pose).nodes.pelvisTilt).toEqual(rigNodesAt(fixed,pose).nodes.pelvisTilt);
+  }
+  const dist = (a,b)=>Math.hypot(...a.map((x,k)=>x-b[k]));
+  for (const pose of [{crouch:.72,hinge:32},poses[1],{...poses[1],facing:15}]) {
+    const prev = rigNodesAt(fixed,pose).nodes, now = rigNodesAt(R,pose).nodes;
+    for (const id of ['ankleR','ankleL','kneeR','kneeL','hipR','hipL','navel','neckHub']) {
+      expect(now[id]).toEqual(prev[id]);
+    }
+    expect(now.pelvisTilt[2]).toBeGreaterThan(prev.pelvisTilt[2]);
+    expect(dist(now.pelvisHub,now.pelvisTilt)).toBeCloseTo(dist(prev.pelvisHub,prev.pelvisTilt),6);
+  }
+  // Guard against pulling the short bridge edges into long strips.
+  let peak = 0;
+  for (const face of mesh.faces) for (let k=0;k<3;k++) {
+    const i = face[k], j = face[(k+1)%3];
+    if (![i,j].some(v=>mesh.pointIds[v].startsWith('pelvis/bridge'))) continue;
+    const base = dist(mesh.vertices[i],mesh.vertices[j]);
+    if (base>.002) peak = Math.max(peak,dist(squat.mesh.vertices[i],squat.mesh.vertices[j])/base);
+  }
+  expect(peak).toBeGreaterThan(1);
+  expect(peak).toBeLessThan(4);
   for (const side of ['R','L']) {
     expect(squat.report.legs[side].reach).toBe('ok');
     const target = recipe.correctives.find(t=>t.id==='hipSupport'+side);

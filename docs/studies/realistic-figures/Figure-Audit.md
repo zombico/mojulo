@@ -49,3 +49,9 @@ The isolated comparisons use free legs with hip pitch up to 50° and the remaind
 The rotor profile changes the distribution of pelvic, half-angle and femur weights. Two additional rest-space corrections per figure use the existing thigh-to-trunk angle driver, easing from 35° to 105°. The shared hip strip inherits the offsets in subdivision order. The driver uses angle magnitude, so extreme lateral and backward leg motion still needs review. This is a deformation approximation, with no collision solver.
 
 The ordinary World pack receives the skeletal change. The extra contact shapes apply in poseLayered and in packs that request correctives. A four-key pack checked neutral, partial, deep and unilateral activation. Rendered comparisons use the CPU skin, with and without corrections. End-to-end exported playback and garment clipping still need visual verification.
+
+## Planted squat follow-up
+
+The two-foot solve now turns the pelvis around its lateral axis after leg placement and before the hip folds. The lesser forward flexion of the two solved legs drives up to 31° of roll. Single-support and free-leg poses skip this rotation. This adds no bones. The waist and medial thigh weights are shared across poses.
+
+Compared with 0bee6184, at the 102° planted pose the 95th percentile stretch ratio of bridge edges fell from 2.72 to 1.53 on Mei and from 5.07 to 2.08 on Jonah. The measurement divides posed length by bind length for unique edges touching a pelvis/bridge vertex with bind length over 2 mm. The rear waist takes more of the bend. Check transitions into single support and garment fit before promotion.
