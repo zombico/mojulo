@@ -64,6 +64,7 @@ import { resolveWorldScene, levelSketch } from '../worlds/world-scene.js';
 import { geocubeMoonlitOf } from '../era/geocube.js';
 import { landField, fieldStandsForPart, HANDOFF_LANDS } from './land-field.js';
 import { facesToGlb } from './scene-gltf.js';
+import { FLORA_BUDGET_MOST } from '../form/flora-read.js';
 import { stoneForms, SINK, STONE_N, RUBBLE_AT, RUBBLE_SPREAD, RUBBLE_ON } from '../form/land-stones.js';
 import { dressedMaterial } from '../matte-paint/dressed.js';
 import { FORM_ROUGH } from '../form/room-form.js';
@@ -607,6 +608,10 @@ export function floraInstances(F, { leaves = 1 } = {}) {
 export const HANDOFF_CLOUDS = 'isekai:cloud';
 /** The most an engine's crown is thickened by (`leaves`: a trial, each clump standing that many times). */
 export const HANDOFF_LEAVES_MOST = 12;
+/** `budget`: the plants' budget (form/flora-read.js FLORA_BUDGET) a whole number of times over, for an engine that
+ *  draws more than a page: each plant grown again within it, more of its own clumps kept, its sprays and its leaves'
+ *  outlines back before any clump is doubled. 1, the default: the plants as the page has them, every byte. */
+export const HANDOFF_BUDGET_MOST = FLORA_BUDGET_MOST;
 /** How an instance set's copies leave: a GLB node a copy, or a list beside the GLB (the adapter's to write). */
 export const HANDOFF_COPIES = Object.freeze(['nodes', 'list']);
 /** The sets whose copies a list carries (the scattered ones: the stones, the plants). */
@@ -719,13 +724,14 @@ export function listedRepeats(repeats) {
   return out;
 }
 
-export async function resolveHandoff(sketch, { what = 'level', land: landAs = 'mesh', clouds = true, leaves = 1, copies = 'nodes', stones: stonesAs = 'placed' } = {}) {
+export async function resolveHandoff(sketch, { what = 'level', land: landAs = 'mesh', clouds = true, leaves = 1, budget = 1, copies = 'nodes', stones: stonesAs = 'placed' } = {}) {
+  if (!(Number.isInteger(budget) && budget >= 1 && budget <= HANDOFF_BUDGET_MOST)) throw new Error(`handoff: budget is a whole multiple of the plants' budget, 1 to ${HANDOFF_BUDGET_MOST} (got '${budget}')`);
   if (!HANDOFF_COPIES.includes(copies)) throw new Error(`handoff: copies is ${HANDOFF_COPIES.join(' | ')} (got '${copies}')`);
   if (!(Number.isInteger(leaves) && leaves >= 1 && leaves <= HANDOFF_LEAVES_MOST)) throw new Error(`handoff: leaves is a whole multiple of a crown's clumps, 1 to ${HANDOFF_LEAVES_MOST} (got '${leaves}')`);
   if (!HANDOFF_WHATS.includes(what)) throw new Error(`handoff: what is ${HANDOFF_WHATS.join(' | ')} (got '${what}')`);
   if (!HANDOFF_STONES.includes(stonesAs)) throw new Error(`handoff: stones is ${HANDOFF_STONES.join(' | ')} (got '${stonesAs}')`);
   if (!HANDOFF_LANDS.includes(landAs)) throw new Error(`handoff: land is ${HANDOFF_LANDS.join(' | ')} (got '${landAs}')`);
-  const { payload, kind } = await resolveWorldScene(sketch, { unshaded: true, era: HANDOFF_ERA, handoff: true });
+  const { payload, kind } = await resolveWorldScene(sketch, { unshaded: true, era: HANDOFF_ERA, handoff: true, ...(budget > 1 ? { floraBudget: budget } : {}) });
   if (!payload) throw new Error(`handoff: '${sketch?.ref ?? sketch?.title ?? '?'}' resolves to no scene`);
   const land = payload.form?.land ?? null, hides = new Set(landHides(land));
   // (`land: 'field'`: the form render's land leaves as its field, heights and grounds for an engine's own terrain

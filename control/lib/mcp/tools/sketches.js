@@ -414,6 +414,7 @@ export function registerSketchTools() {
         look: { type: 'string', enum: ['page', 'engine'], description: "engine 'unreal': 'engine' is Unreal's own sun, sky and tone." },
         copies: { type: 'string', enum: ['nodes', 'list'], description: "engine 'unreal': 'list' instances the plants and stones." },
         stones: { type: 'string', enum: ['placed', 'scatter'], description: "With land 'field': 'scatter' leaves the stones to Unreal's PCG." },
+        leaf_budget: { type: 'integer', minimum: 1, description: "engine 'unreal': the plants' triangle budget this many times over (fuller crowns)." },
         slice_z: { type: 'number', description: 'dxf/svg only: cut the scad solid at this height; omit for a 2D program as written, else the outline.' },
         part: { type: 'string', description: "dxf/svg only: which of the scad row's `parts` to draw." },
         fire_t: { type: 'number', description: "engine 'blender' only: the instant (s) of a world's `fire` to pack; omit for when it reads best." },
