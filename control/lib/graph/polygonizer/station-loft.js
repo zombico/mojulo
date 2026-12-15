@@ -33,6 +33,7 @@
  */
 import { surfacePinFrame, placeSurfaceOffset, surfaceLocalOffset } from './surface-pin.js';
 import * as dmath from '../../util/dmath.js';
+import { joinShorts } from './anime-hip.js';
 import { stitchHips } from './hip-stitch.js';
 import { stitchAnkles } from './ankle-stitch.js';
 import { stitchElbows } from './anime-elbow.js';
@@ -278,6 +279,7 @@ export function compileLayered(recipe, dials = {}, { details = true, creases = t
   if (recipe.parts.shankR?.sharedKnee || recipe.parts.shankL?.sharedKnee) mesh = stitchKnees(mesh, recipe.parts, index);
   if (recipe.parts.neck?.sharedBase && recipe.parts.torso) mesh = stitchNeck(mesh, recipe.parts);
   if (recipe.parts.footR?.sharedAnkle || recipe.parts.footL?.sharedAnkle) mesh = stitchAnkles(mesh, recipe.parts);
+  if (recipe.rig?.pelvicRoll) mesh = joinShorts(mesh, recipe.parts, index);
   if (recipe.parts.pelvis?.sharedHip) {
     mesh = stitchHips(mesh, recipe.parts);
     return recipe.parts.torso?.sharedWaist ? stitchWaist(mesh, recipe.parts) : mesh;

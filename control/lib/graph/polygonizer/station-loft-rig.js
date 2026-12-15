@@ -44,6 +44,7 @@
  * Pure, deterministic. Frames are flat (absolute rotation + posed head per bone), IBM = T(−restHead), the
  * contract scene-gltf's skinned writer already has.
  */
+import { hipWeights } from './anime-hip.js';
 import { followFrames, followSkin } from './hair-follow.js';
 import { cervicalWeights, placeCervical } from './cervical-chain.js';
 import { articulate, TWIST_REF_NODES, twistPairFor, SCAPULA_POINTS } from './figure-vajra.js';
@@ -759,6 +760,7 @@ export function bindLayered(mesh, recipe, R = validateRig(recipe.rig)) {
       per[i] = topFour(acc);
     }
   }
+  if (R.pelvicRoll) for (let i=0;i<n;i++) if (per[i]) per[i] = hipWeights(mesh.vertices[i],mesh.provenance[i].part,per[i],R);
   for (const [name, part] of Object.entries(recipe.parts)) if (part.layer !== 1 && part.bind !== undefined) throw new Error(`station-loft-rig: pinned part ${name} cannot bind — it inherits its pin face`);
   const order = Object.entries(mesh.parts).filter(([, p]) => p.layer !== 1).sort(([a, x], [b, y]) => x.layer - y.layer || (a < b ? -1 : 1));
   for (const [name, part] of order) {

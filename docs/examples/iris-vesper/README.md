@@ -109,5 +109,8 @@ node ../docs/examples/iris-vesper/dress.mjs /tmp/iris Pelvis
 
 Both use the knee study's shorts and fitted top, identical foot targets and
 a 45° hinge. Only Pelvis enables `animePelvis`. Compare the belt line and
-the lower back at half depth and full depth. This isolates pelvic rotation.
-The upper thigh and shorts still use separate overlapping surfaces.
+the lower back at half depth and full depth. Check the rear three-quarter
+view in `walk` for continuity under alternating support. The fitted shorts
+use a shared rim at the seat and leg join. The underlying skin retains its
+existing topology. The shared weighting follows the same hip arc on both.
+Pins on any of the three shorts panels disable the join.
