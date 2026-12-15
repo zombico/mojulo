@@ -54,7 +54,9 @@ const material = (mi, name) => {
   const m = G.materials[mi], p = m.pbrMetallicRoughness || {};
   const water = /^form:sea|^water/.test(name);
   const out = {
-    name: m.name, rock: /^form:land:(cliff|rock)$/.test(m.name || ''), tex: p.baseColorTexture ? image(p.baseColorTexture.index) : null,
+    name: m.name, // (rock: how many times finer than the land's own the rock tile lies on it; 0, not rock. normal, orm: its own maps)
+    rock: /^form:land:(cliff|rock)$/.test(m.name || '') ? 1 : /^isekai:(talus|pavement|rubble)$/.test(m.name || '') ? 2 : /^form:stones:/.test(m.name || '') ? 4 : 0,
+    normal: m.normalTexture ? image(m.normalTexture.index) : null, orm: m.occlusionTexture ? image(m.occlusionTexture.index) : p.metallicRoughnessTexture ? image(p.metallicRoughnessTexture.index) : null, tex: p.baseColorTexture ? image(p.baseColorTexture.index) : null,
     cutoff: m.alphaMode === 'MASK' ? (m.alphaCutoff ?? 0.5) : 0, blend: m.alphaMode === 'BLEND' || water, alpha: (p.baseColorFactor || [1, 1, 1, 1])[3],
     unlit: !!m.extensions?.KHR_materials_unlit, leaf: /:crown$|:leaf|:blossom|:frond/.test(name), water, cloud: /cloud/.test(name),
     emissive: m.emissiveFactor || null,
@@ -77,6 +79,8 @@ G.nodes.forEach((nd, ni) => {
   prims.forEach((p, pi) => {
     const mat = G.materials[p.material], f = mat.pbrMetallicRoughness?.baseColorFactor || [1, 1, 1, 1];
     const P = read(p.attributes.POSITION), N = p.attributes.NORMAL != null ? read(p.attributes.NORMAL) : null, C = p.attributes.COLOR_0 != null ? read(p.attributes.COLOR_0) : null, T = p.attributes.TEXCOORD_0 != null ? read(p.attributes.TEXCOORD_0) : null;
+    // (a cliff's blend of grounds, a share a vertex: the rock's, the scree's, the soil's; the two spare bytes carry the last two)
+    const SP = mat.extras?.mojulo?.terrain && p.attributes._SPLAT != null ? read(p.attributes._SPLAT) : null;
     const cs = C ? SIZE[G.accessors[p.attributes.COLOR_0].type] : 0, I = p.indices != null ? read(p.indices) : null, count = I ? I.length : P.length / 3;
     const seen = new Map(), base = vertexCount, first = indices.length, buf = Buffer.alloc(28), mine = [];
     const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9];
@@ -84,9 +88,9 @@ G.nodes.forEach((nd, ni) => {
       const v = I ? I[k] : k;
       for (let c = 0; c < 3; c++) { buf.writeFloatLE(P[v * 3 + c], c * 4); lo[c] = Math.min(lo[c], P[v * 3 + c]); hi[c] = Math.max(hi[c], P[v * 3 + c]); }
       for (let c = 0; c < 3; c++) buf.writeInt8(N ? Math.round(127 * Math.max(-1, Math.min(1, N[v * 3 + c]))) : (c === 2 ? 127 : 0), 12 + c);
-      buf.writeInt8(0, 15);
+      buf.writeInt8(SP ? Math.round(127 * Math.max(0, Math.min(1, SP[v * 4 + 1]))) : 0, 15);
       for (let c = 0; c < 3; c++) buf.writeUInt8(srgb((C ? C[v * cs + c] : 1) * f[c]), 16 + c);
-      buf.writeUInt8(255, 19);
+      buf.writeUInt8(SP ? 255 - Math.round(255 * Math.max(0, Math.min(1, SP[v * 4 + 2] + SP[v * 4 + 3]))) : 255, 19);
       buf.writeFloatLE(T ? T[v * 2] : 0, 20); buf.writeFloatLE(T ? T[v * 2 + 1] : 0, 24);
       const key = buf.toString('latin1');
       let at = seen.get(key);

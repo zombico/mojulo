@@ -27,3 +27,8 @@ the cliff and rock shapes. The page lays a ground's tile from the sides on a ste
 down a cliff, leans the face by the normal map, shades it by the occlusion and glints it by the roughness, on the
 field and on the cliff and rock shapes alike (those wear the land's rock tile by their own colours; the blend of
 grounds a cliff carries is not read yet). `relief=0` in the address draws the page as it was.
+
+The rest of the rock. Stones, talus, rubble and pavement wear the land's rock tile, finer on the small ones. A cliff
+blends the scree and the soil it carries, a share a vertex in the two bytes a vertex had spare. A material's own
+normal map and its occlusion and roughness are read, the frame they lie in worked out on the screen, so dressed rock
+and bark take theirs. A pack with no field has no rock tile to wear, and its land shapes' own tiles are not read.
