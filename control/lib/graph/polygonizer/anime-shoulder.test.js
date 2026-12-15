@@ -36,3 +36,20 @@ for (const cast of ['female', 'male']) it('glides independently around the ' + c
     }
   }
 });
+
+it('reuses the tiered shoulder indices and builds the new rotors on a minted anime frame', async () => {
+  const { stampAuthoredMotion } = await import('./motion-stamp.js');
+  const { figures } = stampAuthoredMotion({figures:{ lead:{hero:base} }});
+  const recipe = build(figures.lead.hero), R = validateRig(recipe.rig);
+  const prior = validateRig(build({...base,form:'tiered'}).rig);
+  for (const side of ['R','L']) {
+    const fold = 'shoulderFold'+side;
+    expect(R.boneIndex[fold]).toBe(prior.boneIndex[fold]);
+    expect(R.folds[fold].bones).toContain('scapula'+side);
+    expect(recipe.parts['foreArm'+side].sharedElbow).toBe(true);
+    expect(recipe.parts['shank'+side].sharedKnee).toBe(true);
+    expect(recipe.parts['elbowBridge'+side]).toBeUndefined();
+    expect(recipe.parts['kneeBridge'+side]).toBeUndefined();
+    expect(recipe.parts['wristBridge'+side]).toBeDefined();
+  }
+},60000);

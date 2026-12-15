@@ -67,6 +67,23 @@ export function withAnimeWrists(recipe) {
           return { ...row, points };
         });
       }
+      // Tuck the overlapping palm root into the forearm. Its raised rim
+      // otherwise reads as a cuff, particularly on a narrow forearm.
+      if (name === palm && part.group === 'Skin' && stations.length >= 3) {
+        // Ease out of the wrist, then round the outside of the knuckle
+        // arc. Preserve the thumb pad and all digit attachment points.
+        const scales = stations.length === 4 ? [0.75, 0.87, 0.97, 0.95] : [0.75];
+        stations = stations.map((row, i) => {
+          if (!scales[i]) return row;
+          const rim = Object.entries(row.points);
+          const centre = b.map((_,j) => rim.reduce((sum,[,p]) => sum+p[j],0)/rim.length);
+          const points = Object.fromEntries(rim.map(([key,p]) => {
+            const scale = i === 3 && (key === 'sideL' || key === 'sideR') ? 0.90 : scales[i];
+            return [key, p.map((x,j) => centre[j] + (x-centre[j]) * scale)];
+          }));
+          return { ...row, points };
+        });
+      }
       parts[name] = { ...part, stations, bind: { ...part.bind, blend } };
     }
   }

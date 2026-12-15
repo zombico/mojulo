@@ -59,6 +59,9 @@ const PANEL_EDGES = Object.freeze([[0, 0.1], [0.8, 0.88]]);
 export function validateOutfitBuild(build) {
   if (!isOutfitBuild(build)) return ["outfit: { type: 'outfit', style, dials?, language?, pieces?, intent? }"];
   const errs = [], style = build.style ?? 'casual';
+  // Optional front ease for fitted realistic men's bottoms. Zero preserves the original cut.
+  const volume = build.pouchVolume;
+  if (volume !== undefined && (!Number.isFinite(volume) || volume < 0 || volume > 1)) errs.push('outfit.pouchVolume: a number from 0 to 1');
   if (typeof style === 'string') { if (!SEEDED_OUTFITS[style]) errs.push(`outfit.style: '${style}' is not a sample (${Object.keys(SEEDED_OUTFITS).join(', ')}); or pass an inline card`); }
   else errs.push(...validateOutfitCard(style));
   errs.push(...materialsErrors(build.materials, 'outfit.materials'));
@@ -83,7 +86,7 @@ export function validateOutfitBuild(build) {
   if (build.pieces !== undefined && !(Array.isArray(build.pieces) && build.pieces.every((P) => P && typeof P === 'object' && !Array.isArray(P) && typeof P.kind === 'string'))) errs.push('outfit.pieces: a list of { kind, role?, colour?, scale?, … } (the outfit catalogue\'s pieces)');
   if (build.intent !== undefined && !(build.intent && typeof build.intent === 'object' && !Array.isArray(build.intent))) errs.push('outfit.intent: { palette: { base, secondary, trim, accent, leather? }, symmetry?, side?, distort? }');
   if (build.intent !== undefined && build.pieces === undefined) errs.push('outfit.intent: the intent of designed pieces; give outfit.pieces with it');
-  for (const k of Object.keys(build)) if (!['type', 'style', 'dials', 'language', 'laws', 'detail', 'pieces', 'intent', 'materials'].includes(k)) errs.push(`outfit.${k}: not a build field (type, style, dials, language, laws, detail, pieces, intent, materials)`);
+  for (const k of Object.keys(build)) if (!['type', 'style', 'dials', 'language', 'laws', 'detail', 'pieces', 'intent', 'materials', 'pouchVolume'].includes(k)) errs.push(`outfit.${k}: not a build field (type, style, dials, language, laws, detail, pieces, intent, materials, pouchVolume)`);
   if (build.laws !== undefined && !supportsOutfitLaws(build.laws)) errs.push(`outfit.laws: ${build.laws} is unknown — this kernel carries outfit laws 1–12 and 19–${OUTFIT_LAWS_VERSION}`);
   return errs;
 }

@@ -32,7 +32,9 @@ export function withAnimeShoulders(recipe) {
     folds[fold] = { joint: 'shoulder'+s, to: 'elbow'+s, bones: [blade,arm],
       inAxis: joints['elbow'+s].at.map((v,i) => round(v-socket[i])),
       front: [0,1,0], push: 0, head: fold, tail, aim };
-    bones.push({ id: fold, head: fold, tail, aux: [fold,aim] });
+    // Tiered frames can already carry a clavicle-driven fold. Reuse its index.
+    const index = bones.findIndex(b => b.id === fold);
+    bones[index < 0 ? bones.length : index] = { id: fold, head: fold, tail, aux: [fold,aim] };
 
     // Let the shoulder dome roll with the arm. Leave the sleeve pin and
     // the biceps on the rigid shaft, well clear of the elbow transition.

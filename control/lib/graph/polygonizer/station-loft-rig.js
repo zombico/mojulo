@@ -1,4 +1,4 @@
-import { smoothSocketWeights } from "./shoulder-stitch.js";
+import { smoothSocketWeights, supportAxilla } from "./shoulder-stitch.js";
 import { hipOffsets } from './hip-support.js';
 /**
  * station-loft-rig — a LAYERED solid's rig: declared bindings, a rest skeleton, posing with planted toes,
@@ -61,7 +61,8 @@ import { withMath } from '../../util/math-scope.js';
 import { faceHex } from './face-hex.js';
 import { cellTriangles } from './field-paint.js';
 import { axisTangent } from './normal-bake.js';
-import * as bv from './body-relational-vec.js';
+import { correctiveWeight } from './corrective-weight.js';
+export { correctiveWeight };
 
 // how far past a leg's reach a planted toe may sit and be clamped under `reach: 'reject'` (metres): float noise, not a pose
 const REACH_SLACK = 1e-3;
@@ -92,8 +93,8 @@ export const HAND_POSES = Object.freeze({
 /** Rodrigues: p turned about the line through `pivot` along unit `k` by `deg` degrees (right-handed). */
 const rotLine = (p, pivot, k, deg) => { const a = deg * Math.PI / 180, c = dmath.cos(a), s = dmath.sin(a); const v = sub(p, pivot), kv = cross(k, v), d = dot(k, v); return add(pivot, add(add(mul(v, c), mul(kv, s)), mul(k, d * (1 - c)))); };
 // Resolve a reach in the moving rib cage. A forward reach draws the blade
-// around the ribs, a pull draws it inward. Preserve the socket and arm path.
-function glideBlades(nodes) {
+// around the ribs, a pull draws it inward. The optional overhead arc carries the socket as a unit.
+function glideBlades(nodes, overheadArc) {
   if (!nodes.girdleL || !nodes.girdleR) return;
   const right = unit(sub(nodes.girdleR, nodes.girdleL));
   const forward = unit(cross(sub(nodes.neckHub, nodes.navel), right));
@@ -103,12 +104,22 @@ function glideBlades(nodes) {
     if (!nodes['clavicle' + side] || !keys.every(k => nodes[k])) continue;
     const arm = unit(sub(nodes['elbow' + side], nodes['shoulder' + side]));
     const reach = dot(arm, forward);
-    if (Math.abs(reach) < 1e-8) continue;
-    const pivot = add(nodes['clavicle' + side], mul(sub(nodes['girdle' + side], nodes['clavicle' + side]), 0.45));
-    const arc = (side === 'R' ? 1 : -1) * reach * 9;
-    for (const k of keys) {
-      const around = rotLine(nodes[k], pivot, up, arc);
-      nodes[k] = rotLine(around, pivot, right, 3.5 * reach);
+    if (Math.abs(reach) >= 1e-8) {
+      const pivot = add(nodes['clavicle' + side], mul(sub(nodes['girdle' + side], nodes['clavicle' + side]), 0.45));
+      const arc = (side === 'R' ? 1 : -1) * reach * 9;
+      for (const k of keys) {
+        const around = rotLine(nodes[k], pivot, up, arc);
+        nodes[k] = rotLine(around, pivot, right, 3.5 * reach);
+      }
+    }
+    // Above shoulder height, carry the whole chain up and inward on
+    // the clavicle's arc without changing either arm segment's direction.
+    const t = overheadArc ? Math.max(0, Math.min(1, dot(arm, up))) : 0;
+    if (t > 0) {
+      const socket = nodes['shoulder' + side];
+      const angle = (side === 'R' ? -1 : 1) * 16 * t * t * (3 - 2 * t);
+      const shift = sub(rotLine(socket, nodes['clavicle' + side], forward, angle), socket);
+      for (const k of [...keys, 'shoulder' + side, 'elbow' + side, 'wrist' + side]) nodes[k] = add(nodes[k], shift);
     }
   }
 }
@@ -389,7 +400,7 @@ export function validateRig(rig) {
   // PLANTED: joints that ride nothing and stand where they rest in every pose (a coil on the ground). Absent ⇒ none
   const planted = rig.planted ?? [];
   if (!Array.isArray(planted) || planted.some((n) => !joints[n] || rides[n] || VAJRA_CORE.includes(n))) throw new Error('station-loft-rig: planted names joints that ride nothing and are not the core\'s');
-  return { joints, rides, bones, boneIndex, chains, legs, reach, hands, ...(rig.pelvicRoll ? { pelvicRoll:true, squatBalance:true } : {}), ...(Object.keys(folds).length ? { folds } : {}), ...(stance ? { stance } : {}), ...(rig.held?.length ? { held: [...rig.held] } : {}), ...(rig.cervical ? { cervical: true } : {}), ...(rig.segmentedNeck ? { segmentedNeck: true } : {}), ...(rig.directionalBlades ? { directionalBlades: true } : {}), ...(wave ? { wave } : {}), ...(planted.length ? { planted: [...planted] } : {}) };
+  return { joints, rides, bones, boneIndex, chains, legs, reach, hands, ...(rig.pelvicRoll ? { pelvicRoll:true, squatBalance:true } : {}), ...(Object.keys(folds).length ? { folds } : {}), ...(stance ? { stance } : {}), ...(rig.held?.length ? { held: [...rig.held] } : {}), ...(rig.cervical ? { cervical: true } : {}), ...(rig.segmentedNeck ? { segmentedNeck: true } : {}), ...(rig.overheadArc ? { overheadArc:true } : {}), ...(rig.directionalBlades ? { directionalBlades: true } : {}), ...(wave ? { wave } : {}), ...(planted.length ? { planted: [...planted] } : {}) };
 }
 
 /**
@@ -603,7 +614,7 @@ export function rigNodesAt(R, pose = {}) {
   // the core, and the head turn's twist pairs when the pose turns the neck or head (absent otherwise)
   const carried = [...coreKeys, ...TWIST_REF_NODES.filter((k) => posed[k])];
   for (const k of carried) nodes[k] = [posed[k].x, posed[k].y, posed[k].z];
-  if (R.directionalBlades) glideBlades(nodes);
+  if (R.directionalBlades) glideBlades(nodes, R.overheadArc);
   if (R.segmentedNeck) {
     const trunk = boneFrame(R.bones[R.boneIndex.torso], rest, nodes);
     const neck = boneFrame({ head: 'neckHub', tail: 'headBase', twist: twistPairFor('neckHub', 'headBase') }, rest, nodes);
@@ -854,7 +865,10 @@ export function bindLayered(mesh, recipe, R = validateRig(recipe.rig)) {
       if (R.directionalBlades && (part === 'torso' || part === 'top_body' || /^(top|outer|vest)_torso$/.test(part))) per[i] = bladeBlend(mesh.vertices[i], per[i], R) ?? per[i];
     }
   }
+  if (mesh.armholePins) supportAxilla(mesh,per,R,topFour);
   if (mesh.socketLinks) smoothSocketWeights(mesh.socketLinks,per,topFour,mesh.vertices,R);
+  if (mesh.armholePins) supportAxilla(mesh,per,R,topFour,true);
+  if (mesh.armholePins) for (const [v,source] of mesh.armholePins) per[v] = per[source];
   const joints = [], weights = [], dominant = [];
   for (let i = 0; i < n; i++) { const e = per[i]; if (!e) throw new Error(`station-loft-rig: vertex ${mesh.pointIds[i]} unbound`); const j = [0, 0, 0, 0], w = [0, 0, 0, 0]; e.forEach(([bi, ww], k) => { j[k] = bi; w[k] = ww; }); joints.push(j); weights.push(w); dominant.push(e.reduce((b, x) => (x[1] > b[1] ? x : b), e[0])[0]); }
   const hairFollow = recipe.parts.hair?.hairFollow;
@@ -1067,24 +1081,6 @@ function cornerRowOf(sub, rows, W) {
     let e = cache.get(r); if (e !== undefined) return e;
     const out = new Float64Array(W); add(out, r, 1); e = out.some((x) => x !== 0) ? out : null; cache.set(r, e); return e;
   };
-}
-
-/** A CORRECTIVE's weight at posed nodes (a sliced recipe's, body-relational-correctives.js correctiveRest): the smoothstep
- * of its driver bone's raise (joint → to, its angle in degrees from the trunk's down, navel from neckHub) between `from`
- * and `full`, or, a driver naming `bend`, of the joint's flexion (bend → joint against joint → to); 0 when a node is
- * missing. */
-export function correctiveWeight(driver, nodes) {
-  const a = nodes[driver.joint], b = nodes[driver.to];
-  // (a BEND driver, `bend` the joint before: the joint's flexion, the angle between the bone into it and the bone out of
-  // it, 0 straight; musculature/'s squash and stretch)
-  if (driver.bend) {
-    const h = nodes[driver.bend]; if (!a || !b || !h) return 0;
-    const flex = (Math.acos(Math.max(-1, Math.min(1, bv.dot(bv.unit(bv.sub(a, h)), bv.unit(bv.sub(b, a)))))) * 180) / Math.PI;
-    const y = Math.max(0, Math.min(1, (flex - driver.from) / (driver.full - driver.from))); return y * y * (3 - 2 * y);
-  }
-  if (!a || !b || !nodes.navel || !nodes.neckHub) return 0;
-  const raise = (Math.acos(Math.max(-1, Math.min(1, bv.dot(bv.unit(bv.sub(b, a)), bv.unit(bv.sub(nodes.navel, nodes.neckHub)))))) * 180) / Math.PI;
-  const y = Math.max(0, Math.min(1, (raise - driver.from) / (driver.full - driver.from))); return y * y * (3 - 2 * y);
 }
 
 /** the pack's CORRECTIVES (packLayeredRig `correctives`): the rows a corner carries (cornerRowOf over the mesh's vertices:

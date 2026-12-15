@@ -194,17 +194,19 @@ export function bridgedChains(plan, list = [...TIERED_JOINTS, TIERED_HOCK]) {
 
 /** The plan with its elbows, knees and wrists bridged; a joint whose parts are missing or of a kind it cannot meet, as it was.
  * `list`: the joints (TIERED_JOINTS, the hero's; a creature's own, creature-drawn.js creatureJoints). */
-export function tieredJoints(plan, list = TIERED_JOINTS, { respace = false } = {}) {
+export function tieredJoints(plan, list = TIERED_JOINTS, { respace = false, shared = [] } = {}) {
   const segments = plan.segments.map((s) => ({ ...s, ...(s.stations ? { stations: s.stations.map((st) => ({ ...st })) } : {}) }));
   const byName = (n) => segments.find((s) => s.name === n);
   const folds = plan.rig?.folds || {}, families = { ...SLOT_FAMILIES, ...(plan.slotFamilies || {}) };
-  const joints = list.filter((J) => { const U = byName(J.upper), D = byName(J.lower); return U && D && ['segment', 'loft'].includes(U.kind) && ['segment', 'rings'].includes(D.kind); });
-  if (!joints.length) return plan;
+  const pairs = list.filter((J) => { const U = byName(J.upper), D = byName(J.lower); return U && D && ['segment', 'loft'].includes(U.kind) && ['segment', 'rings'].includes(D.kind); });
+  if (!pairs.length) return plan;
   // one ring family per chain: a part given point by point (the palm) or a loft (the thigh) sets it; the segments take it
-  for (const chain of new Set(chainsOf(joints).values())) {
+  for (const chain of new Set(chainsOf(pairs).values())) {
     const parts = chain.map(byName).filter(Boolean), fixed = parts.find((g) => g.kind !== 'segment'), fam = familyOf(plan, fixed ?? parts[0]);
     for (const g of parts) if (g.kind === 'segment' && familyOf(plan, g) !== fam) g.slots = fam;
   }
+  // Keep the common ring family even when a shared rim replaces the bridge.
+  const joints = pairs.filter(j => !shared.includes(j.bridge));
   const added = [];
   for (const J of joints) {
     const U = byName(J.upper), D = byName(J.lower), fam = familyOf(plan, U);

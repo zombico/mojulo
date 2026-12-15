@@ -11,6 +11,7 @@
  *                             when the order names none, and the character light
  */
 import { heroRecord, withRolledFace, withFaceFit } from './layered.js';
+import { withFigureDefaults } from '../../graph/polygonizer/figure-defaults.js';
 import { stampHero, withDefaultWalk, withDefaultForm } from '@/lib/graph/polygonizer/motion-stamp';
 import { undeadWords } from '@/lib/graph/undead/tiered';
 import { beastWords } from '@/lib/graph/beast/tiered';
@@ -41,6 +42,7 @@ export function heroRemakeOps(order, prev = null) {
   // (only while the order keeps the anime head: a hero remade with another head, the realistic body's, takes no cast)
   const spec = was?.head === 'anime' && formed?.head === 'anime' ? {
     ...formed,
+    ...(walked?.laws === undefined && was.laws !== undefined ? { laws:was.laws } : {}),
     ...(walked?.animeStyle === undefined ? { animeStyle: was.animeStyle ?? null } : {}),
     ...(was.henshin && walked?.henshin === undefined ? { henshin: was.henshin,
       ...(was.henshinState && walked?.henshinState === undefined ? { henshinState: was.henshinState } : {}) } : {}),
@@ -48,7 +50,8 @@ export function heroRemakeOps(order, prev = null) {
   } : formed;
   // (a realistic hero's face: kept from the stored hero unless the order names one, else rolled: layered.js withRolledFace)
   // (and its own fit, solved once and stamped: layered.js withFaceFit)
-  const ops = [{ op: 'set', path: '/hero', value: heroRecord(stampHero(withFaceFit(withRolledFace(spec, was)), was)) }];
+  const body = withFigureDefaults(spec, was);
+  const ops = [{ op: 'set', path: '/hero', value: heroRecord(stampHero(withFaceFit(withRolledFace(body, was)), was)) }];
   if (order.mint?.toon) ops.push({ op: 'set', path: '/toon', value: order.mint.toon });
   if (bake !== undefined) ops.push({ op: 'set', path: '/bake', value: bake });
   if (rim !== undefined) ops.push({ op: 'set', path: '/rim', value: rim });

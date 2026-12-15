@@ -53,3 +53,26 @@ for (const cast of ['female','male']) it('preserves ' + cast + ' wrist width and
   bad.hands.R.rollMarkers.foreRoll1RAim = 2;
   expect(() => validateRig(bad)).toThrow(/rollMarkers/);
 });
+
+it('tapers articulated palms without moving the fingers', () => {
+  const before = build({ ...base, animeShoulders: true, animeElbows: 'rotor' });
+  const after = withAnimeWrists(before);
+  for (const side of ['L', 'R']) {
+    const key = 'hand' + side;
+    const a = before.parts[key].stations, b = after.parts[key].stations;
+    const width = row => {
+      const pts = Object.values(row.points);
+      return Math.max(...pts.flatMap(p => pts.map(q => Math.hypot(...p.map((x,i) => x-q[i])))));
+    };
+    expect(width(b[0])).toBeLessThan(width(a[0]));
+    expect(width(b[1])).toBeLessThan(width(a[1]));
+    expect(width(b[3])).toBeGreaterThan(0.88 * width(a[3]));
+    expect(width(b[3])).toBeLessThan(width(a[3]));
+    for (const digit of ['index','middle','ring','little','thumb']) {
+      const id = digit + '1' + side;
+      const find = recipe => recipe.rig.bones.find(bone => bone.id === id);
+      expect(find(after)).toBeDefined();
+      expect(find(after)).toEqual(find(before));
+    }
+  }
+});

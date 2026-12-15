@@ -117,3 +117,83 @@ export function shoulderBlend(r) {
   const level = blendStage({ armR: { x: 1, y: 0, z: 0.1 }, armL: { x: -1, y: 0, z: 0.1 } }, 30, 'shoulderLevel');
   blendStage({ armR: { x: 0.3, y: 0, z: 1 }, armL: { x: -0.3, y: 0, z: 1 } }, r6(level), 'shoulderOverhead');
 }
+
+// The fitted socket joins the upper arm to the chest after the original
+// shoulder targets are built. Relax the actual joined mesh in each pose
+// and transport the small adjustment back into its existing targets.
+export function settleArmFold(mesh, recipe, correctives) {
+  if (!mesh.armholePins || !mesh.socketLinks?.length) return correctives;
+  const R=validateRig(recipe.rig), skin=bindLayered(mesh,recipe,R);
+  const links=mesh.socketLinks.map(([i,row,f])=>[i,row,Math.min(.66,f*1.45)]);
+  const covered=new Set(links.map(([i])=>i));
+  const neighbors=new Map();
+  for (const tri of mesh.faces) {
+    if (!tri.some(i=>covered.has(i))) continue;
+    for (const i of tri) {
+      if (!mesh.provenance[i].part.startsWith('upperArm') || covered.has(i)) continue;
+      neighbors.set(i,new Set());
+    }
+  }
+  for (const tri of mesh.faces) for (const i of tri) {
+    const row=neighbors.get(i);
+    if (row) for (const j of tri) if (j!==i) row.add(j);
+  }
+  for (const [i,row] of neighbors) links.push([i,[...row],.11]);
+  const pins=new Map();
+  for (const [v,i] of mesh.armholePins) {
+    if (!pins.has(i)) pins.set(i,[]);
+    pins.get(i).push(v);
+  }
+  const targets=correctives.map(t=>/^shoulder(Level|Overhead)[RL]$/.test(t.id) ? {...t,d:{...t.d}} : t);
+  for (const [prefix,pitch] of [['shoulderLevel',96],['shoulderOverhead',150]]) {
+    const pair=['L','R'].map(s=>targets.find(t=>t.id===prefix+s));
+    if (!pair.every(Boolean)) continue;
+    // Lift the shoulder crest with the socket. The axilla stays against
+    // the ribs while the upper edge rises into the deltoid.
+    const ramp = t => { const x = Math.max(0, Math.min(1,t)); return x*x*(3-2*x); };
+    for (let i=0;i<mesh.vertices.length;i++) {
+      const part=mesh.provenance[i].part;
+      if (part!=='torso' && part!=='top_body') continue;
+      const [x,,z]=mesh.vertices[i], center=R.joints[x>0?'shoulderR':'shoulderL'];
+      const span=Math.abs(center[0]);
+      if (!span) continue;
+      const crest=ramp((Math.abs(x)/span-.43)/.51)*ramp(((z-center[2])/span+.32)/.52);
+      if (!crest) continue;
+      const d=pair[x>0?1:0].d, id=mesh.pointIds[i];
+      // The moving socket already supplies most of the overhead lift.
+      const lift=span*crest*(prefix==='shoulderLevel' ? .045 : R.overheadArc ? .055 : .135);
+      d[id]=add(d[id]??[0,0,0],[0,0,lift]).map(r6);
+    }
+    const nodes=rigNodesAt(R,{shL:{pitch},shR:{pitch}}).nodes;
+    const frames=boneFrames(R,R.joints,nodes);
+    const rest=correctiveRest(mesh,{correctives:targets},nodes);
+    const posed=skinLayered({...mesh,vertices:rest},skin,frames);
+    const smooth=posed.slice();
+    for (let pass=0;pass<10;pass++) {
+      const next=links.map(([i,row,f])=>{
+        const mean=scl(row.reduce((sum,j)=>add(sum,smooth[j]),[0,0,0]),1/row.length);
+        return add(smooth[i],scl(sub(mean,smooth[i]),f));
+      });
+      links.forEach(([i],j)=>{ smooth[i]=next[j]; });
+    }
+    for (const [i] of links) {
+      const delta=sub(smooth[i],posed[i]);
+      if (len(delta)<.0003) continue;
+      // Invert the weighted rotation only where it is well conditioned.
+      const [a,b,c]=[0,1,2].map(k=>skin.joints[i].reduce((sum,j,l)=>
+        add(sum,scl(frames[j].m[k],skin.weights[i][l])),[0,0,0]));
+      const det=dot(a,cross(b,c));
+      if (Math.abs(det)<.08) continue;
+      const shift=scl(add(add(scl(cross(b,c),delta[0]),scl(cross(c,a),delta[1])),scl(cross(a,b),delta[2])),1/det);
+      const right=mesh.vertices[i][0]>0;
+      const limit=.135*Math.abs(R.joints[right?'shoulderR':'shoulderL'][0]);
+      const change=scl(shift,Math.min(1,limit/len(shift)));
+      const d=pair[right?1:0].d;
+      for (const v of [i,...(pins.get(i)??[])]) {
+        const id=mesh.pointIds[v];
+        d[id]=add(d[id]??[0,0,0],change).map(r6);
+      }
+    }
+  }
+  return targets;
+}

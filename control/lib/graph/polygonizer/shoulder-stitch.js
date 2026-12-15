@@ -53,7 +53,7 @@ export function fitShoulders(recipe) {
 
 export function stitchShoulders(mesh,parts) {
   const t=parts.torso, ids=new Map(mesh.pointIds.map((id,i)=>[id,i]));
-  const remove=new Set(), extra=[];
+  const remove=new Set(), extra=[], openings=[];
   for (const [side,{start,end,bottom,mid,half}] of Object.entries(t.sockets)) {
     const name='upperArm'+side, arm=parts[name];
     if (!arm) continue;
@@ -87,6 +87,28 @@ export function stitchShoulders(mesh,parts) {
     const a=rim(torso,point('torso',t,end,sign*mid)), b=rim(cap,ids.get(name+'/back'));
     if (!a || !b) continue;
     for (const i of [...a.cut,...b.cut]) remove.add(i);
+    // Fitted tanks share the torso grid above the extra hem rows.
+    // Leave enough room above the socket for the rotating deltoid.
+    const shirt = parts.top_body;
+    if (shirt?.fittedArmholes && shirt.slots.length === t.slots.length) {
+      const offset = shirt.stations.length - t.stations.length;
+      const low=start-2, high=end+3, left=mid-half-1, right=mid+half+1;
+      if (offset >= 0 && low >= 0 && high < t.stations.length && left >= 3) {
+        const patch = new Set(), match = new Map(), band = new Map();
+        for (let i=Math.max(0,low-3);i<=Math.min(t.stations.length-1,high+3);i++) {
+          for (let j=left-3;j<=right+3;j++) {
+            const v = point('top_body',shirt,i+offset,sign*j);
+            const source=point('torso',t,i,sign*j);
+            if (i>=low && i<=high && j>=left && j<=right) {
+              patch.add(v);
+              match.set(v,source);
+            } else if (v!==undefined && source!==undefined) band.set(v,source);
+          }
+        }
+        const cut = !patch.has(undefined) && rim(patch,point('top_body',shirt,high+offset,sign*mid));
+        if (cut && cut.loop.length === 2*(high-low+right-left)) openings.push({cut,match,band,sign});
+      }
+    }
     const tris=bridge(mesh.vertices,a.loop,[b.loop[0],...b.loop.slice(1).reverse()]);
     tris.forEach((face,i)=>extra.push({face,id:'torso/shoulder'+side+'.'+i,group:mesh.groups[a.cut[0]]}));
   }
@@ -118,9 +140,53 @@ export function stitchShoulders(mesh,parts) {
     const mean=dist.reduce((a,b)=>a+b,0)/dist.length;
     link.push(dist.map(d=>Math.min(16,(mean/Math.max(d,.0001))**2)));
   }
-  return {...mesh,faces,vertices,socketLinks,
-    groups:mesh.groups.filter(keep).concat(extra.map(e=>e.group)),
-    faceIds:mesh.faceIds.filter(keep).concat(extra.map(e=>e.id))};
+  const groups=mesh.groups.filter(keep).concat(extra.map(e=>e.group));
+  const faceIds=mesh.faceIds.filter(keep).concat(extra.map(e=>e.id));
+  const result = {...mesh,faces,vertices,socketLinks,groups,faceIds};
+  if (!openings.length) return result;
+  const armholePins = [], omitted = new Set();
+  const pointIds = mesh.pointIds.slice(), provenance = mesh.provenance.slice();
+  for (const {cut,match,band,sign} of openings) {
+    const group = mesh.groups[cut.cut[0]];
+    for (const i of cut.cut) omitted.add(mesh.faceIds[i]);
+    const loop = cut.loop, inner = [];
+    const span = Math.max(...loop.map(v=>Math.abs(vertices[match.get(v)][0])));
+    const center = vertices[match.get(loop[0])];
+    // Follow the skin across the strap and ease into the original lat taper.
+    for (const [v,source] of band) {
+      armholePins.push([v,source]);
+      const p=vertices[source];
+      const f=ramp((Math.abs(p[0])/span-.50)*2.5)*ramp(1.05+(p[2]-center[2])/span);
+      const goal=[p[0]+sign*.06*span,p[1]+(p[1]-center[1])*.09,p[2]+.04*span];
+      vertices[v]=vertices[v].map((x,k)=>x+f*(goal[k]-x));
+    }
+    // Turn the fabric back under the edge to hide the gap to the skin.
+    for (const v of loop) {
+      const source = match.get(v), p=vertices[source];
+      const delta = [sign*.045*span, (p[1] - center[1])*.125, (p[2]-center[2]+span*.34)*.09];
+      const old=vertices[v];
+      const lower=ramp((center[2]-p[2])/span*2-.25);
+      vertices[v] = p.map((x,k)=>x+delta[k]+.92*lower*(old[k]-x-delta[k]));
+      const w=vertices.length, id=pointIds[v]+'_turn';
+      inner.push(w);
+      vertices.push(p.map((x,k)=>x-.5*delta[k]));
+      pointIds.push(id);
+      provenance.push({...provenance[v],id,anchor:pointIds[v],mix:[source]});
+      armholePins.push([v,source],[w,source]);
+    }
+    for (let pass=0;pass<22;pass++) {
+      const next=loop.map((v,i)=>vertices[v].map((x,k)=>.5*x+.25*(vertices[loop[(i+1)%loop.length]][k]+vertices[loop[(i+loop.length-1)%loop.length]][k])));
+      loop.forEach((v,i)=>{vertices[v]=next[i];});
+    }
+    loop.forEach((v,i)=>{
+      const j=(i+1)%loop.length;
+      faces.push([v,loop[j],inner[i]],[inner[i],loop[j],inner[j]]);
+      groups.push(group,group);
+      faceIds.push(pointIds[v]+'_edgeA',pointIds[v]+'_edgeB');
+    });
+  }
+  const retain = (_,i)=>!omitted.has(faceIds[i]);
+  return {...result,pointIds,provenance,armholePins,faces:faces.filter(retain),groups:groups.filter(retain),faceIds:faceIds.filter(retain)};
 }
 
 export function smoothSocketWeights(links,per,topFour,vertices,R) {
@@ -153,4 +219,91 @@ export function smoothSocketWeights(links,per,topFour,vertices,R) {
     });
     links.forEach(([i],k)=>{ per[i]=next[k]; });
   }
+}
+
+// The original shoulder volume correctives push a closed garment over the
+// arm. A cut armhole already travels with the shared shoulder socket.
+export function shoulderOffsets(mesh,target,offsets,rig) {
+  if (!mesh.armholePins || !/^(pauldron|shoulder)/.test(target.id)) return offsets;
+  const out = {...offsets};
+  if (/^pauldron(Bag|Deltoid|Cap)/.test(target.id)) {
+    for (const [id,d] of Object.entries(out)) out[id]=d.map(x=>x*.12);
+  }
+  for (const [v,source] of mesh.armholePins) {
+    const id=mesh.pointIds[v], delta=out[mesh.pointIds[source]];
+    if (delta) out[id]=delta;
+    else delete out[id];
+  }
+  return liftSocket(mesh,rig,target,out);
+}
+
+// The lower socket stays with the ribs while the upper rim travels with the arm.
+export function supportAxilla(mesh, per, R, topFour, finish=false) {
+  // Keep the shaft on the humerus. Fade out the half-angle fold and rib
+  // influence by distance down the bone, leaving the elbow blend intact.
+  if (finish && mesh.socketLinks) {
+    for (const side of ['L','R']) {
+      const part='upperArm'+side, arm=R.boneIndex[part];
+      const a=R.joints['shoulder'+side], b=R.joints['elbow'+side];
+      if (arm===undefined || !a || !b || R.boneIndex['shoulderFold'+side]===undefined) continue;
+      const axis=b.map((v,k)=>v-a[k]), length2=axis.reduce((s,v)=>s+v*v,0);
+      if (!length2) continue;
+      for (let i=0;i<mesh.vertices.length;i++) {
+        if (mesh.provenance[i].part!==part || !per[i]) continue;
+        const t=axis.reduce((s,v,k)=>s+v*(mesh.vertices[i][k]-a[k]),0)/length2;
+        const share=per[i].find(([j])=>j===arm)?.[1]??0;
+        // Preserve the outer deltoid contour when the arm turns overhead.
+        const outer=ramp((Math.abs(mesh.vertices[i][0])-Math.abs(a[0]))/Math.sqrt(length2)*6+.65);
+        const f=.84*(1-.88*outer)*ramp((share-.5)/.46)*ramp((t-.15)/.14)*ramp((.54-t)/.12);
+        if (!f) continue;
+        const w=Object.fromEntries(per[i].map(([j,v])=>[j,v*(1-f)]));
+        w[arm]=(w[arm]??0)+f;
+        per[i]=topFour(w);
+      }
+    }
+  }
+  const torso=R.boneIndex.torso;
+  if (torso===undefined) return;
+  for (let i=0; i<mesh.vertices.length; i++) {
+    const part=mesh.provenance[i].part;
+    if (part!=='torso' && part!=='top_body') continue;
+    const p=mesh.vertices[i], side=p[0]>0?'R':'L', center=R.joints['shoulder'+side];
+    if (!center?.[0] || !per[i]) continue;
+    const span=Math.abs(center[0]);
+    const f=(finish ? .58 : .96)*ramp(((center[2]-p[2])/span+.27)/.54)*ramp((Math.abs(p[0])/span-.25)*2.8);
+    if (!f) continue;
+    const w=Object.fromEntries(per[i]);
+    for (const name of ['shoulderFold','scapula']) {
+      const bone=R.boneIndex[name+side];
+      if (!w[bone]) continue;
+      w[torso]=(w[torso]??0)+f*w[bone];
+      w[bone]*=1-f;
+    }
+    per[i]=topFour(w);
+  }
+}
+
+// Build the rib lift into the existing level and overhead targets once
+// at garment creation. Both the live solver and packed clips read them.
+function liftSocket(mesh,rig,target,offsets) {
+  if (!/^shoulder(Level|Overhead)[RL]$/.test(target.id)) return offsets;
+  const side=target.id.slice(-1), sign=side==='R'?1:-1;
+  const center=rig?.joints['shoulder'+side]?.at;
+  if (!center?.[0]) return offsets;
+  const span=Math.abs(center[0]);
+  const out=Object.fromEntries(Object.entries(offsets).map(([id,d])=>[id,d.map(x=>x*.12)]));
+  const bell=t=>Math.max(0,1-t*t)**2;
+  for(let i=0;i<mesh.vertices.length;i++) {
+    const part=mesh.provenance[i].part;
+    if (part!=='torso' && part!=='top_body') continue;
+    const [x,,z]=mesh.vertices[i], u=x*sign/span, h=(center[2]-z)/span;
+    const w=ramp((u-.35)/.44)*bell((h-.48)/.94);
+    if(!w) continue;
+    const id=mesh.pointIds[i], d=out[id]??[0,0,0];
+    const travel=span*w*(target.id.startsWith('shoulderLevel')?1:.65);
+    const inward = .071*travel*bell((h-.54)/.83);
+    const lift = (.080+.058*ramp((u-.59)/.22))*travel;
+    out[id]=[d[0]-sign*inward,d[1],d[2]+lift].map(x=>Math.round(x*1e6)/1e6);
+  }
+  return out;
 }

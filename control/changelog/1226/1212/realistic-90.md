@@ -47,3 +47,9 @@ At deep hip flexion, the Law 90 hip targets now spread compression across the fr
 Law 90 flat-footed squats ease into a 40° forward shin limit by moving the hips back. Explicit root shifts, foot targets, stagger, splay, heel rolls and footwear stances keep their authored placement.
 
 Law 90 two-foot squats use hip travel to set the default forward lean, open the upper back and lift the gaze. An explicit hinge sets the hip angle. Supplying a spine curve or bend takes over the trunk, and explicit head or neck controls retain the gaze.
+
+New realistic heroes and new inline world figures use body law 90 unless a version is supplied. Compatible adult anime heroes now include the segmented neck, rotor elbows, shoulder and wrist motion, knees and pelvis by default. Remakes retain the stored generation and joint options unless the caller changes them.
+
+### Body motion
+
+Law 90 realistic figures now use the same baked body corrections in the World clip preview, skinned gameplay and GLB export. Gameplay blends the corrections during gait changes. Library clips now bake corrective weights from the destination rig during retargeting. Clips without corrective keys still use the rest weights. Multiple actors using the same figure share the correction tables, and gameplay updates only the parts whose active weights change. Earlier figure versions keep their existing page behaviour.

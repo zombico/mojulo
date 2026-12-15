@@ -45,7 +45,7 @@ import { composeCloudDeck } from '@/lib/graph/effects/effects-clouds';
 import { resolveWorldAudio } from '@/lib/graph/beats/beats-world';
 import { composeLandscapeRaymarch } from '@/lib/graph/landscape/painted-landscape-raymarch';
 import { renderFigureWorldFrames } from '@/lib/graph/polygonizer/figure-render';
-import { WORLD_KINDS, ROOM_FALLBACK, resolveWrapTextures } from '@/lib/graph/worlds/world-kinds';
+import { WORLD_KINDS, ROOM_FALLBACK, playsBodyOffsets, resolveWrapTextures } from '@/lib/graph/worlds/world-kinds';
 import { bookWorldKind } from '@/lib/graph/views/recipe-book/registry';
 import { ensureBookLoaded } from '@/lib/graph/views/recipe-book/loader';
 import { collectFaceTextures } from '@/lib/graph/landscape/surface-textures';
@@ -380,9 +380,9 @@ export async function heroFigure(name, spec, { swing = null, swings = null, hand
     if (!body) throw new Error(`figures.${name}: the hero has no rig with clips to play`);
   }
   // (of what the lit read brings for a skinned export, the page keeps the maps its cast material reads, the normal map
-  // and the roughness; each corner's tangent, the parallax's depth and the correctives are an engine's, left off)
+  // and the roughness; each corner's tangent, the parallax's depth and legacy corrective drivers stay export-only)
   const { preview, embodies, held, ...pack0 } = body;
-  const pack1 = lit && (pack0.normalTex || pack0.ormTex) ? (({ correctives: _c, depthTex: _d, ...rest }) => ({ ...rest, parts: rest.parts.map((q) => (q && q.tan ? (({ tan: _t, ...r }) => r)(q) : q)) }))(pack0) : pack0;
+  const pack1 = lit && (pack0.normalTex || pack0.ormTex) ? (({ correctives: _c, depthTex: _d, ...rest }) => ({ ...rest, ...(playsBodyOffsets(manifest?.hero) && _c ? { correctives: _c } : {}), parts: rest.parts.map((q) => (q && q.tan ? (({ tan: _t, ...r }) => r)(q) : q)) }))(pack0) : pack0;
   // (and its face's rows as the page reads them: in 16-bit steps, said once and only where they move, exactly;
   // figures/morph-sparse.js. The lit read brings them as an export's floats)
   const { quantMorph, sparseMorph } = lit && pack1.parts.some((q) => q && q.morph && q.morph.d) ? await import('@/lib/graph/figures/morph-sparse.js') : {};

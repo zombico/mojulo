@@ -118,5 +118,8 @@ export function hipOffsets(mesh, target) {
     const [a,b] = mix.map(v=>d[mesh.pointIds[v]]);
     if (a || b) d[key] = [0,1,2].map(j=>((a?.[j]??0)+(b?.[j]??0))/2);
   }
+  if (mesh.clothHip) for (const [from,to] of mesh.clothHip) {
+    d[mesh.pointIds[to]] = d[mesh.pointIds[from]] ?? [0,0,0];
+  }
   return d;
 }

@@ -1,3 +1,4 @@
+import { offsetScript, pageCorrectivePart } from './rig-correctives.js';
 import { safeJson } from '../emit-util.js';
 import { MORPH_DECODE } from '../../figures/morph-sparse.js';
 
@@ -91,6 +92,8 @@ export function rpBlendIndex(J, W, bi) {
 // list): a cast sharing a hero is one figure on the page, each actor a take on it. No preview carrying `travel` ⇒
 // every interpolation below is its old text ⇒ byte-identical.
 export function rigPreviewChannelScript(previews, bank, { toonInk = null, layers = false } = {}) {
+  const offsets = Object.values(bank || {}).some((f) => f?.correctives?.targets?.length && f.parts?.some((p) => p?.corrective && p.jnt && p.wgt));
+  if (offsets) bank = Object.fromEntries(Object.entries(bank).map(([id, f]) => [id, f?.correctives ? { ...f, parts: f.parts.map(pageCorrectivePart) } : f]));
   const blend = Object.values(bank || {}).some((f) => f && Array.isArray(f.parts) && f.parts.some((p) => p && p.jnt && p.wgt));
   // rim (shader-look phase 4): a bank figure carrying `rim: [r,g,b,strength,power]` gets
   // ms-contrast's additive fresnel edge on every part material. The patch is DUPLICATED from the
@@ -212,10 +215,12 @@ function __rpLayer(mesh, part, fig) {   // the draw layers on one part: its fill
       o.mesh.matrix.compose(__rpv, __rpq, __rpONE); }` : '';
   const blendBlock = blend ? `
 const __rpM = new THREE.Matrix4();
-${rpBlend.toString()}
+${offsets ? offsetScript(faced) : ''}${rpBlend.toString()}
 ${rpBlendIndex.toString()}
-function __rpSkin(mesh, part, bi) {   // a bone mesh's shared corners (after its hooks: the face's neutral, its ink built)
-  const at = mesh.geometry.getAttribute('position'), J = decodeU8(part.jnt), W = decodeF32(part.wgt), idx = rpBlendIndex(J, W, bi);
+function __rpSkin(mesh, part, bi${offsets ? ', fig' : ''}) {   // a bone mesh's shared corners (after its hooks: the face's neutral, its ink built)
+  const at = mesh.geometry.getAttribute('position'), J = decodeU8(part.jnt), W = decodeF32(part.wgt), ${offsets ? `shared = rpBlendIndex(J, W, bi);
+  const data = part.corrective && fig.correctives && bindOffsets(part.corrective, at.array, fig.correctives.targets.length);
+  const idx = data ? Uint32Array.from(new Set([...shared, ...data.indices])) : shared;` : 'idx = rpBlendIndex(J, W, bi);'}
   if (!idx.length) return null;
   const rest = Float32Array.from(at.array), key = (a, v) => a[v] + ',' + a[v + 1] + ',' + a[v + 2], of = new Map(), kids = [];
   for (const i of idx) { const k = key(rest, i * 3); if (!of.has(k)) of.set(k, i); }
@@ -223,11 +228,13 @@ function __rpSkin(mesh, part, bi) {   // a bone mesh's shared corners (after its
   mesh.traverse((c) => { if (c === mesh || !c.geometry) return; const ca = c.geometry.getAttribute('position'); if (!ca || ca === at) return;
     const pairs = []; for (let h = 0; h < ca.count; h++) { const s = of.get(key(ca.array, h * 3)); if (s !== undefined) pairs.push(h, s); }
     if (pairs.length) kids.push({ a: ca, pairs: Uint32Array.from(pairs) }); });
-  return { rest, idx, J, W, at, kids };
+  return { rest, idx, J, W, at, kids${offsets ? ', data' : ''} };
 }` : '';
-  const blendStep = blend ? `
+  const blendStep = blend ? `${offsets ? `
+    const changed = fig.correctives && sampleOffsets(r.weights || (r.weights = []), fig.correctives.targets, clip, phase);` : ''}
     for (let bi = 0; bi < fig.bones.length; bi++) {
-      const mesh = r.rig.boneMeshes[bi], sk = mesh && mesh.userData.sk; if (!sk) continue;
+      const mesh = r.rig.boneMeshes[bi], sk = mesh && mesh.userData.sk; if (!sk) continue;${offsets ? `
+      if (changed && sk.data) applyOffsets(sk.data, r.weights, sk.rest);` : ''}
       const s = sk.at.array; rpBlend(sk, r.rig.M, bi, s); sk.at.needsUpdate = true;
       for (const c of sk.kids) { const a = c.a.array; for (let n = 0; n < c.pairs.length; n += 2) { const h = c.pairs[n] * 3, v = c.pairs[n + 1] * 3; a[h] = s[v]; a[h + 1] = s[v + 1]; a[h + 2] = s[v + 2]; } c.a.needsUpdate = true; }
     }` : '';
@@ -306,7 +313,7 @@ function __rpFace(r, clipName, phase, sec) {   // the face's weights on its bone
     geo.computeBoundingSphere();
     const mesh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide${painted ? ', ...(map ? { map } : {})' : ''} }));${faced ? `
     if (geo.morphAttributes.position) mesh.updateMorphTargets();` : ''}${metalHook}${rimHook}${inkHook}${layerHook}${blend ? `
-    if (part.jnt && part.wgt) mesh.userData.sk = __rpSkin(mesh, part, bi);` : ''}
+    if (part.jnt && part.wgt) mesh.userData.sk = __rpSkin(mesh, part, bi${offsets ? ', fig' : ''});` : ''}
     mesh.matrixAutoUpdate = false;
     mesh.frustumCulled = false;
     group.add(mesh);
@@ -319,7 +326,7 @@ function __rpFace(r, clipName, phase, sec) {   // the face's weights on its bone
 // keys (wrapping), byte-for-byte the walkers / controllable runtime's math.
 function __rpBone(fig, clip, p, bi, outQ, outP) {
   const nb = fig.bones.length, K = clip.k, B = clip.b;
-${travels ? `  // (a one-shot clip, a take's: read 0 … 1 inclusive and held at its last key, never wrapped to its first)
+${travels || offsets ? `  // (a one-shot clip, a take's: read 0 … 1 inclusive and held at its last key, never wrapped to its first)
   const one = clip.once === true, kf = one ? Math.min(1, Math.max(0, p)) * (K - 1) : (((p % 1) + 1) % 1) * K;
   const i0 = one ? Math.min(K - 1, Math.floor(kf)) : Math.floor(kf) % K, i1 = one ? Math.min(K - 1, i0 + 1) : (i0 + 1) % K, t = kf - Math.floor(kf);` : `  const kf = (((p % 1) + 1) % 1) * K;
   const i0 = Math.floor(kf) % K, i1 = (i0 + 1) % K, t = kf - Math.floor(kf);`}

@@ -12,6 +12,7 @@ import { stampMotion } from './figure-posing.js';
 import { POSTURE_GAITS } from './hero-gaits.js';
 import { stampHeroMotion } from './hero-motion.js';
 import { HERO_LAWS_VERSION, readsHeroLaws, castOf, resolveTune } from './hero-form.js';
+import { withFigureDefaults } from './figure-defaults.js';
 import { ANIME_STYLE_DEFAULT } from './anime-styles.js';
 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -109,7 +110,7 @@ function chibiHead(spec) {
 
 /** An inline hero as the door would mint it: withDefaultForm, withDefaultWalk, and `laws` when it reads the hero laws' tables. */
 function mintedInline(hero) {
-  const walked = withDefaultWalk(withDefaultForm(hero));
+  const walked = withDefaultWalk(withFigureDefaults(withDefaultForm(hero)));
   return walked.laws === undefined && readsHeroLaws(walked) ? { ...walked, laws: HERO_LAWS_VERSION } : walked;
 }
 

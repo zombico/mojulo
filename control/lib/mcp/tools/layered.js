@@ -57,11 +57,11 @@ import { headgearErrors, wearHeadgear } from '@/lib/graph/headgear/wear.js';
 import { HEADWEAR, headwearOf } from '@/lib/graph/headgear/realistic.js';
 import { withHeadgear } from '@/lib/graph/headgear/cards.js';
 import { readSilhouette, silhouetteAdvice, cohesionAdvice } from '@/lib/graph/stylism/silhouette';
-import { heroPlan, planScale, castOf, lawCast, FORM_BODY, formBodied, formBodyPole, bustCeilingError, isBuiltCast, HERO_LAWS_VERSION, ANIME_FRAME, isAnimeFrame, readsHeroLaws, takesLegSet, takesArmLength, castPole, castLabel, validateBuiltCast, HERO_BUILD_NAMES, HERO_BUILDS, PROPORTION_WORDS, HERO_CASTS, HERO_CORES, DEFAULT_CORE, REGISTERS, BODY_DEFAULTS, PALETTE as HERO_PALETTE, TUNE_KEYS, TUNE_AGGREGATE_KEYS, HERO_MOVE_NAMES, resolveTune, storedTune, validateTune, tuneWarnings } from '@/lib/graph/polygonizer/hero-form';
+import { heroPlan, planScale, castOf, lawCast, FORM_BODY, formBodied, formBodyPole, bustCeilingError, isBuiltCast, HERO_LAWS_VERSION, ANIME_FRAME, isAnimeFrame, readsHeroLaws, takesLegSet, takesArmLength, castPole, castLabel, validateBuiltCast, HERO_BUILD_NAMES, PROPORTION_WORDS, HERO_CASTS, HERO_CORES, DEFAULT_CORE, REGISTERS, BODY_DEFAULTS, PALETTE as HERO_PALETTE, TUNE_KEYS, TUNE_AGGREGATE_KEYS, HERO_MOVE_NAMES, resolveTune, storedTune, validateTune, tuneWarnings } from '@/lib/graph/polygonizer/hero-form';
 import { humanoidPlan, PALETTE as HUMANOID_PALETTE } from '@/lib/graph/polygonizer/humanoid-plan';
 import { humanoidAnchors, EXPRESSIONS, westernExpressionErrors, HEAD_PRESETS, FACE_KEYS, FACE_AGGREGATE_KEYS, FACE_MOVE_NAMES, resolveFace, validateFace, faceWarnings } from '@/lib/graph/polygonizer/humanoid-head';
 import { HAIR_KEYS, HAIR_STYLE_NAMES, resolveHair, validateHair, hairWarnings, withGrownFall } from '@/lib/graph/polygonizer/humanoid-hair';
-import { validateCast, resolveCast, CAST_KEYS, CAST_PRESET_NAMES } from '@/lib/graph/polygonizer/figure-cast';
+import { validateCast, CAST_PRESET_NAMES } from '@/lib/graph/polygonizer/figure-cast';
 import { isOutfitBuild, outfitReadout, outfitTones, outfitLanguage, outfitPieces, OUTFIT_LAWS_VERSION } from '@/lib/graph/outfit/expand';
 import { headOf as helmetOf } from '@/lib/graph/headgear/helmets';
 import { DETAIL_WORDS, KIT_WORDS, validateDress, validateDressPaint, PAINT_WORDS, validateOutfit, OUTFIT_WORDS, dressPlan, kitPalette, dressContext, libraryFeet, libraryHands } from '@/lib/graph/polygonizer/hero-dress';
@@ -115,10 +115,13 @@ import { cervicalNeck, roundOut, maleHips, withHipSpan, throatLine, flatBelly, f
 import { envelopeParts } from '@/lib/graph/polygonizer/body-relational-envelope';
 import { bodyPartMap } from '@/lib/graph/polygonizer/body-relational-map';
 import { tuckCollar } from '@/lib/graph/polygonizer/body-relational-field';
+import { fitRealisticLayers } from "@/lib/graph/polygonizer/realistic-tailoring.js";
 import { fitNeckBase, anchorCrew } from '@/lib/graph/polygonizer/neck-stitch.js';
 import { shapeChest, shapeUpperBack, shapeShoulders, carryWeight } from '@/lib/graph/polygonizer/upper-body.js';
 import { fitWaist } from '@/lib/graph/polygonizer/waist-stitch.js';
 import { fitFigureContinuity } from '@/lib/graph/polygonizer/figure-continuity.js';
+import { settleArmFold } from '@/lib/graph/polygonizer/body-relational-correctives.js';
+import { shoulderOffsets } from '@/lib/graph/polygonizer/shoulder-stitch.js';
 import { hipOffsets } from '@/lib/graph/polygonizer/hip-support.js';
 import { fieldGarment, FIELD_GARMENTS } from '@/lib/graph/polygonizer/body-relational-garment';
 import { fitPlates, fieldPlates, wornPieces } from '@/lib/graph/polygonizer/body-relational-armour';
@@ -132,6 +135,7 @@ import { handwear } from '@/lib/graph/handwear/adapters/realistic';
 import { handwearAuthored } from '@/lib/graph/handwear/adapters/authored';
 import { loosePants, LOOSE_GARMENTS } from '@/lib/graph/polygonizer/body-relational-drape';
 import { giJacket, LOOSE_TOPS } from '@/lib/graph/polygonizer/body-relational-gi';
+import { fittedFront, fittedBack, clearShortsHip } from '@/lib/graph/polygonizer/fitted-front';
 import { wearPieces } from '@/lib/graph/polygonizer/body-relational-wear';
 import { kitPieces } from '@/lib/graph/polygonizer/body-relational-kit';
 import { authoredKit } from '@/lib/graph/polygonizer/authored-kit';
@@ -179,6 +183,8 @@ import { drawnPlan } from '../../graph/polygonizer/creature-drawn.js';
 import { compileOutfit, detachedSleeveErrors, waistFallErrors, OUTFIT_KIND_NAMES, uOfStation, pieceChannels } from '../../graph/polygonizer/outfit-plan.js';
 import { tierKit } from '../../graph/polygonizer/adorn-tier.js';
 import { styleMeasures, styleCritic, chestMeasures, chestCritic } from '../../graph/polygonizer/hero-style-critic.js';
+import { childCoding, REALISTIC_BODY_VERSION, withFigureDefaults } from '../../graph/polygonizer/figure-defaults.js';
+export { CHILD_CODED_CASTS } from '../../graph/polygonizer/figure-defaults.js';
 import { stampHero, withDefaultWalk, withDefaultForm } from '../../graph/polygonizer/motion-stamp.js';
 import { withHandShapes } from '../../graph/polygonizer/hero-digits.js';
 import { servoRead } from '../../graph/polygonizer/hero-servo.js';
@@ -467,7 +473,7 @@ function relationalHeadWorn(S, hero, physique) {
   const trunk = laws >= 90 && one ? shapeUpperBack(chest, definition) : chest;
   const joined = laws >= 85 && one ? fitNeckBase(trunk, laws >= 86 ? definition : 0) : laws >= 34 && one ? { ...built, parts: { ...built.parts, torso: tuckCollar(built.parts.torso, laws >= 35) } } : built;
   const massFit = carryWeight(joined, mass);
-  const weighted = laws >= 90 && one ? { ...shapeShoulders(massFit, definition), rig: { ...cervicalRig(massFit.rig), directionalBlades: true } } : massFit;
+  const weighted = laws >= 90 && one ? { ...shapeShoulders(massFit, definition), rig: { ...cervicalRig(massFit.rig), directionalBlades: true, overheadArc: true } } : massFit;
   const skin = weighted.parts.headSkin;
   const mesh = laws >= 90 && skin?.mesh ? fitNape(fitFacialPlanes(skin.mesh, weighted.headFit, weighted.parts.globeL?.mesh), weighted.rig) : null;
   const fitted = mesh && mesh !== skin.mesh
@@ -790,6 +796,16 @@ function realisticExpand(plan, hero) {
     // (under realistic laws 8 the kit HUGS: a belt one mass fitted to what is worn at its height, body-relational-kit.js)
     const laws = (hero.physique && typeof hero.physique === 'object' ? hero.physique.laws : undefined) ?? 1;
     wear = wearPieces(S, RS, B, bodyPartMap(S, RS, B), plan.garments || [], plan.adorn || [], Array.isArray(plan.paint) ? plan.paint : [], plan.tailoring && { ...plan.tailoring, over: femaleOf(hero) ? 'left' : 'right' }, { hug: laws >= 8 });
+    if (!femaleOf(hero) && isOutfitBuild(hero.outfit)) {
+      if (hero.outfit.language?.top?.fit === 'fitted') {
+        wear.parts = fittedBack(wear.parts, S.rig);
+        if (laws >= 17 && hero.outfit.language.top.sleeve === 'none' && wear.parts.top_body?.garment && S.parts.torso?.sockets) {
+          wear.parts.top_body = { ...wear.parts.top_body, fittedArmholes: true };
+        }
+      }
+      if (fittedShorts(hero.outfit)) wear.parts = clearShortsHip(wear.parts, S.parts, S.rig);
+      wear.parts = fittedFront(wear.parts, S.rig, hero.outfit.pouchVolume);
+    }
     wear.parts = anchorCrew(wear.parts, S.rig);
     // what the expander placed on a worn piece (a row of buttons, an embroidered emblem, a painted trim) moved to the cloth
     // it is now (its alias), its stations' `u` shifted where the piece was merged (and turned, `k`, on a skirt carried
@@ -960,6 +976,7 @@ function realisticExpand(plan, hero) {
   if (S.correctives) R.correctives = garmentCorrectives(S.correctives, R.parts);
   // (under realistic laws 17 the tailor's cloth carries them too, by the skin nearest it: carriedCorrectives)
   if (R.correctives && ((hero.physique && typeof hero.physique === 'object' ? hero.physique.laws : undefined) ?? 1) >= 17) R.correctives = carriedCorrectives(R.correctives, R);
+  if (wear && hero.physique?.laws >= 90) R.parts = fitRealisticLayers(R.parts, R.rig);
   // (a down hood's LINING, shown where it lies folded on the back: its cloth's colour a shade down, unless the operator names it)
   for (const g of Object.values(R.parts)) if (typeof g.group === 'string' && g.group.endsWith(LINING) && !hero.palette?.[g.group]) { const c = R.palette?.[g.group.slice(0, -LINING.length)]; if (typeof c === 'string' && /^#[0-9a-f]{6}$/i.test(c)) R.palette = { ...R.palette, [g.group]: shadeHex(c, LINING_SHADE) }; }
   return R;
@@ -1010,7 +1027,7 @@ function carriedCorrectives(C, R) {
     for (let x = -2; x <= 2; x++) for (let y = -2; y <= 2; y++) for (let z = -2; z <= 2; z++) for (const [sid, q] of grid.get(`${g[0] + x},${g[1] + y},${g[2] + z}`) ?? []) { const dd = Math.hypot(q[0] - p[0], q[1] - p[1], q[2] - p[2]); if (dd < CARRY.far) list.push([dd, sid]); }
     if (list.length) near.set(id, list.sort((a, b) => a[0] - b[0]).slice(0, CARRY.k));
   }
-  return C.map((c) => {
+  const carried = C.map((c) => {
     const offsets = hipOffsets(mesh,c), d = { ...offsets };
     for (const [id, list] of near) {
       if (d[id]) continue;
@@ -1019,8 +1036,9 @@ function carriedCorrectives(C, R) {
       if (!W || (!o[0] && !o[1] && !o[2])) continue;
       d[id] = o.map((v) => Math.round((v / W) * 1e6) / 1e6);
     }
-    return { ...c, d };
+    return { ...c, d: shoulderOffsets(mesh,c,d,R.rig) };
   });
+  return settleArmFold(mesh, R, carried);
 }
 /** a handwear word's parts worn on the recipe `R` (in place): each riding its segment's dials, the card's tones over the
  * palette's defaults (the operator's own over all, a tone of another group read), and a mitten's grip held at rest (the
@@ -1253,7 +1271,7 @@ export const STREAMLINED_DEPRECATED = "the streamlined core (core: 'streamlined'
  * 33: carry the neck muscles up to the jaw and incline the throat.
  * 34: carry the neck into the clavicles and upper trapezius. */
 export const REALISTIC_LAWS_VERSION = 77;
-const MAX_REALISTIC_PHYSIQUE_LAWS = 90; // Body studies remain opt-in.
+const MAX_REALISTIC_PHYSIQUE_LAWS = REALISTIC_BODY_VERSION;
 export const HERO_FIELDS = ['cast', 'register', 'tune', 'body', 'girth', 'headScale', 'scale', 'palette', 'head', 'face', 'hair', 'expression', 'headPreset', 'look', 'proportions', 'detail', 'adorn', 'paint', 'outfit', 'gesture', 'sculpt', 'clips', 'blink', 'gear', 'core', 'statue', 'genki', 'motion', 'target', 'geocube', 'form', 'physique', 'skin', 'painterly', 'animeFlow', 'animeNeck', 'animeElbows', 'animeShoulders', 'animeWrists', 'animeKnees', 'animePelvis', 'faceMarks', 'henshin', 'henshinState', 'stylism', 'laws', 'headLaws', 'kit', 'headgear', 'name', 'emblem', 'undead', 'beast', 'perform', 'emote', 'acting', 'animeStyle', 'animeBody', 'muscleShirt', 'attach', 'reference', 'xenoHeaddress', 'xenoSpecies', 'stocking'];
 /** what the hero door takes beside a hero's own words: the mint's (the layered kind's top-level keys) and `vibe` */
 /** A named hero's name is its own on this machine: refused when another hero (any ref but `ref`) holds it, as names are
@@ -1315,34 +1333,14 @@ const headOf = (hero) => hero.head ?? 'landmark';
 const jawedHead = (hero) => headOf(hero) === 'landmark' || headOf(hero) === 'relational' || !!hero.head?.joints?.jawHinge || (!!hero.beast && !!beastHeadOf(hero));
 const isHex = (v) => typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v);
 /** a hero whose cast reads female (a statue card drapes and paints by silhouette) */
+const fittedShorts = outfit => {
+  const bottom = outfitLanguage(outfit)?.bottom;
+  return bottom?.fit === 'skin' && bottom.leg === 'short';
+};
 const femaleOf = (hero) => castOf(hero.cast, hero.proportions ?? (hero.head === 'anime' ? 'anime' : 'hero'))?.silhouette === 'female';
 /** the cast word a stand's preset entry is read for (hero-gesture.js castEntry): the build form's build, whose body the
  * preset's arm swing was tuned to clear, else its pole; any other cast as given */
 const gestureCast = (cast) => (isBuiltCast(cast) ? (cast.build && cast.build !== 'canonical' ? cast.build : castPole(cast)) : cast);
-
-/** the figure casts that read as a child (figure-cast.js) and the anime look that says so (anime-looks.js `kid`) */
-// the child-coded words are the builds that carry a child's body (hero-form.js HERO_BUILDS `child`): one list, not two
-export const CHILD_CODED_CASTS = Object.freeze(HERO_BUILD_NAMES.filter((b) => HERO_BUILDS[b].child));
-const CHILD_CODED_LOOKS = Object.freeze(['kid']);
-/** why a cast is child-coded, read off the RESOLVED cast, or null: the word, the build form's build, a preset a list or a
- * dial map names (figure-cast resolveCast's `from`), or dials equal to a child-coded preset's */
-function childCast(cast) {
-  if (cast === undefined || cast === null) return null;
-  if (typeof cast === 'string') return CHILD_CODED_CASTS.includes(cast) ? `the '${cast}' cast` : null;
-  if (isBuiltCast(cast)) return CHILD_CODED_CASTS.includes(cast.build) ? `the '${cast.build}' build` : null;
-  if (validateCast(cast).length) return null;   // a malformed cast is refused by name on its own
-  const R = resolveCast(cast), named = (R.from ?? '').split('+').find((w) => CHILD_CODED_CASTS.includes(w));
-  if (named) return `the cast on '${named}'`;
-  const same = CHILD_CODED_CASTS.find((w) => { const C = resolveCast(w); return CAST_KEYS.every((k) => R[k] === C[k]); });
-  return same ? `the cast resolving to '${same}'` : null;
-}
-/** why a hero spec is child-coded (its resolved cast, or a look word), or null */
-function childCoding(spec) {
-  const cast = childCast(spec.cast); if (cast) return cast;
-  const looks = spec.look === undefined || spec.look === null ? [] : Array.isArray(spec.look) ? spec.look : [spec.look];
-  const kid = looks.find((w) => CHILD_CODED_LOOKS.includes(w));
-  return kid ? `the '${kid}' look` : null;
-}
 
 /** THE REALISTIC BODY DEPICTS ADULTS. A child-coded hero asked of it (`childCoding`: a child or chibi figure cast, or
  * the anime 'kid' look) is that cast's stylized western figure instead, the authored body, its colours keyed the same:
@@ -1837,6 +1835,10 @@ export function heroRecord(spec, { staleScale = false } = {}) {
   const attach = attachRecord(spec.attach, { lookup: attachLookup }); if (attach) hero.attach = attach;
   // an armour build is stamped with the laws it was minted under, so a later refinement never moves a stored suit
   if (isArmorBuild(hero.adorn) && hero.adorn.laws === undefined) hero.adorn = { ...hero.adorn, laws: ARMOR_LAWS_VERSION };
+  if (hero.form === 'realistic' && !femaleOf(hero) && isOutfitBuild(hero.outfit)
+    && hero.outfit.pouchVolume === undefined && fittedShorts(hero.outfit)) {
+    hero.outfit = { ...hero.outfit, pouchVolume: 0.55 };
+  }
   if (isOutfitBuild(hero.outfit) && hero.outfit.laws === undefined) hero.outfit = { ...hero.outfit, laws: OUTFIT_LAWS_VERSION };
   // the stylism tuner's words (lib/graph/stylism/), stamped with the laws they resolve under; absent ⇒ no key
   if (spec.stylism) hero.stylism = spec.stylism.laws === undefined ? { ...spec.stylism, laws: STYLISM_LAWS_VERSION } : { ...spec.stylism };
@@ -2018,7 +2020,12 @@ function tieredFormPlan(hero) {
   // shoulders balled: undead/tiered.js, beast/tiered.js, beast/legs.js, beast/topology.js: a digitigrade kin's hock and
   // its second arms' elbows bridged with the knee; its tail and its second arms welded to the trunk by the generic
   // socket, its hands and claws and its own head on the neck (beast/head.js), on the body as it ends)
-  return beastStyle(beastHead(serpentCoil(beastHands(beastDetail(beastSockets(tieredSockets(tieredJoints(tieredChest(beastTopology(beastLegs(beastFlesh(beastTone(undeadFlesh(heroFormPlanOf(tieredFace({ ...hero, body: { ...(hero.body ?? {}), bust: 0 } }, pole)), hero), hero), hero), hero), hero), tieredBust(hero)), beastJoints(hero), { respace: (hero.laws ?? 1) >= 7 }), { web: (hero.laws ?? 1) >= 10 ? 3 : (hero.laws ?? 1) >= 9 ? 2 : (hero.laws ?? 1) >= 8 ? 1 : 0, clavicle: animeFrameOf(hero) && ANIME_FRAME.clavicle }), hero), hero), hero), hero), hero), hero);
+  // The anime rotors need the original limb ends. A second tiered
+  // bridge shortens those ends before they can meet at the fold.
+  const shared = [];
+  if (hero.animeKnees) shared.push('kneeBridgeR');
+  if (hero.animeElbows) shared.push('elbowBridgeR');
+  return beastStyle(beastHead(serpentCoil(beastHands(beastDetail(beastSockets(tieredSockets(tieredJoints(tieredChest(beastTopology(beastLegs(beastFlesh(beastTone(undeadFlesh(heroFormPlanOf(tieredFace({ ...hero, body: { ...(hero.body ?? {}), bust: 0 } }, pole)), hero), hero), hero), hero), hero), tieredBust(hero)), beastJoints(hero), { shared, respace: (hero.laws ?? 1) >= 7 }), { web: (hero.laws ?? 1) >= 10 ? 3 : (hero.laws ?? 1) >= 9 ? 2 : (hero.laws ?? 1) >= 8 ? 1 : 0, clavicle: animeFrameOf(hero) && ANIME_FRAME.clavicle }), hero), hero), hero), hero), hero), hero);
 }
 /** whether a hero wears the anime frame (hero-form.js ANIME_FRAME: hero laws 21, the anime proportions, the structured core) */
 const animeFrameOf = (hero) => isAnimeFrame({ laws: hero.laws ?? 1, proportions: hero.proportions ?? (hero.head === 'anime' ? 'anime' : 'hero'), core: hero.core ?? DEFAULT_CORE });
@@ -2409,7 +2416,8 @@ export async function createLayeredHeroHandler(input) {
   // (an undead's or a beast-kin's words come before the default walk, so its own walk is the one stamped: undead/tiered.js,
   // beast/tiered.js; heroRecord lays
   // them again, a no-op over what it laid)
-  const hero = heroRecord(stampHero(withDefaultWalk(beastWords(undeadWords(withRolledFace(withGrownHair(withDefaultForm(heroSpec))))))));
+  const formed = withFigureDefaults(withDefaultForm(heroSpec));
+  const hero = heroRecord(stampHero(withDefaultWalk(beastWords(undeadWords(withRolledFace(withGrownHair(formed)))))));
   // a named hero's name is its own on this machine; the row is titled by it unless the call names a title
   if (hero.name) assertHeroNameFree(hero.name, input.ref);
   let plan;

@@ -25,7 +25,8 @@
  */
 import { compileLayered } from './station-loft.js';
 import { layeredExposure } from './station-loft-exposure.js';
-import { frameAt, loftLabels, loftParts, ringLoft, sweep, ringAt, projectOnto, address, vec } from './station-loft-detail.js';
+import { frameAt, loftLabels, loftParts, ringLoft, sweep, ringAt, projectOnto, address } from './station-loft-detail.js';
+import { vec } from './station-loft-vec.js';
 import { dominance, bakePart } from './station-loft-body.js';
 import * as dmath from '../../util/dmath.js';
 import { rigidityErrors } from './rigidity.js';

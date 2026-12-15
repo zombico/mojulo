@@ -86,3 +86,23 @@ it('rounds both arm caps symmetrically without moving the distal arm or neck', (
     expect(fit.upperArmR.stations[i].points.outer).toEqual([-u,v,w]);
   }
 });
+
+it('lifts the realistic socket on the clavicle arc without changing elbow or wrist direction', () => {
+  const arc = validateRig({...cervicalRig(source), directionalBlades:true, overheadArc:true});
+  for (const pitch of [0, 45, 90, 140, 170]) {
+    const pose = {shR:{pitch}}, before = solve(pose), after = solve(pose,arc);
+    expect(after.shoulderL).toEqual(before.shoulderL);
+    if (pitch <= 90) {
+      expect(distance(after.shoulderR,before.shoulderR)).toBeLessThan(1e-7);
+      continue;
+    }
+    expect(after.shoulderR[0]).toBeLessThan(before.shoulderR[0]);
+    expect(after.shoulderR[2]).toBeGreaterThan(before.shoulderR[2]);
+    expect(distance(after.clavicleR,after.shoulderR)).toBeCloseTo(distance(before.clavicleR,before.shoulderR),7);
+    for (const key of ['elbowR','wristR','scapulaAcrR','scapulaInfR']) {
+      for (let i=0;i<3;i++) {
+        expect(after[key][i]-after.shoulderR[i]).toBeCloseTo(before[key][i]-before.shoulderR[i],7);
+      }
+    }
+  }
+});
