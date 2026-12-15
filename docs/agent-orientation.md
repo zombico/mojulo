@@ -238,3 +238,30 @@ For example, on a level called village, set `/levels/village/glyphs/paint` to th
 The geocube level reached its HUD in a direct Chromium test, but the captured view was a nearly bare burgundy landscape. The shell stalled during warmup and the renderer emitted sampler warnings in this software WebGL environment. The cause is unresolved. Passing a level manifest comparison did not establish that the woodland was visible.
 
 The first paint frame showed turned crowns, a warm sky and the lanterns. Grass still read as green. Its color came from the cutout texture, which the face color had not changed. The follow-up also recolors blade, rock and cloud textures, preserving their alpha. This is why the compare stage asks for a real frame. The artwork remains a direction for the scene. Matching the reference's arrangement of cottages would require a separate decision about layout or camera.
+
+## Study 25 · Can fresh Sol find and use the paint workflow?
+
+At `7bd79e9` a fresh Sol session received a copy of the original timed green Amberwick book, its opening frame and a generated winter reference. Keep the layout, controls, three deliveries and deadline. The image showed a moonlit snowy lane with an aurora, cyan lanterns and warm windows. We supplied no tool names, stage sequence or mid-run corrections. An earlier session stopped before opening Mojulo over authorization. We restarted with the user's authorization quoted. This is one completed trial.
+
+### What the agent found
+
+Sol opened all three game-studio pages and used `design_game` with a single `set` at `/levels/village/glyphs/paint`. It recovered from four failed calls (style chapter, glyph vocabulary, relative JSON path and unsupported add operation). The first export overlapped the edit and contained the original green level. Sol exported again after the build and inspected the result in Chromium.
+
+| Launcher output through the second export | Calls | Stdout bytes |
+| --- | ---: | ---: |
+| Before the first catalyst page returned | 10 | 57,601 |
+| Tool index alone, included above | 2 | 32,856 |
+| Reference, paint and compare combined | 3 | 1,381 |
+| Entire run through export | 26 | 79,143 |
+
+Rows overlap. The launcher recorded completion order during this experiment. These are UTF-8 payload sizes, excluding stderr, file reads and images. They cannot tell us how much text entered the model context or how many tokens were billed.
+
+### What survived
+
+Recompiling the saved book at the same ref reproduced the revised level manifest exactly. The game recipe was byte-identical. The grid, camera, entities, guide, events and transforms of all 33 named geometry groups matched. A separate runtime check injected zone visits for all six delivery orders. Repeat visits counted once and an incomplete run failed at 120 seconds. We opened the packaged game through Play and checked the HUD and lane. The route checks did not walk every path through the browser.
+
+The lane now has pale blue crowns, violet rocks and strings of cyan lanterns. Bright cyan grass still reads as grass. A large pale cloud dominates the sky. The moon, aurora and accumulated snow are missing. The saved brief still describes autumn, so a later session reading only the brief could undo the direction.
+
+For a narrow color check, we counted pixels below the top 26% of each image with HSV hue in [165°, 275°), saturation ≥ 0.35 and value ≥ 0.22. The share rose from 0.9% to 61.0% against 98.2% in the reference. This measures palette coverage only.
+
+Next, test whether orientation for an existing book and a reference can point directly to the first page and show one valid set operation. Measure discovery cost separately from whether the agent can identify missing visual features and preserve the game.
