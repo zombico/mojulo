@@ -4,6 +4,7 @@ import { hipContact } from './hip-contact.js';
 import { hipArc, hipRotor } from './hip-rotor.js';
 import { r6 } from './body-relational-vec.js';
 
+const ease = x => { const t = Math.min(1, Math.max(0,x)); return t*t*(3-2*t); };
 const full = 105, flex = full*Math.PI/180;
 const c = Math.cos(flex), s = Math.sin(flex), ch = Math.cos(flex/2), sh = Math.sin(flex/2);
 
@@ -19,11 +20,18 @@ export function fitHipSupport(recipe) {
     const part = parts[key], bind = part.bind, blend = {...bind.blend};
     for (const row of part.stations) for (const slot of part.slots) {
       const p = row.points[slot], x = p[0], side = x < 0 ? 'L' : 'R';
-      const { down:d, rear, lateral, influence:w, arc } = hipArc(p,hip,span);
+      const { down:d, rear, lateral, influence:w, back, arc } = hipArc(p,hip,span);
       if (!w) continue;
       const id = row.id+'.'+slot, fold = 'hipFold'+side, leg = 'thigh'+side;
       const old = blend[id] ?? blend[row.id] ?? {[bind.bone]:1};
-      const target = {pelvis:Math.max(0,1-2*arc),[fold]:1-Math.abs(2*arc-1),[leg]:Math.max(0,2*arc-1)};
+      // Let the front of the thigh turn a little later than the socket.
+      // Share the middle of the arc across all three bones so the fold
+      // cannot gather an entire band of skin at one angle.
+      const front = ease((.13-rear)/.36);
+      const share = Math.max(0, arc - .084*front*ease(d/.39)*ease((1.2-d)/.81));
+      const middle = 2*share*(1-share)*(1.63-.58*back);
+      const hinge = Math.min(2*share,2*(1-share),middle);
+      const target = {pelvis:1-share-hinge/2,[fold]:hinge,[leg]:share-hinge/2};
       const weights = {};
       for (const name of new Set([...Object.keys(old),...Object.keys(target)])) {
         const value = (old[name]??0)*(1-w)+(target[name]??0)*w;
@@ -40,8 +48,11 @@ export function fitHipSupport(recipe) {
       const current = [x,hip[1]+span*(b*d-a*rear)-shift*ch,hip[2]-span*(b*rear+a*d)-shift*sh];
       const goal = contact(p,hipRotor(p,current,hip,span,flex,true,false));
       const dy = goal[1]-current[1], dz = goal[2]-current[2];
-      const gain = .82*lateral/Math.max(.5,a*a+b*b);
-      const delta = [.82*(goal[0]-x),gain*(a*dy+b*dz),gain*(a*dz-b*dy)];
+      // Avoid restoring the whole reference bulge after the skeletal
+      // adjustment. Ease the compressed front toward the knee.
+      const gain = .82*(1-.85*back-.43*front)*lateral/Math.max(.5,a*a+b*b);
+      const release = span*front*ease((d-.04)/.5)*ease((1.3-d)/.91)*lateral;
+      const delta = [.43*(goal[0]-x),gain*(a*dy+b*dz)-.046*release,gain*(a*dz-b*dy)-.02*release];
       if (Math.hypot(...delta) > .0001) offsets[side][key+'/'+id] = delta.map(r6);
     }
     parts[key] = {...part,bind:{...bind,blend}};
