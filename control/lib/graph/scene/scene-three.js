@@ -978,7 +978,8 @@ export function emitThreeWorld({ mapDecor = null, cityMap = null, bagUi = null, 
   const manaPrelude = manaScreens ? `// mana-ui, once for this page's HUD and screens (the game UI runtime and the theme's sheet)\nwindow.__mojMana = ${manaUiSource()};\n{ const __ms = document.createElement('style'); __ms.textContent = ${JSON.stringify(`${manaCss()}\n${themeCss(manaHud.theme ?? 'greybox')}`).replace(/</g, '\\u003c')}; document.head.appendChild(__ms); }\n` : '';
   const hasEvents = (!!events && ((Array.isArray(events.reactions) && events.reactions.length > 0) || (Array.isArray(events.sequences) && events.sequences.length > 0) || (Array.isArray(events.hud) && events.hud.length > 0) || (Array.isArray(events.library) && events.library.length > 0))) || audioHears;   // (a library alone is a channel: its shelf)
   // the effect light reads the level's sky: an effect lights a night world fully, a noon one a quarter as much
-  const eventsBlock = hasEvents ? eventsChannelScript(events, { ...(events.fxLight === true ? { fxDay: fxDay(sky && Array.isArray(sky.zenith) ? sky.zenith : hexRgb255(bg)) } : {}), ...(roll && roll.items ? { rollItems: true } : {}), ...(audioHears && !capture ? { facts: true } : {}), ...(manaHud && !capture && manaHud.theme !== undefined ? { questMana: manaHud.theme ?? true, ...(manaShared ? { manaShared } : {}) } : {}) }) : '';
+  const timedDelivery = !capture && guide?.source === 'delivery' && game?.on?.dusk?.end === 'fail';
+  const eventsBlock = hasEvents ? eventsChannelScript(events, { timedDelivery, ...(events.fxLight === true ? { fxDay: fxDay(sky && Array.isArray(sky.zenith) ? sky.zenith : hexRgb255(bg)) } : {}), ...(roll && roll.items ? { rollItems: true } : {}), ...(audioHears && !capture ? { facts: true } : {}), ...(manaHud && !capture && manaHud.theme !== undefined ? { questMana: manaHud.theme ?? true, ...(manaShared ? { manaShared } : {}) } : {}) }) : '';
   // audio channel: never emitted on capture runs (headless bakes carry no sound and must stay
   // byte-identical to a muted live run); absent audio interpolates '' so no-audio worlds are
   // byte-identical to today.
@@ -2173,7 +2174,7 @@ if (_capture) {
   const __cA = performance.now();   // (what a frame costs, by side: channels/controllable/index.js __mojCost)` : ''}
   ${xrBlock ? 'if (__xrOn) __xrStep(dt);\n  else ' : ''}if (walkOn) stepWalk(dt);
   else {
-    if (__ctrlActive) stepControllable(dt);                 // step entities (clock/walk/glide/follow)
+    if (__ctrlActive) stepControllable(${timedDelivery ? 'window.__mojWaitInit ? 0 : dt' : 'dt'});                 // step entities (clock/walk/glide/follow)
     if (!__ctrlOwnsCamera) controls.update();               // OrbitControls unless a camera entity owns the view
   }
   __mojStep(${shootBlock ? '__shClock(t - __pauseOffset)' : 't - __pauseOffset'});${hasControllable ? `

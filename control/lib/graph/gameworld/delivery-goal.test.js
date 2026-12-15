@@ -192,3 +192,33 @@ it('keeps map paint in the level order without moving any delivery target', () =
     expect(level).toThrow(/paint/);
   }
 });
+
+it('keeps dusk off the title and waits for the first walk, then runs even at rest', async () => {
+  const { eventsChannelScript } = await import('../scene/channels/events.js');
+  const { manifest, store } = plan(route);
+  const { events } = composeMechanics(manifest.game.mechanics, { ...deriveLevelPlayer(manifest), storeSchema: store });
+  const input = { ...events, hud: [] };
+  expect(eventsChannelScript(input)).not.toContain('waitingForWalk');
+  const pilot = { id: 'player', transform: { pos: [0, 0, 0] } };
+  const world = { entities: [pilot], pilotId: pilot.id, byId: { player: pilot } };
+  const win = { __mojWaitInit: true, __mojCtrl: { world } };
+  const step = new Function('window', 'THREE', 'let stepEvents;\n' +
+    eventsChannelScript(input, { timedDelivery: true }) + '\nreturn stepEvents;')(
+    win, { Raycaster: class {}, Vector2: class {} });
+  let t = 0;
+  const seconds = n => { for (let i = 0; i < n * 20; i++) step(t += 50); };
+  seconds(130);
+  win.__mojWaitInit = false;
+  pilot.transform.pos[2] = 1;
+  seconds(130);
+  const bus = win.__mojBus;
+  expect(bus.waitingForWalk).toBe(true);
+  expect(bus.state.vars.minute).toBe(900);
+  pilot.transform.pos[0] += 0.2;
+  seconds(119);
+  expect(bus.waitingForWalk).toBe(false);
+  expect(bus.state.vars.minute).toBeGreaterThan(900);
+  expect(bus.state.log.some(e => e.type === 'dusk')).toBe(false);
+  seconds(2);
+  expect(bus.state.log.filter(e => e.type === 'dusk')).toHaveLength(1);
+});

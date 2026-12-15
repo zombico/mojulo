@@ -168,7 +168,8 @@ ${frameFacts ? `    // (a frame's: its boost held a moment, a quick boost or a c
   function tick() {
     const W = window.__mojCtrl && window.__mojCtrl.world;
     if (W) {
-      if (!up) begin();${Array.isArray(guide.rounds) && guide.rounds.length ? `
+      if (!up) begin();${guide.source === 'delivery' ? `
+      if (window.__mojBus?.waitingForWalk === false && phase === 'intro') phase = after;` : ''}${Array.isArray(guide.rounds) && guide.rounds.length ? `
       // (a job taken on the phone: the guide to its own steps, wherever it stood)
       const BV = window.__mojBus && window.__mojBus.state.vars;
       ${guide.roles ? `// Re-selecting an active job only changes guidance. Keep its progress.
@@ -217,7 +218,11 @@ ${waits ? `      // (a lesson that waits for its task, \`when\`: the objectives'
       // ONE THING: the line just said, the opening, a held way, a lesson at hand, else the way on
       V.goal = cur ? { say: cur.say, at: cur.at, d: Math.round(d) } : null;
       if (now < sayUntil) put('say', esc(sayText), sayText);
-      else if (phase === 'intro') put('intro', esc(GD.intro), GD.intro);
+      ${guide.source === 'delivery' ? `else if (window.__mojBus?.waitingForWalk) {
+        const tip = 'Walk to start the clock. ' + GD.intro;
+        put('intro', esc(tip), tip);
+      }
+      ` : ''}else if (phase === 'intro') put('intro', esc(GD.intro), GD.intro);
       else if (phase === 'lessons'${waits ? ' && !waiting' : ''}) put('keys', ${strict ? '' : `'<span class="m" style="margin:0 12px 0 0">' + (li + 1) + ' / ' + LS.length + '</span>' + `}capped(LS[li].keys), '', [LS[li].keys]);
       else if (phase === 'keys0') put('keys', GD.introKeys.map(capped).join(''), '', GD.introKeys);
       else if (atHeld) put('held', 'The way on is held while foes stand here', 'The way on is held while foes stand here');
