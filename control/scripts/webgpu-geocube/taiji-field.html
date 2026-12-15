@@ -23,7 +23,8 @@ label{display:flex;gap:1cqw;align-items:center}input{accent-color:#7ae4df;width:
 <label>VIEW <input type="range" id="angle" min="0" max="90" value="14"></label>
 <div id="statusText">Connecting to GPU…</div></footer>
 </main>
-<script type="module">
+<script>
+(()=>{
 // Straight capsule, local axis +Y. For length L and transit time T,
 // v(p) = Y*L/T + (2*pi*twist/T) * cross(Y, p).
 // Its exact flow map avoids Euler drift and makes playback seekable.
@@ -88,15 +89,17 @@ struct Out { @builtin(position) pos:vec4f, @location(0) uv:vec2f, @location(1) c
   return Out(vec4f(pt/vec2f(640,360)-1.,0,1),corner,g.colour.xyz);
 }
 @fragment fn fs(o:Out)->@location(0) vec4f {
-  return vec4f(o.col*exp(-4.*dot(o.uv,o.uv)),0.);
+  let rgb=o.col*exp(-4.*dot(o.uv,o.uv));
+  return vec4f(rgb,max(rgb.r,max(rgb.g,rgb.b)));
 }`;
 const $=id=>document.getElementById(id);
-async function start(){
+async function start(params){
   const adapter=await navigator.gpu?.requestAdapter();
   if(!adapter) throw Error('Open in a WebGPU browser');
   const d=await adapter.requestDevice();
   d.pushErrorScope('validation');
-  const ctx=$('view').getContext('webgpu'), format=navigator.gpu.getPreferredCanvasFormat();
+  const surface=$('view').cloneNode(false);
+  const ctx=surface.getContext('webgpu'), format=navigator.gpu.getPreferredCanvasFormat();
   ctx.configure({device:d,format,alphaMode:'premultiplied'});
   const module=d.createShaderModule({code});
   const compute=d.createComputePipeline({layout:'auto',compute:{module,entryPoint:'advect'}});
@@ -112,8 +115,6 @@ async function start(){
   const output=bind(render,[{binding:2,resource:{buffer}}]);
   const error=await d.popErrorScope();
   if(error)throw error;
-  const params=new URLSearchParams(location.search);
-  let phase=0,last=performance.now(),running=!params.has('still')&&!params.has('check');
   function draw(t){
     const turns=Number($('turns').value);
     $('left').value=$('right').value=turns.toFixed(2);
@@ -126,21 +127,6 @@ async function start(){
     r.setPipeline(render);r.setBindGroup(0,output);r.draw(4,count);r.end();
     d.queue.submit([encoder.finish()]);
   }
-  function tick(now){
-    if(!running)return;
-    phase=(phase+(now-last)/6000)%1;
-    last=now;draw(phase);frame=requestAnimationFrame(tick);
-  }
-  let frame;
-  if(!running) $("play").textContent="Play";
-  $('play').onclick=()=>{
-    running=!running;
-    $('play').textContent=running?'Pause':'Play';
-    last=performance.now();
-    if(running)frame=requestAnimationFrame(tick);else cancelAnimationFrame(frame);
-  };
-  $('turns').oninput=$('angle').oninput=()=>draw(phase);
-  $('statusText').textContent='24,576 PARTICLES';
   if(params.has('check')){
     // Read the actual compute output from above and from the side.
     // Only the diagnostic path copies GPU data back to the CPU.
@@ -175,7 +161,99 @@ async function start(){
     $('statusText').textContent='24,576 PASSED';
   }
   draw(0);
-  if(running)frame=requestAnimationFrame(tick);
+  await d.queue.onSubmittedWorkDone();
+  return {surface,draw,d};
 }
-start().catch(e=>{$('statusText').textContent=e.message;console.error(e.message)});
+
+// Canvas playback uses the same seeded inlet, analytic rotation and projection.
+// Bin streaks by brightness so each frame needs only a few stroke calls.
+function canvasPlayer(surface){
+  const ctx=surface.getContext('2d',{willReadFrequently:true});
+  ctx.scale(surface.width/1280,surface.height/720);
+  function random(seed){
+    const x=(Math.imul(seed,747796405)+2891336453)>>>0;
+    const y=Math.imul((x>>>((x>>>28)+4))^x,277803737);
+    return (((y>>>22)^y)>>>0)/4294967296;
+  }
+  const tau=2*Math.PI;
+  const seeds=Array.from({length:4096},(_,i)=>{
+    const dust=random(i+9000)<.16;
+    const r=Math.sqrt(random(i+18000))*(dust ? .32:.094);
+    const a=random(i+27000)*tau;
+    return {x:(i%2?-.285:.285)+r*Math.cos(a),z:r*Math.sin(a),
+      age:random(i),light:(.14+.78*random(i+36000))*(dust ? .55:1),colour:i%2};
+  });
+  ctx.globalCompositeOperation='lighter';
+  ctx.lineCap='round';
+  return function draw(t){
+    const turns=Number($('turns').value),tilt=Number($('angle').value)*Math.PI/180;
+    const c=Math.cos(tilt),s=Math.sin(tilt);
+    const paths=Array.from({length:24},()=>new Path2D());
+    ctx.clearRect(0,0,1280,720);
+    for(const seed of seeds){
+      const age=(seed.age+t)%1,y=2*age-1;
+      const fade=Math.min(1,Math.min(age,1-age)/.055);
+      const pulse=Math.pow(.5+.5*Math.cos(2*tau*seed.age),32);
+      const a=tau*turns*age,ca=Math.cos(a),sa=Math.sin(a);
+      for(let side=-1;side<=1;side++){
+        const x=side?seed.x*ca+side*seed.z*sa:seed.x;
+        const z=side?seed.z*ca-side*seed.x*sa:seed.z;
+        const brightness=fade*seed.light*Math.max(.09,.72+.84*(y*s+z*c))*(1+2*pulse);
+        const bin=Math.min(7,Math.round(brightness*8));
+        if(!bin)continue;
+        const path=paths[(pulse>.68?2:seed.colour)*8+bin];
+        const u=640+384*side+204*x,v=355-204*(y*c-z*s);
+        const omega=side*tau*turns;
+        const dx=.78*omega*z,dy=-.78*(2*c+omega*x*s);
+        path.moveTo(u-dx,v-dy);path.lineTo(u+dx,v+dy);
+      }
+    }
+    paths.forEach((path,i)=>{
+      ctx.strokeStyle=['#26bcff','#ff7326','#fff9ea'][Math.floor(i/8)];
+      ctx.lineWidth=1.15+.11*(i%8);
+      ctx.globalAlpha=(i%8)/9;
+      ctx.stroke(path);
+    });
+  };
+}
+const params=new URLSearchParams(location.search);
+const original=$('view'),fallback=canvasPlayer(original);
+let draw=fallback,phase=0,frame,running=!params.has('still')&&!params.has('check');
+let last=performance.now();
+function paint(){
+  $('left').value=$('right').value=Number($('turns').value).toFixed(2);
+  draw(phase);
+}
+function tick(now){
+  if(!running)return;
+  phase=(phase+Math.max(0,now-last)/6000)%1;
+  last=now;paint();frame=requestAnimationFrame(tick);
+}
+function playback(){
+  $('play').textContent=running?'Pause':'Play';
+  last=performance.now();
+  if(running)frame=requestAnimationFrame(tick);else cancelAnimationFrame(frame);
+}
+$('play').onclick=()=>{running=!running;playback()};
+$('turns').oninput=$('angle').oninput=paint;
+function restore(){
+  if($('view')!==original)$('view').replaceWith(original);
+  draw=fallback;
+  $('statusText').textContent='CANVAS · 12,288';
+  paint();
+}
+restore();playback();
+if(!params.has('canvas'))start(params).then(({surface,draw:gpu,d})=>{
+  original.replaceWith(surface);
+  draw=gpu;
+  if(!params.has('check'))$('statusText').textContent='WEBGPU · 24,576';
+  paint();
+  d.lost.then(restore);
+  d.addEventListener('uncapturederror',restore);
+}).catch(e=>{
+  restore();
+  if(params.has('check'))$('statusText').textContent='GPU CHECK UNAVAILABLE';
+  console.warn(e.message);
+});
+})();
 </script>
