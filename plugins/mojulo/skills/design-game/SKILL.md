@@ -10,7 +10,7 @@ description: "Design and build a playable game with mojulo, from an idea, a sket
 Claude Code defers the mojulo tools' schemas: load the entry tool first with ToolSearch, `select:mcp__plugin_mojulo_mojulo__design_game`,
 and any other tool below the same way (or by a keyword search).
 
-1. For one clear level and goal, go straight to the quick path below. Choose a short lower-case `quick.world.id` yourself. Skip intake.
+1. Use the quick path below only when the preset matches the requested action, target and win condition. Choose a short lower-case `quick.world.id` yourself. Skip intake.
 2. For a game that needs design, call `design_game({ world: { name } })` first: it builds nothing and answers the one question to ask (`producer.ask`). Ask one question a turn and call again with the answer.
 3. Ask for what they already have (drawings, plans, documents) and pass it in; never guess what one would have told you. Each thing brought is recorded as placed or set aside, never dropped.
 4. Place the game on a rail (`get_game_vocab({ id: 'gameworld-rails' })`) and call its size: a pixelizer game, a quick game or the full design loop.
@@ -23,7 +23,7 @@ From mojulo's routing cards: which call the ask goes to, and where it forks.
 
 **Design a game — a hero, powers, gear and systems, made by the rail** (`design_game`)
 
-→ `design_game`: Their game (a hero with abilities, gear, levelling or a story): `design_game({ world: { name } })` first: nothing built; as its producer, ask its one question (`producer.ask`; rails and sizes: `gameworld-rails`). Then `get_game_vocab({ id: 'gameworld-guide' })`: the loop (world → direction → looks → motion → actions → adornment → systems → equipment). `{ ref, patch }` edits it, `{ ref, approve, revise }` takes the verdicts, `{ ref, run: true }` makes what is ready: show a draft, keep asking. One level, one goal (reach, collect, race, sneak, shoot, rhythm, defend, farm, fly…; a car; a sport: `meet`, or `contest` with a `sport`, house rules in `concept`; `tabletop`; in an office: `building`): `design_game({ quick: { goal, world: { id } } })`, read `get_game_vocab({ id: 'gameworld-quick-<goal>' })` only. World and levels from a sentence: `design_game({ compose: { prompt } })`. Foes: `gameworld-foes`; GTA-like: `gameworld-hijack-city`. (Levels already minted, joined → `create_game`.) Full family → `get_creative_toolset({ form: 'game' })`.
+→ `design_game`: Compact loop → `get_catalyst({id:"game-studio",stage:"start"})`, `readout:"studio"`. Hero, gear, levelling or story → `design_game({ world: { name } })` ask before building (`producer.ask`; rails and sizes: `gameworld-rails`). If needed `get_game_vocab({ id: 'gameworld-guide' })`: the loop (world → direction → looks → motion → actions → adornment → systems → equipment). `{ ref, patch }` edits it, `{ ref, approve, revise }` takes the verdicts, `{ ref, run: true }` makes what is ready: show a draft, keep asking. One level, one goal (reach, collect, race, sneak, shoot, rhythm, defend, farm, fly…; a car; a sport: `meet`, or `contest` with a `sport`, house rules in `concept`; `tabletop`; in an office: `building`): `design_game({ quick: { goal, world: { id } } })`, read `get_game_vocab({ id: 'gameworld-quick-<goal>' })` only. World and levels from a sentence: `design_game({ compose: { prompt } })`. Foes: `gameworld-foes`; GTA-like: `gameworld-hijack-city`. (Levels already minted, joined → `create_game`.) Family → `get_creative_toolset({ form: 'game' })`.
 
 ## Always
 

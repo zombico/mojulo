@@ -56,7 +56,7 @@ export const STARTS = Object.freeze([
     lead: 'Design and build a playable game with mojulo, from an idea, a sketch or a design document to a first level the person plays: you are its producer.',
     cards: ['game-design'],
     steps: [
-      'For one clear level and goal, go straight to the quick path below. Choose a short lower-case `quick.world.id` yourself. Skip intake.',
+      'Use the quick path below only when the preset matches the requested action, target and win condition. Choose a short lower-case `quick.world.id` yourself. Skip intake.',
       'For a game that needs design, call `design_game({ world: { name } })` first: it builds nothing and answers the one question to ask (`producer.ask`). Ask one question a turn and call again with the answer.',
       'Ask for what they already have (drawings, plans, documents) and pass it in; never guess what one would have told you. Each thing brought is recorded as placed or set aside, never dropped.',
       'Place the game on a rail (`get_game_vocab({ id: \'gameworld-rails\' })`) and call its size: a pixelizer game, a quick game or the full design loop.',

@@ -14,8 +14,11 @@ const stepMapDecor = (() => {
     const ball = new THREE.SphereGeometry(1,10,7);
     // One draw per material across all straight lanes. Each span has 2 poles, 6 wires and 5 hangers.
     const posts = new THREE.InstancedMesh(pole,dark,13*spans.length);
+    posts.raycast = function () {};
     const lamps = new THREE.InstancedMesh(ball,light,5*spans.length);
+    lamps.raycast = function () {};
     const bands = new THREE.InstancedMesh(ball,core,5*spans.length);
+    bands.raycast = function () {};
     const obj = new THREE.Object3D();
     let barIndex=0, lampIndex=0;
     function bar(a,b,w) {
@@ -55,6 +58,7 @@ const stepMapDecor = (() => {
   shape.moveTo(0,-1);
   for(const p of [[-.95,.1],[-.5,.1],[-.62,.65],[-.23,.48],[0,1],[.23,.48],[.62,.65],[.5,.1],[.95,.1],[0,-1]])shape.lineTo(...p);
   const n=230, mesh = new THREE.InstancedMesh(new THREE.ShapeGeometry(shape), new THREE.MeshBasicMaterial({side:THREE.DoubleSide}), n);
+  mesh.raycast = function () {};
   let state=seed>>>0;
   const rnd = () => (state=(Math.imul(1664525,state)+1013904223)>>>0)/4294967296;
   const parts=Array.from({length:n},(_,i)=>{
