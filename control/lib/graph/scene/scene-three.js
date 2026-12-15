@@ -988,7 +988,9 @@ export function emitThreeWorld({ mapDecor = null, cityMap = null, bagUi = null, 
   // envelope must stay observable for completability audits); absent game interpolates '' so
   // no-game worlds are byte-identical to today.
   // (a level with a ROLL says it is shown only once it has started: its first picture is the rolled one)
-  const gameBlock = game ? gameChannelScript(game, roll ? { shownOnStart: true } : {}) : '';
+  // Standalone glyph deliveries start a new route each time, even from a completed save.
+  const deliveryParcels = guide?.source === 'delivery' ? game?.mechanics?.filter(m => m.kind === 'deliver').length : 0;
+  const gameBlock = game ? gameChannelScript(game, { shownOnStart: !!roll, deliveryParcels }) : '';
   // the level's in-play HUD on mana-ui (channels/mana-hud.js): a level that carries one; absent, not a byte
   // (a building's stairs, their footprints and floors, storeys.js anchors: the follow camera's stair rule)
   const stairZones = Array.isArray(anchors) ? (((Z) => (Z.length ? Z : null))(anchors.filter((a) => a && a.kind === 'stair' && Array.isArray(a.rect) && Array.isArray(a.at) && Array.isArray(a.to)).map((a) => ({ rect: a.rect, z0: Math.min(a.at[2], a.to[2]), z1: Math.max(a.at[2], a.to[2]) })))) : null;
