@@ -83,7 +83,7 @@ fn advect(@builtin(global_invocation_id) id:vec3u) {
   let bright=random(i+36000u);
   let light=mix(hue,vec3f(1),.45*pow(bright,10.));
   let pulse=select(pow(.5+.5*cos(12.56637*(age-settings.x)),32.),0.,packet);
-  let intensity=select(1.+pulse*2.,.31,packet)*fade*(max(.09,.72+depth*.84))*(.14+bright*.78)*select(1.,.55,dust);
+  let intensity=select(1.+pulse*2.,.31,packet)*fade*select(max(.09,.72+depth*.84),1.,packet)*(.14+bright*.78)*select(1.,.55,dust);
   grains[id.x]=Grain(vec4f(xy,tangent),vec4f(mix(light,vec3f(1),pulse*.38)*intensity,.7+bright*1.1));
 }
 @group(0) @binding(2) var<storage,read> drawData: array<Grain>;
@@ -221,7 +221,7 @@ function canvasPlayer(surface){
         const a=omega*age,ca=Math.cos(a),sa=Math.sin(a);
         const x=seed.x*ca+seed.z*sa;
         const z=seed.z*ca-seed.x*sa;
-        const brightness=fade*seed.light*Math.max(.09,.72+.84*(y*s+z*c))*(1+2*pulse);
+        const brightness=fade*seed.light*(slice?1:Math.max(.09,.72+.84*(y*s+z*c)))*(1+2*pulse);
         const bin=Math.min(7,Math.round(brightness*8));
         if(!bin)continue;
         const path=paths[(pulse>.68?2:seed.colour)*8+bin];
