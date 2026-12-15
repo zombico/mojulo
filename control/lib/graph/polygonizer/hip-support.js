@@ -5,6 +5,17 @@ import { hipArc, hipRotor } from './hip-rotor.js';
 import { r6 } from './body-relational-vec.js';
 
 const ease = x => { const t = Math.min(1, Math.max(0,x)); return t*t*(3-2*t); };
+// In deep flexion the front of the thigh faces up. Spread compression
+// across the socket and first exposed rows, fading clear of the midline.
+function thighRelief(p, hip, length) {
+  if (!(length > 0)) return 0;
+  const down = (hip[2]-p[2])/length, forward = (p[1]-hip[1])/length;
+  const x = Math.abs(p[0]), across = Math.abs(x-hip[0])/length;
+  const mask = ease(forward/.17)*ease((.37-across)/.28)*ease(x/(.6*hip[0]));
+  const band = ease((down-.035)/.18)*ease((.49-down)/.28);
+  return length*mask*band*(.046+.021*ease((forward-.14)/.075));
+}
+
 const full = 105, flex = full*Math.PI/180;
 const c = Math.cos(flex), s = Math.sin(flex), ch = Math.cos(flex/2), sh = Math.sin(flex/2);
 
@@ -13,6 +24,7 @@ export function fitHipSupport(recipe) {
   if (!recipe.parts.pelvis?.sharedHip || !folds.hipFoldR || !folds.hipFoldL) return recipe;
   const hip = rig.joints.hipR.at, span = hip[0]*2;
   if (!(span > 0)) return recipe;
+  const thighLength = Math.hypot(...rig.joints.kneeR.at.map((v,i)=>v-hip[i]));
   const parts = {...recipe.parts}, offsets = {R:{},L:{}};
   const push = .095*span, contact = hipContact(hip,span,flex,0,flex);
   // Ease pelvic rotation up through the lumbar span on both sides of
@@ -81,6 +93,9 @@ export function fitHipSupport(recipe) {
       const gain = .82*(1-.85*back-.43*front)*lateral/Math.max(.5,a*a+b*b);
       const release = span*front*ease((d-.04)/.5)*ease((1.3-d)/.91)*lateral;
       const delta = [.43*(goal[0]-x),gain*(a*dy+b*dz)-.046*release,gain*(a*dz-b*dy)-.02*release];
+      const relief = thighRelief(p,hip,thighLength);
+      delta[1] -= .84*relief;
+      delta[2] -= .38*relief;
       if (Math.hypot(...delta) > .0001) offsets[side][key+'/'+id] = delta.map(r6);
     }
     parts[key] = {...part,bind:{...bind,blend}};

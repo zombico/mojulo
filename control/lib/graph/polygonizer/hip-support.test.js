@@ -34,6 +34,20 @@ it('carries both hip targets through the shared rings and into clip keys', () =>
     expect(now.pelvisTilt[2]).toBeGreaterThan(prev.pelvisTilt[2]);
     expect(dist(now.pelvisHub,now.pelvisTilt)).toBeCloseTo(dist(prev.pelvisHub,prev.pelvisTilt),6);
   }
+  // Hip support should not raise a peak above the uncorrected thigh.
+  const bare = {...recipe,correctives:recipe.correctives.filter(t=>!t.id.startsWith('hipSupport'))};
+  const reference = poseLayered(mesh,bare,poses[1],{R,skin});
+  const used = [...new Set(mesh.faces.flat())];
+  for (const side of ['R','L']) {
+    const hip = R.joints['hip'+side], length = dist(hip,R.joints['knee'+side]);
+    const front = used.filter(i=>mesh.pointIds[i].startsWith('thigh'+side+'/') &&
+      mesh.pointIds[i].endsWith('.front') && hip[2]-mesh.vertices[i][2]<.46*length);
+    expect(front.length).toBeGreaterThan(1);
+    const crest = frame=>Math.max(...front.map(i=>frame.mesh.vertices[i][2]));
+    const rise = (crest(squat)-crest(reference))/length;
+    expect(rise).toBeLessThan(.01);
+    expect(rise).toBeGreaterThan(-.08);
+  }
   // Guard against pulling the short bridge edges into long strips.
   let peak = 0;
   for (const face of mesh.faces) for (let k=0;k<3;k++) {

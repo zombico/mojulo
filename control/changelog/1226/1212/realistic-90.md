@@ -41,3 +41,5 @@ Law 90 shoulders now join the outer deltoid to the chest and back. The armpit fo
 The rear shoulder fold now shares the rotation of a forward reach. A new opt-in palm brace fits a locked reach to the compiled hand surface. Stepping reaches that miss with the hand aim at its limit can retry from the solved stance.
 
 Law 90 knees now share one surface between thigh and shin. Two extra rows ease the kneecap around the existing fold. Clips packed with correctives compress the quadriceps and separate the calf and hamstrings as the leg closes.
+
+At deep hip flexion, the Law 90 hip targets now spread compression across the front of the upper thigh to smooth the peak at the pelvis. This uses the existing clip targets and leaves the standing shape unchanged.
