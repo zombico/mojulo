@@ -1519,7 +1519,7 @@ export const FACE_ETHNICITIES = Object.freeze(Object.keys(FACE_BUCKETS));
 /** the ethnicities a roll draws from when none is named: every base population, and the mixed */
 const BASE_ETHNICITIES = Object.keys(FACE_BUCKETS).filter((k) => FACE_BUCKETS[k].ancestry);
 export const ROLLED_ETHNICITIES = Object.freeze([...BASE_ETHNICITIES, 'mixed']);
-const FACE_WORDS = ['seed', 'ethnicity', 'want', 'character', 'accent', 'nose', 'beauty', 'age', 'fit', 'scalp', 'stylize', 'forehead', 'ears', 'brow'];
+const FACE_WORDS = ['seed', 'ethnicity', 'want', 'character', 'accent', 'nose', 'beauty', 'age', 'fit', 'scalp', 'stylize', 'forehead', 'ears', 'brow', 'supportedFold'];
 /** the realistic face's direct shapes, each −1 … 1 over the rolled face (absent, the roll as it was): `forehead` the
  * frontal bulb forward (+, toward the brow's line in three-quarter view) or back (−), by up to FACE_FOREHEAD_REACH head heights (~9 mm);
  * `ears` the ear's size, × (1 + FACE_EARS_REACH · ears) about its middle (head-relational.js earPart's `earSize`); `brow`
@@ -1527,6 +1527,7 @@ const FACE_WORDS = ['seed', 'ethnicity', 'want', 'character', 'accent', 'nose', 
  * (~1.4 mm, as the deep-set eye's) and its radius by FACE_BROW_REACH.radius */
 const FACE_FOREHEAD_REACH = 0.04, FACE_EARS_REACH = 0.3, FACE_BROW_REACH = Object.freeze({ projection: 0.006, radius: 0.25 });
 function shapedRelations(rel, f) {
+  if (f.supportedFold) rel = { ...rel, supportedFold: 1 };
   if (f.forehead === undefined && f.ears === undefined && f.brow === undefined) return rel;
   return { ...rel, ...(f.brow !== undefined ? { browProjection: (rel.browProjection ?? RELATIONS.browProjection) + FACE_BROW_REACH.projection * f.brow, brow: Math.max(0.3, (rel.brow ?? RELATIONS.brow) + FACE_BROW_REACH.radius * f.brow) } : {}), ...(f.forehead !== undefined ? { forehead: (rel.forehead ?? 0) + FACE_FOREHEAD_REACH * f.forehead } : {}), ...(f.ears !== undefined ? { earSize: 1 + FACE_EARS_REACH * f.ears } : {}) };
 }
@@ -1557,6 +1558,7 @@ function realisticFaceErrors(f) {
   if (f.character !== undefined && !(Array.isArray(f.character) && f.character.length === 2 && f.character.every((v) => Number.isFinite(v) && v >= -1 && v <= 1))) errs.push('face.character: [soft −1 … angular 1, delicate −1 … strong 1]');
   if (f.accent !== undefined && f.accent !== false && !FACE_SHAPES[f.accent]) errs.push(`face.accent: false or a feature (${FACE_FEATURES.join(', ')})`);
   if (f.nose !== undefined && !(Number.isFinite(f.nose) && f.nose >= -1 && f.nose <= 1)) errs.push('face.nose: −1 (short and flat) … 1 (long and pointed)');
+  if (f.supportedFold !== undefined && typeof f.supportedFold !== 'boolean') errs.push('face.supportedFold must be a boolean');
   if (f.forehead !== undefined && !(Number.isFinite(f.forehead) && f.forehead >= -1 && f.forehead <= 1)) errs.push('face.forehead: −1 (sloping back from the brow) … 1 (full, forward over the brow)');
   if (f.brow !== undefined && !(Number.isFinite(f.brow) && f.brow >= -1 && f.brow <= 1)) errs.push('face.brow: −1 (a soft, flat brow ridge) … 1 (a strong one), over the rolled face\'s');
   if (f.ears !== undefined && !(Number.isFinite(f.ears) && f.ears >= -1 && f.ears <= 1)) errs.push('face.ears: −1 (small) … 1 (large), the ear\'s size over the rolled face\'s');

@@ -414,7 +414,13 @@ export function eyeRig(P, s, c, fissure, arc = browBridge(P).arcs[s], split = 0.
   ]) : null;
   const full = c.fullness > 0.02 ? chainF(ts.map((t) => { const z = (upZ(t) + kneeZ(t)) / 2; return { c: { x: xAt(t), y: shellY(xAt(t), z) + 0.001 + 0.004 * c.fullness, z }, r: (0.002 + 0.006 * c.fullness) * taper(t) }; })) : null;
   const upperEdge = chainF(upperRim), lowerEdge = chainF(lowerRim);
-  const rims = (p) => SM.min(upperEdge(p), lowerEdge(p), roll(p), epi ? epi(p) : Infinity, full ? full(p) : Infinity);
+  // A fold spanning the nasal corner can clear a deep socket and
+  // become a free-standing tube. Keep only its skin-supported relief.
+  const rims = (p, skin) => {
+    let fold = epi ? epi(p) : Infinity;
+    if (epi && skin !== undefined) fold = smax(fold, skin - 0.003, 0.003);
+    return SM.min(upperEdge(p), lowerEdge(p), roll(p), fold, full ? full(p) : Infinity);
+  };
   // THE LIDS' MASS: a skin shell over the globe — and over the cornea's bulge, so a shut lid shows the gaze — across
   // the eye's region (an ellipse about it, the canthi's span and a fissure and a crease high), in front of the globe's
   // centre. The opening is carved through it; where the opening closes, the lid stays.

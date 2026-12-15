@@ -1716,7 +1716,7 @@ export function relationalHead({ sex = 'male', relations = {}, layer = 'skin', t
     const near = (p) => Math.hypot(p.x / sc - r.bound.c.x, p.y / sc - r.bound.c.y, p.z / sc - r.bound.c.z) < r.bound.r;
     const medial = seat === 2 && rel.lidDetail ? Math.abs(Pr[`en${s}`].x) * sc : null;
     return { side: s, near, medial, channels: c, gaze: r.gaze, margins: r.margins, globeV: r.globe, lids: (p) => r.lids(V(p)) * sc,
-      lidSpace: (p) => r.lidSpace(V(p)) * sc, cover: r.cover && ((p) => r.cover(V(p)) * sc), coverBlend: r.coverBlend && ((p) => r.coverBlend(V(p))), coverEnds: r.coverEnds && ((p) => r.coverEnds(V(p)) * sc), seat: r.seat && ((p) => r.seat(V(p)) * sc), opening: r.opening && ((p) => r.opening(V(p)) * sc), rims: (p) => r.rims(V(p)) * sc,
+      lidSpace: (p) => r.lidSpace(V(p)) * sc, cover: r.cover && ((p) => r.cover(V(p)) * sc), coverBlend: r.coverBlend && ((p) => r.coverBlend(V(p))), coverEnds: r.coverEnds && ((p) => r.coverEnds(V(p)) * sc), seat: r.seat && ((p) => r.seat(V(p)) * sc), opening: r.opening && ((p) => r.opening(V(p)) * sc), rims: (p, skin) => r.rims(V(p), rel.supportedFold && seat === 2 ? skin / sc : undefined) * sc,
       crease: r.crease && ((p) => r.crease(V(p)) * sc), globe: (p) => r.globe(V(p)) * sc, paint: (p) => r.paint(V(p)), irisTone: (p) => r.irisTone(V(p)) };
   }) : [];
   // THE FURROWS (`furrows`, an old forehead's deep folds as shape, so an engine's light casts them and the profile shows
@@ -1788,7 +1788,7 @@ export function relationalHead({ sex = 'male', relations = {}, layer = 'skin', t
       if (e.cover) d = smin(d, e.cover(p), (0.002 + e.coverBlend(p)) * sc);
       if (e.opening) d = smax(d, -e.opening(p), 0.0025 * sc);
       if (e.coverEnds) d = smin(d, e.coverEnds(p), 0.002 * sc);
-      d = smin(d, e.rims(p), (rel.lidDetail ? 0.007 : 0.004) * sc);
+      d = smin(d, e.rims(p, d), (rel.lidDetail ? 0.007 : 0.004) * sc);
       if (e.crease) d = smax(d, -e.crease(p), 0.002 * sc);
       if (withGlobes) d = smin(d, e.globe(p), 0.0015 * sc);
     }

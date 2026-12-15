@@ -63,6 +63,17 @@ describe('the rig', () => {
     expect(fold.rims(corner)).toBeLessThan(rest.rims(corner));
     expect(eyeRig(P, 'R', resolveEye({ epicanthus: 0, fullness: 0, creaseShape: 0, creaseHeight: 1 }, 'R'), 0.045).rims(corner)).toBe(rest.rims(corner));
   });
+  it('keeps a nasal fold on the skin instead of bridging an empty socket', () => {
+    const end = { x: 0.0382, y: 0.382, z: 0.492 };
+    for (const open of [0, 1, 1.4]) {
+      const rig = epicanthus => eyeRig(P, 'R', resolveEye({ epicanthus, open }, 'R'), 0.045);
+      const fold = rig(0.3), bare = rig(0);
+      expect(fold.rims(end)).toBeLessThan(0);
+      expect(fold.rims(end, 0.02)).toBeGreaterThan(0);
+      expect(fold.rims(end, -0.01)).toBe(fold.rims(end));
+      expect(bare.rims(end, 0.02)).toBe(bare.rims(end));
+    }
+  });
   it('patterns the iris: fibres round it, a dark limbal ring at its edge, plain off it', () => {
     const rig = eyeRig(P, 'R', resolveEye('neutral', 'R'), 0.045);
     // a point on the cornea's front at radius r (V) from the gaze axis, angle a
