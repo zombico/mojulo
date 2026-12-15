@@ -124,6 +124,20 @@ const studies = { Vesper: vesper, Breeze: breeze, Flow: flow, Dusk: dusk, Waves:
 // Append Breeze-silk, Breeze-cotton, Breeze-canvas or Breeze-wool to
 // compare the same dress and clips with only language.outer.cloth changed.
 const study = process.argv[3];
+if (study === 'Knee') {
+  const variant = structuredClone(vesper);
+  variant.outfit = { type: 'outfit', style: 'bikeShorts', laws: 20, language: {
+    top: { sleeve: 'none', fit: 'fitted' }, construction: 'tailored' } };
+  variant.palette.Shoes = '#eeeaf9';
+  variant.animeKnees = true;
+  variant.paint = [{ part: ['thigh', 'shank', 'foreArm', 'upperArm'], group: 'Skin' }, 'bikeShorts'];
+  variant.clips.bend = { seconds: 4, keys: [0,12,35,65,90,110,120,120,100,69,40,12].map(kneeR => ({
+    support: 'L', hipR: { pitch: .48*kneeR, yaw: -4 }, kneeR,
+    shR: { yaw: -12, pitch: -12 }, shL: { yaw: 12, pitch: 18 }, elbowR: 32, elbowL: 45,
+  })) };
+  studies.Knee = variant;
+  writeFileSync(join(out, 'Iris-Knee.json'), JSON.stringify(variant, null, 2) + '\n');
+}
 for (const cloth of ['silk', 'cotton', 'canvas', 'wool']) {
   if (study !== 'Breeze-' + cloth) continue;
   const variant = structuredClone(breeze);
@@ -200,7 +214,7 @@ for (const [name, input] of Object.hasOwn(studies, study) ? [[study, studies[stu
     }
   }
   const { payload } = await resolveWorldScene({ manifest, ref: 'sk_iris', title: name, kind: 'layered' });
-  const view = emitThreeWorld({ ...payload, inline: true, spin: false, reviewFrame: name === 'Vesper' ? 'full' : 'portrait', walk: false, hud: false, bg: '#eae5df' });
+  const view = emitThreeWorld({ ...payload, inline: true, spin: false, reviewFrame: name === 'Vesper' || name === 'Knee' ? 'full' : 'portrait', walk: false, hud: false, bg: '#eae5df' });
   writeFileSync(join(out, name + '.html'), view);
   console.log(name, mesh.faces.length, 'triangles');
 }

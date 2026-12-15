@@ -77,3 +77,23 @@ hand's carrier bone to twist fractions in (0, 1]. Each marker supplies a
 bone's auxiliary direction. Keep these markers separate from hand joints.
 The existing animation channels and hand targets are unchanged. Bake the
 extra bones with the skin when exporting.
+
+### Exposed knee study
+
+From `control/` run
+
+```sh
+node ../docs/examples/iris-vesper/dress.mjs /tmp/iris Knee
+```
+
+Open `Knee.html` and choose `bend`. Iris wears a fitted training top,
+bike shorts and sneakers. Her left foot stays planted while the right
+knee bends through 120 degrees. Use `walk` for the normal loaded stride.
+The Vesper dress recipe is unchanged.
+
+`animeKnees: true` fits the exposed knee to the existing fold bone.
+The thigh and shank stay closed in the source recipe. The assembled
+skin replaces their hidden caps with a strip between unequal rings.
+Rebuild mesh and skin together. A pin on either span that would be
+split keeps the previous geometry on that side. Omit the flag to
+compare the same outfit and motion with the previous fit.

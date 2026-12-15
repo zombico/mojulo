@@ -36,6 +36,7 @@ import * as dmath from '../../util/dmath.js';
 import { stitchHips } from './hip-stitch.js';
 import { stitchAnkles } from './ankle-stitch.js';
 import { stitchElbows } from './anime-elbow.js';
+import { stitchKnees } from './anime-knee.js';
 import { stitchNeck } from './neck-stitch.js';
 import { stitchWaist } from './waist-stitch.js';
 import { smoothBody, bodyPartsOf } from './body-smooth.js';
@@ -274,6 +275,7 @@ export function compileLayered(recipe, dials = {}, { details = true, creases = t
   // (a recipe that rounds its body, `smoothBody: { rounds }`: its body's skin split on the curved patch, body-smooth.js;
   // absent, the mesh as built)
   if (recipe.parts.foreArmR?.sharedElbow || recipe.parts.foreArmL?.sharedElbow) mesh = stitchElbows(mesh, recipe.parts);
+  if (recipe.parts.shankR?.sharedKnee || recipe.parts.shankL?.sharedKnee) mesh = stitchKnees(mesh, recipe.parts, index);
   if (recipe.parts.neck?.sharedBase && recipe.parts.torso) mesh = stitchNeck(mesh, recipe.parts);
   if (recipe.parts.footR?.sharedAnkle || recipe.parts.footL?.sharedAnkle) mesh = stitchAnkles(mesh, recipe.parts);
   if (recipe.parts.pelvis?.sharedHip) {

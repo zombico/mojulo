@@ -97,6 +97,7 @@ import { validateGenki, genkiStand } from '@/lib/graph/polygonizer/anime-genki';
 import { ANIME_STYLE_NAMES, validateAnimeStyle, resolveAnimeStyle, animeStyleOf } from '@/lib/graph/polygonizer/anime-styles';
 import { muscleShirt, validateMuscleShirt } from '@/lib/graph/musculature';
 import { densify, grainOf } from '@/lib/graph/musculature/passes';
+import { withAnimeKnees } from '@/lib/graph/polygonizer/anime-knee';
 import { withAnimeWrists } from '@/lib/graph/polygonizer/anime-wrist';
 import { withAnimeShoulders } from '@/lib/graph/polygonizer/anime-shoulder';
 import { joinAnimeElbows, rotorAnimeElbows } from '@/lib/graph/polygonizer/anime-elbow';
@@ -325,7 +326,8 @@ function expandHeroAwarePlan(plan, hero, geocube = null) {
   const segmented = hero?.animeNeck === 'segmented' && hero.head === 'anime' && hero.form !== 'realistic'
     ? { ...fitted, rig: cervicalRig(fitted.rig) } : fitted;
   const shoulders = hero?.animeShoulders ? withAnimeShoulders(segmented) : segmented;
-  return hero?.animeWrists ? withAnimeWrists(shoulders) : shoulders;
+  const wrists = hero?.animeWrists ? withAnimeWrists(shoulders) : shoulders;
+  return hero?.animeKnees ? withAnimeKnees(wrists) : wrists;
 }
 /** THE REALISTIC HEAD ON THE LOFTED BODY (fighter wiring): a lofted hero (the tiered body, a codename's, under its muscle
  * shirt) wearing `head: 'relational'` has it swapped in on the body as it stands, after the shirt has carried the neck
@@ -1242,7 +1244,7 @@ export const STREAMLINED_DEPRECATED = "the streamlined core (core: 'streamlined'
  * 34: carry the neck into the clavicles and upper trapezius. */
 export const REALISTIC_LAWS_VERSION = 77;
 const MAX_REALISTIC_PHYSIQUE_LAWS = 90; // Body studies remain opt-in.
-export const HERO_FIELDS = ['cast', 'register', 'tune', 'body', 'girth', 'headScale', 'scale', 'palette', 'head', 'face', 'hair', 'expression', 'headPreset', 'look', 'proportions', 'detail', 'adorn', 'paint', 'outfit', 'gesture', 'sculpt', 'clips', 'blink', 'gear', 'core', 'statue', 'genki', 'motion', 'target', 'geocube', 'form', 'physique', 'skin', 'painterly', 'animeFlow', 'animeNeck', 'animeElbows', 'animeShoulders', 'animeWrists', 'faceMarks', 'henshin', 'henshinState', 'stylism', 'laws', 'headLaws', 'kit', 'headgear', 'name', 'emblem', 'undead', 'beast', 'perform', 'emote', 'acting', 'animeStyle', 'animeBody', 'muscleShirt', 'attach', 'reference', 'xenoHeaddress', 'xenoSpecies', 'stocking'];
+export const HERO_FIELDS = ['cast', 'register', 'tune', 'body', 'girth', 'headScale', 'scale', 'palette', 'head', 'face', 'hair', 'expression', 'headPreset', 'look', 'proportions', 'detail', 'adorn', 'paint', 'outfit', 'gesture', 'sculpt', 'clips', 'blink', 'gear', 'core', 'statue', 'genki', 'motion', 'target', 'geocube', 'form', 'physique', 'skin', 'painterly', 'animeFlow', 'animeNeck', 'animeElbows', 'animeShoulders', 'animeWrists', 'animeKnees', 'faceMarks', 'henshin', 'henshinState', 'stylism', 'laws', 'headLaws', 'kit', 'headgear', 'name', 'emblem', 'undead', 'beast', 'perform', 'emote', 'acting', 'animeStyle', 'animeBody', 'muscleShirt', 'attach', 'reference', 'xenoHeaddress', 'xenoSpecies', 'stocking'];
 /** what the hero door takes beside a hero's own words: the mint's (the layered kind's top-level keys) and `vibe` */
 /** A named hero's name is its own on this machine: refused when another hero (any ref but `ref`) holds it, as names are
  * compared (case and spacing aside), naming the hero that holds it. */
@@ -1389,6 +1391,9 @@ export function validateHeroSpec(spec, { staleScale = false } = {}) {
   if (spec.animeWrists !== undefined && (typeof spec.animeWrists !== 'boolean' || (spec.animeWrists &&
       (spec.head !== 'anime' || spec.form === 'realistic' || childCoding(spec) || !animeFrameOf({ ...spec, laws:spec.laws ?? HERO_LAWS_VERSION }) || spec.statue))))
     errs.push('animeWrists: a boolean for an adult structured anime figure with anime proportions and hero laws 22 or later');
+  if (spec.animeKnees !== undefined && (typeof spec.animeKnees !== 'boolean' || (spec.animeKnees &&
+      (spec.head !== 'anime' || spec.form === 'realistic' || childCoding(spec) || !animeFrameOf({ ...spec, laws:spec.laws ?? HERO_LAWS_VERSION }) || spec.statue))))
+    errs.push('animeKnees: a boolean for an adult structured anime figure with anime proportions and hero laws 22 or later');
   if (spec.animeFlow !== undefined && (typeof spec.animeFlow !== 'boolean' || (spec.animeFlow && (spec.head !== 'anime' || spec.form === 'realistic' || (spec.laws ?? HERO_LAWS_VERSION) < 23))))
     errs.push('animeFlow: a boolean for an anime hero with cloth laws 23 or later');
   errs.push(...validateHeroMotion(spec.motion));
@@ -1763,6 +1768,7 @@ export function heroRecord(spec, { staleScale = false } = {}) {
     // the painterly look (face-paint.js, the soft ramp): stored only when on
     if (spec.animeShoulders) hero.animeShoulders = true;
     if (spec.animeWrists) hero.animeWrists = true;
+    if (spec.animeKnees) hero.animeKnees = true;
     if (spec.animeElbows) hero.animeElbows = spec.animeElbows;
     if (spec.animeNeck) hero.animeNeck = spec.animeNeck;
     if (spec.animeFlow) hero.animeFlow = true;
