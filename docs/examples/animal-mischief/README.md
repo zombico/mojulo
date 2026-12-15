@@ -167,6 +167,12 @@ Build with `--crossings` or open the corner viewer with `#crossings`. Five stage
 
 Use the arrows to switch views, **Space** to pause, **S** for half speed, **R** to replay and **Esc** to return to the Annex. These isolated studies do not add new paths to the free-roaming map.
 
+### Vertical traversal
+
+Use `--vertical` or open the corner viewer with `#vertical` for four side views. Grande stands to reach the bench, rolls up on his toes on a split stone footing, uses a two-paw hop and a wooden foot rail to mount the shed landing, and withdraws at a smooth wall. The controls match the crossing studies above.
+
+The reach check uses the lower of the two hind-foot surfaces plus a heel lift measured from the foot bones. Each hind paw pivots around its own toe joint. Both hands hold the edge through the initial pull, then advance in sequence. These are staged traversal examples, separate from the free-roaming map.
+
 ### Ground walk
 
 Walk with **WASD** to see Grande pace. The front paw follows the hind paw on the same side, with a brief overlap across pairs. The stride follows distance travelled, so pushing into a closed fence stops the cycle. The shoulders and hips twist against one another as the nose looks around. The pad paths assume flat ground and straight travel. Turns use a body lean and the slope follows the root. **Shift** still selects the gallop. The narrow walk uses its own fence and branch targets.

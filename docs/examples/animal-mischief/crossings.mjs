@@ -71,7 +71,7 @@ export function traverse({mode,gap:g,rise:h},t){
 }
 
 // Compact rehearsal set. All five lanes share a dusk skyline.
-export function buildCrossings(T,reach){
+export function buildCrossings(T,reach,vertical){
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(34,1,.035,75);
  camera.up.set(0,0,1);
  scene.background=new T.Color(0xffbf95);scene.fog=new T.FogExp2(0xec9c94,.078);
@@ -168,10 +168,48 @@ export function buildCrossings(T,reach){
    part(1.09,.23,-.94,.051,.051,1.6,0x3c4151,round);
   }
  }
- const lanes=courses.map((_,i)=>{
-  const c=crossing(i,reach);
+ function ledge(c){
+  const h=c.height;
+  shape(0,-1.58,-.14,2.14,3.16,.28,0x765052);
+  for(let i=0;i<7;i++)shape(0,-.22-.45*i,-.039,2.18,.44,.078,i%2?0xb37a66:0xb98772);
+  if(c.kind==='bench'){
+   for(let j=0;j<11;j++)shape(0,.09+j*.18,h-.04,1.25,.171,.08,j%2?honey:0xbc6434);
+   for(const y of [.18,1.48]){
+    shape(0,y,h-.15,1.18,.12,.14,wood);
+    for(const x of [-.47,.47])shape(x,y,h*.46,.116,.13,h*.92,wood);
+   }
+   shape(-.56,1.01,h+.16,.085,1.97,.34,wood);
+   shape(.48,.83,h*.36,.12,1.4,.095,wood);
+  }else if(c.kind==='stone'){
+   for(let i=0;i<2;i++){
+    const high=c.ground[i];
+    shape(i?-.345:.345,-.314,high/2,.677,.628,high,i?0x90817a:0xa08c77);
+   }
+   for(let j=0;j<6;j++)for(let i=0;i<3;i++)
+    shape(0,.332+i*.67+.02*(j%2),.108+j*.217,1.35,.658,.205,[0x836d68,0x9b8070,0x907675][(i+j)%3]);
+   shape(0,1,h-.101,1.48,2,.195,0xb49982);
+   shape(0,1,h-.024,1.53,2,.048,0x819054);
+   for(let j=0;j<20;j++)shape(-.62,.16+rand()*1.8,h+.048,.13,.13,.15*rand(),0x92933b,leaf);
+  }else if(c.kind==='shed'){
+   for(let j=0;j<9;j++)shape(0,.985,.084+j*.165,1.16,1.88,.157,j%2?0x8f5033:0xa55a3e);
+   for(const x of [-.53,.53])shape(x,.084,h/2,.104,.16,h,wood);
+   shape(0,-.053,c.rail-.046,1.18,.235,.092,honey);
+   shape(0,.96,h-.088,1.27,1.91,.142,trim);
+   shape(0,.99,h-.028,1.32,1.98,.056,0x37464b);
+   for(let i=0;i<8;i++)shape(0,.17+i*.23,h,1.31,.019,.01,0x63757b);
+   shape(.59,1.4,h*.46,.04,.54,.73,dark);
+   for(const u of [-1,1])for(const v of [-1,1])shape(.62,1.4+u*.117,h*.46+v*.157,.02,.193,.28,0xffb950);
+  }else{
+   shape(0,.94,h/2,1.68,1.88,h,0x476275);
+   shape(0,.94,h-.063,1.75,1.88,.126,0x253a4b);
+   for(let j=0;j<4;j++)shape(.85,.23+j*.45,h/2,.014,.023,h-.23,dark);
+  }
+ }
+ const lanes=(vertical||courses).map((site,i)=>{
+  const c=vertical?site:crossing(i,reach);
   parent=new T.Group();scene.add(parent);
-  surface(c.left,-1,0,0);surface(c.right,1,c.gap,c.rise);
+  if(vertical)ledge(c);
+  else {surface(c.left,-1,0,0);surface(c.right,1,c.gap,c.rise)}
   return {...c,group:parent};
  });
  const contacts=Array.from({length:4},()=>{

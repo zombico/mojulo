@@ -107,6 +107,7 @@ body.reel> :is(nav,button,section,div):not(#reel){display:none!important}
 <nav id="reel"><div><strong></strong><small></small></div><button data-c="ArrowLeft">‹</button><button data-c="Space">Pause</button><button data-c="ArrowRight">›</button><button data-c="KeyR">Replay</button><button data-c="KeyS">1×</button><button data-c="Escape">Annex</button></nav>
 <script type="importmap">/*modules*/</script>
 <script type="module">
+import {ledges,verticalRoute,ascent} from 'vertical';
 import {traverse,buildCrossings} from 'crossings';
 import {layout} from 'backyard';
 import {neighbourhood,planter,picnic,yardNames,yardIndex} from 'neighbours';
@@ -2772,10 +2773,13 @@ function frame(now){
  for(const [b,p,q] of saved){b.position.copy(p);b.quaternion.copy(q)}
  requestAnimationFrame(frame);
 }
-const reel=location.hash==='#crossings'||(/*crossings*/false&&!location.hash);
+const vertical=location.hash==='#vertical'||(/*vertical*/false&&!location.hash);
+const reel=vertical||location.hash==='#crossings'||(/*crossings*/false&&!location.hash);
 if(reel){
  document.body.classList.add('reel');
- const {scene:stage,camera:cam,lanes,contacts}=buildCrossings(T,reach);
+ const toe=size*bones.metaR.position.distanceTo(bones.toesR.position)*.74;
+ const study=vertical?ledges.map(c=>({...c,toe,mode:verticalRoute(c,{...reach,toe})})):null;
+ const {scene:stage,camera:cam,lanes,contacts}=buildCrossings(T,reach,study);
  stage.add(panda,parcel);
  const ui=document.querySelector('#reel');
  let index=0,time=0,paused=false,slow=false;
@@ -2784,7 +2788,7 @@ if(reel){
   const c=lanes[index];
   for(const l of lanes)l.group.visible=l===c;
   ui.querySelector('strong').textContent=c.title;
-  ui.querySelector('small').textContent=c.ratio.toFixed(2)+'× body length   ·   '+(c.mode||'too far');
+  ui.querySelector('small').textContent=vertical?c.height.toFixed(2)+' m   ·   '+(c.mode||'no grip'):c.ratio.toFixed(2)+'× body length   ·   '+(c.mode||'too far');
  }
  function control(k){
   if(k==='ArrowRight')select(index+1);
@@ -2804,14 +2808,63 @@ if(reel){
  for(const button of ui.querySelectorAll('button'))button.onclick=()=>control(button.dataset.c);
  select(0);animate('fours');
  let lastTime=performance.now();
+ function climbLedge(c,p){
+  const {stand,reach:stretch,clasp}=p;
+  const blink=smooth(1.51,1.58,time)*(1-smooth(1.65,1.77,time));
+  for(const side of ['L','R']){
+   bones['lid'+side].rotateX(-1.28*blink);
+   bones['lidLow'+side].rotateX(.3*blink);
+  }
+  rotate(face,bones.head.position.clone(),p.look,.035*Math.sin(time*8)*stretch,0);
+  rotate(tail,bones.tail.position.clone(),-p.tail,0,.19*Math.sin(time*5)*stand);
+  rotate([bones.tailEnd],bones.tailEnd.position.clone(),.13*Math.sin(time*6),0,0);
+  plantHands(1-stand);
+  for(let i=0;i<legs.length;i++){
+   const leg=legs[i],{front,side,upper,lower,tip,ends}=leg;
+   const pad=p.pads[side>0?0:1],contact=contacts[i];
+   const first=lower.position.clone().sub(upper.position),second=tip.position.clone().sub(lower.position);
+   const old=tip.position.clone();
+   if(front){
+    const aim=tip.position.clone();
+    // Step onto the bank with the front pads before rearing.
+    aim.z+=c.ground[side>0?0:1]*(1-stand)/size;
+    aim.y=mix(aim.y,.205,stretch);
+    aim.z=mix(aim.z,.869,stretch);
+    aim.lerp(new V(.171*side,(pad.handY-p.hip)/size,(pad.handZ-p.up)/size),clasp);
+    tip.position.copy(aim);
+    const digit=ends.find(o=>o.name.includes('digit3b'))||ends.at(-1);
+    const angle=Math.atan2(digit.position.z-old.z,digit.position.y-old.y);
+    rotate(ends,old,mix(1.51*stretch,-angle-.08,clasp),0,0);
+    tip.quaternion.premultiply(axis);
+    const span=tip.position.clone().sub(upper.position);
+    upper.position.addScaledVector(span,Math.max(0,1-(first.length()+second.length())*.98/span.length()));
+   }else{
+    tip.position.y=(pad.foot-p.hip)/size;
+    tip.position.z+=(pad.z-p.up)/size;
+   }
+   for(const digit of ends)digit.position.sub(old).add(tip.position);
+   if(!front)rotate([tip,...ends],ends[0].position.clone(),-.95*pad.roll,0,0);
+   solveStep(upper,lower,tip,first,second,side,front,1,.48,.00009);
+   const foot=front?tip:ends[0];
+   const y=p.hip+size*foot.position.y;
+   const top=y>=0?c.height:c.rail&&y>-.17?c.rail:y>-.628?c.ground[side>0?0:1]:0;
+   const dz=p.up+size*foot.position.z-top;
+   contact.position.set(foot.position.x*size,y+.025,top+.008);
+   contact.visible=dz>0&&dz<.16;
+   contact.material.opacity=.44*(1-smooth(.07,.16,dz));
+  }
+ }
  function show(now){
   const dt=Math.min(.08,Math.max(0,(now-lastTime)/1000));lastTime=now;
   if(!paused)time+=dt*(slow?.5:1);
-  if(time>=2.52)select(index+1);
-  const c=lanes[index],p=traverse(c,time);
+  if(time>=(vertical?3.35:2.52))select(index+1);
+  const c=lanes[index],p=vertical?ascent(c,time):traverse(c,time);
+  if(vertical)clips.fours.time=(1-p.stand)/3;
   mixer.update(0);
   for(const [b,v,q] of saved){v.copy(b.position);q.copy(b.quaternion)}
   panda.position.set(0,p.hip,p.up);panda.rotation.set(0,0,0);
+  if(vertical)climbLedge(c,p);
+  else {
   rotate([bones.torso,bones.neck,...face],bones.pelvis.position.clone(),p.pitch,p.roll,0);
   for(const b of [bones.neck,...face])b.position.y+=p.lean*.65/size;
   rotate(face,bones.head.position.clone(),-.14*p.check-.11*p.reach,.05*p.check,.19*p.check);
@@ -2839,14 +2892,22 @@ if(reel){
    upper.position.addScaledVector(span,Math.max(0,1-(a.length()+b.length())*.98/span.length()));
    solveStep(upper,lower,tip,a,b,side,front,1,.38,.00008);
   }
+  }
   parcel.quaternion.copy(bones.torso.quaternion);
   parcel.position.set(0,-.51,-.012).applyQuaternion(bones.torso.quaternion)
    .addScaledVector(bones.torso.position,size).add(panda.position);
   weather.motion.value.set(time,.28*p.reach,0,0);
   cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();
+  if(vertical){
+   const mid=-.42+.78*p.over;
+   const lift=.73+.27*p.stand+.74*p.up;
+   cam.position.set(Math.max(3.94,5.86/cam.aspect),mid-.93,lift+.67);
+   cam.lookAt(0,mid,lift);
+  }else{
   const mid=c.mode?mix(-.26,c.gap+.17,smooth(.04,1.98,time)):-.27;
   cam.position.set(Math.max(3.69,5.79/cam.aspect),mid+.86,1.06);
   cam.lookAt(0,mid,.39);
+  }
   renderer.render(stage,cam);
   for(const [b,v,q] of saved){b.position.copy(v);b.quaternion.copy(q)}
   requestAnimationFrame(show);
