@@ -143,9 +143,9 @@ Search all three bins to enable **Next night** in the backpack. The nine dishes 
 
 Enter the pumpkin patch from the fence or press **G** to start beside the loose soil near the back door. Hold **Q / L1** to sniff the mound, release, then press **E**. Grande plants his hind paws, rakes the soil six times and pockets a golden acorn. This fifth keepsake stays in the backpack across nights. Once collected, the disturbed ground remains and its scent disappears.
 
-### Drawn fur
+### Combed fur
 
-Press **4** for the portrait and use **V** or the fur button to cycle through fine fur (default), scratchy fur and the original coat. The Annex viewer makes one seeded 512 × 512 stroke tile at startup. Tapered marks project from the rest mesh before skinning so they follow the same points through the walk. Mipmaps soften distant detail. The extra ink is a viewer effect. The exported GLB keeps its original paint, mesh and clips.
+Press **4** for a portrait. **V** or the fur button cycles from Combed fur (default) through Original coat, Fine fur and Scratchy fur. The Annex viewer grows tapered strands once in the bind pose and animates them with Grande’s skeleton. The cheeks fan out, the body fur falls and the tail fur follows its curve. This adds one draw and about 52,000 triangles for Grande. Switch to Fine fur for lighter rendering with a mipmapped stroke texture. The exported GLB keeps its original paint, mesh and clips.
 
 ### Ground walk
 

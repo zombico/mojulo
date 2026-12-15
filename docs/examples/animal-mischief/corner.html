@@ -98,7 +98,7 @@ nav[hidden],#time[hidden]{display:none}
 <nav><button id="patio">Y Yard</button> · <button id="taste">M Taste</button> · <button data-view="14">G Dig</button> · <button data-view="13">T Trail</button> · <button data-view="10">B Porch bin</button> · <button id="pie">P Pizza bins</button> · <button data-view="0">0 Rooftops</button> · <button data-view="7">7 Tree</button> · <button data-view="9">9 Ladder</button> · <button data-view="6">6　Drain</button> · <button data-view="5">5　Fences</button> · <button data-view="1">1　Porch</button> · <button data-view="2">2　Lane</button> · <button data-view="3">3　Crossing</button><span>WASD　Drag look　Space climb　J jump down　E use</span><button data-view="4">4　Grande</button> · <button id="hide">H　Hide</button></nav>
 <nav id="time"><output id="clock"></output><input id="seek" aria-label="Minutes from dusk" type="range" min="0" max="360" step=".1"><button id="pause"></button><button id="rate">1×</button></nav>
 <nav id="hint" hidden></nav>
-<nav id="acts" style="bottom:78px" hidden><button data-act="blink">Blink</button> · <button data-act="sniff">Sniff</button> · <button data-act="scratch">Scratch</button> · <button id="ink">V　Fine fur</button></nav>
+<nav id="acts" style="bottom:78px" hidden><button data-act="blink">Blink</button> · <button data-act="sniff">Sniff</button> · <button data-act="scratch">Scratch</button> · <button id="ink">V　Combed fur</button></nav>
 <script type="importmap">/*modules*/</script>
 <script type="module">
 import {layout} from 'backyard';
@@ -114,6 +114,7 @@ import {menu,souvenirs,bins,storageKey,backpack,stashPicnic,reward,collect,eat,n
 import {trinket,startDial,turn as turnDial,warmth,listen,rummage,makeBin} from 'bin';
 import {fenceSteps,fenceGrip,supports,canClimb,fencePose,footHeight,handOffset,anchorHeight,shaftPose,trunkPose,transfer,roofHeight,jumpPose,maxJump} from 'climb';
 import {residentialRow,sharedGardens} from 'residential';
+import {groom} from 'groom';
 import {furTile,coatAttribute,furShader} from 'fur';
 import {brushMotion,brushWeight} from 'brush';
 import {cycle,pawStep} from 'pace';
@@ -1041,8 +1042,8 @@ const panda=new T.Group();scene.add(panda);panda.add(glb.scene);
 glb.scene.rotation.x=pi/2;panda.scale.setScalar(1.39);
 const nibMap=new T.CanvasTexture(furTile());
 nibMap.wrapS=nibMap.wrapT=T.RepeatWrapping;
-const strengths=[0,.93,1.55],furAmount={value:strengths[1]};
-let inkLevel=1;
+const strengths=[0,.93,1.55,0],furAmount={value:0};
+let inkLevel=3;
 // Grande exports with painted, unlit materials. Preserve them at dusk and
 // blend moonlight and warm spill over the animated mesh after dark.
 glb.scene.traverse(m=>{
@@ -1130,6 +1131,8 @@ glb.scene.traverse(m=>{
   skinIndex.setY(i,tip);skinWeight.setXY(i,1-t,t);
  }
 });
+const coatSkin=glb.scene.getObjectByProperty('isSkinnedMesh',true);
+const fleece=groom(T,coatSkin,night);
 function carryBrush(dt,turn,rail,running){
  const phase=2*pi*(rail?travel/stride:walked/cycle);
  const weight=rail?pace:running?1:smooth(0,1,groundBlend);
@@ -1286,7 +1289,8 @@ for(const b of acts.querySelectorAll('[data-act]'))b.onclick=()=>gesture(b.datas
 function cycleInk(){
  inkLevel=(inkLevel+1)%strengths.length;
  furAmount.value=strengths[inkLevel];
- const name=['Original coat','Fine fur','Scratchy fur'][inkLevel];
+ fleece.visible=inkLevel===3;
+ const name=['Original coat','Fine fur','Scratchy fur','Combed fur'][inkLevel];
  document.querySelector('#ink').textContent='V　'+name;
  say(name);
 }
