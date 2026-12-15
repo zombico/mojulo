@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { guide, coatResponse } from './groom.mjs';
+import { guide, coatResponse, shakePose } from './groom.mjs';
 
 test('keep eyes, central muzzle and feet clear',()=>{
  for(const side of [-1,1]){
@@ -50,4 +50,31 @@ test('landing settles first, bin rumple fades and speed response is frame indepe
   assert.equal(coat.mess,0);
   assert.ok(coat.speed<1e-6);
  }
+});
+
+test('shake travels from head to tail after the eyes close',()=>{
+ const first=shakePose(.29);
+ assert.equal(first.shut,1);
+ assert.ok(first.head>first.shoulders);
+ assert.equal(Math.abs(first.hips),0);
+ assert.equal(Math.abs(first.brush),0);
+ assert.ok(Math.abs(shakePose(.51).brush)>.01);
+ assert.equal(Math.abs(shakePose(1.19).head),0);
+ assert.notEqual(shakePose(1.19).brush,0);
+});
+
+test('spray precedes the puff and the dry pose settles without residual twist',()=>{
+ let shed=0;
+ for(let i=0;i<=180;i++){
+  const p=shakePose(i/60);
+  assert.ok(p.shed>=shed && p.shed<=1);
+  assert.ok(p.puff>=0 && p.puff<=1);
+  shed=p.shed;
+ }
+ assert.equal(shakePose(.65).puff,0);
+ assert.equal(shakePose(1.33).puff,1);
+ assert.equal(shakePose(1.33).shed,1);
+ const {shed:dry,...rest}=shakePose(2.81);
+ assert.equal(dry,1);
+ assert.ok(Object.values(rest).every(v=>v===0));
 });

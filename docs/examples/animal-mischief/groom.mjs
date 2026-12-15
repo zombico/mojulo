@@ -140,7 +140,7 @@ export function groom(T,skin,night,weather){
    attribute vec4 strand;
    varying vec3 fibre;
    uniform vec4 motion, lamp;
-   uniform float damp, late;
+   uniform float damp, late, fluff;
    uniform vec3 sunlight;
   `+s.vertexShader
    .replace('#include <begin_vertex>',`
@@ -153,7 +153,7 @@ export function groom(T,skin,night,weather){
     vec3 bend=vec3(.08*wind*ripple,-wind,.32*bounce);
     float rumple=.68*motion.w*(.5+.5*ripple);
     bend+=rumple*(1.1*n+vec3(.57*sin(phase*2.),.23,.68));
-    vec3 tip=strand.xyz+len*bend;
+    vec3 tip=strand.xyz+len*(bend+fluff*(.74*n+.18*strand.xyz/max(len,.00001)));
     // Pull neighbouring tips towards a shared lock on the tangent plane.
     vec3 lock=(floor(rootPoint*36.)+.5)/36.-rootPoint;
     lock-=n*dot(lock,n);
@@ -226,4 +226,65 @@ export function shower(T){
  const rain=new T.LineSegments(geo,material);
  rain.visible=false;rain.frustumCulled=false;
  return rain;
+}
+
+// The head leads. Each following pivot lags a fraction of a turn.
+export function shakePose(t){
+ const ramp=(a,b)=>{
+  const f=Math.max(0,Math.min(1,(t-a)/(b-a)));
+  return f*f*(3-2*f);
+ };
+ const pulse=(a,b,c,d)=>ramp(a,b)*(1-ramp(c,d));
+ const wave=lag=>{
+  const u=t-.2-lag;
+  return pulse(.2+lag,.36+lag,.84+lag,1.18+lag)*Math.sin(27*u-3.5*u*u);
+ };
+ return {
+  brace:pulse(0,.21,.23,.43),shut:pulse(.08,.24,1.06,1.28),
+  head:wave(0),shoulders:wave(.055),hips:wave(.12),brush:wave(.19),
+  shed:ramp(.23,1.12),lift:pulse(1.04,1.28,1.3,1.7),
+  puff:pulse(.76,1.32,1.39,2.8)
+ };
+}
+
+export function shakeSpray(T){
+ const coords=[],bursts=[];
+ for(let i=0;i<132;i++){
+  const side=i%2?1:-1,phase=(i*.618034)%1;
+  const start=.29+.13*(i%6)+phase*.073;
+  bursts.push({start,side,phase,layer:i%3});
+  coords.push(0,0,0);
+ }
+ const geo=new T.BufferGeometry();
+ const pos=new T.Float32BufferAttribute(coords,3);
+ geo.setAttribute('position',pos);
+ const mat=new T.ShaderMaterial({
+  transparent:true,depthWrite:false,
+  vertexShader:`void main(){
+   vec4 eye=modelViewMatrix*vec4(position,1.);
+   gl_Position=projectionMatrix*eye;
+   gl_PointSize=clamp(7./max(.1,-eye.z),1.5,6.);
+  }`,
+  fragmentShader:`void main(){
+   vec2 p=gl_PointCoord-.5;
+   if(length(p)>.49)discard;
+   gl_FragColor=vec4(mix(vec3(.54,.82,1.),vec3(1.),1.-smoothstep(.08,.28,length(p+.14))),.82);
+  }`
+ });
+ const spray=new T.Points(geo,mat);
+ spray.visible=false;spray.frustumCulled=false;
+ spray.update=(t,wet)=>{
+  let count=0;
+  for(const {start,side,phase,layer} of bursts){
+   const age=t-start;
+   if(age<0||age>.65||phase>wet)continue;
+   const height=1.26-layer*.29+age*(.45+phase*1.63-4.9*age);
+   if(height<=.04)continue;
+   pos.setXYZ(count++,side*(.19+age*(.83+1.82*phase)),.1-layer*.24+age*Math.sin(start*162),height);
+  }
+  geo.setDrawRange(0,count);
+  pos.needsUpdate=true;
+  spray.visible=count>0;
+ };
+ return spray;
 }

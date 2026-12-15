@@ -149,6 +149,8 @@ Press **4** for a portrait. **V** or the fur button cycles from Combed fur (defa
 
 In Combed mode the tips catch sunset and nearby lamps, trail behind movement and spring back on landing. Search a bin to rumple the coat for nine seconds, or press **Ruffle** in the portrait. Toggle **L** for a local shower. The coat darkens and clumps over two seconds and dries over six. The rain is a visual effect and ignores overhead cover.
 
+After at least a short soak, toggle **L** off and stand still. Grande braces, shakes from head to tail, sheds droplets and puffs up before his coat settles. **X** or the **Shake** portrait button requests the same gesture while wet. Walking interrupts the shake. Rain left on will soak the coat again.
+
 ### Ground walk
 
 Walk with **WASD** to see Grande pace. The front paw follows the hind paw on the same side, with a brief overlap across pairs. The stride follows distance travelled, so pushing into a closed fence stops the cycle. The shoulders and hips twist against one another as the nose looks around. The pad paths assume flat ground and straight travel. Turns use a body lean and the slope follows the root. **Shift** still selects the gallop. The narrow walk uses its own fence and branch targets.
