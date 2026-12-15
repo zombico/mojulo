@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { guide, coatResponse, shakePose } from './groom.mjs';
+import { guide, coatResponse, shakePose, lowShake } from './groom.mjs';
 
 test('keep eyes, central muzzle and feet clear',()=>{
  for(const side of [-1,1]){
@@ -77,4 +77,20 @@ test('spray precedes the puff and the dry pose settles without residual twist',(
  const {shed:dry,...rest}=shakePose(2.81);
  assert.equal(dry,1);
  assert.ok(Object.values(rest).every(v=>v===0));
+});
+
+test('four-paw shake braces, rolls front to back and lifts on recovery',()=>{
+ assert.ok(lowShake(.21).dip<-.04);
+ assert.ok(lowShake(.31).frontRoll>0);
+ assert.equal(Math.abs(lowShake(.31).backRoll),0);
+ assert.ok(lowShake(1.3).dip>0);
+ for(let i=0;i<=170;i++){
+  const p=lowShake(i/100);
+  assert.ok(Math.abs(p.foreShift)<=.032 && Math.abs(p.hindShift)<=.017);
+  assert.equal(p.shed,shakePose(i/100).shed);
+ }
+ const settled=lowShake(1.7);
+ for(const key of ['dip','frontRoll','backRoll','foreShift','hindShift','brush']){
+  assert.equal(Math.abs(settled[key]),0);
+ }
 });

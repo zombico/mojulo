@@ -273,18 +273,27 @@ export function shakeSpray(T){
  });
  const spray=new T.Points(geo,mat);
  spray.visible=false;spray.frustumCulled=false;
- spray.update=(t,wet)=>{
+ spray.update=(t,wet,low=false)=>{
   let count=0;
   for(const {start,side,phase,layer} of bursts){
    const age=t-start;
    if(age<0||age>.65||phase>wet)continue;
-   const height=1.26-layer*.29+age*(.45+phase*1.63-4.9*age);
+   const height=(low?.63-layer*.065:1.26-layer*.29)+age*(.45+phase*1.63-4.9*age);
    if(height<=.04)continue;
-   pos.setXYZ(count++,side*(.19+age*(.83+1.82*phase)),.1-layer*.24+age*Math.sin(start*162),height);
+   pos.setXYZ(count++,side*(.19+age*(.83+1.82*phase)),(low?.68-layer*.39:.1-layer*.24)+age*Math.sin(start*162),height);
   }
   geo.setDrawRange(0,count);
   pos.needsUpdate=true;
   spray.visible=count>0;
  };
  return spray;
+}
+
+// Shoulder and hip rolls share the spine axis. Keep their independent
+// counterweights small enough that the pads stay within reach.
+export function lowShake(t){
+ const p=shakePose(t);
+ const dip=-.045*p.brace-.018*p.shut+.019*p.lift;
+ return {...p,dip,frontRoll:.18*p.shoulders,backRoll:.108*p.hips,
+  foreShift:.032*p.shoulders,hindShift:.017*p.hips};
 }
