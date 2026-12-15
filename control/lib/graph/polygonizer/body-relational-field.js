@@ -3,6 +3,7 @@
  * and the two ways onto a field, a ray's first crossing outward (crossing) and Newton's projection (project). Pure and
  * deterministic (dmath). */
 import * as dmath from '../../util/dmath.js';
+import { jointRelief } from './body-relational-contours.js';
 import { BREAST_FIELD, breastHeight } from './breast-field.js';
 import { add, sub, scl, dot, cross, len, unit } from './body-relational-vec.js';
 import { BODY_BUILDS, thick } from './body-relational-builds.js';
@@ -79,6 +80,26 @@ const crotchEase = (R, W) => {
   const sm = (v) => { const y = Math.max(0, Math.min(1, v)); return y * y * (3 - 2 * y); };
   return (q) => 1 - sm((hz - 0.2 * W - q[2]) / (0.3 * W)) * (1 - sm(Math.abs(q[0]) / (0.45 * W)));
 };
+
+// Laws 34. One signed offset for the trunk, neck and shoulder correctives.
+// Positive is a ridge. Use shoulder span and the actual shoulder slope so
+// the collarbones still meet the throat on a different build.
+export function collarRelief(q, hub, shoulder) {
+  const w = Math.abs(shoulder[0] - hub[0]);
+  if (!w) return 0;
+  const x = Math.abs(q[0] - hub[0]) / w, y = (q[1] - hub[1]) / w, z = (q[2] - hub[2]) / w;
+  if (x >= 1 || z <= -0.4 || z >= 0.6) return 0;
+  const ease = (v) => { const a = Math.min(1, Math.max(0, v)); return a * a * (3 - 2 * a); };
+  const bell = (v) => Math.exp(-v * v);
+  const fade = ease((1 - x) / 0.25) * ease((z + 0.4) / 0.16) * ease((0.6 - z) / 0.18);
+  const front = ease((y - 0.035) / 0.22);
+  const arch = 0.01 + 0.10 * Math.sin(Math.PI * x) + (shoulder[2] - hub[2]) / w * x * x;
+  const clavicle = ease(x / 0.14) * (0.029 * bell((z - arch) / 0.057) - 0.014 * bell((z - arch - 0.10) / 0.085));
+  const notch = 0.029 * bell(x / 0.105) * bell((z - 0.025) / 0.10);
+  const tendon = 0.021 * bell((x - 0.105 - 0.38 * z) / 0.061) * bell((z - 0.18) / 0.24);
+  const slope = 0.035 * bell((z + 0.63 * x - 0.47) / 0.18) * ease((x - 0.22) / 0.21);
+  return w * fade * (front * (clavicle + tendon - notch) + (1 - front) * slope);
+}
 
 /** the field: { sd(p), base(p), masses } for a build on a rig's rest */
 export function bodyField(R, build, { extra = [] } = {}) {
@@ -194,11 +215,17 @@ export function bodyField(R, build, { extra = [] } = {}) {
       return smaxp(d, ny * (q[1] - y1) + nz * (q[2] - z1) - (ax * ax + ez * ez) * x1, k);
     };
   })() : null;
-  const sd = T0 ? (q0) => T0(q0, sd0(q0)) : sd0;
+  const relief = B.jointContours ? jointRelief(J, W, B.physique) : null;
+  const finish = (field) => {
+    const shaped = T0 ? (q) => T0(q, field(q)) : field;
+    if (relief) return q => shaped(q) - collarRelief(q, J.neckHub, J.shoulderR) - relief(q);
+    return B.collarRelief ? (q) => shaped(q) - collarRelief(q, J.neckHub, J.shoulderR) : shaped;
+  };
+  const sd = finish(sd0);
   // a field of some masses alone (by id): a part whose rings run inside another's (the neck's root in the torso) reads
   // only its own, or its rays catch the shoulder's
   // (the throat's chord cuts it too: the neck's root is one of them)
-  const only = (ids) => { const sel = [...baseP, ...muscles].filter((p) => ids.includes(p.id)), f = (q) => lse(sel.map((p) => sdOf(p, q)), kM) - fatAt(q); return T0 ? (q) => T0(q, f(q)) : f; };
+  const only = (ids) => { const sel = [...baseP, ...muscles].filter((p) => ids.includes(p.id)), f = (q) => lse(sel.map((p) => sdOf(p, q)), kM) - fatAt(q); return finish(f); };
   return { build: B, frame: F, base, sd, only, fat: fatAt, bust: bustH, masses: { base: baseP, muscles, dimples } };
 }
 
@@ -273,6 +300,23 @@ export function limbField(R, build, limb, extra = []) {
   const sdOf = (p, q) => (p.cone ? sdCone(q, p.cone[0], p.cone[1], p.r[0], p.r[1]) : sdEgg(q, p));
   // (a physique's fat, `fat`: [at the head joint, at the tail], W, straight between by where a point lies along the bone)
   const between = crotchEase(R, W), fat = !Lb.fat ? () => 0 : (q) => { const s = Math.max(0, Math.min(1, dot(sub(q, h), ax) / L)); return (Lb.fat[0] + (Lb.fat[1] - Lb.fat[0]) * s) * W * between(q); };
-  return { sd: (q) => lse(all.map((p) => sdOf(p, q)), k) - fat(q), prims, fat };
+  const relief = B.jointContours && (limb === 'upperArm' || limb === 'thigh') ? jointRelief(J, W, B.physique) : null;
+  return { sd: (q) => lse(all.map((p) => sdOf(p, q)), k) - fat(q) - (relief ? relief(q) : 0), prims, fat };
 }
 
+
+// The torso overlaps the narrower, independently skinned neck. Roll the
+// last few rings inside it so the torso cap cannot read as a raised collar.
+export function tuckCollar(torso, smooth = false) {
+  const stations = torso.stations.slice();
+  const taper = smooth ? [0.34, 0.19, 0.105, 0.055, 0.025, 0.008] : [0.36, 0.21, 0.10, 0.03];
+  for (const [i, shrink] of taper.slice(0, stations.length).entries()) {
+    const index = stations.length - 1 - i;
+    const ring = stations[index], pts = Object.values(ring.points);
+    const cy = pts.reduce((sum, p) => sum + p[1], 0) / pts.length;
+    const points = Object.fromEntries(Object.entries(ring.points).map(([slot, [x, y, z]]) =>
+      [slot, [x * (1 - shrink), y + (cy - y) * shrink, z]]));
+    stations[index] = { ...ring, points };
+  }
+  return { ...torso, stations };
+}

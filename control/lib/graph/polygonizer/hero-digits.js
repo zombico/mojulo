@@ -43,8 +43,8 @@ const angle = (a, b) => Math.acos(Math.max(-1, Math.min(1, dot(unit(a), unit(b))
 const r1 = (x) => Math.round(x * 10) / 10 + 0, r4 = (x) => Math.round(x * 1e4) / 1e4 + 0;
 const past = (v, [lo, hi]) => Math.max(0, lo - v, v - hi);
 
-export const FINGERS = Object.freeze(['index', 'middle', 'ring', 'little']);
-export const DIGITS = Object.freeze(['thumb', ...FINGERS]);
+import { FINGERS, DIGITS } from './hero-digit-names.js';
+export { FINGERS, DIGITS };
 
 // ─── the box and the digits' geometry ───────────────────────────────────────────────────────────────────────────────
 const boxCache = new WeakMap();

@@ -128,3 +128,133 @@ function bindFoot(P, { limb, frame, W, shank, shankSd }) {
   for (const [k, q] of Object.entries(P.caps || {})) at(k, q);
   return { ...P, bind: { ...P.bind, blend } };
 }
+
+// Law 81. The foot overlaps the shin. Use one spatial displacement on both
+// after binding, with zero displacement at the tread and before the toe seam.
+export function ankleRelief({ ankleR, toeBaseR, toeTipR, kneeR }, ground, shank, foot) {
+  const forward = sub(toeBaseR, ankleR);
+  forward[2] = 0;
+  const scale = len(sub(toeTipR, ankleR)) / 0.166;
+  if (!scale || !len(forward) || !Number.isFinite(ground)) return;
+  const front = unit(forward), out = cross(front, [0, 0, 1]);
+  const shin = sub(kneeR, ankleR);
+  const bell = t => dmath.exp(-t * t);
+  const shape = p => {
+    const q = sub(p, ankleR), z = q[2] / scale, y = dot(q, front) / scale;
+    const fade = sm((p[2] - ground) / (0.023 * scale)) * sm((0.155 - z) / 0.045)
+      * sm((0.85 - dot(q, front) / len(forward)) / 0.4);
+    if (!fade) return p;
+    const x = dot(q, out) / scale, side = Math.sign(x), width = Math.abs(x);
+    const v = y - z * dot(shin, front) / Math.max(shin[2], 0.001);
+    // Slim the heel above the sole, then bring out the lower outer and higher inner ankle.
+    const bone = 0.005 * bell((z - (side > 0 ? 0.029 : 0.043)) / 0.017) * bell((v + 0.006) / 0.027);
+    const taper = 0.009 * bell((z - 0.006) / 0.045) + 0.004 * bell((z - 0.089) / 0.048);
+    const dx = side * sm(width / 0.036) * (bone - taper);
+    // Paired recesses keep a rounded tendon down the back of the leg.
+    const dy = sm(-v / 0.032) * bell((z - 0.072) / 0.058)
+      * (0.005 * bell((width - 0.021) / 0.013) - 0.002 * bell(x / 0.012));
+    return add(p, scl(add(scl(out, dx), scl(front, dy)), scale * fade)).map(r6);
+  };
+  for (const part of [shank, foot]) {
+    for (const { points } of part.stations) for (const k of part.slots) points[k] = shape(points[k]);
+    for (const k of Object.keys(part.caps || {})) part.caps[k] = shape(part.caps[k]);
+  }
+}
+
+// Law 82. Roll the edge of the heel pad into the sides of the foot. The
+// overlapping parts use the same coordinates, including the back of the toes.
+export function heelBlend({ ankleR, toeBaseR }, ground, shank, foot, toes) {
+  const axis = sub(toeBaseR, ankleR);
+  axis[2] = 0;
+  const span = len(axis);
+  if (!span || !Number.isFinite(ground)) return;
+  const front = unit(axis), out = cross(front, [0, 0, 1]);
+  const bell = t => dmath.exp(-t * t);
+  const shape = p => {
+    const q = scl(sub(p, ankleR), 1 / span);
+    const y = dot(q, front), h = (p[2] - ground) / span;
+    if (y >= 0.95 || h >= 0.78) return p;
+    const x = dot(q, out), w = Math.abs(x), inner = sm((0.25 - x) / 0.55);
+    const rear = sm((0.95 - y) / 0.58), low = sm((0.54 - h) / 0.5);
+    // Tuck the low lateral shelf under the ankle and fill the hollow just above it.
+    const rim = sm((w - 0.19) / 0.32);
+    const dx = Math.sign(x) * rear * rim * (0.033 * bell((h - 0.31) / 0.21)
+      - low * (0.07 + 0.043 * bell((y - 0.19) / 0.37)));
+    const dy = sm(-y / 0.6) * (0.07 * sm((0.27 - h) / 0.27) - 0.028 * bell((h - 0.49) / 0.16));
+    // Leave full contact patches under the heel and ball. The inner arch
+    // rises further than the outer edge and carries into the instep.
+    const arch = sm((y + 0.28) / 0.62) * sm((0.95 - y) / 0.61);
+    const dz = arch * (0.022 + 0.142 * inner) * sm((0.72 - h) / 0.65)
+      + rear * rim * 0.05 * sm((0.24 - h) / 0.24);
+    const v = add(scl(out, dx), scl(front, dy));
+    v[2] = dz;
+    return add(p, scl(v, span)).map(r6);
+  };
+  for (const part of [shank, foot, toes]) if (part) {
+    for (const { points } of part.stations) for (const k of part.slots) points[k] = shape(points[k]);
+    for (const k of Object.keys(part.caps || {})) part.caps[k] = shape(part.caps[k]);
+  }
+
+  // The rear of the toe shell runs up the instep. Keep its hidden end
+  // inside the foot without moving the toe hinge or the ball of the foot.
+  if (toes) for (const { points } of toes.stations) for (const k of toes.slots) {
+    const p = points[k], q = sub(p, ankleR), h = (p[2] - ground) / span;
+    const t = sm((0.98 - dot(q, front) / span) / 0.29) * sm((h - 0.04) / 0.24);
+    if (!t) continue;
+    const inset = scl(out, -dot(q, out) * 0.25 * t);
+    inset[2] = -0.105 * span * t;
+    points[k] = add(p, inset).map(r6);
+  }
+  // Round the bend where the station planes turn through the heel. Keep
+  // the contact patch and both handovers outside the smoothing region.
+  const rows = foot.stations, slots = foot.slots, n = slots.length;
+  for (let pass = 0; pass < 4; pass++) {
+    const next = rows.map(row => ({ ...row.points }));
+    for (let i = 1; i < rows.length - 1; i++) for (let j = 0; j < n; j++) {
+      const k = slots[j], row = rows[i].points, p = row[k];
+      const y = dot(sub(p, ankleR), front) / span, h = (p[2] - ground) / span;
+      const t = 0.48 * sm((0.55 - y) / 0.28) * sm((0.91 - h) / 0.31) * sm(h / 0.09);
+      if (!t) continue;
+      const sum = add(add(rows[i - 1].points[k], rows[i + 1].points[k]), add(row[slots[(j + n - 1) % n]], row[slots[(j + 1) % n]]));
+      next[i][k] = add(scl(p, 1 - t), scl(sum, 0.25 * t)).map(r6);
+    }
+    rows.forEach((row, i) => { row.points = next[i]; });
+  }
+}
+
+// Law 83. Shape the three overlapping right shells in one ankle-relative
+// frame. Keep the contact pads and the toe pivot at their original heights.
+export function footProfile({ ankleR, toeBaseR }, ground, ...parts) {
+  const axis = sub(toeBaseR, ankleR);
+  axis[2] = 0;
+  const span = len(axis);
+  if (!span || !Number.isFinite(ground)) return;
+  const front = unit(axis), out = cross(front, [0, 0, 1]);
+  const bell = t => dmath.exp(-t * t);
+  const shape = p => {
+    const h = (p[2] - ground) / span;
+    if (h >= 1.05) return p;
+    const q = scl(sub(p, ankleR), 1 / span), x = dot(q, out), y = dot(q, front);
+    const fade = sm((1.05 - h) / 0.35);
+    // Round the heel and ease the transition from waist to ball, with
+    // the greater taper on the little-toe side.
+    const outer = sm(x / 0.45), edge = sm(Math.abs(x) / 0.55);
+    const dx = -Math.sign(x) * edge * (0.053 * bell(y / 0.43)
+      + (0.034 + 0.03 * outer) * bell((y - 0.97) / 0.25)
+      + 0.04 * sm((y - 1.26) / 0.57));
+    // Let the second toe approach the big toe and roll up the tips.
+    const tip = sm((y - 1.39) / 0.56);
+    const dy = tip * (0.088 * bell((x + 0.079) / 0.15) - 0.035 * outer)
+      + 0.044 * sm((-y - 0.32) / 0.41) * sm((0.41 - h) / 0.38);
+    const top = sm(h / 0.32);
+    const dz = top * (0.064 * bell((y - 0.84) / 0.3) * bell(x / 0.48)
+      + 0.035 * bell((y - 1.23) / 0.18)) + tip * 0.042 * (1 - 0.55 * top);
+    const v = add(scl(out, dx), scl(front, dy));
+    v[2] = dz;
+    return add(p, scl(v, fade * span)).map(r6);
+  };
+  for (const part of parts) if (part) {
+    for (const { points } of part.stations) for (const k of part.slots) points[k] = shape(points[k]);
+    for (const k of Object.keys(part.caps || {})) part.caps[k] = shape(part.caps[k]);
+  }
+}

@@ -215,22 +215,40 @@ export function corePoints(rel = RELATIONS) {
   const g = { x: 0, y: R.faceDepth, z: zG };
   const op = { x: 0, y: g.y - R.headLength, z: zG };
   const euX = (R.cephalic * R.headLength) / 2;
-  const zyX = (R.faceWidth * 2 * euX) / 2, goX = (R.jaw * 2 * zyX) / 2;
+  const zyX = (R.faceWidth * 2 * euX) / 2, jawBalance = R.jawBalance ?? 0;
+  // Laws 59. Taper broad angles more than narrow ones, retaining the jaw dial.
+  const goX = ((R.jaw - jawBalance * Math.max(0, R.jaw - 0.62) * 0.25) * 2 * zyX) / 2;
   const eye = R.fifths * 2 * zyX;                 // one eye's width
-  const enX = (R.intercanthal * eye) / 2, exX = enX + eye, alX = (R.nasalIndex * (zN - zSn)) / 2, chX = R.mouthWidth * alX;
+  // In the seated rig, anchor the globe to the skull. A longer fissure
+  // extends around that centre instead of increasing pupil spacing.
+  // Distances are fractions of head height, calibrated on the review cast.
+  const orbit = R.orbitalFifths != null ? R.orbitalFifths * zyX * (1 + R.intercanthal - 2 * R.globeShift)
+    : R.orbitalCenter == null ? null : R.orbitalCenter
+    + 0.22 * (zyX - 0.30) + 0.027 * (R.intercanthal - 1.12 - 2 * R.globeShift);
+  const enX = orbit == null ? (R.intercanthal * eye) / 2 : orbit - (0.5 - R.globeShift) * eye;
+  const exX = enX + eye, alX = (R.nasalIndex * (zN - zSn)) / 2, chX = R.mouthWidth * alX;
   // the profile, hung off the nasion
   const n = { x: 0, y: g.y - R.nasionDepth, z: zN };
   const sn = { x: 0, y: n.y + 0.01, z: zSn };
   const ns = 1 + R.noseSize;
   const prn = { x: 0, y: sn.y + R.noseProjection * (zN - zSn), z: zSn + 0.03 * ns };
-  const pg = { x: 0, y: n.y + R.chin, z: 0.06 };
+  // Ease the chin behind the lower lip. Fade out on already recessed profiles.
+  // The chin corners and underside follow pg. Leave the dental arch and hinge fixed.
+  const setback = jawBalance * Math.min(0.025, Math.max(0, 0.048 + R.chin - R.lipProjection) * 0.65);
+  // Advance the vermilion and seam together, fading toward the fixed corners.
+  // Keep the incisor line and the jaw balance independent of this adjustment.
+  const advance = R.lipAdvance ?? 0;
+  // The chin follows two thirds of the body shift. Keep the lip seam,
+  // dental arch and hinge independent.
+  const jawRetreat = R.jawRetreat ?? 0;
+  const pg = { x: 0, y: n.y + R.chin - setback - jawRetreat * (2 / 3), z: 0.06 };
   const P = {
     vertex: { x: 0, y: (g.y + op.y) / 2 - 0.02, z: 1 }, trichion: { x: 0, y: g.y - 0.035, z: zTr },
     g, op, n, sn, prn,
     rhinion: { x: 0, y: n.y + 0.45 * (prn.y - n.y) + 0.008, z: zN - 0.55 * (zN - prn.z) },
-    ls: { x: 0, y: sn.y + R.lipProjection, z: zSto + 0.6 * R.upperVermilion },
-    sto: { x: 0, y: sn.y + R.lipProjection - 0.012, z: zSto },
-    li: { x: 0, y: sn.y + R.lipProjection - 0.006, z: zSto - 0.55 * R.lowerVermilion },
+    ls: { x: 0, y: sn.y + R.lipProjection + advance, z: zSto + 0.6 * R.upperVermilion },
+    sto: { x: 0, y: sn.y + R.lipProjection + advance - 0.012, z: zSto },
+    li: { x: 0, y: sn.y + R.lipProjection + advance * 0.84 - 0.006 - setback * 0.22, z: zSto - 0.55 * R.lowerVermilion },
     pg, gn: { x: 0, y: pg.y - 0.03, z: 0.015 }, me: { x: 0, y: pg.y - 0.07, z: 0 },
     porionR: { x: euX * 0.88, y: 0, z: zEye - 0.045 },
   };
@@ -238,14 +256,14 @@ export function corePoints(rel = RELATIONS) {
   const eyeY = n.y - R.radix;   // the cornea's apex (the eye point), hung off the nasion
   side('eu', euX, op.y + R.headLength * 0.42, 0.72);
   side('zy', zyX, 0.13, zEye - 0.06);                         // the arch's widest, ahead of the ear
-  side('malar', zyX * 0.78, eyeY - R.malarDepth, zEye - 0.09); // the cheekbone's front (the zygomatic prominence)
+  side('malar', zyX * 0.78, eyeY - R.malarDepth - (R.malarSetback || 0), zEye - 0.09); // the cheekbone's front (the zygomatic prominence)
   side('fz', exX + 0.01, eyeY - R.orbitRim, zG - 0.01);      // frontozygomatic: the brow's outer end
   side('condyle', zyX * 0.87, 0.045, zEye - 0.08);           // ahead of the ear canal, under the arch, inside the zygion
   side('go', goX, 0.07, zSto - (0.03 + R.gonionDrop));                        // the jaw's corner
-  side('ment', goX * (0.35 + R.chinWidth), pg.y - 0.035, 0.045);              // the mental tubercle: the chin's corners
+  side('ment', goX * (0.35 + R.chinWidth - 0.022 * jawBalance), pg.y - 0.035 - jawRetreat / 3, 0.045);              // the mental tubercle: the chin's corners
   side('en', enX, eyeY + 0.025, zEye - R.tiltPivot * R.canthalTilt);
   side('ex', exX, eyeY - 0.02, zEye + (1 - R.tiltPivot) * R.canthalTilt);
-  side('eye', (enX + exX) / 2 - R.globeShift * eye, eyeY, zEye);
+  side('eye', (enX + exX) / 2 - R.globeShift * eye, eyeY - (R.restLids ? 0.004 : 0), zEye);
   side('al', alX, sn.y + R.nostrilSet * ns, zSn + R.nostrilRise * ns);
   side('ch', chX, sn.y + R.lipProjection - 0.045, zSto);
   // THE MODIOLUS — where the muscles of the cheek meet beside the mouth's corner: authored at the corner, set back by
@@ -258,8 +276,8 @@ export function corePoints(rel = RELATIONS) {
   // where the malar pad peaks; set on the skin a touch proud of the cornea's plane
   for (const s of ['L', 'R']) P[`cheek${s}`] = { x: P[`eye${s}`].x, y: P[`eye${s}`].y + 0.01, z: P.rhinion.z };
   // THE MOUTH'S LINES: the cupid's bow peaks on the philtral columns, the lower lip's fullest either side of centre
-  side('bow', 0.2 * chX, sn.y + R.lipProjection - 0.004, zSto + R.upperVermilion);
-  side('loMid', 0.45 * chX, sn.y + R.lipProjection - 0.012, zSto - 0.5 * R.lowerVermilion);
+  side('bow', 0.2 * chX, sn.y + R.lipProjection + advance * 0.8 - 0.004, zSto + R.upperVermilion);
+  side('loMid', 0.45 * chX, sn.y + R.lipProjection + advance * 0.6 - 0.012, zSto - 0.5 * R.lowerVermilion);
   P.porionL = { ...P.porionR, x: -P.porionR.x };
   // ASYMMETRY: the left side's points moved by its own relations (absent, the mirror as it was)
   if (R.asymEye || R.asymBrow || R.asymMouth || R.asymNose || R.asymJaw || R.asymCheek) {
@@ -496,6 +514,14 @@ export const DENTITION = Object.freeze({
  */
 export function coreVajras(P, rel = RELATIONS) {
   const R = { ...RELATIONS, ...rel };
+  // Laws 37. Ease only the full end of the cheek distribution, with
+  // unit slope at entry, as for wide mouth rolls. Keep lean faces intact.
+  if (R.maleJowl === 2 && R.cheeks > 0) {
+    const excess = R.cheeks;
+    const fullness = excess / (0.12 + excess);
+    R.cheeks *= 1 - 0.9 * fullness;
+    R.midfaceFlat = Math.max(R.midfaceFlat || 0, 0.72 * fullness);
+  }
   const mid = (a, b, t = 0.5) => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, z: a.z + (b.z - a.z) * t });
   const at = (p, d) => ({ x: p.x + (d.x || 0), y: p.y + (d.y || 0), z: p.z + (d.z || 0) });
   const inX = (p, r) => ({ ...p, x: p.x - Math.sign(p.x) * r });
@@ -543,11 +569,14 @@ export function coreVajras(P, rel = RELATIONS) {
     const inset = (p, r) => ({ x: p.x - sg * 0.7 * r, y: p.y - 0.7 * r, z: p.z });
     // (its medial end sinks into the cheek's front plane, low and in from the eminence: run up to the orbital rim it drew
     // a ring of shadow under the eye)
-    const s0 = { x: m.x - sg * CB.medial[0], y: P.sn.y - CB.depth - CB.medial[1], z: m.z - CB.medial[2] };
+    // Laws 68. Ease the front ridge back into the cheek, fading toward
+    // the nose. Leave the arch width and the orbit's landmarks alone.
+    const setback = R.malarSetback || 0;
+    const s0 = { x: m.x - sg * CB.medial[0], y: P.sn.y - CB.depth - CB.medial[1] - 0.4 * setback, z: m.z - CB.medial[2] };
     // (the eminence's depth is read from the subnasale, not off the malar point: the summed skin stands ~9 mm ahead of
     // that point, and a ridge hung off it lay buried)
     // (set back by `CB.soft` where the bones read softly, `boneEdge` under 1)
-    const s1 = { x: m.x + sg * CB.out, y: P.sn.y - CB.depth - CB.soft * (1 - R.boneEdge), z: m.z + CB.up };
+    const s1 = { x: m.x + sg * CB.out, y: P.sn.y - CB.depth - CB.soft * (1 - R.boneEdge) - setback, z: m.z + CB.up };
     const s2 = inX(at(P[`zy${s}`], { y: CB.back[0], z: CB.back[1] }), CB.back[2]);
     // (its own feature at its own radius, joined to the skin after the wave as the nose and the lips are: bone dressed
     // in the malar's 11 mm of tissue made a ridge of any size a round of 11 mm and more, and the turn stayed broad; and
@@ -572,7 +601,12 @@ export function coreVajras(P, rel = RELATIONS) {
   // off from the midline (out at 0.42 of it, higher and fuller, they held a flat plate 36 mm wide between two balls)
   // (`chinRound`: the protuberance's radius, its centre moved forward by what it loses, so the pogonion stays put)
   const cr = R.chinRound;
-  w('chin', at(P.mentL, { y: -0.005, z: 0.01 }), at(P.pg, { y: -0.05 - 0.05 * cr, z: 0.005 }), at(P.mentR, { y: -0.005, z: 0.01 }), [0.02, 0.05 * (1 + cr), 0.02], [J, J, J], { stepIn: true });
+  // Laws 40. Lift the paired corners and round the front down towards
+  // the menton. Allow more support where the chin sits behind the lip.
+  const relief = R.chinShape ? Math.max(0.004, Math.min(0.014, (P.li.y - P.pg.y) * 0.45)) : 0;
+  const corner = R.chinShape ? { y: -0.011, z: 0.015 } : { y: -0.005, z: 0.01 };
+  const centre = R.chinShape ? { y: -0.056 - 0.05 * cr + relief, z: 0.003 } : { y: -0.05 - 0.05 * cr, z: 0.005 };
+  w('chin', at(P.mentL, corner), at(P.pg, centre), at(P.mentR, corner), [0.02, 0.05 * (1 + cr) + (R.chinShape ? 0.006 : 0), 0.02], [J, J, J], { stepIn: true });
   // (the floor's middle raised by `JAW_BORDER.floorLift`, so its underside rises back from the menton toward the throat:
   // at the canon's height it hung ~3 mm under the menton 18 mm behind it, a fullness under the chin that hid the jaw's line)
   w('floor', at(P.goL, { x: 0.05 }), at(P.me, { y: -0.08, z: 0.06 + JAW_BORDER.floorLift }), at(P.goR, { x: -0.05 }), [0.05, 0.075, 0.05], [J, J, J], { stepIn: true });
@@ -584,7 +618,7 @@ export function coreVajras(P, rel = RELATIONS) {
   for (const s of ['L', 'R']) {
     const sg = Math.sign(P[`go${s}`].x), JB = JAW_BORDER, rr = JB.r;
     const inset = (p, r) => ({ x: p.x - sg * 0.6 * r, y: p.y, z: p.z + 0.8 * r });
-    const c0 = at(P[`ment${s}`], { x: -sg * 0.005, y: -0.013, z: -0.026 }), s2 = at(P[`go${s}`], { y: 0.01, z: 0.004 });
+    const c0 = at(P[`ment${s}`], { x: -sg * 0.005, y: -0.013, z: R.chinShape ? -0.019 : -0.026 }), s2 = at(P[`go${s}`], { y: 0.01, z: 0.004 });
     // (it starts a share of the way back from the chin's corner, `JAW_BORDER.from`: begun on the corner, its bead sat on the
     // chin's tubercle, the mandible's end and the depressor's, and under the shorter wave they stood as a ball there)
     const s0 = mid(c0, s2, JAW_BORDER.from);
@@ -647,11 +681,16 @@ export function coreVajras(P, rel = RELATIONS) {
     const endUp = at(md, { x: -Math.sign(ch.x) * 0.005, y: -0.025, z: 0.016 }), endLo = at(md, { x: -Math.sign(ch.x) * 0.005, y: -0.025, z: -0.016 });
     V.push({ name: `cheekUp${s}`, a: anchor, c: at(bulge, { z: 0.01 }), b: endUp, r: [0.04 * bk, 0.055 * bk, 0.024], group: 'soft', muscle: true, balloon: true, drive: [J, [`bulge${s}`], corner] });
     // (`lowerCheek`: the lower arm's middle bowed out and down, and fuller, so the outline under the cheekbone rounds)
-    const lc = R.lowerCheek, lk = bk * (1 + 0.25 * lc);
-    V.push({ name: `cheekLo${s}`, a: at(anchor, { z: -0.02 }), c: at(bulge, { x: Math.sign(ch.x) * 0.02 * lc, z: -0.035 - 0.025 * lc, y: -0.01 }), b: endLo, r: [0.04 * bk, 0.055 * lk, 0.024], group: 'soft', muscle: true, balloon: true, drive: [J, [`bulge${s}`], [`loMid${s}`]] });
+    // Laws 36. Ease the lower cheek away from the mandibular edge without
+    // changing the ramus or masseter. Keep the extra descent from age dials.
+    const lc = R.lowerCheek - (R.maleJowl ? Math.min(0.19, Math.max(0, R.lowerCheek) * 0.42) : 0), lk = bk * (1 + 0.25 * lc);
+    // Draw the lower pad toward its rear anchor. Preserve the upper pad,
+    // mobile corner and vertical drop of the fold.
+    const pull = R.jowlPull || 0;
+    V.push({ name: `cheekLo${s}`, a: at(anchor, { z: -0.02 }), c: at(bulge, { x: Math.sign(ch.x) * 0.02 * lc, z: -0.035 - 0.025 * lc, y: -0.01 - pull }), b: endLo, r: [0.04 * bk, 0.055 * lk, 0.024], group: 'soft', muscle: true, balloon: true, drive: [J, [`bulge${s}`], [`loMid${s}`]] });
     // the BELLY: the arms bend up through the bulge, so the triangle between the anchor, the bulge and the corner
     // would be empty — a third vajra through its centre fills it, and the balloon is solid
-    const belly = { x: (anchor.x + bulge.x + ch.x) / 3, y: (anchor.y + bulge.y + ch.y) / 3 - 0.01, z: (anchor.z + bulge.z + ch.z) / 3 };
+    const belly = { x: (anchor.x + bulge.x + ch.x) / 3, y: (anchor.y + bulge.y + ch.y) / 3 - 0.01 - pull * 0.5, z: (anchor.z + bulge.z + ch.z) / 3 };
     V.push({ name: `cheekBelly${s}`, a: anchor, c: inX(belly, 0.01), b: at(md, { x: -Math.sign(ch.x) * 0.008, y: -0.03 }), r: [0.04 * bk, 0.06 * bk, 0.026], group: 'soft', muscle: true, balloon: true, drive: [J, ['jawHalf'], corner] });
     // ZYGOMATICUS MAJOR — the smile's muscle: the cheekbone's side → the belly across the cheek → the mouth's corner
     // (the modiolus). At rest a thin strap under the balloon; `smile` pulls its insertion toward its origin, and as a
@@ -681,7 +720,9 @@ export function coreVajras(P, rel = RELATIONS) {
     // jowl (`jowl`, its radius) and runs `foldReach` below the corner
     // (its middle thinner and set back under the `midfaceFlat` relation, MIDFACE_FLAT: 0 or absent, as it was)
     const mf = R.midfaceFlat ? MIDFACE_FLAT : null, k_ = R.midfaceFlat || 0;
-    soft(`fold${s}`, at(P[`al${s}`], { x: Math.sign(ch.x) * 0.03, y: -0.095, z: -0.006 }), { x: ch.x + Math.sign(ch.x) * 0.04, y: mf ? ch.y - 0.03 - mf.foldBack * k_ : ch.y - 0.03, z: ch.z + 0.006 }, { x: ch.x + Math.sign(ch.x) * 0.012, y: ch.y - 0.03, z: ch.z - R.foldReach }, [0.006, mf ? 0.012 + (mf.foldR - 0.012) * k_ : 0.012, R.jowl], [null, [`zyg${s}`], J]);
+    const reach = R.maleJowl ? R.foldReach - Math.min(0.013, R.foldReach * 0.27) : R.foldReach;
+    const roll = R.maleJowl ? R.jowl - Math.min(0.004, R.jowl * 0.35) : R.jowl;
+    soft(`fold${s}`, at(P[`al${s}`], { x: Math.sign(ch.x) * 0.03, y: -0.095, z: -0.006 }), { x: ch.x + Math.sign(ch.x) * 0.04, y: mf ? ch.y - 0.03 - mf.foldBack * k_ : ch.y - 0.03, z: ch.z + 0.006 }, { x: ch.x + Math.sign(ch.x) * 0.012, y: ch.y - 0.03 - pull * 0.5, z: ch.z - reach }, [0.006, mf ? 0.012 + (mf.foldR - 0.012) * k_ : 0.012, roll], [null, [`zyg${s}`], J]);
     // THE NASOLABIAL PAD — the cheek's fat beside the fold, from beside the wing's base down to beside the mouth's corner:
     // the cheek's side of the fold comes forward to meet the lip there, so the fold is a soft valley between two masses
     // (with nothing there the triangle between the wing, the balloon's arm and the corner fell ~13 mm behind the lip's
@@ -695,8 +736,13 @@ export function coreVajras(P, rel = RELATIONS) {
     // lid's outer third, so the skin beside the eye stands at the canthus's depth and wraps the globe's side up to the
     // corner (with nothing there the skin fell back a centimetre behind the canthus and the globe's side showed bare).
     // Its beads stand outside the globe's limb and inside the face's outline, so the eye and the front's silhouette keep.
+    // Laws 67. Ease the fill at the outer canthus and the lower temple
+    // attachment. Keep the forehead end, cheek attachment and eye rig fixed.
+    const taper = R.outerOrbitTaper || 0;
+    // Ease the hollow at the lateral rim without moving the landmarks.
+    const fold = R.foldContour || 0;
     if (R.periorbital) {
-      const ex = P[`ex${s}`], sx = Math.sign(ex.x), k = R.periorbital, rim = (dx, y, z) => ({ x: ex.x + sx * dx, y: ex.y + y, z: ex.z + z });
+      const ex = P[`ex${s}`], sx = Math.sign(ex.x), k = R.periorbital * (1 - (0.24 - 0.14 * fold) * taper), rim = (dx, y, z) => ({ x: ex.x + sx * dx, y: ex.y + y, z: ex.z + z });
       soft(`periorbital${s}`, rim(0.012, -0.03, 0.03), rim(0.01, -0.022 + 0.004 * k, -0.008), rim(-0.012, -0.012, -0.055), [0.016, 0.02 * k, 0.02]);
     }
     // THE TEMPLE FILL (realistic laws 23 on her, the `temple` relation: 0 or absent, none; its share scales the beads'
@@ -706,7 +752,7 @@ export function coreVajras(P, rel = RELATIONS) {
     // turned back within 2 cm above them, and her far edge read as an L
     if (R.temple) {
       const T = R.frontalPlane ? TEMPLE_TAPER : TEMPLE_FILL, fz = P[`fz${s}`], sx = Math.sign(fz.x), o = (d) => ({ x: fz.x + sx * d[0], y: fz.y + d[1], z: fz.z + d[2] });
-      soft(`templeFill${s}`, o(T.a), o(T.c), o(T.b), T.r.map((r) => r * R.temple));
+      soft(`templeFill${s}`, o(T.a), o(T.c), o(T.b), T.r.map((r, i) => r * R.temple * (i === 0 ? 1 - 0.35 * taper : 1)));
     }
     // THE MEDIAL TENT (the `tent` relation: 0 or absent, none): the flesh TENTED from the nose's root across the inner
     // corner into the upper lid's inner third, as a low, flat root carries it (the East Asian face): the skin between the
@@ -719,8 +765,8 @@ export function coreVajras(P, rel = RELATIONS) {
     if (R.tent) {
       const en = P[`en${s}`], sx = Math.sign(en.x), k = R.tent, T = MEDIAL_TENT, [ra, rc, rb] = T.r.map((r) => r * (0.5 + 0.5 * k));
       const bridge = { x: sx * T.bridge[0], y: P.n.y + T.bridge[1] - ra, z: P.n.z + T.bridge[2] };
-      const corner = { x: en.x - sx * T.corner[0], y: en.y + T.corner[1] * k - rc, z: en.z + T.corner[2] };
-      const lid = { x: en.x + sx * T.lid[0], y: en.y + T.lid[1] * k - rb, z: en.z + T.lid[2] };
+      const corner = { x: en.x - sx * (T.corner[0] - 0.005 * fold), y: en.y + (T.corner[1] + 0.003 * fold) * k - rc, z: en.z + T.corner[2] };
+      const lid = { x: en.x + sx * (T.lid[0] + 0.004 * fold), y: en.y + T.lid[1] * k - rb, z: en.z + T.lid[2] };
       soft(`tent${s}`, bridge, corner, lid, [ra, rc, rb]);
     }
     // the lids: corner → over the globe → corner, upper and lower
@@ -781,7 +827,8 @@ export function coreVajras(P, rel = RELATIONS) {
     // Laws 29: spread the pad and recess its centre slightly so the lip rolls over it without a carved seam.
     const support = R.lowerLipSupport ? 1 : 0;
     const mz = (P.li.z + P.pg.z) / 2 - 0.004 + MENTOLABIAL.up, my = P.pg.y - 0.03 + MENTOLABIAL.pad - 0.008 * support, side = (sg) => ({ x: sg * (0.06 + 0.012 * support), y: my - 0.014 + 0.004 * support, z: mz + 0.004 });
-    v('mentalis', side(-1), { x: 0, y: my, z: mz }, side(1), [0.02, 0.03, 0.02], 'lipBody', [J, J, J]);
+    const pad = R.chinShape ? { x: 0, y: my - 0.004 - 0.3 * (R.lipAdvance ?? 0), z: mz - 0.006 } : { x: 0, y: my, z: mz };
+    v('mentalis', side(-1), pad, side(1), [0.02, 0.03, 0.02], 'lipBody', [J, J, J]);
   }
   // THE NOSE — nasion → rhinion → tip
   // (`dorsum`: the bridge's radii, at the root and the rhinion, their centres forward by what they lose: the ridge's
@@ -794,17 +841,20 @@ export function coreVajras(P, rel = RELATIONS) {
   // soft triangle beside the tip. Mirrored, with the columella between them; the space between a lobule and the
   // columella, roofed by the tip and the walls, is the nostril's opening seen from below. (The root sits just inside
   // the alare, so the lobule alone is the wing's widest: as wide, it stood a second bump behind the lobule.)
+  // Laws 38. Wide alar spans need enough cartilage to carry the wall
+  // even when the independent noseSize roll makes the tip small.
+  const wing = R.maleNose ? Math.min(1.3 * k, Math.max(k, Math.abs(P.alR.x) / 0.089)) : k;
   const lobule = {}, soft3 = {};
   for (const s of ['L', 'R']) {
     const al = P[`al${s}`], sg = Math.sign(al.x);
-    lobule[s] = at(al, { x: -sg * 0.018 * k, y: -0.006 * k });
-    soft3[s] = { x: sg * 0.024 * k, y: P.prn.y - 0.036 * k, z: P.prn.z - 0.008 * k };
-    v(`nostril${s}`, at(al, { x: -sg * 0.014 * k, y: -0.03 * k, z: -0.006 * k }), lobule[s], soft3[s], [0.012 * k, 0.018 * k, 0.012 * k], 'nose', [[`nose${s}`], [`nose${s}`], null]);
+    lobule[s] = at(al, { x: -sg * 0.018 * wing, y: -0.006 * k });
+    soft3[s] = { x: sg * 0.024 * k, y: P.prn.y - 0.036 * k, z: P.prn.z - (R.maleNose ? 0.001 : 0.008) * k };
+    v(`nostril${s}`, at(al, { x: -sg * 0.014 * wing, y: -0.03 * k, z: (R.maleNose ? 0.002 : -0.006) * k }), lobule[s], soft3[s], [0.012 * wing, 0.018 * wing, 0.012 * wing], 'nose', [[`nose${s}`], [`nose${s}`], null]);
   }
   // THE ALAR BAR — lobule → under the subnasale → lobule: the nose's base, joining the nostrils. Its ends are the
   // lobules (the same bead and radius), so the wing's outer side stays the alare (ended at the alare itself, the bar
   // stood 5 mm outside each wing)
-  v('alae', lobule.L, at(P.sn, { y: -0.02 * k, z: 0.005 * k }), lobule.R, [0.018 * k, 0.018 * k, 0.018 * k], 'nose', [['noseL'], ['noseC'], ['noseR']]);
+  v('alae', lobule.L, at(P.sn, { y: -0.02 * k, z: 0.005 * k }), lobule.R, [0.018 * wing, (R.maleNose ? 0.012 : 0.018) * k, 0.018 * wing], 'nose', [['noseL'], ['noseC'], ['noseR']]);
   // THE SEPTUM — the nose's midline wall, from the columella's base up behind the bridge, inside the nose: it fills the
   // air the walls and the ridge close round (a pocket there showed in the profile, and opened to a line seen through
   // from the side as the cheek moved)
@@ -826,7 +876,7 @@ export function coreVajras(P, rel = RELATIONS) {
   const wallMid = {};
   for (const s of ['L', 'R']) {
     wallMid[s] = at(mid(P[`al${s}`], P.rhinion, 0.5), { x: -Math.sign(P[`al${s}`].x) * 0.016 * k, y: -0.022 * k });
-    v(`noseWall${s}`, at(lobule[s], { y: -0.004 * k, z: 0.008 * k }), wallMid[s], at(P.rhinion, { y: -0.022 - 0.012 * dd }), [0.015 * k, wallRadius * k, 0.012 * D], 'nose');
+    v(`noseWall${s}`, at(lobule[s], { y: -0.004 * k, z: 0.008 * k }), wallMid[s], at(P.rhinion, { y: -0.022 - 0.012 * dd }), [0.015 * wing, wallRadius * wing, 0.012 * D], 'nose');
   }
   // THE NOSE'S FLESH — one cone down the middle, narrow at the bridge and widening to the base over the wings: the
   // soft tissue over the cartilages, closing the grooves beside the ridge and the windows between each wing, its wall
@@ -847,10 +897,10 @@ export function coreVajras(P, rel = RELATIONS) {
   // tubercle, the lower through its fullest to its centre; the centre beads are shared, so the halves meet there)
   const upC = at(P.ls, { y: -0.024, z: -0.002 }), loC = at(P.li, { y: -0.028 }), F = R.lipFullness;
   for (const s of ['L', 'R']) {
-    v(`upperLip${s}`, at(P[`ch${s}`], { y: -0.014 }), at(P[`bow${s}`], { y: -0.016, z: -0.008 }), upC, [0.006, 0.016 * F, 0.022 * F], 'lips', [[`corner${s}`], [`bow${s}`], ['lipUpC']]);
-    v(`lowerLip${s}`, at(P[`ch${s}`], { y: -0.016 }), at(P[`loMid${s}`], { y: -0.02 }), loC, [0.006, 0.02 * F, 0.026 * F], 'lips', [[`corner${s}`], [`loMid${s}`], ['lipStretch']]);
+    v(`upperLip${s}`, at(P[`ch${s}`], { y: -0.014 }), at(P[`bow${s}`], { y: -0.016, z: R.lipShape ? -0.004 : -0.008 }), upC, [R.lipShape ? 0.008 : 0.006, 0.016 * F, 0.022 * F], 'lips', [[`corner${s}`], [`bow${s}`], ['lipUpC']]);
+    v(`lowerLip${s}`, at(P[`ch${s}`], { y: -0.016 }), at(P[`loMid${s}`], { y: -0.02 }), loC, [R.lipShape ? 0.008 : 0.006, 0.02 * F, 0.026 * F], 'lips', [[`corner${s}`], [`loMid${s}`], ['lipStretch']]);
     // the philtral columns: two ridges from the nose's base down to the bow's peaks
-    v(`philtrum${s}`, at(P.sn, { x: (s === 'L' ? -1 : 1) * 0.012, y: -0.006, z: -0.012 }), at(mid(P.sn, P[`bow${s}`]), { x: (s === 'L' ? -1 : 1) * 0.004, y: -0.006 }), at(P[`bow${s}`], { y: -0.008 }), [0.005, 0.005 * pk, 0.006 * pk], 'lips', [null, null, [`bow${s}`]]);
+    v(`philtrum${s}`, at(P.sn, { x: (s === 'L' ? -1 : 1) * 0.012, y: -0.006, z: -0.012 }), at(mid(P.sn, P[`bow${s}`]), { x: (s === 'L' ? -1 : 1) * 0.004, y: -0.006 }), at(P[`bow${s}`], { y: -0.008 }), [0.005, (R.lipShape ? 0.004 : 0.005) * pk, 0.006 * pk], 'lips', [null, null, [`bow${s}`]]);
   }
   // THE CARVES — grooves cut from the skin at the end (`carve`), riding what they part: the lip line between the
   // lips (the corners and half the jaw) and the mentolabial sulcus over the chin. (The philtrum is its columns alone:
@@ -867,6 +917,15 @@ export function coreVajras(P, rel = RELATIONS) {
     const sg = Math.sign(P[`al${s}`].x), lb = lobule[s];
     // (its places and radii about the lobule scaled with the nose's own parts, `noseSize`: held at the canon's while a
     // smaller nose's wing shrank, it lay outside the wing and cut a slot into the cheek beside it, a dark crescent)
+    if (R.maleNose) {
+      // A shallow open recess under each rim, following the flare driver.
+      const sill = mid(lb, P.sn, 0.45);
+      const pit = at(sill, { y: 0.012 * k, z: -0.016 * wing });
+      cut(`naris${s}`, at(pit, { z: -0.018 * wing }), pit,
+        at(pit, { x: -sg * 0.011 * wing, y: 0.009 * k, z: 0.007 * wing }),
+        [0.009, 0.012, 0.008].map(r => r * wing), Array(3).fill([`nose${s}`]), 0.006 * wing);
+      continue;
+    }
     cut(`alarCrease${s}`, at(lb, { x: sg * 0.022 * k, y: -0.026 * k, z: 0.012 * k }), at(lb, { x: sg * 0.016 * k, y: -0.036 * k, z: -0.004 * k }), at(lb, { x: sg * 0.004 * k, y: -0.048 * k, z: -0.018 * k }), [0.003 * k * ALAR_CREASE, 0.0045 * k * ALAR_CREASE, 0.0022 * k * ALAR_CREASE], null, 0.02 * k * ALAR_CREASE);
   }
   // (the line parts the lips as far forward as their fullness carries them, and as deep)
@@ -1039,6 +1098,7 @@ export function actionDrivers(P, acts = {}, rel = RELATIONS) {
     const cx = Math.sign(ch.x), f15 = side('frown', s), f20 = side('stretch', s), f14 = side('dimple', s), f24 = side('press', s);
     const f10 = side('upperLipUp', s), f9 = side('sneer', s), f16 = side('lowerLipDown', s), f23 = a('tighten');
     D[`corner${s}`] = (p) => sum(add(jawAt(0.45)(p), pull, 0.045 * sm), [
+      [{ x: 0, y: 0, z: 0.024 }, rel.lipShape ? sm : 0],
       [{ x: cx * 0.004, y: -0.006, z: -0.026 }, f15], [{ x: cx * 0.03, y: -0.008, z: -0.006 }, f20], [{ x: cx * 0.006, y: -0.016, z: 0.002 }, f14],
       [{ x: 0, y: -0.004, z: 0 }, f24], [{ x: -cx * 0.006, y: -0.002, z: 0 }, f23], [{ x: 0, y: 0, z: 0.006 }, f10], [{ x: 0, y: 0, z: -0.004 }, chinUp],
       [{ x: -cx * 0.045, y: 0.03, z: 0 }, pk], [{ x: -cx * 0.022, y: 0.012, z: 0 }, fn], [{ x: 0, y: -0.003, z: 0 }, ru], [{ x: 0, y: -0.003, z: 0.002 }, rl]]);
@@ -1108,10 +1168,11 @@ export function earPart(P, rel, s, baseX) {
   const R = { ...RELATIONS, ...rel };
   const sg = s === 'L' ? -1 : 1;
   const zEye = P[`eye${s}`].z;
-  let zSa = zEye + R.earTop * (P.g.z - zEye), zSba = P.sn.z + R.earBottom;
+  const drop = R.earDrop ?? 0;
+  let zSa = zEye + R.earTop * (P.g.z - zEye) - drop, zSba = P.sn.z + R.earBottom - drop;
   // (`earSize`, opt-in, not in RELATIONS: the ear scaled about its own middle, its width with its height; absent, as it was)
   if (Number.isFinite(rel?.earSize) && rel.earSize !== 1) { const mid = (zSa + zSba) / 2; zSa = mid + (zSa - mid) * rel.earSize; zSba = mid + (zSba - mid) * rel.earSize; }
-  const t = (R.earTilt * Math.PI) / 180, ct = DM.cos(t), st = DM.sin(t);
+  const t = ((R.earTilt + (R.earProfile ? 3 : 0)) * Math.PI) / 180, ct = DM.cos(t), st = DM.sin(t);
   const Hear = (zSa - zSba) / ct;                                   // the outline's unit height, along the leaning axis
   // THE EAR'S THREE PIECES, each a flat frame, meeting along shared lines: the CONCHA lies on the head (the bowl's
   // back is on the skin); the OUTER ear — the helix and the scapha behind the antihelix — folds off the head at the
@@ -1176,12 +1237,19 @@ export function earPart(P, rel, s, baseX) {
   // the helix's root (crus helicis): the rim's front end curling down and back into the bowl
   chain([[run[0][0], run[0][1], 0.035, 0.06], [0.15, 0.12, 0.03, 0.05], [0.04, 0.06, 0.012, 0.035]]);
   // the antihelix: the stem from the antitragus up to the fork, the superior crus up and back, the inferior forward
-  chain([[-0.12, -0.24, 0.02, 0.05], [-0.25, -0.04, 0.025, 0.05], [-0.2, 0.17, 0.025, 0.046]]);
-  chain([[-0.2, 0.17, 0.025, 0.042], [-0.27, 0.32, 0.02, 0.036], [-0.21, 0.42, 0.012, 0.03]]);
-  chain([[-0.2, 0.17, 0.025, 0.04], [-0.05, 0.25, 0.018, 0.034], [0.08, 0.3, 0.01, 0.028]]);
+  // Lift the fork above the plate so both branches survive sampling on the existing ear grid.
+  if (R.earRelief) {
+    chain([[-0.12, -0.24, 0.03, 0.048], [-0.235, -0.04, 0.061, 0.049], [-0.185, 0.16, 0.053, 0.046]]);
+    chain([[-0.185, 0.16, 0.053, 0.043], [-0.26, 0.31, 0.047, 0.034], [-0.21, 0.42, 0.018, 0.027]]);
+    chain([[-0.185, 0.16, 0.053, 0.04], [-0.05, 0.24, 0.046, 0.038], [0.08, 0.3, 0.016, 0.028]]);
+  } else {
+    chain([[-0.12, -0.24, 0.02, 0.05], [-0.25, -0.04, 0.025, 0.05], [-0.2, 0.17, 0.025, 0.046]]);
+    chain([[-0.2, 0.17, 0.025, 0.042], [-0.27, 0.32, 0.02, 0.036], [-0.21, 0.42, 0.012, 0.03]]);
+    chain([[-0.2, 0.17, 0.025, 0.04], [-0.05, 0.25, 0.018, 0.034], [0.08, 0.3, 0.01, 0.028]]);
+  }
   // the tragus before the bowl — RAISED, and carried down into the notch over the lobe, so the flap fills the gap where
   // the ear meets the cheek; its root runs behind it into the head — and the antitragus below it
-  chain([[0.2, -0.26, 0.01, 0.06], [0.17, -0.11, 0.06, 0.07], [0.17, 0.04, 0.035, 0.045]]);
+  chain([[0.2, -0.26, 0.01, 0.06], R.earProfile ? [0.19, -0.09, 0.088, 0.066] : [0.17, -0.11, 0.06, 0.07], [0.17, 0.04, 0.035, 0.045]]);
   chain([[0.21, -0.24, -0.1, 0.06], [0.2, -0.11, -0.1, 0.06], [0.2, 0.02, -0.08, 0.045]]);
   chain([[-0.02, -0.25, 0.02, 0.035], [-0.1, -0.22, 0.03, 0.045], [-0.15, -0.16, 0.02, 0.03]]);
   const ridgesOf = () => chains.map((bonds) => bonds.map(([a, c, b]) => { const A = map(a[0], a[1], a[2]), C = map(c[0], c[1], c[2]), B = map(b[0], b[1], b[2]); return [A, C, B, a[3] * Hear, c[3] * Hear, b[3] * Hear]; }));
@@ -1198,7 +1266,7 @@ export function earPart(P, rel, s, baseX) {
     }
     return inside ? -d : d;
   };
-  const centre = map(-0.11, 0.02, 0), reach = 0.75 * Hear, k = 0.03 * Hear, SEAM = 0.015;
+  const centre = map(-0.11, 0.02, 0), reach = 0.75 * Hear, k = (R.earRelief ? 0.022 : 0.03) * Hear, SEAM = 0.015;
   // (the concha's piece is filled behind down to the skin — the conchal eminence: the bowl's back is on the head, so
   // its slab reaches back as far as the tilt has lifted it, plus a weld)
   const PIECES = [
@@ -1230,7 +1298,7 @@ export function earPart(P, rel, s, baseX) {
   };
   // the hollows: the concha (a bowl scooped from the front face down to the head) and the canal (a blind dimple)
   // (the bowl's floor stays: the sphere stops short of the plate's back face — a concha is a bowl, not a hole)
-  const bowl = map(-0.03, -0.04, 0.22), bowlR = 0.2 * Hear, canal = map(0.1, -0.04, -0.12), canalR = 0.05 * Hear;
+  const bowl = map(-0.03, -0.04, R.earRelief ? 0.185 : 0.22), bowlR = 0.2 * Hear, canal = R.earProfile ? map(0.07, -0.055, -0.038) : map(0.1, -0.04, -0.12), canalR = (R.earProfile ? 0.071 : 0.05) * Hear;
   const carve = (p) => {
     if (Math.hypot(p.x - centre.x, p.y - centre.y, p.z - centre.z) > reach) return Infinity;
     return SM.min(Math.hypot(p.x - bowl.x, p.y - bowl.y, p.z - bowl.z) - bowlR, Math.hypot(p.x - canal.x, p.y - canal.y, p.z - canal.z) - canalR);
@@ -1246,6 +1314,14 @@ const BLEND = { bone: 0.04, soft: 0.03, nose: 0.012, lipBody: 0.05, lips: 0.01, 
 const JOIN = { soft: 0.04, nose: 0.02, lipBody: 0.016, lips: 0.012, ear: 0.01, cheekbone: CHEEKBONE.join, temporalLine: TEMPORAL_LINE.join };
 /** the head's layers: the skull alone, or the skin over it */
 export const HEAD_LAYERS = Object.freeze(['skin', 'skull']);
+
+// Lips meet slightly higher beside the central tubercle, easing back
+// into the corners. Shared by the skin field and the one-skin jaw cut.
+export function lipContactLift(u) {
+  if (u >= 1) return 0;
+  const q = u * (1 - u) * (1 - u);
+  return 0.24 * q * q;
+}
 
 /**
  * The relational head: { field, landmarks, bounds, points, vajras, targets } in STAND units, the same shape
@@ -1266,6 +1342,15 @@ export const HEAD_LAYERS = Object.freeze(['skin', 'skull']);
  */
 export function relationalHead({ sex = 'male', relations = {}, layer = 'skin', tune = null, actions = null, eyes = null, ears: withEars = true, globes: withGlobes = true, seat = false } = {}) {
   const rel = { ...RELATIONS, ...RELATION_POLES[sex], ...relations };
+  if (rel.earAdvance) rel.earForward += rel.earAdvance;
+  // Laws 73. Ease the pad and shorten the fold at the mouth, keeping
+  // the upper cheek and jaw anchors fixed. Apply after the sex defaults.
+  if (rel.youthJowl) {
+    rel.jowl *= 1 - 0.32 * rel.youthJowl;
+    rel.foldReach *= 1 - 0.24 * rel.youthJowl;
+    rel.jowlPull = (rel.jowlPull || 0) + 0.005 * rel.youthJowl;
+    rel.jowlBevel = (rel.jowlBevel || 0) * (1 - 0.35 * rel.youthJowl);
+  }
   const P = corePoints(rel);
   // `tune: true` solves (once per sex + relations, then cached); an object is a tune given; absent, none
   let tuning = null;
@@ -1395,7 +1480,12 @@ export function relationalHead({ sex = 'male', relations = {}, layer = 'skin', t
       ix: 1 / (rx * sc), iy: 1 / (ry * sc), iz: 1 / (rz * sc), gain,
     });
     pad(Pt.eyeR, 0.022, 0.02, -0.045, 0.16, 0.17, 0.14, 0.17);
-    pad(Pt.chR, 0.037, -0.022, 0.012, 0.15, 0.17, 0.20, 0.18);
+    const fullness = rel.maleJowl === 2 && rel.cheeks > 0 ? rel.cheeks / (0.12 + rel.cheeks) : 0;
+    pad(Pt.chR, 0.037, -0.022, 0.012, 0.15, 0.17, 0.20, 0.18 - 0.19 * fullness);
+    if (rel.maleJowl) {
+      // Ease the bulge below the mouth corner into the hollow behind it.
+      pad(Pt.chR, 0.064, -0.131, -0.105, 0.115, 0.145, 0.102, 0.135);
+    }
     if (rel.frontalPlane) {
       // Spread the former outer pad over the frontal eminence. The compact
       // support fades before the centreline and follows the tuned eye spacing.
@@ -1403,8 +1493,8 @@ export function relationalHead({ sex = 'male', relations = {}, layer = 'skin', t
       pad(Pt.eyeR, 0.01, -0.04, 0.18, Pt.eyeR.x + 0.01, 0.19, 0.17, 0.28);
     } else pad(Pt.fzR, -0.02, 0, 0.08, 0.15, 0.15, 0.17, 0.22);
   }
-  const blend = rel.facialContours ? { ...BLEND, nose: 0.014, lips: 0.011 } : BLEND;
-  const join = planes ? { ...JOIN, nose: JOIN.nose + 0.01 * planes,
+  const blend = rel.facialContours ? { ...BLEND, nose: rel.maleNose ? 0.021 : 0.014, lips: 0.011 } : BLEND;
+  const join = planes ? { ...JOIN, nose: JOIN.nose + (rel.maleNose ? 0.024 : 0.01) * planes,
     lipBody: JOIN.lipBody + 0.013 * planes, lips: JOIN.lips + 0.005 * planes,
     cheekbone: JOIN.cheekbone + 0.012 * planes } : JOIN;
   const mouthF = mouth ? (() => {
@@ -1412,12 +1502,40 @@ export function relationalHead({ sex = 'male', relations = {}, layer = 'skin', t
     const lens = chain(mouth), oral = mouth.oral.map(chain);
     return (p) => { let d = lens(p); for (const o of oral) d = SM.min(d, o(p)); return d; };
   })() : null;
+  // Laws 41. Follow the jaw from the menton back towards the throat.
+  // The underside rises behind the chin, fading before the ramus and lip.
+  const menton = rel.chinSweep ? S(jawMarkers ? jawMarkers.at(1)(Pt.me) : Pt.me) : null;
+  // Laws 60. Round the turn from the mouth to the side of the jaw.
+  // Track the lower cheek with the jaw and feather both ends of the bevel.
+  const bevel = rel.jowlBevel ? (() => {
+    const follow = jawMarkers ? jawMarkers.at(0.65) : (p) => p;
+    const ch = follow(Pt.chR), go = follow(Pt.goR), chin = follow(Pt.mentR);
+    return { x: ch.x, y: ch.y, z: ch.z - 0.04, floor: chin.z,
+      width: Math.max(0.07, go.x - ch.x + 0.04), depth: (ch.y - go.y) * 0.56 };
+  })() : null;
+  // Laws 66. Span the side wall between the cheek pad and masseter.
+  // Follow the lower jaw but keep the arch fixed as the mouth opens.
+  const wall = (rel.cheekTension || rel.cheekSupport) ? (() => {
+    const follow = jawMarkers ? jawMarkers.at(0.65) : (p) => p;
+    const go = follow(Pt.goR), ch = follow(Pt.chR);
+    return { back: go.y, front: ch.y, inner: ch.x, floor: go.z, top: Pt.zyR.z };
+  })() : null;
   const skinField = (p, bare = false) => {
     if (!skin) {
       let d = Infinity;
       for (const b of bonds) if (b.group === 'bone') { const e = b.f(p); d = d === Infinity ? e : smin(d, e, BLEND.bone * sc); }
       for (const o of orbits) d = smax(d, -sdRoundCone(p, o.a, o.b, o.ra, o.rb), 0.02 * sc);
       return d;
+    }
+    // Laws 69. Advance the upper forehead in head units. Sample the
+    // underlying surface farther back, fading before the brow and crown.
+    // The outer third needs more travel where the temple turns away.
+    if (rel.foreheadLift && p.z > (Pt.g.z + 0.06) * sc && p.y > 0) {
+      const height = p.z / sc - Pt.g.z;
+      const arch = smoothstep(0.06, 0.24, height) * (1 - smoothstep(0.24, 0.41, height));
+      const outer = smoothstep(0.07, 0.21, Math.abs(p.x) / sc);
+      const shift = arch * (0.011 + 0.011 * outer) * smoothstep(0, 0.20, p.y / sc);
+      p = { x: p.x, y: p.y - sc * rel.foreheadLift * shift, z: p.z };
     }
     // THE SKIN WAVE: each bone vajra less the tissue at p, each soft mass as it is, summed as waves exp(−e/k)
     // (log-sum-exp about the nearest, so the sum never overflows)
@@ -1448,14 +1566,96 @@ export function relationalHead({ sex = 'male', relations = {}, layer = 'skin', t
         if (q < 1) k += kw * planes * f.gain * (1 - q) * (1 - q);
       }
     }
+    let tension = 0, support = 0;
+    if (wall && p.z > wall.floor * sc && p.z < wall.top * sc) {
+      const x = Math.abs(p.x) / sc, y = p.y / sc, z = p.z / sc;
+      const u = (y - wall.back) / (wall.front - wall.back);
+      const v = (z - wall.floor) / (wall.top - wall.floor);
+      // Follow the moving cheek wall, fading before the hinge, mouth
+      // and mandibular border.
+      if (rel.cheekSupport) {
+        const q = ((u - 0.43) / 0.53) ** 2 + ((v - 0.45) / 0.54) ** 2;
+        if (q < 1) support = rel.cheekSupport * (1 - q) ** 2
+          * smoothstep(wall.inner, wall.inner + 0.075, x) * smoothstep(0, 0.2, v)
+          * smoothstep(0, 0.18, u);
+      }
+      tension = (rel.cheekTension || 0) * smoothstep(wall.inner, wall.inner + 0.095, x)
+        * smoothstep(0, 0.38, u) * (1 - smoothstep(0.55, 0.98, u))
+        * smoothstep(0, 0.38, v) * (1 - smoothstep(0.55, 1, v));
+      k += kw * 0.16 * tension;
+    }
     let sum = 0;
     for (const v of es) sum += DM.exp(-(v - lo) / k);
     let d = lo - k * DM.log(sum);
+    // Offset the extra volume of the wider blend, leaving support in
+    // the valleys where several soft masses meet.
+    if (tension) d += kw * 0.48 * tension;
+    if (support) d -= sc * support;
+    // Laws 46. Recess the lateral soft tissue below the arch. Fade out
+    // before the front of the malar, the mouth and the hinge of the jaw.
+    if (rel.cheekPlane) {
+      const x = Math.abs(p.x) / sc, y = p.y / sc, z = p.z / sc;
+      const side = smoothstep(Pt.goR.x - 0.065, Pt.goR.x + 0.045, x);
+      const back = smoothstep(Pt.goR.y - 0.055, Pt.goR.y + 0.09, y);
+      const front = 1 - smoothstep(Pt.malarR.y - 0.12, Pt.malarR.y + 0.012, y);
+      const arch = 1 - smoothstep(Pt.zyR.z - 0.14, Pt.zyR.z, z);
+      const jaw = smoothstep(Pt.goR.z - 0.075, Pt.goR.z + 0.038, z);
+      const hollow = smoothstep(Pt.goR.z, Pt.zyR.z - 0.14, z);
+      d += sc * side * back * front * arch * jaw * (0.0035 + 0.008 * hollow) * (1 - 0.5 * tension);
+    }
+    if (bevel && p.z > bevel.floor * sc && p.z < (bevel.z + 0.115) * sc) {
+      const x = (Math.abs(p.x) / sc - bevel.x) / bevel.width;
+      const y = (bevel.y - p.y / sc) / bevel.depth;
+      const z = (p.z / sc - bevel.z) / 0.115;
+      const q = ((x - 0.48) / 0.75) ** 2 + ((y - 0.43) / 0.87) ** 2 + z * z;
+      if (q < 1) d += sc * rel.jowlBevel * (1 - q) ** 2 * smoothstep(0, 0.3, x)
+        * smoothstep(bevel.floor, bevel.z - 0.015, p.z / sc);
+    }
+    if (menton && p.z < menton.z + 0.09 * sc) {
+      const back = (menton.y - p.y) / sc;
+      const rise = smoothstep(-0.012, 0.135, back) * (1 - smoothstep(0.135, 0.30, back));
+      const width = 1 - smoothstep(0.045, 0.16, Math.abs(p.x) / sc);
+      const height = 1 - smoothstep(0.018, 0.09, (p.z - menton.z) / sc);
+      d += 0.018 * sc * rise * width * height;
+    }
     // (BARE: the skin wave alone, no feature joined and nothing cut: what the face's parts lie over)
     if (bare) return d;
     for (const k of ['nose', 'lipBody', 'lips', 'cheekbone', 'temporalLine']) if (g[k] !== undefined) d = smin(d, g[k], join[k] * sc);
+    // Laws 74. Round the lateral cheek across the arch, leaving the lid and jaw clear.
+    if (rel.cheekBlend) {
+      const drop = Pt.eyeR.z - p.z / sc;
+      if (drop > -0.02 && drop < 0.285) {
+        const x = Math.abs(p.x) / sc, y = p.y / sc;
+        const side = smoothstep(Pt.zyR.x - 0.11, Pt.zyR.x - 0.042, x);
+        const span = smoothstep(0.07, 0.19, y) * (1 - smoothstep(0.24, 0.345, y));
+        const weight = 0.65 + 0.55 * smoothstep(0.072, 0.12, Pt.zyR.x - Pt.goR.x);
+        const ridge = Math.max(0, 1 - ((drop - 0.087) / 0.087) ** 2);
+        const hollow = Math.max(0, 1 - ((drop - 0.183) / 0.102) ** 2);
+        // The hollow steepens behind the malar. Carry support back under
+        // the arch and ease its crest, fading out before the ear hinge.
+        const rear = smoothstep(0.035, 0.115, y) * (1 - smoothstep(0.12, 0.215, y));
+        const crest = Math.max(0, 1 - ((drop - 0.065) / 0.085) ** 2);
+        const pad = Math.max(0, 1 - ((drop - 0.17) / 0.11) ** 2);
+        const arch = smoothstep(0.06, 0.11, y) * crest * crest;
+        d += sc * weight * side * (0.00435 * span * (ridge * ridge - hollow * hollow)
+          + rear * (0.005 * arch - 0.009 * pad * pad));
+      }
+    }
     // the grooves and the mouth cut from the skin (the eyes are their own rig, set in after)
     for (const c of carves) d = smax(d, -c.f(p), (c.blend ?? 0.003) * sc);
+    // Sculpt a shallow contact line on the exposed surface. Follow each
+    // moving corner and release the crease as the oral cavity opens.
+    if (rel.lipShape && gap < 0.004 && p.y > (Vn.lipLine.c.y - 0.12) * sc) {
+      const line = Vn.lipLine, end = p.x < 0 ? line.a : line.b;
+      const u = Math.abs(p.x / (end.x * sc));
+      if (u < 1.08) {
+        const z = line.c.z + (end.z - line.c.z) * u * u + lipContactLift(u);
+        const h = (p.z / sc - z) / 0.012;
+        const edge = Math.max(0, (u - 0.8) / 0.28);
+        const q = h * h + edge * edge;
+        if (q < 1) d += 0.004 * sc * (1 - q) ** 2 * (1 - Math.max(0, gap) / 0.004);
+      }
+    }
     if (mouthF) d = smax(d, -mouthF(p), 0.006 * sc);
     // the teeth and the tongue, seen only through the mouth: clipped to the carved cavity's neighbourhood, so another carve
     // (the mentolabial fold over the lower incisors' roots) never bares them; with the mouth closed they are not joined
@@ -1487,7 +1687,12 @@ export function relationalHead({ sex = 'male', relations = {}, layer = 'skin', t
   const Pe = seat ? { ...Pt, ...Object.fromEntries(['L', 'R'].flatMap((s) => {
     const [share, behind] = seat === 2 ? SEAT.forwardOut[sex] ?? SEAT.forwardOut.male : SEAT.forward, y = Pt[`eye${s}`].y, dy = Math.max(0, Math.min(share * (Pt.prn.y - y), Pt.g.y - behind - y));
     const advance = wrap ? dy - Math.min(0.014, dy * 0.45) : dy;
-    return ['eye', 'en', 'ex'].map((k) => [`${k}${s}`, { ...Pt[`${k}${s}`], y: Pt[`${k}${s}`].y + advance }]);
+    // Apply projection after seating so the socket and corners stay fixed.
+    const projection = Math.min(rel.globeProjection ?? 0, Math.max(0, Pt.g.y - y - advance - 0.002));
+    // Move the seated eye and both corners together towards the brow.
+    const contact = rel.eyeContact && seat === 2
+      ? Math.min(0.012, Math.max(0.005, Pt.g.y - y - advance - projection + 0.004)) : 0;
+    return ['eye', 'en', 'ex'].map((k) => [`${k}${s}`, { ...Pt[`${k}${s}`], y: Pt[`${k}${s}`].y + advance + contact + (k === 'eye' ? projection : 0) }]);
   })) } : Pt;
   const bridge = skin ? browBridge(Pe, { med: shift('c'), L: shift('a'), R: shift('b') }, { seat }) : null;
   const eyeRigs = skin ? ['L', 'R'].map((s) => {
@@ -1516,12 +1721,12 @@ export function relationalHead({ sex = 'male', relations = {}, layer = 'skin', t
     // at a point there as they do at the inner corner; past the limb the corner had been filled sideways to the
     // canthus's depth, a pale wall standing at the end of the opening)
     const Pr = rel.outerClose || rel.innerClose ? closedEnds(Pe, s, rel.innerClose, rel.outerClose) : Pe;
-    const r = eyeRig(Pr, s, c, rel.fissure, bridge.arcs[s], rel.lidSplit, { seat, wrap, detail: seat === 2 && !!rel.lidDetail, contours: !!rel.facialContours, closed: { inner: !!rel.innerClose, outer: !!rel.outerClose } });
+    const r = eyeRig(Pr, s, c, rel.fissure, bridge.arcs[s], rel.lidSplit, { contact: seat === 2 && !!rel.eyeContact, foldContour: rel.foldContour, seat, wrap, relaxed: !!rel.restLids, lidRoll: !!rel.lidRoll, detail: seat === 2 && !!rel.lidDetail, contours: !!rel.facialContours, closed: { inner: !!rel.innerClose, outer: !!rel.outerClose } });
     const V = (p) => ({ x: p.x / sc, y: p.y / sc, z: p.z / sc });
     const near = (p) => Math.hypot(p.x / sc - r.bound.c.x, p.y / sc - r.bound.c.y, p.z / sc - r.bound.c.z) < r.bound.r;
     const medial = seat === 2 && rel.lidDetail ? Math.abs(Pr[`en${s}`].x) * sc : null;
     return { side: s, near, medial, channels: c, gaze: r.gaze, margins: r.margins, globeV: r.globe, lids: (p) => r.lids(V(p)) * sc,
-      lidSpace: (p) => r.lidSpace(V(p)) * sc, cover: r.cover && ((p) => r.cover(V(p)) * sc), coverBlend: r.coverBlend && ((p) => r.coverBlend(V(p))), coverEnds: r.coverEnds && ((p) => r.coverEnds(V(p)) * sc), seat: r.seat && ((p) => r.seat(V(p)) * sc), opening: r.opening && ((p) => r.opening(V(p)) * sc), rims: (p) => r.rims(V(p)) * sc,
+      lidSpace: (p) => r.lidSpace(V(p)) * sc, cover: r.cover && ((p) => r.cover(V(p)) * sc), coverBlend: r.coverBlend && ((p) => r.coverBlend(V(p))), coverEnds: r.coverEnds && ((p) => r.coverEnds(V(p)) * sc), seat: r.seat && ((p) => r.seat(V(p)) * sc), opening: r.opening && ((p) => r.opening(V(p)) * sc), rims: (p, skin) => r.rims(V(p), rel.supportedFold && seat === 2 ? skin / sc : undefined) * sc,
       crease: r.crease && ((p) => r.crease(V(p)) * sc), globe: (p) => r.globe(V(p)) * sc, paint: (p) => r.paint(V(p)), irisTone: (p) => r.irisTone(V(p)) };
   }) : [];
   // THE FURROWS (`furrows`, an old forehead's deep folds as shape, so an engine's light casts them and the profile shows
@@ -1579,6 +1784,16 @@ export function relationalHead({ sex = 'male', relations = {}, layer = 'skin', t
       // the lid space cut back out of the skin, the lids' mass on it, the opening carved through it to the globe, the
       // margins and the roll laid on, the crease cut, the globe set in
       // (the medial tent's volume, `tent`, held from the cut: inside it, grown by `MEDIAL_TENT.hold`, the skin as summed)
+      // Roll the outer socket into the temple before adding the lids.
+      if (rel.eyeContact && seat === 2) {
+        const eye = Pe[`eye${e.side}`];
+        const dx = Math.abs(p.x / sc) - Math.abs(eye.x);
+        const dz = Math.abs(p.z / sc - eye.z), dy = p.y / sc - eye.y;
+        const lateral = smoothstep(0.035, 0.091, dx)
+          * (1 - smoothstep(0.112, 0.158, Math.hypot(dx, dy, dz)));
+        d += sc * 0.015 * lateral * (1 - smoothstep(0.008, 0.094, dz))
+          * smoothstep(-0.095, -0.04, dy);
+      }
       const d0 = d;
       d = smax(d, -e.lidSpace(p), 0.005 * sc);
       if (e.seat) d = smax(d, -e.seat(p), (SEAT.blend + 0.01 * planes) * sc);
@@ -1593,7 +1808,7 @@ export function relationalHead({ sex = 'male', relations = {}, layer = 'skin', t
       if (e.cover) d = smin(d, e.cover(p), (0.002 + e.coverBlend(p)) * sc);
       if (e.opening) d = smax(d, -e.opening(p), 0.0025 * sc);
       if (e.coverEnds) d = smin(d, e.coverEnds(p), 0.002 * sc);
-      d = smin(d, e.rims(p), (rel.lidDetail ? 0.007 : 0.004) * sc);
+      d = smin(d, e.rims(p, d), (rel.lidDetail ? 0.007 : 0.004) * sc);
       if (e.crease) d = smax(d, -e.crease(p), 0.002 * sc);
       if (withGlobes) d = smin(d, e.globe(p), 0.0015 * sc);
     }
@@ -1645,5 +1860,5 @@ export function relationalHead({ sex = 'male', relations = {}, layer = 'skin', t
   const earFields = hung.map((e) => ({ side: e.side, field: (p) => { const d = e.f(p); if (d === Infinity) return d; const c = e.carve(p); return c === Infinity ? d : smax(d, -c, 0.004 * sc); }, top: e.top, tragion: e.tragion }));
   // each eye's globe as its own field (STAND units), its paint and its tone, and its centre and look
   const globes = eyeRigs.map((e) => ({ side: e.side, field: e.globe, paint: e.paint, tone: e.irisTone, near: e.near, gaze: e.gaze, centre: S({ ...Pe[`eye${e.side}`], y: Pe[`eye${e.side}`].y - GLOBE.back }) }));
-  return { field, bare, earFields, paint, paintTone, landmarks, bounds, points: W, vajras, relations: rel, targets, tuning, actions: actions || {}, jaw, mouth, eyes: eyeRigs.map((e) => e.channels), vergence, relational, globes };
+  return { field, bare, earFields, paint, paintTone, landmarks, bounds, points: W, vajras, relations: rel, targets, tuning, actions: actions || {}, jaw, mouth, ...(rel.lipShape ? { lipGap: gap } : {}), eyes: eyeRigs.map((e) => e.channels), vergence, relational, globes };
 }

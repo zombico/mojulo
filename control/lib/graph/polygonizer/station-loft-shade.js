@@ -40,6 +40,7 @@
  *
  * Pure and deterministic: functions of the mesh, the recipe and the light alone.
  */
+import { blendJointNormals } from './body-relational-contours.js';
 import { hexToRgb, rgbToHex, resolveToon, resolveToonLight, CHARACTER_LIGHT_UNLIT } from './vexar.js';
 import { layeredSeat } from './station-loft-faces.js';
 import { seatPanels, clipCells, SEAT_CLEFT } from './seat-panels.js';
@@ -469,6 +470,7 @@ export function layeredShadingNormals(mesh, recipe = {}, { crease = 35, quantum 
   const out = weldedNormals(V, F, GW, rest.vertices, CW, quantum);
   authoredNormals(mesh, rest, out);
   volumeNormals(mesh, recipe, out);
+  if (recipe?.parts?.torso?.jointRadius) blendJointNormals(mesh, out, recipe.parts.torso.jointRadius);
   const ew = typeof ellipsoid === 'object' && ellipsoid ? ellipsoid.w : ellipsoid;
   if (!proxy && ew > 0) return headEllipsoidNormals(mesh, rest, out, ew, ellipsoid?.nose ?? 1, ellipsoid?.brow ?? 1);
   if (!proxy) return out;
