@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {ledges,verticalRoute,ascent} from './vertical.mjs';
+import {ledges,verticalRoute,ascent,footing,fenceAscent,mountFence} from './vertical.mjs';
+import {fenceGrip} from './climb.mjs';
+import {railWidth} from './yards.mjs';
 
 const reach={body:1.055,step:.367,hand:1.321,toe:.073};
 const cases=ledges.map(c=>({...c,toe:reach.toe,mode:verticalRoute(c,reach)}));
@@ -76,5 +78,23 @@ test('hind legs recover in turn and compress on landing without sliding',()=>{
   const low=ascent(c,2.91),rest=ascent(c,3.2);
   assert.ok(low.up<rest.up-.06);
   assert.deepEqual(low.pads,rest.pads);
+ }
+});
+test('the same cedar cap takes a hop from the lane and a tiptoe from the stones',()=>{
+ const rail=fenceAscent(fenceGrip,reach);
+ const stone=fenceAscent({...fenceGrip,ground:footing.ground},reach);
+ assert.equal(rail.mode,'hop');
+ assert.equal(rail.rail,fenceGrip.steps[0]);
+ assert.equal(stone.mode,'tiptoe');
+ for(const site of [rail,stone]){
+  const sample=t=>mountFence(site,t,.81,railWidth/2);
+  assert.equal(sample(0).distance,.81);
+  const grip=sample(1.65/3.2);
+  assert.ok(Math.abs(grip.distance+grip.hip-railWidth/2)<1e-6);
+  assert.ok(grip.pads.every(a=>a.grip===1));
+  const top=sample(1);
+  assert.equal(top.distance,0);
+  assert.equal(top.up,fenceGrip.top);
+  assert.equal(top.perch,1);
  }
 });

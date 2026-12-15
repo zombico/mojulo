@@ -79,3 +79,19 @@ export function ascent(c,t){
   look:.47*reach-.13*pull*(1-over),
   tail:.27*reach-.36*pull*(1-over)+.17*Math.sin(7*t)*stand};
 }
+
+// The short stone steps meet the east face of the pumpkin patch fence.
+export const footing={x:18,y:4.82,depth:.46,width:.84,ground:[.17,.21]};
+export function fenceAscent(surface,reach){
+ const site={height:surface.top,ground:surface.ground||[0,0],toe:reach.toe,rail:surface.steps[0]};
+ const mode=verticalRoute(site,reach);
+ return mode?{...site,mode}:null;
+}
+// Swing onto the narrow cap only after the catch. Keep the hips on the
+// approach side until the feet can transfer into the narrow walking pose.
+export function mountFence(site,t,startDistance,radius){
+ const time=t*3.2,p=ascent(site,time);
+ const close=ease(0,.65,time),perch=ease(2.08,2.85,time);
+ const distance=mix(startDistance,Math.max(0,radius-p.hip),close)*(1-perch);
+ return {...p,time,close,perch,distance,low:1-p.stand};
+}

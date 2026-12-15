@@ -29,8 +29,8 @@ const bakery=args.includes('--bakery');
 const yard=args.includes('--yard');
 const gardens=args.includes('--gardens');
 const vertical=args.includes('--vertical');
-const corner = vertical || args.includes('--crossings') || gardens || yard || bakery || night || args.includes('--corner');
-const [out,model,layout] = args.filter(arg => arg !== '--vertical' && arg !== '--crossings' && arg !== '--gardens' && arg !== '--yard' && arg !== '--bakery' && arg !== '--corner' && arg !== '--night');
+const corner = args.includes('--footwork') || vertical || args.includes('--crossings') || gardens || yard || bakery || night || args.includes('--corner');
+const [out,model,layout] = args.filter(arg => arg !== '--footwork' && arg !== '--vertical' && arg !== '--crossings' && arg !== '--gardens' && arg !== '--yard' && arg !== '--bakery' && arg !== '--corner' && arg !== '--night');
 if(!out) throw Error('Supply an output HTML path');
 const bytes = model ? readFileSync(model) : await hero();
 const { faces } = layout ? JSON.parse(readFileSync(layout)) : await town();
@@ -61,6 +61,7 @@ const imports = { core:uri(vendor('three.core.min.js')), three:uri(vendor('three
   block:uri(read(base+'gameworld/animal-mischief/block.js')) };
 const pack = data => gzipSync(data).toString('base64');
 writeFileSync(out,read(corner ? 'corner.html' : 'street.html').replace('/*modules*/',JSON.stringify({imports}))
+  .replace('/*footwork*/false',String(args.includes('--footwork')))
   .replace('/*vertical*/false',String(vertical))
   .replace('/*crossings*/false',String(args.includes('--crossings')))
   .replace('/*gardens*/false',String(gardens))

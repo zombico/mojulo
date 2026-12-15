@@ -227,6 +227,8 @@ export function binEntry(time,site,route){
  const rise=board*step+(site.rise-board)*push;
  const lift=rise+.078*Math.sin(Math.PI*step)-.107*brace+
   .092*Math.sin(Math.PI*push)+Number(hop)*.106*grab*(1-settle);
- return {align,step,probe,push,grab,settle,brace,lift,
+ const roll=hop?ramp(.97,1.12,t)*(1-ramp(1.12,1.39,t)):
+  (refuse?1:.46)*probe;
+ return {align,step,probe,push,grab,settle,brace,lift,roll,
   ready:!refuse&&t>=catchAt+.61,failed:refuse&&t>=1.19};
 }

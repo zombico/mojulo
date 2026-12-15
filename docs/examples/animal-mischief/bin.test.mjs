@@ -84,3 +84,11 @@ test('the second paw catches before the lock, and the final lift matches its rai
  assert.equal(refused.grab,0);
  assert.equal(refused.lift,0);
 });
+test('ankle roll follows the hop off the crate and resets before the dial',()=>{
+ assert.equal(binEntry(.81,bins[2],null).roll,1);
+ for(const [site,delay] of [[bins[1],0],[bins[2],1.04]]){
+  assert.equal(binEntry(delay+.95,site,'hop').roll,0);
+  assert.equal(binEntry(delay+1.12,site,'hop').roll,1);
+  assert.equal(binEntry(delay+2.1,site,'hop').roll,0);
+ }
+});
