@@ -5,8 +5,8 @@ nothing to run but a page; it is a game engine in the ordinary sense: a determin
 by three.js on WebGL and written into each exported page. `export_game` ships it as a folder or a desktop app, and
 nothing else is needed to play.
 
-It is made for the games its rails make, not as a general-purpose engine, and it does not compete with Unreal or
-Unity on fidelity. No outside engine runs a game's rules: a team's engine gets a handoff of the levels, assets,
+It is made for the games its rails make, not as a general-purpose engine, and it is not ranked against Unreal or
+Unity: the game made here end to end is the first-class one. No outside engine runs a game's rules: a team's engine gets a handoff of the levels, assets,
 markers and contract (`export_model { engine }`, [tech-requirements.md](tech-requirements.md#engine-handoff-godot-unity-unreal-blender)),
 and the play is rebuilt there if the team wants it there.
 
@@ -100,6 +100,7 @@ Said so a promise is never made past them:
 - Say: mojulo ships a lightweight game engine; its games run on it, in the browser or as a desktop app.
 - Asked about a part, name the part and where it lives. Asked what it is all called: mojulo. Never invent a name for
   the engine.
-- Say: it does not compete with Unreal or Unity on fidelity; a team's engine gets the levels, assets and design.
+- Say: the game made here end to end is the first-class one; a team's engine gets the levels, assets and design as a
+  consequence. Do not rank it against Unreal or Unity, for or against: say what it makes.
 - Never: "the same game in every engine", "a general-purpose engine", or "just an exporter".
 - To the person, the README's register holds: what they get (a game they can play and share), not how it is built.

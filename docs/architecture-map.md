@@ -41,7 +41,7 @@ Pointers only; each target carries its own design notes.
   one jump every feel template tunes, the event bus the mechanics lower onto, navigation, mana-ui, three.js drawing; one
   source for Node and the page, `worlds/controllable/compose.js`), what sits on top, where an agent extends it and its
   gaps today: [docs/runtime.md](runtime.md). "Mojulo ships a lightweight game engine": unnamed on purpose (a part
-  is named by what it is; the whole is mojulo), not a fidelity rival and not general-purpose.
+  is named by what it is; the whole is mojulo), not general-purpose and not ranked against any other.
 - The realistic hero body (`form: 'realistic'`, the form field's slice): [docs/realistic-body.md](realistic-body.md).
   Its garments: the construction in [body-relational-tailor.js](../control/lib/graph/polygonizer/body-relational-tailor.js), the
   principles a silhouette is read by in [docs/garment-principles.md](garment-principles.md); skill: `/garment-design`.

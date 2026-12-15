@@ -73,7 +73,7 @@ export { getServerVersion };
 // Budget ~230–260 words; paid once per session by every connecting agent.
 // Exported for the paradigm-coverage sweep in context.test.js (every PARADIGMS
 // member must be named here — the preamble is the first orientation surface).
-export const SERVER_INSTRUCTIONS = `Mojulo is a **3D compiler for agents** on the operator's machine: a stateful MCP server over its own SQLite store. The agent makes things by conversation, and each one is a tiny deterministic recipe: the recipe is the source, renders are derived and regenerate on every read. Mojulo is the agent-driven upstream that feeds Godot, Unity, Unreal, Blender and the slicer. It does not rival them on rendering, and it is not merely an exporter.
+export const SERVER_INSTRUCTIONS = `Mojulo is a **3D compiler for agents** on the operator's machine: a stateful MCP server over its own SQLite store. The agent makes things by conversation, and each one is a tiny deterministic recipe: the recipe is the source, renders are derived and regenerate on every read. The first-class user makes the whole thing here, end to end; Godot, Unity, Unreal, Blender and the slicer take the same recipe after, as a consequence.
 
 What it makes, by what people do with it:
 - **Play**: games, composed by \`design_game\` from worlds, characters (\`create_character\`: heroes, creatures, animals), gear and sound. It plays in the browser or as a desktop app; a team's engine gets its levels and assets.
