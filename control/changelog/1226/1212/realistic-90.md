@@ -5,3 +5,5 @@ Set `physique.laws` to 90 for a seated eye with a tapered opening, supported inn
 Pupil spacing now follows the head dimensions independently of eyelid width. The wider openings can extend farther to the sides without moving the eyeballs outward.
 
 The skin normal map softens the inner fold relative to the fitted globe during baking. This adds no runtime shader or texture.
+
+The Law 90 skin bake adds seeded pigment and roughness variation on exposed facial skin. Fine variation fades on coarser texture pages. The L2 close-up normal map also carries stronger pore relief. Existing freckle and mark settings remain independent.

@@ -31,3 +31,19 @@ it('adds repeatable, normalized detail only on exposed skin in the head page', (
   }
   expect(changed).toBeGreaterThan(100);
 });
+
+it('increases close-up pore contrast for the new finish without changing the legacy default', () => {
+  const width = 48, height = 48, n = width * height;
+  const pages = { W: width, H: height, head: [width, height], body: [width, 0] };
+  const run = (options) => {
+    const rgb = new Uint8Array(n * 3);
+    for (let i = 0; i < n; i++) rgb.set([128, 128, 255], 3 * i);
+    applySkinDetail({ width, height, rgb, covered: new Uint8Array(n).fill(1) }, pages,
+      { seed: 12, age: 0.4, mask: new Uint8Array(n).fill(255), ...options });
+    return rgb;
+  };
+  const contrast = rgb => rgb.reduce((sum, channel, i) => sum + (i % 3 === 2 ? 0 : (channel - 127.5) ** 2), 0);
+  const base = run({}), enhanced = run({ skinGrain: true });
+  expect(base).toEqual(run({ skinGrain: false }));
+  expect(contrast(enhanced)).toBeGreaterThan(contrast(base));
+});

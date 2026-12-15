@@ -285,7 +285,7 @@ function headSkin(mesh, recipe, D, page) {
     const marks = chart.parts.head.marks;
     marks.jawFade = jawFadeOf(vertices.filter((_, i) => skin[i] && !earPart?.[i]), marks);
   }
-  if (skinFinish) chart.parts.head.marks = { ...chart.parts.head.marks, skinFinish: true, ...(gameSkin ? { gameSkin: true, skinScatter: !!recipe.faceHairPaint.skinScatter, microSkin: !!recipe.faceHairPaint.microSkin && reliefRung(recipe) === 'L2' } : {}), lipFinish: !!recipe.faceHairPaint.lipFinish };
+  if (skinFinish) chart.parts.head.marks = { ...chart.parts.head.marks, skinFinish: true, ...(gameSkin ? { gameSkin: true, ...(recipe.faceHairPaint.skinGrain ? { skinGrain: true } : {}), skinScatter: !!recipe.faceHairPaint.skinScatter, microSkin: !!recipe.faceHairPaint.microSkin && reliefRung(recipe) === 'L2' } : {}), lipFinish: !!recipe.faceHairPaint.lipFinish };
   const fiOf = [...local.keys()], skinFace = faces.map((t, l) => t.every((vi) => skin[vi]) && (!one || mesh.groups[fiOf[l]] === 'Skin'));
   // (the brows PAINTED where the recipe says, `faceHairPaint`: the groom's hairs as strokes on the head it charts, dermal-brow.js)
   const eyes = one && recipe.headFit.eyePaint;
@@ -404,7 +404,7 @@ export function heroSkinPaint(mesh, recipe, opts = {}) {
   // atlas's layout: what the normal bake reads, epidermis/dermal-relief.js)
   const finish = Hd && recipe.faceHairPaint?.skinFinish
     ? skinRoughness(Hd.roughness, { W, TH, HW, HH, BH }, Hd.ambient) : null;
-  return { key: 'heroSkin', ...(Hd?.micro ? { microSkin: { mask: Hd.micro, seed: H.dermis.seed, age: H.dermis.age } } : {}), ...(finish ? { skinRoughness: finish } : {}), url, painted: (fi) => { if (fis.has(fi)) { face = fi; return true; } return false; }, uvAt, light,
+  return { key: 'heroSkin', ...(Hd?.micro ? { microSkin: { mask: Hd.micro, ...(recipe.faceHairPaint?.skinGrain ? { skinGrain: true } : {}), seed: H.dermis.seed, age: H.dermis.age } } : {}), ...(finish ? { skinRoughness: finish } : {}), url, painted: (fi) => { if (fis.has(fi)) { face = fi; return true; } return false; }, uvAt, light,
     atlas: { url, w: W, h: TH }, baseUV: (t) => t, white, regionOf: new Map(), regions: [], hidden: [0, 0, 0], targets: 0,
     faceUV: (fi) => fis.get(fi) ?? null, onHead: (fi) => onHeadPage.has(fi), pages: { W, H: TH, body: [BW, BH], head: [HW, HH], ...(cloth ? { cloth: [W, CH] } : {}) },
     // (`clothUV(fi)` a cloth face's three corners on the cloth page, null off it; `cloth` the page for the relief to bake:

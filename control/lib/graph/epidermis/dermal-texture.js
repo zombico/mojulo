@@ -181,6 +181,26 @@ export function lipFinishAt(A, D) {
   return { mask, tint: strength * mask * (0.7 + 0.3 * (D.flush ?? 1)), shade, sheen: mask * (0.045 * upper - 0.048 * (1 - upper) + 0.028 * grain) * strength };
 }
 
+// Sample pigment in the head chart, so each spot stays put across UV islands
+// and page sizes. Relative colour changes retain the authored skin swatch.
+export function skinGrainAt(A, D, lerp, beard, mmPerTexel) {
+  const weight = lerp(({ regions: r }) => (r.face || 0) * (1 - (r.scalp || 0))
+    * (1 - (r.eyelid || 0)) * (1 - (r.lip || 0))
+    * (0.52 + 0.48 * Math.max(r.cheek || 0, r.nose || 0))) * (1 - Math.min(1, beard / 30));
+  if (weight <= 0) return null;
+  const { X, Y } = headXY(A), seed = seedOf(A, D);
+  const broad = vnoise(X / 7, Y / 6, seed + 271) - 0.5;
+  const fine = vnoise(X / 1.6, Y / 1.6, seed + 277) - 0.5;
+  const filter = 1 - smooth(1, 3, mmPerTexel);
+  const grain = fine * filter;
+  const pigment = weight * (0.042 * broad + 0.145 * grain) * (0.86 + 0.42 * D.age);
+  const warmth = weight * (0.026 * broad - 0.018 * grain) * D.flush;
+  return {
+    gain: [1 + pigment + warmth, 1 + pigment - 0.38 * warmth, 1 + pigment - 0.54 * warmth],
+    rough: weight * (0.035 * broad - 0.085 * grain),
+  };
+}
+
 /**
  * Paint one rectangle `r` of the pages: the map at a stride (`grid(i, j)` the address of the stride's node i, j), its
  * masks being smooth, bilinear between; the fine detail per texel (`texel(px, py)` the texel's own address). `flowSign`
@@ -204,6 +224,8 @@ export function paintIsland(P, r, D, mpt, { grid: gridAt, texel, scalp = true, s
     const fm = lerp((s) => s.freckleMask);
     if (fm > 0.002) { const f = freckle(A, seedOf(A, D)) * fm; col = col.map((x, k) => x * (1 + ([0.8, 0.68, 0.56][k] - 1) * f)); }
     const scalpW = lerp((s) => s.regions.scalp || 0), beardD = lerp((s) => (s.hair.tract === 'beard' ? s.hair.density : 0));
+    const grain = A.part === 'head' && A.marks?.skinGrain ? skinGrainAt(A, D, lerp, beardD, mpt) : null;
+    if (grain) col = col.map((v, k) => v * grain.gain[k]);
     // (clipped hair, realistic laws 10: its shadow by its length, mottled as follicles are uneven; from the shell's
     // length on, the paint under the shell as it was)
     const mm = clip?.at && scalpW > 0.01 ? clip.at(A) : null, mottle = (k) => 1 - CLIPPER.mottle / 2 + CLIPPER.mottle * vnoise(A.around * A.girth * 1000 / 2, A.along * A.length * 1000 / 2, D.seed + k);
@@ -302,7 +324,7 @@ export function paintIsland(P, r, D, mpt, { grid: gridAt, texel, scalp = true, s
     const o = (r.y + py) * N + r.x + px;
     for (let k = 0; k < 3; k++) albedo[o * 4 + k] = byte(toSrgb(col[k]));
     if (P.fold && det?.slope) { const e = (g) => Math.round(128 + 127 * Math.max(-1, Math.min(1, g / FOLD_SLOPE))); P.fold[o * 4] = e(det.slope[0]); P.fold[o * 4 + 1] = e(det.slope[1]); P.fold[o * 4 + 2] = byte(det.crease); }
-    rough[o] = byte(lerp((s) => s.roughness) + (lip?.sheen ?? 0) - (bw?.roll && bw.wet ? 0.18 * bw.wet : 0));
+    rough[o] = byte(lerp((s) => s.roughness) + (grain?.rough ?? 0) + (lip?.sheen ?? 0) - (bw?.roll && bw.wet ? 0.18 * bw.wet : 0));
     trans[o] = byte(lerp((s) => s.translucency));
     fuzz[o] = byte(lerp((s) => s.fuzz));
     // (`softHair`: a terminal tract's density blended across its edge, not cut where the nearest sample turns vellus)

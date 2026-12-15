@@ -196,9 +196,9 @@ export function skinRoughness(rough, { W, TH, HW, HH, BH }, ambient) {
 // The close-up normal atlas cannot resolve individual submillimetre pores.
 // Sample the existing skin relief as a filtered slope at texel scale. Leave
 // steep folds alone and keep the field normal's tangent frame and UVs.
-export function applySkinDetail({ rgb, width, height, covered }, pages, { mask, seed, age }) {
+export function applySkinDetail({ rgb, width, height, covered }, pages, { mask, seed, age, skinGrain = false }) {
   const [hw, hh] = pages.head, top = pages.body[1];
-  const tile = reliefTile(SKIN_REGIONS.cheek, { size: 12, px: 48, seed, age, strength: 0.32 });
+  const tile = reliefTile(SKIN_REGIONS.cheek, { size: 12, px: 48, seed, age, strength: skinGrain ? 0.56 : 0.32 });
   for (let y = 0; y < height; y++) {
     const row = Math.floor((y + 0.5) * pages.H / height) - top;
     if (row < 0 || row >= hh) continue;
