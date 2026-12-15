@@ -510,3 +510,15 @@ describe('the assault frame', () => {
     expect(under.byId.p.transform.pos[2]).toBeLessThan(1);
   });
 });
+
+it('reports propulsion draw separately from the EN balance and lifetime of the impulse',()=>{
+  const w=world(), p=w.byId.p;
+  run(w,{boost:1,forward:1},1);
+  expect(p.driveBurn.rate).toBe(p.rule.en.cost.boost);
+  expect(p.driveBurn.x).toBeCloseTo(1);
+  const before=p.en;
+  run(w,{qb:1,strafe:1},1);
+  expect(before-p.en).toBeCloseTo(p.rule.en.cost.qb);
+  expect(p.driveBurn.rate*p.rule.move.qbTime).toBeCloseTo(p.rule.en.cost.qb);
+  expect(p.driveBurn.y).toBeCloseTo(-1);
+});

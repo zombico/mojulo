@@ -1,3 +1,6 @@
+import { industrialFinish, frameFinish } from '../../../workbots/finish.js';
+import { framePulse, driveVector } from './frame-pulse.js';
+import { vehicleLamp } from '../../../workbots/radiance.js';
 import { sidePadPoll, livePads } from '../../../controls/live-pads.js';
 import { pilotSelection, padMovement } from './side-pilot.js';
 import {slashSurface,slashGeometry,bladeTrailSource,mountCuts} from './slash-light.js';
@@ -975,7 +978,7 @@ const ORB_SYNC = `  // an ORB bobs on the air and its halo breathes (on the worl
     if (k[2]) k[2].scale.setScalar(1 + 0.12 * Math.sin(t * 1.7 + 1));
   }
 `;
-export function controllableChannelScript(entities, camera, figures0, { elementalContacts = false, exposeBodies = false, pilot = null, spectate = null, ai = null, colliders = null, breakables = null, breakPieces = null, loose = null, heave = null, drivers = null, rupa = null, hangar = null, match = null, shadows = null, smoke = null, wreckExplodes = null, tutorial = null, aiDifficulty = null, lock = null, commander = null, key = null, routeFind = false, glide = false, wake = null, toonInk = null, driveSurface = null, touch = false, touchView = null, courseTouch = null, runner = null, gearGranted = false, seats = null, seatUses = false, formSun = null, formLand = false, acts = false, tempo = null, keying = null, heldGates = null, trees = null, explored = null, styleMeter = null, xr = false, trigger = false, backdrop = false, flow = false, gusts = false, vayoGranted = false, knock = null, roll = null, rollWaits = false, stills = false, place = null, veils = null, stairs = null, barriers = null, roomLit = false, landHold = false, shipSea = null } = {}) {
+export function controllableChannelScript(entities, camera, figures0, { gForce = false, vehicleBloom = false, elementalContacts = false, exposeBodies = false, pilot = null, spectate = null, ai = null, colliders = null, breakables = null, breakPieces = null, loose = null, heave = null, drivers = null, rupa = null, hangar = null, match = null, shadows = null, smoke = null, wreckExplodes = null, tutorial = null, aiDifficulty = null, lock = null, commander = null, key = null, routeFind = false, glide = false, wake = null, toonInk = null, driveSurface = null, touch = false, touchView = null, courseTouch = null, runner = null, gearGranted = false, seats = null, seatUses = false, formSun = null, formLand = false, acts = false, tempo = null, keying = null, heldGates = null, trees = null, explored = null, styleMeter = null, xr = false, trigger = false, backdrop = false, flow = false, gusts = false, vayoGranted = false, knock = null, roll = null, rollWaits = false, stills = false, place = null, veils = null, stairs = null, barriers = null, roomLit = false, landHold = false, shipSea = null } = {}) {
   // the bank as the page reads it (pageFigures): every flag below reads it, so the branches it needs are emitted
   const PAGE = pageFigures(figures0 || {}), figures = PAGE.figs;
   // distortion (rupa): drawn only when a block's matter has a yield, so every other page keeps its bytes
@@ -1173,6 +1176,7 @@ export function controllableChannelScript(entities, camera, figures0, { elementa
   // by how hard the craft is driven, e.thrust)
   const figDrives = Object.values(figures || {}).some((f) => f && Array.isArray(f.thrusters) && f.thrusters.some((t) => t && t.kind === 'drive'));
   // (an assault frame's thrust, assault-frame/figure.js: thrusters of kind `flame`, layered fire, frame-flame.js)
+  const frameWear = vehicleBloom && figHasForm && Object.values(figures || {}).some(f=>f?.frame?.wear);
   const figFlames = Object.values(figures || {}).some((f) => f && Array.isArray(f.thrusters) && f.thrusters.some((t) => t && t.kind === 'flame'));
   // (an assault frame's edge, its forearm's titanium blade: assault-frame/figure.js `edge`, frame-edge.js)
   const figEdges = Object.values(figures || {}).some((f) => f && f.edge && f.edge.bone);
@@ -1846,14 +1850,21 @@ function __formLights(F) {
 // how much of the sky each slot throws back: polished metal most, the clearcoat and the glass, then the rest
 const ENV_GAIN = { alloy: 1.6, paint: 0.95, glass: 1.2, carbon: 0.8, brake: 1.1 };
 // (a material each bone: the status tints its own uniforms on it; the program is shared)
-function __formMat(F, name) {
+${frameWear ? 'const __frameWearShader = '+industrialFinish.toString()+';\n'+frameFinish.toString()+'\n' : ''}${vehicleBloom ? vehicleLamp.toString() + '\n' : ''}function __formMat(F, name${vehicleBloom ? ', model' : ''}) {
   const P = F.materials[name] || {}, ex = F.exposure || 1;
   const m = new THREE.MeshPhysicalMaterial({ ...P, vertexColors: true, side: THREE.DoubleSide, envMap: __formEnv(F), envMapIntensity: ENV_GAIN[name] ?? 0.85 });${formLand ? `
   // (on a form page the renderer's curve tones it with the land: no curve of its own)
   m.userData.cast = true;` : `
   // (a filmic curve on the lit colour, before it is encoded: the world's paint is drawn as it is)
   m.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <tonemapping_fragment>', '{ vec3 x = gl_FragColor.rgb * ' + ex.toFixed(3) + '; gl_FragColor.rgb = clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0); }\\n#include <tonemapping_fragment>'); };`}
-  // (the rig: its sky over its ground in the body's own shader; the kit adds no tone of its own here)
+${vehicleBloom ? `  if (model === 'vehicle' && window.__mojFrame?.bloom) {
+    const enable = vehicleLamp(m, name);
+    if (enable) {
+      enable(true);
+      ${formLand ? '' : 'm.onBeforeCompile = () => {};' }
+    }
+  }
+` : ''}  // (the rig: its sky over its ground in the body's own shader; the kit adds no tone of its own here)
 ${place ? `  if (__castNow) { m.userData.env0 = m.envMapIntensity; (__castNow.mats || (__castNow.mats = [])).push(m); }
 ` : ''}  return castKit.patch(m, __formRig(F), { register: 'western', surface: 'form' });
 }
@@ -1867,7 +1878,7 @@ function __formBone(fig, P) {
   for (const [start, count, mi] of P.groups) geo.addGroup(start, count, mi);
   geo.computeBoundingSphere();
   __formLights(F);
-  const mesh = new THREE.Mesh(geo, P.mats.map((name) => __formMat(F, name)));
+  const mesh = new THREE.Mesh(geo, P.mats.map((name) => __formMat(F, name${vehicleBloom ? ', fig.model' : ''})));
   mesh.receiveShadow = true;
   return mesh;
 }` : ''}
@@ -2054,7 +2065,7 @@ function __castMR(fig, c, n) {
   m.userData.cast = true;
   return m;
 }
-` : ''}${figMerge ? mergedFigureScript({ cast: !!cast, scaled: bodyScaled, pose: figPose, rig: figHasCast, resp: figHasResp }) : ''}${figOneDraw ? oneDrawScript() : ''}${figFar ? farFigureScript() : ''}${figFlames && wake ? frameWakeScript(wake) : ''}${figEdges ? frameEdgeScript() : ''}${figFlames ? frameFlameScript() : ''}${figDrives ? `// A DRIVE'S EXHAUST (a craft's \`thrusters\` of kind \`drive\`, craft-form.js): its mouth's flare, a soft disc of its glow
+` : ''}${figMerge ? mergedFigureScript({ cast: !!cast, scaled: bodyScaled, pose: figPose, rig: figHasCast, resp: figHasResp }) : ''}${figOneDraw ? oneDrawScript() : ''}${figFar ? farFigureScript() : ''}${figFlames && wake ? frameWakeScript(wake) : ''}${figEdges ? frameEdgeScript() : ''}${figFlames ? frameFlameScript() + (vehicleBloom ? framePulse.toString()+'\n'+driveVector.toString()+'\n' : '') : ''}${figDrives ? `// A DRIVE'S EXHAUST (a craft's \`thrusters\` of kind \`drive\`, craft-form.js): its mouth's flare, a soft disc of its glow
 // over the nozzle that swells and brightens as the craft is driven harder, and its plume, a cone of its glow trailing a
 // few mouths aft with a white-hot core, long at full throttle and short at idle; flattened to a slit's mouth
 let __driveTex = null;
@@ -2143,7 +2154,10 @@ ${figSkinParts ? `  // (one skin: every bone posed, a part's or none, and the sk
   group.userData.rigFig = { fig, boneMeshes, mix: {}, blendTime: b.blendTime, lookA: 0,
     yaw: b.yawOffset != null ? b.yawOffset : -Math.PI / 2, headTrack: b.headTrack || null${figSkinParts ? `, ...(__skinned ? { meshes: [...__skinned, ...boneMeshes.filter((m) => m && m.isMesh)] } : {})` : ''} };${figOneDraw ? `
   if (fig.oneDraw) __oneDraw(fig, group, boneMeshes);   // one draw a lit figure (merged-figure.js)` : ''}
-  // muzzle locator: an empty child of the weapon bone mesh at the muzzle's bone-local rest point,
+${frameWear ? `  if ((b.figure==='frame-vanguard'||b.figure==='frame-ally-cole') && fig.frame?.wear && fig.frame.wear !== 'factory' && !fig.oneDraw && !fig.wreck) {
+    frameFinish(THREE,group,fig,boneMeshes,__frameWearShader,typeof __industrialMask==='undefined'?null:__industrialMask,b.figure==='frame-ally-cole')(fig.frame.wear==='battered'?'veteran':'worked');
+  }
+` : ''}  // muzzle locator: an empty child of the weapon bone mesh at the muzzle's bone-local rest point,
   // so its world position IS the live weapon tip (rides every clip). Shot fx originate here.
   if (fig.muzzle) {
     const mbi = fig.bones.findIndex((bn) => bn.id === fig.muzzle.bone);
@@ -2200,7 +2214,7 @@ ${figSkinParts ? `  // (one skin: every bone posed, a part's or none, and the sk
       loc.add(holder);
       const len = th.len || th.size * 4, rad = th.size;${figDrives ? `
       if (th.kind === 'drive') { jets.push(__driveJet(th, holder, len, rad)); continue; }` : ''}${figFlames ? `
-      if (th.kind === 'flame') { jets.push(__flameJet(th, holder, len, rad)); continue; }` : ''}
+${vehicleBloom ? "      if (th.kind === 'flame' && th.role === 'main') { jets.push(framePulse(THREE, th, holder)); continue; }\n" : ''}      if (th.kind === 'flame') { jets.push(__flameJet(th, holder, len, rad)); continue; }` : ''}
       const coneG = new THREE.ConeGeometry(rad, len, 10, 1, true);
       coneG.translate(0, len / 2, 0);
       const core = new THREE.Mesh(coneG, new THREE.MeshBasicMaterial({ color: new THREE.Color(0x8fd0ff), transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
@@ -6257,7 +6271,7 @@ function __updateThrusters(dt) {
     if (!rf || !rf.jets) continue;
     const want = Math.max(0, Math.min(1, e.thrust || 0));
     rf.thrustAmt = (rf.thrustAmt || 0) + (want - (rf.thrustAmt || 0)) * Math.min(1, (dt || 0) * 16);
-    const amt = rf.thrustAmt;
+    const amt = rf.thrustAmt;${figFlames && vehicleBloom ? '\n    const vector = e.driveBurn && rf.jets.some(j=>j.pulse) ? driveVector(THREE, rf, e, __world.time, dt, amt) : null;' : ''}
     // thrust VECTORING: the engine's e.thrustYaw is the dash direction as a body-frame yaw
     // (0 = forward, + = right); the BACKPACK jets swivel so the exhaust blows OPPOSITE the
     // dash (left dash → flames out to the right). Eased as a heading vector (cos/sin) so a
@@ -6268,7 +6282,7 @@ function __updateThrusters(dt) {
     rf.jetVY = (rf.jetVY || 0) + (Math.sin(ty) - (rf.jetVY || 0)) * k;
     const jyaw = Math.atan2(rf.jetVY, rf.jetVX);
     for (let i = 0; i < rf.jets.length; i++) {
-      const j = rf.jets[i];
+      const j = rf.jets[i];${figFlames && vehicleBloom ? '\n      if (j.pulse) { if (vector) j.step(__world.time, vector.power, vector.dir, vector.rate, vector.flash, vector.assault); else j.step(__world.time, amt); continue; }\n      if (vector && j.kind === "flame" && !j.main) { j.holder.visible = false; if(j.flare)j.flare.visible=false; continue; }' : ''}
       if (amt < 0.02) { if (j.holder.visible) j.holder.visible = false;${figDrives || figFlames ? ' if (j.flare) j.flare.visible = false;' : ''} continue; }
       j.holder.visible = true;${figFlames ? `
       if (j.kind === 'flame') { __flameStep(j, amt, i); continue; }` : ''}${figDrives ? `
@@ -6882,7 +6896,7 @@ ${glide ? `  // Read the posed bone after both bodies sync. Keep the camera's wo
     }
     e.transform.pos = p.toArray();
   }
-` : ''}  if (__ctrlOwnsCamera${xr ? ' && !__xrCtl' : ''}) __driveCamera(dt);${shipSea?.harbor ? " if (__harbor) __harbor(__world.camera, __world.byId.ship, dt);" : ""}${seats && seats.frame === 'split' ? '\n  __splitDrive(dt);   // (a view a seat: its camera)' : ''}${xr ? '   // (in the headset the head is the camera)' : ''}${figPose ? `
+` : ''}  if (__ctrlOwnsCamera${xr ? ' && !__xrCtl' : ''}) __driveCamera(dt);${shipSea?.harbor ? " if (__harbor) __harbor(__world.camera, __world.byId.ship, dt);" : ""}${seats && seats.frame === 'split' ? '\n  __splitDrive(dt);   // (a view a seat: its camera)' : ''}${xr ? '   // (in the headset the head is the camera)' : ''}${gForce ? '\n  window.__mojFrame?.accelerate?.(__ctrlOwnsCamera ? __world.byId[__world.pilotId] : null, __world.time);' : ''}${figPose ? `
   __poseFrame();   // (the pose grade cut in on the figures a close shot is on)` : ''}${figFar ? `
   __farFrame();   // (a figure far off drawn as its far twin)` : ''}${tempoLook ? `
   // a moment's look over the world's grade (channels/grade.js), by the moment's weight; its impact frame hard for its

@@ -514,6 +514,20 @@ export function buildRulesFrame(E) {
     e.gaitPhase = (e.gaitPhase || 0) + (e.locomotion === 'forward' ? (hs * dt) / (r.stride ?? 9) : e.boosting ? 1.2 * dt : 0.4 * dt);
     // (the burn the page's thrusters draw: full in a quick boost, hard climbing, then boosting in the air and on the ground; off)
     e.thrust = inQb || e.ab || lunging ? 1 : e.ascending ? 0.85 : e.boosting ? (e.airborne ? 0.75 : 0.6) : 0;
+    // Visual telemetry only, in world coordinates. Keep drive demand separate
+    // from drift, gravity, recharge, equipment costs and impact recoil.
+    const burn=e.driveBurn||(e.driveBurn={});
+    const quickRate=inQb?(C.qb??600)/Math.max(.01,M.qbTime??.24):0;
+    burn.rate=quickRate+(e.ab?(C.ab??440):0)+(e.boosting?(C.boost??260):0)+(e.ascending?(C.ascend??520):0);
+    burn.quick=inQb; burn.assault=!!e.ab;
+    if(e.ab&&abEdge)burn.started=e.frTime;
+    burn.ignition=e.ab&&e.frTime-(burn.started??-1) < .11 ? (C.abStart??380) : 0;
+    const headingDrive=inQb?e.qbDir:e.ab?aimDir(t.heading,e.aimPitch*.6):lunging?e.v:e.boosting?dir:null;
+    const horizontal=inQb||e.ab||lunging||e.boosting;
+    const bx=headingDrive?headingDrive[0]:horizontal?fx:0, by=headingDrive?headingDrive[1]:horizontal?fy:0;
+    const bn=Math.hypot(bx,by)||1;
+    burn.x=bx/bn; burn.y=by/bn;
+    burn.z=e.ascending?1:e.ab||lunging?headingDrive[2]/bn:0;
     if (e.ab || lunging) e.locomotion = e.airborne ? 'hover' : 'boost';
     else if (stuck) e.locomotion = e.airborne ? 'hover' : 'idle';
     e.braced = stuck ? 'stick' : e.brace ? 'wind' : null;

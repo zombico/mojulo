@@ -971,10 +971,10 @@ function booster(K, sk, id, cls) {
         });
       }
     }
-    // (the bells, under the cowl's lower back)
+    // The four-port pack has shallow annular seats. Its outer bells pivot on the renderer's ball joints.
     const bells = kind === 'heavy' ? { n: 6, cols: 3, rt: 0.15, rm: 0.27, L: 0.55, dx: 0.56 * s, dz: 0.56 }
       : kind === 'light' ? { n: 2, cols: 2, rt: 0.15, rm: 0.3, L: 1.2, dx: 0.48 * s, dz: 0 }
-        : { n: 4, cols: 2, rt: 0.16, rm: 0.3, L: 0.62, dx: 0.6 * s, dz: 0.6 };
+        : { n: 4, cols: 2, rt: 0.16, rm: 0.3, L: 0.10, seat: 0.29, dx: 0.6 * s, dz: 0.6 };
     const rows = bells.n / bells.cols;
     K.box([0, -0.82, -0.35 * chh], [cw * 0.85, 0.4, (rows === 1 ? 0.5 : 1.0) * chh * 0.6], 'gunmetal', { ch: 0.05 });
     for (let i = 0; i < bells.n; i++) {
@@ -982,7 +982,7 @@ function booster(K, sk, id, cls) {
       const x = (c - (bells.cols - 1) / 2) * bells.dx, zz = -0.35 * chh + (r - (rows - 1) / 2) * bells.dz * (rows > 1 ? 1 : 0);
       const p0 = [x, -0.98, zz], p1 = add(p0, mul(dir, bells.L));
       K.cyl(add(p0, mul(dir, -0.1)), add(p0, mul(dir, 0.04)), bells.rt * 1.35, bells.rt * 1.35, 'gunmetal', { n: 10, smooth: false });
-      K.bell(p0, p1, bells.rt, bells.rm, { n: 12 });
+      K.bell(p0, p1, bells.seat ?? bells.rt, bells.rm, { n: 12 });
       if (kind === 'light') for (const tt of [0.3, 0.6]) K.cyl(lerp(p0, p1, tt), lerp(p0, p1, tt + 0.05), bells.rt + (bells.rm - bells.rt) * (tt * 0.6) + 0.03, bells.rt + (bells.rm - bells.rt) * (tt * 0.6) + 0.03, 'gunmetal', { n: 12, smooth: false });
       sk.thrusters.push({ bone: 'booster', at: add(B, p1), dir, r: bells.rm, kind: 'main' });
     }
