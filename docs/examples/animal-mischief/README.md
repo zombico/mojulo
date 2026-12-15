@@ -143,6 +143,10 @@ Search all three bins to enable **Next night** in the backpack. The nine dishes 
 
 Enter the pumpkin patch from the fence or press **G** to start beside the loose soil near the back door. Hold **Q / L1** to sniff the mound, release, then press **E**. Grande plants his hind paws, rakes the soil six times and pockets a golden acorn. This fifth keepsake stays in the backpack across nights. Once collected, the disturbed ground remains and its scent disappears.
 
+### Ground walk
+
+Walk with **WASD** to see Grande pace. The front paw follows the hind paw on the same side, with a brief overlap across pairs. The stride follows distance travelled, so pushing into a closed fence stops the cycle. The shoulders and hips twist against one another as the nose looks around. The pad paths assume flat ground and straight travel. Turns use a body lean and the slope follows the root. **Shift** still selects the gallop. The narrow walk uses its own fence and branch targets.
+
 ### Above the lane
 
 Press **0** to start on the fence above the pumpkin patch. Leave the camera where it starts for these directions.

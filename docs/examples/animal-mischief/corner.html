@@ -114,6 +114,7 @@ import {menu,souvenirs,bins,storageKey,backpack,stashPicnic,reward,collect,eat,n
 import {trinket,startDial,turn as turnDial,warmth,listen,rummage,makeBin} from 'bin';
 import {fenceSteps,fenceGrip,supports,canClimb,fencePose,footHeight,handOffset,anchorHeight,shaftPose,trunkPose,transfer,roofHeight,jumpPose,maxJump} from 'climb';
 import {residentialRow,sharedGardens} from 'residential';
+import {cycle,pawStep} from 'pace';
 import {gardens,gardenAt,lots,rear as gateLine,garages,onRoof,highRoutes,highStep,supportPoint,rails,cap,railWidth,stride,footfall,nearRail,along,landing,yardAt,spots} from 'yards';
 import {end,routines,smooth,timeLabel,windowFade} from 'evening';
 import * as T from 'three';
@@ -1129,24 +1130,63 @@ function placeLeg({side,front,upper,lower,tip,ends},amount,lean){
  tip.position.lerp(target,amount);
  const shift=tip.position.clone().sub(paw);
  for(const end of ends)end.position.add(shift);
+ solveStep(upper,lower,tip,first,second,side,front,amount,.42,.0018);
+}
+function solveStep(upper,lower,tip,first,second,side,front,amount,outward,minRadiusSq){
  // Bias the hinge outward, folding elbows back and knees forward.
  const span=tip.position.clone().sub(upper.position);
  const len=Math.max(.001,span.length()),dir=span.divideScalar(len);
- const bend=new V(.42*side,front?-1:1,0);
+ const bend=new V(outward*side,front?-1:1,0);
  bend.addScaledVector(dir,-bend.dot(dir)).normalize();
  const a=first.length(),b=second.length();
  const split=T.MathUtils.clamp((len*len+a*a-b*b)/(2*len),.12*len,.88*len);
- const radius=Math.sqrt(Math.max(.0018,a*a-split*split));
+ const radius=Math.sqrt(Math.max(minRadiusSq,a*a-split*split));
  const hinge=upper.position.clone().addScaledVector(dir,split).addScaledVector(bend,radius);
  lower.position.lerp(hinge,amount);
  alignBone(upper,first,lower.position.clone().sub(upper.position));
  alignBone(lower,second,tip.position.clone().sub(lower.position));
 }
+// Start from the middle of the all-fours clip so the hands, feet and
+// backpack have a stable reference frame. The hips and shoulders lead
+// each other slightly. Keep the nose steadier than the spine.
+let walked=0,groundBlend=0;
+function groundPace(dt,distance,walking,settling){
+ if(!walking&&!settling){groundBlend=0;return}
+ if(walking)walked+=distance;
+ groundBlend=T.MathUtils.clamp(groundBlend+(walking?dt/.16:-dt/.12),0,1);
+ if(!groundBlend)return;
+ const w=smooth(0,1,groundBlend),phase=2*pi*walked/cycle;
+ const sway=Math.sin(phase+.08),bob=Math.cos(phase*2);
+ const bend=.075*Math.sin(phase-1.22)-.09*balance;
+ const shift=.035*sway*w,rise=(.041+.014*bob)*w;
+ for(const b of balancingBody){b.position.x+=shift;b.position.z+=rise}
+ rotate([bones.pelvis,bones.rump,...tail],bones.pelvis.position.clone(),0,.068*w*sway,-bend*w);
+ rotate([bones.torso,bones.neck,...face],bones.pelvis.position.clone(),-.099*w,-.064*w*sway,bend*w);
+ // A longer, independent glance once every four strides.
+ const curious=Math.sin(phase*.25);
+ rotate(face,bones.head.position.clone(),w*(.042*bob-.065+.084*curious),.058*w*sway,w*(.09*curious-.17*balance-bend*.62));
+ rotate(tail,bones.tail.position.clone(),w*(-.18+.057*Math.cos(phase*2-.87)),0,w*(.17*Math.sin(phase-1.1)-.33*balance));
+ for(const {side,front,upper,lower,tip,ends} of legs){
+  const step=pawStep(walked,side,front);
+  const first=lower.position.clone().sub(upper.position),second=tip.position.clone().sub(lower.position);
+  const old=tip.position.clone(),advance=step.forward/size;
+  // Tuck the elbows in and allow the shoulder blade to glide. A wider
+  // rear track leaves room for the near-side hand on the return stroke.
+  upper.position.lerp(new V(side*(front ? .169 : .219)+shift,(front ? .295:-.018)+advance*.39,
+   (front ? .29 : .285)+rise+.013*side*sway),w);
+  tip.position.lerp(new V(side*(front ? .173 : .215)+side*step.out,
+   (front ? .364:-.026)+advance,old.z-(front ? .043 : 0)+step.lift/size),w);
+  for(const end of ends)end.position.sub(old).add(tip.position);
+  rotate([tip,...ends],tip.position.clone(),((front ? .72 : 0)+step.curl)*w,0,-side*.064*w);
+  solveStep(upper,lower,tip,first,second,side,front,w,.72,.0003);
+ }
+}
+
 function narrowWalk(dt,distance){
  // Settle each paw as the chest comes over the cap, with
  // no cycling of the legs while standing still.
  const amount=climb?(climb.s.roof?0:climb.p.perch):Number(riding||!!branch||!!track);
- if(!amount){travel=pace=balance=0;return}
+ if(!amount){travel=pace=0;return}
  const walking=(riding||branch||track)&&!climb&&distance>0;
  if(walking)travel+=distance;
  pace+=(Number(walking)-pace)*(1-Math.exp(-dt*(walking?16:22)));
@@ -1285,7 +1325,7 @@ function view(index){
  if(garden.status().carrying)garden.drop();
  latched=looking=tracking=false;binBlend=0;
  if(heist)leaveBin();
- travel=pace=balance=0;camBlend=null;riding=false;track=climb=branch=jump=null;until=alert=0;seen=false;
+ groundBlend=walked=travel=pace=balance=0;camBlend=null;riding=false;track=climb=branch=jump=null;until=alert=0;seen=false;
  const n=Number(index);yardView=n===5||n===0||n===14;
  [x,y,yaw,facing,dist,height,pitch]=[
   [-.51,3.09,.058,-1.88,3.78,1.34,-.018],
@@ -1863,7 +1903,7 @@ function move(dt){
  }
  feedback(dt);
  const low=riding||track||branch||jump||wasClimbing||pose&&repose==='fours';
- animate(climb||riding||track||branch||jump?'fours':wasClimbing?'idle':moving?(run?'gallop':'trot'):pose?repose:'idle');
+ animate(climb||riding||track||branch||jump?'fours':wasClimbing?'idle':moving?(run?'gallop':'fours'):pose?repose:'idle');
  if(clips.fours===current)current.time=current.getClip().duration*(climb?climb.p.low*.34+.16*smooth(.94,1,climb.t):.5);
  mixer.update(dt);
  for(const [b,p,q] of saved){p.copy(b.position);q.copy(b.quaternion)}
@@ -1891,6 +1931,7 @@ function move(dt){
  }
  const yawDelta=facing-previousFacing;
  balance+=(T.MathUtils.clamp(Math.sin(yawDelta)/Math.max(.01,dt*6),-1,1)-balance)*(1-Math.exp(-dt*8));
+ groundPace(dt,Math.hypot(x-ox,y-oy),moving&&!low&&!run&&!climb,!moving&&!low&&!pose&&!climb);
  narrowWalk(dt,wasClimbing?0:Math.hypot(x-ox,y-oy));
  feet.visible=(!climb&&!jump)||z<.05;feet.position.set(x,y,z+.029);
  feet.scale.set(riding||track||branch ? railWidth*1.16 : 2.14,riding||track||branch?1.14:1.58,1);
