@@ -92,6 +92,7 @@ vesper.laws = 26;
 // Balance the forearm against the exposed upper arm under the detached sleeve.
 vesper.tune = { ...vesper.tune, upperArm: 1.045, forearm: .84 };
 vesper.animeNeck = 'segmented';
+vesper.animeElbows = true;
 vesper.outfit.laws = 20;
 vesper.outfit.language.construction = 'tailored';
 vesper.outfit.language.outer.cloth = 'silk';

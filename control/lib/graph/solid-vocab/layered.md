@@ -292,6 +292,8 @@ tracks use 0.08, 0.058 and 0.046 respectively. On a jog or sprint, elbowSwing va
 to 45 degrees either side of elbowBend. Set elbowSwing to 0 for a fixed bend. On a walk, elbowSwing
 is added to elbowBase. For example, `"motion":{"jog":{"armLag":0.05,"elbowSwing":8}}`.
 Request the matching gait with walkStop, jogStop or sprintStop to carry that stride into the stop.
+Set `spec.animeElbows: true` on an adult structured anime hero (anime proportions, hero laws 22 or later) to fit both arm rims and their caps to the existing elbow fold. This preserves the separate closed lofts, joint names and pose inputs. Omit it for the original overlap.
+
 Set spec.animeNeck to true on an adult structured anime hero (anime proportions, hero laws 22 or later) for a softer jaw and nape. The matching crew tee and exposed neck root stay with the torso during head turns. Other neckline patterns keep their original fit. Omit it to keep the existing geometry.
 For the experimental three-span neck, use `spec.animeNeck: "segmented"`. It shares the realistic law 90 cervical solver, adds neckMiddle and neckUpper to the exported rig and keeps the same pose inputs. Use true for the original single span.
 
