@@ -309,6 +309,9 @@ export function validateRig(rig) {
     if (b.align !== undefined && !(Array.isArray(b.align) && b.align.length === 2 && b.align.every((j) => joints[j]) && b.align[0] !== b.align[1])) throw new Error(`station-loft-rig: bone ${b.id}.align must name two different joints`);
     boneIndex[b.id] = i; return { id: b.id, head: b.head, tail: b.tail, ...(b.aux ? { aux: [...b.aux] } : {}), ...(b.align ? { align: [...b.align] } : {}), ...(b.parent ? { parent: b.parent } : {}), ...(twistPairFor(b.head, b.tail) ? { twist: twistPairFor(b.head, b.tail) } : {}) };   // a bone spanning the neck turns with it
   });
+  if (rig.pelvicRoll && bones[boneIndex.pelvis]?.align && joints.hipR && joints.hipL) {
+    bones[boneIndex.pelvis].socketPivot = true;
+  }
   for (const [name, bid] of Object.entries(rides)) if (boneIndex[bid] === undefined) throw new Error(`station-loft-rig: joint ${name} rides unknown bone ${bid}`);
   // riding must resolve: a joint rides a bone whose head and tail are core or ride bones that resolve first
   const placed = new Set(Object.keys(joints).filter((n) => !rides[n])); let progress = true;
@@ -407,6 +410,16 @@ function foldPoints(nodes, F, frames = null) {
  * two joints whose line is the primary direction in place of head → tail (a pelvis turned by its hip line alone, whatever
  * the spine above does to its tail); the bone still sits at its head and its length is still head → tail. */
 function boneFrame(bone, rest, nodes) {
+  const frame = orientedFrame(bone, rest, nodes);
+  if (!bone.socketPivot) return frame;
+  // The lumbar hub sits behind the femoral heads. Keep the bone's bind
+  // origin, but turn its skin about the line through both solved sockets.
+  const midpoint = points => mul(add(points.hipR,points.hipL),.5);
+  frame.head = sub(midpoint(nodes),mv(frame.m,sub(midpoint(rest),frame.restHead)));
+  return frame;
+}
+
+function orientedFrame(bone, rest, nodes) {
   // a whole-body turn (`body`, rigNodesAt): the frame of the upright solve, turned by the body's own rotation — a bone's
   // own line alone would leave its spin to the shortest arc, which twists a head or a hand past a quarter turn
   if (nodes.$body) {
@@ -480,10 +493,10 @@ function rollSeat(nodes) {
   const up = unit(cross(axis,tilt)), forward = cross(up,axis);
   const load = side => {
     const leg = unit(sub(nodes['knee'+side],nodes['hip'+side]));
-    const t = Math.min(1,Math.max(0,(dot(leg,up)+.78)/.99));
+    const t = Math.min(1,Math.max(0,(dot(leg,up)+.66)/.90));
     return t*t*(3-2*t)*Math.min(1,Math.max(0,dot(leg,forward)/.65));
   };
-  const angle = Math.min(load('R'),load('L')) * 31*Math.PI/180;
+  const angle = Math.min(load('R'),load('L')) * 37*Math.PI/180;
   if (!angle) return;
   const c = dmath.cos(angle), s = dmath.sin(angle);
   const rotated = add(mul(tilt,c),add(mul(cross(axis,tilt),s),mul(axis,dot(axis,tilt)*(1-c))));

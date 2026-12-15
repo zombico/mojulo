@@ -31,3 +31,5 @@ The upper neck now uses the neck texture through the shared throat boundary. The
 Law 90 now shares the upper thigh rotation across the pelvis, hip fold and thigh using a longer arc behind the socket. Pose previews and packs with corrective shapes also support two independent hip compression targets. Standard skeletal playback keeps the same bone count and four weight slots.
 
 In two-foot squats the pelvis now rolls with the solved thighs while the torso retains its authored lean. A gradual handoff across the waist and inner thighs spreads the bend across the seat. The planted foot targets stay fixed.
+
+The Law 90 pelvis rotates about the solved hip sockets. Deep two-foot squats allow a later tuck, and the central glute now follows part of the thigh rotation through the existing hip fold. No new bones or corrective targets are required.

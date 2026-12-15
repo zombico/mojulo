@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 import { heroRecord, expandLayeredManifest } from '../../mcp/tools/layered.js';
 import { compileLayered } from './station-loft.js';
-import { bindLayered, packLayeredRig, rigNodesAt, validateRig } from './station-loft-rig.js';
+import { bindLayered, boneFrames, packLayeredRig, rigNodesAt, validateRig } from './station-loft-rig.js';
 import { correctiveRest } from './body-relational-correctives.js';
 import { poseLayered } from './hero-gesture.js';
 import { hipOffsets } from './hip-support.js';
@@ -22,6 +22,12 @@ it('carries both hip targets through the shared rings and into clip keys', () =>
   const dist = (a,b)=>Math.hypot(...a.map((x,k)=>x-b[k]));
   for (const pose of [{crouch:.72,hinge:32},poses[1],{...poses[1],facing:15}]) {
     const prev = rigNodesAt(fixed,pose).nodes, now = rigNodesAt(R,pose).nodes;
+    const pelvis = boneFrames(R,R.joints,now)[R.boneIndex.pelvis];
+    for (const side of ['R','L']) {
+      const socket = R.joints['hip'+side];
+      const moved = pelvis.m.map((row,j)=>pelvis.head[j]+row.reduce((sum,k,i)=>sum+k*(socket[i]-pelvis.restHead[i]),0));
+      expect(dist(moved,now['hip'+side])).toBeLessThan(1e-5);
+    }
     for (const id of ['ankleR','ankleL','kneeR','kneeL','hipR','hipL','navel','neckHub']) {
       expect(now[id]).toEqual(prev[id]);
     }
@@ -44,6 +50,23 @@ it('carries both hip targets through the shared rings and into clip keys', () =>
     const offsets = hipOffsets(mesh,target);
     expect(Object.keys(offsets).some(id=>id.startsWith('pelvis/bridge'+side))).toBe(true);
     expect(Object.values(offsets).every(p=>p.every(Number.isFinite))).toBe(true);
+  }
+  // Check motion as well as driver activation.
+  // Follow the same point on the back of the pelvis as the knees close.
+  const half = poseLayered(mesh,recipe,{crouch:.32,hinge:14},{R,skin});
+  const [radius,,level] = R.joints.hipR;
+  const relative = (frame,i)=>frame.mesh.vertices[i].map((x,k)=>x-frame.nodes.pelvisHub[k]);
+  for (const sign of [-1,1]) {
+    let peak = -1;
+    mesh.vertices.forEach(([x,y,z],i)=>{
+      if (mesh.provenance[i].part !== 'pelvis' || Math.abs(x/radius-.8*sign)>.2 ||
+          Math.abs((z-level)/radius-.3)>.32) return;
+      if (peak<0 || y<mesh.vertices[peak][1]) peak=i;
+    });
+    expect(peak).toBeGreaterThanOrEqual(0);
+    const travel = dist(relative(half,peak),relative(squat,peak));
+    expect(travel).toBeGreaterThan(.1*radius);
+    expect(travel).toBeLessThan(.55*radius);
   }
   const bend = t=>poses[Math.round(t*2)];
   bend.once = true;

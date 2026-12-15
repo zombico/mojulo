@@ -55,3 +55,9 @@ The ordinary World pack receives the skeletal change. The extra contact shapes a
 The two-foot solve now turns the pelvis around its lateral axis after leg placement and before the hip folds. The lesser forward flexion of the two solved legs drives up to 31° of roll. Single-support and free-leg poses skip this rotation. This adds no bones. The waist and medial thigh weights are shared across poses.
 
 Compared with 0bee6184, at the 102° planted pose the 95th percentile stretch ratio of bridge edges fell from 2.72 to 1.53 on Mei and from 5.07 to 2.08 on Jonah. The measurement divides posed length by bind length for unique edges touching a pelvis/bridge vertex with bind length over 2 mm. The rear waist takes more of the bend. Check transitions into single support and garment fit before promotion.
+
+## Socket pivot and glute follow-through
+
+The next pass moves the pelvic skin pivot to the midpoint of the solved socket line while retaining the bind origin. The two-foot bend now uses up to 37° of counter-rotation relative to the torso hinge, superseding the earlier 31° tuning. This approximates the orientation of the underside of the pelvic girdle. It does not simulate pelvic floor tissue.
+
+The upper seat stays tied to the waist, while a rear and lateral weight field gives the central seat a share of the existing half-angle fold. On the same 76° to 102° planted test the peak vertices moved 21.8 mm on Mei and 24.9 mm on Jonah relative to the lumbar hub. The bridge edge stretch at the 95th percentile was 1.45 and 1.94 at 102°. Rear waist stretch at that percentile increased from 1.38 to 1.45 and 1.42 to 1.48. These are comparison measurements on the two review builds.

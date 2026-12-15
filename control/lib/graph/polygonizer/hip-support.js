@@ -39,7 +39,11 @@ export function fitHipSupport(recipe) {
       // The pelvic bridge and inner leg need the same weights even near
       // the midline, where the lateral rotor alone would fall back to
       // two different rigid bindings. Hand off to the femur gradually.
-      const w = Math.max(original, ease((d+.12)/.25)*ease((1.32-d)/.32));
+      // Carry the rear mass on the half-angle fold, fading into the
+      // lumbar belt above and the ordinary femur blend below.
+      const glute = ease((rear-.23)/.43)*ease(Math.abs(x)/(.8*hip[0]))*
+        ease((d+.58)/.62)*ease((.82-d)/.68);
+      const w = Math.max(glute,original, ease((d+.12)/.25)*ease((1.32-d)/.32));
       if (!w) continue;
       const id = row.id+'.'+slot, fold = 'hipFold'+side, leg = 'thigh'+side;
       const old = blend[id] ?? blend[row.id] ?? {[bind.bone]:1};
@@ -53,6 +57,9 @@ export function fitHipSupport(recipe) {
       const middle = 2*share*(1-share)*(1.63-.58*back);
       const hinge = Math.min(2*share,2*(1-share),middle);
       const target = {pelvis:1-share-hinge/2,[fold]:hinge,[leg]:share-hinge/2};
+      const carry = Math.min(target.pelvis,.40*glute);
+      target.pelvis -= carry;
+      target[fold] += carry;
       const weights = {};
       for (const name of new Set([...Object.keys(old),...Object.keys(target)])) {
         const value = (old[name]??0)*(1-w)+(target[name]??0)*w;
