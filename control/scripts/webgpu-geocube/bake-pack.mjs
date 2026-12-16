@@ -1,4 +1,4 @@
-// bake-pack.mjs <pack>/mojulo <name> [<out>]  ->  <out>/geocube.html and <out>/packs/<name>/{scene.bin, scene.json, field/…, tex/…}
+// bake-pack.mjs <pack>/mojulo <name> [<out> [--wide-plank]]  ->  <out>/geocube.html and <out>/packs/<name>/{scene.bin, scene.json, field/…, tex/…}
 // (<out>: ./webgpu-geocube unless said). A research spike: mojulo's geocubes drawn by WebGPU with nothing between, fed
 // by the handoff pack export_model writes for Unreal (`engine: 'unreal'`, and `land: 'field'` for a path or a trail).
 // Serve <out> over http and open geocube.html?pack=<name>.
@@ -18,7 +18,9 @@ import { understory } from './understory.mjs';
 import { windField, windPageChannel, resolveTerrainWind, WIND_TAKERS } from '../../lib/graph/vegetation/wind.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), PACK = process.argv[2], NAME = process.argv[3];
-if (!PACK || !NAME) { console.error('usage: node bake-pack.mjs <pack>/mojulo <name> [<out>]'); process.exit(1); }
+if (!PACK || !NAME || process.argv[4] === '--wide-plank') { console.error('usage: node bake-pack.mjs <pack>/mojulo <name> [<out> [--wide-plank]]'); process.exit(1); }
+// Pass --wide-plank after the explicit output directory. Leave the source GLB untouched.
+const plank = process.argv.slice(5).includes('--wide-plank') ? (await import('./plank.mjs')).packedPlank : null;
 const ROOT = path.resolve(process.argv[4] || 'webgpu-geocube'), OUT = path.join(ROOT, 'packs', NAME);
 rmSync(OUT, { recursive: true, force: true }); mkdirSync(path.join(OUT, 'tex'), { recursive: true });
 const H = JSON.parse(readFileSync(path.join(PACK, 'handoff.json'), 'utf8'));
@@ -59,11 +61,13 @@ const bounds = { min: [1e9, 1e9, 1e9], max: [-1e9, -1e9, -1e9] };
 const material = (mi, name) => {
   if (matAt.has(mi)) return matAt.get(mi);
   const m = G.materials[mi], p = m.pbrMetallicRoughness || {};
+  const palette = plank?.(G, BIN, m);
   const water = /^form:sea|^water/.test(name);
   const out = {
     name: m.name, // (rock: how many times finer than the land's own the rock tile lies on it; 0, not rock. normal, orm: its own maps)
     rock: /^form:land:(cliff|rock)$/.test(m.name || '') ? 1 : /^isekai:(talus|pavement|rubble)$/.test(m.name || '') ? 2 : /^form:stones:/.test(m.name || '') ? 4 : 0,
-    normal: m.normalTexture ? image(m.normalTexture.index) : null, orm: m.occlusionTexture ? image(m.occlusionTexture.index) : p.metallicRoughnessTexture ? image(p.metallicRoughnessTexture.index) : null, tex: p.baseColorTexture ? image(p.baseColorTexture.index) : null,
+    normal: m.normalTexture ? image(m.normalTexture.index) : null, orm: m.occlusionTexture ? image(m.occlusionTexture.index) : p.metallicRoughnessTexture ? image(p.metallicRoughnessTexture.index) : null, tex: !palette && p.baseColorTexture ? image(p.baseColorTexture.index) : null,
+    ...(palette ? { plank: palette } : {}),
     cutoff: m.alphaMode === 'MASK' ? (m.alphaCutoff ?? 0.5) : 0, blend: m.alphaMode === 'BLEND' || water, alpha: (p.baseColorFactor || [1, 1, 1, 1])[3],
     unlit: !!m.extensions?.KHR_materials_unlit, leaf: /:crown$|:leaf|:blossom|:frond/.test(name), water, cloud: /cloud/.test(name),
     emissive: m.emissiveFactor || null,
