@@ -824,12 +824,43 @@ describe('staged catalyst reads', () => {
     const id = 'game-studio';
     for (const stage of ['start', 'book', 'delivery', 'build', 'play', 'reference', 'paint', 'compare', 'gap']) {
       const page = await getCatalystHandler({ id, stage });
-      expect(page).toMatchObject({ id, stage, origin: 'curated', version: 3 });
+      expect(page).toMatchObject({ id, stage, origin: 'curated', version: 4 });
       expect(page.body).not.toContain('## @');
       expect(Buffer.byteLength(JSON.stringify(page, null, 2) + '\n')).toBeLessThanOrEqual(512);
     }
     expect((await getCatalystHandler({ id })).body).toContain(CATALYST_CORE_PREAMBLE);
     await expect(getCatalystHandler({ id, stage: 'bogus' })).rejects.toThrow(/start, book/);
+  });
+
+  it('routes game work to compact creative loops with a way to verify each result', async () => {
+    const entry = await getCatalystHandler({ id: 'game-studio', stage: 'start' });
+    const loops = {
+      'shape-game': ['start', 'cube', 'resonance', 'co-op-screen', 'watched-sneak', 'escorting-party', 'combine', 'book', 'commission', 'seat', 'review', 'prove'],
+      'create-level': ['start', 'route', 'author', 'build', 'walk', 'consequence', 'repair', 'finish'],
+      'smart-clone': ['start', 'inventory', 'partial', 'recover', 'baseline', 'edit', 'verify', 'handoff'],
+    };
+    for (const [id, stages] of Object.entries(loops)) {
+      expect(entry.body).toContain(id);
+      const full = await getCatalystHandler({ id });
+      expect([...full.body.matchAll(/^## @([a-z-]+)$/gm)].map(m => m[1])).toEqual(stages);
+      for (const stage of stages) {
+        const page = await getCatalystHandler({ id, stage });
+        expect(page).toMatchObject({ id, stage, origin: 'curated' });
+        expect(page.body).not.toContain('## @');
+        expect(Buffer.byteLength(JSON.stringify(page, null, 2) + '\n')).toBeLessThanOrEqual(512);
+      }
+    }
+  });
+
+  it('documents every registered combination with its actual Cube conditions', async () => {
+    const { RESONANCES } = await import('../../graph/gameworld/resonance.js');
+    const read = stage => getCatalystHandler({ id: 'shape-game', stage });
+    const index = await read('resonance');
+    for (const { id, when } of RESONANCES) {
+      expect(index.body).toContain(id);
+      const page = await read(id);
+      for (const condition of when) expect(page.body).toContain(condition);
+    }
   });
 
   it('resolves a local revision before paging and refuses ambiguous names', async () => {

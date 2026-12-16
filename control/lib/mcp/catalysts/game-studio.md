@@ -4,12 +4,12 @@
   "name": "Design a playable game in one editable book",
   "summary": "Read one stage at a time with get_catalyst({id:'game-studio',stage:'start'}).",
   "valueHook": "Keep creative choices, playable rules and revisions together across sessions.",
-  "version": 3,
+  "version": 4,
   "category": "world-building",
   "tier": "design",
   "requires": { "protocols": [], "writeTarget": "none" },
   "parameters": [{ "name": "intent", "description": "The player's experience in the creator's words." }],
-  "mcpTools": { "mojulo": ["design_game", "get_game_vocab", "export_game"] }
+  "mcpTools": { "mojulo": ["design_game", "get_game_vocab", "export_game", "get_catalyst"] }
 }
 ---
 
@@ -19,7 +19,7 @@ Adapt each stage to the brief. Retrieve one stage by name or read the complete m
 
 ## @start
 
-Use design_game with readout:"studio". Art edit from an image? Read "reference". Existing book? Resume with {ref}. Otherwise send {world:{name}} for intake. stored:false gives no ref. Keep the player's action, goal and mood. Respect producer questions and review. Never invent answers or approval. With a clear draft request, choose reversible details. Read stage "book" next.
+Use get_catalyst({id,stage:"start"}) for one deeper loop. Exported project? smart-clone. Book with art reference? Read "reference" here. New game concept? shape-game. Level in a book? create-level. Otherwise resume design_game({ref,readout:"studio"}) or use {world:{name}} for intake. stored:false gives no ref. Respect review. Read "book" next.
 
 ## @book
 
