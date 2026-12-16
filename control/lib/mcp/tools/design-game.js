@@ -460,7 +460,7 @@ async function compileReadout(ref, world, { check = false, studio = false } = {}
   const report = walkReport(W, steps), walk = report ? { ...(report.plan ? { plan: report.plan } : {}), ...(check && report.unwalked ? { unwalked: report.unwalked } : {}) } : null;
   const levels = steps.filter((s) => s.key.startsWith('level-')).length;
   const held = studio && Object.entries(actions).filter(([, action]) => ['taken', 'edited', 'adopt'].includes(action));
-  return { ...(held?.length ? { held: Object.fromEntries(held) } : {}), ...deliveryPlan(W, steps), ...compileCheck(steps, { actions, row: (r) => SketchRepository.getByRef(r), budgetMs: runBudgetMs(), plannedBeats: plays?.planned.length ?? 0 }), ...(walk && Object.keys(walk).length ? { walk: { levels, ...walk } } : {}) };
+  return { ...(held?.length ? { held: Object.fromEntries(held) } : {}), ...deliveryPlan(W, steps, { studio }), ...compileCheck(steps, { actions, row: (r) => SketchRepository.getByRef(r), budgetMs: runBudgetMs(), plannedBeats: plays?.planned.length ?? 0 }), ...(walk && Object.keys(walk).length ? { walk: { levels, ...walk } } : {}) };
 }
 
 // the sport game's laws said when they hold too (gameworld/runner.js sportLaws, sportStyle)
