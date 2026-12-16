@@ -115,8 +115,8 @@ export function groundedPose(R, dof, { footY = {}, swing = {}, sink: sinkAt = nu
   if (Number.isFinite(sinkAt)) sink = sinkAt;
   const feet = {}; const heels = {}; const toeTurn = {};
   for (const S of sides) {
-    const { L, w, fk, y, heelRest, floor, reach } = legs[S];
-    let { heel } = legs[S], turn = 0;
+    const { L, w, fk, heelRest, floor, reach } = legs[S];
+    let { y, heel } = legs[S], turn = 0;
     // `swingFoot`: a foot in its timed swing follows its own shank at the ankle's rest angle (square to the shank, as it
     // stands), eased in off the push-off and held through the swing: the recovery's folding knee carries the toes out
     // behind, square to the tucked shank, and the knee driving through brings them round under it (held level instead,
@@ -143,7 +143,14 @@ export function groundedPose(R, dof, { footY = {}, swing = {}, sink: sinkAt = nu
     const x = fk[0] + (Number.isFinite(swing[S]) && Number.isFinite(flare[S]) ? flare[S] : 0);
     // still out of reach (a long stride at a light plant): the foot rises along its line until the leg reaches
     const hv = rotX(heelRest, shoe ? -Math.max(heel, shoe.pitch) : -heel);
-    const dh = Math.hypot(hip[0] - x - hv[0], hip[1] - y - hv[1]);
+    const dx = hip[0] - x - hv[0], hockY = hip[1] - hv[1];
+    // Short legs can swing farther back than they can reach horizontally.
+    // Raising that toe cannot help; shorten only the airborne target, never a planted step.
+    if (w === 0 && Number.isFinite(swing[S]) && Math.hypot(dx, hockY - y) > reach && Math.abs(dx) < reach) {
+      const fore = Math.sqrt(reach * reach - dx * dx);
+      y = Math.max(hockY - fore, Math.min(hockY + fore, y));
+    }
+    const dh = Math.hypot(dx, hip[1] - y - hv[1]);
     const zMin = hip[2] - (shoe ? shoe.toe : 0) - hv[2] - Math.sqrt(Math.max(0, reach * reach - dh * dh));
     if (z < zMin) z = zMin;
     feet[S] = [x, y, z]; heels[`heel${S}`] = -Math.round(heel * 1000) / 1000;   // the rig's heel word: negative raises the heel
