@@ -1,6 +1,6 @@
 # Catalyst orchestration after consolidation
 
-Studies 27–30 complete, study 31 proposed • December 16, 2026
+Studies 27–31 complete • December 16, 2026
 
 Can a fresh session take an existing game further while keeping the parts its creator likes? Start with one concrete request.
 
@@ -49,7 +49,7 @@ Rebuild, export the current gameRef and compare matched camera positions and tim
 
 Use local catalyst storage to save a method the creator chooses to retain. Apply it in a fresh session to a different book with a different layout and clock. Carry over the questions and checks. Resolve all refs, capabilities and creative choices anew. Test a missing dependency and an older method version. The original book must stay unchanged. Keep personal methods local. Use only our own fixtures and experiments for research.
 
-## 31 · Does the benefit travel?
+## Deferred · Does the benefit travel?
 
 Repeat the seaside courier brief and a held-out brief on another rail. Include an unfamiliar reference and a follow-up edit. Run fresh Sol and Astra sessions where available, comparing routes within each model. Exercise CLI and MCP separately. Record unavailable combinations. Check whether the ordinary user entry point discovers the route without a maintainer hint. Keep host instructions short and validate the ChatGPT adapter against the published core before recommending it to users.
 
@@ -276,3 +276,42 @@ The [synthetic checks](../control/scripts/studio-metacontext-check.mjs) cover si
 Try one optional path lookup on design_game shared by CLI and MCP. Lead with the saved field, any conflicting evidence and the relevant trace IDs. Fetch the full reasons on demand. Retain the existing ask and job records. On a consequential edit, capture which part of an earlier decision changes, what stays in force, and which build or play check supports the new claim. A missing reason must remain unknown.
 
 Show retention guidance according to the workspace. Both transports can reuse retained SQLite storage. An ephemeral workspace needs an explicit portable handoff. A handoff should carry the selected decisions and checks for that project alone. Test this on an existing 3D game through the ordinary studio entry before promoting any default. The target is a creative decision that affects what the engine builds and what a player can do.
+
+## Study 31 · Smart Clone on Warlords of Mars
+
+**Can a fresh agent revise a shipped 3D campaign without its creator's workspace?** Yes for this build and edit. We used [the published project](https://github.com/zombico/TF-warlords-of-mars-mojulo-demo/tree/021b3e478aa141e78b3afbd503d6fa59ed2b9824) and the [Mojulo version named in its README](https://github.com/zombico/mojulo/tree/cb99502458c44ea2edb35780fc040d33cb179509). The project includes recipes, scripts and a link to a game-specific starter. A standalone HTML file is a different experiment.
+
+### Two sources of evidence
+
+One fresh Astra session received a copy of the published files without Git history. It had the revision request from the start. It froze a recovery note before reading the engine. No private development conversation, original SQLite workspace or design ledger was provided. We asked it to make the first survey reading take six seconds and keep the other two at ten.
+
+- **From the output alone** it found the four chapters, completion gates, five store slices, the first chapter's 16 tasks, scan IDs t8, t9 and t12, specimen order and radius. It recognized separate task, cockpit and dialogue values. It described the worlds, player actions and shared state as an interpretation. The exported terrain cube does not establish the designer's original Cosmos choices.
+- **From the named engine** it found the authoring structure behind those values. The project starts with warlordsOfMarsStart, which delegates to warlordsCampaign. Its intent starts from mech-action. The agent put two changes into the project's build-levels.mjs before runSteps. One changes the carbonaceous reading. The other changes Cole's l1-hold line. The compiler derives the gauge. No changes to Mojulo were necessary.
+- **Independent control.** We started directly from the pinned factory and ran runSteps with the published ref sk_py0pw5ufz7 and world id wom. All four baseline level recipes matched byte for byte. Changing only /levels/survey/goal/operation/tasks/7/seconds changed the rule and gauge but left the spoken duration behind. Reconstructing both fields from the revised output regenerated all four revised recipes byte for byte. This is a generator comparison. There was no original decision ledger available for a matched second agent trial.
+
+### What changed in play
+
+The fresh build changed six existing files. They were the build override, verification, README, Survey recipe, Survey page and game shell. The other three chapter pages and recipes, campaign gates, UI and shared assets were unchanged. The packed Survey page matched the original after accounting for two timer arrays, two HUD maxima, one watch threshold, one contract value and one line of dialogue. The shell differed by one duration.
+
+We replayed the emitted EVENTS with the pinned event bus, starting each scan directly. Entering and leaving the real zone held progress outside and resumed inside. Each reading emitted one find at 6, 10 and 10 seconds respectively. The shipped baseline gave 10, 10 and 10.
+
+**A separate review found a dependency outside that diff.** On the fastest path, the original emitted a reminder at second 12 after a find at second 10. In the fresh build a reminder coincided with the find at second 6, and another came after the second beacon instruction. In the review copy we added a project-level condition to those two delayed messages. Each plays only if its original objective is still active. The original delays remain. This extra behavior lives in the page build, outside the recovered book.
+
+The review copy passed all four contract checks and nine event replays covering uninterrupted, interrupted and late entry at all three sites. Both reminders remained available on a late entry. Chromium opened Start through the campaign shell and rendered the Survey opening. We did not fly the entire mission or test the campaign end to end.
+
+### A small entry point for the next agent
+
+The [recipe indexer](../control/scripts/studio-smart-clone-study.mjs) was developed separately during the trial. The fresh session did not use it. It reads local JSON without executing project scripts. Run from control with Node 22 or later.
+
+```sh
+node scripts/studio-smart-clone-check.mjs
+node scripts/studio-smart-clone-study.mjs /path/to/export
+```
+
+For this published build the five JSON inputs totalled 1,499,371 bytes. The index was 2,072 bytes with its newline. It gives refs, gates, store names, terrain, camera, objective counts, scan paths, gauge comparisons and hashes. It omits dialogue and most scene detail. Follow the paths to inspect the relevant recipe before editing. These are byte counts for a selective view. The agent estimated 28–32 KB displayed during initial discovery. Neither number measures total model usage.
+
+### Decision
+
+Test Smart Clone as a way into an existing project. Keep new decisions local to the adopted copy and mark earlier rationale unknown. Separate the ability to inspect a recipe, regenerate it, and run a complete build. A candidate book that passes a recipe comparison still needs its shell, project scripts and assets. Review code before executing a cloned build.
+
+This result supports reducing bespoke instructions for locating existing rules and their dependencies. The native starter still did substantial work. The next test should withhold the matching starter or use an exported project that diverged from it. Require the agent to preserve a hand-authored change before allowing any regeneration.
