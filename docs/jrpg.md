@@ -552,3 +552,13 @@ Each step ends playable, and each is something a person can say that the words d
 idea is reached through the primitive that already owns it (a switch is a flag, an event page a scene's `if`, a
 transfer a megaworld's way), never rebuilt:
 1. **A bat's strike from the wing**, and a beast-kin's and a mascot's channel (their rigs have no person's hands).
+
+### Elemental impacts in Juice
+
+The default elemental bindings keep the standard hit steps. Fire adds `ignite`, ice adds `freeze`, thunder adds `thunder`, light adds `radiance` and dark adds `eclipse`. Thunder retains the short screen flash. The existing binding priority still applies, so a critical or a skill with its own landing can take precedence.
+
+The `ignite` impact samples the world fire kernel for flame motion, wind, embers, smoke and light. It expires locally without spreading fire, applying a burning status or changing damage. Ice shares the facet construction used by frost on bodies. Thunder follows the existing strike paths. Light and dark draw on aura shapes and colour bands. Water keeps its splash and surface behaviour.
+
+These names also work as ordinary puffs and beam impacts. For example, a skill can use `juice: { land: ['hit', { puff: 'freeze', color: '#77ffdd', scale: 1.2 }] }`. Each burst has a world-space anchor, camera-facing geometry, a feathered ground tint and a particle tail. The geometry uses one mesh per active burst. Its motion follows the moment clock, so a paused frame or a seek is reproducible. Reduced motion holds the lightning path steady and slows internal movement. Damage, status and ground physics are unchanged.
+
+From `control`, run `node scripts/element-lab.mjs > Elemental.html`. The comparison isolates the previous and current elemental puffs in the Three renderer. Shared hit sparks, screen flashes and actor reactions are omitted so the shapes can be compared at the same instant.

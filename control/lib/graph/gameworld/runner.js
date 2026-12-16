@@ -29,6 +29,7 @@
  *
  * Every run of the same world and the same store decides the same: no dice, no clock.
  */
+import { deliveryRules } from './delivery-goal.js';
 import { FRAME_TRACKS } from './frame-score.js';
 import { deskCast } from './temp-agency.js';
 import { CLERK_DESK } from './municipal.js';
@@ -119,6 +120,7 @@ import { BOSSES } from './bosses.js';
 import { bossSpec } from './boss-spec.js';
 import { botSpec } from './bot-spec.js';
 import { sideMapOf } from './side-map/scene.js';
+import { compileSideCampaign } from './side-map/campaign.js';
 import { sideMapBossCast } from './side-map/boss-cast.js';
 import { castleFigure, figuredBosses } from './metroidvania/bosses.js';
 import { isCastle, layCastle } from './metroidvania/castle.js';
@@ -231,6 +233,8 @@ const composedAudits = (audits, C, composite) => (Array.isArray(composite) ? aud
 // front and its result as its briefing and its HUD are: mission-mana.js MISSION_LOOK)
 function shellUi(G) {
   const S = shellUiLook(G);
+  if (G.ui?.menu && S.ui) S.ui.menu = G.ui.menu;
+  if (G.ui?.art && S.ui) S.ui.art = G.ui.art;
   // (and its menus' sound where the recorded library voices that set: the set its rail, its genre or its look asks for,
   // interface-look.js menuSoundSet; without the library its menus are as they were, silent)
   const set = S.ui ? menuSoundSet(G, S.ui.theme) : null;
@@ -661,8 +665,9 @@ export function runSteps(world, { ref, lookup, composite } = {}) {
     // (as many sixes of different people as its crowd rolls, geocity/crowd.js: a busy downtown two, a packed one three)
     const geo = s.section === 'geocity' ? G.levels[s.level]?.geocity ?? {} : null;
     const people = geo ? peopleExtra(G, { sets: crowdSets(geo), realistic: peopleOf(geo) === 'realistic', locale: geo.mix ?? null }) : null;
-    // (a side map's boss in its last room: side-map/boss-cast.js)
-    const sideBoss = s.section === 'sidemap' && G.levels[s.level]?.sidemap?.boss ? (ends) => sideMapBossCast(G, ends, { refs: bossRefs, ...(heroStature ? { stature: heroStature } : {}) }) : null;
+    // (a side map's last boss or a mid-stage arena: side-map/boss-cast.js)
+    const sideMap = s.section === 'sidemap' ? G.levels[s.level]?.sidemap : null;
+    const sideBoss = sideMap && (sideMap.boss || sideMap.zones.some(z => z.mini)) ? (ends) => sideMapBossCast(G, ends, { refs: bossRefs, ...(heroStature ? { stature: heroStature } : {}) }) : null;
     // (an office tower's desk, temp-agency.js: its shift's round in the ground floor's office, reception's word)
     // (City Hall's clerk's desk the same, its shift work orders, municipal.js)
     const desk = s.desk ? (ends) => deskCast(G, s, ends) : s.clerk ? (ends) => deskCast(G, s, ends, CLERK_DESK) : null;
@@ -686,11 +691,12 @@ export function runSteps(world, { ref, lookup, composite } = {}) {
   });
   // (the game made of the accepted levels only, when the ledger names them: composedStages; none accepted, no game yet)
   const C = composedStages(stages, levelRefs, map, onBoard ? undefined : composite);
-  if (C.stages.length) {
+  if (C.stages.length && (!G.campaign || C.stages.some(s => s.level === G.campaign.opening.id))) {
+    const campaign = G.campaign ? compileSideCampaign(G.campaign, G.id, id => C.refs[C.stages.findIndex(s => s.level === id)]) : null;
     const links = onBoard ? [] : gameLinks(C.stages, C.refs);
     const theme = paletteTheme(G);
     // (a megaworld's core is the game's end, its rings the shell's atlas, as a world without a book has them below)
-    const final = onBoard ? levelRefs[maps[maps.length - 1].at.slice(-1)[0]] : coreOf(G.megaworld, C.stages, C.refs);
+    const final = campaign?.fortress?.ref ?? (onBoard ? levelRefs[maps[maps.length - 1].at.slice(-1)[0]] : coreOf(G.megaworld, C.stages, C.refs));
     const atlas = !onBoard && G.megaworld ? atlasOf(G.megaworld, C.stages, C.refs) : null;
     // (a megaworld that keeps save points offers save slots at its title: game-manifest.js `slots`)
     const slots = atlas && G.megaworld.saves?.length ? SAVE_SLOTS : null;
@@ -700,8 +706,9 @@ export function runSteps(world, { ref, lookup, composite } = {}) {
     // (a world with a STORY told in missions, errand.js `mission`, and no front of its own: a title in the lower third,
     // continue (the level's own save), a new game, options and the credits, the last mission's win the end card)
     // (its credits, credits.js: the roll read from the recipe on its front, a front of their own where it has none)
-    const front = creditedFront(world, stagedFront(world, G.front ?? (G.errands?.some((E) => E.mission) ? STORY_FRONT : null)));
-    const game0 = { title: G.name ?? G.id, store: gameStore(world, B), levels: onBoard ? epochLevels(stages, levelRefs, maps, G) : gameLevels(C.stages, C.refs, C.map), ...(atlas ? { atlas } : {}), ...(slots ? { slots } : {}), ...(gameOver ? { gameOver: true } : {}), ...(battleNaming(G) ? { naming: battleNaming(G) } : {}), ...(final ? { final } : {}), ...(links.length ? { links } : {}), allow_unaudited: true, ...(theme ? { theme } : {}), shell: 'play', ...shellUi(G), ...(G.screen ? { screen: G.screen } : {}), ...(front ? { front } : {}), ...(G.hud ? { hud: G.hud } : {}), ...(Object.keys(skinRefs).length ? { wardrobe: wardrobeMenu(G) } : {}) };
+    const front0 = creditedFront(world, stagedFront(world, G.front ?? (G.errands?.some((E) => E.mission) ? STORY_FRONT : null)));
+    const front = campaign ? { ...front0, menu: [...new Set(['play', ...(front0?.menu ?? ['options'])])] } : front0;
+    const game0 = { title: G.name ?? G.id, store: gameStore(world, B), levels: onBoard ? epochLevels(stages, levelRefs, maps, G) : campaign ? [campaign.opening, ...campaign.worlds, ...(campaign.fortress ? [campaign.fortress] : [])].filter(r => r.ref).map(r => ({ ref: r.ref, title: r.name ?? G.levels[r.id].name ?? r.id })) : gameLevels(C.stages, C.refs, C.map), ...(campaign ? { campaign } : {}), ...(atlas ? { atlas } : {}), ...(slots ? { slots } : {}), ...(gameOver ? { gameOver: true } : {}), ...(battleNaming(G) ? { naming: battleNaming(G) } : {}), ...(final ? { final } : {}), ...(links.length ? { links } : {}), allow_unaudited: true, ...(theme ? { theme } : {}), shell: 'play', ...shellUi(G), ...(G.screen ? { screen: G.screen } : {}), ...(front ? { front } : {}), ...(G.hud ? { hud: G.hud } : {}), ...(Object.keys(skinRefs).length ? { wardrobe: wardrobeMenu(G) } : {}) };
     // THE GAME'S FLOW (game-flow.js): the world's own, its levels the refs of their first stages and a story moment's
     // cinematic on the stage the moment is bound to; else the flow the game has always had, with the story's opening,
     // prologue and ending placed in it (story.js GAME_SLOTS; the main quest's ending, played as a moment, when the story
@@ -723,7 +730,7 @@ export function runSteps(world, { ref, lookup, composite } = {}) {
       const staged = (st) => ((st.kind === 'cinematic' || st.kind === 'cutscene') && st.scene && boundRef(st.scene) ? { ...st, stage: boundRef(st.scene) } : st);
       if (!m.missing.length) flow = { ...m.flow, steps: Object.fromEntries(Object.entries(m.flow.steps).map(([id, st]) => [id, staged(st)])) };
     }
-    if (!flow && Object.keys(cinematics).length) flow = defaultFlow({ ...game0, cinematics });
+    if (!flow && (campaign || Object.keys(cinematics).length)) flow = defaultFlow({ ...game0, cinematics });
     // (a story slide's plate that names a character of the game, `who`, settled to the sketch the run makes of it: the
     // hero equipped (or as made), in a wardrobe skin it `wear`s, or a cast member; cut out of it when painted,
     // game/flow-plates.js castPlates)
@@ -849,6 +856,7 @@ function goalArgs(G, s, lastOf, ref, { fought = false, ride = null } = {}) {
     return { goal: (ends) => flightGoalMechanics(F, ends), goalCast: (ends) => flightGoalCast(F, ends), ...(legend ? { legend } : {}) };
   }
   const goal = G.levels[s.level]?.goal, foes = G.levels[s.level]?.foes !== undefined;
+  if (goal?.deliver) return { goal: (ends) => deliveryRules(goal.deliver, ends) };
   if (!goal && !foes) return {};
   const last = lastOf[s.level] === s.index;
   let own = {};
@@ -961,7 +969,7 @@ export const levelLit = (G, args) => {
 const levelPrint = (G, args, hostile) => (hostile ? fingerprint({ args, foes: bestiaryOf(G) }) : fingerprint(args));
 // the side maps' bosses: the roster ids their chains name, each minted through the hero door (bosses.js bossSpec)
 // (a worker bot, a roster boss with a `workbot` body, is stood as its card's rig: nothing to mint)
-const sideMapBossIds = (G) => [...new Set(G.ids.map((id) => G.levels[id].sidemap?.boss).filter((id) => id && !BOSSES[id]?.workbot))];
+const sideMapBossIds = (G) => [...new Set(G.ids.flatMap((id) => { const map = G.levels[id].sidemap; return map ? [map.boss, ...map.zones.map(z => z.mini)] : []; }).filter((id) => id && !BOSSES[id]?.workbot))];
 const sideMapBossRefs = (G, ref) => Object.fromEntries(sideMapBossIds(G).map((id) => [id, childRef(ref, `foe-${id}`)]));
 // a metroidvania's castle bosses (metroidvania/bosses.js CASTLE_FIGURES): each the box names, made by its door as
 // `boss-<id>`, the level standing it in its room once its foes join

@@ -82,7 +82,13 @@ describe('on the page', () => {
   });
 
   it('the status channel draws a power-up\'s flow only when a look asks for it', () => {
-    expect(statusScript({ 'power-up': LOOKS['power-up'] })).not.toContain('__elVayo');
+    const {debris,...noChips}=LOOKS['power-up'];
+    expect(debris).toBe('lift');
+    expect(statusScript({ 'power-up': noChips })).not.toContain('__elVayo');
+    const loose=statusScript({ 'power-up': LOOKS['power-up'] });
+    expect(loose).toContain('__elSolve(env,__elVayo');
+    expect(loose).not.toContain('__elVayo(P.S, E, age, true)');
+    expect(statusScript({ 'power-up': flowLook(noChips) })).toContain('__elVayo(P.S, E, age, true)');
     expect(statusScript({ 'power-up': flowLook(LOOKS['power-up']) }, [], { flow: { wind: [0, 0] } })).toContain('const __elVayo = ');
   });
 

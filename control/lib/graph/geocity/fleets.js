@@ -4,7 +4,7 @@
  * (a car shelf card, a realistic loft, a construction shelf machine), and the YARD each role is kept in (a parking
  * block given to it, design.js `yards`).
  *
- *   FLEETS        { <role>: { read, rows: [{ word, weight, paint?, extra?, stand?, brief? }] } }: civilian (the family
+ *   FLEETS        { <role>: { read, rows: [{ word, weight, paint?, extra?, stand?, brief?, card?, group? }] } }: civilian (the family
  *                 cars), taxi, police, ambulance, fire, garbage, utility, delivery (vans, a box truck and the small
  *                 city trucks), bus, construction, freight (the highway's rigs: the eighteen-wheeler and its trailers, a
  *                 cab-over lorry) and industry (the trucks an industrial lot works: wing bodies, flatbeds, box
@@ -28,10 +28,20 @@ import { CAR_PAINT_HEX, TOWN_CARS } from '../geotown/cars.js';
 // the family cars a metro parks (of the town's, cars.js TOWN_CARS)
 const METRO_CARS = Object.freeze(['sedan', 'hatchback', 'crossover', 'suv']);
 export const FLEETS = Object.freeze({
-  // (four models: each a heavy template, a metro's page carries each once)
-  civilian: { read: 'the family cars people park', rows: Object.entries(TOWN_CARS).filter(([w]) => METRO_CARS.includes(w)).map(([word, weight]) => ({ word, weight })) },
+  // Each city shares its body templates across traffic and parking. See civilianFleet below.
+  civilian: { read: 'the family cars people park', rows: [
+    ...METRO_CARS.map((word) => ({ word, weight: TOWN_CARS[word] })),
+    { word: 'supermini', group: 'local', weight: 2 },
+    { word: 'estate', group: 'local', weight: 2 },
+    { word: 'minivan', group: 'local', weight: 2 },
+    { word: 'electric-car', card: 'electricHatch', group: 'special', weight: 1.2 },
+    { word: 'coupe', group: 'special', weight: 0.8 },
+    { word: 'hot-hatch', group: 'special', weight: 0.8 },
+    { word: 'classic-car', card: 'eightiesSedan', group: 'older', weight: 1.3 },
+    { word: 'supermini', card: 'ninetiesHatch', group: 'older', weight: 1.6 },
+  ] },
   taxi: { read: 'taxis at their rank and on the kerb', rows: [{ word: 'taxi', stand: 'sedan', weight: 1, paint: ['#f2c230'], extra: 'taxi-sign' }] },
-  police: { read: 'the police: patrol cars', rows: [{ word: 'police-car', stand: 'sedan', weight: 1, paint: ['#f1f1ee'], extra: 'lightbar-rb' }] },
+  police: { read: 'the police: patrol cars', rows: [{ word: 'police-car', stand: 'crossover', weight: 1, paint: ['#f1f1ee'], extra: 'lightbar-rb' }] },
   // (the city's own bodies, road-civic.js: their light bars, bands and lockers their own, their paint the fleet's)
   ambulance: { read: 'ambulances', rows: [{ word: 'ambulance', weight: 1, paint: ['#f4f4f0'] }] },
   fire: { read: 'fire engines', rows: [{ word: 'fire-engine', weight: 1, paint: ['#b3221d'] }] },
@@ -70,11 +80,33 @@ export function fleetOf(role) {
     // (its own realistic body, else the one it stands as for now)
     const p = parkable(r.stand ?? r.word, `fleets.${role} '${r.word}'`);
     // (a construction shelf machine; a car shelf card, the row's own or its first; else its class's realistic loft)
-    const card = p.car ?? handlesOf(p.vehicle).car?.[0], model = p.construction ? `site:${p.construction}` : card ? card : `loft:${p.class}${r.brief ? `|${r.brief}` : ''}`;
-    return { word: r.word, vehicle: hit.id, model, weight: r.weight, paints: r.paint ?? CAR_PAINT_HEX, ...(r.extra ? { extra: r.extra } : {}), ...(r.stand ? { stand: p.vehicle } : {}) };
+    const cards = handlesOf(p.vehicle).car ?? [];
+    if (r.card && !cards.includes(r.card)) throw new Error(`fleets: ${r.card} is not a card of ${p.vehicle}`);
+    const card = r.card ?? p.car ?? cards[0], model = p.construction ? `site:${p.construction}` : card ? card : `loft:${p.class}${r.brief ? `|${r.brief}` : ''}`;
+    return { word: r.word, vehicle: hit.id, model, weight: r.weight, ...(r.group ? { group: r.group } : {}), paints: r.paint ?? CAR_PAINT_HEX, ...(r.extra ? { extra: r.extra } : {}), ...(r.stand ? { stand: p.vehicle } : {}) };
   });
   MEMO.set(role, out);
   return out;
+}
+
+// Select once per city, before any lane or parking dice. One extra template per group
+// keeps the page bounded even when many neighbourhoods use different weights.
+const BIAS = {
+  core: { familyHatch: 1.6, supermini: 2, electricHatch: 2, familySuv: 0.5 },
+  outskirts: { familySuv: 1.6, estate: 2, peopleCarrier: 2 },
+  industrial: { older: 2, special: 0.4, estate: 1.6 },
+  highway: { familySedan: 1.5, familySuv: 1.4, sportsCoupe: 2, supermini: 0.5 },
+};
+export function civilianFleet(seed) {
+  const rows = fleetOf('civilian'), selected = rows.filter((r) => !r.group);
+  for (const group of new Set(rows.map((r) => r.group).filter(Boolean))) {
+    const choices = rows.filter((r) => r.group === group);
+    selected.push(choices[Math.floor(streamOf(seed, 'civilian', group)() * choices.length)]);
+  }
+  const byArea = new Map(Object.entries(BIAS).map(([area, bias]) => [area, selected.map((r) => ({
+    ...r, weight: r.weight * (bias[r.model] ?? bias[r.group] ?? 1),
+  }))]));
+  return (area) => byArea.get(area) ?? selected;
 }
 
 /** One of a fleet by its weight, its paint by another die. */

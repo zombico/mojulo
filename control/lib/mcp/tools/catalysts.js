@@ -168,6 +168,19 @@ export async function getCatalystHandler(input, ctx) {
     throw new Error(`Catalyst not found: ${id}`);
   }
 
+  // Only explicitly marked, self-contained stages opt into excerpt reads. Resolve the
+  // profile and revision first. Full reads still carry the adapter and materialization guidance.
+  if (input.stage !== undefined) {
+    const marks = [...catalyst.body.matchAll(/^## @([a-z][a-z0-9-]*)[ \t]*\r?$/gm)];
+    const names = marks.map((m) => m[1]);
+    if (new Set(names).size !== names.length) throw new Error('get_catalyst: duplicate stage name');
+    const i = names.indexOf(input.stage);
+    if (i < 0) throw new Error(`get_catalyst: ${id} stages: ${names.join(', ') || 'none, omit stage for the full method'}`);
+    const body = catalyst.body.slice(marks[i].index + marks[i][0].length, marks[i + 1]?.index).trim();
+    return { id, origin: catalyst.origin, version: catalyst.version, rev: catalyst.rev,
+      stage: input.stage, body };
+  }
+
   // A minted catalyst is returned with the exact curated-shelf .md it would
   // graduate as (local-catalysts.plan.md, D7) plus its revision index.
   const localExtras =
@@ -576,6 +589,7 @@ export function registerCatalystTools() {
       type: 'object',
       properties: {
         id: { type: 'string', description: 'Catalyst id from list_catalysts.' },
+        stage: { type: 'string', description: 'Optional excerpt from a staged method (## @name). Omit for adapter and materialization guidance.' },
         host: {
           type: 'string',
           description:

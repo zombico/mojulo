@@ -317,3 +317,23 @@ describe('juice style: compositions', () => {
     expect(() => new Function('THREE', 'scene', 'camera', 'renderer', 'window', 'document', `${bs}; return 1;`)).not.toThrow();
   });
 });
+
+it('scales generated and authored sprays once, including true zero',()=>{
+  for(const look of ['cel','material','isekai']) for(const sparks of [0,.5,1,2,4]) {
+    const F=juiceFloor({look,flavor:'action',sparks});
+    for(const B of [PLAIN,{...PLAIN,sparks:{...FX_STYLE.sparks,count:10}}])
+      expect(styleBeam(B,'test',null,F).sparks?.count ?? 0).toBe(10*sparks);
+    const X=styleExplosion({parts:[FX_STYLE.sparks,{glyph:'chip',life:.2,count:3}],key:[1]},'test',F);
+    expect(X.parts[X.key[0]].glyph).toBe(F.glyphs.chip ?? 'chip');
+    expect(X.parts.length).toBe(sparks ? 2 : 1);
+  }
+});
+it('keeps authored rings, suppresses an automatic echo and lets flow carry ground dust',()=>{
+  const X={...EXPLOSIONS.blast,rings:[{life:.2,r:1}]};
+  const plain=styleExplosion(X,'test',floor('anime','action'));
+  expect(plain.rings.filter(g=>!g.air)).toHaveLength(1);
+  const flow=styleExplosion(X,'test',floor('anime','action',{flow:true,sparks:0}));
+  expect(flow.parts.some(p=>p.flow==='skirt')).toBe(true);
+  expect(flow.parts.some(p=>p.flow==='embers')).toBe(false);
+  expect(flow.rings||[]).toHaveLength(0);
+});

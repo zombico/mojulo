@@ -284,18 +284,18 @@ export function readFlow(flow, { levels = [], scenes = null, consumes = null, wh
  * shell's own sequence (play-shell.js: home, launch, the outcome handler, the result's buttons), written as a flow.
  */
 export function defaultFlow(game) {
-  const levels = (game.levels || []).map((l) => (typeof l === 'string' ? l : l.ref)), many = levels.length > 1;
+  const levels = (game.levels || []).map((l) => (typeof l === 'string' ? l : l.ref)), many = levels.length > 1 || !!game.campaign;
   // a map travels on by its levels' exits (store-kernel isMap); doors go wherever the game's links say
   const run = game.run !== undefined && game.run !== null, map = (game.levels || []).some((l) => isObj(l) && Array.isArray(l.exits) && l.exits.length);
   // links: the manifest's door pairs ([{ from, to }]), or the shell's table of them ({ <level>: { <door>: … } })
   const doors = Array.isArray(game.links) ? game.links.length > 0 : isObj(game.links) && Object.keys(game.links).length > 0;
   const F = game.front ? frontConfig(game.front, null, { levels: levels.length, run }) : null;
-  const steps = {}, home = F ? 'title' : run ? 'title' : many ? 'levels' : 'title';
+  const steps = {}, home = game.campaign ? 'levels' : F ? 'title' : run ? 'title' : many ? 'levels' : 'title';
   // the title: the front's menu, else a run's title, else a plain title whose play goes on to the levels or the level
   if (F) {
     const on = {};
     for (const m of F.menu) {
-      if (m === 'play') on.play = run ? '$run' : '$first';
+      if (m === 'play') on.play = game.campaign ? 'levels' : run ? '$run' : '$first';
       else if (m === 'continue') on.continue = '$continue';
       else if (m === 'levels' && !run && many) on.levels = 'levels';
       else if (m === 'options') on.options = 'options';
@@ -304,7 +304,7 @@ export function defaultFlow(game) {
     if (F.press) steps.attract = { kind: 'screen', screen: 'attract', on: { press: 'title' } };
     steps.title = { kind: 'screen', screen: 'title', on };
     if (on.options) steps.options = { kind: 'screen', screen: 'options', on: { back: 'title' } };
-  } else if (run || !many) steps.title = { kind: 'screen', screen: 'title', on: { play: run ? '$run' : '$first' } };
+  } else if (run || !many || game.campaign) steps.title = { kind: 'screen', screen: 'title', on: { play: game.campaign ? 'levels' : run ? '$run' : '$first' } };
   if (!run && many) steps.levels = { kind: 'screen', screen: 'levels', on: { pick: '$picked', ...(F ? { back: 'title' } : {}) } };
   if (F && F.credits) steps.credits = { kind: 'screen', screen: 'credits', on: { done: 'title' } };
   // a level: a run goes on through its order or ends; else the game first completed is its end, a map travels on by
@@ -320,13 +320,13 @@ export function defaultFlow(game) {
     // the journey up where it was last kept)
     const over = game.gameOver === true;
     steps.play = { kind: 'level', level: '$any', on: { won: [...finalStop, ...(map ? ['$travel'] : []), 'result'], lost: over ? 'gameover' : 'result', left: 'result', ...(doors ? { door: '$door' } : {}) } };
-    steps.result = { kind: 'screen', screen: 'result', on: { next: '$next', again: '$again', home } };
+    steps.result = { kind: 'screen', screen: 'result', on: { ...(game.campaign ? {} : { next: '$next' }), again: '$again', home: game.campaign ? 'levels' : home } };
     if (over) steps.gameover = { kind: 'screen', screen: 'gameover', on: { continue: ['$continue', '$first'], home } };
     if (end) steps.end = { kind: 'screen', screen: 'end', on: { done: end.credits ? 'credits' : 'title' } };
   }
   // THE STORY's cinematics (game.cinematics: { opening?, prologue?, ending?: { scene, stage } | { film } | { video } },
   // gameworld/story.js GAME_SLOTS), each where a game plays it
-  const C = isObj(game.cinematics) ? game.cinematics : {}, first = steps.attract ? 'attract' : home;
+  const C = isObj(game.cinematics) ? game.cinematics : {}, first = steps.attract ? 'attract' : game.campaign ? 'title' : home;
   // (a slot given a film or a video plays that, over the game; else its scene on its stage)
   const cine = (c) => (c.slides !== undefined ? { slides: c.slides } : c.film !== undefined ? { film: c.film } : c.video !== undefined ? { video: c.video } : { scene: c.scene, stage: c.stage });
   let start = first;

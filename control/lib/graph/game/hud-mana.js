@@ -71,7 +71,7 @@ export function readRadarLook(r) {
   return { ...r };
 }
 
-export function hudToMana(rows, { register = null, hero = true, heroBar = true, touch = false, radar = null, boss = false, style = false, immersive = style, vitals = null, heroName = null } = {}) {
+export function hudToMana(rows, { register = null, hero = true, heroBar = true, touch = false, radar = null, boss = false, style = false, immersive = style, vitals = null, task = false, heroName = null } = {}) {
   const { widgets } = normalizeHud(Array.isArray(rows) ? rows : [], register ? { register } : {});
   const vars = {}, keyOf = new Map(), gates = [], banners = [], toasts = [], places = [], lines = {};
   const varKey = (name) => { if (!keyOf.has(name)) { const k = `v${keyOf.size}`; keyOf.set(name, k); vars[k] = name; } return keyOf.get(name); };
@@ -124,6 +124,12 @@ export function hudToMana(rows, { register = null, hero = true, heroBar = true, 
     { use: 'bar', props: { value: B('halo.fill'), max: B('halo.stocks'), segments: B('halo.stocks'), variant: 'mp', figures: false }, when: B('halo.on') },
   ] }] : null;
   if (cluster) bySlot['top-left'] = [...cluster, ...bySlot['top-left']];
+  // Share the corner with any authored readouts. The host only supplies the current task.
+  if (task) bySlot['top-left'].unshift({ use: 'stack', props: { gap: 'tight' }, when: B('task.on'), children: [
+    { use: 'text', props: { value: B('task.label'), role: 'label' } },
+    { use: 'text', props: { value: B('task.title'), role: 'heading' } },
+    { use: 'text', props: { value: B('task.where'), role: 'body' } },
+  ] });
   const regions = [], layers = [];
   for (const slot of HUD_SLOTS) {
     const kids = [...bySlot[slot], ...(lines[slot] ? [{ use: 'feed', props: { rows: B(`lines.${lines[slot]}`), max: 6 } }] : []), ...(slot === 'center' && banners.length ? [{ use: 'moments', props: { rows: B('moments'), as: 'banner', hold: 1.6, read: 0.4 } }] : [])];

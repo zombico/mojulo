@@ -1,3 +1,4 @@
+import { livePads } from '../controls/live-pads.js';
 /**
  * play-shell — the light game shell: one self-contained page that runs a game whose levels are worlds, for
  * quick games end to end and as the playtester of the big design loop (design_game's levels).
@@ -38,13 +39,17 @@ import { THEMES } from '../../mana-ui/theme.js';
 import { buildControlsKernel } from '../controls/controls-kernel.js';
 import { SCHEMES } from '../controls/schemes.js';
 import { DEVICES } from '../controls/devices.js';
+import { steelMarkCss } from './steel-serpents-mark.js';
 import { FRONT_CSS, frontConfig, playFrontRuntime } from './play-front.js';
 import { stageConfig, stageCss, stageImportmap, playStageRuntime } from './front-stage-page.js';
+import { directCard, stageSource } from './title-direction.js';
 import { FRONT_CARDS } from '../playscape/ui/front-cards/loader.js';
 import { readScreen, screenPayload } from './screen.js';
+import { sideCampaign, buildCampaignProgress } from '../gameworld/side-map/campaign.js';
 import { buildFlowKernel, defaultFlow, readFlow, withNaming } from './flow.js';
 import { buildTurnKernel, turnOf, TURN_KEYS } from './turn.js';
 import { playCineRuntime } from './play-cine.js';
+import { dispatchArt, dispatchLogo } from './dispatch-art.js';
 import { shellManaConfig, shellManaCss, shellManaScript } from './play-shell-mana.js';
 
 const CTL = buildControlsKernel();
@@ -78,7 +83,7 @@ const safeColor = (v, fallback) => (typeof v === 'string' && /^#[0-9a-fA-F]{3,8}
  * file), an image's address as it is, else a sketch's still from the server (game-resolve.js's portrait route). */
 export const pickArtSrc = (art, pickArt = null) => (pickArt && typeof pickArt[art] === 'string' ? pickArt[art] : /[/.:]/.test(art) ? art : `/api/sketches/${encodeURIComponent(art)}/png?inline=1`);
 
-export function emitPlayShell(manifest, levels = [], { playtest = false, startLevel = null, stingers = null, frontArt = null, frontStage = null, pickArt = null, warm = null, preload = false } = {}) {
+export function emitPlayShell(manifest, levels = [], { playtest = false, startLevel = null, stingers = null, frontArt = null, frontStage = null, pickArt = null, uiArt = null, warm = null, preload = false } = {}) {
   if (!manifest || manifest.kind !== 'game') throw new Error("emitPlayShell needs a validated game manifest (kind: 'game')");
   const byRef = new Map(levels.map((l) => [l.ref, l]));
   for (const lv of manifest.levels) {
@@ -118,7 +123,7 @@ export function emitPlayShell(manifest, levels = [], { playtest = false, startLe
     : null;
   // THE FLOW (flow.js): what plays when, the game's own, else the one its front, levels and run make
   // (A NAME ASKED, game-manifest.js naming: the name screen before the first level, where the flow has none of its own)
-  const flow0 = manifest.flow || defaultFlow({ levels: levelTable, links: manifest.links, run: manifest.run, final: manifest.final, front: manifest.front, ...(manifest.gameOver === true ? { gameOver: true } : {}) });
+  const flow0 = manifest.flow || defaultFlow({ levels: levelTable, links: manifest.links, run: manifest.run, final: manifest.final, front: manifest.front, campaign: manifest.campaign, ...(manifest.gameOver === true ? { gameOver: true } : {}) });
   const flow = manifest.naming ? withNaming(flow0) : flow0;
   // THE TURNS (turn.js): a level step that says picks or a trigger is run as a turn; a game whose steps say none
   // carries no key and none of the kernel. Picks are drawn by mana-ui: with no ui said, in the greybox
@@ -135,12 +140,16 @@ export function emitPlayShell(manifest, levels = [], { playtest = false, startLe
   const ui = manifest.ui || (hasPicks || manifest.naming ? {} : null);
   // (a STORY SLIDESHOW in the flow, flow.js `slides`: mana-ui's story screen to draw it on, play-cine.js to play it)
   const slidesIn = Object.values(flow.steps || {}).some((s) => s && Array.isArray(s.slides));
-  const stageCard = manifest.front && manifest.front.stage && frontStage ? FRONT_CARDS[manifest.front.stage.composition] || null : null;
+  const stageCard = manifest.front && manifest.front.stage && frontStage ? directCard(FRONT_CARDS[manifest.front.stage.composition], manifest.front.stage.direction, frontStage.background) || null : null;
+  const customTitle = stageCard || frontArt || uiArt?.['screen.title'];
+  const steelTitle = manifest.front?.wordmark === 'steel-serpents' && manifest.title === 'Steel Serpents';
+  const logo = customTitle ? '' : steelTitle ? steelMarkCss() : ui?.menu === 'dispatch' ? dispatchLogo(manifest.title) : '';
+  if (ui?.menu === 'dispatch') uiArt = dispatchArt(uiArt, stageCard || frontArt);
   // (the screens in mana-ui, and their sounds where the game's ui names a set the recorded library voices: the sounds are
   // the page script's, play-shell-mana.js shellManaScript, never the cfg's)
   // (the pick screen too where the turns ask for picks, or the title asks which save: `slots`; the game over's screen,
   // a game's with gameOver; the name asked, a game's naming)
-  const manaAll = ui ? shellManaConfig(ui, { ...(hasPicks || (Number.isInteger(manifest.slots) && manifest.slots > 1) ? { picks: true } : {}), ...(stageCard ? { staged: true } : {}), ...(manifest.gameOver === true ? { gameOver: true } : {}), ...(manifest.naming ? { naming: manifest.naming } : {}), ...(slidesIn ? { slides: true } : {}), ...(Array.isArray(manifest.wardrobe) && manifest.wardrobe.length ? { wardrobe: true } : {}) }) : null;
+  const manaAll = ui ? shellManaConfig(ui, { uiArt, ...(hasPicks || (Number.isInteger(manifest.slots) && manifest.slots > 1) ? { picks: true } : {}), ...(stageCard ? { staged: true } : {}), ...(manifest.gameOver === true ? { gameOver: true } : {}), ...(manifest.naming ? { naming: manifest.naming } : {}), ...(slidesIn ? { slides: true } : {}), ...(Array.isArray(manifest.wardrobe) && manifest.wardrobe.length ? { wardrobe: true } : {}) }) : null;
   const { sounds: manaSounds = null, soundsK = null, soundsOf = null, ...manaRest } = manaAll || {};
   const cfg = {
     manifest,
@@ -161,7 +170,7 @@ export function emitPlayShell(manifest, levels = [], { playtest = false, startLe
     ...(manifest.front ? { front: frontConfig(manifest.front, stageCard ? null : frontArt, { levels: levelTable.length, run: !!manifest.run }) } : {}),
     // THE STAGE (front-stage-page.js): the start screen laid out by its card from the plates export_game baked; a
     // front with no stage, or a page no export baked one for, carries no key and none of its sheet or code
-    ...(stageCard ? { stage: stageConfig(stageCard, frontStage.plates || [], { title: manifest.title, treatment: manifest.front.stage.treatment || 'cutout', three: frontStage.three || null, warm: frontStage.warm || null, background: frontStage.background || null }) } : {}),
+    ...(stageCard ? { stage: stageConfig(stageCard, frontStage.plates || [], { title: manifest.title, treatment: manifest.front.stage.treatment || 'cutout', three: frontStage.three || null, warm: frontStage.warm || null, titleArt: frontStage.titleArt, background: frontStage.background || null }) } : {}),
     // THE RAMP WITHOUT A STAGE (export_game): the first level's page and the files it fetches, brought into the
     // browser's cache while the screens are up, so play starts from it; a staged front warms them itself; absent, no key
     ...(Array.isArray(warm) && warm.length && !stageCard ? { warm } : {}),
@@ -256,9 +265,9 @@ ${bareHud ? '  @media (hover:hover) and (pointer:fine){#pauseBtn{display:none!im
   #debug h4{margin:0;font:600 11px system-ui,sans-serif;text-transform:uppercase;letter-spacing:.1em;color:var(--dim)}${screen ? `
   ${SCREEN_CSS}` : ''}${front ? `
   ${FRONT_CSS}` : ''}${mana ? `
-  ${shellManaCss(ui, { slides: slidesIn })}` : ''}${mana && screen ? `
+  ${shellManaCss(ui, { slides: slidesIn, uiArt })}${logo}` : ''}${mana && screen ? `
   ${manaFrameCss(screen)}` : ''}${stageCard ? `
-  ${stageCss(stageCard, { mana, live: !!cfg.stage.three, treatment: cfg.stage.treatment, background: !!cfg.stage.background })}` : ''}
+  ${stageCss(stageCard, { mana, live: !!cfg.stage.three, treatment: cfg.stage.treatment, background: !!cfg.stage.background, titleArt: cfg.stage.titleArt })}` : ''}
 </style>${stageCard && cfg.stage.three ? `<script type="importmap">${stageImportmap(frontStage.three)}</script>` : ''}</head>
 <body>
 <main id="app"></main>${front ? `
@@ -271,13 +280,15 @@ ${bareHud ? '  @media (hover:hover) and (pointer:fine){#pauseBtn{display:none!im
 <div id="playtag">playtest · nothing is saved</div>
 <details id="debug"><summary>debug</summary><div class="body" id="debugBody"></div></details>
 <div id="toast" role="status"></div>
-<script>${front ? `
+<script>window.__mojReadPads = ${livePads.toString()};
+${front ? `
 const __mojFront = (${playFrontRuntime.toString()});` : ''}${stageCard ? `
-const __mojStage = (${playStageRuntime.toString()});` : ''}${mana ? `
-${shellManaScript(manaSounds ? { sounds: manaSounds, soundsK, soundsOf } : null)}` : ''}${cine ? `
+const __mojStage = (${stageSource(playStageRuntime, stageCard, cfg.stage.background, cfg.stage.titleArt, mana && uiArt)});` : ''}${mana ? `
+${shellManaScript(manaSounds ? { sounds: manaSounds, soundsK, soundsOf } : null, uiArt)}` : ''}${cine ? `
 const __mojCine = (${playCineRuntime.toString()});` : ''}
 const K = (${buildGameStoreKernel.toString()})();
-const __mojFlowK = (${buildFlowKernel.toString()})();${hasTurns ? `
+const __mojFlowK = (${buildFlowKernel.toString()})();${manifest.campaign ? `
+const __campaignProgress = (${buildCampaignProgress.toString()})(${sideCampaign.toString()});` : ''}${hasTurns ? `
 const __mojTurnK = (${buildTurnKernel.toString()})();` : ''}
 (${playShellRuntime.toString()})(${scriptJson(cfg)}, K);
 </script>
@@ -340,7 +351,7 @@ export function playShellRuntime(cfg, K) {
 
   // ---- the store: a save in localStorage for a game, memory for a playtest ----
   // (ROOT: the game's own keys, its settings, runs and bests; the save and what goes with it are a SLOT's, below)
-  const ROOT = 'moj-play:' + M.title;
+  const ROOT = M.campaign ? 'moj-campaign:' + M.campaign.key : 'moj-play:' + M.title;
   const SET_KEY = ROOT + ':settings';
   const mem = {};
   let storage = { getItem: (k) => (k in mem ? mem[k] : null), setItem: (k, v) => { mem[k] = v; }, removeItem: (k) => { delete mem[k]; } };
@@ -365,7 +376,8 @@ export function playShellRuntime(cfg, K) {
   // beside the save and cleared with it
   let SEEN_KEY = SAVE_KEY + ':seen';
   let seenSteps = {};
-  function freshStore() { state = K.createStore(SCHEMA); runLog = []; }
+  let fieldAlbum = null;
+  function freshStore() { fieldAlbum = null; state = K.createStore(SCHEMA); runLog = []; }
   // a reset (the player's, the drawer's): the store anew, and what the flow has shown forgotten with it (a first boot's
   // fresh store keeps it: a player who has seen the opening and not yet finished a level has no save, and has seen it)
   // THE LEVEL'S OWN SAVE (level-contract.js MSG_SAVE, a level that keeps its progress: the open city, one long level):
@@ -408,7 +420,17 @@ export function playShellRuntime(cfg, K) {
   }
 
   const progression = (SCHEMA.slices.filter((s) => s.kind === 'progression')[0] || {}).name;
-  const cleared = (ref) => !!(progression && state[progression].completed[ref]);
+  const campaignState = () => __campaignProgress.read(M.campaign, state[progression]?.completed ?? {});
+  const campaignRow = ref => campaignState().rows.find(r => r.ref === ref);
+  const campaignMenu = () => {
+    const C = campaignState(), done = C.cleared, title = r => r.name || LEVELS.find(l => l.ref === r.ref)?.title || r.id;
+    return C.rows.map(r => ({ ref: r.ref ?? r.id, title: title(r), cleared: done.includes(r.id),
+      open: !!r.ref && (PLAYTEST || C.open.includes(r.id)),
+      lock: !r.ref ? 'planned, not built' : !PLAYTEST && !C.open.includes(r.id) ?
+        (r.id === M.campaign.fortress?.id ? 'clear all roster worlds first' : 'clear ' + title(M.campaign.opening) + ' first') : null,
+      reward: r.reward ? (C.rewards.includes(r.reward) ? 'earned: ' : 'reward: ') + r.reward + (r.ability ? ' · ' + r.ability : '') : null }));
+  };
+  const cleared = ref => M.campaign ? campaignState().cleared.includes(campaignRow(ref)?.id) : !!(progression && state[progression].completed[ref]);
   // a map game (levels with exits): a level is open once found through an open exit; a list game reads its gates.
   // A playtest opens every level to pick from; travel inside the game still follows the game's own exits and keys.
   const MAP = K.isMap(LEVELS);
@@ -422,7 +444,7 @@ export function playShellRuntime(cfg, K) {
     LEVELS.forEach((lv) => { if (F['been:' + lv.ref]) { found[lv.ref] = true; (lv.exits || []).forEach((x) => { if (K.evalGate(SCHEMA, state, x.gate)) found[x.to] = true; }); } });
     return found;
   };
-  const isOpen = (lv) => PLAYTEST || (ATLAS ? !!atlasFound()[lv.ref] && K.evalGate(SCHEMA, state, lv.gate) : MAP ? !!K.reachable(SCHEMA, state, LEVELS)[lv.ref] : K.evalGate(SCHEMA, state, lv.gate));
+  const isOpen = (lv) => PLAYTEST || (M.campaign ? campaignState().open.includes(campaignRow(lv.ref)?.id) : ATLAS ? !!atlasFound()[lv.ref] && K.evalGate(SCHEMA, state, lv.gate) : MAP ? !!K.reachable(SCHEMA, state, LEVELS)[lv.ref] : K.evalGate(SCHEMA, state, lv.gate));
   const needs = (g) => (g.completed ? 'clear ' + levelTitle(g.completed) + ' first' : g.has ? 'needs ' + (g.count > 1 ? g.count + ' × ' : 'a ') + g.has : 'locked');
   // THE HERO'S WARDROBE (game-manifest.js wardrobe, gameworld/hero-wardrobe.js): the outfits the hero is dressed in
   // between levels (on the level list, never in one), each open once its gate holds in the store; the one worn kept with
@@ -589,7 +611,15 @@ export function playShellRuntime(cfg, K) {
     ]);
     const lastAt = ATLAS ? atlas().at || null : MAP && runLog.length ? runLog[runLog.length - 1].levelRef : null;
     if (ATLAS) s.appendChild(atlasMap());
-    LEVELS.forEach((lv, i) => {
+    if (M.campaign) campaignMenu().forEach(lv => {
+      s.appendChild(el('div', { cls: 'card' }, [
+        el('div', { cls: 'grow' }, [el('div', { cls: 'name', text: lv.title }),
+          el('div', { cls: 'muted', text: [lv.lock, lv.cleared ? 'cleared' : null, lv.reward].filter(Boolean).join(' · ') })]),
+        el('button', { cls: lv.open ? 'primary' : '', text: 'play', disabled: lv.open ? null : 'disabled',
+          on: () => { if (lv.open) go('pick', { picked: lv.ref }); } }),
+      ]));
+    });
+    else LEVELS.forEach((lv, i) => {
       const open = isOpen(lv);
       const gated = lv.gate && !K.evalGate(SCHEMA, state, lv.gate);
       const lock = open ? null : (gated ? needs(lv.gate) : 'not found yet');
@@ -624,6 +654,10 @@ export function playShellRuntime(cfg, K) {
     const params = {};
     for (const c of lv.contract.consumes || []) {
       const slice = state[c.slice];
+      if (M.campaign && c.slice === 'campaign-rewards') {
+        params[c.slice] = { items: Object.fromEntries(campaignState().rewards.map(id => [id, 1])) };
+        continue;
+      }
       if (!c.pick) { params[c.slice] = clone(slice); continue; }
       if (sliceKind(c.slice) === 'inventory') {
         const items = {};
@@ -742,6 +776,7 @@ export function playShellRuntime(cfg, K) {
   // (what the held level says before it is launched: its ready answered with a hold, its loading said on the title, its
   // first steady frame the music's cue)
   function preHeard(d) {
+    if (d.moj === 'field:read') { post({ moj: 'field:album', album: fieldAlbum }); return; }
     if (d.moj === W.ready) { pre.ready = true; post({ moj: W.hold }); return; }
     if (W.loading && d.moj === W.loading) { if (typeof d.progress === 'number') pre.pc = Math.max(0, Math.min(100, d.progress)); pre.step = typeof d.step === 'string' ? d.step : ''; if (!pre.shown) preTag('loading the game · ' + Math.round(pre.pc) + '%'); return; }
     if (d.moj === W.controls) { pre.controls = Array.isArray(d.rows) && d.rows.length ? d.rows : null; return; }
@@ -852,6 +887,8 @@ export function playShellRuntime(cfg, K) {
     const d = e.data;
     if (d && pre && !pre.used && pre.src && e.source === frame.contentWindow) { preHeard(d); return; }
     if (!d || !session || e.source !== frame.contentWindow) return;
+    if (d.moj === 'field:read') { e.source.postMessage({ moj: 'field:album', album: fieldAlbum }, '*'); return; }
+    if (d.moj === 'field:save') { fieldAlbum = d.album; return; }
     if (d.moj === W.seats) { seatList = Array.isArray(d.seats) ? d.seats : []; if (paused) renderPause(); return; }
     if (d.moj === W.controls) { ctlRows = Array.isArray(d.rows) && d.rows.length ? d.rows : null; if (paused && !(MANA && screen === 'level')) renderPause(); return; }
     // the menu asked for from inside the level (Esc there, or the captured mouse let go by it): the pause opens
@@ -916,6 +953,14 @@ export function playShellRuntime(cfg, K) {
         if (env.result === 'success' && progression && !(ATLAS && env.exit) && !state[progression].completed[session.level.ref]) {
           const pr = K.applyEvents(SCHEMA, state, [{ type: 'promote', slice: progression, ref: session.level.ref, result: 'success' }]);
           if (pr.ok) state = pr.state;
+        }
+        if (M.campaign && !PLAYTEST && env.result === 'success') {
+          const row = campaignRow(session.level.ref);
+          if (row && campaignState().open.includes(row.id)) {
+            const clear = { type: 'promote', slice: progression, ref: __campaignProgress.keyOf(row.id), result: 'success' };
+            const pr = K.applyEvents(SCHEMA, state, [clear]);
+            if (pr.ok) state = pr.state;
+          }
         }
         runLog.push(env);
         persist();
@@ -1025,7 +1070,12 @@ export function playShellRuntime(cfg, K) {
     requestAnimationFrame(padPoll);
     const cine = FLOW.steps[at.step] && (FLOW.steps[at.step].kind === 'cinematic' || FLOW.steps[at.step].kind === 'cutscene');   // a cinematic has no pause
     if (screen !== 'level' || cine || !navigator.getGamepads) { for (const k in padPrev) delete padPrev[k]; return; }
-    const ps = navigator.getGamepads();
+    const ps = window.__mojReadPads();
+    for (const id in padPrev) {
+      if (ps[Number(id.slice(4))]?.connected) continue;
+      delete padPrev[id];
+      if (pauseBy === id && !seatList.length) pauseBy = null;
+    }
     for (let i = 0; i < ps.length; i++) {
       const p = ps[i];
       if (!p || !p.connected) continue;
@@ -1120,7 +1170,7 @@ export function playShellRuntime(cfg, K) {
       mapSays(lv, env),
       gains.length ? el('ul', { cls: 'gains' }, gains.map((g) => el('li', { text: g }))) : null,
       applied ? null : el('div', { cls: 'muted', text: 'The level\'s outcome could not be applied, so nothing was saved from this run.' }),
-      done && M.final ? el('div', { cls: 'badge', text: 'the game is complete' }) : null,
+      done && (M.final || M.campaign) ? el('div', { cls: 'badge', text: 'the game is complete' }) : null,
       shut && shut.gate ? el('div', { cls: 'muted', text: 'The way to ' + levelTitle(shut.to) + ' is shut: ' + needs(shut.gate) + '.' }) : null,
       env.stats && Array.isArray(env.stats.rows) && env.stats.rows.length ? statsTable(env.stats) : null,
       env.stats && Array.isArray(env.stats.kept) && env.stats.kept.length ? keptList(lv, env) : null,
@@ -1148,7 +1198,7 @@ export function playShellRuntime(cfg, K) {
   // ---- the stage (front-stage-page.js), when the export baked one: behind every screen but a level ----
   const STAGE = cfg.stage && typeof __mojStage === 'function' ? __mojStage(cfg) : null;
   // ---- the front (play-front.js), when the game has one: it reads the shell through this, and only this ----
-  const allCleared = () => !!progression && (M.final ? cleared(M.final) : LEVELS.every((l) => cleared(l.ref)));
+  const allCleared = () => M.campaign ? campaignState().complete : !!progression && (M.final ? cleared(M.final) : LEVELS.every((l) => cleared(l.ref)));
   const front = cfg.front && typeof __mojFront === 'function' ? __mojFront(cfg, {
     el, app, show, saveSettings, pushPrefs, continueTo, go, poke, has: onOf,
     playtest: PLAYTEST, title: M.title,
@@ -1169,7 +1219,7 @@ export function playShellRuntime(cfg, K) {
     if (onOf('again')) items.push({ label: won ? 'play again' : 'try again', then: { emit: 'again' } });
     if (onOf('home')) items.push({ label: homeWord(), then: { emit: 'home' } });
     const kept = env.stats && Array.isArray(env.stats.kept) ? env.stats.kept.map((k) => ({ label: k.label, value: Array.isArray(k.names) && Number.isInteger(k.value) && k.names[k.value] !== undefined ? k.names[k.value] : String(k.value) + (k.unit || '') })) : [];
-    return { outcome: (won ? 'cleared' : env.result === 'fail' ? 'failed' : 'left') + ' · ' + lv.title, stats: (o.ok ? gainsOf(env.events || []) : []).map((g) => ({ label: g, value: '' })).concat(kept), rank: o.fin && M.final ? 'complete' : (env.stats && typeof env.stats.rank === 'string' ? env.stats.rank : ''), items };
+    return { outcome: (won ? 'cleared' : env.result === 'fail' ? 'failed' : 'left') + ' · ' + lv.title, stats: (o.ok ? gainsOf(env.events || []) : []).map((g) => ({ label: g, value: '' })).concat(kept), rank: o.fin && (M.final || M.campaign) ? 'complete' : (env.stats && typeof env.stats.rank === 'string' ? env.stats.rank : ''), items };
   }
   // a run's end as data (the run is over once it is said)
   function runInfo() {
@@ -1188,7 +1238,8 @@ export function playShellRuntime(cfg, K) {
     progress: () => (runLog.length ? runLog[runLog.length - 1].levelRef || null : null),
     settings: () => settings,
     reset: () => { resetStore(); persist(); },
-    levels: () => LEVELS.map((lv) => ({ ref: lv.ref, title: lv.title, open: isOpen(lv), cleared: cleared(lv.ref), lock: isOpen(lv) ? null : lv.gate && !K.evalGate(SCHEMA, state, lv.gate) ? needs(lv.gate) : 'not found yet' })),
+    campaign: !!M.campaign,
+    levels: M.campaign ? campaignMenu : () => LEVELS.map((lv) => ({ ref: lv.ref, title: lv.title, open: isOpen(lv), cleared: cleared(lv.ref), lock: isOpen(lv) ? null : lv.gate && !K.evalGate(SCHEMA, state, lv.gate) ? needs(lv.gate) : 'not found yet' })),
     result: resultInfo, run: runInfo,
     // a run's title: its rules in words, how deep the best went
     runTitle: () => { if (!RUN) return null; const deep = num(DEEP_KEY), runs = num(RUNS_KEY); return { rules: RUN.repeat ? RUN.length + ' maps, rolled anew each run. Fall, and it ends.' : RUN.length + ' of ' + LEVELS.length + ' levels, drawn anew each run. Fall, and it ends.', best: runs ? 'best ' + deep + ' of ' + RUN.length + ' · ' + runs + ' run' + (runs === 1 ? '' : 's') : '', runs }; },
@@ -1295,6 +1346,7 @@ export function playShellRuntime(cfg, K) {
     if (s.kind === 'level') {
       const lv = LEVELS.find((l) => l.ref === next.level);
       if (!lv) { toast('No level ' + next.level + '.'); return; }
+      if (M.campaign && !isOpen(lv)) { toast('That campaign stage is locked.'); home(); return; }
       // a cinematic kept its stage: the level it played on goes on, the same page, the player's now
       if (m.keepPage && session && session.level.ref === lv.ref) { pauseBtn.style.display = 'block'; return; }
       // travel says where it came from, and arrives at that end of the level; a door carries what it brought

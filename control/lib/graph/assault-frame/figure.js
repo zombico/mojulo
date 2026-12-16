@@ -3,7 +3,7 @@
  * eras.js gen-7: a surface carries its material and its form, never light; the page lights it by its world), its clips
  * the frame's own (clips.js), its thrusters the page's: the booster's bells and its verniers burning as the frame boosts.
  *
- *   frameFigure(spec, { setting? })  spec { build, palette?, wear? } (body.js: a STOCK name or a build; a palette of
+ *   frameFigure(spec, { setting? })  spec { build, palette?, profile?, wear? } (body.js: a STOCK name or a build; a palette of
  *                                    FRAME_PALETTES; a wear of FRAME_WEARS) → the rig figure (vehicle-rig.js
  *                                    packVehicleFigure): one bone per body bone, each in the form render; `clips` the
  *                                    frame's (idle, forward, boost, boost_left, boost_right, boost_back, hover, fall,
@@ -48,10 +48,10 @@ export function frameMaterials(palette = 'federation') {
 }
 export const FRAME_MATERIALS = frameMaterials('federation');
 
-const SPEC_KEYS = f(['build', 'palette', 'wear', 'scale']);
+const SPEC_KEYS = f(['build', 'palette', 'wear', 'scale', 'profile']);
 export function readFrameSpec(spec, at = 'frame') {
   if (typeof spec === 'string') spec = { build: spec };
-  if (!isObj(spec)) throw new Error(`${at} is { build, palette?, wear?, scale? }`);
+  if (!isObj(spec)) throw new Error(`${at} is { build, palette?, profile?, wear?, scale? }`);
   for (const k of Object.keys(spec)) if (!SPEC_KEYS.includes(k)) throw new Error(`${at}.${k} is not a frame's word (${SPEC_KEYS.join(', ')})`);
   readBuild(spec.build ?? 'vanguard', `${at}.build`);
   readFrameLook(spec, at);
@@ -60,7 +60,7 @@ export function readFrameSpec(spec, at = 'frame') {
 
 export function frameFigure(spec, { setting = null } = {}) {
   const S = readFrameSpec(spec);
-  const body = frameBody(S.build ?? 'vanguard', { palette: S.palette, wear: S.wear, scale: S.scale ?? 1 });
+  const body = frameBody(S.build ?? 'vanguard', { palette: S.palette, wear: S.wear, profile: S.profile, scale: S.scale ?? 1 });
   const C = FRAME_PALETTES[body.palette];
   // (each bone's faces in the form render, their corner normals the body's where it drew them smooth, else flat)
   const form = new Map(body.bones.map(({ id }) => [id, body.faces.get(id).map((fc) => ({
@@ -88,6 +88,6 @@ export function frameFigure(spec, { setting = null } = {}) {
     form: { ...formLight(skyMood(setting?.sky), frameMaterials(body.palette), {}), normalBias: 0.1 },
     figH: body.height,
     wake: { propellant: gas, colour: exhaust },
-    frame: { build: body.build, height: body.height, hips: body.hips, mounts: body.mounts, footprint: body.footprint, palette: body.palette, wear: body.wear, faces: frameFaceCount(body) },
+    frame: { build: body.build, height: body.height, hips: body.hips, mounts: body.mounts, footprint: body.footprint, palette: body.palette, wear: body.wear, ...(body.profile ? { profile: body.profile } : {}), faces: frameFaceCount(body) },
   };
 }

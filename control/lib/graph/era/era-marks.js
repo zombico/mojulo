@@ -37,7 +37,7 @@ const LIVE = new Set(['shadows', 'occlusion', 'creases', 'lightTier']);
 
 /** The page inputs no era changes: what a world is and does, how the page is drawn, what it sounds like. */
 export const NEUTRAL_INPUTS = Object.freeze([
-  'cameras', 'viewBox', 'title', 'bg', 'inline', 'cdn', 'sky', 'wireframe', 'walk', 'spin', 'hud', 'chrome', 'picks', 'tracers', 'planets',
+  'cameras', 'viewBox', 'title', 'bg', 'inline', 'cdn', 'sky', 'wireframe', 'walk', 'spin', 'hud', 'chrome', 'reviewFrame', 'picks', 'tracers', 'planets',
   'movers', 'comets', 'fields', 'heatSpheres', 'starSurfaces', 'buildups', 'transports', 'deforms', 'raymarch', 'decollide',
   'capture', 'captureSize', 'signs', 'physics', 'actions', 'entities', 'camera', 'pilot', 'spectate', 'seats', 'ai', 'colliders', 'breakables',
   'breakPieces', 'loose', 'heave', 'drivers', 'rupa', 'hangar', 'match', 'smoke', 'wreckExplodes', 'tutorial', 'aiDifficulty', 'lock', 'commander', 'events', 'fog',
@@ -50,9 +50,11 @@ export const NEUTRAL_INPUTS = Object.freeze([
   // mesh a body is held out of and a gaze goes through, worlds/controllable/barrier.js; a metroidvania's gates held shut
   // until what opens them is held, worlds/controllable/held-gates.js; the hero's trees, worlds/controllable/trees.js; the explored map, explore.js;
   // a backdrop's slow motion, channels/ambient.js)
-  'veils', 'density', 'radarMap', 'anchors', 'barriers', 'cityMap', 'bagUi', 'phoneUi', 'jobStops', 'fixSites', 'operate', 'heldGates', 'trees', 'explored', 'ambient',
+  'veils', 'density', 'radarMap', 'anchors', 'barriers', 'mapDecor', 'cityMap', 'bagUi', 'phoneUi', 'jobStops', 'fixSites', 'operate', 'heldGates', 'trees', 'explored', 'ambient',
   // (a fleet's hull kibble, its plating's detail drawn by the shader on each block, the same procedure in any era)
   'kibble',
+  // Both eras use the same worksite geometry, weathering mask and acceleration blur.
+  'industrialSites', 'industrialMask', 'gForce',
   // (a flying lesson's brief, told on mana-ui before the lesson is flown)
   'lesson', 'speedfx',
   // (a level's spoken lines shown as comms, scene/channels/comms.js; its radio calls, the game held, channels/calls.js)

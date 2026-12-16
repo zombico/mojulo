@@ -121,11 +121,11 @@ export const JUICE_PRESETS = Object.freeze({
   ambush: [{ flash: '#ff3030', for: 0.25 }, { shake: 0.45 }, { jolt: 'window', k: 1.5 }, { hold: 0.6 }],
   victory: [{ flash: '#ffe07a', for: 0.2 }, { act: 'win', at: 'party' }],
   level: [{ flash: '#ffe07a', for: 0.15 }],
-  fire: ['hit', { puff: 'flash', color: '#ff7a2a' }],
-  ice: ['hit', { puff: 'splash', color: '#bfe8ff' }],
-  thunder: ['hit', { puff: 'strike' }, { flash: '#cfe4ff', for: 0.08 }],
-  light: ['hit', { puff: 'flash', color: '#fff3b0' }],
-  dark: ['hit', { puff: 'smoke', color: '#4a3a6a' }],
+  fire: ['hit', { puff: 'ignite' }],
+  ice: ['hit', { puff: 'freeze' }],
+  thunder: ['hit', { puff: 'thunder' }, { flash: '#cfe4ff', for: 0.08 }],
+  light: ['hit', { puff: 'radiance' }],
+  dark: ['hit', { puff: 'eclipse' }],
 });
 export const JUICE_ALSO = Object.freeze({ weak: 'weak', resist: 'resist' });
 export const JUICE_ON = Object.freeze({

@@ -35,6 +35,7 @@ import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { readFilm, sceneScreenplay, sceneOrder, sceneStamp, setRef, setAsk, isRoomAsk, FILM_KIND, isFilmKind, FILM_MANUAL } from '@/lib/graph/film/film.js';
 import { filmReadout, orderStamp } from '@/lib/graph/film/readout.js';
+import { reflowFilm } from '@/lib/graph/film/dramaturgy.js';
 import { filmOfOrder } from '@/lib/graph/film/order.js';
 import { filmBookHtml } from '@/lib/graph/film/book.js';
 import { packStamp } from '@/lib/graph/film/pack-stamp.js';
@@ -425,6 +426,7 @@ export async function filmHandler(arg) {
   // ── write ──
   if (arg.write !== undefined || arg.patch !== undefined) {
     let F = arg.write !== undefined ? arg.write : applyManifestPatch(row.manifest.film, arg.patch).manifest;
+    if (F.order?.dramaturgy && arg.patch?.some(op => /^\/order(\/|$)/.test(op.path))) F = reflowFilm(F, row.manifest.film);
     readFilm(F);
     // A LOCATION IN WORDS: a set asked for (a sentence, or a geocube preset and how it is laid) is made into a geocube
     // here, once, and its ref kept beside the words; asked for differently later, the same world is changed in place

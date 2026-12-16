@@ -3,7 +3,7 @@
  * preset's values overridden, or a skin of its own. Every value is a word or a number checked here, so a skin can only
  * recolour, retype and reframe the book, never reach into its markup.
  *
- *   book: { skin: '<preset>' | { from?: '<preset>', paper?, sheet?, ink?, muted?, rule?, accent?, signal?, display?, body?,
+ *   book: { layout?: 'classic' | 'studio', skin?: '<preset>' | { from?: '<preset>', paper?, sheet?, ink?, muted?, rule?, accent?, signal?, display?, body?,
  *           mono?, frame?: 'rule' | 'bracket', texture?: 'none' | 'grid' | 'scanlines', plates?: 'paper' | 'night' } }
  *     colours   '#rrggbb': the page, a panel, the text, the quiet text, the rules, the accent (the approved, the trail),
  *               the signal (a warning, a local change)
@@ -25,6 +25,12 @@ export const BOOK_SKINS = Object.freeze({
     paper: '#0a0e0b', sheet: '#101712', ink: '#c9e8cc', muted: '#6f8f74', rule: '#26402d', accent: '#5ef08a', signal: '#ffb000',
     display: 'Oxanium', body: 'IBM Plex Sans Condensed', mono: 'Share Tech Mono', frame: 'bracket', texture: 'scanlines', plates: 'night',
   }),
+  atelier: Object.freeze({
+    paper: '#ede7db', sheet: '#fffaf0', ink: '#262b26', muted: '#555c51', rule: '#c9c3b5', accent: '#315848', signal: '#8c432a',
+  }),
+  dispatch: Object.freeze({
+    paper: '#101922', sheet: '#182631', ink: '#f0eadf', muted: '#afbdc3', rule: '#3d5561', accent: '#75d3c0', signal: '#ffc377', plates: 'night',
+  }),
 });
 const COLOURS = ['paper', 'sheet', 'ink', 'muted', 'rule', 'accent', 'signal'];
 const FACES = ['display', 'body', 'mono'];
@@ -36,15 +42,18 @@ const fail = (m) => { throw new Error(`book: ${m}`); };
 /** A world's `book` → its resolved skin (null when it names none). */
 export function readBookSkin(book) {
   if (book === undefined || book === null) return null;
-  if (!book || typeof book !== 'object' || Array.isArray(book) || Object.keys(book).some((k) => k !== 'skin')) fail("is { skin: '<preset>' | { … } }");
+  if (!book || typeof book !== 'object' || Array.isArray(book) || Object.keys(book).some((k) => !['skin', 'layout'].includes(k))) fail("is { layout?: 'classic' | 'studio', skin?: '<preset>' | { … } }");
+  if (book.layout !== undefined && !['classic', 'studio'].includes(book.layout)) fail("layout is 'classic' or 'studio'");
   const s = book.skin;
+  if (s === undefined && book.layout === 'studio') return { ...BOOK_SKINS.atelier };
+  if (s === undefined && book.layout === 'classic') return null;
   if (typeof s === 'string') {
-    if (!BOOK_SKINS[s]) fail(`skin '${s}' is not a preset (${Object.keys(BOOK_SKINS).join(', ')}), or a skin { ${KEYS.join(', ')} }`);
+    if (!Object.hasOwn(BOOK_SKINS, s)) fail(`skin '${s}' is not a preset (${Object.keys(BOOK_SKINS).join(', ')}), or a skin { ${KEYS.join(', ')} }`);
     return { ...BOOK_SKINS[s] };
   }
   if (!s || typeof s !== 'object' || Array.isArray(s)) fail(`skin is a preset (${Object.keys(BOOK_SKINS).join(', ')}) or { ${KEYS.join(', ')} }`);
   for (const k of Object.keys(s)) if (!KEYS.includes(k)) fail(`skin.${k} is not a skin setting (${KEYS.join(', ')})`);
-  if (s.from !== undefined && !BOOK_SKINS[s.from]) fail(`skin.from '${s.from}' is not a preset (${Object.keys(BOOK_SKINS).join(', ')})`);
+  if (s.from !== undefined && !Object.hasOwn(BOOK_SKINS, s.from)) fail(`skin.from '${s.from}' is not a preset (${Object.keys(BOOK_SKINS).join(', ')})`);
   for (const k of COLOURS) if (s[k] !== undefined && !HEX.test(s[k])) fail(`skin.${k} is a colour '#rrggbb'`);
   for (const k of FACES) if (s[k] !== undefined && !FACE.test(s[k])) fail(`skin.${k} is a font family's name (letters, digits and spaces)`);
   for (const [k, ws] of Object.entries(WORDS)) if (s[k] !== undefined && !ws.includes(s[k])) fail(`skin.${k} is ${ws.join(' or ')}`);

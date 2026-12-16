@@ -23,13 +23,20 @@ export function momentWords(on, after) {
   return after ? `${after} s after, ${at}` : at;
 }
 
+const scriptLevelIds = G => G.ids ?? Object.keys(G.levels ?? {});
+const scriptOf = L => L?.goal?.operation?.script ?? L?.script;
+
+// Use the same source as the reader without parsing scripts just to render a link.
+export function hasGameScript(G) {
+  return scriptLevelIds(G).some(id => Boolean(scriptOf(G.levels?.[id])));
+}
+
 export function gameScript(G) {
-  const ids = G.ids ?? Object.keys(G.levels ?? {});
   const levels = [];
-  for (const id of ids) {
+  for (const id of scriptLevelIds(G)) {
     // (a frame operation's script, or a level's own: an infiltration level's, its tasks and its way on numbered as its
     // objectives number them)
-    const L = G.levels[id], op = L?.goal?.operation, raw = op?.script ?? L?.script;
+    const L = G.levels[id], op = L?.goal?.operation, raw = scriptOf(L);
     if (!raw) continue;
     const tasks = op?.script ? op.tasks?.length ?? 0 : L.infiltration ? (L.infiltration.tasks?.length ?? 0) + (L.infiltration.exit !== undefined ? 1 : 0) : 0;
     const S = readScript(raw, { tasks, at: op?.script ? `levels.${id}.goal.operation.script` : `levels.${id}.script` });

@@ -11,7 +11,7 @@ const copy = part => JSON.parse(JSON.stringify(part));
 
 // The face is pinned in a local frame. Fit in head-relative units and
 // return only the affected offsets to that frame. Preserve the chin tip.
-function underside(face, cranium, base, span, broad) {
+export function fitAnimeUnderside(face, cranium, { base, span, broad }) {
   const frame = pinFrame(loftPart('cranium',cranium),face.pin);
   const offsets = { ...face.offsets };
   for (const [id,offset] of Object.entries(offsets)) {
@@ -121,7 +121,11 @@ export function withAnimeNeck(recipe,hero) {
     const upper=station(neck,'st3').points[slot];
     upper[1]-=span*.056*Math.max(0,-c)*(1-.76*broad);
   }
-  if (parts.face?.pin?.parent==='cranium' && parts.face.offsets)
-    parts.face=underside(parts.face,parts.cranium,base,span,broad);
+  if (parts.face?.pin?.parent==='cranium' && parts.face.offsets) {
+    // fitRoot changes the width. Save the original fit for rebuilding expression targets.
+    const animeFaceFit = { base, span, broad };
+    parts.face = fitAnimeUnderside(parts.face, parts.cranium, animeFaceFit);
+    return { ...recipe, parts, animeFaceFit };
+  }
   return {...recipe,parts};
 }

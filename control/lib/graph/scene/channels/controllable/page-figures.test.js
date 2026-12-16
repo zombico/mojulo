@@ -142,3 +142,34 @@ describe('the fight\'s clearing', () => {
     expect(T.pos).toBe(part.pos);
   });
 });
+
+it('keeps toon shade and lit colours aligned on shared corners', () => {
+  const fig = layered(), p = fig.parts[0];
+  p.colS = p.col;
+  const packed = pageFigures({ hero: fig }).figs.hero.parts[0];
+  expect(packed.n).toBe(4);
+  expect(packed.colS).toBe(packed.col);
+  // The same position and lit colour at corners 1 and 3, but different shades.
+  p.colS = u8(COL.map((v, i) => i === 9 ? 0 : v));
+  const split = pageFigures({ hero: fig }).figs.hero.parts[0];
+  expect(split.pos).toBe(p.pos);
+  expect(split.colS).toBe(p.colS);
+});
+
+it('keeps identical shared hip weights on the two sides of the joint and packs the armour rigidly', () => {
+  const bones = ['pelvis', 'thighL', 'thighR', 'hipFoldL', 'kneeFoldR', 'torso', 'head'].map(id => ({ id }));
+  const parts = bones.map(() => layered().parts[0]);
+  const fig = layered({ bones, parts, skinParts: true, hipSkin: true });
+  const packed = pageFigures({ hero: fig }).figs.hero.parts;
+  for (const part of packed.slice(0, 5)) {
+    expect(part.jnt).toBe(parts[0].jnt);
+    expect(part.wq).toBe(packed[0].wq);
+    expect([...Buffer.from(part.wq, 'base64').subarray(0, 4)].reduce((a, b) => a + b)).toBe(255);
+  }
+  for (const part of packed.slice(5)) {
+    expect(part.jnt).toBeUndefined();
+    expect(part.q).toBeDefined();
+  }
+  delete fig.hipSkin;
+  expect(pageFigures({ hero: fig }).figs.hero.parts[6].jnt).toBe(parts[6].jnt);
+});

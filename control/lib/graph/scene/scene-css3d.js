@@ -36,6 +36,7 @@ import { planArchitectureMandala } from '../polygonizer/architecture-mandala-pla
 import { getFurnitureNet, getFurnitureFaceCard } from '../polygonizer/furniture-cards.js';
 import { bakeDiffusion3d, applyDiffusion, bakeDiffusionField, applyDiffusionSoft, emissiveFixture } from '../effects/light-diffusion-3d.js';
 import { bakeAmbientOcclusion } from '../effects/ao-bake.js';
+import { shopFaces } from '../city/street-detail.js';
 import { makeFacade, facadeCss, facadeHtml, facadeFloors, facadeBays, buildingExtras, faceFrame } from '../architecture/building-facade.js';
 import { canalHouseFaces, canalBridgeFaces } from '../architecture/canal-house.js';
 import { buildFacadeCard, facadeReadHex } from '../architecture/facade-card.js';
@@ -2431,7 +2432,7 @@ function buildingExtrasOn(b, f, floors, bays, front) {
   };
 }
 
-export function assembleBoxCityScene({ boxes = [], grounds = [], ribbons = [], faces: extraFaces = [], sources = [], diffusion = {}, moonlight, cameras = DEFAULT_CITY_CAMERAS, viewBox = { width: 1120, height: 780 }, unitScale = 22, title = 'mojulo fractal city', light, bg = '#0e1014', sky, groundShadows = false, creaseSeams = false, organic = false } = {}) {
+export function assembleBoxCityScene({ boxes = [], shops, grounds = [], ribbons = [], faces: extraFaces = [], sources = [], diffusion = {}, moonlight, cameras = DEFAULT_CITY_CAMERAS, viewBox = { width: 1120, height: 780 }, unitScale = 22, title = 'mojulo fractal city', light, bg = '#0e1014', sky, groundShadows = false, creaseSeams = false, organic = false } = {}) {
   const L = light || makeLight({ direction: [0.34, 0.46, -0.82], ambient: 0.56, diffuse: 0.52 });
   const camHint = cameras[0]?.worldFraming?.cameraPosition || [-7, 31, 9];
   let faces = [];
@@ -2559,8 +2560,11 @@ export function assembleBoxCityScene({ boxes = [], grounds = [], ribbons = [], f
       const entranceFace = aware ? (b.entrance ? (b.lobby || null) : b.front) : '+y';
       // a portal owner's LOBBY face keeps the facade's door canopy (0.4 deep) but not the shop awning
       // (0.55 deep across 90 % of the face): a tower lobby has a canopy, not an awning
-      const awareFacade = aware && !entranceFace ? { ...exFacade, noEntrance: true, storefront: false, awning: false }
+      // A close shop replaces just the ground entrance program, not the floors or rooftop kit.
+      const shop = shops?.get(b);
+      const awareFacade = shop || (aware && !entranceFace) ? { ...exFacade, noEntrance: true, storefront: false, awning: false }
         : aware && b.entrance ? { ...exFacade, awning: false } : exFacade;
+      if (shop) faces.push(...shopFaces(b, shop, L));
       const extras = buildingExtrasOn(b, awareFacade, floors, bays, entranceFace || '+y');
       for (const e of extras.boxes) faces.push(...(isRoundKitShape(e.shape) ? roundKitFaces(e, L) : cityBox({ x: e.x, y: e.y, w: e.w, d: e.d }, e.z0, e.z1, { top: scaleHex(e.tint, 1.06), side: e.tint }, L, camHint)));
       for (const ef of extras.faces) faces.push(ef);     // tilted equipment (satellite dish)

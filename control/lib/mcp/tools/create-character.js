@@ -297,13 +297,12 @@ export function registerCreateCharacterTools() {
   registerTool({
     name: 'create_character',
     description:
-      "Make a CHARACTER: a body with a rig you can play, print or watch. `as: 'hero'`, a person (spec { cast: "
-      + "'male' | 'female', register: 'round' | 'lowpoly' …, tune, face, hair, expression, detail, adorn }); "
-      + "`as: 'creature'`, an invented body, a dragon, a monster, a plush toy (spec.plan or a layered "
-      + "recipe); `as: 'animal'`, a real species (spec { species } or { archetype }); `as: 'mascot'`, cartoony, "
-      + "head-heavy (spec { brief: 'sonic-like', facets?, tune? }); `as: 'persona'`, a hero who reads scripts; `from`, a model file's path. A recipe: a still, a World playing "
-      + 'its clips, a skinned `.glb`. Iterate in place with `update_character`; never re-mint. '
-      + "For an anime hero use spec.head anime and read get_solid_vocab({ id: 'layered', section: 'hero-anime' }). Other heroes use get_solid_vocab({ id: 'layered' }), ({ id: 'animal' }) for an animal.",
+      "Make a rigged CHARACTER for play, print or animation. Choose `as` and `spec`. "
+      + "Hero ('hero') takes cast, register, tune, face, hair and adorn. For anime set spec.head to 'anime' "
+      + "and read get_solid_vocab({ id: 'layered', section: 'hero-anime' }). "
+      + "Use 'creature' for invented bodies (plan or layered recipe), 'animal' for species or archetype, "
+      + "'mascot' for head-heavy cartoons (brief, facets, tune), 'persona' for a hero who reads scripts. "
+      + "Import a model with `from`. Render a still, play clips in a World or export skinned GLB. Revise with update_character.",
     inputSchema: {
       type: 'object',
       properties: {
@@ -331,12 +330,10 @@ export function registerCreateCharacterTools() {
   registerTool({
     name: 'update_character',
     description:
-      'Revise a CHARACTER in place, same ref: its own words, not JSON pointers. `spec` merges into a hero at any depth '
-      + "(cast, register, tune, face, hair, detail, adorn, …; null removes one). `target` is what it is drawn for "
-      + "('720p' … '4k', or { resolution, framing: 'close' | 'third-person' | 'wide' | 'top-down', error }): each body "
-      + 'part gets the rings its outline needs there. `geocube` bakes it in a level\'s light (and lends its target). '
-      + "`patch` takes update_sketch ops for the rest; a persona's `spec` merges its reads by id. Archives a revision; the "
-      + "readout gives each part's outline error. Send only ref and review to compare anime variants in HTML without editing.",
+      "Revise a CHARACTER in place. Hero `spec` merges deeply (null removes a field). Persona reads merge by id. "
+      + "Set `target` for silhouette detail or `geocube` for scene light and target. Use `patch` for update_sketch ops. "
+      + "Edits archive a revision and report outline error. For anime, send ref with readout 'design' or "
+      + "`review` for an HTML comparison without edits. See layered hero-performance.",
     inputSchema: {
       type: 'object',
       properties: {

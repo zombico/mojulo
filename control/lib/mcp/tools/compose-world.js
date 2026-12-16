@@ -25,6 +25,7 @@ import { parseFieldSpec, mintFieldSpec } from '@/lib/graph/beats/field-cue';
 import { suggestScore, levelScoreContext } from '@/lib/graph/beats/score-suggest';
 import { validateFire } from '@/lib/graph/fire/fire';
 import { validateStructures } from '@/lib/graph/fractal-structure';
+import { readPuddles } from '@/lib/graph/scene/channels/puddles.js';
 import { readWeather } from '@/lib/graph/weather/weather';
 import { readCreases } from '@/lib/graph/scene/channels/creases';
 import { resolveWorldScene } from '@/lib/graph/worlds/world-scene';
@@ -165,6 +166,7 @@ export function composeWorld({ base = 'city', theme = 'earth-temperate', seed, o
     try { readCreases(slots.creases); } catch (err) { throw new Error(`compose_world: overrides.${err.message}. Manual: get_view_vocab({ id: 'creases' }).`); }
     creases = slots.creases;
   }
+  readPuddles(slots.puddles, 'overrides.puddles');
   const params = b.adapt(slots);
   // Only spread top-level fields the caller actually set, so an
   // overrides-supplied seed/title isn't clobbered by `undefined`.
@@ -179,6 +181,13 @@ export function composeWorld({ base = 'city', theme = 'earth-temperate', seed, o
     if (stored) {
       SketchRepository.update({ ref: result.ref, manifest: { ...stored.manifest, audio } });
       if (result.recipe && typeof result.recipe === 'object') result.recipe.audio = audio;
+    }
+  }
+  if (slots.puddles !== undefined && result?.ref) {
+    const stored = SketchRepository.getByRef(result.ref);
+    if (stored) {
+      SketchRepository.update({ ref: result.ref, manifest: { ...stored.manifest, puddles: slots.puddles } });
+      if (result.recipe && typeof result.recipe === 'object') result.recipe.puddles = slots.puddles;
     }
   }
   if (weather && result && result.ref && !(result.recipe && result.recipe.weather)) {

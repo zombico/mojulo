@@ -149,3 +149,40 @@ describe('the ramp', () => {
     expect(d.getElementById('veil').style.display).toBe('flex');
   });
 });
+
+describe('localized title artwork', () => {
+  const titleArt = { locales: { en: { stash: 'pic', item: 1 }, fr: { stash: 'pic', item: 2 } }, effect: 'sheen' };
+  const languages = { en: {}, fr: { gameTitle: 'Ciel', titleStart: 'Jouer' }, 'fr-CA': {}, es: { gameTitle: 'Cielo' } };
+  it('keeps the heading live, ignores late images and never reuses the English image for missing translations', () => {
+    const html = emitPlayShell(game({ stage: { ...STAGE, titleArt } }, { ui: { languages } }), LEVELS, {
+      frontStage: { ...BAKED, titleArt: { ...titleArt, locales: { en: 'a.png', fr: 'b.png' } } },
+    });
+    const images = [];
+    const dom = new JSDOM(html, { runScripts: 'dangerously', pretendToBeVisual: true, url: 'http://localhost/game.html',
+      beforeParse(w) { w.Image = function () { const el = w.document.createElement('img'); images.push(el); return el; }; },
+    });
+    try {
+      const { document: d, __mojManaUi: rt } = dom.window;
+      const logo = () => d.querySelector('.st-mark img');
+      rt.language('fr');
+      images[0].onload();
+      expect(logo()).toBeNull();
+      images[1].onload();
+      expect(logo().getAttribute('src')).toBe('b.png');
+      expect(d.querySelector('#mana').textContent).toContain('Ciel');
+      expect(d.querySelector('#mana').textContent).toContain('Jouer');
+      rt.language('fr-CA');
+      expect(images[2].getAttribute('src')).toBe('b.png');
+      rt.language('es');
+      images[2].onload();
+      expect(logo()).toBeNull();
+      expect(d.querySelector('.st-title').textContent).toBe('Cielo');
+      expect(d.querySelector('.st-mini').textContent).toBe('Cielo');
+      expect(d.title).toBe('Cielo');
+      expect(d.querySelector('#mana').textContent).toContain('Cielo');
+    } finally { dom.window.close(); }
+  });
+  it('ships no title artwork code or sheet on a plain stage', () => {
+    expect(emitPlayShell(game({ stage: STAGE }), LEVELS, { frontStage: BAKED })).not.toContain('st-mark');
+  });
+});

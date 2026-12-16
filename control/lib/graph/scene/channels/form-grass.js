@@ -73,17 +73,20 @@ const fz = Object.freeze;
 export const DRIFT_TIERS = fz({ stands: fz({ spacing: 0.36, keep: 0.9 }), among: fz({ spacing: 0.5, keep: 0.7 }), flowers: fz({ spacing: 0.9, keep: 0.8 }) });
 
 // the wind's GLSL: the page's gust field (WIND_AT_GLSL) and a blade's bend in it; without wind, the same calls bend nothing
-const BEND_GLSL = `vec3 fgBend( vec2 root, float hgt, float s, float ph ) {
+const BEND_GLSL = `vec3 fgBend( vec2 root, float rootZ, float hgt, float s, float ph ) {
   vec2 u = mojWindAt( root, 0.5 * hgt, uWindT ); float m = length( u );
   vec2 d = m > 1e-4 ? u / m : vec2( 0.0 );
   float k = clamp( ${GRASS_WIND.lean} * m, 0.0, ${GRASS_WIND.max} ) + ${GRASS_WIND.quiver} * min( 1.0, m / 4.0 ) * sin( uWindT * ( 6.0 + 3.0 * fract( ph * 0.37 ) ) + ph * 40.0 );
   vec2 b = d * k * hgt * s * s;
+#ifdef MOJ_WAKE
+  b += mojWake(vec3(root,rootZ),0.).xy * hgt * s * s;
+#endif
   return vec3( b, -dot( b, b ) / ( 2.0 * max( hgt, 0.05 ) ) );
 }
 float fgGust( vec2 root ) { return clamp( length( mojWindAt( root, 1.0, uWindT ) ) / max( uWindA.x, 0.1 ) - 1.0, -1.0, 1.5 ) * ${GRASS_WIND.sheen}; }
 `;
 const WIND_HEAD = 'uniform float uWindT; uniform vec4 uWindA; uniform vec4 uWindB; uniform sampler2D uWindNoise;\n' + WIND_AT_GLSL + BEND_GLSL;
-const STILL_HEAD = 'vec3 fgBend( vec2 root, float hgt, float s, float ph ) { return vec3( 0.0 ); }\nfloat fgGust( vec2 root ) { return 0.0; }\n';
+const STILL_HEAD = 'vec3 fgBend( vec2 root, float rootZ, float hgt, float s, float ph ) { return vec3( 0.0 ); }\nfloat fgGust( vec2 root ) { return 0.0; }\n';
 
 
 /** The grass's page source. `ramp`: the blades unlit, in a host's colour ramp (a gen-6 stage's, channels/stage-grass.js
@@ -99,7 +102,7 @@ export function formGrassScript({ ramp = false, stand = false, paint = false, re
     const Gm = D.grass, GTIERS = ${JSON.stringify(GRASS_TIERS)}, DT = ${JSON.stringify(DRIFT_TIERS)}, TWIN = ${JSON.stringify(DARK_TWIN)}, SL = ${JSON.stringify(SWARD_LENGTH)}, BR = ${JSON.stringify(BLADE_RISE)};
     // (the wind: the page's gust field when it has one, read when a material compiles, after every script has run)
     const WIND_HEAD = ${JSON.stringify(WIND_HEAD)}, STILL_HEAD = ${JSON.stringify(STILL_HEAD)}, windU = () => window.__mojTerrain && window.__mojTerrain.wind && window.__mojTerrain.wind.uniforms;
-    const windHead = (sh) => { const W = windU(); if (!W) return STILL_HEAD; Object.assign(sh.uniforms, { uWindT: W.uWindT, uWindA: W.uWindA, uWindB: W.uWindB, uWindNoise: W.uWindNoise }); return WIND_HEAD; };
+    const windHead = (sh) => { const W = windU(); if (!W) return STILL_HEAD; Object.assign(sh.uniforms, { uWindT: W.uWindT, uWindA: W.uWindA, uWindB: W.uWindB, uWindNoise: W.uWindNoise }); return (window.__mojWake?.bind(sh)||'') + WIND_HEAD; };
     const gpx = bytes(Gm.px), gmap = new THREE.DataTexture(gpx, Gm.size[0], Gm.size[1], THREE.RGBAFormat); gmap.magFilter = gmap.minFilter = THREE.NearestFilter; gmap.needsUpdate = true;
     const GO = new THREE.Vector2(Gm.origin[0] - Gm.cell / 2, Gm.origin[1] - Gm.cell / 2), GM = new THREE.Vector2(Gm.size[0] * Gm.cell, Gm.size[1] * Gm.cell);
     // (the ground's undergrowth reads the same map, smoothly: thinner where the grass is)
@@ -212,7 +215,7 @@ export function formGrassScript({ ramp = false, stand = false, paint = false, re
       // (a plant's height as the mode has it: in POV gone past its own distance, short of R, the further the more gone)
       const ROOT = 'uniform float uPovR;\\nattribute vec4 aRoot;\\nattribute vec2 aTurn;\\n';
       const POVH = 'float dP = length( aRoot.xy - cameraPosition.xy ), rP = fract( aTurn.y * 7.31 + aTurn.x * 1.37 ), kP = aTurn.y >= ' + PG.keep.toFixed(3) + ' ? uPovR * ' + PG.thin.toFixed(2) + ' * mix( 0.85, 1.0, rP ) : mix( uPovR * ' + PG.thin.toFixed(2) + ', uPovR, sqrt( rP ) ), hP = aRoot.w * ( 1.0 - smoothstep( kP - 0.6, kP, dP ) );';
-      const PLACE = 'vec3 transformed = vec3( aRoot.xy + rotG * position.xy * step( 0.001, hP ), aRoot.z + position.z * hP ) + fgBend( aRoot.xy, hP, clamp( position.z, 0.0, 1.0 ), aTurn.x * 2.1 + aTurn.y );';
+      const PLACE = 'vec3 transformed = vec3( aRoot.xy + rotG * position.xy * step( 0.001, hP ), aRoot.z + position.z * hP ) + fgBend( aRoot.xy, aRoot.z, hP, clamp( position.z, 0.0, 1.0 ), aTurn.x * 2.1 + aTurn.y );';
       // the grass: each length's clump where the sward is that length, fewer and lower where the cover thins, shrinking
       // toward a seam with another length, none where a standing drift has the ground
 ${ramp ? `      // (a blade in the host's ramp: unlit, the stop its height picks from its window, lit or shade where it stands)
@@ -268,7 +271,7 @@ ${ramp ? `      // (a blade in the host's ramp: unlit, the stop its height picks
           Object.assign(sh.uniforms, GU, PV);
           sh.vertexShader = GHEAD + windHead(sh) + ROOT + 'varying float vBt;\\n' + sh.vertexShader
             .replace('#include <beginnormal_vertex>', [POVH, 'mat2 rotG = mat2( cos( aTurn.x ), sin( aTurn.x ), -sin( aTurn.x ), cos( aTurn.x ) );', 'vec3 objectNormal = normalize( vec3( rotG * vec2( 0.35, 0.0 ), 1.0 ) );', 'vBt = position.z;'].join('\\n'))
-            .replace('#include <begin_vertex>', 'vec3 transformed = vec3( aRoot.xy + rotG * position.xy * hP, aRoot.z + position.z * hP ) + fgBend( aRoot.xy, hP, clamp( position.z, 0.0, 1.0 ), aTurn.x * 2.1 + aTurn.y );');
+            .replace('#include <begin_vertex>', 'vec3 transformed = vec3( aRoot.xy + rotG * position.xy * hP, aRoot.z + position.z * hP ) + fgBend( aRoot.xy, aRoot.z, hP, clamp( position.z, 0.0, 1.0 ), aTurn.x * 2.1 + aTurn.y );');
           sh.fragmentShader = 'varying float vBt;\\n' + sh.fragmentShader
             .replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\\n  normal *= faceDirection;')
             .replace('#include <color_fragment>', '#include <color_fragment>\\n  diffuseColor.rgb *= mix( 0.6, 1.05, clamp( vBt, 0.0, 1.0 ) );');

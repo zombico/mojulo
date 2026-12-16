@@ -75,11 +75,12 @@ export function simLevel({ entities = [], events = {}, colliders, camera, roll, 
     if (!powers || !powers.grants) return;
     for (let i = from; i < bus.log.length; i++) {
       const ev = bus.log[i], id = ev && typeof ev.type === 'string' && ev.type.startsWith('pickup:') ? ev.type.slice(7) : null;
-      const g = id != null ? powers.grants[id] : null, e = world.byId[powers.target];
+      const g = id != null ? powers.grants[id] : null, e = world.byId[powers.target === '$pilot' ? world.pilotId : powers.target];
       if (!g || !e || granted[id]) continue;
       granted[id] = true;
-      if (e.rule) Object.assign(e.rule, g);
-      if (e.pilotRule && e.pilotRule !== e.rule) Object.assign(e.pilotRule, g);
+      const apply = rule => { if (rule) Object.assign(rule, g, powers.target === '$pilot' && g.airJumps !== undefined ? { airJumps: Math.max(rule.airJumps || 0, g.airJumps) } : {}); };
+      apply(e.rule);
+      if (e.pilotRule !== e.rule) apply(e.pilotRule);
     }
   };
   const process = (list) => { const n0 = bus.log.length; B.processEvents(bus, list); grant(n0); };

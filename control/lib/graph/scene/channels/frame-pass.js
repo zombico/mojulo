@@ -1,3 +1,4 @@
+import { accelerationLens, accelerationGLSL } from './g-force.js';
 // In-page script: THE FRAME PASS, a depth-aware softening of the far laid over the whole frame. Two things ask for it,
 // and they share one pass (the frame drawn once to a target, laid on the canvas once):
 //
@@ -108,20 +109,20 @@ void main() { vec3 c = texture2D( tS, vUv ).rgb * 4.0;
 `;
 // the composite under the bloom: the frame (softened where the air or the crust ask) with the bloom laid over it, then
 // the grade where there is one
-const bloomedFrag = (air, soften, graded, near = null) => (air || soften || near
+const bloomedFrag = (air, soften, graded, near = null, force = false) => (air || soften || near
   ? compositeFrag(air, soften, near).replace('void main() {', 'vec4 softened( vec2 vUv ) {').replace('if ( r0 < 0.3 ) { gl_FragColor = c0; return; }', 'if ( r0 < 0.3 ) return c0;').replace('gl_FragColor = vec4( acc / wsum, c0.a );', 'return vec4( acc / wsum, c0.a );')
   : `uniform sampler2D tC;
 uniform vec2 uRes;
 varying vec2 vUv;
 vec4 softened( vec2 uv ) { return texture2D( tC, uv ); }
 `) + `uniform sampler2D tB; uniform float uBloom;
-vec4 gradeBase( vec2 uv ) { vec4 c = softened( uv ); c.rgb += uBloom * texture2D( tB, uv ).rgb; return c; }
+${force ? accelerationGLSL : 'vec4 gradeBase( vec2 uv ) { vec4 c = softened( uv ); c.rgb += uBloom * texture2D( tB, uv ).rgb; return c; }'}
 ${graded ? `${gradeGlsl()}void main() { gl_FragColor = gradeFrame( vUv ); }` : 'void main() { gl_FragColor = gradeBase( vUv ); }'}
 `;
 
 /** The frame pass's page source, right after the scene is made; `air` an atmosphereInput (its blur over 0) or null,
  *  `soften` the crust's css pixels or 0. Nothing when neither asks. */
-export function framePassScript({ air = null, soften = 0, grade = null, bloom = null, near = null } = {}) {
+export function framePassScript({ air = null, soften = 0, grade = null, bloom = null, near = null, gForce = false } = {}) {
   const A = air && air.blur > 0 ? air : null, S = soften > 0 ? soften : 0, G = grade ? (grade === true ? {} : grade) : null;
   const B = bloom && bloom.levels > 0 && bloom.strength > 0 ? bloom : null;
   // (the calm, a cube's: { px, reach } in css pixels at the eye and world units)
@@ -143,11 +144,18 @@ export function framePassScript({ air = null, soften = 0, grade = null, bloom = 
   const BU = { tC: { value: RT.texture }, tD: { value: RT.depthTexture }, uRes: { value: new THREE.Vector2() }, uLogF: { value: 1 }, uFrom: { value: FP.air ? FP.air.from : 0 }, uPx: { value: 0 },
     uS: { value: FP.air ? FP.air.sigma : 0 }, uSoft: { value: 0 }, uReach: { value: FP.reach }, uEye: { value: new THREE.Vector3() }, uProjInv: { value: new THREE.Matrix4() }, uCamW: { value: new THREE.Matrix4() }${N ? ', uNear: { value: 0 }, uNearR: { value: FP.near.reach }' : ''}${G ? ', uG0: { value: new THREE.Vector4() }, uG1: { value: new THREE.Vector4() }, uG2: { value: new THREE.Vector4() }, uG3: { value: new THREE.Vector3() }' : ''} };
   const q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ uniforms: BU, depthTest: false, depthWrite: false, toneMapped: false,
-    vertexShader: 'varying vec2 vUv;\\nvoid main() { vUv = uv; gl_Position = vec4( position.xy, 0.0, 1.0 ); }', fragmentShader: ${JSON.stringify(B ? bloomedFrag(A, S, !!G, N) : G ? gradedFrag(A, S, N) : compositeFrag(A, S, N))} }));
+    vertexShader: 'varying vec2 vUv;\\nvoid main() { vUv = uv; gl_Position = vec4( position.xy, 0.0, 1.0 ); }', fragmentShader: ${JSON.stringify(B ? bloomedFrag(A, S, !!G, N, gForce) : G ? gradedFrag(A, S, N) : compositeFrag(A, S, N))} }));
   q.frustumCulled = false;
   const BS = new THREE.Scene(), BC = new THREE.Camera(), R0 = renderer.render.bind(renderer), sz = new THREE.Vector2();
 ${B ? `  // the bloom's chain: each level half the last, half-float, drawn down then back up (each level added to the one above)
-  BU.tB = { value: null }; BU.uBloom = { value: probe.bloom.strength };
+${gForce ? `  const lens = (${accelerationLens.toString()})(THREE${gForce === 'assault' ? ', true' : ''});
+  const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+  probe.force = 1;
+  BU.uFlightTime = {value:0};
+  probe.accelerate = (body,t) => { lens.sample(body,t); BU.uFlightTime.value = Number.isFinite(t)?t:0; };
+  probe.resetForce = lens.reset;
+  BU.uForce = {value:new THREE.Vector3()};
+` : ''}  BU.tB = { value: null }; BU.uBloom = { value: probe.bloom.strength };
   const BL = Array.from({ length: probe.bloom.levels }, () => new THREE.WebGLRenderTarget(2, 2, { type: THREE.HalfFloatType, depthBuffer: false }));
   const bq = (frag, add) => { const m = new THREE.Mesh(q.geometry, new THREE.ShaderMaterial({ uniforms: { tS: { value: null }, uT: { value: new THREE.Vector2() }, uFirst: { value: 0 } }, depthTest: false, depthWrite: false, toneMapped: false,
     ...(add ? { blending: THREE.AdditiveBlending, transparent: true } : {}), vertexShader: q.material.vertexShader, fragmentShader: frag })); m.frustumCulled = false; const sc = new THREE.Scene(); sc.add(m); return { m, sc }; };
@@ -179,7 +187,7 @@ ${B ? `  // the bloom's chain: each level half the last, half-float, drawn down 
     if (FP.air) { BU.uFrom.value = Math.max(FP.air.from, window.__mojCone ? window.__mojCone.reach : 0); BU.uS.value = scene.fog ? scene.fog.density : FP.air.sigma; }
     BU.uEye.value.setFromMatrixPosition(cam.matrixWorld); BU.uProjInv.value.copy(cam.projectionMatrixInverse); BU.uCamW.value.copy(cam.matrixWorld);
 ${G ? `    __gradeU(BU, (window.__mojClock != null ? window.__mojClock : performance.now()) / 1000);
-` : ''}${B ? '    bloomPass();\n' : ''}    R0(BS, BC); probe.passes++;
+` : ''}${B ? '    bloomPass();\n' : ''}${B && gForce ? '    BU.uForce.value.copy(lens.project(cam, reduce?.matches ? 0 : probe.force));\n' : ''}    R0(BS, BC); probe.passes++;
   };
   BS.add(q);
 })();

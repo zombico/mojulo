@@ -180,7 +180,7 @@ describe('the realistic hero at the door', () => {
     expect(faces(m, HEAD)).toBeLessThan(faces(bare, HEAD) / 2);
   }, 300_000);
   it('its face\'s own fit: worn while it is the fit of its words, the pole\'s once they change', () => {
-    const spec = withFaceFit({ form: 'realistic', cast: 'male', face: { seed: 4, ethnicity: 'western' } });
+    const spec = withFaceFit({ form: 'realistic', cast: 'male', physique: { laws: 30 }, face: { seed: 4, ethnicity: 'western' } });
     const own = realisticFaceOf(heroRecord(spec)), pole = realisticFaceOf(heroRecord({ ...spec, face: { seed: 4, ethnicity: 'western' } }));
     // (without its own a man wears his base under laws 22, hero-relational-head.js HEAD_BASE; the pole's before)
     expect(own.tune).toEqual(spec.face.fit.tune); expect(pole.tune).toEqual(HEAD_BASE.male.tune);
@@ -220,7 +220,7 @@ describe('the realistic hero at the door', () => {
     // (a hero with no face carries only its raised ear, realistic laws 10, its even face, laws 14, its squint's squeeze,
     // laws 15, relational-face-rig.js SQUINT_SQUEEZE, its lateral periorbital fill, laws 16, the blends of laws 24 and the eyelids and contours of laws 25–26, so
     // whatever rebuilds its head rebuilds them)
-    expect(a.headFit.relations).toBeTruthy(); expect(plain.headFit.relations).toEqual({ ...evenFace(raisedEar(null, 'male'), 'male'), squeeze: 1, periorbital: 1, facialPlanes: 1, orbitalWrap: 1, facialContours: 1, lowerLipSupport: 1, lidDetail: 1 });
+    expect(a.headFit.relations).toBeTruthy(); expect(plain.headFit.relations).toMatchObject({ neckSmooth: 1, lidRoll: 1, ...evenFace(raisedEar(null, 'male'), 'male'), squeeze: 1, periorbital: 1, facialPlanes: 1, orbitalWrap: 1, facialContours: 1, lowerLipSupport: 1, lidDetail: 1 });
     // (the ancestry's deep tone, unless the hero's skin or palette names one)
     expect(a.dermis.tone).toBeGreaterThanOrEqual(6); expect(a.dermis.undertone).toBeTruthy();
     expect(at({ seed: 1, ethnicity: 'african' }, { skin: { tone: 2 } }).dermis.tone).toBe(2);

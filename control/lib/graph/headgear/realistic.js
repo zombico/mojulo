@@ -44,6 +44,8 @@ import { visagePin } from '../polygonizer/hero-head-layers.js';
 /** the realistic side of the cards (headgear/cards.js names these ids): the shape words, in metres */
 export const HEADWEAR = Object.freeze({
   circlet: Object.freeze({ kind: 'circlet', front: 0.42, back: 0.05, gap: 0.0015, h: 0.007, peak: 1.8, thick: 0.0022, gem: 0.0055, group: 'EyeFrame', gemGroup: 'EyeGlow' }),
+  tacticalHelmet: Object.freeze({ kind: 'hat', front: 0.17, back: -0.43, ease: 0.021, rise: 0.012, box: 0.92, thick: 0.006, trim: 0.012,
+    group: 'Helmet', trimGroup: 'HelmetTrim' }),
   travelerHat: Object.freeze({ kind: 'hat', front: 0.62, back: -0.08, ease: 0.006, rise: 0.022, box: 0.75, thick: 0.003, trim: 0.016,
     brim: Object.freeze({ len: 0.07, up: 0.12, drop: 0.32, thick: 0.004 }), group: 'Helmet', trimGroup: 'HelmetTrim' }),
   wizardHat: Object.freeze({ kind: 'hat', front: 0.62, back: -0.08, ease: 0.006, rise: 0.008, box: 0.5, thick: 0.003, trim: 0.018,

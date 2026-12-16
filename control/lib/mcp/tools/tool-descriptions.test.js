@@ -68,9 +68,6 @@ const DESCRIPTION_ALLOWLIST = {
   // at the Mojulo Voice landing (figure garment/setup dials, beats export
   // midi handoff, render-packet control-scaffold pointer). Shrink-only.
   create_beats: 1150,
-  // create_character joins 2026-10-31 (1030-broadcasting-personas) at 730 for one clause: `as: 'persona'`, a hero who
-  // reads scripts (a record of its own, persona/persona.js); its spec and registers live on the `persona` card, off-payload.
-  create_character: 730,
   // create_cover / export_game allowlisted + sketch_polygomer re-pinned
   // 2026-08-04 to bless the 1.0 consolidation batch (publication covers,
   // the game-publish phase-2 export seam, the polygomer drapes/detail
@@ -95,7 +92,6 @@ const DESCRIPTION_ALLOWLIST = {
   // route curated + local origins and the mint author-guide hand-off.
   // Shrink-only from these snapshots.
   diff_sketches: 875,
-  export_beats: 1124,
   // export_game re-pinned 2026-09-03 (1253 → 1378) to bless an engine-target
   // clause that rode the third-engine-leg commit (that target since retired —
   // the growth predates the greybox seam, which added only input-schema
@@ -489,7 +485,10 @@ const DESCRIPTION_ALLOWLIST = {
 // listed tool: pixel assets painted cell by cell with no renders (create, paint, read, slots, place), a phrasing no
 // listed door owned (create_sprite_sheet paints through an image worker; create_pixelizer_game mints a game, not its
 // art). Its schema descriptions are kept to a clause each.
-const PAYLOAD_CEILING = 183_600;
+// Raised 2026-12-13 on 1211-unreal-rescope (183_600 -> 184_300; measured 184,141) for export_model's four words to
+// Unreal's own way (`land`, `look`, `copies`, `stones`): arguments on the door that owns the engine handoff, which the
+// handler took and the schema did not say, so no agent could reach them. A clause each.
+const PAYLOAD_CEILING = 184_300;
 
 async function listedTools() {
   const { ensureToolsRegistered, listTools } = await import('@/lib/mcp/server');

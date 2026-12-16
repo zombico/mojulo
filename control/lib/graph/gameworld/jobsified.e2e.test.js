@@ -7,7 +7,7 @@
 // a park's path, a round on the clock over the park's own long grass; each is on
 // Jobsified; the guide leads them, and the errand proof drives each on the bus to its pay.
 import { describe, it, expect } from 'vitest';
-import { hijackCityWorld, HIJACK_UNLOCKS } from './hijack-city.js';
+import { hijackCityWorld, VINCE_UNLOCKS } from './hijack-city.js';
 import { runSteps } from './runner.js';
 import { cityGuide, jobQuests } from './city-guide.js';
 import { phoneUi } from './phone-ui.js';
@@ -17,7 +17,7 @@ import { PAPERS } from './shops.js';
 import { MUNICIPAL, REQUEST_KINDS } from './municipal.js';
 import { OFFICE_IN } from './levels.js';
 
-const world = hijackCityWorld(), steps = runSteps(world, { ref: 'hc' }), level = steps.find((x) => x.key.startsWith('level-')).order.manifest, M = level.game.mechanics;
+const world = hijackCityWorld({ opening: 'vince' }), steps = runSteps(world, { ref: 'hc' }), level = steps.find((x) => x.key.startsWith('level-')).order.manifest, M = level.game.mechanics;
 const bins = M.find((m) => m.kind === 'shift' && m.id === 'bin-round'), haul = M.find((m) => m.kind === 'shift' && m.id === 'heavy-haul'), bus = M.find((m) => m.kind === 'shift' && m.id === 'bus-route'), dig = M.find((m) => m.kind === 'shift' && m.id === 'dig-and-load'), d = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 const cab = (id) => level.entities.find((x) => x.id === id);
 const job = (id) => M.find((m) => m.kind === 'shift' && m.id === id);
@@ -240,7 +240,7 @@ describe('a taken car\'s drivers, and the beat', () => {
 describe('the city opened in beats (unlocks.js)', () => {
   it('each beat a call as its errand pays, what it opens waiting on its flag: the phone\'s tasks, the map\'s shops', () => {
     const calls = M.filter((m) => m.kind === 'call' && m.opens);
-    expect(calls.map((c) => c.on)).toEqual(HIJACK_UNLOCKS.map((B) => `errand:done:${B.after}`));
+    expect(calls.map((c) => c.on)).toEqual(VINCE_UNLOCKS.map((B) => `errand:done:${B.after}`));
     for (const c of calls) expect(c).toMatchObject({ from: 'Vince', says: expect.any(String) });
     // (TaskFu's fares open from the start; every Jobsified task waits on a beat, the plain rounds on the first)
     expect(M.find((m) => m.kind === 'task' && m.id === 'fare').open).toBeUndefined();

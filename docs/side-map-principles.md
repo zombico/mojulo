@@ -405,3 +405,116 @@ The level's own page carries a small plan of its zones in their places' keys.
 Things that move beside the way (the benchmark says them missing), the boss's second form, the weapon its fall gives the hero, the boss's fight in
 its room, the hero's climb clip seen from behind. After them: a metroidvania (the zones as rooms on a grid, doors gated by powers, the map
 shown in the game; its box laid in greybox: [metroidvania-map.md](metroidvania-map.md)), and the 3D platformer's courses told the same way.
+
+## Guard stations
+
+An across run can specify one station per spawner. The opening's market uses
+`{ run: 'across', screens: 4, teach: 'advanced', spawners: 2, stations: ['rush', 'swoop'] }`.
+The first guard needs room to charge. The second moves forward to threaten the approach.
+The bestiary list still determines which foe fills each role.
+
+The level keeps its hatches, platform geometry and checkpoints. A guard can move up to
+0.6 screens from its hatch onto a nearby floor with a clear approach. The search splits
+floors at crates and leaves at least 0.55 screens between neighbouring guards when
+repositioning. A missing station or an impossible request keeps the hatch position.
+The side-map encounter table defines the distances in metres.
+
+| Station | Purpose |
+| --- | --- |
+| watch | Give a patroller room to turn. |
+| volley | Keep a clear approach to a stationary sentry. |
+| vault | Give a hopping enemy room on both sides. |
+| rush | Leave eight metres for the first charge. |
+| heavy | Leave ten metres for a heavy charge. |
+| swoop | Move the drone's join point toward the approach. |
+| cover | Move a rear sentry toward the preceding threat. |
+
+In the opening, the two chargers at the market and bridge can now meet a running
+hero on a stretch of level ground. Test the route with both a ranged and a melee
+pilot. A shot can interrupt a charge early, so measure actual travel separately
+from available floor.
+
+## Optional upper routes
+
+An across run can carry a `gantry` array. Measure each span in metres from the run entrance along the lane and above its starting floor. For example, on a flat rest run with a regular Galaxy Boy jump, try
+
+```js
+{ run: 'across', screens: 2, beat: 'rest', gantry: [
+  { start: 5, end: 10, rise: 1.96 },
+  { start: 10, end: 13, rise: 1.96, fragile: true },
+  { start: 15, end: 20, rise: 1.96 },
+] }
+```
+
+Keep spans ordered and at least a metre wide. Leave a takeoff floor at the first edge and headroom on the lower path. Layout checks the frame and estimates jump reach. Play the route with the intended pilots to check actual timing.
+
+The camera zone carries the resolved surfaces to both the renderer and the movement rule. Only the pilot lands on them, from above. Down drops through. Ground probes for walking foes still see the original floor. A fragile span needs a continuous floor beneath it. It shakes on landing, falls after 0.82 seconds and returns four seconds after contact. Each span has its own timer in the running world.
+
+## Outdoor panoramas
+
+Give an open horizontal run a skyline and a mechanical deck with a `panorama` on its zone.
+
+```js
+{ run: 'across', screens: 3, beat: 'rest', open: true,
+  panorama: { theme: 'relay' } }
+```
+
+Choose `relay` for the blue radio skyline or `sunrise` for clouds and a suspension bridge. The browser draws a deterministic sky for both. Keep that default on hosts without image generation unless the user supplies art.
+
+Where an agent has image generation, it can supply an optional painted horizon. For example, set `panorama: { theme: 'sunrise', image: 'sky/dawn.webp' }` and ship that file relative to the level HTML. Use a roughly 2:1 image with its main features inside the central two thirds. Leave out actors, platforms, foreground cables and UI. Use a relative path of simple directory and file names with a PNG, JPEG or WebP extension. The renderer keeps the procedural sky until the image loads.
+
+The camera pans slowly across the horizon, faster past the bridge cables and at full speed past the deck. The floor art follows the clipped floor spans. None of these visual layers participates in ground probes. A run without a panorama keeps its existing dressing.
+
+## Reading attacks at side-map scale
+
+The combat view runs on side maps with a pilotable buster or a moveset with strike effects. Cel pilots use a coloured edge light on the existing normals, with the face mostly excluded. Other figures keep their ink. A buster shot pushes the arm back before the torso follows. Blade cuts wind up and follow through on their normalized swing time. The final cut has a longer trail.
+
+The rig writes a fresh pose before the view adds its offsets. A dash keeps two previous poses using the existing bone geometry. A shared triangle buffer draws projectile wakes, muzzle stars, hit sparks and fragments. The simulation clock drives their ages. All of this is presentation only. Keep contact windows, damage and floor probes in the movement and combat rules.
+
+### Powered attacks
+
+For pilots with a Crush meter, the power view uses one extra mesh. Charge bands follow the unlocked tiers. The top buster shot carries its own orbit. Lightning Step traces the dive angle before leaving a forked trail, and Moondragon spirals up from takeoff.
+
+Both ultimates use the same simulation event. Galaxy Crush pulls streaks into the disk and ejects two jets. A Star Saber pilot draws a seven-point seal and five alternating cuts. Their brightest frame follows the burst flag, 0.72 seconds into the default 1.6-second move. Change the rule's beat to retime both the hit and its visual cue.
+
+## Ground and depth
+
+Use a zone's optional `deckProfile` to dress the existing solid surfaces. Pick `roof` for blue steel, `relay` for antenna dishes and exposed trusses, `bridge` for ivory flight decks, `market` for neon, `plant` for amber industrial stairs, or `tower` for violet shafts. The `foundry` and `reactor` profiles add moving machinery behind a room's floor.
+
+Keep the brightest continuous detail on the playable edge. Use broken vertical light strips on climbable walls. Near-side braces, cables and conduit stay below the foot plane. The contact shadow follows the grounded pilot and clips to the current span. One-way and collapsing gantries keep their own visual treatment.
+
+Combine `deckProfile: 'bridge'` with `panorama: { theme: 'sunrise' }` or `deckProfile: 'relay'` with `panorama: { theme: 'relay' }` on an open horizontal run. Both support a local image or the built-in drawn sky. The sky is projected beneath the deck using the same camera and scroll as the horizon. Appearance changes never add ground hits or move the camera.
+
+### Combat lighting
+
+Decks reuse the six nearby shot lights. The material directs a narrow highlight along the walking surface and a softer wash onto armour and supports. A separate uniform follows the active pilot's charge, dive, rise or ultimate without displacing other lights. It clears when the pilot releases the attack, goes down or leaves the scene. The highlight approximates brushed metal and does not render a second view of the scene. It has no occlusion test, so nearby panels can catch light across a gap.
+
+### Sparks and damage
+
+Use the spark fan in `spark-view.js` with the combat streak buffer. Its inputs are a world-space origin, fan angle in the Y/Z plane, age in seconds, seed and style. Sample it on the world clock so it pauses with a hit. Use `wire` for electrical snaps, `scrape` for bright metal contact, `hit` for the initial spray and `fault` for delayed embers. Deck decoration exposes terminal positions on the update function. Keep terminals below walking height and well apart.
+
+The active blade samples the nearest entering face of a deck span or wall. It shortens only the rendered endpoint and emits at most once every 85 ms. Unskinned levels without deck metadata do not emit surface sparks. The damage shader follows each enemy plate in local space. Below half health, a periodic spray indicates a fault and speeds up at quarter health. All of these cues leave hit detection, destructibility, damage and movement to the simulation.
+
+### Orbital suits
+
+The toy armour language accepts `orbit: 'flight'` for a shallow chest arc and round centre, or `orbit: 'comet'` for a swept chevron and diamond. Both fit the trim to the shell profile. The round caps and side pivots attach to the upper arms. Equipping chest gear enlarges the caps and carries the starfield into the pivots. Omit `orbit` for the original toy armour. Both pilots use `collar: 'none'` so the neck can turn freely below the helmet.
+
+The orbital chest includes a separate lower wrap. The flight profile curves slightly below the abdomen and the comet profile dips to a point. The side lights follow the chest upgrade. Set ornament to zero to remove the waist stripe and side lights. The wrap remains available with `brief: 'none'`.
+
+Keep the suit continuous at the hips. A rigid triangle split by dominant bone leaves alternating points on opposite sides of a moving joint. The cel-shaded orbital pilots retain per-vertex weights across the pelvis, thighs and knee folds. The remaining parts still use rigid transforms. When updating an existing level, remap joint indices by bone name and replace both sides of the seam together.
+
+### Orbital pilot movement
+
+The combat channel layers movement on a freshly sampled orbital rig. The flight suit braces the right arm and tucks into a jump. The comet suit sweeps the arms back and opens the trailing leg. Read lateral speed from side-map displacement and landing strength from the last airborne vertical velocity. Solve the knees against the animated ankle during compression. The movement layer yields to shots, cuts, wall contact, tumbles and special jumps. Keep state on the rig and use simulation time so a paused frame holds its pose.
+
+### Helmet follow-through
+
+The orbital twin tails use the head's hair face range. Each five-sided sweep has six links. Leave its tie and first ring fixed, then rotate the remaining sections from their resting lengths. Both tails react to travel, heading, head tilt and vertical velocity on simulation time. The optional ink hull follows the same vertices. The dash trail captures the current hair pose. Other hair layouts stay rigid when the sweep topology is unavailable.
+
+### Action and contact
+
+Sample combat gestures from the current swing phase or shot time. Keep recoil, shoulder rotation and leg counterbalance on the displayed skeleton. The simulation still decides when attacks connect. Test support a short distance ahead of the pilot across all adjacent deck spans so a panel seam never triggers the ledge pose. Drive contact sparks from changes in travel speed and wall contact. Use simulation time so pausing a replay holds the pose and sparks together.
+
+### Robot edge lighting
+
+The eight orbital enemy types, Bulwark and Drake share the pilots' view-dependent edge lighting. Use a narrower reflection on metal, with cool upper edges and a restrained warm bounce underneath. Leave broad panels saturated, preserve dark joints and keep warning colours visible. The combat room's ink comparison remains available.

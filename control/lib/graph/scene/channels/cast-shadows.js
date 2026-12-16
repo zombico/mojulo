@@ -230,7 +230,7 @@ const __csSteer = () => { const f = __csFocus && __csFocus(); if (f) window.__mo
 // THE HOUR'S MAP: in the scene, its autoUpdate off, so three draws it only when __mojHourPass arms it (at load, and
 // when the hour changes); FIT over the whole static stage, its bias a few of its own texels (statics cast and receive)
 ${light('__hrL')}
-__hrL.shadow.autoUpdate = false; __hrL.shadow.needsUpdate = false;
+__hrL.shadow.autoUpdate = false; __hrL.shadow.needsUpdate = ${cfg.formLand ? 'true' : 'false'};
 const __hrMatU = { value: __hrL.shadow.matrix }, __hrMapU = { value: null }, __hrBiasU = { value: 0 }, __hrTexelU = { value: 1 / __CS.mapSize };
 const __hrSeat = () => __csSeat(__hrL, __hrBiasU, __csR, __csC.x, __csC.y, __csC.z, __CS.hourBias || 6 * __csR / __CS.mapSize);
 __hrSeat();
@@ -267,7 +267,7 @@ ${cfg.landSun ? `  // (and whenever the land asks for its sun's map again, its t
   // frame too, the static world in it, so a body indoors stands in its building's shade and takes the sun only through
   // an opening, as the room's own faces do)
   if (window.__formSun && window.__formSun.shadow) window.__formSun.shadow.needsUpdate = true;` : ''}${A ? `
-  __csL.shadow.autoUpdate = false; __csL.shadow.needsUpdate = false;   // (this frame its map would hold the static world)` : ''}
+  __csL.shadow.autoUpdate = false; __csL.shadow.needsUpdate = ${cfg.formLand ? '!__csL.shadow.map' : 'false'};   // (this frame its map would hold the static world)` : ''}
   __mojLight.hourMaps++;
 };${cfg.whole ? `
 // (WHOLE: the hour's map holds every static solid, shown or not. A page shows its street's kit by tiles near the eye

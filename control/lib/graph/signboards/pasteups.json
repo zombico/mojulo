@@ -1,0 +1,11 @@
+{
+  "kind":"workbench","units":"m",
+  "signboards":[
+    {"id":"gig","style":"pasteup","columns":8,"rows":2,"block":2,"seed":91,"wear":0.85,"at":[0,0,0.4],
+     "designs":[
+       {"text":"ECHO","detail":"FRI 09","graphic":"record","background":"#fc572d"},
+       {"text":"STATIC","detail":"ALL NIGHT","graphic":"burst","background":"#c5fa44","accent":"#fd73be"},
+       {"text":"SHIFT","detail":"DOORS 8","graphic":"stairs","background":"#ba9bff","accent":"#fff4bf"}
+     ]}
+  ]
+}

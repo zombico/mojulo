@@ -153,7 +153,10 @@ describe('an el over an evocation\'s street', () => {
     }
     // (the el's plan over the street: its stations' boxes and its viaducts; nothing of the street's standing in it)
     const lo = Math.min(...of('station').flatMap((s) => s.platforms.flat().map((p) => p[1 - across]))) - 10, hi = Math.max(...of('station').flatMap((s) => s.platforms.flat().map((p) => p[1 - across]))) + 10;
-    for (const r of N.repeats ?? []) for (const t of r.transforms) {
+    // Street fixtures only: a separate highway may cross far above the elevated railway.
+    const fixtures = (N.repeats ?? []).filter(r => /^geocity:(lamp|walllamp|hydro|pole|wire|sign|signal|tree)(-|$)/.test(r.group));
+    expect(fixtures.some(r => r.transforms.length > 0)).toBe(true);
+    for (const r of fixtures) for (const t of r.transforms) {
       const a = t.pos[1 - across], c = Math.abs(t.pos[across] - l.at);
       expect(a > lo && a < hi && c < 8 && t.pos[2] > S(t.pos[0], t.pos[1]) + 3, `${r.group} at ${t.pos}`).toBe(false);
     }
