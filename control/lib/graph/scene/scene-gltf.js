@@ -1759,7 +1759,9 @@ export function facesToGlb(payload = {}, { generator, clips = null, skinned = fa
       // relief's normal, occlusion and roughness, its height in the extras; absent, the tile as it was)
       const fm = materials && materials[key];
       const texIdx = b.imageFromDataUrl(fm ? fm.base : textures[key]);
-      const pbr = texPbr.get(key) || null;
+      // Authored PBR wins. Only the bare plate and structural steel tiles have
+      // this fallback. Painted, scorched and corroded surfaces keep their coating.
+      const pbr = texPbr.get(key) ?? (handoff ? barePlatePbr.get(key) : null);
       let tr;
       if (texIdx != null && fm) {
         const [nIdx, oIdx, hIdx] = [fm.normal, fm.orm, fm.height].map((u) => (u ? b.imageFromDataUrl(u) : null));
@@ -1940,6 +1942,11 @@ export function facesToGlb(payload = {}, { generator, clips = null, skinned = fa
     const mat = b.pbrMaterial({ metallic: 0, roughness: set.roughness ?? 0.85, baseColor: set.color, name: set.name, ...(set.alpha != null ? { alpha: set.alpha } : {}),
       ...(base != null ? { baseColorTexture: base } : {}), ...(normal != null ? { normalTexture: normal } : {}), ...(orm != null ? { ormTexture: orm } : {}),
       ...(height != null ? { extras: { mojulo: { height: { index: height }, depth: set.depth, metres: set.metres } } } : {}) });
+    if (set.fabric === 'velvet' || set.fabric === 'woven') {
+      const extras = b.json.materials[mat].extras ??= {};
+      (extras.mojulo ??= {}).fabric = set.fabric;
+    }
+    if (set.emissive) b.json.materials[mat].emissiveFactor = set.emissive;
     if (orm != null) b.json.materials[mat].pbrMetallicRoughness.metallicFactor = 0;
     // (a layered ground: its terrain's layer atlases written once, every ground part's material pointing at them)
     if (set.terrain) {
@@ -2074,3 +2081,11 @@ export function facesToGlb(payload = {}, { generator, clips = null, skinned = fa
   if (quantize) { out.quantized = true; out.quantizeStep = b.quantizeStep; }
   return out;
 }
+
+
+// Tile identities from landscape/surface-textures. Keep the original albedo
+// and use the metal register's isotropic glTF approximation for the finish.
+const barePlatePbr = new Map([
+  ['steel-strut', 'brushed'], ['steel-column', 'brushed'],
+  ['hull-plate', 'mill'], ['hull-plate-dark', 'mill'],
+].map(([key, finish]) => [key, [1, resolveMetalSurface({ metal: 'steel', finish }).roughness]]));

@@ -134,3 +134,13 @@ describe('mapRef at the mint surface', () => {
       .toThrow(/kind 'assembler'/);
   });
 });
+
+it('keeps scenery movement in the recipe while rejecting misspelled rules', () => {
+  const rule = { type: 'mover', path: [[0, 1, 3], [1, 1, 4], [2, 1, 3]], mode: 'loop', loop: true, period: 5 };
+  const mint = (motion) => mintControllableWorld({
+    title: 'Afternoon crossing', faces: FLOOR,
+    entities: [hero({ pilotable: true }), hero({ id: 'gull', rule: motion })],
+  });
+  expect(mint(rule).recipe.entities[1].rule).toEqual(rule);
+  expect(() => mint({ ...rule, type: 'movre' })).toThrow(/unknown rule 'movre'/);
+});

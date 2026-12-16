@@ -32,7 +32,7 @@ const SPOTS = [[-0.2, -0.46], [0.66, -0.12], [-0.16, 0.72]];
 const SURVEY = {
   name: 'The Survey',
   opening: { title: 'Warlords of Mars', chapter: { label: 'Chapter 1' } },
-  airspace: { map: { form: 'asteroid', field: 1400, craft: 'jet' }, frame: { build: 'vanguard', palette: 'federation', gravity: 'space' } },
+  airspace: { map: { form: 'asteroid', field: 1400, craft: 'jet' }, frame: { build: 'vanguard', profile: 'survey', kit: 'survey', palette: 'foundry', direction: 'another-rock', gravity: 'space' } },
   goal: { operation: {
     // (the company's pay for the job, into the wallet as it is won: spent at Bloomquarry's yard)
     pay: 40000,
@@ -53,12 +53,12 @@ const SURVEY = {
       { learn: 'quick-boost', pause: 2, text: 'Quick boost: a sharp dash' },
       { learn: 'jump', pause: 2, text: 'Jump' },
       { learn: 'climb', pause: 2, text: 'Jump and hold to climb' },
-      { scan: SPOTS[0], seconds: 15, pause: 2, text: 'Back in the ring: hold while the scan confirms the hit', found: 'Carbonaceous rock: light, cheap, not worth the tow', specimen: 'carbonaceous', amount: 1.8, unit: 'Mt' },
-      { scan: SPOTS[1], seconds: 15, pause: 3, text: 'Beacon two: hit it and hold for the scan', found: 'Nickel-iron: dense, a good keel for the tow', specimen: 'nickel-iron', amount: 3.4, unit: 'Mt' },
+      { scan: SPOTS[0], seconds: 10, pause: 2, text: 'Back in the ring: hold while the scan confirms the hit', found: 'Carbonaceous rock: light, cheap, not worth the tow', specimen: 'carbonaceous', amount: 1.8, unit: 'Mt' },
+      { scan: SPOTS[1], seconds: 10, pause: 3, text: 'Beacon two: hit it and hold for the scan', found: 'Nickel-iron: dense, a good keel for the tow', specimen: 'nickel-iron', amount: 3.4, unit: 'Mt' },
       { down: ['scout'], pause: 4, text: 'Three Rock Hydra survey drones: lock on and shoot them down' },
       { learn: 'assault-boost', pause: 3, text: 'Assault boost: charge for beacon three' },
-      { scan: SPOTS[2], seconds: 15, pause: 1, text: 'Beacon three: hit it and hold for the scan', found: 'A platinum seam under the crust: this is the rock', specimen: 'platinum', amount: 46, unit: 'kt' },
-      { down: ['pair'], pause: 4, text: 'Four more drones: the shoulders' },
+      { scan: SPOTS[2], seconds: 10, pause: 1, text: 'Beacon three: hit it and hold for the scan', found: 'A platinum seam under the crust: this is the rock', specimen: 'platinum', amount: 46, unit: 'kt' },
+      { down: ['pair'], pause: 4, text: 'Four drones • Try the mining laser' },
       { down: ['swarm'], pause: 3, alarm: 'Enemy approach', text: 'Hold the field' },
       { down: ['rhino'], pause: 4, text: 'The Rhino: bring it down' },
       { act: 'scene-end:outro', pause: 2, text: 'Regroup with Cole' },
@@ -66,7 +66,7 @@ const SURVEY = {
     retry: true,
     split: { ally: 'cole', foe: 'hunter', at: 15, to: [0.87, 0.086], back: 16, title: 'Rock Hydra frames',
       line: { who: 'cole', say: "Two frames. The quick one's mine: I'll draw it off. Take the heavy, and keep moving: don't let it brace." } },
-    allies: [{ id: 'cole', name: 'Cole', hold: 14, build: { from: 'vanguard', armR: 'lr-lance', armL: 'rf-carbine', backR: 'ms-hornet', backL: 'pc-arc' } }],
+    allies: [{ id: 'cole', name: 'Cole', profile: 'command', palette: 'signal', wear: 'battered', hold: 14, build: { from: 'vanguard', armR: 'lr-lance', armL: 'rf-carbine', backR: 'ms-hornet', backL: 'pc-arc' } }],
     props: [{ id: 'candle', unit: 'candle', at: [-0.04, 0.62], raise: 260, hidden: true, plume: true }, { id: 'candle2', unit: 'candle', at: [0.0975, 0.6618], raise: 260, hidden: true, plume: true }],
     lessons: [
       { teach: ['lock', 'right-hand'], at: 10 },
@@ -79,11 +79,11 @@ const SURVEY = {
       { id: 'l1-qb', who: 'cole', on: { begin: 5 }, text: "Quick boost: a sharp dash, whichever way you're pushing. Try it." },
       { id: 'l1-jump', who: 'cole', on: { begin: 6 }, text: 'Jump.' },
       { id: 'l1-climb', who: 'cole', on: { begin: 7 }, text: 'Again, and this time hold it. Climb on your thrusters.' },
-      { id: 'l1-hold', who: 'cole', on: { begin: 8 }, after: 1, text: "That's the frame. Back in the ring: fifteen seconds while it reads the rock and confirms the hit." },
+      { id: 'l1-hold', who: 'cole', on: { begin: 8 }, after: 1, text: "That's the frame. Back in the ring: ten seconds while it reads the rock and confirms the hit." },
       { id: 'l1-wait1', who: 'cole', on: { begin: 8 }, after: 6, text: "Rock Hydra's had a tracker on this one for a week. They'll want our numbers before we have them." },
       { id: 'l1-wait2', who: 'cole', on: { begin: 8 }, after: 12, text: 'Almost there. Keep her steady.' },
       { id: 'l1-found1', who: 'cole', on: { found: 8 }, after: 1, text: "Carbonaceous. Cheap, but it's logged. I'll stay and go over the core samples." },
-      { id: 'l1-beacon2', who: 'cole', on: { begin: 9 }, text: "Beacon two is yours alone: hit it, hold fifteen seconds. I'm staying with the samples." },
+      { id: 'l1-beacon2', who: 'cole', on: { begin: 9 }, text: "Beacon two is yours alone: hit it, hold ten seconds. I'm staying with the samples." },
       { id: 'l1-wait3', who: 'cole', on: { found: 9 }, after: 1, text: 'Nickel-iron. A good keel for the tow. Hold on, something on my scope.' },
       { id: 'l1-spot', who: 'cole', on: { begin: 10 }, after: 1, text: "Out past the crater. Three survey drones, Rock Hydra colours. They haven't seen you." },
       { id: 'l1-engage', who: 'cole', on: { begin: 10 }, after: 7, text: 'Your shot. Turn into one until the sight locks, then the right hand.' },
@@ -92,7 +92,7 @@ const SURVEY = {
       { id: 'l1-hold3', who: 'cole', on: { begin: 12 }, after: 8, text: 'Last one. Hit it and hold.' },
       { id: 'l1-found3', who: 'cole', on: { found: 12 }, after: 1, text: "Platinum, right under you. That's the one." },
       { id: 'l1-pair', who: 'cole', on: { begin: 13 }, after: 1, text: 'Four more, nosing round your ring. Let them be a moment.' },
-      { id: 'l1-shoulders', who: 'cole', on: { begin: 13 }, after: 7, text: 'Now. Shoulders: left and right.' },
+      { id: 'l1-shoulders', who: 'cole', on: { begin: 13 }, after: 7, text: 'Hold either shoulder for the mining laser. Release before it overheats.' },
       { id: 'l1-callin', who: 'cole', on: { done: 13 }, after: 1, text: "That's the last of them. Once the field's clear, the Rose sends down the candles." },
       { id: 'l1-alarm', who: 'cole', on: { begin: 14 }, after: 1, text: "That's an approach signal. Those drones were broadcasting us the whole time. I'm coming to you." },
       { id: 'l1-swarm', who: 'cole', on: { begin: 14 }, after: 6, text: 'Hold the field. Lock and fire, and keep moving.' },
@@ -127,14 +127,10 @@ const SURVEY = {
     ] },
     { id: 'opening', when: { start: true }, names: { cole: 'Cole' }, beats: [
       { do: { spawn: { who: 'cole', at: 'cole-start' } } },
-      { shot: { frame: 'corner', on: ['player', 'cole'], move: 'track' } },
-      { do: [{ walk: { who: 'player', to: 't8', speed: 9 } }, { walk: { who: 'cole', to: 'cole-post', speed: 9 } }] },
-      { line: { who: 'cole', say: "Barren as they come. Doesn't look like much, does it?" } },
-      { line: { who: 'cole', say: "It's worth more than it looks. Half the enterprises in the belt are tracking this rock, and Rock Hydra is closest." } },
-      { line: { who: 'cole', say: "So we're here to survey it for minerals: verify what the long-range scans say, and keep the others off it while we do." } },
-      { line: { who: 'cole', say: "The job's simple. Hit the beacons, run the survey, and hold fifteen seconds while it confirms the hit. Here's the first." } },
-      { until: { arrive: 'player' } },
-      { do: [{ stop: 'player' }, { stop: 'cole' }] },
+      // Camera coverage and captions follow this clock, including fast-forward.
+      { wait: 3 },
+      { do: [{ walk: { who: 'player', to: 't8', speed: 5.2 } }, { walk: { who: 'cole', to: 'cole-post', speed: 4.55 } }] },
+      { wait: 19 },
     ] },
   ],
 };
@@ -147,7 +143,7 @@ const C = [-24.8, 25], H = 408, sky = (s) => [Math.round(C[0] + s[0] * H), Math.
 const ESCORT = {
   name: 'The Escort',
   opening: { title: 'Warlords of Mars', chapter: { label: 'Chapter 2', name: 'The Escort' } },
-  airspace: { map: { form: 'crag', field: 1400, craft: 'jet' }, frame: { build: 'vanguard', palette: 'federation', gravity: 'space', briefing: true } },
+  airspace: { map: { form: 'crag', field: 1400, craft: 'jet' }, frame: { build: 'vanguard', profile: 'survey', kit: 'survey', palette: 'foundry', direction: 'cinematic', gravity: 'space', briefing: true } },
   goal: { operation: {
     pay: 65000,
     // (its own pair of the field's loops: Basalt in the quiet, Overdrive in the fight, frame-score.js)
@@ -178,7 +174,7 @@ const ESCORT = {
       { act: 'scene-end:outro', pause: 2, text: 'Hold position' },
     ],
     retry: true,
-    allies: [{ id: 'cole', name: 'Cole', hold: 9, build: { from: 'vanguard', armR: 'lr-lance', armL: 'rf-carbine', backR: 'ms-hornet', backL: 'pc-arc' } }],
+    allies: [{ id: 'cole', name: 'Cole', profile: 'command', palette: 'signal', wear: 'battered', hold: 9, build: { from: 'vanguard', armR: 'lr-lance', armL: 'rf-carbine', backR: 'ms-hornet', backL: 'pc-arc' } }],
     props: [
       { id: 'candle', unit: 'candle', at: [0.0, 0.12], hp: 90000, name: 'Candle one', plume: true },
       { id: 'candle2', unit: 'candle', at: [0.14, 0.06], hp: 90000, name: 'Candle two', plume: true },
@@ -284,7 +280,7 @@ const YARD_SHOP = ['sg-scatter', 'gt-gatling', 'lr-lance', 'bl-shear', 'pc-arc',
 const BLOOMQUARRY = {
   name: 'Bloomquarry',
   opening: { title: 'Warlords of Mars', chapter: { label: 'Chapter 3', name: 'Bloomquarry' } },
-  airspace: { map: { form: 'quarry', field: 1400, craft: 'jet' }, frame: { build: 'vanguard', palette: 'federation', gravity: 'space', garage: true, shop: YARD_SHOP } },
+  airspace: { map: { form: 'quarry', field: 1400, craft: 'jet' }, frame: { build: 'vanguard', profile: 'survey', kit: 'survey', palette: 'foundry', direction: 'cinematic', gravity: 'space', garage: true, shop: YARD_SHOP } },
   goal: { operation: {
     score: { explore: 'basalt' },
     groups: [],
@@ -360,7 +356,7 @@ const REFINERY = [0.05, 0.45];
 const X2A78 = {
   name: 'X2-A78',
   opening: { title: 'Warlords of Mars', chapter: { label: 'Chapter 4', name: 'X2-A78' } },
-  airspace: { map: { form: 'prospect', field: 1400, craft: 'jet' }, frame: { build: 'vanguard', palette: 'federation', gravity: 'space', briefing: true } },
+  airspace: { map: { form: 'prospect', field: 1400, craft: 'jet' }, frame: { build: 'vanguard', profile: 'survey', kit: 'survey', palette: 'foundry', direction: 'cinematic', gravity: 'space', briefing: true } },
   goal: { operation: {
     pay: 120000,
     score: { explore: 'regolith', combat: 'overdrive' },
@@ -384,7 +380,7 @@ const X2A78 = {
       { act: 'scene-end:captured', pause: 1, text: 'Hold position' },
     ],
     retry: true,
-    allies: [{ id: 'cole', name: 'Cole', hold: 2, build: { from: 'vanguard', armR: 'lr-lance', armL: 'rf-carbine', backR: 'ms-hornet', backL: 'pc-arc' } }],
+    allies: [{ id: 'cole', name: 'Cole', profile: 'command', palette: 'signal', wear: 'battered', hold: 2, build: { from: 'vanguard', armR: 'lr-lance', armL: 'rf-carbine', backR: 'ms-hornet', backL: 'pc-arc' } }],
     // (a real briefing: the rock, the refinery the scouts saw, the formations they reported; never its guns)
     briefing: { known: ['pickets', 'crawlers', 'jackals', 'refinery-cells'], goals: ["Clear the refinery's escort", 'Capture the refinery intact'], steps: [
       { title: 'X2-A78', say: "Rock Hydra's own prospect: the rock their patrol was running a line to. You drop at its south edge.", show: ['drop'] },

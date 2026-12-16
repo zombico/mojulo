@@ -510,3 +510,50 @@ describe('the assault frame', () => {
     expect(under.byId.p.transform.pos[2]).toBeLessThan(1);
   });
 });
+
+it('reports propulsion draw separately from the EN balance and lifetime of the impulse',()=>{
+  const w=world(), p=w.byId.p;
+  run(w,{boost:1,forward:1},1);
+  expect(p.driveBurn.rate).toBe(p.rule.en.cost.boost);
+  expect(p.driveBurn.x).toBeCloseTo(1);
+  const before=p.en;
+  run(w,{qb:1,strafe:1},1);
+  expect(before-p.en).toBeCloseTo(p.rule.en.cost.qb);
+  expect(p.driveBurn.rate*p.rule.move.qbTime).toBeCloseTo(p.rule.en.cost.qb);
+  expect(p.driveBurn.y).toBeCloseTo(-1);
+});
+
+import { fitSurveyKit } from '../../assault-frame/survey-kit.js';
+
+describe('survey cutter', () => {
+  it('shares both shoulders, vents once and requires release after a trip', () => {
+    const st = world(), p = st.byId.p;
+    fitSurveyKit(p.rule);
+    expect(p.rule.slots.backL).toBeUndefined();
+    run(st, { backL: 1, backR: 1 }, 120);
+    const s = p.rule.slots.backR.st;
+    expect(s.heat).toBeCloseTo(.5);
+    expect(s.beam).toBeTruthy();
+    run(st, { backR: 1 }, 120);
+    expect(s.trip).toBe(true);
+    run(st, { backL: 1 }, 181);
+    expect(s).toMatchObject({ trip: false, release: true, beam: null, heat: 0 });
+    run(st, {}, 1);
+    run(st, { backL: 1 }, 1);
+    expect(s.beam).toBeTruthy();
+    run(st, { backL: 1, held: true }, 5);
+    expect(s.heat).toBe(0);
+  });
+  it('keeps custom racks and applies damage proportional to burn time', () => {
+    const foe = { ...frameEntity('raptor', { id: 'f', at: [60, 0, 0], team: 'foes' }), rule: { type: 'none' } };
+    const st = world([foe]), p = st.byId.p, f = st.byId.f;
+    const custom = { slots: { ...p.rule.slots, backL: {id: 'pc-arc'} } };
+    fitSurveyKit(custom);
+    expect(custom.slots.backL.id).toBe('pc-arc');
+    fitSurveyKit(p.rule);
+    const hp = f.body.hp;
+    const aim = [-20, 0, f.body.aimH ?? 2, 1, 0, 0];
+    run(st, { backR: 1, aim }, 30);
+    expect(hp - f.body.hp).toBeCloseTo(475);
+  });
+});

@@ -175,8 +175,14 @@ export function loftToFaces(spec = {}, opts = {}) {
     return o;
   };
 
+  // Each ring supplies the same world-space directions to both neighbouring
+  // bands. Keep only the active pair, leaving exported corner arrays independent.
+  const directions = (k) => rings[k].map((q) => out3(q, k));
+  let upper = directions(0);
   const faces = [];
   for (let k = 0; k + 1 < K; k += 1) {
+    const lower = upper;
+    upper = directions(k + 1);
     const R0 = rings[k], R1 = rings[k + 1];
     // Winding-robust export normal (extrude-faces P2): a CW profile yields inward analytic normals;
     // flip the exported outNormal to genuine outward while the shaded fill keeps the raw normal.
@@ -186,7 +192,7 @@ export function loftToFaces(spec = {}, opts = {}) {
       const corners = [pt(R0[i], k), pt(R0[j], k), pt(R1[j], k + 1), pt(R1[i], k + 1)];
       let raw = newellNormal(corners);
       if (Math.hypot(raw[0], raw[1], raw[2]) < 1e-9) continue;   // pinched wall: zero area
-      const hint = add3(add3(out3(R0[i], k), out3(R0[j], k)), add3(out3(R1[i], k + 1), out3(R1[j], k + 1)));
+      const hint = add3(add3(lower[i], lower[j]), add3(upper[i], upper[j]));
       if (dot3(raw, hint) < 0) raw = [-raw[0], -raw[1], -raw[2]];
       const no = norm3(raw);
       const outNormal = outSign > 0 ? no : [-no[0], -no[1], -no[2]];

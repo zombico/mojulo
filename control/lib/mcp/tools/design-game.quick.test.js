@@ -26,6 +26,13 @@ const mechanicsOf = (ref) => stored(ref).game.mechanics.map((m) => m.kind);
 // (a test of a genre's camera plays it on a screen on its side, where every camera is as authored: an upright screen
 // reframes them by rule, gameworld/screen.test.js)
 describe('design_game quick', () => {
+  it('points a missing or misplaced quick ID to the exact field before writing', async () => {
+    for (const quick of [{ goal: 'race' }, { goal: 'race', id: 'coastlap' }]) {
+      await expect(designGameHandler({ quick, ref: 'badlap' })).rejects.toThrow(/quick\.world\.id/);
+      expect(stored('badlap')).toBeUndefined();
+    }
+  });
+
   it('collect, first person: the coins lie on the trail\'s beats, the exit at its end, the game in one call', async () => {
     const out = await designGameHandler({ quick: { goal: 'collect', pickup: 'coin', world: { id: 'coins', name: 'Coin Run', style: { kit: 'trail-valley' } } }, ref: 'q' });
     expect(out.ran.map((r) => [r.key, r.action])).toEqual([['level-run-0', 'make'], ['game', 'make']]);

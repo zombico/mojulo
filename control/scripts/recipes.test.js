@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { selectRefs, recipeFile, parseRecipeFile, exportRecipes, importRecipes, RECIPE_FORMAT } from './recipes.mjs';
+import { listRecipes, selectRefs, recipeFile, parseRecipeFile, exportRecipes, importRecipes, RECIPE_FORMAT } from './recipes.mjs';
 
 // A stand-in for SketchRepository: the four calls recipes.mjs makes, over a Map.
 function fakeRepo(rows = []) {
@@ -66,5 +66,32 @@ describe('exportRecipes / importRecipes', () => {
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });
     }
+  });
+});
+
+describe('listRecipes', () => {
+  it('does not create a database or interpret a bad offset as an empty workspace', async () => {
+    const file = path.join(tmp(), 'missing.db');
+    expect(await listRecipes(file)).toEqual({ recipes: [] });
+    expect(fs.existsSync(file)).toBe(false);
+    await expect(listRecipes(file, -1)).rejects.toThrow(/offset/);
+  });
+
+  it('pages titles and refs newest first without reading manifest data', async () => {
+    const { default: Database } = await import('better-sqlite3');
+    const file = path.join(tmp(), 'local.db');
+    const db = new Database(file);
+    db.exec('CREATE TABLE sketches(id INTEGER PRIMARY KEY, ref TEXT, title TEXT)');
+    expect(await listRecipes(file)).toEqual({ recipes: [] });
+    const insert = db.prepare('INSERT INTO sketches(ref,title) VALUES (?,?)');
+    for (let i = 0; i < 21; i++) insert.run('ref' + i, 'Village');
+    db.close();
+    const before = fs.readFileSync(file);
+    const page = await listRecipes(file);
+    expect(page.recipes).toHaveLength(20);
+    expect(page.recipes[0]).toEqual({ ref: 'ref20', title: 'Village' });
+    expect(page.nextOffset).toBe(20);
+    expect(await listRecipes(file, page.nextOffset)).toEqual({ recipes: [{ ref: 'ref0', title: 'Village' }] });
+    expect(fs.readFileSync(file).equals(before)).toBe(true);
   });
 });

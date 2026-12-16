@@ -25,6 +25,8 @@
  *   planError(message)                                   → the blocker a refused plan is
  */
 import { validateHeroSpec } from './layered.js';
+import { levelGrid } from '@/lib/graph/level/map-sketch.js';
+import { readZone, zoneOf } from '@/lib/graph/level/zones.js';
 import { resolveGame } from '@/lib/graph/game/game-resolve';
 import { validateHouseConstruction } from '@/lib/graph/construction/house-frame.js';
 import { bodyTypeErrors } from '@/lib/graph/worlds/controllable/body-types';
@@ -34,6 +36,35 @@ import { chapterOfStep, chaptersOfPath } from '@/lib/graph/gameworld/chapters.js
 const pilotOf = (m) => { const E = m?.entities ?? []; return (E.find((e) => e?.pilotable) ?? E[0])?.rule?.type ?? null; };
 
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
+
+// A measured example, not a ceiling. A plain book write has no compiled orders yet.
+// Use only literal rows here. The build chapter accounts for stitched plans and zone aprons.
+const referenceTiles = 28;
+export function mapBudgetAdvice(world) {
+  let largest = null;
+  for (const [id, level] of Object.entries(world.levels ?? {})) {
+    const rows = level?.glyphs?.rows;
+    if (!Array.isArray(rows) || !rows.length || typeof rows[0] !== 'string' || level.glyphs.zoned) continue;
+    const tiles = rows.length * rows[0].replace(/\s+/g, '').length;
+    if (tiles > (largest?.tiles ?? referenceTiles)) largest = { id, tiles };
+  }
+  return largest && `${largest.id} builds ${largest.tiles} tiles together, including water. Check the build chapter's compile.estimate.exportMaps before running. For a smaller trial keep the stops and connecting paths.`;
+}
+
+// Count the same stage builds as gridScene before touching geometry. The largest page and total
+// answer different questions: what must fit together, and how much work an export must repeat.
+function mapPage(step, level) {
+  const grid = levelGrid(level), zone = readZone(level);
+  const z = zone && zoneOf(grid, zone.id, { apron: zone.apron, seed: level.seed ?? 1 });
+  const page = { step, tiles: 0, water: 0, buildings: 0, apron: z ? z.built.size - z.own.size : 0 };
+  for (const cell of grid.cells) {
+    if (z && !z.built.has(`${cell.r},${cell.c}`)) continue;
+    page.tiles++;
+    if (cell.water) page.water++;
+    if (cell.kind === 'place' && cell.place?.use) page.buildings++;
+  }
+  return page;
+}
 
 /** Seconds a step takes, by what it is (measured on the meadowmark reference book, a 4-core container: a level is ~6 s
  * to make and ~9 s for its first frame; a walk 22-64 s). */
@@ -73,7 +104,7 @@ const GAME_FLAGS = new Set(['allow_unaudited', 'auto_audit', 'audits', 'ref', 'f
 const gameManifest = (order) => ({ kind: 'game', ...Object.fromEntries(Object.entries(order).filter(([k]) => !GAME_FLAGS.has(k))) });
 
 export function compileCheck(steps, { actions = {}, row = () => null, budgetMs = 0, plannedBeats = 0 } = {}) {
-  const blockers = [];
+  const blockers = [], pages = [];
   const block = (step, says) => blockers.push({ chapter: chapterOfStep(step.key)?.id ?? 'build', step: step.key, says });
   // what the build makes but play cannot finish: said, never a blocker (no door refuses it)
   const advises = [];
@@ -90,6 +121,10 @@ export function compileCheck(steps, { actions = {}, row = () => null, budgetMs =
     if (isObj(spec) && !O.mascot) for (const e of validateHeroSpec(spec)) block(s, `the hero door would refuse: ${e}`);
     // a level: its houses and its bodies as the world door checks them
     if (s.key.startsWith('level-') && isObj(O.manifest)) {
+      if (O.manifest.kind === 'map' && O.manifest.level?.grid) {
+        try { pages.push(mapPage(s.key, O.manifest.level)); }
+        catch (err) { block(s, err.message); }
+      }
       for (const e of validateHouseConstruction(O.manifest)) block(s, `the world door would refuse: ${e}`);
       for (const e of bodyTypeErrors(O.manifest.entities)) block(s, `the world door would refuse: ${e}`);
       // its exit on a climb's top (not on the ground: `planar: false`) with a ladder in the way, and a pilot that cannot
@@ -115,5 +150,12 @@ export function compileCheck(steps, { actions = {}, row = () => null, budgetMs =
   const calls = !seconds ? 0 : budgetMs > 0 ? Math.max(1, Math.ceil((seconds * 1000) / budgetMs)) : 1;
   // a main quest's planned beats (built: false): priced as a level each, apart from the build at hand
   const plannedPrice = plannedBeats > 0 ? { planned: { beats: plannedBeats, seconds: Math.round(plannedBeats * STEP_SECONDS.level) } } : {};
-  return { gate: 'machine', ready: blockers.length === 0, steps: steps.length, make: now.length, waiting: waiting.length, estimate: { seconds, calls, ...plannedPrice }, ...(blockers.length ? { blockers } : {}), ...(advises.length ? { advises } : {}) };
+  // Count exports independently of the remaining build time, even when the run keeps a level.
+  const largest = pages.reduce((a, b) => !a || b.tiles > a.tiles ? b : a, null);
+  const maps = largest ? { exportMaps: {
+    pages: pages.length, totalTiles: pages.reduce((n, p) => n + p.tiles, 0), largest,
+    ...(largest.tiles > referenceTiles ? { referenceTiles,
+      next: `Above the compact example. Avoid concurrent exports if memory is tight. ${largest.apron ? 'Consider a smaller zone apron.' : 'Try a smaller layout with the same stops and connecting paths.'}` } : {}),
+  } } : {};
+  return { gate: 'machine', ready: blockers.length === 0, steps: steps.length, make: now.length, waiting: waiting.length, estimate: { seconds, calls, ...plannedPrice, ...maps }, ...(blockers.length ? { blockers } : {}), ...(advises.length ? { advises } : {}) };
 }
