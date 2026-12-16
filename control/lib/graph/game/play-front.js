@@ -7,6 +7,7 @@
  *     cover?:   '<cover sketch ref>' | { art: '<image url/path>' }   the title's backdrop; a cover (create_cover
  *               for_kind 'game') carries its own title lockup and a menu zone the menu is placed in
  *     layout?:  center | lower-third | left | right      where the title and the menu sit when no cover zone says
+ *     wordmark?: "steel-serpents"                      vector title for the Steel Serpents field menu
  *     tagline?: words under the title (a cover's own lockup carries its tagline itself)
  *     press?:   true | words                           an attract screen first: "press start", any key or button
  *     menu?:    [continue | play | levels | options | credits]   the start menu, in order (default: what the game has)
@@ -30,7 +31,7 @@ import { readFrontStage } from './front-stage.js';
 
 export const FRONT_ENTRIES = Object.freeze(['continue', 'play', 'levels', 'options', 'credits']);
 export const FRONT_LAYOUTS = Object.freeze(['center', 'lower-third', 'left', 'right']);
-const KEYS = ['cover', 'layout', 'tagline', 'press', 'menu', 'credits', 'end', 'stage'];
+const KEYS = ['cover', 'layout', 'wordmark', 'tagline', 'press', 'menu', 'credits', 'end', 'stage'];
 const REF = /^[A-Za-z0-9_-]{1,64}$/;
 const isObj = (v) => v && typeof v === 'object' && !Array.isArray(v);
 const isStr = (v) => typeof v === 'string' && v.trim().length > 0;
@@ -45,6 +46,7 @@ export function readFront(front, { levels = 1, run = false, where = 'front' } = 
     errors.push(`${where}.cover is a cover sketch's ref (create_cover for_kind 'game': its art, its title lockup and its menu zone) or { art: '<image url/path>' }`);
   }
   if (front.layout !== undefined && !FRONT_LAYOUTS.includes(front.layout)) errors.push(`${where}.layout is one of: ${FRONT_LAYOUTS.join(', ')}`);
+  if (front.wordmark !== undefined && front.wordmark !== 'steel-serpents') errors.push(`${where}.wordmark must be steel-serpents`);
   if (front.tagline !== undefined && !isStr(front.tagline)) errors.push(`${where}.tagline is words`);
   if (front.press !== undefined && front.press !== true && !(isStr(front.press) && front.press.length <= 40)) errors.push(`${where}.press is true ("press start") or its words (40 at most)`);
   if (front.menu !== undefined) {

@@ -41,7 +41,7 @@ const TIME = [
 ];
 
 /** The script's beats (see the header) */
-export function parseScreenplay(script, { cast = {}, marks = {} } = {}) {
+export function parseScreenplay(script, { cast = {}, marks = {}, silent = false } = {}) {
   if (typeof script !== 'string' || !script.trim()) throw new Error('screenplay: the script is text (NAME: a line, a direction, or a note, a line each)');
   const names = Object.keys(cast), who = (w, at) => {
     const k = w.toLowerCase().replace(/[^a-z0-9_-]/g, '');
@@ -85,6 +85,6 @@ export function parseScreenplay(script, { cast = {}, marks = {} } = {}) {
     }
     beats.push({ kind: 'note', text: line });
   });
-  if (!beats.some((b) => b.kind === 'line')) throw new Error('screenplay: the script has no line to speak (NAME: the words)');
+  if (!(silent && beats.some(b => b.kind === 'wait')) && !beats.some((b) => b.kind === 'line')) throw new Error('screenplay: the script has no line to speak (NAME: the words)');
   return beats;
 }

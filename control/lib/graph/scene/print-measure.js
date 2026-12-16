@@ -35,7 +35,7 @@
  * gate (the slicer's overhang paint against `overhang.faces`) still open.
  */
 
-import { printableShells, applyTransform } from './scene-stl.js';
+import { printableShells, transformPositions } from './scene-stl.js';
 
 const AXES = {
   'x+': [1, 0, 0], 'x-': [-1, 0, 0],
@@ -56,12 +56,7 @@ export function printSoup(payload, { scale = 1 } = {}) {
   for (const r of shells.repeats) {
     const tpl = r.positions;
     for (const t of r.transforms) {
-      const inst = new Float32Array(tpl.length);
-      for (let i = 0; i < tpl.length; i += 3) {
-        const [x, y, z] = applyTransform(t, tpl[i], tpl[i + 1], tpl[i + 2]);
-        inst[i] = x; inst[i + 1] = y; inst[i + 2] = z;
-      }
-      soups.push(inst);
+      soups.push(transformPositions(t, tpl));
     }
   }
   let total = 0;

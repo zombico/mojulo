@@ -404,6 +404,7 @@ const CROWNS = `
   const GLSL = 'uniform float uWindT; uniform vec4 uWindA; uniform vec4 uWindB; uniform sampler2D uWindNoise; uniform sampler2D uGround; uniform vec4 uGridG; uniform vec4 uCrown; uniform vec2 uCrownZ;\\n' + __WIND_AT
     + 'vec3 mojCrown(vec3 p) { float g = texture2D(uGround, clamp((p.xy - uGridG.xy) / uGridG.zw, 0.0, 1.0)).r; float w = smoothstep(uCrownZ.x, uCrownZ.y, p.z - g); if (w <= 0.0) return vec3(0.0);'
     + ' vec2 u = mojWindAt(p.xy, p.z - g, uWindT); float m = length(u); vec2 push = u * m * uCrown.x / 80.0;'
+    + '\\n#ifdef MOJ_WAKE\\n push += mojWake(p,0.).xy * uCrown.x;\\n#endif\\n'
     + ' float fl = uCrown.z * min(1.0, m / 4.0) * sin(uWindT * 2.3 + dot(p, vec3(0.7, 1.1, 0.5)));'
     + ' return vec3((push * uCrown.y + vec2(fl, -fl)) * w, -0.15 * length(push) * uCrown.y * w); }\\n';
   // THE TRUNKS STAND: a rigid wood's vertex (CR.rigid, the trees' wood) sways by how far it stands off the nearest trunk
@@ -443,7 +444,7 @@ const CROWNS = `
     }
     const mat = o.material.clone(); mat.onBeforeCompile = (sh) => {
       Object.assign(sh.uniforms, U);
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\\n' + (rigid ? 'attribute float aSway;\\n' : '') + GLSL).replace('#include <begin_vertex>', '#include <begin_vertex>\\ntransformed += mojCrown((modelMatrix * vec4(transformed, 1.0)).xyz)' + (rigid ? ' * aSway' : '') + ';');
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\\n' + (window.__mojWake?.bind(sh)||'') + (rigid ? 'attribute float aSway;\\n' : '') + GLSL).replace('#include <begin_vertex>', '#include <begin_vertex>\\ntransformed += mojCrown((modelMatrix * vec4(transformed, 1.0)).xyz)' + (rigid ? ' * aSway' : '') + ';');
     };
     mat.customProgramCacheKey = () => 'mojulo-crown-sway' + (rigid ? '-rigid' : ''); o.material = mat;
   });

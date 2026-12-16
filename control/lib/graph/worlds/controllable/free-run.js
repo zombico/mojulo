@@ -93,6 +93,8 @@ export function buildFreeRun(E) {
   }
   function plan(state, e, input, hooks, jumped) {
     const F = e.rule.freeRun, boxes = state.colliders;
+    // Stay low when pressing into cover. An upright approach commits to traversal.
+    if ((F.clearance || F.mantleEnd) && (e.crouched || e.prone || e.ledge || e.dodgeT != null)) return null;
     if (!boxes || !e.grounded || e.downed || e.gone || e.swingT != null) return null;
     const t = e.transform, eye = e.rule.eye || 0, feet = t.pos[2] - eye, rad = e.rule.collideRadius ?? 0.3;
     const v = e.frV || [0, 0], pace = Math.hypot(v[0], v[1]);
@@ -116,6 +118,13 @@ export function buildFreeRun(E) {
       const far = A.tout + LAND;
       const M = over('vault', clamp(far / Math.max(pace, 3), 0.45, 0.95));
       if (M && F.clipH > 0) M.lift = Math.max(0, top - feet - F.clipH) + 0.04;
+      if (M && F.clearance) {
+        // Time the tucked portion to the near and far faces, leaving a landing stride.
+        M.clipH = F.clipH ?? 0.5;
+        M.enter = clamp((A.tin + rad - 0.32) / far, 0.12, 0.38);
+        M.exit = clamp((A.tout - rad + 0.18) / far, 0.56, 0.86);
+        M.dur = clamp(far / Math.max(3, pace) + 0.09, 0.54, 0.98);
+      }
       return M;
     }
     // a climb: the hands must reach the edge, and there must be room to stand on the top
@@ -130,7 +139,7 @@ export function buildFreeRun(E) {
     const on = onAt(side);
     // (it is taken from the thing's face: the body steps in to it as the hands go up)
     const face = [t.pos[0] + d[0] * Math.max(0, A.tin - 0.02), t.pos[1] + d[1] * Math.max(0, A.tin - 0.02)];
-    return { kind: 'climb', t: 0, dur: 1.0 + 0.5 * A.h, from: [t.pos[0], t.pos[1], feet], face, to: [on[0], on[1], top], top, over: false, side: Math.sign(side) };
+    return { kind: 'climb', t: 0, dur: F.mantleEnd ? 0.68 + 0.38 * A.h : 1.0 + 0.5 * A.h, from: [t.pos[0], t.pos[1], feet], face, to: [on[0], on[1], top], top, over: false, side: Math.sign(side) };
   }
   // THE HANDS over the feet through a climb, as its clip plays them: the reach, the hang, the pull to the chest, the
   // press to the hips, the knee up, standing (the hands then at the feet's own height: on the top)
@@ -138,12 +147,43 @@ export function buildFreeRun(E) {
   // rolls over the leg onto the top)
   const HANDS = [[0, 2.05], [0.2, 2.05], [0.4, 1.55], [0.58, 1.25], [0.8, 0.5], [1, 0]];
   const handsAt = (s) => { for (let k = 1; k < HANDS.length; k++) if (s <= HANDS[k][0]) { const a = HANDS[k - 1], b = HANDS[k], u = (s - a[0]) / (b[0] - a[0]); return a[1] + (b[1] - a[1]) * u; } return 0; };
+  // Shared by a ground approach and a pull from a hang. Interpolate the reach,
+  // chest, knee, press and recovery separately. Start partway into the reach on low lips.
+  const ease = t => t * t * (3 - 2 * t);
+  E.mantlePose = (from, face, to, t, end, grip) => {
+    const h = to[2] - from[2];
+    const hands = grip || [1.98, 1.99, 1.5, 1.36, 0.56];
+    // Start at the first pose within reach of this particular lip.
+    let start = 0.2;
+    for (let j = 2; j <= 4 && hands[j-1] > h; j++) {
+      start = (j - 1 + clamp((hands[j-1]-h) / Math.max(0.01, hands[j-1]-hands[j]), 0, 1)) / 5;
+    }
+    const keys = [[0, start, 0], [0.15, Math.max(start, 0.26), 0],
+      [0.44, Math.max(start, 0.54), 0.015], [0.7, 0.8, 0.15],
+      [0.9, 0.94, 0.78], [1, 1, 1]];
+    let i = 1;
+    while (i < keys.length - 1 && keys[i][0] < t) i++;
+    const a = keys[i-1], b = keys[i], u = (t-a[0]) / (b[0]-a[0]);
+    const at = j => a[j] + (b[j]-a[j]) * (0.5*u + 0.5*ease(u));
+    const reach = ease(Math.min(1, t / 0.19)), over = at(2);
+    const xy = j => from[j] + (face[j]-from[j])*reach + (to[j]-face[j])*over;
+    const phase = at(1), j = Math.min(3, Math.floor(5 * phase));
+    const height = phase < 0.8 ? hands[j] + (hands[j+1] - hands[j]) * (5*phase-j)
+      : hands[4] * (1 - ease((phase-0.8)*5));
+    return { pos: [xy(0), xy(1), from[2] + Math.max(0, h-height)*reach], phase: phase*end };
+  };
   // where the body is `s` of the way through its move
   function at(M, s) {
     if (M.kind === 'vault') {
       const base = M.from[2] + (M.to[2] - M.from[2]) * s, hi = Math.max(M.from[2], M.to[2]);
       // (with the clip's own height known, the body is lifted only by what the thing is taller than the clip's box)
       const lift = M.lift != null ? M.lift : Math.max(0, M.top + CLEAR - hi) + hi - base;
+      if (M.enter) {
+        const a = M.enter, b = M.exit;
+        M.phase = s < a ? 0.3*s/a : s < b ? 0.3 + 0.31*(s-a)/(b-a) : 0.61 + 0.31*(s-b)/(1-b);
+        const k = ease(Math.min(1, s/a, (1-s)/(1-b)));
+        return [M.from[0] + (M.to[0]-M.from[0])*s, M.from[1] + (M.to[1]-M.from[1])*s, base + (M.top - base - M.clipH + 0.1)*k];
+      }
       return [M.from[0] + (M.to[0] - M.from[0]) * s, M.from[1] + (M.to[1] - M.from[1]) * s, base + lift * Math.sin(Math.PI * s)];
     }
     // a climb: in to the face as the hands go up; the feet where the hands on the edge put them; in over the lip from
@@ -177,13 +217,15 @@ export function buildFreeRun(E) {
     // the move: the world steps with the body's hands and its jump held off, then the body is where the move puts it
     const out = step(state, { ...input, jump: 0, jumpHeld: 0, fire: 0, aim: 0, melee: 0 }, dt, hooks);
     M.t = Math.min(1, M.t + dt / M.dur);
-    const q = at(M, M.t);
+    const pose = F.mantleEnd && M.kind === 'climb' && E.mantlePose(M.from, M.face, M.to, M.t, F.mantleEnd, F.grip);
+    const q = pose ? pose.pos : at(M, M.t);
     p.transform.pos = [q[0], q[1], q[2] + eye];
-    if (Math.hypot(M.to[0] - M.from[0], M.to[1] - M.from[1]) > 1e-3) p.transform.heading = Math.atan2(M.to[1] - M.from[1], M.to[0] - M.from[0]);
+    if (!pose && Math.hypot(M.to[0] - M.from[0], M.to[1] - M.from[1]) > 1e-3) p.transform.heading = Math.atan2(M.to[1] - M.from[1], M.to[0] - M.from[0]);
     if (p.vel) p.vel[2] = 0;
-    p.locomotion = M.kind === 'vault' ? 'vault' : 'mantle'; p.gaitPhase = Math.min(M.t, 0.999); p.moving = true;
+    p.locomotion = M.kind === 'vault' ? 'vault' : 'mantle'; p.gaitPhase = pose ? pose.phase : M.phase ?? Math.min(M.t, 0.999); p.moving = true;
     p.grounded = M.t >= 1;
     if (M.t >= 1) {
+      if (pose && p.drive) p.drive = [0, 0];
       // (what was put away for the climb is in hand again, unless it was put away for good meanwhile: carry.js)
       if (M.gun && !p.weapon && !(p.carry && p.carry.holstered)) p.weapon = M.gun;
       p.fr = null; p.frV = [(M.to[0] - M.from[0]) / M.dur, (M.to[1] - M.from[1]) / M.dur];

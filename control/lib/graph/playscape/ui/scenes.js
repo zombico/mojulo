@@ -86,6 +86,8 @@ import { lightFlags } from './lights.js';
 import { wonFlag } from '../rpg/rpg.js';
 import { readScriptText, SCENE_MOMENT_HOLD } from './scene-script.js';
 
+import { direct } from '../../shoot/director.js';
+import { performanceClip } from '../../shoot/performance.js';
 export const SHOT_FRAMES = Object.freeze({
   wide: 'the place and everyone in it',
   low: 'from below, looking up at them',
@@ -148,7 +150,14 @@ function readCond(c, at) {
 
 function readShot(s, at) {
   if (!isObj(s)) throw err(`${at}.shot is { frame, on: [who], move?, side?, lerp?, cut? }`);
-  for (const k of Object.keys(s)) if (!['frame', 'on', 'move', 'side', 'lerp', 'cut', 'rate', 'fov', 'lookH', 'from', 'away', 'far', 'yaw'].includes(k)) throw err(`${at}.shot.${k} is not part of a shot (frame, on, move, side, lerp, cut, rate, fov, lookH, from, away, far, yaw)`);
+  for (const k of Object.keys(s)) if (!['frame', 'on', 'move', 'side', 'lerp', 'cut', 'rate', 'fov', 'lookH', 'from', 'away', 'far', 'yaw', 'passage', 'breakup', 'handsFree', 'rampOpen'].includes(k)) throw err(`${at}.shot.${k} is not part of a shot (frame, on, move, side, lerp, cut, rate, fov, lookH, from, away, far, yaw, passage)`);
+  for (const key of ['handsFree', 'rampOpen']) if (s[key] !== undefined && typeof s[key] !== 'boolean') throw err(at + '.shot.' + key + ' is a boolean');
+  if (s.breakup !== undefined) {
+    const c = s.breakup;
+    if (!isObj(c) || !Number.isInteger(c.seed) || !Number.isFinite(c.seconds) || c.seconds <= 0 ||
+        !Array.isArray(c.impacts) || !c.impacts.length || c.impacts.length > 12 ||
+        !c.impacts.every(p => Array.isArray(p) && p.length === 3 && p.every(Number.isFinite))) throw err(at + '.shot.breakup requires seeded, timed impact points');
+  }
   const frame = s.frame ?? 'wide';
   if (!SHOT_FRAMES[frame]) throw err(`${at}.shot.frame is one of ${Object.keys(SHOT_FRAMES).join(', ')}`);
   const on = typeof s.on === 'string' ? [s.on] : s.on;
@@ -233,6 +242,9 @@ function readBeat(b, at, ctx, depth = 0) {
   if (extra.length) throw err(`${at}.${extra[0]} is not part of a ${kind} beat`);
   if (kind === 'shot') {
     if (b.for !== undefined && !(Number.isFinite(b.for) && b.for > 0)) throw err(`${at}.for is seconds the shot holds before the next beat`);
+    // Sea gate distance along the ship's heading, in metres relative to midships.
+    const travel = b.shot?.passage;
+    if (travel !== undefined && !(b.for && Array.isArray(travel) && travel.length === 2 && travel.every(Number.isFinite))) throw err(`${at}.shot.passage needs [start, end] metres and a timed shot`);
     return { kind, shot: readShot(b.shot, at), ...(b.for ? { for: b.for } : {}) };
   }
   if (kind === 'do') {
@@ -274,7 +286,7 @@ export function readScenes(play) {
   return S.map((s, i) => {
     const at = `[${i}]`;
     if (!isObj(s)) throw err(`${at} is { id, when, beats, once?, names? }`);
-    for (const k of Object.keys(s)) if (!['id', 'when', 'beats', 'once', 'names', 'if', 'sets'].includes(k)) throw err(`${at}.${k} is not part of a scene (id, when, beats, if, sets, once, names)`);
+    for (const k of Object.keys(s)) if (!['id', 'when', 'beats', 'once', 'names', 'if', 'sets', 'performance'].includes(k)) throw err(`${at}.${k} is not part of a scene (id, when, beats, if, sets, once, names)`);
     if (typeof s.id !== 'string' || !ID.test(s.id)) throw err(`${at}.id is a lowercase id ("arrival", "the-mayor")`);
     if (seen.has(s.id)) throw err(`${at}.id '${s.id}' appears twice`);
     seen.add(s.id);
@@ -285,7 +297,13 @@ export function readScenes(play) {
     const beats = s.beats.map((b, j) => readBeat(b, `${at}.beats[${j}]`, ctx));
     const conds = s.if === undefined ? [] : (Array.isArray(s.if) ? s.if : [s.if]).map((c, j) => readCond(c, `${at}.if${Array.isArray(s.if) ? `[${j}]` : ''}`));
     if (s.sets !== undefined && !(Array.isArray(s.sets) && s.sets.every((x) => FLAG.test(x ?? '')))) throw err(`${at}.sets is a list of flags the scene sets as it ends (lowercase names: ['met-mayor'])`);
-    return { id: s.id, when: s.when, once: s.once !== false, names: { ...(s.names || {}) }, beats, if: conds, sets: [...(s.sets || [])] };
+    if (s.performance !== undefined) {
+      const p = s.performance;
+      if (!isObj(p) || !Array.isArray(p.cast) || !p.cast.every(w => typeof w === 'string' && w) || !p.intent?.performance)
+        throw err(at + '.performance requires cast and intent');
+      direct(p.intent, p.cast);
+    }
+    return { ...(s.performance ? { performance: s.performance } : {}), id: s.id, when: s.when, once: s.once !== false, names: { ...(s.names || {}) }, beats, if: conds, sets: [...(s.sets || [])] };
   });
 }
 
@@ -390,7 +408,7 @@ export function sceneProgram(play) {
     const lay = (list, pre) => list.forEach((b, n) => {
       const key = `${pre}${n}`;
       if (b.kind === 'script') throw unlowered(sc, key);
-      if (b.kind === 'shot') beats.push({ kind: 'shot', shot: place(b.shot), ...(b.for ? { for: b.for } : {}) });
+      if (b.kind === 'shot') beats.push({ kind: 'shot', shot: b.shot.passage ? { ...place(b.shot), for: b.for } : place(b.shot), ...(b.for ? { for: b.for } : {}) });
       else if (b.kind === 'do') beats.push({ kind: 'fire', event: `scene:${sc.id}:${key}` });
       else if (b.kind === 'until') beats.push({ kind: 'until', event: `scene-heard:${sc.id}:${key}` });
       else if (b.kind === 'wait') beats.push({ kind: 'wait', wait: b.wait });
@@ -421,7 +439,7 @@ export function sceneProgram(play) {
       }
     });
     lay(sc.beats, '');
-    return { id: sc.id, once: sc.once, ...(sc.if.length ? { if: sc.if.map(({ var: v, op, n }) => ({ var: v, op, n })) } : {}), beats };
+    return { ...(sc.performance ? { performance: { clip: performanceClip(sc.id), seconds: sc.performance.intent.duration ?? 8 } } : {}), id: sc.id, once: sc.once, ...(sc.if.length ? { if: sc.if.map(({ var: v, op, n }) => ({ var: v, op, n })) } : {}), beats };
   });
 }
 

@@ -1,3 +1,5 @@
+import { mountFilaments } from './filaments.js';
+import { FILAMENTS } from '../../playscape/elements/elements.js';
 import { safeJson } from '../emit-util.js';
 import { SPRITE_VERBS } from '../../game/glyph-sfx-sprites.js';
 
@@ -11,6 +13,7 @@ import { SPRITE_VERBS } from '../../game/glyph-sfx-sprites.js';
 // `rollItems` (a level whose roll may leave pickups out, worlds/controllable/roll.js): the sparkle over a place where
 // nothing was laid is put out (window.__mojSfxOff, by the place); only then is it emitted.
 export function spriteSfxChannelScript(layers, { rollItems = false } = {}) {
+  const use=layers.some(l=>FILAMENTS.includes(l.verb));
   const verbSrc = Object.entries(SPRITE_VERBS).map(([k, v]) => `${JSON.stringify(k)}: ${v.beads.toString()}`).join(',\n    ');
   const defs = Object.fromEntries(Object.entries(SPRITE_VERBS).map(([k, v]) => [k, v.defaults]));
   return `
@@ -23,6 +26,9 @@ export function spriteSfxChannelScript(layers, { rollItems = false } = {}) {
     ${verbSrc}
   };
   const __sfxDef = ${safeJson(defs)};
+  ${use?`const mount = ${mountFilaments.toString()};
+  const profiles = ${safeJson(FILAMENTS)};
+  const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;`:''}
   const __sfxLayers = ${safeJson(layers)};
   const __sfxTex = (() => { const cv = document.createElement('canvas'); cv.width = cv.height = 128; const x = cv.getContext('2d'); const g = x.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.25, 'rgba(255,255,255,0.5)'); g.addColorStop(0.6, 'rgba(255,255,255,0.13)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.beginPath(); x.arc(64, 64, 64, 0, 7); x.fill(); return new THREE.CanvasTexture(cv); })();
   const __sfxPools = __sfxLayers.map((L) => {
@@ -30,13 +36,15 @@ export function spriteSfxChannelScript(layers, { rollItems = false } = {}) {
     const n = __sfxVerb[L.verb](L.cc, 0, p).length;
     const sprs = [];
     for (let i = 0; i < n; i++) { const m = new THREE.SpriteMaterial({ map: __sfxTex, color: new THREE.Color(L.color[0], L.color[1], L.color[2]), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0.9 }); const s = new THREE.Sprite(m); s.visible = false; scene.add(s); sprs.push(s); }
-    return { L, p, sprs };
+    return { L, p, sprs${use?', fx:profiles.includes(L.verb)?mount(THREE,scene,camera,L.verb,L.color,reduced,(L.size??.6)/.6):null':''} };
   });
   stepSpriteSfx = (tMs) => {
     const ph = (tMs || 0) / 1000;
     for (const pool of __sfxPools) {${rollItems ? `
       if (pool.off) continue;` : ''}
-      const bs = __sfxVerb[pool.L.verb](pool.L.cc, ph * (pool.L.rate || 1), pool.p);
+      const time=${use?'pool.fx?.reduced ? .83 : ':''}ph * (pool.L.rate ?? 1);
+      const bs = __sfxVerb[pool.L.verb](pool.L.cc, time, pool.p);
+      ${use?'pool.fx?.draw(pool.L.cc,time,1,true,bs,pool.p);':''}
       for (let i = 0; i < pool.sprs.length; i++) {
         const b = bs[i], s = pool.sprs[i];
         if (!b || b.w < 0.05) { s.visible = false; continue; }
@@ -51,6 +59,7 @@ export function spriteSfxChannelScript(layers, { rollItems = false } = {}) {
       const c = pool.L.cc;
       if (!(places || []).some((q) => q && q[0] === c[0] && q[1] === c[1] && q[2] === c[2])) continue;
       pool.off = true;
+      ${use?'pool.fx?.draw(c,0,0,false);':''}
       for (const s of pool.sprs) s.visible = false;
     }
   };

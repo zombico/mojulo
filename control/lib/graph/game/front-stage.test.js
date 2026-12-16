@@ -40,3 +40,10 @@ describe('reading a front stage', () => {
     expect(frontConfig({ ...front, stage: { composition: id } }, null)).toEqual(frontConfig(front, null));
   });
 });
+
+it('requires valid locale keys, stash items and closed title treatments', () => {
+  const read = titleArt => readFrontStage({ composition: id, titleArt });
+  const ref = { stash: 'st_a', item: 2 };
+  expect(read({ locales: { 'pt-BR': ref }, depth: 'front', effect: 'glow', entrance: 'impact' })).toEqual([]);
+  for (const invalid of [{ locales: { '../a': ref } }, { locales: { en: { path: 'x' } } }, { locales: {}, effect: 'bad' }, { locales: {}, style: 'bad' }]) expect(read(invalid).length).toBeGreaterThan(0);
+});

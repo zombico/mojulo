@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { withMath } from '../../util/math-scope.js';
 import { sweepToFaces, validateSweeps, DEFAULT_SIDES } from './sweep-faces.js';
 import { faceListToMesh } from '../figures/face-mesh.js';
 import { unionShells, shellsToInstances } from '../scene/manifold-union.js';
@@ -15,6 +16,17 @@ const straight = { path: [[0, 0, 0], [0, 0, 5]], radius: 0.5, sides: 8 };
 const helix = (() => { const p = []; for (let i = 0; i <= 60; i += 1) { const a = (i / 60) * 6 * Math.PI; p.push([2 * Math.cos(a), 2 * Math.sin(a), i / 6]); } return { path: p, radius: 0.4, sides: 10 }; })();
 
 describe('sweepToFaces', () => {
+  it('samples the local circle just once, including the seam, regardless of path length', () => {
+    // A straight path adds no trigonometry from frame transport.
+    const path = Array.from({ length: 64 }, (_, z) => [0, 0, z]);
+    const angles = [];
+    const math = Object.create(Math);
+    math.sin = (angle) => { angles.push(angle); return Math.sin(angle); };
+    const faces = withMath(math, () => sweepToFaces({ ...straight, path }));
+    expect(angles).toEqual(Array.from({ length: 9 }, (_, j) => (j / 8) * 2 * Math.PI));
+    expect(faces).toEqual(sweepToFaces({ ...straight, path }));
+  });
+
   it('a straight path → (segments × sides) wall quads + two end-cap fans', () => {
     const faces = sweepToFaces(straight);
     expect(faces.length).toBe(1 * 8 /* walls */ + 8 + 8 /* two fans */);

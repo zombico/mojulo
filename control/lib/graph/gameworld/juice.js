@@ -93,7 +93,7 @@ function resolve(G, own, opts = {}) {
   // the trail's colour: the caller's source over the world's word, read against the game's context (none: the look's own)
   const source = opts.trailColor ?? tc, rgb = resolveTrailColor(source, trailContext(G));
   return {
-    fxStyle: { register, look, flavor, fidelity, ...dials, ...(rgb ? { trailColor: rgb } : {}) },
+    fxStyle: { register, look, flavor, fidelity, ...(G?.mechanics?.destruction === 'physical' ? { flow: true } : {}), ...dials, ...(rgb ? { trailColor: rgb } : {}) },
     from: { register: rFrom, look: lFrom, flavor: fFrom, fidelity: dFrom },
     why: `${register}, ${look}: ${JUICE_LOOKS[look].says.split(':')[0]}; ${flavor}: ${why} (${JUICE_FLAVORS[flavor].says.split(':')[0]})`,
   };

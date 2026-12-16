@@ -25,7 +25,7 @@ import { bodyTypeErrors, heroRefError } from '@/lib/graph/worlds/controllable/bo
 
 // 'ai' is the engine's autonomous-combatant rule (seat brains — target policy, boost/juke); the
 // match-mode builders author it and an operator may hand-place one beside their pilotable bodies.
-const KNOWN_RULES = new Set(['glide', 'walk', 'platform', 'drive', 'fly', 'follow', 'clock', 'static', 'ai']);
+const KNOWN_RULES = new Set(['glide', 'walk', 'platform', 'drive', 'fly', 'follow', 'clock', 'static', 'ai', 'mover']);
 
 export function mintControllableWorld({ title, entities, camera, figures, faces, textures, ground, worldFraming, viewBox, bg, game, mapRef, match, lock, ref, folderRef } = {}) {
   if (match == null && (!Array.isArray(entities) || entities.length === 0)) {

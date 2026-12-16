@@ -91,3 +91,18 @@ describe("forge_motion's shoot plan", () => {
     expect(SketchRepository.getByRef('stage').manifest.shoot.fps).toBe(30);
   });
 });
+
+it('refuses a scout combined with a write or render before changing the world', async () => {
+  const scout = { on: 'walker:0' };
+  await expect(shoot('stage', { scout, plan: PLAN })).rejects.toThrow(/scout/);
+  await expect(forgeMotionHandler({ subject: { world_ref: 'stage' }, shoot: { scout }, shot: { motion: 'plan' } })).rejects.toThrow(/scout/);
+  expect(SketchRepository.getByRef('stage').manifest.shoot).toBeUndefined();
+});
+
+it('solves framing words at the sheet aspect and preserves default framing', async () => {
+  const plan = { cameras: [{ id: 'hero', keys: [{ t: 0, frame: { on: [0, 0, 0], size: 'fs' } }] }] };
+  const write = async size => (await shoot('stage', { plan, size })).plan.cameras[0].keys[0].pos;
+  const base = await write();
+  expect(await write({ width: 640, height: 480 })).toEqual(base);
+  expect(await write({ width: 360, height: 640 })).not.toEqual(base);
+});

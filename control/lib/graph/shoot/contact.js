@@ -9,6 +9,7 @@
  *
  * Pure and deterministic: the cameras come from the sampler (sample.js), the words from the frame read.
  */
+import { cinemaCamera } from './cinema.js';
 import { compileCamera, cameraAt, programOf, shotAt, frameOf } from './sample.js';
 import { frameRead, readFigure, ASPECT, FIGURE_H } from './frame.js';
 
@@ -36,7 +37,7 @@ export function contactFrames(plan, { subjects = null, per = 3, metersPerUnit = 
         const here = about.at(w.t);
         size = readFigure(cam, { pos: here.pos, heading: here.heading, height: about.box ? about.box.hgt : FIGURE_H / mpu, figure: about.kind === 'walker' || about.kind === 'entity' || about.kind === 'figure' }, { aspect }).size;
       }
-      const f = frameOf(cam);
+      const f = frameOf(cinemaCamera(cam, w.t, plan.cinema));
       return { at, tau: r4(tau), world_t: r4(w.t), ...(w.camera_t !== undefined ? { camera_t: r4(w.camera_t) } : {}), framing: f.worldFraming, roll: f.roll, ...(size ? { size } : {}) };
     });
     return { shot: shot.name, camera: shot.camera, ...(R.about ? { about: R.about } : {}), ...(R.size ? { size: R.size } : {}), notes: read.notes.filter((x) => x.shot === shot.name).map((x) => x.code), frames };

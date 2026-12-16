@@ -116,3 +116,47 @@ describe('an opening cut', () => {
     expect(rectLess([0, 0, 1, 1], [5, 5, 6, 6])).toEqual([[0, 0, 1, 1]]);
   });
 });
+
+describe('a street shop’s finished sales floor', () => {
+  const WIDE = slotOf({ w: 7.5, d: 13, h: 2.7, door: { x: 3.75, w: 1.2 } });
+  const samples = Object.fromEntries(['bookstore', 'diner', 'convenience'].map((id) => [id, storeSlot(id, WIDE)]));
+  const of = (s, p) => s.faces.filter((f) => f.part === p);
+
+  it('uses three tenant-specific floor layouts and light fixtures without an atlas', () => {
+    const [books, diner, shop] = Object.values(samples);
+    for (const s of Object.values(samples)) {
+      const tiles = of(s, 'sales-floor'), fixtures = of(s, 'lighting');
+      expect(tiles.length).toBeGreaterThan(30);
+      expect(fixtures.length).toBeGreaterThan(0);
+      expect(fixtures.some((f) => f.normal[2] < -0.9)).toBe(true);
+      expect(s.faces.every((f) => !f.texture)).toBe(true);
+    }
+    const span = (f, k) => Math.max(...f.corners.map((p) => p[k])) - Math.min(...f.corners.map((p) => p[k]));
+    expect(of(books, 'sales-floor').some((f) => span(f, 1) > 4 * span(f, 0))).toBe(true);
+    const tones = of(diner, 'sales-floor').map((f) => parseInt(f.fill.slice(1, 3), 16));
+    expect(Math.max(...tones) - Math.min(...tones)).toBeGreaterThan(85);
+    expect(of(books, 'lighting').some((f) => f.corners.length === 10)).toBe(true);
+    expect(of(shop, 'lighting').every((f) => f.corners.length === 4)).toBe(true);
+    expect(of(shop, 'sales-floor').every((f) => span(f, 1) < 1.5 * span(f, 0))).toBe(true);
+  });
+  it('makes the diner wall-panel transition a shared edge, not a painted gradient', () => {
+    const band = of(samples.diner, 'wall').filter((f) => f.corners.filter((p) => p[2] === 1.02).length === 2);
+    const edge = (f) => f.corners.filter((p) => p[2] === 1.02).map((p) => p.join(',')).sort().join(' / ');
+    const hasPair = band.some((below) => below.corners.every((p) => p[2] <= 1.02)
+      && band.some((above) => above.corners.every((p) => p[2] >= 1.02)
+        && edge(below) === edge(above) && below.fill !== above.fill));
+    expect(hasPair).toBe(true);
+  });
+  it('stays inside its envelope and face cap, keeps the threshold clear and fades the entrance fill', () => {
+    for (const [id, s] of Object.entries(samples)) {
+      expect(s.faceCount).toBeLessThanOrEqual(SLOT.faces);
+      expect(s.faces.some((f) => f.cornerFills?.some((c) => c !== f.fill))).toBe(true);
+      for (const f of [...of(s, 'sales-floor'), ...of(s, 'lighting')]) for (const [x, y, z] of f.corners) {
+        expect(x >= s.inside.x0 && x <= s.inside.x1 && y >= 0 && y <= s.inside.y1 && z < s.inside.h).toBe(true);
+        if (f.part === 'lighting') expect(z).toBeGreaterThan(2.4);
+      }
+      for (const y of [0.1, 0.5, 1.0]) expect(s.boxes.some((b) => b.min[0] < 0 && b.max[0] > 0 && b.min[1] < y && b.max[1] > y)).toBe(false);
+      expect(storeSlot(id, WIDE).faces.filter((f) => f.part === 'lighting')).toEqual(of(s, 'lighting'));
+    }
+  });
+});

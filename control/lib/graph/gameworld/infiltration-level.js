@@ -145,7 +145,9 @@ function siteShipOf(P) {
   const deck = { faces: [...D.faces, ...cf].map((f) => ({ ...f, corners: f.corners.map(on) })), colliders: [...D.colliders, ...cc].map(box) };
   // (the figure stood from its keel: its deck `deckZ` over it, so the keel that far under the floor; ship-deck.js `at`)
   return { figure: D.figure, at: [at[0], at[1], r2(T.floor + D.at[2])], heading, deck,
-    shipSea: { at, heading, speed: 0, z: r2(T.floor + D.seaZ), ...(T.wells ? { dry: T.wells[0] } : {}), sea: { ...D.sea, swell: D.sea.swell.map((w) => ({ ...w, amp: Math.round(w.amp * MOORED.swell * 1000) / 1000 })) } } };
+    shipSea: { at, heading,
+      ...(P.building?.harbor ? { harbor: { ...(P.building.cargoBay ? { cargoBay: P.building.cargoBay } : {}), vessel: W.vehicle, seed: P.building.seed ?? 1, floor: T.floor, opening: T.opening, cargo: W.cargo || [] } } : {}),
+      speed: 0, z: r2(T.floor + D.seaZ), ...(T.wells ? { dry: T.wells[0] } : {}), sea: { ...D.sea, swell: D.sea.swell.map((w) => ({ ...w, amp: Math.round(w.amp * MOORED.swell * 1000) / 1000 })) } } };
 }
 // A GANGWAY'S FOOT KEPT CLEAR: a built stage's dressing (compose-dress.js, laid once as its `props`: compose-lay.js)
 // leaves out what stands where a moored ship's gangway comes down onto the quay, LANDING metres out from its end and to
@@ -350,8 +352,12 @@ export function reflexMoment(P) {
 // the hero's own moves a level may name (infiltration-room.js): a clip each, the crouch's and the crawl's a pair
 // (and `stunt`: true where it was made with the ledge's own poses, hang, shimmy, pullUp and slide: playscape/player.js
 // STUNT_CLIPS, stuntStates)
-const MOVE_KEYS = Object.freeze(['vault', 'roll', 'climb', 'crouch', 'prone', 'toss', 'stunt']);
+const MOVE_KEYS = Object.freeze(['movement', 'vault', 'roll', 'climb', 'crouch', 'prone', 'toss', 'stunt']);
 export function infiltrationCast(G, P0, { refs = {}, stunt = false, moves = null } = {}) {
+  if (G?.player) {
+    refs = {...refs, guards:{...G.player.guards,...refs.guards}};
+    moves = {...G.player.clips,...moves};
+  }
   const P = onLand(P0), fl = P.floor ?? 0;
   // (its kit, where the level names one: carried as a quick kit is, loadout.js, in place of the world's)
   if (moves) for (const k of Object.keys(moves)) if (!MOVE_KEYS.includes(k)) throw new Error(`infiltration: moves.${k} is not one of the hero's own moves (${MOVE_KEYS.join(', ')})`);
@@ -401,7 +407,7 @@ export function infiltrationCast(G, P0, { refs = {}, stunt = false, moves = null
   if (S) figures.ship = S.figure;
   const ship = S ? [{ id: 'ship', rule: { type: 'static' }, body: { type: 'figure-rig', figure: 'ship' }, transform: { pos: S.at.slice(), heading: S.heading } }] : [];
   // (the THINGS a scene moves: a box of their size and colour, unlit, its middle `z` over the floor; hidden till spawned)
-  const things = (P.things ?? []).map((b) => ({ id: b.id, rule: { type: 'static' }, body: { type: 'mesh', shape: 'box', size: b.size.slice(), color: b.colour, marker: false }, transform: { pos: [b.at[0], b.at[1], r2(fl + b.z + b.size[2] / 2)], heading: 0 }, ...(b.hidden ? { dormant: true } : {}) }));
+  const things = (P.things ?? []).map((b) => ({ id: b.id, rule: { type: 'static' }, body: { type: 'mesh', shape: 'box', size: b.size.slice(), color: b.colour, marker: false, ...(b.detail ? { propDetail: b.detail } : {}) }, transform: { pos: [b.at[0], b.at[1], r2(fl + b.z + b.size[2] / 2)], heading: 0 }, ...(b.hidden ? { dormant: true } : {}) }));
   // (the MACHINES a scene moves: the shelf's figure, a mecha frame in its stance or a craft, still; hidden till spawned)
   const machines = (P.machines ?? []).map((b) => {
     if (b.mecha && !MECHA_ARCHETYPES[b.mecha]) throw new Error(`infiltration.machines: '${b.mecha}' is no mecha frame (${Object.keys(MECHA_ARCHETYPES).join(', ')})`);

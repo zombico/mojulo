@@ -27,7 +27,7 @@
 export function buildLedge(E) {
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const ease = (u) => u * u * (3 - 2 * u);
-  const DEF = { hands: 1.9, reach: 0.7, catchUp: 0.45, catchDown: 0.6, shimmy: 1.4, pullT: 0.5, leapT: 0.3, leapUp: 2, leapSide: 2.4, dropT: 0.25, cool: 0.35 };
+  const DEF = { inset: 0.15, hands: 1.9, reach: 0.7, catchUp: 0.45, catchDown: 0.6, shimmy: 1.4, pullT: 0.5, leapT: 0.3, leapUp: 2, leapSide: 2.4, dropT: 0.25, cool: 0.35 };
   const dials = (r) => { const L = r.ledge && typeof r.ledge === 'object' ? r.ledge : {}, o = {}; for (const k in DEF) o[k] = typeof L[k] === 'number' ? L[k] : DEF[k]; return o; };
   const INSET = 0.25;
 
@@ -59,7 +59,7 @@ export function buildLedge(E) {
 
   const said = (state, type, e) => { (state._ledgeEv || (state._ledgeEv = [])).push({ type, entity: e.id }); if (state._ledgeEv.length > 16) state._ledgeEv.shift(); };
   // where a body hangs on hold H at u metres along it
-  const hangAt = (H, u, R, D, eye) => [H.a[0] + H.t[0] * u + H.n[0] * (R + 0.15), H.a[1] + H.t[1] * u + H.n[1] * (R + 0.15), H.z - D.hands + eye];
+  const hangAt = (H, u, R, D, eye) => [H.a[0] + H.t[0] * u + H.n[0] * (R + D.inset), H.a[1] + H.t[1] * u + H.n[1] * (R + D.inset), H.z - D.hands + eye];
 
   // a hold the hands meet: in the air, near the top of the jump or falling, at hand height, in reach
   function caught(e, D, edges) {
@@ -134,6 +134,11 @@ export function buildLedge(E) {
       const k = Math.min(1, P.t / D.pullT), up = ease(Math.min(1, k * 1.6)), over = ease(Math.max(0, k * 1.6 - 0.6) / 1);
       t.pos = [P.from[0] + (P.to[0] - P.from[0]) * Math.min(1, over), P.from[1] + (P.to[1] - P.from[1]) * Math.min(1, over), P.from[2] + (P.to[2] - P.from[2]) * up];
       still(); e.locomotion = 'mantle'; e.gaitPhase = k * 0.999; e.moving = true;
+      const end = r.freeRun && r.freeRun.mantleEnd;
+      if (end && E.mantlePose) {
+        const pose = E.mantlePose(P.from, P.from, P.to, k, end, r.freeRun.grip);
+        t.pos = pose.pos; e.gaitPhase = pose.phase;
+      }
       if (k >= 1) { letGo(e); e._ledgeCool = D.cool; e.grounded = true; e.coyote = 0; }
       return true;
     }
@@ -171,15 +176,18 @@ export function buildLedge(E) {
     L.away = S.into < -0.6 ? L.away + dt : 0;
     if (L.away >= D.dropT) { letGo(e); e._ledgeCool = D.cool; e.vel = [0, 0, 0]; e.grounded = false; said(state, 'ledge:drop', e); return true; }
     // shimmy along it
+    const previous = L.u;
     L.u = clamp(L.u + S.along * D.shimmy * dt, INSET, H.len - INSET);
     t.pos = hangAt(H, L.u, R, D, eye);
     t.heading = Math.atan2(-H.n[1], -H.n[0]);   // (facing the face)
     still();
-    const moving = Math.abs(S.along) > 0.2;
+    const planted = r.ledge.planted;
+    const moving = Math.abs(S.along) > 0.2 && (!planted || Math.abs(L.u - previous) > 1e-6);
     // (a hang is played, never the idle: the page plays a body's own clip only while it moves, so a held hang is a body
     // in motion, its phase a slow sway; a shimmy's at its pace along the hold)
     e.locomotion = moving ? 'shimmy' : 'hang'; e.moving = true;
-    e.gaitPhase = ((e.gaitPhase || 0) + (moving ? Math.abs(S.along) * D.shimmy / 0.8 : 0.35) * dt) % 1;
+    if (planted && moving) e.gaitPhase = ((e.gaitPhase || 0) + (L.u - previous) / 0.8 + 1) % 1;
+    else e.gaitPhase = ((e.gaitPhase || 0) + (moving ? Math.abs(S.along) * D.shimmy / 0.8 : 0.35) * dt) % 1;
     return true;
   }, 50);
 

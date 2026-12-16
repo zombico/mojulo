@@ -39,6 +39,7 @@ export const FX_LIGHT = Object.freeze({
 });
 // a moment's tint when it names no colour, by its kind (moments.js keys; an explosion's spec is warm)
 export const MOMENT_TINT = Object.freeze({
+  ignite:[1,.24,.04],freeze:[.22,.72,1],thunder:[.44,.58,1],radiance:[1,.79,.26],eclipse:[.6,.16,1],
   strike: [0.72, 0.84, 1], flash: [1, 0.96, 0.9], sparks: [1, 0.72, 0.36], fireworks: [1, 0.8, 0.6], splash: [0.75, 0.9, 1],
   explosion: [1, 0.6, 0.28],
 });

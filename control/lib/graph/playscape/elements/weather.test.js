@@ -56,7 +56,7 @@ describe('the spray', () => {
 
 describe('moments', () => {
   it('every kind is sprays and a star, bolt, ring or light; a colour paints its key part', () => {
-    expect(PUFFS).toEqual(['smoke', 'dust', 'splash', 'flash', 'strike', 'sparks', 'fireworks']);
+    expect(PUFFS).toEqual(['smoke', 'dust', 'splash', 'flash', 'strike', 'sparks', 'fireworks', 'ignite', 'freeze', 'thunder', 'radiance', 'eclipse']);
     for (const k of PUFFS) { expect(MOMENTS[k].dur).toBeLessThanOrEqual(3); expect(MOMENTS[k].parts.length).toBeGreaterThan(0); }
     expect(momentSpec('fireworks', '#00ff00').parts.map((p) => p.color)).toEqual([MOMENTS.fireworks.parts[0].color, [0, 1, 0], MOMENTS.fireworks.parts[2].color]);
     expect(momentSpec('flash', 'copper').star.color).toEqual(momentSpec('flash', 'copper').parts[0].color);

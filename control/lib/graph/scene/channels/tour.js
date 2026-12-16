@@ -1,3 +1,4 @@
+import { tourMusicScript } from '../../exhibit/soundtrack.js';
 import { safeJson } from '../emit-util.js';
 
 // In-page script: THE TOUR (exhibit/tour.js, an exhibit's stops). A plate along the bottom of the page: the stop's
@@ -127,6 +128,7 @@ export function tourScript(tour, { capture = false } = {}) {
   let soundOn = false, voiceEl = null;
   const snd = NARR ? el('button', 'st snd', 'Sound off') : null;
   if (snd) { snd.setAttribute('aria-pressed', 'false'); snd.setAttribute('aria-label', 'narration'); nv.appendChild(snd); snd.onclick = () => setSound(!soundOn); }
+  ${!capture && tour.soundtrack ? tourMusicScript(tour.soundtrack) : ''}
   const voiceFor = (s) => (s && s.voice && s.voice[aud]) || null;
   function hush() { if (voiceEl) { try { voiceEl.pause(); } catch (err) { /* gone */ } voiceEl = null; } }
   function speak() {
@@ -134,6 +136,7 @@ export function tourScript(tour, { capture = false } = {}) {
     const v = soundOn && at >= 0 ? voiceFor(TR.stops[at]) : null;
     if (!v) return;
     voiceEl = new Audio(v.src);
+    ${!capture && tour.soundtrack ? "for (const ev of ['playing','pause','ended','error']) voiceEl.addEventListener(ev,music);" : ''}
     const p = voiceEl.play(); if (p && p.catch) p.catch(() => { /* no gesture yet: the caption stands */ });
   }
   function setSound(on, quiet) {

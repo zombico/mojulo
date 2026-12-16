@@ -27,6 +27,7 @@
  *
  * TASTE IS ADVICE: nothing here refuses a sound or changes one. Pure.
  */
+import { cueTuning } from '../beats/cue-tuning.js';
 import { sceneStyle, sceneFlavour } from '../beats/score-suggest.js';
 import { scoreIdentity, SCORE_MOODS } from '../beats/field-score.js';
 import { CLUB_MOODS } from '../beats/club-score.js';
@@ -68,7 +69,7 @@ export function readMusic(M) {
 
 const failCue = (m) => new Error(`gameworld: music.cues${m}`);
 const isField = (m) => Object.prototype.hasOwnProperty.call(SCORE_MOODS, m), isClub = (m) => Object.prototype.hasOwnProperty.call(CLUB_MOODS, m);
-const CUE_KEYS = ['mood', 'style', 'seed', 'cast', 'loudness'];
+const CUE_KEYS = ['mood', 'style', 'seed', 'cast', 'loudness', 'bpm', 'mix'];
 
 /** A game's own `music.cues`, checked: each a mood that exists, an answer of its own, or false. */
 export function readCues(cues) {
@@ -79,6 +80,9 @@ export function readCues(cues) {
     const mood = typeof c === 'string' ? c : isObj(c) ? c.mood : undefined;
     if (isObj(c)) for (const k of Object.keys(c)) if (!CUE_KEYS.includes(k)) throw failCue(`.${id}.${k} is not one of ${CUE_KEYS.join(', ')}`);
     if (typeof mood !== 'string' || !(isField(mood) || isClub(mood))) throw failCue(`.${id}: '${mood}' is not a mood: a field score's (${Object.keys(SCORE_MOODS).join(', ')}) or a club's (${Object.keys(CLUB_MOODS).join(', ')}), or false for silence`);
+    if (isObj(c)) {
+      try { cueTuning(c); } catch (e) { throw failCue('.'+id+'.'+e.message); }
+    }
     if (isObj(c) && c.seed !== undefined && !(Number.isInteger(c.seed) && c.seed >= 0)) throw failCue(`.${id}.seed is a non-negative integer`);
     if (isObj(c) && c.loudness !== undefined && !loudOk(c.loudness)) throw failCue(`.${id}.loudness is the LUFS it is played at, ${LOUDNESS[0]} to ${LOUDNESS[1]}`);
   }

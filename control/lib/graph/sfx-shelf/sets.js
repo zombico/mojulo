@@ -8,6 +8,7 @@
 import { MECHA } from './sets/mecha.js';
 import { MECHA_LAYERED } from './sets/mecha-layered.js';
 import { MOUTH } from './sets/mouth.js';
+import { BOSS } from './sets/boss.js';
 import { BUSTER } from './sets/buster.js';
 
 export const SETS = Object.freeze({
@@ -15,6 +16,7 @@ export const SETS = Object.freeze({
   'mecha-layered': MECHA_LAYERED,
   mouth: MOUTH,
   buster: BUSTER,
+  boss: BOSS,
 });
 
 /** The sets some other set stands on. */

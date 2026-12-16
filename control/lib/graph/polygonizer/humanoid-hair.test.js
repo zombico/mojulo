@@ -29,7 +29,7 @@ const locksOf = (head) => Object.keys(head.parts).filter((k) => k.startsWith('ha
 // The library is data on a few builder paths: the base mass (none / cap / fall / tail / locks), the tail's or the locks'
 // own kind, and whether the style is a pinned legacy one (its controls read relative to 1). One style per path, the first
 // of each in library order, chosen here rather than by hand; a new style is covered by the path it runs through.
-const pathOf = (id) => { const s = HAIR_LIBRARY[id]; return [s.base, s.locks?.kind ?? s.tail?.kind ?? '', s.legacy ? 'legacy' : ''].join('/'); };
+const pathOf = (id) => { const s = HAIR_LIBRARY[id]; return [s.base, s.locks?.kind ?? s.tail?.kind ?? (s.combBack ? 'combBack' : ''), s.legacy ? 'legacy' : ''].join('/'); };
 const STYLE_SAMPLE = Object.values(Object.groupBy(HAIR_STYLE_NAMES, pathOf)).map((g) => g[0]);
 
 // the bytes `hairMass` grew on 2026-09-26, before the library: the same three styles at every control 1 must be these
@@ -133,6 +133,13 @@ describe('what each control means', () => {
     expect(zMin(world(t2, 'hairTail'))).toBeLessThan(zMin(world(t1, 'hairTail')) - 0.04);
     const flat = humanoidHead({ preset, hair: ['crop', { volume: 0.85 }] }), big = humanoidHead({ preset, hair: ['crop', { volume: 1.35 }] });
     expect(zMax(world(big, 'hairCap'))).toBeGreaterThan(zMax(world(flat, 'hairCap')) + 0.005);
+  });
+  on('longer slick-back hair extends the nape without changing the hairline', (preset) => {
+    const cap = (length) => world(humanoidHead({ preset, hair: ['slick-back', { length }] }), 'hairCap');
+    const short = cap(1), long = cap(1.44);
+    expect(zMin(long)).toBeLessThan(zMin(short) - 0.05);
+    const front = (points) => points.filter((p) => p[1] > 0.04);
+    expect(front(long)).toEqual(front(short));
   });
   on(`fringe lowers the front hairline but never past the brow; fade raises the side hairline`, (preset, a) => {
     const front = (h) => Math.min(...world(h, 'hairCap').filter((p) => Math.abs(p[0]) < 0.012 && p[1] > a.glabella[1] - 0.01).map((p) => p[2]));

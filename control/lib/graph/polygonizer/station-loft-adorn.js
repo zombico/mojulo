@@ -23,6 +23,7 @@
  * on another carrier if named: a pauldron shaped over the deltoid can ride the torso, and the arm moves beneath it.
  * Deterministic, no dice.
  */
+import { flightKit } from '../headgear/orbit.js';
 import { compileLayered } from './station-loft.js';
 import { layeredExposure } from './station-loft-exposure.js';
 import { frameAt, loftLabels, loftParts, ringLoft, sweep, ringAt, projectOnto, address } from './station-loft-detail.js';
@@ -411,6 +412,32 @@ function volumeAt(g, S) {
   const cutAt = S.half ? -(S.half.cut ?? 0) : -Infinity;
   const ring = (c, r) => Array.from({ length: m }, (_, i) => { const t = 2 * Math.PI * i / m; return add(c, add(mul(lat, se(dmath.cos(t)) * r * sq0), mul(fw, Math.max(se(dmath.sin(t)) * r * sq1, cutAt * R)))); });
   const off = (u) => add(add(c0, mul(a, u * L + b2 * R)), add(mul(lat, b0 * R), mul(fw, b1 * R)));
+  if (S.waist) {
+    const W = S.waist, parts = [];
+    // Each row dips at the front. Keep the top level under the chest
+    // and the sides high enough to clear a lifted thigh.
+    const band = (group, profile) => {
+      const rows = profile.map(([u, radius, dip]) => ring(off(u), R * radius).map((p, i) => {
+        const t = 2 * Math.PI * i / m;
+        const fall = W.comet ? 1 - Math.abs(dmath.cos(t)) : dmath.sin(t) ** 2;
+        return add(p, mul(a, -L * dip * fall * (i <= m / 2 ? 1 : .3)));
+      }));
+      parts.push({ ...loftParts(rows, mean(rows[0]), mean(rows[rows.length - 1])), group });
+    };
+    const dip = W.comet ? .39 : .15;
+    band('Pec', [[.21, .93, dip], [.36, 1, dip], [.67, .96, .04], [.93, 1, 0]]);
+    band(S.group, [[-.14, .93, dip], [-.07, 1.05, dip], [.37, 1.04, dip], [.44, .99, dip]]);
+    if (W.ornament) {
+      band(W.trim, [[.24, 1.04, dip], [.26, 1.06, dip], [.34, 1.06, dip], [.36, 1.04, dip]]);
+      for (const sign of [-1, 1]) {
+        const normal = mul(lat, sign), centre = add(off(.14), mul(normal, R * sq0));
+        const facets = W.comet ? 4 : 16;
+        parts.push({ ...disc(centre, normal, R * .27, R * .13, facets), group: W.powered ? 'Galaxy' : 'Pec' },
+          { ...disc(add(centre, mul(normal, R * .12)), normal, R * (W.powered ? .17 : .12), R * .05, facets), group: W.lens });
+      }
+    }
+    return parts;
+  }
   if (S.shape === 'plate') {   // an angular PLATE arched over the carrier's outer side (a pauldron over a ball): `profile`
     // rows [along (in R, negative toward the window's start), radius (in R)], each an arc of `span` radians either side of
     // the figure's outward side in `facets` flat facets, `thick` (in R) deep
@@ -425,7 +452,21 @@ function volumeAt(g, S) {
     const ab = S.point === 'start' ? mul(a, -1) : a, lb = S.point === 'start' ? unit(cross(fw, ab)) : lat;
     const rg = S.point === 'start' ? (cc, r) => Array.from({ length: m }, (_, i) => { const t = 2 * Math.PI * i / m; return add(cc, add(mul(lb, se(dmath.cos(t)) * r * sq0), mul(fw, Math.max(se(dmath.sin(t)) * r * sq1, cutAt * R)))); }) : ring;
     const rings = Array.from({ length: K }, (_, i) => { const th = Math.PI * (i + 1) / (K + 1), z = -dmath.cos(th), w = dmath.sin(th) * (1 - pk * Math.max(0, z)); return rg(add(c, mul(ab, z * R * (S.squashAlong ?? 1))), Math.max(1e-4, w * R)); });
-    return loftParts(rings, add(c, mul(ab, -R * (S.squashAlong ?? 1))), add(c, mul(ab, R * (S.squashAlong ?? 1) * (1 + pk * 0.6)))); }
+    const ball = loftParts(rings, add(c, mul(ab, -R * (S.squashAlong ?? 1))), add(c, mul(ab, R * (S.squashAlong ?? 1) * (1 + pk * 0.6))));
+    if (!S.hub) return ball;
+    // Side medallion and lower seam follow the upper arm through the swing.
+    const H=S.hub, side=S.side==='L' ? -1 : 1;
+    const normal=unit(sub([side,0,0],mul(a,side*a[0])));
+    const at=(q)=>add(c,mul(normal,R*q));
+    const band=(lo,hi,group)=>{
+      const rows=[lo,(lo+hi)/2,hi].map(z=>rg(add(c,mul(ab,z*R*(S.squashAlong ?? 1))),R*(Math.sqrt(1-z*z)+.028)));
+      return {...loftParts(rows,mean(rows[0]),mean(rows[2])),group};
+    };
+    return [ball,band(.29,.41,H.trim),
+      {...disc(at(.82),normal,R*.55,R*.19,24,.85),group:H.group},
+      {...disc(at(1),normal,R*.397,R*.07,24,.94),group:H.trim},
+      {...disc(at(1.065),normal,R*.294,R*.04,20,.93),group:H.group},
+      {...disc(at(1.1),normal,R*(H.powered ? .215 : .151),R*.06,20,.82),group:H.lens}]; }
   const [e0, e1] = S.extend ?? [0, 0], u0 = -e0, u1 = 1 + e1, K = S.rings ?? 12;
   const prof = { cone: (q) => 1 + ((S.taper ?? 1.4) - 1) * q,
     football: (q) => { const p = S.peak ?? 0.6, base = S.base ?? 0.62, mouth = S.mouth ?? 0.5; return q < p ? base + (1 - base) * dmath.pow(dmath.sin(Math.PI / 2 * q / p), 0.7) : mouth + (1 - mouth) * dmath.pow(dmath.cos(Math.PI / 2 * (q - p) / (1 - p)), 0.7); },
@@ -442,6 +483,30 @@ function volumeAt(g, S) {
   const apex = D ? add(off(u1), mul(a, rEnd * D)) : off(u1);
   const body = loftParts([...rings, ...domeRings], add(off(u0), mul(a, -rad[0] * 0.35)), apex);
   const out = [body];
+  if (S.yoke) {
+    // Follow the shell's actual superellipse and taper. A low centre makes a
+    // swept chevron, while the flight suit has a broad, shallow arc.
+    const Y=S.yoke;
+    const front=(q,t,d)=>{
+      const r=R*prof(q);
+      return add(off(q),add(mul(lat,se(dmath.sin(t))*r*sq0),mul(fw,se(dmath.cos(t))*(r*sq1+R*d))));
+    };
+    const ribbon=(lo,hi,d,group)=>{
+      const rows=Array.from({length:25},(_,i)=>{
+        const t=(i-12)/12, a=t*1.29;
+        const mid=(Y.comet ? .42+.34*Math.abs(t) : .51+.16*t*t);
+        const w=1-.54*t*t, bottom=mid+lo*w, top=mid+hi*w;
+        return [front(bottom,a,-.025),front(bottom,a,d*.6),front(bottom+.015,a,d),
+          front(top-.015,a,d),front(top,a,d*.6),front(top,a,-.025)];
+      });
+      out.push({...loftParts(rows,mean(rows[0]),mean(rows[24])),group});
+    };
+    ribbon(-.135,.19,.065,Y.group);
+    ribbon(-.119,-.045,.087,Y.trim);
+    const centre=Y.comet ? .455 : .54, facets=Y.comet ? 4 : 24;
+    for (const [lift,radius,depth,group] of [[.036,.364,.092,Y.trim],[.127,.276,.054,S.group],[.181,Y.powered ? .221 : .17,.065,Y.lens]])
+      out.push({...disc(front(centre,0,lift),fw,radius*R,depth*R,facets,.88),group});
+  }
   let face = apex, faceR = rEnd;
   if (D && S.nozzle) {
     const nr = rEnd * (S.nozzle.r ?? 0.32), nl = rEnd * (S.nozzle.len ?? 0.45), sink = rEnd * D * (1 - dmath.cos(dmath.asin(Math.min(1, (S.nozzle.r ?? 0.32))))) + nr * 0.1;
@@ -1215,13 +1280,14 @@ export const SIGNATURES = {
     if (W?.rim) { const uT = uTw, hw = hwW, n = 7;
       // the rim follows the cheek guard's own edge: down to its dropped bottom, curled in with it
       const fr = dmath.pow(dmath.sin(F + hw), 1.2), uB = (W.bottom ?? 0.12) - (W.jaw ? (W.jaw.drop ?? 0.12) * fr : 0), uC = (W.bottom ?? 0.12) + 0.12;
-      const cOf = (u) => (W.jaw && u < uC ? -(W.jaw.curl ?? 0.25) * rx0 * Math.min(1, (uC - u) / (0.12 + (W.jaw.drop ?? 0.12))) ** 2 * fr : 0);
+      const cOf = (u, a) => S.flight ? shellOff(u, a) : (W.jaw && u < uC ? -(W.jaw.curl ?? 0.25) * rx0 * Math.min(1, (uC - u) / (0.12 + (W.jaw.drop ?? 0.12))) ** 2 * fr : 0);
       // the rim's sides on the horseshoe's own rows (7 of them), each at that row's window half-angle (jaw.wrap)
       const hwAt = (i) => hw - (W.jaw?.wrap ?? 0) * dmath.pow(Math.max(0, (2 - i) / 2), 1.5);
       const side = (sd) => Array.from({ length: n }, (_, i) => [uB + (uT - uB) * i / (n - 1), F + sd * hwAt(i)]), top = Array.from({ length: 9 }, (_, i) => [uT, F + hw - 2 * hw * i / 8]);
       const rw = W.rim.w ?? w * 0.05, rt = W.rim.t ?? 0.003, rg = W.rim.group ?? S.group;
       if (VP) { if (!FR) for (const sd of [1, -1]) out.push(bar(side(sd), rw, rt, rg, 0, cOf)); }
       else out.push(bar([...side(1), ...top.slice(1, -1), ...[...side(-1)].reverse()], rw, rt, rg, 0, cOf)); }
+    if (S.flight) out.push(...flightKit({ at, uE, height:zT-zB, rx:rx0, shell:S.group, powered:S.flight.powered, sweep, disc }));
     // EARS: a dome on each side of the helm at the ear (the hero robot's ear pods): { r, h, u?, group, cap?: { r, group } }
     if (S.ears) { const E = S.ears, ue = E.u ?? uE - 0.08;
       for (const a of [0, Math.PI]) { const so = W?.hug ? shellOff(ue, a) : 0, c = at(ue, a, so), nrm = unit(sub(at(ue, a, so + 0.02), c)), r = E.r ?? w * 0.16, h = E.h ?? r * 0.45;
@@ -1234,6 +1300,13 @@ export const SIGNATURES = {
       for (const sd of [1, -1]) { const th = F - sd * (H.a ?? 1.2), root = at(H.u, th, -0.003), n0 = surfN(H.u, th, 0);
         const d = unit(add(add(mul(n0, H.out ?? 0.6), [0, 0, H.up ?? 1]), [0, -(H.back ?? 0.6), 0])), K = 6;
         const spine = Array.from({ length: K }, (_, i) => { const t = i / (K - 1); return add(add(root, mul(d, H.len * t)), [0, 0, (H.bend ?? 0) * H.len * t * t]); });
+        if (H.trim) {
+          const edge = spine.map(([x,y,z],i) => {
+            const w = H.r * (1-i/(K-1));
+            return [x+sd*w*.38,y+w*.65,z+w*.47];
+          });
+          out.push({ ...sweep(edge,edge.slice(1).map((_,i)=>H.r*.18*(1-i/K)),6),group:H.trim });
+        }
         out.push({ ...sweep(spine, spine.slice(0, -1).map((_, i) => Math.max(0.0008, H.r * dmath.pow(1 - i / (K - 1), 0.9))), 6, { squash: H.squash ?? [1, 0.45] }), group: H.group ?? S.group }); } }
     // a PONYTAIL out of the helm's back: `n` flattened, tapering clumps from a tie at height `u` (behind), falling `len`
     // down and `back` behind, fanning `spread` (of len) toward the tips; `wild` scatters each clump's direction, length and

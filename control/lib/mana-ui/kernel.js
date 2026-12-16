@@ -807,6 +807,18 @@ export function buildManaUi() {
           }
           case 'wheel': {
             const rows = p.rows.filter(isObj), on = rows.find((r) => r.on) || null, has = (v) => v !== undefined && v !== null && v !== '';
+            const side = rows[0]?.side;
+            if (side === 'left' || side === 'right') {
+              // Keep the selection visible in long lists without moving DOM focus out of play.
+              const index = Math.max(0, rows.indexOf(on)), from = Math.max(0, Math.min(index - 2, rows.length - 5));
+              return ['div', { class: 'mana-carry', 'data-side': side },
+                ['div', { class: 'mana-carry-title' }, p.title],
+                ...rows.slice(from, from + 5).map((r, i) => ['div', { class: 'mana-carry-row', 'data-on': r.on ? 'yes' : null },
+                  ['span', { class: 'mana-carry-index' }, String(from + i + 1).padStart(2, '0')],
+                  ['span', { class: 'mana-name' }, words(r.name)],
+                  r.key || r.count ? ['span', { class: 'mana-carry-tag' }, words(r.key || r.count)] : null]),
+                on && on.sub ? ['div', { class: 'mana-carry-help' }, words(on.sub)] : null];
+            }
             return ['div', { class: cls }, ['span', { class: 'mana-wring' }],
               ...rows.map((r, i) => {
                 const a = ((has(r.at) && isFinite(Number(r.at)) ? Number(r.at) : (i * 360) / Math.max(1, rows.length)) * Math.PI) / 180;

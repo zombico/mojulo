@@ -213,7 +213,7 @@ export function compileRealistic(sheet, { keys = 12, form = false, livery, wear,
     ...built.trailer.map((f) => formFace(lift(f), rec.albedo.get(f))),
     ...marks.map((f) => formFace(f, null, { part: f.part, hex: f.fill, inside: [0, 0, spec.H / 2] })),
   ];
-  const formRoot = form ? smoothForm(panels(glasshouse(named, { body: bodyColour, chrome: !spec.language && !heavy, cargo: cls === 'van' }), { body: bodyColour, chrome: !spec.language && !heavy, battered: sheet.facets.wear === 'battered', seed: sheet.seed, W: spec.W, kind: spec.kind })) : null;
+  const formRoot = form ? smoothForm(panels(glasshouse(named, { body: bodyColour, chrome: !spec.language && !heavy, cargo: cls === 'van' }), { body: bodyColour, chrome: !spec.language && !heavy, battered: sheet.facets.wear === 'battered', seed: sheet.seed, W: spec.W, kind: spec.kind, work: spec.language === 'current' && (spec.kind === 'box' || spec.kind === 'pickup') })) : null;
   // (each wheel in the form render is the road wheel, lathed, its rim the sheet's wheel style: road-wheel.js; the fleet's
   // prism stays the wheel the census measures)
   const hubOf = (w) => [-w.side * spec.track / 2, w.x, spec.r], tyreW = spec.tyreW || 0.24, wheelWord = form ? readSheet(sheet).words.wheel : null;

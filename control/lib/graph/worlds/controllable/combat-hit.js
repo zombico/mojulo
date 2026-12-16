@@ -125,7 +125,8 @@ export function buildCombatHit(E) {
     if (e.wakeGuardT > 0) e.wakeGuardT = 0;
     if (e.dodgeT != null) e.dodgeSpent = true;
     e.downPauseT = null;
-    e.invincible = false;
+    // A side-map hit grants a full recovery window, even on a saber release.
+    e.invincible = !!(e.mercyOn && e.rule?.move === 'lane');
   }
 
   // boostStunFactor(tg) — BOOST ARMOR (R23): the multiplier applied to any STUN a target takes
@@ -182,6 +183,11 @@ export function buildCombatHit(E) {
   // damage. A target with no combo config gets its number straight back.
   // A body's ARMOR (`rule.armor`, a share: Galaxy Boy's chest, gameworld/galaxy-gear.js) scales what it takes first.
   function comboDamage(tg, dmg) {
+    // A single payout per exposure, shared by pellets, blades and combos.
+    if (tg.conduit?.bonus > 0 && dmg > 0) {
+      dmg += tg.conduit.bonus;
+      tg.conduit.bonus = 0;
+    }
     if (tg.rule && tg.rule.armor > 0 && tg.rule.armor < 1) dmg *= tg.rule.armor;
     const C = tg.comboCfg; if (!C) return dmg;
     const cont = tg.staggerT != null || !!tg.juggle || (!!tg.comboLive && tg.comboT <= C.reset);

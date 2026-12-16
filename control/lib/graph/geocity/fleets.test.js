@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { FLEETS, YARDS, fleetOf, pickOf, assignYards } from './fleets.js';
+import { FLEETS, YARDS, civilianFleet, fleetOf, pickOf, assignYards } from './fleets.js';
 import { designGeocity } from './design.js';
 import { mulberry32 } from '../city/plan/dice.js';
 
@@ -37,5 +37,26 @@ describe('the metro\'s fleets and their yards', () => {
       else expect(b.kind).toBe('parking');
     }
     expect(JSON.stringify(assignYards(d.regions, 2))).toBe(JSON.stringify(Y));
+  });
+});
+
+describe('a shared, bounded civilian fleet', () => {
+  it('shares models across areas, varies their weights and rotates through the catalogue across seeds', () => {
+    const seen = new Set();
+    for (let seed = 1; seed <= 40; seed++) {
+      const fleet = civilianFleet(seed), ids = fleet().map((v) => v.model);
+      expect(fleet()).toEqual(civilianFleet(seed)());
+      expect(new Set(ids).size).toBe(7);
+      expect(fleet().filter((v) => v.group === 'older')).toHaveLength(1);
+      for (const area of ['core', 'outskirts', 'industrial', 'highway']) {
+        expect(fleet(area).map((v) => v.model)).toEqual(ids);
+        expect(fleet(area).every((v) => v.weight > 0)).toBe(true);
+      }
+      const weight = (area, model) => fleet(area).find((v) => v.model === model).weight;
+      expect(weight('core', 'familyHatch')).toBeGreaterThan(weight('highway', 'familyHatch'));
+      expect(weight('industrial', fleet().find((r) => r.group === 'older').model)).toBeGreaterThan(weight('core', fleet().find((r) => r.group === 'older').model));
+      for (const id of ids) seen.add(id);
+    }
+    expect(seen).toEqual(new Set(fleetOf('civilian').map((v) => v.model)));
   });
 });

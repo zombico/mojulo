@@ -512,6 +512,22 @@ export function manaCss(scope = '.mana-root') {
     `${s} .mana-charge:not([data-state=ready])>.mana-label{opacity:.6}`,
     // THE WHEEL: what is carried round a ring, each at the control that picks it, drawn as its wireframe; the one in
     // hand lit and named in the middle. A shade under it all, no box: the world still shows through
+    // Held inventory is a side list. Keep the centre available to the pilot and avoid
+    // drawing the same inventory twice in the resting corners.
+    `${s} .mana-hud:has(.mana-carry) .mana-place:is([data-at=top-right],[data-at=bottom-right]){visibility:hidden}`,
+    `${s} .mana-hud .mana-place[data-at=center]:has(.mana-carry){left:auto;right:${SX};transform:translateY(-50%);max-width:90%;z-index:3}`,
+    `${s} .mana-hud .mana-place[data-at=center]:has(.mana-carry[data-side=left]){right:auto;left:${SX}}`,
+    `${s} .mana-place>.mana-region:has(>.mana-carry){border:0;box-shadow:none;padding:0;background:none}`,
+    `${s} .mana-carry{width:clamp(255px,25vw,370px);max-width:80vw;display:grid;gap:3px;padding:8px;background:color-mix(in srgb,${v('panel')} 94%,transparent);border-top:3px solid ${v('accent')};box-shadow:0 12px 32px color-mix(in srgb,${v('shade')} 40%,transparent);text-shadow:none;text-align:left;color:${v('ink')}}`,
+    `${s} .mana-carry-title,${s} .mana-carry-help{padding:9px 7px;font:700 clamp(11px,.86vw,15px)/1.35 ${v('mono')};letter-spacing:.06em;color:${v('accent2')};white-space:normal}`,
+    `${s} .mana-carry-title{color:${v('accent')};text-transform:uppercase}`,
+    `${s} .mana-carry-row{display:flex;align-items:center;gap:10px;background:color-mix(in srgb,currentColor 8%,transparent);padding:clamp(8px,1.7vh,18px) 10px;font:750 clamp(14px,1.25vw,21px)/1.15 ${v('font')};letter-spacing:.02em;text-transform:uppercase}`,
+    `${s} .mana-carry-row .mana-name{flex:1;white-space:normal;overflow-wrap:anywhere}`,
+    `${s} .mana-carry-index,${s} .mana-carry-tag{font:700 .74em/1.15 ${v('mono')};letter-spacing:.04em}`,
+    `${s} .mana-carry-index{opacity:.72}`,
+    `${s} .mana-carry-tag{border:1px solid currentColor;padding:.28em .4em}`,
+    `${s} .mana-carry-row[data-on]{background:${v('accent')};color:${v('panel')};box-shadow:inset 4px 0 0 ${v('ink')}}`,
+    `@media(max-height:460px){${s} .mana-carry-row,${s} .mana-carry-help,${s} .mana-carry-title{padding:6px}}`,
     `${s} .mana-wheel{position:relative;width:${u(600)};height:${u(600)};text-shadow:${v('halo')}}`,
     `${s} .mana-wring{position:absolute;inset:0;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,${v('panel')} 72%,transparent) 0 60%,color-mix(in srgb,${v('panel')} 40%,transparent) 82%,transparent)}`,
     `${s} .mana-wring::after{content:"";position:absolute;inset:22%;border-radius:50%;border:1px solid color-mix(in srgb,${v('ink')} 28%,transparent)}`,

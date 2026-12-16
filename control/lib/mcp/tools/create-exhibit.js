@@ -10,6 +10,7 @@
  * kind its card always minted, so nothing already minted changes.
  */
 
+import { produceExplanation } from '@/lib/graph/exhibit/explain';
 import { registerTool } from '@/lib/mcp/server';
 import { isToolRefusal } from '@/lib/errors/tool-refusal';
 import { listingRows, DETAIL_PROPERTY } from '@/lib/mcp/vocab-listing';
@@ -171,6 +172,21 @@ async function tourContactSheet({ ref, size = null }) {
 
 export async function createExhibitHandler(input) {
   if (!input || typeof input !== 'object') throw new Error('create_exhibit requires { id, params? } (id: <hall>/<id>), or { rooms }');
+  if (input.explain !== undefined) {
+    if (Object.keys(input).some(k => k !== 'explain' && input[k] !== undefined)) throw Error('Use explain alone');
+    const { createHash } = await import('node:crypto');
+    const { mkdirSync, writeFileSync } = await import('node:fs');
+    const { join } = await import('node:path');
+    const { outcomeDirFor, outcomeUrlFor } = await import('@/lib/outcomes-paths');
+    const { recipe, html, studies } = await produceExplanation(input.explain);
+    const ref = 'study_' + createHash('sha256').update(html).digest('hex').slice(0, 16);
+    const dir = outcomeDirFor(ref), file = 'study.html';
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(join(dir, file), html);
+    return { ok: true, recipe: { explain: recipe }, explain: {
+      path: join(dir, file), url: outcomeUrlFor(ref) + file, topics: studies.map(s => s.id),
+    } };
+  }
   // THE START (exhibit/producer.js): a person with a concept to display, before anything is made. It builds nothing:
   // the producer's one question and the fit once their time is known. The exhibit is made new; the halls are samples.
   // On this door because making an exhibit is its intent (as design_game's first call builds nothing and says what to ask)
@@ -261,15 +277,14 @@ export function registerExhibitTools() {
   registerTool({
     name: 'create_exhibit',
     description:
-      'Make an EXHIBIT: an animated 3D study object, a science demo composed from laws, or a historic city at its period, '
-      + 'served live at `/api/sketches/<ref>/world` (a tiny deterministic recipe, regenerated on render). Ask by hall: '
-      + '`<hall>/<id>`, halls science, space, earth, life, math, history (`science/fission`, `earth/hydro`, `life/dna`, '
-      + "`math/derivative`, `history/pompeii`). Find one via semantic_search({ kinds: ['view_vocab'] }) or "
-      + 'get_exhibit({ hall }); read its manual with get_exhibit({ id }) before passing `params`. Reach for "teach me '
-      + '<phenomenon>", "a museum exhibit about…", "show me ancient Egypt", "a demo for my class". `rooms` joins made ones as a gallery.',
+      'Make an EXHIBIT. Use explain alone for offline HTML with prediction, paired experiments and optional pendulum film. '
+      + 'For live 3D studies, science from laws or historic cities pick <hall>/<id> via get_exhibit({hall}) or semantic_search({kinds:["view_vocab"]}). '
+      + 'Halls include science, space, earth, life, math and history. Read get_exhibit({id}) before passing params. '
+      + 'Open /api/sketches/<ref>/world. Use rooms to join exhibits as a gallery.',
     inputSchema: {
       type: 'object',
       properties: {
+        explain: { type:'object', description:'{topic,cutscene?}. See get_motion_vocab with interactive-explainer.' },
         id: { type: 'string', description: "The exhibit, '<hall>/<id>'. Manual: get_exhibit({ id })." },
         params: { type: 'object', description: "Its own knobs (its card's manual). A history culture's: scene, focus, form, view, seed, people." },
         title: { type: 'string', description: 'Title for the resulting sketch.' },
@@ -277,7 +292,7 @@ export function registerExhibitTools() {
         scene: { type: 'object', description: 'Optional scene options, e.g. { bg: "#05040a" }.' },
         ref: { type: 'string', description: 'Optional stable sketch ref.' },
         folder_ref: { type: 'string', description: 'Optional sketch folder to file under.' },
-        tour: { type: 'object', description: "Optional stops to step through: { stops: [{ caption, camera, highlight? }] }. Manual: get_view_vocab({ id: 'tour' })." },
+        tour: { type: 'object', description: "Tour stops and optional soundtrack. See get_view_vocab({ id: 'tour' })." },
         curation: { type: 'object', description: "Optional, the expert's brief: { aims, audiences?, claims: [{ id, text, cite, grade }], expert? }. Manual: get_view_vocab({ id: 'tour' })." },
         states: { type: 'object', description: "Prepared versions of `id`, switched in one page: { label?, control?: slider|toggle|carousel, of: [{ label, params, caption? }] }." },
         rooms: { type: 'array', items: { type: 'string' }, description: 'Instead of id: made exhibits (refs) joined as one gallery; params: { intro, kiosk, curation }.' },

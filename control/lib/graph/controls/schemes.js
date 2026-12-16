@@ -474,13 +474,13 @@ const OPERATIVE = {
     { id: 'shoulder', label: 'the other shoulder (while aiming)', group: 'camera', in: ['ground'], bind: { keyboard: ['KeyQ'], gamepad: ['rs'] } },
     { id: 'reload', label: 'reload', group: 'combat', in: ['ground'], bind: { keyboard: ['KeyR'], gamepad: ['east'] } },
     { id: 'crouch', label: 'crouch / stand (hold: lie down)', group: 'move', in: ['ground'], bind: { keyboard: ['KeyC'], gamepad: ['south', 'ls'] } },
-    { id: 'equip', label: 'weapon menu (hold, look to step)', group: 'combat', hold: true, in: ['ground'], bind: { keyboard: ['KeyG'], gamepad: ['up'] } },
+    { id: 'equip', label: 'tap to put away / restore · hold to select', group: 'combat', hold: true, in: ['ground'], bind: { keyboard: ['KeyG'], gamepad: ['up'] } },
     { id: 'item', label: 'item menu (hold, look to step)', group: 'world', hold: true, in: ['ground'], bind: { keyboard: ['KeyH'], gamepad: ['left'] } },
   ],
   legend: {
     ...PILOT.legend,
-    keyboard: [...PILOT.legend.keyboard, { ids: ['crouch'], label: 'crouch (hold: lie down)' }, { ids: ['aim'], dev: 'mouse', label: 'aim (hold)' }, { ids: ['view', 'shoulder'], sep: ' · ', label: 'first person · other shoulder (aiming)' }, { ids: ['reload'], label: 'reload' }, { ids: ['equip', 'item'], sep: ' · ', label: 'weapon menu · item menu (hold)' }],
-    gamepad: [...PILOT.legend.gamepad, { ids: ['crouch'], label: 'crouch (hold: lie down)' }, { ids: ['aim'], label: 'aim (hold)' }, { ids: ['view', 'shoulder'], sep: ' · ', label: 'first person · other shoulder (aiming)' }, { ids: ['reload'], label: 'reload' }, { ids: ['equip', 'item'], sep: ' · ', label: 'weapon menu · item menu (hold)' }],
+    keyboard: [...PILOT.legend.keyboard, { ids: ['crouch'], label: 'crouch (hold: lie down)' }, { ids: ['aim'], dev: 'mouse', label: 'aim (hold)' }, { ids: ['view', 'shoulder'], sep: ' · ', label: 'first person · other shoulder (aiming)' }, { ids: ['reload'], label: 'reload' }, { ids: ['equip'], label: 'tap to stow / restore' }, { ids: ['equip', 'item'], sep: ' · ', label: 'hold for equipment / items · arrows or wheel' }],
+    gamepad: [...PILOT.legend.gamepad, { ids: ['crouch'], label: 'crouch (hold: lie down)' }, { ids: ['aim'], label: 'aim (hold)' }, { ids: ['view', 'shoulder'], sep: ' · ', label: 'first person · other shoulder (aiming)' }, { ids: ['reload'], label: 'reload' }, { ids: ['equip'], label: 'tap to stow / restore' }, { ids: ['equip', 'item'], sep: ' · ', label: 'hold for equipment / items · right stick' }],
   },
 };
 

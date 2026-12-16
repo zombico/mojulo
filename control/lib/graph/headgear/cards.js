@@ -473,7 +473,14 @@ export const HEADGEAR = Object.freeze({
   pilotHelmet: HELMETED('the pilot helmet: an open-face shell, a dark visor standing off over the eyes, an oxygen mask with its hose; the ace', () => [...helmetKit('jet', { over: { brow: 1.6 } }),
     ...eyegearKit({ outline: { shape: 'shield', w: 2.2, top: 1.25, bottom: -0.5, notch: 0.35 }, eyes: { treat: 'lens', shape: 'shield', inset: [0.96, 0.9], dome: 0, group: 'HelmetVisor' }, group: 'HelmetTrim', thick: 0.003, front: { curve: true, shell: true, out: 0.026, max: 0.045 } }, { id: 'pilotVisor' }),
     ...mouthpieceKit('rebreather', { id: 'oxygen', group: 'HelmetTrim' })], { Helmet: '#7d8b6a', HelmetTrim: '#3b4030', HelmetVisor: '#3a2a12', MaskFitting: '#2b2f36' }),
-  tacticalHelmet: HELMETED('the tactical helmet: a cut-high bump shell, the ears and the face shown, mounts at the front and the sides; the operator', 'tactical', { Helmet: '#6b6a4a', HelmetTrim: '#2f2f26' }),
+  tacticalHelmet: (() => {
+    const card = HELMETED('the tactical helmet: a cut-high bump shell, the ears and the face shown, mounts at the front and the sides; the operator', 'tactical', { Helmet: '#6b6a4a', HelmetTrim: '#2f2f26' });
+    // Suppress an explicit style without introducing a hair field on a bare headwear recipe.
+    const realistic = (spec) => onRealisticHead(
+      spec.hair === undefined ? spec : { ...spec, hair: 'none' }, 'tacticalHelmet', card.palette
+    );
+    return { ...card, at: { ...card.at, realistic } };
+  })(),
   // ── JET PILOTS ──
   fighterPilot: HELMETED('the fighter pilot: a grey shell, a smoked visor down over the eyes from its housing, the oxygen mask and its hose; the ace', () => pilotKit(), { Helmet: '#8a9099', HelmetTrim: '#3a3f47', HelmetVisor: '#2a2f36', MaskFitting: '#2b2f36' }),
   topPilot: HELMETED('the top pilot: a white shell with stripes, the visor up in its housing, the mask on; the hotshot', () => pilotKit({ visor: 'up', stripes: true }), { Helmet: '#f2f2f2', HelmetTrim: '#b3261e', HelmetVisor: '#23282f', MaskFitting: '#2b2f36' }),
