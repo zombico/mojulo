@@ -20,7 +20,7 @@ Mojulo is a 3D compiler for agents: a local MCP server where everything your cod
 
 **Two pipelines out.** DIGITAL: worlds, levels and scenes render dependency-free in the browser (CSS-3D, WebGL), and a game plays there or as a desktop app. A team's engine gets a handoff, not the game: a level's assets, materials, light and markers as a **Godot**, **Unity**, **Unreal** or **Blender** project its importer builds, re-handed without losing the developer's own wiring; Unreal also takes one character or solid as an asset, and Blender an art-pass pack — with `.glb` and OpenUSD for everything else. PHYSICAL: objects, vehicles and wordmarks export as **print-ready STL or 3MF at true scale** — mm units, z-up, slicer-ready, with a slicer gate that stamps what it measured — so a conversation ends at your 3D printer; figures and worlds print as maquettes fit to a size you choose.
 
-**Mojulo feeds the tools you already use; it does not compete with them.** It is the agent-driven upstream — it authors the truth at home, and the edge tool consumes it without guessing at the seam. It is not a renderer trying to out-render Unreal, and it is not merely an exporter: the recipe is where the thing is born, lives, and re-renders. The engine or the printer is where it is optionally *finished*.
+**Made here, end to end.** The first-class way to use mojulo is to make the whole thing in it and play, ship or print what it builds: that is the experience everything is designed around. The recipe is where the thing is born, lives and re-renders, so the tools you already use get the same truth as a consequence, without guessing at the seam. Mojulo is not positioned against them and is not merely an exporter; how it compares is yours to judge.
 
 **Not a second brain — a body.** Your agent is the only intelligence in the loop. Mojulo holds state, runtime, and the audit trail, and needs no LLM credentials of its own: photo references are read by the agent's eyes, games are verified by agent-compiled traversals, and the reasoning bill stays on your existing Claude or ChatGPT subscription.
 
@@ -193,7 +193,7 @@ If you're using mojulo in a regulated industry, with restricted data, or in a sa
 
 A spectrum, all driving the same open-source, self-hosted stack from their own MCP-capable agent:
 
-- **Game developers & technical artists** wanting an agent-driven *upstream*: blockouts, levels and assets authored by conversation and played on the web first, then handed to Godot, Unity, Unreal or Blender as a project the engine opens, with markers to wire and a ledger of what stayed the web's.
+- **Game developers & technical artists** who want what was made here in their engine: blockouts, levels and assets authored by conversation and played on the web first, then handed to Godot, Unity, Unreal or Blender as a project the engine opens, with markers to wire and a ledger of what stayed the web's.
 - **People who print things** — objects, parts, vehicles and wordmarks exported as print-ready STL or 3MF at true scale, in mm, z-up, slicer-ready, with the slicer's own stamp beside the file; figures and worlds as sized maquettes. The conversation ends at the printer.
 - **Makers, worldbuilders & educators** — a walkable world, a playable game, a synthesized score, an animated STEM explainer. Each kept as a recipe they re-render and edit, not a render they'd have to redo.
 - **Teachers and course builders** who tune a study object once, keep it in their cookbook, and recall it by intent a term later.

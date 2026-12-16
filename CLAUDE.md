@@ -29,11 +29,13 @@ row) that regenerates on every read and exports to the web, a team's engine (God
 3MF, USD, which is why a game's bible, its levels and its export agree. Play, Print, Read, Hear and Observe are what
 the departments' combinations make; rooms, prints and science views are the same studio's other outcomes.
 Underneath, it is a 3D compiler for agents: that is how it works and what the agent is told, not what the person is
-sold. Mojulo is the agent-driven upstream that feeds those tools, never a fidelity rival and never "just an exporter."
-It makes single-player and couch-multiplayer games (online is out of scope) for two audiences: a solo creator gets the
-whole game end to end on the web (`export_game`); developers and teams get a handoff of assets, animation and levels to
-their engine, with the recipe and its bible as the team's design source and the web build as the prototype that
-validated the loop (the `engine-handoff` theme).
+sold. The first-class user is the one who makes a thing in mojulo end to end, and mojulo's own build (the web, the
+desktop app) is the first-class experience: design for it first. Everything else is a consequence of the same recipe,
+never the thing the design is organised around. Mojulo is building, not competing: never rank it against an engine,
+for or against, and never call it "just an exporter." It makes single-player and couch-multiplayer games (online is
+out of scope): a creator gets the whole game end to end (`export_game`); as a consequence, developers and teams get a
+handoff of assets, animation and levels to their engine, with the recipe and its bible as the team's design source and
+mojulo's build as the game that validated the loop (the `engine-handoff` theme).
 
 The game rails take a person with an idea or a sketch from 0 to level 1. Every rail, studio tool and geocube
 orchestration serves that: decide the characters, validate the loop, build the level, tune the play, run it in a shell
