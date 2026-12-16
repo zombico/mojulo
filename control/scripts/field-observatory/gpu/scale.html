@@ -1,0 +1,30 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Taiji scaling · Mojulo</title>
+<style>
+*{box-sizing:border-box}body{background:#091018;color:#e7edf1;font:15px/1.45 system-ui;margin:32px auto;padding:0 20px;max-width:1080px}
+main,header,nav,.legend{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}nav,.legend{justify-content:start}
+h1,h2,p{margin:0}h1{font:38px Georgia}h2{font:24px Georgia}small,figcaption,#device{font:12px monospace;color:#7ce2ce;letter-spacing:.08em}
+p{color:#acbece;margin:8px 0}button,select{font:inherit;background:#182634;border:1px solid #344555;color:inherit;padding:8px 13px;border-radius:7px;cursor:pointer}
+button:disabled{opacity:.45;cursor:auto}#start{background:#81e2cc;color:#081518;font-weight:600}figure{margin:18px 0;background:#060f17;border:1px solid #263541;border-radius:12px;overflow:hidden}
+#preview{width:100%;display:block;aspect-ratio:3}figcaption{padding:10px 15px;border-top:1px solid #263541}progress{width:100%;height:6px;accent-color:#78e0d1}
+section{margin:24px 0}.legend span{font:13px monospace}.legend{margin-top:10px;gap:20px}#chart{width:100%;display:block}#report{color:#f5cf91}
+.scroll{overflow:auto}table{width:100%;text-align:right;border-collapse:collapse;font:14px monospace;white-space:nowrap}td,th{padding:10px 6px;border-bottom:1px solid #283848}th{text-align:right;color:#afc1d1;font-weight:400}td:first-child,th:first-child{text-align:left}strong{color:#80e3ce}
+summary{cursor:pointer}details{margin-top:20px;color:#abc1cc}#status{color:#d4e4ea}
+@media(max-width:640px){body{margin:20px auto;padding:0 12px}h1{font-size:30px}table{font-size:12px}}
+</style>
+<header><small>MOJULO &nbsp; / &nbsp; FIELD OBSERVATORY &nbsp; 08</small><span id="device"></span></header>
+<h1>When does WebGPU pull ahead?</h1>
+<p>Eight currents, 1,024 to 131,072 particles. Compare a CPU upload with eight GPU dispatches and one batched dispatch.</p>
+<nav><select id="mode" aria-label="Branching complexity"><option value="all">All three patterns</option><option value="0">Straight</option><option value="1">One fork</option><option value="2">Two forks</option></select>
+<button id="start" disabled>Run benchmark</button><button disabled id="stop">Stop</button><button disabled id="save">Save results</button></nav>
+<progress id="progress" max="24" value="0"></progress><p id="status" role="status">Checking WebGPU…</p>
+<figure><canvas id="preview" width="960" height="320"></canvas><figcaption id="caption">Position preview · WebGPU</figcaption></figure>
+<section><main><h2>Time per update</h2><nav><select id="view" aria-label="Results pattern" disabled></select>
+<select id="plot" aria-label="Timing comparison"><option value="draw">With drawing</option><option value="compute">Position update</option></select></nav></main>
+<div id="legend" class="legend"></div><canvas id="chart" height="220"></canvas><p id="report"></p></section>
+<div class="scroll"><table><thead><tr><th>Particles</th><th>CPU + upload</th><th>GPU × 8</th><th>GPU × 1</th><th>CPU + draw</th><th>GPU + draw</th><th>Max error</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p>Times in milliseconds. Lower is faster. Both draw columns include updating and drawing the same translucent quads to a 960 × 320 texture. GPU + draw uses one dispatch.</p>
+<details><summary>Measurement and crossover rules</summary>
+<p>Five timed batches follow warm-up. The median time per update includes queue completion once per batch. This measures throughput. The chart uses logarithmic time. Each step doubles the particle count.</p>
+<p>A sustained GPU lead starts at the smallest tested size with at least 10% less time at that size and every larger size, with at least two sizes required. Position checks compare both GPU layouts with the CPU at two sample times. Rows with errors of 0.001 world units or more are flagged. Drawing excludes browser presentation and the rest of a game scene.</p></details>
+<script>/* bundle */</script></html>

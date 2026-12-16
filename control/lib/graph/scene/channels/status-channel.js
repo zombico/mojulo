@@ -1,3 +1,4 @@
+import { carryChips } from './taiji-materials.js';
 import { taijiRate } from '../../effects/taiji-field.js';
 import { powerWakeSource } from '../../effects/power-wake.js';
 import { mountWake } from '../../rupa/wake.js';
@@ -444,7 +445,7 @@ export function transitKinds(events) {
   return out;
 }
 
-export function statusScript(looks, transits = [], { wreck = false, layer0 = false, flow = null } = {}) {
+export function statusScript(looks, transits = [], { wreck = false, layer0 = false, flow = null, current=false } = {}) {
   const L = looks || {}, all = Object.values(L);
   const wake=all.some(x=>x.wake);
   const field=all.some(x=>x.wake?.shear!==undefined);
@@ -592,7 +593,7 @@ ${blackFlash?`
       const floor=Number.isFinite(z)&&z<=at[2]+.15?z:at[2];
       const env=__elVayoEnv(at,{floor,colliders:boxes,wind:__elWind,pools:W.rupa?.pools||[],reach:4,n:36});
       if(e.matter!=='water'&&(K.debris!=='lift'||at[2]-floor<.35)){
-        const tracks=__elSolve(env,__elVayo,K.debris,__elMatter[kind],boxes,__elSeed(e.id));
+        const tracks=__elSolve(env,${current?'('+carryChips.toString()+')(__elVayo,window.__mojTaijiWind,K.debris,__elMatter[kind].density)':'__elVayo'},K.debris,__elMatter[kind],boxes,__elSeed(e.id));
         D.chips=__elChips(THREE,scene,tracks,__elSample,kind,base);
       }
     }`:''}

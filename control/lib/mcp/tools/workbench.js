@@ -51,7 +51,7 @@ function checkedEvents(ev) {
   return ev;
 }
 
-export function mintWorkbench({ title, lathes, extrudes, sweeps, lofts, fields, drapes, reliefs, shells, frames, signboards, graffiti, murals, assembly, cuts, program, build, units, viewBox, facing, toon, grid, hardSurface, movers, crystalLight, events, fabricate, ask, ref, folderRef } = {}) {
+export function mintWorkbench({ title, rbrush, taijiFields, lathes, extrudes, sweeps, lofts, fields, drapes, reliefs, shells, frames, signboards, graffiti, murals, assembly, cuts, program, build, units, viewBox, facing, toon, grid, hardSurface, movers, crystalLight, events, fabricate, ask, ref, folderRef } = {}) {
   // Relative composition: an `assembly` declares parts by size + how they connect; lower it to
   // absolute monomers and merge with any explicit arrays (e.g. an assembled body + a hand-placed sweep).
   let baseLathes = Array.isArray(lathes) ? lathes : [];
@@ -81,11 +81,13 @@ export function mintWorkbench({ title, lathes, extrudes, sweeps, lofts, fields, 
   const hasFrames = Array.isArray(frames) && frames.length > 0;
   const hasProgram = program && typeof program === 'object';
   const hasBuild = build && typeof build === 'object' && !Array.isArray(build);
-  if (!hasLathes && !hasExtrudes && !hasSweeps && !hasLofts && !hasFields && !hasDrapes && !hasReliefs && !hasShells && !hasFrames && !hasSigns && !hasPaint && !murals?.length && !hasProgram && !hasBuild) {
+  if (!rbrush?.length && !hasLathes && !hasExtrudes && !hasSweeps && !hasLofts && !hasFields && !hasDrapes && !hasReliefs && !hasShells && !hasFrames && !hasSigns && !hasPaint && !murals?.length && !hasProgram && !hasBuild) {
     throw new Error('Provide at least one monomer — a non-empty `lathes`, `extrudes`, `sweeps`, `lofts`, `fields`, `drapes`, `reliefs`, `shells`, `frames`, `signboards`, `graffiti`, `murals`, or `assembly` (the polygomer) — or a `program` (the code kind) or an equipment or furniture `build`.');
   }
   const manifest = {
     kind: 'workbench',
+    ...(rbrush !== undefined ? { rbrush } : {}),
+    ...(taijiFields !== undefined ? { taijiFields } : {}),
     // the code kind (expressiveness.plan.md E3): the program is a PARAM — it lives in the
     // manifest beside the monomer arrays and expands on every render (memoised)
     ...(hasProgram ? { program: { source: program.source, ...(program.params !== undefined ? { params: program.params } : {}), ...(program.seed !== undefined ? { seed: program.seed } : {}), ...(program.budgetMs !== undefined ? { budgetMs: program.budgetMs } : {}) } } : {}),
@@ -200,7 +202,7 @@ export async function createWorkbenchHandler(input) {
   if (!input || typeof input !== 'object') {
     throw new Error('mint_solid kind "workbench" requires a spec with a `lathes` array');
   }
-  const { title, lathes, extrudes, sweeps, lofts, fields, drapes, reliefs, shells, frames, signboards, graffiti, murals, assembly, cuts, program, build, units, viewBox, facing, toon, grid, hardSurface, movers, crystalLight, events, fabricate, ask, ref, folder_ref: folderRef } = input;
+  const { title, rbrush, taijiFields, lathes, extrudes, sweeps, lofts, fields, drapes, reliefs, shells, frames, signboards, graffiti, murals, assembly, cuts, program, build, units, viewBox, facing, toon, grid, hardSurface, movers, crystalLight, events, fabricate, ask, ref, folder_ref: folderRef } = input;
   await ensureExactKernel(); // an `exact: true` field or cut, or a frame's joints, need Manifold loaded before the sync lowering
-  return mintWorkbench({ title, lathes, extrudes, sweeps, lofts, fields, drapes, reliefs, shells, frames, signboards, graffiti, murals, assembly, cuts, program, build, units, viewBox, facing, toon, grid, hardSurface, movers, crystalLight, events, fabricate, ask, ref, folderRef });
+  return mintWorkbench({ title, rbrush, taijiFields, lathes, extrudes, sweeps, lofts, fields, drapes, reliefs, shells, frames, signboards, graffiti, murals, assembly, cuts, program, build, units, viewBox, facing, toon, grid, hardSurface, movers, crystalLight, events, fabricate, ask, ref, folderRef });
 }

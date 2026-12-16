@@ -24,6 +24,7 @@
  * Design: control/lib/graph/workbench.plan.md  ·  Geometry: polygonizer/lathe-faces.js.
  */
 
+import { expandRBrush } from '../polygonizer/rbrush-generator.js';
 import { assembleBoxCityScene, emitPreserve3dScene } from '../scene/scene-css3d.js';
 import { latheToFaces } from '../polygonizer/lathe-faces.js';
 import { validateLathes } from '../polygonizer/lathe.js';
@@ -114,7 +115,7 @@ const wrapKeyed = (spec, i, keyOf = wrapKey) => (spec && spec.wrap && typeof spe
 export function lowerObjectFaces(manifest, light) {
   // An equipment `build` (equipment/expand.js) expands to monomers merged before the explicit arrays; absent one,
   // `manifest` passes through by identity.
-  manifest = withEquipment(manifest);
+  manifest = expandRBrush(withEquipment(manifest));
   // A furniture `build` (furnishings/asset.js) is a display piece drawn from a furniture build, its faces beside any
   // monomers written with it; absent one, `manifest` passes through.
   if (hasFurnitureAsset(manifest)) {
@@ -479,7 +480,7 @@ export function planWorkbench(manifest = {}) {
   // An equipment build expands here once (an invalid build fails the mint, naming the choices) and its readout rides
   // the stats as `equipment`: the focal, the sockets, the variants, the laws it was built under.
   const equipment = hasEquipment(manifest) ? equipmentReadout(manifest.build) : null;
-  manifest = withEquipment(manifest);
+  manifest = expandRBrush(withEquipment(manifest));
   // A furniture asset (furnishings/asset.js): a malformed build fails here, naming what is valid; its readout says it
   // is a display piece, not checked for building.
   let furniture = null;

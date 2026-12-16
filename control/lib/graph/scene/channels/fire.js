@@ -1,3 +1,4 @@
+import { fireAir } from './taiji-materials.js';
 import { safeJson } from '../emit-util.js';
 import { fireKernel, fireLightRGB, firePropParts, FIRE_KIND_LIGHT, FIRE_PROP_COLORS, FIRE_PLUME, NEVER } from '../../fire/fire.js';
 
@@ -21,7 +22,7 @@ import { fireKernel, fireLightRGB, firePropParts, FIRE_KIND_LIGHT, FIRE_PROP_COL
 /** Under the bloom (`cfg.hot`, a world's finish: channels/frame-pass.js) a fire's halo is drawn this much past its
  *  paint (linear light), so the bloom draws the fire's glow from its core. */
 export const FIRE_HOT = 5;
-export function fireChannelScript(cfg) {
+export function fireChannelScript(cfg, current=false) {
   const u = Number.isFinite(cfg.unit) && cfg.unit > 0 && cfg.unit !== 1 ? cfg.unit : 0, k = u ? 1 / u : 1;
   // a body's fire (follow) stands on no prop: the body is its fuel
   const follow = cfg.sources.some((x) => x.follow);
@@ -90,7 +91,7 @@ function __firePlume(K) {
     }
     return out; } };
 }
-` : ''}const __fireK = ${follow ? '__fireFollow(' : ''}${u ? '__fireUnit(' : ''}${plumed ? '__firePlume(' : ''}(${fireKernel.toString()})(FIRE, ${gusts ? '__fireGust(' : ''}__fireWind ? (x, y, z, t) => __fireWind.field.at(x, y, 1.2, t) : ${blocks ? '__fireRupaAir' : 'null'}${gusts ? ')' : ''}, __fireWorld)${plumed ? ')' : ''}${u ? `, ${k})` : ''}${follow ? ')' : ''};
+` : ''}const __fireK = ${follow ? '__fireFollow(' : ''}${u ? '__fireUnit(' : ''}${plumed ? '__firePlume(' : ''}(${fireKernel.toString()})(FIRE, ${current?'('+fireAir.toString()+')(':''}${gusts ? '__fireGust(' : ''}__fireWind ? (x, y, z, t) => __fireWind.field.at(x, y, 1.2, t) : ${blocks ? '__fireRupaAir' : 'null'}${gusts ? ')' : ''}${current?',window.__mojTaijiWind,'+(u||1)+')':''}, __fireWorld)${plumed ? ')' : ''}${u ? `, ${k})` : ''}${follow ? ')' : ''};
 // every fire the kernel draws: the standing ones (FIRE.sources, with their props) and the grass fires' fronts
 const __fireN = __fireK.N, __FNP = __fireK.NP, __fireAll = Array.from({ length: __fireN }, (_, i) => __fireK.src(i));
 // a fire's light: its kind's warm yellow, or as much of its colorant's lines as the flame is coloured (fire.js fireLightRGB)

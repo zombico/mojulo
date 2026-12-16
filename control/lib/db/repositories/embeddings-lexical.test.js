@@ -41,7 +41,7 @@ import {
   reindexAll,
 } from './embeddings.js';
 import { semanticSearchHandler } from '../../mcp/tools/semantic-search.js';
-import { FIXTURE } from '../../mcp/routing-cards/routing-eval.fixture.js';
+import { FIXTURE, FORM_AND_CURRENT } from '../../mcp/routing-cards/routing-eval.fixture.js';
 import { getRoutingCardCatalog } from '../../mcp/routing-cards/loader.js';
 import { BodyComposition } from './embeddings.js';
 
@@ -200,6 +200,11 @@ describe('routing fixture through the lexical path', () => {
     }));
     const embedded = await EmbeddingsRepository.embedMany(items);
     for (const e of embedded) EmbeddingsRepository.upsertSync(e);
+    // The entry alone cannot distinguish a local gust from regional weather.
+    for (const [query, card] of FORM_AND_CURRENT) {
+      const [first] = await EmbeddingsRepository.search(query, { kinds: ['routing'], limit: 1 });
+      expect(first?.source_ref, query).toBe(card);
+    }
     const misses = [];
     for (const [phrasing, expectedEntry] of FIXTURE) {
       const results = await EmbeddingsRepository.search(phrasing, { kinds: ['routing'], limit: 3 });
