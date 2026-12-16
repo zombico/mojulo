@@ -414,6 +414,11 @@ export function registerSketchTools() {
         part: { type: 'string', description: "dxf/svg only: which of the scad row's `parts` to draw." },
         fire_t: { type: 'number', description: "engine 'blender' only: the instant (s) of a world's `fire` to pack; omit for when it reads best." },
         fire_detail: { type: 'number', description: "engine 'blender' only: finer flame voxels (1 default, 2 for a close shot)." },
+        sand: {
+          type: 'object', additionalProperties: false, required: ['portrait'],
+          description: 'Offline silent HTML portrait. Plays a persona read, hero performance or emote on a fixed Sand face. Select a take by name when there are several.',
+          properties: { portrait: { type: 'string', enum: ['jonah', 'lin', 'mira'] }, take: { type: 'string' } },
+        },
         cdn: {
           type: 'boolean',
           default: false,

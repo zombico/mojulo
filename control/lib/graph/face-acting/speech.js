@@ -340,7 +340,7 @@ export function speak(S, { fps = SPEECH_FPS } = {}) {
     if (K.vis !== 'PP' || !K.g) continue;
     const half = Math.max(K.g.dur / 2, 0.03), edge = 0.04;
     for (let i = Math.max(0, Math.floor((K.c - half - edge) * fps)); i < n && i / fps <= K.c + half + edge; i++) {
-      const d = Math.abs(i / fps - K.c), shut = d <= half ? 1 : 1 - (d - half) / edge;
+      const d = Math.abs(i / fps - K.c), shut = clamp01(1 - (d - half) / edge);
       curves.AU25[i] *= 1 - shut; curves.AU26[i] = Math.min(curves.AU26[i], curves.AU26[i] * (1 - shut) + 0.02 * shut);
       curves.AU22[i] *= 1 - 0.8 * shut;
     }
