@@ -130,7 +130,7 @@ describe('the head in a socket (sculpt orbit), its pyramid nose (sculpt noseShap
     const tilt = (m) => { const P = m.vertices; let t = 0, n = 0; m.faces.forEach((f, i) => { if (m.provenance[f[0]].part !== 'face' || m.groups[i] !== 'Skin') return; const [a, b, c] = f.map((v) => P[v]), cz = (a[2] + b[2] + c[2]) / 3, cx = (a[0] + b[0] + c[0]) / 3; if (cz > zLo + 0.25 * (zHi - zLo) || Math.abs(cx) < 0.5 * at(FA, zLo, zHi)) return; const u = b.map((x, k) => x - a[k]), w = c.map((x, k) => x - a[k]), N = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]]; t += N[2] / (Math.hypot(...N) || 1); n++; }); return t / n; };
     expect(tilt(B)).toBeLessThan(tilt(A));
   });
-  it('a new anime hero wears them (hero laws 19); a row before, the child and the studio\'s own face do not', () => {
+  it('a new anime hero wears them, with a separate child drawing from laws 25', () => {
     const sc = (spec) => animeHeroEffective(heroRecord({ head: 'anime', ...spec })).sculpt;
     for (const k of Object.keys(ANIME_FORM)) for (const cast of ['male', 'female']) expect(sc({ cast })[k], `${cast} ${k}`).toBe(resolveAnimeSculpt([ANIME_FORM, ANIME_FORM_POLE[cast].sculpt])[k]);
     // (each base's own: the male's head narrower and his jaw turned under half as much, the female's chin shorter)
@@ -138,7 +138,7 @@ describe('the head in a socket (sculpt orbit), its pyramid nose (sculpt noseShap
     expect(fc({ cast: 'male' }).width).toBeLessThan(fc({ cast: 'male', laws: 18 }).width); expect(sc({ cast: 'male' }).jawHollow).toBeCloseTo(sc({ cast: 'female' }).jawHollow / 2, 9);
     expect(fc({ cast: 'female' }).chinHeight).toBeLessThan(fc({ cast: 'female', laws: 18 }).chinHeight);
     expect(sc({ cast: 'male', laws: 18 }).orbit).toBe(0); expect(sc({ cast: 'male', laws: 18 }).noseShape).toBeUndefined();
-    expect(sc({ cast: 'child' }).orbit).toBe(0); expect(sc({ cast: 'male', sculpt: false })).toBe(false);
+    expect(sc({ cast: 'child', laws: 24 }).orbit).toBe(0); expect(sc({ cast: 'child' }).orbit).toBeCloseTo(.012); expect(sc({ cast: 'male', sculpt: false })).toBe(false);
     // (a hero's own words move each: the socket deeper, the nose round)
     expect(sc({ cast: 'male', sculpt: { orbit: 0.005, noseShape: 'round' } })).toMatchObject({ orbit: 0.03, noseShape: 'round' });
     // (each base's formed head inside its feature bands: the default hero is advised nothing)

@@ -134,7 +134,44 @@ export function bodyChart(mesh, recipe, { partMap = null, shown = null } = {}) {
     });
     parts[name] = { part, side, length: L, girth: Math.max(...G), girths: G, axis: C };
   }
+  // The shared throat replaces the final neck row with a much denser
+  // head boundary. Give it the same atlas row, preserving arc length
+  // between slots and cutting it at the neck's own rear seam.
+  const rim = recipe.parts.neck?.sharedRim;
+  if (rim && recipe.rig?.segmentedNeck) {
+    const I = Object.values(islands).find(x => x.part === 'neck' && x.b === x.M - 1);
+    const loop = rim.map(id => index.get('headSkin/st0.' + id));
+    if (I && loop.length && loop.every(v => v !== undefined)) {
+      const i = I.b, back = vertices[I.grid[i][I.s]];
+      let start = 0;
+      loop.forEach((v,k) => {
+        if (dist(vertices[v],back) < dist(vertices[loop[start]],back)) start = k;
+      });
+      const edge = loop.slice(start).concat(loop.slice(0,start));
+      const arc = [0];
+      edge.forEach((v,k) => arc.push(arc[k] + dist(vertices[v],vertices[edge[(k+1)%edge.length]])));
+      const total = arc.at(-1);
+      if (total > 0) edge.forEach((v,k) => {
+        where[v] = { key:I.id, i, rimTurn:arc[k]/total };
+      });
+    }
+  }
   const chart = { vertices, faces, normals, samples, parts, islands, where, frame: { up: [0, 0, 1], forward: [0, 1, 0] } };
+  // A shared hinge ring has one position but two atlas addresses.
+  // Use the distal address on the forearm and shin triangles.
+  for (const [a,b,flag] of [['upperArm','foreArm','sharedElbow'],['thigh','shank','sharedKnee']]) {
+    for (const side of ['R','L']) {
+      const upper = recipe.parts[a+side], lower = recipe.parts[b+side];
+      if (!upper?.[flag] || !lower?.slots) continue;
+      const aliases = chart.hingeUV ??= new Map();
+      for (const slot of upper.slots) {
+        const v = index.get(a+side+'/'+upper.stations.at(-1).id+'.'+slot);
+        const u = index.get(b+side+'/'+lower.stations[0].id+'.'+slot);
+        if (where[u]) aliases.set(v,where[u]);
+      }
+    }
+  }
+  if (recipe.parts.foreArmR?.sharedWrist || recipe.parts.foreArmL?.sharedWrist) chart.joinedSkin = true;
   // the occlusion each part's own folds cast (the neighbours on the same part: a limb at the body's side in the bind
   // would print its shadow on the flank, which a pose takes away), broad and gentle, then eased over each point's
   // neighbours: the cage is coarse, and a fold read face by face prints a saw's edge under a breast or a buttock
@@ -178,13 +215,24 @@ export function bodyFaceUVs(chart, layout) {
   const N = layout.page, NH = layout.pageH ?? N, byKey = new Map(layout.rects.map((r) => [r.key, r])), white = [(WHITE / 2) / N, 1 - (WHITE / 2) / NH];
   const out = chart.faces.map((tri) => {
     const w = tri.map((v) => chart.where[v]);
-    if (w.some((x) => !x) || w.some((x) => x.key !== w[0].key)) return null;
+    if (chart.hingeUV) tri.forEach((v,i) => {
+      const alias = chart.hingeUV.get(v);
+      if (alias && w.some(p => p?.key === alias.key)) w[i] = alias;
+    });
+    if (w.some((x) => !x)) return null;
+    if (w.some(x => x.key !== w[0].key)) {
+      if (!chart.joinedSkin) return null;
+      // A bridge spans two atlas islands. Extend its paired rim edge
+      // across the third corner instead of sampling the white tile.
+      const rim = w.find((x,i) => w.some((y,j) => i !== j && x.key === y.key)) ?? w[0];
+      for (let i=0; i<w.length; i++) if (w[i].key !== rim.key) w[i] = rim;
+    }
     const I = chart.islands[w[0].key], r = byKey.get(I.id); if (!r) return null;
-    const ks = w.map((x) => (x.pole === undefined ? (x.j - I.s + I.N) % I.N : null)), grid = ks.filter((k) => k !== null);
+    const ks = w.map((x) => (x.rimTurn !== undefined ? x.rimTurn * I.N : x.pole === undefined ? (x.j - I.s + I.N) % I.N : null)), grid = ks.filter((k) => k !== null);
     const across = grid.includes(0) && grid.some((k) => k > I.N / 2);
     const xy = w.map((x, q) => {
       if (x.pole !== undefined) return null;
-      const a = across && ks[q] === 0 ? I.G[x.i] : I.arc[x.i][x.j];
+      const a = across && ks[q] === 0 ? I.G[x.i] : x.rimTurn !== undefined ? x.rimTurn * I.G[x.i] : I.arc[x.i][x.j];
       return [a - I.G[x.i] / 2, I.y[x.i]];
     });
     const rest = xy.filter(Boolean), mx = rest.reduce((s, p) => s + p[0], 0) / Math.max(1, rest.length);
@@ -237,7 +285,7 @@ export function neckTone(headChart, D) {
  * Paint the body's islands: the head's channels by the head's painter. `opts.neck` a tone (linear RGB, `neckTone`) the
  * neck's top is eased toward over its upper third, so the head and the body meet; absent, the map's own.
  */
-export function paintBody(chart, D, layout, { neck = null, clip = null } = {}) {
+export function paintBody(chart, D, layout, { neck = null, clip = null, groomFinish = false, bodyFinish = false } = {}) {
   const P = dermalPages(layout, D);
   for (const r of layout.rects) {
     const I = chart.islands[r.key], mpt = layout.mmPerTexel / r.density, at = islandAddress(I, r, mpt);
@@ -247,7 +295,7 @@ export function paintBody(chart, D, layout, { neck = null, clip = null } = {}) {
       tone = (col, A) => { const w = smooth(0.62, 1, A.along); return col.map((c, k) => c * (1 + (gain[k] - 1) * w)); };
     }
     // (`clip`, realistic laws 10: a stubble down the throat its shadow as the head's is, so the two pages meet)
-    paintIsland(P, r, D, mpt, { grid: (i, j) => at(i * STEP, j * STEP), texel: at, scalp: false, flowSign: I.dir, tone, softHair: true, ...(clip?.beard ? { clip: { at: null, beard: true } } : {}) });
+    paintIsland(P, r, D, mpt, { grid: (i, j) => at(i * STEP, j * STEP), texel: at, scalp: false, flowSign: I.dir, tone, softHair: true, groomFinish, bodyFinish, ...(clip?.beard ? { clip: { at: null, beard: true } } : {}) });
   }
   return finishPages(P, chart, bodyFaceUVs(chart, layout), D, layout);
 }
@@ -278,7 +326,7 @@ export function unweldSeams(faces, corners) {
  */
 export function bodyDermis(mesh, recipe, { dermis = null, sex = 'male', page = 2048, neck = null, partMap = null, shown = null } = {}) {
   const D = dermis && Object.isFrozen(dermis) && 'seed' in dermis ? dermis : readDermis(typeof dermis === 'string' ? { from: dermis, ...BODY_DERMIS[dermis] } : dermis || { from: sex, ...BODY_DERMIS[sex] });
-  const chart = bodyChart(mesh, recipe, { partMap, shown }), layout = layoutBody(chart, { page }), maps = paintBody(chart, D, layout, { neck, ...(recipe.hairClip ? { clip: recipe.hairClip } : {}) });
+  const chart = bodyChart(mesh, recipe, { partMap, shown }), layout = layoutBody(chart, { page }), maps = paintBody(chart, D, layout, { neck, bodyFinish: !!recipe.faceHairPaint?.skinGrain, groomFinish: !!recipe.faceHairPaint?.groomFinish, ...(recipe.hairClip ? { clip: recipe.hairClip } : {}) });
   const F = mesh.faces.length, corners = new Float32Array(F * 6), vertex = new Float32Array(mesh.vertices.length * 2).fill(NaN);
   for (let fi = 0; fi < F; fi++) { const uv = maps.faceUV(fi); for (let q = 0; q < 3; q++) { corners[fi * 6 + q * 2] = uv[q][0]; corners[fi * 6 + q * 2 + 1] = uv[q][1]; } }
   // each grid point's own UV (a seam point's on the island's near edge), a pole's at its island's centre line past the end

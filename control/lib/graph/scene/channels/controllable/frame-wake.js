@@ -192,10 +192,11 @@ function __wakeStep(dt) {
       __wkP.addScaledVector(__wkD, J.j.rad * J.ws * 2.5);
       // (set down, not flown: a scene's spawn, a respawn; the wake broken where it jumped)
       if (J.s.length && Math.hypot(__wkP.x - J.s[0].x, __wkP.y - J.s[0].y, __wkP.z - J.s[0].z) > __WK.jump + (t - J.s[0].t) * 200) J.s.length = 0;
-      if (on && t - J.last >= __WK.step) { J.s.unshift({ x: __wkP.x, y: __wkP.y, z: __wkP.z, t, w, h: hot, j: jn }); J.last = t; }
+      const emitting = on && (!J.j.pulse || !rf.vectorState || rf.vectorState.rear > .1);
+      if (emitting && t - J.last >= __WK.step) { J.s.unshift({ x: __wkP.x, y: __wkP.y, z: __wkP.z, t, w, h: hot, j: jn }); J.last = t; }
       while (J.s.length && (t - J.s[J.s.length - 1].t > __WK.life || J.s.length > __WK_N - 1)) J.s.pop();
       // (its head on the bell while it burns, so the ribbon never stands off it)
-      const pts = on ? [{ x: __wkP.x, y: __wkP.y, z: __wkP.z, t, w, h: hot, j: jn }, ...J.s] : J.s, n = pts.length;
+      const pts = emitting ? [{ x: __wkP.x, y: __wkP.y, z: __wkP.z, t, w, h: hot, j: jn }, ...J.s] : J.s, n = pts.length;
       const base = jn * __WK_N;
       for (let i = 0; i < __WK_N; i++) {
         const s = pts[Math.min(i, Math.max(0, n - 1))], o = 2 * (base + i);

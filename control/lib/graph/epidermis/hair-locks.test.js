@@ -7,7 +7,7 @@ import { describe, it, expect } from 'vitest';
 import { relationalHead } from '../polygonizer/head-relational.js';
 import { relationalHeadChart } from './dermal-head.js';
 import { readDermis, CLIPPER, clipCover, sideburnOf, headXY } from './dermal-map.js';
-import { readScalp, growScalp, SCALP_STYLES } from './dermal-hair.js';
+import { readScalp, growScalp, SCALP_STYLES, partDistance } from './dermal-hair.js';
 import { hairClass } from './hair-depict.js';
 import { lockHair, lockStrands, beardShell, lockStyleAt, readStylize, surfaceClear, lockClass, HAIR_LOCKS, LOCK_GROUPS, LOCK_TIP, LOCK_FADE } from './hair-locks.js';
 import { overlapHair } from './hair-score.js';
@@ -144,3 +144,78 @@ describe('the lock hair', () => {
     expect(h(at)).toBeGreaterThan(0.0005); expect(h(at)).toBeLessThan(0.012);
   });
 });
+
+it('drapes loose layers deterministically and leaves tied guides alone', () => {
+  const build = (style, layeredLocks) => lockHair(chart, D, style, { centre, layeredLocks, flush: true, level: 'L1' });
+  const loose = groom('long', { length: 0.3 });
+  const layered = build(loose, true);
+  expect(clearOf(layered)).toBe(true);
+  expect(layered.mesh.vertices).toEqual(build(loose, true).mesh.vertices);
+  expect(layered.mesh.vertices).not.toEqual(build(loose, false).mesh.vertices);
+  const tied = groom('tied');
+  expect(build(tied, true).mesh.vertices).toEqual(build(tied, false).mesh.vertices);
+}, 30000);
+
+describe('graduated haircuts', () => {
+  for (const sex of ['male', 'female']) {
+    it('fits both lengths to a ' + sex + ' head with finite, textured locks', () => {
+      const head = relationalHeadChart(relationalHead({ sex }), { cells: 44 });
+      const lengths = ['medium-layered', 'shoulder-layered'].map(style => {
+        const S = readScalp({ style, seed: 4, spacing: 0.02 });
+        const result = lockHair(head, readDermis(sex), S, { centre, level: 'L1', uv: true, flush: true, layeredLocks: true });
+        expect(result.mesh.vertices.every(p => p.every(Number.isFinite))).toBe(true);
+        expect(result.mesh.uv).toHaveLength(result.mesh.vertices.length);
+        expect(result.counts.locks).toBeGreaterThan(0);
+        return Math.min(...result.mesh.vertices.map(p => p[2]));
+      });
+      expect(lengths[1]).toBeLessThan(lengths[0]);
+    }, 30000);
+  }
+});
+
+it('staggers three textured temple locks only on the tucked side', () => {
+  const build = (earTuck, earClearance) => lockHair(chart, D, readScalp({ style: 'medium-layered', spacing: 0.02, earTuck, earClearance }),
+    { centre, level: 'L1', uv: true, flush: true, layeredLocks: true }).mesh;
+  const original = build('none'), left = build('left'), both = build('both');
+  const raised = build('left', 0.012);
+  expect(raised.faces).toEqual(left.faces);
+  expect(raised.vertices.some((p, i) => p[0] < 0 && p[1] < left.vertices[i][1] - 0.002)).toBe(true);
+  expect(() => readScalp({ earClearance: 0.1 })).toThrow(/earClearance/);
+  const added = left.vertices.slice(original.vertices.length);
+  // Each lock occupies a separate texture cell. Compare its lowest point.
+  const ends = new Map();
+  added.forEach((p, i) => {
+    const cell = left.uv[original.vertices.length + i][2];
+    ends.set(cell, Math.min(ends.get(cell) ?? Infinity, p[2]));
+  });
+  const heights = [...ends.values()].sort((a, b) => a - b);
+  expect(heights).toHaveLength(3);
+  expect(heights[1] - heights[0]).toBeGreaterThan(0.004);
+  expect(heights[2] - heights[1]).toBeGreaterThan(0.004);
+  expect(left.faces.length - original.faces.length).toBeLessThanOrEqual(240);
+  expect(added.every(p => p[0] < 0 && p.every(Number.isFinite))).toBe(true);
+  expect(left.uv).toHaveLength(left.vertices.length);
+  expect(both.vertices.length - original.vertices.length).toBe(2 * added.length);
+  expect(() => readScalp({ earTuck: 'front' })).toThrow(/earTuck/);
+  expect(() => readScalp({ templeLength: -1 })).toThrow(/templeLength/);
+  expect(() => readScalp({ templeWidth: 0 })).toThrow(/templeWidth/);
+  expect(() => readScalp({ tuckStrength: 2 })).toThrow(/tuckStrength/);
+  original.vertices.forEach((p, i) => { if (p[0] > 0) expect(left.vertices[i]).toEqual(p); });
+}, 30000);
+
+it('bends the layered side part toward the crown and preserves unparted and classic cuts', () => {
+  const side = readScalp('medium-layered');
+  expect(partDistance({ along: 0.69, around: 0.92 }, side)).toBeCloseTo(0);
+  expect(partDistance({ along: 0.96, around: 0.955 }, side)).toBeCloseTo(0);
+  expect(partDistance({ along: 0.96, around: 0.92 }, readScalp('bob'))).toBeCloseTo(0);
+  expect(partDistance({ along: 0.85, around: 0 }, { ...side, part: 'none' })).toBe(Infinity);
+});
+
+it('lets the scalp override facial stylization without tip cards', () => {
+  const S = readScalp({ style: 'medium-layered', spacing: 0.02, stylize: 1 });
+  const result = lockHair(chart, D, S, { centre, level: 'L1', stylize: 0, layeredLocks: true, flush: true });
+  expect(result.counts.stylize).toBe(1);
+  expect(result.counts.cards).toBe(0);
+  expect(result.counts.locks).toBeGreaterThan(0);
+  expect(() => readScalp({ stylize: 1.1 })).toThrow(/stylize/);
+}, 30000);

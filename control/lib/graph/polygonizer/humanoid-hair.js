@@ -19,7 +19,8 @@
  * `crop`, `swept` and `bob` at all controls 1 are the bytes the head grew before this module (pinned in the test): on
  * those three the form and definition controls are RELATIVE (1 changes nothing), where a new style carries its form
  * and signature at 1. Hair colour is the palette's `Hair`. No dice anywhere: the asymmetry is a sine of the lock index. */
-import { frameAt, symmetricFrameAt, loftParts, sweep, vec } from './station-loft-detail.js';
+import { frameAt, symmetricFrameAt, loftParts, sweep } from './station-loft-detail.js';
+import { vec } from './station-loft-vec.js';
 import { ratioControls } from './ratio-controls.js';
 import { lockSpine, lockB, spineAt, drapeSpine, keepOut, validateSpine, resolveSpine, spineFor, coilSpine, coilSteps } from './hair-spine.js';
 import * as dmath from '../../util/dmath.js';

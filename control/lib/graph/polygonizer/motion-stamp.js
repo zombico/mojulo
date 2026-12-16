@@ -9,18 +9,51 @@
  * leaves the walk it was minted with alone, while a walk newly given to an old figure is minted as a walk is now.
  */
 import { stampMotion } from './figure-posing.js';
+import { POSTURE_GAITS } from './hero-gaits.js';
 import { stampHeroMotion } from './hero-motion.js';
 import { HERO_LAWS_VERSION, readsHeroLaws, castOf, resolveTune } from './hero-form.js';
+import { withFigureDefaults } from './figure-defaults.js';
 import { ANIME_STYLE_DEFAULT } from './anime-styles.js';
 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 
-/** A hero record with its door motion stamped, unless `prev` (the stored hero) already had this motion. */
+function adultAnime(hero) {
+  return hero?.head === 'anime' && hero.form !== 'realistic' && hero.animeStyle !== 'school-kid-hero'
+    && hero.proportions !== 'hero';
+}
+// Gesture lists can refine a stand with head or arm overrides.
+function postureOf(hero) {
+  if (!adultAnime(hero) || !walkPole(hero)) return null;
+  const word = [hero.gesture].flat().findLast(g => typeof g === 'string');
+  return Object.hasOwn(POSTURE_GAITS, word) ? word : null;
+}
+
+const gaitOptions = (hero, posture) => ({ pole: walkPole(hero), scale: figureScale(hero), anime: adultAnime(hero), posture });
+
+/** Store posture with the gait. On a change of stand only replace dials
+ * still at the previous defaults, retaining hand-tuned motion. */
 export function stampHero(hero, prev = null) {
   if (!isObj(hero) || !isObj(hero.motion)) return hero;
-  if (prev && same(hero.motion, prev.motion)) return hero;
-  const motion = stampHeroMotion(hero.motion, { pole: walkPole(hero), scale: figureScale(hero) });
+  const posture = postureOf(hero);
+  const changed = prev && !same(hero.gesture, prev.gesture) && posture !== postureOf(prev);
+  if (prev && !changed && same(hero.motion, prev.motion)) return hero;
+  let authored = hero.motion;
+  if (changed) {
+    authored = { ...authored };
+    const prior = postureOf(prev);
+    for (const name of ['walk', 'jog', 'sprint']) {
+      const g = authored[name];
+      if (!isObj(g) || !isObj(prev.motion?.[name])) continue;
+      const old = stampHeroMotion({ [name]: true }, gaitOptions(prev, prior))[name];
+      const keys = { ...POSTURE_GAITS[prior]?.[name], ...POSTURE_GAITS[posture]?.[name] };
+      authored[name] = { ...g };
+      for (const k of Object.keys(keys)) {
+        if (g[k] === old[k] && g[k] === prev.motion[name][k]) delete authored[name][k];
+      }
+    }
+  }
+  const motion = stampHeroMotion(authored, gaitOptions(hero, posture));
   return same(motion, hero.motion) ? hero : { ...hero, motion };
 }
 
@@ -77,7 +110,7 @@ function chibiHead(spec) {
 
 /** An inline hero as the door would mint it: withDefaultForm, withDefaultWalk, and `laws` when it reads the hero laws' tables. */
 function mintedInline(hero) {
-  const walked = withDefaultWalk(withDefaultForm(hero));
+  const walked = withDefaultWalk(withFigureDefaults(withDefaultForm(hero)));
   return walked.laws === undefined && readsHeroLaws(walked) ? { ...walked, laws: HERO_LAWS_VERSION } : walked;
 }
 

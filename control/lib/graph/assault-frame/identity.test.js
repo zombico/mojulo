@@ -35,6 +35,14 @@ describe('mech identity', () => {
     assert.ok(reviewMechLevel(b).some(w => w.includes('scout')));
     assert.equal(unitLivery('cobalt').sensor, '#ffb52d');
   });
+  it('carries an ally finish and camera direction without changing the original roster', () => {
+    const b = styleMechLevel(level, { player: { direction: 'cinematic' }, allies: { mentor: { wear: 'battered' } } });
+    assert.equal(b.goal.operation.allies[0].wear, 'battered');
+    assert.equal(b.airspace.frame.direction, 'cinematic');
+    assert.equal(level.goal.operation.allies[0].wear, undefined);
+    assert.throws(() => styleMechLevel(level, { allies: { mentor: { wear: 'invalid' } } }));
+    assert.throws(() => styleMechLevel(level, { player: { direction: 'invalid' } }));
+  });
   it('rejects unknown IDs, wrong channels and changes to gameplay', () => {
     for (const cast of [{ player: { profile: 'constructor' } }, { allies: { missing: { profile: 'survey' } } },
       { groups: { hunter: { livery: 'cobalt' } } }, { groups: { scout: { profile: 'command' } } }, { player: { ap: 5 } }]) {

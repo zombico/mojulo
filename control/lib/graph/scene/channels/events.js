@@ -222,7 +222,7 @@ function __syncHud(t, incoming) {
 // frame seeds dt 0 (frame zero → no events), so a frozen still / ?t render is the initial condition.
 // Reaction VERBS reflected here are the non-physics ones — spawn (a marker appears), toggle (.on →
 // mesh visibility), move (reposition). Reaching back INTO physics (impulse on a body) is Phase 5b.
-export function eventsChannelScript(events0, { current=false, fxDay = null, rollItems = false, facts: factsAsked = false, questMana = null, manaShared = null } = {}) {
+export function eventsChannelScript(events0, { timedDelivery = false, current = false, fxDay = null, rollItems = false, facts: factsAsked = false, questMana = null, manaShared = null } = {}) {
   // the style floor (`fxStyle`, scene/effect-style.js): every beam and explosion raised to it before the page reads them;
   // a composed one (juice-style.js: the game's register and its game type's time) at its own numbers
   const fxs = events0 && events0.fxStyle;
@@ -286,6 +286,7 @@ export function eventsChannelScript(events0, { current=false, fxDay = null, roll
   // the carved titles (events.titles, game/title-carve.js): the glyph atlas rides its own constant in the title channel, not
   // the bus's EVENTS; the letters are baked in the composed floor's register (anime unless the floor says western)
   const { titles = null, ...evPage } = events;
+  const hiddenMarkers = (events.entities || []).filter((e) => e?.marker === false).map((e) => e.id);
   const juiceRegister = titles && titles.register === 'western' ? 'western' : fxs && typeof fxs === 'object' && fxs.register === 'western' ? 'western' : 'anime';
   const hudBlock = widgets.length || menus ? hudScript(widgets, events.style, events.register, menus, titles, juiceRegister, events.look ?? null) + (menus ? menuScript(menus) : '') : 'function __syncHud() {}';
   return `
@@ -423,9 +424,9 @@ function __ensureMarker(e) {
 ${hudBlock}${reach}${seatReach}${status}${fxl ? fxLightScript({ ...(fxDay == null ? {} : { day: fxDay }), ...(events.fxLight === true ? {} : { world: false }), ...(events.rim || events.trail ? { blows: true } : {}) }) : ''}${rimOn ? rimScript(events.rim) : ''}${trailOn ? swingTrailScript(events.trail) : ''}${moments}${beams}
 // Read-only projection of bus ENTITY state onto meshes. The bus decides WHAT is true; this shows it.
 // Physics body PROXIES (Phase 5b link) are skipped — they already render via the physics channel.
-function __syncBus() {
+${hiddenMarkers.length ? 'const __hiddenMarkers = new Set(' + safeJson(hiddenMarkers) + ');\n' : ''}function __syncBus() {
   for (const e of __busState.entities) {
-    if (__busState._linked && __busState._linked[e.id]) continue;
+    if (__busState._linked && __busState._linked[e.id]) continue;${hiddenMarkers.length ? '\n    if (__hiddenMarkers.has(e.id)) continue;' : ''}
     const m = __ensureMarker(e);
     m.position.set(e.position[0], e.position[1], e.position[2]);
     m.visible = e.on !== false;   // toggle flips .on → hide/show; default shown
@@ -437,7 +438,19 @@ function __syncBus() {
 if (window.__mojSim) __BUS.linkPhysics(__busState, window.__mojSim.state);
 if (EVENTS.initial) __BUS.processEvents(__busState, EVENTS.initial);
 let __busPrev, __busPrevT = 0, __zonePrev;${facts ? ' let __castPrev;' : ''}
-stepEvents = (t) => {
+${timedDelivery ? `// Keep the delivery clock and control legend at zero while the shell preloads and the player reads.
+let __departure, __departedAt;
+` : ''}stepEvents = (t) => {${timedDelivery ? `
+  if (__departedAt === undefined) {
+    const world = window.__mojCtrl?.world;
+    const pos = world?.byId[world.pilotId]?.transform.pos;
+    if (pos && (!__departure || window.__mojWaitInit)) __departure = pos.slice(0, 2);
+    if (!window.__mojWaitInit && pos && Math.hypot(pos[0] - __departure[0], pos[1] - __departure[1]) > 0.05) {
+      __departedAt = t;
+      window.__mojBus.waitingForWalk = false;
+    }
+  }
+  t = __departedAt === undefined ? 0 : t - __departedAt;` : ''}
   const dtSec = __busPrevT && !window.__mojFreeze ? Math.min((t - __busPrevT) / 1000, 0.05) : 0; __busPrevT = t;  // frame 0 → dt 0; a menu up stops the clock
   if (window.__mojSim) __BUS.syncFromBodies(__busState, window.__mojSim.state);   // fresh body reads
   const incoming = [];
@@ -472,7 +485,7 @@ ${stats ? '  if (window.__mojCtrl) __STATS.applyBodies(__busState, window.__mojC
 };
 // loop watches→reactions to a fixed point so a reaction's var write can trip a watch the same frame.
 function __watchFix() { let g = 0; while (g++ < 8) { ${stats ? 'const st = __STATS.step(EVENTS.stats, __busState); if (st.length) __BUS.processEvents(__busState, st); ' : ''}const w = __BUS.watchEvents(__busState); if (!w.length${stats ? ' && !st.length' : ''}) break; __BUS.processEvents(__busState, w); } }
-window.__mojBus = { bus: __BUS, state: __busState, markers: __markerMeshes, sync: __syncBus };${screenFx ? screenFxScript() : ''}${warnOn ? warningScript() : ''}${widgets.some((w) => w.kind === 'button' && w.press) || (events.reactions || []).some((r) => r && typeof r.on === 'string' && (r.on.startsWith('app:') || r.on.startsWith('mayhem:'))) ? `
+window.__mojBus = { ${timedDelivery ? 'waitingForWalk: true, ' : ''}bus: __BUS, state: __busState, markers: __markerMeshes, sync: __syncBus };${screenFx ? screenFxScript() : ''}${warnOn ? warningScript() : ''}${widgets.some((w) => w.kind === 'button' && w.press) || (events.reactions || []).some((r) => r && typeof r.on === 'string' && (r.on.startsWith('app:') || r.on.startsWith('mayhem:'))) ? `
 // a HUD button pressed (a level's button row, drawn here or by the mana-ui HUD): its event on the bus this frame
 window.__mojBus.press = function (type) { __inputQueue.push({ type: String(type) }); };` : ''}${scenes ? sceneScript({ breakup: events.scenes.some(s => s.beats.some(b => b.shot?.breakup)), takes: sceneTakesOn(events.scenes), tempo: sceneTempoOn(events.scenes), voices: sceneVoicesOn(events) }) : ''}${quests ? questScript(questMana ? { mana: questMana, ...(manaShared ? { shared: manaShared } : {}) } : {}) : ''}${library ? libraryScript() : ''}${minigames ? minigameScript(events.minigames) : ''}${rpg ? rpgScript(events.rpg) : ''}`;
 }

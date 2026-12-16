@@ -487,6 +487,10 @@ async function attachCityCars(scene) {
   return scene;
 }
 
+export function playsBodyOffsets(hero) {
+  return hero?.form === 'realistic' && hero.physique?.laws >= 90;
+}
+
 export const WORLD_KINDS = {
   planetary: spread(assemblePlanetaryScene, 'mojulo planetary'),
   'molecule-view': view(assembleMoleculeScene, 'mojulo molecule'),
@@ -1243,10 +1247,8 @@ export const WORLD_KINDS = {
         // the recipe PALETTE colours the plain pack as it colours the static faces (group → palette, else tint), so a
         // palette-only group (the detailed head, horns, a pinned tile, an adornment) keeps its colour in a clip frame.
         const palette = m.recipe.palette && typeof m.recipe.palette === 'object' ? m.recipe.palette : null;
-        // THE CORRECTIVES (a sliced recipe's, the realistic body's: body-relational-correctives.js), only when the export
-        // asks for blend shapes (ctx.face, as the face): morph targets on the rest, their drivers, each clip key's weights.
-        // The World page never asks, so its payload is the one before them. Absent ⇒ byte-identical.
-        const correctives = ctx.face && Array.isArray(m.recipe.correctives) && m.recipe.correctives.length ? m.recipe.correctives : null;
+        // Law 90 plays the export's body targets even without a facial animation track.
+        const correctives = (ctx.face || playsBodyOffsets(m.hero)) && Array.isArray(m.recipe.correctives) && m.recipe.correctives.length ? m.recipe.correctives : null;
         // THE REALISTIC BODY LIT BY AN ENGINE (the flat light: the lit export): its pack carries the studio weld's normals per
         // corner and no baked shade, so the engine's light shades one smooth skin, once. Any other figure as before.
         // (and a beast-kin on the tiered body, beast/tiered.js: its coat lit by the engine over its cover's maps, below; and a

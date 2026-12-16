@@ -1159,9 +1159,9 @@ async function exportModel(input, context = {}) {
   if (typeof write !== 'boolean') {
     throw new Error('`write` must be a boolean if provided');
   }
-  const FORMATS = ['glb', 'stl', '3mf', 'usda', 'usdz', 'scad', 'html', 'bundle', 'ifc', 'sheets', 'schedules', 'blender', 'unreal', ...SCAD_2D_FORMATS, 'bom'];
+  const FORMATS = ['glb', 'stl', '3mf', 'usda', 'usdz', 'scad', 'html', 'webgpu', 'bundle', 'ifc', 'sheets', 'schedules', 'blender', 'unreal', ...SCAD_2D_FORMATS, 'bom'];
   if (!FORMATS.includes(format)) {
-    throw new Error("`format` must be one of 'glb', 'stl', '3mf', 'usda', 'usdz', 'scad', 'html', 'bundle', 'ifc', 'sheets', 'schedules', 'blender', 'unreal', 'dxf', 'svg', 'bom' if provided");
+    throw new Error("`format` must be one of 'glb', 'stl', '3mf', 'usda', 'usdz', 'scad', 'html', 'webgpu', 'bundle', 'ifc', 'sheets', 'schedules', 'blender', 'unreal', 'dxf', 'svg', 'bom' if provided");
   }
   if (('slice_z' in input || 'part' in input) && !SCAD_2D_FORMATS.includes(format)) throw new Error("`slice_z` and `part` apply to `format: 'dxf' | 'svg'` only");
   // Only an EXPLICIT `cdn` on a non-html format is a mistake worth throwing on — the default must
@@ -1170,6 +1170,22 @@ async function exportModel(input, context = {}) {
   // an engine is the handoff of a world (its assets, animation and level), not a format of its faces: dispatched before
   // every format's leg, so a `format` beside it (any, the bundle's and the building's among them) is refused there
   if ('engine' in input) return engineExport(input);
+  if (format === 'webgpu') {
+    const sketch = SketchRepository.getByRef(ref);
+    if (!sketch?.manifest) throw new Error('A saved scene recipe is required for WebGPU export');
+    const { webgpuPage } = await import('../../graph/scene/webgpu-page.js');
+    const { bytes, kind, stats } = await webgpuPage(sketch);
+    const result = { ok: true, ref, kind, format, bytes: bytes.length, stats };
+    if (write) {
+      const dir = outcomeDirFor(ref), name = 'world.webgpu.html', file = path.join(dir, name);
+      await fs.mkdir(dir, { recursive: true });
+      await fs.writeFile(file, bytes);
+      await fs.writeFile(path.join(dir, 'recipe.json'), JSON.stringify(sketch.manifest, null, 2) + '\n');
+      Object.assign(result, { path: file, dir, download_url: outcomeUrlFor(ref) + name });
+      attachHandoff(result, context, {kind:'page', name, path:file, dir, bytes:bytes.length, download_url:result.download_url, recipe:'recipe.json', inlineScripts:true});
+    }
+    return result;
+  }
   // bundle is the legs zipped: it always writes (a folder product, like export_game).
   if (format === 'bundle') return bundleExport(input, context);
   // ifc is the building model, not the World's faces: it reads the house the recipe builds.

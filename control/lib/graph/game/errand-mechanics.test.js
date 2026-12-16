@@ -99,6 +99,37 @@ describe('deliver: the giver\'s hand-in', () => {
     expect(done.c.audits).toEqual([{ mechanic: 'deliver', kind: 'walkto', target: [10, 0, 0] }]);
   });
 
+  it('open stops pay once in either order, and the receipt count ends the route', () => {
+    const office = { kind: 'trade', item: 'parcel', count: 2, at: [0, 0, 0] };
+    const stops = ['inn', 'pier'].map((id, i) => ({
+      kind: 'deliver', id, open: true, at: [10 + i * 10, 0, 0],
+      wants: [{ item: 'parcel' }], reward: [{ item: 'receipt' }],
+    }));
+    const route = [office, ...stops, { kind: 'win-when', when: { var: H('receipt'), gte: 2 } }];
+    for (const [first, second] of [stops, [...stops].reverse()]) {
+      const visits = [first, office, first, away, first];
+      const partial = play(route, visits);
+      expect(partial.log).toContain('errand:short:' + first.id);
+      expect([partial.vars[H('parcel')], partial.vars[H('receipt')]]).toEqual([1, 1]);
+      expect(partial.log).not.toContain('win:met');
+      expect(partial.c.on['errand:done:' + first.id]).toBeUndefined();
+      const finished = play(route, [...visits, second]);
+      expect([finished.vars[H('parcel')], finished.vars[H('receipt')]]).toEqual([0, 2]);
+      expect(finished.log).toContain('win:met');
+      expect(finished.c.on['win:met']).toEqual({ end: 'success' });
+    }
+  });
+
+  it('repeat takes precedence over open and pays on a later entry with fresh goods', () => {
+    const office = { kind: 'trade', item: 'parcel', at: [0, 0, 0] };
+    const inn = { kind: 'deliver', id: 'inn', open: true, repeat: true, at: [10, 0, 0],
+      wants: [{ item: 'parcel' }], reward: [{ item: 'receipt' }] };
+    const result = play([office, inn, EXIT], [office, inn, away, inn, office, inn]);
+    expect(result.vars[H('receipt')]).toBe(2);
+    expect(result.log).toContain('errand:short:inn');
+    expect(result.c.on['errand:done:inn']).toBeUndefined();
+  });
+
   it('pays its reward into the bag as it takes what was asked (a bounty board: proofs for coin)', () => {
     const board = { kind: 'deliver', id: 'board', at: [10, 0, 0], wants: [{ item: 'pelt' }], reward: [{ item: 'coin', n: 5 }] };
     const r = play([{ kind: 'bounty', item: 'pelt', who: 'wolf' }, board], [{ at: [10, 0, 0] }, away, { event: 'down', entity: 'wolf' }, { at: [10, 0, 0] }]);

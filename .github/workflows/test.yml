@@ -87,7 +87,16 @@ jobs:
 
       - name: Test the critical tier${{ matrix.os_node.pins && ' and the byte pins' || ', the byte pins aside' }}
         working-directory: control
-        run: npm run test:critical -- ${{ !matrix.os_node.pins && '--exclude "**/*.char.test.js" --exclude "**/*.trace.test.js"' || '' }}
+        run: npm run test:critical -- ${{ !matrix.os_node.pins && '--exclude "**/*.char.test.js" --exclude "**/*.trace.test.js"' || '' }} ${{ matrix.os_node.os == 'macos-latest' && '--exclude lib/mcp/tools/hero-mint.test.js' || '' }}
+
+      # The Law 90 fixture can exceed macOS Node's default ~2 GB worker heap.
+      # Run the same test separately with room for one worker, not a larger heap on every fork.
+      - name: Test figure mint on macOS
+        if: matrix.os_node.os == 'macos-latest'
+        working-directory: control
+        env:
+          NODE_OPTIONS: --max-old-space-size=4096
+        run: npm run test:critical -- lib/mcp/tools/hero-mint.test.js --maxWorkers=1
 
   # The e2e tier (vitest.e2e.config.js): whole worlds through the real handlers and games whose audit walks each
   # level in headless Chrome. A third of the suite's time, so `npm test` leaves it out and it runs here, once, on

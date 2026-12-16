@@ -4,7 +4,8 @@
  * Facial accents and hair are closed lofts pinned to that surface. Expressions are baked; jawOpen is live.
  */
 import { compileLayered, pinFrame } from './station-loft.js';
-import { address, frameAt, loftParts, refineSlot, strip, sweep, vec } from './station-loft-detail.js';
+import { address, frameAt, loftParts, refineSlot, strip, sweep } from './station-loft-detail.js';
+import { vec } from './station-loft-vec.js';
 import { surfaceLocalOffset } from './surface-pin.js';
 import { headLandmarks, HEAD_KNOB_DEFAULTS } from './figure-head.js';
 import { DIMORPH } from './figure-rig.js';

@@ -1,3 +1,5 @@
+import { smoothSocketWeights, supportAxilla } from "./shoulder-stitch.js";
+import { hipOffsets } from './hip-support.js';
 /**
  * station-loft-rig — a LAYERED solid's rig: declared bindings, a rest skeleton, posing with planted toes,
  * skinning, and the packed rig figure the World runtime plays and the skinned glTF writer exports.
@@ -44,6 +46,9 @@
  * Pure, deterministic. Frames are flat (absolute rotation + posed head per bone), IBM = T(−restHead), the
  * contract scene-gltf's skinned writer already has.
  */
+import { hipWeights } from './anime-hip.js';
+import { followFrames, followSkin } from './hair-follow.js';
+import { cervicalWeights, placeCervical } from './cervical-chain.js';
 import { articulate, TWIST_REF_NODES, twistPairFor, SCAPULA_POINTS } from './figure-vajra.js';
 import { resolvePose, aimsHead } from './figure-posing.js';
 import { matToQuat, frameQuat, twistQuat, b64f32, b64u8 } from '../figures/rig-bake.js';
@@ -56,7 +61,8 @@ import { withMath } from '../../util/math-scope.js';
 import { faceHex } from './face-hex.js';
 import { cellTriangles } from './field-paint.js';
 import { axisTangent } from './normal-bake.js';
-import * as bv from './body-relational-vec.js';
+import { correctiveWeight } from './corrective-weight.js';
+export { correctiveWeight };
 
 // how far past a leg's reach a planted toe may sit and be clamped under `reach: 'reject'` (metres): float noise, not a pose
 const REACH_SLACK = 1e-3;
@@ -86,6 +92,38 @@ export const HAND_POSES = Object.freeze({
 });
 /** Rodrigues: p turned about the line through `pivot` along unit `k` by `deg` degrees (right-handed). */
 const rotLine = (p, pivot, k, deg) => { const a = deg * Math.PI / 180, c = dmath.cos(a), s = dmath.sin(a); const v = sub(p, pivot), kv = cross(k, v), d = dot(k, v); return add(pivot, add(add(mul(v, c), mul(kv, s)), mul(k, d * (1 - c)))); };
+// Resolve a reach in the moving rib cage. A forward reach draws the blade
+// around the ribs, a pull draws it inward. The optional overhead arc carries the socket as a unit.
+function glideBlades(nodes, overheadArc) {
+  if (!nodes.girdleL || !nodes.girdleR) return;
+  const right = unit(sub(nodes.girdleR, nodes.girdleL));
+  const forward = unit(cross(sub(nodes.neckHub, nodes.navel), right));
+  const up = cross(right, forward);
+  for (const side of ['L', 'R']) {
+    const keys = SCAPULA_POINTS.map(k => k + side);
+    if (!nodes['clavicle' + side] || !keys.every(k => nodes[k])) continue;
+    const arm = unit(sub(nodes['elbow' + side], nodes['shoulder' + side]));
+    const reach = dot(arm, forward);
+    if (Math.abs(reach) >= 1e-8) {
+      const pivot = add(nodes['clavicle' + side], mul(sub(nodes['girdle' + side], nodes['clavicle' + side]), 0.45));
+      const arc = (side === 'R' ? 1 : -1) * reach * 9;
+      for (const k of keys) {
+        const around = rotLine(nodes[k], pivot, up, arc);
+        nodes[k] = rotLine(around, pivot, right, 3.5 * reach);
+      }
+    }
+    // Above shoulder height, carry the whole chain up and inward on
+    // the clavicle's arc without changing either arm segment's direction.
+    const t = overheadArc ? Math.max(0, Math.min(1, dot(arm, up))) : 0;
+    if (t > 0) {
+      const socket = nodes['shoulder' + side];
+      const angle = (side === 'R' ? -1 : 1) * 16 * t * t * (3 - 2 * t);
+      const shift = sub(rotLine(socket, nodes['clavicle' + side], forward, angle), socket);
+      for (const k of [...keys, 'shoulder' + side, 'elbow' + side, 'wrist' + side]) nodes[k] = add(nodes[k], shift);
+    }
+  }
+}
+
 /** The hand channels a rig with `hands` reads (`wrist<S>`, `fingers<S>`). */
 const handChannel = (R, n) => { const m = /^(wrist|fingers)([A-Z]\w*)$/.exec(n); return !!(m && R.hands?.[m[2]]); };
 /** A hand channel's value in its full form: a wrist `{ flex, deviation, twist }`, the fingers `{ <digit>: deg }` (a word
@@ -212,6 +250,9 @@ function handLocal(R, pose) {
     // a link's turn carries the digit's later hinges with it (the thumb's knuckle turns with its root)
     if (f !== undefined) { const c = handValue(R, `fingers${S}`, f); for (const [d, g] of Object.entries(H.digits)) { if (c[d] && typeof c[d] === 'object') { wideDigit(R, H, pts, d, g, c[d], `fingers${S}`); continue; } if (!c[d]) continue; const ax = g.links.map((l) => l.axis ?? g.axis); g.links.forEach((l, i) => { const p = [...pts[l.pivot]], a = c[d] * l.weight; for (const j of l.joints) pts[j] = rotLine(pts[j], p, ax[i], a); for (let n = i + 1; n < ax.length; n++) if (ax[n] !== ax[i]) ax[n] = rotLine(ax[n], [0, 0, 0], ax[i], a); }); } }
     if (w !== undefined) { const v = handValue(R, `wrist${S}`, w), p = R.joints[H.wrist]; for (const k of ['flex', 'deviation', 'twist']) if (v[k]) for (const j of H.joints) pts[j] = rotLine(pts[j], p, H.axes[k], v[k]); }
+    // Axial markers ride the forearm. Flex and deviation belong to the palm alone.
+    if (H.rollMarkers && w?.twist) for (const [j, share] of Object.entries(H.rollMarkers))
+      pts[j] = rotLine(R.joints[j], R.joints[H.wrist], H.axes.twist, w.twist * share);
     Object.assign(out, pts);
   }
   return out;
@@ -284,6 +325,9 @@ export function validateRig(rig) {
     if (b.align !== undefined && !(Array.isArray(b.align) && b.align.length === 2 && b.align.every((j) => joints[j]) && b.align[0] !== b.align[1])) throw new Error(`station-loft-rig: bone ${b.id}.align must name two different joints`);
     boneIndex[b.id] = i; return { id: b.id, head: b.head, tail: b.tail, ...(b.aux ? { aux: [...b.aux] } : {}), ...(b.align ? { align: [...b.align] } : {}), ...(b.parent ? { parent: b.parent } : {}), ...(twistPairFor(b.head, b.tail) ? { twist: twistPairFor(b.head, b.tail) } : {}) };   // a bone spanning the neck turns with it
   });
+  if (rig.pelvicRoll && bones[boneIndex.pelvis]?.align && joints.hipR && joints.hipL) {
+    bones[boneIndex.pelvis].socketPivot = true;
+  }
   for (const [name, bid] of Object.entries(rides)) if (boneIndex[bid] === undefined) throw new Error(`station-loft-rig: joint ${name} rides unknown bone ${bid}`);
   // riding must resolve: a joint rides a bone whose head and tail are core or ride bones that resolve first
   const placed = new Set(Object.keys(joints).filter((n) => !rides[n])); let progress = true;
@@ -313,9 +357,14 @@ export function validateRig(rig) {
     if (!joints[h.wrist]) throw new Error(`${at}.wrist is not a joint`);
     for (const k of ['flex', 'deviation', 'twist']) if (!fin3(h.axes?.[k])) throw new Error(`${at}.axes.${k} must be a direction`);
     // the hand's joints: as listed, else every joint riding the carrier
-    const handJoints = h.joints ?? Object.keys(rides).filter((j) => rides[j] === h.carrier);
+    const markers = h.rollMarkers;
+    if (markers !== undefined && (!markers || typeof markers !== 'object' || Array.isArray(markers) ||
+        Object.entries(markers).some(([j,t]) => rides[j] !== h.carrier || !Number.isFinite(t) || t <= 0 || t > 1)))
+      throw new Error(`${at}.rollMarkers must map carrier riders to twist shares in (0,1]`);
+    const handJoints = h.joints ?? Object.keys(rides).filter((j) => rides[j] === h.carrier && !markers?.[j]);
     if (!Array.isArray(handJoints) || !handJoints.length) throw new Error(`${at}.joints must list the hand's joints (or joints must ride ${h.carrier})`);
     for (const j of handJoints) if (rides[j] !== h.carrier) throw new Error(`${at}: joint ${j} must ride the carrier ${h.carrier}`);
+    if (markers && handJoints.some(j => markers[j])) throw new Error(`${at}: roll markers cannot be hand joints`);
     const own = new Set(handJoints), digits = {};
     for (const [d, g] of Object.entries(h.digits || {})) {
       if (!fin3(g?.axis) || !Array.isArray(g.links) || !g.links.length) throw new Error(`${at}.digits.${d} needs an axis and links`);
@@ -327,7 +376,7 @@ export function validateRig(rig) {
       digits[d] = { axis: unit(g.axis), links };
     }
     for (const ch of [`wrist${S}`, `fingers${S}`]) if (RIG_CHANNELS.includes(ch) || ch in chains) throw new Error(`${at}: the channel ${ch} is taken`);
-    hands[S] = { carrier: h.carrier, wrist: h.wrist, axes: Object.fromEntries(['flex', 'deviation', 'twist'].map((k) => [k, unit(h.axes[k])])), joints: [...handJoints], digits, poses: h.poses || HAND_POSES };
+    hands[S] = { ...(markers ? { rollMarkers: { ...markers } } : {}), carrier: h.carrier, wrist: h.wrist, axes: Object.fromEntries(['flex', 'deviation', 'twist'].map((k) => [k, unit(h.axes[k])])), joints: [...handJoints], digits, poses: h.poses || HAND_POSES };
   }
   if (rig.held !== undefined && !(Array.isArray(rig.held) && rig.held.every((S) => hands[S]))) throw new Error(`station-loft-rig: held lists the rig's hands (${Object.keys(hands).join(', ')}) whose fingers its gloves hold`);
   for (const [id, f] of Object.entries(folds)) for (const b of f.bones) if (boneIndex[b] === undefined) throw new Error(`station-loft-rig: folds.${id}.bones names unknown bone ${b}`);
@@ -351,7 +400,7 @@ export function validateRig(rig) {
   // PLANTED: joints that ride nothing and stand where they rest in every pose (a coil on the ground). Absent ⇒ none
   const planted = rig.planted ?? [];
   if (!Array.isArray(planted) || planted.some((n) => !joints[n] || rides[n] || VAJRA_CORE.includes(n))) throw new Error('station-loft-rig: planted names joints that ride nothing and are not the core\'s');
-  return { joints, rides, bones, boneIndex, chains, legs, reach, hands, ...(Object.keys(folds).length ? { folds } : {}), ...(stance ? { stance } : {}), ...(rig.held?.length ? { held: [...rig.held] } : {}), ...(rig.cervical ? { cervical: true } : {}), ...(wave ? { wave } : {}), ...(planted.length ? { planted: [...planted] } : {}) };
+  return { joints, rides, bones, boneIndex, chains, legs, reach, hands, ...(rig.pelvicRoll ? { pelvicRoll:true, squatBalance:true } : {}), ...(Object.keys(folds).length ? { folds } : {}), ...(stance ? { stance } : {}), ...(rig.held?.length ? { held: [...rig.held] } : {}), ...(rig.cervical ? { cervical: true } : {}), ...(rig.segmentedNeck ? { segmentedNeck: true } : {}), ...(rig.overheadArc ? { overheadArc:true } : {}), ...(rig.directionalBlades ? { directionalBlades: true } : {}), ...(wave ? { wave } : {}), ...(planted.length ? { planted: [...planted] } : {}) };
 }
 
 /**
@@ -382,6 +431,16 @@ function foldPoints(nodes, F, frames = null) {
  * two joints whose line is the primary direction in place of head → tail (a pelvis turned by its hip line alone, whatever
  * the spine above does to its tail); the bone still sits at its head and its length is still head → tail. */
 function boneFrame(bone, rest, nodes) {
+  const frame = orientedFrame(bone, rest, nodes);
+  if (!bone.socketPivot) return frame;
+  // The lumbar hub sits behind the femoral heads. Keep the bone's bind
+  // origin, but turn its skin about the line through both solved sockets.
+  const midpoint = points => mul(add(points.hipR,points.hipL),.5);
+  frame.head = sub(midpoint(nodes),mv(frame.m,sub(midpoint(rest),frame.restHead)));
+  return frame;
+}
+
+function orientedFrame(bone, rest, nodes) {
   // a whole-body turn (`body`, rigNodesAt): the frame of the upright solve, turned by the body's own rotation — a bone's
   // own line alone would leave its spin to the shortest arc, which twists a head or a hand past a quarter turn
   if (nodes.$body) {
@@ -447,6 +506,74 @@ export function plantedFoot(R, L, pose = {}) {
   return { toeBase: add(rest[L.toeBase], foot), toeTip: add(rest[L.toeTip], foot) };
 }
 
+// For an unassisted flat-foot squat, spend the remaining descent by
+// sitting back. Measure shin inclination from vertical in the foot plane.
+// A soft stop from 34 to 46 degrees approaches a 40 degree ceiling.
+function squatSetback(R, nodes, pose) {
+  const rest = R.joints;
+  let back = 0;
+  for (const leg of Object.values(R.legs)) {
+    const { hip, knee, hock, pole } = leg, root = nodes[hip];
+    const ankle = add(rest[hock],sub(plantedFoot(R,leg,pose).toeBase,rest[leg.toeBase]));
+    const thigh = len(sub(rest[knee],rest[hip])), shin = len(sub(rest[hock],rest[knee]));
+    const incline = distance => {
+      const sol = solveTwoBone(sub(root,[0,distance,0]),ankle,thigh,shin,pole);
+      if (!sol.ok) return null;
+      const [,y,z] = sub(sol.mid,ankle);
+      return dmath.atan2(y,z)*180/Math.PI;
+    };
+    const angle = incline(0);
+    if (angle === null || angle <= 34) continue;
+    const limit = 40 - Math.max(0,46-angle)**2/24;
+    let lo = 0, hi = .65*thigh;
+    for (let i=0; i<13; i++) {
+      const mid = (lo+hi)/2, test = incline(mid);
+      if (test !== null && test > limit) lo = mid;
+      else hi = mid;
+    }
+    back = Math.max(back,lo);
+  }
+  return back;
+}
+
+// Move the shoulder girdle forward as the hips retreat. Keep an authored
+// hinge, spine curve or gaze in control of its own channel.
+function counterSquat(dof, rest, back) {
+  if (dof.spine || dof.bend != null) return;
+  const trunk = len(sub(rest.neckHub,rest.pelvisHub));
+  const lean = dmath.asin(Math.min(.7,1.7*back/trunk))*180/Math.PI;
+  dof.hinge ??= lean;
+  const amount = Math.min(lean,Math.max(0,dof.hinge));
+  dof.bend = .16*amount;
+  if (!dof.neck && !dof.head && dof.glance == null) {
+    dof.neck = {pitch:.48*amount};
+    dof.head = {pitch:.30*amount};
+  }
+}
+
+// Internal interpolation weight. No additional recipe or motion channel.
+const seatContact = Symbol('seatContact');
+
+// Use the solved femurs, so a deep two-foot squat can roll the seat under
+// the ribs without moving either foot or changing the authored torso lean.
+function rollSeat(nodes, support) {
+  const hub = nodes.pelvisHub, tilt = sub(nodes.pelvisTilt,hub);
+  const axis = unit(sub(nodes.hipR,nodes.hipL));
+  const up = unit(cross(axis,tilt)), forward = cross(up,axis);
+  const load = side => {
+    const leg = unit(sub(nodes['knee'+side],nodes['hip'+side]));
+    const t = Math.min(1,Math.max(0,(dot(leg,up)+.66)/.90));
+    return t*t*(3-2*t)*Math.min(1,Math.max(0,dot(leg,forward)/.65));
+  };
+  const angle = Math.min(load('R'),load('L')) * support * 37*Math.PI/180;
+  if (!angle) return;
+  const c = dmath.cos(angle), s = dmath.sin(angle);
+  const rotated = add(mul(tilt,c),add(mul(cross(axis,tilt),s),mul(axis,dot(axis,tilt)*(1-c))));
+  nodes.pelvisTilt = add(hub,rotated);
+  // The solved direction already includes facing. Read it in world space.
+  nodes.$facing?.keys.delete('pelvisTilt');
+}
+
 /**
  * Pose the rig: the vajra core through resolvePose/articulate, planted digitigrade legs, riding extension
  * joints, then the chains. Returns { nodes, report: { legs: { S: { planted, reach, metaError } } } }.
@@ -454,6 +581,27 @@ export function plantedFoot(R, L, pose = {}) {
 export function rigNodesAt(R, pose = {}) {
   const rest = R.joints; const nodes = {};
   const vajraSpec = Object.fromEntries(Object.entries(pose).filter(([k]) => !RIG_CHANNELS.includes(k) && !(k in R.chains) && !handChannel(R, k)));
+  // crouch: the pelvis (and everything the core carries) drops toward planted toes; lift raises the root
+  const support = pose.support ?? 'both'; const lift = Number.isFinite(pose.lift) ? pose.lift : 0; const crouch = Math.max(0, Math.min(1, pose.crouch || 0));
+  const legKeys = Object.keys(R.legs); const hipZ = legKeys.length ? Math.min(...legKeys.map((S) => rest[R.legs[S].hip][2])) : 0; const toeZ = legKeys.length ? Math.min(...legKeys.map((S) => rest[R.legs[S].toeBase][2])) : 0;
+  // `sink` (metres, a locomotion bake's: hero-motion.js) lowers the root as the walk's vault does, so a planted foot
+  // reached fore or aft stays on the floor. Absent ⇒ 0.
+  const sink = Number.isFinite(pose.sink) ? Math.max(0, pose.sink) : 0;
+  const drop = crouch * 0.45 * (hipZ - toeZ) + sink;
+  // For a straight squat the hip sockets just descend. Solve their travel
+  // before articulation so the spine, shoulder blades and neck share one FK.
+  // Turned sockets still need the final world-space ankle solve below.
+  const balance = R.squatBalance && crouch > 0 && support === 'both' && !lift && !R.stance &&
+      !pose.feet && !pose.shift && !pose.stagger && !pose.splayL && !pose.splayR &&
+      !pose.heelL && !pose.heelR;
+  let setback;
+  if (balance) {
+    const hips = {};
+    for (const {hip} of Object.values(R.legs)) hips[hip] = sub(rest[hip],[0,0,drop]);
+    const travel = squatSetback(R,hips,pose) * (pose[seatContact] ?? 1);
+    if (travel) counterSquat(vajraSpec,rest,travel);
+    if (!pose.facing && !pose.pelvis && !pose.twist) setback = travel;
+  }
   // a rig's `pelvisTilt` joint (the structured core's) rides the vajra with the pelvis: it tips with the hip hinge, so
   // the pelvis bone (its roll from it) tips with the trunk over the thighs, and stays put when only the spine bends
   // a rig with collarbones (`girdleL/R`: the structured core's) lifts the shoulder with a raised arm (figure-vajra.js
@@ -466,13 +614,12 @@ export function rigNodesAt(R, pose = {}) {
   // the core, and the head turn's twist pairs when the pose turns the neck or head (absent otherwise)
   const carried = [...coreKeys, ...TWIST_REF_NODES.filter((k) => posed[k])];
   for (const k of carried) nodes[k] = [posed[k].x, posed[k].y, posed[k].z];
-  // crouch: the pelvis (and everything the core carries) drops toward planted toes; lift raises the root
-  const support = pose.support ?? 'both'; const lift = Number.isFinite(pose.lift) ? pose.lift : 0; const crouch = Math.max(0, Math.min(1, pose.crouch || 0));
-  const legKeys = Object.keys(R.legs); const hipZ = legKeys.length ? Math.min(...legKeys.map((S) => rest[R.legs[S].hip][2])) : 0; const toeZ = legKeys.length ? Math.min(...legKeys.map((S) => rest[R.legs[S].toeBase][2])) : 0;
-  // `sink` (metres, a locomotion bake's: hero-motion.js) lowers the root as the walk's vault does, so a planted foot
-  // reached fore or aft stays on the floor. Absent ⇒ 0.
-  const sink = Number.isFinite(pose.sink) ? Math.max(0, pose.sink) : 0;
-  const drop = crouch * 0.45 * (hipZ - toeZ) + sink;
+  if (R.directionalBlades) glideBlades(nodes, R.overheadArc);
+  if (R.segmentedNeck) {
+    const trunk = boneFrame(R.bones[R.boneIndex.torso], rest, nodes);
+    const neck = boneFrame({ head: 'neckHub', tail: 'headBase', twist: twistPairFor('neckHub', 'headBase') }, rest, nodes);
+    carried.push(...placeCervical(rest, nodes, trunk.q, neck.q, (q, v) => mv(quatToMat(q), v)));
+  }
   for (const k of carried) nodes[k] = [nodes[k][0], nodes[k][1], nodes[k][2] - drop + lift];
   // (the STANCE: the root risen on the shoes)
   const ST = R.stance;
@@ -489,6 +636,10 @@ export function rigNodesAt(R, pose = {}) {
     for (const k of carried) { unrot[k] = nodes[k]; nodes[k] = rotAxis(nodes[k], pv, 2, pose.facing); }
     const X = rotAxis([1, 0, 0], [0, 0, 0], 2, pose.facing), Y = rotAxis([0, 1, 0], [0, 0, 0], 2, pose.facing);
     Object.defineProperty(nodes, '$facing', { value: { M: [[X[0], Y[0], 0], [X[1], Y[1], 0], [0, 0, 1]], unrot, keys: new Set(carried) }, enumerable: false });
+  }
+  if (balance) {
+    const back = setback ?? squatSetback(R,nodes,pose) * (pose[seatContact] ?? 1);
+    if (back) for (const k of carried) nodes[k][1] -= back;
   }
   const legYaw = {};
   const report = { legs: {} };
@@ -513,6 +664,16 @@ export function rigNodesAt(R, pose = {}) {
       let pole = L.pole;
       if (splay) { nodes[L.toeTip] = rotAxis(nodes[L.toeTip], nodes[L.toeBase], 2, splay); metaDir = rotAxis(metaDir, [0, 0, 0], 2, splay); pole = rotAxis(pole, [0, 0, 0], 2, splay); for (const j of [L.hip, L.knee, L.hock, L.toeBase]) legYaw[j] = splay; }
       let hock = add(nodes[L.toeBase], mul(metaDir, meta)); let metaError = 0;
+      // Keep a running knee in its own fore-aft plane. Projecting a
+      // forward pole onto a nearly horizontal folded leg can flip it inward.
+      if (pose.kneeTrack && target) {
+        const [,dy,dz] = sub(hock, nodes[L.hip]);
+        if (Math.hypot(dy, dz) > 1e-8) {
+          // A braking leg eases from the running plane to the standing pole.
+          const track = [0, -dz, dy], w = pose.kneeTrack;
+          pole = w > 0 && w < 1 ? add(mul(unit(pole), 1 - w), mul(unit(track), w)) : track;
+        }
+      }
       let sol = solveTwoBone(nodes[L.hip], hock, femur, tibia, pole);
       if (!sol.ok) {
         // (a miss under a millimetre is a pose's float noise, a gait key's rounding: clamped as 'clamp' does, never refused)
@@ -547,6 +708,14 @@ export function rigNodesAt(R, pose = {}) {
     }
   }
   if (Object.keys(legYaw).length) Object.defineProperty(nodes, '$legYaw', { value: legYaw, enumerable: false });
+  if (R.pelvicRoll && support === 'both' && !lift && nodes.pelvisTilt && report.legs.R?.planted && report.legs.L?.planted) {
+    // A tracked swing foot also goes through IK. Fade with relative toe
+    // height so an airborne target does not behave like a planted foot.
+    const gap = Math.abs(nodes[R.legs.R.toeBase][2] - nodes[R.legs.L.toeBase][2]);
+    const span = len(sub(rest.hipR, rest.kneeR));
+    const t = pose.feet ? Math.min(1, gap / (.12*span)) : 0;
+    rollSeat(nodes, (pose[seatContact] ?? 1) * (1-t*t*(3-2*t)));
+  }
   // the folds, on the solved limbs (rigNodesAt's own frames for the two limb bones)
   for (const F of Object.values(R.folds || {})) {
     const P = foldPoints(nodes, F, F.bones.map((id) => boneFrame(R.bones[R.boneIndex[id]], rest, nodes)));
@@ -601,6 +770,32 @@ export function rigNodesAt(R, pose = {}) {
 
 const stationOf = (id) => id.match(/\/(st[^.]+)\.[^.]+$/)?.[1] ?? id.match(/\/(back|tip)$/)?.[1] ?? null;
 const topFour = (acc) => { const e = Object.entries(acc).filter(([, w]) => w > 0).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).slice(0, 4); const s = e.reduce((t, [, w]) => t + w, 0); return e.map(([bi, w]) => [Number(bi), w / s]); };
+// Spread the blade's motion along the lower trap and out to the rear
+// deltoid. Only borrow chest weight. Preserve the midline and arm seam.
+function bladeBlend(p, entries, R) {
+  const B = R.boneIndex, hub = R.joints.neckHub;
+  const side = p[0] > hub[0] ? 'R' : 'L', blade = B['scapula' + side];
+  const edge = R.joints['girdle' + side];
+  if (blade === undefined || !edge || p[1] >= hub[1]) return null;
+  const span = Math.abs(edge[0] - hub[0]);
+  const x = Math.abs(p[0] - hub[0]) / span;
+  const z = (hub[2] - p[2]) / (hub[2] - R.joints.navel[2]);
+  const patch = (a, b) => Math.max(0, 1 - a*a - b*b) ** 2;
+  const trap = patch((x - 0.36) / 0.34, (z - 0.32 - 0.48*(x - 0.36)) / 0.36);
+  const cap = patch((x - 0.73) / 0.34, (z - 0.18) / 0.29);
+  // Let the pull fade diagonally from the rear axilla toward the waist.
+  // Stop at the midline so an isolated reach leaves the far blade still.
+  const lat = patch((x - 0.74 + 0.92*(z - 0.33)) / 0.31, (z - 0.49) / 0.34);
+  const share = (0.13 * trap + 0.18 * cap + 0.064 * lat) * Math.min(1, (hub[1] - p[1]) / (0.25 * span));
+  if (!share) return null;
+  const acc = Object.fromEntries(entries);
+  const carry = (acc[B.torso] || 0) * share;
+  if (!carry) return null;
+  acc[B.torso] -= carry;
+  acc[blade] = (acc[blade] || 0) + carry;
+  return topFour(acc);
+}
+
 
 /**
  * Bind a compiled layered mesh by declaration. Returns { joints: number[4][] , weights: number[4][], dominant: number[] }
@@ -624,6 +819,25 @@ export function bindLayered(mesh, recipe, R = validateRig(recipe.rig)) {
   }
   // (a rounded body's new point: its two corners' weights, each half, the strongest four kept)
   for (let i = 0; i < n; i++) { const mix = mesh.provenance[i].mix; if (!mix) continue; const acc = {}; for (const c of mix) for (const [bi, w] of per[c]) acc[bi] = (acc[bi] ?? 0) + w / mix.length; per[i] = topFour(acc); }
+  // Share a continuous waist gradient across overlapping fitted layers.
+  // Apply before pins inherit it, preserving every non-waist influence.
+  const fittedHip = R.pelvicRoll && !recipe.parts.pelvis?.sharedHip;
+  if (fittedHip && R.boneIndex.lumbar !== undefined) {
+    const { pelvis, lumbar } = R.boneIndex;
+    const z = R.joints.pelvisHub[2], span = R.joints.navel[2] - z;
+    for (let i = 0; i < n && span > 0; i++) {
+      if (!per[i] || !/^(?:torso|pelvis|.+_(?:torso|pelvis|body))$/.test(mesh.provenance[i].part)) continue;
+      const t = (mesh.vertices[i][2] - z) / span;
+      if (t <= 0 || t >= 1) continue;
+      const acc = Object.fromEntries(per[i]);
+      const total = (acc[pelvis] || 0) + (acc[lumbar] || 0);
+      if (!total || per[i].length >= 4 && !(pelvis in acc && lumbar in acc)) continue;
+      acc[lumbar] = total * t*t*(3-2*t);
+      acc[pelvis] = total - acc[lumbar];
+      per[i] = topFour(acc);
+    }
+  }
+  if (fittedHip) for (let i=0;i<n;i++) if (per[i]) per[i] = hipWeights(mesh.vertices[i],mesh.provenance[i].part,per[i],R);
   for (const [name, part] of Object.entries(recipe.parts)) if (part.layer !== 1 && part.bind !== undefined) throw new Error(`station-loft-rig: pinned part ${name} cannot bind — it inherits its pin face`);
   const order = Object.entries(mesh.parts).filter(([, p]) => p.layer !== 1).sort(([a, x], [b, y]) => x.layer - y.layer || (a < b ? -1 : 1));
   for (const [name, part] of order) {
@@ -642,9 +856,23 @@ export function bindLayered(mesh, recipe, R = validateRig(recipe.rig)) {
       per[i] = e.map(([b, w]) => [boneOf(b, `${name}.${pid}`), w / sum]);
     }
   }
+  if (R.segmentedNeck || R.directionalBlades) {
+    for (let i = 0; i < n; i++) {
+      const part = mesh.provenance[i].part;
+      if (!per[i]) continue;
+      const mix = R.segmentedNeck && cervicalWeights(mesh.vertices[i], per[i], R, part === 'neck' || part === 'headSkin');
+      if (mix) per[i] = topFour(mix);
+      if (R.directionalBlades && (part === 'torso' || part === 'top_body' || /^(top|outer|vest)_torso$/.test(part))) per[i] = bladeBlend(mesh.vertices[i], per[i], R) ?? per[i];
+    }
+  }
+  if (mesh.armholePins) supportAxilla(mesh,per,R,topFour);
+  if (mesh.socketLinks) smoothSocketWeights(mesh.socketLinks,per,topFour,mesh.vertices,R);
+  if (mesh.armholePins) supportAxilla(mesh,per,R,topFour,true);
+  if (mesh.armholePins) for (const [v,source] of mesh.armholePins) per[v] = per[source];
   const joints = [], weights = [], dominant = [];
   for (let i = 0; i < n; i++) { const e = per[i]; if (!e) throw new Error(`station-loft-rig: vertex ${mesh.pointIds[i]} unbound`); const j = [0, 0, 0, 0], w = [0, 0, 0, 0]; e.forEach(([bi, ww], k) => { j[k] = bi; w[k] = ww; }); joints.push(j); weights.push(w); dominant.push(e.reduce((b, x) => (x[1] > b[1] ? x : b), e[0])[0]); }
-  return { joints, weights, dominant };
+  const hairFollow = recipe.parts.hair?.hairFollow;
+  return { joints, weights, dominant, ...(hairFollow ? { hairFollow } : {}) };
 }
 
 /** Linear-blend skin: every vertex through its bones' frames. At rest every frame is identity. */
@@ -668,7 +896,25 @@ export function layeredClip(keyposes, R, { loop = true } = {}) {
   // without it is held: blended as an object it had become { 0, 1, 2 }, which the rig reads as no target at all, so a
   // keyed gait's feet never stepped once played)
   const blend = (a, b, t) => { const o = {}; for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) { const x = a[k], y = b[k]; if (typeof x === 'string' || typeof y === 'string') o[k] = t < 0.5 ? (x ?? y) : (y ?? x); else if (Array.isArray(x) || Array.isArray(y)) o[k] = Array.isArray(x) && Array.isArray(y) && x.length === y.length ? x.map((v, i) => (typeof v === 'number' && typeof y[i] === 'number' ? v * (1 - t) + y[i] * t : t < 0.5 ? v : y[i])) : Array.isArray(x) && (t < 0.5 || !Array.isArray(y)) ? x : y; else if ((x && typeof x === 'object') || (y && typeof y === 'object')) o[k] = blend(x || {}, y || {}, t); else o[k] = (x || 0) * (1 - t) + (y || 0) * t; } return o; };
-  return (phase) => { if (N === 0) return { ...seq[0] }; const p = Math.max(0, Math.min(0.999999, phase)) * N; const i = Math.floor(p); let t = p - i; t = t * t * (3 - 2 * t); return blend(seq[i], seq[i + 1], t); };
+  return (phase) => {
+    if (N === 0) return { ...seq[0] };
+    const p = Math.max(0, Math.min(0.999999, phase)) * N;
+    const i = Math.floor(p), u = p - i;
+    const t = u * u * (3 - 2 * u);
+    const out = blend(seq[i], seq[i + 1], t);
+    if (R.pelvicRoll) {
+      // Support strings switch at the midpoint. Ease the automatic tuck
+      // to zero there, even when both legs are bent at the handoff.
+      if (out.support !== undefined) out.support = (t < .5 ? seq[i] : seq[i+1]).support ?? 'both';
+      const both = k => (k.support ?? 'both') === 'both';
+      const a = both(seq[i]), b = both(seq[i+1]);
+      if (a !== b) {
+        const u = Math.max(0, a ? 1-2*t : 2*t-1);
+        out[seatContact] = u*u*(3-2*u);
+      }
+    }
+    return out;
+  };
 }
 
 /**
@@ -837,31 +1083,13 @@ function cornerRowOf(sub, rows, W) {
   };
 }
 
-/** A CORRECTIVE's weight at posed nodes (a sliced recipe's, body-relational-correctives.js correctiveRest): the smoothstep
- * of its driver bone's raise (joint → to, its angle in degrees from the trunk's down, navel from neckHub) between `from`
- * and `full`, or, a driver naming `bend`, of the joint's flexion (bend → joint against joint → to); 0 when a node is
- * missing. */
-export function correctiveWeight(driver, nodes) {
-  const a = nodes[driver.joint], b = nodes[driver.to];
-  // (a BEND driver, `bend` the joint before: the joint's flexion, the angle between the bone into it and the bone out of
-  // it, 0 straight; musculature/'s squash and stretch)
-  if (driver.bend) {
-    const h = nodes[driver.bend]; if (!a || !b || !h) return 0;
-    const flex = (Math.acos(Math.max(-1, Math.min(1, bv.dot(bv.unit(bv.sub(a, h)), bv.unit(bv.sub(b, a)))))) * 180) / Math.PI;
-    const y = Math.max(0, Math.min(1, (flex - driver.from) / (driver.full - driver.from))); return y * y * (3 - 2 * y);
-  }
-  if (!a || !b || !nodes.navel || !nodes.neckHub) return 0;
-  const raise = (Math.acos(Math.max(-1, Math.min(1, bv.dot(bv.unit(bv.sub(b, a)), bv.unit(bv.sub(nodes.navel, nodes.neckHub)))))) * 180) / Math.PI;
-  const y = Math.max(0, Math.min(1, (raise - driver.from) / (driver.full - driver.from))); return y * y * (3 - 2 * y);
-}
-
 /** the pack's CORRECTIVES (packLayeredRig `correctives`): the rows a corner carries (cornerRowOf over the mesh's vertices:
  * each corrective's rest offset at the vertex's point id, 3 × targets), and what an engine drives them by — each target's
  * id, driver and weight at rest, and each driver joint as the bone that carries it (its head, else its tail) with the
  * joint's rest offset from that bone's head, so the joint's posed point is the bone's transform of the offset. */
 function correctivesOf(mesh, R, list) {
   const T = list.length, W = T * 3, at = new Map(), sub = new Int32Array(mesh.vertices.length).fill(-1);
-  list.forEach((c, t) => { for (const [id, o] of Object.entries(c.d)) { let r = at.get(id); if (!r) at.set(id, r = new Float64Array(W)); r[t * 3] = o[0]; r[t * 3 + 1] = o[1]; r[t * 3 + 2] = o[2]; } });
+  list.forEach((c, t) => { for (const [id, o] of Object.entries(hipOffsets(mesh,c))) { let r = at.get(id); if (!r) at.set(id, r = new Float64Array(W)); r[t * 3] = o[0]; r[t * 3 + 1] = o[1]; r[t * 3 + 2] = o[2]; } });
   const rowsL = []; mesh.pointIds.forEach((id, vi) => { const r = at.get(id); if (r) { sub[vi] = rowsL.length; rowsL.push(r); } });
   const rows = new Float64Array(rowsL.length * W); rowsL.forEach((r, k) => rows.set(r, k * W));
   const joints = {};
@@ -934,6 +1162,10 @@ export function packLayeredRig(mesh, skin, R, { marks = null, clips = {}, acts =
   // `surfaces` (recipe.surfaces: a hero wearing its cube's materials, the plain path): each part whose triangles include
   // a metal group's packs the metal channel's per-vertex data (`metal`, face-mesh.js), so the page's metal shades the
   // moving parts as it shades the static solid. No metal surface ⇒ nothing tracked, byte-identical
+  const head = R.bones.findIndex(b => b.id === 'head');
+  const follow = !!skin.hairFollow && head >= 0 && R.bones.length <= 254 && (Object.keys(clips).length || Object.keys(acts ?? {}).length);
+  const bones = follow ? [...R.bones, ...['hairMid', 'hairTip'].map(id => ({ ...R.bones[head], id }))] : R.bones;
+  if (follow) skin = followSkin(mesh, skin, R.bones.length);
   const metalOf = new Map();
   if (surfaces && typeof surfaces === 'object' && !character) for (const [g, spec] of Object.entries(surfaces)) { const m = resolveMaterial(spec); if (m?.surface) metalOf.set(g, m.surface); }
   // `fields` (field-paint.js fieldPaintOf, on the rest mesh; the plain path): a face an entry touches is packed as its
@@ -942,7 +1174,7 @@ export function packLayeredRig(mesh, skin, R, { marks = null, clips = {}, acts =
   // `tint` (face-tint.js): per face, its corners' colour multipliers in sRGB, taken to linear here. Absent ⇒ byte-identical.
   const tk = (fi, k, c) => (tint?.[fi] ? tint[fi][k][c] ** 2.2 : 1);
   const rest = Object.fromEntries(Object.entries(R.joints).map(([k, v]) => [k, [v[0], v[1], v[2] + dz]]));
-  const L = unit(light); const parts = R.bones.map(() => ({ pos: [], col: [], jnt: [], wgt: [], faces: 0, ...(metalOf.size ? { tg: [] } : {}), ...(marks ? { tm: [] } : {}) }));
+  const L = unit(light); const parts = bones.map(() => ({ pos: [], col: [], jnt: [], wgt: [], faces: 0, ...(metalOf.size ? { tg: [] } : {}), ...(marks ? { tm: [] } : {}) }));
   const vN = hullShade && !character ? hullShadeNormals(mesh, hullShade === true ? {} : hullShade) : null;
   const rowAt = !character ? faceRowOf(face) : null, pp = !character ? paint : null;
   if (rowAt || pp) for (const P of parts) P.mph = [];
@@ -1045,7 +1277,9 @@ export function packLayeredRig(mesh, skin, R, { marks = null, clips = {}, acts =
     for (let k = 0; k < K; k++) { const { nodes } = rigNodesAt(R, fn(once ? k / (K - 1) : k / K)); if (cw) for (const c of correctives) cw.push(r4(correctiveWeight(c.driver, nodes))); const shifted = Object.fromEntries(Object.entries(nodes).map(([n, v]) => [n, [v[0], v[1], v[2] + dz]])); for (const m of ['$body', '$facing', '$legYaw']) if (nodes[m]) Object.defineProperty(shifted, m, { value: nodes[m], enumerable: false }); for (const f of boneFrames(R, rest, shifted)) flat.push(...f.q.map(r4), ...f.head.map(r4)); }
     // (an act's seconds and what it is are its own, `act`; a clip's from the maps)
     const isAct = into === packedActs, own = isAct && typeof clip === 'function' ? clip.act : null;
-    into[name] = { k: K, b: flat, ...(cw ? { cw } : {}), ...(own ? { s: own.seconds, act: own } : !isAct && seconds?.[name] > 0 ? { s: seconds[name] } : {}), ...(!isAct && speeds?.[name] > 0 ? { v: speeds[name] } : {}), ...(once ? { once: true } : {}), ...(typeof clip === 'function' && clip.air ? { air: clip.air } : {}), ...(typeof clip === 'function' && clip.roll ? { roll: clip.roll } : {}), ...(typeof clip === 'function' && clip.stop ? { stop: clip.stop } : {}), ...(typeof clip === 'function' && clip.move ? { move: clip.move } : {}), ...(typeof clip === 'function' && clip.rest ? { rest: clip.rest } : {}), ...(typeof clip === 'function' && clip.vault ? { vault: clip.vault } : {}), ...(typeof clip === 'function' && clip.held ? { held: clip.held } : {}) };
+    const duration = own?.seconds ?? seconds?.[name];
+    const frames = follow ? followFrames(flat, R.bones.length, head, duration > 0 ? duration : 1, once) : flat;
+    into[name] = { k: K, b: frames, ...(cw ? { cw } : {}), ...(own ? { s: own.seconds, act: own } : !isAct && seconds?.[name] > 0 ? { s: seconds[name] } : {}), ...(!isAct && speeds?.[name] > 0 ? { v: speeds[name] } : {}), ...(once ? { once: true } : {}), ...(typeof clip === 'function' && clip.air ? { air: clip.air } : {}), ...(typeof clip === 'function' && clip.roll ? { roll: clip.roll } : {}), ...(typeof clip === 'function' && clip.stop ? { stop: clip.stop } : {}), ...(typeof clip === 'function' && clip.move ? { move: clip.move } : {}), ...(typeof clip === 'function' && clip.rest ? { rest: clip.rest } : {}), ...(typeof clip === 'function' && clip.vault ? { vault: clip.vault } : {}), ...(typeof clip === 'function' && clip.held ? { held: clip.held } : {}) };
     // a held thing's PROPS (hero-motion.js: a hold's or a guard's things at rest on their hand's bone, raised by dz): each its
     // own record, the clip's, so the export draws it as a mesh of its own on the figure's skin
     if (typeof clip === 'function' && typeof clip.props === 'function') for (const pr of clip.props(dz, cast ?? character?.light ?? undefined)) if (pr.tris?.length) {
@@ -1064,13 +1298,14 @@ export function packLayeredRig(mesh, skin, R, { marks = null, clips = {}, acts =
   let mnz = Infinity, mxz = -Infinity; for (const v of mesh.vertices) { if (v[2] + dz < mnz) mnz = v[2] + dz; if (v[2] + dz > mxz) mxz = v[2] + dz; }
   return {
     rig: true, layered: true,
-    bones: R.bones.map((b) => ({ id: b.id, head: rest[b.head].map(r4), tail: rest[b.tail].map(r4) })),
+    bones: bones.map((b) => ({ id: b.id, head: rest[b.head].map(r4), tail: rest[b.tail].map(r4) })),
     parts: parts.map((P) => (P.faces ? { pos: b64f32(P.pos), col: b64u8(P.col), faces: P.faces, ...(P.tm && P.tm.some((c) => c) ? { hc: b64u8(P.tm.flatMap((c) => [c, c, c])) } : {}), jnt: Buffer.from(Uint8Array.from(P.jnt).buffer).toString('base64'), wgt: b64f32(P.wgt), ...(P.inkFaces !== undefined ? { inkFaces: P.inkFaces } : {}), ...(P.ranges ? { ranges: P.ranges } : {}), ...(P.mph?.length ? { morph: packMorph(P.mph) } : {}), ...(P.uv ? { uv: b64f32(P.uv) } : {}), ...(P.metal ? { metal: P.metal } : {}), ...(P.cph?.length ? { corrective: packMorph(P.cph) } : {}), ...(P.nrm ? { nrm: b64f32(P.nrm) } : {}), ...(P.tan ? { tan: b64f32(P.tan) } : {}) } : null)),
     clips: packedClips, ...(Object.keys(packedActs).length ? { acts: packedActs } : {}), figH: r4(mxz - mnz), ...(props.length ? { props } : {}),
     ...(paint ? { paintTex: { ...paint.atlas, white: paint.white, ...(paint.alphaMask ? { alphaMask: true } : {}), ...(paint.alphaBox ? { alphaBox: paint.alphaBox } : {}) } } : {}),
     ...(corr ? { correctives: corr.meta } : {}),
     ...(carryT && !carryC && relief.atlas ? { normalTex: relief.atlas } : {}),
-    ...(carryT && !carryC && relief.orm ? { ormTex: relief.orm } : {}),
+    ...(carryT && !carryC && relief.orm ? { ormTex: relief.orm }
+      : carryN && !carryC && paint?.skinRoughness ? { ormTex: paint.skinRoughness.texture() } : {}),
     ...(carryT && !carryC && relief.depth ? { depthTex: relief.depth } : {}),
     ...(carryC ? { coverTex: { ...cover.maps } } : {}),
   };

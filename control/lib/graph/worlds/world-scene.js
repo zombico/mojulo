@@ -45,7 +45,7 @@ import { composeCloudDeck } from '@/lib/graph/effects/effects-clouds';
 import { resolveWorldAudio } from '@/lib/graph/beats/beats-world';
 import { composeLandscapeRaymarch } from '@/lib/graph/landscape/painted-landscape-raymarch';
 import { renderFigureWorldFrames } from '@/lib/graph/polygonizer/figure-render';
-import { WORLD_KINDS, ROOM_FALLBACK, resolveWrapTextures } from '@/lib/graph/worlds/world-kinds';
+import { WORLD_KINDS, ROOM_FALLBACK, playsBodyOffsets, resolveWrapTextures } from '@/lib/graph/worlds/world-kinds';
 import { bookWorldKind } from '@/lib/graph/views/recipe-book/registry';
 import { ensureBookLoaded } from '@/lib/graph/views/recipe-book/loader';
 import { collectFaceTextures } from '@/lib/graph/landscape/surface-textures';
@@ -67,7 +67,7 @@ import { readWeather } from '@/lib/graph/weather/weather';
 const SEASON_CLIMATES = ['spring-blossom', 'temperate', 'autumn', 'alpine'];
 import { airCard } from '@/lib/graph/era/air';
 import { cubeMotesInput } from '@/lib/graph/era/cube-air';
-import { geocubeContrastOf, geocubeRegisterOf, geocubeStructures, geocubeEraOf, geocubeMatterOf, geocubeTownMatterOf, geocubeWindOf, geocubeAirOf, geocubeGlowFinishOf, geocubeCalmOf, readGeocube } from '@/lib/graph/era/geocube';
+import { sceneCubeReader, geocubeContrastOf, geocubeRegisterOf, geocubeStructures, geocubeEraOf, geocubeMatterOf, geocubeTownMatterOf, geocubeWindOf, geocubeAirOf, geocubeGlowFinishOf, geocubeCalmOf, readGeocube } from '@/lib/graph/era/geocube';
 import { lowerWaterworks, liveBodies } from '@/lib/graph/era/water-live';
 import { readBiocube } from '@/lib/graph/era/biocube';
 import { readHour } from '@/lib/graph/era/geocube-hours';
@@ -389,9 +389,9 @@ export async function heroFigure(name, spec, { exchange = null, swing = null, sw
     if (!body) throw new Error(`figures.${name}: the hero has no rig with clips to play`);
   }
   // (of what the lit read brings for a skinned export, the page keeps the maps its cast material reads, the normal map
-  // and the roughness; each corner's tangent, the parallax's depth and the correctives are an engine's, left off)
+  // and the roughness; each corner's tangent, the parallax's depth and legacy corrective drivers stay export-only)
   const { preview, embodies, held, ...pack0 } = body;
-  const pack1 = lit && (pack0.normalTex || pack0.ormTex) ? (({ correctives: _c, depthTex: _d, ...rest }) => ({ ...rest, parts: rest.parts.map((q) => (q && q.tan ? (({ tan: _t, ...r }) => r)(q) : q)) }))(pack0) : pack0;
+  const pack1 = lit && (pack0.normalTex || pack0.ormTex) ? (({ correctives: _c, depthTex: _d, ...rest }) => ({ ...rest, ...(playsBodyOffsets(manifest?.hero) && _c ? { correctives: _c } : {}), parts: rest.parts.map((q) => (q && q.tan ? (({ tan: _t, ...r }) => r)(q) : q)) }))(pack0) : pack0;
   // (and its face's rows as the page reads them: in 16-bit steps, said once and only where they move, exactly;
   // figures/morph-sparse.js. The lit read brings them as an export's floats)
   const { quantMorph, sparseMorph } = lit && pack1.parts.some((q) => q && q.morph && q.morph.d) ? await import('@/lib/graph/figures/morph-sparse.js') : {};
@@ -617,7 +617,8 @@ export async function resolveWorldScene(sketch, viewOpts = {}) {
   // gen-7 nor an ask: the recipe's own values, and every byte as it was
   // THE ERA IS THE READ'S (era/eras.js: an era is a render of the same recipe, as the engine is): `era` on the read or
   // the export, the cube's own by default, the recipe never written by it. Absent ⇒ the cube's, every byte as it was
-  const era = viewOpts.era !== undefined ? readEra(viewOpts.era) : geocubeEraOf(sketch.manifest);
+  const readCube = sceneCubeReader();
+  const era = viewOpts.era !== undefined ? readEra(viewOpts.era) : geocubeEraOf(sketch.manifest, { readCube });
   // NO FLAT BUILDING POLYGONS (era/solid.js): the recipe's `solid` (stamped at mint on a world that builds), or every
   // world read in the form render; the builders read it from the ctx. Absent and gen-6: the skin as it was
   const solidAsked = sketch.manifest.solid;
@@ -659,7 +660,7 @@ export async function resolveWorldScene(sketch, viewOpts = {}) {
     // the manifest's own winning (false turns the register's off). A kind whose trees are grown here tags them organic
     // when it is on (fractal-city, city); the payload carries it below. Dropped under the unshaded export, as the other
     // baked shading is. Absent ⇒ null ⇒ every byte identical.
-    creases: unshaded ? null : readCreases(sketch.manifest.creases ?? scene.creases ?? geocubeRegisterOf(sketch.manifest) ?? undefined),
+    creases: unshaded ? null : readCreases(sketch.manifest.creases ?? scene.creases ?? geocubeRegisterOf(sketch.manifest, { readCube }) ?? undefined),
     // LIVE LIGHT (scene/live-light.js): a world whose `shadows` ask for actors or the hour has its sun bake write each
     // corner's share of light from the sun (`sunShare`), so an actor's shadow on the page never doubles a baked one.
     // Dropped under the unshaded export (it bakes no sun). Absent ⇒ false ⇒ every byte identical
@@ -959,7 +960,7 @@ export async function resolveWorldScene(sketch, viewOpts = {}) {
   // asks for that bake when it has a contact term, unless the manifest says `ao: false`. Under a tone only value moves.
   // UNSHADED skips it (it is baked shaping). Absent (no cube, or a cube with no contrast) ⇒ no key, byte-identical.
   if (payload && !unshaded && Array.isArray(payload.faces) && payload.faces.length) {
-    const vc = geocubeContrastOf(sketch.manifest, { value: !!payload.tone });
+    const vc = geocubeContrastOf(sketch.manifest, { readCube, value: !!payload.tone });
     if (vc) {
       // a world not measured in metres (the city plan's 3.66 m unit) carries its unit, so the contrast's metres read
       const mpu = Number(payload.metersPerUnit ?? sketch.manifest.metersPerUnit);
@@ -1005,6 +1006,11 @@ export async function resolveWorldScene(sketch, viewOpts = {}) {
     const reps = Array.isArray(payload.repeats) ? payload.repeats : Array.isArray(sketch.manifest.repeats) ? sketch.manifest.repeats : [];
     const repeatFaces = reps.flatMap((r) => (Array.isArray(r?.template) ? r.template : []));
     const textures = collectFaceTextures(repeatFaces.length ? [...payload.faces, ...repeatFaces] : payload.faces, { ...(payload.textures || {}) });
+    // Map cards acquire their generated PNGs here, after grid placement. Leave explicit overrides alone.
+    if (sketch.manifest.kind === 'map' && sketch.manifest.level?.paint) {
+      const { paintMapTextures } = await import('../level/map-paint.js');
+      paintMapTextures(textures, sketch.manifest.level.paint);
+    }
     const manifestTex = sketch.manifest.textures;
     if (manifestTex && typeof manifestTex === 'object') {
       for (const [k, v] of Object.entries(manifestTex)) if (typeof v === 'string') textures[k] = v;
@@ -1175,7 +1181,7 @@ export async function resolveWorldScene(sketch, viewOpts = {}) {
   // says otherwise, and a page that is paint is as it was)
   // (and a cube's glow, era/geocube.js `light.glow`: its pages bloomed in either era where the recipe names no finish)
   { const L = sketch.manifest.light, said = L && typeof L === 'object' && L.finish !== undefined;
-    const cubeGlow = !said && payload && !unshaded ? geocubeGlowFinishOf(sketch.manifest) : null;
+    const cubeGlow = !said && payload && !unshaded ? geocubeGlowFinishOf(sketch.manifest, { readCube }) : null;
     const fin = payload && !unshaded ? (said ? readFinish(L) : cubeGlow ? readFinish({ finish: cubeGlow }) : payload.form && (payload.form.land || payload.form.room) ? readFinish({ finish: true }) : null) : null;
     if (fin) payload.finish = fin;
     // (a town's glass, form/town-gloss.js: given back the sky it stands under where its finish asks to reflect; on any
@@ -1403,7 +1409,7 @@ export async function resolveWorldScene(sketch, viewOpts = {}) {
   // the word, nothing: every page as it was
   if (payload && !payload.air && sketch.manifest.kind === 'geocube' && sketch.manifest.air === undefined && sketch.manifest.sea === undefined && !unshaded && viewOpts.paint !== true
     && !payload.form?.room && !(payload.anchors || []).some((a) => a && a.kind === 'cavern')) {
-    const CA = geocubeAirOf(sketch.manifest);
+    const CA = geocubeAirOf(sketch.manifest, { readCube });
     if (CA) {
       const A = readAtmosphere(CA.air, { where: sketch.manifest.show === 'geocity' ? 'city' : 'outside' });
       const sun = payload.sky && !payload.sky.space && Array.isArray(payload.sky.sun?.dir) ? payload.sky.sun.dir : null;
@@ -1417,7 +1423,7 @@ export async function resolveWorldScene(sketch, viewOpts = {}) {
   // THE CUBE'S CALM (era/geocube.js `calm`): the near softened by the frame pass on its outside's pages, in either era,
   // in the page's units
   if (payload && !unshaded && viewOpts.paint !== true && (sketch.manifest.kind === 'geocube' || sketch.manifest.kind === 'stage')) {
-    const N = geocubeCalmOf(sketch.manifest);
+    const N = geocubeCalmOf(sketch.manifest, { readCube });
     if (N) payload.near = { px: N.px, reach: Math.round((N.reach / (payload.metersPerUnit || 1)) * 1e4) / 1e4 };
   }
   // THE SEA a gen-7 geocube page is seen through (channels/sea.js): the recipe's `sea`, its land (or its flooded hall, room
@@ -2524,7 +2530,12 @@ export async function resolveWorldScene(sketch, viewOpts = {}) {
     // U5 decoration: drop the box markers the glyphs replaced, and add the per-pickup burst signal
     // reactions — so the decoration's fx.on bindings (above) fire on collect.
     if (mechEvents && decorSuppress && decorSuppress.size && Array.isArray(mechEvents.entities)) {
-      mechEvents.entities = mechEvents.entities.filter((e) => !(e && decorSuppress.has(e.id)));
+      // A glyph replaces the visible marker. Guards still read its on/off state to take a pickup once.
+      const guarded = new Set((mechEvents.reactions || []).map((r) => r.if?.entity).filter(Boolean));
+      mechEvents.entities = mechEvents.entities.flatMap((e) => {
+        if (!e || !decorSuppress.has(e.id)) return [e];
+        return guarded.has(e.id) ? [{ ...e, marker: false }] : [];
+      });
     }
     if (mechEvents && decorReactions && decorReactions.length) {
       mechEvents.reactions = [...(Array.isArray(mechEvents.reactions) ? mechEvents.reactions : []), ...decorReactions];

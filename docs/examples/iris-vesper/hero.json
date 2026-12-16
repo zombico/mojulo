@@ -1,0 +1,87 @@
+{
+  "name": "Iris Vesper",
+  "cast": "female",
+  "head": "anime",
+  "animeStyle": "modern-anime",
+  "look": [
+    "heroine"
+  ],
+  "hair": {
+    "length": 1.65,
+    "clump": 1.22,
+    "thickness": 1.1
+  },
+  "paint": [
+    "tank",
+    "leggings",
+    "gloves"
+  ],
+  "palette": {
+    "Hair": "#B7ABDE",
+    "Iris": "#268696",
+    "Top": "#EBDCD5",
+    "Bottom": "#221F36",
+    "Shoes": "#352643",
+    "Leather": "#432540",
+    "Buckle": "#EDBC73",
+    "Glove": "#361F42"
+  },
+  "outfit": {
+    "type": "outfit",
+    "style": "casual",
+    "language": {
+      "head": false,
+      "top": {
+        "sleeve": "none"
+      }
+    },
+    "pieces": [
+      {
+        "kind": "anklets",
+        "window": [
+          0.69,
+          0.73
+        ],
+        "scale": 0.42
+      },
+      {
+        "kind": "bracers",
+        "colour": "secondary",
+        "pair": true,
+        "scale": 0.5
+      },
+      {
+        "kind": "detachedSleeve",
+        "pair": true
+      },
+      {
+        "kind": "shoulderYoke"
+      },
+      {
+        "kind": "standCollar"
+      },
+      {
+        "kind": "coatTails",
+        "len": 0.64
+      },
+      {
+        "kind": "hipPanel",
+        "side": "R"
+      },
+      {
+        "kind": "waistRibbon",
+        "side": "L",
+        "colour": "accent"
+      }
+    ],
+    "intent": {
+      "palette": {
+        "base": "#262640",
+        "trim": "#EDBC73",
+        "shade": "#321D44",
+        "secondary": "#483677",
+        "accent": "#E34D69"
+      }
+    }
+  }
+}

@@ -45,6 +45,13 @@ describe('the character looks', () => {
     }
   });
 
+  it('offers one anime body per build for each cast', () => {
+    for (const cast of ['female', 'male']) {
+      const options = CHARACTER_MENUS.animeBodies.filter(b => !b.pole || b.pole === cast);
+      expect(options.map(b => b.build).sort()).toEqual(['athletic', 'lean', 'powerhouse', 'strong']);
+    }
+  });
+
   it('reads its menus off the tables that own them', () => {
     expect(menuIds('animeStyles')).toEqual(Object.keys(ANIME_STYLES));
     expect(menuIds('statues')).toEqual([...STATUE_STYLES]);
