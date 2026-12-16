@@ -1,3 +1,4 @@
+// Re-pinned the 18 controllable pages for planted walkers keeping their stride through braking.
 // Re-pinned 2026-12-15 for the 18 pages embedding the shared controllable runtime.
 // Guard gamepad reads and suspend hostile actions when the frame director holds control.
 // Re-pinned 2026-12-14 for frame wingmen. Only mission embeds the changed sceneThings radar filter.

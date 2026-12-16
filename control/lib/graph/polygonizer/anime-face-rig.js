@@ -31,6 +31,7 @@
  * are; scene-gltf writes the targets, the neutral POSITION and the authored default weights. Pure and deterministic.
  */
 import { compileLayered } from './station-loft.js';
+import { fitAnimeUnderside } from './anime-neck.js';
 import { animeHeadAt } from './humanoid-plan.js';
 import { lawCast } from './hero-form.js';
 import { animeHeroEffective, heroHeadPole, heroHairPole } from './anime-looks.js';
@@ -99,7 +100,11 @@ const keep = (map, key, v) => { if (map.size >= FACE_RIGS_MAX) map.delete(map.ke
 
 /** one head build at expression E: the moving and checked parts, and what the guards compare (the checked parts whole,
  * the moving parts' faces) */
-const headBuild = (opts, E, X, C, drawing = null) => { const parts = animeHeadAt(opts, E, [...X, ...C], drawing); return { parts, C: C.map((n) => JSON.stringify(parts[n] ?? null)), X: X.map((n) => JSON.stringify(parts[n]?.faces ?? null)) }; };
+const headBuild = (opts, E, X, C, drawing = null) => {
+  const parts = animeHeadAt(opts, E, [...X, ...C], drawing);
+  if (opts.neckFit && parts.face) parts.face = fitAnimeUnderside(parts.face, opts.cranium, opts.neckFit);
+  return { parts, C: C.map((n) => JSON.stringify(parts[n] ?? null)), X: X.map((n) => JSON.stringify(parts[n]?.faces ?? null)) };
+};
 const sameLayout = (a, b) => a.C.every((s, i) => s === b.C[i]) && a.X.every((s, i) => s === b.X[i]);
 /** a build's vertices: its moving parts compiled with the stored cranium (the figure's order) */
 const subVertices = (recipe, X, parts) => compileLayered({ ...recipe, parts: { cranium: recipe.parts.cranium, ...Object.fromEntries(X.map((n) => [n, parts[n]])) }, dials: {}, creases: {} }, {}, {}).vertices;
@@ -261,7 +266,10 @@ export function heroFaceRig(m, mesh) {
   if (!hero || hero.head !== 'anime' || !head?.parts || !m.recipe?.parts?.cranium) return null;
   const X = Object.keys(head.parts).filter((n) => !CHECK_RE.test(n) && m.recipe.parts[n]), C = ['earL', 'earR', 'noseLine'].filter((n) => m.recipe.parts[n]);
   const { opts, authored } = faceRigOptions(hero);
+  // Fit neutral, authored and 7G heads alike. Keep the exact stored-head guard below.
+  if (m.recipe.animeFaceFit) opts.neckFit = m.recipe.animeFaceFit;
   const key = JSON.stringify([opts, X, m.recipe.parts.cranium]);
+  if (opts.neckFit) opts.cranium = m.recipe.parts.cranium;
   let T = FACE_RIGS.get(key);
   if (T === undefined) T = keep(FACE_RIGS, key, buildTargets(m.recipe, opts, X, C));
   if (!T) return { skipped: MOVED };
