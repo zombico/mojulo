@@ -1,6 +1,6 @@
 # Catalyst orchestration after consolidation
 
-Studies 27–29 complete, studies 30 and 31 proposed • December 16, 2026
+Studies 27–30 complete, study 31 proposed • December 16, 2026
 
 Can a fresh session take an existing game further while keeping the parts its creator likes? Start with one concrete request.
 
@@ -45,7 +45,7 @@ Combine atmosphere, landmark readability and delivery feedback. Give each specia
 
 Rebuild, export the current gameRef and compare matched camera positions and times. Verify movement, each stop, deadline behavior and the transition from a completed save through Play Again to a second win. Check when the clock starts against the saved design. Separate simulated rule checks from browser play. Have a person judge the requested atmosphere, wayfinding and feel from the playable export. Record pending review explicitly. Stop when evidence repeats without progress or the agreed budget runs out.
 
-## 30 · Can a creator reuse their own method?
+## Deferred · Can a creator reuse their own method?
 
 Use local catalyst storage to save a method the creator chooses to retain. Apply it in a fresh session to a different book with a different layout and clock. Carry over the questions and checks. Resolve all refs, capabilities and creative choices anew. Test a missing dependency and an older method version. The original book must stay unchanged. Keep personal methods local. Use only our own fixtures and experiments for research.
 
@@ -221,3 +221,58 @@ We regenerated the book and schedule from the revised authoring script and match
 This is evidence for handing off an editable project. It does not establish that a book alone can reproduce the change, that a catalyst was necessary, or that the session saved tokens. We did not rerun studio provisioning or compile a new event graph. The game uses the existing compiled errands. The revision lives in the project.
 
 **Implication for 4.0.** Keep the original receipt as history. Try a small project record linking a decision to its current implementation, its rebuild command and one test that would fail if lost. Here the critical distinction is when the village celebrates versus when the players have finished work. The next comparison should give fresh sessions identical source and an unrelated change, varying only the presence of that record. Measure how much they read before finding the correct behavior and whether they preserve the rest.
+
+## Study 30 · What can the game remember about a decision?
+
+A fresh session knows the world and the part it wants to change. It may have no idea which ticket to trace. We searched the existing ledger **by book path** and used the festival edit from Study 29 to test the limits of that lookup.
+
+### Where the evidence lives
+
+The [old contextmap](../control/lib/mcp/tools/meta-context.js) records structural decisions about connected services. The game has its own [ticket and job trace](../control/lib/graph/gameworld/asks.js). The [read-only study](../control/scripts/studio-metacontext-study.mjs) joins the exact world ref to its saved book, job reports and ask links. It looks for writes to a field, its parents or its children, matching complete path segments. A write to /loop is relevant to /loop/session. Its reasons apply to the job as a whole. The match cannot prove which individual reason explains a nested field.
+
+| Saved evidence from our experiments | What a fresh process could recover at /loop/session |
+| --- | --- |
+| Guided Thimblewick | The shared satchel premise, three-stamp session, kept job r1.j1 and its reason for waiting for the slower explorer. The job had no linked ask and its requisition had no recorded verdict. |
+| Standard Mossbell | A morning-to-lantern round. No intent.why or overlapping job report. The world also has built asset refs, which give no reason for the festival timing. |
+| Open Thimblewick | No saved gameworld. The same title as the guided game cannot identify the project. |
+| External revision from Study 29 | The original database alone still says three. Providing the revised book explicitly exposes a different session field. No test of the running code follows from that difference. |
+
+### Replay in a disposable database
+
+We backed up the guided database with SQLite, including committed changes still in the write-ahead log. We used the existing design_game handler to trace r1.j1, then sent the following **experimental reconstruction** to the copy. The Study 29 author had edited the project outside this ledger.
+
+```json
+{
+  "ref": "thimblewick",
+  "ask": {"intent": "Let the village celebrate with one parcel left. Keep the shared wish gated on all three deliveries."},
+  "patch": [{
+    "op": "set",
+    "path": "/loop/session",
+    "value": "At two stamps the lantern dance begins. Deliver the last parcel at the festival, send up a wish and wake to fresh post."
+  }]
+}
+```
+
+Tracing a1 returned the edit. Tracing r1.j1 still returned the original reason. Neither trace pointed to the other. A subsequent process querying /loop/session found both. The two decisions can coexist in part. The shared wish still waits for both players, while the village can light up earlier. Automatically retiring the whole old job would lose that distinction.
+
+Both records reported revision 1. The [head calculation](../control/lib/mcp/tools/design-game.js) uses the last archived sketch revision plus one. Neither database contained an archived revision for this book. The selected field's SHA-256 prefix changed from `516d04e8680b` to `66b3c1960346`. That detects a difference when a prior fingerprint is available. It cannot establish chronology, approval, authorship or changes to code outside the book.
+
+The compact JSON brief was 740 bytes before replay and 938 after. The existing job trace and new ask trace were 743 and 271 bytes respectively, including their response envelopes. These return different information. The practical gain is finding relevant history without already knowing either ticket ID. No token savings have been established.
+
+### Reproduce the lookup
+
+Run from control with dependencies installed. Use an operator-owned local study database. No database or personal history is included in the repository.
+
+```sh
+node scripts/studio-metacontext-check.mjs
+node scripts/studio-metacontext-study.mjs "$DB" thimblewick /loop/session
+node scripts/studio-metacontext-study.mjs "$DB" thimblewick /loop/session ./book.json
+```
+
+The [synthetic checks](../control/scripts/studio-metacontext-check.mjs) cover similar refs, reused ticket numbers, parent and child writes, an absent link, missing versus null values, field changes and mismatched project IDs. Comparison assumes the operator supplies the correct project copy. A matching book ID alone cannot authenticate its lineage. The script excludes workshop-scoped rows and scans reports within one world. It is a local research utility. It does not register tools, alter the schema, query conversations or collect play history.
+
+### Decision for 4.0
+
+Try one optional path lookup on design_game shared by CLI and MCP. Lead with the saved field, any conflicting evidence and the relevant trace IDs. Fetch the full reasons on demand. Retain the existing ask and job records. On a consequential edit, capture which part of an earlier decision changes, what stays in force, and which build or play check supports the new claim. A missing reason must remain unknown.
+
+Show retention guidance according to the workspace. Both transports can reuse retained SQLite storage. An ephemeral workspace needs an explicit portable handoff. A handoff should carry the selected decisions and checks for that project alone. Test this on an existing 3D game through the ordinary studio entry before promoting any default. The target is a creative decision that affects what the engine builds and what a player can do.
