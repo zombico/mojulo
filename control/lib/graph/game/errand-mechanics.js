@@ -393,7 +393,7 @@ export function lowerDeliver(p, ctx) {
   if (typeof p.flag === 'string' && p.flag) frag.reactions.push({ on: ok, do: 'emit', type: `flag:${p.flag}` });
   // (a standing job's pay is kept in view: what it has earned, counted up)
   if (p.repeat === true) for (const r of reward) frag.hud.push({ var: heldVar(BAG, r.item), label: itemKey(r.item).replace(/-/g, ' '), as: 'counter', slot: 'top-right' });
-  if (p.repeat === true || p.open === true) frag.hud.push({ on: done, as: 'toast', text: reward.length ? `paid ${reward.map((r) => `${r.n ?? 1} ${itemKey(r.item).replace(/-/g, ' ')}`).join(', ')}` : 'done', ttl: 1.8 });
+  if (p.repeat === true || p.open === true) frag.hud.push({ on: done, as: 'toast', text: typeof p.message === 'string' && p.message ? p.message : reward.length ? `paid ${reward.map((r) => `${r.n ?? 1} ${itemKey(r.item).replace(/-/g, ' ')}`).join(', ')}` : 'done', ttl: 1.8 });
   frag.hud.push({ on: short, as: 'toast', text: `bring ${wants.map((w) => `${w.min ?? 1} ${itemKey(w.item).replace(/-/g, ' ')}`).join(', ')}`, ttl: 1.8 });
   const shape = Array.isArray(p.half) ? { half: p.half } : { radius: Number.isFinite(p.radius) ? p.radius : 2 };
   return {

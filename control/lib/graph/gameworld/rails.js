@@ -133,7 +133,7 @@ const list = (a) => Object.freeze(a);
 /** How much of mojulo a game is made with, least first. */
 export const SIZES = Object.freeze({
   pixel: row({ name: 'a pixelizer game', door: 'create_pixelizer_game({ reducer })', says: 'one page, no levels to design: it is the game as soon as it is made' }),
-  quick: row({ name: 'a quick game', door: 'design_game({ quick: { goal } })', says: 'one level and one goal, made in a call; it can grow into a designed game later' }),
+  quick: row({ name: 'a quick game', door: 'design_game({ quick: { goal, world: { id } } })', says: 'one level and one goal, made in a call; it can grow into a designed game later' }),
   table: row({ name: 'a table game', door: 'create_game({ tabletop | table_rpg })', says: 'a board or a pen-and-paper game on one page, played against the computer or in text' }),
   designed: row({ name: 'a designed game', door: 'design_game({ world })', says: 'the full loop: a hero, a world, a main quest and its levels, a chapter at a time' }),
 });
@@ -455,7 +455,7 @@ function chainOf(R, size, from, V = null) {
   // (a variant asks its own question first, before anything is made, and its quick door carries its words)
   if (size === 'quick') return [
     ...(V?.ask ? [{ ...V.ask }] : []),
-    ...H.quick.map((g) => ({ step: 'make', does: V?.quick ? `design_game({ quick: { goal: '${g}', ${V.quick} } }): ${V.street ? 'its streets' : 'its game'}, made in a call` : `design_game({ quick: { goal: '${g}' } }): one level, made in a call`, card: V?.ask?.card ?? `gameworld-quick-${g}` })),
+    ...H.quick.map((g) => ({ step: 'make', does: V?.quick ? `design_game({ quick: { goal: '${g}', world: { id }, ${V.quick} } }): ${V.street ? 'its streets' : 'its game'}, made in a call` : `design_game({ quick: { goal: '${g}', world: { id } } }): one level, made in a call`, card: V?.ask?.card ?? `gameworld-quick-${g}` })),
     { step: 'play', does: 'the person plays it: the eyes gate is theirs' },
   ];
   const level1 = V?.level1 ?? R.level1, street = V?.street ? ` (its street: ${Object.entries(V.street).map(([k, v]) => `${k}: '${v}'`).join(', ')})` : '';

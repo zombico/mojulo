@@ -138,6 +138,7 @@
  * `resolveLevel(world, id)` answers the level recipe `layLevel` reads, the town's recipe (its castle in it), the
  * level's whole style, who built what, and its ledger. Pure: the same world resolves the same levels.
  */
+import { readDelivery } from './delivery-goal.js';
 import { readLairRun } from './lair.js';
 import { readBackdrop as readPaintedBackdrop } from '../matte-paint/backdrop.js';
 import { readInfiltration } from './infiltration-words.js';
@@ -180,13 +181,14 @@ import { readRail } from './rails.js';
 import { readBox } from './metroidvania/box.js';
 import { isCastle, readCastle, layCastle, segmentsOf } from './metroidvania/castle.js';
 import { readMegaworld } from './megaworld.js';
-import { readLoop } from './core-loop.js';
+import { deliveryLevel, readLoop } from './core-loop.js';
 import { readBookSkin } from './book-skin.js';
 import { tunnelTech } from './tunnel-tech.js';
 import { craftTech } from './tech-crafter.js';
 import { readTechDirection, USES_BY_LIST } from './tech-direction.js';
 import { INTEREST } from '../playscape/objects/laws.js';
 import { composeLook } from './tunnel-land.js';
+import { readMapPaint } from '../level/map-paint.js';
 import { readPaletteSpec, solvePalette, scriptShift } from '../color-theorist/solve.js';
 import { paletteLook } from '../color-theorist/look.js';
 import { pixelPalette } from '../color-theorist/adapters.js';
@@ -371,7 +373,7 @@ export const gridOfGlyphs = (g) => Object.fromEntries(GRID_OF_GLYPHS.filter((k) 
 // ground, heights and marks; read by the miniature, not yet by the build)
 // (`far`: a zoned map's pages see the rest of the map far off, level/far-view.js)
 // (`backdrop`: the map's painted backdrop, matte-paint/backdrop.js; a world's style.horizon lays it on every map too)
-const GLYPHS_LEVEL_KEYS = ['tile', 'rows', 'key', 'regions', 'plan', 'segments', 'cliffs', 'kit', 'biocube', 'grass', 'wind', 'shrubs', 'zoned', 'apron', 'sketch', 'far', 'play', 'ways', 'hats', 'backdrop', 'era', 'crowns', 'wet', 'lair'];
+const GLYPHS_LEVEL_KEYS = ['paint', 'tile', 'rows', 'key', 'regions', 'plan', 'segments', 'cliffs', 'kit', 'biocube', 'grass', 'wind', 'shrubs', 'zoned', 'apron', 'sketch', 'far', 'play', 'ways', 'hats', 'backdrop', 'era', 'crowns', 'wet', 'lair'];
 // an airspace level (skyscape/airspace.js): the map, its ground and its course, as the airspace kind takes them; its sky
 // (skyscape/sky.js: the weather it is flown in)
 // (its `lesson`: a flying lesson's brief, told before it is flown: gameworld/lesson-brief.js)
@@ -764,6 +766,11 @@ export function readGameworld(W) {
         if ((fg.kind === 'stage') !== !!L.airspace?.rail) throw new Error(`gameworld: ${at}.goal.flight: ${fg.kind === 'stage' ? 'a stage is flown down a rail (airspace.rail: true)' : 'an airspace with a rail is flown as a stage (goal.flight: \'stage\', or none)'}`);
         if (fg.kind === 'tasks' && fg.tasks.some((t) => t.gates !== undefined || t.reach?.gate !== undefined) && !L.airspace?.course) throw new Error(`gameworld: ${at}.goal.flight: gates are a course's: give the airspace one (airspace.course: true)`);
       }
+    } else if (L.goal?.deliver !== undefined) {
+      if (!isObj(L.glyphs) || !deliveryLevel(W)) {
+        throw new Error(`gameworld: ${at}.goal.deliver needs one standalone glyph map without foes, errands, sketch or play layers`);
+      }
+      readDelivery(L.goal, readGrid(gridOfGlyphs(L.glyphs), 'glyphs'), at);
     } else if (L.goal !== undefined) {
       const Gl = L.goal, shape = `${at}.goal is { collect?: true | '<pickup word>', boss?: true | { win }, health?: true, guards?: true, escape?: true | 1…4, gauntlet?: { arenas } }, at least one`;
       if (W.quick !== undefined && W.quick !== null) throw new Error(`gameworld: ${at}.goal: a quick game's goal is quick.goal`);
@@ -920,6 +927,7 @@ export function readGameworld(W) {
       if (['walk', 'building', 'city', 'roadway', 'airspace', 'runner', 'geotown', 'geocity', 'places', 'ground', 'arena'].some((k) => L[k] !== undefined)) throw new Error(`gameworld: ${at}: a glyph-map level is the map alone: no walk, building, city, roadway, airspace, runner, geotown, places, ground or arena beside it`);
       if (!isObj(L.glyphs)) throw new Error(`gameworld: ${at}.glyphs is { rows, key?, regions?, tile?, kit?, … } (a level written as a glyph grid: level/grid.js)`);
       for (const k of Object.keys(L.glyphs)) if (!GLYPHS_LEVEL_KEYS.includes(k)) throw new Error(`gameworld: ${at}.glyphs.${k} is not a glyph map's setting (settings: ${GLYPHS_LEVEL_KEYS.join(', ')})`);
+      if (L.glyphs.paint !== undefined) readMapPaint(L.glyphs.paint, at + '.glyphs.paint');
       try { readGrid(gridOfGlyphs(L.glyphs), 'glyphs'); } catch (e) { throw new Error(`gameworld: ${at}.${e.message.replace(/^level: /, '')}`); }
       // (its era: the render its map is drawn in, the cube that paints it read in it; a kit's map has no cube to read)
       if (L.glyphs.era !== undefined) {

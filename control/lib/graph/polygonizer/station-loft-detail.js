@@ -16,11 +16,8 @@ import { placeSurfaceOffset, surfaceLocalOffset } from './surface-pin.js';
 import { mulberry32 } from './floorplan-glyphs.js';
 import * as dmath from '../../util/dmath.js';
 
-const sub = (a, b) => a.map((x, i) => x - b[i]); const add = (a, b) => a.map((x, i) => x + b[i]); const mul = (a, s) => a.map((x) => x * s);
-const dot = (a, b) => a.reduce((s, x, i) => s + x * b[i], 0);
-const cross = (a, b) => [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]];
-const unit = (v) => { const l = dmath.hypot(...v); return v.map((x) => x / l); };
-const mean = (ps) => mul(ps.reduce(add, [0, 0, 0]), 1 / ps.length);
+import { vec } from './station-loft-vec.js';
+const { sub, add, mul, dot, cross, unit, mean } = vec;
 const lerp = (a, b, w) => add(mul(a, 1 - w), mul(b, w));
 const rot = (v, k, a) => { const c = dmath.cos(a), s = dmath.sin(a); return add(add(mul(v, c), mul(cross(k, v), s)), mul(k, dot(k, v) * (1 - c))); };
 const SIDES = ['R', 'L']; const mx = (v, side) => (side === 'L' ? [-v[0], v[1], v[2]] : v);
@@ -471,4 +468,4 @@ function bakeLayered(head, x = {}) {
 }
 
 export { SIDES, add, address, bakeLayered, build, carriers, cheekWeb, clone, collar, cross, ctl, dish, dot, drivenStrip, eyeRegion, frameAt, freezeParams, jawFloor, keepOut, lerp, loftLabels, loftParts, mean, mul, mx, pinToAddress, pinned, projectOnto, refineSlot, refineStation, ringAt, ringLoft, rot, slotParam, strip, stripProfile, sub, sweep, symmetricFrameAt, tiles, toSource, tongueRegion, unit, volumize, whiskers };
-export const vec = { sub, add, mul, dot, cross, unit, mean };
+export { vec };

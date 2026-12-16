@@ -1,7 +1,17 @@
+import { fitSurveyKit } from '../../../assault-frame/survey-kit.js';
+import { buildHydraDrone, hydraFleet, trackHydra } from './survey-hydra.js';
+import { beamFX } from './survey-beam.js';
+import { arrivalScore } from './survey-score.js';
+import { surveyArrival } from './survey-arrival.js';
+import { mountRearView, stagedFrame } from './direction.js';
+import { industrialFinish, frameFinish } from '../../../workbots/finish.js';
+import { framePulse, driveVector } from './frame-pulse.js';
+import { vehicleLamp } from '../../../workbots/radiance.js';
 import { sidePadPoll, livePads } from '../../../controls/live-pads.js';
 import { pilotSelection, padMovement } from './side-pilot.js';
 import {slashSurface,slashGeometry,bladeTrailSource,mountCuts} from './slash-light.js';
 import { contactsSource } from '../contact-3d.js';
+import { offsetScript, pageCorrectivePart } from '../rig-correctives.js';
 import { flailDragScript } from './flail-drag.js';
 import { lanternScript } from './lantern.js';
 import { faceInScript } from './face-in.js';
@@ -26,7 +36,7 @@ import { runnerViewScript } from './runner-view.js';
 import { fistPhase, contactActing } from './contact-acting.js';
 import { tacticalBoom } from './tactical-camera.js';
 import { followPullIn } from './follow-pull-in.js';
-import { plantOf, legReach } from './foot-plant.js';
+import { plantOf, legReach, soleSamples, stancePlan, walkBalance, walkRoll, swingPitch, swingDrop, walkArm, armPlane, pinJoint, paceBlend, driveResponse, gatherStep } from './foot-plant.js';
 import { gunplayScript } from './gunplay-view.js';
 import { aimViewScript } from './aim-view-view.js';
 import { carryScript } from './carry-view.js';
@@ -198,13 +208,21 @@ function pageFullPart(rest, skin = null) {
   // (and its corners' marks, `hc`: a corner one only with its mark the same)
   const HC = rest.hc ? new Uint8Array(raw(rest.hc)) : null;
   if (!nV || col.length !== nV * 3 || (uv && uv.length !== nV * 2) || (nrm && nrm.length !== nV * 3) || (M && !M.z) || (J && (J.length !== nV * 4 || W.length !== nV * 4)) || (HC && HC.length !== nV)) return skin ? { ...rest, ...skin } : rest;
-  // each corner's face row (its unique row's number), or -1: two corners with different rows are never one
-  const rowOf = new Int32Array(nV).fill(-1);
-  let mI = null, mU = null;
-  if (M) {
-    mI = new Uint32Array(raw(M.i)); mU = M.z.wide ? new Uint32Array(raw(M.z.u)) : new Uint16Array(raw(M.z.u));
-    if (mI.length !== M.z.r || mU.length !== M.z.r) return rest;
-    for (let r = 0; r < mI.length; r++) { if (mI[r] >= nV) return rest; rowOf[mI[r]] = mU[r]; }
+  // A matching neutral position can move differently under facial and body targets.
+  // Keep both sparse row IDs in the weld key and remap each table independently.
+  const tables = [];
+  for (const field of ['morph', 'corrective']) {
+    const m = rest[field];
+    if (!m) continue;
+    const indices = new Uint32Array(raw(m.i));
+    const ids = m.z.wide ? new Uint32Array(raw(m.z.u)) : new Uint16Array(raw(m.z.u));
+    const rowOf = new Int32Array(nV).fill(-1);
+    if (indices.length !== m.z.r || ids.length !== m.z.r) return skin ? { ...rest, ...skin } : rest;
+    for (let r = 0; r < indices.length; r++) {
+      if (indices[r] >= nV) return skin ? { ...rest, ...skin } : rest;
+      rowOf[indices[r]] = ids[r];
+    }
+    tables.push({ field, m, rowOf, at: [], ur: [] });
   }
   const box = (a, n, k) => { let lo = Infinity, hi = -Infinity; for (let i = k; i < a.length; i += n) { if (a[i] < lo) lo = a[i]; if (a[i] > hi) hi = a[i]; } return [lo, hi]; };
   const grid = (lo, hi) => Number((((hi - lo) / 65535) || 0).toPrecision(8)), r6 = (v) => Math.round(v * 1e6) / 1e6;
@@ -212,12 +230,12 @@ function pageFullPart(rest, skin = null) {
   const ub = uv ? [0, 1].map((k) => box(uv, 2, k)) : null, uo = ub ? ub.map((b) => r6(b[0])) : null, us = ub ? ub.map((b) => grid(b[0], b[1])) : null;
   const qz = (v, lo, st) => { if (!st) return 0; const q = Math.round((v - lo) / st); return q <= 0 ? 0 : q >= 65535 ? 65535 : q; };
   const n8 = (v) => { const q = Math.round(v * 127); return q < -127 ? -127 : q > 127 ? 127 : q; };
-  const seen = new Map(), idx = new (nV > 65535 ? Uint32Array : Uint16Array)(nV), Q = [], C = [], UQ = [], NQ = [], rows = [], JQ = [], WQ = [], HQ = [];
+  const seen = new Map(), idx = new (nV > 65535 ? Uint32Array : Uint16Array)(nV), Q = [], C = [], UQ = [], NQ = [], JQ = [], WQ = [], HQ = [];
   for (let i = 0; i < nV; i++) {
     const a = [qz(pos[3 * i], o[0], sp[0]), qz(pos[3 * i + 1], o[1], sp[1]), qz(pos[3 * i + 2], o[2], sp[2]), col[3 * i], col[3 * i + 1], col[3 * i + 2]];
     if (uv) a.push(qz(uv[2 * i], uo[0], us[0]), qz(uv[2 * i + 1], uo[1], us[1]));
     if (nrm) a.push(n8(nrm[3 * i]), n8(nrm[3 * i + 1]), n8(nrm[3 * i + 2]));
-    a.push(rowOf[i]);
+    for (const table of tables) a.push(table.rowOf[i]);
     if (HC) a.push(HC[i]);
     if (J) a.push(J[4 * i], J[4 * i + 1], J[4 * i + 2], J[4 * i + 3], ...weights255(W, 4 * i));
     const key = a.join(',');
@@ -226,7 +244,9 @@ function pageFullPart(rest, skin = null) {
       u = seen.size; seen.set(key, u);
       Q.push(a[0], a[1], a[2]); C.push(a[3], a[4], a[5]);
       let k = 6; if (uv) { UQ.push(a[k], a[k + 1]); k += 2; } if (nrm) NQ.push(a[k], a[k + 1], a[k + 2]);
-      rows.push(rowOf[i]);
+      for (const { rowOf, at, ur } of tables) {
+        if (rowOf[i] >= 0) { at.push(u); ur.push(rowOf[i]); }
+      }
       if (J) { const e = a.length - 8; JQ.push(a[e], a[e + 1], a[e + 2], a[e + 3]); WQ.push(a[e + 4], a[e + 5], a[e + 6], a[e + 7]); }
       if (HC) HQ.push(HC[i]);
     }
@@ -241,10 +261,8 @@ function pageFullPart(rest, skin = null) {
   if (nrm) out.nq = b64(Int8Array.from(NQ));
   if (J) Object.assign(out, { jq: b64(Uint8Array.from(JQ)), wq: b64(Uint8Array.from(WQ)) });
   if (HC) out.hc = b64(Uint8Array.from(HQ));
-  if (M) {
-    const at = [], ur = [];
-    for (let u = 0; u < n; u++) if (rows[u] >= 0) { at.push(u); ur.push(rows[u]); }
-    out.morph = { i: b64(Uint32Array.from(at)), s: M.s, z: { ...M.z, r: at.length, u: b64(M.z.wide ? Uint32Array.from(ur) : Uint16Array.from(ur)) } };
+  for (const { field, m, at, ur } of tables) {
+    out[field] = { i: b64(Uint32Array.from(at)), s: m.s, z: { ...m.z, r: at.length, u: b64(m.z.wide ? Uint32Array.from(ur) : Uint16Array.from(ur)) } };
   }
   return out;
 }
@@ -256,8 +274,9 @@ function weights255(W, o) {
   if (sum > 0 && sum !== 255) { let m = 0; for (let k = 1; k < 4; k++) if (q[k] > q[m]) m = k; q[m] = Math.max(0, Math.min(255, q[m] + 255 - sum)); }
   return q;
 }
-function pagePart(p, skin = false) {
+function pagePart(p, skin = false, offsets = false) {
   if (!p || (p.jnt === undefined && p.wgt === undefined)) return p;
+  if (offsets && skin) p = pageCorrectivePart(p);
   const { jnt: _j, wgt: _w, ...rest } = p;
   // (a part of a figure drawn as ONE SKIN, `skinParts`: its bones and weights kept, welded with its corners where the part is
   // welded, else as they came)
@@ -266,6 +285,10 @@ function pagePart(p, skin = false) {
   const shadeSeam = rest.colS !== undefined && rest.colS !== rest.col;
   if (skin) {
     if (rest.colS === undefined && typeof rest.pos === 'string' && typeof rest.col === 'string' && FULL_ONLY.every((k) => rest[k] === undefined) && FULL_KEYS.some((k) => rest[k] !== undefined)) return pageFullPart(rest, { jnt: p.jnt, wgt: p.wgt });
+    // Dense rows and unsupported per-corner attributes keep their original indexing.
+    const weldOffsets = rest.colS === undefined && offsets && rest.corrective?.z && typeof rest.pos === 'string' && typeof rest.col === 'string'
+      && PER_CORNER.every((k) => rest[k] === undefined || FULL_KEYS.includes(k) || k === 'corrective');
+    if (weldOffsets) return pageFullPart(rest, { jnt: p.jnt, wgt: p.wgt });
     // (a part not welded keeps its corners, its weights a byte each as a welded one's are)
     if (typeof p.wgt !== 'string') return p;
     const wb = Buffer.from(p.wgt, 'base64'), W = new Float32Array(wb.buffer.slice(wb.byteOffset, wb.byteOffset + wb.length)), Q = new Uint8Array(W.length);
@@ -310,7 +333,7 @@ export function pageFigures(figures) {
   const out = {}, same = {}, seen = new Map();
   let changed = false;
   for (const [name, f] of Object.entries(figures)) {
-    const g = drop(f) ? { ...f, parts: f.parts.map((q, i) => pagePart(q, f.skinParts === true && (!f.hipSkin || /^(pelvis|thigh[RL]|hipFold[RL]|kneeFold[RL])$/.test(f.bones[i].id)))), ...(f.clips ? { clips: pageClips(f.clips) } : {}), ...(f.acts ? { acts: pageClips(f.acts) } : {}) } : f;
+    const g = drop(f) ? { ...f, parts: f.parts.map((q, i) => pagePart(q, f.skinParts === true && (!f.hipSkin || /^(pelvis|thigh[RL]|hipFold[RL]|kneeFold[RL])$/.test(f.bones[i].id)), !!f.correctives)), ...(f.clips ? { clips: pageClips(f.clips) } : {}), ...(f.acts ? { acts: pageClips(f.acts) } : {}) } : f;
     if (g !== f) changed = true;
     const key = g && typeof g === 'object' ? JSON.stringify(g) : null;
     if (key && key.length >= 4096 && seen.has(key)) { same[name] = seen.get(key); changed = true; continue; }
@@ -337,7 +360,7 @@ const __SEAT_BODY = ${safeJson(bodies)};   // seat n's body: __SEAT_BODY[n - 2];
 const __seatPrev = {};
 // any press of a controller sits it down: a key, a button, a stick pushed past half
 function __seatFrame() {
-  const f = { keyboard: { join: Object.keys(__held).some((k) => __held[k]) } }, ps = navigator.getGamepads ? navigator.getGamepads() : [];
+  const f = { keyboard: { join: Object.keys(__held).some((k) => __held[k]) } }, ps = navigator.getGamepads ? __livePads() : [];
   for (let i = 0; i < ps.length; i++) {
     const p = ps[i]; if (!p || !p.connected) continue;
     f['pad:' + p.index] = { connected: true, join: p.buttons.some((b) => b && b.pressed) || p.axes.some((v) => Math.abs(v) > 0.5) };
@@ -350,7 +373,7 @@ function __seatSnap(x) {
   const kb = x.controller === 'keyboard';
   let rd, g = null;
   if (kb) rd = (c) => __held[c];
-  else { const ps = navigator.getGamepads ? navigator.getGamepads() : []; g = ps[+x.controller.slice(4)]; if (!g || !g.connected) return null; rd = __CTL.gamepadRead(g, __DEV); }
+  else { const ps = navigator.getGamepads ? __livePads() : []; g = ps[+x.controller.slice(4)]; if (!g || !g.connected) return null; rd = __CTL.gamepadRead(g, __DEV); }
   const fam = kb ? 'keyboard' : 'gamepad', h = (a) => __CTL.held(__BIND, a, fam, rd);
   let mx, my;
   if (kb) { mx = __CTL.axis(__BIND, 'turnRight', 'turnLeft', 'keyboard', rd); my = __CTL.axis(__BIND, 'moveForward', 'moveBack', 'keyboard', rd); }
@@ -975,7 +998,7 @@ const ORB_SYNC = `  // an ORB bobs on the air and its halo breathes (on the worl
     if (k[2]) k[2].scale.setScalar(1 + 0.12 * Math.sin(t * 1.7 + 1));
   }
 `;
-export function controllableChannelScript(entities, camera, figures0, { elementalContacts = false, exposeBodies = false, pilot = null, spectate = null, ai = null, colliders = null, breakables = null, breakPieces = null, loose = null, heave = null, drivers = null, rupa = null, hangar = null, match = null, shadows = null, smoke = null, wreckExplodes = null, tutorial = null, aiDifficulty = null, lock = null, commander = null, key = null, routeFind = false, glide = false, wake = null, toonInk = null, driveSurface = null, touch = false, touchView = null, courseTouch = null, runner = null, gearGranted = false, seats = null, seatUses = false, formSun = null, formLand = false, acts = false, tempo = null, keying = null, heldGates = null, trees = null, explored = null, styleMeter = null, xr = false, trigger = false, backdrop = false, flow = false, gusts = false, vayoGranted = false, knock = null, roll = null, rollWaits = false, stills = false, place = null, veils = null, stairs = null, barriers = null, roomLit = false, landHold = false, shipSea = null } = {}) {
+export function controllableChannelScript(entities, camera, figures0, { gForce = false, vehicleBloom = false, elementalContacts = false, exposeBodies = false, pilot = null, spectate = null, ai = null, colliders = null, breakables = null, breakPieces = null, loose = null, heave = null, drivers = null, rupa = null, hangar = null, match = null, shadows = null, smoke = null, wreckExplodes = null, tutorial = null, aiDifficulty = null, lock = null, commander = null, key = null, routeFind = false, glide = false, wake = null, toonInk = null, driveSurface = null, touch = false, touchView = null, courseTouch = null, runner = null, gearGranted = false, seats = null, seatUses = false, formSun = null, formLand = false, acts = false, tempo = null, keying = null, heldGates = null, trees = null, explored = null, styleMeter = null, xr = false, trigger = false, backdrop = false, flow = false, gusts = false, vayoGranted = false, knock = null, roll = null, rollWaits = false, stills = false, place = null, veils = null, stairs = null, barriers = null, roomLit = false, landHold = false, shipSea = null } = {}) {
   // the bank as the page reads it (pageFigures): every flag below reads it, so the branches it needs are emitted
   const PAGE = pageFigures(figures0 || {}), figures = PAGE.figs;
   // distortion (rupa): drawn only when a block's matter has a yield, so every other page keeps its bytes
@@ -1082,6 +1105,8 @@ export function controllableChannelScript(entities, camera, figures0, { elementa
   const sfPilot = entities.some((e) => e && e.pilotable && e.rule && e.rule.type === 'starfighter');
   // (an assault frame: worlds/controllable/rules-frame.js, composed in where one stands; its pilot reads the frame's scheme)
   const frameOn = entities.some((e) => e && e.rule && e.rule.type === 'frame');
+  const surveyKit = camera?.frameKit === 'survey';
+  const directed = camera?.frameDirection === 'cinematic';
   const framePilot = entities.some((e) => e && e.pilotable && e.rule && e.rule.type === 'frame');
   // (the hangar before the operation, frame-garage.js: a pilot frame whose rule says its garage)
   const garageCfg = ((entities.find((e) => e && e.pilotable && e.rule && e.rule.type === 'frame' && e.rule.garage) || {}).rule || {}).garage || null;
@@ -1105,7 +1130,7 @@ export function controllableChannelScript(entities, camera, figures0, { elementa
   const wardTint = wardOn && entities.some((e) => e && e.rule && typeof e.rule.guardTint === 'string');
   // (a body that rolls on its own roll clip, feel/lower.js rollingHero: the clip blended in at once, so its first moves, a
   // dive's launch, are not lost under the run it left; only on such a page)
-  const gaitBlend = entities.some(e => e?.rule?.stance?.transition) ? '(e.gaitBlend || rig.blendTime)' : 'rig.blendTime';
+  const defaultBlend = entities.some(e => e?.rule?.stance?.transition) ? '(e.gaitBlend || rig.blendTime)' : 'rig.blendTime';
   const rollClipOn = entities.some((e) => e && e.rule && e.rule.rollClip && e.rule.dive && e.rule.dive.clip);
   // (and its buster's GALAXY SHOT, a round drawn \`look: 'galaxy'\` (gameworld/galaxy-gear.js): a dark starfield orb at its head)
   const galShot = entities.some((e) => e && e.rule && e.rule.buster && Array.isArray(e.rule.buster.levels) && e.rule.buster.levels.some((L) => L && L.look === 'galaxy'));
@@ -1173,6 +1198,7 @@ export function controllableChannelScript(entities, camera, figures0, { elementa
   // by how hard the craft is driven, e.thrust)
   const figDrives = Object.values(figures || {}).some((f) => f && Array.isArray(f.thrusters) && f.thrusters.some((t) => t && t.kind === 'drive'));
   // (an assault frame's thrust, assault-frame/figure.js: thrusters of kind `flame`, layered fire, frame-flame.js)
+  const frameWear = vehicleBloom && figHasForm && Object.values(figures || {}).some(f=>f?.frame?.wear);
   const figFlames = Object.values(figures || {}).some((f) => f && Array.isArray(f.thrusters) && f.thrusters.some((t) => t && t.kind === 'flame'));
   // (an assault frame's edge, its forearm's titanium blade: assault-frame/figure.js `edge`, frame-edge.js)
   const figEdges = Object.values(figures || {}).some((f) => f && f.edge && f.edge.bone);
@@ -1276,6 +1302,7 @@ function __updateGearLines() {
   // carried by its own bones; not where a part's own mesh is read (a headset's hands). The toon ink rides it: each skinned
   // part's shell skinned on the same bones (__inkRigPart)
   const figSkinParts = !xr && Object.values(figures || {}).some((f) => f && f.skinParts === true);
+  const figOffsets = figSkinParts && Object.values(figures).some((f) => f?.skinParts && f.correctives?.targets?.length && f.parts?.some((p) => p?.corrective));
   // (a figure with a pose twin, figure-grades.js: cut in while a close shot is on it; none, not a byte)
   const figPose = figMerge && Object.values(figures || {}).some((f) => f && typeof f.pose === 'string' && mergeableFigure(f));
   // (a figure with a far twin, merged-figure.js farFigureScript: drawn coarse far off; none, not a byte)
@@ -1336,6 +1363,7 @@ function __updateGearLines() {
   // a figure whose FEET ARE SET ON THE GROUND under them (`body.plant`, a fitted hero's, playscape/player.js; the view
   // only, foot-plant.js): none asks ⇒ not a byte
   const figPlants = (entities || []).some((e) => e && e.body && e.body.type === 'figure-rig' && e.body.plant);
+  const gaitBlend = figPlants ? 'paceTime' : defaultBlend;
   const figHasForms = Object.values(figures || {}).some((f) => f && f.rig && f.forms);
   // a body with a clip for firing its gun (`fire`) or for a round landing on it (`flinch`), opt-in (a mission's crew):
   // absent, not a byte
@@ -1751,7 +1779,7 @@ for (const __l of ${safeJson((entities || []).filter((e) => e && e.looks && e.lo
 for (const __w of ${safeJson((entities || []).filter((e) => e && Array.isArray(e.wears) && e.wears.length).map((e) => [e.id, e.wears]))}) if (__world.byId[__w[0]]) __world.byId[__w[0]].wears = __w[1];` : ''}
 ${xr ? `// the headset (channels/xr.js): set while a session plays the game, { pad, input, hides }; null, the page's own devices
 let __xrCtl = null;
-` : ''}${commanderBlock}${flyHudBlock}${sfPilot ? cockpitHudScript({ cockpit: camera && camera.cockpit }) : ''}${framePilot ? frameHudScript() : ''}${(() => {
+` : ''}${commanderBlock}${flyHudBlock}${sfPilot ? cockpitHudScript({ cockpit: camera && camera.cockpit }) : ''}${framePilot ? frameHudScript(directed || surveyKit, surveyKit ? camera.scanTimes || [] : null) : ''}${(() => {
     const { figs, same } = PAGE;
     // (clips on 16 bits: decoded once, after the bank and its pool, before any consumer reads a frame)
     const q16 = Object.values(figs).some((f) => f && ['clips', 'acts'].some((k) => f[k] && Object.values(f[k]).some((c) => c && c.b && c.b.q16 !== undefined)));
@@ -1846,14 +1874,21 @@ function __formLights(F) {
 // how much of the sky each slot throws back: polished metal most, the clearcoat and the glass, then the rest
 const ENV_GAIN = { alloy: 1.6, paint: 0.95, glass: 1.2, carbon: 0.8, brake: 1.1 };
 // (a material each bone: the status tints its own uniforms on it; the program is shared)
-function __formMat(F, name) {
+${frameWear ? 'const __frameWearShader = '+industrialFinish.toString()+';\n'+frameFinish.toString()+'\n' : ''}${vehicleBloom ? vehicleLamp.toString() + '\n' : ''}function __formMat(F, name${vehicleBloom ? ', model' : ''}) {
   const P = F.materials[name] || {}, ex = F.exposure || 1;
   const m = new THREE.MeshPhysicalMaterial({ ...P, vertexColors: true, side: THREE.DoubleSide, envMap: __formEnv(F), envMapIntensity: ENV_GAIN[name] ?? 0.85 });${formLand ? `
   // (on a form page the renderer's curve tones it with the land: no curve of its own)
   m.userData.cast = true;` : `
   // (a filmic curve on the lit colour, before it is encoded: the world's paint is drawn as it is)
   m.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <tonemapping_fragment>', '{ vec3 x = gl_FragColor.rgb * ' + ex.toFixed(3) + '; gl_FragColor.rgb = clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0); }\\n#include <tonemapping_fragment>'); };`}
-  // (the rig: its sky over its ground in the body's own shader; the kit adds no tone of its own here)
+${vehicleBloom ? `  if (model === 'vehicle' && window.__mojFrame?.bloom) {
+    const enable = vehicleLamp(m, name);
+    if (enable) {
+      enable(true);
+      ${formLand ? '' : 'm.onBeforeCompile = () => {};' }
+    }
+  }
+` : ''}  // (the rig: its sky over its ground in the body's own shader; the kit adds no tone of its own here)
 ${place ? `  if (__castNow) { m.userData.env0 = m.envMapIntensity; (__castNow.mats || (__castNow.mats = [])).push(m); }
 ` : ''}  return castKit.patch(m, __formRig(F), { register: 'western', surface: 'form' });
 }
@@ -1867,7 +1902,7 @@ function __formBone(fig, P) {
   for (const [start, count, mi] of P.groups) geo.addGroup(start, count, mi);
   geo.computeBoundingSphere();
   __formLights(F);
-  const mesh = new THREE.Mesh(geo, P.mats.map((name) => __formMat(F, name)));
+  const mesh = new THREE.Mesh(geo, P.mats.map((name) => __formMat(F, name${vehicleBloom ? ', fig.model' : ''})));
   mesh.receiveShadow = true;
   return mesh;
 }` : ''}
@@ -2054,7 +2089,7 @@ function __castMR(fig, c, n) {
   m.userData.cast = true;
   return m;
 }
-` : ''}${figMerge ? mergedFigureScript({ cast: !!cast, scaled: bodyScaled, pose: figPose, rig: figHasCast, resp: figHasResp }) : ''}${figOneDraw ? oneDrawScript() : ''}${figFar ? farFigureScript() : ''}${figFlames && wake ? frameWakeScript(wake) : ''}${figEdges ? frameEdgeScript() : ''}${figFlames ? frameFlameScript() : ''}${figDrives ? `// A DRIVE'S EXHAUST (a craft's \`thrusters\` of kind \`drive\`, craft-form.js): its mouth's flare, a soft disc of its glow
+` : ''}${figMerge ? mergedFigureScript({ cast: !!cast, scaled: bodyScaled, pose: figPose, rig: figHasCast, resp: figHasResp }) : ''}${figOneDraw ? oneDrawScript() : ''}${figFar ? farFigureScript() : ''}${figFlames && wake ? frameWakeScript(wake) : ''}${figEdges ? frameEdgeScript() : ''}${figFlames ? frameFlameScript() + (vehicleBloom ? framePulse.toString()+'\n'+driveVector.toString()+'\n' : '') : ''}${figDrives ? `// A DRIVE'S EXHAUST (a craft's \`thrusters\` of kind \`drive\`, craft-form.js): its mouth's flare, a soft disc of its glow
 // over the nozzle that swells and brightens as the craft is driven harder, and its plume, a cone of its glow trailing a
 // few mouths aft with a white-hot core, long at full throttle and short at idle; flattened to a slit's mouth
 let __driveTex = null;
@@ -2076,7 +2111,8 @@ function __driveJet(th, holder, len, rad) {
   const h = th.half || [rad, rad], sq = [h[0] / rad, h[1] / rad];
   return { holder, core, inner, flare, kind: 'drive', rad, sq, baseQ: holder.quaternion.clone() };
 }
-` : ''}function __makeRigGroup(fig, b) {
+` : ''}${figOffsets ? offsetScript(figHasFace) + 'const __offsetTables = new WeakMap();\n' : ''}function __makeRigGroup(fig, b) {${figOffsets ? `
+  const offsetParts = [];` : ''}
   const group = new THREE.Group();${figHasSkin ? `
   if (fig.skin) return __makeSkinGroup(fig, b, group);` : ''}${figMerge ? `
   if (__mergeable(fig)) return __makeMergedGroup(fig, b, group);` : ''}
@@ -2128,7 +2164,11 @@ ${haloOn ? `    if (part.hc) __haloMat(mesh.material, fig);
     group.add(mesh);
 ${figSkinParts ? `    // (a skinned part leaves a bone in its place for the sync to pose; it never raycasts, as the bone meshes are kept from it:
     // no footing, no camera's occluder)
-    if (SK) { mesh.raycast = function () {}; (__skinned || (__skinned = [])).push(mesh); const bn = new THREE.Bone(); bn.matrixAutoUpdate = false; group.add(bn); return bn; }
+${figOffsets ? `    if (SK && part.corrective && fig.correctives) {
+      const at = geo.getAttribute('position');
+      offsetParts.push({ at, data: bindOffsets(part.corrective, at.array, fig.correctives.targets.length, __offsetTables) });
+    }
+` : ''}    if (SK) { mesh.raycast = function () {}; (__skinned || (__skinned = [])).push(mesh); const bn = new THREE.Bone(); bn.matrixAutoUpdate = false; group.add(bn); return bn; }
 ` : ''}    return mesh;
   });
 ${figSkinParts ? `  // (one skin: every bone posed, a part's or none, and the skinned parts bound to them at the identity, as __makeSkinGroup's)
@@ -2140,10 +2180,13 @@ ${figSkinParts ? `  // (one skin: every bone posed, a part's or none, and the sk
   }
 ` : ''}  scene.add(group);${bodyScaled ? `
   if (b.scale > 0) group.scale.setScalar(b.scale);` : ''}
-  group.userData.rigFig = { fig, boneMeshes, mix: {}, blendTime: b.blendTime, lookA: 0,
+  group.userData.rigFig = { fig, boneMeshes, mix: {},${figOffsets ? ' offsetParts, weights: [],' : ''} blendTime: b.blendTime, lookA: 0,
     yaw: b.yawOffset != null ? b.yawOffset : -Math.PI / 2, headTrack: b.headTrack || null${figSkinParts ? `, ...(__skinned ? { meshes: [...__skinned, ...boneMeshes.filter((m) => m && m.isMesh)] } : {})` : ''} };${figOneDraw ? `
   if (fig.oneDraw) __oneDraw(fig, group, boneMeshes);   // one draw a lit figure (merged-figure.js)` : ''}
-  // muzzle locator: an empty child of the weapon bone mesh at the muzzle's bone-local rest point,
+${frameWear ? `  if ((b.figure?.startsWith('frame-ally-') || b.figure==='frame-vanguard' || b.figure==='frame-own') && fig.frame?.wear && fig.frame.wear !== 'factory' && !fig.oneDraw && !fig.wreck) {
+    frameFinish(THREE,group,fig,boneMeshes,__frameWearShader,typeof __industrialMask==='undefined'?null:__industrialMask,fig.frame.profile==='command')(fig.frame.wear==='battered'?'veteran':'worked');
+  }
+` : ''}  // muzzle locator: an empty child of the weapon bone mesh at the muzzle's bone-local rest point,
   // so its world position IS the live weapon tip (rides every clip). Shot fx originate here.
   if (fig.muzzle) {
     const mbi = fig.bones.findIndex((bn) => bn.id === fig.muzzle.bone);
@@ -2200,7 +2243,7 @@ ${figSkinParts ? `  // (one skin: every bone posed, a part's or none, and the sk
       loc.add(holder);
       const len = th.len || th.size * 4, rad = th.size;${figDrives ? `
       if (th.kind === 'drive') { jets.push(__driveJet(th, holder, len, rad)); continue; }` : ''}${figFlames ? `
-      if (th.kind === 'flame') { jets.push(__flameJet(th, holder, len, rad)); continue; }` : ''}
+${vehicleBloom ? "      if (th.kind === 'flame' && th.role === 'main') { jets.push(framePulse(THREE, th, holder)); continue; }\n" : ''}      if (th.kind === 'flame') { jets.push(__flameJet(th, holder, len, rad)); continue; }` : ''}
       const coneG = new THREE.ConeGeometry(rad, len, 10, 1, true);
       coneG.translate(0, len / 2, 0);
       const core = new THREE.Mesh(coneG, new THREE.MeshBasicMaterial({ color: new THREE.Color(0x8fd0ff), transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
@@ -2265,7 +2308,14 @@ ${place ? 'let __castNow = null;   // (the body being made: its own set of the r
   // CURVES ([qx,qy,qz,qw,hx,hy,hz] per bone per key). One THREE.Mesh per bone; each sync slerps
   // the bracketing keys and sets one matrix per bone — no vertex writes, no frame stacks.
   if ((b.type === 'figure-rig' || b.type === 'figure-frames') && __FIG[b.figure] && __FIG[b.figure].rig) {
-    return __makeRigGroup(__FIG[b.figure], b);
+${surveyKit ? `    if (e.team === 'foes' && b.figure.startsWith('unit-')) {
+      const group = __makeRigGroup(__FIG[b.figure], b);
+      const bones = group.userData.rigFig.boneMeshes;
+      if (b.figure === 'unit-gnat') buildHydraDrone(THREE, bones[0]);
+      hydraFleet(THREE, bones, b.figure.slice(5));
+      return group;
+    }
+` : ''}    return __makeRigGroup(__FIG[b.figure], b);
   }
   if (b.type === 'figure-frames' && __FIG[b.figure]) {
     const fig = __FIG[b.figure];
@@ -2474,18 +2524,215 @@ const __plantOf = ${plantOf.toString()};
 const __legReach = ${legReach.toString()};
 const __plV = new THREE.Vector3(), __plA = new THREE.Vector3(), __plB = new THREE.Vector3();
 const __plQ1 = new THREE.Quaternion(), __plQ2 = new THREE.Quaternion(), __plQh = new THREE.Quaternion(), __PL_I = new THREE.Quaternion();
-function __plantRig(e, fig) {
+const __soleSamples = ${soleSamples.toString()};
+const __stancePlan = ${stancePlan.toString()};
+const __walkRoll = ${walkRoll.toString()};
+const __swingPitch = ${swingPitch.toString()};
+const __swingDrop = ${swingDrop.toString()};
+function __rollFeet(P, weight) {
+  for (const S of P.sides) {
+    if (S.toes < 0) continue;
+    const A = P.p[S.foot], F = P.p[S.toes];
+    const pitch = (i) => {
+      __plV.set(0, 1, 0).applyQuaternion(P.q[i]);
+      return Math.atan2(__plV.z, Math.hypot(__plV.x, __plV.y));
+    };
+    const stride = (A[1] - P.p[S.thigh][1]) / (3 * P.max), angle = pitch(S.foot);
+    const [roll, toes] = __walkRoll(angle, pitch(S.toes), stride);
+    const swing = __swingPitch(angle, stride);
+    const foot = (roll + swing) * weight;
+    if (!foot) continue;
+    // Keep the toe hinge attached to the rotating foot before sole sampling.
+    __plB.set(1, 0, 0).applyQuaternion(P.q[S.foot]);
+    __plQ1.setFromAxisAngle(__plB, foot);
+    __plV.fromArray(F).sub(__plA.fromArray(A)).applyQuaternion(__plQ1).add(__plA).toArray(F);
+    P.q[S.foot].premultiply(__plQ1);
+    if (toes || swing) P.q[S.toes].premultiply(__plQ1);
+  }
+}
+const __walkBalance = ${walkBalance.toString()};
+const __gatherStep = ${gatherStep.toString()};
+const __driveResponse = ${driveResponse.toString()};
+function __transferWeight(P, rig, fig, legs, walking, dt, force) {
+  const B = P.balance;
+  if (!B || (!walking && !B.active && !force)) return;
+  const shoulders = B.arms.map((bi) => __plV.fromArray(fig.bones[bi].head).applyMatrix4(rig.boneMeshes[bi].matrix).toArray());
+  __walkBalance(B, legs, shoulders, P.max * 3, walking, dt);
+  B.active = Math.abs(force) + Math.abs(B.shift) + Math.abs(B.pelvis) + Math.abs(B.chest) > 1e-6;
+  if (!B.active) return;
+  // Skin matrices map bind-space positions directly into figure space.
+  // Pivot the pelvis about the hips and counter-roll above the lumbar joint.
+  // The hips trail the drive and sink under braking. Keep the feet in
+  // their original world frame so the supporting knee takes up the drop.
+  const carry = -force * P.max * 0.07, sink = -Math.abs(force) * P.max * (force < 0 ? 0.085 : 0.025);
+  const pivot = (matrix, angle, x, z) => {
+    matrix.makeRotationY(angle);
+    __plV.set(x, 0, z).applyMatrix4(matrix);
+    matrix.setPosition(x + B.shift - __plV.x, carry, z + sink - __plV.z);
+  };
+  const L = legs[0].hip, R = legs[1].hip;
+  pivot(B.hips, B.pelvis, (L[0]+R[0])/2, (L[2]+R[2])/2);
+  __plV.fromArray(fig.bones[B.torso].head).applyMatrix4(rig.boneMeshes[B.torso].matrix);
+  pivot(B.upper, B.chest, __plV.x, __plV.z);
+  if (force) {
+    __plA.fromArray(fig.bones[B.torso].head).applyMatrix4(rig.boneMeshes[B.torso].matrix).applyMatrix4(B.upper);
+    const lean = B.lean || (B.lean = new THREE.Matrix4());
+    lean.makeRotationX(-force * 0.13);
+    lean.setPosition(__plB.copy(__plA).sub(__plV.copy(__plA).applyMatrix4(lean)));
+    B.upper.premultiply(lean);
+  }
+  for (let i = 0; i < rig.boneMeshes.length; i++) {
+    const bone = rig.boneMeshes[i];
+    if (!bone || P.at[i]) continue;
+    if (i === B.lumbar) {
+      const m = bone.matrix.elements;
+      m[12] += B.shift; m[13] += carry; m[14] += sink;
+    }
+    else bone.matrix.premultiply(i === B.pelvisIndex ? B.hips : B.upper);
+  }
+  for (const leg of legs) leg.hip = __plV.fromArray(leg.hip).applyMatrix4(B.hips).toArray();
+}
+const __paceBlend = ${paceBlend.toString()};
+const __walkArm = ${walkArm.toString()};
+const __pinJoint = ${pinJoint.toString()};
+const __armPlane = ${armPlane.toString()};
+function __walkUpper(P, rig, fig, weight) {
+  if (weight == null || !P.balance) return;
+  const B = P.balance, bones = fig.bones, meshes = rig.boneMeshes;
+  if (!B.swing) {
+    const find = (id) => bones.findIndex((b, i) => b.id === id && meshes[i]);
+    const group = (match) => bones.flatMap((b, i) => meshes[i] && match(b.id, i) ? [i] : []);
+    B.swing = {
+      chest: group((id, i) => !P.at[i] && i !== B.pelvisIndex && i !== B.lumbar),
+      head: find('head'), face: group((id) => id === 'head' || id === 'jaw'),
+      arms: ['L', 'R'].map((side) => {
+        const upper = find('upperArm' + side), lower = find('foreArm' + side), hand = find('hand' + side);
+        const joined = (a, b) => bones[a]?.tail?.every((v, i) => Math.abs(v - bones[b].head[i]) < 1e-4);
+        const fold = group((id) => id === 'elbowFold' + side || id === 'elbowCrease' + side);
+        // The forearm skin can ride several coaxial twist bones. Apply
+        // the same correction to each, retaining its authored axial roll.
+        const forearm = group((id) => id === 'foreArm' + side || (id.endsWith(side) && /^foreRoll[0-9]+[LR]$/.test(id)));
+        // Infer the closing direction from each digit's rest bend. This
+        // also handles mirrored hands without assuming a world-space axis.
+        const curls = [];
+        for (const [name, amount] of [['thumb', 0], ['index', 0.065], ['middle', 0.09], ['ring', 0.105], ['little', 0.095]]) {
+          const ids = [1, 2, 3].map(n => find(name + n + side));
+          if (ids.includes(-1) || !joined(ids[0], ids[1]) || !joined(ids[1], ids[2])) continue;
+          const dir = i => new THREE.Vector3().fromArray(bones[i].tail).sub(__plV.fromArray(bones[i].head)).normalize();
+          const axis = dir(ids[0]).cross(dir(ids[1]));
+          if (!amount || axis.lengthSq() > 0.005) curls.push({ ids, amount, axis: axis.normalize() });
+        }
+        return {
+          curls, upper, lower, hand, fold, shoulder: [upper], forearm, hinge: [...forearm, ...fold],
+          connected: lower >= 0 && hand >= 0 && joined(upper, lower) && joined(lower, hand),
+          cap: group((id) => id === 'shoulderFold' + side),
+          fingers: group((id) => id.endsWith(side) && /^(hand|thumb|index|middle|ring|little)/.test(id)),
+        };
+      }),
+      turn: new THREE.Matrix4(), angles: new THREE.Euler(),
+    };
+  }
+  const S = B.swing;
+  const at = (v, i, end = 'head') => v.fromArray(bones[i][end]).applyMatrix4(meshes[i].matrix);
+  const rotate = (joint, ids, x, y, z) => {
+    at(__plA, joint);
+    S.turn.makeRotationFromEuler(S.angles.set(x * weight, y * weight, z * weight, 'ZYX'));
+    S.turn.setPosition(__plB.copy(__plA).sub(__plV.copy(__plA).applyMatrix4(S.turn)));
+    for (const i of ids) meshes[i].matrix.premultiply(S.turn);
+  };
+  // Follow the chest's authored yaw. Stabilize the gaze at the skull base.
+  if (weight) {
+    const yaw = S.angles.setFromRotationMatrix(meshes[B.torso].matrix, 'ZYX').z;
+    rotate(B.torso, S.chest, 0, 0, Math.max(-0.025, Math.min(0.025, yaw * 0.42)));
+    if (S.head >= 0 && !rig.headTrack) {
+      const { x, y, z } = S.angles.setFromRotationMatrix(meshes[S.head].matrix, 'ZYX');
+      rotate(S.head, S.face, -x * 0.24, -y * 0.55, -z * 0.62);
+    }
+  }
+  const pitch = (i) => {
+    at(__plA, i, 'tail').sub(at(__plB, i));
+    return Math.atan2(__plA.y, -__plA.z);
+  };
+  // Crossfading absolute bone heads shortens the arm as the blended
+  // rotation carries its tip along an arc. Rejoin only contiguous bind
+  // chains, carrying the elbow skin and every finger with their joint.
+  const pin = (parent, child, ids) => {
+    __pinJoint(meshes, ids, at(__plA, parent, 'tail'), at(__plB, child));
+  };
+  const lateral = (i) => at(__plA, i, 'tail').sub(at(__plB, i)).normalize().x;
+  for (const { upper, lower, hand, shoulder, cap, forearm, fold, fingers, hinge, connected, curls } of S.arms) {
+    if (lower < 0 || hand < 0 || !bones[hand].tail || !bones[upper].tail || !bones[lower].tail) continue;
+    if (weight) {
+      const [elbow, wrist] = __walkArm(pitch(upper), pitch(lower), pitch(hand));
+      rotate(hand, fingers, wrist, 0, 0);
+      rotate(lower, fold, elbow * 0.5, 0, 0);
+      rotate(lower, fingers, elbow, 0, 0);
+      for (const i of forearm) meshes[i].matrix.premultiply(S.turn);
+    }
+    if (!connected) continue;
+    if (weight) {
+      // Share lateral swing across the arm instead of letting the elbow
+      // flare outward while the wrist curls in toward the hip.
+      const [spread, tilt] = __armPlane(lateral(upper), lateral(lower), lateral(hand));
+      rotate(upper, cap, 0, spread * 0.5, 0);
+      rotate(upper, shoulder, 0, spread, 0);
+      rotate(lower, forearm, 0, -spread, 0);
+      rotate(hand, fingers, 0, tilt, 0);
+    }
+    pin(upper, lower, hinge);
+    pin(lower, hand, fingers);
+    if (weight) {
+      // Follow the actual shaft after the elbow and swing-plane corrections.
+      // Rotate the whole hand about the joined wrist, retaining palm roll
+      // and a little of the clip's relaxed deviation.
+      at(__plA, hand, 'tail').sub(at(__plV, hand)).normalize();
+      at(__plB, lower, 'tail').sub(at(__plV, lower)).normalize();
+      __plQ1.setFromUnitVectors(__plA, __plB);
+      S.turn.makeRotationFromQuaternion(__plQh.copy(__PL_I).slerp(__plQ1, 0.72 * weight));
+      at(__plA, hand);
+      S.turn.setPosition(__plB.copy(__plA).sub(__plV.copy(__plA).applyMatrix4(S.turn)));
+      for (const i of fingers) meshes[i].matrix.premultiply(S.turn);
+    }
+    // Rigid digits inherit the palm transform directly. Blending absolute
+    // joint positions independently otherwise separates the knuckles.
+    // Leave articulated gestures intact, including thumb opposition.
+    const flex = weight * (1 + Math.max(-0.55, Math.min(0.55, pitch(upper) * 1.6)));
+    const palm = meshes[hand].matrix;
+    __plQh.setFromRotationMatrix(palm);
+    for (const { ids, amount, axis } of curls) {
+      if (ids.some(i => Math.abs(__plQ1.setFromRotationMatrix(meshes[i].matrix).dot(__plQh)) < 0.999999)) continue;
+      let parent = palm;
+      for (let j = 0; j < 3; j++) {
+        const link = meshes[ids[j]].matrix.copy(parent);
+        if (amount && flex) {
+          at(__plA, ids[j]);
+          __plB.copy(axis).transformDirection(palm);
+          S.turn.makeRotationAxis(__plB, amount * flex * (j === 1 ? 1.2 : j === 2 ? 0.7 : 1));
+          S.turn.setPosition(__plB.copy(__plA).sub(__plV.copy(__plA).applyMatrix4(S.turn)));
+          link.premultiply(S.turn);
+        }
+        parent = link;
+      }
+    }
+  }
+}
+function __plantRig(e, fig, rig) {
   if (!(e.body && e.body.plant) || !Array.isArray(fig.bones)) return null;
   const ix = (id) => fig.bones.findIndex((b) => b.id === id);
-  const sides = ['L', 'R'].map((x) => ({ thigh: ix('thigh' + x), shank: ix('shank' + x), foot: ix('foot' + x), toes: ix('toes' + x), hipFold: ix('hipFold' + x), kneeFold: ix('kneeFold' + x) }));
+  const sides = ['L', 'R'].map((x) => ({ thigh: ix('thigh' + x), shank: ix('shank' + x), foot: ix('foot' + x), toes: ix('toes' + x), hipFold: ix('hipFold' + x), kneeFold: ix('kneeFold' + x), kneeCrease: ix('kneeCrease' + x) }));
   if (sides.some((S) => S.thigh < 0 || S.shank < 0 || S.foot < 0)) return null;
   const at = {}, q = {}, p = {};
   for (const S of sides) for (const k in S) if (S[k] >= 0) { at[S[k]] = k; q[S[k]] = new THREE.Quaternion(); p[S[k]] = [0, 0, 0]; }
   // (a foot's ground more than a third of the hips' height off is a ledge or a hole, not a slope: held there)
   const hipH = Math.max(0.3, (fig.bones[sides[0].thigh].head || [0, 0, 0.9])[2]);
-  return { sides, at, q, p, k: 0, drop: 0, o: [0, 0], max: hipH / 3 };
+  const samples = fig.skinParts && rig.meshes && sides.map((side) => __soleSamples(rig.meshes, side, hipH));
+  const stance = samples && samples.every((a) => a.length) ? { samples } : null;
+  const arms = [ix('upperArmL'), ix('upperArmR')], pelvisIndex = ix('pelvis'), lumbar = ix('lumbar'), torso = ix('torso');
+  const balance = stance && [pelvisIndex, lumbar, torso, ...arms].every((i) => i >= 0 && rig.boneMeshes[i])
+    ? { arms, pelvisIndex, lumbar, torso, hips: new THREE.Matrix4(), upper: new THREE.Matrix4() } : null;
+  return { sides, at, q, p, stance, balance, k: 0, drop: 0, o: [0, 0], max: hipH / 3 };
 }
-function __plantFeet(e, m, rig, fig, dt) {
+function __plantFeet(e, m, rig, fig, dt, armWeight, pace) {
   const P = rig.plant, s = m.scale.z || 1, on = !!e.grounded && !(e.tumble && e.tumble.angle) && !e.castDown && !e.downed;
   P.k += ((on ? 1 : 0) - P.k) * Math.min(1, (dt || 0) * 10);
   const d = [0, 0];
@@ -2501,11 +2748,72 @@ function __plantFeet(e, m, rig, fig, dt) {
   const T = __plantOf(d[0], d[1], P.max), ease = Math.min(1, (dt || 0) * 12);
   P.drop += (T.drop * P.k - P.drop) * ease;
   for (let i = 0; i < 2; i++) P.o[i] += (T.t[i] * P.k - P.o[i]) * ease;
-  m.position.z += P.drop * s;
+  let plan = null;
+  if (P.stance && on) {
+    const walking = pace ? pace.walk : e.moving && /^walk(?:_|$)/i.test(e.locomotion);
+    if (walking) __rollFeet(P, walking);
+    __writeLegs(P, rig, fig);
+    m.updateMatrixWorld(true);
+    const legs = P.sides.map((S, i) => {
+      let sole = Infinity, support, point, previous;
+      const samples = P.stance.samples[i];
+      for (const sample of samples) {
+        sample.mesh.getVertexPosition(sample.i, __plV);
+        if (sample === samples.last) previous = [__plV.x, __plV.y];
+        if (__plV.z < sole) {
+          sole = __plV.z;
+          support = sample;
+          point = [__plV.x, __plV.y];
+        }
+      }
+      samples.last = support;
+      return { point, previous, hip: P.p[S.thigh], knee: P.p[S.shank], ankle: P.p[S.foot], sole, ground: P.o[i] };
+    });
+    const driven = !e.moving || /^(walk|jog|forward)$/.test(e.locomotion);
+    const force = __driveResponse(P.stance, driven ? e.drive : null, e.transform.heading || 0, dt || 0);
+    __transferWeight(P, rig, fig, legs, walking, dt || 0, force);
+    __walkUpper(P, rig, fig, armWeight);
+    if (pace && e.drive && rig.mix.mode === 'idle') {
+      if (!P.gather) P.gather = legs.map((leg) => leg.ankle[1]);
+      for (let i = 0; i < 2; i++) {
+        const lead = P.gather[0] >= P.gather[1] ? i === 0 : i === 1;
+        const step = __gatherStep(rig.mix.w, lead, legs[i].ankle[1] - P.gather[i], P.max * 3);
+        legs[i].step = step;
+        legs[i].sole += step.lift;
+      }
+    } else P.gather = null;
+    plan = __stancePlan(P.stance, legs, m.position, m.rotation.z, s, P.max * 3, !!pace || (!!e.moving && !/^(idle|crouch)$/i.test(e.locomotion)), dt || 0);
+    if (P.gather) for (let i = 0; i < 2; i++) {
+      plan.targets[i][1] += legs[i].step.reach;
+      plan.targets[i][2] += legs[i].step.lift;
+    }
+    if (walking) for (let i = 0; i < 2; i++) {
+      const { hip, ankle, sole } = legs[i], height = P.max * 3;
+      plan.targets[i][2] -= walking * height * __swingDrop(sole / height, (ankle[1] - hip[1]) / height);
+    }
+  } else if (P.stance) {
+    if (P.balance) { P.balance.active = false; P.balance.shift = P.balance.chest = P.balance.pelvis = 0; }
+    P.gather = null;
+    P.stance.vx = undefined;
+    P.stance.locks = null;
+    P.stance.lower = 0;
+  }
+  m.position.z += (P.drop + (plan ? plan.drop : 0)) * s;
   for (let i = 0; i < 2; i++) {
     const S = P.sides[i], H = P.p[S.thigh], K = P.p[S.shank], A = P.p[S.foot];
-    if (Math.abs(P.o[i]) < 1e-5) continue;
-    const R = __legReach(H, K, A, [A[0], A[1], A[2] + P.o[i]]);
+    const target = plan ? plan.targets[i] : [A[0], A[1], A[2] + P.o[i]];
+    // Solve in the translated hip frame, then restore the world-locked
+    // ankle. This preserves both bone lengths and the original knee pole.
+    if (plan && P.balance && P.balance.active) {
+      __plV.fromArray(H).applyMatrix4(P.balance.hips).sub(__plA.fromArray(H));
+      for (const point of [H, K, A]) { point[0] += __plV.x; point[1] += __plV.y; point[2] += __plV.z; }
+      if (S.hipFold >= 0) { P.p[S.hipFold][0] += __plV.x; P.p[S.hipFold][1] += __plV.y; P.p[S.hipFold][2] += __plV.z; }
+      for (const bi of [S.kneeFold, S.kneeCrease, S.toes]) if (bi >= 0) {
+        P.p[bi][0] += __plV.x; P.p[bi][1] += __plV.y; P.p[bi][2] += __plV.z;
+      }
+    }
+    if (Math.hypot(target[0]-A[0], target[1]-A[1], target[2]-A[2]) < 1e-5) continue;
+    const R = __legReach(H, K, A, target, !!e.drive && !!plan && /^(idle|forward|walk|jog)$/.test(rig.mix.mode));
     __plA.set(K[0] - H[0], K[1] - H[1], K[2] - H[2]).normalize(); __plB.set(R.knee[0] - H[0], R.knee[1] - H[1], R.knee[2] - H[2]).normalize();
     __plQ1.setFromUnitVectors(__plA, __plB);
     __plA.set(A[0] - K[0], A[1] - K[1], A[2] - K[2]).normalize(); __plB.set(R.ankle[0] - R.knee[0], R.ankle[1] - R.knee[1], R.ankle[2] - R.knee[2]).normalize();
@@ -2513,10 +2821,13 @@ function __plantFeet(e, m, rig, fig, dt) {
     P.q[S.thigh].premultiply(__plQ1); P.q[S.shank].premultiply(__plQ2);
     if (S.hipFold >= 0) { __plQh.copy(__PL_I).slerp(__plQ1, 0.5); P.q[S.hipFold].premultiply(__plQh); }
     const kx = R.knee[0] - K[0], ky = R.knee[1] - K[1], kz = R.knee[2] - K[2], ax = R.ankle[0] - A[0], ay = R.ankle[1] - A[1], az = R.ankle[2] - A[2];
-    if (S.kneeFold >= 0) { __plQh.copy(__plQ1).slerp(__plQ2, 0.5); P.q[S.kneeFold].premultiply(__plQh); const F = P.p[S.kneeFold]; F[0] += kx; F[1] += ky; F[2] += kz; }
+    for (const bi of [S.kneeFold, S.kneeCrease]) if (bi >= 0) { __plQh.copy(__plQ1).slerp(__plQ2, 0.5); P.q[bi].premultiply(__plQh); const F = P.p[bi]; F[0] += kx; F[1] += ky; F[2] += kz; }
     if (S.toes >= 0) { const F = P.p[S.toes]; F[0] += ax; F[1] += ay; F[2] += az; }
     K[0] += kx; K[1] += ky; K[2] += kz; A[0] += ax; A[1] += ay; A[2] += az;
   }
+  __writeLegs(P, rig, fig);
+}
+function __writeLegs(P, rig, fig) {
   for (const bi in P.at) {
     const mesh = rig.boneMeshes[bi], rh = fig.bones[bi].head, Q = P.q[bi], X = P.p[bi];
     if (!mesh) continue;
@@ -3326,8 +3637,19 @@ ${fires ? `  // (a hold is a clip played once and held: firing, it comes up over
   // where it carries none), never the gait's phase, which stands still on a body that stands; a held idle stays held
   const SC = !e.moving && (mode === 'idle' || mode === e.idleClip) && fig.clips && fig.clips[mode], standing = !!SC && !SC.held && !SC.once && SC.k > 2;
   if (standing) rig.standU = ((rig.standU || 0) + (dt || 0) / (SC.s > 0 ? SC.s : 3)) % 1;
-  ${contactOn ? 'const contactPose = __contactActing(THREE,e,__world.time);\n  ' : ''}const mix = __CW.advanceGaitMix(rig.mix, mode, ${glide ? 'performed ? phaseOfTake : ' : ''}standing ? rig.standU : ${bossOn ? 'BW ? BW.phase : ' : ''}${fires ? 'heldU != null ? heldU : ' : ''}${takes ? `tk ? Math.min(tk.u, 0.999) : ` : ''}${moveset ? `(AP && mode === AP.clip ? AP.phase : ${contactOn ? (acts ? '__fistPhase(e,phase)' : '__fistPhase(e,e.gaitPhase)') : acts ? 'phase' : 'e.gaitPhase'})` : acts ? 'phase' : 'e.gaitPhase'}, dt || 0, ${glide ? 'performed ? 0.045 : ' : ''}${rollClipOn ? "(mode === 'dodge_roll' && e.rule && e.rule.rollClip ? 0.05 : " : ''}${moveset ? "(typeof mode === 'string' && mode.indexOf('mv_') === 0 && e.rule && e.rule.moveset ? e.rule.moveset.blend : " + gaitBlend + ")" : gaitBlend}${rollClipOn ? ')' : ''});${moveset ? '   // (into a move\'s own clip: the moveset\'s blend, its travel waiting it out: no foot slides)' : ''}
-  const w = mix.prevMode ? mix.w * mix.w * (3 - 2 * mix.w) : 1;
+${figPlants ? `  const planted = e.body && e.body.plant && fig.skinParts && e.grounded;
+  const gaitMode = (key) => /^(idle|walk|forward|jog)$/.test(key);
+  if (mode !== rig.mix.mode) {
+    rig.mix.paceTime = planted && gaitMode(mode) && gaitMode(rig.mix.mode) && rig.mix.mode !== 'idle'
+      ? Math.max(e.drive && mode === 'idle' ? 0.36 : 0.21, rig.blendTime || 0) : ${defaultBlend};
+  }
+  if (!planted) rig.mix.pace = null;
+  const paceTime = rig.mix.paceTime ?? ${defaultBlend};
+` : ''}  ${contactOn ? 'const contactPose = __contactActing(THREE,e,__world.time);\n  ' : ''}const mix = __CW.advanceGaitMix(rig.mix, mode, ${glide ? 'performed ? phaseOfTake : ' : ''}standing ? rig.standU : ${bossOn ? 'BW ? BW.phase : ' : ''}${fires ? 'heldU != null ? heldU : ' : ''}${takes ? `tk ? Math.min(tk.u, 0.999) : ` : ''}${moveset ? `(AP && mode === AP.clip ? AP.phase : ${contactOn ? (acts ? '__fistPhase(e,phase)' : '__fistPhase(e,e.gaitPhase)') : acts ? 'phase' : 'e.gaitPhase'})` : acts ? 'phase' : 'e.gaitPhase'}, dt || 0, ${glide ? 'performed ? 0.045 : ' : ''}${rollClipOn ? "(mode === 'dodge_roll' && e.rule && e.rule.rollClip ? 0.05 : " : ''}${moveset ? "(typeof mode === 'string' && mode.indexOf('mv_') === 0 && e.rule && e.rule.moveset ? e.rule.moveset.blend : " + gaitBlend + ")" : gaitBlend}${rollClipOn ? ')' : ''});${moveset ? '   // (into a move\'s own clip: the moveset\'s blend, its travel waiting it out: no foot slides)' : ''}
+${figPlants ? `  const eased = mix.prevMode ? mix.w * mix.w * (3 - 2 * mix.w) : 1;
+  const pace = planted
+    ? __paceBlend(mix.pace || (mix.pace = {}), mix, eased) : null;
+  const w = pace ? pace.w : eased;` : '  const w = mix.prevMode ? mix.w * mix.w * (3 - 2 * mix.w) : 1;'}
   // head-look-at overlay (renderer-convergence step 2, procedural rung): ease the head bone's
   // yaw toward a tracked entity, clamped to a natural range — a runtime joint override no
   // frame stack can express.
@@ -3353,7 +3675,16 @@ ${camera && camera.rule === 'side-map' ? `  // (on a side map, a body with nothi
   // A bake may carry an explicit 'idle' clip (an armed unit's standing hold —
   // unit-rig.js aim lock); standing still then plays it instead of snapping to
   // the raw rest pose. Bakes without one keep the statik rest, byte-identical.
-  const hasIdle = !!fig.clips.idle;
+  const hasIdle = !!fig.clips.idle;${figOffsets ? `
+  if (rig.offsetParts?.length) {
+    const track = (name) => !name || (name === 'idle' && !hasIdle) ? null :
+      __clipLookup(fig.clips, name) || fig.clips.forward || fig.clips[Object.keys(fig.clips)[0]];
+    if (sampleOffsets(rig.weights, fig.correctives.targets, track(mix.mode), mix.phase, track(mix.prevMode), mix.prevPhase, w)) {
+      for (const part of rig.offsetParts) {
+        if (applyOffsets(part.data, rig.weights, part.at.array)) part.at.needsUpdate = true;
+      }
+    }
+  }` : ''}
   // per-slot arm overlay (R17): the active loadout slot can pose the right arm differently (the
   // bazooka's over-shoulder launch). Resolve the overlay for the shown weapon tag; the loop below
   // overrides upperArmR/forearmR/weapon_<tag> from it on the aim-locked clips it covers.
@@ -3417,7 +3748,7 @@ ${figHasLive ? `  const LV = fig.live ? __rigLive(e, rig, dt) : null;
   const TJ = __world.take && fig.face && fig.face.jaws && __world.take.clip.indexOf('talk:') === 0 ? fig.face.jaws[__world.take.clip] : null;
   const tjDeg = TJ ? __rigTrack({ t: TJ.t, w: TJ.d }, Math.min(__world.take.u, 0.999) * TJ.t[TJ.t.length - 1]) || 0 : 0;
   e.talkJaw = tjDeg;   // (where a headless driver reads it)
-` : ''}  ${figPlants ? 'if (rig.plant === undefined) rig.plant = __plantRig(e, fig);\n  ' : ''}for (let bi = 0; bi < fig.bones.length; bi++) {
+` : ''}  ${figPlants ? 'if (rig.plant === undefined) rig.plant = __plantRig(e, fig, rig);\n  ' : ''}for (let bi = 0; bi < fig.bones.length; bi++) {
     const mesh = rig.boneMeshes[bi];
     if (!mesh) continue;
     __rigBone(fig, mix.mode === 'idle' ? (hasIdle ? 'idle' : e.locomotion) : mix.mode, mix.phase, mix.mode === 'idle' && !hasIdle, bi, __rigQA, __rigPA);
@@ -3427,7 +3758,18 @@ ${figHasLive ? `  const LV = fig.live ? __rigLive(e, rig, dt) : null;
       __rigPA[0] += (__rigPB[0] - __rigPA[0]) * (1 - w);
       __rigPA[1] += (__rigPB[1] - __rigPA[1]) * (1 - w);
       __rigPA[2] += (__rigPB[2] - __rigPA[2]) * (1 - w);
-    }${moveset ? `
+${figPlants ? `      if (pace && pace.extra.length) {
+        let sum = 1;
+        for (const part of pace.extra) sum -= part.weight;
+        for (const part of pace.extra) {
+          __rigBone(fig, part.key, part.phase, part.key === 'idle' && !hasIdle, bi, __rigQB, __rigPB);
+          sum += part.weight;
+          const t = part.weight / sum;
+          __rigQA.slerp(__rigQB, t);
+          for (let k = 0; k < 3; k++) __rigPA[k] += (__rigPB[k] - __rigPA[k]) * t;
+        }
+      }
+` : ''}    }${moveset ? `
     // the aim layer: each bone above the hips toward the aim clip's, carried with the spine's base onto the walk's
     if (AL && !AL.lower[bi]) {
       __rigBone(fig, AL.clip, AL.phase, false, bi, __aimQ, __aimP);
@@ -3529,7 +3871,14 @@ ${figHasRide ? `      // (a ridden machine's front turns about the steering axis
     __rigV.set(__rigPA[0] - __rigH.x, __rigPA[1] - __rigH.y, __rigPA[2] - __rigH.z);
     mesh.matrix.compose(__rigV, __rigQA, __RIG_ONE);
   }${figPlants ? `
-  if (rig.plant) __plantFeet(e, m, rig, fig, dt);` : ''}${moveset ? `
+  if (rig.plant) {
+    const free = !e.weapon && !ov && !apAng && !fig.armOverlays && !__entLoadout(e) && e.swingT == null && e.dodgeT == null && e.staggerT == null;
+    // Zero pins the joints without adding walk angles. Null leaves overlays alone.
+    const walkWeight = (mix.mode === 'walk' ? w : 0) + (mix.prevMode === 'walk' ? 1 - w : 0);
+    const gait = !mix.prevMode && /^(idle|walk|jog|forward)$/.test(mix.mode);
+    const armWeight = free && (pace || gait || walkWeight) ? (pace ? pace.walk : walkWeight) : null;
+    __plantFeet(e, m, rig, fig, dt, armWeight, pace);
+  }` : ''}${moveset ? `
   __sidearmProps(e, m, rig, fig, AL);` : ''}${figHasFace ? `
   if (fig.face) ${talking ? `{
     // (a line it says: its face's take on the line's clock, while the scene channel plays it)
@@ -3633,7 +3982,7 @@ ${figDrag ? flailDragScript() : ''}${figLantern ? lanternScript() : ''}${faceIn 
     __fx.push({ obj: flash, born: __world.time, ttl: 0.14, kind: 'burst', base: 1.5, dim: 1 });
   }
 }
-${combat ? combatViewScript(crushOn) : ''}${panoramas ? panoramaScript() : ''}${decks ? deckScript() : ''}${gantries ? gantryScript() : ''}${botTrim ? botTrimScript() : ''}function __syncEntity(e, dt) {
+${combat ? combatViewScript(crushOn) : ''}${panoramas ? panoramaScript() : ''}${decks ? deckScript() : ''}${gantries ? gantryScript() : ''}${botTrim ? botTrimScript() : ''}${directed ? stagedFrame.toString()+'\n' : ''}function __syncEntity(e, dt) {${directed ? '\n  e = stagedFrame(e, __world.cinematic);' : ''}
   let m = __bodies[e.id]; if (!m) return;${figHasToon ? `
   if (m.userData.toonKey) __toonKeyOf(e, m);${botTrim ? ' __botTrim(THREE, e, m);' : ''}` : ''}
   if (e.gone${boardOn ? ' || e.aboard' : ''}) { if (m.visible) m.visible = false; return; }   // wreck finisher: the body detonated and is gone${boardOn ? '; a rider aboard its vehicle (board.js) is inside it' : ''}
@@ -4002,9 +4351,13 @@ window.addEventListener('mouseup', (e) => { if (__mb('lock', e)) __midDown = fal
 // chord suppresses the face button's solo action). Start is the SHELL's (pause) — the world
 // ignores it. Prefs arrive over the game-gamepad sidecar; a shell-less world plays the defaults.
 ${camera?.rule === 'side-map' && !seats ? `window.__mojReadPads = ${livePads.toString()};` : ''}
+function __livePads() {
+  try { return navigator.getGamepads?.() || []; }
+  catch (err) { if (err.name !== 'SecurityError') throw err; return []; }
+}
 let __padOn = true, __padIdx = -1, __padSeen = false;
 // the pad a camera or watch control reads outside the pilot's poll: the one the pilot holds, else the first connected
-const __padNow = () => { if (!__padOn || !navigator.getGamepads) return null; const ps = navigator.getGamepads(); if (__padIdx >= 0 && ps[__padIdx] && ps[__padIdx].connected) return ps[__padIdx]; for (let i = 0; i < ps.length; i++) if (ps[i] && ps[i].connected) return ps[i]; return null; };
+const __padNow = () => { if (!__padOn || !navigator.getGamepads) return null; const ps = __livePads(); if (__padIdx >= 0 && ps[__padIdx] && ps[__padIdx].connected) return ps[__padIdx]; for (let i = 0; i < ps.length; i++) if (ps[i] && ps[i].connected) return ps[i]; return null; };
 const __padCfg = { deadZone: 0.15, lookScale: 18, invertY: false };   // lookScale: px-equivalent per frame at full deflection
 window.__mojPad = { active: () => __padOn && __padSeen, cfg: __padCfg };   // read by the pause legend (__controlRows)
 window.addEventListener('gamepadconnected', (e) => { __padSeen = true; __padIdx = e.gamepad.index; });
@@ -4096,12 +4449,12 @@ window.__mojWcHide = __wcHide;   // the pause sidecar closes the selector when t
 ${touchLayer ? `${touchScript(touchLayer, { view: touchView })}` : ''}function __pollPad() {
 ${seats ? `  // SEATS: seat 1 reads only its own pad (none when the keyboard is its controller), never another seat's
   if (__seat1 === 'keyboard') return null;
-  if (__seat1) { __padIdx = +__seat1.slice(4); const __sp = navigator.getGamepads ? navigator.getGamepads()[__padIdx] : null; if (!__sp || !__sp.connected) return null; }
+  if (__seat1) { __padIdx = +__seat1.slice(4); const __sp = navigator.getGamepads ? __livePads()[__padIdx] : null; if (!__sp || !__sp.connected) return null; }
 ` : ''}${touchLayer ? `  // the screen's virtual pad (touch.js) when no real one is connected: read through the same bindings, never counted
   // as a pad the player plugged in (the legend, the prompts and the printed layout stay the keyboard's)
   const __tp = __touchPad();
 ${camera?.rule === 'side-map' && !seats ? sidePadPoll + '\n' : `  if ((!__padOn || !navigator.getGamepads) && !__tp) return null;
-  const pads = __padOn && navigator.getGamepads ? navigator.getGamepads() : [];
+  const pads = __padOn && navigator.getGamepads ? __livePads() : [];
   let g = (__padIdx >= 0 && pads[__padIdx] && pads[__padIdx].connected) ? pads[__padIdx] : null;
   if (!g) { for (let i = 0; i < pads.length; i++) if (pads[i] && pads[i].connected) { g = pads[i]; __padIdx = i; break; } }
 `}  if (!g && __tp) g = __tp;
@@ -4110,7 +4463,7 @@ ${camera?.rule === 'side-map' && !seats ? sidePadPoll + '\n' : `  if ((!__padOn 
   if (!__virt) __padSeen = true;
   // the pad's printed layout (Xbox, PlayStation, Nintendo): the glyphs it shows, and where confirm / cancel sit
   const __lay = __virt ? __padLayout : __CTL.padLayout(g.id);` : `${camera?.rule === 'side-map' && !seats ? sidePadPoll + '\n' : `  if (!__padOn || !navigator.getGamepads) return null;
-  const pads = navigator.getGamepads();
+  const pads = __livePads();
   let g = (__padIdx >= 0 && pads[__padIdx] && pads[__padIdx].connected) ? pads[__padIdx] : null;
   if (!g) { for (let i = 0; i < pads.length; i++) if (pads[i] && pads[i].connected) { g = pads[i]; __padIdx = i; break; } }
 `}  if (!g) { __wcHide(); __wcPrevRB = false; return null; }
@@ -4360,7 +4713,7 @@ if (__world.camera) { controls.enabled = false; __ctrlOwnsCamera = true; }
 // Flips the follow rule's live \`reverse\` flag; the rule eases the swing as an orbit. HUD button + V.
 if (__world.camera && __world.camera.rule.type === 'follow') {
   const __rvBtn = document.createElement('button');
-  __rvBtn.textContent = 'reverse view';
+${directed ? '  (' + mountRearView.toString() + ')(__rvBtn, __world, __padNow, __CTL, () => __BIND, __DEV, () => __mojPaused);\n' : `  __rvBtn.textContent = 'reverse view';
   const __rvFlip = () => { const r = __world.camera.rule; r.reverse = !r.reverse; __rvBtn.classList.toggle('on', !!r.reverse); };
   __rvBtn.classList.toggle('on', !!__world.camera.rule.reverse);
   __rvBtn.onclick = __rvFlip;
@@ -4368,7 +4721,7 @@ if (__world.camera && __world.camera.rule.type === 'follow') {
   // the pad's reverse view (its binding: D-pad down), on the press edge, polled with the frame
   let __rvPadWas = false;
   (function __rvPad() { requestAnimationFrame(__rvPad); const g = __padNow(); const on = !!g && __CTL.held(__BIND, 'reverseView', 'gamepad', __CTL.gamepadRead(g, __DEV)); if (on && !__rvPadWas) __rvFlip(); __rvPadWas = on; })();
-  hud.appendChild(__rvBtn);
+`}  hud.appendChild(__rvBtn);
 }
 ${faunaOnly ? '' : `// AI ATTACK toggle (worlds with ai-ambient suits): a HUD button twin of the G key. The click only
 // INJECTS the shared input edge — the engine flips world.aiEnabled in stepWorld, so live play and
@@ -4544,7 +4897,7 @@ if (__armed && !__world.spectate${sfPilot ? ' && false' : ''}) {
     + '<svg id="__rlRing" width="46" height="46" viewBox="0 0 52 52" style="display:none">'
     +   '<circle cx="26" cy="26" r="' + __rl + '" fill="none" stroke="#26303f" stroke-width="4"/>'
     +   '<circle id="__rlArc" cx="26" cy="26" r="' + __rl + '" fill="none" stroke="#7fd4ff" stroke-width="4" stroke-linecap="round" transform="rotate(-90 26 26)" stroke-dasharray="' + __circ.toFixed(1) + '" stroke-dashoffset="' + __circ.toFixed(1) + '"/></svg>';
-  wrap.appendChild(__panel);
+  __panel.classList.add('moj-c-weapon'); wrap.appendChild(__panel);
   __wep = { e: __armed, W, lo: __lo, retInner: __retInner, ret: __ret, core: __ret.querySelector('#__rcore'),
     dot: __ret.querySelector('#__rdot'), stat: __ret.querySelector('#__rstat'), charge: __ret.querySelector('#__rcharge'), charged: __ret.querySelector('#__rchgReady'), ray: new THREE.Raycaster(), rayO: new THREE.Vector3(), rayD: new THREE.Vector3(),
     iconFor: __iconFor, iconEl: __panel.querySelector('#__wepIcon'), iconKey: null,
@@ -5584,7 +5937,11 @@ const __rlTex = (() => {
     streak: mk(128, 8, (x, w) => { const g = x.createLinearGradient(0, 0, w, 0); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.75, 'rgba(255,255,255,1)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 3, w, 2); x.globalAlpha = 0.35; x.fillRect(0, 1, w, 6); }),
   };
 })();
-const __rlSprite = (tex, col, op) => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, color: new THREE.Color(col), transparent: true, opacity: op, blending: THREE.AdditiveBlending, depthWrite: false })); s.raycast = function () {}; return s; };
+${surveyKit ? `${buildHydraDrone.toString()}
+${hydraFleet.toString()}
+${trackHydra.toString()}
+const drawMining = (${beamFX.toString()})(THREE,scene,__world,__rlTex.soft);
+` : ''}const __rlSprite = (tex, col, op) => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, color: new THREE.Color(col), transparent: true, opacity: op, blending: THREE.AdditiveBlending, depthWrite: false })); s.raycast = function () {}; return s; };
 const __rlA = new THREE.Vector3(), __rlB = new THREE.Vector3(), __rlDir = new THREE.Vector3(), __rlPerp = new THREE.Vector3(), __rlFwd = new THREE.Vector3(), __rlZ = new THREE.Vector3(0, 0, 1);
 // THE BLAST (gameworld/feel/round-look.js blastLook): a shot's impact and an explosion drawn in the shot's own light: a
 // white-hot core flashing first and fading fastest, the hue saturated round it and deeper at its edge, a halo; shock
@@ -6251,13 +6608,13 @@ function __updateClashes() {
 const __jetZ = new THREE.Vector3(0, 0, 1);
 const __jetQ = new THREE.Quaternion();
 function __updateThrusters(dt) {
-  for (const e of __world.entities) {
+  for (const ${directed ? 'actor' : 'e'} of __world.entities) {${directed ? '\n    const e = stagedFrame(actor, __world.cinematic);' : ''}
     const body = __bodies[e.id], rf = body && body.userData && body.userData.rigFig;${figEdges ? `
     if (rf && rf.edge) __edgeStep(rf.edge, e);` : ''}
     if (!rf || !rf.jets) continue;
     const want = Math.max(0, Math.min(1, e.thrust || 0));
     rf.thrustAmt = (rf.thrustAmt || 0) + (want - (rf.thrustAmt || 0)) * Math.min(1, (dt || 0) * 16);
-    const amt = rf.thrustAmt;
+    const amt = rf.thrustAmt;${figFlames && vehicleBloom ? '\n    const vector = e.driveBurn && rf.jets.some(j=>j.pulse) ? driveVector(THREE, rf, e, __world.time, dt, amt) : null;' : ''}
     // thrust VECTORING: the engine's e.thrustYaw is the dash direction as a body-frame yaw
     // (0 = forward, + = right); the BACKPACK jets swivel so the exhaust blows OPPOSITE the
     // dash (left dash → flames out to the right). Eased as a heading vector (cos/sin) so a
@@ -6268,7 +6625,7 @@ function __updateThrusters(dt) {
     rf.jetVY = (rf.jetVY || 0) + (Math.sin(ty) - (rf.jetVY || 0)) * k;
     const jyaw = Math.atan2(rf.jetVY, rf.jetVX);
     for (let i = 0; i < rf.jets.length; i++) {
-      const j = rf.jets[i];
+      const j = rf.jets[i];${figFlames && vehicleBloom ? '\n      if (j.pulse) { if (vector) j.step(__world.time, vector.power, vector.dir, vector.rate, vector.flash, vector.assault); else j.step(__world.time, amt); continue; }\n      if (vector && j.kind === "flame" && !j.main) { j.holder.visible = false; if(j.flare)j.flare.visible=false; continue; }' : ''}
       if (amt < 0.02) { if (j.holder.visible) j.holder.visible = false;${figDrives || figFlames ? ' if (j.flare) j.flare.visible = false;' : ''} continue; }
       j.holder.visible = true;${figFlames ? `
       if (j.kind === 'flame') { __flameStep(j, amt, i); continue; }` : ''}${figDrives ? `
@@ -6572,7 +6929,7 @@ function __frameRefit(build) {
   // (under a roof the level's own: its ground looked for from a step, its works stopping the frame as wide as it stood)
   const R0 = P.rule, inside = R0.probe != null ? { probe: R0.probe, ...(R0.collideRadius != null ? { collide: { radius: R0.collideRadius, height: R0.collideHeight, step: R0.step } } : {}) } : {};
   const raw = K.frameEntity(build, { id: P.id, at: P.transform.pos.slice(), heading: P.transform.heading, pilot: true, figure: name, gravity: R0.gravity, bound: R0.bound, mounts: K.frameMounts(build), ...inside });
-  const N = __CW.createWorld({ entities: [raw], pilot: P.id }).byId[P.id];
+${surveyKit ? '  (' + fitSurveyKit.toString() + ')(raw.rule);\n' : ''}  const N = __CW.createWorld({ entities: [raw], pilot: P.id }).byId[P.id];
   for (const k of ['rule', 'pilotRule', 'body', 'poise', 'poiseMax', 'poiseRegen', 'hpMax']) if (N[k] !== undefined) P[k] = N[k];
   const old = __bodies[P.id];
   if (old) scene.remove(old);
@@ -6882,7 +7239,7 @@ ${glide ? `  // Read the posed bone after both bodies sync. Keep the camera's wo
     }
     e.transform.pos = p.toArray();
   }
-` : ''}  if (__ctrlOwnsCamera${xr ? ' && !__xrCtl' : ''}) __driveCamera(dt);${shipSea?.harbor ? " if (__harbor) __harbor(__world.camera, __world.byId.ship, dt);" : ""}${seats && seats.frame === 'split' ? '\n  __splitDrive(dt);   // (a view a seat: its camera)' : ''}${xr ? '   // (in the headset the head is the camera)' : ''}${figPose ? `
+` : ''}  if (__ctrlOwnsCamera${xr ? ' && !__xrCtl' : ''}) __driveCamera(dt);${shipSea?.harbor ? " if (__harbor) __harbor(__world.camera, __world.byId.ship, dt);" : ""}${seats && seats.frame === 'split' ? '\n  __splitDrive(dt);   // (a view a seat: its camera)' : ''}${xr ? '   // (in the headset the head is the camera)' : ''}${gForce ? '\n  window.__mojFrame?.accelerate?.(__ctrlOwnsCamera && !__world.cinematic ? __world.byId[__world.pilotId] : null, __world.time);' : ''}${figPose ? `
   __poseFrame();   // (the pose grade cut in on the figures a close shot is on)` : ''}${figFar ? `
   __farFrame();   // (a figure far off drawn as its far twin)` : ''}${tempoLook ? `
   // a moment's look over the world's grade (channels/grade.js), by the moment's weight; its impact frame hard for its
@@ -6899,7 +7256,7 @@ ${glide ? `  // Read the posed bone after both bodies sync. Keep the camera's wo
   __updateWepHud();   // after the camera is positioned, so the reticle projects onto the current frame
   __updateBoostHud();
   __updateRadar();${lock ? '\n  __updateLock();' : ''}
-  __updateHpHud();
+${surveyKit ? '  drawMining(__world.byId[__world.pilotId]); trackHydra(__world,__bodies);\n' : ''}  __updateHpHud();
   __updateEnemyHp();
   __updateMatchHud();
   __updateTutorialHud();
@@ -7153,7 +7510,7 @@ function __mojBackdrop(from, look, shift) {
     }
   })();
 })();
-` : ''}window.__mojCtrl = { world: __world,${exposeBodies ? ' bodies: __bodies,' : ''}${backdrop ? ' backdrop: __mojBackdrop,' : ''}${breakables ? ' restore: (id) => __CW.restoreBlock(__world, id),' : ''}${heldOn ? ' carryIn: (keys) => __CW.carryIn(__world, keys),' : ''}${rupa && breakables ? ' strike: (id, joules, how, src) => __CW.strikeBlock(__world, id, joules, how, src), heat: (id, joules) => __CW.heatBlock(__world, id, joules), physics: __CW.rupaPhysics,' : ''}${gusts ? ' air: __CW.vayoAir,' : ''} step: (dt, input) => stepControllable(dt, input), cast: (ops) => __CW.castOps(__world, ops),${framePilot ? ' groundAt: (x, y, z) => __ground([x, y, z]),' : ''}${acts ? ' ground: (x, y, z) => __ground([x, y, z]), project: (x, y, z) => { const v = new THREE.Vector3(x, y, z).project(camera); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight, v.z]; },' : ''} facts: (prev) => __CW.castFacts(__world, prev), interacts: () => __interactN, label: (id) => { const f = __padOn && __padSeen && __usePad ? 'gamepad' : 'keyboard', c = (__BIND.bind[f][id] || [])[0]; return c ? __CTL.label(__DEV, f, c, __padLayout) : ''; } };${gunplay || armHeld ? gunplayScript(armHeld ? { held: true } : undefined) : ''}${aimView ? aimViewScript() : ''}${carry ? carryScript() : ''}${sightShown ? sightScript() : ''}${alarm ? alarmScript() : ''}${knockout ? knockoutScript() : ''}${heave ? heaveScript() : ''}${ghost ? ghostScript() : ''}${bossOn || minesOn ? bossViewScript() : ''}${mission ? missionScript() : ''}${vayoOn ? vayoTrailScript() : ''}${knock ? knockFxScript() : ''}${turretOn ? turretScript() : ''}${boatOn || shipSea ? boatWaterScript(shipSea) : ''}${camera && camera.rule === 'side-map' ? shotLightScript({decks,more:combat?'__combat.lights':undefined}) : orbs && !(scrollOn && entities.some((e) => e && e.rule && (e.rule.arsenal || e.rule.type === 'scroll-foe'))) ? ORB_LIGHTS + shotLightScript({ more: '__orbLights' }) : ''}${heldOn ? heldGatesScript() : ''}${exploredOn ? exploredViewScript(explored.map) : ''}${scrollOn && entities.some((e) => e && e.rule && (e.rule.arsenal || e.rule.type === 'scroll-foe')) ? `${scrollPodsScript()}${shotLightScript({ more: '__SPV.lights' })}` : ''}${camera && camera.rule === 'side-map' && Array.isArray(camera.zones) && camera.zones.some((z) => z && z.shut) ? shutterScript(camera.zones.some((z) => z && z.gate) ? { gate: true } : undefined) : ''}${entities.some((e) => e && e.body && e.body.steam && Array.isArray(e.body.steam.vents) && e.body.steam.vents.length) ? steamScript() : ''}${rockOn ? rockScript() : ''}${moveset ? specialsPaletteScript() : ''}${roll ? `
+` : ''}window.__mojCtrl = { world: __world,${camera?.surveyIntro && entities.some(e=>e.id==='cole') ? ` surveyArrival: (${surveyArrival.toString()})(THREE, scene, camera, __world, __ground, ${frameWear ? '__frameWearShader' : 'null'}, ${JSON.stringify(arrivalScore)}),` : ''}${exposeBodies ? ' bodies: __bodies,' : ''}${backdrop ? ' backdrop: __mojBackdrop,' : ''}${breakables ? ' restore: (id) => __CW.restoreBlock(__world, id),' : ''}${heldOn ? ' carryIn: (keys) => __CW.carryIn(__world, keys),' : ''}${rupa && breakables ? ' strike: (id, joules, how, src) => __CW.strikeBlock(__world, id, joules, how, src), heat: (id, joules) => __CW.heatBlock(__world, id, joules), physics: __CW.rupaPhysics,' : ''}${gusts ? ' air: __CW.vayoAir,' : ''} step: (dt, input) => stepControllable(dt, input), cast: (ops) => __CW.castOps(__world, ops),${framePilot ? ' groundAt: (x, y, z) => __ground([x, y, z]),' : ''}${acts ? ' ground: (x, y, z) => __ground([x, y, z]), project: (x, y, z) => { const v = new THREE.Vector3(x, y, z).project(camera); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight, v.z]; },' : ''} facts: (prev) => __CW.castFacts(__world, prev), interacts: () => __interactN, label: (id) => { const f = __padOn && __padSeen && __usePad ? 'gamepad' : 'keyboard', c = (__BIND.bind[f][id] || [])[0]; return c ? __CTL.label(__DEV, f, c, __padLayout) : ''; } };${gunplay || armHeld ? gunplayScript(armHeld ? { held: true } : undefined) : ''}${aimView ? aimViewScript() : ''}${carry ? carryScript() : ''}${sightShown ? sightScript() : ''}${alarm ? alarmScript() : ''}${knockout ? knockoutScript() : ''}${heave ? heaveScript() : ''}${ghost ? ghostScript() : ''}${bossOn || minesOn ? bossViewScript() : ''}${mission ? missionScript() : ''}${vayoOn ? vayoTrailScript() : ''}${knock ? knockFxScript() : ''}${turretOn ? turretScript() : ''}${boatOn || shipSea ? boatWaterScript(shipSea) : ''}${camera && camera.rule === 'side-map' ? shotLightScript({decks,more:combat?'__combat.lights':undefined}) : orbs && !(scrollOn && entities.some((e) => e && e.rule && (e.rule.arsenal || e.rule.type === 'scroll-foe'))) ? ORB_LIGHTS + shotLightScript({ more: '__orbLights' }) : ''}${heldOn ? heldGatesScript() : ''}${exploredOn ? exploredViewScript(explored.map) : ''}${scrollOn && entities.some((e) => e && e.rule && (e.rule.arsenal || e.rule.type === 'scroll-foe')) ? `${scrollPodsScript()}${shotLightScript({ more: '__SPV.lights' })}` : ''}${camera && camera.rule === 'side-map' && Array.isArray(camera.zones) && camera.zones.some((z) => z && z.shut) ? shutterScript(camera.zones.some((z) => z && z.gate) ? { gate: true } : undefined) : ''}${entities.some((e) => e && e.body && e.body.steam && Array.isArray(e.body.steam.vents) && e.body.steam.vents.length) ? steamScript() : ''}${rockOn ? rockScript() : ''}${moveset ? specialsPaletteScript() : ''}${roll ? `
 // ---- THE ROLL (worlds/controllable/roll.js): what this level's seed picks on it. Applied once, where the level starts:
 // by the seed its shell sends with game-init${rollWaits ? '' : ' (this page has no game channel: the reference roll, seed 1)'}. A thing rolled away never stood: it leaves the colliders
 // (the runtime's) and the scene (taken out, not hidden: the ground's ray and the camera's meet nothing where it was).

@@ -596,6 +596,13 @@ export function buildCore(E) {
       for (const o of BODY_OWNERS) { const v = !!o.fn(e, ein, dt, state, world); owns[o.key] = v; owned = owned || v; }
       for (const a of ENTITY_ASSERTS) a.fn(e, dt, owns, state);
       const fn = RULES[e.rule.type];
+      // Scripted routes still advance. Enemy attack channels (including
+      // lingering triggers and missiles independent of the AI) stay quiet.
+      if (state.cinematic && e.team === 'foes') {
+        e.aiFire = 0; e.frInput = {}; e.lunge = null;
+        if (!e.route && !e.glide) e.moving = false;
+        continue;
+      }
       if (fn && !owned) fn(e, ein, dt, world);
       else for (const s of SUPPRESSED_TICKS) s.fn(e, dt);
       for (const a of ENTITY_ACTIONS) a.fn(e, ein, dt, state, world, owns);

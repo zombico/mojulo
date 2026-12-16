@@ -1,3 +1,4 @@
+import { fitSurveyKit } from '../assault-frame/survey-kit.js';
 import { connectShops } from '../game/city-services.js';
 /**
  * THE LEVELS MADE PLAYABLE — each stage of a gameworld's levels as a world the hero pilots. A level is laid as one walk
@@ -216,6 +217,7 @@ import { readBuildingParked, parkIn, paintOfDress } from '../vehicle-registry/pa
 import { industrialPlan, industrialManifest } from './mission-industrial.js';
 import { roleOf } from '../era/stocking.js';
 import { camoForSetting } from '../car-designer/livery-cut.js';
+import { deliveryGuide } from './delivery-goal.js';
 import { gridEnds } from '../level/grid-ends.js';
 import { isPaged } from '../folk/pages.js';
 
@@ -602,7 +604,7 @@ export function frameFieldEnds(stage) {
   const C = readGeocube(stage.manifest.cube), airless = !!(C.light.heavens && C.light.heavens.void);
   const x = cx, y = r3(cy - half * 0.55), ex = cx, ey = r3(cy + half * 0.8);
   // (under a roof, a works' field: its ground looked for a step over a frame's feet, its works' solids stopping it)
-  const frame = { half, centre: [cx, cy], spawn: [x, y, g(x, y)], heading: Math.PI / 2, bound: [r3(cx - half), r3(cy - half), r3(cx + half), r3(cy + half)], gravity: stage.frame.gravity === undefined ? FRAME_WORLD.gravity : frameGravity(stage.frame.gravity), build: stage.frame.build ?? 'vanguard', palette: stage.frame.palette ?? 'federation', ...(stage.frame.profile ? { profile: stage.frame.profile } : {}),
+  const frame = { half, centre: [cx, cy], spawn: [x, y, g(x, y)], heading: Math.PI / 2, bound: [r3(cx - half), r3(cy - half), r3(cx + half), r3(cy + half)], gravity: stage.frame.gravity === undefined ? FRAME_WORLD.gravity : frameGravity(stage.frame.gravity), build: stage.frame.build ?? 'vanguard', palette: stage.frame.palette ?? 'federation', ...(stage.frame.kit ? { kit: stage.frame.kit } : {}), ...(stage.frame.direction ? { direction: stage.frame.direction } : {}), ...(stage.frame.profile ? { profile: stage.frame.profile } : {}),
     ...(F.indoor ? { indoor: true, probe: FRAME_INDOOR.probe, collide: FRAME_INDOOR.collide } : {}), ...(stage.frame.garage ? { garage: true } : {}), ...(stage.frame.shop ? { shop: stage.frame.shop.slice() } : {}), ...(stage.frame.flavor ? { flavor: stage.frame.flavor } : {}), ...(airless ? { airless: true, dust: parseInt((C.colour.sand ?? C.colour.floor).slice(1), 16) } : {}) };
   const out = { spawn: frame.spawn.slice(), heading: frame.heading, exit: [ex, ey, g(ex, ey)], exitFrom: 'the field\'s far side', planar: false, beats: [], hazards: [] };
   for (const [k, v] of Object.entries({ ground: g, rocks: null, frame, airLaws: [], colliders: F.colliders ?? [] })) Object.defineProperty(out, k, { value: v, enumerable: false });
@@ -1409,6 +1411,7 @@ function levelOrder(G, stage, { ref, heroRef, start = null, costar = null, heroG
   // what the game lets break stays broken (the aftermath mechanic: the breaks kept in the world's aftermath slice)
   const after = mechanics?.destruction && mechanics.destruction !== 'none' ? [{ kind: 'aftermath', slice: AFTERMATH_SLICE }] : [];
   const game = { levelRef: ref, mechanics: [...doorMechs, ...(lane ? placed.map((m) => onLane(m, lane)) : placed), ...after], fall: { mode: 'respawn' }, ...(ways && ways.arrive.length ? { arrive: ways.arrive.map((a) => a.from) } : {}), ...(stage.section === 'mission' || journey(G) ? { complete: false } : {}) };
+  if (G.levels?.[stage.level]?.goal?.deliver?.before === 'dusk') game.on = { dusk: { end: 'fail' } };
   // THE LEVEL'S OWN SAVE (a played city with jobs: one long level, scene/channels/game.js `save`): what it keeps, and the
   // moments it is kept at; the game's shell holds it and hands it back on a continue
   if (ways?.save) game.save = ways.save;
@@ -1442,6 +1445,7 @@ function levelOrder(G, stage, { ref, heroRef, start = null, costar = null, heroG
     // its shoulder, the chase pitched with its aim
     const F = ends.frame, fig = `frame-${typeof F.build === 'string' ? F.build : 'own'}`;
     const e0 = frameEntity(F.build, { id: 'player', at: F.spawn, heading: F.heading, pilot: true, figure: fig, gravity: F.gravity, bound: F.bound, mounts: frameMounts(F.build), ...(F.probe ? { probe: F.probe, collide: F.collide } : {}) });
+    if (F.kit === 'survey') fitSurveyKit(e0.rule);
     // (the hangar before the operation, frame-garage.js: the frame fitted from the parts the player has, its stock's
     // and the save's; the build it goes out in kept in the save)
     // (and a level that opens on a scene, a dock's arrival: the hangar opens once that scene is over, never under it)
@@ -1449,7 +1453,7 @@ function levelOrder(G, stage, { ref, heroRef, start = null, costar = null, heroG
     if (F.garage) e0.rule.garage = { owned: garageOwned(F.build), ...(F.shop ? { shop: Object.fromEntries(F.shop.map((id) => [id, partPrice(id)])) } : {}), ...(opener ? { after: `scene-end:${opener.id}` } : {}) };
     pilotPart = {
       figures: { [fig]: { assault: { build: F.build, palette: F.palette, ...(F.profile ? { profile: F.profile } : {}) } } }, entities: [e0], ...(ends.colliders.length ? { colliders: ends.colliders } : {}),
-      camera: { rule: 'follow', target: 'player', ...FRAME_CAMERA },
+      camera: { rule: 'follow', target: 'player', ...FRAME_CAMERA, ...(F.kit ? { frameKit: F.kit, scanTimes: (G.levels[stage.level].goal?.operation?.tasks || []).map(t => t.scan ? t.seconds : null) } : {}), ...(F.direction ? { frameDirection: 'cinematic', ...(F.direction === 'another-rock' ? { surveyIntro: true } : {}) } : {}) },
       events: playerWorld({ heroRef: 'none', id: 'player', title: name, controls: `${OPERATION_LEGEND}${legend ? ` · ${legend}` : ''}` }).events || {},
       // (the page's smoke, world-scene.js `smoke`: billows down a bazooka's, a mortar's and a missile's trail, a rolling
       // cloud where each bursts, the dust a boost raises off the land)
@@ -1789,6 +1793,10 @@ function levelOrder(G, stage, { ref, heroRef, start = null, costar = null, heroG
   // THE DAMAGE RING (damage-ring.js): a quick shooter's level on foot and a deathmatch say where each hit came from, round
   // the aim (their HUD is the page's own; a mission draws it in its own HUD). Any other level, as it was
   const ringed = !MX && stage.section !== 'airspace' && (G.quick?.goal === 'deathmatch' || G.levels?.[stage.level]?.deathmatch !== undefined || (G.quick?.goal === 'shoot' && G.quick.craft === undefined)) && !!X0?.pilot?.weapon;
+  if (G.levels?.[stage.level]?.goal?.deliver) {
+    pilotPart = { ...pilotPart, guide: deliveryGuide(game.mechanics, game.on?.dusk?.end === 'fail') };
+    if (pilotPart.camera?.rule === 'overhead') pilotPart.camera = { ...pilotPart.camera, dist: 31, tilt: 1.11 };
+  }
   let manifest = armLevel(G, { ...stage.manifest, ...(strip ?? {}), title: name, ...pilotPart, ...(play ? { play } : {}), ...(blocks ? { blocks } : {}), ...(roll ? { roll } : {}), ...(ringed ? { damageRing: true, mission: shooterHudUi(G, ends.arena ? { rect: [ends.arena.centre[0] - ends.arena.plan.half, ends.arena.centre[1] - ends.arena.plan.half, ends.arena.centre[0] + ends.arena.plan.half, ends.arena.centre[1] + ends.arena.plan.half] } : {}) } : {}), ...(mechanics?.destruction ? { destruction: mechanics.destruction } : {}), ...(mechanics?.scars ? { scars: mechanics.scars } : {}), ...(audio ? { audio } : {}), ...(G.style?.pixel ? { pixel: G.style.pixel } : {}), ...juiceOf(G), ...tempoOf(G), ...keyingOf(G), ...meterOf(G), ...gradeOf(G, stage.manifest), ...figuresOf(), ...(seats ? { seats } : {}), ...(stageMounts(G, stage) ? { mounts: stageMounts(G, stage) } : {}), game });
   // A FLEET in it (a sortie's capital ships and stations, fleet/): its blocks the airspace's to draw, the level under
   // destructible physics, weightless (matter.g 0), its blows at a space fight's power (FLEET_POWER: a fighter's bolt
@@ -2882,6 +2890,7 @@ export function gameStore(world, book) {
   if (G.topology === 'interconnected' && G.links.some((l) => l.key && !pk.has(l.key))) slices.push({ name: 'bag', kind: 'inventory' });
   // a world with errands carries what they fetch in the bag (errand.js)
   else if (G.errands?.length || G.hidden) slices.push({ name: 'bag', kind: 'inventory' });
+  else if (G.levels[G.ids[0]]?.goal?.deliver) slices.push({ name: 'bag', kind: 'inventory', init: { items: { parcel: Object.keys(G.levels[G.ids[0]].goal.deliver.stops).length } } });
   // a level whose goal collects picks up into the bag (its own goal: quick.js levelGoalMechanics)
   else if (G.ids.some((id) => G.levels[id].goal?.collect)) slices.push({ name: 'bag', kind: 'inventory' });
   // a sketched map whose scenario finds things picks them up into the bag (level/map-sketch.js scenario `find`)

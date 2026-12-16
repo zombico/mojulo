@@ -372,6 +372,10 @@ export function gait(params = {}, base = null) {
     const phase = ((((rawPhase || 0) * p.cadence) % 1) + 1) % 1;
     const cyc = SM.cos(TAU_G * phase);                       // +1 = left leg fully forward
     const sway = SM.sin(TAU_G * (phase - 0.5));              // lists toward the bearing leg
+    // The shoulder girdle follows the trunk. Let the arm and then the
+    // forearm reverse later, with the same phase shift on both sides.
+    const arm = p.armLag ? SM.cos(TAU_G * (phase - p.armLag)) : cyc;
+    const bend = p.armLag ? SM.cos(TAU_G * (phase - p.armLag * 1.5)) : null;
     // crossover: each leg adducts toward the midline in step with how FORWARD it is — so the
     // stepping foot scissors across as it plants front-and-centre, then opens back out to hip
     // width on its push-off half. Left adducts with −yaw, right with +yaw (toward centre).
@@ -401,15 +405,16 @@ export function gait(params = {}, base = null) {
       toeL: p.toeRoll * Math.max(0, SM.sin(TAU_G * (phase - 0.25))),
       toeR: p.toeRoll * Math.max(0, SM.sin(TAU_G * (phase - 0.75))),
       // arms counter-swing (left arm forward with the right leg).
-      shL: { pitch: -p.armSwing * cyc },
-      shR: { pitch: p.armSwing * cyc },
-      elbowL: p.elbowBase + p.elbowSwing * swing(phase),
-      elbowR: p.elbowBase + p.elbowSwing * swing(phase - 0.5),
+      // Optional shoulder abduction for clearance around a flared garment.
+      shL: { pitch: -p.armSwing * arm, ...(p.armOut ? { yaw: p.armOut } : {}) },
+      shR: { pitch: p.armSwing * arm, ...(p.armOut ? { yaw: -p.armOut } : {}) },
+      elbowL: p.elbowBase + p.elbowSwing * (bend === null ? swing(phase) : .5 * (1 - bend)),
+      elbowR: p.elbowBase + p.elbowSwing * (bend === null ? swing(phase - 0.5) : .5 * (1 + bend)),
       // hands: a relaxed finger curl, the wrist giving with the arm swing (the hand trails the
       // forearm, antiphase L/R) — the wrist's mirror of the foot's ankle/toe roll. No longer stiff.
       fingersL: p.handCurl, fingersR: p.handCurl,
-      wristL: { flex: p.wristGive * SM.sin(TAU_G * phase) },
-      wristR: { flex: -p.wristGive * SM.sin(TAU_G * phase) },
+      wristL: { flex: p.wristGive * SM.sin(TAU_G * (phase - (p.armLag || 0))) },
+      wristR: { flex: -p.wristGive * SM.sin(TAU_G * (phase - (p.armLag || 0))) },
       // pelvis rotates in the transverse plane so the forward leg's hip leads (+ = right hip
       // forward); the shoulder girdle CONTRA-rotates (opposite sign) so the opposite shoulder
       // leads — the contralateral coordination the arm swing rides on. The spine axial drive
@@ -589,6 +594,9 @@ export function sprint(params = {}, base = null) {
     // Asymmetric drives: the thigh lifts higher on the forward (high-knee) half, and
     // the shoulder drives harder on the backward swing — the sprint signature.
     const hipFwd = (c) => (c > 0 ? c * p.hipDrive : c);          // boost forward thigh flexion
+    const arm = p.armLag ? SM.cos(TAU_G * (phase - p.armLag)) : cyc;
+    // Close the elbow on the forward drive and open it on recovery.
+    const bend = p.elbowSwing ? p.elbowSwing * SM.cos(TAU_G * (phase - 1.5 * (p.armLag || 0))) : 0;
     const armBk = (c) => (c > 0 ? c * p.armBack : c);            // boost backward arm drive
     return {
       // legs: big thigh swing (high knee in front); the recovery leg snaps the heel up.
@@ -603,10 +611,10 @@ export function sprint(params = {}, base = null) {
       toeL: p.toeFlick * Math.max(0, -cyc),
       toeR: p.toeFlick * Math.max(0, cyc),
       // arms held ~90°, pumped antiphase to the legs with a hard backward drive.
-      shL: { pitch: -p.armSwing * armBk(cyc) },
-      shR: { pitch: -p.armSwing * armBk(-cyc) },
-      elbowL: p.elbowBend,
-      elbowR: p.elbowBend,
+      shL: { pitch: -p.armSwing * armBk(arm) },
+      shR: { pitch: -p.armSwing * armBk(-arm) },
+      elbowL: p.elbowBend - bend,
+      elbowR: p.elbowBend + bend,
       // trunk: braced but not rigid — a constant forward lean with a small sagittal pulse
       // (flex at contact, extend through flight), the dominant living motion being the
       // axial counter-rotation against the pelvis. Minimal lateral sway (a narrow line).

@@ -9,7 +9,7 @@ import { compileLayered, auditLayered } from './station-loft.js';
 import { validateRig, bindLayered } from './station-loft-rig.js';
 import { poseLayered } from './hero-gesture.js';
 import { heroRecord, expandLayeredManifest } from '../../mcp/tools/layered.js';
-import { HEAD_BASE, HEAD_TUNES } from './hero-relational-head.js';
+import { HEAD_BASE, HEAD_TUNES, neckShadingGradient } from './hero-relational-head.js';
 import { relationalHead, raisedEar, evenFace } from './head-relational.js';
 import { headMeasures } from './head-field-view.js';
 import { POLE_19, POLE_22 } from './face-compose.js';
@@ -137,5 +137,22 @@ describe('the bases', () => {
     for (const sex of ['male', 'female']) { const f = fit(sex, 22); expect(f.relations).toEqual(HEAD_BASE[sex].relations); expect(f.tune).toEqual(HEAD_BASE[sex].tune); }
     const old = fit('female', 21);
     expect(old.tune ?? HEAD_TUNES.female).toEqual(HEAD_TUNES.female); expect(old.relations).toEqual({ ...evenFace(raisedEar(null, 'female'), 'female'), squeeze: 1, periorbital: 1 });
+  });
+});
+
+describe('neck lighting', () => {
+  it('filters a panel edge symmetrically and leaves the jaw gradient alone', () => {
+    const panel = ([x, y]) => y + 0.25 * Math.abs(x);
+    const shade = neckShadingGradient(panel, () => 0.03, 0.005, 1.7);
+    for (const side of [-1, 1]) {
+      const q = [side * 0.0001, -0.000025, 0];
+      const g = [side * 0.25, 1, 0];
+      const n = shade(q, g);
+      expect(n[0] * side).toBeGreaterThan(0);
+      expect(Math.abs(n[0])).toBeLessThan(0.005);
+      expect(n[1]).toBeCloseTo(1, 8);
+      expect(n[2]).toBe(0);
+      expect(neckShadingGradient(panel, () => -0.01, 0.005, 1.7)(q, g)).toBe(g);
+    }
   });
 });

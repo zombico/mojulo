@@ -279,7 +279,7 @@ export function reachTarget(R, body, S, target, { seed = null, n0 = null, lock =
 export function contactOf(R, pose, S, fr, { played = false } = {}) {
   const n = rigNodesAt(R, played ? pose : elbowsDown(R, pose)).nodes, f = boneFrames(R, R.joints, n)[R.boneIndex[`hand${S}`]];
   const s = handFeatures(R, S).surfaces[fr.surface];
-  const point = add(f.head, mv(f.m, sub(s.p, f.restHead))), normal = mv(f.m, s.n);
+  const point = add(f.head, mv(f.m, sub(fr.braceNormal ? fr.p : s.p, f.restHead))), normal = mv(f.m, fr.braceNormal ?? s.n);
   return { point: point.map(r4), normal: normal.map(r4), err: r4(dist(point, fr.at)), approachErr: r1(angle(normal, fr.approach)), frameErr: r1(turnBetween(f.m, fr.m)) };
 }
 
@@ -319,6 +319,17 @@ export function strikeTarget(R, body, S, target, { families = Object.keys(APPROA
     const a = reachTarget(R, body, S, { ...target, approach: best.frame.asked }, { seed: best.x, n0: nb, rungs: r });
     tried[`${best.family}+${RUNGS[r]}`] = a.cost;
     if (lands(a) || a.cost < best.cost) best = { ...a, family: best.family };
+  }
+  // An unreachable arm-only solve can pin the wrist to its aim limits.
+  // Once the foot has moved, retry from the same stance and elbow with
+  // the requested hand orientation. Leave successful paths untouched.
+  if (best.step && !lands(best) && best.x.slice(5,7).some(v=>Math.abs(v)>=44.9)) {
+    const reset = [...best.x];
+    reset.fill(0,4,7);
+    const retry = reachTarget(R, body, S, { ...target, approach: best.frame.asked },
+      { seed: reset, n0: nb, rungs: best.rungs, iters: 65 });
+    tried[best.family+'+step+realign'] = retry.cost;
+    if (lands(retry) && retry.cost < best.cost) best = { ...retry, family: best.family };
   }
   return { ...best, tried };
 }

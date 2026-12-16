@@ -30,18 +30,31 @@ export const LASH_LINE = Object.freeze({ width: 0.45, gain: 2.2, lower: 0.45, st
 const CELL = 1;
 
 /** The brow's strokes on the head (see the head of the file). */
-export function browStrokes(head, epidermis, { lashLine = false } = {}) {
+export function browStrokes(head, epidermis, { lashLine = false, tears = false, groomFinish = false } = {}) {
   const spec = typeof epidermis === 'string' ? { from: epidermis } : { ...epidermis };
   const cube = readEpidermis(lashLine ? spec : { ...spec, hair: { ...(spec.hair || {}), lashes: false } });
-  if (!cube.hair.brows && !(lashLine && cube.hair.lashes)) return null;
+  if (!tears && !cube.hair.brows && !(lashLine && cube.hair.lashes)) return null;
   const E = growEpidermis(head, cube), sp = headSphere(head), M = headMarks(head);
   const xy = (p) => { const q = [p.x * STAND_M, p.y * STAND_M, p.z * STAND_M]; return [Math.atan2(q[0], q[1] - M.cy) * M.r0, sp.of(q).along * M.length * 1000]; };
   // (each segment [ax, ay, bx, by, kind, weight]: kind 0 a brow hair, 1 the lash line)
   const segs = [];
+  let inner = Infinity, outer = 0;
+  if (groomFinish) for (const st of E.strands) {
+    if (st.groom !== 'brow' || st.pts.length < 2) continue;
+    const x = Math.abs(st.pts[0].x);
+    inner = Math.min(inner, x);
+    outer = Math.max(outer, x);
+  }
   for (const st of E.strands) {
     if (st.groom !== 'brow' || st.pts.length < 2) continue;
     const P = st.pts.map(xy);
-    for (let i = 0; i + 1 < P.length; i++) segs.push([P[i][0], P[i][1], P[i + 1][0], P[i + 1][1], 0, 1]);
+    const u = groomFinish ? (Math.abs(st.pts[0].x) - inner) / (outer - inner || 1) : 0;
+    const band = 0.25 + 0.85 * Math.min(1, u / 0.24, (1 - u) / 0.19);
+    for (let i = 0; i + 1 < P.length; i++) {
+      const t = (i + 0.5) / (P.length - 1);
+      const weight = groomFinish ? band * (1 - 0.88 * t * t) : 1;
+      segs.push([P[i][0], P[i][1], P[i + 1][0], P[i + 1][1], 0, weight]);
+    }
   }
   // (the lash line: each margin's roots, a side's and a lid's, ordered across the eye and averaged into stations)
   if (lashLine) for (const groom of ['lash', 'lashLow']) for (const side of [1, -1]) {
@@ -50,6 +63,32 @@ export function browStrokes(head, epidermis, { lashLine = false } = {}) {
     const n = Math.min(LASH_LINE.stations, roots.length), line = Array.from({ length: n }, (_, k) => { const g = roots.slice(Math.floor((k * roots.length) / n), Math.floor(((k + 1) * roots.length) / n)); return [0, 1].map((a) => g.reduce((t, r) => t + r[a], 0) / g.length); });
     const w = groom === 'lash' ? 1 : LASH_LINE.lower;
     for (let i = 0; i + 1 < n; i++) segs.push([line[i][0], line[i][1], line[i + 1][0], line[i + 1][1], 1, w]);
+  }
+  // Wet edge on the lower lid, carried by the skin through eye motion.
+  if (tears) for (const { margins } of head.relational.eyeRigs) {
+    if (head.relations?.lidRoll) {
+      const project = ({ c }) => xy(Object.fromEntries(['x', 'y', 'z'].map(a => [a, c[a] * head.relational.V])));
+      for (const [kind, path] of [[3, margins.crease], [4, margins.lower]]) {
+        let p = project(path(0));
+        if (kind === 4) {
+          const corner = head.relations.eyeContact ? project(path(0.16)) : p;
+          segs.push([...corner, ...corner, 5, 1]);
+        }
+        for (let i = 1; i <= 24; i++) {
+          const q = project(path(i / 24));
+          segs.push([...p, ...q, kind, Math.sin(Math.PI * (i - 0.5) / 24)]);
+          p = q;
+        }
+      }
+    }
+    let prev;
+    for (let j = 0; j <= 24; j++) {
+      const t = j / 24, { c, r, n, away } = margins.lower(t);
+      const q = (a) => (c[a] + r * (0.8 * n[a] - 0.55 * away[a])) * head.relational.V;
+      const at = xy({ x: q('x'), y: q('y'), z: q('z') });
+      if (prev) segs.push([...prev, ...at, 2, Math.sin(Math.PI * (j - 0.5) / 24)]);
+      prev = at;
+    }
   }
   if (!segs.length) return null;
   const reach = 3 * Math.max(BROW_PAINT.rootSpread, 1);
@@ -74,17 +113,21 @@ export function browAt(B, X, Y, mpt) {
   if (!cell.length) return null;
   const W = BROW_PAINT, s = Math.max(mpt / 2, W.width / 2), s2 = 2 * s * s, sr = W.rootSpread, sr2 = 2 * sr * sr;
   const sl = Math.max(mpt / 2, LASH_LINE.width / 2), sl2 = 2 * sl * sl;
-  let line = 0, dens = 0, lash = 0;
+  let line = 0, dens = 0, lash = 0, wet = 0, fold = 0, roll = 0, corner = 0;
   for (const k of cell) {
     const [ax, ay, bx, by, kind, wt] = B.segs[k], dx = bx - ax, dy = by - ay, l2 = dx * dx + dy * dy || 1e-12;
     const t = Math.max(0, Math.min(1, ((X - ax) * dx + (Y - ay) * dy) / l2)), ex = X - ax - dx * t, ey = Y - ay - dy * t, d2 = ex * ex + ey * ey;
     // (the lash line: the nearest of its segments, a band `LASH_LINE.width` wide spread over the texel)
+    if (kind === 3) { fold = Math.max(fold, wt * (0.6 * Math.exp(-d2 / 1.6) + 0.4 * Math.exp(-d2 / 12))); continue; }
+    if (kind === 4) { roll = Math.max(roll, wt * Math.exp(-d2 / 3.6)); continue; }
+    if (kind === 5) { corner = Math.max(corner, Math.exp(-d2 / 2.5)); continue; }
+    if (kind === 2) { wet = Math.max(wet, wt * Math.min(1, 0.22 / sl) * Math.exp(-d2 / sl2)); continue; }
     if (kind === 1) { if (d2 < 9 * sl2) lash = Math.max(lash, wt * (LASH_LINE.width / (Math.sqrt(2 * Math.PI) * sl)) * Math.exp(-d2 / sl2)); continue; }
     // (a line `width` wide crossing the texel covers width/texel of it: its share spread across the texel's size)
-    if (d2 < 9 * s * s) line += (W.width / (Math.sqrt(2 * Math.PI) * s)) * Math.exp(-d2 / s2);
+    if (d2 < 9 * s * s) line += wt * (W.width / (Math.sqrt(2 * Math.PI) * s)) * Math.exp(-d2 / s2);
     // (the band's hair-length per mm² about the texel, spread wide: the root shade)
-    if (d2 < 9 * sr * sr) dens += (Math.sqrt(l2) * Math.exp(-d2 / sr2)) / (2 * Math.PI * sr * sr);
+    if (d2 < 9 * sr * sr) dens += wt * (Math.sqrt(l2) * Math.exp(-d2 / sr2)) / (2 * Math.PI * sr * sr);
   }
   const cover = 1 - Math.exp(-W.gain * line), root = W.root * (1 - Math.exp(-dens / W.rootKnee)), lashCover = 1 - Math.exp(-LASH_LINE.gain * lash);
-  return cover > 0.002 || root > 0.002 || lashCover > 0.002 ? { cover, root, line: lashCover } : null;
+  return cover > 0.002 || root > 0.002 || lashCover > 0.002 || wet > 0.002 || Math.max(fold, roll, corner) > 0.002 ? { ...(fold || roll || corner ? { fold, roll, corner } : {}), cover, root, line: lashCover, ...(wet ? { wet } : {}) } : null;
 }

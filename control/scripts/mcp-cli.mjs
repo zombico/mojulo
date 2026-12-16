@@ -213,6 +213,11 @@ export function coerceFlags(pairs, schema) {
       args[key] = n;
     } else if (type === 'string') {
       args[key] = raw;
+    } else if (prop.anyOf?.length === 2 && prop.anyOf.some(s => s.type === 'string') &&
+      prop.anyOf.some(s => s.type === 'array' && s.items?.type === 'string') && /^[a-zA-Z][a-zA-Z0-9_-]*$/.test(raw)) {
+      // A name or list of names, e.g. --section hero-anime. Keep quoted
+      // strings and JSON arrays on the existing JSON path below.
+      args[key] = raw;
     } else {
       try {
         args[key] = JSON.parse(raw);
@@ -323,7 +328,7 @@ let rpcId = 0;
 // told to call forward_context by the initialize preamble; this footer is that
 // pointer for a caller that never sent initialize. stdout, like the
 // uninstalled note: an agent reading the listing must see it.
-const orientFooter = (cmd) => ['', `new here? \`${cmd} orient\` first, then \`${cmd} call forward_context\` (the routing index)`];
+const orientFooter = (cmd) => ['', `new here? \`${cmd} orient\` first. If the route is unclear, use \`${cmd} call forward_context\` (the routing index)`];
 
 /**
  * The command a shell caller should type to reach this CLI again, read from how this process was
@@ -482,7 +487,8 @@ export async function runCli(argv, io = {}) {
 
   const resolveArgs = async (name = parsed.name, flags = parsed.flags) => {
     const base = await resolveCallArguments(parsed.json, {
-      readFile: async (p) => (await import('node:fs/promises')).readFile(p, 'utf8'),
+      // The stdio launcher changes to the package directory for its assets.
+      readFile: (p) => fs.promises.readFile(path.resolve(process.env.MOJULO_INVOKE_CWD || process.cwd(), p), 'utf8'),
       readStdin: io.readStdin ?? readStdinText,
     });
     const tool = server.getRegisteredTool(name);

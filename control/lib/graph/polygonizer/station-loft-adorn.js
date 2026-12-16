@@ -26,7 +26,8 @@
 import { flightKit } from '../headgear/orbit.js';
 import { compileLayered } from './station-loft.js';
 import { layeredExposure } from './station-loft-exposure.js';
-import { frameAt, loftParts, ringLoft, sweep, ringAt, projectOnto, address, vec } from './station-loft-detail.js';
+import { frameAt, loftLabels, loftParts, ringLoft, sweep, ringAt, projectOnto, address } from './station-loft-detail.js';
+import { vec } from './station-loft-vec.js';
 import { dominance, bakePart } from './station-loft-body.js';
 import * as dmath from '../../util/dmath.js';
 import { rigidityErrors } from './rigidity.js';
@@ -105,6 +106,36 @@ export function shell(fig, A, side) { const L1 = fig.mesh.parts; const P = L1[A.
     if (!closed) for (let q = 0; q < m; q++) G.push(ends ? rim.group : A.group, ends ? rim.group : A.group);
     mesh.faceGroups = G; }
   return { mesh: { ...mesh, group: A.group }, grid: { inner, outer, F, S, list, closed } }; }
+/** Local wrapped cloth. A stop is a share of the window. Hold removes
+ * discretionary room only, leaving the minimum gap and fabric gauge intact.
+ * The inside of a limb can sit closer and start lower than the outer lip. */
+export function mugenAt(A, u, inside = 0) {
+  const P = A.mugenProfile;
+  let i = 1;
+  while (i < P.length - 1 && P[i].at < u) i++;
+  const a = P[i - 1], b = P[i], f = easeS((u - a.at) / (b.at - a.at));
+  const gap = lerp(a.gap, b.gap, f), hold = lerp(a.hold, b.hold, f);
+  return { gap: A.mugen + gap * (1 - hold) * (1 - inside * (A.innerTaper ?? 0)),
+    wall: lerp(a.wall ?? A.thick, b.wall ?? A.thick, f) };
+}
+
+function profileErrors(A, at) {
+  const P = A.mugenProfile;
+  if (A.mode !== 'shell' || A.t !== 'wrap' || A.edge !== 'roll' || A.within != null || A.liner != null || !(A.thick > 0 && A.mugen >= 0) ||
+      !Array.isArray(P) || P.length < 2 || P.length > 16 || P[0]?.at !== 0 || P.at(-1)?.at !== 1 ||
+      P.some((v, i) => !v || !Number.isFinite(v.at) || (i && v.at - P[i - 1].at < 0.001) ||
+        !Number.isFinite(v.gap) || v.gap < 0 || !Number.isFinite(v.hold) || v.hold < 0 || v.hold > 1 ||
+        (v.wall !== undefined && !(Number.isFinite(v.wall) && v.wall > 0))))
+    return [at + '.mugenProfile: a rolled wrap with 2–16 ordered { at, gap, hold, wall? } stops from 0 to 1, gap ≥ 0, hold 0–1 and positive wall in metres'];
+  if (A.frontDrop !== undefined && !(Number.isFinite(A.frontDrop) && A.frontDrop >= 0 &&
+      A.frontDrop * (A.s?.[1] - A.s?.[0]) <= A.s?.[0]))
+    return [at + '.frontDrop: a nonnegative multiple of the window within the carrier'];
+  if (A.followSurface !== undefined && typeof A.followSurface !== 'boolean')
+    return [at + '.followSurface: expected a boolean'];
+  return ['innerDrop', 'innerTaper'].filter(k => A[k] !== undefined &&
+    !(Number.isFinite(A[k]) && A[k] >= 0 && A[k] <= (k === 'innerDrop' ? 0.8 : 1))).map(k => at + '.' + k + ': invalid fraction');
+}
+
 /** HOLLOW SHELL (`edge` given): a PLATE, not a slab — what reads as worked metal or boiled leather is a thin wall whose
  * thickness shows only at its edge, and a curve of its own over the form beneath:
  *   edge   'roll' (the wall swells to `thick` at every free edge and the edge rounds over: a rolled bead) | 'flat' (the
@@ -121,10 +152,21 @@ export function shell(fig, A, side) { const L1 = fig.mesh.parts; const P = L1[A.
 function hollowShell(fig, A, side, beneath) { const L1 = fig.mesh.parts, P = L1[A.part];
   const e = A.bead ?? 0.07, r6 = (x) => Math.round(x * 1e6) / 1e6;
   const fr = (n) => [...new Set([...Array.from({ length: n + 1 }, (_, i) => i / n), e, 1 - e].map(r6))].sort((a, b) => a - b);
-  const fs = fr(Math.max(A.ns ?? 4, 6)), S = fs.map((f) => lerp(A.s[0], A.s[1], f));
+  const profile = A.mugenProfile;
+  const uniform = fr(Math.max(A.ns ?? 4, 6));
+  const fs = profile ? [...new Set([...uniform, ...profile.map(v => r6(v.at))])].sort((a, b) => a - b) : uniform;
+  const S = fs.map((f) => lerp(A.s[0], A.s[1], f));
   const closed = A.t === 'wrap', fk = closed ? null : fr(Math.max(A.nt ?? 12, 12));
   const list = closed ? around(P, 'wrap', side, Math.max(A.nt ?? 12, 12)).list : fk.map((f) => [lerp(A.t[0], A.t[1], f), side]);
-  const F = list.map(([t, sd]) => S.map((s) => frameAt(L1, A.part, [s, t], sd)));
+  const innerSide = k => (1 - (side === 'L' ? -1 : 1) * dmath.sin(2 * Math.PI * k / list.length)) / 2;
+  const station = (s, k) => {
+    if (!profile) return s;
+    const drop = (A.frontDrop ?? 0) * (A.s[1] - A.s[0]);
+    const front = Math.max(0, 1 - 4 * Math.min(k, list.length - k) / list.length);
+    return lerp(s, A.s[1], innerSide(k) * (A.innerDrop ?? 0)) - drop * front;
+  };
+  const F = list.map(([t, sd], k) => S.map(s => frameAt(L1, A.part, [station(s, k), t], sd)));
+  const cloth = profile && list.map((_, k) => fs.map(u => mugenAt(A, u, innerSide(k))));
   // `slab` (m): a plate clears only what lies BESIDE it (its own slab along the part, that far each way): a bust's
   // overhang lifts the plate over the bust, not the fauld under it; and the lift is smoothed round the ring only, never
   // along the part (a dilation along it would fill the under-bust and the waist): a plate MOULDED, coming back in under a
@@ -140,14 +182,18 @@ function hollowShell(fig, A, side, beneath) { const L1 = fig.mesh.parts, P = L1[
   const J = S.length, K = list.length, wall = A.wall ?? A.thick * 0.3, roll = A.edge === 'roll';
   const atEdge = (k, j) => j === 0 || j === J - 1 || (!closed && (k === 0 || k === K - 1));
   const rise = (k, j) => (A.crown ?? 0) * dmath.sin(Math.PI * fs[j]) * (closed ? 1 : dmath.sin(Math.PI * fk[k])) + (closed || !A.keel ? 0 : A.keel * Math.max(0, 1 - fk[k] / 0.3));
-  const outAt = (k, j) => H[k][j] + mug(S[j]) + A.thick + rise(k, j);
+  const outAt = (k, j) => cloth ? H[k][j] + cloth[k][j].gap + cloth[k][j].wall
+    : H[k][j] + mug(S[j]) + A.thick + rise(k, j);
   // the plate is FAIRER than the body under it (a smith beats out the muscle's bumps): the outer face relaxed toward its
   // neighbours' mean a few times, then held clear of what it covers (no point nearer the body than its own stand-off)
   // (no point moves farther than `fairCap` m: small bumps are ironed out, a form as big as a bust is kept and the plate
   // comes back in under it)
   const raw = F.map((row, k) => row.map((f, j) => add(f.origin, mul(f.normal, outAt(k, j))))), cap = A.fairCap ?? 0.008;
   let outer = raw;
-  for (let it = 0; it < (A.fair ?? 6); it++) outer = outer.map((row, k) => row.map((p, j) => {
+  // Fair the opening around the arm without blurring the binding along it.
+  if (cloth) for (let pass = 0; pass < 2; pass++) outer = outer.map((row, k) => row.map((p, j) =>
+    mean([p, p, outer[(k + K - 1) % K][j], outer[(k + 1) % K][j]])));
+  for (let it = 0; it < (cloth ? 0 : A.fair ?? 6); it++) outer = outer.map((row, k) => row.map((p, j) => {
     const ks = closed ? [(k + K - 1) % K, (k + 1) % K] : [k - 1, k + 1].filter((x) => x >= 0 && x < K), js = [j - 1, j + 1].filter((x) => x >= 0 && x < J);
     if (j === 0 || j === J - 1 || (!closed && (k === 0 || k === K - 1))) return p;   // the edges hold the window (two halves meeting on a seam stay met)
     const q = mean([...ks.map((x) => outer[x][j]), ...js.map((x) => outer[k][x])]), f = F[k][j], lifted = add(p, mul(sub(q, p), 0.5));
@@ -161,7 +207,7 @@ function hollowShell(fig, A, side, beneath) { const L1 = fig.mesh.parts, P = L1[
   // `hover`ing plate (a detached genre's: alien) keeps its gap and scales only what stands past it.
   // (the width is that of what the plate COVERS, its part and `over`: a breastplate is held to the torso, a pauldron
   // over the arm to the arm's line)
-  if (A.within != null) { const covered = new Set([A.part, ...(A.over || [])]), body = Object.entries(L1).filter(([n, Q]) => (Q.layer ?? 1) === 1 && (covered.has(n) || [...covered].some((c) => n.endsWith(`_${c}`)))).flatMap(([, Q]) => Object.values(Q.points));
+  if (!cloth && A.within != null) { const covered = new Set([A.part, ...(A.over || [])]), body = Object.entries(L1).filter(([n, Q]) => (Q.layer ?? 1) === 1 && (covered.has(n) || [...covered].some((c) => n.endsWith(`_${c}`)))).flatMap(([, Q]) => Object.values(Q.points));
     const reach = (z) => body.reduce((w, v) => (Math.abs(v[2] - z) < 0.04 && Math.abs(v[0]) > w ? Math.abs(v[0]) : w), 0);
     const base = outer.map((row, k) => row.map((p, j) => { const f = F[k][j], floor = H[k][j] + wall + (A.hover ? mug(S[j]) : 0); return { f, floor, h: dot(sub(p, f.origin), f.normal) }; }));
     const lims = outer.map((row) => row.map((p) => reach(p[2]) + A.within));
@@ -169,11 +215,18 @@ function hollowShell(fig, A, side, beneath) { const L1 = fig.mesh.parts, P = L1[
     const fits = (x) => base.every((row, k) => row.every((c, j) => Math.abs(at(c, x)[0]) <= lims[k][j] + 1e-9));
     if (!fits(1)) { let lo = 0, hi = 1; for (let it = 0; it < 12; it++) { const m = (lo + hi) / 2; if (fits(m)) lo = m; else hi = m; }
       outer = base.map((row) => row.map((c) => at(c, lo))); } }
-  const inner = outer.map((row, k) => row.map((p, j) => add(p, mul(F[k][j].normal, -(roll && atEdge(k, j) ? A.thick : wall)))));
+  // Cloth spanning several stations bridges the sharp changes in slope
+  // at the collarbone. Keep both hems fixed and fair the span between.
+  if (A.followSurface && cloth) {
+    for (let pass = 0; pass < 5; pass++) outer = outer.map(row => row.map((p, j) =>
+      j === 0 || j === J - 1 ? p : mean([row[j - 1], p, p, row[j + 1]])));
+  }
+  const inner = outer.map((row, k) => row.map((p, j) => add(p, mul(F[k][j].normal, -(cloth ? cloth[k][j].wall : roll && atEdge(k, j) ? A.thick : wall)))));
   const mid = (k, j) => mul(add(outer[k][j], inner[k][j]), 0.5), r = (roll ? A.thick : wall) * 0.45;
-  const away = (k, a, b) => unit(sub(F[k][a].origin, F[k][b].origin));
+  const away = (k, a, b) => A.followSurface && cloth ? unit(sub(mid(k, a), mid(k, b))) : unit(sub(F[k][a].origin, F[k][b].origin));
+  const lip = (k, j) => cloth ? cloth[k][j].wall * 0.45 : r;
   // a section per ring sample: the inner face up the window, over the high edge, the outer face back, under the low edge
-  const sections = F.map((_, k) => [...inner[k], add(mid(k, J - 1), mul(away(k, J - 1, J - 2), r)), ...[...outer[k]].reverse(), add(mid(k, 0), mul(away(k, 0, 1), r))]);
+  const sections = F.map((_, k) => [...inner[k], add(mid(k, J - 1), mul(away(k, J - 1, J - 2), lip(k, J - 1))), ...[...outer[k]].reverse(), add(mid(k, 0), mul(away(k, 0, 1), lip(k, 0)))]);
   const m = 2 * J + 2, jOf = (q) => (q < J ? q : q === J ? J - 1 : q <= 2 * J ? 2 * J - q : 0);
   let mesh;
   if (closed) mesh = ringLoft(sections);
@@ -194,7 +247,7 @@ function hollowShell(fig, A, side, beneath) { const L1 = fig.mesh.parts, P = L1[
   if (A.liner) { const L = A.liner, ks = closed ? F.map((_, k) => k) : F.map((_, k) => k).slice(1, -1), js = S.map((_, j) => j).slice(1, -1);
     const secs = ks.map((k) => [...js.map((j) => add(F[k][j].origin, mul(F[k][j].normal, H[k][j] + (L.seat ?? 0)))), ...[...js].reverse().map((j) => add(inner[k][j], mul(F[k][j].normal, -0.001)))]);
     liner = { ...(closed ? ringLoft(secs) : loftParts(secs, mean(secs[0]), mean(secs[secs.length - 1]))), group: L.group }; }
-  return { mesh: { ...mesh, group: A.group, ...(G.some((g) => g !== A.group) ? { faceGroups: G } : {}) }, grid: { inner, outer, F, S, list, closed }, ...(liner ? { liner } : {}) }; }
+  return { mesh: { ...mesh, group: A.group, ...(G.some((g) => g !== A.group) ? { faceGroups: G } : {}) }, grid: { inner, outer, F, S, list, closed, ...(A.followSurface ? { station, jOf } : {}) }, ...(liner ? { liner } : {}) }; }
 /** STRAP: a path of addresses (each [s, t, side] on the carrier), lifted over the beneath hull, as a flat band */
 export function strap(fig, A) { const L1 = fig.mesh.parts; const beneath = beneathOf(fig, [A.part, ...(A.over || [])], { onTop: !!A.onTop }); const pts = [], ns = [];
   for (let i = 0; i + 1 < A.path.length; i++) { const [a, b] = [A.path[i], A.path[i + 1]]; const n = a[2] === b[2] ? 4 : 1; for (let k = 0; k < n; k++) { const u = k / n; const at = a[2] === b[2] ? [lerp(a[0], b[0], u), lerp(a[1], b[1], u)] : [a[0], a[1]]; const f = frameAt(L1, A.part, at, a[2]); pts.push(add(f.origin, mul(f.normal, hullHeight(beneath, f.origin, f.normal, A.rad ?? 0.05) + A.mugen))); ns.push(f.normal); } }
@@ -225,7 +278,7 @@ export function disc(c, n, r, h, m = 12, rim = 0.8) { const ring = (rr, z) => ri
  * `notch` the cut's depth (a share of the length). `across` the direction its width lies (default: level, across the
  * line). A closed loft (loftParts): each ring the section's outline, outer face across then inner face back.
  */
-export function ribbonMesh(spine, { width = 0.03, thick = 0.004, cols = 5, rows = 12, taper = 0, ridge = 0, flute = 0, twist = 0, tip = 'square', notch = 0.15, across = null } = {}) {
+export function ribbonMesh(spine, { width = 0.03, thick = 0.004, cols = 5, rows = 12, taper = 0, ridge = 0, flute = 0, twist = 0, tip = 'square', notch = 0.15, across = null, fall, group } = {}) {
   // the spine as one smooth curve by arc length (Catmull-Rom through its points)
   const P = spine, n = P.length - 1;
   const cr = (i, t) => { const p0 = P[Math.max(0, i - 1)], p1 = P[i], p2 = P[Math.min(n, i + 1)], p3 = P[Math.min(n, i + 2)], t2 = t * t, t3 = t2 * t;
@@ -244,11 +297,30 @@ export function ribbonMesh(spine, { width = 0.03, thick = 0.004, cols = 5, rows 
     let A = across ? sub(across, mul(T, dot(across, T))) : cross(T, [0, 0, 1]); if (dmath.hypot(...A) < 1e-6) A = cross(T, [0, 1, 0]); A = unit(A);
     let N = unit(cross(T, A));
     if (twist) { const a = (twist * s * Math.PI) / 180, ca = dmath.cos(a), sa = dmath.sin(a); [A, N] = [add(mul(A, ca), mul(N, sa)), sub(mul(N, ca), mul(A, sa))]; }
-    const w = width * (1 - taper * s) / 2, h = thick / 2;
+    const w = width * (1 - taper * s) / 2 * (fall ? 0.23 + 0.77 * easeS(s / 0.43) : 1);
+    const h = (fall ? mugenAt(fall, s).wall : thick) / 2;
     const lift = outer ? h * (1 + ridge * tent(x) + flute * fl(c)) : -h;
     return add(add(C, mul(A, x * w)), mul(N, lift));
   };
   const rings = Array.from({ length: rows + 1 }, (_, r) => [...xs.map((x, c) => point(x, c, r / rows, true)), ...[...xs].reverse().map((x, i) => point(x, cols - 1 - i, r / rows, false))]);
+  if (fall) {
+    // Close the shaped hem column by column. A fan across a fork would
+    // fill in its notch. The trim shares the fabric's vertices.
+    const mesh = loftParts(rings, at(0).c, at(1).c), m = mesh.m;
+    const labels = loftLabels(mesh, (j, c) => j === rows - 1 || c === cols - 1 || c === m - 1
+      ? fall.trim : c < cols - 1 ? group : fall.lining, fall.trim);
+    mesh.faces.splice(-2 * m);
+    labels.splice(-2 * m);
+    delete mesh.points.back;
+    delete mesh.points.tip;
+    for (const r of [0, rows]) for (let c = 0; c < cols - 1; c++) {
+      const ring = mesh.rings[r], a = ring[c], b = ring[c + 1], d = ring[m - 1 - c], e = ring[m - 2 - c];
+      const forward = mesh.faces.some(f => f.includes(a) && f[(f.indexOf(a) + 1) % 3] === b);
+      mesh.faces.push(...(forward ? [[b, a, d], [b, d, e]] : [[a, b, d], [b, e, d]]));
+      labels.push(fall.trim, fall.trim);
+    }
+    return { ...mesh, faceGroups: labels };
+  }
   const back = sub(at(0).c, mul(at(0).T, thick)), end = at(lenOf(0)).c;
   return loftParts(rings, back, tip === 'swallow' ? add(end, mul(at(lenOf(0)).T, -thick * 0.5)) : end);
 }
@@ -1040,11 +1112,17 @@ export const SIGNATURES = {
           if (h > -clear) P[i] = add(P[i], mul(out, h + clear)); }
         for (let i = 1; i <= n; i++) { const d = sub(P[i], P[i - 1]), l = dmath.hypot(...d) || 1; P[i] = add(P[i - 1], mul(d, len / l)); } }
       return P; };
-    const spineOf = (x) => (S.drape ? lay(add(p, [x * (S.drape.apart ?? 0.012), 0, 0]), S.drape) : S.spine.map(([a, b, c]) => add(p, [a * x, b, c])));
+    const spineOf = (x) => (S.drape ? lay(add(p, [x * (S.drape.apart ?? 0.012), 0, 0]), S.drape) : S.spine.map(([a, b, c]) => {
+      const point = add(p, [a * x, b, c]);
+      return S.fall ? add(point, mul(S.fall.out, mugenAt(S.fall, c / S.spine.at(-1)[2]).gap)) : point;
+    }));
     return (S.spread ?? [1]).map((x) => ({ ...ribbonMesh(spineOf(x), { ...S, across: S.across ? [S.across[0] * x, S.across[1], S.across[2]] : null }), root: p.map((v) => +v.toFixed(6)) })); },
   /** a fan of flattened sweeps from one grid point: { spine: [[x,y,z]…] (x scaled by each `spread`), spread, r, m?, squash? } */
   plume: (fig, g, _b, S) => { const [k, j] = gridAt(g, { k: 0, j: 2, ...S }, S.side); const p = g.outer[k][j];
-    return S.spread.map((x) => sweep(S.spine.map(([a, b, c]) => add(p, [a * x, b, c])), S.r, S.m ?? 6, { squash: S.squash ?? [1, 0.45] })); },
+    return S.spread.map((x) => sweep(S.spine.map(([a, b, c]) => {
+      const point = add(p, [a * x, b, c]);
+      return S.fall ? add(point, mul(S.fall.out, mugenAt(S.fall, c / S.spine.at(-1)[2]).gap)) : point;
+    }), S.r, S.m ?? 6, { squash: S.squash ?? [1, 0.45] })); },
   /** a bell on a short chain from the shell's rim: { after, side, links, len, clear, link, profile, r, top, step, m?, capTop, capBottom } */
   bell: (fig, g, beneath, S) => { const [k] = gridAt(g, S, S.side); const a = g.outer[k][g.S.length - 1]; const { P, meshes } = hang(beneath, a, { links: S.links, len: S.len, clear: S.clear, r: S.link, ...(S.linkSides ? { sides: S.linkSides } : {}) }); const e = P[P.length - 1];
     return { links: meshes, element: loftParts(S.profile.map((q, i) => ringAt(add(e, [0, 0, -S.top - S.step * i]), [0, 0, 1], S.r * q, S.m ?? 10)), add(e, [0, 0, -S.capTop]), add(e, [0, 0, -S.capBottom])) }; },
@@ -1575,11 +1653,43 @@ function pinAddress(L1, A) {
   A = byShare(L1[A.part], A); const s = (A.s[0] + A.s[1]) / 2; const P = L1[A.part]; const H = P.slotT ? Math.max(...Object.values(P.slotT)) : P.slots.length / 2;
   return A.t === 'wrap' ? address(L1, A.part, s, H / 2, A.side || 'R') : address(L1, A.part, s, (A.t[0] + A.t[1]) / 2, A.side || 'R');
 }
+// A yoke spans both clavicles. Transfer the carrier's blend at each
+// cloth sample to both faces and the roll, leaving the clasp on its pin.
+function clothWeights(L1, A, grid, bind) {
+  if (!bind?.bone || !grid.station) return {};
+  const { list, S, station, jOf } = grid, boneWeights = {};
+  list.forEach(([t, side], k) => {
+    const row = S.map(s => {
+      const pin = address(L1, A.part, station(s, k), t, side), weights = {};
+      L1[A.part].faces[pin.face].forEach((id, i) => {
+        const key = id.slice(A.part.length + 1);
+        const blend = bind.blend?.[key] ?? bind.blend?.[key.split('.')[0]] ?? { [bind.bone]: 1 };
+        for (const [bone, w] of Object.entries(blend)) weights[bone] = (weights[bone] ?? 0) + pin.weights[i] * w;
+      });
+      const entries = Object.entries(weights).filter(([, w]) => w > 0).sort((a, b) => b[1] - a[1]).slice(0, 4);
+      const total = entries.reduce((sum, [, w]) => sum + w, 0);
+      return entries.map(([bone, w]) => [bone, w / total]);
+    });
+    for (let q = 0; q < 2 * S.length + 2; q++) boneWeights[`a${k}.s${q}`] = row[jOf(q)];
+  });
+  return { boneWeights };
+}
+
 /** Wear a kit over a detailed figure and write every adornment part into the recipe as a pinned L3 part: the
  * adornment, its signature and its links share ONE pin (the adornment's carrier address), so they ride together. */
 export function bakeAdorn(recipe, fig, kit, { source } = {}) {
   const worn = wear(fig, kit, { recipe: source ?? recipe }); const L1 = compileLayered(recipe, {}, { details: false, creases: false }).parts;
-  for (const A of kit) { const pin = pinAddress(L1, A); for (const [name, part] of Object.entries(worn.parts)) if (name === `adorn.${A.id}` || name.startsWith(`adorn.${A.id}.`)) recipe.parts[name] = { ...bakePart(L1, part, pin, 3, { follow: true }), ...(part.rigidity !== undefined ? { rigidity: part.rigidity, ...(part.root ? { root: part.root } : {}) } : {}) }; }   // a flowing signature says so (hero-flow.js)
+  for (const A of kit) {
+    const pin = pinAddress(L1, A), base = `adorn.${A.id}`;
+    for (const [name, part] of Object.entries(worn.parts)) {
+      if (name !== base && !name.startsWith(base + '.')) continue;
+      recipe.parts[name] = {
+        ...bakePart(L1, part, pin, 3, { follow: true }),
+        ...(A.followSurface && name === base ? clothWeights(L1, A, worn.meta[A.id].g, recipe.parts[A.part].bind) : {}),
+        ...(part.rigidity !== undefined ? { rigidity: part.rigidity, ...(part.root ? { root: part.root } : {}) } : {}),
+      };
+    }
+  }
   return { recipe, worn };
 }
 
@@ -1596,6 +1706,7 @@ export function validateKit(kit, parts) {
     if (A.mode === 'strap') { if (!Array.isArray(A.path) || A.path.length < 2) errs.push(`${at}.path: two or more [s, t, side] addresses`); if (!Number.isFinite(A.width)) errs.push(`${at}.width: metres`); }
     else if (A.mode) { if (!Array.isArray(A.s) || A.s.length !== 2) errs.push(`${at}.s: [s0, s1]`); if (!(A.t === 'wrap' || (Array.isArray(A.t) && A.t.length === 2))) errs.push(`${at}.t: 'wrap' or [t0, t1]`); }
     for (const k of ['mugen', 'thick']) if (!Number.isFinite(A[k])) errs.push(`${at}.${k}: metres`);
+    if (A.mugenProfile !== undefined) errs.push(...profileErrors(A, at));
     if (A.seat !== undefined && (A.mode !== 'shell' || !Number.isFinite(A.seat) || A.seat < 0)) errs.push(`${at}.seat: metres ≥ 0 (a shell filled down to it off the body)`);
     if (A.edge !== undefined && (A.mode === 'strap' || !['roll', 'flat'].includes(A.edge))) errs.push(`${at}.edge: 'roll' | 'flat' (a shell drawn as a plate: a thin wall, its edge rolled or flat)`);
     for (const k of ['wall', 'crown', 'keel']) if (A[k] !== undefined && (A.edge === undefined || !Number.isFinite(A[k]) || A[k] < 0)) errs.push(`${at}.${k}: metres ≥ 0, on a shell with an \`edge\``);

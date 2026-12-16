@@ -4,7 +4,7 @@
  *
  *   soleSlab(print, { floor, thick, welt })   a sole: the footprint's outline grown by the welt, from the floor up
  *   slabBetween(print, { welt, bottom, top }) the same between two surfaces, its foot drawn in (a heel, a wedge)
- *   strapBand(P, u, { lift, width })          a band round the surface `P` at its station `u`
+ *   strapBand(P, u, { lift, width, fine })    a band round the surface `P` at its station `u`
  *   buckleOn(band, side)                      a small block on a strap's outer side
  *   quarterEgg({ o, fwd, side, L, W, H })     a quarter egg over the toes, toe base to toe tip (a toe cap)
  *   studsOn(ring, mid, { every, minZ })       small blocks round a ring's upper half (rivets)
@@ -68,18 +68,34 @@ export function slabBetween(print, { welt, bottom, top, taper = 1, toward = null
 
 /** a strap: the upper's rings about `u`, `width` (m) apart along it, each point lifted off its ring's middle, carried by
  * the upper's bind there */
-export function strapBand(P, u, { lift, width = 0.015 }) {
+export function strapBand(P, u, { lift, fine = false, width = 0.015 }) {
   const U = P.stations.map((st, i) => st.u ?? i), mid = P.stations.map((st) => mean(Object.values(st.points)));
   let i = U.findIndex((x) => x >= u); if (i < 0) return null;
   let a = i, b = i; const far = () => Math.hypot(...[0, 1, 2].map((q) => mid[b][q] - mid[a][q]));
   while (far() < width && (a > 0 || b < U.length - 1)) { if (a > 0) a--; if (far() < width && b < U.length - 1) b++; }
   if (a === b) return null;
   const pick = [P.stations[a], P.stations[b]], C = [mid[a], mid[b]];
+  // A short shaft may have only two rings. Fit fine trim inside its bracketing
+  // interval, keeping the original station IDs for the bind and the collar flush.
+  const inset = fine && b === a + 1 && far() > width && width > 0 && U[b] > U[a];
+  if (inset) {
+    const span = width / far();
+    const start = Math.max(0, Math.min(1 - span, (u - U[a]) / (U[b] - U[a]) - span / 2));
+    for (const k of [0, 1]) {
+      const t = start + k * span;
+      const points = Object.fromEntries(P.slots.map(sl => [sl, P.stations[a].points[sl].map(
+        (x, q) => x + (P.stations[b].points[sl][q] - x) * t)]));
+      pick[k] = { ...pick[k], points };
+      C[k] = mean(Object.values(points));
+    }
+  }
   const stations = pick.map((st, k) => ({ id: st.id, u: k, points: Object.fromEntries(Object.entries(st.points).map(([sl, p]) => { const d = unitv([p[0] - C[k][0], p[1] - C[k][1], p[2] - C[k][2]]); return [sl, p.map((x, q) => r6(x + d[q] * lift))]; })) }));
   const along = unitv([C[1][0] - C[0][0], C[1][1] - C[0][1], C[1][2] - C[0][2]]), ids = new Set(pick.map((st) => st.id));
   const blend = Object.fromEntries(Object.entries(P.bind?.blend || {}).filter(([k]) => ids.has(k.split('.')[0])));
-  return { layer: 1, closure: 'closed', slots: P.slots, ...(P.slotT ? { slotT: P.slotT } : {}), stations,
+  const band = { layer: 1, closure: 'closed', slots: P.slots, ...(P.slotT ? { slotT: P.slotT } : {}), stations,
     caps: { back: C[0].map((x, q) => r6(x - along[q] * 0.001)), tip: C[1].map((x, q) => r6(x + along[q] * 0.001)) }, bind: { ...P.bind, blend } };
+  if (inset && P.bind) band.bind = bindNearest(band, P, { rings: true });
+  return band;
 }
 
 /** a buckle: a small block on the strap's outer side (`side` +1 the right, −1 the left), across it */

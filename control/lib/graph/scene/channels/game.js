@@ -57,7 +57,7 @@ export function warmWatch(W) {
   };
   requestAnimationFrame(tick);
 }
-export function gameChannelScript(game, { shownOnStart = false } = {}) {
+export function gameChannelScript(game, { shownOnStart = false, deliveryParcels = 0 } = {}) {
   // a level left by one of several named exits (reach-exit `exit`, on `{ end, exit }`): only then does the envelope carry
   // `exit`, so a level without one keeps its bytes
   const exits = !!(game && game.on && Object.values(game.on).some((a) => a && typeof a.exit === 'string'));
@@ -306,7 +306,10 @@ ${game.chapters ? `  // CHAPTERS carried in (playscape/ui/chapters.js): a chapte
       const B = window.__mojBus;
       if (!B) { if (n < 100) setTimeout(function () { fill(n + 1); }, 50); return; }
       for (const k in bag) if (bag[k] > 0) B.state.vars['held:bag:' + k] = bag[k];
-      const on = [];
+${deliveryParcels ? `      // Older saves may contain receipts and no parcels. Override only the round items.
+      B.state.vars['held:bag:parcel'] = ${deliveryParcels};
+      B.state.vars['held:bag:receipt'] = 0;
+` : ''}      const on = [];
       for (const k in worn) if (worn[k] > 0) { B.state.vars['held:worn:' + k] = worn[k]; on.push({ type: 'equipped:' + k }); }
       const pre = __GAME.levelRef + '|';
       for (const k in fl) if (k.indexOf(pre) === 0 && typeof fl[k] === 'number') B.state.vars['held:' + k.slice(pre.length)] = fl[k];
@@ -322,7 +325,8 @@ ${game.chapters ? `  // CHAPTERS carried in (playscape/ui/chapters.js): a chapte
         const m = ev && typeof ev.type === 'string' ? /^(in|out):([a-z][a-z0-9-]*):([a-z0-9-]+):(\\d+)$/.exec(ev.type) : null;
         if (!m) continue;
         const h = m[2], into = h === 'bag' ? __GAME.bag.slice : h === 'worn' ? __GAME.bag.worn : null;
-        if (h === 'worn' && !into) continue;   // worn, and the game keeps no worn slice: this level's alone
+${deliveryParcels ? `        if (h === 'bag' && (m[3] === 'parcel' || m[3] === 'receipt')) continue;
+` : ''}        if (h === 'worn' && !into) continue;   // worn, and the game keeps no worn slice: this level's alone
         if (into) emit({ type: m[1] === 'in' ? 'grant' : 'consume', slice: into, item: m[3], count: Number(m[4]) });
         else if (__GAME.bag.holders) emit({ type: 'setFlag', slice: __GAME.bag.holders, key: __hk(h, m[3]), value: Number(state.vars['held:' + h + ':' + m[3]]) || 0 });
       }

@@ -418,14 +418,14 @@ function mainQuestCard() {
 
 function guide() {
   return lines(
-    'THE GAME BOOK — design a game top down, then let the rail make it. You DESIGN; design_game makes, keeps and remakes.',
+    'THE GAME BOOK — design top down. design_game makes, keeps and remakes.',
+    'Compact loop: get_catalyst({id:"game-studio",stage:"start"}), then design_game with readout:"studio".',
     '',
-    'SIZE THE ASK first. THEIR game (a hero, powers, gear, a story, anything they brought): ask what they brought',
-    '(gameworld-producer), then { world: { name } }: it answers what to ask, nothing stored. Write `levels` once the',
-    'first can be named, never invented; then the book below, by chapter (gameworld-studio), from a ticket:',
-    '`ask: { intent }` with its first patch (gameworld-ledger). ONLY one level, a simple goal (reach, collect, survive,',
-    'avoid), no powers, stats or progression: the QUICK path, one call, made at once, nothing asked first; read',
-    'gameworld-quick only. Several levels, no hero: COMPOSE, { compose: { prompt } }, then run.',
+    'SIZE THE ASK. THEIR game (hero, powers, gear, story or supplied material): ask what they brought',
+    '(gameworld-producer). { world: { name } } returns the next question without storing. Write levels when',
+    'the first can be named. Use chapters (gameworld-studio) and ask: { intent } on the first patch (gameworld-ledger).',
+    'QUICK (gameworld-quick) only for a simple one-level goal (reach, collect, survive, avoid) without powers,',
+    'stats or progression. Several levels without a hero: COMPOSE, { compose: { prompt } }, then run.',
     '',
     'THE LOOP (each page answers ONE question, from the brief and the pages above it; never from a default):',
     '  intent      what game is it? its cube; the world is laid for it (gameworld-intent)',
@@ -482,7 +482,7 @@ function worldCard() {
     'civilizations: { <id>: { name, builds: \'<words>\', technology?: { things?, vehicles?, structures?, weapons? } } }: words',
     '  (each list { <id>: \'<words>\' }); anchor, fort, town, castle default from the kit, best left out (see the bible).',
     `levels: { <id>: { name?, style?, walk: { nodes: { <id>: { ${LEVEL_SECTIONS.join(': {} } | { ')}: {} } }, edges?: [{ from, to }] }, ground?, places?, scenes?, goal? } }:`,
-    '  a walk is one line of sections (a trail, then a climb), joined by edges in order; a level overrides its world where it says.',
+    '  Walk sections in edge order. Level settings override world defaults.',
     '  goal?: { collect?: true | \'<pickup>\', boss?: true, health?: true, guards?: true, escape?: 1…4 }: what the level is played for, else its exit.',
     '  scenes: the level\'s directed moments (get_play_vocab({ id: \'ui-scenes\' })), each with stage?: \'<node>\' (its first stage by default);',
     '    Handoff beat: exchange. See get_motion_vocab({id:"film-studio"}).',
@@ -492,12 +492,13 @@ function worldCard() {
     '  civilization? } | { ref } | { complex } for the walk: played from its way in to its goal room. places.buildings: [{ use, at?, node?, goal? }] and places.street:',
     '  { houses?, enter?, goal? } stand buildings and a town\'s first houses on a trail, walked into (card game-building).',
     '  or city: { grammar?, civilization?, from?, to?, stalker?, … } (card city-plan), played by its segments (stalker: true, by the hero).',
-    '  or geocity: { evoke: neighbourhood | corridor | segment, at?, shops?, … } (card geocube): a DISTRICT of a metro in detail, the rest its',
-    '    skyline, walked along its street; shops: true opens its shops (an errand\'s `shop` trade at a till). A big page (tens of MB): over a cloud session\'s limit, fine locally.',
-    '  or glyphs: { rows, key?, regions?, tile? }: one world on one page as a glyph grid (# path, . land, a letter a place { use, goal? };',
-    '    regions: a second grid, each { name, rise?, biocube? }), walked from its far end to the goal\'s door.',
-    '    ~ water: its edge a beach or a cliff (a region\'s shore: beach | cliff). ways: ranked (roads by places, tracks, paths,',
-    '    traces; a region\'s path: a rank | { rank?, surface?, width? }) | one. The style\'s geocube paints it.',
+    "  or geocity: { evoke: neighbourhood | corridor | segment, at?, shops?, … } (geocube). Walk a detailed district against the skyline.",
+    "    shops: true enables till trades. Tens of MB, use locally if over cloud limits.",
+    "  or glyphs: { rows, key?, regions?, tile?, paint? }. # path, . land, letter { use, goal? }, ~ water.",
+    "    One standalone map can replace the exit with goal: { deliver: { stops: { home: 'H', shop: 'S' }, before: 'dusk' } }.",
+    "    One parcel per unique building glyph, any order. Omit before for no deadline. Add clock: true to keep the dial.",
+    "    regions grid { name, rise?, biocube?, shore: beach | cliff, path: rank | { rank?, surface?, width? } }.",
+    "    ways: one | ranked. Recolor in place: get_catalyst({id:'game-studio',stage:'paint'}).",
     '    or planned: { plan: { size, rows, route, key }, segments? } for rows: segments walked in turn, each written apart, its gates the plan\'s.',
     'megaworld: { shape: mandala | chain | hub | open, rings: [[zones]], gates?: { <zone>: { key, keyAt } | { needs } } }: maps joined as a topology, the links',
     '  laid from it; the loaded map the current map (kept in the save; leaving by a way completes nothing; a mandala\'s core its end).',
@@ -511,7 +512,7 @@ function worldCard() {
     '  needs: \'<flag>\' (a quest\'s, battles.sets): the way shut till the story sets it.',
     `screen: ${Object.keys(SCREENS).join(' | ')} | { aspect } (a new game: ${NEW_GAME_SCREEN ?? 'none, it fills its window'}).`,
     '',
-    'ANSWER FROM: the brief\'s places and moods. One level that promises the rest beats many; the world bible draws each.',
+    'ANSWER FROM: the brief\'s places and moods. The bible draws each level.',
   );
 }
 
@@ -1034,7 +1035,7 @@ const QUICK_LEVERS = {
 };
 export const QUICK_GOAL_CARD_IDS = Object.keys(QUICK_GOALS).map((g) => `gameworld-quick-${g}`);
 
-const quickHead = () => 'THE QUICK PATH — one level, one goal, one call: design_game({ quick: { goal, ... } }). The loop is simple; the graphics are not.';
+const quickHead = () => 'THE QUICK PATH — design_game({ quick: { goal, world: { id } } }). Choose a short lower-case quick.world.id.';
 const quickShared = () => [
   'levers any goal takes (where its play allows; a refusal names the clash):',
   `  hero: ${HERO_WORDS} | { ref } (a hero from create_character): looks, gear, the motion's feel (get_solid_vocab({ id: 'layered' }));`,
@@ -1516,7 +1517,8 @@ function quickCard() {
     '',
     `goal: ${Object.keys(QUICK_GOALS).join(' | ')}.`,
     'A goal\'s play and its own levers: get_game_vocab({ id: \'gameworld-quick-<goal>\' }), this card with that goal in full.',
-    'Knowing the goal, read that card alone.',
+    'Check action, target and win condition. If any differ, use get_catalyst({id:"game-studio",stage:"start"}).',
+    'A work shift serves orders at stations. Visiting distinct addresses by a deadline needs the design book.',
     '',
     ...quickShared(),
     `  body: ${GAME_BODY_NAMES.join(' | ')} | 'game' | { rail, style?, muscle? }   the body it puts in its people: under the hero's words, under each foe, guard and tower rolled ('game': the goal's)`,

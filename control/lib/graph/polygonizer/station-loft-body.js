@@ -34,7 +34,8 @@
 import { compileLayered, pinFrame } from './station-loft.js';
 import { placeSurfaceOffset, surfaceLocalOffset } from './surface-pin.js';
 import { mulberry32 } from './floorplan-glyphs.js';
-import { address, frameAt, strip, sweep, loftParts, loftLabels, pinned, refineStation, refineSlot, volumize, pinToAddress, symmetricFrameAt, ringAt, freezeParams, clone, vec } from './station-loft-detail.js';
+import { address, frameAt, strip, sweep, loftParts, loftLabels, pinned, refineStation, refineSlot, volumize, pinToAddress, symmetricFrameAt, ringAt, freezeParams, clone } from './station-loft-detail.js';
+import { vec } from './station-loft-vec.js';
 import * as dmath from '../../util/dmath.js';
 
 const { sub, add, mul, dot, unit, mean } = vec;

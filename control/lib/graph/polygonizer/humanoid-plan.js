@@ -4,7 +4,8 @@
  * expressions displacing the flesh, hair from the library), then the DRESS (hero-dress.js: body detail and adornment).
  * Hair, palette and expression are independent of the proportions. The shirt-panel refinement lives here; shared anatomy
  * lives in the hero form or the head. */
-import { heroPlan, HERO_CASTS, BODY_DEFAULTS, REGISTERS, resolveTune, castOf, castPole, castLabel, ANIME_NECK_FORMS, ANIME_WAVE, WAVE_TWIST, withWaveHand, planScale, scaleIncludePart } from './hero-form.js';
+import { contourAnimeBody, animeChest } from './anime-body-contours.js';
+import { isAnimeFrame, heroPlan, HERO_CASTS, BODY_DEFAULTS, REGISTERS, resolveTune, castOf, castPole, castLabel, ANIME_NECK_FORMS, ANIME_WAVE, WAVE_TWIST, withWaveHand, planScale, scaleIncludePart } from './hero-form.js';
 import { humanoidHead, HAIR_STYLES, EXPRESSIONS, FACE_VERSION, FACE, resolveFace, validateFace, HEAD_PRESETS } from './humanoid-head.js';
 import { validateCast } from './figure-cast.js';
 import { dressPlan, kitPalette } from './hero-dress.js';
@@ -49,7 +50,7 @@ function wornHead({ preset, headPreset, headScale, tune, props }) {
  *               { shoulders, waist, hips, depth, torso, neck, legs, head, stature, upperArm, forearm, thigh, calf }, or a list).
  *               `head` here scales the WORN head: it is baked at the tuned scale (the form's own `head` only sizes a blank trunk)
  */
-export function humanoidPlan({ preset = 'male', body = {}, face = {}, register = 'round', girth = 1, headScale, palette = {}, hair, expression = 'neutral', tune, chest = null, headPreset, detail, adorn, paint, outfit, head: headKind = 'landmark', proportions, sculpt, core, childCoded = false, features = null, facePaint = false, laws, feet, seat, bare = false, grade = null } = {}) {
+export function humanoidPlan({ preset = 'male', body = {}, face = {}, register = 'round', girth = 1, headScale, palette = {}, hair, expression = 'neutral', tune, chest = null, headPreset, detail, adorn, paint, outfit, head: headKind = 'landmark', fringeVersion, rearHairVersion, bodyContour, hat, eyewear, faceMarks, eyeEffect, formWarps, hairLift, proportions, sculpt, core, childCoded = false, features = null, facePaint = false, laws, feet, seat, bare = false, grade = null } = {}) {
   const props = proportions ?? (headKind === 'anime' ? 'anime' : 'hero');
   const worn = wornHead({ preset, headPreset, headScale, tune, props }), { heroCast, pole } = worn;
   if (!heroCast && (typeof preset !== 'string' || validateCast(preset).length)) throw new Error(`humanoid: unknown preset '${preset}' (have ${Object.keys(HERO_CASTS).join(', ')}, or a figure cast)`);
@@ -65,16 +66,26 @@ export function humanoidPlan({ preset = 'male', body = {}, face = {}, register =
   // plan without a head (the head sits at the atlas, so the rings are taken about it, in the head's unscaled metres)
   const neckForm = anime && props !== 'hero' && heroCast && Object.hasOwn(ANIME_NECK_FORMS, castPole(preset)) ? ANIME_NECK_FORMS[castPole(preset)] : null;
   const planArgs = { cast: preset, register, girth, headScale: resolvedHeadScale, palette: colours, body, tune, ...(chest ? { chest } : {}), ...(props !== 'hero' ? { proportions: props } : {}), ...(neckForm ? { neckForm } : {}), ...(core !== undefined ? { core } : {}), ...(laws !== undefined ? { laws } : {}), ...(seat === false ? { seat } : {}), ...(feet ? { feet } : {}), ...((detail === 'swimsuit' || bare) && !child ? { bare: true } : {}) };
-  if (anime) head = animeHead({ preset: pole, face, hair, expression, register, ...(grade ? { grade } : {}), scale: resolvedHeadScale, skin: colours.Skin, hairColor: colours.Hair, palette: colours, sculpt, body: hair && hair !== 'none' ? bodyRingsAboutAtlas(heroPlan({ ...planArgs, head: null }), resolvedHeadScale) : null, ...(facePaint ? { paint: { dense: !!facePaint.dense }, ...(facePaint.nose ? { nose: facePaint.nose } : {}) } : {}) });
+  const contour = anime && !child && (bodyContour === 1 || bodyContour === 2 || bodyContour === 3 || bodyContour === 4) && isAnimeFrame({ laws, core, proportions: props });
+  if (contour && bodyContour >= 3 && register === 'round' && heroCast?.silhouette === 'female') planArgs.chest = animeChest(chest);
+  const shape = plan => {
+    starterTorso(plan, { register, neckForm, heroCast });
+    if (contour) contourAnimeBody(plan, heroCast?.silhouette === 'female', bodyContour);
+    return plan;
+  };
+  const clearance = () => {
+    const barePlan = heroPlan({ ...planArgs, head: null });
+    return bodyRingsAboutAtlas(contour ? shape(barePlan) : barePlan, resolvedHeadScale);
+  };
+  if (anime) head = animeHead({ preset: pole, fringeVersion, rearHairVersion, hat, eyewear, faceMarks, eyeEffect, formWarps, hairLift, face, hair, expression, register, ...(grade ? { grade } : {}), scale: resolvedHeadScale, skin: colours.Skin, hairColor: colours.Hair, palette: colours, sculpt, body: hair && hair !== 'none' ? clearance() : null, ...(facePaint ? { paint: { dense: !!facePaint.dense }, ...(facePaint.nose ? { nose: facePaint.nose } : {}) } : {}) });
   else { const { from: _faceFrom, ...shape } = resolveFace(face); head = humanoidHead({ preset: pole, shape, register, hair: hair ?? 'swept', expression, scale: resolvedHeadScale, skin: colours.Skin, hairColor: colours.Hair, palette: colours, ...(features ? { features } : {}) }); }
   // the anime head on anime proportions wears its cast's NECK FORM (hero-form.js ANIME_NECK_FORMS: the ring loft rising
   // into the occiput, the trapezius ring); every other head and proportion keeps the segment neck
-  const plan = heroPlan({ ...planArgs, head });
-  starterTorso(plan, { register, neckForm, heroCast });
+  const plan = shape(heroPlan({ ...planArgs, head }));
   // the anime head waves its own way, whatever the proportions (hero-form.js ANIME_WAVE: the elbow out and down, the
   // forearm upright); every other head keeps the form's wave. A hand with digits opens and turns its palm to the front
   if (anime) plan.clips.wave = plan.rig?.hands ? withWaveHand(JSON.parse(JSON.stringify(ANIME_WAVE)), WAVE_TWIST.anime) : JSON.parse(JSON.stringify(ANIME_WAVE));
-  dressPlan(plan, { detail, adorn, paint, outfit, laws, operatorPalette: palette, scale: (heroCast?.scale ?? 1) * resolveTune(tune).stature, figure: { female: heroCast?.silhouette === 'female', child, anime } });
+  dressPlan(plan, { detail, adorn, paint, outfit, laws, operatorPalette: palette, scale: (heroCast?.scale ?? 1) * resolveTune(tune).stature, figure: { female: heroCast?.silhouette === 'female', child, anime, shirtSurface: contour && bodyContour >= 3 && register === 'round' } });
   plan.frame.note = anime
     ? `1 unit = 1 m; humanoid ${castLabel(preset)} starter, the anime head (Anime Form Studio, ${pole} base), ${register}; proportions are body controls, hair and palette independent${(() => { const d = ANIME_FACE.describe(resolveAnimeFace(face)); return d ? `; ${d}` : ''; })()}`
     : `1 unit = 1 m; humanoid ${castLabel(preset)} starter, face v${FACE_VERSION}, ${register}; proportions are body controls, hair and palette independent${(() => { const d = FACE.describe(resolveFace(face)); return d ? `; ${d}` : ''; })()}`;
