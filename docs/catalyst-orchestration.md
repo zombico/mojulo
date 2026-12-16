@@ -1,6 +1,6 @@
 # Catalyst orchestration after consolidation
 
-Studies 27 and 28 complete, studies 29–31 proposed • December 16, 2026
+Studies 27–29 complete, studies 30 and 31 proposed • December 16, 2026
 
 Can a fresh session take an existing game further while keeping the parts its creator likes? Start with one concrete request.
 
@@ -41,7 +41,7 @@ Run the current studio route and the proposed selective route with the same mode
 
 Combine atmosphere, landmark readability and delivery feedback. Give each specialist the same protected decisions and just its relevant question. Apply changes serially against the latest revision. Test a conflict where moving a landmark would change a delivery stop. Preserve the stop and surface the tradeoff. Compare with one uninterrupted generalist session. Check that the combined result retains each successful contribution and regenerates from the book.
 
-## 29 · Can the agent tell when it is done?
+## Deferred · Can the agent tell when it is done?
 
 Rebuild, export the current gameRef and compare matched camera positions and times. Verify movement, each stop, deadline behavior and the transition from a completed save through Play Again to a second win. Check when the clock starts against the saved design. Separate simulated rule checks from browser play. Have a person judge the requested atmosphere, wayfinding and feel from the playable export. Record pending review explicitly. Stop when evidence repeats without progress or the agreed budget runs out.
 
@@ -191,3 +191,33 @@ At the end of the build window A had five completed launcher replies (16,890 std
 Keep `design_game` as the entry point. Test a small, optional catalyst that asks what the player can now do, where that behavior lives, what test proves it and which decision the creator still owns. Leave game-specific choices such as wish trees and bells to the author. A shared delivery rule deserves a separate engine test. A studio instruction alone cannot fix attribution.
 
 **Next experiment.** Hand a new session only the guided project and its decision record. Ask for the festival to start after two deliveries while keeping the third playable. Require both player orders, one remaining delivery at sunset, no duplicate reward, a saved reload at two, all villagers still reachable, a normal second morning and an unchanged map. Ask the agent to identify which parts it can regenerate and which it must adapt. Then rebuild from a clean copy and repeat. That tests whether the next creator actually inherits the work.
+
+## Study 29 · Can a fresh session revise the festival?
+
+**Yes, with the editable project.** A fresh Astra session inherited the full guided Thimblewick Post project from Study 28, including its book, historical receipt, method, working game, JavaScript, compiled routes, rebuild scripts and tests. It received no prior conversation, audit results or implementation hints. We asked for one change.
+
+> I want the lantern festival to start after our second delivery. Let us deliver the last parcel during the festival. Keep the village and the rest of our game.
+
+The agent split a single condition into two. Two stamps start the festival and bring everyone to the square. An empty delivery list unlocks the wish bell, checked by comparing stamps with the day's job count. The last parcel card stays available. If a courier reaches the recipient's former location, the game recalculates the path to the moving villager. One visible side effect is that the warm sky tint now appears after the first stamp. The map, artwork, six-day schedule, compiled routes and event bus are unchanged byte for byte.
+
+![The same two-stamp save before and after the revision](images/study-29-festival.jpg)
+
+### How we verified it
+
+- **Browser carryover.** In Chromium we opened both crossings, delivered to Rue and Peat and reloaded the original. We explicitly transferred that storage record to the revised game. Same day, same two stamps, same parcel for Sol, now at the festival. The bell refused an early wish. We positioned Kit beside Sol and used Enter. A repeat interaction gave no extra stamp. After a joint wish and sleep, a reload showed day two with three parcels, both crossings and one wish. Separate downloaded files may have separate storage.
+- **Rules.** For each build we simulated six days × six delivery orders × eight assignments of the three handoffs to the two couriers. All 288 cases per build passed at their respective thresholds. These tests positioned couriers at recipients, tried repeated interactions and restored saved state halfway through half of the cases.
+- **Travel.** In each build we checked 24 paths to villagers and six last deliveries through the shared bell and next morning. A further 72 revised rounds alternated couriers across all days and orders with both shortcuts open or both closed. They began the last trip while villagers were moving. All passed. These are automated checks. Human play and artistic approval remain open.
+
+### What carried the decision?
+
+We regenerated the book and schedule from the revised authoring script and matched both files exactly. Then we assembled clean HTML builds from the same packaged route data. The original studio receipt still describes the earlier proposal.
+
+| Files substituted into the original project | HTML result |
+| --- | --- |
+| Revised book and authoring script alone | Original, SHA-256 beginning `0bf2e145023d` |
+| Revised play.js alone | Revised, SHA-256 beginning `1f94004bdacc` |
+| Revised book, authoring script and play.js | Identical to the revised submission |
+
+This is evidence for handing off an editable project. It does not establish that a book alone can reproduce the change, that a catalyst was necessary, or that the session saved tokens. We did not rerun studio provisioning or compile a new event graph. The game uses the existing compiled errands. The revision lives in the project.
+
+**Implication for 4.0.** Keep the original receipt as history. Try a small project record linking a decision to its current implementation, its rebuild command and one test that would fail if lost. Here the critical distinction is when the village celebrates versus when the players have finished work. The next comparison should give fresh sessions identical source and an unrelated change, varying only the presence of that record. Measure how much they read before finding the correct behavior and whether they preserve the rest.
