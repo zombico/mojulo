@@ -25,3 +25,14 @@ if(kind==7. && fairing>0.){
  float influence=(1.-smoothstep(9.,18.,abs(x)))*smoothstep(0.,.2,t)*(1.-smoothstep(.84,1.,t));
  P.y=mix(P.y,bridge,influence*fairing*.75);
 }
+// Fit the chin pad in rest space, keeping the acting displacement on top.
+if(chinBlend>0. && kind==0. && p.z<baseLine-10. && p.y>40.){
+ vec3 r=vec3(36.,29.,24.);
+ vec3 delta=p-vec3(0.,chinCentre);
+ vec3 unit=delta/r;
+ float w=chinBlend*smoothstep(10.,24.,baseLine-p.z)*smoothstep(40.,70.,p.y)
+         *(1.-smoothstep(24.,46.,abs(p.x)));
+ float len=max(.1,length(unit));
+ P+=w*delta*(1./len-1.)*.78;
+ N=normalize(mix(N,R*normalize(unit/r),w*.92));
+}

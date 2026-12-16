@@ -46,3 +46,17 @@ For an opt-in rest mesh, use fitHead(spec,{orbitalSupport:true}). This applies o
     node orbit-gallery.mjs cheek.html /path/to/cheek-frames Sand-Cheek.html --cheek
 
 Both views use the full prior lid fit. The right view adds a depth offset beside the mouth up to 4.5 mm and feathers the upper lateral portrait pigment toward the actor's skin tone. This reduces hair contamination and some local skin variation. Use the independent checkbox and slider in live mode to isolate them. Set both off to match the left side. The adjustment runs in the study shader only. There is no change to the underlying jaw, acting curves, or the shared head default.
+
+## Rounded chin
+
+    node orbit-player.mjs live.html chin.html --chin
+    node orbit-gallery.mjs chin.html /path/to/chin-frames Sand-Chin.html --chin
+
+Both views keep the full cheek setback, temple cleanup and lower lid fit.
+The slider blends a rounded pad into the lower face before the jaw displacement
+is displayed. Its radii are tuned for the 218 mm portrait frame. The shader
+uses the actor's menton height to locate the pad and retains the existing
+speech motion. It also lifts dark source pigment at the bottom corners of
+the portrait projection where the neck shadow crosses the jaw. Clay mode
+isolates the geometry and normals. The pigment lift can attenuate dark stubble.
+The shared head and other study modes keep their previous defaults.

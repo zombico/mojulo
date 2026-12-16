@@ -34,3 +34,5 @@ float faceShift(vec3 pt){
  float flank=smoothstep(.28,.91,x/mouth.w)*(1.-smoothstep(39.,65.,x));
  return smoothRetreat(pt)+contour*4.5*pad*flank*smoothstep(30.,76.,pt.y);
 }
+uniform float chinBlend;
+uniform vec2 chinCentre;
