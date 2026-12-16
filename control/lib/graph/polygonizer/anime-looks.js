@@ -26,9 +26,8 @@ import { animeBodyOf } from './anime-bodies.js';
 
 /** ARCHETYPES: starting characters (tuned for the anime head; numbers are starting points for the eyes gate). A `tune`
  * is relative to the anime proportions the anime head already wears (about 6.5 / 7 heads tall): only a character whose
- * build departs from them carries one (the kid's bigger head and shorter stature, the mentor's smaller head). Every one
- * stays inside the studio's slider ranges on both bases (tested): where two eye traits would stack past them, the
- * archetype says the ratios it means instead. */
+ * build departs from them carries one (the kid's bigger head and shorter stature, the mentor's smaller head). The chibi expressions deliberately exaggerate the mouth and lids. Their authored
+ * sculpt is the reference for advice, while the mesh still has to close. */
 export const ANIME_LOOKS = Object.freeze({
   heroine: { note: 'a bright lead: a round, soft face, large eyes with a slight droop, long hair with swept bangs, smiling', face: ['soft', 'large-eyes', { tilt: -0.02 }], hair: ['long', 'swept-bangs'], expression: 'smile' },
   lead: { note: 'the young lead: a short face and a set chin, spiky short hair, determined', face: ['youthful', 'strong-chin'], hair: ['short', 'spiky'], expression: 'determined' },
@@ -168,7 +167,14 @@ function drawingBase(hero, channel, form) {
   const youth = youthDrawing(hero, hero.lookResolved, style);
   return youth ? [youth[channel]] : [form(hero), style?.[channel]].filter(x => x != null);
 }
-export const animeSculptBase = hero => resolveAnimeSculpt(drawingBase(hero, 'sculpt', animeFormOf));
+export function animeSculptBase(hero) {
+  const layers = drawingBase(hero, 'sculpt', animeFormOf);
+  // A single authored expression defines its own proportions. Stacking expressions
+  // or adding sculpt moves can still push a feature beyond the intended range.
+  const presets = (hero.lookResolved?.words ?? []).filter(w => ANIME_LOOKS[w]?.sculpt);
+  if (presets.length === 1) layers.push(...lookEntries(presets).sculpt);
+  return resolveAnimeSculpt(layers);
+}
 export const animeFaceBase = hero => {
   const { from: _f, ...base } = resolveAnimeFace(drawingBase(hero, 'face', animeFormFaceOf));
   return base;
