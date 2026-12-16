@@ -1,3 +1,4 @@
+import { fieldDeskScript } from './field-desk.js';
 /**
  * The minigame channel: a level's games inside the game (playscape/ui/minigames.js) on the page, riding the events
  * channel (its bus state, its log, its input queue). Emitted inside the events channel only when the events carry
@@ -66,9 +67,13 @@ export function minigamePage(cfg, GAMES) {
   function hold() { window.__mojFreeze = true; window.__mojMenuOpen = true; }
   function release() { window.__mojFreeze = false; window.__mojMenuOpen = false; }
 
-  function open(id) {
+  function open(id, startShift = false) {
     const g = byId[id];
     if (!g || cur) return false;
+    if (!startShift && id === 'field-desk' && window.__mojFieldDesk) {
+      window.__mojFieldDesk(() => open(id,true));
+      return true;
+    }
     const n = plays[id] = (plays[id] || 0) + 1;
     const seed = (g.seed + Math.imul(n - 1, 2654435761)) >>> 0, G = GAMES[g.game];
     // (a game drawn as a page: its rank from its level var's count, its schedule that rank's)
@@ -267,6 +272,6 @@ const __MINI_GAMES = (function () {
 ${inlineSource('pixelizer.js')}
 return { ${used.map((g) => `${g}: ${gameSource(g)}`).join(',\n')} };
 })();
-const __mini = (${minigamePage.toString()})(EVENTS.minigames, __MINI_GAMES);
+${cfg.games.some(g => g.id === 'field-desk' && g.game === 'deskwork') ? fieldDeskScript() : ''}const __mini = (${minigamePage.toString()})(EVENTS.minigames, __MINI_GAMES);
 function __stepMinigames(t) { __mini.step(t); }`;
 }

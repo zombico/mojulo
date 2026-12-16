@@ -7,7 +7,7 @@
  * environment the chrome reflects. No database writes.
  *
  * From control/:
- *   node scripts/render-frame.mjs [--out <dir>] [--frames vanguard,raptor,citadel] [--mts jackal,rhino] [--palette federation|mars|ash]
+ *   node scripts/render-frame.mjs [--out <dir>] [--frames vanguard,raptor,citadel] [--mts jackal,rhino] [--palette federation|mars|ash|foundry|signal|cobalt] [--profile survey|command|pursuit|bulwark]
  *                                 [--wear factory|used|battered] [--build '<json build>']
  * Writes <frame>-sheet.png and <frame>-detail.png.
  */
@@ -26,7 +26,7 @@ const { STOCK } = await import('../lib/graph/assault-frame/parts.js');
 
 const arg = (k, d) => { const i = process.argv.indexOf(`--${k}`); return i > 0 ? process.argv[i + 1] : d; };
 const OUT = path.resolve(arg('out', path.join(os.tmpdir(), 'frame-renders')));
-const palette = arg('palette', 'federation'), wear = arg('wear', 'used');
+const profile = arg('profile', undefined), palette = arg('palette', 'federation'), wear = arg('wear', 'used');
 const custom = arg('build', null);
 // (an MT off its shelf, assault-frame/mts.js: its build at its scale, in its paint)
 const { MTS } = await import('../lib/graph/assault-frame/mts.js');
@@ -157,7 +157,7 @@ const plumesOf = (body, pose, kinds) => body.thrusters.filter((t) => kinds.inclu
 });
 
 for (const [name, build, mtRow] of frames) {
-  const body = frameBody(build, { palette: mtRow ? mtRow.palette : palette, wear, scale: mtRow ? mtRow.scale : 1 }), clips = frameClips(body), C = FRAME_PALETTES[body.palette];
+  const body = frameBody(build, { profile, palette: mtRow ? mtRow.palette : palette, wear, scale: mtRow ? mtRow.scale : 1 }), clips = frameClips(body), C = FRAME_PALETTES[body.palette];
   const nf = [...body.faces.values()].reduce((a, fs) => a + fs.length, 0);
   const Hh = body.height, mid = [0, 0, Hh * 0.5], dist = Hh * 2.75;
   const page = await browser.newPage({ viewport: { width: 1640, height: 1160 } });

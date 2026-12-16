@@ -6,7 +6,7 @@ import { expandLayeredManifest, heroRecord } from '../../mcp/tools/layered.js';
 import { EVEN_FACE, evenFace, RELATIONS, RELATION_POLES, relationalHead, raisedEar } from './head-relational.js';
 import { compileLayered } from './station-loft.js';
 
-const SPEC = { cast: 'female', form: 'realistic', face: { seed: 11, ethnicity: 'western' } };
+const SPEC = { cast: 'female', form: 'realistic', physique: { laws: 14 }, face: { seed: 11, ethnicity: 'western' } };
 
 describe('the realistic face even (laws 14)', () => {
   const recipe = expandLayeredManifest({ kind: 'layered', hero: heroRecord(SPEC) }).recipe;

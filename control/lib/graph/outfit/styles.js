@@ -4,7 +4,7 @@
 //
 // A card:
 //   dials     { stylize, fit, coverage, ornament } — the defaults a build's own `dials` override
-//   language  top:    { family: 'knit' | 'woven', sleeve, hem, collar?, cloth? } | false (no top); `collar` false, true (a
+//   language  top:    { family: 'knit' | 'woven', sleeve, hem, collar?, cloth?, neckline?: 'strapless' } | false (no top); `collar` false, true (a
 //             collared shirt, closed), 'band' (the stand and its V, open), 'turtle' (the stand round and tall, rolled),
 //             'shirt' (the stand and its fall, the points an M, closed) or { kind, open? } (polygonizer/shirt-collar.js); `cloth` on the
 //             top, the bottom and the outer one of CLOTH_WORDS (how it folds and shines; on the realistic body's lit export
@@ -255,6 +255,14 @@ export const SEEDED_OUTFITS = Object.freeze({
     "language": { "top": { "family": "woven", "sleeve": "long", "hem": "hip", "collar": true }, "bottom": { "family": "woven", "leg": "long", "cut": "straight", "into": "boots", "pockets": "cargo" },
       "head": { "helmet": "m1", "band": true }, "feet": "jungleBoots", "tuck": false, "focal": "placket" },
     "tones": { "Top": "#4f5735", "Bottom": "#454c2f", "Button": "#2f3322", "Leather": "#2b2622", "Buckle": "#5c5c58" }
+  },
+  usField: {
+    "id": "usField",
+    "dials": { "stylize": 0.15, "fit": 0.68, "coverage": 1, "ornament": 2 },
+    "language": { "top": { "family": "knit", "fit": "fitted", "sleeve": "long", "hem": "hip", "collar": { "kind": "band", "open": false }, "pattern": "multicam" },
+      "bottom": { "family": "woven", "leg": "long", "cut": "straight", "into": "boots", "pockets": "cargo", "pattern": "multicam" },
+      "feet": "desertBoots", "tuck": false, "focal": "placket" },
+    "tones": { "OutfitSecond": "#81734f", "OutfitTrim": "#59573c", "Shoes": "#967446", "Leather": "#70573a", "Button": "#554d37", "Buckle": "#514f39" }
   },
   bdu: {
     "id": "bdu",
@@ -512,7 +520,7 @@ const PANEL_AT = ['back', 'front', 'sides', 'sideR', 'sideL'], TCUT = ['skinny',
 /** an outfit's language words by the key they are written under (what a variation may swap a word for: lib/graph/
  * mangekyou; a key's words are every layer's, a layer that takes fewer refusing the rest at its mint) */
 export const OUTFIT_WORDS = Object.freeze({
-  family: FAMILY, sleeve: SLEEVE, hem: [...new Set([...HEM, ...COAT])], leg: [...new Set([...LEG, ...SKIRT])], cut: [...new Set([...TCUT, ...CUT])],
+  construction: Object.freeze(['tailored']), family: FAMILY, sleeve: SLEEVE, hem: [...new Set([...HEM, ...COAT])], leg: [...new Set([...LEG, ...SKIRT])], cut: [...new Set([...TCUT, ...CUT])],
   fit: FITS, cloth: CLOTH_WORDS, pattern: PATTERN_WORDS, collar: COLLAR_WORDS, lapel: OUTER_LAPELS, front: OUTER_FRONTS,
   shoulder: OUTER_SHOULDERS, waist: OUTER_WAISTS, pockets: OUTER_POCKETS, feet: FEET,
 });
@@ -525,9 +533,10 @@ export const PANEL_HEMS = Object.freeze(['petal', 'cutaway']);
 export function validateOutfitCard(card, at = 'outfit.style') {
   if (!card || typeof card !== 'object' || Array.isArray(card)) return [`${at}: a card { dials?, language, tones? }`];
   const errs = [], L = card.language ?? {};
+  errs.push(...one(L.construction, OUTFIT_WORDS.construction, at + '.language.construction'));
   if (typeof L !== 'object' || Array.isArray(L)) return [`${at}.language: { top, bottom, feet, tuck, focal }`];
   if (L.top !== undefined && L.top !== false) { if (typeof L.top !== 'object') errs.push(`${at}.language.top: { family, sleeve, hem, collar? } or false`);
-    else errs.push(...one(L.top.family, FAMILY, `${at}.language.top.family`), ...one(L.top.sleeve, SLEEVE, `${at}.language.top.sleeve`), ...one(L.top.hem, HEM, `${at}.language.top.hem`), ...one(L.top.cloth, CLOTH_WORDS, `${at}.language.top.cloth`), ...collarErrors(L.top.collar, `${at}.language.top.collar`)); }
+    else errs.push(...one(L.top.family, FAMILY, `${at}.language.top.family`), ...one(L.top.sleeve, SLEEVE, `${at}.language.top.sleeve`), ...one(L.top.hem, HEM, `${at}.language.top.hem`), ...one(L.top.neckline, ['strapless'], `${at}.language.top.neckline`), ...one(L.top.cloth, CLOTH_WORDS, `${at}.language.top.cloth`), ...collarErrors(L.top.collar, `${at}.language.top.collar`)); }
   if (L.bottom !== undefined && L.bottom !== false) { if (typeof L.bottom !== 'object') errs.push(`${at}.language.bottom: { family, leg } or false`);
     else if (L.bottom.kind === 'skirt') errs.push(...one(L.bottom.family, FAMILY, `${at}.language.bottom.family`), ...one(L.bottom.leg, SKIRT, `${at}.language.bottom.leg`), ...one(L.bottom.cut, CUT, `${at}.language.bottom.cut`), ...rigidityErrors(L.bottom.rigidity, `${at}.language.bottom.rigidity`));
     else if (L.bottom.kind !== undefined && L.bottom.kind !== 'trousers') errs.push(`${at}.language.bottom.kind: 'trousers' (the default) or 'skirt'`);
@@ -540,6 +549,13 @@ export function validateOutfitCard(card, at = 'outfit.style') {
   if (L.waistcoat && typeof L.waistcoat === 'object') errs.push(...one(L.waistcoat.cloth, CLOTH_WORDS, `${at}.language.waistcoat.cloth`), ...patternErrors(L.waistcoat.pattern, `${at}.language.waistcoat.pattern`));
   if (L.outer !== undefined && L.outer !== false) { if (typeof L.outer !== 'object') errs.push(`${at}.language.outer: { family, sleeve, hem, open?, cut? } or false`);
     else { errs.push(...one(L.outer.family, FAMILY, `${at}.language.outer.family`), ...one(L.outer.sleeve, SLEEVE, `${at}.language.outer.sleeve`), ...one(L.outer.hem, COAT, `${at}.language.outer.hem`), ...one(L.outer.cut, CUT, `${at}.language.outer.cut`));
+      if (L.outer.petalTrim !== undefined && (L.outer.petalTrim !== 'diamond' || L.outer.drapeCut !== 'petal'))
+        errs.push(at + ".language.outer.petalTrim: 'diamond' requires a petal cut");
+      errs.push(...one(L.outer.drapeCut, ['petal'], `${at}.language.outer.drapeCut`));
+      if (L.outer.drapeCut === 'petal' && (L.outer.neckline !== 'strapless' || !L.dress || L.bottom?.kind !== 'skirt' || L.outer.hem !== 'knee')) errs.push(at + '.language.outer.drapeCut: petal requires a knee length strapless overdress over a skirt dress');
+      errs.push(...one(L.outer.neckline, ['strapless'], `${at}.language.outer.neckline`));
+      if (L.outer.neckline === 'strapless' && (L.top?.neckline !== 'strapless' || L.outer.open || L.outer.front || L.outer.collar || L.outer.stocking || L.outer.shoulder || L.outer.waist))
+        errs.push(`${at}.language.outer.neckline: 'strapless' layers over a strapless top with a closed bodice`);
       if (L.outer.open !== undefined && typeof L.outer.open !== 'boolean') errs.push(`${at}.language.outer.open: true or false`);
       if (L.outer.stocking !== undefined && typeof L.outer.stocking !== 'boolean') errs.push(`${at}.language.outer.stocking: true or false (a second skin of its colour under it at the shoulders)`);
       errs.push(...one(L.outer.front, OUTER_FRONTS, `${at}.language.outer.front`), ...one(L.outer.lapel, OUTER_LAPELS, `${at}.language.outer.lapel`), ...one(L.outer.shoulder, OUTER_SHOULDERS, `${at}.language.outer.shoulder`), ...one(L.outer.waist, OUTER_WAISTS, `${at}.language.outer.waist`));

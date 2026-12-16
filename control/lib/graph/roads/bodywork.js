@@ -17,6 +17,7 @@
  * A kind takes the language in part (SOFT: a van's and a pickup's panels flatter, their ends blunter); a faceted motif
  * (`spec.crisp`) crisper. Template frame: +x forward, +y left, z up, centred, wheels on z = 0; R the yaw. Pure.
  */
+import { monotone, screenProfile, snapScreen } from './screen-profile.js';
 import { face, faceOut } from './road-faces.js';
 
 export const BODY_LANGUAGES = Object.freeze({
@@ -48,23 +49,6 @@ export const BODY_LANGUAGES = Object.freeze({
 /** How much of the language a kind takes. */
 const SOFT = Object.freeze({ car: 1, box: 0.55, pickup: 0.45 });
 
-/** Monotone cubic (Fritsch–Carlson) through [[x, y]…], x increasing: no overshoot, so a peak stays the peak. */
-function monotone(P) {
-  const n = P.length, h = [], d = [], m = new Array(n);
-  for (let i = 0; i < n - 1; i++) { h[i] = P[i + 1][0] - P[i][0]; d[i] = (P[i + 1][1] - P[i][1]) / h[i]; }
-  m[0] = d[0]; m[n - 1] = d[n - 2];
-  for (let i = 1; i < n - 1; i++) {
-    if (d[i - 1] * d[i] <= 0) { m[i] = 0; continue; }
-    const w1 = 2 * h[i] + h[i - 1], w2 = h[i] + 2 * h[i - 1];
-    m[i] = (w1 + w2) / (w1 / d[i - 1] + w2 / d[i]);
-  }
-  return (x) => {
-    let i = 0;
-    while (i < n - 2 && x > P[i + 1][0]) i++;
-    const t = Math.min(1, Math.max(0, (x - P[i][0]) / h[i])), t2 = t * t, t3 = t2 * t;
-    return (2 * t3 - 3 * t2 + 1) * P[i][1] + (t3 - 2 * t2 + t) * h[i] * m[i] + (-2 * t3 + 3 * t2) * P[i + 1][1] + (t3 - t2) * h[i] * m[i + 1];
-  };
-}
 // an elliptical end: 0 at the end's length, 1 at the very end
 const ellipse = (t) => 1 - Math.sqrt(Math.max(0, 1 - t * t));
 
@@ -99,7 +83,10 @@ export function bodyShape(spec) {
   raw.push([1, (p.deck < 0.999 ? p.zDeck : H) - Tl.drop * s]);
   const pts = [];
   for (const q of raw) if (!pts.length || q[0] > pts[pts.length - 1][0] + 0.005) pts.push(q);
-  const topAt = monotone(pts);
+  const work = spec.language === 'current' && (kind === 'box' || kind === 'pickup');
+  const cowl = p.zBelt + lang.beltRise * H * s * (p.hood - 0.35) + lang.crown * H * s;
+  const roof = monotone(pts);
+  const topAt = work ? screenProfile(roof, { nose: nl, drop: N.drop * s, hood: p.hood, zHood: p.zHood, cowl, header: A }) : roof;
   const insetAt = (f) => f < nl ? N.inset * s * ellipse(1 - f / nl) : f > 1 - tl ? Tl.inset * s * ellipse(1 - (1 - f) / tl) : 0;
   // (a pickup's axles sit back under its bed by PICKUP_AXLE_SHIFT, fleet.js: its arches over them, where its wheels are)
   const shift = spec.kind === 'pickup' ? PICKUP_AXLE_SHIFT : 0;
@@ -148,7 +135,7 @@ export function bodyShape(spec) {
     const left = right.map(([y, z]) => [-y, z]);
     return { f, xx: x(f), z0, belt, zt, g, pts: [left[0], ...right, [0, zt], ...left.slice(1).reverse()] };
   };
-  return { lang, s, nl, tl, topAt, insetAt, bottomAt, section, archX, archR, A, B, peak, x };
+  return { lang, work, s, nl, tl, topAt, insetAt, bottomAt, section, archX, archR, A, B, peak, x };
 }
 /** What each run of a section is, from its first point to the next. */
 const SEGMENTS = Object.freeze(['floor', 'clad', 'side', 'side', 'side', 'glass', 'glass', 'roof', 'roof', 'roof', 'roof', 'glass', 'glass', 'side', 'side', 'side', 'clad']);
@@ -166,6 +153,7 @@ export function loftLanguage(paint, trim, R, spec, T) {
   for (const t of [0.04, 0.12, 0.25, 0.45, 0.7, 1]) { fs.add(nl * t); fs.add(1 - tl * t); }
   for (const ax of B.archX) for (let i = 0; i <= 8; i++) { const f = (L / 2 - (ax - B.archR * Math.cos((i / 8) * Math.PI))) / L; if (f > 0.003 && f < 0.997) fs.add(f); }
   for (const f of [p.hood, B.A, B.peak, B.B, p.deck]) if (f > 0.003 && f < 0.997) fs.add(f);
+  if (B.work) snapScreen(fs, p.hood, B.A);
   const sorted = [...fs].map((f) => Math.round(f * 1e4) / 1e4).sort((a, b) => a - b), stations = [];
   for (const f of sorted) if (!stations.length || f - stations[stations.length - 1] > 0.003 || f === 1) stations.push(f);
   if (stations[stations.length - 2] > 0.997) stations.splice(stations.length - 2, 1);
@@ -180,6 +168,11 @@ export function loftLanguage(paint, trim, R, spec, T) {
       let hex = T.paint, to = paint;
       if (role === 'floor' || (role === 'clad' && spec.clad)) { hex = T.plastic; to = trim; }
       else if (role === 'glass' && a.g > 0.05 && b.g > 0.05) { hex = T.glass; to = trim; }
+      // The pickup bed has its own floor and walls in fleet.js.
+      else if (role === 'roof' && B.work && spec.kind === 'pickup' && a.f >= p.deck - 0.0001) continue;
+      else if (role === 'roof' && B.work && a.f < B.A - 0.0001) {
+        if (a.f >= p.hood - 0.0001) { hex = T.glass; to = trim; }
+      }
       else if (role === 'roof' && slope > 0.35 && Math.min(a.zt, b.zt) > p.zBelt - 0.02) { hex = T.glass; to = trim; }   // the screen, the rear glass
       const fc = quad(q, hex, inside);
       if (fc) to.push(fc);
@@ -210,8 +203,8 @@ export function loftLanguage(paint, trim, R, spec, T) {
     const poly = sec.pts.map(([y, z]) => R(sec.xx, y, z));
     paint.push(faceOut(sgn > 0 ? poly : poly.slice().reverse(), T.paint, inside));
     const hw = yOnSide(sec, (sec.z0 + sec.belt) / 2), front = sgn > 0;
-    const zl1 = Math.min(sec.zt - 0.05 - (front ? 0 : 0.03), sec.belt - 0.01), zl0 = zl1 - (lampsWord === 'bar' ? 0.035 : 0.07), sweep = front ? 0.025 : 0.012;
-    const lit = front ? T.lamp : T.tail, line = 0.02;
+    const zl1 = Math.min(sec.zt - 0.05 - (front ? 0 : 0.03), sec.belt - 0.01), zl0 = zl1 - (lampsWord === 'bar' ? 0.035 : B.work ? 0.16 : 0.07), sweep = front ? 0.025 : 0.012;
+    const lit = front ? T.lamp : T.tail, line = B.work ? 0.095 : 0.02;
     if (lampsWord === 'bar') {
       // a light bar across the end, carried round both corners
       const ye = yOnSide(sec, zl0) - 0.01;
@@ -235,6 +228,13 @@ export function loftLanguage(paint, trim, R, spec, T) {
       // intake alone
       const mid = sec.z0 + (sec.belt - sec.z0) * 0.42;
       if ((spec.grille ?? lang.grille) === 'open') onCap(1, [[-hw * 0.46, mid + 0.03], [hw * 0.46, mid + 0.03], [hw * 0.38, zl1 - 0.005], [-hw * 0.38, zl1 - 0.005]], T.plastic);
+      if (B.work) {
+        // A rub strip at bumper height and horizontal slats across the upper grille.
+        band(1, -hw * 0.93, hw * 0.93, mid - 0.025, mid + 0.025, 0, T.plastic);
+        if ((spec.grille ?? lang.grille) === 'open') for (let z = mid + 0.09; z < zl1 - 0.04; z += 0.085) {
+          band(1, -hw * 0.38, hw * 0.38, z, z + 0.018, 0, SMOKE, 0.003);
+        }
+      }
       band(1, -hw * 0.68, hw * 0.68, sec.z0 + 0.05, mid - 0.03, 0, T.plastic);
     } else band(-1, -hw * 0.8, hw * 0.8, sec.z0 + 0.02, sec.z0 + 0.1, 0, T.plastic);   // the diffuser
   }

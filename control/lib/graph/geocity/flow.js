@@ -30,8 +30,8 @@
 import { TRAFFIC, buildSignals, pairLanes, laneCapacity, deriveClearance } from '../scene/channels/traffic-model.js';
 import { streamOf } from '../city/plan/dice.js';
 import { carModel } from '../geotown/cars.js';
-import { fleetOf, pickOf } from './fleets.js';
-import { HIGHWAY } from './highways.js';
+import { civilianFleet, fleetOf, pickOf } from './fleets.js';
+import { HIGHWAY, highwayDirection } from './highways.js';
 import { STREETCAR, STREETCAR_MODEL, STREETCAR_WIDTH } from './streetcar.js';
 
 export const FLOW_LOD = Object.freeze({ full: 110, bins: 5, glass: 0.4 });
@@ -101,10 +101,11 @@ export function flowOf(d, { seed = 1, near = 320, kerb = 0.15 } = {}) {
   if (!raw.length && !(d.highways ?? []).length && !(d.waterfront ?? []).some((W) => W.boulevard)) return null;
   // what drives: each vehicle a role's (its model, paint and roof), measured
   const kinds = [], kindOf = new Map(), tints = [], tintOf = new Map();
-  const pick = (R, mix = FLOW.mix) => {
+  const civilians = civilianFleet(seed);
+  const pick = (R, mix = FLOW.mix, area) => {
     let u = R(), role = mix[mix.length - 1][0];
     for (const [r, w] of mix) { if (u < w) { role = r; break; } u -= w; }
-    const v = pickOf(fleetOf(role), R);
+    const v = pickOf(role === 'civilian' ? civilians(area) : fleetOf(role), R);
     // (a site's machine never drives the arterials)
     if (v.model.startsWith('site:')) return null;
     const key = `${v.model}|${v.extra ?? ''}`;
@@ -129,7 +130,7 @@ export function flowOf(d, { seed = 1, near = 320, kerb = 0.15 } = {}) {
     if (L.tram) { const R = streamOf(seed, 'flow', `${L.line}:${L.cross}`); return { list: Array.from({ length: Math.max(1, Math.round(Math.abs(L.hi - L.lo) / FLOW.streetcar.spacing)) }, tram), start: R(), i }; }
     const R = streamOf(seed, 'flow', `${L.line}:${L.cross}`), span = FLOW.spacing * (FLOW.spread[0] + (FLOW.spread[1] - FLOW.spread[0]) * R());
     const want = Math.max(1, Math.round(Math.abs(L.hi - L.lo) / span)), list = [], mix = industrial.has(L.line) ? FLOW.industrialMix : FLOW.mix;
-    for (let k = 0; k < want * 2 && list.length < want; k++) { const p = pick(R, mix); if (p) list.push(p); }
+    for (let k = 0; k < want * 2 && list.length < want; k++) { const p = pick(R, mix, industrial.has(L.line) ? 'industrial' : undefined); if (p) list.push(p); }
     return { list, start: R(), i };
   });
   // BEAT PATROLS (the geocity's `beat`: the law's cars cruising the district before anyone is wanted, gameworld/law.js):
@@ -151,10 +152,10 @@ export function flowOf(d, { seed = 1, near = 320, kerb = 0.15 } = {}) {
   // nothing crossing them; their vehicles chosen with the rest (the longest of all sizes the boxes)
   const hand = d.grammar?.traffic === 'left' ? -1 : 1, hw = [], own = new Map();
   for (const h of d.highways ?? []) for (const dir of [1, -1]) for (let k = 0; k < h.lanes; k++) {
-    const sg = (h.axis === 'x' ? -dir : dir) * hand, off = sg * (HIGHWAY.median / 2 + HIGHWAY.shoulder + HIGHWAY.lane * (k + 0.5));
+    const sg = highwayDirection(h.axis, dir, d.grammar?.traffic), off = sg * (HIGHWAY.median / 2 + HIGHWAY.shoulder + HIGHWAY.lane * (k + 0.5));
     const L = { axis: h.axis, cross: r4(h.at + off), lo: h.lo, hi: h.hi, dir, total: r2(h.hi - h.lo), speed: FLOW.highway.speed, crossings: [], line: h.id, ground: h.stations };
     const R = streamOf(seed, 'flow', `${h.id}:${dir}:${k}`), want = Math.max(1, Math.round(L.total / (FLOW.highway.spacing * (FLOW.spread[0] + (FLOW.spread[1] - FLOW.spread[0]) * R())))), list = [];
-    for (let j = 0; j < want * 2 && list.length < want; j++) { const p = pick(R, FLOW.highwayMix); if (p) list.push(p); }
+    for (let j = 0; j < want * 2 && list.length < want; j++) { const p = pick(R, FLOW.highwayMix, 'highway'); if (p) list.push(p); }
     own.set(L, { list, start: R() });
     hw.push(L);
   }

@@ -108,19 +108,21 @@ export function driverEye(plan, things, { cls = TRACK_VEHICLE[plan.course.class]
     const p = at(time), q = at(time + 0.1), g = at(time + DRIVER.gazeAhead);
     const head = Math.atan2(q.y - p.y, q.x - p.x), gazeH = Math.atan2(g.y - p.y, g.x - p.x);
     const eye = [p.x, p.y, p.z + DRIVER.eye];
+    const forwardX = Math.cos(head), forwardY = Math.sin(head);
     // per ring: what reads in the frame (filler included), and what the gaze holds that is a prop or more
     const reads = { near: 0, mid: 0, far: 0 }, gaze = { near: 0, mid: 0, far: 0 };
     let landmark = false;
     for (const th of things) {
       const dx = th.at[0] - eye[0], dy = th.at[1] - eye[1], dz = th.at[2] - eye[2];
-      const d = Math.hypot(dx, dy, dz), fwd = dx * Math.cos(head) + dy * Math.sin(head);
-      if (fwd <= 0 || th.span < eyeSpotAt(d)) continue;
-      const off = Math.abs(wrap(Math.atan2(dy, dx) - head));
+      // Reject everything behind the driver before paying for the 3D distance.
+      const fwd = dx * forwardX + dy * forwardY;
+      if (fwd <= 0 || th.span < eyeSpotAt(Math.hypot(dx, dy, dz))) continue;
+      const bearing = Math.atan2(dy, dx), off = Math.abs(wrap(bearing - head));
       if (off > HALF_VIEW) continue;
       const ring = ringOf(fwd / Math.max(0.5, p.v));
       if (ring === 'far' && !sighted(eye, th)) continue;
       reads[ring]++;
-      if (rankOf(th) >= 1 && Math.abs(wrap(Math.atan2(dy, dx) - gazeH)) <= (DRIVER.gaze * Math.PI) / 180) { gaze[ring]++; if (th.landmark) landmark = true; }
+      if (rankOf(th) >= 1 && Math.abs(wrap(bearing - gazeH)) <= (DRIVER.gaze * Math.PI) / 180) { gaze[ring]++; if (th.landmark) landmark = true; }
     }
     samples.push({ t: r3(time), s: r3(p.s), v: r3(p.v), reads, gaze, looked: gaze.mid + gaze.far > 0, landmark });
   }

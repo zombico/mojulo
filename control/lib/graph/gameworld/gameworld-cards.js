@@ -105,6 +105,7 @@ import { PACKS, JOINER_CLASSES, BATTLE_CLASSES } from './battles.js';
 import { STALLS as MINIGAME_IDS } from '../playscape/ui/minigames.js';
 import { ROOMS_KEPT } from './minigames.js';
 import { JUICE_REGISTERS, JUICE_LOOKS, JUICE_FLAVORS, JUICE_DIALS, juiceFloor, juiceSignature } from '../scene/juice-style.js';
+import { DECK_PROFILES } from './side-map/zones.js';
 import { WCD_KINDS, WCD_VIAS, WCD_PRINCIPLES } from '../wcd/wcd.js';
 import { QOW_PRINCIPLES, SIGHT } from '../qow/qow.js';
 import { ATLAS_LOOK_IDS } from './atlas-html.js';
@@ -374,7 +375,9 @@ function musicCard() {
     'menus, credits and cinematics are on the sheet and NOT YET PLAYED, answered by stand-ins and listed as owed.',
     '',
     'READ AND HEAR IT: /api/sketches/<ref>/bible?book=score: the direction, every request, who asked, the cue and why,',
-    'each with a play button. Show the creator that page: whether a cue fits is theirs to hear. Never say it passed.',
+    'each with a play button. The Score Book can download an editable cue recipe; add &download=1 for the portable sheet.',
+    'Studio links to it when music is present. The main Bible download does not embed audio. Audition is not mix mastering.',
+    'Show the creator the page: whether a cue fits is theirs to hear. Never say it passed.',
   );
 }
 
@@ -415,14 +418,14 @@ function mainQuestCard() {
 
 function guide() {
   return lines(
-    'THE GAME BOOK — design a game top down, then let the rail make it. You DESIGN; design_game makes, keeps and remakes.',
+    'THE GAME BOOK — design top down. design_game makes, keeps and remakes.',
+    'Compact loop: get_catalyst({id:"game-studio",stage:"start"}), then design_game with readout:"studio".',
     '',
-    'SIZE THE ASK first. THEIR game (a hero, powers, gear, a story, anything they brought): ask what they brought',
-    '(gameworld-producer), then { world: { name } }: it answers what to ask, nothing stored. Write `levels` once the',
-    'first can be named, never invented; then the book below, by chapter (gameworld-studio), from a ticket:',
-    '`ask: { intent }` with its first patch (gameworld-ledger). ONLY one level, a simple goal (reach, collect, survive,',
-    'avoid), no powers, stats or progression: the QUICK path, one call, made at once, nothing asked first; read',
-    'gameworld-quick only. Several levels, no hero: COMPOSE, { compose: { prompt } }, then run.',
+    'SIZE THE ASK. THEIR game (hero, powers, gear, story or supplied material): ask what they brought',
+    '(gameworld-producer). { world: { name } } returns the next question without storing. Write levels when',
+    'the first can be named. Use chapters (gameworld-studio) and ask: { intent } on the first patch (gameworld-ledger).',
+    'QUICK (gameworld-quick) only for a simple one-level goal (reach, collect, survive, avoid) without powers,',
+    'stats or progression. Several levels without a hero: COMPOSE, { compose: { prompt } }, then run.',
     '',
     'THE LOOP (each page answers ONE question, from the brief and the pages above it; never from a default):',
     '  intent      what game is it? its cube; the world is laid for it (gameworld-intent)',
@@ -479,22 +482,23 @@ function worldCard() {
     'civilizations: { <id>: { name, builds: \'<words>\', technology?: { things?, vehicles?, structures?, weapons? } } }: words',
     '  (each list { <id>: \'<words>\' }); anchor, fort, town, castle default from the kit, best left out (see the bible).',
     `levels: { <id>: { name?, style?, walk: { nodes: { <id>: { ${LEVEL_SECTIONS.join(': {} } | { ')}: {} } }, edges?: [{ from, to }] }, ground?, places?, scenes?, goal? } }:`,
-    '  a walk is one line of sections (a trail, then a climb), joined by edges in order; a level overrides its world where it says.',
+    '  Walk sections in edge order. Level settings override world defaults.',
     '  goal?: { collect?: true | \'<pickup>\', boss?: true, health?: true, guards?: true, escape?: 1…4 }: what the level is played for, else its exit.',
     '  scenes: the level\'s directed moments (get_play_vocab({ id: \'ui-scenes\' })), each with stage?: \'<node>\' (its first stage by default);',
-    '    For a contested handoff between rigged heroes use a beat {exchange:{cast:[giver,taker],prop,centre:[x,y],departure:[[x,y],[x,y]],headgear?,heading?,duration?,treatment?,seed?}}. Choose espionage, suspense or impact. See film-studio.md and the Steel Serpents lab scene.',
+    '    Handoff beat: exchange. See get_motion_vocab({id:"film-studio"}).',
     '    the hero is \'hero\', the stage\'s places are spots (start, exit, pocket, pocket-2…, landmark…); scenes that read or set flags',
     '    (if, sets) ride a \'story\' flags slice from level to level.',
     `  or building: { use: ${PROGRAM_IDS.filter((u) => !BASE_USES.includes(u)).join(' | ')} | a base's (gameworld-wcd), seed?, goal?,`,
     '  civilization? } | { ref } | { complex } for the walk: played from its way in to its goal room. places.buildings: [{ use, at?, node?, goal? }] and places.street:',
     '  { houses?, enter?, goal? } stand buildings and a town\'s first houses on a trail, walked into (card game-building).',
     '  or city: { grammar?, civilization?, from?, to?, stalker?, … } (card city-plan), played by its segments (stalker: true, by the hero).',
-    '  or geocity: { evoke: neighbourhood | corridor | segment, at?, shops?, … } (card geocube): a DISTRICT of a metro in detail, the rest its',
-    '    skyline, walked along its street; shops: true opens its shops (an errand\'s `shop` trade at a till). A big page (tens of MB): over a cloud session\'s limit, fine locally.',
-    '  or glyphs: { rows, key?, regions?, tile? }: one world on one page as a glyph grid (# path, . land, a letter a place { use, goal? };',
-    '    regions: a second grid, each { name, rise?, biocube? }), walked from its far end to the goal\'s door.',
-    '    ~ water: its edge a beach or a cliff (a region\'s shore: beach | cliff). ways: ranked (roads by places, tracks, paths,',
-    '    traces; a region\'s path: a rank | { rank?, surface?, width? }) | one. The style\'s geocube paints it.',
+    "  or geocity: { evoke: neighbourhood | corridor | segment, at?, shops?, … } (geocube). Walk a detailed district against the skyline.",
+    "    shops: true enables till trades. Tens of MB, use locally if over cloud limits.",
+    "  or glyphs: { rows, key?, regions?, tile?, paint? }. # path, . land, letter { use, goal? }, ~ water.",
+    "    One standalone map can replace the exit with goal: { deliver: { stops: { home: 'H', shop: 'S' }, before: 'dusk' } }.",
+    "    One parcel per unique building glyph, any order. Omit before for no deadline. Add clock: true to keep the dial.",
+    "    regions grid { name, rise?, biocube?, shore: beach | cliff, path: rank | { rank?, surface?, width? } }.",
+    "    ways: one | ranked. Recolor in place: get_catalyst({id:'game-studio',stage:'paint'}).",
     '    or planned: { plan: { size, rows, route, key }, segments? } for rows: segments walked in turn, each written apart, its gates the plan\'s.',
     'megaworld: { shape: mandala | chain | hub | open, rings: [[zones]], gates?: { <zone>: { key, keyAt } | { needs } } }: maps joined as a topology, the links',
     '  laid from it; the loaded map the current map (kept in the save; leaving by a way completes nothing; a mandala\'s core its end).',
@@ -508,7 +512,7 @@ function worldCard() {
     '  needs: \'<flag>\' (a quest\'s, battles.sets): the way shut till the story sets it.',
     `screen: ${Object.keys(SCREENS).join(' | ')} | { aspect } (a new game: ${NEW_GAME_SCREEN ?? 'none, it fills its window'}).`,
     '',
-    'ANSWER FROM: the brief\'s places and moods. One level that promises the rest beats many; the world bible draws each.',
+    'ANSWER FROM: the brief\'s places and moods. The bible draws each level.',
   );
 }
 
@@ -708,21 +712,14 @@ function interfaceCard() {
   const byLook = {};
   for (const [g, l] of Object.entries(INTENT_LOOKS)) (byLook[l] = byLook[l] || []).push(g);
   return lines(
-    'THE INTERFACE: the menus, the front and the HUD, and their LOOK, dressed by the interface department with the',
-    'ART DIRECTOR (the register the game speaks in) and the COLOUR THEORIST (the world\'s palette, solved: ink, panel,',
-    'line, accents, contrast checked). The game UI runtime (mana-ui) draws what they settle.',
+    'THE INTERFACE: menus, front and HUD. The ART DIRECTOR sets the register; the COLOUR THEORIST solves the palette',
+    '(ink, panel, line, accents and contrast). Mana UI draws what they settle.',
     'ui: { theme?, colour?, languages?, language? }:',
-    '  theme      world (the default: the register the intent sets, in the world\'s colours) | a preset | a theme card |',
-    '             { from?: any of those, ...words } (a child theme: say only what changes)',
-    '  colour     world (the colour theorist\'s palette; the default when the world has one) | theme (the look\'s own)',
-    '  languages  { <code>: { <key>: word } }, language the first: the game\'s words and the UI\'s (select, back,',
-    '             loading, rank…) in each language it ships; the options screen picks by languageName; English fills gaps',
-    'IN ORDER, after the world, the feel and the systems: 1 art direction: the intent\'s register (below), or a preset or',
-    'card when the game is not its genre\'s usual; one look for the whole game. 2 colour: world when the world has a',
-    'palette; theme only for a brand of its own (a casino). 3 dress it with words, not colours: layers (backing, crest,',
-    'breakout, stage, material, overlay), motion (motion, slant, transition, backdrop), sound (sounds, cues). 4 read the',
-    'part interface:look (where it came from, its advice: contrast measured, never refused); the eyes gate is the board',
-    '(scripts/mana-board.mjs --theme <id>): a person looks.',
+    '  theme      world (by intent) | preset | theme card | { from?, ...words } (a child theme)',
+    '  colour     world (the world palette when present) | theme (the look\'s own)',
+    '  languages  { <code>: { <key>: word } }; language sets the first. English fills gaps; languageName labels the option.',
+    'Use one look for the game. Pick palette, layers, motion and sound; read interface:look for contrast advice.',
+    'Show the board (scripts/mana-board.mjs --theme <id>): the person decides.',
     'REGISTERS (intent → look; console when none):',
     ...Object.entries(byLook).map(([look, gs]) => `  ${look}: ${gs.join(' ')}`),
     `FAMILIES: ${Object.entries(THEME_FAMILIES).map(([f, ids]) => `${f} ${ids.join(' ')}`).join('; ')}.`,
@@ -737,6 +734,11 @@ function interfaceCard() {
     '  silhouette alive over its picture. Part interface:front; seen on the exported game (export_game). An arena',
     '  shell game\'s is menu.stage (a ref); a versus game\'s title is the champion, drawn. The character on a graphic',
     '  ground, or a picture the creator brings INSTEAD (never both): background: { path } (filed) or { stash, item }.',
+    '  titleArt: { locales:{ en:{ stash,item }, ... }, depth?, entrance?, effect? } uses transparent title lettering.',
+    '  depth: behind-subject | front; entrance: still | fade | impact; effect: none | sheen | glow.',
+    'MENU ART (play shell): ui.art is a table keyed by slots such as loading, loading.<level ref>, screen.<id> or icon.<id>.',
+    '  Values are { image?:{ stash,item }, locales?:{ en:{ stash,item }, ... }, focus?:[0..1,0..1] }.',
+    '  export_game collects the files and reports ui_art warnings. Unavailable art falls back to the unillustrated surface.',
     'WORDS (closed):',
     ...Object.entries(THEME_WORDS).map(([k, ws]) => `  ${k}: ${ws.join('|')}`),
   );
@@ -750,6 +752,11 @@ function flowCard() {
     'Most games say none: the game plays the flow its front, levels and run make, the story\'s cinematics placed in it',
     '(story slots opening, prologue, ending; the main quest\'s ending when its beat is a story moment). Write one only',
     'for an order the default does not give; the review\'s part flow:sequence shows either as a storyboard.',
+    'SIDE-MAP CAMPAIGN: use campaign instead of flow. { opening: { id, boss, name? }, worlds: [{ id, boss, reward,',
+    'ability?: double-jump | wall-kick, name? }], fortress?: { id, boss, name? } }. Build only levels.<opening.id> first;',
+    'later add levels under their roster IDs, with a matching sidemap.boss. The Bible shows written vs planned stages.',
+    'Clear the opener to select built worlds. Boss rewards are shared across pilots; clear the whole roster for the fortress.',
+
     'flow: { start, home?, steps: { <id>: step } }   its levels by the world\'s level ids',
     `  kinds: ${FLOW_KINDS.join(', ')}`,
     '  screen     { screen, on: { <event>: target }, idle?: { after: s, go } }   the interface\'s; left by the player',
@@ -1028,7 +1035,7 @@ const QUICK_LEVERS = {
 };
 export const QUICK_GOAL_CARD_IDS = Object.keys(QUICK_GOALS).map((g) => `gameworld-quick-${g}`);
 
-const quickHead = () => 'THE QUICK PATH — one level, one goal, one call: design_game({ quick: { goal, ... } }). The loop is simple; the graphics are not.';
+const quickHead = () => 'THE QUICK PATH — design_game({ quick: { goal, world: { id } } }). Choose a short lower-case quick.world.id.';
 const quickShared = () => [
   'levers any goal takes (where its play allows; a refusal names the clash):',
   `  hero: ${HERO_WORDS} | { ref } (a hero from create_character): looks, gear, the motion's feel (get_solid_vocab({ id: 'layered' }));`,
@@ -1162,9 +1169,12 @@ function boxCard() {
 
 function hijackCityCard() {
   return lines(
-    'HIJACK CITY — the open city\'s crime game (rail `hijack-city`, genre `open-city-crime`): a district roamed on foot and in',
-    '  any car taken, a contact\'s missions, a wanted level and the police after it, a respray and a gun shop, the money in',
-    '  hand, a phone\'s fares, crews with turf. A STARTER for a person\'s own GTA-like: theirs to rename and grow, never the game.',
+    'HIJACK CITY — step into a job in an open city (rail `hijack-city`, genre `open-city-crime`). Press P to choose a shift.',
+    '  Field tab · C on foot opens the camera. Take photos outside, then return to the office desk to file a report.',
+    '  ui.phone with roles enabled accepts fieldwork, up to eight briefs. Target Construction, Transit or Property.',
+    '  Example `fieldwork: [{ target: "Construction", index: 0, role: "Surveyor", title: "Review", views: 2, pay: 120 }]`.',
+    '  Drive a bus, collect bins, make deliveries or try office work. Change guidance by picking another active job.',
+    '  Vince and the crews are optional. Use hijackCityWorld({ opening: "vince" }) for the original story progression.',
     '',
     'START design_game({ name, rail: { from: \'hijack-city\', locked: true } }): the starter laid whole (hijack-city.js), every',
     '  key the person wrote winning; then design_game({ ref, run: true }) builds it and export_game({ ref: \'<ref>-game\' })',
@@ -1407,6 +1417,21 @@ function courseCard() {
     'both as a patch (next: first-level; 2D unless the camera or the brief says the round, the other as `or`). Never laid.',
     'The readout\'s laws (course:gap-n) say each gap\'s width, its rise and what the move it teaches reaches; a fall into',
     'a gap puts the hero back on the floor it left. Its floors are the stage\'s beats: what stands on it stands on them.',
+    '',
+    'ZONE-BASED SIDE SCROLLER: use camera: "side" and levels.<id>.sidemap instead of course or walk. Write',
+    'zones as { run: "across" | "up" | "down", screens } or { room: [wide, tall] }. Teach a safe move first,',
+    'test it over a recovery floor, then combine it with a foe. With spawners,',
+    'provide exactly one stations role per spawner. A one-way drop uses drop: "chute" on a down run.',
+    `    deckProfile (visual only): ${DECK_PROFILES.join(' | ')}.`,
+    '    panorama: { theme: "relay" | "sunrise", image? } on an open across run; omit the local image for procedural art.',
+    '    gantry: [{ start, end, rise, fragile? | shuttle? | pulse? }] on an across run. Distances are metres',
+    '    relative to the zone entry. A plain span is static; choose at most one dynamic behavior per span.',
+    '    shuttle: { travel, seconds, dwell }; reserve the full swept lane and a safety floor underneath.',
+    '    pulse: { offset, width, rest, warning, active, cool }; offset is along the span and cycle times are seconds.',
+    '    Leave shoulders at both ends and a continuous safety floor. The compiler checks headroom and jump reach.',
+    '    Roster mini-boss: room.mini. Final boss: sidemap.boss with a final room tagged teach: "boss".',
+    '    Compatible single-throw workbots can opt in on that zone: recovery: { on: "missed-throw", seconds, bonus }.',
+    '    Patch /levels/<id>/sidemap/zones/<i>/gantry/<j> to edit one span. See timing and laws in the Game Bible.',
   );
 }
 
@@ -1492,7 +1517,8 @@ function quickCard() {
     '',
     `goal: ${Object.keys(QUICK_GOALS).join(' | ')}.`,
     'A goal\'s play and its own levers: get_game_vocab({ id: \'gameworld-quick-<goal>\' }), this card with that goal in full.',
-    'Knowing the goal, read that card alone.',
+    'Check action, target and win condition. If any differ, use get_catalyst({id:"game-studio",stage:"start"}).',
+    'A work shift serves orders at stations. Visiting distinct addresses by a deadline needs the design book.',
     '',
     ...quickShared(),
     `  body: ${GAME_BODY_NAMES.join(' | ')} | 'game' | { rail, style?, muscle? }   the body it puts in its people: under the hero's words, under each foe, guard and tower rolled ('game': the goal's)`,
@@ -1620,19 +1646,15 @@ function nextCard() {
   return lines(
     'THE NEXT MOVES — design_game\'s readout ends with `next`: step ids, each with what it needs. What each asks:',
     '',
-    '  review     gated: show the creator the bible, then approve or send back those `parts` ({ ref, approve: [...] } or',
-    '             { ref, revise: { part, note } }). The verdicts are theirs, never yours. The bible\'s look is the world\'s',
-    `             book: { skin: ${Object.keys(BOOK_SKINS).map((k) => `'${k}'`).join(' | ')} | { from?, paper, sheet, ink, muted, rule, accent, signal (#rrggbb),`,
-    '             display, body, mono (font names), frame: rule | bracket, texture: none | grid | scanlines, plates: paper | night } }.',
-    '             Its atlas, the levels, trails and ways drawn as a map (flat or tilted on the table): /bible?book=atlas&look=',
-    `             ${ATLAS_LOOK_IDS.join(' | ')}.`,
-    '  advised    autonomous: the machine gate advises on those `parts`: change the page, or approve it as it stands.',
-    '  goalpost   the next open goalpost (`id`, `met` of `of`): ask the creator its `ask`, then make its `move`. Run',
-    '             whenever there is something to show; a game built while it stands is a DRAFT (`draft`): show, ask, go on.',
-    '             `grow` (a quick game, last): how its one level becomes their game. A `world` with no levels answers them all.',
-    '  play       the game is made: `url`. Its levels are walkable by construction (the hero spawns on each stage\'s ground,',
-    '             its exit is the stage\'s own end); whether they can be beaten is the creator\'s to judge in play: nothing',
-    '             proved it (`gate: eyes`). `playtest` plays it with every level open and nothing saved; ?level=<ref> opens one.',
+    '  review     gated: show the bible. The person verdicts { ref, approve:[...] } or { ref, revise:{ part, note } }.',
+    '             Patch /book with { layout:"studio", skin:"dispatch" } for the production desk and bibleStudio.books.',
+    '             Studio defaults to Atelier; omitted layout or classic keeps the binder.',
+    `             book.skin: ${Object.keys(BOOK_SKINS).join(' | ')} | { from?, paper, sheet, ink, muted, rule, accent, signal (#rrggbb),`,
+    '             display/body/mono (fonts), frame:rule|bracket, texture:none|grid|scanlines, plates:paper|night }.',
+    `             Atlas: /bible?book=atlas&look=${ATLAS_LOOK_IDS.join(' | ')}.`,
+    '  advised    autonomous: read the machine advice on parts; revise or approve.',
+    '  goalpost   ask its ask, make its move. Show runs as drafts until the goalposts settle; grow extends a quick game.',
+    '  play       the game is made, not proven beatable (gate: eyes). playtest opens all levels, saves nothing; ?level=<ref> jumps.',
     '  credit     asked once ever, before share: how the creator is credited (gameworld-credits); credits: { by, remember }.',
     '  share      the game is complete: ask the creator how they want to share it before exporting anything. `can` is',
     '             what this host allows per option (here | carry | ask | no); the call that made the game carries the',
@@ -2105,7 +2127,7 @@ const CARDS = [
   ['gameworld-heroes', 'The superhero beat-em-up', 'a team of heroes, each its power on its own button with a few uses a life, against an army and a villain with powers: a beat-em-up tuned for heroes', 'a superhero beat em up, heroes with powers, mutants against an army, an X-Men style arcade brawler, a team of heroes', heroesCard],
   ['gameworld-villains', 'Supervillains', 'the bosses a superhero street ends on, each a row of the foe shelf\'s idioms (a summoner, a pair, a form it is defeated into, acts that call henchmen), and how to design one', 'a supervillain, a boss that summons, twin bosses, a boss with a second form, the villain at the end, henchmen', villainsCard],
   ['gameworld-track-language', 'The track\'s language', 'how a raced track looks: one design language for its way, kerbs, rail, flags, trees and sky, and the principles a new map starts from', 'design a race track, a new kart map, the look of the track, track theme, the barriers and kerbs, a candy track, decorate the circuit, track materials, make the road more interesting, the sky over the track', trackLanguageCard],
-  ['gameworld-hijack-city', 'Hijack City', 'the open city\'s crime game, a starter for a GTA-like: a district, cars to take, missions, the law, shops', 'a gta-like game, grand theft auto, an open world crime game, steal cars, a wanted level, police chases, a crime sandbox, hijack city, a city to drive around and cause trouble', hijackCityCard],
+  ['gameworld-hijack-city', 'Hijack City', 'an open district with playable jobs, vehicles, shops and optional crime missions', 'a gta-like game, grand theft auto, an open world crime game, steal cars, a wanted level, police chases, a crime sandbox, hijack city, a city to drive around and cause trouble', hijackCityCard],
   ['gameworld-box', 'The box', 'a metroidvania laid as one box of screens spiralling to a core: its words, its templates (a castle, a planet) and the geocube that dresses it', 'a metroidvania, a castle to explore, abilities that unlock the map, backtracking, a metroid-like planet, a castlevania-like game', boxCard],
   ['gameworld-mounts', 'The mounts', 'horses the hero gets on and rides: their coats, where they stand, the ride', 'a horse to ride, mount a horse, ride a horse, horseback, get on my horse, a stable of horses, cavalry, a car to drive, get in a car, a parked car, drive around town', mountsCard],
   ['gameworld-battles', 'The battles', 'party battles turn by turn: classes the party switches, packs along the way, carried level to level', 'a JRPG, turn-based battles, a party of classes, a job system, class switching, a skill tree, random encounters, a boss fight, minigames, a fishing minigame, an arcade in the inn', battlesCard],

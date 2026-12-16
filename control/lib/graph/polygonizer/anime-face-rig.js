@@ -31,7 +31,9 @@
  * are; scene-gltf writes the targets, the neutral POSITION and the authored default weights. Pure and deterministic.
  */
 import { compileLayered } from './station-loft.js';
+import { fitAnimeUnderside } from './anime-neck.js';
 import { animeHeadAt } from './humanoid-plan.js';
+import { lawCast } from './hero-form.js';
 import { animeHeroEffective, heroHeadPole, heroHairPole } from './anime-looks.js';
 import { ANIME_POSES, resolveAnimeExpression } from './anime-head.js';
 import { DRAWINGS } from './anime-drawings.js';
@@ -98,7 +100,11 @@ const keep = (map, key, v) => { if (map.size >= FACE_RIGS_MAX) map.delete(map.ke
 
 /** one head build at expression E: the moving and checked parts, and what the guards compare (the checked parts whole,
  * the moving parts' faces) */
-const headBuild = (opts, E, X, C, drawing = null) => { const parts = animeHeadAt(opts, E, [...X, ...C], drawing); return { parts, C: C.map((n) => JSON.stringify(parts[n] ?? null)), X: X.map((n) => JSON.stringify(parts[n]?.faces ?? null)) }; };
+const headBuild = (opts, E, X, C, drawing = null) => {
+  const parts = animeHeadAt(opts, E, [...X, ...C], drawing);
+  if (opts.neckFit && parts.face) parts.face = fitAnimeUnderside(parts.face, opts.cranium, opts.neckFit);
+  return { parts, C: C.map((n) => JSON.stringify(parts[n] ?? null)), X: X.map((n) => JSON.stringify(parts[n]?.faces ?? null)) };
+};
 const sameLayout = (a, b) => a.C.every((s, i) => s === b.C[i]) && a.X.every((s, i) => s === b.X[i]);
 /** a build's vertices: its moving parts compiled with the stored cranium (the figure's order) */
 const subVertices = (recipe, X, parts) => compileLayered({ ...recipe, parts: { cranium: recipe.parts.cranium, ...Object.fromEntries(X.map((n) => [n, parts[n]])) }, dials: {}, creases: {} }, {}, {}).vertices;
@@ -143,7 +149,9 @@ function authoredBuild(T, recipe, opts, X, C, authored, K) {
  * `animeHeadAt` takes them) and its expression channels (`authored`) — read from the record, never stored. */
 export function faceRigOptions(hero) {
   const eff = animeHeroEffective(hero);
-  const opts = { preset: hero.cast, register: hero.register, tune: eff.tune, headScale: hero.headScale, face: eff.face, sculpt: eff.sculpt, ...(hero.headPreset || heroHairPole(hero) !== heroHeadPole(hero) ? { headPreset: heroHeadPole(hero) } : {}), ...(hero.proportions ? { proportions: hero.proportions } : {}) };
+  // Rebuild at the worn scale, including the child and chibi head multipliers.
+  const worn = lawCast(hero.cast, hero.laws ?? 1, hero.proportions ?? 'anime');
+  const opts = { preset: worn.cast, register: hero.register, tune: eff.tune, headScale: hero.headScale ?? worn.headScale, face: eff.face, sculpt: eff.sculpt, ...(hero.headPreset || heroHairPole(hero) !== heroHeadPole(hero) ? { headPreset: heroHeadPole(hero) } : {}), ...(hero.proportions ? { proportions: hero.proportions } : {}) };
   return { opts, authored: resolveAnimeExpression(eff.expression) };
 }
 
@@ -226,6 +234,25 @@ export function drawingWeights(F, K) {
   return base;
 }
 
+// Named performances use the full rig's existing drawing pairs, including
+// sided correctives. No new targets or changes to the basic pose vocabulary.
+export function modernWords(K, weigh = drawingWeights) {
+  const both = (name) => ({ L: name, R: name });
+  const pose = (brows, lids, gaze, mouth, extra = {}) => weigh({
+    ...faceState({}), brows: typeof brows === 'string' ? both(brows) : brows,
+    lids: typeof lids === 'string' ? both(lids) : lids, gaze, mouth, ...extra,
+  }, K);
+  return {
+    suspicious: pose({ L: 'brows.low', R: 'brows.raised' }, { L: 'lids.squint', R: 'lids.open' }, 'gaze.left', 'mouth.small'),
+    shocked: pose('brows.raised', 'lids.wide', 'gaze.shock', 'mouth.o'),
+    focused: pose('brows.angry', 'lids.angry', 'gaze.ahead', 'mouth.frown'),
+    delighted: pose('brows.raised', 'lids.smile', 'gaze.ahead', 'mouth.beam'),
+    vulnerable: pose('brows.worried', 'lids.sad', 'gaze.up', 'mouth.wavy'),
+    contempt: pose({ L: 'brows.raised', R: 'brows.low' }, 'lids.squint', 'gaze.right', 'mouth.smirk', { mouthSide: 'R' }),
+    exhausted: pose('brows.worried', 'lids.sad', 'gaze.ahead', 'mouth.small', { eyeL: 0.5, eyeR: 0.5 }),
+  };
+}
+
 /**
  * The face rig of an anime hero's row: `m` the manifest (its `hero`, `plan` and `recipe`), `mesh` its compiled figure at
  * rest (the one the rig pack skins). Returns null when the row wears no anime head include, `{ skipped: reason }` when the
@@ -239,7 +266,10 @@ export function heroFaceRig(m, mesh) {
   if (!hero || hero.head !== 'anime' || !head?.parts || !m.recipe?.parts?.cranium) return null;
   const X = Object.keys(head.parts).filter((n) => !CHECK_RE.test(n) && m.recipe.parts[n]), C = ['earL', 'earR', 'noseLine'].filter((n) => m.recipe.parts[n]);
   const { opts, authored } = faceRigOptions(hero);
+  // Fit neutral, authored and 7G heads alike. Keep the exact stored-head guard below.
+  if (m.recipe.animeFaceFit) opts.neckFit = m.recipe.animeFaceFit;
   const key = JSON.stringify([opts, X, m.recipe.parts.cranium]);
+  if (opts.neckFit) opts.cranium = m.recipe.parts.cranium;
   let T = FACE_RIGS.get(key);
   if (T === undefined) T = keep(FACE_RIGS, key, buildTargets(m.recipe, opts, X, C));
   if (!T) return { skipped: MOVED };
@@ -265,5 +295,6 @@ export function heroFaceRig(m, mesh) {
     if (any) sub[i] = k;
   }
   const meta = { targets: [...KK.targets], weights: faceWeights(faceState(authored), KK), words: faceWords(authored, KK), fps: FACE_FPS, eyeKnots: [...K.eyeKnots], fixKnots: [...K.fixKnots], ...(g7 ? { sevenG: { drawings: SEVEN_G.drawings.length, targets: g7.names.length, bytes: g7.bytes } } : G7 ? { sevenG: { skipped: G7.skipped } } : {}) };
+  if (g7 && ['modern', 'modern-soft'].includes(opts.sculpt?.finish)) Object.assign(meta.words, modernWords(KK));
   return { targets: [...KK.targets], sub, rows, authored, meta, ...(g7 ? { K: KK, sevenG: true } : {}) };
 }

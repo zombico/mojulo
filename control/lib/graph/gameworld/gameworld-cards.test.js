@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { gameworldCards, GAMEWORLD_CARD_IDS, QUICK_GOAL_CARD_IDS, quickGoalCardById, genreCardById } from './gameworld-cards.js';
+import { DECK_PROFILES } from './side-map/zones.js';
 import { QOW_PRINCIPLES } from '../qow/qow.js';
 import { WCD_KINDS, WCD_VIAS, WCD_PRINCIPLES } from '../wcd/wcd.js';
 import { BASE_USES } from '../era/programs.js';
@@ -29,6 +30,13 @@ const leaks = (text) => FIXTURE_WORDS.filter((w) => new RegExp(`\\b${w.replace(/
 
 describe('the rail\'s cards', () => {
   const cards = gameworldCards(), all = [...cards.values()].map((c) => c.body).join('\n');
+
+  it('routes zone-based platformers to the existing side-map recipe and validator vocabulary', () => {
+    const body = cards.get('gameworld-course').body;
+    for (const key of ['levels.<id>.sidemap', 'gantry', 'shuttle', 'pulse', 'panorama', ...DECK_PROFILES]) {
+      expect(body).toContain(key);
+    }
+  });
 
   it('the guide first, then a card per page in the loop\'s order, each small', () => {
     expect(GAMEWORLD_CARD_IDS[0]).toBe('gameworld-guide');
@@ -159,6 +167,12 @@ describe('the rail\'s cards', () => {
     on('gameworld-folk', [...FOLK_KEYS, ...Object.keys(SHAPES), ...['D + 0', 'D + P', 'D of F (P + C2)', 'D + C1'], ...SIDEQUEST_KEYS]);
   });
 
+  it('routes a mismatched quick goal back to the staged book before selecting a preset', () => {
+    const index = cards.get('gameworld-quick').body;
+    expect(index).toContain('action, target and win condition');
+    expect(index).toContain('get_catalyst({id:"game-studio",stage:"start"})');
+  });
+
   it('a growing family is an index and a card per member: a quick goal, a genre', () => {
     // the index names each member and grows by a word; the member's card carries it in full, and reading it is one call
     const quick = cards.get('gameworld-quick').body, intent = cards.get('gameworld-intent').body;
@@ -167,6 +181,7 @@ describe('the rail\'s cards', () => {
       expect(c, g).not.toBeNull();
       expect(Buffer.byteLength(c.body), c.id).toBeLessThan(4096);
       expect(c.body, g).toContain(QUICK_GOALS[g]);
+      expect(c.body, g).toContain('quick.world.id');
       expect(quick).not.toContain(QUICK_GOALS[g]);
     }
     expect(QUICK_GOAL_CARD_IDS).toEqual(Object.keys(QUICK_GOALS).map((g) => `gameworld-quick-${g}`));

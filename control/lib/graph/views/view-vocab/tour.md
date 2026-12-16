@@ -23,6 +23,7 @@ each stop lights (a world with a sky keeps it).
 tour: {
   title?,                         the plate's heading
   start?,                         the stop the page opens on: its index or its id (default the first)
+  soundtrack?,                   'still' | 'tide' | 'dusk' or an inline Beats recipe
   stops: [{                       one stop or more, up to 24
     id?,                          lowercase, digits and dashes (default s1, s2 …): the crumb's handle, ?stop=<id>
     title?,                       the stop's heading
@@ -89,6 +90,12 @@ caption, its stops), and each room its exhibit's page framed, with the way back 
 itself when left alone: the lobby a moment, then each room's tour played to its end, room after room. Change its rooms
 with `update_sketch` (`set /rooms`). `export_model({ ref, format: 'html' })` writes it as a folder that opens offline
 (index.html, and rooms/<ref>.html each a self-contained page): the kiosk's form.
+
+## Background music
+
+Set `tour.soundtrack` to `still`, `tide`, `dusk`, or a Beats ambient, pattern or composition recipe.
+Visitors start and stop music independently of narration. The music continues across stops and ducks under speech.
+Omit the field to keep the tour unchanged. Capture pages do not start or embed the player.
 
 ## Narration: the caption spoken
 

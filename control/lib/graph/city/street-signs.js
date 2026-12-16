@@ -1,6 +1,7 @@
 // Street-name blades are static city faces, not a renderer feature or a traffic control.
-import { triangulateRings } from '../polygonizer/triangulate.js';
-import { SIGN_CAP_HEIGHT, SIGN_GLYPHS, SIGN_SPACE } from './street-sign-outlines.js';
+import { signPostFaces, streetBevel } from './street-finish.js';
+import { signInk } from '../signboards/ink.js';
+export { signInk } from '../signboards/ink.js';
 
 const KEYS = new Set(['mode', 'at', 'radius', 'limit']);
 const STEMS = ['ASH', 'BAY', 'BIRCH', 'CEDAR', 'DOCK', 'ELM', 'FIR', 'GROVE', 'HARBOR', 'IVY', 'JUNIPER', 'LAKE', 'MAPLE', 'MILL', 'OAK', 'PINE', 'QUAY', 'REED', 'SALT', 'SHORE', 'UNION', 'WATER', 'WILLOW'];
@@ -71,8 +72,8 @@ export function fractalSignCrossings(grounds, ribbons, scale, boxes, metro) {
   });
 }
 
-function labels(crossings, axis, seed, mode) {
-  const lines = [...new Set(crossings.map(c => c[axis]))].sort(ordered);
+export function streetGridNames(coordinates, axis, seed, mode) {
+  const lines = [...new Set(coordinates)].sort(ordered);
   const suffix = axis === 'x' ? 'AVE' : 'ST';
   // A seeded rotation gives each grid its own vocabulary without consuming city dice.
   const offset = ((Math.imul((seed ?? 1) | 0, 2654435761) + (axis === 'x' ? 7 : 0)) >>> 0) % STEMS.length;
@@ -83,7 +84,7 @@ function labels(crossings, axis, seed, mode) {
 /** Positions and clearance are in the calling plan's units. m converts metres into those units. */
 export function placeStreetSigns(crossings, spec, { seed, m = 1, boxes = [], support, crop } = {}) {
   if (!spec) return [];
-  const namedX = labels(crossings, 'x', seed, spec.mode), namedY = labels(crossings, 'y', seed, spec.mode);
+  const namedX = streetGridNames(crossings.map(c => c.x), 'x', seed, spec.mode), namedY = streetGridNames(crossings.map(c => c.y), 'y', seed, spec.mode);
   const solid = boxes.filter(b => b.z0 < 2.9 * m && b.z1 > 0.03 * m).map(b => ({ ...bounds(b), box: b }));
   const near = crossings.map(c => ({ c, d: Math.hypot(c.x - spec.at[0], c.y - spec.at[1]) }))
     .filter(({ d }) => d <= spec.radius).sort((a, b) => a.d - b.d || a.c.x - b.c.x || a.c.y - b.c.y);
@@ -129,48 +130,15 @@ export function sidewalkSupport(grounds, m) {
     walks.find(r => inside(r, x, y, 0.045 * m))?.z;
 }
 
-// Only the small uppercase/digit character set ships. Lay it out by true
-// advances and tessellate each glyph once, keeping counters like O and 8 open.
-const signGlyphMesh = new Map();
-const TRACKING = 0.04;
-function signInk(label, width, height, base) {
-  const placed = [];
-  let advance = 0;
-  for (const ch of label) {
-    const glyph = SIGN_GLYPHS[ch];
-    if (glyph) {
-      if (!signGlyphMesh.has(ch)) signGlyphMesh.set(ch, triangulateRings(glyph[1]));
-      placed.push({ x: advance, triangles: signGlyphMesh.get(ch) });
-    }
-    advance += (glyph?.[0] ?? SIGN_SPACE) + TRACKING;
-  }
-  const run = Math.max(0, advance - TRACKING);
-  const em = Math.min(0.145 / SIGN_CAP_HEIGHT, (width - 0.17) / (run || 1));
-  const baseline = base + (height - SIGN_CAP_HEIGHT * em) / 2;
-  return placed.flatMap(({ x, triangles }) => triangles.map(tri =>
-    tri.map(([u, v]) => [(u + x - run / 2) * em, v * em + baseline])));
-}
-
 export function streetSignFaces(signs, m = 1) {
   const out = [];
   for (const { x, y, z, xRoad, yRoad } of signs) {
     const face = (corners, fill) => out.push({ corners: corners.map(([u, v, h]) => [x + u * m, y + v * m, z + h * m]), fill, group: GROUP });
-    const box = (a, b, c, d, lo, hi, tint, dark = tint, top = tint) => {
-      face([[a,b,lo],[c,b,lo],[c,b,hi],[a,b,hi]], tint);
-      face([[c,b,lo],[c,d,lo],[c,d,hi],[c,b,hi]], dark);
-      face([[c,d,lo],[a,d,lo],[a,d,hi],[c,d,hi]], tint);
-      face([[a,d,lo],[a,b,lo],[a,b,hi],[a,d,hi]], dark);
-      face([[a,b,hi],[c,b,hi],[c,d,hi],[a,d,hi]], top);
-      face([[a,d,lo],[c,d,lo],[c,b,lo],[a,b,lo]], dark);
-    };
-    box(-0.065, -0.065, 0.065, 0.065, -0.01, 0.11, '#777f7d', '#616c6b', '#949d98');
-    box(-0.037, -0.037, 0.037, 0.037, 0.10, 2.16, '#8b9291', '#626b6a', '#a9afac');
-    // The blade stack carries a narrower spine, behind both reading surfaces.
-    box(-0.016, -0.016, 0.016, 0.016, 2.16, 2.78, '#8b9291', '#626b6a', '#a9afac');
+    out.push(...signPostFaces(x, y, z, m, GROUP));
     for (const [axis, label, base] of [[0, xRoad, 2.19], [1, yRoad, 2.49]]) {
       const width = Math.max(0.84, label.length * 0.107 + 0.24), h = 0.235, t = 0.023;
-      if (axis) box(-t, -width / 2, t, width / 2, base, base + h, '#295446', '#365f50');
-      else box(-width / 2, -t, width / 2, t, base, base + h, '#365f50', '#295446');
+      const size = (axis ? [2 * t, width, h] : [width, 2 * t, h]).map(v => v * m);
+      out.push(...streetBevel([x, y, z + (base + h / 2) * m], size, 0.009 * m, '#365f50', { group: GROUP, spec: [0.10, 32] }));
       const ink = signInk(label, width, h, base);
       for (const side of [-1, 1]) {
         // A different winding AND reading direction on the reverse face.

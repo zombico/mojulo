@@ -143,3 +143,64 @@ describe('the side map\'s camera', () => {
     expect(emissionSource({ sidemap: true })).toContain("'side-map'");
   });
 });
+
+describe('one-way gantries', () => {
+  const route = fragile => play([{ run: 'across', screens: 2, beat: 'rest',
+    gantry: [{ start: 4, end: 10, rise: 1.96, fragile }] }]);
+
+  it('passes upward, catches the descending pilot and releases on down', () => {
+    const G = route(false), top = G.P.camera.zones[0].gantry[0].top;
+    const st = world(G, [0, 6, top - 1.96]);
+    const height = () => st.byId.hero.transform.pos[2];
+    step(st, {}, 10);
+    expect(height()).toBeCloseTo(top - 1.96);
+    step(st, { jump: true, jumpHeld: true });
+    step(st, { jumpHeld: true }, 60);
+    expect(height()).toBeCloseTo(top);
+    step(st, { forward: -1 }, 45);
+    expect(height()).toBeCloseTo(top - 1.96);
+  });
+
+  it('breaks only after contact and restores without lifting a pilot below', () => {
+    const G = route(true), deck = G.P.camera.zones[0].gantry[0];
+    const st = world(G, [0, 6, deck.top + .04]);
+    step(st, {}, 30);
+    expect(cam(st)._deckTimes[deck.s0]).toBeDefined();
+    expect(st.byId.hero.transform.pos[2]).toBeCloseTo(deck.top);
+    step(st, {}, 70);
+    expect(st.byId.hero.transform.pos[2]).toBeCloseTo(deck.top - 1.96);
+    step(st, {}, 160);
+    expect(cam(st)._deckTimes[deck.s0]).toBeUndefined();
+    expect(st.byId.hero.transform.pos[2]).toBeCloseTo(deck.top - 1.96);
+  });
+});
+
+describe('relay crossing', () => {
+  const shuttle = { travel: 3, seconds: 1.65, dwell: 1.1 };
+  const pulse = { offset: 2, width: 1.25, rest: 2, warning: 1, active: .55, cool: .65 };
+  const room = extra => play([{run:'across',screens:2,beat:'rest',gantry:[{start:4,end:extra.shuttle ? 7 : 10,rise:1.96,...extra}]}]);
+  it('moves a planted pilot to the other dock, releases on drop, leaves the recipe fixed', () => {
+    const G = room({shuttle}), d = G.P.camera.zones[0].gantry[0];
+    const st = world(G,[0,6,d.top+.01]);
+    step(st,{},160);
+    expect(st.byId.hero.transform.pos[1]).toBeCloseTo(9);
+    expect(d.s0).toBe(4);
+    step(st,{forward:-1},170);
+    expect(st.byId.hero.transform.pos[1]).toBeCloseTo(9);
+    expect(st.byId.hero.transform.pos[2]).toBeCloseTo(d.top-1.96);
+  });
+  it('warns without hitting, hits once per cycle and spares the lower route', () => {
+    const G = room({pulse}), d = G.P.camera.zones[0].gantry[0];
+    const st = world(G,[0,6.5,d.top+.01]);
+    step(st,{},170);
+    expect(E.pulseAt(pulse,st.time).phase).toBe('warning');
+    expect(st.byId.hero.hits||0).toBe(0);
+    step(st,{},50);
+    expect(st.byId.hero.hits).toBe(1);
+    step(st,{},252);
+    expect(st.byId.hero.hits).toBe(2);
+    const low = world(G,[0,6.5,d.top-1.96]);
+    step(low,{},480);
+    expect(low.byId.hero.hits||0).toBe(0);
+  });
+});

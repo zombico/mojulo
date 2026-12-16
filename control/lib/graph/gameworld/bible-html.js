@@ -44,6 +44,8 @@ import { frameMapSvg } from './frame-map.js';
 import { complexPlanSvg } from '../network/complex-plan.js';
 import { finishesOf, finishesCss, finishesHtml } from './finishes.js';
 import { skinHead } from './book-skin.js';
+import { chapterOfPart } from './chapters.js';
+import { bibleStudio, bibleIndex, STUDIO_CSS } from './bible-studio.js';
 import { wcdPage, WCD_CSS } from './wcd-page.js';
 import { battlesPage } from './battles-page.js';
 import { designGeotown } from '../geotown/design.js';
@@ -52,6 +54,7 @@ import { designGeocity } from '../geocity/design.js';
 import { geocitySheet } from '../geocity/sheet.js';
 import { escapePage } from './escape-page.js';
 import { boxPage, boxPlanSvg, boxOfLevel, BOX_CSS } from './metroidvania/book.js';
+import { campaignDesign } from './side-map/campaign.js';
 import { sideMapPage, sideMapPlanSvg, sideMapOfLevel, SIDE_MAP_CSS } from './side-map/book.js';
 import { errandPage, ERRAND_CSS } from './errand-page.js';
 import { gauntletPage } from './gauntlet-page.js';
@@ -401,11 +404,11 @@ function feelHtml(world) {
 ${R.lost.length ? `<p class="muted">not carried yet: ${R.lost.map((x) => esc(x.field)).join(', ')}</p>` : ''}</details>`;
 }
 
-export function gameworldBibleHtml(world, { foePortraits = {}, lookPortraits = {} } = {}) {
+export function gameworldBibleHtml(world, { foePortraits = {}, lookPortraits = {}, liveBooks = false } = {}) {
   resetTownIds();
   const G = readGameworld(world), order = playOrder(G), graph = gameworldGraph(G), guide = styleGuide(G);
   // (the world's book skin, book-skin.js: absent, the book's own look)
-  const skin = skinHead(G.book);
+  const studio = world.book?.layout === 'studio', skin = skinHead(G.book);
   // its foes (foe-cast-html.js): a section of their own and who stands on each level, linked to the cast sheet's cards;
   // a world that fields none carries none of it
   const FX = foeBiblePart(world, { portraits: foePortraits });
@@ -487,7 +490,13 @@ export function gameworldBibleHtml(world, { foePortraits = {}, lookPortraits = {
   for (const id of order) { const t = built[id].town; if (t) machine[`level:${id}`] = t.laws.filter((l) => !l.ok).map((l) => l.law); }
   machine.nature = kits.flatMap((k) => { const land = landOfKitHere(k); return Object.keys(land).flatMap((f) => landLaws(designLand(f, land[f].variant, G.seed, { level: 'near', many: land[f].many })).map((l) => `${f} ${l.law}`)); });
   const stamps = reviewState(world, { machine }), stampOf = (id) => stamps.find((x) => x.id === id);
-  const anchorOf = (id) => (id === 'intent' ? '#intent' : id === 'world' ? '#map' : id === 'nature' ? '#nature' : id === 'civilizations' ? '#civilizations' : id === 'key' ? '#key' : id.startsWith('tech:') ? `#tech-${id.slice(5)}` : `#level-${id.slice(6)}`);
+  const desk = studio ? bibleStudio(world, stamps, esc) : null;
+  const classicAnchor = (id) => (id === 'intent' ? '#intent' : id === 'world' ? '#map' : id === 'nature' ? '#nature' : id === 'civilizations' ? '#civilizations' : id === 'key' ? '#key' : id.startsWith('tech:') ? `#tech-${id.slice(5)}` : `#level-${id.slice(6)}`);
+  const anchorOf = (id) => {
+    if (!desk || ['intent', 'world', 'nature', 'civilizations', 'key'].includes(id) || id.startsWith('tech:') || (id.startsWith('level:') && order.includes(id.slice(6)))) return classicAnchor(id);
+    const chapter = chapterOfPart(id);
+    return desk.chapterIds.has(chapter?.id) ? `#chapter-${chapter.id}` : '#production';
+  };
   const stamp = (id) => { const x = stampOf(id); return x ? `<span class="stamp st-${x.status}" title="${esc(STAMPS[x.status])}">${esc(x.status)}</span>` : ''; };
   // the party battles (battles-page.js): the party, the road, the foes, the shops and the hub; none, nothing
   const BX = battlesPage(G, { esc, stamp, looks: lookPortraits });
@@ -541,24 +550,44 @@ ${briefText(world.brief) ? `<details class="brief" open><summary>${Array.isArray
     ? `<article class="card"><div class="card-h"><span class="eyebrow">Made · no character book</span><h3>Characters</h3></div><p class="muted">The run made ${madeBodies.map((r) => `<a href="/sketches/${esc(r)}">${esc(r)}</a>`).join(', ')}; the world writes no character book for them (characters: { direction, hero? } reviews them here).</p></article>`
     : `<article class="card open"><div class="card-h"><span class="eyebrow">Open</span><h3>${esc(k[0].toUpperCase() + k.slice(1))}</h3></div><p class="muted">Not on the ground. The world leaves room for them${k === 'characters' ? ', and for the people of its civilizations' : ''}.</p></article>`)).join('');
 
+  const core = wcdPage(G, esc, Object.fromEntries(order.filter((id) => built[id].finishes).map((id) => [id, built[id].finishes])), new Set(Object.keys(world.made ?? {}).filter((k) => k.startsWith('level-')).map((k) => k.replace(/^level-|-\d+$/g, ''))));
+  const box = boxPage(G, esc), side = sideMapPage(G, esc), escape = escapePage(G, esc);
+  const campaign = G.campaign ? campaignDesign(G.campaign, G.levels, world.made) : null;
+  const campPart = campaign ? (() => {
+    const row = (r, role) => `<tr><td>${esc(role)}</td><td>${esc(r.name ?? r.id)}</td><td>${esc(r.boss)}</td><td>${esc(r.state)}</td><td>${esc(r.reward ?? '—')}${r.ability ? ' · ' + esc(r.ability) : ''}</td></tr>`;
+    return `<section class="part" id="campaign"><div class="part-h"><span class="eyebrow">Progression</span><h2>Campaign roster</h2></div><p>Clear the opening to choose any built roster world. Progress is shared across pilots. ${campaign.fortress ? 'Clear the entire roster to unlock the fortress.' : 'Clear the entire roster to finish the campaign.'}</p><table class="wcd-t"><thead><tr><th>Role</th><th>Stage</th><th>Boss</th><th>Build status</th><th>Reward</th></tr></thead><tbody>${row(campaign.opening, 'Opening')}${campaign.worlds.map(r => row(r, 'World')).join('')}${campaign.fortress ? row(campaign.fortress, 'Fortress') : ''}</tbody></table></section>`;
+  })() : '';
+
+  const errands = errandPage(G, esc), gauntlets = gauntletPage(G, esc), credits = creditsHtml(world);
+  const index = studio ? bibleIndex({
+    sections: [
+      ['cover', 'Overview', true], ['production', 'Production', desk.section], ['gate', 'Review gate', gateHtml],
+      ['map', 'World map', true], ['regions', 'Regions', regionsPart], ['wcd', 'To the core', core], ['boxes', 'The box', box],
+      ['campaign', 'Campaign', campPart], ['sidemaps', 'Side maps', side], ['escape', 'Escape', escape], ['errands', 'Errands', errands], ['gauntlets', 'Gauntlets', gauntlets],
+      ['nature', 'Natural world', true], ['civilizations', 'Civilizations', true], ['key', 'Color key', true],
+      ['battles', 'Battles', BX?.section], ['foes', 'Foes', FX?.section], ['story', 'Story', storyPart], ['open', 'Open', true], ['credits', 'Credits', credits],
+    ].map(([id, title, html]) => ({ id, title, html })),
+    levels: order.map(id => ({ id, name: built[id].R.name })), live: liveBooks, world,
+  }, esc) : null;
+
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(G.name)} · Gameworld bible</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800&family=IBM+Plex+Mono:wght@400;500&family=Public+Sans:wght@400;500;600&display=swap">${skin.link}
-<style>${CSS}${G.wcd || G.errands || G.ids.some((id) => G.levels[id].goal?.escape || G.levels[id].goal?.gauntlet) ? `\n${WCD_CSS}` : ''}${G.errands ? `\n${ERRAND_CSS}` : ''}${G.ids.some((id) => G.levels[id].metroidvania) ? `\n${BOX_CSS}` : ''}${G.ids.some((id) => G.levels[id].sidemap) ? `\n${SIDE_MAP_CSS}` : ''}${!(G.wcd || G.errands || G.ids.some((id) => G.levels[id].goal?.escape || G.levels[id].goal?.gauntlet)) && G.ids.some((id) => G.levels[id].metroidvania || G.levels[id].sidemap) ? `\n${WCD_CSS}` : ''}${fin.length ? `\n${finishesCss(fin)}` : ''}${FX ? FX.css : ''}${BX ? BX.css : ''}${skin.css ? `\n${skin.css}` : ''}</style></head><body><div class="wrap">
+${studio ? '' : '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800&family=IBM+Plex+Mono:wght@400;500&family=Public+Sans:wght@400;500;600&display=swap">'}${skin.link}
+<style>${CSS}${G.wcd || G.errands || G.ids.some((id) => G.levels[id].goal?.escape || G.levels[id].goal?.gauntlet) ? `\n${WCD_CSS}` : ''}${G.errands ? `\n${ERRAND_CSS}` : ''}${G.ids.some((id) => G.levels[id].metroidvania) ? `\n${BOX_CSS}` : ''}${G.ids.some((id) => G.levels[id].sidemap) ? `\n${SIDE_MAP_CSS}` : ''}${!(G.wcd || G.errands || G.ids.some((id) => G.levels[id].goal?.escape || G.levels[id].goal?.gauntlet)) && G.ids.some((id) => G.levels[id].metroidvania || G.levels[id].sidemap) ? `\n${WCD_CSS}` : ''}${fin.length ? `\n${finishesCss(fin)}` : ''}${FX ? FX.css : ''}${BX ? BX.css : ''}${studio ? STUDIO_CSS : ''}${skin.css ? `\n${skin.css}` : ''}</style></head><body${studio ? ' class="bible-studio"' : ''}><div class="wrap">
 <div class="mast"><div class="t">Gameworld bible</div><div class="eyebrow">${esc(G.id)} · seed ${G.seed}</div></div>
-<nav class="tabs" aria-label="Sections"><a href="?book=atlas">Atlas</a><a href="#cover">World</a><a href="#gate">Gate</a><a href="#map">World map</a>${regionsPart ? '<a href="#regions">Regions</a>' : ''}${G.wcd ? '<a href="#wcd">To the core</a>' : ''}${G.ids.some((id) => G.levels[id].metroidvania) ? '<a href="#boxes">The box</a>' : ''}${G.ids.some((id) => G.levels[id].sidemap) ? '<a href="#sidemaps">The side map</a>' : ''}<a href="#nature">Natural world</a><a href="#civilizations">Civilizations</a><a href="#key">Color key</a>${order.map((id) => `<a href="#level-${esc(id)}">${esc(built[id].R.name)}</a>`).join('')}${BX ? BX.tab : ''}${FX ? '<a href="#foes">Foes</a>' : ''}${storyPart ? '<a href="#story">Story</a>' : ''}<a href="#open">Open</a></nav>
+${index ?? `<nav class="tabs" aria-label="Sections"><a href="?book=atlas">Atlas</a><a href="#cover">World</a><a href="#gate">Gate</a><a href="#map">World map</a>${campPart ? '<a href="#campaign">Campaign</a>' : ''}${regionsPart ? '<a href="#regions">Regions</a>' : ''}${G.wcd ? '<a href="#wcd">To the core</a>' : ''}${G.ids.some((id) => G.levels[id].metroidvania) ? '<a href="#boxes">The box</a>' : ''}${G.ids.some((id) => G.levels[id].sidemap) ? '<a href="#sidemaps">The side map</a>' : ''}<a href="#nature">Natural world</a><a href="#civilizations">Civilizations</a><a href="#key">Color key</a>${order.map((id) => `<a href="#level-${esc(id)}">${esc(built[id].R.name)}</a>`).join('')}${BX ? BX.tab : ''}${FX ? '<a href="#foes">Foes</a>' : ''}${storyPart ? '<a href="#story">Story</a>' : ''}<a href="#open">Open</a></nav>`}
 <section class="part" id="cover"><div class="cover"><div><h1>${esc(G.name)}</h1><p class="lede">${order.length} level${order.length === 1 ? '' : 's'} · ${esc(G.style.kit)} · ${G.civIds.length} civilization${G.civIds.length === 1 ? '' : 's'}</p></div><figure class="hero">${cover}</figure></div>
 ${gateHtml}<div class="eyebrow">The levels, in the order they are played</div><div class="strip">${strip}</div></section>
-<section class="part" id="map"><div class="part-h"><span class="eyebrow">World map ${stamp('world')}</span><h2>The world, drawn from its graph</h2></div><div class="canvas">${worldMapSvg(graph, order)}</div>
+${desk ? `${desk.section}\n` : ''}<section class="part" id="map"><div class="part-h"><span class="eyebrow">World map ${stamp('world')}</span><h2>The world, drawn from its graph</h2></div><div class="canvas">${worldMapSvg(graph, order)}</div>
 <details><summary>The graph as an outline</summary><pre>${esc(graphOutline(graph))}</pre></details>
 <details><summary>The graph as a flowchart (Mermaid)</summary><pre>${esc(graphMermaid(graph))}</pre></details>
 <script type="application/json" id="gameworld-graph">${JSON.stringify(graph).replace(/</g, '\\u003c')}</script></section>
-${wcdPage(G, esc, Object.fromEntries(order.filter((id) => built[id].finishes).map((id) => [id, built[id].finishes])), new Set(Object.keys(world.made ?? {}).filter((k) => k.startsWith('level-')).map((k) => k.replace(/^level-|-\d+$/g, ''))))}${boxPage(G, esc)}${sideMapPage(G, esc)}${escapePage(G, esc)}${errandPage(G, esc)}${gauntletPage(G, esc)}<section class="part" id="nature"><div class="part-h"><span class="eyebrow">Natural world ${stamp('nature')}</span><h2>The land, before anyone builds on it</h2></div>${natureHtml}<div class="cards">${groundHtml}${G.style.weather ? weatherCardHtml(G.style.weather, G.seed, airOfKit(G.style.kit, G.style.weather.air)) : ''}</div></section>
+${core}${box}${campPart}${side}${escape}${errands}${gauntlets}<section class="part" id="nature"><div class="part-h"><span class="eyebrow">Natural world ${stamp('nature')}</span><h2>The land, before anyone builds on it</h2></div>${natureHtml}<div class="cards">${groundHtml}${G.style.weather ? weatherCardHtml(G.style.weather, G.seed, airOfKit(G.style.kit, G.style.weather.air)) : ''}</div></section>
 ${regionsPart}<section class="part" id="civilizations"><div class="part-h"><span class="eyebrow">Civilizations ${stamp('civilizations')}</span><h2>Who builds on it</h2></div>${civCards}</section>
 <section class="part" id="key"><div class="part-h"><span class="eyebrow">Style and color key ${stamp('key')}</span><h2>Every ramp, and what it paints</h2></div><div class="cards">${keyHtml}</div></section>
 ${levels}
 ${BX ? `${BX.section}
 ` : ''}${FX ? `${FX.section}
-` : ''}${storyPart}<section class="part" id="open"><div class="part-h"><span class="eyebrow">Open</span><h2>Beyond the ground</h2></div><div class="cards">${open}</div></section>${creditsHtml(world)}
+` : ''}${storyPart}<section class="part" id="open"><div class="part-h"><span class="eyebrow">Open</span><h2>Beyond the ground</h2></div><div class="cards">${open}</div></section>${credits}
 <footer><span class="eyebrow">Every plate drawn from its recipe</span><span class="eyebrow">Scapeshift</span></footer>
 </div></body></html>`;
 }

@@ -117,6 +117,21 @@ describe('the T-pose mold', () => {
     expect(JSON.stringify(tposeFrames(flat.bones))).toBe(JSON.stringify(tposeFrames(flat.bones)));
   });
 
+  it('parents forearm rolls at a shared elbow and keeps chest helpers independent of hair', () => {
+    const { names } = humanoidBonesFor(flat.bones);
+    const index = (name) => [...names].find(([, v]) => v === name)[0];
+    const right = index('rightLowerArm'), left = index('leftLowerArm');
+    const hair = { id: 'hairFormSideR4', head: [0.03, 0.12, 1.35], tail: [0.03, 0.12, 1.22] };
+    const bones = [...flat.bones, hair, { id: 'bustR', head: hair.tail, tail: [0.03, 0.16, 1.22] },
+      { ...flat.bones[right], id: 'foreRoll1R' }, { ...flat.bones[left], id: 'foreRoll3L' }];
+    const T = tposeFrames(bones);
+    expect(['spine', 'chest', 'upperChest']).toContain(T[T.at(-3).parent].vrm);
+    expect(T.at(-2).parent).toBe(right);
+    expect(T.at(-1).parent).toBe(left);
+    expect(T.at(-2).tail).toEqual(T[right].tail);
+    expect(T.at(-1).tail).toEqual(T[left].tail);
+  });
+
   it('refuses a rig that is not humanoid', () => {
     expect(() => tposeFrames([{ id: 'spine', head: [0, 0, 1], tail: [1, 0, 1] }])).toThrow(/not a humanoid rig/);
   });

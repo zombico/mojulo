@@ -234,9 +234,12 @@ export const SFX_VERBS = {
         vec3 node = cc + vec3(rr * cos(A), rr * sin(A), ${f3(p.zBase)} + ${f3(p.zSpan)} * u) + jit * 0.3;
         if (k > 0){
           vec3 pa = p_ - prev, ba = node - prev;
-          float hh = clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0);
-          float sd = length(pa - ba * hh);
-          ext += vec3(200.0) * exp(-(sd * sd) / ${f6(p.width * p.width)});   // absorbs, never emits — black lightning
+          float hh = clamp(dot(pa, ba) / max(1e-8, dot(ba, ba)), 0.0, 1.0);
+          float taper = mix(1.25, 0.28, (float(k) - 1.0 + hh) / 7.0) * (0.8 + 0.4 * gj);
+          vec3 offset = pa - ba * hh;
+          float d2 = dot(offset, offset) / max(1e-9, ${f6(p.width * p.width)} * taper * taper);
+          ext += vec3(200.0) * exp(-d2);
+          emis += ${col(p.color)} * (6.0 * exp(-0.28*d2) + 0.55 * exp(-0.045*d2)) * smoothstep(0.95, 3.0, d2);
         }
         if (k == 7) emis += ${col(p.color)} * 3.0 * gj * halo(p_, node, 0.07);
         prev = node;

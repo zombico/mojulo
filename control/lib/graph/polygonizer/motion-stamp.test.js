@@ -163,3 +163,82 @@ describe('withDefaultForm — a new hero is built on the game body, the tiered f
     for (const spec of [{ cast: 'chibi', head: 'landmark' }, { cast: 'chibi', hair: 'swept' }, { cast: 'chibi', form: 'classic' }, { cast: 'male' }]) expect(withDefaultForm(spec).head).toBe(spec.head);
   });
 });
+
+describe('adult anime posture in locomotion', () => {
+  const base = { head: 'anime', cast: 'female', motion: { walk: true, jog: true, sprint: true } };
+  const gait = gesture => stampHero({ ...base, gesture }).motion;
+  it('keeps relaxed and other forms intact and scales an override only once', () => {
+    const old = stampHero(base).motion;
+    expect(gait('relaxed')).toEqual(old);
+    for (const opts of [{ cast: 'child' }, { cast: 'chibi' }, { head: 'landmark' }, { animeStyle: 'school-kid-hero' }]) {
+      const h = { ...base, ...opts };
+      expect(stampHero({ ...h, gesture: 'proud' }).motion).toEqual(stampHero(h).motion);
+    }
+    const h = stampHero({ ...base, gesture: ['proud', { head: { pitch: 4 } }], tune: { stature: 1.1 },
+      motion: { walk: { armSwing: 31 }, sprint: { strideLength: .71 } } });
+    expect(h.motion.walk.strideLength).toBeCloseTo(gait('proud').walk.strideLength * 1.1);
+    expect(h.motion.walk.armSwing).toBe(31);
+    expect(h.motion.sprint.strideLength).toBe(.71);
+    expect(stampHero(h)).toBe(h);
+    expect(gait(['proud', 'rest'])).toEqual(old);
+  });
+  it('preserves authored timing on posture edits and leaves unrelated edits alone', () => {
+    const old = stampHero({ ...base, gesture: 'proud', motion: { walk: { seconds: 1.3 } } });
+    const next = stampHero({ ...old, gesture: 'reserved' }, old);
+    expect(next.motion.walk).toEqual({ ...gait('reserved').walk, seconds: 1.3 });
+    expect(stampHero({ ...next, gesture: 'relaxed' }, next).motion.walk).toEqual({ ...gait('relaxed').walk, seconds: 1.3 });
+    const edit = { ...next, hair: 'bob' };
+    expect(stampHero(edit, next)).toBe(edit);
+  });
+  it('varies all three calibrated cycles while retaining the planted gait settings', () => {
+    for (const name of ['walk','jog','sprint']) {
+      const [a,b,c] = ['proud','relaxed','reserved'].map(w => gait(w)[name]);
+      expect(a.strideLength).toBeGreaterThan(b.strideLength);
+      expect(c.strideLength).toBeLessThan(b.strideLength);
+      expect(c.armSwing).toBeLessThan(a.armSwing);
+      for (const g of [a,c]) {
+        expect(g.stepWidth).toBe(b.stepWidth);
+        expect(validateHeroMotion({ [name]: g })).toEqual([]);
+      }
+    }
+  });
+});
+
+it('fits new adult anime tracks without reinterpreting saved widths or crossover walks', () => {
+  const base = { head: 'anime', cast: 'male', motion: { walk: true, jog: true, sprint: true } };
+  const male = stampHero(base).motion, female = stampHero({ ...base, cast: 'female' }).motion;
+  for (const name of Object.keys(male)) {
+    expect(male[name].trackFeet).toBe(true);
+    expect(male[name].stepWidth).toBeGreaterThan(female[name].stepWidth);
+  }
+  const stored = { ...base, motion: stampHeroMotion(base.motion, { pole: 'male' }) };
+  expect(stampHero(stored)).toBe(stored);
+  for (const walk of [{ cross: .06 }, { stepWidth: .08 }]) {
+    expect(stampHero({ ...base, motion: { walk } }).motion.walk.trackFeet).toBeUndefined();
+  }
+});
+
+describe('adult anime upper-body timing', () => {
+  const spec = { head: 'anime', cast: 'female', motion: { walk: true, jog: true, sprint: true } };
+  const { motion } = stampHero(spec);
+  for (const name of Object.keys(motion)) it(`${name} follows the trunk and preserves contacts`, () => {
+    const g = motion[name], move = name === 'walk' ? gait : sprint;
+    const cycle = move(g), direct = move({ ...g, armLag: 0 });
+    expect(cycle(0)).toEqual(cycle(1));
+    expect(cycle(g.armLag).shR.pitch).toBeGreaterThan(cycle(0).shR.pitch);
+    expect(cycle(1.5 * g.armLag).elbowR).toBeGreaterThan(cycle(.5 + 1.5 * g.armLag).elbowR);
+    for (const t of PHASES) {
+      const a = cycle(t), b = cycle(t + .5), c = direct(t);
+      expect(a.shL.pitch).toBeCloseTo(b.shR.pitch, 5);
+      expect(a.elbowL).toBeCloseTo(b.elbowR, 5);
+      for (const k of ['hipL', 'hipR', 'kneeL', 'kneeR', 'plant', 'lift', 'pelvis']) expect(a[k]).toEqual(c[k]);
+    }
+  });
+  it('allows authored timing, rejects invalid offsets and leaves classic gaits alone', () => {
+    expect(stampHero({ ...spec, motion: { walk: { armLag: .02 } } }).motion.walk.armLag).toBe(.02);
+    expect(stampHero({ ...spec, head: 'landmark' }).motion.jog.armLag).toBeUndefined();
+    for (const v of [-1, .2, NaN]) expect(validateHeroMotion({ walk: { armLag: v } }).join()).toMatch(/armLag/);
+    expect(validateHeroMotion({ sprint: { elbowSwing: 50 } }).join()).toMatch(/elbowSwing/);
+    expect(sprint({ elbowBend: 77 })(.2).elbowL).toBe(77);
+  });
+});

@@ -205,3 +205,302 @@ describe('the flatter midface (realistic laws 22, the `midfaceFlat` relation)', 
     for (const k of ['a', 'c', 'b']) { expect(L[k].x).toBeCloseTo(-R[k].x, 9); expect(L[k].y).toBeCloseTo(R[k].y, 9); }
   });
 });
+
+describe('seated globe projection', () => {
+  for (const [sex, projection] of [['male', 0.0076], ['female', 0.0056]]) {
+    it('moves the ' + sex + ' globes forward while preserving spacing, corners, blink and gaze', () => {
+      const build = (globeProjection, actions) => relationalHead({
+        sex, seat: 2, ears: false, actions, eyes: { gazeYaw: 15 },
+        relations: { restLids: 1, orbitalWrap: 1, globeProjection },
+      });
+      const old = build(0), next = build(projection), blink = build(projection, { blink: 1 });
+      for (const [i, g] of next.globes.entries()) {
+        const prior = old.globes[i];
+        expect(g.centre.y - prior.centre.y).toBeCloseTo(projection * next.relational.V, 8);
+        expect(g.centre.x).toBe(prior.centre.x);
+        expect(g.centre.z).toBe(prior.centre.z);
+        expect(g.gaze).toEqual(prior.gaze);
+        expect(blink.eyes[i].open).toBe(0);
+        for (const key of ['en', 'ex', 'fz', 'malar']) {
+          const id = key + g.side;
+          expect(next.landmarks[id]).toEqual(old.landmarks[id]);
+        }
+      }
+    });
+  }
+});
+
+describe('resting jaw balance', () => {
+  it('sets the chin back more than the lip, keeping the mouth seam and hinge fixed', () => {
+    const old = corePoints(), next = corePoints({ jawBalance: 1 });
+    for (const k of ['ls', 'sto', 'condyleR', 'condyleL', 'sn']) expect(next[k]).toEqual(old[k]);
+    const shift = old.pg.y - next.pg.y;
+    expect(shift).toBeGreaterThan(old.li.y - next.li.y);
+    expect(next.li.y).toBeLessThan(old.li.y);
+    for (const k of ['me', 'gn', 'mentL', 'mentR']) expect(old[k].y - next[k].y).toBeCloseTo(shift, 9);
+    expect(corePoints({ chin: -0.04, jawBalance: 1 }).pg).toEqual(corePoints({ chin: -0.04 }).pg);
+  });
+  it('tapers wide angles while retaining width control and symmetry', () => {
+    const wide = corePoints({ jaw: 0.82, jawBalance: 1 });
+    expect(wide.goR.x).toBeLessThan(corePoints({ jaw: 0.82 }).goR.x);
+    expect(wide.goR.x).toBeGreaterThan(corePoints({ jaw: 0.7, jawBalance: 1 }).goR.x);
+    expect(wide.goR.x).toBe(-wide.goL.x);
+    expect(corePoints({ jaw: 0.62, jawBalance: 1 }).goR).toEqual(corePoints({ jaw: 0.62 }).goR);
+  });
+});
+
+describe('lower cheek bevel', () => {
+  for (const jaw of [0, 0.6]) {
+    it('follows the jaw at ' + jaw + ' without carving the lip, chin or hinge', () => {
+      const build = jowlBevel => relationalHead({
+        sex: 'male', actions: { jaw }, ears: false, relations: { jowlBevel },
+      });
+      const before = build(0), after = build(0.012), v = before.relational.V;
+      const delta = p => (after.bare(p) - before.bare(p)) / v;
+      for (const key of ['li', 'pg', 'goR', 'condyleR']) expect(delta(before.points[key])).toBe(0);
+      const corner = before.points.chR;
+      const p = { x: corner.x + 0.05 * v, y: corner.y - (0.035 + jaw * 0.06) * v,
+        z: corner.z - (0.04 + jaw * 0.1) * v };
+      expect(delta(p)).toBeGreaterThan(0.001);
+      expect(delta(p)).toBeLessThanOrEqual(0.012);
+      expect(delta({ ...p, x: -p.x })).toBeCloseTo(delta(p), 8);
+    });
+  }
+});
+
+describe('profile refinement', () => {
+  for (const sex of ['male', 'female']) {
+    it('inclines the ' + sex + ' ear while preserving its height span', () => {
+      const build = (earProfile, earDrop) => relationalHead({ sex, relations: {
+        ...raisedEar({}, sex), earRelief: 1, earProfile, earDrop,
+      } }).landmarks;
+      const drop = sex === 'male' ? 4 : 0;
+      const a = build(0, 0), b = build(1, drop / MM);
+      const mm = MM / sc;
+      expect(b.earTopR.y - b.tragionR.y).toBeLessThan(a.earTopR.y - a.tragionR.y);
+      for (const key of ['earTopR', 'tragionR']) {
+        expect(Math.abs((a[key].z - b[key].z) * mm - drop)).toBeLessThan(1);
+      }
+    });
+  }
+  it('advances the lips without moving the teeth, corners or chin', () => {
+    const a = corePoints({ jawBalance: 1 }), b = corePoints({ jawBalance: 1, lipAdvance: 0.009 });
+    expect(b.ls.y - a.ls.y).toBeCloseTo(0.009, 8);
+    expect(b.li.y).toBeGreaterThan(a.li.y);
+    expect(b.li.y).toBeLessThan(b.ls.y);
+    for (const k of ['inc', 'chR', 'chL', 'pg', 'me']) expect(b[k]).toEqual(a[k]);
+  });
+});
+
+describe('side cheek tension', () => {
+  for (const sex of ['male', 'female']) for (const cheeks of [0, 0.45]) {
+    it('softens the ' + sex + ' side wall at fullness ' + cheeks + ' while preserving the jaw', () => {
+      const build = cheekTension => relationalHead({ sex, ears: false,
+        relations: { cheeks, cheekPlane: true, cheekTension } });
+      const a = build(0), b = build(1), v = a.relational.V;
+      const { goR, chR, zyR } = a.points;
+      for (const key of ['goR', 'chR', 'pg', 'zyR', 'eyeR']) {
+        expect(b.bare(a.points[key])).toBe(a.bare(a.points[key]));
+      }
+      // Trace horizontal sections from the hinge toward the mouth. Compare
+      // changes of slope along the side, stopping before the lip turn.
+      const bend = [0, 0];
+      for (const h of [0.25, 0.4, 0.55, 0.7]) {
+        const z = goR.z + h * (zyR.z - goR.z);
+        const rows = [a, b].map((head, i) => {
+          const row = [];
+          for (let j = 0; j < 16; j++) {
+            const y = goR.y + (chR.y - goR.y) * j / 20;
+            let lo = 0.1, hi = 0.48;
+            for (let step = 0; step < 14; step++) {
+              const mid = (lo + hi) / 2;
+              if (head.bare({ x: mid * v, y, z }) < 0) lo = mid;
+              else hi = mid;
+            }
+            row.push(lo);
+            if (j >= 2) bend[i] += Math.abs(lo - 2 * row[j - 1] + row[j - 2]);
+          }
+          return row;
+        });
+        expect(Math.max(...rows[0].map((x, j) => Math.abs(x - rows[1][j])))).toBeLessThan(0.006);
+      }
+      expect(bend[1]).toBeLessThan(bend[0]);
+    });
+  }
+});
+
+describe('female outer orbit taper', () => {
+  for (const blink of [0, 1]) {
+    it('eases the outer corner while keeping the eye and upper forehead at blink ' + blink, () => {
+      const build = outerOrbitTaper => relationalHead({
+        sex: 'female', ears: false, actions: { blink },
+        relations: { temple: 1, frontalPlane: 1, periorbital: 1, outerOrbitTaper },
+      });
+      const a = build(0), b = build(1), v = a.relational.V;
+      for (const key of ['eyeR', 'eyeL', 'exR', 'exL', 'malarR', 'fzR']) {
+        expect(b.points[key]).toEqual(a.points[key]);
+      }
+      for (const side of [1, -1]) {
+        const ex = a.points[side > 0 ? 'exR' : 'exL'];
+        const p = { ...ex, x: ex.x + side * 0.03 * v };
+        const recession = (b.bare(p) - a.bare(p)) / v;
+        expect(recession).toBeGreaterThan(0);
+        expect(recession).toBeLessThan(0.008);
+        const forehead = { ...p, z: p.z + 0.21 * v };
+        expect(b.bare(forehead)).toBeCloseTo(a.bare(forehead), 6);
+      }
+    });
+  }
+});
+
+describe('female cheekbone projection', () => {
+  for (const [cheeks, setback] of [[0, 0.008], [0.45, 0.018]]) {
+    for (const smile of [0, 0.7]) {
+      it('eases the ridge at fullness ' + cheeks + ' and smile ' + smile, () => {
+        const build = malarSetback => relationalHead({
+          sex: 'female', ears: false, actions: { smile },
+          relations: { cheeks, malarSetback, outerOrbitTaper: 1, cheekTension: 1 },
+        });
+        const a = build(0), b = build(setback), v = a.relational.V;
+        for (const side of ['L', 'R']) {
+          for (const key of ['zy', 'eye', 'ex', 'go']) {
+            expect(b.points[key + side]).toEqual(a.points[key + side]);
+          }
+          const m = a.points['malar' + side], revised = b.points['malar' + side];
+          expect(revised.x).toBe(m.x);
+          expect(revised.z).toBe(m.z);
+          expect(m.y - revised.y).toBeCloseTo(setback * v, 6);
+          const surface = head => {
+            let lo = m.y - 0.15 * v, hi = m.y + 0.25 * v;
+            for (let i = 0; i < 16; i++) {
+              const y = (lo + hi) / 2;
+              if (head.field({ ...m, y }) < 0) lo = y;
+              else hi = y;
+            }
+            return lo;
+          };
+          const shift = (surface(a) - surface(b)) / v;
+          expect(shift).toBeGreaterThan(0);
+          expect(shift).toBeLessThan(setback);
+        }
+      });
+    }
+  }
+});
+
+describe('upper forehead support', () => {
+  for (const furrows of [0, 0.8]) {
+    it('advances the outer forehead more than the centre with furrows ' + furrows, () => {
+      const build = foreheadLift => relationalHead({ sex: 'female', ears: false,
+        relations: { foreheadLift, furrows, frontalPlane: 1, temple: 1, outerOrbitTaper: 1 } });
+      const a = build(0), b = build(1), mm = a.relational.V / 230;
+      const front = (h, x, height) => {
+        const z = a.points.g.z + height * mm;
+        let lo = 0, hi = 150;
+        for (let i = 0; i < 18; i++) {
+          const y = (lo + hi) / 2;
+          if (h.field({ x: x * mm, y: y * mm, z }) < 0) lo = y;
+          else hi = y;
+        }
+        return lo;
+      };
+      for (const x of [-45, 0, 45]) {
+        const shift = front(b, x, 55) - front(a, x, 55);
+        expect(shift).toBeGreaterThan(x === 0 ? 2 : 4);
+        expect(shift).toBeLessThan(x === 0 ? 3 : 6);
+        expect(front(b, x, 0)).toBe(front(a, x, 0));
+      }
+      for (const key of ['eyeL', 'eyeR', 'fzR', 'vertex', 'malarR']) {
+        expect(b.field(a.points[key])).toBe(a.field(a.points[key]));
+      }
+    });
+  }
+});
+
+describe('lower cheek redistribution and jaw support', () => {
+  for (const sex of ['male', 'female']) {
+    for (const cheeks of [0, 0.65]) {
+      it('draws the ' + sex + ' pad back at fullness ' + cheeks + ' without lowering the fold', () => {
+        const build = jowlPull => relationalHead({ sex, ears: false, relations: { cheeks, jowlPull } });
+        const a = build(0), b = build(0.014);
+        for (const side of ['L', 'R']) {
+          const part = (head, name) => head.vajras.find(q => q.name === name + side);
+          expect(part(b, 'cheekUp')).toEqual(part(a, 'cheekUp'));
+          for (const [name, point, shift] of [['cheekLo', 'c', 0.014], ['cheekBelly', 'c', 0.007], ['fold', 'b', 0.007]]) {
+            const before = part(a, name), after = part(b, name);
+            expect(after.r).toEqual(before.r);
+            expect(after[point].z).toBe(before[point].z);
+            expect(after[point].x).toBe(before[point].x);
+            expect(before[point].y - after[point].y).toBeCloseTo(shift, 7);
+          }
+        }
+      });
+    }
+    for (const jaw of [0, 0.5]) {
+      it('preserves the ' + sex + ' hinge, teeth and lip anchors at jaw ' + jaw, () => {
+        const build = (cheekSupport, jawRetreat) => relationalHead({ sex, ears: false,
+          actions: { jaw }, relations: { cheekSupport, jawRetreat, cheekTension: 1, jowlPull: 0.014 } });
+        const a = build(0, 0), b = build(0.0105, 0), c = build(0, 0.011), d = build(0.0105, 0.011);
+        for (const key of ['goR', 'condyleR', 'inc', 'sto', 'chR', 'li', 'ls']) {
+          expect(a.points[key]).toBeDefined();
+          for (const h of [b, c, d]) expect(h.points[key]).toEqual(a.points[key]);
+        }
+        const teeth = h => h.vajras.filter(q => q.group === 'teeth');
+        expect(teeth(a).length).toBeGreaterThan(0);
+        expect(teeth(d)).toEqual(teeth(a));
+        expect(a.points.pg).toEqual(b.points.pg);
+        expect(c.points.pg).toEqual(d.points.pg);
+        if (!jaw) {
+          const v = a.relational.V, { goR, chR, zyR } = a.points;
+          expect((a.points.pg.y - c.points.pg.y) / v).toBeCloseTo(0.011 * 2 / 3, 6);
+          expect((a.points.mentR.y - c.points.mentR.y) / v).toBeCloseTo(0.011, 6);
+          const p = { x: chR.x + 0.1 * v, y: goR.y + 0.43 * (chR.y - goR.y),
+            z: goR.z + 0.45 * (zyR.z - goR.z) };
+          for (const [before, after] of [[a, b], [c, d]]) {
+            expect((before.bare(p) - after.bare(p)) / v).toBeCloseTo(0.0105, 6);
+          }
+        }
+      });
+    }
+  }
+});
+
+describe('young lower cheek contour', () => {
+  for (const sex of ['male', 'female']) {
+    it('eases the ' + sex + ' lower fold without changing the upper cheek or skeletal points', () => {
+      const build = youthJowl => relationalHead({ sex, ears: false, relations: { youthJowl, maleJowl: sex === 'male' ? 2 : 0 } });
+      const before = build(0), after = build(1);
+      expect(after.points).toEqual(before.points);
+      for (const side of ['L', 'R']) {
+        const part = (head, name) => head.vajras.find(q => q.name === name + side);
+        expect(part(after, 'cheekUp')).toEqual(part(before, 'cheekUp'));
+        expect(part(after, 'fold').b.z).toBeGreaterThan(part(before, 'fold').b.z);
+        expect(part(after, 'fold').r[2]).toBeLessThan(part(before, 'fold').r[2]);
+        expect(part(after, 'cheekLo').c.y).toBeLessThan(part(before, 'cheekLo').c.y);
+      }
+    });
+  }
+});
+
+describe('female profile and rear cheek contour', () => {
+  it('moves the ear with its hinge and softens the rear cheek on both sides', () => {
+    const build = relations => relationalHead({ sex: 'female', ears: false, relations });
+    const original = build({}), shifted = build({ earAdvance: 0.011 });
+    const shaped = build({ earAdvance: 0.011, cheekBlend: 1 });
+    const v = shaped.relational.V;
+    expect(shaped.points).toEqual(original.points);
+    for (const [i, sign] of [[0, -1], [1, 1]]) {
+      const ear = shaped.earFields[i].tragion;
+      expect(ear).toEqual(shifted.earFields[i].tragion);
+      expect((ear.y - original.earFields[i].tragion.y) / v).toBeCloseTo(0.011, 5);
+      const delta = (drop, forward = 0.12) => {
+        const p = { x: sign * shaped.points.zyR.x, y: forward * v, z: shaped.points.eyeR.z - v * drop };
+        return shaped.field(p) - shifted.field(p);
+      };
+      expect(delta(0.065)).toBeGreaterThan(0);
+      expect(delta(0.17)).toBeLessThan(0);
+      expect(delta(0.31)).toBe(0);
+      expect(delta(0.17, 0.36)).toBe(0);
+    }
+  });
+});

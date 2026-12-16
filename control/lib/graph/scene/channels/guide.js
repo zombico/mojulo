@@ -46,6 +46,7 @@ export function guideScript(guide, { host = false } = {}) {
   // its controls as it is played, the player getting each right before the next; absent, a lesson is let go after its
   // patience and numbered, as it was)
   const strict = guide.strict === true;
+  const namedStops = guide.steps.some((x) => Array.isArray(x?.near) && x.near.some((q) => q?.say));
   return `
 // --- the guide: the level's intro and the way on, one thing at a time (level/guide.js) ---
 (function () {
@@ -77,12 +78,12 @@ export function guideScript(guide, { host = false } = {}) {
   // (a lesson: read for LESSON.read seconds at least, done by its fact, let go after LESSON.patience)
   const LESSON = { read: 1.4, patience: 14, plain: 5, move: 3, look: 0.9, sprint: 0.6 };
   let li = 0, ls = null;
-  let k = 0, pillar = null, ringOn = null, ringDue = null, up = false, phase = GD.intro ? 'intro' : after, sayText = '', sayUntil = 0;
+  let k = ${guide.roles ? -1 : 0}, pillar = null, ringOn = null, ringDue = null, up = false, phase = GD.intro ? 'intro' : after, sayText = '', sayUntil = 0;
   const T3 = typeof THREE !== 'undefined' ? THREE : null, S3 = typeof scene !== 'undefined' ? scene : null;
   function plant() {
     if (!T3 || !S3) return;
-    if (pillar) { S3.remove(pillar); pillar = null; }${rings ? `
-    if (ringOn) { S3.remove(ringOn.g); ringOn = null; } ringDue = null; ringTries = 0;` : ''}
+    if (pillar) { S3.remove(pillar);${namedStops ? ' pillar.geometry.dispose(); pillar.material.dispose();' : ''} pillar = null; }${rings ? `
+    if (ringOn) { S3.remove(ringOn.g);${namedStops ? ' ringOn.g.geometry.dispose(); ringOn.mat.dispose();' : ''} ringOn = null; } ringDue = null; ringTries = 0;` : ''}
     const s = GD.steps[k]; if (!s || s.fight) return;${rings ? `
     // (a place held to be read, a scan's, \`ring\`: a disc laid on the ground, following it, under the frames' feet; its rim
     // and a faint light at rest, the whole surface glowing while it is stood in: GUIDE_RING)
@@ -134,7 +135,7 @@ ${rings ? `
     }
   }` : ''}
   // (the opening's seconds counted from when the world is up, not from the page's parse)
-  function begin() { up = true; plant(); if (phase === 'intro') setTimeout(() => { phase = after; if (phase === 'keys0') setTimeout(() => { phase = 'play'; }, 5000); }, 6500); else if (phase === 'keys0') setTimeout(() => { phase = 'play'; }, 5000); }
+  function begin() { up = true; plant(); if (phase === 'intro') setTimeout(() => { ${guide.roles ? "if (phase !== 'intro') return; " : ''}phase = after; if (phase === 'keys0') setTimeout(() => { phase = 'play'; }, 5000); }, 6500); else if (phase === 'keys0') setTimeout(() => { phase = 'play'; }, 5000); }
   // (a lesson watched: what the pilot has done since it came up, read off its own state and the camera's)
   function lesson(p, now) {
     const L = LS[li], x = p.transform.pos[0], y = p.transform.pos[1];
@@ -167,20 +168,31 @@ ${frameFacts ? `    // (a frame's: its boost held a moment, a quick boost or a c
   function tick() {
     const W = window.__mojCtrl && window.__mojCtrl.world;
     if (W) {
-      if (!up) begin();${Array.isArray(guide.rounds) && guide.rounds.length ? `
+      if (!up) begin();${guide.source === 'delivery' ? `
+      if (window.__mojBus?.waitingForWalk === false && phase === 'intro') phase = after;` : ''}${Array.isArray(guide.rounds) && guide.rounds.length ? `
       // (a job taken on the phone: the guide to its own steps, wherever it stood)
       const BV = window.__mojBus && window.__mojBus.state.vars;
-      if (BV) for (const R of GD.rounds) { const on = BV[R.when] >= 1; if (on && !R.was && k !== R.at) { k = R.at; plant(); } R.was = on; }` : ''}
-      const p = (W.pilotId && W.byId[W.pilotId]) || W.entities.find((e) => e.pilotable), s = GD.steps[k];
+      ${guide.roles ? `// Re-selecting an active job only changes guidance. Keep its progress.
+      const current = GD.rounds.find(r => r.id && k >= r.at && k < r.end);
+      if (current) current.saved = k;
+      const focus = window.__mojRoleFocus;
+      if (BV && focus) {
+        const R = GD.rounds.find(r => r.id === focus && BV[r.when] >= 1);
+        if (R) { k = R.saved ?? R.at; plant(); }
+        window.__mojRoleFocus = null;
+      }
+      ` : ''}if (BV) for (const R of GD.rounds) { const on = BV[R.when] >= 1; if (on && !R.was && k !== R.at) { k = R.at; plant(); } R.was = on; }` : ''}
+      ${guide.roles ? `if (k >= 0) phase = 'play';
+      ` : ''}const p = (W.pilotId && W.byId[W.pilotId]) || W.entities.find((e) => e.pilotable), s = GD.steps[k];
 ${guide.steps.some((x) => x && x.near) ? `      // (a step of many places, its 'near': the way to the nearest not yet done, its light moved there)
-      if (s && s.near && p && window.__mojBus) { const NV = window.__mojBus.state.vars, pp = p.transform.pos; let nb = null, nd = Infinity; for (const q of s.near) { if (NV[q.v] >= 1) continue; const dd = Math.hypot(q.at[0] - pp[0], q.at[1] - pp[1]); if (dd < nd) { nd = dd; nb = q; } } if (nb && nb.at !== s.at) { s.at = nb.at; plant(); } }
+      if (s && s.near && p && window.__mojBus) { const NV = window.__mojBus.state.vars, pp = p.transform.pos; let nb = null, nd = Infinity; for (const q of s.near) { if (NV[q.v] >= 1) continue; const dd = Math.hypot(q.at[0] - pp[0], q.at[1] - pp[1])${namedStops ? ' - (q.at === s.at ? 2 : 0)' : ''}; if (dd < nd) { nd = dd; nb = q; } } if (nb && nb.at !== s.at) { s.at = nb.at;${namedStops ? " if (nb.say) s.say = nb.say;" : ''} plant(); } }
 ` : ''}      let dx = 0, dy = 0, d = Infinity, near = false;
       if (p && s) {
         dx = s.at[0] - p.transform.pos[0]; dy = s.at[1] - p.transform.pos[1]; d = Math.hypot(dx, dy);
         near = s.fight ? W.entities.some((e) => standing(e) && Math.hypot(e.transform.pos[0] - s.at[0], e.transform.pos[1] - s.at[1]) < s.radius) : false;
         // (a fight that counts its falls is won by them, wherever it was fought; any other beat by reaching it)
         const won = ${guide.steps.some((x) => x && x.cab) ? 's.cab ? !!(p.mount && p.mount.cab) : ' : ''}${guide.steps.some((x) => x && x.when) ? (guide.steps.some((x) => x && x.when && typeof x.when === 'object') ? 's.when ? !!(window.__mojBus && (typeof s.when === \'object\' ? window.__mojBus.state.vars[s.when.var] >= s.when.gte : window.__mojBus.state.vars[s.when] >= 1)) : ' : 's.when ? !!(window.__mojBus && window.__mojBus.state.vars[s.when] >= 1) : ') : ''}s.downs ? W.entities.filter(fell).length >= s.downs : d < s.radius && !near;
-        if (won) { if (s.says) { sayText = s.says; sayUntil = performance.now() + 4500; } k++;${Array.isArray(guide.rounds) && guide.rounds.some((R) => R.end) ? ' { const Rr = GD.rounds.find((R) => R.end && k === R.end); if (Rr) k = Rr.from; }' : ''}${Number.isInteger(guide.loop) ? ' if (k >= GD.steps.length) k = GD.loop;' : ''} plant(); }
+        if (won) { if (s.says) { sayText = s.says; sayUntil = performance.now() + 4500; } k++;${Array.isArray(guide.rounds) && guide.rounds.some((R) => R.end) ? ' { const Rr = GD.rounds.find((R) => R.end && k === R.end); if (Rr) ' + (guide.roles ? '{ Rr.saved = null; k = Rr.from; }' : 'k = Rr.from;') + ' }' : ''}${Number.isInteger(guide.loop) ? ' if (k >= GD.steps.length) k = GD.loop;' : ''} plant(); }
       }
       const now = performance.now(), cur = GD.steps[k];${guide.steps.some((x) => x && x.from) ? `
       // (a step held back until its task begins, \`from\`: neither its way nor its pillar shown before)
@@ -206,13 +218,22 @@ ${waits ? `      // (a lesson that waits for its task, \`when\`: the objectives'
       // ONE THING: the line just said, the opening, a held way, a lesson at hand, else the way on
       V.goal = cur ? { say: cur.say, at: cur.at, d: Math.round(d) } : null;
       if (now < sayUntil) put('say', esc(sayText), sayText);
-      else if (phase === 'intro') put('intro', esc(GD.intro), GD.intro);
+      ${guide.source === 'delivery' ? `else if (window.__mojBus?.waitingForWalk) {
+        const tip = 'Walk to start the clock. ' + GD.intro;
+        put('intro', esc(tip), tip);
+      }
+      ` : ''}else if (phase === 'intro') put('intro', esc(GD.intro), GD.intro);
       else if (phase === 'lessons'${waits ? ' && !waiting' : ''}) put('keys', ${strict ? '' : `'<span class="m" style="margin:0 12px 0 0">' + (li + 1) + ' / ' + LS.length + '</span>' + `}capped(LS[li].keys), '', [LS[li].keys]);
       else if (phase === 'keys0') put('keys', GD.introKeys.map(capped).join(''), '', GD.introKeys);
       else if (atHeld) put('held', 'The way on is held while foes stand here', 'The way on is held while foes stand here');
       // (a lesson at hand: near its place, or its fight come to the hero: a foe standing within a few strides)
       else if (cur && cur.keys && cur.keys.length && p && (d < Math.max(cur.radius * 2, 18) || (cur.fight && W.entities.some((e) => standing(e) && Math.hypot(e.transform.pos[0] - p.transform.pos[0], e.transform.pos[1] - p.transform.pos[1]) < 14)))) put('keys', cur.keys.map(capped).join(''), '', cur.keys);
-${guide.steps.some((x) => x && x.from) ? "      else if (gated) put('way', '', '');\n" : ''}      else if (!cur) put('way', ${typeof guide.done === 'string' ? 'esc(GD.done), GD.done' : "'The way on lies past this place', 'The way on lies past this place'"});
+${guide.steps.some((x) => x && x.from) ? "      else if (gated) put('way', '', '');\n" : ''}      ${guide.roles ? `else if (!cur && p && GD.vehicles?.some(v => v.cabs.includes(p.id))) {
+        const shift = GD.vehicles.find(v => v.cabs.includes(p.id));
+        const hint = 'P  ' + shift.name + ' · pick up a shift in this vehicle';
+        put('way', esc(hint), hint);
+      }
+      ` : ''}else if (!cur) put('way', ${typeof guide.done === 'string' ? 'esc(GD.done), GD.done' : "'The way on lies past this place', 'The way on lies past this place'"});
       else if (p) {
         let yaw = p.transform.heading;
         if (view && typeof camera !== 'undefined') { camera.getWorldDirection(view); yaw = Math.atan2(view.y, view.x); }

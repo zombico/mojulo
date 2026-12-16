@@ -124,7 +124,7 @@ function layerAtlas(LAYERS, surface) {
   return R;
 }
 
-export function landRead(P0, C, { hour, dress = DRESS_DEFAULT, grass: withGrass = false, relief = RELIEF_DEFAULT, reliefSeed = 3, moss = 0, sward = 'tall', drifts = [], grown = null, snow = null, lawn = null, tallGrass = null, stones = 1 } = {}) {
+export function landRead(P0, C, { hour, dress = DRESS_DEFAULT, grass: withGrass = false, relief = RELIEF_DEFAULT, reliefSeed = 3, moss = 0, sward = 'tall', drifts = [], grown = null, snow = null, lawn = null, tallGrass = null, stones = 1, relit = false } = {}) {
   // (no land to read: a payload with no faces of the land's groups)
   if (!P0.faces.some((f) => /^isekai:(sand|ground|soil|scree|cliff|rock|water)$/.test(f.group))) return null;
   // (the cards a land stands up, the grass's blades and the sky's clouds, are drawn by their cut-out textures: not read here
@@ -272,7 +272,10 @@ export function landRead(P0, C, { hour, dress = DRESS_DEFAULT, grass: withGrass 
   // the DIRT'S TWO TONES (color-theorist/ground.js soilTones): the floor's powder and clay as targets, their bases the floor's
   // solved base moved by each target's share of the floor's (so the light that shows the floor shows them)
   // (a trail whose dress brings its dirts together, `match`: the clay nearer the powder)
-  const tones = soilTones(C.colour.floor, light.sun.color, dress.match ? { match: dress.match } : undefined), floorLin = lin(hexRgb(C.colour.floor));
+  // (`relit`, the engine handoff: the powder turned toward the cube's OWN light, not the hour's. Its hour's light is the
+  // engine's to cast: a powder already turned toward a moon's blue, under an engine's blue moon, is purple, seen in
+  // Unreal at 23)
+  const tones = soilTones(C.colour.floor, (relit ? own : light).sun.color, dress.match ? { match: dress.match } : undefined), floorLin = lin(hexRgb(C.colour.floor));
   const dirtBase = Object.fromEntries(Object.entries(tones).map(([k, t]) => [k, lin(hexRgb(t)).map((v, c) => Math.round(light.linearBases.floor[c] * v / Math.max(1e-6, floorLin[c]) * 1e4) / 1e4)]));
   // (the ground the trail's things claim, era/isekai.js ALLOT: its plants' `clear`, [x, y, r] each; no stone and no grass there)
   const CLAIMS = P0.plants?.clear?.length ? P0.plants.clear : null;

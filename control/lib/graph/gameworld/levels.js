@@ -1,3 +1,5 @@
+import { fitSurveyKit } from '../assault-frame/survey-kit.js';
+import { connectShops } from '../game/city-services.js';
 /**
  * THE LEVELS MADE PLAYABLE — each stage of a gameworld's levels as a world the hero pilots. A level is laid as one walk
  * of stages (level/sequential.js), and a stage is already a walkable world kind (`stage`, era/stage.js): its ground,
@@ -53,7 +55,7 @@ import { errandLegs, layErrand } from './errand.js';
 import { readGameworld, resolveLevel, looksOfKit } from './world.js';
 import { assembleGeotownScene, GEOTOWN_KEYS } from '../geotown/scene.js';
 import { assembleGeocityScene, GEOCITY_KEYS } from '../geocity/scene.js';
-import { fleetOf, pickOf } from '../geocity/fleets.js';
+import { civilianFleet, fleetOf, pickOf } from '../geocity/fleets.js';
 import { streamOf } from '../city/plan/dice.js';
 import { SURFACE_IDS as GEOTOWN_SURFACES } from '../geotown/pattern.js';
 import { rollArt, ART_KITS, ART_ITEMS } from '../era/art-direction.js';
@@ -215,6 +217,7 @@ import { readBuildingParked, parkIn, paintOfDress } from '../vehicle-registry/pa
 import { industrialPlan, industrialManifest } from './mission-industrial.js';
 import { roleOf } from '../era/stocking.js';
 import { camoForSetting } from '../car-designer/livery-cut.js';
+import { deliveryGuide } from './delivery-goal.js';
 import { gridEnds } from '../level/grid-ends.js';
 import { isPaged } from '../folk/pages.js';
 
@@ -601,7 +604,7 @@ export function frameFieldEnds(stage) {
   const C = readGeocube(stage.manifest.cube), airless = !!(C.light.heavens && C.light.heavens.void);
   const x = cx, y = r3(cy - half * 0.55), ex = cx, ey = r3(cy + half * 0.8);
   // (under a roof, a works' field: its ground looked for a step over a frame's feet, its works' solids stopping it)
-  const frame = { half, centre: [cx, cy], spawn: [x, y, g(x, y)], heading: Math.PI / 2, bound: [r3(cx - half), r3(cy - half), r3(cx + half), r3(cy + half)], gravity: stage.frame.gravity === undefined ? FRAME_WORLD.gravity : frameGravity(stage.frame.gravity), build: stage.frame.build ?? 'vanguard', palette: stage.frame.palette ?? 'federation',
+  const frame = { half, centre: [cx, cy], spawn: [x, y, g(x, y)], heading: Math.PI / 2, bound: [r3(cx - half), r3(cy - half), r3(cx + half), r3(cy + half)], gravity: stage.frame.gravity === undefined ? FRAME_WORLD.gravity : frameGravity(stage.frame.gravity), build: stage.frame.build ?? 'vanguard', palette: stage.frame.palette ?? 'federation', ...(stage.frame.kit ? { kit: stage.frame.kit } : {}), ...(stage.frame.direction ? { direction: stage.frame.direction } : {}), ...(stage.frame.profile ? { profile: stage.frame.profile } : {}),
     ...(F.indoor ? { indoor: true, probe: FRAME_INDOOR.probe, collide: FRAME_INDOOR.collide } : {}), ...(stage.frame.garage ? { garage: true } : {}), ...(stage.frame.shop ? { shop: stage.frame.shop.slice() } : {}), ...(stage.frame.flavor ? { flavor: stage.frame.flavor } : {}), ...(airless ? { airless: true, dust: parseInt((C.colour.sand ?? C.colour.floor).slice(1), 16) } : {}) };
   const out = { spawn: frame.spawn.slice(), heading: frame.heading, exit: [ex, ey, g(ex, ey)], exitFrom: 'the field\'s far side', planar: false, beats: [], hazards: [] };
   for (const [k, v] of Object.entries({ ground: g, rocks: null, frame, airLaws: [], colliders: F.colliders ?? [] })) Object.defineProperty(out, k, { value: v, enumerable: false });
@@ -923,7 +926,7 @@ function geocityEnds(manifest) {
   }, enumerable: false });
   // (its LOTS near the eye: each empty lot and building site, its box and its middle on the ground, an empty lot's open
   // side: where a driving job builds its dump or sends a load, jobsified.js)
-  Object.defineProperty(out, 'lots', { value: emptyLots.map((Q) => ({ id: Q.id, kind: Q.kind, rect: Q.rect, at: on([(Q.rect[0] + Q.rect[2]) / 2, (Q.rect[1] + Q.rect[3]) / 2, Q.z]), ...(Q.open ? { open: Q.open } : {}), ...(Q.digger ? { digger: Q.digger } : {}), ...(Q.truck ? { truck: Q.truck } : {}) })), enumerable: false });
+  Object.defineProperty(out, 'lots', { value: emptyLots.map((Q) => ({ id: Q.id, kind: Q.kind, rect: Q.rect, ...(Q.frame ? { frame: Q.frame } : {}), at: on([(Q.rect[0] + Q.rect[2]) / 2, (Q.rect[1] + Q.rect[3]) / 2, Q.z]), ...(Q.open ? { open: Q.open } : {}), ...(Q.digger ? { digger: Q.digger } : {}), ...(Q.truck ? { truck: Q.truck } : {}) })), enumerable: false });
   // (its parks near the eye, geocity/scene.js `ctx.parks`: a groundskeeper's lawns)
   Object.defineProperty(out, 'parks', { value: parks.map((Q) => ({ ...Q, at: on([(Q.rect[0] + Q.rect[2]) / 2, (Q.rect[1] + Q.rect[3]) / 2, Q.z]) })), enumerable: false });
   // (its DOCK, where it asks for one, `geocity.dock`: the port's yard, its middle and its truck bays; and its RAMPS, each
@@ -1053,7 +1056,8 @@ const GIVER = Object.freeze({ off: 120, apart: 14, says: 'I have a job for you.'
 // The district's own cars stood at those spots: each one of its civilian fleet (geocity/fleets.js: the model and the
 // paint the city's dice pick for a car parked there), where no car of its lots stands within a walk of the start.
 function kerbCars(seed, spots) {
-  return spots.map((k, i) => { const v = pickOf(fleetOf('civilian'), streamOf(seed, 'fleet', `kerb:${i}`)); return { at: k.at, heading: k.heading, model: v.model, paint: v.paint }; }).filter((c) => !c.model.startsWith('site:'));
+  const fleet = civilianFleet(seed)();
+  return spots.map((k, i) => { const v = pickOf(fleet, streamOf(seed, 'fleet', `kerb:${i}`)); return { at: k.at, heading: k.heading, model: v.model, paint: v.paint }; }).filter((c) => !c.model.startsWith('site:'));
 }
 
 /** THE OFFICE TOWER'S DOOR (geocity/scene.js `office`): its zone just before its lobby's glass doors, the way back out on
@@ -1391,7 +1395,7 @@ function levelOrder(G, stage, { ref, heroRef, start = null, costar = null, heroG
   // the doors of its buildings whose scene changes there (stage-buildings.js): each a `door` mechanic, its inside a level
   const doorMechs = (ends.doors ?? []).map(({ inside: _i, ...d }) => ({ kind: 'door', ...d }));
   // a MAP world: the stage's one exit becomes its ways out (each a named reach-exit), and its arrivals move the pilot
-  const ways = map ? stageWays(stage, ends, map, G.ui?.phone?.apps, G.factions, G.law ? { ...G.law, bag: !!G.errands?.length } : null, { bag: !!G.errands?.length || !!G.municipal || !!G.hidden, shops: G.shops ?? null, errands: G.errands ?? null, municipal: G.municipal ?? null, hidden: G.hidden ?? null, unlocks: G.unlocks ?? null, seed: G.seed ?? 1 }) : null;
+  const ways = map ? stageWays(stage, ends, map, G.ui?.phone?.apps, G.factions, G.law ? { ...G.law, bag: !!G.errands?.length } : null, { bag: !!G.errands?.length || !!G.municipal || !!G.hidden, services: G.ui?.phone?.roles === true, shops: G.shops ?? null, errands: G.errands ?? null, municipal: G.municipal ?? null, hidden: G.hidden ?? null, unlocks: G.unlocks ?? null, seed: G.seed ?? 1 }) : null;
   // (a glyph map with no way on, a megaworld's core: its goal stays its own, reaching it the level's win, no exit taken)
   // (a zone holding the walk's goal keeps it too: reaching it is the game's end, its gates travel)
   // (but a zone that goes on into a boss's lair, ./lair.js, gives its goal up: its goal is the way in)
@@ -1407,6 +1411,7 @@ function levelOrder(G, stage, { ref, heroRef, start = null, costar = null, heroG
   // what the game lets break stays broken (the aftermath mechanic: the breaks kept in the world's aftermath slice)
   const after = mechanics?.destruction && mechanics.destruction !== 'none' ? [{ kind: 'aftermath', slice: AFTERMATH_SLICE }] : [];
   const game = { levelRef: ref, mechanics: [...doorMechs, ...(lane ? placed.map((m) => onLane(m, lane)) : placed), ...after], fall: { mode: 'respawn' }, ...(ways && ways.arrive.length ? { arrive: ways.arrive.map((a) => a.from) } : {}), ...(stage.section === 'mission' || journey(G) ? { complete: false } : {}) };
+  if (G.levels?.[stage.level]?.goal?.deliver?.before === 'dusk') game.on = { dusk: { end: 'fail' } };
   // THE LEVEL'S OWN SAVE (a played city with jobs: one long level, scene/channels/game.js `save`): what it keeps, and the
   // moments it is kept at; the game's shell holds it and hands it back on a continue
   if (ways?.save) game.save = ways.save;
@@ -1440,14 +1445,15 @@ function levelOrder(G, stage, { ref, heroRef, start = null, costar = null, heroG
     // its shoulder, the chase pitched with its aim
     const F = ends.frame, fig = `frame-${typeof F.build === 'string' ? F.build : 'own'}`;
     const e0 = frameEntity(F.build, { id: 'player', at: F.spawn, heading: F.heading, pilot: true, figure: fig, gravity: F.gravity, bound: F.bound, mounts: frameMounts(F.build), ...(F.probe ? { probe: F.probe, collide: F.collide } : {}) });
+    if (F.kit === 'survey') fitSurveyKit(e0.rule);
     // (the hangar before the operation, frame-garage.js: the frame fitted from the parts the player has, its stock's
     // and the save's; the build it goes out in kept in the save)
     // (and a level that opens on a scene, a dock's arrival: the hangar opens once that scene is over, never under it)
     const opener = (G.scenes?.[stage.level] ?? []).find((sc) => sc.when?.start);
     if (F.garage) e0.rule.garage = { owned: garageOwned(F.build), ...(F.shop ? { shop: Object.fromEntries(F.shop.map((id) => [id, partPrice(id)])) } : {}), ...(opener ? { after: `scene-end:${opener.id}` } : {}) };
     pilotPart = {
-      figures: { [fig]: { assault: { build: F.build, palette: F.palette } } }, entities: [e0], ...(ends.colliders.length ? { colliders: ends.colliders } : {}),
-      camera: { rule: 'follow', target: 'player', ...FRAME_CAMERA },
+      figures: { [fig]: { assault: { build: F.build, palette: F.palette, ...(F.profile ? { profile: F.profile } : {}) } } }, entities: [e0], ...(ends.colliders.length ? { colliders: ends.colliders } : {}),
+      camera: { rule: 'follow', target: 'player', ...FRAME_CAMERA, ...(F.kit ? { frameKit: F.kit, scanTimes: (G.levels[stage.level].goal?.operation?.tasks || []).map(t => t.scan ? t.seconds : null) } : {}), ...(F.direction ? { frameDirection: 'cinematic', ...(F.direction === 'another-rock' ? { surveyIntro: true } : {}) } : {}) },
       events: playerWorld({ heroRef: 'none', id: 'player', title: name, controls: `${OPERATION_LEGEND}${legend ? ` · ${legend}` : ''}` }).events || {},
       // (the page's smoke, world-scene.js `smoke`: billows down a bazooka's, a mortar's and a missile's trail, a rolling
       // cloud where each bursts, the dust a boost raises off the land)
@@ -1787,6 +1793,10 @@ function levelOrder(G, stage, { ref, heroRef, start = null, costar = null, heroG
   // THE DAMAGE RING (damage-ring.js): a quick shooter's level on foot and a deathmatch say where each hit came from, round
   // the aim (their HUD is the page's own; a mission draws it in its own HUD). Any other level, as it was
   const ringed = !MX && stage.section !== 'airspace' && (G.quick?.goal === 'deathmatch' || G.levels?.[stage.level]?.deathmatch !== undefined || (G.quick?.goal === 'shoot' && G.quick.craft === undefined)) && !!X0?.pilot?.weapon;
+  if (G.levels?.[stage.level]?.goal?.deliver) {
+    pilotPart = { ...pilotPart, guide: deliveryGuide(game.mechanics, game.on?.dusk?.end === 'fail') };
+    if (pilotPart.camera?.rule === 'overhead') pilotPart.camera = { ...pilotPart.camera, dist: 31, tilt: 1.11 };
+  }
   let manifest = armLevel(G, { ...stage.manifest, ...(strip ?? {}), title: name, ...pilotPart, ...(play ? { play } : {}), ...(blocks ? { blocks } : {}), ...(roll ? { roll } : {}), ...(ringed ? { damageRing: true, mission: shooterHudUi(G, ends.arena ? { rect: [ends.arena.centre[0] - ends.arena.plan.half, ends.arena.centre[1] - ends.arena.plan.half, ends.arena.centre[0] + ends.arena.plan.half, ends.arena.centre[1] + ends.arena.plan.half] } : {}) } : {}), ...(mechanics?.destruction ? { destruction: mechanics.destruction } : {}), ...(mechanics?.scars ? { scars: mechanics.scars } : {}), ...(audio ? { audio } : {}), ...(G.style?.pixel ? { pixel: G.style.pixel } : {}), ...juiceOf(G), ...tempoOf(G), ...keyingOf(G), ...meterOf(G), ...gradeOf(G, stage.manifest), ...figuresOf(), ...(seats ? { seats } : {}), ...(stageMounts(G, stage) ? { mounts: stageMounts(G, stage) } : {}), game });
   // A FLEET in it (a sortie's capital ships and stations, fleet/): its blocks the airspace's to draw, the level under
   // destructible physics, weightless (matter.g 0), its blows at a space fight's power (FLEET_POWER: a fighter's bolt
@@ -2587,7 +2597,9 @@ function stageWays(stage, ends, plan, fus = undefined, factions = undefined, law
             ...(paperOf(S) && city.shops?.forger ? { needs: { item: paperOf(S).item, name: paperOf(S).name } } : {}),
             ...(subs.length === 1 && subs[0] === on[0] ? { subscribe: true } : subs.length ? { subscribe: subs.map((a) => ({ app: a, name: appTitle(a, fus) })) } : {}) });
         };
-        const base = { kind: 'shift', mode: S.mode, id: L.id, name: L.name ?? S.name, item: L.item, ...(L.reward ? { reward: L.reward } : {}), ...(L.repeat ? { repeat: true } : {}), after: `took-${L.id}`, done: S.done, ...(S.pitch ? { pitch: S.pitch } : {}) };
+        const base = { kind: 'shift', mode: S.mode,
+          ...(city.services && ['garbage','bus','courier','heavy'].includes(L.vehicle) ? { service: L.vehicle } : {}), id: L.id, name: L.name ?? S.name, item: L.item, ...(L.reward ? { reward: L.reward } : {}), ...(L.repeat ? { repeat: true } : {}), after: `took-${L.id}`, done: S.done, ...(S.pitch ? { pitch: !city.shops?.forger && S.mode === 'desk' ? 'Placeholder Staffing needs cover at Synergetics Tower. Check in at the lobby.' :
+          !city.shops?.forger && S.mode === 'mow' ? 'Parks needs an extra pair of hands. Pick up the mower at the park shed.' : S.pitch } : {}) };
         // A DESK: on foot, clocked in at the office tower's lobby door (geocity `office`, officeDoor), its shift the tower's
         // own page (temp-agency.js deskCast); a row's `door` another's (the movers' house, its truck issued at its yard)
         if (S.mode === 'desk') {
@@ -2650,7 +2662,7 @@ function stageWays(stage, ends, plan, fus = undefined, factions = undefined, law
           const far = (q) => d2(q.at, from.at), sites = (ends.lots ?? []).filter((q) => q.kind === 'construction' && far(q) >= SHIFT.haul).sort((a, b) => far(b) - far(a) || a.id.localeCompare(b.id));
           const places = sites.length ? [] : (ends.places ?? []).filter((q) => far(q) >= SHIFT.haul && used.every((u) => d2(q.at, u) >= SHIFT.apart)).sort((a, b) => far(b) - far(a) || a.at[0] - b.at[0]).slice(0, from.issued.length);
           if (!sites.length && !places.length) { unlaid.add(k); continue; }
-          const siteOf = (j) => { if (sites.length) { const lot = sites[j % sites.length]; return { at: lot.at.slice(), half: [r3((lot.rect[2] - lot.rect[0]) / 2 + SHIFT.site), r3((lot.rect[3] - lot.rect[1]) / 2 + SHIFT.site)], to: S.to }; } const q = places[j % places.length]; return { at: q.at.slice(), radius: ERRAND_DRIVE.reach, place: q.card }; };
+          const siteOf = (j) => { if (sites.length) { const lot = sites[j % sites.length]; return { at: lot.at.slice(), ...(base.service && lot.frame ? { frame: lot.frame } : {}), half: [r3((lot.rect[2] - lot.rect[0]) / 2 + SHIFT.site), r3((lot.rect[3] - lot.rect[1]) / 2 + SHIFT.site)], to: S.to }; } const q = places[j % places.length]; return { at: q.at.slice(), radius: ERRAND_DRIVE.reach, place: q.card }; };
           const calls = from.issued.map((I, j) => ({ cab: I.cab, site: siteOf(j), back: I.at.slice(), vehicle: I.word, ...(I.place ? { place: I.place } : {}) }));
           used.push(...calls.flatMap((c) => [c.back, c.site.at]));
           legs[k] = { ...who, site: calls[0].site, back: from.back, ...(calls.length > 1 ? { calls } : {}) };
@@ -2681,6 +2693,7 @@ function stageWays(stage, ends, plan, fus = undefined, factions = undefined, law
       }
     }
     for (const k of [...unlaid].sort((a, b) => b - a)) legs.splice(k, 1);
+    if (city.services) connectShops(legs);
     // THE FACTIONS (factions.js): each on its turf, a part of the district its shops stand in. Its contact stands at a
     // shop on its turf, and coming to them is joining it (lowerJoin: one faction at a time). Its board's postings are
     // acts (lowerAct), each with the zone it is done in: its target's turf, a rival's when it names one.
@@ -2877,11 +2890,13 @@ export function gameStore(world, book) {
   if (G.topology === 'interconnected' && G.links.some((l) => l.key && !pk.has(l.key))) slices.push({ name: 'bag', kind: 'inventory' });
   // a world with errands carries what they fetch in the bag (errand.js)
   else if (G.errands?.length || G.hidden) slices.push({ name: 'bag', kind: 'inventory' });
+  else if (G.levels[G.ids[0]]?.goal?.deliver) slices.push({ name: 'bag', kind: 'inventory', init: { items: { parcel: Object.keys(G.levels[G.ids[0]].goal.deliver.stops).length } } });
   // a level whose goal collects picks up into the bag (its own goal: quick.js levelGoalMechanics)
   else if (G.ids.some((id) => G.levels[id].goal?.collect)) slices.push({ name: 'bag', kind: 'inventory' });
   // a sketched map whose scenario finds things picks them up into the bag (level/map-sketch.js scenario `find`)
   else if (G.ids.some((id) => (G.levels[id].glyphs?.sketch?.scenario?.beats ?? []).some((b) => b.item))) slices.push({ name: 'bag', kind: 'inventory' });
   if (pk.size) slices.push({ name: 'powers', kind: 'inventory' });
+  if (G.campaign?.worlds.some(w => w.ability)) slices.push({ name: 'campaign-rewards', kind: 'inventory' });
   // the world's scenes read and set flags: a story slice carries them from level to level
   // (and the party's flags the run lays when the book gives none, casting.js laidJoins: a member joining on its level
   // carries the story slice, so the store declares it)

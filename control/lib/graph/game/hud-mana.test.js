@@ -262,3 +262,21 @@ describe('a level\'s radar look', () => {
     expect(asked).toContain('[data-shape=square][data-scope=yes]');
   });
 });
+
+describe('field HUD', () => {
+  const theme = { from: 'modern', hud: 'field' };
+  const mission = { name: 'Bay', mechanics: [{ kind: 'objectives', id: 'route', say: 'place',
+    tasks: [{ text: 'Console', where: 'At the cage' }, { text: 'Exit' }] }] };
+  it('reads the active destination from the authored task index and keeps its place hint', () => {
+    const js = manaHudScript(levelHud(theme), { rows: [], mission });
+    expect(() => new Function(js)).not.toThrow();
+    expect(js).toContain('"key":"__route"');
+    expect(js).toContain('"label":"Bay   ·   01 / 02"');
+    expect(js).toContain('"where":"At the cage"');
+    expect(js).toContain('"title":"Exit","where":""');
+  });
+  it('keeps the reminder off ordinary HUDs and missions without location objectives', () => {
+    expect(manaHudScript(levelHud('modern'), { rows: [], mission })).not.toContain('task.title');
+    expect(manaHudScript(levelHud(theme), { rows: [] })).not.toContain('task.title');
+  });
+});

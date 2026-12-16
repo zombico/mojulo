@@ -30,6 +30,7 @@
  * low pass, and the whole map from the ceiling. `meta` carries the map's rings, haze and laws and the ground's report,
  * so an agent reads what was built without opening the page.
  */
+import { readFrameProfile } from '../assault-frame/identity.js';
 import { planMap, mapLaws, validateMap } from './map.js';
 import { mapGround, readGroundAsk } from './ground.js';
 import { terrainPageChannel, bakeTerrainFaces } from '../terrain/terrain-world.js';
@@ -107,10 +108,13 @@ export function validateAirspace(m) {
   }
   // an assault frame (assault-frame/, the frame rule): stood on the ground and fought on it, not flown
   if (m.frame !== undefined) {
-    if (!m.frame || typeof m.frame !== 'object' || Array.isArray(m.frame)) e.push('airspace.frame is { build?, palette?, garage?, shop?, briefing?, flavor?, gravity? }: an assault frame stood on the ground');
+    if (!m.frame || typeof m.frame !== 'object' || Array.isArray(m.frame)) e.push('airspace.frame is { build?, palette?, profile?, kit?, direction?, garage?, shop?, briefing?, flavor?, gravity? }: an assault frame stood on the ground');
     else {
-      for (const k of Object.keys(m.frame)) if (!['build', 'palette', 'garage', 'shop', 'briefing', 'flavor', 'gravity'].includes(k)) e.push(`airspace.frame.${k} is not a frame's setting (build, palette, garage, shop, briefing, flavor, gravity)`);
+      for (const k of Object.keys(m.frame)) if (!['build', 'palette', 'profile', 'kit', 'direction', 'garage', 'shop', 'briefing', 'flavor', 'gravity'].includes(k)) e.push(`airspace.frame.${k} is not a frame's setting (build, palette, profile, kit, direction, garage, shop, briefing, flavor, gravity)`);
       // (garage: true, the hangar before the operation: the frame fitted from the parts the player has, scene/channels/controllable/frame-garage.js)
+      if (m.frame.kit !== undefined && m.frame.kit !== 'survey') e.push("airspace.frame.kit accepts 'survey'");
+      if (m.frame.direction !== undefined && !['cinematic', 'another-rock'].includes(m.frame.direction)) e.push("airspace.frame.direction accepts 'cinematic' or the Survey opener 'another-rock'");
+      try { readFrameProfile(m.frame.profile, 'airspace.frame'); } catch (err) { e.push(err.message); }
       if (m.frame.garage !== undefined && typeof m.frame.garage !== 'boolean') e.push('airspace.frame.garage is true where the frame is fitted in its hangar before it goes out');
       // (shop: the parts a yard sells in the hangar, assault-frame/parts.js ids, each at its price, bought from the wallet;
       // only in a garage)

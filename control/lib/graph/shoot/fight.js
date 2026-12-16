@@ -55,7 +55,7 @@ export function fightScout(options, ctx) {
     throw new Error('pairs needs three pairs of poses');
   pairAt(options, ctx, 0, start);
   const sight = faceSight(ctx.faces);
-  const { cuts, decisions } = timeCuts(ctx.subjects.get(on), start, seconds, [0.31, 0.64], options.gestures, options.motion);
+  const { cuts, decisions } = timeCuts(ctx.subjects.get(on), start, seconds, options.direction?.timing ?? [0.31, 0.64], options.gestures, options.motion);
   const cinema = options.cinema ? cinemaPlan({ seed, ...options.cinema }) : undefined;
   const treatment = cinema && treatments[cinema.style];
   const samples = beats.map((_, i) =>
@@ -73,8 +73,8 @@ export function fightScout(options, ctx) {
     let previous;
     for (const [i, [name, , , lenses, margin]] of beats.entries()) {
       const dice = streamOf(seed, 'fight-camera', name);
-      const preferred = 40 + 100 * dice(),
-        tilt = -12 + 32 * dice();
+      const preferred = 40 + 100 * dice() + (options.direction?.offset ?? 0),
+        tilt = -12 + 32 * dice() + (options.direction?.style === 'heroic' ? -9 : 0);
       const mm = lenses[Math.floor(dice() * lenses.length)];
       const pad = margin + 0.035 * dice();
       // Draw one smooth arc per shot. Limit angular velocity for short beats.

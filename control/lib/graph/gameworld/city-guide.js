@@ -88,7 +88,7 @@ export function jobsOf(mechanics) {
     const Tk = M.find((m) => m && m.kind === 'task' && m.id === Sh.id), depot = at3(Sh.depot), r = Sh.radius ?? 9, cap = (w) => `${w[0].toUpperCase()}${w.slice(1)}`, mode = Sh.mode ?? 'route';
     const yard = Sh.yard ?? 'depot', vehicle = Sh.vehicle ?? 'vehicle', paid = (Sh.reward ?? []).map((x) => `${x.n ?? 1} ${words(x.item)}`).join(', '), steps = [];
     const reach = (Z) => (Array.isArray(Z.half) ? Math.max(...Z.half) : Z.radius ?? 7);
-    const last = (x) => ({ ...x, ...(Sh.repeat ? {} : { when: `flag-done-${Sh.id}` }), ...(paid ? { says: `Paid ${paid}` } : {}), flag: `done-${Sh.id}` });
+    const last = (x) => ({ ...x, ...(Sh.repeat ? (Sh.service && Sh.stops?.length > 1 ? { when: 'round-paid-' + Sh.id } : {}) : { when: `flag-done-${Sh.id}` }), ...(paid ? { says: `Paid ${paid}` } : {}), flag: `done-${Sh.id}` });
     if (Tk) steps.push({ id: `app-${Tk.id}`, say: `Take the ${words(Sh.name ?? Sh.id).toLowerCase()} on ${Tk.name ?? appName(Tk.app)} · P`, at: depot, radius: 0, when: `flag-${Tk.flag}`, take: true });
     // (given at a faction's HQ, an offer there: checked in at, once its call has come, `told`)
     const Hq = Tk ? null : M.find((m) => m && m.kind === 'offer' && m.id === Sh.id && m.hq && Array.isArray(m.at));
@@ -179,11 +179,17 @@ export function cityGuide(manifest) {
   // each job's steps in the order it is done; the first standing job goes round again from its pick-up
   let loop = null;
   const jobs = jobsOf(M.game?.mechanics), rounds = [];
+  const roles = M.manaHud?.phone?.roles === true && jobs.some(J => J.app && !J.open);
   for (const J of jobs) {
     if (J.faction) continue;   // (a faction's posting is a side taken, never the way on: its board, the journal and the map say it)
     // (a DRIVING JOB, a shift: its own ROUND, guide.js `rounds`. Taken on the phone, the guide goes to its first step
     // after the taking; a standing one goes back to its first stop after its way back)
-    if (J.shift) {
+    if (roles && J.starts && J.steps.length) {
+      const at = steps.length + (J.steps[0]?.take ? 1 : 0);
+      const end = steps.length + J.steps.length;
+      if (at < end) rounds.push({ id: J.id, when: `flag-${J.starts}`, at, end, from: -1 });
+      if (J.told) rounds.push({ when: `flag-${J.told}`, at: steps.length });
+    } else if (J.shift) {
       const at = steps.length + (J.steps[0]?.take ? 1 : 0);
       if (J.starts) rounds.push({ when: `flag-${J.starts}`, at, ...(J.repeat && J.loop != null ? { from: steps.length + J.loop, end: steps.length + J.steps.length } : {}) });
       // (its call come, `told`: the guide to where it is taken, its HQ)
@@ -194,11 +200,13 @@ export function cityGuide(manifest) {
   const job = jobs.some((J) => !J.faction);
   return {
     // (the game's name: a level's title is `<game> · <level> · <stage>`)
-    intro: `${M.title ? `${String(M.title).split(' · ')[0]}. ` : ''}${job ? 'Take any car. A job waits where the light stands.' : 'Take any car. The city is open.'}`,
-    lessons: CITY_GUIDE.lessons.map((l) => ({ ...l })),
+    ...(roles ? { roles: true, vehicles: M.game.mechanics.filter(m => m?.kind === 'shift' && m.cabs?.length &&
+      jobs.some(j => j.id === m.id && j.app && !j.open)).map(m => ({ cabs: m.cabs, name: m.name || words(m.id) })) } : {}),
+    intro: `${M.title ? `${String(M.title).split(' · ')[0]}. ` : ''}${roles ? 'Who are you today? Press P for shifts or the Field tab for photo assignments.' : job ? 'Take any car. A job waits where the light stands.' : 'Take any car. The city is open.'}`,
+    lessons: [...(roles ? [{ keys: 'P  phone · Q / E  apps · Enter  subscribe or take a shift' }] : []), ...CITY_GUIDE.lessons.map((l) => ({ ...l }))],
     steps,
     ...(loop !== null ? { loop } : {}),
     ...(rounds.length ? { rounds } : {}),
-    done: CITY_GUIDE.open,
+    done: roles ? 'P  Choose a role or resume a shift · E  Enter a parked vehicle' : CITY_GUIDE.open,
   };
 }

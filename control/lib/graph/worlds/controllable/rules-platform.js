@@ -124,7 +124,10 @@ export function buildRulesPlatform(E) {
     // solid below, IGNORING any platform whose top sits higher than a step above the feet — so you JUMP
     // onto a ledge, you don't warp up by walking into its base. (The renderer's __ground probes from the
     // passed origin; passing feet+step here is what makes that true.)
-    const probe = (fz) => (world && world.ground ? world.ground([t.pos[0], t.pos[1], fz + step]) : null);
+    const probe = (fz) => {
+      const floor = world && world.ground ? world.ground([t.pos[0], t.pos[1], fz + step]) : null;
+      return E.gantryFloor ? E.gantryFloor(e, world, input, fz, floor) : floor;
+    };
 
     // BOOST GAUGE (opt-in `boostMax`, in SECONDS of continuous thrust): boosting drains it in
     // real time, jumps bite `jumpBoostCost` (default 0.8 — legs still jump at empty, the
@@ -726,6 +729,13 @@ export function buildRulesPlatform(E) {
     // the split fall back boost_right/left → boost_side → forward in the renderer.
     const boostClip = () => (Math.abs(bs) > Math.abs(bf) ? (bs > 0 ? 'boost_right' : 'boost_left') : (bf < 0 ? 'boost_back' : 'boost'));
     const boostPhase = () => { e.gaitPhase = (e.gaitPhase || 0) + (Math.abs(sideMove) > Math.abs(fwdMove) ? sideMove : fwdMove) / strideLen; };
+    // A planted walker coasts after release. Keep its stride while
+    // braking and wait for walking speed before leaving a faster run.
+    const coast = walker && accel > 0 && e.body && e.body.plant && e.grounded && !combatOn && !boosting && !e.sprinting;
+    const ahead = fwdMove > Math.abs(sideMove);
+    const walkStep = coast
+      ? (travel <= 1e-6 && ahead) || ((walking || ahead) && Math.hypot(fwdMove, sideMove) <= r.walkSpeed * dt * 1.05)
+      : walking;
     ctx.strideLen = strideLen;
     if (!runClaims(e, input, dt, world, ctx)) {      // tackle/dodge own the body's clip (pack claims)
     if (space) {
@@ -782,10 +792,15 @@ export function buildRulesPlatform(E) {
       e.gaitPhase = (e.gaitPhase || 0) + turnAmt / (r.turnStride ?? 0.6);
       e.moving = true;
     }
-    else if (walking) {
+    else if (walkStep) {
       // a person walking (`walkSpeed`): the walk plays whichever way the step goes, its phase by the step's length
       const lead = Math.abs(sideMove) > Math.abs(fwdMove) ? sideMove : fwdMove;
-      e.locomotion = combatOn ? 'guard' : 'walk'; e.gaitPhase = (e.gaitPhase || 0) + lead / (combatOn ? r.combat.stride : r.walkStride ?? strideLen); e.moving = (Math.abs(fwdMove) + Math.abs(sideMove)) > 1e-6;
+      // A released run can carry more speed than the walk can play.
+      // Cap its cadence during braking without shortening the physical step.
+      const step = coast ? clamp(lead, -dt * r.walkSpeed, dt * r.walkSpeed) : lead;
+      e.locomotion = combatOn ? 'guard' : 'walk';
+      e.gaitPhase = (e.gaitPhase || 0) + step / (combatOn ? r.combat.stride : r.walkStride ?? strideLen);
+      e.moving = (Math.abs(fwdMove) + Math.abs(sideMove)) > 1e-6;
     }
     else if (Math.abs(sideMove) > Math.abs(fwdMove)) { e.locomotion = 'strafe'; e.gaitPhase = (e.gaitPhase || 0) + sideMove / strideLen; e.moving = (Math.abs(fwdMove) + Math.abs(sideMove)) > 1e-6; }
     else { e.locomotion = 'forward'; e.gaitPhase = (e.gaitPhase || 0) + fwdMove / strideLen; e.moving = (Math.abs(fwdMove) + Math.abs(sideMove)) > 1e-6; }

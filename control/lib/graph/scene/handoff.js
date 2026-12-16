@@ -13,7 +13,8 @@
  *   resolveHandoff(sketch, { what? }) → { kind, payload, exported, instances, materials, level, ledger, stands, lamps }
  *     what      'level' (a world, default) | 'asset' (one thing by ref)
  *     exported  facesToGlb's result: the GLB, lit (glTF metal-rough, no unlit extension), the instances in it
- *     ledger    { version, era, what, carried: { faces, instances: { <set>: n } }, stays: [what stayed the web's] }
+ *     ledger    { version, era, what, carried: { faces, instances: { <set>: n } }, stays: [what stayed the web's],
+ *                 left?: { clouds: n } (`clouds: false`: the painted clouds' cards left out, an engine's own sky instead) }
  *     stands    figureStands: { <figure>: '<figure>:<clip>' }, the clip whose first frame each rigged figure stands in on
  *               the page at its clock's zero (none: at its rest)
  *     lamps     the GLB node names of the room's lamps (roomLamps: `light:form:lamp:<i>`), carried as handoff.json's `lamps`
@@ -60,8 +61,11 @@
  * handoff (the web build, the sound) join as their phases land.
  */
 import { resolveWorldScene, levelSketch } from '../worlds/world-scene.js';
+import { geocubeMoonlitOf } from '../era/geocube.js';
+import { landField, fieldStandsForPart, HANDOFF_LANDS } from './land-field.js';
 import { facesToGlb } from './scene-gltf.js';
-import { stoneForms } from '../form/land-stones.js';
+import { FLORA_BUDGET_MOST } from '../form/flora-read.js';
+import { stoneForms, SINK, STONE_N, RUBBLE_AT, RUBBLE_SPREAD, RUBBLE_ON } from '../form/land-stones.js';
 import { dressedMaterial } from '../matte-paint/dressed.js';
 import { FORM_ROUGH } from '../form/room-form.js';
 import { detailSpec } from '../matte-paint/detail.js';
@@ -325,6 +329,27 @@ export function roomLamps(room) {
   });
 }
 
+// --- a street's lamps ---
+
+/** A street lamp's light: `level` the solve's level it lights a white ground to straight under it, `reach` metres down
+ *  (a street lamp's head; a wall lamp's is lower and lights its alley the brighter), no further than `range`. */
+export const HANDOFF_STREET_LAMP = Object.freeze({ group: ':lamp-glow', level: 1, reach: 7.5, range: 30 });
+
+/** A night street's lamps as lights: the painted city marks each lamp's lit lens with a face (its group ending
+ *  HANDOFF_STREET_LAMP.group, its fill the lamp's colour) and paints the pool under it; an engine that casts its own
+ *  night wants the light. One point light a lens, just under it. → [glTF point light] (roomLamps' shape) */
+export function streetLamps(faces) {
+  const L = HANDOFF_STREET_LAMP, out = [];
+  for (const f of Array.isArray(faces) ? faces : []) {
+    if (!f || typeof f.group !== 'string' || !f.group.endsWith(L.group) || !Array.isArray(f.corners) || !f.corners.length) continue;
+    const n = f.corners.length, at = [0, 1, 2].map((k) => f.corners.reduce((a, c) => a + c[k], 0) / n);
+    const col = typeof f.fill === 'string' && /^#[0-9a-f]{6}$/i.test(f.fill) ? hexLinear(f.fill) : [1, 1, 1], m = Math.max(...col, 1e-9);
+    out.push({ name: `form:lamp:street:${out.length}`, type: 'point', position: [r5(at[0]), r5(at[1]), r5(at[2] - 0.15)], color: col.map((v) => r5(v / m)),
+      intensity: r5(Math.PI * L.level * L.reach * L.reach), range: L.range });
+  }
+  return out;
+}
+
 // --- the level a developer wires ---
 
 export const HANDOFF_LEVEL = 'handoff-level/0';
@@ -342,6 +367,9 @@ function environmentOf(sketch, payload) {
   const sky = land?.sky ?? payload.sky ?? null, sun = land?.sun ?? null, sunL = land?.light?.sun ?? null;
   const env = {};
   if (M.hour !== undefined) env.hour = M.hour;
+  // (a cube that is a night of its own, a city under its moon, writes no hour: its key is said to be the moon, for an
+  // engine that casts its own night; a written hour says for itself)
+  else if (geocubeMoonlitOf(M)) env.key = 'moon';
   if (typeof payload.bg === 'string') env.background = payload.bg;
   if (sky && (sky.zenith || sky.horizon)) env.sky = { ...(sky.zenith ? { zenith: hexOf(sky.zenith) } : {}), ...(sky.horizon ? { horizon: hexOf(sky.horizon) } : {}) };
   // (the sun's light in the solve's units, out = base × light: a renderer's directional light is π × its level, as a lamp's)
@@ -362,6 +390,22 @@ function contractOf(sketch) {
   try { return normalizeLevelContract(synthesizeLevel(M).game); } catch { return { unsynthesized: true, game: M.game }; }
 }
 
+// the contract's places as markers: where a mechanic says a thing happens (a lap's checkpoints, an exit to reach), each a
+// marker an engine stands in the level, so a rule built there finds its places in the level and a re-handoff of a
+// changed level moves them under it. The contract keeps them too, as numbers
+function contractPlaces(contract) {
+  const out = [], seen = {}, p3 = (a) => Array.isArray(a) && a.length === 3 && a.every(Number.isFinite);
+  for (const m of Array.isArray(contract?.mechanics) ? contract.mechanics : []) {
+    if (!m || typeof m.kind !== 'string') continue;
+    const n = (seen[m.kind] = (seen[m.kind] ?? 0) + 1), base = `place:${m.kind}${n > 1 ? `-${n}` : ''}`;
+    for (const [k, v] of Object.entries(m)) {
+      if (p3(v)) out.push({ name: `${base}:${k}`, kind: 'place', of: m.kind, role: k, at: v3(v), ...(Number.isFinite(m.radius) ? { radius: m.radius } : {}) });
+      else if (Array.isArray(v)) v.forEach((q, i) => { if (q && typeof q === 'object' && p3(q.at)) out.push({ name: `${base}:${k}:${i}`, kind: 'place', of: m.kind, role: k, index: i, at: v3(q.at), ...(Number.isFinite(q.radius) ? { radius: q.radius } : {}) }); });
+    }
+  }
+  return out;
+}
+
 export function levelRecord(sketch, payload) {
   const list = (Array.isArray(payload.entities) ? payload.entities : []).filter((e) => e && typeof e === 'object');
   const pilot = payload.pilot ?? list.find((e) => e.pilotable)?.id ?? null, seats = payload.seats ?? null;
@@ -377,7 +421,7 @@ export function levelRecord(sketch, payload) {
       // export_model hands off as an asset; the level's own body is the member's own clothes)
       ...(e.looks?.by ? { looks: Object.fromEntries(Object.entries(e.looks.by).map(([item, fig]) => [item, { figure: fig, ref: sketch?.manifest?.figures?.[fig]?.heroRef ?? null }])) } : {}) };
   });
-  const ex = levelSceneExtras(payload) ?? {};
+  const ex = levelSceneExtras(payload) ?? {}, contract = contractOf(sketch);
   const markers = [
     ...(ex['moj:spawn'] ? [{ name: 'spawn', kind: 'spawn', at: v3(ex['moj:spawn']) }] : []),
     ...entities.map((e) => ({ kind: 'entity', ...e })),
@@ -386,6 +430,7 @@ export function levelRecord(sketch, payload) {
       const cam = (payload.cameras ?? []).find((x, i) => x && (x.name || `view ${i}`) === c.name), look = cam?.worldFraming?.lookAt;
       return { name: `camera:${c.name}`, kind: 'camera', at: v3(c.translation), ...(look ? { look: v3(look) } : {}), yfov: r5(c.yfov) };
     }),
+    ...contractPlaces(contract),
   ];
   const seatRows = seats ? Array.from({ length: seats.max }, (_, k) => {
     const n = k + 1, body = n === 1 ? pilot : seats.bodies[n - 2] ?? null, e = body ? entities.find((x) => x.name === `entity:${body}`) : null;
@@ -395,7 +440,7 @@ export function levelRecord(sketch, payload) {
     version: HANDOFF_LEVEL, ref: sketch?.ref ?? null, title: payload.title ?? sketch?.title ?? null, frame: 'z-up', units: 'metres',
     environment: environmentOf(sketch, payload),
     markers,
-    contract: contractOf(sketch),
+    contract,
     ...(seatRows ? { seats: { rows: seatRows, screen: 'shared', lives: seats.lives ?? null, pool: seats.pool ?? null, join: seats.join ?? 'drop-in', drop: seats.drop ?? null } } : {}),
     ...(sketch?.ref ? { reference: { web: `/api/sketches/${sketch.ref}/world`, play: `/api/sketches/${sketch.ref}/play`, bible: `/api/sketches/${sketch.ref}/bible` } } : {}),
   };
@@ -485,18 +530,25 @@ function qbasis(x, y, z) {
   if (m22 > m33) { const s = 2 * Math.sqrt(1 + m22 - m11 - m33); return [(m12 + m21) / s, 0.25 * s, (m23 + m32) / s, (m13 - m31) / s]; }
   const s = 2 * Math.sqrt(1 + m33 - m11 - m22); return [(m13 + m31) / s, (m23 + m32) / s, 0.25 * s, (m21 - m12) / s];
 }
-const AXZ = [0, 0, 1], AXX = [1, 0, 0], LEAF_BEND = 0.65, CLUMP_PER = 12;
+const AXZ = [0, 0, 1], AXX = [1, 0, 0], LEAF_BEND = 0.65, CLUMP_PER = 12, DENSE_REACH = 0.9;
 
 /** A template's clumps merged in its own space (the page's `merged`): positions, colours (each vertex its tone over its
  *  leaf, the plant's colour the material's) and normals bent toward the crown's outside. */
-export function mergeClumps(sites, n, geos, pad) {
+export function mergeClumps(sites, n, geos, pad, dense = 1) {
   const S = f32(sites), V = geos.map((G) => ({ p: f32(G.p), c: u8(G.c), n: G.n }));
-  let tv = 0; for (let i = 0; i < n; i++) tv += V[i % V.length].n * 3;
+  let tv = 0; for (let i = 0; i < n; i++) tv += V[i % V.length].n * 3 * dense;
   const pos = new Float32Array(tv * 3), col = new Float32Array(tv * 3), nrm = new Float32Array(tv * 3);
   let o = 0;
-  for (let i = 0; i < n; i++) {
-    const b = i * CLUMP_PER, G = V[i % V.length], p = [S[b], S[b + 1], S[b + 2]], fo = [S[b + 3], S[b + 4], S[b + 5]], d = [S[b + 6], S[b + 7], S[b + 8]];
-    const s = S[b + 9], tone = 0.62 + 0.38 * S[b + 10], r = S[b + 11];
+  // (`dense` > 1, an engine's crown: each clump stands `dense` times, the copies set off within its own reach, turned
+  // about its outward and a little smaller, by a hash of the clump and the copy: the same crown, its gaps filled)
+  for (let i = 0; i < n; i++) for (let e = 0; e < dense; e++) {
+    const b = i * CLUMP_PER, G = V[(i + e) % V.length], p = [S[b], S[b + 1], S[b + 2]], fo = [S[b + 3], S[b + 4], S[b + 5]], d = [S[b + 6], S[b + 7], S[b + 8]];
+    let s = S[b + 9], tone = 0.62 + 0.38 * S[b + 10]; const r = S[b + 11];
+    if (e) {
+      const j = [hsh(i, e * 3 + 1) - 0.5, hsh(i, e * 3 + 2) - 0.5, hsh(i, e * 3 + 3) - 0.5];
+      for (let c = 0; c < 3; c++) p[c] += j[c] * s * DENSE_REACH;
+      tone *= 0.85 + 0.3 * hsh(i, e * 7 + 5); s *= 0.75 + 0.25 * hsh(i, e * 5 + 2);
+    }
     let q;
     if (pad === 'cross') { const x = norm3(d), z = norm3(fo); q = qbasis(x, cross3(z, x), z); }
     else if (pad) {
@@ -504,6 +556,7 @@ export function mergeClumps(sites, n, geos, pad) {
       x = norm3(x); q = qbasis(x, cross3(AXZ, x), AXZ);
     } else { const f = norm3(fo); q = qmul(qaxis(f, r * 40), qfromTo(AXZ, f)); }
     const out = norm3(fo), start = o;
+    if (e) q = qmul(qaxis(out, hsh(i, e * 11 + 4) * Math.PI * 2), q);
     for (let k = 0; k < G.n * 3; k++, o++) {
       const v = qrot(q, [G.p[k * 3], G.p[k * 3 + 1], G.p[k * 3 + 2]]);
       pos[o * 3] = p[0] + v[0] * s; pos[o * 3 + 1] = p[1] + v[1] * s; pos[o * 3 + 2] = p[2] + v[2] * s;
@@ -528,7 +581,7 @@ const woodOf = (W) => {
 };
 
 export const FLORA_STRIDE = 13;
-export function floraInstances(F) {
+export function floraInstances(F, { leaves = 1 } = {}) {
   if (!F || !F.n) return [];
   const P = f32(F.trees), by = F.templates.map(() => []);
   for (let i = 0; i < F.n; i++) by[P[i * FLORA_STRIDE + 11]].push(i);
@@ -542,7 +595,7 @@ export function floraInstances(F) {
     sets.push({ name: `${name}:wood`, ...woodOf(t.wood), transforms, color: t.culm ? [1, 1, 1] : mean(list, 8), roughness: t.culm ? 0.62 : 1,
       ...(B ? { textures: { base: B.base, normal: B.normal, orm: B.orm, height: B.height }, depth: B.depth, metres: B.metres } : {}) });
     if (t.sleeve || !t.nClumps) return;
-    const crown = mergeClumps(t.clumps, t.nClumps, t.clumpGeo, t.cross ? 'cross' : t.pad);
+    const crown = mergeClumps(t.clumps, t.nClumps, t.clumpGeo, t.cross ? 'cross' : t.pad, leaves);
     // (glTF's colours stay at or under one: a vertex's tone over its leaf can pass it, so the excess moves into the
     // material's colour)
     let K = 1; for (const v of crown.colors) if (v > K) K = v;
@@ -552,15 +605,157 @@ export function floraInstances(F) {
   return sets;
 }
 
-export async function resolveHandoff(sketch, { what = 'level' } = {}) {
+export const HANDOFF_CLOUDS = 'isekai:cloud';
+/** The most an engine's crown is thickened by (`leaves`: a trial, each clump standing that many times). */
+export const HANDOFF_LEAVES_MOST = 12;
+/** `budget`: the plants' budget (form/flora-read.js FLORA_BUDGET) a whole number of times over, for an engine that
+ *  draws more than a page: each plant grown again within it, more of its own clumps kept, its sprays and its leaves'
+ *  outlines back before any clump is doubled. 1, the default: the plants as the page has them, every byte. */
+export const HANDOFF_BUDGET_MOST = FLORA_BUDGET_MOST;
+/** How an instance set's copies leave: a GLB node a copy, or a list beside the GLB (the adapter's to write). */
+export const HANDOFF_COPIES = Object.freeze(['nodes', 'list']);
+/** The sets whose copies a list carries (the scattered ones: the stones, the plants). */
+export const HANDOFF_LISTED = Object.freeze(['form:stones:', 'form:flora:']);
+/** Is this instance set one a list carries (a listed name, more than one copy)? */
+export const listedSet = (x) => HANDOFF_LISTED.some((p) => String(x?.name).startsWith(p)) && x.transforms?.length > 1;
+
+/** Who places a land's stones: mojulo, each one where the page stands it; or the engine, scattered by the field's
+ *  stone maps. */
+export const HANDOFF_STONES = Object.freeze(['placed', 'scatter']);
+/** The ground an engine scatters stones by, and the share of it under which the page stands none. */
+export const STONES_GROUND = 'scree', STONES_LEAST = 0.02;
+/** What a scattered stone lies by: the scree (a talus), or a trail's rubble (its verge and a few on it). */
+export const STONES_BY = Object.freeze(['scree', 'rubble']);
+
+/** `stones: 'scatter'`: what an engine needs to scatter the stones itself, read off the stones the page stands and the
+ *  rules it stands them by (form/land-stones.js), at the field's points.
+ *  `maps`: a byte a point for each of STONES_BY, how likely a stone is there (255 certain): `scree` the field's scree
+ *  (the share under the trail's own), `rubble` a trail's verge by its distance to the trail (`path` the trail's mask,
+ *  `dress` its dress), each where it is the greater of the two. Both are nothing where the field is too steep to hold
+ *  a stone (its normal under STONE_N of up, read off the heights) and in ground a thing has claimed (`clear`
+ *  [[x, y, r]]: a trunk's, a boulder's, a bush's; a claim narrower than a cell takes its cell).
+ *  `classes`: a class is what its stones lie by and their size (far: the small ones, near: the ones big enough to cast).
+ *  It carries how many the page stood (`n`), what that comes to over its map (`per_m2`: stones a square metre where the
+ *  map is whole, so an engine that rolls a die against the map stands about as many), the radii most of them have
+ *  (metres: a set's mesh is a stone of radius one), how far a stone's centre stands over the ground (the page sinks a
+ *  stone SINK of its radius) and its sets, each with how many of the class's stones are its own.
+ *  → the record, or null with no stones or no scree weights. */
+export function scatteredStones(sets, field, { path = null, dress = null, clear = null } = {}) {
+  const stones = (sets || []).filter((x) => String(x?.name).startsWith('form:stones:'));
+  const n = stones.reduce((t, x) => t + x.transforms.length, 0), W = field?.weights?.[STONES_GROUND];
+  if (!n || !W || !(field.grounds?.find((G) => G.id === STONES_GROUND)?.share > 0)) return null;
+  const { nx, ny, dx, x0, y0, z0, z1, heights: H } = field, N = nx * ny, Wp = field.weights.path, r3 = (v) => Math.round(v * 1e3) / 1e3;
+  // (a trail's rubble at a point: the page's verge, by the mask's signed distance in its green)
+  const rub = dress && !dress.pebbles && path ? (dress.rubble ?? 0) : 0, mask = rub > 0 ? Buffer.from(path.px, 'base64') : null;
+  const verge = (x, y) => {
+    if (!mask) return 0;
+    const a = Math.round((x - path.origin[0]) / path.cell), b = Math.round((y - path.origin[1]) / path.cell);
+    if (a < 0 || b < 0 || a >= path.size[0] || b >= path.size[1]) return 0;
+    const d = (mask[(b * path.size[0] + a) * 4 + 1] / 255) * (dress.sdIn + dress.reach) - dress.sdIn;
+    return rub * (d <= 0 ? RUBBLE_ON : Math.exp(-(((d - RUBBLE_AT) / RUBBLE_SPREAD) ** 2)));
+  };
+  const zs = (z1 - z0) / 65535, h = (i, j) => H[Math.max(0, Math.min(ny - 1, j)) * nx + Math.max(0, Math.min(nx - 1, i))] * zs;
+  const maps = Object.fromEntries(STONES_BY.map((by) => [by, new Uint8Array(N)])), kind = new Uint8Array(N);
+  for (let k = 0; k < N; k++) {
+    const i = k % nx, j = (k - i) / nx, p = Wp ? Wp[k] : 0;
+    const talus = p < 255 ? Math.min(1, W[k] / (255 - p)) : 0, r = verge(x0 + i * dx, y0 + j * dx);
+    kind[k] = r > talus ? 1 : 0;
+    if (Math.max(talus, r) <= STONES_LEAST) continue;
+    const gx = (h(i + 1, j) - h(i - 1, j)) / (2 * dx), gy = (h(i, j + 1) - h(i, j - 1)) / (2 * dx);
+    if (1 / Math.hypot(gx, gy, 1) < STONE_N) continue;
+    maps[STONES_BY[kind[k]]][k] = Math.round(Math.max(talus, r) * 255);
+  }
+  for (const [x, y, R] of clear || []) {
+    const q = Math.max(R, dx / 2), a0 = Math.ceil((x - q - x0) / dx), a1 = Math.floor((x + q - x0) / dx), b0 = Math.ceil((y - q - y0) / dx), b1 = Math.floor((y + q - y0) / dx);
+    for (let b = Math.max(0, b0); b <= Math.min(ny - 1, b1); b++) for (let a = Math.max(0, a0); a <= Math.min(nx - 1, a1); a++) if (Math.hypot(x0 + a * dx - x, y0 + b * dx - y) <= q) for (const by of STONES_BY) maps[by][b * nx + a] = 0;
+  }
+  const area = Object.fromEntries(STONES_BY.map((by) => [by, (maps[by].reduce((t, v) => t + v, 0) / 255) * dx * dx]));
+  // (a stone is the rubble's where the verge outweighs the scree under it, as the page chose its size)
+  const byOf = (t) => { const a = Math.round((t.translation[0] - x0) / dx), b = Math.round((t.translation[1] - y0) / dx); return a >= 0 && b >= 0 && a < nx && b < ny ? STONES_BY[kind[b * nx + a]] : STONES_BY[0]; };
+  const classes = STONES_BY.flatMap((by) => ['far', 'near'].map((size) => {
+    const of = stones.filter((x) => x.name.split(':')[3] === size).map((x) => ({ name: x.name, rs: x.transforms.filter((t) => byOf(t) === by).map((t) => t.scale[2]) })).filter((x) => x.rs.length);
+    const rs = of.flatMap((x) => x.rs).sort((a, b) => a - b);
+    if (!rs.length || !(area[by] > 0)) return null;
+    const q = (f) => rs[Math.min(rs.length - 1, Math.floor(f * rs.length))], mean = rs.reduce((t, v) => t + v, 0) / rs.length;
+    return { id: `${by}:${size}`, by, size, n: rs.length, per_m2: r3(rs.length / area[by]), r: [r3(q(0.05)), r3(q(0.95))], lift: r3(mean * (1 - SINK)), sets: of.map((x) => ({ name: x.name, n: x.rs.length })) };
+  })).filter(Boolean);
+  return { ground: STONES_GROUND, least: STONES_LEAST, steep: STONE_N, n, m2: Object.fromEntries(STONES_BY.map((by) => [by, Math.round(area[by])])), maps, classes };
+}
+
+/** A field's grass (`land: 'field'` on a green land): ONE TUFT, a metre tall at scale one, standing where the grass is
+ *  thickest, for an engine to scatter by the field's grass map (the page grows its blades in a shader, which no engine
+ *  reads). Blades as tapered strips leaning out of a foot, both faces, in the grass's solved colour. → [set] */
+export const GRASS_TUFT = 'form:grass:tuft', TUFT_BLADES = 22, TUFT_UP = 0.8;
+export function grassTuft(field, base) {
+  if (!field?.grass || !Array.isArray(base)) return [];
+  const pos = [], nrm = [], col = [];
+  const tri = (a, b, c) => { const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
+    let n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]; const l = Math.hypot(...n) || 1; n = n.map((x) => x / l);
+    // (both faces lit as the ground under them is: a blade's normal bent most of the way up, TUFT_UP, as grass is lit in
+    // an engine; a blade lit by its own face stands dark on a lit lawn)
+    const up = (m) => { const q = [m[0] * (1 - TUFT_UP), m[1] * (1 - TUFT_UP), m[2] * (1 - TUFT_UP) + TUFT_UP], d = Math.hypot(...q) || 1; return q.map((x) => x / d); };
+    const nf = up(n), nb = up(n.map((x) => -x));
+    pos.push(...a, ...b, ...c, ...a, ...c, ...b); for (let k = 0; k < 3; k++) nrm.push(...nf); for (let k = 0; k < 3; k++) nrm.push(...nb);
+    // (a blade darker at its foot, where the tuft shades itself: what reads a blade against the ground of its own colour)
+    for (const q of [a, b, c, a, c, b]) { const k = r5(0.55 + 0.45 * Math.min(1, q[2])); col.push(k, k, k); } };
+  for (let i = 0; i < TUFT_BLADES; i++) {
+    const ang = (i / TUFT_BLADES) * Math.PI * 2 + hsh(i, 3) * 0.8, foot = 0.04 + 0.1 * hsh(i, 4), tall = 0.5 + 0.5 * hsh(i, 5), lean = 0.1 + 0.38 * hsh(i, 6), w = 0.024 + 0.018 * hsh(i, 7);
+    const d = [Math.cos(ang), Math.sin(ang)], t = [-d[1], d[0]], at = (h, k) => { const out = foot + lean * h * h; return [d[0] * out + t[0] * w * k, d[1] * out + t[1] * w * k, tall * h]; };
+    const a0 = at(0, -1), a1 = at(0, 1), b0 = at(0.55, -0.7), b1 = at(0.55, 0.7), tip = at(1, 0);
+    tri(a0, a1, b1); tri(a0, b1, b0); tri(b0, b1, tip);
+  }
+  let best = 0; for (let k = 1; k < field.grass.cover.length; k++) if (field.grass.cover[k] > field.grass.cover[best]) best = k;
+  const i = best % field.nx, j = (best - i) / field.nx;
+  return [{ name: GRASS_TUFT, positions: Float32Array.from(pos.map(r5)), normals: Float32Array.from(nrm.map(r5)), colors: Float32Array.from(col), color: base.map((v) => r5(Math.min(1, v))), roughness: 0.8,
+    transforms: [{ translation: [r5(field.x0 + i * field.dx), r5(field.y0 + j * field.dx), r5(field.z0 + (field.heights[best] / 65535) * (field.z1 - field.z0))], rotation: [0, 0, 0, 1], scale: [1, 1, 1] }] }];
+}
+/** A scene's repeats a list carries, as instance sets' transforms are (translation, rotation quaternion, scale; a
+ *  repeat turns about +z and scales evenly): [{ name, of, transforms }], `of` the repeat's place in `repeats` and `name`
+ *  its GLB mesh's and nodes' (the group and the set's number: one group is many repeats' in a city, a window's every
+ *  size). A repeat with one stamp stays as it is. */
+export function listedRepeats(repeats) {
+  const out = [];
+  (Array.isArray(repeats) ? repeats : []).forEach((r, of) => {
+    if (!r || !Array.isArray(r.template) || !r.template.length || !Array.isArray(r.transforms) || r.transforms.length < 2) return;
+    out.push({ name: `${r.group || 'repeat'}:set${out.length}`, of,
+      transforms: r.transforms.map((t) => { const rz = t.rotZ || 0, k = Number.isFinite(t.scale) ? t.scale : 1, at = Array.isArray(t.pos) ? t.pos : [0, 0, 0];
+        return { translation: [at[0] || 0, at[1] || 0, at[2] || 0], rotation: [0, 0, Math.sin(rz / 2), Math.cos(rz / 2)], scale: [k, k, k] }; }) });
+  });
+  return out;
+}
+
+export async function resolveHandoff(sketch, { what = 'level', land: landAs = 'mesh', clouds = true, leaves = 1, budget = 1, copies = 'nodes', stones: stonesAs = 'placed' } = {}) {
+  if (!(Number.isInteger(budget) && budget >= 1 && budget <= HANDOFF_BUDGET_MOST)) throw new Error(`handoff: budget is a whole multiple of the plants' budget, 1 to ${HANDOFF_BUDGET_MOST} (got '${budget}')`);
+  if (!HANDOFF_COPIES.includes(copies)) throw new Error(`handoff: copies is ${HANDOFF_COPIES.join(' | ')} (got '${copies}')`);
+  if (!(Number.isInteger(leaves) && leaves >= 1 && leaves <= HANDOFF_LEAVES_MOST)) throw new Error(`handoff: leaves is a whole multiple of a crown's clumps, 1 to ${HANDOFF_LEAVES_MOST} (got '${leaves}')`);
   if (!HANDOFF_WHATS.includes(what)) throw new Error(`handoff: what is ${HANDOFF_WHATS.join(' | ')} (got '${what}')`);
-  const { payload, kind } = await resolveWorldScene(sketch, { unshaded: true, era: HANDOFF_ERA, handoff: true });
+  if (!HANDOFF_STONES.includes(stonesAs)) throw new Error(`handoff: stones is ${HANDOFF_STONES.join(' | ')} (got '${stonesAs}')`);
+  if (!HANDOFF_LANDS.includes(landAs)) throw new Error(`handoff: land is ${HANDOFF_LANDS.join(' | ')} (got '${landAs}')`);
+  const { payload, kind } = await resolveWorldScene(sketch, { unshaded: true, era: HANDOFF_ERA, handoff: true, ...(budget > 1 ? { floraBudget: budget } : {}) });
   if (!payload) throw new Error(`handoff: '${sketch?.ref ?? sketch?.title ?? '?'}' resolves to no scene`);
   const land = payload.form?.land ?? null, hides = new Set(landHides(land));
-  const instances = [...landParts(land), ...seaPlane(land), ...stoneInstances(land?.stones), ...floraInstances(payload.form?.flora)];
+  // (`land: 'field'`: the form render's land leaves as its field, heights and grounds for an engine's own terrain
+  // (scene/land-field.js), and the parts the field stands for stay; a cliff's face and the boulders are polygons still)
+  let field = landAs === 'field' ? landField(payload) : null;
+  if (landAs === 'field' && !field) throw new Error(`handoff: '${sketch?.ref ?? sketch?.title ?? '?'}' has no land field: a field is read off the form render's land (a geocube's island or trail), and this level has none (a painted stage, a room, a town of streets). Hand it off with land: 'mesh'`);
+  const parts = landParts(land), stood = field ? parts.filter((s) => fieldStandsForPart(s.name)).length : 0;
+  // (`stones: 'scatter'`: the stones are the engine's to scatter, by the field's stone maps: each set leaves as its
+  // first stone, the mesh an engine scatters, and the field says where, how thick and how big. The maps carry the
+  // page's own judgments: the scree, a trail's rubble, a face too steep, the ground a trunk or a boulder has claimed)
+  const stoneSets = stoneInstances(land?.stones), strewn = stonesAs === 'scatter' ? scatteredStones(stoneSets, field, { path: land?.path, dress: land?.dress, clear: payload.plants?.clear }) : null;
+  if (stonesAs === 'scatter' && !field) throw new Error(`handoff: stones: 'scatter' is by a field's scree: hand it off with land: 'field'`);
+  if (stonesAs === 'scatter' && !field.grounds.some((G) => G.id === STONES_GROUND && G.share > 0)) throw new Error(`handoff: stones: 'scatter' is by a field's scree, and '${sketch?.ref ?? sketch?.title ?? '?'}' has none: hand it off with stones: 'placed'`);
+  if (strewn) field = { ...field, stones: strewn };
+  const instances = [...(field ? parts.filter((s) => !fieldStandsForPart(s.name)) : parts), ...seaPlane(land), ...(strewn ? stoneSets.map((x) => ({ ...x, transforms: x.transforms.slice(0, 1) })) : stoneSets), ...floraInstances(payload.form?.flora, { leaves }), ...grassTuft(field, land?.grass?.base)];
   // (the painted faces the form's land stands for leave: the land is its parts above)
-  const lamps = roomLamps(payload.form?.room);
-  const handed = hides.size || lamps.length ? { ...payload, ...(hides.size ? { faces: (payload.faces || []).filter((f) => !(f && hides.has(f.group))) } : {}),
+  const lamps = [...roomLamps(payload.form?.room), ...streetLamps(payload.faces)];
+  // (`clouds: false`: the painted clouds' cards leave, for an engine that draws its own sky; the ledger says how many)
+  const cloudsLeft = clouds ? 0 : (payload.faces || []).filter((f) => f && f.group === HANDOFF_CLOUDS).length;
+  if (cloudsLeft) hides.add(HANDOFF_CLOUDS);
+  // (and the stamped copies of a hidden group with them, the payload's `repeats`: a forest's far trees are stamps of the
+  // painted tree, which the form render's plants stand in for; left in, a level has both trees on one root)
+  const handed = hides.size || lamps.length ? { ...payload, ...(hides.size ? { faces: (payload.faces || []).filter((f) => !(f && hides.has(f.group))),
+    ...(Array.isArray(payload.repeats) ? { repeats: payload.repeats.filter((r) => !(r && hides.has(r.group))) } : {}) } : {}),
     // (a room under the solve: its lamps are the solve's, the stage's own lights the same flames at the paint's levels)
     ...(lamps.length ? { lights: lamps } : {}) } : payload;
   const keys = (handed.faces || []).map((f) => f && f.texture).filter((k) => typeof k === 'string');
@@ -570,7 +765,15 @@ export async function resolveHandoff(sketch, { what = 'level' } = {}) {
   const level = what === 'level' ? levelRecord(await levelSketch(sketch), handed) : null;
   // (the cast: a rigged body leaves as its figure, skinned, with every clip it plays; a primitive one as its mesh)
   const bodies = entityBodies(handed);
-  const exported = facesToGlb(handed, { generator: `mojulo handoff ${sketch?.ref ?? ''}`.trim(), lit: true, handoff: true, instances, materials,
+  // (`copies: 'list'`: an instance set's GLB carries its template and its FIRST copy's node only; every copy's place is
+  // in `instances` for an adapter to write as a list its importer instances from (a city's stones are a million nodes
+  // no importer should make). 'nodes', as it was: a node a copy)
+  const listed = copies === 'list';
+  // (and a scene's own repeats with them, a city's windows, shop fronts and parked cars: a repeat stamped more than once
+  // leaves its first stamp in the GLB, under a name of its own, and every stamp's place in `repeated`)
+  const stamps = listed ? listedRepeats(handed.repeats) : [];
+  const stamped = new Map(stamps.map((x) => [x.of, x.name]));
+  const exported = facesToGlb(!stamps.length ? handed : { ...handed, repeats: handed.repeats.map((r, i) => (stamped.has(i) ? { ...r, node: stamped.get(i), transforms: r.transforms.slice(0, 1) } : r)) }, { generator: `mojulo handoff ${sketch?.ref ?? ''}`.trim(), lit: true, handoff: true, instances: listed ? instances.map((x) => (listedSet(x) ? { ...x, transforms: x.transforms.slice(0, 1) } : x)) : instances, materials,
     clips: '_all', skinned: true, bodies,
     ...(level ? { sceneExtras: { 'moj:handoff': level } } : {}) });
   if (!exported) throw new Error(`handoff: '${sketch?.ref ?? sketch?.title ?? '?'}' has nothing to hand off`);
@@ -583,12 +786,15 @@ export async function resolveHandoff(sketch, { what = 'level' } = {}) {
     carried: { faces: Array.isArray(handed.faces) ? handed.faces.length : 0, instances: counts, ...(lamps.length ? { lamps: lamps.length } : {}),
       ...(Object.keys(bodies).length ? { bodies: Object.keys(bodies).length } : {}), ...(exported.animatedFigures ? { figures: exported.animatedFigures, clips: exported.animationCount } : {}),
       ...(level ? { level: { markers: level.markers.length, contract: !!level.contract, seats: level.seats ? level.seats.rows.length : 0, environment: Object.keys(level.environment) } } : {}),
+      ...(field ? { field: { points: [field.nx, field.ny], cell: field.dx, stands: stood, grounds: field.grounds.filter((G) => G.share > 0).map((G) => G.id) } } : {}),
       ...(landSets.length ? { land: { parts: landSets.length, layered: landSets.filter((s) => s.terrain).length, vertices: landSets.reduce((a, s) => a + s.positions.length / 3, 0), reliefCut: landSets.reduce((a, s) => a + (s.relief ?? 0), 0) } } : {}), materials: { dressed: Object.keys(materials).length, painted: new Set(keys).size - Object.keys(materials).length } },
     stays: [...STAYS],
+    ...(cloudsLeft ? { left: { clouds: cloudsLeft } } : {}),
+    ...(strewn ? { scattered: { stones: strewn.n } } : {}),
   };
   // (how the page stands each rigged figure at its clock's zero: an adapter stands it so)
   const stands = figureStands(handed);
   // (the room's lamps by their GLB node names, scene-gltf.js addLightNode's `light:<name>`: their intensity is the solve's,
   // in a renderer's units, where a kind's own lights are glTF's candela; an adapter lights these by the list, not by name)
-  return { kind, payload, exported, instances, materials, level, ledger, stands, lamps: lamps.map((l) => `light:${l.name}`) };
+  return { kind, payload, exported, instances, materials, level, ledger, stands, lamps: lamps.map((l) => `light:${l.name}`), ...(field ? { field } : {}), ...(listed ? { copies, listed: instances.filter(listedSet).map((x) => x.name), repeated: stamps.map(({ name, transforms }) => ({ name, transforms })) } : {}) };
 }

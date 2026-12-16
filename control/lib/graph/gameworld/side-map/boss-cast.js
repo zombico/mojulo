@@ -60,7 +60,7 @@ function standBoss(G, part, P, id, { refs, stature, ends }) {
   if (B.roll && P.span) {
     const half = r3(1.2 * (scale > 0 ? scale : 1)), z = P.at[2];
     // (`keep`: that much of the room by its door it never walks into; `fire: false`: no gun fired as it goes)
-    e.rule = { ...e.rule, speed: B.roll.speed, foe: { move: 'pace', ends: [[0, r3(Math.min(P.at[1], P.span[1] - half)), z], [0, r3(P.span[0] + (B.roll.keep ?? 0) + half), z]], fire: B.roll.fire !== false, drop: 2, touch: B.roll.touch ?? 1, stomp: 'bounce', ...(B.roll.rock ? { rock: { ...B.roll.rock } } : {}) } };
+    e.rule = { ...e.rule, speed: B.roll.speed, foe: { move: 'pace', ends: [[0, r3(Math.min(P.at[1], P.span[1] - half)), z], [0, r3(P.span[0] + (B.roll.keep ?? 0) + half), z]], fire: B.roll.fire !== false, drop: 2, touch: B.roll.touch ?? 1, stomp: 'bounce', ...(B.roll.rock ? { rock: { ...B.roll.rock, ...(P.recovery ? { conduit: { seconds: P.recovery.seconds, bonus: P.recovery.bonus } } : {}) } } : {}) } };
   }
   // (`roll.fire: false`, a boss with NO GUN: its harm its own (a breath off its rock throw), the class's gun put away)
   if (B.roll?.fire === false) delete e.weapon;

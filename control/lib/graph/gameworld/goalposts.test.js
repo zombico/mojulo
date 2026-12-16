@@ -145,6 +145,11 @@ describe('the goalpost leads the next moves', () => {
     expect(start).toMatchObject({ ok: true, readout: 'start', stored: false, goalposts: { met: 0, of: GOALPOSTS.length } });
     // (the producer's steps lead: what was brought, then the rail the game is placed on; then the goalpost)
     expect(ids(start.next)).toEqual(['intake', 'rail', 'goalpost']);
+    expect(start.producer.step).toBe('intake');
+    const answered = startReadout({ name: 'My Game', intake: 'none' });
+    expect(answered.producer.step).toBe('rail');
+    expect(ids(answered.next)).not.toContain('intake');
+    expect(answered.stored).toBe(false);
     expect(start.goalposts.posts.every((p) => typeof p.ask === 'string')).toBe(true);
     // (what the creator already said is read: an intent meets the first goalpost)
     expect(startReadout({ intent: { from: 'long-rpg' } }).next.find((x) => x.step === 'goalpost').id).not.toBe('game');

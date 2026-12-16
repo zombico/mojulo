@@ -23,6 +23,8 @@ import { SketchRepository } from '@/lib/db/repositories/sketches';
 import { normalizeEdificeEntries, resolveCityInsets } from '@/lib/graph/worlds/city-insets';
 import { planFractalCity, normalizeCivicAreas, normalizeCityBlocks, normalizeCityFidelity, canonLocale } from '@/lib/graph/city/fractal-city';
 import { CITY_FLAVORS, resolveMintFlavor } from '@/lib/graph/city/city-flavors';
+import { readStreetSigns } from '@/lib/graph/city/street-signs';
+import { readStreetDetail } from '@/lib/graph/city/street-detail';
 import { CANAL } from '@/lib/graph/city/canal-city';
 
 // a metro mint with no region gets a downtown frame: 8 × 5 blocks at a ~27-unit pitch (≈ 0.8 × 0.5 km)
@@ -40,7 +42,7 @@ function normalizeLandmarkInput(landmark) {
   return isLandmarkShape(landmark) ? landmark : null;
 }
 
-export function mintFractalCity({ title, seed, anchor, depth, density, baseScale, region, viewBox, time, elements, locale, landmark, civicAreas, climate, walkers, traffic, fog, clouds, audio, edifices, blocks, fidelity, anchorSeat, profile, flavor, canals, ref, folderRef } = {}) {
+export function mintFractalCity({ title, seed, anchor, depth, density, baseScale, region, viewBox, time, elements, locale, landmark, civicAreas, climate, walkers, traffic, fog, clouds, audio, edifices, blocks, fidelity, anchorSeat, profile, flavor, canals, streetSigns, streetDetail, ref, folderRef } = {}) {
   const metro = profile === 'metro', canal = profile === 'canal';
   // METRO FLAVOUR (city-flavors.js): resolved here, once, and written into the row: the one asked for,
   // else the landmark's own city, else a seeded roll within the locale's region, else over all. The
@@ -49,6 +51,9 @@ export function mintFractalCity({ title, seed, anchor, depth, density, baseScale
   const seedN = Number.isFinite(+seed) ? Math.trunc(+seed) : 1;
   const flavorKey = metro ? resolveMintFlavor({ flavor, landmarks: [].concat(normalizeLandmarkInput(landmark) || []), region: canonLocale(locale), seed: seedN }) : null;
   const FLV = flavorKey ? CITY_FLAVORS[flavorKey] : null;
+  const signs = readStreetSigns(streetSigns);
+  const detail = readStreetDetail(streetDetail);
+  if (canal && (signs || detail)) throw new Error('city: streetSigns and streetDetail require a paved grid, not the canal profile');
   const manifest = {
     kind: 'fractal-city',
     seed: Number.isFinite(+seed) ? Math.trunc(+seed) : 1,
@@ -127,6 +132,8 @@ export function mintFractalCity({ title, seed, anchor, depth, density, baseScale
     // FIDELITY dial: 'massing' | 'skyline' prune the finished plan to its masses + planes ('full', the
     // default, is not stored). Same seed at any level is the same city, less dressing.
     ...((() => { const f = normalizeCityFidelity(fidelity); return f !== 'full' ? { fidelity: f } : {}; })()),
+    ...(signs ? { streetSigns: signs } : {}),
+    ...(detail ? { streetDetail: detail } : {}),
     ...(title ? { title } : {}),
   };
 
@@ -159,6 +166,6 @@ export async function createFractalCityHandler(input) {
   if (!input || typeof input !== 'object') {
     throw new Error('compose_world({ base: "city" }) requires a recipe object');
   }
-  const { title, seed, anchor, depth, density, baseScale, region, viewBox, time, elements, locale, landmark, civicAreas, climate, walkers, traffic, fog, clouds, audio, blocks, fidelity, anchorSeat, profile, flavor, canals, ref, folder_ref: folderRef } = input;
-  return mintFractalCity({ title, seed, anchor, depth, density, baseScale, region, viewBox, time, elements, locale, landmark, civicAreas, climate, walkers, traffic, fog, clouds, audio, blocks, fidelity, anchorSeat, profile, flavor, canals, ref, folderRef });
+  const { title, seed, anchor, depth, density, baseScale, region, viewBox, time, elements, locale, landmark, civicAreas, climate, walkers, traffic, fog, clouds, audio, blocks, fidelity, anchorSeat, profile, flavor, canals, streetSigns, streetDetail, ref, folder_ref: folderRef } = input;
+  return mintFractalCity({ title, seed, anchor, depth, density, baseScale, region, viewBox, time, elements, locale, landmark, civicAreas, climate, walkers, traffic, fog, clouds, audio, blocks, fidelity, anchorSeat, profile, flavor, canals, streetSigns, streetDetail, ref, folderRef });
 }

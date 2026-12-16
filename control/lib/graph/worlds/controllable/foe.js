@@ -120,15 +120,47 @@ export function buildFoe(E) {
   function rockStep(e, r, dt, world) {
     const K = r.foe.rock, t = e.transform, H = r.collideHeight ?? 1.7;
     if (!e.foeRock) {
+      // Wait for the tracked throw to resolve; a second one would replace its id.
+      if (K.conduit && e.conduitShot != null) return false;
       e.foeRockT = (e.foeRockT ?? 0) + dt;
       if (e.foeRockT < K.every) return false;
       const P = nearestPilot(e, world), f = fwdXY(t.heading);
       if (!P || ((P.p.transform.pos[0] - t.pos[0]) * f[0] + (P.p.transform.pos[1] - t.pos[1]) * f[1]) <= 1) return false;
       const foot = t.pos[2] - eyeOf(r), ahead = (r.collideRadius ?? 0.5) + (K.reach ?? 0.6);
       e.foeRock = { t: 0, lift: K.lift, n: 0, ground: [t.pos[0] + f[0] * ahead, t.pos[1] + f[1] * ahead, foot + K.size], hand: K.fire ? [t.pos[0] + f[0] * ahead, t.pos[1] + f[1] * ahead, foot + H * (K.from ?? 0.8)] : [t.pos[0] + f[0] * ahead * 0.5, t.pos[1] + f[1] * ahead * 0.5, foot + H * 1.02] };
+      // Alternating floor attack. Snapshot the lane once, including when
+      // the target is airborne. The warning never tracks later movement.
+      if (K.relay && E.pulseAt) {
+        e.relayTurn = !e.relayTurn;
+        if (!e.relayTurn) {
+          const { left, right, width, warning } = K.relay;
+          const y = Math.max(left+width/2, Math.min(right-width/2, P.p.transform.pos[1]));
+          e.foeRock.relay = { y, z: foot, phase: 'warning', progress: 0, hit: false };
+          e.foeRock.lift = warning;
+        }
+      }
     }
     const R = e.foeRock, N = Math.max(1, K.count ?? 1), gap = K.gap ?? 0.3;
     R.t += dt; e.moving = false; e.aiFire = 0; e.locomotion = 'lift';
+    if (R.relay) {
+      const c=R.relay, pulse=E.pulseAt(K.relay,R.t);
+      if (pulse.cycle>0) { e.foeRock=null; e.foeRockT=0; return true; }
+      c.phase=pulse.phase; c.progress=pulse.progress;
+      R.thrown=c.phase!=='warning';
+      if (c.phase==='active' && !c.hit) {
+        const pilot=world.byId[world.pilotId];
+        if (pilot && !pilot.gone && !pilot.downed && !pilot.invincible) {
+          const [,y,z]=pilot.transform.pos, h=z-eyeOf(pilot.rule)-c.z;
+          if(Math.abs(y-c.y)<=K.relay.width/2 && h>=-.01 && h<=.48) {
+            c.hit=true;
+            pilot.hits=(pilot.hits || 0)+1;
+            pilot.lastHitBy=e.id;
+            pilot.hitFlash=world.time;
+          }
+        }
+      }
+      return true;
+    }
     if (!R.thrown && R.t >= K.lift + (R.n || 0) * gap) {
       const P = nearestPilot(e, world);
       if (P) {
@@ -147,6 +179,12 @@ export function buildFoe(E) {
   }
 
   function pace(e, r, dt, world) {
+    if (e.conduit) {
+      e.moving = false;
+      e.aiFire = 0;
+      e.locomotion = 'forward';
+      return;
+    }
     if (r.foe.rock && rockStep(e, r, dt, world)) return;
     const end = leg(e, r);
     e.transform.heading = angleTo(e.transform.pos, end);
@@ -155,6 +193,7 @@ export function buildFoe(E) {
     e.moving = s.moved > 0; paced(e, r, s.moved, dt);
     // (`fire`: it fires its gun at a hero AHEAD of it as it goes, the trigger pulled and let go on alternate frames, its
     // cooldown the pace; one behind it it rolls on from, until it turns at its end and faces it)
+    if (e.conduitShot != null) { e.aiFire = 0; return; }
     if (r.foe.fire && e.weapon) {
       const P = nearestPilot(e, world), f = fwdXY(e.transform.heading);
       const ahead = !!P && P.d <= (r.range ?? 30) && ((P.p.transform.pos[0] - e.transform.pos[0]) * f[0] + (P.p.transform.pos[1] - e.transform.pos[1]) * f[1]) > 0;
@@ -359,10 +398,27 @@ export function buildFoe(E) {
     dt = dt || 1 / 60;
     const before = pilotsOf(state).map((p) => [p, p.transform.pos[2] - eyeOf(p.rule)]);
     step(state, input, dt, hooks);
+    // Only a resolved throw can expose the core. A damaging burst clears
+    // its ID in combat-ranged. A shattered rock also counts as a dodge.
+    for (const e of foes) {
+      const cfg = e.rule.foe.rock?.conduit;
+      if (!cfg) continue;
+      if (e.gone || e.downed) { e.conduit = null; e.conduitShot = null; continue; }
+      if (e.conduit && (e.conduit.left -= dt) <= 1e-8) e.conduit = null;
+      if (e.conduitShot != null && !state.projectiles.some(p => p.id === e.conduitShot)) {
+        e.conduitShot = null;
+        e.foeRock = null;
+        e.foeRockT = 0;
+        e.aiFire = 0;
+        e.conduit = { left: cfg.seconds, bonus: cfg.bonus };
+      }
+    }
     // (a rock thrown this step, rockStep: into the world's rounds)
     for (const e of foes) if (e.foeRockShot) {
       if (!state.projectiles) { state.projectiles = []; state.bursts = state.bursts || []; state.projSeq = state.projSeq || 0; state.burstSeq = state.burstSeq || 0; }
-      state.projectiles.push({ id: 'proj-' + (state.projSeq++), ...e.foeRockShot });
+      const id = 'proj-' + (state.projSeq++);
+      if (e.rule.foe.rock?.conduit) e.conduitShot = id;
+      state.projectiles.push({ id, ...e.foeRockShot });
       e.foeRockShot = null;
     }
     // (a blow's knockback moves a body after its rule did: one on the rail is put back on it)
@@ -373,12 +429,12 @@ export function buildFoe(E) {
       if (p.foeMercyT > 0) p.foeMercyT = Math.max(0, p.foeMercyT - dt);
       for (const e of foes) {
         const F = e.rule.foe;
-        if (e.downed || e.gone || (F.move === 'lurk' && !e.foeAwake)) continue;
+        if (e.downed || e.gone || e.conduit || (F.move === 'lurk' && !e.foeAwake)) continue;
         if (flat(e.transform.pos, p.transform.pos) >= (p.rule.collideRadius ?? 0.3) + (e.rule.collideRadius ?? 0.3)) continue;
         const efoot = e.transform.pos[2] - eyeOf(e.rule), top = efoot + (e.rule.collideHeight ?? 1), foot = p.transform.pos[2] - eyeOf(p.rule);
         if (foot > top + 0.05 || foot + (p.rule.collideHeight ?? 1.7) < efoot) continue;
         if (p.rule.stomp && p.vel && p.vel[2] <= 0 && foot0 >= top - Math.min(0.3, (e.rule.collideHeight ?? 1) / 2)) stomp(state, p, e, top, held);
-        else if (F.touch && (F.during !== 'charge' || e.foeCharging)) { if (!guarded(state, p, e)) hurt(state, p, e); }
+        else if (F.touch && e.foeRock?.relay?.phase !== 'cool' && (F.during !== 'charge' || e.foeCharging)) { if (!guarded(state, p, e)) hurt(state, p, e); }
       }
     }
     return state;

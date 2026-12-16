@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 // u is edit time. The film ends on the same solver sample as Observe.
-export function swingFrame(run, direction, u, size = 960) {
+export function swingFrame(run, direction, u, size = 960, cuts) {
   const t = run.event * (1 - (1 - u) ** 1.45),
     a = run.frames[Math.floor(t)],
     b = run.frames[Math.ceil(t)];
@@ -86,7 +86,7 @@ export function swingFrame(run, direction, u, size = 960) {
   ball(0, 1, 0.052);
   ball(x, z, 0.108);
   const side = (direction - 0.5) * 0.9;
-  const [, first, second] = cutTimes('product', 1, direction, 'swing');
+  const [first, second] = cuts ? cuts.map(t=>t*1000) : cutTimes('product', 1, direction, 'swing').slice(1);
   const camera =
     u * 1000 < first
       ? { pos: [0.4 + side + u * 0.25, -2.45 + u * 0.7, 0.68], look: [0.38, 0, 0.51], hfov: 58 }

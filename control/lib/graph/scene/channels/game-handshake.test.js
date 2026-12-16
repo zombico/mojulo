@@ -87,3 +87,24 @@ describe('the grace a level gives its shell', () => {
     expect(() => new Function(`return (${awaitShell.toString()})`)()).not.toThrow();
   });
 });
+
+it('starts a fresh delivery bag from old saves and keeps other inventory persistent', () => {
+  function start(items, deliveryParcels) {
+    const state = { vars: {}, log: [] };
+    const win = { __mojBus: { state } };
+    const bus = { processEvents(s, events) { s.log.push(...events); } };
+    const game = { levelRef: 'lane', bag: { slice: 'bag' }, presets: { default: { bag: { items } } } };
+    new Function('window', '__BUS', '_capture', gameChannelScript(game, { deliveryParcels }))(win, bus, true);
+    bus.processEvents(state, ['out:bag:parcel:1', 'in:bag:receipt:1', 'in:bag:coin:1'].map(type => ({ type })));
+    return { vars: state.vars, items: win.__mojGame.events.map(e => e.item) };
+  }
+  for (const saved of [{ receipt: 3 }, { receipt: 1, parcel: 2 }, { parcel: 3 }]) {
+    const result = start({ ...saved, coin: 7 }, 3);
+    expect(result.vars).toMatchObject({ 'held:bag:parcel': 3, 'held:bag:receipt': 0, 'held:bag:coin': 7 });
+    expect(result.items).toEqual(['coin']);
+  }
+  expect(start({ receipt: 1 }, 2).vars['held:bag:parcel']).toBe(2);
+  const normal = start({ receipt: 2, parcel: 1 });
+  expect(normal.vars).toMatchObject({ 'held:bag:receipt': 2, 'held:bag:parcel': 1 });
+  expect(normal.items).toEqual(['parcel', 'receipt', 'coin']);
+});

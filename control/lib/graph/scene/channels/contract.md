@@ -115,6 +115,7 @@ OPTIONAL = consumed behind a `typeof`/null guard; the provider may be absent.
 | `window.__mojLayers` | layers (setup) | probes / captures (`{ hair, groups }`: the hair rule and the layered render groups) |
 | `window.__mojInk` | toon (setup) | probes / captures / page scripts (`tint` / `width` / `reset` / `set`, registry by group name); rig preview (OPTIONAL, null-guarded — hides the static pair registered under its hidden group while a clip plays) |
 | `__inkBuild` / `__inkGeoNormals` / `__inkCentroid` | toon (setup) | controllable's rig builder (OPTIONAL, typeof-guarded — inks every rig part when the emit cfg carries toon.ink); rig preview's part builder (OPTIONAL, typeof-guarded — inks every part of a preview carrying `ink`) |
+| `__SOURCES` | events | controllable (optional, retarget event sources and `__busState` on side-map pilot selection) |
 | `__BUS` / `__busState` / `window.__mojBus` | events | fx, audio, game (OPTIONAL, wrap processEvents); page sidecar (OPTIONAL); crystalLight (OPTIONAL, raises `lit` / `dark`) |
 | `window.__mojToggle` | movers | crystalLight targets' `toggles` (OPTIONAL) |
 | `window.__mojCrystalLight` / `window.__mojCrystalLive` | crystalLight / crystal (live prints) | probes |

@@ -161,7 +161,7 @@ export const RUNTIME_CHANNELS = [
       `// emitted; it runs AFTER stepPhysics in __mojStep so it reacts to the freshest per-step facts.`],
     lets: `let stepEvents = () => {};`, step: `stepEvents(t);`,
     normalizeIn: 'emitThreeWorld',   // reacts to physics facts + controllable entities; couples to both
-    provides: ['__BUS', '__busState', '__mojBus', '__inputQueue'],   // the audio channel's beats probe the queue (typeof-guarded)
+    provides: ['__BUS', '__busState', '__SOURCES', '__mojBus', '__inputQueue'],   // the audio channel's beats probe the queue (typeof-guarded)
     requiresOptional: ['__mojSim', '__mojCtrl'] },
   { key: 'controllable',
     comment: [`// controllable channel (opt-in, LIVE): the unified control primitive. stepControllable stays inert`,
@@ -175,7 +175,7 @@ let __ctrlOwnsCamera = false;   // a camera entity is present → drive the came
     // sub-blocks (see channels/contract.md § interpolation points).
     provides: ['__mojCtrl', '__world', '__bodies', '__mojHangar', '__mojShadows', '__mojSmoke',
       '__MOUSELOOK', '__fireDown', '__lookDX', '__lookDY', '__ctlLegend'],
-    requiresOptional: ['__specPatch', '__mojGame', '__mojCast'] },
+    requiresOptional: ['__specPatch', '__mojGame', '__mojCast', '__busState', '__SOURCES'] },
 ];
 
 // ── the setup/post catalog (channel-registry-formalization.plan.md S1) ─────────────

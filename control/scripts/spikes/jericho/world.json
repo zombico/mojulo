@@ -1,9 +1,20 @@
 {
   "id": "hidden-jericho",
   "name": "Steel Serpents",
+  "front": { "wordmark": "steel-serpents", "tagline": "Tactical Stealth Action" },
   "ui": {
     "theme": {
-      "from": "night-op"
+      "from": "night-op",
+      "hud": "field",
+      "tokens": {
+        "ink": "#edf3ed",
+        "panel": "#071317",
+        "line": "#446268",
+        "accent": "#ffbb61",
+        "accent2": "#99cfc5",
+        "hp": "#91dfb0",
+        "harm": "#ff675a"
+      }
     },
     "colour": "theme",
     "radar": {

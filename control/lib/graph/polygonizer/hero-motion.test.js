@@ -2,11 +2,13 @@
 // stance toe is on the floor and slides back at ONE speed (so at v a planted foot stays put), the swing toe clears the
 // floor, every phase solves on a rig that refuses an unreachable toe, and the bake is deterministic.
 import { describe, expect, it } from 'vitest';
-import { validateRig, rigNodesAt } from './station-loft-rig.js';
+import { validateRig, rigNodesAt, bindLayered } from './station-loft-rig.js';
 import { heroLocomotion, groundedPose, rigCore, locomotionCameraCurve, motionPlan, locomotionClips, MOTION_GAITS, heroStop } from './hero-motion.js';
 import { mirrored } from './hero-jump.js';
 import { resolveMotion } from './figure-posing.js';
 import { heroRecord, expandLayeredManifest } from '../../mcp/tools/layered.js';
+import { stampHero, withDefaultForm } from './motion-stamp.js';
+import { compileLayered } from './station-loft.js';
 
 const rigOf = (hero) => validateRig(expandLayeredManifest({ kind: 'layered', title: 't', hero: heroRecord(hero) }).recipe.rig);
 const HEROES = {
@@ -144,4 +146,99 @@ describe('hero-motion: the stop', () => {
     for (const t of [0.3, 0.5, 0.8]) { const a = rigNodesAt(R, A.fn(t)).nodes, b = rigNodesAt(R, B.fn(t)).nodes; for (const k of ['headTop', 'wristL', 'kneeR', 'toeBaseL']) { expect(b[twin(k)][0]).toBeCloseTo(-a[k][0], 2); expect(b[twin(k)][2]).toBeCloseTo(a[k][2], 2); } }
     expect(mirrored({ hipL: { yaw: 3 }, groundR: 1 })).toEqual({ hipR: { yaw: -3 }, groundL: 1 });
   });
+});
+
+describe('posture on the game rig', () => {
+  for (const [cast, animeBody] of [['female', 'maki'], ['male', 'satoru']]) {
+    it('binds the shoulder fold and plants both feet at the baked speed for ' + cast, () => {
+      const make = gesture => stampHero(withDefaultForm({ cast, head: 'anime', animeStyle: 'modern-anime',
+        animeBody, gesture, motion: { walk: true, jog: true, sprint: true }, outfit: { type: 'outfit', style: 'casual' } }));
+      const { recipe } = expandLayeredManifest({ kind: 'layered', hero: heroRecord(make('proud')) });
+      const R = validateRig(recipe.rig);
+      const mesh = compileLayered(recipe);
+      expect(bindLayered(mesh, recipe, R).weights.length).toBe(mesh.vertices.length);
+      for (const gesture of ['proud', 'reserved']) {
+        const plan = motionPlan(make(gesture).motion);
+        for (const name of Object.keys(plan)) plan[name].girths = recipe.locomotion[name].girths;
+        const baked = locomotionClips(plan, R, { keys: N });
+        for (const [name, fn] of Object.entries(baked.clips)) {
+          const T = trace(R, fn), step = baked.speeds[name] * baked.seconds[name] / N;
+          for (const side of ['L', 'R']) {
+            const foot = T.map(f => f[side]);
+            expect(Math.min(...foot.map(p => p.h))).toBeCloseTo(0, 6);
+            const planted = foot.filter((p,i) => p.h < 1e-6 && foot[(i+1)%N].h < 1e-6);
+            expect(planted.length).toBeGreaterThan(1);
+            for (let i = 0; i < N; i++) {
+              const a = foot[i], b = foot[(i+1)%N];
+              if (a.h < 1e-6 && b.h < 1e-6) expect(a.y - b.y, gesture + ' ' + name).toBeCloseTo(step, 5);
+            }
+          }
+        }
+      }
+    }, 120000);
+  }
+});
+
+it('allows symmetrical arm clearance on a walk without changing the leg drive', () => {
+  const base = rigCore(HEROES.female);
+  const plain = resolveMotion({ walk: {} }, { base })(0.25);
+  const out = resolveMotion({ walk: { armOut: 8 } }, { base })(0.25);
+  expect(out).toEqual({ ...plain, shL: { ...plain.shL, yaw: 8 }, shR: { ...plain.shR, yaw: -8 } });
+  expect(() => heroRecord({ head: 'anime', motion: { walk: { armOut: 46 } } })).toThrow(/armOut/);
+});
+
+it('a tracked walk in heels plans the drop from the boot sole and pitch', () => {
+  const R = { ...HEROES.female, stance: { rise: .01966, toe: .004526, pitch: 12.95 } };
+  const walk = { trackFeet: true, stepWidth: .14, heelRoll: true, swingFoot: true,
+    strideLength: .48, stanceKnee: 0, swingLift: 24, heelMax: 65, duty: .55 };
+  const { fn, stance } = heroLocomotion({ walk }, R);
+  for (const S of ['L', 'R']) {
+    const leg = R.legs[S], start = stance[S].t0;
+    const { nodes } = rigNodesAt(R, fn(start));
+    const hip = nodes[leg.hip], knee = nodes[leg.knee], ankle = nodes[leg.hock];
+    const angle = (a, b) => Math.atan2(b[1] - a[1], a[2] - b[2]) * 180 / Math.PI;
+    expect(angle(knee, ankle)).toBeGreaterThan(0);
+    expect(angle(hip, knee) - angle(knee, ankle)).toBeLessThan(18);
+    for (let i = 0; i <= 20; i++) {
+      const p = fn((start + stance[S].span * i / 20) % 1);
+      const v = rigNodesAt(R, p).nodes;
+      expect(v[leg.toeBase][2]).toBeCloseTo(R.joints[leg.toeBase][2] + R.stance.toe, 5);
+    }
+  }
+});
+
+describe('adult anime gait contacts', () => {
+  for (const cast of ['female', 'male']) it(`${cast} reaches forward, recovers by speed and brakes on either foot`, () => {
+    const input = stampHero(withDefaultForm({ cast, head: 'anime', animeStyle: 'modern-anime',
+      motion: { walk: true, jog: true, sprint: true, walkStop: true, jogStop: true, sprintStop: true },
+      clips: { pivot: [{ facing: -45 }, { facing: 45 }, { facing: 10, crouch: .1 }] } }));
+    const { recipe } = expandLayeredManifest({ kind: 'layered', hero: heroRecord(input) });
+    const R = validateRig(recipe.rig), { clips } = locomotionClips(recipe.locomotion, R);
+    const leg = R.legs.L;
+    for (const p of recipe.clips.pivot) {
+      const v = rigNodesAt(R, p).nodes;
+      for (const L of Object.values(R.legs)) expect(v[L.toeBase]).toEqual(R.joints[L.toeBase]);
+    }
+    expect(recipe.clips.pivot[2].crouch).toBe(.1);
+    const pitch = (a, b) => Math.atan2(b[1] - a[1], a[2] - b[2]) * 180 / Math.PI;
+    const flex = v => pitch(v[leg.hip], v[leg.knee]) - pitch(v[leg.knee], v[leg.hock]);
+    const contact = rigNodesAt(R, clips.walk(0)).nodes;
+    expect(flex(contact)).toBeLessThan(18);
+    expect(contact[leg.hock][1]).toBeGreaterThan(contact[leg.knee][1]);
+    for (const [name, low, high] of [['walk', 25, 60], ['jog', 70, 110], ['sprint', 110, 140]]) {
+      const peak = Math.max(...Array.from({ length: 48 }, (_, i) => flex(rigNodesAt(R, clips[name](i / 48)).nodes)));
+      expect(peak).toBeGreaterThan(low);
+      expect(peak).toBeLessThan(high);
+      for (const side of ['', 'Left']) {
+        const stop = clips[name + 'Stop' + side], toe = R.legs[side ? 'R' : 'L'].toeBase;
+        const entry = clips[name](stop.stop.phase);
+        expect(stop(0)).toEqual(entry);
+        const start = rigNodesAt(R, entry).nodes[toe];
+        for (const t of [.01, .08, .18, .28]) {
+          const v = rigNodesAt(R, stop(t)).nodes[toe];
+          expect(Math.hypot(...v.map((x, i) => x - start[i]))).toBeLessThan(.001);
+        }
+      }
+    }
+  }, 60000);
 });

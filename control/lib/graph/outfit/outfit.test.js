@@ -3,7 +3,7 @@ import { describe, it, expect } from 'vitest';
 import { SEEDED_OUTFITS, validateOutfitCard } from './styles.js';
 import { expandOutfit, validateOutfitBuild, OUTFIT_LAWS_VERSION, GARMENT_ROLES, MOTIF_NAMES } from './expand.js';
 import { stepLength, outfitProportion } from './principles.js';
-import { heroRecord, heroPlanOf } from '../../mcp/tools/layered.js';
+import { heroRecord, heroPlanOf, expandLayeredManifest } from '../../mcp/tools/layered.js';
 import { expandPlan } from '../polygonizer/station-loft-plan.js';
 import { compileLayered, auditLayered } from '../polygonizer/station-loft.js';
 import { bindLayered } from '../polygonizer/station-loft-rig.js';
@@ -36,6 +36,155 @@ describe('the cards', () => {
       expect(validateOutfitCard(card), id).toEqual([]);
       expect(validateOutfitBuild(build(id)), id).toEqual([]);
     }
+  });
+  it('cuts a strapless top at the underarm and keeps the exposed shoulder as skin', () => {
+    const outfit = build('casual', { language: { top: { neckline: 'strapless', sleeve: 'long', collar: true } } });
+    expect(validateOutfitBuild(outfit)).toEqual([]);
+    const cut = expandOutfit(outfit, {
+      have: new Set([...STRUCT, 'shoulderCone', 'shoulderWeb', 'shoulderBall']),
+      drawn: 'anime', shirtSurface: true,
+    });
+    const bodice = cut.garments.find(piece => piece.id === 'top');
+    expect(bodice).toMatchObject({ u: [0, 2.5], bridgeChest: true });
+    expect(bodice.shoulder).toBeUndefined();
+    expect(cut.garments.some(piece => /^top(Sleeve|Cuff|Collar|Rib)/.test(piece.id))).toBe(false);
+    expect(cut.paint).toEqual(expect.arrayContaining([
+      { part: ['torso', 'neck', 'shoulderBall', 'shoulderCone', 'shoulderWeb', 'upperArm', 'foreArm'], group: 'Skin' },
+    ]));
+  });
+  it('opts the fitted petal slip and shell into a common contour together at laws 20', () => {
+    const surface = { have: new Set([...STRUCT, 'bust']), drawn: 'anime', shirtSurface: true };
+    function panels(laws, construction) {
+      const outfit = build('casual', { laws, language: {
+        construction, dress: true, tuck: true, top: { neckline: 'strapless', fit: 'fitted' },
+        bottom: { kind: 'skirt', leg: 'midi', cut: 'aline' },
+        outer: { neckline: 'strapless', hem: 'knee', drapeCut: 'petal', cloth: 'silk' },
+      } });
+      return expandOutfit(outfit, surface).garments.filter(g => g.contourFront).map(g => g.id);
+    }
+    expect(panels(19, 'tailored')).toEqual([]);
+    expect(panels(20)).toEqual([]);
+    expect(panels(20, 'tailored')).toEqual(['top', 'outer']);
+  });
+  it('carries the diamond border with the pleats and dresses Iris without changing the studio light', () => {
+    const language = {
+      dress: true, tuck: true, top: { neckline: 'strapless', fit: 'fitted' },
+      bottom: { kind: 'skirt', leg: 'midi', cut: 'aline' },
+      outer: { neckline: 'strapless', hem: 'knee', drapeCut: 'petal', petalTrim: 'diamond' },
+    };
+    const outfit = build('casual', { language, materials: { Outer: 'silk', Buckle: 'gold' } });
+    expect(validateOutfitBuild(outfit)).toEqual([]);
+    expect(validateOutfitBuild({ ...outfit, materials: { Outer: 'missing' } })[0]).toMatch(/materials/);
+    const hero = heroRecord({ cast: 'female', head: 'anime', animeStyle: 'modern-anime', look: ['heroine'],
+      hair: { ripple: 0.52 }, outfit });
+    const { recipe } = expandLayeredManifest({ kind: 'layered', hero });
+    expect(recipe.parts.hairFormBackC.hairRipple).toBe(0.52);
+    expect(recipe.surfaces.Outer).toBe('silk');
+    const mesh = compileLayered(recipe), skin = bindLayered(mesh, recipe);
+    const i = mesh.pointIds.indexOf('skirt_skirt/st_welt.front');
+    expect(i).toBeGreaterThan(-1);
+    expect(skin.weights[i][1]).toBeGreaterThan(0);
+    const audit = auditLayered(mesh);
+    const band = recipe.parts.petalWaist, skirt = recipe.parts.outerSkirt_skirt;
+    const bottom = band.stations.at(-1).points;
+    expect(bottom.front[2]).toBeLessThan(bottom.back[2]);
+    expect(bottom.front[2]).toBeGreaterThan(recipe.parts.petalClasp.stations[1].points.front[2]);
+    expect(band.bandGroups['st3-st4']).toContain('Buckle');
+    expect(Object.keys(band.bind.blend)).toHaveLength(band.slots.length * band.stations.length);
+    const piping = skirt.stations.findIndex(s => s.id === 'st_piping');
+    const back = offset => skirt.stations[piping + offset].points.back[1];
+    // The gold cord stands proud of the straight line to the hem.
+    expect(back(0)).toBeLessThan(back(-1) * .14 + back(2) * .86);
+    const bodice = recipe.parts.outer_torso;
+    expect(recipe.parts.top_torso.slots).not.toContain('frontJoinR');
+    expect(bodice.slots).toContain('frontJoinR');
+    const half = bodice.slots.length / 2;
+    const path = bodice.slots.slice(0, half + 1).map(s => bodice.slotT[s]);
+    for (let j = 1; j < half; j++) {
+      expect(bodice.slots.at(-j)).toBe(bodice.slots[j].replace(/R$/, 'L'));
+      expect(path[j]).toBeGreaterThan(path[j - 1]);
+    }
+    const facing = bodice.stations.slice(-5);
+    expect(bodice.bandGroups['st_neck0-st_neck1']).toEqual(Array(half).fill('Buckle'));
+    for (const row of facing.slice(1, -1)) {
+      for (const slot of bodice.slots) {
+        const weights = bodice.bind.blend[row.id + '.' + slot];
+        expect(Object.values(weights).reduce((a, b) => a + b, 0)).toBeCloseTo(1);
+      }
+    }
+    const lip = facing.at(-1).points.front;
+    expect(bodice.caps.tip[2]).toBeLessThan(lip[2]);
+    const slip = recipe.parts.top_torso.stations.map(row => row.points.front);
+    const k = slip.findIndex(p => p[2] >= lip[2]);
+    expect(k).toBeGreaterThan(0);
+    const lo = slip[k - 1], hi = slip[k];
+    expect(lip[1]).toBeGreaterThan(lo[1] + (hi[1] - lo[1]) * (lip[2] - lo[2]) / (hi[2] - lo[2]));
+    for (const id of ['outer_torso', 'petalWaist', 'skirt_skirt', 'outerSkirt_skirt', 'hairFormBackC']) expect(audit[id].pass).toBe(true);
+  });
+  it('fits both library cards on the authored anime rig and keeps narrow trim above the ankle', () => {
+    const outfit = build('casual', { language: { hands: 'vesperGloves', feet: 'vesperBoots' } });
+    const hero = heroRecord({ cast: 'female', head: 'anime', animeStyle: 'modern-anime', look: ['heroine'], outfit });
+    const { recipe } = expandLayeredManifest({ kind: 'layered', hero });
+    const mesh = compileLayered(recipe), audit = auditLayered(mesh);
+    bindLayered(mesh, recipe);
+    for (const side of ['R', 'L']) {
+      for (const name of ['vesperGloves_hand', 'vesperGloves_index', 'vesperGlovesCuff_foreArm', 'vesperBootsHeel_foot', 'vesperBootsBand0_shank']) {
+        expect(audit[name + side]?.pass, name + side).toBe(true);
+      }
+      const band = recipe.parts['vesperBootsBand0_shank' + side];
+      const [a, b] = band.stations.map(st => st.points.front);
+      expect(Math.hypot(...a.map((x, i) => x - b[i]))).toBeLessThan(0.009);
+      expect(band.bind.bone).toBe('shank' + side);
+      expect(Object.values(band.bind.blend).some(weights => weights['foot' + side])).toBe(false);
+    }
+  });
+  it('opens the petal hem at the front and keeps the pleated slip underneath', () => {
+    const language = {
+      dress: true, tuck: true,
+      top: { neckline: 'strapless', fit: 'fitted' },
+      bottom: { kind: 'skirt', leg: 'midi', cut: 'aline' },
+      outer: { neckline: 'strapless', hem: 'knee', drapeCut: 'petal' },
+    };
+    const outfit = build('casual', { language });
+    expect(validateOutfitBuild(outfit)).toEqual([]);
+    const { recipe, mesh } = wear({ cast: 'female', head: 'anime', animeStyle: 'modern-anime', outfit });
+    const { outerSkirt_skirt: outer, skirt_skirt: slip } = recipe.parts;
+    const hem = outer.stations[11].points;
+    const width = s => Math.max(...Object.values(s.points).map(p => Math.abs(p[0])));
+    const above = recipe.parts.outer_torso.stations[1];
+    const waist = outer.stations[0];
+    expect(width(waist)).toBeLessThan(width(above) + 0.6 * (above.points.front[2] - waist.points.front[2]));
+    expect(width(waist)).toBeLessThan(width(outer.stations[1]));
+    expect(recipe.parts.petalWaist).toBeUndefined();
+    expect(recipe.parts.outer_torso.slots).not.toContain('frontJoinR');
+    expect(recipe.parts.petalClasp.stations[1].points.front[1]).toBeGreaterThan(hem.front[1]);
+    expect(hem.front[2]).toBeGreaterThan(hem.back[2]);
+    expect(hem.back[2]).toBeGreaterThan(slip.stations[11].points.back[2]);
+    expect(slip.bandGroups['st9-st10']).toContain('TopFold');
+    const audit = auditLayered(mesh);
+    for (const id of ['outer_torso', 'outerSkirt_skirt', 'skirt_skirt', 'petalClasp']) expect(audit[id].pass).toBe(true);
+    expect(validateOutfitBuild(build('casual', { language: { ...language, dress: false } }))[0]).toMatch(/drapeCut/);
+  });
+  it('cuts a shorter strapless dress over a separate slip', () => {
+    const language = {
+      dress: true, tuck: true,
+      top: { neckline: 'strapless' },
+      bottom: { kind: 'skirt', leg: 'midi' },
+      outer: { neckline: 'strapless', hem: 'knee' },
+    };
+    const outfit = build('casual', { language });
+    const cut = expandOutfit(outfit, { have: STRUCT, drawn: 'anime', shirtSurface: true });
+    const pieces = Object.fromEntries(cut.garments.map(piece => [piece.id, piece]));
+    expect(pieces.top).toMatchObject({ u: [0, 2.5], bridgeChest: true, group: 'Top' });
+    expect(pieces.outer).toMatchObject({ u: [0, 2.16], bridgeChest: true, group: 'Outer' });
+    expect(pieces.outer.shoulder).toBeUndefined();
+    expect(pieces.skirt.to).toEqual({ part: 'shank', run: 0.5 });
+    expect(pieces.outerSkirt.to).toEqual({ part: 'thigh', run: 1 });
+    expect(pieces.outerTail).toBeDefined();
+    expect(cut.garments.indexOf(pieces.skirt)).toBeLessThan(cut.garments.indexOf(pieces.outerSkirt));
+    expect(validateOutfitBuild(build('casual', { language: { ...language, top: false } }))).toEqual(
+      [expect.stringMatching(/outer.neckline.*strapless top/)],
+    );
   });
   it('refuses by name', () => {
     expect(validateOutfitBuild(build('gala'))[0]).toMatch(/'gala' is not a sample/);
@@ -324,5 +473,43 @@ describe('a coat\'s storm flap', () => {
     expect(expandOutfit(coat(), { have: STRUCT, scale: 1 }).tailoring?.jacket?.posed).toBeUndefined();
     expect(validateOutfitBuild(coat({ posed: true, open: false })).join()).toMatch(/posed: true/);
     expect(validateOutfitBuild(coat({ posed: true }))).toEqual([]);
+  });
+});
+
+describe('tailored construction on adult anime outfits', () => {
+  const cases = [
+    ['jacket', 'suit', { outer: { fit: 'fitted', front: 'zip', cloth: 'canvas' } }],
+    ['blouse', 'blouse', { top: { fit: 'fitted', cloth: 'cotton' } }],
+    ['coat', 'suit', { outer: { hem: 'knee', cloth: 'wool', front: 'double', lapel: 'peak', buttons: 3 } }],
+  ];
+  it.each(cases)('finishes the visible layer of the %s and preserves skinning', (name, style, language) => {
+    const outfit = build(style, { language: { ...language, construction: 'tailored' } });
+    const hero = heroRecord({ cast: 'female', head: 'anime', animeStyle: 'modern-anime', look: ['heroine'], outfit });
+    const { recipe } = expandLayeredManifest({ kind: 'layered', hero });
+    const mesh = compileLayered(recipe), audit = auditLayered(mesh);
+    bindLayered(mesh, recipe);
+    const layer = name === 'blouse' ? 'top' : 'outer';
+    const torso = recipe.parts[layer + '_torso'];
+    expect(torso.slots.filter(s => s.endsWith('FoldR'))).toHaveLength(2);
+    expect(Object.values(torso.bandGroups).flat()).toContain('PanelSeam');
+    expect(audit[layer + '_torso'].pass).toBe(true);
+    for (const side of ['R', 'L']) {
+      const id = layer + 'Cuff_foreArm' + side;
+      expect(recipe.parts[id].stations.some(s => s.id === 'st_cuff1')).toBe(true);
+      expect(audit[id].pass).toBe(true);
+    }
+    if (name === 'jacket') {
+      expect(recipe.parts.outerZipTape).toBeDefined();
+      expect(recipe.parts.topCollar_neck).toBeUndefined();
+    }
+    if (name === 'coat') expect(audit.outerSkirt_skirt.pass).toBe(true);
+  }, 120000);
+  it('requires explicit selection on the anime surface', () => {
+    const surface = { have: new Set(['torso', 'pelvis', 'neck', 'upperArm', 'foreArm']), drawn: 'anime', shirtSurface: true };
+    const outfit = build('blouse', { language: { construction: 'tailored' } });
+    expect(expandOutfit(build('blouse'), surface).tailoring?.finish).toBeUndefined();
+    expect(expandOutfit(outfit, { ...surface, drawn: null }).tailoring?.finish).toBeUndefined();
+    expect(expandOutfit(outfit, { ...surface, shirtSurface: false }).tailoring?.finish).toBeUndefined();
+    expect(validateOutfitBuild(build('blouse', { language: { construction: 'missing' } })).join()).toMatch(/construction/);
   });
 });

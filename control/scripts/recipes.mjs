@@ -6,6 +6,7 @@
  * files, or be uploaded to the next box.
  *
  * Usage (from control/; an install: npx mojulo script recipes):
+ *   node scripts/recipes.mjs --list [--offset N]         newest first, refs and titles only
  *   node scripts/recipes.mjs --out <dir> [--ref <ref>]…   write each sketch as <dir>/<ref>.json (all, or the refs named
  *                                                           and every ref they made: `<ref>-…`, a game's levels)
  *   node scripts/recipes.mjs --in <dir> [--replace]        mint each file's recipe under its own ref; one that already
@@ -103,23 +104,51 @@ export function importRecipes({ dir, replace = false, repo }) {
   return result;
 }
 
+// Keep discovery cheap. Opening the normal store initializes and migrates it,
+// even for a workspace that has never held a sketch.
+export async function listRecipes(dbPath, offset = 0) {
+  if (!Number.isSafeInteger(offset) || offset < 0) throw new Error('offset must be a nonnegative integer');
+  try {
+    fs.statSync(dbPath);
+  } catch (error) {
+    if (error.code === 'ENOENT') return { recipes: [] };
+    throw error;
+  }
+  const { default: Database } = await import('better-sqlite3');
+  const db = new Database(dbPath, { readonly: true, fileMustExist: true });
+  try {
+    const rows = db.prepare('SELECT ref, title FROM sketches ORDER BY id DESC LIMIT 21 OFFSET ?').all(offset);
+    return { recipes: rows.slice(0, 20), ...(rows.length > 20 ? { nextOffset: offset + 20 } : {}) };
+  } finally {
+    db.close();
+  }
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
   const { values } = parseArgs({
     options: {
+      list: { type: 'boolean' }, offset: { type: 'string' },
       out: { type: 'string' }, in: { type: 'string' }, ref: { type: 'string', multiple: true }, replace: { type: 'boolean', default: false },
     },
   });
-  if (Boolean(values.out) === Boolean(values.in)) {
-    process.stderr.write('Usage: recipes --out <dir> [--ref <ref>]…  |  recipes --in <dir> [--replace]\n');
+  if ([values.list, values.out, values.in].filter(Boolean).length !== 1 ||
+      (values.list && (values.ref || values.replace || values.out !== undefined || values.in !== undefined)) ||
+      (values.offset !== undefined && (!values.list || !/^[0-9]+$/.test(values.offset)))) {
+    process.stderr.write('Usage: recipes --list [--offset N]  |  recipes --out <dir> [--ref <ref>]…  |  recipes --in <dir> [--replace]\n');
     process.exit(2);
   }
   const { registerMojuloLoader } = await import('./register-loader.mjs');
   await registerMojuloLoader();
   const { resolveMojuloPaths } = await import('./mojulo-paths.mjs');
   const invokeCwd = process.env.MOJULO_INVOKE_CWD || process.cwd();
-  resolveMojuloPaths();
+  const { dbPath } = resolveMojuloPaths();
   process.chdir(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'));
   try {
+    if (values.list) {
+      const page = await listRecipes(dbPath, Number(values.offset ?? 0));
+      await new Promise(resolve => process.stdout.write(JSON.stringify(page) + '\n', resolve));
+      process.exit(0);
+    }
     const { SketchRepository } = await import('@/lib/db/repositories/sketches');
     if (values.out) {
       const { getDb } = await import('@/lib/db');

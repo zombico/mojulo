@@ -24,7 +24,7 @@
  *
  * Pure and deterministic: seeded dice (`streamOf`), no clock.
  */
-import { RELATIONS, RELATION_POLES } from './head-relational.js';
+import { corePoints, RELATIONS, RELATION_POLES } from './head-relational.js';
 import { EYE_CHANNELS } from './head-relational-eye.js';
 import { EYE_SHAPES } from '../epidermis/dermal-looks.js';
 import { BROW_SHAPES, LASH_SHAPES } from '../epidermis/epidermis.js';
@@ -862,6 +862,13 @@ export function composeFace({ sex = 'female', bucket = 'western', seed = 1, char
   const held = (key, v) => (FACE_LIMITS[key] ? Math.max(FACE_LIMITS[key][0], Math.min(FACE_LIMITS[key][1], v)) : v);
   // (under laws 22 the whole pole the face is rolled over, so a key no shape moves keeps its pole's value, not the old pole's)
   const relations = { ...RELATION_POLES[sex], ...(laws >= 22 ? { ...POLE_19[sex], ...POLE_22[sex] } : {}), ...Object.fromEntries(Object.entries(off).map(([key, v]) => [key, held(key, base[key] + v)])) };
+  // Mouth span multiplies two independent rolls (nose breadth and mouth ratio).
+  // Ease their upper tail with unit slope at entry, keeping wide rolls distinct.
+  if (laws >= 28) {
+    const P = corePoints(relations), span = P.chR.x / P.zyR.x;
+    const excess = span - 0.435;
+    if (excess > 0) relations.mouthWidth *= (0.435 + excess * (0.2 + 0.8 / (1 + excess / 0.05))) / span;
+  }
   const r3 = (v) => Math.round(v * 1000) / 1000;
   return { bucket, ...(mixed ? { mixed: mixed.read } : {}), ...(hybrid ? { hybrid: hybrid.read } : {}), dermis: { ...(tone != null ? { tone } : {}), ...hair, ...(years || {}), ...(marks.length ? { marks } : {}), ...(beard ? { beard: beard.fullness, ...(beard.style !== 'clean' ? { beardStyle: beard.style } : {}) } : {}) }, ...(scalpHint ? { scalp: scalpHint } : {}), ...(piercings.length ? { piercings } : {}), relations, eyes, epidermis: { hair: years?.grey ? { ...grooms, grey: years.grey } : grooms }, picks, proportions, character: at.map(r3), accent: acc, ancestry };
 }

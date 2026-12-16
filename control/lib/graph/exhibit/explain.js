@@ -10,6 +10,7 @@ export const explainSchema = {
   type: 'object',
   additionalProperties: false,
   properties: {
+    cuts: {type:'array',minItems:2,maxItems:2,items:{type:'number'},description:'Two increasing fractions of the five-second pendulum cutscene.'},
     cutscene: {
       type: 'boolean',
       description: 'Embed a dramatized 3D pendulum film. Requires local ffmpeg and topic pendulum or all.',
@@ -173,7 +174,7 @@ export async function produceExplanation(options) {
     const { swingFrame, captureFilm } = await import('./explain-film.js');
     const study = result.studies.find((s) => s.id === 'pendulum');
     for (const run of study.runs) {
-      const mp4 = await captureFilm((u) => swingFrame(run, study.direction, u));
+      const mp4 = await captureFilm((u) => swingFrame(run, study.direction, u, 960, options.cuts));
       run.film = 'data:video/mp4;base64,' + mp4.toString('base64');
     }
     result.recipe.cutscene = true;
@@ -205,7 +206,11 @@ function prepare(options) {
     direction: streamOf(directionSeed, 'study', id)(),
     style: Math.floor(streamOf(presentationSeed, 'palette', id)() * 4),
   }));
-  const recipe = { topic, modelSeed, directionSeed, presentationSeed };
+  const {cuts}=options;
+  if(cuts!==undefined && (!options.cutscene || !Array.isArray(cuts) || cuts.length!==2 ||
+      !cuts.every(Number.isFinite) || !(0<cuts[0] && cuts[0]<cuts[1] && cuts[1]<1)))
+    throw Error('cuts needs a cutscene and two increasing fractions inside (0,1)');
+  const recipe = { topic, modelSeed, directionSeed, presentationSeed, ...(cuts?{cuts}:{}) };
   return { recipe, studies };
 }
 function renderStudy(studies) {

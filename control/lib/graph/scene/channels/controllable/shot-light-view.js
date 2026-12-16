@@ -29,7 +29,7 @@ export const SHOT_LIGHT_CEL = Object.freeze({ step: 0.35, reach: 0.7, gain: 0.9,
 
 // `more` (opt-in): the name of a page function whose lights join the frame's (the same shape: pos, color, reach, power,
 // bodies?), the strongest K of them all laid: a scroll stage's strikes (scroll-pods-view.js). Absent, the script is as it was.
-export function shotLightScript({ more } = {}) {
+export function shotLightScript({ more, decks=false } = {}) {
   const K = SHOT_LIGHT_K, CAP = SHOT_LIGHT_CAP, { step: CEL_STEP, reach: CEL_REACH, gain: CEL_GAIN, cap: CEL_CAP, edge: CEL_EDGE } = SHOT_LIGHT_CEL;
   return `
 // ── THE SHOT LIGHT ──
@@ -53,9 +53,10 @@ function __slPatch(mat) {
         + '  for ( int k = 0; k < ${K}; k++ ) { if ( k >= uSlN ) break; vec3 d = uSlP[ k ] - vSlW; float r = length( d ), f = clamp( 1.0 - r / uSlR[ k ], 0.0, 1.0 ), nl = dot( N, d / max( r, 1e-3 ) ); g += uSlC[ k ] * ( f * f * ( 0.35 * ( 0.5 + 0.5 * nl ) + 1.2 * rim * clamp( nl + 0.4, 0.0, 1.0 ) ) ); }\\n'
         + '  return min( ( 0.3 + 0.7 * c / max( max( c.r, c.g ), max( c.b, 0.03 ) ) ) * g, vec3( ${CAP} ) );\\n}\\n'
         // (the cel rim reads the toon patch's own normal, declared in its header: set just before main, after every one)
-        + sh.fragmentShader.replace('void main() {', (cel ? CEL_GLOW : '') + 'void main() {').replace('vec3 outgoingLight = reflectedLight.indirectDiffuse;', 'vec3 outgoingLight = reflectedLight.indirectDiffuse + ' + (cel ? 'slCel( diffuseColor.rgb )' : 'slGlow( diffuseColor.rgb )') + ';');
+        + sh.fragmentShader.replace('void main() {', (cel ? CEL_GLOW : '') + 'void main() {').replace('vec3 outgoingLight = reflectedLight.indirectDiffuse;', 'vec3 outgoingLight = reflectedLight.indirectDiffuse + ' + (cel ? 'slCel( diffuseColor.rgb )' : ${decks ? "mat.deckLight ? 'deckGlow( diffuseColor.rgb )' : " : ''}'slGlow( diffuseColor.rgb )') + ';');${decks ? `
+      if (mat.deckLight) mat.deckLight(sh, ${K});` : ''}
     };
-    mat.customProgramCacheKey = function () { return (prevKey ? prevKey.call(this) : '') + (cel ? '|shot-light-cel' : '|shot-light'); };
+    mat.customProgramCacheKey = function () { return (prevKey ? prevKey.call(this) : '') + (cel ? '|shot-light-cel' : ${decks ? "mat.deckLight ? '|shot-light-deck' : " : ''}'|shot-light'); };
     mat.__shotLight = true; mat.needsUpdate = true; __SL.patched++;
 }
 // (every such material in the scene, and again every few frames for what comes into it: a block's chunks as it breaks

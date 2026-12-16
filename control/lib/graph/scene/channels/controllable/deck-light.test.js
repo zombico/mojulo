@@ -1,0 +1,65 @@
+import { it, expect } from 'vitest';
+import * as THREE from '../../../../../public/vendor/three/three.core.min.js';
+import { deckCue, mountDeckLight } from './deck-light.js';
+import { shotLightScript } from './shot-light-view.js';
+
+const pilot=()=>({transform:{pos:[0,4,2]},rule:{}});
+it('holds the charge colour through each tier and clears on release',()=>{
+  const p=pilot();
+  expect(deckCue(p,0)).toBeNull();
+  p.rule.buster={levels:[{color:0x119922},{color:0xffbf00}]};
+  Object.assign(p,{busterOn:true,charging:true,chargeLevel:1});
+  const low=deckCue(p,1);
+  expect(low.color).toBe(0x119922);
+  p.chargeLevel=2;
+  const high=deckCue(p,1);
+  expect(high.color).toBe(0xffbf00);
+  expect(high.power).toBeGreaterThan(low.power);
+  p.charging=false;
+  expect(deckCue(p,2)).toBeNull();
+});
+it('follows the saber charge and the active dive or rise',()=>{
+  const p=pilot();
+  p.rule.starSaber={};
+  p.saberCharge=.8;
+  expect(deckCue(p,1).power).toBeGreaterThan(0);
+  p.ssDash={};
+  const dive=deckCue(p,1);
+  p.ssDash=null;
+  p.ssRise=.08;
+  expect(deckCue(p,1).color).not.toBe(dive.color);
+  p.downed=true;
+  expect(deckCue(p,1)).toBeNull();
+});
+it('peaks at the configured hit and falls to zero without changing the simulation',()=>{
+  const p=pilot();
+  p.rule.crush={seconds:2,beat:.25};
+  p.crush={on:true,t:.5,at:[0,8,3]};
+  const pre=deckCue(p,1);
+  p.crush.burst=true;
+  const snapshot=JSON.stringify(p);
+  const hit=deckCue(p,1);
+  expect(JSON.stringify(p)).toBe(snapshot);
+  expect(hit.power).toBeGreaterThan(pre.power);
+  expect(hit.pos[1]).toBe(8);
+  p.rule.starSaber={};
+  expect(deckCue(p,1).color).not.toBe(hit.color);
+  p.crush.t=2;
+  expect(deckCue(p,1).power).toBe(0);
+});
+it('reuses the shared light count and disables the extra uniform at rest',()=>{
+  const material=new THREE.MeshBasicMaterial();
+  const update=mountDeckLight(THREE,material,deckCue);
+  const sh={uniforms:{},fragmentShader:'void main() {}'};
+  material.deckLight(sh,6);
+  expect(sh.fragmentShader).toContain('k<6');
+  const p=pilot();
+  p.rule.starSaber={};
+  p.saberCharge=1;
+  update(p,1);
+  expect(sh.uniforms.uDeckSource.value.w).toBeGreaterThan(0);
+  update(null,2);
+  expect(sh.uniforms.uDeckSource.value.w).toBe(0);
+  expect(shotLightScript()).not.toContain('deckGlow');
+  expect(shotLightScript({decks:true})).toContain('deckGlow');
+});

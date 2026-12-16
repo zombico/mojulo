@@ -33,6 +33,16 @@
  */
 import { surfacePinFrame, placeSurfaceOffset, surfaceLocalOffset } from './surface-pin.js';
 import * as dmath from '../../util/dmath.js';
+import { joinShorts } from './anime-hip.js';
+import { stitchHips } from './hip-stitch.js';
+import { stitchWrists } from './figure-continuity.js';
+import { stitchShoulders } from './shoulder-stitch.js';
+import { stitchHinges } from './hinge-support.js';
+import { stitchAnkles } from './ankle-stitch.js';
+import { stitchElbows } from './anime-elbow.js';
+import { stitchKnees } from './anime-knee.js';
+import { stitchNeck } from './neck-stitch.js';
+import { stitchWaist } from './waist-stitch.js';
 import { smoothBody, bodyPartsOf } from './body-smooth.js';
 
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
@@ -265,9 +275,21 @@ export function compileLayered(recipe, dials = {}, { details = true, creases = t
     if (!Object.values(parent.faces).some((f) => c.edge.every((v) => f.includes(v)))) throw new Error(`station-loft: crease ${id} is not a surface edge`);
     featureEdges.push(c.edge.map((p) => index[p])); featureIds.push(id);
   }
-  const mesh = { schema: 'layered-compiled-v1', frame: recipe.frame || { up: '+z', front: '+y' }, dials: D, channels: { details, creases }, vertices, faces, groups, pointIds, faceIds, provenance, featureEdges, featureIds, pins, parts: built };
+  let mesh = { schema: 'layered-compiled-v1', frame: recipe.frame || { up: '+z', front: '+y' }, dials: D, channels: { details, creases }, vertices, faces, groups, pointIds, faceIds, provenance, featureEdges, featureIds, pins, parts: built };
   // (a recipe that rounds its body, `smoothBody: { rounds }`: its body's skin split on the curved patch, body-smooth.js;
   // absent, the mesh as built)
+  if (recipe.parts.foreArmR?.sharedElbow || recipe.parts.foreArmL?.sharedElbow) mesh = stitchElbows(mesh, recipe.parts);
+  if (recipe.parts.shankR?.sharedKnee || recipe.parts.shankL?.sharedKnee) mesh = stitchKnees(mesh, recipe.parts, index);
+  if (recipe.parts.neck?.sharedBase && recipe.parts.torso) mesh = stitchNeck(mesh, recipe.parts);
+  if (recipe.parts.footR?.sharedAnkle || recipe.parts.footL?.sharedAnkle) mesh = stitchAnkles(mesh, recipe.parts);
+  if (recipe.parts.torso?.sockets) mesh = stitchShoulders(mesh,recipe.parts);
+  mesh = stitchHinges(mesh,recipe.parts);
+  if (recipe.parts.foreArmR?.sharedWrist || recipe.parts.foreArmL?.sharedWrist) mesh = stitchWrists(mesh, recipe.parts);
+  if (recipe.rig?.pelvicRoll && !recipe.parts.pelvis?.sharedHip) mesh = joinShorts(mesh, recipe.parts, index);
+  if (recipe.parts.pelvis?.sharedHip) {
+    mesh = stitchHips(mesh, recipe.parts);
+    return recipe.parts.torso?.sharedWaist ? stitchWaist(mesh, recipe.parts) : mesh;
+  }
   return recipe.smoothBody?.rounds ? smoothBody(mesh, bodyPartsOf(recipe)) : mesh;
 }
 
