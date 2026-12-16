@@ -79,6 +79,18 @@ export function tposeFrames(bones) {
   const parentOf = bones.map((b, i) => {
     const v = names.get(i);
     if (v) { for (let p = VRM_PARENT[v]; p; p = VRM_PARENT[p]) if (byVrm.has(p)) return byVrm.get(p); return v === 'hips' ? -1 : byVrm.get('hips'); }
+    // At the elbow both segments meet, so proximity alone can parent roll
+    // bones to the upper arm. A long hair strand can also pass nearer the
+    // chest helpers than the spine. Prefer known anatomical owners.
+    const roll = /^foreRoll[0-9]+([LR])$/.exec(b.id);
+    if (roll) {
+      const forearm = byVrm.get(roll[1] === 'L' ? 'leftLowerArm' : 'rightLowerArm');
+      if (forearm !== undefined) return forearm;
+    }
+    if (/^bust[LR]$/.test(b.id)) {
+      const trunk = byVrm.get('chest') ?? byVrm.get('upperChest') ?? byVrm.get('spine');
+      if (trunk !== undefined) return trunk;
+    }
     let best = -1, bd = Infinity;
     bones.forEach((o, j) => { if (j !== i) { const d = segDistSq(b.head, o.head, o.tail); if (d < bd) { bd = d; best = j; } } });
     return best;

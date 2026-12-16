@@ -194,17 +194,19 @@ export function bridgedChains(plan, list = [...TIERED_JOINTS, TIERED_HOCK]) {
 
 /** The plan with its elbows, knees and wrists bridged; a joint whose parts are missing or of a kind it cannot meet, as it was.
  * `list`: the joints (TIERED_JOINTS, the hero's; a creature's own, creature-drawn.js creatureJoints). */
-export function tieredJoints(plan, list = TIERED_JOINTS, { respace = false } = {}) {
+export function tieredJoints(plan, list = TIERED_JOINTS, { respace = false, shared = [] } = {}) {
   const segments = plan.segments.map((s) => ({ ...s, ...(s.stations ? { stations: s.stations.map((st) => ({ ...st })) } : {}) }));
   const byName = (n) => segments.find((s) => s.name === n);
   const folds = plan.rig?.folds || {}, families = { ...SLOT_FAMILIES, ...(plan.slotFamilies || {}) };
-  const joints = list.filter((J) => { const U = byName(J.upper), D = byName(J.lower); return U && D && ['segment', 'loft'].includes(U.kind) && ['segment', 'rings'].includes(D.kind); });
-  if (!joints.length) return plan;
+  const pairs = list.filter((J) => { const U = byName(J.upper), D = byName(J.lower); return U && D && ['segment', 'loft'].includes(U.kind) && ['segment', 'rings'].includes(D.kind); });
+  if (!pairs.length) return plan;
   // one ring family per chain: a part given point by point (the palm) or a loft (the thigh) sets it; the segments take it
-  for (const chain of new Set(chainsOf(joints).values())) {
+  for (const chain of new Set(chainsOf(pairs).values())) {
     const parts = chain.map(byName).filter(Boolean), fixed = parts.find((g) => g.kind !== 'segment'), fam = familyOf(plan, fixed ?? parts[0]);
     for (const g of parts) if (g.kind === 'segment' && familyOf(plan, g) !== fam) g.slots = fam;
   }
+  // Keep the common ring family even when a shared rim replaces the bridge.
+  const joints = pairs.filter(j => !shared.includes(j.bridge));
   const added = [];
   for (const J of joints) {
     const U = byName(J.upper), D = byName(J.lower), fam = familyOf(plan, U);
@@ -452,14 +454,15 @@ export function tieredSockets(plan, { web = 0, clavicle = false } = {}) {
   if (balls.length) { const i = segments.findIndex((g) => g.name === balls[0].name.replace(/^shoulderBall/, 'upperArm')); segments.splice(i + 1, 0, ...balls); }
   // the SHELL round a socket (the torso's shoulder): a point that shares the trunk bone's lift (the collarbone's) keeps
   // half of that share and gives the fold as much again from the torso's, so the shoulder's corner goes up with a raised
-  // arm instead of standing beside its root
+  // arm instead of standing beside its root. At a clavicle share above two thirds,
+  // the fold can take only the remaining weight. Never borrow past zero.
   for (const K of TIERED_SOCKETS.filter((x) => x.shell)) {
     const i = segments.findIndex((g) => g.name === K.shell), g = segments[i]; if (!g?.bind?.blend || !newFolds[tmpl(K.fold)]) continue;
     const blend = { ...g.bind.blend };
     for (const S of ['R', 'L']) { const trunk = K.trunk.replace(/R$/, S), fold = K.fold.replace(/R$/, S);
       for (const [k, w] of Object.entries(blend)) { const t = w[trunk]; if (!k.includes('.') || !t) continue;
-        const rest = Object.entries(w).filter(([b]) => b !== trunk), sum = rest.reduce((a, [, x]) => a + x, 0), keep = 1 - 1.5 * t;
-        const o = Object.fromEntries(rest.map(([b, x]) => [b, r6((x / sum) * keep)])); o[trunk] = r6(t / 2); o[fold] = r6(1 - Object.values(o).reduce((a, x) => a + x, 0)); blend[k] = o; } }
+        const rest = Object.entries(w).filter(([b]) => b !== trunk), sum = rest.reduce((a, [, x]) => a + x, 0), keep = Math.max(0, 1 - 1.5 * t);
+        const o = Object.fromEntries(rest.map(([b, x]) => [b, keep ? r6((x / sum) * keep) : 0])); o[trunk] = r6(t / 2); o[fold] = r6(1 - Object.values(o).reduce((a, x) => a + x, 0)); blend[k] = o; } }
     segments[i] = { ...g, bind: { ...g.bind, blend } };
   }
   // a fold the rig gained is a bone too (its head, tail and aim the fold's own joints), after the rig's own

@@ -76,8 +76,10 @@ export function strandPage({ w = 512, h = 256, cells = HAIR_CARD.cells, dye = nu
  */
 export const LASH_PAGE = Object.freeze({ cells: 4, strands: 9, root: 0.06, tip: 0.012, clump: 3, pull: 0.45, end: 0.55, fill: 0.07, w: 512, h: 128 });
 export const LASH_CELL0 = 100;
-export function lashPage({ w = LASH_PAGE.w, h = LASH_PAGE.h } = {}) {
-  const P = LASH_PAGE, cw = w / P.cells, rgba = new Uint8Array(w * h * 4);
+export function lashPage({ w = LASH_PAGE.w, h = LASH_PAGE.h, paintedRoots = false } = {}) {
+  // With roots supplied by the lid paint, a solid strip duplicates the
+  // margin and aliases under alpha testing. Keep only fine individual hairs.
+  const P = paintedRoots ? { ...LASH_PAGE, root: 0.033, tip: 0.007 } : LASH_PAGE, cw = w / P.cells, rgba = new Uint8Array(w * h * 4);
   for (let c = 0; c < P.cells; c++) {
     const lashes = Array.from({ length: P.strands }, (_, i) => {
       const x = ((i + 0.5 + (hash(c, i, 11) - 0.5) * 0.5) / P.strands) * cw, k = Math.floor((i * P.clump) / P.strands), cx = ((k + 0.5) / P.clump) * cw;
@@ -94,9 +96,9 @@ export function lashPage({ w = LASH_PAGE.w, h = LASH_PAGE.h } = {}) {
           const u = t / L.len, at = L.x + (L.cx - L.x) * P.pull * u * u, half = ((P.root + (P.tip - P.root) * u) * cw) / 2;
           a = Math.max(a, 1 - smooth(half - 0.5, half + 0.7, Math.abs(X - at)));
         }
-        a = Math.max(a, 1 - smooth(P.fill * 0.6, P.fill, t));
+        if (!paintedRoots) a = Math.max(a, 1 - smooth(P.fill * 0.6, P.fill, t));
         const o = (y * w + Math.floor(c * cw + px)) * 4, v = Math.round(255 * (0.86 + 0.14 * hash(c, px, y)));
-        rgba[o] = rgba[o + 1] = rgba[o + 2] = a > 0 ? v : 0; rgba[o + 3] = Math.round(255 * a);
+        rgba[o] = rgba[o + 1] = rgba[o + 2] = a > 0 ? v : paintedRoots ? 235 : 0; rgba[o + 3] = Math.round(255 * a);
       }
     }
   }
@@ -117,7 +119,7 @@ export function lashCellUV(cell, [across, along]) {
  */
 export const LOCK_PAGE = Object.freeze({ cells: 4, strands: 96, value: [0.85, 1], band: 0, wave: 0.4, root: 0.18, w: 512, h: 128 });
 export const LOCK_CELL0 = 200;
-export function lockPage({ w = LOCK_PAGE.w, h = LOCK_PAGE.h } = {}) {
+export function lockPage({ w = LOCK_PAGE.w, h = LOCK_PAGE.h, layered = false, scalpStylize = 0, sharedLocks = false, beardSeed = null } = {}) {
   const P = LOCK_PAGE, cw = w / P.cells, rgba = new Uint8Array(w * h * 4);
   for (let c = 0; c < P.cells; c++) for (let y = 0; y < h; y++) {
     const t = (y + 0.5) / h, root = 1 - 0.22 * (1 - smooth(0, P.root, t));
@@ -126,7 +128,51 @@ export function lockPage({ w = LOCK_PAGE.w, h = LOCK_PAGE.h } = {}) {
       // (a strand's value, its edges a touch darker: the gap between two strands)
       const v = P.value[0] + (P.value[1] - P.value[0]) * hash(c, k, 22) * (0.75 + 0.25 * Math.sin(Math.PI * f));
       const band = 1 + P.band * Math.sin(x * Math.PI * 2 * 1.5 + hash(c, 0, 23) * 6);
-      const g = Math.round(255 * Math.min(1, v * band * root)), o = (y * w + Math.floor(c * cw + px)) * 4;
+      // Long locks need groups of strands wide enough to survive the portrait mip levels.
+      // Vary the sweep across cells, keeping the strip opaque and the roots shaded.
+      let value = v * band * root;
+      if (layered) {
+        const phase = hash(c, 0, 45) * 2 * Math.PI;
+        const u = x + 0.024 * Math.sin(6 * t + phase + 2 * x) + 0.009 * Math.sin(13 * t + phase);
+        // Smooth fibre groups along the lock UVs. Wider groups survive mip filtering.
+        const noise = (v, salt) => {
+          const i = Math.floor(v), f = smooth(0, 1, v - i);
+          return (1 - f) * hash(c, i, salt) + f * hash(c, i + 1, salt);
+        };
+        const bundle = noise(u * 9, 47), fibre = noise(u * 43, 46);
+        // Offset the glint across neighbouring bundles so it breaks up along the bend.
+        const crest = 0.35 + 0.09 * Math.sin(4 * u + phase) + 0.065 * (bundle - 0.5);
+        const glint = 1 - smooth(0, 0.21, Math.abs(t - crest));
+        const sheen = glint * (0.06 + 0.14 * fibre + 0.09 * bundle);
+        value = (0.53 + 0.32 * bundle + 0.23 * fibre + 0.13 * v + sheen) * root;
+      }
+      // Broad ridges along each lock. Leave cell zero for facial hair.
+      if (scalpStylize > 0.5 && c >= (sharedLocks ? 2 : 1)) {
+        const amount = smooth(0.5, 1, scalpStylize);
+        const across = x + 0.045 * Math.sin(t * 5 + c);
+        const ridge = Math.sin(Math.PI * across);
+        const groove = 1 - smooth(0, 0.085, Math.abs(across - 0.33 - 0.08 * c));
+        const light = 1 - smooth(0, 0.29, Math.abs(t - 0.32 - 0.09 * across));
+        const volume = (0.65 + 0.29 * ridge + 0.14 * light - 0.13 * groove) * root;
+        value += amount * (volume - value);
+      }
+      // Reserve a single cell for the full beard. Fibres sweep inward
+      // toward the chin, with small bends shared by neighbouring hairs.
+      if (c === 0 && beardSeed != null) {
+        // Interpolate adjacent fibres instead of snapping to the next
+        // one when the sweep crosses a texel on a low-resolution strip.
+        const bend = 0.003 * Math.sin(34 * x + 7 * t) + 0.002 * Math.sin(72 * x - 10 * t);
+        const u = (x - 0.5) * (1 + 0.14 * t) + bend;
+        const noise = (v, salt) => {
+          const i = Math.floor(v), f = v - i;
+          return (1 - f) * hash(i, salt, beardSeed) + f * hash(i + 1, salt, beardSeed);
+        };
+        const fibre = noise(192 * u, 1);
+        const lock = noise(45 * u, 2);
+        const tip = noise(171 * u + 0.4 * Math.sin(23 * t), 3);
+        value = (0.455 + 0.23 * fibre + 0.18 * lock + 0.15 * tip + 0.05 * Math.sin(16 * t + 5 * lock)) * root;
+      }
+      const g = Math.round(255 * Math.min(1, value)), o = (y * w + Math.floor(c * cw + px)) * 4;
       rgba[o] = rgba[o + 1] = rgba[o + 2] = g; rgba[o + 3] = 255;
     }
   }

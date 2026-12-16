@@ -365,6 +365,8 @@ export function dressPlan(plan, { detail, adorn, paint, outfit, operatorPalette 
   if (detail === 'swimsuit') swimsuit(plan, figure);
   // (on the structured core, whose limbs a child's form re-rings; the deprecated streamlined core's cuffs as they were)
   else if (wantDetail) plan.body = typeof detail === 'string' ? (ctx.pelvis ? onOwnStations(clothedBody(ctx), plan) : clothedBody(ctx)) : detail;
+  // Short shins leave room for one graphic accent. Keep the boot cuff.
+  if (laws >= 26 && figure.anime && plan.style.body === 'chibi' && detail === 'clothed') delete plan.body.pads;
   // an armour build expands on every read into a kit (armor/expand.js), from the register's ring halves and the scale
   // (`with`: a kit worn over the build, after it; a head piece in it (on the cranium: a helmet, a mask) replaces the
   // armour's own helm)
@@ -382,7 +384,7 @@ export function dressPlan(plan, { detail, adorn, paint, outfit, operatorPalette 
     // a period armour, which would sit beneath it; the hardsuit's ensembles compose their own)
     const fam = wantAdorn ? armorFamily(adorn) : null, L = outfit.style?.language;
     if (fam && fam !== 'hardsuit' && L?.outer && typeof outfit.style === 'object') { const { outer: _o, ...lang } = L; outfit = { ...outfit, style: { ...outfit.style, language: lang } }; }
-    built = expandOutfit(outfit, { have: new Set(plan.segments.map((s) => s.name.replace(/[RL]$/, ''))), scale, drawn: figure.anime ? 'anime' : null }, { ...plan.palette, ...outfitTones(outfit), ...operatorPalette });
+    built = expandOutfit(outfit, { have: new Set(plan.segments.map((s) => s.name.replace(/[RL]$/, ''))), scale, drawn: figure.anime ? 'anime' : null, shirtSurface: figure.shirtSurface }, { ...plan.palette, ...outfitTones(outfit), ...operatorPalette });
     plan.garments = built.garments;
     // (a jacket's front words, the tailor's on the realistic body: layered.js hands them to the wear adapter)
     if (built.tailoring) plan.tailoring = built.tailoring;

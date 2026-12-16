@@ -5,7 +5,7 @@
  *
  *   • WHAT FLOWS: every part that says how it moves (a `rigidity` below 1 or a `material`, cloth-law.js): the cloak, a
  *     robe's or a gown's skirt, a card's drape panels, a bow's tails, a hood's liripipe (its long point, a strand of the
- *     hood's cloth). Not the realistic body's cape (kept on its skin: its edges sheared into flaps). The hair stays as it is (its own sections are the solver's too; not yet baked here), a hood's body
+ *     hood's cloth). Not the realistic body's cape (kept on its skin: its edges sheared into flaps). The hair stays fixed unless animeFlow is on, a hood's body
  *     is locked to the head (or, worn down, to the shoulders), and a card's panels under a flowing cloak keep
  *     their skin (the layers do not collide with each other yet). What is worked on the cloth (a hem's embroidery, a
  *     trim) rides the flowing vertex nearest it.
@@ -22,9 +22,10 @@
  *   heroClothRig(mesh, recipe, hero)         → flowRig's { R, skin, strings, pairs, form }, or null (nothing flows)
  *   bakeClothClips(H, clips, R, opts)        → the clips, each a function clip carrying its baked `flow` per key
  */
-import { flowRig, simulateClip } from './hero-flow.js';
+import { flowRig, simulateClip, HAIR_SECTIONS } from './hero-flow.js';
 import { layeredClip, validateRig } from './station-loft-rig.js';
 import { CLOTH_REGISTERS, clothRegisterOf, clothRigidity } from './cloth-law.js';
+import { fabricOf } from './garment-finish.js';
 
 /** the hero laws from which a hero's loose cloth flows */
 export const CLOTH_LAWS = 23;
@@ -36,6 +37,7 @@ const SOLVE = Object.freeze({ substep: 1 / 120, settle: 4 });
 const MAX_BONES = 256;
 /** the World page's seconds for a clip that carries none (the rig preview's period) */
 const PAGE_PERIOD = 3;
+const smooth = x => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x);
 /** A MOVE's cloth (a moveset's swing clip, `fn.move.family` 'swing': the whole body turned through a blow in under half a
  * second): its sway off the drape it settles to at the move's first pose kept at `share` of what the solver gives, so the
  * cloth answers the turn without its strings lagging so far behind the body that their corners tear into shards */
@@ -45,7 +47,7 @@ export const CLOTH_SWING = Object.freeze({ share: 0.2 });
 export const clothFlows = (hero) => !!hero && (hero.laws ?? 1) >= CLOTH_LAWS;
 
 /**
- * The cloth's rig: each part that flows hung on the register's strings, the hair locked. Null when nothing flows, when a
+ * The cloth's rig: each part that flows hung on the register's strings, the hair locked by default. Null when nothing flows, when a
  * strand or a curtain finds no hold on the mesh, or when the strings would carry the pack past its bones.
  */
 export function heroClothRig(mesh, recipe, hero, plan = null) {
@@ -69,12 +71,32 @@ export function heroClothRig(mesh, recipe, hero, plan = null) {
   for (const [n, S] of Object.entries(skirts)) pieces[n] = { strings: reg.strings, links: reg.links, ...S };
   if (sways) { const R0 = validateRig(recipe.rig), knee = R0.joints[R0.bones[R0.boneIndex.shankR]?.head]?.[2], hip = R0.joints[R0.bones[R0.boneIndex.thighR]?.head]?.[2], top = knee + CAPE_FROM * (hip - knee);
     for (const n of Object.keys(pieces)) if (/_cape$/.test(n) && Number.isFinite(top)) pieces[n] = { ...pieces[n], top, strings: CAPE_STRINGS, links: 2, rigidity: CAPE_SWAY, carrier: 'pelvis' }; }
-  if (!Object.keys(pieces).length) return null;
+  // Flow only the long fall and side locks. Keep the fringe and expression fixed.
+  // Explicit material and rigidity decisions on a garment take precedence.
+  const hair = {};
+  if (hero?.animeFlow && hero.head === 'anime' && !realistic) {
+    for (const [name, part] of Object.entries(recipe.parts)) {
+      if (part.rigidity !== undefined || part.material !== undefined) continue;
+      if (/^hairForm(Back[CLR]|Side[LR])$/.test(name)) {
+        const back = name.includes('Back');
+        hair[name] = { ...HAIR_SECTIONS[name], ...(back ? { damping: 3.8, stiffness: 26, sail: 3.5 } : {}), share: back ? 0.86 : 0.38 };
+      } else if (name === 'skirt_skirt' || name === 'outerSkirt_skirt') {
+        const outer = name === 'outerSkirt_skirt';
+        const fabric = outer && fabricOf(plan?.garments?.find(g => g.drapeCut === 'petal')?.petalCloth);
+        pieces[name] = { carrier: 'pelvis', strings: reg.strings, links: reg.links,
+          ...(fabric ? fabric.motion : { rigidity: outer ? 0.38 : 0.52, share: outer ? 0.58 : 0.52 }) };
+      } else if (/^adorn\.detachedSleeve[LR]$/.test(name)) {
+        pieces[name] = { carrier: 'upperArm' + name.slice(-1), layout: 'strand', links: 2, rigidity: 0.64, share: 0.25 };
+      }
+    }
+  }
+  if (!Object.keys(pieces).length && !Object.keys(hair).length) return null;
   const rec = locked.size ? { ...recipe, parts: Object.fromEntries(Object.entries(recipe.parts).map(([n, p]) => [n, locked.has(n) ? (({ rigidity: _r, material: _m, ...q }) => q)(p) : p])) } : recipe;
-  const H = flowRig(mesh, rec, { hair: false, pieces, legs: true });
+  const H = flowRig(mesh, rec, { hair, pieces, legs: true });
   if (!H.strings.length || H.R.bones.length > MAX_BONES) return null;
   ridersOf(mesh, rec, H, new Set(Object.keys(pieces)));
-  return { ...H, register: clothRegisterOf(hero) };
+  const gusts = Object.fromEntries(Object.entries(hero?.clips ?? {}).filter(([, c]) => c?.gust).map(([k, c]) => [k, c.gust]));
+  return { ...H, register: clothRegisterOf(hero), ...(hero?.animeFlow ? { animeFlow: true, gusts } : {}) };
 }
 
 /**
@@ -153,6 +175,57 @@ function closest(p, [a, b, c]) {
   const den = 1 / (va + vb + vc), v = vb * den, w = vc * den; return at([1 - v - w, v, w]);
 }
 
+// A one-way contact in pelvis space. Match each outer link to the
+// nearest slip meridian at its own height. The open front has no links
+// to pull across the slit. The slip and the fitted roots never move.
+export function skirtContact(strings) {
+  const slip = strings.filter(s => s.part === 'skirt_skirt');
+  const shell = strings.filter(s => s.part === 'outerSkirt_skirt');
+  if (!slip.length || !shell.length) return null;
+  const guides = shell.map(s => s.rest.slice(1).map(([x, y, z]) => {
+    const r = Math.hypot(x, y);
+    if (!r) return null;
+    let nearest = null, distance = Infinity;
+    for (const inner of slip) {
+      if (inner.carrier !== s.carrier) continue;
+      for (let j = 1; j < inner.rest.length; j++) {
+        const a = inner.rest[j - 1], b = inner.rest[j];
+        if (a[2] <= b[2] || z > a[2] || z < b[2]) continue;
+        const t = (a[2] - z) / (a[2] - b[2]);
+        const dx = x - a[0] - t * (b[0] - a[0]), dy = y - a[1] - t * (b[1] - a[1]);
+        const d = Math.hypot(dx, dy);
+        if (d >= distance) continue;
+        distance = d;
+        nearest = { a: inner.joints[j - 1], b: inner.joints[j], t, nx: x / r, ny: y / r,
+          ease: Math.max(0, (dx * x + dy * y) / r) * .5 };
+      }
+    }
+    return nearest;
+  }));
+  return flow => {
+    const out = { ...flow };
+    shell.forEach((s, i) => {
+      let prev = s.rest[0].map((v, k) => v + flow[s.joints[0]][k]);
+      guides[i].forEach((guide, j) => {
+        const id = s.joints[j + 1], rest = s.rest[j + 1], delta = flow[id];
+        const link = rest.map((x, k) => x + delta[k] - prev[k]);
+        if (guide) {
+          const { a, b, t, nx, ny, ease } = guide;
+          const closing = k => flow[a][k] * (1 - t) + flow[b][k] * t - delta[k];
+          const push = Math.max(0, closing(0) * nx + closing(1) * ny - ease);
+          link[0] += nx * push;
+          link[1] += ny * push;
+        }
+        // Reproject down the chain to keep the fabric from stretching.
+        const scale = s.lengths[j] / (Math.hypot(...link) || 1);
+        prev = link.map((x, k) => prev[k] + scale * x);
+        out[id] = prev.map((x, k) => x - rest[k]);
+      });
+    });
+    return out;
+  };
+}
+
 /**
  * Each clip with its cloth baked: a function clip (its own key count and flags kept) whose pose at each of the packer's
  * keys carries the strings' `flow`. `clips` the pack's clips (keyposes or function clips), `R` the body's rig they were
@@ -160,23 +233,45 @@ function closest(p, [a, b, c]) {
  */
 export function bakeClothClips(H, clips, R, { seconds = null, speeds = null, keys = 12, register = H.register ?? 'round' } = {}) {
   const reg = CLOTH_REGISTERS[register] ?? CLOTH_REGISTERS.round, out = {};
+  const separate = H.animeFlow && skirtContact(H.strings);
   for (const [name, clip] of Object.entries(clips || {})) {
     const fn = typeof clip === 'function' ? clip : layeredClip(clip, R);
     // (simulated over the seconds its consumers play it: the pack's, which the page and an export both play
     // (hero-gesture.js clothClipSeconds), an act's own clock, else the page's period)
-    const K = typeof clip === 'function' && clip.keys > 0 ? clip.keys : keys, once = fn.once === true, s = seconds?.[name] > 0 ? seconds[name] : fn.act?.seconds > 0 ? fn.act.seconds : PAGE_PERIOD;
+    const gust = Object.hasOwn(H.gusts ?? {}, name) ? H.gusts[name] : null;
+    const turn = H.animeFlow && Array.isArray(clip) && clip.some(p => p.facing);
+    const brake = H.animeFlow && fn.stop && typeof clips[fn.stop.from] === 'function' ? fn.stop : null;
+    const K0 = typeof clip === 'function' && clip.keys > 0 ? clip.keys : keys, once = fn.once === true, s = seconds?.[name] > 0 ? seconds[name] : fn.act?.seconds > 0 ? fn.act.seconds : PAGE_PERIOD;
+    // A gust drives a held pose, too. Sample it densely enough to read the recovery.
+    const K = gust || turn ? Math.max(K0, Math.min(96, Math.ceil(s * 20))) : K0;
     // simulated between the keys: `sub` samples a key, the keys among them
     const sub = Math.max(1, Math.ceil((s * SIM_HZ) / Math.max(1, once ? K - 1 : K))), M = once ? (K - 1) * sub + 1 : K * sub;
     const poses = Array.from({ length: M }, (_, m) => fn(once ? (M > 1 ? m / (M - 1) : 0) : m / M));
     const v = speeds?.[name] > 0 ? speeds[name] : 0, air = [0, -reg.travel * v, 0];
     // a held pose (a stand, a one-key clip): settled once, every key the same
-    const still = poses.every((p) => JSON.stringify(p) === JSON.stringify(poses[0]));
-    const sim = still ? simulateClip(H, [poses[0]], s, { ...SOLVE, loop: false, air: () => air }) : simulateClip(H, poses, s, { ...SOLVE, loop: !once, air: () => air });
+    const still = !gust && !brake && poses.every((p) => JSON.stringify(p) === JSON.stringify(poses[0]));
+    let sim;
+    if (brake) {
+      // Lead into the exact braking phase at the stop's sampling rate. Keep
+      // the last cycle's velocities and release the travel wind at contact.
+      const dt = s / (M - 1), period = seconds?.[brake.from] || 1;
+      const count = Math.ceil(period / dt);
+      const run = Array.from({ length: count }, (_, i) => clips[brake.from]((brake.phase + 2 - (count - i) * dt / period) % 1));
+      const speed = speeds?.[brake.from] || 0;
+      sim = simulateClip(H, [...run, ...poses], s + count * dt, { ...SOLVE, loop: false,
+        air: t => [0, -reg.travel * speed * (1 - smooth((t - count * dt) / (0.32 * s))), 0] }).slice(count);
+    } else {
+      const wind = gust ? t => {
+        const u = t / s, strength = smooth((u - 0.08) / 0.2) * (1 - smooth((u - 0.34) / 0.28));
+        return air.map((v, i) => v + strength * gust[i]);
+      } : () => air;
+      sim = simulateClip(H, still ? [poses[0]] : poses, s, { ...SOLVE, loop: !still && !once, air: wind });
+    }
     // (a move's swing calmed toward its drape, CLOTH_SWING)
     const rest = !still && fn.move?.family === 'swing' ? simulateClip(H, [poses[0]], s, { ...SOLVE, loop: false, air: () => air })[0].flow : null;
     const calm = (f) => (rest ? Object.fromEntries(Object.entries(f).map(([q, v]) => [q, rest[q] ? v.map((x, a) => rest[q][a] + (x - rest[q][a]) * CLOTH_SWING.share) : v])) : f);
     const flowAt = (k) => (still ? sim[0].flow : calm(sim[(k - (k % reg.hold)) * sub].flow));
-    const flows = Array.from({ length: K }, (_, k) => flowAt(k));
+    const flows = Array.from({ length: K }, (_, k) => separate ? separate(flowAt(k)) : flowAt(k));
     const baked = (phase) => { const k = once ? Math.round(Math.max(0, Math.min(1, phase)) * (K - 1)) : ((Math.round(phase * K) % K) + K) % K, p = fn(phase); return { ...p, flow: p.flow ? { ...p.flow, ...flows[k] } : flows[k] }; };
     out[name] = Object.assign(baked, fn, { keys: K });
   }

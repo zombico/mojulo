@@ -77,3 +77,32 @@ describe('hero-mint: the one way a run mints or remakes a hero', () => {
     expect(rolled.print).toBe(fingerprint({ spec: rolled.order.spec, light: { light: true } }));
   }, 120_000);
 });
+
+describe('figure generation at the hero door', () => {
+  for (const [ref,spec] of [
+    ['hm_real90',{cast:'female',form:'realistic',physique:'athletic',face:{seed:7,ethnicity:'east-asian'}}],
+    ['hm_anime_fit',{cast:'female',head:'anime'}],
+  ]) it('stores the current generation and retains it through a remake '+ref, async () => {
+    const result = await mintSolidHandler({kind:'layered',via:'hero',ref,spec});
+    expect(result.ok).toBe(true);
+    const saved = SketchRepository.getByRef(ref).manifest;
+    const expected = spec.head === 'anime' ? {animeNeck:'segmented',animeElbows:'rotor',
+      animeShoulders:true,animeWrists:true,animeKnees:true,animePelvis:true} :
+      {physique:{from:'athletic',laws:90}};
+    expect(saved.hero).toMatchObject(expected);
+    expect(heroRemakeOps({spec},saved)[0].value).toMatchObject(expected);
+  },240000);
+
+  it('retains older and partially upgraded bodies unless explicitly changed', () => {
+    const spec = {head:'anime',cast:'female',form:'tiered'};
+    const old = {hero:{...spec,laws:24,animeKnees:true}};
+    const kept = heroRemakeOps({spec},old)[0].value;
+    expect(kept.laws).toBe(24);
+    expect(kept.animeKnees).toBe(true);
+    expect(kept.animePelvis).toBeUndefined();
+    const real = {cast:'male',form:'realistic',head:'landmark'};
+    const saved = {hero:{...real,physique:{from:'heavyset',laws:77}}};
+    expect(heroRemakeOps({spec:real},saved)[0].value.physique).toEqual(saved.hero.physique);
+    expect(heroRemakeOps({spec:{...real,physique:'athletic'}},saved)[0].value.physique.laws).toBe(77);
+  });
+});

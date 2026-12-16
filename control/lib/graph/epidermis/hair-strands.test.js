@@ -2,7 +2,7 @@
 // laws 7): the page is the same page every time, filled at the root and open between its strands toward the tip; each
 // cell its own lay; a card is full width to its end, each point its place across and along it, its cell by its index.
 import { describe, it, expect } from 'vitest';
-import { strandPage, strandCellUV, STRAND_PAGE } from './hair-strands.js';
+import { lockPage, strandPage, strandCellUV, STRAND_PAGE } from './hair-strands.js';
 import { stripMesh, HAIR_CARD } from './hair-depict.js';
 
 describe('the strand page', () => {
@@ -50,4 +50,32 @@ describe('the alpha card', () => {
     // (two cards, two cells)
     expect(C.uv[0][2]).not.toBe(C.uv[8][2]);
   });
+});
+
+it('gives loose layers distinct opaque strands in the same strip', () => {
+  const opts = { w: 256, h: 64, layered: true };
+  const { rgba } = lockPage(opts);
+  expect(rgba).toEqual(lockPage(opts).rgba);
+  expect(rgba).not.toEqual(lockPage({ ...opts, layered: false }).rgba);
+  expect(rgba.every((v, i) => i % 4 !== 3 || v === 255)).toBe(true);
+});
+
+it('lights the upper bend of loose locks and preserves the reserved beard cell', () => {
+  const opts = { w: 256, h: 64, beardSeed: 4 };
+  const base = lockPage(opts).rgba, layers = lockPage({ ...opts, layered: true }).rgba;
+  const mean = y => {
+    let total = 0;
+    for (let x = 64; x < 256; x++) total += layers[4 * (256 * y + x)];
+    return total / 192;
+  };
+  expect(mean(22)).toBeGreaterThan(mean(48) + 8);
+  expect(mean(48)).toBeGreaterThan(mean(0));
+  expect(layers.every((v, i) => i % 1024 >= 256 || v === base[i])).toBe(true);
+});
+
+it('keeps facial texture cells unchanged when sculpting the scalp', () => {
+  const opts = { w: 256, h: 64, beardSeed: 4, layered: true, sharedLocks: true };
+  const base = lockPage(opts).rgba, sculpt = lockPage({ ...opts, scalpStylize: 1 }).rgba;
+  expect(sculpt.every((v, i) => i % 1024 >= 512 || v === base[i])).toBe(true);
+  expect(sculpt.some((v, i) => v !== base[i])).toBe(true);
 });

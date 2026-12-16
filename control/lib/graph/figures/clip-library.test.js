@@ -101,3 +101,27 @@ describe.skipIf(!existsSync(UAL))('against the library\'s mannequin', () => {
     expect(worst).toBeLessThan(5);
   }, 120000);
 });
+
+it('bakes knee correction from the retargeted leg without changing the bone track', async () => {
+  const pack = await heroine(), lib = await loadClipLibrary('quaternius-ual');
+  const T = tposeFrames(pack.bones);
+  const [hip, knee, ankle] = ['rightUpperLeg', 'rightLowerLeg', 'rightFoot'].map((name) => T.findIndex((b) => b.vrm === name));
+  const anchor = (i) => ({ bone: pack.bones[i].id, at: [0, 0, 0] });
+  const correctives = {
+    joints: { hip: anchor(hip), knee: anchor(knee), ankle: anchor(ankle) },
+    targets: [{ driver: { bend: 'hip', joint: 'knee', to: 'ankle', from: 0, full: 120 } }],
+  };
+  const hub = lib.clips.Jog_Fwd_Loop, opts = { keys: 17, once: true };
+  const plain = retargetClip(pack, hub, opts);
+  const clip = retargetClip({ ...pack, correctives }, hub, opts);
+  expect(plain.cw).toBeUndefined();
+  expect(clip.b).toEqual(plain.b);
+  expect(clip.cw).toHaveLength(clip.k);
+  expect(Math.max(...clip.cw) - Math.min(...clip.cw)).toBeGreaterThan(0.3);
+  for (let k = 0; k < clip.k; k++) {
+    const [h, j, a] = [hip, knee, ankle].map((i) => keyOf(clip, T.length, k, i).head);
+    const angle = deg(unit(j.map((v, i) => v - h[i])), unit(a.map((v, i) => v - j[i])));
+    const u = Math.min(1, angle / 120);
+    expect(Math.abs(clip.cw[k] - u * u * (3 - 2 * u))).toBeLessThan(0.002);
+  }
+}, 60000);
