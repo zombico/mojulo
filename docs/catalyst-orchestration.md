@@ -315,3 +315,5 @@ For this published build the five JSON inputs totalled 1,499,371 bytes. The inde
 Test Smart Clone as a way into an existing project. Keep new decisions local to the adopted copy and mark earlier rationale unknown. Separate the ability to inspect a recipe, regenerate it, and run a complete build. A candidate book that passes a recipe comparison still needs its shell, project scripts and assets. Review code before executing a cloned build.
 
 This result supports reducing bespoke instructions for locating existing rules and their dependencies. The native starter still did substantial work. The next test should withhold the matching starter or use an exported project that diverged from it. Require the agent to preserve a hand-authored change before allowing any regeneration.
+
+[Study 32](cosmos-resonances.md) inventories the existing Cosmos combinations and compares declared intent with compiled companions.
