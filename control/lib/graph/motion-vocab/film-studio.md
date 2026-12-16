@@ -173,3 +173,117 @@ gate advises and never refuses.
 - The film shot in mojulo draws the cast in its own light, not the set's, with no shadow on the ground, and stands no
   props (the `scene-film` manual's list).
 - Panel edits are written as script and coverage changes in words; a panel cannot be dragged.
+
+## Direct a short cutscene from an event
+
+For live coverage put `cinematic` in a gameworld story moment in place of beats. For example, with a guardian in the cast and a gate level:
+
+```json
+{
+  "id": "arrival",
+  "where": { "level": "gate", "place": "pocket" },
+  "when": { "reach": true },
+  "who": ["guardian"],
+  "cinematic": { "event": "boss-entrance", "treatment": "intimidation", "duration": 8, "seed": 42 }
+}
+```
+
+The hero is the viewpoint. The first named cast member gets the reveal. Three timed camera beats use the stage's entities. The director issues no movement, teleport or level load. Existing story controls, flags and triggers still apply. Use a staged prologue with keep for a same-page handoff. The camera describes the event. Author any actual transformation, entrance animation or victory logic separately.
+
+For a film, put the same cinematic object on a film.order event instead of script. Give it notes, a place and an ordered who list such as ["hero","guardian"]. The first part takes the viewpoint, the second the reveal. The studio supplies a timed silent hold and keyed coverage on the supplied set. Review the boards and shoot normally. Reference the resulting film on a game flow cinematic step for video playback. A rendered film uses authored marks and has no access to a live save.
+
+Events are boss-entrance (two parts required), discovery, transformation and victory. Treatments are classic, intimidation or wonder. Duration is 4 to 60 seconds, default 8. Choose a fresh integer seed per creation and retain it on revision. The default is 0. The seed varies opening frame, lens, side and cut timing. A pre-existing screenplay with cinematic uses its own clock, with the shot spans scaled to fit.
+
+### Stage an entrance
+
+Set `cinematic.blocking` to true on the story moment or film order event to add movement. Omit it to retain camera-only coverage. Blocking needs a viewpoint and a second character. The seed picks the direction and distance of the approach independently of the camera. A boss approaches directly, discovery and victory use a more lateral path.
+
+In a game the first named NPC walks toward a mark near its stand, then faces the story location or the stage start. The director tries the mirrored side and shorter strides to clear other named stands and the anchor. The level handles pathfinding and obstacles. An occupied destination with no alternative is reported as unplaced. The hero stays under the usual game controls outside the scene. The NPC stays at its new position after the scene, so a repeat trigger can start at the destination.
+
+In a film order the first actor watches the second walk to a mark and turn toward them. The generated marks and silent screenplay are editable. The duration includes the walk, turn and pauses on an unobstructed set. A route around furniture may take longer. An existing screenplay keeps its authored blocking.
+
+### Direct a silent performance
+
+Add `"performance": true` to the cinematic object for a seeded delivery, or choose `"restrained"` or `"expressive"` explicitly. With the same seed, changing delivery keeps the framing choices and cut times. A victory can be a bow answered with a nod or a cheer answered with applause. The transformation keeps focus on the changing character. Supply the transformation effect separately.
+
+In the studio, performance adds face beats and rig gestures to silent scenes. Combined with blocking, it trades part of the final hold for a pause before moving. Spoken scripts retain their own performances. In a live game, figures with compatible clips follow the scene clock without dialogue. Walking takes priority, and skipping clears the take. A shared figure uses the first cast member's take. Faces require a figure with face tracks.
+
+### Direct a sequence with dramaturgy
+
+Use the existing `forge_motion` film order. Add `dramaturgy` to turn notes-only events into timed silent scenes with editable coverage. Omit it to keep the ordinary unwritten drafts. For example, try this order with the same cast and different arcs.
+
+```json
+{
+  "film": {
+    "order": {
+      "cast": { "ana": {}, "ben": {} },
+      "dramaturgy": { "arc": "suspense", "duration": 15, "seed": 22 },
+      "events": [
+        { "id": "intent", "notes": "Ana waits.", "moment": { "opens": "visitor" } },
+        { "id": "anticipation", "notes": "Stay with Ana.", "moment": { "delays": "visitor", "withhold": true } },
+        { "id": "reveal", "notes": "Ben appears.", "moment": { "resolves": "visitor", "importance": 1 } },
+        { "id": "reaction", "notes": "Ana reacts." }
+      ]
+    }
+  }
+}
+```
+
+- Choose `escalation` (default), `explosive`, `suspense`, `heroic`, `comedy` or `sakuga`. Supply an integer seed for reproducible alternatives. The default is 0. An agent can pick a fresh seed per order and keep it for revisions.
+- Use 1–128 events. Total planned seconds default to six per event. Allow 2–60 per event, or 4–60 when requesting `blocking: true` for staged approaches. Performance defaults to automatic intensity. Choose false, "restrained" or "expressive" to override.
+- An event's `moment.type` may be intent, anticipation, commitment, release, transit, interruption, contact, reveal, reversal, reaction, consequence or resolution. An exact event ID supplies the type. Otherwise the planner uses position. Notes describe the desired action for collaborators. Supply actual choreography separately.
+- Name one question or a list in `opens`, `delays` and `resolves`. A question must already be open before a delay or resolution. Unresolved endings get advice. Use `withhold` to frame the first performer throughout a scene. Check the background for spoilers. Set `importance` from 0 to 1 to influence emphasis.
+- Inspect `dramaturgy.beats` and the film book. Each beat has an onset `at`, planned film time `cue` at the feature shot's centre, `seconds`, pending questions, a share of 100 emphasis points, and a proposed cinematic direction. The sakuga peak adds native inserts and a hold. Set `impactFrames: false` to omit the ink frame. Check native film or contact frames for these effects.
+- Revise through the film's existing patch operation, for example set `/order/dramaturgy/arc` or `/order/events/1/moment/withhold`. An event supplied with a script or cinematic keeps it. Editing the generated script, marks or cinematic by hand also protects that scene from reflow. Authored timing and changes in edit order can shift playback away from planned cues. Check the studio advice and review changed boards.
+
+Run `node scripts/drama-preview.mjs study --still` from control for a contact comparison. Omit `--still` for 360 numbered frames at 24 fps plus data.json. The study uses the native camera plans with the same hand-keyed dummy poses across five edits.
+
+### Direct a contested handoff in a game
+
+Place one `exchange` beat inside `levels[id].scenes[].beats` in a gameworld recipe. Steel Serpents uses this in Hidden Jericho's engineering lab after the last terminal. The cast order is giver, then taker. The prop and optional headgear are separate named bodies. Before the exchange, bring the actors to opposite marks facing each other and, if using headgear, pin it to the taker's head. The Steel Serpents recipe shows the entrance, dialogue and exit around this beat.
+
+```json
+{
+  "exchange": {
+    "cast": ["hero", "krait"],
+    "prop": "keycard",
+    "centre": [102.7, 51.1],
+    "heading": 90,
+    "departure": [[100, 52.2], [96.65, 53.95]],
+    "looseProp": "krait-prop",
+    "propWidth": 0.086,
+    "approach": 2.25,
+    "duration": 2.8,
+    "treatment": "espionage"
+  }
+}
+```
+
+Use world metres on a flat set with clear sight lines. Heading in degrees points from the card toward the giver. Allow about two metres on either side of the card for the starting marks. Duration controls the reach through recovery (2.6–6 seconds). The slide, hesitation, separation and reveal have their own timing. The card follows the taker's left hand until its next glide, spawn or exit. If you supply `headgear`, the dropped accessory remains on set. With neither accessory, the camera catches the taker's reaction during recovery. A skip lands the final positions and prop state.
+
+For a split decision, pin a second object to the taker's hand before the scene and name it in `looseProp`. Use this option on its own, without `headgear`. Contact knocks both objects loose. The overhead shot establishes their positions, then the giver takes the second object while the taker claims the original and leaves first. Both follow their new owners until released or removed. The drop and pickups add time to the scramble. Use `approach` (1–4 seconds) to pace the walk and `propWidth` in metres for closer coverage of small objects.
+
+Choose `suspense` for a longer hesitation, `impact` for a sharper collision, or `espionage` for a measured exchange. Set an integer `seed` to lock the coverage, otherwise the level or world supplies it. Check camera clearance in the final room. These are authored paths and joint attachments on Mojulo's rigged heroes. There is no contact physics or automatic set clearance.
+
+For an editable starting point, `planExchange(spec, seed)` in `shoot/exchange.js` returns ordinary shot, do and wait beats with cue times in seconds. It uses Film Studio's drama planner to choose camera treatments. Game playback runs on the native scene clock. The shorthand belongs to the gameworld reader. For direct play scenes, use the expanded beats.
+
+From control, run `node scripts/spikes/jericho/build.mjs --rehearse --treatment impact --seed 789 --out /tmp/steel` for the lightweight wardrobe and blocking pass. Open engineering-lab.html and advance dialogue to play it. Use `--inline-cast --level engineering-lab --review hold-up` in place of `--rehearse` to build the actual room and detailed cast. Both review modes bypass progression. Omit the review flags for normal play.
+
+### Reveals and reactions
+
+A gameworld scene can use four more standalone beats. For direct play, expand them with
+`directLevelScene(scene, seed, world.levels)` from `shoot/exchange.js` before reading the play.
+The individual planners live in `shoot/reveal.js`. Use world coordinates in metres and time in seconds.
+
+- `scaleReveal` frames a subject past a foreground observer. Supply `subject`, `observer` and `target` foot positions, subject `height` and `seconds`. The seed varies the shoulder offset on the selected `side` (1 or −1). Check clearance at the actual marks.
+- `reactionChain` holds for an optional `delay`, then plays a timed `clip` on `who` while cutting to `from`. Give the actor's destination `at`, `face` in degrees and `seconds`. The layered cast supports `lookUp`, `flinch` and `regret`. Use `lookH` and `fov` to refine the close-up.
+- `visualCallback` recalls a fixed shot by `level`, `scene` and zero-based beat `index`. Give the original and new subject positions as `origin` and `target`, plus `seconds`. Optional `scale` changes the camera distance. The same subject id must exist in both scenes. The camera keeps its lens and bearing without replaying the opening passage.
+- `destructionTransition` moves `subject` to `sinkTo` over `seconds` under a fixed camera at `from`. Give one to twelve `impacts` in order. The final smoke cue hides the original and spawns the dormant `successor` with smoke at `revealAt`. Follow this beat with a camera on the successor. Debris is visual and has no gameplay collisions.
+
+See the `aftermath` level of `scripts/spikes/jericho/world.json` for the complete sequence.
+
+### Blocking a vehicle boarding
+
+Set `handsFree: true` on a gameworld scene to let the pilot's acting clips control both arms during directed shots. A shot can override the scene default. Returning to gameplay restores the held prop without changing inventory.
+
+For a roll-on cargo conversion, set `ground.building.cargoBay` to the id of an `attackSub` machine in a sea pen with `harbor: true`. Keep `rampOpen: true` on each shot during boarding. Allow 1.65 seconds to lower the door before entry and another 1.65 to seal it once the passenger clears the threshold. The ramp is visual geometry. Author a glide through its marks, then move both actors by the same displacement on the same clock. The conversion uses a 56 m hull inside the supply ship’s 70 m footprint. Surface the carrier and bring its stern to the quay before opening. The local hinge is 27.3 m toward the quay and 9.85 m above the keel. The open lip is 33.173 m toward the quay and 11.5 m above the keel. The passenger in Aftermath folds to roughly 6 m wide and 5 m high before crossing the 7.92 m wide hatch and ramp.

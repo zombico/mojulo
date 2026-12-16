@@ -25,7 +25,7 @@ import { fileURLToPath } from 'node:url';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 // (in the order they import each other: each module's imports are the lifted exports of those before it)
-const MODULES = Object.freeze(['parts.js', 'assemble.js', 'body.js', 'clips.js', 'pilot.js', 'figure.js', 'hangar.js']);
+const MODULES = Object.freeze(['parts.js', 'assemble.js', 'identity.js', 'body.js', 'clips.js', 'pilot.js', 'figure.js', 'hangar.js']);
 // (what a module imports from outside the frame's folder, and what stands for it in the kernel)
 const OUTSIDE = Object.freeze({
   '../city/plan/dice.js': ['mulberry32', 'strHash'],

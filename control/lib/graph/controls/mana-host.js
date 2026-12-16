@@ -99,7 +99,7 @@ export function buildManaHost() {
       const now = rt.state().screen, opened = now !== shown;
       shown = now;
       let did = false;
-      const pads = pad && typeof navigator !== 'undefined' && navigator.getGamepads ? navigator.getGamepads() : [];
+      const pads = pad && typeof navigator !== 'undefined' && navigator.getGamepads ? (typeof window !== 'undefined' && window.__mojReadPads ? window.__mojReadPads() : navigator.getGamepads()) : [];
       if (!now) {
         // no screen up: the pads are play's; a press only tells the HUD's prompts which pad is in hand
         prev.clear(); due.clear();

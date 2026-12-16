@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { facesToStl } from './scene-stl.js';
+import { facesToStl, applyTransform, transformPositions } from './scene-stl.js';
 
 // A minimal unit quad on the ground plane (z=0), corners in TL,TR,BR,BL order.
 function quad(fill = '#808080', extra = {}) {
@@ -144,4 +144,18 @@ describe('facesToStl', () => {
     });
     expect(facesToStl({ faces: [degenerate] })).toBeNull();
   });
+});
+
+it('bakes repeated positions with exactly the scalar transform bytes', () => {
+  const input = new Float32Array([0, -0, 1, 1.7, -2.3, 8, 0.000001, 3000, -7]);
+  const original = input.slice();
+  for (const rotZ of [0, Math.PI / 2, -0.37, undefined]) {
+    for (const scale of [0, -3, 1.1, undefined]) {
+      const t = { rotZ, scale, pos: [-0, 0.36, 5] };
+      const expected = new Float32Array(input.length);
+      for (let i = 0; i < input.length; i += 3) expected.set(applyTransform(t, ...input.subarray(i, i + 3)), i);
+      expect(new Uint8Array(transformPositions(t, input).buffer)).toEqual(new Uint8Array(expected.buffer));
+    }
+  }
+  expect(input).toEqual(original);
 });

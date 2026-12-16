@@ -16,6 +16,9 @@
  */
 import { randomInt } from 'node:crypto';
 import { SCORE_MOODS, fieldScore } from './field-score.js';
+import { normalizeBeatsManifest } from './beats-manifest.js';
+import { expandBeatsManifest } from './beats-authoring.js';
+import { cueTuning } from './cue-tuning.js';
 import { readCast } from './casting.js';
 import { CLUB_MOODS, clubScore } from './club-score.js';
 
@@ -58,7 +61,7 @@ export function parseFieldSpec(spec) {
   if (s.role !== undefined) {
     if (!FIELD_ROLES.includes(s.role)) throw new Error(`field score: role '${s.role}' — the roles: ${FIELD_ROLES.join(', ')}`);
   }
-  const out = { mood: s.mood, ...(club ? { style: 'club' } : {}) };
+  const out = { ...cueTuning(s), mood: s.mood, ...(club ? { style: 'club' } : {}) };
   if (s.seed !== undefined) out.seed = s.seed;
   if (s.game !== undefined) out.game = s.game;
   if (s.role !== undefined) out.role = s.role;
@@ -98,6 +101,15 @@ export function fieldCue(parsed, { fallbackSeed } = {}) {
   if (!isSeed(seed)) throw new Error(`field score '${parsed.mood}' needs a seed — give score.seed, or let compose_world / create_beats roll one`);
   const opts = { seed, identity: parsed.game, ...(parsed.cast ? { cast: parsed.cast } : {}) };
   const m = parsed.style === 'club' ? clubScore(parsed.mood, opts) : fieldScore(parsed.mood, opts);
+  if (parsed.bpm !== undefined) m.bpm = parsed.bpm;
+  if (parsed.mix) {
+    // Band templates supply trims during expansion. A fader is relative to
+    // those defaults, so setting it to zero must preserve the original mix.
+    const defaults = expandBeatsManifest(normalizeBeatsManifest(m));
+    const trims = new Map(defaults.parts.map(p=>[p.name,p.trim ?? 0]));
+    m.parts = m.parts.map(p => Object.hasOwn(parsed.mix,p.name)
+      ? { ...p, trim:Math.max(-40,(trims.get(p.name) ?? 0)+parsed.mix[p.name]) } : p);
+  }
   return parsed.loudness === undefined ? m : { ...m, export: { ...(m.export ?? {}), normalize: { ...(m.export?.normalize ?? {}), lufs: parsed.loudness } } };
 }
 

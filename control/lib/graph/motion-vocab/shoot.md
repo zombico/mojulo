@@ -11,6 +11,77 @@
 
 A shoot plan lives on a world's recipe (`manifest.shoot`). `forge_motion { subject: { world_ref }, shoot: { plan } }` writes it, `shoot: { ops }` edits it, `shot: { motion: 'plan' }` beside either renders it in the same call, and the World page (`/api/sketches/<ref>/world`) draws every camera as an object: its frustum at the lens's field of view, the line to its point of interest, its motion path with a dot per frame (the spacing is the ease, as in an AE motion path), a diamond per key (white for hold), and a panel with the shots, a scrubber and LOOK THROUGH.
 
+## Scout a sequence before writing
+
+Ask `shoot: {}` for subject IDs and up to 80 named face groups. For example:
+
+```json
+{"subject":{"world_ref":"sk_example"},"shoot":{"scout":{"on":"walker:0","preset":"pursuit","seconds":6,"gestures":[4.3],"preview":true},"size":{"width":1280,"height":720}}}
+```
+
+Use `on` for one moving subject or `group` for a static face group with height. Set its front with `heading` in degrees from +x. For instance, `scout: {group:'terminal',heading:90,preset:'architecture',preview:true}`. Whole-object views fit the bounding corners and return editable position and aim keys. Other shots return framing words. Moving subjects use height, so check wide vehicles.
+
+| preset | three consecutive beats |
+|---|---|
+| classic (default) | establish / track / resolve |
+| pursuit | chase / pace / intercept |
+| discovery | approach / notice / reveal |
+| architecture | site / facade / corner |
+| product | hero / detail / signature |
+| confrontation | tension / challenge / reaction on one subject |
+
+- Set `start` in world seconds and `seconds` from 1 to 60. The scout samples scheduled movement up to 12 Hz (240 intervals maximum). A turn or speed change within 11% of the total span either side of a planned cut can shift it. Explicit `gestures` are world times and take priority. Read `decisions` for the timing and reason. Set `motion:false` to disable inference.
+- Both candidates stay on one side relative to the heading. Lock `side` to left or right when needed. Five rays per beat test static faces up to 90% of the distance to the subject. Fewer blocked samples wins, then fewer composition notes, then higher visual score. Left breaks ties.
+- The score uses one 96px depth raster per shot. It weights the share of distinct silhouette edges (45%), mean outline contrast (30%), quiet background (20%) and a little near geometry along the sides (5%). Inspect the individual readings. This heuristic can favour a bright edge over meaningful action. It cannot see texture, shadows or acting.
+- `preview:true` writes only the selected take's flat-colour PNG at `preview.path`. Static groups and live actors at spawn use one frame per shot. Scheduled movement gets two, plus a middle frame for risk or a nearby action cut. Moving subjects use a blocking dummy (approximate colour with `fill:'#ff9045'`). Above 30,000 faces or outside 1:4 to 4:1 the visual pass is skipped and the geometric checks remain.
+- The scout leaves the stored plan untouched. Edit the returned keys and spans as needed. Send `shoot: {plan:result.plan,size:result.size,contact:3}` to **replace** the stored plan and inspect actual rendered frames. Render with `shot:{motion:'plan',params:result.size}` after review. Keep the same size when editing. Combined calls use shot dimensions over shoot.size. Stored positions stay fixed when exporting at another aspect.
+
+From control, run `node scripts/scout-examples.mjs` for the pier examples. The adaptive sheet uses a proxy. The movement strip places the sample mesh at each shot's midpoint using the same cameras.
+
+### Compose around an action
+
+For a running jump use a moving figure ID from `shoot: {}`. Supply one blocking pose per shot. The sequence sets cut times and preferred angles. Action framing fits the entire projected pose in place of the usual shot sizes.
+
+```json
+{"subject":{"world_ref":"sk_example"},"shoot":{"size":{"width":1280,"height":720},"scout":{"on":"walker:0","preset":"pursuit","action":{"poses":["anticipation","leap","landing"],"styles":["athletic","heroic","impact"]},"preview":true}}}
+```
+
+- Pick `sprint`, `anticipation`, `leap`, `twist`, `landing` or `recovery`. An individual entry can instead be a joint map with [x,y,z] positions relative to the subject's ground origin, in standing heights. +x is forward, +y left and +z up. Supply hips, chest, head and both sides of UpperArm, LowerArm, Hand, UpperLeg, LowerLeg, Foot and Toes (e.g. leftUpperArm). Use actual joint positions, not local bone rotations.
+- Use `style` across a cut or `styles` for three separate choices. Athletic favours a lateral view, kinetic a wide low lens, heroic a low three-quarter, acrobatic a raised angle, impact a close wide lens, spectacle more environment, intimate a front-biased longer lens and handheld a gentle camera shake. These are preferences. All keep the full pose.
+- Each candidate projects the joints, measures limb shortening, spacing, torso and head clearance, projected spine length and front-facing angle, then checks three sightlines through static geometry. The next shot favours a change of at least 30 degrees. Inspect `comparisons[].poses` for the chosen bearings (unsigned from front), elevation, metrics and blocked rays.
+- The preview draws one articulated dummy per shot at its midpoint. This is blocking. The resulting subject-relative keys move with the subject, but the poses do not write animation, extract live joint transforms or guarantee framing between beats. Check the actual performance with a rendered contact sheet. The separate composition notes still assume a standing subject.
+- From control, run `node scripts/action-studies.mjs` to compare the pursuit full-body camera with the action solver on identical geometry.
+
+### Seeded two-person fight coverage
+
+Choose two distinct walker or human entity IDs from `shoot: {}`, already staged in the world.
+
+```json
+{"subject":{"world_ref":"sk_example"},"shoot":{"size":{"width":1280,"height":720},"scout":{"preset":"fight","on":"walker:0","against":"walker:1","seed":91,"preview":true}}}
+```
+
+Omit seed for a fresh take through forge_motion. It returns the generated unsigned 32-bit seed. Repeat the same inputs, seed and world for the same cameras. Save the plan itself to retain a cut across solver changes. The pure JS function defaults to seed 0.
+
+The seed steers lens, preferred bearing, elevation, padding, arc, lift and distance change independently per shot. The face-off and response frame both bodies. The exchange frames the upper bodies. Candidates keep screen order, reward space between heads and visible hands, and test static obstructions at five marks per shot. The camera stays on one side of the performers' shared line. Set side to left or right to lock it. A seed changes the camera choices, not the choreography.
+
+The preview turns the dummies toward one another. To change the three beat poses, supply `pairs: [["ready","ready"],["reach","cover"],["recoil","return"]]` in on / against order. Each entry also accepts a custom joint map as described above. This is an alternative to the single-figure action field. Review overlaps and distances on the real performers. The scout writes no animation. It bakes editable world-space keys from sampled positions, so re-scout after blocking changes. Live actors are estimated at spawn. A crossing between samples can still break continuity.
+
+From control, run `node scripts/fight-studies.mjs` to compare seeds. The optional `scripts/fight-motion.mjs` demo interpolates the dummy poses for a moving-camera comparison, with a raw video pipeline in its header.
+
+### Seeded cinematic events
+
+A shoot plan's optional `cinema` field works on any world shot. Supply it on `shoot.plan` with your existing cameras and shots, or on `shoot.scout` to include it in a proposed cut. For example:
+
+```json
+{"subject":{"world_ref":"sk_example"},"shoot":{"size":{"width":1280,"height":720},"scout":{"preset":"fight","on":"walker:0","against":"walker:1","seconds":3,"seed":93,"cinema":{"events":[{"at":1.425,"point":[0,0,1.56],"trails":[[-0.54,0,2.24],[0.54,0,2.24]]}]},"preview":true}}}
+```
+
+- Mark 1–16 events in world seconds. Each point is an authored [x,y,z] position in the world's own units. Up to eight optional trail origins per event draw tapered light streaks toward that point. Place these marks on an existing animation. The primitive does not add performers, props or collision detection.
+- Omit the scout seed for a fresh take. A fixed scout seed repeats the camera and defaults the treatment seed. Set `cinema.seed` separately to change the treatment with the same camera preferences, or pin `cinema.style` and vary particle placement. For identical cameras across grades, edit the saved plan directly. Remove the resolved style before changing the seed if you want a fresh style draw. Direct plans default to seed 0.
+- Styles are `samurai` (warm monochrome), `anime` (cel colour and speed lines), `fantasy` (cool low light), `realism` (subtle film colour) and `graphic` (limited palette and halftone). The grade spans the whole plan. Events drive a local speed ramp, lens impulse, edge light, exposure, trails and sparks. Authored shot time maps take priority over automatic ramps.
+- The scout preview, world contact sheet and world plan raster captures use the shared colour and effects pass. The live page and DCC exports do not bake these raster effects. The lighting is a screen-space approximation. A projected mark does not test foreground occlusion. Check the full cut for intervening geometry.
+- From control, `node scripts/clash-studies.mjs data/clash --movie` generates a numbered 20 fps PNG sequence and a labelled still for each treatment. The example adds its own theatrical light props and reserves camera headroom for them. The plain scout uses the world's existing geometry and paired blocking dummies.
+
 ## After Effects → plan
 
 | After Effects | Plan |
@@ -148,3 +219,19 @@ Recipes: a wormhole = a `pipe` `along` the flying camera; a corridor = `{ kind: 
       { t: 3, pos: { follow: 'car:3', offset: [-3.5, 0, 1.3], frame: 'subject' }, poi: { follow: 'car:3', offset: [4, 0, 0], frame: 'subject' } } ] } ],
   shots: [ { name: 'Establishing', camera: 'crane', span: [0, 4] }, { name: 'Pick up the car', camera: 'chase', span: [0, 6] } ] }
 ```
+
+### Sakuga timing and impact inserts
+
+Add this cinema object to a world shoot plan or scout. Choose an event time in world seconds and the point of emphasis in world coordinates.
+
+```json
+{"cinema":{"seed":42,"style":"anime","sakuga":{"intensity":0.85,"impactFrames":true,"smear":true,"cuts":true},"events":[{"at":1.25,"point":[0.27,0.15,1.51]}]}}
+```
+
+At 24 fps the sampled film uses threes in anticipation, twos building toward the event, ones in the rush and a seeded hold. The camera clock runs continuously. Other rates scale the intervals. The original shot duration stays fixed. Explicit time and grain take precedence. With cuts enabled, short lens inserts reframe the event from the same camera position. The source plan stays editable.
+
+Set impactFrames to false to suppress the single high-contrast ink frame. Ordinary cinema sparks and exposure remain. Preview the edit at playback speed before publishing. Use cuts and smear independently. Intensity controls hold duration and insert strength. Zero bypasses the extra edit.
+
+For a skeletal smear, pass two world-space pose dictionaries and chains of joint names to skeletalSmear in shoot/sakuga.js. Use the returned faces directly in a depth renderer or pass their corners as event.sweeps (up to 32 quads) for projected ink ribbons. The latter are overlays without depth testing. The compiler cannot infer joints from arbitrary world pixels. The static scout sheet does not play the edit. Live game playback is unchanged.
+
+Run `node scripts/sakuga-study.mjs /tmp/study 42 anime` from control to render the two-performer rehearsal as numbered PNGs and a sampled camera log. Try 93 graphic for the second treatment.

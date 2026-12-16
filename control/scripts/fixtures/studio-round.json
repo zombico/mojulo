@@ -1,0 +1,168 @@
+{
+  "id": "sunset-post",
+  "name": "Sunset Post",
+  "seed": 306,
+  "mode": "autonomous",
+  "brief": "Make me a little seaside village where I play as a courier delivering parcels before sunset. I want it to feel like a cozy summer adventure.",
+  "rail": {
+    "from": "fable-of-artesia",
+    "size": "designed",
+    "departs": {
+      "level": "One compact seaside village",
+      "action": "Deliver parcels to neighbors before sunset",
+      "character": "A village courier",
+      "world": "A quiet summer shore"
+    }
+  },
+  "intent": {
+    "from": "top-down-adventure"
+  },
+  "camera": "top-down",
+  "loop": {
+    "moment": [
+      "walk",
+      "explore",
+      "deliver parcels"
+    ],
+    "encounter": "Follow the village lanes and bring three parcels to their doorsteps before sunset.",
+    "reward": "Three grateful neighbors and the evening free.",
+    "session": "One short afternoon delivery round."
+  },
+  "style": {
+    "kit": "isekai-garden",
+    "look": "a cozy summer seaside village, terracotta rooftops, ivory plaster, turquoise water, honey-colored footpaths, pink hollyhocks and warm late-afternoon sunshine",
+    "hour": 17
+  },
+  "characters": {
+    "direction": {
+      "tradition": "western",
+      "primary": "summer coastal village",
+      "secondary": "warm pastel plaster and terracotta",
+      "motif": "a scarlet postal satchel"
+    },
+    "hero": {
+      "looks": {
+        "body": {
+          "cast": "female"
+        },
+        "hair": "windswept",
+        "colour": {
+          "palette": {
+            "Top": "#e95f45",
+            "Bottom": "#3e837f",
+            "Hair": "#613c2d",
+            "Trim": "#ffe5ae"
+          }
+        }
+      },
+      "motion": {
+        "vibe": [
+          "nimble",
+          "relaxed"
+        ]
+      },
+      "actions": {
+        "system": {
+          "kind": "equip",
+          "source": "the parcels in the courier's satchel",
+          "rule": "One parcel per address"
+        },
+        "powers": [
+          {
+            "id": "delivery",
+            "verb": "deliver parcels",
+            "look": "twinkle"
+          }
+        ],
+        "progression": [
+          {
+            "stage": "early",
+            "gains": [
+              "delivery"
+            ]
+          },
+          {
+            "stage": "mid",
+            "gains": []
+          }
+        ]
+      }
+    }
+  },
+  "levels": {
+    "harbor": {
+      "name": "Bramble Bay",
+      "glyphs": {
+        "tile": 24,
+        "rows": [
+          "~H.W.I~",
+          "~#####~",
+          "~~.S.~~",
+          "~~~~~~~"
+        ],
+        "key": {
+          "S": {
+            "use": "shop"
+          },
+          "H": {
+            "use": "house"
+          },
+          "W": {
+            "use": "workshop"
+          },
+          "I": {
+            "use": "tavern",
+            "goal": true
+          }
+        }
+      },
+      "goal": {
+        "deliver": {
+          "stops": {
+            "cottage": "H",
+            "bakery": "S",
+            "workshop": "W"
+          },
+          "before": "dusk"
+        }
+      }
+    }
+  },
+  "mainQuest": {
+    "length": "short",
+    "acts": [
+      {
+        "id": "evening-post",
+        "name": "Evening Post",
+        "goal": "Bring the village its parcels before sunset",
+        "beats": [
+          {
+            "id": "round",
+            "goal": "Complete all three deliveries before sunset",
+            "as": {
+              "level": "harbor"
+            },
+            "gains": [
+              "delivery"
+            ]
+          }
+        ]
+      }
+    ],
+    "ending": {
+      "beat": "round",
+      "stakes": "Finish the round in time to enjoy the evening by the sea."
+    }
+  },
+  "feel": {
+    "pole": "fable-of-artesia",
+    "set": {
+      "ground": {
+        "walk": 5,
+        "run": 8,
+        "sprint": 10
+      }
+    }
+  },
+  "arsenal": false
+}

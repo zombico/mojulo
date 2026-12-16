@@ -316,7 +316,7 @@ describe('runCli', () => {
     expect(rows.length).toBe(SPINE.length + PACKS.length);
     expect(rows[0].startsWith(`${SPINE[0]}\t`)).toBe(true);
     expect(rows.at(-1).startsWith(`${PACKS.at(-1).id}\t`)).toBe(true);
-    expect(lines.out.at(-1)).toMatch(/`mojulo orient` first, then `mojulo call forward_context`/);
+    expect(lines.out.at(-1)).toContain('`mojulo orient` first. If the route is unclear, use `mojulo call forward_context`');
   });
 
   // `install creative` installs nothing (creative ships with the base install), so an
@@ -337,6 +337,28 @@ describe('runCli', () => {
     }
   });
 
+  it('reads relative @files beside the caller after the bin changes directory', async () => {
+    const { mkdtempSync, writeFileSync, rmSync } = await import('node:fs');
+    const { tmpdir } = await import('node:os');
+    const path = await import('node:path');
+    const dir = mkdtempSync(path.join(tmpdir(), 'mojulo-cli-'));
+    const previous = process.env.MOJULO_INVOKE_CWD;
+    try {
+      process.env.MOJULO_INVOKE_CWD = dir;
+      const file = path.join(dir, 'paint.json');
+      writeFileSync(file, JSON.stringify({ msg: 'from the project' }));
+      for (const input of ['@paint.json', '@' + file]) {
+        const { io, lines } = capture();
+        expect(await runCli(['call', '__cli_test_echo', '--json', input], io)).toBe(0);
+        expect(JSON.parse(lines.out.join('\n')).msg).toBe('from the project');
+      }
+    } finally {
+      if (previous === undefined) delete process.env.MOJULO_INVOKE_CWD;
+      else process.env.MOJULO_INVOKE_CWD = previous;
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
   it('orient prints the initialize preamble, the packs mechanic, and the shell translation', async () => {
     const server = await import('@/lib/mcp/server');
     const { listHostProfiles } = await import('@/lib/mcp/hosts/registry');
@@ -345,10 +367,15 @@ describe('runCli', () => {
     const text = lines.out.join('\n');
     // Byte-for-byte the same preamble an MCP client receives at initialize.
     expect(text.startsWith(server.SERVER_INSTRUCTIONS)).toBe(true);
+    for (const profile of [text, server.PLUGIN_PROFILE_INSTRUCTIONS]) {
+      expect(profile).toContain('get_catalyst({id:"game-studio",stage:"reference"})');
+    }
     expect(text).toContain(server.PACKS_INSTRUCTIONS_ADDENDUM.trim());
     // The CLI translation names the bin forms and the two env vars that stand in for clientInfo.
     expect(text).toMatch(/mojulo call tool --json/);
     expect(text).toMatch(/mojulo pack_x name --json/);
+    expect(text).toContain('If the entry tool is clear, go straight to its help.');
+    expect(text).toContain('Otherwise use `mojulo call forward_context` to choose.');
     expect(text).toMatch(/MOJULO_HOST=<profile>/);
     expect(text).toMatch(/MOJULO_SURFACE=box/);
     // Host ids come from the registry, never a hand-typed list.
@@ -367,7 +394,7 @@ describe('runCli', () => {
     expect(text).not.toMatch(/`mojulo (call|pack_x|help)/);
     const t = capture();
     expect(await runCli(['tools'], { ...t.io, cmd })).toBe(0);
-    expect(t.lines.out.at(-1)).toContain(`\`${cmd} orient\` first, then \`${cmd} call forward_context\``);
+    expect(t.lines.out.at(-1)).toContain(`\`${cmd} orient\` first. If the route is unclear, use \`${cmd} call forward_context\``);
   });
 
   it('pads columns on a TTY, tabs when piped', async () => {

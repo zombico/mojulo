@@ -24,7 +24,12 @@
 
 export const FRAME_HUD = Object.freeze({ names: 5, fade: 1.2 });
 
-export function frameHudScript() {
+import { instruments, SURVEY_CSS } from './survey-instruments.js';
+export function frameHudScript(directed = false, scanTimes = null) {
+  // The frame already reports armour and all four hardpoints. Keep its readouts inside small viewports.
+  const layout = directed ? '.moj-c-weapon,.moj-c-hp{display:none!important}'
+    + '.fh .armR,.fh .backR{right:max(12px,50% - 330px)}.fh .armL,.fh .backL{left:max(12px,50% - 330px)}'
+    + '@media(max-width:480px){.fh .stb,.fh .ap,.fh .apb,.fh .en,.fh .enl{width:92%;margin-left:-46%}.fh .w{width:32%}}' : '';
   return `
 // THE FRAME'S HUD (scene/channels/controllable/frame-hud.js)
 (function () {
@@ -53,7 +58,7 @@ export function frameHudScript() {
     + '.fh .gd{position:absolute;left:28px;top:120px;width:220px;display:none}.fh .gd div{margin-bottom:8px}.fh .gd b{display:flex;justify-content:space-between;font-size:11px;letter-spacing:.12em;color:#9fe8ff}'
     + '.fh .gd i{display:block;height:5px;margin-top:3px;border:1px solid rgba(160,230,255,.45)}.fh .gd i s{display:block;height:100%;background:#7fe0ff}.fh .gd div.hit b{color:#ff6a5a}.fh .gd div.hit i s{background:#ff6a5a}.fh .gd div.lost b{color:#ff3b2f;text-decoration:line-through}'
     + '.fh .gm{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;border:2px solid #7fe0ff;transform:rotate(45deg);display:none}.fh .gm.hit{border-color:#ff5a4a;box-shadow:0 0 10px #ff3b2f}';
-  const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+  const st = document.createElement('style'); st.textContent = css${layout ? ' + ' + JSON.stringify(layout) : ''}; document.head.appendChild(st);
   const root = document.createElement('div'); root.className = 'fh';
   root.innerHTML = '<div class="ret"></div><div class="dot"></div><div class="box"></div><div class="tap"></div><div class="acs"><i></i></div><div class="me">STAGGER</div><div class="ace"><b></b><div class="hp"><i></i></div><div class="st"><i></i></div><em></em></div><div class="tell"></div><div class="stb"><i></i></div>'
     + '<div class="ap"><span class="apn">AP</span><span class="spd"></span></div><div class="apb"><i></i></div>'
@@ -63,7 +68,7 @@ export function frameHudScript() {
   const q = (s) => root.querySelector(s), box = q('.box'), tap = q('.tap'), acs = q('.acs'), acsI = q('.acs i'), me = q('.me'), stbI = q('.stb i'), aceEl = q('.ace'), aceN = q('.ace b'), aceHp = q('.ace .hp i'), aceSt = q('.ace .st i'), aceSay = q('.ace em'), tellEl = q('.tell'), enEl = q('.en'), enI = q('.en i'), ens = q('.ens'), apn = q('.apn'), spd = q('.spd'), apI = q('.apb i');
   const W = {}; for (const s of ['armR', 'armL', 'backR', 'backL']) W[s] = { el: q('.' + s), b: q('.' + s + ' b'), n: q('.' + s + ' span'), bar: q('.' + s + ' .bar i'), seen: performance.now(), was: '' };
   const NAMES = ${JSON.stringify(FRAME_HUD)};
-  const out = window.__mojFrameHud = { en: 0, ap: 0, lock: null, guard: [] };
+${scanTimes ? '  const updateRig = (' + instruments.toString() + ')(root,' + JSON.stringify(SURVEY_CSS) + ',' + JSON.stringify(scanTimes) + ');\n' : ''}  const out = window.__mojFrameHud = { en: 0, ap: 0, lock: null, guard: [] };
   // (the assets guarded: a row and a mark each, made as each is first seen; hit, flashing for a moment)
   const gdEl = root.querySelector('.gd'), G = {};
   function guards(w) {
@@ -104,7 +109,7 @@ export function frameHudScript() {
     stbI.style.width = (100 * (P.stab ?? 1)).toFixed(1) + '%';
     me.style.display = P.stagger > 0 && !P.downed ? 'block' : 'none';
     const S = P.slotState || {};
-    for (const s in W) {
+    ${scanTimes ? 'updateRig(P,hpMax,enMax);' : `for (const s in W) {
       const slot = R.slots && R.slots[s], X = W[s];
       if (!slot) { X.el.style.display = 'none'; continue; }
       X.el.style.display = ''; X.b.textContent = (s.startsWith('arm') ? (s === 'armR' ? 'R ARM ' : 'L ARM ') : (s === 'backR' ? 'R BACK ' : 'L BACK ')) + slot.name.toUpperCase();
@@ -115,7 +120,7 @@ export function frameHudScript() {
       X.b.style.opacity = Math.max(0, Math.min(1, 1 - ((now - X.seen) / 1000 - NAMES.names) / NAMES.fade)).toFixed(2);
       X.n.textContent = v.reloading ? 'RELOAD' : slot.mag >= 9999 ? (slot.energy ? 'EN' : '--') : (v.ammo ?? slot.mag);
       X.bar.style.width = (v.charge > 0 ? 100 * v.charge : v.reloading ? 100 : 0) + '%';
-    }
+    }`}
     guards(w);
     // an ace in the field: its bar across the top, the line it says as it crosses a phase, and its tell over it
     let ace = null;

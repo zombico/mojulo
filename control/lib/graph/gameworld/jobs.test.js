@@ -41,6 +41,8 @@ describe('what a job is handed and may write', () => {
   it('a level\'s job writes its level; a chapter\'s, its chapter\'s paths', () => {
     expect(unitPaths('level:crypt')).toEqual(['/levels/crypt']);
     expect(unitPaths('hero')).toEqual([...chapterById('hero').paths]);
+    expect(outsideOf('foes', [{ path: '/player/guards/sentry' }, { path: '/player/camera' }, { path: '/player' }]))
+      .toEqual(['/player/camera', '/player']);
     expect(outsideOf('level:crypt', [{ op: 'set', path: '/levels/crypt/name' }, { op: 'set', path: '/levels/vale/name' }, { op: 'set', path: '/levels/crypt' }])).toEqual(['/levels/vale/name']);
   });
 

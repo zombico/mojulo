@@ -35,7 +35,7 @@ describe('the saber', () => {
         ...(foe ? [{ id: 'foe', team: 'foes', body: { type: 'box', size: [0.6, 0.6, 1.8], hittable: true, hp: 1000, poise: 1 }, rule: { type: 'static' }, transform: { pos: [0, 1.6, 1.4], heading: -Math.PI / 2 } }] : [])] });
       const p = w.byId.p, zs = [], moves = [];
       for (let i = 0; i < 70; i++) { stepWorld(w, { jump: i === 2 ? 1 : 0, jumpHeld: i < 30 ? 1 : 0, fire: cut && i === 20 ? 1 : 0 }, 1 / 60, { ground: () => 0 }); zs.push(+p.transform.pos[2].toFixed(5)); if (p.swingT != null && p.mvPress) moves.push(p.mvPress.why); }
-      return { zs, moves, hp: foe ? w.byId.foe.body.hp : null };
+      return { zs, moves, clashes:w.clashes, hp: foe ? w.byId.foe.body.hp : null };
     };
     // (the air cut taken; with nothing to strike, the flight exactly a jump's: no hang, no kick)
     const air = flight(true, false);
@@ -44,6 +44,10 @@ describe('the saber', () => {
     // (a foe ahead is cut; the flight pauses only for the hit's own freeze, the hitstop, then goes on as it was)
     const hit = flight(true, true), plain = flight(false, true), H = Math.round((rule.hitstop?.max ?? 2));
     expect(hit.hp).toBeLessThan(1000);
+    expect(hit.clashes).toHaveLength(1);
+    expect(hit.clashes[0]).toMatchObject({target:'foe',cut:{swing:'neutral'}});
+    expect(hit.clashes[0].cut.size).toBeGreaterThan(0);
+    expect(plain.clashes).toEqual([]);
     const at = hit.zs.findIndex((z, i) => z !== plain.zs[i]);
     expect(hit.zs.slice(at + H, at + H + 20)).toEqual(plain.zs.slice(at, at + 20));
   });

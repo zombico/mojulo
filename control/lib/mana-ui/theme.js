@@ -1,3 +1,4 @@
+import { fieldCss } from './field.js';
 /**
  * MANA-UI's THEMES — the style layer over the greybox. A theme is closed words and colours, read and checked, and
  * written as CSS that sets the sheet's `--mana-*` variables plus a few rules of its own (a focus that fills or glows, a
@@ -83,7 +84,7 @@
  *     ornaments [brackets | ticks | scanlines | dotgrid | stitch | hazard | glow]   drawn on and around the windows
  *     progress  figure | bar                                           a load in progress: its share done in figures
  *                                                                    beside its bar, or the bar alone (unsaid: figure)
- *     hud       panel | bare                                           how the in-game HUD sits on the play: each part on
+ *     hud       panel | bare | field                                           how the in-game HUD sits on the play: each part on
  *                                                                    its own plate (panel), or on the scene itself, its
  *                                                                    words outlined and its meters slim and framed (bare:
  *                                                                    an action game's, never a card)
@@ -133,7 +134,7 @@ export const THEME_WORDS = Object.freeze({
   stage: ['none', 'band', 'burst', 'shards', 'stripes', 'rings', 'chevrons', 'dots', 'confetti', 'tunnel', 'streaks', 'zigzag', 'starfield'],
   sounds: ['console', 'glass', 'chip', 'terminal', 'paper', 'party', 'robot', 'hydraulic', 'clack', 'crypt', 'jackpot'],
   ornaments: ['brackets', 'ticks', 'scanlines', 'dotgrid', 'stitch', 'hazard', 'glow'],
-  hud: ['panel', 'bare'],
+  hud: ['panel', 'bare', 'field'],
   // what a load in progress shows (the loader): its figure, the share done, beside the bar; or the bar alone
   progress: ['figure', 'bar'],
   // the style its pictograms are drawn in (icons.js); none: an icon is its name's initials
@@ -433,7 +434,7 @@ const STARFIELD = [
 // (each layer drifts back a whole number of its own tiles in one loop, the near ones further: parallax, seamless)
 const STARFIELD_DRIFT = { seconds: 70, tiles: [1, 1, 1, 1, 2, 2, 2, 3, 4, 5] };
 // the stage: a shape behind everything a screen holds, in the theme's colours
-const STAGES = (k) => ({
+export const STAGES = (k) => ({
   none: 'none',
   band: [`linear-gradient(-14deg,transparent 0 53.5%,${alpha('#000000', 0.85)} 53.5% 59%,transparent 59%)`, `linear-gradient(-14deg,transparent 0 33%,${k.accent} 33% 53%,transparent 53%)`].join(','),
   burst: `repeating-conic-gradient(from 0deg at 14% 86%,${alpha(k.accent, 0.24)} 0 5deg,transparent 5deg 14deg)`,
@@ -577,6 +578,7 @@ export function themeCss(theme, scope = '.mana-root') {
   if (T.ornaments.includes('glow')) out.push(`${win}{box-shadow:0 0 0 1px ${alpha(k.accent, 0.5)},0 0 18px ${alpha(k.accent, 0.35)}}`);
   // the pictograms, in the theme's style (icons.js): none adds nothing
   if (T.icons !== 'none') out.push(iconCss(T.icons, s, { tone: T.iconTone, plate: T.corner, swap: T.iconSwap, on: onAccent }));
+  if (T.hud === 'field') out.push(fieldCss(s, k));
   return out.join('\n');
 }
 

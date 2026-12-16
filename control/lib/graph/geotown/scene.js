@@ -61,6 +61,7 @@ import { treeSizes, readCrowns } from '../form/flora-read.js';
 import { BUSH_HABITS } from '../form/bush-form.js';
 import { SPECIES } from '../vegetation/species.js';
 import { streamOf } from '../city/plan/dice.js';
+import { frontageOf } from './architecture.js';
 import { buildingKits } from './houses.js';
 import { frontOf, FRONT, box } from './fronts.js';
 import { yardOf, fenceOf, serviceOf, garageOf, balconyOf, stairOf, backDoorOf, CAR_PAINTS, ZONES, FENCES } from './yards.js';
@@ -384,7 +385,8 @@ export function assembleGeotownScene(m, ctx = {}) {
   // (in a plot's frame: its length along `along`, its nose into the plot or along its frontage)
   const carIn = (pl, u, v, z, along, hex, key) => { const [x, y] = W(pl, u, v, 0); carAt(x, y, z, along === 'u' ? pl.ex : pl.ey, hex, key); };
   const shopPrev = new Map();
-  const builtOf = {};
+  const builtOf = {}, architecture = d.spec.architecture;
+  const facadeOf = {};
   // the shops walked into (the town's `shops`, read.js): each shop of a row its card by its own dice, built to its slot once a size
   // (retail/store-slot.js), stamped where it stands and drawn near the camera only
   const enter = d.spec.shops ?? null, stores = new Map(), entered = [], tenantPrev = new Map();
@@ -398,10 +400,9 @@ export function assembleGeotownScene(m, ctx = {}) {
     const card = tenantOf(street, streamOf(seed, 'tenant', pl.id), { cards: enter.cards, prev: tenantPrev.get(rk) ?? null }), key = `${card}:${slot.key}`;
     tenantPrev.set(rk, card);
     if (!stores.has(key)) {
-      // (its template: its floor laid in the walk's own tile where its card's floor is stone or plain, a texture the
-      // town's page already carries; the rest its own paint)
-      const S = storeSlot(card, slot), tile = S.finish.floor === 'floorboards' ? null : 'geotown:walk';
-      stores.set(key, { S, transforms: [], template: S.faces.map(({ part, ...f }) => (part === 'floor' && tile && finish[tile] ? dressTownFace({ ...f, cornerFills: f.corners.map(() => f.fill) }, tile, finish) : f)) });
+      // The template carries its own interior finishes, distinct from the sidewalk.
+      const S = storeSlot(card, slot);
+      stores.set(key, { S, transforms: [], template: S.faces.map(({ part, ...f }) => f) });
     }
     return { ...stores.get(key), key, sg };
   };
@@ -412,11 +413,13 @@ export function assembleGeotownScene(m, ctx = {}) {
     let house = null;
     if (pl.built) {
       const key = pl.pair ?? pl.id, R0 = streamOf(seed, 'house', key), K = kits ? kits.kit(familyOf(pl), types.get(key)) : null;
+      const frontage = architecture ? frontageOf(pl, K, architecture.seed ?? seed) : null;
       if (!spoken.has(key)) {
         const s = Math.floor(R0() * 1e6) + 1, [b0, b1] = K ? K.band : [sLo, sHi];
-        spoken.set(key, speak(K ? K.L : L, K ? K.use : pl.use ?? 'dwelling', { w: r5(envW), d: r5(Hd) }, K ? kits.sStyle : sStyle, s, { ring: 'near', band: [b0, b1], ...(K?.accent ? { accent: true } : {}), over: { front: 0, side: 0, rear: 0, area: envW * Hd * b0 } }));
+        spoken.set(key, speak(K ? K.L : L, K ? K.use : pl.use ?? 'dwelling', { w: r5(envW), d: r5(Hd) }, K ? kits.sStyle : sStyle, s, { ring: 'near', band: [b0, b1], ...(frontage ? { frontage } : {}), ...(K?.accent ? { accent: true } : {}), over: { front: 0, side: 0, rear: 0, area: envW * Hd * b0 } }));
       }
       const dz = spoken.get(key), mirror = pl.half === 'R';
+      if (frontage && dz.frontage) facadeOf[pl.id] = { ...dz.frontage, width: dz.dims.W0, storeys: dz.dims.n };
       const door = dz.faces.find((f) => f.part === 'door' || f.part === 'accent'), dx = door ? door.corners.reduce((a, c) => a + c[0], 0) / door.corners.length : envW / 2;
       // (its front: a bay and a porch, a shopfront, a canopy, fronts.js, in its own frame; a semi's halves mirrored)
       // (a shop's front its own, never its row neighbour's sign and awning both; a split house's two doors and porches)
@@ -594,7 +597,8 @@ export function assembleGeotownScene(m, ctx = {}) {
       const Dr = house.kit ? house.kit.dress : dress;
       for (const f of openWall(evoked ? [...dz.faces, ...dz.tile] : dz.faces)) {
         const cs = (house.mirror ? f.corners.slice().reverse() : f.corners).map(toW), nl = f.normal ?? [0, 0, 1], nn = unit([pl.ex[0] * (house.mirror ? -nl[0] : nl[0]) + pl.ey[0] * nl[1], pl.ex[1] * (house.mirror ? -nl[0] : nl[0]) + pl.ey[1] * nl[1], nl[2]]);
-        for (const c of cs) { top = Math.max(top, c[2] - pad); lo = [Math.min(lo[0], c[0]), Math.min(lo[1], c[1])]; hi = [Math.max(hi[0], c[0]), Math.max(hi[1], c[1])]; }
+        // The projecting belt sits above the ground floor, outside the walk collider.
+        if (f.part !== 'street-belt' && !f.frontageOnly) for (const c of cs) { top = Math.max(top, c[2] - pad); lo = [Math.min(lo[0], c[0]), Math.min(lo[1], c[1])]; hi = [Math.max(hi[0], c[0]), Math.max(hi[1], c[1])]; }
         const fill = Pt(f.group, Math.min(1, (f.value ?? 0.6) * litV(nn))), F0 = { corners: cs.map(P3), group: `town:${f.part}`, fill, cornerFills: cs.map(() => fill), normal: P3(nn), outNormal: P3(nn) };
         // (a shutter's leaf wears its form's relief over its paint's colour, era/shutter-leaves.js)
         const F1 = Dr ? dressTownFace(F0, f.group, Dr) : F0;
@@ -1327,6 +1331,7 @@ export function assembleGeotownScene(m, ctx = {}) {
       segments: d.blocks.map((b) => { const pads = d.plots.filter((pl) => pl.block === b.id).map((pl) => pl.pad); return { id: b.id, use: b.use, built: b.built, rows: (b.rows ?? []).map((r) => ({ side: r.side, kind: r.kind, count: r.count })), ...(pads.length ? { pads: [Math.min(...pads), Math.max(...pads)] } : {}) }; }),
       ports: d.ports, counts, ledger: d.ledger, laws: laws.map((l) => ({ law: l.law, ok: l.ok, value: l.value })),
       // (its streets' profiles and its slope, where it asks them: each street's crossings, climb and stretches)
+      ...(architecture ? { architecture: { seed: architecture.seed ?? seed, buildings: facadeOf } } : {}),
       ...(d.profile ? { profile: d.profile } : {}), ...(d.spec.slope ? { slope: d.spec.slope } : {}),
       // (its shops walked into: each its card, the templates they share, what each inside shed to fit)
       ...(enter ? { stores: { near: enter.near, shops: Object.fromEntries(entered.map((e) => [e.id, { card: e.S.card, slot: e.key, faces: e.S.faceCount, ok: e.S.assessment.ok, shed: e.S.shed, degraded: e.S.degraded }])), templates: stores.size, faces: [...stores.values()].reduce((a, v) => a + v.S.faceCount, 0) } } : {}),

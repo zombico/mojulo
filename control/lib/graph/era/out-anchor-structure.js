@@ -35,6 +35,7 @@
  */
 import { STRUCTURE_USES, STRUCTURE_USE_IDS, STRUCTURE_RINGS, STRUCTURE_RING_IDS, STRUCTURE_LAWS, COVERINGS, eyeSpot, geometry as G } from './out-structures.js';
 import { ELEMENT_SETS, seedElements, composeAnchor, deriveSecondary, build as EB, OPENING_WORDS, ENTRY_WORDS } from './out-anchor-elements.js';
+import { cutBond, cutWindowWall, streetBelt, wallKey, windowReveal } from './out-wall-reveal.js';
 import { lightDress, doorDress, shutterDress } from './out-openings.js';
 const pickOf = (o, keys) => Object.fromEntries(keys.filter((k) => o[k] !== undefined).map((k) => [k, o[k]]));
 
@@ -130,9 +131,10 @@ const SCALE_LAWS = ['storey', 'door', 'one-leads', 'value-order', 'eye-spot', 'b
  * A building: the language spoken on a lot for a use, read at a ring. `depth` defaults from the ring and the use's
  * interest (a focus, a landmark or the accent at 3; near 3, mid 2, far 0). `band` [lo, hi] is the town's heartbeat
  * here: a citizen's storeys inside it (a shell as far as its rise allows). `doorway` keeps the socle off the front door's
- * span (it otherwise runs the wall's length, proud of the leaf, over the door's foot). Returns the shape the town places.
+ * span (it otherwise runs the wall's length, proud of the leaf, over the door's foot). A GeoTown's optional
+ * `frontage` cuts upper-storey reveals on its street walls. Returns the shape the town places.
  */
-export function speak(L, use, lot, style, seed = 1, { ring = 'near', corner = false, accent = false, crown = 0, over = {}, depth = null, band = null, solid = false, doorway = false } = {}) {
+export function speak(L, use, lot, style, seed = 1, { ring = 'near', corner = false, accent = false, crown = 0, over = {}, depth = null, band = null, solid = false, doorway = false, frontage = null } = {}) {
   const U = STRUCTURE_USES[use];
   if (!U) throw new Error(`structures: '${use}' is not a use (${STRUCTURE_USE_IDS.join(', ')})`);
   if (!STRUCTURE_RINGS[ring]) throw new Error(`structures: '${ring}' is not a ring (${STRUCTURE_RING_IDS.join(', ')})`);
@@ -268,7 +270,18 @@ export function speak(L, use, lot, style, seed = 1, { ring = 'near', corner = fa
   };
   // at depth 0 a mass is one envelope: its walls one band to the eave, its lower storeys' materials marks in its tile
   const envelope = dep === 0 || ring === 'far';
-  const block = (rect, z0, i, m, z1 = z0 + storeyH) => { const t0 = faces.length, u0 = tile.length; for (const s of Object.keys(SIDES)) { const W = wallOf(rect, s); wallQuad(faces, W, 0, W.len, z0, z1, 0, 'wall', stGroup(i).value); if (envelope && stGroup(0).group !== stGroup(i).group && (s === 'front' || s === 'right')) wallQuad(tile, W, 0, W.len, 0, storeyH, 0.01, 'wall', stGroup(0).value, { tile: true, group: stGroup(0).group }); } tag(t0, u0, m, () => stGroup(i).group, 'block'); };
+  const street = frontage && !solid && !envelope && V.mass === 'block' && !V.tiers && !dared && V.opening === 'rect' && P.opening.kind !== 'round' && P.opening.glazing !== 'arabesque' ? frontage : null;
+  const walls = new Map(), holes = new Map();
+  const block = (rect, z0, i, m, z1 = z0 + storeyH) => {
+    const t0 = faces.length, u0 = tile.length, material = stGroup(i);
+    for (const s of Object.keys(SIDES)) {
+      const W = wallOf(rect, s), index = faces.length;
+      wallQuad(faces, W, 0, W.len, z0, z1, 0, 'wall', material.value);
+      if (street && i > 0 && (s === 'front' || street.turns.includes(s))) walls.set(wallKey(s, i), { index, W, z0, z1, material });
+      if (envelope && stGroup(0).group !== material.group && (s === 'front' || s === 'right')) wallQuad(tile, W, 0, W.len, 0, storeyH, 0.01, 'wall', stGroup(0).value, { tile: true, group: stGroup(0).group });
+    }
+    tag(t0, u0, m, () => material.group, 'block');
+  };
   const drum = (c, rx, ry, z0, z1, i, m) => { const t0 = faces.length, k = Lv.lon, P0 = (j, z) => [c[0] + rx * Math.cos((2 * Math.PI * j) / k), c[1] + ry * Math.sin((2 * Math.PI * j) / k), z]; for (let j = 0; j < k; j++) face(faces, [P0(j, z0), P0(j + 1, z0), P0(j + 1, z1), P0(j, z1)], [Math.cos((2 * Math.PI * (j + 0.5)) / k), Math.sin((2 * Math.PI * (j + 0.5)) / k), 0], 'wall', stGroup(i).value); tag(t0, tile.length, m, () => stGroup(i).group, 'drum'); };
   const rect0 = [0, 0, W0, D0], rects = [];
   if (V.mass === 'block') {
@@ -343,14 +356,34 @@ export function speak(L, use, lot, style, seed = 1, { ring = 'near', corner = fa
       bays = [Math.floor(fw / bay), Math.ceil(fw / bay)].filter((k) => k >= 1 && within(fw / k, [2.2, 3.6])).sort((a, b) => Math.abs(fw / a - bay) - Math.abs(fw / b - bay))[0] ?? 1;
       bay = r3(fw / bays);
       const doorBay = bays % 2 || mirror > 0 ? Math.floor(bays / 2) : bays / 2 - 1, faceArea = fw * eaveZ, open = () => openings.reduce((a, [w, hh]) => a + w * hh, 0);
-      const putLight = (W, uc, z0, w, hh, i) => {
+      const putLight = (W, uc, z0, w, hh, i, side) => {
         if (open() + w * hh > 0.35 * faceArea && W.n[1] === -1 && i === 0) return;
         const ok = geo && gate('light', Math.min(w, hh), 'tile'), out = ok ? faces : tile, ex = ok ? {} : { tile: true };
+        let recessed = false;
         if (OP.kind === 'round' || V.opening === 'round') disc(out, W.at(uc, z0 + hh / 2, 0), W.n, w / 2, Lv.sides + 2, 'opening', VA.opening.value, ex);
         else if (V.opening === 'lens') { if (ok) lens(out, W.at(uc, z0 + hh / 2, 0), W.n, w / 2, Lv.sides, 'lens', VA.opening.value, ring === 'near' ? 2 : 1); else disc(out, W.at(uc, z0 + hh / 2, 0), W.n, w / 2, 6, 'lens', VA.opening.value, ex); }
-        else wallPoly(out, W, shape(V.opening, uc, z0, w, hh), 0.03, 'opening', VA.opening.value, ex);
+        else {
+          const key = wallKey(side, i), wall = walls.get(key);
+          const returns = side === 'front' || (side === 'left' ? W.len - uc : uc) < 4.8;
+          if (ok && wall && returns && z0 > wall.z0 + 0.1 && z0 + hh < wall.z1 - 0.1) {
+            const cut = [r3(uc - w / 2), r3(uc + w / 2), r3(z0), r3(z0 + hh)], depth = street.depth;
+            if (!holes.has(key)) holes.set(key, []);
+            holes.get(key).push(cut);
+            const [a, b, za, zb] = cut;
+            const aperture = [[a, za], [b, za], [b, zb], [a, zb]];
+            windowReveal(out, W, cut, depth, wall.material);
+            wallPoly(out, W, aperture, -depth, 'recess-glass', VA.opening.value, { group: VA.opening.group });
+            if (dressedLight && at('sill')) {
+              lightDress(out, W, { kind: 'rect', uc, z0, w, hh, pts: aperture }, { ...OP, glazing: 'none' }, { sill: !!P.sill });
+              const inset = { ...W, at: (u, z, d = 0) => W.at(u, z, d - depth) };
+              lightDress(out, inset, { kind: 'rect', uc, z0, w, hh, pts: aperture }, { ...OP, frame: 0 }, { sill: !!P.sill });
+              if (!P.sill) wallQuad(out, W, a - 0.035, b + 0.035, za - 0.045, za, 0.035, 'sill', 0.62, { group: wall.material.group });
+            }
+            recessed = true;
+          } else wallPoly(out, W, shape(V.opening, uc, z0, w, hh), 0.03, 'opening', VA.opening.value, ex);
+        }
         // the light built (era/out-openings.js): its frame standing out round it, its glazing, where the language says
-        if (ok && flatLight && dressedLight && at('sill')) {
+        if (!recessed && ok && flatLight && dressedLight && at('sill')) {
           const f0 = out.length;
           const s0 = screens.length;
           lightDress(out, W, { kind: V.opening, uc, z0, w, hh, pts: shape(V.opening, uc, z0, w, hh) }, OP, { sill: !!(P.sill && at('sill')), screens });
@@ -378,13 +411,23 @@ export function speak(L, use, lot, style, seed = 1, { ring = 'near', corner = fa
       for (let i = 0; i < n; i++) {
         const rc = rects[i], z0 = r3(i * storeyH);
         for (const s of ['front', 'right', 'left', 'back']) {
-          if (party.includes(s)) continue;
+          if (party.includes(s)) {
+            if (i > 0 && street?.turns.includes(s)) {
+              const W = wallOf(rc, s), u = Math.min(1.75, W.len / 2), w = r3(Math.min(OP.w, u, 1.2));
+              if (w >= 0.55) {
+                const ff = faces.length, tt = tile.length;
+                putLight(W, s === 'left' ? W.len - u : u, z0 + 0.8, w, oh(OP.h), i, s);
+                for (const f of [...faces.slice(ff), ...tile.slice(tt)]) f.frontageOnly = true;
+              }
+            }
+            continue;
+          }
           const W = wallOf(rc, s), nb = s === 'front' || s === 'back' ? (V.tiers ? Math.max(1, Math.round(W.len / bay)) : bays) : Math.max(1, Math.round(W.len / bay)), bb = W.len / nb;
           for (let b = 0; b < nb; b++) {
             if (s === 'front' && i === 0 && b === doorBay) continue;
             if (s !== 'front' && D.R() > (s === 'back' ? 0.4 : 0.7)) continue;
             const w = r3(Math.min(OP.w, bb - 1.24)), hh = oh(OP.h);
-            if (w >= 0.55) putLight(W, (b + 0.5) * bb, z0 + (i === 0 ? OP.sill : 0.8), w, hh, i);
+            if (w >= 0.55) putLight(W, (b + 0.5) * bb, z0 + (i === 0 ? OP.sill : 0.8), w, hh, i, s);
           }
         }
       }
@@ -466,7 +509,16 @@ export function speak(L, use, lot, style, seed = 1, { ring = 'near', corner = fa
   if (!envelope && at('bond') && V.mass === 'block' && L.bonds.some((b) => b && b !== 'none')) {
     const SPACE = { coursed: 0.45, ashlar: 0.5, brick: 0.3, rubble: 0.4, boards: 0.28, panels: 1.2 };
     let marks = 0;
-    for (let i = 0; i < n; i++) { const b = L.bonds[Math.min(i, L.bonds.length - 1)]; if (!b || b === 'none' || SPACE[b] < eye) continue; for (const s of sidesOf(false)) marks += EB.bond(tile, wallOf(rects[i], s), 0, wallOf(rects[i], s).len, r3(i * storeyH + (i === 0 && P.socle ? P.socle.h : 0)), r3((i + 1) * storeyH), b, stGroup(i).value, stGroup(i).group, subSeed(seed, `bond:${i}:${s}`)); }
+    for (let i = 0; i < n; i++) {
+      const b = L.bonds[Math.min(i, L.bonds.length - 1)], mat = stGroup(i);
+      if (!b || b === 'none' || SPACE[b] < eye) continue;
+      for (const s of sidesOf(false)) {
+        const W = wallOf(rects[i], s), first = tile.length, cut = holes.get(wallKey(s, i));
+        EB.bond(tile, W, 0, W.len, r3(i * storeyH + (i === 0 && P.socle ? P.socle.h : 0)), r3((i + 1) * storeyH), b, mat.value, mat.group, subSeed(seed, `bond:${i}:${s}`));
+        if (cut) tile.push(...cutBond(W, tile.splice(first), cut));
+        marks += tile.length - first;
+      }
+    }
     if (marks) parts.push({ part: 'bond', span: 0, built: 'tile', n: marks });
   }
 
@@ -551,6 +603,14 @@ export function speak(L, use, lot, style, seed = 1, { ring = 'near', corner = fa
     if (off.length) why.push(`over the ${ring} budget: the lights off the lane face into the tile`);
   }
 
+  // Replace each wall only after the speaker has finished moving optional detail between faces and tiles.
+  const cuts = [...holes].map(([key, apertures]) => [walls.get(key), apertures]);
+  for (const [wall, apertures] of cuts.sort(([a], [b]) => b.index - a.index)) {
+    faces.splice(wall.index, 1, ...cutWindowWall(wall.W, wall, apertures));
+  }
+  if (cuts.length && street.cap > 0) streetBelt(faces, W0, D0, r3(storeyH + 0.23), r3(street.cap), street.turns,
+    DV.cornice ?? DV.sill ?? { group: stGroup(1).group, value: stGroup(1).value });
+
   // (a screen stands only over glass still built: one whose light went into the tile goes with it)
   const screened = screens.filter((sc) => !glassOf.get(sc)?.tile);
   // ── measures and laws ──
@@ -572,7 +632,9 @@ export function speak(L, use, lot, style, seed = 1, { ring = 'near', corner = fa
   };
   const laws = [...STRUCTURE_LAWS.filter((l) => SCALE_LAWS.includes(l.id)), ...ANCHOR_LAWS].map((l) => ({ law: l.id, want: l.want, why: l.why, ok: l.test(measures), value: l.show(measures) }));
   const sig = [n, masses.length, lights, Math.round((pitch ?? h) * 2), V.tiers ? Math.round(shrink * 10) : 0, Math.round(W0), used.has('rib'), used.has('shutters'), mirror].join(' ');
-  return { use, lot, ring, seed, depth: dep, kitId: style.kitId, tokens: style.tokens, language: L.id,
+  return { use, lot, ring, seed, depth: dep, ...(cuts.length ? {
+    frontage: { family: street.family, depth: street.depth, turns: street.turns, windows: cuts.reduce((n, [, A]) => n + A.length, 0) },
+  } : {}), kitId: style.kitId, tokens: style.tokens, language: L.id,
     dims: { front, side, rear, W0, D0, storeyH, n, axis, form: V.cap ?? V.mass, pitch: pitch ?? 0, eave, jetty: 0, doorW, doorH, bays, bay, need, ground: stGroup(0).group, upper: stGroup(n - 1).group, covering: capV?.group ?? stGroup(0).group, construction: V.mass, ...(P.entry.steps >= 0.5 ? { steps: Math.round(P.entry.steps) } : {}) },
     why, masses, faces, tile, ...(screened.length ? { screens: screened } : {}), parts, measures, laws, sig };
 }

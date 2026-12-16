@@ -19,6 +19,7 @@
  * Pure and deterministic.
  */
 import { hasScripts, withScripts, scriptStage } from './scene-script.js';
+import { performIntent, performanceClip } from '../../shoot/performance.js';
 import { sceneActOf } from '../../actor/act.js';
 
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -26,10 +27,21 @@ const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 /** Each figure's takes on the page's scripts (see the header). */
 export function sceneTakes(manifest, { anchors = [], player = null } = {}) {
   const play = manifest?.play;
-  if (!hasScripts(play)) return null;
+  const directed = play?.scenes?.filter(s => s?.performance) ?? [];
+  if (!hasScripts(play) && !directed.length) return null;
   const figureOf = Object.fromEntries((Array.isArray(manifest.entities) ? manifest.entities : []).filter((e) => isObj(e) && typeof e.id === 'string' && isObj(e.body) && typeof e.body.figure === 'string').map((e) => [e.id, e.body.figure]));
   const out = {};
-  withScripts(play, scriptStage(manifest, play, anchors, player), {
+  for (const scene of directed) {
+    const { intent, cast } = scene.performance, clip = performanceClip(scene.id);
+    for (const who of cast.slice(0,2)) {
+      const fig = figureOf[who];
+      if (!fig || out[fig]?.[clip]) continue;
+      const seconds = intent.duration ?? 8, seed = intent.seed ?? 0;
+      const read = performIntent(intent, cast, who, { seconds, lines: [], beats: [{ at: 0, face: 'neutral', state: 'listening' }], body: [] });
+      if (read.body.length) (out[fig] ||= {})[clip] = { perform: { seconds, beats: read.beats, seed }, act: { seconds, body: read.body, seed } };
+    }
+  }
+  if (hasScripts(play)) withScripts(play, scriptStage(manifest, play, anchors, player), {
     onScript: (clip, L) => {
       for (const w of L.cast) {
         const fig = figureOf[w];

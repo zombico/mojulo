@@ -224,3 +224,17 @@ describe('Warlords of Mars', () => {
     expect(W.levels.escort.goal.operation.score).toEqual({ explore: 'basalt', combat: 'overdrive' });
   });
 });
+
+it('carries Survey direction, crew finishes and a pre-claim field through the starter', () => {
+  const W = warlordsOfMarsStart({}, { levels: 1 }).world;
+  const op = W.levels.survey.goal.operation;
+  expect(op.tasks.filter(t => t.scan).map(t => t.seconds)).toEqual([10, 10, 10]);
+  const m = runSteps({ id: 'wom', ...W }, { ref: 'wom' }).find(s => s.key.startsWith('level-')).order.manifest;
+  expect(m.camera).toMatchObject({ frameDirection: 'cinematic', surveyIntro: true });
+  expect(m.entities[0].rule.slots.backR).toMatchObject({kind:'cutter',burn:4,vent:3});
+  expect(m.entities[0].rule.slots.backL).toBeUndefined();
+  expect(m.figures['frame-ally-cole'].assault).toMatchObject({ palette: 'signal', profile: 'command', wear: 'battered' });
+  expect(m.entities.filter(e => /^candle/.test(e.id) && e.dormant)).toHaveLength(2);
+  expect(m.play.scenes.find(s => s.id === 'opening').beats.filter(b => b.wait).map(b => b.wait)).toEqual([3, 19]);
+  expect(() => readOperation({ ...op, allies: [{ ...op.allies[0], wear: 'unknown' }] })).toThrow(/wear/);
+});

@@ -500,7 +500,7 @@ const MECHANICS = {
       }
       const event = typeof p.event === 'string' && p.event ? p.event : 'win:met';
       const world = { watches: [{ type: event, when: { ...w } }] };
-      if (typeof p.hud === 'string' && p.hud) world.hud = [{ var: w.var, label: p.hud }];
+      if (typeof p.hud === 'string' && p.hud) world.hud = [{ var: w.var, label: p.hud, ...(p.progress === true && w.gte > 0 ? { as: 'bar', max: w.gte } : {}) }];
       const out = { world, on: { [event]: { end: 'success' } } };
       if (p.audit) {
         const a = p.audit;
@@ -1115,7 +1115,7 @@ const MECHANICS = {
         timers: [{ every: 1, emit: { type: '__tick_clock' } }],
         reactions: [{ on: '__tick_clock', do: 'inc', var: 'minute', by: rate }],
         watches: [],
-        hud: [{ var: 'day', label: 'Day' }, { var: 'hour', label: 'Hour' }, { on: 'dawn', text: 'Day {day}', ttl: 2 }],
+        hud: p.dial === true ? [{ var: 'minute', label: 'Time', as: 'clock' }] : [{ var: 'day', label: 'Day' }, { var: 'hour', label: 'Hour' }, { on: 'dawn', text: 'Day {day}', ttl: 2 }],
       };
       // each hour as the minutes cross it (a watch fires once a day, on its edge)
       for (let h = 1; h < 24; h++) {

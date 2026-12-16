@@ -1,0 +1,10 @@
+{
+  "style":"jazz",
+  "roles":{
+    "bass":{"role":"foundation","anchors":[[0,"D2"],[4,"G2"],[8,"C2"],[12,"A1"],[16,"D2"],[20,"G2"],[24,"E2"],[28,"A1"]]},
+    "piano":"harmony",
+    "guitar":"response",
+    "horn":"melody",
+    "drums":"pulse"
+  }
+}

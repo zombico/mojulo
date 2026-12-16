@@ -56,6 +56,8 @@
  */
 import { readScenes } from '../playscape/ui/scenes.js';
 import { readQuests } from '../playscape/ui/quests.js';
+import { stageLive } from '../shoot/blocking.js';
+import { direct } from '../shoot/director.js';
 import { lowerScript, scriptsIn } from '../playscape/ui/scene-script.js';
 import { directorsNotes } from '../actor/notes.js';
 import { coverScene } from '../actor/coverage.js';
@@ -64,7 +66,7 @@ import { readSlides } from '../game/flow.js';
 const ID = /^[a-z][a-z0-9-]*$/;
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 const err = (m) => new Error(`gameworld: story${m}`);
-const MOMENT_KEYS = ['id', 'who', 'where', 'stand', 'when', 'if', 'sets', 'once', 'beats', 'slides'];
+const MOMENT_KEYS = ['id', 'who', 'where', 'stand', 'when', 'if', 'sets', 'once', 'beats', 'slides', 'cinematic'];
 const SCENE_KEYS = ['id', 'when', 'if', 'sets', 'once', 'beats'];
 
 /** A moment's scene: the scene keys, with the cast's names for the box. */
@@ -81,6 +83,12 @@ export const wonEvent = (beat) => `won:${beat}`;
 export function storyScene(m, cast = {}) {
   const names = Object.fromEntries((m.who ?? []).filter((w) => cast[w]?.name).map((w) => [w, cast[w].name]));
   const scene = { ...Object.fromEntries(SCENE_KEYS.filter((k) => m[k] !== undefined).map((k) => [k, m[k]])), ...(Object.keys(names).length ? { names } : {}) };
+  if (m.cinematic !== undefined) {
+    if (m.beats !== undefined || m.slides !== undefined || m.where?.epoch !== undefined) throw err(' cinematic takes a level and replaces beats or slides');
+    const parts = ['hero', ...(m.who ?? [])];
+    scene.beats = direct(m.cinematic, parts);
+    if (m.cinematic.performance) scene.performance = { intent: m.cinematic, cast: parts };
+  }
   const slot = m.when?.slot;
   if (slot === undefined) return scene;
   // a slot's scene is heard on the bus as the page raises it; an epoch's begin plays once a game, its seen flag carried
@@ -107,6 +115,7 @@ export function readStory(S) {
     if (GAME_SLOTS.includes(slot)) gameSlot[slot] = m.id;
     // A SLIDESHOW (`slides`: the story in beats over pictures, game/flow.js): a game slot's, played over the game by its
     // flow, on no level's page; it has no level, no people and no beats
+    if (m.cinematic !== undefined && m.slides !== undefined) throw err(' cinematic replaces slides');
     if (m.slides !== undefined) {
       if (!GAME_SLOTS.includes(slot)) throw err(`${at}.slides is a game slot's slideshow: when: { slot: ${GAME_SLOTS.map((x) => `'${x}'`).join(' | ')} }`);
       for (const k of ['where', 'who', 'stand', 'beats', 'if', 'once']) if (m[k] !== undefined) throw err(`${at}.${k}: a slideshow plays over the game, on no level's page (it has slides in place of where, who and beats)`);
@@ -273,6 +282,13 @@ export function bindStory(G, stages, { castRefs = {}, layout, epochs = null } = 
     const key = `${stage.level}/${stage.node}`, slot = (byStage[key] ||= { scenes: [], cast: [] });
     // reach: the moment starts as the hero comes to it (its place, or where its first person stands)
     let scene = storyScene(m, cast);
+    if (m.cinematic?.blocking) {
+      const lead = stands[0];
+      const occupied = [...slot.cast, ...stands].filter(s => s.id !== lead.id).map(s => s.at);
+      const walk = stageLive(m.cinematic, lead, ends.heading, place?.at ?? ends.spawn, occupied);
+      if (!walk) { unplaced.push({ id: m.id, why: 'no clear arrival mark for ' + lead.id }); continue; }
+      scene.beats = [{ do: { walk } }, ...scene.beats, { do: { stop: walk.who } }];
+    }
     // the quests' waits: a moment of a later step waits for the one before (its own conditions hold besides)
     if (gates[m.id]) scene = { ...scene, if: [...[].concat(scene.if ?? []), ...gates[m.id]] };
     if (m.when && m.when.reach !== undefined) {

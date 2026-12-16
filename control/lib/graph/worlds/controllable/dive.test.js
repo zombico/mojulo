@@ -58,8 +58,8 @@ describe('the dive drawn whole', () => {
   const cam = { rule: 'follow', target: 'p' }, ent = (dive) => [{ id: 'p', pilotable: true, rule: { type: 'platform', dodge: true, dive }, body: { type: 'mesh' }, transform: { pos: [0, 0, 0], heading: 0 } }];
   it('no flicker through a dive that says so; the shimmer line untouched where none does', () => {
     const steady = controllableChannelScript(ent({ jump: false, blink: false }), cam, {}), plain = controllableChannelScript(ent({ jump: false }), cam, {});
-    expect(steady).toContain('e.invincible && !(e.dodgeT != null && e.rule && e.rule.dive && e.rule.dive.blink === false)');
+    expect(steady).toContain('e.invincible && !e.transforming && !(e.dodgeT != null && e.rule && e.rule.dive && e.rule.dive.blink === false)');
     expect(plain).not.toContain('dive.blink === false');
-    expect(plain).toMatch(/\n  if \(e\.invincible\) \{/);
+    expect(plain).toMatch(/\n  if \(e\.invincible && !e\.transforming\) \{/);
   });
 });

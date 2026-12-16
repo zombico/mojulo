@@ -109,3 +109,29 @@ describe('nothing in hand, a body with a moveset', () => {
   });
 });
 
+
+describe('quick carry', () => {
+  it('toggles empty hands and the last equipped slot, while an untouched hold keeps it', () => {
+    const w = run(world({ quick: true }), {}, 5), p = w.byId.p;
+    run(w, { equipHold: 1, carryStep: 1 });
+    run(w, { quickCarry: true }); // an early release after browsing is still a selection
+    expect(p.loadoutIdx).toBe(1);
+    run(w, { equipHold: 1 }, 20); run(w, {});
+    expect(p.carry.holstered).toBe(false);
+    run(w, { equipHold: 1 }); run(w, { quickCarry: true });
+    expect(p.carry.holstered).toBe(true);
+    run(w, { equipHold: 1 }); run(w, { quickCarry: true });
+    expect(p.carry.holstered).toBe(false);
+    expect(p.loadoutIdx).toBe(1);
+  });
+  it('accepts consecutive pulses and drops a cancelled selection without consuming anything', () => {
+    const w = run(world({ quick: true, items: [{ id: 'ration', count: 2 }] }), {}, 3), p = w.byId.p;
+    run(w, { equipHold: 1, carryStep: 1 }, 2);
+    expect(p.carry.sel).toBe(0);
+    run(w, { cancelCarry: 1 });
+    expect(p.carry.holstered).toBe(false);
+    run(w, { itemHold: 1 }); run(w, { cancelCarry: 1 });
+    expect(p.carry.counts).toEqual([2]);
+    expect(p.carry.menu).toBeNull();
+  });
+});

@@ -89,6 +89,10 @@ For comparison, Claude Code uses `claude mcp add --transport http mojulo http://
 - Don't `cat` or read `~/.mojulo/**/.env*` directly once connected. The repo's own [control/.env](control/.env) is a one-time read for the bearer token during registration; after that, prefer MCP tools.
 - Never echo the `CONTROL_PLANE_MCP_KEY` into materialized artifacts (automation prompts, workflow files) as plain text. Use Codex's secret-injection mechanism if available; otherwise leave the value out and let the host's stored config supply it at run time.
 
+## Mech games
+
+For a new cast, read [mech visual identity](docs/mech-identity.md) and run `node control/scripts/mech-roster.mjs --list`. Keep frame shape, paint, allegiance and equipment independent. Review front and chase views at play distance.
+
 ## Architecture pointers
 
 Everything below is host-neutral. Start with [CLAUDE.md](CLAUDE.md), then use [docs/AGENT-REFERENCE.md](docs/AGENT-REFERENCE.md) for denser agent-facing detail:

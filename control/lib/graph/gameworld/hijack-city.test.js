@@ -17,7 +17,15 @@ describe('Hijack City', () => {
     expect(() => readGameworld(W)).not.toThrow();
     expect(Object.values(W.levels)[0].geocity).toBeTruthy();
     expect(W.errands.filter((e) => e.mission).map((e) => !!e.mission.final)).toContain(true);
-    expect(W.law).toEqual({ drivers: true }); expect(W.shops).toEqual({ respray: true, guns: true, forger: true });
+    expect(W.law).toEqual({ drivers: true }); expect(W.shops).toEqual({ respray: true, guns: true });
+    expect(W.ui.phone.roles).toBe(true);
+    expect(W.levels.district.geocity.streetArt).toBe(true);
+    const legacy = hijackCityWorld({ opening: 'vince' });
+    expect(legacy.ui.menu).toBeUndefined();
+    expect(legacy.ui.theme.from).toBe('downtown');
+    expect(legacy.shops.forger).toBe(true);
+    expect(readGameworld(legacy).unlocks[0].open).toContain('jobsified');
+    expect(() => hijackCityWorld({ opening: 'typo' })).toThrow(/opening/);
     // (each word a person grows it by is a key of the world)
     for (const k of Object.keys(HIJACK_GROWS)) expect(k in W, k).toBe(true);
     // a plain value: the same words, the same world
@@ -33,6 +41,8 @@ describe('Hijack City', () => {
   });
 
   it('is found by the words a brief uses for it, and its genre is one the book lays', () => {
+    expect(nearestRails('an open city where you can play any job')[0].id).toBe('hijack-city');
+    expect(suggestGenres('city life simulator with city jobs')[0].id).toBe('open-city-crime');
     expect(nearestRails('a gta-like game: steal cars, a wanted level, police chases')[0].id).toBe('hijack-city');
     expect(suggestGenres('a crime sandbox like grand theft auto')[0].id).toBe('open-city-crime');
     expect(railOf('hijack-city').name).toBe(HIJACK_CITY);
@@ -108,8 +118,8 @@ describe('Hijack City', () => {
     // tower walked into, a temp's desk: temp-agency.js; and its
     // museum across from the start, geocity/museum.js, none where it asks for none; its pavements its city's own
     // crowd, geocity/crowd.js crowdOf)
-    expect(hijackCityWorld().levels.district.geocity).toEqual({ ...JSON.parse(JSON.stringify(HIJACK_DISTRICT)), dump: true, dock: true, office: true, cityhall: true, beat: HIJACK_BEAT, enter: [...HIJACK_ENTER], museum: { ...HIJACK_MUSEUM }, grass: false, start: 'far' });
-    expect(hijackCityWorld({ museum: false }).levels.district.geocity).toEqual({ ...JSON.parse(JSON.stringify(HIJACK_DISTRICT)), dump: true, dock: true, office: true, cityhall: true, beat: HIJACK_BEAT, enter: [...HIJACK_ENTER], grass: false, start: 'far' });
+    expect(hijackCityWorld().levels.district.geocity).toEqual({ ...JSON.parse(JSON.stringify(HIJACK_DISTRICT)), streetArt: true, dump: true, dock: true, office: true, cityhall: true, beat: HIJACK_BEAT, enter: [...HIJACK_ENTER], museum: { ...HIJACK_MUSEUM }, grass: false, start: 'far' });
+    expect(hijackCityWorld({ museum: false }).levels.district.geocity).toEqual({ ...JSON.parse(JSON.stringify(HIJACK_DISTRICT)), streetArt: true, dump: true, dock: true, office: true, cityhall: true, beat: HIJACK_BEAT, enter: [...HIJACK_ENTER], grass: false, start: 'far' });
     expect(() => hijackCityWorld({ district: 'uptown' })).toThrow(/district is/);
     // (each district's neighbourhood its ring's, and lived in: the inner city's walk-ups and low-rises among its
     // midrises, the suburbs' houses and garden apartments)

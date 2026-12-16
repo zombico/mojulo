@@ -1,0 +1,8 @@
+{
+  "kind":"workbench", "units":"m",
+  "murals":[
+    {"id":"flight","subject":"heron","palette":"tide","seed":17,"width":12,"at":[0,0,10.4]},
+    {"id":"watch","subject":"fox","palette":"dusk","seed":28,"width":12,"at":[0,0,5.2]},
+    {"id":"bloom","subject":"lotus","palette":"ink","seed":5,"width":12,"at":[0,0,0]}
+  ]
+}

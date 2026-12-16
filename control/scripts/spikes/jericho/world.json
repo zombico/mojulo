@@ -1,9 +1,20 @@
 {
   "id": "hidden-jericho",
   "name": "Steel Serpents",
+  "front": { "wordmark": "steel-serpents", "tagline": "Tactical Stealth Action" },
   "ui": {
     "theme": {
-      "from": "night-op"
+      "from": "night-op",
+      "hud": "field",
+      "tokens": {
+        "ink": "#edf3ed",
+        "panel": "#071317",
+        "line": "#446268",
+        "accent": "#ffbb61",
+        "accent2": "#99cfc5",
+        "hp": "#91dfb0",
+        "harm": "#ff675a"
+      }
     },
     "colour": "theme",
     "radar": {
@@ -139,6 +150,7 @@
         "ground": {
           "building": {
             "use": "sea-pen",
+            "harbor": true,
             "seed": 1,
             "look": {
               "construction": "bunker",
@@ -356,6 +368,7 @@
       "scenes": [
         {
           "id": "arrival",
+          "handsFree": true,
           "when": {
             "start": true
           },
@@ -364,18 +377,58 @@
               "shot": {
                 "frame": "wide",
                 "on": [
-                  "hero",
-                  "stern-deck"
+                  "ship"
                 ],
-                "side": 1
+                "from": [
+                  103,
+                  -24,
+                  22
+                ],
+                "lookH": 14,
+                "fov": 54,
+                "passage": [
+                  108,
+                  60
+                ]
               },
               "for": 4
             },
             {
               "shot": {
+                "frame": "close",
+                "on": [
+                  "hero"
+                ],
+                "from": [
+                  73.45,
+                  19.32,
+                  11.25
+                ],
+                "lookH": 1.48,
+                "fov": 34,
+                "passage": [
+                  60,
+                  30
+                ]
+              },
+              "for": 2.5
+            },
+            {
+              "shot": {
                 "frame": "wide",
                 "on": [
-                  "quay-patrol"
+                  "ship"
+                ],
+                "from": [
+                  59,
+                  14,
+                  8.3
+                ],
+                "lookH": 13,
+                "fov": 63,
+                "passage": [
+                  30,
+                  -6
                 ]
               },
               "for": 3
@@ -385,7 +438,66 @@
                 "frame": "close",
                 "on": [
                   "hero"
+                ],
+                "from": [
+                  74.45,
+                  16.85,
+                  10.85
+                ],
+                "lookH": 1.43,
+                "fov": 42,
+                "passage": [
+                  -6,
+                  -42
                 ]
+              },
+              "for": 3
+            },
+            {
+              "shot": {
+                "frame": "wide",
+                "on": [
+                  "ship"
+                ],
+                "from": [
+                  85,
+                  22,
+                  13.4
+                ],
+                "lookH": 12,
+                "fov": 63
+              },
+              "for": 3
+            },
+            {
+              "shot": {
+                "frame": "wide",
+                "on": [
+                  "quay-patrol"
+                ],
+                "from": [
+                  88,
+                  33,
+                  11.4
+                ],
+                "lookH": 1.07,
+                "fov": 34
+              },
+              "for": 2
+            },
+            {
+              "shot": {
+                "frame": "close",
+                "on": [
+                  "hero"
+                ],
+                "from": [
+                  73.15,
+                  17.95,
+                  11.32
+                ],
+                "lookH": 1.5,
+                "fov": 35
               },
               "for": 2
             }
@@ -393,6 +505,7 @@
         },
         {
           "id": "card-reader",
+          "handsFree": true,
           "when": {
             "use": {
               "at": [
@@ -907,7 +1020,7 @@
               {
                 "id": "yd-1",
                 "who": "chandler",
-                "text": "[Chandler: You're on the clifftop. That's the yard: barracks to the east, the motor shed to the west.]"
+                "text": "[Chandler: You're on the clifftop. That's the yard: motor shed to the west, workshop to the east.]"
               },
               {
                 "id": "yd-2",
@@ -952,12 +1065,12 @@
               {
                 "id": "lw-2",
                 "who": "chandler",
-                "text": "[Chandler: On the west side the pipe rack runs to the wing. Get down and crawl under it.]"
+                "text": "[Chandler: Look west for the motor shed. You can skirt the yard that way.]"
               },
               {
                 "id": "lw-3",
                 "who": "chandler",
-                "text": "[Chandler: Or go under the edge. There's a shelf below the cliff rail, and gaps in the rail to get down and back up.]"
+                "text": "[Chandler: Or take the workshop side. Both lead to the research wing.]"
               }
             ]
           },
@@ -1008,6 +1121,7 @@
       "scenes": [
         {
           "id": "yard-arrival",
+          "handsFree": true,
           "when": {
             "start": true
           },
@@ -1019,7 +1133,9 @@
                   "hero",
                   "apron"
                 ],
-                "side": 1
+                "side": 1,
+                "move": "pull",
+                "fov": 60
               },
               "for": 4
             },
@@ -1028,7 +1144,9 @@
                 "frame": "wide",
                 "on": [
                   "barracks"
-                ]
+                ],
+                "move": "push",
+                "fov": 49
               },
               "for": 3
             },
@@ -1038,7 +1156,9 @@
                 "on": [
                   "hero"
                 ],
-                "move": "push"
+                "move": "push",
+                "far": 1.3,
+                "fov": 42
               },
               "for": 3
             }
@@ -1046,6 +1166,7 @@
         },
         {
           "id": "wing-door",
+          "handsFree": true,
           "when": {
             "use": {
               "at": [
@@ -1072,7 +1193,7 @@
             {
               "line": {
                 "who": "coral",
-                "say": "[Coral: Clearance one. The wing's open.]"
+                "say": "Clearance one. The wing's open."
               }
             },
             {
@@ -1282,7 +1403,7 @@
               {
                 "id": "rw-2",
                 "who": "coral",
-                "text": "[Coral: Quieter than the yard. Fewer of them, closer together.]"
+                "text": "[Coral: Quieter than the yard. Every footstep carries.]"
               },
               {
                 "id": "rw-3",
@@ -1353,24 +1474,40 @@
       "scenes": [
         {
           "id": "wing-door",
+          "handsFree": true,
           "when": {
             "start": true
           },
           "beats": [
             {
               "shot": {
+                "frame": "wide",
+                "on": [
+                  "hero",
+                  "lobby-door"
+                ],
+                "move": "pull",
+                "fov": 55
+              },
+              "for": 2.6
+            },
+            {
+              "shot": {
                 "frame": "close",
                 "on": [
                   "hero"
                 ],
-                "move": "push"
+                "side": -1,
+                "far": 1.6,
+                "fov": 45
               },
-              "for": 4
+              "for": 1.4
             }
           ]
         },
         {
           "id": "freight-lift",
+          "handsFree": true,
           "when": {
             "use": {
               "at": [
@@ -1397,7 +1534,7 @@
             {
               "line": {
                 "who": "coral",
-                "say": "[Coral: Lift's coming up. Prototype bay one is below.]"
+                "say": "Lift's coming up. Prototype bay one is below."
               }
             },
             {
@@ -1554,10 +1691,17 @@
             "parked": [
               "all-terrain walker"
             ],
-            "fight": {
-              "cover": true
-            },
-            "cage": true
+            "cage": true,
+            "layouts": {
+              "test-bay": {
+                "layout": "stations",
+                "lane": 4,
+                "margin": 4,
+                "spacing": 8,
+                "per": 3,
+                "fill": 0.55
+              }
+            }
           }
         },
         "marks": {
@@ -1590,7 +1734,7 @@
               {
                 "id": "b1-1",
                 "who": "chandler",
-                "text": "[Chandler: Prototype bay one. The first terminal's the test console, at the cage in the middle of the floor.]"
+                "text": "[Chandler: Prototype bay one. The first terminal's the test console, by the cage on the south wall.]"
               },
               {
                 "id": "b1-2",
@@ -1651,24 +1795,40 @@
       "scenes": [
         {
           "id": "bay-arrival",
+          "handsFree": true,
           "when": {
             "start": true
           },
           "beats": [
             {
               "shot": {
+                "frame": "over",
+                "on": [
+                  "parked-0",
+                  "hero"
+                ],
+                "move": "push",
+                "fov": 49
+              },
+              "for": 2.6
+            },
+            {
+              "shot": {
                 "frame": "close",
                 "on": [
                   "hero"
                 ],
-                "move": "push"
+                "side": 1,
+                "far": 1.6,
+                "fov": 45
               },
-              "for": 4
+              "for": 1.4
             }
           ]
         },
         {
           "id": "terminal-1",
+          "handsFree": true,
           "when": {
             "use": {
               "at": [
@@ -1689,14 +1849,16 @@
                 "on": [
                   "parked-0",
                   "hero"
-                ]
+                ],
+                "move": "push",
+                "fov": 53
               },
-              "for": 2
+              "for": 2.1
             },
             {
               "line": {
                 "who": "coral",
-                "say": "[Coral: Gait trials. Load on each leg, joint heat, a fault log. It's walking already.]"
+                "say": "Gait trials. Load on each leg, joint heat, a fault log. It's walking already."
               }
             },
             {
@@ -1704,15 +1866,34 @@
                 "frame": "close",
                 "on": [
                   "hero"
-                ]
+                ],
+                "side": 1,
+                "far": 1.35,
+                "fov": 44
               },
-              "for": 1
+              "for": 0.9
             },
             {
               "line": {
                 "who": "coral",
-                "say": "[Coral: Card's in. The screen says clearance two. That's all it says.]"
+                "say": "Card's in. The screen says clearance two. That's all it says."
               }
+            },
+            {
+              "do": [
+                {
+                  "sound": "metal-creak"
+                },
+                {
+                  "shake": {
+                    "k": 0.035,
+                    "for": 0.16
+                  }
+                }
+              ]
+            },
+            {
+              "wait": 0.42
             },
             {
               "wait": 1
@@ -1721,6 +1902,7 @@
         },
         {
           "id": "bay-door",
+          "handsFree": true,
           "when": {
             "use": {
               "at": [
@@ -1747,7 +1929,7 @@
             {
               "line": {
                 "who": "coral",
-                "say": "[Coral: Clearance two opens it.]"
+                "say": "Clearance two opens it."
               }
             },
             {
@@ -1917,7 +2099,7 @@
             },
             "layouts": {
               "line": {
-                "layout": "islands",
+                "layout": "stations",
                 "piece": "bench",
                 "end": "instrument-rack",
                 "per": 2,
@@ -2025,24 +2207,40 @@
       "scenes": [
         {
           "id": "bay2-arrival",
+          "handsFree": true,
           "when": {
             "start": true
           },
           "beats": [
             {
               "shot": {
+                "frame": "wide",
+                "on": [
+                  "parked-0",
+                  "parked-3"
+                ],
+                "move": "pull",
+                "fov": 59
+              },
+              "for": 2.6
+            },
+            {
+              "shot": {
                 "frame": "close",
                 "on": [
                   "hero"
                 ],
-                "move": "push"
+                "side": -1,
+                "far": 1.6,
+                "fov": 45
               },
-              "for": 4
+              "for": 1.4
             }
           ]
         },
         {
           "id": "terminal-2",
+          "handsFree": true,
           "when": {
             "use": {
               "at": [
@@ -2063,14 +2261,16 @@
                 "on": [
                   "parked-3",
                   "hero"
-                ]
+                ],
+                "move": "push",
+                "fov": 47
               },
-              "for": 2
+              "for": 1.6
             },
             {
               "line": {
                 "who": "coral",
-                "say": "[Coral: Weapons calibration. Firing tables, a fire-control fault log. These are going to war.]"
+                "say": "Weapons calibration. Firing tables, a fire-control fault log. These are going to war."
               }
             },
             {
@@ -2078,15 +2278,50 @@
                 "frame": "close",
                 "on": [
                   "hero"
-                ]
+                ],
+                "side": 1,
+                "far": 1.35,
+                "fov": 44
               },
-              "for": 1
+              "for": 0.65
             },
             {
               "line": {
                 "who": "coral",
-                "say": "[Coral: Card's in. Clearance three. Still nothing else.]"
+                "say": "Card's in. Clearance three. Still nothing else."
               }
+            },
+            {
+              "do": [
+                {
+                  "sound": "metal-creak"
+                },
+                {
+                  "shake": {
+                    "k": 0.07,
+                    "for": 0.32
+                  }
+                }
+              ]
+            },
+            {
+              "wait": 0.42
+            },
+            {
+              "do": [
+                {
+                  "sound": "armour-clank"
+                },
+                {
+                  "screen": {
+                    "tint": "#957544",
+                    "for": 0.12
+                  }
+                }
+              ]
+            },
+            {
+              "wait": 0.3
             },
             {
               "wait": 1
@@ -2095,6 +2330,7 @@
         },
         {
           "id": "far-door",
+          "handsFree": true,
           "when": {
             "use": {
               "at": [
@@ -2121,7 +2357,7 @@
             {
               "line": {
                 "who": "coral",
-                "say": "[Coral: Clearance three opens it. A service passage, going back under the yard.]"
+                "say": "Clearance three opens it. A service passage, going back under the yard."
               }
             },
             {
@@ -2262,9 +2498,12 @@
             },
             "layouts": {
               "drawing-floor": {
-                "layout": "islands",
-                "lane": 2.8,
-                "margin": 2.6
+                "layout": "stations",
+                "piece": "desk",
+                "end": "filing",
+                "margin": 4,
+                "lane": 3.6,
+                "spacing": 7
               }
             }
           }
@@ -2289,7 +2528,7 @@
         "lying": [
           {
             "id": "krait",
-            "wears": "rifleman",
+            "wears": "commander",
             "at": [
               -9.3,
               18.5
@@ -2317,19 +2556,35 @@
         ],
         "things": [
           {
+            "id": "krait-prop",
+            "at": [
+              -9.3,
+              18.5
+            ],
+            "size": [
+              0.045,
+              0.24,
+              0.15
+            ],
+            "colour": "#263041",
+            "hidden": true,
+            "detail": "sidearm"
+          },
+          {
             "id": "keycard",
             "at": [
               -9.3,
               24.7
             ],
             "size": [
-              0.36,
-              0.22,
-              0.04
+              0.086,
+              0.054,
+              0.006
             ],
             "colour": "#ffd54a",
             "z": 0.02,
-            "hidden": true
+            "hidden": true,
+            "detail": "access-pass"
           },
           {
             "id": "lift-leaf-a",
@@ -2395,7 +2650,7 @@
               {
                 "id": "lb-3",
                 "who": "chandler",
-                "text": "[Chandler: The third card, and you're done. Then out by the stair to the dock.]"
+                "text": "[Chandler: One last insert. Take the stair back to the dock. You’ll come out by the west quay reader.]"
               }
             ]
           },
@@ -2446,24 +2701,40 @@
       "scenes": [
         {
           "id": "lab-arrival",
+          "handsFree": true,
           "when": {
             "start": true
           },
           "beats": [
             {
               "shot": {
+                "frame": "two",
+                "on": [
+                  "hero",
+                  "boards"
+                ],
+                "move": "push",
+                "fov": 47
+              },
+              "for": 2.6
+            },
+            {
+              "shot": {
                 "frame": "close",
                 "on": [
                   "hero"
                 ],
-                "move": "push"
+                "side": 1,
+                "far": 1.6,
+                "fov": 45
               },
-              "for": 4
+              "for": 1.4
             }
           ]
         },
         {
           "id": "terminal-3",
+          "handsFree": true,
           "when": {
             "use": {
               "at": [
@@ -2485,14 +2756,16 @@
                   "hero",
                   "boards"
                 ],
-                "side": 1
+                "side": 1,
+                "move": "push",
+                "fov": 42
               },
-              "for": 2.5
+              "for": 1.35
             },
             {
               "line": {
                 "who": "coral",
-                "say": "[Coral: These aren't the ones on the line. Bigger. Four legs, and a howitzer on its back.]"
+                "say": "These aren't the ones on the line. Bigger. Look at the size of those legs."
               }
             },
             {
@@ -2500,18 +2773,78 @@
                 "frame": "close",
                 "on": [
                   "hero"
-                ]
+                ],
+                "side": 1,
+                "far": 1.35,
+                "fov": 44
               },
-              "for": 1
+              "for": 0.5
             },
             {
               "line": {
                 "who": "coral",
-                "say": "[Coral: Card's in. Accepted, it says. That's all it says.]"
+                "say": "Card's in. Accepted, it says. That's all it says."
               }
             },
             {
-              "wait": 1
+              "do": [
+                {
+                  "sound": "metal-creak"
+                },
+                {
+                  "shake": {
+                    "k": 0.10500000000000001,
+                    "for": 0.48
+                  }
+                }
+              ]
+            },
+            {
+              "wait": 0.42
+            },
+            {
+              "do": [
+                {
+                  "sound": "armour-clank"
+                },
+                {
+                  "screen": {
+                    "tint": "#957544",
+                    "for": 0.12
+                  }
+                }
+              ]
+            },
+            {
+              "wait": 0.3
+            },
+            {
+              "do": [
+                {
+                  "sound": "metal-impact"
+                },
+                {
+                  "shake": {
+                    "k": 0.16,
+                    "for": 0.38
+                  }
+                }
+              ]
+            },
+            {
+              "wait": 0.65
+            },
+            {
+              "shot": {
+                "frame": "two",
+                "on": [
+                  "hero",
+                  "boards"
+                ],
+                "side": 1,
+                "move": "pull"
+              },
+              "for": 1.4
             }
           ]
         },
@@ -2553,14 +2886,15 @@
             {
               "do": [
                 {
-                  "walk": {
+                  "glide": {
                     "who": "hero",
                     "to": [
                       102.7,
                       53.3
                     ],
                     "face": 90,
-                    "speed": 1.4
+                    "seconds": 2.4,
+                    "walk": "paced"
                   }
                 },
                 {
@@ -2575,7 +2909,8 @@
                   "hero",
                   "boards"
                 ],
-                "side": 1
+                "side": 1,
+                "move": "push"
               },
               "for": 2.5
             },
@@ -2596,6 +2931,20 @@
               "do": {
                 "rise": "krait"
               }
+            },
+            {
+              "do": [
+                {
+                  "spawn": "krait-prop"
+                },
+                {
+                  "pin": {
+                    "who": "krait-prop",
+                    "target": "krait",
+                    "bone": "handR"
+                  }
+                }
+              ]
             },
             {
               "wait": 1.2
@@ -2634,12 +2983,12 @@
                   "hero"
                 ]
               },
-              "for": 1.5
+              "for": 0.75
             },
             {
               "line": {
                 "who": "krait",
-                "say": "[Krait: Freeze. Hand over the key.]"
+                "say": "Freeze. Hand over the key."
               }
             },
             {
@@ -2649,7 +2998,7 @@
                   "krait"
                 ]
               },
-              "for": 1.5
+              "for": 0.68
             },
             {
               "do": {
@@ -2667,7 +3016,7 @@
             {
               "line": {
                 "who": "coral",
-                "say": "[Coral: Commander Krait?]"
+                "say": "Commander Krait?"
               }
             },
             {
@@ -2679,539 +3028,29 @@
                 ],
                 "side": -1
               },
-              "for": 1
+              "for": 0.65
             },
             {
               "line": {
                 "who": "krait",
-                "say": "[Krait: Toss me the key, Coral.]"
+                "say": "Toss me the key, Coral."
               }
-            },
-            {
-              "line": {
-                "who": "coral",
-                "say": "[Coral: What are you doing here?]"
-              }
-            },
-            {
-              "line": {
-                "who": "krait",
-                "say": "[Krait: Taking what is rightfully ours. Now hand it over!]"
-              }
-            },
-            {
-              "shot": {
-                "frame": "overhead",
-                "on": [
-                  "card"
-                ]
-              },
-              "for": 2.4
-            },
-            {
-              "do": [
-                {
-                  "spawn": {
-                    "who": "keycard"
-                  }
-                },
-                {
-                  "glide": {
-                    "who": "keycard",
-                    "to": [
-                      102.7,
-                      51.1
-                    ],
-                    "seconds": 1.2
-                  }
-                }
-              ]
-            },
-            {
-              "wait": 1.6
-            },
-            {
-              "shot": {
-                "frame": "two",
-                "on": [
-                  "hero",
-                  "krait"
-                ],
-                "side": -1
-              },
-              "for": 0.5
-            },
-            {
-              "do": [
-                {
-                  "aim": {
-                    "who": "krait"
-                  }
-                },
-                {
-                  "walk": {
-                    "who": "krait",
-                    "to": [
-                      102.7,
-                      50.5
-                    ],
-                    "face": 90,
-                    "speed": 1.4
-                  }
-                }
-              ]
-            },
-            {
-              "wait": 0.8
-            },
-            {
-              "do": {
-                "walk": {
-                  "who": "hero",
-                  "to": [
-                    102.7,
-                    51.2
-                  ],
-                  "speed": 7
-                }
-              }
-            },
-            {
-              "wait": 0.25
-            },
-            {
-              "do": [
-                {
-                  "strike": {
-                    "who": "hero",
-                    "target": "krait",
-                    "push": 0.7
-                  }
-                },
-                {
-                  "puff": {
-                    "at": [
-                      102.7,
-                      50.8,
-                      1.25
-                    ],
-                    "is": "strike"
-                  }
-                },
-                {
-                  "shake": {
-                    "k": 0.7,
-                    "for": 0.35
-                  }
-                }
-              ]
-            },
-            {
-              "wait": 0.55
-            },
-            {
-              "do": {
-                "puff": {
-                  "at": [
-                    102.7,
-                    50.3,
-                    0
-                  ],
-                  "is": "dust"
-                }
-              }
-            },
-            {
-              "shot": {
-                "frame": "two",
-                "on": [
-                  "hero",
-                  "krait"
-                ],
-                "side": -1
-              },
-              "for": 1
-            },
-            {
-              "do": {
-                "walk": {
-                  "who": "krait",
-                  "to": [
-                    102.7,
-                    50.4
-                  ],
-                  "speed": 5
-                }
-              }
-            },
-            {
-              "wait": 0.3
-            },
-            {
-              "do": [
-                {
-                  "strike": {
-                    "who": "krait",
-                    "target": "hero",
-                    "push": 0.55
-                  }
-                },
-                {
-                  "puff": {
-                    "at": [
-                      102.7,
-                      50.9,
-                      1.25
-                    ],
-                    "is": "strike"
-                  }
-                },
-                {
-                  "shake": {
-                    "k": 0.7,
-                    "for": 0.35
-                  }
-                }
-              ]
-            },
-            {
-              "wait": 0.55
-            },
-            {
-              "do": {
-                "walk": {
-                  "who": "hero",
-                  "to": [
-                    102.7,
-                    50.9
-                  ],
-                  "speed": 5
-                }
-              }
-            },
-            {
-              "wait": 0.3
-            },
-            {
-              "do": [
-                {
-                  "strike": {
-                    "who": "hero",
-                    "target": "krait",
-                    "push": 0.5
-                  }
-                },
-                {
-                  "puff": {
-                    "at": [
-                      102.7,
-                      50.3,
-                      1.25
-                    ],
-                    "is": "strike"
-                  }
-                },
-                {
-                  "shake": {
-                    "k": 0.7,
-                    "for": 0.35
-                  }
-                }
-              ]
-            },
-            {
-              "wait": 0.55
-            },
-            {
-              "line": {
-                "who": "coral",
-                "say": "[Coral: Why did you even bring me here?]"
-              }
-            },
-            {
-              "do": [
-                {
-                  "walk": {
-                    "who": "hero",
-                    "to": [
-                      103.5,
-                      50.8
-                    ],
-                    "speed": 3
-                  }
-                },
-                {
-                  "walk": {
-                    "who": "krait",
-                    "to": [
-                      101.9,
-                      50.2
-                    ],
-                    "speed": 3
-                  }
-                },
-                {
-                  "puff": {
-                    "at": [
-                      102.7,
-                      50.5,
-                      0
-                    ],
-                    "is": "dust"
-                  }
-                }
-              ]
-            },
-            {
-              "wait": 0.7
-            },
-            {
-              "do": [
-                {
-                  "strike": {
-                    "who": "krait",
-                    "target": "hero",
-                    "push": 0.6
-                  }
-                },
-                {
-                  "puff": {
-                    "at": [
-                      102.7,
-                      50.5,
-                      1.25
-                    ],
-                    "is": "strike"
-                  }
-                },
-                {
-                  "shake": {
-                    "k": 0.7,
-                    "for": 0.35
-                  }
-                }
-              ]
-            },
-            {
-              "wait": 0.55
-            },
-            {
-              "line": {
-                "who": "krait",
-                "say": "[Krait: The encryption wipes the keycard data if it isn't assembled in time.]"
-              }
-            },
-            {
-              "do": {
-                "walk": {
-                  "who": "hero",
-                  "to": [
-                    102.6,
-                    50.5
-                  ],
-                  "speed": 5
-                }
-              }
-            },
-            {
-              "wait": 0.3
-            },
-            {
-              "do": [
-                {
-                  "strike": {
-                    "who": "hero",
-                    "target": "krait",
-                    "push": 0.5
-                  }
-                },
-                {
-                  "puff": {
-                    "at": [
-                      102.2,
-                      50.3,
-                      1.25
-                    ],
-                    "is": "strike"
-                  }
-                },
-                {
-                  "shake": {
-                    "k": 0.7,
-                    "for": 0.35
-                  }
-                }
-              ]
-            },
-            {
-              "wait": 0.55
-            },
-            {
-              "shot": {
-                "frame": "close",
-                "on": [
-                  "krait"
-                ]
-              },
-              "for": 0.6
-            },
-            {
-              "do": [
-                {
-                  "strike": {
-                    "who": "hero",
-                    "target": "krait",
-                    "push": 0.4
-                  }
-                },
-                {
-                  "puff": {
-                    "at": [
-                      102.2,
-                      50.3,
-                      1.25
-                    ],
-                    "is": "strike"
-                  }
-                },
-                {
-                  "shake": {
-                    "k": 0.7,
-                    "for": 0.35
-                  }
-                }
-              ]
-            },
-            {
-              "wait": 0.55
             },
             {
               "shot": {
                 "frame": "close",
                 "on": [
                   "hero"
-                ]
-              },
-              "for": 0.6
-            },
-            {
-              "do": [
-                {
-                  "strike": {
-                    "who": "krait",
-                    "target": "hero",
-                    "push": 0.4
-                  }
-                },
-                {
-                  "puff": {
-                    "at": [
-                      102.5,
-                      50.6,
-                      1.25
-                    ],
-                    "is": "strike"
-                  }
-                },
-                {
-                  "shake": {
-                    "k": 0.7,
-                    "for": 0.35
-                  }
-                }
-              ]
-            },
-            {
-              "wait": 0.55
-            },
-            {
-              "shot": {
-                "frame": "two",
-                "on": [
-                  "hero",
-                  "krait"
                 ],
-                "side": -1
-              },
-              "for": 0.4
+                "side": 1,
+                "far": 1.28
+              }
             },
             {
-              "do": [
-                {
-                  "shake": {
-                    "k": 0.8,
-                    "for": 0.5
-                  }
-                },
-                {
-                  "puff": {
-                    "at": [
-                      102.6,
-                      50.5,
-                      0
-                    ],
-                    "is": "dust"
-                  }
-                }
-              ]
-            },
-            {
-              "wait": 0.3
-            },
-            {
-              "do": [
-                {
-                  "walk": {
-                    "who": "hero",
-                    "to": [
-                      100,
-                      52.2
-                    ],
-                    "face": 160,
-                    "speed": 5
-                  }
-                },
-                {
-                  "walk": {
-                    "who": "krait",
-                    "to": [
-                      94.2,
-                      53.9
-                    ],
-                    "face": -60,
-                    "speed": 5
-                  }
-                },
-                {
-                  "glide": {
-                    "who": "keycard",
-                    "to": [
-                      94.4,
-                      53.75,
-                      1
-                    ],
-                    "speed": 5
-                  }
-                },
-                {
-                  "arm": {
-                    "who": "hero",
-                    "slot": 0,
-                    "draw": true
-                  }
-                }
-              ]
-            },
-            {
-              "shot": {
-                "frame": "two",
-                "on": [
-                  "hero",
-                  "krait"
-                ],
-                "side": -1
-              },
-              "for": 2.2
+              "line": {
+                "who": "coral",
+                "say": "You sent me through three terminals. Why?"
+              }
             },
             {
               "shot": {
@@ -3219,20 +3058,100 @@
                 "on": [
                   "krait",
                   "hero"
-                ]
-              },
-              "for": 1.2
+                ],
+                "side": -1
+              }
+            },
+            {
+              "line": {
+                "who": "krait",
+                "say": "The key wipes itself if you take too long. I knew you could make it."
+              }
+            },
+            {
+              "shot": {
+                "frame": "close",
+                "on": [
+                  "hero"
+                ],
+                "side": -1,
+                "far": 1.4
+              }
+            },
+            {
+              "line": {
+                "who": "coral",
+                "say": "What did I just unlock?"
+              }
+            },
+            {
+              "shot": {
+                "frame": "close",
+                "on": [
+                  "krait"
+                ],
+                "side": 1,
+                "far": 1.4,
+                "move": "push"
+              }
+            },
+            {
+              "line": {
+                "who": "krait",
+                "say": "The walker bay. Now slide me the pass."
+              }
+            },
+            {
+              "do": {
+                "aim": {
+                  "who": "krait"
+                }
+              }
+            },
+            {
+              "exchange": {
+                "cast": [
+                  "hero",
+                  "krait"
+                ],
+                "prop": "keycard",
+                "centre": [
+                  102.7,
+                  51.1
+                ],
+                "departure": [
+                  [
+                    100,
+                    52.2
+                  ],
+                  [
+                    96.65,
+                    53.95
+                  ]
+                ],
+                "treatment": "espionage",
+                "approach": 2.25,
+                "propWidth": 0.086,
+                "duration": 2.8,
+                "looseProp": "krait-prop"
+              }
             },
             {
               "shot": {
                 "frame": "two",
                 "on": [
-                  "hero",
-                  "krait"
+                  "krait",
+                  "lift-leaf-a"
                 ],
-                "side": -1
-              },
-              "for": 0.2
+                "from": [
+                  98.6,
+                  51.7,
+                  1.45
+                ],
+                "lookH": 1,
+                "cut": true,
+                "fov": 48
+              }
             },
             {
               "do": [
@@ -3243,7 +3162,7 @@
                       95.55,
                       55.235
                     ],
-                    "seconds": 0.9
+                    "seconds": 0.56
                   }
                 },
                 {
@@ -3253,41 +3172,25 @@
                       92.85,
                       55.235
                     ],
-                    "seconds": 0.9
-                  }
-                }
-              ]
-            },
-            {
-              "wait": 0.9
-            },
-            {
-              "do": [
-                {
-                  "walk": {
-                    "who": "krait",
-                    "to": [
-                      94.2,
-                      55.05
-                    ],
-                    "speed": 3
+                    "seconds": 0.56
                   }
                 },
                 {
                   "glide": {
-                    "who": "keycard",
+                    "who": "krait",
                     "to": [
-                      94.25,
-                      54.9,
-                      1
+                      94.2,
+                      55.65
                     ],
-                    "speed": 3
+                    "seconds": 0.91,
+                    "walk": "paced",
+                    "face": 90
                   }
                 }
               ]
             },
             {
-              "wait": 0.8
+              "wait": 0.93
             },
             {
               "do": [
@@ -3298,7 +3201,7 @@
                       94.655,
                       55.235
                     ],
-                    "seconds": 1.4
+                    "seconds": 0.8
                   }
                 },
                 {
@@ -3308,91 +3211,19 @@
                       93.745,
                       55.235
                     ],
-                    "seconds": 1.4
+                    "seconds": 0.8
                   }
                 }
               ]
             },
             {
-              "shot": {
-                "frame": "two",
-                "on": [
-                  "hero",
-                  "lift-leaf-a"
-                ],
-                "side": -1,
-                "lookH": 0.9
-              },
-              "for": 0.2
+              "wait": 0.82
             },
             {
               "do": [
                 {
-                  "puff": {
-                    "at": [
-                      100,
-                      52.2,
-                      1.3
-                    ],
-                    "is": "flash"
-                  }
+                  "vanish": "krait-prop"
                 },
-                {
-                  "puff": {
-                    "at": [
-                      95,
-                      55.155,
-                      1.5
-                    ],
-                    "is": "sparks"
-                  }
-                },
-                {
-                  "shake": {
-                    "k": 0.35,
-                    "for": 0.25
-                  }
-                }
-              ]
-            },
-            {
-              "wait": 0.4
-            },
-            {
-              "do": [
-                {
-                  "puff": {
-                    "at": [
-                      100,
-                      52.2,
-                      1.3
-                    ],
-                    "is": "flash"
-                  }
-                },
-                {
-                  "puff": {
-                    "at": [
-                      93.4,
-                      55.155,
-                      1.1
-                    ],
-                    "is": "sparks"
-                  }
-                },
-                {
-                  "shake": {
-                    "k": 0.35,
-                    "for": 0.25
-                  }
-                }
-              ]
-            },
-            {
-              "wait": 0.4
-            },
-            {
-              "do": [
                 {
                   "vanish": "krait"
                 },
@@ -3402,40 +3233,16 @@
               ]
             },
             {
-              "do": [
-                {
-                  "puff": {
-                    "at": [
-                      100,
-                      52.2,
-                      1.3
-                    ],
-                    "is": "flash"
-                  }
-                },
-                {
-                  "puff": {
-                    "at": [
-                      94.4,
-                      55.155,
-                      1.8
-                    ],
-                    "is": "sparks"
-                  }
-                },
-                {
-                  "shake": {
-                    "k": 0.35,
-                    "for": 0.25
-                  }
+              "do": {
+                "arm": {
+                  "who": "hero",
+                  "slot": 0,
+                  "draw": true
                 }
-              ]
+              }
             },
             {
-              "wait": 0.4
-            },
-            {
-              "wait": 1.8
+              "wait": 0.34
             }
           ]
         }
@@ -3471,6 +3278,8 @@
         "ground": {
           "building": {
             "use": "sea-pen",
+            "harbor": true,
+            "cargoBay": "sub",
             "seed": 1,
             "scale": 1.5,
             "look": {
@@ -3549,7 +3358,7 @@
               0,
               -13.4
             ],
-            "z": -11.5,
+            "z": -20.5,
             "heading": 90,
             "hidden": true
           }
@@ -3558,6 +3367,7 @@
       "scenes": [
         {
           "id": "aftermath",
+          "handsFree": true,
           "when": {
             "start": true
           },
@@ -3569,65 +3379,51 @@
             {
               "do": [
                 {
-                  "screen": {
-                    "tint": "#8a0c0c",
-                    "for": 0.7
-                  }
+                  "sound": "alarm"
                 },
                 {
-                  "sound": "alarm"
+                  "screen": {
+                    "tint": "#8a0c0c",
+                    "for": 0.45
+                  }
                 }
               ]
             },
             {
-              "shot": {
-                "frame": "close",
-                "on": [
-                  "hero"
-                ]
-              },
-              "for": 1.5
-            },
-            {
-              "do": {
-                "screen": {
-                  "tint": "#8a0c0c",
-                  "for": 0.7
-                }
+              "reactionChain": {
+                "who": "hero",
+                "at": [
+                  80,
+                  142,
+                  12.47
+                ],
+                "face": 25,
+                "clip": "lookUp",
+                "seconds": 1.7,
+                "from": [
+                  81.68,
+                  142.08,
+                  14.02
+                ],
+                "lookH": 1.45,
+                "fov": 38
               }
-            },
-            {
-              "wait": 1.4
-            },
-            {
-              "do": [
-                {
-                  "screen": {
-                    "tint": "#8a0c0c",
-                    "for": 0.7
-                  }
-                },
-                {
-                  "sound": "alarm"
-                }
-              ]
-            },
-            {
-              "wait": 1.4
             },
             {
               "shot": {
                 "frame": "wide",
                 "on": [
-                  "siege"
+                  "platform"
                 ],
                 "from": [
-                  96,
-                  166,
-                  24
-                ]
+                  98,
+                  164,
+                  18
+                ],
+                "lookH": 1,
+                "fov": 56
               },
-              "for": 0.5
+              "for": 0.6
             },
             {
               "do": [
@@ -3639,7 +3435,7 @@
                       156,
                       12.2
                     ],
-                    "seconds": 7
+                    "seconds": 5.8
                   }
                 },
                 {
@@ -3650,7 +3446,7 @@
                       156,
                       12.5
                     ],
-                    "seconds": 7
+                    "seconds": 5.8
                   }
                 },
                 {
@@ -3658,80 +3454,8 @@
                 },
                 {
                   "sound": "falling-debris"
-                },
-                {
-                  "music": "battle"
                 }
               ]
-            },
-            {
-              "do": {
-                "screen": {
-                  "tint": "#8a0c0c",
-                  "for": 0.7
-                }
-              }
-            },
-            {
-              "wait": 1.2
-            },
-            {
-              "do": [
-                {
-                  "screen": {
-                    "tint": "#8a0c0c",
-                    "for": 0.7
-                  }
-                },
-                {
-                  "sound": "alarm"
-                }
-              ]
-            },
-            {
-              "wait": 1.2
-            },
-            {
-              "shot": {
-                "frame": "wide",
-                "on": [
-                  "siege"
-                ],
-                "from": [
-                  98,
-                  142,
-                  13.6
-                ],
-                "lookH": 4.5
-              },
-              "for": 0.5
-            },
-            {
-              "do": {
-                "screen": {
-                  "tint": "#8a0c0c",
-                  "for": 0.7
-                }
-              }
-            },
-            {
-              "wait": 1.2
-            },
-            {
-              "do": [
-                {
-                  "screen": {
-                    "tint": "#8a0c0c",
-                    "for": 0.7
-                  }
-                },
-                {
-                  "sound": "alarm"
-                }
-              ]
-            },
-            {
-              "wait": 1.2
             },
             {
               "wait": 1.8
@@ -3743,13 +3467,64 @@
                   "siege"
                 ],
                 "from": [
-                  80,
-                  121,
-                  16
+                  102,
+                  147,
+                  13.1
                 ],
-                "lookH": 4
+                "lookH": 5.6,
+                "fov": 41
               },
-              "for": 0.5
+              "for": 2.2
+            },
+            {
+              "scaleReveal": {
+                "subject": "siege",
+                "observer": [
+                  80,
+                  142,
+                  12.47
+                ],
+                "target": [
+                  108,
+                  156,
+                  12.5
+                ],
+                "height": 9,
+                "seconds": 1.8,
+                "side": 1
+              }
+            },
+            {
+              "do": [
+                {
+                  "sound": "mech-land-heavy"
+                },
+                {
+                  "shake": {
+                    "k": 0.44,
+                    "for": 0.35
+                  }
+                },
+                {
+                  "music": "battle"
+                }
+              ]
+            },
+            {
+              "shot": {
+                "frame": "wide",
+                "on": [
+                  "siege"
+                ],
+                "from": [
+                  104,
+                  145,
+                  13.2
+                ],
+                "lookH": 2,
+                "fov": 55
+              },
+              "for": 1.1
             },
             {
               "do": [
@@ -3768,297 +3543,12 @@
                         12.5
                       ]
                     ],
-                    "speed": 3.4,
-                    "face": -77,
-                    "walk": true
+                    "seconds": 6.5,
+                    "walk": true,
+                    "face": -77
                   }
-                },
-                {
-                  "sound": "mech-land-heavy"
                 }
               ]
-            },
-            {
-              "do": [
-                {
-                  "shake": {
-                    "k": 0.35,
-                    "for": 0.3
-                  }
-                },
-                {
-                  "screen": {
-                    "tint": "#8a0c0c",
-                    "for": 0.7
-                  }
-                },
-                {
-                  "sound": "mech-step-heavy"
-                }
-              ]
-            },
-            {
-              "wait": 0.9
-            },
-            {
-              "do": [
-                {
-                  "shake": {
-                    "k": 0.35,
-                    "for": 0.3
-                  }
-                },
-                {
-                  "screen": {
-                    "tint": "#8a0c0c",
-                    "for": 0.7
-                  }
-                },
-                {
-                  "sound": "mech-step-heavy"
-                }
-              ]
-            },
-            {
-              "wait": 0.9
-            },
-            {
-              "do": [
-                {
-                  "shake": {
-                    "k": 0.35,
-                    "for": 0.3
-                  }
-                },
-                {
-                  "screen": {
-                    "tint": "#8a0c0c",
-                    "for": 0.7
-                  }
-                },
-                {
-                  "sound": "mech-step-heavy"
-                }
-              ]
-            },
-            {
-              "wait": 0.9
-            },
-            {
-              "do": [
-                {
-                  "shake": {
-                    "k": 0.35,
-                    "for": 0.3
-                  }
-                },
-                {
-                  "screen": {
-                    "tint": "#8a0c0c",
-                    "for": 0.7
-                  }
-                },
-                {
-                  "sound": "mech-step-heavy"
-                }
-              ]
-            },
-            {
-              "wait": 0.9
-            },
-            {
-              "do": [
-                {
-                  "shake": {
-                    "k": 0.35,
-                    "for": 0.3
-                  }
-                },
-                {
-                  "screen": {
-                    "tint": "#8a0c0c",
-                    "for": 0.7
-                  }
-                },
-                {
-                  "sound": "mech-step-heavy"
-                }
-              ]
-            },
-            {
-              "wait": 0.9
-            },
-            {
-              "do": [
-                {
-                  "shake": {
-                    "k": 0.35,
-                    "for": 0.3
-                  }
-                },
-                {
-                  "screen": {
-                    "tint": "#8a0c0c",
-                    "for": 0.7
-                  }
-                },
-                {
-                  "sound": "mech-step-heavy"
-                }
-              ]
-            },
-            {
-              "wait": 0.9
-            },
-            {
-              "wait": 1.6
-            },
-            {
-              "shot": {
-                "frame": "wide",
-                "on": [
-                  "ship"
-                ],
-                "from": [
-                  91,
-                  148,
-                  24
-                ]
-              },
-              "for": 1.2
-            },
-            {
-              "do": [
-                {
-                  "puff": {
-                    "at": [
-                      95.4,
-                      133.4,
-                      20.1
-                    ],
-                    "is": "flash"
-                  }
-                },
-                {
-                  "shake": {
-                    "k": 0.6,
-                    "for": 0.3
-                  }
-                },
-                {
-                  "sound": "cannon"
-                }
-              ]
-            },
-            {
-              "wait": 0.25
-            },
-            {
-              "do": [
-                {
-                  "explode": {
-                    "at": [
-                      108,
-                      58,
-                      18.5
-                    ],
-                    "is": "blast",
-                    "scale": 3
-                  }
-                },
-                {
-                  "shake": {
-                    "k": 1,
-                    "for": 0.9
-                  }
-                },
-                {
-                  "sound": "huge-explosion"
-                }
-              ]
-            },
-            {
-              "wait": 0.35
-            },
-            {
-              "do": [
-                {
-                  "explode": {
-                    "at": [
-                      108,
-                      76,
-                      17.5
-                    ],
-                    "is": "blast",
-                    "scale": 2.5
-                  }
-                },
-                {
-                  "explode": {
-                    "at": [
-                      108,
-                      94,
-                      16.5
-                    ],
-                    "is": "blast",
-                    "scale": 2
-                  }
-                },
-                {
-                  "sound": "big-explosion"
-                }
-              ]
-            },
-            {
-              "wait": 0.3
-            },
-            {
-              "do": [
-                {
-                  "vanish": {
-                    "who": "ship",
-                    "with": "smoke"
-                  }
-                },
-                {
-                  "spawn": {
-                    "who": "sub"
-                  }
-                },
-                {
-                  "puff": {
-                    "at": [
-                      108,
-                      71,
-                      15.5
-                    ],
-                    "is": "smoke"
-                  }
-                },
-                {
-                  "sound": "falling-debris"
-                },
-                {
-                  "sound": "metal-tear"
-                }
-              ]
-            },
-            {
-              "wait": 1.5
-            },
-            {
-              "shot": {
-                "frame": "wide",
-                "on": [
-                  "sub"
-                ],
-                "from": [
-                  114,
-                  134,
-                  16
-                ]
-              },
-              "for": 3
             },
             {
               "shot": {
@@ -4067,13 +3557,394 @@
                   "siege"
                 ],
                 "from": [
-                  78,
-                  150,
-                  16
+                  92,
+                  139,
+                  13.5
                 ],
-                "lookH": 4
+                "lookH": 3.65,
+                "fov": 52
+              }
+            },
+            {
+              "do": [
+                {
+                  "shake": {
+                    "k": 0.14,
+                    "for": 0.22
+                  }
+                },
+                {
+                  "sound": "mech-step-heavy"
+                }
+              ]
+            },
+            {
+              "wait": 0.95
+            },
+            {
+              "do": [
+                {
+                  "shake": {
+                    "k": 0.18000000000000002,
+                    "for": 0.22
+                  }
+                },
+                {
+                  "sound": "mech-step-heavy"
+                }
+              ]
+            },
+            {
+              "wait": 0.95
+            },
+            {
+              "shot": {
+                "frame": "wide",
+                "on": [
+                  "siege"
+                ],
+                "from": [
+                  86,
+                  147,
+                  13.2
+                ],
+                "lookH": 3.75,
+                "fov": 49
+              }
+            },
+            {
+              "do": [
+                {
+                  "shake": {
+                    "k": 0.22000000000000003,
+                    "for": 0.22
+                  }
+                },
+                {
+                  "sound": "mech-step-heavy"
+                }
+              ]
+            },
+            {
+              "wait": 0.95
+            },
+            {
+              "do": [
+                {
+                  "shake": {
+                    "k": 0.26,
+                    "for": 0.22
+                  }
+                },
+                {
+                  "sound": "mech-step-heavy"
+                }
+              ]
+            },
+            {
+              "wait": 0.95
+            },
+            {
+              "scaleReveal": {
+                "subject": "siege",
+                "observer": [
+                  80,
+                  142,
+                  12.47
+                ],
+                "target": [
+                  94,
+                  136,
+                  12.5
+                ],
+                "height": 9,
+                "seconds": 0.5,
+                "side": 1
+              }
+            },
+            {
+              "do": [
+                {
+                  "shake": {
+                    "k": 0.30000000000000004,
+                    "for": 0.22
+                  }
+                },
+                {
+                  "sound": "mech-step-heavy"
+                }
+              ]
+            },
+            {
+              "wait": 0.4
+            },
+            {
+              "do": [
+                {
+                  "shake": {
+                    "k": 0.34,
+                    "for": 0.22
+                  }
+                },
+                {
+                  "sound": "mech-step-heavy"
+                }
+              ]
+            },
+            {
+              "wait": 0.95
+            },
+            {
+              "do": [
+                {
+                  "shake": {
+                    "k": 0.38,
+                    "for": 0.22
+                  }
+                },
+                {
+                  "sound": "mech-step-heavy"
+                }
+              ]
+            },
+            {
+              "wait": 0.95
+            },
+            {
+              "reactionChain": {
+                "who": "hero",
+                "at": [
+                  80,
+                  142,
+                  12.47
+                ],
+                "face": -22,
+                "clip": "lookUp",
+                "seconds": 1.1,
+                "from": [
+                  81.15,
+                  141.2,
+                  14.02
+                ],
+                "lookH": 1.49,
+                "fov": 36
+              }
+            },
+            {
+              "visualCallback": {
+                "level": "hangar-dock",
+                "scene": "arrival",
+                "index": 0,
+                "origin": [
+                  72,
+                  50.4,
+                  -0.47
+                ],
+                "target": [
+                  108,
+                  70.6,
+                  2.53
+                ],
+                "scale": 0.56,
+                "seconds": 1.9
+              }
+            },
+            {
+              "shot": {
+                "frame": "wide",
+                "on": [
+                  "ship"
+                ],
+                "from": [
+                  87,
+                  142,
+                  17.9
+                ],
+                "lookH": 12,
+                "fov": 40
               },
-              "for": 0.5
+              "for": 1.1
+            },
+            {
+              "do": [
+                {
+                  "sound": "cannon"
+                },
+                {
+                  "screen": {
+                    "tint": "#ffd59c",
+                    "for": 0.12
+                  }
+                },
+                {
+                  "shake": {
+                    "k": 0.4,
+                    "for": 0.23
+                  }
+                }
+              ]
+            },
+            {
+              "wait": 0.23
+            },
+            {
+              "shot": {
+                "frame": "wide",
+                "on": [
+                  "hero"
+                ],
+                "from": [
+                  81.8,
+                  141.42,
+                  13.72
+                ],
+                "lookH": 1.22,
+                "fov": 43
+              }
+            },
+            {
+              "do": [
+                {
+                  "glide": {
+                    "who": "hero",
+                    "to": [
+                      79.78,
+                      142.07,
+                      12.47
+                    ],
+                    "seconds": 1.12,
+                    "clip": "flinch",
+                    "face": -58
+                  }
+                },
+                {
+                  "sound": "huge-explosion"
+                },
+                {
+                  "shake": {
+                    "k": 0.74,
+                    "for": 0.39
+                  }
+                },
+                {
+                  "screen": {
+                    "tint": "#ffb068",
+                    "for": 0.28
+                  }
+                }
+              ]
+            },
+            {
+              "wait": 0.65
+            },
+            {
+              "destructionTransition": {
+                "from": [
+                  126,
+                  104,
+                  19
+                ],
+                "lookH": 14,
+                "fov": 62,
+                "subject": "ship",
+                "successor": "sub",
+                "sinkTo": [
+                  108,
+                  70.6,
+                  -6.5
+                ],
+                "seconds": 1.95,
+                "impacts": [
+                  [
+                    108,
+                    56,
+                    18
+                  ],
+                  [
+                    109,
+                    69,
+                    16
+                  ],
+                  [
+                    108,
+                    90,
+                    15
+                  ]
+                ],
+                "revealAt": [
+                  108,
+                  70,
+                  12
+                ]
+              }
+            },
+            {
+              "do": [
+                {
+                  "glide": {
+                    "who": "sub",
+                    "to": [
+                      108,
+                      70.6,
+                      -1.2
+                    ],
+                    "seconds": 2.1
+                  }
+                },
+                {
+                  "sound": "water-splash"
+                }
+              ]
+            },
+            {
+              "shot": {
+                "frame": "wide",
+                "on": [
+                  "sub"
+                ],
+                "from": [
+                  128,
+                  130,
+                  18.4
+                ],
+                "lookH": 13.8,
+                "fov": 46
+              },
+              "for": 2.15
+            },
+            {
+              "do": [
+                {
+                  "glide": {
+                    "who": "sub",
+                    "to": [
+                      108,
+                      96.6,
+                      1
+                    ],
+                    "seconds": 6.1
+                  }
+                }
+              ]
+            },
+            {
+              "wait": 2.4
+            },
+            {
+              "shot": {
+                "frame": "wide",
+                "on": [
+                  "siege"
+                ],
+                "from": [
+                  81,
+                  128,
+                  15.25
+                ],
+                "lookH": 3.4,
+                "fov": 48
+              },
+              "for": 0.45
             },
             {
               "do": [
@@ -4089,87 +3960,17 @@
               ]
             },
             {
-              "wait": 0.8
-            },
-            {
-              "do": {
-                "sound": "armour-clank"
-              }
-            },
-            {
-              "wait": 0.8
-            },
-            {
-              "do": {
-                "sound": "metal-impact"
-              }
-            },
-            {
-              "wait": 0.8
-            },
-            {
-              "do": {
-                "sound": "armour-clank"
-              }
-            },
-            {
-              "wait": 1.2
-            },
-            {
-              "shot": {
-                "frame": "wide",
-                "on": [
-                  "siege"
-                ],
-                "from": [
-                  86,
-                  119,
-                  17
-                ]
-              },
-              "for": 0.5
+              "wait": 1.6
             },
             {
               "do": [
-                {
-                  "glide": {
-                    "who": "siege",
-                    "to": [
-                      [
-                        100,
-                        130,
-                        12.5
-                      ],
-                      [
-                        108,
-                        116,
-                        11.3
-                      ]
-                    ],
-                    "speed": 4,
-                    "walk": true
-                  }
-                },
                 {
                   "sound": "armour-clank"
                 }
               ]
             },
             {
-              "wait": 5.5
-            },
-            {
-              "do": [
-                {
-                  "vanish": "siege"
-                },
-                {
-                  "sound": "water-impact"
-                }
-              ]
-            },
-            {
-              "wait": 0.8
+              "wait": 1.85
             },
             {
               "shot": {
@@ -4178,13 +3979,199 @@
                   "sub"
                 ],
                 "from": [
-                  115,
-                  135,
-                  17
+                  109,
+                  138,
+                  18.5
                 ],
-                "lookH": 10
+                "lookH": 3.1,
+                "fov": 43,
+                "rampOpen": true
+              }
+            },
+            {
+              "do": [
+                {
+                  "sound": "metal-creak"
+                }
+              ]
+            },
+            {
+              "wait": 1.95
+            },
+            {
+              "shot": {
+                "frame": "wide",
+                "on": [
+                  "siege"
+                ],
+                "from": [
+                  90,
+                  115,
+                  19.4
+                ],
+                "lookH": 2,
+                "fov": 54,
+                "rampOpen": true
+              }
+            },
+            {
+              "do": [
+                {
+                  "glide": {
+                    "who": "siege",
+                    "to": [
+                      [
+                        101,
+                        134,
+                        12.5
+                      ],
+                      [
+                        106,
+                        133,
+                        12.5
+                      ],
+                      [
+                        108,
+                        132,
+                        12.5
+                      ],
+                      [
+                        108,
+                        129.8,
+                        12.5
+                      ]
+                    ],
+                    "seconds": 4.1,
+                    "walk": true,
+                    "face": -90
+                  }
+                }
+              ]
+            },
+            {
+              "wait": 4.1
+            },
+            {
+              "shot": {
+                "frame": "wide",
+                "on": [
+                  "siege"
+                ],
+                "from": [
+                  119,
+                  134,
+                  15.1
+                ],
+                "lookH": 2.05,
+                "fov": 54,
+                "rampOpen": true
+              }
+            },
+            {
+              "do": [
+                {
+                  "glide": {
+                    "who": "siege",
+                    "to": [
+                      [
+                        108,
+                        123.9,
+                        10.85
+                      ],
+                      [
+                        108,
+                        109.5,
+                        10.85
+                      ]
+                    ],
+                    "seconds": 5,
+                    "walk": true,
+                    "face": -90
+                  }
+                },
+                {
+                  "sound": "metal-creak"
+                }
+              ]
+            },
+            {
+              "wait": 2.18
+            },
+            {
+              "shot": {
+                "frame": "wide",
+                "on": [
+                  "siege"
+                ],
+                "from": [
+                  106,
+                  133,
+                  15.3
+                ],
+                "lookH": 2.25,
+                "fov": 52,
+                "rampOpen": true
+              }
+            },
+            {
+              "wait": 2.95
+            },
+            {
+              "shot": {
+                "frame": "wide",
+                "on": [
+                  "siege"
+                ],
+                "from": [
+                  111,
+                  139,
+                  18
+                ],
+                "lookH": 0.6,
+                "fov": 40
+              }
+            },
+            {
+              "do": [
+                {
+                  "sound": "metal-creak"
+                }
+              ]
+            },
+            {
+              "wait": 1.7
+            },
+            {
+              "do": [
+                {
+                  "sound": "metal-impact"
+                },
+                {
+                  "shake": {
+                    "k": 0.35,
+                    "for": 0.25
+                  }
+                }
+              ]
+            },
+            {
+              "wait": 0.55
+            },
+            {
+              "shot": {
+                "frame": "wide",
+                "on": [
+                  "siege"
+                ],
+                "from": [
+                  130,
+                  139,
+                  18.5
+                ],
+                "lookH": 3.2,
+                "fov": 54
               },
-              "for": 0.5
+              "for": 0.55
             },
             {
               "do": [
@@ -4193,10 +4180,22 @@
                     "who": "sub",
                     "to": [
                       108,
-                      44,
-                      -6
+                      72,
+                      -18
                     ],
-                    "seconds": 10
+                    "seconds": 8
+                  }
+                },
+                {
+                  "glide": {
+                    "who": "siege",
+                    "to": [
+                      108,
+                      84.9,
+                      -8.15
+                    ],
+                    "seconds": 8,
+                    "face": -90
                   }
                 },
                 {
@@ -4208,16 +4207,43 @@
               ]
             },
             {
-              "wait": 6
+              "wait": 4.8
             },
             {
               "shot": {
-                "frame": "close",
+                "frame": "wide",
                 "on": [
-                  "hero"
-                ]
+                  "sub"
+                ],
+                "from": [
+                  113.5,
+                  114,
+                  13.95
+                ],
+                "lookH": 22,
+                "fov": 53
               },
-              "for": 1
+              "for": 3.3
+            },
+            {
+              "reactionChain": {
+                "who": "hero",
+                "at": [
+                  80,
+                  142,
+                  12.47
+                ],
+                "face": -67,
+                "clip": "regret",
+                "seconds": 2.3,
+                "from": [
+                  81.32,
+                  140.68,
+                  14
+                ],
+                "lookH": 1.42,
+                "fov": 34
+              }
             },
             {
               "line": {
@@ -4229,6 +4255,21 @@
               "line": {
                 "who": "chandler",
                 "say": "I saw it. I'm still not sure I believe it."
+              }
+            },
+            {
+              "shot": {
+                "frame": "wide",
+                "on": [
+                  "hero"
+                ],
+                "from": [
+                  81.17,
+                  141.48,
+                  13.95
+                ],
+                "lookH": 1.51,
+                "fov": 38
               }
             },
             {
@@ -4244,6 +4285,21 @@
               }
             },
             {
+              "shot": {
+                "frame": "wide",
+                "on": [
+                  "sub"
+                ],
+                "from": [
+                  101,
+                  119,
+                  17.8
+                ],
+                "lookH": 27.7,
+                "fov": 51
+              }
+            },
+            {
               "line": {
                 "who": "coral",
                 "say": "I was right there. I could have done something."
@@ -4253,6 +4309,21 @@
               "line": {
                 "who": "chandler",
                 "say": "Alone, against that? No. You did your job."
+              }
+            },
+            {
+              "shot": {
+                "frame": "wide",
+                "on": [
+                  "hero"
+                ],
+                "from": [
+                  80.33,
+                  140.27,
+                  13.88
+                ],
+                "lookH": 1.4,
+                "fov": 42
               }
             },
             {
@@ -4274,11 +4345,13 @@
               }
             },
             {
-              "do": {
-                "screen": {
-                  "fade": "out"
+              "do": [
+                {
+                  "screen": {
+                    "fade": "out"
+                  }
                 }
-              }
+              ]
             },
             {
               "wait": 1.5
@@ -4360,5 +4433,16 @@
         ]
       }
     ]
+  },
+  "gameBrief": {
+    "gmn": {
+      "motivations": {
+        "solve-the-mystery": 0.75,
+        "save-the-world": 0.25
+      },
+      "labours": {
+        "storm-the-citadel": 1
+      }
+    }
   }
 }

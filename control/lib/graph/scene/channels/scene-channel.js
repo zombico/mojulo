@@ -21,6 +21,7 @@
  * has had a press, so the audio is decoded on the first one, and a line already under way is taken up where its take
  * has got to. `window.__mojVoice` ({ playing(), context() }) for a headless driver.
  */
+import { breakupEffects } from './breakup.js';
 import { buildSceneRunner } from '../../playscape/ui/scene-runner.js';
 import { MSG_SCENE_END } from '../../game/level-contract.js';
 
@@ -30,7 +31,7 @@ export const SCENE_CSS = `
 .moj-scene-box{position:fixed;left:50%;transform:translateX(-50%);width:min(720px,calc(100vw - 32px));box-sizing:border-box;background:var(--moj-panel-a,rgba(12,16,26,.92));border:1px solid var(--moj-line,#2a3b58);border-radius:10px;padding:12px 16px 14px;color:var(--moj-ink,#dfe8f8);font:16px/1.45 var(--moj-font,system-ui);z-index:31;display:none;cursor:pointer}
 .moj-scene-who{color:var(--moj-accent,#8fa5c8);font-size:12px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px}
 .moj-scene-more{position:absolute;right:12px;bottom:8px;font-size:12px;opacity:.7}
-.moj-scene-on .moj-hud,.moj-scene-on .moj-hg,.moj-scene-on #moj-mana-hud{visibility:hidden}
+.moj-scene-on .moj-hud,.moj-scene-on .moj-hg,.moj-scene-on #moj-mana-hud,.moj-scene-on .moj-c-hp,.moj-scene-on .moj-c-radar,.moj-scene-on .moj-c-gauge,.moj-scene-on .moj-c-weapon{visibility:hidden}
 .moj-scene-opts{margin-top:8px;display:flex;flex-direction:column;gap:4px}
 .moj-scene-opt{padding:5px 10px;border-radius:6px;border:1px solid transparent;color:var(--moj-ink,#dfe8f8);opacity:.75}
 .moj-scene-opt.sel{border-color:var(--moj-accent,#8fa5c8);background:rgba(143,165,200,.14);opacity:1}
@@ -39,7 +40,7 @@ export const SCENE_CSS = `
 `;
 
 /** Whether a page's scene program plays takes: a line of it names its script's clip (scene-script.js). */
-export const sceneTakesOn = (program) => (program || []).some((sc) => (sc.beats || []).some((b) => b && b.kind === 'line' && b.take && typeof b.take.clip === 'string'));
+export const sceneTakesOn = (program) => (program || []).some((sc) => !!sc.performance || (sc.beats || []).some((b) => b && b.kind === 'line' && b.take && typeof b.take.clip === 'string'));
 
 /** Whether a page's events carry recorded lines to play: a line with a voice and a take, and its bytes (talk-lines.js). */
 export const sceneVoicesOn = (events) => !!(events && events.voices && Object.keys(events.voices).length) && (events.scenes || []).some((sc) => (sc.beats || []).some((b) => b && b.kind === 'line' && b.voice && b.take && events.voices[b.voice.recording]));
@@ -47,11 +48,12 @@ export const sceneVoicesOn = (events) => !!(events && events.voices && Object.ke
 /** Whether a page's scene program has tempo beats (the world clock's: scenes.js), which the scene channel hands the clock. */
 export const sceneTempoOn = (program) => (program || []).some((sc) => (sc.beats || []).some((b) => b && b.kind === 'tempo'));
 
-export function sceneScript({ takes = false, tempo = false, voices = false } = {}) {
+export function sceneScript({ breakup = false, takes = false, tempo = false, voices = false } = {}) {
   return `
 // SCENES: the runner (playscape/ui/scene-runner.js), the bars, the box, the keys
 const __SCN = (${buildSceneRunner.toString()})();
-const __scn = __SCN.create(EVENTS.scenes);
+const __scn = __SCN.create(EVENTS.scenes);${breakup ? `
+const __breakup = (${breakupEffects.toString()})(THREE, scene);` : ''}
 // (a line's speaker called by the name the player gave them, where the page was told one: window.__mojNames)
 const __scnView = () => { const v = __SCN.view(__scn), N = window.__mojNames; if (v.line && N && typeof N[v.line.who] === 'string') v.line = Object.assign({}, v.line, { name: N[v.line.who] }); return v; };
 const __scnSt = document.createElement('style'); __scnSt.textContent = ${JSON.stringify(SCENE_CSS)}; document.head.appendChild(__scnSt);
@@ -136,20 +138,27 @@ function __stepScenes(dtSec) {
   // the world clock (worlds/controllable/world-clock.js): a scene's moments fired, or ended early (a page without a clock
   // has none to fire)
   if (o.tempo.length && window.__mojTempo) for (const x of o.tempo) { if (x.end) window.__mojTempo.end(x.on); else window.__mojTempo.fire(x.on); }` : ''}
-  const v = __scnView(), bar = (v.bars * 11).toFixed(2) + 'vh';${voices ? `
+  const arrival = window.__mojCtrl?.surveyArrival;
+  if (arrival) {
+    if (o.ended.includes('opening')) window.__mojCtrl.cast([{ op: 'stop', who: 'player' }, { op: 'stop', who: 'cole' }]);
+    arrival(__scn.active, dtSec);
+  }
+  const v = __scnView(), bar = (v.bars * 11).toFixed(2) + 'vh';${breakup ? `
+  __breakup(v.on, dtSec, o.ops.find(op => op.shot?.breakup)?.shot.breakup);` : ''}${voices ? `
   __voxStep(v);` : ''}${takes ? `
   // THE TAKES (scene-takes.js): while a script's line plays, its cast plays the script's clip at the line's phase; held
   // (played out, waiting on the press) or between lines, each goes back to its own clips, the idle's breath and blink
-  const __tk = v.line && v.line.take && v.line.take.clip && !v.line.take.held ? v.line.take : null;
+  const __tk = v.line && v.line.take && v.line.take.clip && !v.line.take.held ? v.line.take : v.performance || null;
   if (window.__mojCtrl) window.__mojCtrl.world.take = __tk ? { clip: __tk.clip, u: __tk.u } : null;` : ''}
   __scnTop.style.height = bar; __scnBot.style.height = bar;
   __scnBox.style.bottom = 'calc(' + bar + ' + 16px)';
   __scnHint.style.top = 'calc(' + bar + ' + 8px)';
-  __scnHint.style.display = v.on ? 'block' : 'none';
+  const manaTalk = document.getElementById('moj-mana-talk');
+  __scnHint.style.display = v.on && !(manaTalk && (v.line || v.choice)) ? 'block' : 'none';
   const key = (v.line ? v.line.name + '|' + v.line.text + '|' + v.line.full : '') + (v.choice ? '|' + v.choice.sel + '|' + v.choice.options.join('|') : '');
   if (key !== __scnShown) {
     __scnShown = key;
-    __scnBox.style.display = v.line || v.choice ? 'block' : 'none';
+    __scnBox.style.display = !manaTalk && (v.line || v.choice) ? 'block' : 'none';
     __scnWho.textContent = v.line ? v.line.name : ''; __scnSay.textContent = v.line ? v.line.text : '';
     __scnMore.style.visibility = v.line && v.line.full && !v.choice ? 'visible' : 'hidden';
     __scnOpts.innerHTML = '';
@@ -166,6 +175,18 @@ function __stepScenes(dtSec) {
   // and the foes hold too: the world's AI switch is off while a scene plays (no mind seeks, swings or fires; the scene's
   // own walks and blows are the cast's, and play on), and given back as the scene found it when it ends
   const __scnW = window.__mojCtrl && window.__mojCtrl.world;
+  if (__scnW && (__scnW.camera?.heldRule || __scnW.camera?.rule)?.frameDirection === 'cinematic') {
+    __scnW.cinematic = !!v.on;
+    if (v.on && !__scnHolding) {
+      const cam = __scnW.camera;
+      cam.flipMix = 0;
+      (cam.heldRule || cam.rule).reverse = false;
+      if (__scnW.projectiles) __scnW.projectiles = __scnW.projectiles.filter(p => __scnW.byId[p.owner]?.team !== 'foes');
+    }
+    // Finish skipped routes before giving the pilot back to the controls.
+    if (!v.on && __scnHolding && __scnW.byId[__scnW.pilotId]?.held)
+      window.__mojCtrl.cast([{ op: 'stop', who: __scnW.pilotId }]);
+  }
   if (__scnW && v.on && !__scnHolding) { __scnAi = __scnW.aiEnabled; __scnW.aiEnabled = false; }
   else if (__scnW && !v.on && __scnHolding && __scnAi !== null) { __scnW.aiEnabled = __scnAi; __scnAi = null; }
   if (!v.on) __scnHeld = false;

@@ -1,0 +1,215 @@
+{
+  "kind": "beats-composition",
+  "title": "Tides",
+  "bpm": 96,
+  "seed": 61,
+  "recorded": true,
+  "phrases": {
+    "tide": [
+      [
+        0,
+        "D4",
+        0.5,
+        0.79
+      ],
+      [
+        0.5,
+        "A4",
+        0.5,
+        0.58
+      ],
+      [
+        1,
+        "F4",
+        1,
+        0.68
+      ],
+      [
+        2,
+        "E4",
+        0.5,
+        0.72
+      ],
+      [
+        2.5,
+        "C4",
+        0.5,
+        0.51
+      ],
+      [
+        3,
+        "D4",
+        1,
+        0.63
+      ]
+    ]
+  },
+  "parts": [
+    {
+      "name": "lead",
+      "patch": "pianoGrand3",
+      "form": [
+        {
+          "phrase": "tide",
+          "at": 0,
+          "gate": 0.88
+        },
+        {
+          "phrase": "tide",
+          "at": 4,
+          "stretch": 2,
+          "gate": 1.04
+        },
+        {
+          "phrase": "tide",
+          "at": 12,
+          "stretch": 0.5,
+          "gate": 0.48,
+          "transpose": 12
+        },
+        {
+          "phrase": "tide",
+          "at": 14,
+          "stretch": 0.5,
+          "gate": 0.6,
+          "retro": true
+        },
+        {
+          "phrase": "tide",
+          "at": 16,
+          "stretch": 2,
+          "gate": 0.93
+        }
+      ]
+    },
+    {
+      "name": "echo",
+      "patch": "harp",
+      "level": -5,
+      "form": [
+        {
+          "phrase": "tide",
+          "at": 16,
+          "stretch": 0.5,
+          "gate": 0.76,
+          "transpose": 12,
+          "vel": 0.85
+        },
+        {
+          "phrase": "tide",
+          "at": 18,
+          "stretch": 0.5,
+          "gate": 0.76,
+          "transpose": 12,
+          "vel": 0.85
+        },
+        {
+          "phrase": "tide",
+          "at": 20,
+          "stretch": 0.5,
+          "gate": 0.76,
+          "transpose": 12,
+          "vel": 0.85
+        },
+        {
+          "phrase": "tide",
+          "at": 22,
+          "stretch": 0.5,
+          "gate": 0.76,
+          "transpose": 12,
+          "vel": 0.85
+        },
+        {
+          "phrase": "tide",
+          "at": 24,
+          "stretch": 0.5,
+          "gate": 0.76,
+          "transpose": 12,
+          "vel": 0.5
+        },
+        {
+          "phrase": "tide",
+          "at": 26,
+          "stretch": 0.5,
+          "gate": 0.76,
+          "transpose": 12,
+          "vel": 0.5
+        }
+      ]
+    },
+    {
+      "name": "ground",
+      "patch": "cello3",
+      "level": -6,
+      "events": [
+        [
+          16,
+          "D3",
+          1.98,
+          0.6
+        ],
+        [
+          18,
+          "A#2",
+          1.98,
+          0.6
+        ],
+        [
+          20,
+          "G2",
+          1.98,
+          0.6
+        ],
+        [
+          22,
+          "A2",
+          1.98,
+          0.6
+        ],
+        [
+          24,
+          "D3",
+          1.98,
+          0.6
+        ],
+        [
+          26,
+          "A#2",
+          1.98,
+          0.6
+        ],
+        [
+          28,
+          "G2",
+          1.98,
+          0.6
+        ],
+        [
+          30,
+          "D3",
+          1.98,
+          0.6
+        ]
+      ]
+    },
+    {
+      "name": "reply",
+      "patch": "violin3",
+      "level": -7,
+      "form": [
+        {
+          "phrase": "tide",
+          "at": 24,
+          "transpose": 12,
+          "stretch": 2,
+          "gate": 1.03
+        }
+      ]
+    }
+  ],
+  "export": {
+    "normalize": {
+      "lufs": -17
+    }
+  }
+}

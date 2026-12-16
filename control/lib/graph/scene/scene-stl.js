@@ -107,6 +107,23 @@ export function applyTransform(t, x, y, z) {
   return [px + (p ? p[0] : 0), py + (p ? p[1] : 0), pz + (p ? p[2] : 0)];
 }
 
+// Batch equivalent of applyTransform for triangle soups. Preserve scale-before-rotation
+// and round only on Float32 assignment, as in the scalar exporter.
+export function transformPositions(t, positions) {
+  const scale = Number.isFinite(t.scale) ? t.scale : 1;
+  const rz = t.rotZ || 0;
+  const c = rz ? Math.cos(rz) : 1, sn = rz ? Math.sin(rz) : 0;
+  const [tx, ty, tz] = Array.isArray(t.pos) ? t.pos : [0, 0, 0];
+  const out = new Float32Array(positions.length);
+  for (let i = 0; i < positions.length; i += 3) {
+    const x = positions[i] * scale, y = positions[i + 1] * scale;
+    out[i] = (rz ? x * c - y * sn : x) + tx;
+    out[i + 1] = (rz ? x * sn + y * c : y) + ty;
+    out[i + 2] = positions[i + 2] * scale + tz;
+  }
+  return out;
+}
+
 /**
  * facesToStl(payload, { scale, generator }) → { bytes, byteLength, triangleCount,
  * vertexCount, bounds: { min, max, size } } or null when the payload carries no
@@ -127,12 +144,7 @@ export function facesToStl(payload = {}, { scale = 1, generator = 'mojulo scene-
   for (const r of shells.repeats) {
     const tpl = r.positions;
     for (const t of r.transforms) {
-      const inst = new Float32Array(tpl.length);
-      for (let i = 0; i < tpl.length; i += 3) {
-        const [x, y, z] = applyTransform(t, tpl[i], tpl[i + 1], tpl[i + 2]);
-        inst[i] = x; inst[i + 1] = y; inst[i + 2] = z;
-      }
-      soups.push(inst);
+      soups.push(transformPositions(t, tpl));
     }
   }
 

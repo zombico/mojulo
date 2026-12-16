@@ -489,12 +489,12 @@ const FORM_DEFS = {
   },
   'exhibit': {
     title: 'Exhibits (science, space, earth, life, math, history)',
-    makes: 'an exhibit made new at its scale (subatomic to outer space, the human view the base; a place in history; an idea), toured and joined as rooms; the halls hold samples. For someone\'s own people and time: `create_exhibit({ start: {} })` first',
+    makes: 'interactive science studies with optional pendulum films, an exhibit made new at its scale (subatomic to outer space, the human view the base; a place in history; an idea), toured and joined as rooms; the halls hold samples. For someone\'s own people and time: `create_exhibit({ start: {} })` first',
     tools: ['create_exhibit', 'get_exhibit', 'save_recipe'],
   },
   'motion': {
     title: 'Motion & film',
-    makes: 'add time to a static subject; stitch clips into a film',
+    makes: 'scout shots, direct seeded moments, time a cutscene and stitch clips into a film',
     tools: ['forge_motion', 'get_motion_vocab', 'stitch_motion'],
   },
   'motion-comic': {
@@ -521,7 +521,7 @@ const FORM_DEFS = {
   },
   'game': {
     title: 'Game',
-    makes: 'a playable standalone artifact — a typed store + levels that are worlds',
+    makes: 'rehearse actors and cameras, build a playable standalone artifact — a typed store + levels that are worlds',
     tools: [
       'design_game', 'tune_ground', 'pick_palette', 'create_game', 'create_pixelizer_game', 'create_sprite_sheet', 'bake_sprite_sheet', 'pixelizer_asset_painter',
       'get_game_vocab', 'get_play_vocab', 'export_game',
