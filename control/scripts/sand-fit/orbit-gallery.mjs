@@ -5,7 +5,9 @@ const [source,dir,out]=process.argv.slice(2)
 const html=fs.readFileSync(source,'utf8')
 const params=JSON.parse(html.match(/const orbit=(.*?);let subject/)[1])
 const actors=JSON.parse(html.split('const {actors,track,cues}=')[1].split(';\n')[0]).actors
-const chin=process.argv.includes('--chin')
+const skin=process.argv.includes('--skin')
+const wrap=process.argv.includes('--mouth')
+const chin=wrap||process.argv.includes('--chin')
 const cheek=process.argv.includes('--cheek')
 const lid=process.argv.includes('--lid')
 const angles=[0,-48,-66,-87]
@@ -13,22 +15,22 @@ const images=params.map(({setback},i)=>angles.map(a=>fs.readFileSync(dir+'/'+[i,
 const pre=html.slice(0,html.indexOf('<main>'))+`
 <style>button[aria-pressed=true]{background:#e5ba91;color:#151618}#live{border-color:#e5ba91}#turn{margin-bottom:14px}#turn span{margin-left:auto}#still{display:block;width:100%;border-radius:8px}</style>
 <main id="stills">
-<header><h1>${chin?'Chin contour':cheek?'Lower cheek and temple':'Under the eye'}</h1><small>SAND　 /　 ${lid?'LID STUDY':'PROFILE STUDY'}</small></header>
+<header><h1>${skin?'Portrait to neck':wrap?'Mouth in motion':chin?'Chin contour':cheek?'Lower cheek and temple':'Under the eye'}</h1><small>SAND　 /　 ${skin?'SKIN STUDY':lid?'LID STUDY':'PROFILE STUDY'}</small></header>
 <nav id="people"></nav>
 <nav id="turn"></nav>
-<header style="margin-bottom:10px"><small>01　 ${chin?'CHEEK FIT':cheek?'LID FIT':lid?'PRIOR FIT':'ORIGINAL'}</small><small id="change"></small></header>
-<img id="still" alt="Same Sand portrait before and after the contour adjustment">
+<header style="margin-bottom:10px"><small>01　 ${skin?'PORTRAIT FIT':wrap?'CHIN FIT':chin?'CHEEK FIT':cheek?'LID FIT':lid?'PRIOR FIT':'ORIGINAL'}</small><small id="change"></small></header>
+<img id="still" alt="Same Sand portrait before and after the surface adjustment">
 <nav><button id="live">Launch live 3D</button> “Look up. The lights are back.”　/　1.033 s</nav>
-<footer>Camera and lighting are locked within each pair. ${chin?'Both sides retain the cheek and temple corrections.':'The number is the maximum setback in model space.'} Live playback requires WebGL 2.</footer>
+<footer>Camera and lighting are locked within each pair. ${skin?'Both views use the same face and mouth fit. Launch live 3D to adjust skin transfer.':wrap?'Launch live 3D to step through four speech frames.':chin?'Both sides retain the cheek and temple corrections.':'The number is the maximum setback in model space.'} Live playback requires WebGL 2.</footer>
 </main>
 <script>
 const plates=${JSON.stringify(images)}, mm=${JSON.stringify(params.map(p=>p.setback))};
 const el=id=>document.getElementById(id);
-window.initial=${chin?0:cheek?2:lid?5:3}; window.degrees=-66;
+window.initial=${skin?1:chin?0:cheek?2:lid?5:3}; window.degrees=-66;
 let angle=2;
 function update(){
  el('still').src='data:image/jpeg;base64,'+plates[window.initial][angle];
- el('change').textContent=${chin}?'02　 ROUNDED CHIN':${cheek}?'02　 CHEEK + TEMPLE　 /　 4.5 mm':'02　 ${lid?"LID BLEND　 /　 BOTH":"SETBACK"}　 /　 '+mm[window.initial]+' mm';
+ el('change').textContent=${skin}?'02　 EXTENDED SKIN':${wrap}?'02　 FITTED MOUTH':${chin}?'02　 ROUNDED CHIN':${cheek}?'02　 CHEEK + TEMPLE　 /　 4.5 mm':'02　 ${lid?"LID BLEND　 /　 BOTH":"SETBACK"}　 /　 '+mm[window.initial]+' mm';
 }
 function buttons(id,names,active,fn){
  const parent=el(id);

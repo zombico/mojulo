@@ -60,3 +60,72 @@ speech motion. It also lifts dark source pigment at the bottom corners of
 the portrait projection where the neck shadow crosses the jaw. Clay mode
 isolates the geometry and normals. The pigment lift can attenuate dark stubble.
 The shared head and other study modes keep their previous defaults.
+
+## Dynamic mouth wrap
+
+    node orbit-player.mjs live.html mouth.html --mouth
+    node orbit-gallery.mjs mouth.html /path/to/mouth-frames Sand-Mouth.html --mouth
+
+The prior chin fit remains on both sides. In the right view the existing split seam and cavity ribbon follow the same cheek displacement. The new curve uses stomion depth, corner span and sampled face depth, with roll and taper driven by the acting channels. Tooth spacing scales with face width. Teeth and oral depth remain shader approximations. Profile angles can expose a sharp tooth edge. The skin change is confined to this study.
+
+The four seek buttons use frame indices from the supplied lights performance at 60 fps. The mouth warp itself uses continuous controls. At zero blend the two sides coincide.
+
+## Portrait to neck
+
+After generating mouth.html as above, run these commands from this directory.
+
+    node dermis-player.mjs mouth.html skin.html recipes.json
+    node orbit-gallery.mjs skin.html /path/to/skin-frames Sand-Skin.html --skin
+    node --test skin-recipe.test.mjs orbit.test.mjs
+
+The input is the live mouth player before the gallery wrapper. Both sides
+retain the fitted mouth. Skin transfer blends from the prior portrait material
+to extrapolation based on two cheek windows. The median RGB and local colour
+and luminance residuals are in normalized image units. Fine and broad are
+median absolute differences at 1 and 6 source pixels, flush measures red-green
+variation. They are appearance cues, not measurements of anatomy. The shader
+resamples the source windows for detail in rest coordinates. The numbers
+alone cannot reproduce the texture. The neck points are generated separately
+with a stable seed. The head grains retain their original indices.
+The ear mesh and cylindrical neck stand remain separate. The shading includes
+an approximate neck darkening. There is no full-body transfer in this player.
+
+## Sand Tattoo
+
+    node tattoo-player.mjs skin.html tattoo.html
+    node --test tattoo.test.mjs
+
+Build skin.html with the updated dermis-player first. The live skin generator now eases skin transfer to zero around both sockets and matches lid-edge shading to the adjacent face. The tattoo viewer compares the old join on the left with the repair on the right. Both use the same baked map.
+
+Bake once per approved rest mesh and seed, before the lip split. The R8 map stores subtle brightness variation on cylindrical head and neck charts and two ear islands. Grain placement is resampled deterministically. This is an approximation of point rendering and preserves neither view-dependent coverage nor grain depth. The original portrait, acting, lighting and hair are still live. Changing a face recipe requires a rebake. The baked player skips the point buffers and their draws but includes the compressed maps in its download.
+
+## Hair masses
+
+    node hair-player.mjs tattoo.html comparison.html
+    node hair-player.mjs tattoo.html player.html --single
+
+The portrait and hairline views display the groom. The comparison caches both
+variants. The single player allocates only the new groom and a smaller scratch
+buffer. The checkbox hides the ribbon layer, including fine roots, while keeping
+the scalp shell and side curtains. It changes drawing only. Counts are generated
+ribbons and submitted triangles, not physical hairs or timing measurements.
+
+The seeded boundary in hair-mass.mjs drives the scalp pigment, shell and strand
+placement. Optional spec.hairPeak controls centre dip in portrait mm and
+spec.hairRecession controls temple height (0 to 1). The age-based default is an
+artistic heuristic. Long locks are static and can intersect shoulders. These
+study changes do not alter shared hero defaults.
+
+### Strand tattoo and tips
+
+    node ends-player.mjs Sand-Hair.html Sand-Ends.html
+    node ends-player.mjs Sand-Hair.html Ends-Player.html --single
+
+Use the dual Hair build as input. Both sides use shaped masses. The right
+shares a seeded 512 × 256 RG8 tile across all six heads. Red shades fibres
+along the scalp and locks. Green cuts an uneven hem on the hanging masses.
+Curly styles retain procedural breakup and extra silhouette geometry.
+Each groom adds 64 temple wisps. Parted styles also fan out four tapered
+ribbons per end bundle. The Ends view frames the lower locks on Nora and
+Leela. Compare at identical acting times with Masses only on right off.
+The tile repeats and the hair remains rigid relative to the head.
