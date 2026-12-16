@@ -33,10 +33,11 @@ const CASES = {
 // 2026-11-14 for the hero laws 23, hero-cloth.js, the cloth on strings read where the rig is packed: each record its
 // stamp, no plan; and 2026-12-04 for the hero laws 24, the hero drawn as one skin on the World page: each record its
 // stamp, no plan)
+// Hero laws 25–26 update the stored stamp for anime proportions. All six beast plans remain identical.
 const PINS = {
-  plantigrade: ['d424799d530bbddc', 'd7f91ee2a0c8ebed'], digitigrade: ['c6788c08142b77fd', '075b0200012951a1'],
-  coil: ['a5d57a0da7ef9728', '3f1e7c335efbfed4'], ridged: ['d5bbe69600c703c8', '21c75f71c17b6632'],
-  frame: ['91b9202cef65d4b3', 'e2804beb1c150914'], winged: ['46758c8fd77639fb', '4f1319463ecd6e2f'],
+  plantigrade: ['75a74dceccb7f403', 'd7f91ee2a0c8ebed'], digitigrade: ['ed9bf3ed474f1888', '075b0200012951a1'],
+  coil: ['c4feacb15754dd67', '3f1e7c335efbfed4'], ridged: ['aeacbe726bd2c6fa', '21c75f71c17b6632'],
+  frame: ['89e6aae3cd86f899', 'e2804beb1c150914'], winged: ['9bbc1b2b8b5f38d6', '4f1319463ecd6e2f'],
 };
 
 describe('the kin presets compose what their cards made', () => {

@@ -322,3 +322,14 @@ describe('the rolls centred (realistic laws 22, ROLL_CENTRE_22)', () => {
     expect(a.relations).toEqual(b.relations);
   });
 });
+
+describe('laws 28, mouth span', () => {
+  for (const sex of ['female', 'male']) it(`eases wide ${sex} rolls without changing other relations`, () => {
+    const roll = (laws, bucket) => composeFace({ sex, bucket, seed: 4, laws }).relations;
+    const old = roll(27, 'african'), next = roll(28, 'african');
+    expect(next.mouthWidth).toBeLessThan(old.mouthWidth);
+    expect(next.mouthWidth).toBeGreaterThan(old.mouthWidth * 0.7);
+    expect({ ...next, mouthWidth: old.mouthWidth }).toEqual(old);
+    expect(roll(28, 'western')).toEqual(roll(27, 'western'));
+  });
+});

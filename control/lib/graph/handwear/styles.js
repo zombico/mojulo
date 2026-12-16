@@ -29,6 +29,10 @@ export const HANDWEAR = Object.freeze({
   // ── DRESS ──
   // the dress glove: thin black leather, the three points down the back
   dressGloves: { family: 'dress', glove: { cuff: 0.07, thick: 0.0012 }, adorn: [{ prim: 'points' }], tones: { Gloves: '#141416', Stitch: OF(0.18) } },
+  vesperGloves: { family: 'dress', glove: { cuff: 0.27, thick: 0.0012 },
+    adorn: [{ prim: 'points', lines: 1 }, { prim: 'cuff', fine: true, width: 0.009, group: 'Gilt' },
+      { prim: 'jewel', at: 'back', size: 0.009 }],
+    tones: { Gloves: '#392247', Stitch: OF(0.21), Gilt: '#eab968', Gem: '#44c7c5' } },
   // the opera glove: satin to the elbow
   operaGloves: { family: 'dress', glove: { cuff: 0.95, thick: 0.001 }, tones: { Gloves: '#f2efe8' } },
   // the driving glove: tan, a darker back, a snap strap at the wrist

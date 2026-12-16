@@ -1,0 +1,95 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Mojulo · Neck motion</title>
+<style>
+body{background:#f7f5ef;color:#183548;font:16px system-ui;margin:2vw auto;max-width:1240px;padding:0 2vw}
+nav,footer,main{display:flex;gap:10px;align-items:center;flex-wrap:wrap}section{flex:1;min-width:0}
+canvas{width:100%;aspect-ratio:1.06;touch-action:none;border-radius:8px;cursor:grab}
+h2{font-size:16px}button,select{font:inherit;padding:7px 11px;border-radius:6px;border:1px solid #b8c3c6;background:white;color:inherit}
+#play{background:#183548;color:white;min-width:85px}footer{margin:15px 0}input{flex:1;accent-color:#22767b}
+</style>
+<nav><select id=cast><option>Female</option><option>Male</option></select>
+<select id=mode><option>Hair and tee</option><option selected>Clay</option><option>Collar only</option></select>
+<button onclick="angle=0">Front</button><button onclick="angle=90">Profile</button><button onclick="angle=145">Rear ¾</button><button onclick="closeUp=!closeUp">Detail</button></nav>
+<main><section><h2>Previous fit</h2><canvas></canvas></section><section><h2>Jaw and nape</h2><canvas></canvas></section></main>
+<footer><button id=play>Pause</button><input id=time type=range min=0 max=24 step=.01 value=0 aria-label="Motion phase"><span id=info>Loading</span></footer>
+Drag to orbit · Scrub to inspect the lift, nod and shoulder turns.
+<script>
+const data=__DATA__,$=s=>document.getElementById(s);
+let angle=90,pitch=0,closeUp=true;
+function panel(canvas){
+ const gl=canvas.getContext('webgl2',{antialias:true,preserveDrawingBuffer:true}),p=gl.createProgram()
+ for(const [type,src] of [[gl.VERTEX_SHADER,`layout(location=0) in vec3 pos;layout(location=1) in vec3 normal;layout(location=2) in vec3 rgb;
+ uniform vec4 cam;uniform vec3 focus;uniform vec2 aspect;out vec3 n,c,v;
+ vec3 rotate(vec3 a){a.xy=mat2(cos(cam.x),-sin(cam.x),sin(cam.x),cos(cam.x))*a.xy;a.yz=mat2(cos(cam.y),sin(cam.y),-sin(cam.y),cos(cam.y))*a.yz;return a;}
+ void main(){v=rotate(pos*.0001-focus);gl_Position=vec4(v.xz*cam.w*aspect,-v.y,1.);n=rotate(normal*.0001);c=rgb/255.;}`],[gl.FRAGMENT_SHADER,`precision highp float;in vec3 n,c,v;out vec4 pixel;uniform int style;
+ void main(){vec3 N=style==2?normalize(cross(dFdy(v),dFdx(v))):normalize(n);
+ float key=dot(N,normalize(vec3(-.6,.5,.6)));vec3 light=vec3(.66,.63,.64)+vec3(.49,.48,.45)*smoothstep(-.38,.94,key);
+ vec3 color=style==1||style==3?vec3(.73,.77,.79):c;pixel=vec4(color*light+vec3(.09,.105,.13)*max(0.,dot(N,normalize(vec3(.9,-.4,.45)))),1.);}`]]){
+ let s=gl.createShader(type);gl.shaderSource(s,'#version 300 es\n'+src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));gl.attachShader(p,s)}
+ gl.linkProgram(p);gl.useProgram(p);gl.enable(gl.DEPTH_TEST);gl.clearColor(.904,.909,.887,1);
+ gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());for(let i=0;i<3;i++){gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,3,gl.SHORT,false,18,i*6)}
+ let count=0,start;canvas.onpointerdown=e=>{start=[e.clientX,e.clientY,angle,pitch];canvas.setPointerCapture(e.pointerId)};canvas.onpointerup=canvas.onpointercancel=()=>start=null;
+ canvas.onpointermove=e=>{if(start){angle=start[2]+(e.clientX-start[0])*.5;pitch=Math.max(-.65,Math.min(.65,start[3]+(e.clientY-start[1])*.006))}}
+ return a=>{if(a){gl.bufferData(gl.ARRAY_BUFFER,a,gl.DYNAMIC_DRAW);count=a.length/9}
+ let w=canvas.clientWidth,h=canvas.clientHeight;if(canvas.width!==w)canvas.width=w;if(canvas.height!==h)canvas.height=h;gl.viewport(0,0,w,h);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+ let mode=$('mode').selectedIndex===1?1:0;gl.uniform1i(gl.getUniformLocation(p,'style'),mode);let x=0,y=0,z=closeUp ? .06 : .083,zoom=closeUp?8.5:4.52;
+gl.uniform3f(gl.getUniformLocation(p,'focus'),x,y,z);gl.uniform4f(gl.getUniformLocation(p,'cam'),angle*Math.PI/180,pitch,0,zoom*Math.min(1,w/h)*(mode===3?1.25:1));gl.uniform2f(gl.getUniformLocation(p,'aspect'),h/w,1);gl.drawArrays(gl.TRIANGLES,0,count);return count/3}
+}
+let panels=[...document.querySelectorAll('canvas')].map(panel);
+async function decode(s){
+ const bytes=Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+ return new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
+}
+async function prepare(d){
+ const keys=await Promise.all(d.keys.map(async s=>new Int16Array(await decode(s))));
+ const faces=new Uint32Array(await decode(d.faces)),len=keys[0].length/2;
+ const p=new Float32Array(len),n=new Float32Array(len),out=new Int16Array(faces.length/5*27);
+ return (t,side,mode)=>{
+   const i=Math.floor(t),u=t-i;
+   const row=j=>keys[(i+j+keys.length)%keys.length];
+   const a=row(-1),b=row(0),c=row(1),d=row(2);
+   const wa=-.5*u*(1-u)**2,wb=1-u*u*(2.5-1.5*u),wc=.5*u*(1+4*u-3*u*u),wd=-.5*u*u*(1-u);
+   for(let j=0;j<len;j++){
+     p[j]=wa*a[j]+wb*b[j]+wc*c[j]+wd*d[j];
+     if(side) p[j]+=wa*a[j+len]+wb*b[j+len]+wc*c[j+len]+wd*d[j+len];
+   }
+   n.fill(0);
+   for(let j=0;j<faces.length;j+=5){
+     const A=3*faces[j+2],B=3*faces[j+3],C=3*faces[j+4];
+     const x=p[B]-p[A],y=p[B+1]-p[A+1],z=p[B+2]-p[A+2];
+     const X=p[C]-p[A],Y=p[C+1]-p[A+1],Z=p[C+2]-p[A+2];
+     for(let k=j+2;k<j+5;k++){
+       const v=3*faces[k];n[v]+=y*Z-z*Y;n[v+1]+=z*X-x*Z;n[v+2]+=x*Y-y*X;
+     }
+   }
+   let o=0;
+   for(let j=0;j<faces.length;j+=5){
+     const kind=faces[j],rgb=faces[j+1];
+     if((mode&&kind===2)||(mode===1&&kind===3))continue;
+     for(let k=j+2;k<j+5;k++){
+       const v=3*faces[k],s=10000/(Math.sqrt(n[v]**2+n[v+1]**2+n[v+2]**2)||1);
+       for(let m=v;m<v+3;m++)out[o++]=p[m]*.5;
+       for(let m=v;m<v+3;m++)out[o++]=n[m]*s;
+       out[o++]=rgb>>16;out[o++]=(rgb>>8)&255;out[o++]=rgb&255;
+     }
+   }
+   return out.subarray(0,o);
+ }
+}
+let playing=true,t=0,last,cache='';
+$('play').onclick=()=>{playing=!playing;$('play').textContent=playing?'Pause':'Play'};
+$('time').oninput=()=>{if(playing)$('play').click();t=+$('time').value};
+window.ready=Promise.all(data.map(prepare)).then(models=>{
+ function draw(now){
+   if(playing&&last)t=(t+Math.min(now-last,100)*.0025)%24;
+   last=now;$('time').value=t;
+   const cast=$('cast').selectedIndex,mode=$('mode').selectedIndex,key=[t,cast,mode,angle,pitch,closeUp,innerWidth].join();
+   if(key!==cache){
+     cache=key;
+     panels.forEach((panel,i)=>panel(models[cast](t,i,mode)));
+     $('info').textContent=['Lift','Nod','Turn +','Turn −'][Math.floor(t/6)%4];
+   }
+   requestAnimationFrame(draw)
+ }
+ draw(performance.now())
+})
+</script>

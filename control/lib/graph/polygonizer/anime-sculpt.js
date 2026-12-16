@@ -4,7 +4,7 @@
  * The words are ratio-controls (ratio-controls.js): ratios about 1 = the design base's GRAPHIC BASE, composed by
  * product; OFFSETS about 0 (positions in fractions of the head height H, crown to chin; angles in degrees), composed by
  * sum; three shape words beside them (`fissureShape` round | almond | rect | tri, `browShape` block | taper, `noseShape`
- * round | pyramid; last wins).
+ * round | pyramid | button | wedge | blade | roman, last wins).
  * Every word is a standard anatomy or art term: the eye level, the nose tip (pronasale) and the start of the nasal dorsum,
  * the lip line (stomion) and the mouth width, the ear's level, the palpebral fissure's height and shape, the lateral canthus set back along
  * the globe, the upper-lid band's weight, tail, angle and flick and how far it covers the iris, the iris size and oval,
@@ -35,6 +35,16 @@ export const FISSURE_SHAPES = Object.freeze({
   almond: Object.freeze({ upper: { m: 2, p: 0.55, k: 0.1 }, lower: { m: 2, p: 0.6, k: 0 } }),      // a soft peak toward the lateral canthus
   rect: Object.freeze({ upper: { m: 2.6, p: 0.8, k: 0.25 }, lower: { m: 2, p: 0.7, k: -0.1 } }),   // a flat, angular upper lid
   tri: Object.freeze({ upper: { m: 1.4, p: 1, k: 0.35 }, lower: { m: 2.2, p: 0.8, k: -0.2 } }),    // a straight upper lid rising to the lateral peak
+  // Leaf openings carry more height toward the temple, mostly below the iris.
+  // Keep the earlier petal and hooded curves available for stored casts.
+  'leaf-taper': Object.freeze({ innerDrop: 0.41, irisInset: 0.16, upper: { m: 2.25, p: 0.68, k: 0.22, wall: 0.95, shoulder: 0.86 }, lower: { m: 2.35, p: 0.73, k: -0.12, outer: 0.35 } }),
+  'leaf-wall': Object.freeze({ upper: { m: 2.25, p: 0.68, k: 0.22, wall: 0.95, shoulder: 0.86 }, lower: { m: 2.35, p: 0.73, k: -0.12, outer: 0.35 } }),
+  'hooded-taper': Object.freeze({ innerDrop: 0.46, irisInset: 0.11, upper: { m: 2.85, p: 0.96, k: 0.16, wall: 0.95, shoulder: 0.93 }, lower: { m: 2.3, p: 0.85, k: -0.16, outer: 0.3 } }),
+  'hooded-wall': Object.freeze({ upper: { m: 2.85, p: 0.96, k: 0.16, wall: 0.95, shoulder: 0.93 }, lower: { m: 2.3, p: 0.85, k: -0.16, outer: 0.3 } }),
+  leaf: Object.freeze({ upper: { m: 2.25, p: 0.68, k: 0.22, outer: 0.50 }, lower: { m: 2.35, p: 0.73, k: -0.12, outer: 2.13 } }),
+  'leaf-hooded': Object.freeze({ upper: { m: 2.85, p: 0.96, k: 0.16, outer: 0.43 }, lower: { m: 2.3, p: 0.85, k: -0.16, outer: 1.9 } }),
+  petal: Object.freeze({ upper: { m: 2.25, p: 0.68, k: 0.22 }, lower: { m: 2.35, p: 0.73, k: -0.12 } }),
+  hooded: Object.freeze({ upper: { m: 2.85, p: 0.96, k: 0.16 }, lower: { m: 2.3, p: 0.85, k: -0.16 } }),
 });
 /** the brow's profile: `block` blunt at the inner end and thinning outward, `taper` pointed at both ends */
 export const BROW_SHAPES = Object.freeze(['block', 'taper']);
@@ -94,13 +104,13 @@ export const ANIME_SCULPT = ratioControls({
   groups: {
     placement: ['eyeLevel', 'pronasale', 'dorsumStart', 'stomion'], mouth: ['mouthWidth'], lips: ['flatLips'],
     nose: ['tipProjection', 'dorsumProjection', 'noseLine', 'noseWeight'], bridge: ['bridgeRoot'],
-    ear: ['earLevel'], earBack: ['earBack'], napeLift: ['napeLift'], jawLine: ['jawLine'], seatBack: ['seatBack'], fissure: ['fissureHeight', 'canthusSetback'], orbit: ['orbit'], jaw: ['jawHollow'], lid: ['lidWeight', 'lidTail', 'lidCover'], lidAngle: ['lidAngle'], lidFlick: ['lidFlick'],
+    ear: ['earLevel'], earBack: ['earBack'], napeLift: ['napeLift'], jawLine: ['jawLine'], seatBack: ['seatBack'], fissure: ['fissureHeight', 'canthusSetback'], orbit: ['orbit'], jaw: ['jawHollow'], lid: ['lidWeight', 'lidTail', 'lidCover'], lidFlat: ['lidFlat'], lidAngle: ['lidAngle'], lidFlick: ['lidFlick'],
     iris: ['irisSize', 'irisOval', 'pupil', 'catchlight'],
     brow: ['browThick', 'browGap', 'browLength'], browClear: ['browClear'], browAngle: ['browAngle'], browArch: ['browArch'],
   },
-  ranges: { orbit: [0, 0.03], jawHollow: [0, 0.03], flatLips: [0, 1], browClear: [0, 0.5], bridgeRoot: [0, 0.06], earBack: [0, 0.06], napeLift: [0, 0.15], jawLine: [0, 1], seatBack: [0, 0.12], eyeLevel: [-0.03, 0.03], earLevel: [-0.04, 0.04], pronasale: [-0.04, 0.04], dorsumStart: [-0.05, 0.05], stomion: [-0.03, 0.03], lidAngle: [-20, 20], lidFlick: [-30, 60], browAngle: [-25, 25], browArch: [-0.03, 0.05],
+  ranges: { lidFlat: [0, 1], orbit: [0, 0.03], jawHollow: [0, 0.03], flatLips: [0, 1], browClear: [0, 0.5], bridgeRoot: [0, 0.06], earBack: [0, 0.06], napeLift: [0, 0.15], jawLine: [0, 1], seatBack: [0, 0.12], eyeLevel: [-0.03, 0.03], earLevel: [-0.04, 0.04], pronasale: [-0.04, 0.04], dorsumStart: [-0.05, 0.05], stomion: [-0.03, 0.03], lidAngle: [-20, 20], lidFlick: [-30, 60], browAngle: [-25, 25], browArch: [-0.03, 0.05],
     lidWeight: [0.6, 1.5], lidCover: [0, 1.6], browGap: [0, 2.5], browThick: [0.5, 1.6], catchlight: [0, 1.6], noseLine: [0, 1.5], noseWeight: [0.5, 2.5], canthusSetback: [0, 2] },
-  offsets: ['orbit', 'jawHollow', 'flatLips', 'browClear', 'bridgeRoot', 'earBack', 'napeLift', 'jawLine', 'seatBack', 'eyeLevel', 'earLevel', 'pronasale', 'dorsumStart', 'stomion', 'lidAngle', 'lidFlick', 'browAngle', 'browArch'],
+  offsets: ['lidFlat', 'orbit', 'jawHollow', 'flatLips', 'browClear', 'bridgeRoot', 'earBack', 'napeLift', 'jawLine', 'seatBack', 'eyeLevel', 'earLevel', 'pronasale', 'dorsumStart', 'stomion', 'lidAngle', 'lidFlick', 'browAngle', 'browArch'],
   zero: ['lidCover', 'browGap', 'catchlight', 'noseLine', 'canthusSetback', 'lidTail'],
   moves: ANIME_SCULPT_MOVES,
 });
@@ -108,8 +118,19 @@ export const ANIME_SCULPT_KEYS = ANIME_SCULPT.KEYS;
 /** the shape words ride beside the ratios (last wins) */
 /** the nose's form: `round` the graphic base's (a ridge and a tip as soft bumps), `pyramid` a ridge between two flat
  * side planes, the bridge raised from its root and the tip pointing out over an underside cut back to the lip */
-export const NOSE_SHAPES = Object.freeze(['round', 'pyramid']);
-export const SCULPT_SHAPE_KEYS = Object.freeze({ fissureShape: Object.freeze(Object.keys(FISSURE_SHAPES)), browShape: BROW_SHAPES, noseShape: NOSE_SHAPES });
+export const NOSE_SHAPES = Object.freeze(['round', 'pyramid', 'button', 'wedge', 'blade', 'roman']);
+// Eye drawing is independent of the head pole, cut and expression. Ratios
+// apply to the resolved sculpt, so an authored narrower iris stays narrower.
+const EYE_STYLES = Object.freeze({
+  luminous: { height: 1.13, oval: 0.98, pupil: 0.9, light: 1.38, weight: 0.86, tail: 1.22, rim: 0.82 },
+  graphic: { height: 1.02, oval: 0.95, pupil: 0.56, light: 1.05, weight: 1.22, tail: 1.45, rim: 1.85 },
+  natural: { height: 0.81, oval: 1.04, pupil: 0.9, light: 0.72, weight: 0.59, tail: 0.62, rim: 0.65 },
+  ink: { height: 1.01, oval: 1.06, pupil: 1.07, light: 0, weight: 0.68, tail: 0.71, rim: 2.65 },
+  shojo: { height: 1.31, oval: 0.9, pupil: 1.18, light: 1.67, weight: 0.75, tail: 1.36, rim: 1.45 },
+  longline: { height: 0.71, oval: 1.1, pupil: 0.84, light: 0.93, weight: 1.04, tail: 1.38, rim: 1.45 },
+});
+
+export const SCULPT_SHAPE_KEYS = Object.freeze({ lidClosure: Object.freeze(['normal', 'arc']), eyeStyle: Object.freeze(['baseline', ...Object.keys(EYE_STYLES)]), fissureShape: Object.freeze(Object.keys(FISSURE_SHAPES)), browShape: BROW_SHAPES, noseShape: NOSE_SHAPES, mouthShape: Object.freeze(['classic', 'petal', 'confident', 'knowing', 'firm', 'pout']), finish: Object.freeze(['classic', 'modern', 'modern-soft', 'cel', 'cel-taper']) });
 
 /** Error strings (empty = valid): `false` (the studio's face), `true` (the graphic base), a move, an object of words and
  * shape words, or a list of moves and objects. */
@@ -121,8 +142,8 @@ export function validateAnimeSculpt(spec, label = 'sculpt') {
     if (entry === undefined || entry === null) return;
     if (typeof entry === 'string') { if (!ANIME_SCULPT_MOVES[entry]) errs.push(`${at}: unknown sculpt move '${entry}' (have ${ANIME_SCULPT.MOVE_NAMES.join(', ')})`); return; }
     if (!entry || typeof entry !== 'object' || Array.isArray(entry)) { errs.push(`${at}: false (the studio's face), a move (${ANIME_SCULPT.MOVE_NAMES.join(', ')}), an object of words ({ ${[...ANIME_SCULPT_KEYS, ...Object.keys(SCULPT_SHAPE_KEYS)].join(', ')} }) or a list`); return; }
-    const { fissureShape, browShape, noseShape, ...rest } = entry;
-    for (const [k, v] of [['fissureShape', fissureShape], ['browShape', browShape], ['noseShape', noseShape]]) if (v !== undefined && v !== null && !SCULPT_SHAPE_KEYS[k].includes(v)) errs.push(`${at}.${k}: one of ${SCULPT_SHAPE_KEYS[k].join(', ')}`);
+    const { fissureShape, browShape, noseShape, mouthShape, eyeStyle, finish, lidClosure, ...rest } = entry;
+    for (const [k, v] of [['fissureShape', fissureShape], ['browShape', browShape], ['noseShape', noseShape], ['mouthShape', mouthShape], ['eyeStyle', eyeStyle], ['finish', finish], ['lidClosure', lidClosure]]) if (v !== undefined && v !== null && !SCULPT_SHAPE_KEYS[k].includes(v)) errs.push(`${at}.${k}: one of ${SCULPT_SHAPE_KEYS[k].join(', ')}`);
     errs.push(...ANIME_SCULPT.validate(rest, at));
   });
   return errs;
@@ -135,7 +156,7 @@ export function resolveAnimeSculpt(spec) {
   for (const e of list) {
     if (e === undefined || e === null || e === true) continue;
     if (typeof e === 'string') { entries.push(e); continue; }
-    const { fissureShape, browShape, noseShape, ...rest } = e; if (fissureShape) shapes.fissureShape = fissureShape; if (browShape) shapes.browShape = browShape; if (noseShape) shapes.noseShape = noseShape; entries.push(rest);
+    const { fissureShape, browShape, noseShape, mouthShape, eyeStyle, finish, lidClosure, ...rest } = e; if (fissureShape) shapes.fissureShape = fissureShape; if (browShape) shapes.browShape = browShape; if (noseShape) shapes.noseShape = noseShape; if (mouthShape) shapes.mouthShape = mouthShape; if (eyeStyle) shapes.eyeStyle = eyeStyle; if (finish) shapes.finish = finish; if (lidClosure) shapes.lidClosure = lidClosure; entries.push(rest);
   }
   const { from: _f, ...R } = ANIME_SCULPT.resolve(entries);
   return { ...R, ...shapes };
@@ -151,27 +172,80 @@ export function sparseSculpt(resolved) {
  * past its range leaves the lattice's mouth opening), so the advice promises no closure: the door's closure check says. */
 export const animeSculptWarnings = (resolved, { base = null } = {}) => (resolved ? ANIME_SCULPT.warnings(base ? Object.fromEntries(Object.entries(resolved).filter(([k, v]) => !(base[k] !== undefined && Math.abs(v - base[k]) < 1e-9))) : resolved).map((w) => w.replace(": the figure still closes, but the read past this is the operator's call", ": the read past this is the operator's call, and far past it the face may open (the closure check says)")) : []);
 /** the words that moved off the base, as percentages and offsets (the readout's clause) */
-export const describeAnimeSculpt = (resolved) => (resolved ? [ANIME_SCULPT.describe(resolved), ...['fissureShape', 'browShape', 'noseShape'].filter((k) => resolved[k]).map((k) => `${k} ${resolved[k]}`)].filter(Boolean).join(', ') : '');
+export const describeAnimeSculpt = (resolved) => (resolved ? [ANIME_SCULPT.describe(resolved), ...Object.keys(SCULPT_SHAPE_KEYS).filter((k) => resolved[k]).map((k) => `${k} ${resolved[k]}`)].filter(Boolean).join(', ') : '');
 
 /** The door words → buildAnime's sculpt (studio construction units) for a design base; `false` → null (the studio's face). */
 export function sculptBuild(pole, resolved) {
   if (resolved === false) return null;
   const R = { ...ANIME_SCULPT.DEFAULT, ...(resolved || {}) }, B = structuredClone(GRAPHIC_BASE[pole].sculpt), h = (x) => x * H_STUDIO;
   const out = { ...B };
+  // Cel borrows the illustrated paint and light without the modern
+  // skull contour, iris scale or lash geometry.
+  if (R.finish === 'cel' || R.finish === 'cel-taper') out.cel = true;
+  if (R.finish === 'cel-taper') out.taperChin = true;
+  if (R.finish === 'modern' || R.finish === 'modern-soft') {
+    if (R.finish === 'modern-soft') out.softContour = true;
+    out.modern = true;
+    out.lidRamp = [0.12, 1.42];
+    out.lidTailTaper = 0.68;
+    out.lowerRim = 0.62;
+  }
+  // The band already eases into its shut shape over the final 30% of a blink.
+  if (R.lidClosure === 'arc') out.lidShut = { weight: .86, sag: -.19 };
   out.eyeLevel = r6(B.eyeLevel + h(R.eyeLevel)); out.stomion = r6(B.stomion + h(R.stomion)); out.mouthWidth = r6(B.mouthWidth * R.mouthWidth);
+  if (R.mouthShape && R.mouthShape !== 'classic') {
+    out.mouthShape = R.mouthShape;
+    // Widen the narrow base while leaving already broad faces alone.
+    if (R.mouthShape === 'knowing') out.mouthWidth = r6(Math.max(out.mouthWidth, Math.min(2, out.mouthWidth * 1.48)));
+  }
   out.nose = { ...B.nose, pronasale: r6(B.nose.pronasale + h(R.pronasale)), dorsumStart: r6(B.nose.dorsumStart + h(R.dorsumStart)), tip: r6(B.nose.tip * R.tipProjection), dorsum: r6(B.nose.dorsum * R.dorsumProjection) };
   // (the pyramid nose: its form named on the build's nose; the round one, the base's, adds nothing)
-  if (R.noseShape === 'pyramid') out.nose.shape = 'pyramid';
+  if (R.noseShape && R.noseShape !== 'round') {
+    out.nose.shape = 'pyramid';
+    if (R.noseShape !== 'pyramid') out.nose.profile = R.noseShape;
+  }
   // (the pyramid's root raised toward the brow, an offset of H; absent at 0)
-  if (R.noseShape === 'pyramid' && R.bridgeRoot > 0) out.nose.rootUp = r6(h(R.bridgeRoot));
+  if (out.nose.shape === 'pyramid' && R.bridgeRoot > 0) out.nose.rootUp = r6(h(R.bridgeRoot));
   // (the pyramid nose draws no line: its shade side's plane carries what the line drew on the round one)
   // (`noseLine` its length up the nose, `noseWeight` its stroke's width: the shade under and beside the tip read firmer)
-  if (R.noseLine > 0 && R.noseShape !== 'pyramid') out.noseLine = { ...B.noseLine, top: r6(B.noseLine.top * R.noseLine), ...(R.noseWeight !== 1 ? { width: r6(B.noseLine.width * R.noseWeight) } : {}) }; else delete out.noseLine;
+  if (R.noseLine > 0 && out.nose.shape !== 'pyramid') out.noseLine = { ...B.noseLine, top: r6(B.noseLine.top * R.noseLine), ...(R.noseWeight !== 1 ? { width: r6(B.noseLine.width * R.noseWeight) } : {}) }; else delete out.noseLine;
   const shape = FISSURE_SHAPES[R.fissureShape ?? B.fissureShape]; delete out.fissureShape;
   out.fissure = { ...B.fissure, ...structuredClone(shape), h: r6((B.fissure.h ?? 1) * R.fissureHeight) };
+  if (shape?.upper?.wall) out.lidTailTaper = 1.45;
+  // A level lid needs its ink at full weight earlier too. The brow
+  // clearance samples this same ramp, including during acting.
+  const flat = Math.max(0, Math.min(1, R.lidFlat));
+  if (flat && shape.innerDrop) {
+    out.fissure.lidFlat = flat;
+    const [start, span] = out.lidRamp;
+    out.lidRamp = [start, r6(span + (0.62 - span) * flat)];
+  }
   out.lidWeight = r6(B.lidWeight * R.lidWeight); out.lidTail = r6(B.lidTail * R.lidTail); out.lidTailAngle = r6(B.lidTailAngle + R.lidAngle); out.lidFlick = r6(B.lidFlick + R.lidFlick);
   out.lidCover = r6(Math.min(0.6, B.lidCover * R.lidCover)); out.irisSpan = r6(B.irisSpan * R.irisSize); out.irisOval = r6(B.irisOval * R.irisOval); out.pupil = r6(B.pupil * R.pupil);
   if (R.catchlight > 0) out.catchlight = { ...B.catchlight, r: r6(B.catchlight.r * R.catchlight) }; else delete out.catchlight;
+  const eye = EYE_STYLES[R.eyeStyle];
+  if (eye) {
+    out.eyeStyle = R.eyeStyle;
+    out.fissure.h = r6(out.fissure.h * eye.height);
+    out.irisOval = r6(out.irisOval * eye.oval);
+    out.pupil = r6(out.pupil * eye.pupil);
+    if (!eye.light) delete out.catchlight;
+    else if (out.catchlight) out.catchlight.r = r6(out.catchlight.r * eye.light);
+    out.lidWeight = r6(out.lidWeight * eye.weight);
+    out.lidTail = r6(out.lidTail * eye.tail);
+    out.lowerRim = r6((out.lowerRim ?? 1) * eye.rim);
+    if (R.eyeStyle === 'natural' && out.fissure.innerDrop) {
+      out.fissure.innerDrop = r6(out.fissure.innerDrop * 0.52);
+      out.fissure.upper.shoulder *= 0.76;
+    }
+    if (R.eyeStyle === 'ink') out.irisSpan = r6(out.irisSpan * 0.89);
+    if (R.eyeStyle === 'shojo') out.lidTailTaper = 1.45;
+    if (R.eyeStyle === 'graphic') out.lidTailTaper = 0.36;
+    if (R.eyeStyle === 'longline') {
+      out.lidTailAngle -= 12;
+      out.lidTailTaper = 1.25;
+    }
+  }
   out.canthusSetback = r6(B.canthusSetback * R.canthusSetback);
   // (the orbit, an offset of H: absent at 0, so a head without it keeps its build)
   if (R.orbit > 0) out.orbit = { depth: r6(h(R.orbit)) };

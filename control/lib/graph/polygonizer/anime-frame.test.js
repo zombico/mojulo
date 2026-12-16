@@ -5,11 +5,12 @@
 import { describe, it, expect } from 'vitest';
 import { HERO_LAWS_VERSION, ANIME_FRAME, isAnimeFrame } from './hero-form.js';
 import { heroHand } from './hero-hand.js';
-import { heroRecord, expandLayeredManifest } from '../../mcp/tools/layered.js';
+import { heroRecord, heroPlanOf, expandLayeredManifest } from '../../mcp/tools/layered.js';
 import { withDefaultForm } from './motion-stamp.js';
+import { torsoSection } from './tiered-form.js';
 
 const recipeOf = (spec) => expandLayeredManifest({ kind: 'layered', hero: heroRecord(withDefaultForm(spec)) }).recipe;
-const A21 = recipeOf({ head: 'anime' }), A20 = recipeOf({ head: 'anime', laws: 21 });
+const A22 = recipeOf({ head: 'anime', laws: 22 }), A21 = recipeOf({ head: 'anime', laws: 21 });
 
 describe('the anime frame', () => {
   it('is minted now, on the anime proportions\' structured core only', () => {
@@ -35,14 +36,24 @@ describe('the anime frame', () => {
     expect(st(H0, 1)[2] - st(H1, 1)[2]).toBeCloseTo(0.3 * 0.09, 4);
   });
   it('rounds the shoe and gives it a heel ring; laws 21 keeps the box', () => {
-    expect(A21.parts.footR.slots.length).toBe(10);
-    expect(A20.parts.footR.slots.length).toBe(6);
-    expect(A21.parts.footR.stations.length).toBe(A20.parts.footR.stations.length + 1);
+    expect(A22.parts.footR.slots.length).toBe(10);
+    expect(A21.parts.footR.slots.length).toBe(6);
+    expect(A22.parts.footR.stations.length).toBe(A21.parts.footR.stations.length + 1);
   });
-  it('holds the shoulder\'s cone under the torso\'s skin at the clavicle: only its rings between, which rode over it, move', () => {
-    const a = A21.parts.shoulderConeR, b = A20.parts.shoulderConeR;
-    const moved = (i) => a.slots.some((sl) => Math.hypot(...a.stations[i].points[sl].map((x, k) => x - b.stations[i].points[sl][k])) > 0.005);
-    expect([0, 1, 2, 3].map(moved)).toEqual([false, true, true, false]);
+  it('puts the shoulder cone under the torso at the clavicle while leaving the outer join', () => {
+    const exposure = (laws) => {
+      const plan = heroPlanOf(heroRecord(withDefaultForm({ head: 'anime', laws })));
+      const { hold } = torsoSection(plan, plan.segments);
+      return plan.segments.find(p => p.name === 'shoulderConeR').stations.slice(1, 4).map(st =>
+        Math.max(...Object.values(st.points).map(p => Math.hypot(...hold(p, 1).map((x, k) => x - p[k])))));
+    };
+    const before = exposure(21), after = exposure(22);
+    for (let i = 0; i < 2; i++) {
+      expect(before[i]).toBeGreaterThan(0.005);
+      expect(after[i]).toBeLessThan(0.00001);
+    }
+    const outer = A22.parts.shoulderConeR.stations[3].points, oldOuter = A21.parts.shoulderConeR.stations[3].points;
+    expect(Math.max(...Object.entries(outer).map(([slot, p]) => Math.hypot(...p.map((x, k) => x - oldOuter[slot][k]))))).toBeLessThan(0.005);
   });
   it('leaves the landmark head\'s body as laws 21 built it', () => {
     const L21 = recipeOf({}), L20 = recipeOf({ laws: 21 });

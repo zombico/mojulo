@@ -213,6 +213,11 @@ export function coerceFlags(pairs, schema) {
       args[key] = n;
     } else if (type === 'string') {
       args[key] = raw;
+    } else if (prop.anyOf?.length === 2 && prop.anyOf.some(s => s.type === 'string') &&
+      prop.anyOf.some(s => s.type === 'array' && s.items?.type === 'string') && /^[a-zA-Z][a-zA-Z0-9_-]*$/.test(raw)) {
+      // A name or list of names, e.g. --section hero-anime. Keep quoted
+      // strings and JSON arrays on the existing JSON path below.
+      args[key] = raw;
     } else {
       try {
         args[key] = JSON.parse(raw);

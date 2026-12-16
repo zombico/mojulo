@@ -1,0 +1,611 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Mojulo • Realistic neck fit</title>
+<style>*{box-sizing:border-box}body{background:#0c1721;color:#e8eff2;font:16px system-ui;margin:2% auto;padding:0 14px;max-width:1160px}small{letter-spacing:.19em;color:#85daca}h1{font-size:30px;margin:8px 0 18px}select,button{font:inherit;color:#e8eff2;background:#1a3041;padding:9px;border:1px solid #425969;border-radius:7px;margin:0 4px 6px 0}main{display:grid;grid-template-columns:1fr 1fr;gap:8px}section{min-width:0;background:#172432;border-radius:10px;overflow:hidden}img{display:block;width:100%;max-height:66vh;object-fit:contain}h2{font-size:16px;margin:12px;color:#85daca}footer{color:#bbcad4;font-size:14px;line-height:1.5}input{accent-color:#85daca;width:36%;vertical-align:middle}nav{margin:8px 0}button{font-size:14px;cursor:pointer}output{display:inline-block;width:48px}</style>
+<small>MOJULO   /   ARM STUDY</small><h1>Forearm during flexion</h1>
+<select id=sex aria-label="Figure"><option value=0>Male</option><option value=4>Female</option></select>
+<select id=build aria-label="Build"><option value=1>Athletic</option><option value=3>Fuller</option></select>
+<select id=side aria-label="Crop"><option value=1>Right elbow</option><option value=-1>Left elbow</option><option value=0>Both arms</option></select>
+<select id=color aria-label="Surface"><option value=skin>Clay</option><option value=weight>Wireframe</option><option value=parts>Mesh pieces</option></select>
+<input id=neck type=checkbox checked hidden><input id=zone value=down type=hidden><input id=amount type=hidden value=100>
+<nav><label>View <input aria-label="Rotate" id=angle type=range min=-180 max=180 value=90></label><output id=degrees></output>
+<button>0°</button><button>35°</button><button>90°</button><button>145°</button><button>180°</button></nav>
+<nav><label>Elbow flexion <input type=range id=bend min=0 max=120 value=120><output id=tilt></output></label></nav>
+<main><section><h2>Previous</h2><img alt="Previous biceps study"></section><section><h2>Forearm contact</h2><img alt="Revised forearm"></section></main>
+<output id=pct hidden></output><footer>Both versions share the same elbow ring. Both use the same pivot. The revised forearm gathers toward the biceps as the elbow closes. The wrist seam is unchanged.</footer>
+<script><!--RENDERER-->window.draw=(i,t,e=0,n=360,s=720)=>{for(let l of[...gs.children])gs.remove(l),l.geometry.dispose();const geom=new hn,mode=document.getElementById('color').value;
+geom.setAttribute("position",new we(i.vs.flatMap(([x,y,z])=>[x,z,y]),3));geom.setAttribute("color",new we(i.parts.flatMap((v,j)=>mode!=='parts'?(v===3?[.39,.35,.30]:v===4?[.13,.045,.04]:[.56,.34,.218]):v>=2?[.37,.46,.55]:v?[.85,.28,.075]:[.045,.39,.36]),3));geom.setAttribute("review",new we(mode==="skin"?i.vs.map((_,j)=>i.mask[j]??-.024):i.vs.map(()=>-1),1));geom.setIndex(i.f);geom.computeVertexNormals();if(i.top && i.ring){
+ const attr=geom.attributes.normal,vec=attr.array,level=i.top.reduce((s,j)=>s+i.vs[j][2],0)/i.top.length
+ const near=[]
+ for(let j=0;j<i.vs.length;j++){
+  const [x,y,z]=i.vs[j]
+  if(Math.abs(z-level)<.032&&Math.abs(x)<.092&&y<.081)near.push(j)
+ }
+ const out=vec.slice()
+ for(const j of near){
+  const [x,y,z]=i.vs[j],sum=[0,0,0]
+  for(const k of near){
+   const p=i.vs[k],r=(x-p[0])**2+(y-p[1])**2+(z-p[2])**2
+   if(r>.00048)continue
+   const w=Math.exp(-r/.00017)
+   for(let b=0;b<3;b++)sum[b]+=vec[k*3+b]*w
+  }
+  const d=Math.hypot(...sum)||1,t=Math.min(1,Math.max(0,(.028-Math.abs(z-level))/.015))
+  for(let b=0;b<3;b++)out[j*3+b]=vec[j*3+b]*(1-t)+t*sum[b]/d
+ }
+ vec.set(out)
+}
+Nc.wireframe=mode==='weight';gs.add(new Xe(geom,Nc));let[r,a,o]=[[1.88,.866,0],[.50,1.157,.042],[.565,i.center-.033,0],[.54,.45,.035],[.36,.13,.045],[.39,.785,.01],[1.26,1.27,0]][e];const pivot=i.links.find(v=>v.sign===i.solo)?.center;r=pivot?.434:.93;a=pivot?pivot[2]/i.scale+.057:1.13;o=pivot?.048:.05;nn.top=r*i.scale/2,nn.bottom=-nn.top,nn.right=nn.top*n/s,nn.left=-nn.right,nn.updateProjectionMatrix();let c=pivot?pivot[0]:0;return nn.position.set(c+4*Math.sin(t*Math.PI/180),a*i.scale,o*i.scale+4*Math.cos(t*Math.PI/180)),nn.lookAt(c,a*i.scale,o*i.scale),da.setSize(n,s),da.render(fa,nn),da.domElement.toDataURL("image/jpeg",.93).split(",")[1]};})();
+/*! Bundled license information:
+
+three/build/three.core.js:
+three/build/three.module.js:
+  (**
+   * @license
+   * Copyright 2010-2026 Three.js Authors
+   * SPDX-License-Identifier: MIT
+   *)
+*/
+</script>
+<script>
+const raw=<!--FIXTURES-->,cache={},q=id=>document.getElementById(id)
+async function load(key){
+ if(!cache[key]){const stream=new Blob([Uint8Array.from(atob(raw[key]),c=>c.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream('gzip'));cache[key]=await new Response(stream).json()}
+ return cache[key]
+}
+function smooth(x){
+ const t=Math.min(1,Math.max(0,x))
+ return t*t*(3-2*t)
+}
+function contour(mesh,rest,figure,strength){
+ const scale=rest.scale, female=figure>=4, portly=figure%4===3
+ const width=female?.166:.18, shoulder=female?1.35:1.393
+ const vs=mesh.vs.map((point,index)=>{
+  if(rest.parts[index])return point
+  const [x,y,z]=rest.vs[index].map(v=>v/scale)
+  const u=Math.abs(x)/width,h=(z-shoulder)/width
+  const band=smooth((h+.32)/.63),inner=smooth((u-.11)/.46),outer=smooth((1.09-u)/.62)
+  const slope=band*inner*outer
+  const rear=smooth(-y/.073),front=smooth(y/.065)
+  const collar=front*inner*outer*Math.exp(-(((h-.06)/.17)**2))
+  const narrow=smooth((h+.02)/.37)*smooth((.82-u)/.47)
+  const amount=strength*scale
+  const trim=width*(portly?.088:.102)*slope
+  return [point[0]-amount*.093*x*narrow,
+          point[1]+amount*(.009*rear*slope-(portly?.0024:.0048)*collar),
+          point[2]-amount*(trim*(.96+.08*rear)+.002*collar)]
+ })
+ return {...mesh,vs}
+}
+function socket(mesh,rest,figure,strength){
+ const scale=mesh.scale,female=figure>=4,heavy=figure%4===3
+ const lean=(female?.011:.014)*strength*scale
+ const apex=rest.vs.reduce((a,p,i)=>p[2]>rest.vs[a][2]?i:a,0)
+ const edges=[], f=[]
+ for(let j=0;j<mesh.f.length;j+=3){
+   const face=mesh.f.slice(j,j+3),k=face.indexOf(apex)
+   if(k<0)f.push(...face)
+   else edges.push([face[(k+1)%3],face[(k+2)%3]])
+ }
+ const rim=edges.map(e=>e[0])
+ const mean=axis=>rim.reduce((a,i)=>a+rest.vs[i][axis],0)/rim.length
+ const cx=mean(0),cy=mean(1),cz=mean(2)
+ const radii=[0,1].map(axis=>Math.max(...rim.map(i=>Math.abs(rest.vs[i][axis]-mean(axis)))))
+ const vs=mesh.vs.map((p,i)=>{
+   const [x,y,z]=rest.vs[i]
+   const radius=Math.hypot((x-cx)/radii[0],(y-cy)/radii[1])
+   const blend=smooth((2.02-radius)/1.06)*smooth((z-cz+.14*scale)/(.105*scale))
+   const trim=(female?.027:.030)*scale
+   const nape=smooth((cy-y)/(.053*scale))*blend*strength
+   return [p[0]+.04*nape*(x-cx),p[1]-.009*scale*nape,p[2]-blend*(trim+.54*(z-cz))+.003*scale*nape]
+ })
+ const parts=mesh.parts.slice()
+ {
+   let last=new Map(rim.map(i=>[i,i]))
+   for(let j=1;j<=12;j++){
+     const next=new Map(),t=j/12
+     for(const i of rim){
+       const [x,y,z]=vs[i],relative=rest.vs[i],out=(relative[0]-cx)/radii[0],front=(relative[1]-cy)/radii[1]
+       const r=scale*(female?.049:.058)*(heavy?1.1:1)
+       const weight=1-(1-t)**4
+       const taper=1-.18*smooth((t-.71)/.29)+.18*(1-t)**4-.085*Math.sin(Math.PI*t)+.045*t*t
+       const cord=Math.exp(-(((Math.abs(out)-.23-.61*t)/.19)**2))*Math.max(0,front)*Math.sin(Math.PI*t)
+       const target=[cx+r*out*taper,cy+.018*scale*t+r*front*(taper+.04)+scale*.004*cord,cz+scale*.122]
+       const side=Math.abs(out),back=Math.max(0,-front)
+       const waist=Math.sin(Math.PI*t)**2
+       const tone=heavy?.68:1
+       const curve=1-(1-t)**2
+       target[0]+=strength*r*out*(.12*(1-t)**3-.105*waist*tone+.04*smooth((t-.65)/.26))
+       target[1]+=lean*(.65*t+.35*curve)+strength*scale*(
+         -.012*back*(1-t)**3-.006*back*smooth((t-.54)/.28)
+         -.006*front*waist*tone+.003*cord*tone+.0025*Math.max(0,front)*Math.exp(-((side/.26)**2)-(((t-.45)/.16)**2)))
+       target[2]+=strength*.012*scale*back*(1-t)**2
+       next.set(i,vs.length)
+       vs.push([x+(target[0]-x)*weight,y+(target[1]-y)*weight,z+(target[2]-z)*t])
+       parts.push(1)
+     }
+     for(const [a,b] of edges)f.push(last.get(a),last.get(b),next.get(b),last.get(a),next.get(b),next.get(a))
+     last=next
+   }
+ }
+ const center=cz/scale+.060
+ if(q('neck').checked){
+ const h=scale*(female?.94:1)*.001
+ const chin=cz+scale*(female?.047:.043)
+ const rings=[[0,5,79,88],[3,19,68,96],[9,30,49,99],[17,40,28,98],[26,49,9,98],[37,56,-9,100],[48,60,-31,99],[58,62,-53,99],[67,64,-70,98],[79,68,-85,98],[94,71,-95,99],[108,71,-99,96],[121,70,-100,97],[132,71,-99,102],[146,74,-96,100],[162,76,-90,96],[177,74,-82,89],[192,68,-71,79],[205,57,-56,66],[215,42,-39,51],[222,24,-22,33],[225,4,0,11]]
+ function loft(count,n,point){
+ const start=vs.length
+ for(let j=0;j<count;j++)for(let a=0;a<n;a++){
+ const [x,y,z]=point(j,2*Math.PI*a/n)
+ const i=vs.length,k=start+j*n+(a+1)%n
+ vs.push([cx+x*h,cy+.016*scale+lean+y*h,chin+z*h]);parts.push(2)
+ if(j)f.push(i-n,k-n,i,i,k-n,k)
+ }
+ const top=start+(count-1)*n
+ for(let a=1;a<n-1;a++)f.push(start,start+a+1,start+a,top,top+a,top+a+1)
+ }
+ loft(rings.length,64,(j,a)=>{
+ const [z,w,b,p]=rings[j],u=Math.sin(a),v=Math.cos(a)
+ const nose=Math.max(0,1-(u/.235)**2)**2*[0,0,0,0,0,0,0,2,17,13,8,2,0][Math.min(j,12)]
+ const front=Math.max(0,v)
+ return [w*u*(female&&z<60?.94:1),b+(p-b)*(v+1)/2+front*(nose+9*u*u)-4*Math.exp(-(((z-111)/10)**2))*front*Math.exp(-(((Math.abs(u)-.45)/.25)**2)),z]
+ })
+ for(const side of [-1,1])loft(13,20,(j,a)=>{
+ const t=Math.PI*(j+.03)/12.06,r=Math.sin(t)
+ return [side*(69-4*Math.cos(t))+9*r*Math.sin(a),-1+14*r*Math.cos(a)+4*Math.cos(t),89-30*Math.cos(t)]
+ })
+ }
+ return {...mesh,vs,f,parts,center}
+}
+q('neck').onchange=()=>show()
+let run=0
+function girdle(m,rest,i,k){
+ if(!k)return m
+ const female=i>=4,heavy=i%4===3,S=m.scale,W=female?.164:.181,H=female?1.35:1.393
+ const start=rest.parts.indexOf(1),n=rest.vs.length
+ const elbow=m.vs.slice(start+408,start+432).reduce((a,v)=>a.map((x,j)=>x+v[j]/24/S),[0,0,0])
+ const sat=x=>Math.min(1,Math.max(0,x)),g=x=>Math.exp(-x*x)
+ const lift=sat((elbow[2]-H+.27)/.34),up=smooth((elbow[2]-H-.07)/.18),reach=smooth((elbow[1]-.035)/.21)
+ const lateral=smooth((elbow[0]-W-.06)/.18)*lift
+ const adj=Array.from({length:n},()=>new Set())
+ for(let j=0;j<m.f.length;j+=3)for(let b=0;b<3;b++){
+  const u=m.f[j+b],v=m.f[j+(b+1)%3]
+  if(u<n&&v<n){adj[u].add(v);adj[v].add(u)}
+ }
+ const weights=[]
+ let vs=m.vs.map((p,j)=>{
+  if(j>=n)return p
+  const [rx,ry,rz]=rest.vs[j].map(v=>v/S),s=rx<0?-1:1,x=Math.abs(rx),h=rz-H,y=ry
+  const a=s>0?lift:0,u=s>0?up:0,r=s>0?reach:0,l=s>0?lateral:0
+  const X=Math.abs(p[0])/S,Z=p[2]/S-H
+  const rear=smooth((-y+.008)/.067),front=smooth((y+.003)/.066)
+  const lat=smooth((x-.016)/.065),arm=rest.parts[j],gate=smooth((h+.248)/.14)*smooth((.074-h)/.068)
+  const bladeX=W*.55+.022*r+.012*a-(h+.075)*(.17+.32*a+.18*u)
+  const blade=g((x-bladeX)/(.064+.012*a))*g((h+.069-.022*a)/.096)
+  const ridge=g((h+.039-.34*(x-.095)-.02*a)/.032)*g((x-.12)/.079)
+  const deltoid=g((x-W)/.068)*g((h+.054)/.108)
+  const trap=g((x-.082)/.06)*g((h-.004+.34*(x-.082))/.059)
+  const pec=g((x-.093)/.074)*g((h+.073-.33*(x-.09))/.062)
+  const back=(.027*blade+.009*ridge+.017*deltoid+.008*trap)*(heavy?.76:1)*(1-.27*u)
+  let dy=front*((female?.006:.013)*pec+.008*deltoid+.004*trap)-rear*back
+  let dz=.004*trap*lat+.004*ridge*rear
+  const crown=g((X-W+.013)/.081)*smooth((Z+.022)/.061)
+  const pit=g((X-W-.048)/.086)*g((Z+.077)/.095)
+  dz+=l*(.025*crown+.037*pit-.004*g((X-.29)/.051)*smooth((Z-.019)/.054))
+  const blend=smooth((h+.234)/.087)*smooth((.07-h)/.044)*smooth((x-.047)/.088)
+  weights[j]=blend*(.38+.28*l)
+  return [p[0]-s*S*l*.011*pit*gate,p[1]+S*dy*gate,p[2]+S*dz*gate]
+ })
+ for(let step=0;step<5;step++)vs=vs.map((p,j)=>{
+  const w=weights[j];if(!w||!adj[j].size)return p
+  let sum=[0,0,0],total=0
+  for(const v of adj[j]){
+   const t=vs[v],f=1/Math.max(.005,Math.hypot(...p.map((x,b)=>x-t[b])))
+   total+=f;for(let b=0;b<3;b++)sum[b]+=t[b]*f
+  }
+  return p.map((x,b)=>x+w*(sum[b]/total-x))
+ })
+ const orig=m.vs
+ let delta=vs.map((p,j)=>p.map((x,b)=>x-orig[j][b]))
+ for(let it=0;it<2;it++)delta=delta.map((p,j)=>{
+ if(j>=n||!adj[j].size)return p
+ const sum=[0,0,0];let total=0
+ for(const v of adj[j]){
+ const w=1/Math.max(.002,Math.hypot(...orig[j].map((x,b)=>x-orig[v][b])))
+ total+=w;for(let b=0;b<3;b++)sum[b]+=delta[v][b]*w
+ }
+ return p.map((x,b)=>.3*x+.7*sum[b]/total)
+ })
+ vs=orig.map((p,j)=>p.map((x,b)=>x+delta[j][b]))
+ // Limit movement on skinny triangles. The projected area is quadratic
+ // along the slider path. Bound it using its three Bernstein coefficients.
+ const sub=(a,b)=>a.map((v,j)=>v-b[j])
+ const cross=(a,b)=>a.map((_,j)=>a[(j+1)%3]*b[(j+2)%3]-a[(j+2)%3]*b[(j+1)%3])
+ const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2]
+ const faces=[]
+ for(let j=0;j<m.f.length;j+=3){
+  const [a,b,c]=m.f.slice(j,j+3)
+  if(!weights[a]&&!weights[b]&&!weights[c]&&[a,b,c].every(v=>vs[v].every((x,l)=>x===orig[v][l])))continue
+  const u=sub(orig[b],orig[a]),v=sub(orig[c],orig[a]),normal=cross(u,v)
+  faces.push({a,b,c,u,v,normal,min:dot(normal,normal)*.1})
+ }
+ for(let pass=0;pass<120;pass++){
+  const bad=new Set()
+  for(const {a,b,c,u,v,normal,min} of faces){
+    const h=sub(vs[b],vs[a]),w=sub(vs[c],vs[a])
+    if(dot(normal,cross(h,w))<min||dot(normal,cross(u,w))+dot(normal,cross(h,v))<2*min){
+      bad.add(a);for(let l=0;l<3;l++){let avg=((vs[a][l]-orig[a][l])+(vs[b][l]-orig[b][l])+(vs[c][l]-orig[c][l]))/3;for(let j of [a,b,c])vs[j][l]=orig[j][l]+avg}
+    }
+  }
+  if(!bad.size)break
+ }
+ return {...m,vs:vs.map((p,j)=>p.map((v,b)=>m.vs[j][b]+k*(v-m.vs[j][b])))}
+}
+
+function chest(m,rest,i,k){
+ const S=m.scale,female=i>=4,heavy=i%4===3,g=x=>Math.exp(-x*x)
+ const orig=m.vs,weights=[]
+ let vs=orig.map((p,j)=>{
+  if(j>=rest.vs.length||rest.parts[j])return p
+  const [rx,y,z]=rest.vs[j].map(v=>v/S),x=Math.abs(rx),side=rx<0?-1:1
+  const w=smooth((y-.018)/.047)*smooth((z-1.145)/.06)*smooth((1.408-z)/.05)*smooth(((heavy?.177:.153)-x)/.049)
+  if(!w)return p
+  weights[j]=w
+  const lift=p[2]/S-z,reach=p[1]/S-y
+  const sternum=g(x/.024),wide=heavy?1.15:1
+  let dy=0,dz=0,dx=0
+  if(!female){
+   const u=x/wide,h=z-1.302
+   const lobe=g((u-.060)/.069)*g((h-.12*u)/.060)
+   const rim=smooth((h+.076-.09*u)/.031)
+   const body=(.018*lobe+.008*g((u-.047)/.055)*g((h-.043)/.045))*rim
+   dy=(heavy?.74:1)*(body*(1-.8*sternum)-.009*sternum*g(h/.056)-.004*g((h+.065)/.016)*g((u-.066)/.063))
+   dz=-.19*lift*lobe
+  }else{
+   const u=x/wide,h=z-(heavy?1.238:1.247)
+   const axis=.066-.085*h
+   const slope=g((u-axis)/.047)*g(h/(h>0?.068:.045))
+   const top=g((u-.072)/.059)*g((z-1.302-.22*(u-.065))/.050)
+   const core=heavy?.124-.14*h-2.42*x*x:.089-.069*h-3.47*x*x
+   const goal=core+(heavy?.053:.051)*slope+.009*top
+   const mix=smooth((z-1.17)/.041)*smooth((1.38-z)/.059)*smooth((.139-u)/.049)
+   dy=.81*mix*(goal-y)-.32*reach*slope+.003*top
+   dz=-.50*lift*slope-.003*slope
+   dx=side*.002*slope
+  }
+  return [p[0]+dx*w*S,p[1]+dy*w*S,p[2]+dz*w*S]
+ })
+ const n=orig.length
+ if(female){
+  const adj=Array.from({length:n},()=>new Set())
+  for(let j=0;j<m.f.length;j+=3)for(let b=0;b<3;b++){
+    const a=m.f[j+b],v=m.f[j+(b+1)%3];adj[a].add(v);adj[v].add(a)
+  }
+  for(let step=0;step<3;step++)vs=vs.map((p,j)=>{
+    if(!weights[j]||!adj[j].size)return p
+    const [x,y,z]=rest.vs[j].map(v=>v/S)
+    const w=weights[j]*smooth((1.324-z)/.064)*smooth(Math.abs(x)/.044)*.53
+    let sum=[0,0,0],total=0
+    for(const v of adj[j]){
+      let f=1/Math.max(.004,Math.hypot(...p.map((x,l)=>x-vs[v][l])))
+      for(let l=0;l<3;l++)sum[l]+=vs[v][l]*f
+      total+=f
+    }
+    return p.map((x,l)=>x+w*(sum[l]/total-x))
+  })
+ }
+ // Limit movement on skinny triangles. The projected area is quadratic
+ // along the slider path. Bound it using its three Bernstein coefficients.
+ const sub=(a,b)=>a.map((v,j)=>v-b[j])
+ const cross=(a,b)=>a.map((_,j)=>a[(j+1)%3]*b[(j+2)%3]-a[(j+2)%3]*b[(j+1)%3])
+ const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2]
+ const faces=[]
+ for(let j=0;j<m.f.length;j+=3){
+  const [a,b,c]=m.f.slice(j,j+3)
+  const u=sub(orig[b],orig[a]),v=sub(orig[c],orig[a]),normal=cross(u,v)
+  faces.push({a,b,c,u,v,normal,min:dot(normal,normal)*.1})
+ }
+ for(let pass=0;pass<120;pass++){
+  const bad=new Set()
+  for(const {a,b,c,u,v,normal,min} of faces){
+    const h=sub(vs[b],vs[a]),w=sub(vs[c],vs[a])
+    if(dot(normal,cross(h,w))<min||dot(normal,cross(u,w))+dot(normal,cross(h,v))<2*min){
+      bad.add(a);for(let l=0;l<3;l++){let avg=(!weights[a]||!weights[b]||!weights[c])?0:((vs[a][l]-orig[a][l])+(vs[b][l]-orig[b][l])+(vs[c][l]-orig[c][l]))/3;for(let j of [a,b,c])vs[j][l]=orig[j][l]+avg}
+    }
+  }
+  if(!bad.size)break
+ }
+ return {...m,vs:vs.map((p,j)=>p.map((v,b)=>m.vs[j][b]+k*(v-m.vs[j][b])))}
+}
+
+function join(body,rest,head,i,lean){
+ const n=rest.vs.length,vs=body.vs.slice(0,n),parts=body.parts.slice(0,n),f=[],root=new Set()
+ for(let l=0;l<body.f.length;l+=3){
+  const tri=body.f.slice(l,l+3)
+  if(tri.every(v=>v<n))f.push(...tri)
+  else for(const v of tri)if(v<n)root.add(v)
+ }
+ const offset=(i>=4?.010:.012)*body.scale*lean
+ for(const [x,y,z] of head.vs)vs.push([x,y+offset,z])
+ for(const p of head.parts)parts.push(p)
+ for(const v of head.f)f.push(v+n)
+ const top=head.rim.map(v=>v+n)
+ for(let pass=0;pass<3;pass++){
+  const next=top.map((id,k)=>vs[id].map((x,j)=>.5*x+.25*(vs[top[(k+1)%top.length]][j]+vs[top[(k+top.length-1)%top.length]][j])))
+  top.forEach((id,k)=>vs[id]=next[k])
+ }
+ const polar=arr=>{
+   const oy=(Math.max(...arr.map(j=>vs[j][1]))+Math.min(...arr.map(j=>vs[j][1])))/2
+   const angle=j=>Math.atan2(vs[j][1]-oy,vs[j][0])
+   return arr.map(j=>[angle(j),j]).sort((a,b)=>a[0]-b[0])
+ }
+ const A=polar([...root]),B=polar(top)
+ let last=A
+ const tau=2*Math.PI
+ const at=(a,k)=>[a[k%a.length][0]+(k>=a.length?tau:0),a[k%a.length][1]]
+ function connect(a,b){
+  let j=0,k=0
+  while(j<a.length||k<b.length){
+   const m=at(a,j)[1],u=at(b,k)[1]
+   if(k===b.length||(j<a.length&&at(a,j+1)[0]<at(b,k+1)[0]))f.push(m,at(a,++j)[1],u)
+   else f.push(m,at(b,++k)[1],u)
+  }
+ }
+ for(let l=1;l<7;l++){
+  const t=l/7,next=[]
+  for(const [angle,id] of A){
+   const p=vs[id],end=vs[B.reduce((a,b)=>Math.cos(angle-a[0])>Math.cos(angle-b[0])?a:b)[1]]
+   const v=p.map((x,d)=>x+(end[d]-x)*(d===2?t:1-(1-t)**1.6))
+   const relief=Math.sin(Math.PI*t)*body.scale
+   v[0]-=.002*relief*Math.cos(angle)
+   v[1]-=.003*relief
+   next.push([angle,vs.length]);vs.push(v);parts.push(1)
+  }
+  connect(last,next);last=next
+ }
+ connect(last,B)
+ return {...body,vs,parts,f,ring:[...root],top}
+}
+
+function torsoStudy(m,rest,i,strength,angle,hide){
+ const female=i>=4,heavy=i%4===3,S=m.scale,K=angle*Math.PI/180
+ const breadth=(female?.129:.144)+(heavy?.027:0),g=x=>Math.exp(-x*x)
+ const vs=m.vs.map(([X,Y,Z],j)=>{
+  const arm=rest.parts[j]===1
+  const pelvic=j>=m.lower&&j<m.pelvisEnd
+  if(j>=m.lower&&!m.hand.has(j)&&!pelvic)return [X,Y,Z]
+  let x=X/S,y=Y/S,z=Z/S
+  if((pelvic||(!arm&&j<rest.vs.length))&&z<1.09&&y>.03){
+   const w=strength*smooth((.098-Math.abs(x))/.05)*smooth((z-.985)/.054)*smooth((1.09-z)/.031)
+   const depth=heavy?(female?.145:.173):(female?.084:.105)
+   const target=depth-(heavy?3.1:2.95)*x*x-1.7*(z-1.068)**2+.004*g(x/.065)*g((z-1.052)/.054)
+   y+=w*(target-y-(pelvic?.0015*smooth((z-1.042)/.018):0))*(pelvic?.86:1)
+  }
+  if(pelvic)return [X,y*S,Z]
+  const u=Math.abs(x)/breadth,front=smooth(y/.079),back=smooth(-y/.077)
+  const side=smooth((u-.39)/.57),rise=smooth((z-1.073)/.067)
+  const mask=arm||j>=rest.vs.length?0:smooth((1.41-u)/.43)*rise*smooth((1.316-z)/.074)*smooth(((female?1.224:1.258)-z+.085*(1-side))/.080)
+  if(mask){
+   const arch=(female?1.193:1.214)-.084*Math.pow(Math.min(1,u),1.5)
+   const rib=g((z-arch)/.028),hollow=g((z-arch+.036)/.031)
+   const upper=g((z-(female?1.208:1.231))/.077)
+   const detail=heavy?.48:female?.74:1
+   const notch=g(u/.19)*g((z-arch)/.036)
+   const serratus=g((u-.81)/.19)*(g((z-1.171-.084*(u-.72))/.015)+g((z-1.198-.084*(u-.72))/.015))
+   const waist=g((z-1.109)/.047)
+   const oblique=g((u-.76-.88*(z-1.15))/.22)*g((z-1.135)/.07)
+   const belly=g((z-1.111)/.059)*g(u/.58)
+   const sideRib=upper*(heavy?.009:.011)+detail*(.004*rib-.003*hollow)
+   x+=mask*Math.sign(x)*side*(sideRib-.006*waist+.002*oblique)
+   y+=mask*(front*((heavy?.008:.011)*upper*(1-.7*side)+detail*(.008*oblique+.003*serratus+.005*rib-.002*hollow-.012*notch)+.006*belly)
+        +back*(.008*waist-.004*upper+.004*g(u/.14)))
+   if(angle>0){
+    const compression=mask*(angle/30)*g((z-1.134)/.064)
+    x+=Math.sign(x)*compression*side*.009
+    y+=front*compression*(.009-.009*g((z-1.142+.016*u)/.021))
+   }
+  }
+  if(!arm&&j<rest.vs.length&&front>0&&z<1.245){
+   const width=heavy?1.16:female?.89:1
+   const d=Math.abs(x)/width
+   const navel=female?1.098:1.108
+   const h=z-navel
+   const zone=front*smooth((z-1.058)/.036)*smooth((1.238-z)/.046)*smooth((.108-d)/.049)
+   const tone=heavy?.21:female?.52:1
+   const column=g((d-.034-.051*h)/.030)*g((h-.053)/.096)
+   const mid=g(d/.013)*g((h-.054)/.084)
+   const flank=g((d-.073-.09*h)/.014)*g((h-.052)/.078)
+   const pad=g((h+.025)/.045)*g(d/.061)
+   const pit=g(d/.008)*g(h/.007)
+   const crease=g((h-.027+.042*d)/.011)+.85*g((h-.081-.068*d)/.014)
+   const shape=.014*column-.005*mid-.004*flank-.004*column*crease
+   const soft=.002*pad-.008*pit
+   const reduce=!female&&!heavy?.004*g(d/.068)*(g((z-1.108)/.019)+.8*g((z-1.176)/.018)):0
+   y+=strength*zone*(tone*shape*(1-.22*angle/30)+soft+reduce)
+  }
+  if(K){
+   const base=1.071,len=.199,d=(arm||m.hand.has(j))?len:Math.max(0,Math.min(len,z-base)),a=K*d/len
+   const R=len/K,h=z-base-d
+   return [x*S,(R*(1-Math.cos(a))+y*Math.cos(a)+h*Math.sin(a))*S,(base+(R-y)*Math.sin(a)+h*Math.cos(a))*S]
+  }
+  return [x*S,y*S,z*S]
+ })
+ return {...m,vs,f:hide?m.cut:m.f}
+}
+const memo=new Map();function elbows(base,rest,left,degrees,revise,solo){
+ const correct=true
+ const rotor=true
+ const joined=true
+ const n=rest.parts.indexOf(1),vs=base.vs.slice(),f=[],map=new Map(),caps=new Set(),S=base.scale
+ const bands=[],arms=new Set(),links=[]
+ for(const sign of [1,-1]){
+  const start=n+(sign===1?0:457),rim=start+432,fore=sign===1?n+915:left
+  const ring=Array.from({length:24},(_,j)=>rim+j)
+  const center=[0,1,2].map(d=>ring.reduce((a,j)=>a+vs[j][d]/24,0))
+  const lower=Array.from({length:24},(_,j)=>fore+j)
+  if(joined){
+   caps.add(rim+24);if(sign===1)caps.add(fore-1)
+   for(const j of lower){
+    const p=vs[j],cost=k=>Math.hypot(p[0]-(sign<0?.006:0)-vs[k][0],p[1]-vs[k][1],p[2]-vs[k][2])
+    map.set(j,ring.reduce((a,b)=>cost(a)<cost(b)?a:b))
+   }
+  }
+  bands.push(ring)
+  for(let j=start;j<=rim+24;j++)arms.add(j)
+  for(let j=fore;j<fore+360;j++)arms.add(j)
+  if(sign===1)arms.add(fore-1)
+  const half=S*(base.heavy ? .105 : .084)
+  const turn=degrees*Math.PI/180
+  function bend(j,bottom=false,level=0){
+   const p=vs[j]
+   let x=p[0],y=p[1]-center[1],z=center[2]-p[2]
+   if(joined&&bottom&&sign<0)x-=.006*(1-level/14)
+   if(joined&&Math.abs(z)<.066*S){
+    const w=Math.exp(-((z/(.028*S))**2))
+    const back=smooth(-y/(S*.042)),front=smooth(y/(S*.042))
+    y-=S*w*(.004*back+.002*front)
+    x-=.034*w*(x-center[0])
+   }
+   if(turn&&rotor){
+    const A=turn/2,c=Math.cos(A),s=Math.sin(A),d=Math.abs(z),u=Math.sign(z)
+    const pivot=S*(base.heavy?.012:.009)
+    let b=y-pivot
+    if(correct && z<0){
+     const load=smooth(turn/2.10),dist=d/S
+     const belly=load*Math.exp(-(((dist-.151)/.061)**2))*smooth((.238-dist)/.044)
+     b+=S*(base.heavy?.007:.012)*belly*smooth(b/(S*.040))
+     x+=(x-center[0])*.041*belly*smooth(y/(S*.035))
+    }
+    const deep=revise?smooth((turn-1.33)/.76):0
+    if(revise && z>0){
+     const along=d/S, load=smooth(turn/2.1)
+     const lateral=sign*(x-center[0])/S-.17*along
+     const ridge=Math.exp(-(((along-.099)/.070)**2+((lateral-.016)/.047)**2))
+     const mass=load*ridge*smooth((along-.012)/.046)*smooth((.21-along)/.060)
+     const front=smooth(b/(.033*S))
+     b+=S*(base.heavy?.010:.014)*mass*front
+     x+=sign*S*mass*(.005*smooth((lateral+.005)/.034)+.006*deep*front*Math.tanh(lateral/.028))
+    }
+    const point=smooth(-y/(.043*S))*Math.exp(-((x-center[0])**2/(.028*S)**2+(z/(.022*S))**2))
+    b-=.004*S*s*point
+    let Y,Z
+    if(b<0){
+     const radius=-b, arc=A*radius
+     const slide=smooth((d/S-.008)/(base.heavy?.156:.138))
+     const length=d+arc*(.035*Math.min(1,d/(.03*S))+.965*slide)
+     const a=Math.min(A,length/radius),tail=Math.max(0,length-arc)
+     Y=b*Math.cos(a)+tail*s
+     Z=u*(radius*Math.sin(a)+tail*c)
+    }else{
+     const fold=smooth(b/(S*.026))
+     Y=b*c+(Math.sqrt(d*d+(.008*S*fold)**2)-.004*S*fold*Math.exp(-((d/(.022*S))**2)))*s
+     const target=d*c-b*s, min=correct ? (1-.49*deep*smooth((d/S-.025)/.085)*fold)*S*(base.heavy?.007:.006)*Math.tanh(d*(.08+.04*c)/(S*(base.heavy?.007:.006))) : d*(.30+.10*c)
+     const w=(1-.16*deep)*Math.min(d*.20,(correct?.018:.006)*S)*s*fold
+     Z=u*(Math.max(target,min)+(w>0?Math.max(0,w-Math.abs(target-min))**2/(4*w):0))
+     x+=(x-center[0])*.09*s*fold*Math.exp(-((d/(.069*S))**2))
+    }
+    y=pivot+Y*c+Z*s;z=Z*c-Y*s
+   }else if(turn){
+
+    const h=Math.max(0,Math.min(2*half,z+half)),a=turn*h/(2*half),r=2*half/turn
+    const v=z+half-h
+    const Y=r*(1-Math.cos(a))+y*Math.cos(a)+v*Math.sin(a)
+    z=-half+(r-y)*Math.sin(a)+v*Math.cos(a);y=Y
+   }
+   vs[j]=[x,center[1]+y,center[2]-z]
+  }
+  for(let j=start;j<=rim+24;j++)bend(j)
+  for(let j=fore;j<fore+360;j++)bend(j,true,Math.floor((j-fore)/24))
+  if(sign===1){bend(fore-1,true);arms.add(fore+360);bend(fore+360,true,14)}
+  for(let j of base.hand)if(!arms.has(j)&&Math.sign(vs[j][0])===sign){arms.add(j);bend(j,true,14)}
+  links.push({center,sign})
+ }
+ for(let j=0;j<base.f.length;j+=3){
+  const tri=base.f.slice(j,j+3)
+  if(tri.some(a=>caps.has(a)))continue
+  if(solo&&!tri.every(a=>arms.has(a)&&Math.sign(vs[a][0])===solo))continue
+  f.push(...tri.map(a=>map.get(a)??a))
+ }
+ return {...base,vs,f,bands,map,links,solo}
+}
+
+async function show(){
+ const id=++run,i=+q('sex').value + +q('build').value,z=q('zone').value,a=+q('angle').value
+ q('degrees').textContent=a+'°'
+ const strength=+q('amount').value/100
+ q('pct').textContent=q('amount').value+'%'
+ if(!memo.has(i)){
+ const [mesh,rest]=await Promise.all([load(z+i+'1'),load('down'+i+'1')]);if(id!==run)return
+ const prior=contour(mesh,rest,i,1),reference=contour(rest,rest,i,1);const base=socket(prior,reference,i,1)
+ base.top=rest.vs.map(([x,y,z],j)=>i>=4&&!rest.parts[j]&&z/rest.scale<1.296&&z/rest.scale>1.135)
+ const prev=girdle(base,rest,i,1)
+ prev.mask=prev.vs.map((p,j)=>{
+ if(i<4||j>=rest.vs.length||rest.parts[j])return -.024
+ const [x,y,z]=rest.vs[j].map(v=>v/rest.scale)
+ return Math.min(1.324+.008*smooth(Math.abs(x)/.11)-.097*(1-smooth((Math.abs(y)-.016)/.067))*smooth(Math.abs(x)/.098)-z,z-1.15,(i===7?.164:.148)-Math.abs(x)+.12*Math.max(0,1.24-z))
+ })
+ const head=await load('real'+i);if(id!==run)return
+ const body=chest(prev,rest,i,1)
+ const model=join(body,rest,head,i,1),p=await load('lower'+i)
+ if(id!==run)return
+ const {vs,f,parts,mask}=model;for(let j=0;j<rest.vs.length;j++)if(!rest.parts[j]&&vs[j][2]<1.09*model.scale)mask[j]=1.045*model.scale-vs[j][2]
+ model.lower=vs.length;model.hand=new Set();for(const [name,rings] of Object.entries(p)){
+ const n=rings[0].length,start=vs.length;if(name==="foreArmL")model.foreLeft=start;if(name==="pelvis")model.pelvisEnd=start+n*rings.length
+ rings.forEach((ring,l)=>ring.forEach(([x,y,z],j)=>{
+ const b=vs.length,c=start+l*n+(j+1)%n
+ if(l)f.push(b-n,c-n,b,b,c-n,c)
+ if(name==='foreArmL')x+=.006*(1-l/(rings.length-1))
+ if(name.endsWith('R')&&/^(hand|thumb|index|middle|ring|little)/.test(name)){x+=.008;z-=.008}
+ if(!/^(pelvis|thigh|shank|foot|toes)/.test(name))model.hand.add(b);vs.push([x,y,z]);parts.push(0)
+ mask[b]=name==='pelvis'?1.045*model.scale-z:name.startsWith('thigh')?z-.785*model.scale:-.02
+ }))
+ }
+ // Omit the internal torso floor where it overlaps the pelvis.
+ let dst=0
+ for(let l=0;l<f.length;l+=3)if(f[l]!==2&&f[l+1]!==2&&f[l+2]!==2){f[dst++]=f[l];f[dst++]=f[l+1];f[dst++]=f[l+2]}
+ f.length=dst
+ model.cut=[]
+ for(let l=0;l<f.length;l+=3){
+  const t=f.slice(l,l+3)
+  if(!t.some(j=>rest.parts[j]===1||model.hand.has(j)))model.cut.push(...t)
+ }
+ // Redistribute compressed stations in the fuller female study before either view bends.
+ if(i===7)model.vs.forEach((p,j)=>{
+  const l=Math.floor((j-1)/64)
+  if(l<7||l>17||p[1]<=0)return
+  const t=(l-6)/12, target=1.084+t*(.062+.022*t)
+  const w=smooth((.121-Math.abs(p[0])/model.scale)/.046)
+  p[2]+=w*(target*model.scale-p[2])
+ })
+ memo.set(i,{model,rest})
+ }
+ const {model,rest}=memo.get(i),tilt=+q('bend').value,solo=+q('side').value
+ q('tilt').value=tilt+'°'
+ const baseline=torsoStudy(model,rest,i,1,0,false)
+ baseline.heavy=i%4===3
+ window.pair=[false,true].map(t=>elbows(baseline,rest,model.foreLeft,tilt,t,solo))
+ pair.forEach((m,j)=>document.images[j].src='data:image/jpeg;base64,'+draw(m,a,1,800,760))
+}
+document.querySelectorAll('button').forEach(b=>b.onclick=()=>{q('angle').value=parseInt(b.textContent);show()})
+document.querySelectorAll('select').forEach(s=>s.onchange=()=>{if(s.id==='zone')q('angle').value=s.value==='cross'?55:0;show()})
+let frame;q('bend').oninput=q('angle').oninput=()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(show)};show()
+</script><!--The MIT License
+
+Copyright © 2010-2026 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+--></html>

@@ -77,11 +77,29 @@ describe('the skin under what the hero wears', () => {
     // (the page's atlas: the body's page a size down from an export's, the head's twice it, the atlas as wide as it)
     expect(payload.figures.body.paintTex.w).toBe(2048);
   }, 600_000);
-  it('lays a head page wider than the body\'s beside white: the atlas the head\'s width, the body\'s corners in its left', () => {
+  it('keeps the body on the left and gives both globes their own atlas space', () => {
     const P = heroSkinPaint(mesh, recipe, { page: 256, headPage: 512 });
     expect(P.atlas.w).toBe(512);
+    const globes = new Set();
     let body = 0;
-    mesh.faces.forEach((t, fi) => { if (P.painted(fi) && !/^(cranium|jaw|visage|nose|eye[RL]|ear[RL]|headSkin)$/.test(mesh.provenance[t[0]].part)) { body++; for (const vi of t) expect(P.uvAt({ vi })[0]).toBeLessThanOrEqual(0.5); } });
+    mesh.faces.forEach((t, fi) => {
+      if (!P.painted(fi)) return;
+      const part = mesh.provenance[t[0]].part;
+      if (/^globe[RL]$/.test(part)) {
+        globes.add(part);
+        expect(P.light(recipe.palette[mesh.groups[fi]])).toBe('#ffffff');
+        for (const vi of t) {
+          const [u, v] = P.uvAt({ vi });
+          expect(u).toBeGreaterThanOrEqual(0);
+          expect(u).toBeLessThanOrEqual(1);
+          expect(v).toBeLessThan(192 / P.atlas.h);
+        }
+      } else if (!/^(cranium|jaw|visage|nose|eye[RL]|ear[RL]|headSkin)$/.test(part)) {
+        body++;
+        for (const vi of t) expect(P.uvAt({ vi })[0]).toBeLessThanOrEqual(0.5);
+      }
+    });
+    expect(globes.size).toBe(2);
     expect(body).toBeGreaterThan(100);
   }, 240_000);
 });
