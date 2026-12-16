@@ -1,0 +1,3 @@
+### Patterned clothing in the realistic figure preview
+
+New realistic figures with a patterned outfit use the skin atlas for their fabric pattern in the World preview and clips. The pattern follows the garment's resting measurements and keeps the palette colour under the light. Plain outfits skip the extra colour page. The lit skinned export retains its full material charts.

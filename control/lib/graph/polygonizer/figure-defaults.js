@@ -26,7 +26,7 @@ export function childCoding(spec) {
 }
 
 // Stamp only at creation. Expanding an older recipe must never pick up new geometry.
-export const REALISTIC_BODY_VERSION = 90;
+export const REALISTIC_BODY_VERSION = 91;
 const anime = {
   animeNeck:'segmented', animeElbows:'rotor', animeShoulders:true,
   animeWrists:true, animeKnees:true, animePelvis:true,

@@ -5,9 +5,9 @@ import { r6 } from './body-relational-vec.js';
 const bell = x => Math.max(0, 1 - x * x) ** 3;
 const ease = x => { const t = Math.max(0, Math.min(1, x)); return t * t * (3 - 2 * t); };
 
-export function fitWaist(recipe, weight) {
+export function fitWaist(recipe, weight, join = false) {
   const { torso, pelvis } = recipe.parts;
-  if (!(weight > 0) || !pelvis?.sharedHip || !torso?.stations) return recipe;
+  if ((!join && !(weight > 0)) || torso?.sharedWaist || !pelvis?.sharedHip || !torso?.stations) return recipe;
   const J = recipe.rig.joints, origin = J.navel.at[2], span = origin - J.hipR.at[2];
   const slots = torso.slots;
   if (span <= 0 || slots.length !== pelvis.slots.length || slots.some((s, i) => s !== pelvis.slots[i])) return recipe;
@@ -31,12 +31,15 @@ export function fitWaist(recipe, weight) {
         rows[cut + i].points[slot] = [x, y, z + blend * (column[0][2] + i * dz - z)];
       }
     }
+    // Keep the centre of the navel recessed as the two shells become one.
+    const [x0,y0] = rows[cut].points[slot];
+    const preserve = join && y0 > 0 ? .88 * bell(x0 / (.12 * span)) : 0;
     // Relax the narrow handover from both directions without rounding
     // the seat or pulling on the thigh attachment.
     for (let pass = 0; pass < 4; pass++) {
       const points = rows.map(row => row.points[slot]);
       for (let i = 1; i < end; i++) {
-        const w = 0.55 * bell((i - cut) / 7);
+        const w = 0.55 * bell((i - cut) / 7) * (1 - preserve * bell((i - cut) / 2.4));
         if (w) rows[i].points[slot] = points[i].map((v, k) => v + w * ((points[i - 1][k] + points[i + 1][k]) / 2 - v));
       }
     }
@@ -46,7 +49,7 @@ export function fitWaist(recipe, weight) {
       const front = ease(y / (span * 0.56)), side = ease(Math.abs(x) / (span * 0.64));
       const belly = front * bell((t + 0.17) / 0.65);
       const flank = side * bell((t + 0.08) / 0.56);
-      const gain = span * weight;
+      const gain = span * (weight > 0 ? weight : 0);
       row.points[slot] = [
         r6(x + Math.sign(x) * gain * 0.072 * flank),
         r6(y + gain * (0.098 * belly + 0.018 * flank * Math.sign(y) * ease(Math.abs(y) / (0.3 * span)))),

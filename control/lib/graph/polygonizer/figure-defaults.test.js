@@ -9,7 +9,7 @@ it('stamps new inline heroes once and leaves stored world figures untouched', ()
   const old = { hero:realistic }, prev = { figures:{ old } };
   const world = stampAuthoredMotion({ figures:{ old, a:{hero:anime}, r:{hero:realistic} } },prev);
   expect(world.figures.old).toBe(old);
-  expect(world.figures.r.hero.physique).toEqual({ from:'athletic', laws:90 });
+  expect(world.figures.r.hero.physique).toEqual({ from:'athletic', laws:91 });
   expect(world.figures.a.hero).toMatchObject({ animeNeck:'segmented', animeElbows:'rotor',
     animeWrists:true, animeShoulders:true, animeKnees:true, animePelvis:true });
   expect(stampAuthoredMotion(world,world)).toBe(world);
