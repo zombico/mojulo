@@ -1172,11 +1172,16 @@ async function exportModel(input, context = {}) {
     const sketch = SketchRepository.getByRef(ref);
     if (!sketch?.manifest) throw new Error(`No manifest for sketch '${ref}'`);
     const { sandPage } = await import('../../graph/face-acting/sand.js');
-    const { html, sand } = sandPage(sketch.manifest, input.sand);
+    const fitted = input.sand?.portrait === 'fitted';
+    if (!fitted && (input.sand?.body || input.sand?.scene || input.sand?.actor))
+      throw Error('A Sand rehearsal requires portrait fitted');
+    const { html, sand } = fitted
+      ? await (await import('../../graph/face-acting/sand/export.js')).exportFitted(sketch.manifest, input.sand, id => SketchRepository.getByRef(id)?.manifest)
+      : sandPage(sketch.manifest, input.sand);
     const bytes = Buffer.byteLength(html);
     const result = { ok: true, eligible: true, ref, kind: sketch.manifest.kind, format, bytes, sand };
     if (write) {
-      const dir = outcomeDirFor(ref), name = `sand-${sand.portrait}-${sand.take}.html`;
+      const dir = outcomeDirFor(ref), name = `sand-${sand.portrait}-${sand.take}${sand.body ? '-body' : ''}.html`;
       await fs.mkdir(dir, { recursive: true });
       result.path = path.join(dir, name);
       await fs.writeFile(result.path, html);

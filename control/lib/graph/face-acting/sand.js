@@ -12,6 +12,16 @@ export function sandPage(manifest, options) {
   const subject = portraits.indexOf(options?.portrait);
   if (subject < 0) throw new Error('sand.portrait must be jonah, lin or mira');
   const { portrait } = options;
+  const {take,source,track,cues}=sandPerformance(manifest,options);
+  const {fps,seconds,frames}=track;
+  const mesh = JSON.parse(asset(portrait + '.json'));
+  const data = JSON.stringify({ subject, portrait, take, source, track, cues, mesh }).replaceAll('<', '\\u003c');
+  const html = asset('player.html').replace('/*ATLAS*/', asset('atlas.txt').trim()).replace('/*DATA*/', () => data);
+  return { html, sand: { portrait, take, source, seconds, fps, frames, captions: cues.length, silent: true } };
+}
+
+export function sandPerformance(manifest,options){
+  let read;
   const persona = manifest.persona, hero = manifest.hero;
   const emotes = hero?.emote ? emoteClips(hero.emote) : {};
   const takes = persona ? persona.reads : hero?.perform;
@@ -28,14 +38,12 @@ export function sandPage(manifest, options) {
     const selected = { ...persona, reads: { [take]: takes[take] } };
     const reads = personaReads(selected);
     cues = captionCues(reads[take]);
+    read=reads[take];
     result = perform(personaTakes(selected, reads)[take]);
   } else {
     result = source === 'emote' ? emoteTake(emotes[take]) : perform(takes[take]);
   }
   const { fps, seconds, frames, curves, gaze, head } = result;
   const track = { fps, seconds, frames, curves, gaze: { yaw: gaze.yaw, pitch: gaze.pitch }, head };
-  const mesh = JSON.parse(asset(portrait + '.json'));
-  const data = JSON.stringify({ subject, portrait, take, source, track, cues, mesh }).replaceAll('<', '\\u003c');
-  const html = asset('player.html').replace('/*ATLAS*/', asset('atlas.txt').trim()).replace('/*DATA*/', () => data);
-  return { html, sand: { portrait, take, source, seconds, fps, frames, captions: cues.length, silent: true } };
+  return {track,cues,take,source,read};
 }

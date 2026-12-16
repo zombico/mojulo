@@ -421,8 +421,9 @@ export function registerSketchTools() {
         fire_detail: { type: 'number', description: "engine 'blender' only: finer flame voxels (1 default, 2 for a close shot)." },
         sand: {
           type: 'object', additionalProperties: false, required: ['portrait'],
-          description: 'Offline silent HTML portrait. Plays a persona read, hero performance or emote on a fixed Sand face. Select a take by name when there are several.',
-          properties: { portrait: { type: 'string', enum: ['jonah', 'lin', 'mira'] }, take: { type: 'string' } },
+          description: 'Offline silent HTML portrait. Plays a persona read, hero performance or emote on a fixed face or the hero’s saved sandSurface (portrait fitted). Use body for a clothed rehearsal, or scene and actor for blocking.',
+          properties: { portrait: { type: 'string', enum: ['jonah', 'lin', 'mira', 'fitted'] }, take: { type: 'string' },
+            body: { type: 'boolean' }, actor: { type: 'string' }, scene: { type: 'object', required: ['cast','script'], properties: { cast: { type: 'object' }, marks: { type: 'object' }, script: { type: 'string' }, seed: { type: 'integer' } }, additionalProperties: false } },
         },
         cdn: {
           type: 'boolean',

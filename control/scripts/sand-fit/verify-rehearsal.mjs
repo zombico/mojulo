@@ -32,3 +32,14 @@ assert.deepEqual(end.slice(0,3),[0,0,0]);
 assert.ok(rig.cues.length===2&&rig.cues.every(c=>c.start<c.end&&c.end<=track.seconds));
 assert.ok(rig.roots[Math.floor(rig.cues[0].start*rig.hz)][2]===0);
 console.log({portrait,seconds:track.seconds,keys:rig.roots.length,triangles:indices.length/3,cues:rig.cues});
+if(rig.originalKeys){
+  const original=unpack('originalKeys',Float32Array);
+  assert.equal(original.length,keys.length);
+  assert.equal(rig.originalRoots.length,rig.roots.length);
+  assert.ok(original.every(Number.isFinite));
+  for(let i=0;i<rig.roots.length;i++){
+    assert.deepEqual(rig.roots[i].slice(0,3),rig.originalRoots[i].slice(0,3));
+  }
+  assert.notDeepEqual(original,keys);
+  assert.ok(page.includes('id=stance'));
+}

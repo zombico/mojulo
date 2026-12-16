@@ -5,6 +5,10 @@ export function rehearsalPage(html,data){
    if(!html.includes(a))throw Error('Missing player hook '+a);
    html=html.replace(a,()=>b);
  }
+ if(data.originalKeys){
+   hook('<select aria-label="View"', '<select id=stance aria-label="Stance"><option>Listening</option><option>Original</option></select><select aria-label="View"');
+   hook("seek(0);", "$('stance').oninput=render;seek(0);");
+ }
  hook('<option>Portrait</option><option>Eyes</option><option>Mouth</option><option>Face</option>',
       '<option>Tracking</option><option>Full body</option><option>Portrait</option>');
  hook("portrait[0].toUpperCase()+portrait.slice(1)+' / '+take","'First light   /   Lin'");
@@ -50,7 +54,8 @@ export function rehearsalPage(html,data){
  cues.splice(0,cues.length,...rig.cues);
  const raw=async (key,Type)=>new Type(await decode(rig[key]));
  const positions=await raw('pos',Float32Array), weights=await raw('weights',Float32Array), joints=await raw('joints',Uint16Array);
- const colors=await raw('colors',Uint8Array), keys=await raw('keys',Float32Array);
+ const colors=await raw('colors',Uint8Array), listening=await raw('keys',Float32Array);
+ const old=rig.originalKeys?await raw('originalKeys',Float32Array):null;
  const stage=buffer(),body=buffer(),verts=new Float32Array(positions.length/3*10);
  const plane=[];
  for(const [x,y] of [[-1,-1],[3,-1],[-1,3]])plane.push(x,y,0,0,0,1,0,0,0,12);
@@ -62,8 +67,10 @@ export function rehearsalPage(html,data){
  const triangles=await raw('indices',Uint32Array);upload(body,verts,triangles);
  const stride=rig.bones*12,matrix=new Float32Array(stride);
  function block(t,orbit){
-   const at=min(t*rig.hz,rig.roots.length-1),i=Math.floor(at),j=Math.ceil(at),u=at-i;
-   const [x,y,yaw,hx,hy,hz]=rig.roots[i].map((a,k)=>a+(rig.roots[j][k]-a)*u);
+   const original=old&&$('stance').selectedIndex===1;
+   const roots=original?rig.originalRoots:rig.roots,keys=original?old:listening;
+   const at=min(t*rig.hz,roots.length-1),i=Math.floor(at),j=Math.ceil(at),u=at-i;
+   const [x,y,yaw,hx,hy,hz]=roots[i].map((a,k)=>a+(roots[j][k]-a)*u);
    for(let k=0;k<stride;k++)matrix[k]=keys[i*stride+k]*(1-u)+keys[j*stride+k]*u;
    for(let v=0;v<positions.length/3;v++){
      const a=positions[3*v],b=positions[3*v+1],c=positions[3*v+2];
@@ -103,7 +110,7 @@ export function rehearsalPage(html,data){
  }
  let activeState,headAngles,regarding;`);
  hook('gl.uniform4f(ctrl,(yaw-', 'yaw=block(seconds,yaw);gl.uniform4f(ctrl,(yaw-');
- hook('const key=[...values','const key=[seconds,...values');
+ hook('const key=[...values',"const key=[seconds,$('stance')?.selectedIndex,...values");
  hook('for(let m of [person.mesh])','for(const part of [stage,body]){gl.bindVertexArray(part.va);gl.drawElements(gl.TRIANGLES,part.size,gl.UNSIGNED_INT,0)}\n for(let m of [person.mesh])');
  hook("!$('clay').checked&&$('zoom').selectedIndex===0","!$('clay').checked");
  hook('seek(0);','window.rehearsal={seek,gl,rig};seek(0);');

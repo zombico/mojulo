@@ -2,9 +2,9 @@
 {
   "id": "create-sand-hero",
   "name": "Rehearse a Sand portrait on a character performance",
-  "summary": "Start with get_catalyst({id:'create-sand-hero',stage:'start'}). Choose a supported portrait and review a timed take.",
+  "summary": "Start with get_catalyst({id:'create-sand-hero',stage:'start'}). Choose a saved surface or fixed portrait and review a timed take.",
   "valueHook": "Compare the same facial performance and camera across edits, then test body and head timing in the checkout.",
-  "version": 1,
+  "version": 2,
   "category": "substrate",
   "tier": "judge",
   "requires": { "protocols": [], "writeTarget": "none" },
@@ -19,7 +19,7 @@ Read one stage at a time. Keep the recipe, selected take and approved appearance
 
 ## @start
 
-For the underlying rig read create-hero by ID. Choose a portrait (jonah, lin or mira) and a take. For an offline portrait read "take". For the checkout's clothed Lin study read "rehearse". For fitted research heads read "fit".
+For a new adult character read fit-sand-surface at start. For a fixed portrait read take. For a clothed scene read rehearse. For an object or assembled model read create-sand-asset.
 
 ## @take
 
@@ -27,7 +27,7 @@ Use a saved persona read, hero performance or emote. Pass its ref to export_mode
 
 ## @fit
 
-From control/scripts/sand-fit follow README.md with the registered casting sheet. Keep the same seed, jaw and eye landmarks. Fit lips and skin before hair. These six study heads are separate from export_model. Continue to "review".
+Use fit-sand-surface for a saved sandSurface. Read bake-sand-surface for map and quality controls. The six registered plates are available through portrait fitted.
 
 ## @review
 
@@ -35,7 +35,7 @@ Match time, light and camera. Check lid contact, temples, cheek projection, chin
 
 ## @rehearse
 
-In a source checkout run node scripts/sand-fit/rehearse.mjs Lin.html from control. Scrub the cross, turn and first spoken beat. Check the neck seam, planted foot and caption timing. This fixed study requires WebGL 2. Continue to "handoff".
+Read direct-sand-performance for the fitted body path. The original Lin comparison remains in scripts/sand-fit/rehearse.mjs. Inspect the walk, neckline and captions. Continue to handoff.
 
 ## @handoff
 

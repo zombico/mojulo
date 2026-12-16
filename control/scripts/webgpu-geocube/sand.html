@@ -1,0 +1,329 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>digital sand</title>
+<style>
+  html, body { margin: 0; background: #14161a; color: #d8dde4; font: 12px/1.45 ui-monospace, Menlo, monospace; }
+  canvas { display: block; width: 100%; height: auto; }
+  #hud { padding: 8px 12px; white-space: pre; }
+  .cap { display: flex; } .cap span { flex: 1; padding: 4px 12px; color: #8b94a1; }
+</style>
+<canvas id="c"></canvas>
+<div class="cap"><span>the tree, drawn as triangles</span><span>the same tree, as grains of sand</span><span>where they differ (brighter is worse)</span></div>
+<div id="hud">loading…</div>
+<script type="module">
+// DIGITAL SAND — one pool of grains seated on a tree, drawn as soft discs, and scored against the ordinary render.
+//
+// A pool of N grains. Each grain has a SEAT on the tree's surface (a triangle and a point in it), and from the seat
+// alone come its place, its facing, its colour and its size: nothing about a grain is stored that its seat does not
+// give. The grains are drawn as oriented soft discs (a gaussian's falloff across each), far ones first.
+//
+// The same tree is drawn the ordinary way, as triangles, from the same cameras standing round it. The two pictures are
+// compared a tile at a time on the graphics card, and the tiles' scores decide the next seating: tiles that match badly
+// are given more of the pool (so smaller grains), tiles that match well give theirs up, and where the sand covers too
+// little or too much of a tile its grains grow or shrink. The pool never grows: it is a budget, moved about.
+//
+// A grain's place on screen is a pure function of (grain, time): between two seatings it slides from one seat to the
+// next, sagging on the way, which is the pour.
+//
+//   ?pack=forest   the baked pack (packs/<name>/)            ?tree=0     which of the pack's flora
+//   ?n=120000      grains in the pool                        ?fit=8      rounds of re-seating (0: the even seating only)
+//   ?res=512       a view's size in pixels                   ?tile=16    a tile's size in pixels
+//   ?views=4       cameras standing round the tree           ?view=0     the one shown
+//   ?w=2           the pour: 0 the floor, 1 the even seating, 2 the fitted one (between: mid-pour)
+//   ?k=0.8         a grain's size against the room it has    ?play=1     run the pour as a loop
+//   ?soft=0.3      the widening a small grain is drawn with, in pixels squared   ?flat=1   a grain's top: 1 a gaussian, more is flatter
+//   ?edge=0.7      how many of its own widths a grain keeps from an open edge (0: seats ignore edges)
+const QS = new URLSearchParams(location.search), num = (k, d) => (QS.has(k) && Number.isFinite(+QS.get(k)) ? +QS.get(k) : d);
+const hud = document.getElementById('hud'), stats = (window.stats = {});
+const PACK = QS.get('pack') || 'forest', TREE = num('tree', 0) | 0, N = Math.max(1000, num('n', 120000) | 0), FIT = Math.max(0, num('fit', 8) | 0);
+const TILE = Math.max(4, num('tile', 16) | 0), RES = Math.max(TILE, Math.round(num('res', 512) / TILE) * TILE), T = RES / TILE;
+const V = Math.max(1, Math.min(8, num('views', 4) | 0)), SHOWN = Math.min(V - 1, Math.max(0, num('view', 0) | 0)), KAPPA = num('k', 0.8), SOFT = Math.max(0, num('soft', 0.3)), FLAT = Math.max(0.5, num('flat', 1)), EDGE = Math.max(0, num('edge', 0.7));
+let POUR = Math.max(0, Math.min(2, num('w', 2)));
+const BASE = `packs/${PACK}/`;
+const fail = (m) => { hud.textContent = m; throw new Error(m); };
+if (!navigator.gpu) fail('This browser has no WebGPU.');
+
+// ─── the tree, read from the pack ───
+const SC = await (await fetch(BASE + 'scene.json')).json(), SBIN = await (await fetch(BASE + 'scene.bin')).arrayBuffer();
+const parts = SC.meshes.map((m, i) => ({ ...m, i })).filter((m) => m.name.startsWith(`form:flora:${TREE}:`) && !/:far/.test(m.name));
+if (!parts.length) fail(`The pack "${PACK}" has no flora ${TREE}.`);
+const DV = new DataView(SBIN), IDX = new Uint32Array(SBIN, SC.vertexBytes, SC.indexBytes >> 2);
+const h01 = (n) => { let h = Math.imul(n + 1, 2654435761); h ^= h >>> 13; h = Math.imul(h, 0x5bd1e995); h ^= h >>> 15; return (h >>> 0) / 4294967296; };
+
+// the bark's picture, small, read on the processor for the grains and given to the card for the triangles
+const BARK = 256;
+async function picture(file) {
+  const cv = new OffscreenCanvas(BARK, BARK), g = cv.getContext('2d', { willReadFrequently: true });
+  if (file) { const bmp = await createImageBitmap(await (await fetch(BASE + file)).blob()); g.drawImage(bmp, 0, 0, BARK, BARK); }
+  else { g.fillStyle = '#fff'; g.fillRect(0, 0, BARK, BARK); }
+  return g.getImageData(0, 0, BARK, BARK).data;
+}
+for (const p of parts) { p.mat = SC.materials[p.material]; p.px = await picture(p.mat.tex); }
+const texel = (px, u, v) => { const x = Math.floor((u - Math.floor(u)) * BARK) % BARK, y = Math.floor((v - Math.floor(v)) * BARK) % BARK, o = (y * BARK + x) * 4; return [px[o] / 255, px[o + 1] / 255, px[o + 2] / 255]; };
+
+// triangles: three corners each of (place, normal, colour, uv), the part they came from, their area and centre
+const NT = parts.reduce((a, p) => a + p.indexCount / 3, 0);
+const TP = new Float32Array(NT * 9), TN = new Float32Array(NT * 9), TC = new Float32Array(NT * 9), TU = new Float32Array(NT * 6);
+const TPART = new Uint8Array(NT), AREA = new Float32Array(NT), CEN = new Float32Array(NT * 3), FN = new Float32Array(NT * 3);
+const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9];
+{ let t = 0;
+  parts.forEach((p, pi) => {
+    for (let k = 0; k < p.indexCount; k += 3, t++) {
+      TPART[t] = pi;
+      for (let c = 0; c < 3; c++) {
+        const o = (p.baseVertex + IDX[p.firstIndex + k + c]) * 28;
+        for (let a = 0; a < 3; a++) {
+          const x = DV.getFloat32(o + a * 4, true); TP[t * 9 + c * 3 + a] = x; lo[a] = Math.min(lo[a], x); hi[a] = Math.max(hi[a], x);
+          TN[t * 9 + c * 3 + a] = Math.max(-1, DV.getInt8(o + 12 + a) / 127); TC[t * 9 + c * 3 + a] = DV.getUint8(o + 16 + a) / 255;
+        }
+        TU[t * 6 + c * 2] = DV.getFloat32(o + 20, true); TU[t * 6 + c * 2 + 1] = DV.getFloat32(o + 24, true);
+      }
+      const P = TP.subarray(t * 9, t * 9 + 9), e1 = [P[3] - P[0], P[4] - P[1], P[5] - P[2]], e2 = [P[6] - P[0], P[7] - P[1], P[8] - P[2]];
+      const cx = e1[1] * e2[2] - e1[2] * e2[1], cy = e1[2] * e2[0] - e1[0] * e2[2], cz = e1[0] * e2[1] - e1[1] * e2[0], l = Math.hypot(cx, cy, cz);
+      AREA[t] = l / 2; FN.set(l > 0 ? [cx / l, cy / l, cz / l] : [0, 0, 1], t * 3);
+      for (let a = 0; a < 3; a++) CEN[t * 3 + a] = (P[a] + P[3 + a] + P[6 + a]) / 3;
+    }
+  });
+}
+// a triangle's OPEN edges: the ones no other triangle shares, where the surface ends (a leaf's rim, a cut branch).
+// A grain spilling over one of these paints where the tree is not, so a seat keeps its grain's width clear of them.
+const OPEN = new Uint8Array(NT * 3), ELEN = new Float32Array(NT * 3), ROOM = new Float32Array(NT).fill(1e9);
+{ const key = (t, c) => { const o = t * 9 + c * 3; return `${Math.round(TP[o] * 5000)},${Math.round(TP[o + 1] * 5000)},${Math.round(TP[o + 2] * 5000)}`; }, seen = new Map();
+  for (let t = 0; t < NT; t++) for (let c = 0; c < 3; c++) { const a = key(t, c), b = key(t, (c + 1) % 3), k = a < b ? a + '|' + b : b + '|' + a; seen.set(k, (seen.get(k) || 0) + 1); const o = t * 9, i = c * 3, j = ((c + 1) % 3) * 3; ELEN[t * 3 + c] = Math.hypot(TP[o + j] - TP[o + i], TP[o + j + 1] - TP[o + i + 1], TP[o + j + 2] - TP[o + i + 2]); }
+  for (let t = 0; t < NT; t++) for (let c = 0; c < 3; c++) { const a = key(t, c), b = key(t, (c + 1) % 3); if (seen.get(a < b ? a + '|' + b : b + '|' + a) === 1 && ELEN[t * 3 + c] > 0) { OPEN[t * 3 + c] = 1; ROOM[t] = Math.min(ROOM[t], 2 * AREA[t] / ELEN[t * 3 + c] / 3); } }   // the centre's distance to that edge
+}
+const MID = lo.map((v, a) => (v + hi[a]) / 2), RAD = Math.hypot(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]) / 2;
+
+// ─── the cameras, standing round the tree ───
+const norm = (v) => { const l = Math.hypot(...v) || 1; return v.map((x) => x / l); }, cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const mul = (a, b) => { const o = new Float32Array(16); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) o[c * 4 + r] = a[r] * b[c * 4] + a[4 + r] * b[c * 4 + 1] + a[8 + r] * b[c * 4 + 2] + a[12 + r] * b[c * 4 + 3]; return o; };
+const FOV = 30 * Math.PI / 180, DIST = RAD / Math.sin(FOV / 2) * 1.02, EL = 12 * Math.PI / 180;
+const CAMS = Array.from({ length: V }, (_, v) => {
+  const az = 0.5 + v * 2 * Math.PI / V, eye = [MID[0] + DIST * Math.cos(az) * Math.cos(EL), MID[1] + DIST * Math.sin(az) * Math.cos(EL), MID[2] + DIST * Math.sin(EL)];
+  const f = norm(MID.map((m, a) => m - eye[a])), s = norm(cross(f, [0, 0, 1])), u = cross(s, f), near = DIST - RAD * 1.2, far = DIST + RAD * 1.2, g = 1 / Math.tan(FOV / 2);
+  const view = new Float32Array([s[0], u[0], -f[0], 0, s[1], u[1], -f[1], 0, s[2], u[2], -f[2], 0, -dot(s, eye), -dot(u, eye), dot(f, eye), 1]);
+  const proj = new Float32Array([g, 0, 0, 0, 0, g, 0, 0, 0, 0, far / (near - far), -1, 0, 0, near * far / (near - far), 0]);
+  return { eye, f, vp: mul(proj, view), near, far };
+});
+const SUN = norm(SC.environment?.sun?.direction || [-0.37, -0.37, 0.85]);
+// the tile a point falls in, in a view (-1 when off the picture)
+const tileOf = (c, x, y, z) => { const m = c.vp, w = m[3] * x + m[7] * y + m[11] * z + m[15]; if (w <= 0) return -1; const px = ((m[0] * x + m[4] * y + m[8] * z + m[12]) / w * 0.5 + 0.5) * T, py = (0.5 - (m[1] * x + m[5] * y + m[9] * z + m[13]) / w * 0.5) * T; return px < 0 || py < 0 || px >= T || py >= T ? -1 : Math.floor(py) * T + Math.floor(px); };
+
+// ─── the seating: a pure function of the triangles' shares ───
+// Each triangle's share of the pool is its area times its gain. The pool is dealt along the running total, one grain
+// a step (so two grains never crowd where a third is missing), and a grain's size is the room its share leaves it.
+function seat(gain, grow) {
+  const out = new Float32Array(N * 12); let total = 0;
+  for (let t = 0; t < NT; t++) total += AREA[t] * gain[t];
+  let t = 0, run = AREA[0] * gain[0];
+  for (let g = 0; g < N; g++) {
+    const at = (g + h01(g * 7 + 3)) / N * total;
+    while (run < at && t < NT - 1) { t++; run += AREA[t] * gain[t]; }
+    const s = Math.sqrt(h01(g * 13 + 5)), r2 = h01(g * 17 + 11), b = [1 - s, s * (1 - r2), s * r2], o = g * 12, P = t * 9, part = parts[TPART[t]];
+    // its size is the room its share leaves it, and no more than fits inside the open edges; then the seat is drawn
+    // in toward the triangle's centre until the grain clears them (a corner's weight is its distance from the edge opposite)
+    let size = KAPPA * Math.sqrt(total / (N * gain[t])) * grow[t];
+    if (EDGE > 0 && ROOM[t] < 1e8) {
+      size = Math.min(size, 0.85 * ROOM[t] / EDGE); let pull = 0;
+      for (let c = 0; c < 3; c++) if (OPEN[t * 3 + c]) { const h = 2 * AREA[t] / ELEN[t * 3 + c], d = b[(c + 2) % 3] * h, dc = h / 3; if (d < EDGE * size) pull = Math.max(pull, (EDGE * size - d) / (dc - d)); }
+      if (pull > 0) { pull = Math.min(1, pull); for (let c = 0; c < 3; c++) b[c] += (1 / 3 - b[c]) * pull; }
+    }
+    let u = 0, v = 0; const n = [0, 0, 0];
+    for (let a = 0; a < 3; a++) { out[o + a] = b[0] * TP[P + a] + b[1] * TP[P + 3 + a] + b[2] * TP[P + 6 + a]; n[a] = b[0] * TN[P + a] + b[1] * TN[P + 3 + a] + b[2] * TN[P + 6 + a]; out[o + 8 + a] = b[0] * TC[P + a] + b[1] * TC[P + 3 + a] + b[2] * TC[P + 6 + a]; }
+    for (let c = 0; c < 3; c++) { u += b[c] * TU[t * 6 + c * 2]; v += b[c] * TU[t * 6 + c * 2 + 1]; }
+    const nn = Math.hypot(...n) > 0.2 ? norm(n) : [FN[t * 3], FN[t * 3 + 1], FN[t * 3 + 2]], px = part.mat.tex ? texel(part.px, u, v) : [1, 1, 1];
+    out[o + 3] = size;
+    out[o + 4] = nn[0]; out[o + 5] = nn[1]; out[o + 6] = nn[2]; out[o + 7] = part.mat.leaf ? 1 : 0;
+    out[o + 8] *= px[0]; out[o + 9] *= px[1]; out[o + 10] *= px[2]; out[o + 11] = 0.95;
+  }
+  return out;
+}
+// the floor the sand arrives on: the same pool, laid as a lattice under the tree
+function floor() {
+  const out = new Float32Array(N * 12), side = Math.ceil(Math.sqrt(N)), span = RAD * 1.5, step = span / side;
+  for (let g = 0; g < N; g++) { const o = g * 12, i = g % side, j = Math.floor(g / side), k = 0.55 + 0.2 * h01(g * 3 + 1); out.set([MID[0] + (i + 0.5) * step - span / 2, MID[1] + (j + 0.5) * step - span / 2, lo[2], step * 0.6, 0, 0, 1, 1, k, k * 0.93, k * 0.8, 0.95], o); }
+  return out;
+}
+// far grains first, for a view: a counting sort on the depth along the camera's line of sight
+const KEYS = new Uint16Array(N), BINS = new Uint32Array(65537);
+function order(cloud, c) {
+  const out = new Uint32Array(N), s = 65535 / (c.far - c.near + RAD); BINS.fill(0);
+  for (let g = 0; g < N; g++) { const o = g * 12, d = (cloud[o] - c.eye[0]) * c.f[0] + (cloud[o + 1] - c.eye[1]) * c.f[1] + (cloud[o + 2] - c.eye[2]) * c.f[2]; const k = 65535 - Math.max(0, Math.min(65535, Math.round((d - c.near + RAD / 2) * s))); KEYS[g] = k; BINS[k + 1]++; }
+  for (let k = 0; k < 65536; k++) BINS[k + 1] += BINS[k];
+  for (let g = 0; g < N; g++) out[BINS[KEYS[g]]++] = g;
+  return out;
+}
+
+// ─── the card ───
+const adapter = await navigator.gpu.requestAdapter({ powerPreference: 'high-performance' }) || fail('No graphics adapter.');
+const device = await adapter.requestDevice(); device.addEventListener('uncapturederror', (e) => { console.error('sand.html', e.error.message); (stats.gpuErrors ||= []).length < 4 && stats.gpuErrors.push(e.error.message); });
+const canvas = document.getElementById('c'); canvas.width = RES * 3; canvas.height = RES;
+const ctx = canvas.getContext('webgpu'), format = navigator.gpu.getPreferredCanvasFormat(); ctx.configure({ device, format, alphaMode: 'opaque' });
+const buf = (data, usage) => { const b = device.createBuffer({ size: Math.ceil(data.byteLength / 4) * 4, usage: usage | GPUBufferUsage.COPY_DST }); device.queue.writeBuffer(b, 0, data); return b; };
+const U = GPUBufferUsage, TU_ = GPUTextureUsage;
+
+const SHADE = /* wgsl */`
+fn shade(c: vec3f, n: vec3f, leaf: f32, sun: vec3f) -> vec3f { let d = dot(normalize(n), sun); return c * (0.5 + 0.6 * mix(max(d, 0.0), abs(d), leaf)); }`;
+const treeModule = device.createShaderModule({ code: SHADE + /* wgsl */`
+struct Cam { vp: mat4x4f, sun: vec4f, f: vec4f }
+@group(0) @binding(0) var<uniform> cam: Cam;
+@group(0) @binding(1) var bark: texture_2d<f32>;
+@group(0) @binding(2) var smp: sampler;
+struct O { @builtin(position) p: vec4f, @location(0) n: vec3f, @location(1) c: vec3f, @location(2) uv: vec2f }
+@vertex fn v(@location(0) p: vec3f, @location(1) n: vec4f, @location(2) c: vec4f, @location(3) uv: vec2f) -> O { return O(cam.vp * vec4f(p, 1.0), n.xyz, c.rgb, uv); }
+@fragment fn f(i: O) -> @location(0) vec4f { return vec4f(shade(i.c * textureSample(bark, smp, i.uv).rgb, i.n, cam.f.x, cam.sun.xyz), 1.0); }` });
+const sandModule = device.createShaderModule({ code: SHADE + `const FLAT = ${FLAT.toFixed(3)};` + /* wgsl */`
+struct Cam { vp: mat4x4f, sun: vec4f, f: vec4f }   // f: the pour (0..1), the sag in metres, a view's pixels, the widening in pixels²
+struct Grain { p: vec4f, n: vec4f, c: vec4f }      // place + size, facing + leaf, colour + opacity
+@group(0) @binding(0) var<uniform> cam: Cam;
+@group(0) @binding(1) var<storage, read> seat_a: array<Grain>;
+@group(0) @binding(2) var<storage, read> seat_b: array<Grain>;
+@group(0) @binding(3) var<storage, read> far_first: array<u32>;
+struct O { @builtin(position) p: vec4f, @location(0) q: vec2f, @location(1) c: vec4f }
+fn h01(n: u32) -> f32 { var h = (n + 1u) * 2654435761u; h ^= h >> 13u; h *= 0x5bd1e995u; h ^= h >> 15u; return f32(h) / 4294967296.0; }
+const Q = array<vec2f, 6>(vec2f(-1, -1), vec2f(1, -1), vec2f(1, 1), vec2f(-1, -1), vec2f(1, 1), vec2f(-1, 1));
+@vertex fn v(@builtin(vertex_index) vi: u32, @builtin(instance_index) ii: u32) -> O {
+  let g = far_first[ii]; let a = seat_a[g]; let b = seat_b[g];
+  // the pour: a grain leaves late by its own delay, slides to its next seat, and sags on the way
+  let p = smoothstep(0.0, 1.0, clamp((cam.f.x * 1.75 - 0.7 * h01(g * 11u + 2u)) / 1.05, 0.0, 1.0));
+  var at = mix(a.p.xyz, b.p.xyz, p); at.z -= sin(3.14159265 * p) * min(cam.f.y, distance(a.p.xyz, b.p.xyz) * 0.16);
+  let n = normalize(mix(a.n.xyz, b.n.xyz, p) + vec3f(0.0, 0.0, 1e-5)); let leaf = mix(a.n.w, b.n.w, p); let c = mix(a.c, b.c, p);
+  let t1 = normalize(cross(n, select(vec3f(1, 0, 0), vec3f(0, 0, 1), abs(n.z) < 0.9))); let t2 = cross(n, t1);
+  // the disc as the camera sees it: its two axes in pixels make a 2×2 spread, to which a third of a pixel is added so
+  // a grain smaller than a pixel is drawn wider and fainter instead of flickering between pixels
+  let r = mix(a.p.w, b.p.w, p); let c0 = cam.vp * vec4f(at, 1.0); let c1 = cam.vp * vec4f(at + t1 * r, 1.0); let c2 = cam.vp * vec4f(at + t2 * r, 1.0);
+  let half = cam.f.z * 0.5; let s1 = (c1.xy / c1.w - c0.xy / c0.w) * half; let s2 = (c2.xy / c2.w - c0.xy / c0.w) * half;
+  let xx = (s1.x * s1.x + s2.x * s2.x) * 0.25; let xy = (s1.x * s1.y + s2.x * s2.y) * 0.25; let yy = (s1.y * s1.y + s2.y * s2.y) * 0.25;
+  let det0 = max(xx * yy - xy * xy, 0.0); let ax = xx + cam.f.w; let ay = yy + cam.f.w; let det = ax * ay - xy * xy;
+  let mid = 0.5 * (ax + ay); let d = sqrt(max(mid * mid - det, 1e-9)); let l1 = mid + d; let l2 = max(mid - d, 1e-6);
+  let e1 = normalize(select(vec2f(xy, l1 - ax), vec2f(1.0, 0.0), abs(xy) < 1e-7 && ax >= ay)); let e2 = vec2f(-e1.y, e1.x);
+  let q = Q[vi] * 1.6; let px = e1 * (2.0 * sqrt(l1) * q.x) + e2 * (2.0 * sqrt(l2) * q.y);
+  return O(vec4f(c0.xy + px / half * c0.w, c0.zw), q, vec4f(shade(c.rgb, n, leaf, cam.sun.xyz), c.a * sqrt(det0 / det)));
+}
+// a grain's falloff from its middle: a gaussian's at FLAT 1, and flatter-topped with a firmer edge above it
+@fragment fn f(i: O) -> @location(0) vec4f { let a = i.c.a * exp(-2.0 * pow(dot(i.q, i.q), FLAT)); return vec4f(i.c.rgb * a, a); }` });
+const BG = 'vec3f(0.5)';
+const scoreModule = device.createShaderModule({ code: /* wgsl */`
+struct Par { tiles: u32, px: u32, base: u32, pad: u32 }
+@group(0) @binding(0) var<uniform> par: Par;
+@group(0) @binding(1) var tree: texture_2d<f32>;
+@group(0) @binding(2) var sand: texture_2d<f32>;
+@group(0) @binding(3) var<storage, read_write> out: array<vec4f>;
+// a tile's score: the squared difference of the two pictures over a mid grey, and how much of the tile each covers
+@compute @workgroup_size(8, 8) fn score(@builtin(global_invocation_id) id: vec3u) {
+  if (id.x >= par.tiles || id.y >= par.tiles) { return; }
+  var s = vec4f(0.0);
+  for (var y = 0u; y < par.px; y++) { for (var x = 0u; x < par.px; x++) {
+    let at = vec2i(id.xy * par.px + vec2u(x, y)); let a = textureLoad(tree, at, 0); let b = textureLoad(sand, at, 0);
+    let d = (a.rgb + ${BG} * (1.0 - a.a)) - (b.rgb + ${BG} * (1.0 - b.a));
+    s += vec4f(dot(d, d), a.a, b.a, 0.0);
+  } }
+  out[par.base + id.y * par.tiles + id.x] = s;
+}` });
+const showModule = device.createShaderModule({ code: /* wgsl */`
+@group(0) @binding(0) var tree: texture_2d<f32>;
+@group(0) @binding(1) var sand: texture_2d<f32>;
+@vertex fn v(@builtin(vertex_index) i: u32) -> @builtin(position) vec4f { return vec4f(f32(i32(i & 1u) * 4 - 1), f32(i32(i >> 1u) * 4 - 1), 0.0, 1.0); }
+@fragment fn f(@builtin(position) p: vec4f) -> @location(0) vec4f {
+  let res = i32(textureDimensions(tree).x); let at = vec2i(i32(p.x) % res, i32(p.y)); let panel = i32(p.x) / res;
+  let a = textureLoad(tree, at, 0); let b = textureLoad(sand, at, 0);
+  let ta = a.rgb + ${BG} * (1.0 - a.a); let sa = b.rgb + ${BG} * (1.0 - b.a);
+  if (panel == 0) { return vec4f(ta, 1.0); } if (panel == 1) { return vec4f(sa, 1.0); }
+  let e = clamp(length(ta - sa) * 2.5, 0.0, 1.0); return vec4f(e, e * e * 0.8, e * e * e * 0.5, 1.0);
+}` });
+
+const TREE_BUF = [{ arrayStride: 28, attributes: [{ shaderLocation: 0, offset: 0, format: 'float32x3' }, { shaderLocation: 1, offset: 12, format: 'snorm8x4' }, { shaderLocation: 2, offset: 16, format: 'unorm8x4' }, { shaderLocation: 3, offset: 20, format: 'float32x2' }] }];
+const treeP = device.createRenderPipeline({ layout: 'auto', vertex: { module: treeModule, entryPoint: 'v', buffers: TREE_BUF }, fragment: { module: treeModule, entryPoint: 'f', targets: [{ format: 'rgba8unorm' }] }, primitive: { cullMode: 'none' }, depthStencil: { format: 'depth24plus', depthWriteEnabled: true, depthCompare: 'less' }, multisample: { count: 4 } });
+const OVER = { color: { srcFactor: 'one', dstFactor: 'one-minus-src-alpha' }, alpha: { srcFactor: 'one', dstFactor: 'one-minus-src-alpha' } };
+const sandP = device.createRenderPipeline({ layout: 'auto', vertex: { module: sandModule, entryPoint: 'v' }, fragment: { module: sandModule, entryPoint: 'f', targets: [{ format: 'rgba8unorm', blend: OVER }] }, primitive: { cullMode: 'none' } });
+const scoreP = device.createComputePipeline({ layout: 'auto', compute: { module: scoreModule, entryPoint: 'score' } });
+const showP = device.createRenderPipeline({ layout: 'auto', vertex: { module: showModule, entryPoint: 'v' }, fragment: { module: showModule, entryPoint: 'f', targets: [{ format }] } });
+
+const vb = buf(new Uint8Array(SBIN, 0, SC.vertexBytes), U.VERTEX), ib = buf(new Uint8Array(SBIN, SC.vertexBytes, SC.indexBytes), U.INDEX);
+const smp = device.createSampler({ magFilter: 'linear', minFilter: 'linear', addressModeU: 'repeat', addressModeV: 'repeat' });
+for (const p of parts) { p.tex = device.createTexture({ size: [BARK, BARK], format: 'rgba8unorm', usage: TU_.TEXTURE_BINDING | TU_.COPY_DST }); device.queue.writeTexture({ texture: p.tex }, p.px, { bytesPerRow: BARK * 4 }, [BARK, BARK]); }
+const tex = () => device.createTexture({ size: [RES, RES], format: 'rgba8unorm', usage: TU_.RENDER_ATTACHMENT | TU_.TEXTURE_BINDING });
+// the triangles are drawn with four samples a pixel, as a photograph's edges are soft and not stepped
+const depth = device.createTexture({ size: [RES, RES], format: 'depth24plus', sampleCount: 4, usage: TU_.RENDER_ATTACHMENT }), many = device.createTexture({ size: [RES, RES], format: 'rgba8unorm', sampleCount: 4, usage: TU_.RENDER_ATTACHMENT });
+const camData = (c, a, b) => { const d = new Float32Array(24); d.set(c.vp); d.set(SUN, 16); d[20] = a; d[21] = b; d[22] = RES; d[23] = SOFT; return d; };
+const cloudB = { floor: buf(floor(), U.STORAGE), even: device.createBuffer({ size: N * 48, usage: U.STORAGE | U.COPY_DST }), fit: device.createBuffer({ size: N * 48, usage: U.STORAGE | U.COPY_DST }) };
+const errB = device.createBuffer({ size: V * T * T * 16, usage: U.STORAGE | U.COPY_SRC }), readB = device.createBuffer({ size: V * T * T * 16, usage: U.MAP_READ | U.COPY_DST });
+const G = (p, entries) => device.createBindGroup({ layout: p.getBindGroupLayout(0), entries: entries.map((r, binding) => ({ binding, resource: r })) });
+for (const [v, c] of CAMS.entries()) {
+  c.tree = tex(); c.sand = tex(); c.cam = buf(camData(c, 1, 0), U.UNIFORM); c.far = device.createBuffer({ size: N * 4, usage: U.STORAGE | U.COPY_DST });
+  c.sandG = { still: G(sandP, [{ buffer: c.cam }, { buffer: cloudB.fit }, { buffer: cloudB.fit }, { buffer: c.far }]), arrive: G(sandP, [{ buffer: c.cam }, { buffer: cloudB.floor }, { buffer: cloudB.even }, { buffer: c.far }]), settle: G(sandP, [{ buffer: c.cam }, { buffer: cloudB.even }, { buffer: cloudB.fit }, { buffer: c.far }]) };
+  c.scoreG = G(scoreP, [{ buffer: buf(new Uint32Array([T, TILE, v * T * T, 0]), U.UNIFORM) }, c.tree.createView(), c.sand.createView(), { buffer: errB }]);
+  // the tree as triangles, once: this is the picture the sand is held to
+  const e = device.createCommandEncoder(), p = e.beginRenderPass({ colorAttachments: [{ view: many.createView(), resolveTarget: c.tree.createView(), clearValue: [0, 0, 0, 0], loadOp: 'clear', storeOp: 'discard' }], depthStencilAttachment: { view: depth.createView(), depthClearValue: 1, depthLoadOp: 'clear', depthStoreOp: 'store' } });
+  p.setPipeline(treeP); p.setVertexBuffer(0, vb); p.setIndexBuffer(ib, 'uint32');
+  for (const part of parts) { p.setBindGroup(0, G(treeP, [{ buffer: buf(camData(c, part.mat.leaf ? 1 : 0, 0), U.UNIFORM) }, part.tex.createView(), smp])); p.drawIndexed(part.indexCount, 1, part.firstIndex, part.baseVertex); }
+  p.end(); device.queue.submit([e.finish()]);
+}
+const drawSand = (e, c, group) => { const p = e.beginRenderPass({ colorAttachments: [{ view: c.sand.createView(), clearValue: [0, 0, 0, 0], loadOp: 'clear', storeOp: 'store' }] }); p.setPipeline(sandP); p.setBindGroup(0, group); p.draw(6, N); p.end(); };
+
+// ─── draw a seating in every view and read its scores ───
+async function judge(cloud) {
+  device.queue.writeBuffer(cloudB.fit, 0, cloud);
+  const e = device.createCommandEncoder();
+  for (const c of CAMS) { device.queue.writeBuffer(c.far, 0, order(cloud, c)); device.queue.writeBuffer(c.cam, 0, camData(c, 1, 0)); drawSand(e, c, c.sandG.still); }
+  const p = e.beginComputePass(); p.setPipeline(scoreP); for (const c of CAMS) { p.setBindGroup(0, c.scoreG); p.dispatchWorkgroups(Math.ceil(T / 8), Math.ceil(T / 8)); } p.end();
+  e.copyBufferToBuffer(errB, 0, readB, 0, V * T * T * 16); device.queue.submit([e.finish()]);
+  await readB.mapAsync(GPUMapMode.READ); const s = new Float32Array(readB.getMappedRange().slice(0)); readB.unmap();
+  const psnr = CAMS.map((_, v) => { let sse = 0; for (let t = 0; t < T * T; t++) sse += s[(v * T * T + t) * 4]; return 10 * Math.log10(1 / Math.max(1e-9, sse / (3 * RES * RES))); });
+  let ta = 0, sa = 0; for (let i = 0; i < V * T * T; i++) { ta += s[i * 4 + 1]; sa += s[i * 4 + 2]; }
+  return { s, psnr, mean: psnr.reduce((a, b) => a + b, 0) / V, cover: [ta, sa].map((x) => +(x / (V * RES * RES) * 100).toFixed(2)) };
+}
+
+// ─── the rounds: the scores move the pool ───
+const t0 = performance.now(), gain = new Float32Array(NT).fill(1), grow = new Float32Array(NT).fill(1);
+const E = new Float32Array(V * T * T), GT = new Float32Array(V * T * T).fill(1), RT = new Float32Array(V * T * T).fill(1);
+// which tile each triangle falls in, in each view, and how squarely it faces that camera (leaves count from both sides)
+const TTILE = new Int32Array(NT * V), TFACE = new Float32Array(NT * V);
+for (let t = 0; t < NT; t++) for (const [v, c] of CAMS.entries()) {
+  TTILE[t * V + v] = tileOf(c, CEN[t * 3], CEN[t * 3 + 1], CEN[t * 3 + 2]);
+  const d = -(FN[t * 3] * c.f[0] + FN[t * 3 + 1] * c.f[1] + FN[t * 3 + 2] * c.f[2]); TFACE[t * V + v] = parts[TPART[t]].mat.leaf ? 0.25 + Math.abs(d) : Math.max(0, d);
+}
+const even = seat(gain, grow); device.queue.writeBuffer(cloudB.even, 0, even);
+let best = { cloud: even, ...(await judge(even)), round: 0 }; const rounds = [best.mean]; stats.even = best.psnr;
+let last = best;
+for (let r = 1; r <= FIT; r++) {
+  // each tile's error, eased over the rounds; a tile worse than the average gains, a better one gives
+  let sum = 0, n = 0;
+  for (let i = 0; i < V * T * T; i++) { const e = last.s[i * 4] / (3 * TILE * TILE), ta = last.s[i * 4 + 1], sa = last.s[i * 4 + 2]; E[i] = r === 1 ? e : 0.5 * E[i] + 0.5 * e; if (ta + sa > 1) { sum += E[i]; n++; RT[i] = Math.max(0.6, Math.min(1.8, RT[i] * Math.exp(0.3 * (ta - sa) / (ta + sa + 1)))); } }
+  const mean = sum / Math.max(1, n);
+  for (let i = 0; i < V * T * T; i++) GT[i] = Math.max(0.3, Math.min(6, Math.pow((E[i] + mean * 0.05) / mean, 0.7)));
+  for (let t = 0; t < NT; t++) { let g = 0, k = 0, w = 0; for (let v = 0; v < V; v++) { const tl = TTILE[t * V + v], f = TFACE[t * V + v]; if (tl < 0 || f <= 0) continue; g += f * GT[v * T * T + tl]; k += f * RT[v * T * T + tl]; w += f; } gain[t] = w > 0 ? g / w : 1; grow[t] = w > 0 ? k / w : 1; }
+  const cloud = seat(gain, grow); last = await judge(cloud); rounds.push(last.mean);
+  if (last.mean > best.mean) best = { cloud, ...last, round: r };
+  hud.textContent = `round ${r} of ${FIT}…`;
+}
+device.queue.writeBuffer(cloudB.fit, 0, best.cloud);
+stats.rounds = rounds; stats.cover = best.cover; stats.best = best.round; stats.fitted = best.psnr; stats.fitMs = Math.round(performance.now() - t0);
+stats.open = OPEN.reduce((a, b) => a + b, 0); stats.grains = N; stats.triangles = NT; stats.area = AREA.reduce((a, b) => a + b, 0);
+// a tile's share of the pool before and after, for the record
+{ const sz = (c) => { let lo = 1e9, hi = 0, m = 0; for (let g = 0; g < N; g++) { const r = c[g * 12 + 3]; lo = Math.min(lo, r); hi = Math.max(hi, r); m += r; } return [lo, m / N, hi].map((x) => +(x * 100).toFixed(2)); }; stats.sizeEvenCm = sz(even); stats.sizeFitCm = sz(best.cloud); }
+
+// ─── show one view: the tree, the sand, the difference ───
+const showG = G(showP, [CAMS[SHOWN].tree.createView(), CAMS[SHOWN].sand.createView()]);
+function show(w) {
+  const c = CAMS[SHOWN], stage = w <= 1 ? 'arrive' : 'settle', local = w <= 1 ? w : w - 1;
+  device.queue.writeBuffer(c.far, 0, order(w <= 0.5 ? even : best.cloud, c)); device.queue.writeBuffer(c.cam, 0, camData(c, local, RAD * 0.25));
+  const e = device.createCommandEncoder(); drawSand(e, c, c.sandG[stage]);
+  const p = e.beginRenderPass({ colorAttachments: [{ view: ctx.getCurrentTexture().createView(), loadOp: 'clear', storeOp: 'store' }] }); p.setPipeline(showP); p.setBindGroup(0, showG); p.draw(3); p.end();
+  device.queue.submit([e.finish()]);
+}
+show(POUR);
+const f2 = (x) => x.toFixed(2);
+hud.textContent = [
+  `${PACK} · ${parts.map((p) => p.name.split(':').slice(2).join(' ')).join(' + ')} · ${NT.toLocaleString()} triangles, ${f2(stats.area)} m² of surface`,
+  `${N.toLocaleString()} grains · ${V} cameras of ${RES}×${RES} · tiles of ${TILE} px`,
+  `match, even seating:   ${f2(rounds[0])} dB   (by camera: ${stats.even.map(f2).join(', ')})`,
+  FIT ? `match, after re-seating: ${f2(best.mean)} dB   (by camera: ${best.psnr.map(f2).join(', ')}) · best was round ${best.round} of ${FIT}` : 'no re-seating asked',
+  FIT ? `by round: ${rounds.map(f2).join(' → ')}` : '',
+  `a grain's size, smallest / mean / largest: even ${stats.sizeEvenCm.join(' / ')} cm · re-seated ${stats.sizeFitCm.join(' / ')} cm`,
+  `share of the picture covered: the tree ${best.cover[0]}%, the sand ${best.cover[1]}%`,
+  `${stats.fitMs} ms for all rounds · shown: camera ${SHOWN}, pour ${POUR}`,
+].filter(Boolean).join('\n');
+stats.done = true;
+if (QS.get('play') === '1') { const start = performance.now(); const tick = (now) => { const t = ((now - start) / 1000) % 11; show(t < 3 ? t / 3 : t < 5 ? 1 : t < 8 ? 1 + (t - 5) / 3 : 2); requestAnimationFrame(tick); }; requestAnimationFrame(tick); }
+</script>

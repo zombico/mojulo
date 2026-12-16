@@ -42,3 +42,26 @@ describe('Sand as an acting target', () => {
     }
   }, 60000);
 });
+
+describe('fitted Sand recipe',()=>{
+  it('stores versioned appearance and selects the saved hero through its persona', async()=>{
+    const hero=await createCharacterHandler({as:'hero',spec:{
+      cast:'female',form:'realistic',head:'landmark',
+      sandSurface:{plate:'leela',seed:287,quality:'preview',age:36,hair:'bob'}
+    }});
+    const persona=await createCharacterHandler({as:'persona',spec:{
+      hero:hero.ref,register:'speech',reads:{first:{script:'There you are.'},other:{script:'Unselected words.'}}
+    }});
+    const input={ref:persona.ref,format:'html',sand:{portrait:'fitted',take:'first'}};
+    const result=await exportModelHandler(input);
+    expect(result.sand).toMatchObject({portrait:'fitted',plate:'leela',body:false,silent:true});
+    const html=readFileSync(result.path,'utf8');
+    expect(html).toContain('There you are.');
+    expect(html).not.toContain('Unselected words.');
+    expect(html).not.toContain('/*SAND_PAYLOAD*/');
+    const repeated=await exportModelHandler({...input,write:false});
+    expect(repeated.sand.restKey).toEqual(result.sand.restKey);
+    expect(repeated.bytes).toEqual(result.bytes);
+    await expect(exportModelHandler({...input,sand:{...input.sand,body:true}})).rejects.toThrow('outfit');
+  },120000);
+});

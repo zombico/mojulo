@@ -1,13 +1,14 @@
 import {registerMojuloLoader} from '../register-loader.mjs';
-import {writeFileSync} from 'node:fs';
+import {listeningStand,settle} from './standing.mjs';
+import {bodyBuffers} from './body-buffers.mjs';
+import {readFileSync,writeFileSync} from 'node:fs';
 import {deflateSync} from 'node:zlib';
 await registerMojuloLoader();
-const {heroRecord,expandLayeredManifest}=await import('@/lib/mcp/tools/layered.js');
 const {compileLayered}=await import('@/lib/graph/polygonizer/station-loft.js');
 const {validateRig,bindLayered,rigNodesAt,boneFrames}=await import('@/lib/graph/polygonizer/station-loft-rig.js');
 const {GESTURE_PRESETS}=await import('@/lib/graph/polygonizer/hero-gesture.js');
 const {actScene,placeOn}=await import('@/lib/graph/actor/scene.js');
-const {actBody,poseAt}=await import('@/lib/graph/actor/body.js');
+const {actBody,poseAt,WALK_BLEND}=await import('@/lib/graph/actor/body.js');
 const {standOf}=await import('@/lib/graph/actor/gestures.js');
 const {filmOfOrder}=await import('@/lib/graph/film/order.js');
 const {sandPage}=await import('@/lib/graph/face-acting/sand.js');
@@ -16,42 +17,54 @@ const scene=film.scenes[0];
 scene.marks={door:[-1.64,-2.1],window:[0,0],lens:[0,3]};
 scene.cast.lin.mark='door';
 const actor=actScene(scene).actors.lin;
-const hero=heroRecord({cast:'female',head:'landmark',gesture:'relaxed',outfit:{type:'outfit',style:'casual',language:{head:false}}});
-const {recipe}=expandLayeredManifest({kind:'layered',hero});
-const mesh=compileLayered(recipe),R=validateRig(recipe.rig),skin=bindLayered(mesh,recipe,R);
-const body=actBody(actor.read,{R,base:standOf(R,GESTURE_PRESETS.relaxed.female),walks:actor.walks,pole:'female'});
+const file=process.argv[3];
+function prepared(){
+  const {rig,geometry,physique}=JSON.parse(readFileSync(file,'utf8'));
+  return {R:validateRig(rig),geometry,physique};
+}
+async function lofted(){
+  const {heroRecord,expandLayeredManifest}=await import('@/lib/mcp/tools/layered.js');
+  const hero=heroRecord({cast:'female',head:'landmark',gesture:'relaxed',outfit:{type:'outfit',style:'casual',language:{head:false}}});
+  const {recipe}=expandLayeredManifest({kind:'layered',hero});
+  const mesh=compileLayered(recipe),R=validateRig(recipe.rig),skin=bindLayered(mesh,recipe,R);
+  return {R,geometry:bodyBuffers(mesh,recipe,skin)};
+}
+const {R,geometry,physique}=file?prepared():await lofted();
 const {captionCues}=await import('@/lib/graph/persona/captions.js');
 const {html}=sandPage({hero:{perform:{entry:{beats:actor.read.beats,seconds:actor.read.seconds,seed:1}}}},{portrait:'lin',take:'entry'});
 const pack=a=>deflateSync(Buffer.from(a.buffer)).toString('base64');
-const indices=[],colors=[],used=new Map(),pos=[],weights=[],joints=[];
-for(let j=0;j<mesh.faces.length;j++){
- const face=mesh.faces[j],part=mesh.provenance[face[0]].part;
- const b=recipe.parts[part].bind, bone=typeof b==='string'?b:b?.bone;
- const group=mesh.groups[j];
- // This cast stores its old facial features as unbound details.
- if(!bone||bone==='head'||bone==='jaw')continue;
- const hex=({Skin:"#c08a71",Top:"#3a656b",TopFold:"#32565e",Bottom:"#353843"})[group]||recipe.palette[group]||recipe.parts[part].tint||'#999999';
- for(const i of face){
-   const key=i+'/'+hex;
-   if(!used.has(key)){
-     used.set(key,used.size);
-     pos.push(...mesh.vertices[i]);weights.push(...skin.weights[i]);joints.push(...skin.joints[i]);
-     const c=parseInt(hex.slice(1),16);colors.push(c>>16,c>>8&255,c&255);
+const hz=24;
+function sample(base,living=false){
+  const stop=Math.max(0,...actor.walks.map(w=>w.end))+WALK_BLEND;
+  const width=Math.abs(R.joints.hipR[0]-R.joints.hipL[0]);
+  const body=actBody(actor.read,{R,base,walks:actor.walks,pole:'female'});
+  const keys=[],roots=[];
+  let planted=0,curled=0;
+  for(let j=0;j<=Math.ceil(actor.read.seconds*hz);j++){
+   const t=Math.min(j/hz,actor.read.seconds),acted=poseAt(body,t);
+   const pose=living?settle(acted,t-stop,width):acted;
+   const {nodes,report}=rigNodesAt(R,pose),frames=boneFrames(R,R.joints,nodes);
+   if(living && t>stop){
+     if(!Object.values(report.legs).every(leg=>leg.planted && leg.reach==='ok'))
+       throw Error('Lost foot contact at '+t);
+     planted++;
+     if(pose.fingersL?.little>0 && pose.fingersR?.little>0)curled++;
    }
-   indices.push(used.get(key));
- }
+   const root=placeOn(actor.root,t);
+   roots.push([root.x,root.y,root.yaw,...nodes.headBase]);
+   for(const f of frames)for(let k=0;k<3;k++){
+     const row=f.m[k];
+     keys.push(...row,f.head[k]-row.reduce((n,x,l)=>n+x*f.restHead[l],0));
+   }
+  }
+  if(living && !curled)throw Error("No resting hand samples");
+  if(living)console.log({physique,stop,planted,curled});
+  return {roots,keys:pack(new Float32Array(keys))};
 }
-const hz=24,keys=[],roots=[];
-for(let j=0;j<=Math.ceil(actor.read.seconds*hz);j++){
- const t=Math.min(j/hz,actor.read.seconds),pose=poseAt(body,t);
- const {nodes}=rigNodesAt(R,pose),frames=boneFrames(R,R.joints,nodes);
- const root=placeOn(actor.root,t);
- roots.push([root.x,root.y,root.yaw,...nodes.headBase]);
- for(const f of frames)for(let k=0;k<3;k++){
-   const row=f.m[k];
-   keys.push(...row,f.head[k]-row.reduce((n,x,l)=>n+x*f.restHead[l],0));
- }
-}
-const data={hz,roots,bones:R.bones.length,pos:pack(new Float32Array(pos)),indices:pack(new Uint32Array(indices)),colors:pack(new Uint8Array(colors)),weights:pack(new Float32Array(weights)),joints:pack(new Uint16Array(joints)),keys:pack(new Float32Array(keys)),cues:captionCues(actor.read)};
+const original=sample(standOf(R,GESTURE_PRESETS.relaxed.female));
+const data={physique,hz,bones:R.bones.length,...geometry,...original,cues:captionCues(actor.read)};
+if(file) Object.assign(data,sample(listeningStand(R,standOf),true),{
+  originalRoots:original.roots,originalKeys:original.keys
+});
 const {rehearsalPage}=await import('./rehearsal-page.mjs');
 writeFileSync(process.argv[2]||'Lin.html',rehearsalPage(html,data));

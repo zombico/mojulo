@@ -149,3 +149,29 @@ and body vertices with up to four weights. The portrait sits on the head base.
 The original display shirt and short neck are hidden. This is a silent study
 with an illustrative background, no audio, no cloth dynamics and no runtime
 corrective shapes. It does not change the export_model roster.
+
+### Lin standing comparison
+
+Run these commands in control with Node 24. The first command expands the
+standard realistic female body, then compiles and binds the clothed mesh in
+a separate process. The second command can reuse the saved mesh for pose edits.
+
+    node --max-old-space-size=1480 scripts/sand-fit/prepare-stance.mjs lin-body.json
+    node scripts/sand-fit/rehearse.mjs Lin-Stance.html lin-body.json
+    node scripts/sand-fit/verify-rehearsal.mjs Lin-Stance.html
+
+Use Full body and pause at 6.9 seconds. Switch between Original and Listening.
+Both options use the same realistic mesh, screenplay, root motion and Sand
+portrait. Listening places both feet with the rig's ground solver, introduces
+a small weight shift and changes the arms after the actor's clearance pass.
+Only this rehearsal opts in. A build without a body file keeps the lightweight
+body and its existing gesture. The mesh cache contains shape and skin weights.
+It does not include corrective shapes or simulated cloth.
+
+New rehearsals apply withFigureDefaults before recording the hero, matching
+the realistic body version used by create_hero. Check the physique printed by
+prepare-stance and rehearse. Rebuild older caches to pick up changes to body
+geometry. When both feet are planted after the crossing, the Listening take
+adds a slow weight transfer, a small breathing motion through the spine and
+neck, and graduated curl on relaxed hands. Explicit finger gestures take
+precedence. The compiler checks reach on every settled sample.
