@@ -129,3 +129,23 @@ Each groom adds 64 temple wisps. Parted styles also fan out four tapered
 ribbons per end bundle. The Ends view frames the lower locks on Nora and
 Leela. Compare at identical acting times with Masses only on right off.
 The tile repeats and the hair remains rigid relative to the head.
+
+### First light rehearsal
+
+From control with dependencies installed and Node 24, run
+
+    node scripts/sand-fit/rehearse.mjs Lin-Rehearsal.html
+    node scripts/sand-fit/verify-rehearsal.mjs Lin-Rehearsal.html
+
+Open the result in WebGL 2. Select Full body to watch the feet throughout
+the cross or Portrait to check the face. The tracking view pushes in while
+Lin turns toward the lens. The light and orbit sliders are for review.
+
+The Film Studio order yields a screenplay. The actor scene places the door,
+window and lens and computes the root track. The lightweight lofted hero body samples the same read
+and walks as the Sand take, with captions derived from the read's lines.
+The browser interpolates sampled bone matrices at 24 Hz and skins the garment
+and body vertices with up to four weights. The portrait sits on the head base.
+The original display shirt and short neck are hidden. This is a silent study
+with an illustrative background, no audio, no cloth dynamics and no runtime
+corrective shapes. It does not change the export_model roster.

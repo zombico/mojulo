@@ -877,3 +877,17 @@ describe('staged catalyst reads', () => {
     await expect(getCatalystHandler({ id, stage: 'first' })).rejects.toThrow(/duplicate/);
   });
 });
+
+describe('Sand rehearsal guidance', () => {
+  it('separates the supported portrait export from checkout studies', async () => {
+    closeDb(); getDb();
+    const read = stage => getCatalystHandler({ id: 'create-sand-hero', stage });
+    for (const stage of ['start','take','fit','review','rehearse','handoff']) {
+      const page = await read(stage);
+      expect(page.body).not.toContain('## @');
+      expect(Buffer.byteLength(JSON.stringify(page,null,2))).toBeLessThanOrEqual(512);
+    }
+    expect((await read('take')).body).toContain('export_model');
+    expect((await read('rehearse')).body).toContain('rehearse.mjs');
+  });
+});
