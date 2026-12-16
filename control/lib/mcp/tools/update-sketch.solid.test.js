@@ -664,7 +664,7 @@ describe('the hero door: the anime hair bases and the hair form words', () => {
   });
   it('the words by path regenerate and stay sparse; false is the studio\'s construction, null the base\'s; the readout and its advice', async () => {
     const minted = await mintSolidHandler({ kind: 'layered', via: 'hero', ref: 'hero-hairform', spec: { cast: 'male', head: 'anime', gesture: 'rest' } });
-    expect(minted.ok).toBe(true); expect(minted.stats.closed).toBe(true); expect(minted.hero.warnings).toBeUndefined();
+    expect(minted.ok).toBe(true); expect(minted.stats.closed).toBe(true); expect((minted.hero.warnings ?? []).filter(w => !w.startsWith('core:'))).toEqual([]);
     expect(minted.hero.hairCut).toBe('swept-back'); expect(minted.hero.hairMoved).toEqual({}); expect(minted.hero.evidence.head.hair).toBe('the male hair base: the swept-back cut over its form');
     expect(minted.hero.hairCoverage.views.back).toBeLessThanOrEqual(0.02); expect(minted.next.reason).toMatch(/\/hero\/hair\/<word> \(lift, section/);
     const cap = (ref) => SketchRepository.getByRef(ref).manifest.recipe.parts.hairCap.offsets;
@@ -675,7 +675,8 @@ describe('the hero door: the anime hair bases and the hair form words', () => {
     expect(SketchRepository.getByRef('hero-hairform').manifest.hero.hair.lift).toEqual({ crown: 0.2 }); expect(cap('hero-hairform')).not.toEqual(before);
     // volume beside the lift: advised (the fringe's control points scale into a visor)
     const v = await updateSketchHandler({ ref: 'hero-hairform', patch: [{ op: 'set', path: '/hero/hair/volume', value: 1.1 }] });
-    expect(v.stats.hero.warnings).toEqual([expect.stringMatching(/^hair\.volume 1\.1 beside the lift: .*visor/)]);
+    expect((v.stats.hero.warnings ?? []).filter(w => !w.startsWith('core:'))).toEqual([expect.stringMatching(/^hair\.volume 1\.1 beside the lift: .*visor/)]);
+    expect((v.stats.hero.warnings ?? []).filter(w => w.startsWith('core:'))).toEqual((minted.hero.warnings ?? []).filter(w => w.startsWith('core:')));
     // false: the studio's cap (no lift), stored; null: the base's again, dropped from the record
     await updateSketchHandler({ ref: 'hero-hairform', patch: [{ op: 'set', path: '/hero/hair/volume', value: 1 }, { op: 'set', path: '/hero/hair/lift', value: false }] });
     expect(SketchRepository.getByRef('hero-hairform').manifest.hero.hair.lift).toBe(false);
@@ -720,7 +721,14 @@ describe('the hero door stands the hero in a gesture', () => {
     // the bytes the row stores: the recipe without the head parts it would copy whole from the plan's include
     const stored = JSON.parse(getDb().prepare('SELECT manifest_json FROM sketches WHERE ref = ?').get('hero-stand').manifest_json);
     expect(b.bytes.plan).toBe(Buffer.byteLength(JSON.stringify(stored.plan))); expect(b.bytes.recipe).toBe(Buffer.byteLength(JSON.stringify(stored.recipe)));
-    expect(b.bytes.recipe).toBeLessThan(Buffer.byteLength(JSON.stringify(row().manifest.recipe)) - 1e6);
+    const included = Object.entries(stored.recipe.parts).filter(([, part]) => part.$include);
+    expect(included.length).toBeGreaterThan(0);
+    for (const [name, { $include }] of included) {
+      const source = stored.plan.include.find(inc => inc.name === $include);
+      expect(row().manifest.recipe.parts[name]).toEqual(source.parts[name]);
+    }
+    // Re-fitted head parts need their own geometry; unchanged includes still save substantial space.
+    expect(b.bytes.recipe).toBeLessThan(0.7 * Buffer.byteLength(JSON.stringify(row().manifest.recipe)));
     expect(row().manifest.hero.gesture).toBeUndefined(); expect(Object.keys(row().manifest.recipe.clips)).toEqual(['gesture', 'idle', 'walk', 'wave']);
     // a word: the mirror stance
     const hip = await updateSketchHandler({ ref: 'hero-stand', patch: [{ op: 'set', path: '/hero/gesture', value: 'hand-on-hip' }] });
@@ -807,12 +815,12 @@ describe("the anime hero's timed clips, facial tracks and ambient blink through 
     const minted = await mintSolidHandler({ kind: 'layered', via: 'hero', ref: 'anime-clips', spec: { cast: 'male', head: 'anime', register: 'lowpoly', clips: { cheer: { seconds: 1.5, keys: K } } } });
     expect(minted.ok).toBe(true); expect('blink' in row().manifest.hero).toBe(false);
     // a new hero walks with the calibrated gait (motion-stamp.js withDefaultWalk), whose stride takes 1.1 s
-    expect(minted.hero.clips).toEqual({ plays: ['gesture', 'idle', 'walk', 'wave', 'cheer'], authored: ['cheer'], seconds: { gesture: 1, idle: 4, walk: 1.1, wave: 2, cheer: 1.5 }, face: ['cheer'] });
-    expect(minted.next.reason).toMatch(/On the anime head a key may carry face \(an expression word, \{ blink, smile, open, brow \} or a list\), a clip may be \{ seconds, keys \} \(its designed duration; the clips play idle 4 s, walk 1\.1 s, wave 2 s, cheer 1\.5 s\), and \/hero\/blink false turns the ambient blink off\./);
+    expect(minted.hero.clips).toEqual({ plays: ['gesture', 'idle', 'walk', 'wave', 'cheer'], authored: ['cheer'], seconds: { gesture: 1, idle: 8, walk: 1.1, wave: 2, cheer: 1.5 }, face: ['cheer'] });
+    expect(minted.next.reason).toMatch(/On the anime head a key may carry face \(an expression word, \{ blink, smile, open, brow \} or a list\), a clip may be \{ seconds, keys \} \(its designed duration; the clips play idle 8 s, walk 1\.1 s, wave 2 s, cheer 1\.5 s\), and \/hero\/blink false turns the ambient blink off\./);
     expect(row().manifest.hero.clips).toEqual({ cheer: { seconds: 1.5, keys: K } });
     expect(row().manifest.recipe.clips.cheer).toEqual(K.map(({ face: _f, ...pose }) => pose));
     const clipsOf = async () => (await resolveWorldScene({ ref: 'anime-clips', title: 't', manifest: row().manifest })).payload.figures.body.clips;
-    expect(Object.fromEntries(Object.entries(await clipsOf()).map(([c, v]) => [c, v.s]))).toEqual({ gesture: 1, idle: 4, walk: 1.1, wave: 2, cheer: 1.5 });
+    expect(Object.fromEntries(Object.entries(await clipsOf()).map(([c, v]) => [c, v.s]))).toEqual({ gesture: 1, idle: 8, walk: 1.1, wave: 2, cheer: 1.5 });
     // an unrelated /hero edit regenerates the plan from the record: the clip, its duration and its faces ride along
     const legs = await updateSketchHandler({ ref: 'anime-clips', patch: [{ op: 'set', path: '/hero/tune/legs', value: 1.05 }] });
     expect(legs.ok).toBe(true); expect(row().manifest.hero.clips).toEqual({ cheer: { seconds: 1.5, keys: K } }); expect(legs.stats.hero.clips.seconds.cheer).toBe(1.5);

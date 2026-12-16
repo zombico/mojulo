@@ -12,7 +12,7 @@
  *       offset as a share of the library's hip height (only the bob and the sway: the run across the ground is the
  *       runtime's). `map` names each library joint's VRM bone (LIBRARY_MAPS); `at: true` also keeps each joint's place
  *       per frame in the native frame (`hub.at`, for checking a retarget against the library's own mannequin).
- *   retargetClip(pack, hub, { keys?, once? })           → a packed clip ({ k, b, s, once? }) for that rig
+ *   retargetClip(pack, hub, { keys?, once? })           → a packed clip ({ k, b, s, once?, cw? }) for that rig
  *       each bone: its rotation is the hub's turn for its VRM bone (or its nearest ancestor's) composed on the mold's
  *       rest → T offset (rig-tpose.js tposeFrames), q = D · qT; its head by FK down the rig's own tree from the hips,
  *       which bob by the hub's offset scaled to this rig's hip height. The pack keys play on the World page as every
@@ -23,6 +23,7 @@
  * T-poses (the library's bind pose is; the mold puts the rig in one). HUB, the stored form, is { seconds, fps, loop,
  * bones: { <vrm>: [x,y,z,w, …] per frame }, hips: [x,y,z, …] per frame }. Pure arithmetic; deterministic.
  */
+import { correctiveWeight } from '../polygonizer/corrective-weight.js';
 import { tposeFrames } from './rig-tpose.js';
 
 const r4 = (x) => Math.round(x * 1e4) / 1e4 + 0;
@@ -186,6 +187,12 @@ export function retargetClip(pack, hub, { keys, once = false } = {}) {
     const x = u * frames, f0 = Math.floor(x) % frames, f1 = once ? Math.min(frames - 1, f0 + 1) : (f0 + 1) % frames, w = x - Math.floor(x), h = hub.hips;
     return [0, 1, 2].map((c) => h[3 * f0 + c] + (h[3 * f1 + c] - h[3 * f0 + c]) * w);
   };
+  // Resolve the driver's rest offsets once. Sample the destination skeleton
+  // after retargeting so each build uses its own joint angles.
+  const targets = pack.correctives?.targets;
+  const cw = targets?.length && pack.correctives.joints ? [] : null;
+  const anchors = cw ? Object.entries(pack.correctives.joints).map(([name, joint]) =>
+    [name, pack.bones.findIndex((b) => b.id === joint.bone), joint.at]) : [];
   const flat = [];
   for (let k = 0; k < K; k++) {
     const u = once ? k / Math.max(1, K - 1) * ((frames - 1) / frames) : k / K;
@@ -195,9 +202,14 @@ export function retargetClip(pack, hub, { keys, once = false } = {}) {
       const p = T[i].parent;
       head[i] = p >= 0 ? add(head[p], qrot(q[p], sub(rest[i], rest[p]))) : add(rest[i], hipsAt(u).map((x) => x * hipH));
     }
+    if (cw) {
+      const nodes = Object.create(null);
+      for (const [name, i, at] of anchors) if (i >= 0) nodes[name] = add(head[i], qrot(q[i], at));
+      for (const target of targets) cw.push(r4(correctiveWeight(target.driver, nodes)));
+    }
     for (let i = 0; i < T.length; i++) flat.push(...q[i].map(r4), ...head[i].map(r4));
   }
-  return { k: K, b: flat, s: hub.seconds, ...(once ? { once: true } : {}) };
+  return { k: K, b: flat, s: hub.seconds, ...(cw ? { cw } : {}), ...(once ? { once: true } : {}) };
 }
 
 /** Every named clip of a hub library retargeted onto a pack, under `prefix` + its library name. */

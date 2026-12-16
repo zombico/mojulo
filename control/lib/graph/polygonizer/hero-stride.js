@@ -60,6 +60,18 @@ function radiusAt(rows, t) {
   return rows[rows.length - 1][1];
 }
 
+// At the first thigh sample below the contact zone, a change in foot
+// spacing moves the knee by roughly half as much, and this sample by
+// t times that. Give broad thighs a wider base before flaring the swing.
+// Stop at hip width so the planted leg never needs to bow out.
+export function trackWidth(R, girths, requested) {
+  if (!girths?.L?.thigh || !girths?.R?.thigh) return requested;
+  const span = Math.abs(R.joints[R.legs.R.hip][0] - R.joints[R.legs.L.hip][0]);
+  const t = Math.ceil(THIGH_TOUCH * ALONG) / ALONG;
+  const width = radiusAt(girths.L.thigh, t) + radiusAt(girths.R.thigh, t);
+  return Math.max(requested, Math.min(span, span + 2 * (width - span) / t));
+}
+
 /** a leg's surface samples on a posed node map: [point, radius, bone, share] along the thigh and the shank */
 function samplesOf(R, nodes, S, G) {
   const L = R.legs[S], hip = nodes[L.hip], knee = nodes[L.knee], hock = nodes[L.hock], out = [];

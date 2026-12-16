@@ -9,7 +9,7 @@ import { locomotionClips } from './hero-motion.js';
 import { REGISTERS, HERO_LAWS_VERSION } from './hero-form.js';
 import { MATERIALS, MATERIAL_NAMES, CLOTH_REGISTERS, materialParams, materialErrors, clothRegisterOf, clothRigidity } from './cloth-law.js';
 import { RIGIDITY_WORDS, rigidityParams } from './rigidity.js';
-import { CLOTH_LAWS, clothFlows, heroClothRig, bakeClothClips, tailoredSkirts, CAPE_SWAY, CAPE_FROM, CAPE_STRINGS, CLOTH_SWING } from './hero-cloth.js';
+import { skirtContact, CLOTH_LAWS, clothFlows, heroClothRig, bakeClothClips, tailoredSkirts, CAPE_SWAY, CAPE_FROM, CAPE_STRINGS, CLOTH_SWING } from './hero-cloth.js';
 import { heroRecord, heroPlanOf, planLayered, expandLayeredManifest } from '../../mcp/tools/layered.js';
 import { clothClipSeconds, ANIME_CLIP_SECONDS } from './hero-gesture.js';
 
@@ -224,3 +224,97 @@ describe('hero-cloth: nothing that flows', () => {
     expect(heroClothRig(BARE.mesh, BARE.recipe, BARE.hero)).toBeNull();
   });
 });
+
+describe('animeFlow', () => {
+  it('bakes the fall, skirts and sleeves while preserving the fringe and body keys', () => {
+    const spec = { cast: 'female', head: 'anime', animeStyle: 'modern-anime', look: ['heroine'],
+      motion: { walk: true }, hair: { length: 1.65 },
+      outfit: { type: 'outfit', style: 'casual', language: {
+        dress: true, tuck: true, top: { neckline: 'strapless', sleeve: 'none' },
+        bottom: { kind: 'skirt', leg: 'midi', cut: 'aline' },
+        outer: { neckline: 'strapless', hem: 'knee', drapeCut: 'petal' },
+      }, pieces: [{ kind: 'detachedSleeve', pair: true, gap: 0.019, flareGap: 0.034 }] } };
+    expect(heroRecord({ ...spec, animeFlow: false })).toEqual(heroRecord(spec));
+    expect(() => heroRecord({ ...spec, animeFlow: 'yes' })).toThrow(/animeFlow/);
+    const crosswind = { seconds: 2, keys: [{}], gust: [3, -2, 0] };
+    const pivot = { seconds: 2, keys: [{ facing: -14 }, { facing: 16 }] };
+    expect(() => heroRecord({ ...spec, clips: { crosswind } })).toThrow(/gust/);
+    for (const gust of [[6, 6, 0], [1, NaN, 0], [1, 0]]) {
+      expect(() => heroRecord({ ...spec, animeFlow: true, clips: { crosswind: { ...crosswind, gust } } })).toThrow(/gust/);
+    }
+    expect(() => heroRecord({ ...spec, clips: { pivot: [{ facing: 91 }] } })).toThrow(/facing/);
+    const { mesh, recipe, hero, manifest } = heroOf({ ...spec, animeFlow: true,
+      motion: { walk: true, walkStop: true }, clips: { crosswind, pivot } });
+    const H = heroClothRig(mesh, recipe, hero, manifest.plan), R = validateRig(recipe.rig);
+    const parts = new Set(H.strings.map(s => s.part));
+    for (const name of ['hairFormBackC', 'hairFormSideL', 'skirt_skirt', 'outerSkirt_skirt', 'adorn.detachedSleeveL', 'adorn.detachedSleeveR']) {
+      expect(parts.has(name), name).toBe(true);
+      const ids = mesh.provenance.flatMap((p, i) => p.part === name ? [i] : []);
+      const gain = i => H.skin.weights[i].reduce((sum, w, k) => sum + (H.skin.joints[i][k] >= R.bones.length ? w : 0), 0);
+      expect(Math.min(...ids.map(gain))).toBeLessThan(0.01);
+      expect(Math.max(...ids.map(gain))).toBeGreaterThan(0.1);
+    }
+    expect([...parts].some(p => p.includes('Fringe'))).toBe(false);
+    expect(H.R.bones.length).toBeLessThanOrEqual(256);
+    const L = locomotionClips(recipe.locomotion, R);
+    const { walk, walkStop, crosswind: wind, pivot: turn } = bakeClothClips(H, {
+      walk: L.clips.walk, walkStop: L.clips.walkStop, crosswind: recipe.clips.crosswind, pivot: recipe.clips.pivot,
+    }, R, { ...L, seconds: { ...L.seconds, crosswind: 2, pivot: 2 } });
+    expect(turn.keys).toBeGreaterThanOrEqual(40);
+    expect(turn(0).facing).toBe(-14);
+    expect(wind(0).flow).toEqual(wind(1).flow);
+    expect(wind(0.35).flow).not.toEqual(wind(0).flow);
+    const cold = bakeClothClips(H, { walkStop: L.clips.walkStop }, R, L).walkStop;
+    expect(walkStop(0).flow).not.toEqual(cold(0).flow);
+    const { flow: braking, ...contact } = walkStop(0);
+    expect(contact).toEqual(L.clips.walkStop(0));
+    expect(Object.values(braking).flat().every(Number.isFinite)).toBe(true);
+    expect(walk(0).flow).toEqual(walk(1).flow);
+    const { flow, ...body } = walk(0.25);
+    expect(body).toEqual(L.clips.walk(0.25));
+    expect(Object.values(flow).flat().every(Number.isFinite)).toBe(true);
+    expect(flow).not.toEqual(walk(0).flow);
+  }, 90000);
+});
+
+it('supports a short outer panel halfway down a longer slip without moving the slip or stretching the panel', () => {
+  const slip = { part: 'skirt_skirt', carrier: 'pelvis', rest: [[.2, 0, 1], [.2, 0, 0]], joints: ['a', 'b'], lengths: [1] };
+  const panel = { part: 'outerSkirt_skirt', carrier: 'pelvis', rest: [[.24, 0, 1], [.24, 0, .5]], joints: ['c', 'd'], lengths: [.5] };
+  expect(skirtContact([slip])).toBeNull();
+  const support = skirtContact([slip, panel]);
+  const flow = { a: [0, 0, 0], b: [.02, 0, 0], c: [0, 0, 0], d: [-.12, 0, .0146] };
+  const result = support(flow);
+  expect(result).toEqual(support(flow));
+  expect(result).toMatchObject({ a: flow.a, b: flow.b, c: flow.c });
+  expect(flow.d[0]).toBe(-.12);
+  expect(.24 + result.d[0]).toBeCloseTo(.23, 3);
+  expect(Math.hypot(result.d[0], result.d[1], result.d[2] - .5)).toBeCloseTo(.5, 8);
+});
+
+it('cuts and animates the petal shell from outer.cloth while keeping the waist and slip', () => {
+  const dress = cloth => {
+    const { mesh, recipe, hero, manifest } = heroOf({ cast: 'female', head: 'anime', animeStyle: 'modern-anime', animeFlow: true,
+      outfit: { type: 'outfit', style: 'casual', language: {
+        dress: true, tuck: true, top: { neckline: 'strapless', sleeve: 'none' },
+        bottom: { kind: 'skirt', leg: 'midi', cut: 'aline' },
+        outer: { neckline: 'strapless', hem: 'knee', drapeCut: 'petal', cloth },
+      } } });
+    const H = heroClothRig(mesh, recipe, hero, manifest.plan);
+    const shell = recipe.parts.outerSkirt_skirt.stations;
+    return { waist: shell[0], upper: shell[2].points, hem: shell[shell.length / 2 - 1], slip: recipe.parts.skirt_skirt.stations,
+      params: H.strings.find(s => s.part === 'outerSkirt_skirt').params };
+  };
+  const silk = dress('silk'), canvas = dress('canvas');
+  expect(canvas.waist).toEqual(silk.waist);
+  expect(canvas.slip).toEqual(silk.slip);
+  expect(canvas.hem.points.front).toEqual(silk.hem.points.front);
+  // Paired gathers start above the hip, away from the outer side seam.
+  for (const cut of [silk, canvas]) {
+    const { p30L: left, p30R: right } = cut.upper;
+    expect(left).toEqual([-right[0], right[1], right[2]]);
+  }
+  expect(silk.upper.p30R[1]).toBeLessThan(canvas.upper.p30R[1]);
+  expect(canvas.hem.points.back[1]).toBeLessThan(silk.hem.points.back[1]);
+  expect(canvas.params.stiffness).toBeGreaterThan(silk.params.stiffness);
+  expect(canvas.params.sail).toBeLessThan(silk.params.sail);
+}, 180000);

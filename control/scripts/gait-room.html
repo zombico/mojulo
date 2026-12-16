@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mojulo • Gait rehearsal</title>
+<style>
+*{box-sizing:border-box}
+body{background:#f3f2ed;color:#193438;font:15px system-ui;margin:auto;max-width:1360px;padding:24px}
+header,nav,footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header{justify-content:space-between;border-bottom:1px solid #bdc7c4;padding-bottom:15px}
+b,small{font:600 12px monospace;letter-spacing:1.4px;text-transform:uppercase}
+h1{font-size:clamp(24px,3vw,38px);letter-spacing:-1px;margin:0}
+nav,footer{padding:16px 0}
+select,button{border:1px solid #b5c4c0;border-radius:7px;padding:9px 12px;color:inherit;background:#fffefa;font:600 14px system-ui;cursor:pointer}
+button:hover,#play,select#gait{background:#16564f;color:white}
+#play{min-width:88px}
+main{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+section{min-width:0;background:linear-gradient(#fffef9 0%,#f6f7f2 74%,#e0e7df 74%,#eff1eb);border:1px solid #cdd4cc;border-radius:12px;position:relative;overflow:hidden}
+.portrait section:before{display:none}
+section:before{content:'';position:absolute;width:57%;height:4%;left:21.5%;bottom:var(--ground,11%);background:radial-gradient(ellipse,#374b4c43,transparent 70%)}
+h2{margin:16px 0 0;text-align:center;font-size:21px}
+canvas{position:relative;display:block;width:100%;height:clamp(340px,56vh,640px);cursor:grab;touch-action:none}
+output{display:block;text-align:center;padding:9px;font:13px monospace}
+input{accent-color:#15766b;min-width:100px;flex:1}
+p{margin:4px 0;color:#466164;font-size:14px}
+@media(max-width:700px){body{padding:8px}main{gap:4px}h2{font-size:15px}canvas{height:42vw}output{font-size:10px;padding:5px}select,button{font-size:12px;padding:6px}nav,footer{gap:5px}}
+</style>
+<header><b>Mojulo / Character lab</b><h1>Gait rehearsal</h1><small id="style"></small></header>
+<nav>
+<select id="cast" aria-label="Character"></select>
+<select id="gait" aria-label="Gait"><option>Walk</option><option>Jog</option><option>Sprint</option></select>
+<select id="clock" aria-label="Timing"><option>Matched phase</option><option>Natural timing</option></select>
+<select id="rate" aria-label="Playback rate"><option value="1">1× speed</option><option value=".5">½ speed</option><option value=".25">¼ speed</option></select>
+<button data-view="0">Front</button><button data-view="90">Side</button><button data-view="180">Rear</button><button data-view="180" data-chase="1">Chase</button>
+<button id="zoom">Portrait</button>
+<select id="paint" aria-label="Material"><option>Outfit</option><option>Clay</option><option>Silhouette</option></select>
+</nav>
+<main></main>
+<footer><button id="play">Play</button><button id="prev" aria-label="Previous frame">−</button>
+<input type="range" aria-label="Cycle phase" min="0" max="23" value="0" id="phase">
+<button id="next" aria-label="Next frame">+</button><small id="count"></small></footer>
+<p id="note">Loading the rig…</p>
+<script>
+const {models, gestures, motions, frames, animeStyle, style} = /*DATA*/;
+const $ = id => document.getElementById(id);
+const title = s => s[0].toUpperCase()+s.slice(1);
+$('style').textContent=animeStyle+' / '+style;
+models.forEach((m,i)=>$('cast').add(new Option(title(m.cast)+' · '+m.animeBody,i)));
+$('phase').max=frames-1;
+async function unpack(data,Type){
+  const bytes=Uint8Array.from(atob(data), c=>c.charCodeAt(0));
+  return new Type(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+}
+const idle=motions[0]==='idle';
+if(idle){
+  document.title=document.querySelector('h1').textContent='Idle rehearsal';
+  $('gait').replaceChildren(new Option('Idle'));
+  $('gait').hidden=$('clock').hidden=true;
+}
+let angle=idle?15:62, pitch=0, time=0, playing=true, current=null, serial=0, last=0;
+const gait=()=>$('gait').value.toLowerCase();
+function panel(word){
+  const box=document.createElement('section');
+  box.innerHTML='<h2>'+title(word)+'</h2><canvas></canvas><output></output>';
+  document.querySelector('main').append(box);
+  const canvas=box.querySelector('canvas'), gl=canvas.getContext('webgl2',{antialias:true,preserveDrawingBuffer:true});
+  if(!gl)throw Error('WebGL 2 is required');
+  const program=gl.createProgram();
+  function shader(type,code){
+    const s=gl.createShader(type);
+    gl.shaderSource(s,'#version 300 es\n'+code);
+    gl.compileShader(s);
+    if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));
+    gl.attachShader(program,s);
+  }
+  shader(gl.VERTEX_SHADER,`
+    layout(location=0) in uint id;
+    layout(location=1) in vec3 tint;
+    uniform highp sampler2D positions;
+    uniform float a, pitch, scale, center, aspect;
+    out vec3 v, color;
+    void main(){
+      vec3 p=texelFetch(positions,ivec2(id%256u,id/256u),0).xyz;
+      v=vec3(p.x*cos(a)+p.y*sin(a),p.y*cos(a)-p.x*sin(a),p.z-center);
+      v.yz=mat2(cos(pitch),-sin(pitch),sin(pitch),cos(pitch))*v.yz;
+      float perspective=pitch>0.?3.6/(3.6-v.y):1.;
+      gl_Position=vec4(v.xz*scale*vec2(aspect,1.)*perspective,-v.y*.45,1.);
+      color=tint;
+    }`);
+  shader(gl.FRAGMENT_SHADER,`
+    precision highp float;
+    in vec3 v,color;
+    uniform int paint;
+    out vec4 pixel;
+    void main(){
+      vec3 n=normalize(cross(dFdy(v),dFdx(v)));
+      float light=clamp(dot(n,normalize(vec3(-.52,.56,.7)))*.65+.35,0.,1.);
+      vec3 c=paint==0?color*(.62+.48*light):paint==1?mix(vec3(.28,.34,.4),vec3(.92,.94,.95),light):vec3(.09,.17,.21);
+      pixel=vec4(c,1.);
+    }`);
+  gl.linkProgram(program);
+  if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
+  gl.useProgram(program);gl.enable(gl.DEPTH_TEST);
+  const tex=gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D,tex);
+  for(const key of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,key,gl.NEAREST);
+  const buffers=[gl.createBuffer(),gl.createBuffer()];
+  const uniforms=Object.fromEntries(['a','pitch','scale','center','aspect','paint'].map(k=>[k,gl.getUniformLocation(program,k)]));
+  let xyz, rows, clip, length;
+  function bind(m,c){
+    clip=c; rows=Math.ceil(m.n/256);length=m.indices.length;
+    xyz=new Float32Array(rows*256*3);
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB32F,256,rows,0,gl.RGB,gl.FLOAT,null);
+    for (const [i,data] of [m.indices,m.tint].entries()){
+      gl.bindBuffer(gl.ARRAY_BUFFER,buffers[i]);gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);
+      gl.enableVertexAttribArray(i);
+      if(i===0)gl.vertexAttribIPointer(i,1,gl.UNSIGNED_INT,0,0);
+      else gl.vertexAttribPointer(i,3,gl.UNSIGNED_BYTE,true,0,0);
+    }
+    box.querySelector('output').textContent=idle?c.seconds+' s · '+(c.seconds===8?'two breaths':'one breath'):c.speed.toFixed(2)+' m/s · '+c.seconds.toFixed(2)+' s';
+  }
+  function draw(m,t){
+    const w=Math.round(canvas.clientWidth*Math.min(2,devicePixelRatio)),h=Math.round(canvas.clientHeight*Math.min(2,devicePixelRatio));
+    if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;gl.viewport(0,0,w,h)}
+    const f=(t%1)*frames, i=Math.floor(f), k=f-i, n=m.n*3, a=i*n, b=((i+1)%frames)*n;
+    for(let j=0;j<n;j++)xyz[j]=(clip.points[a+j]*(1-k)+clip.points[b+j]*k)*.0001;
+    gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,256,rows,gl.RGB,gl.FLOAT,xyz);
+    const span=Math.min(pitch?1.70:1.87, (gait()==='walk'?2.7:2.02)*w/h);
+    const scale=(portrait?Math.min(4.3,5.4*w/h):span)/(m.top-m.floor);
+    box.style.setProperty('--ground', (box.clientHeight-canvas.clientHeight + canvas.clientHeight*(.5-span/4)-canvas.offsetTop-box.clientHeight*.02)+'px');
+    for(const [key,val] of Object.entries({a:angle*Math.PI/180,pitch,scale,aspect:h/w,center:portrait?m.top-.93/scale:(m.top+m.floor)/2}))gl.uniform1f(uniforms[key],val);
+    gl.uniform1i(uniforms.paint,$('paint').selectedIndex);
+    gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.drawArrays(gl.TRIANGLES,0,length);
+  }
+  let x;
+  canvas.onpointerdown=e=>{x=e.clientX;canvas.setPointerCapture(e.pointerId)};
+  canvas.onpointermove=e=>{if(canvas.hasPointerCapture(e.pointerId)){angle+=(e.clientX-x)*.55;x=e.clientX;render()}};
+  return {bind,draw};
+}
+let portrait=false;
+$('zoom').onclick=()=>{
+  portrait=!portrait;
+  $('zoom').textContent=portrait?'Full body':'Portrait';
+  document.body.classList.toggle('portrait',portrait);
+  render();
+};
+const panels=gestures.map(panel);
+async function load(){
+  const ticket=++serial, m=models[+$('cast').value], key=gait();
+  current=null;
+  if(!m.tint){
+    [m.indices,m.colors]=await Promise.all([unpack(m.indices,Uint32Array),unpack(m.colors,Uint8Array)]);
+    m.tint=new Uint8Array(3*m.indices.length);
+    for(let i=0;i<m.tint.length;i++)m.tint[i]=m.colors[Math.floor(i/9)*3+i%3];
+  }
+  const clips=gestures.map(g=>m.clips[g][key]);
+  await Promise.all(clips.map(async c=>{
+    if(c.points)return;
+    const bytes=await unpack(c.data,Uint8Array), n=m.n;
+    const points=new Int16Array(3*frames*n);
+    for(let j=0;j<points.length;j++){
+      const k=(j%3)*n*frames+Math.floor(j/3);
+      points[j]=(bytes[k] | bytes[k+points.length]<<8)+(j<3*n?0:points[j-3*n]);
+    }
+    c.points=points;
+  }));
+  if(ticket!==serial)return;
+  m.floor=Math.min(...clips.map(c=>c.floor));m.top=Math.max(...clips.map(c=>c.top));
+  panels.forEach((p,i)=>p.bind(m,clips[i]));
+  current={m,clips};time=0;last=0;render();
+}
+function render(){
+  if(!current)return;
+  const {m,clips}=current, sync=!$('clock').selectedIndex, base=clips[0].seconds;
+  panels.forEach((p,i)=>p.draw(m,time/(sync?base:clips[i].seconds)));
+  const frame=Math.floor((time/base%1)*frames+1e-6)%frames;
+  $('phase').value=frame;$('count').textContent=(frame+1)+' / '+frames;
+  $('play').textContent=playing?'Pause':'Play';
+  $('note').textContent=idle?'Drag to orbit. Pause and scrub to compare weight shifts and head turns.':(sync?'Matched to the relaxed cycle.':'Each figure plays at its own cadence.')+' Labels show native speed and cycle time. Drag a figure to rotate all three. Scrubbing aligns their phases.';
+}
+function scrub(i){
+  if(!current)return;
+  playing=false;$('clock').selectedIndex=0;time=((i+frames)%frames)/frames*current.clips[0].seconds;render();
+}
+$('phase').oninput=()=>scrub(+$('phase').value);
+$('prev').onclick=()=>scrub(+$('phase').value-1);
+$('next').onclick=()=>scrub(+$('phase').value+1);
+$('play').onclick=()=>{playing=!playing;last=0;render()};
+for(const key of ['gait','cast'])$(key).onchange=()=>window.ready=load();
+$('clock').onchange=()=>{time=0;render()};$('paint').onchange=render;
+for(const el of document.querySelectorAll('[data-view]'))el.onclick=()=>{angle=+el.dataset.view;pitch=el.dataset.chase ? .24 : 0;render()};
+window.onresize=render;
+function tick(t){
+  if(playing&&current){if(last)time+=Math.min(100,t-last)*.001*+$('rate').value;render()}
+  last=t;requestAnimationFrame(tick);
+}
+window.ready=load().then(()=>requestAnimationFrame(tick));
+</script>
+</html>

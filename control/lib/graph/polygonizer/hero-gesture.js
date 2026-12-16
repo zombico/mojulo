@@ -34,6 +34,7 @@
  * Pure and deterministic: tables and functions of the mesh, the recipe and the pose alone.
  */
 import { validateRig, bindLayered, rigNodesAt, boneFrames, skinLayered, layeredClip } from './station-loft-rig.js';
+import { lumbarTransition, waistNormals } from './body-lumbar.js';
 import { correctiveRest } from './body-relational-correctives.js';
 import { validateAnimeExpression, resolveAnimeExpression } from './anime-head.js';
 import { westernExpressionErrors, resolveWesternExpression } from './humanoid-head.js';
@@ -71,6 +72,20 @@ const RELAXED_BODY = { support: 'L', spine: { sideBend: ['left', 0.35], twist: [
  * arm hanging, straight and a little back; the near (right, the three-quarter camera's side) arm curved, the elbow
  * bent 45° with the forearm carried forward, so one arm reads straight and one bent at game size */
 const relaxed = ([y, p, r], knee, yawL, yawR) => ({ ...RELAXED_BODY, hipR: { yaw: y, pitch: p, roll: r }, kneeR: knee, shL: { yaw: yawL, pitch: -8, roll: 0 }, elbowL: 12, shR: { yaw: yawR, pitch: 12, roll: 0 }, elbowR: 45 });
+
+// Both feet plant on either core. The rig measures stance against hip width
+// and stagger against leg length. Keep the same intent on any physique.
+const proud = {
+  support: 'both', stance: 1.86, stagger: -.12, crouch: .045,
+  spine: { arch: .24, twist: ['left', .18] }, head: { pitch: 6, yaw: -7 },
+  shL: { yaw: 2, pitch: -13 }, elbowL: 24, shR: { yaw: -2, pitch: -9 }, elbowR: 19,
+};
+const reserved = {
+  support: 'both', stance: 1.04, stagger: .08, crouch: .045, heelL: -6,
+  spine: { curl: .24, twist: ['right', .34], sideBend: ['right', .16] },
+  shoulders: 5, pelvis: -5, neck: { yaw: -9 }, head: { pitch: -13, yaw: -12 },
+  shL: { yaw: 0, pitch: 8 }, elbowL: 18, shR: { yaw: 0, pitch: -6 }, elbowR: 12,
+};
 
 /**
  * The preset stands, per cast body. Frame: +x is the figure's RIGHT, +y front, +z up; `shX` / `hipX` are the raw
@@ -116,6 +131,8 @@ export const GESTURE_PRESETS = deepFreeze({
     male: { support: 'L', crouch: 0.14, pelvis: -10, spine: { twist: ['right', 0.22], curl: 0.06 }, hinge: 8, head: { pitch: -6 },
       hipR: { yaw: -3, pitch: 12, roll: -2 }, kneeR: 40, shL: { yaw: -16, pitch: 6, roll: 6 }, elbowL: 38, shR: { yaw: 14, pitch: 16, roll: 0 }, elbowR: 58 },
   },
+  proud: { female: proud, male: proud },
+  reserved: { female: reserved, male: reserved },
 });
 export const GESTURE_WORDS = ['rest', ...Object.keys(GESTURE_PRESETS)];
 
@@ -127,7 +144,7 @@ const SPINE_WORDS = { curl: 'amount', arch: 'amount', lean: ['forward', 'back'],
 export const GESTURE_KEYS = ['support', 'crouch', 'spine', 'pelvis', 'hinge', 'shoulders', 'neck', 'head', 'glance', 'armL', 'armR', 'legL', 'legR', 'shL', 'shR', 'hipL', 'hipR', 'elbowL', 'elbowR', 'kneeL', 'kneeR', 'stance', 'stagger', 'heelL', 'heelR'];
 /** Every word a door clip's key takes: the stand's, the rig's heel and lift channels, and the jaw chain on a head that
  * has one. */
-export const CLIP_KEYS = [...GESTURE_KEYS, 'lift', 'jaw'];
+export const CLIP_KEYS = [...GESTURE_KEYS, 'lift', 'jaw', 'facing'];
 /** The hand's words, on a hero whose hand has a wrist and digits (the structured core, hero-hand.js): `wristL` / `wristR`
  * (flex, or { flex, deviation, twist }, degrees) and `fingersL` / `fingersR` (a curl in degrees over the relaxed rest,
  * a curl per digit, a hand word, a HAND SHAPE (hero-digits.js: crane beak, tiger claw … solved on the hero's own rig,
@@ -174,7 +191,7 @@ function gestureObjectErrors(g, label, clip = null, hands = false) {
     if (!KEYS.includes(k)) { errs.push(`${at}: ${INERT[k] ? `${INERT[k]}, so the ${noun} refuses it` : `not a ${noun} word`} (have ${KEYS.join(', ')})`); continue; }
     if (k === 'support') { const S = clip ? ['both', 'L', 'R', 'none'] : ['both', 'L', 'R']; if (!S.includes(v)) errs.push(`${at}: ${S.map((s) => `'${s}'`).join(' | ')} (the planted foot or feet${clip ? '; none: both free' : ''})`); }
     else if (k === 'crouch') { if (!(fin(v) && v >= 0 && v <= 1)) errs.push(`${at}: 0 (standing) … 1 (a deep squat)`); }
-    else if (k === 'pelvis' || k === 'shoulders') { if (!inRange(v, [-RANGE.girdle, RANGE.girdle])) errs.push(`${at}: degrees, within ±${RANGE.girdle} (the girdle's turn)`); }
+    else if (k === 'pelvis' || k === 'shoulders' || k === 'facing') { if (!inRange(v, [-RANGE.girdle, RANGE.girdle])) errs.push(`${at}: degrees, within ±${RANGE.girdle} (the girdle's turn)`); }
     else if (k === 'hinge') { if (!inRange(v, RANGE.hinge)) errs.push(`${at}: degrees, ${RANGE.hinge[0]} … ${RANGE.hinge[1]} (the trunk hinging over the hips)`); }
     else if (k === 'spine') {
       if (!isObj(v)) { errs.push(`${at}: { ${Object.keys(SPINE_WORDS).join(', ')} }`); continue; }
@@ -231,7 +248,7 @@ const CLIP_SECONDS = [0.25, 60];
  * refusal points at). A channel a worn piece adds (`channels`: the wings') takes its degrees. `gesture` is the stand's and
  * refuses here. Another head's refusals read as before the anime forms:
  * an object that names neither `keys` nor `seconds` is refused as a list. */
-export function validateHeroClips(clips, { jaw = false, face = false, western = false, expression = false, hands = false, channels = [] } = {}, label = 'clips') {
+export function validateHeroClips(clips, { animeFlow = false, jaw = false, face = false, western = false, expression = false, hands = false, channels = [] } = {}, label = 'clips') {
   if (clips === undefined || clips === null) return [];
   if (!isObj(clips)) return [`${label}: { <name>: [keys]${face ? ' | { seconds, keys }' : ''} | false } — each key an object of pose words (${CLIP_KEYS.join(', ')})`];
   const errs = [];
@@ -249,7 +266,12 @@ export function validateHeroClips(clips, { jaw = false, face = false, western = 
     else if (keys === false) continue;
     else if (isObj(keys) && (face || 'keys' in keys || 'seconds' in keys)) {
       // the clip with its designed duration: `{ seconds, keys }` (the anime hero's; `{ keys }` alone is the list)
-      for (const k of Object.keys(keys)) if (k !== 'seconds' && k !== 'keys') errs.push(`${at}.${k}: a clip is [keys] or { seconds, keys }`);
+      for (const k of Object.keys(keys)) if (k !== 'seconds' && k !== 'keys' && k !== 'gust') errs.push(`${at}.${k}: a clip is [keys] or { seconds, keys }`);
+      if (keys.gust !== undefined) {
+        if (!face || !animeFlow) errs.push(`${at}.gust: requires animeFlow on an anime hero`);
+        if (!Array.isArray(keys.gust) || keys.gust.length !== 3 || !keys.gust.every(fin) || !(Math.hypot(...keys.gust) <= 8))
+          errs.push(`${at}.gust: [x, y, z] with peak speed at most 8 m/s`);
+      }
       if (keys.seconds !== undefined) {
         if (!face) errs.push(`${at}.seconds: a designed duration is the anime hero's (head: 'anime'); this hero's clips play one second in an export and three on the World page`);
         else if (!inRange(keys.seconds, CLIP_SECONDS)) errs.push(`${at}.seconds: the clip's length in seconds, ${CLIP_SECONDS[0]} … ${CLIP_SECONDS[1]}`);
@@ -325,7 +347,17 @@ export function withHeroClips(plan, clips) {
   if (!clips || !plan?.rig || !Object.keys(clips).length) return plan;
   const out = { ...(plan.clips || {}) };
   for (const [name, clip] of Object.entries(clips)) {
-    if (clip !== false) { out[name] = clone(doorKeys(clip).map(poseOf)); continue; }
+    if (clip !== false) {
+      out[name] = clone(doorKeys(clip).map(poseOf));
+      // As the pelvis turns over fixed toes the far hip needs a little
+      // more reach. Ease the knees with the turn, unless the key already
+      // directs the stance. Crouch scales with leg length on the rig.
+      for (const p of out[name]) if (p.facing && (p.support ?? 'both') === 'both'
+        && !p.lift && p.crouch === undefined && p.stance === undefined && p.stagger === undefined) {
+        p.crouch = .024 * (p.facing / 45) ** 2;
+      }
+      continue;
+    }
     if (!Object.hasOwn(out, name)) throw new Error(`clips.${name}: false removes one of the hero's own clips (${Object.keys(plan.clips || {}).join(', ')}); it has no '${name}'`);
     delete out[name];
   }
@@ -339,6 +371,41 @@ export function withHeroClips(plan, clips) {
  * raises the hand, strokes out and back twice and lowers it, a third of a second a key.
  */
 export const ANIME_CLIP_SECONDS = Object.freeze({ gesture: 1, idle: 4, walk: 1, wave: 2 });
+// Two breaths per loop. Times are seconds, drift is a fraction of half hip
+// width. The head leads the turn, then the shoulders and elbow settle.
+const IDLES = {
+  relaxed:  { at: 1.5, hold: 1.5, yaw: -23, nod: 4, drift: .18, breath: .085, flex: 7 },
+  proud:    { at: 3,   hold: 2,   yaw:  17, nod: 3, drift: .09, breath: .115, flex: 3 },
+  reserved: { at: 4.5, hold: .75, yaw:  13, nod: -5, drift: -.12, breath: .055, flex: 5 },
+};
+const IDLE_SECONDS = ANIME_CLIP_SECONDS.idle * 2;
+const easeIn = t => (1 - Math.cos(Math.PI * Math.max(0, Math.min(1, t)))) / 2;
+
+export function withAnimeIdle(plan, hero, stand) {
+  const word = heroGesture(hero);
+  if (!plan.clips?.idle || stand?.support !== 'both' || typeof word !== 'string' || !Object.hasOwn(IDLES, word)
+    || hero.gear?.left || hero.gear?.right || Object.hasOwn(hero.clips ?? {}, 'idle')) return plan;
+  const { at, hold, yaw, nod, drift, breath, flex } = IDLES[word];
+  const width = plan.rig.joints.hip$S.at[0];
+  const turn = t => easeIn((t - at) / .5) - easeIn((t - at - .5 - hold) / 1);
+  const idle = Array.from({ length: 32 }, (_, i) => {
+    const t = i * IDLE_SECONDS / 32;
+    const air = (1 - Math.cos(Math.PI * t / 2)) / 2;
+    const load = drift * easeIn((t - at + 1) / 1.75) * easeIn((IDLE_SECONDS - t) / 2);
+    const look = turn(t), follow = turn(t - .25);
+    return {
+      ...stand, shift: { x: width * load }, crouch: stand.crouch + .025 * Math.abs(load) - .004 * air,
+      spine: { ...stand.spine, arch: (stand.spine.arch ?? 0) + air * breath },
+      shoulders: (stand.shoulders ?? 0) + follow * yaw * .15,
+      neck: { ...stand.neck, yaw: (stand.neck?.yaw ?? 0) + look * yaw * .35 },
+      head: { ...stand.head, yaw: stand.head.yaw + look * yaw * .65, pitch: stand.head.pitch + look * nod - air * 1.5 },
+      shL: { ...stand.shL, pitch: stand.shL.pitch - air * 2 },
+      shR: { ...stand.shR, pitch: stand.shR.pitch - air * 2 + follow * 2 },
+      elbowR: stand.elbowR + flex * follow,
+    };
+  });
+  return { ...plan, clips: { ...plan.clips, idle } };
+}
 /** Every clip's designed duration on the ANIME hero (null on any other: its clips play one second in an export and three
  * on the World page): `{ <name>: seconds }` over the recipe's clips — the door clip's own `seconds`, else the hero's own
  * clip's (ANIME_CLIP_SECONDS), else half a second a key (a second at least). */
@@ -346,6 +413,7 @@ export function heroClipSeconds(hero, clips) {
   if (hero?.head !== 'anime' || !clips) return null;
   return Object.fromEntries(Object.entries(clips).map(([name, keys]) => {
     const door = hero.clips && Object.hasOwn(hero.clips, name) ? hero.clips[name] : null;
+    if (name === 'idle' && !door && hero.animeStyleResolved?.idleVersion === 1 && keys[0]?.shift) return [name, IDLE_SECONDS];
     return [name, isObj(door) && fin(door.seconds) ? door.seconds : Object.hasOwn(ANIME_CLIP_SECONDS, name) ? ANIME_CLIP_SECONDS[name] : Math.max(1, 0.5 * keys.length)];
   }));
 }
@@ -425,10 +493,18 @@ export function rigidParts(mesh, skin, R, bone = 'head') {
  * same topology, its vertices posed. `rig` reuses an already validated rig and binding `{ R, skin }`. A sliced recipe's
  * CORRECTIVES (the realistic body's, body-relational-correctives.js) are added to the rest by the weights the pose drives
  * before it is skinned, as an engine's blend shapes are; a recipe without them skins its rest as it is.
+ * Optional lumbar:true carries fitted waist layers along the same bend after skinning.
  */
-export function poseLayered(mesh, recipe, pose, { R = validateRig(recipe.rig), skin = bindLayered(mesh, recipe, R) } = {}) {
+export function poseLayered(mesh, recipe, pose, { lumbar = false, R = validateRig(recipe.rig), skin = bindLayered(mesh, recipe, R) } = {}) {
   const { nodes, report } = rigNodesAt(R, pose), rest = correctiveRest(mesh, recipe, nodes);
-  return { mesh: { ...mesh, vertices: skinLayered({ ...mesh, vertices: rest }, skin, boneFrames(R, R.joints, nodes)) }, nodes, report };
+  const bones = boneFrames(R, R.joints, nodes);
+  const vertices = skinLayered({ ...mesh, vertices: rest }, skin, bones);
+  if (lumbar) {
+    const body = { ...mesh, joints: R.joints, indices: R.boneIndex }, frame = { vertices, bones };
+    const bent = lumbarTransition({ ...body, vertices: rest }, frame);
+    if (bent !== vertices) return { mesh: { ...mesh, vertices: bent, lumbarNormals: waistNormals(body, frame, bent) }, nodes, report };
+  }
+  return { mesh: { ...mesh, vertices }, nodes, report };
 }
 
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];

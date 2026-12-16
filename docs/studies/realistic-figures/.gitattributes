@@ -1,0 +1,2 @@
+*.html.in -text
+renderer-prefix.txt -text

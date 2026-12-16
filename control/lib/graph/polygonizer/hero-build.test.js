@@ -8,7 +8,7 @@ import { heroPlan, castOf, HERO_CASTS, HERO_BUILD_NAMES, HERO_LAWS_VERSION, LEG_
 import { compileLayered, auditLayered } from './station-loft.js';
 import { CAST_PRESETS, CAST_PRESET_NAMES, composeCast, resolveCast } from './figure-cast.js';
 import { heroHeadPole } from './anime-looks.js';
-import { validateHeroSpec, heroRecord, expandLayeredManifest, heroMeasures, heroReadout, heroPlanOf, CLASSIC_DEPRECATED, STREAMLINED_DEPRECATED } from '../../mcp/tools/layered.js';
+import { validateHeroSpec, planLayered, heroRecord, expandLayeredManifest, heroMeasures, heroReadout, heroPlanOf, CLASSIC_DEPRECATED, STREAMLINED_DEPRECATED } from '../../mcp/tools/layered.js';
 import { heroShade, TIERED_SMOOTH_CREASE, WEB_ARMPIT, CHILD_SHADE } from './tiered-form.js';
 import { validateRig, bindLayered, rigNodesAt, boneFrames, skinLayered } from './station-loft-rig.js';
 import { STUDIO_SMOOTH_CREASE } from './station-loft-shade.js';
@@ -149,10 +149,10 @@ describe('the hero laws: a hero reading the newer tables is stamped at mint; law
       expect(heroRecord(spec).laws, JSON.stringify(spec)).toBe(HERO_LAWS_VERSION);
       expect(heroRecord(spec, { staleScale: true }).laws, JSON.stringify(spec)).toBeUndefined();
     }
-    expect(HERO_LAWS_VERSION).toBe(24);   // (re-pinned 2026-12-04 for laws 24: the hero drawn as one skin on the World page, over laws 23's cloth on strings)
+    expect(HERO_LAWS_VERSION).toBe(26);   // Anime chibi proportions
     expect(heroRecord({ cast: 'male', core: 'streamlined' }).laws).toBeUndefined();   // reads none of the tables
     expect(validateHeroSpec({ cast: 'male', laws: 1 })).toEqual([]);
-    expect(validateHeroSpec({ cast: 'male', laws: 99 })).toEqual([expect.stringMatching(/^laws: 99 is unknown — this kernel carries hero laws 1 … 24/)]);
+    expect(validateHeroSpec({ cast: 'male', laws: 99 })).toEqual([expect.stringMatching(/^laws: 99 is unknown — this kernel carries hero laws 1 … 26/)]);
   });
   it('laws 15 poses the head and the neck as the cervical chain and holds the wave\'s small look; laws 14 keeps its plan', () => {
     const at = (laws) => heroPlanOf({ ...heroRecord({ cast: 'female' }), laws }), p14 = at(14), p15 = at(15);
@@ -389,5 +389,30 @@ describe('the game bodies: the tiered form, and the deprecated ones said on the 
     expect(heroShade({ ...child, laws: 14 })).toEqual({ crease: CHILD_SHADE.crease, ellipsoid: 0, face: CHILD_SHADE.face });
     expect(heroShade({ ...child, laws: 13 })).toEqual({ crease: TIERED_SMOOTH_CREASE, ellipsoid: 0 });
     for (const k of ['Skin', 'Top']) expect(CHILD_SHADE.crease[k]).toBeGreaterThan(TIERED_SMOOTH_CREASE[k]);
+  });
+});
+
+describe('anime chibi proportions under laws 26', () => {
+  const build = spec => expandLayeredManifest({ kind: 'layered', hero: heroRecord({ head: 'anime', detail: 'clothed', ...spec }) });
+  for (const pole of ['male', 'female']) {
+    it(`shortens the ${pole} skeleton, fits the clothes and keeps the posed rig usable`, () => {
+      const cast = { pole, build: 'chibi' };
+      const old = build({ cast, laws: 25 });
+      const current = build({ cast, gesture: pole === 'male' ? 'guard' : 'hand-on-hip' });
+      const A = old.plan.joints, B = current.plan.joints;
+      expect(B.hip[2]).toBeLessThan(A.hip[2] * .85);
+      expect(B.shoulder[2] - B.wrist[2]).toBeLessThan(A.shoulder[2] - A.wrist[2]);
+      expect(B.shoulder[2] - B.hip[2]).toBeLessThan(A.shoulder[2] - A.hip[2]);
+      expect(current.plan.body.pads).toBeUndefined();
+      expect(old.plan.body.pads).toHaveLength(2);
+      expect(() => planLayered(current)).not.toThrow();
+    });
+  }
+  it('preserves child geometry and explicit head sizing', () => {
+    const child = { cast: 'child' };
+    expect(build(child).plan.joints).toEqual(build({ ...child, laws: 25 }).plan.joints);
+    const sized = { cast: 'chibi', headScale: 1.4 };
+    const head = spec => build(spec).plan.include.find(x => x.name === 'head').faceMeasures;
+    expect(head(sized)).toEqual(head({ ...sized, laws: 25 }));
   });
 });

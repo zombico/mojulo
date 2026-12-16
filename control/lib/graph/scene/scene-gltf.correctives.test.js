@@ -78,7 +78,7 @@ describe('the realistic body\'s correctives, posed and exported', () => {
     expect(rows).toBeGreaterThan(100); expect(worst).toBeLessThan(1e-5);
   });
 
-  it('exports: the skinned GLB carries one target per corrective after the face\'s, the drivers, the rest weights and each clip\'s weights; the World page never asks', async () => {
+  it('exports: the skinned GLB carries one target per corrective after the face\'s, the drivers, the rest weights and each clip\'s weights; the legacy World page omits them', async () => {
     const page = await resolveWorldScene({ ref: 'corr', title: 'corr', manifest: M });
     expect(page.payload.figures.body.correctives).toBeUndefined();
     const { payload } = await resolveWorldScene({ ref: 'corr', title: 'corr', manifest: M }, { face: true });

@@ -212,3 +212,13 @@ describe('an outfit card worn by the tailor', () => {
     expect(radius(S, S.stations[n - 1])).toBeLessThan(0.85 * radius(S, S.stations[n - 2]));
   }, 300_000);
 });
+
+it('records moderate front ease for fitted realistic male shorts and respects an explicit zero', () => {
+  const outfit = { type: 'outfit', style: 'bikeShorts' };
+  const spec = { cast: 'male', form: 'realistic', outfit };
+  expect(heroRecord(spec).outfit.pouchVolume).toBe(.55);
+  expect(heroRecord({ ...spec, outfit: { ...outfit, pouchVolume: 0 } }).outfit.pouchVolume).toBe(0);
+  expect(heroRecord({ ...spec, cast: 'female' }).outfit.pouchVolume).toBeUndefined();
+  expect(heroRecord({ ...spec, outfit: { ...outfit, style: 'casual' } }).outfit.pouchVolume).toBeUndefined();
+  expect(outfit.pouchVolume).toBeUndefined();
+});
