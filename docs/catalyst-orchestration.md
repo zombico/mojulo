@@ -317,3 +317,5 @@ Test Smart Clone as a way into an existing project. Keep new decisions local to 
 This result supports reducing bespoke instructions for locating existing rules and their dependencies. The native starter still did substantial work. The next test should withhold the matching starter or use an exported project that diverged from it. Require the agent to preserve a hand-authored change before allowing any regeneration.
 
 [Study 32](cosmos-resonances.md) inventories the existing Cosmos combinations and compares declared intent with compiled companions.
+
+[Studies 33–36 handoff](catalyst-handoff-33-36.md) covers branch experiments, evidence collection, rail detection and fresh-session evaluation.
