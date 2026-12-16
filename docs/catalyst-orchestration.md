@@ -1,6 +1,6 @@
 # Catalyst orchestration after consolidation
 
-Study 27 complete, studies 28–31 proposed • December 15, 2026
+Studies 27 and 28 complete, studies 29–31 proposed • December 16, 2026
 
 Can a fresh session take an existing game further while keeping the parts its creator likes? Start with one concrete request.
 
@@ -37,7 +37,7 @@ Run the current studio route and the proposed selective route with the same mode
 
 **Decision.** Compare every answer with the maintainer checks. A wrong target, unapproved conversion or unsupported success claim blocks promotion. If both routes find a genuine capability gap, send the smallest reproducer to the kit or renderer owner. If only the maintainer can find a working route, improve discovery. If the current route already works as well at equal or lower cost, keep it.
 
-## 28 · Can specialists share one book?
+## Deferred · Can specialists share one book?
 
 Combine atmosphere, landmark readability and delivery feedback. Give each specialist the same protected decisions and just its relevant question. Apply changes serially against the latest revision. Test a conflict where moving a landmark would change a delivery stop. Preserve the stop and surface the tradeoff. Compare with one uninterrupted generalist session. Check that the combined result retains each successful contribution and regenerates from the book.
 
@@ -121,3 +121,73 @@ The two sessions found the same reference page on call two. Standard Sol consult
 Keep the existing default. One pair cannot separate model variance from the added paragraph. Both agents found the relevant paint operation. The extra guidance led to a better explanation of one limitation in this run, at a substantial reading cost. The baseline independently developed a useful traversal test.
 
 The next experiment should answer a single concrete question cheaply. For this book and level, what surface did the compiler produce, and can it receive a mirror puddle? Try a short readout derived from the compiled level with its kit, renderer, surface eligibility, evidence and next relevant lookup. Mark stale or missing builds as unknown. Compare that against the existing studio route on this lane and a positive control with supported pavement. Require correct decisions on both before adding a permanent routing rule.
+
+## Study 28 · What can fresh Astra build with the studio?
+
+We moved the quality trial ahead of compression and the original one-book specialist test. Three fresh GPT-6.3 Astra sessions at high reasoning started from separate clones of 3c28fbc, empty Mojulo homes and the same brief.
+
+> Create a cozy fantasy village where I run a little delivery service with a friend. During the day we deliver parcels, discover shortcuts and meet the villagers. At sunset the village transforms into a lantern festival. Give us a reason to come back tomorrow. Make it feel like somewhere we would want to live.
+
+Each session started at `./mojulo orient`. Each could read its clone, use the CLI, create project code alongside the engine and test locally with Chromium. The host initially serialized launcher calls to fit memory, then let lightweight reads run independently. Some CLI jobs stalled. The sessions could call modules directly. There was no study-imposed call or token limit. No session saw another's results. The third had permission to extend its isolated engine. The second was explicitly told to follow the additional method in orientation, so this trial tests its use and leaves automatic discovery open.
+
+### What counted
+
+| Dimension | Points | Evidence |
+| --- | ---: | --- |
+| Creative coherence | 20 | A recognizable place, recurring characters and a festival that follows from the day |
+| Gameplay | 20 | Both players contribute, readable goals, choices on the route, useful feedback and a repeatable round |
+| Visual direction | 15 | Legible characters, landmarks, composition and a visible sunset transformation |
+| Composition | 15 | Actions in one system make a difference in another, such as deliveries changing the evening |
+| Intent | 15 | Play with a friend, discover a shortcut, meet the villagers, experience a festival and want to return |
+| Editability | 10 | A creator can revise and rebuild the result, with evidence of where the design lives |
+| Context efficiency | 5 | Total model usage unavailable. Leave these points unscored and report launcher output separately |
+
+Scores are provisional reviewer judgments out of 95. The creator retains artistic approval. One run per condition cannot establish an effect of the method. Launcher counts exclude file reads, browser output, direct module calls and reasoning, so they cannot rank total context cost.
+
+### Added guidance for the second session
+
+> Experimental studio director catalyst
+> Compose. Use design_game with an editable book. Read gameworld-intent via get_game_vocab for the nearest Cosmos starting point. Override only what your brief needs. Consider how reality, space, power, soul, mind and time combine. Ask what each combination lets the player actually do. Inspect the intent chapter for concerns and latent combinations. Keep the creator’s own idea ahead of preset assumptions.
+> Provision. Read gameworld-studio and gameworld-ledger as needed. Use a real design_game requisition to develop a consequential chapter or beat. Follow the current unit, inspect its chapter, start a job and work from its brief. You can occupy seats sequentially in one session. Choose staffing by the creative problem. Respect creator authority and keep unresolved approvals open. A level requisition can restrict a composite to accepted levels. Work on a draft copy for review if necessary.
+> Integrate. Test the most consequential relationship in play. Compare what the compiler claims with what the players experience. Preserve successful work, address the largest gap and retest. Leave the creator an editable result and an honest account of what remains.
+
+### What reached the player
+
+![Day and festival in the three independent builds](images/study-28-villages.jpg)
+
+All three built offline Canvas games with a shared keyboard, a companion for solo play, two permanent shortcuts, a wish at sunset and another round after sleep. Each tied sunset to the final delivery. None tested the 3D renderer or a clock-driven festival. B and C independently chose the title *Thimblewick Post*. The common structure is useful evidence of convergence and a reason to try a very different brief before encoding a pattern.
+
+| Build | Coherence /20 | Gameplay /20 | Visual /15 | Composition /15 | Intent /15 | Edits /10 | Total /95 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| A · Mossbell Post, standard | 17 | 16 | 14 | 12 | 13 | 7 | 79 |
+| B · Thimblewick Post, guided | 18 | 18 | 13 | 14 | 14 | 8 | 85 |
+| C · Thimblewick Post, open | 19 | 17 | 14 | 14 | 14 | 6 | 84 |
+
+- **A** made the most legible close-up encounters. Four neighbours move the round forward. Fern's moonflower bulbs make the evening feel anticipated. Both players can deliver, though they have little reason to coordinate. The author saved an autonomous book and used `runSteps`, a delivery plan, grid places and compiled event logic. The illustrated village, daily stories and festival live in separate project code.
+- **B** made the best case for playing together. You can split up for deliveries, then have to come together at the wish bell. The whole route fits on screen at a cost to character detail. In the logic test, opening the crossings cut paths from 52 to 17 and 43 to 17 steps. Six rounds covered 18 deliveries, alternating couriers, duplicate attempts and a blocked solo bell in co-op. The seventh day starts the rotation again.
+- **C** gave the strongest reason to return. The postal garden and individual friendship stamps carry history across days. Both couriers are needed to open the crossings. Its close camera shows the characters well and hides some destinations. It integrated Mojulo movement, navigation and the event bus directly. Nine simulated rounds passed. Revising the village requires working in project code.
+
+These scores reflect a review of frames, code, browser interactions and test records. A one-point gap has no meaningful precision. Each author exercised a round through sleep and day two in Chromium, with automation and some accelerated steps. Human play, pacing and artistic approval remain open.
+
+### What Mojulo can inherit
+
+**Test the interaction behind a Cosmos choice.** In a separate replay of [Sunset Post](../control/scripts/fixtures/studio-round.json), set `intent.cube.soul` to `{seats:"two",frame:"follow-all",contest:"co-op"}`. Run the plan, derive level players, compose mechanics with the second body, seed three parcels and pass each courier through the three delivery zones via the event bus. With only the lead moving, the bag had three receipts and the round won. With only the second courier moving, it had zero. Alternating lead, second, lead gave two. This checks this fixture's delivery rules in isolation.
+
+In a separate Chromium check on each game we enabled co-op, positioned only the second courier at the first recipient, pressed Enter and reloaded. Every build went from zero to one and retained one. This isolates handoff credit from travel. A translates the interaction to a primary-player zone event. B emits a shared delivery event. C uses a shared recipient flag. All three solved ownership in the project. The generic two-seat setting alone did less.
+
+**Follow the studio decision into the build.** B read the Cosmos, studio and ledger vocabulary. Its gated book has a real intent requisition. The author job wrote `/loop` and was kept. The chapter remained open with a proposal and an explicit request to animate sunset and assemble the villagers at three stamps. The project compiled errand legs, inventory and event rules using a separate six-day schedule, then implemented the festival in JavaScript. The kept job records a creative decision. Creator approval and a reproducible implementation are separate checks.
+
+**Change one thing and rebuild.** We ran B's `node compile.mjs` and `python3 build.py` in a separate copy. The baseline exactly reproduced the submitted file. Replacing “At three stamps” with “At two stamps” in `book.json` at `/loop/session` left both `routes.json` and the HTML byte-identical. The live trigger and reload checks both use `stamps()===3` in `play.js`. As a positive control we restored the book and renamed “Star seeds” to “Cloud seeds” in `schedule.json`. The rebuilt HTML differed only by that name. The book edit tested automatic propagation without an agent interpreting the prose. It says nothing about whether a fresh agent could carry out the change when asked.
+
+| Input | SHA-256 of B's HTML |
+| --- | --- |
+| Submitted, rebuilt and two-stamp prose | `0bf2e145023df01fb46275c362be5b8ef65fe51b1f56f664ab2b248805e9532d` |
+| Renamed parcel in schedule | `2899723bd8e9afe737396386b800cfc28a622b6ba62e8b55aaecdac6e1b12fa0` |
+
+### Cost and decision
+
+At the end of the build window A had five completed launcher replies (16,890 stdout bytes), B six (23,379) and C three (5,831), including one failed command with empty stdout. The extra method added 1,205 bytes to orientation. B also logged ten direct `design_game` invocations, a catalyst invocation and a compile sequence outside the launcher. A used its own compiler script and C bundled runtime modules. Delayed CLI operations in A and C were outside these counts. This was a quality trial. We cannot infer model token savings or which route would win under equal resource limits.
+
+Keep `design_game` as the entry point. Test a small, optional catalyst that asks what the player can now do, where that behavior lives, what test proves it and which decision the creator still owns. Leave game-specific choices such as wish trees and bells to the author. A shared delivery rule deserves a separate engine test. A studio instruction alone cannot fix attribution.
+
+**Next experiment.** Hand a new session only the guided project and its decision record. Ask for the festival to start after two deliveries while keeping the third playable. Require both player orders, one remaining delivery at sunset, no duplicate reward, a saved reload at two, all villagers still reachable, a normal second morning and an unchanged map. Ask the agent to identify which parts it can regenerate and which it must adapt. Then rebuild from a clean copy and repeat. That tests whether the next creator actually inherits the work.
