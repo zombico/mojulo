@@ -43,7 +43,7 @@ export function readLoop(L) {
 
 const verbsOf = (m) => (Array.isArray(m) ? m : String(m).split(/[,;]|\band\b/)).map((v) => v.trim().toLowerCase()).filter(Boolean);
 const firstWord = (s) => String(s ?? '').trim().toLowerCase().split(/\s+/)[0] ?? '';
-const GOAL_SAYS = { gauntlet: 'clear the arena wave on wave', escape: 'find the way out of the room', boss: 'bring down the boss', guards: 'get past the guards', collect: 'gather what the level holds', survive: 'hold out on the clock' };
+const GOAL_SAYS = { deliver: 'bring a parcel to each marked stop', gauntlet: 'clear the arena wave on wave', escape: 'find the way out of the room', boss: 'bring down the boss', guards: 'get past the guards', collect: 'gather what the level holds', survive: 'hold out on the clock' };
 
 // a world that fights in battles (battles.js: written, or a turn-based or tactics genre's, laid at the run): its encounter is
 // the battle and its reward the battle's spoils, whatever its levels' goals
@@ -76,10 +76,29 @@ export function loopOf(W = {}) {
   return { moment, encounter, reward, session, from };
 }
 
+// Keep the advice and the compile readout on the same subset of books.
+export function deliveryLevel(W) {
+  const levels = Object.values(W.levels ?? {});
+  const L = levels[0];
+  if (levels.length !== 1 || !L?.glyphs || W.quick || W.topology === 'interconnected' || W.megaworld
+    || W.errands?.length || W.hidden || L.foes || L.glyphs.zoned || L.glyphs.sketch || L.glyphs.play) return null;
+  return L;
+}
+
+export function asksDelivery(W) {
+  return W.loop?.moment !== undefined && verbsOf(W.loop.moment).some((v) => firstWord(v) === 'deliver');
+}
+
 export function loopLaws(W = {}) {
   if (!isObj(W.loop) || W.loop.moment === undefined) return [];
   const powers = (W.characters?.hero?.actions?.powers ?? []).map((p) => firstWord(p?.verb));
   const can = new Set([...BODY_VERBS, ...powers]);
+  const map = deliveryLevel(W);
+  const delivery = map && asksDelivery(W);
+  if (delivery) can.add('deliver'); // checked separately against the goal, never satisfied by a named power
   const off = verbsOf(W.loop.moment).filter((v) => !can.has(firstWord(v)));
-  return [{ law: 'grounded', holds: !off.length, says: off.length ? `the loop's moment asks for ${off.join(', ')}, which the hero cannot do (its powers' verbs: ${powers.join(', ') || 'none'}; its body: ${BODY_VERBS.join(', ')}): give it the power, or change the loop` : 'every moment verb is something the hero can do' }];
+  const laws = [{ law: 'grounded', holds: !off.length, says: off.length ? `the loop's moment asks for ${off.join(', ')}, which the hero cannot do (its powers' verbs: ${powers.join(', ') || 'none'}; its body: ${BODY_VERBS.join(', ')}): give it the power, or change the loop` : 'every moment verb is something the hero can do' }];
+  if (delivery) laws.push({ law: 'delivery', holds: !!map.goal?.deliver,
+    says: map.goal?.deliver ? 'the level specifies parcel stops' : 'A delivery power alone leaves the goal unchanged. Bind unique building glyphs with levels.<id>.goal.deliver (gameworld-world), then inspect compile.delivery in the build chapter.' });
+  return laws;
 }

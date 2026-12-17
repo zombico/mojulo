@@ -6,6 +6,11 @@ import { unitLivery } from './identity.js';
 
 function dress(row, look, at, unit = false) {
   const keys = unit ? ['livery'] : ['profile', 'palette'];
+  if (at.startsWith('allies.')) keys.push('wear');
+  if (at === 'player') {
+    keys.push('direction');
+    if (look?.direction !== undefined && !['cinematic', 'another-rock'].includes(look.direction)) throw new Error('Unknown frame direction');
+  }
   if (!look || typeof look !== 'object' || Array.isArray(look) || !Object.keys(look).length ||
       Object.keys(look).some(k => !keys.includes(k) || typeof look[k] !== 'string')) {
     throw new Error(`${at} takes ${keys.join(' or ')}`);

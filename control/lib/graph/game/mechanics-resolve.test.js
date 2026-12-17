@@ -76,6 +76,21 @@ describe('resolveWorldScene — mechanics lowering', () => {
 });
 
 describe('the resolved level plays end-to-end through the real bus', () => {
+  it.each([true, false])('collects a pickup exactly once with decoration %s', async (decorate) => {
+    const { payload } = await resolveWorldScene(sketch({ ...LEVEL, game: { ...LEVEL.game, decorate } }));
+    const ev = payload.events, B = buildBus(), state = B.createBusState(ev, ev.entities);
+    const pickup = ev.entities.find((e) => e.id === 'pk_1_0');
+    expect(pickup.marker === false).toBe(decorate);
+    let prev;
+    for (const x of [0, 8, 0, 8]) {
+      const step = B.deriveZoneEvents([{ id: 'hero', position: [x, 0, 0] }], prev, ev.sources);
+      prev = step.prev;
+      B.processEvents(state, step.events);
+    }
+    expect(state.vars['held:bag:coin']).toBe(1);
+    expect(state.log.filter((e) => e.type === 'pickup:coin')).toHaveLength(1);
+  });
+
   it('walking the hero to the exit fires goal:reached → the game bridge would end success', async () => {
     const out = await resolveWorldScene(sketch(LEVEL));
     const B = buildBus();

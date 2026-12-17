@@ -60,6 +60,9 @@ export function commsScript(data) {
   (function tick() {
     listen();
     const t = performance.now();
+    const inScene = window.__mojScenes?.on();
+    box.style.display = inScene ? 'none' : '';
+    if (inScene) { requestAnimationFrame(tick); return; }
     if (now && t > until) { now = null; box.className = 'moj-cm'; until = t + 250; }
     else if (!now && t > until && queue.length) show(queue.shift());
     requestAnimationFrame(tick);

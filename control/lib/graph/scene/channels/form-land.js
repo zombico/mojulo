@@ -79,7 +79,8 @@ export function packLand(form) {
   }
   return n ? { ...out, packed: n } : form;
 }
-export function formLandScript(form0, flora = null, { capture = false, fights = false, still = false } = {}) {
+import { surveyLandScript } from './survey-land.js';
+export function formLandScript(form0, flora = null, { survey = false, capture = false, fights = false, still = false } = {}) {
   const form = packLand(form0);
   return `
 // --- the form render (gen-7): the land as material, lit by the cube's light (channels/form-land.js) ---
@@ -499,15 +500,15 @@ ${form.interior ? `  // the INTERIOR's own light: the void behind everything and
   scene.background = new THREE.Color(D.interior.void); scene.fog = new THREE.FogExp2(new THREE.Color(D.interior.haze.colour), D.interior.haze.density);
   for (const q of D.interior.lamps) { const l = new THREE.PointLight(new THREE.Color(q.colour), q.power * 1800, q.range, 1.6); l.position.set(...q.at); scene.add(l); }
   for (const q of D.interior.glows) { const l = new THREE.PointLight(new THREE.Color(q.colour), q.power * 4500, q.range, 1.8); l.position.set(...q.at); scene.add(l); }
-` : ''}${form.melt ? meltScript() : ''}  const sunLight = window.__formSun = new THREE.DirectionalLight(...solved(D.light.sun)); sunLight.castShadow = true;${form.interior ? `
+` : ''}${form.melt ? meltScript() : ''}${survey ? surveyLandScript() : ''}  const sunLight = window.__formSun = new THREE.DirectionalLight(...solved(D.light.sun)); sunLight.castShadow = true;${form.interior ? `
   // (under a roof the overhead key is the lamps' field, not a sun: a third of one, the ambient under it lower, so the pools of
   // light and the glows read and the far hall goes to its void)
   sunLight.intensity *= 0.38; __formAmb.intensity *= 0.55;` : ''}
   const [bx, by, bz] = D.box, mid = new THREE.Vector3((bx[0] + bx[1]) / 2, (by[0] + by[1]) / 2, (bz[0] + bz[1]) / 2), rad = Math.hypot(bx[1] - bx[0], by[1] - by[0], bz[1] - bz[0]) / 2;
   Object.assign(sunLight.shadow.camera, { left: -rad, right: rad, top: rad, bottom: -rad, near: 0.5, far: rad * 4 });
-  sunLight.shadow.mapSize.set(4096, 4096); sunLight.shadow.bias = -0.0004; sunLight.shadow.normalBias = 0.04;
+  ${survey ? 'sunLight.shadow.mapSize.set(2048, 2048); sunLight.shadow.bias = -0.00009; sunLight.shadow.normalBias = 0.038;' : 'sunLight.shadow.mapSize.set(4096, 4096); sunLight.shadow.bias = -0.0004; sunLight.shadow.normalBias = 0.04;'}
   // (the cube's sun at its hour: from the light's direction, far off the land's middle)
-  sunLight.target.position.copy(mid); sunLight.position.copy(mid).addScaledVector(new THREE.Vector3(...D.sun).normalize(), rad * 2); scene.add(sunLight, sunLight.target);
+  ${survey ? 'window.__seatSurveySun = survey.seatSun(sunLight);' : 'sunLight.target.position.copy(mid); sunLight.position.copy(mid).addScaledVector(new THREE.Vector3(...D.sun).normalize(), rad * 2);'} scene.add(sunLight, sunLight.target);
 ${form.floods ? floodsScript() : ''}  for (const R of D.ranges) {
     const water = R.key === 'water';
     // (the sea one plane where there is a depth to fade it by; what the read could not class stays painted)
@@ -519,13 +520,13 @@ ${form.floods ? floodsScript() : ''}  for (const R of D.ranges) {
       ? new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: R.rough, metalness: 0, transparent: true, depthWrite: false, envMap: skyEnv, envMapIntensity: 1 })
       : new THREE.MeshStandardMaterial({ vertexColors: true, roughness: R.rough, metalness: 0, side: THREE.DoubleSide${form.layers && form.layers.metal ? `, envMap: skyEnv, envMapIntensity: ${form.interior ? 0.45 : 1}` : ''} });
     const ground = !water && D.layers.keys.includes(R.key.split(':')[0]);
-    if (ground) layeredGround(m, 1);
+    if (ground) ${survey ? 'survey.coatGround(m, R);' : 'layeredGround(m, 1);'}
 ${form.rain ? `    // (in rain the land's film takes the sky, as the sea does)
     if (!water) { m.envMap = skyEnv; m.envMapIntensity = 0.6; }
 ` : ''}    // (the land is shaded flat, its normals the faces'; the sea's are its own; the shallows' floor, all but level, lit as
     // one surface facing up, so its faces never show through the sea as facets)
     const floor = R.key === 'sand:under', g = RF && R.key === 'cliff' ? reliefPart(R) : part(R, C7, { splat: ground, smooth: !water && !floor && R.key !== 'unread' });
-    if (water) g.computeVertexNormals();
+${survey ? "    if (R.key === 'rock' || R.key === 'cliff') survey.seamKind(g, 1);\n" : ''}    if (water) g.computeVertexNormals();
     if (floor) g.setAttribute('normal', new THREE.BufferAttribute(Float32Array.from({ length: R.count * 3 }, (_, i) => (i % 3 === 2 ? 1 : 0)), 3));
     const mesh = new THREE.Mesh(g, m); mesh.castShadow = !water; mesh.receiveShadow = true; scene.add(mesh); __formMeshes.push(mesh);
   }
@@ -553,7 +554,10 @@ ${form.rain ? `    // (in rain the land's film takes the sky, as the sea does)
       sh.vertexShader = 'varying vec3 vSW;\\nvarying vec3 vSN;\\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\\n  vec4 sw = modelMatrix * instanceMatrix * vec4( transformed, 1.0 ); vSW = sw.xyz; vSN = normalize( mat3( modelMatrix * instanceMatrix ) * objectNormal );');
       sh.fragmentShader = 'uniform sampler2DArray tBase;\\nuniform float uTile0;\\nuniform vec3 uMean0;\\nvarying vec3 vSW;\\nvarying vec3 vSN;\\n' + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\\n  vec3 aN = abs( vSN ); vec2 su = aN.z >= aN.x && aN.z >= aN.y ? vSW.xy : aN.x >= aN.y ? vSW.yz : vSW.xz;\\n  diffuseColor.rgb *= texture( tBase, vec3( su / uTile0, 0.0 ) ).rgb / uMean0;');
     };
-    mat.customProgramCacheKey = () => 'scree-stone';
+    mat.customProgramCacheKey = () => 'scree-stone';${survey ? `
+    mat.onBeforeCompile=()=>{};
+    mat.color.setRGB(.15,.132,.13);
+    survey.wall.surface(mat);` : ''}
     const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), qy = new THREE.Quaternion(), up = new THREE.Vector3(0, 0, 1), nv = new THREE.Vector3(), pv = new THREE.Vector3(), sv = new THREE.Vector3(), col = new THREE.Color();
     // (each shape as the rock studies break a rock: chipped for the stones that cast, its block of fractures for the
     // small; creased normals, so a fracture's edge stays sharp; land-stones.js stoneForms)
@@ -577,7 +581,7 @@ ${form.rain ? `    // (in rain the land's film takes the sky, as the sea does)
       // (the stones are no ground, on any page: a ray down tests an instanced mesh stone by stone, and every probe of the
       // land, a walker's feet, a sight line, a round, met all of them, a millisecond each; a walker steps round them, the
       // land under them its footing; ground-grid.js names any such scatter a ray still meets, __mojCost.slow)
-      const mk = (g, cast) => { const im = new THREE.InstancedMesh(g, mat, idx.length); im.count = 0; im.castShadow = cast; im.receiveShadow = true; im.raycast = function () {}; scene.add(im); return im; };
+${survey ? '      survey.seamKind(near); survey.seamKind(far);\n' : ''}      const mk = (g, cast) => { const im = new THREE.InstancedMesh(g, mat, idx.length); im.count = 0; im.castShadow = cast; im.receiveShadow = true; im.raycast = function () {}; scene.add(im); return im; };
       parts.push({ idx, chipped: mk(near, true), block: mk(far, true), pebble: mk(far, false) });
     }
     let at = null;

@@ -84,11 +84,24 @@ export function sweepToFaces(spec = {}, opts = {}) {
 
   const { T, U, V } = transportFrames(P);
 
+  // The frame moves, but the local circle is constant for this sweep.
+  // Keep the final 2π sample distinct from zero for byte-stable seams.
+  const circle = [];
+  for (let j = 0; j <= sides; j += 1) {
+    const th = (j / sides) * 2 * Math.PI;
+    circle.push([r * SM.cos(th), r * SM.sin(th)]);
+  }
   const rings = P.map((p, i) => {
     const ring = [];
-    for (let j = 0; j <= sides; j += 1) {
-      const th = (j / sides) * 2 * Math.PI;
-      ring.push(add3(p, add3(scl3(U[i], r * SM.cos(th)), scl3(V[i], r * SM.sin(th)))));
+    const u = U[i], v = V[i];
+    for (let j = 0; j < circle.length; j += 1) {
+      const x = circle[j][0], y = circle[j][1];
+      // Preserve the original addition order without temporary vectors.
+      ring.push([
+        p[0] + (u[0] * x + v[0] * y),
+        p[1] + (u[1] * x + v[1] * y),
+        p[2] + (u[2] * x + v[2] * y),
+      ]);
     }
     return ring;
   });

@@ -1,3 +1,12 @@
+import { fitSurveyKit } from '../../../assault-frame/survey-kit.js';
+import { buildHydraDrone, hydraFleet, trackHydra } from './survey-hydra.js';
+import { beamFX } from './survey-beam.js';
+import { arrivalScore } from './survey-score.js';
+import { surveyArrival } from './survey-arrival.js';
+import { mountRearView, stagedFrame } from './direction.js';
+import { industrialFinish, frameFinish } from '../../../workbots/finish.js';
+import { framePulse, driveVector } from './frame-pulse.js';
+import { vehicleLamp } from '../../../workbots/radiance.js';
 import { sidePadPoll, livePads } from '../../../controls/live-pads.js';
 import { pilotSelection, padMovement } from './side-pilot.js';
 import {slashSurface,slashGeometry,bladeTrailSource,mountCuts} from './slash-light.js';
@@ -337,7 +346,7 @@ const __SEAT_BODY = ${safeJson(bodies)};   // seat n's body: __SEAT_BODY[n - 2];
 const __seatPrev = {};
 // any press of a controller sits it down: a key, a button, a stick pushed past half
 function __seatFrame() {
-  const f = { keyboard: { join: Object.keys(__held).some((k) => __held[k]) } }, ps = navigator.getGamepads ? navigator.getGamepads() : [];
+  const f = { keyboard: { join: Object.keys(__held).some((k) => __held[k]) } }, ps = navigator.getGamepads ? __livePads() : [];
   for (let i = 0; i < ps.length; i++) {
     const p = ps[i]; if (!p || !p.connected) continue;
     f['pad:' + p.index] = { connected: true, join: p.buttons.some((b) => b && b.pressed) || p.axes.some((v) => Math.abs(v) > 0.5) };
@@ -350,7 +359,7 @@ function __seatSnap(x) {
   const kb = x.controller === 'keyboard';
   let rd, g = null;
   if (kb) rd = (c) => __held[c];
-  else { const ps = navigator.getGamepads ? navigator.getGamepads() : []; g = ps[+x.controller.slice(4)]; if (!g || !g.connected) return null; rd = __CTL.gamepadRead(g, __DEV); }
+  else { const ps = navigator.getGamepads ? __livePads() : []; g = ps[+x.controller.slice(4)]; if (!g || !g.connected) return null; rd = __CTL.gamepadRead(g, __DEV); }
   const fam = kb ? 'keyboard' : 'gamepad', h = (a) => __CTL.held(__BIND, a, fam, rd);
   let mx, my;
   if (kb) { mx = __CTL.axis(__BIND, 'turnRight', 'turnLeft', 'keyboard', rd); my = __CTL.axis(__BIND, 'moveForward', 'moveBack', 'keyboard', rd); }
@@ -975,7 +984,7 @@ const ORB_SYNC = `  // an ORB bobs on the air and its halo breathes (on the worl
     if (k[2]) k[2].scale.setScalar(1 + 0.12 * Math.sin(t * 1.7 + 1));
   }
 `;
-export function controllableChannelScript(entities, camera, figures0, { elementalContacts = false, exposeBodies = false, pilot = null, spectate = null, ai = null, colliders = null, breakables = null, breakPieces = null, loose = null, heave = null, drivers = null, rupa = null, hangar = null, match = null, shadows = null, smoke = null, wreckExplodes = null, tutorial = null, aiDifficulty = null, lock = null, commander = null, key = null, routeFind = false, glide = false, wake = null, toonInk = null, driveSurface = null, touch = false, touchView = null, courseTouch = null, runner = null, gearGranted = false, seats = null, seatUses = false, formSun = null, formLand = false, acts = false, tempo = null, keying = null, heldGates = null, trees = null, explored = null, styleMeter = null, xr = false, trigger = false, backdrop = false, flow = false, gusts = false, vayoGranted = false, knock = null, roll = null, rollWaits = false, stills = false, place = null, veils = null, stairs = null, barriers = null, roomLit = false, landHold = false, shipSea = null } = {}) {
+export function controllableChannelScript(entities, camera, figures0, { gForce = false, vehicleBloom = false, elementalContacts = false, exposeBodies = false, pilot = null, spectate = null, ai = null, colliders = null, breakables = null, breakPieces = null, loose = null, heave = null, drivers = null, rupa = null, hangar = null, match = null, shadows = null, smoke = null, wreckExplodes = null, tutorial = null, aiDifficulty = null, lock = null, commander = null, key = null, routeFind = false, glide = false, wake = null, toonInk = null, driveSurface = null, touch = false, touchView = null, courseTouch = null, runner = null, gearGranted = false, seats = null, seatUses = false, formSun = null, formLand = false, acts = false, tempo = null, keying = null, heldGates = null, trees = null, explored = null, styleMeter = null, xr = false, trigger = false, backdrop = false, flow = false, gusts = false, vayoGranted = false, knock = null, roll = null, rollWaits = false, stills = false, place = null, veils = null, stairs = null, barriers = null, roomLit = false, landHold = false, shipSea = null } = {}) {
   // the bank as the page reads it (pageFigures): every flag below reads it, so the branches it needs are emitted
   const PAGE = pageFigures(figures0 || {}), figures = PAGE.figs;
   // distortion (rupa): drawn only when a block's matter has a yield, so every other page keeps its bytes
@@ -1082,6 +1091,8 @@ export function controllableChannelScript(entities, camera, figures0, { elementa
   const sfPilot = entities.some((e) => e && e.pilotable && e.rule && e.rule.type === 'starfighter');
   // (an assault frame: worlds/controllable/rules-frame.js, composed in where one stands; its pilot reads the frame's scheme)
   const frameOn = entities.some((e) => e && e.rule && e.rule.type === 'frame');
+  const surveyKit = camera?.frameKit === 'survey';
+  const directed = camera?.frameDirection === 'cinematic';
   const framePilot = entities.some((e) => e && e.pilotable && e.rule && e.rule.type === 'frame');
   // (the hangar before the operation, frame-garage.js: a pilot frame whose rule says its garage)
   const garageCfg = ((entities.find((e) => e && e.pilotable && e.rule && e.rule.type === 'frame' && e.rule.garage) || {}).rule || {}).garage || null;
@@ -1173,6 +1184,7 @@ export function controllableChannelScript(entities, camera, figures0, { elementa
   // by how hard the craft is driven, e.thrust)
   const figDrives = Object.values(figures || {}).some((f) => f && Array.isArray(f.thrusters) && f.thrusters.some((t) => t && t.kind === 'drive'));
   // (an assault frame's thrust, assault-frame/figure.js: thrusters of kind `flame`, layered fire, frame-flame.js)
+  const frameWear = vehicleBloom && figHasForm && Object.values(figures || {}).some(f=>f?.frame?.wear);
   const figFlames = Object.values(figures || {}).some((f) => f && Array.isArray(f.thrusters) && f.thrusters.some((t) => t && t.kind === 'flame'));
   // (an assault frame's edge, its forearm's titanium blade: assault-frame/figure.js `edge`, frame-edge.js)
   const figEdges = Object.values(figures || {}).some((f) => f && f.edge && f.edge.bone);
@@ -1751,7 +1763,7 @@ for (const __l of ${safeJson((entities || []).filter((e) => e && e.looks && e.lo
 for (const __w of ${safeJson((entities || []).filter((e) => e && Array.isArray(e.wears) && e.wears.length).map((e) => [e.id, e.wears]))}) if (__world.byId[__w[0]]) __world.byId[__w[0]].wears = __w[1];` : ''}
 ${xr ? `// the headset (channels/xr.js): set while a session plays the game, { pad, input, hides }; null, the page's own devices
 let __xrCtl = null;
-` : ''}${commanderBlock}${flyHudBlock}${sfPilot ? cockpitHudScript({ cockpit: camera && camera.cockpit }) : ''}${framePilot ? frameHudScript() : ''}${(() => {
+` : ''}${commanderBlock}${flyHudBlock}${sfPilot ? cockpitHudScript({ cockpit: camera && camera.cockpit }) : ''}${framePilot ? frameHudScript(directed || surveyKit, surveyKit ? camera.scanTimes || [] : null) : ''}${(() => {
     const { figs, same } = PAGE;
     // (clips on 16 bits: decoded once, after the bank and its pool, before any consumer reads a frame)
     const q16 = Object.values(figs).some((f) => f && ['clips', 'acts'].some((k) => f[k] && Object.values(f[k]).some((c) => c && c.b && c.b.q16 !== undefined)));
@@ -1846,14 +1858,21 @@ function __formLights(F) {
 // how much of the sky each slot throws back: polished metal most, the clearcoat and the glass, then the rest
 const ENV_GAIN = { alloy: 1.6, paint: 0.95, glass: 1.2, carbon: 0.8, brake: 1.1 };
 // (a material each bone: the status tints its own uniforms on it; the program is shared)
-function __formMat(F, name) {
+${frameWear ? 'const __frameWearShader = '+industrialFinish.toString()+';\n'+frameFinish.toString()+'\n' : ''}${vehicleBloom ? vehicleLamp.toString() + '\n' : ''}function __formMat(F, name${vehicleBloom ? ', model' : ''}) {
   const P = F.materials[name] || {}, ex = F.exposure || 1;
   const m = new THREE.MeshPhysicalMaterial({ ...P, vertexColors: true, side: THREE.DoubleSide, envMap: __formEnv(F), envMapIntensity: ENV_GAIN[name] ?? 0.85 });${formLand ? `
   // (on a form page the renderer's curve tones it with the land: no curve of its own)
   m.userData.cast = true;` : `
   // (a filmic curve on the lit colour, before it is encoded: the world's paint is drawn as it is)
   m.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <tonemapping_fragment>', '{ vec3 x = gl_FragColor.rgb * ' + ex.toFixed(3) + '; gl_FragColor.rgb = clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0); }\\n#include <tonemapping_fragment>'); };`}
-  // (the rig: its sky over its ground in the body's own shader; the kit adds no tone of its own here)
+${vehicleBloom ? `  if (model === 'vehicle' && window.__mojFrame?.bloom) {
+    const enable = vehicleLamp(m, name);
+    if (enable) {
+      enable(true);
+      ${formLand ? '' : 'm.onBeforeCompile = () => {};' }
+    }
+  }
+` : ''}  // (the rig: its sky over its ground in the body's own shader; the kit adds no tone of its own here)
 ${place ? `  if (__castNow) { m.userData.env0 = m.envMapIntensity; (__castNow.mats || (__castNow.mats = [])).push(m); }
 ` : ''}  return castKit.patch(m, __formRig(F), { register: 'western', surface: 'form' });
 }
@@ -1867,7 +1886,7 @@ function __formBone(fig, P) {
   for (const [start, count, mi] of P.groups) geo.addGroup(start, count, mi);
   geo.computeBoundingSphere();
   __formLights(F);
-  const mesh = new THREE.Mesh(geo, P.mats.map((name) => __formMat(F, name)));
+  const mesh = new THREE.Mesh(geo, P.mats.map((name) => __formMat(F, name${vehicleBloom ? ', fig.model' : ''})));
   mesh.receiveShadow = true;
   return mesh;
 }` : ''}
@@ -2054,7 +2073,7 @@ function __castMR(fig, c, n) {
   m.userData.cast = true;
   return m;
 }
-` : ''}${figMerge ? mergedFigureScript({ cast: !!cast, scaled: bodyScaled, pose: figPose, rig: figHasCast, resp: figHasResp }) : ''}${figOneDraw ? oneDrawScript() : ''}${figFar ? farFigureScript() : ''}${figFlames && wake ? frameWakeScript(wake) : ''}${figEdges ? frameEdgeScript() : ''}${figFlames ? frameFlameScript() : ''}${figDrives ? `// A DRIVE'S EXHAUST (a craft's \`thrusters\` of kind \`drive\`, craft-form.js): its mouth's flare, a soft disc of its glow
+` : ''}${figMerge ? mergedFigureScript({ cast: !!cast, scaled: bodyScaled, pose: figPose, rig: figHasCast, resp: figHasResp }) : ''}${figOneDraw ? oneDrawScript() : ''}${figFar ? farFigureScript() : ''}${figFlames && wake ? frameWakeScript(wake) : ''}${figEdges ? frameEdgeScript() : ''}${figFlames ? frameFlameScript() + (vehicleBloom ? framePulse.toString()+'\n'+driveVector.toString()+'\n' : '') : ''}${figDrives ? `// A DRIVE'S EXHAUST (a craft's \`thrusters\` of kind \`drive\`, craft-form.js): its mouth's flare, a soft disc of its glow
 // over the nozzle that swells and brightens as the craft is driven harder, and its plume, a cone of its glow trailing a
 // few mouths aft with a white-hot core, long at full throttle and short at idle; flattened to a slit's mouth
 let __driveTex = null;
@@ -2143,7 +2162,10 @@ ${figSkinParts ? `  // (one skin: every bone posed, a part's or none, and the sk
   group.userData.rigFig = { fig, boneMeshes, mix: {}, blendTime: b.blendTime, lookA: 0,
     yaw: b.yawOffset != null ? b.yawOffset : -Math.PI / 2, headTrack: b.headTrack || null${figSkinParts ? `, ...(__skinned ? { meshes: [...__skinned, ...boneMeshes.filter((m) => m && m.isMesh)] } : {})` : ''} };${figOneDraw ? `
   if (fig.oneDraw) __oneDraw(fig, group, boneMeshes);   // one draw a lit figure (merged-figure.js)` : ''}
-  // muzzle locator: an empty child of the weapon bone mesh at the muzzle's bone-local rest point,
+${frameWear ? `  if ((b.figure?.startsWith('frame-ally-') || b.figure==='frame-vanguard' || b.figure==='frame-own') && fig.frame?.wear && fig.frame.wear !== 'factory' && !fig.oneDraw && !fig.wreck) {
+    frameFinish(THREE,group,fig,boneMeshes,__frameWearShader,typeof __industrialMask==='undefined'?null:__industrialMask,fig.frame.profile==='command')(fig.frame.wear==='battered'?'veteran':'worked');
+  }
+` : ''}  // muzzle locator: an empty child of the weapon bone mesh at the muzzle's bone-local rest point,
   // so its world position IS the live weapon tip (rides every clip). Shot fx originate here.
   if (fig.muzzle) {
     const mbi = fig.bones.findIndex((bn) => bn.id === fig.muzzle.bone);
@@ -2200,7 +2222,7 @@ ${figSkinParts ? `  // (one skin: every bone posed, a part's or none, and the sk
       loc.add(holder);
       const len = th.len || th.size * 4, rad = th.size;${figDrives ? `
       if (th.kind === 'drive') { jets.push(__driveJet(th, holder, len, rad)); continue; }` : ''}${figFlames ? `
-      if (th.kind === 'flame') { jets.push(__flameJet(th, holder, len, rad)); continue; }` : ''}
+${vehicleBloom ? "      if (th.kind === 'flame' && th.role === 'main') { jets.push(framePulse(THREE, th, holder)); continue; }\n" : ''}      if (th.kind === 'flame') { jets.push(__flameJet(th, holder, len, rad)); continue; }` : ''}
       const coneG = new THREE.ConeGeometry(rad, len, 10, 1, true);
       coneG.translate(0, len / 2, 0);
       const core = new THREE.Mesh(coneG, new THREE.MeshBasicMaterial({ color: new THREE.Color(0x8fd0ff), transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
@@ -2265,7 +2287,14 @@ ${place ? 'let __castNow = null;   // (the body being made: its own set of the r
   // CURVES ([qx,qy,qz,qw,hx,hy,hz] per bone per key). One THREE.Mesh per bone; each sync slerps
   // the bracketing keys and sets one matrix per bone — no vertex writes, no frame stacks.
   if ((b.type === 'figure-rig' || b.type === 'figure-frames') && __FIG[b.figure] && __FIG[b.figure].rig) {
-    return __makeRigGroup(__FIG[b.figure], b);
+${surveyKit ? `    if (e.team === 'foes' && b.figure.startsWith('unit-')) {
+      const group = __makeRigGroup(__FIG[b.figure], b);
+      const bones = group.userData.rigFig.boneMeshes;
+      if (b.figure === 'unit-gnat') buildHydraDrone(THREE, bones[0]);
+      hydraFleet(THREE, bones, b.figure.slice(5));
+      return group;
+    }
+` : ''}    return __makeRigGroup(__FIG[b.figure], b);
   }
   if (b.type === 'figure-frames' && __FIG[b.figure]) {
     const fig = __FIG[b.figure];
@@ -3633,7 +3662,7 @@ ${figDrag ? flailDragScript() : ''}${figLantern ? lanternScript() : ''}${faceIn 
     __fx.push({ obj: flash, born: __world.time, ttl: 0.14, kind: 'burst', base: 1.5, dim: 1 });
   }
 }
-${combat ? combatViewScript(crushOn) : ''}${panoramas ? panoramaScript() : ''}${decks ? deckScript() : ''}${gantries ? gantryScript() : ''}${botTrim ? botTrimScript() : ''}function __syncEntity(e, dt) {
+${combat ? combatViewScript(crushOn) : ''}${panoramas ? panoramaScript() : ''}${decks ? deckScript() : ''}${gantries ? gantryScript() : ''}${botTrim ? botTrimScript() : ''}${directed ? stagedFrame.toString()+'\n' : ''}function __syncEntity(e, dt) {${directed ? '\n  e = stagedFrame(e, __world.cinematic);' : ''}
   let m = __bodies[e.id]; if (!m) return;${figHasToon ? `
   if (m.userData.toonKey) __toonKeyOf(e, m);${botTrim ? ' __botTrim(THREE, e, m);' : ''}` : ''}
   if (e.gone${boardOn ? ' || e.aboard' : ''}) { if (m.visible) m.visible = false; return; }   // wreck finisher: the body detonated and is gone${boardOn ? '; a rider aboard its vehicle (board.js) is inside it' : ''}
@@ -4002,9 +4031,13 @@ window.addEventListener('mouseup', (e) => { if (__mb('lock', e)) __midDown = fal
 // chord suppresses the face button's solo action). Start is the SHELL's (pause) — the world
 // ignores it. Prefs arrive over the game-gamepad sidecar; a shell-less world plays the defaults.
 ${camera?.rule === 'side-map' && !seats ? `window.__mojReadPads = ${livePads.toString()};` : ''}
+function __livePads() {
+  try { return navigator.getGamepads?.() || []; }
+  catch (err) { if (err.name !== 'SecurityError') throw err; return []; }
+}
 let __padOn = true, __padIdx = -1, __padSeen = false;
 // the pad a camera or watch control reads outside the pilot's poll: the one the pilot holds, else the first connected
-const __padNow = () => { if (!__padOn || !navigator.getGamepads) return null; const ps = navigator.getGamepads(); if (__padIdx >= 0 && ps[__padIdx] && ps[__padIdx].connected) return ps[__padIdx]; for (let i = 0; i < ps.length; i++) if (ps[i] && ps[i].connected) return ps[i]; return null; };
+const __padNow = () => { if (!__padOn || !navigator.getGamepads) return null; const ps = __livePads(); if (__padIdx >= 0 && ps[__padIdx] && ps[__padIdx].connected) return ps[__padIdx]; for (let i = 0; i < ps.length; i++) if (ps[i] && ps[i].connected) return ps[i]; return null; };
 const __padCfg = { deadZone: 0.15, lookScale: 18, invertY: false };   // lookScale: px-equivalent per frame at full deflection
 window.__mojPad = { active: () => __padOn && __padSeen, cfg: __padCfg };   // read by the pause legend (__controlRows)
 window.addEventListener('gamepadconnected', (e) => { __padSeen = true; __padIdx = e.gamepad.index; });
@@ -4096,12 +4129,12 @@ window.__mojWcHide = __wcHide;   // the pause sidecar closes the selector when t
 ${touchLayer ? `${touchScript(touchLayer, { view: touchView })}` : ''}function __pollPad() {
 ${seats ? `  // SEATS: seat 1 reads only its own pad (none when the keyboard is its controller), never another seat's
   if (__seat1 === 'keyboard') return null;
-  if (__seat1) { __padIdx = +__seat1.slice(4); const __sp = navigator.getGamepads ? navigator.getGamepads()[__padIdx] : null; if (!__sp || !__sp.connected) return null; }
+  if (__seat1) { __padIdx = +__seat1.slice(4); const __sp = navigator.getGamepads ? __livePads()[__padIdx] : null; if (!__sp || !__sp.connected) return null; }
 ` : ''}${touchLayer ? `  // the screen's virtual pad (touch.js) when no real one is connected: read through the same bindings, never counted
   // as a pad the player plugged in (the legend, the prompts and the printed layout stay the keyboard's)
   const __tp = __touchPad();
 ${camera?.rule === 'side-map' && !seats ? sidePadPoll + '\n' : `  if ((!__padOn || !navigator.getGamepads) && !__tp) return null;
-  const pads = __padOn && navigator.getGamepads ? navigator.getGamepads() : [];
+  const pads = __padOn && navigator.getGamepads ? __livePads() : [];
   let g = (__padIdx >= 0 && pads[__padIdx] && pads[__padIdx].connected) ? pads[__padIdx] : null;
   if (!g) { for (let i = 0; i < pads.length; i++) if (pads[i] && pads[i].connected) { g = pads[i]; __padIdx = i; break; } }
 `}  if (!g && __tp) g = __tp;
@@ -4110,7 +4143,7 @@ ${camera?.rule === 'side-map' && !seats ? sidePadPoll + '\n' : `  if ((!__padOn 
   if (!__virt) __padSeen = true;
   // the pad's printed layout (Xbox, PlayStation, Nintendo): the glyphs it shows, and where confirm / cancel sit
   const __lay = __virt ? __padLayout : __CTL.padLayout(g.id);` : `${camera?.rule === 'side-map' && !seats ? sidePadPoll + '\n' : `  if (!__padOn || !navigator.getGamepads) return null;
-  const pads = navigator.getGamepads();
+  const pads = __livePads();
   let g = (__padIdx >= 0 && pads[__padIdx] && pads[__padIdx].connected) ? pads[__padIdx] : null;
   if (!g) { for (let i = 0; i < pads.length; i++) if (pads[i] && pads[i].connected) { g = pads[i]; __padIdx = i; break; } }
 `}  if (!g) { __wcHide(); __wcPrevRB = false; return null; }
@@ -4360,7 +4393,7 @@ if (__world.camera) { controls.enabled = false; __ctrlOwnsCamera = true; }
 // Flips the follow rule's live \`reverse\` flag; the rule eases the swing as an orbit. HUD button + V.
 if (__world.camera && __world.camera.rule.type === 'follow') {
   const __rvBtn = document.createElement('button');
-  __rvBtn.textContent = 'reverse view';
+${directed ? '  (' + mountRearView.toString() + ')(__rvBtn, __world, __padNow, __CTL, () => __BIND, __DEV, () => __mojPaused);\n' : `  __rvBtn.textContent = 'reverse view';
   const __rvFlip = () => { const r = __world.camera.rule; r.reverse = !r.reverse; __rvBtn.classList.toggle('on', !!r.reverse); };
   __rvBtn.classList.toggle('on', !!__world.camera.rule.reverse);
   __rvBtn.onclick = __rvFlip;
@@ -4368,7 +4401,7 @@ if (__world.camera && __world.camera.rule.type === 'follow') {
   // the pad's reverse view (its binding: D-pad down), on the press edge, polled with the frame
   let __rvPadWas = false;
   (function __rvPad() { requestAnimationFrame(__rvPad); const g = __padNow(); const on = !!g && __CTL.held(__BIND, 'reverseView', 'gamepad', __CTL.gamepadRead(g, __DEV)); if (on && !__rvPadWas) __rvFlip(); __rvPadWas = on; })();
-  hud.appendChild(__rvBtn);
+`}  hud.appendChild(__rvBtn);
 }
 ${faunaOnly ? '' : `// AI ATTACK toggle (worlds with ai-ambient suits): a HUD button twin of the G key. The click only
 // INJECTS the shared input edge — the engine flips world.aiEnabled in stepWorld, so live play and
@@ -4544,7 +4577,7 @@ if (__armed && !__world.spectate${sfPilot ? ' && false' : ''}) {
     + '<svg id="__rlRing" width="46" height="46" viewBox="0 0 52 52" style="display:none">'
     +   '<circle cx="26" cy="26" r="' + __rl + '" fill="none" stroke="#26303f" stroke-width="4"/>'
     +   '<circle id="__rlArc" cx="26" cy="26" r="' + __rl + '" fill="none" stroke="#7fd4ff" stroke-width="4" stroke-linecap="round" transform="rotate(-90 26 26)" stroke-dasharray="' + __circ.toFixed(1) + '" stroke-dashoffset="' + __circ.toFixed(1) + '"/></svg>';
-  wrap.appendChild(__panel);
+  __panel.classList.add('moj-c-weapon'); wrap.appendChild(__panel);
   __wep = { e: __armed, W, lo: __lo, retInner: __retInner, ret: __ret, core: __ret.querySelector('#__rcore'),
     dot: __ret.querySelector('#__rdot'), stat: __ret.querySelector('#__rstat'), charge: __ret.querySelector('#__rcharge'), charged: __ret.querySelector('#__rchgReady'), ray: new THREE.Raycaster(), rayO: new THREE.Vector3(), rayD: new THREE.Vector3(),
     iconFor: __iconFor, iconEl: __panel.querySelector('#__wepIcon'), iconKey: null,
@@ -5584,7 +5617,11 @@ const __rlTex = (() => {
     streak: mk(128, 8, (x, w) => { const g = x.createLinearGradient(0, 0, w, 0); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.75, 'rgba(255,255,255,1)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 3, w, 2); x.globalAlpha = 0.35; x.fillRect(0, 1, w, 6); }),
   };
 })();
-const __rlSprite = (tex, col, op) => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, color: new THREE.Color(col), transparent: true, opacity: op, blending: THREE.AdditiveBlending, depthWrite: false })); s.raycast = function () {}; return s; };
+${surveyKit ? `${buildHydraDrone.toString()}
+${hydraFleet.toString()}
+${trackHydra.toString()}
+const drawMining = (${beamFX.toString()})(THREE,scene,__world,__rlTex.soft);
+` : ''}const __rlSprite = (tex, col, op) => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, color: new THREE.Color(col), transparent: true, opacity: op, blending: THREE.AdditiveBlending, depthWrite: false })); s.raycast = function () {}; return s; };
 const __rlA = new THREE.Vector3(), __rlB = new THREE.Vector3(), __rlDir = new THREE.Vector3(), __rlPerp = new THREE.Vector3(), __rlFwd = new THREE.Vector3(), __rlZ = new THREE.Vector3(0, 0, 1);
 // THE BLAST (gameworld/feel/round-look.js blastLook): a shot's impact and an explosion drawn in the shot's own light: a
 // white-hot core flashing first and fading fastest, the hue saturated round it and deeper at its edge, a halo; shock
@@ -6251,13 +6288,13 @@ function __updateClashes() {
 const __jetZ = new THREE.Vector3(0, 0, 1);
 const __jetQ = new THREE.Quaternion();
 function __updateThrusters(dt) {
-  for (const e of __world.entities) {
+  for (const ${directed ? 'actor' : 'e'} of __world.entities) {${directed ? '\n    const e = stagedFrame(actor, __world.cinematic);' : ''}
     const body = __bodies[e.id], rf = body && body.userData && body.userData.rigFig;${figEdges ? `
     if (rf && rf.edge) __edgeStep(rf.edge, e);` : ''}
     if (!rf || !rf.jets) continue;
     const want = Math.max(0, Math.min(1, e.thrust || 0));
     rf.thrustAmt = (rf.thrustAmt || 0) + (want - (rf.thrustAmt || 0)) * Math.min(1, (dt || 0) * 16);
-    const amt = rf.thrustAmt;
+    const amt = rf.thrustAmt;${figFlames && vehicleBloom ? '\n    const vector = e.driveBurn && rf.jets.some(j=>j.pulse) ? driveVector(THREE, rf, e, __world.time, dt, amt) : null;' : ''}
     // thrust VECTORING: the engine's e.thrustYaw is the dash direction as a body-frame yaw
     // (0 = forward, + = right); the BACKPACK jets swivel so the exhaust blows OPPOSITE the
     // dash (left dash → flames out to the right). Eased as a heading vector (cos/sin) so a
@@ -6268,7 +6305,7 @@ function __updateThrusters(dt) {
     rf.jetVY = (rf.jetVY || 0) + (Math.sin(ty) - (rf.jetVY || 0)) * k;
     const jyaw = Math.atan2(rf.jetVY, rf.jetVX);
     for (let i = 0; i < rf.jets.length; i++) {
-      const j = rf.jets[i];
+      const j = rf.jets[i];${figFlames && vehicleBloom ? '\n      if (j.pulse) { if (vector) j.step(__world.time, vector.power, vector.dir, vector.rate, vector.flash, vector.assault); else j.step(__world.time, amt); continue; }\n      if (vector && j.kind === "flame" && !j.main) { j.holder.visible = false; if(j.flare)j.flare.visible=false; continue; }' : ''}
       if (amt < 0.02) { if (j.holder.visible) j.holder.visible = false;${figDrives || figFlames ? ' if (j.flare) j.flare.visible = false;' : ''} continue; }
       j.holder.visible = true;${figFlames ? `
       if (j.kind === 'flame') { __flameStep(j, amt, i); continue; }` : ''}${figDrives ? `
@@ -6572,7 +6609,7 @@ function __frameRefit(build) {
   // (under a roof the level's own: its ground looked for from a step, its works stopping the frame as wide as it stood)
   const R0 = P.rule, inside = R0.probe != null ? { probe: R0.probe, ...(R0.collideRadius != null ? { collide: { radius: R0.collideRadius, height: R0.collideHeight, step: R0.step } } : {}) } : {};
   const raw = K.frameEntity(build, { id: P.id, at: P.transform.pos.slice(), heading: P.transform.heading, pilot: true, figure: name, gravity: R0.gravity, bound: R0.bound, mounts: K.frameMounts(build), ...inside });
-  const N = __CW.createWorld({ entities: [raw], pilot: P.id }).byId[P.id];
+${surveyKit ? '  (' + fitSurveyKit.toString() + ')(raw.rule);\n' : ''}  const N = __CW.createWorld({ entities: [raw], pilot: P.id }).byId[P.id];
   for (const k of ['rule', 'pilotRule', 'body', 'poise', 'poiseMax', 'poiseRegen', 'hpMax']) if (N[k] !== undefined) P[k] = N[k];
   const old = __bodies[P.id];
   if (old) scene.remove(old);
@@ -6882,7 +6919,7 @@ ${glide ? `  // Read the posed bone after both bodies sync. Keep the camera's wo
     }
     e.transform.pos = p.toArray();
   }
-` : ''}  if (__ctrlOwnsCamera${xr ? ' && !__xrCtl' : ''}) __driveCamera(dt);${shipSea?.harbor ? " if (__harbor) __harbor(__world.camera, __world.byId.ship, dt);" : ""}${seats && seats.frame === 'split' ? '\n  __splitDrive(dt);   // (a view a seat: its camera)' : ''}${xr ? '   // (in the headset the head is the camera)' : ''}${figPose ? `
+` : ''}  if (__ctrlOwnsCamera${xr ? ' && !__xrCtl' : ''}) __driveCamera(dt);${shipSea?.harbor ? " if (__harbor) __harbor(__world.camera, __world.byId.ship, dt);" : ""}${seats && seats.frame === 'split' ? '\n  __splitDrive(dt);   // (a view a seat: its camera)' : ''}${xr ? '   // (in the headset the head is the camera)' : ''}${gForce ? '\n  window.__mojFrame?.accelerate?.(__ctrlOwnsCamera && !__world.cinematic ? __world.byId[__world.pilotId] : null, __world.time);' : ''}${figPose ? `
   __poseFrame();   // (the pose grade cut in on the figures a close shot is on)` : ''}${figFar ? `
   __farFrame();   // (a figure far off drawn as its far twin)` : ''}${tempoLook ? `
   // a moment's look over the world's grade (channels/grade.js), by the moment's weight; its impact frame hard for its
@@ -6899,7 +6936,7 @@ ${glide ? `  // Read the posed bone after both bodies sync. Keep the camera's wo
   __updateWepHud();   // after the camera is positioned, so the reticle projects onto the current frame
   __updateBoostHud();
   __updateRadar();${lock ? '\n  __updateLock();' : ''}
-  __updateHpHud();
+${surveyKit ? '  drawMining(__world.byId[__world.pilotId]); trackHydra(__world,__bodies);\n' : ''}  __updateHpHud();
   __updateEnemyHp();
   __updateMatchHud();
   __updateTutorialHud();
@@ -7153,7 +7190,7 @@ function __mojBackdrop(from, look, shift) {
     }
   })();
 })();
-` : ''}window.__mojCtrl = { world: __world,${exposeBodies ? ' bodies: __bodies,' : ''}${backdrop ? ' backdrop: __mojBackdrop,' : ''}${breakables ? ' restore: (id) => __CW.restoreBlock(__world, id),' : ''}${heldOn ? ' carryIn: (keys) => __CW.carryIn(__world, keys),' : ''}${rupa && breakables ? ' strike: (id, joules, how, src) => __CW.strikeBlock(__world, id, joules, how, src), heat: (id, joules) => __CW.heatBlock(__world, id, joules), physics: __CW.rupaPhysics,' : ''}${gusts ? ' air: __CW.vayoAir,' : ''} step: (dt, input) => stepControllable(dt, input), cast: (ops) => __CW.castOps(__world, ops),${framePilot ? ' groundAt: (x, y, z) => __ground([x, y, z]),' : ''}${acts ? ' ground: (x, y, z) => __ground([x, y, z]), project: (x, y, z) => { const v = new THREE.Vector3(x, y, z).project(camera); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight, v.z]; },' : ''} facts: (prev) => __CW.castFacts(__world, prev), interacts: () => __interactN, label: (id) => { const f = __padOn && __padSeen && __usePad ? 'gamepad' : 'keyboard', c = (__BIND.bind[f][id] || [])[0]; return c ? __CTL.label(__DEV, f, c, __padLayout) : ''; } };${gunplay || armHeld ? gunplayScript(armHeld ? { held: true } : undefined) : ''}${aimView ? aimViewScript() : ''}${carry ? carryScript() : ''}${sightShown ? sightScript() : ''}${alarm ? alarmScript() : ''}${knockout ? knockoutScript() : ''}${heave ? heaveScript() : ''}${ghost ? ghostScript() : ''}${bossOn || minesOn ? bossViewScript() : ''}${mission ? missionScript() : ''}${vayoOn ? vayoTrailScript() : ''}${knock ? knockFxScript() : ''}${turretOn ? turretScript() : ''}${boatOn || shipSea ? boatWaterScript(shipSea) : ''}${camera && camera.rule === 'side-map' ? shotLightScript({decks,more:combat?'__combat.lights':undefined}) : orbs && !(scrollOn && entities.some((e) => e && e.rule && (e.rule.arsenal || e.rule.type === 'scroll-foe'))) ? ORB_LIGHTS + shotLightScript({ more: '__orbLights' }) : ''}${heldOn ? heldGatesScript() : ''}${exploredOn ? exploredViewScript(explored.map) : ''}${scrollOn && entities.some((e) => e && e.rule && (e.rule.arsenal || e.rule.type === 'scroll-foe')) ? `${scrollPodsScript()}${shotLightScript({ more: '__SPV.lights' })}` : ''}${camera && camera.rule === 'side-map' && Array.isArray(camera.zones) && camera.zones.some((z) => z && z.shut) ? shutterScript(camera.zones.some((z) => z && z.gate) ? { gate: true } : undefined) : ''}${entities.some((e) => e && e.body && e.body.steam && Array.isArray(e.body.steam.vents) && e.body.steam.vents.length) ? steamScript() : ''}${rockOn ? rockScript() : ''}${moveset ? specialsPaletteScript() : ''}${roll ? `
+` : ''}window.__mojCtrl = { world: __world,${camera?.surveyIntro && entities.some(e=>e.id==='cole') ? ` surveyArrival: (${surveyArrival.toString()})(THREE, scene, camera, __world, __ground, ${frameWear ? '__frameWearShader' : 'null'}, ${JSON.stringify(arrivalScore)}),` : ''}${exposeBodies ? ' bodies: __bodies,' : ''}${backdrop ? ' backdrop: __mojBackdrop,' : ''}${breakables ? ' restore: (id) => __CW.restoreBlock(__world, id),' : ''}${heldOn ? ' carryIn: (keys) => __CW.carryIn(__world, keys),' : ''}${rupa && breakables ? ' strike: (id, joules, how, src) => __CW.strikeBlock(__world, id, joules, how, src), heat: (id, joules) => __CW.heatBlock(__world, id, joules), physics: __CW.rupaPhysics,' : ''}${gusts ? ' air: __CW.vayoAir,' : ''} step: (dt, input) => stepControllable(dt, input), cast: (ops) => __CW.castOps(__world, ops),${framePilot ? ' groundAt: (x, y, z) => __ground([x, y, z]),' : ''}${acts ? ' ground: (x, y, z) => __ground([x, y, z]), project: (x, y, z) => { const v = new THREE.Vector3(x, y, z).project(camera); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight, v.z]; },' : ''} facts: (prev) => __CW.castFacts(__world, prev), interacts: () => __interactN, label: (id) => { const f = __padOn && __padSeen && __usePad ? 'gamepad' : 'keyboard', c = (__BIND.bind[f][id] || [])[0]; return c ? __CTL.label(__DEV, f, c, __padLayout) : ''; } };${gunplay || armHeld ? gunplayScript(armHeld ? { held: true } : undefined) : ''}${aimView ? aimViewScript() : ''}${carry ? carryScript() : ''}${sightShown ? sightScript() : ''}${alarm ? alarmScript() : ''}${knockout ? knockoutScript() : ''}${heave ? heaveScript() : ''}${ghost ? ghostScript() : ''}${bossOn || minesOn ? bossViewScript() : ''}${mission ? missionScript() : ''}${vayoOn ? vayoTrailScript() : ''}${knock ? knockFxScript() : ''}${turretOn ? turretScript() : ''}${boatOn || shipSea ? boatWaterScript(shipSea) : ''}${camera && camera.rule === 'side-map' ? shotLightScript({decks,more:combat?'__combat.lights':undefined}) : orbs && !(scrollOn && entities.some((e) => e && e.rule && (e.rule.arsenal || e.rule.type === 'scroll-foe'))) ? ORB_LIGHTS + shotLightScript({ more: '__orbLights' }) : ''}${heldOn ? heldGatesScript() : ''}${exploredOn ? exploredViewScript(explored.map) : ''}${scrollOn && entities.some((e) => e && e.rule && (e.rule.arsenal || e.rule.type === 'scroll-foe')) ? `${scrollPodsScript()}${shotLightScript({ more: '__SPV.lights' })}` : ''}${camera && camera.rule === 'side-map' && Array.isArray(camera.zones) && camera.zones.some((z) => z && z.shut) ? shutterScript(camera.zones.some((z) => z && z.gate) ? { gate: true } : undefined) : ''}${entities.some((e) => e && e.body && e.body.steam && Array.isArray(e.body.steam.vents) && e.body.steam.vents.length) ? steamScript() : ''}${rockOn ? rockScript() : ''}${moveset ? specialsPaletteScript() : ''}${roll ? `
 // ---- THE ROLL (worlds/controllable/roll.js): what this level's seed picks on it. Applied once, where the level starts:
 // by the seed its shell sends with game-init${rollWaits ? '' : ' (this page has no game channel: the reference roll, seed 1)'}. A thing rolled away never stood: it leaves the colliders
 // (the runtime's) and the scene (taken out, not hidden: the ground's ray and the camera's meet nothing where it was).
