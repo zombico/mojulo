@@ -13,7 +13,7 @@
  *   placeAthlete(A, stick, { face, lift, ground, shadowScale })  the meshes posed; → the posed nodes (a racquet, a
  *                             club ride them)
  */
-/* global THREE, scene, decodeF32, decodeU8, figureSegments, segmentOf, athleteBase, athleteNodes */
+/* global THREE, scene, decodeF32, decodeU8, figureSegments, segmentOf, athleteBase, athleteNodes, contestGesture */
 
 const ATH_REST_KEY = new THREE.Vector3(0.35, -0.55, 0.75).normalize();   // the pack's baked light (station-loft-rig.js)
 const ATH_WORLD_KEY = new THREE.Vector3(-0.35, -0.6, 0.72).normalize();  // the stage's: from the camera's side, above
@@ -180,13 +180,17 @@ function athleteRig(data) {
       });
       const shadow = new THREE.Mesh(new THREE.CircleGeometry(0.3, 18), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.3, depthWrite: false }));
       scene.add(group, shadow);
-      return { group, shadow, skin, meshes, bones, athlete: true };
+      return { group, shadow, skin, meshes, bones, athlete: true, bold: i % 2 === 0 };
     },
   };
 }
 
 const ATH_M4 = new THREE.Matrix4();
-function placeAthlete(A, stick, { face = [0, 1], lift = 0, ground = 0, shadowScale = 1 } = {}) {
+function placeAthlete(A, stick, { face = [0, 1], lift = 0, ground = 0, shadowScale = 1, result, frame } = {}) {
+  if (result) {
+    A.resultAt ??= frame;
+    stick = contestGesture(stick, face, result, (frame - A.resultAt) / 22, A.bold);
+  } else A.resultAt = null;
   const N = athleteNodes(A.skin.base, stick, { face, lift, ground });
   const S = figureSegments(A.skin.base, N, { swing: A.skin.swing });
   for (let i = 0; i < A.skin.seg.length; i++) {

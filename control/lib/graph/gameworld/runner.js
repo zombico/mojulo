@@ -1191,7 +1191,7 @@ function sportAthletes(G, Q, ref, tradition = null) {
     refs = [];
     let k = 0;
     ['a', 'b'].forEach((side, s) => {
-      const kit = { sport, colours: [T?.[s]?.colour ?? SIDE_KITS[side], SIDE_SECOND[side], SIDE_TRIM[side]], ...own(s) }, rank = [], brief = T?.[s]?.mascot;
+      const kit = { sport, ...(!Q.kits && !SPORT_KITS[sport]?.whites ? { pattern: s ? 'yoke' : 'sides' } : {}), colours: [T?.[s]?.colour ?? SIDE_KITS[side], SIDE_SECOND[side], SIDE_TRIM[side]], ...own(s) }, rank = [], brief = T?.[s]?.mascot;
       for (let i = 0; i < faces; i++) rank.push(roll(k++, { kit, ...(brief ? { brief } : {}), ...(rank.length && form !== 'mascot' && !brief ? { uniform: rank[0].F.spec } : {}) }));
       const keeper = keeperAt >= 0 ? roll(k++, { kit: { sport: sport === 'soccer' ? 'keeper' : sport, colours: [KEEPER_SHIRT[side], SIDE_TRIM[side], SIDE_SECOND[side]] } }).ref : null;
       for (let i = 0, f = 0; i < per; i++) refs.push(i === keeperAt ? keeper : rank[f++ % rank.length].ref);
@@ -1203,7 +1203,10 @@ function sportAthletes(G, Q, ref, tradition = null) {
     // played in whites wears them whoever plays, the side's colour its trim), its mascot brief for its player; lanes
     // and seats each in their own)
     const sideColour = (k) => (slots.sides ? T?.[k]?.colour ?? SIDE_KITS['ab'[k]] : null), whites = SPORT_KITS[sport]?.whites ? SPORT_KITS[sport].colours : null;
-    const sideKit = (k) => (!sideColour(k) ? {} : { colours: whites ? [whites[0], whites[1], sideColour(k)] : [sideColour(k)] });
+    const sideKit = (k) => (sport === 'track' && !Q.kits ? {
+      colours: [Q.broadcast?.sides?.[k] ?? LANE_KITS[k % LANE_KITS.length], '#182238', '#f5f7ff'],
+      pattern: k % 2 ? 'band' : 'sides', trim: ['hem', 'shortsStripe'],
+    } : !sideColour(k) ? {} : { colours: whites ? [whites[0], whites[1], sideColour(k)] : [sideColour(k)] });
     const pool = Array.from({ length: Math.min(ATHLETE_POOL, slots.n) }, (_, k) => roll(k, { kit: { sport, ...sideKit(k), ...own(k) }, ...(T?.[k]?.mascot ? { brief: T[k].mascot } : {}) }).ref);
     refs = Array.from({ length: slots.n }, (_, i) => pool[i % pool.length]);
     says = `${pool.length} ${form ? `${form} ` : ''}${pool.length === 1 ? 'athlete' : 'athletes'} in ${sport} kit${slots.n > pool.length ? ` over ${slots.n} ${Q.goal === 'meet' ? 'lanes' : 'seats'}` : ''}`;
