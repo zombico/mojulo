@@ -1,3 +1,4 @@
+import { bodySwirl } from '../../vfx-shelf/body-swirl.js';
 /**
  * playscape elements — LOOKS a status wears. A status is a name the play chooses ('poisoned', 'blessed', 'cursed',
  * 'marked': any lower-case word, with no meaning built in); its look is what the page draws on the body while it lasts,
@@ -167,7 +168,8 @@ const COAT_SHAPES = ['breathe', 'grow', 'flash', 'flicker', 'hold'];
 const ENVS = ['steady', 'ends', 'in', 'out'];
 const ICE_MODES = ['encase', 'spikes'];
 export const FILAMENTS = Object.freeze(['ssj-aura','charge','accumulate','hit','shock','ward','heal','drain','enchant','sparkle']);
-export const LOOK_LAYERS = Object.freeze(['color', 'coat', 'motes', 'drift', 'bolts', 'fire', 'ice', 'water', 'steam', 'shield', 'aura', 'filaments', 'refraction', 'debris', 'wake', 'field', 'influence']);
+export const PRINT_NAMES=Object.freeze(['ward','heal','shock','burst']);
+export const LOOK_LAYERS = Object.freeze(['color', 'coat', 'motes', 'drift', 'bolts', 'fire', 'ice', 'water', 'steam', 'shield', 'aura', 'print', 'swirl', 'filaments', 'refraction', 'debris', 'wake', 'field', 'influence']);
 export const GLYPHS = Object.freeze(['dot', 'soft', 'streak', 'drop', 'flake', 'leaf', 'spark', 'chip']);
 const SPRAY_FROM = ['point', 'ground', 'shell', 'cloud'];
 const HEX = /^#[0-9a-f]{6}$/i;
@@ -284,6 +286,11 @@ export function readLook(v, where, looks = null) {
     if (!['lift','burst'].includes(v.debris)) throw new Error(where+'.debris must be lift or burst');
     out.debris=v.debris;
   }
+  if (v.print !== undefined) {
+    if (!PRINT_NAMES.includes(v.print) || (v.print==='ward' && !v.shield)) throw Error(where+'.print needs heal, shock, burst or ward with a shield');
+    out.print=v.print;
+  }
+  if (v.swirl !== undefined) out.swirl = bodySwirl(v.swirl);
   if (v.filaments !== undefined) {
     if (!FILAMENTS.includes(v.filaments)) throw new Error(where+'.filaments must be one of '+FILAMENTS.join(', '));
     out.filaments = v.filaments;
@@ -357,9 +364,9 @@ const P = (spec) => readLook(spec, 'preset');
 export const LOOKS = Object.freeze({
   glow: P({ color: [0.6, 0.8, 1], coat: { k: 0.6, hz: 0.6 }, motes: { count: 1, trail: 1, r: 0, z: 0.65, size: 1.8, pulse: 0.4, cycle: 10.5 } }),
   orbit: P({ filaments: 'enchant', color: [0.2, 1, 0.75], coat: { k: 0.5, hz: 0.5 }, motes: { count: 2, trail: 8, lag: 0.056, cycle: 6.28, turn: 1, r: 0.85, z: 0.62, wobble: [0.22, 2] } }),
-  rise: P({ filaments: 'heal', color: [1, 0.75, 0.4], coat: { k: 0.55, hz: 0.8 }, motes: { count: 2, trail: 8, lag: 0.045, cycle: 6.28, turn: 2, r: [0.5, 0.35], z: [0.12, 1.62], env: 'ends' } }),
-  spiral: P({ filaments: 'charge', color: [0.55, 0.75, 1], coat: { k: 0.85, hz: 0, shape: 'grow' }, motes: { count: 2, trail: 8, lag: 0.05, cycle: 6.28, turn: -1.5, r: [1.45, 0.15], z: [1.2, 0.65], env: 'in' } }),
-  burst: P({ debris: 'burst', filaments: 'hit', color: [1, 0.35, 0.15], coat: { k: 1, hz: 0, shape: 'flash' }, motes: { count: 6, trail: 4, lag: 0.05, cycle: 0.7, turn: 0, r: [0.25, 1.6], z: [0.75, 0.7], arc: 0.2, env: 'out' } }),
+  rise: P({ print: 'heal', swirl: 'lift', filaments: 'heal', color: [1, 0.75, 0.4], coat: { k: 0.55, hz: 0.8 }, motes: { count: 2, trail: 8, lag: 0.045, cycle: 6.28, turn: 2, r: [0.5, 0.35], z: [0.12, 1.62], env: 'ends' } }),
+  spiral: P({ swirl: 'charge', filaments: 'charge', color: [0.55, 0.75, 1], coat: { k: 0.85, hz: 0, shape: 'grow' }, motes: { count: 2, trail: 8, lag: 0.05, cycle: 6.28, turn: -1.5, r: [1.45, 0.15], z: [1.2, 0.65], env: 'in' } }),
+  burst: P({ print: 'burst', debris: 'burst', filaments: 'hit', color: [1, 0.35, 0.15], coat: { k: 1, hz: 0, shape: 'flash' }, motes: { count: 6, trail: 4, lag: 0.05, cycle: 0.7, turn: 0, r: [0.25, 1.6], z: [0.75, 0.7], arc: 0.2, env: 'out' } }),
   converge: P({ filaments: 'accumulate', color: [0.75, 0.45, 1], coat: { k: 0.45, hz: 1.5, shape: 'grow' }, motes: { count: 3, trail: 10, lag: 0.03, cycle: 6.28, turn: -3, r: [2.3, 0.18], z: [1.75, 0.65], env: 'in' } }),
   ring: P({ filaments: 'ward', color: [1, 0.85, 0.35], coat: { k: 0.85, hz: 0.25, p: 1.4 }, motes: { count: 3, trail: 6, lag: 0.035, cycle: 6.28, turn: 1, r: 0.95, z: 0.72, tilt: 90 } }),
   twinkle: P({ filaments: 'sparkle', color: [1, 0.95, 0.7], coat: { k: 0.3, hz: 2, p: 3 }, motes: { count: 12, cycle: 6.28, scatter: [1.7, 1.1, 1.3], z: 0.75 } }),
@@ -373,15 +380,15 @@ export const LOOKS = Object.freeze({
   frost: P({ color: [0.78, 0.92, 1], coat: { k: 0.7, hz: 0, p: 1.8, shape: 'hold' }, ice: { mode: 'spikes' } }),
   wet: P({ color: [0.62, 0.82, 1], coat: { k: 0.45, hz: 0.3, p: 3.2 }, water: {} }),
   steam: P({ color: [1, 0.95, 0.9], coat: { k: 0.35, hz: 0.5, p: 2.2 }, steam: {} }),
-  shock: P({ filaments: 'shock', color: [0.55, 0.75, 1], coat: { k: 0.8, hz: 0, p: 1.6, shape: 'flicker' }, bolts: { width: 0.016, bright: true }, drift: { glyph: 'streak', count: 14, from: 'shell', r: 0.35, z: [0.3, 1.5], v: 2.6, el: [-30, 60], gravity: 6, life: 0.45, size: 0.08, color: [0.85, 0.93, 1] } }),
+  shock: P({ print: 'shock', filaments: 'shock', color: [0.55, 0.75, 1], coat: { k: 0.8, hz: 0, p: 1.6, shape: 'flicker' }, bolts: { width: 0.016, bright: true }, drift: { glyph: 'streak', count: 14, from: 'shell', r: 0.35, z: [0.3, 1.5], v: 2.6, el: [-30, 60], gravity: 6, life: 0.45, size: 0.08, color: [0.85, 0.93, 1] } }),
   rain: P({ color: [0.6, 0.75, 1], coat: { k: 0.4, hz: 0.25, p: 3 }, drift: { glyph: 'drop', count: 26, from: 'cloud', r: 0.5, z: 2.45, go: [0, 0, -6.5], life: 0.55, size: 0.07, env: 'steady', rings: true } }),
   snow: P({ color: [0.92, 0.96, 1], coat: { k: 0.35, hz: 0, p: 3, shape: 'hold' }, drift: { glyph: 'flake', count: 30, from: 'ground', r: 1.1, z: 2.4, go: [0, 0, -0.55], swirl: 0.05, life: 4.4, spin: 0.2, size: 0.1, env: 'ends' } }),
   wind: P({ color: [0.85, 0.95, 0.9], coat: false, drift: [{ glyph: 'streak', count: 10, from: 'shell', r: 0.9, z: [0.2, 1.7], swirl: 0.55, life: 1.1, size: 0.16, env: 'ends' }, { glyph: 'leaf', count: 9, from: 'shell', r: 0.75, z: [0.1, 1.5], go: [0, 0, 0.35], swirl: 0.4, life: 2.6, spin: 0.9, size: 0.13, env: 'ends', color: [0.55, 0.72, 0.3] }] }),
   embers: P({ color: [1, 0.55, 0.2], coat: { k: 0.45, hz: 1.4, p: 2.4 }, drift: { glyph: 'spark', count: 22, from: 'shell', r: 0.3, z: [0.1, 1.2], v: 0.3, el: [30, 90], gravity: -0.9, swirl: 0.08, life: 2, size: 0.07, env: 'ends' } }),
-  ward: P({ refraction: 1.35, filaments: 'ward', color: [0.45, 0.85, 1], coat: { k: 0.3, hz: 0.5, p: 2.6 }, shield: { r: 1.3, cells: 6 } }),
+  ward: P({ print: 'ward', color: [0.32, 0.87, 1], coat: { k: 0.13, hz: 0.35, p: 2.6 }, shield: { r: 1.3, cells: 4 } }),
   dusty: P({ color: [0.72, 0.62, 0.48], coat: false, drift: { glyph: 'soft', count: 14, from: 'ground', r: 0.55, z: 0.06, v: 0.35, el: [0, 25], life: 1.8, grow: 1.8, size: 0.28, env: 'ends' } }),
   // powering up: a gold rim breathing fast, spirit onions spinning round the body, spikes turning round them, sparks rising
-  'power-up': P({ refraction: 1, debris: 'lift', filaments: 'ssj-aura', color: [1, 0.84, 0.28], coat: { k: 0.75, hz: 2.2, p: 1.5 }, aura: 'power-up', drift: { glyph: 'spark', count: 16, from: 'shell', r: 0.5, z: [0.1, 1.6], v: 0.4, el: [60, 90], gravity: -2.2, life: 0.9, size: 0.08, env: 'ends' } }),
+  'power-up': P({ swirl: 'power', refraction: .45, debris: 'lift', color: [1, 0.84, 0.28], coat: { k: 0.75, hz: 2.2, p: 1.5 }, aura: 'power-up', drift: { glyph: 'spark', count: 16, from: 'shell', r: 0.5, z: [0.1, 1.6], v: 0.4, el: [60, 90], gravity: -2.2, life: 0.9, size: 0.08, env: 'ends' } }),
 });
 export const LOOK_NAMES = Object.freeze(Object.keys(LOOKS));
 

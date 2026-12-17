@@ -264,6 +264,7 @@ export function styleEvents(events, F = FX_STYLE) {
       const styled = styleBeam(r.spec, r.name || r.by || r.who || '', r.color ?? null, F), spec = styled.impactSpec ? { ...styled, impactSpec: styleExplosion(styled.impactSpec, styled.impact, F) } : styled;
       return { ...r, spec, land: beamLanding(spec) };
     }
+    if (r?.op === 'puff' && (r.spec?.solarSeed !== undefined || r.spec?.swirl)) return r;
     if (r && r.op === 'puff' && r.spec && Array.isArray(r.spec.parts)) return { ...r, spec: styleExplosion(r.spec, r.is || '', F), ...(F.composed && num(r.shake) ? { shake: +Math.min(1, r.shake * F.shakeK).toFixed(3) } : {}) };
     if (F.composed && r && r.op === 'puff') { const X = puffSpec(typeof r.is === 'string' ? r.is : 'smoke'); return { ...r, ...(X ? { spec: styleExplosion(X, r.is || '', F) } : {}), ...(num(r.shake) ? { shake: +Math.min(1, r.shake * F.shakeK).toFixed(3) } : {}) }; }
     if (F.composed && r && r.op === 'shake' && num(r.k)) return { ...r, k: +Math.min(1, r.k * F.shakeK).toFixed(3) };

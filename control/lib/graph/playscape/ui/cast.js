@@ -38,6 +38,7 @@
 import { DOOR_STAND } from '../objects/door.js';
 import { readLook, readColor, LOOK_NAMES } from '../elements/elements.js';
 import { PUFFS } from '../elements/moments.js';
+import { readSwirl } from '../../vfx-shelf/swirl.js';
 import { readBeam, beamLanding, BEAM_NAMES } from '../elements/beams.js';
 import { readExplosion, EXPLOSION_NAMES } from '../elements/explosions.js';
 
@@ -284,6 +285,11 @@ export function readCastEffect(k, t, where, ctx = {}) {
       out.knock = { ...K };
     }
     out.spec = readBeam(o.is ?? 'orb', `${w}.is`, ctx.beams, ctx.explosions);
+    if (o.visualSeed !== undefined) {
+      if (!Number.isInteger(o.visualSeed) || o.visualSeed < 0 || o.visualSeed > 0xffffffff || !out.spec.strands.some(s => s.twist))
+        throw new Error(w + '.visualSeed needs a twisted beam and an unsigned 32-bit integer');
+      out.spec = { ...out.spec, visualSeed: o.visualSeed };
+    }
     if (isStr(o.is)) out.name = o.is;
     if (o.color !== undefined) out.color = readColor(o.color, `${w}.color`);
   }
@@ -330,6 +336,17 @@ export function readCastEffect(k, t, where, ctx = {}) {
 // a puff's kind, its colour and how hard it shakes the camera
 function puffOpts(o, w) {
   const out = {};
+  if (o.swirl !== undefined) {
+    if (o.is !== 'radiance' || o.solarSeed !== undefined || o.color !== undefined) throw new Error(w + '.swirl takes radiance and per-layer colors');
+    out.spec=readSwirl(o.swirl);
+  }
+  if (o.fineness !== undefined && (o.solarSeed === undefined || !Number.isFinite(o.fineness) || o.fineness < 0 || o.fineness > 1))
+    throw new Error(w + '.fineness needs a solar cast and a number in [0,1]');
+  if (o.solarSeed !== undefined) {
+    if (o.is !== 'radiance' || !Number.isInteger(o.solarSeed) || o.solarSeed < 0 || o.solarSeed > 0xffffffff)
+      throw new Error(w + '.solarSeed needs radiance and an unsigned 32-bit integer');
+    out.spec = { solarSeed: o.solarSeed, fineness: o.fineness ?? .8, dur: 7 };
+  }
   if (o.is !== undefined) { if (!PUFFS.includes(o.is)) throw new Error(`${w}.is is one of: ${PUFFS.join(', ')}`); out.is = o.is; }
   if (o.color !== undefined) out.color = readColor(o.color, `${w}.color`);
   if (o.shake !== undefined) { if (!(Number.isFinite(o.shake) && o.shake > 0 && o.shake <= 1)) throw new Error(`${w}.shake is how hard the camera shakes, 0..1`); out.shake = o.shake; }

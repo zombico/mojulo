@@ -1,3 +1,4 @@
+import { phaseAtCast } from '../../vfx-shelf/phase.js';
 import {mountEnergy,energyGlow} from './energy.js';
 import { safeJson } from '../emit-util.js';
 import { FIRE_COLORANTS } from '../../fire/fire.js';
@@ -34,6 +35,7 @@ export function beamSpecs(events) {
 }
 
 export function beamScript(specs, { fx = false } = {}) {
+  const seeded = specs.some(b => b.visualSeed !== undefined);
   const energy=specs.some(B=>B.energy);
   const sparks = specs.some((B) => B.sparks), rings = specs.some((B) => B.rings), charge = specs.some((B) => B.charge);
   // a strand's style-floor words (scene/effect-style.js): a hue offset from the attack's colour, an opacity (an echo's),
@@ -181,8 +183,8 @@ function __bmLay(mesh, spine, mult) {
   mesh.geometry.attributes.position.needsUpdate = true;
 }
 const __bmLive = {}, __bmDone = {};
-function __bmMake(M) {
-  const B = M.spec, base = __bmRgb(M.color != null ? M.color : B.color), I = { M, B, from: M.from, to: M.to, copies: [], extra: [], gather: [], rgb: base };
+${seeded ? 'const __bmPhase = ' + phaseAtCast.toString() + ';\n' : ''}function __bmMake(M) {
+  const B = ${seeded ? '__bmPhase(M.spec, M.t0)' : 'M.spec'}, base = __bmRgb(M.color != null ? M.color : B.color), I = { M, B, from: M.from, to: M.to, copies: [], extra: [], gather: [], rgb: base };
 ${energy?`
   if(B.energy&&!B.strands.some(s=>s.fire||s.jag||s.count>1)){
     const reduced=window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;

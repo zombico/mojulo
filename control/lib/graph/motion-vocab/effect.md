@@ -1,13 +1,15 @@
 ---
 {
   "id": "effect",
-  "name": "Effect motion (materialize / transfigure a carved solid)",
+  "name": "Game VFX shelf and carved-solid transitions",
   "family": "motion",
   "entry": "forge_motion",
-  "summary": "Add TIME to a carved solid — a phase 0→1 that brings it into being (materialize) or turns it into another (transfigure). The temporal peers of the carved-solid mint.",
+  "summary": "Find seeded game effects and play cues with vfx. Add TIME to a carved solid — a phase 0→1 that brings it into being (materialize) or turns it into another (transfigure). The temporal peers of the carved-solid mint.",
   "when": "Reach for this on 'make it appear / boot it up / materialize / dissolve / 3D-print the logo / beam it in / transporter effect' (materialize), or 'morph A into B / a rebrand reveal / before→after / liquid chrome / T1000' (transfigure)."
 }
 ---
+
+For game visuals choose by placement and lifetime. Use get_game_vocab({id:"sfx-ward"}) for a placed sprite effect, get_play_vocab({id:"play-elements"}) for a moving shield or a single impact, and the VFX shelf below for composed cues. A standalone vfx.swirl named ward draws a stationary ribbon. It grants no shield. Use get_beats_vocab({id:"beats-sfx"}) for audio.
 
 EFFECT motions add TIME to a CARVED SOLID (the temporal peers of the carved-solid mint): a phase 0→1 that brings it into being or turns it into something else.
 
@@ -33,3 +35,65 @@ Transfigure currently morphs a single outer contour, so shapes with different ho
 ```
 { subject: { carved_solid: 'sk_logo' }, shot: { motion: 'materialize', params: { class: 'hologram' } } }
 ```
+
+## Game effects and the VFX shelf
+
+This read-only route prepares cue fragments for a game's play.cues. It does not mint a motion or edit the game.
+
+- List recipes with get_motion_vocab({id:"effect",vfx:{}}). Filter by family, element, tier, anchor, kind or cue inside vfx.filter. For example use {"family":"summon","element":"light"}.
+- Inspect a recipe with vfx:{recipe:"solar-invocation"}. The result includes the native parts, a style preview, suggested sound words and isolated seeds. Use replace:{after:"twinkle"} to swap a compatible look. Beam and explosion snapshots already include preview styling. Do not feed snapshots back to the game.
+- Bind a character by adding who. For a beam also supply to. Attach each returned then to a separate trigger at the named beat. The host sets hit rules, timing and cancellation. The world applies its own juice once. Keep the vfx- prefix free for these timed looks. Duration sets status seconds. A wake starts at the feet. Character anchors for props and engines are approximations.
+
+Example CLI call
+
+    mojulo call get_motion_vocab --json '{"id":"effect","vfx":{"recipe":"azure-helix","world":17,"who":"hero","event":2,"to":"foe"}}'
+
+Keep world, actor (defaults to who), event and recipe stable for repeatable accents. The braid's visualSeed also uses the simulation start time so repeated firings can vary. It rotates both twisted strands together. Wake strength varies by event and spin by identity. Other preset layers retain ordinary playback. Sound words are suggestions. Beam impact belongs to the beam. Solar Invocation also returns spectacle.then when bound. Use it on a single trigger for the seven-second seal at the original feet. Its solarSeed and world start time vary the orbit and flecks. Spawn a unit separately at 2.68 seconds if needed. Replacement layers and duration only affect the separate bindings.
+
+For Solar Invocation, fineness runs from 0 (crisp) to 1 (diffuse), default 0.8. It widens the four overlapping light profiles, softens the rise and reduces peak opacity. It leaves seed, reveal and duration unchanged. Only the full spectacle uses it.
+
+### Swirls
+
+A swirl is a standalone stroke or a sequence of overlapping strokes. List swirls with vfx:{} and inspect with vfx:{swirl:"ward"}. Choose flick (one stroke), ward (three) or ascent (six). Pass who to get one play cue starting the whole sequence at the actor's feet. It remains there as the actor moves. Set seed to an unsigned 32-bit integer to vary curvature on the simulation clock. No impact, character motion or unit spawn is implied.
+
+Edit the returned plan.swirl.layers and pass the complete array as vfx.layers to replace the preset. Omitted fields on each layer use neutral defaults. Each layer starts at delay, takes draw seconds to trace its path, stays for hold, then retracts from its tail over fade seconds. Layer times are relative to the common trigger. Use radius, width, z, rise and wave in metres, signed turns for direction, phase and bank in radians, twist for bank motion, spin in radians per second, color as #rrggbb and opacity from 0 to 1. Up to 12 layers and 60 seconds.
+
+    mojulo call get_motion_vocab --json '{"id":"effect","vfx":{"swirl":"ward","seed":17,"who":"hero"}}'
+
+For a moving actor, use a status look such as `{swirl:'charge'}` (cool inward spiral),
+`{swirl:'power'}` (gold counter-rotating floor and lift), or `{swirl:'lift'}` (two rising accents).
+Each follows the feet, renews its strokes independently for the status lifetime and fades on removal.
+The full looks `spiral`, `power-up` and `rise` include these respectively. The reveal of `ascend`
+uses `power-up`. Use `{aura:'power-up'}` for the silk shells alone. Ground puffs keep their cast position.
+The power-up aura defaults to translucent silk. Custom auras accept finish "silk" or "cel" and default to cel. Burst keeps its original timing.
+
+The status looks ward, rise, shock and burst carry a vector detail layer. Custom looks
+accept `print: "heal"`, `"shock"`, `"burst"` or `"ward"` (requires a shield).
+Ward uses the existing beam ripple to light its engraving. The other prints follow the
+actor's feet. These accents are skipped under reduced motion or without Path2D.
+
+Each active motif uses one shared 768 × 768 Canvas atlas with 36 samples of the
+stroke sequence. Burst divides those between the leading rays and the following
+ground wave. The GPU interpolates adjacent samples. Ward advances by dome
+height while the other prints use individual instance clocks.
+
+### Discovery and timing
+
+Read the live registry through `get_motion_vocab({id:"effect",vfx:{catalog:{}}})`.
+Filter inside catalog by kind, level (primitive, preset, recipe), anchor or name.
+For example `catalog:{name:"ward"}` distinguishes the translucent hexagonal shield
+(look.ward), its vector detail (print.ward), moving lines (filaments.ward),
+a stationary ribbon (swirl.ward) and a placed sprite (sprite.ward). Pick the
+full look unless the request specifically calls for a component. A visual
+shield alone does not block damage. Field patterns use `field:{type:"taiji",pattern:name}`.
+
+Recipe timing and bindings[].at use seconds from a shared trigger. Put only
+`then` in the action. The caller schedules the beats and cancels them on interruption.
+Native status lifetimes now follow their individual beats. Supplying duration
+overrides those lifetimes without shifting any beat. A wake can settle after
+its status ends. Beam contact still comes from strand speed and distance.
+A standalone Solar seal and the separate Solar bindings are two alternatives.
+
+WebGPU exhibit exports for lenses around a black hole, galaxies, star birth
+and plasma globes are scene studies. Keep them in create_exhibit and export_model
+where supported. For a short in-game spiral use a swirl, field or beam.

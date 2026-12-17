@@ -1,3 +1,5 @@
+import { traceSwirl, swirlChannel } from './swirl-channel.js';
+import { solarChannel } from './solar-channel.js';
 import {driverSource} from '../../playscape/elements/impact-drivers.js';
 import { elementBurst } from '../../playscape/elements/element-burst.js';
 import { safeJson } from '../emit-util.js';
@@ -30,6 +32,8 @@ export function momentKinds(events) {
   const add = (k) => { if (!out.includes(k)) out.push(k); };
   for (const r of (events && events.reactions) || []) {
     if (!r || r.do !== 'ctrl') continue;
+    if (r.op === 'puff' && r.spec?.swirl) { add('swirl'); if (r.shake) add('shake'); continue; }
+    if (r.op === 'puff' && r.spec?.solarSeed !== undefined) { add('solar'); if (r.shake) add('shake'); continue; }
     if (r.op === 'puff' && r.spec) { add('explosion'); if (r.shake || r.spec.shake) add('shake'); continue; }
     if (r.op === 'puff') { add(typeof r.is === 'string' && MOMENTS[r.is] ? r.is : 'smoke'); if (r.shake) add('shake'); }
     if (r.op === 'shake') add('shake');
@@ -130,6 +134,7 @@ function __sprStep(P, pts, fade, show) {
 function __sprDrop(P) { for (const s of P.sprs) { scene.remove(s); s.material.dispose(); } for (const r of P.rings) { scene.remove(r); r.geometry.dispose(); r.material.dispose(); } }`;
 
 export function momentScript(kinds, { fx = false, fps = false, cel = false, aura = false, voxel = false, pool = false, bloom = false, flow = null } = {}) {
+  const solar = kinds.includes('solar'), swirl = kinds.includes('swirl');
   const K = kinds.filter((k) => MOMENTS[k]), shake = kinds.includes('shake'), boom = kinds.includes('explosion');
   const spec = Object.fromEntries(K.map((k) => [k, { ...MOMENTS[k], key: MOMENT_KEYS[k] }]));
   const elemental = K.some(k=>MOMENTS[k].element);
@@ -196,6 +201,9 @@ const __moComic = (n) => __moComics[n] || (__moComics[n] = __moCanvas((x) => {
 const __moCanvas = (draw) => { const cv = document.createElement('canvas'); cv.width = cv.height = 128; draw(cv.getContext('2d')); return new THREE.CanvasTexture(cv); };
 const __moAir = __moCanvas((x) => { const g = x.createRadialGradient(64, 64, 40, 64, 64, 63); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.75, 'rgba(255,255,255,0.9)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); });
 `}const __moLive = {};
+${solar||swirl ? 'const __traceSwirl = '+traceSwirl.toString()+';' : ''}
+${swirl ? 'const __swirl = ('+swirlChannel.toString()+')(THREE,scene,__traceSwirl);' : ''}
+${solar ? 'const __solar = (' + solarChannel.toString() + ')(THREE, scene, document, typeof camera === "undefined" ? null : camera,__traceSwirl);' : ''}
 function __moMake(M) {
   const S = M.spec || __MO[M.is], col = M.color != null ? __moRgb(M.color) : null, at = M.at, I = { S, at, t0: M.t0, sc: M.scale || 1, sprays: [], extra: [] };
 ${elemental ? `  if(S.element){
@@ -261,7 +269,7 @@ ${pool ? `  if (I.pool) { const P = S.pool, u = (age - (P.delay || 0)) / P.life;
 function __moDrop(I) {${aura ? ' if (I.aura) __moAU.drop(I.aura);' : ''} I.sprays.forEach(__moSprDrop); for (const m of I.extra) { scene.remove(m); if (m.geometry) m.geometry.dispose(); m.material.dispose(); } }
 function __stepMoments() {
   const W = window.__mojCtrl && window.__mojCtrl.world; if (!W) return;
-  const now = W.time || 0;${light ? `
+  const now = W.time || 0;${swirl ? ' __swirl(W.moments || [], now);' : ''}${solar ? ' __solar(W.moments || [], now);' : ''}${light ? `
   let lk = 0;` : ''}${shake ? `
   __moShake.set(0, 0, 0);` : ''}
 ${flow ? `  // the world's bursts, each the flow's blast as big as its reach (a death's spectacle as big as it is drawn)
@@ -278,6 +286,7 @@ ${flow ? `  // the world's bursts, each the flow's blast as big as its reach (a 
       __moShake.x += a * Math.sin(now * 53 + 1.3); __moShake.y += a * Math.sin(now * 61 + 2.1); __moShake.z += 0.6 * a * Math.sin(now * 47 + 0.4);
       continue;
     }` : ''}
+    ${swirl ? 'if (M.spec?.swirl) continue;' : ''}${solar ? 'if (M.spec?.solarSeed !== undefined) continue;' : ''}
     const S = M.spec || __MO[M.is]; if (!S) continue;
     const key = M.is + '|' + M.t0 + '|' + M.at.join(',');
     if (!__moLive[key] && age >= 0 && age < S.dur) __moLive[key] = __moMake(M);${light ? `

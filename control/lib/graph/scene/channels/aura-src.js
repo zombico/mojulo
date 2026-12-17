@@ -1,3 +1,4 @@
+import { silkOnion } from './silk-onion.js';
 import { onionPetals, spikeTips, auraBands } from '../../playscape/elements/aura.js';
 
 /**
@@ -11,6 +12,7 @@ import { onionPetals, spikeTips, auraBands } from '../../playscape/elements/aura
  *   drop(G)
  */
 export const AURA_SRC = `(window.__mojAura || (window.__mojAura = (() => {
+  const silk = ${silkOnion.toString()};
   const petals = ${onionPetals.toString()};
   const spikes = ${spikeTips.toString()};
   const bands = ${auraBands.toString()};
@@ -18,6 +20,7 @@ export const AURA_SRC = `(window.__mojAura || (window.__mojAura = (() => {
   function make(A, rgb) {
     const B = bands(A.color || rgb), G = { A, B, onions: [], rings: [] };
     for (const O of A.onions) {
+      if (A.finish === 'silk') { G.onions.push([silk(THREE,scene,O,G.onions.length,B)]); continue; }
       const list = [];
       for (let j = 0; j < O.petals; j++) {
         const g = new THREE.BufferGeometry(), idx = [];
@@ -41,6 +44,11 @@ export const AURA_SRC = `(window.__mojAura || (window.__mojAura = (() => {
   function step(G, cc, t, k, show, a) {
     const on = show && k > 0.01 && a > 0.01, ex = camera.position.x - cc[0], ey = camera.position.y - cc[1], el = Math.hypot(ex, ey) || 1;
     G.A.onions.forEach((O, oi) => {
+      if (G.A.finish === 'silk') {
+        const m=G.onions[oi][0]; m.visible=on;
+        if(on) m.userData.drawSilk(cc,t,k,a,ex/el,ey/el);
+        return;
+      }
       const ps = on ? petals(O, cc, t, k) : null;
       G.onions[oi].forEach((m, j) => {
         m.visible = on; if (!on) return;
@@ -55,16 +63,18 @@ export const AURA_SRC = `(window.__mojAura || (window.__mojAura = (() => {
     });
     G.A.spikes.forEach((S, si) => {
       const m = G.rings[si]; m.visible = on; if (!on) return;
+      const soft = G.A.finish === 'silk';
+      const rise = soft ? Math.min(1,Math.max(0,(t-.38-si*.12)/.36)) : 1;
       const arr = m.geometry.attributes.position.array;
       spikes(S, cc, t, k).forEach((q, j) => {
         // a blade facing the eye: its base as wide as the ring says, its tip a point; a lighter core inside it
         D.set(q.tip[0] - q.b[0], q.tip[1] - q.b[1], q.tip[2] - q.b[2]); V.set(camera.position.x - q.b[0], camera.position.y - q.b[1], camera.position.z - q.b[2]);
-        Sd.crossVectors(D, V).normalize().multiplyScalar((S.width * k) / 2);
+        Sd.crossVectors(D, V).normalize().multiplyScalar((S.width * k * (soft ? .22 : 1)) / 2);
         const b = q.b, tip = q.tip, mid = [b[0] + D.x * 0.75, b[1] + D.y * 0.75, b[2] + D.z * 0.75];
         arr.set([b[0] - Sd.x, b[1] - Sd.y, b[2] - Sd.z, b[0] + Sd.x, b[1] + Sd.y, b[2] + Sd.z, ...tip,
           b[0] - Sd.x * 0.4, b[1] - Sd.y * 0.4, b[2] - Sd.z * 0.4, b[0] + Sd.x * 0.4, b[1] + Sd.y * 0.4, b[2] + Sd.z * 0.4, ...mid], j * 18);
       });
-      m.geometry.attributes.position.needsUpdate = true; m.material.opacity = 0.95 * a;
+      m.geometry.attributes.position.needsUpdate = true; m.material.opacity = (soft ? .24*rise*rise : .95) * a;
     });
   }
   function drop(G) { for (const m of [...G.onions.flat(), ...G.rings]) { scene.remove(m); m.geometry.dispose(); m.material.dispose(); } }
