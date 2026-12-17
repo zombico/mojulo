@@ -15,7 +15,8 @@ it('shares metric cloth coordinates and skips solid layers on colour-only output
       provenance.push({ part, station: stations[i].id, slot: slots[k] }) - 1));
   }
   const mesh = { faces, groups, provenance }, recipe = { parts };
-  const language = { top: { pattern: 'plaid' } };
+  // (tweed: a pattern with no lines, the one to show on a fitted top for now)
+  const language = { top: { pattern: 'tweed' } };
   expect(figureCloth(mesh, recipe, {}, false)).toBeNull();
   const full = figureCloth(mesh, recipe, language, true);
   const page = figureCloth(mesh, recipe, language, false);

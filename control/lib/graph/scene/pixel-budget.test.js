@@ -11,6 +11,12 @@ describe('the pixel budget', () => {
     const P = page();
     expect(P).toContain('const __dprCap = Math.min(window.devicePixelRatio || 1, 1.5);');
     expect(P).toContain('__budget(t);');
+    // (and its verdict comes before the frame is drawn: a density changed after the draw empties the canvas, and the page
+    // would show the empty frame)
+    const at = P.indexOf('__budget(t);'), end = P.indexOf('window.__mojCost.tick(', at);
+    expect(end).toBeGreaterThan(at);
+    expect(P.slice(at, end)).toContain('renderer.render(scene, camera)');
+    expect(P.indexOf('__budget(t);', at + 1)).toBe(-1);
     expect(P).not.toContain('renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));');
     // (and the page's module still parses)
     const mod = P.slice(P.indexOf('<script type="module">') + 22, P.lastIndexOf('</script>'));
