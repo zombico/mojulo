@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {fitOutfit} from '../../lib/graph/outfit/fit.js';
-import {upperRoute,upperTarget,fitUpper} from './upper-ease.js';
+import {upperRoute,upperTarget,fitUpper} from '../../lib/graph/outfit/upper-ease.js';
 
 test('separate authored clothing systems keep their own joins',()=>{
   for(const style of ['suit','sundress','tracksuit','streetwear','athleisure','studio']) {

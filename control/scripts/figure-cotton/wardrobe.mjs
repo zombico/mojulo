@@ -1,10 +1,10 @@
 import {fitSeatTension} from '../../lib/graph/polygonizer/seat-tension.js';
-import {fitGarments} from './fit-garments.mjs';
+import {fitGarments} from '../../lib/graph/outfit/fit-garments.js';
 import {fitOutfit} from '../../lib/graph/outfit/fit.js';
 import { athleticTop } from './athletic-top.js';
 import { sportsWaist } from './leg-fit.js';
-import { joinTrouserSeat } from './trouser-seat.js';
-import { fitTrousers } from './trouser-fit.js';
+import { joinTrouserSeat } from '../../lib/graph/outfit/trouser-seat.js';
+import { fitTrousers } from '../../lib/graph/outfit/trouser-fit.js';
 // Run with node --import ./scripts/figure-cotton/register.mjs scripts/figure-cotton/wardrobe.mjs
 import { fitNeckline } from '@/lib/graph/polygonizer/neckline-fit.js';
 import { fittedSleeves } from './check-sleeves.mjs';

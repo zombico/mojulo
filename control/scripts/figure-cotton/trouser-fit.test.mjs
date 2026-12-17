@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { fitTrousers } from './trouser-fit.js';
+import { fitTrousers } from '../../lib/graph/outfit/trouser-fit.js';
 
 function fixture() {
   const slots=Array.from({length:48},(_,j)=>'s'+j);

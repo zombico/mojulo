@@ -1,15 +1,15 @@
-import {fitSeatTension} from '../../lib/graph/polygonizer/seat-tension.js';
+import {fitSeatTension} from '../polygonizer/seat-tension.js';
 import {fitReach} from './reach-fit.js';
 import {fitLayerMotion} from './layer-motion.js';
 import {fitLayers} from './layer-fit.js';
-import {heroTape} from '../../lib/graph/polygonizer/hero-sizing.js';
+import {heroTape} from '../polygonizer/hero-sizing.js';
 import {fitUpper,upperRoute} from './upper-ease.js';
 import {fitHipEase} from './fabric-ease.js';
 import {fitWaistMotion} from './waist-fit.js';
 import {fitJacket} from './jacket-fit.js';
-import {sleeveGrid} from '../../lib/graph/polygonizer/sleeve-stitch.js';
-import {fitNeckline} from '../../lib/graph/polygonizer/neckline-fit.js';
-import {fittedSleeves} from './check-sleeves.mjs';
+import {sleeveGrid,stitchSleeves,visibleSleeves} from '../polygonizer/sleeve-stitch.js';
+import {fitNeckline} from '../polygonizer/neckline-fit.js';
+
 import {joinTrouserSeat} from './trouser-seat.js';
 import {fitTrousers} from './trouser-fit.js';
 
@@ -24,8 +24,11 @@ export function fitGarments(source,recipe,profile) {
   const compatible=sleeves.filter(k=>sleeveGrid(parts,k));
   if(compatible.length<sleeves.length) review.push('independent sleeve grid retained');
   if(compatible.length && !mesh.sleeveJoins) {
-    mesh=fittedSleeves(mesh,recipe,compatible.length*2);
-    applied.push('sleeves');
+    const joined=stitchSleeves(mesh,recipe);
+    if(joined.sleeveJoins?.length===compatible.length*2) {
+      mesh=visibleSleeves(joined);
+      applied.push('sleeves');
+    } else review.push('sleeve joins incomplete');
   }
   const outer=profile.language.outer;
   if(outer?.front==='zip' && outer.open===false && parts.outerRib_waist) {

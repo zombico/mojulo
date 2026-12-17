@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {fitLayers} from './layer-fit.js';
+import {fitLayers} from '../../lib/graph/outfit/layer-fit.js';
 import {sleeveGrid} from '../../lib/graph/polygonizer/sleeve-stitch.js';
 
 function fixture() {

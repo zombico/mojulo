@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {fitLayerMotion} from './layer-motion.js';
+import {fitLayerMotion} from '../../lib/graph/outfit/layer-motion.js';
 
 const recipe={rig:{joints:{shoulderR:{at:[.2,0,1.5]},navel:{at:[0,0,1.1]}}}};
 const vertices=[[.1,.1,1.4],[.16,.1,1.4],[.13,.11,1.4],[.13,.11,1.4],

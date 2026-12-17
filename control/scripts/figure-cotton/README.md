@@ -1,3 +1,24 @@
+## Realistic hero creation
+
+Set the outfit on a realistic hero through the usual CLI or MCP hero input.
+
+```json
+{
+  "cast": "female",
+  "form": "realistic",
+  "physique": "athletic",
+  "outfit": { "type": "outfit", "style": "studio", "tailoring": "regular" }
+}
+```
+
+Choose `slim`, `regular` or `relaxed`. Regular keeps the designer's ease and
+enables fitting. Omit `tailoring` to keep the original compiler path.
+Save the original outfit and size together. The hero plan derives the fit
+once per build. Fixed skin layers such as yoga can have identical cuts at
+all three sizes. The compiled mesh records `garmentFit.applied` and
+`garmentFit.review` for inspection. Review the six poses with the rack audit
+below. The compact viewer and its print effects remain separate exports.
+
 # White cotton study
 
 From control with dependencies installed, run `node scripts/figure-cotton/study.mjs Cotton-Study.html`. Use a fresh output path. Open the resulting offline page in a browser with WebGL 2 and gzip DecompressionStream support.

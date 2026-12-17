@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {fitJacket} from './jacket-fit.js';
-import {fitGarments} from './fit-garments.mjs';
+import {fitJacket} from '../../lib/graph/outfit/jacket-fit.js';
+import {fitGarments} from '../../lib/graph/outfit/fit-garments.js';
 
 function fixture() {
   const mesh={vertices:[],pointIds:[],provenance:[],faces:[],faceIds:[],groups:[],

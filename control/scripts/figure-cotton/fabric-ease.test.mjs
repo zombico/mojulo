@@ -2,8 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {fitOutfit} from '../../lib/graph/outfit/fit.js';
 import {heroTape} from '../../lib/graph/polygonizer/hero-sizing.js';
-import {hipEase} from './hip-tape.js';
-import {fitHipEase,hipTarget} from './fabric-ease.js';
+import {hipEase} from '../../lib/graph/outfit/hip-tape.js';
+import {fitHipEase,hipTarget} from '../../lib/graph/outfit/fabric-ease.js';
 
 test('material, cut and grade influence the hip target without naming a style',()=>{
   const base={leg:'long',family:'woven'};

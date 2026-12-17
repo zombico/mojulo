@@ -1,4 +1,4 @@
-import {upperRoute} from './upper-ease.js';
+import {upperRoute} from '../../lib/graph/outfit/upper-ease.js';
 import {readdirSync,readFileSync,writeFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {SEEDED_OUTFITS} from '../../lib/graph/outfit/styles.js';

@@ -1,13 +1,11 @@
 import {heroTape} from '../../lib/graph/polygonizer/hero-sizing.js';
-import {hipEase} from './hip-tape.js';
+import {hipEase} from '../../lib/graph/outfit/hip-tape.js';
 import {writeFileSync,mkdirSync,readFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {heroRecord,expandLayeredManifest,validateHeroSpec} from '../../lib/mcp/tools/layered.js';
 import {withFigureDefaults} from '../../lib/graph/polygonizer/figure-defaults.js';
-import {fitDressShoes} from '../../lib/graph/footwear/dress-last.js';
 import {compileLayered} from '../../lib/graph/polygonizer/station-loft.js';
 import {fitOutfit} from '../../lib/graph/outfit/fit.js';
-import {fitGarments} from './fit-garments.mjs';
 import {auditMesh} from './audit-mesh.mjs';
 import {packFigure,verifyPack} from './wardrobe-pack.mjs';
 import {SEEDED_OUTFITS} from '../../lib/graph/outfit/styles.js';
@@ -33,14 +31,15 @@ for(const id of new Set(ids)) {
   try {
     if(!/^(male|female)-(athletic|skinny|heavyset|jacked)-\w+(-(slim|regular|relaxed))?$/.test(id)) throw Error('Invalid case ID');
     const [cast,physique,style,fit='regular']=id.split('-');
-    const profile=fitOutfit({type:'outfit',style,language:{head:false}},fit);
-    const spec=withFigureDefaults({cast,physique,form:'realistic',outfit:profile.outfit});
+    const outfit={type:'outfit',style,language:{head:false},tailoring:fit};
+    const spec=withFigureDefaults({cast,physique,form:'realistic',outfit});
     const errors=validateHeroSpec(spec);
     if(errors.length) throw Error(errors.join(' / '));
-    const {recipe:baseRecipe,dials}=expandLayeredManifest({kind:'layered',hero:heroRecord(spec)});
-    const recipe=fitDressShoes(baseRecipe);
-    const source=compileLayered(recipe,dials);
-    const {mesh,applied,review}=fitGarments(source,recipe,profile);
+    const {recipe,dials}=expandLayeredManifest({kind:'layered',hero:heroRecord(spec)});
+    const {tailoring,...unfitted}=recipe;
+    const source=compileLayered(unfitted,dials);
+    const mesh=compileLayered(recipe,dials);
+    const {applied,review}=mesh.garmentFit;
     // The fixed outfit removes covered skin, so read the body on the source.
     const hipCm=mesh.seatJoin?hipEase(mesh,recipe.rig,heroTape(source,recipe.rig)):null;
     const {strip,...stats}=await auditMesh(mesh,recipe);

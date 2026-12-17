@@ -31,6 +31,7 @@
  * face ids, provenance, feature edges, pins, parts) that wire-svg.js draws and station-loft-workbench.js
  * lowers. The reference recipe is docs/examples/dragon-layered; its species rules live in its seed.
  */
+import { fitGarments } from '../outfit/fit-garments.js';
 import { fitTank } from './tank-fit.js';
 import { surfacePinFrame, placeSurfaceOffset, surfaceLocalOffset } from './surface-pin.js';
 import * as dmath from '../../util/dmath.js';
@@ -292,7 +293,10 @@ export function compileLayered(recipe, dials = {}, { details = true, creases = t
     if (recipe.parts.torso?.sharedWaist) mesh = stitchWaist(mesh, recipe.parts);
   }
   if (!recipe.parts.pelvis?.sharedHip && recipe.smoothBody?.rounds) mesh = smoothBody(mesh, bodyPartsOf(recipe));
-  return recipe.parts.top_body?.scoopTank ? fitTank(mesh, recipe) : mesh;
+  if (recipe.parts.top_body?.scoopTank) mesh = fitTank(mesh, recipe);
+  if (recipe.tailoring?.version !== 1) return mesh;
+  const fitted = fitGarments(mesh, recipe, recipe.tailoring);
+  return { ...fitted.mesh, garmentFit: { fit: recipe.tailoring.fit, applied: fitted.applied, review: fitted.review } };
 }
 
 /** Per-part topology audit: declared closure, non-manifold, winding balance, degenerate triangles. */

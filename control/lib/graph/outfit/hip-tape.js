@@ -1,4 +1,4 @@
-import {convexHull} from '../../lib/graph/polygonizer/vajra-body.js';
+import {convexHull} from '../polygonizer/vajra-body.js';
 
 // Measure a taut wrap across both legs, like heroTape. Use its body
 // landmark so changing a cut cannot move the measurement up or down.

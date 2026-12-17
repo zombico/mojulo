@@ -1,4 +1,4 @@
-import {heroTape} from '../../lib/graph/polygonizer/hero-sizing.js';
+import {heroTape} from '../polygonizer/hero-sizing.js';
 import {hipEase} from './hip-tape.js';
 
 const smooth=t=>{const u=Math.max(0,Math.min(1,t));return u*u*(3-2*u)};

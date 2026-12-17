@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {hipEase} from './hip-tape.js';
-import {fitWaistMotion} from './waist-fit.js';
+import {hipEase} from '../../lib/graph/outfit/hip-tape.js';
+import {fitWaistMotion} from '../../lib/graph/outfit/waist-fit.js';
 
 test('hip ease wraps only trousers at the body landmark',()=>{
   const vertices=[],faces=[],provenance=[];

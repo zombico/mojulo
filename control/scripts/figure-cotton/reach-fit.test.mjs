@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {correctiveRest} from '../../lib/graph/polygonizer/body-relational-correctives.js';
 import {sleeveGrid} from '../../lib/graph/polygonizer/sleeve-stitch.js';
-import {fitReach} from './reach-fit.js';
+import {fitReach} from '../../lib/graph/outfit/reach-fit.js';
 import {inspectView} from './audit-mesh.mjs';
 
 const recipe={parts:{},rig:{joints:{shoulderR:{at:[.18,0,1.4]},navel:{at:[0,0,1.1]}}}};

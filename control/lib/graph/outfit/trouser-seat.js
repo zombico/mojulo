@@ -1,4 +1,4 @@
-import { add, sub, scl, cross, unit, dot } from '../../lib/graph/polygonizer/body-relational-vec.js';
+import { add, sub, scl, cross, unit, dot } from '../polygonizer/body-relational-vec.js';
 // Copy the body's shared hip topology onto the trouser boundaries. The
 // trouser leg loft runs through the knee and has independent station names.
 export function joinTrouserSeat(mesh,recipe,prefix='bottom') {
