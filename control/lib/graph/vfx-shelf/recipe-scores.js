@@ -1,7 +1,6 @@
 // Derive dependencies from the existing authored recipe timings. In particular,
 // gate openings and reveals must stay in sync with the unit spawn.
-import { OEM } from './index.js';
-import { score } from './registry.js';
+import { OEM, score } from './score-data.js';
 import { familyScores } from './family-scores.js';
 
 export function recipeScores() {

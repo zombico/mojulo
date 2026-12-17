@@ -176,7 +176,9 @@ Use `vfx.orchestrate` with a supported shelf ID. Each ranked family suggests one
 - `look.fire` gathers, ignites, carries a full-body flame and leaves cinders.
 - `look.power-up` counter-rotates, pauses, releases and disturbs the ground.
 
-The host schedules each binding once at `start + at` in simulation seconds.
+Use the returned top-level `then` in play.cues to run the entire score.
+A custom host can instead schedule each binding once at `start + at`.
+Never run both. Times are simulation seconds.
 For a known impact use `start = hitTime - impact`. Keep damage on its existing
 event. When no lead time is available, prefer the individual contact effect.
 Timing rows annotate the parent, relative offset, relation and source. Moment
@@ -186,7 +188,26 @@ When `adjustable` is true, hold sets the sustained beat in seconds. For
 example it sets the ice shell, current, flame, pause, travel or idle interval. Range is 0.25 to 30, with power-up preparation plus suspension
 limited to eight seconds. Keep world and actor stable. Change event for
 secondary offsets and wake strength. Recasting on one actor refreshes the
-same named visual statuses. The shelf does not schedule camera or actor motion.
+same named visual statuses. In play.cues a slot ignores repeat triggers through its last dispatch.
+This is a one-shot. Ending the trigger does not interrupt pending beats.
+Use manual scheduling for interruptible moves.
+
+```json
+[
+  {"id":"spell","when":{"on":"cast-ice"},"then":{"vfx":{"orchestrate":"look.ice","who":"hero","attach":{"seal":[3,4,0],"shell":"foe","rime":"foe","mist":"foe"},"links":{"mist":{"parent":"shell.end","offset":0.2}}}}},
+  {"id":"pool","when":{"on":"vfx:spell:0:seal"},"then":{"puff":{"at":[3,4,0],"is":"splash","shake":0.1}}}
+]
+```
+
+Each beat emits `vfx:<cue id>:<zero-based then slot>:<beat>`. Use an
+ordinary listener for camera shake, sound or surface response. Only add
+the splash at a known water contact. No fluid solver runs automatically.
+Studio manifest.fxStyle supplies defaults. Explicit score style wins.
+Use the same style at inspection time for matching seconds.
+Attach by actor id or use a world point [x,y,z] for moments and explosions.
+A link names an earlier authored beat or its .end and an offset in seconds
+within ±30. The path to the anchor is locked. Negative end overlaps are
+limited to 80% of the parent span.
 
 
 For example, request a ward with `{"orchestrate":"look.ward","who":"hero","hold":2}`,

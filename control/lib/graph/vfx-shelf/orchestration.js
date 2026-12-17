@@ -1,6 +1,6 @@
 // Author seconds relative to a named parent. Only decorative followers can drift.
 // Existing primitives still own their trajectories, materials and natural tails.
-import { hash } from './index.js';
+import { hash } from './score-data.js';
 import { juiceFloor } from '../scene/juice-style.js';
 import { MOMENTS } from '../playscape/elements/moments.js';
 import { readCastEffect } from '../playscape/ui/cast.js';
@@ -59,12 +59,14 @@ export const orchestrations = Object.freeze(Object.keys(scores));
 const ms = seconds => Math.round(seconds * 1000) / 1000;
 const key = v => Number.isSafeInteger(v) || (typeof v === 'string' && v.length > 0);
 
-function bind(row, who, to, id, spin, wakeHold) {
+function bind(row, who, to, id, spin, wakeHold, placement) {
   const { cue, source, relation, at, seconds, seed } = row;
   const [kind, name] = source.split('.');
+  if (typeof placement === 'string') who = placement;
+  const location = Array.isArray(placement) ? {at:placement} : {who};
   let then;
-  if (kind === 'moment') then = { puff: { who, is: name } };
-  else if (kind === 'explosion') then = { explode: { who, is: name } };
+  if (kind === 'moment') then = { puff: { ...location, is: name } };
+  else if (kind === 'explosion') then = { explode: { ...location, is: name } };
   else if (kind === 'beam') {
     then = { beam: { who, to, is: name, ...(name === 'braid' ? { visualSeed: seed } : {}) } };
   } else {
@@ -80,9 +82,10 @@ function bind(row, who, to, id, spin, wakeHold) {
   return { cue, at, then };
 }
 
-export function orchestrate({ orchestrate: id, who, to, event = 0, world = 0, style = {}, hold, ...rest }) {
+export function orchestrate(request) {
+  const { orchestrate: id, who, to, event = 0, world = 0, style = {}, hold, links = {}, attach = {}, ...rest } = request;
   if (Object.keys(rest).length || typeof id !== 'string' || !Object.hasOwn(scores, id))
-    throw Error('Choose an orchestrate ID from vfx:{} with optional who, to, world, event, style, hold');
+    throw Error('Choose an orchestrate ID from vfx:{} with optional who, to, world, event, style, hold, links, attach');
   if (![world, event].every(key) || (who !== undefined && (typeof who !== 'string' || !who.trim())))
     throw Error('Expected stable world and event keys and a character id');
   if (!style || typeof style !== 'object' || Array.isArray(style)) throw Error('Expected Studio style');
@@ -96,16 +99,38 @@ export function orchestrate({ orchestrate: id, who, to, event = 0, world = 0, st
     hold: hold ?? ms((score.hold ?? 0) * tempo) };
   const identity = hash('oem-score-v1', world, who ?? 0, id), cast = hash(identity, event);
   const spin = identity & 1 ? 1 : -1;
+  const byCue = new Map(score.beats.map(b => [b[0], b]));
+  for (const options of [links, attach]) {
+    if (!options || typeof options !== 'object' || Array.isArray(options) ||
+      Object.keys(options).some(k => !byCue.has(k))) throw Error('Expected links and attach keyed by score cue');
+  }
+  for (const [cue, value] of Object.entries(attach)) {
+    const point = Array.isArray(value) && value.length === 3 && value.every(Number.isFinite);
+    if (!(typeof value === 'string' && value.trim()) && !(point && /^(moment|explosion)\./.test(byCue.get(cue)[1])))
+      throw Error('attach needs an actor id or a moment/explosion point for ' + cue);
+  }
+  // Preserve the entire path to the gameplay marker.
+  const locked = new Set();
+  for (let k = score.anchor; byCue.has(k) && !locked.has(k); k = byCue.get(k)[3].split('.')[0]) locked.add(k);
   const clocks = new Map([['start', 0]]);
   const timing = score.beats.map(([cue, source, relation, parent, delay, span, jitter = 0]) => {
     const seed = hash(cast, cue);
     let offset = ms(tempo * (delay + jitter * (seed / 2147483648 - 1)));
+    if (Object.hasOwn(links, cue)) {
+      const link = links[cue];
+      if (locked.has(cue) || !link || !clocks.has(link.parent) ||
+          !Number.isFinite(link.offset) || Math.abs(link.offset) > 30 ||
+          Object.keys(link).some(k => !['parent','offset'].includes(k)))
+        throw Error('Expected an unlocked beat, earlier parent or parent.end and offset within ±30 seconds for ' + cue);
+      parent = link.parent;
+      offset = ms(link.offset);
+    }
     // Keep a trailing overlap inside the parent when a hold is shortened.
     const end = parent.endsWith('.end');
     const owner = end ? parent.slice(0,-4) : parent;
     const parentSpan = clocks.get(owner + '.end') - clocks.get(owner);
     if (end && offset < 0) offset = Math.max(offset, -ms(parentSpan * .8));
-    if (!end && (relation === 'inheritance' || relation === 'opposition'))
+    if (!end && !Object.hasOwn(links, cue) && (relation === 'inheritance' || relation === 'opposition'))
       offset = ms(Math.min(offset, parentSpan * .8));
     const at = ms(clocks.get(parent) + offset);
     const [kind, name] = source.split('.');
@@ -127,6 +152,6 @@ export function orchestrate({ orchestrate: id, who, to, event = 0, world = 0, st
   if (gatherHold > 8) throw Error('Preparation exceeds the 8 second wake limit');
   if (who === undefined) return { plan };
   const bindings = timing.map(row => bind(row, who, to, id, spin,
-    row === gather ? gatherHold : undefined));
-  return { ...plan, bindings, usage: 'Schedule each then at its at time in simulation seconds. Align impact to the anchor event. Launch is not arrival. The host owns scheduling and damage.' };
+    row === gather ? gatherHold : undefined, attach[row.cue]));
+  return { ...plan, bindings, then: { vfx: request }, usage: 'Use then directly in play.cues or schedule bindings manually. Launch is not arrival. Keep damage on gameplay events.' };
 }

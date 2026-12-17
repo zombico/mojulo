@@ -7,51 +7,8 @@ import { LOOKS, PRINT_NAMES, FILAMENTS } from '../playscape/elements/elements.js
 import { MOMENTS } from '../playscape/elements/moments.js';
 import { EXPLOSIONS } from '../playscape/elements/explosions.js';
 
-// Seconds from the initiating event. A number is an instantaneous trigger,
-// [offset, lifetime] is a sustained status. Simulation owns hits and cancels.
-const beats = {
-  'solar-invocation': [[0, 1.85], [0.42, 2.46], [1.21, 1.85], 2.68, [2.87, 3.65]],
-  'winter-gate': [[0, 1.65], [0.74, 2.6], [1.38, 1.8], 2.18, [2.43, 4.3]],
-  'wyrm-call': [[0, 1.2], [0.25, 1.53], [0.68, 1.44], 1.42, [1.61, 3.3]],
-  'azure-helix': [0],
-  'forked-storm': [0],
-  'hunting-flame': [0],
-  'comet-swarm': [0],
-  'tidal-strike': [0, [0.16, 2.85]],
-  'forge-hit': [0, 0.17],
-  'fault-break': [0, 0.23],
-  'vacuum-collapse': [[0, 1.38], 1.02, 1.38],
-  'storm-step': [0, [0.045, 0.48], 0.54],
-  'jet-start': [0, [0.09, 0.73], 0.88],
-  'petal-step': [
-    [0, 0.94],
-    [0.23, 1.08],
-    [1.06, 1.45],
-  ],
-  'sun-ward': [0, [0.11, 3.75], [3.64, 0.89]],
-  overcharge: [[0, 0.43], [0.14, 1.57], 1.65],
-  'frost-lock': [0, [0.28, 3.48], 3.56],
-  ascend: [
-    [0, 1.82],
-    [0.72, 2.84],
-    [3.23, 2.12],
-  ],
-  'shadow-arrival': [[0, 1.14], 0.89, 1.19],
-  portal: [[0, 1.58], [0.48, 3.35], 3.66],
-  'ash-fall': [[0, 6.8]],
-  'dust-devil': [[0, 3.65]],
-  waypoint: [
-    [0, 3.25],
-    [2.73, 1.06],
-  ],
-  treasure: [[0, 2.68], 2.24],
-};
-export function score(id) {
-  return OEM[id].layers.map(({ cue }, i) => {
-    const b = beats[id][i];
-    return Array.isArray(b) ? { cue, at: b[0], seconds: b[1] } : { cue, at: b };
-  });
-}
+import { score } from './score-data.js';
+export { score };
 const anchor = {
   field: 'ground',
   filaments: 'actor',

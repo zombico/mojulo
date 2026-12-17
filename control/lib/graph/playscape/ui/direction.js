@@ -274,7 +274,7 @@ export function lowerPlay(manifest, { anchors = [], player = null } = {}) {
   // channels as they are (the two share the menus' vars)
   // spots are places like the map's anchors (and the stand points at their doors): a cue's zone, the cast's walks and spawns
   const stood = withStands(anchors || []), spots = readSpots(play), places = [...spots, ...stood];
-  const cues = lowerCues(play, { anchors: [...spotAnchors(play), ...stood], player, places }) || {}, menus = lowerMenus(play, { places }) || {};
+  const cues = lowerCues(play, { fxStyle: manifest.fxStyle, anchors: [...spotAnchors(play), ...stood], player, places }) || {}, menus = lowerMenus(play, { places }) || {};
   const hud = [...lowerParts(play.parts, phasesOf(play)), ...(cues.hud || []), ...(menus.hud || [])];
   const out = hud.length ? { hud } : {};
   const stats = lowerStats(play), rpg = lowerRpg(play), mini = lowerMinigames(play);
@@ -306,7 +306,7 @@ export function lowerPlay(manifest, { anchors = [], player = null } = {}) {
   if (fx && (fx.puffs.length || fx.shake || Object.keys(fx.beams).length)) out.cast = true;
   // the looks its statuses wear, by status name (the first a name is given wins; the laws say when two differ)
   const looks = {};
-  for (const t of [...readCues(play).flatMap((c) => c.then), ...readMenus(play).flatMap((m) => m.picks.flatMap((p) => p.then))]) if (t.kind === 'cast' && t.op === 'status' && !looks[t.is]) looks[t.is] = t.look;
+  for (const t of [...readCues(play, undefined, manifest.fxStyle).flatMap((c) => c.then), ...readMenus(play).flatMap((m) => m.picks.flatMap((p) => p.then))]) if (t.kind === 'cast' && t.op === 'status' && !looks[t.is]) looks[t.is] = t.look;
   if (Object.keys(looks).length) out.looks = looks;
   const u = play.ui;
   if (isObj(u) && isObj(u.guide)) {
