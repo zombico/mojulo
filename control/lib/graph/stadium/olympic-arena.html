@@ -10,11 +10,12 @@ main{flex:1;position:relative;min-height:0;overflow:hidden;touch-action:none;bac
 #pad{display:none}#pad button{font-size:16px;min-width:37px;user-select:none}
 @media(pointer:coarse){#pad.play{display:flex;gap:4px}}
 @media(max-width:850px){header,footer{padding:7px;gap:6px}nav,.tools{gap:4px}button{padding:7px 8px;font-size:11px}#sun{width:28px;height:28px}b{font-size:14px}small{font-size:8px}#hint{font-size:11px}nav{width:100%}nav button{flex:auto}}
+@media(max-width:520px){footer .tools{width:100%;justify-content:space-between;gap:2px}footer button{padding:8px 5px}nav button{padding:7px 4px}}
 </style>
 <header><div class="brand"><canvas id="sun" width="96" height="96"></canvas><div><small>SOLAR FESTIVAL</small><b>Mojulo Olympics</b></div></div>
 <div class="tools"><button id="watch">Watch</button><button id="play">Play</button></div><nav></nav></header>
 <main><canvas id="world"></canvas><div id="error">Building the stadium…</div></main>
-<footer><div class="tools"><button id="tv">Broadcast</button><button id="wide">Stadium</button><button id="pause">Pause</button><button id="restart">Restart</button></div><div id="hint"></div><div id="pad"></div></footer>
+<footer><div class="tools"><button id="tv">Broadcast</button><button id="wide">Stadium</button><button id="stands">Stands</button><button id="light" title="Cycle lighting">Day</button><button id="pause">Pause</button><button id="restart">Restart</button></div><div id="hint"></div><div id="pad"></div></footer>
 <script type="module">
 const $=s=>document.querySelector(s),wrap=$('main');
 try{
@@ -33,13 +34,74 @@ for(let i=0;i<rgb.length;i+=3){
 }
 geo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(buf,0,count),3));
 geo.setAttribute('color',new THREE.BufferAttribute(rgb,3,true));
-shell.add(new THREE.Mesh(geo,new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide})));
+geo.computeVertexNormals();
+const bowlMesh=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide}));
+bowlMesh.castShadow=bowlMesh.receiveShadow=true;
+shell.add(bowlMesh);
 function plane(parent,w,h,x,y,z,color){
- const obj=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color,side:THREE.DoubleSide}));
+ const geo=new THREE.PlaneGeometry(w,h);
+ const surface=color!==0xffffff;
+ if(surface){
+  const uv=geo.attributes.uv;
+  for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*w/6,uv.getY(i)*h/6);
+ }
+ const obj=new THREE.Mesh(geo,surface?new THREE.MeshLambertMaterial({color,map:turf}):new THREE.MeshBasicMaterial({side:THREE.DoubleSide}));
+ obj.receiveShadow=surface;
  obj.position.set(x,y,z);parent.add(obj);return obj
 }
 world.fog=new THREE.Fog(0xbdddf7,185,365);
-plane(shell,4000,4000,0,0,-.38,0x53875a);
+/*grandstand*/
+/*audience*/
+const stand=standStructure(THREE,shell,/*plan*/);
+const animateCrowd=standCrowd(THREE,shell,spectators(/*treads*/,/*occupancy*/,/*seed*/));
+const sun=new THREE.DirectionalLight(),sky=new THREE.HemisphereLight(0xf6faff,0xb7cdb9);
+sky.position.set(0,0,1);
+world.add(sun,sky);
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFShadowMap;
+renderer.shadowMap.autoUpdate=false;
+sun.castShadow=true;
+Object.assign(sun.shadow.camera,{left:-127,right:127,bottom:-119,top:119,near:1,far:550});
+sun.shadow.camera.up.set(0,0,1);
+sun.shadow.camera.updateProjectionMatrix();
+sun.shadow.mapSize.set(2048,2048);
+sun.shadow.normalBias=.15;
+sun.shadow.bias=-.00025;
+const hours=[
+ ['Day',0xc1ddfa,0xfff7ed,[102,-108,160],1.8,2.25],
+ ['Sunset',0xffc797,0xffb368,[183,-112,73],1.47,3.95],
+ ['Night',0x132143,0xc9e4ff,[50,24,202],.82,1.4]
+];
+const floods=[];
+for(const x of [-65,65])for(const y of [-47,47]){
+ const lamp=new THREE.PointLight(0xd5e7ff,0,155,2);
+ lamp.position.set(x,y,30);world.add(lamp);floods.push(lamp);
+}
+let hour=1;
+function lightScene(){
+ const [name,haze,tint,at,ambient,intensity]=hours[hour];
+ sky.intensity=ambient;sun.color.setHex(tint);sun.position.set(...at);sun.intensity=intensity;
+ for(const lamp of floods)lamp.intensity=hour===2?4800:hour===1?800:0;
+ world.background=new THREE.Color(haze);world.fog.color.copy(world.background);
+ $('#light').textContent=name;
+ renderer.shadowMap.needsUpdate=true;
+}
+$('#light').onclick=()=>{hour=(hour+1)%hours.length;lightScene()};
+lightScene();
+// Shared repeatable grain. World-space tile sizes stay stable across field changes.
+const grain=document.createElement('canvas');grain.width=grain.height=256;
+const brush=grain.getContext('2d'),pixels=brush.createImageData(256,256);
+let rng=43;
+for(let i=0;i<pixels.data.length;i+=4){
+ rng=(Math.imul(rng,1664525)+1013904223)>>>0;
+ const v=196+(rng>>>26);
+ pixels.data.set([v,v,v,255],i);
+}
+brush.putImageData(pixels,0,0);
+const turf=new THREE.CanvasTexture(grain);
+turf.wrapS=turf.wrapT=THREE.RepeatWrapping;turf.anisotropy=4;
+plane(shell,4000,4000,0,0,-.38,0x467654);
+plane(shell,126,84,0,0,-.18,0x428550);
 for(let i=-5;i<5;i+=2)plane(shell,124,8,0,8*i+4,-.16,0x478e59);
 const board=document.createElement('canvas');board.width=1024;board.height=288;
 const ink=board.getContext('2d'),texture=new THREE.CanvasTexture(board);texture.colorSpace=THREE.SRGBColorSpace;
@@ -58,7 +120,7 @@ if(art){
  const img=new Image();img.src=art;await img.decode();
  ctx.drawImage(img,0,img.height/2,img.width/2,img.height/2,0,0,96,96);
 }
-let active,playing=false,overview=true,paused=false,tick=0,az=.42,tilt=.56,drag=null;
+let stands=false,active,playing=false,overview=true,paused=false,tick=0,az=.48,tilt=.59,drag=null;
 const cache=new Map();
 function display(){
  const v=active.api.state;
@@ -100,7 +162,7 @@ function mount(event,key){
  // Move only the event. All sport and camera coordinates remain local.
  group.position.set(...event.offset);world.add(group);
  game.api.run(0);game.step(0);
- const slot={...game,group,layer,camera,input,key,event,elapsed:0};cache.set(key,slot);return slot;
+ const slot={response:audienceResponse(),...game,group,layer,camera,input,key,event,elapsed:0};cache.set(key,slot);return slot;
 }
 function resize(){
  renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(wrap.clientWidth,wrap.clientHeight,false);
@@ -112,10 +174,10 @@ function resize(){
 }
 const pressed=(b,on)=>b.setAttribute('aria-pressed',on);
 function update(){
- pressed($('#play'),playing);pressed($('#watch'),!playing);pressed($('#wide'),overview);pressed($('#tv'),!overview);
+ pressed($('#play'),playing);pressed($('#watch'),!playing);pressed($('#wide'),overview&&!stands);pressed($('#stands'),stands);pressed($('#tv'),!overview);
  $('#pause').textContent=paused?'Resume':'Pause';
  [...$('nav').children].forEach((b,i)=>pressed(b,active.event===events[i]));
- $('#hint').textContent=overview?'Drag to orbit · Broadcast for the action':playing?active.event.keys:'Exhibition · Switch events to pause and return';
+ $('#hint').textContent=stands?'Spectator camera · Live crowd reactions':overview?'Drag to orbit · Broadcast for the action':playing?active.event.keys:'Exhibition · Switch events to pause and return';
  $('#pad').className=playing?'play':'';
  active.layer.style.visibility=overview?'hidden':'visible';
 }
@@ -137,12 +199,13 @@ for(const event of events){
  const b=document.createElement('button');b.textContent=event.title;
  b.onclick=()=>select(event);$('nav').appendChild(b)
 }
-$('#play').onclick=()=>{playing=true;overview=false;select(active.event,true)};
+$('#play').onclick=()=>{playing=true;stands=false;overview=false;select(active.event,true)};
 $('#watch').onclick=()=>{playing=false;select(active.event)};
 $('#restart').onclick=()=>select(active.event,true);
 $('#pause').onclick=()=>{paused=!paused;active.input.dispatchEvent(new Event('blur'));update()};
-$('#wide').onclick=()=>{overview=true;update()};
-$('#tv').onclick=()=>{overview=false;update()};
+$('#stands').onclick=()=>{overview=true;stands=true;update()};
+$('#wide').onclick=()=>{stands=false;overview=true;update()};
+$('#tv').onclick=()=>{stands=false;overview=false;update()};
 for(const type of ['keydown','keyup','blur'])window.addEventListener(type,e=>{
  if(type==='keydown'&&paused)return;
  if(e.code==='Space'||e.code?.startsWith('Arrow'))e.preventDefault();
@@ -153,7 +216,7 @@ for(const [code,label] of Object.entries({KeyA:'←',KeyW:'↑',KeyS:'↓',KeyD:
  b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);active.input.dispatchEvent(new KeyboardEvent('keydown',{code}))};
  b.onlostpointercapture=()=>active.input.dispatchEvent(new KeyboardEvent('keyup',{code}));
 }
-wrap.onpointerdown=e=>{if(overview){drag=[e.clientX,e.clientY];wrap.setPointerCapture(e.pointerId)}};
+wrap.onpointerdown=e=>{if(overview&&!stands){drag=[e.clientX,e.clientY];wrap.setPointerCapture(e.pointerId)}};
 wrap.onpointermove=e=>{if(drag){az-=(e.clientX-drag[0])*.007;tilt=Math.max(.18,Math.min(1.48,tilt+(e.clientY-drag[1])*.006));drag=[e.clientX,e.clientY]}};
 wrap.onlostpointercapture=()=>drag=null;
 addEventListener('resize',resize);select(events[0]);$('#error').hidden=true;
@@ -161,10 +224,16 @@ let prev=performance.now();
 function frame(now){
  const dt=Math.min(.1,(now-prev)/1000);prev=now;
  if(!paused){active.elapsed+=dt;active.step(active.elapsed)}
+ const reaction=active.response(active.api.state.calls,active.elapsed);
+ animateCrowd(active.elapsed,reaction,overview&&!stands&&reaction.energy<.18);
+ stand.color.setRGB(1,1-reaction.energy*.25,1-reaction.energy*.65);
  if(now-tick>150){screenFeed();tick=now}
- if(overview){
-  const r=211*Math.max(1,1.58/cam.aspect);
-  world.fog.near=r+43;world.fog.far=r+160;cam.far=r+1600;
+ if(stands){
+  world.fog.near=112;world.fog.far=258;
+  cam.fov=54;cam.position.set(48,-77,12);cam.lookAt(-12,-45,4);
+ }else if(overview){
+  const r=218*Math.max(1,1.58/cam.aspect);
+  world.fog.near=r+65;world.fog.far=r+240;cam.far=r+1600;
   cam.fov=48;cam.position.set(r*Math.sin(az)*Math.cos(tilt),-r*Math.cos(az)*Math.cos(tilt),r*Math.sin(tilt));
   cam.lookAt(0,0,5);
  }else{

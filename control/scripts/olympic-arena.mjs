@@ -3,7 +3,7 @@ import {readFileSync,writeFileSync} from 'node:fs';
 import {gzipSync} from 'node:zlib';
 import {stadiumProgramme} from '../lib/graph/stadium/programme.js';
 import {bowlOf} from '../lib/graph/stadium/bowl-plan.js';
-import {bowlFaces} from '../lib/graph/stadium/bowl.js';
+import {bowlFaces,ringPoint} from '../lib/graph/stadium/bowl.js';
 import {LIGHT} from '../lib/graph/roads/road-faces.js';
 import {meetManifest,meetArenaData} from '../lib/graph/contest/meet-arena.js';
 import {matchManifest,matchArenaData} from '../lib/graph/contest/match-arena.js';
@@ -29,28 +29,23 @@ const events=schedule.map(([id,title,type,opts,keys])=>{
 const {stadium:S,slots}=stadiumProgramme(events,{preset:'olympic',seed:3});
 const bowl=bowlFaces(bowlOf(S),{centre:[0,0],half:[S.field.w/2,S.field.d/2],light:LIGHT,look:S.look,tagSeats:true,infield:corners=>({corners,fill:"#428451"})});
 const xyz=[],rgb=[],screens=[];
-// Two rows of cheap spectator silhouettes per paired tread, batched with the bowl.
-let seed=S.seed;
-const roll=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
-function fan([a,b,c,d]){
- const mix=(a,b,f)=>a.map((x,i)=>x+(b[i]-x)*f);
- for(const t of [.25,.75]){
-  const u=mix(a,d,t),v=mix(b,c,t),len=Math.hypot(v[0]-u[0],v[1]-u[1]);
-  const n=Math.round(len/.72);
-  for(let j=0;j<n;j++){
-   if(roll()>S.bowl.crowd)continue;
-   const [x,y,z]=mix(u,v,(j+.5)/n),h=.65+roll()*.22;
-   const point=(w,k)=>[x+w*(v[0]-u[0])/len,y+w*(v[1]-u[1])/len,z+k];
-   const shirt=[0x183162,0xf5bb29,0x456994,0xc03f48,0xefece4,0x166a89][Math.floor(roll()*6)];
-   face([point(-.27,0),point(.27,0),point(.19,h),point(-.19,h)],shirt);
-   face([point(-.12,h),point(.12,h),point(.1,h+.23),point(-.1,h+.23)],roll()<.5?0x533830:0xd99574);
-  }
- }
-}
+const treads=[];
+const B=bowlOf(S);
+const ring=(k,o,h)=>ringPoint([0,0],bowl.half,B.shape,o,k*2*Math.PI/B.segs,h);
+const boxes=B.gap+B.tiers[0].rows*B.tiers[0].tread+B.concourse;
+const level=1.1+B.tiers[0].rows*B.tiers[0].rise+B.boxes;
+const plan=Array.from({length:B.segs},(_,k)=>{
+ const rim=i=>ring(i,bowl.outer+.5,bowl.roofZ+.25);
+ const eave=i=>ring(i,bowl.inner,bowl.roofZ-1.44);
+ const ledge=i=>ring(i,boxes-.2,level);
+ const boards=i=>ring(i,B.gap-.62,.61);
+ return {a:rim(k),b:eave(k),c:rim(k+1),d:eave(k+1),foot:ring(k,bowl.outer+1.2,0),
+  lip:ledge(k),edge:ledge(k+1),base:boards(k),wall:boards(k+1),portal:k%12===6};
+});
 for(const {corners,fill,glow,seating} of bowl.faces){
- if(seating)fan(corners);
+ if(seating)treads.push(corners);
  if(glow && fill===S.colours.screen) screens.push(corners);
- face(corners,parseInt(fill.slice(1),16));
+ face(corners,seating?0x213965:parseInt(fill.slice(1),16));
 }
 function face(corners,c){
  for(let i=2;i<corners.length;i++)for(const p of [corners[0],corners[i-1],corners[i]]){
@@ -74,7 +69,10 @@ const uri=s=>'data:text/javascript;base64,'+Buffer.from(s).toString('base64');
 const mod=uri(vendor('three.module').replaceAll('"./three.core.min.js"', '"'+uri(vendor('three.core'))+'"'));
 const art=process.argv[2]?'data:image/png;base64,'+readFileSync(process.argv[2]).toString('base64'):'';
 let out=readFileSync(new URL('../lib/graph/stadium/olympic-arena.html',import.meta.url),'utf8');
-for(const [key,value] of Object.entries({vendor:mod,art,programme,screens,packed:bytes.toString('base64'),count:xyz.length})){
+const moduleText=name=>readFileSync(new URL('../lib/graph/stadium/'+name+'.js',import.meta.url),'utf8');
+out=out.replace('/*grandstand*/',()=>moduleText('grandstand').replaceAll('export function','function'))
+ .replace('/*audience*/',()=>moduleText('audience').replaceAll('export function','function'));
+for(const [key,value] of Object.entries({plan,treads,occupancy:B.crowd,seed:S.seed,vendor:mod,art,programme,screens,packed:bytes.toString('base64'),count:xyz.length})){
  out=out.replace('/*'+key+'*/',()=>JSON.stringify(value).replace(/</g,'\\u003c'));
 }
 writeFileSync('Olympic-Arena.html',out.replace('/*channels*/',()=>factories.join(',\n')));
