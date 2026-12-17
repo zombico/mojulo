@@ -26,7 +26,7 @@ body{background:#130f0e}button,select{background:#271e19;border-color:#503c30;co
 <script type=module>
 // Positions in millimetres. Every child owns a pivot in its parent's joint frame,
 // a centre relative to the pivot, and an independent exploded-view offset.
-const {performanceRig={stances:{},attacks:{}},armory,optics,assets,rig,center,height,motion,origin,title,grains}=/*ASSEMBLY*/;
+const {performanceRig={stances:{},attacks:{}},armory,optics,assets,originalRig,upperBinding,lowerBinding,fringe,rig,center,height,motion,origin,title,grains}=/*ASSEMBLY*/;
 document.title=title;document.querySelector('h1').textContent=title;
 document.querySelector('aside p').textContent=grains+' grains · '+rig.length+' mounts';
 const layers=document.querySelector('#layers');
@@ -54,10 +54,15 @@ if(armory){
 const action=document.querySelector('#action'),clock=document.querySelector('#clock'),spread=document.querySelector('#spread');
 if(motion!=='biped')document.querySelector('#pose').hidden=true;
 const dragIndex=rig.findIndex(n=>n.drag);
-const articulated=rig.some(n=>n.digit)&&dragIndex>=0&&['waist','trunk','head','armL','armR','legL','legR','footL','footR','gripL','gripR'].every(id=>rig.some(n=>n.id===id));
+const overlayJoints={};
+for(const n of rig){
+ const key=({pelvis:'waist',torso:'trunk',head:'head',upperArm:'arm',forearm:'wrist',hand:'grip',thigh:'leg',shin:'calf',foot:'foot'})[n.role];
+ if(key)overlayJoints[key+(n.s===1?'L':n.s===-1?'R':'')]=n.id;
+}
+const articulated=['waist','trunk','head',...['arm','wrist','grip','leg','calf','foot'].flatMap(k=>[k+'L',k+'R'])].every(k=>overlayJoints[k]);
 const curl=document.querySelector('#curl'),autoCurl=document.querySelector('#autoCurl');
 const expression=()=>articulated&&!autoCurl.checked?Number(curl.value)/100:null;
-document.querySelector('#gesture').hidden=!articulated;
+document.querySelector('#gesture').hidden=!articulated||!rig.some(n=>n.digit&&!(n.digit.held??(n.s>0)));
 curl.oninput=()=>{autoCurl.checked=false;clock.dispatchEvent(new Event('input'))};
 autoCurl.onchange=()=>clock.dispatchEvent(new Event('input'));
 const mode=document.querySelector('#kinematics'),overlay=document.querySelector('#bones');
@@ -69,7 +74,10 @@ function previewPose(rows,w,h,scale,shift=0){
   for(const row of rows){row.t=add(row.t,[0,-rise,0]);row.anchor=add(row.anchor,[0,-rise,0])}
  }
  const nodes=Object.fromEntries(rig.map((n,i)=>[n.id,rows[i]]));
- const at=(id,offset)=>offset?add(nodes[id].t,vec(nodes[id].m,offset)):nodes[id].anchor;
+ const at=(id,offset)=>{
+  const row=nodes[overlayJoints[id]??id];
+  return offset?add(row.t,vec(row.m,offset)):row.anchor;
+ };
  if(mode.value==='hand'){
   const focus=at('gripR',[-22,-134,0]);
   for(const row of rows){
@@ -92,22 +100,29 @@ function previewPose(rows,w,h,scale,shift=0){
  function dot(p,c,r){
   ctx.fillStyle=c;ctx.beginPath();ctx.arc(...xy(p),r*u,0,7);ctx.fill();
  }
- const chest=at('trunk',[0,424,0]),hip=at('waist'),neck=at('head'),head=at('head',[0,176,35]);
+ const marks=rows.landmarks;
+ const chest=marks?.neckHub??at('trunk',[0,424,0]),hip=at('waist'),neck=at('head'),head=at('head',[0,176,35]);
  const floor=at('footL',[0,-122,0]);
  line([add(floor,[-1800,0,0]),add(floor,[1800,0,0])],'#374351',1.8);
  line([at('legR'),hip,at('legL')],white,9);
- line([hip,at('trunk'),chest,neck,head],white,10);
+ line([hip,marks?.navel??at('trunk'),chest,neck,head],white,10);
  line([at('armR'),chest,at('armL')],white,9);
  line([at('armR'),at('trunk'),at('armL')],'#60717d',2);
  dot(head,white,39);dot(head,base,35);line([head,at('head',[0,148,185])],gold,5);
  for(const side of ['R','L']){
   const c=side==='R'?blue:gold;
   const arm=['arm','wrist','grip'].map(id=>at(id+side)),leg=['leg','calf','foot'].map(id=>at(id+side));
+  if(marks){
+   const [a,b,d]=['scapulaAcr','scapulaSup','scapulaInf'].map(key=>marks[key+side]);
+   line([a,b,d,a],'#69e2b0',5);
+   line([marks['clavicle'+side],arm[0]],'#ffc276',7);
+  }
   line(leg,c,11);line(arm,c,9);
   line([leg[2],at('foot'+side,[0,-105,-75]),at('foot'+side,[0,-105,255]),leg[2]],c,5);
   for(const p of [...arm,...leg]){dot(p,c,12);dot(p,base,7)}
   for(let d=0;d<5;d++){
    const joints=rig.filter(n=>n.digit?.index===d&&n.layer===0&&n.s===(side==='L'?1:-1));
+   if(joints.length!==3||!joints[2].tip)continue;
    const pts=joints.map(n=>at(n.id));
    line([arm[2],...pts,at(joints[2].id,joints[2].tip)],c,2.6);
    for(const p of pts)dot(p,white,2);
@@ -124,11 +139,13 @@ function previewPose(rows,w,h,scale,shift=0){
  return rows;
 }
 
-if(articulated){
+const hasMoves=Object.keys(performanceRig.stances).length+Object.keys(performanceRig.attacks).length>0;
+if(hasMoves){
+ if(performanceRig.authoredOnly)action.replaceChildren();
  for(const name of [...Object.keys(performanceRig.stances),...Object.keys(performanceRig.attacks)])action.add(new Option(name,name));
- action.value=Object.keys(performanceRig.stances)[0]||'Watch';
+ action.value=(fringe?.lateral&&Object.keys(performanceRig.attacks).at(-1))||(upperBinding&&Object.keys(performanceRig.attacks)[0])||Object.keys(performanceRig.stances)[0]||'Watch';
 }
-if(dragIndex>=0){
+if(hasMoves||dragIndex>=0){
  const play=document.createElement('button');
  play.textContent='Play motion';action.parentElement.after(play);
  let playing=false,start;
@@ -145,207 +162,20 @@ if(dragIndex>=0){
   if(playing){if(+clock.value>=5)clock.value=0;start=performance.now()-1000*Number(clock.value);requestAnimationFrame(step)}
  };
 }
-const labels=['#6999dc','#ffbb36','#fff0bf','#e04375','#ab6746','#4ad8c2'];
-const rad=Math.PI/180;
-const mul=(a,b)=>a.map((_,i)=>[0,1,2].reduce((v,k)=>v+a[i-i%3+k]*b[k*3+i%3],0));
-const vec=(a,v)=>[0,3,6].map(i=>a[i]*v[0]+a[i+1]*v[1]+a[i+2]*v[2]);
-const add=(a,b)=>a.map((x,i)=>x+b[i]);
-function rot(x=0,y=0,z=0){
- const [a,b,c]=[x,y,z].map(v=>Math.cos(v*rad)),[d,e,f]=[x,y,z].map(v=>Math.sin(v*rad));
- return mul(mul([c,-f,0,f,c,0,0,0,1],[b,0,e,0,1,0,-e,0,b]),[1,0,0,0,a,-d,0,d,a]);
+const labels=['#6999dc','#ffbb36','#fff0bf','#e04375','#ab6746','#4ad8c2','#ec5581'];
+const fabricFrame=(/*FABRIC*/);
+const createSampler=(/*PERFORMANCE*/);
+const {pose:solvedPose,rad,mul,vec,add,minus,rot}=createSampler({rig,upperBinding,lowerBinding,fringe,origin,center,motion,performanceRig});
+const rawPose=originalRig&&createSampler({rig:originalRig,fringe:fringe?.lateral?{...fringe,lateral:undefined}:fringe?.continuous&&!fringe.draped?fringe:undefined,upperBinding:lowerBinding||fringe?upperBinding:undefined,lowerBinding:fringe?lowerBinding:undefined,origin,center,motion,performanceRig}).pose;
+let pose=solvedPose;
+if(rawPose){
+ const toggle=document.createElement('button');
+ toggle.id='equipment';
+ const refresh=()=>{toggle.textContent=fringe?.lateral?(pose===solvedPose?'After · Billow and twist':'Before · Forward bend'):fringe?.mixed?(pose===solvedPose?'After · Garments':'Before · Original mounts'):fringe?.draped?(pose===solvedPose?'After · Flowing cloth':'Before · Fixed cloth'):fringe?.continuous?(pose===solvedPose?'After · Continuous bend':'Before · Three panels'):fringe?(pose===solvedPose?'After · Mugen':'Before · Independent straps'):lowerBinding?(pose===solvedPose?'After · Vajra legs':'Before · Original legs'):upperBinding?(pose===solvedPose?'After · Vajra body':'Before · Clavicle only'):pose===solvedPose?'After · Fitted equipment':'Before · Original mounts'};
+ refresh();action.parentElement.after(toggle);
+ toggle.onclick=()=>{pose=pose===solvedPose?rawPose:solvedPose;refresh();clock.dispatchEvent(new Event('input'))};
 }
-// Same Verlet gravity, ground damping and distance constraints as flail-drag.js.
-// Fixed ticks make a scrubbed inspection repeatable, even after a camera change.
-let track;
-function chainAt(time,action,spread){
- const {links:n,slack,radius}=rig[dragIndex].drag;
- const tick=60,settle=36,frame=settle+Math.round(time*tick),key=action+'/'+spread;
- const tip=t=>pose(t,action,spread,0,0,true);
- if(track?.key!==key){
-  const p=tip(0),len=Math.max(300,p[1]-radius)*slack/n;
-  const pts=[p];
-  for(let i=1;i<=n;i++){
-   const a=pts[i-1],dy=Math.min(len,Math.max(0,a[1]-radius)),run=Math.sqrt(len*len-dy*dy);
-   pts.push(add(a,[run*.42,-dy,-run*.9075]));
-  }
-  track={key,len,frames:[pts],prev:pts.map(p=>p.slice())};
- }
- const {frames,len,prev}=track;
- while(frames.length<=frame){
-  const pts=frames.at(-1).map(p=>p.slice());
-  const now=Math.max(0,frames.length-settle)/tick;
-  const strike=Object.hasOwn(performanceRig.attacks,action);
-  const guards=[];
-  pts[0]=pose(now,action,spread,0,0,true,null,strike?guards:null);
-  const braking=strike&&now>2.48?Math.max(.905,1-(now-2.48)*.48):1;
-  for(let i=1;i<=n;i++){
-   const p=pts[i],q=prev[i],k=p[1]<=(i===n?radius:22)+2?.82:.995;
-   for(let j=0;j<3;j++){
-    const v=(p[j]-q[j])*(j===1?.995:k)*braking;
-    q[j]=p[j];p[j]+=v-(j===1?9800/tick**2:0);
-   }
-   if(frames.length>settle&&action==="March"&&p[1]<=radius+2)p[2]-=1.8;
-  }
-  for(let it=0;it<(strike?48:24);it++){
-   for(let i=0;i<n;i++){
-    const a=pts[i],b=pts[i+1],d=Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2])||1;
-    const w=i===0?0:i===n-1?.84:.5;
-    for(let j=0;j<3;j++){
-     const delta=(b[j]-a[j])*(1-len/d);
-     a[j]+=w*delta;b[j]-=(1-w)*delta;
-    }
-   }
-   if(strike&&it%3===2)for(let i=1;i<=n;i++){
-    const p=pts[i];
-    for(const [c,r] of guards){
-     const dx=p[0]-c[0],dy=p[1]-c[1],dz=p[2]-c[2],limit=r+(i===n?radius:18);
-     const d2=dx*dx+dy*dy+dz*dz;
-     if(d2>=limit*limit)continue;
-     const push=limit/Math.sqrt(d2||1)-1;
-     p[0]+=dx*push;p[1]+=dy*push;p[2]+=dz*push;
-    }
-   }
-   for(let i=1;i<=n;i++)pts[i][1]=Math.max(pts[i][1],i===n?radius:22);
-  }
-  frames.push(pts);
- }
- // A deterministic sample of the last third of a second of scraping.
- const sparks=[];
- for(let h=0;h<rig[dragIndex].drag.sparks;h++){
-  const age=(h*7+frame)%20,j=frame-age;
-  if(j<=settle)continue;
-  const a=frames[j-1][n],b=frames[j][n],dx=b[0]-a[0],dz=b[2]-a[2],d=Math.hypot(dx,dz);
-  if(b[1]>radius+3 || (d*tick<300 && (a[1]-b[1])*tick<2500))continue;
-  const t=age/tick,angle=j*2.39996,up=1400+1100*(1+Math.sin(j*3.17));
-  const x=1100*Math.cos(angle)-900*dx/(d||1),z=1100*Math.sin(angle)-900*dz/(d||1);
-  const y=14+up*t-4900*t*t;
-  if(y>0)sparks.push({p:[b[0]+x*t,y,b[2]+z*t],r:rot(0,-Math.atan2(z,x)/rad,Math.atan2(up-9800*t,Math.hypot(x,z))/rad)});
- }
- return {pts:frames[frame],sparks};
-}
-function hang(rows,{pts,sparks},view){
- const n=pts.length-1;
- for(let j=0;j<rig[dragIndex].drag.sparks;j++){
-  const dot=sparks[j],t=dot?vec(view,dot.p.map((v,k)=>v-center[k])):[50000,50000,0];
-  rows[dragIndex+n+2+j]={t,anchor:t,m:dot?mul(view,dot.r):view};
- }
- for(let i=0;i<=n;i++){
-  const a=pts[i],b=pts[i+1]||a;
-  const t=vec(view,a.map((v,j)=>(v+b[j])/2-center[j]));
-  const d=b.map((v,j)=>v-a[j]),l=Math.hypot(...d)||1;
-  const [x,y,z]=d;
-  const m=i===n?rot(0,a[2]*.12,a[0]*.12):mul(rot(0,-Math.atan2(z,x)/rad),rot(i%2*90,0,Math.asin(Math.min(1,Math.max(-1,y/l)))/rad));
-  if(i<n)for(const j of [0,3,6])m[j]*=(l+14)/68;
-  rows[dragIndex+1+i]={m:mul(view,m),t,anchor:t};
- }
-}
-// Action keys sit in the source recipe. All poses use the same grounded leg solver.
-function performancePose(action,time){
- const {stances,attacks}=performanceRig;
- if(Object.hasOwn(stances,action))return stances[action];
- if(!Object.hasOwn(attacks,action))return null;
- const keys=attacks[action].keys;
- const index=keys.findIndex(([at])=>at>=time);
- if(index<=0)return keys[index===0?0:keys.length-1][1];
- const [t0,a]=keys[index-1],[t1,b]=keys[index];
- const x=(time-t0)/(t1-t0),f=x*x*(3-2*x);
- const lerp=(a,b)=>a+(b-a)*f;
- return Object.fromEntries(Object.entries(a).map(([k,v])=>[k,Array.isArray(v)?v.map((n,j)=>lerp(n,b[k][j])):lerp(v,b[k])]));
-}
-const minus=(a,b)=>a.map((v,i)=>v-b[i]);
-const times=(a,k)=>a.map(x=>x*k);
-const normalize=a=>times(a,1/(Math.hypot(...a)||1));
-const perpendicular=([a,b,c],[d,e,f])=>[b*f-c*e,c*d-a*f,a*e-b*d];
-// Two-link IK. Each leg bends towards its toe, independently of pelvis yaw.
-function plantLeg(hip,ankle,u,l,turn){
- const delta=minus(ankle,hip),d=Math.hypot(...delta),axis=normalize(delta);
- const side=normalize(perpendicular(vec(rot(0,turn),[0,0,1]),axis));
- const along=(u*u-l*l+d*d)/(2*d),forward=perpendicular(axis,side);
- const knee=add(add(hip,times(axis,along)),times(forward,Math.sqrt(Math.max(0,u*u-along*along))));
- function frame(a,b){
-  const y=normalize(minus(a,b)),z=perpendicular(side,y);
-  return [0,1,2].flatMap(i=>[side[i],y[i],z[i]]);
- }
- return [frame(hip,knee),frame(knee,ankle)];
-}
-function gesture(d,s,stance,wave,phase,manual){
- const {index:i,link:j,weight:w}=d;
- const pulse=.5-.5*Math.cos(phase+(i-2)*.34);
- const open=[-10,-16,-22,-30,-39],closed=[21,58,49,41,32];
- const pressure=s>0?(i===0?1.5:1)*wave:manual!==null?open[i]+manual*(closed[i]-open[i]):stance?stance.curl[i]+stance.pulse[i]*pulse:(2+i)*wave;
- const curl=pressure*w;
- if(!i)return rot(j?curl:-curl,0,0);
- return rot(0,j?0:s*(2.5-i)*Math.max(0,-pressure)*.26,-s*curl);
-}
-export function pose(time,action,spread,yaw,tilt=0,tipOnly=false,manual=null,guards=null){
- const frames=Object.create(null),view=rot(tilt,yaw);
- const walk=action==='March', salute=action==='Salute';
- const phase=time*Math.PI*2/(walk?1.65:5);
- const wave=Math.sin(phase),lift=(.5-.5*Math.cos(phase))**1.65;
- const st=performancePose(action,time);
- const root=st?[st.shift+6*wave,st.height+5*wave,-st.shift*.45]:origin;
- const legs={};
- const result=rig.map(({role,id,parentId,s,at,offset,apart,rotate=[0,0,0]},resultIndex)=>{
-  const parent=frames[parentId]||{r:rot(),p:root};
-  const stride=s*wave,raise=salute&&s===-1?lift:0;
-  const bend=walk?5+31*Math.max(0,s*Math.cos(phase)):0;
-  const angles={
-   pelvis:[0,walk?4*wave:0,0],
-   drape:[-6-(walk?9+5*Math.cos(2*phase):2*wave),0,0],
-   torso:[walk?4:wave,walk?-10*wave:5*wave,0],
-   head:[salute?14*lift:3*wave,walk?6*wave:25*wave,2*wave],
-   jaw:[(walk?2:13)*lift,0,0],
-   shoulder:[0,0,s*(7+raise*16)],
-   upperArm:[(walk?24*stride:3*wave)-36*raise,0,s*(11+raise*24)],
-   forearm:[-10-68*raise-(walk?9:0),0,-s*(6+raise*49)],
-   hand:[0,0,-s*raise*18],
-   thigh:[walk?-23*stride-6:-2,0,s*(walk?3:6)],
-   knee:[bend*.5,0,0],shin:[bend,0,0],foot:[walk?23*stride+6-bend:2,s*10,-s*(walk?3:6)]
-  };
-  let r=mul(parent.r,rot(...add(rotate,motion==="biped"&&Object.hasOwn(angles,role)?angles[role]:[0,0,0])));
-  const node=rig[resultIndex];
-  const p=add(parent.p,vec(parent.r,add(at,apart.map(v=>v*spread))));
-  if(node.digit)r=mul(parent.r,gesture(node.digit,s,st,wave,phase,manual));
-  if(st){
-   const k=s===1?'L':'R',turn=s>0?23:-9;
-   const anglesByRole={pelvis:[0,st.turn,0],torso:add(st.torso,[wave,0,0]),head:add(st.head,[0,3*wave,0]),
-    upperArm:add(st['arm'+k],[2*wave,0,0]),forearm:st['elbow'+k],hand:s<0?st.palm:(st.grip??rotate),
-    shoulder:[0,0,st['arm'+k][2]*.42]};
-   if(Object.hasOwn(anglesByRole,role))r=mul(parent.r,rot(...anglesByRole[role]));
-   if(role==='thigh'){
-    const calf=rig.find(n=>n.parentId===id&&n.role==='shin'),foot=rig.find(n=>n.parentId===calf.id&&n.role==='foot');
-    legs[k]=plantLeg(p,[s*st.width,foot.sole,-s*st.lead],-calf.at[1],-foot.at[1],turn);
-    r=legs[k][0];
-   }
-   if(role==='shin')r=legs[k][1];
-   if(role==='foot')r=rot(0,turn,0);
-  }else if(node.plant)r=rot(walk?Math.max(0,bend-15)*.65:0,s*11,0);
-  frames[id]={p,r};
-  const centre=add(p,vec(r,offset)),anchor=vec(view,add(p,center.map(x=>-x)));
-  const m=mul(view,r);
-  if(s===-1)for(const k of [0,3,6])m[k]*=-1;
-  return {centre,m,t:vec(view,add(centre,center.map(x=>-x))),anchor};
- });
- // Raise or lower the entire chain until the lowest marked sole touches the floor.
- const floors=result.flatMap((v,i)=>rig[i].sole==null?[]:[v.centre[1]-rig[i].sole-(rig[i].plant?Math.max(0,-frames[rig[i].id].r[5]*184):0)]);
- const base=motion==='biped'&&floors.length?Math.min(...floors):0;
- const correction=vec(view,[0,-base*(1-spread),0]);
- if(tipOnly){
-  // Coarse body clearances for the preview chain only. They never deal damage.
-  if(guards){
-   for(const [id,h,r] of [['waist',0,267],['trunk',230,300],['trunk',439,327],['head',167,187],['legR',-300,125],['legL',-300,125],['calfR',-120,108],['calfL',-120,108]]){
-    const joint=frames[id];
-    guards.push([add(add(joint.p,vec(joint.r,[0,h,0])),[0,-base*(1-spread),0]),r]);
-   }
-  }
-  const node=rig[dragIndex],f=frames[node.id];
-  return add(add(f.p,vec(f.r,node.drag.eye)),[0,-base*(1-spread),0]);
- }
- const rows=result.map(({m,t,anchor})=>({m,t:add(t,correction),anchor:add(anchor,correction)}));
- if(dragIndex>=0)hang(rows,chainAt(time,action,spread),view);
- return rows;
-}
-
+export {pose};
 const room=[[0.05082, 0.06661, 0.12147], [[[1.6853999999999996, 0.010000000000000009, -0.8100000000000005, 4.4], [8.25422, 6.0236821294, 3.5760582728, 0]], [[-1.5419999999999998, 0.1100000000000001, -0.8100000000000005, 4.4], [8.25422, 6.0236821294, 3.5760582728, 0]], [[-1.7751000000000001, -0.05999999999999994, -0.8100000000000005, 4.4], [8.25422, 6.0236821294, 3.5760582728, 0]], [[3.99, 1.0899999999999999, 5.5832999999999995, 6], [8.3513, 7.293524342, 6.469167519000001, 0]], [[-3.99, 1.0899999999999999, 1.4167000000000005, 6], [8.3513, 7.293524342, 6.469167519000001, 0]]]];
 const $=s=>document.querySelector(s);
 let canvas=$('canvas'),error=$('#err');
@@ -365,10 +195,10 @@ let presenting=false,pending=false;
 device.lost.then(e=>{console.warn(e.message);fallback()});
 device.onuncapturederror=e=>error.textContent=e.error.message;
 if(!readback)ctx.configure({device,format,alphaMode:'opaque'});
-const palette=[['Steel','#6999dc'],['Gold','#ffbb36'],['Bone','#fff0bf'],['Velvet','#e04375'],['Leather','#ab6746'],['Mail','#4ad8c2']];
+const palette=[['Steel','#6999dc'],['Gold','#ffbb36'],['Bone','#fff0bf'],['Velvet','#e04375'],['Leather','#ab6746'],['Mail','#4ad8c2','#ec5581']];
 $('#legend').innerHTML=palette.map(([key,col])=>'<span style="--tone:'+col+'">'+key+'</span>').join('');
 const code=`
-struct Frame { x:vec4f,y:vec4f,z:vec4f };
+struct Frame { x:vec4f,y:vec4f,z:vec4f,curve:vec4f,wind:vec4f };
 struct Lamp {p:vec4f,c:vec4f};
 struct Params { viewport:vec4f, ctrl:vec4f, amb:vec4f, key:vec4f, env:vec4f, lamps:array<Lamp,5> };
 @group(0) @binding(0) var<uniform> params:Params;
@@ -391,9 +221,60 @@ fn project(p:vec3f)->vec4f{
  return vec4f(dot(d,u)/extent,dot(d,t)/extent,select(.5-z/3.,1.15*w-.60,candle()),w);
 }
 const quad=array<vec2f,6>(vec2f(-1,-1),vec2f(1,-1),vec2f(-1,1),vec2f(1,-1),vec2f(1,1),vec2f(-1,1));
+// Same integrated tangent as fabricFrame, shared by camera and light.
+fn longitudinal(index:u32,y:f32)->Frame{
+ let f=frames[index];
+ if(f.curve.z==0.){return f;}
+ let panel=f.curve.x;
+ let len=f.curve.y;
+ let high=y>len*(1.-panel)/3.;
+ if((high&&panel==0.)||(!high&&panel==2.)){return f;}
+ let seam=len*(select(.5,1.5,high)-panel)/3.;
+ let h=f.curve.z*len;
+ let d=abs(y-seam);
+ if(d>=h){return f;}
+ let b=frames[select(index+1u,index-1u,high)];
+ let u=.5*(1.-d/h);
+ let w=u*u*(3.-2.*u);
+ let shift=h*u*u*u*(2.-u)*select(1.,-1.,high);
+ let v=vec3f(f.x.y,f.y.y,f.z.y);
+ let nextV=vec3f(b.x.y,b.y.y,b.z.y);
+ let axisY=normalize(mix(v,nextV,w));
+ let axisZ=normalize(mix(vec3f(f.x.z,f.y.z,f.z.z),vec3f(b.x.z,b.y.z,b.z.z),w));
+ let t=vec3f(f.x.w,f.y.w,f.z.w)+(v-nextV)*shift+(v-axisY)*y;
+ return Frame(vec4f(f.x.x,axisY.x,axisZ.x,t.x),vec4f(f.y.x,axisY.y,axisZ.y,t.y),vec4f(f.z.x,axisY.z,axisZ.z,t.z),f.curve,f.wind);
+}
+fn grainFrame(index:u32,y:f32,localX:f32,localZ:f32)->Frame{
+ let f=longitudinal(index,y);
+ if(f.wind.z==0.){return f;}
+ let len=f.curve.y;
+ let u=clamp(.19-y/len,0.,1.);
+ if(u==0.){return f;}
+ let w=u*u*(3.-2.*u);
+ let wave=3.*f.wind.w-8.*u;
+ let drift=w*(f.wind.x+f.wind.z*.48*sin(wave));
+ let angle=w*(f.wind.y+.14*sin(wave+.8));
+ let roll=w*(.00032*f.wind.x+.055*sin(wave-.6));
+ let lift=w*(f.wind.z*.46+.095*abs(f.wind.x)+.12*len*abs(roll));
+ let aft=-w*(f.wind.z*(1.+.28*cos(wave))+.15*len*abs(f.wind.y));
+ let x=vec3f(f.x.x,f.y.x,f.z.x);
+ let v=vec3f(f.x.y,f.y.y,f.z.y);
+ let z=vec3f(f.x.z,f.y.z,f.z.z);
+ let across=cos(angle)*x-sin(angle)*z;
+ let X=cos(roll)*across+sin(roll)*v;
+ let Y=cos(roll)*v-sin(roll)*across;
+ let Z=sin(angle)*x+cos(angle)*z;
+ let ripple=wave+localX*15./len;
+ let bow=-w*f.wind.z*(.78+.59*cos(ripple));
+ let slope=w*f.wind.z*.59*15./len*sin(ripple);
+ let right=normalize(X+slope*Z);
+ let front=normalize(Z-slope*X);
+ let t=vec3f(f.x.w,f.y.w,f.z.w)+drift*x+lift*v+aft*z+(v-Y)*y+Z*bow+(X-right)*localX+(Z-front)*localZ;
+ return Frame(vec4f(right.x,Y.x,front.x,t.x),vec4f(right.y,Y.y,front.y,t.y),vec4f(right.z,Y.z,front.z,t.z),f.curve,f.wind);
+}
 struct ShadowPoint { @builtin(position) pos:vec4f, @location(0) uv:vec2f };
 @vertex fn shadowVertex(@builtin(vertex_index) i:u32,@location(0) g:vec4u)->ShadowPoint{
- let f=frames[i/6u];
+ let f=grainFrame(i/6u,unpack2x16snorm(g.x).y*1023.96875,unpack2x16snorm(g.x).x*1023.96875,unpack2x16snorm(g.y).x*1023.96875);
  let local=vec4f(unpack2x16snorm(g.x)*1023.96875,unpack2x16snorm(g.y).x*1023.96875,1.);
  let p=vec3f(dot(local,f.x),dot(local,f.y),dot(local,f.z))*.001;
  let c=project(p);
@@ -403,7 +284,7 @@ struct ShadowPoint { @builtin(position) pos:vec4f, @location(0) uv:vec2f };
 }
 @fragment fn silhouette(v:ShadowPoint){if(dot(v.uv,v.uv)>1.){discard;}}
 @vertex fn seat(@builtin(vertex_index) i:u32,@location(0) g:vec4u)->Spot{
- let f=frames[i/6u]; let q=quad[i%6u];
+ let f=grainFrame(i/6u,unpack2x16snorm(g.x).y*1023.96875,unpack2x16snorm(g.x).x*1023.96875,unpack2x16snorm(g.y).x*1023.96875); let q=quad[i%6u];
  let local=vec4f(unpack2x16snorm(g.x)*1023.96875,unpack2x16snorm(g.y).x*1023.96875,1.);
  let p=vec3f(dot(local,f.x),dot(local,f.y),dot(local,f.z));
  let a=unpack4x8unorm(g.z);
@@ -473,7 +354,7 @@ struct SamplePoint { world:vec3f };
  if(treatment>=1.){bg=vec3f(.153,.106,.071);}
  if(treatment>3.5 && z>=1.){
   let haze=exp(-6.*dot(uv,uv));
-  let groundY=${dragIndex>=0?'('+Number(center[1]).toFixed(3)+'+params.env.w)*params.viewport.z/params.viewport.y':'.425'};
+  let groundY=${(hasMoves||dragIndex>=0)?'('+Number(center[1]).toFixed(3)+'+params.env.w)*params.viewport.z/params.viewport.y':'.425'};
   let floor=1.-.66*exp(-52.*uv.x*uv.x-1650.*(uv.y+groundY)*(uv.y+groundY));
   return vec4f((vec3f(.035,.04,.058)+vec3f(.16,.136,.137)*haze)*floor,1.);
  }
@@ -481,19 +362,19 @@ struct SamplePoint { world:vec3f };
  let rgba=textureLoad(paint,xy,0);
  let id=i32(round(rgba.a*255.));
  if(stage==0){return vec4f(rgba.rgb,1.);}
- if(stage==1){return vec4f(array<vec3f,6>(vec3f(105,153,220),vec3f(255,187,54),vec3f(255,240,191),vec3f(224,67,117),vec3f(171,103,70),vec3f(74,216,194))[id]/255.,1.);}
+ if(stage==1){return vec4f(array<vec3f,7>(vec3f(105,153,220),vec3f(255,187,54),vec3f(255,240,191),vec3f(224,67,117),vec3f(171,103,70),vec3f(74,216,194),vec3f(236,85,129))[id]/255.,1.);}
  let info=textureLoad(surface,xy,0);
  if(info.a<0.){return vec4f(1.,max(.39,rgba.g),rgba.b*.6,1.);}
  let v=SamplePoint(vec3f(deltaPx/params.viewport.z+vec2f(0,params.env.w),(.5-z)*5200.)*.001);
  let n=normalize(info.xyz)*select(-1.,1.,info.z>=0.);
  let eyeDir=vec3f(0,0,1);
- let rough=clamp(array<f32,6>(params.ctrl.y,params.ctrl.y*.78,.79,.89,.59,.44)[id],.1,.98);
- let metal=array<f32,6>(.83,.92,0.,0.,0.,.74)[id];
- let textile=id==3;
+ let rough=clamp(array<f32,7>(params.ctrl.y,params.ctrl.y*.78,.79,.89,.59,.44,.37)[id],.1,.98);
+ let metal=array<f32,7>(.83,.92,0.,0.,0.,.74,0.)[id];
+ let textile=id==3||id==6;
  // Reduce broad baked contrast while retaining local engraving and painted shadows.
  let base=rgba.rgb*clamp(.55+.22/max(.1,info.a),.79,1.28);
  let a=pow(base,vec3f(2.05))*select(vec3f(1.),vec3f(1.13,.88,.57),id==1);
- let optical=array<vec3f,6>(${optics.map(row=>'vec3f('+row.join(',')+')').join(',')})[id];
+ let optical=array<vec3f,7>(${optics.map(row=>'vec3f('+row.join(',')+')').join(',')})[id];
  let f0=mix(vec3f(.04),mix(a,optical,.48),metal);
  let fresnel=f0+(vec3f(1)-f0)*pow(1.-clamp(dot(n,eyeDir),0.,1.),5.);
  let gloss=(1.-rough)*(1.-rough);
@@ -584,7 +465,7 @@ const shadowTex=device.createTexture({size:[1024,1024],format:'depth32float',usa
 const comparison=device.createSampler({compare:'less-equal',minFilter:'linear',magFilter:'linear'});
 const shade=device.createRenderPipeline({layout:'auto',vertex:{module,entryPoint:'screen'},fragment:{module,entryPoint:'light',targets:[{format}]}});
 const buf=(size,usage)=>device.createBuffer({size,usage:usage|GPUBufferUsage.COPY_DST});
-const param=buf(240,GPUBufferUsage.UNIFORM),bones=buf(rig.length*48,GPUBufferUsage.UNIFORM);
+const param=buf(240,GPUBufferUsage.UNIFORM),bones=buf(rig.length*80,GPUBufferUsage.UNIFORM);
 for(const [name,str] of Object.entries(assets)){
  const a=Uint8Array.from(atob(str),c=>c.charCodeAt(0));
  const gpu=buf(a.byteLength,GPUBufferUsage.VERTEX);device.queue.writeBuffer(gpu,0,a);
@@ -596,7 +477,7 @@ const castGroup=bind(caster,[{buffer:param},{buffer:bones}]);
 let portrait=false;
 $('#crop').onclick=()=>{portrait=!portrait;$('#crop').textContent=portrait?'Full figure':'Portrait view';zoom=1;dirty=true;draw()};
 $('#shadow').onchange=()=>draw();
-let textures=[],views,lights,dirty=true,yaw=armory?-12:15,tilt=0,zoom=1,pass=4,angle=-38,orbit=false,then=0;
+let textures=[],views,lights,dirty=true,yaw=fringe?.lateral?176:armory?-12:15,tilt=0,zoom=1,pass=4,angle=-38,orbit=false,then=0;
 function resize(){
  textures.forEach(t=>t.destroy());
  const ratio=Math.min(1.5,1200/canvas.clientHeight);
@@ -618,12 +499,12 @@ function draw(){
  if(presenting){pending=true;return}
  const width=canvas.width,height=canvas.height;
  const env=$('#env').selectedIndex,[amb,key,bg]=presets[env];
- const s=mode.value==='hand'?Math.min(width,height)/442*zoom:(portrait?Math.min(width/(.45*frameHeight),height/(.49*frameHeight)):Math.min(width/((dragIndex>=0?.86:.58)*frameHeight),height/frameHeight))*zoom*framing();
+ const s=mode.value==='hand'?Math.min(width,height)/442*zoom:(portrait?Math.min(width/(.45*frameHeight),height/(.49*frameHeight)):Math.min(width/(((hasMoves||dragIndex>=0)?.86:.58)*frameHeight),height/frameHeight))*zoom*framing();
  const focusY=mode.value==='hand'?0:portrait?(motion==='biped'?.202*frameHeight:0):(performanceRig.attacks[action.value]?.rise||0);
  device.queue.writeBuffer(param,0,new Float32Array([width,height,s,style.selectedIndex,pass,+$('#metal').value/100,angle*Math.PI/180,env===1?5:0,...amb,$("#shadow").selectedIndex,...key,env===4?1:0,...bg,focusY,...room[1].flat(2)]));
  const enc=device.createCommandEncoder();
  if(dirty){
-  const rows=previewPose(pose(+clock.value,action.value,+spread.value/100,yaw,tilt,false,expression()),width,height,s,focusY).flatMap(({m,t})=>[0,1,2].flatMap(i=>[...m.slice(3*i,3*i+3),t[i]]));
+  const rows=previewPose(pose(+clock.value,action.value,+spread.value/100,yaw,tilt,false,expression()),width,height,s,focusY).flatMap(({m,t,wind},j)=>[...[0,1,2].flatMap(i=>[...m.slice(3*i,3*i+3),t[i]]),...((pose===solvedPose||fringe?.lateral)&&rig[j].curve||[0,0,0]),0,...(wind||[0,0,0,0])]);
   device.queue.writeBuffer(bones,0,new Float32Array(rows));
   const p=enc.beginRenderPass({colorAttachments:views.slice(0,2).map(view=>({view,loadOp:'clear',storeOp:'store'})),depthStencilAttachment:{view:views[2],depthLoadOp:'clear',depthClearValue:1,depthStoreOp:'store'}});
   p.setPipeline(mesh);p.setBindGroup(0,g);
@@ -675,7 +556,7 @@ $('#orbit').onclick=()=>{if(orbit)return pause();if(pass<2)setPass(4);orbit=true
 $('#light').oninput=e=>{pause();angle=+e.target.value;setPass(pass<2?4:pass)};
 $('#metal').oninput=()=>setPass(pass<3?4:pass);
 $('#env').onchange=()=>setPass(4);
-$('#reset').onclick=()=>{autoCurl.checked=true;mode.value='full';pause();style.selectedIndex=armory?4:2;angle=-38;yaw=armory?-12:15;tilt=0;zoom=1;dirty=true;$('#shadow').selectedIndex=3;portrait=false;$('#crop').textContent='Portrait view';$('#env').selectedIndex=armory?0:4;$('#metal').value=34;setPass(4)};
+$('#reset').onclick=()=>{autoCurl.checked=true;mode.value='full';pause();style.selectedIndex=armory?4:2;angle=-38;yaw=fringe?.lateral?176:armory?-12:15;tilt=0;zoom=1;dirty=true;$('#shadow').selectedIndex=3;portrait=false;$('#crop').textContent='Portrait view';$('#env').selectedIndex=armory?0:4;$('#metal').value=34;setPass(4)};
 canvas.onpointerdown=e=>canvas.setPointerCapture(e.pointerId);
 canvas.onpointermove=e=>{if(canvas.hasPointerCapture(e.pointerId)){yaw+=e.movementX*.45;tilt=Math.max(-75,Math.min(75,tilt+e.movementY*.36));dirty=true;draw()}};
 canvas.onwheel=e=>{e.preventDefault();zoom=Math.max(.7,Math.min(2.7,zoom*Math.exp(-e.deltaY*.001)));dirty=true;draw()};
@@ -695,7 +576,7 @@ function fallback(){
    return [id,{b,n:new Int8Array(b.buffer),v:new Int16Array(b.buffer)}];
  }));
  const swatches=labels.map(x=>[1,3,5].map(k=>parseInt(x.slice(k,k+2),16)));
- let yaw=armory?-12:15,tilt=0,zoom=1,stage=4,queued=false,orbit=false;
+ let yaw=fringe?.lateral?176:armory?-12:15,tilt=0,zoom=1,stage=4,queued=false,orbit=false;
  error.textContent='';
  $('#tip').textContent='Software rendering · drag to turn, scroll to zoom. Simplified shading and cast shadows.';
  $('#crop').hidden=true;
@@ -708,8 +589,8 @@ function fallback(){
   const angle=+$('#light').value*rad;
 
   const lightView=rot(30,-angle/rad);
-  const scale=mode.value==='hand'?Math.min(w,h)/442*zoom:zoom*framing()*Math.min(h/height,w/(height*(dragIndex>=0?.86:.66)));
-  const groundY=dragIndex>=0?(center[1]+(performanceRig.attacks[action.value]?.rise||0))*scale/h+.07:.495;
+  const scale=mode.value==='hand'?Math.min(w,h)/442*zoom:zoom*framing()*Math.min(h/height,w/(height*((hasMoves||dragIndex>=0)?.86:.66)));
+  const groundY=(hasMoves||dragIndex>=0)?(center[1]+(performanceRig.attacks[action.value]?.rise||0))*scale/h+.07:.495;
   const frames=previewPose(pose(+clock.value,action.value,+spread.value/100,yaw,tilt,false,expression()),w,h,scale);
   const warm=$('#style').selectedIndex,env=$('#env').selectedIndex;
   const tone=[[1,1,1],[1.15,.88,.71],[.67,.81,1.23],[1.14,1.1,1.06],[1.14,.94,.76]][env];
@@ -724,12 +605,26 @@ function fallback(){
       out.set([(10+47*haze)*ground,(12+39*haze)*ground,(17+41*haze)*ground,255],i*4);
     }else out.set([9+25*a,10+16*a,14+9*a,255],i*4);
   }
+  const slices=rig.map(n=>n.curve&&(pose===solvedPose||fringe?.lateral)?new Map():null);
   for(let pass=shadow?0:1;pass<2;pass++){
    for(let j=0;j<rig.length;j++){
     if(!visible(j))continue;
-    const {b,n,v}=blocks[rig[j].part],{m,t}=frames[j],{m:M,t:T}=lamp[j];
+    const {b,n,v}=blocks[rig[j].part],cache=slices[j];
+    let {m,t}=frames[j],{m:M,t:T}=lamp[j];
     for(let k=0;k<b.length;k+=16){
       const i=k/2,x=v[i]/32,y=v[i+1]/32,z=v[i+2]/32;
+      if(frames[j].wind){
+       const a=fabricFrame(frames,j,y,rig[j].curve,x,z);
+       m=a.m;t=a.t;M=mul(lightView,m);T=vec(lightView,t);
+      }else if(cache){
+       let sample=cache.get(y);
+       if(!sample){
+        const a=fabricFrame(frames,j,y,rig[j].curve);
+        sample=[a.m,a.t,mul(lightView,a.m),vec(lightView,a.t)];
+        cache.set(y,sample);
+       }
+       [m,t,M,T]=sample;
+      }
       const sx=Math.round(256+ls*(M[0]*x+M[1]*y+M[2]*z+T[0]));
       const sy=Math.round(256+ls*(M[3]*x+M[4]*y+M[5]*z+T[1]));
       const sz=M[6]*x+M[7]*y+M[8]*z+T[2];
@@ -755,7 +650,7 @@ function fallback(){
       const nd=Math.max(0,(M[6]*nx+M[7]*ny+M[8]*nz));
       const light=.52+.66*nd-blocker*(.11+.66*nd);
       const rim=armory&&stage===4?Math.pow(Math.max(0,-.82*(m[0]*nx+m[1]*ny+m[2]*nz)+.5*(m[3]*nx+m[4]*ny+m[5]*nz)-.24*(m[6]*nx+m[7]*ny+m[8]*nz)),4):0;
-      const spec=metal?(1-blocker)*Math.pow(nd,9)*(115-.85*$('#metal').value):0;
+      const spec=id===6?35*Math.pow(nd,4):metal?(1-blocker)*Math.pow(nd,9)*(115-.85*$('#metal').value):0;
       for(let a=Math.max(0,Math.ceil(Y-r));a<=Math.min(h-1,Y+r);a++)for(let c=Math.max(0,Math.ceil(X-r));c<=Math.min(w-1,X+r);c++){
         const l=a*w+c,d=((X-c)**2+(Y-a)**2)/(r*r);
         if(d>1||depth[l]>=Z-d*r)continue;
@@ -778,7 +673,7 @@ function fallback(){
  canvas.onpointerdown=e=>canvas.setPointerCapture(e.pointerId);
  canvas.onpointermove=e=>{if(canvas.hasPointerCapture(e.pointerId)){yaw+=e.movementX*.45;tilt+=e.movementY*.32;queue()}};
  canvas.onwheel=e=>{e.preventDefault();zoom=Math.min(3,Math.max(.5,zoom*Math.exp(-e.deltaY*.001)));queue()};
- $('#reset').onclick=()=>{autoCurl.checked=true;mode.value='full';yaw=armory?-12:15;tilt=0;zoom=1;stage=4;spread.value=0;clock.value=0;$('#light').value=-38;queue()};
+ $('#reset').onclick=()=>{autoCurl.checked=true;mode.value='full';yaw=fringe?.lateral?176:armory?-12:15;tilt=0;zoom=1;stage=4;spread.value=0;clock.value=0;$('#light').value=-38;queue()};
  $('#orbit').onclick=()=>{orbit=!orbit;$('#orbit').textContent=orbit?'Pause':'Orbit light';if(orbit)requestAnimationFrame(tick)};
  function tick(){if(orbit){$('#light').value=(+$('#light').value+542)%360-180;draw();requestAnimationFrame(tick)}}
  window.onresize=resize;

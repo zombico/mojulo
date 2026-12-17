@@ -8,8 +8,8 @@ import {foreground} from '../lib/graph/jigsaw-sand/field.js';
 const planning=process.argv[2]==='sheet';
 const [source,out,flag]=process.argv.slice(planning?3:2);
 if(planning&&out)throw Error('Expected one JSON file for sheet');
-if(flag && flag!=='--ladder')throw Error('Use --ladder for staged builds');
-if(!source||(!planning&&!out?.endsWith('.html')))throw Error('Usage: mojulo-sand sheet plan.json | mojulo-sand plan.json result.html [--ladder]');
+if(flag && !['--ladder','--packed'].includes(flag))throw Error('Expected --ladder or --packed');
+if(!source||(!planning&&!out?.endsWith('.html')))throw Error('Usage: mojulo-sand sheet plan.json | mojulo-sand plan.json result.html [--ladder|--packed]');
 const sourcePlan=JSON.parse(await readFile(source,'utf8')),root=await realpath(dirname(source));
 const {recipe:plan,sheets:requests}=(planning||sourcePlan.sheets)
   ?planSheets(sourcePlan):{recipe:sourcePlan,sheets:[]};
@@ -73,9 +73,10 @@ async function image({file,crop,slot}){
 }
 
 async function build(recipe,target){
-  const {html,report}=await assemble(recipe,{image,block:async name=>readFile(await safe(name)),cache});
+  const {html,report,payload}=await assemble(recipe,{image,block:async name=>readFile(await safe(name)),cache});
   if(checked.size)report.cells=[...checked.values()];
   await writeFile(target,html);
+  if(flag==='--packed')await writeFile(target+'.actor.json',JSON.stringify(payload));
   await writeFile(target+'.json',JSON.stringify(report,null,2));
   console.log(target,report.grains,'drawn,',report.stored,'stored,',report.mounts,'mounts');
 }

@@ -30,3 +30,47 @@ Each attack ends at guard and stops. The loose chain can settle differently from
 - Select Stick figure or Joint overlay to compare the transforms against the armor. Cyan follows the free side and gold follows the flail. Use Free hand to inspect the taunt.
 
 Keep game-specific pose data with the recipe. For another character, start with its joints, silhouettes and weapon side. The extra inspection controls assume the Svothrir mount names and left-hand weapon. The fitted surfaces are intended for visual review.
+
+## Rebind a mint
+
+Run the first build above with `--packed` to also save Svothrir.html.actor.json.
+This file includes the base64 grain blocks. Keep the original plan and use the
+unmodified blocks for each new fit. A fitted wardrobe can split a source block,
+so do not repeatedly feed the fitted output into the solver.
+
+    node scripts/praetor-sand/eclipse.mjs /tmp/praetor/Svothrir.html.actor.json /tmp/praetor
+    node scripts/sand-build.mjs /tmp/praetor/eclipse.json /tmp/praetor/Eclipse.html
+
+The Eclipse recipe adds the belt buckle, skirt and wool cape. It also accepts
+the earlier Svothrir HTML export. Other actors can bypass the example entirely.
+
+```js
+import {bindAssembly, renderAssembly} from './lib/graph/jigsaw-sand/compile.js';
+
+const {payload, bindings} = bindAssembly(plan, mint.assets);
+const html = renderAssembly(payload);
+```
+
+Specify equipment and optional Vajra bindings on the plan. The equipment fit
+returns diagnostics in bindings. Body contacts follow role and side. A carrier
+can override its flail collision proxies with contactSpheres, an array of
+[local height, radius] pairs in millimetres. An empty array disables them.
+
+For a rig with paired hem tabs and a separate cape carrier, set plan.garments
+to an array like this one. Dimensions and attachment centres are actor-specific.
+
+```json
+[
+  {"kind":"fringe","material":"leather","continuous":true},
+  {"kind":"sheet","id":"mantle","material":"wool","length":1950,
+   "center":[0,235,-329],"side":-1,"air":7.2,"crosswind":6}
+]
+```
+
+Use at most one fringe ring plus independent, unrotated leaf sheets. Crosswind
+applies to rear sheets only. Both solvers sample the same authored performance
+and share playback timing. They do not solve mutual sheet-to-fringe collisions.
+Existing mugenFringe and drapeSheets plans still work. Use one schema per plan.
+
+Run the fitting and sheet checks from control with
+`node --test scripts/praetor-sand/*.test.mjs scripts/sand-fit/sheets.test.mjs`.

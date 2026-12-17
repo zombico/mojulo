@@ -18,7 +18,7 @@ function mantleNormal(a,t){
  const down=add(mantlePoint(a,t+.001),mantlePoint(a,t-.001),-1);
  return unit(cross(down,across));
 }
-export function trimmings(){
+export function trimmings(tubes={}){
  let list=[],seed=19;
  function grain(p,n,colour,r,tag){
    const b=Buffer.alloc(16),shade=.82+.34*((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
@@ -90,5 +90,11 @@ export function trimmings(){
  for(let j=0;j<6;j++)grain([j*3,0,0],[0,1,0],[255,156,46],4.5-j*.45,1);
  const spark=flush();
  for(let i=15;i<spark.length;i+=16)spark[i]=255;
- return {mantle,skirt,haft,link,weight,spark,...extremities(grain,flush,tube),...forge(grain,flush)};
+ const out={mantle,skirt,haft,link,weight,spark,...extremities(grain,flush,tube),...forge(grain,flush)};
+ for(const [part,sections] of Object.entries(tubes)){
+  if(!/^[a-z][a-z0-9_-]{0,48}$/i.test(part)||part in out)throw Error("Invalid tube part");
+  for(const [a,b,r,t,color] of sections)tube([0,0,a],[0,0,b],r,t,color);
+  out[part]=flush();
+ }
+ return out;
 }

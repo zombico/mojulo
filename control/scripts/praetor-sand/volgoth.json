@@ -1,0 +1,22 @@
+{
+ "title": "Volgoth · The Second Praetor",
+ "weapon": "kit",
+ "closedRight": true,
+ "finish": "armory",
+ "body": {"shoulder": [292, 495, 0], "hip": [137, -38, 0], "depth": 0.94, "upper": 373, "lower": 321, "thigh": 520, "shin": 496},
+ "darken": ["platedBoot", "shoe", "cuisse", "tibia", "ribs", "bicep", "pelvis"],
+ "profiles": {"hood": "Volgoth-Profile.png"},
+ "atlas": "Volgoth-Print.png",
+ "plates": {"hood": [[0, 0, 380, 364], [677, 540, 553], 3.2, "velvet"], "breast": [[750, 0, 336, 364], [628, 618, 463], 3.1, "steel"], "bell": [[1086, 744, 362, 342], [303, 286, 318], 3.2, "steel"], "guard": [[0, 402, 435, 430], [196, 350, 198], 3, "steel"], "shield": [[0, 365, 380, 378], [496, 1476, 86], 3.35, "steel"], "blade": [[823, 402, 431, 433], [128, 488, 54], 2, "steel"], "fangs": [[0, 744, 380, 342], [569, 151, 447], 3, "leather"], "greave": [[750, 365, 336, 378], [222, 578, 267], 3.15, "steel"]},
+ "omit": ["sleeveL", "sleeveR", "bands", "lameL", "lameR", "collar", "mantle", "skirt"],
+ "adjust": {"helm": {"offset": [0, 107, 43]}, "cuirass": {"offset": [0, 236, 0]}, "belt": {"offset": [0, 0, 5]}, "gripR": {"rotate": [0, -43, 0]}, "gripL": {"rotate": [0, 0, 0]}, "greaveL": {"offset": [0, -198, 0]}, "greaveR": {"offset": [0, -198, 0]}},
+ "tubes": {"shaft": [[-990, 947, 21, 17, [170, 137, 97]], [-993, -937, 23, 23, [89, 64, 33]], [850, 948, 22, 24, [66, 48, 35]]]},
+ "mounts": [["pole", "shaft", "gripR", [39, -147, -416], [0, 0, 0], [0, 0, 0]], ["tip", "blade", "pole", [0, 0, 1182], [0, 0, 0], [90, 0, 0]], ["tower", "shield", "gripL", [-39, -147, 0], [0, -152, 86], [90, 0, 0]]],
+ "center": [0, 1120, 0],
+ "height": 2680,
+ "stances": {"Watchful": {"height": 1027, "shift": 0, "width": 314, "lead": -83, "turn": 0, "torso": [0, 0, 0], "head": [0, 0, 0], "armR": [-9, 0, -48], "elbowR": [-81, 0, 0], "palm": [0, -48, 0], "armL": [1, 0, 41], "elbowL": [-91, 0, 0], "grip": [0, 41, 0]}, "Guard": {"height": 904, "shift": 35, "width": 343, "lead": -228, "turn": -14, "torso": [12, 6, 0], "head": [-9, 10, 0], "armR": [27, 0, -34], "elbowR": [-68, 0, 0], "palm": [0, -29, 0], "armL": [-32, 0, 21], "elbowL": [-70, 0, 0], "grip": [0, 21, 0]}},
+ "sources": {"guard": "Volgoth-Sheet.png", "blade": "Volgoth-Sheet.png"},
+ "reverse": {"hood": [380, 0, 370, 364], "breast": [1086, 0, 362, 364], "shield": [380, 365, 370, 378], "greave": [1086, 365, 362, 378], "fangs": [380, 744, 370, 342]},
+ "fringe": {"radii": [266, 201], "lengths": [750, 600, 511, 437, 380, 390, 380, 437, 511, 600], "width": 84, "crop": [750, 744, 336, 342], "spacing": 3.55, "clearance": [[0.29, 124], [0.48, 116], [0.72, 108], [0.94, 106]]},
+ "lights": {"hood": [[0.49, 0.328, 0.021, 0.006], [0.57, 0.328, 0.021, 0.006]]}
+}

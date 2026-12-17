@@ -1,6 +1,6 @@
 // The local frame is right, up, front in mm. Views have a common vertical
 // axis, front x grows right, right-profile x goes toward the back.
-export const materials=['steel','gold','bone','velvet','leather','mail'];
+export const materials=['steel','gold','bone','velvet','leather','mail','silk'];
 const clamp=x=>Math.max(0,Math.min(1,x));
 const norm=v=>{const l=Math.hypot(...v)||1;return v.map(x=>x/l)};
 

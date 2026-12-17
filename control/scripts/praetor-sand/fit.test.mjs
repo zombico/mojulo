@@ -1,3 +1,4 @@
+import {createPerformance} from '../../lib/graph/jigsaw-sand/performance.js';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {hull,silhouette} from '../../lib/graph/jigsaw-sand/field.js';
@@ -92,10 +93,7 @@ test('fitted hand and foot blocks, reproducible flail motion and scrape contact'
   assert.equal(node('fistR').part,'freeSteel');
   assert.equal(node('toeR').part,'platedBoot');
   assert.equal(node('flail').parentId,'gripL');
-  const script=readFileSync(new URL('../../lib/graph/jigsaw-sand/viewer.html',import.meta.url),'utf8');
-  const math=script.slice(script.indexOf('const rad='),script.indexOf('const room='));
-  const {pose,chainAt}=Function('{rig,origin,center,motion,performanceRig}',
-    'const dragIndex=rig.findIndex(n=>n.drag);'+math.replace('export function','function')+';return {pose,chainAt}')(plan);
+  const {pose,chainAt}=createPerformance(plan);
   const {radius,links}=node('flail').drag;
   let scrape=false,air=false;
   for(let i=0;i<=300;i+=3){
@@ -165,5 +163,88 @@ test('fitted hand and foot blocks, reproducible flail motion and scrape contact'
   }
   node('flail').drag.links=999;
   assert.throws(()=>validateAssembly(plan),/dragged/);
+ }finally{rmSync(dir,{recursive:true,force:true})}
+});
+
+import {fitHarness} from '../../lib/graph/jigsaw-sand/harness.js';
+import {fitBlock,sweepMold} from '../../lib/graph/jigsaw-sand/surface-mold.js';
+
+test('a swept mold preserves pigments and transforms normals under uneven scaling',()=>{
+ const rows=[[0,14,11,0],[32,22,13,0]];
+ let count=0;
+ sweepMold((p,n)=>{count++;assert.ok(Math.abs(Math.hypot(...n)-1)<1e-6)},rows,{arc:1,steel:true});
+ assert.ok(count>0);
+ assert.throws(()=>sweepMold(()=>{},rows.reverse()),RangeError);
+ const bytes=Buffer.from([32,0,64,0,0,0,100,90,80,32,1,90,90,90,0,4]);
+ const result=fitBlock(bytes,[2,1,1]);
+ assert.equal(bytes[0],32);
+ assert.equal(result[0],64);
+ assert.equal(result[9],64);
+ assert.deepEqual(result.slice(6,9),bytes.slice(6,9));
+ assert.equal(result[10],1);
+ assert.ok(Math.abs(result[12]*2-result[13])<=1);
+});
+
+test('broad guard carries the same clips on shorter limbs without a chain',()=>{
+ const dir=mkdtempSync(join(tmpdir(),'guard-'));
+ try{
+  const path=name=>fileURLToPath(new URL(name,import.meta.url));
+  execFileSync(process.execPath,[path('./first.mjs'),dir,path('./broad.json')]);
+  const plan=JSON.parse(readFileSync(join(dir,'first.json')));
+  validateAssembly(plan);
+  assert.throws(()=>fitHarness(plan,{shin:0}),RangeError);
+  assert.equal(plan.parts.breast.size[0],667*(401/328));
+  const {sample,chainAt}=createPerformance(plan);
+  assert.equal(chainAt,null);
+  const {stances,attacks}=plan.performanceRig;
+  for(const name of [...Object.keys(stances),...Object.keys(attacks)]){
+   for(let i=0;i<=20;i++){
+    const joints=sample(name,i/4);
+    for(const side of ['L','R']){
+     const pos=id=>joints[id+side].pivot;
+     const distance=(a,b)=>Math.hypot(...pos(a).map((x,j)=>x-pos(b)[j]));
+     assert.ok(Math.abs(pos('foot')[1]-122)<1e-6);
+     assert.ok(Math.abs(distance('leg','calf')-394)<1e-6);
+     assert.ok(Math.abs(distance('calf','foot')-370)<1e-6);
+     assert.ok(Math.abs(distance('arm','wrist')-323)<1e-6);
+     assert.ok(Math.abs(distance('wrist','grip')-277)<1e-6);
+    }
+    assert.deepEqual(joints.baton.pivot,joints.gripL.pivot);
+   }
+  }
+ }finally{rmSync(dir,{recursive:true,force:true})}
+});
+
+test('the spear and shield follow opposite grips in both equipment poses',()=>{
+ const dir=mkdtempSync(join(tmpdir(),'kit-'));
+ try{
+  const path=name=>fileURLToPath(new URL(name,import.meta.url));
+  execFileSync(process.execPath,[path('./first.mjs'),dir,path('./volgoth.json')]);
+  const plan=JSON.parse(readFileSync(join(dir,'first.json')));
+  validateAssembly(plan);
+  assert.equal(plan.rig.filter(n=>n.digit).length,60);
+  assert.equal(plan.rig.find(n=>n.id==='tower').parentId,'gripL');
+  assert.equal(plan.rig.find(n=>n.id==='pole').parentId,'gripR');
+  assert.equal(plan.parts.hood.side.file,'Volgoth-Profile.png');
+  for(const id of ['breast','fangs','greave','hood','shield']){
+   assert.equal(plan.parts[id].back.file,'Volgoth-Print.png');
+   assert.notDeepEqual(plan.parts[id].back.crop,plan.parts[id].front.crop);
+  }
+  const tabs=plan.rig.filter(n=>n.hem);
+  assert.equal(tabs.length,20);
+  assert.ok(new Set(tabs.map(n=>n.part)).size<tabs.length);
+  const {sample}=createPerformance(plan);
+  const rest=sample('Watchful',0),guard=sample('Guard',0);
+  assert.ok(tabs.some(n=>Math.abs(rest[n.id].rotation[4]-guard[n.id].rotation[4])>.01));
+  for(const {id} of tabs)assert.ok(guard[id].rotation[4]>=Math.cos(40*Math.PI/180)-1e-6);
+  for(const name of Object.keys(plan.performanceRig.stances)){
+   for(const t of [0,1.25,2.5,3.75]){
+    const {pole,tip,footL,footR}=sample(name,t);
+    const shaft=tip.pivot.map((x,i)=>x-pole.pivot[i]);
+    assert.ok(Math.abs(Math.hypot(...shaft)-1182)<1e-6);
+    assert.ok(Math.abs(footL.pivot[1]-footR.pivot[1])<1e-6);
+    assert.ok(pole.pivot[1]-993*pole.rotation[5]>-1,'spear butt below ground');
+   }
+  }
  }finally{rmSync(dir,{recursive:true,force:true})}
 });

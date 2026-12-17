@@ -13,8 +13,8 @@ function handForm(held){
  return heroHand({wrist:[0,0,0],elbow:[0,0,1],len:.093,X:1,curl,wide:1.13});
 }
 // Retain rest-space samples. Each child rotates around the source hand joint.
-export function fingerMounts(s,steel){
- const held=s>0,side=held?'L':'R',prefix=(held?'closed':'free')+(steel?'Steel':'Glove');
+export function fingerMounts(s,steel,held=s>0){
+ const side=s>0?'L':'R',prefix=(held?'closed':'free')+(steel?'Steel':'Glove');
  const {joints,segments}=handForm(held);
  const nodes=[];
  for(const [index,name] of DIGITS.entries()){
@@ -24,9 +24,10 @@ export function fingerMounts(s,steel){
    const pivot=at(joints[name+key+'$S'].at);
    pivot[0]*=s;
    const part=prefix+name+link;
-   nodes.push({id:part,part,parentId,s,at:diff(pivot,prev),offset:pivot.map(v=>-v),apart:[0,0,0],
-    ...(link===2?{tip:at(segments[index+1].caps.tip)}:{}),layer:steel?1:0,...(steel?{}:{coveredAt:1}),digit:{index,link,weight:CURL_LINKS[index?'finger':'thumb'][link]}});
-   prev=pivot;parentId=part;
+   const id=s<0&&held?part+"R":part;
+   nodes.push({id,part,parentId,s,at:diff(pivot,prev),offset:pivot.map(v=>-v),apart:[0,0,0],
+    ...(link===2?{tip:at(segments[index+1].caps.tip)}:{}),layer:steel?1:0,...(steel?{}:{coveredAt:1}),digit:{...(s<0&&held?{held}:{}),index,link,weight:CURL_LINKS[index?'finger':'thumb'][link]}});
+   prev=pivot;parentId=id;
   }
  }
  return nodes;
