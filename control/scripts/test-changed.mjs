@@ -29,6 +29,7 @@ import { CONTROL, importGraph, testsReaching, isTest } from './test-graph.mjs';
 
 /** Sources read as text, and the modules (or tests) that read them: a change to one is a change to its readers. */
 export const TEXT_READERS = Object.freeze([
+  { reads: /^lib\/graph\/jigsaw-sand\/viewer\.html$/, by: ['lib/graph/jigsaw-sand/compile.js'], why: 'the Sand compiler embeds the viewer in each standalone assembly' },
   { reads: /^lib\/graph\/scene\/handoff-godot\//, by: ['lib/graph/scene/handoff-godot.js'], why: 'the handoff\'s Godot adapter copies its GDScript into the pack' },
   { reads: /^lib\/graph\/scene\/handoff-blender\//, by: ['lib/graph/scene/handoff-blender.js'], why: 'the handoff\'s Blender adapter copies its Python into the pack' },
   { reads: /^lib\/graph\/scene\/handoff-unreal\//, by: ['lib/graph/scene/handoff-unreal.js'], why: 'the handoff\'s Unreal adapter copies its Python and HLSL into the pack' },
