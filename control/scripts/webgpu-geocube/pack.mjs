@@ -1,4 +1,4 @@
-// bake-pack.mjs <pack>/mojulo <name> [<out>] [--room-light]  ->  <out>/geocube.html and <out>/packs/<name>/{scene.bin, scene.json, field/…, tex/…}
+// bake-pack.mjs <pack>/mojulo <name> [<out>] [--room-light] [--wide-plank]  ->  <out>/geocube.html and <out>/packs/<name>/{scene.bin, scene.json, field/…, tex/…}
 // (<out>: ./webgpu-geocube unless said). A research spike: mojulo's geocubes drawn by WebGPU with nothing between, fed
 // by the handoff pack export_model writes for Unreal (`engine: 'unreal'`, and `land: 'field'` for a path or a trail).
 // Serve <out> over http and open geocube.html?pack=<name>.
@@ -22,7 +22,8 @@ import { windField, windPageChannel, resolveTerrainWind, WIND_TAKERS } from '../
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 import {bakeCity} from './coast.mjs';
 
-export async function bakePack(PACK, NAME, destination, {roomLight=false}={}) {
+export async function bakePack(PACK, NAME, destination, {roomLight=false, widePlank=false}={}) {
+const readPlank = widePlank ? (await import('./plank.mjs')).packedPlank : null;
 if (!/^[a-zA-Z0-9_-]+$/.test(NAME)) throw Error('Expected a simple pack name');
 const ROOT = path.resolve(destination || 'webgpu-geocube'), OUT = path.join(ROOT, 'packs', NAME);
 rmSync(OUT, { recursive: true, force: true }); mkdirSync(path.join(OUT, 'tex'), { recursive: true });
@@ -64,15 +65,17 @@ const bounds = { min: [1e9, 1e9, 1e9], max: [-1e9, -1e9, -1e9] };
 const material = (mi, name) => {
   if (matAt.has(mi)) return matAt.get(mi);
   const m = G.materials[mi], p = m.pbrMetallicRoughness || {};
+  const plank = readPlank?.(G, BIN, m);
   const water = /^form:sea|^water/.test(name);
   const out = {
     name: m.name, // (rock: how many times finer than the land's own the rock tile lies on it; 0, not rock. normal, orm: its own maps)
     rock: /^form:land:(cliff|rock)$/.test(m.name || '') ? 1 : /^isekai:(talus|pavement|rubble)$/.test(m.name || '') ? 2 : /^form:stones:/.test(m.name || '') ? 4 : 0,
-    normal: m.normalTexture ? image(m.normalTexture.index) : null, orm: m.occlusionTexture ? image(m.occlusionTexture.index) : p.metallicRoughnessTexture ? image(p.metallicRoughnessTexture.index) : null, tex: p.baseColorTexture ? image(p.baseColorTexture.index) : null,
+    normal: m.normalTexture ? image(m.normalTexture.index) : null, orm: m.occlusionTexture ? image(m.occlusionTexture.index) : p.metallicRoughnessTexture ? image(p.metallicRoughnessTexture.index) : null, tex: !plank && p.baseColorTexture ? image(p.baseColorTexture.index) : null,
     cutoff: m.alphaMode === 'MASK' ? (m.alphaCutoff ?? 0.5) : 0, blend: m.alphaMode === 'BLEND' || water, alpha: (p.baseColorFactor || [1, 1, 1, 1])[3],
     unlit: !!m.extensions?.KHR_materials_unlit, leaf: /:crown$|:leaf|:blossom|:frond/.test(name), water, cloud: /cloud/.test(name),
     emissive: m.emissiveFactor || null,
     surface: materialInputs(m, image),
+    ...(plank ? { plank } : {}),
   };
   materials.push(out); matAt.set(mi, materials.length - 1); return materials.length - 1;
 };

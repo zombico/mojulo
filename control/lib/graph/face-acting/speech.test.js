@@ -102,3 +102,10 @@ describe('a line an engine spoke', () => {
     expect(speechErrors({ phonemes: ENGINE, audio: 'line.txt' })[0]).toMatch(/say\.audio/);
   });
 });
+
+it('keeps the approach to a bilabial in range between frame boundaries', () => {
+  const take = speak({ text: 'We made it home.', rate: 1.05 * 1.05, articulation: 1.5 }, { fps: 24 });
+  for (const curve of Object.values(take.curves)) {
+    expect(curve.every(v => Number.isFinite(v) && v >= 0 && v <= 1)).toBe(true);
+  }
+});
