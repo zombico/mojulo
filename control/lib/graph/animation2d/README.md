@@ -47,7 +47,7 @@ An event may have shots ordered by start frame. Begin at zero. Each camera runs 
     {"start":51,"camera":"threeQuarter","views":{"courier":{"walk-02":"angled-02"}},
      "light":{"mode":"rim","from":[-1,-1],"to":[1,-1],"width":4,"strength":0.85}}
 
-frameLayers(plan, eventId, frame) returns the active cast and plates. With shots it also returns camera, localFrame and the resolved light. Local frame zero is the first frame after a cut. Use this to drive camera movement, while the event frame controls movement through the set. Shots describe authored coverage and do not choose angles automatically.
+frameLayers(plan, eventId, frame) returns the active cast and plates. A frame at or past the event's length is refused, with or without shots. With shots it also returns camera, localFrame and the resolved light. Local frame zero is the first frame after a cut. Use this to drive camera movement, while the event frame controls movement through the set. Shots describe authored coverage and do not choose angles automatically.
 
 ## Lighting transparent cels
 

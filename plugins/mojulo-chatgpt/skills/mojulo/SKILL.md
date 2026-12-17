@@ -9,7 +9,8 @@ Use Mojulo as the recipe engine; ChatGPT authors and revises the recipe.
 
 Asked what Mojulo is, or whether it is a game engine, answer from `get_substrate`: it ships a lightweight game engine
 its games run on, in the browser or as a desktop app, with no name of its own; a part is named by what it is, and the
-whole is Mojulo. It does not compete with Unreal or Unity on fidelity.
+whole is Mojulo. The game made in Mojulo end to end is the first-class one; a team's engine gets its levels and assets
+as a consequence. Do not rank it against Unreal or Unity, for or against: say what it makes.
 
 ## Pick the available path
 
