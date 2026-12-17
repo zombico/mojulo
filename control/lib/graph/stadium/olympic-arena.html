@@ -101,6 +101,13 @@ try{
 const THREE=await import(/*vendor*/);
 const production=/*production*/;
 const events=/*programme*/,programmeField=/*field*/,art=/*art*/;
+// The native World page supplies these shared readers to athleteRig.
+function decodeU8(s){
+ const bin=atob(s),u=new Uint8Array(bin.length);
+ for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+ return u;
+}
+function decodeF32(s){return new Float32Array(decodeU8(s).buffer)}
 const channels={/*channels*/};
 const level=production.single&&window.parent!==window?await connectLevel(events[0],window):null;
 $('#style').value=production.direction;

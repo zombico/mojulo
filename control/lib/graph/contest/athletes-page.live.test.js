@@ -72,3 +72,27 @@ it('the same creator bodies take the two seats at the board, in seat order', asy
   expect(out.errors).toEqual([]);
   expect(out.athletes).toEqual(characters);
 }, 120000);
+
+it('keeps creator bodies in the directed page as well as the native World', async () => {
+  if (!browser) return;
+  const { meetManifest } = await import('./meet-arena.js');
+  const { holoManifest } = await import('../tabletop/holo-arena.js');
+  const { worldProgramme } = await import('../broadcast/world-programme.js');
+  const seats = ['her', 'him'];
+  for (const [key, make, data, words, expected] of [
+    ['meet', meetManifest, meetArenaData, { event: 'hurdles', lanes: 3, athletes: seats }, 3],
+    ['holo', holoManifest, holoArenaData, { game: 'chess', characters: seats }, seats],
+  ]) {
+    const spec = { ...words, venue: 'olympic', players: 0, broadcast: { direction: 'anime' } };
+    const payload = { [key]: data(spec, { bodies }) };
+    payload[key].programme = worldProgramme(make(spec), payload);
+    // Sample the isolated host inside the test only. A broken decoder quietly falls back to sticks.
+    const html = emitThreeWorld({ ...payload, inline: true }).replace('frame(prev)', 'window.drawn = active.api.characters?.() ?? active.api.athletes();frame(prev)');
+    const page = await browser.newPage();
+    try {
+      await page.setContent(html, { waitUntil: 'domcontentloaded' });
+      await page.waitForFunction(() => window.drawn !== undefined, { timeout: 30000 });
+      expect(await page.evaluate(() => window.drawn)).toEqual(expected);
+    } finally { await page.close(); }
+  }
+}, 120000);
