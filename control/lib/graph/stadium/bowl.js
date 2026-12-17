@@ -53,7 +53,7 @@ export function ringPoint(centre, half, shape, o, t, z = 0) {
 /** The side of the ring an angle looks out of. */
 const sideOf = (t) => { const c = Math.cos(t), s = Math.sin(t); return Math.abs(c) >= Math.abs(s) ? (c > 0 ? 'e' : 'w') : (s > 0 ? 'n' : 's'); };
 
-export function bowlFaces(B, { centre, half: field, light, look = 'shaded', infield = (corners) => ({ corners, fill: '#5d8f45' }), ground = true }) {
+export function bowlFaces(B, { centre, half: field, light, look = 'shaded', infield = (corners) => ({ corners, fill: '#5d8f45' }), ground = true, tagSeats = false }) {
   const C = B.colours, roll = dice((B.seed ?? 1) * 7919 + 29), faces = [], lamps = [];
   // (the ring through the field's corners: a superellipse of exponent p holds the rectangle at 2^(1/p) its half)
   const grow = 2 ** (1 / B.shape), half = [field[0] * grow, field[1] * grow];
@@ -125,7 +125,7 @@ export function bowlFaces(B, { centre, half: field, light, look = 'shaded', infi
       each((k) => {
         const aisle = ti === 0 && k % 6 === 0 && r < tier.rows * 0.6;
         band(k, o, z, o, z + h, aisle ? scaleHex(C.concrete, 0.6) : scaleHex(C.seat, 0.62));            // the riser
-        band(k, o, z + h, o + d, z + h, aisle ? scaleHex(C.concrete, 0.8) : seatOf, aisle ? 1 : pieces);  // the tread
+        band(k, o, z + h, o + d, z + h, aisle ? scaleHex(C.concrete, 0.8) : seatOf, aisle ? 1 : pieces, 'in', tagSeats && !aisle ? { seating: true } : {});  // the tread
       });
       profile.push([o, o + d, z + h]);
       o += d; z += h;
@@ -294,3 +294,4 @@ export function bowlFaces(B, { centre, half: field, light, look = 'shaded', infi
   }
   return { faces, lamps, top, outer, inner, roofZ, wallTop, reach, half };
 }
+

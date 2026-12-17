@@ -1,0 +1,179 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mojulo Olympics • Solar Festival</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#07152e;color:#edf4ff;font:14px system-ui;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+header,footer,nav,.tools{display:flex;gap:7px;align-items:center;flex-wrap:wrap}header,footer{padding:12px 2vw;justify-content:space-between}header{border-bottom:2px solid #ffc532}.brand{display:flex;gap:10px;align-items:center}#sun{border-radius:50%;width:44px;height:44px;background:#f8b923}b{font-size:17px;letter-spacing:-.6px}small{display:block;color:#fbd469;font:bold 10px system-ui;letter-spacing:2px}
+button{border:1px solid #384d6e;color:#f2f6ff;background:#142846;font:600 13px system-ui;border-radius:6px;padding:9px 12px;cursor:pointer;touch-action:none}
+button:hover{border-color:#ffdf70}button[aria-pressed=true]{background:#ffcf41;border-color:#ffcf41;color:#0e1c33}
+main{flex:1;position:relative;min-height:0;overflow:hidden;touch-action:none;background:linear-gradient(#5ea4ef,#edf9ff 60%)}main canvas,.layer{position:absolute;inset:0;width:100%;height:100%}
+#hint{color:#bdd0e8;font-size:13px}#error{position:absolute;top:45%;color:#082957;text-align:center;width:100%}
+#pad{display:none}#pad button{font-size:16px;min-width:37px;user-select:none}
+@media(pointer:coarse){#pad.play{display:flex;gap:4px}}
+@media(max-width:850px){header,footer{padding:7px;gap:6px}nav,.tools{gap:4px}button{padding:7px 8px;font-size:11px}#sun{width:28px;height:28px}b{font-size:14px}small{font-size:8px}#hint{font-size:11px}nav{width:100%}nav button{flex:auto}}
+</style>
+<header><div class="brand"><canvas id="sun" width="96" height="96"></canvas><div><small>SOLAR FESTIVAL</small><b>Mojulo Olympics</b></div></div>
+<div class="tools"><button id="watch">Watch</button><button id="play">Play</button></div><nav></nav></header>
+<main><canvas id="world"></canvas><div id="error">Building the stadium…</div></main>
+<footer><div class="tools"><button id="tv">Broadcast</button><button id="wide">Stadium</button><button id="pause">Pause</button><button id="restart">Restart</button></div><div id="hint"></div><div id="pad"></div></footer>
+<script type="module">
+const $=s=>document.querySelector(s),wrap=$('main');
+try{
+const THREE=await import(/*vendor*/);
+const events=/*programme*/,screens=/*screens*/,packed=/*packed*/,count=/*count*/,art=/*art*/;
+const channels={/*channels*/};
+const renderer=new THREE.WebGLRenderer({canvas:$('#world'),antialias:true,alpha:true});
+const world=new THREE.Scene(),shell=new THREE.Group(),cam=new THREE.PerspectiveCamera(45,1,.08,850);
+cam.up.set(0,0,1);world.add(shell);
+const raw=Uint8Array.from(atob(packed),c=>c.charCodeAt(0));
+const buf=await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+const geo=new THREE.BufferGeometry(),rgb=new Uint8Array(buf,count*4),col=new THREE.Color();
+for(let i=0;i<rgb.length;i+=3){
+ col.setRGB(rgb[i]/255,rgb[i+1]/255,rgb[i+2]/255,THREE.SRGBColorSpace);
+ rgb[i]=Math.round(col.r*255);rgb[i+1]=Math.round(col.g*255);rgb[i+2]=Math.round(col.b*255);
+}
+geo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(buf,0,count),3));
+geo.setAttribute('color',new THREE.BufferAttribute(rgb,3,true));
+shell.add(new THREE.Mesh(geo,new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide})));
+function plane(parent,w,h,x,y,z,color){
+ const obj=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color,side:THREE.DoubleSide}));
+ obj.position.set(x,y,z);parent.add(obj);return obj
+}
+world.fog=new THREE.Fog(0xbdddf7,185,365);
+plane(shell,4000,4000,0,0,-.38,0x53875a);
+for(let i=-5;i<5;i+=2)plane(shell,124,8,0,8*i+4,-.16,0x478e59);
+const board=document.createElement('canvas');board.width=1024;board.height=288;
+const ink=board.getContext('2d'),texture=new THREE.CanvasTexture(board);texture.colorSpace=THREE.SRGBColorSpace;
+for(const corners of screens){
+ const ys=corners[0][1],z=corners.reduce((a,p)=>a+p[2]/4,0);
+ for(const side of [1,-1]){
+ const screen=plane(shell,34,9.52,0,ys-side*Math.sign(ys)*.22,z,0xffffff);
+ screen.rotation.x=Math.PI/2;if(ys*side<0)screen.rotateY(Math.PI);
+ screen.material.map=texture;
+ }
+}
+const mark=$('#sun'),ctx=mark.getContext('2d');
+ctx.fillStyle='#ffd342';ctx.beginPath();ctx.arc(48,48,34,0,Math.PI*2);ctx.fill();
+if(art){
+ ctx.clearRect(0,0,96,96);
+ const img=new Image();img.src=art;await img.decode();
+ ctx.drawImage(img,0,img.height/2,img.width/2,img.height/2,0,0,96,96);
+}
+let active,playing=false,overview=true,paused=false,tick=0,az=.42,tilt=.56,drag=null;
+const cache=new Map();
+function display(){
+ const v=active.api.state;
+ if(!v)return '';
+ if(active.event.type==='meet'){
+  if(v.placings?.length){
+   const p=v.placings[0],i=v.r.findIndex(r=>r.id===p.who);
+   const name=playing&&i===0?'YOU':active.event.cfg.broadcast.names[i]||('Lane '+(i+1));
+   return p.place===1?'1st  '+name+'   '+p.value.toFixed(2)+(active.event.id==='jump'?' m':' s'):'No mark';
+  }
+  return active.event.id==='jump'?'LONG JUMP':v.K.t.toFixed(2)+' s';
+ }
+ const d=active.api.display();
+ return ['a','b'].map(side=>d.score?.[side]?.join(' ')??'').join('   /   ');
+}
+function screenFeed(){
+ ink.fillStyle='#0c2873';ink.fillRect(0,0,1024,288);ink.drawImage(mark,12,16,256,256);
+ ink.fillStyle='#ffda51';ink.font='bold 41px Arial';ink.fillText('SOLAR FESTIVAL',296,67);
+ ink.fillStyle='#fff';ink.font='900 86px Arial';ink.fillText(active.event.title,296,163,690);
+ ink.font='bold 54px Arial';ink.fillText(display(),296,242,685);texture.needsUpdate=true;
+}
+function mount(event,key){
+ const group=new THREE.Group(),layer=document.createElement('div');
+ layer.className='layer';wrap.appendChild(layer);
+ const camera=cam.clone(),input=new EventTarget();
+ const host={parent:null,addEventListener:input.addEventListener.bind(input),
+  get devicePixelRatio(){return window.devicePixelRatio},get innerWidth(){return wrap.clientWidth},get innerHeight(){return wrap.clientHeight}};
+ host.parent=host;
+ const cfg={...event.cfg,players:Number(playing)};
+ if(playing)cfg.broadcast={...cfg.broadcast,names:['YOU',...cfg.broadcast.names.slice(1)]};
+ const game=channels[event.type](cfg,host,group,camera,layer);
+ const {x,y,w,d,surface}=event.field;
+ const floor=plane(group,w,d,x+w/2,y+d/2,-.015,surface==='track'?0xb54e39:surface==='hard'?0x2277b0:0x43824a);
+ if(event.type==='pitch')for(let i=0;i<10;i+=2)plane(group,w,d/10,0,(i+.5)*d/10,-.009,0x4d9155);
+ if(event.type==='court')plane(group,event.cfg.court.width,event.cfg.court.length,0,d/2,-.008,0x125392);
+ if(event.type==='meet'){
+  for(let i=0;i<cfg.lanes;i+=2)plane(group,w,cfg.track.laneW,0,cfg.track.lanesY[i],-.008,0xbf573e);
+ }
+ // Move only the event. All sport and camera coordinates remain local.
+ group.position.set(...event.offset);world.add(group);
+ game.api.run(0);game.step(0);
+ const slot={...game,group,layer,camera,input,key,event,elapsed:0};cache.set(key,slot);return slot;
+}
+function resize(){
+ renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(wrap.clientWidth,wrap.clientHeight,false);
+ cam.aspect=wrap.clientWidth/Math.max(1,wrap.clientHeight);cam.updateProjectionMatrix();
+ for(const slot of cache.values()){
+  slot.camera.aspect=cam.aspect;slot.camera.updateProjectionMatrix();
+  slot.input.dispatchEvent(new Event('resize'));
+ }
+}
+const pressed=(b,on)=>b.setAttribute('aria-pressed',on);
+function update(){
+ pressed($('#play'),playing);pressed($('#watch'),!playing);pressed($('#wide'),overview);pressed($('#tv'),!overview);
+ $('#pause').textContent=paused?'Resume':'Pause';
+ [...$('nav').children].forEach((b,i)=>pressed(b,active.event===events[i]));
+ $('#hint').textContent=overview?'Drag to orbit · Broadcast for the action':playing?active.event.keys:'Exhibition · Switch events to pause and return';
+ $('#pad').className=playing?'play':'';
+ active.layer.style.visibility=overview?'hidden':'visible';
+}
+function select(event,restart=false){
+ const key=event.id+'-'+playing;
+ if(active){
+  active.input.dispatchEvent(new Event('blur'));active.group.visible=false;active.layer.style.visibility='hidden';
+ }
+ if(restart&&cache.has(key)){
+  const old=cache.get(key);old.layer.remove();world.remove(old.group);
+  const resources=new Set();
+  old.group.traverse(m=>{if(m.geometry)resources.add(m.geometry);if(m.material)resources.add(m.material)});
+  resources.forEach(r=>r.dispose());cache.delete(key);
+ }
+ active=cache.get(key)||mount(event,key);active.group.visible=true;
+ paused=false;resize();update();screenFeed();
+}
+for(const event of events){
+ const b=document.createElement('button');b.textContent=event.title;
+ b.onclick=()=>select(event);$('nav').appendChild(b)
+}
+$('#play').onclick=()=>{playing=true;overview=false;select(active.event,true)};
+$('#watch').onclick=()=>{playing=false;select(active.event)};
+$('#restart').onclick=()=>select(active.event,true);
+$('#pause').onclick=()=>{paused=!paused;active.input.dispatchEvent(new Event('blur'));update()};
+$('#wide').onclick=()=>{overview=true;update()};
+$('#tv').onclick=()=>{overview=false;update()};
+for(const type of ['keydown','keyup','blur'])window.addEventListener(type,e=>{
+ if(type==='keydown'&&paused)return;
+ if(e.code==='Space'||e.code?.startsWith('Arrow'))e.preventDefault();
+ active.input.dispatchEvent(type==='blur'?new Event(type):new KeyboardEvent(type,{code:e.code,repeat:e.repeat}))
+});
+for(const [code,label] of Object.entries({KeyA:'←',KeyW:'↑',KeyS:'↓',KeyD:'→',KeyF:'F',KeyG:'G'})){
+ const b=document.createElement('button');b.textContent=label;$('#pad').appendChild(b);
+ b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);active.input.dispatchEvent(new KeyboardEvent('keydown',{code}))};
+ b.onlostpointercapture=()=>active.input.dispatchEvent(new KeyboardEvent('keyup',{code}));
+}
+wrap.onpointerdown=e=>{if(overview){drag=[e.clientX,e.clientY];wrap.setPointerCapture(e.pointerId)}};
+wrap.onpointermove=e=>{if(drag){az-=(e.clientX-drag[0])*.007;tilt=Math.max(.18,Math.min(1.48,tilt+(e.clientY-drag[1])*.006));drag=[e.clientX,e.clientY]}};
+wrap.onlostpointercapture=()=>drag=null;
+addEventListener('resize',resize);select(events[0]);$('#error').hidden=true;
+let prev=performance.now();
+function frame(now){
+ const dt=Math.min(.1,(now-prev)/1000);prev=now;
+ if(!paused){active.elapsed+=dt;active.step(active.elapsed)}
+ if(now-tick>150){screenFeed();tick=now}
+ if(overview){
+  const r=211*Math.max(1,1.58/cam.aspect);
+  world.fog.near=r+43;world.fog.far=r+160;cam.far=r+1600;
+  cam.fov=48;cam.position.set(r*Math.sin(az)*Math.cos(tilt),-r*Math.cos(az)*Math.cos(tilt),r*Math.sin(tilt));
+  cam.lookAt(0,0,5);
+ }else{
+  world.fog.near=155;world.fog.far=325;
+  const c=active.camera;cam.position.copy(c.position).add(active.group.position);cam.quaternion.copy(c.quaternion);
+  cam.fov=Math.min(95,c.fov*Math.max(1,1.15/cam.aspect));
+ }
+ cam.updateProjectionMatrix();renderer.render(world,cam);requestAnimationFrame(frame)
+}
+frame(prev)
+}catch(e){$('#error').hidden=false;$('#error').textContent=e.message;throw e}
+</script></html>

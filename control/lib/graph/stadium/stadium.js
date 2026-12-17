@@ -48,8 +48,9 @@ import { trackKit } from '../roads/track-kit.js';
 import { MOOD_TIMES, relightFaces } from '../roads/race-mood.js';
 import { LIGHT } from '../roads/road-faces.js';
 import { structureFaces } from '../fractal-structure/index.js';
+import { bowlOf } from './bowl-plan.js';
 import { bowlFaces } from './bowl.js';
-import { readStadium, STADIUM_SURFACES, STADIUM_LOOKS, STADIUM_CROWD, STADIUM_APRONS, SKYLINE_FORMS } from './stadium-words.js';
+import { readStadium, STADIUM_SURFACES, STADIUM_LOOKS, SKYLINE_FORMS } from './stadium-words.js';
 
 export { readStadium, STADIUM_SURFACES, STADIUM_LOOKS, STADIUM_TIMES, STADIUM_PALETTES, STADIUM_LIVERIES, STADIUM_PRESETS, STADIUM_PRESET_IDS, SKYLINE_FORMS } from './stadium-words.js';
 
@@ -75,13 +76,6 @@ const fromSky = ({ u, h }) => { const el = Math.max(0.25, Math.min(0.95, h)) * (
 
 // a quad on the ground, its uv in metres
 const groundQuad = (x0, y0, x1, y1, z = 0) => ({ corners: [[x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z]].map((p) => p.map(r3)), uv: [[x0, y0], [x1, y0], [x1, y1], [x0, y1]].map((p) => p.map(r3)) });
-
-/** The bowl's words as bowl.js takes them: the tiers' rows, treads and rises, the colours with the apron's. */
-function bowlOf(S) {
-  const b = S.bowl, rise = b.rise ?? 0.42;
-  const tiers = b.rows.map((rows, i) => ({ rows, tread: 0.82, rise: r3(i === 0 ? rise : Math.min(0.7, rise + 0.12)) }));
-  return { shape: b.shape, segs: 96, gap: b.gap, tiers, concourse: 3, boxes: 3.2, roof: b.roof, facade: b.facade, crowd: b.crowd, open: b.open, apron: b.apron, screens: b.screens, landmark: b.landmark, seed: S.seed, colours: { ...S.colours, crowd: STADIUM_CROWD, apron: S.colours.apron ?? STADIUM_APRONS[b.apron] } };
-}
 
 /** The venue's geometry: the land, the field, the bowl round it, the masts; the lamps that light the field after dark. */
 export function stadiumParts(S) {
