@@ -23,6 +23,7 @@ import { checkScienceSetting, SETTING_OF_THEME } from '@/lib/graph/science-world
 import { resolveWorldAudio } from '@/lib/graph/beats/beats-world';
 import { parseFieldSpec, mintFieldSpec } from '@/lib/graph/beats/field-cue';
 import { suggestScore, levelScoreContext } from '@/lib/graph/beats/score-suggest';
+import { readWorldTaiji } from '@/lib/graph/effects/world-taiji.js';
 import { validateFire } from '@/lib/graph/fire/fire';
 import { validateStructures } from '@/lib/graph/fractal-structure';
 import { readPuddles } from '@/lib/graph/scene/channels/puddles.js';
@@ -166,6 +167,7 @@ export function composeWorld({ base = 'city', theme = 'earth-temperate', seed, o
     try { readCreases(slots.creases); } catch (err) { throw new Error(`compose_world: overrides.${err.message}. Manual: get_view_vocab({ id: 'creases' }).`); }
     creases = slots.creases;
   }
+  readWorldTaiji(slots.taijiFields, 'overrides.taijiFields');
   readPuddles(slots.puddles, 'overrides.puddles');
   const params = b.adapt(slots);
   // Only spread top-level fields the caller actually set, so an
@@ -188,6 +190,13 @@ export function composeWorld({ base = 'city', theme = 'earth-temperate', seed, o
     if (stored) {
       SketchRepository.update({ ref: result.ref, manifest: { ...stored.manifest, puddles: slots.puddles } });
       if (result.recipe && typeof result.recipe === 'object') result.recipe.puddles = slots.puddles;
+    }
+  }
+  if (slots.taijiFields !== undefined && result?.ref) {
+    const stored = SketchRepository.getByRef(result.ref);
+    if (stored) {
+      SketchRepository.update({ ref: result.ref, manifest: { ...stored.manifest, taijiFields: slots.taijiFields } });
+      if (result.recipe && typeof result.recipe === 'object') result.recipe.taijiFields = slots.taijiFields;
     }
   }
   if (weather && result && result.ref && !(result.recipe && result.recipe.weather)) {
@@ -357,7 +366,7 @@ export function registerComposeWorldTools() {
         },
         theme: { type: 'string', description: "A theme pack id (the world's FLAVOR). See get_view_vocab({ themes: true }). Defaults to 'earth-temperate' (identity)." },
         seed: { type: 'integer', description: 'Deterministic seed — same base+theme+seed → same world.' },
-        overrides: { type: 'object', description: "The base's own knobs, deep-merged over the theme pack's slots (for 'city': { context?, asset?, material?, style? }; for identity bases: the base's mint params per its view-vocab card, e.g. { mode: 'airport' } for transport-hub, { entities, idioms } for action)." },
+        overrides: { type: 'object', description: "For independent spiral currents use taijiFields (weather card). The base's own knobs, deep-merged over the theme pack's slots (for 'city': { context?, asset?, material?, style? }; for identity bases: the base's mint params per its view-vocab card, e.g. { mode: 'airport' } for transport-hub, { entities, idioms } for action)." },
         title: { type: 'string', description: 'Optional title for the resulting sketch artifact.' },
         ref: { type: 'string', description: 'Optional stable sketch ref.' },
         folder_ref: { type: 'string', description: 'Optional sketch folder to file under.' },

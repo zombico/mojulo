@@ -68,7 +68,7 @@ gl_Position = projectionMatrix * mvPosition;
 `;
 
 // the debris' page code: the kernel inlined, a fixed 60 Hz step on the wind's clock, leaves as tumbling quads, dust aloft as points
-const debrisPage = `  const DB = (${debrisKernel.toString()})({ ...WIND.debris, seed: WIND.seed }, WF.at, (x, y) => { const g = TW.kernel.groundAt(x, y), w = TW.cfg.water; return w && g < w.z ? w.z : g; });
+const debrisPage = `  const DB = (${debrisKernel.toString()})({ ...WIND.debris, seed: WIND.seed, current: window.__mojTaijiWind }, WF.at, (x, y) => { const g = TW.kernel.groundAt(x, y), w = TW.cfg.water; return w && g < w.z ? w.z : g; });
   DB.place(camera.position.x, camera.position.y);
   const leafGeo = new THREE.PlaneGeometry(0.1, 0.065);
   const leaves = new THREE.InstancedMesh(leafGeo, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }), Math.max(1, WIND.debris.leaves)); leaves.count = WIND.debris.leaves; leaves.frustumCulled = false; leaves.userData.g = 'debris'; leaves.raycast = function () {};

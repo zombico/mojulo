@@ -1,3 +1,4 @@
+import { carryMist } from './taiji-materials.js';
 import { safeJson } from '../emit-util.js';
 import { vayoPoints } from '../../rupa/vayo.js';
 
@@ -26,7 +27,7 @@ export function impactDrops(im) {
   return { n: Math.round(Math.min(D.most, Math.max(D.least, D.least + D.per * im.flow * (im.ring > 0 ? 1 : 0.4)))), high: Math.min(WATER_IMPACT.high, (WATER_IMPACT.crown * im.speed * im.speed) / (2 * 9.81)) };
 }
 
-export function hydraulicsScript({ mists = [], impacts = [], report = null } = {}) {
+export function hydraulicsScript({ mists = [], impacts = [], report = null } = {}, current=false) {
   if (!mists.length && !impacts.length) return '';
   const I = impacts.map((im) => ({ ...im, ...impactDrops(im), amp: Math.round(Math.min(WATER_IMPACT.amp.most, WATER_IMPACT.amp.rest + WATER_IMPACT.amp.per * im.speed) * 1e3) / 1e3 }));
   const Wv = WATER_IMPACT.wave, fx = (v) => (Number.isInteger(v) ? v.toFixed(1) : String(v));
@@ -74,7 +75,7 @@ export function hydraulicsScript({ mists = [], impacts = [], report = null } = {
     if (prev) prev.call(this, r, s, cam, rt);
     const t = probe.at != null ? probe.at : (window.__mojClock != null ? window.__mojClock : performance.now()) / 1000;
     for (const x of M) {
-      const P = vayo(x.m.spray, x.m.env, t, true);
+      const P = vayo(x.m.spray, x.m.env, t, true);${current?'('+carryMist.toString()+')(P,window.__mojTaijiWind,x.m.spray.life);':''}
       for (let i = 0; i < x.m.spray.count; i++) { const p = P[i]; if (p) { x.pos[3 * i] = p.p[0]; x.pos[3 * i + 1] = p.p[1]; x.pos[3 * i + 2] = p.p[2]; } }
       x.pts.geometry.attributes.position.needsUpdate = true;
     }

@@ -1,0 +1,27 @@
+<!doctype html><html lang="en"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RBrush · Forms in circulation</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1580px;background:#090e16;color:#f3eee3;font:15px/1.45 system-ui;padding:clamp(14px,3.6vw,48px)}
+header,nav,footer,label{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+small{color:#8ed6c6;letter-spacing:.16em;font:12px monospace;letter-spacing:.14em}
+h1{font:normal clamp(28px,4vw,48px) Georgia;margin:7px 0 0}
+button,select{font:inherit;color:inherit;background:#1c2836;border:1px solid #374758;border-radius:8px;padding:8px 14px;cursor:pointer}
+button:hover,select:hover{border-color:#8ed6c6}button#save{background:#a1e3ce;color:#101c22}
+section{background:radial-gradient(ellipse at 50% 60%,#233746 0%,#111b28 49%,#0d151f 82%);border:1px solid #273142;border-radius:15px;overflow:hidden;margin:25px 0 16px}
+canvas{width:100%;display:block;height:clamp(295px,39vw,560px);touch-action:none;cursor:grab}
+article{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;background:#0d151fc9;border-top:1px solid #283646;padding:14px 0}
+h2{font:normal clamp(17px,2vw,25px) Georgia;margin:0 0 4px;color:#efa679}article div:nth-child(2) h2{color:#ffdb9e}article div:last-child h2{color:#8ae2d4}
+p{margin:0;color:#a4b4c4;font-size:14px}nav{justify-content:start;gap:16px 28px;padding:9px 0}input{accent-color:#89dbc6;cursor:pointer}label{gap:7px}output{font:14px monospace;color:#fee0a9;min-width:38px}
+footer{border-top:1px solid #273142;margin-top:16px;padding-top:14px;color:#a4b4c4;font-size:13px}
+@media(max-width:700px){article p{display:none}nav{gap:10px;font-size:13px}button,select{padding:7px 9px}header{gap:8px}canvas{height:55vw}p{font-size:12px}}
+</style>
+<header><div><small>MOJULO &nbsp; / &nbsp; RBRUSH &nbsp; 05</small><h1>Forms in circulation</h1></div>
+<div><button id="reset">Reset</button> <button id="save">Save recipe</button></div></header>
+<section><canvas id="stage" aria-label="Three rotating solids generated from Taiji fields"></canvas>
+<article><div><h2>Coil</h2><p>Constant radius</p></div><div><h2>Lantern</h2><p>Ribs widen around the middle</p></div><div><h2>Bloom</h2><p>Two arms turn in opposite directions</p></div></article></section>
+<nav><label>Winding <select id="hand"><option value="right">Right</option><option value="left">Left</option></select></label>
+<label>Shear <input id="shear" type="range" min="0" max="100" value="48"><output id="amount">48%</output></label>
+<label><input id="relief" type="checkbox" checked>Brush relief</label><label><input id="flow" type="checkbox">Show current</label>
+<label><input id="spin" type="checkbox" checked>Rotate</label><button id="seed">New seed</button></nav>
+<footer><span>Drag to inspect the forms. Scroll to zoom. The bases are display stands.</span><span id="stats">Building geometry…</span></footer>
+<script>/*VIEW*/</script></html>
