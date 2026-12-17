@@ -52,7 +52,7 @@ button:disabled{opacity:.45;cursor:default}@media(max-width:440px){footer .tools
 </section>
 <section id="director" hidden>
 <label>Direction <select id="style"><option value="realistic">Realistic</option><option value="anime">Anime</option><option value="arcade">Arcade</option></select></label>
-<button id="full">Full race</button><button id="finish">Finish replay</button>
+<output id="liveShot"></output><button id="full">Full race</button><button id="finish">Finish replay</button>
 <input type="range" aria-label="Race playback" id="seek" min="0" step="0.001" value="0">
 <output id="elapsed"></output>
 </section>
@@ -71,7 +71,8 @@ button:disabled{opacity:.45;cursor:default}@media(max-width:440px){footer .tools
 <footer><div class="tools"><button id="tv">Broadcast</button><button id="wide">Stadium</button><button id="stands">Stands</button><button id="fans">Fans</button><button id="light" title="Cycle lighting">Day</button><button id="pause">Pause</button><button id="restart">Restart</button></div><div id="hint"></div><div id="pad"></div></footer>
 <script type="importmap">/*modules*/</script>
 <script type="module">
-import {recordRace,raceEdit,raceFrame,raceShot,screenAt} from 'arena/stadium/race-director.js';
+import {ballShot} from 'arena/stadium/ball-director.js';
+import {recordJump,recordRace,raceEdit,raceFrame,raceShot,screenAt} from 'arena/stadium/race-director.js';
 import {readStadium,STADIUM_PRESET_IDS} from 'arena/stadium/stadium-words.js';
 import {layerVenue,venueParts} from 'arena/stadium/composition.js';
 import {assembleStadium} from 'arena/stadium/assembly.js';
@@ -290,7 +291,10 @@ function recut(highlight,preserve=false){
  fans=stands=overview=false;
  update();
 }
-$('#style').onchange=()=>recut(active.edit.highlight,true);
+$('#style').onchange=()=>{
+ if(active.edit)recut(active.edit.highlight,true);
+ else {active.api.direction?.($('#style').value);overview=fans=stands=false;update()}
+};
 $('#finish').onclick=()=>recut(true);
 $('#full').onclick=()=>recut(false);
 $('#seek').oninput=e=>{
@@ -300,21 +304,65 @@ $('#seek').oninput=e=>{
 reduce.addEventListener('change',()=>{if(active?.edit)recut(active.edit.highlight,true)});
 function filmControls(){
  const edit=active.edit;
- $('#director').hidden=!edit;$('#film').hidden=!edit||overview;
+ $('#director').hidden=playing;$('#film').hidden=!edit||overview;
+ for(const id of ['full','finish','seek','elapsed'])$('#'+id).hidden=!edit;
+ $('#liveShot').hidden=!!edit;
+ active.api.direction?.($('#style').value);
  if(!edit)return;
+ $('#full').textContent=active.tape.jump?'All attempts':'Full race';
+ $('#finish').textContent=active.tape.jump?'Best jump':'Finish replay';
+ $('#seek').ariaLabel=active.tape.jump?'Long jump playback':'Race playback';
  $('#style').value=edit.style;
  $('#seek').max=edit.tl.length;
  $('#film').className=edit.style;
  pressed($('#finish'),edit.highlight);pressed($('#full'),!edit.highlight);
  $('#event').textContent=(edit.highlight?'REPLAY  ·  ':'')+active.event.title;
 }
+function liveCamera(slot,dt){
+ const shot=slot.live=ballShot(slot.api.state,slot.event.cfg,cam.aspect,$('#style').value,slot.live,dt);
+ applyShot(slot,shot);
+ const team=shot.side?slot.event.cfg.broadcast.names[shot.side==='a'?0:1]+' · ':'';
+ $('#liveShot').textContent=team+shot.name+' · '+shot.mm+' mm';
+}
+function applyShot(slot,shot){
+ cam.position.set(...shot.pos).add(slot.group.position);
+ cam.lookAt(new THREE.Vector3(...shot.look).add(slot.group.position));
+ cam.rotateZ((shot.roll||0)*Math.PI/180);cam.fov=shot.fov;
+}
+function jumpGraphics(slot){
+ const {sample,tape,edit,event}=slot,{frame,t}=sample;
+ const runner=frame.r.find(r=>r.id===tape.winner);
+ const mark=tape.mark;
+ const best=edit.highlight&&sample.finished||frame.over;
+ const last=tape.calls.findLast(c=>c.kind==='mark'&&c.f<=frame.f);
+ const call=best?mark:last;
+ const attempt=edit.highlight?mark.attempt:Math.min(event.cfg.event.attempts,1+Math.min(...frame.r.map(r=>r.attempt)));
+ $('#clock').textContent='Attempt '+attempt;
+ $('#result').textContent=call&&(!edit.highlight||best)?
+  (best?'Best  ·  ':'')+event.cfg.broadcast.names[frame.r.findIndex(r=>r.id===call.who)]+'  ·  '+(call.foul?'Foul':call.value.toFixed(3)+' m'):
+  t<tape.gun?'On your marks':edit.highlight&&t>=tape.launch?'In flight':'Runway';
+ $('#flare').style.opacity=0;
+ // Trace the same hip arc used by poseRunner, only for the replay.
+ if(!slot.trail){
+  const points=[];
+  for(const f of tape.frames){
+   const r=f.r[runner.lane];
+   if(!r.hop||f.f<Math.round(tape.launch*60)||f.f>=mark.f)continue;
+   const span=Math.max(.3,2*r.v*Math.sin(.4)/9.81);
+   points.push(new THREE.Vector3(tape.track.x0+r.x,tape.track.lanesY[r.lane],.95+.9*Math.sin(Math.PI*(1-r.air/span))));
+  }
+  slot.trail=new THREE.Line(new THREE.BufferGeometry().setFromPoints(points),new THREE.LineBasicMaterial({color:0xffda52}));
+  slot.group.add(slot.trail);
+ }
+ slot.trail.visible=edit.highlight&&t>=tape.launch&&!edit.reduced;
+ slot.trail.geometry.setDrawRange(0,Math.max(0,frame.f-Math.round(tape.launch*60)+1));
+}
 function filmCamera(slot){
  const {sample,tape,edit,event}=slot,{frame,t}=sample;
  const shot=raceShot(tape,edit,sample,cam.aspect);
- cam.position.set(...shot.pos).add(slot.group.position);
- cam.lookAt(new THREE.Vector3(...shot.look).add(slot.group.position));
- cam.rotateZ(shot.roll*Math.PI/180);cam.fov=shot.fov;
+ applyShot(slot,shot);
  $('#angle').textContent=shot.name+' · '+shot.mm+' mm';
+ if(tape.jump)return jumpGraphics(slot);
  $('#clock').textContent=sample.clock.toFixed(3)+' s';
  const finish=sample.finished;
  const result=frame.placings?.[0];
@@ -328,15 +376,24 @@ function filmCamera(slot){
 function showFrame(slot,dt){
  slot.elapsed=Math.min(slot.edit.tl.length,slot.elapsed+dt);
  slot.sample=raceFrame(slot.tape,slot.edit,slot.elapsed);
- slot.api.present(slot.sample.frame);
+ slot.api.present(slot.sample.frame,slot.tape.jump&&slot.edit.highlight?slot.tape.winner:null);
+ if(slot.trail)slot.trail.visible=false;
  $('#seek').value=slot.elapsed;
  $('#elapsed').textContent=slot.elapsed.toFixed(1)+' / '+slot.edit.tl.length.toFixed(1)+' s';
  if(!paused&&slot.elapsed>=slot.edit.tl.length){paused=true;update()}
+ if(slot.tape.jump&&!slot.edit.highlight){
+  const mark=slot.tape.calls.findLast(c=>c.kind==='mark'&&c.f<=slot.sample.frame.f);
+  return {energy:mark?Math.exp(-(slot.sample.t-mark.f/60)*1.8):0,side:0};
+ }
  const age=slot.sample.t-slot.tape.finish;
  return {energy:age<0?0:Math.exp(-age*.75),side:0};
 }
 
 function display(){
+ if(active.tape?.jump){
+  const {frame,finished}=active.sample;
+  return frame.over||active.edit.highlight&&finished?active.tape.mark.value.toFixed(3)+' m':'LONG JUMP';
+ }
  if(active.sample)return active.sample.clock.toFixed(3)+' s';
  const v=active.api.state;
  if(!v)return '';
@@ -384,8 +441,8 @@ function mount(event,key){
  if(event.type!=='holo')game.api.run(0);
  game.step(0);
  const slot={response:audienceResponse(),...game,group,layer,camera,input,key,event,elapsed:0};
- if(!playing&&event.type==='meet'&&cfg.event.measure==='time'){
-  slot.tape=recordRace(cfg);
+ if(!playing&&event.type==='meet'){
+  slot.tape=event.id==='jump'?recordJump(cfg):recordRace(cfg);
   slot.edit=raceEdit(slot.tape,$('#style').value,false,reduce.matches);
   slot.sample=raceFrame(slot.tape,slot.edit,0);
  }
@@ -405,7 +462,7 @@ function update(){
  pressed($('#play'),playing);pressed($('#watch'),!playing);pressed($('#fans'),fans);pressed($('#wide'),overview&&!stands&&!fans);pressed($('#stands'),stands);pressed($('#tv'),!overview);
  $('#pause').textContent=paused?'Resume':'Pause';
  [...$('nav').children].forEach((b,i)=>pressed(b,active.event===events[i]));
- $('#hint').textContent=fans?label(crowdStyle.look)+' · '+label(crowdStyle.motion)+' · '+crowdSeats.length.toLocaleString()+' spectators':stands?'Spectator camera · Live crowd reactions':overview?'Drag to orbit · Broadcast for the action':playing?active.event.keys:active.edit?'Change direction or scrub the race':'Exhibition · Switch events to pause and return';
+ $('#hint').textContent=fans?label(crowdStyle.look)+' · '+label(crowdStyle.motion)+' · '+crowdSeats.length.toLocaleString()+' spectators':stands?'Spectator camera · Live crowd reactions':overview?'Drag to orbit · Broadcast for the action':playing?active.event.keys:active.edit?'Change direction or scrub the replay':'Exhibition · Switch events to pause and return';
  $('#pad').className=playing&&active.event.type!=='holo'?'play':'';
  active.layer.inert=paused||overview;active.layer.style.visibility=overview||active.tape?'hidden':'visible';
 }
@@ -422,6 +479,11 @@ function select(event,restart=false){
  }
  active=cache.get(key)||mount(event,key);active.group.visible=true;
  shell.position.set(...(event.type==='holo'?event.offset.map(v=>-v):[0,0,0]));
+ if(active.edit&&active.edit.reduced!==reduce.matches){
+  const t=active.sample.t;
+  active.edit=raceEdit(active.tape,active.edit.style,active.edit.highlight,reduce.matches);
+  active.elapsed=screenAt(active.edit,t);
+ }
  if(!recipe||fit.value==='event')rebuild();else dressCrowd();
  renderer.shadowMap.needsUpdate=true;
  paused=false;resize();update();screenFeed();
@@ -488,7 +550,9 @@ function frame(now){
  }else{
   world.fog.near=155;world.fog.far=325;
   if(active.tape)filmCamera(active);
+  else if(!playing&&!reduce.matches&&(active.event.type==='pitch'||active.event.type==='court'&&!active.api.state.dead))liveCamera(active,paused?0:dt);
   else{
+  $('#liveShot').textContent=reduce.matches?'Steady camera':active.api.shot||'Between points';
   const c=active.camera;cam.position.copy(c.position).add(active.group.position);cam.quaternion.copy(c.quaternion);
   cam.fov=active.event.type==="holo"?c.fov:Math.min(95,c.fov*Math.max(1,1.15/cam.aspect));
  }

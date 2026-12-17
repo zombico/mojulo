@@ -34,8 +34,13 @@ export function meetChannelScript(cfg, { playback = false } = {}) {
 const MEET_ARENA = ${safeJson(cfg)};
 ${lib}
 stepContest = stepMeetArena;${playback ? `
-window.__mojMeet.present = frame => {
-  frame.r.forEach((r,i) => poseLane(bodies[i], frame.over ? {...r,v:0,stride:0} : r, TK.lanesY[r.lane], frame));
+window.__mojMeet.present = (frame, solo) => {
+  frame.r.forEach((r,i) => {
+    const body = bodies[i], visible = !solo || solo === r.id;
+    body.group.visible = visible;
+    if (body.shadow) body.shadow.visible = visible;
+    if (visible) poseLane(body, frame.over ? {...r,v:0,stride:0} : r, TK.lanesY[r.lane], frame);
+  });
 };` : ''}
 }`;
 }

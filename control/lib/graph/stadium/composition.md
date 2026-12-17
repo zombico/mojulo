@@ -33,3 +33,11 @@ The Fans camera shows supporter details. A game can supply a shaded, anime or vo
 In Watch → Broadcast, the sprint and hurdles use a single recording of the seeded referee simulation. Choose Realistic, Anime or Arcade to reframe the same instant. Finish replay starts on the trailing rail and cuts overhead. The lower scrubber uses film seconds, including slow motion and holds. The race clock stops at the referee's interpolated first crossing.
 
 For a timed exhibition, call `recordRace(data)` once, then `raceEdit(tape, style, highlight, reduced)`. Sample with `raceFrame(tape, edit, seconds)` and pass the sample and viewport aspect to `raceShot`. Use `screenAt(edit, sample.t)` to change treatments at the same race instant. Only opt into `meetChannelScript(cfg, {playback:true})` for a presentation surface. Play keeps the live camera and does not record input.
+
+### Coverage beyond the finish line
+
+Watch → Long jump offers All attempts and Best jump. `recordJump` selects the mark matching the final standings and retains the last airborne frame before the simulator resets the lane. The replay isolates that athlete and traces the rendered hip path. The displayed distance comes from the referee.
+
+For live exhibitions, `ballShot(state, cfg, aspect, style, previous, dt)` reads the physics ball and court coordinates. Pass the previous shot for the same viewer and elapsed seconds for damping. Football distinguishes a ball in kicking range from a pass in flight. Tennis keeps the same side of the net during a rally and returns to the native director between points.
+
+Hologram arenas frame the attacking and targeted squares together through destruction, with separate promotion and check shots. The native board camera owns the cuts. Human seats, tactical view and reduced motion retain full-board coverage. The gallery's Direction selector changes the elevation of these inserts. Football, tennis and holo run live without scrubbing.

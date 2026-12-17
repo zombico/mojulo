@@ -10,17 +10,30 @@ const styles={
   arcade:{grade:'graphic',rail:'spectacle',start:'kinetic',angle:-108,rise:22,hold:.38},
 };
 
-export function recordRace(data){
+export function recordRace(data){return recordMeet(data,false)}
+export function recordJump(data){return recordMeet(data,true)}
+
+function recordMeet(data,jump){
   const ctx=meetContext(data);
-  if(ctx.players||ctx.event.measure!=='time')throw Error('A race film needs a timed exhibition');
+  if(jump&&(ctx.players||ctx.event.kind!=='longJump'))throw Error('Requires a long jump exhibition');
+  if(!jump&&(ctx.players||ctx.event.measure!=='time'))throw Error('A race film needs a timed exhibition');
   const state=newMeet(ctx),frames=[];
   do{
     if(frames.length)stepMeet(state,[],ctx);
     const {f,K,r,over,placings}=state;
     frames.push({f,clock:K.t,over,placings,K:{phase:K.phase},
-      r:r.map(({id,lane,x,v,stride,air,stumble,done,dq})=>({id,lane,x,v,stride,air,stumble,done,dq}))});
+      r:r.map(({id,lane,x,v,stride,air,hop,attempt,stumble,done,dq})=>({id,lane,x,v,stride,air,hop,attempt,stumble,done,dq}))});
   }while(!state.over&&frames.length<120*FPS);
   const calls=state.calls,first=calls.find(c=>c.kind==='finish');
+  if(jump){
+    const best=state.placings?.[0];
+    const mark=calls.find(c=>c.kind==='mark'&&!c.foul&&c.who===best?.who&&c.value===best.value);
+    if(!mark)throw Error('No valid long jump mark');
+    const launch=calls.filter(c=>c.kind==='takeoff'&&c.who===mark.who&&c.f<mark.f).at(-1);
+    // The referee resets the jumper on the mark frame. Hold the last airborne pose.
+    return {jump:true,frames,calls,track:data.track,gun:calls.find(c=>c.kind==='gun').f/FPS,
+      finish:(mark.f-1)/FPS,launch:launch.f/FPS,mark,winner:mark.who,duration:state.f/FPS+2.4};
+  }
   if(!state.over||!first)throw Error('No timed finish on this tape');
   return {frames,calls,track:data.track,gun:calls.find(c=>c.kind==='gun').f/FPS,
     finish:first.f/FPS,winningTime:first.t,winner:first.who,duration:state.f/FPS+2.4};
@@ -30,11 +43,12 @@ export function raceEdit(tape,style='realistic',highlight=false,reduced=false){
   const profile=styles[style];
   if(!profile)throw Error('Unknown race direction');
   const {finish,track,gun,duration}=tape;
-  const span=[highlight?Math.max(0,finish-3.5):0,duration];
+  const span=[highlight?Math.max(0,finish-3.5):0,tape.jump&&highlight?finish+1.5:duration];
   const point=[track.finish,track.lanesY[0],1];
   const cinema=cinemaPlan({style:profile.grade,events:[{at:finish,point}]});
   const shot=cinemaTiming({span},cinema);
-  const time=[...shot.time,{at:finish,hold:profile.hold}];
+  const time=tape.jump?[{span:[tape.launch,finish],speed:style==='realistic'?.55:.3},
+    {at:finish,hold:highlight?.85:.28}]:[...shot.time,{at:finish,hold:profile.hold}];
   return {span,style,highlight,reduced,cinema,gun,finish,tl:timeline({span,time},FPS)};
 }
 
@@ -50,9 +64,10 @@ export function screenAt(edit,t){
 
 export function raceFrame(tape,edit,seconds){
   const {t}=clocksAt(edit.tl,edit.span,seconds);
-  const i=Math.min(tape.frames.length-1,Math.floor(t*FPS+1e-7));
+  const end=tape.jump&&edit.highlight?tape.mark.f-1:tape.frames.length-1;
+  const i=Math.min(end,Math.floor(t*FPS+1e-7));
   const frame=tape.frames[i],finished=frame.f>=Math.round(tape.finish*FPS);
-  return {frame,t,finished,clock:finished?tape.winningTime:frame.clock};
+  return {frame,t,finished,clock:finished&&!tape.jump?tape.winningTime:frame.clock};
 }
 
 const rad=Math.PI/180;
@@ -65,6 +80,7 @@ export function raceShot(tape,edit,sample,aspect){
   const field=frame.r.filter(r=>!r.dq);
   const progress=Math.max(...field.map(r=>r.x))/track.distance;
   const result=frame.over;
+  if(tape.jump)return jumpShot(tape,edit,sample,aspect);
   const line=t>=finish-1.18;
   let name='Tracking rail',az=profile.angle,el=profile.rise,glass=profile.rail,lead=.085;
   if(reduced){name='Side rail';az=-78;el=12;glass='athletic';lead=0}
@@ -103,4 +119,27 @@ export function raceShot(tape,edit,sample,aspect){
   const lens=reduced?framed:cinemaCamera(framed,t,edit.cinema);
   const fov=2*Math.atan(Math.tan(lens.hfov*rad/2)/aspect)/rad;
   return {...lens,name,fov,mm,progress,roll:!reduced&&style==='anime'&&name==='Tracking rail'?-2.4:0};
+}
+
+// Follow the current attempt, never the athletes already reset to the runway.
+function jumpShot(tape,edit,sample,aspect){
+  const {track,winner,launch,mark}=tape,{frame,t}=sample;
+  const {highlight,style,reduced}=edit;
+  const athlete=frame.r.find(r=>r.id===winner);
+  const lead=frame.r.filter(r=>!r.done).sort((a,b)=>b.x-a.x)[0]||athlete;
+  const runner=highlight||frame.over?athlete:lead;
+  const close=highlight&&!reduced;
+  const board=runner.x>track.board-5||frame.over;
+  const x=board?track.boardX:track.x0+runner.x;
+  const lanes=close?[track.lanesY[runner.lane]]:track.lanesY;
+  const points=[];
+  for(const y of lanes)for(const dx of board?[-6,Math.max(6,mark.value+1)]:[-5,6])
+    for(const z of [0,2.75])points.push([x+dx,y,z]);
+  const angle=reduced?-90:board?-90:styles[style].angle;
+  const rise=reduced?18:close?6:style==='arcade'?32:17;
+  const mm=close?55:style==='anime'?30:42;
+  const q=fit(points,1.85,aspect,angle*rad,rise*rad,mm,.11,0);
+  const lens=close?cinemaCamera(q,t,edit.cinema):q;
+  const name=close&&t>=launch?'Flight path':board?'Takeoff board':'Runway';
+  return {...lens,name,mm,roll:0,fov:2*Math.atan(Math.tan(lens.hfov*rad/2)/aspect)/rad};
 }

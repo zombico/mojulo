@@ -338,7 +338,7 @@ function begin(params = {}) {
   lastParams = params;
   for (const k of Object.keys(holos)) { dropHolo(holos[k]); delete holos[k]; }
   for (const fx of effects.splice(0)) fx.end();
-  queue.length = 0; beat = null; markCells([]);
+  queue.length = 0; beat = null; insert = null; markCells([]);
   nPlayers = params.players ?? HA.players; level = params.level ?? HA.level; seed = params.seed ?? HA.seed;
   S = HT.start(K); line = []; sel = -1; ended = null;
   for (let s = 0; s < 2; s++) startValue[s] = armyOf(S, s);
@@ -384,7 +384,22 @@ function computer() {
 
 // a beat's start and its frames (u 0 → 1)
 const lerp = (a, b, u) => a + (b - a) * u;
+// An insert covers the beam and its aftermath as one shot. Snapshot coordinates
+// before destruction removes the victim meshes. Never move a human's picking view.
+let insert = null, direction = 'realistic';
 function startBeat(B) {
+  if (nPlayers === 0 && !tactical && !reducedCamera) {
+    if (B.kind === 'attack') {
+      const targets = B.victims.map(q => holos[q]?.pos).filter(Boolean);
+      insert = { name: 'Capture', points: [cellAt(B.from), ...targets], until: now + B.dur + .75 };
+    } else if (B.kind === 'promote') {
+      insert = { name: 'Promotion', points: [cellAt(B.at)], until: now + B.dur };
+    } else if (B.kind === 'check') {
+      const king = S.pieces.find(p => p.at >= 0 && p.side === S.side && HA.kinds[p.kind].royal);
+      if (king) insert = { name: 'Check', points: [cellAt(king.at)], until: now + .8 };
+    } else if (B.kind === 'end') insert = null;
+    if (insert) insert.points = insert.points.map(p => p.slice());
+  }
   if (B.kind === 'summon') {
     for (const A of B.army) {
       const H = holos[A.p] = makeHolo(A.piece.kind, A.piece.side), [x, y, z] = cellAt(A.at);
@@ -454,7 +469,7 @@ function endBeat(B) {
 // every hologram where the state says, no beat between (after a probe's run)
 function sync() {
   for (const fx of effects.splice(0)) fx.end();
-  queue.length = 0; beat = null; lpTarget(S);
+  queue.length = 0; beat = null; insert = null; lpTarget(S);
   for (const k of Object.keys(holos)) { const P = S.pieces[k]; if (!P || P.at < 0 || P.kind !== holos[k].kind) { dropHolo(holos[k]); delete holos[k]; } }
   S.pieces.forEach((P, i) => {
     if (P.at < 0) return;
@@ -539,8 +554,14 @@ window.addEventListener('keydown', (e) => {
 
 const cam = { yaw: null, focus: [C0[0], C0[1], C0[2]], dist: reach + HA.board.podium + 6.5 };
 let tactical = false;
-const reducedCamera = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+const motionQuery = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+let reducedCamera = motionQuery?.matches;
+function activeInsert() {
+  return !nPlayers && !tactical && !motionQuery?.matches && insert && now < insert.until ? insert : null;
+}
 function frameCamera(dt) {
+  reducedCamera = motionQuery?.matches;
+  const cut = activeInsert();
   const seat = nPlayers === 2 ? S.side : nPlayers === 1 ? human : 0;
   const auto = !tactical && !reducedCamera && nPlayers === 0;
   const want = podiums[seat].back + (auto ? 0.28 * Math.sin(now * 0.12) : 0);
@@ -556,9 +577,12 @@ function frameCamera(dt) {
   const yaw = cam.yaw + intro*Math.PI*0.42;
   const B = beat, at = B && (B.b || (B.kind === 'move' ? cellAt(B.to) : B.at !== undefined && B.at >= 0 ? cellAt(B.at) : null));
   const focus = cam.focus;
+  const framing = cut ? cut.points.flatMap(p => [-1,1].flatMap(x => [-1,1].map(y =>
+    ({at:[p[0]-C0[0]+x*CELL*1.65,p[1]-C0[1]+y*CELL*1.65]})))) : HL.corners;
   for (let i=0;i<2;i++) {
     const target = C0[i] + (at && !reducedCamera && !tactical ? (at[i]-C0[i])*0.15 : 0);
-    focus[i] += (target-focus[i])*Math.min(1,dt*4);
+    focus[i] = cut ? cut.points.reduce((sum,p)=>sum+p[i],0)/cut.points.length
+      : focus[i]+(target-focus[i])*Math.min(1,dt*4);
   }
   focus[2] = C0[2] + CELL*0.3;
   const aspect = camera.aspect || OW/OH;
@@ -566,13 +590,13 @@ function frameCamera(dt) {
     m.visible = !!m.material.map && aspect >= 1.32 && !tactical && Math.abs(Math.sin(cam.yaw)) > 0.92;
     m.rotation.z = cam.yaw + Math.PI/2;
   }
-  const elevation = tactical ? 1.46 : (aspect < 1 ? 1.04 : 0.73) - intro*0.32;
+  const elevation = cut ? (direction === "anime" ? .56 : direction === "arcade" ? 1.18 : .85) : tactical ? 1.46 : (aspect < 1 ? 1.04 : 0.73) - intro*0.32;
   const ca = Math.cos(yaw), sa = Math.sin(yaw), ce = Math.cos(elevation), se = Math.sin(elevation);
   // Solve the near-side perspective constraint at every corner, including
   // non-square boards. Reserve space for the scoreboard and status line.
   const tan = Math.tan(23*Math.PI/180);
   let distance = CELL * 4;
-  for (const corner of HL.corners) {
+  for (const corner of framing) {
     const x = corner.at[0]+C0[0]-focus[0], y = corner.at[1]+C0[1]-focus[1];
     const along = ca*x + sa*y, across = sa*x - ca*y;
     for (const z of [-CELL*0.3, CELL*0.85]) {
@@ -582,7 +606,7 @@ function frameCamera(dt) {
     }
   }
   // Pull back immediately on resize or rotation, ease back toward the action.
-  cam.dist = Math.max(distance, cam.dist + (distance-cam.dist)*Math.min(1,dt*4));
+  cam.dist = cut ? distance : Math.max(distance, cam.dist + (distance-cam.dist)*Math.min(1,dt*4));
   const d = cam.dist;
   camera.position.set(focus[0]+ca*d*ce,focus[1]+sa*d*ce,focus[2]+d*se);
   camera.lookAt(...focus);
@@ -655,6 +679,8 @@ if (UI) {
 }
 
 window.__mojHolo = {
+  get shot() { return activeInsert()?.name || (tactical ? 'Tactical' : 'Arena'); },
+  direction(style) { if (['realistic','anime','arcade'].includes(style)) direction = style; },
   get state() { return S; }, get phase() { return phase; }, get line() { return line.slice(); },
   // the beat on stage now (summon, attack, destroy, move, promote, convert, check, end), and every beat begun so far
   get beat() { return beat ? beat.kind : null; }, get seen() { return seen.slice(); },

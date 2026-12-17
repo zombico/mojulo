@@ -60,7 +60,7 @@ function bundle(path){
  imports[key]=uri(src);
  return key;
 }
-for(const name of ['assembly','composition','grandstand','audience','race-director'])bundle('stadium/'+name+'.js');
+for(const name of ['assembly','composition','grandstand','audience','race-director','ball-director'])bundle('stadium/'+name+'.js');
 out=out.replace('/*modules*/',()=>JSON.stringify({imports}));
 for(const [key,value] of Object.entries({vendor:mod,art,programme,field:S.field})){
  out=out.replace('/*'+key+'*/',()=>JSON.stringify(value).replace(/</g,'\\u003c'));
