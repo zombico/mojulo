@@ -1197,6 +1197,15 @@ export async function resolveWorldScene(sketch, viewOpts = {}) {
   // living water a painted sheet cannot be, and gen-7's grow on from here; its river and its lake stay painted. A still's
   // paint and the exports: the painted water. Either way the plan and its tags are the builder's, never a page's
   if (payload && payload.waterworks) {
+    // Keep a sloped river's own ribbon in field exports. Treating it as
+    // isekai:water makes the land reader stretch a flat sea across every bend.
+    if (viewOpts.onWaterworks) {
+      viewOpts.onWaterworks(payload.waterworks);
+      const rivers = new Set(payload.waterworks.filter(w => w.form === 'river').map(w => w.id));
+      const drops = new Set(payload.waterworks.filter(w => w.form === 'falls').map(w => w.id));
+      if (rivers.size || drops.size) payload.faces = payload.faces.map(f => rivers.has(f.waterBody) ? { ...f, group: 'water' }
+        : drops.has(f.waterBody) ? { ...f, fallSource: f.waterBody } : f);
+    }
     const live = liveBodies(payload.waterworks, ERAS[era]?.surface);
     const W = !unshaded && viewOpts.paint !== true && live.length ? lowerWaterworks(live, { sky: payload.sky, bg: payload.bg }) : null;
     const drawn = new Set(W ? W.drawn : []);

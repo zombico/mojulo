@@ -1832,11 +1832,15 @@ export function facesToGlb(payload = {}, { generator, clips = null, skinned = fa
 
   // Translucent water: per-vertex alpha rides COLOR_0 (VEC4); baseColorFactor stays opaque.
   const liquidBody = waterBodies.find((w) => w.sheet);
-  const water = waterRaw.length ? collectWaterMesh(liquidBody ? waterRaw.filter((f) => !f.liquid) : waterRaw) : null;
-  if (water && water.positions.length) {
-    // (the engine handoff, scene/handoff.js: the water lit too, a smooth translucent dielectric the engine shades)
-    const mat = handoff ? b.pbrMaterial({ metallic: 0, roughness: 0.08, alpha: 1, name: 'water' }) : b.unlitMaterial({ alpha: 1, name: 'water' });
-    tally(b.addNode('water', water.positions, water.colors, 4, mat));
+  // GeoCube WebGPU fords flow across the trail and need a distinct material.
+  const sheets=liquidBody ? waterRaw.filter(f=>!f.liquid) : waterRaw;
+  for(const name of ['water','water:ford']){
+    const faces=sheets.filter(f=>(f.group==='water:ford')===(name==='water:ford'));
+    if(!faces.length)continue;
+    const water=collectWaterMesh(faces);
+    if(!water?.positions.length)continue;
+    const mat=handoff ? b.pbrMaterial({ metallic: 0, roughness: 0.08, alpha: 1, name }) : b.unlitMaterial({ alpha: 1, name });
+    tally(b.addNode(name,water.positions,water.colors,4,mat));
   }
   for (const body of waterBodies) {
     const mat = b.waterMaterial({ name: body.name, look: body.look });

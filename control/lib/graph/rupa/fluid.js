@@ -87,13 +87,20 @@ export function drain(field, { at, volume, radius } = {}) {
   return { field: f, taken };
 }
 
-const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
-const BED = 0.2;   // 1/s: the bed's own drag on a moving layer (it settles a sloshing pool in seconds, not never)
-
 export function flow(field, { seconds = 1, maxDt = 0.05 } = {}) {
   const f = copy(field);
   if (!f.fluid) return { field: f, steps: 0, events: [] };
-  const m = liquidOf(f.fluid.matter), { nx, ny, cell: l } = f, A = l * l, d = f.fluid.d, q = f.fluid.q, h = f.h, n = nx * ny;
+  return advanceLiquid(f,liquidOf(f.fluid.matter),seconds,maxDt,barrierPass);
+}
+
+// Shared by the immutable field API and the owned, bounded WebGPU patch.
+// Keep dependencies explicit so the standalone viewer can use the same integrator.
+export function advanceLiquid(f,m,seconds,maxDt,barrierPass){
+  const G=9.81;
+  const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+  const BED = 0.2;   // 1/s: the bed's own drag on a moving layer (it settles a sloshing pool in seconds, not never)
+
+  const { nx, ny, cell: l } = f, A = l * l, d = f.fluid.d, q = f.fluid.q, h = f.h, n = nx * ny;
   const s = new Array(n), events = [];
   let t = 0, steps = 0;
   while (t < seconds - 1e-12) {

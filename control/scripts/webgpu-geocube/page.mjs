@@ -1,8 +1,10 @@
+import {waterRuntime} from '../../lib/graph/rupa/water-field.js';
+import {kitSource} from './soil.mjs';
 // Bundle selected baked packs with the shared viewer, using the same asset keys.
 import { readFileSync, writeFileSync, readdirSync, lstatSync } from 'node:fs';
 import { join } from 'node:path';
 
-export function writePage(root,selection,output,taiji = {}){
+export function writePage(root,selection,output,taiji = {},seasons=false,environment){
 const names = [...new Set((selection || "").split(","))];
 if (!output || names.some(name => !/^[\w-]+$/.test(name))) throw Error('usage: node standalone.mjs <root> <pack-name[,other]> <output.html>');
 const files = { 'packs/index.json': Buffer.from(JSON.stringify(names)).toString('base64') };
@@ -23,6 +25,25 @@ for (const name of names) {
   }
 }
 let viewer = readFileSync(new URL('./geocube.html', import.meta.url), 'utf8');
+if(environment){
+  const {patch}=environment;
+  viewer=viewer.replace('const terrainOptions=null;',()=> 'const terrainOptions='+JSON.stringify(environment)+';');
+  if(patch){
+    const file=name=>readFileSync(new URL(name,import.meta.url),'utf8');
+    const slot=(name,text)=>{
+      const key='// @reach-'+name+'\n';
+      if(!viewer.includes(key))throw Error('Missing water viewer hook '+key);
+      viewer=viewer.replace(key,()=>text+'\n');
+    };
+    const num=x=>x.toFixed(6);
+    const {at,north,south,east,source}=patch;
+    slot('shader',file('whitecap.wgsl').replace('REACH_SOURCE',`vec2f(${num(source[0])},${num(source[1])})`).replace('REACH_FOAM',patch.fall?'1.':'0.'));
+    slot('clip',`if(v.world.x>=${num(at)} && v.world.x<=${num(east)} && v.world.y>=${num(south)} && v.world.y<=${num(north)}){discard;}`);
+    slot('init',`{const hydro=${waterRuntime(patch.cell)};\n${file('whitecap-view.js')}\n}`);
+  }
+}
+if(seasons)viewer=viewer.replace('const seasonDefault=false;', 'const seasonDefault=true;');
+viewer=viewer.replace('const groundKit=null;',()=> 'const groundKit='+kitSource()+';');
 for (const slot of ['init','compute','draw']) {
   const hook = '// @taiji-'+slot+'\n';
   if (!viewer.includes(hook)) throw Error('Missing viewer hook '+slot);
