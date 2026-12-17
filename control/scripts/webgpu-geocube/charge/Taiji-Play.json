@@ -1,0 +1,24 @@
+{
+  "looks": {
+    "updraft": {
+      "aura": "power-up",
+      "field": {
+        "type": "taiji",
+        "pattern": "spiral",
+        "chirality": "left",
+        "hold": 2.2,
+        "shear": 0.32,
+        "radius": 5,
+        "dust": 144
+      },
+      "influence": { "grass": 0.8, "cloth": 0.7, "water": 0, "dust": 1 }
+    }
+  },
+  "cues": [
+    {
+      "id": "charge",
+      "when": { "start": true },
+      "then": { "status": { "who": "hero", "is": "updraft", "for": 3 } }
+    }
+  ]
+}

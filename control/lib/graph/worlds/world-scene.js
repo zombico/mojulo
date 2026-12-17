@@ -2725,6 +2725,11 @@ export async function resolveWorldScene(sketch, viewOpts = {}) {
     if (layers.length) payload.spriteSfx = layers;
   }
 
+  if (payload && sketch.manifest.taijiFields !== undefined) {
+    const { readWorldTaiji } = await import('../effects/world-taiji.js');
+    readWorldTaiji(sketch.manifest.taijiFields);
+    payload.taijiFields = sketch.manifest.taijiFields;
+  }
   // generic, opt-in WEATHER channel: the world's sky (weather/weather.js). A manifest may carry `weather` (a climate's
   // name, or { climate, dwell?, blend?, start?, surface? }): the page eases its fog, falls rain, snow, dust or petals
   // round the camera and lights the storms, every moment a pure function of the world clock and the seed (the

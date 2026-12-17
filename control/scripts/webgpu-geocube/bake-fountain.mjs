@@ -1,0 +1,21 @@
+import {readFileSync,writeFileSync} from 'node:fs';
+import {plazaFountain,PLAZA_PUMP} from '../../lib/graph/era/plaza-dress.js';
+import {DELFINO_PLAZA as dress} from '../../lib/graph/era/style/delfino-plaza.js';
+import {jetAt,jetHitTime,jetProfile,sheetProfile} from '../../lib/graph/materials/jet.js';
+import {vayoEnvelope,vayoPoints} from '../../lib/graph/rupa/vayo.js';
+import {sampleTaiji} from '../../lib/graph/polygonizer/taiji.js';
+const here=f=>new URL(f,import.meta.url);
+const {stone,water,jets,hydraulics:h}=plazaFountain({rooms:[{x0:-6,y0:-6,x1:6,y1:6,open:[]}],kit:{dress}},{live:true,works:{}});
+const profile=jets.map(({at,shape,width,discharge:Q,radius,dir,fall})=>{
+ const j=shape==='sheet'?sheetProfile({W:width,Q,dir}):jetProfile({r0:radius,Q,dir});
+ const duration=jetHitTime(j,-fall);
+ return {at,width,duration,dir,Q,samples:Array.from({length:129},(_,i)=>jetAt(j,duration*i/128).p.map((v,k)=>at[k]+v))};
+});
+const pool=vayoEnvelope([0,0,.38],{floor:.16,pools:[{min:[-3,-3,.16],max:[3,3,dress.fountain.water]}],size:1});
+const curve=sampleTaiji({yin:{x:0,y:0,z:0},yang:{x:0,y:0,z:1},twist:.64,radius:2,profile:'capsule',crossSections:128}).strands;
+const faces=[...stone,...water].map(f=>[f.corners,f.normal,f.group.split(':')[1]]);
+const pack={faces,profile,pool,curve,h,pump:PLAZA_PUMP};
+if(pool.medium!=='water'||Math.abs(profile[0].Q-profile.slice(1).reduce((a,j)=>a+j.Q,0))>1e-8)throw Error('Invalid circuit');
+const html=readFileSync(here('fountain.template.html'),'utf8').replace('/*vayo*/',()=>vayoPoints.toString()).replace('/*recipe*/',()=>JSON.stringify(pack));
+writeFileSync(here('Taiji-Fountain.html'),html);
+console.log(h.report,profile.length,curve.yin[0],curve.yin[64]);

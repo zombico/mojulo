@@ -28,6 +28,7 @@ import { EXPR_GRAMMAR_VERSION } from '@/lib/graph/polygonizer/field-expr';
 import { FIELD_DOMAIN_OPS } from '@/lib/graph/polygonizer/field-terms';
 import { expandWorkbenchProgram, hasCodeProgram } from '@/lib/graph/worlds/workbench-program';
 import { withEquipment } from '@/lib/graph/equipment/expand';
+import { expandRBrush } from '@/lib/graph/polygonizer/rbrush-generator';
 import { lowerCuts } from '@/lib/graph/polygonizer/workbench-cuts';
 import { facesTo3mf } from '@/lib/graph/scene/scene-3mf';
 import { facesToUsda, facesToUsdz } from '@/lib/graph/scene/scene-usd';
@@ -1158,9 +1159,9 @@ async function exportModel(input, context = {}) {
   if (typeof write !== 'boolean') {
     throw new Error('`write` must be a boolean if provided');
   }
-  const FORMATS = ['glb', 'stl', '3mf', 'usda', 'usdz', 'scad', 'html', 'bundle', 'ifc', 'sheets', 'schedules', 'blender', 'unreal', ...SCAD_2D_FORMATS, 'bom'];
+  const FORMATS = ['glb', 'stl', '3mf', 'usda', 'usdz', 'scad', 'html', 'webgpu', 'bundle', 'ifc', 'sheets', 'schedules', 'blender', 'unreal', ...SCAD_2D_FORMATS, 'bom'];
   if (!FORMATS.includes(format)) {
-    throw new Error("`format` must be one of 'glb', 'stl', '3mf', 'usda', 'usdz', 'scad', 'html', 'bundle', 'ifc', 'sheets', 'schedules', 'blender', 'unreal', 'dxf', 'svg', 'bom' if provided");
+    throw new Error("`format` must be one of 'glb', 'stl', '3mf', 'usda', 'usdz', 'scad', 'html', 'webgpu', 'bundle', 'ifc', 'sheets', 'schedules', 'blender', 'unreal', 'dxf', 'svg', 'bom' if provided");
   }
   if (('slice_z' in input || 'part' in input) && !SCAD_2D_FORMATS.includes(format)) throw new Error("`slice_z` and `part` apply to `format: 'dxf' | 'svg'` only");
   // Only an EXPLICIT `cdn` on a non-html format is a mistake worth throwing on — the default must
@@ -1169,6 +1170,22 @@ async function exportModel(input, context = {}) {
   // an engine is the handoff of a world (its assets, animation and level), not a format of its faces: dispatched before
   // every format's leg, so a `format` beside it (any, the bundle's and the building's among them) is refused there
   if ('engine' in input) return engineExport(input);
+  if (format === 'webgpu') {
+    const sketch = SketchRepository.getByRef(ref);
+    if (!sketch?.manifest) throw new Error('A saved scene recipe is required for WebGPU export');
+    const { webgpuPage } = await import('../../graph/scene/webgpu-page.js');
+    const { bytes, kind, stats } = await webgpuPage(sketch);
+    const result = { ok: true, ref, kind, format, bytes: bytes.length, stats };
+    if (write) {
+      const dir = outcomeDirFor(ref), name = 'world.webgpu.html', file = path.join(dir, name);
+      await fs.mkdir(dir, { recursive: true });
+      await fs.writeFile(file, bytes);
+      await fs.writeFile(path.join(dir, 'recipe.json'), JSON.stringify(sketch.manifest, null, 2) + '\n');
+      Object.assign(result, { path: file, dir, download_url: outcomeUrlFor(ref) + name });
+      attachHandoff(result, context, {kind:'page', name, path:file, dir, bytes:bytes.length, download_url:result.download_url, recipe:'recipe.json', inlineScripts:true});
+    }
+    return result;
+  }
   // bundle is the legs zipped: it always writes (a folder product, like export_game).
   if (format === 'bundle') return bundleExport(input, context);
   // ifc is the building model, not the World's faces: it reads the house the recipe builds.
@@ -1316,7 +1333,7 @@ async function exportModel(input, context = {}) {
               // lower inside the transpiler. The payload is the fallback for a kind that has
               // no workbench manifest to read (decision 6: nothing refuses the format).
               ? scadExport({
-                manifest: hasCodeProgram(sketch.manifest) ? expandWorkbenchProgram(sketch.manifest).manifest : withEquipment(sketch.manifest),
+                manifest: hasCodeProgram(sketch.manifest) ? expandWorkbenchProgram(sketch.manifest).manifest : expandRBrush(withEquipment(sketch.manifest)),
                 payload,
                 title: sketch.title || sketch.manifest.title || ref,
                 ref,
@@ -1386,7 +1403,7 @@ async function exportModel(input, context = {}) {
   }
   // parts-booleans B1: a `cuts[]` recipe ships as the field it lowers to — the ledger reads the
   // lowered manifest, so the cut part is counted, and names each cut (`field_solids.cuts`).
-  ledgerManifest = lowerCuts(ledgerManifest);
+  ledgerManifest = lowerCuts(sketch.manifest.kind === 'workbench' ? expandRBrush(ledgerManifest) : ledgerManifest);
   const fieldSpecs = Array.isArray(ledgerManifest.fields) ? ledgerManifest.fields : [];
   if (fieldSpecs.length) {
     // field-exact: an `exact: true` entry composed through Manifold has no grid and no rounding —

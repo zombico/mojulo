@@ -12,7 +12,7 @@
     { "name": "objectIntent", "prompt": "What object are you designing? (e.g. 'a brass candlestick', 'a coffee mug', 'a 355mL soda can with a red label')" },
     { "name": "units", "prompt": "Real-world units for literal scale: cm | mm | in | ft (default cm)", "default": "cm" }
   ],
-  "mcpTools": { "mojulo": ["mint_solid", "semantic_search"] },
+  "mcpTools": { "mojulo": ["mint_solid", "get_solid_vocab", "semantic_search"] },
   "outputContract": { "summary": "A minted workbench sketch ref + its /world (orbit) and /scene URLs, plus the monomer recipe used.", "fields": ["ref", "worldUrl", "stats"] }
 }
 ---
@@ -37,6 +37,8 @@ Worked decompositions:
 - **dumbbell** = a `lathe` bar + two `lathe` bells.
 - **phone case** = one `extrude` rect profile + `wallThickness` + `openFace:'to'` (a recessed shell).
 - **labeled can** = one `lathe` cylinder + a `wrap` (see §3).
+
+For a twisted lantern, coil or branching bloom, read `get_solid_vocab({id:'workbench', section:'brush'})` and use `spec.rbrush`. For grooves or braiding on one existing lathe or sweep, use its `brush` instead. Keep mating surfaces plain.
 
 ## 2. Author each monomer (all coordinates resolved, z up)
 

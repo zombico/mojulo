@@ -672,7 +672,7 @@ export function bondedBrickTile(cfg, { size = 256, seed = 1 } = {}) {
   return { rgb, W, H };
 }
 
-function stoneBrickPng(cfg, { size = 256, seed = 1 } = {}) {
+function stoneBrickPng(cfg, { size = 256, seed = 1, relief = null } = {}) {
   if (cfg.bond && cfg.bond !== 'running') return bondedBrickPng(cfg, { size, seed });
   const W = size, H = size, n = makeNoise(seed * 7 + 1), rgb = Buffer.alloc(W * H * 3);
   let s = (seed >>> 0) || 1; const rand = () => { s = (s * 1103515245 + 12345) & 0x7fffffff; return s / 0x7fffffff; };
@@ -708,7 +708,7 @@ function stoneBrickPng(cfg, { size = 256, seed = 1 } = {}) {
       const xf = x / brickW + offset, col = (((xf | 0) % cols) + cols) % cols, fx = xf - Math.floor(xf), o = (y * W + x) * 3;
       let joint = fy < mt || fy > 1 - mt || fx < mt * 0.5 || fx > 1 - mt * 0.5;       // bed + head joints
       // the stone's distance to its nearest joint, in course heights
-      let edge = worn ? Math.min(fy - mt, 1 - mt - fy, (fx - mt * 0.5) * hx * 2, (1 - mt * 0.5 - fx) * hx * 2) : 1;
+      let edge = worn || relief ? Math.min(fy - mt, 1 - mt - fy, (fx - mt * 0.5) * hx * 2, (1 - mt * 0.5 - fx) * hx * 2) : 1;
       if (rr > 0 && !joint) {
         const px = fx * bw, cx = Math.min(Math.max(px, sx0 + rr), sx1 - rr), cy = Math.min(Math.max(fy, mt + rr), 1 - mt - rr), d = Math.hypot(px - cx, fy - cy);
         if (d > rr) joint = true; else if (d > 0) edge = Math.min(edge, rr - d);
@@ -721,6 +721,7 @@ function stoneBrickPng(cfg, { size = 256, seed = 1 } = {}) {
         for (let ch = 0; ch < 3; ch++) rgb[o + ch] = clamp(mortar[ch] + mn - deep - cast);
       } else {
         const g = (n.fbm(x / W + col * 0.13, y / H + row * 0.17, 10, 4) - 0.5) * grain * 2;
+        if (relief) relief[o / 3] = 0.22 + 0.65 * Math.min(1, edge / 0.095) + g * 0.005 + jit[row][col] * 0.001;
         const bev = (0.5 - fy) * bevel * 120;                                            // lighter top, darker bottom → carved relief
         let wear = 0;
         if (jd > 0) wear += jd * 30 * Math.max(0, 1 - edge / 0.09);                      // grime settled along the arris
@@ -757,7 +758,7 @@ const STONE_WALL = Object.fromEntries(Object.entries(STONE_PALETTES).flatMap(([n
 // odd flag lost to its gravel bed. Every tile EDGE is a joint, so each variant may have its own layout
 // and still meet its neighbours on a clean line: a floor laid one tile per bay reads as paved in bays.
 // Unlike the wall family, variants differ in LAYOUT, so mix them per tile repeat, not per sub-face.
-function flagstonePng(cfg, { size = 256, seed = 1 } = {}) {
+function flagstonePng(cfg, { size = 256, seed = 1, relief = null } = {}) {
   const W = size, H = size, n = makeNoise(seed * 13 + 5), rgb = Buffer.alloc(W * H * 3);
   let s = (seed >>> 0) || 1; const rand = () => { s = (s * 1103515245 + 12345) & 0x7fffffff; return s / 0x7fffffff; };
   const N = cfg.cells ?? 5, mt = cfg.mortarThick ?? 0.05, wob = cfg.wobble ?? 2.2;
@@ -808,10 +809,12 @@ function flagstonePng(cfg, { size = 256, seed = 1 } = {}) {
     }
     const g = (n.fbm(x / W + id * 0.31, y / H + id * 0.17, 9, 4) - 0.5) * grain * 2;
     const edge = Math.min(1, (d - mt) / (mt * 3));            // worn, grimy rim → clean centre
+    if (relief) relief[o / 3] = 0.19 + 0.68 * Math.min(1, (d - mt) / 0.077) + g * 0.004 + st.jit * 0.002;
     let v = st.jit + g - (1 - edge) * 26;
     if (st.cracked) {
       const lx = (gx - st.x0) / st.w - 0.5, ly = (gy - st.y0) / st.h - 0.5;
       const dist = Math.abs(lx * Math.sin(st.ca) - ly * Math.cos(st.ca) - st.co * 0.5 + (n.fbm(lx + id, ly, 5, 2) - 0.5) * 0.12);
+      if (relief && dist < 0.03) relief[o / 3] *= dist < 0.012 ? 0.3 : 0.8;
       if (dist < 0.012) v -= 55; else if (dist < 0.03) v -= 14;
     }
     rgb[o] = clamp(stone[0] + v + st.warm); rgb[o + 1] = clamp(stone[1] + v); rgb[o + 2] = clamp(stone[2] + v - st.warm);
@@ -1396,4 +1399,35 @@ export function collectFaceTextures(faces = [], into = {}) {
     }
   }
   return into;
+}
+
+// Sample the same seeded masonry layout as the colour tile, including joint
+// damage and lost flags. Neighbours wrap so the generated normals tile.
+export function masonrySurface(key) {
+  const spec = generatedSpecOf(key);
+  const cfg = spec?.cfg ?? FLAGSTONE[key] ?? STONE_WALL[key];
+  const flag = spec?.gen === 'flagstone' || Object.hasOwn(FLAGSTONE, key);
+  if (!cfg || (!flag && spec?.gen !== 'stone-brick' && !Object.hasOwn(STONE_WALL,key))) return null;
+  if (cfg.bond && cfg.bond !== 'running') return null;
+  const size = spec?.size ?? 256, count = size * size;
+  const relief = new Float32Array(count);
+  const base = (flag ? flagstonePng : stoneBrickPng)(cfg, { size, seed: cfg.seed, relief });
+  const normal = Buffer.alloc(count*3), orm = Buffer.alloc(count*3), height = Buffer.alloc(count);
+  const metres = cfg.metres ?? 2, depth = flag ? 0.014 : 0.021;
+  const slope = depth * size / (2 * metres);
+  for (let i=0; i<count; i++) {
+    const h = Math.min(1,Math.max(0,relief[i])), x = i % size;
+    const dx = (relief[i+(x ? -1 : size-1)] - relief[i+(x === size-1 ? 1-size : 1)]) * slope;
+    const dy = (relief[(i+size)%count] - relief[(i+count-size)%count]) * slope;
+    const k = 127 / Math.hypot(dx,dy,1);
+    normal[i*3] = Math.round(128+k*dx);
+    normal[i*3+1] = Math.round(128+k*dy);
+    normal[i*3+2] = Math.round(128+k);
+    height[i] = Math.round(255*h);
+    orm[i*3] = Math.round(152+103*h);
+    orm[i*3+1] = Math.round(252-(flag ? 85 : 39)*h);
+  }
+  const url = bytes => 'data:image/png;base64,' + bytes.toString('base64');
+  return { base, normal: url(encodePng(normal,size,size)), orm: url(encodePng(orm,size,size)),
+    height: url(encodePngGrey(height,size,size)), rough: 1, depth, metres };
 }

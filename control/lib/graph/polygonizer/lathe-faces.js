@@ -85,14 +85,18 @@ export function latheToFaces(spec = {}, opts = {}) {
   // a material with no explicit tint contributes its own albedo — 'gold' LOOKS gold
   const tint = opts.tint || (spec.style && spec.style.fill) || spec.fill || (mat && mat.base) || pickTint(spec);
   const caps = opts.caps !== false;
-  const cs = Number.isInteger(opts.crossSections) ? opts.crossSections
+  let cs = Number.isInteger(opts.crossSections) ? opts.crossSections
     : Number.isInteger(spec.crossSections) ? spec.crossSections : DEFAULT_CROSS_SECTIONS;
-  const sm = Number.isInteger(opts.samples) ? opts.samples
+  let sm = Number.isInteger(opts.samples) ? opts.samples
     : Number.isInteger(spec.samples) ? spec.samples : DEFAULT_SAMPLES;
 
   const { polylines } = sampleLathe({ ...spec, crossSections: cs, samples: sm });
   if (!Array.isArray(polylines) || polylines.length < 2) return [];
 
+  if (spec.brush !== undefined && spec.brush?.pressure !== 0) {
+    cs = polylines.length - 1;
+    sm = polylines[0].length - 1;
+  }
   const aF = spec.axisFrom;
   const aT = spec.axisTo;
   const centerAt = (i) => {

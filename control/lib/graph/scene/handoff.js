@@ -69,7 +69,7 @@ import { stoneForms, SINK, STONE_N, RUBBLE_AT, RUBBLE_SPREAD, RUBBLE_ON } from '
 import { dressedMaterial } from '../matte-paint/dressed.js';
 import { FORM_ROUGH } from '../form/room-form.js';
 import { detailSpec } from '../matte-paint/detail.js';
-import { generatedSpecOf, encodePng, encodePngGrey, encodePngRgba } from '../landscape/surface-textures.js';
+import { masonrySurface, generatedSpecOf, encodePng, encodePngGrey, encodePngRgba } from '../landscape/surface-textures.js';
 import { ATLAS_LAYERS } from '../form/land-read.js';
 import { GROUND_PARALLAX } from './channels/form-land.js';
 import { levelSceneExtras, levelCameras } from './scene-gltf-level.js';
@@ -158,7 +158,13 @@ export function dressedMaterials(keys, textures = null) {
       continue;
     }
     const spec = typeof key === 'string' ? generatedSpecOf(key) : null;
-    if (!spec || spec.gen !== 'dressed') continue;
+    if (!spec || spec.gen !== 'dressed') {
+      if (typeof key === 'string' && textures?.[key]) {
+        const stone = masonrySurface(key);
+        if (stone && stone.base === textures[key]) out[key] = stone;
+      }
+      continue;
+    }
     if (dressedCache.has(key) && !dressedCache.get(key)) continue;
     if (!dressedCache.has(key)) {
       // (a cut that paints without a relief has no material: it keeps its paint)
