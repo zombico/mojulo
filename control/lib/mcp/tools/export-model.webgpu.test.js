@@ -25,3 +25,15 @@ describe('WebGPU model export', () => {
     expect(JSON.parse(readFileSync(path.join(page.dir,'recipe.json'),'utf8'))).toMatchObject(manifest);
   },120000);
 });
+
+it('lights an ordinary furnished room and keeps the authored views beside the sofa cameras', async () => {
+  const ref = 'sk_webgpu_deco';
+  const manifest = JSON.parse(readFileSync('scripts/webgpu-geocube/neo-deco.json','utf8'));
+  SketchRepository.create({ref,title:'Neo Deco',manifest});
+  const page = await exportModelHandler({ref,format:'webgpu'});
+  expect(page.stats.roomLight).toBe(true);
+  expect(page.stats.lights).toBeGreaterThan(2);
+  expect(page.stats.cams.split(',')).toEqual(expect.arrayContaining(['lounge','velvet','throw','corner','corner-2','dollhouse','doorway','plan']));
+  expect(readFileSync(page.path,'utf8')).toContain('packs/World/room-light.bin');
+  expect(JSON.parse(readFileSync(path.join(page.dir,'recipe.json'),'utf8'))).toMatchObject(manifest);
+},120000);
