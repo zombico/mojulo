@@ -1,6 +1,6 @@
 // The fixed Soft House comparison layout, including its posed accessories.
 // Find each connected upholstered component on the original room mesh.
-function cushions(faces){
+export function cushions(faces){
  const owners=new Map(),pieces=new Set();
  for(const face of faces){
   const [k,pts]=face;if(k!==3&&k!==4)continue;
@@ -28,7 +28,7 @@ function cushions(faces){
  }
  return {hidden,pads};
 }
-function softGoods(dst,pads,accessories){
+export function softGoods(dst,pads,accessories){
  const unit=v=>{const m=Math.hypot(...v)||1;return v.map(x=>x/m)};
  const sub=(a,b)=>a.map((x,i)=>x-b[i]);
  const cross=(a,b)=>a.map((_,i)=>a[(i+1)%3]*b[(i+2)%3]-a[(i+2)%3]*b[(i+1)%3]);
@@ -44,6 +44,7 @@ function softGoods(dst,pads,accessories){
   }
  }
  const {sin,cos,abs,pow,exp,PI}=Math;
+ let seatTop;
  // Local axes run along the cushion, across it, and out through its face.
  for(const {x,y,z,w,d,h,seat,sofa} of pads){
   const a=(sofa?d:w)/2-.012,b=(seat?(sofa?w:d):h)/2,c=(seat?h:sofa?w:d)/2;
@@ -61,6 +62,7 @@ function softGoods(dst,pads,accessories){
     if(seat)return sofa?[x+R,y+L,z+depth]:[x+L,y+R,z+depth];
     return sofa?[x+depth-.115*R,y+L,z+R+.025]:[x+L,y+Math.sign(-y-6)*(depth-.09*R),z+R+.035];
    }
+   if(sofa && seat)seatTop=(px,py)=>point(Math.max(-1,Math.min(1,(py-y)/A)),Math.max(-1,Math.min(1,(px-x)/b)),1)[2];
    const type=sofa?16:17;
    const N=Math.ceil(A*21),M=Math.ceil(b*25);
    function uv(i){return Math.sin((i-.5)*PI)}
@@ -106,9 +108,11 @@ function softGoods(dst,pads,accessories){
   const path=[[9.31,1.69],[9.54,1.695],[9.78,1.69],[10.05,1.665],[10.36,1.605],[10.59,1.548],[10.72,1.50],[10.79,1.39],[10.827,1.16],[10.845,.97],[10.87,.76],[10.9,.565]];
   const a=Math.min(10,Math.floor(v*11)),t=v*11-a;
   const [x,z]=path[a].map((n,j)=>n*(1-t)+path[a+1][j]*t);
-  const lift=.06+ripple+.024*sin(5*PI*u+v*5);
+  const lift=.048+ripple+.024*sin(5*PI*u+v*5);
   const bend=Math.max(0,Math.min(1,(v-.44)*4));
-  return [x+bend*lift,y,z+lift*(1-bend)+.037*sin(9*u)*v+.04*u];
+  const contact=seatTop ? Math.min(1,Math.max(0,(.59-v)*10)) : 0;
+  const onSeat=(seatTop?.(x,y)??z)+.018+Math.max(0,lift)*.88;
+  return [x+bend*lift,y,onSeat*contact+(1-contact)*(z+lift*(1-bend)+.037*sin(9*u)*v+.04*u)];
  }
  surface(23,66,55,drape);
  for(let i=0;i<42;i++)surface(24,1,4,(u,v)=>{let [x,y,z]=drape((i+.45*u)/42,1);return [x+.015*v*sin(i),y+.018*v*sin(i*.9),z-v*(.18+.038*sin(i*3))]});

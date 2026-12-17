@@ -1,4 +1,4 @@
-# Oak bark comparison
+### Oak bark comparison
 
 Build from control with `node scripts/field-observatory/bark-study/bake.mjs /tmp/Oak-Bark.html`. Open in a WebGPU browser or use ?gl=1 for WebGL 2. Run tests with `node --test scripts/field-observatory/bark-study/materials.test.mjs`.
 

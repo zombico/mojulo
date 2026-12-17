@@ -13,7 +13,7 @@ const spec = withFigureDefaults({
     style: 'casual',
     language: {
       head: false,
-      top: { fit: 'fitted', sleeve: 'none', cloth: 'cotton' },
+      top: { ...(process.argv.includes('--scoop') ? { neckline: 'scoop' } : {}), fit: 'fitted', sleeve: 'none', cloth: 'cotton' },
       bottom: { fit: 'fitted', leg: 'long' },
     },
   },
@@ -25,4 +25,9 @@ const hero = heroRecord(spec),
 console.log('expanded', cast, recipe.palette, recipe.parts.top_body?.group);
 const mesh = compileLayered(recipe, dials);
 console.log(cast, mesh.faces.length);
-fs.writeFileSync(process.env.COTTON_DIR + '/' + cast + '.v8', v8.serialize({ hero, recipe, dials, mesh }));
+if (process.argv.includes('--scoop')) {
+  const { checkScoop } = await import('./check-scoop.mjs');
+  checkScoop(mesh, recipe, hero.outfit.language);
+} else {
+  fs.writeFileSync(process.env.COTTON_DIR + '/' + cast + '.v8', v8.serialize({ hero, recipe, dials, mesh }));
+}

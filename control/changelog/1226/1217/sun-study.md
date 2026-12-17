@@ -1,4 +1,4 @@
-# Sun through the oaks
+### Sun through the oaks
 
 Requires the Grass Trail study. From control run
 `node scripts/field-observatory/sun-study/bake.mjs Sun-Grove.html`.

@@ -295,7 +295,8 @@ conversation leaves behind in git.
 ## Open questions
 
 1. **The expansion.** First proposed as *Universal Relational Space Algorithmic-driven engine*. Revised because
-   "universal" contradicts the named-gap design, "engine" invites the fidelity contest the substrate rules out and
+   "universal" contradicts the named-gap design, "engine" invites a ranking against other engines, which the substrate
+   rules out, and
    collides with `scene/engines/`, and the agent was absent. *Relational* survives as §4. Keep the revision, or keep
    the original words with "universal" defined narrowly in the first paragraph?
 2. **The name collision.** Blackmagic sells URSA cinema cameras, close to a media studio. Check before a paper title.

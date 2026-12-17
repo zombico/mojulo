@@ -1,4 +1,4 @@
-# Meadow walk
+### Meadow walk
 
 Use the shared renderer from the Oak Bark study. From control, run
 `node scripts/field-observatory/grass-study/bake.mjs Grass-Trail.html`

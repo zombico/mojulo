@@ -109,6 +109,7 @@ describe('the shot light on a side map\'s page', () => {
     expect(errors).toEqual([]);
     const [q, l] = await Promise.all([decodeImage(quiet), decodeImage(lit)]);
     const M = measureRound({ page: l, quiet: q }, { r: Math.round(l.W * 0.1) });
+    expect(M, 'no round read in the frame').not.toBeNull();
     const laws = Object.fromEntries(roundLaws(M).map((x) => [x.id, x]));
     for (const id of ['white-core', 'hue-in-falloff', 'accent-thin']) expect(laws[id].holds, laws[id].says).toBe(true);
     await p.close();
@@ -181,7 +182,10 @@ describe('the shot light on a side map\'s page', () => {
     const lit = await p.screenshot();
     expect(errors).toEqual([]);
     const [q, l] = [decodeImage(quiet), decodeImage(lit)];
-    const laws = Object.fromEntries(roundLaws(measureRound({ page: l, quiet: q }, { r: Math.round(l.W * 0.12) })).map((x) => [x.id, x]));
+    // (a frame with no round in it says so, never a missing law's error)
+    const M = measureRound({ page: l, quiet: q }, { r: Math.round(l.W * 0.12) });
+    expect(M, 'no round read in the frame').not.toBeNull();
+    const laws = Object.fromEntries(roundLaws(M).map((x) => [x.id, x]));
     for (const id of ['white-core', 'hue-in-falloff', 'accent-thin']) expect(laws[id].holds, laws[id].says).toBe(true);
     await p.close();
   }, 90000);

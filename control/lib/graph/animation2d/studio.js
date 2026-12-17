@@ -120,6 +120,7 @@ export function plan2D(input) {
     for (const k of keys) if (jobs.get(k).action !== 'reuse') waiting.push(k);
     return {
       id: e.id,
+      frames: e.frames,
       ...(e.acting ? { acting } : {}),
       ...(e.shots ? { shots } : {}),
       keys: [...keys],

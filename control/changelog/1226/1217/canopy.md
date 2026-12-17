@@ -1,4 +1,4 @@
-## Persistent foliage study
+### Persistent foliage study
 
 From control run `node scripts/field-observatory/canopy/bake.mjs Oak-Scale.html` and open offline. Append `?gl=1` for WebGL 2. Test with `node --test scripts/field-observatory/canopy/*.test.mjs`.
 

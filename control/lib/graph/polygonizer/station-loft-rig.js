@@ -869,6 +869,13 @@ export function bindLayered(mesh, recipe, R = validateRig(recipe.rig)) {
   if (mesh.socketLinks) smoothSocketWeights(mesh.socketLinks,per,topFour,mesh.vertices,R);
   if (mesh.armholePins) supportAxilla(mesh,per,R,topFour,true);
   if (mesh.armholePins) for (const [v,source] of mesh.armholePins) per[v] = per[source];
+  if (mesh.clothPins || mesh.tankPins) for (const [i,sources,factors] of mesh.clothPins ?? mesh.tankPins) {
+    const acc = {};
+    sources.forEach((j,k) => {
+      for (const [bone,w] of per[j]) acc[bone] = (acc[bone] ?? 0) + w*factors[k];
+    });
+    per[i] = topFour(acc);
+  }
   const joints = [], weights = [], dominant = [];
   for (let i = 0; i < n; i++) { const e = per[i]; if (!e) throw new Error(`station-loft-rig: vertex ${mesh.pointIds[i]} unbound`); const j = [0, 0, 0, 0], w = [0, 0, 0, 0]; e.forEach(([bi, ww], k) => { j[k] = bi; w[k] = ww; }); joints.push(j); weights.push(w); dominant.push(e.reduce((b, x) => (x[1] > b[1] ? x : b), e[0])[0]); }
   const hairFollow = recipe.parts.hair?.hairFollow;

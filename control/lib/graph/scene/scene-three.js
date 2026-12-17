@@ -1484,6 +1484,8 @@ ${pixelLens ? pixelLensBlock(pixel.lens) : pixel ? `// THE PIXEL LOOK (cosmos re
 renderer.setPixelRatio(1 / ${Math.round(Number(pixel.scale))}); canvas.style.imageRendering = 'pixelated';` : pixelBudget ? `// THE PIXEL BUDGET (a game page): the screen's density capped at 1.5, then held to the frame's time: a second of slow
 // frames (over 24 ms) takes it down a quarter, to three quarters at the least; a few seconds of quick ones (under 13 ms)
 // give it back, to the cap (the pixels a frame shades are what a laptop's screen costs it, not what the eye misses)
+// (its verdict is taken at a frame's start: changing the density resizes the canvas, which empties it, so the change comes
+// before the frame is drawn and never after)
 const __dprCap = Math.min(window.devicePixelRatio || 1, ${Number.isFinite(density) && density >= 0.75 && density <= 2 ? density : 1.5});
 const __mojBudget = window.__mojBudget = { dpr: __dprCap, ms: 0, n: 0, sum: 0, since: 0, last: 0 };
 renderer.setPixelRatio(__dprCap);
@@ -2187,7 +2189,8 @@ if (_capture) {
   // (__pauseOffset rebases __mojStep's clock so movers/effects don't jump the gap).
   if (__mojPaused) { if (__pausedAt === null) __pausedAt = t; ${prePass}renderer.render(scene, camera); return; }
   if (__pausedAt !== null) { __pauseOffset += t - __pausedAt; __pausedAt = null; walkPrevT = t; }
-  const dt = walkPrevT ? Math.min((t - walkPrevT) / 1000, 0.05) : 0; walkPrevT = t;${hasControllable ? `
+  const dt = walkPrevT ? Math.min((t - walkPrevT) / 1000, 0.05) : 0; walkPrevT = t;${pixelBudget ? `
+  __budget(t);   // (before the frame is drawn: a density changed after it empties the frame just drawn, and the page shows that)` : ''}${hasControllable ? `
   const __cA = performance.now();   // (what a frame costs, by side: channels/controllable/index.js __mojCost)` : ''}
   ${xrBlock ? 'if (__xrOn) __xrStep(dt);\n  else ' : ''}if (walkOn) stepWalk(dt);
   else {
@@ -2197,8 +2200,7 @@ if (_capture) {
   __mojStep(${shootBlock ? '__shClock(t - __pauseOffset)' : 't - __pauseOffset'});${hasControllable ? `
   const __cB = performance.now();` : ''}
   updateCutaway(); ${splitScreen ? `__splitViews(() => { ${prePass}renderer.render(scene, camera); });   // (a view a seat: channels/controllable/index.js)` : `${prePass}renderer.render(scene, camera);`}${hasControllable ? `
-  window.__mojCost.tick(__cB - __cA, performance.now() - __cB);` : ''}${pixelBudget ? `
-  __budget(t);` : ''}
+  window.__mojCost.tick(__cB - __cA, performance.now() - __cB);` : ''}
 });${compileAhead ? `
 // COMPILED AHEAD: a game's world is whole by here, so its shaders are built before its first frame and off the page's
 // thread, where that frame built every one on the thread at once and a slow driver held the page past the browser's
