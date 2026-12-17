@@ -1,6 +1,6 @@
 // Inlined only for a cast holo table. The game owns the moves. The podiums
 // read the active seat and already committed beats without advancing the game.
-/* global camera, cam, C0, HA, S, ended, line, phase, queue, contestGesture, podiums, now, beat, athleteRig, placeAthlete, strideStick, stepHoloArena, stepHolo */
+/* global HA, S, ended, line, phase, contestGesture, podiums, now, beat, athleteRig, placeAthlete, strideStick, stepHoloArena, stepHolo */
 const duelRig = athleteRig({ athletes: HA.characters, bodies: HA.bodies });
 const actors = podiums.map((p, i) => {
   if (!duelRig.has(i)) return null;
@@ -35,18 +35,5 @@ function poseDuelists() {
   });
 }
 poseDuelists();
-// During the opening summon only, start side-on to read both silhouettes.
-// Rejoin the arena's exact live camera before it accepts a move.
-function frameEntrance() {
-  if (!S || line.length || !actors.some(Boolean)) return;
-  const opening = beat || queue[0];
-  if (opening?.kind !== 'summon') return;
-  const u = Math.min(1, (opening.t || 0) / opening.dur);
-  const ease = 1 - u * u * (3 - 2 * u);
-  const angle = cam.yaw + ease * Math.PI * 0.5;
-  camera.position.set(cam.focus[0] + Math.cos(angle) * cam.dist, cam.focus[1] + Math.sin(angle) * cam.dist,
-    C0[2] + cam.dist * (0.72 - 0.42 * ease));
-  camera.lookAt(cam.focus[0], cam.focus[1], cam.focus[2] + 0.4);
-}
-stepHolo = (t) => { stepHoloArena(t); poseDuelists(); frameEntrance(); };
+stepHolo = (t) => { stepHoloArena(t); poseDuelists(); };
 window.__mojHolo.characters = () => actors.map((a, i) => a ? HA.characters[i] : null);

@@ -1,0 +1,89 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Battle City • Astral Circuit</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#03071a;color:white;overflow:hidden;font:14px system-ui}
+#wrap{position:fixed;inset:0;touch-action:none}#base{width:100%;height:100%;display:block}
+nav{position:fixed;z-index:10000;display:flex;gap:5px;align-items:center;bottom:12px;left:50%;transform:translateX(-50%);white-space:nowrap;background:#07102bef;border:1px solid #335173;padding:6px;border-radius:10px}
+button,select{cursor:pointer;font:600 12px system-ui;color:#d8eeff;background:#152644;border:1px solid #324a71;padding:8px;border-radius:5px}
+button:hover,select:hover,button[aria-pressed=true]{background:#67f2ff;color:#040c29}
+#err{position:absolute;top:45%;width:100%;text-align:center;pointer-events:none}
+@media(max-width:470px){button,select{font-size:11px;padding:6px 3px;max-width:92px}nav{gap:3px;bottom:8px}}
+#mana-holo .mana-root .mana-place[data-at=bottom]{margin-bottom:52px}
+#mana-holo .mana-root .mana-region[data-at=top]{background:#070f25eb;border:1px solid #4d6487;border-radius:5px}
+#mana-holo .mana-root .mana-region[data-at=top] .mana-track{height:7px}
+@media(min-aspect-ratio:1/1){
+ #mana-holo .mana-root .mana-place[data-at=bottom]{bottom:auto;top:14.5%;margin:0}
+}
+@media(max-height:500px){
+ #mana-holo .mana-root .mana-place[data-at=bottom]{top:auto;bottom:10px;left:2%;transform:none}
+ nav{left:auto;right:4px;bottom:2px;transform:none;padding:2px}
+ nav button,nav select{font-size:10px;padding:4px}
+}
+</style>
+<div id="wrap"><canvas id="base"></canvas></div><div id="err">Preparing arena…</div>
+<nav><select id="game" aria-label="Board"><option value="checkers">Checkers</option><option value="chess">Chess</option></select>
+<select id="seats" aria-label="Players"><option value="1">vs CPU</option><option value="0">Watch</option><option value="2">2 players</option></select>
+<button id="view" aria-pressed="false">Tactical</button><button id="reset">Restart</button></nav>
+<script type="module">
+const err=document.getElementById('err');
+try{
+const THREE=await import(/*VENDOR*/);
+const games=/*GAMES*/,bowl=/*VENUE*/,art=/*ART*/;
+const $=id=>document.getElementById(id),params=new URLSearchParams(location.hash.slice(1));
+const game=$('game'),seats=$('seats'),view=$('view');
+game.value=params.get('game')==='chess'?'chess':'checkers';
+seats.value=['0','1','2'].includes(params.get('players'))?params.get('players'):'1';
+const setup=games[game.value];
+setup.players=Number(seats.value);setup.artwork=art;
+function reload(){location.hash=new URLSearchParams({game:game.value,players:seats.value,view:window.__mojHolo.view()});location.reload()}
+game.onchange=seats.onchange=$('reset').onclick=reload;
+const wrap=$('wrap'),scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(46,1,.05,180),controls={};
+const renderer=new THREE.WebGLRenderer({canvas:$('base'),antialias:true});
+camera.up.set(0,0,1);
+function size(){renderer.setPixelRatio(Math.min(devicePixelRatio,1.65));renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()}
+size();addEventListener('resize',size);
+scene.background=new THREE.Color(0x030518);
+// Standalone staging around the real holo channel, using the dome's tiers.
+const crowd=new THREE.Group();scene.add(crowd);crowd.position.y=setup.board.centre[1];
+const ring=(r,w,z,color)=>{
+ const m=new THREE.Mesh(new THREE.RingGeometry(r-w,r,160),new THREE.MeshBasicMaterial({color}));
+ m.position.z=z;crowd.add(m);
+};
+ring(42,42,0,0x090f22);
+for(const r of [10.7,11,12.7,13.3])ring(r,.055,.009,0x254d7e);
+const points=[],colors=[];
+let seed=718;
+function rand(){seed=(Math.imul(1664525,seed)+1013904223)>>>0;return seed/4294967296}
+let r=14,z=.1;
+for(const rows of bowl.rows){
+ for(let j=0;j<rows;j++){
+  ring(r,.65,z, j%2?0x111a39:0x0c122c);
+  for(let i=0;i<220;i++){
+   const a=i*Math.PI/110;
+   if(rand()>bowl.crowd||i%22<2)continue;
+   points.push((r-.3)*Math.cos(a),(r-.3)*Math.sin(a),z+.19+rand()*.2);
+   const c=new THREE.Color(rand()<.09?0xffffff:Math.sin(a)>0?0xff3c95:0x4de3ff).multiplyScalar(.09+rand()**4);
+   colors.push(c.r,c.g,c.b);
+  }
+  r+=.59;z+=.31;
+ }
+ ring(r,.28,z,0x3b64b6);r+=.6;z+=.6;
+}
+const geo=new THREE.BufferGeometry();
+geo.setAttribute('position',new THREE.Float32BufferAttribute(points,3));
+geo.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));
+crowd.add(new THREE.Points(geo,new THREE.PointsMaterial({vertexColors:true,size:.135})));
+let stepHolo,__ctrlOwnsCamera;
+/*CHANNEL*/
+const api=window.__mojHolo;
+api.view(params.get('view'));
+view.onclick=()=>api.view(api.view()==='arena'?'tactical':'arena');
+err.hidden=true;
+function render(t){
+ stepHolo(t/1000);renderer.render(scene,camera);
+ view.setAttribute('aria-pressed',String(api.view()==='tactical'));
+ requestAnimationFrame(render)
+}
+render(performance.now());
+}catch(e){err.hidden=false;err.textContent=e.message;throw e}
+</script></html>

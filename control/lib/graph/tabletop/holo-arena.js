@@ -33,6 +33,7 @@ import { lattice } from '../polygonizer/lattice.js';
 import { ARENA_KITS } from '../versus/versus-arena.js';
 import { MSG_READY, MSG_INIT, MSG_OUTCOME, CONTRACT_VERSION } from '../game/level-contract.js';
 import { readVenue, venueManifest } from '../stadium/venue.js';
+import { END_WORDS } from '../broadcast/broadcast-dom.js';
 import { ATHLETE_REF } from '../contest/athletes.js';
 import { readHoloUi, holoUiData } from './holo-ui.js';
 
@@ -138,7 +139,7 @@ function shapeTree(ref) {
 }
 
 /** The page's data: the game dealt, its board on the stage, each kind's body and value, the players, the wire. */
-export function holoArenaData(v = {}, { bodies = null } = {}) {
+export function holoArenaData(v = {}, { bodies = null, artwork = null } = {}) {
   const H = readHolo(v), { G, K } = holoGame(H), B = holoBoard(H, G);
   const kinds = Object.fromEntries(Object.entries(G.pieces || {}).map(([kind, P]) => [kind, {
     name: P.name ?? kind, shape: shapeTree(P.shape ?? HOLO_FALLBACK), value: typeof P.value === 'number' ? P.value : 1, ...(P.royal ? { royal: true } : {}),
@@ -147,8 +148,10 @@ export function holoArenaData(v = {}, { bodies = null } = {}) {
   const duelists = K.players.map((p, s) => ({ id: p.id, facing: p.facing, colour: HOLO_COLOURS[s] }));
   const { ui: _ui, ...own } = H;   // the arena's `ui` is said once, resolved, below
   return {
+    // Optional resolved broadcast atlas, never a URL fetched by the arena.
+    ...(typeof artwork === 'string' && /^data:image\/(png|webp|jpeg);base64,/.test(artwork) ? { artwork } : {}),
     ...own, ...(H.characters && bodies ? { bodies } : {}), title: H.title ?? `${G.title ?? 'board game'}`, human: H.human ?? K.players[0].id,
-    G, L: B.L, board: { cell: B.cell, centre: B.centre, room: B.room, podium: B.podium }, kinds, duelists, wire: HOLO_WIRE,
+    G, L: B.L, board: { cell: B.cell, centre: B.centre, room: B.room, podium: B.podium }, kinds, duelists, ends: END_WORDS, wire: HOLO_WIRE,
     // the arena's parts drawn by the game UI runtime (holo-ui.js), its sides the duelists' lights
     // (unless the arena says `ui: false`: its own canvas overlay, as before the runtime)
     ...(H.ui !== false ? { ui: holoUiData(H.ui ?? {}, { colours: duelists.map((d) => d.colour) }) } : {}),
