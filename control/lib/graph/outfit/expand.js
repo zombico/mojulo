@@ -1,7 +1,7 @@
 // outfit/expand — an OUTFIT BUILD on the hero's `outfit`, expanded on every read into garments, paint, body detail and
 // adornment, by the passes in a fixed order (principles.js carries the laws they obey):
 //
-//   outfit: { type: 'outfit', style, dials?, language?, laws? }
+//   outfit: { type: 'outfit', style, dials?, language?, laws?, tailoring? }
 //     style     a seeded sample name (styles.js) or an inline card
 //     dials     { stylize 0–1, fit 0–1, coverage 0–1, ornament 0–3 } over the card's own
 //     language  over the card's: { top: {…}, bottom: {…}, outer?: {…}, feet, tuck, focal } (a slot object merges over the card's)
@@ -59,6 +59,8 @@ const PANEL_EDGES = Object.freeze([[0, 0.1], [0.8, 0.88]]);
 export function validateOutfitBuild(build) {
   if (!isOutfitBuild(build)) return ["outfit: { type: 'outfit', style, dials?, language?, pieces?, intent? }"];
   const errs = [], style = build.style ?? 'casual';
+  if (build.tailoring !== undefined && !['slim', 'regular', 'relaxed'].includes(build.tailoring))
+    errs.push('outfit.tailoring must be slim, regular or relaxed');
   // Optional front ease for fitted realistic men's bottoms. Zero preserves the original cut.
   const volume = build.pouchVolume;
   if (volume !== undefined && (!Number.isFinite(volume) || volume < 0 || volume > 1)) errs.push('outfit.pouchVolume: a number from 0 to 1');
@@ -86,7 +88,7 @@ export function validateOutfitBuild(build) {
   if (build.pieces !== undefined && !(Array.isArray(build.pieces) && build.pieces.every((P) => P && typeof P === 'object' && !Array.isArray(P) && typeof P.kind === 'string'))) errs.push('outfit.pieces: a list of { kind, role?, colour?, scale?, … } (the outfit catalogue\'s pieces)');
   if (build.intent !== undefined && !(build.intent && typeof build.intent === 'object' && !Array.isArray(build.intent))) errs.push('outfit.intent: { palette: { base, secondary, trim, accent, leather? }, symmetry?, side?, distort? }');
   if (build.intent !== undefined && build.pieces === undefined) errs.push('outfit.intent: the intent of designed pieces; give outfit.pieces with it');
-  for (const k of Object.keys(build)) if (!['type', 'style', 'dials', 'language', 'laws', 'detail', 'pieces', 'intent', 'materials', 'pouchVolume'].includes(k)) errs.push(`outfit.${k}: not a build field (type, style, dials, language, laws, detail, pieces, intent, materials, pouchVolume)`);
+  for (const k of Object.keys(build)) if (!['type', 'style', 'dials', 'language', 'laws', 'detail', 'pieces', 'intent', 'materials', 'pouchVolume', 'tailoring'].includes(k)) errs.push(`outfit.${k}: not a build field (type, style, dials, language, laws, detail, pieces, intent, materials, pouchVolume, tailoring)`);
   if (build.laws !== undefined && !supportsOutfitLaws(build.laws)) errs.push(`outfit.laws: ${build.laws} is unknown — this kernel carries outfit laws 1–12 and 19–${OUTFIT_LAWS_VERSION}`);
   return errs;
 }
@@ -157,7 +159,7 @@ export function expandOutfit(build, { have, scale: k = 1, drawn = null, shirtSur
   const bodiceEdge = 2.5; // torso station 2 is the chest, 2.5 is the underarm
   if (top) {
     const fam = top.family ?? 'knit', e = easeOf(fam), h = hangOf(fam);
-    const sleeve = lengths.sleeve = strapless ? 'none' : stepLength('sleeve', top.sleeve ?? 'short', dials.coverage), hem = lengths.hem = stepLength('hem', top.hem ?? 'hip', dials.coverage);
+    const sleeve = lengths.sleeve = strapless || top.neckline === 'scoop' ? 'none' : stepLength('sleeve', top.sleeve ?? 'short', dials.coverage), hem = lengths.hem = stepLength('hem', top.hem ?? 'hip', dials.coverage);
     // the finished edges carry rings of their own (law 6): the neckline's rib and, where the torso is the hem, the hem
     const tail = structured && (hem === 'hip' || hem === 'tunic'), t0 = hem === 'crop' ? 1.4 : 0;
     const sleeved = !!{ cap: 1, short: 1, elbow: 1, threeQuarter: 1, long: 1 }[sleeve];
@@ -396,7 +398,7 @@ export function expandOutfit(build, { have, scale: k = 1, drawn = null, shirtSur
   const edges = {
     // a collar: the woven collar's band; a knit neckline its RIB, a band of its own round the neck's root (law 7), over the top
     collar: () => { if (worn.has('topCollar')) { paint.push({ part: on('topCollar', 'neck'), run: [0.75, 1], group: 'Trim' }); return true; }
-      if (strapless || !worn.has('top') || !have.has('neck')) return false; const fam = top.family ?? 'knit';
+      if (strapless || top?.neckline === 'scoop' || !worn.has('top') || !have.has('neck')) return false; const fam = top.family ?? 'knit';
       garments.push({ id: 'topRib', part: ['neck'], run: [0.1, r6(0.1 + 0.16 * law.trim)],   // from where the neck leaves the top's yoke
         ease: r6(easeOf(fam) * 1.3), proportional: r6(REF_RADIUS * k), dense: true, group: 'Trim' }); worn.add('topRib'); return true; },
     buttons: () => { if (strapless && contourFront) return false; if (!wovenTop || !worn.has('top')) return false; if (!structured) { warnings.push('buttons: the streamlined torso has no front slot to set them on; the placket alone'); return false; }

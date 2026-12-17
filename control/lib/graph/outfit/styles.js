@@ -4,7 +4,7 @@
 //
 // A card:
 //   dials     { stylize, fit, coverage, ornament } — the defaults a build's own `dials` override
-//   language  top:    { family: 'knit' | 'woven', sleeve, hem, collar?, cloth?, neckline?: 'strapless' } | false (no top); `collar` false, true (a
+//   language  top:    { family: 'knit' | 'woven', sleeve, hem, collar?, cloth?, neckline?: 'strapless' | 'scoop' } | false (no top); `collar` false, true (a
 //             collared shirt, closed), 'band' (the stand and its V, open), 'turtle' (the stand round and tall, rolled),
 //             'shirt' (the stand and its fall, the points an M, closed) or { kind, open? } (polygonizer/shirt-collar.js); `cloth` on the
 //             top, the bottom and the outer one of CLOTH_WORDS (how it folds and shines; on the realistic body's lit export
@@ -536,7 +536,7 @@ export function validateOutfitCard(card, at = 'outfit.style') {
   errs.push(...one(L.construction, OUTFIT_WORDS.construction, at + '.language.construction'));
   if (typeof L !== 'object' || Array.isArray(L)) return [`${at}.language: { top, bottom, feet, tuck, focal }`];
   if (L.top !== undefined && L.top !== false) { if (typeof L.top !== 'object') errs.push(`${at}.language.top: { family, sleeve, hem, collar? } or false`);
-    else errs.push(...one(L.top.family, FAMILY, `${at}.language.top.family`), ...one(L.top.sleeve, SLEEVE, `${at}.language.top.sleeve`), ...one(L.top.hem, HEM, `${at}.language.top.hem`), ...one(L.top.neckline, ['strapless'], `${at}.language.top.neckline`), ...one(L.top.cloth, CLOTH_WORDS, `${at}.language.top.cloth`), ...collarErrors(L.top.collar, `${at}.language.top.collar`)); }
+    else errs.push(...one(L.top.family, FAMILY, `${at}.language.top.family`), ...one(L.top.sleeve, SLEEVE, `${at}.language.top.sleeve`), ...one(L.top.hem, HEM, `${at}.language.top.hem`), ...one(L.top.neckline, ['strapless', 'scoop'], `${at}.language.top.neckline`), ...one(L.top.cloth, CLOTH_WORDS, `${at}.language.top.cloth`), ...collarErrors(L.top.collar, `${at}.language.top.collar`)); }
   if (L.bottom !== undefined && L.bottom !== false) { if (typeof L.bottom !== 'object') errs.push(`${at}.language.bottom: { family, leg } or false`);
     else if (L.bottom.kind === 'skirt') errs.push(...one(L.bottom.family, FAMILY, `${at}.language.bottom.family`), ...one(L.bottom.leg, SKIRT, `${at}.language.bottom.leg`), ...one(L.bottom.cut, CUT, `${at}.language.bottom.cut`), ...rigidityErrors(L.bottom.rigidity, `${at}.language.bottom.rigidity`));
     else if (L.bottom.kind !== undefined && L.bottom.kind !== 'trousers') errs.push(`${at}.language.bottom.kind: 'trousers' (the default) or 'skirt'`);

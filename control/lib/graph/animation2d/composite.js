@@ -96,6 +96,8 @@ export function composite(ctx, layers, shot) {
 export function frameLayers(plan, eventId, frame) {
   const event = plan.events.find((e) => e.id === eventId);
   if (!event || !Number.isSafeInteger(frame) || frame < 0) throw Error('Invalid event or frame');
+  // An event without shots has one implicit shot over its whole length: hold it to the same clock.
+  if (frame >= event.frames) throw Error('Frame outside coverage');
   const assets = new Map(plan.assets.map((a) => [a.key, a]));
   const shot = event.shots?.find((s) => s.start <= frame && frame < s.end);
   if (event.shots && !shot) throw Error('Frame outside coverage');

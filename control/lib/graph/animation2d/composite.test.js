@@ -83,4 +83,8 @@ it('resolves the plate and independent drawings on the requested take', () => {
   expect(a.plates[0].ref).toBe('valley.png');
   expect(a.cast[0].drawings.map((d) => d.ref)).toEqual(['portrait-02.png', 'shut.png', 'open.png']);
   expect(frameLayers(plan, 'hesitation', 134).cast[0].drawings).toHaveLength(1);
+  // an event without shots ends where its order says, as one with shots does
+  const last = westwind.order.events[0].frames - 1;
+  expect(frameLayers(plan, 'relief', last).plates).toHaveLength(1);
+  expect(() => frameLayers(plan, 'relief', last + 1)).toThrow(/outside coverage/);
 });
