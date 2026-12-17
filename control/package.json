@@ -80,6 +80,7 @@
     "scripts/webgpu-geocube/pack.mjs",
     "scripts/webgpu-geocube/page.mjs",
     "scripts/webgpu-geocube/coast.mjs",
+    "scripts/webgpu-geocube/lounge-shapes.mjs",
     "scripts/webgpu-geocube/material.mjs",
     "scripts/webgpu-geocube/room-light.mjs",
     "scripts/webgpu-geocube/understory.mjs",

@@ -2917,6 +2917,7 @@ function size() {
   depthTex = device.createTexture({ size: [w, h], format: 'depth24plus', sampleCount: SAMPLES, usage: GPUTextureUsage.RENDER_ATTACHMENT });
 }
 function frame(now) {
+  if (QS.has("still")) now = last = 4350;
   tickLake?.(now);
   const c0 = performance.now(), dt = Math.min(0.1, (now - last) / 1000); if (n > 30) slow = Math.max(slow, now - last); last = now; size();
   moveCourses?.(dt);
@@ -2976,7 +2977,7 @@ function frame(now) {
     `${fps.toFixed(0)} frames a second at ${canvas.width} x ${canvas.height}` + (gpuMs ? `; the GPU's share ${gpuMs.toFixed(2)} ms` : ''),
     `first frame ${(stats.firstFrameMs || 0).toFixed(0)} ms, ${(stats.loadedBytes / 1048576).toFixed(2)} MB loaded`,
     F ? 'drag to look, WASD to walk' : 'drag to look, WASD to fly, Q and E down and up'].filter(Boolean).join('\n'));
-  requestAnimationFrame(frame);
+  if (!QS.has("still")) requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
 </script>

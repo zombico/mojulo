@@ -1,0 +1,6 @@
+[
+  {"id":"space/saturn","title":"Saturn","ref":"sk_sky_saturn","params":{"planet":"saturn","scenario":"classic"}},
+  {"id":"space/pulsar","title":"Pulsar","ref":"sk_sky_pulsar","params":{"scenario":"oblique"}},
+  {"id":"earth/lightning-storm","title":"Lightning","ref":"sk_sky_lightning","params":{"scenario":"cloud-to-ground"}},
+  {"id":"earth/atmosphere","title":"Atmospheric scattering","ref":"sk_sky_air","params":{"scenario":"sunset"}}
+]
