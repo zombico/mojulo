@@ -27,3 +27,9 @@ const programme = stadiumProgramme([
 ### Spectators
 
 The Fans camera shows supporter details. A game can supply a shaded, anime or voxel look. Otherwise the audience follows the venue look. Team and lane colours come from the resolved broadcast, and holo visitors use duelist colours. The register controls motion speed. The gallery replaces the spectator mesh on game changes and keeps the seating layout for the same footprint. The World renderer uses the same colour resolver for its static seat mosaic. Venues without a game retain the original palette.
+
+### Race direction
+
+In Watch → Broadcast, the sprint and hurdles use a single recording of the seeded referee simulation. Choose Realistic, Anime or Arcade to reframe the same instant. Finish replay starts on the trailing rail and cuts overhead. The lower scrubber uses film seconds, including slow motion and holds. The race clock stops at the referee's interpolated first crossing.
+
+For a timed exhibition, call `recordRace(data)` once, then `raceEdit(tape, style, highlight, reduced)`. Sample with `raceFrame(tape, edit, seconds)` and pass the sample and viewport aspect to `raceShot`. Use `screenAt(edit, sample.t)` to change treatments at the same race instant. Only opt into `meetChannelScript(cfg, {playback:true})` for a presentation surface. Play keeps the live camera and does not record input.

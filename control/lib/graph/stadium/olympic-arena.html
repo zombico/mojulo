@@ -24,6 +24,23 @@ select{background:#142846;color:white;border:1px solid #405474;border-radius:5px
 @media(max-width:630px){#rail{gap:4px;padding:5px}#rail label{font-size:0;gap:0}select{font-size:11px;padding:6px 3px}#rail select{max-width:30vw}nav button{font-size:10px}#rail button{margin-left:auto}}
 @media(max-height:500px){#parts{position:fixed}header .brand{display:none}header nav{width:auto;flex:1}#rail{padding:2px 5px}footer{padding:3px 5px}}
 button:disabled{opacity:.45;cursor:default}@media(max-width:440px){footer .tools button{font-size:10px;padding:7px 3px}}
+#director:not([hidden]){display:flex;align-items:center;padding:7px 2vw;background:#102444;gap:8px;flex-wrap:wrap}
+#director label{display:flex;align-items:center;gap:7px;font-size:12px}
+#director button{padding:7px 10px}
+#seek{flex:1;min-width:80px;accent-color:#ffcf41;cursor:pointer}
+#elapsed{font:12px ui-monospace,monospace}
+#film{pointer-events:none;position:absolute;inset:0;--tone:#ffcd49;overflow:hidden}
+#film.anime{--tone:#ff8b48}#film.arcade{--tone:#51f2ff}
+#bug,#angle,#result{position:absolute;display:flex;background:#06142eea;box-shadow:0 4px 20px #0003;color:white;align-items:center;border-radius:4px;overflow:hidden}
+#bug{left:3%;top:5%;font:700 clamp(12px,1.6vw,21px) system-ui}
+#event{padding:.4em .8em;background:var(--tone);color:#091831}
+#clock{padding:.4em .8em;font-variant-numeric:tabular-nums}
+#angle{right:3%;top:5%;padding:.7em 1em;font:700 clamp(10px,1.1vw,15px) system-ui;text-transform:uppercase;letter-spacing:.07em;border-right:4px solid var(--tone)}
+#result{bottom:6%;left:3%;font-size:clamp(13px,1.75vw,24px);font-weight:750;padding:.4em .9em;border-left:5px solid var(--tone)}
+#result:empty{display:none}
+#flare{position:absolute;inset:0;background:repeating-conic-gradient(from 12deg,#fff9 0 .23deg,transparent .3deg 5deg, #ffcf7c88 5.1deg 5.25deg,transparent 5.4deg 13deg);mask-image:radial-gradient(ellipse,transparent 48%,#000 86%);opacity:0}
+.arcade #flare{background:repeating-linear-gradient(-12deg,#68ffff9c 0 2px,transparent 2px 13px)}
+@media(max-width:650px){#director{gap:5px}#director label{font-size:0;gap:0}#director button{padding:6px}#elapsed{display:none}#seek{flex-basis:100%}#angle{top:auto;bottom:2%}#result{bottom:13%}}
 </style>
 <header><div class="brand"><canvas id="sun" width="96" height="96"></canvas><div><small>SOLAR FESTIVAL</small><b>Venue Gallery</b></div></div>
 <div class="tools"><button id="watch">Watch</button><button id="play">Play</button></div><nav></nav></header>
@@ -33,16 +50,28 @@ button:disabled{opacity:.45;cursor:default}@media(max-width:440px){footer .tools
 <button id="edit" aria-expanded="false" aria-controls="parts">Components</button>
 <span id="summary"></span>
 </section>
+<section id="director" hidden>
+<label>Direction <select id="style"><option value="realistic">Realistic</option><option value="anime">Anime</option><option value="arcade">Arcade</option></select></label>
+<button id="full">Full race</button><button id="finish">Finish replay</button>
+<input type="range" aria-label="Race playback" id="seek" min="0" step="0.001" value="0">
+<output id="elapsed"></output>
+</section>
 <main><aside id="parts" hidden>
 <div class="tools"><b>Venue components</b><button id="close" aria-label="Close">×</button></div>
 <p>Choose a source for each part. Default follows the selected venue.</p>
 <div id="choices"></div><p id="notice" role="status"></p>
 <div class="tools"><button id="reset">Reset</button><button id="load">Load</button><button id="save">Save JSON</button><input id="file" type="file" accept=".json" hidden></div>
 </aside>
-<canvas id="world"></canvas><div id="error">Building the stadium…</div></main>
+<canvas id="world"></canvas><div id="film" hidden>
+<div id="flare"></div>
+<div id="bug"><strong id="event"></strong><span id="clock"></span></div>
+<div id="angle"></div><div id="result"></div>
+</div>
+<div id="error">Building the stadium…</div></main>
 <footer><div class="tools"><button id="tv">Broadcast</button><button id="wide">Stadium</button><button id="stands">Stands</button><button id="fans">Fans</button><button id="light" title="Cycle lighting">Day</button><button id="pause">Pause</button><button id="restart">Restart</button></div><div id="hint"></div><div id="pad"></div></footer>
 <script type="importmap">/*modules*/</script>
 <script type="module">
+import {recordRace,raceEdit,raceFrame,raceShot,screenAt} from 'arena/stadium/race-director.js';
 import {readStadium,STADIUM_PRESET_IDS} from 'arena/stadium/stadium-words.js';
 import {layerVenue,venueParts} from 'arena/stadium/composition.js';
 import {assembleStadium} from 'arena/stadium/assembly.js';
@@ -247,9 +276,68 @@ if(art){
  const img=new Image();img.src=art;await img.decode();
  ctx.drawImage(img,0,img.height/2,img.width/2,img.height/2,0,0,96,96);
 }
-let fans=false,stands=false,active,playing=false,overview=true,paused=false,tick=0,az=.48,tilt=.59,drag=null;
+let fans=false,stands=false,active,playing=false,overview=false,paused=false,tick=0,az=.48,tilt=.59,drag=null;
 const cache=new Map();
+const reduce=window.matchMedia('(prefers-reduced-motion: reduce)');
+function recut(highlight,preserve=false){
+ const slot=active;
+ if(!slot.tape)return;
+ const t=slot.sample?.t??0;
+ slot.edit=raceEdit(slot.tape,$('#style').value,highlight,reduce.matches);
+ slot.elapsed=preserve?screenAt(slot.edit,t):0;
+ slot.sample=raceFrame(slot.tape,slot.edit,slot.elapsed);
+ if(!preserve)paused=false;
+ fans=stands=overview=false;
+ update();
+}
+$('#style').onchange=()=>recut(active.edit.highlight,true);
+$('#finish').onclick=()=>recut(true);
+$('#full').onclick=()=>recut(false);
+$('#seek').oninput=e=>{
+ active.elapsed=+e.target.value;
+ paused=true;overview=fans=stands=false;update();
+};
+reduce.addEventListener('change',()=>{if(active?.edit)recut(active.edit.highlight,true)});
+function filmControls(){
+ const edit=active.edit;
+ $('#director').hidden=!edit;$('#film').hidden=!edit||overview;
+ if(!edit)return;
+ $('#style').value=edit.style;
+ $('#seek').max=edit.tl.length;
+ $('#film').className=edit.style;
+ pressed($('#finish'),edit.highlight);pressed($('#full'),!edit.highlight);
+ $('#event').textContent=(edit.highlight?'REPLAY  ·  ':'')+active.event.title;
+}
+function filmCamera(slot){
+ const {sample,tape,edit,event}=slot,{frame,t}=sample;
+ const shot=raceShot(tape,edit,sample,cam.aspect);
+ cam.position.set(...shot.pos).add(slot.group.position);
+ cam.lookAt(new THREE.Vector3(...shot.look).add(slot.group.position));
+ cam.rotateZ(shot.roll*Math.PI/180);cam.fov=shot.fov;
+ $('#angle').textContent=shot.name+' · '+shot.mm+' mm';
+ $('#clock').textContent=sample.clock.toFixed(3)+' s';
+ const finish=sample.finished;
+ const result=frame.placings?.[0];
+ const name=result&&event.cfg.broadcast.names[frame.r.findIndex(r=>r.id===result.who)];
+ $('#result').textContent=result ? '1st   '+name+'   ·   '+result.value.toFixed(3)+' s'+
+  (Number.isFinite(frame.placings[1]?.value)?'   ·   Δ '+(frame.placings[1].value-result.value).toFixed(3)+' s':'') :
+  finish?'First across  ·  '+event.cfg.broadcast.names[frame.r.findIndex(r=>r.id===tape.winner)]:t<edit.gun?(frame.K.phase==='ready'?'On your marks':'Set'):t<edit.gun+.52?'Go!':'';
+ const burst=Math.max(0,1-Math.min(Math.abs(t-edit.gun),Math.abs(t-edit.finish))/.42);
+ $('#flare').style.opacity=edit.reduced||edit.style==='realistic'?0:burst*.86;
+}
+function showFrame(slot,dt){
+ slot.elapsed=Math.min(slot.edit.tl.length,slot.elapsed+dt);
+ slot.sample=raceFrame(slot.tape,slot.edit,slot.elapsed);
+ slot.api.present(slot.sample.frame);
+ $('#seek').value=slot.elapsed;
+ $('#elapsed').textContent=slot.elapsed.toFixed(1)+' / '+slot.edit.tl.length.toFixed(1)+' s';
+ if(!paused&&slot.elapsed>=slot.edit.tl.length){paused=true;update()}
+ const age=slot.sample.t-slot.tape.finish;
+ return {energy:age<0?0:Math.exp(-age*.75),side:0};
+}
+
 function display(){
+ if(active.sample)return active.sample.clock.toFixed(3)+' s';
  const v=active.api.state;
  if(!v)return '';
  if(active.event.type==='meet'){
@@ -274,11 +362,12 @@ function mount(event,key){
  const group=new THREE.Group(),layer=document.createElement('div');
  layer.className='layer';wrap.appendChild(layer);
  const camera=cam.clone(),input=new EventTarget();
- const host={parent:null,addEventListener:input.addEventListener.bind(input),
+ const host={parent:null,matchMedia:window.matchMedia.bind(window),addEventListener:input.addEventListener.bind(input),
   get devicePixelRatio(){return window.devicePixelRatio},get innerWidth(){return wrap.clientWidth},get innerHeight(){return wrap.clientHeight}};
  host.parent=host;
  const cfg={...event.cfg,players:Number(playing)};
  if(playing&&cfg.broadcast)cfg.broadcast={...cfg.broadcast,names:['YOU',...cfg.broadcast.names.slice(1)]};
+ if(cfg.broadcast)cfg.broadcast={...cfg.broadcast,card:{...cfg.broadcast.card,closeups:!playing&&!reduce.matches}};
  const game=channels[event.type](cfg,host,group,camera,layer);
  const {x,y,w,d,surface}=event.field;
  const floor=plane(group,w,d,x+w/2,y+d/2,-.015,surface==='holo'?0x0c1832:surface==='track'?0xb54e39:surface==='hard'?0x2277b0:0x43824a);
@@ -294,7 +383,13 @@ function mount(event,key){
  world.add(group);
  if(event.type!=='holo')game.api.run(0);
  game.step(0);
- const slot={response:audienceResponse(),...game,group,layer,camera,input,key,event,elapsed:0};cache.set(key,slot);return slot;
+ const slot={response:audienceResponse(),...game,group,layer,camera,input,key,event,elapsed:0};
+ if(!playing&&event.type==='meet'&&cfg.event.measure==='time'){
+  slot.tape=recordRace(cfg);
+  slot.edit=raceEdit(slot.tape,$('#style').value,false,reduce.matches);
+  slot.sample=raceFrame(slot.tape,slot.edit,0);
+ }
+ cache.set(key,slot);return slot;
 }
 function resize(){
  renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(wrap.clientWidth,wrap.clientHeight,false);
@@ -306,12 +401,13 @@ function resize(){
 }
 const pressed=(b,on)=>b.setAttribute('aria-pressed',on);
 function update(){
+ filmControls();
  pressed($('#play'),playing);pressed($('#watch'),!playing);pressed($('#fans'),fans);pressed($('#wide'),overview&&!stands&&!fans);pressed($('#stands'),stands);pressed($('#tv'),!overview);
  $('#pause').textContent=paused?'Resume':'Pause';
  [...$('nav').children].forEach((b,i)=>pressed(b,active.event===events[i]));
- $('#hint').textContent=fans?label(crowdStyle.look)+' · '+label(crowdStyle.motion)+' · '+crowdSeats.length.toLocaleString()+' spectators':stands?'Spectator camera · Live crowd reactions':overview?'Drag to orbit · Broadcast for the action':playing?active.event.keys:'Exhibition · Switch events to pause and return';
+ $('#hint').textContent=fans?label(crowdStyle.look)+' · '+label(crowdStyle.motion)+' · '+crowdSeats.length.toLocaleString()+' spectators':stands?'Spectator camera · Live crowd reactions':overview?'Drag to orbit · Broadcast for the action':playing?active.event.keys:active.edit?'Change direction or scrub the race':'Exhibition · Switch events to pause and return';
  $('#pad').className=playing&&active.event.type!=='holo'?'play':'';
- active.layer.inert=paused||overview;active.layer.style.visibility=overview?'hidden':'visible';
+ active.layer.inert=paused||overview;active.layer.style.visibility=overview||active.tape?'hidden':'visible';
 }
 function select(event,restart=false){
  const key=event.id+'-'+playing;
@@ -337,7 +433,7 @@ for(const event of events){
 $('#play').onclick=()=>{playing=true;fans=false;stands=false;overview=false;select(active.event,true)};
 $('#watch').onclick=()=>{playing=false;select(active.event)};
 $('#restart').onclick=()=>select(active.event,true);
-$('#pause').onclick=()=>{paused=!paused;active.input.dispatchEvent(new Event('blur'));update()};
+$('#pause').onclick=()=>{if(active.edit&&active.elapsed>=active.edit.tl.length)active.elapsed=0;paused=!paused;active.input.dispatchEvent(new Event('blur'));update()};
 $('#fans').onclick=()=>{fans=true;overview=true;stands=false;update()};
 $('#stands').onclick=()=>{fans=false;overview=true;stands=true;update()};
 $('#wide').onclick=()=>{fans=false;stands=false;overview=true;update()};
@@ -360,15 +456,17 @@ addEventListener('resize',resize);select(events[0]);$('#error').hidden=true;
 let prev=performance.now();
 function frame(now){
  const dt=Math.min(.1,(now-prev)/1000);prev=now;
- if(!paused){active.elapsed+=dt;active.step(active.elapsed)}
+ let replayResponse;
+ if(active.tape)replayResponse=showFrame(active,paused?0:dt);
+ else if(!paused){active.elapsed+=dt;active.step(active.elapsed)}
  if(active.event.type==='holo'){
   active.beats??=[];
   const seen=active.api.seen;
   if(seen.length<active.beats.length)active.beats=[];
   while(active.beats.length<seen.length)active.beats.push({kind:seen[active.beats.length]});
  }
- const reaction=active.response(active.beats||active.api.state.calls,active.elapsed);
- animateCrowd(active.elapsed,reaction,overview&&!stands&&!fans&&reaction.energy<.18,fans,[1,.88,.61][hour]);
+ const reaction=replayResponse||active.response(active.beats||active.api.state.calls,active.elapsed);
+ animateCrowd(active.sample?.t??active.elapsed,reaction,overview&&!stands&&!fans&&reaction.energy<.18,fans,[1,.88,.61][hour]);
  stand.color.setRGB(1,1-reaction.energy*.25,1-reaction.energy*.65);
  if(now-tick>150){screenFeed();tick=now}
  if(fans&&front){
@@ -389,8 +487,11 @@ function frame(now){
   cam.position.add(shell.position);cam.lookAt(0,shell.position.y,5);
  }else{
   world.fog.near=155;world.fog.far=325;
+  if(active.tape)filmCamera(active);
+  else{
   const c=active.camera;cam.position.copy(c.position).add(active.group.position);cam.quaternion.copy(c.quaternion);
   cam.fov=active.event.type==="holo"?c.fov:Math.min(95,c.fov*Math.max(1,1.15/cam.aspect));
+ }
  }
  cam.updateProjectionMatrix();renderer.render(world,cam);requestAnimationFrame(frame)
 }

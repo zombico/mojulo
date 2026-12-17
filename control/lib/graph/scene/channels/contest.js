@@ -26,14 +26,17 @@ export const athleteLib = (cfg) => (cfg && cfg.bodies ? `${ATHLETE_PAGE_MODULES.
 // the page's modules with the athletes' just before the client (the last)
 const withAthletes = (mods, source, cfg) => `${mods.slice(0, -1).map(source).join('\n')}\n${athleteLib(cfg)}${source(mods[mods.length - 1])}`;
 
-export function meetChannelScript(cfg) {
+export function meetChannelScript(cfg, { playback = false } = {}) {
   const lib = withAthletes(MEET_PAGE_MODULES, contestSource, cfg);
   return `
 // ── meet: the athletic event on this track ──
 {
 const MEET_ARENA = ${safeJson(cfg)};
 ${lib}
-stepContest = stepMeetArena;
+stepContest = stepMeetArena;${playback ? `
+window.__mojMeet.present = frame => {
+  frame.r.forEach((r,i) => poseLane(bodies[i], frame.over ? {...r,v:0,stride:0} : r, TK.lanesY[r.lane], frame));
+};` : ''}
 }`;
 }
 

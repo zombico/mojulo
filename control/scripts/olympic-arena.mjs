@@ -29,7 +29,7 @@ const events=schedule.map(([id,title,type,opts,keys])=>{
 const {stadium:S,slots}=stadiumProgramme(events,{preset:'olympic',seed:3});
 const factories=Object.entries(types).map(([type,[,,emit,name]])=>{
  const cfg=events.find(e=>e.type===type).cfg;
- const source=emit(cfg).replace('const '+name+' = '+JSON.stringify(cfg).replace(/</g,'\\u003c')+';', 'const '+name+' = cfg;');
+ const source=(type==='meet'?emit(cfg,{playback:true}):emit(cfg)).replace('const '+name+' = '+JSON.stringify(cfg).replace(/</g,'\\u003c')+';', 'const '+name+' = cfg;');
  if(!source.includes(' = cfg;'))throw Error('Channel template changed: '+type);
  return `${type}(cfg,window,scene,camera,wrap){
  const controls={};let __ctrlOwnsCamera,stepContest,stepCourt,stepPitch,stepHolo;
@@ -47,18 +47,20 @@ let out=readFileSync(new URL('../lib/graph/stadium/olympic-arena.html',import.me
 const root=new URL('../lib/graph/',import.meta.url);
 const imports={};
 function bundle(path){
- const key='arena/'+path;
- if(imports[key])return key;
+ const key='arena/'+path.replace('../motion/','motion/');
+ if(Object.hasOwn(imports,key))return key;
+ imports[key]='';
  const url=new URL(path,root);
  const src=readFileSync(url,'utf8').replace(/(from\s+['"])(\.\.?\/[^'"]+)(['"])/g,(_,before,relative,after)=>{
    const dep=new URL(relative,url);
+   if(dep.href===new URL('../motion/easing.js',root).href)return before+bundle('../motion/easing.js')+after;
    if(!dep.href.startsWith(root.href))throw Error('Unexpected browser dependency '+dep);
    return before+bundle(dep.href.slice(root.href.length))+after;
  });
  imports[key]=uri(src);
  return key;
 }
-for(const name of ['assembly','composition','grandstand','audience'])bundle('stadium/'+name+'.js');
+for(const name of ['assembly','composition','grandstand','audience','race-director'])bundle('stadium/'+name+'.js');
 out=out.replace('/*modules*/',()=>JSON.stringify({imports}));
 for(const [key,value] of Object.entries({vendor:mod,art,programme,field:S.field})){
  out=out.replace('/*'+key+'*/',()=>JSON.stringify(value).replace(/</g,'\\u003c'));
