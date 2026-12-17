@@ -214,7 +214,7 @@ function tvCall(TV, c, names = {}) {
     case 'set': text = 'SET'; break;
     case 'gun': text = 'GO'; break;
     case 'false-start': text = 'FALSE START'; sub = `${who ? who.name : ''} · ${c.warned ? 'WARNING' : 'DISQUALIFIED'}`; break;
-    case 'finish': if (TV.finishes++ > 0) return null; text = (c.t ?? 0).toFixed(2); sub = who ? `${who.name} · FIRST ACROSS` : ''; break;
+    case 'finish': if (TV.finishes++ > 0) return null; text = (c.t ?? 0).toFixed(c.precision === 3 ? 3 : 2); sub = c.tied ? 'DEAD HEAT' : who ? `${who.name} · FIRST ACROSS` : ''; break;
     case 'mark': if (c.foul) { text = 'FOUL'; tone = 'warn'; } else { text = `${(c.value ?? 0).toFixed(2)} M`; } sub = `${who ? who.name : ''} · ATTEMPT ${c.attempt}`; break;
     case 'turn': text = `${who ? who.name : ''} TO PLAY`; sub = names.round ? names.round(c) : ''; color = null; break;
     case 'holed':

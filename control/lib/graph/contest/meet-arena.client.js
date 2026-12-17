@@ -208,12 +208,17 @@ const withStats = (line, who, rows) => { const extra = STATS && rows && rows.len
 const playerRunning = () => S.r.some((r, i) => i < ctx.players && !r.done && !r.dq);
 function readCalls() {
   for (; calls < S.calls.length; calls++) {
-    const c = S.calls[calls], q = tvCall(TV, c, NAMES);
+    const c = S.calls[calls];
+    // A millisecond can span two frames. Wait until this mark can no longer
+    // be matched before declaring a sole winner on the broadcast.
+    if (c.kind === 'finish' && !S.over && S.K.t < c.t + 0.0005) break;
+    const tied = c.kind === 'finish' && S.r.some((r) => r.id !== c.who && r.t === c.t);
+    const q = tvCall(TV, c.kind === 'finish' ? { ...c, tied, precision: 3 } : c, NAMES);
     if (c.kind === 'over') {
       const rows = S.placings.map((p) => { const i = runnerIx(p.who); return { place: p.place ?? null, name: laneName(i), color: i, note: withStats(`lane ${S.r[i].lane + 1}`, p.who, STATS && STATS.board), value: p.dq ? 'DQ' : MA.event.measure === 'time' ? fmt(p.value) : p.value === null ? 'NM' : `${p.value.toFixed(2)} m` }; });
       tvBoard(TV, { title: `${EVENT_TITLE} · result`, rows, foot: hosted ? null : 'press start to run again' });
     }
-    if (!q || !q.cut || playerRunning()) continue;
+    if (tied || !q || !q.cut || playerRunning()) continue;
     const i = runnerIx(c.who);
     if (i < 0) continue;
     const r = S.r[i];
@@ -253,7 +258,7 @@ function frameCamera() {
   camera.lookAt(look[0], look[1], look[2]);
   tvShot(TV, camera, look);
 }
-const fmt = (t) => (t === null || t === undefined ? '—' : t.toFixed(2));
+const fmt = (t) => (t === null || t === undefined ? '—' : t.toFixed(3));
 const KEYS_HINT = ['F run · G hop', 'J run · K hop', 'Z run · X hop', ', run · . hop'];
 function feedOf() {
   const lanes = meetLanes(S), timed = MA.event.measure === 'time', running = S.K.phase === 'running' || S.K.phase === 'live' || lanes.some((L) => L.state === 'running');

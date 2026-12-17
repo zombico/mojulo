@@ -30,6 +30,11 @@ const step = (TV, n) => { for (let i = 0; i < n; i++) lib.tvAdvance(TV); };
 const NAMES = { side: (s) => ({ name: s === 'a' ? 'P1' : 'CPU', color: s === 'a' ? 0 : 1 }), who: (id) => ({ name: id.toUpperCase(), color: 0 }), unit: (k) => (k === 'score' ? 'goal' : k), round: (c) => `frame ${c.round}`, gutter: () => true };
 
 describe('the broadcast client', () => {
+  it('calls an official dead heat without naming a sole winner', () => {
+    const TV = lib.newBroadcast(broadcastData());
+    expect(lib.tvCall(TV, { kind: 'finish', who: 'r1', t: 15.292, precision: 3, tied: true }, NAMES))
+      .toMatchObject({ text: '15.292', sub: 'DEAD HEAT' });
+  });
   it('raises a kernel call as its plate, in the words a referee\'s reason reads as', () => {
     const TV = lib.newBroadcast(broadcastData());
     const said = (c) => lib.tvCall(TV, c, NAMES);
