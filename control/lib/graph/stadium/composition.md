@@ -53,3 +53,17 @@ The gallery builder runs the seeded court and pitch simulations to obtain the re
 Watch and Highlights use the same announcer. The captions are always available. To include spoken calls, run `node scripts/olympic-arena.mjs artwork/solar.png --voice` from control with FFmpeg built with Flite and MP3 encoding. The builder renders synthetic lines once and embeds them in the gallery. Select Voice off to turn them on. Playback needs no speech service. Omitting the flag produces captions without an audio bank.
 
 `broadcast/commentary.js` maps track frames, referee calls and board beats to a timed cue. The cue's key prevents repeated speech on a held frame. Its text and detail drive the caption strip. Its side and intensity drive spectators and the indicator. Court, pitch and board shots apply its short lens impulse, except in reduced motion. Track shots already carry camera impulses. Replays start a fresh cue history and reveal results at the decisive beat. Interactive Play retains the original HUD and crowd logic.
+
+### Kokoro announcer
+
+The gallery can also use Mojulo Voice and the shared recording store. The default English register blends Michael, Fenrir and Onyx at 1.07×. The poles are provisional. Supply an English manifest or the JSON response from `get_voice` with `--register voice.json` on both the plan and binding commands to use the same artist settings as a voice sketch.
+
+From control, with the Python voice worker from this branch installed as described in [local voice worker](../../../../docs/local-voice-worker.md), run these steps. Use a new output directory for the batch. The Python worker loads Kokoro once and writes numbered WAV files and matching metadata. The builder validates the rendered text, blend, rate, duration and signal before retaining the WAVs.
+
+```sh
+node scripts/olympic-arena.mjs --voice-plan calls.json
+~/mojulo-voicegen/venv/bin/python ~/mojulo-voicegen/speak.py --batch calls.json --out calls
+node scripts/olympic-arena.mjs artwork/solar.png --kokoro calls
+```
+
+The result includes Olympic-Arena.html and Arena-Voice.json. Select Kokoro off to hear the calls. Each original 24 kHz WAV is stored by content ID. The standalone page uses the same 16 kHz playback encoding as exhibit narration. To rebuild from the saved recordings, run `node scripts/olympic-arena.mjs artwork/solar.png --voice-manifest Arena-Voice.json` with the same outcomes directory. The manifest references recordings, so move the matching recordings directory with it.

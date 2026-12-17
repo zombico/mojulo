@@ -301,16 +301,18 @@ const reduce=window.matchMedia('(prefers-reduced-motion: reduce)');
 // are isolated from both the cached exhibition and the player's session.
 let reel=null;
 // All output follows the source clock. Only a new call can start a sound.
-const bank=/*voices*/,voice=$('#voice'),audio=new Audio();
+const bank=/*voices*/,voiceLabel=/*announcer*/==='kokoro'?'Kokoro':'Voice',voice=$('#voice'),audio=new Audio();
 let talking=false,lastSpoken=null;
 function silence(){
  audio.pause();
  lastSpoken=null;
 }
 voice.hidden=!Object.keys(bank).length;
+voice.textContent=voiceLabel+' off';
+voice.title='Toggle spoken commentary';
 voice.onclick=()=>{
  talking=!talking;
- voice.textContent=talking?'Voice on':'Voice off';
+ voice.textContent=voiceLabel+(talking?' on':' off');
  voice.setAttribute('aria-pressed',talking);
  if(!talking)silence();
  else if(!paused&&active.cue)speak(active.cue);
@@ -318,7 +320,7 @@ voice.onclick=()=>{
 function speak(c){
  if(!talking||!bank[c.text]||lastSpoken===c.key)return;
  lastSpoken=c.key;
- audio.src='data:audio/mpeg;base64,'+bank[c.text];
+ audio.src=bank[c.text];
  audio.play().catch(e=>{
   if(e.name==='AbortError')return;
   talking=false;voice.textContent='Voice unavailable';voice.setAttribute('aria-pressed','false');

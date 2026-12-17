@@ -1,4 +1,6 @@
 // From control/ run node scripts/olympic-arena.mjs [path/to/solar.png].
+import {parseArgs} from 'node:util';
+import {announcerPlan,bindAnnouncer,announcerAudio} from '../lib/graph/broadcast/announcer.js';
 import {voiceLines} from '../lib/graph/broadcast/commentary.js';
 import {execFileSync} from 'node:child_process';
 import {mkdtempSync,rmSync,readFileSync,writeFileSync} from 'node:fs';
@@ -29,6 +31,18 @@ const events=schedule.map(([id,title,type,opts,keys])=>{
  const spec=type==="holo"?{...opts,venue:"patron-dome",players:0,seed:3,title}:{...opts,venue:'olympic',players:0,seed:3,title,register:'realistic',broadcast:{package:'clean',names:type==='meet'?['Vale','Lin','Vega','Park']:['Sun','Sky']}};
  return {id,title,type,keys,manifest:manifest(spec),cfg:data(spec)};
 });
+const {values:opts,positionals}=parseArgs({allowPositionals:true,options:{
+ voice:{type:'boolean'},'voice-plan':{type:'string'},register:{type:'string'},
+ kokoro:{type:'string'},'voice-manifest':{type:'string'},
+}});
+const names=events.flatMap(e=>e.cfg.broadcast?.names||[]);
+const plan=announcerPlan(names,opts.register?JSON.parse(readFileSync(opts.register,'utf8')):undefined);
+if(opts['voice-plan']){
+ writeFileSync(opts['voice-plan'],JSON.stringify(plan,null,2)+'\n');
+ console.log('Prepared',plan.jobs.length,'calls for',plan.voice.voiceArg);
+ process.exit(0);
+}
+if([opts.voice,opts.kokoro,opts['voice-manifest']].filter(Boolean).length>1)throw Error('Select one voice source');
 const {stadium:S,slots}=stadiumProgramme(events,{preset:'olympic',seed:3});
 const factories=Object.entries(types).map(([type,[,,emit,name]])=>{
  const cfg=events.find(e=>e.type===type).cfg;
@@ -45,20 +59,25 @@ const vendor=name=>readFileSync(new URL('../public/vendor/three/'+name+'.min.js'
 const uri=s=>'data:text/javascript;base64,'+Buffer.from(s).toString('base64');
 const mod=uri(vendor('three.module').replaceAll('"./three.core.min.js"', '"'+uri(vendor('three.core'))+'"'));
 // Optional offline announcer. An authored recording bank can replace the synthetic takes.
-const voices={};
-if(process.argv.includes('--voice')){
+const manifest=opts.kokoro?bindAnnouncer(plan,opts.kokoro):
+ opts['voice-manifest']?JSON.parse(readFileSync(opts['voice-manifest'],'utf8')):null;
+const voices=manifest?announcerAudio(manifest):{};
+if(manifest){
+ for(const job of plan.jobs)if(!voices[job.text])throw Error('Missing announcer line '+job.text);
+ if(opts.kokoro)writeFileSync('Arena-Voice.json',JSON.stringify(manifest,null,2)+'\n');
+}
+if(opts.voice){
  const dir=mkdtempSync('announcer-');
  try{
-  const names=events.flatMap(e=>e.cfg.broadcast?.names||[]);
   for(const text of voiceLines(names)){
    writeFileSync(dir+'/line.txt',text);
    const sound=execFileSync('ffmpeg',['-loglevel','error','-f','lavfi','-i',
     'flite=textfile=line.txt:voice=rms','-af','atempo=1.09,volume=1.4','-b:a','56k','-f','mp3','pipe:1'],{cwd:dir});
-   voices[text]=sound.toString('base64');
+   voices[text]='data:audio/mpeg;base64,'+sound.toString('base64');
   }
  }finally{rmSync(dir,{recursive:true,force:true})}
 }
-const art=process.argv[2]&&process.argv[2]!=='--voice'?'data:image/png;base64,'+readFileSync(process.argv[2]).toString('base64'):'';
+const art=positionals[0]?'data:image/png;base64,'+readFileSync(positionals[0]).toString('base64'):'';
 let out=readFileSync(new URL('../lib/graph/stadium/olympic-arena.html',import.meta.url),'utf8');
 // Inline the browser-safe ESM graph. Import maps deduplicate shared modules.
 const root=new URL('../lib/graph/',import.meta.url);
@@ -81,7 +100,7 @@ bundle('broadcast/highlights.js');
 bundle('broadcast/commentary.js');
 for(const name of ['assembly','composition','grandstand','audience','race-director','ball-director'])bundle('stadium/'+name+'.js');
 out=out.replace('/*modules*/',()=>JSON.stringify({imports}));
-for(const [key,value] of Object.entries({vendor:mod,art,voices,programme,field:S.field})){
+for(const [key,value] of Object.entries({vendor:mod,art,voices,announcer:manifest?.source||null,programme,field:S.field})){
  out=out.replace('/*'+key+'*/',()=>JSON.stringify(value).replace(/</g,'\\u003c'));
 }
 writeFileSync('Olympic-Arena.html',out.replace('/*channels*/',()=>factories.join(',\n')));
