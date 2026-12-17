@@ -33,6 +33,10 @@ export function correctiveRest(mesh, recipe, nodes) {
     const offsets = hipOffsets(mesh,c);
     mesh.pointIds.forEach((id, i) => { const o = offsets[id]; if (o) V[i] = [V[i][0] + o[0] * w, V[i][1] + o[1] * w, V[i][2] + o[2] * w]; });
   }
+  if (V && mesh.tankPins) for (const [i,sources,factors] of mesh.tankPins) {
+    const delta = sources.reduce((sum,j,k) => add(sum,scl(sub(V[j],mesh.vertices[j]),factors[k])),[0,0,0]);
+    V[i] = add(mesh.vertices[i],delta);
+  }
   return V ?? mesh.vertices;
 }
 

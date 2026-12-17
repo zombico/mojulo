@@ -810,6 +810,9 @@ function realisticExpand(plan, hero) {
       wear.parts = fittedFront(wear.parts, S.rig, hero.outfit.pouchVolume);
     }
     wear.parts = anchorCrew(wear.parts, S.rig);
+    if (laws >= 91 && hero.form === 'realistic' && hero.outfit?.language?.top?.neckline === 'scoop' && wear.parts.top_body) {
+      wear.parts.top_body = { ...wear.parts.top_body, fittedArmholes: false, scoopTank: true };
+    }
     // what the expander placed on a worn piece (a row of buttons, an embroidered emblem, a painted trim) moved to the cloth
     // it is now (its alias), its stations' `u` shifted where the piece was merged (and turned, `k`, on a skirt carried
     // down from its coat: its hem the lowest `u`) and a limb's `run` taken as its `u`; with no window of its own, the
@@ -1450,6 +1453,12 @@ export function validateHeroSpec(spec, { staleScale = false } = {}) {
   if (spec.faceMarks != null && spec.head !== 'anime') errs.push("faceMarks: requires head 'anime'");
   errs.push(...validateDressPaint(spec.paint));
   errs.push(...validateOutfit(spec.outfit));
+  const tank = spec.outfit?.language?.top;
+  if (tank?.neckline === 'scoop' && (spec.form !== 'realistic' || !(spec.physique?.laws >= 91) ||
+      tank.fit !== 'fitted' || tank.sleeve !== 'none' || tank.collar || (tank.hem ?? 'hip') !== 'hip' ||
+      spec.outfit.language.dress || spec.outfit.language.outer)) {
+    errs.push("outfit.language.top.neckline 'scoop' requires a realistic figure (laws 91+), fitted sleeveless hip top without collar, dress or outer layer");
+  }
   errs.push(...validateStylism(spec.stylism));
   errs.push(...readKit(spec.kit));
   // the HEADGEAR word (headgear/wear.js): a card the hero's body is fitted for, and the hero wearing it a hero the door takes

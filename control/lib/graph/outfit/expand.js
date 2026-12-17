@@ -157,7 +157,7 @@ export function expandOutfit(build, { have, scale: k = 1, drawn = null, shirtSur
   const bodiceEdge = 2.5; // torso station 2 is the chest, 2.5 is the underarm
   if (top) {
     const fam = top.family ?? 'knit', e = easeOf(fam), h = hangOf(fam);
-    const sleeve = lengths.sleeve = strapless ? 'none' : stepLength('sleeve', top.sleeve ?? 'short', dials.coverage), hem = lengths.hem = stepLength('hem', top.hem ?? 'hip', dials.coverage);
+    const sleeve = lengths.sleeve = strapless || top.neckline === 'scoop' ? 'none' : stepLength('sleeve', top.sleeve ?? 'short', dials.coverage), hem = lengths.hem = stepLength('hem', top.hem ?? 'hip', dials.coverage);
     // the finished edges carry rings of their own (law 6): the neckline's rib and, where the torso is the hem, the hem
     const tail = structured && (hem === 'hip' || hem === 'tunic'), t0 = hem === 'crop' ? 1.4 : 0;
     const sleeved = !!{ cap: 1, short: 1, elbow: 1, threeQuarter: 1, long: 1 }[sleeve];
@@ -396,7 +396,7 @@ export function expandOutfit(build, { have, scale: k = 1, drawn = null, shirtSur
   const edges = {
     // a collar: the woven collar's band; a knit neckline its RIB, a band of its own round the neck's root (law 7), over the top
     collar: () => { if (worn.has('topCollar')) { paint.push({ part: on('topCollar', 'neck'), run: [0.75, 1], group: 'Trim' }); return true; }
-      if (strapless || !worn.has('top') || !have.has('neck')) return false; const fam = top.family ?? 'knit';
+      if (strapless || top?.neckline === 'scoop' || !worn.has('top') || !have.has('neck')) return false; const fam = top.family ?? 'knit';
       garments.push({ id: 'topRib', part: ['neck'], run: [0.1, r6(0.1 + 0.16 * law.trim)],   // from where the neck leaves the top's yoke
         ease: r6(easeOf(fam) * 1.3), proportional: r6(REF_RADIUS * k), dense: true, group: 'Trim' }); worn.add('topRib'); return true; },
     buttons: () => { if (strapless && contourFront) return false; if (!wovenTop || !worn.has('top')) return false; if (!structured) { warnings.push('buttons: the streamlined torso has no front slot to set them on; the placket alone'); return false; }

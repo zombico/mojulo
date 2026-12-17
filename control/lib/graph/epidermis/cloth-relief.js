@@ -248,6 +248,18 @@ export function clothChart(mesh, recipe, { language = null } = {}) {
         // (a face across the ring's wrap, its corners round past the turn: those short of it carried a turn on)
         let uv = at.map(([i, k]) => [isl.around[i][k], isl.along[i]]);
         if (Math.max(...uv.map((c) => c[0])) - Math.min(...uv.map((c) => c[0])) > isl.width / 2) uv = uv.map((c, j) => (c[0] < isl.turn[at[j][0]] / 2 ? [c[0] + isl.turn[at[j][0]], c[1]] : c));
+        // A clipped tank rim lies between two stations or slots. Interpolate
+        // in the same turn as this triangle, including across the back seam.
+        if (P.scoopTank) tri.forEach((vi,j) => {
+          const {mix, fraction} = mesh.provenance[vi];
+          if (fraction == null) return;
+          const [a,b] = mix.map(index => {
+            const pv = mesh.provenance[index], row = isl.ids.get(pv.station);
+            const x = isl.around[row][isl.slots.get(pv.slot)], turn = isl.turn[row];
+            return [x + Math.round((uv[j][0]-x)/turn)*turn, isl.along[row]];
+          });
+          uv[j] = a.map((v,k) => v + fraction*(b[k]-v));
+        });
         faces.set(fi, { island: I, uv });
         return;
       }
