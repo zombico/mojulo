@@ -116,3 +116,13 @@ describe('mounts, suggested', () => {
     expect(mountSuggestion({ feel: FIGHTER === rider ? PLATFORMER : FIGHTER })).toBeNull();
   });
 });
+
+it('attaches a Temple trial to the action room only on request', () => {
+  const world = { feel: FIGHTER };
+  const ordinary = practiceRoomOf(world, 'practice');
+  const trial = practiceRoomOf(world, 'practice', { temple: { student: 'Duelist' } });
+  expect(ordinary).not.toHaveProperty('temple');
+  expect(trial.temple.context.recipe.student).toBe('Duelist');
+  expect(trial.temple.report.trials).toHaveLength(8);
+  expect(trial.manifest).toEqual(ordinary.manifest);
+});

@@ -35,6 +35,8 @@ Read design_game({ref,readout:"studio"}). Fix blockers in this book. Inspect cha
 
 ## @play
 
+For melee, check stance and planted feet before dressing the rig. Run `design_game({rehearse:{study:"temple",temple:{discipline:"hands",student:"Duelist"}}})`. Replace the inner temple recipe with `{weapon:"axe"}` to inspect the working surface or `{rail:"ebon-spirits"}` for a timed three-cut string against a stationary target. Review misses and recovery before changing the game feel. This study uses practice rigs and leaves the campaign untouched.
+
 Play the current game from its shell. For requested exports use export_game({ref:gameRef}). Test movement, visible cues, the defining action, a repeat, victory and failure. Distinguish checks from human judgment. Patch the book, rerun and retest. Return the playable result and book ref. On failure keep the draft and name the gap.
 
 ## @reference
