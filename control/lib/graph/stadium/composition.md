@@ -41,3 +41,9 @@ Watch → Long jump offers All attempts and Best jump. `recordJump` selects the 
 For live exhibitions, `ballShot(state, cfg, aspect, style, previous, dt)` reads the physics ball and court coordinates. Pass the previous shot for the same viewer and elapsed seconds for damping. Football distinguishes a ball in kicking range from a pass in flight. Tennis keeps the same side of the net during a rally and returns to the native director between points.
 
 Hologram arenas frame the attacking and targeted squares together through destruction, with separate promotion and check shots. The native board camera owns the cuts. Human seats, tactical view and reduced motion retain full-board coverage. The gallery's Direction selector changes the elevation of these inserts. Football, tennis and holo run live without scrubbing.
+
+### Exhibition highlights
+
+Watch → Highlights opens a separate viewer. Next advances one clip. Back to event or Escape restores the source and its pause state. After an uninterrupted exhibition, highlights play once following a 2.5 second result hold. Reduced motion keeps highlights manual. Play sessions are excluded because their inputs can change the result.
+
+The gallery builder runs the seeded court and pitch simulations to obtain the referee's calls. The highlight selector ranks calls, reserves space for distinct kinds of play and drops overlapping shots. The replay channel advances through the same seed in chronological order. A long tennis skip may cost a fraction of a second. Board clips carry their pre-move position and history so a late checkmate can play directly through the original hologram effects. The board search is bounded at 512 plies. Track edits use the existing race clock and put the best jump last.

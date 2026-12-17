@@ -1,5 +1,6 @@
 // From control/ run node scripts/olympic-arena.mjs [path/to/solar.png].
 import {readFileSync,writeFileSync} from 'node:fs';
+import {exhibitionHighlights} from '../lib/graph/broadcast/exhibition.js';
 import {holoChannelScript} from '../lib/graph/scene/channels/holo.js';
 import {holoManifest,holoArenaData} from '../lib/graph/tabletop/holo-arena.js';
 import {stadiumProgramme} from '../lib/graph/stadium/programme.js';
@@ -29,7 +30,7 @@ const events=schedule.map(([id,title,type,opts,keys])=>{
 const {stadium:S,slots}=stadiumProgramme(events,{preset:'olympic',seed:3});
 const factories=Object.entries(types).map(([type,[,,emit,name]])=>{
  const cfg=events.find(e=>e.type===type).cfg;
- const source=(type==='meet'?emit(cfg,{playback:true}):emit(cfg)).replace('const '+name+' = '+JSON.stringify(cfg).replace(/</g,'\\u003c')+';', 'const '+name+' = cfg;');
+ const source=(type==='meet'||type==='holo'?emit(cfg,{playback:true}):emit(cfg)).replace('const '+name+' = '+JSON.stringify(cfg).replace(/</g,'\\u003c')+';', 'const '+name+' = cfg;');
  if(!source.includes(' = cfg;'))throw Error('Channel template changed: '+type);
  return `${type}(cfg,window,scene,camera,wrap){
  const controls={};let __ctrlOwnsCamera,stepContest,stepCourt,stepPitch,stepHolo;
@@ -37,7 +38,7 @@ const factories=Object.entries(types).map(([type,[,,emit,name]])=>{
  return {step:stepContest||stepCourt||stepPitch||stepHolo,api:window.__mojMeet||window.__mojCourt||window.__mojPitch||window.__mojHolo};
  }`;
 });
-const programme=events.map(({manifest,...e},i)=>({...e,...slots[i],fit:stadiumProgramme([events[i]]).stadium.field}));
+const programme=events.map(({manifest,...e},i)=>({...e,clips:exhibitionHighlights(e.type,e.cfg),...slots[i],fit:stadiumProgramme([events[i]]).stadium.field}));
 const vendor=name=>readFileSync(new URL('../public/vendor/three/'+name+'.min.js',import.meta.url),'utf8');
 const uri=s=>'data:text/javascript;base64,'+Buffer.from(s).toString('base64');
 const mod=uri(vendor('three.module').replaceAll('"./three.core.min.js"', '"'+uri(vendor('three.core'))+'"'));
@@ -60,6 +61,7 @@ function bundle(path){
  imports[key]=uri(src);
  return key;
 }
+bundle('broadcast/highlights.js');
 for(const name of ['assembly','composition','grandstand','audience','race-director','ball-director'])bundle('stadium/'+name+'.js');
 out=out.replace('/*modules*/',()=>JSON.stringify({imports}));
 for(const [key,value] of Object.entries({vendor:mod,art,programme,field:S.field})){

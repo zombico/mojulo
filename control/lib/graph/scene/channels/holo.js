@@ -19,7 +19,7 @@ import { holoClientSource } from '../../tabletop/holo-arena.js';
 import { holoManaPage } from '../../tabletop/holo-ui.js';
 import { boardUiKit } from '../../board/board-ui.js';
 
-export function holoChannelScript(cfg) {
+export function holoChannelScript(cfg, { playback = false } = {}) {
   return `
 // ── holo: the board game in its hologram arena ──
 {
@@ -27,6 +27,14 @@ const HOLO_ARENA = ${safeJson(cfg)};
 const HOLO_T = (${buildTabletop.toString()})();
 const HOLO_M = (${buildTabletopMind.toString()})(HOLO_T);${cfg.ui ? `\nconst HOLO_UI = (${holoManaPage.toString()})(HOLO_ARENA.ui, ${boardUiKit()});` : ''}
 ${athleteLib(cfg)}${holoClientSource()}
-${cfg.bodies && cfg.characters ? graphSource('tabletop/duelists.client.js') : 'stepHolo = stepHoloArena;'}
+${cfg.bodies && cfg.characters ? graphSource('tabletop/duelists.client.js') : 'stepHolo = stepHoloArena;'}${playback ? `
+window.__mojHolo.cue = clip => {
+  if (hosted || nPlayers) throw Error('Replay requires an isolated exhibition');
+  S = structuredClone(clip.before);
+  ended = null; phase = 'play'; banner = null; line = clip.history.slice();
+  sync();
+  play(clip.move);
+  thinkAt = -Infinity;
+};` : ''}
 }`;
 }

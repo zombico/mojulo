@@ -41,6 +41,10 @@ button:disabled{opacity:.45;cursor:default}@media(max-width:440px){footer .tools
 #flare{position:absolute;inset:0;background:repeating-conic-gradient(from 12deg,#fff9 0 .23deg,transparent .3deg 5deg, #ffcf7c88 5.1deg 5.25deg,transparent 5.4deg 13deg);mask-image:radial-gradient(ellipse,transparent 48%,#000 86%);opacity:0}
 .arcade #flare{background:repeating-linear-gradient(-12deg,#68ffff9c 0 2px,transparent 2px 13px)}
 @media(max-width:650px){#director{gap:5px}#director label{font-size:0;gap:0}#director button{padding:6px}#elapsed{display:none}#seek{flex-basis:100%}#angle{top:auto;bottom:2%}#result{bottom:13%}}
+#chapter{color:#ffdb76;font:700 13px system-ui}
+#progress{width:clamp(60px,12vw,200px);height:6px;accent-color:#ffcf41}
+#highlights{border-color:#ffcf41}
+#director [hidden]{display:none}
 </style>
 <header><div class="brand"><canvas id="sun" width="96" height="96"></canvas><div><small>SOLAR FESTIVAL</small><b>Venue Gallery</b></div></div>
 <div class="tools"><button id="watch">Watch</button><button id="play">Play</button></div><nav></nav></header>
@@ -52,7 +56,9 @@ button:disabled{opacity:.45;cursor:default}@media(max-width:440px){footer .tools
 </section>
 <section id="director" hidden>
 <label>Direction <select id="style"><option value="realistic">Realistic</option><option value="anime">Anime</option><option value="arcade">Arcade</option></select></label>
-<output id="liveShot"></output><button id="full">Full race</button><button id="finish">Finish replay</button>
+<button id="highlights">Highlights</button><output id="chapter" hidden></output>
+<progress id="progress" hidden max="1" value="0" aria-label="Highlight progress"></progress>
+<button id="next" hidden>Next</button><output id="liveShot"></output><button id="full">Full race</button><button id="finish">Finish replay</button>
 <input type="range" aria-label="Race playback" id="seek" min="0" step="0.001" value="0">
 <output id="elapsed"></output>
 </section>
@@ -71,6 +77,7 @@ button:disabled{opacity:.45;cursor:default}@media(max-width:440px){footer .tools
 <footer><div class="tools"><button id="tv">Broadcast</button><button id="wide">Stadium</button><button id="stands">Stands</button><button id="fans">Fans</button><button id="light" title="Cycle lighting">Day</button><button id="pause">Pause</button><button id="restart">Restart</button></div><div id="hint"></div><div id="pad"></div></footer>
 <script type="importmap">/*modules*/</script>
 <script type="module">
+import {meetHighlights} from 'arena/broadcast/highlights.js';
 import {ballShot} from 'arena/stadium/ball-director.js';
 import {recordJump,recordRace,raceEdit,raceFrame,raceShot,screenAt} from 'arena/stadium/race-director.js';
 import {readStadium,STADIUM_PRESET_IDS} from 'arena/stadium/stadium-words.js';
@@ -280,13 +287,74 @@ if(art){
 let fans=false,stands=false,active,playing=false,overview=false,paused=false,tick=0,az=.48,tilt=.59,drag=null;
 const cache=new Map();
 const reduce=window.matchMedia('(prefers-reduced-motion: reduce)');
+// A reel owns a disposable channel. Its clock, input, calls and game state
+// are isolated from both the cached exhibition and the player's session.
+let reel=null;
+function disposeSlot(old){
+ old.layer.remove();world.remove(old.group);
+ const resources=new Set();
+ old.group.traverse(m=>{if(m.geometry)resources.add(m.geometry);if(m.material)resources.add(m.material)});
+ resources.forEach(r=>r.dispose());cache.delete(old.key);
+}
+function cueClip(){
+ const r=reel,c=r.clips[r.index];
+ r.age=0;active.live=null;
+ if(active.tape){
+  active.edit=raceEdit(active.tape,$('#style').value,!!c.highlight,reduce.matches);
+  active.elapsed=screenAt(active.edit,c.start);
+  active.sample=raceFrame(active.tape,active.edit,active.elapsed);
+  r.duration=screenAt(active.edit,c.out)-active.elapsed;
+ }else if(active.api.cue){
+  active.api.cue(c);r.duration=c.duration;
+ }else{
+  const delta=Math.round(c.start*60)-active.api.state.f;
+  if(delta>0)active.api.run(delta/60);
+  active.step(active.elapsed);
+  active.response=audienceResponse();
+  r.duration=c.out-c.start;
+ }
+ paused=false;
+ $('#chapter').textContent=(r.index+1)+' / '+r.clips.length+'   ·   '+c.title;
+ $('#progress').value=0;
+ update();
+}
+function leaveReel(){
+ if(!reel)return;
+ disposeSlot(active);
+ active=reel.source;paused=reel.paused;reel=null;
+ active.group.visible=true;update();screenFeed();
+}
+function startReel(){
+ if(playing)return;
+ leaveReel();
+ const clips=active.tape?meetHighlights(active.tape):active.event.clips;
+ if(!clips?.length){active.reelSeen=true;return}
+ active.reelSeen=true;
+ reel={source:active,paused,clips,index:0};
+ active.group.visible=false;active.layer.style.visibility='hidden';
+ active=mount(active.event,'reel');
+ overview=fans=stands=false;
+ resize();cueClip();screenFeed();
+}
+function nextClip(){
+ if(reel.index+1<reel.clips.length){reel.index++;cueClip()}
+ else{
+  paused=true;reel.done=true;
+  $('#chapter').textContent='Final  ·  '+(active.tape?display():reel.clips.at(-1).title);
+  $('#progress').value=1;update();
+ }
+}
+$('#highlights').onclick=()=>reel?leaveReel():startReel();
+$('#next').onclick=()=>reel.done?startReel():nextClip();
 function recut(highlight,preserve=false){
  const slot=active;
  if(!slot.tape)return;
+ slot.naturalEnd=false;
  const t=slot.sample?.t??0;
  slot.edit=raceEdit(slot.tape,$('#style').value,highlight,reduce.matches);
  slot.elapsed=preserve?screenAt(slot.edit,t):0;
  slot.sample=raceFrame(slot.tape,slot.edit,slot.elapsed);
+ if(reel)reel.duration=reel.age+screenAt(slot.edit,reel.clips[reel.index].out)-slot.elapsed;
  if(!preserve)paused=false;
  fans=stands=overview=false;
  update();
@@ -298,15 +366,18 @@ $('#style').onchange=()=>{
 $('#finish').onclick=()=>recut(true);
 $('#full').onclick=()=>recut(false);
 $('#seek').oninput=e=>{
- active.elapsed=+e.target.value;
+ active.naturalEnd=false;active.elapsed=+e.target.value;
  paused=true;overview=fans=stands=false;update();
 };
 reduce.addEventListener('change',()=>{if(active?.edit)recut(active.edit.highlight,true)});
 function filmControls(){
  const edit=active.edit;
+ $('#highlights').textContent=reel?'Back to event':'Highlights';
+ for(const id of ['chapter','progress','next'])$('#'+id).hidden=!reel;
+ $('#next').textContent=reel?.done?'Replay':'Next';
  $('#director').hidden=playing;$('#film').hidden=!edit||overview;
- for(const id of ['full','finish','seek','elapsed'])$('#'+id).hidden=!edit;
- $('#liveShot').hidden=!!edit;
+ for(const id of ['full','finish','seek','elapsed'])$('#'+id).hidden=!edit||!!reel;
+ $('#liveShot').hidden=!!edit||!!reel;
  active.api.direction?.($('#style').value);
  if(!edit)return;
  $('#full').textContent=active.tape.jump?'All attempts':'Full race';
@@ -316,7 +387,7 @@ function filmControls(){
  $('#seek').max=edit.tl.length;
  $('#film').className=edit.style;
  pressed($('#finish'),edit.highlight);pressed($('#full'),!edit.highlight);
- $('#event').textContent=(edit.highlight?'REPLAY  ·  ':'')+active.event.title;
+ $('#event').textContent=(reel?'HIGHLIGHTS  ·  ':edit.highlight?'REPLAY  ·  ':'')+active.event.title;
 }
 function liveCamera(slot,dt){
  const shot=slot.live=ballShot(slot.api.state,slot.event.cfg,cam.aspect,$('#style').value,slot.live,dt);
@@ -334,7 +405,7 @@ function jumpGraphics(slot){
  const runner=frame.r.find(r=>r.id===tape.winner);
  const mark=tape.mark;
  const best=edit.highlight&&sample.finished||frame.over;
- const last=tape.calls.findLast(c=>c.kind==='mark'&&c.f<=frame.f);
+ const last=tape.calls.findLast(c=>c.kind==='mark'&&c.f<=frame.f&&frame.f-c.f<70);
  const call=best?mark:last;
  const attempt=edit.highlight?mark.attempt:Math.min(event.cfg.event.attempts,1+Math.min(...frame.r.map(r=>r.attempt)));
  $('#clock').textContent='Attempt '+attempt;
@@ -380,7 +451,7 @@ function showFrame(slot,dt){
  if(slot.trail)slot.trail.visible=false;
  $('#seek').value=slot.elapsed;
  $('#elapsed').textContent=slot.elapsed.toFixed(1)+' / '+slot.edit.tl.length.toFixed(1)+' s';
- if(!paused&&slot.elapsed>=slot.edit.tl.length){paused=true;update()}
+ if(!reel&&!paused&&slot.elapsed>=slot.edit.tl.length){slot.naturalEnd=!slot.edit.highlight;paused=true;update()}
  if(slot.tape.jump&&!slot.edit.highlight){
   const mark=slot.tape.calls.findLast(c=>c.kind==='mark'&&c.f<=slot.sample.frame.f);
   return {energy:mark?Math.exp(-(slot.sample.t-mark.f/60)*1.8):0,side:0};
@@ -460,23 +531,19 @@ const pressed=(b,on)=>b.setAttribute('aria-pressed',on);
 function update(){
  filmControls();
  pressed($('#play'),playing);pressed($('#watch'),!playing);pressed($('#fans'),fans);pressed($('#wide'),overview&&!stands&&!fans);pressed($('#stands'),stands);pressed($('#tv'),!overview);
- $('#pause').textContent=paused?'Resume':'Pause';
+ $('#pause').textContent=reel?.done?'Replay':paused?'Resume':'Pause';
  [...$('nav').children].forEach((b,i)=>pressed(b,active.event===events[i]));
- $('#hint').textContent=fans?label(crowdStyle.look)+' · '+label(crowdStyle.motion)+' · '+crowdSeats.length.toLocaleString()+' spectators':stands?'Spectator camera · Live crowd reactions':overview?'Drag to orbit · Broadcast for the action':playing?active.event.keys:active.edit?'Change direction or scrub the replay':'Exhibition · Switch events to pause and return';
+ $('#hint').textContent=reel?'Highlights · Back to event restores your place':fans?label(crowdStyle.look)+' · '+label(crowdStyle.motion)+' · '+crowdSeats.length.toLocaleString()+' spectators':stands?'Spectator camera · Live crowd reactions':overview?'Drag to orbit · Broadcast for the action':playing?active.event.keys:active.edit?'Change direction or scrub the replay':'Exhibition · Switch events to pause and return';
  $('#pad').className=playing&&active.event.type!=='holo'?'play':'';
- active.layer.inert=paused||overview;active.layer.style.visibility=overview||active.tape?'hidden':'visible';
+ active.layer.inert=paused||overview||!!reel;active.layer.style.visibility=overview||active.tape?'hidden':'visible';
 }
 function select(event,restart=false){
+ leaveReel();
  const key=event.id+'-'+playing;
  if(active){
   active.input.dispatchEvent(new Event('blur'));active.group.visible=false;active.layer.style.visibility='hidden';
  }
- if(restart&&cache.has(key)){
-  const old=cache.get(key);old.layer.remove();world.remove(old.group);
-  const resources=new Set();
-  old.group.traverse(m=>{if(m.geometry)resources.add(m.geometry);if(m.material)resources.add(m.material)});
-  resources.forEach(r=>r.dispose());cache.delete(key);
- }
+ if(restart&&cache.has(key))disposeSlot(cache.get(key));
  active=cache.get(key)||mount(event,key);active.group.visible=true;
  shell.position.set(...(event.type==='holo'?event.offset.map(v=>-v):[0,0,0]));
  if(active.edit&&active.edit.reduced!==reduce.matches){
@@ -495,13 +562,14 @@ for(const event of events){
 $('#play').onclick=()=>{playing=true;fans=false;stands=false;overview=false;select(active.event,true)};
 $('#watch').onclick=()=>{playing=false;select(active.event)};
 $('#restart').onclick=()=>select(active.event,true);
-$('#pause').onclick=()=>{if(active.edit&&active.elapsed>=active.edit.tl.length)active.elapsed=0;paused=!paused;active.input.dispatchEvent(new Event('blur'));update()};
+$('#pause').onclick=()=>{if(reel?.done)return startReel();active.naturalEnd=false;if(active.edit&&active.elapsed>=active.edit.tl.length)active.elapsed=0;paused=!paused;active.input.dispatchEvent(new Event('blur'));update()};
 $('#fans').onclick=()=>{fans=true;overview=true;stands=false;update()};
 $('#stands').onclick=()=>{fans=false;overview=true;stands=true;update()};
 $('#wide').onclick=()=>{fans=false;stands=false;overview=true;update()};
 $('#tv').onclick=()=>{fans=false;stands=false;overview=false;update()};
 for(const type of ['keydown','keyup','blur'])window.addEventListener(type,e=>{
- if(e.code==='Escape')panel(false);
+ if(e.code==='Escape'){if(reel)leaveReel();panel(false)}
+ if(reel)return;
  if((e.target?.tagName==='SELECT'&&type==='keydown')||(type==='keydown'&&paused))return;
  if(e.code==='Space'||e.code?.startsWith('Arrow'))e.preventDefault();
  active.input.dispatchEvent(type==='blur'?new Event(type):new KeyboardEvent(type,{code:e.code,repeat:e.repeat}))
@@ -517,7 +585,22 @@ wrap.onlostpointercapture=()=>drag=null;
 addEventListener('resize',resize);select(events[0]);$('#error').hidden=true;
 let prev=performance.now();
 function frame(now){
- const dt=Math.min(.1,(now-prev)/1000);prev=now;
+ const dt=Math.max(0,Math.min(.1,(now-prev)/1000));prev=now;
+ // Leave the official result readable before the one-time post-match cut.
+ if(!reel&&!playing&&!overview&&!active.reelSeen&&!reduce.matches){
+  const end=active.edit?active.naturalEnd:active.api.phase==='over'&&!paused;
+  if(end){
+   active.resultHold=(active.resultHold||0)+dt;
+   if(active.resultHold>=2.5)startReel();
+  }else active.resultHold=0;
+ }
+ if(reel&&!paused){
+  if(reel.age>=reel.duration-1e-6)nextClip();
+  if(!paused){
+   reel.age+=dt;
+   $('#progress').value=Math.min(1,reel.age/reel.duration);
+  }
+ }
  let replayResponse;
  if(active.tape)replayResponse=showFrame(active,paused?0:dt);
  else if(!paused){active.elapsed+=dt;active.step(active.elapsed)}
