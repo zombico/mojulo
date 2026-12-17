@@ -26,7 +26,10 @@ const REFERENCES = [
 function referencedScripts(rel) {
   const src = read(rel);
   const out = new Set();
-  for (const re of REFERENCES) for (const m of src.matchAll(re)) out.add(`scripts/${m[1]}`);
+  for (const re of REFERENCES) for (const m of src.matchAll(re)) {
+    const base = m[0].includes('./') ? path.posix.dirname(rel) : 'scripts';
+    out.add(path.posix.join(base, m[1]));
+  }
   return out;
 }
 
