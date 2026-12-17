@@ -24,8 +24,9 @@ import { layeredExposure } from '@/lib/graph/polygonizer/station-loft-exposure';
 import { layeredLegibility } from '@/lib/graph/polygonizer/station-loft-legibility';
 import { layeredClearance } from '@/lib/graph/polygonizer/station-loft-clearance';
 import { strokesReadout } from '@/lib/mcp/tools/layered-strokes';
-import { facesToStl, printableShells, applyTransform } from '@/lib/graph/scene/scene-stl';
-import { unionShells, shellsToInstances } from '@/lib/graph/scene/manifold-union';
+import { facesToStl } from '@/lib/graph/scene/scene-stl';
+import { preparePrint } from '@/lib/graph/scene/prepare-print';
+import { declaredUnits } from '@/lib/graph/scene/world-units';
 import { printAdvisories, printsWhole, resolvePrinter } from '@/lib/graph/scene/print-advisory';
 import { printSoup, measurePrintability, measureLine } from '@/lib/graph/scene/print-measure';
 import { printProfileFor, auditStlClosure, resolvePrintScale } from '@/lib/mcp/tools/sketch-model-export';
@@ -38,10 +39,11 @@ const r3 = (v) => Math.round(v * 1000) / 1000;
 
 export async function measureSolidHandler(input, ctx = {}) {
   if (!input || typeof input !== 'object') throw new Error('measure_solid requires { ref }');
-  const { ref, scale: scaleInput = null, target_mm: targetMm = null, printer: printerInput = null, volume: volumeInput, exposure: exposureInput = true, motion: motionArg, strength: strengthInput = null, full = false } = input;
+  const { ref, scale: scaleInput = null, target_mm: targetMm = null, printer: printerInput = null, union = false, volume: volumeInput, exposure: exposureInput = true, motion: motionArg, strength: strengthInput = null, full = false } = input;
   if (!ref || typeof ref !== 'string') throw new Error('`ref` is required (string)');
   if (scaleInput != null && (!Number.isFinite(scaleInput) || scaleInput <= 0)) throw new Error('`scale` must be a positive number if provided');
   if (targetMm != null && (!Number.isFinite(targetMm) || targetMm <= 0)) throw new Error('`target_mm` must be a positive number if provided');
+  if (typeof union !== 'boolean') throw new Error('`union` must be a boolean if provided');
   if (volumeInput !== undefined && volumeInput !== true && volumeInput !== false) throw new Error('`volume` must be a boolean if provided');
   if (motionArg !== undefined && motionArg !== true && motionArg !== false) throw new Error('`motion` must be a boolean if provided');
   const printer = resolvePrinter(printerInput);
@@ -59,7 +61,7 @@ export async function measureSolidHandler(input, ctx = {}) {
   // A repeat in the same session (same recipe, same params) names the reading the agent already has; `full: true`
   // measures again. Nothing is remembered without a session id (print-readings.js).
   const session = ctx?.mcpSessionId ?? null;
-  const asked = readingKey(ref, sketch.manifest, { scale: scaleInput, target_mm: targetMm, printer, volume, exposure: exposureInput, motion: motionInput, strength: strengthInput });
+  const asked = readingKey(ref, sketch.manifest, { scale: scaleInput, target_mm: targetMm, printer, union, volume, exposure: exposureInput, motion: motionInput, strength: strengthInput });
   const before = full ? null : lastReading(session, asked);
   if (before) {
     return {
@@ -69,7 +71,8 @@ export async function measureSolidHandler(input, ctx = {}) {
     };
   }
 
-  const { payload, kind } = await resolveWorldScene(sketch);
+  const { payload: source, kind } = await resolveWorldScene(sketch);
+  const { payload, result } = await preparePrint(source, { union, volume });
   const probe = payload ? facesToStl(payload, { scale: 1 }) : null;
   if (!probe) {
     return {
@@ -80,7 +83,7 @@ export async function measureSolidHandler(input, ctx = {}) {
 
   const resolvedKind = kind ?? sketch.manifest.kind;
   const profile = printProfileFor(resolvedKind);
-  const units = typeof sketch.manifest.units === 'string' ? sketch.manifest.units : null;
+  const units = declaredUnits(sketch.manifest)?.units ?? null;
   const { scale, scaleNote } = resolvePrintScale({ payload, profile, units, scaleInput, targetMm });
 
   // The workbench kind carries a per-monomer readout (planWorkbench's stats.parts) — size, base,
@@ -144,17 +147,13 @@ export async function measureSolidHandler(input, ctx = {}) {
     ? { audited: false, reason: `'${resolvedKind}' is a surface study — open shells by construction` }
     : auditStlClosure(payload);
 
-  let vol;
-  if (!volume) vol = { skipped: true, reason: 'volume: false' };
-  else {
-    const shells = printableShells(payload);
-    const r = shells ? await unionShells(shellsToInstances(shells, applyTransform)) : { skipped: true, reason: 'no printable shells' };
-    if (r.faces) {
-      vol = { applied: true, volume_units3: r3(r.stats.volume), volume_mm3: Math.round(r.stats.volume * scale * scale * scale * 100) / 100, genus: r.stats.genus, unioned: r.stats.unioned, non_manifold: r.stats.non_manifold };
-    } else {
-      vol = { applied: false, reason: r.reason, ...(r.stats ? { unioned: r.stats.unioned, non_manifold: r.stats.non_manifold } : {}) };
-    }
-  }
+  const vol = !volume ? { skipped: true, reason: 'volume: false' }
+    : result.applied ? {
+      applied: true, volume_units3: r3(result.volume),
+      volume_mm3: Math.round(result.volume * scale * scale * scale * 100) / 100,
+      genus: result.genus, unioned: result.unioned, components: result.components,
+      non_manifold: result.non_manifold,
+    } : result;
 
   const sizeMm = probe.bounds.size.map((v) => r1(v * scale));
   // Rung 2 (text-to-cad-seam T2): overhang / support / sampled walls over the mm soup the
@@ -170,7 +169,7 @@ export async function measureSolidHandler(input, ctx = {}) {
     ? (closure.closed ? 'closed' : `${closure.holes} open rim${closure.holes === 1 ? '' : 's'}, widest ≈${closure.widest}${units ? ` ${units}` : ' world units'}`)
     : `not audited (${closure.reason})`;
   // kept under the asked params and under the resolved ones a print export of the same recipe would use
-  keepReading(session, [asked, readingKey(ref, sketch.manifest, { scale, printer, union: false })], {
+  keepReading(session, [asked, readingKey(ref, sketch.manifest, { scale, printer, union: union && result.applied })], {
     tool: 'measure_solid', size_mm: sizeMm, scale, closure: closureLine, advisories: advisories.map((a) => `${a.kind} — ${a.detail}`),
   });
   return {
@@ -194,6 +193,9 @@ export async function measureSolidHandler(input, ctx = {}) {
     ...(cuts && cuts.length ? { cuts } : {}),
     closure,
     volume: vol,
+    ...(union ? { union: result.applied
+      ? { ...result, volume_mm3: Math.round(result.volume * scale * scale * scale * 100) / 100 }
+      : result } : {}),
     printer,
     print_measure: measure,
     print_advisories: advisories,
@@ -201,11 +203,12 @@ export async function measureSolidHandler(input, ctx = {}) {
     ...(strength ? { strength } : {}),
     ...(ask ? { ask: askReadout(sketch.manifest, ask, { volume, motion: motionInput, strength: !!strength, whole: printsWhole({ advisories, sizeMm, printer }) }) } : {}),
     note: `${probe.bounds.size.map(r3).join(' × ')}${units ? ` ${units}` : ' world units'} → prints ${sizeMm.join(' × ')} mm at ×${r3(scale)} (${scaleNote}). Closure: ${closureLine}. `
-      + (vol.applied ? `Volume ${vol.volume_mm3} mm³ (Manifold union of ${vol.unioned} shell${vol.unioned === 1 ? '' : 's'}, genus ${vol.genus}). ` : `Volume not measured: ${vol.reason}. `)
+      + (union ? (result.applied ? `Union geometry: ${result.components} connected surface component(s). ` : 'Using source geometry. ') : '')
+      + (vol.applied ? `Volume ${vol.volume_mm3} mm³ (Manifold union of ${vol.unioned} shell${vol.unioned === 1 ? '' : 's'}, genus ${vol.genus}). ` : `Volume not measured: ${union && !result.applied ? result.reason : vol.reason}. `)
       + `${measureLine(measure)[0].toUpperCase()}${measureLine(measure).slice(1)}. `
       + (advisories.length ? `Print advisories (${advisories.length}): ${advisories.map((a) => `${a.kind} — ${a.detail}`).join('; ')}.` : 'Print advisories: none.')
       + (strength ? ` Strength (a sensor, not a guarantee): ${strength.line}` : '')
-      + ' Advisory throughout — export_model({ ref, format: \'stl\' }) ships the same numbers beside the file.',
+      + ` Advisory throughout — use export_model with the same scale, printer and union: ${union}.`,
   };
 }
 
@@ -231,6 +234,7 @@ export function registerMeasureSolidTool() {
         scale: { type: 'number', description: 'World units → mm.' },
         target_mm: { type: 'number', description: 'Fit longest dimension to mm.' },
         printer: { type: 'object', description: '{ process?: fdm|sla|sls|mjf, nozzle_mm?, min_wall_mm?, bed_mm? }.' },
+        union: { type: 'boolean', description: 'Measure export geometry after complete CSG union (default false). Partial union keeps all inputs.' },
         volume: { type: 'boolean', description: 'Manifold volume/genus (default true; a look row: false).' },
         full: { type: 'boolean', description: 'Re-measure a reading this session has.' },
         exposure: { type: 'boolean', description: 'layered: per-detail exposure ledger (default true).' },

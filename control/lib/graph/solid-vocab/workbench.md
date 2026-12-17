@@ -723,6 +723,21 @@ Returns `{ ok, ref, worldUrl, sceneUrl, url, stats }` — `stats.parts[]` report
 <!-- section: brush | RBrush | Taiji coil, lantern, bloom, twisted cord, fluted glass, wood grain and lathe or sweep relief -->
 ## RBrush on a part
 
+For physical winding, set a positive `pitch` on the generator in recipe units per
+revolution. A 40 mm high coil with pitch 20 makes two turns, like height 4 and
+pitch 2 in cm. Convert all lengths together, including explicit thickness (tube
+radius). Pitch overrides the flow's turn rate, lift and shear for winding only.
+The field still needs positive lift. Branch inlets blend into their parents.
+Omit pitch for the original flow-driven form.
+
+For a joined print, overlap ribs with a collar. Compare `measure_solid({ref,union:true})`
+with `export_model({ref,format:'3mf',union:true})` at the same scale and printer.
+Inspect `union.applied` and `union.components`. The latter counts connected surfaces,
+including separate internal boundaries. Separate ribs can all be closed. A partial
+union keeps the original inputs and reports rejected shells. For moving assemblies
+preserve separation and check the individual parts instead of globally fusing them.
+
+
 For a braided cord, start with a sweep. For a lamp shade or a turned post, start with a lathe. Choose one visible part, give it an id, and keep contacts and neighbouring fittings plain. The brush modifies the local radius before mesh export. It does not create separate strands or change the centreline.
 
 ```json

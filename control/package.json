@@ -106,6 +106,7 @@
     "scripts/unpack-data.mjs",
     "scripts/recipes.mjs",
     "scripts/view.mjs",
+    "scripts/mould.mjs",
     "public/vendor/**"
   ],
   "scripts": {

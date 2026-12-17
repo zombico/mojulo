@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { loadManifold, unionShells, shellsToInstances } from './manifold-union.js';
+import { preparePrint } from './prepare-print.js';
 import { printableShells, applyTransform, facesToStl } from './scene-stl.js';
 import { auditClosure } from '../polygonizer/face-closure.js';
 
@@ -32,6 +33,7 @@ describe('manifold-union', () => {
     const r = await unionShells(shellsToInstances(shells, applyTransform));
     expect(r.skipped).toBeUndefined();
     expect(r.stats.unioned).toBe(2); // one base shell, decomposed into its two closed components
+    expect(r.stats.components).toBe(1);
     expect(r.stats.volume).toBeCloseTo(1.5, 5);
     expect(r.stats.genus).toBe(0);
     expect(r.stats.non_manifold).toEqual([]);
@@ -51,6 +53,7 @@ describe('manifold-union', () => {
     expect(inst.map((i) => i.name)).toEqual(['cubes:0', 'cubes:1']);
     const r = await unionShells(inst);
     expect(r.stats.unioned).toBe(2);
+    expect(r.stats.components).toBe(2);
     expect(r.stats.volume).toBeCloseTo(1 + 8, 5); // disjoint: volumes add
   });
 
@@ -69,4 +72,31 @@ describe('manifold-union', () => {
     expect(r.skipped).toBe(true);
     expect(r.reason).toContain('open');
   });
+});
+
+it('never substitutes a partial union for the printable set', async () => {
+  const source = { faces: box(0, 0, 0, 1, '#888'), repeats: [{
+    group: 'sheet', template: box(0, 0, 0, 1, '#888').slice(0, 1),
+    transforms: [{ pos: [9, 0, 0], scale: 1 }],
+  }] };
+  for (const opts of [{ union: true }, { volume: true }]) {
+    const { payload, result } = await preparePrint(source, opts);
+    expect(payload).toBe(source);
+    expect(result.applied).toBe(false);
+    expect(result.reason).toContain('sheet:0');
+    expect(result).not.toHaveProperty('volume');
+    expect(facesToStl(payload).bounds.max[0]).toBe(10);
+  }
+});
+
+it('can probe volume without replacing the original overlapping shells', async () => {
+  const source = { faces: [...box(0,0,0,2,'#888'), ...box(1,0,0,2,'#888')] };
+  const probe = await preparePrint(source, { volume: true });
+  const print = await preparePrint(source, { union: true });
+  expect(probe.payload).toBe(source);
+  expect(print.payload).not.toBe(source);
+  expect(print.result).toEqual(probe.result);
+  expect(print.result.components).toBe(1);
+  expect(print.result.volume).toBeCloseTo(12);
+  expect((await preparePrint(source)).result).toBeNull();
 });
