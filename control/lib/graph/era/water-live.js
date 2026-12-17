@@ -59,7 +59,7 @@ function riverSurface(line, half, { flow, amp, lam, fill, sun }) {
 }
 
 // a river's current from its bed's fall per metre: the slowest on the level, the fastest at `steep`
-const current = (fall, length) => { const F = LIVE.flow, s = length > 0 ? fall / length : 0; return F.min + (F.max - F.min) * Math.min(1, s / F.steep); };
+export const riverCurrent = (fall, length) => { const F = LIVE.flow, s = length > 0 ? fall / length : 0; return F.min + (F.max - F.min) * Math.min(1, s / F.steep); };
 
 /** The bodies a read draws live: a form read (gen-7) every one; a paint read (gen-6) its falls (the sheet, its brook and
  *  its pool), as gen-7 draws them now; its river and its lake stay painted. */
@@ -73,7 +73,7 @@ export function lowerWaterworks(plan = [], { sky = null, bg = null } = {}) {
   const pond = (id, W, fill) => ponds.push({ id, kind: 'pond', ground: r4(W.at[2] + 0.25), freeboard: 0.25, deep: W.depth, bed: W.bed, color: fill, look: { tint: fill, absorb: LIVE.absorb } });
   for (const P of plan) {
     if (P.form === 'river' && P.line?.length >= 2) {
-      rivers.push(riverSurface(P.line, P.half, { flow: current(P.fall, P.length), amp: LIVE.amp, lam: LIVE.lam, fill: P.fill, sun }));
+      rivers.push(riverSurface(P.line, P.half, { flow: riverCurrent(P.fall, P.length), amp: LIVE.amp, lam: LIVE.lam, fill: P.fill, sun }));
       drawn.push(P.id);
     } else if (P.form === 'falls' && P.pool?.bed) {
       if (P.brook?.line?.length >= 2) brooks.push(riverSurface(P.brook.line, P.brook.half, { ...LIVE.brook, fill: P.fill, sun }));

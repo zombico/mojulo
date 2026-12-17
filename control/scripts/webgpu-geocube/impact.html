@@ -1,0 +1,14 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>After the blast · Rupa</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f1e9;color:#193933;font:15px system-ui}main{max-width:1530px;margin:auto;padding:3.2vw}header,nav,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+small,output{font:12px monospace;letter-spacing:.09em;text-transform:uppercase}h1{font:normal clamp(36px,4.6vw,72px) Georgia;margin:12px 0 4px}p{margin:6px 0 20px;line-height:1.55;color:#50635c}
+nav{padding:13px 0;border-block:1px solid #c5c9bc}button{cursor:pointer;background:transparent;color:inherit;border:1px solid #bdc5b8;border-radius:5px;font:inherit;padding:8px 13px}button.on,button:hover{background:#254f40;color:white}#blast{background:#ab4925;color:white;border-color:#ab4925}
+#tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:16px 0 22px}article{min-width:0}canvas{width:100%;display:block}.patch{aspect-ratio:1;background:#1d342f;cursor:crosshair;border-radius:6px}h2{font:normal clamp(20px,2vw,33px) Georgia;margin:8px 0 12px}b{font:normal 24px Georgia}article .row{padding:8px 0;border-bottom:1px solid #c5c9bc;font-size:13px}footer{padding-block:12px;border-block:1px solid #c5c9bc}#error{color:#963214}#hint{margin-top:14px} @media(max-width:850px){#tiles{grid-template-columns:repeat(2,1fr)}button{padding:6px;font-size:13px}small{font-size:10px}}
+</style><main>
+<header><small>Mojulo　 /　 Rupa field studies</small><small>02　·　Terrain impact</small></header>
+<h1>After the blast</h1><p>Strike the same spot on four surfaces. Click a patch to move the impact, or hit the crater again to reach bedrock.</p>
+<nav><div id="tiers"><button>Light</button> <button class="on">Standard</button> <button>Heavy</button></div><div><button id="blast">Blast again</button> <button id="pause">Pause</button> <button id="reset">Reset</button> <button id="bed">Expose bed</button></div></nav>
+<div id="error" role="alert"></div><div id="tiles"></div>
+<footer><small>Cross-section through impact　 /　 4 m across</small><output id="status"></output></footer>
+<p id="hint">The dotted line marks the original surface. The solid line follows the ground. Blue shows water over the ford’s soil bed. Bedrock starts 48 cm below ground.</p></main>
+<script>/*BUNDLE*/</script></html>

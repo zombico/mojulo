@@ -1,0 +1,69 @@
+{
+  "title": "Cascades",
+  "manifest": {
+    "kind": "geocube",
+    "cube": {
+      "from": "valley-morning",
+      "outside": {
+        "water": {
+          "river": {
+            "side": "open",
+            "width": 5.6,
+            "depth": 0.8,
+            "off": 5.3
+          },
+          "falls": {
+            "width": 3.4
+          }
+        }
+      },
+      "colour": {
+        "grass": "#617c38",
+        "foliage": "#507334",
+        "water": "#629994"
+      },
+      "biocube": {
+        "from": "forest",
+        "flora": {
+          "trees": {
+            "compose": "ikebana",
+            "clusters": 11,
+            "perCluster": [
+              3,
+              3
+            ],
+            "spread": 1.98,
+            "heights": [
+              5,
+              8.4
+            ],
+            "clearTrail": 1.85,
+            "clearCliff": 1.5,
+            "kinds": [
+              "spray",
+              "whorl",
+              "spray"
+            ],
+            "clump": {
+              "shin": 0,
+              "soe": 1,
+              "hikae": 2,
+              "filler": 2
+            }
+          },
+          "grass": {
+            "height": [
+              0.23,
+              0.61
+            ]
+          }
+        }
+      },
+      "grit": 0.55,
+      "era": "gen-7",
+      "seasonCycle": true
+    },
+    "show": "path",
+    "seed": 41
+  }
+}

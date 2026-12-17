@@ -1,3 +1,4 @@
+import {readEnvironment} from './environment.js';
 /**
  * GEOCUBE — one style for a level's inside and its outside, as data, so the two cannot clash: a gothic night's land
  * is the same stone, the same shade and the same air as its hall. A cube holds the core look and nothing placed:
@@ -99,6 +100,7 @@
  *   biocube   (optional) what grows on its land (era/biocube.js: a preset id, a document or { from, …changes }): its
  *             streets' flora (show 'town', a domain's street, a recipe's geocube with a trail) unless a recipe names
  *             its own. Absent, a street's land grows nothing, as its island's
+ *   seasonCycle  true enables interactive autumn rain, winter cover and thaw on a dressed WebGPU trail
  *   snow      (optional) the snow on its land (era/snow.js: true, a depth, or { line?, depth?, hold?, drift?, lee? }):
  *             its trail's stage under it, the far ridges capped, unless a recipe names its own. Absent, no snow
  *   grit      (optional) how gritty the style is, 0 (quiet) to 1: from local-meru GRIT_PIXELS its rock takes pixels (the
@@ -558,7 +560,7 @@ export function cubeBuildings(cube) {
 const HEX = /^#[0-9a-f]{6}$/i;
 const COLOURS = ['stone', 'floor', 'trim', 'accent', 'grass', 'foliage', 'water'];
 const WALLS = ['+x', '-x', '+y', '-y'];
-const KEYS = { id: 1, title: 1, reads: 1, era: 1, target: 1, light: 1, colour: 1, register: 1, contrast: 1, surfaces: 1, inside: 1, outside: 1, why: 1, avoid: 1, buildings: 1, palette: 1, materials: 1, matter: 1, wind: 1, grit: 1, biocube: 1, snow: 1, structures: 1, settlements: 1, domains: 1, box: 1, calm: 1, frames: 1 };
+const KEYS = { id: 1, title: 1, reads: 1, era: 1, target: 1, light: 1, colour: 1, register: 1, contrast: 1, surfaces: 1, inside: 1, outside: 1, why: 1, avoid: 1, buildings: 1, palette: 1, materials: 1, matter: 1, wind: 1, grit: 1, biocube: 1, snow: 1, seasonCycle: 1, environment: 1, structures: 1, settlements: 1, domains: 1, box: 1, calm: 1, frames: 1 };
 const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const merge = (a, b) => (isObj(a) && isObj(b) ? Object.fromEntries([...new Set([...Object.keys(a), ...Object.keys(b)])].map((k) => [k, k in b ? merge(a[k], b[k]) : a[k]])) : b === undefined ? a : b);
 const no = (msg) => { throw new Error(`geocube: ${msg}`); };
@@ -758,6 +760,8 @@ export function readGeocube(spec) {
   // biocube (optional): what grows on its land, its streets' flora unless a recipe names its own (era/biocube.js)
   if (c.biocube !== undefined) readBiocube(c.biocube);
   // snow (optional): the snow on its land, its trail's stage under it unless a recipe names its own (era/snow.js)
+  if (c.seasonCycle !== undefined && typeof c.seasonCycle !== 'boolean') no('seasonCycle must be boolean');
+  if (c.environment !== undefined) readEnvironment(c.environment,c.seasonCycle);
   if (c.snow !== undefined) { try { readSnow(c.snow); } catch (e) { no(e.message); } }
   // surfaces
   only(c.surfaces, ['wall', 'floor', 'accent', 'pillar', 'plinth'], 'surfaces');
