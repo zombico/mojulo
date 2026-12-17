@@ -29,6 +29,14 @@ import { CONTROL, importGraph, testsReaching, isTest } from './test-graph.mjs';
 
 /** Sources read as text, and the modules (or tests) that read them: a change to one is a change to its readers. */
 export const TEXT_READERS = Object.freeze([
+  // The standalone gallery and directed World share an inline browser import map.
+  // The production test runs the CLI loader in a child process outside the import graph.
+  {
+    reads: /^(public\/vendor\/three\/three\.(core|module)\.min\.js|lib\/motion\/easing\.js|lib\/graph\/(stadium\/olympic-arena\.html|(stadium\/[^/]+|broadcast\/(commentary|session|highlights)|contest\/(meet-sim|contest-kernel)|shoot\/(action-camera|action-pose|frame|sample|lens|subjects|time|sakuga|cinema|shake)|scene\/channels\/traffic-model|city\/plan\/dice|polygonizer\/vexar|roads\/road-faces)\.js))$/,
+    by: ['lib/graph/broadcast/programme-page.js', 'lib/graph/broadcast/production.test.js'],
+    why: 'the arena page bundles the stadium, camera and commentary modules into the exported HTML',
+  },
+  { reads: /^(scripts\/check-arena-production\.mjs|lib\/graph\/broadcast\/(programme-page|world-programme|production)\.js)$/, by: ['lib/graph/broadcast/production.test.js'], why: 'the production smoke test exercises the page through the CLI loader' },
   { reads: /^lib\/graph\/scene\/handoff-godot\//, by: ['lib/graph/scene/handoff-godot.js'], why: 'the handoff\'s Godot adapter copies its GDScript into the pack' },
   { reads: /^lib\/graph\/scene\/handoff-blender\//, by: ['lib/graph/scene/handoff-blender.js'], why: 'the handoff\'s Blender adapter copies its Python into the pack' },
   { reads: /^lib\/graph\/scene\/handoff-unreal\//, by: ['lib/graph/scene/handoff-unreal.js'], why: 'the handoff\'s Unreal adapter copies its Python and HLSL into the pack' },
