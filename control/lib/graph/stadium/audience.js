@@ -42,3 +42,30 @@ export function audienceResponse() {
     return {energy,side};
   };
 }
+
+// The game supplies the supporter colours and cadence. Keep the stadium's
+// drawing style and local colours independent of who is currently playing.
+export function audienceStyle(S,type,cfg={}) {
+  const {seat,accent,wall,boards,glow}=S.colours;
+  const holo=type==='holo';
+  const picks=holo ? cfg.duelists?.map(d=>d.colour) : cfg.broadcast?.colors?.map(c=>c.base);
+  const teams=picks?.length ? picks : holo ? ['#36d6ff','#ff4f7a'] : [seat,accent];
+  const look=cfg.look==='anime'||cfg.look==='voxel'||cfg.look==='shaded' ? cfg.look : S.look;
+  const motion=holo?'pulse':type==='court'?'clap':type==='pitch'||type==='innings'?'chant':'wave';
+  const pace=({realistic:1,action:1.22,platformer:1.38,pinball:1.6})[cfg.register]??1;
+  const local=holo ? ['#13162f','#242543','#393361',boards] :
+    S.livery==='stone' ? ['#e6c387','#fff3d7','#9c3932','#594335'] :
+    [seat,accent,wall,boards,look==='anime'?'#ffe0a6':'#eceefa'];
+  const share=({pulse:.22,clap:.28,wave:.55,chant:.79})[motion];
+  return {look,motion,pace,teams,local,share,glow:glow??accent,
+    palette:[...teams,...local.slice(0,Math.max(1,Math.round(teams.length*(1-share)/share)))]};
+}
+
+export function supporter(style,{at,kit,phase}) {
+  const {teams,local,share}=style;
+  const section=teams.length===2 ? Number(at[0]>=0) :
+    Math.floor((Math.atan2(at[1],at[0])+Math.PI)*teams.length/(2*Math.PI))%teams.length;
+  const team=teams[section];
+  const shirt=kit<share ? team : local[Math.floor(phase*local.length)%local.length];
+  return {team,shirt};
+}

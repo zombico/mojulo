@@ -48,6 +48,7 @@ import { trackKit } from '../roads/track-kit.js';
 import { MOOD_TIMES, relightFaces } from '../roads/race-mood.js';
 import { LIGHT } from '../roads/road-faces.js';
 import { structureFaces } from '../fractal-structure/index.js';
+import { manifestAudience } from './manifest-audience.js';
 import { bowlOf } from './bowl-plan.js';
 import { bowlFaces } from './bowl.js';
 import { readStadium, STADIUM_SURFACES, STADIUM_LOOKS, SKYLINE_FORMS } from './stadium-words.js';
@@ -78,7 +79,7 @@ const fromSky = ({ u, h }) => { const el = Math.max(0.25, Math.min(0.95, h)) * (
 const groundQuad = (x0, y0, x1, y1, z = 0) => ({ corners: [[x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z]].map((p) => p.map(r3)), uv: [[x0, y0], [x1, y0], [x1, y1], [x0, y1]].map((p) => p.map(r3)) });
 
 /** The venue's geometry: the land, the field, the bowl round it, the masts; the lamps that light the field after dark. */
-export function stadiumParts(S) {
+export function stadiumParts(S, audience = null) {
   const K = trackKit({ id: S.palette, pole: STADIUM_LOOKS[S.look] });
   const F = S.field, x1 = F.x + F.w, y1 = F.y + F.d, cx = F.x + F.w / 2, cy = F.y + F.d / 2;
   const faces = [], lamps = [];
@@ -91,7 +92,9 @@ export function stadiumParts(S) {
     // (a flat-filled surface one colour throughout, so the kites don't show their seams as rays)
     const base = surface(F.surface, groundQuad(F.x, F.y, x1, y1, 0));
     const infield = (corners) => (base.texture ? surface(F.surface, { corners, uv: corners.map((p) => [p[0], p[1]]) }) : { corners, fill: base.fill });
-    bowl = bowlFaces(bowlOf(S), { centre: [cx, cy - clear / 2], half: [F.w / 2, F.d / 2 + clear / 2], light: LIGHT, look: S.look, infield });
+    const plan = bowlOf(S);
+    if (audience) plan.colours.crowd = audience.palette;
+    bowl = bowlFaces(plan, { centre: [cx, cy - clear / 2], half: [F.w / 2, F.d / 2 + clear / 2], light: LIGHT, look: S.look, infield });
     reach = Math.max(bowl.half[0], bowl.half[1]) + bowl.reach;
     top = bowl.top;
     for (const l of bowl.lamps) lamps.push(l);
@@ -168,7 +171,9 @@ function skylineFaces(S, P, horizon) {
 
 /** The World page's payload: the venue, the sky at its hour, a camera. */
 export function assembleStadiumScene(m = {}, opts = {}) {
-  const S = readStadium(m), H = hourOf(S.time), P = stadiumParts(S);
+  const S = readStadium(m), H = hourOf(S.time);
+  const audience = manifestAudience(S, m);
+  const P = stadiumParts(S, audience);
   let faces = [...P.faces, ...skylineFaces(S, P, H.bg)];
   // after noon the venue is relit at its hour; the masts' lamps pool on the field once the light goes
   if (H.mood) faces = relightFaces(faces, H.mood, S.time === 'dusk' || S.time === 'night' ? P.lamps : []);

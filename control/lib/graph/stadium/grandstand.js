@@ -1,65 +1,127 @@
-// Browser renderer. All positions are in the bowl's Z-up coordinate system.
-// Spectators share one instanced mesh. The arms pivot at the shoulders on the GPU.
-export function standCrowd(T,parent,seats) {
+import {supporter} from './audience.js';
+
+// Z up, local +Y faces the competition. Emit the silhouette first so the
+// distant draw can omit small details without creating a second crowd.
+export function standCrowd(T,parent,seats,style) {
   if(!seats.length)return ()=>{};
   const pos=[],parts=[],indices=[];
-  function panel(x,y,w,h,part) {
+  const voxel=style.look==='voxel',cel=style.look==='anime';
+  const visor=style.motion==='pulse',cap=style.motion==='clap';
+  function panel(x,z,w,h,part,y=0,top=w){
     const i=parts.length;
-    pos.push(x-w/2,0,y,x+w/2,0,y,x+w/2,0,y+h,x-w/2,0,y+h);
+    pos.push(x-w/2,y,z,x+w/2,y,z,x+top/2,y,z+h,x-top/2,y,z+h);
     parts.push(part,part,part,part);
     indices.push(i,i+1,i+2,i,i+2,i+3);
   }
-  panel(0,0,.46,.76,0);
-  panel(0,.76,.235,.265,2);
-  panel(0,.96,.25,.105,3);
-  for(const s of [-1,1])panel(s*.25,.12,.115,.57,s);
+  const head=voxel ? .35:cel ? .32:.25;
+  const neck=voxel ? .68:.72;
+  const height=neck+head;
+  panel(0,.07,voxel ? .46:.36,neck-.07,0,0,.46);
+  // Lower edges stay on the tread as a spectator rises.
+  for(const sign of [-1,1])panel(sign*.097,0,.145,.12,10,-.016);
+  panel(0,neck,voxel?head:head*.54,head*.26,2,0,head);
+  panel(0,neck+head*.26,head,head*.74,2,0);
+  panel(0,height-head*.28,head+.035,head*.38,3,.005,voxel?head+.035:head*.79);
+  const distant=indices.length;
+  for(const s of [-1,1]){
+    panel(s*.26,.11,.108,.54,s,0,voxel ? .108:.134);
+    panel(s*.26,.055,.105,.12,s*4,.01);
+  }
+  // A shoulder stripe, club scarf, cap or illuminated visor.
+  if(visor){
+    panel(0,neck+.05,head+.04,.14,5,.014);
+    panel(0,.15,.045,.51,5,.014);
+  }else if(cap){
+    panel(0,height-.07,head+.12,.046,5,.012);
+    panel(0,height-.03,head+.025,.078,5,.012);
+  }else if(style.motion==='chant'){
+    panel(0,.64,.46,.093,6,.014);
+    panel(.118,.31,.088,.38,6,.012);
+    panel(.118,.37,.09,.064,5,.018);
+  }else panel(0,.51,.435,.069,6,.012);
+  const middle=indices.length;
+  if(!visor)for(const s of [-1,1]){
+    panel(s*head*.22,neck+head*.43,cel ? .047:.031,cel ? .063:.035,7,.02);
+    if(cel)panel(s*head*.22,neck+head*.57,.018,.018,6,.025);
+  }
+  if(cel&&!cap){
+    for(const s of [-1,0,1])panel(s*.102,height-.018,.135,s===0 ? .135:.092,3,.008,.004);
+  }
+  if(!visor)panel(0,neck+head*.175,.058,.012,11,.022);
+  if(!voxel){
+    panel(-.166,.02,.038,.57,8,.006,.095);
+    panel(-head*.41,neck+head*.23,.046,head*.49,9,.006);
+    panel(0,.60,.015,.102,6,.015,.132);
+    for(const sign of [-1,1])panel(sign*head*.49,neck+head*.48,.037,.088,12,.014);
+    if(!cap)panel(-head*.28,height-.03,head*.46,.075,3,.018,.05);
+  }
   const geometry=new T.BufferGeometry();
   geometry.setAttribute('position',new T.Float32BufferAttribute(pos,3));
   geometry.setAttribute('part',new T.Float32BufferAttribute(parts,1));
   geometry.setIndex(indices);
   const phase=new T.InstancedBufferAttribute(new Float32Array(seats.length),1);
-  geometry.setAttribute('phase',phase);
-  const time={value:0}, excitement={value:0}, team={value:0};
+  const trim=new T.InstancedBufferAttribute(new Float32Array(seats.length*3),3);
+  geometry.setAttribute('phase',phase);geometry.setAttribute('trim',trim);
+  const time={value:0},excitement={value:0},team={value:0},light={value:1};
   const material=new T.MeshBasicMaterial({side:T.DoubleSide});
+  const moves={clap:0,chant:1,wave:2,pulse:3};
+  const motion={value:moves[style.motion]};
   material.onBeforeCompile=shader=>{
-    Object.assign(shader.uniforms,{time,excitement,team});
-    shader.vertexShader='attribute float part,phase; uniform float time,excitement,team;\n'+shader.vertexShader
+    Object.assign(shader.uniforms,{time,excitement,team,motion,crowdLight:light});
+    shader.vertexShader='attribute float part,phase; attribute vec3 trim; uniform float time,excitement,team,motion,crowdLight;\n'+shader.vertexShader
       .replace('#include <begin_vertex>',`
         vec3 transformed=position;
         float beat=time*(4.+phase*3.)+phase*25.;
         float local=team*sign(instanceMatrix[3].x)<0. ? .24 : 1.;
         float wave=sin(time*4.-instanceMatrix[3].x*.09);
         float rise=smoothstep(.04,.7,excitement*local*(1.25+wave*.35)-phase*.24);
-        if(abs(part)==1.){
-          float r=(.69-position.z);
-          float a=.09+rise*(2.7+.35*sin(beat+part));
-          transformed.x+=part*r*sin(a);
-          transformed.z=.69-r*cos(a);
+        float cheer=motion==1.?sin(time*8.+instanceMatrix[3].x*.13):sin(beat);
+        if(abs(part)==1.||abs(part)==4.){
+          float s=sign(part),r=.65-position.z;
+          float a=.075+rise*(2.64+.35*sin(beat+part));
+          if(motion==0.)a=-.13-rise*(.17+.17*sin(beat*2.5));
+          transformed.x+=s*r*sin(a);
+          transformed.z=.65-r*cos(a);
+          if(motion==0.)transformed.z+=rise*r*.86;
         }
-        transformed.z+=.025*sin(beat*.43)+rise*(.58+.12*sin(beat));
-        transformed.x+=.045*position.z*sin(beat*.53);
-        if(part==2.)vColor.xyz=mix(vec3(.21,.09,.06),vec3(.98,.66,.4),phase);
-        if(part==3.)vColor.xyz=vec3(.044,.025,.021);
+        float lift=motion==0. ? .14:motion==3. ? .32:.54;
+        float anchored=part==10.&&position.z==0. ? 0. : 1.;
+        transformed.z+=anchored*(.018*sin(beat*.43)+rise*(lift+.10*cheer));
+        if(part==12.)transformed.z-=phase*.035;
+        transformed.x+=position.z*(.035*sin(beat*.53)+rise*.055*wave);
+        vec3 skin=mix(vec3(.20,.072,.046),vec3(.96,.62,.39),fract(phase*17.3));
+        if(part==2.||abs(part)==4.)vColor.xyz=skin;
+        if(part==3.||part==12.)vColor.xyz=mix(vec3(.019,.014,.029),vec3(.44,.20,.066),pow(phase,4.));
+        if(part==5.)vColor.xyz=trim;
+        if(part==6.)vColor.xyz=mix(trim,vec3(1.),.77);
+        if(part==10.)vColor.xyz=vec3(.022,.035,.068);
+        if(part==11.)vColor.xyz=vec3(.13,.031,.016);
+        if(part==7.)vColor.xyz=vec3(.008,.011,.029);
+        if(part==8.)vColor.xyz*=.54;
+        if(part==9.)vColor.xyz=skin*.64;
+        if(motion==3.&&part==5.)vColor.xyz*=1.3+rise*3.+.22*wave;
+        else vColor.xyz*=crowdLight;
       `);
   };
   const people=new T.InstancedMesh(geometry,material,seats.length);
   const dummy=new T.Object3D(),color=new T.Color();
-  const kits=[0xffbf32,0xe9eff9,0x284477,0x51a7ce,0xc43d43,0x304664,0xf6f0de];
-  seats.forEach(({at,phase:p,kit},i)=>{
+  seats.forEach((seat,i)=>{
+    const {at,phase:p}=seat,{team,shirt}=supporter(style,seat);
     dummy.position.set(...at);
     dummy.rotation.z=Math.atan2(at[1],at[0])+Math.PI/2;
-    dummy.scale.z=.87+p*.23;
+    dummy.scale.z=voxel?1:.89+p*.19;
     dummy.updateMatrix();
     people.setMatrixAt(i,dummy.matrix);
-    people.setColorAt(i,color.setHex(kit<.32?(at[0]<0?0xe83743:0x2486ff):kits[Math.floor(kit*19)%kits.length]));
+    people.setColorAt(i,color.set(shirt));
+    color.set(team);trim.setXYZ(i,color.r,color.g,color.b);
     phase.setX(i,p);
   });
-  // At long range retain the shirt and head, omit hair and moving arms.
-  const distant=12;
   parent.add(people);
-  return (t,response,wide)=>{
-    geometry.setDrawRange(0,wide ? distant : indices.length);
-    time.value=t; excitement.value=response.energy; team.value=response.side;
+  return (t,response,wide,close=false,brightness=1)=>{
+    geometry.setDrawRange(0,wide?distant:close?indices.length:middle);
+    const clock=t*style.pace;
+    time.value=voxel?Math.floor(clock*9)/9:clock;
+    excitement.value=response.energy;team.value=response.side;light.value=brightness;
   };
 }
 

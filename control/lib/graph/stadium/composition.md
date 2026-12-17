@@ -23,3 +23,7 @@ const programme = stadiumProgramme([
 - The event owns the playable surface. Whole programme reserves space for every event and its opening camera. Current event refits around a single manifest.
 - assembleStadium builds centred geometry and attachment points. The World path through bowlFaces still requests full facade cards. The offline gallery uses lighter facade details and skyline models. It uses the chess canvas HUD so that the overlay lives inside the active event layer.
 - Venue recipes use the existing readVenue schema. Rendering options such as view, fit and pause are local to the gallery.
+
+### Spectators
+
+The Fans camera shows supporter details. A game can supply a shaded, anime or voxel look. Otherwise the audience follows the venue look. Team and lane colours come from the resolved broadcast, and holo visitors use duelist colours. The register controls motion speed. The gallery replaces the spectator mesh on game changes and keeps the seating layout for the same footprint. The World renderer uses the same colour resolver for its static seat mosaic. Venues without a game retain the original palette.
