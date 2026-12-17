@@ -81,3 +81,33 @@ describe('spirit onions', () => {
     expect(() => new Function('THREE', 'scene', 'camera', 'renderer', 'window', 'document', 'location', `${page}; return 1;`)).not.toThrow();
   });
 });
+
+import * as THREE from '../../../../public/vendor/three/three.core.min.js';
+import { AURA_SRC } from '../../scene/channels/aura-src.js';
+
+it('batches silk petals by shell, opens inside out, rewinds and cleans up', () => {
+  const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera();
+  camera.position.set(0,-3,1);
+  const api = new Function('window','THREE','scene','camera','return '+AURA_SRC)({},THREE,scene,camera);
+  const A = AURAS['power-up'], G = api.make(A,[1,.84,.28]);
+  expect(G.onions.flat()).toHaveLength(3);
+  const alpha = i => G.onions[i][0].geometry.attributes.color.array.filter((_,k)=>k%4===3);
+  api.step(G,C,.19,1,true,1);
+  expect(alpha(0).some(x=>x>0)).toBe(true);
+  expect(alpha(2).every(x=>x===0)).toBe(true);
+  api.step(G,C,1,1,true,1);
+  const a=alpha(2);
+  expect(a.every(x=>x>=0 && x<=1)).toBe(true);
+  expect(a.some(x=>x>.25)).toBe(true);
+  api.step(G,C,2,1,true,1);
+  api.step(G,C,1,1,true,1);
+  expect(alpha(2)).toEqual(a);
+  api.step(G,C,1,1,false,1);
+  expect(scene.children.every(m=>!m.visible)).toBe(true);
+  api.drop(G);
+  expect(scene.children).toHaveLength(0);
+  const cel=api.make(readAura({...A,finish:'cel'}),[1,.84,.28]);
+  expect(cel.onions.flat()).toHaveLength(23);
+  api.drop(cel);
+  expect(()=>readAura({...A,finish:'bad'})).toThrow(/finish/);
+});

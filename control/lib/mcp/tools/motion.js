@@ -933,6 +933,11 @@ const scoutSchema = { type: 'object', properties: {
 }, description: 'Preview three cuts on a subject, comparing sides without changing the plan. Pass returned plan and size to shoot.' };
 
 export async function getMotionVocabHandler(input) {
+  if (input?.vfx !== undefined) {
+    if (input.id !== 'effect') throw new Error("Use id: 'effect' with vfx");
+    const { effectRequest } = await import('@/lib/graph/vfx-shelf/cues.js');
+    return { ok: true, ...effectRequest(input.vfx), _telemetrySignal: { id_requested: true, found: true } };
+  }
   const { id, family } = input && typeof input === 'object' ? input : {};
   const catalog = getMotionVocabCatalog();
   if (id) {
@@ -1090,16 +1095,14 @@ export function registerMotionTools() {
   registerTool({
     name: 'get_motion_vocab',
     description:
-      "Read a motion-vocab card in full — the parameter manual for one `forge_motion` / `stitch_motion` "
-      + "subject family: `camera` (camera moves over a manji-tree/figure/terrain), `deck` (a chart/sketch "
-      + "slideshow with reveals + themes), `effect` (materialize / transfigure a carved solid), `world` "
-      + "(camera moves + a traversal input-script over a three.js world), `stitch` (concatenate clips into a "
-      + "film). Pass `id` for one card; omit for the index rows. Discover by intent via "
-      + "semantic_search({ kinds: ['motion_vocab'] }); this returns the full body. Read-only.",
+      "Read a motion card by id or omit id for the index. Covers forge_motion, stitch_motion, cameras, "
+      + "world traversal, slides, solid transitions and film. For seeded game effects use id 'effect' with vfx. "
+      + "Discover via semantic_search({ kinds: ['motion_vocab'] }). Read-only.",
     inputSchema: {
       type: 'object',
       properties: {
         detail: DETAIL_PROPERTY,
+        vfx: { type: 'object', description: 'With effect {} lists options. {oem:{}} ranks. Use recipe or orchestrate with who, to, world, event and style as needed.' },
         id: { type: 'string', description: 'Card id e.g. cinematography, dramaturgy, rehearsal-studio, film-studio, shoot, camera, deck, effect, world, stitch.' },
         family: { type: 'string', description: 'Optional list filter (all cards are family `motion`).' },
       },

@@ -680,14 +680,11 @@ function colourCard() {
 
 function juiceCard() {
   return lines(
-    'THE JUICE — how the game\'s effects (attacks, blasts, puffs, a battle\'s beats) are drawn and timed:',
-    'juice: \'auto\' | false | { register?, look?, flavor?, …dials }. Each level carries it as fxStyle, the effects\' floor composed',
-    'from two halves. REGISTER is the look, anime | western: the character book\'s direction, else the kit\'s pole as the',
-    'colour theorist leaves it (banded is anime, material is western). FLAVOR is the time, the game type\'s animation:',
-    'the feel\'s template, else the genre\'s. A word left out is the game\'s own. Absent, the effects stay as they were.',
-    'The characters near an effect take its rim light (the look\'s kind: a soft glow, a cel band, a thin line; the game',
-    'type\'s strength), and a status\'s coat the look\'s rim; rim: 0 turns it off.',
-    'A composed world writes \'auto\'; design_game\'s readout suggests one (a `juice` step) for a world that writes none.',
+    "THE JUICE — Studio writes juice: 'auto'. Every level inherits fxStyle. Use false to opt out.",
+    "REGISTER follows the character book or kit (anime or western). FLAVOR follows feel or genre.",
+    "Override only requested dials in juice: { register?, look?, flavor?, fidelity?, …dials }.",
+    "The look and era set fineness. Density controls dust and stars. Sparks and rate follow game direction.",
+    "A character takes the look's rim and the genre's strength. Set rim: 0 to disable.",
     'TEMPO, the world clock: \'auto\' | false | finisher | kill-cam | impact | bullet | { moments: [{ on, scale, hold }] }:',
     'slows the world on strike, down:foe, last-down, dodge; a moment\'s cam and look take the camera and the grade.',
     'GRADE, the look over every frame: \'auto\' (anime vivid, western film) | false | film | noir | bleach | vivid | pastel.',

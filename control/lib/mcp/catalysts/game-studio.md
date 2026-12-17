@@ -4,12 +4,12 @@
   "name": "Design a playable game in one editable book",
   "summary": "Read one stage at a time with get_catalyst({id:'game-studio',stage:'start'}).",
   "valueHook": "Keep creative choices, playable rules and revisions together across sessions.",
-  "version": 4,
+  "version": 5,
   "category": "world-building",
   "tier": "design",
   "requires": { "protocols": [], "writeTarget": "none" },
   "parameters": [{ "name": "intent", "description": "The player's experience in the creator's words." }],
-  "mcpTools": { "mojulo": ["design_game", "get_game_vocab", "export_game", "get_catalyst"] }
+  "mcpTools": { "mojulo": ["design_game", "get_game_vocab", "get_play_vocab", "export_game", "get_catalyst", "get_motion_vocab"] }
 }
 ---
 
@@ -51,4 +51,8 @@ Export the current gameRef after build. Check the exported recipe, controls, sto
 
 ## @gap
 
-Pick the largest visible gap. For color revisit "paint". For layout read get_game_vocab({id:"gameworld-world"}) only if changes are allowed. For light or weather check the level chapter's cards for a matching kit before loading one. Never borrow settings from another kit. If unsupported, name the missing effect. Otherwise patch one thing and compare again.
+Pick the largest visible gap. For color revisit "paint". For layout read get_game_vocab({id:"gameworld-world"}) if allowed. For light or weather use the level chapter's own kit. For seeded effects read "vfx". Name any unsupported gap. Otherwise patch one thing and compare again.
+
+## @vfx
+
+Use get_motion_vocab({id:"effect",vfx:{}}). Bind {orchestrate,who,event} plus to for beams. Put the returned then in play.cues once. Keep hits in gameplay. Consult direct-vfx for timing. Use get_play_vocab for actors and get_game_vocab for placed visuals.

@@ -1,3 +1,4 @@
+import { lightMapSource } from './light-profile.js';
 import { safeJson } from '../emit-util.js';
 
 // In-page script: DUST in the air (a room stage's atmosphere: era/stage.js). Motes scattered through the rooms' boxes,
@@ -11,7 +12,8 @@ export function motesScript(cfg) {
   return `
 // --- motes: dust hanging in the air, lit where the light is ---
 (function () {
-  const M = ${safeJson(cfg)}, n = M.count | 0;
+  const M = ${safeJson(cfg)}, direction = typeof __mojParticles === 'undefined' ? null : __mojParticles;
+  const n = Math.round(M.count * (direction?.density ?? 1));
   if (!n || !M.boxes.length) return;
   const hh = (a, b) => { let h = Math.imul(a | 0, 374761393) ^ Math.imul(b | 0, 668265263); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
   const vol = M.boxes.map((b) => (b[3] - b[0]) * (b[4] - b[1]) * (b[5] - b[2])), tot = vol.reduce((a, v) => a + v, 0);
@@ -31,15 +33,11 @@ export function motesScript(cfg) {
   g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   g.setAttribute('color', new THREE.BufferAttribute(col, 3));
   // a soft round speck (a point is a square without one)
-  const cv = document.createElement('canvas'); cv.width = cv.height = 32;
-  const cx = cv.getContext('2d'), gr = cx.createRadialGradient(16, 16, 0, 16, 16, 16);
-  gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.35, 'rgba(255,255,255,0.45)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
-  cx.fillStyle = gr; cx.fillRect(0, 0, 32, 32);
-  const mat = new THREE.PointsMaterial({ size: M.size, map: new THREE.CanvasTexture(cv), sizeAttenuation: true, vertexColors: true, transparent: true, opacity: 0.7, depthWrite: false, blending: THREE.AdditiveBlending, fog: true });
+  const mat = new THREE.PointsMaterial({ size: M.size * 1.28, map: ${lightMapSource(true)}, sizeAttenuation: true, vertexColors: true, transparent: true, opacity: 0.7, depthWrite: false, blending: THREE.AdditiveBlending, fog: true });
   const pts = new THREE.Points(g, mat); pts.frustumCulled = false; scene.add(pts);
   const clock = () => (window.__mojClock != null ? window.__mojClock : performance.now()) / 1000;
   (function tick() {
-    const t = clock(), a = M.drift;
+    const t = clock() * (direction?.rate ?? 1), a = M.drift;
     for (let i = 0; i < n; i++) {
       const p = ph[i * 2], s = ph[i * 2 + 1] * 0.12;
       pos[i * 3] = base[i * 3] + a * Math.sin(t * s + p); pos[i * 3 + 1] = base[i * 3 + 1] + a * Math.cos(t * s * 0.8 + p * 1.7);

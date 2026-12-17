@@ -72,3 +72,22 @@ it('allows a custom energy beam to opt out of the glow',()=>{
  expect(readBeam(input,'cast').energyGlow).toBe(false);
  expect(()=>readBeam({...input,energyGlow:2},'cast')).toThrow(/energyGlow/);
 });
+
+it('leaves space for both folded strands and their highlights on the same frame', () => {
+  const scene=new T.Scene(), camera=new T.PerspectiveCamera();
+  camera.position.set(0,-6,2);
+  const spec=BEAMS.braid, fx=mountEnergy(T,scene,camera,spec.color);
+  const mesh=scene.children.find(m=>m.geometry.attributes.color);
+  const sample=t=>{
+    fx.begin(A,B,t,spec.charge);
+    for(const s of spec.strands)fx.strand(s,strandPoints(s,A,B,t,0,48));
+    fx.finish();
+    const g=mesh.geometry,n=g.drawRange.count;
+    expect(n).toBeLessThan(g.attributes.position.count-180);
+    return g.attributes.position.array.slice(0,n*3);
+  };
+  const full=sample(.5);
+  expect(full.length).toBeGreaterThan(sample(.04).length);
+  expect(sample(.5)).toEqual(full);
+  fx.dispose();
+});

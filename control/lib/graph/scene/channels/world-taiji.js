@@ -1,11 +1,12 @@
 import { taijiStamp } from '../../effects/taiji-presets.js';
+import { lightMapSource } from './light-profile.js';
 import { vayoEnvelope } from '../../rupa/vayo.js';
 import { mountTaijiResponse, responseGLSL } from './taiji-response.js';
 import { makeWorldTaiji, readWorldTaiji } from '../../effects/world-taiji.js';
 import { taijiRate, taijiOrbit } from '../../effects/taiji-field.js';
 
 // A field owns its particles. Persistent fields do not consume the two transient wake slots.
-export function mountWorldTaiji(T, scene, fields, compile, rate, orbit, reduced, respond, stamp) {
+export function mountWorldTaiji(T, scene, fields, compile, rate, orbit, reduced, respond, stamp, dustMap = null) {
   const entries=fields.map(f=>{
     const field=compile(f, rate, orbit);
     const xyz=new Float32Array(3*(f.dust+f.leaves));
@@ -24,7 +25,7 @@ export function mountWorldTaiji(T, scene, fields, compile, rate, orbit, reduced,
       const dust=key==='dust', geometry=new T.BufferGeometry();
       const positions=new T.BufferAttribute(dust ? xyz.subarray(0,3*f.dust) : xyz.subarray(3*f.dust),3);
       geometry.setAttribute('position',positions);
-      const material=new T.PointsMaterial({color:dust?0xffdb95:0xb17e37, size:dust ? .075 : .14,
+      const material=new T.PointsMaterial({color:dust?0xffdb95:0xb17e37, map:dust ? dustMap : null, size:dust ? .145 : .14,
         transparent:true,depthWrite:false,opacity:(dust ? .7 : .88)*(reduced?.matches ? .35 : 1),...sprite});
       const obj=new T.Points(geometry,material);
       obj.frustumCulled=false;
@@ -58,7 +59,10 @@ export function worldTaijiScript(spec) {
   const extra=response ? ',('+mountTaijiResponse.toString()+')(THREE,window,fields,'+
     vayoEnvelope.toString()+',rate,reduced,'+JSON.stringify(responseGLSL)+')' : '';
   const style = fields.some(f=>f.appearance) ? (response?'':',undefined')+','+taijiStamp.toString() : '';
+  // Explicit stamps supply their own map. Generate the shared glow only for unstyled dust.
+  const dust = fields.some(f=>f.dust && !f.appearance)
+    ? (style ? '' : (response ? ',undefined' : ',undefined,undefined')) + ',' + lightMapSource(true) : '';
   return 'const stepWorldTaiji=((fields,rate,reduced)=>('+mountWorldTaiji.toString()+')(THREE,scene,fields,'+
-    makeWorldTaiji.toString()+',rate,'+taijiOrbit.toString()+',reduced'+extra+style+'))('+
+    makeWorldTaiji.toString()+',rate,'+taijiOrbit.toString()+',reduced'+extra+style+dust+'))('+
     json+','+taijiRate.toString()+',window.matchMedia?.("(prefers-reduced-motion: reduce)"));\n';
 }
