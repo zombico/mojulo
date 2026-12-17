@@ -1,21 +1,31 @@
+import { taijiStamp } from '../../effects/taiji-presets.js';
 import { vayoEnvelope } from '../../rupa/vayo.js';
 import { mountTaijiResponse, responseGLSL } from './taiji-response.js';
 import { makeWorldTaiji, readWorldTaiji } from '../../effects/world-taiji.js';
 import { taijiRate, taijiOrbit } from '../../effects/taiji-field.js';
 
 // A field owns its particles. Persistent fields do not consume the two transient wake slots.
-export function mountWorldTaiji(T, scene, fields, compile, rate, orbit, reduced, respond) {
+export function mountWorldTaiji(T, scene, fields, compile, rate, orbit, reduced, respond, stamp) {
   const entries=fields.map(f=>{
     const field=compile(f, rate, orbit);
     const xyz=new Float32Array(3*(f.dust+f.leaves));
     const groups=[];
+    let sprite;
+    if (f.appearance && xyz.length) {
+      const {pixels,size}= (stamp ?? taijiStamp)(f.appearance);
+      const map=new T.DataTexture(pixels,64,64);
+      map.colorSpace=T.SRGBColorSpace;
+      map.magFilter=map.minFilter=T.LinearFilter;
+      map.needsUpdate=true;
+      sprite={map,size,color:0xffffff,opacity:f.appearance.opacity*(reduced?.matches ? .35 : 1)};
+    }
     for (const key of ['dust','leaves']) {
       if (!f[key]) continue;
       const dust=key==='dust', geometry=new T.BufferGeometry();
       const positions=new T.BufferAttribute(dust ? xyz.subarray(0,3*f.dust) : xyz.subarray(3*f.dust),3);
       geometry.setAttribute('position',positions);
       const material=new T.PointsMaterial({color:dust?0xffdb95:0xb17e37, size:dust ? .075 : .14,
-        transparent:true,depthWrite:false,opacity:(dust ? .7 : .88)*(reduced?.matches ? .35 : 1)});
+        transparent:true,depthWrite:false,opacity:(dust ? .7 : .88)*(reduced?.matches ? .35 : 1),...sprite});
       const obj=new T.Points(geometry,material);
       obj.frustumCulled=false;
       obj.name='taiji-'+f.id+'-'+key;
@@ -47,7 +57,8 @@ export function worldTaijiScript(spec) {
   const response=fields.some(f=>Object.values(f.influence??{}).some(Boolean));
   const extra=response ? ',('+mountTaijiResponse.toString()+')(THREE,window,fields,'+
     vayoEnvelope.toString()+',rate,reduced,'+JSON.stringify(responseGLSL)+')' : '';
+  const style = fields.some(f=>f.appearance) ? (response?'':',undefined')+','+taijiStamp.toString() : '';
   return 'const stepWorldTaiji=((fields,rate,reduced)=>('+mountWorldTaiji.toString()+')(THREE,scene,fields,'+
-    makeWorldTaiji.toString()+',rate,'+taijiOrbit.toString()+',reduced'+extra+'))('+
+    makeWorldTaiji.toString()+',rate,'+taijiOrbit.toString()+',reduced'+extra+style+'))('+
     json+','+taijiRate.toString()+',window.matchMedia?.("(prefers-reduced-motion: reduce)"));\n';
 }

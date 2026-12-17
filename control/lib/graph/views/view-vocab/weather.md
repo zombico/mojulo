@@ -76,6 +76,26 @@ the recipe's old wet-road behavior; `patches:{ }` turns the wet-road film off.
 
 ## Independent Taiji currents
 
+For a motion preset use an entry like
+`{"id":"forge","preset":"rising-embers","at":[0,0,0],"seed":27,"appearance":{"color":"#ffa855","glow":0.6}}`
+in `compose_world` overrides.taijiFields or workbench spec.taijiFields.
+Choose `dust-devil`, `rising-embers`, `power-aura`, `portal-spiral`, `falling-petals`,
+`energy-stream`, `branching-plume` or `orbital-dust`. Anchor petals above the ground.
+The plume uses three of the eight available segments. Explicit controls override
+preset values. Use the same seed to compare looks. Edit appearance independently
+of motion. Both tracer groups share a single style per field.
+
+| Appearance | Values |
+| --- | --- |
+| color, shape | #rrggbb and dot, mist, spark, diamond or petal |
+| size, opacity | 0.005–2 world units and 0–1 |
+| glow | 0–1 soft halo around the sprite |
+| streak, taper | 1–8 length multiplier and 0–1 narrowing |
+| angle | −360 to 360 clockwise degrees on screen |
+
+HTML and WebGPU draw the sprite as a camera-facing stamp. WebGPU exports support
+fixed and path anchors. See stats.taiji for skipped followers and material effects.
+
 In a Three.js World, give `compose_world` up to eight uniquely named currents.
 For example, to stir dust near a doorway and send leaf particles across a courtyard,
 include this in the request.
