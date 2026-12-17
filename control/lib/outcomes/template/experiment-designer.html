@@ -1,0 +1,201 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Experiment designer</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#edf6fc;background:radial-gradient(ellipse at 70% 0,#163344,transparent 66%),#080f1b;min-height:100vh;font:15px/1.45 system-ui}
+main{max-width:1240px;width:93%;margin:auto;padding:4vh 0}
+header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+nav{justify-content:flex-start;gap:7px}h1{font:normal clamp(33px,4vw,56px)/1.1 Georgia;margin:12px 0}
+h2{font:normal clamp(24px,2.6vw,38px)/1.15 Georgia;margin:12px 0 8px;overflow-wrap:anywhere}
+small,label{display:block;color:#f7c886;font:12px/1.5 monospace;text-transform:uppercase;letter-spacing:.08em}
+p{color:#b6ccdd;margin:9px 0 15px;overflow-wrap:anywhere}
+button,select,textarea,input{color:inherit;background:#091522;border:1px solid #3e566a;border-radius:10px;padding:10px 14px;font:14px system-ui}
+button,select{cursor:pointer}button:hover,button[aria-pressed=true]{background:#164149;border-color:#6adbd3}
+button:disabled{opacity:.45;cursor:default}button.primary{background:#92e7d9;color:#082027;border-color:transparent;font-weight:600}
+section{display:grid;grid-template-columns:minmax(280px,1fr) 2.35fr;gap:18px;margin:20px 0}
+article,aside{background:#0b1726e8;border:1px solid #293e52;border-radius:16px;padding:22px;min-width:0}
+aside{background:#0c1723}aside label{margin-bottom:7px}textarea,input,select{width:100%;resize:vertical;margin-bottom:17px;line-height:1.5}
+#values{margin:0 0 18px}#values button{padding:7px 12px}
+#values button[aria-pressed=false]{text-decoration:line-through;color:#96aabe}
+article nav button{padding:8px 11px}article nav{margin-bottom:10px}.stats small{text-transform:none}aside p,details{font-size:13px}aside p{margin:6px 0}
+#status{color:#ffcd91}svg{width:100%;display:block;overflow:visible}text{font:13px monospace;fill:#b1cadd;text-anchor:middle}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);padding:14px 0;border-top:1px solid #2c4050;gap:8px}
+strong{font:normal clamp(18px,1.85vw,25px) Georgia;display:block;margin-top:6px;color:#84eae2}
+.stats div:first-child strong{color:#ffd092}
+details{color:#bdd2e1;margin-top:10px}summary{cursor:pointer}table{width:100%;text-align:right;border-collapse:collapse}td,th{padding:7px;border-bottom:1px solid #263849}
+.student aside,.student .author,.student h1{display:none}.student section{display:block}.student main{max-width:920px}
+#predictionText{color:#ffcf93;white-space:pre-wrap}#legend{font-size:13px;color:#96b8cc}
+@media(max-width:850px){section{grid-template-columns:1fr}article,aside{padding:15px}button{font-size:13px}article nav{gap:5px}small{font-size:10px}.stats strong{font-size:17px}textarea{margin-bottom:10px}}
+</style>
+<main>
+<header><small id="mode">Science studio　 /　 Authoring</small><nav><button id="csv">Save CSV</button><button class="author" id="json">Save recipe</button><button class="primary author" id="save">Save student copy ↓</button></nav></header>
+<h1>Experiment designer</h1>
+<nav id="tabs" class="author"></nav>
+<section><aside>
+<label for="question">Question</label><textarea id="question" maxlength="120" rows="3"></textarea>
+<label for="guess">Prediction · optional</label><input id="guess" maxlength="400" placeholder="What do you expect?">
+<label>Include runs</label><nav id="values"></nav>
+<label for="baseline">Compare against</label><select id="baseline"></select>
+<details id="classroom" style="margin:0 0 18px"><summary>Plan a lesson</summary>
+<p>Include these settings in the saved recipe. Run it in Mojulo to publish the teacher plan, exhibit and student worksheet.</p>
+<label><input id="teach" type="checkbox" style="width:auto;margin:8px 0"> Include lesson</label>
+<label for="group">Class</label><input id="group" maxlength="90" value="Science">
+<label for="band">Learner band</label><select id="band">
+<option value="lower_primary">Lower primary</option><option value="upper_primary">Upper primary</option><option value="middle">Middle</option><option selected value="secondary">Secondary</option><option value="undergrad">Undergraduate</option><option value="professional">Professional</option></select>
+<label for="minutes">Minutes</label><input type="number" min="5" max="240" id="minutes" value="30" required>
+<label for="objective">Learning objective</label><textarea id="objective" maxlength="240" rows="3" placeholder="Use the lab default"></textarea>
+</details><small>Held constant</small><p id="fixed"></p>
+<p id="status" role="status"></p>
+<details><summary>How to run new values</summary><p>This offline editor uses verified runs. Save the recipe, edit the values within the supported range and run it with Mojulo. The question and prediction are teaching prompts. They do not change the model.</p><p id="range"></p></details>
+</aside><article>
+<header><small id="name"></small><span id="legend"></span></header>
+<h2 id="title"></h2><p id="predictionText"></p><p id="info"></p>
+<nav id="compare" aria-label="Inspect a run"></nav>
+<svg id="chart" role="img" viewBox="0 0 680 276"></svg>
+<div class="stats" id="stats"></div>
+<div class="row"><p id="explanation"></p><button id="replay">Replay paths</button></div>
+<details><summary>Measurements and model limits</summary><p id="limit"></p><table id="results"></table></details>
+</article></section></main>
+<script type="application/json" id="data">{{STUDIES}}</script>
+<script>
+const $=id=>document.getElementById(id),src=document.documentElement.outerHTML;
+const {labs,student}=JSON.parse($('data').textContent);
+const names={projectile:'Projectile motion',pulsar:'Pulsars',lensing:'Gravitational lensing',interference:'Double slit'};
+const fmt=x=>Number(x.toFixed(5)).toString(),gold='#ffcc85',cyan='#77ece3';
+let current,animation;
+function button(parent,label,fn,active){
+  const b=document.createElement('button');b.textContent=label;b.onclick=fn;b.setAttribute('aria-pressed',String(active));$(parent).append(b);
+}
+for(const lab of labs){
+  lab.selected=new Set(lab.plan.values);
+  lab.focus=lab.focus??(lab.plan.lab==='projectile'&&lab.selected.has(60)&&lab.plan.baseline!==60?60:lab.plan.values.filter(x=>x!==lab.plan.baseline).at(-1));
+}
+if(student){
+  document.body.className='student';$('mode').textContent='Science notebook';document.title=labs[0].plan.question;
+}
+function switchLab(lab){
+  current=lab;
+  const p=lab.plan;
+  $('tabs').replaceChildren();
+  for(const item of labs)button('tabs',names[item.plan.lab],()=>switchLab(item),item===lab);
+  $('question').value=p.question;$('guess').value=p.prediction;
+  const cfg=lab.classroom??p.lesson;
+  $('classroom').open=!!cfg;
+  $('teach').checked=!!cfg;
+  $('group').value=cfg?.className??'Science';$('band').value=cfg?.band??'secondary';
+  $('minutes').value=cfg?.minutes??30;$('objective').value=cfg?.objective??'';
+  $('fixed').textContent=p.fixed;$('range').textContent=p.x+' · '+p.bounds.join('–')+' '+p.unitX;
+  refresh();
+}
+function rows(){return current.rows.filter(r=>current.selected.has(r.value));}
+function refresh(){
+  const {plan:p,selected}=current;
+  if(!selected.has(p.baseline))p.baseline=rows()[0].value;
+  if(!selected.has(current.focus)||current.focus===p.baseline)current.focus=rows().find(r=>r.value!==p.baseline).value;
+  $('values').replaceChildren();$('baseline').replaceChildren();
+  for(const x of p.values){
+    button('values',x+' '+p.unitX,()=>{
+      if(selected.has(x)&&selected.size===2){$('status').textContent='Keep at least two runs.';return;}
+      if(selected.has(x))selected.delete(x);else selected.add(x);refresh();
+    },selected.has(x));
+    if(selected.has(x))$('baseline').add(new Option(x+' '+p.unitX,x));
+  }
+  $('baseline').value=p.baseline;
+  edit();draw();
+}
+function edit(){
+  const p=current.plan;
+  p.question=$('question').value.replace(/[\r\n]+/g,' ').trim();p.prediction=$('guess').value.trim();
+  $('title').textContent=p.question||'Enter a question';
+  $('predictionText').textContent=p.prediction?'Prediction — '+p.prediction:'';
+  $('save').disabled=$('json').disabled=!p.question;
+  $('status').textContent=p.question?'':'Enter a question to save this design.';
+}
+function draw(){
+  cancelAnimationFrame(animation);
+  const {plan:p,focus,paths}=current,rr=rows(),a=rr.find(r=>r.value===p.baseline),b=rr.find(r=>r.value===focus);
+  $('name').textContent=names[p.lab]+'　 /　 '+rr.length+' verified runs';
+  $('legend').textContent='Gold · baseline　 Cyan · selected';
+  $('info').textContent=(student?p.fixed+' ':'')+'Select a '+p.x.toLowerCase()+' to compare with '+a.value+' '+p.unitX+'.';
+  $('compare').replaceChildren();
+  for(const r of rr)if(r!==a)button('compare',r.value+' '+p.unitX,()=>{current.focus=r.value;draw()},r===b);
+  const delta=b.measured-a.measured,unit=' '+p.unitY;
+  $('stats').innerHTML=[[a.value+' '+p.unitX,fmt(a.measured)+unit],[b.value+' '+p.unitX,fmt(b.measured)+unit],['Change',(delta>0?'+':'')+fmt(delta)+unit]].map(([label,v])=>'<div><small>'+label+'</small><strong>'+v+'</strong></div>').join('');
+  $('results').innerHTML='<tr><th>'+p.x+' ('+p.unitX+')</th><th>'+p.y+' ('+p.unitY+')</th><th>Change</th></tr>'+rr.map(r=>'<tr><td>'+r.value+'</td><td>'+r.measured+'</td><td>'+fmt(r.measured-a.measured)+'</td></tr>').join('');
+  $('limit').textContent=p.limit+' These are saved model results. The graph uses only the included runs.';
+  const traces=paths?[a,b].map(r=>paths[p.values.indexOf(r.value)]):null;
+  const maxX=paths?36:Math.max(...rr.map(r=>r.value));
+  const maxY=paths?18:Math.max(...rr.map(r=>r.measured));
+  const minX=paths?0:Math.min(...rr.map(r=>r.value));
+  const height=paths?290:188,bottom=34+height;
+  $('chart').setAttribute('viewBox','0 0 680 '+(bottom+54));
+  const X=v=>65+580*(v-minX)/(maxX-minX),Y=v=>bottom-height*v/(maxY||1);
+  const text=(x,y,s)=>'<text x="'+x+'" y="'+y+'">'+s+'</text>';
+  let svg=text(115,16,paths?'Height (m)':p.y+' ('+p.unitY+')')+text(350,bottom+48,paths?'Distance (m)':p.x+' ('+p.unitX+')');
+  for(let n=0;n<=4;n++){
+    const x=65+145*n,y=bottom-height*n/4;
+    svg+='<path d="M65 '+y+'H645M'+x+' 34V'+bottom+'" stroke="#263c50"/>'+text(x,bottom+20,+((maxX-minX)*n/4+minX).toFixed(3))+text(31,y+4,+(maxY*n/4).toFixed(3));
+  }
+  const line=(pts,color)=>'<polyline stroke="'+color+'" stroke-width="2.5" fill="none" points="'+pts.map(([x,y])=>X(x)+','+Y(y)).join(' ')+'"/>';
+  $('replay').hidden=!paths;
+  if(paths){
+    traces.forEach((pts,i)=>{svg+=line(pts,i?cyan:gold)+'<circle id="ball'+i+'" cx="'+X(pts.at(-1)[0])+'" cy="'+bottom+'" r="'+(i?4:7)+'" fill="'+(i?cyan:gold)+'"/>'});
+    const durations=traces.map(pts=>pts.at(-1)[2]);
+    $('explanation').textContent=(delta===0?'Same landing point. ':'')+'Flight time · '+durations.map(d=>d.toFixed(2)+' s').join(' and ')+'.';
+    $('replay').onclick=()=>{
+      cancelAnimationFrame(animation);const start=performance.now();
+      function frame(now){
+        const t=Math.max(0,now-start)/1000;
+        traces.forEach((pts,i)=>{
+          const j=Math.min(pts.length-1,Math.round(t/durations[i]*(pts.length-1)));
+          $('ball'+i).setAttribute('cx',X(pts[j][0]));$('ball'+i).setAttribute('cy',Y(pts[j][1]));
+        });
+        if(t<Math.max(...durations))animation=requestAnimationFrame(frame);
+      }
+      animation=requestAnimationFrame(frame);
+    };
+  }else{
+    const sorted=[...rr].sort((u,v)=>u.value-v.value);
+    svg+=line(sorted.map(r=>[r.value,r.measured]),'#597391');
+    for(const r of sorted)svg+='<circle cx="'+X(r.value)+'" cy="'+Y(r.measured)+'" r="'+(r===a||r===b?7:4)+'" fill="'+(r===a?gold:r===b?cyan:'#a9bed3')+'"/>';
+    $('explanation').textContent='Each point is a saved calculation. Lines connect the selected runs.';
+  }
+  $('chart').innerHTML=svg;$('chart').setAttribute('aria-label',paths?'Two launch trajectories':p.y+' versus '+p.x);
+}
+$('classroom').oninput=()=>{
+  const objective=$('objective').value.replace(/[\r\n]+/g,' ').trim();
+  current.classroom=$('teach').checked?{className:$('group').value.trim()||'Science',band:$('band').value,
+    minutes:+$('minutes').value,...(objective?{objective}:{})}:false;
+};
+$('baseline').onchange=e=>{current.plan.baseline=+e.target.value;refresh()};
+$('question').oninput=$('guess').oninput=edit;
+function save(ext,content,mime){
+  const link=document.createElement('a');
+  link.href=URL.createObjectURL(new Blob([content],{type:mime}));link.download=current.plan.lab+ext;
+  link.click();setTimeout(()=>URL.revokeObjectURL(link.href),3000);
+}
+$('csv').onclick=()=>{
+  const p=current.plan,base=rows().find(r=>r.value===p.baseline).measured;
+  save('.csv',[p.x+' ('+p.unitX+'),'+p.y+' ('+p.unitY+'),change_from_'+p.baseline+',ref',...rows().map(r=>[r.value,r.measured,+(r.measured-base).toPrecision(12),r.ref].join(','))].join('\n'),'text/csv');
+};
+$('json').onclick=()=>{
+  const {lab,question,prediction,baseline}=current.plan;
+  const lesson=current.classroom??current.plan.lesson;
+  if(lesson&&(!$('minutes').reportValidity()||rows().length>8)){$('status').textContent='Use 5–240 whole minutes and at most eight runs.';return}
+  const design={lab,question,prediction,baseline,values:rows().map(r=>r.value)};
+  if(lesson){
+    const {className,band,minutes,objective}=lesson;
+    design.lesson={className,band,minutes,objective};
+  }
+  save('.json',JSON.stringify({design},null,2),'application/json');
+};
+$('save').onclick=()=>{
+  const {plan,paths}=current,rr=rows(),values=rr.map(r=>r.value);
+  const anchor=rr.find(r=>r.value===plan.baseline).measured;
+  const {lesson,...visible}=plan;
+  const filtered={plan:{...visible,values,prediction:$('teach').checked?'':plan.prediction},focus:current.focus,rows:rr.map(r=>({...r,delta:+(r.measured-anchor).toPrecision(12)})),paths:paths&&values.map(x=>paths[plan.values.indexOf(x)])};
+  const data=JSON.stringify({student:true,labs:[filtered]}).replaceAll('<','\\u003c');
+  const html=src.replace(/(<script type="application\/json" id="data">)[\s\S]*?(<\/script>)/,(_,a,b)=>a+data+b);
+  save('-Notebook.html','<!doctype html>'+html,'text/html');
+};
+switchLab(labs[0]);
+</script></body></html>

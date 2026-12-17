@@ -193,6 +193,7 @@ function buildSections(full, itemIds) {
 async function resolveItem(item, sectionKey, sectionAudience, figureFiles, { outDir = null, band = DEFAULT_BAND, exhibitFiles = [] } = {}) {
   const audience = itemAudience(item, sectionAudience);
   const rec = { id: item.id, type: item.type, audience };
+  if (typeof item.metadata?.lesson?.response === 'string') rec.response = item.metadata.lesson.response;
 
   if (item.type === 'markdown' && sectionKey === 'assessment') {
     const { questionMd, answer } = splitAnswer(item);
@@ -215,6 +216,10 @@ async function resolveItem(item, sectionKey, sectionAudience, figureFiles, { out
     rec.sketchRef = item.metadata.sketch_ref;
     rec.label = item?.metadata?.label || '';
     rec.captionHtml = item.bodyMd ? renderMarkdown(item.bodyMd) : '';
+    if (item.metadata.lesson?.experiment) {
+      const {resolveExperiment} = await import('../resolvers/experiment.js');
+      rec.study = await resolveExperiment(rec.sketchRef,item.metadata.lesson.experiment);
+    }
     exhibitFiles.push(...rec.exhibit.files);
   } else if (item.type === 'sketch') {
     delete rec.exhibit;
@@ -241,13 +246,15 @@ async function resolveItem(item, sectionKey, sectionAudience, figureFiles, { out
 }
 
 /** Render one resolved record for one face. */
-function renderBlock(rec, face) {
+function renderBlock(rec, face, portable) {
+  const response = rec.response && face === 'learner'
+    ? `<label class="response">${escapeHtml(rec.response)}<textarea rows="2" maxlength="1500"></textarea></label>` : '';
   if (rec.type === 'markdown' && rec.assessment) {
     const q = `<div class="check-q">${rec.questionHtml}</div>`;
     const a = (face === 'teacher' && rec.answerHtml)
       ? `<div class="check-a"><span class="check-a-label">Answer</span>${rec.answerHtml}</div>`
       : '';
-    return `<div class="check">${q}${a}</div>`;
+    return `<div class="check">${q}${a}${response}</div>`;
   }
   if (rec.type === 'markdown') {
     const timing = (face === 'teacher' && rec.timing)
@@ -255,13 +262,13 @@ function renderBlock(rec, face) {
     const head = rec.title ? `<h4 class="step-title">${escapeHtml(rec.title)}</h4>` : '';
     const note = (face === 'teacher' && rec.teacherNoteHtml)
       ? `<aside class="teacher-note"><span class="tn-label">Teacher note</span>${rec.teacherNoteHtml}</aside>` : '';
-    return `<div class="step">${timing}${head}<div class="step-body">${rec.bodyHtml}</div>${note}</div>`;
+    return `<div class="step">${timing}${head}<div class="step-body">${rec.bodyHtml}</div>${note}${response}</div>`;
   }
   if (rec.type === 'link') {
     const dom = domainOf(rec.url);
     return `<div class="ref"><a href="${escapeHtml(rec.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(rec.linkTitle)}</a>${dom ? `<span class="ref-domain">${escapeHtml(dom)}</span>` : ''}</div>`;
   }
-  if (rec.type === 'sketch' && rec.exhibit) return renderExhibit(rec, face);
+  if (rec.type === 'sketch' && rec.exhibit) return renderExhibit(rec, face, portable);
   if (rec.type === 'sketch') {
     const img = rec.inline
       ? `<div class="fig-img">${rec.inline}</div>`
@@ -283,9 +290,11 @@ const fmtSeconds = (n) => (n >= 60 ? `${Math.floor(n / 60)} min ${n % 60 ? `${n 
 
 /** An exhibit carried by the lesson (resolvers/exhibit.js): a link to open it, its stops in the band's words, and on
  * the teacher face what it teaches, how long it takes, its claims and sources, and how to show it. */
-function renderExhibit(rec, face) {
+function renderExhibit(rec, face, portable) {
   const x = rec.exhibit, teacher = face === 'teacher';
   const kicker = `Exhibit${x.label ? ` · ${escapeHtml(x.label)}` : ''}${x.kind === 'gallery' ? ` · ${x.rooms.length} rooms` : ''}`;
+  const study = rec.study ? `<details class="lab"><summary>Open the interactive notebook</summary><iframe title="Experiment notebook" loading="lazy" sandbox="allow-scripts allow-downloads" srcdoc="${escapeHtml(rec.study)}"></iframe></details>` : '';
+  if (portable && study) return `<section class="portable-study">${study}</section>`;
   const open = `<a class="ex-open" href="${escapeHtml(x.entry)}">Open the exhibit</a>`;
   const total = x.rooms.reduce((n, r) => n + r.stops.reduce((m, st) => m + st.seconds, 0), 0);
   const stopsHtml = (r) => `<ol class="ex-stops">${r.stops.map((st) => `<li><span class="ex-st">${escapeHtml(st.title)}</span> ${escapeHtml(st.caption)}${st.grade ? ` <span class="ex-grade" title="${escapeHtml(GRADE_SAYS[st.grade] || st.grade)}">${escapeHtml(st.grade)}</span>` : ''}${teacher ? ` <span class="ex-time">${fmtSeconds(st.seconds)}</span>` : ''}</li>`).join('')}</ol>`;
@@ -305,16 +314,16 @@ function renderExhibit(rec, face) {
     + `</div>`;
   const cap = (rec.label || rec.captionHtml)
     ? `<figcaption>${rec.label ? `<span class="fig-label">${escapeHtml(rec.label)}</span>` : ''}${rec.captionHtml ? `<div class="fig-caption">${rec.captionHtml}</div>` : ''}</figcaption>` : '';
-  return `<figure class="figure exhibit"><div class="ex-head"><span class="ex-kick">${kicker}</span><h4 class="ex-title">${escapeHtml(x.title)}</h4>${open}</div>${rooms}${teacherHtml}${cap}</figure>`;
+  return `<figure class="figure exhibit"><div class="ex-head"><span class="ex-kick">${kicker}</span><h4 class="ex-title">${escapeHtml(x.title)}</h4>${open}</div>${rooms}${study}${teacherHtml}${cap}</figure>`;
 }
 
 /** Assemble the sections HTML for one face. Sections with no visible item are omitted. */
-function renderFace(sectionsResolved, face) {
+function renderFace(sectionsResolved, face, portable = false) {
   const blocks = [];
   for (const s of sectionsResolved) {
     const vis = s.recs.filter((r) => audienceIncludes(r.audience, face));
     if (vis.length === 0) continue;
-    const inner = vis.map((r) => renderBlock(r, face)).join('\n');
+    const inner = vis.map((r) => renderBlock(r, face, portable)).join('\n');
     blocks.push(
       `<section class="lesson-section" id="sec-${slug(s.key)}">`
         + `<header class="sec-head"><h2>${escapeHtml(s.label)}</h2></header>`
@@ -374,6 +383,13 @@ export async function writeLessonPlanOutcome({
     sectionsResolved.push({ key: s.key, label: s.label, audience: s.audience, recs });
   }
 
+  const biology=sections.flatMap(s=>s.items).filter(it=>it.metadata?.lesson?.biology);
+  const hasStudy = sectionsResolved.some(sec => sec.recs.some(r => r.study && audienceIncludes(r.audience,'learner')));
+  if(biology.length>1||(biology.length&&hasStudy))throw Error('One standalone biology lesson per publication.');
+  if(biology.length){
+    const {writeBiology}=await import('../resolvers/biology.js');
+    exhibitFiles.push(...await writeBiology(dir,biology[0].metadata.lesson.biology));
+  }
   const teacherSectionsHtml = renderFace(sectionsResolved, 'teacher');
   const learnerSectionsHtml = renderFace(sectionsResolved, 'learner');
 
@@ -403,7 +419,7 @@ export async function writeLessonPlanOutcome({
   const teacherTpl = await fs.readFile(TEACHER_TEMPLATE_PATH, 'utf8');
   const teacherHtml = await renderTemplate(teacherTpl, {
     ...sharedSlots,
-    sections_html: teacherSectionsHtml,
+    sections_html: (biology.length?'<p><a href="student.html">Open student lesson</a> · <a href="studio.html">Edit in Biology Studio</a> · <a href="recipe.json" download>Save recipe</a></p>':'')+teacherSectionsHtml,
   });
   const indexPath = path.join(dir, 'index.html');
   await fs.writeFile(indexPath, teacherHtml, 'utf8');
@@ -413,11 +429,20 @@ export async function writeLessonPlanOutcome({
     ...sharedSlots,
     band: escapeHtml(band),
     sections_html: learnerSectionsHtml,
+    teacher_link: biology.length?'':'<a href="index.html">← Back to teacher plan</a>',
   });
   await fs.writeFile(path.join(dir, 'handout.html'), handoutHtml, 'utf8');
 
+  if (hasStudy) {
+    // The portable copy embeds the notebook and has no links back into the teacher folder.
+    const portable = await renderTemplate(handoutTpl, {
+      ...sharedSlots, band:escapeHtml(band), teacher_link:'',
+      sections_html:renderFace(sectionsResolved,'learner',true),
+    });
+    await fs.writeFile(path.join(dir, 'student.html'), portable, 'utf8');
+  }
   const figureFilenames = figureFiles.map((f) => f.filename);
-  const files = ['report.md', 'index.html', 'handout.html', ...figureFilenames, ...exhibitFiles];
+  const files = ['report.md', 'index.html', 'handout.html', ...(hasStudy ? ['student.html'] : []), ...figureFilenames, ...exhibitFiles];
 
   const manifest = {
     cook_ref: cookRef,

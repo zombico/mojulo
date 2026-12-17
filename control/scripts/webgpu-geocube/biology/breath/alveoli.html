@@ -1,0 +1,16 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pulmonary air sacs</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#f8ecdd;font:14px system-ui;background:radial-gradient(ellipse at 48% 43%,#50243a,#1c1023 57%,#0e0916);overflow:hidden}
+canvas{display:block;width:100%;height:100dvh;cursor:grab;touch-action:pan-y}
+nav,footer{position:absolute;left:0;right:0;text-align:center;display:flex;justify-content:center;gap:7px;flex-wrap:wrap}
+nav{top:14px}button{font:inherit;background:#221429dc;color:inherit;border:1px solid #ffffff4d;border-radius:30px;padding:9px 15px;cursor:pointer}
+button[aria-pressed=true]{background:#ffe2bb;color:#3f1521}footer{bottom:0;background:linear-gradient(transparent,#0e0916 48%);padding:26px 8px 15px;pointer-events:none}
+p{width:100%;margin:0;color:#dfc7d7;font-size:13px}span{display:flex;align-items:center;gap:6px}i{width:10px;height:10px;border-radius:50%}
+@media(max-width:490px){button{font-size:12px;padding:8px 10px}footer{font-size:12px}}
+</style>
+<canvas aria-label="Branching airway with air sacs wrapped in a capillary network. Drag to rotate."></canvas>
+<nav><button id="cluster" aria-pressed="true">Air sacs</button><button id="cut" aria-pressed="false">Cutaway</button><button id="turn" aria-label="Rotate right">Rotate ↻</button><button id="pause">Pause</button></nav>
+<footer><span><i style="background:#ffdaae"></i><b id="tissue">Airway</b></span><span><i style="background:#f89792"></i>Air sac wall</span><span><i style="background:#da3055"></i>Capillaries</span>
+<p id="hint">Drag to rotate. Open the central sac to see inside.</p></footer>
+<script>/*APP*/</script></html>

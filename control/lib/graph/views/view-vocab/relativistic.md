@@ -72,6 +72,7 @@ against Synge's formula. It runs in the test suite and on request
 ## The dress (the interactive page)
 
 - `sky` (light, default `'grid'`) — the far sky as a grid of lines every 15°, so its bending shows, or `'stars'`.
+- `compareSky` (light, WebGPU export only) — set to true with no disk law for synchronized straight and bent views. Select a sky source or inspect a ray. The optional grid here has 10° spacing. Only escaped rays report angular separation.
 - `hottest` (light, default 6500) — the colour temperature the disk's hottest ring is drawn at (the real disk glows
   in X-rays; its temperatures are stretched into visible colours), and `exposure` (default 2.5).
 - `camera` — light: `'observer'` (the model's), `'face-on'`, `'edge-on'`; orbit and clocks: `'side'`, `'angle'`,

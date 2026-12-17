@@ -91,3 +91,16 @@ describe('WebGPU stellar studies', () => {
     expect(dry.path).toBeUndefined();
   }, 30000);
 });
+
+it('exports the sky comparison via the structured science route',async()=>{
+  const { resolveExperiment }=await import('../../graph/exhibit/rails/routes.js');
+  const route=resolveExperiment({change:'light-bending',observe:'sky-separation',unit:'deg'});
+  const recipe=JSON.parse(readFileSync(path.resolve(process.cwd(),route.recipe),'utf8'));
+  const {ref}=await createExhibitHandler({...recipe,title:'</script><script>alert(1)</script>'});
+  const page=await exportModelHandler({ref,format:'webgpu'});
+  expect(page.stats).toMatchObject({compareSky:true,distance:30,outer:0});
+  const html=readFileSync(page.path,'utf8');
+  expect(html).toContain('Straight reference');
+  expect(html).not.toContain('<script>alert(1)');
+  expect(JSON.parse(readFileSync(path.join(page.dir,'recipe.json'),'utf8'))).toMatchObject(recipe.params);
+},30000);

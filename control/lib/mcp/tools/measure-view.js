@@ -24,6 +24,8 @@
 
 import { registerTool } from '@/lib/mcp/server';
 import { SketchRepository } from '@/lib/db/repositories/sketches';
+import { samplePulsar } from '@/lib/graph/science-worlds/stellar/pulse-samples.js';
+import { planPulsarScene } from '@/lib/graph/views/science/pulsar-view';
 import { planMechanicsScene, sampleMechanicsPhysics } from '@/lib/graph/views/science/mechanics-view';
 import { planRocketScene, sampleRocketPhysics } from '@/lib/graph/views/science/rocket-view';
 import { planAirplaneScene, sampleAirplanePhysics } from '@/lib/graph/views/science/airplane-view';
@@ -39,12 +41,12 @@ import { solveRelativistic, relativisticStats } from '@/lib/graph/science-worlds
 // dynamics, orbits) and 'exact' (pure mathematics — no unit problem at all, every value
 // the true value of the implemented expression). Growing this set means writing a sampler
 // beside the kind's planner (pure, honest numbers) and dispatching it here.
-export const MEASURABLE_VIEW_KINDS = new Set(['mechanics-view', 'rocket-view', 'airplane-view', 'orbit-view', 'derivative-view', 'series-view', 'classical-view', 'microscopic-view', 'quantum-view', 'relativistic-view']);
+export const MEASURABLE_VIEW_KINDS = new Set(['pulsar-view', 'mechanics-view', 'rocket-view', 'airplane-view', 'orbit-view', 'derivative-view', 'series-view', 'classical-view', 'microscopic-view', 'quantum-view', 'relativistic-view']);
 
 // kinds whose mint-time stats digest can be recomputed byte-deterministically from the manifest.
 // Broader than MEASURABLE within mechanics (stats recompute works for machine/engine/collision
 // scenarios too, since planMechanicsScene covers every branch).
-export const REVIEWABLE_VIEW_KINDS = new Set(['mechanics-view', 'rocket-view', 'airplane-view', 'orbit-view', 'derivative-view', 'series-view', 'classical-view', 'microscopic-view', 'quantum-view', 'relativistic-view']);
+export const REVIEWABLE_VIEW_KINDS = new Set(['pulsar-view', 'mechanics-view', 'rocket-view', 'airplane-view', 'orbit-view', 'derivative-view', 'series-view', 'classical-view', 'microscopic-view', 'quantum-view', 'relativistic-view']);
 
 /**
  * Recompute the stats digest a create_* mint returned, from a stored manifest. Must reproduce the
@@ -54,6 +56,7 @@ export const REVIEWABLE_VIEW_KINDS = new Set(['mechanics-view', 'rocket-view', '
  */
 export function recomputeViewStats(manifest) {
   const kind = manifest && typeof manifest === 'object' ? manifest.kind : undefined;
+  if (kind === 'pulsar-view') return planPulsarScene(manifest).stats;
   if (kind === 'mechanics-view') {
     const plan = planMechanicsScene(manifest);
     return { scenario: plan.stats.scenario, g: plan.stats.g, flightTime: +plan.stats.T.toFixed(3), loop: plan.stats.loop, faces: plan.faces.length };
@@ -101,6 +104,7 @@ export function recomputeViewStats(manifest) {
  */
 export function measureViewSamples(manifest, { every = 1 } = {}) {
   const kind = manifest && typeof manifest === 'object' ? manifest.kind : undefined;
+  if (kind === 'pulsar-view') return samplePulsar(manifest, every);
   if (kind === 'mechanics-view') {
     const m = sampleMechanicsPhysics(manifest, { every });
     return {
@@ -310,7 +314,7 @@ export function registerMeasureViewTools() {
       + 'as { t, pos, speed, accel, ke, pe } in s / m / m·s⁻¹ / m·s⁻² / J; rocket-view missions add '
       + 'mass/thrust/drag/q (kg / N / Pa) with the mission events in the facts; orbit-view bodies as '
       + '{ t, pos, r, speed, accel } in s / km / km·s⁻¹ (vis-viva) with positions recomputed at TRUE '
-      + "scale (the rendered orrery is compressed; samples are not). Math views measure at tier 'exact' "
+      + "scale (the rendered orrery is compressed; samples are not). Pulsars return phase in degrees and dimensionless alignment (geometry only). Math views measure at tier 'exact' "
       + '(pure values, no unit problem): derivative-view returns { x, fx, dfx } samples plus the secant '
       + 'slopes converging on f′(a) (the limit process as data); series-view returns per-term-count '
       + '{ x, fx, snx, err } samples with max/mean absolute error (convergence RATES are measurable — '

@@ -1,3 +1,4 @@
+import { comparisonPage } from './sky-comparison.js';
 // Self-contained light-world exporter. Keep the solved recipe separate from
 // the display controls: the numerical map is also the source for inspections.
 import { planRelativisticWorld } from './world.js';
@@ -13,13 +14,14 @@ export function lightSettings(manifest) {
   const {solved,dress}=planRelativisticWorld(manifest);
   if (solved.system!=='light') throw Error('This WebGPU exhibit requires a relativistic light world.');
   const m=solved.model;
-  return {distance:m.distance, inclination:dress.camera==='face-on'?0:dress.camera==='edge-on'?89:m.inclination*180/Math.PI,
+  return {...(solved.observed.imageSeparation ? { pair: solved.observed.imageSeparation } : {}),distance:m.distance, inclination:dress.camera==='face-on'?0:dress.camera==='edge-on'?89:m.inclination*180/Math.PI,
     inner:m.disk?.inner??0,outer:m.disk?.outer??0,beta:0,rs:m.rs,sky:dress.sky,hud:dress.hud,
     hottest:dress.hottest,exposure:dress.exposure,gates:solved.gates.map(({id,ok})=>({id,ok}))};
 }
 
 export function blackHolePage(sketch) {
   const opts=lightSettings(sketch.manifest);
+  if (sketch.manifest.kind === "relativistic-view" && sketch.manifest.dress?.compareSky) return comparisonPage(sketch, opts);
   const embed=x=>JSON.stringify(x).replaceAll('<','\\u003c');
   const title=sketch.title||sketch.manifest.title||'Black hole';
   const html=`<!doctype html><html lang="en"><meta charset="utf-8">

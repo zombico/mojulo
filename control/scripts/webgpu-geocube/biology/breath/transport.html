@@ -1,0 +1,41 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oxygen budget</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b1724;color:#dfeaf6;font:14px/1.4 system-ui;font-variant-numeric:tabular-nums}main{padding:15px 4%;max-width:1080px;margin:auto}
+header,nav,section,article{display:flex;align-items:center;justify-content:space-between;gap:10px}
+small{font:600 11px monospace;letter-spacing:1px;color:#83dfd3}
+button{border:1px solid #3b556a;border-radius:23px;color:inherit;background:#19344a;padding:7px 12px;font:inherit;cursor:pointer}
+button:hover{border-color:#98e4dc}#play{background:#98e4dc;color:#0a2733;min-width:74px}
+#setup{color:#afc8dd;font-size:13px;margin:4px 0}
+canvas{width:100%;height:clamp(102px,21vh,216px);display:block}
+article{padding:10px 0;border-block:1px solid #294254}
+article div{min-width:0;color:#b7cbda;font-size:13px}strong{display:block;font-size:23px;font-weight:500;color:#ffdab5}
+#used{color:#83dfd3}#unmet{color:#f4afc6}#pools{margin:9px 0;color:#cbdce9}
+section{gap:6%;margin:10px 0}label{flex:1}output{float:right;font-weight:600;color:#96ead9}
+input{display:block;margin:8px 0 0;width:100%;accent-color:#83dfd3;min-width:0}
+nav input{flex:1;margin:0}#tick{width:66px;text-align:right}summary{cursor:pointer;color:#94ded8}details{margin:10px 0}
+#balance{font-size:13px;color:#d9e8f4;padding:9px 12px;background:#14293c;border-radius:9px;margin:12px 0 6px}
+@media(max-width:460px){body{font-size:13px}main{padding:12px}strong{font-size:18px}article div{font-size:11px}article{gap:5px}button{padding:6px 9px}#tick{width:56px}#setup{font-size:12px}small{font-size:10px}}
+#plot{height:97px}#key{display:flex;gap:16px;font-size:12px;color:#fac592}#key span+span{color:#83dfd3}#key span:last-child{color:#b5bfd6}#pools{font-size:13px}
+</style>
+<main>
+<header><small>O₂ ACCOUNTING　 /　 MODEL UNITS</small><button id="reset">Reset trial</button></header>
+<p id="setup"></p>
+<canvas aria-label="Air, blood and tissue. Transfer and use are shown in model units below."></canvas>
+<article><div>Net from air<strong id="net"></strong></div><div>Delivered<strong id="delivery"></strong></div><div>Used<strong id="used"></strong></div><div>Unmet need<strong id="unmet"></strong></div></article>
+<p id="pools"></p>
+<div id="key"><span>Net from air</span><span>Used</span><span>Demand · dashed</span></div>
+<canvas id="plot" aria-label="Cumulative net transfer, use and requested amount over 40 model steps"></canvas>
+<nav><button id="play">Replay</button><input id="step" type="range" min="0" max="40" value="40" aria-label="Model step"><output id="tick"></output></nav>
+<section>
+<label>Flow <output id="f"></output><input type="range" id="flow" min="0" max="1" step=".05" value=".5"></label>
+<label>Demand <output id="d"></output><input type="range" id="demand" min="0" max="1.5" step=".1" value=".6"></label>
+</section>
+<div id="balance"></div>
+<details><summary>Read the model</summary>
+<p>Each slider recomputes the entire trial from the same starting stores. Compare runs at step 40. Oxygen amounts are in arbitrary units. Flow sets the fraction of blood available per model time. Demand sets the oxygen requested per model time.</p>
+<p>At the start, blood O₂ pressure is 6 kPa. It changes as oxygen moves. Each quarter-time step applies air exchange, then releases available oxygen to tissue down a pressure gradient. Tissue uses up to its demand from its own store. Delivered oxygen is an internal transfer. Counting it twice would break the balance.</p>
+<p>The illustration shows the directions of transfer. The values are computed from a simplified binding curve and two mixed stores. These are teaching constants, with no clinical interpretation. The budget uses unrounded values.</p>
+<button id="csv">Download all 41 readings ↓</button>
+</details><p hidden id="reading"></p></main>
+<script>/*APP*/</script></html>

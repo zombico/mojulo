@@ -83,7 +83,7 @@ describe('run_experiment_sweep — the sweep as one call', () => {
     ).rejects.toThrow(/2–12/);
     await expect(
       runExperimentSweepHandler({ research_ref, base: { kind: 'orbit-view', scenario: 'system' }, param: 'g', values: [1, 2] }),
-    ).rejects.toThrow(/mechanics-view recipes only/);
+    ).rejects.toThrow(/mechanics-view or pulsar-view/);
 
     const book = await getResearchHandler({ research_ref });
     expect(book.items).toHaveLength(0);
@@ -277,4 +277,186 @@ describe('run_experiment_sweep — variations in words (a mangekyou order)', () 
     await expect(runExperimentSweepHandler({ ref, path: '/marks/0/w', values: [1, 2], concept: 'x' })).rejects.toThrow(/Pass one form/);
     await expect(runExperimentSweepHandler({ ref, keep: ['nope'] })).rejects.toThrow(/No sketch exists at ref 'nope'/);
   });
+});
+
+describe('pulsar observer experiment', () => {
+  const sweep = { base: { kind: 'pulsar-view', scenario: 'oblique' }, param: 'inclination', values: [0, 35, 74, 88] };
+
+  it('replays each chart point from a notebook reference, independent of sampling stride', async () => {
+    const { getExhibitHandler } = await import('./create-exhibit.js');
+    const { mintStashHandler, gatherHandler, getStashHandler } = await import('./stash-mode.js');
+    const { stash_ref } = await mintStashHandler({ title: 'Observer angle' });
+    const { table, chart, folder_ref } = await runExperimentSweepHandler(sweep);
+    const refs = [...table.map(r => r.ref), chart.sketch_ref];
+    for (const sketch_ref of refs) {
+      await gatherHandler({ stash_ref, type: 'sketch', metadata: { sketch_ref, label: sketch_ref } });
+    }
+    const notebook = await getStashHandler({ stash_ref });
+    expect(notebook.items.map(i => i.metadata.sketch_ref).sort()).toEqual([...refs].sort());
+    expect(folder_ref).toBeTruthy();
+    const points = [];
+    for (const { value, ref, outcomes } of table) {
+      const read = await getExhibitHandler({ ref, every: 90 });
+      expect(read).toMatchObject({ inclination: value, tier: 'geometry', units: { alignment: 'dimensionless', phase: 'deg' } });
+      const peak = read.series[0].samples[1];
+      expect(peak.phase).toBe(90);
+      expect(peak.alignment).toBeCloseTo(Math.cos(0.60 - value * Math.PI / 180), 12);
+      expect(outcomes.peakAlignment).toBe(peak.alignment);
+      expect((await getExhibitHandler({ ref, every: 7 })).peakAlignment).toBe(peak.alignment);
+      points.push({ x: value, y: peak.alignment });
+    }
+    const saved = SketchRepository.getByRef(chart.sketch_ref).manifest;
+    expect(saved.marks).toMatchObject(experimentsToChartManifest({ title: saved.title, param: 'inclination', outcome: 'peakAlignment', unitX: 'deg', unitY: 'dimensionless', points }).marks);
+  });
+
+  it('rejects unsupported outcomes and invalid angles before binding any runs', async () => {
+    const research_ref = await freshBook('Pole geometry');
+    for (const invalid of [{ values: [35, 89] }, { values: [35, 35] }, { values: [0, null] }, { outcome: 'flux' }, { param: 'spin' }]) {
+      await expect(runExperimentSweepHandler({ ...sweep, research_ref, ...invalid })).rejects.toThrow(/pulsar/i);
+    }
+    expect((await getResearchHandler({ research_ref })).items).toHaveLength(0);
+    await runExperimentSweepHandler({ ...sweep, research_ref });
+    const { recomputeViewStats } = await import('./measure-view.js');
+    const items = (await getResearchHandler({ research_ref })).items.filter(i => i.kind === 'experiment');
+    expect(items).toHaveLength(4);
+    const { review } = await synthesizeAbstractHandler({ research_ref, abstract: 'Observer geometry', review: true });
+    expect(review).toMatchObject({ items_checked: 4, consistent: true });
+    for (const { metadata } of items) expect(recomputeViewStats(metadata.recipe)).toEqual(metadata.stats);
+  });
+});
+
+describe('two images of a single beacon', () => {
+  const sweep = { base: { kind: 'relativistic-view', scenario: 'lens-pair' }, param: 'mass', values: [5, 11, 20] };
+  it('replays separation at fixed physical radius and matches finer ray tracing', async () => {
+    const { getExhibitHandler } = await import('./create-exhibit.js');
+    const { lensPair } = await import('../../graph/science-worlds/relativistic/lens-pair.js');
+    const { table, chart } = await runExperimentSweepHandler(sweep);
+    let previous = 0;
+    for (const { ref, value, outcomes } of table) {
+      const result = await getExhibitHandler({ ref });
+      const { model } = SketchRepository.getByRef(ref).manifest;
+      expect(model.laws[0].mass).toBe(value + ' M☉');
+      expect(model.laws[1].distance).toBe('900 km');
+      expect(result.held).toBe(true);
+      const pair = result.observed.imageSeparation;
+      expect(pair.value).toBe(outcomes.imageSeparation);
+      expect(pair.primary - pair.secondary).toBe(pair.value);
+      expect(pair.value).toBeGreaterThan(previous);
+      previous = pair.value;
+      const D = 900000/result.rs;
+      expect(Math.abs(pair.value - lensPair(D, 6, .008).imageSeparation)).toBeLessThan(.005);
+      const ring = lensPair(D, 0);
+      expect(ring.primary).toBe(-ring.secondary);
+    }
+    expect(SketchRepository.getByRef(chart.sketch_ref).manifest.marks.filter(m=>m.kind==='text').map(m=>m.value))
+      .toEqual(expect.arrayContaining(['mass (M☉)', 'imageSeparation (deg)']));
+  });
+  it('rejects unsupported conditions before creating runs', async () => {
+    for (const change of [{values:[5,21]}, {values:[5,5]}, {outcome:'flux'}, {param:'spin'}, {base:{...sweep.base, distance:'30 Rs'}}])
+      await expect(runExperimentSweepHandler({...sweep,...change})).rejects.toThrow();
+  });
+});
+
+describe('double-slit experiment', () => {
+  const sweep = { base: { kind: 'quantum-view', scenario: 'double-slit' }, param: 'separation', values: [3, 6] };
+  it('reproduces measured spacing and the same incident wavelength from both saved recipes', async () => {
+    const { getExhibitHandler } = await import('./create-exhibit.js');
+    const { table, chart } = await runExperimentSweepHandler(sweep);
+    const read = [];
+    for (const { ref, value, outcomes } of table) {
+      const result = await getExhibitHandler({ ref });
+      expect(result.held).toBe(true);
+      expect(result.observed.fringes.spacing).toBe(outcomes.fringeSpacing);
+      expect(result.observed.fringes['λ/d']).toBeCloseTo(result.wavelength * 1e9 / value, 4);
+      expect(result.series.find(s=>s.name==='detections').count).toBe(2000);
+      read.push(result);
+    }
+    expect(read[0].wavelength).toBe(read[1].wavelength);
+    expect(read[0].observed.fringes.spacing / read[1].observed.fringes.spacing).toBeCloseTo(2, 1);
+    expect(SketchRepository.getByRef(chart.sketch_ref).manifest.marks.map(m=>m.value)).toContain('fringeSpacing (Δ sin θ)');
+  }, 90000);
+  it('rejects geometry changes, wrong outcomes and unsupported separations before minting', async () => {
+    for (const bad of [{ values:[3,7] }, { values:[4,4] }, { outcome:'flux' }, { base:{...sweep.base, energy:3} }])
+      await expect(runExperimentSweepHandler({...sweep,...bad})).rejects.toThrow();
+  });
+});
+
+describe('experiment designer', () => {
+  const design = {lab:'projectile',values:[30,45,60],baseline:60,prediction:'The two outer angles will tie.'};
+  it('lists instruments and previews fixed conditions without writing runs', async () => {
+    const out = await runExperimentSweepHandler({design:{}});
+    expect(out.plan.catalog.map(p=>p.lab)).toEqual(['pulsar','lensing','interference','projectile']);
+    const preview = await runExperimentSweepHandler({design:{...design,preview:true}});
+    expect(preview.plan).toMatchObject({base:{v0:18,g:9.8},outcome:'range',baseline:60});
+    expect(preview.stash_ref).toBeUndefined();
+  });
+  it('rejects silently clamped angles, extra controls, mixed modes and missing baselines', async () => {
+    for(const changes of [{values:[0,90]}, {g:1.6}, {values:[30,30]}, {baseline:70}, {lab:'constructor'}])
+      await expect(runExperimentSweepHandler({design:{...design,...changes}})).rejects.toThrow();
+    await expect(runExperimentSweepHandler({design,ref:'sk_example'})).rejects.toThrow(/alone/);
+  });
+  it('replays ranges against the analytic answer and saves the notebook through cook', async () => {
+    const out = await runExperimentSweepHandler({design});
+    expect(out.verified).toBe(true);
+    expect(out.cook_ref).toBeTruthy();
+    expect(out.archive).toBeUndefined();
+    expect(out.rows[0].delta).toBe(0);
+    expect(out.rows[1].delta).toBeGreaterThan(0);
+    for(const row of out.rows) expect(row.measured).toBeCloseTo(18**2*Math.sin(2*row.value*Math.PI/180)/9.8,5);
+    const {getStashHandler} = await import('./stash-mode.js');
+    const book = await getStashHandler({stash_ref:out.stash_ref});
+    expect(book.items.filter(i=>i.type==='sketch')).toHaveLength(4);
+  });
+  it('blocks publishing when a presenter changes saved evidence', async () => {
+    const {buildNotebook} = await import('./experiment-notebook.js');
+    await expect(buildNotebook(design,({runs})=>{
+      runs[0].result.T = -1;
+      return 'Invalid';
+    })).rejects.toThrow(/Stale experiment/);
+  });
+});
+
+describe('Biology Studio discovery and lesson publication',()=>{
+ it('exposes the same catalog through life exhibits and the experiment designer',async()=>{
+  const {getExhibitHandler}=await import('./create-exhibit.js');
+  const {catalog}=await runExperimentSweepHandler({design:{lab:'biology'}});
+  expect((await getExhibitHandler({hall:'life',detail:true})).biology).toEqual(catalog);
+  expect(catalog.studies).toHaveLength(10);
+  for(const {route,steps} of catalog.routes){
+   const out=await runExperimentSweepHandler({design:{lab:'biology',route,preview:true}});
+   expect(out.call.design.steps).toEqual(steps);
+   expect(out.stash_ref).toBeUndefined();
+   expect(out.plan.stops.every(s=>s.prompt&&s.limit&&s.type)).toBe(true);
+  }
+ });
+ it('rejects ambiguous or unconnected designs before publishing',async()=>{
+  for(const input of [{route:'unknown'},{route:'oxygen',steps:['plant','energy']},{route:'oxygen',preview:'no'},
+   {route:'oxygen',minutes:9},{question:'Disconnected',steps:['plant','mirror'],minutes:15},{route:'oxygen',output:'here'},{route:'oxygen',lesson:{band:'oops'}}])
+   await expect(runExperimentSweepHandler({design:{lab:'biology',...input}})).rejects.toThrow();
+ });
+ it('publishes a replayable lesson with a separate teacher key and printable learner copy',async()=>{
+  const fs=await import('node:fs/promises'),{join}=await import('node:path'),{tmpdir}=await import('node:os');
+  const prev=process.env.MOJULO_OUTCOMES_DIR,dir=await fs.mkdtemp(join(tmpdir(),'biology-publish-'));
+  process.env.MOJULO_OUTCOMES_DIR=dir;
+  try{
+   const preview=await runExperimentSweepHandler({design:{lab:'biology',question:'CO₂ </script> & leaves?',steps:['plant','leaf'],lesson:{className:'Botany',minutes:18,objective:'Compare two apertures.'},preview:true}});
+   const out=await runExperimentSweepHandler(preview.call);
+   const read=name=>fs.readFile(join(out.outcome_dir,name),'utf8');
+   const student=await read('student.html'),handout=await read('handout.html');
+   expect(JSON.parse(await read('recipe.json'))).toEqual(preview.call);
+   expect((await read('index.html'))).toContain('half and full aperture');
+   expect(handout).toContain('Compare two apertures.');
+   expect(handout).toContain('Botany');
+   expect(handout).not.toContain('half and full aperture');
+   expect(handout).not.toContain('href="index.html"');
+   expect(student).not.toContain('CO₂ </script>');
+   const data=page=>JSON.parse(page.match(/<script id="data" type="application\/json">([\s\S]*?)<\/script>/)[1]);
+   expect(Object.keys(data(student).assets)).toEqual(['plant','leaf']);
+   expect(data(await read('studio.html')).studio).toBe(true);
+   expect(JSON.parse(await read('manifest.json')).files).toEqual(expect.arrayContaining(Object.values(out.files)));
+  }finally{
+   if(prev===undefined)delete process.env.MOJULO_OUTCOMES_DIR;else process.env.MOJULO_OUTCOMES_DIR=prev;
+   await fs.rm(dir,{recursive:true,force:true});
+  }
+ },120000);
 });

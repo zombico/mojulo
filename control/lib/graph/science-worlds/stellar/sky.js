@@ -53,7 +53,7 @@ export const pulsar = sky + /* wgsl */ `
   let d=direction(vec2f(pixel.x,frame.size.y-pixel.y));let o=frame.cam.xyz;
   let angle=frame.right.w*frame.a.y;let chi=frame.a.x;
   let axis=vec3f(sin(chi)*cos(angle),cos(chi),sin(chi)*sin(angle));
-  let pulse=pow(abs(dot(axis,normalize(o))),6.)*frame.look.w;
+  let pulse=pow(frame.a.z,6.)*frame.look.w; // Same alignment as the phase plot.
   let q=o-dot(o,d)*d;let impact=length(q);
   var c=space(d);let ds=frame.size.z/36.;
   for(var i=0;i<72;i++){

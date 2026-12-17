@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Science field guide · Mojulo</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:34px 5vw 80px;max-width:1330px;background:#0c1621;color:#e5edf1;font:15px/1.55 system-ui}
+small,code,summary{font:12px/1.5 ui-monospace,monospace;color:#89dacb}small{text-transform:uppercase;letter-spacing:.16em}
+h1,h2,h3{font:normal 46px/1.13 Georgia;margin:10px 0}h2{font-size:30px}h3{font-size:22px}p{margin:8px 0 18px;color:#b8cbda}
+header,nav,.line{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+section,article{border:1px solid #324456;background:#101f2d;border-radius:14px;padding:22px;margin:18px 0}
+section{background:linear-gradient(115deg,#132b3e,#142336)}select,input,button{background:#0b1724;color:#f9fcff;border:1px solid #466072;border-radius:6px;padding:10px;font:inherit;max-width:100%}
+input{flex:1;min-width:170px}button,select,summary{cursor:pointer}button:hover,button[aria-current=true]{border-color:#8cdec8;background:#193e44}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:24px}main{display:grid;grid-template-columns:minmax(220px,32%) minmax(0,1fr);gap:20px;align-items:start}
+aside{margin-top:18px;max-height:670px;overflow:auto}aside button{text-align:left;display:block;width:100%;margin:0 0 5px}aside span{display:block;color:#9aafbd;font-size:12px}
+b{font-weight:550;color:#ffce91}pre{font:12px/1.6 monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:#b7d6ea}
+details{border-top:1px solid #304356;padding:10px 0}summary{font-size:14px}em{color:#f7d4a4;font:14px monospace}li{margin-bottom:5px}
+#stats{color:#bdd1de}#route{margin-top:10px;width:100%}#measure{margin-top:10px;border-top:1px solid #3e5465;padding-top:15px}
+svg{width:100%;display:block;background:#0b1826;border-radius:10px}
+.ray{display:grid;grid-template-columns:1fr minmax(210px,32%);gap:18px;align-items:center}
+.ray .line{display:grid;gap:10px}input[type=range]{width:100%;padding:0;accent-color:#80dfcd}
+@media(max-width:740px){.ray{grid-template-columns:1fr}}#result{padding:8px 0}#result p{margin-bottom:5px}
+@media(max-width:740px){body{padding:22px 4vw}main,.grid{grid-template-columns:1fr;gap:4px}aside{max-height:200px}section,article{padding:15px}h1{font-size:36px}}
+</style>
+<header><div><small>Mojulo　 /　 Science studio</small><h1>Science field guide</h1></div><div id="stats"></div></header>
+<section><small>Experiment planner</small>
+<select id="route" aria-label="Choose an experiment"></select>
+<div id="result"></div><div id="measure"></div></section>
+<h2>Recipe catalogue</h2>
+<p>Source tracing applies to the listed input only. WebGPU marks a dry export. Human review is pending.</p>
+<nav><input type="search" placeholder="Search a field, recipe or method" aria-label="Search" id="search">
+<select id="filter" aria-label="Coverage"><option value="">All records</option><option value="source-traced">Source traced</option><option value="unreviewed">Unreviewed</option><option value="changed">Changed</option><option value="webgpu-exported">WebGPU</option></select>
+<span id="count"></span></nav>
+<main><aside></aside><article></article></main>
+<script>
+const data=/*REPORT*/;
+const $=s=>document.querySelector(s), el=(tag,value)=>{const n=document.createElement(tag);n.textContent=value;return n};
+const caps=new Map(data.capabilities.map(c=>[c.id,c]));
+const title=s=>s.replaceAll('-',' ');
+const names=['Where does the same patch of sky appear when light bends?','Can we see a ring shadow from inside an atmosphere?',
+  'Can lightning brightness tell us the current?','Does changing bob mass change the period?',
+  'When does a rotating beam line up with the observer?','Which lanes darken when dust absorbs light?'];
+const list=(p,label,items)=>{if(!items?.length)return;p.append(el('b',label));const ul=el('ul','');items.forEach(x=>ul.append(el('li',x)));p.append(ul)};
+function fold(p,label,value){
+  const d=el('details','');d.append(el('summary',label),el('pre',typeof value==='string'?value:JSON.stringify(value,null,2)));p.append(d);
+}
+$('#stats').textContent=data.counts.cards+' cards　/　'+data.counts.traced+' source traced　/　'+data.counts.exported+' WebGPU';
+data.routes.forEach(({question:q},i)=>$('#route').add(new Option(names[i]||title(q.change)+' → '+title(q.observe)+' ('+q.unit+')',String(i))));
+function experiment(){
+  const r=data.routes[+$('#route').value],p=$('#result'),m=$('#measure');
+  p.replaceChildren(el('em',title(r.outcome).toUpperCase()),el('h3',r.compare||r.unresolved[0]));
+  const grid=el('div','');grid.className='grid';p.append(grid);
+  const a=el('div',''),b=el('div','');grid.append(a,b);
+  a.append(el('small','Inputs and evidence'),el('p',r.candidates.map(k=>caps.get(k).field).join('  +  ')||'No matching record'));
+  if(r.fixed)a.append(el('p','Hold fixed — '+r.fixed.join(', ')+'.'));
+  if(r.output)a.append(el('code',[r.output.unit,r.output.provenance,r.output.access].join(' / ')));
+  list(b,'Needed connections',r.adapters);list(b,'Limits',r.unresolved);
+  if(r.limit)b.append(el('p',r.limit));list(b,'Visual assets',r.assets);
+  if(r.create)fold(p,'Comparison recipe · create_exhibit then export_model with format webgpu',r.create);
+  m.replaceChildren();m.hidden=true;
+  const probe=r.question.observe==='sky-separation'?data.probes.sky:r.question.observe==='period'?data.probes.bob:null;
+  if(!probe)return;
+  m.hidden=false;m.append(el('small','CPU solver samples'),el('p',probe.setup));
+  if(probe===data.probes.sky){
+    const slider=el('input','');slider.type='range';slider.min=0;slider.max=probe.samples.length-1;slider.value=3;slider.setAttribute('aria-label','Sampled ray');
+    const out=el('b',''),line=el('div',''),box=el('div','');
+    box.className='ray';line.className='line';
+    line.append(out,slider,el('code','Gold · initial direction   /   Mint · escape direction'));
+    const graph=document.createElementNS('http://www.w3.org/2000/svg','svg');
+    graph.setAttribute('viewBox','0 0 300 160');graph.setAttribute('role','img');
+    function diagram(v){
+      graph.replaceChildren();graph.setAttribute('aria-label',out.textContent);
+      const draw=(type,attrs)=>{const e=document.createElementNS(graph.namespaceURI,type);
+        for(const [k,a] of Object.entries(attrs))e.setAttribute(k,a);graph.append(e);return e};
+      for(const r of [32,60])draw('circle',{cx:150,cy:72,r,fill:'none',stroke:'#284354'});
+      draw('path',{d:'M 38 72 H 262 M150 6 V138',stroke:'#284354'});
+      const arrow=([x,y],color)=>{
+        const ex=150+60*x,ey=72-60*y;
+        draw('line',{x1:150,y1:72,x2:ex,y2:ey,stroke:color,'stroke-width':2.6});
+        draw('circle',{cx:ex,cy:ey,r:3.5,fill:color});
+      };
+      arrow(v.straight,'#ffce91');
+      if(v.escaped)arrow(v.escaped,'#89dacb');
+      draw('text',{x:150,y:151,'text-anchor':'middle',fill:'#babfc9','font-size':10}).textContent='Directions at a common origin';
+    }
+    box.append(line,graph);m.append(box);
+    slider.oninput=()=>{const v=probe.samples[slider.value];out.textContent=v.offsetDeg+'° off center　/　'+v.fate+(v.separationDeg==null?'　/　no sky reading':'　/　'+v.separationDeg.toFixed(2)+'° separation');diagram(v)};slider.oninput();
+  }else for(const s of probe.samples)m.append(el('p',s.massKg+' kg　/　'+(s.periodSeconds==null?'no period':s.periodSeconds+' s')+'　/　'+(s.held?'model checks passed':'inspect model checks')));
+  fold(m,'Inspect solver inputs and results',probe);
+}
+$('#route').onchange=experiment;experiment();
+function show(r,button){
+  const p=$('article');p.replaceChildren(el('small',r.id),el('h2',r.name),el('code',[r.manifest,r.review,r.status].join(' / ')));
+  for(const x of document.querySelectorAll('aside button'))x.setAttribute('aria-current',String(x===button));
+  if(!r.capabilityIds.length)p.append(el('p',r.review==='changed'?'The recipe has changed. Recheck its scope before routing.':'No scientific claims have been traced for this example yet.'));
+  for(const key of r.capabilityIds){
+    const c=caps.get(key);
+    p.append(el('h3',c.field),el('p',c.principle),el('code',c.selector),el('p',c.technique));
+    list(p,'Outputs',c.outputs.map(o=>[o.quantity,o.unit,o.frame,o.access,o.provenance].join(' · ')));
+    p.append(el('b','Try it'),el('p',c.compare),el('p','Hold fixed — '+c.fixed.join(', ')+'.'),el('b','Limit'),el('p',c.limit),
+      el('b','Possible artwork'),el('p',c.art),el('b','Next connection'),el('p',c.next));
+    fold(p,'Source locations',c.sources.join('\n'));
+  }
+  if(r.create)fold(p,'create_exhibit input',r.create);
+  if(r.declaredScenarios)fold(p,'Declared planner scenarios',r.declaredScenarios);
+}
+function search(){
+  const term=$('#search').value.toLowerCase().trim(),filter=$('#filter').value;
+  const rows=data.cards.filter(r=>(!filter||filter===r.review||filter===r.status)&&
+    JSON.stringify([r.id,r.name,r.manifest,r.declaredScenarios,r.capabilityIds.map(k=>caps.get(k))]).toLowerCase().includes(term));
+  rows.sort((a,b)=>b.capabilityIds.length-a.capabilityIds.length);
+  $('aside').replaceChildren();$('#count').textContent=rows.length+' results';
+  for(const r of rows){const n=el('button',r.name);n.append(el('span',r.id));n.onclick=()=>show(r,n);$('aside').append(n)}
+  if(rows.length)$('aside button').click();else $('article').textContent='No matching records.';
+}
+$('#filter').onchange=$('#search').oninput=search;search();
+</script></html>
