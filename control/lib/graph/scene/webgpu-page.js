@@ -3,6 +3,7 @@
 import {mkdtemp, mkdir, readFile, rm, writeFile} from 'node:fs/promises';
 import {join, dirname} from 'node:path';
 import {tmpdir} from 'node:os';
+import {taijiViewer} from './taiji-viewer.js';
 import {resolveHandoff} from './handoff.js';
 import {handoffUnrealFiles} from './handoff-unreal.js';
 import {bakePack} from '../../../scripts/webgpu-geocube/pack.mjs';
@@ -20,7 +21,9 @@ export async function webgpuPage(sketch) {
     }
     const stats=await bakePack(join(root,'mojulo'),'World',root,{roomLight:true});
     const target=join(root,'world.webgpu.html');
-    writePage(root,'World',target);
+    const {hooks, report} = taijiViewer(level.payload.taijiFields);
+    if (report) stats.taiji = report;
+    writePage(root,'World',target,hooks);
     return {kind:level.kind,stats,bytes:await readFile(target)};
   } finally {
     await rm(root,{recursive:true,force:true});

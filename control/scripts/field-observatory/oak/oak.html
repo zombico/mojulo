@@ -1,0 +1,20 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ancient oak · Mojulo Tree Atelier</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#253128;background:#f5f2e9;font:15px/1.45 system-ui}header,footer,nav{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}header,footer{padding:24px 3vw}header{align-items:flex-end}small,.id{font:12px monospace;letter-spacing:.12em;text-transform:uppercase;color:#6e735c}h1,h2{font:normal 44px Georgia,serif;letter-spacing:-.035em;margin:4px 0 0}h2{font-size:clamp(21px,1.7vw,32px)}nav{justify-content:flex-start;gap:6px}button{background:transparent;border:1px solid #c1c1af;padding:9px 13px;border-radius:5px;color:inherit;font:inherit;cursor:pointer}button:hover{border-color:#45664d}button[aria-pressed=true]{background:#253f33;color:white;border-color:#253f33}
+main{position:relative;display:grid;grid-template-columns:repeat(4,1fr);border-block:1px solid #cdcbbc;background:linear-gradient(#e7e7da,#f7f4eb 56%,#e7e3d4);touch-action:none;cursor:grab}main:active{cursor:grabbing}article{position:relative;border-right:1px solid #cccbbd;padding:21px 1.6vw 18px;display:flex;flex-direction:column;min-width:0}article:last-child{border:none}.art{height:clamp(260px,24vw,490px);margin:0 -1.6vw}canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}p{margin:0;color:#616658;font-size:14px}article p{max-width:35ch;min-height:44px}#error{padding:12px;color:#953812}footer{color:#596456}main.solo{grid-template-columns:1fr}main.solo .art{height:55vh}main.solo article{padding-inline:3vw}main.solo p{max-width:none}article[hidden]{display:none}#back{margin:0 3vw 10px}label{display:flex;align-items:center;gap:8px}input{accent-color:#44664d}
+@media(max-width:850px){main{grid-template-columns:repeat(2,1fr)}article{border-bottom:1px solid #cccbbd;padding:12px}.art{height:clamp(185px,48vw,330px);margin:0 -12px}h1{font-size:34px}h2{font-size:20px}button,article p{font-size:13px}button{padding:6px 8px}header,footer{padding:15px}article p{min-height:57px}}
+</style>
+<header><div><small id="seed"></small><h1>Ancient oak</h1></div>
+<nav><button id="whole" aria-pressed="true">Whole tree</button><button id="fork">Branch joints</button><button id="base">Root flare</button><button id="turn">Orbit</button><button id="reset">Reset</button></nav></header>
+<button hidden id="back">All four trees</button>
+<main>
+<article><span class="id">01 / Structure</span><h2>Grown oak</h2><div class="art"></div><p>The original branch network, shown in winter.</p></article>
+<article><span class="id">02 / Chirality</span><h2>Twisted growth</h2><div class="art"></div><p>Trunk and limbs turn together as they rise.</p></article>
+<article><span class="id">03 / RBrush</span><h2>Furrowed bark</h2><div class="art"></div><p>Raised grain, flared forks and a heavier trunk.</p></article>
+<article><span class="id">04 / Wind</span><h2>Living canopy</h2><div class="art"></div><p>Buttress roots, leafy sprays and a travelling breeze.</p></article>
+<canvas></canvas></main>
+<footer><p>Drag to rotate all four. Select a tree to enlarge it.</p><nav><button id="hand">Reverse twist</button><button id="foliage">Hide leaves</button><label>Wind <input type="range" min="0" max="2" value="1" step=".1" id="wind"></label></nav></footer>
+<div id="error" hidden></div>
+<script>window.oakStudy=/* tree */;window.onerror=m=>{const box=document.querySelector('#error');box.hidden=false;box.textContent=m};</script>
+<script>/* viewer */</script></html>

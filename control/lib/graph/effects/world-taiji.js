@@ -1,7 +1,8 @@
 import { taijiOrbit, taijiRate } from './taiji-field.js';
+import { resolveTaijiPreset } from './taiji-presets.js';
 
 const branchKeys = ['axis','radius','height','turns','chirality','shear','band','width','branches'];
-const options = new Set([...branchKeys,'id','at','path','period','follow','offset','start','duration',
+const options = new Set([...branchKeys,'preset','appearance','id','at','path','period','follow','offset','start','duration',
   'lift','dust','leaves','seed','influence']);
 
 // The world recipe keeps the original words, the page gets validated numeric inputs.
@@ -16,6 +17,7 @@ export function readWorldTaiji(list, at = 'taijiFields') {
     for (const key of Object.keys(f)) if (!options.has(key)) fail('unknown control ' + key);
     if (typeof f.id !== 'string' || !f.id.trim() || f.id.length > 80 || ids.has(f.id)) fail('id must be a unique name (1–80 characters)');
     ids.add(f.id);
+    f = resolveTaijiPreset(f,fail);
     const point = p => Array.isArray(p) && p.length === 3 && p.every(n => Number.isFinite(n) && Math.abs(n) <= 1e7);
     const read = (key, base, min, max, integer = false) => {
       const v = f[key] === undefined ? base : f[key];

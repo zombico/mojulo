@@ -83,14 +83,14 @@ export async function createTaijiGPU(device, spec) {
   return createPackedTaijiGPU(device, packTaiji(spec));
 }
 
-export async function createPackedTaijiGPU(device, pack, partitions = 1) {
+export async function createPackedTaijiGPU(device, pack, partitions = 1, shader = taijiCompute) {
   if (!pack.count) return null;
   const chunk = pack.count / partitions;
   if (!Number.isInteger(partitions) || partitions < 1 || !Number.isInteger(chunk) ||
       (partitions > 1 && (chunk * 16) % device.limits.minStorageBufferOffsetAlignment))
     throw Error('Partitions must be equal and storage-buffer aligned');
   const pipeline = await device.createComputePipelineAsync({ layout: 'auto',
-    compute: { module: device.createShaderModule({ code: taijiCompute }), entryPoint: 'stepField' } });
+    compute: { module: device.createShaderModule({ code: shader }), entryPoint: 'stepField' } });
   const U = GPUBufferUsage;
   const buffers = [];
   function allocate(size, usage) {
