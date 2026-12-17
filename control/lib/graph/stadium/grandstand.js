@@ -1,6 +1,7 @@
 // Browser renderer. All positions are in the bowl's Z-up coordinate system.
 // Spectators share one instanced mesh. The arms pivot at the shoulders on the GPU.
 export function standCrowd(T,parent,seats) {
+  if(!seats.length)return ()=>{};
   const pos=[],parts=[],indices=[];
   function panel(x,y,w,h,part) {
     const i=parts.length;
@@ -79,10 +80,11 @@ export function standStructure(T,parent,plan) {
     dummy.updateMatrix();
     batches[lit].push([dummy.matrix.clone(),colour]);
   }
-  const steel=0x314760, white=0xd7e3ef;
-  for(const {a,b,c,d,foot,base,lip,edge,wall,portal} of plan){
-    const shift=(p,h)=>[p[0],p[1],p[2]+h];
-    const mix=(p,q,t)=>p.map((n,i)=>n+(q[i]-n)*t);
+  const {B,bays,towers,skyline,extent,bowl}=plan;
+  const colors=B.colours, steel=colors.rib, white=colors.roof;
+  const shift=(p,h)=>[p[0],p[1],p[2]+h];
+  const mix=(p,q,t)=>p.map((n,i)=>n+(q[i]-n)*t);
+  function roof({a,b,c,d,foot}){
     beam(foot,a,.55,.55,steel);
     beam(a,b,.42,.42,white);
     beam(a,c,.29,.29,steel);
@@ -95,13 +97,10 @@ export function standStructure(T,parent,plan) {
       const p=mix(b,d,(i+.16)/6),q=mix(b,d,(i+.86)/6);
       beam(shift(p,-.35),shift(q,-.35),.42,.42,0xf4fbff,1);
     }
-    beam(base,wall,1.25,1.25,0x132d61);
-    beam(shift(base,.68),shift(wall,.68),.13,.13,0xffc44e,1);
-    beam(lip,edge,.45,.45,0x123973);
-    for(let j=0;j<5;j++){
-      const p=mix(lip,edge,j/5);
-      beam(p,shift(p,-3.1),.14,.14,steel);
-    }
+  }
+  function barrier({base,wall,portal}){
+    beam(base,wall,1.25,1.25,colors.boards);
+    beam(shift(base,.68),shift(wall,.68),.13,.13,colors.accent,1);
     if(portal){
       const p=mix(base,wall,.2),q=mix(base,wall,.8);
       beam(p,shift(p,3.1),.35,.35,white);
@@ -110,23 +109,57 @@ export function standStructure(T,parent,plan) {
       beam(shift(p,1.49),shift(q,1.49),3,1.25,0x102038);
     }
   }
-  // A low skyline beyond the plaza, with clear sightlines inside the stadium.
-  for(let i=0;i<108;i++){
-    const t=i*2.4,r=182+(i*47)%104,x=r*Math.cos(t),y=r*Math.sin(t);
-    const h=9+(i*13)%42+(i%11===0?27:0);
-    beam([x,y,0],[x,y,h],12+i%8,13,[0x52728e,0xa2aebc,0x75899b][i%3]);
-    beam([x,y,h],[x,y,h+2],8,8,steel);
-    for(let j=4;j<h;j+=4)beam([x,y,j],[x,y,j+1.45],12.1+i%8,13.1,0x456782);
+  function suites({lip,edge}){
+    beam(lip,edge,.45,.45,colors.accent);
+    for(let j=0;j<5;j++){
+      const p=mix(lip,edge,j/5);
+      beam(p,shift(p,-3.1),.14,.14,steel);
+    }
   }
-  // Service road, walking paths and a belt of trees outside the turnstiles.
-  const path=(i,r,z)=>[Math.cos(i*Math.PI/72)*(r+16),Math.sin(i*Math.PI/72)*r,z];
+  function facade({outside:[p,q]}){
+    if(['none','arches'].includes(B.facade))return;
+    const high=bowl.wallTop;
+    const brick=B.facade==='brick',metal=B.facade==='metal';
+    for(let z=1.4;z<high-1;z+=metal?1.55:3.8){
+      if(brick){
+        for(let j=0;j<3;j++)beam(shift(mix(p,q,(j+.15)/3),z),shift(mix(p,q,(j+.85)/3),z),1.55,.21,colors.glass);
+      }else beam(shift(p,z),shift(q,z),metal ? .32 : 2.95,.2,metal?steel:colors.glass);
+    }
+    if(!brick)beam(p,shift(p,high),.24,.24,steel);
+  }
+  for(const bay of bays){
+    if(bay.a)roof(bay);
+    if(bay.lip)suites(bay);
+    facade(bay);
+    barrier(bay);
+  }
+  for(const p of towers){
+    beam([p[0],p[1],0],p,.65,.65,steel);
+    const n=Math.hypot(p[0],p[1]);
+    const at=(x,h)=>[p[0]-x*p[1]/n,p[1]+x*p[0]/n,p[2]+h];
+    beam(at(-3,0),at(3,0),2.6,.7,steel);
+    for(let j=-2;j<=2;j++)for(const h of [-.6,.6])beam(at(j-.38,h),at(j+.38,h),.8,.94,0xfff7df,1);
+  }
+  // Keep the district beyond the plaza, including on non-Olympic footprints.
+  for(let i=0;i<(skyline?.n||0);i++){
+    const t=(i+.25)*Math.PI*2/skyline.n,r=extent+84+(i*47)%65,x=r*Math.cos(t),y=r*Math.sin(t);
+    const h=skyline.height[0]+(skyline.height[1]-skyline.height[0])*((i*13+5)%23)/23;
+    const forms=skyline.forms??['column','turning','ziggurat'];
+    const form=forms[i%forms.length],steps=Math.ceil(h/5);
+    for(let j=0;j<steps;j++){
+      const f=j/steps,size=form==='ziggurat'?26-16*f:form==='needle'?17-13*f:14;
+      const dx=form==='turning'?Math.sin(f*5)*4:0;
+      beam([x+dx,y,j*h/steps],[x+dx,y,(j+1)*h/steps],size,form==='drum'?size*1.4:size,j%3?colors.glass:colors.wall);
+    }
+  }
+  const path=(i,r,z)=>[Math.cos(i*Math.PI/72)*r,Math.sin(i*Math.PI/72)*r,z];
+  const radius=extent+30;
   for(let i=0;i<144;i++){
-    beam(path(i,142,-.26),path(i+1,142,-.26),.2,10,0x435466);
-    beam(path(i,142,-.19),path(i+1,142,-.19),.2,.2,0xe9cf91);
-    for(const r of [131,153]){
-      const h=4+(i*7+r)%4;
-      const p=path(i,r,0);
-      beam(p,path(i,r,h),.5,.5,0x554c3e);
+    beam(path(i,radius,-.26),path(i+1,radius,-.26),.2,10,0x435466);
+    beam(path(i,radius,-.19),path(i+1,radius,-.19),.2,.2,colors.accent);
+    for(const r of [radius-10,radius+10]){
+      const h=4+i%4;
+      beam(path(i,r,0),path(i,r,h),.5,.5,0x554c3e);
       beam(path(i,r,h-2),path(i,r,h+2),4,4,i%3?0x276849:0x437751);
     }
   }

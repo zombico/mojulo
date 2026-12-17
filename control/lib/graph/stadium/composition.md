@@ -1,0 +1,25 @@
+# Composing venues
+
+From control/ run `node scripts/olympic-arena.mjs` with an optional Solar Festival PNG atlas path. Open Olympic-Arena.html in a WebGL2 browser. Use Components to pick overrides. Switching venue keeps overrides. Reset clears overrides. Load sets a saved recipe as the new base. Save JSON writes a venue object independent of the game, camera and player state.
+
+```js
+import {composeVenue, layerVenue} from './composition.js';
+import {stadiumProgramme} from './programme.js';
+import {holoManifest} from '../tabletop/holo-arena.js';
+import {meetManifest} from '../contest/meet-arena.js';
+
+const venue = composeVenue('colosseum', {
+  tiers:'olympic', roof:'dome', livery:'night', screens:2,
+});
+const quiet = layerVenue(venue,{crowd:.25,skyline:'off'});
+const programme = stadiumProgramme([
+  {id:'chess', manifest:holoManifest({game:'chess',venue:quiet})},
+  {id:'race', manifest:meetManifest({event:'sprint',venue:quiet})},
+], quiet);
+```
+
+- Footprint transfers shape and open ends. Tiers transfer rows and rise. Perimeter pairs the apron with its required clearance.
+- Roof, facade, landmark, screen count, mast count, livery, look, skyline and crowd are independently selectable. See venueParts for values.
+- The event owns the playable surface. Whole programme reserves space for every event and its opening camera. Current event refits around a single manifest.
+- assembleStadium builds centred geometry and attachment points. The World path through bowlFaces still requests full facade cards. The offline gallery uses lighter facade details and skyline models. It uses the chess canvas HUD so that the overlay lives inside the active event layer.
+- Venue recipes use the existing readVenue schema. Rendering options such as view, fit and pause are local to the gallery.

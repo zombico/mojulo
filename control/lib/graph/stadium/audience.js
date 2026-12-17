@@ -31,7 +31,7 @@ export function audienceResponse() {
     last=seconds;
     while(cursor<calls.length) {
       const c=calls[cursor++];
-      const strength=({goal:1,finish:1,over:1,point:.78,mark:c.foul ? .16 : .92,
+      const strength=({attack:.48,destroy:.88,promote:.85,check:.65,end:1,goal:1,finish:1,over:1,point:.78,mark:c.foul ? .16 : .92,
         save:.72,takeoff:.55,hit:.18,hop:.22,kick:c.goalward ? .58 : .08})[c.kind] || 0;
       if(strength>energy) {
         energy=strength;

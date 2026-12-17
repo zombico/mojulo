@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Mojulo Olympics • Solar Festival</title>
+<title>Venue Gallery • Solar Festival</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#07152e;color:#edf4ff;font:14px system-ui;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
 header,footer,nav,.tools{display:flex;gap:7px;align-items:center;flex-wrap:wrap}header,footer{padding:12px 2vw;justify-content:space-between}header{border-bottom:2px solid #ffc532}.brand{display:flex;gap:10px;align-items:center}#sun{border-radius:50%;width:44px;height:44px;background:#f8b923}b{font-size:17px;letter-spacing:-.6px}small{display:block;color:#fbd469;font:bold 10px system-ui;letter-spacing:2px}
@@ -11,33 +11,50 @@ main{flex:1;position:relative;min-height:0;overflow:hidden;touch-action:none;bac
 @media(pointer:coarse){#pad.play{display:flex;gap:4px}}
 @media(max-width:850px){header,footer{padding:7px;gap:6px}nav,.tools{gap:4px}button{padding:7px 8px;font-size:11px}#sun{width:28px;height:28px}b{font-size:14px}small{font-size:8px}#hint{font-size:11px}nav{width:100%}nav button{flex:auto}}
 @media(max-width:520px){footer .tools{width:100%;justify-content:space-between;gap:2px}footer button{padding:8px 5px}nav button{padding:7px 4px}}
+select{background:#142846;color:white;border:1px solid #405474;border-radius:5px;font:600 12px system-ui;padding:7px;min-width:0}
+#rail{display:flex;gap:14px;align-items:center;padding:6px 2vw;background:#0c1d3b;flex-wrap:wrap}
+#rail label,#choices label{display:flex;align-items:center;gap:6px;font-size:12px;color:#bbcfe8}
+#summary{font-size:12px;color:#bbd3f6;margin-left:auto}
+#parts{position:absolute;top:8px;bottom:8px;right:8px;z-index:20;padding:14px;width:min(306px,94vw);overflow:auto;background:#091932fa;border:1px solid #435676;border-radius:10px;box-shadow:0 4px 28px #04132966;touch-action:pan-y}
+#parts .tools{justify-content:space-between}#parts p{font-size:12px;color:#bed0ee}
+#choices{display:grid;gap:6px;margin:12px 0}
+#choices select{width:60%}#choices label{justify-content:space-between}
+#save{color:#ffda65}#close{font-size:16px;padding:3px 8px}
+@media(max-width:1100px){header{gap:5px;padding:6px 1vw}nav{width:100%}nav button{flex:auto;padding:6px 3px}#summary{display:none}}
+@media(max-width:630px){#rail{gap:4px;padding:5px}#rail label{font-size:0;gap:0}select{font-size:11px;padding:6px 3px}#rail select{max-width:30vw}nav button{font-size:10px}#rail button{margin-left:auto}}
+@media(max-height:500px){#parts{position:fixed}header .brand{display:none}header nav{width:auto;flex:1}#rail{padding:2px 5px}footer{padding:3px 5px}}
 </style>
-<header><div class="brand"><canvas id="sun" width="96" height="96"></canvas><div><small>SOLAR FESTIVAL</small><b>Mojulo Olympics</b></div></div>
+<header><div class="brand"><canvas id="sun" width="96" height="96"></canvas><div><small>SOLAR FESTIVAL</small><b>Venue Gallery</b></div></div>
 <div class="tools"><button id="watch">Watch</button><button id="play">Play</button></div><nav></nav></header>
-<main><canvas id="world"></canvas><div id="error">Building the stadium…</div></main>
+<section id="rail">
+<label>Venue <select id="preset"></select></label>
+<label>Fit <select id="fit"><option value="all">Whole programme</option><option value="event">Current event</option></select></label>
+<button id="edit" aria-expanded="false" aria-controls="parts">Components</button>
+<span id="summary"></span>
+</section>
+<main><aside id="parts" hidden>
+<div class="tools"><b>Venue components</b><button id="close" aria-label="Close">×</button></div>
+<p>Choose a source for each part. Default follows the selected venue.</p>
+<div id="choices"></div><p id="notice" role="status"></p>
+<div class="tools"><button id="reset">Reset</button><button id="load">Load</button><button id="save">Save JSON</button><input id="file" type="file" accept=".json" hidden></div>
+</aside>
+<canvas id="world"></canvas><div id="error">Building the stadium…</div></main>
 <footer><div class="tools"><button id="tv">Broadcast</button><button id="wide">Stadium</button><button id="stands">Stands</button><button id="light" title="Cycle lighting">Day</button><button id="pause">Pause</button><button id="restart">Restart</button></div><div id="hint"></div><div id="pad"></div></footer>
+<script type="importmap">/*modules*/</script>
 <script type="module">
+import {readStadium,STADIUM_PRESET_IDS} from 'arena/stadium/stadium-words.js';
+import {layerVenue,venueParts} from 'arena/stadium/composition.js';
+import {assembleStadium} from 'arena/stadium/assembly.js';
+import {standCrowd,standStructure} from 'arena/stadium/grandstand.js';
+import {spectators,audienceResponse} from 'arena/stadium/audience.js';
 const $=s=>document.querySelector(s),wrap=$('main');
 try{
 const THREE=await import(/*vendor*/);
-const events=/*programme*/,screens=/*screens*/,packed=/*packed*/,count=/*count*/,art=/*art*/;
+const events=/*programme*/,programmeField=/*field*/,art=/*art*/;
 const channels={/*channels*/};
 const renderer=new THREE.WebGLRenderer({canvas:$('#world'),antialias:true,alpha:true});
 const world=new THREE.Scene(),shell=new THREE.Group(),cam=new THREE.PerspectiveCamera(45,1,.08,850);
 cam.up.set(0,0,1);world.add(shell);
-const raw=Uint8Array.from(atob(packed),c=>c.charCodeAt(0));
-const buf=await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
-const geo=new THREE.BufferGeometry(),rgb=new Uint8Array(buf,count*4),col=new THREE.Color();
-for(let i=0;i<rgb.length;i+=3){
- col.setRGB(rgb[i]/255,rgb[i+1]/255,rgb[i+2]/255,THREE.SRGBColorSpace);
- rgb[i]=Math.round(col.r*255);rgb[i+1]=Math.round(col.g*255);rgb[i+2]=Math.round(col.b*255);
-}
-geo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(buf,0,count),3));
-geo.setAttribute('color',new THREE.BufferAttribute(rgb,3,true));
-geo.computeVertexNormals();
-const bowlMesh=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide}));
-bowlMesh.castShadow=bowlMesh.receiveShadow=true;
-shell.add(bowlMesh);
 function plane(parent,w,h,x,y,z,color){
  const geo=new THREE.PlaneGeometry(w,h);
  const surface=color!==0xffffff;
@@ -50,10 +67,6 @@ function plane(parent,w,h,x,y,z,color){
  obj.position.set(x,y,z);parent.add(obj);return obj
 }
 world.fog=new THREE.Fog(0xbdddf7,185,365);
-/*grandstand*/
-/*audience*/
-const stand=standStructure(THREE,shell,/*plan*/);
-const animateCrowd=standCrowd(THREE,shell,spectators(/*treads*/,/*occupancy*/,/*seed*/));
 const sun=new THREE.DirectionalLight(),sky=new THREE.HemisphereLight(0xf6faff,0xb7cdb9);
 sky.position.set(0,0,1);
 world.add(sun,sky);
@@ -77,11 +90,11 @@ for(const x of [-65,65])for(const y of [-47,47]){
  const lamp=new THREE.PointLight(0xd5e7ff,0,155,2);
  lamp.position.set(x,y,30);world.add(lamp);floods.push(lamp);
 }
-let hour=1;
+let hour=0,extent;
 function lightScene(){
  const [name,haze,tint,at,ambient,intensity]=hours[hour];
  sky.intensity=ambient;sun.color.setHex(tint);sun.position.set(...at);sun.intensity=intensity;
- for(const lamp of floods)lamp.intensity=hour===2?4800:hour===1?800:0;
+ for(const lamp of floods)lamp.intensity=(hour===2?4800:hour===1?800:0)*Math.min(1,Math.pow((extent||110)/110,2));
  world.background=new THREE.Color(haze);world.fog.color.copy(world.background);
  $('#light').textContent=name;
  renderer.shadowMap.needsUpdate=true;
@@ -100,18 +113,114 @@ for(let i=0;i<pixels.data.length;i+=4){
 brush.putImageData(pixels,0,0);
 const turf=new THREE.CanvasTexture(grain);
 turf.wrapS=turf.wrapT=THREE.RepeatWrapping;turf.anisotropy=4;
-plane(shell,4000,4000,0,0,-.38,0x467654);
-plane(shell,126,84,0,0,-.18,0x428550);
-for(let i=-5;i<5;i+=2)plane(shell,124,8,0,8*i+4,-.16,0x478e59);
 const board=document.createElement('canvas');board.width=1024;board.height=288;
 const ink=board.getContext('2d'),texture=new THREE.CanvasTexture(board);texture.colorSpace=THREE.SRGBColorSpace;
-for(const corners of screens){
- const ys=corners[0][1],z=corners.reduce((a,p)=>a+p[2]/4,0);
- for(const side of [1,-1]){
- const screen=plane(shell,34,9.52,0,ys-side*Math.sign(ys)*.22,z,0xffffff);
- screen.rotation.x=Math.PI/2;if(ys*side<0)screen.rotateY(Math.PI);
- screen.material.map=texture;
+const preset=$('#preset'), fit=$('#fit'), parts=$('#parts');
+const label=s=>String(s).replaceAll('-',' ').replace(/\b\w/g,c=>c.toUpperCase());
+for(const id of STADIUM_PRESET_IDS)preset.add(new Option(label(id),id));
+let imported=null,overrides={},recipe,stand,animateCrowd,seatCamera;
+for(const [key,values] of Object.entries(venueParts)){
+ const line=document.createElement('label'),menu=document.createElement('select');
+ line.textContent=label(key);menu.id='part-'+key;
+ menu.add(new Option('Default',''));
+ values.forEach((v,i)=>menu.add(new Option(key==='crowd'?v*100+'%':label(v),String(i))));
+ menu.onchange=()=>{
+  if(menu.value==='')delete overrides[key];else overrides[key]=values[Number(menu.value)];
+  rebuild();
+ };
+ line.append(menu);$('#choices').append(line);
+}
+function panel(open){
+ parts.hidden=!open;$('#edit').setAttribute('aria-expanded',String(open));
+}
+$('#edit').onclick=()=>panel(parts.hidden);
+$('#close').onclick=()=>panel(false);
+$('#reset').onclick=()=>{
+ overrides={};
+ for(const m of parts.querySelectorAll('select'))m.value='';
+ rebuild();
+};
+$('#load').onclick=()=>$('#file').click();
+$('#file').onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;
+ e.target.value='';
+ try{
+  if(f.size>65536)throw Error('Use a venue recipe under 64 KB');
+  const next=layerVenue(JSON.parse(await f.text()));
+  const S=readStadium(next);
+  if(!STADIUM_PRESET_IDS.includes(S.preset))throw Error('Unknown preset');
+  imported=next;preset.value=S.preset;
+  hour=S.time==='day'?0:S.time==='golden'?1:2;
+  $('#reset').click();
+  $('#notice').textContent='Loaded '+f.name+'. Reset restores this recipe.';
+ }catch(err){$('#notice').textContent=err.message}
+};
+$('#save').onclick=()=>{
+ const a=document.createElement('a');
+ a.download=recipe.preset+'-venue.json';
+ a.href=URL.createObjectURL(new Blob([JSON.stringify({...recipe,time:['day','golden','night'][hour]},null,2)],{type:'application/json'}));
+ a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+preset.onchange=()=>{imported=null;$('#notice').textContent='';const t=readStadium({preset:preset.value}).time;hour=t==='day'?0:t==='golden'?1:2;rebuild()};
+fit.onchange=()=>rebuild();
+
+function addFaces(faces,B){
+ const color=new THREE.Color();
+ for(const lit of [false,true]){
+  const xyz=[],rgb=[];
+  for(const f of faces){
+   if(!!f.glow!==lit)continue;
+   color.set(f.seating?B.colours.seat:f.fill);
+   const q=f.corners;
+   for(let i=2;i<q.length;i++)for(const p of [q[0],q[i-1],q[i]]){
+    xyz.push(...p);rgb.push(color.r,color.g,color.b);
+   }
+  }
+  if(!xyz.length)continue;
+  const geo=new THREE.BufferGeometry();
+  geo.setAttribute('position',new THREE.Float32BufferAttribute(xyz,3));
+  geo.setAttribute('color',new THREE.Float32BufferAttribute(rgb,3));
+  geo.computeVertexNormals();
+  const Material=lit?THREE.MeshBasicMaterial:THREE.MeshLambertMaterial;
+  const mesh=new THREE.Mesh(geo,new Material({vertexColors:true,side:THREE.DoubleSide}));
+  mesh.castShadow=mesh.receiveShadow=!lit;shell.add(mesh);
  }
+}
+function rebuild(){
+ const field=fit.value==='all'?programmeField:active.event.fit;
+ recipe={seed:3,...layerVenue(imported||preset.value,overrides)};
+ const S=readStadium({...recipe,field});
+ const plan=assembleStadium(S),{B,bowl,screens,treads,ground}=plan;
+ shell.traverse(m=>{m.geometry?.dispose();m.material?.dispose();if(m.isInstancedMesh)m.dispose()});
+ shell.clear();
+ extent=plan.extent;seatCamera=plan.camera;
+ addFaces(bowl.faces,B);
+ stand=standStructure(THREE,shell,plan);
+ const seats=spectators(treads,B.crowd,S.seed);
+ animateCrowd=standCrowd(THREE,shell,seats);
+ plane(shell,4000,4000,0,0,-.38,S.ground==='concrete'?0x525c72:0x467654);
+ plane(shell,field.w,field.d,0,0,-.17,ground);
+ if(['track','grass'].includes(B.apron))for(let i=0;i<10;i+=2)
+  plane(shell,field.w,field.d/10,0,(i-4.5)*field.d/10,-.14,0x478e59);
+ for(const corners of screens){
+  const ys=corners[0][1],z=corners.reduce((a,p)=>a+p[2]/4,0);
+  const width=Math.max(...corners.map(p=>p[0]))-Math.min(...corners.map(p=>p[0]));
+  const height=Math.max(...corners.map(p=>p[2]))-Math.min(...corners.map(p=>p[2]));
+  for(const side of [1,-1]){
+   const screen=plane(shell,width,height,0,ys-side*Math.sign(ys)*.22,z,0xffffff);
+   screen.rotation.x=Math.PI/2;if(ys*side<0)screen.rotateY(Math.PI);
+   screen.material.map=texture;
+  }
+ }
+ const span=extent+8;
+ Object.assign(sun.shadow.camera,{left:-span,right:span,bottom:-span,top:span});
+ sun.shadow.camera.updateProjectionMatrix();
+ for(const light of floods){
+  light.position.set(Math.sign(light.position.x)*bowl.half[0]*.82,Math.sign(light.position.y)*bowl.half[1]*.82,bowl.roofZ+4);
+ }
+ lightScene();
+ $('#summary').textContent=[B.tiers.map(t=>t.rows).join(' + ')+' rows',label(B.roof==='none'?'open air':B.roof),seats.length.toLocaleString()+' spectators',screens.length+' screens'].join('   ·   ');
+ $('#edit').textContent='Components'+(Object.keys(overrides).length?' ('+Object.keys(overrides).length+')':'');
 }
 const mark=$('#sun'),ctx=mark.getContext('2d');
 ctx.fillStyle='#ffd342';ctx.beginPath();ctx.arc(48,48,34,0,Math.PI*2);ctx.fill();
@@ -133,6 +242,7 @@ function display(){
   }
   return active.event.id==='jump'?'LONG JUMP':v.K.t.toFixed(2)+' s';
  }
+ if(active.event.type==='holo')return active.api.lp().join('   /   ');
  const d=active.api.display();
  return ['a','b'].map(side=>d.score?.[side]?.join(' ')??'').join('   /   ');
 }
@@ -150,18 +260,22 @@ function mount(event,key){
   get devicePixelRatio(){return window.devicePixelRatio},get innerWidth(){return wrap.clientWidth},get innerHeight(){return wrap.clientHeight}};
  host.parent=host;
  const cfg={...event.cfg,players:Number(playing)};
- if(playing)cfg.broadcast={...cfg.broadcast,names:['YOU',...cfg.broadcast.names.slice(1)]};
+ if(playing&&cfg.broadcast)cfg.broadcast={...cfg.broadcast,names:['YOU',...cfg.broadcast.names.slice(1)]};
  const game=channels[event.type](cfg,host,group,camera,layer);
  const {x,y,w,d,surface}=event.field;
- const floor=plane(group,w,d,x+w/2,y+d/2,-.015,surface==='track'?0xb54e39:surface==='hard'?0x2277b0:0x43824a);
+ const floor=plane(group,w,d,x+w/2,y+d/2,-.015,surface==='holo'?0x0c1832:surface==='track'?0xb54e39:surface==='hard'?0x2277b0:0x43824a);
  if(event.type==='pitch')for(let i=0;i<10;i+=2)plane(group,w,d/10,0,(i+.5)*d/10,-.009,0x4d9155);
  if(event.type==='court')plane(group,event.cfg.court.width,event.cfg.court.length,0,d/2,-.008,0x125392);
  if(event.type==='meet'){
   for(let i=0;i<cfg.lanes;i+=2)plane(group,w,cfg.track.laneW,0,cfg.track.lanesY[i],-.008,0xbf573e);
  }
  // Move only the event. All sport and camera coordinates remain local.
- group.position.set(...event.offset);world.add(group);
- game.api.run(0);game.step(0);
+ // Keep raycasting in the board's local coordinate system.
+ if(event.type==='holo')group.position.set(0,0,0);
+ else group.position.set(...event.offset);
+ world.add(group);
+ if(event.type!=='holo')game.api.run(0);
+ game.step(0);
  const slot={response:audienceResponse(),...game,group,layer,camera,input,key,event,elapsed:0};cache.set(key,slot);return slot;
 }
 function resize(){
@@ -178,8 +292,8 @@ function update(){
  $('#pause').textContent=paused?'Resume':'Pause';
  [...$('nav').children].forEach((b,i)=>pressed(b,active.event===events[i]));
  $('#hint').textContent=stands?'Spectator camera · Live crowd reactions':overview?'Drag to orbit · Broadcast for the action':playing?active.event.keys:'Exhibition · Switch events to pause and return';
- $('#pad').className=playing?'play':'';
- active.layer.style.visibility=overview?'hidden':'visible';
+ $('#pad').className=playing&&active.event.type!=='holo'?'play':'';
+ active.layer.inert=paused||overview;active.layer.style.visibility=overview?'hidden':'visible';
 }
 function select(event,restart=false){
  const key=event.id+'-'+playing;
@@ -193,6 +307,9 @@ function select(event,restart=false){
   resources.forEach(r=>r.dispose());cache.delete(key);
  }
  active=cache.get(key)||mount(event,key);active.group.visible=true;
+ shell.position.set(...(event.type==='holo'?event.offset.map(v=>-v):[0,0,0]));
+ if(!recipe||fit.value==='event')rebuild();
+ renderer.shadowMap.needsUpdate=true;
  paused=false;resize();update();screenFeed();
 }
 for(const event of events){
@@ -207,7 +324,8 @@ $('#stands').onclick=()=>{overview=true;stands=true;update()};
 $('#wide').onclick=()=>{stands=false;overview=true;update()};
 $('#tv').onclick=()=>{stands=false;overview=false;update()};
 for(const type of ['keydown','keyup','blur'])window.addEventListener(type,e=>{
- if(type==='keydown'&&paused)return;
+ if(e.code==='Escape')panel(false);
+ if((e.target?.tagName==='SELECT'&&type==='keydown')||(type==='keydown'&&paused))return;
  if(e.code==='Space'||e.code?.startsWith('Arrow'))e.preventDefault();
  active.input.dispatchEvent(type==='blur'?new Event(type):new KeyboardEvent(type,{code:e.code,repeat:e.repeat}))
 });
@@ -216,7 +334,7 @@ for(const [code,label] of Object.entries({KeyA:'←',KeyW:'↑',KeyS:'↓',KeyD:
  b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);active.input.dispatchEvent(new KeyboardEvent('keydown',{code}))};
  b.onlostpointercapture=()=>active.input.dispatchEvent(new KeyboardEvent('keyup',{code}));
 }
-wrap.onpointerdown=e=>{if(overview&&!stands){drag=[e.clientX,e.clientY];wrap.setPointerCapture(e.pointerId)}};
+wrap.onpointerdown=e=>{if(overview&&!stands&&!parts.contains(e.target)){drag=[e.clientX,e.clientY];wrap.setPointerCapture(e.pointerId)}};
 wrap.onpointermove=e=>{if(drag){az-=(e.clientX-drag[0])*.007;tilt=Math.max(.18,Math.min(1.48,tilt+(e.clientY-drag[1])*.006));drag=[e.clientX,e.clientY]}};
 wrap.onlostpointercapture=()=>drag=null;
 addEventListener('resize',resize);select(events[0]);$('#error').hidden=true;
@@ -224,22 +342,28 @@ let prev=performance.now();
 function frame(now){
  const dt=Math.min(.1,(now-prev)/1000);prev=now;
  if(!paused){active.elapsed+=dt;active.step(active.elapsed)}
- const reaction=active.response(active.api.state.calls,active.elapsed);
+ if(active.event.type==='holo'){
+  active.beats??=[];
+  const seen=active.api.seen;
+  if(seen.length<active.beats.length)active.beats=[];
+  while(active.beats.length<seen.length)active.beats.push({kind:seen[active.beats.length]});
+ }
+ const reaction=active.response(active.beats||active.api.state.calls,active.elapsed);
  animateCrowd(active.elapsed,reaction,overview&&!stands&&reaction.energy<.18);
  stand.color.setRGB(1,1-reaction.energy*.25,1-reaction.energy*.65);
  if(now-tick>150){screenFeed();tick=now}
  if(stands){
   world.fog.near=112;world.fog.far=258;
-  cam.fov=54;cam.position.set(48,-77,12);cam.lookAt(-12,-45,4);
+  cam.fov=54;cam.position.set(...seatCamera).add(shell.position);cam.lookAt(0,shell.position.y,2);
  }else if(overview){
-  const r=218*Math.max(1,1.58/cam.aspect);
+  const r=extent*Math.max(1.84,2.92/cam.aspect);
   world.fog.near=r+65;world.fog.far=r+240;cam.far=r+1600;
   cam.fov=48;cam.position.set(r*Math.sin(az)*Math.cos(tilt),-r*Math.cos(az)*Math.cos(tilt),r*Math.sin(tilt));
-  cam.lookAt(0,0,5);
+  cam.position.add(shell.position);cam.lookAt(0,shell.position.y,5);
  }else{
   world.fog.near=155;world.fog.far=325;
   const c=active.camera;cam.position.copy(c.position).add(active.group.position);cam.quaternion.copy(c.quaternion);
-  cam.fov=Math.min(95,c.fov*Math.max(1,1.15/cam.aspect));
+  cam.fov=active.event.type==="holo"?c.fov:Math.min(95,c.fov*Math.max(1,1.15/cam.aspect));
  }
  cam.updateProjectionMatrix();renderer.render(world,cam);requestAnimationFrame(frame)
 }
