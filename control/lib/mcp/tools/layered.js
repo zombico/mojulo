@@ -128,6 +128,7 @@ import { hipOffsets } from '@/lib/graph/polygonizer/hip-support.js';
 import { fieldGarment, FIELD_GARMENTS } from '@/lib/graph/polygonizer/body-relational-garment';
 import { fitPlates, fieldPlates, wornPieces } from '@/lib/graph/polygonizer/body-relational-armour';
 import { FOOTWEAR, FOOTWEAR_TONES, readTones } from '@/lib/graph/footwear';
+import { fitHighHeels } from '@/lib/graph/footwear/heel-last';
 import { footwearAuthored } from '@/lib/graph/footwear/adapters/authored';
 import { footwear } from '@/lib/graph/footwear/adapters/realistic';
 import { SUITS } from '@/lib/graph/plating';
@@ -966,7 +967,10 @@ function realisticExpand(plan, hero) {
     // (a tone of another group, the leather's shade, read against the palette as it now stands)
     R.palette = readTones(R.palette);
     // (heeled shoes: the rig stands every pose in them)
-    if (W.stance) R.rig = { ...R.rig, stance: W.stance };
+    if (W.stance) {
+      R.rig = { ...R.rig, stance: W.stance };
+      Object.assign(R, fitHighHeels(R, w));
+    }
   }
   for (const w of handWords) { const B = realisticBuild(hero), RS = validateRig(S.rig); wearHands(R, hero, handwear(S, RS, B, bodyPartMap(S, RS, B), w, { id: w })); }
   if (shells?.tones) R.palette = { ...shells.tones, ...(R.palette || {}) };

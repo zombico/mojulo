@@ -87,7 +87,7 @@ export function fitTank(mesh, recipe) {
 }
 
 // Clip triangles once, sharing each new rim point across adjacent faces.
-function cutTank(mesh,edge,pins) {
+export function cutTank(mesh,edge,pins,hemOnly=false) {
   const {vertices,provenance,pointIds} = mesh;
   const faces = [], groups = [], faceIds = [], crossings = new Map();
   function rim(a,b) {
@@ -97,7 +97,7 @@ function cutTank(mesh,edge,pins) {
     const t = edge.get(a)/(edge.get(a)-edge.get(b));
     if (t<1e-6) return a;
     if (t>1-1e-6) return b;
-    const i = vertices.length, id = 'top_body/scoop.'+crossings.size;
+    const i = vertices.length, id = (hemOnly ? 'top_body/sportHem.' : 'top_body/scoop.')+crossings.size;
     crossings.set(key,i);
     vertices.push(lerp(vertices[a],vertices[b],t));
     pointIds.push(id);
@@ -106,7 +106,7 @@ function cutTank(mesh,edge,pins) {
     return i;
   }
   mesh.faces.forEach((f,k)=>{
-    if (!edge.has(f[0])) {
+    if (!edge.has(f[0]) || (hemOnly && f.every(i=>(edge.get(i) ?? 1)>=0))) {
       faces.push(f);
       groups.push(mesh.groups[k]);
       faceIds.push(mesh.faceIds[k]);

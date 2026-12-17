@@ -1,8 +1,8 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Mojulo · Cotton wardrobe</title>
+<title>Mojulo · Wardrobe</title>
 <style>
 *{box-sizing:border-box}body{margin:0;color:#ecf3ee;background:#14222d;font:14px system-ui;display:flex;flex-direction:column;height:100dvh}
-header,footer,nav{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}
+header,footer,nav,section{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}
 header{padding:16px 4vw;justify-content:space-between}b{letter-spacing:.17em;font-size:13px}small{color:#a2bbca}
 nav{padding:4px 8px 13px}button{font:inherit;cursor:pointer;border:1px solid #39505c;color:inherit;background:#1c303e;border-radius:7px;padding:8px 12px;text-transform:capitalize}
 button[aria-pressed=true]{background:#d6efe3;color:#153832}button:hover{border-color:#cbe3e0}i{display:inline-block;margin-right:7px;width:14px;height:14px;border-radius:50%;vertical-align:-2px;border:1px solid #ffffff70}
@@ -10,7 +10,12 @@ main{position:relative;flex:1;min-height:0;background:radial-gradient(ellipse at
 main:after{content:'';position:absolute;left:50%;top:0;height:100%;border-left:1px solid #ffffff24;pointer-events:none}
 canvas{display:block;touch-action:none;cursor:grab}footer{padding:12px 4px}
 @media(max-width:680px){button{font-size:12px;padding:6px 8px}header{justify-content:center;padding:9px}nav{padding-bottom:8px}}
+section:not(:empty){padding-bottom:9px}
+section button{padding:5px 14px}section:first-of-type button{border:none;background:transparent;color:#b9c8cf;border-bottom:2px solid transparent;border-radius:0}
+section:first-of-type button[aria-pressed=true]{color:#b3f2d4;border-bottom-color:#b3f2d4}
+@media(max-width:560px){section button{padding:4px 7px}footer{gap:4px}#info{display:none}}
 </style>
-<header><b>MOJULO　/　COTTON</b><small id="info">Loading the fitting room…</small></header>
-<nav aria-label="Fabric"></nav><main></main>
+<header><b>MOJULO　/　WARDROBE</b><small id="info">Loading the fitting room…</small></header>
+<section aria-label="Outfit"></section><section aria-label="Panel"></section>
+<section id="views"></section><nav aria-label="Fabric"></nav><main></main>
 <footer></footer>

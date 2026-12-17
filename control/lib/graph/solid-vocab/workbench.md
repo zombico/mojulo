@@ -720,7 +720,7 @@ Returns `{ ok, ref, worldUrl, sceneUrl, url, stats }` — `stats.parts[]` report
 <!-- /section -->
 
 
-<!-- section: brush | RBrush generators and form relief | Taiji coil, lantern, bloom, twisted cord, fluted glass, wood grain, pottery, stone or strand grooves on one sweep or lathe -->
+<!-- section: brush | RBrush | Taiji coil, lantern, bloom, twisted cord, fluted glass, wood grain and lathe or sweep relief -->
 ## RBrush on a part
 
 For a braided cord, start with a sweep. For a lamp shade or a turned post, start with a lathe. Choose one visible part, give it an id, and keep contacts and neighbouring fittings plain. The brush modifies the local radius before mesh export. It does not create separate strands or change the centreline.

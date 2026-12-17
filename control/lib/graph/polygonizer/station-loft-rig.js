@@ -869,7 +869,7 @@ export function bindLayered(mesh, recipe, R = validateRig(recipe.rig)) {
   if (mesh.socketLinks) smoothSocketWeights(mesh.socketLinks,per,topFour,mesh.vertices,R);
   if (mesh.armholePins) supportAxilla(mesh,per,R,topFour,true);
   if (mesh.armholePins) for (const [v,source] of mesh.armholePins) per[v] = per[source];
-  if (mesh.tankPins) for (const [i,sources,factors] of mesh.tankPins) {
+  if (mesh.clothPins || mesh.tankPins) for (const [i,sources,factors] of mesh.clothPins ?? mesh.tankPins) {
     const acc = {};
     sources.forEach((j,k) => {
       for (const [bone,w] of per[j]) acc[bone] = (acc[bone] ?? 0) + w*factors[k];

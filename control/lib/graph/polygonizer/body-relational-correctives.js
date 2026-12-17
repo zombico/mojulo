@@ -1,3 +1,4 @@
+import {relaxSeat} from './seat-tension.js';
 import { hipOffsets } from './hip-support.js';
 /** body-relational-correctives.js — a sliced recipe's CORRECTIVES (morph-like offsets at rest, by an arm's raise): their sum on a
  * mesh's rest for posed nodes (correctiveRest), and the shoulder's blend overhead (shoulderBlend), computed on the
@@ -12,7 +13,7 @@ import { validateRig, bindLayered, rigNodesAt, boneFrames, skinLayered } from '.
  * between the bone into it and the bone out of it, 0 straight). The rest vertices as they are without correctives or
  * at weight 0. */
 export function correctiveRest(mesh, recipe, nodes) {
-  const C = recipe?.correctives; if (!C?.length) return mesh.vertices;
+  const C = recipe?.correctives ?? []; if (!C.length && !mesh.reachFit && !mesh.seatTension) return mesh.vertices;
   const sm = (v) => { const y = Math.max(0, Math.min(1, v)); return y * y * (3 - 2 * y); };
   let V = null;
   for (const c of C) {
@@ -33,11 +34,29 @@ export function correctiveRest(mesh, recipe, nodes) {
     const offsets = hipOffsets(mesh,c);
     mesh.pointIds.forEach((id, i) => { const o = offsets[id]; if (o) V[i] = [V[i][0] + o[0] * w, V[i][1] + o[1] * w, V[i][2] + o[2] * w]; });
   }
-  if (V && mesh.tankPins) for (const [i,sources,factors] of mesh.tankPins) {
+  if (V && (mesh.clothPins || mesh.tankPins)) for (const [i,sources,factors] of mesh.clothPins ?? mesh.tankPins) {
     const delta = sources.reduce((sum,j,k) => add(sum,scl(sub(V[j],mesh.vertices[j]),factors[k])),[0,0,0]);
     V[i] = add(mesh.vertices[i],delta);
   }
-  return V ?? mesh.vertices;
+  // Apply garment clearance last so a torso pin cannot erase the lift.
+  if (mesh.reachFit && nodes.navel && nodes.neckHub) {
+    const down = unit(sub(nodes.navel, nodes.neckHub));
+    for (const side of ['R','L']) {
+      const a = nodes['shoulder'+side], b = nodes['elbow'+side];
+      if (!a || !b) continue;
+      const angle = Math.acos(Math.max(-1, Math.min(1, dot(unit(sub(b,a)), down)))) * 180 / Math.PI;
+      const weight = sm((angle-30)/100);
+      if (!weight) continue;
+      V ??= mesh.vertices.slice();
+      const forward = nodes.shoulderL && nodes.shoulderR ? unit(cross(down,sub(nodes.shoulderL,nodes.shoulderR))) : [0,0,0];
+      const pitch = sm(dot(forward,unit(sub(b,a)))/.75);
+      for (const [i,x,y,z,drape=0] of mesh.reachFit[side]) {
+        const carry = drape*pitch;
+        V[i] = add(V[i],add(scl([x,y,z],weight),[Math.sign(V[i][0])*carry*.18,carry*.36,carry*.25]));
+      }
+    }
+  }
+  return mesh.seatTension ? relaxSeat(V ?? mesh.vertices,nodes,mesh.seatTension) : V ?? mesh.vertices;
 }
 
 
