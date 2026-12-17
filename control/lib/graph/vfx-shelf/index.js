@@ -54,7 +54,7 @@ export function findEffects(filter={}){
   return Object.values(OEM).filter(r=>Object.entries(facets).every(([k,v])=>r[k]===v)
     &&r.layers.some(l=>(kind===undefined||kind===l.kind)&&(cue===undefined||cue===l.cue)));
 }
-function hash(...path){
+export function hash(...path){
   let h=2166136261;
   for(const c of JSON.stringify(path))h=Math.imul(h^c.charCodeAt(0),16777619);
   h^=h>>>16;h=Math.imul(h,0x7feb352d);h^=h>>>15;return h>>>0;

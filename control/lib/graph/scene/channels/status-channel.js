@@ -1,3 +1,6 @@
+import { boltMesh, iceRidges } from './element-strokes.js';
+import { strokeSource } from './stroke.js';
+import { fineSource, lightMapSource } from './light-profile.js';
 import { effectArt, effectPrints } from './effect-art.js';
 import { swirlChannel, traceSwirl } from './swirl-channel.js';
 import { carryChips } from './taiji-materials.js';
@@ -117,6 +120,7 @@ function __elSurfMake(F, meshes, color) {
       const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.82, side: THREE.DoubleSide, depthWrite: false }));
       m.material.userData.__fire = true;
       m.userData.coat = true; m.raycast = function () {}; m.frustumCulled = false; m.renderOrder = 3; o.add(m);
+      __iceLight(m,true);
       U.kids.push({ m, list });
     }
     for (let i = 0; i < Math.min(10, U.pts.length); i++) U.sprs.push(__elSpr(__elTex, [0.9, 0.97, 1], THREE.AdditiveBlending));
@@ -142,6 +146,7 @@ function __elSurfStep(U, age, fade, show, footZ) {
     const gr = Math.min(1, age / 0.7), g = (gr * gr * (3 - 2 * gr)) * Math.min(1, fade * 1.5);
     for (const K of U.kids) {
       K.m.visible = show; K.m.material.opacity = 0.82 * Math.min(1, fade * 1.5);
+      K.m.ridgeStep(age,g);
       if (K.g === g) continue; K.g = g;
       const a = K.m.geometry.attributes.position.array;
       K.list.forEach((sh, k) => {
@@ -216,22 +221,21 @@ function __elEncase(body, seed, color) {
   const grp = new THREE.Group(); grp.position.copy(mid); grp.userData.coat = true;
   const mat = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.42, side: THREE.DoubleSide, depthWrite: false }); mat.userData.__fire = true;
   const shell = new THREE.Mesh(g, mat); shell.raycast = function () {}; shell.renderOrder = 6;
-  const edges = new THREE.LineSegments(new THREE.EdgesGeometry(g, 12), new THREE.LineBasicMaterial({ color: 0xeaf6ff, transparent: true, opacity: 0.7, depthWrite: false })); edges.raycast = function () {}; edges.renderOrder = 7;
-  grp.add(shell, edges); body.add(grp);
-  const corners = []; for (const [key] of pull) { const [x, y, z] = key.split(',').map(Number); if (z > 0) corners.push(new THREE.Vector3(x, y, z)); }
+  __iceLight(shell,false);
+  grp.add(shell); body.add(grp);
   const glints = []; for (let i = 0; i < 8; i++) { const v = new THREE.Vector3().fromBufferAttribute(P, Math.floor(h(i, 9) * P.count)); glints.push({ v, s: __elSpr(__elTex, [0.9, 0.97, 1], THREE.AdditiveBlending) }); }
-  return { grp, shell, edges, glints, mid, minZ };
+  return { grp, shell, glints, mid, minZ };
 }
 function __elEncaseStep(E, age, fade, show, melt) {
   // FREEZE: the block rises from the ground; THAW (melt 0 → 1): it sinks back into it, spreading a little, clearing
   const gr = Math.min(1, age / 0.6), up = 1 - Math.pow(1 - gr, 3), sz = (0.05 + 0.95 * up) * (1 - 0.95 * Math.pow(melt, 1.4)), sx = (0.85 + 0.15 * up) * (1 + 0.12 * melt);
   E.grp.visible = show; E.grp.scale.set(sx, sx, sz); E.grp.position.z = E.mid.z + E.minZ * (1 - sz);
-  E.shell.material.opacity = 0.42 * Math.min(1, fade * 1.4); E.edges.material.opacity = 0.7 * Math.min(1, fade * 1.4);
+  E.shell.material.opacity = 0.42 * Math.min(1, fade * 1.4); E.shell.ridgeStep(age,gr*fade*(1-melt));
   E.glints.forEach((q, i) => { const tw = Math.pow(Math.max(0, Math.sin(Math.PI * ((age * 0.4 + i * 0.29) % 1))), 14) * fade * gr; q.s.visible = show && tw > 0.04; if (q.s.visible) { q.s.position.copy(E.shell.localToWorld(__elW.copy(q.v))); q.s.scale.setScalar(0.1 + 0.3 * tw); q.s.material.opacity = tw; } });
 }
 function __elEncaseDrop(E) {
   if (E.grp.parent) E.grp.parent.remove(E.grp);
-  E.shell.geometry.dispose(); E.shell.material.dispose(); E.edges.geometry.dispose(); E.edges.material.dispose();
+  E.shell.geometry.dispose(); E.shell.material.dispose();
   for (const q of E.glints) { scene.remove(q.s); q.s.material.dispose(); }
 }
 `;
@@ -480,13 +484,19 @@ const __elVayo = ${vayoPoints.toString()};${field?'\nconst __fieldRate = '+taiji
 const __elWind = ${safeJson((flow && flow.wind) || [0, 0])};
 ${flown?FLOW_GLYPHS_SRC:''};` : ''}${bolts ? `
 ${blackFlash?'const __mountBlackFlash = '+mountBlackFlash.toString()+';':''}
+const __elBoltMesh = ${boltMesh.toString()};
 const __BOLT = ${safeJson(BOLT_SHAPE)};
 const kokusenBolts = (() => { const TAU = 6.283185307179586, frac = (x) => x - Math.floor(x), h3 = (a, b, c) => frac(Math.sin(a * 12.9898 + b * 78.233 + c * 37.719) * 43758.5453); return ${kokusenBolts.toString()}; })();` : ''}
-const __elTex = (() => { const cv = document.createElement('canvas'); cv.width = cv.height = 128; const x = cv.getContext('2d'); const g = x.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.25, 'rgba(255,255,255,0.5)'); g.addColorStop(0.6, 'rgba(255,255,255,0.13)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.beginPath(); x.arc(64, 64, 64, 0, 7); x.fill(); return new THREE.CanvasTexture(cv); })();
+const __elTex = ${lightMapSource()};
 ${transits.length ? `${transitSrc(transits)}
 ` : ''}${wreck ? `${wreckScript()}
-` : ''}${wake?`const __statusWake=(${mountStatusWake.toString()})(THREE,scene,window,__elTex,${mountWake.toString()},${flown||chips?'__elVayoEnv':vayoEnvelope.toString()},${powerWakeSource()});
+` : ''}${wake?`const __statusWake=(${mountStatusWake.toString()})(THREE,scene,window,${lightMapSource(true)},${mountWake.toString()},${flown||chips?'__elVayoEnv':vayoEnvelope.toString()},${powerWakeSource()});
 `:''}const __elLive = {}, __elDying = {};   // '<who>|<is>' → what draws it; and what is fading out
+${all.some(x=>x.ice) ? `
+const __iceRidges = ${iceRidges.toString()};
+const __iceLight = (mesh, shard) => __iceRidges(THREE,mesh,shard,
+  typeof __mojParticles==='undefined'?{}:__mojParticles,
+  typeof renderer==='undefined'?null:renderer.domElement);` : ''}
 ${surf || encase ? `${SURF}` : ''}${encase ? `
 ${ENCASE}` : ''}
 ${shield ? `// a SHIELD: a half-sphere of hex cells (top-down on its cap, round its wall below), a fresnel rim, the shader noise
@@ -574,7 +584,7 @@ ${smoothNormalsSrc('__elNormals')}` : ''}function __elMake(e, is, st) {
     D.still=window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
   }`:''}
   ${filaments?`if(K.filaments){
-    D.filaments=__mountFilaments(THREE,scene,camera,K.filaments,base,window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches);
+    D.filaments=__mountFilaments(THREE,scene,camera,K.filaments,base,window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches,1,${fineSource},${strokeSource});
     D.tint=base;
   }`:''}
   if (K.coat) {
@@ -602,10 +612,8 @@ ${blackFlash?`
       D.flash=__mountBlackFlash(THREE,scene,camera,kokusenBolts,__BOLT,gc,K.bolts.width,__elSeed(e.id),
         window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches);
     }else{`:''}
-    const rib = (mat, order) => { mat.userData.__fire = true; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(segs * 18), 3)); const m = new THREE.Mesh(g, mat); m.frustumCulled = false; m.raycast = function () {}; m.renderOrder = order; scene.add(m); return m; };
-    D.glow = rib(new THREE.MeshBasicMaterial({ color: new THREE.Color(gc[0], gc[1], gc[2]), side: THREE.DoubleSide, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.55 }), 4);
-    // the stroke: black (kokusen's flash), or white-hot over the glow (lightning)
-    D.ribbon = rib(K.bolts.bright ? new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }) : new THREE.MeshBasicMaterial({ color: 0x000000, side: THREE.DoubleSide, transparent: true, depthWrite: false }), 5);
+    D.ribbon=__elBoltMesh(THREE,camera,${strokeSource},segs,gc,5,!!K.bolts.bright);
+    scene.add(D.ribbon);
     ${blackFlash?"}":""}
   }` : ''}${surf ? `
   if (meshes.length) {
@@ -641,7 +649,7 @@ function __elDrop(D) {
   ${swirl?'D.swirl?.drop();':''}
   ${filaments?'D.filaments?.dispose();':''}
   ${blackFlash?'D.flash?.dispose();':''}
-  for (const r of [D.ribbon, D.glow]) if (r) { scene.remove(r); r.geometry.dispose(); r.material.dispose(); }${drift ? `
+  if (D.ribbon) { const r=D.ribbon; scene.remove(r); r.geometry.dispose(); r.material.dispose(); }${drift ? `
   D.drifts.forEach(__sprDrop); for (const q of D.cloud) { scene.remove(q.c); q.c.material.dispose(); }` : ''}${surf ? `
   for (const U of D.surf) __elSurfDrop(U);` : ''}${encase ? `
   if (D.encase) __elEncaseDrop(D.encase);` : ''}
@@ -649,21 +657,7 @@ function __elDrop(D) {
   if (D.aura) __elAU.drop(D.aura);` : ''}${shield ? `
   if (D.shield) { scene.remove(D.shield); D.shield.geometry.dispose(); D.shield.material.dispose(); }` : ''}${surf ? `
   if (D.boil) __elSurfDrop(D.boil);` : ''}
-}${bolts ? `
-const __elA = new THREE.Vector3(), __elB = new THREE.Vector3(), __elD = new THREE.Vector3(), __elV = new THREE.Vector3(), __elS = new THREE.Vector3();
-// one ribbon of strokes: each segment a quad facing the camera, as wide at each end as its node's thickness
-function __elStroke(mesh, bolts, width) {
-  const pos = mesh.geometry.attributes.position, a = pos.array; let i = 0;
-  for (const b of bolts) for (let k = 1; k < b.nodes.length; k++) {
-    __elA.fromArray(b.nodes[k - 1]); __elB.fromArray(b.nodes[k]);
-    const wa = b.w > 0 ? width * b.t[k - 1] : 0, wb = b.w > 0 ? width * b.t[k] : 0;
-    __elD.subVectors(__elB, __elA); __elV.subVectors(camera.position, __elA); __elS.crossVectors(__elD, __elV).normalize();
-    const sa = [__elS.x * wa, __elS.y * wa, __elS.z * wa], sb = [__elS.x * wb, __elS.y * wb, __elS.z * wb];
-    const q = [__elA.x - sa[0], __elA.y - sa[1], __elA.z - sa[2], __elA.x + sa[0], __elA.y + sa[1], __elA.z + sa[2], __elB.x + sb[0], __elB.y + sb[1], __elB.z + sb[2], __elB.x - sb[0], __elB.y - sb[1], __elB.z - sb[2]];
-    for (const j of [0, 1, 2, 0, 2, 3]) { a[i++] = q[j * 3]; a[i++] = q[j * 3 + 1]; a[i++] = q[j * 3 + 2]; }
-  }
-  pos.needsUpdate = true;
-}` : ''}
+}
 // the feet of a character: its eye above them, or half its height, else where it stands
 function __elFoot(e) { const p = e.transform.pos, r = e.rule || {}, b = e.body || {}; return [p[0], p[1], p[2] - (Number.isFinite(r.eye) ? r.eye : Array.isArray(b.size) ? b.size[2] / 2 : Number.isFinite(b.radius) ? b.radius : 0)]; }
 function __stepStatus() {
@@ -742,7 +736,7 @@ function __elDraw(D, e, K, age, fade, show, melt) {
       // lights differ in size by their place in the wave
       const vary = 0.7 + 0.6 * (((Math.sin(i * 12.9898) * 43758.5453) % 1 + 1) % 1);
       const sz = wv.size * (wv.count * wv.trail > 1 ? vary : 1) * (0.35 + 0.65 * Math.min(1, b.w));
-      s.scale.set(sz, sz, 1); s.material.opacity = Math.min(1, 0.3 + 0.7 * b.w) * fade;
+      s.scale.set(sz, sz, 1); s.material.opacity = Math.min(1, b.w * (1.6 - .6 * b.w)) * fade;
     }
   }${drift ? `
   ${flown ? 'const E = D.drifts.some((P) => P.S.flow) ? __elVayoEnv(cc, { floor: cc[2], wind: __elWind, n: 12, size: 0.5 }) : null;'+(field?'\n  if(E && K.wake?.shear!==undefined && (K.wake.mode==="spiral" || K.wake.mode==="twin")) E.turnRate=(base,r,core)=>__fieldRate(base*K.wake.spin,r,K.wake.shear,core,core*.5);':'')+'\n  D.drifts.forEach((P) => __sprStep(P, P.S.flow && E ? __elVayo(P.S, E, age, true) : __spray(P.S, cc, age, true), fade, show));' : 'D.drifts.forEach((P) => __sprStep(P, __spray(P.S, cc, age, true), fade, show));'}
@@ -756,8 +750,9 @@ function __elDraw(D, e, K, age, fade, show, melt) {
   if (D.ribbon) {
     // lightning: a thin white-hot core in a wide glow; kokusen: the black stroke over a narrow one
     const hot = !!K.bolts.bright;
-    D.ribbon.visible = D.glow.visible = show; D.ribbon.material.opacity = fade; D.glow.material.opacity = (hot ? 0.4 : 0.55) * fade;
-    if (show) { const bolts = kokusenBolts(cc, age, __BOLT); __elStroke(D.ribbon, bolts, K.bolts.width * (hot ? 0.5 : 1)); __elStroke(D.glow, bolts, K.bolts.width * (hot ? 2.2 : 2.6)); }
+    D.ribbon.visible=show;
+    if(show)D.ribbon.drawBolt(kokusenBolts(cc,age,__BOLT),K.bolts.width*(hot?.5:1),
+      hot?4.4:2.6,fade,(hot?.4:.55)*fade,age);
   }` : ''}${surf ? `
   for (const U of D.surf) __elSurfStep(U, age, fade, show, cc[2]);` : ''}${encase ? `
   if (D.encase) __elEncaseStep(D.encase, age, fade, show, melt);` : ''}

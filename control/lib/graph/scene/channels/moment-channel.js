@@ -1,3 +1,7 @@
+import { boltMesh } from './element-strokes.js';
+import { strokeSource } from './stroke.js';
+import { lightMapSource } from './light-profile.js';
+import { pressureWave } from './pressure-wave.js';
 import { traceSwirl, swirlChannel } from './swirl-channel.js';
 import { solarChannel } from './solar-channel.js';
 import {driverSource} from '../../playscape/elements/impact-drivers.js';
@@ -85,17 +89,17 @@ export const FLOW_GLYPHS_SRC = `(window.__mojGlyphs.tongue || Object.assign(wind
 // the particle glyphs, drawn white (a sprite's colour tints them); additive ones glow, the rest lie over the scene
 export const GLYPHS_SRC = `window.__mojGlyphs || (window.__mojGlyphs = (() => {
   const mk = (draw) => { const cv = document.createElement('canvas'); cv.width = cv.height = 64; const x = cv.getContext('2d'); x.fillStyle = x.strokeStyle = '#fff'; draw(x); return new THREE.CanvasTexture(cv); };
-  const rad = (x, stops) => { const g = x.createRadialGradient(32, 32, 0, 32, 32, 32); for (const [o, a] of stops) g.addColorStop(o, 'rgba(255,255,255,' + a + ')'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); };
+  const glow = ${lightMapSource()}, dust = ${lightMapSource(true)};
   return {
-    dot: { tex: mk((x) => rad(x, [[0, 1], [0.25, 0.5], [0.6, 0.12], [1, 0]])), add: true },
-    soft: { tex: mk((x) => rad(x, [[0, 0.9], [0.45, 0.4], [1, 0]])), add: false },
-    streak: { tex: mk((x) => { const g = x.createLinearGradient(0, 0, 64, 0); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.75, 'rgba(255,255,255,0.9)'); g.addColorStop(1, 'rgba(255,255,255,1)'); x.fillStyle = g; x.beginPath(); x.ellipse(32, 32, 31, 4, 0, 0, 7); x.fill(); }), add: true, stretch: true },
+    dot: { tex: glow, add: true },
+    soft: { tex: dust, add: false },
+    streak: { tex: mk((x) => { const g = x.createLinearGradient(0, 0, 64, 0); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.75, 'rgba(255,255,255,0.9)'); g.addColorStop(1, 'rgba(255,255,255,1)'); x.fillStyle = g; for (let i = 1; i <= 8; i++) { x.globalAlpha = .15 + .26 * (1 - i/8); x.beginPath(); x.ellipse(32, 32, 31, 1 + i * 1.7, 0, 0, 7); x.fill(); } }), add: true, stretch: true },
     drop: { tex: mk((x) => { x.globalAlpha = 0.85; x.beginPath(); x.moveTo(6, 32); x.quadraticCurveTo(40, 25, 52, 27); x.arc(52, 32, 5, -Math.PI / 2, Math.PI / 2); x.quadraticCurveTo(40, 39, 6, 32); x.fill(); }), add: false, stretch: true },
     flake: { tex: mk((x) => { x.lineWidth = 3; x.lineCap = 'round'; x.translate(32, 32); for (let i = 0; i < 6; i++) { x.rotate(Math.PI / 3); x.beginPath(); x.moveTo(0, 0); x.lineTo(0, 26); x.moveTo(0, 14); x.lineTo(7, 20); x.moveTo(0, 14); x.lineTo(-7, 20); x.stroke(); } }), add: false },
     leaf: { tex: mk((x) => { x.beginPath(); x.moveTo(6, 32); x.quadraticCurveTo(32, 6, 58, 32); x.quadraticCurveTo(32, 58, 6, 32); x.fill(); x.globalCompositeOperation = 'destination-out'; x.lineWidth = 2; x.beginPath(); x.moveTo(8, 32); x.lineTo(56, 32); x.stroke(); }), add: false },
-    spark: { tex: mk((x) => { rad(x, [[0, 1], [0.12, 0.6], [0.35, 0.08], [1, 0]]); x.beginPath(); for (let i = 0; i < 8; i++) { const a = (i * Math.PI) / 4, r = i % 2 ? 7 : 31; x.lineTo(32 + r * Math.cos(a), 32 + r * Math.sin(a)); } x.closePath(); x.fill(); }), add: true },
+    spark: { tex: glow, add: true },
     chip: { tex: mk((x) => { x.beginPath(); [[14, 18], [40, 10], [54, 30], [44, 52], [18, 48], [8, 32]].forEach(([a, b]) => x.lineTo(a, b)); x.closePath(); x.fill(); }), add: false },
-    star: { tex: mk((x) => { rad(x, [[0, 1], [0.3, 0.55], [0.7, 0.1], [1, 0]]); x.beginPath(); for (let i = 0; i < 32; i++) { const a = (i * Math.PI) / 16, r = i % 2 ? 9 : 22 + ((i * 7) % 10); x.lineTo(32 + r * Math.cos(a), 32 + r * Math.sin(a)); } x.closePath(); x.fill(); }), add: true },
+    star: { tex: glow, add: true },
   };
 })())`;
 
@@ -115,7 +119,7 @@ function __sprStep(P, pts, fade, show) {
   const sz = renderer.domElement;
   pts.forEach((q, i) => {
     const s = P.sprs[i], r = P.rings[i];
-    if (r) { r.visible = show && q.ring >= 0; if (r.visible) { r.position.set(q.p[0], q.p[1], q.p[2] + 0.01); r.scale.setScalar(0.03 + 0.16 * q.ring); r.material.opacity = 0.7 * (1 - q.ring) * fade; } }
+    if (r) { r.visible = show && q.ring >= 0; if (r.visible) { r.position.set(q.p[0], q.p[1], q.p[2] + 0.01); r.scale.setScalar(0.03 + 0.16 * q.ring); r.material.opacity = 0.59 * Math.min(1, q.ring * 9) * (1 - q.ring) ** 2 * fade; } }
     if (!show || q.w * fade < 0.02) { s.visible = false; return; }
     s.visible = true; s.position.set(q.p[0], q.p[1], q.p[2]); s.material.opacity = Math.min(1, q.w) * fade;
     if (P.S.ramp) {
@@ -128,7 +132,7 @@ function __sprStep(P, pts, fade, show) {
       __sprA.set(q.p[0], q.p[1], q.p[2]).project(camera); __sprB.set(q.p[0] + q.v[0] * 0.05, q.p[1] + q.v[1] * 0.05, q.p[2] + q.v[2] * 0.05).project(camera);
       const dx = (__sprB.x - __sprA.x) * sz.width, dy = (__sprB.y - __sprA.y) * sz.height, sp = Math.hypot(q.v[0], q.v[1], q.v[2]);
       s.material.rotation = Math.atan2(dy, dx); s.scale.set(q.s * Math.min(5, 1.5 + sp * 0.3), q.s * 0.5, 1);
-    } else { s.material.rotation = q.rot; s.scale.set(q.s, q.s, 1); }
+    } else { s.material.rotation = q.rot; const size = q.s * (P.S.glyph === 'spark' ? 1.65 : 1); s.scale.set(size, size, 1); }
   });
 }
 function __sprDrop(P) { for (const s of P.sprs) { scene.remove(s); s.material.dispose(); } for (const r of P.rings) { scene.remove(r); r.geometry.dispose(); r.material.dispose(); } }`;
@@ -142,6 +146,7 @@ export function momentScript(kinds, { fx = false, fps = false, cel = false, aura
   return `
 // MOMENTS: a puff where it was put (${K.join(', ') || 'none'})${boom ? ', explosions (each carries its parts)' : ''}${shake ? ', and the camera shaking' : ''}, once each, on the world clock
 ${elemental ? 'const __moDrivers = '+driverSource(K)+';const __moElement = '+elementBurst.toString()+';' : ''}
+${boom || K.length ? 'const __moWave = ' + pressureWave.toString() + ';' : ''}
 const __MO = ${safeJson(spec)};${fx ? `
 const __moTint = (M) => { const c = M.color; if (Array.isArray(c)) return c; if (typeof c === 'string' && c[0] === '#') return [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16) / 255); return __FXLR.tint[M.spec ? 'explosion' : M.is] || [1, 0.92, 0.8]; };` : ''}
 const __moCol = ${safeJson(FIRE_COLORANTS)};
@@ -168,18 +173,11 @@ function __moFlowEnv(S, at, sc) {
 }` : ''}
 ${SPRAY_SRC.replace(/__spr/g, '__moSpr')}${bolt ? `
 const __moBolt = ${strikeBolt.toString()};
-const __moA = new THREE.Vector3(), __moB = new THREE.Vector3(), __moD = new THREE.Vector3(), __moV = new THREE.Vector3(), __moS = new THREE.Vector3();
-// a bolt's strokes: a quad a segment, facing the camera, as wide at each end as its node's thickness
-function __moStroke(mesh, bolts, width) {
-  const pos = mesh.geometry.attributes.position, a = pos.array; let i = 0;
-  for (const b of bolts) for (let k = 1; k < b.nodes.length; k++) {
-    __moA.fromArray(b.nodes[k - 1]); __moB.fromArray(b.nodes[k]);
-    const wa = width * b.t[k - 1] * b.w, wb = width * b.t[k] * b.w;
-    __moD.subVectors(__moB, __moA); __moV.subVectors(camera.position, __moA); __moS.crossVectors(__moD, __moV).normalize();
-    const q = [__moA.x - __moS.x * wa, __moA.y - __moS.y * wa, __moA.z - __moS.z * wa, __moA.x + __moS.x * wa, __moA.y + __moS.y * wa, __moA.z + __moS.z * wa, __moB.x + __moS.x * wb, __moB.y + __moS.y * wb, __moB.z + __moS.z * wb, __moB.x - __moS.x * wb, __moB.y - __moS.y * wb, __moB.z - __moS.z * wb];
-    for (const j of [0, 1, 2, 0, 2, 3]) { a[i++] = q[j * 3]; a[i++] = q[j * 3 + 1]; a[i++] = q[j * 3 + 2]; }
-  }
-  pos.needsUpdate = true;
+const __moMesh = ${boltMesh.toString()};
+function __moStroke(mesh, bolts, width, phase, power, age, sm) {
+  mesh.drawBolt(bolts,width*power,(2.3+2*phase)/power,
+    power*sm(phase*8)*(1-sm((phase-.31)/.36)),
+    .47*power*sm(phase*6)*(1-sm((phase-.27)/.61)),age,phase);
 }` : ''}${light ? `
 // one light, made at the start so no material recompiles when a moment flashes; the brightest moment has it
 const __moLight = new THREE.PointLight(0xffffff, 0, 16, 1.5); scene.add(__moLight);` : ''}${shake ? `
@@ -218,7 +216,7 @@ ${elemental ? `  if(S.element){
   if (S.star) { const c = col && S.star.key ? col : S.star.color || [1, 0.97, 0.88]; I.star = new THREE.Sprite(mat(new THREE.SpriteMaterial({ map: __moGlyph.star.tex, color: new THREE.Color(c[0], c[1], c[2]), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }))); I.star.raycast = function () {}; I.star.renderOrder = 10; scene.add(I.star); I.extra.push(I.star); }
   // its rings: along the ground, or (air) a ring of air round the middle
   I.rings = (S.rings || (S.ring ? [S.ring] : [])).map((R) => {
-    const m = R.air ? new THREE.Sprite(mat(new THREE.SpriteMaterial({ map: __moAir, color: 0xeef6ff, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }))) : new THREE.Mesh(new THREE.RingGeometry(R.dark ? 0.7 : 0.88, 1, 48), mat(new THREE.MeshBasicMaterial({ color: R.dark ? 0x000000 : 0xd8ecff, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: R.dark ? THREE.NormalBlending : THREE.AdditiveBlending })));
+    const m = !R.dark && !R.air ? __moWave(THREE, R.inward ? 'inward' : M.is === 'splash' ? 'water' : 'blast') : R.air ? new THREE.Sprite(mat(new THREE.SpriteMaterial({ map: __moAir, color: 0xeef6ff, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }))) : new THREE.Mesh(new THREE.RingGeometry(0.7, 1, 48), mat(new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.NormalBlending })));
     m.position.set(at[0], at[1], at[2] + (R.air ? 0.8 : 0.015) * I.sc); m.raycast = function () {}; m.visible = false; scene.add(m); I.extra.push(m); return [R, m];
   });${pool ? `
   if (S.pool) { const c = S.pool.color || [1, 0.9, 0.7]; I.pool = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mat(new THREE.MeshBasicMaterial({ map: S.pool.square ? __moFi.square : __moFi.pool, color: new THREE.Color(c[0], c[1], c[2]), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }))); I.pool.position.set(at[0], at[1], at[2] + 0.02); I.pool.raycast = function () {}; I.pool.visible = false; scene.add(I.pool); I.extra.push(I.pool); }` : ''}${bloom ? `
@@ -227,9 +225,8 @@ ${elemental ? `  if(S.element){
   if (S.comic) { I.comic = new THREE.Sprite(mat(new THREE.SpriteMaterial({ map: __moComic(S.comic.spikes), transparent: true, depthWrite: false }))); I.comic.raycast = function () {}; I.comic.renderOrder = 12; I.comic.visible = false; scene.add(I.comic); I.extra.push(I.comic); }` : ''}${bolt ? `
   if (S.bolt) {
     let segs = 0; for (const b of __moBolt(at, S.bolt.h, 0)) segs += b.nodes.length - 1;
-    const rib = (m, order) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(segs * 18), 3)); const r = new THREE.Mesh(g, mat(m)); r.frustumCulled = false; r.raycast = function () {}; r.renderOrder = order; scene.add(r); I.extra.push(r); return r; };
-    I.glow = rib(new THREE.MeshBasicMaterial({ color: new THREE.Color(0.55, 0.7, 1), side: THREE.DoubleSide, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }), 10);
-    I.core = rib(new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }), 11);
+    I.core=__moMesh(THREE,camera,${strokeSource},segs,[.55,.7,1],11);
+    scene.add(I.core);I.extra.push(I.core);
   }` : ''}${aura ? `
   if (S.aura) I.aura = __moAU.make(S.aura.A, col || S.color || [1, 0.6, 0.2]);` : ''}
   return I;
@@ -242,14 +239,17 @@ function __moStep(I, age) {
   // a scaled one: every point out from the spot, every size, by its scale
   const big = (pts) => (sc === 1 ? pts : pts.map((q) => ({ ...q, p: [at[0] + (q.p[0] - at[0]) * sc, at[1] + (q.p[1] - at[1]) * sc, at[2] + (q.p[2] - at[2]) * sc], s: q.s * sc })));
   I.sprays.forEach((P,j) => __moSprStep(P, ${elemental?'I.element?.fire ? big(I.element.fire.spray(j,P.S.count,age,S.dur)) : ':''}${flow ? 'P.F && I.E ? __moVayo(P.F, I.E, age, false) : ' : ''}big(__moSpray(P.S, at, age, false)), 1, true));
-  if (I.star) { const u = (age - (S.star.delay || 0)) / S.star.life; I.star.visible = u >= 0 && u < 1; I.star.position.set(at[0], at[1], at[2] + S.star.z * sc); const k = sm(u * 4) * (1 - u); I.star.scale.setScalar(sc * S.star.size * (0.4 + 0.8 * Math.sqrt(Math.max(0, Math.min(1, u))))); I.star.material.opacity = Math.min(1, 1.6 * k); I.star.material.rotation = age * 0.6; }
+  if (I.star) { const u = (age - (S.star.delay || 0)) / S.star.life; I.star.visible = u >= 0 && u < 1; I.star.position.set(at[0], at[1], at[2] + S.star.z * sc); const k = sm(u * (S.bolt ? 9 : 6)) * (1 - sm((u - .13) / .87)); I.star.scale.setScalar(sc * S.star.size * (0.4 + 0.8 * Math.sqrt(Math.max(0, Math.min(1, u))))); I.star.material.opacity = .94 * k; I.star.material.rotation = age * 0.6; }
 ${pool ? `  if (I.pool) { const P = S.pool, u = (age - (P.delay || 0)) / P.life; I.pool.visible = u >= 0 && u < 1; if (I.pool.visible) { I.pool.scale.setScalar(P.r * sc * (0.7 + 0.3 * sm(u * 5))); I.pool.material.opacity = P.k * 0.8 * sm(u * 12) * (1 - u) * (1 - u); } }
 ` : ''}${bloom ? `  if (I.bloom) { const B = S.bloom, u = (age - (B.delay || 0)) / B.life; I.bloom.visible = u >= 0 && u < 1; if (I.bloom.visible) { I.bloom.position.set(at[0], at[1], at[2] + B.z * sc); I.bloom.scale.setScalar(B.size * sc * (0.75 + 0.25 * sm(u * 3))); I.bloom.material.opacity = B.k * 0.9 * sm(u * 10) * (1 - u); } }
 ` : ''}  for (const [R, m] of I.rings) {
     // out along the ground (a scorch ring quick, then still), in to the middle, or swelling round it
     const u = (age - (R.delay || 0)) / R.life; m.visible = u >= 0 && u < 1; if (!m.visible) continue;
-    const r = R.inward ? R.r * (1 - u) + 0.05 : 0.05 + R.r * (R.dark ? Math.sqrt(Math.min(1, u * 3)) : Math.sqrt(u));
-    m.scale.set(r * sc * (R.air ? 2 : 1), r * sc * (R.air ? 2 : 1), 1); m.material.opacity = R.dark ? 0.55 * (1 - u) : R.inward ? 0.4 + 0.6 * u : 0.7 * Math.pow(1 - u, 1.5);
+    if (m.userData.wave) {
+      m.scale.setScalar(R.r * sc); m.userData.wave(u); continue;
+    }
+    const r = .05 + R.r * (R.dark ? Math.sqrt(Math.min(1, u * 3)) : 1 - (1 - u) ** 3);
+    m.scale.set(r * sc * (R.air ? 2 : 1), r * sc * (R.air ? 2 : 1), 1); m.material.opacity = sm(u * 10) * (R.dark ? .5 * (1 - u) : .58 * (1 - sm(u)));
   }${boom ? `
   if (I.scorch) { const R = S.scorch, u = (age - R.delay) / R.life; I.scorch.visible = u >= 0 && u < 1; if (I.scorch.visible) { I.scorch.scale.setScalar(R.r * sc * (0.6 + 0.4 * sm(u * 8))); I.scorch.material.opacity = 0.7 * sm(u * 10) * (1 - sm((u - 0.6) / 0.4)); } }
   if (I.comic) {
@@ -260,10 +260,11 @@ ${pool ? `  if (I.pool) { const P = S.pool, u = (age - (P.delay || 0)) / P.life;
     }
   }` : ''}${bolt ? `
   if (I.core) {
-    // struck again flicks times over its life, each a new path, dark between strikes
-    const B = S.bolt, per = B.life / B.flicks, n = Math.floor(age / per), on = age < B.life && (age % per) / per < 0.62;
-    I.core.visible = I.glow.visible = on;
-    if (on) { const bs = __moBolt(at, B.h, n); __moStroke(I.core, bs, B.width); __moStroke(I.glow, bs, B.width * 3.2); I.glow.material.opacity = 0.6; }
+    // Write the trunk before its forks. The soft return stroke outlasts the core.
+    const B = S.bolt, per = B.life / B.flicks, n = Math.floor(age / per), phase = age / per - n, on = age < B.life && phase < .88;
+    I.core.visible = on;
+    if (on) { const bs = __moBolt(at, B.h, n); const power = 1 / (1 + .18 * n);
+      __moStroke(I.core,bs,B.width,phase,power,age,sm); }
   }` : ''}
 }
 function __moDrop(I) {${aura ? ' if (I.aura) __moAU.drop(I.aura);' : ''} I.sprays.forEach(__moSprDrop); for (const m of I.extra) { scene.remove(m); if (m.geometry) m.geometry.dispose(); m.material.dispose(); } }
@@ -290,7 +291,7 @@ ${flow ? `  // the world's bursts, each the flow's blast as big as its reach (a 
     const S = M.spec || __MO[M.is]; if (!S) continue;
     const key = M.is + '|' + M.t0 + '|' + M.at.join(',');
     if (!__moLive[key] && age >= 0 && age < S.dur) __moLive[key] = __moMake(M);${light ? `
-    if (S.light) { const u = (age - (S.light.delay || 0)) / S.light.life; if (u >= 0 && u < 1) { const k = S.light.k * ${elemental?'(__moLive[key]?.element?.fire?.K.light(0,age) ?? 1) * ':''}(M.scale || 1) * (1 - u) * (1 - u); if (k > lk) { lk = k; __moLight.position.set(M.at[0], M.at[1], M.at[2] + S.light.z * (M.scale || 1)); }${fx ? `
+    if (S.light) { const u = (age - (S.light.delay || 0)) / S.light.life; if (u >= 0 && u < 1) { const rise = Math.min(1, u * 13), k = rise * rise * (3 - 2 * rise) * S.light.k * ${elemental?'(__moLive[key]?.element?.fire?.K.light(0,age) ?? 1) * ':''}(M.scale || 1) * (1 - u) * (1 - u); if (k > lk) { lk = k; __moLight.position.set(M.at[0], M.at[1], M.at[2] + S.light.z * (M.scale || 1)); }${fx ? `
       // the effect light (fxLight): every moment's own, tinted by its colour, else its kind's
       __fxlPush([M.at[0], M.at[1], M.at[2] + S.light.z * (M.scale || 1)], __moTint(M), __FXLR.moment * k, (__FXLR.momentReach * (M.scale || 1)) ** 2);` : ''} } }` : ''}
   }

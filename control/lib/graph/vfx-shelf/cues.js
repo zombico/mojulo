@@ -1,3 +1,5 @@
+import { orchestrate, orchestrations } from './orchestration.js';
+import { rankedEffects } from './families.js';
 import { registry, score } from './registry.js';
 // The shelf returns separate beats. The caller owns their triggers and lifetime.
 // Always send preset names to the cast reader. Feeding it a styled snapshot would
@@ -34,6 +36,11 @@ function cueFor(layer, plan, who, to, duration) {
 
 export function effectRequest(input) {
   object(input, 'vfx');
+  if (input.orchestrate !== undefined) return orchestrate(input);
+  if (input.oem !== undefined) {
+    if (Object.keys(input).length !== 1) throw Error('Use oem alone');
+    return { oem: rankedEffects(input.oem) };
+  }
   if (input.catalog !== undefined) {
     if(Object.keys(input).length!==1)throw Error('Use catalog alone');
     return {catalog:registry(input.catalog)};
@@ -52,7 +59,7 @@ export function effectRequest(input) {
   if (recipe === undefined) {
     if (Object.keys(input).some(k => k !== 'filter')) throw new Error('Choose a recipe or pass only filter');
     if (filter !== undefined) object(filter, 'filter');
-    return { ...(filter===undefined?{swirls:Object.keys(swirls)}:{}), recipes: findEffects(filter).map(({id, family, anchor, element, tier}) => ({id, family, anchor, element, tier})) };
+    return { ...(filter===undefined?{swirls:Object.keys(swirls),orchestrations}:{}), recipes: findEffects(filter).map(({id, family, anchor, element, tier}) => ({id, family, anchor, element, tier})) };
   }
   if (filter !== undefined || typeof recipe !== 'string') throw new Error('Use a recipe id without filter');
   if (options.replace !== undefined) object(options.replace, 'replace');
@@ -63,7 +70,8 @@ export function effectRequest(input) {
     throw new Error('fineness needs solar-invocation and a number in [0,1]');
   const plan = resolveEffect(recipe, {actor: who, ...options});
   plan.timing=score(recipe).map(b=>b.seconds && input.duration!==undefined?{...b,seconds:duration}:b);
-  if (recipe === 'solar-invocation') plan.fineness = fineness ?? .8;
+  if (recipe === 'solar-invocation' && (fineness ?? options.style?.fineness) !== undefined)
+    plan.fineness = fineness ?? options.style.fineness;
   if (who === undefined) {
     if (to !== undefined || input.duration !== undefined) throw new Error('Set who to bind this recipe');
     return {plan};
@@ -78,7 +86,7 @@ export function effectRequest(input) {
   });
   const {layers, ...summary} = plan;
   if (recipe === 'solar-invocation') {
-    const then = { puff: { who, is: 'radiance', solarSeed: plan.cast, fineness: plan.fineness } };
+    const then = { puff: { who, is: 'radiance', solarSeed: plan.cast, ...(plan.fineness !== undefined ? { fineness: plan.fineness } : {}) } };
     readCastEffect('puff', then, 'vfx.solar');
     return { ...summary, bindings, spectacle: { then, duration: 7, reveal: 2.68 },
       usage: 'Use spectacle.then once for the full ground seal or bindings for separate customizable beats. Replacements and duration affect only bindings. Schedule a unit spawn separately at reveal if desired.' };

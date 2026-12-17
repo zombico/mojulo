@@ -1,3 +1,4 @@
+// Re-pinned seven pages for the sky star and sprite light profiles and the moment channel embedded by action-hero and the kitchen sinks.
 // Re-pinned the 18 controllable pages for planted walkers keeping their stride through braking.
 // Re-pinned 2026-12-15 for the 18 pages embedding the shared controllable runtime.
 // Guard gamepad reads and suspend hostile actions when the frame director holds control.

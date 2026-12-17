@@ -345,7 +345,7 @@ function puffOpts(o, w) {
   if (o.solarSeed !== undefined) {
     if (o.is !== 'radiance' || !Number.isInteger(o.solarSeed) || o.solarSeed < 0 || o.solarSeed > 0xffffffff)
       throw new Error(w + '.solarSeed needs radiance and an unsigned 32-bit integer');
-    out.spec = { solarSeed: o.solarSeed, fineness: o.fineness ?? .8, dur: 7 };
+    out.spec = { solarSeed: o.solarSeed, ...(o.fineness !== undefined ? { fineness: o.fineness } : {}), dur: 7 };
   }
   if (o.is !== undefined) { if (!PUFFS.includes(o.is)) throw new Error(`${w}.is is one of: ${PUFFS.join(', ')}`); out.is = o.is; }
   if (o.color !== undefined) out.color = readColor(o.color, `${w}.color`);

@@ -172,6 +172,14 @@ export const JUICE_DIALS = Object.freeze({
   light: [0, 4, '× the light an explosion throws'],
   smoke: [0.2, 4, '× how long soft puffs linger'],
   star: [0.2, 4, '× the impact\'s flash'],
+  strokePx: [0, 8, 'minimum luminous width in CSS pixels'],
+  strokeGain: [0, 2, 'stroke intensity'],
+  variation: [0, 1, 'seeded width variation'],
+  deform: [0, 1, 'bend in local radii'],
+  strokeSeed: [0, 4294967295, 'stroke seed'],
+  wraps: [0, 3, 'pairs of wrapping energy ribbons'],
+  fineness: [0, 1, 'light profile detail, soft at every setting'],
+  density: [0, 2, 'ambient dust and star population multiplier'],
   sparks: [0, 4, '× how many sparks'],
   hue: [0, 180, 'degrees the companions stand round from the attack\'s hue'],
   tint: [0, 1, 'how far grey smoke is pulled toward the effect\'s own pale colour'],
@@ -209,6 +217,7 @@ export function readJuiceStyle(v, where = 'fxStyle') {
   }
   for (const [k, d] of Object.entries(JUICE_DIALS)) {
     if (v[k] === undefined) continue;
+    if ((k === 'strokeSeed' || k === 'wraps') && !Number.isInteger(v[k])) throw new Error(where + '.' + k + ' needs an integer');
     if (d === 'switch') { if (typeof v[k] !== 'boolean') throw new Error(`${where}.${k} is true or false`); out[k] = v[k]; continue; }
     if (!(num(v[k]) && v[k] >= d[0] && v[k] <= d[1])) throw new Error(`${where}.${k} is ${d[2]}, ${d[0]} to ${d[1]}`);
     out[k] = v[k];
@@ -227,6 +236,21 @@ const glyphMap = (Rg, Fl, Fi) => {
   return out;
 };
 
+// The same compact record travels with static skies and playable levels.
+export function particleDirection(style, era, seed = 1) {
+  if (!style || typeof style !== 'object') return null;
+  const F = juiceFloor({ ...style, fidelity: fidelityOfRead(style.fidelity, era) });
+  const strokes = {
+    strokePx: style.strokePx ?? r3(.65 + .9*F.fineness),
+    strokeGain: style.strokeGain ?? 1,
+    variation: style.variation ?? (F.look === 'cel' ? .12 : .24),
+    deform: style.deform ?? (F.look === 'material' ? .08 : .2),
+    strokeSeed: style.strokeSeed ?? (Number.isInteger(seed) ? seed >>> 0 : 1),
+    wraps: Math.round(style.wraps ?? (F.fidelity === 'form' ? 3 : F.fidelity === 'voxel' ? 1 : 2)),
+  };
+  return { ...strokes, fineness: F.fineness, density: F.density, sparks: r3(F.sparkK), rate: F.rate };
+}
+
 /** The floor a composed style asks for: FX_STYLE's shape with its numbers composed, and the composed fields. */
 export function juiceFloor(style) {
   const S = readJuiceStyle(style), Rg = JUICE_LOOKS[S.look], Fl = JUICE_FLAVORS[S.flavor], F = FX_STYLE;
@@ -238,6 +262,11 @@ export function juiceFloor(style) {
   const fps = S.fps !== undefined ? (S.fps || null) : Fi?.fps ?? (Fl.fps === 'every' ? null : Rg.fps);
   return Object.freeze({
     ...F,
+    // Preserve the visual register even on a sparse floor. Particle
+    // density never changes the seeded identities or the game clock.
+    fineness: pick('fineness', r3(({ isekai: .8, cel: .72, material: .76 })[S.look] +
+      (({ voxel: -.22, paint: -.08, form: .12 })[fidelityOfRead(S.fidelity, null)] ?? 0))),
+    density: pick('density', Fi?.sparks ?? 1),
     composed: true, register: S.register, look: S.look, flavor: S.flavor,
     ink: S.ink !== undefined ? (S.ink || null) : Rg.ink,
     echoes: Math.round(pick('echoes', Rg.echoes * Fl.echoes)),
@@ -270,7 +299,7 @@ export function juiceFloor(style) {
 /** What tells one composition from another: its look (values and shape) and its time. */
 export function juiceSignature(F) {
   const look = [F.look, F.cel ? 'cel bands' : 'soft glow', F.ink ? `ink ${F.ink}` : 'no ink', F.companions ? 'companions' : 'one colour', F.halo ? 'halo' : 'no halo', F.motes ? 'motes' : 'no motes', F.tint ? `smoke tinted ${F.tint}` : 'grey smoke', F.comic ? 'comic burst' : 'no burst',
-    ...(F.fidelity ? [`${F.fidelity}${F.pool ? ` pool ${F.pool}` : ''}${F.bloom ? ` bloom ${F.bloom}` : ''}`] : []), `sparks ${F.sparks.glyph}×${F.sparks.count}`, F.trail.life ? `trail ${F.trail.kind} ${F.trail.life}s over ${F.trail.min} m/s` : 'no trail', F.rim.k ? `rim ${F.rim.band ? 'cel band' : `soft p${F.rim.p}`} ×${F.rim.k}` : 'no rim', `smoke ×${F.smokeK}`, `light ×${F.lightK}`, F.fps ? `${F.fps} drawings/s` : 'every frame'].join(' · ');
+    ...(F.fidelity ? [`${F.fidelity}${F.pool ? ` pool ${F.pool}` : ''}${F.bloom ? ` bloom ${F.bloom}` : ''}`] : []), `fineness ${F.fineness} · ambient ×${F.density}`, `sparks ${F.sparks.glyph}×${F.sparks.count}`, F.trail.life ? `trail ${F.trail.kind} ${F.trail.life}s over ${F.trail.min} m/s` : 'no trail', F.rim.k ? `rim ${F.rim.band ? 'cel band' : `soft p${F.rim.p}`} ×${F.rim.k}` : 'no rim', `smoke ×${F.smokeK}`, `light ×${F.lightK}`, F.fps ? `${F.fps} drawings/s` : 'every frame'].join(' · ');
   const time = [`rate ×${F.rate}`, F.charge.time ? `charge ${F.charge.time}s` : 'no charge', `stretch ${F.stretch}`, `arc ${F.arc}`, `${F.echoes} echoes @${F.echoLag}s`, `shake ×${F.shakeK}`, `flash ×${F.starK}`].join(' · ');
   return { look, time };
 }

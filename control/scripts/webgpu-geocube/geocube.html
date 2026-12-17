@@ -139,6 +139,9 @@ const fieldAt = (x, y) => {
 // (dials, for finding the ceiling: ?k= candidates a field cell's side, ?per_m2= tufts a square metre at full cover,
 // ?blades= blades a tuft, ?tall= and ?wide= a blade's size against the page's own, ?reach= metres the grass is drawn to)
 const DIAL = (k, d) => (Number.isFinite(parseFloat(QS.get(k))) ? parseFloat(QS.get(k)) : d);
+// One quality control for the sky, suspended dust and incandescent tips.
+const FINENESS = Math.max(0, Math.min(1, DIAL('fineness', SC.particleStyle?.fineness ?? .8)));
+const DUST_COUNT = Math.max(0, Math.min(96, Math.round(DIAL('dust', 27 * (SC.particleStyle?.density ?? 1)))));
 const K = Math.max(1, Math.round(DIAL('k', 2))), CELL = dx / K, cx = F ? (nx - 1) * K : 0, cy = F ? (ny - 1) * K : 0, REACH = DIAL('reach', 70);
 const PER_M2 = F?.grass ? DIAL('per_m2', F.grass.per_m2) : 0;
 const ACCEPT = F?.grass ? Math.min(65536, Math.round(PER_M2 * CELL * CELL * 65536)) : 0;
@@ -1001,6 +1004,47 @@ fn lamped(p: vec3f, n: vec3f) -> vec3f {
   return l;
 }
 
+// Gaussian core, scattered shoulder, diffuse skirt. Keep a continuous
+// profile at every quality, with no hard cutoff at billboard boundaries.
+const FINENESS: f32 = ${FINENESS.toFixed(4)};
+fn softPoint(d: f32, fine: f32, dust: bool) -> f32 {
+  let edge = max(0.0, 1.0-d);
+  if (dust) { return edge*edge*(0.64*exp(-4.0*d)+0.36*exp(-(1.0+6.0*fine)*d)); }
+  return edge*edge*(0.57*exp(-(36.0+50.0*fine)*d)+0.29*exp(-12.0*d)+0.14*exp(-2.0*d));
+}
+// Stable per-lamp seeds. Only the visible population scales with quality.
+// The first six slots are reserved for rising embers on actual torches.
+struct Fleck { @builtin(position) clip: vec4f, @location(0) uv: vec2f, @location(1) tint: vec3f, @location(2) dust: f32 };
+@vertex fn fleckV(@builtin(vertex_index) i:u32, @builtin(instance_index) ii:u32,
+                  @location(0) source:vec4f, @location(1) energy:vec4f) -> Fleck {
+  let j = i/6u;
+  let ember = j<6u;
+  let activeEmber = j<${Math.min(6,Math.round(6*(SC.particleStyle?.sparks ?? 1)))}u;
+  let h = hash(109u*ii+j+311u);
+  let a = f01(h);
+  let b = f01(h >> 16u);
+  let c = f01(hash(h));
+  let t = u.extra.y * ${Number(SC.particleStyle?.rate ?? 1).toFixed(4)};
+  let life = fract(a + t*(0.32+0.61*b));
+  let drift = vec3f(0.11*sin(0.56*t+7.0*a),0.09*cos(t*0.73+8.0*b),0.16*sin(t*0.37+7.0*c));
+  let delta = select((vec3f(a,b,c)-0.5+drift)*min(2.4,source.w),
+    vec3f(sin(life*6.0+8.0*c)*0.16*life,cos(life*5.0+5.0*b)*0.13*life,life*(0.44+0.6*c)),ember);
+  let centre = source.xyz + delta;
+  let distanceK = 1.0-smoothstep(7.0,21.0,distance(u.eye.xyz,centre));
+  let power = select((0.035+0.10*b*b)/(1.0+dot(delta,delta)*4.0),
+     smoothstep(0.0,0.13,life)*(1.0-smoothstep(0.19,0.94,life))*energy.w*select(0.0,1.0,activeEmber),ember);
+  let uv = array<vec2f,6>(vec2f(-1,-1),vec2f(1,-1),vec2f(-1,1),vec2f(-1,1),vec2f(1,-1),vec2f(1,1))[i%6u];
+  let radius = select(0.012+0.024*c,0.028+0.033*b,ember);
+  var o:Fleck;
+  o.uv = uv;
+  o.clip = u.vp*vec4f(centre+radius*(u.right.xyz*uv.x+u.up.xyz*uv.y*select(1.0,1.65,ember)),1.0);
+  o.tint = select(min(energy.rgb,vec3f(2.0)),vec3f(3.7,1.04,0.18),ember)*power*distanceK;
+  o.dust = select(1.0,0.0,ember);
+  return o;
+}
+@fragment fn fleckF(v:Fleck) -> @location(0) vec4f {
+  return vec4f(v.tint*softPoint(dot(v.uv,v.uv),FINENESS,v.dust>0.5),0.0);
+}
 struct Flame { @builtin(position) clip: vec4f, @location(0) uv: vec2f, @location(1) phase: f32 };
 @vertex fn flameV(@builtin(vertex_index) i: u32, @builtin(instance_index) ii: u32, @location(0) centre: vec3f) -> Flame {
   let uv = array<vec2f,6>(vec2f(-1,-1),vec2f(1,-1),vec2f(-1,1),vec2f(-1,1),vec2f(1,-1),vec2f(1,1))[i];
@@ -1018,7 +1062,7 @@ struct Flame { @builtin(position) clip: vec4f, @location(0) uv: vec2f, @location
   let h = (v.uv.y+0.60)/(1.04+0.09*sin(1.7*t)+0.045*cos(3.5*t));
   let x = v.uv.x - 0.105*h*sin(6.5*h-t) - 0.06*h*sin(12.0*h+t*2.7);
   let d = length(vec2f(x*3.4*(1.0+max(h,0.0)),(h-0.42)*1.83));
-  let glow = exp(-5.7*length(v.uv+vec2f(0,0.18)));
+  let glow = softPoint(dot(v.uv+vec2f(0,0.18),v.uv+vec2f(0,0.18)),FINENESS,false);
   let edge = 1.0-smoothstep(0.68,1.02,d);
   let core = 1.0-smoothstep(0.12,0.74,d);
   let c = vec3f(1,0.31,0.042)*(glow*1.4+edge*2.5) + vec3f(5.8,3.4,0.78)*core;
@@ -1248,10 +1292,18 @@ fn groveWorld(v:GroveInput)->vec3f {
   let d = normalize(u.fwd.xyz + u.right.xyz * v.uv.x * u.right.w + u.up.xyz * v.uv.y * u.up.w);
   var c = skyAt(u, d);
   ${basin ? `c=beyond(d,c);` : ''}
+  let footprint = min(1.0,length(fwidth(d))*220.0);
   if ((u.misc.w & 1u) == 1u) {                       // a night: stars, a cell of the sphere each, fewer toward the horizon
     let g = d * 220.0; let i = vec3i(floor(g)); let f = fract(g) - 0.5;
     let h = hash(u32(i.x * 73856093) ^ u32(i.y * 19349663) ^ u32(i.z * 83492791));
-    c += vec3f(0.9, 0.95, 1.0) * step(0.994, f01(h)) * f01(h >> 16u) * smoothstep(0.38, 0.05, length(f)) * smoothstep(0.02, 0.3, d.z) * 1.6;
+    if (f01(h)>${(1-.006*(SC.particleStyle?.density ?? 1)).toFixed(6)}) {
+      let mag = f01(h >> 16u);
+      let tone = mix(vec3f(0.78,0.86,1.0),vec3f(1.0,0.89,0.76),f01(hash(h)));
+      let r2 = dot(f,f)*4.0;
+      let width = 1.0 + 3.0*footprint*footprint;
+      let profile = softPoint(r2/width,FINENESS,false)*(1.0-smoothstep(0.48,1.0,r2))/width;
+      c += tone*profile*(0.36+5.6*mag*mag)*smoothstep(0.02,0.3,d.z);
+    }
   }
   return shown(c);
 }
@@ -2514,6 +2566,32 @@ function flamePass(uniform,count) {
   const group = bind(pipe,{0:B(uniform)});
   return p => { p.setPipeline(pipe); p.setBindGroup(0,group); p.setVertexBuffer(0,flameVB); p.draw(6,stats.torches); };
 }
+// Lamp dust shares one instanced draw. Skip candles and disabled emitters
+// for the ember slots. Field dust never alters lighting or gameplay.
+function fleckPass() {
+  const rows = [];
+  for (const l of SC.lights.slice(0,stats.lamps)) {
+    if (!(l.intensity>0 && l.range>0)) continue;
+    const torch=flameCentres.some((x,i)=>i%3===0 && i>=3*(SC.candles?.length??0) &&
+      x===l.at[0] && flameCentres[i+1]===l.at[1] && flameCentres[i+2]===l.at[2]);
+    if (!DUST_COUNT && !torch) continue;
+    rows.push(...l.at,l.range,...l.color.map(c=>c*l.intensity),torch?1:0);
+  }
+  if (!rows.length) return ()=>{};
+  const vb=buffer(new Float32Array(rows),GPUBufferUsage.VERTEX);
+  const pipeline=device.createRenderPipeline({layout:'auto',
+    vertex:{module:drawModule,entryPoint:'fleckV',buffers:[{arrayStride:32,stepMode:'instance',
+      attributes:[{shaderLocation:0,offset:0,format:'float32x4'},{shaderLocation:1,offset:16,format:'float32x4'}]}]},
+    fragment:{module:drawModule,entryPoint:'fleckF',targets:[{format:TARGET,blend:{
+      color:{srcFactor:'one',dstFactor:'one'},alpha:{srcFactor:'zero',dstFactor:'one'}}}]},
+    depthStencil:DEPTH(false),multisample:{count:SAMPLES}});
+  const group=bind(pipeline,{0:B(uniB)});
+  return pass=>{pass.setPipeline(pipeline);pass.setBindGroup(0,group);pass.setVertexBuffer(0,vb);
+    pass.draw(6*(6+DUST_COUNT),rows.length/8);};
+}
+const drawFlecks=fleckPass();
+stats.fineness=FINENESS;
+stats.dustPerLamp=DUST_COUNT;
 const flames = flamePass(uniB,SAMPLES), mirrorFlames = mirrorB && flamePass(mirrorB,1);
 const reflectedDraws = mirrorB && SOLID.filter(d => !isFloor(SC.materials[d.material]) && (coast ? /^geocity:(tower$|midrise:|podium:|quay|sand:|riprap:|waterfront-|shed-|wall:|deck|kiosk|worship)/.test(d.name) : !d.far));
 function reflectedView(encoder) {
@@ -2955,6 +3033,7 @@ function frame(now) {
   if(regionOn && understory)drawUnderstory(p);
   if (ACCEPT) { p.setPipeline(grassP); p.setBindGroup(0, grassG); p.drawIndirect(drawB, 0); }
   if (CLEAR.length) { p.setPipeline(clearP); p.setBindGroup(0, meshG); drawMeshes(p, CLEAR, true); }
+  drawFlecks(p);
   flames(p);
   p.end();
   for (const s of postG) { const q = e.beginRenderPass({ colorAttachments: [{ view: (s.to || ctx.getCurrentTexture()).createView(), loadOp: s.add ? 'load' : 'clear', storeOp: 'store' }], ...(!s.to && TIMED && read ? { timestampWrites: { querySet: qset, endOfPassWriteIndex: 1 } } : {}) }); q.setPipeline(s.P); q.setBindGroup(0, s.G); q.draw(3); q.end(); }

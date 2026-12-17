@@ -1493,8 +1493,9 @@ export async function resolveWorldScene(sketch, viewOpts = {}) {
     if (typeof fxs !== 'boolean' && !(fxs && typeof fxs === 'object' && !Array.isArray(fxs))) throw new Error('fxStyle is true (every beam and explosion raised to the effects\' style floor, by rule), false, or { register?, flavor?, …dials } (the floor composed for the game: scene/juice-style.js)');
     if (fxs === true && out) return { ...out, fxStyle: true };
     if (!fxs) return out;
-    const { readJuiceStyle, fidelityOfRead } = await import('@/lib/graph/scene/juice-style.js');
+    const { readJuiceStyle, fidelityOfRead, particleDirection } = await import('@/lib/graph/scene/juice-style.js');
     const S = readJuiceStyle(fxs);
+    if (payload) payload.particleStyle = particleDirection(S, era, sketch.manifest.seed);
     if (!out) return out;
     // (a floor at the era's fidelity is drawn at the read's: the sixth generation's paint, the seventh's form)
     out = { ...out, fxStyle: S.fidelity ? { ...S, fidelity: fidelityOfRead(S.fidelity, era) } : S };

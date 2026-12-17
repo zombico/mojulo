@@ -1,3 +1,4 @@
+import { strokeSource } from './stroke.js';
 import { phaseAtCast } from '../../vfx-shelf/phase.js';
 import {mountEnergy,energyGlow} from './energy.js';
 import { safeJson } from '../emit-util.js';
@@ -59,6 +60,7 @@ export function beamScript(specs, { fx = false } = {}) {
 ${energy?'const __mountEnergy = '+mountEnergy.toString()+';const __energyGlow = '+energyGlow.toString()+';':''}
 const __bmCol = ${safeJson(FIRE_COLORANTS)};
 const __bmRgb = (c) => (Array.isArray(c) ? c : typeof c === 'string' && __bmCol[c] ? __bmCol[c] : typeof c === 'string' && c[0] === '#' ? [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16) / 255) : [1, 1, 1]);
+const __bmStroke = ${strokeSource};
 const __bmStrand = ${strandPoints.toString()};${jag ? `
 // lightning: the spine pushed across itself by the module's own gradient noise (noise/noise.js), its ends held, struck
 // anew (flicker) times a second; forks branch off it, each re-struck with it
@@ -75,10 +77,18 @@ function __bmJag(R, C, age) {
     const o1 = (__nzN(x, 0.5, sd) + 0.5 * __nzN(x * 2.3, 1.7, sd + 1) + 0.25 * __nzN(x * 5.1, 3.1, sd + 2)) * S.jag * env, o2 = 0.4 * __nzN(x, 9.3, sd + 3) * S.jag * env;
     const p = sp[k].p; sp[k] = { p: [p[0] + __bmJ1.x * o1 + __bmJ2.x * o2, p[1] + __bmJ1.y * o1 + __bmJ2.y * o2, p[2] + __bmJ1.z * o1 + __bmJ2.z * o2], r: sp[k].r };
   }
+  // Bend before attaching the forks so the branch point cannot drift off the trunk.
+  for(let k=1;k<n-1;k++){
+    const q=sp[k],off=__bmStroke.sample(__bmJv.fromArray(q.p),q.r,k/(n-1),0).offset;
+    q.p[0]+=off*__bmJ1.x;q.p[1]+=off*__bmJ1.y;q.p[2]+=off*__bmJ1.z;
+  }
   if (C.forks) C.forks.forEach((F, i) => {
     const at = Math.floor((0.18 + 0.62 * __bmRnd(strike, i + 1)) * (n - 1)), o = sp[at].p, side = __bmRnd(strike, i + 7) < 0.5 ? -1 : 1, len = L * (0.12 + 0.2 * __bmRnd(strike, i + 3)), pts = [];
-    for (let m = 0; m < 10; m++) { const u = m / 9, w = (__nzN(u * 4, i + 0.5, sd + 11 + i) * 0.35) * len, x = u * len;
-      pts.push({ p: [o[0] + __bmJd.x * x * 0.6 + __bmJ1.x * (side * x * 0.8 + w) + __bmJ2.x * w * 0.5, o[1] + __bmJd.y * x * 0.6 + __bmJ1.y * (side * x * 0.8 + w) + __bmJ2.y * w * 0.5, o[2] + __bmJd.z * x * 0.6 + __bmJ1.z * (side * x * 0.8 + w) + __bmJ2.z * w * 0.5], r: sp[at].r * 0.7 * (1 - u) }); }
+    const phase = age * (S.flicker || 12) - strike;
+    const reach = Math.min(1, Math.max(0, (phase - i * .045) * 2.8));
+    if (!reach) return;
+    for (let m = 0; m < 10; m++) { const u = reach * m / 9, w = Math.sin(u * Math.PI) * (__nzN(u * 4, i + 0.5, sd + 11 + i) * 0.35) * len, x = u * len;
+      pts.push({ p: [o[0] + __bmJd.x * x * 0.6 + __bmJ1.x * (side * x * 0.8 + w) + __bmJ2.x * w * 0.5, o[1] + __bmJd.y * x * 0.6 + __bmJ1.y * (side * x * 0.8 + w) + __bmJ2.y * w * 0.5, o[2] + __bmJd.z * x * 0.6 + __bmJ1.z * (side * x * 0.8 + w) + __bmJ2.z * w * 0.5], r: sp[at].r * .68 * (1 - m / 9) * reach * (1 - phase ** 4) }); }
     for (const [m, mult] of F) { m.visible = true; __bmLay(m, pts, mult); }
   });
 }` : ''}${fire || circle ? `
@@ -109,7 +119,7 @@ function __bmFlame(rgb, sd, a) {
 }` : ''}${circle ? `
 // a SPELL CIRCLE: rings, a band of runes turning one way, ticks and a hexagram turning the other, drawn in the attack's
 // colour with white where its lines are bright; it opens with an overshoot and stands square to the target
-const __bmSigilFS = '#include <logdepthbuf_pars_fragment>\\nuniform float uT; uniform float uK; uniform vec3 uCol; varying vec2 vUv;\\n' + __NZGL + \`
+const __bmSigilFS = '#include <logdepthbuf_pars_fragment>\\nuniform float uT; uniform float uK; uniform float uDraw; uniform vec3 uCol; varying vec2 vUv;\\n' + __NZGL + \`
 float ring(float r, float R, float w) { return 1.0 - smoothstep(w * 0.5, w, abs(r - R)); }
 float seg(vec2 p, vec2 a, vec2 b, float w) { vec2 pa = p - a, ba = b - a; float h = clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0); return 1.0 - smoothstep(w * 0.5, w, length(pa - ba * h)); }
 void main() {
@@ -123,11 +133,17 @@ void main() {
   float c = cos(-uT * 0.35), s = sin(-uT * 0.35); vec2 q = mat2(c, -s, s, c) * p; float star = 0.0;
   for (int k = 0; k < 3; k++) { float a0 = TAU * float(k) / 3.0 + 1.5708, a1 = a0 + TAU / 3.0; star += seg(q, 0.6 * vec2(cos(a0), sin(a0)), 0.6 * vec2(cos(a1), sin(a1)), 0.012) + seg(q, -0.6 * vec2(cos(a0), sin(a0)), -0.6 * vec2(cos(a1), sin(a1)), 0.012); }
   float glow = 0.18 * exp(-abs(r - 0.6) * 5.0) + 0.12 * (1.0 - smoothstep(0.0, 0.32, r));
+  // Counter-rotating sectors inscribe the rim before the interior catches.
+  float sweep = abs(fract(3.0 * a / TAU + .5) - .5) * 2.0;
+  lines *= smoothstep(.0, .19, uDraw - .42*sweep - (1.0-r)*.19);
+  star *= smoothstep(.24, .48, uDraw - .25*(1.0-sweep));
+  rune *= smoothstep(.47, .68, uDraw - .21*sweep);
+  tick *= smoothstep(.60, .94, uDraw);
   float L = clamp(lines + star, 0.0, 1.0), al = clamp(L + rune + tick * 0.8 + glow, 0.0, 1.0) * uK * (0.85 + 0.15 * sin(uT * 7.0));
   gl_FragColor = vec4(mix(uCol, vec3(1.0), 0.55 * L), al);
 }\`;
 function __bmSigil(rgb, A, T, size) {
-  const m = new THREE.ShaderMaterial({ uniforms: { uT: { value: 0 }, uK: { value: 0 }, uCol: { value: new THREE.Color(rgb[0], rgb[1], rgb[2]) } }, vertexShader: __bmQuadVS, fragmentShader: __bmSigilFS, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
+  const m = new THREE.ShaderMaterial({ uniforms: { uT: { value: 0 }, uK: { value: 0 }, uDraw: { value: 0 }, uCol: { value: new THREE.Color(rgb[0], rgb[1], rgb[2]) } }, vertexShader: __bmQuadVS, fragmentShader: __bmSigilFS, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
   const g = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), m); g.raycast = function () {}; g.renderOrder = 18; g.frustumCulled = false;
   const d = new THREE.Vector3(T[0] - A[0], T[1] - A[1], T[2] - A[2]).normalize(); g.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), d);
   g.position.fromArray(A); g.userData.size = size; g.visible = false; scene.add(g); return g;
@@ -162,9 +178,10 @@ function __bmRibbon(kind, rgb, add, order) {
   const g = new THREE.BufferGeometry(), N = __BM_N, uv = new Float32Array(N * 4), idx = [];
   for (let k = 0; k < N; k++) { uv.set([k / (N - 1), 0, k / (N - 1), 1], k * 4); if (k) { const a = (k - 1) * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } }
   g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(N * 6), 3)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.setIndex(idx);
-  const m = new THREE.MeshBasicMaterial({ map: __bmTex[kind], color: new THREE.Color(rgb[0], rgb[1], rgb[2]), transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: add ? THREE.AdditiveBlending : THREE.NormalBlending });
+  g.setAttribute('color',new THREE.BufferAttribute(new Float32Array(N*8).fill(1),4));
+  const m = new THREE.MeshBasicMaterial({ vertexColors:true,forceSinglePass:true,map: __bmTex[kind], color: new THREE.Color(rgb[0], rgb[1], rgb[2]), transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: add ? THREE.AdditiveBlending : THREE.NormalBlending });
   m.userData.__fire = true;
-  const r = new THREE.Mesh(g, m); r.frustumCulled = false; r.raycast = function () {}; r.renderOrder = order; r.visible = false; scene.add(r); return r;
+  const r = new THREE.Mesh(g, m); r.userData.strokeBatch=true;r.frustumCulled = false; r.raycast = function () {}; r.renderOrder = order; r.visible = false; scene.add(r); return r;
 }
 function __bmHead(kind, rgb, add, order) {
   const m = new THREE.SpriteMaterial({ map: ${cel ? "kind === 'celGlow' ? __bmGlyph.cdot.tex : " : ''}kind === 'glow' ? __bmGlyph.dot.tex : __bmDisc, color: new THREE.Color(rgb[0], rgb[1], rgb[2]), transparent: true, depthWrite: false, blending: add ? THREE.AdditiveBlending : THREE.NormalBlending });
@@ -172,15 +189,42 @@ function __bmHead(kind, rgb, add, order) {
   const s = new THREE.Sprite(m); s.raycast = function () {}; s.renderOrder = order; s.visible = false; scene.add(s); return s;
 }
 const __bmA = new THREE.Vector3(), __bmB = new THREE.Vector3(), __bmD = new THREE.Vector3(), __bmS = new THREE.Vector3(), __bmV = new THREE.Vector3();
-function __bmLay(mesh, spine, mult) {
+function __bmLay(mesh, spine, mult, bent=false) {
   const a = mesh.geometry.attributes.position.array, n = spine.length;
-  for (let k = 0; k < __BM_N; k++) {
+  const colors=mesh.geometry.attributes.color, used=Math.min(n,__BM_N);
+  mesh.geometry.setDrawRange(0,Math.max(0,used-1)*6);
+  for (let k = 0; k < used; k++) {
     const q = spine[Math.min(n - 1, k)], p0 = spine[Math.max(0, Math.min(n - 1, k - 1))].p, p1 = spine[Math.min(n - 1, k + 1)].p;
     __bmA.fromArray(q.p); __bmD.set(p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]); __bmV.subVectors(camera.position, __bmA);
-    __bmS.crossVectors(__bmD, __bmV); const l = __bmS.length(); if (l > 1e-9) __bmS.multiplyScalar((q.r * mult) / l); else __bmS.set(0, 0, 0);
+    const ink=__bmStroke.sample(__bmA,q.r,Math.min(1,k/Math.max(1,n-1)),0);
+    __bmS.crossVectors(__bmD, __bmV).normalize();
+    if(!bent)__bmA.addScaledVector(__bmS,ink.offset);
+    __bmS.multiplyScalar(ink.radius*mult);
+    colors.setW(k*2,ink.gain);colors.setW(k*2+1,ink.gain);
     a.set([__bmA.x - __bmS.x, __bmA.y - __bmS.y, __bmA.z - __bmS.z, __bmA.x + __bmS.x, __bmA.y + __bmS.y, __bmA.z + __bmS.z], k * 6);
   }
+  colors.needsUpdate=true;
   mesh.geometry.attributes.position.needsUpdate = true;
+}
+// Local width and exposure only. Never change the sampled trajectory.
+function __bmDress(C, path, age) {
+  const S = C.S, bolt = S.form === 'bolt';
+  const t = Math.max(0, age - S.delay - C.j * S.stagger);
+  const phase = t * (S.fire ? 12 : 6) + C.j * 2.4;
+  const last = path.length - 1, a = path[0].p, b = path[last].p;
+  const span = Math.hypot(b[0]-a[0], b[1]-a[1], b[2]-a[2]);
+  const exposure = Math.min(1, span / Math.max(.001, S.width * 2.5));
+  for (let k = 0; k <= last; k++) {
+    const u = k / last, edge = Math.sin(Math.PI * u);
+    const swell = .5 + .5 * Math.cos(u * 8 - phase);
+    if (bolt) path[k].r *= Math.sqrt(u) * (.78 + edge * (.22 + (S.fire ? .58 : .25) * swell));
+    else if (!S.jag) path[k].r *= .64 + edge * (.18 + .34 * swell);
+  }
+  for (const [m] of C.rib) {
+    const halo = m.material.map === __bmTex.glow;
+    const attack = Math.min(1, t * (halo ? 20 : 85));
+    m.material.opacity = ${alpha ? '(S.alpha ?? 1) * ' : ''}exposure * attack * (halo ? .92 : 1);
+  }
 }
 const __bmLive = {}, __bmDone = {};
 ${seeded ? 'const __bmPhase = ' + phaseAtCast.toString() + ';\n' : ''}function __bmMake(M) {
@@ -191,7 +235,7 @@ ${energy?`
     const glow=B.energyGlow===false?null:__energyGlow(base,B.strands,reduced,__bmHead,__bmRibbon,__bmLay,o=>{
       scene.remove(o);if(!o.isSprite)o.geometry.dispose();o.material.dispose();
     });
-    I.energy=__mountEnergy(THREE,scene,camera,base,reduced,glow);
+    I.energy=__mountEnergy(THREE,scene,camera,base,reduced,glow,__bmStroke);
   }`:''}
   I.len = __bmLength(B, Math.hypot(M.to[0] - M.from[0], M.to[1] - M.from[1], M.to[2] - M.from[2]));
   B.strands.forEach((S, si) => {
@@ -231,6 +275,7 @@ ${energy?`
   return I;
 }
 function __bmStep(I, age) {
+  __bmStroke.begin(age);
   const B = I.B, A = I.from, T = I.to;${energy?`
   if(I.energy){
     I.energy.begin(A,T,age,B.charge);
@@ -246,14 +291,17 @@ function __bmStep(I, age) {
     if (C.forks) for (const F of C.forks) for (const [m] of F) m.visible = false;
     if (C.S.jag && on) __bmJag(R, C, age);` : ''}
     ${energy?'if(I.energy) I.energy.strand(C.S,R);':''}
-    for (const [m, mult] of C.rib) { m.visible = on; if (on) __bmLay(m, R.spine, mult); }
+    if (on && C.rib.length && !C.S.cel) __bmDress(C, R.spine, age);
+    for (const [m, mult] of C.rib) { m.visible = on; if (on) __bmLay(m, R.spine, mult, !!C.S.jag); }
     for (const [s, mult] of C.head) { s.visible = !!R.head; if (R.head) { s.position.fromArray(R.head.p); const z = R.head.r * mult * 2 * (s.material.map === __bmDisc ? 1 : 1.6); s.scale.set(z, z, 1); } }${fire ? `
     if (C.flame) { const F = C.flame; F.visible = !!R.head; if (R.head) {
       // square to the eye, its tail turned away from its flight on screen
       F.position.fromArray(R.head.p); F.quaternion.copy(camera.quaternion); const z = R.head.r * 1.5; F.scale.set(z, z * 1.5, 1);
-      if (C.lastF) { __bmF0.fromArray(C.lastF).project(camera); __bmF1.fromArray(R.head.p).project(camera); const dx = (__bmF1.x - __bmF0.x) * camera.aspect, dy = __bmF1.y - __bmF0.y; if (dx * dx + dy * dy > 1e-9) C.ang = Math.atan2(dy, dx) + Math.PI / 2; }
-      if (C.ang != null) F.quaternion.multiply(__bmFq.setFromAxisAngle(__bmFz, C.ang + Math.PI));
-      F.material.uniforms.uT.value = age; C.lastF = R.head.p.slice(); } }` : ''}${stretch ? `
+      __bmF0.fromArray(R.spine[R.spine.length - 2]?.p || A).project(camera);
+      __bmF1.fromArray(R.head.p).project(camera);
+      const dx = (__bmF1.x - __bmF0.x) * camera.aspect, dy = __bmF1.y - __bmF0.y;
+      F.quaternion.multiply(__bmFq.setFromAxisAngle(__bmFz, Math.atan2(dy, dx) - Math.PI / 2));
+      F.material.uniforms.uT.value = age; } }` : ''}${stretch ? `
     // squash and stretch: the head drawn long along its flight on screen, thinner across it
     if (C.S.stretch && R.head) { if (C.last) { __bmP0.fromArray(C.last).project(camera); __bmP1.fromArray(R.head.p).project(camera); const dx = (__bmP1.x - __bmP0.x) * camera.aspect, dy = __bmP1.y - __bmP0.y; if (dx * dx + dy * dy > 1e-8) { const ang = Math.atan2(dy, dx); for (const [s] of C.head) { s.material.rotation = ang; s.scale.x *= 1 + C.S.stretch; s.scale.y /= 1 + 0.4 * C.S.stretch; } } } C.last = R.head.p.slice(); }` : ''}${fx ? `
     if (R.head) __fxlPush(R.head.p, I.rgb, __FXLR.head * C.S.width * (C.S.head || 1.2), (__FXLR.reach * C.S.width) ** 2);
@@ -264,7 +312,7 @@ function __bmStep(I, age) {
     // opens with an overshoot over the charge (anticipation), turns, holds while the strands fly, fades as they end
     const c = B.charge, u = Math.min(1, age / (c.time * 0.7)), back = 1 + 2.2 * (u - 1) ** 3 + 1.2 * (u - 1) ** 2, out = Math.max(0, Math.min(1, (I.len - 0.5 - age) / 0.5));
     const g = I.sigil, k = Math.max(0, back) * out; g.visible = k > 0.01; g.scale.setScalar(g.userData.size * Math.max(0.01, back));
-    g.material.uniforms.uT.value = age; g.material.uniforms.uK.value = Math.min(1, u * 1.4) * out;${fx ? `
+    g.material.uniforms.uDraw.value = Math.min(1, age / c.time); g.material.uniforms.uT.value = age; g.material.uniforms.uK.value = Math.min(1, u * 1.4) * out;${fx ? `
     __fxlPush(A, I.rgb, __FXLR.charge * c.size * 0.6 * k, (c.size * 1.5) ** 2);` : ''}
   }
   ` : ''}if (I.orb) {
@@ -282,7 +330,10 @@ function __bmStep(I, age) {
       const x = ((k * B.rings.every + tt * S.speed * 0.12) % (Rg.list.length * B.rings.every));
       m.visible = live && x < front - 0.3 && x > 0.4; if (!m.visible) return;
       m.position.set(A[0] + Rg.dir.x * x, A[1] + Rg.dir.y * x, A[2] + Rg.dir.z * x);
-      const sz = S.width * B.rings.size * (0.8 + 0.4 * ((x / B.rings.every) % 1)); m.scale.setScalar(sz); m.material.opacity = 0.55 * (1 - ((x / B.rings.every) % 1) * 0.6);
+      const pulse = .5 - .5 * Math.cos(2 * Math.PI * x / B.rings.every);
+      const life = Math.min(1, (x - .4) * 3, (front - x - .3) * 3, (Rg.D / S.speed + S.hold - tt) * 7);
+      m.scale.setScalar(S.width * B.rings.size * (.8 + .4 * pulse));
+      m.material.opacity = (.48 - .23 * pulse) * life * life * (3 - 2 * life);
     });
   }` : ''}
 ${energy?'  I.energy?.finish();':''}

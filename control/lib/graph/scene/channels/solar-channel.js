@@ -333,7 +333,9 @@ export function solarChannel(T3, scene, document, camera, trace = traceSwirl) {
     }
     const leaves = mesh(vane, maps.leaf, 0xffffff, 23);
     leaves.name = 'solar-feathers';
-    const sparks = mesh(new T3.OctahedronGeometry(1), null, 0xffcd58, 300);
+    const sparkCount = m.spec.sparkCount ?? 300;
+    const sparks = mesh(new T3.PlaneGeometry(1, 1), maps.glow, 0xfff1cf, Math.max(1, sparkCount));
+    sparks.count = sparkCount;
     const rocks = mesh(new T3.IcosahedronGeometry(1), null, 0x653128, 36, false);
     const temp = new T3.Object3D();
     function place(obj, i, r, a, z, x, y, h, tilt, bank = 0, yaw = 0) {
@@ -341,7 +343,11 @@ export function solarChannel(T3, scene, document, camera, trace = traceSwirl) {
       temp.rotation.set(tilt, 0, a, 'ZXY');
       if (bank) temp.rotateY(bank);
       if (yaw) temp.rotateZ(yaw);
-      temp.scale.set(x, y, h);
+      if (obj === sparks) {
+        if (camera?.quaternion) temp.quaternion.copy(camera.quaternion);
+        else temp.rotation.set(pi / 2, 0, 0);
+        temp.scale.set(x * (3.4 + fine), h * (2.6 + fine), 1);
+      } else temp.scale.set(x, y, h);
       temp.updateMatrix();
       obj.setMatrixAt(i, temp.matrix);
     }
@@ -458,8 +464,8 @@ export function solarChannel(T3, scene, document, camera, trace = traceSwirl) {
         );
       }
       leaves.material.opacity = envelope(1.09, 0.21, 5.52, 0.54) * (1 - 0.55 * hush);
-      for (let i = 0; i < 300; i++) {
-        const u = (random(i + 18) + t * (0.16 + 0.27 * random(i + 331))) % 1;
+      for (let i = 0; i < sparkCount; i++) {
+        const u = (random(i + 18) + t * (m.spec.driftRate ?? 1) * (0.16 + 0.27 * random(i + 331))) % 1;
         const drift = envelope(0.22 + random(i + 712) * 2.34, 0.38, 5.23 + random(i + 970) * 1.13, 0.63);
         // A staggered spiral feeds the ember. The outward wave follows
         // the flash instead of ejecting every mote on the same frame.

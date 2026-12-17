@@ -33,3 +33,28 @@ it('paces every beat and respects explicit lifetimes', () => {
       if (then.status) expect(then.status.for).toBe(1.8);
   }
 });
+
+it('gives every native ID exactly one annotated home and preserves placement', () => {
+  const { oem } = effectRequest({ oem: {} });
+  const rows = registry();
+  const ids = [];
+  expect(new Set(oem.map(x => x.family)).size).toBe(oem.length);
+  for (const [i, summary] of oem.entries()) {
+    expect(summary.rank).toBe(i + 1);
+    expect(summary.note).toBeTruthy();
+    const { oem: [detail] } = effectRequest({ oem: { family: summary.family } });
+    expect(detail).toMatchObject(summary);
+    expect(detail.members).toHaveLength(summary.variants + 1);
+    expect(detail.members.filter(m => m.role === 'base').map(m => m.id)).toEqual([summary.base]);
+    for (const { role, use, ...row } of detail.members) {
+      expect(use).toBeTruthy();
+      expect(row).toEqual(rows.find(x => x.id === row.id));
+      ids.push(row.id);
+    }
+  }
+  expect(ids.sort()).toEqual(rows.map(x => x.id).sort());
+  expect(effectRequest({ oem: { family: 'missing' } }).oem).toEqual([]);
+  for (const oem of [null, [], 'ward', { anchor: 'actor' }, { family: 1 }])
+    expect(() => effectRequest({ oem })).toThrow();
+  expect(() => effectRequest({ oem: {}, recipe: 'ascend' })).toThrow();
+});

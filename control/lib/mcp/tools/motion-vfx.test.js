@@ -13,11 +13,17 @@ it('discovers and binds a seeded effect via the existing motion manual', async()
     expect(reply.result.isError).not.toBe(true);
     return JSON.parse(reply.result.content[0].text);
   }
+  const {oem}=await call({oem:{family:'ward'}});
+  expect(oem[0].base).toBe('look.ward');
+  expect(oem[0].members.find(x=>x.id==='swirl.ward').anchor).toBe('ground');
   const {catalog}=await call({catalog:{name:'ward'}});
   expect(catalog.map(x=>x.route)).toContain('then.status.look');
   const barrier=await call({recipe:'sun-ward',who:'hero'});
   expect(barrier.bindings[1]).toMatchObject({at:.11,then:{status:{look:'ward',for:3.75}}});
   const list=await call({filter:{family:'attack'}});
+  expect((await call({})).orchestrations).toContain('look.ice');
+  const directed=await call({orchestrate:'look.ice',who:'hero',hold:2});
+  expect(directed.bindings.find(b=>b.cue==='shell').then.status).toMatchObject({look:'ice',for:2});
   expect(list.recipes.some(r=>r.id==='azure-helix')).toBe(true);
   const cast=await call({recipe:'azure-helix',who:'hero',to:'foe',event:1});
   expect(cast.bindings[0].then.beam).toMatchObject({who:'hero',to:'foe',is:'braid',visualSeed:expect.any(Number)});

@@ -50,7 +50,7 @@ Example CLI call
 
 Keep world, actor (defaults to who), event and recipe stable for repeatable accents. The braid's visualSeed also uses the simulation start time so repeated firings can vary. It rotates both twisted strands together. Wake strength varies by event and spin by identity. Other preset layers retain ordinary playback. Sound words are suggestions. Beam impact belongs to the beam. Solar Invocation also returns spectacle.then when bound. Use it on a single trigger for the seven-second seal at the original feet. Its solarSeed and world start time vary the orbit and flecks. Spawn a unit separately at 2.68 seconds if needed. Replacement layers and duration only affect the separate bindings.
 
-For Solar Invocation, fineness runs from 0 (crisp) to 1 (diffuse), default 0.8. It widens the four overlapping light profiles, softens the rise and reduces peak opacity. It leaves seed, reveal and duration unchanged. Only the full spectacle uses it.
+For Solar Invocation, fineness runs from 0 (crisp) to 1 (diffuse), inherited from the world with a fallback of 0.8. It widens the four overlapping light profiles, softens the rise and reduces peak opacity. It leaves seed, reveal and duration unchanged. Only the full spectacle uses it.
 
 ### Swirls
 
@@ -79,6 +79,14 @@ height while the other prints use individual instance clocks.
 
 ### Discovery and timing
 
+Start with `get_motion_vocab({id:"effect",vfx:{oem:{}}})` for ranked defaults.
+Rank is an editorial recommendation for reuse across gameplay. It does not measure
+visual quality, cost or power. Use `vfx:{oem:{family:"ward"}}` to see the base and
+annotated alternatives. Check each member's anchor, route and requirements before
+switching. A placed sign and a moving shield can serve related purposes while
+requiring different calls. These groups organize discovery only. Recipe family
+filters, seeds and timing are unchanged.
+
 Read the live registry through `get_motion_vocab({id:"effect",vfx:{catalog:{}}})`.
 Filter inside catalog by kind, level (primitive, preset, recipe), anchor or name.
 For example `catalog:{name:"ward"}` distinguishes the translucent hexagonal shield
@@ -97,3 +105,85 @@ A standalone Solar seal and the separate Solar bindings are two alternatives.
 WebGPU exhibit exports for lenses around a black hole, galaxies, star birth
 and plasma globes are scene studies. Keep them in create_exhibit and export_model
 where supported. For a short in-game spiral use a swirl, field or beam.
+
+### Studio art direction
+
+Keep the composed game's `juice: 'auto'`. Choose the recipe and the story beat.
+The character direction or kit supplies the register. The game's feel or genre
+sets the pace. The rendering era determines the default particle budget.
+Standalone levels can supply the same settings through `fxStyle`.
+
+Pin only an exception. For example, `juice: { density: 0.6 }` thins the ambient
+dust and stars while retaining the game's spark count, light detail and pace.
+Use `fineness` (0–1) for detail, `density` (0–2) for ambient population,
+`sparks` (0–4) for secondary sparks and `rate` (0.25–4) for effect speed.
+Solar Invocation caps sparks at 600 and follows rate for secondary drift only.
+Its explicit cast fineness takes priority over the world. Keep the reveal at
+2.68 seconds. Schedule separate bindings on their authored gameplay triggers.
+
+For preview, `?fineness=0.8` overrides ambient light detail. GeoCube also
+accepts `&dust=20` (0–96 per lamp). Both keep soft edges at every setting.
+
+### Stroke width and composition
+
+Leave Studio on auto unless the direction calls for a specific line weight.
+Every world can override these through `juice`, or a standalone level through
+`fxStyle`. For example, `juice: { strokePx: 1.5, wraps: 2, deform: 0.3 }`
+keeps the game's other choices. Each setting is applied at render time.
+
+- `strokePx` (0–8) sets a minimum projected full width in CSS pixels for
+  beam strokes and filament cores. Zero keeps world widths. The shader's
+  soft profile and the beam's halo can extend beyond this nominal width.
+  Thinner geometry spreads its opacity across the wider footprint.
+- `strokeGain` (0–2) scales stroke intensity. Heads, flashes and world
+  lighting have their own exposure.
+- `variation` and `deform` (0–1) control smooth width changes and lateral
+  bends. Both preserve the endpoints. Set both to zero to keep the authored
+  path. `strokeSeed` is an optional unsigned 32-bit integer, defaulting to
+  the level seed when numeric. It does not change gameplay randomness.
+- `wraps` (0–3 whole pairs) controls the folded bands and highlights around
+  the energy beam shaft. Dropping a pair saves 120 triangles per fully
+  drawn strand before the mesh cap. Other beams retain their own passes.
+
+### Lightning and crystal edges
+
+Use `moment.strike` for a descending discharge, `beam.lightning` for an aimed
+forked attack, and `look.shock` for a charge on the body. Strike and shock
+shade the core and soft return together on one ribbon per discharge. Their
+branch roots follow the parent as it bends. Stroke settings leave the target
+and the timing of each flash intact.
+
+Use `look.ice` for the enclosing shell and `look.frost` for individual shards.
+Ridge lighting is part of the ice surface. The stroke width sets the nominal
+edge width with a 0.65 CSS pixel antialiasing floor. Gain scales the reflected
+light. Variation changes its width, and deformation bends the glint along the
+facet while the crystal itself stays rigid. The shard base stays unoutlined.
+
+Combustion (`look.fire`) anchors at the feet and scales to the actor.
+For a custom fire layer use `{ fire: { fullFigure: true, size: 1.5 } }`.
+Ice Encase (`look.ice`) surrounds the figure with a shell. Use `look.frost`
+for individual crystals.
+
+### Relative timing
+
+Use `vfx.orchestrate` with a native shelf ID. The discovery response lists
+`orchestrations`. Inspect without `who` or supply a character ID for cast bindings.
+
+    mojulo call get_motion_vocab --json '{"id":"effect","vfx":{"orchestrate":"look.ice","who":"hero","hold":1.8,"world":17,"event":3,"style":{"flavor":"action"}}}'
+
+- `look.ice` gathers, seals, grows a shell, catches frost and vents mist.
+- `moment.strike` draws in, strikes, conducts briefly and sheds sparks and smoke.
+- `look.fire` gathers, ignites, carries a full-body flame and leaves cinders.
+- `look.power-up` counter-rotates, pauses, releases and disturbs the ground.
+
+The host schedules each binding once at `start + at` in simulation seconds.
+For a known impact use `start = hitTime - impact`. Keep damage on its existing
+event. When no lead time is available, prefer the individual contact effect.
+Timing rows annotate the parent, relative offset, relation and source. Moment
+lengths are nominal and native tails may continue past a status. Studio
+anticipation sets preparation time and rate influences follow-through.
+An explicit hold in seconds sets shell, current, flame or suspension time,
+respectively. Range is 0.25 to 30, with power-up preparation plus suspension
+limited to eight seconds. Keep world and actor stable. Change event for
+secondary offsets and wake strength. Recasting on one actor refreshes the
+same named visual statuses. The shelf does not schedule camera or actor motion.

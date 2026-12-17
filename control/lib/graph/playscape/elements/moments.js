@@ -24,29 +24,29 @@ const burst=(element,color,dur,life,glyph,v,gravity,z)=>({
     life:dur-.06,size:glyph==='chip' ? .105:.13,env:'out',color})]
 });
 export const MOMENTS = Object.freeze({
-  smoke: { dur: 1.2, parts: [S({ glyph: 'soft', count: 16, from: 'shell', r: 0.25, z: [0.1, 0.9], v: 1.3, el: [-10, 40], gravity: -0.5, life: 1.1, grow: 1.7, size: 0.55, env: 'out', color: [0.86, 0.86, 0.88] })] },
+  smoke: { dur: 1.2, parts: [S({ glyph: 'soft', count: 16, stagger: .21, from: 'shell', r: 0.25, z: [0.1, 0.9], v: 1.3, el: [-10, 40], gravity: -0.5, life: .85, grow: 1.7, size: 0.55, env: 'out', color: [0.86, 0.86, 0.88] })] },
   dust: { dur: 1.5, parts: [
-    S({ glyph: 'soft', count: 18, from: 'ground', r: 0.3, z: 0.1, v: 1.5, el: [0, 12], life: 1.4, grow: 2.2, size: 0.45, env: 'out', color: [0.66, 0.58, 0.47] }),
-    S({ glyph: 'chip', count: 12, from: 'point', z: 0.1, v: 2.6, el: [40, 80], gravity: 9.8, life: 0.9, spin: 2, size: 0.06, env: 'steady', color: [0.45, 0.39, 0.31] }),
+    S({ glyph: 'soft', count: 18, delay: .035, stagger: .19, from: 'ground', r: 0.3, z: 0.1, v: 1.5, el: [0, 12], life: 1.1, grow: 2.2, size: 0.45, env: 'out', color: [0.66, 0.58, 0.47] }),
+    S({ glyph: 'chip', count: 12, stagger: .052, from: 'point', z: 0.1, v: 2.6, el: [40, 80], gravity: 9.8, life: 0.9, spin: 2, size: 0.06, env: 'steady', color: [0.45, 0.39, 0.31] }),
   ] },
   splash: { dur: 1.4, ring: { r: 1.1, life: 0.7 }, parts: [
-    S({ glyph: 'drop', count: 28, from: 'ground', r: 0.15, z: 0.05, v: 3.8, el: [55, 85], gravity: 9.8, life: 1.1, size: 0.09, env: 'steady', rings: true, color: [0.7, 0.86, 1] }),
-    S({ glyph: 'soft', count: 8, from: 'ground', r: 0.2, z: 0.15, v: 0.8, el: [20, 70], life: 0.7, grow: 1.5, size: 0.4, env: 'out', color: [0.9, 0.95, 1] }),
+    S({ glyph: 'drop', count: 28, stagger: .086, from: 'ground', r: 0.15, z: 0.05, v: 3.8, el: [55, 85], gravity: 9.8, life: 1.1, size: 0.09, env: 'steady', rings: true, color: [0.7, 0.86, 1] }),
+    S({ glyph: 'soft', count: 8, delay: .065, stagger: .115, from: 'ground', r: 0.2, z: 0.15, v: 0.8, el: [20, 70], life: 0.7, grow: 1.5, size: 0.4, env: 'out', color: [0.9, 0.95, 1] }),
   ] },
   flash: { dur: 0.6, star: { size: 2.2, life: 0.3, z: 1, key: true }, light: { k: 3, life: 0.25, z: 1 }, parts: [
-    S({ glyph: 'streak', count: 14, from: 'point', z: 1, v: 11, el: [-25, 45], life: 0.26, size: 0.13, env: 'out', color: [1, 0.97, 0.85] }),
+    S({ glyph: 'streak', count: 14, stagger: .033, from: 'point', z: 1, v: 11, el: [-25, 45], life: 0.26, size: 0.13, env: 'out', color: [1, 0.97, 0.85] }),
   ] },
   strike: { dur: 1.0, bolt: { h: 14, life: 0.55, flicks: 3, width: 0.045 }, light: { k: 6, life: 0.5, z: 2 }, star: { size: 1.3, life: 0.22, z: 0.2 }, ring: { r: 0.9, life: 0.9, dark: true }, parts: [
-    S({ glyph: 'spark', count: 22, from: 'point', z: 0.05, v: 4.5, el: [20, 70], gravity: 9.8, life: 0.75, size: 0.1, env: 'out', color: [0.85, 0.92, 1] }),
-    S({ glyph: 'soft', count: 8, from: 'ground', r: 0.2, z: 0.1, v: 1, el: [0, 20], life: 0.9, grow: 1.6, size: 0.4, env: 'out', color: [0.55, 0.53, 0.5] }),
+    S({ glyph: 'spark', count: 22, delay: .038, stagger: .075, from: 'point', z: 0.05, v: 4.5, el: [20, 70], gravity: 9.8, life: 0.75, size: 0.1, env: 'out', color: [0.85, 0.92, 1] }),
+    S({ glyph: 'soft', count: 8, delay: .075, stagger: .12, from: 'ground', r: 0.2, z: 0.1, v: 1, el: [0, 20], life: .69, grow: 1.6, size: 0.4, env: 'out', color: [0.55, 0.53, 0.5] }),
   ] },
   sparks: { dur: 1.0, light: { k: 1.5, life: 0.3, z: 0.6 }, parts: [
-    S({ glyph: 'streak', count: 30, from: 'point', z: 0.6, v: 5, el: [-10, 70], gravity: 9.8, life: 0.9, size: 0.09, env: 'out', color: [1, 0.7, 0.3] }),
+    S({ glyph: 'streak', count: 30, stagger: .068, from: 'point', z: 0.6, v: 5, el: [-10, 70], gravity: 9.8, life: 0.9, size: 0.09, env: 'out', color: [1, 0.7, 0.3] }),
   ] },
   fireworks: { dur: 3.0, light: { k: 2.5, life: 0.7, z: 5.6, delay: 0.62 }, parts: [
     S({ glyph: 'dot', count: 1, trail: 8, lag: 0.03, from: 'point', z: 0.1, go: [0, 0, 9], life: 0.62, size: 0.3, env: 'steady', color: [1, 0.85, 0.6] }),
-    S({ glyph: 'spark', count: 60, trail: 6, lag: 0.022, from: 'point', z: 5.6, v: 5.5, el: [-90, 90], gravity: 2, life: 1.9, size: 0.3, env: 'out', delay: 0.62, color: [1, 0.35, 0.55] }),
-    S({ glyph: 'dot', count: 24, trail: 4, lag: 0.02, from: 'point', z: 5.6, v: 2.6, el: [-90, 90], gravity: 2, life: 1.4, size: 0.22, env: 'out', delay: 0.62, color: [1, 0.95, 0.85] }),
+    S({ glyph: 'spark', count: 60, stagger: .078, trail: 6, lag: 0.022, from: 'point', z: 5.6, v: 5.5, el: [-90, 90], gravity: 2, life: 1.9, size: 0.3, env: 'out', delay: 0.62, color: [1, 0.35, 0.55] }),
+    S({ glyph: 'dot', count: 24, stagger: .125, trail: 4, lag: 0.02, from: 'point', z: 5.6, v: 2.6, el: [-90, 90], gravity: 2, life: 1.4, size: 0.22, env: 'out', delay: .76, color: [1, 0.95, 0.85] }),
   ] },
   ignite: {element:'ignite',color:[1,.135,.012],dur:1.03,life:.78,light:{k:2.4,life:.62,z:.95},
     parts:[S({glyph:'spark',count:16,color:[1,.39,.055]}),S({glyph:'soft',count:5,color:[.23,.18,.2]})]},

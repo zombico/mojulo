@@ -238,6 +238,7 @@ const out = {
   title: H.title, vertexBytes: V.length, indexBytes: I32.length, instanceBytes: INST.length, instances: rows.length,
   meshes, materials, draws: draws.filter((d) => d.count), lights, bounds, field, sea: H.sea?.read || null,
   environment: HO.environment || {},
+  ...(HO.particleStyle ? { particleStyle: HO.particleStyle } : {}),
   cameras: (HO.markers || []).filter((m) => m.kind === 'camera').map((m) => ({ name: m.name.replace('camera:', ''), at: m.at, look: m.look, yfov: m.yfov })),
   spawn: (HO.markers || []).find((m) => m.kind === 'spawn')?.at || null,
 };

@@ -315,7 +315,8 @@ export function readLook(v, where, looks = null) {
     const f = v.fire === true ? {} : v.fire;
     if (!isObj(f)) throw new Error(`${where}.fire is { size?, color? }`);
     if (f.size !== undefined && !(num(f.size) && f.size >= 0.5 && f.size <= 5)) throw new Error(`${where}.fire.size is 0.5 to 5 (1 licks, 3.5 engulfs)`);
-    out.fire = { size: f.size ?? 1.5, ...(f.color !== undefined ? { color: readColor(f.color, `${where}.fire.color`) } : {}) };
+    if (f.fullFigure !== undefined && typeof f.fullFigure !== 'boolean') throw new Error(where + '.fire.fullFigure is true or false');
+    out.fire = { size: f.size ?? 1.5, ...(f.fullFigure ? { fullFigure: true } : {}), ...(f.color !== undefined ? { color: readColor(f.color, `${where}.fire.color`) } : {}) };
   }
   if (v.ice !== undefined && v.ice !== false) {
     const c = v.ice === true ? {} : v.ice;
@@ -374,7 +375,7 @@ export const LOOKS = Object.freeze({
   column: P({ color: [0.27, 0.77, 0.41], coat: { k: 0.35, hz: 0.4 }, motes: { count: 1, trail: 9, lag: 0.111, cycle: 3, turn: 0, r: 0, z: [0.3, 4.5], pulse: 0.3 } }),
   flare: P({ filaments: 'ssj-aura', color: [1, 0.82, 0.25], coat: { k: 1, hz: 1.2, p: 1.6 }, motes: [{ count: 1, trail: 1, r: 0, z: 0.95, size: 1.8, pulse: 0.3, cycle: 6.28 }, { count: 14, trail: 1, spread: 'random', cycle: 6.28, turn: 0.08, r: [0.72, 0.1], z: [0.1, 2.2], env: 'ends', size: 0.55 }] }),
   kokusen: P({ debris: 'burst', color: [1, 0.12, 0.15], coat: { k: 0.9, hz: 0, p: 1.8, shape: 'flicker', dark: true }, bolts: { width: 0.02, flash:true }, motes: { count: 1, trail: 1, r: 0, z: 0.95, size: 1.5, pulse: 0.3, cycle: 3.14 } }),
-  fire: P({ color: [1, 0.52, 0.22], coat: { k: 0.6, hz: 4, p: 1.6 }, fire: { size: 1.5 } }),
+  fire: P({ color: [1, 0.52, 0.22], coat: { k: 0.6, hz: 4, p: 1.6 }, fire: { size: 1.5, fullFigure: true } }),
   blaze: P({ color: [1, 0.5, 0.2], coat: { k: 0.95, hz: 2, p: 1.3 }, fire: { size: 3.5 } }),
   ice: P({ color: [0.78, 0.92, 1], coat: { k: 0.7, hz: 0, p: 1.8, shape: 'hold' }, ice: { mode: 'encase' } }),
   frost: P({ color: [0.78, 0.92, 1], coat: { k: 0.7, hz: 0, p: 1.8, shape: 'hold' }, ice: { mode: 'spikes' } }),
