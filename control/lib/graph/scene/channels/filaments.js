@@ -1,51 +1,59 @@
 // Shared by the game SFX shelf and playscape looks. One dynamic indexed mesh per
 // active layer. Paths are world-space, widths face the camera. No frame history.
-export function mountFilaments(T,scene,camera,kind,rgb,reduced=false,scale=1){
+export function mountFilaments(T,scene,camera,kind,rgb,reduced=false,scale=1,fine=.8,rule=null){
   const cap=kind==='ssj-aura'?576:kind==='sparkle'?192:384, g=new T.BufferGeometry();
   const position=new T.BufferAttribute(new Float32Array(cap*3),3);
-  const profile=new T.BufferAttribute(new Float32Array(cap*2),2);
+  const profile=new T.BufferAttribute(new Float32Array(cap*3),3);
   const index=new T.BufferAttribute(new Uint16Array(cap*3),1);
   g.setAttribute('position',position);g.setAttribute('profile',profile);g.setIndex(index);
   const dark=kind==='drain';
   const tone=new T.Color(...rgb);
   tone.multiply(tone);
   const mat=new T.ShaderMaterial({
-    uniforms:{tone:{value:tone},opacity:{value:0}},
+    uniforms:{fine:{value:fine},tone:{value:tone},opacity:{value:0}},
     side:T.DoubleSide,forceSinglePass:true,transparent:true,depthWrite:false,
     blending:dark?T.NormalBlending:T.AdditiveBlending,
     vertexShader:`#include <common>
 #include <logdepthbuf_pars_vertex>
-attribute vec2 profile;
-varying vec2 v;
+attribute vec3 profile;
+varying vec3 v;
 void main(){
  v=profile;
  gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
  #include <logdepthbuf_vertex>
 }`,
     fragmentShader:`#include <logdepthbuf_pars_fragment>
-varying vec2 v;
+varying vec3 v;
 uniform vec3 tone;
-uniform float opacity;
+uniform float opacity, fine;
 void main(){
  #include <logdepthbuf_fragment>
+ // A negative gain selects a soft camera-facing glint in the same batch.
+ if(v.z<0.){
+   float d=dot(v.xy,v.xy);
+   float skirt=max(0.,1.-d);
+   float light=skirt*skirt*(.57*exp(-(36.+50.*fine)*d)+.29*exp(-12.*d)+.14*exp(-2.*d));
+   gl_FragColor=vec4(mix(tone,vec3(1.),.68*light),opacity*(-v.z)*light);
+ }else{
  float x=abs(v.x);
  float core=1.-smoothstep(.025,.16,x);
  float rim=exp(-13.*x*x);
  float glow=max(0.,1.-x);
  ${dark?`vec3 c=mix(vec3(.002,.004,.012),tone,smoothstep(.13,.32,x));
- gl_FragColor=vec4(c,opacity*v.y*(1.-smoothstep(.32,.98,x)));`:`
+ gl_FragColor=vec4(c,opacity*v.z*(1.-smoothstep(.32,.98,x)));`:`
  vec3 c=mix(tone,vec3(1.),core*.89);
- gl_FragColor=vec4(c,opacity*v.y*min(1.,core+.59*rim+.36*glow*glow));`}
+ gl_FragColor=vec4(c,opacity*v.z*min(1.,core+.59*rim+.36*glow*glow));`}
+ }
  #include <colorspace_fragment>
 }`
   });
   mat.userData.__fire=true;
   const mesh=new T.Mesh(g,mat);
-  mesh.frustumCulled=false;mesh.renderOrder=8;mesh.raycast=()=>{};mesh.visible=false;scene.add(mesh);
+  mesh.frustumCulled=false;mesh.userData.strokeBatch=true;mesh.renderOrder=8;mesh.raycast=()=>{};mesh.visible=false;scene.add(mesh);
   const V=(...p)=>new T.Vector3(...p), delta=V(),view=V(),side=V(),last=V();
   const {sin,cos,PI,min,max}=Math,fract=x=>x-Math.floor(x),rand=i=>fract(sin(i*92.31+1.34)*7431.29);
   let n,k;
-  function stroke(points,width,gain){
+  function stroke(points,width,gain,lane=points.length){
     if(n+points.length*2>cap||gain<.015)return;
     for(let i=0;i<points.length;i++){
       const p=points[i],u=i/(points.length-1);
@@ -53,10 +61,13 @@ void main(){
       side.crossVectors(delta,view.subVectors(camera.position,p)).normalize();
       if(i&&side.dot(last)<0)side.negate();
       last.copy(side);
-      const w=width*scale*Math.pow(max(0,sin(PI*u)),.62);
+      const w=i===0||i===points.length-1?0:width*scale*Math.pow(max(0,sin(PI*u)),.62);
+      // The central hot line occupies roughly one fifth of the feathered mesh.
+      const ink=rule?.sample(p,w,u,lane,w,.2);
+      const half=ink?.radius ?? w, bend=ink?.offset ?? 0;
       for(const s of [-1,1]){
-        position.setXYZ(n,p.x+s*w*side.x,p.y+s*w*side.y,p.z+s*w*side.z);
-        profile.setXY(n++,i===0||i===points.length-1?0:s,gain);
+        position.setXYZ(n,p.x+(bend+s*half)*side.x,p.y+(bend+s*half)*side.y,p.z+(bend+s*half)*side.z);
+        profile.setXYZ(n++,i===0||i===points.length-1?0:s,0,gain*(ink?.gain ?? 1));
       }
       if(i===1){
         for(const q of [-4,-2,-1])index.setX(k++,n+q);
@@ -67,12 +78,17 @@ void main(){
   }
   const right=V(),up=V();
   function glint(p,r,b){
-    for(const [axis,l] of [[right,r],[up,r*.64]]){
-      stroke([p.clone().addScaledVector(axis,-l),p,p.clone().addScaledVector(axis,l)],r*.21,b);
+    if(n+4>cap||r<=0||b<=0)return;
+    const size=r*scale;
+    for(const offset of [0,1,2,2,1,3])index.setX(k++,n+offset);
+    for(const y of [-1,1])for(const x of [-1,1]){
+      delta.copy(p).addScaledVector(right,size*x).addScaledVector(up,size*y);
+      position.setXYZ(n,delta.x,delta.y,delta.z);
+      profile.setXYZ(n++,x,y,-b);
     }
   }
   function draw(cc,time,fade,show,beads=[],params={}){
-    n=k=0;
+    n=k=0;rule?.begin(time);
     mesh.visible=show&&fade>0&&scale>0;
     if(!mesh.visible){g.setDrawRange(0,0);return 0}
     right.set(1,0,0).applyQuaternion(camera.quaternion);
@@ -93,7 +109,7 @@ void main(){
           const r=(.38+.44*rand(j+7)+.29*sin(PI*u)-.21*u+.08*sin(11*u-8*t+j))*grow;
           path.push(at(r,a+.17*sin(u*7-t*4+j)+.18*u,base+.04+height*u));
         }
-        stroke(path,.12+.19*rand(j),strength*grow*(.28+.39*sin(PI*s)));
+        stroke(path,.12+.19*rand(j),strength*grow*(.28+.39*sin(PI*s)),j);
       }
       for(let j=0;j<4;j++){
         const a=j*1.57+t,pulse=max(0,sin(t*9+j*4))**5;
@@ -131,7 +147,7 @@ void main(){
         if(p.z<cc[2])continue;
         const length=(i%3?.56:1.45)*(.35+rand(i))*fall;
         stroke([p.clone().addScaledVector(d,-length),p,p.clone().addScaledVector(d,.16*length)],
-          i%3?.084:.186,1.4*(1-u)**2);
+          i%3?.084:.186,1.4*(1-u)**2,i);
       }
     }else if(kind==='shock'){
       // Intermittent branches jump from the existing blue-white current.
@@ -193,7 +209,7 @@ void main(){
           if(kind==='heal'||dark){
             const twin=points.map((p,j)=>p.clone().addScaledVector(right,.105*sin(j*.52+t*3))
               .addScaledVector(up,.082*cos(j*.52+t*3)));
-            stroke(twin,.046,power*.83);
+            stroke(twin,.046,power*.83,44);
           }
         }
         if(!dark)glint(V(...head.p),kind==='enchant'?.31:.21,power);

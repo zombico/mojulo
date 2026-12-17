@@ -170,11 +170,14 @@ export function resolveFire(fire, placed = [], { explicit: withExplicit = true, 
     sources: all.map((s, i) => {
       const K = FIRE_KINDS[s.kind], k = isNum(s.size) ? s.size : 1;
       // a bigger fire of a kind: its bed scales with size, its flame and light with size^(2/5)·… as Heskestad's do
-      const at = [s.at[0], s.at[1], s.at[2] + (K.seat || 0) * k], col = resolveColor(s.color !== undefined ? s.color : o.color);
+      // A fitted burn uses one bed on the actor's feet. Keep the original
+      // flamelet, smoke and ember budgets. The follower scales it to the rig.
+      const fitted = s.fullFigure && typeof s.follow === 'string';
+      const at = [s.at[0], s.at[1], s.at[2] + (fitted ? 0 : K.seat || 0) * k], col = resolveColor(s.color !== undefined ? s.color : o.color);
       // a coloured flame burns clean unless told: its soot is what is left of an ordinary flame's
       const soot = isNum(s.soot) ? s.soot : col ? (col.magic ? 0.06 : 0.12) : 1;
       // a body's fire burns on the body it lights: a share of a standing fire's light, or its own body whites out
-      return { kind: s.kind, at: at.map((v) => +v.toFixed(4)), D: K.D * k, L: K.L * Math.pow(k, 0.8), n: K.n, lam: K.lam, light: typeof s.follow === 'string' ? Math.min(1.6, 0.12 * K.light * Math.pow(k, 1.6)) : K.light * Math.pow(k, 1.6),
+      return { kind: s.kind, at: at.map((v) => +v.toFixed(4)), D: fitted ? .6 * k : K.D * k, L: fitted ? 2.4 : K.L * Math.pow(k, 0.8), ...(fitted ? { fullFigure: true } : {}), n: K.n, lam: K.lam, light: typeof s.follow === 'string' ? Math.min(1.6, 0.12 * K.light * Math.pow(k, 1.6)) : K.light * Math.pow(k, 1.6),
         embers: Math.round(K.embers * k), smoke: K.smoke, soot: K.soot * soot, phi: isNum(s.phi) ? s.phi : 1, baked: !!s.baked, seed: (i * 7919 + 17) | 0,
         ...(col ? { line: col.line, lineK: col.k } : {}), ...(s.smokeColor ? { smokeColor: hexLin(s.smokeColor).map((v) => +v.toFixed(4)) } : {}), ...(isNum(s.plume) ? { plume: s.plume } : {}),
         ...(s.life ? { life: { start: s.life.start || 0, kindle: s.life.kindle || 0, ...(isNum(s.life.out) ? { out: s.life.out, die: isNum(s.life.die) ? s.life.die : 4 } : {}) } } : {}),
@@ -302,7 +305,9 @@ export function fireKernel(F, air, world) {
   const lengthOf = (S1, f, t) => {
     const s = S1.s; if (s.lam) return s.L;
     const w = 2 * Math.PI * S1.puff * t;
-    return s.L * f.tall * (1 + 0.24 * Math.sin(w + 0.35 * f.ph) + 0.08 * Math.sin(2.3 * w + f.ph) + 0.06 * Math.sin(0.37 * w + 2 * f.ph));
+    // Keep the centre plume above the crown while the outer tongues flutter.
+    const pulse = 0.24 * Math.sin(w + 0.35 * f.ph) + 0.08 * Math.sin(2.3 * w + f.ph) + 0.06 * Math.sin(0.37 * w + 2 * f.ph);
+    return s.L * f.tall * (1 + (s.fullFigure && f === S1.fl[0] ? 0.42 : 1) * pulse);
   };
   function baseAir(S1, f, base, t) {
     const u = take(S1, base, t), m = Math.hypot(u[0], u[1], u[2]), k = 0.33 * m + S1.own;

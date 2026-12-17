@@ -1,8 +1,10 @@
+// Integration 2026-12-17: action-hero and kitchen-sink include both the pre-draw budget and the revised moment lighting.
 // Re-pinned 2026-12-17 (the pixel budget's verdict before the draw): the 16 fixtures played live that carry the budget
 // (controllable, controllable-lock, action-hero, controllable-shadows, cast-shadows, live-shadows-actors,
 // live-shadows-both, controllable-smoke, controllable-figure, controllable-hangar, seat-lobby, fx, shoot-live,
 // toon-ink-controllable, toon-ink-fx, kitchen-sink). Their loop calls `__budget(t)` before the frame's render, not
 // after it, and the budget's block says why; checked by diff on a played page: the call moved, its comment, nothing else.
+// Re-pinned seven pages for the sky star and sprite light profiles and the moment channel embedded by action-hero and the kitchen sinks.
 // Re-pinned the 18 controllable pages for planted walkers keeping their stride through braking.
 // Re-pinned 2026-12-15 for the 18 pages embedding the shared controllable runtime.
 // Guard gamepad reads and suspend hostile actions when the frame director holds control.

@@ -63,14 +63,15 @@ const fill = (o, F, where) => {
 /** A preset's name or a spec → the aura, every onion and ring filled. */
 export function readAura(v, where = 'aura') {
   if (typeof v === 'string') { if (!AURAS[v]) throw new Error(`${where} '${v}' is not an aura: ${AURA_NAMES.join(', ')}, or its onions and spikes`); return AURAS[v]; }
-  if (!isObj(v)) throw new Error(`${where} is an aura: a preset's name (${AURA_NAMES.join(', ')}) or { onions?, spikes?, color? }`);
-  const bad = Object.keys(v).filter((k) => !['onions', 'spikes', 'color'].includes(k));
-  if (bad.length) throw new Error(`${where} has no ${bad.join(', ')}: an aura is { onions?, spikes?, color? }`);
+  if (!isObj(v)) throw new Error(`${where} is an aura: a preset's name (${AURA_NAMES.join(', ')}) or { onions?, spikes?, color?, finish? }`);
+  const bad = Object.keys(v).filter((k) => !['onions', 'spikes', 'color', 'finish'].includes(k));
+  if (bad.length) throw new Error(`${where} has no ${bad.join(', ')}: an aura is { onions?, spikes?, color?, finish? }`);
   const list = (x) => (x === undefined ? [] : Array.isArray(x) ? x : [x]);
   const onions = list(v.onions).map((o, i) => fill(o, ONION, `${where}.onions[${i}]`));
   const spikes = list(v.spikes).map((o, i) => fill(o, RING, `${where}.spikes[${i}]`));
   if (!onions.length && !spikes.length) throw new Error(`${where} has neither onions nor spikes`);
-  return { onions, spikes, ...(v.color !== undefined ? { color: colourOf(v.color, `${where}.color`) } : {}) };
+  if (v.finish !== undefined && !['cel','silk'].includes(v.finish)) throw new Error(where+'.finish needs cel or silk');
+  return { onions, spikes, ...(v.finish ? {finish:v.finish} : {}), ...(v.color !== undefined ? { color: colourOf(v.color, `${where}.color`) } : {}) };
 }
 
 /** The aura k times its size (its heights by zk): its spin and flicker as they were. */
@@ -129,6 +130,7 @@ export const AURAS = Object.freeze({
   // powering up: three shells round the body, the inner fast one way, the outer slow the other, and two rings of spikes
   // turning against each other at their own intervals
   'power-up': A({
+    finish: 'silk',
     onions: [{ r: 0.55, h: 2.0, petals: 6, width: 0.6, turn: 0.9, twist: 0.2, pulse: 0.06, hz: 1.6 }, { r: 0.8, h: 2.35, petals: 8, width: 0.5, turn: -0.45, phase: 0.31, twist: -0.12, pulse: 0.05, hz: 1.1 }, { r: 1.05, h: 2.7, petals: 9, width: 0.38, turn: 0.22, phase: 0.57, twist: 0.08, pulse: 0.04, hz: 0.7 }],
     spikes: [{ count: 9, r: 0.95, z: 0.35, len: 0.75, width: 0.17, tilt: 62, turn: 0.55, flick: 0.3, hz: 4 }, { count: 7, r: 0.7, z: 1.5, len: 0.6, width: 0.14, tilt: 70, turn: -0.8, phase: 0.2, flick: 0.35, hz: 5.5 }],
   }),

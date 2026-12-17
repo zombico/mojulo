@@ -38,7 +38,7 @@ export function bodyFires(play, entities = []) {
     const col = c != null ? { color: Array.isArray(c) ? hex(c) : c } : {}, chars = Number.isFinite(t.char) && t.char < 1 ? { char: t.char } : {};
     if (Array.isArray(t.fires)) { for (const f of t.fires) out.push({ kind: f.kind, at: [0, 0, 0], size: f.size, ...col, follow: t.who, el: t.is, key, rise: 0, ...chars, lift: f.lift }); continue; }
     const kind = size >= 2.5 ? 'campfire' : 'brazier';
-    out.push({ kind, at: [0, 0, 0], size, ...col, follow: t.who, el: t.is, key, rise: kind === 'campfire' ? 0 : 0.85, ...chars });
+    out.push({ kind, at: [0, 0, 0], size, ...col, follow: t.who, el: t.is, key, rise: F.fullFigure || kind === 'campfire' ? 0 : 0.85, ...(F.fullFigure ? { fullFigure: true } : {}), ...chars });
   }
   return out;
 }

@@ -445,6 +445,7 @@ export function levelRecord(sketch, payload) {
   return {
     version: HANDOFF_LEVEL, ref: sketch?.ref ?? null, title: payload.title ?? sketch?.title ?? null, frame: 'z-up', units: 'metres',
     environment: environmentOf(sketch, payload),
+    ...(payload.particleStyle ? { particleStyle: payload.particleStyle } : {}),
     markers,
     contract,
     ...(seatRows ? { seats: { rows: seatRows, screen: 'shared', lives: seats.lives ?? null, pool: seats.pool ?? null, join: seats.join ?? 'drop-in', drop: seats.drop ?? null } } : {}),
