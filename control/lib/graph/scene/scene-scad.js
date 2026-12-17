@@ -566,6 +566,9 @@ function monomerNode(kind, spec, ctx, base, at) {
   }
 
   if (kind === 'lathes') {
+    if (spec.brush !== undefined && spec.brush?.pressure !== 0) {
+      return bakeMonomer(kind, spec, ctx, at, 'RBrush relief varies around the lathe axis');
+    }
     const harm = Array.isArray(spec.harmonics) && spec.harmonics.length;
     if (!harm) {
       const node = shapeNode({ kind: 'lathe', profile: spec.profile, axisFrom: spec.axisFrom, axisTo: spec.axisTo }, ctx, base);

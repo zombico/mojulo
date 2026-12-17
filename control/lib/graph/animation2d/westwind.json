@@ -1,0 +1,264 @@
+{
+  "version": 1,
+  "order": {
+    "title": "Westwind VIII · I kept the light on",
+    "from": "Westwind",
+    "for": "Compare two dialogue takes",
+    "deliver": "asset plan",
+    "fps": 24,
+    "events": [
+      {
+        "id": "relief",
+        "notes": "She recognizes the visitor and smiles early.",
+        "camera": "portrait",
+        "place": "valley",
+        "frames": 192,
+        "lines": [
+          {
+            "start": 53,
+            "text": "You came back.",
+            "end": 91
+          },
+          {
+            "start": 110,
+            "text": "I kept the light on.",
+            "end": 163
+          }
+        ],
+        "tracks": {
+          "courier": [
+            [0, "profile", "base", "rest"],
+            [41, "turned", "base", "rest"],
+            [53, "turned", "base", "part"],
+            [57, "turned", "base", "rest"],
+            [60, "turned", "base", "part"],
+            [63, "turned", "base", "open"],
+            [67, "turned", "base", "part"],
+            [70, "turned", "base", "rest"],
+            [74, "turned", "base", "part"],
+            [76, "turned", "base", "open"],
+            [81, "turned", "base", "part"],
+            [83, "turned", "shut", "part"],
+            [84, "turned", "shut", "rest"],
+            [86, "turned", "base", "rest"],
+            [110, "turned", "base", "open"],
+            [114, "turned", "base", "part"],
+            [116, "turned", "base", "rest"],
+            [119, "turned", "base", "part"],
+            [124, "turned", "base", "rest"],
+            [126, "turned", "base", "part"],
+            [129, "turned", "base", "rest"],
+            [132, "turned", "base", "part"],
+            [133, "turned", "shut", "part"],
+            [134, "turned", "shut", "open"],
+            [136, "turned", "base", "open"],
+            [139, "turned", "base", "part"],
+            [142, "turned", "base", "rest"],
+            [146, "turned", "base", "part"],
+            [152, "turned", "base", "rest"],
+            [157, "turned", "base", "smile"],
+            [165, "turned", "soft", "smile"],
+            [179, "turned", "base", "smile"]
+          ]
+        }
+      },
+      {
+        "id": "hesitation",
+        "notes": "Hold the silence before she answers. Delay the smile.",
+        "camera": "portrait",
+        "place": "valley",
+        "frames": 192,
+        "lines": [
+          {
+            "start": 63,
+            "text": "You came back.",
+            "end": 112
+          },
+          {
+            "start": 125,
+            "text": "I kept the light on.",
+            "end": 180
+          }
+        ],
+        "tracks": {
+          "courier": [
+            [0, "profile", "base", "rest"],
+            [41, "turned", "base", "rest"],
+            [54, "turned", "shut", "rest"],
+            [58, "turned", "base", "rest"],
+            [63, "turned", "base", "part"],
+            [69, "turned", "base", "rest"],
+            [78, "turned", "base", "part"],
+            [81, "turned", "base", "open"],
+            [85, "turned", "base", "part"],
+            [88, "turned", "base", "rest"],
+            [94, "turned", "base", "part"],
+            [97, "turned", "base", "open"],
+            [101, "turned", "base", "part"],
+            [104, "turned", "base", "rest"],
+            [121, "turned", "shut", "rest"],
+            [125, "turned", "shut", "open"],
+            [129, "turned", "shut", "part"],
+            [131, "turned", "base", "part"],
+            [132, "turned", "base", "rest"],
+            [137, "turned", "base", "part"],
+            [141, "turned", "base", "rest"],
+            [145, "turned", "base", "part"],
+            [149, "turned", "base", "rest"],
+            [152, "turned", "base", "part"],
+            [155, "turned", "base", "open"],
+            [160, "turned", "base", "part"],
+            [162, "turned", "base", "rest"],
+            [166, "turned", "base", "part"],
+            [171, "turned", "base", "rest"],
+            [181, "turned", "shut", "rest"],
+            [183, "turned", "soft", "smile"],
+            [188, "turned", "base", "smile"]
+          ]
+        }
+      }
+    ]
+  },
+  "bible": {
+    "finish": "Hand-inked theatrical anime cel. Tapered contours, two-tone shadows, warm highlights from upper left. Flat saturated green background, clean margins, no scenery, cast shadows, labels or grid lines.",
+    "cast": {
+      "courier": {
+        "revision": "v1",
+        "identity": "Adult sky courier. Athletic build. Blue-black swept fringe and high ponytail tied in red. Amber eyes. Vermilion scarf, indigo uniform with gold trim and winged sun clasp, dark gloves, brown belt and tall brown boots. Keep left and right costume details consistent.",
+        "parts": [
+          {
+            "part": "Head and jaw",
+            "design": "Profile, chin and ear placement",
+            "rule": "Bind to the neck and hair cap. Repaint when the view changes."
+          },
+          {
+            "part": "Eyes and brows",
+            "design": "Amber iris, dark upper lash, determined brow",
+            "rule": "Replace the lid within a held profile. In wide shots, bake it into the pose. Omit from overhead."
+          },
+          {
+            "part": "Mouth",
+            "design": "Small, restrained lip line",
+            "rule": "Keep painted unless speaking. For speech, plan closed, mid and open drawings per visible angle."
+          },
+          {
+            "part": "Hair cap and fringe",
+            "design": "Blue-black silhouette, swept bangs, indigo highlight",
+            "rule": "Keep on the skull. Repaint with a turn."
+          },
+          {
+            "part": "Ponytail",
+            "design": "High red tie, tapered dark mass",
+            "rule": "Attach at the tie in a portrait. Draw the changing arc into action cels."
+          },
+          {
+            "part": "Neck and collar",
+            "design": "Vermilion wrap, dark folded underside",
+            "rule": "Share the shoulder pose. Cover the base of the scarf tail."
+          },
+          {
+            "part": "Scarf tail",
+            "design": "Red forked silhouette",
+            "rule": "Separate wind layer for the portrait. Include in full-body drawings when it crosses arms or changes direction."
+          },
+          {
+            "part": "Torso and shoulders",
+            "design": "Indigo coat, gold piping, winged sun clasp",
+            "rule": "One upper-body drawing per view. In motion redraw folds, shoulder rotation and overlaps together."
+          },
+          {
+            "part": "Arms and hands",
+            "design": "Dark gloves and fitted cuffs",
+            "rule": "Draw through contact and reach as a unit with the torso. Track which arm passes in front."
+          },
+          {
+            "part": "Pelvis and belt",
+            "design": "Brown belt, side pouch",
+            "rule": "Use the pelvis for staging. Keep the belt aligned with hip rotation."
+          },
+          {
+            "part": "Legs and boots",
+            "design": "Dark trousers, tall brown boots with gold trim",
+            "rule": "Redraw the leg pair at contact, compression, passing and release. Mark the support foot and check travel against the floor."
+          },
+          {
+            "part": "Cast shadow",
+            "design": "Derived from pose and light",
+            "rule": "Composite separately on the receiving surface. Exclude it from each character generation."
+          }
+        ],
+        "views": {
+          "profile": {
+            "brief": "Left profile. Draw the head, hair cap, red tie, neck, scarf collar, shoulders, coat and clasp as one. Omit the ponytail and loose scarf tail. Leave both attachment sites clear. Rotate the shoulders and adjust the collar in the second pose."
+          },
+          "turned": {
+            "brief": "Three-quarter turn. Draw the head, hair cap, red tie, neck, scarf collar, shoulders, coat and clasp as one. Omit the ponytail and loose scarf tail. Leave both attachment sites clear. Rotate the shoulders and adjust the collar in the second pose.",
+            "eyes": {
+              "shut": "Close both lids for a blink.",
+              "soft": "Relax the closed lids and brow."
+            },
+            "mouth": {
+              "part": "Part the lips slightly.",
+              "open": "Open for a stressed vowel.",
+              "smile": "Small closed smile."
+            }
+          }
+        }
+      }
+    },
+    "places": {
+      "valley": {
+        "revision": "v1",
+        "mode": "paint",
+        "brief": "Sunset valley with a cliffside city and waterfalls. Warm rim light from the upper left. No characters."
+      }
+    },
+    "inventory": {
+      "place/valley/v1/paint": {
+        "ref": "valley.png",
+        "status": "approved",
+        "source": "Westwind"
+      },
+      "courier/v1/profile": {
+        "ref": "portrait-01.png",
+        "status": "approved",
+        "source": "Westwind"
+      },
+      "courier/v1/turned": {
+        "ref": "portrait-02.png",
+        "status": "approved",
+        "source": "Westwind"
+      },
+      "courier/v1/turned/eyes/soft": {
+        "ref": "soft.png",
+        "status": "approved",
+        "source": "face.png"
+      },
+      "courier/v1/turned/eyes/shut": {
+        "ref": "shut.png",
+        "status": "approved",
+        "source": "face.png"
+      },
+      "courier/v1/turned/mouth/part": {
+        "ref": "part.png",
+        "status": "approved",
+        "source": "face.png"
+      },
+      "courier/v1/turned/mouth/open": {
+        "ref": "open.png",
+        "status": "approved",
+        "source": "face.png"
+      },
+      "courier/v1/turned/mouth/smile": {
+        "ref": "smile.png",
+        "status": "approved",
+        "source": "face.png"
+      }
+    },
+    "motion": [
+      "Turn head, shoulders and collar together at frame 41.",
+      "Anchor the ponytail to the tie and the scarf to the collar. Keep both moving behind the pose.",
+      "Profile eyelid is procedural on frames 38–40."
+    ]
+  }
+}

@@ -13,6 +13,16 @@
 // When adding a creative capability, add 1–2 rows here — both gates pick them
 // up automatically.
 
+// Disambiguate static geometry, local motion, weather and illustration in both search modes.
+export const FORM_AND_CURRENT = [
+  ['build a 3D lampshade out of twisting ribs', 'sculpted-form', 'mint_solid'],
+  ['give the sides of my glass vase vertical grooves', 'sculpted-form', 'mint_solid'],
+  ['send a little dust devil across the courtyard', 'local-current', 'compose_world'],
+  ['make the jets in my fountain lean with the wind', 'local-current', 'compose_world'],
+  ['bring in a thunderstorm with heavy rain', 'weather', 'compose_world'],
+  ['an AI-painted illustration of a paper lantern', 'image-render', 'create_sketch'],
+];
+
 export const FIXTURE = [
   ['can you sketch our deployment pipeline as boxes and arrows', 'create_sketch'],
   ['bar chart of last month signups by week', 'create_sketch'],
@@ -240,6 +250,7 @@ export const FIXTURE = [
   // character fidelity (1011): a hero drawn for its target screen and in its level's light, revised by update_character
   ['my hero looks faceted on a 4k screen, give him the polygons it needs', 'update_character'],
   ['light my knight the way the gothic night level is lit so he fits in', 'update_character'],
+  ...FORM_AND_CURRENT.map(([query, , entry]) => [query, entry]),
   // world weather: a climate for any world's sky (weather)
   ['make it rain in my world and let a thunderstorm roll in now and then', 'compose_world'],
   ['a snowy pass where a blizzard starts when I walk in, with a dust storm world elsewhere', 'compose_world'],

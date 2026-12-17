@@ -28,6 +28,7 @@ import { EXPR_GRAMMAR_VERSION } from '@/lib/graph/polygonizer/field-expr';
 import { FIELD_DOMAIN_OPS } from '@/lib/graph/polygonizer/field-terms';
 import { expandWorkbenchProgram, hasCodeProgram } from '@/lib/graph/worlds/workbench-program';
 import { withEquipment } from '@/lib/graph/equipment/expand';
+import { expandRBrush } from '@/lib/graph/polygonizer/rbrush-generator';
 import { lowerCuts } from '@/lib/graph/polygonizer/workbench-cuts';
 import { facesTo3mf } from '@/lib/graph/scene/scene-3mf';
 import { facesToUsda, facesToUsdz } from '@/lib/graph/scene/scene-usd';
@@ -1332,7 +1333,7 @@ async function exportModel(input, context = {}) {
               // lower inside the transpiler. The payload is the fallback for a kind that has
               // no workbench manifest to read (decision 6: nothing refuses the format).
               ? scadExport({
-                manifest: hasCodeProgram(sketch.manifest) ? expandWorkbenchProgram(sketch.manifest).manifest : withEquipment(sketch.manifest),
+                manifest: hasCodeProgram(sketch.manifest) ? expandWorkbenchProgram(sketch.manifest).manifest : expandRBrush(withEquipment(sketch.manifest)),
                 payload,
                 title: sketch.title || sketch.manifest.title || ref,
                 ref,
@@ -1402,7 +1403,7 @@ async function exportModel(input, context = {}) {
   }
   // parts-booleans B1: a `cuts[]` recipe ships as the field it lowers to — the ledger reads the
   // lowered manifest, so the cut part is counted, and names each cut (`field_solids.cuts`).
-  ledgerManifest = lowerCuts(ledgerManifest);
+  ledgerManifest = lowerCuts(sketch.manifest.kind === 'workbench' ? expandRBrush(ledgerManifest) : ledgerManifest);
   const fieldSpecs = Array.isArray(ledgerManifest.fields) ? ledgerManifest.fields : [];
   if (fieldSpecs.length) {
     // field-exact: an `exact: true` entry composed through Manifold has no grid and no rounding —

@@ -16,7 +16,7 @@ function tube(bone, count, heights, x) {
     caps: { back: [x, 0, heights[0] - 0.01], tip: [x, 0, heights.at(-1) + 0.01] } };
 }
 
-it.each([48, 64])('restores the ordered waist and closes both %i-slot boundaries', count => {
+it.each([[48,1],[64,1],[64,0]])('closes both %i-slot boundaries at weight %i', (count, weight) => {
   const pelvis = tube('pelvis', count, [0.78, 0.84, 0.88, 0.90, 0.92, 0.94], 0);
   const torso = tube('torso', count, [0.91, 0.93, 0.97, 0.966, 0.99, 1.02, 1.06, 1.12], 0);
   const rig = { joints: { navel: { at: [0, 0, 1] }, hipR: { at: [0.1, 0, 0.8] } } };
@@ -24,7 +24,8 @@ it.each([48, 64])('restores the ordered waist and closes both %i-slot boundaries
   expect(fitWaist(recipe, 1)).toBe(recipe);
   pelvis.sharedHip = true;
   expect(fitWaist(recipe, 0)).toBe(recipe);
-  const fitted = fitWaist(recipe, 1);
+  const fitted = fitWaist(recipe, weight, weight === 0);
+  expect(fitWaist(fitted, 0, true)).toBe(fitted);
   const { sharedWaist, stations } = fitted.parts.torso;
   expect(sharedWaist).toBe(4);
   for (const slot of torso.slots) {
@@ -34,7 +35,8 @@ it.each([48, 64])('restores the ordered waist and closes both %i-slot boundaries
       last = row.points[slot][2];
     }
   }
-  expect(stations[2].points.front[1]).toBeGreaterThan(torso.stations[2].points.front[1]);
+  if (weight) expect(stations[2].points.front[1]).toBeGreaterThan(torso.stations[2].points.front[1]);
+  else expect(stations[2].points.front[1]).toBeCloseTo(torso.stations[2].points.front[1], 6);
   expect(stations.at(-1)).toEqual(torso.stations.at(-1));
   // Isolate the two shells from the separately tested thigh stitch.
   const parts = { ...fitted.parts, pelvis: { ...fitted.parts.pelvis, sharedHip: false } };
