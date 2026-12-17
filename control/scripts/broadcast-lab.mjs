@@ -27,4 +27,32 @@ for (let i=0; i<200; i++) {
 if (!race.over || end?.winner == null || moves.length < 7) throw Error('Check exhibition seeds');
 const data = {frames, gun, places:race.placings, moves:moves.slice(-7), final:board.pieces, end};
 const template = readFileSync(new URL('../lib/graph/broadcast/lab.html',import.meta.url),'utf8');
-writeFileSync('Broadcast-Lab.html',template.replace('/*VIEW*/',()=>broadcastView.toString()).replace('/*DATA*/',()=>JSON.stringify(data)));
+// Optional argument: directory with solar.png, astral.png and street.png.
+// Each is a square atlas. Top half is a two-person poster, bottom left is
+// the event emblem and bottom right the environment. No text in the art.
+import { teamArenaData } from '../lib/graph/contest/team-arena.js';
+import { teamContext, newTeam, stepTeam, TEAM_FPS } from '../lib/graph/contest/team-sim.js';
+import { join } from 'node:path';
+const pitch = teamContext(teamArenaData({sport:'soccer',players:0,periods:1,seconds:60,seed:2}));
+const soccer = newTeam(pitch), samples = [];
+const point = (x,y) => [Math.round(x*10)/10,Math.round(y*10)/10];
+while (!soccer.over && soccer.f < 12000) {
+  stepTeam(soccer,[],pitch);
+  if (soccer.f % 3 === 0) samples.push({
+    clock:Math.ceil(60-soccer.K.clock.t),
+    players:soccer.p.map(p=>[...point(p.x,p.y),Number(p.side==='b')]),
+    ball:point(...soccer.sim.bodies[0].position),
+  });
+}
+const goals = soccer.calls.filter(c=>c.kind==='goal');
+if (goals.length!==1 || soccer.winner!==goals[0].side) throw Error('Check street exhibition seed');
+const goal = Math.floor(goals[0].f/3);
+data.street={samples:samples.slice(goal-10*TEAM_FPS/3,goal+TEAM_FPS/3),winner:Number(soccer.winner==='b')};
+const art = process.argv[2];
+data.atlases=['solar','astral','street'].map(id=>{
+  const file=art && join(art,id+'.png');
+  if (!file) return '';
+  try { return 'data:image/png;base64,'+readFileSync(file).toString('base64'); }
+  catch (e) { if(e.code!=='ENOENT')throw e; console.warn('Native fallback',id);return ''; }
+});
+writeFileSync(art?'Identity-Lab.html':'Broadcast-Lab.html',template.replace('/*VIEW*/',()=>broadcastView.toString()).replace('/*DATA*/',()=>JSON.stringify(data)));

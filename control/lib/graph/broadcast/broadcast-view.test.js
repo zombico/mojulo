@@ -22,3 +22,12 @@ it('seeks to the first capture and restores the same position after results',()=
   expect(capture.progress).toBe(1);
   expect(broadcastView(feed,'board',25)).toEqual(v);
 });
+
+it('clamps a street replay to its recorded samples and marks the goal before full time',()=>{
+  const game = {street:{samples:[{clock:32},{clock:31}],winner:1}};
+  expect(broadcastView(game,'street',0).sample.clock).toBe(32);
+  expect(broadcastView(game,'street',13).stage).toBe(3);
+  expect(broadcastView(game,'street',13).winner).toBe(1);
+  expect(broadcastView(game,'street',20).sample.clock).toBe(31);
+  expect(broadcastView(game,'street',20).stage).toBe(4);
+});

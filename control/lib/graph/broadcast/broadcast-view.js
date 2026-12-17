@@ -1,6 +1,12 @@
 // A stateless view of a captured feed. Layout, typography and playback controls
 // can change independently of the playhead. All times in seconds.
 export function broadcastView(data, game, time) {
+  if (game === "street") {
+    const marks = [0,3,9,13,16];
+    const stage = marks.reduce((a,t,i)=>time>=t?i:a,0);
+    const index = Math.max(0,Math.min(data.street.samples.length-1, Math.floor((time-3)*20)));
+    return {marks,stage,duration:22,age:time-marks[stage],winner:data.street.winner,sample:data.street.samples[index]};
+  }
   const duel = game === 'board', {gun, places, moves} = data;
   const last = Math.max(...places.map(p => p.value));
   const finish = duel ? moves.length * 2 + 3 : gun + last;
