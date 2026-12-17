@@ -29,7 +29,7 @@ with impacts or off without. Low reduces the particle budget. Off leaves physica
 Deformation defaults off. It applies a sampled Rupa crater profile and updates the walking bed.
 The current export changes in memory only. Static dressing, shadows and authored routes do not rebuild.
 
-Use Splash for the test location. Step, Stone and Heavy apply preset impulses. Crater edits the bed.
+Use Bend to inspect the river transition and Splash for the impact location. Step, Stone and Heavy apply preset impulses. Crater edits the bed.
 For game integration use world coordinates in metres in the exported page.
 
 ```js
@@ -45,7 +45,7 @@ Crater edits only the bed through this API. The preview button also triggers a h
 The simulation uses Rupa on the CPU at a fixed 50 ms tick and WebGPU for drawing.
 The patch uses at most 4,096 cells, two extra draws and 2,304 transient instances.
 The seed determines the field and the sequence of impact directions is repeatable.
-The field starts filled to its reference level. A source and downstream spill boundary
+The river starts at its authored elevation along the bend. The upstream inlet and downstream spill boundary
 approximate exchange with the surrounding visual water. The diagnostic liquid balance is
 initial + input − stored − out in window.__stats.runoff. Snow contributes when it melts.
 Weather is accelerated. Airborne particles are visual. Erosion, infiltration and full-world

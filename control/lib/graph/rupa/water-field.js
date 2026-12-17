@@ -27,17 +27,33 @@ export function waterField(plan,height,profiles){
   if(!Number.isInteger(nx)||!Number.isInteger(ny)||nx<3||ny<3||N>4096||
      !(cell>0)||height.length!==N||!height.every(Number.isFinite))throw RangeError('Invalid water patch');
   const h=Float64Array.from(height),d=new Float64Array(N),q=new Float64Array(4*N);
+  const {river}=plan,inlets=[];
   const snow=new Float64Array(N),supply=[],outlets=[];
   for(let k=0;k<N;k++){
     const x=west+k%nx*cell,y=north-Math.floor(k/nx)*cell;
     if(Math.hypot(x-source[0],y-source[1])<=source[2])supply.push(k);
     if(Math.floor(k/nx)===drain[1]&&Math.abs(x-drain[0])<=drain[2])outlets.push(k);
-    d[k]=Math.max(0,level-h[k]);
+    let stage=level;
+    const j=Math.floor(k/nx);
+    if(river){
+      const [cx,z]=river.rows[j],offset=Math.abs(x-cx);
+      const weight=Math.min(1,Math.max(0,(river.half+2*cell-offset)/(2*cell)));
+      stage+=weight*(z-level);
+      // Leave dry shelves alongside the river alone.
+      if(z>level&&offset>river.half&&h[k]>=level)stage=Math.min(stage,h[k]);
+      if(j===river.upstream&&offset<=river.half&&z>h[k]){
+        const dir=j===0?1:-1;
+        const slope=(river.rows[j+dir][0]-cx)/cell;
+        const velocity=river.speed/Math.hypot(1,slope);
+        inlets.push({k,depth:z-h[k],face:dir===1?2:3,velocity,slope});
+      }
+    }
+    d[k]=Math.max(0,stage-h[k]);
   }
   if(!supply.length||!outlets.length)throw Error('Inlet or outlet outside the water patch');
   const initial=d.reduce((a,b)=>a+b,0)*A;
   return {field:{nx,ny,h,cell,fluid:{matter:'water',d,q}},west,north,supply,outlets,
-    snow,profiles,packets:profiles.packets,level,initial,stored:initial,input:0,out:0,time:0};
+    snow,profiles,packets:profiles.packets,inlets,level:river?.rows[drain[1]][1]??level,initial,stored:initial,input:0,out:0,time:0};
 }
 
 export function stepWater(s,{rain=false,thaw=false,flakes=false,rate=0}={}){
@@ -52,7 +68,19 @@ export function stepWater(s,{rain=false,thaw=false,flakes=false,rate=0}={}){
     const add=melt+(rain?.003*dt:0);
     d[k]+=add;s.input+=A*add;
   }
+  // Upstream reservoir and tributary are independent. Restore only the
+  // missing volume and impose downstream momentum along the river tangent.
+  for(const {k,depth,face,velocity,slope} of s.inlets){
+    const flux=depth*f.cell*velocity;
+    q[k*4+face]=Math.max(q[k*4+face],flux);
+    const side=k*4+(slope<0?1:0);
+    q[side]=Math.max(q[side],flux*Math.abs(slope));
+  }
   advanceLiquid(f,s.profiles.water,dt,dt);
+  for(const {k,depth} of s.inlets){
+    const add=Math.max(0,depth-d[k]);
+    d[k]+=add;s.input+=add*A;
+  }
   // A downstream spill level permits drainage without emptying the river.
   for(const k of s.outlets){
     const take=Math.max(0,d[k]-Math.max(0,s.level-f.h[k]));

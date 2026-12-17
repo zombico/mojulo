@@ -54,3 +54,17 @@ it('falls back to the river when a seed has no welded crossing',()=>{
   expect(plan.source[1]).toBeGreaterThan(plan.south);
   expect(plan.drain[1]).toBe(plan.ny-1);
 });
+it('keeps a northbound river fed from the south without adding a second spring',()=>{
+  const motion={line:[[0,-12,2],[0,12,0]],half:1.5,speed:3};
+  const plan=localWaterPlan({nx:80,ny:45,x0:-20,y0:-11,dx:.5,dressing:{motion}},{});
+  expect(plan.river.upstream).toBe(plan.ny-1);
+  expect(plan.rate).toBe(0);
+  const bed=Array.from({length:plan.nx*plan.ny},(_,k)=>
+    Math.abs(plan.west+k%plan.nx*plan.cell)>1.5?4:plan.river.rows[Math.floor(k/plan.nx)][1]-.5);
+  const s=waterField(plan,bed,impactProfiles(plan.cell));
+  expect(s.inlets.length).toBeGreaterThan(0);
+  expect(s.inlets.every(p=>p.face===3)).toBe(true);
+  for(let i=0;i<80;i++)stepWater(s);
+  expect(s.input).toBeGreaterThan(0);
+  expect(s.initial+s.input-s.out).toBeCloseTo(s.stored,8);
+});

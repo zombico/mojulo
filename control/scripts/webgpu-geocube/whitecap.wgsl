@@ -3,6 +3,7 @@ struct Reach { @builtin(position) clip:vec4f, @location(0) p:vec3f, @location(1)
   var o:Reach;o.p=p;o.clip=u.vp*vec4f(p,1.);o.d=d;return o;
 }
 @fragment fn reachF(i:Reach)->@location(0) vec4f{
+  let normal=normalize(cross(dpdx(i.p),dpdy(i.p)));
   if(i.d.x<.009){discard;}
   let p=i.p.xy;
   let t=u.extra.y;
@@ -19,9 +20,11 @@ struct Reach { @builtin(position) clip:vec4f, @location(0) p:vec3f, @location(1)
   let offset=p-REACH_SOURCE;
   let wash=fb(vec2f(offset.x-t*1.56,offset.y*2.8)+.56*n);
   let churn=REACH_FOAM*exp(-.43*offset.x*offset.x-.34*offset.y*offset.y);
-  let foam=churn*(.34+smoothstep(.24,.8,wash+.16*grain))+.26*smoothstep(.8,.97,grain)*smoothstep(.55,.85,n);
+  let steep=smoothstep(.08,.49,length(normal.xy));
+  let rapids=steep*smoothstep(.55,2.6,length(v))*smoothstep(.43,.82,n+.22*grain);
+  let foam=.64*rapids+churn*(.34+smoothstep(.24,.8,wash+.16*grain))+.26*smoothstep(.8,.97,grain)*smoothstep(.55,.85,n);
   let col=mix(glass*(.69+.56*n+.21*grain),vec3f(.8,.94,1.),clamp(foam,0.,1.));
-  return vec4f(shown(hazed(u,col,i.p)).rgb,smoothstep(.009,.07,i.d.x)*(.71+.23*fresnel+.05*churn));
+  return vec4f(shown(hazed(u,col,i.p)).rgb,REACH_BLEND*smoothstep(.009,.07,i.d.x)*(.71+.23*fresnel+.05*churn));
 }
 struct Bead { @builtin(position) clip:vec4f, @location(0) uv:vec2f, @location(1) data:vec3f }
 @vertex fn beadV(@builtin(vertex_index) vi:u32,@location(0) centre:vec4f,@location(1) vel:vec4f,@location(2) data:vec4f)->Bead{

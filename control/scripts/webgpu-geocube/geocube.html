@@ -2311,6 +2311,7 @@ fn patina(p:vec3f, normal:vec3f, edge:f32, pixel:f32) -> vec4f {
       `:''}
       let fringe=fb(v.world.xy*vec2f(2.,3.5));
       var opacity=smoothstep(.51,.71,depthCode+.14*(fringe-.5)+.06*(edgeNoise-.5));
+      // @reach-opacity
       // Feather the ribbon sides outside the mouth. Both contributions
       // use a union so neither bank draws a line through the junction.
       ${(motion.mouths??[]).map(([start,x,y,w])=>`{

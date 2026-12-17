@@ -48,7 +48,12 @@ function dent(x,y){
 const [sx,sy]=strike,sz=hydro.surface(runoff,sx,sy)?.z??patch.level;
 CAMS.Splash={at:[sx+4.5,sy-3.2,sz+1.85],look:[sx,sy,sz+.4],yfov:.76};
 if(patch.fall)CAMS.Spray={at:[source[0]+5,source[1]-3,sz+1.7],look:[...source.slice(0,2),sz+1],yfov:.89};
-if(['Splash','Spray'].includes(QS.get('cam'))&&CAMS[QS.get('cam')])setCam(QS.get('cam'));
+const inletRow=patch.river.upstream,dir=inletRow===0?1:-1;
+const [bendX,bendZ]=patch.river.rows[inletRow],bendY=north-inletRow*spacing;
+const [nearX,nearZ]=patch.river.rows[inletRow+dir*Math.min(18,rows-1)];
+CAMS.Bend={at:[nearX-2.1*dir,bendY-dir*10,Math.max(nearZ+4,bendZ+1.6)],
+  look:[bendX,bendY-dir*3,bendZ-.75],yfov:.83};
+if(['Splash','Spray','Bend'].includes(QS.get('cam'))&&CAMS[QS.get('cam')])setCam(QS.get('cam'));
 const actions=document.querySelector('#seasons section')||bar;
 if(actions){
   if(settings.impacts&&density){
@@ -56,7 +61,7 @@ if(actions){
     slow.onclick=()=>{slowImpact=!slowImpact;slow.classList.toggle('on',slowImpact);};
     actions.append(slow);
   }
-  const names=[...(patch.fall?['Spray']:[]),'Splash',...(settings.impacts?['Step','Stone','Heavy']:[]),
+  const names=['Bend',...(patch.fall?['Spray']:[]),'Splash',...(settings.impacts?['Step','Stone','Heavy']:[]),
     ...(terrainOptions.deformation?['Crater']:[])];
   for(const name of names){
     const b=button(name,false);
@@ -94,7 +99,14 @@ function updateReach(delta,now){
   hydro.waterHeights(f,wetZ);
   for(let k=0;k<total;k++){
     const j=k*4,a=spacing*Math.max(.03,d[k]);
-    reachData.set([west+k%cols*spacing,north-Math.floor(k/cols)*spacing,wetZ[k],d[k],(q[j]-q[j+1])/a,(q[j+3]-q[j+2])/a],k*6);
+    // Match the outer ribbon at the seam. Only rendering blends the first
+    // few samples. Gameplay continues to read the conservative field.
+    const row=Math.floor(k/cols),x=west+k%cols*spacing;
+    const [cx,stage]=patch.river.rows[row];
+    const blend=Math.max(0,1-Math.min(row,rows-1-row)*spacing/Math.min(2,spacing*4));
+    const weight=blend*blend*Math.max(0,Math.min(1,(patch.river.half+spacing-Math.abs(x-cx))/spacing));
+    const z=wetZ[k]+(stage-wetZ[k])*weight;
+    reachData.set([x,north-row*spacing,z,Math.max(0,d[k]+z-wetZ[k]),(q[j]-q[j+1])/a,(q[j+3]-q[j+2])/a],k*6);
   }
   device.queue.writeBuffer(reachB,0,reachData);
   const here=hydro.surface(runoff,...eye);

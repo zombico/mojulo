@@ -37,8 +37,15 @@ if(environment){
     };
     const num=x=>x.toFixed(6);
     const {at,north,south,east,source}=patch;
-    slot('shader',file('whitecap.wgsl').replace('REACH_SOURCE',`vec2f(${num(source[0])},${num(source[1])})`).replace('REACH_FOAM',patch.fall?'1.':'0.'));
-    slot('clip',`if(v.world.x>=${num(at)} && v.world.x<=${num(east)} && v.world.y>=${num(south)} && v.world.y<=${num(north)}){discard;}`);
+    const margin=Math.min(2,patch.cell*4,(north-south)*.18);
+    const edge=`min(${num(north)}-p.y,p.y-(${num(south)}))`;
+    slot('shader',file('whitecap.wgsl').replace('REACH_SOURCE',`vec2f(${num(source[0])},${num(source[1])})`).replace('REACH_FOAM',patch.fall?'1.':'0.')
+      .replace('REACH_BLEND',`smoothstep(0.,${num(margin)},${edge})`));
+    slot('opacity',`if(v.world.x>=${num(at)} && v.world.x<=${num(east)}){
+      let incoming=smoothstep(0.,${num(margin)},${edge.replaceAll('p.y','v.world.y')});
+      opacity*=(1.-incoming)/(1.-.82*incoming);
+    }`);
+    slot('clip',`if(v.world.x>=${num(at)} && v.world.x<=${num(east)} && v.world.y>=${num(south+margin)} && v.world.y<=${num(north-margin)}){discard;}`);
     slot('init',`{const hydro=${waterRuntime(patch.cell)};\n${file('whitecap-view.js')}\n}`);
   }
 }
