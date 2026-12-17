@@ -111,7 +111,10 @@ export function vayoPoints(S, E, t, loop) {
   // the wind of a height: the log profile, near enough (⅐ power), half at the ground, none in water
   const drift = (z, tt) => { if (water) return [0, 0]; const k = clamp(Math.pow(Math.max(0.2, z - fl + 0.5) / 10, 1 / 7), 0.5, 1.3) * (S.windK ?? 1) * tt; return [E.wind[0] * k, E.wind[1] * k]; };
   // the vortex's turn at a radius (Lamb–Oseen): fast in its core, slow outside
-  const turn = (h, G, rc, tt) => (G ? ((G / Math.max(1e-6, h * h)) * (1 - Math.exp(-(h * h) / (rc * rc)))) * tt : 0);
+  const turn = (h, G, rc, tt) => {
+    if (E.turnRate) G = E.turnRate(G, h, rc);
+    return (G ? ((G / Math.max(1e-6, h * h)) * (1 - Math.exp(-(h * h) / (rc * rc)))) * tt : 0);
+  };
   // out along d to r, stopped where its way meets a face and sliding along it
   // (from where its rays were cast: the spot, lifted off its floor)
   const lift = [E.o[0] - at[0], E.o[1] - at[1], E.o[2] - at[2]];
@@ -172,7 +175,7 @@ export function vayoPoints(S, E, t, loop) {
     } else if (kind === 'inflow') {
       // drawn in on a log spiral toward the middle, brightening as it nears
       const dir = pick(E.all, hs(i, 3)), r0 = R * (0.7 + 0.6 * hs(i, 5)), r = r0 * Math.pow(1 - clamp(u, 0, 1), 1.4) + 0.04;
-      const a = Math.atan2(dir.d[1], dir.d[0]) + (S.swirl ?? 1.2) * Math.log(r0 / r), zz = dir.d[2] * r * 0.8 + (Array.isArray(S.z) ? (S.z[0] + S.z[1]) / 2 : Number.isFinite(S.z) ? S.z : 0);
+      const a = Math.atan2(dir.d[1], dir.d[0]) + (E.turnRate ? E.turnRate(S.swirl ?? 1.2, r, r0*.5) : (S.swirl ?? 1.2)) * Math.log(r0 / r), zz = dir.d[2] * r * 0.8 + (Array.isArray(S.z) ? (S.z[0] + S.z[1]) / 2 : Number.isFinite(S.z) ? S.z : 0);
       x = r * Math.cos(a); y = r * Math.sin(a); z = zz;
       sz *= 0.5 + 0.7 * (1 - r / r0); w = Math.min(1, u * 3) * (1 - sm((u - 0.9) / 0.1));
     } else if (kind === 'column') {

@@ -1,0 +1,306 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Taiji · Mojulo field study 03</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#050b14;color:#ebf6ff;font:15px Arial,sans-serif;display:grid;place-items:center;min-height:100vh}
+main{width:min(100vw,178vh);position:relative;aspect-ratio:16/9;container-type:inline-size}
+canvas{width:100%;position:absolute;height:100%;background:radial-gradient(ellipse,#112237,transparent 75%)}
+header,footer,section{position:absolute;display:flex;align-items:center;justify-content:space-between;left:5%;width:90%;font:1cqw monospace;letter-spacing:.1em;color:#9cb4c9}
+header{top:4%;border-bottom:1px solid #233345;padding-bottom:1.5%}
+strong{font:500 2cqw Arial;color:#f4f7fa;letter-spacing:-.04em}
+b{color:#76eadf}section{top:81%;text-align:center}section div{width:33.333%}
+span{display:block;color:white;font:1.45cqw Arial;letter-spacing:0;margin-bottom:.5cqw}
+footer{bottom:3%;padding-top:1.25%;border-top:1px solid #233345}
+button{font:inherit;color:white;background:#112030;border:1px solid #32485e;border-radius:2em;padding:.55cqw 1.3cqw;cursor:pointer}
+label{display:flex;gap:1cqw;align-items:center}input{accent-color:#7ae4df;width:6cqw}output{color:white}
+</style>
+<main>
+<canvas id="view" width="1600" height="900"></canvas>
+<header><strong>Taiji &nbsp; / &nbsp; Vortex formation</strong><b>MOJULO &nbsp; · &nbsp; FIELD STUDY &nbsp; / &nbsp; 03</b></header>
+<section><div><span>Contraction</span>STEADY SHEAR</div><div><span>Asymmetric flow</span>+ OFFSET &amp; STRETCH</div><div><span>Moving shear</span>+ MIGRATING BAND</div></section>
+<footer><button id="play">Pause</button><button id="slice">Track a slice</button>
+<label>TWIST <input id="turns" type="range" min="-3" max="3" step=".05" value="1.5"><output id="val"></output></label>
+<label>SHEAR <input id="shear" type="range" min="0" max=".9" step=".01" value=".36"><output id="amount"></output></label>
+<label>PULL <input id="pull" type="range" min="0" max=".8" value=".56" step=".01"><output id="loss"></output></label>
+<label>VIEW <input type="range" id="angle" min="0" max="90" value="13"></label>
+<div id="statusText">Connecting to GPU…</div></footer>
+</main>
+<script>
+(()=>{
+// A prescribed, compressible flow. Time is measured in transits.
+// Evaluate the rotation history from the inlet so seeking needs no prior frame.
+let slice=false;
+const code = `
+struct Grain { pos: vec4f, colour: vec4f }
+@group(0) @binding(0) var<uniform> config: array<vec4f,2>;
+@group(0) @binding(1) var<storage,read_write> grains: array<Grain>;
+fn random(seed:u32)->f32 {
+  var x = seed * 747796405u + 2891336453u;
+  x = ((x >> ((x >> 28u)+4u)) ^ x)*277803737u;
+  return f32((x >> 22u)^x)/4294967296.;
+}
+const tau=6.28318530718;
+fn trajectory(seed:vec2f, age:f32, time:f32, side:f32, shear:f32)->vec3f {
+  let radius=length(seed);
+  let pull=config[1].x;
+  let gain=select(0.,1.,side>=0.);
+  let moving=select(0.,1.,side>0.);
+  // Integrate angular speed along a contracting orbit. The band is
+  // measured in inlet coordinates and contracts with the material.
+  var sum=0.;
+  for(var j=0;j<12;j++){
+    let stamp=time-age+age*(f32(j)+.5)/12.;
+    let band=.285+moving*.104*sin(tau*stamp);
+    sum+=1.-2.*smoothstep(band-.085,band+.085,radius);
+  }
+  let a=tau*config[0].y*age*(1.+shear*sum/12.);
+  let q=vec2f(seed.x*cos(a)+seed.y*sin(a),seed.y*cos(a)-seed.x*sin(a));
+  let wave=tau*(1.25*age-time);
+  let envelope=gain*sin(3.14159265*age);
+  let stretch=exp(.46*envelope*cos(wave));
+  let drift=envelope*vec2f(.19*sin(wave),.11*cos(wave));
+  let p=drift+q*vec2f(stretch,1./stretch)*(1.-pull*age);
+  return vec3f(p.x,2.*age-1.,p.y);
+}
+@compute @workgroup_size(64)
+fn advect(@builtin(global_invocation_id) id:vec3u) {
+  let settings=config[0];
+  let i=id.x % 8192u;
+  let side=f32(id.x/8192u)-1.;
+  let packet=settings.w<0.;
+  let shear=select(settings.w,-settings.w-1.,packet);
+  let age=select(fract(random(i)+settings.x),.03+.94*settings.x+.012*(random(i)-.5),packet);
+  let hand=select(-1.,1.,i%2u==0u);
+  let dust=random(i+9000u)<.16;
+  let spread=select(.094,.32,dust);
+  let r=sqrt(random(i+18000u))*spread;
+  let a=random(i+27000u)*6.2831853;
+  let seed=vec3f(.285*hand+r*cos(a),0,r*sin(a));
+  let p=trajectory(seed.xz,age,settings.x,side,shear);
+  let next=trajectory(seed.xz,age+.002,settings.x+.002,side,shear);
+  let v=(next-p)*500.;
+  let tilt=settings.z;
+  let up=vec3f(0,cos(tilt),-sin(tilt));
+  let depth=dot(p,vec3f(0,sin(tilt),cos(tilt)));
+  let xy=vec2f(640.+384.*side,365.)+select(204.,266.,packet)*vec2f(p.x,dot(p,up));
+  let tangent=vec2f(v.x,dot(v,up));
+  let fade=smoothstep(0.,.055,min(age,1.-age));
+  let hue=select(vec3f(1,.39,.105),vec3f(.09,.73,1.),hand>0.);
+  let bright=random(i+36000u);
+  let light=mix(hue,vec3f(1),.45*pow(bright,10.));
+  let pulse=select(pow(.5+.5*cos(12.56637*(age-settings.x)),32.),0.,packet);
+  let intensity=select(1.+pulse*2.,.31,packet)*fade*select(max(.09,.72+depth*.84),1.,packet)*(.14+bright*.78)*select(1.,.55,dust);
+  grains[id.x]=Grain(vec4f(xy,tangent),vec4f(mix(light,vec3f(1),pulse*.38)*intensity,.7+bright*1.1));
+}
+@group(0) @binding(2) var<storage,read> drawData: array<Grain>;
+struct Out { @builtin(position) pos:vec4f, @location(0) uv:vec2f, @location(1) col:vec3f }
+@vertex fn vs(@builtin(vertex_index) j:u32,@builtin(instance_index) k:u32)->Out {
+  let g=drawData[k];
+  let corner=vec2f(f32(j%2u),f32(j/2u))*2.-1.;
+  let t=g.pos.zw;
+  let n=t/max(length(t),.001);
+  let dir=select(n,vec2f(0,1),length(t)<.001);
+  let pt=g.pos.xy+corner.x*vec2f(dir.y,-dir.x)*g.colour.w+corner.y*(dir*g.colour.w+t*1.12);
+  return Out(vec4f(pt/vec2f(640,360)-1.,0,1),corner,g.colour.xyz);
+}
+@fragment fn fs(o:Out)->@location(0) vec4f {
+  let rgb=o.col*exp(-4.*dot(o.uv,o.uv));
+  return vec4f(rgb,max(rgb.r,max(rgb.g,rgb.b)));
+}`;
+const $=id=>document.getElementById(id);
+async function start(params){
+  const adapter=await navigator.gpu?.requestAdapter();
+  if(!adapter) throw Error("WebGPU unavailable, using Canvas");
+  const d=await adapter.requestDevice();
+  d.pushErrorScope('validation');
+  const surface=$('view').cloneNode(false);
+  const ctx=surface.getContext('webgpu'), format=navigator.gpu.getPreferredCanvasFormat();
+  ctx.configure({device:d,format,alphaMode:'premultiplied'});
+  const module=d.createShaderModule({code});
+  const compute=d.createComputePipeline({layout:'auto',compute:{module,entryPoint:'advect'}});
+  const add={srcFactor:'one',dstFactor:'one',operation:'add'};
+  const render=d.createRenderPipeline({layout:'auto',vertex:{module,entryPoint:'vs'},
+    fragment:{module,entryPoint:'fs',targets:[{format,blend:{color:add,alpha:add}}]},
+    primitive:{topology:'triangle-strip'}});
+  const count=8192*3;
+  const uniform=d.createBuffer({size:32,usage:GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST});
+  const buffer=d.createBuffer({size:32*count,usage:GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_SRC});
+  const bind=(pipeline,entries)=>d.createBindGroup({layout:pipeline.getBindGroupLayout(0),entries});
+  const inputs=bind(compute,[{binding:0,resource:{buffer:uniform}},{binding:1,resource:{buffer}}]);
+  const output=bind(render,[{binding:2,resource:{buffer}}]);
+  const error=await d.popErrorScope();
+  if(error)throw error;
+  function draw(t){
+    const turns=Number($('turns').value);
+    const shear=Number($('shear').value);
+    d.queue.writeBuffer(uniform,0,new Float32Array([t,turns,$('angle').value*Math.PI/180,slice?-1-shear:shear,Number($('pull').value),0,0,0]));
+    const encoder=d.createCommandEncoder();
+    const c=encoder.beginComputePass();
+    c.setPipeline(compute);c.setBindGroup(0,inputs);c.dispatchWorkgroups(count/64);c.end();
+    const r=encoder.beginRenderPass({colorAttachments:[{view:ctx.getCurrentTexture().createView(),
+      clearValue:[0,0,0,0],loadOp:'clear',storeOp:'store'}]});
+    r.setPipeline(render);r.setBindGroup(0,output);r.draw(4,count);r.end();
+    d.queue.submit([encoder.finish()]);
+  }
+  if(params.has('check')){
+    // Read the actual compute output from above and from the side.
+    // Only the diagnostic path copies GPU data back to the CPU.
+    const saved=$('angle').value;
+    document.querySelectorAll('input,button').forEach(el=>el.disabled=true);
+    const read=d.createBuffer({size:buffer.size,usage:GPUBufferUsage.MAP_READ|GPUBufferUsage.COPY_DST});
+    async function sample(angle){
+      $('angle').value=angle;
+      draw(.2);
+      const e=d.createCommandEncoder();
+      e.copyBufferToBuffer(buffer,0,read,0,buffer.size);
+      d.queue.submit([e.finish()]);
+      await read.mapAsync(GPUMapMode.READ);
+      const result=new Float32Array(read.getMappedRange().slice(0));
+      read.unmap();
+      return result;
+    }
+    const top=await sample(90),front=await sample(0);
+    read.destroy();
+    $('angle').value=saved;
+    document.querySelectorAll('input,button').forEach(el=>el.disabled=false);
+    let passed=0,maxError=0;
+    for(let i=0;i<count;i++){
+      const j=i*8,side=Math.floor(i/8192)-1;
+      const seed=inlet(i%8192),age=(seed.age+.2)%1;
+      const {x,z}=trajectory(seed,age,.2,side,1.5,.36,.56);
+      const err=Math.hypot(top[j]-640-384*side-204*x,top[j+1]-365+204*z,
+        front[j+1]-365-204*(2*age-1));
+      if(err<.35 && Math.abs(front[j+3]-2)<.001)passed++;
+      maxError=Math.max(maxError,err);
+    }
+    console.log({passed,maxError});
+    if(passed!==count||!top.every(Number.isFinite)||!front.every(Number.isFinite)||maxError>.35)
+      throw Error('Taiji field check failed');
+    $('statusText').textContent='24,576 PASSED';
+  }
+  draw(0);
+  await d.queue.onSubmittedWorkDone();
+  return {surface,draw,d};
+}
+
+const tau=2*Math.PI;
+function trajectory(seed,age,time,side,turns,shear,pull){
+  let sum=0;
+  for(let j=0;j<12;j++){
+    const stamp=time-age+age*(j+.5)/12;
+    const band=.285+(side>0 ? .104*Math.sin(tau*stamp):0);
+    const u=Math.max(0,Math.min(1,.5+(seed.radius-band)/.17));
+    sum+=1-2*u*u*(3-2*u);
+  }
+  const a=tau*turns*age*(1+shear*sum/12);
+  const ca=Math.cos(a),sa=Math.sin(a);
+  const wave=tau*(1.25*age-time),env=side<0?0:Math.sin(Math.PI*age);
+  const stretch=Math.exp(.46*env*Math.cos(wave));
+  return {x:.19*env*Math.sin(wave)+(seed.x*ca+seed.z*sa)*stretch*(1-pull*age),
+          z:.11*env*Math.cos(wave)+(seed.z*ca-seed.x*sa)*(1-pull*age)/stretch};
+}
+  function random(seed){
+    const x=(Math.imul(seed,747796405)+2891336453)>>>0;
+    const y=Math.imul((x>>>((x>>>28)+4))^x,277803737);
+    return (((y>>>22)^y)>>>0)/4294967296;
+  }
+function inlet(i){
+    const dust=random(i+9000)<.16;
+    const r=Math.sqrt(random(i+18000))*(dust ? .32:.094);
+    const a=random(i+27000)*tau;
+    const x=(i%2?-.285:.285)+r*Math.cos(a),z=r*Math.sin(a);
+    return {x,z,radius:Math.hypot(x,z),
+      age:random(i),light:(.14+.78*random(i+36000))*(dust ? .55:1),colour:i%2};
+}
+function canvasPlayer(surface){
+  const ctx=surface.getContext('2d',{willReadFrequently:true});
+  ctx.scale(surface.width/1280,surface.height/720);
+  const seeds=Array.from({length:4096},(_,i)=>inlet(i));
+  ctx.globalCompositeOperation='lighter';
+  ctx.lineCap='round';
+  return function draw(t){
+    const turns=Number($('turns').value),tilt=Number($('angle').value)*Math.PI/180;
+    const shear=Number($('shear').value);
+    const pull=Number($('pull').value),scale=slice?266:204;
+    const c=Math.cos(tilt),s=Math.sin(tilt);
+    const paths=Array.from({length:24},()=>new Path2D());
+    ctx.clearRect(0,0,1280,720);
+    for(const seed of seeds){
+      const age=slice ? .03+.94*t+.012*(seed.age-.5):(seed.age+t)%1,y=2*age-1;
+      const fade=Math.min(1,Math.min(age,1-age)/.055);
+      const pulse=slice?0:Math.pow(.5+.5*Math.cos(2*tau*seed.age),32);
+      for(let side=-1;side<=1;side++){
+        const {x,z}=trajectory(seed,age,t,side,turns,shear,pull);
+        const next=trajectory(seed,age+.002,t+.002,side,turns,shear,pull);
+        const brightness=fade*seed.light*(slice?1:Math.max(.09,.72+.84*(y*s+z*c)))*(1+2*pulse);
+        const bin=Math.min(7,Math.round(brightness*8));
+        if(!bin)continue;
+        const path=paths[(pulse>.68?2:seed.colour)*8+bin];
+        const u=640+384*side+scale*x,v=355-scale*(y*c-z*s);
+
+        const dx=390*(next.x-x),dy=-.78*(2*c-500*(next.z-z)*s);
+        path.moveTo(u-dx,v-dy);path.lineTo(u+dx,v+dy);
+      }
+    }
+    paths.forEach((path,i)=>{
+      ctx.strokeStyle=['#26bcff','#ff7326','#fff9ea'][Math.floor(i/8)];
+      ctx.lineWidth=1.15+.11*(i%8);
+      ctx.globalAlpha=(i%8)/(slice?17:9);
+      ctx.stroke(path);
+    });
+  };
+}
+const params=new URLSearchParams(location.search);
+const original=$('view'),fallback=canvasPlayer(original);
+let draw=fallback,phase=0,frame,running=!params.has('still')&&!params.has('check');
+let last=performance.now();
+function paint(){
+  $('loss').value=Math.round(100*$('pull').value)+'%';
+  $('val').value=Number($('turns').value).toFixed(2);
+  $('amount').value=Math.round(100*$('shear').value)+'%';
+  draw(phase);
+}
+function tick(now){
+  if(!running)return;
+  phase=(phase+Math.max(0,now-last)/6000)%1;
+  last=now;paint();frame=requestAnimationFrame(tick);
+}
+function playback(){
+  $('play').textContent=running?'Pause':'Play';
+  last=performance.now();
+  if(running)frame=requestAnimationFrame(tick);else cancelAnimationFrame(frame);
+}
+$('play').onclick=()=>{running=!running;playback()};
+let previousAngle=13;
+$('slice').onclick=()=>{
+  if(!slice)previousAngle=$('angle').value;
+  slice=!slice;
+  $('angle').value=slice?90:previousAngle;
+  $('slice').textContent=slice?'Full flow':'Track a slice';
+  phase=slice ? .025:0;
+  paint();
+};
+$('pull').oninput=$('shear').oninput=$('turns').oninput=$('angle').oninput=paint;
+function restore(){
+  if($('view')!==original)$('view').replaceWith(original);
+  draw=fallback;
+  $('statusText').textContent='CANVAS · 12,288';
+  paint();
+}
+restore();playback();
+if(!params.has('canvas'))start(params).then(({surface,draw:gpu,d})=>{
+  original.replaceWith(surface);
+  draw=gpu;
+  if(!params.has('check'))$('statusText').textContent='WEBGPU · 24,576';
+  paint();
+  d.lost.then(restore);
+  d.addEventListener('uncapturederror',restore);
+}).catch(e=>{
+  document.querySelectorAll("input,button").forEach(el=>el.disabled=false);
+  restore();
+  if(params.has('check'))$('statusText').textContent='GPU CHECK UNAVAILABLE';
+  console.warn(e.message);
+});
+})();
+</script>

@@ -1,0 +1,201 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RBrush · Form studies</title>
+<style>
+*{box-sizing:border-box}body{background:#101315;color:#efebe2;max-width:1580px;margin:auto;padding:26px 4%;font:15px/1.4 system-ui}
+header,.row,nav,.tools,footer{display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap}
+header,footer,small,label{font:12px monospace;color:#b9b7ae;letter-spacing:.65px}header{padding-bottom:14px;border-bottom:1px solid #3d4042;color:#f6c28a}
+h1{font:normal clamp(36px,4vw,56px) Georgia;margin:20px 0 8px;letter-spacing:-.04em}
+p{color:#c1c3bf;margin:6px 0 19px}button,select,a{background:#202527;color:#eee9df;border:1px solid #424747;cursor:pointer;border-radius:6px;padding:9px 14px;font:inherit;text-decoration:none}
+nav button{flex:1;white-space:nowrap;text-align:left}nav button[aria-pressed=true]{background:#f4c493;color:#21180e}button:hover,select:hover,a:hover{border-color:#f4c493}
+.tools{margin:18px 0;font-size:14px}label{display:flex;align-items:center;gap:7px;letter-spacing:0}input{accent-color:#f4be8c;width:110px;cursor:pointer}output{min-width:31px;color:#f4be8c}
+main{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+article{background:radial-gradient(ellipse at center,#32393d,#1b2023 74%);border:1px solid #3a4142;border-radius:10px;overflow:hidden;min-width:0}h2{font-weight:500;font-size:18px;margin:18px 20px 0}h2 span{color:#f4c493;font:12px monospace;margin-right:12px}canvas{display:block;width:100%;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+article div{border-top:1px solid #383e3f;color:#cfd1cc;padding:14px 18px;font-size:14px}strong{color:#a2e0cc;font-weight:550}
+aside{border-left:2px solid #e9b476;padding:4px 16px;margin:22px 0;max-width:1050px;color:#d8d6ca}footer{margin:16px 0}summary{cursor:pointer;color:#c1c3bf}details{font-size:14px;max-width:960px}
+[hidden]{display:none!important}@media(max-width:840px){main{grid-template-columns:1fr}body{padding:16px}canvas{max-width:380px;margin:auto}nav button{font-size:13px}.tools{justify-content:start}}
+</style>
+<header>MOJULO &nbsp; / &nbsp; FIELD OBSERVATORY <span>RBRUSH &nbsp; 01 — 04</span></header>
+<h1>The shape of a stroke</h1>
+<p id="intro"></p>
+<nav></nav>
+<section class=tools>
+<div class=row><select id="shape" aria-label="Specimen"></select><button id="seed">Seed 27 ↻</button></div>
+<div class=row id="params">
+<label>Pressure<input id="p" type="range" min="0" max="22" value="13"><output id="po"></output></label>
+<label>Turns<input id="t" type="range" min="-100" max="100" value="42"><output id="to"></output></label>
+<label>Variation<input id="v" type="range" min="0" max="100" value="78"><output id="vo"></output></label>
+</div><button id="removed" hidden>Show cuts</button><button id="reset">Reset</button></section>
+<main></main>
+<footer>DRAG TO ROTATE &nbsp; / &nbsp; SCROLL TO ZOOM <a id="download">Save recipe ↓</a></footer>
+<aside id="note"></aside>
+<details><summary>How the study works</summary><p>The first three studies sample a local brush around a surface. The pressure slider sets the maximum relief as a fraction of local radius. The seed changes the phase of the grooves. Twist follows the axis. Reflecting the frame mirrors every irregularity, too. The study prints the surface as shaded points on the CPU. The shapes are procedural demonstrations.</p>
+<p>In the last study, a fixed wood load selects surface cells for removal. The protected pass reserves cells along each camera ray and avoids disconnecting parts. Both passes remove the same number of cells, up to 4% of the input. Scores are mean silhouette intersection over union against 18 training masks and 6 held-out masks. The benchmark uses synthetic calibrated images. Relief is invented. It cannot recover hidden details. Coral dots mark removed cells. The recipe records brush settings, not a mesh.</p></details>
+<script type=module>
+/*brush*/
+const refs=/*refs*/;
+const $=id=>document.getElementById(id), S=620, tau2=Math.PI*2;
+const groups=[
+ ['Cylinder','Sphere','Horn','Column'],
+ ['Horns','Shells','Branches'],
+ ['Wood','Stone','Clay','Tissue'],
+ ['Chair','Teapot','Gothic arch','Gears','Sculpture']
+];
+const intros=['Follow one profile from a smooth surface to uneven ridges and finally a spiral.',
+'Compare a true reflection with a relative that grew from a different seed.',
+'Use one base shape to compare the direction and spacing of different brush loads.',
+'Carve the same amount from two copies of each 3D reconstruction. Compare their outlines from six unseen angles.'];
+const notes=['A perfectly round profile hides rotation. Ridges give the twist something to carry. Set pressure to zero to bring all three shapes back together.',
+'The middle specimen reflects every bend and groove. The last one keeps the handedness of the reflection and changes the pattern of growth.',
+'These are geometric treatments. Wood runs along the form, stone breaks into uneven ridges, clay follows the wheel and tissue gathers into bundles.',
+'The protected brush keeps every input outline and the original number of connected pieces. Some fragments already exist in the source reconstruction. Compare volume overlap with the original object below.'];
+let pass=0,choice=0,seed=27,show=false,yaw=-.37,pitch=.19,zoom=1,frame,drag,stamp=0;
+const panels=Array.from({length:3},(_,k)=>{
+ const el=document.createElement('article');el.innerHTML='<h2></h2><canvas width="620" height="620"></canvas><div></div>';document.querySelector('main').append(el);
+ const can=el.querySelector('canvas'),ctx=can.getContext('2d');
+ can.onpointerdown=e=>{can.setPointerCapture(e.pointerId);drag=[yaw,pitch,e.clientX,e.clientY]};
+ can.onpointermove=e=>{if(drag){yaw=drag[0]+(e.clientX-drag[2])*.012;pitch=Math.max(-1.55,Math.min(1.55,drag[1]+(e.clientY-drag[3])*.012));schedule()}};
+ can.onlostpointercapture=()=>{drag=null;schedule()};
+ can.onwheel=e=>{e.preventDefault();zoom=Math.min(2.5,Math.max(.7,zoom*Math.exp(-e.deltaY*.001)));schedule()};
+ return {el,can,ctx,img:ctx.createImageData(S,S),depth:new Float32Array(S*S)};
+});
+function config(k){
+ if(pass===3)return {load:'wood',pressure:1,turns:.44,variation:.7,seed:27,threshold:-.18,mode:['input','free','protected'][k],budget:.04};
+ const load=pass===2?groups[2][choice].toLowerCase():pass===1?['flute','clay','wood'][choice]:'flute';
+ return {load,seed:seed+(pass===1&&k===2?1:0),pressure:pass!==1&&k===0?0:+$('p').value/100,
+ hand:pass===1&&k>0?-1:1,variation:+$('v').value/100,turns:pass!==1&&k===1?0:+$('t').value/100,
+ alignment:({wood:.95,stone:.59,clay:.18,tissue:.98,flute:1})[load]};
+}
+const colors=[[239,200,151],[225,171,115],[210,190,159],[206,157,103]];
+function surface(k){
+ const cfg=config(k),brush=formBrush(cfg), hand=cfg.hand;
+ const kind=pass===1?['Horn','Shell','Branch'][choice]:pass===2?'Vase':groups[0][choice];
+ const U=kind==='Shell'?216:420,V=kind==='Shell'?710:288,pts=new Float32Array(U*(V+1)*7);
+ const sin=Math.sin,cos=Math.cos;
+ for(let j=0;j<=V;j++){
+   const t=j/V,b=t*Math.PI;
+   let r=.53,z=1.65*(t-.5),cx=0,cy=0;
+   if(kind==='Sphere'){r=.78*sin(b);z=-.78*cos(b)}
+   if(kind==='Horn'){r=.388*(1-t)**.78;cx=.94*t*t-.25;cy=-.27*sin(b);z=1.68*(t-.5)-.32*t**5+.12}
+   if(kind==='Branch'){r=.245*(1-.39*t)+.04*cos(3*b)**8;cx=.12*sin(2*b)+.48*t-.23;cy=.065*sin(3*b)}
+   if(kind==='Column'){const d=Math.min(t,1-t);r=.36+.145*Math.max(0,1-d*15)+.086*Math.exp(-(((d-.078)*68)**2))+.03*sin(b)}
+   if(kind==='Vase'){r=.35+.31*sin(b)**1.7+.09*sin(2*b)}
+   for(let i=0;i<U;i++){
+     const a=tau2*i/U,x=cos(a),y=sin(a),h=brush(x,y,t);
+     let X=cx+r*(1+h)*x,Y=hand*cy+r*(1+h)*y,Z=z;
+     if(kind==='Shell'){
+       const w=t*10.7,R=.057+.54*t*t,rr=(.023+.268*t*t)*(1+h);
+       X=(R+rr*x)*cos(w)+.07;Y=rr*y;Z=(R+rr*x)*sin(w)+.13;
+     }
+     const m=7*(j*U+i);pts[m]=hand*X;pts[m+1]=hand*Y;pts[m+2]=Z;pts[m+6]=h;
+   }
+ }
+ for(let j=0;j<=V;j++)for(let i=0;i<U;i++){
+   const m=7*(j*U+i),a=m+(i===U-1?1-U:1)*7,b=m+(i===0?U-1:-1)*7,c=j===V?m:m+U*7,d=j===0?m:m-U*7;
+   const ax=pts[a]-pts[b],ay=pts[a+1]-pts[b+1],az=pts[a+2]-pts[b+2],bx=pts[c]-pts[d],by=pts[c+1]-pts[d+1],bz=pts[c+2]-pts[d+2];
+   let nx=ay*bz-az*by,ny=az*bx-ax*bz,nz=ax*by-ay*bx;
+
+   const l=Math.hypot(nx,ny,nz)||1;pts[m+3]=nx/l;pts[m+4]=ny/l;pts[m+5]=nz/l;
+ }
+ // Fill end discs from their actual perimeter.
+ if(kind==='Shell'||kind==='Sphere')return pts;
+ const caps=[];
+ for(const j of [0,V]){
+   let x=0,y=0;for(let i=0;i<U;i++){x+=pts[7*(j*U+i)]/U;y+=pts[7*(j*U+i)+1]/U}
+   for(let i=0;i<U;i++)for(let n=0;n<62;n++){
+     const m=7*(j*U+i);caps.push(x+(pts[m]-x)*n/62,y+(pts[m+1]-y)*n/62,pts[m+2],0,0,j?1:-1,0)
+   }
+ }
+ const all=new Float32Array(pts.length+caps.length);all.set(pts);all.set(caps,pts.length);return all;
+}
+async function volume(obj){
+ if(!obj.grid){
+ const stream=new Blob([Uint8Array.from(atob(obj.bits),c=>c.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream('gzip'));
+ const data=new Uint8Array(await new Response(stream).arrayBuffer());
+ obj.grid=Uint8Array.from({length:96**3},(_,i)=>(data[i>>3]>>(7-(i&7)))&1);
+ }
+ return obj.grid;
+}
+function cloud(g,source){
+ const a=[];
+ for(let i=0;i<g.length;i++){
+   const gone=show&&source[i]&&!g[i];if(!g[i]&&!gone)continue;
+   if(!gone&&g[i-1]&&g[i+1]&&g[i-96]&&g[i+96]&&g[i-9216]&&g[i+9216])continue;
+   let x=0,y=0,z=0;
+   for(let u=-1;u<=1;u++)for(let v=-1;v<=1;v++)for(let w=-1;w<=1;w++){
+     if(g[i+u+96*v+9216*w]){x-=u;y-=v;z-=w}
+   }
+   const l=Math.hypot(x,y,z)||1;
+   a.push((i%96-47.5)/48,(Math.floor(i/96)%96-47.5)/48,(Math.floor(i/9216)-47.5)/48,x/l,y/l,z/l,gone?1:0)
+ }
+ return new Float32Array(a)
+}
+function render(panel,k){
+ const {pts,depth,img,ctx}=panel;if(!pts)return;
+ const A=Math.cos(yaw),B=Math.sin(yaw),C=Math.cos(pitch),E=Math.sin(pitch);
+ const color=pass===3?[[202,211,216],[244,178,132],[135,222,194]][k]:pass===2?[[225,157,90],[191,195,189],[226,141,103],[214,111,102]][choice]:colors[pass===1?0:choice];
+ const fast=!!drag&&pass!==3;
+ const mag=zoom*(pass===3?282:pass===1&&choice===1?326:294),r=zoom*(pass===3?5.15:fast?5.4:3.55),R=Math.ceil(r),pixels=img.data;
+ pixels.fill(0);depth.fill(-9999);
+ for(let m=0;m<pts.length;m+=fast?28:7){
+   const x=pts[m],y=pts[m+1],z=pts[m+2],h=x*B+y*A;
+   const X=Math.round(S/2+mag*(x*A-y*B)),Y=Math.round(S/2-mag*(z*C-h*E)),Z=mag*(h*C+z*E);
+   if(X<0||Y<0||X>=S||Y>=S)continue;
+   const a=pts[m+3],b=pts[m+4],c=pts[m+5],d=a*B+b*A;
+   const nx=a*A-b*B,ny=c*C-d*E,nz=d*C+c*E;
+   const diffuse=Math.max(0,-.54*nx+.71*ny+.45*nz);
+   const rim=Math.max(0,.88*nx+.44*ny-.24*nz);
+   const light=.27+.7*diffuse+.26*rim+.075*z+.055*Z/mag+.42*Math.min(.18,pts[m+6]);
+   const spec=65*Math.max(0,-.32*nx+.42*ny+.847*nz)**25+35*rim**5;
+   const cut=pts[m+6]===1;
+   const red=cut?255:light*color[0]+spec,green=cut?94:light*color[1]+spec,blue=cut?62:light*color[2]+spec+6;
+   for(let v=-R;v<=R;v++)for(let u=-R;u<=R;u++){
+    const rr=u*u+v*v;if(rr>r*r||X+u<0||X+u>=S||Y+v<0||Y+v>=S)continue;
+    let j=(Y+v)*S+X+u;const q=Z-rr*.15;
+    if(q<depth[j])continue;
+    depth[j]=q;j*=4;pixels[j]=red;pixels[j+1]=green;pixels[j+2]=blue;pixels[j+3]=255;
+   }
+ }
+ ctx.putImageData(img,0,0)
+}
+function schedule(){if(!frame)frame=requestAnimationFrame(()=>{panels.forEach(render);frame=0})}
+let url;
+async function update(){
+ const token=++stamp;
+ $('seed').textContent='Seed '+seed+' ↻';$('removed').textContent=show?'Hide cuts':'Show cuts';
+ for(const id of ['p','t','v'])$(id+'o').textContent=(+$(id).value/100).toFixed(2);
+ const grids=pass===3?await Promise.all(refs[choice].map(volume)):null;
+ if(token!==stamp)return;
+ panels.forEach((panel,k)=>{
+   const cfg=config(k), title=[['Base profile','Seeded relief','Taiji twist'],['Original','Exact mirror','Related form'],['Smooth','Loaded brush','Twisted load'],['Reconstruction','Free cut','Protected cut']][pass][k];
+   panel.el.querySelector('h2').innerHTML='<span>0'+(k+1)+'</span>'+title;
+   panel.pts=grids?cloud(grids[k],grids[0]):surface(k);
+   const result=refs[choice][k];
+   panel.el.querySelector('div').innerHTML=grids?
+    '<strong>'+result.test.toFixed(2)+'% unseen</strong> · '+result.train.toFixed(2)+'% input<br>'+result.removed.toLocaleString('en')+' cuts · '+result.components+' connected pieces':
+    cfg.pressure===0?'Original profile · no relief':cfg.load+' · seed '+cfg.seed+' · <strong>'+(cfg.turns*cfg.hand).toFixed(2)+' turns</strong>';
+ });
+ if(url)URL.revokeObjectURL(url);
+ url=URL.createObjectURL(new Blob([JSON.stringify({pass:pass+1,form:groups[pass][choice],brushes:[0,1,2].map(config)},null,2)],{type:'application/json'}));
+ $('download').href=url;$('download').download='RBrush-'+groups[pass][choice]+'.json';
+ $('note').textContent=notes[pass]+(grids?' Volume overlap from left to right is '+refs[choice].map(o=>o.volume.toFixed(1)+'%').join(' / ')+'.':'');panels.forEach(render);document.body.dataset.ready=token;
+}
+function reset(){
+ seed=27;show=false;zoom=1;yaw=pass===1?0:-.37;pitch=pass===1?0:.19;
+ $('p').value=pass===2?6:13;$('t').value=42;$('v').value=78;update()
+}
+function select(i){
+ pass=i;choice=0;$('intro').textContent=intros[i];
+ document.querySelectorAll('nav button').forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));
+ $('shape').replaceChildren(...groups[i].map((v,j)=>new Option(v,j)));
+ $('params').hidden=$('seed').hidden=i===3;$('removed').hidden=i!==3;reset()
+}
+;['01   Form','02   Handedness','03   Material','04   Reconstruction'].forEach((s,i)=>{
+ const b=document.createElement('button');b.textContent=s;b.onclick=()=>select(i);document.querySelector('nav').append(b)
+});
+$('shape').onchange=()=>{choice=+$('shape').value;update()};
+$('seed').onclick=()=>{seed+=7;update()};$('removed').onclick=()=>{show=!show;update()};
+$('reset').onclick=reset;
+let timer;
+for(const id of ['p','t','v'])$(id).oninput=()=>{clearTimeout(timer);timer=setTimeout(update,65)};
+select(0)
+</script></html>

@@ -403,8 +403,9 @@ export function channelRuntimeSection(blocks) {
 }
 
 // the __mojStep body: every stepped row, registry order.
-export function mojStepCalls() {
-  return RUNTIME_CHANNELS.filter((r) => r.step).map((r) => r.step).join(' ');
+export function mojStepCalls(beforeEvents = '') {
+  return RUNTIME_CHANNELS.filter((r) => r.step)
+    .map((r) => r.key==='events' && beforeEvents ? beforeEvents+' '+r.step : r.step).join(' ');
 }
 
 // re-export the per-channel generators: the public surface of the pre-split channels.js.

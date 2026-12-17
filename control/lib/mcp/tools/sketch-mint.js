@@ -38,6 +38,7 @@ import { withProgram } from '@/lib/graph/era/programs';
 import { resolveGame } from '@/lib/graph/game/game-resolve';
 import { auditLevel } from '@/lib/graph/game/game-audit';
 import { resolveWorldScene } from '@/lib/graph/worlds/world-scene';
+import { readWorldTaiji } from '@/lib/graph/effects/world-taiji.js';
 import { WORLD_KINDS } from '@/lib/graph/worlds/world-kinds';
 import { planWorkbench, persistedLedger } from '@/lib/graph/worlds/workbench';
 import { SketchRevisionRepository, REVISIONED_KINDS } from '@/lib/db/repositories/sketch-revisions';
@@ -731,6 +732,7 @@ async function prepareWorldRecipe({ manifest, ref, title, existingSketch, patch,
   // a geocube's trail its own seed, a new island
   manifest = newTrailSeed(manifest, ref ?? existingSketch?.ref, existingSketch?.manifest ?? null);
   // a world's UI direction (playscape/ui/direction.js): the same gate for its play block's UI, filled here and stored
+  if (manifest?.taijiFields !== undefined) readWorldTaiji(manifest.taijiFields);
   manifest = resolvePlayUi(manifest);
   // a scene's recorded lines (playscape/ui/scenes.js `voice`): each WAV saved where mojulo keeps its outcomes and timed,
   // so the line's face says it and its page plays it (face-acting/recordings.js bindSceneVoices); none, the same manifest
