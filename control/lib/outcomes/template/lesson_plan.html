@@ -127,6 +127,12 @@
   .figure.exhibit .ex-claims summary { cursor: pointer; font-weight: 700; margin: 4px 0; }
   .figure.exhibit .ex-claims ul { padding-left: 1.2em; }
   .figure.exhibit .ex-src { display: block; color: var(--muted); font-size: 0.9em; }
+  .lab { margin:14px 0 }
+  .lab summary { cursor:pointer; color:var(--accent); font-weight:650 }
+  .lab iframe { width:100%; height:740px; border:none; border-radius:10px; margin:12px 0 0 }
+  .response { display:block; font-size:14px; color:var(--accent); margin:8px 0 15px }
+  .response textarea { display:block; box-sizing:border-box; width:100%; padding:10px; margin-top:5px; font:16px/1.4 system-ui; color:var(--ink); border:1px solid var(--line); border-radius:6px; resize:vertical }
+  @media print { .lab, .save-work {display:none} .response {break-inside:avoid} }
 </style>
 {{style_overrides}}
 </head>

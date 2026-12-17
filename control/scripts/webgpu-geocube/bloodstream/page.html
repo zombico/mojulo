@@ -1,0 +1,42 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Inside the bloodstream</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#11090f;color:#fff5ec;font:16px/1.5 system-ui}main{max-width:1500px;margin:auto}
+#stage{height:clamp(515px,78vh,1000px);position:relative;overflow:hidden;background:#1d080e}canvas{width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab}
+#stage:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(#11050ac9,transparent 25%,transparent 65%,#11090f 100%);z-index:1}
+nav,.row,header{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+header,.bottom{position:absolute;z-index:2;left:5%;right:5%;justify-content:space-between}header{top:5%}.bottom{bottom:4%;pointer-events:none}
+small{font:600 12px monospace;color:#ffbb99;letter-spacing:2px}
+button,a{padding:10px 17px;background:#220e18bd;border:1px solid #ffc5af4a;color:#fff6ed;font:500 14px system-ui;border-radius:40px;cursor:pointer;text-decoration:none}
+button:hover,a:hover{border-color:#ffb78d}button[aria-pressed=true],#save{background:#ffe2cb;color:#371019}
+h1,h2{font:400 clamp(34px,4.4vw,72px)/1.08 Georgia;margin:9px 0}h2{font-size:clamp(26px,3vw,44px)}p{margin:8px 0;color:#dcbfbf;max-width:66ch}
+#caption{color:#ffe4da;text-shadow:0 2px 6px #17030a}#tools{margin-top:18px;pointer-events:auto}
+label{display:flex;align-items:center;gap:12px}input{accent-color:#ff9979;max-width:35vw}output{font-variant-numeric:tabular-nums;min-width:45px}
+section,footer{margin:0 5%;padding:28px 0;border-top:1px solid #522932}section{display:grid;grid-template-columns:1fr 1fr;gap:5%}
+textarea{font:inherit;color:inherit;width:100%;background:#24131d;border:1px solid #714052;border-radius:12px;padding:12px;margin:12px 0}
+footer,details,#history{font-size:14px;color:#caa9ab}summary{cursor:pointer;color:#ffccab}details{margin:16px 0}#result{font-size:18px;color:#ffcfac}#history{white-space:pre-wrap}
+[hidden]{display:none!important}#failure{position:absolute;top:30%;left:5%;z-index:3}
+@media(max-width:740px){section{display:block}header{top:3%}header small{width:100%}button,a{font-size:12px;padding:9px 12px}#caption{font-size:14px}.bottom{bottom:2%}#stage{height:clamp(580px,76svh,780px)}#tools{margin-top:10px}nav{gap:6px}#tools label{font-size:13px;gap:6px}#tools input{max-width:26vw}small{font-size:10px}}
+</style>
+<main>
+<div id="stage"><canvas aria-label="Moving red blood cells inside a vessel. Drag horizontally to look around."></canvas>
+<p id="failure" hidden>Enable WebGL 2 in a browser to explore the vessel. The measurement exercise below still works.</p>
+<header><small>BIOLOGY　 /　 CIRCULATION</small><nav><button id="flow" aria-pressed="true">Bloodstream</button><button id="inspect" aria-pressed="false">Inspect cell</button><button id="compare" aria-pressed="false">Compare</button></nav></header>
+<div class="bottom"><small id="kicker">01　 /　 VESSEL INTERIOR</small>
+<h1 id="title">Inside the bloodstream</h1><p id="caption">Follow the red blood cells. Look for a shallow hollow on each face.</p>
+<nav id="tools"><button id="play">Pause</button><label id="speedLabel">Flow <input id="speed" type="range" min=".25" max="2" step=".25" value="1"><output id="rate">1×</output></label><label id="angleLabel" hidden>Tilt <input id="angle" type="range" min="0" max="90" value="46"><output id="deg">46°</output></label><button id="edge" hidden>Edge-on</button><a href="#lab">Notebook ↓</a></nav></div></div>
+<section id="lab"><div><small>INVESTIGATION　 /　 SHAPE</small>
+<h2>Same volume.<br>Same surface area?</h2>
+<p>Red blood cells carry oxygen bound to hemoglobin. Their shape gives them a large surface relative to their volume.</p>
+<p>Predict which shape has more surface. Open Compare and tilt the disc edge-on. Does turning it change its actual area?</p>
+<button id="reveal" aria-expanded="false">Measure both shapes</button>
+<div id="result" hidden></div>
+<details><summary>What the model measures</summary>
+<p>Both shapes use the same model units. We rotate a curved profile about an axis and add the areas and signed volumes of 2,048 narrow frustums. The sphere radius is chosen to match the resulting volume. The numbers describe this model only.</p>
+<p>Flow speed controls playback. Cell spacing, motion, lighting and vessel texture are illustrative. The model omits deformation, collisions, oxygen transfer and fluid forces. Area alone cannot predict oxygen delivery.</p>
+<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10464085/">Background reading ↗</a></details></div>
+<div><small>OBSERVATION NOTEBOOK</small>
+<textarea id="notes" rows="5" aria-label="Prediction and observations" placeholder="My prediction…&#10;&#10;What changed when I turned the cell?"></textarea>
+<nav><button id="record">Record view</button><button id="save">Save notebook ↓</button></nav><p id="history" aria-live="polite"></p></div></section>
+<footer>Authored by Astra. Mojulo’s creator initiated the research and approved its overall direction.<br>Made with Mojulo</footer></main>
+<script>/*BUNDLE*/</script></html>

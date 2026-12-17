@@ -62,7 +62,7 @@ fn main(@builtin(global_invocation_id) id:vec3u){
   textureStore(outputMap,id.xy,trace(axis*c.distance,rd));
 }`;
 
-const triangle = `
+export const triangle = `
 @vertex fn vertex(@builtin(vertex_index) i:u32)->@builtin(position) vec4f{
   return vec4f(f32(i&1u)*4.-1.,f32(i>>1u)*4.-1.,0.,1.);
 }`;

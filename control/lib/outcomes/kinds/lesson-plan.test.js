@@ -343,3 +343,35 @@ describe('lesson_plan — an exhibit in the lesson (resolvers/exhibit.js)', () =
     await fs.access(path.join(result.outcome_dir, 'exhibits', wing.ref, 'gallery', 'rooms', `${st.ref}.html`));
   }, 180000);
 });
+
+describe('experiment classroom publication', () => {
+  const design={lab:'projectile',values:[30,45,60],baseline:30,prediction:'Hidden teacher hypothesis',
+    lesson:{band:'secondary',minutes:37,className:'Physics',objective:'Compare launch angles.'}};
+  it('allocates the requested duration and validates the states limit before publication',async()=>{
+    const {planExperiment}=await import('../../graph/exhibit/rails/experiments.js');
+    for(const minutes of [5,10,37,60,240]){
+      const {lesson}=planExperiment({...design,lesson:{minutes}});
+      expect(lesson.stages.reduce((a,b)=>a+b,0)).toBe(minutes);
+      expect(Math.min(...lesson.stages)).toBeGreaterThan(0);
+    }
+    expect(()=>planExperiment({...design,lesson:{minutes:0}})).toThrow(/minutes/);
+    expect(()=>planExperiment({...design,lesson:{band:'unknown'}})).toThrow(/band/);
+    expect(()=>planExperiment({...design,values:[10,20,30,40,45,50,55,60,65]})).toThrow(/eight/);
+  });
+  it('publishes the original refs as states with a standalone learner notebook and a teacher key',async()=>{
+    const {runExperimentSweepHandler}=await import('../../mcp/tools/research-sweep.js');
+    const {lesson,rows}=await runExperimentSweepHandler({design});
+    const {manifest}=SketchRepository.getByRef(lesson.exhibit_ref);
+    expect(manifest.states.map(s=>s.ref)).toEqual(rows.map(r=>r.ref));
+    const read=f=>fs.readFile(path.join(lesson.outcome_dir,f),'utf8');
+    const teacher=await read('index.html'), student=await read('student.html');
+    expect(teacher).toContain('Hidden teacher hypothesis');
+    expect(teacher).toContain('1.84 s and 3.18 s');
+    expect(teacher).toContain('37 min');
+    expect(student).not.toMatch(/Hidden teacher hypothesis|Back to teacher plan|1\.84 s and 3\.18 s|href="exhibits/);
+    expect(student).toContain('srcdoc=');
+    expect(student).toContain('Save my responses');
+    expect((await read('handout.html'))).toContain('Open the exhibit');
+    expect(JSON.parse(await read('manifest.json')).files).toContain('student.html');
+  },120000);
+});
