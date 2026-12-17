@@ -25,7 +25,9 @@ export function heroTape(mesh, rig) {
   band('waist', navel - rise*.19, navel + chest*.12);
   const tip = at('bustTipR')?.[2];
   if (tip > navel && tip < top) samples.push({ name:'bust', z:tip, points:[] });
-  else band('bust', navel + chest*.36, navel + chest*.55);
+  // No bust landmark: sample up to the pectoral's fullest girth and stop
+  // short of the dip under the armpit, where the shoulders begin to flare.
+  else band('bust', navel + chest*.36, navel + chest*.64);
   samples.sort((a,b) => a.z-b.z);
   const body = mesh.provenance.map(p => trunk.test(p.part));
   for (const face of mesh.faces) {
