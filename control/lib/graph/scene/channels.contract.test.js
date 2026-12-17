@@ -18,7 +18,7 @@ import { emitThreeWorld } from './scene-three.js';
 // plain-named registry lets (stepX/walkOn) are emitted unconditionally by the scaffold.
 
 // page globals with `__` names a block may reference without declaring (emit-scope.md)
-const EMIT_SCOPE = new Set(['__mojStep', '__mojClock']);
+const EMIT_SCOPE = new Set(['__mojStep', '__mojClock', '__mojParticles']);
 
 const moduleScript = (page) => {
   const m = page.match(/<script type="module">([\s\S]*)<\/script>/);
@@ -71,4 +71,13 @@ describe('channel contract lint (referenced ⊆ defined ∪ declared ∪ emit-sc
     const missing = [...catalogProvides].filter((p) => (p.startsWith('__') ? !allDefs.has(p) : !plainDefined(p)));
     expect(missing).toEqual([]);
   });
+});
+
+it('emits the guarded particle profile only when the host supplies it', () => {
+  const [, opts] = EMIT_FIXTURES.find(([n]) => n === 'sky-space');
+  const plain = moduleScript(emitThreeWorld(opts));
+  expect(plain).toContain('typeof __mojParticles');
+  expect(defined(plain).has('__mojParticles')).toBe(false);
+  const styled = moduleScript(emitThreeWorld({...opts, particleStyle:{density:1,fineness:.7}}));
+  expect(defined(styled).has('__mojParticles')).toBe(true);
 });

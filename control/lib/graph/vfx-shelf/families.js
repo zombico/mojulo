@@ -173,7 +173,7 @@ export function rankedEffects(filter = {}) {
   for (const [index, [family, title, note, members]] of families.entries()) {
     if (filter.family !== undefined && family !== filter.family) continue;
     const [id, use] = members[0];
-    const summary = { rank: index + 1, family, title, note, base: id, use, variants: members.length - 1 };
+    const summary = { rank: index + 1, family, title, note, base: id, orchestrate: family === 'cold' ? 'look.ice' : id, use, variants: members.length - 1 };
     if (rows) {
       summary.members = members.map(([key, annotation]) => {
         if (!rows.has(key)) throw Error('Unknown VFX member ' + key);

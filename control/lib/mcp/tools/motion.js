@@ -1102,7 +1102,7 @@ export function registerMotionTools() {
       type: 'object',
       properties: {
         detail: DETAIL_PROPERTY,
-        vfx: { type: 'object', description: 'Effect inherits game juice. {orchestrate,who?,world?,event?,style?,hold?} scores look.ice, moment.strike, look.fire or look.power-up. {} lists recipes and orchestrations, {oem:{family?}} ranks, {catalog:{kind?,name?,anchor?,level?}} finds FX, {filter:{family}} filters, {recipe,who?,to?,world?,event?} binds cues.' },
+        vfx: { type: 'object', description: 'With effect {} lists options. {oem:{}} ranks. Use recipe or orchestrate with who, to, world, event and style as needed.' },
         id: { type: 'string', description: 'Card id e.g. cinematography, dramaturgy, rehearsal-studio, film-studio, shoot, camera, deck, effect, world, stitch.' },
         family: { type: 'string', description: 'Optional list filter (all cards are family `motion`).' },
       },

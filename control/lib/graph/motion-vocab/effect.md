@@ -166,7 +166,7 @@ for individual crystals.
 
 ### Relative timing
 
-Use `vfx.orchestrate` with a native shelf ID. The discovery response lists
+Use `vfx.orchestrate` with a supported shelf ID. Each ranked family suggests one in its `orchestrate` field. All 24 recipe IDs work with the `recipe.` prefix. The discovery response lists
 `orchestrations`. Inspect without `who` or supply a character ID for cast bindings.
 
     mojulo call get_motion_vocab --json '{"id":"effect","vfx":{"orchestrate":"look.ice","who":"hero","hold":1.8,"world":17,"event":3,"style":{"flavor":"action"}}}'
@@ -182,8 +182,22 @@ event. When no lead time is available, prefer the individual contact effect.
 Timing rows annotate the parent, relative offset, relation and source. Moment
 lengths are nominal and native tails may continue past a status. Studio
 anticipation sets preparation time and rate influences follow-through.
-An explicit hold in seconds sets shell, current, flame or suspension time,
-respectively. Range is 0.25 to 30, with power-up preparation plus suspension
+When `adjustable` is true, hold sets the sustained beat in seconds. For
+example it sets the ice shell, current, flame, pause, travel or idle interval. Range is 0.25 to 30, with power-up preparation plus suspension
 limited to eight seconds. Keep world and actor stable. Change event for
 secondary offsets and wake strength. Recasting on one actor refreshes the
 same named visual statuses. The shelf does not schedule camera or actor motion.
+
+
+For example, request a ward with `{"orchestrate":"look.ward","who":"hero","hold":2}`,
+or time a dash with `{"orchestrate":"recipe.storm-step","who":"hero","hold":0.6}`.
+Motion belongs to the actor. Align the stop with braking. A gather releases
+at the anchor. Individual spiral wakes can coast after the status and use
+at most eight seconds of active rotation.
+
+When `targeted` is true bind with both who and to. For example use
+`{"orchestrate":"beam.braid","who":"hero","to":"foe"}`. Here impact means
+launch. The zero-length marker dispatches the native beam which computes its
+own flight, volley stagger and hits. Keep damage on the game's hit event.
+The three summon recipes keep their authored reveal times even when rate
+changes. For Solar's complete single seal use the original recipe spectacle.

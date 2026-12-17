@@ -5,7 +5,13 @@ import { juiceFloor } from '../scene/juice-style.js';
 import { MOMENTS } from '../playscape/elements/moments.js';
 import { readCastEffect } from '../playscape/ui/cast.js';
 
+import { EXPLOSIONS } from '../playscape/elements/explosions.js';
+import { familyScores } from './family-scores.js';
+import { recipeScores } from './recipe-scores.js';
+
 const scores = {
+  ...familyScores,
+  ...recipeScores(),
   'look.ice': {
     lead: .82, hold: 1.86, anchor: 'seal',
     beats: [
@@ -53,49 +59,74 @@ export const orchestrations = Object.freeze(Object.keys(scores));
 const ms = seconds => Math.round(seconds * 1000) / 1000;
 const key = v => Number.isSafeInteger(v) || (typeof v === 'string' && v.length > 0);
 
-export function orchestrate({ orchestrate: id, who, event = 0, world = 0, style = {}, hold, ...rest }) {
+function bind(row, who, to, id, spin, wakeHold) {
+  const { cue, source, relation, at, seconds, seed } = row;
+  const [kind, name] = source.split('.');
+  let then;
+  if (kind === 'moment') then = { puff: { who, is: name } };
+  else if (kind === 'explosion') then = { explode: { who, is: name } };
+  else if (kind === 'beam') {
+    then = { beam: { who, to, is: name, ...(name === 'braid' ? { visualSeed: seed } : {}) } };
+  } else {
+    let look = name;
+    if (kind === 'wake') look = { wake: { mode: name, spin: relation === 'opposition' ? -spin : spin,
+      strength: .92 + .16 * seed / 4294967296, hold: Math.min(8, wakeHold ?? seconds) } };
+    if (kind === 'aura') look = { aura: name };
+    if (kind === 'body') look = { swirl: name };
+    if (kind === 'print' || kind === 'filaments') look = { [kind]: name, color: '#8cfad2' };
+    then = { status: { who, is: 'vfx-' + id.split('.')[1] + '-' + cue, look, for: seconds } };
+  }
+  readCastEffect(Object.keys(then)[0], then, 'orchestrate.' + cue);
+  return { cue, at, then };
+}
+
+export function orchestrate({ orchestrate: id, who, to, event = 0, world = 0, style = {}, hold, ...rest }) {
   if (Object.keys(rest).length || typeof id !== 'string' || !Object.hasOwn(scores, id))
-    throw Error('Use orchestrate with ' + orchestrations.join(', ') + ' and optional who, world, event, style, hold');
+    throw Error('Choose an orchestrate ID from vfx:{} with optional who, to, world, event, style, hold');
   if (![world, event].every(key) || (who !== undefined && (typeof who !== 'string' || !who.trim())))
     throw Error('Expected stable world and event keys and a character id');
   if (!style || typeof style !== 'object' || Array.isArray(style)) throw Error('Expected Studio style');
-  const score = scores[id], floor = juiceFloor(style), tempo = 1.25 / floor.rate;
-  if (hold !== undefined && (!Number.isFinite(hold) || hold < .25 || hold > 30))
-    throw Error('hold must be in [.25,30] seconds');
-  const spans = { lead: ms(score.lead * (.76 + .5 * floor.charge.time)), hold: hold ?? ms(score.hold * tempo) };
-  // The gather wake releases on its own clock. Keep it in phase with the
-  // end of suspension even though the draw status has already handed off.
-  const gatherHold = id === 'look.power-up' ? ms(spans.lead + spans.hold) : spans.lead;
-  if (gatherHold > 8) throw Error('Power-up preparation including hold exceeds the 8 second wake limit');
+  const score = scores[id], floor = juiceFloor(style), tempo = score.fixed ? 1 : 1.25 / floor.rate;
+  const targeted = score.anchor === 'launch';
+  if (to !== undefined && (!targeted || who === undefined)) throw Error('to needs a beam and who');
+  if (targeted && who !== undefined && to == null) throw Error('Beam orchestration requires to');
+  if (hold !== undefined && (!score.hold || !Number.isFinite(hold) || hold < .25 || hold > 30))
+    throw Error('hold needs a sustained score and [.25,30] seconds');
+  const spans = { lead: ms((score.lead ?? 0) * (.76 + .5 * floor.charge.time)),
+    hold: hold ?? ms((score.hold ?? 0) * tempo) };
   const identity = hash('oem-score-v1', world, who ?? 0, id), cast = hash(identity, event);
   const spin = identity & 1 ? 1 : -1;
   const clocks = new Map([['start', 0]]);
   const timing = score.beats.map(([cue, source, relation, parent, delay, span, jitter = 0]) => {
     const seed = hash(cast, cue);
     let offset = ms(tempo * (delay + jitter * (seed / 2147483648 - 1)));
-    // An inherited detail has to begin while its source is still present.
-    if (relation === 'inheritance') {
-      const parentSpan = clocks.get(parent + '.end') - clocks.get(parent);
+    // Keep a trailing overlap inside the parent when a hold is shortened.
+    const end = parent.endsWith('.end');
+    const owner = end ? parent.slice(0,-4) : parent;
+    const parentSpan = clocks.get(owner + '.end') - clocks.get(owner);
+    if (end && offset < 0) offset = Math.max(offset, -ms(parentSpan * .8));
+    if (!end && (relation === 'inheritance' || relation === 'opposition'))
       offset = ms(Math.min(offset, parentSpan * .8));
-    }
     const at = ms(clocks.get(parent) + offset);
     const [kind, name] = source.split('.');
-    const seconds = kind === 'moment' ? MOMENTS[name].dur : spans[span] ?? ms(span * tempo);
-    if (!(at >= 0 && seconds > 0)) throw Error('Invalid timing for ' + cue);
+    // Beam flight and hit FX belong to the runtime. A shot is a launch marker.
+    const seconds = kind === 'moment' ? MOMENTS[name].dur : kind === 'explosion' ? EXPLOSIONS[name].dur :
+      kind === 'beam' ? 0 : spans[span] ?? ms(span * tempo);
+    if (!(at >= 0 && (seconds > 0 || kind === 'beam'))) throw Error('Invalid timing for ' + cue);
     clocks.set(cue, at);
     clocks.set(cue + '.end', ms(at + seconds));
     return { cue, source, relation, parent, offset, at, seconds, seed };
   }).sort((a,b) => a.at - b.at);
-  const plan = { id, identity, cast, timing, anchor: score.anchor, impact: clocks.get(score.anchor) };
+  const impact = clocks.get(score.anchor);
+  if (impact === undefined) throw Error('Missing score anchor ' + id);
+  const plan = { id, identity, cast, timing, anchor: score.anchor, impact, targeted, adjustable: !!score.hold };
+  // Wakes have an independent release clock. A body hold can outlive a
+  // transient spiral, but a gather must release at the actual impulse.
+  const gather = timing.find(b=>b.source==='wake.gather');
+  const gatherHold = gather && ms(impact - gather.at);
+  if (gatherHold > 8) throw Error('Preparation exceeds the 8 second wake limit');
   if (who === undefined) return { plan };
-  const bindings = timing.map(({ cue, source, relation, at, seconds, seed }) => {
-    const [kind, name] = source.split('.');
-    const look = kind === 'wake' ? { wake: { mode: name, spin: relation === 'opposition' ? -spin : spin,
-      strength: .92 + .16 * seed / 4294967296, hold: name === 'gather' ? gatherHold : seconds } } : name;
-    const then = kind === 'moment' ? { puff: { who, is: name } } :
-      { status: { who, is: 'vfx-' + id.split('.')[1] + '-' + cue, look, for: seconds } };
-    readCastEffect(Object.keys(then)[0], then, 'orchestrate.' + cue);
-    return { cue, at, then };
-  });
-  return { ...plan, bindings, usage: 'Schedule each then at its at time in simulation seconds. Align impact to the game event. The host owns scheduling and damage.' };
+  const bindings = timing.map(row => bind(row, who, to, id, spin,
+    row === gather ? gatherHold : undefined));
+  return { ...plan, bindings, usage: 'Schedule each then at its at time in simulation seconds. Align impact to the anchor event. Launch is not arrival. The host owns scheduling and damage.' };
 }

@@ -33,3 +33,4 @@
 - Combustion now fits one flame source to the actor from feet to crown.
   Custom small fires keep their original placement unless fullFigure is on.
 - Added opt-in relative cue timing through vfx.orchestrate for ice encasement, lightning, full-body combustion and power-up. Each plan records the parent, timing offset and impact. Studio sets anticipation and rate. Secondary cue variation follows the event seed.
+- Every ranked OEM family now suggests a directed score. Contact stays immediate, beams keep target and flight ownership, movement follows its travelling status, and summon scores preserve their original reveals.
