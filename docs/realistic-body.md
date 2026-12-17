@@ -265,6 +265,10 @@ other). The tube is unrolled from the point of each ring that faces straight bac
 slot's share of the turn eased along the tube, so a stripe runs straight down past the folds the tailor laid in the
 rings. Lapels, ties and belts are charted as ribbons (their cloth and their pattern, no seams). A garment painted on the
 skin (`fit: 'skin'`) is the skin's page's, and carries none of it yet; nor does a hat, which the outfit has no word for.
+A pattern of lines (`plaid`, `gingham`, the stripes) bends across the front of a fitted top: it is measured round each
+ring from the back and along by the ring, so where the girth changes between the waist and the bust the lines drift,
+and they dip where a ring dips. A pattern with no lines (`tweed`) is the one to show there for now; measuring the front
+from its own centre and the rows by height is not done yet.
 
 ## Not yet
 
