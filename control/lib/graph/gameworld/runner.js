@@ -1133,7 +1133,7 @@ function sportAthletes(G, Q, ref, tradition = null) {
   // the setting's drawing tradition, the concept's when it names one (anime | western), the world's kit's otherwise
   const inSetting = () => (tradition ? { ...settingOfGame(G, Q), tradition } : settingOfGame(G, Q));
   const T = Q.teams ?? null;
-  const slots = sportSlots(Q), steps = [], name = G.name ?? G.id, seed = Number.isInteger(G.seed) ? G.seed : 1;
+  const slots = Q.goal === 'tabletop' ? { n: 2 } : sportSlots(Q), steps = [], name = G.name ?? G.id, seed = Number.isInteger(G.seed) ? G.seed : 1;
   let thesis = null;
   const stepOf = (key, F) => {
     const mint = { kind: 'layered', via: 'hero', title: `${name} ${key}`, spec: F.spec, ...(F.toon ? { toon: F.toon } : {}) };
@@ -1380,10 +1380,12 @@ function quickSteps(world, G, ref, lookup) {
   // hosted level's contract; the game plays it in the shell. No hero, no trail: the pieces are the game's
   if (Q.goal === 'tabletop') {
     const title = G.name ?? G.id, seed = Number.isInteger(G.seed) ? G.seed : 1;
-    const arenas = tabletopArenas(Q, { title, seed, ...shellUi(G) }).map((a) => ({ ...a, key: `level-arena-${a.id}`, ref: childRef(ref, `level-arena-${a.id}`) }));
+    // Use the same creator jobs as the track. An adopted ref never re-mints its owner.
+    const cast = Q.duelists ? sportAthletes(G, { ...Q, athletes: Q.duelists }, ref) : { refs: null, steps: [] };
+    const arenas = tabletopArenas(Q, { title, seed, characters: cast.refs, ...shellUi(G) }).map((a) => ({ ...a, key: `level-arena-${a.id}`, ref: childRef(ref, `level-arena-${a.id}`) }));
     const levels = arenas.map((a) => ({ key: a.key, ref: a.ref, ready: true, order: { title: a.manifest.title, manifest: a.manifest }, print: fingerprint(a.manifest) }));
     const game = { title, store: quickStore(Q), levels: arenas.map((a) => ({ ref: a.ref, title: a.name })), allow_unaudited: true, shell: 'play', ...(Q.theme || paletteTheme(G) ? { theme: Q.theme ?? paletteTheme(G) } : {}), ...(G.screen ? { screen: G.screen } : {}), ...credited(world, G, { own: false }) };
-    return [...levels, { key: 'game', ref: childRef(ref, 'game'), ready: true, order: game, print: fingerprint(game) }];
+    return [...cast.steps, ...levels, { key: 'game', ref: childRef(ref, 'game'), ready: true, order: game, print: fingerprint(game) }];
   }
   // a brawl (brawl/): one level, its street carrying the brawl and the hosted level's contract; the game plays it in the
   // shell. A beat-em-up and a run & gun are the one structure: what differs is in the level's room

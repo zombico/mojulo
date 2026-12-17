@@ -3055,7 +3055,8 @@ export async function resolveWorldScene(sketch, viewOpts = {}) {
   // kind's body, the level wire's names; the page's holo channel plays it. Absent ⇒ nothing (scene/channels/holo.js).
   if (payload && sketch.manifest.holo && typeof sketch.manifest.holo === 'object') {
     const { holoArenaData } = await import('@/lib/graph/tabletop/holo-arena.js');
-    payload.holo = holoArenaData(sketch.manifest.holo);
+    const { athleteBodies } = await import('@/lib/graph/contest/athletes.js');
+    payload.holo = holoArenaData(sketch.manifest.holo, { bodies: await athleteBodies(sketch.manifest.holo.characters) });
   }
   // a match-3 lifted onto a slab of minerals (match3/match3-stage.js): the level, the board on the stage, each stone's
   // body and its optics, the level wire's names; the page's match3 channel plays it. Absent ⇒ nothing (scene/channels/match3.js).

@@ -10,6 +10,8 @@
 //
 // cfg: holoArenaData's (tabletop/holo-arena.js): { game, players, level, seed, G, L, board, kinds, duelists, wire, … }
 
+import { athleteLib } from './contest.js';
+import { graphSource } from '../../contest/match-arena.js';
 import { safeJson } from '../emit-util.js';
 import { buildTabletop } from '../../tabletop/tabletop-kernel.js';
 import { buildTabletopMind } from '../../tabletop/tabletop-mind.js';
@@ -24,7 +26,7 @@ export function holoChannelScript(cfg) {
 const HOLO_ARENA = ${safeJson(cfg)};
 const HOLO_T = (${buildTabletop.toString()})();
 const HOLO_M = (${buildTabletopMind.toString()})(HOLO_T);${cfg.ui ? `\nconst HOLO_UI = (${holoManaPage.toString()})(HOLO_ARENA.ui, ${boardUiKit()});` : ''}
-${holoClientSource()}
-stepHolo = stepHoloArena;
+${athleteLib(cfg)}${holoClientSource()}
+${cfg.bodies && cfg.characters ? graphSource('tabletop/duelists.client.js') : 'stepHolo = stepHoloArena;'}
 }`;
 }

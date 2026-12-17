@@ -124,6 +124,7 @@
  *     game?, human?, lift?: 'holo',        // tabletop: the board game (chess, checkers, one written out), the player you
  *                                           // are, and its depiction: lifted into a hologram arena (tabletop/holo-arena.js),
  *                                           // players 0..2 and level as a contest's
+ *     duelists?: [<athlete>, <athlete>], // tabletop: creator characters in board seat order
  *     athletes?: false | 'chibi' | 'mascot' | [<athlete>, …],
  *                                           // meet, contest: who plays, each slot (a lane, a side's player, a seat) a
  *                                           // CHARACTER in its own body on the arena's page (contest/athletes.js): { ref }
@@ -322,7 +323,7 @@ export const FARM = Object.freeze({ cost: 2, price: 6, gold: 6, rate: 4, start: 
 export const DEFEND = Object.freeze({ cost: 5, gold: 10, bounty: 2, perWave: [3, 5, 7, 9, 11, 13], hp: 3 });
 // the field scores a rhythm game runs to (each a steady tempo, beats-world's audio.beat)
 export const RHYTHM_MOODS = Object.freeze(['wayfarer', 'expedition', 'tavern', 'village', 'plains', 'forest', 'highlands', 'desert']);
-const KEYS = ['to', 'mission', 'xr', 'body', 'goal', 'craft', 'assist', 'airspace', 'hero', 'ride', 'tier', 'livery', 'wear', 'transformer', 'racers', 'supercars', 'series', 'mood', 'vehicle', 'tuning', 'conditions', 'track', 'roadway', 'laps', 'rivals', 'climb', 'building', 'pickup', 'seconds', 'theme', 'camera', 'screen', 'runner', 'distance', 'guards', 'guard', 'alarms', 'music', 'sfx', 'misses', 'waves', 'lives', 'pads', 'foe', 'tower', 'board', 'sides', 'doctrine', 'match', 'boulders', 'plots', 'target', 'days', 'folk', 'farmhand', 'run', 'foes', 'bots', 'frags', 'arena', 'pole', 'weapons', 'mode', 'arms', 'roster', 'arenas', 'stages', 'rounds', 'timer', 'rules', 'strikes', 'streets', 'crowd', 'play', 'cast', 'moves', 'event', 'lanes', 'sport', 'players', 'register', 'level', 'seats', 'sets', 'periods', 'attempts', 'athletes', 'kits', 'broadcast', 'game', 'human', 'lift', 'venue', 'surface', 'preset', 'innings', 'overs', 'concept', 'teams', 'geotown', 'card', 'challenge', 'serve', 'cooks', 'kitchen', 'shifts', 'armed', 'guns', 'street', 'heroes', 'house', 'saga', 'reach', 'set', 'kit'];
+const KEYS = ['to', 'mission', 'xr', 'body', 'goal', 'craft', 'assist', 'airspace', 'hero', 'ride', 'tier', 'livery', 'wear', 'transformer', 'racers', 'supercars', 'series', 'mood', 'vehicle', 'tuning', 'conditions', 'track', 'roadway', 'laps', 'rivals', 'climb', 'building', 'pickup', 'seconds', 'theme', 'camera', 'screen', 'runner', 'distance', 'guards', 'guard', 'alarms', 'music', 'sfx', 'misses', 'waves', 'lives', 'pads', 'foe', 'tower', 'board', 'sides', 'doctrine', 'match', 'boulders', 'plots', 'target', 'days', 'folk', 'farmhand', 'run', 'foes', 'bots', 'frags', 'arena', 'pole', 'weapons', 'mode', 'arms', 'roster', 'arenas', 'stages', 'rounds', 'timer', 'rules', 'strikes', 'streets', 'crowd', 'play', 'cast', 'moves', 'event', 'lanes', 'sport', 'players', 'register', 'level', 'seats', 'sets', 'periods', 'attempts', 'athletes', 'kits', 'broadcast', 'game', 'human', 'lift', 'duelists', 'venue', 'surface', 'preset', 'innings', 'overs', 'concept', 'teams', 'geotown', 'card', 'challenge', 'serve', 'cooks', 'kitchen', 'shifts', 'armed', 'guns', 'street', 'heroes', 'house', 'saga', 'reach', 'set', 'kit'];
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 const fail = (m) => new Error(`gameworld: quick${m}`);
 
@@ -666,7 +667,7 @@ export function readQuick(Q) {
   if (Q.goal === 'fight') readFight(Q);
   // (a fight's register is its own word: its one look, versus-levels.js FIGHT_REGISTERS)
   for (const k of SPORT_KEYS) if (Q.goal !== 'meet' && Q.goal !== 'contest' && !(k === 'players' && (Q.goal === 'mash' || Q.goal === 'deathmatch' || Q.ride !== undefined)) && !(Q.goal === 'tabletop' && TABLETOP_KEYS.includes(k)) && !((Q.goal === 'fight' || Q.goal === 'brawl') && k === 'register') && Q[k] !== undefined) throw fail(`.${k} belongs to the meet and contest goals`);
-  for (const k of ['game', 'human', 'lift']) if (Q.goal !== 'tabletop' && Q[k] !== undefined) throw fail(`.${k} belongs to the tabletop goal`);
+  for (const k of ['game', 'human', 'lift', 'duelists']) if (Q.goal !== 'tabletop' && Q[k] !== undefined) throw fail(`.${k} belongs to the tabletop goal`);
   if (Q.venue !== undefined && !['meet', 'contest', 'tabletop'].includes(Q.goal)) throw fail('.venue belongs to the meet, contest and tabletop goals (the stadium round the arena)');
   if (Q.goal === 'meet' || Q.goal === 'contest') readSport(Q);
   if (Q.goal === 'tabletop') readTabletop(Q);
@@ -792,7 +793,7 @@ const ATHLETE_WORDS = 'false (the stick figures), \'chibi\' or \'mascot\' (the r
  * under an anime head) or a mascot (egocube/mascot.js), each in the sport's kit as far as its shape allows. */
 export const ATHLETE_FORMS = Object.freeze(['chibi', 'mascot']);
 const MASCOT_WORDS = ['brief', 'facets', 'seed'];
-function readSportAthletes(Q) {
+function readSportAthletes(Q, field = 'athletes') {
   if (Q.kits !== undefined) {
     if (Q.athletes !== undefined && typeof Q.athletes !== 'string') throw fail('.kits dress the athletes the run rolls; athletes given are dressed by their own words (a hero-door spec\'s kit, a mascot\'s kit)');
     if (!Array.isArray(Q.kits) || Q.kits.length < 1 || Q.kits.length > 8) throw fail('.kits is 1 to 8 kits, each a sport kit\'s words { sport?, colours?, pattern?, trim?, socks? } (sportswear/kits.js), cycled over the sides (a court, a pitch) or the athletes');
@@ -803,13 +804,13 @@ function readSportAthletes(Q) {
   if (typeof A === 'string') { if (!ATHLETE_FORMS.includes(A)) throw fail(`.athletes '${A}' is not a form the run rolls (${ATHLETE_FORMS.join(', ')}); .athletes is ${ATHLETE_WORDS}`); return; }
   if (!Array.isArray(A) || A.length < 1 || A.length > 12) throw fail(`.athletes is ${ATHLETE_WORDS}`);
   A.forEach((e, i) => {
-    if (!isObj(e)) throw fail(`.athletes[${i}]: an athlete is { ref }, { mascot, kit? } or a hero-door spec (.athletes is ${ATHLETE_WORDS})`);
-    if (e.ref !== undefined && (Object.keys(e).length !== 1 || !(typeof e.ref === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(e.ref)))) throw fail(`.athletes[${i}] { ref } adopts a character made with create_character, by its sketch ref alone (its words are its own row's)`);
+    if (!isObj(e)) throw fail(`.${field}[${i}]: an athlete is { ref }, { mascot, kit? } or a hero-door spec (.${field} is ${ATHLETE_WORDS})`);
+    if (e.ref !== undefined && (Object.keys(e).length !== 1 || !(typeof e.ref === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(e.ref)))) throw fail(`.${field}[${i}] { ref } adopts a character made with create_character, by its sketch ref alone (its words are its own row's)`);
     if (e.mascot !== undefined) {
       const extra = Object.keys(e).filter((k) => k !== 'mascot' && k !== 'kit');
-      if (extra.length) throw fail(`.athletes[${i}] a mascot is { mascot: true | { ${MASCOT_WORDS.join('?, ')}? }, kit? } (not ${extra.join(', ')})`);
-      if (e.mascot !== true && !(isObj(e.mascot) && Object.keys(e.mascot).every((k) => MASCOT_WORDS.includes(k)))) throw fail(`.athletes[${i}].mascot is true or { ${MASCOT_WORDS.join('?, ')}? } (egocube/mascot.js)`);
-      const k = readKit(e.kit); if (k.length) throw fail(`.athletes[${i}].${k.join('; ')}`);
+      if (extra.length) throw fail(`.${field}[${i}] a mascot is { mascot: true | { ${MASCOT_WORDS.join('?, ')}? }, kit? } (not ${extra.join(', ')})`);
+      if (e.mascot !== true && !(isObj(e.mascot) && Object.keys(e.mascot).every((k) => MASCOT_WORDS.includes(k)))) throw fail(`.${field}[${i}].mascot is true or { ${MASCOT_WORDS.join('?, ')}? } (egocube/mascot.js)`);
+      const k = readKit(e.kit); if (k.length) throw fail(`.${field}[${i}].${k.join('; ')}`);
     }
   });
 }
@@ -846,19 +847,23 @@ export function match3Arenas(Q, { title, seed = 1 } = {}) {
 }
 
 // what a board game takes, lifted (tabletop/holo-arena.js: the tabletop kernel the referee, the arena its depiction)
-const TABLETOP_KEYS = ['goal', 'game', 'human', 'players', 'level', 'lift', 'venue', 'theme', 'screen'];
+const TABLETOP_KEYS = ['goal', 'game', 'human', 'players', 'level', 'lift', 'venue', 'theme', 'screen', 'duelists'];
 function readTabletop(Q) {
   if (Q.camera !== undefined) throw fail('.camera: a board game is seen from its arena\'s camera, behind your podium');
   for (const k of Object.keys(Q)) if (!TABLETOP_KEYS.includes(k)) throw fail(`.${k}: a tabletop takes ${TABLETOP_KEYS.join(', ')} (its pieces are its game's)`);
   if (Q.lift !== undefined && !HOLO_LIFTS.includes(Q.lift)) throw fail(`.lift is ${HOLO_LIFTS.join(' | ')} (the depiction; the game on its own page is create_game { tabletop })`);
   readQuickVenue(Q);
+  if (Q.duelists !== undefined) {
+    if (!Array.isArray(Q.duelists) || Q.duelists.length !== 2) throw fail('.duelists takes two characters in board seat order');
+    readSportAthletes({ athletes: Q.duelists }, 'duelists');
+  }
   try { readHolo(pick(Q, ['game', 'human', 'players', 'level'])); } catch (e) { throw fail(`: ${e.message.replace(/^holo: /, '')}`); }
 }
 /** A board game's level: the hologram arena as a stage carrying the game and a hosted level's contract. */
-export function tabletopArenas(Q, { title, seed = 1, ui } = {}) {
+export function tabletopArenas(Q, { title, seed = 1, ui, characters } = {}) {
   const venue = quickVenueOf(Q);
   // (a world's `ui`, resolved: the arena's overlay drawn by the game UI runtime, tabletop/holo-ui.js)
-  const m = holoManifest({ ...pick(Q, ['game', 'human', 'players', 'level']), seed, ...(title ? { title } : {}), ...(venue ? { venue } : {}), ...(ui ? { ui } : {}) });
+  const m = holoManifest({ ...(characters ? { characters } : {}), ...pick(Q, ['game', 'human', 'players', 'level']), seed, ...(title ? { title } : {}), ...(venue ? { venue } : {}), ...(ui ? { ui } : {}) });
   const contract = { levelRef: 'holo', consumes: [], produces: { results: ['success', 'fail'], events: [] }, presets: { default: {} }, complete: { text: 'the duel' } };
   return [{ id: 'arena', name: m.title, manifest: { ...m, game: contract } }];
 }

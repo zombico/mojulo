@@ -913,6 +913,8 @@ const QUICK_LEVERS = {
   tabletop: () => [
     '  game: chess | checkers | a game of moves written out in the tabletop kernel\'s words (get_game_vocab({ id: \'tabletop\' }))',
     '  players: 0 (an exhibition) | 1 (you against the computer) | 2 (hot-seat)   level: easy | fair | hard   human: the player you are',
+    '  duelists: two creator characters in seat order. Reuse athletes from a meet or contest via [{ ref }, { ref }],',
+    '    or give a hero spec or { mascot, kit? } per seat. The podiums follow edits. Omit for the board alone.',
     '  lift: holo (the default): the board projected between two podiums, each piece a hologram of its body; a move glides, a capture',
     '    is an attack and a piece destroyed, a promotion a pillar of light, CHECK and the end on the banners; the life points fall with',
     '    each piece lost and mate takes them to zero. The kernel is the referee; a euro, tile, card or round game stays on its own page',

@@ -392,14 +392,16 @@ export const TRADITION_CLIPS = Object.freeze(['guard']);
  * each played in its own body: a fighter with its own strikes (`heroNormals`) with its fight's clips, one with a
  * tradition's moves with its guard's (the fight's poses drive the rest). Under a fight game's `register` every body is
  * its lit export (its albedo and its normals), for the arena to draw each the register's one way. */
-export async function characterBodies(roster, { register = null } = {}) {
+export async function characterBodies(roster, { register = null, poseOnly = false } = {}) {
   const list = (Array.isArray(roster) ? roster : []).filter((e) => typeof e?.character === 'string');
   if (!list.length) return null;
   const { SketchRepository } = await import('@/lib/db/repositories/sketches');
-  const out = {};
+  const out = Object.create(null);
   for (const e of list) {
     if (out[e.character]) continue;
-    const fight = e.heroNormals ? fightClips(e.heroNormals) : TRADITION_CLIPS;
+    // A sport or a podium supplies its own pose. Request the same skinned
+    // geometry and character light without generating any fight clips.
+    const fight = poseOnly ? [] : e.heroNormals ? fightClips(e.heroNormals) : TRADITION_CLIPS;
     const body = await characterBody(SketchRepository.getByRef(e.character)?.manifest, { fight, register, ref: e.character }).catch(() => null);
     if (body) out[e.character] = body;
   }
