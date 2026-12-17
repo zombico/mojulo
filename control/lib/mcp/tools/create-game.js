@@ -624,7 +624,7 @@ export function registerGameTools() {
     inputSchema: {
       type: 'object',
       properties: {
-        id: { type: 'string', description: 'One card: play-guide, ui-board, ui-register, ui-motion, ui-layout, ui-part-<part>.' },
+        id: { type: 'string', description: 'One card: play-guide, play-elements (status looks, Taiji fields and wakes), ui-board, ui-register, ui-motion, ui-layout, ui-part-<part>.' },
         rung: { type: 'integer', minimum: 0, maximum: 4, description: '0 board, 1 click, 2 level, 3 systems, 4 game.' },
       },
       required: [],

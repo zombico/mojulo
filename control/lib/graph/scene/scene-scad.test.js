@@ -359,6 +359,13 @@ describe('scene-scad — coverage is measured, and the dial rule holds', () => {
 });
 
 describe('scene-scad — monomers', () => {
+  it('preserves brush grooves as a polyhedron and keeps neutral lathes analytic', () => {
+    const lathe = { axisFrom: { x: 0, y: 0, z: 0 }, axisTo: { x: 0, y: 0, z: 8 }, profile: [{ t: 0, radius: 3 }, { t: 1, radius: 4 }] };
+    const emit = brush => specToScad({ units: 'mm', lathes: [{ ...lathe, brush }] }, { title: 'shade' });
+    expect(emit('fluted-glass').text).toContain('polyhedron(');
+    expect(emit({ pressure: 0 }).coverage.exact).toBe(1);
+  });
+
   it('a plain lathe monomer transpiles; a harmonic one bakes', () => {
     const plain = specToScad({
       units: 'mm',

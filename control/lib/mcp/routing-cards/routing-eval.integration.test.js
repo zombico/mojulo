@@ -34,12 +34,13 @@ const modelPresent =
 // routing-eval.fixture.js, SHARED with the body-grounded eval (gate 2b in
 // forward-context-grammar.plan.md) so both gates ride the same phrasings.
 // When adding a creative capability, add 1–2 rows THERE.
-import { FIXTURE, COLLISION_FIXTURE } from './routing-eval.fixture.js';
+import { FIXTURE, COLLISION_FIXTURE, FORM_AND_CURRENT } from './routing-eval.fixture.js';
 
 // Discriminating fixtures: create_sketch is the entry for BOTH diagram-chart
 // and image-render, so the entry-tool eval above can't tell them apart. These
 // pin the CARD (source_ref) the intent must surface, gating the form linkage.
 const CARD_FIXTURE = [
+  ...FORM_AND_CURRENT,
   ['lay out a comic page of my hero fighting the dragon', 'image-render'],
   ['an AI-painted portrait I will render with an image model', 'image-render'],
   ['bar chart of last month signups by week', 'diagram-chart'],

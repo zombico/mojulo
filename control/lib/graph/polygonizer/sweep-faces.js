@@ -18,6 +18,7 @@
  * Design: control/lib/graph/workbench.plan.md §11. Sibling: lathe-faces.js, extrude-faces.js.
  */
 
+import { brushGrid, resolveFormBrush, validateFormBrush } from './form-brush.js';
 import { norm3, dot3, sub3, centroid, newellNormal, shadeHexMat, DEFAULT_LIGHT } from './vexar.js';
 import { resolveMaterial, tagFacesWithMaterial } from './materials.js';
 import { SM } from '../../util/math-scope.js';
@@ -76,9 +77,11 @@ export function sweepToFaces(spec = {}, opts = {}) {
   const tint = opts.tint || spec.tint || (spec.style && spec.style.fill) || (mat && mat.base) || pickTint(spec);
   const shade = (hex, n) => shadeHexMat(hex, n, mat, { light });
   const caps = (spec.caps !== false) && (opts.caps !== false);
-  const sides = Number.isInteger(spec.sides) ? Math.max(3, spec.sides) : DEFAULT_SIDES;
+  const brush = resolveFormBrush(spec.brush);
+  const grid = brush && brushGrid(spec, 'sweep', brush);
+  const sides = grid?.sides ?? (Number.isInteger(spec.sides) ? Math.max(3, spec.sides) : DEFAULT_SIDES);
   const r = Number.isFinite(spec.radius) ? spec.radius : 0.5;
-  const P = Array.isArray(spec.path) ? spec.path : [];
+  const P = grid?.path ?? (Array.isArray(spec.path) ? spec.path : []);
   const m = P.length;
   if (m < 2) return [];
 
@@ -89,13 +92,19 @@ export function sweepToFaces(spec = {}, opts = {}) {
   const circle = [];
   for (let j = 0; j <= sides; j += 1) {
     const th = (j / sides) * 2 * Math.PI;
-    circle.push([r * SM.cos(th), r * SM.sin(th)]);
+    const x = SM.cos(th), y = SM.sin(th);
+    circle.push(brush ? [x, y] : [r * x, r * y]);
   }
   const rings = P.map((p, i) => {
     const ring = [];
     const u = U[i], v = V[i];
     for (let j = 0; j < circle.length; j += 1) {
-      const x = circle[j][0], y = circle[j][1];
+      let x = circle[j][0], y = circle[j][1];
+      if (brush) {
+        const radius = r * (1 + brush.sample(x, y, grid.fractions[i]));
+        x *= radius;
+        y *= radius;
+      }
       // Preserve the original addition order without temporary vectors.
       ring.push([
         p[0] + (u[0] * x + v[0] * y),
@@ -139,6 +148,7 @@ export function validateSweeps(sweeps, _emittedNodes) {
   sweeps.forEach((spec, i) => {
     const at = `sweeps[${i}]`;
     if (!spec || typeof spec !== 'object') { errors.push(`${at}: must be an object`); return; }
+    errors.push(...validateFormBrush(spec, 'sweep', at));
     if (!Array.isArray(spec.path) || spec.path.length < 2 || !spec.path.every(finitePt)) {
       errors.push(`${at}.path must be an array of >= 2 finite [x,y,z] points`);
     } else {

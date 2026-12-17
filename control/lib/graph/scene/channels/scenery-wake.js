@@ -76,16 +76,19 @@ function mountSceneryRuntime(THREE,solve,envelope,options,passage,glsl,actors,ho
   Object.assign(uniforms,{uPath:{value:path},uTrails:{value:sizes},uPassBounds:{value:bounds},uSegments:{value:0},uPassGain:{value:1}});
   const active=[], pending=[];
   let last=-Infinity, seen=new WeakSet();
-  function emit(at,strength) {
+  function emit(at,strength,profile=null,born) {
     if (!Array.isArray(at)||at.length!==3||!at.every(Number.isFinite)||!Number.isFinite(strength)||strength<.08) return;
     const q=Math.min(1.5,strength);
-    const near=pending.find(p=>Math.hypot(...p.at.map((v,i)=>v-at[i]))<.4);
+    const near=pending.find(p=>p.profile===profile && Math.hypot(...p.at.map((v,i)=>v-at[i]))<.4);
     if(near) { near.q=Math.max(near.q,q);return; }
-    pending.push({at:at.slice(),q});
+    pending.push({at:at.slice(),q,profile,born});
     pending.sort((a,b)=>b.q-a.q);
     pending.length=Math.min(slots,pending.length);
   }
-  function begin({at,q},now,world) {
+  function begin({at,q,profile,born},now,world) {
+    born ??= now;
+    const life=profile?.life??2.5;
+    if(now-born>=life)return;
     const free=centers.findIndex(v=>v.w===0);
     let index=free;
     if(index<0) {
@@ -94,7 +97,7 @@ function mountSceneryRuntime(THREE,solve,envelope,options,passage,glsl,actors,ho
       if(score(active[0])>q) return;
       index=active.shift().index;
     }
-    const R=2+4*Math.cbrt(q), rows=[];
+    const R=profile?.radius??(2+4*Math.cbrt(q)), rows=[];
     for(let z=0;z<H;z++) for(let y=0;y<N;y++) for(let x=0;x<N;x++){
       const dx=(2*x/(N-1)-1)*R,dy=(2*y/(N-1)-1)*R,dz=(z-2)*R*.35;
       if(dx*dx+dy*dy+dz*dz>R*R) continue;
@@ -105,10 +108,10 @@ function mountSceneryRuntime(THREE,solve,envelope,options,passage,glsl,actors,ho
       if(options.water && Math.abs(dz)<=R*.35) rows.push({pos,kind:'water',i:i+2});
     }
     const field=solve(envelope,rows,{n:8,colliders:world?.colliders,pools:world?.rupa?.pools,wind:options.wind});
-    field.emit(at,q,now);
+    field.emit(at,q,born,profile);
     bytes.fill(128,index*2*stride,(index+1)*2*stride);
     centers[index].set(...at,R);
-    active.push({index,born:now,q,rows,field});
+    active.push({index,born,life,q,rows,field});
   }
   function tick(now,world) {
     if(now<last){centers.forEach(c=>c.w=0);active.length=0;histories.clear();seen=new WeakSet();}
@@ -144,7 +147,7 @@ function mountSceneryRuntime(THREE,solve,envelope,options,passage,glsl,actors,ho
     }
     if(last===now && !pending.length) return;
     last=now;
-    for(let j=active.length-1;j>=0;j--) if(now-active[j].born>=2.5) {
+    for(let j=active.length-1;j>=0;j--) if(now-active[j].born>=active[j].life) {
       centers[active[j].index].w=0;active.splice(j,1);
     }
     for(const p of pending) begin(p,now,world);

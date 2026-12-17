@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Taiji · Field observatory</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:3vw;max-width:1150px;background:#0b1117;color:#e7eeed;font:15px/1.45 system-ui}header,.tools,figure{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{justify-content:space-between}h1,h2,p,figure{margin:0}h1{font:normal 38px Georgia}h2{font:normal 24px Georgia}small,figcaption{font:12px monospace;text-transform:uppercase;letter-spacing:.12em;color:#8fd8c8}button,select{font:inherit;border-radius:6px;padding:7px 12px;color:inherit;background:#192430;border:1px solid #334452;cursor:pointer}button:disabled{opacity:.5}#run{background:#9de0cb;color:#071a1a}section{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}figure{position:relative;background:radial-gradient(ellipse at bottom,#192b38,#101a24 65%);border:1px solid #293845;border-radius:12px;overflow:hidden}figcaption{position:absolute;top:15px;left:16px}canvas{width:100%;aspect-ratio:1.4}p{color:#a8bac5;margin-top:8px}table{width:100%;border-collapse:collapse;font:14px monospace;text-align:right;margin-top:12px}th,td{border-bottom:1px solid #263543;padding:9px 3px}th{color:#edc286;font-weight:400}th:first-child,td:first-child{text-align:left}#status{color:#a0e1d2}.scroll{overflow:auto}@media(max-width:660px){section{grid-template-columns:1fr}h1{font-size:30px}table{font-size:11px}body{padding:16px}}
+</style>
+<small>Mojulo &nbsp; / &nbsp; Field observatory &nbsp; 07</small>
+<header><h1>Two ways to turn a current</h1><div class="tools">
+<select id="preset" aria-label="Field arrangement"><option value="fork">Split current</option><option value="one">Single spiral</option><option value="eight">Eight currents</option></select>
+<button id="pause">Pause</button><button id="flip">Reverse spin</button></div></header>
+<p>Identical seeds and clocks. Gold dust rises faster than the teal leaves. Watch the opposite turns above the fork.</p>
+<section><figure><figcaption>CPU · Reference</figcaption><canvas id="cpu" width="840" height="600"></canvas></figure>
+<figure><figcaption id="label">WebGPU · Compute</figcaption><canvas id="gpu" width="840" height="600"></canvas></figure></section>
+<header><h2>Position update cost</h2><button disabled id="run">Benchmark this device</button></header>
+<p id="status" role="status">Checking WebGPU availability…</p>
+<div class="scroll"><table><thead><tr><th>Tracers</th><th>CPU math</th><th>CPU + upload</th><th>GPU compute</th><th>Max error</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p>Milliseconds per update, median of five batches. Upload and compute include queue completion per batch. Drawing and readback are excluded. Error is the largest coordinate difference in world units across five sample times.</p>
+<script>/* bundle */</script></html>

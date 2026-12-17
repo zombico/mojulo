@@ -1,0 +1,83 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RBrush on existing forms · Mojulo</title>
+<style>
+*{box-sizing:border-box}body{max-width:1480px;background:#0e1316;color:#efeee7;margin:auto;padding:25px 4%;font:15px/1.5 system-ui}header,nav,.bar,footer{display:flex;gap:9px;justify-content:space-between;align-items:center;flex-wrap:wrap}header,footer,small,b{font:12px monospace;letter-spacing:1px;color:#e9be85}header{border-bottom:1px solid #344048;padding-bottom:14px}h1{font:normal 42px Georgia;letter-spacing:-1px;margin:18px 0 6px}p{color:#b7c6cb;margin:4px 0 15px}button{font:inherit;color:#dedfda;background:#1b252c;padding:8px 14px;border:1px solid #374852;border-radius:6px;cursor:pointer}button:hover{border-color:#ecc499}button[aria-pressed=true]{background:#ecc499;color:#1c2021}nav button{flex:1;white-space:nowrap}.bar{margin:12px 0;font-size:13px}main{display:grid;grid-template-columns:1fr 1fr;gap:12px}article{border:1px solid #32414a;background:radial-gradient(ellipse,#34434a,#151e24 72%);border-radius:12px;overflow:hidden;min-width:0}h2{font:500 17px system-ui;margin:16px 18px 0}canvas{width:100%;display:block;touch-action:none;cursor:grab}article div{display:flex;justify-content:space-between;align-items:center;padding:12px 18px;border-top:1px solid #32414a;color:#bbcbd3;font-size:14px}strong{font:21px monospace;color:#9cdecd}aside{border-left:2px solid #e9be85;padding:5px 14px;margin:17px 0}footer{color:#96acb8;letter-spacing:0}summary{cursor:pointer;color:#9cdecd}details{margin-top:15px;max-width:990px;font-size:14px}
+@media(max-width:780px){main{grid-template-columns:1fr}body{padding:12px}h1{font-size:31px}nav button{font-size:13px}small{font-size:10px}}
+</style>
+<header>MOJULO &nbsp; / &nbsp; RBRUSH <small>WORKBENCH &nbsp; • &nbsp; 03</small></header>
+<h1 id=title></h1><p id=sub></p><nav></nav>
+<div class=bar><span id=label></span><div><button id=all hidden>Brush all 12 parts</button> <button id=zoom>Close up</button> <button id=home>Reset</button></div></div>
+<main><article><h2>01 &nbsp; Original</h2><canvas></canvas><div></div></article><article><h2 id=right></h2><canvas></canvas><div></div></article></main>
+<aside></aside><footer>Drag to orbit · Scroll to zoom <span>Face counts before triangulation</span></footer>
+<details><summary>What was measured?</summary><p>The viewer uses baked Mojulo face lists, with a shared inspection light and a simple software renderer. Each pair shares the same framing. Counts cover the objects shown, with no environment or invisible body meshes. A face may be a quad or a cap triangle. These numbers measure geometry, not frames per second.</p>
+<p>The floor lamp uses the existing room recipe. The column uses the Tuscan order base, capital and dimensions with its turned shaft rebuilt as a Workbench lathe. Hair is a set of five circular sweeps along the existing hair spine solver. The static skirt and tree tests apply the brush to sampled rings only. They have no automatic runtime hookup. The assembly combines six columns with six lamps. Its selected treatment affects the centre pair of shafts and one shade.</p></details>
+<script>
+const data=/*ASSETS*/;
+const notes=[
+ ['Floor lamp','A shade with a twist','Room asset · Workbench lathe','The brass stem, base and lining stay plain. The shade is the only part with a brush. Try Close up to see how the ends meet the fittings.',.65],
+ ['Tuscan column','Spiral fluting','Historic orders · Shaft adapter','The base and capital keep their original profiles. This experiment reuses the shaft dimensions and adds a shallow spiral along the shaft.',0],
+ ['Skirt','Drape and pleats','Garment library · Static ring study','The skirt uses the original drape rings. Relief preserves the vertex count, but we have yet to check moving fabric and body clearance.',0],
+ ['Hair','Five locks','Hair spine solver · Sweep study','The fine channels are costly. Compare at full scale before deciding how many locks deserve geometric grooves.',0],
+ ['Tree','A textured trunk','Taiji plant · Static ring study','Only the trunk changes. Both versions use the same dense trunk sampling. Zoom in near the base to see why thin bark grooves have little impact from a distance.',-.23],
+ ['Colonnade','What does repetition cost?','Six lamps · Six columns','Start with three selected parts, then brush all twelve. The other lamps and columns cost extra faces even where their grooves are barely visible.',0]
+];
+const $=s=>document.getElementById(s),W=840,H=596;
+let id=0,yaw=.39,pitch=.16,z=1,all=false,drag,frame,version=0;
+const views=[...document.querySelectorAll('canvas')].map(c=>{
+ c.width=W;c.height=H;const ctx=c.getContext('2d');
+ c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,yaw,pitch]};
+ c.onpointermove=e=>{if(drag){yaw=drag[2]+(e.clientX-drag[0])*.012;pitch=Math.min(1.56,Math.max(-1.56,drag[3]+(e.clientY-drag[1])*.01));schedule()}};
+ c.onlostpointercapture=()=>drag=null;
+ c.onwheel=e=>{e.preventDefault();z=Math.max(.55,Math.min(7,z*Math.exp(-e.deltaY*.001)));schedule()};
+ return {c,ctx,img:ctx.createImageData(W,H),depth:new Float32Array(W*H)}
+});
+async function unpack(m){
+ if(m.buffer)return;
+ const stream=new Blob([Uint8Array.from(atob(m.data),c=>c.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream('gzip'));
+ m.buffer=new Float32Array(await new Response(stream).arrayBuffer());
+}
+function render(v,k){
+ const a=data[id][k&&all?2:k].buffer;if(!a||!data[id][0].buffer)return;
+ const {img,depth,ctx}=v,px=img.data;depth.fill(-1e9);px.fill(0);
+ let low=[Infinity,Infinity,Infinity],hi=low.map(x=>-x),b=data[id][0].buffer;
+ for(let i=0;i<b.length;i+=13)for(let j=0;j<12;j++){let n=j%3;low[n]=Math.min(low[n],b[i+j]);hi[n]=Math.max(hi[n],b[i+j])}
+ const [cx,cy,cz]=low.map((x,i)=>(x+hi[i])/2),span=hi[2]-low[2],mag=z*Math.min(.86*H/span,.83*W/Math.max(hi[0]-low[0],hi[1]-low[1]));
+ const A=Math.cos(yaw),B=Math.sin(yaw),C=Math.cos(pitch),E=Math.sin(pitch),p=new Float64Array(12);
+ for(let i=0;i<a.length;i+=13){
+  for(let j=0;j<12;j+=3){
+   const x=a[i+j]-cx,y=a[i+j+1]-cy,h=a[i+j+2]-cz-(1-1/z)*notes[id][4]*span,d=x*B+y*A;
+   p[j]=W*.5+mag*(x*A-y*B);p[j+1]=H*.5-mag*(h*C-d*E);p[j+2]=mag*(d*C+h*E);
+  }
+  const color=a[i+12];
+  for(let j=3;j<=6;j+=3){
+   const x=p[0],y=p[1],ux=p[j]-x,uy=p[j+1]-y,uz=p[j+2]-p[2],vx=p[j+3]-x,vy=p[j+4]-y,vz=p[j+5]-p[2];
+   const area=ux*vy-uy*vx;if(Math.abs(area)<1e-9)continue;
+   const x0=Math.max(0,Math.ceil(Math.min(x,p[j],p[j+3]))),x1=Math.min(W-1,Math.floor(Math.max(x,p[j],p[j+3]))),y0=Math.max(0,Math.ceil(Math.min(y,p[j+1],p[j+4]))),y1=Math.min(H-1,Math.floor(Math.max(y,p[j+1],p[j+4])));
+   const nx=(uy*vz-uz*vy)/area,ny=(uz*vx-ux*vz)/area,inv=1/Math.hypot(nx,ny,1);
+   const lit=.68+.81*Math.max(0,(-.51*nx-.64*ny+.57)*inv),shine=45*Math.max(0,(-.29*nx-.36*ny+.88)*inv)**18;
+   const r=(color>>16)*lit+shine,g=(color>>8&255)*lit+shine,bl=(color&255)*lit+shine;
+   for(let Y=y0;Y<=y1;Y++)for(let X=x0;X<=x1;X++){
+    const u=((X-x)*vy-(Y-y)*vx)/area,w=((Y-y)*ux-(X-x)*uy)/area;if(u<0||w<0||u+w>1)continue;
+    const q=p[2]+u*uz+w*vz,l=Y*W+X;if(q<=depth[l])continue;depth[l]=q;
+    const off=4*l;px[off]=r;px[off+1]=g;px[off+2]=bl;px[off+3]=255;
+   }
+  }
+ }
+ ctx.putImageData(img,0,0)
+}
+function schedule(){if(!frame)frame=requestAnimationFrame(()=>{views.forEach(render);frame=0})}
+function reset(){yaw=id===5?.21:.39;pitch=.16;z=1;all=false;update()}
+async function update(){
+ const ticket=++version,n=notes[id],m=data[id][all?2:1],a=data[id][0];
+ $('title').textContent=n[1];$('sub').textContent=n[2];$('label').textContent=['fluted-glass','fluted-glass','fluted-glass','silk-lock','wood-grain','fluted-glass'][id];
+ $('all').hidden=id!==5;$('all').textContent=all?'Brush 3 parts':'Brush all 12 parts';
+ $('right').textContent='02   '+(id!==5?'RBrush':all?'All 12 parts':'3 selected parts');
+ document.querySelector('aside').textContent=n[3];$('zoom').textContent=z>1?'Full view':'Close up';
+ document.querySelectorAll('nav button').forEach((b,j)=>b.setAttribute('aria-pressed',String(j===id)));
+ await Promise.all([unpack(a),unpack(m)]);if(ticket!==version)return;
+ document.querySelectorAll('article div').forEach((el,i)=>el.innerHTML='<strong>'+(i?m:a).faces.toLocaleString('en')+' faces</strong>'+(i?'+'+((m.faces/a.faces-1)*100).toFixed(1)+'%':'Baseline'));
+ views.forEach(render);document.body.dataset.ready=ticket
+}
+notes.forEach((n,i)=>{const b=document.createElement('button');b.textContent=n[0];b.onclick=()=>{id=i;reset()};document.querySelector('nav').append(b)});
+$('home').onclick=reset;$('all').onclick=()=>{all=!all;update()};$('zoom').onclick=()=>{z=z>1?1:id===5?2.4:2.75;update()};reset()
+</script></html>

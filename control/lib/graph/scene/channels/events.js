@@ -222,7 +222,7 @@ function __syncHud(t, incoming) {
 // frame seeds dt 0 (frame zero → no events), so a frozen still / ?t render is the initial condition.
 // Reaction VERBS reflected here are the non-physics ones — spawn (a marker appears), toggle (.on →
 // mesh visibility), move (reposition). Reaching back INTO physics (impulse on a body) is Phase 5b.
-export function eventsChannelScript(events0, { timedDelivery = false, fxDay = null, rollItems = false, facts: factsAsked = false, questMana = null, manaShared = null } = {}) {
+export function eventsChannelScript(events0, { timedDelivery = false, current = false, fxDay = null, rollItems = false, facts: factsAsked = false, questMana = null, manaShared = null } = {}) {
   // the style floor (`fxStyle`, scene/effect-style.js): every beam and explosion raised to it before the page reads them;
   // a composed one (juice-style.js: the game's register and its game type's time) at its own numbers
   const fxs = events0 && events0.fxStyle;
@@ -277,7 +277,7 @@ export function eventsChannelScript(events0, { timedDelivery = false, fxDay = nu
   const beams = bms.length ? beamScript(bms, { fx: fxl }) : '';
   // and its destroyed bodies (`wreck`, a downed body's destruction the world-scene lays: wreck-channel.js), cast or not
   const wreck = events.wreck === true, layer0 = events.layer0 === true;   // (and its layer-0 foes: their looks on the body they wear now, docs/foes.md)
-  const status = els.length || trs.length || wreck ? statusScript(Object.fromEntries(els.filter((n) => events.looks && events.looks[n]).map((n) => [n, events.looks[n]])), trs, { ...(wreck ? { wreck } : {}), ...(layer0 ? { layer0 } : {}), ...(floor && floor.flow ? { flow: { wind: events.flowWind || [0, 0] } } : {}) }) : '';
+  const status = els.length || trs.length || wreck ? statusScript(Object.fromEntries(els.filter((n) => events.looks && events.looks[n]).map((n) => [n, events.looks[n]])), trs, { current, ...(wreck ? { wreck } : {}), ...(layer0 ? { layer0 } : {}), ...(floor && floor.flow ? { flow: { wind: events.flowWind || [0, 0] } } : {}) }) : '';
   const scenes = Array.isArray(events.scenes) && events.scenes.length > 0;   // play.scenes: the runner, the bars, the box
   const quests = Array.isArray(events.quests) && events.quests.length > 0;   // play.quests: the journal
   const library = Array.isArray(events.library) && events.library.length > 0;   // play.library: the shelf and its reader

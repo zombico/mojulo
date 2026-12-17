@@ -15,6 +15,7 @@
  * Design: lite-template/integration/0605/lathe-primitive.plan.md.
  */
 
+import { brushGrid, resolveFormBrush, validateFormBrush } from './form-brush.js';
 import { buildEndpointResolver } from './line-between.js';
 import { SM } from '../../util/math-scope.js';
 
@@ -33,6 +34,7 @@ export function validateLathes(lathes, emittedNodes) {
       errors.push(`lathes[${i}]: must be an object with axisFrom/axisTo and profile`);
       return;
     }
+    errors.push(...validateFormBrush(spec, 'lathe', `lathes[${i}]`));
     for (const end of ['axisFrom', 'axisTo']) {
       const v = spec[end];
       if (v === undefined || v === null) {
@@ -178,9 +180,11 @@ export function sampleLathe(spec) {
     return profile[profile.length - 1].radius;
   };
 
+  const brush = resolveFormBrush(spec.brush);
+  const grid = brush && brushGrid(spec, 'lathe', brush);
   const harmonics = Array.isArray(spec.harmonics) ? spec.harmonics : [];
-  const crossSections = clampInt(spec.crossSections, 2, 256, 24);
-  const samples = clampInt(spec.samples, 8, 1024, 36);
+  const crossSections = grid?.steps ?? clampInt(spec.crossSections, 2, 256, 24);
+  const samples = grid?.sides ?? clampInt(spec.samples, 8, 1024, 36);
 
   const polylines = [];
   for (let i = 0; i <= crossSections; i += 1) {
@@ -211,6 +215,7 @@ export function sampleLathe(spec) {
       }
       const cosT = SM.cos(theta);
       const sinT = SM.sin(theta);
+      if (brush) radius *= 1 + brush.sample(cosT, sinT, t);
       poly[j] = {
         x: center.x + radius * (cosT * uAt.x + sinT * vAt.x),
         y: center.y + radius * (cosT * uAt.y + sinT * vAt.y),
