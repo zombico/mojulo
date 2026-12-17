@@ -1,6 +1,7 @@
 process.env.SQLITE_PATH = ':memory:';
 process.env.MOJULO_SEMANTIC_INDEX_DISABLED = '1';
 import { describe, it, expect } from 'vitest';
+import { REALISTIC_BODY_VERSION } from '@/lib/graph/polygonizer/figure-defaults.js';
 import { heroMintArgs, heroRemakeOps } from './hero-mint.js';
 import { mintSolidHandler } from './mint-solid.js';
 import { SketchRepository } from '@/lib/db/repositories/sketches';
@@ -80,7 +81,7 @@ describe('hero-mint: the one way a run mints or remakes a hero', () => {
 
 describe('figure generation at the hero door', () => {
   for (const [ref,spec] of [
-    ['hm_real90',{cast:'female',form:'realistic',physique:'athletic',face:{seed:7,ethnicity:'east-asian'}}],
+    ['hm_real_current',{cast:'female',form:'realistic',physique:'athletic',face:{seed:7,ethnicity:'east-asian'}}],
     ['hm_anime_fit',{cast:'female',head:'anime'}],
   ]) it('stores the current generation and retains it through a remake '+ref, async () => {
     const result = await mintSolidHandler({kind:'layered',via:'hero',ref,spec});
@@ -88,7 +89,7 @@ describe('figure generation at the hero door', () => {
     const saved = SketchRepository.getByRef(ref).manifest;
     const expected = spec.head === 'anime' ? {animeNeck:'segmented',animeElbows:'rotor',
       animeShoulders:true,animeWrists:true,animeKnees:true,animePelvis:true} :
-      {physique:{from:'athletic',laws:90}};
+      {physique:{from:'athletic',laws:REALISTIC_BODY_VERSION}};
     expect(saved.hero).toMatchObject(expected);
     expect(heroRemakeOps({spec},saved)[0].value).toMatchObject(expected);
   },240000);

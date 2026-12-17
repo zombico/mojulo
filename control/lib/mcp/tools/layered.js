@@ -49,6 +49,7 @@ import { warmScenePng } from '@/lib/graph/scene/scene-png-warm';
 import { compileLayered, resolveLayeredDials, pinFrame } from '@/lib/graph/polygonizer/station-loft';
 import { expandPlan } from '@/lib/graph/polygonizer/station-loft-plan';
 import { coreMeasures, coreAdvice } from '@/lib/graph/polygonizer/hero-core-measures';
+import { heroTape, tankGrade } from '@/lib/graph/polygonizer/hero-sizing.js';
 import { dressSilhouette } from '@/lib/graph/polygonizer/dress-silhouette';
 import { outlineMeasures, outlineCritic } from '@/lib/graph/polygonizer/dress-outline';
 import { validateStylism, styledHero, stylismLedger, STYLISM_LAWS_VERSION } from '@/lib/graph/stylism';
@@ -117,6 +118,7 @@ import { bodyPartMap } from '@/lib/graph/polygonizer/body-relational-map';
 import { tuckCollar } from '@/lib/graph/polygonizer/body-relational-field';
 import { fitRealisticLayers } from "@/lib/graph/polygonizer/realistic-tailoring.js";
 import { fitNeckBase, anchorCrew } from '@/lib/graph/polygonizer/neck-stitch.js';
+import { fitChestWall, balanceRibsAndHips } from '@/lib/graph/polygonizer/chest-wall.js';
 import { shapeChest, shapeUpperBack, shapeShoulders, carryWeight } from '@/lib/graph/polygonizer/upper-body.js';
 import { fitWaist } from '@/lib/graph/polygonizer/waist-stitch.js';
 import { fitFigureContinuity } from '@/lib/graph/polygonizer/figure-continuity.js';
@@ -473,7 +475,8 @@ function relationalHeadWorn(S, hero, physique) {
   const trunk = laws >= 90 && one ? shapeUpperBack(chest, definition) : chest;
   const joined = laws >= 85 && one ? fitNeckBase(trunk, laws >= 86 ? definition : 0) : laws >= 34 && one ? { ...built, parts: { ...built.parts, torso: tuckCollar(built.parts.torso, laws >= 35) } } : built;
   const massFit = carryWeight(joined, mass);
-  const weighted = laws >= 90 && one ? { ...shapeShoulders(massFit, definition), rig: { ...cervicalRig(massFit.rig), directionalBlades: true, overheadArc: true } } : massFit;
+  const shoulders = laws >= 90 && one ? { ...shapeShoulders(massFit, definition), rig: { ...cervicalRig(massFit.rig), directionalBlades: true, overheadArc: true } } : massFit;
+  const weighted = laws >= 91 && one && femaleOf(hero) ? fitWaist(balanceRibsAndHips(fitChestWall(shoulders, mass)), 0, true) : shoulders;
   const skin = weighted.parts.headSkin;
   const mesh = laws >= 90 && skin?.mesh ? fitNape(fitFacialPlanes(skin.mesh, weighted.headFit, weighted.parts.globeL?.mesh), weighted.rig) : null;
   const fitted = mesh && mesh !== skin.mesh
@@ -2329,6 +2332,7 @@ export function heroReadout(hero, plan, stats, extraWarnings = [], { mesh, recip
   const stand = gestureReadout(hero, mesh, recipe); warnings.push(...gestureWarnings(stand, stats?.layered?.dials));
   // the midsection measured (hero-core-measures.js) for the design loop's critic; its advice joins the warnings on the
   // structured core (the default: its bands are its contract), and stays in `core.advice` on a streamlined hero
+  const tape = (anime || hero.form === "realistic") && !hero.statue && !hero.beast ? heroTape(mesh, recipe?.rig) : null;
   const coreM = coreMeasures(plan, mesh), coreBody = castOf(hero.cast, hero.proportions ?? (anime ? 'anime' : 'hero'))?.silhouette === 'female' ? 'female' : 'male';
   // (an anime cast reads the core in its own canon, its `coreBands` in place of the body's: anime-styles.js; over the form
   // body's own, hero-form.js FORM_BODY)
@@ -2366,6 +2370,7 @@ export function heroReadout(hero, plan, stats, extraWarnings = [], { mesh, recip
     ...(recipe?.statue ? { statue: recipe.statue } : {}),
     ...(stand ? { gesture: stand } : {}),
     ...(core ? { core } : {}),
+    ...(tape ? { sizing: { unit: "cm", tape, tank: tankGrade(tape) } } : {}),
     ...(clips ? { clips } : {}),
     ...(hero.attach && recipe?.rig ? { attach: attachReadout(attachMounts(hero, validateRig(recipe.rig)), validateRig(recipe.rig)) } : {}),
     ...(hero.gear && recipe?.rig ? { gear: (() => { const R = validateRig(recipe.rig), head = mesh ? headGirth(mesh, recipe, R) : null, mounts = gearMounts(hero, R, { head }); const out = gearReadout(mounts, R);

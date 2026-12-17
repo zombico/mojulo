@@ -1,7 +1,7 @@
 /** Looks (anime-looks.js): presets as words that compose. The tables are disjoint; every preset builds a closed head whose
  * eyes read (unless its pose closes them) with no advice at its own values; composition keeps its laws. */
 import { describe, it, expect } from 'vitest';
-import { ANIME_LOOKS, LOOK_TABLES, LOOK_WORDS, validateLook, resolveLook, lookEntries, composeAnime, CHILD_FACE, childFaced } from './anime-looks.js';
+import { ANIME_LOOKS, LOOK_TABLES, LOOK_WORDS, validateLook, resolveLook, lookEntries, animeSculptBase, composeAnime, CHILD_FACE, childFaced } from './anime-looks.js';
 import { animeHead, animeFaceWarnings, animeHairWarnings, animeExpressionWarnings, ANIME_FACE_MOVES, ANIME_HAIR_MOVES, ANIME_POSES, ANIME_HAIR_BASE, resolveAnimeHair } from './anime-head.js';
 import { tuneWarnings } from './hero-form.js';
 import { ANIME_SCULPT_MOVES, animeSculptWarnings } from './anime-sculpt.js';
@@ -10,6 +10,18 @@ import { layeredExposure } from './station-loft-exposure.js';
 
 const failures = (m) => Object.entries(auditLayered(m)).filter(([, r]) => !r.pass).map(([n]) => n);
 const closedEyes = (e) => e.blink >= 0.985;
+
+describe('look sculpt advice', () => {
+  const warnings = hero => animeSculptWarnings(composeAnime(hero, 'short').sculpt, { base: animeSculptBase(hero) });
+  it('keeps the authored laugh and still advises on individual edits and stacked looks', () => {
+    const hero = { lookResolved: resolveLook('chibi-joy') };
+    expect(composeAnime(hero, 'short').sculpt).toMatchObject({ mouthWidth: 1.48, lidTail: .54 });
+    expect(warnings(hero)).toEqual([]);
+    expect(warnings({ ...hero, sculpt: { mouthWidth: 1.1 } })).toEqual([expect.stringMatching(/^sculpt\.mouthWidth /)]);
+    expect(warnings({ ...hero, sculpt: { lidTail: .95 } })).toEqual([expect.stringMatching(/^sculpt\.lidTail /)]);
+    expect(warnings({ lookResolved: resolveLook(['chibi-joy', 'chibi-smile']) })).not.toEqual([]);
+  });
+});
 
 describe('looks: the tables', () => {
   it('six tables, one meaning per word', () => {

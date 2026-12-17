@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><title>
+    Mojulo · Cotton study
+  </title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #12191e;
+      color: #eff5f7;
+      font: 14px system-ui;
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+    }
+    header,
+    footer,
+    nav,
+    section {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    header,
+    footer {
+      padding: 15px 3%;
+      justify-content: space-between;
+    }
+    header {
+      border-bottom: 1px solid #35414b;
+    }
+    strong {
+      letter-spacing: 2px;
+      color: #9adfd0;
+      font-size: 11px;
+    }
+    h1 {
+      font-size: 20px;
+      letter-spacing: -0.5px;
+      margin: 0;
+      font-weight: 550;
+    }
+    nav {
+      gap: 3px;
+    }
+    section {
+      padding: 0 3% 12px;
+    }
+    button {
+      border: 0;
+      border-radius: 5px;
+      background: #25313a;
+      padding: 8px 12px;
+      color: #cbd6db;
+      cursor: pointer;
+    }
+    button.on {
+      background: #acdfd2;
+      color: #172c2d;
+    }
+    button:hover {
+      filter: brightness(1.2);
+    }
+    #stage {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      background: radial-gradient(ellipse at center, #53606b, #24303b) 0 0/50% 100%;
+    }
+    canvas {
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: grab;
+    }
+    aside {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 50%;
+      pointer-events: none;
+      padding: 16px;
+    }
+    aside + aside {
+      left: 50%;
+      border-left: 1px solid #76848d;
+    }
+    b {
+      font-size: 12px;
+      background: #111b24bf;
+      padding: 7px 10px;
+      border-radius: 4px;
+      color: #dae3e9;
+      font-weight: 500;
+    }
+    footer {
+      font-size: 12px;
+      color: #bfcbd1;
+    }
+    #load {
+      position: absolute;
+      top: 50%;
+      width: 100%;
+      text-align: center;
+    }
+    #grade {
+      font-variant-numeric: tabular-nums;
+    }
+    @media (max-width: 639px) {
+      aside {
+        height: 50%;
+        width: 100%;
+      }
+      aside + aside {
+        left: 0;
+        top: 50%;
+        border-top: 1px solid #76848d;
+        border-left: 0;
+      }
+      #stage {
+        background-size: 100% 50%;
+      }
+      button {
+        padding: 6px;
+        font-size: 11px;
+      }
+      header,
+      section,
+      footer {
+        gap: 6px;
+        padding: 8px;
+      }
+      h1 {
+        font-size: 15px;
+      }
+      strong {
+        display: none;
+      }
+      footer {
+        font-size: 10px;
+      }
+    }
+  </style>
+  <header>
+    <strong>MOJULO &nbsp; / &nbsp; FIGURES</strong>
+    <h1>White cotton</h1>
+    <nav id="build"><button value="0" class="on">Female</button><button value="1">Male</button></nav>
+  </header>
+  <section>
+    <nav id="mode"><button value="0" class="on">Fit + finish</button><button value="1">Finish only</button></nav>
+    <nav id="angle">
+      <button value="0">Front</button><button value=".42" class="on">24°</button><button value="1.57">Side</button
+      ><button value="3.14159">Back</button>
+    </nav>
+    <nav id="zoom">
+      <button value="1" class="on">Torso</button><button value="1.65">Detail</button><button value=".43">Full</button>
+    </nav>
+    <nav id="light"><button class="on" value="0">Studio</button><button value="1">Side light</button></nav>
+  </section>
+  <div id="stage">
+    <canvas id="scene"></canvas>
+    <aside><b id="before">01 &nbsp; Original top</b></aside>
+    <aside><b>02 &nbsp; Cotton finish</b></aside>
+    <div id="load">Preparing materials…</div>
+  </div>
+  <footer><span>Drag to rotate both figures</span><span id="grade"></span></footer>
+</html>
