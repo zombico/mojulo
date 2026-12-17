@@ -86,7 +86,8 @@ button:disabled{opacity:.45;cursor:default}@media(max-width:440px){footer .tools
 <footer><div class="tools"><button id="tv">Broadcast</button><button id="wide">Stadium</button><button id="stands">Stands</button><button id="fans">Fans</button><button id="light" title="Cycle lighting">Day</button><button id="pause">Pause</button><button id="restart">Restart</button></div><div id="hint"></div><div id="pad"></div></footer>
 <script type="importmap">/*modules*/</script>
 <script type="module">
-import {revealChapter,boardCall,matchCall,onAir,trackCalls} from 'arena/broadcast/commentary.js';
+import {sessionCue,cueHighlight,resetFeed,connectLevel} from 'arena/broadcast/session.js';
+import {revealChapter} from 'arena/broadcast/commentary.js';
 import {meetHighlights} from 'arena/broadcast/highlights.js';
 import {ballShot} from 'arena/stadium/ball-director.js';
 import {recordJump,recordRace,raceEdit,raceFrame,raceShot,screenAt} from 'arena/stadium/race-director.js';
@@ -98,8 +99,16 @@ import {spectators,audienceResponse,audienceStyle} from 'arena/stadium/audience.
 const $=s=>document.querySelector(s),wrap=$('main');
 try{
 const THREE=await import(/*vendor*/);
+const production=/*production*/;
 const events=/*programme*/,programmeField=/*field*/,art=/*art*/;
 const channels={/*channels*/};
+const level=production.single&&window.parent!==window?await connectLevel(events[0],window):null;
+$('#style').value=production.direction;
+if(production.single){
+ document.title=$('.brand b').textContent=events[0].title;
+ $('.brand small').textContent='MOJULO';
+ for(const el of document.querySelectorAll('header .tools,nav,#rail'))el.style.display='none';
+}
 const renderer=new THREE.WebGLRenderer({canvas:$('#world'),antialias:true,alpha:true});
 const world=new THREE.Scene(),shell=new THREE.Group(),cam=new THREE.PerspectiveCamera(45,1,.08,850);
 cam.up.set(0,0,1);world.add(shell);
@@ -167,6 +176,13 @@ const preset=$('#preset'), fit=$('#fit'), parts=$('#parts');
 const label=s=>String(s).replaceAll('-',' ').replace(/\b\w/g,c=>c.toUpperCase());
 for(const id of STADIUM_PRESET_IDS)preset.add(new Option(label(id),id));
 let imported=null,overrides={},recipe,stand,animateCrowd,seatCamera;
+if(production.single){
+ imported=typeof production.venue==='string'?{preset:production.venue}:production.venue;
+ const {surface,...spec}=imported;
+ const S=readStadium(spec);
+ preset.value=S.preset;
+ hour=S.time==='day'?0:S.time==='golden'?1:2;
+}
 for(const [key,values] of Object.entries(venueParts)){
  const line=document.createElement('label'),menu=document.createElement('select');
  line.textContent=label(key);menu.id='part-'+key;
@@ -247,7 +263,8 @@ function dressCrowd(){
 function rebuild(){
  const field=fit.value==='all'?programmeField:active.event.fit;
  recipe={seed:3,...layerVenue(imported||preset.value,overrides)};
- const S=readStadium({...recipe,field});
+ const {surface,...spec}=recipe;
+ const S=readStadium({...spec,field:surface?{...field,surface}:field});
  const plan=assembleStadium(S),{B,bowl,screens,treads,ground}=plan;
  shell.traverse(m=>{m.geometry?.dispose();m.material?.dispose();if(m.isInstancedMesh)m.dispose()});
  shell.clear();
@@ -326,36 +343,9 @@ function speak(c){
   talking=false;voice.textContent='Voice unavailable';voice.setAttribute('aria-pressed','false');
  });
 }
-function resetFeed(slot){
- silence();
- slot.cue=null;
- slot.feed=[];
- slot.cursor=slot.event.type==='holo'?slot.api.seen.length:slot.api.state?.calls?.length||0;
-}
 function commentate(slot){
- const {event,api,edit,tape}=slot;
- const names=event.cfg.broadcast?.names;
- const clip=reel?.clips[reel.index];
- let time=slot.elapsed;
- if(tape){
-  time=slot.sample.t;
-  if(slot.callEdit!==edit){
-   slot.callEdit=edit;
-   slot.feed=trackCalls(tape,names,edit.highlight);
-  }
- }else{
-  const board=event.type==='holo',history=board?api.seen:api.state.calls;
-  if(slot.cursor>history.length){slot.cursor=0;slot.feed=[]}
-  while(slot.cursor<history.length){
-   const item=history[slot.cursor++];
-   if(!board&&clip&&item.f!==clip.frame)continue;
-   const call=board?boardCall(item,time,api.line.at(-1),api.resultReason()):
-    matchCall(item,names,time-(api.state.f-item.f)/60);
-   if(call)slot.feed.push(call);
-  }
- }
- const start=tape?(clip?.start??edit.span[0]):0;
- const c=slot.cue=onAir(slot.feed,time,start);
+ const {event}=slot,clip=reel?.clips[reel.index];
+ const c=sessionCue(slot,clip);
  if(reel&&!reel.done){
   if(revealChapter(clip,c))reel.revealed=c.kind;
   const caption=reel.revealed==='offside'?'Offside':reel.revealed?clip.title:event.type==='holo'?'Move '+clip.at:event.title;
@@ -373,7 +363,7 @@ function commentate(slot){
   $('#words').textContent=c?.text||event.title;
   $('#detail').textContent=c?.detail||'';
  }
- if(c&&!paused&&!reel?.done&&c.age<.22)speak(c);
+ if(production.commentary&&c&&!paused&&!reel?.done&&c.age<.22)speak(c);
  return c||{energy:0,side:0};
 }
 
@@ -384,24 +374,10 @@ function disposeSlot(old){
  resources.forEach(r=>r.dispose());cache.delete(old.key);
 }
 function cueClip(){
- const r=reel,c=r.clips[r.index];
- r.age=0;r.revealed=false;active.live=null;
- if(active.tape){
-  active.edit=raceEdit(active.tape,$('#style').value,!!c.highlight,reduce.matches);
-  active.elapsed=screenAt(active.edit,c.start);
-  active.sample=raceFrame(active.tape,active.edit,active.elapsed);
-  r.duration=screenAt(active.edit,c.out)-active.elapsed;
- }else if(active.api.cue){
-  active.api.cue(c);r.duration=c.duration;
- }else{
-  const delta=Math.round(c.start*60)-active.api.state.f;
-  if(delta>0)active.api.run(delta/60);
-  active.step(active.elapsed);
-  active.response=audienceResponse();
-  r.duration=c.out-c.start;
- }
+ const r=reel;
+ cueHighlight(r,active,$('#style').value,reduce.matches);
  paused=false;
- resetFeed(active);active.callEdit=null;
+ silence();resetFeed(active);active.callEdit=null;
  $('#chapter').textContent=(r.index+1)+' / '+r.clips.length+'   ·   '+active.event.title;
  $('#progress').value=0;
  update();
@@ -539,7 +515,9 @@ function showFrame(slot,dt){
  if(slot.trail)slot.trail.visible=false;
  $('#seek').value=slot.elapsed;
  $('#elapsed').textContent=slot.elapsed.toFixed(1)+' / '+slot.edit.tl.length.toFixed(1)+' s';
- if(!reel&&!paused&&slot.elapsed>=slot.edit.tl.length){slot.naturalEnd=!slot.edit.highlight;paused=true;update()}
+ if(!reel&&!paused&&slot.elapsed>=slot.edit.tl.length){slot.naturalEnd=!slot.edit.highlight;
+  if(level&&slot.naturalEnd)slot.api.run(slot.tape.duration);
+  paused=true;update()}
 
 }
 
@@ -565,7 +543,7 @@ function display(){
 }
 function screenFeed(){
  ink.fillStyle='#0c2873';ink.fillRect(0,0,1024,288);ink.drawImage(mark,12,16,256,256);
- ink.fillStyle='#ffda51';ink.font='bold 41px Arial';ink.fillText('SOLAR FESTIVAL',296,67);
+ ink.fillStyle='#ffda51';ink.font='bold 41px Arial';ink.fillText(production.single?'MOJULO':'SOLAR FESTIVAL',296,67);
  ink.fillStyle='#fff';ink.font='900 86px Arial';ink.fillText(active.event.title,296,163,690);
  ink.font='bold 54px Arial';ink.fillText(display(),296,242,685);texture.needsUpdate=true;
 }
@@ -575,11 +553,13 @@ function mount(event,key){
  const camera=cam.clone(),input=new EventTarget();
  const host={parent:null,matchMedia:window.matchMedia.bind(window),addEventListener:input.addEventListener.bind(input),
   get devicePixelRatio(){return window.devicePixelRatio},get innerWidth(){return wrap.clientWidth},get innerHeight(){return wrap.clientHeight}};
- host.parent=host;
+ const primary=level&&key!=='reel';
+ host.parent=primary?level.parent:host;
  const cfg={...event.cfg,players:Number(playing)};
  if(playing&&cfg.broadcast)cfg.broadcast={...cfg.broadcast,names:['YOU',...cfg.broadcast.names.slice(1)]};
- if(cfg.broadcast)cfg.broadcast={...cfg.broadcast,card:{...cfg.broadcast.card,closeups:!playing&&!reduce.matches}};
+ if(cfg.broadcast)cfg.broadcast={...cfg.broadcast,card:{...cfg.broadcast.card,closeups:!playing&&!reduce.matches&&cfg.broadcast.card?.closeups!==false}};
  const game=channels[event.type](cfg,host,group,camera,layer);
+ if(primary)input.dispatchEvent(new MessageEvent('message',{data:level.init}));
  const {x,y,w,d,surface}=event.field;
  const floor=plane(group,w,d,x+w/2,y+d/2,-.015,surface==='holo'?0x0c1832:surface==='track'?0xb54e39:surface==='hard'?0x2277b0:0x43824a);
  if(event.type==='pitch')for(let i=0;i<10;i+=2)plane(group,w,d/10,0,(i+.5)*d/10,-.009,0x4d9155);
@@ -613,13 +593,14 @@ function resize(){
 }
 const pressed=(b,on)=>b.setAttribute('aria-pressed',on);
 function update(){
- $('#desk').hidden=playing;
+ $('#desk').hidden=playing||!production.commentary;
+ $('#highlights').hidden=!production.highlights||(!active.tape&&!active.event.clips.length);
  if(paused)audio.pause();
  filmControls();
  pressed($('#play'),playing);pressed($('#watch'),!playing);pressed($('#fans'),fans);pressed($('#wide'),overview&&!stands&&!fans);pressed($('#stands'),stands);pressed($('#tv'),!overview);
  $('#pause').textContent=reel?.done?'Replay':paused?'Resume':'Pause';
  [...$('nav').children].forEach((b,i)=>pressed(b,active.event===events[i]));
- $('#hint').textContent=reel?'Highlights · Back to event restores your place':fans?label(crowdStyle.look)+' · '+label(crowdStyle.motion)+' · '+crowdSeats.length.toLocaleString()+' spectators':stands?'Spectator camera · Live crowd reactions':overview?'Drag to orbit · Broadcast for the action':playing?active.event.keys:active.edit?'Change direction or scrub the replay':'Exhibition · Switch events to pause and return';
+ $('#hint').textContent=reel?'Highlights · Back to event restores your place':fans?label(crowdStyle.look)+' · '+label(crowdStyle.motion)+' · '+crowdSeats.length.toLocaleString()+' spectators':stands?'Spectator camera · Live crowd reactions':overview?'Drag to orbit · Broadcast for the action':playing?active.event.keys:active.edit?'Change direction or scrub the replay':production.single?'Exhibition': 'Exhibition · Switch events to pause and return';
  $('#pad').className=playing&&active.event.type!=='holo'?'play':'';
  active.layer.inert=paused||overview||!!reel;active.layer.style.visibility=overview||active.tape?'hidden':'visible';
 }
@@ -673,7 +654,7 @@ let prev=performance.now();
 function frame(now){
  const dt=Math.max(0,Math.min(.1,(now-prev)/1000));prev=now;
  // Leave the official result readable before the one-time post-match cut.
- if(!reel&&!playing&&!overview&&!active.reelSeen&&!reduce.matches){
+ if(production.highlights&&!reel&&!playing&&!overview&&!active.reelSeen&&!reduce.matches){
   const end=active.edit?active.naturalEnd:active.api.phase==='over'&&!paused;
   if(end){
    active.resultHold=(active.resultHold||0)+dt;
@@ -698,7 +679,8 @@ function frame(now){
   while(active.beats.length<seen.length)active.beats.push({kind:seen[active.beats.length]});
  }
  const reaction=playing?active.response(active.beats||active.api.state.calls,active.elapsed):commentate(active);
- animateCrowd(active.sample?.t??active.elapsed,reaction,overview&&!stands&&!fans&&reaction.energy<.18,fans,[1,.88,.61][hour]);
+ if(production.crowd==='still')animateCrowd(0,{energy:0,side:0},false,fans,[1,.88,.61][hour]);
+ else animateCrowd(active.sample?.t??active.elapsed,reaction,overview&&!stands&&!fans&&reaction.energy<.18,fans,[1,.88,.61][hour]);
  stand.color.setRGB(1,1-reaction.energy*.25,1-reaction.energy*.65);
  if(now-tick>150){screenFeed();tick=now}
  if(fans&&front){

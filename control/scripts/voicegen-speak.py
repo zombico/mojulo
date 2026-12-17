@@ -199,4 +199,3 @@ def render(kokoro, args, timed):
 
 if __name__ == "__main__":
     main()
-

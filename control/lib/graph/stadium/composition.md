@@ -67,3 +67,23 @@ node scripts/olympic-arena.mjs artwork/solar.png --kokoro calls
 ```
 
 The result includes Olympic-Arena.html and Arena-Voice.json. Select Kokoro off to hear the calls. Each original 24 kHz WAV is stored by content ID. The standalone page uses the same 16 kHz playback encoding as exhibit narration. To rebuild from the saved recordings, run `node scripts/olympic-arena.mjs artwork/solar.png --voice-manifest Arena-Voice.json` with the same outcomes directory. The manifest references recordings, so move the matching recordings directory with it.
+
+## One exhibition through the game creator
+
+Use the existing MCP or CLI tool `get_game_vocab` with `id` set to `gameworld-quick-meet`, `gameworld-quick-contest` or `gameworld-quick-tabletop`. Pass one of these as the quick recipe.
+
+```js
+const broadcast = {direction:'anime', commentary:true, highlights:true, crowd:'adaptive'};
+const venue = {preset:'olympic', parts:{roof:'dome', screens:2, crowd:.75}};
+const quick = {goal:'meet', event:'sprint', players:0, venue, broadcast:{package:'network', ...broadcast}};
+const football = {goal:'contest', sport:'soccer', players:0, venue, broadcast};
+const board = {goal:'tabletop', game:'chess', players:0, broadcast};
+```
+
+Directed exports support sprint, hurdles, long jump, tennis, soccer and holographic chess. Direction defaults to realistic and also accepts anime or arcade. Commentary and highlights default off. Adaptive crowds follow the game style. Use still for a stationary crowd. The sports graphics package is independent of direction. A package alone keeps the native game page. Keep player-controlled games on the native page by omitting the four direction options.
+
+The primary channel alone reports hosted results. A changed shell seed, register or difficulty discards precomputed ball and board clips. Track footage is recorded from the new settings. Captures keep the regular scene.
+
+For a saved English voice register use `commentary:{voice:{ref:'booth'}}`. Run the gallery worker flow above with the same register in the same outcomes directory. Importing the bank with `--kokoro` or `--voice-manifest` indexes recordings by voice blend, speed and exact line. A missing take keeps its caption. Custom names may need new takes. Speech starts muted. No voice worker is launched during game creation.
+
+Run `node scripts/check-arena-production.mjs` from control to exercise quick creation, scene resolution, export and vocabulary discovery.

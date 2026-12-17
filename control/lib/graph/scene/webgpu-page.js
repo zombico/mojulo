@@ -1,3 +1,8 @@
+import {readEnvironment} from '../era/environment.js';
+import {localWaterPlan} from './local-water.js';
+import {connectFalls} from './waterfall.js';
+import {joinWater} from './water-join.js';
+import {dressField,fordChannels} from './webgpu-terrain.js';
 // Bake from the same level and camera records as the engine handoff.
 // Keep intermediate files private to this invocation, including dry runs.
 import {mkdtemp, mkdir, readFile, rm, writeFile} from 'node:fs/promises';
@@ -22,20 +27,53 @@ export async function webgpuPage(sketch) {
     const { blackHolePage } = await import("../science-worlds/relativistic/black-hole-page.js");
     return blackHolePage(sketch);
   }
-  const level=await resolveHandoff(sketch,{what:'level',copies:'list',prepareInterior});
+  let rivers;
+  const terrain=m?.kind==='geocube' ? {
+    preferField:true,
+    onWaterworks:plan=>{rivers=plan;},
+    prepareField(payload,field){
+      const fords=fordChannels(payload,rivers);
+      const mouths=joinWater(payload,field,fords);
+      const fall=connectFalls(payload,field,rivers??[],fords);
+      const brook=fall?[{form:'brook',line:fall.approach,half:fall.brookHalf}]:[];
+      if(fall&&rivers.every(w=>w.form==='river'||w.form==='falls')){
+        const land=payload.form.land;
+        land.depth=null;land.seabed=null;land.waterZ=null;
+        delete field.water;
+      }
+      dressField(field,payload.form.land,[...(rivers??[]),...fords,...brook]);
+      if(fall)field.dressing.motion.fall=fall;
+      if(mouths)field.dressing.motion.mouths=mouths;
+    },
+  } : {};
+  const level=await resolveHandoff(sketch,{...terrain,what:'level',copies:'list',prepareInterior});
   const root=await mkdtemp(join(tmpdir(),'mojulo-webgpu-'));
   try {
     for(const {file,data} of handoffUnrealFiles(level,{title:sketch.title})){
-      if(!['mojulo/level.glb','mojulo/handoff.json','mojulo/copies.bin'].includes(file))continue;
+      if(!file.startsWith('mojulo/field/')&&!['mojulo/level.glb','mojulo/handoff.json','mojulo/copies.bin'].includes(file))continue;
       const path=join(root,file);
       await mkdir(dirname(path),{recursive:true});
       await writeFile(path,data);
     }
     const stats=await bakePack(join(root,'mojulo'),'World',root,{roomLight:true});
+    if(level.field)stats.terrain={nx:level.field.nx,ny:level.field.ny,rivers:rivers?.filter(p=>p.form==='river').length??0};
     const target=join(root,'world.webgpu.html');
     const {hooks, report} = taijiViewer(level.payload.taijiFields);
     if (report) stats.taiji = report;
-    writePage(root,'World',target,hooks);
+    const env=m?.kind==='geocube'&&m.cube?.environment!==undefined?readEnvironment(m.cube.environment,m.cube.seasonCycle):undefined;
+    const seasons=env?.seasonCycle??(m?.kind==='geocube' && m.cube?.seasonCycle===true);
+    if(env?.water.simulation==='local'){
+      const {field}=JSON.parse(await readFile(join(root,'packs/World/scene.json'),'utf8'));
+      env.patch=localWaterPlan(field,env.water);
+      const {nx,ny,cell}=env.patch;
+      stats.terrain.water={...env.water,nx,ny,cell,deformation:env.deformation};
+    }
+    if(seasons){
+      const {field}=JSON.parse(await readFile(join(root,'packs/World/scene.json'),'utf8'));
+      if(!field?.dressing||!field.grounds.some(g=>g.id==='path'))throw Error('seasonCycle requires a dressed GeoCube trail in the WebGPU export');
+      stats.terrain.seasonCycle=true;
+    }
+    writePage(root,'World',target,hooks,seasons,env);
     return {kind:level.kind,stats,bytes:await readFile(target)};
   } finally {
     await rm(root,{recursive:true,force:true});

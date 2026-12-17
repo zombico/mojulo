@@ -57,7 +57,8 @@ const r3 = (v) => Math.round(v * 1000) / 1000;
 const even = (v) => 2 * Math.ceil(v / 2);   // the stage's rooms sit on a one-metre grid: even metres keep the centre whole
 const fail = (m) => { throw new Error(`holo: ${m}`); };
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
-const KEYS = ['game', 'human', 'players', 'level', 'seed', 'kit', 'look', 'crowd', 'title', 'venue', 'ui', 'characters'];
+import { readProduction, productionKeys, exhibitionOnly } from '../broadcast/production.js';
+const KEYS = ['broadcast', 'game', 'human', 'players', 'level', 'seed', 'kit', 'look', 'crowd', 'title', 'venue', 'ui', 'characters'];
 
 /** The game the kernel plays, dealt, and the family it is: only a game of moves is lifted yet. */
 function holoGame(H) {
@@ -86,11 +87,17 @@ export function readHolo(spec = {}) {
     ![0, 1].every((i) => typeof H.characters[i] === 'string' && ATHLETE_REF.test(H.characters[i])))) {
     fail('characters takes two create_character refs in board seat order');
   }
+  if (H.broadcast !== undefined) {
+    if (!isObj(H.broadcast) || !Object.keys(H.broadcast).every(k=>productionKeys.includes(k))) fail('broadcast takes '+productionKeys.join(', '));
+    readProduction(H.broadcast,fail);
+    exhibitionOnly(H,H.game==='chess',fail);
+  }
   const { G, K } = holoGame(H);
   if (K.players.length !== 2) fail(`the holo arena seats two duelists; ${G.title ?? 'the game'} has ${K.players.length} players`);
   const human = H.human ?? K.players[0].id;
   if (K.sideOf[human] === undefined) fail(`human '${human}' is not a player (${K.players.map((p) => p.id).join(', ')})`);
   return {
+    ...(H.broadcast ? { broadcast: H.broadcast } : {}),
     ...(H.characters ? { characters: [...H.characters] } : {}),
     game: H.game, ...(H.human !== undefined ? { human: H.human } : {}), players: H.players, level: H.level, seed: H.seed, kit: H.kit,
     ...(H.look ? { look: H.look } : {}), crowd: H.crowd === false ? false : { rows: 3, fill: 0.7, ...(H.crowd ?? {}) }, ...(H.title ? { title: H.title } : {}),

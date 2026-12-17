@@ -41,7 +41,7 @@ export const WET_DAMP = 187;   // = 11 · 17: level 11 is exactly the damp prese
 export function buildSandBed({
   cols = 400, rows = 400, cell = 0.025, quantum = 0.001, origin = [0, 0],
   base = null, depth = 0.3, friction = 0.6, staticFriction = 0.75, cohesion = 0, compaction = 1, spill = 1, viscosity = 1,
-  moisture = null, relief = false,
+  moisture = null, relief = false, evenRim = false,
 } = {}) {
   if (![cols, rows].every(n => Number.isInteger(n) && n >= 3 && n <= 2048)) throw Error('cols/rows must be integers in [3,2048]');
   if (!(cell > 0 && quantum > 0 && quantum <= cell)) throw Error('cell and quantum must be positive, quantum ≤ cell');
@@ -170,9 +170,13 @@ export function buildSandBed({
     let sum = 0, best = 0;
     for (let k = 0; k < weights.length; k++) { sum += weights[k]; if (weights[k] > weights[best]) best = k; }
     if (!targets.length || !amount) return 0;
-    let given = 0;
+    // Fine beds can have thousands of rim cells. Carry each fractional
+    // share forward instead of depositing all rounding error in one spike.
+    // Retain the original distribution on previously authored beds.
+    let given = 0, cumulative = 0;
     for (let k = 0; k < targets.length; k++) {
-      const a = Math.floor(amount * weights[k] / sum);
+      cumulative += weights[k];
+      const a = evenRim ? Math.round(amount * cumulative / sum) - given : Math.floor(amount * weights[k] / sum);
       if (a) { change(targets[k], a, mark); given += a; }
     }
     if (amount - given) change(targets[best], amount - given, mark);

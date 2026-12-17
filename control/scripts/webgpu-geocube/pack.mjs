@@ -1,3 +1,4 @@
+import {riverUV,waterVelocity} from './channel.mjs';
 // bake-pack.mjs <pack>/mojulo <name> [<out>] [--room-light]  ->  <out>/geocube.html and <out>/packs/<name>/{scene.bin, scene.json, field/…, tex/…}
 // (<out>: ./webgpu-geocube unless said). A research spike: mojulo's geocubes drawn by WebGPU with nothing between, fed
 // by the handoff pack export_model writes for Unreal (`engine: 'unreal'`, and `land: 'field'` for a path or a trail).
@@ -30,6 +31,8 @@ const H = JSON.parse(readFileSync(path.join(PACK, 'handoff.json'), 'utf8'));
 const glb = readFileSync(path.join(PACK, 'level.glb'));
 const jsonLen = glb.readUInt32LE(12), G = JSON.parse(glb.subarray(20, 20 + jsonLen).toString('utf8')), BIN = glb.subarray(20 + jsonLen + 8);
 const HO = G.scenes[0].extras?.['moj:handoff'] || {}, F = H.field || null;
+const current=F?.dressing?.motion;
+const flowUV=current?.mouths||current?.fall?waterVelocity(current):riverUV(current?.line);
 
 const SIZE = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4 };
 function read(i) {
@@ -109,6 +112,10 @@ G.nodes.forEach((nd, ni) => {
       // (the last byte: a cliff's soil share taken from one; any other shape's own alpha, a painted shadow's, a shaft of light's, moss thinning out)
       buf.writeUInt8(SP ? 255 - Math.round(255 * Math.max(0, Math.min(1, SP[v * 4 + 2] + SP[v * 4 + 3]))) : C && cs === 4 && mat.alphaMode === 'BLEND' ? Math.round(255 * Math.max(0, Math.min(1, C[v * cs + 3]))) : 255, 19);
       buf.writeFloatLE(T ? T[v * 2] : 0, 20); buf.writeFloatLE(T ? T[v * 2 + 1] : 0, 24);
+      if(flowUV && name==="water" && !mat.pbrMetallicRoughness?.baseColorTexture){
+        const uv=flowUV(P[v*3],P[v*3+1]);
+        if(uv){buf.writeFloatLE(uv[0],20);buf.writeFloatLE(uv[1],24);}
+      }
       const key = buf.toString('latin1');
       let at = seen.get(key);
       if (at == null) { at = seen.size; seen.set(key, at); mine.push(Buffer.from(buf)); }
@@ -203,6 +210,7 @@ if (F?.grass) {
 const V = Buffer.concat(chunks), I32 = Buffer.from(new Uint32Array(indices).buffer), INST = Buffer.from(new Float32Array(rows.flat()).buffer);
 const files = [];
 const field = F && {
+  ...(F.dressing ? { dressing: F.dressing } : {}),
   nx: F.nx, ny: F.ny, dx: F.dx, x0: F.x0, y0: F.y0, z0: F.z0, z1: F.z1, water: F.water ?? null, height: F.height, colour: F.colour,
   grass: F.grass ? { cover: F.grass.cover, colour: F.grass.colour, per_m2: F.grass.per_m2 ?? 5 } : null,
   grounds: F.grounds.map((g) => ({ id: g.id, metres: g.metres, mean: g.mean, tint: g.tint, colour: g.colour, weights: g.weights, ...Object.fromEntries(['base', 'normal', 'orm'].map((k) => [k, g.layer?.[k] && existsSync(path.join(PACK, g.layer[k])) ? g.layer[k] : null])) })),

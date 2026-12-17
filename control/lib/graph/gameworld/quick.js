@@ -222,6 +222,8 @@ import { readMeet, meetManifest } from '../contest/meet-arena.js';
 import { readHolo, holoManifest, HOLO_LIFTS } from '../tabletop/holo-arena.js';
 import { readMatch3, match3Manifest } from '../match3/match3-stage.js';
 import { readKit, kitSportOf, SPORT_KITS } from '../sportswear/kits.js';
+import { layerVenue } from '../stadium/composition.js';
+import { directed } from '../broadcast/production.js';
 import { readVenue } from '../stadium/venue.js';
 import { presetWords } from '../contest/sport-presets.js';
 import { readMatch, matchManifest } from '../contest/match-arena.js';
@@ -761,15 +763,21 @@ function readSport(Q0) {
  * board game keep their stage (a course and a hologram arena are their own places). `venue: false` keeps any stage. */
 export function quickVenueOf(Q) {
   if (Q.venue === false) return undefined;
+  if (Q.venue?.parts !== undefined) {
+    const {parts,...base}=Q.venue;
+    return layerVenue({...base,preset:base.preset??quickVenueOf({...Q,venue:undefined})??'olympic'},parts);
+  }
   if (Q.venue !== undefined) return Q.venue;
+  if (Q.goal==='tabletop' && directed(Q.broadcast)) return 'patron-dome';
   if (Q.goal === 'meet') return 'olympic';
   if (Q.goal !== 'contest') return undefined;
   const shape = resolveSport(Q.sport).shape;
   return shape === 'match' ? 'centre-court' : shape === 'team' || shape === 'innings' ? 'football' : undefined;
 }
 function readQuickVenue(Q) {
+  if (directed(Q.broadcast) && (Q.venue === false || Q.venue?.bowl === false)) throw fail('directed coverage needs a stadium bowl');
   if (Q.venue === undefined || Q.venue === false) return;
-  readVenue(Q.venue, (m) => { throw fail(`.${m}`); });
+  readVenue(quickVenueOf(Q), (m) => { throw fail(`.${m}`); });
 }
 
 /** The sport's kit card (sportswear/kits.js): a meet's the track's, a book sport's its own, one written out its shape's. */
@@ -847,7 +855,7 @@ export function match3Arenas(Q, { title, seed = 1 } = {}) {
 }
 
 // what a board game takes, lifted (tabletop/holo-arena.js: the tabletop kernel the referee, the arena its depiction)
-const TABLETOP_KEYS = ['goal', 'game', 'human', 'players', 'level', 'lift', 'venue', 'theme', 'screen', 'duelists'];
+const TABLETOP_KEYS = ['goal', 'game', 'human', 'players', 'level', 'lift', 'venue', 'theme', 'screen', 'duelists', 'broadcast'];
 function readTabletop(Q) {
   if (Q.camera !== undefined) throw fail('.camera: a board game is seen from its arena\'s camera, behind your podium');
   for (const k of Object.keys(Q)) if (!TABLETOP_KEYS.includes(k)) throw fail(`.${k}: a tabletop takes ${TABLETOP_KEYS.join(', ')} (its pieces are its game's)`);
@@ -857,13 +865,13 @@ function readTabletop(Q) {
     if (!Array.isArray(Q.duelists) || Q.duelists.length !== 2) throw fail('.duelists takes two characters in board seat order');
     readSportAthletes({ athletes: Q.duelists }, 'duelists');
   }
-  try { readHolo(pick(Q, ['game', 'human', 'players', 'level'])); } catch (e) { throw fail(`: ${e.message.replace(/^holo: /, '')}`); }
+  try { readHolo(pick(Q, ['broadcast', 'game', 'human', 'players', 'level'])); } catch (e) { throw fail(`: ${e.message.replace(/^holo: /, '')}`); }
 }
 /** A board game's level: the hologram arena as a stage carrying the game and a hosted level's contract. */
 export function tabletopArenas(Q, { title, seed = 1, ui, characters } = {}) {
   const venue = quickVenueOf(Q);
   // (a world's `ui`, resolved: the arena's overlay drawn by the game UI runtime, tabletop/holo-ui.js)
-  const m = holoManifest({ ...(characters ? { characters } : {}), ...pick(Q, ['game', 'human', 'players', 'level']), seed, ...(title ? { title } : {}), ...(venue ? { venue } : {}), ...(ui ? { ui } : {}) });
+  const m = holoManifest({ ...(characters ? { characters } : {}), ...pick(Q, ['broadcast', 'game', 'human', 'players', 'level']), seed, ...(title ? { title } : {}), ...(venue ? { venue } : {}), ...(ui ? { ui } : {}) });
   const contract = { levelRef: 'holo', consumes: [], produces: { results: ['success', 'fail'], events: [] }, presets: { default: {} }, complete: { text: 'the duel' } };
   return [{ id: 'arena', name: m.title, manifest: { ...m, game: contract } }];
 }

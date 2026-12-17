@@ -294,4 +294,3 @@ export function bowlGeometry(B, { centre, half: field, light, look = 'shaded', i
   }
   return { faces, lamps, top, outer, inner, roofZ, wallTop, reach, half };
 }
-

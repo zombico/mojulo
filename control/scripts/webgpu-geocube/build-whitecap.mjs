@@ -1,0 +1,10 @@
+import {readFileSync} from 'node:fs';
+import {join} from 'node:path';
+import {localWaterPlan} from '../../lib/graph/scene/local-water.js';
+import {readEnvironment} from '../../lib/graph/era/environment.js';
+import {writePage} from './page.mjs';
+const [root,out='Whitecap.html']=process.argv.slice(2);
+const {field}=JSON.parse(readFileSync(join(root,'packs/World/scene.json'),'utf8'));
+const env=readEnvironment({seasonCycle:true,deformation:true,water:{simulation:'local'}});
+env.patch=localWaterPlan(field,env.water);
+writePage(root,'World',out,{},true,env);

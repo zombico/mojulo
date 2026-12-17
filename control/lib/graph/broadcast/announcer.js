@@ -56,3 +56,30 @@ export function announcerAudio(manifest){
   }
   return voices;
 }
+
+// Index a worker's saved takes by the actual blend, pace and line. Recasting a
+// register or changing a name cannot accidentally retrieve the old announcer.
+import {createHash} from 'node:crypto';
+import {mkdirSync,existsSync,writeFileSync} from 'node:fs';
+import {recordingDir,RECORDING_ID} from '../face-acting/recordings.js';
+const boothFile=({voiceArg,speed},text)=>join(recordingDir(),'announcers',
+  createHash('sha256').update(JSON.stringify([voiceArg,speed,text])).digest('hex')+'.json');
+
+export function indexAnnouncer(manifest){
+  mkdirSync(join(recordingDir(),'announcers'),{recursive:true});
+  for(const [text,take] of Object.entries(manifest.takes)){
+    writeFileSync(boothFile(manifest.voice,text),JSON.stringify(take));
+  }
+}
+export function availableCalls(names,register){
+  const {voice,jobs}=announcerPlan(names,register);
+  const voices={};
+  for(const {text} of jobs){
+    const path=boothFile(voice,text);
+    if(!existsSync(path))continue;
+    const {recording}=JSON.parse(readFileSync(path,'utf8'));
+    const src=RECORDING_ID.test(recording)&&voiceOf(recording);
+    if(src)voices[text]=src;
+  }
+  return voices;
+}
