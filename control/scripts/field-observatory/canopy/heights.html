@@ -1,0 +1,21 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>Oak heights · Mojulo</title>
+<style>
+*{box-sizing:border-box}body{background:#f6f4eb;color:#233d32;margin:2.5vw 4vw;font:14px system-ui}
+header,nav{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+h1{font:normal 42px Georgia;margin:5px 0}small,#status{font:12px monospace;letter-spacing:.12em;color:#61745a}
+button{background:transparent;border:1px solid #43654566;border-radius:24px;padding:9px 15px;cursor:pointer;color:inherit;font:inherit}
+button:hover,button[aria-pressed=true]{background:#234534;color:white}input{accent-color:#28553f;vertical-align:middle}
+#plate{position:relative;height:min(46vw,66vh);min-height:260px;background:linear-gradient(#dce9e4,#fffcec 85%,#e1e7d2);margin:20px 0 14px;border-radius:16px;overflow:hidden}
+canvas,#grid{position:absolute;inset:0;width:100%;height:100%;touch-action:none}canvas{cursor:grab}
+.line{position:absolute;width:100%;border-top:1px solid #32523921;font:11px monospace;color:#536958;padding-left:8px}
+.shade{position:absolute;transform:translate(-50%,-50%);height:5%;background:radial-gradient(ellipse,#494c365e,transparent 69%)}
+#list{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}#list button{border-radius:12px;text-align:left}
+b{font:22px Georgia}em{float:right;font-style:normal}p{color:#52644e;line-height:1.5}
+@media(max-width:750px){#list{grid-template-columns:1fr 1fr}b{font-size:17px}#list button{padding:8px}h1{font-size:30px}.line{font-size:8px}}
+</style>
+<header><div><small>MOJULO &nbsp; / &nbsp; FIELD OBSERVATORY &nbsp; · &nbsp; SEED 41</small><h1>Oak branch clearance</h1></div>
+<nav><button id=all aria-pressed=true>Shared scale</button><button id=orbit>Orbit</button><label>Angle <input type=range min=0 max=6.284 step=.001 value=0 id=angle></label><label><input id=canopy type=checkbox checked> Leaves</label><label><input id=guide type=checkbox checked> 1.75 m hiker</label></nav></header>
+<div id=plate><div id=grid></div><canvas id=view></canvas></div><div id=list></div>
+<p>Select a stage to inspect it. Drag to rotate, or hide leaves to compare branching. Each tree uses the same 10.5–19.1 cm leaf range. Heights are design targets, independent of calendar age.</p>
+<div id=status>Growing trees…</div><script>/*code*/</script>

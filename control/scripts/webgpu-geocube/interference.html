@@ -1,0 +1,217 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Two slits, one wave</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#eff8ff;background:radial-gradient(ellipse at 75% 0,#142d40,transparent 68%),#060c17;font:15px/1.5 system-ui;min-height:100vh}
+main{max-width:1240px;width:93%;margin:auto;padding:3.5vh 0}
+header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+nav{justify-content:flex-start;gap:7px}
+h1{font:normal clamp(34px,4vw,55px)/1.1 Georgia;margin:10px 0}
+h2{font:normal 26px Georgia;margin:0}
+p{color:#b6cada;margin:6px 0 14px}
+small,output{font:12px/1.45 monospace;letter-spacing:.08em;color:#f6c888}
+output{color:#81ecea;letter-spacing:0;font-size:14px}
+button,a{font:14px system-ui;cursor:pointer;color:#e3eaf6;padding:9px 14px;border:1px solid #374c64;background:#091523;border-radius:22px;text-decoration:none}
+button:hover,a:hover,button[aria-pressed=true]{background:#143c47;border-color:#72ddda}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #ffc47d}
+section{margin:18px 0;display:grid;grid-template-columns:1fr 1.28fr;gap:16px;align-items:stretch}
+article{min-width:0;border:1px solid #284053;border-radius:16px;background:#0b1524;overflow:hidden;padding:18px;display:flex;flex-direction:column;gap:12px}
+article .row{margin-top:auto}
+article p{font-size:14px;margin:0}
+label{display:flex;align-items:center;gap:12px;flex:1;color:#c5d8e6;font-size:13px}
+input{min-width:60px;width:100%;flex:1;accent-color:#6fe0da}
+.stage{position:relative;aspect-ratio:1;width:100%;border-radius:9px;overflow:hidden;background:#020619}
+.stage canvas{width:100%;height:100%;position:absolute}
+#wall{pointer-events:none}
+#engine{position:absolute;bottom:8px;right:12px;font:10px monospace;color:#aed3e2}
+#hits{width:100%;height:clamp(102px,15vh,175px);background:#040b18;border-radius:9px}
+svg{width:100%;height:auto;display:block}
+svg text{font:13px monospace;fill:#adc5dc;text-anchor:middle}
+footer{color:#8097ad;text-align:right;font-size:11px;margin-top:14px}
+details{color:#b6cada;border-top:1px solid #31425a;padding-top:12px;font-size:14px}
+summary{color:#f7cd96;cursor:pointer}
+.notebook .only-exhibit,.exhibit .only-book{display:none}
+.notebook section{grid-template-columns:1fr 2.2fr}
+#choices button{display:flex;justify-content:space-between;width:100%;border-radius:9px;margin:6px 0;padding:13px}
+#choices span{color:#7ae2e3;font:15px monospace}
+#choices small{display:flex;justify-content:space-between;margin:6px 10px 12px}
+.notebook main{max-width:1060px}
+.notebook #graph{margin:14px 0}
+@media(max-width:790px){section,.notebook section{grid-template-columns:1fr}article{padding:13px}main{padding:20px 0}button,a{font-size:12px;padding:8px 10px}#sizes{display:grid;grid-template-columns:repeat(3,1fr);width:100%}#choices button{padding:8px 12px}.stage{max-width:460px;margin:auto}small{font-size:11px}}
+</style>
+<body class="{{MODE}}"><main>
+<header class="only-book"><small>WAVE INTERFERENCE　 /　 LAB 03</small><nav>{{LINKS}}</nav></header>
+<header><h1>Two slits, one wave</h1><small>2 eV ELECTRONS　 /　 1 nm OPENINGS</small></header>
+<p>Move the slits farther apart. Will the bright bands spread out or draw closer together?</p>
+<div class="row only-exhibit"><nav id="sizes" aria-label="Slit center separation"></nav><output id="spacing"></output></div>
+<section>
+<article class="only-exhibit">
+<header><small>01　PROBABILITY DENSITY</small><output id="clock"></output></header>
+<div class="stage"><canvas id="sheet" width="640" height="640" aria-label="Electron probability density on the simulation plane"></canvas><canvas id="wall" width="640" height="640"></canvas><span id="engine"></span></div>
+<div class="row"><button id="play">Play wave</button><label>Time<input id="time" type="range" min="0" max="470" value="368"></label></div>
+</article>
+<div class="only-book" id="choices"><small>SLIT CENTERS <span>Δ sin θ</span></small></div>
+<article>
+<header><small class="only-exhibit">02　FAR-FIELD PATTERN</small><small class="only-book">FAR-FIELD COMPARISON</small><output id="chosen"></output></header>
+<svg viewBox="0 0 600 224" id="graph" role="img" aria-label="Relative angular probability density against the sine of the detection angle">
+<defs><linearGradient id="fill" x2="0" y2="1"><stop stop-color="#47e8ee" stop-opacity=".58"/><stop offset="1" stop-color="#149ce1" stop-opacity=".05"/></linearGradient></defs>
+<g id="grid"></g><path id="area" fill="url(#fill)"/><path id="reference" class="only-book" stroke="#ffc778" stroke-width="1.8" stroke-dasharray="5 4" fill="none"/>
+<path id="line" stroke="#78f1ef" fill="none" stroke-width="2.4"/>
+<text x="300" y="221">sin θ</text></svg>
+<p class="only-book" id="finding" aria-live="polite"></p>
+<header class="only-exhibit"><small>03　SIMULATED DETECTIONS</small><output id="count"></output></header>
+<canvas class="only-exhibit" id="hits" width="1200" height="320" aria-label="Sampled detection angles with decorative vertical jitter"></canvas>
+<div class="row only-exhibit"><button id="build">Build pattern</button><label>Hits<input id="shots" type="range" min="0" max="2000" value="2000"></label></div>
+<p class="only-exhibit">Each dot is one simulated detection. Its horizontal position records sin θ. The vertical scatter separates overlapping dots.</p>
+<div class="row only-book"><p>Gold dashes show 3 nm. Cyan shows the selected run. Each curve is scaled to its own peak.</p></div>
+</article>
+</section>
+<details><summary>What was calculated?</summary>
+<p>The model evolves a 2 eV electron wave packet through two openings in a barrier. Each opening is 1 nm wide. Only their center separation changes. The simulated plane spans 24 nm on each side and the wave evolves for 13 femtoseconds.</p>
+<p>We measure the mean gap between central bright peaks along sin θ, where θ is the detection angle. The ideal estimate is wavelength divided by slit separation. Finite slit width, barrier thickness and the wave packet affect the simulated result. The solver also checks it against a thin screen with matching apertures.</p>
+<p>Colors amplify faint probability density. The wave panel plays interpolated frames from the numerical solution. The far-field plot uses the transmitted packet after passage. The curve shows relative density per radian against sin θ. The dots use the same horizontal scale. Equal steps in sin θ cover different angles, especially near the edges. The dots sample the model with a fixed random seed. Wave playback and detection buildup have independent clocks.</p></details>
+<footer class="only-exhibit">Made with Mojulo</footer>
+</main>
+<script>
+const runs={{DATA}}, $=id=>document.getElementById(id),book=document.body.className==='notebook';
+const dx=v=>300+v*268;
+$('grid').innerHTML=[-1,-.75,-.5,-.25,0,.25,.5,.75,1].map(v=>`<path stroke="#28415a" d="M${dx(v)} 10V178"/><text x="${dx(v)}" y="198">${v}</text>`).join('')+
+  '<path d="M32 178H568M32 94H568M32 10H568" stroke="#28415a"/>';
+function curve(r){
+  const top=Math.max(...r.spectrum.map(p=>p.density));
+  return r.spectrum.map(({theta,density},i)=>(i?'L':'M')+dx(Math.sin(theta)).toFixed(2)+' '+(178-168*density/top).toFixed(2)).join('');
+}
+$('reference').setAttribute('d',curve(runs[0]));
+let current,renderer,firstPlay=true,playing=false,counting=false,time=368,hits=2000;
+function select(i){
+  current=runs[i];
+  const {d,spacing,ideal}=current;
+  document.querySelectorAll('[data-run]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.run===i)));
+  const path=curve(current);
+  $('line').setAttribute('d',path);$('area').setAttribute('d',path+'L568 178H32Z');
+  $('spacing').textContent='Δ sin θ = '+spacing.toFixed(4);
+  $('chosen').textContent=d+' nm separation';
+  $('finding').textContent='The simulated gap is '+spacing.toFixed(4)+' in sin θ. The ideal λ/d estimate is '+ideal.toFixed(4)+'. '+(i?'The gap is '+(100*spacing/runs[0].spacing).toFixed(1)+'% of the 3 nm result.':'Try 6 nm to double the slit separation.');
+  if(book)return;
+  const raw=atob(current.sheet);
+  current.bytes=Uint8Array.from(raw,c=>c.charCodeAt(0));
+  renderer?.load(current);drawWall();drawWave();drawHits();
+}
+runs.forEach(({d,spacing},i)=>{
+  const b=document.createElement('button');b.dataset.run=i;
+  b.innerHTML=d+' nm'+(book?'<span>'+spacing.toFixed(4)+'</span>':'');
+  b.onclick=()=>select(i);$(book?'choices':'sizes').append(b);
+});
+function drawWall(){
+  const c=$('wall').getContext('2d'),x=240,s=640/24,y=current.d*s/2;
+  c.clearRect(0,0,640,640);
+  const grad=c.createLinearGradient(x-5,0,x+5,0);
+  ['#665139','#ffe0a7','#8c6540','#392e31'].forEach((color,i)=>grad.addColorStop(i/3,color));
+  c.fillStyle=grad;c.shadowColor='#ffb857';c.shadowBlur=9;
+  for(const [a,b] of [[0,320-y-s/2],[320-y+s/2,320+y-s/2],[320+y+s/2,640]])c.fillRect(x-5,a,10,b-a);
+}
+function drawHits(){
+  const c=$('hits').getContext('2d');c.clearRect(0,0,1200,320);
+  c.fillStyle='#ffdfab';c.shadowColor='#ff9949';c.shadowBlur=6;
+  for(let j=0;j<hits;j++){
+    const x=2*dx(Math.sin(current.shots[j])),y=5+310*((j*.61803398875)%1);
+    c.beginPath();c.arc(x,y,2.15,0,Math.PI*2);c.fill();
+  }
+  $('count').textContent=hits+' / 2000';$('shots').value=hits;
+}
+function drawWave(){
+  $('clock').textContent=(13*time/470).toFixed(2)+' fs';$('time').value=time;
+  renderer?.draw(time/10);
+}
+async function gpu(){
+  const adapter=await navigator.gpu?.requestAdapter();
+  if(!adapter)throw Error('No adapter');
+  const device=await adapter.requestDevice(),format=navigator.gpu.getPreferredCanvasFormat();
+  const shader=device.createShaderModule({code:`
+  @group(0) @binding(0) var frames:texture_2d_array<f32>;
+  @group(0) @binding(1) var linearSampler:sampler;
+  @group(0) @binding(2) var<uniform> frame:f32;
+  @vertex fn vertex(@builtin(vertex_index) i:u32)->@builtin(position) vec4f{
+    let p=array<vec2f,3>(vec2f(-1,-1),vec2f(3,-1),vec2f(-1,3));
+    return vec4f(p[i],0,1);
+  }
+  fn readWave(uv:vec2f)->f32{
+    let a=i32(frame);
+    let x=textureSampleLevel(frames,linearSampler,uv,a,0).r;
+    let y=textureSampleLevel(frames,linearSampler,uv,min(47,a+1),0).r;
+    return mix(x,y,fract(frame));
+  }
+  @fragment fn fragment(@builtin(position) p:vec4f)->@location(0) vec4f{
+    let uv=p.xy/640.;
+    let s=readWave(uv);
+    var haze=0.;
+    for(var i=0;i<8;i++){
+      let t=f32(i)*.785398;
+      let offset=vec2f(cos(t),sin(t));
+      haze+=readWave(uv+offset*.019)+.5*readWave(uv+offset*.044);
+    }
+    let v=1.-exp(-s*4.);
+    let grid=abs(fract(uv*12.)-.5);
+    let guide=smoothstep(.484,.5,max(grid.x,grid.y));
+    let bg=vec3f(.013,.032,.082)+guide*vec3f(.021,.038,.051);
+    let light=vec3f(.38,.16,1.)*v+vec3f(-.32,1.04,.3)*v*v+vec3f(.92,.06,.12)*pow(v,6.);
+    return vec4f(bg+light+vec3f(.017,.012,.045)*haze,1);
+  }`});
+  const pipeline=await device.createRenderPipelineAsync({layout:'auto',vertex:{module:shader,entryPoint:'vertex'},fragment:{module:shader,entryPoint:'fragment',targets:[{format}]}});
+  const tex=device.createTexture({size:[64,64,48],format:'r8unorm',usage:GPUTextureUsage.TEXTURE_BINDING|GPUTextureUsage.COPY_DST});
+  const uniform=device.createBuffer({size:16,usage:GPUBufferUsage.COPY_DST|GPUBufferUsage.UNIFORM});
+  const group=device.createBindGroup({layout:pipeline.getBindGroupLayout(0),entries:[
+    {binding:0,resource:tex.createView({dimension:'2d-array'})},
+    {binding:1,resource:device.createSampler({magFilter:'linear',minFilter:'linear'})},
+    {binding:2,resource:{buffer:uniform}}]});
+  const ctx=$('sheet').getContext('webgpu');ctx.configure({device,format});
+  $('engine').textContent='WebGPU';
+  return {
+    load:r=>device.queue.writeTexture({texture:tex},r.bytes,{bytesPerRow:64,rowsPerImage:64},[64,64,48]),
+    draw:f=>{
+      device.queue.writeBuffer(uniform,0,new Float32Array([f]));
+      const cmd=device.createCommandEncoder();
+      const pass=cmd.beginRenderPass({colorAttachments:[{view:ctx.getCurrentTexture().createView(),loadOp:'clear',storeOp:'store'}]});
+      pass.setPipeline(pipeline);pass.setBindGroup(0,group);pass.draw(3);pass.end();
+      device.queue.submit([cmd.finish()]);
+    }
+  };
+}
+function fallback(){
+  const el=$('sheet').cloneNode();$('sheet').replaceWith(el);
+  const c=el.getContext('2d'),tile=document.createElement('canvas');
+  tile.width=tile.height=64;
+  const g=tile.getContext('2d'),pixels=g.createImageData(64,64);
+  $('engine').textContent='Canvas';
+  return {load(){},draw(f){
+    const k=Math.floor(f),t=f-k,data=current.bytes;
+    for(let j=0;j<4096;j++){
+      const s=((1-t)*data[4096*k+j]+t*data[4096*Math.min(47,k+1)+j])/255;
+      const v=1-Math.exp(-4*s);
+      pixels.data.set([4+255*(.38*v-.32*v*v+.92*v**6),8+255*(.16*v+1.04*v*v),21+255*v,255],4*j);
+    }
+    g.putImageData(pixels,0,0);c.drawImage(tile,0,0,640,640);
+  }};
+}
+select(4);
+if(!book){
+  gpu().catch(()=>fallback()).then(r=>{renderer=r;r.load(current);drawWave()});
+  function labels(){
+    $('play').textContent=playing?'Pause wave':'Play wave';
+    $('build').textContent=counting?'Pause hits':'Build pattern';
+  }
+  $('play').onclick=()=>{if(!playing&&(firstPlay||time>=470))time=0;firstPlay=false;playing=!playing;labels()};
+  $('build').onclick=()=>{if(!counting&&hits>=2000)hits=0;counting=!counting;labels()};
+  $('time').oninput=e=>{playing=false;firstPlay=false;time=+e.target.value;labels();drawWave()};
+  $('shots').oninput=e=>{counting=false;hits=+e.target.value;labels();drawHits()};
+  let last=performance.now(),carry=0;
+  function tick(now){
+    const dt=Math.min(80,now-last);last=now;
+    if(playing){time=Math.min(470,time+dt*.055);drawWave();if(time===470){playing=false;labels()}}
+    if(counting){carry+=dt*.21;hits=Math.min(2000,hits+Math.floor(carry));carry%=1;drawHits();if(hits===2000){counting=false;labels()}}
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+}
+</script></html>

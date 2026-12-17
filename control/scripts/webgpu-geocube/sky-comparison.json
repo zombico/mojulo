@@ -1,0 +1,15 @@
+{
+  "id": "science/relativistic",
+  "ref": "sk_sky_comparison",
+  "title": "One sky, two paths",
+  "params": {
+    "model": {
+      "system": "light",
+      "laws": [
+        {"law": "schwarzschild", "mass": "10 M☉"},
+        {"law": "observer", "distance": "30 Rs", "inclination": "90°"}
+      ]
+    },
+    "dress": {"sky": "grid", "compareSky": true}
+  }
+}

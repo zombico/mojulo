@@ -1,0 +1,52 @@
+{
+  "kind": "interior",
+  "house": {
+    "kind": "floorplan",
+    "windows": true,
+    "furnish": true,
+    "title": "three rooms",
+    "rooms": [
+      {
+        "x": 0,
+        "y": 0,
+        "w": 18,
+        "h": 14,
+        "glyph": "L"
+      },
+      {
+        "x": 18,
+        "y": 0,
+        "w": 5,
+        "h": 14,
+        "glyph": "H"
+      },
+      {
+        "x": 23,
+        "y": 0,
+        "w": 12,
+        "h": 14,
+        "glyph": "B"
+      }
+    ],
+    "doors": [
+      {
+        "x": 18,
+        "y": 10,
+        "edge": "W"
+      },
+      {
+        "x": 23,
+        "y": 4,
+        "edge": "E"
+      },
+      {
+        "x": 20,
+        "y": 14,
+        "edge": "S",
+        "entry": true
+      }
+    ]
+  },
+  "room": "lounge",
+  "style": "neodeco"
+}

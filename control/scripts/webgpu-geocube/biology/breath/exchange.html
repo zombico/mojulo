@@ -1,0 +1,26 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Oxygen across a membrane</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0a1624;color:#eaf6f5;font:14px/1.45 system-ui}canvas{display:block;width:100%;height:clamp(185px,42vh,365px)}
+main{padding:12px 4%}header,nav{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+strong{font:400 28px Georgia;color:#8de9da}#direction{color:#a9c4d5}button{font:inherit;color:inherit;background:#18354b;padding:7px 12px;border:1px solid #3b5265;border-radius:18px;cursor:pointer}
+section{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:16px 0}output{color:#99efdc;font-weight:600}label{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px}
+input{width:100%;margin:6px 0;accent-color:#76ddc7}p,details{color:#b8ccda;margin:8px 0}summary{cursor:pointer;color:#99efdc}
+@media(max-width:480px){section{grid-template-columns:1fr;gap:6px}label{display:grid;grid-template-columns:1fr 1fr 66px;align-items:center}output{grid-column:3;grid-row:1;text-align:right}input{grid-row:1;grid-column:2}body{font-size:13px}strong{font-size:22px}canvas{height:180px}}
+</style>
+<canvas aria-label="Air above the barrier and blood below. Dashed arrows show the direction of net oxygen transfer."></canvas>
+<main>
+<header><div><strong id="rate"></strong> <span id="direction"></span></div><nav><button id="reset">Reset</button><button id="play">Pause</button></nav></header>
+<section>
+<label>Area <output id="a"></output><input id="area" type="range" min=".25" max="2" step=".25" value="1"></label>
+<label>Thickness <output id="h"></output><input id="thickness" type="range" min=".5" max="3" step=".25" value="1"></label>
+<label>Air O₂ pressure <output id="p"></output><input id="air" type="range" min="0" max="18" step="1" value="12"></label>
+</section>
+<p id="summary" aria-live="polite"></p>
+<p style="color:#96dcd1">Try doubling area alone. Then double thickness as well.</p><details><summary>How is the rate calculated?</summary>
+<p>Relative transfer rate = area × (air O₂ pressure − blood O₂ pressure) ÷ (6 kPa × thickness). Area and thickness are multiples of their starting values. The pressure difference at the start is 6 kPa.</p>
+<p>Both reservoirs maintain their selected oxygen partial pressures. The diffusion coefficient and solubility stay fixed. Arrows show net transfer only. Random molecular motion continues at zero net transfer. The highlighted width represents active area at constant depth.</p>
+<p>Values are illustrative. This model does not calculate saturation or oxygen delivery to tissue.</p>
+</details>
+<p hidden id="reading"></p>
+</main><script>/*APP*/</script></html>

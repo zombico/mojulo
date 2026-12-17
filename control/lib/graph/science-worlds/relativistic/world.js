@@ -20,7 +20,7 @@ import { normalizeFilm, defaultShoot, filmConfig } from '../classical/film.js';
 import { isObj, hex, hexRgb, hexInt, esc, sig, times, timeLiberty, bar, framing, honesty, PALETTE, exhibitName } from '../page.js';
 
 const HOLD = 1.2;
-const DRESS_KEYS = ['hud', 'camera', 'background', 'playback', 'film', 'trails', 'sky', 'hottest', 'exposure'];
+const DRESS_KEYS = ['hud', 'camera', 'background', 'playback', 'film', 'trails', 'sky', 'hottest', 'exposure', 'compareSky'];
 const SUMMARY = Object.fromEntries(RELATIVISTIC_LAWS.map((r) => [r.id, r.summary]));
 const fail = (where, msg) => { throw new Error(`science-worlds: ${where}: ${msg}`); };
 const constant = (v, n) => Array.from({ length: n }, () => v);
@@ -32,6 +32,7 @@ export function normalizeRelativisticDress(dress, system) {
   const extra = Object.keys(dress).filter((k) => !DRESS_KEYS.includes(k));
   if (extra.length) fail('dress', `unknown field '${extra[0]}' (the relativistic dress takes ${DRESS_KEYS.join(', ')})`);
   for (const k of ['hud', 'trails']) if (dress[k] !== undefined && typeof dress[k] !== 'boolean') fail(`dress.${k}`, 'is true or false');
+  if (dress.compareSky !== undefined && (typeof dress.compareSky !== 'boolean' || system !== 'light')) fail('dress.compareSky', 'requires a boolean in a light world');
   const cams = system === 'light' ? ['observer', 'face-on', 'edge-on'] : ['side', 'angle', 'top'];
   if (dress.camera !== undefined && !cams.includes(dress.camera)) fail('dress.camera', `is ${cams.map((c) => `'${c}'`).join(', ')}`);
   if (dress.background !== undefined && !hex(dress.background)) fail('dress.background', "wants '#rrggbb'");
@@ -165,6 +166,7 @@ function layClocks(solved, dress, drawn, playback) {
 export function planRelativisticWorld(manifest) {
   const solved = solveRelativistic({ model: manifest.model, ...(manifest.dress !== undefined ? { dress: manifest.dress } : {}), ...(manifest.liberties !== undefined ? { liberties: manifest.liberties } : {}) });
   const dress = normalizeRelativisticDress(solved.dress, solved.system);
+  if (dress.compareSky && solved.model.disk) fail('dress.compareSky', 'needs a clear sky. Remove the disk law for this comparison.');
   const drawn = [];
   const sys = solved.system;
   const playback = dress.playback ?? 8;

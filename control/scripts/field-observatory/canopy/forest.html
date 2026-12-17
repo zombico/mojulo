@@ -1,0 +1,24 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>Oak Hollow · Heights · Mojulo</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:14px system-ui;background:#13251f;color:#fffbe7;overflow:hidden}
+#view{display:block;position:absolute;inset:0;width:100%;height:100%;background:linear-gradient(#77b6cc,#e3e6cd 39%,#f7dfb0 57%,#a9aa6e 61%,#6c794b);cursor:grab;touch-action:none}
+header,aside,footer{position:fixed;z-index:1}header{top:0;left:0;width:100%;padding:26px 3%;background:linear-gradient(#0b211eef,transparent);pointer-events:none;text-shadow:0 2px 12px #102922}
+h1{margin:5px 0;font:42px Georgia}small{font:11px monospace;letter-spacing:.19em;color:#fae6a4}
+aside,footer{background:#112622e8;backdrop-filter:blur(14px);border:1px solid #effadc43;box-shadow:0 10px 40px #0e1c2026;border-radius:17px;padding:16px}
+aside{right:3%;top:24px;width:248px}#metrics{font:13px/1.75 monospace;white-space:pre;margin:10px 0}select,button{background:#294338;color:inherit;border:1px solid #e4e9bc44;padding:10px 14px;border-radius:10px;cursor:pointer;font:inherit}button:hover,button:active{background:#53634a}button:disabled{opacity:.55}select{width:100%}footer{bottom:20px;left:50%;transform:translateX(-50%);text-align:center;width:max-content;max-width:96%}nav{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+#burst{background:#edbd6f;color:#1d3023}#status{color:#ffe1a5;margin:0 0 9px}#hint{margin-top:10px;color:#c9d4bf;font-size:12px}
+#pad{display:none}
+@media(pointer:coarse),(max-width:750px){#pad{display:flex;margin-top:6px;touch-action:none}h1{font-size:24px}aside{top:12px;width:176px;padding:10px}#metrics{font-size:10px;line-height:1.4}button,select{font-size:12px;padding:8px}small{font-size:9px}footer{width:96%;bottom:6px;padding:9px}#hint{display:none}header{padding:14px}header small{display:none}}
+</style>
+<canvas id=view></canvas>
+<header><small>MOJULO &nbsp; / &nbsp; FIELD OBSERVATORY</small><h1>Oak Hollow · Heights</h1><span>48 oaks &nbsp; · &nbsp; 2–28 m</span></header>
+<aside><small id=backend>GROWING FOREST</small><div id=metrics>Preparing canopy…</div>
+<select id=detail aria-label="Foliage detail"><option value=auto>Adaptive foliage</option><option value=leaves>Individual leaves</option><option value=svg>SVG sprays</option></select><label style="display:block;margin-top:12px">Full leaves <output id="radiusValue" style="float:right">9 m</output>
+<input style="width:100%;accent-color:#edbd6f" type="range" id="radius" min="4" max="16" step="1" value="9"></label><label style="display:block;margin-top:10px"><input id=guide type=checkbox checked> 1.75 m hiker</label></aside>
+<footer><div id=status>Preparing air and foliage…</div><nav>
+<button id=gust>Gust</button><button id=spiral>Vortex</button><button id=burst>Power burst</button>
+<button id=home>Trailhead</button><button id=save>Save</button><button id=load>Restore</button></nav>
+<nav id=pad><button data-key=a>◀</button><button data-key=w>Forward</button><button data-key=s>Back</button><button data-key=d>▶</button></nav>
+<div id=hint>WASD to walk &nbsp; · &nbsp; Drag to look &nbsp; · &nbsp; Shift to run &nbsp; · &nbsp; 1 / 2 / 3 for air effects</div></footer>
+<script>/*code*/</script></html>

@@ -267,6 +267,7 @@ export async function getExhibitHandler(input) {
     .map(([xid, c]) => ({ ...c, id: xid }));
   return {
     ok: true,
+    ...(hall==='life'?{biology:detail===true?(await import('../../graph/exhibit/rails/biology-design.js')).biologyCatalog():{tool:'run_experiment_sweep',design:{lab:'biology'}}}:{}),
     ...(hall ? {} : { halls: HALLS.map((h) => ({ ...h, count: all.filter(([xid]) => splitExhibitId(xid).hall === h.id).length })) }),
     cards: listingRows(rows.map(({ id: xid, family, entry, summary, when, name }) => ({ id: xid, name, family, entry, summary, when })), { detail: detail === true }),
     _telemetrySignal: { id_requested: false, found: true },
@@ -307,11 +308,9 @@ export function registerExhibitTools() {
   registerTool({
     name: 'get_exhibit',
     description:
-      "Read an exhibit. `id` ('<hall>/<id>', or the bare id a search hit carries): its card in full, the depiction, "
-      + 'routing phrases and parameter manual, or a history entry with its basis (attested, reconstructed, conjectural) '
-      + 'and starters. No `id`: the halls and their rows (`hall` filters). `ref`: a made exhibit\'s physical time series '
-      + 'in declared real units, re-planned from its recipe (the measurable kinds only; the rest refuse rather than '
-      + 'return render units; `every` downsamples). Read-only.',
+      'Read an exhibit by id (hall/id or bare id) for its recipe card or history evidence and starters. '
+      + 'Omit id for halls, filter by hall. Biology lessons: hall life with detail:true. '
+      + 'A measurable ref returns a series in declared units, sampled by every. Pulsars give pole alignment by phase, without flux. Read-only.',
     inputSchema: {
       type: 'object',
       properties: {

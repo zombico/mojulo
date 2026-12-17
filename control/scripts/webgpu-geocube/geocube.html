@@ -2994,7 +2994,9 @@ function size() {
   }
   depthTex = device.createTexture({ size: [w, h], format: 'depth24plus', sampleCount: SAMPLES, usage: GPUTextureUsage.RENDER_ATTACHMENT });
 }
+// @taiji-init
 function frame(now) {
+  if (QS.has("still")) now = last = 4350;
   tickLake?.(now);
   const c0 = performance.now(), dt = Math.min(0.1, (now - last) / 1000); if (n > 30) slow = Math.max(slow, now - last); last = now; size();
   moveCourses?.(dt);
@@ -3020,6 +3022,7 @@ function frame(now) {
   if (CULL) { stats.seen = cullRuns(eye, f, r, up, t * asp, t); stats.drawn = DRAWS.reduce((a, d) => a + d.bins.reduce((q, b, L) => q + d.levels[Math.min(L, d.levels.length - 1)].indexCount / 3 * b.n, 0), 0) + (F ? idx.length / 3 : 0); }
   device.queue.writeBuffer(drawB, 0, new Uint32Array([VERTS, 0, 0, 0]));
   const e = device.createCommandEncoder();
+// @taiji-compute
   if (ACCEPT) { const c = e.beginComputePass(); c.setPipeline(cullP); c.setBindGroup(0, cullG); c.dispatchWorkgroups(Math.ceil(Uu[69] / 64)); c.end(); }
   const read = !reading && n % 20 === 0;
   if (stats.reflect) reflectedView(e);
@@ -3033,6 +3036,7 @@ function frame(now) {
   if(regionOn && understory)drawUnderstory(p);
   if (ACCEPT) { p.setPipeline(grassP); p.setBindGroup(0, grassG); p.drawIndirect(drawB, 0); }
   if (CLEAR.length) { p.setPipeline(clearP); p.setBindGroup(0, meshG); drawMeshes(p, CLEAR, true); }
+// @taiji-draw
   drawFlecks(p);
   flames(p);
   p.end();
@@ -3055,7 +3059,7 @@ function frame(now) {
     `${fps.toFixed(0)} frames a second at ${canvas.width} x ${canvas.height}` + (gpuMs ? `; the GPU's share ${gpuMs.toFixed(2)} ms` : ''),
     `first frame ${(stats.firstFrameMs || 0).toFixed(0)} ms, ${(stats.loadedBytes / 1048576).toFixed(2)} MB loaded`,
     F ? 'drag to look, WASD to walk' : 'drag to look, WASD to fly, Q and E down and up'].filter(Boolean).join('\n'));
-  requestAnimationFrame(frame);
+  if (!QS.has("still")) requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
 </script>

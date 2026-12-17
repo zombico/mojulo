@@ -12,6 +12,7 @@
  * light scheme against the fine one, what each body was predicted to do against what it did. Pure; deterministic.
  */
 
+import { lensPair } from './lens-pair.js';
 import { splitParams, quantity } from '../contract.js';
 import { gapFor } from '../scales.js';
 import { RELATIVISTIC_LAWS, RELATIVISTIC_LAW, SYSTEMS, C, rsOf } from './laws.js';
@@ -166,6 +167,12 @@ function solveLight(m) {
     'innermost stable orbit': { value: sig(ISCO * m.rs, 5), unit: 'm' },
     ...(m.disk ? { 'disk light shift g': { min: sig(gMin, 4), max: sig(gMax, 4), 'sampled rays': n } } : {}),
   };
+  const pair = m.observe.find(q => q?.quantity === 'imageSeparation');
+  if (pair) {
+    if (m.disk || !Number.isFinite(pair.sourceDeg)) fail('model.observe', 'imageSeparation needs a numeric sourceDeg and no disk');
+    const { imageSeparation: value, ...angles } = lensPair(D, pair.sourceDeg);
+    observed.imageSeparation = { ...angles, value };
+  }
   return { gates, observed, eye, alpha, gRange: m.disk ? [gMin, gMax] : null, warnings: [] };
 }
 

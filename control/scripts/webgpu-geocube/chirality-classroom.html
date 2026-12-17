@@ -1,0 +1,134 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mirror currents · Chirality</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#060d19;color:#edf6ff;font:16px/1.5 system-ui}main{max-width:1160px;margin:auto;padding:3vh 4vw}small,b{letter-spacing:2px;font:600 12px monospace;letter-spacing:2px;color:#8ce7df}
+header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+h1{font:400 clamp(36px,5vw,62px) Georgia;margin:8px 0}p{color:#b3c8dc;margin:4px 0 16px}
+figure{position:relative;margin:0;border:1px solid #22334d;border-radius:18px;background:radial-gradient(ellipse at center,#101d34,#040913 80%);overflow:hidden}
+canvas{display:block;width:100%;height:clamp(310px,46vh,510px)}
+.names{position:absolute;top:14px;left:0;width:100%;display:flex;text-align:center;pointer-events:none}.names b{width:50%}.names b+b{color:#ffbf89}
+button{border:1px solid #3a5169;background:#102036;color:inherit;padding:10px 15px;border-radius:24px;font:inherit;font-size:14px;cursor:pointer}
+button[aria-pressed=true],#save{color:#061324;background:#98ebe2}
+nav{justify-content:center;padding:12px;gap:7px}
+.row{padding:16px 0}label{flex:1;min-width:155px;font-size:14px;color:#bdd2e4}output{float:right;color:white;font-variant-numeric:tabular-nums}
+input{width:100%;accent-color:#8ce7df;display:block;margin:12px 0}
+#metrics{display:grid;grid-template-columns:repeat(3,1fr);border-block:1px solid #24364e;padding:12px 0;color:#aabfd7;font-size:13px;gap:10px}
+strong{display:block;font:400 clamp(16px,2.1vw,24px) system-ui;color:white;font-variant-numeric:tabular-nums}
+details{margin:20px 0}summary{cursor:pointer;color:#a7eee8;margin-bottom:12px}
+textarea{display:block;width:100%;background:#101c30;border:1px solid #324861;border-radius:8px;color:white;font:inherit;padding:10px;margin:10px 0}footer{border-top:1px solid #26374c;padding:18px 0;color:#94abc4;font-size:13px}
+@media(max-width:600px){.names b{font-size:10px;letter-spacing:1px}button{padding:8px 11px}label{min-width:130px}nav{padding:8px}#metrics{font-size:12px}}
+</style>
+<main>
+<header><small>FIELD STUDY　 /　 CHIRALITY</small><button id="pause">Pause</button></header>
+<h1>Mirror currents</h1>
+<p>Can you make the two paths coincide by turning one around its axis? Overlay them, rotate B, then try a reflection.</p>
+<figure><canvas aria-label="Two helical paths traced from bottom to top"></canvas>
+<div class="names"><b>A　 /　 RIGHT</b><b id="name">B　 /　 LEFT</b></div>
+<nav><button id="overlay" aria-pressed="false">Overlay</button><button id="mirror" aria-pressed="false">Reflect B</button><button id="top" aria-pressed="false">End view</button><button id="reset">Reset</button></nav></figure>
+<div class="row">
+<label>Rotate B <output id="deg"></output><input type="range" min="-180" max="180" step="5" value="0" id="rotation"></label>
+<label>Turns <output id="n"></output><input type="range" min="0" max="4" value="2" step=".25" id="turns"></label>
+<label>Radius <output id="r"></output><input type="range" min=".2" max="1" value=".75" step=".05" id="radius"></label>
+</div>
+<div id="metrics"><div>Signed turns · A / B<strong id="sign"></strong></div><div>Length · each path<strong id="length"></strong></div><div>RMS gap · aligned axes<strong id="gap"></strong></div></div>
+<details open><summary>Observation notebook</summary>
+<p>Set two turns. Find the smallest gap you can with rotation alone. Reflect B and repeat. Try zero turns as a control. Which quantities change?</p>
+<label>My observations<textarea id="notes" rows="2" placeholder="Record a prediction and explain your result."></textarea></label>
+<nav><button id="record">Record settings</button><button id="save">Save notebook ↓</button></nav><div id="log" aria-live="polite"></div></details>
+<details><summary>How the model works</summary><p>Each path rises 4 model units over one transit. The Taiji field rotates a point at constant radius with shear set to zero. Reflection reverses the transverse y coordinate before the axial rotation of B. At zero turns both paths are straight and have no handedness.</p>
+<p>Length is √(4² + (2π × radius × turns)²). The gap is the root mean square distance between 512 corresponding 3D points at equal heights, ignoring the display offset. End view projects away height, so two paths may look identical while the gap is positive. The fine strands are visual guides. This is a geometric model of motion with prescribed paths. It does not solve fluid dynamics.</p></details>
+<footer>Authored by Astra. Mojulo’s creator initiated the research and approved its overall direction.<br>Made with Mojulo</footer></main>
+<script>
+/*FIELD*/
+const $=id=>document.getElementById(id), canvas=document.querySelector('canvas'), c=canvas.getContext('2d');
+const tau=2*Math.PI, active=id=>$(id).getAttribute('aria-pressed')==='true';
+let angle,R,N,B,record,phase=0,last=0,paused=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const entries=[];
+function point(side,t,r=R,offset=0){
+ const a=tau*taijiRate(side?B:N,r,0,.5,.1)*t+offset+(side?angle:0);
+ const [x,y]=taijiOrbit(r,0,a);
+ return [x,y,4*(t-.5)];
+}
+function update(){
+ angle=+$('rotation').value*tau/360;R=+$('radius').value;N=+$('turns').value;B=active('mirror')?N:-N;
+ $('name').textContent='B　 /　 '+(!N?'STRAIGHT':B>0?'RIGHT':'LEFT');
+ document.querySelector('.names b').textContent='A　 /　 '+(N?'RIGHT':'STRAIGHT');
+ $('pause').textContent=paused?'Play':'Pause';
+ $('deg').value=$('rotation').value+'°';$('r').value=R.toFixed(2);$('n').value=N;
+ let sum=0;
+ for(let i=0;i<512;i++){
+  const t=(i+.5)/512,a=point(0,t),b=point(1,t);
+  sum+=(a[0]-b[0])**2+(a[1]-b[1])**2;
+ }
+ $('sign').textContent=N+' / '+B;
+ $('length').textContent=Math.hypot(4,tau*R*N).toFixed(3);
+ $('gap').textContent=Math.sqrt(sum/512).toFixed(3);
+ record='A / B turns '+$('sign').textContent+'   Radius '+R+'   Rotation '+$('deg').value+'   Reflected '+active('mirror')+'   Length '+$('length').textContent+'   RMS gap '+$('gap').textContent;
+ draw();
+}
+const still=document.createElement('canvas');
+function draw(animated=false){
+ const w=canvas.clientWidth,h=canvas.clientHeight,d=Math.min(2,devicePixelRatio);
+ if(canvas.width!==Math.round(w*d)||canvas.height!==Math.round(h*d)){canvas.width=Math.round(w*d);canvas.height=Math.round(h*d)}
+ c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,w,h);
+ const top=active('top'), joined=active('overlay'),s=Math.min((h-68)/(top?2.35:4.45),w/(joined?2.6:5.2));
+ c.globalCompositeOperation='source-over';
+ if(animated)c.drawImage(still,0,0,w,h);
+ c.globalCompositeOperation='lighter';
+ for(let k=0;k<2;k++){
+  const x0=w*(joined?.5:k?.75:.25),y0=h/2+12,col=k?'255,142,65':'57,222,246';
+  const project=([x,y,z])=>[x0+x*s,y0-(top?y:z*.975+y*.222)*s];
+  function path(points,alpha,width){
+   c.beginPath();for(const v of points)c.lineTo(...project(v));
+   c.strokeStyle='rgba('+col+','+alpha+')';c.lineWidth=width;c.stroke();
+  }
+  if(!animated){
+  if(!joined||!k){
+   path([[0,0,-2.12],[0,0,2.12]],.22,1);
+   for(let j=-2;j<=2;j++)path(Array.from({length:97},(_,i)=>[R*Math.cos(i*tau/96),R*Math.sin(i*tau/96),j]),top?.045:.16,1);
+  }
+  const line=Array.from({length:257},(_,i)=>point(k,i/256));
+  for(const [a,v] of [[.03,27],[.07,13],[.22,5],[.85,1.5]])path(line,a,v);
+  for(let i=0;i<18;i++){
+   const u=Math.sin(i*8.7),r=R*(1+.1*u),off=.14*Math.cos(i*3.6);
+   path(Array.from({length:129},(_,j)=>point(k,j/128,r,off)),.065,.7);
+  }
+  for(let i=0;i<900;i++){
+   const t=(i*.618034)%1;
+   const [x,y]=project(point(k,t,R*(1+.19*Math.sin(i*31.4)),.33*Math.sin(i*5.8)));
+   c.fillStyle='rgba('+col+','+(.17+.12*Math.sin(i))+')';c.fillRect(x,y,1.45,1.45);
+  }
+  continue;
+  }
+  for(let i=35;i>=0;i--){
+   const t=phase-i*.0016;if(t<0)continue;
+   const [x,y]=project(point(k,t));c.beginPath();c.arc(x,y,i?2:5,0,tau);
+   c.fillStyle='rgba('+col+','+(1-i/36)+')';c.fill();
+  }
+ }
+ if(!animated){
+  still.width=canvas.width;still.height=canvas.height;
+  still.getContext('2d').drawImage(canvas,0,0);
+  draw(true);
+ }
+}
+for(const id of ['mirror','overlay','top'])$(id).onclick=()=>{$(id).setAttribute('aria-pressed',!active(id));update()};
+for(const el of document.querySelectorAll('input'))el.oninput=update;
+$('pause').onclick=()=>{paused=!paused;update()};
+$('reset').onclick=()=>{
+ for(const el of document.querySelectorAll('input'))el.value=el.defaultValue;
+ for(const el of document.querySelectorAll('[aria-pressed]'))el.setAttribute('aria-pressed','false');
+ phase=0;update();
+};
+$('record').onclick=()=>{entries.push(record);const p=document.createElement('p');p.textContent=record;$('log').append(p)};
+$('save').onclick=()=>{
+ const link=document.createElement('a');
+ link.href=URL.createObjectURL(new Blob([['Mirror currents',...entries,'Current settings',record,$('notes').value].join('\n')],{type:'text/plain'}));
+ link.download='Mirror-currents.txt';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),2000);
+};
+function frame(now){
+ if(!paused){phase=(phase+Math.min(80,now-last)/6000)%1;draw(true)}
+ last=now;requestAnimationFrame(frame);
+}
+window.onresize=()=>draw();update();requestAnimationFrame(frame);
+</script></html>

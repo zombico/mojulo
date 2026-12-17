@@ -1,0 +1,33 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1">
+<title>Canopy · Mojulo</title>
+<style>
+*{box-sizing:border-box}body{margin:3vw;background:#f5f3ea;color:#1b372d;font:15px system-ui}
+header,nav,.line{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+small,#stats,footer,nav{font:12px monospace;letter-spacing:.03em}small{letter-spacing:.17em;color:#64745c}
+h1,h2,strong{font:normal 46px Georgia;margin:9px 0}h2{font-size:25px}strong{font-size:24px}
+#stage{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:22px 0}
+#stage.solo{grid-template-columns:1fr}
+article{background:linear-gradient(#e1e9df,#f9f7e9 68%,#e4e5d4);border-radius:12px;padding:18px 0;color:#445443}
+article>*:not(section){margin-left:16px;margin-right:12px}
+section{height:clamp(300px,22vw,540px);background:radial-gradient(ellipse 34% 4% at 50% 73%,#51553242,transparent)}
+.solo section{height:60vh;background:none}
+footer{line-height:2;border-top:1px solid #64745c50;padding-top:10px}
+canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+button{cursor:pointer;font:inherit;color:inherit;border:1px solid #64745c70;border-radius:30px;background:transparent;padding:9px 16px}
+article button{font:11px monospace;padding:5px 10px}
+button:hover,button[aria-pressed=true]{background:#214632;color:white}
+nav{justify-content:flex-start}label{display:flex;align-items:center;gap:10px}input{accent-color:#326444}
+p{color:#566451;line-height:1.55;font-size:14px}#stats{max-width:50%;overflow-wrap:anywhere}
+@media(max-width:1050px){#stage{grid-template-columns:repeat(2,1fr)}section{height:31vw;min-height:175px}h2{font-size:20px}footer{font-size:10px}#stats{max-width:100%}}
+@media(max-width:540px){body{margin:12px}article>*:not(section){margin:6px}h1{font-size:32px}nav{gap:8px}small{font-size:10px}strong{font-size:19px}}
+</style>
+<header><div><small>MOJULO &nbsp; / &nbsp; FIELD OBSERVATORY &nbsp;  · &nbsp; SEED 41</small><h1>Oak proportions</h1></div><div id=stats>Growing oak…</div></header>
+<nav style="margin-bottom:14px"><button data-mode="gust" id=gust>Vayo gust</button><button id=spiral data-mode="spiral">Chiral vortex</button><button id=spin>↺ Reverse</button><button id=burst data-mode="burst" aria-pressed=true>Power burst</button><span id=balance></span></nav>
+<nav><button id=play>Play</button><input aria-label="Simulation time" type=range id=time min=0 max=8 step=.01 value=0><span id=seconds></span><button id=orbit>Orbit</button><label>Angle<input type=range id=turn min=0 max=6.284 step=.001 value=0></label><label>Approach<input type=range id=zoom min=1 max=14 step=.01 value=1></label><button id=reset>Regrow</button></nav>
+<nav style="margin-top:12px"><button id=save>Save oak</button><button id=load>Restore</button><label><input id=guide type=checkbox checked>1.75 m hiker</label><span id=notice>10.5–19.1 cm blades · seed 41</span></nav>
+<div id=stage><canvas id=view></canvas>
+<article><div class=line><small>01</small><button>Expand</button></div><h2>Individual leaves</h2><section></section><footer></footer></article>
+<article><div class=line><small>02</small><button>Expand</button></div><h2>SVG sprays</h2><section></section><footer></footer></article>
+<article><div class=line><small>03</small><button>Expand</button></div><h2>Surface fields</h2><section></section><footer></footer></article>
+<article><div class=line><small>04</small><button>Expand</button></div><h2>Adaptive crown</h2><section></section><footer></footer></article>
+</div><div id=measure></div><p>Amber leaves stay on the ground across events. Starting another event settles leaves already in flight. Scrub the current event or regrow the whole oak. View 04 switches from SVG to individual leaves as you approach.</p><script>/*code*/</script>

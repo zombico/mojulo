@@ -63,6 +63,8 @@ import { humanoidPlan, PALETTE as HUMANOID_PALETTE } from '@/lib/graph/polygoniz
 import { humanoidAnchors, EXPRESSIONS, westernExpressionErrors, HEAD_PRESETS, FACE_KEYS, FACE_AGGREGATE_KEYS, FACE_MOVE_NAMES, resolveFace, validateFace, faceWarnings } from '@/lib/graph/polygonizer/humanoid-head';
 import { HAIR_KEYS, HAIR_STYLE_NAMES, resolveHair, validateHair, hairWarnings, withGrownFall } from '@/lib/graph/polygonizer/humanoid-hair';
 import { validateCast, CAST_PRESET_NAMES } from '@/lib/graph/polygonizer/figure-cast';
+import { fitOutfit } from '@/lib/graph/outfit/fit';
+import { fitDressShoes } from '@/lib/graph/footwear/dress-last';
 import { isOutfitBuild, outfitReadout, outfitTones, outfitLanguage, outfitPieces, OUTFIT_LAWS_VERSION } from '@/lib/graph/outfit/expand';
 import { headOf as helmetOf } from '@/lib/graph/headgear/helmets';
 import { DETAIL_WORDS, KIT_WORDS, validateDress, validateDressPaint, PAINT_WORDS, validateOutfit, OUTFIT_WORDS, dressPlan, kitPalette, dressContext, libraryFeet, libraryHands } from '@/lib/graph/polygonizer/hero-dress';
@@ -128,6 +130,7 @@ import { hipOffsets } from '@/lib/graph/polygonizer/hip-support.js';
 import { fieldGarment, FIELD_GARMENTS } from '@/lib/graph/polygonizer/body-relational-garment';
 import { fitPlates, fieldPlates, wornPieces } from '@/lib/graph/polygonizer/body-relational-armour';
 import { FOOTWEAR, FOOTWEAR_TONES, readTones } from '@/lib/graph/footwear';
+import { fitHighHeels } from '@/lib/graph/footwear/heel-last';
 import { footwearAuthored } from '@/lib/graph/footwear/adapters/authored';
 import { footwear } from '@/lib/graph/footwear/adapters/realistic';
 import { SUITS } from '@/lib/graph/plating';
@@ -318,6 +321,13 @@ export function kittedHero(hero) {
 /** The hero as worn: its sport's kit, then its headgear word, each lowered into the words the passes read (the record
  * keeps the words alone), and the xeno make-up's bald cap. None ⇒ the hero as it is. */
 export const wornHero = (hero) => xenoWorn(wearHeadgear(kittedHero(hero)));
+function expandRealisticWardrobe(full, hero) {
+  const recipe = withSkin(withHeadwear(realisticExpand(full, hero), hero), hero);
+  if (!hero.outfit?.tailoring) return recipe;
+  const { outfit, language, value, fit } = fitOutfit(styledHero(hero).outfit, hero.outfit.tailoring);
+  return { ...fitDressShoes(recipe), tailoring: { version: 1, outfit: { style: outfit.style ?? 'casual' }, language, value, fit } };
+}
+
 /** expandPlan, except that an armour's head piece (a helm, a kabuto, a theme's helm) on the anime head refuses by
  * name: the piece is addressed on the landmark cranium, which the anime head does not carry. */
 function expandHeroAwarePlan(plan, hero, geocube = null) {
@@ -810,6 +820,9 @@ function realisticExpand(plan, hero) {
       wear.parts = fittedFront(wear.parts, S.rig, hero.outfit.pouchVolume);
     }
     wear.parts = anchorCrew(wear.parts, S.rig);
+    if (laws >= 91 && hero.form === 'realistic' && hero.outfit?.language?.top?.neckline === 'scoop' && wear.parts.top_body) {
+      wear.parts.top_body = { ...wear.parts.top_body, fittedArmholes: false, scoopTank: true };
+    }
     // what the expander placed on a worn piece (a row of buttons, an embroidered emblem, a painted trim) moved to the cloth
     // it is now (its alias), its stations' `u` shifted where the piece was merged (and turned, `k`, on a skirt carried
     // down from its coat: its hem the lowest `u`) and a limb's `run` taken as its `u`; with no window of its own, the
@@ -963,7 +976,10 @@ function realisticExpand(plan, hero) {
     // (a tone of another group, the leather's shade, read against the palette as it now stands)
     R.palette = readTones(R.palette);
     // (heeled shoes: the rig stands every pose in them)
-    if (W.stance) R.rig = { ...R.rig, stance: W.stance };
+    if (W.stance) {
+      R.rig = { ...R.rig, stance: W.stance };
+      Object.assign(R, fitHighHeels(R, w));
+    }
   }
   for (const w of handWords) { const B = realisticBuild(hero), RS = validateRig(S.rig); wearHands(R, hero, handwear(S, RS, B, bodyPartMap(S, RS, B), w, { id: w })); }
   if (shells?.tones) R.palette = { ...shells.tones, ...(R.palette || {}) };
@@ -1093,7 +1109,7 @@ function expandAware(plan, hero) {
   // (a hero's kit on the game body made as pieces on its cloth before the kernel bakes the rest: authored-kit.js; an
   // armour build's straps and ridges are its plates' own, stacked over them by the kernel)
   // (and the XENO MAKE-UP's appliances last, on the head the expansion made: lib/graph/xeno; none ⇒ the recipe as made)
-  try { const full = drawnPlan(compileOutfit(plan, { rounds: bodyRoundsOf(hero) })); return withXeno(hero?.form === 'realistic' ? withSkin(withHeadwear(realisticExpand(full, hero), hero), hero) : authoredWear(creatureHeadOn(expandPlan(full, hero && !isArmorBuild(hero.adorn) ? { kit: authoredKit } : {}), plan?.creatureHead), hero), hero); } catch (err) {
+  try { const full = drawnPlan(compileOutfit(plan, { rounds: bodyRoundsOf(hero) })); return withXeno(hero?.form === 'realistic' ? expandRealisticWardrobe(full, hero) : authoredWear(creatureHeadOn(expandPlan(full, hero && !isArmorBuild(hero.adorn) ? { kit: authoredKit } : {}), plan?.creatureHead), hero), hero); } catch (err) {
     if (hero?.head === 'anime' && isArmorBuild(hero.adorn) && /off cranium/.test(err.message)) {
       throw new Error("hero refused: adorn: this armour's head piece (a helm, a kabuto, or a theme's helm) is not fitted to the anime head yet; wear it with head 'landmark' or 'none', or choose a plate style with no head piece");
     }
@@ -1450,6 +1466,14 @@ export function validateHeroSpec(spec, { staleScale = false } = {}) {
   if (spec.faceMarks != null && spec.head !== 'anime') errs.push("faceMarks: requires head 'anime'");
   errs.push(...validateDressPaint(spec.paint));
   errs.push(...validateOutfit(spec.outfit));
+  if (spec.outfit?.tailoring !== undefined && (!isOutfitBuild(spec.outfit) || spec.form !== 'realistic'))
+    errs.push('outfit.tailoring requires a realistic hero and an outfit build');
+  const tank = spec.outfit?.language?.top;
+  if (tank?.neckline === 'scoop' && (spec.form !== 'realistic' || !(spec.physique?.laws >= 91) ||
+      tank.fit !== 'fitted' || tank.sleeve !== 'none' || tank.collar || (tank.hem ?? 'hip') !== 'hip' ||
+      spec.outfit.language.dress || spec.outfit.language.outer)) {
+    errs.push("outfit.language.top.neckline 'scoop' requires a realistic figure (laws 91+), fitted sleeveless hip top without collar, dress or outer layer");
+  }
   errs.push(...validateStylism(spec.stylism));
   errs.push(...readKit(spec.kit));
   // the HEADGEAR word (headgear/wear.js): a card the hero's body is fitted for, and the hero wearing it a hero the door takes
@@ -1873,6 +1897,8 @@ function dressedHero(hero) {
 }
 export function heroPlanOf(hero) {
   hero = dressedHero(henshinAppearance(hero));
+  // Apply the relative size on a transient plan. Reopening a saved hero must never compound it.
+  if (hero.outfit?.tailoring) hero = { ...hero, outfit: fitOutfit(hero.outfit, hero.outfit.tailoring).outfit };
   // the door's clips merge over the form's own (hero-gesture.js withHeroClips); the stand rides as a one-key `gesture`
   // clip listed first; the anime hero's default is read here, so a /hero/head switch takes it on or drops it; neither ⇒
   // the plan as it was

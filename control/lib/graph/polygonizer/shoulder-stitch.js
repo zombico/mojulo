@@ -51,6 +51,28 @@ export function fitShoulders(recipe) {
   return {...recipe,parts:{...recipe.parts,torso:{...t,stations,bind:{...t.bind,blend},sockets}}};
 }
 
+// Read the directed rim from the actual triangles so mirrored parts
+// and opposite loft windings get consistent outward-facing bridges.
+export function shoulderRim(mesh,set,first) {
+  const edges=new Map(), cut=[];
+  mesh.faces.forEach((tri,i)=>{
+    if (!tri.every(v=>set.has(v))) return;
+    cut.push(i);
+    tri.forEach((a,k)=>{
+      const b=tri[(k+1)%3], rev=b+'/'+a;
+      if (edges.has(rev)) edges.delete(rev);
+      else edges.set(a+'/'+b,[a,b]);
+    });
+  });
+  const next=new Map(edges.values()), loop=[first];
+  while (loop.length<=edges.size && next.has(loop.at(-1))) {
+    const v=next.get(loop.at(-1));
+    if (v===first) return loop.length===edges.size ? {loop,cut} : null;
+    loop.push(v);
+  }
+  return null;
+}
+
 export function stitchShoulders(mesh,parts) {
   const t=parts.torso, ids=new Map(mesh.pointIds.map((id,i)=>[id,i]));
   const remove=new Set(), extra=[], openings=[];
@@ -63,27 +85,7 @@ export function stitchShoulders(mesh,parts) {
     for (let i=start;i<=end;i++) for (let j=mid-half;j<=mid+half;j++) torso.add(point('torso',t,i,sign*j));
     for (let i=0;i<=bottom;i++) for (let j=0;j<=arm.slots.length/2;j++) cap.add(point(name,arm,i,-sign*j));
     if (torso.has(undefined)||cap.has(undefined)) continue;
-    // Read the directed rim from the actual triangles so mirrored parts
-    // and opposite loft windings get consistent outward-facing bridges.
-    function rim(set,first) {
-      const edges=new Map(), cut=[];
-      mesh.faces.forEach((tri,i)=>{
-        if (!tri.every(v=>set.has(v))) return;
-        cut.push(i);
-        tri.forEach((a,k)=>{
-          const b=tri[(k+1)%3], rev=b+'/'+a;
-          if (edges.has(rev)) edges.delete(rev);
-          else edges.set(a+'/'+b,[a,b]);
-        });
-      });
-      const next=new Map(edges.values()), loop=[first];
-      while (loop.length<=edges.size && next.has(loop.at(-1))) {
-        const v=next.get(loop.at(-1));
-        if (v===first) return loop.length===edges.size ? {loop,cut} : null;
-        loop.push(v);
-      }
-      return null;
-    }
+    const rim=(set,first)=>shoulderRim(mesh,set,first);
     const a=rim(torso,point('torso',t,end,sign*mid)), b=rim(cap,ids.get(name+'/back'));
     if (!a || !b) continue;
     for (const i of [...a.cut,...b.cut]) remove.add(i);

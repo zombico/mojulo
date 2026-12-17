@@ -1,0 +1,20 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cell atlas</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#e7f4fa;background:radial-gradient(ellipse at 46% 45%,#1d3447,#091426 64%,#040c17);font:14px/1.4 system-ui}
+main{height:100dvh;display:flex;flex-direction:column;padding:12px 14px;min-height:455px}
+#stage{position:relative;flex:1;min-height:0}canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab}
+nav,#options,label{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}
+button{font:inherit;font-size:13px;cursor:pointer;line-height:1.3;background:#15263ad9;color:inherit;border:1px solid #5972877a;border-radius:25px;padding:7px 11px}
+button:hover{border-color:#98eadb}button[aria-pressed=true]{background:#9ce8d9;color:#0b2a32}
+label{color:#bed5da;font-size:13px}input{width:110px;accent-color:#9ce8d9}output{color:white;font-variant-numeric:tabular-nums}
+footer{background:#0a1827c9;border-top:1px solid #294055;padding:10px 7px 0;margin-top:10px;min-height:79px}
+strong{font:500 16px Georgia;color:#ffdbac}p{margin:5px 0;color:#c2d6e6;font-size:13px}
+#label{position:absolute;pointer-events:none;transform:translate(-50%,-50%);white-space:nowrap;color:#ffebc6;font-size:12px;letter-spacing:.5px;background:#0a1728cb;padding:3px 10px;border-radius:20px}
+#options{gap:12px}#turn{margin-left:4px}
+@media(max-width:480px){main{padding:9px}button{font-size:12px;padding:6px 9px}#options{gap:5px}footer{min-height:99px}input{width:85px}}
+</style>
+<main><nav id="modes"></nav><div id="stage"><canvas aria-label="Interactive three-dimensional model. Drag to rotate or use Rotate."></canvas><div id="label" hidden></div></div>
+<div id="options"><button id="turn">Rotate ↻</button><button id="play">Pause</button></div>
+<footer><strong id="name"></strong><p id="caption"></p></footer><span hidden id="reading"></span></main>
+<script>/*SCENE*/</script></html>

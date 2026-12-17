@@ -731,14 +731,16 @@ export function listedRepeats(repeats) {
   return out;
 }
 
-export async function resolveHandoff(sketch, { what = 'level', land: landAs = 'mesh', clouds = true, leaves = 1, budget = 1, copies = 'nodes', stones: stonesAs = 'placed' } = {}) {
+export async function resolveHandoff(sketch, { prepareInterior, what = 'level', land: landAs = 'mesh', clouds = true, leaves = 1, budget = 1, copies = 'nodes', stones: stonesAs = 'placed' } = {}) {
   if (!(Number.isInteger(budget) && budget >= 1 && budget <= HANDOFF_BUDGET_MOST)) throw new Error(`handoff: budget is a whole multiple of the plants' budget, 1 to ${HANDOFF_BUDGET_MOST} (got '${budget}')`);
   if (!HANDOFF_COPIES.includes(copies)) throw new Error(`handoff: copies is ${HANDOFF_COPIES.join(' | ')} (got '${copies}')`);
   if (!(Number.isInteger(leaves) && leaves >= 1 && leaves <= HANDOFF_LEAVES_MOST)) throw new Error(`handoff: leaves is a whole multiple of a crown's clumps, 1 to ${HANDOFF_LEAVES_MOST} (got '${leaves}')`);
   if (!HANDOFF_WHATS.includes(what)) throw new Error(`handoff: what is ${HANDOFF_WHATS.join(' | ')} (got '${what}')`);
   if (!HANDOFF_STONES.includes(stonesAs)) throw new Error(`handoff: stones is ${HANDOFF_STONES.join(' | ')} (got '${stonesAs}')`);
   if (!HANDOFF_LANDS.includes(landAs)) throw new Error(`handoff: land is ${HANDOFF_LANDS.join(' | ')} (got '${landAs}')`);
-  const { payload, kind } = await resolveWorldScene(sketch, { unshaded: true, era: HANDOFF_ERA, handoff: true, ...(budget > 1 ? { floraBudget: budget } : {}) });
+  const { payload: source, kind } = await resolveWorldScene(sketch, { unshaded: true, era: HANDOFF_ERA, handoff: true, ...(budget > 1 ? { floraBudget: budget } : {}) });
+  const detail = kind === 'interior' && source && prepareInterior ? prepareInterior(source, sketch.manifest) : null;
+  const payload = detail?.payload ?? source;
   if (!payload) throw new Error(`handoff: '${sketch?.ref ?? sketch?.title ?? '?'}' resolves to no scene`);
   const land = payload.form?.land ?? null, hides = new Set(landHides(land));
   // (`land: 'field'`: the form render's land leaves as its field, heights and grounds for an engine's own terrain
@@ -753,7 +755,7 @@ export async function resolveHandoff(sketch, { what = 'level', land: landAs = 'm
   if (stonesAs === 'scatter' && !field) throw new Error(`handoff: stones: 'scatter' is by a field's scree: hand it off with land: 'field'`);
   if (stonesAs === 'scatter' && !field.grounds.some((G) => G.id === STONES_GROUND && G.share > 0)) throw new Error(`handoff: stones: 'scatter' is by a field's scree, and '${sketch?.ref ?? sketch?.title ?? '?'}' has none: hand it off with stones: 'placed'`);
   if (strewn) field = { ...field, stones: strewn };
-  const instances = [...(field ? parts.filter((s) => !fieldStandsForPart(s.name)) : parts), ...seaPlane(land), ...(strewn ? stoneSets.map((x) => ({ ...x, transforms: x.transforms.slice(0, 1) })) : stoneSets), ...floraInstances(payload.form?.flora, { leaves }), ...grassTuft(field, land?.grass?.base)];
+  const instances = [...(detail?.instances ?? []), ...(field ? parts.filter((s) => !fieldStandsForPart(s.name)) : parts), ...seaPlane(land), ...(strewn ? stoneSets.map((x) => ({ ...x, transforms: x.transforms.slice(0, 1) })) : stoneSets), ...floraInstances(payload.form?.flora, { leaves }), ...grassTuft(field, land?.grass?.base)];
   // (the painted faces the form's land stands for leave: the land is its parts above)
   const lamps = [...roomLamps(payload.form?.room), ...streetLamps(payload.faces)];
   // (`clouds: false`: the painted clouds' cards leave, for an engine that draws its own sky; the ledger says how many)
@@ -771,6 +773,14 @@ export async function resolveHandoff(sketch, { what = 'level', land: landAs = 'm
   // level lowered, as the page and the game read it: its contract and its hour are the lowered recipe's)
   const level = what === 'level' ? levelRecord(await levelSketch(sketch), handed) : null;
   // (the cast: a rigged body leaves as its figure, skinned, with every clip it plays; a primitive one as its mesh)
+  if (level && detail) {
+    level.environment.ambient ??= detail.ambient;
+    if (detail.daylight) {
+      level.environment.sky ??= { zenith:'#8db2d1', horizon:'#e3eefb' };
+      level.environment.sun ??= { direction:[.52,1,.59], color:[1,.91,.74], intensity:1.32 };
+    }
+    level.markers.unshift(...detail.cameras);
+  }
   const bodies = entityBodies(handed);
   // (`copies: 'list'`: an instance set's GLB carries its template and its FIRST copy's node only; every copy's place is
   // in `instances` for an adapter to write as a list its importer instances from (a city's stones are a million nodes

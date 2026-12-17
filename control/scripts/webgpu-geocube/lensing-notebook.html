@@ -1,0 +1,73 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One source, two images · Lensing lab</title>
+<style>
+*{box-sizing:border-box}
+body{background:radial-gradient(ellipse at 85% 0,#1b3546,transparent 65%),#080f1a;color:#eff6ff;font:16px/1.55 system-ui;margin:0;min-height:100vh}
+main{max-width:1100px;padding:5vh 4vw;margin:auto}
+header,nav,button,aside{display:flex;align-items:center;justify-content:space-between;gap:12px}
+small,output{font:12px monospace;letter-spacing:1px;color:#f2ca8f}
+h1{font:clamp(36px,5vw,64px)/1.08 Georgia;margin:30px 0 12px;letter-spacing:-1px}
+p{color:#bbcddc;margin:10px 0 24px}
+section{display:grid;grid-template-columns:1fr 2.1fr;gap:26px}
+aside{padding:0 8px;margin-bottom:10px}
+button,a{font:14px system-ui;border:1px solid #384d62;padding:11px 14px;color:inherit;background:transparent;text-decoration:none;border-radius:10px;cursor:pointer}
+button{width:100%;margin-bottom:7px}
+button span,output{color:#8dedeb;font:15px monospace}
+button:hover,a:hover,button[aria-pressed=true]{background:#173545;border-color:#66dcd7}
+article{border:1px solid #30475d;background:#0c1827;border-radius:16px;padding:20px;min-width:0}
+svg{width:100%;display:block;margin:10px 0}
+text{fill:#b7cad8;font:13px monospace;text-anchor:middle}
+article p{margin:8px 0 0;font-size:15px}
+details{margin-top:22px;border-top:1px solid #334956;padding-top:16px;color:#bdcddd;font-size:14px}
+summary{cursor:pointer;color:#f2ca8f}nav{flex-wrap:wrap}
+@media(max-width:740px){main{padding:22px 4vw}section{display:block}article{padding:12px;margin-top:14px}header{flex-wrap:wrap}small{font-size:11px}a{font-size:12px;padding:9px}#choices{display:grid;grid-template-columns:1fr 1fr;gap:6px}button{margin:0;padding:10px 9px}button span{font-size:13px}}
+</style>
+<main>
+<header><small>GRAVITATIONAL LENSING　 /　 LAB 02</small>
+<nav><a id="csv" download="Lensing.csv">Save data ↓</a><a download="Lensing-Exhibit.html" href="data:text/html;base64,{{EXHIBIT}}">Save WebGPU exhibit ↓</a></nav></header>
+<h1>One source, two images</h1>
+<p>What happens to the gap between the images when the lens gets heavier? Keep the observer 900 km from the center and the beacon 6° off axis. Choose a mass to compare it with the lightest lens.</p>
+<section>
+<div><aside><small>LENS MASS</small><small>IMAGE GAP</small></aside><div id="choices"></div></div>
+<article>
+<header><small>APPARENT POSITION</small><output id="reading" aria-live="polite"></output></header>
+<svg viewBox="0 0 600 220" role="img" aria-label="Angular positions of both images relative to the lens center. A dashed line marks the unlensed beacon.">
+<defs><radialGradient id="light"><stop stop-color="#ffe8ae"/><stop offset="1" stop-color="#e9a456" stop-opacity="0"/></radialGradient></defs>
+<path d="M300 18V184" stroke="#617589"/><path d="M352 28V184" stroke="#f2ca8f" stroke-dasharray="4 5"/>
+<text x="352" y="16" style="fill:#f2ca8f">Beacon +6°</text>
+<g id="rows"></g><g id="axis"></g>
+</svg>
+<p id="insight"></p>
+</article></section>
+<details><summary>How the experiment works</summary>
+<p>Each row shows angular positions on a common scale. The two points represent the first image on each side of a single, nonrotating mass. The dashed line marks the source direction without bending. We trace rays backward from a static observer to the same distant beacon. The gap is the difference between the signed angles. In the exhibit, “Sky separation” describes a single ray instead.</p>
+<p>The fixed 900 km is a Schwarzschild coordinate radius. Holding the radius fixed in multiples of the Schwarzschild radius would scale the observer distance with the mass, preserving the angular pattern. These six runs omit disk light and higher-order images. The artwork has no effect on the numbers.</p>
+<p>Each result was replayed from its saved recipe. Reducing the integration step fivefold changed each gap by less than 0.005°. Display values are rounded independently.</p></details>
+</main>
+<script>
+const runs={{SAMPLES}}, $=id=>document.getElementById(id), x=a=>300+a*260/30;
+$('axis').innerHTML=[-30,-20,-10,0,10,20,30].map(a=>`<text x="${x(a)}" y="206">${a}°</text>`).join('');
+function row({mass,pair:p},y,color){
+  const left=x(p.secondary),right=x(p.primary);
+  return `<g transform="translate(0 ${y})">
+  <path d="M40 0H560" stroke="#31465b"/><path d="M${left} 0H${right}" stroke="${color}" stroke-width="2"/>
+  <text x="300" y="-14" style="fill:${color}">${mass} M☉</text>
+  ${[p.secondary,p.primary].map(a=>`<circle cx="${x(a)}" r="15" fill="url(#light)"/><circle cx="${x(a)}" r="5" fill="${color}"/><text x="${x(a)}" y="24">${a.toFixed(2)}°</text>`).join('')}</g>`;
+}
+function select(i){
+  const r=runs[i],p=r.pair,gap=runs[0].pair.value;
+  $('rows').innerHTML=row(runs[0],63,'#ffd08c')+row(r,145,'#7eefeb');
+  $('reading').textContent=p.value.toFixed(2)+'° apart';
+  $('insight').textContent=i===0?'Both rows show the same lens. Try 20 solar masses. Would you expect four times the mass to give four times the gap?':
+    'At '+r.mass+' solar masses the two images are '+(p.value-gap).toFixed(2)+'° farther apart than at 5 solar masses. That’s '+(p.value/gap).toFixed(2)+' times the original gap.';
+  [...$('choices').children].forEach((b,n)=>b.setAttribute('aria-pressed',n===i));
+}
+runs.forEach(({mass,pair},i)=>{
+  const b=document.createElement('button');
+  b.innerHTML=mass+' M☉ <span>'+pair.value.toFixed(2)+'°</span>';
+  b.onclick=()=>select(i);$('choices').append(b);
+});
+$('csv').href='data:text/csv;charset=utf-8,'+encodeURIComponent(['mass_solar,radius_km,source_deg,primary_deg,secondary_deg,separation_deg',...runs.map(({mass,pair:p})=>[mass,900,p.sourceDeg,p.primary,p.secondary,p.value].join(','))].join('\n'));
+select(5);
+</script></html>

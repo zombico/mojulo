@@ -55,4 +55,4 @@ Pick the largest visible gap. For color revisit "paint". For layout read get_gam
 
 ## @vfx
 
-Check get_motion_vocab({id:"effect",vfx:{catalog:{name:"ward"}}}) by name. Reuse get_play_vocab({id:"play-elements"}) for actors or get_game_vocab({id:"sfx-ward"}) for placed visuals. For recipes use vfx:{recipe,who,event} plus to for beams. Schedule each then at its suggested beat. Preserve hit time.
+Use get_motion_vocab({id:"effect",vfx:{}}). Bind {orchestrate,who,event} plus to for beams. Put the returned then in play.cues once. Keep hits in gameplay. Consult direct-vfx for timing. Use get_play_vocab for actors and get_game_vocab for placed visuals.

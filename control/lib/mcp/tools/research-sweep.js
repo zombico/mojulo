@@ -4,7 +4,7 @@
  * Three forms. `{ ref, path, values }` varies any stored recipe at one JSON Pointer: a new sketch per value, all in one
  * new folder (variationSweep below). `{ ref, concept, n }` is a mangekyou order (lib/graph/mangekyou/): n visual
  * variants of the design in words, routed to the department that owns it, pass after pass (mangekyouSweep below).
- * `{ base, param, values }` is the mechanics experiment, below.
+ * `{ base, param, values }` is the mechanics or pulsar experiment, below.
  *
  * A parameter sweep is what every quantitative question actually is ("what happens to X as
  * I vary Y?"). The mechanics form runs that loop in one deterministic call: per swept value it
@@ -17,7 +17,7 @@
  * it, each run is bound into that book as a provenance-carrying `experiment` item and the plot as
  * a `sketch` item, no folder made, exactly as a book already in use expects.
  *
- * v0 sweeps mechanics-view DYNAMICS recipes only — the SI-honest, single-body scenarios
+ * Mechanics sweeps use DYNAMICS recipes only — the SI-honest, single-body scenarios
  * the sampler accepts. Orbit scenarios are presets with nothing numeric to sweep; the
  * non-SI views are excluded by the same honesty boundary get_exhibit's read-back enforces. Gates run
  * up front (the book when one is named, param allowlist, scenario measurable via a dry sample of
@@ -253,26 +253,72 @@ async function outlinesOf(base, variants, shapes = null) {
 
 const MANGEKYOU_KEYS = ['concept', 'n', 'at', 'principles', 'keep', 'reject', 'spread', 'roll', 'mint', 'by'];
 
-export async function runExperimentSweepHandler(input, _ctx) {
-  if (!input || typeof input !== 'object') {
-    throw new Error('run_experiment_sweep requires { ref, concept, n } (variations in words), { ref, path, values } (one value swept) or { base, param, values } (a mechanics experiment)');
+async function prepareSlits(base, param, vals, plotOutcome = 'fringeSpacing') {
+  if (base.scenario !== 'double-slit' || Object.keys(base).some(k => !['kind', 'scenario'].includes(k)) ||
+      param !== 'separation' || plotOutcome !== 'fringeSpacing')
+    throw Error('Use {kind:"quantum-view",scenario:"double-slit"} with separation in nm and fringeSpacing in sin θ.');
+  if (!Array.isArray(vals) || vals.length < MIN_POINTS || vals.length > MAX_POINTS || new Set(vals).size !== vals.length)
+    throw Error('Supply 2–12 distinct slit separations.');
+  const { slitModel } = await import('@/lib/graph/science-worlds/quantum/interference.js');
+  const { solveQuantum } = await import('@/lib/graph/science-worlds/quantum/solve');
+  const { mintQuantumView } = await import('@/lib/mcp/tools/quantum-view');
+  const models = new Map(vals.map(value => [value, slitModel(value)]));
+  for (const [value, model] of models) {
+    const check = solveQuantum({ model });
+    if (!check.held || !Number.isFinite(check.observed.fringes?.spacing))
+      throw Error(`Unresolved fringe spacing at ${value} nm. No runs saved.`);
   }
-  if (input.ref !== undefined) {
-    if (typeof input.ref !== 'string' || !input.ref) throw new Error('`ref` is a sketch ref');
-    if (input.research_ref !== undefined || input.base !== undefined) throw new Error('`ref` varies a stored recipe; `base` + `param` run a mechanics experiment. Pass one form.');
-    if (input.path === undefined && input.values === undefined) return mangekyouSweep(input);
-    const stray = MANGEKYOU_KEYS.filter((k) => input[k] !== undefined);
-    if (stray.length) throw new Error(`{ ref, path, values } sweeps one value; ${stray.join(', ')} belong to { ref, concept, n } (variations in words). Pass one form.`);
-    return variationSweep(input);
-  }
-  const { research_ref, base, param, values, outcome } = input;
-  // a research book already made (the retired form): the runs bind into it. Without one they land in a folder.
-  if (research_ref !== undefined && (!research_ref || typeof research_ref !== 'string')) throw new Error('`research_ref` names a research book already made; omit it and the runs land in one new folder');
-  const session = research_ref ? ResearchRepository.getSession(research_ref) : null;
-  if (research_ref && !session) throw new Error(`Research session '${research_ref}' not found.`);
-  if (!base || typeof base !== 'object') throw new Error('base is required — a mechanics-view recipe object ({ scenario, … })');
+  return { scenario: base.scenario, vals, plotOutcome, unitX: 'nm', unitY: 'Δ sin θ',
+    reading: 'observed.fringes.spacing in sin θ', run(value, title, folderRef) {
+      const minted = mintQuantumView({ model: models.get(value), title, folderRef });
+      return { minted, outcomes: { fringeSpacing: minted.observed.fringes.spacing } };
+    } };
+}
+
+async function prepareLens(base, param, vals, plotOutcome = 'imageSeparation') {
+  if (base.scenario !== 'lens-pair' || Object.keys(base).some(k => !['kind', 'scenario'].includes(k)) ||
+      param !== 'mass' || plotOutcome !== 'imageSeparation')
+    throw Error('Use {kind:"relativistic-view",scenario:"lens-pair"} with mass and imageSeparation. Observer at 900 km, source at 6 degrees.');
+  if (!Array.isArray(vals) || vals.length < MIN_POINTS || vals.length > MAX_POINTS ||
+      !vals.every(v => Number.isFinite(v) && v >= 5 && v <= 20) || new Set(vals).size !== vals.length)
+    throw Error('Supply 2–12 distinct masses from 5 to 20 solar masses.');
+  const { mintRelativisticView } = await import('@/lib/mcp/tools/relativistic-view');
+  const { lensModel } = await import('@/lib/graph/science-worlds/relativistic/lens-pair.js');
+  const { solveRelativistic } = await import('@/lib/graph/science-worlds/relativistic/solve');
+  const models = new Map(vals.map(value => {
+    const model = lensModel(value);
+    if (!solveRelativistic({ model }).held) throw Error('Lens model checks failed before minting.');
+    return [value, model];
+  }));
+  return { scenario: base.scenario, vals, plotOutcome, unitX: 'M☉', unitY: 'deg', reading: 'observed.imageSeparation in degrees', run(value, title, folderRef) {
+    const minted = mintRelativisticView({ model: models.get(value), dress: { compareSky: true, sky: 'stars' }, title, folderRef });
+    return { minted, outcomes: { imageSeparation: minted.observed.imageSeparation.value } };
+  } };
+}
+
+async function preparePulsar(base, param, vals, plotOutcome = 'peakAlignment') {
+  const { mintPulsarView } = await import('@/lib/mcp/tools/pulsar-view');
+  const { PULSAR_SCENARIOS } = await import('@/lib/graph/views/science/pulsar-view');
+  const { samplePulsar } = await import('@/lib/graph/science-worlds/stellar/pulse-samples.js');
+  const { scenario = 'oblique', exposure } = base;
+  if (!PULSAR_SCENARIOS.includes(scenario)) throw new Error('Unknown pulsar scenario.');
+  if (param !== 'inclination' || plotOutcome !== 'peakAlignment')
+    throw new Error('Pulsars support inclination and peakAlignment only (geometry, no flux).');
+  if (!Array.isArray(vals) || vals.length < MIN_POINTS || vals.length > MAX_POINTS ||
+      !vals.every(v => Number.isFinite(v) && v >= 0 && v <= 88) || new Set(vals).size !== vals.length)
+    throw new Error('Supply 2–12 distinct pulsar inclinations in degrees, from 0 to 88.');
+  if (exposure !== undefined && !(Number.isFinite(exposure) && exposure >= 0.4 && exposure <= 4))
+    throw new Error('Pulsar exposure must be in [0.4, 4].');
+  return { scenario, vals, plotOutcome, unitX: 'deg', unitY: 'dimensionless', reading: 'geometric alignment by phase (no flux)', run(inclination, title, folderRef) {
+    const minted = mintPulsarView({ scenario, exposure, scene: base.scene, viewBox: base.viewBox, inclination, title, folderRef });
+    const { peakAlignment } = samplePulsar(minted.recipe, 90);
+    return { minted, outcomes: { peakAlignment } };
+  } };
+}
+
+async function prepareMechanics(base, param, values, outcome) {
   if (base.kind !== undefined && base.kind !== 'mechanics-view') {
-    throw new Error(`run_experiment_sweep v0 sweeps mechanics-view recipes only (got kind '${base.kind}').`);
+    throw new Error(`Expected a mechanics-view or pulsar-view recipe (got kind '${base.kind}').`);
   }
   if (!SWEEPABLE_PARAMS.has(param)) {
     throw new Error(`param '${param}' is not sweepable. Sweepable params: ${[...SWEEPABLE_PARAMS].join(', ')}.`);
@@ -293,14 +339,53 @@ export async function runExperimentSweepHandler(input, _ctx) {
   sampleMechanicsPhysics({ ...base, [param]: vals[0] });
 
   const scenario = MEASURABLE_MECHANICS_SCENARIOS.includes(base.scenario) ? base.scenario : 'projectile';
-  const chartTitle = `${scenario}: ${plotOutcome} vs ${param}`;
+  return { scenario, vals, plotOutcome, unitY: OUTCOME_UNITS[plotOutcome], reading: 'SI series', run(value, title, folderRef) {
+    const minted = mintMechanicsView({ ...base, [param]: value, title, folderRef });
+    const measured = sampleMechanicsPhysics(minted.recipe);
+    const outcomes = Object.fromEntries(Object.entries(OUTCOMES).map(([k, fn]) => [k, fn(measured)]));
+    return { minted, outcomes };
+  } };
+}
+
+export async function runExperimentSweepHandler(input, _ctx) {
+  if (!input || typeof input !== 'object') {
+    throw new Error('run_experiment_sweep requires { ref, concept, n } (variations in words), { ref, path, values } (one value swept) or { base, param, values } (a quantitative experiment)');
+  }
+  if (input.design !== undefined) {
+    if (Object.keys(input).length !== 1) throw Error('Pass design alone.');
+    if(input.design?.lab==='biology'){
+      const {biologyLesson}=await import('./biology-lesson.js');
+      return biologyLesson(input.design);
+    }
+    const { buildNotebook } = await import('./experiment-notebook.js');
+    const { archive, ...summary } = await buildNotebook(input.design);
+    if(summary.plan?.catalog)summary.biology={design:{lab:'biology'}};
+    return summary;
+  }
+  if (input.ref !== undefined) {
+    if (typeof input.ref !== 'string' || !input.ref) throw new Error('`ref` is a sketch ref');
+    if (input.research_ref !== undefined || input.base !== undefined) throw new Error('`ref` varies a stored recipe; `base` + `param` run a quantitative experiment. Pass one form.');
+    if (input.path === undefined && input.values === undefined) return mangekyouSweep(input);
+    const stray = MANGEKYOU_KEYS.filter((k) => input[k] !== undefined);
+    if (stray.length) throw new Error(`{ ref, path, values } sweeps one value; ${stray.join(', ')} belong to { ref, concept, n } (variations in words). Pass one form.`);
+    return variationSweep(input);
+  }
+  const { research_ref, base, param, values, outcome } = input;
+  // a research book already made (the retired form): the runs bind into it. Without one they land in a folder.
+  if (research_ref !== undefined && (!research_ref || typeof research_ref !== 'string')) throw new Error('`research_ref` names a research book already made; omit it and the runs land in one new folder');
+  const session = research_ref ? ResearchRepository.getSession(research_ref) : null;
+  if (research_ref && !session) throw new Error(`Research session '${research_ref}' not found.`);
+  if (!base || typeof base !== 'object') throw new Error('base is required — a science recipe object ({ scenario, … })');
+  const prepare = new Map([
+    ['pulsar-view', preparePulsar], ['relativistic-view', prepareLens], ['quantum-view', prepareSlits],
+  ]).get(base.kind) ?? prepareMechanics;
+  const { scenario, vals, plotOutcome, run, unitX, unitY, reading } = await prepare(base, param, values, outcome);
+  const chartTitle = (prepare === preparePulsar ? 'Pulsar · ' : '') + `${scenario}: ${plotOutcome} vs ${param}`;
   const folder = session ? null : SketchFolderRepository.create({ name: (input.title ?? chartTitle).slice(0, 120) });
   const table = [];
   for (let index = 0; index < vals.length; index++) {
     const value = vals[index];
-    const minted = mintMechanicsView({ ...base, [param]: value, title: `${scenario} — ${param}=${value}`, ...(folder ? { folderRef: folder.ref } : {}) });
-    const measured = sampleMechanicsPhysics(minted.recipe);
-    const outcomes = Object.fromEntries(Object.entries(OUTCOMES).map(([k, fn]) => [k, fn(measured)]));
+    const { minted, outcomes } = run(value, `${scenario} — ${param}=${value}`, folder?.ref);
     if (!session) { table.push({ value, ref: minted.ref, outcomes }); continue; }
     const bound = await bindResearchItemHandler({
       research_ref,
@@ -317,7 +402,7 @@ export async function runExperimentSweepHandler(input, _ctx) {
     title: chartTitle,
     param,
     outcome: plotOutcome,
-    unitY: OUTCOME_UNITS[plotOutcome],
+    unitX, unitY,
     points: table.map((row) => ({ x: row.value, y: row.outcomes[plotOutcome] })),
   });
   const { ref: chartRef } = mintSketch({ title: chartTitle, manifest, ...(folder ? { folderRef: folder.ref } : {}) });
@@ -331,7 +416,7 @@ export async function runExperimentSweepHandler(input, _ctx) {
       outcome: plotOutcome,
       table,
       chart,
-      message: `Swept ${param} over ${vals.length} points: ${vals.length} runs and their plot in folder ${folder.ref}, each run reproducible from its recipe. Read a run's SI series with get_exhibit({ ref }); keep the finding by gathering the plot and your analysis into a stash.`,
+      message: `Swept ${param} over ${vals.length} points: ${vals.length} runs and their plot in folder ${folder.ref}, each run reproducible from its recipe. Read a run's ${reading} with get_exhibit({ ref }); keep the finding by gathering the plot and your analysis into a stash.`,
     };
   }
   const chartBound = await bindResearchItemHandler({
@@ -358,19 +443,17 @@ export function registerResearchSweepTools() {
   registerTool({
     name: 'run_experiment_sweep',
     description:
-      "Variations of one thing in a call; `ref` is unchanged, the variants minted into one new folder. `{ ref, concept, n }`: "
-      + "n visual takes on any design in words ('darker corrupted elites'): colour, size, silhouette, surface, detail; "
-      + 'freshly rolled, dispersed, routed to its department; `at` narrows, `principles` lock or bound, `keep`/`reject` '
-      + 'refs make the next pass, `mint: false` answers patches. `{ ref, path, values }`: one value at a JSON Pointer, '
-      + '2–12 values. `{ base, param, values }`: a mechanics-view experiment, per value a world and its SI outcomes, '
-      + 'then a plot of param vs `outcome`, in one folder.',
+      'Biology lessons: design:{lab:"biology"} lists routes. Add route and preview:true to plan. '
+      + '{ref,concept,n} creates visual variants in a folder. mint:false for patches. '
+      + '{ref,path,values} varies one JSON Pointer. {base,param,values} plots mechanics SI, pulsar-view peakAlignment by inclination, lens-pair imageSeparation by mass (5–20 M☉), double-slit fringeSpacing by separation (3–6.75 nm).',
     inputSchema: {
       type: 'object',
       properties: {
-        ref: { type: 'string', description: 'The sketch to vary (variations).' },
-        concept: { type: 'string', description: 'The variation, in words.' },
-        n: { type: 'integer', description: 'Variants, 1–12 (4).' },
-        at: { type: 'string', description: 'JSON Pointer narrowing the design.' },
+        design: { type: 'object', description: 'Biology route or steps+question+minutes. {} lists labs. {lab,values?,baseline?,question?,prediction?,preview?,lesson?:{band,minutes,objective,className}}' },
+        ref: { type: 'string' },
+        concept: { type: 'string', description: 'Variation.' },
+        n: { type: 'integer', description: '1–12 (4).' },
+        at: { type: 'string', description: 'Scope pointer.' },
         principles: { type: 'object', description: '{ lock, palette, bounds, axes, words, notes }.' },
         keep: { type: 'array', items: { type: 'string' }, description: 'Variant refs to turn from.' },
         reject: { type: 'array', items: { type: 'string' }, description: 'Variant refs to move from.' },
@@ -378,12 +461,12 @@ export function registerResearchSweepTools() {
         roll: { type: 'integer', description: 'Replays an order.' },
         mint: { type: 'boolean', description: 'false: patches only.' },
         by: { type: 'string', description: "'user' or a department." },
-        path: { type: 'string', description: 'JSON Pointer to the value to vary; the recipe must already set it.' },
+        path: { type: 'string', description: 'Existing JSON Pointer.' },
         title: { type: 'string', description: 'Folder name.' },
-        base: { type: 'object', description: "The mechanics-view recipe held constant, e.g. { scenario: 'projectile', v0: 18, angle: 45 }." },
-        param: { type: 'string', enum: ['v0', 'angle', 'g', 'mu', 'length', 'height', 'mass', 'k', 'amplitude', 'radius', 'curl', 'spin', 'diameter', 'density'], description: 'The mechanics knob to vary.' },
-        values: { type: 'array', description: '2–12 values, one variant each.' },
-        outcome: { type: 'string', enum: ['flightTime', 'range', 'maxHeight', 'maxSpeed', 'curl'], description: "What the experiment's plot charts (default 'flightTime')." },
+        base: { type: 'object', description: "Recipe or {kind,scenario}: quantum-view/double-slit, relativistic-view/lens-pair, pulsar-view/oblique." },
+        param: { type: 'string', enum: [...SWEEPABLE_PARAMS, 'inclination', 'separation'], description: 'Pulsar angles 0–88°.' },
+        values: { type: 'array', description: '2–12 values.' },
+        outcome: { type: 'string', enum: [...Object.keys(OUTCOMES), 'peakAlignment', 'imageSeparation', 'fringeSpacing'], description: "Defaults by model." },
       },
     },
     handler: runExperimentSweepHandler,

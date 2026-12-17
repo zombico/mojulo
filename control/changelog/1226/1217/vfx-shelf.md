@@ -36,3 +36,4 @@
 - Every ranked OEM family now suggests a directed score. Contact stays immediate, beams keep target and flight ownership, movement follows its travelling status, and summon scores preserve their original reveals.
 
 - Run OEM scores on the simulation clock in play cues. Follow individual beats with native reactions, inherit Studio defaults and direct secondary timing and placement. Added the direct-vfx catalyst.
+- Integrated the pre-draw frame budget, GeoCube Taiji pass and preset stamps. Unstyled dust shares the glow map while authored stamps retain their texture. Checked both together and refreshed the two overlapping scene hashes.

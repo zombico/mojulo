@@ -1,0 +1,153 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Biology Studio</title>
+<style>
+*{box-sizing:border-box}body{background:#f5f6f3;color:#192e30;font:15px/1.46 system-ui;margin:0}main{max-width:1450px;margin:auto;padding:22px 4%}
+header,nav,.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}header,.spread{justify-content:space-between}
+small{font:600 12px monospace;letter-spacing:1.6px;text-transform:uppercase;color:#216c66}
+h1,h2{font:400 clamp(28px,3.35vw,49px)/1.12 Georgia;margin:18px 0}h2{font-size:31px;margin:12px 0}
+button,select,input,textarea{border:1px solid #c6d5d1;background:white;border-radius:10px;font:inherit;color:inherit;padding:9px 12px;max-width:100%}
+button,select{cursor:pointer;font-size:14px}button:hover{border-color:#328578}
+button[aria-pressed=true],.primary{background:#145c54;color:white;border-color:#145c54}
+button:disabled{opacity:.4;cursor:default}#stops button{border-radius:25px}
+article{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(290px,1fr);gap:20px;margin:19px 0}
+iframe{border:none;width:100%;height:clamp(515px,65vh,820px);display:block;border-radius:20px;background:#0b1220}
+aside,details,#editor{border:1px solid #d9e2df;background:white;border-radius:18px;padding:20px}p{margin:10px 0}
+#limit,footer,#bridge{font-size:14px;color:#506867}#bridge{border-left:3px solid #81c7b6;padding-left:12px}
+textarea{width:100%;resize:vertical;background:#f6f9f7;display:block;margin:8px 0}
+footer{padding:25px 0}summary{cursor:pointer;font-weight:600}details{margin-top:14px}
+#editor{margin-top:15px}#q{flex:1;min-width:180px}#editor .row{margin-top:10px}
+#status{color:#9b3721}#chain{color:#216c66}#time{white-space:nowrap}#readings{white-space:pre-line;color:#216c66;font-size:14px}
+[hidden]{display:none!important}
+@media(max-width:850px){article{display:block}aside{margin-top:12px}iframe{height:530px}iframe.native{height:min(530px,66vw)}main{padding:16px 3%}button{font-size:13px;padding:8px 10px}header small{width:100%}#q{width:100%;flex:auto}}
+</style>
+<main>
+<header><small>Life sciences　 /　 <span id="time"></span></small><nav id="teacher" hidden><span class="row" id="routes"></span><button id="edit">Design lesson</button></nav></header>
+<div id="editor" hidden>
+<small>Build a connected lesson</small>
+<div class="row"><input aria-label="Question" id="q" maxlength="160"><label>Minutes <input type="number" id="mins" min="10" max="120"></label></div>
+<p id="chain"></p>
+<div class="row"><select id="more" aria-label="Next study"></select><button id="add">Add study</button><button id="undo">Remove last</button><button id="clear">Start over</button></div>
+<p>Only connected studies appear. Check the question against the studies you choose. Applying a new lesson clears the current notes.</p>
+<div class="row"><button class="primary" id="apply">Apply lesson</button><button id="recipe">Save recipe</button><button id="publish">Save student HTML</button></div><p id="status" role="status"></p>
+</div>
+<h1 id="title"></h1><p id="objective" hidden></p>
+<nav id="stops"></nav>
+<details id="prediction"><summary>Before you start · Predict in 2 minutes</summary><textarea id="predict" aria-label="Prediction" rows="2" placeholder="I predict…"></textarea></details>
+<article><div><iframe title="Interactive study" sandbox="allow-scripts allow-downloads"></iframe><p id="limit"></p></div>
+<aside>
+<small id="kind"></small><h2 id="name"></h2><p id="bridge"></p><p id="carry" hidden style="color:#12665d;background:#e7f5f1;padding:12px;border-radius:10px"></p><p id="task"></p>
+<button id="measure" hidden>Record measurements</button><p aria-live="polite" id="readings"></p>
+<label><strong>Observation</strong><textarea id="note" rows="4" placeholder="What did you observe or measure?"></textarea></label>
+<div class="row spread"><button id="prev">Back</button><button id="next" class="primary">Next study →</button></div>
+</aside></article>
+<details id="exit"><summary>Connect the evidence · Explain in 2 minutes</summary>
+<p>Answer the original question using evidence from two studies. Identify one limit of the models.</p>
+<textarea id="conclusion" rows="4" aria-label="Conclusion"></textarea></details>
+<div class="row spread"><p>Save your work before closing the page.</p><button id="save" class="primary">Save notebook ↓</button></div>
+<footer>Studies authored by Astra. Mojulo’s creator initiated the research and approved its overall direction. <br>Made with Mojulo</footer>
+</main>
+<script id="data" type="application/json">DATA_HERE</script>
+<script>
+const $=id=>document.getElementById(id),raw=document.documentElement.outerHTML;
+const {studio,selection,nodes,assets,links,routes}=JSON.parse($('data').textContent);
+/*PLAN*/
+let session={};
+let plan=selection,index=0,draft=[],notes={},samples={},epoch=0;
+function save(name,content,type='text/plain'){
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);
+}
+function button(parent,text,click,pressed){
+ const el=document.createElement('button');el.textContent=text;el.onclick=click;
+ el.setAttribute('aria-pressed',pressed);$(parent).append(el);
+}
+async function show(i){
+ const seq=++epoch;index=i;
+ const {id,bridge,minutes}=plan.stops[i],node=nodes[id];
+ $('stops').replaceChildren();
+ plan.steps.forEach((key,j)=>button('stops',(j+1)+'　'+nodes[key].name,()=>show(j),j===i));
+ $('name').textContent=node.name;$('bridge').textContent=bridge;$('bridge').hidden=!bridge;
+ $('kind').textContent=node.type+' · '+minutes+' min';
+ $('task').textContent=node.prompt;$('limit').textContent=node.scaleLabel+'  /  '+node.limit;
+ $('carry').hidden=!session.summary||!['blood','animal','energy'].includes(id);
+ $('carry').textContent='Your oxygen trial · '+(session.summary||'');
+ $('note').value=notes[id]||'';$('prev').disabled=i===0;
+ $('next').textContent=i===plan.steps.length-1?'Explain →':'Next study →';
+ const frame=document.querySelector('iframe');
+ $('measure').textContent=node.atlas&&id!=='leaf'?'Record view':'Record measurements';
+ $('measure').hidden=!!node.illustration;$('readings').textContent=(samples[id]||[]).join('\n\n');
+ frame.title=node.name;frame.srcdoc='<body style="color:white;font:16px system-ui">Loading…</body>';
+ try{
+  const bytes=Uint8Array.from(atob(assets[id]),v=>v.charCodeAt(0));
+  const page=await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+  const state=id==='exchange'?session.exchange:id==='transport'?{...session.exchange,...session.transport}:null;
+  const init=state?'<script>window.lessonState='+JSON.stringify(state)+';<\/script>':'';
+  if(seq===epoch)frame.srcdoc=page.replace('<meta charset="utf-8">',tag=>tag+init);
+ }catch(e){if(seq===epoch)frame.srcdoc='<body style="color:white">Use a current browser with gzip decompression.</body>'}
+}
+function start(p){
+ plan=p;session={};notes={};samples={};$('predict').value=$('conclusion').value='';$('exit').open=false;
+ $('title').textContent=p.question;$('time').textContent=p.minutes+' min';
+ $('objective').textContent=[p.lesson?.className,p.lesson?.objective].filter(Boolean).join(' · ');
+ $('objective').hidden=!$('objective').textContent;
+ document.title=p.question;
+ $('routes').replaceChildren();
+ for(const r of routes)button('routes',r.title,()=>{if(canChange()){start(planBiology(r));$('editor').hidden=true}},r.question===p.question);
+ show(0);
+}
+function canChange(){return !(Object.keys(samples).length||$('predict').value||$('conclusion').value||Object.values(notes).some(Boolean))||confirm('Changing lessons will clear these notes. Continue?')}
+$('measure').onclick=()=>document.querySelector('iframe').contentWindow.postMessage('measure','*');
+window.addEventListener('message',({source,data})=>{
+ const id=plan.steps[index];
+ if(source!==document.querySelector('iframe').contentWindow||data?.study!==id)return;
+ if(data.state && (id==='exchange'||id==='transport')){
+  const keys=id==='exchange'?['air','area','thickness']:['flow','demand','step'];
+  if(!keys.every(k=>Number.isFinite(data.state[k])))return;
+  const values=Object.fromEntries(keys.map(k=>[k,data.state[k]]));
+  if(id==='exchange'&&JSON.stringify(values)!==JSON.stringify(session.exchange)){
+   delete session.summary;delete session.transport;
+  }
+  session[id]=values;
+  if(id==='transport'&&typeof data.summary==='string')session.summary=data.summary.slice(0,150);
+  return;
+ }
+ if(nodes[id].illustration||data?.study!==id||
+    typeof data.reading!=='string'||data.reading.length>500)return;
+ const prefix=nodes[id].atlas||id==='mirror'?nodes[id].type+' · '+(id==='mirror'?'mathematical analogy · ':''):'';
+ (samples[id]??=[]).push(prefix+data.reading);
+ $('readings').textContent=samples[id].join('\n\n');
+});
+$('note').oninput=()=>notes[plan.steps[index]]=$('note').value;
+$('prev').onclick=()=>show(index-1);
+$('next').onclick=()=>{if(index+1<plan.steps.length)show(index+1);else{$('exit').open=true;$('conclusion').focus()}};
+$('save').onclick=()=>save('Biology-notebook.txt',[plan.question,'Prediction',$('predict').value,...plan.stops.flatMap(({id,bridge})=>[nodes[id].name,bridge,nodes[id].prompt,...(samples[id]||[]),notes[id]||'—',nodes[id].limit]),'Conclusion',$('conclusion').value].join('\n\n'));
+function choices(){
+ $('status').textContent='';$('chain').textContent=draft.map(id=>nodes[id].name).join(' → ')||'Choose a starting study.';
+ $('more').replaceChildren();
+ for(const [id,n] of Object.entries(nodes))if((draft.length||Object.keys(links).some(key=>key.startsWith(id+'-')))&&!draft.includes(id)&&(!draft.length||links[draft.at(-1)+'-'+id]))$('more').add(new Option(n.name,id));
+ $('add').disabled=$('more').disabled=!$('more').length;$('undo').disabled=!draft.length;
+}
+if(studio){
+ $('teacher').hidden=false;
+ $('edit').onclick=()=>{
+  $('editor').hidden=!$('editor').hidden;
+  draft=[...plan.steps];$('q').value=plan.question;$('mins').value=plan.minutes;choices();
+ };
+ $('add').onclick=()=>{draft.push($('more').value);choices()};
+ $('undo').onclick=()=>{draft.pop();choices()};
+ $('clear').onclick=()=>{draft=[];choices()};
+ for(const id of ['apply','publish','recipe'])$(id).onclick=()=>{
+  try{
+   const design={steps:draft,question:$('q').value,minutes:Number($('mins').value)},p=planBiology(design);
+   if(plan.lesson)design.lesson=p.lesson=plan.lesson;
+   $('status').textContent='';
+   if(id==='apply'){if(canChange()){start(p);$('editor').hidden=true}return}
+   if(id==='recipe'){save('Lesson.json',JSON.stringify({design:{lab:'biology',...design}},null,2),'application/json');return}
+   const pick=obj=>Object.fromEntries(draft.map(key=>[key,obj[key]]));
+   const data={studio:false,selection:p,nodes:pick(nodes),assets:pick(assets),routes:[],links:{}};
+   const html=raw.replace(/(<script id="data" type="application\/json">)[\s\S]*?(<\/script>)/,(_,a,b)=>a+JSON.stringify(data).replaceAll('<','\\u003c')+b);
+   save('Student.html','<!doctype html>'+html,'text/html');
+  }catch(e){$('status').textContent=e.message}
+ };
+}
+start(plan);
+</script></html>

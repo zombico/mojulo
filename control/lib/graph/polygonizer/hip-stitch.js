@@ -43,10 +43,12 @@ export function stitchHips(mesh, parts) {
   // the two shells. The middle of the inner leg turns up toward the seat.
   const crotch = vertices[index.get('pelvis/back')][2];
   const width = Math.abs(vertices[at('thighR', 0, 'front')][0]);
-  const waist = pelvis.stations.findIndex((_, i) => z('pelvis', i) > crotch + 0.31 * width);
-  const leg = thighR.stations.findIndex((_, i) => z('thighR', i) < crotch + 0.19 * width);
+  // The widened clothing envelope may already cross the threshold on
+  // a cap row. Search only rows that can carry the shared bridge.
+  const waist = pelvis.stations.findIndex((_, i) => i >= 2 && z('pelvis', i) > crotch + 0.31 * width);
+  const leg = thighR.stations.findIndex((_, i) => i >= 1 && z('thighR', i) < crotch + 0.19 * width);
   if (waist < 2 || leg < 1 || thighL.slots.length !== thighR.slots.length) {
-    throw new Error('hip stitch: missing pelvic or thigh boundary');
+    throw new Error('hip stitch: missing pelvic or thigh boundary, waist='+waist+', leg='+leg);
   }
   const remove = new Set();
   for (const [name, count] of [['pelvis', waist], ['thighR', leg], ['thighL', leg]]) {
