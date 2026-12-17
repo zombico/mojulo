@@ -45,6 +45,14 @@ button:disabled{opacity:.45;cursor:default}@media(max-width:440px){footer .tools
 #progress{width:clamp(60px,12vw,200px);height:6px;accent-color:#ffcf41}
 #highlights{border-color:#ffcf41}
 #director [hidden]{display:none}
+#desk:not([hidden]){display:flex;align-items:center;gap:12px;min-height:39px;background:linear-gradient(105deg,#192d50,#0a1831 70%);padding:4px 2vw;border-top:1px solid #385277;--accent:#ffcf41}
+#desk #air{font:900 11px system-ui;text-transform:uppercase;letter-spacing:.1em;background:var(--accent);color:#081731;padding:4px 9px;transform:skew(-7deg)}
+#words{font:700 clamp(12px,1.5vw,18px) system-ui}
+#detail{color:var(--accent);font:700 13px system-ui;white-space:nowrap}
+#meter{width:42px;height:18px;background:repeating-linear-gradient(90deg,var(--accent) 0 3px,transparent 3px 6px);clip-path:polygon(0 30%,14% 30%,14% 8%,28% 8%,28% 38%,42% 38%,42% 0,57% 0,57% 22%,72% 22%,72% 10%,85% 10%,85% 33%,100% 33%,100% 67%,85% 67%,85% 90%,72% 90%,72% 78%,57% 78%,57% 100%,42% 100%,42% 62%,28% 62%,28% 92%,14% 92%,14% 70%,0 70%);transform:scaleY(calc(.24 + var(--level)*.76))}
+#voice{margin-left:auto;padding:5px 11px;white-space:nowrap}
+@media(max-width:580px){#meter{display:none}#desk:not([hidden]){gap:6px}#detail{font-size:11px}#voice{padding:5px}}
+@media(prefers-reduced-motion:reduce){#meter{transform:none}}
 </style>
 <header><div class="brand"><canvas id="sun" width="96" height="96"></canvas><div><small>SOLAR FESTIVAL</small><b>Venue Gallery</b></div></div>
 <div class="tools"><button id="watch">Watch</button><button id="play">Play</button></div><nav></nav></header>
@@ -74,9 +82,11 @@ button:disabled{opacity:.45;cursor:default}@media(max-width:440px){footer .tools
 <div id="angle"></div><div id="result"></div>
 </div>
 <div id="error">Building the stadium…</div></main>
+<section id="desk" aria-label="Commentary" hidden><strong id="air">Live</strong><i id="meter" aria-hidden="true"></i><span id="words" role="status"></span><span id="detail"></span><button id="voice" aria-pressed="false">Voice off</button></section>
 <footer><div class="tools"><button id="tv">Broadcast</button><button id="wide">Stadium</button><button id="stands">Stands</button><button id="fans">Fans</button><button id="light" title="Cycle lighting">Day</button><button id="pause">Pause</button><button id="restart">Restart</button></div><div id="hint"></div><div id="pad"></div></footer>
 <script type="importmap">/*modules*/</script>
 <script type="module">
+import {revealChapter,boardCall,matchCall,onAir,trackCalls} from 'arena/broadcast/commentary.js';
 import {meetHighlights} from 'arena/broadcast/highlights.js';
 import {ballShot} from 'arena/stadium/ball-director.js';
 import {recordJump,recordRace,raceEdit,raceFrame,raceShot,screenAt} from 'arena/stadium/race-director.js';
@@ -290,6 +300,81 @@ const reduce=window.matchMedia('(prefers-reduced-motion: reduce)');
 // A reel owns a disposable channel. Its clock, input, calls and game state
 // are isolated from both the cached exhibition and the player's session.
 let reel=null;
+// All output follows the source clock. Only a new call can start a sound.
+const bank=/*voices*/,voice=$('#voice'),audio=new Audio();
+let talking=false,lastSpoken=null;
+function silence(){
+ audio.pause();
+ lastSpoken=null;
+}
+voice.hidden=!Object.keys(bank).length;
+voice.onclick=()=>{
+ talking=!talking;
+ voice.textContent=talking?'Voice on':'Voice off';
+ voice.setAttribute('aria-pressed',talking);
+ if(!talking)silence();
+ else if(!paused&&active.cue)speak(active.cue);
+};
+function speak(c){
+ if(!talking||!bank[c.text]||lastSpoken===c.key)return;
+ lastSpoken=c.key;
+ audio.src='data:audio/mpeg;base64,'+bank[c.text];
+ audio.play().catch(e=>{
+  if(e.name==='AbortError')return;
+  talking=false;voice.textContent='Voice unavailable';voice.setAttribute('aria-pressed','false');
+ });
+}
+function resetFeed(slot){
+ silence();
+ slot.cue=null;
+ slot.feed=[];
+ slot.cursor=slot.event.type==='holo'?slot.api.seen.length:slot.api.state?.calls?.length||0;
+}
+function commentate(slot){
+ const {event,api,edit,tape}=slot;
+ const names=event.cfg.broadcast?.names;
+ const clip=reel?.clips[reel.index];
+ let time=slot.elapsed;
+ if(tape){
+  time=slot.sample.t;
+  if(slot.callEdit!==edit){
+   slot.callEdit=edit;
+   slot.feed=trackCalls(tape,names,edit.highlight);
+  }
+ }else{
+  const board=event.type==='holo',history=board?api.seen:api.state.calls;
+  if(slot.cursor>history.length){slot.cursor=0;slot.feed=[]}
+  while(slot.cursor<history.length){
+   const item=history[slot.cursor++];
+   if(!board&&clip&&item.f!==clip.frame)continue;
+   const call=board?boardCall(item,time,api.line.at(-1),api.resultReason()):
+    matchCall(item,names,time-(api.state.f-item.f)/60);
+   if(call)slot.feed.push(call);
+  }
+ }
+ const start=tape?(clip?.start??edit.span[0]):0;
+ const c=slot.cue=onAir(slot.feed,time,start);
+ if(reel&&!reel.done){
+  if(revealChapter(clip,c))reel.revealed=c.kind;
+  const caption=reel.revealed==='offside'?'Offside':reel.revealed?clip.title:event.type==='holo'?'Move '+clip.at:event.title;
+  const title=(reel.index+1)+' / '+reel.clips.length+'   ·   '+caption;
+  if($('#chapter').textContent!==title)$('#chapter').textContent=title;
+ }
+ const color={anime:'#ff9058',arcade:'#61f2ff',realistic:'#ffcf41'}[$('#style').value];
+ const desk=$('#desk');
+ desk.style.setProperty('--accent',color);
+ desk.style.setProperty('--level',c?c.energy.toFixed(2):'0');
+ const id=event.id+(reel||edit?.highlight?'Replay':'Live')+(c?.key||'')+(c?.detail||'');
+ if(desk.dataset.call!==id){
+  desk.dataset.call=id;
+  $('#air').textContent=reel||edit?.highlight?'Replay':'Live';
+  $('#words').textContent=c?.text||event.title;
+  $('#detail').textContent=c?.detail||'';
+ }
+ if(c&&!paused&&!reel?.done&&c.age<.22)speak(c);
+ return c||{energy:0,side:0};
+}
+
 function disposeSlot(old){
  old.layer.remove();world.remove(old.group);
  const resources=new Set();
@@ -298,7 +383,7 @@ function disposeSlot(old){
 }
 function cueClip(){
  const r=reel,c=r.clips[r.index];
- r.age=0;active.live=null;
+ r.age=0;r.revealed=false;active.live=null;
  if(active.tape){
   active.edit=raceEdit(active.tape,$('#style').value,!!c.highlight,reduce.matches);
   active.elapsed=screenAt(active.edit,c.start);
@@ -314,13 +399,14 @@ function cueClip(){
   r.duration=c.out-c.start;
  }
  paused=false;
- $('#chapter').textContent=(r.index+1)+' / '+r.clips.length+'   ·   '+c.title;
+ resetFeed(active);active.callEdit=null;
+ $('#chapter').textContent=(r.index+1)+' / '+r.clips.length+'   ·   '+active.event.title;
  $('#progress').value=0;
  update();
 }
 function leaveReel(){
  if(!reel)return;
- disposeSlot(active);
+ silence();disposeSlot(active);
  active=reel.source;paused=reel.paused;reel=null;
  active.group.visible=true;update();screenFeed();
 }
@@ -355,7 +441,7 @@ function recut(highlight,preserve=false){
  slot.elapsed=preserve?screenAt(slot.edit,t):0;
  slot.sample=raceFrame(slot.tape,slot.edit,slot.elapsed);
  if(reel)reel.duration=reel.age+screenAt(slot.edit,reel.clips[reel.index].out)-slot.elapsed;
- if(!preserve)paused=false;
+ if(!preserve){silence();paused=false}
  fans=stands=overview=false;
  update();
 }
@@ -366,7 +452,7 @@ $('#style').onchange=()=>{
 $('#finish').onclick=()=>recut(true);
 $('#full').onclick=()=>recut(false);
 $('#seek').oninput=e=>{
- active.naturalEnd=false;active.elapsed=+e.target.value;
+ silence();active.naturalEnd=false;active.elapsed=+e.target.value;
  paused=true;overview=fans=stands=false;update();
 };
 reduce.addEventListener('change',()=>{if(active?.edit)recut(active.edit.highlight,true)});
@@ -452,12 +538,7 @@ function showFrame(slot,dt){
  $('#seek').value=slot.elapsed;
  $('#elapsed').textContent=slot.elapsed.toFixed(1)+' / '+slot.edit.tl.length.toFixed(1)+' s';
  if(!reel&&!paused&&slot.elapsed>=slot.edit.tl.length){slot.naturalEnd=!slot.edit.highlight;paused=true;update()}
- if(slot.tape.jump&&!slot.edit.highlight){
-  const mark=slot.tape.calls.findLast(c=>c.kind==='mark'&&c.f<=slot.sample.frame.f);
-  return {energy:mark?Math.exp(-(slot.sample.t-mark.f/60)*1.8):0,side:0};
- }
- const age=slot.sample.t-slot.tape.finish;
- return {energy:age<0?0:Math.exp(-age*.75),side:0};
+
 }
 
 function display(){
@@ -517,6 +598,7 @@ function mount(event,key){
   slot.edit=raceEdit(slot.tape,$('#style').value,false,reduce.matches);
   slot.sample=raceFrame(slot.tape,slot.edit,0);
  }
+ slot.feed=[];slot.cursor=0;
  cache.set(key,slot);return slot;
 }
 function resize(){
@@ -529,6 +611,8 @@ function resize(){
 }
 const pressed=(b,on)=>b.setAttribute('aria-pressed',on);
 function update(){
+ $('#desk').hidden=playing;
+ if(paused)audio.pause();
  filmControls();
  pressed($('#play'),playing);pressed($('#watch'),!playing);pressed($('#fans'),fans);pressed($('#wide'),overview&&!stands&&!fans);pressed($('#stands'),stands);pressed($('#tv'),!overview);
  $('#pause').textContent=reel?.done?'Replay':paused?'Resume':'Pause';
@@ -538,7 +622,7 @@ function update(){
  active.layer.inert=paused||overview||!!reel;active.layer.style.visibility=overview||active.tape?'hidden':'visible';
 }
 function select(event,restart=false){
- leaveReel();
+ silence();leaveReel();
  const key=event.id+'-'+playing;
  if(active){
   active.input.dispatchEvent(new Event('blur'));active.group.visible=false;active.layer.style.visibility='hidden';
@@ -562,7 +646,7 @@ for(const event of events){
 $('#play').onclick=()=>{playing=true;fans=false;stands=false;overview=false;select(active.event,true)};
 $('#watch').onclick=()=>{playing=false;select(active.event)};
 $('#restart').onclick=()=>select(active.event,true);
-$('#pause').onclick=()=>{if(reel?.done)return startReel();active.naturalEnd=false;if(active.edit&&active.elapsed>=active.edit.tl.length)active.elapsed=0;paused=!paused;active.input.dispatchEvent(new Event('blur'));update()};
+$('#pause').onclick=()=>{if(reel?.done)return startReel();if(paused&&audio.currentTime>0&&!audio.ended&&lastSpoken===active.cue?.key&&talking)audio.play().catch(()=>{});active.naturalEnd=false;if(active.edit&&active.elapsed>=active.edit.tl.length)active.elapsed=0;paused=!paused;active.input.dispatchEvent(new Event('blur'));update()};
 $('#fans').onclick=()=>{fans=true;overview=true;stands=false;update()};
 $('#stands').onclick=()=>{fans=false;overview=true;stands=true;update()};
 $('#wide').onclick=()=>{fans=false;stands=false;overview=true;update()};
@@ -595,22 +679,23 @@ function frame(now){
   }else active.resultHold=0;
  }
  if(reel&&!paused){
-  if(reel.age>=reel.duration-1e-6)nextClip();
+  // Let the last syllable clear before a cut. Cap the hold if decoding stalls.
+  const tail=talking&&!audio.paused&&!audio.ended&&reel.age<reel.duration+1.2;
+  if(reel.age>=reel.duration-1e-6&&!tail)nextClip();
   if(!paused){
    reel.age+=dt;
    $('#progress').value=Math.min(1,reel.age/reel.duration);
   }
  }
- let replayResponse;
- if(active.tape)replayResponse=showFrame(active,paused?0:dt);
- else if(!paused){active.elapsed+=dt;active.step(active.elapsed)}
- if(active.event.type==='holo'){
+ if(active.tape)showFrame(active,paused||reel&&reel.age>reel.duration+dt?0:dt);
+ else if(!paused&&(!reel||reel.age<=reel.duration+dt)){active.elapsed+=dt;active.step(active.elapsed)}
+ if(playing&&active.event.type==='holo'){
   active.beats??=[];
   const seen=active.api.seen;
   if(seen.length<active.beats.length)active.beats=[];
   while(active.beats.length<seen.length)active.beats.push({kind:seen[active.beats.length]});
  }
- const reaction=replayResponse||active.response(active.beats||active.api.state.calls,active.elapsed);
+ const reaction=playing?active.response(active.beats||active.api.state.calls,active.elapsed):commentate(active);
  animateCrowd(active.sample?.t??active.elapsed,reaction,overview&&!stands&&!fans&&reaction.energy<.18,fans,[1,.88,.61][hour]);
  stand.color.setRGB(1,1-reaction.energy*.25,1-reaction.energy*.65);
  if(now-tick>150){screenFeed();tick=now}
@@ -639,6 +724,10 @@ function frame(now){
   const c=active.camera;cam.position.copy(c.position).add(active.group.position);cam.quaternion.copy(c.quaternion);
   cam.fov=active.event.type==="holo"?c.fov:Math.min(95,c.fov*Math.max(1,1.15/cam.aspect));
  }
+ }
+ // The race director already applies its own lens impulse.
+ if(!overview&&!playing&&!active.tape&&!reduce.matches&&reaction.punch){
+  cam.fov*=1-reaction.punch*({realistic:.018,anime:.055,arcade:.04}[$('#style').value]);
  }
  cam.updateProjectionMatrix();renderer.render(world,cam);requestAnimationFrame(frame)
 }

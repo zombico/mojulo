@@ -28,6 +28,7 @@ const HOLO_T = (${buildTabletop.toString()})();
 const HOLO_M = (${buildTabletopMind.toString()})(HOLO_T);${cfg.ui ? `\nconst HOLO_UI = (${holoManaPage.toString()})(HOLO_ARENA.ui, ${boardUiKit()});` : ''}
 ${athleteLib(cfg)}${holoClientSource()}
 ${cfg.bodies && cfg.characters ? graphSource('tabletop/duelists.client.js') : 'stepHolo = stepHoloArena;'}${playback ? `
+window.__mojHolo.resultReason = () => seen.at(-1) === 'end' ? ended?.reason : null;
 window.__mojHolo.cue = clip => {
   if (hosted || nPlayers) throw Error('Replay requires an isolated exhibition');
   S = structuredClone(clip.before);

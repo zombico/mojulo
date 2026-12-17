@@ -1,5 +1,7 @@
 // From control/ run node scripts/olympic-arena.mjs [path/to/solar.png].
-import {readFileSync,writeFileSync} from 'node:fs';
+import {voiceLines} from '../lib/graph/broadcast/commentary.js';
+import {execFileSync} from 'node:child_process';
+import {mkdtempSync,rmSync,readFileSync,writeFileSync} from 'node:fs';
 import {exhibitionHighlights} from '../lib/graph/broadcast/exhibition.js';
 import {holoChannelScript} from '../lib/graph/scene/channels/holo.js';
 import {holoManifest,holoArenaData} from '../lib/graph/tabletop/holo-arena.js';
@@ -42,7 +44,21 @@ const programme=events.map(({manifest,...e},i)=>({...e,clips:exhibitionHighlight
 const vendor=name=>readFileSync(new URL('../public/vendor/three/'+name+'.min.js',import.meta.url),'utf8');
 const uri=s=>'data:text/javascript;base64,'+Buffer.from(s).toString('base64');
 const mod=uri(vendor('three.module').replaceAll('"./three.core.min.js"', '"'+uri(vendor('three.core'))+'"'));
-const art=process.argv[2]?'data:image/png;base64,'+readFileSync(process.argv[2]).toString('base64'):'';
+// Optional offline announcer. An authored recording bank can replace the synthetic takes.
+const voices={};
+if(process.argv.includes('--voice')){
+ const dir=mkdtempSync('announcer-');
+ try{
+  const names=events.flatMap(e=>e.cfg.broadcast?.names||[]);
+  for(const text of voiceLines(names)){
+   writeFileSync(dir+'/line.txt',text);
+   const sound=execFileSync('ffmpeg',['-loglevel','error','-f','lavfi','-i',
+    'flite=textfile=line.txt:voice=rms','-af','atempo=1.09,volume=1.4','-b:a','56k','-f','mp3','pipe:1'],{cwd:dir});
+   voices[text]=sound.toString('base64');
+  }
+ }finally{rmSync(dir,{recursive:true,force:true})}
+}
+const art=process.argv[2]&&process.argv[2]!=='--voice'?'data:image/png;base64,'+readFileSync(process.argv[2]).toString('base64'):'';
 let out=readFileSync(new URL('../lib/graph/stadium/olympic-arena.html',import.meta.url),'utf8');
 // Inline the browser-safe ESM graph. Import maps deduplicate shared modules.
 const root=new URL('../lib/graph/',import.meta.url);
@@ -62,9 +78,10 @@ function bundle(path){
  return key;
 }
 bundle('broadcast/highlights.js');
+bundle('broadcast/commentary.js');
 for(const name of ['assembly','composition','grandstand','audience','race-director','ball-director'])bundle('stadium/'+name+'.js');
 out=out.replace('/*modules*/',()=>JSON.stringify({imports}));
-for(const [key,value] of Object.entries({vendor:mod,art,programme,field:S.field})){
+for(const [key,value] of Object.entries({vendor:mod,art,voices,programme,field:S.field})){
  out=out.replace('/*'+key+'*/',()=>JSON.stringify(value).replace(/</g,'\\u003c'));
 }
 writeFileSync('Olympic-Arena.html',out.replace('/*channels*/',()=>factories.join(',\n')));

@@ -47,3 +47,9 @@ Hologram arenas frame the attacking and targeted squares together through destru
 Watch → Highlights opens a separate viewer. Next advances one clip. Back to event or Escape restores the source and its pause state. After an uninterrupted exhibition, highlights play once following a 2.5 second result hold. Reduced motion keeps highlights manual. Play sessions are excluded because their inputs can change the result.
 
 The gallery builder runs the seeded court and pitch simulations to obtain the referee's calls. The highlight selector ranks calls, reserves space for distinct kinds of play and drops overlapping shots. The replay channel advances through the same seed in chronological order. A long tennis skip may cost a fraction of a second. Board clips carry their pre-move position and history so a late checkmate can play directly through the original hologram effects. The board search is bounded at 512 plies. Track edits use the existing race clock and put the best jump last.
+
+### Commentary
+
+Watch and Highlights use the same announcer. The captions are always available. To include spoken calls, run `node scripts/olympic-arena.mjs artwork/solar.png --voice` from control with FFmpeg built with Flite and MP3 encoding. The builder renders synthetic lines once and embeds them in the gallery. Select Voice off to turn them on. Playback needs no speech service. Omitting the flag produces captions without an audio bank.
+
+`broadcast/commentary.js` maps track frames, referee calls and board beats to a timed cue. The cue's key prevents repeated speech on a held frame. Its text and detail drive the caption strip. Its side and intensity drive spectators and the indicator. Court, pitch and board shots apply its short lens impulse, except in reduced motion. Track shots already carry camera impulses. Replays start a fresh cue history and reveal results at the decisive beat. Interactive Play retains the original HUD and crowd logic.
