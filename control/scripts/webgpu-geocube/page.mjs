@@ -2,7 +2,7 @@
 import { readFileSync, writeFileSync, readdirSync, lstatSync } from 'node:fs';
 import { join } from 'node:path';
 
-export function writePage(root,selection,output){
+export function writePage(root,selection,output,taiji = {}){
 const names = [...new Set((selection || "").split(","))];
 if (!output || names.some(name => !/^[\w-]+$/.test(name))) throw Error('usage: node standalone.mjs <root> <pack-name[,other]> <output.html>');
 const files = { 'packs/index.json': Buffer.from(JSON.stringify(names)).toString('base64') };
@@ -22,7 +22,12 @@ for (const name of names) {
     if (!Object.hasOwn(files, 'packs/' + name + '/scene.' + ext)) throw Error('Incomplete pack ' + name);
   }
 }
-const viewer = readFileSync(new URL('./geocube.html', import.meta.url), 'utf8');
+let viewer = readFileSync(new URL('./geocube.html', import.meta.url), 'utf8');
+for (const slot of ['init','compute','draw']) {
+  const hook = '// @taiji-'+slot+'\n';
+  if (!viewer.includes(hook)) throw Error('Missing viewer hook '+slot);
+  viewer = viewer.replace(hook, () => taiji[slot] ? taiji[slot]+'\n' : '');
+}
 const marker = 'const embeddedPack = null;';
 if (!viewer.includes(marker)) throw Error('Missing pack marker');
 // Deduplicate shared textures while retaining the exported asset names.
