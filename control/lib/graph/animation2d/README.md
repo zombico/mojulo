@@ -76,3 +76,30 @@ Give events an optional acting map keyed by cast member. For example
     {"courier":[{"frame":0,"target":[30,120]},{"frame":12,"blink":1},{"frame":15,"blink":0,"mouth":0.5,"brow":-0.3}]}
 
 frameLayers exposes held values in cast[].acting. Use chronological integer event frames starting at zero. Blink and mouth run from 0 to 1, brow from -1 to 1. A cue changes only its named properties. Convert the target from shot to cel coordinates before calling gazeAt(eyes, target). Each eye is [SVG aperture path, x, y, iris radius x, iris radius y, travel x, travel y, roll radians]. Supply an empty list for a closed pose. The returned centres are bounded. Clip the iris drawing to its aperture. The renderer owns the registration for each view, eyebrow drawing and speech timing.
+
+## Drawing registers
+
+Set `order.look` to `"cels"` for strong character bands over quieter Afterglow scenery. An event can override the order and a shot can override the event, even halfway through a held cel. Use `world` to read the current place's `vexar` recipe, for example `{"depiction":"pigment"}`. A place without a recipe leaves the artwork alone. Other choices are `afterglow`, `ensemble`, `animation`, `pigment`, `sculpt` and `continuous`. Legacy `film` and `anime` preserve the source artwork. Omission preserves existing orders.
+
+The frame CLI and frameLayers expose the effective look and resolved drawing. Westwind applies it separately to each layer. For another compositor create `const paint = platePainter(createCanvas)` once with the helpers from drawing.js. Draw `paint(background, view, 'vista')` for a static plate. Call `drawCel(workingPixels, view, 'cast')` on a fresh copy after lightCel and before compositing. Use room or props for midground and foreground scenery. Keep text and finishing overlays separate. This pass preserves alpha, exposure timing and inventory keys.
+
+## Rigged actors beside 2D drawings
+
+Keep the original drawing tracks and plates. Add a cast entry with an identity, revision and `rig.ref`. Put a rig cue on the event alongside its drawing tracks.
+
+```json
+{
+  "rigRegister": "cel",
+  "rigs": [{"who":"mira","clip":"listen","step":2,"depth":2}]
+}
+```
+
+Cel draws the moving mesh with ink contours and stepped shadows. World uses Vexar house lighting on the same surface. Neither changes the plate or other actors. The optional whole-shot artwork treatment `look` is separate. Leave it out to preserve the drawings.
+
+A cue's optional register pins that actor. Otherwise rigRegister on the shot, event or order wins in that order, defaulting to cel. A cue spans [start,end) in event frames and defaults to the whole event. It plays one clip across that interval. Step 2 holds each sampled pose for two frames. Cuts keep the event clock running. Use one performance source per actor. The planner validates references structurally. The renderer resolves actual assets and checks clips.
+
+For a transparent pass run `node scripts/animation2d.mjs rig cel.json return 32 mira Mira.json mira.png`. The model file contains ref, revision, a compiled layered recipe with named clips, an optional palette and an orthographic projection with width, height, x, y, scale in pixels per metre and yaw in degrees. The projection can include a resolved Vexar house frame as house.
+
+For live compositing, cache a rigPlayer(recipe) per model revision. Pass the result of frameLayers to rigLayers from rig-pass.js. Its resolver receives the track and frame view and returns {player, palette, projection, left, top}. Supply createCanvas as the third argument. Add the returned layers to composite along with drawing layers and plates. Depth orders the layers. The rig has its own depth buffer and does not infer occlusion or shadows from flat artwork.
+
+A rig with `head: "anime"` selects Cel. `head: "relational"` or `form: "realistic"` on the rig selects World. This per-actor default applies below explicit register direction. Rig actors can receive event.acting cues. Their sampled acting state follows the same holds as their body and is available on the track for a facial performer. An optional surface callback on rigPass receives the colour buffer, byte offset, triangle index and three barycentric weights before inking.

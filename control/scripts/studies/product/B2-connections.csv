@@ -1,0 +1,12 @@
+ID,From,To,Interface,Review
+BAT,Tattu 4S pack,Belly XT60-F,Factory battery lead,Confirm fitted gender polarity and lead exit
+DOCK,Belly XT60-M,PM02 V3 input,AMASS XT60 pair,Manual disconnect with keeper removed. Verify extension and gland
+PM OUT,PM02 V3 output,XT60-F,Factory load lead,Confirm factory cable length and connector orientation
+MAIN,XT60-M,J1 VBAT and J2 GND,12 AWG flying lead,Verify solder tails and strain relief
+M1,J3 VBAT and J4 GND,Front left ESC,AMASS XT30U-F to XT30U-M,ESC power only. Confirm controller and mating pigtail
+M2,J5 VBAT and J6 GND,Front right ESC,AMASS XT30U-F to XT30U-M,ESC power only. Confirm controller and mating pigtail
+M3,J7 VBAT and J8 GND,Rear right ESC,AMASS XT30U-F to XT30U-M,ESC power only. Confirm controller and mating pigtail
+M4,J9 VBAT and J10 GND,Rear left ESC,AMASS XT30U-F to XT30U-M,ESC power only. Confirm controller and mating pigtail
+CAM IN,J11.1 raw VBAT and J11.2 GND,Pololu VIN and GND,JST B2B-XH-A to XHP-2 with two SXH-001T-P0.6 contacts,Raw 4S supply. Verify plug orientation and wire insulation
+CAM OUT,Pololu VOUT and GND,SIYI A8 Mini POWER,OEM four-pin lead,Manual v1.6 shows GND GND supply supply. Confirm revision and actual connector orientation
+FC,PM02 V3 analog cable,Pixhawk 6C Mini POWER1,OEM six-pin cable,1–2 supply / 3 current / 4 voltage / 5–6 ground. Check both cable ends

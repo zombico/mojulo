@@ -12,8 +12,7 @@ precedent, docs/local-image-worker.md).
 
 **The shape (Ollama-like):** a sibling directory on the host (default
 `~/mojulo-voicegen`) with its own `node_modules` and its own model store
-(`./models`). Mojulo never starts it, probes it, or depends on it — the
-driving agent is the only bridge. Unlike ComfyUI there is no server: the
+(`./models`). By default the driving agent runs it directly. For [Animation Studio narration](Animation-Studio-Narration.md), a host can opt into per-line execution by setting MOJULO_VOICE_WORKER. Only an explicit render request starts synthesis. The
 backend is one CLI, `speak.mjs`, invoked per utterance (Kokoro-82M is
 fast enough that a daemon earns nothing yet).
 

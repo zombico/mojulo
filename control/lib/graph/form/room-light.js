@@ -33,14 +33,8 @@ import { solveLight, decodeSrgb, encodeSrgb, luminance } from '../color-theorist
 import { surfaceTexture } from '../landscape/surface-textures.js';
 import { decodePng } from '../era/tone.js';
 
-export const ROOM_LIGHT = Object.freeze({ at: 2.5, fall: 2, near: 1.1, bounce: 0.2, reach: 1.5 });
-/** The most of the light a surface turned from every lamp keeps (the solve's contrast). */
-export const CONTRAST_MOST = 0.6;
-
-export function falloff(d, radius, fall = ROOM_LIGHT.fall) {
-  const t = 1 - Math.max(d, ROOM_LIGHT.near) / radius;
-  return t <= 0 ? 0 : (t * t) ** fall;
-}
+import { ROOM_LIGHT, CONTRAST_MOST, falloff } from './room-falloff.js';
+export { ROOM_LIGHT, CONTRAST_MOST, falloff };
 
 const hex = (c) => '#' + c.map((v) => Math.round(Math.min(1, Math.max(0, v)) * 255).toString(16).padStart(2, '0')).join('');
 const rgbOf = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);

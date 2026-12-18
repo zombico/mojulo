@@ -1,3 +1,4 @@
+import { rigRegister, rigTracks } from './rig-track.js';
 import { actingTracks } from './acting.js';
 import { coverage, shotView } from './coverage.js';
 // The order is the client's brief. The bible keeps approved design decisions and inventory.
@@ -9,6 +10,7 @@ function check(ok, message) {
   if (!ok) throw new TypeError(message);
 }
 
+import { studioLook, studioDirection } from '../scene/studio-looks.js';
 export function plan2D(input) {
   const { order, bible } = input ?? {};
   check(input?.version === 1 && object(order) && object(bible), 'Expected version 1, order and bible');
@@ -45,6 +47,8 @@ export function plan2D(input) {
     return job;
   }
 
+  if (order.look !== undefined) studioLook(order.look);
+  if (order.rigRegister !== undefined) rigRegister(order.rigRegister);
   const events = order.events.map((e) => {
     check(id(e?.id) && !seen.has(e.id) && nonempty(e.notes), 'Expected unique event id and notes');
     seen.add(e.id);
@@ -52,20 +56,38 @@ export function plan2D(input) {
     const keys = new Set(),
       waiting = [],
       exposures = [];
+    if (e.look !== undefined) studioLook(e.look);
+    const rigs = rigTracks(e, bible);
+    const register = e.rigRegister === undefined ? order.rigRegister : rigRegister(e.rigRegister);
     const shots = coverage(e);
     const acting = actingTracks(e);
-    for (const shot of shots) {
+    for (const [index, shot] of shots.entries()) {
+      const cut = e.shots?.[index];
+      if (cut?.rigRegister !== undefined) shot.rigRegister = rigRegister(cut.rigRegister);
+      const look = cut?.look !== undefined ? cut.look : (e.look ?? order.look);
+      if (look !== undefined) {
+        shot.look = studioLook(look);
+        const direction = studioDirection(shot.look, bible.places?.[shot.place]?.vexar);
+        if (direction?.depiction) shot.vexar = direction;
+      }
       if (shot.place != null) {
         check(id(shot.place) && Object.hasOwn(bible.places, shot.place), 'Unknown place ' + shot.place);
         const p = bible.places[shot.place];
-        check(nonempty(p?.brief) && ['paint', '3d'].includes(p.mode) && id(p.revision), 'Invalid place ' + shot.place);
+        check(
+          nonempty(p?.brief) && ['paint', '3d'].includes(p.mode) && id(p.revision),
+          'Invalid place ' + shot.place,
+        );
         if (p.mode === '3d') check(nonempty(p.ref) && id(shot.camera), '3D pass needs a set ref and camera id');
         const pass = p.mode === '3d';
         const key = ['place', shot.place, p.revision, p.mode, ...(pass ? [shot.camera] : [])].join('/');
         shot.plate = key;
         keys.add(
-          need(key, pass ? 'pass' : 'background', pass ? p.ref + ' / ' + shot.camera + ' / ' + p.brief : p.brief, e.id)
-            .key,
+          need(
+            key,
+            pass ? 'pass' : 'background',
+            pass ? p.ref + ' / ' + shot.camera + ' / ' + p.brief : p.brief,
+            e.id,
+          ).key,
         );
       }
     }
@@ -78,7 +100,10 @@ export function plan2D(input) {
       for (const [i, cue] of cues.entries()) {
         check(Array.isArray(cue) && cue.length >= 2 && cue.length <= 4, 'Expected [frame, view, eyes?, mouth?]');
         const [f, source, eyes = 'base', mouth = 'rest'] = cue;
-        check(Number.isSafeInteger(f) && f < e.frames && (!i || f > cues[i - 1][0]), 'Invalid cue time in ' + e.id);
+        check(
+          Number.isSafeInteger(f) && f < e.frames && (!i || f > cues[i - 1][0]),
+          'Invalid cue time in ' + e.id,
+        );
         check(id(source), 'Bad view id');
         for (const shot of shots) {
           const start = Math.max(f, shot.start),
@@ -116,13 +141,19 @@ export function plan2D(input) {
         }
       }
     }
-    if (!exposures.length && !(e.backgroundOnly === true && shots.every((s) => s.plate))) waiting.push('layout');
+    if (!exposures.length && !rigs.length && !(e.backgroundOnly === true && shots.every((s) => s.plate)))
+      waiting.push('layout');
     for (const k of keys) if (jobs.get(k).action !== 'reuse') waiting.push(k);
     return {
       id: e.id,
       frames: e.frames,
+      ...(rigs.length ? { rigs, ...(register ? { rigRegister: register } : {}) } : {}),
       ...(e.acting ? { acting } : {}),
-      ...(e.shots ? { shots } : {}),
+      ...(e.shots
+        ? { shots }
+        : shots[0].look
+          ? { look: shots[0].look, ...(shots[0].vexar ? { vexar: shots[0].vexar } : {}) }
+          : {}),
       keys: [...keys],
       waiting,
       exposures,

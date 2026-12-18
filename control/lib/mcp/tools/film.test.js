@@ -124,3 +124,51 @@ it('directs and revises moments through the existing film order and book', async
   expect(b.scenes[1].stamp).toEqual(a.scenes[1].stamp);
   expect(b.dramaturgy.beats[0].cinematic.rhythm).toEqual('withhold');
 });
+
+describe('Animation Studio narration', () => {
+  it('previews without mutating scenes and rejects incomplete translation maps and recipe executables', async () => {
+    const {ref} = await film({write:WRITE});
+    const before = SketchRepository.getByRef(ref).manifest;
+    const {narration} = await film({ref,narration:{cast:{ben:'am_michael'}}});
+    expect(narration.pending).toBe(3);
+    expect(narration.cues[1]).toMatchObject({scene:'meet',line:2,who:'ben',voice:'am_michael'});
+    await expect(film({ref,narration:{worker:'/tmp/speak.py'}})).rejects.toThrow(/accepts/);
+    await expect(film({ref,narration:{dubs:{fr:{voice:'ff_siwis',lines:{}}}}})).rejects.toThrow(/2 lines/);
+    expect(SketchRepository.getByRef(ref).manifest).toEqual(before);
+  });
+
+  it('keeps timed commentary separate from screenplay timing', async () => {
+    const timeline = {seconds:5,cues:[{start:1,end:3,text:'The sky.'}]};
+    const {narration} = await film({narration:{timeline,dubs:{es:{voice:'ef_dora',lines:{track:['El cielo.']}}}}});
+    expect(narration.cues[1]).toMatchObject({locale:'es',text:'El cielo.',start:1,end:3});
+    await expect(film({narration:{timeline:{...timeline,cues:[...timeline.cues,...timeline.cues]}}})).rejects.toThrow(/overlapping/);
+  });
+
+  it('only renders through host configuration, caches readings and preserves the film on worker failure', async () => {
+    const {vi} = await import('vitest');
+    const {writeWavMono} = await import('@/lib/graph/beats/beats-song-dsp.js');
+    const worker = path.join(DIR,'speak.mjs'), wav = path.join(DIR,'sound.wav');
+    writeFileSync(wav,writeWavMono(Float32Array.from({length:8000},(_,i)=>.2*Math.sin(i/8)),16000));
+    writeFileSync(worker,[
+      "import {copyFileSync} from 'node:fs';",
+      "const arg=k=>process.argv[process.argv.indexOf(k)+1],file=arg('--out');",
+      "if(arg('--voice')==='broken')process.exit(2);",
+      "copyFileSync("+JSON.stringify(wav)+",file);",
+      "console.log(JSON.stringify({ok:true,path:file,voice:arg('--voice'),model:'fixture',seconds:.5}));",
+    ].join('\n'));
+    const {ref}=await film({write:{...WRITE,scenes:[{...WRITE.scenes[0],voice:{1:wav}}]}});
+    const narration={mode:'render'};
+    try {
+      vi.stubEnv('MOJULO_VOICE_WORKER','');
+      await expect(film({ref,narration})).rejects.toThrow(/MOJULO_VOICE_WORKER/);
+      vi.stubEnv('MOJULO_VOICE_WORKER',worker);
+      expect((await film({ref,narration})).narration.cues.map(q=>q.action)).toEqual(['preserve','synthesize']);
+      expect((await film({ref,narration})).narration.cues.map(q=>q.action)).toEqual(['preserve','reuse']);
+      const before=SketchRepository.getByRef(ref).manifest;
+      await expect(film({ref,narration:{...narration,voice:'broken'}})).rejects.toThrow(/worker failed/);
+      expect(SketchRepository.getByRef(ref).manifest).toEqual(before);
+      vi.stubEnv('MOJULO_DISTRIBUTION','claude-plugin');
+      await expect(film({ref,narration})).rejects.toThrow(/film.narration/);
+    } finally {vi.unstubAllEnvs()}
+  });
+});
