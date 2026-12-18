@@ -31,7 +31,8 @@ describe('the workbench card', () => {
     // The hard-surface option fragment now lives in `finishes`, not among the base worked examples.
     // RBrush adds a cord, a patch to that cord and a lantern in the brush section.
     // The vehicle branch adds a street-art section with one complete signboard recipe.
-    expect(bytes(card.body)).toBe(88_054);
+    // Physical winding pitch and matched union measurement and export examples.
+    expect(bytes(card.body)).toBe(89_009);
     expect(createHash('sha256').update(card.body).digest('hex').slice(0, 16)).toBe(BODY_SHA);
     // and the marks are the only lines the file adds
     const raw = readFileSync(join(process.cwd(), 'lib/graph/solid-vocab/workbench.md'), 'utf8');
@@ -191,4 +192,4 @@ describe('the worked examples', () => {
 
 // sha256 of the card's body: '8967727614d0f567' at the ladder (git show HEAD:…/workbench.md before it); re-pinned on
 // merging 1006-furniture-collisions, whose furniture-section edits are the only change. Re-pin only on a deliberate text edit.
-const BODY_SHA = '1dd4d0b9dad1bddd';
+const BODY_SHA = '9ed4ddb88212afc2';

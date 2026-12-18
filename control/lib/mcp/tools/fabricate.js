@@ -195,14 +195,12 @@ export function registerFabricateTools() {
   registerTool({
     name: 'fabricate_solid',
     description:
-      'Make a physical object buildable from real parts: `needs` say what each part must DO (fasten, hinge, spin, seal, '
-      + 'mount …); get the standard parts, what to buy, and the cuts or joints that take them. `needs` alone → the plan; '
-      + 'then + `bodies` (each part\'s shape), `source` (OpenSCAD) or `frames` (a wood workbench frame) → the row; `ref` alone re-plans it. Placing parts in a scene is '
-      + "the assembler. Manual: get_solid_vocab({ id: 'fabricate' }).",
+      'Plan standard parts, cuts and joints from `needs`. Add `bodies`, OpenSCAD `source` or workbench `frames` to mint. '
+      + "Use `ref` to re-plan, assembler for scene placement. See get_solid_vocab({ id: 'fabricate' }).",
     inputSchema: {
       type: 'object',
       properties: {
-        needs: { type: 'array', items: { type: 'object' }, description: '[{ function, id?, count?, … }], one per job. For a standalone printed latch use function catch with tags [quarter-turn]. For a transverse drop pin use retain with tags [cross-pin], shaftD and grip. For existing metric mounting points use function mount with tags [clearance-mount], size and grip.' },
+        needs: { type: 'array', items: { type: 'object' }, description: '[{ function, id?, count?, tags? }]. Printed hardware tags: quarter-turn, cross-pin, clearance-mount.' },
         host: { type: 'string', description: 'printed | wood | metal | sheet | extrusion.' },
         tags: { type: 'array', items: { type: 'string' } },
         source: { type: 'string', description: 'OpenSCAD program (second call).' },
