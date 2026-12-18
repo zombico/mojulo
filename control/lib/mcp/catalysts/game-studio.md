@@ -43,9 +43,7 @@ Read design_game({ref,readout:"studio"}) then design_game({ref,chapter:"level:<i
 
 ## @paint
 
-For a separate World reference, use get_catalyst({id:"vexar",stage:"start"}) to judge lighting and background separation. Keep World settings out of the level glyphs.
-
-design_game({ref,patch:[{op:"set",path:"/levels/<id>/glyphs/paint",value:{grass:"#669944"}}],run:true,readout:"changed"}). Merge prior colors. Hex keys ground grass path rock bark wall roof cloud ridge horizon zenith haze lanterns (straight lanes), foliage and leaves (up to six colors each). Keep grid, kit, seed and rules. Wait for build before export. Read "compare".
+design_game({ref,patch:[{op:"set",path:"/levels/<id>/glyphs/paint",value:{grass:"#669944"}}],run:true,readout:"changed"}). Merge hex keys ground grass path rock bark wall roof cloud ridge horizon zenith haze lanterns, foliage and leaves (up to six each). Keep grid, kit, seed and rules. For World light see "vexar". Build before export. Read "compare".
 
 ## @compare
 

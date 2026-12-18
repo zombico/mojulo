@@ -375,7 +375,7 @@ export function registerComposeWorldTools() {
         },
         theme: { type: 'string', description: "A theme pack id (the world's FLAVOR). See get_view_vocab({ themes: true }). Defaults to 'earth-temperate' (identity)." },
         seed: { type: 'integer', description: 'Deterministic seed — same base+theme+seed → same world.' },
-        overrides: { type: 'object', properties: { vexar: vexarSchema }, additionalProperties: true, description: "For World styling use vexar (e.g. {vexar:{depiction:'afterglow',separation:0.88}}). Omit for automatic house lighting. See get_catalyst({id:'vexar'}). For independent spiral currents use taijiFields (weather card). The base's own knobs, deep-merged over the theme pack's slots (for 'city': { context?, asset?, material?, style? }; for identity bases: the base's mint params per its view-vocab card, e.g. { mode: 'airport' } for transport-hub, { entities, idioms } for action)." },
+        overrides: { type: 'object', properties: { vexar: vexarSchema }, additionalProperties: true, description: "Deep-merge base knobs over theme slots. See the base view-vocab card. City takes context, asset, material and style. Use taijiFields for spiral currents (weather card) and vexar for World styling." },
         title: { type: 'string', description: 'Optional title for the resulting sketch artifact.' },
         ref: { type: 'string', description: 'Optional stable sketch ref.' },
         folder_ref: { type: 'string', description: 'Optional sketch folder to file under.' },
