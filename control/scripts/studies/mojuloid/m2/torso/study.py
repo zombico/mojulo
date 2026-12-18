@@ -8,7 +8,7 @@ from sim import stride,package,height
 out=Path('out/torso')
 parts=json.loads((out/'parts.json').read_text())
 
-def trial(layout,push,onset,dt,gain=.35):
+def trial(layout,push,onset,dt,gain=.35,*,kg=10,modify=None,observe=None):
     def apply(xml,lean):
         xml,H=package(xml,lean)
         tree=ET.fromstring(xml)
@@ -20,15 +20,17 @@ def trial(layout,push,onset,dt,gain=.35):
             ET.SubElement(base,'geom',type='box',mass=str(row['kg']),
                 pos=stride.vec(c*x+s*z,y,c*z-s*x),size=stride.vec(*(np.array(row['mm'])/2000)),
                 quat=stride.vec(math.cos(lean/2),0,math.sin(lean/2),0),contype='0',conaffinity='0')
+        if modify:modify(tree,lean)
         return ET.tostring(tree,encoding='unicode'),H
     data=[]
     def sample(m,d):
-        if not data:mass.append(float(sum(m.body_mass))-10)
+        if not data:mass.append(float(sum(m.body_mass))-kg)
+        if observe:observe(m,d)
         data.append([d.actuator_force.tolist(),d.actuator_velocity.tolist()])
     mass=[]
-    result=stride.run(kg=10,adaptive=True,step=.15,dt=dt,push=push,onset=onset,track=.09,
+    result=stride.run(kg=kg,adaptive=True,step=.15,dt=dt,push=push,onset=onset,track=.09,
                       gain=gain,package=apply,ankle_height=height,sample=sample)
-    if gain==.35 and dt==.002 and onset==3.24:
+    if observe is None and gain==.35 and dt==.002 and onset==3.24:
         (out/f'{layout}-{push}.json').write_text(json.dumps(dict(axes=result['axes'],dt=dt,data=data)))
     weights=[v['kg'] for v in parts.values()]
     com=np.average([v['xyz'] for v in parts.values()],weights=weights,axis=0)
