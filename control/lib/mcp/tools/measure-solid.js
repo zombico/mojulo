@@ -234,7 +234,7 @@ export function registerMeasureSolidTool() {
         scale: { type: 'number', description: 'World units → mm.' },
         target_mm: { type: 'number', description: 'Fit longest dimension to mm.' },
         printer: { type: 'object', description: '{ process?: fdm|sla|sls|mjf, nozzle_mm?, min_wall_mm?, bed_mm? }.' },
-        union: { type: 'boolean', description: 'Measure export geometry after complete CSG union (default false). Partial union keeps all inputs.' },
+        union: { type: 'boolean', description: 'Measure unioned export geometry. Incomplete unions keep inputs.' },
         volume: { type: 'boolean', description: 'Manifold volume/genus (default true; a look row: false).' },
         full: { type: 'boolean', description: 'Re-measure a reading this session has.' },
         exposure: { type: 'boolean', description: 'layered: per-detail exposure ledger (default true).' },
