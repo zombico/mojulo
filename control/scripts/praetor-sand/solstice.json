@@ -1,0 +1,8 @@
+{
+  "title": "Solstice Guard",
+  "weapon": "baton",
+  "regalia": {
+    "stylize": 0.32,
+    "motifs": {"breast":"sun","guard":"band","bell":"chevron","greave":"chevron","fangs":"band"}
+  }
+}

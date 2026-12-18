@@ -1,0 +1,226 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Sand · Skin study</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box}body{background:#101418;color:#eee;margin:0;font:14px system-ui}main{margin:auto;width:min(100%,1100px);padding:14px}header,footer{display:flex;align-items:center;flex-wrap:wrap;gap:12px}header{padding:4px 0 14px}strong{letter-spacing:2px}small{color:#abc0c7;letter-spacing:1px;margin-right:auto}canvas{background:radial-gradient(ellipse at 42% 38%,#4e5c64,#19212a 80%);width:100%;border-radius:12px;touch-action:none;cursor:grab}footer{margin-top:14px}button,select{font:inherit;background:#252d33;color:inherit;border:1px solid #435057;border-radius:7px;padding:7px 12px}label{display:flex;align-items:center;gap:6px}input{width:105px;accent-color:#efb77f}button{cursor:pointer}#status{color:#b1c4ce;margin-top:14px}
+</style><main><header><strong>SAND</strong><small>SKIN STUDY &nbsp; / &nbsp; WEBGPU</small>
+<select id="view" aria-label="Camera"><option>Portrait</option><option>Neckline</option><option>Full body</option><option>Eyes</option><option>Hand</option><option>Hair</option></select>
+<button id="play">Play</button><button id="reset">Reset</button></header>
+<canvas width="1536" height="1104"></canvas>
+<footer><label>Turn<input id="turn" type="range" min="-180" max="180" value="0"></label>
+<label>Light<input id="light" type="range" min="-130" max="130" value="-32"></label>
+<label>Sand<input id="sand" type="range" min="0" max="100" value="100"></label>
+<label><input type="checkbox" style="width:auto" id="grain" checked>Grain</label>
+<button id="base">Original skin</button></footer><div id="status">Preparing skin and rig…</div></main>
+<script type="module">
+const data=/*PAYLOAD*/, $=s=>document.getElementById(s), canvas=document.querySelector('canvas');
+/*GROOM*/
+async function start(){
+ const adapter=await navigator.gpu?.requestAdapter();
+ if(!adapter)throw Error('Open this file in a WebGPU-enabled browser.');
+ const device=await adapter.requestDevice(),ctx=canvas.getContext('webgpu'),format=navigator.gpu.getPreferredCanvasFormat();
+ device.onuncapturederror=e=>$('status').textContent=e.error.message;
+ ctx.configure({device,format,alphaMode:'premultiplied'});
+ const {rig,marks:m,k,ty,men}=data;
+ async function raw(s,T){
+  const b=Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+  return new T(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer());
+ }
+ const B=GPUBufferUsage,U=GPUTextureUsage;
+ function buf(a,usage){const b=device.createBuffer({size:a.byteLength,usage:usage|B.COPY_DST});device.queue.writeBuffer(b,0,a);return b}
+ const arrays={};
+ for(const [key,T] of [['xyz'],['normal'],['uv'],['color',Uint8Array],['weights'],['bones',Uint16Array]])arrays[key]=await raw(data[key],T||Float32Array);
+ const original=await raw(data.indices,Uint32Array);
+ const hybrid=data.crop?.hybrid;
+ const indices=hybrid?hybridGroom(arrays,original,{...data.crop,k,ty,men,marks:m},sandHair):data.crop?(data.crop.locks?guidedGroom:shortGroom)(arrays,original,{...data.crop,k,ty,men,marks:m}):original;
+ const streams=Object.values(arrays).map(a=>buf(a,B.VERTEX));
+ const index=buf(indices,B.INDEX),keys=await raw(rig.keys,Float32Array);
+ const palette=new Float32Array(rig.bones*12),bones=buf(palette,B.STORAGE),cam=buf(new Float32Array(32),B.UNIFORM);
+ async function image(src){
+  const i=new Image();i.src=src;await i.decode();
+  const size=[i.width,i.height],t=device.createTexture({size,format:'rgba8unorm',usage:U.TEXTURE_BINDING|U.RENDER_ATTACHMENT|U.COPY_DST});
+  device.queue.copyExternalImageToTexture({source:await createImageBitmap(i)},{texture:t},size);return t.createView()
+ }
+ const ink=device.createTexture({size:[1024,768],format:'r8unorm',usage:U.TEXTURE_BINDING|U.COPY_DST});
+ device.queue.writeTexture({texture:ink},await raw(data.tattoo,Uint8Array),{bytesPerRow:1024},[1024,768]);
+ const tile=device.createTexture({size:[512,256],mipLevelCount:hybrid?10:1,format:'rg8unorm',usage:U.TEXTURE_BINDING|U.COPY_DST});
+ if(hybrid){
+   // Match the fitted viewer's mipmapped RG tile at portrait and body distances.
+   let src=await raw(hybrid.fibres,Uint8Array);
+   for(let level=0;level<10;level++){
+     const w=512>>level,h=Math.max(1,256>>level);
+     device.queue.writeTexture({texture:tile,mipLevel:level},src,{bytesPerRow:2*w},[w,h]);
+     if(w===1)break;
+     const next=new Uint8Array(w*Math.max(1,h/2)),step=h===1?0:w*2;
+     for(let y=0;y<Math.max(1,h/2);y++)for(let x=0;x<w;x++){
+       const i=y*4*w+2*(x&~1)+(x&1);
+       next[y*w+x]=Math.round((src[i]+src[i+2]+src[i+step]+src[i+step+2])*.25);
+     }
+     src=next;
+   }
+ }
+ const samples=data.crop?4:1;
+ const msaa=data.crop?device.createTexture({size:[canvas.width,canvas.height],format,sampleCount:samples,usage:U.RENDER_ATTACHMENT}).createView():null;
+ const depth=device.createTexture({size:[canvas.width,canvas.height],format:'depth24plus',sampleCount:samples,usage:U.RENDER_ATTACHMENT}).createView();
+ const shader=device.createShaderModule({code:`
+ struct Camera {frame:vec4f,turn:vec4f,fit:vec4f,eye:vec4f,lip:vec4f,src:vec4f,bottom:vec4f,cheek:vec4f}
+ @group(0) @binding(0) var<uniform> c:Camera;
+ @group(0) @binding(1) var<storage,read> bones:array<vec4f>;
+ @group(0) @binding(2) var sm:sampler;
+ @group(0) @binding(3) var atlas:texture_2d<f32>;
+ @group(0) @binding(4) var plate:texture_2d<f32>;
+ @group(0) @binding(5) var tattoo:texture_2d<f32>;
+ @group(0) @binding(6) var finish:texture_2d<f32>;
+ @group(0) @binding(7) var fibreMap:texture_2d<f32>;
+ @group(0) @binding(8) var repeatSm:sampler;
+ struct V{@builtin(position) clip:vec4f,@location(0) n:vec3f,@location(1) uv:vec3f,@location(2) rgb:vec3f,@location(3) rest:vec3f}
+ fn rot(p:vec3f)->vec3f{return vec3f(dot(c.turn.xy,p.xy),p.z,c.turn.x*p.y-c.turn.y*p.x);}
+ @vertex fn vert(@location(0)p:vec3f,@location(1)n:vec3f,@location(2)uv:vec3f,@location(3)rgb:vec4f,@location(4)w:vec4f,@location(5)j:vec4u)->V{
+ var a=vec4f(0);var b=a;var d=a;
+ for(var i=0u;i<4u;i++){let l=j[i]*3u;a+=bones[l]*w[i];b+=bones[l+1]*w[i];d+=bones[l+2]*w[i];}
+ let q=vec4f(p,1);var world=rot(vec3f(dot(a,q),dot(b,q),dot(d,q)));
+ let norm=rot(vec3f(dot(a.xyz,n),dot(b.xyz,n),dot(d.xyz,n)));
+ if(uv.z>4.5&&uv.z<5.5){
+   let width=uv.x*.001;
+   world+=vec3f(normalize(vec2f(-norm.y,norm.x)+vec2f(1e-7))*width,0.);
+ }
+ return V(vec4f((world.xy-c.frame.xy)*c.frame.z*vec2f(.71875,1.),.5-world.z*.275,1.),norm,uv,rgb.rgb,p);
+ }
+ @fragment fn shade(v:V)->@location(0) vec4f{
+ let tex=textureSample(atlas,sm,v.uv.xy);
+ let orm=textureSample(finish,sm,v.uv.xy);let rough=orm.g;
+ // Register in millimetres before deformation. The chart moves with the skin.
+ let p=(v.rest-vec3f(0,c.fit.y,c.fit.z))*1000.;
+ let x=p.x;let z=p.z;
+ let b=saturate((c.eye.y-z)/(c.eye.y-c.eye.z));
+ let a=saturate((c.eye.z-z)/(c.eye.z-c.eye.w));
+ let t=saturate((c.eye.w-z)/c.eye.w);
+ let s=c.src.z/c.eye.x;
+ var y=mix(c.src.y,c.src.w,b)-max(0.,z-c.eye.y)*s;
+ y=mix(mix(y,c.bottom.y,a),c.bottom.w,t);
+ var scale=mix(s,c.lip.w/c.lip.x,smoothstep(.14,1.,b));
+ scale=mix(mix(scale,c.bottom.z/c.lip.y,a),s,smoothstep(.28,1.,t));
+ let u=mix(c.src.x,c.bottom.x,b)+x*mix(scale,s,smoothstep(25.,57.,abs(x)));
+ let coord=vec2f(u,y)/512.;
+ let face=textureSample(plate,sm,coord).rgb;
+ let d=vec2f(3./512.,0.);
+ let broad=(textureSample(plate,sm,coord+d).rgb+textureSample(plate,sm,coord-d).rgb+textureSample(plate,sm,coord+d.yx).rgb+textureSample(plate,sm,coord-d.yx).rgb)*.25;
+ // The grain bake reserves a separate strip for the throat.
+ let turn=.5+atan2(x,p.y)/6.283185;
+ let h=z-c.eye.y+10.;
+ let headInk=textureSample(tattoo,sm,vec2f(turn,(256.+2.*h)/768.)).r;
+ let throatInk=textureSample(tattoo,sm,vec2f(turn*640./1024.,(518.+2.*(h+145.))/768.)).r;
+ let grain=mix(throatInk,headInk,smoothstep(-115.,-72.,h))-.502;
+ let fade=1.-smoothstep(.0006,.0025,length(fwidth(v.rest)));
+ var n=normalize(v.n);
+ if(n.z<0.){n=-n;}
+ let l=normalize(vec3f(sin(c.turn.z),.58,cos(c.turn.z)));
+ let nd=dot(n,l);let spec=max(dot(n,normalize(l+vec3f(0,0,1))),0.);
+ var col=v.rgb;
+ let footprint=max(length(dpdx(p)),length(dpdy(p)));
+ let lod=clamp(log2(max(1.,footprint*2.8)),0.,9.);
+ if(v.uv.z>5.5){
+   let P=vec3f(p.xy,h);
+   let az=select(atan2(P.x,P.y),(v.uv.z-9.)*10.,v.uv.z>8.5&&c.fit.w==2.);
+   let locks=v.uv.z>8.5;
+   let parted=c.fit.w==1.||c.fit.w==2.;
+   let curly=c.fit.w==0.||c.fit.w==4.;
+   var across=select((P.x-.32*P.z+.18*P.y)/158.,(P.z+.005*P.x*P.x+.11*P.y)/143.,parted);
+   var along=select(P.z/94.,abs(P.x)/103.,parted);
+   if(locks){across=az*1.27324+.024*sin(.07*P.z+az*2.);along=P.z/98.;}
+   var q=vec2f(across,along);
+   if(curly){q+=.012*sin(P.xy*.51+P.z*.31);}
+   var g=v.uv.x;
+   if(v.uv.z>7.5){
+     let fibre=textureSampleLevel(fibreMap,repeatSm,q,lod).rg;
+     let dark=textureSampleLevel(fibreMap,repeatSm,q*vec2f(.41,.83)+.3,max(0.,lod-1.)).r;
+     if(locks&&v.uv.y>.71+.29*fibre.g){discard;}
+     let tone=.48+.94*fibre.r+.44*dark;
+     g*=select(tone,mix(1.,tone,.32),curly);
+     if(locks){g*=1.+.23*smoothstep(.65,1.,v.uv.y);}
+     if(curly){
+       let flicker=fract(sin(dot(floor(P*1.75),vec3f(12.9898,78.233,37.719)))*43758.5453)-.5;
+       let curl=sin(P.x*1.45+sin(P.z)+.77*P.y+3.*flicker)*cos(P.z*1.21+.55*P.y+flicker);
+       g*=1.08+.29*curl+.56*flicker+.17*sin(.59*P.x+.61*P.z);
+     }
+   }
+   if(curly){g*=1.26;}
+   let shine=pow(spec,9.)*.09+pow(spec,24.)*.073;
+   var hair=(col*(.68+.55*max(0.,nd))+shine*vec3f(1.,.94,.90)+.042*pow(1.-abs(n.z),2.))*g;
+   if(v.uv.z<6.5){hair=mix(hair,c.cheek.rgb*(.54+.49*max(0.,nd)),.58*(1.-smoothstep(.03,.86,v.uv.y)));}
+   return vec4f(hair,1.);
+ }
+ if(v.uv.z>4.5){
+   let tangent=normalize(v.n);
+   let radial=normalize(rot(vec3f(p.x/58.,(p.y-6.)/88.,max(-.36,(p.z-c.eye.y-9.)/105.))));
+   let diff=.61+.51*max(0.,dot(radial,l))+.1*radial.y;
+   let halfDir=normalize(l+vec3f(0.,0.,1.));
+   let th=dot(tangent,halfDir);
+   let glint=exp(-38.*(th-.13)*(th-.13))+.34*exp(-55.*(th+.19)*(th+.19));
+   let occ=.67+.35*smoothstep(0.,.48,v.uv.y);
+   return vec4f(occ*(col*diff+vec3f(.139,.132,.122)*glint*(.24+.76*max(0.,dot(radial,l)))),1.);
+ }
+ if(v.uv.z>.5){col*=tex.rgb;if(tex.a<.46){discard;}}
+ let skin=abs(v.uv.z-1.)<.4;
+ if(skin){
+  let eye=length(vec2f((abs(x)-c.eye.x)/17.,(z-c.eye.y)/8.));
+  let mask=smoothstep(22.,60.,p.y)*(1.-smoothstep(44.,62.,abs(x)))*(1.-smoothstep(.76,1.,t))*(1.-smoothstep(57.,81.,h))*smoothstep(.85,1.42,eye);
+  let tint=c.cheek.rgb;
+  col=mix(col,col*tint/max(vec3f(.38),tint*.78+vec3f(.075,.045,.04)),c.frame.w*.67);
+  let pigment=clamp(broad-tint,vec3f(-.22),vec3f(.16));
+  let orbital=1.-smoothstep(.8,1.9,eye);
+  let beard=(1.-smoothstep(30.,48.,z))*(1.-smoothstep(33.,47.,abs(x)));
+  let transfer=pigment*.61+(face-broad)*(.68+.19*beard);
+  col+=c.frame.w*mask*transfer;
+  col*=1.-orbital*.12;
+  col*=mix(.76,1.,orm.r);
+  let under=(1.-smoothstep(-8.,16.,z))*(1.-smoothstep(38.,68.,abs(x)))*smoothstep(-53.,-25.,z);
+  col*=1.-under*(.12+.15*smoothstep(0.,48.,p.y));
+  col*=1.+grain*.15*c.frame.w*fade*c.turn.w*smoothstep(-60.,-15.,z);
+  col+=.08*pow(spec,32.)*(1.-rough);
+ }else if(v.uv.z<.5){
+  let seed=fract(v.rest*vec3f(1287.,1353.,1397.));
+  let noise=fract(dot(seed,seed.yzx+33.33)*17.63)-.5;
+  col*=1.+.12*noise*fade;
+  col+=.068*pow(spec,16.);
+ }else if(v.uv.z>2.5){
+  let iris=1.-smoothstep(.22,.6,col.r);
+  col=mix(col,vec3f(.66,.83,.91)*dot(col,vec3f(.299,.587,.114)),.74*iris);
+  col*=.86;
+  col+=.8*pow(spec,170.);
+ }
+ let light=.51+.55*max(0.,nd)+.09*min(0.,nd);
+ return vec4f(col*light+vec3f(.125,.14,.17)*pow(1.-abs(n.z),3.)*max(.05,n.x),1.);
+ }
+ `});
+ const info=await shader.getCompilationInfo();for(const m of info.messages)if(m.type==='error')throw Error(m.lineNum+' '+m.message);
+ const buffers=['float32x3','float32x3','float32x3','unorm8x4','float32x4','uint16x4'].map((format,i)=>({arrayStride:[12,12,12,4,16,8][i],attributes:[{format,shaderLocation:i,offset:0}]}));
+ const pipe=await device.createRenderPipelineAsync({layout:'auto',vertex:{module:shader,entryPoint:'vert',buffers},fragment:{module:shader,entryPoint:'shade',targets:[{format}]},multisample:{count:samples},depthStencil:{format:'depth24plus',depthCompare:'less',depthWriteEnabled:true}});
+ const resources=[{buffer:cam},{buffer:bones},device.createSampler({minFilter:'linear',magFilter:'linear'}),await image(data.atlas),await image('data:image/jpeg;base64,'+data.texture),ink.createView(),await image(data.rough||data.atlas),tile.createView(),device.createSampler({addressModeU:'repeat',addressModeV:'repeat',mipmapFilter:'linear',minFilter:'linear',magFilter:'linear'})];
+ const group=device.createBindGroup({layout:pipe.getBindGroupLayout(0),entries:resources.map((resource,binding)=>({resource,binding}))});
+ let time=0,last=0,running=false,raf;
+ function draw(){
+  const angle=+$('turn').value*Math.PI/180,cs=Math.cos(angle),sn=Math.sin(angle),at=time*rig.hz,i=Math.floor(at),j=Math.ceil(at),f=at-i;
+  const [, ,yaw,x,y,h]=rig.roots[i].map((v,l)=>v+(rig.roots[j][l]-v)*f);
+  const east=x*cs+y*sn,mode=$('view').selectedIndex;
+  const frame=[[east,h+(data.crop?.fall?-.09:.024),data.crop?.fall?2.62:3.86],[east,h-.04,5.3],[0,.845,.935],[east+.07*sn,h+.066,10.2],[east+.287*cs+.064*sn,.776,6.2],[east,h+.085,5.45]][mode];
+  const ref=data.actor.ref,mm=k*1000;
+  device.queue.writeBuffer(cam,0,new Float32Array([...frame,+$('sand').value/100,cs,sn,+$('light').value*Math.PI/180,+$('grain').checked,k,ty,men,hybrid?.mode??0,m.eyeR.x*mm,m.eyeR.z*mm,m.sn.z*mm,m.sto.z*mm,m.alR.x*mm,m.chR.x*mm,0,ref[8],...ref.slice(0,8),...data.actor.stats.tone,0]));
+  for(let l=0;l<palette.length;l++)palette[l]=keys[i*palette.length+l]*(1-f)+keys[j*palette.length+l]*f;
+  device.queue.writeBuffer(bones,0,palette);
+  const enc=device.createCommandEncoder(),pass=enc.beginRenderPass({colorAttachments:[{view:msaa??ctx.getCurrentTexture().createView(),resolveTarget:msaa?ctx.getCurrentTexture().createView():undefined,loadOp:'clear',storeOp:msaa?'discard':'store',clearValue:[0,0,0,0]}],depthStencilAttachment:{view:depth,depthLoadOp:'clear',depthClearValue:1,depthStoreOp:'discard'}});
+  pass.setPipeline(pipe);pass.setBindGroup(0,group);streams.forEach((s,i)=>pass.setVertexBuffer(i,s));pass.setIndexBuffer(index,'uint32');pass.drawIndexed(indices.length);pass.end();
+  device.queue.submit([enc.finish()]);window.presented=device.queue.onSubmittedWorkDone();
+  $('base').textContent=+$('sand').value?'Original skin':'Apply Sand';
+ }
+ function tick(now){if(!running)return;time=(time+Math.max(0,now-last)/1000)%6;last=now;draw();raf=requestAnimationFrame(tick)}
+ $('play').onclick=()=>{cancelAnimationFrame(raf);running=!running;$('play').textContent=running?'Pause':'Play';if(running){last=performance.now();raf=requestAnimationFrame(tick)}};
+ $('reset').onclick=()=>{if(running)$('play').click();time=0;document.querySelectorAll('input').forEach(e=>{e.value=e.defaultValue;e.checked=e.defaultChecked});$('view').selectedIndex=0;draw()};
+ $('base').onclick=()=>{$('sand').value=+$('sand').value?0:100;draw()};
+ document.querySelectorAll('input,select').forEach(el=>el.oninput=draw);
+ let prev;canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);prev=e.clientX};
+ canvas.onpointermove=e=>{if(canvas.hasPointerCapture(e.pointerId)){$('turn').value=+($('turn').value)+(e.clientX-prev)*.65;prev=e.clientX;draw()}};
+ draw();window.study={draw,seek(t){time=Math.max(0,Math.min(6,t));draw()}};
+ $('status').textContent=rig.bones+' bones   ·   '+data.rim+' shared throat vertices   ·   '+data.upper+' upper-neck triangles   ·   Drag to turn';
+}
+start().catch(e=>{$('status').textContent='Error '+e.message;console.error(e)});
+</script></html>

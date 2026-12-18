@@ -1,0 +1,26 @@
+// Read the finished page as data. Avoid executing code from an export.
+import {inflateSync} from 'node:zlib';
+import {readFileSync} from 'node:fs';
+import assert from 'node:assert/strict';
+const html=readFileSync(process.argv[2],'utf8');
+const d=JSON.parse(html.split('const data=')[1].split(', $=s=>')[0]);
+const {rig,upper,rim}=d;
+const read=(x,T=Float32Array)=>new T(Uint8Array.from(inflateSync(Buffer.from(x,'base64'))).buffer);
+const xyz=read(d.xyz),normal=read(d.normal),uv=read(d.uv),color=read(d.color,Uint8Array);
+const joints=read(d.bones,Uint16Array),weights=read(d.weights),index=read(d.indices,Uint32Array);
+const keys=read(rig.keys),n=xyz.length/3;
+assert.equal(rim,Number(process.argv[3]??408));assert.equal(upper,rim+32);
+assert.equal(index.length%3,0);
+assert.ok(index.every(i=>i<n));
+assert.equal(normal.length,xyz.length);assert.equal(uv.length,xyz.length);
+assert.equal(color.length,n*4);assert.equal(weights.length,n*4);assert.equal(joints.length,n*4);
+assert.ok(joints.every(i=>i<rig.bones));assert.equal(rig.unreachable,0);
+assert.equal(keys.length,rig.bones*12*rig.roots.length);
+for(const a of [xyz,normal,uv,weights,keys])assert.ok(a.every(Number.isFinite));
+for(let i=0;i<weights.length;i+=4)assert.ok(Math.abs(weights[i]+weights[i+1]+weights[i+2]+weights[i+3]-1)<.001);
+const ink=read(d.tattoo,Uint8Array);
+assert.equal(ink.length,1024*768);assert.ok(ink.some(v=>v!==128));
+for(const page of [d.atlas,d.rough])assert.ok(page.startsWith('data:image/png;base64,'));
+assert.ok(d.texture.startsWith('/9j/'));
+assert.ok(d.marks.eyeR.z>d.marks.sn.z&&d.marks.sn.z>d.marks.sto.z);
+console.log({n,triangles:index.length/3,rim,upper,bones:rig.bones,frames:rig.roots.length});

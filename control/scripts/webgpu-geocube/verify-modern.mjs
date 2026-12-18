@@ -1,0 +1,20 @@
+import assert from 'node:assert/strict';
+import { registerMojuloLoader } from '../register-loader.mjs';
+await registerMojuloLoader();
+const { modernAnime } = await import('./modern-anime.mjs');
+const { heroRecord,expandLayeredManifest }=await import('../../lib/mcp/tools/layered.js');
+const { HERO_LAWS_VERSION }=await import('../../lib/graph/polygonizer/hero-form.js');
+const { animeHeroEffective,animeFormed }=await import('../../lib/graph/polygonizer/anime-looks.js');
+const hero=heroRecord(modernAnime(),{staleScale:true});
+assert.equal(hero.laws,HERO_LAWS_VERSION);
+assert.ok(animeFormed(hero));
+const style=hero.animeStyleResolved,head=animeHeroEffective(hero);
+assert.equal(style.word,'modern-anime');
+assert.ok(head.fringeVersion>=2 && head.rearHairVersion>=2 && style.bodyContour>=4);
+assert.equal(hero.animeNeck,'segmented');
+assert.equal(hero.animeElbows,'rotor');
+assert.ok(hero.animeShoulders && hero.animeWrists && hero.animeKnees && hero.animePelvis);
+const {recipe}=expandLayeredManifest({kind:'layered',hero});
+assert.ok(recipe.rig.pelvicRoll);
+console.log({laws:hero.laws, cut:head.hair.style, fringe:head.fringeVersion, back:head.rearHairVersion,
+  contour:style.bodyContour, neck:hero.animeNeck, elbow:hero.animeElbows, pelvis:recipe.rig.pelvicRoll});

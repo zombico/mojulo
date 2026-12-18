@@ -74,13 +74,23 @@ for(let i=0;i<drag.sparks;i++)mount('spark'+i,'spark','flail',eye,zero,undefined
 rig.find(n=>n.id==='flail').drag=drag;
 }
 for(const node of rig)if(['mantle','skirt','haft'].includes(node.part))node.layer=2;
-const blocks=trimmings(recipe.tubes);
+const regalia=recipe.regalia;
+if(regalia && (weapon==='kit'||!Array.isArray(regalia.sheetParts??[])))throw Error('Use regalia with a baton or flail and a sheetParts list');
+const blocks=trimmings(recipe.tubes,regalia ? regalia.sheetParts??[] : undefined,regalia?.style);
 for(const id of recipe.darken??[])blocks[id]=blacken(blocks[id]);
 if(weapon==='baton')for(const id of ['link','weight','spark'])delete blocks[id];
-for(const name of Object.keys(blocks))parts[name]={block:name+'.sand'};
+for(const name of Object.keys(blocks))parts[name]={...(parts[name]??{}),block:name+'.sand'};
+if(regalia){
+ for(const [name,motif] of Object.entries(regalia.motifs??{})){
+  if(!Object.hasOwn(parts,name))throw Error('Unknown ornament carrier '+name);
+  parts[name].adorn={motif,stylize:regalia.stylize};
+ }
+ parts.hood.lights=[[.385,.46,.047,.014],[.615,.46,.047,.014]];
+}
 const reference={performanceRig:{stances,attacks},finish:'ebon',version:1,title:'Svothrir · The First Praetor',height:2510,center:[164,1080,0],origin:[0,1100,0],motion:'biped',parts,rig,
  sheets:[{file:'armor.png',columns:3,rows:3,pixels:418,gutter:3,style:'Weathered pale silver, old gold and coal-black velvet. Gothic eclipse knight.',cards}]};
 if(weapon==='baton')reference.center[0]=0;
+if(regalia?.style==="reed")reference.finish="armory";
 if(recipe.title)reference.title=recipe.title;
 if(weapon==='kit'){
  delete reference.sheets;

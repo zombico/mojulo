@@ -42,6 +42,7 @@ import { validateHeroName, readHeroName, validateEmblem, heroFieldPaint } from '
 import { validateHeroReference, heroReferenceRecord, heroReferenceReadout } from '@/lib/reference/hero-reference';
 import { validateHairCoat, hairCoatsIn } from '@/lib/graph/polygonizer/hair-coat';
 import { validateXenoHeaddress, validateXenoSpecies, speciesReadout, wornHeaddress, withXeno, xenoReadout, xenoWorn } from '@/lib/graph/xeno';
+import { joinedSurface } from '@/lib/graph/face-acting/sand/surface';
 import { performanceErrors } from '@/lib/graph/face-acting/perform';
 import { emoteClipErrors } from '@/lib/graph/face-acting/emotes';
 import { resolveToon, toonLightErrors } from '@/lib/graph/polygonizer/vexar';
@@ -1291,7 +1292,7 @@ export const STREAMLINED_DEPRECATED = "the streamlined core (core: 'streamlined'
  * 34: carry the neck into the clavicles and upper trapezius. */
 export const REALISTIC_LAWS_VERSION = 77;
 const MAX_REALISTIC_PHYSIQUE_LAWS = REALISTIC_BODY_VERSION;
-export const HERO_FIELDS = ['cast', 'register', 'tune', 'body', 'girth', 'headScale', 'scale', 'palette', 'head', 'face', 'hair', 'expression', 'headPreset', 'look', 'proportions', 'detail', 'adorn', 'paint', 'outfit', 'gesture', 'sculpt', 'clips', 'blink', 'gear', 'core', 'statue', 'genki', 'motion', 'target', 'geocube', 'form', 'physique', 'skin', 'painterly', 'animeFlow', 'animeNeck', 'animeElbows', 'animeShoulders', 'animeWrists', 'animeKnees', 'animePelvis', 'faceMarks', 'henshin', 'henshinState', 'stylism', 'laws', 'headLaws', 'kit', 'headgear', 'name', 'emblem', 'undead', 'beast', 'perform', 'emote', 'acting', 'animeStyle', 'animeBody', 'muscleShirt', 'attach', 'reference', 'xenoHeaddress', 'xenoSpecies', 'stocking'];
+export const HERO_FIELDS = ['cast', 'register', 'tune', 'body', 'girth', 'headScale', 'scale', 'palette', 'head', 'face', 'hair', 'expression', 'headPreset', 'look', 'proportions', 'detail', 'adorn', 'paint', 'outfit', 'gesture', 'sculpt', 'clips', 'blink', 'gear', 'core', 'statue', 'genki', 'motion', 'target', 'geocube', 'form', 'physique', 'skin', 'painterly', 'animeFlow', 'animeNeck', 'animeElbows', 'animeShoulders', 'animeWrists', 'animeKnees', 'animePelvis', 'faceMarks', 'henshin', 'henshinState', 'stylism', 'laws', 'headLaws', 'kit', 'headgear', 'name', 'emblem', 'undead', 'beast', 'perform', 'emote', 'acting', 'animeStyle', 'animeBody', 'muscleShirt', 'attach', 'reference', 'xenoHeaddress', 'xenoSpecies', 'stocking', 'sandSurface'];
 /** what the hero door takes beside a hero's own words: the mint's (the layered kind's top-level keys) and `vibe` */
 /** A named hero's name is its own on this machine: refused when another hero (any ref but `ref`) holds it, as names are
  * compared (case and spacing aside), naming the hero that holds it. */
@@ -1848,6 +1849,10 @@ export function heroRecord(spec, { staleScale = false } = {}) {
   if (spec.clips && typeof spec.clips === 'object' && Object.keys(spec.clips).length) hero.clips = spec.clips;
   // the door's motion (hero-motion.js), stored AS GIVEN and sparse: absent when none (an empty object stores nothing)
   if (spec.motion && typeof spec.motion === 'object' && Object.keys(spec.motion).length) hero.motion = spec.motion;
+  if (spec.sandSurface != null) {
+    if (hero.head !== 'relational') throw Error("sandSurface requires form: 'realistic' with a relational head");
+    hero.sandSurface = joinedSurface(spec.sandSurface);
+  }
   if (spec.perform && typeof spec.perform === 'object' && Object.keys(spec.perform).length) hero.perform = spec.perform;
   if (spec.acting === 'full' || spec.acting === 'basic') hero.acting = spec.acting;
   if (spec.muscleShirt !== undefined && spec.muscleShirt !== null) hero.muscleShirt = structuredClone(spec.muscleShirt);

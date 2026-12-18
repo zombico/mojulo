@@ -87,3 +87,32 @@ coordinates in `volgoth.json` depend on the original layouts. From control run
 
 Select Brace and thrust to inspect the spear and shield. For a complete
 build with only the assets in this repository, use Svothrir above.
+
+## Solstice Guard without a reference image
+
+From control, build the procedural plates over the same Praetor harness.
+
+```sh
+mkdir -p /tmp/solstice
+node scripts/praetor-sand/first.mjs /tmp/solstice scripts/praetor-sand/solstice.json
+node scripts/sand-build.mjs sheet /tmp/solstice/first.json
+node scripts/sand-build.mjs /tmp/solstice/first.json /tmp/solstice/guard.html --packed
+```
+
+The sheet request list is empty. The actor file holds the finished blocks for
+rebinding. The default Svothrir recipe still uses its original sheet.
+
+In a copy of the recipe, set `regalia.sheetParts` to `["bell"]` and copy
+`scripts/praetor-sand/armor.png` into the build directory to replace both
+shoulder shells with the single illustrated part. The slot names are
+`breast`, `bell`, `sleeve`, `guard`, `fangs`, `greave` and `hood`.
+Use the original sheet layout so the other slots keep their addresses.
+The kit option has its own plate layout and does not take regalia.
+
+Each entry in `regalia.motifs` chooses a sun, band or chevron for a fitted
+plate. Use `regalia.stylize` from 0 to 1 to scale the design. In a Sand plan,
+put `"adorn":{"motif":"sun","stylize":0.32}` and a fitted `size` in mm on a
+part to mark front-facing steel. The pass runs after the base hull cache and
+before the global finish. It leaves the back, emission, joints and normals
+alone. Changing the finish requires recompiling from the base part. Rebinding
+a finished block uses the existing finish once.
