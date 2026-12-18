@@ -1,0 +1,20 @@
+item,qty,strategy,reference,eachG,note,source
+knee,2,buy,RobStride 04,1420,K1 mating pattern and slotted housing,https://torquemicro.com/collections/robstride-motor/products/robstride-04-motor
+ankle,2,buy,RobStride 04,1420,Pitch stage and mirrored flange,https://torquemicro.com/collections/robstride-motor/products/robstride-04-motor
+roll,2,buy,RobStride 04,1420,Forefoot roll stage with rear support open,https://torquemicro.com/collections/robstride-motor/products/robstride-04-motor
+thighL,1,make,Left thigh,278.791,Aluminium estimate,thighL.step
+thighR,1,make,Right thigh,278.791,Aluminium estimate,thighR.step
+shinL,1,make,Left shin,297.515,Aluminium estimate,shinL.step
+shinR,1,make,Right shin,297.515,Aluminium estimate,shinR.step
+bridgeL,1,make,Left ankle bridge,180.477,Check corner radii tool access and stiffness,bridgeL.step
+bridgeR,1,make,Right ankle bridge,180.477,Check corner radii tool access and stiffness,bridgeR.step
+footL,1,make,Left foot carrier,568.040,Review sensor recesses and threaded retention,footL.step
+footR,1,make,Right foot carrier,568.040,Review sensor recesses and threaded retention,footR.step
+soleL,1,make,Left replaceable tread,198.101,Elastomer estimate and disc pockets,soleL.step
+soleR,1,make,Right replaceable tread,198.101,Elastomer estimate and disc pockets,soleR.step
+cell,8,buy,FUTEK LLB250 FSH03928,,Envelope only 250 lbf candidate,https://www.futek.com/store/oem-sensors-and-instruments/load-button/miniature-load-button-llb250/fsh03928
+disc,8,make,16 mm x 1 mm disc,,Stainless concept included in mass allowance,M2-Legs.step
+rear,60,buy,MISUMI CB4-10,,Nominal housing fasteners,https://uk.misumi-ec.com/vona2/detail/110100141750/?HissuCode=CB4-10
+output,54,buy,MISUMI CB5-12,,Nominal output fasteners,https://vn.misumi-ec.com/vona2/detail/110300239070/?HissuCode=CB5-12
+tread,12,open,M4 retention,,Six recessed positions per sole and no released retention design,
+support,,open,Bearings harness and acquisition,,Supplier moment review plus strain relief calibration and load spreading required,
