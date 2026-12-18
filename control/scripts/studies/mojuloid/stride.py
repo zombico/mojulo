@@ -16,11 +16,11 @@ def build(kg,lean,dt):
 def smooth(u):
     u=min(1,max(0,u))
     return u**3*(10-15*u+6*u*u)
-def plan(m,kg,lean,n=6,T=1.,step=.115,track=.106,ds=.46,hip_spacing=s):
+def plan(m,kg,lean,n=6,T=1.,step=.115,track=.106,ds=.46,hip_spacing=s,ankle_height=r['ankle']):
     # Mid-stance pressure transfers, followed by a level-foot swing.
     N=round((4.4+n*T+ds*T)/B)+1
     ts=np.arange(N)*B
-    feet=np.zeros((N,2,3));feet[:,:,1]=[track,-track];feet[:,:,2]=r['ankle']
+    feet=np.zeros((N,2,3));feet[:,:,1]=[track,-track];feet[:,:,2]=ankle_height
     weight=np.zeros(N)
     for i,t in enumerate(ts):
         u=(t-.65)/T;j=int(np.floor(u));p=u-j
@@ -43,7 +43,7 @@ def plan(m,kg,lean,n=6,T=1.,step=.115,track=.106,ds=.46,hip_spacing=s):
         return np.stack([np.convolve(np.pad(c,250,mode='edge'),K,'valid') for c in pressure.T],axis=1)
     ref=mj.MjData(m)
     l1,l2=r['thigh'],r['shin']
-    height=.791
+    height=.791+(ankle_height-r['ankle'])
     ang=.30
     def ik(xy,ft):
         ref.qpos[:7]=[*xy,height,cos(lean/2),0,-sin(lean/2),0]
@@ -104,6 +104,7 @@ def run(kg=5,control=True,adaptive=True,dt=.002,push=0,onset=3.24,gain=.35,decay
     else:
         ts,q,v,ff,W,feet=plan(m,kg,lean,**options)
     d.qpos[:]=q[0];mj.mj_forward(m,d)
+    ankle_height=options.get('ankle_height',r['ankle'])
     idx=m.actuator_trnid[:,0]-1
     kp=np.array([1900,1800,1700,2200,1750,380,290]*2)
     kd=np.array([65,70,56,30,23,17,12]*2)
@@ -121,7 +122,7 @@ def run(kg=5,control=True,adaptive=True,dt=.002,push=0,onset=3.24,gain=.35,decay
         cp+=dt/.025*((d.qpos[1]-goal[1])+.28*(d.qvel[1]-speed[1])-cp)
         if adaptive:
             for leg in range(2):
-                flying=feet[i,leg,2]>r['ankle']+.003 and forces[leg]<5
+                flying=feet[i,leg,2]>ankle_height+.003 and forces[leg]<5
                 target=0.
                 if flying:
                     target=max(-.025,min(.025,gain*math.copysign(max(0,abs(cp)-.012),cp)))
@@ -173,7 +174,7 @@ def run(kg=5,control=True,adaptive=True,dt=.002,push=0,onset=3.24,gain=.35,decay
         index=names.index('ankle'+'LR'[leg])
         lifted=False
         for k,fr in enumerate(frames):
-            if planted[k,leg]<5 and fr['p'][index][2]>.085:lifted=True
+            if planted[k,leg]<5 and fr['p'][index][2]>ankle_height+.020:lifted=True
             if lifted and planted[k,leg]>60:
                 steps.append((k,'LR'[leg]));lifted=False
     steps.sort()
