@@ -1,3 +1,4 @@
+import { rigsAt } from './rig-track.js';
 import { actingAt } from './acting.js';
 import { lightAt } from './lighting.js';
 import { sunLitFaces } from '../form/sun-light.js';
@@ -61,7 +62,10 @@ export function shadePass(stage, normal = [0, 0, 1]) {
     .response(normal)
     .map((rgb) =>
       rgb.map((gain) =>
-        Uint8ClampedArray.from({ length: 256 }, (_, i) => 255 * encodeSrgb(Math.min(1, decodeSrgb(i / 255) * gain))),
+        Uint8ClampedArray.from(
+          { length: 256 },
+          (_, i) => 255 * encodeSrgb(Math.min(1, decodeSrgb(i / 255) * gain)),
+        ),
       ),
     );
   return function apply(pixels, pointAt) {
@@ -80,7 +84,8 @@ export function shadePass(stage, normal = [0, 0, 1]) {
 // Each draw function receives the same frame and camera. Equal depths retain authored order.
 export function composite(ctx, layers, shot) {
   for (const layer of [...layers].sort((a, b) => a.depth - b.depth)) {
-    if ((layer.start != null && shot.frame < layer.start) || (layer.end != null && shot.frame >= layer.end)) continue;
+    if ((layer.start != null && shot.frame < layer.start) || (layer.end != null && shot.frame >= layer.end))
+      continue;
     ctx.save();
     try {
       ctx.globalAlpha *= layer.opacity ?? 1;
@@ -113,6 +118,9 @@ export function frameLayers(plan, eventId, frame) {
   return {
     plates,
     cast,
+    ...(event.rigs ? { rigs: rigsAt(event, shot, frame) } : {}),
+    ...((shot ?? event).look ? { look: (shot ?? event).look } : {}),
+    ...((shot ?? event).vexar ? { vexar: (shot ?? event).vexar } : {}),
     ...(shot ? { camera: shot.camera, localFrame: frame - shot.start, light: lightAt(shot, frame) } : {}),
   };
 }

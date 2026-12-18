@@ -36,9 +36,9 @@ const lib = (p) => import(pathToFileURL(path.join(CONTROL, 'lib', p)).href);
 const argv = process.argv.slice(2), opt = {};
 for (let i = 0; i < argv.length; i++) { const k = argv[i].replace(/^--/, ''); if (!['out', 'build', 'scene', 'style', 'look', 'hero', 'fps', 'title', 'grain', 'grade'].includes(k) || argv[i + 1] === undefined) throw new Error(`export-scene-blender: unknown or empty option ${argv[i]}`); opt[k] = argv[++i]; }
 if (!opt.out && !opt.build) throw new Error('export-scene-blender: --out <dir> (write a pack) or --build <dir> (build one written)');
-const look = opt.look ?? 'film';
-const { LOOKS, writeSceneFilm } = await lib('mcp/tools/scene-film.js');
-if (!LOOKS.includes(look)) throw new Error(`export-scene-blender: --look ${LOOKS.join(' | ')}`);
+const { blenderLook } = await lib('graph/scene/studio-looks.js');
+const look = blenderLook(opt.look ?? 'film');
+const { writeSceneFilm } = await lib('mcp/tools/scene-film.js');
 
 let out, shotFiles;
 if (opt.build) {

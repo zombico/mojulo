@@ -9,7 +9,7 @@
   "tier": "judge",
   "requires": { "protocols": [], "writeTarget": "none" },
   "parameters": [{ "name": "scene", "description": "A place in words or an existing World sketch ref." }],
-  "mcpTools": { "mojulo": ["create_sketch", "compose_world", "update_sketch", "get_catalyst"] }
+  "mcpTools": { "mojulo": ["create_sketch", "compose_world", "forge_motion", "update_sketch", "get_catalyst"] }
 }
 ---
 
@@ -34,6 +34,10 @@ On compose_world use overrides.vexar. On create_sketch use manifest.vexar. For a
 ```
 
 Use a single treatment or mix cast, props, room and vista. Choices are continuous, animation, pigment, sculpt, afterglow and cels. Unspecified roles inherit all or continuous. Leave the cube's colour register alone. Keep the seed and camera fixed. Compare the silhouette, lit cheek and distant roofs. If the scenery competes, increase separation toward 1. Reduce it toward 0 to recover background colour. Remove /vexar to restore normal defaults. False disables automatic house lighting. True requests inherited house light on compatible bakes.
+
+## @studio
+
+In forge_motion use film.write.look or film.order.look. Override with a scene or event look. Try cels for crisp cast against quieter sets, afterglow for softer anime, world to inherit a set's Vexar recipe, or ensemble for animation over pigment scenery. For 2D animation use order.look, event.look or shot.look. Hold lighting and performance fixed. Native film uses baked colour. Blender maps these choices to film or anime.
 
 ## @portrait
 
