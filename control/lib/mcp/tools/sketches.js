@@ -419,6 +419,12 @@ export function registerSketchTools() {
         part: { type: 'string', description: "dxf/svg only: which of the scad row's `parts` to draw." },
         fire_t: { type: 'number', description: "engine 'blender' only: the instant (s) of a world's `fire` to pack; omit for when it reads best." },
         fire_detail: { type: 'number', description: "engine 'blender' only: finer flame voxels (1 default, 2 for a close shot)." },
+        sand: {
+          type: 'object', additionalProperties: false, required: ['portrait'],
+          description: 'Offline silent HTML portrait. Plays a persona read, hero performance or emote on a fixed face or the hero’s saved sandSurface (portrait fitted). Use body for a clothed rehearsal, or scene and actor for blocking.',
+          properties: { portrait: { type: 'string', enum: ['jonah', 'lin', 'mira', 'fitted'] }, take: { type: 'string' },
+            body: { type: 'boolean' }, actor: { type: 'string' }, scene: { type: 'object', required: ['cast','script'], properties: { cast: { type: 'object' }, marks: { type: 'object' }, script: { type: 'string' }, seed: { type: 'integer' } }, additionalProperties: false } },
+        },
         cdn: {
           type: 'boolean',
           default: false,
