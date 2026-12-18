@@ -58,7 +58,7 @@ const t0 = Date.now();
 const readJson = (p) => JSON.parse(readFileSync(p, 'utf8'));
 const film = existsSync(path.join(dir, 'film.json')) ? readJson(path.join(dir, 'film.json')) : null;
 if (!film && !existsSync(path.join(dir, 'scene.json'))) throw new Error(`render-film: ${dir} holds neither scene.json (a scene's pack) nor film.json (a film)`);
-const look = opt.look ?? film?.look ?? 'film';
+import { blenderLook } from '../lib/graph/scene/studio-looks.js';
 const packs = film ? film.order.map((id) => ({ id, dir: path.join(dir, 'scenes', id, 'blender') })) : [{ id: path.basename(dir), dir }];
 
 /** run blender in a pack's folder, its output's tail kept */
@@ -86,6 +86,7 @@ const report = { preset, chunk, locale, blender, scenes: {}, started: new Date(t
 const stamps = {};
 
 for (const P of packs) {
+  const look = blenderLook(opt.look ?? film?.sceneLooks?.[P.id] ?? film?.look ?? 'film');
   if (!existsSync(path.join(P.dir, 'scene.json'))) { report.scenes[P.id] = { state: 'not made', note: 'no pack yet: forge_motion film run blender makes it' }; continue; }
   const scene = readJson(path.join(P.dir, 'scene.json')), shotFiles = shotFilesOf(P.dir);
   const counts = shotFiles.map((f) => readJson(path.join(P.dir, f)).frame_count);
@@ -93,8 +94,8 @@ for (const P of packs) {
   // (the record keeps every call across runs, the newest last: what was built, each chunk, the encode)
   const before = existsSync(path.join(P.dir, 'render.json')) ? readJson(path.join(P.dir, 'render.json')) : null;
   const dub = locale && scene.dubs?.[locale] ? locale : null, done = () => framesDone(P.dir, dub);
-  const stamp = packStamp(P.dir), stale = Boolean(before && before.pack !== stamp);
-  const rec = { preset, pack: stamp, frames: counts.reduce((a, n) => a + n, 0), calls: (before?.calls ?? []).slice(-200) };
+  const stamp = packStamp(P.dir), stale = Boolean(before && (before.pack !== stamp || (before.look && before.look !== look)));
+  const rec = { preset, look, pack: stamp, frames: counts.reduce((a, n) => a + n, 0), calls: (before?.calls ?? []).slice(-200) };
   stamps[P.id] = stamp;
   const write = () => writeFileSync(path.join(P.dir, 'render.json'), `${JSON.stringify({ ...rec, ...renderProgress(chunks, done()), updated: new Date().toISOString() }, null, 2)}\n`);
   const steps = buildSteps({ shotFiles, look, set: Boolean(scene.set), lights: Boolean(scene.lights) });
