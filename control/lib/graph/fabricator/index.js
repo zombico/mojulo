@@ -27,6 +27,7 @@ import { PROVENANCE, ROUTES, permits, noticesOf } from './provenance.js';
 import { ISO_SIZES, NEMA, mountHole, mechanicalFit, DROP_PINS } from './mech-tables.js';
 import { sizeBolt, sizeBearing, sizeStepper, sizeGear } from './sizing.js';
 
+export { openOemShelf, oemDirectory } from './oem/index.js';
 export { CAPABILITIES, capabilitiesOf, TAGS, tagsOf, INVENTORY, PROVENANCE, ROUTES, permits };
 
 /** The function words. */
