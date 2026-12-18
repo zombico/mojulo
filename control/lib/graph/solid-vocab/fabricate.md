@@ -151,3 +151,13 @@ The same hashed parts and counts can feed a mould study. Add an explicit mould l
 For opposed slides use a linear transmit need tagged `twin-rack`. The OEM plan
 emits one spur gear and two matching racks. For the pick composer, see
 [the gripper study](../tooling/gripper.md) for packaging and motion checks.
+
+## Product design studies
+
+Pass only one read-only request. Neither form writes a row or issues machine instructions.
+
+- `{"oem":{"product":"cordless-drill","topics":["power","service"]}}` selects one shelf and one to three topics. Choose assembly, service, materials, sourcing, power, tooling or validation.
+- `{"operate":{"product":"cordless-drill","settings":{"gear":2,"wood":"oak"}}}` runs the reference model. Settings accept gear 1 or 2, wood pine or oak, forceN 0–100, charge and trigger 0–1 and clutchNm 0.1–4.
+- Use rice-cooker for the vented R3 with optional offset in mm, open area fraction 0.5–1 and keepWarm boolean. Use drone for the fixed D4 electrical stages.
+
+These are assumed scenarios. The results do not automatically describe custom geometry. Verify by independent engineering and physical testing.

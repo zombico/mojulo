@@ -16,6 +16,7 @@
 import { registerTool } from '@/lib/mcp/server';
 import { mintScad } from '@/lib/mcp/tools/scad';
 import { createWorkbenchHandler } from '@/lib/mcp/tools/workbench';
+import { primeOem } from '../../graph/fabricator/oem/index.js';
 import { DEFAULT_LOAD_N } from '@/lib/graph/fabricator/sizing';
 import { fabricationPlan, planModules, unplacedModules, unplacedJoints, mintedBom, planChanges, EXECUTORS } from '@/lib/graph/fabricator/plan';
 import { withPlacement } from '@/lib/graph/fabricator/place';
@@ -146,6 +147,15 @@ export function sourceFromBodies(bodies, plan) {
 
 export async function fabricateSolidHandler(input) {
   if (!input || typeof input !== 'object') throw new Error('fabricate_solid needs { needs: [{ function, … }], host?, source? | frames? }.');
+  if (input.operate !== undefined) {
+    if (Object.keys(input).some(k => k !== 'operate')) throw Error('Pass operate alone for simulation.');
+    const { operate } = await import('../../graph/product/operate.js');
+    return { ok: true, phase: 'simulation', minted: false, study: await operate(input.operate) };
+  }
+  if (input.oem !== undefined) {
+    if (Object.keys(input).some(k => k !== 'oem')) throw Error('Pass oem alone for a read-only brief.');
+    return { ok: true, phase: 'brief', minted: false, brief: await primeOem(input.oem) };
+  }
   const { source: sourceIn, frames, bodies, title, ref, folder_ref: folderRef, ...rest } = input;
   const knobs = Object.fromEntries(Object.entries(rest).filter(([k]) => !NEEDS_KEYS.includes(k)));
   const hasBodies = bodies !== undefined;
@@ -194,18 +204,18 @@ export async function fabricateSolidHandler(input) {
 export function registerFabricateTools() {
   registerTool({
     name: 'fabricate_solid',
-    description:
-      'Plan standard parts, cuts and joints from `needs`. Add `bodies`, OpenSCAD `source` or workbench `frames` to mint. '
-      + "Use `ref` to re-plan, assembler for scene placement. See get_solid_vocab({ id: 'fabricate' }).",
+    description: "Plan parts and cuts from needs. Mint via bodies, OpenSCAD source or workbench frames. Pass oem or operate alone for studies. See get_solid_vocab({id:'fabricate'}).",
     inputSchema: {
       type: 'object',
       properties: {
+        operate: { type: 'object', description: '{product, settings?} simulation' },
+        oem: { type: 'object', description: '{product, topics?} brief' },
         needs: { type: 'array', items: { type: 'object' }, description: '[{ function, id?, count?, tags? }]. Printed hardware tags: quarter-turn, cross-pin, clearance-mount.' },
         host: { type: 'string', description: 'printed | wood | metal | sheet | extrusion.' },
         tags: { type: 'array', items: { type: 'string' } },
-        source: { type: 'string', description: 'OpenSCAD program (second call).' },
-        bodies: { type: 'object', description: '{ <part>: OpenSCAD shape } (second call); the source is written for you.' },
-        frames: { type: 'array', items: { type: 'object' }, description: 'Workbench frames (second call).' },
+        source: { type: 'string' },
+        bodies: { type: 'object', description: '{part: OpenSCAD shape}' },
+        frames: { type: 'array', items: { type: 'object' } },
         title: { type: 'string' },
         ref: { type: 'string' },
         folder_ref: { type: 'string' },

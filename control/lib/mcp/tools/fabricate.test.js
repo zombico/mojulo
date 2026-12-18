@@ -196,3 +196,21 @@ it('returns a standalone tooling request without minting a visual row', async ()
   expect(result.next).toContain('script print-latch');
   expect(result.fabrication.bom).toEqual([]);
 });
+
+it('returns a scoped OEM brief without planning, minting or editing a row', async () => {
+  const oem = { product: 'rice-cooker', topics: ['service'] };
+  const result = await fabricateSolidHandler({ oem });
+  expect(result).toMatchObject({ phase: 'brief', minted: false, brief: { city: 'Lianjiang' } });
+  expect(result.brief.tasks[0].parts).toContain('vent');
+  for (const other of [{ needs: NEEDS }, { ref: 'existing' }, { source: 'cube(1);' }]) {
+    await expect(fabricateSolidHandler({ oem, ...other })).rejects.toThrow('Pass oem alone');
+  }
+});
+
+it('isolates reference simulation from minting and planning', async () => {
+  const operate = { product: 'cordless-drill', settings: { clutchNm: .2 } };
+  expect(await fabricateSolidHandler({ operate })).toMatchObject({
+    ok: true, phase: 'simulation', minted: false, study: { state: 'slip', depthMm: 0 },
+  });
+  await expect(fabricateSolidHandler({ operate, needs: [] })).rejects.toThrow('Pass operate alone');
+});
