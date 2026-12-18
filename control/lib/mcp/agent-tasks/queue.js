@@ -27,9 +27,9 @@
  */
 
 import { randomUUID } from 'node:crypto';
-import { ENVELOPE_SCHEMA } from '@/lib/envelope-schema';
-import { rolesEnabled } from '@/lib/roles/keys';
-import { normalizeTier } from '@/lib/agent-tasks/tiers';
+import { ENVELOPE_SCHEMA } from '../../envelope-schema.js';
+import { rolesEnabled } from '../../roles/enabled.js';
+import { normalizeTier } from '../../agent-tasks/tiers.js';
 
 export class AgentTaskError extends Error {
   constructor(message, { code, status = 500 } = {}) {
