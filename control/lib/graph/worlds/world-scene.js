@@ -58,6 +58,10 @@ import { normalizeJets } from '@/lib/graph/materials/jet';
 import { resamplePlans, firstReading } from '@/lib/graph/matte-paint/detail';
 import { ensureExactKernel } from '@/lib/graph/polygonizer/field-exact';
 import { resolveFaceMaterials, weatherRigParts } from '@/lib/graph/materials/procedural-material';
+import { automaticHouse } from '../scene/house-defaults.js';
+import { readVexar } from '../scene/vexar-recipe.js';
+import { depictBakedWorld } from '../scene/vexar-baked.js';
+import { worldHouseLight } from '../scene/house-world.js';
 import { FLAT_LIGHT, resolveToon } from '@/lib/graph/polygonizer/vexar';
 import { resolveLookSpec, applyLook } from '@/lib/graph/era/look';
 import { synthesizeLevel, mergeEventManifests, deriveLevelPlayer } from '@/lib/graph/game/level-synth';
@@ -618,6 +622,12 @@ export async function resolveWorldScene(sketch, viewOpts = {}) {
   // gen-7 nor an ask: the recipe's own values, and every byte as it was
   // THE ERA IS THE READ'S (era/eras.js: an era is a render of the same recipe, as the engine is): `era` on the read or
   // the export, the cube's own by default, the recipe never written by it. Absent ⇒ the cube's, every byte as it was
+  const vexar = readVexar(sketch.manifest.vexar);
+  // Style alone leaves the ordinary house gate intact. A boolean pins the
+  // house policy. Explicit view settings always take precedence.
+  if (typeof vexar === 'boolean' && viewOpts.houseLighting === undefined) {
+    viewOpts = { ...viewOpts, houseLighting: vexar };
+  }
   const readCube = sceneCubeReader();
   const era = viewOpts.era !== undefined ? readEra(viewOpts.era) : geocubeEraOf(sketch.manifest, { readCube });
   // NO FLAT BUILDING POLYGONS (era/solid.js): the recipe's `solid` (stamped at mint on a world that builds), or every
@@ -651,7 +661,7 @@ export async function resolveWorldScene(sketch, viewOpts = {}) {
     live: !!viewOpts.live,
     // FLAT_LIGHT when unshaded, else undefined → each object-kind assembler falls back to
     // its own default key (WORKBENCH_LIGHT etc.), so the shaded path is byte-identical.
-    light: unshaded ? FLAT_LIGHT : viewOpts.light,
+    light: unshaded ? FLAT_LIGHT : viewOpts.houseLighting ? worldHouseLight(sketch.manifest, viewOpts, readCube) : viewOpts.light,
     // Kinds that shade their OWN faces (fractal-city) read this to emit RAW ALBEDO for a clean
     // GI bake — plain lighting + FLAT_LIGHT, no baked diffusion/moonlight/shadows.
     unshaded,
@@ -674,7 +684,10 @@ export async function resolveWorldScene(sketch, viewOpts = {}) {
     // the T-pose export (rest: 'tpose'): the flat figure rebuilds its rest on the T armature; nothing else reads it
     tpose: viewOpts.tpose === true,
   };
+  // Renderer channels stay outside strict geometry schemas.
+  if (vexar !== undefined) { manifest = { ...manifest }; delete manifest.vexar; }
   const payload = await desc.resolve(manifest, ctx);
+  if (payload && ctx.light?.house && !payload.form && !payload.light) payload.light = ctx.light;
   // the World's ink channel reads it; stills ignore it. A resolver that sets its own `toon` keeps it (the layered kind's
   // character ink — its default outline over the manifest's dial); no other kind sets one, so this is ctx.toon for them.
   // The character light is the resolver's input, baked into the faces, never a page dial: it stays off the payload.
@@ -3188,6 +3201,10 @@ export async function resolveWorldScene(sketch, viewOpts = {}) {
     const { SketchRepository } = await import('@/lib/db/repositories/sketches');
     const programme = worldProgramme(sketch.manifest, payload, ref => SketchRepository.getByRef(ref));
     if (programme) payload[programme.type].programme = programme;
+  }
+  if (payload && !unshaded) Object.assign(payload, automaticHouse(sketch.manifest, viewOpts, payload));
+  if (payload && vexar?.depiction && !viewOpts.unshaded && !viewOpts.handoff && !viewOpts.paint) {
+    depictBakedWorld(payload, kind, vexar);
   }
   return { payload, kind };
 }
