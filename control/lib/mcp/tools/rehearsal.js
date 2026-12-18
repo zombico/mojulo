@@ -10,7 +10,16 @@ export const rehearseSchema={
   type:'object',additionalProperties:false,required:['study'],
   description:'Review without saving or building the campaign. Compare operative defaults on a hero, preview coverage of a world or inspect a scene clock.',
   properties:{
-    study:{enum:[...rooms,'cinematography','performance','cutscene']},
+    study:{enum:[...rooms,'temple','cinematography','performance','cutscene']},
+    temple:{type:'object',additionalProperties:false,description:'Choose a discipline, a solo weapon or a three-cut rail. Rail takes no other settings. Solo weapons accept student and rank.',properties:{
+      discipline:{enum:['hands','sword','spell','seal']},
+      student:{enum:['Sentinel','Duelist','Conqueror','Dancer']},
+      instructor:{enum:['Sentinel','Duelist','Conqueror','Dancer']},
+      rank:{enum:[0,1,2]},sidestep:{enum:[0,210,390]},range:{enum:[-60,0,120]},
+      genre:{enum:['grounded','heroic','duel']},tempo:{enum:[.75,1,1.25]},
+      weapon:{enum:['sword','katana','axe','warhammer','spear']},
+      rail:{enum:['fable-of-artesia','ebon-spirits','fallen-angel']}
+    }},
     actor:{type:'string',description:'hero on the given gameworld, or a minted hero sketch ref. Omit both refs for the sample cast.'},
     compare:{const:true},interactive:{const:true},
     direct:directionSchema,level:{type:'string'},scene:{type:'string'}
@@ -35,6 +44,18 @@ export async function rehearse(input,{game,heroRefOf}){
     throw Error('rehearse needs a study on its own with optional ref');
   const {study,actor}=r;
   const base={ok:true,saved:false,study,recipe:input};
+  if(study==='temple'){
+    if(ref!==undefined||Object.keys(r).some(k=>!['study','temple'].includes(k)))
+      throw Error('Temple uses a practice rig. Supply only study and temple.');
+    const fields=rehearseSchema.properties.temple.properties;
+    if(r.temple!==undefined&&(!r.temple||typeof r.temple!=='object'||Array.isArray(r.temple)||
+      Object.entries(r.temple).some(([k,v])=>!Object.hasOwn(fields,k)||!fields[k].enum.includes(v))))
+      throw Error('Invalid Temple settings. See rehearsal-studio.');
+    const {templeStudy,templePage}=await import('@/lib/graph/gameworld/temple-study.js');
+    const trial=templeStudy(r.temple);
+    return {...base,rig:'practice proxy',report:trial.report,...await page(templePage(trial),study)};
+  }
+  if(r.temple!==undefined)throw Error('Temple settings require study temple');
   if(rooms.includes(study)){
     if(r.direct||r.level||r.scene|| (actor!==undefined && (typeof actor!=='string'||!actor))) throw Error('Actor rooms take actor, compare and interactive');
     const world=ref?game(ref):null;

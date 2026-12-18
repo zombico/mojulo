@@ -44,6 +44,7 @@
  *
  * Pure.
  */
+import { practiceWithTemple } from './temple-room.js';
 import { POLES } from './feel/cards.js';
 import { readFeel } from './feel/lower.js';
 import { practiceRoom, roomEligible, FIGHTS_ELSEWHERE } from './practice-room.js';
@@ -138,7 +139,11 @@ export function practiceRoomOf(G, id, opts = {}) {
   const { rooms, why } = practiceFor(G);
   if (!rooms.includes(id)) throw new Error(`practice: this world has no ${PRACTICE_ROOMS[id].name.replace(/^The /, '').toLowerCase()}${rooms.length ? ` (it has ${rooms.join(', ')})` : `: ${why}`}`);
   // (a gun room's build is its spec: the range's measures and the frame's assembly are its page's, a few seconds each)
-  return id === 'practice' ? practiceRoom(G, opts) : id === 'platform' ? platformRoom(G, opts) : id === 'mount' ? mountLane(G, opts) : id === 'roll' ? rollRoom(G, opts)
+  if (id === 'practice') {
+    const room = practiceRoom(G, opts);
+    return opts.temple ? practiceWithTemple(room, opts.temple, { bindHero: opts.bindHero }) : room;
+  }
+  return id === 'platform' ? platformRoom(G, opts) : id === 'mount' ? mountLane(G, opts) : id === 'roll' ? rollRoom(G, opts)
     : id === 'range' ? { spec: rangeFor(G) } : id === 'mission' ? missionLevel(G, opts) : id === 'work' ? workRoom(G, opts) : id === 'room' ? gameRoom(G, opts) : { spec: artilleryFor(G) };
 }
 
