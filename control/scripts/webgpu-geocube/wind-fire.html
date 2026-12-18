@@ -1,0 +1,720 @@
+<!doctype html>
+<meta charset=utf-8><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mojulo • A gust through the pines</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#080f16;color:#f5eee1;font:14px Arial,sans-serif;display:grid;place-items:center;min-height:100vh}
+main{width:min(100vw,176vh);container-type:inline-size}
+header,footer,section{display:flex;align-items:center;justify-content:space-between}
+header,footer{padding:0 2.4cqw;height:6cqw}
+small,footer,b{font:1cqw monospace;letter-spacing:.09em;color:#adbfcd}
+strong{font:2.3cqw Georgia}b{color:#ffb66f}article{position:relative;aspect-ratio:3/1.18;overflow:hidden}
+canvas{width:100%;height:100%;position:absolute;inset:0}#fire{mix-blend-mode:screen}
+section{position:absolute;bottom:0;width:100%;background:linear-gradient(transparent,#060c12e0);padding:4cqw 0 1.5cqw}
+div{width:33.333%;text-align:center;font:1.55cqw Georgia}section small{display:block;margin-top:.48cqw;font-size:.85cqw}
+article:after{content:'';position:absolute;inset:0 33.333%;border-inline:2px solid #080e15;pointer-events:none}
+button{font:inherit;color:#efe9dd;background:#192530;border:1px solid #394857;border-radius:2cqw;padding:.6cqw 1.15cqw;cursor:pointer}
+button[aria-pressed=true]{color:#ffbc74;border-color:#946846}label{display:flex;align-items:center;gap:.6cqw}
+input{width:8cqw;accent-color:#ffb16a}footer{height:6.5cqw;letter-spacing:.02em}output{color:#ffd299}
+</style>
+<main>
+<header><strong>A gust through the pines</strong><small>MOJULO &nbsp; / &nbsp; TAIJI FIELD STUDY &nbsp; <b>06</b></small></header>
+<article><canvas id="scene"></canvas><canvas id="fire"></canvas><canvas id="front"></canvas>
+<section><div>Still air<small>CONTROL</small></div><div>Fire only<small>FLAMES · SMOKE · SPARKS</small></div><div>Whole clearing<small>+ GRASS · BRANCHES · LEAVES</small></div></section></article>
+<footer><button id="play">Pause</button><button id="replay">Replay gust</button><button id="reverse">Wind →</button>
+<label>GUST <input type="range" id="strength" min="0" max="1.25" value="1" step=".05"><output id="amount"></output></label>
+<label>SPEED <input type="range" id="speed" min=".1" max="1.5" value="1" step=".1"></label><b id="meter"></b><small id="state">CANVAS</small></footer>
+</main>
+<script>
+(()=>{
+function fireKernel(F, air, world) {
+  const G = 9.81, NP = 12, MS = 18, GN = 20, BURST = 0.9, groundAt = world && world.groundAt, burnable = world && world.burnable;
+  const hash = (a, b) => { let h = Math.imul(a | 0, 0x27d4eb2d) ^ Math.imul(b | 0, 0x165667b1); h = Math.imul(h ^ (h >>> 15), 0x2c1b3c6d); h = Math.imul(h ^ (h >>> 12), 0x297a2d39); h ^= h >>> 15; return (h >>> 0) / 4294967296; };
+  const sm = (e0, e1, x) => { const u = Math.min(1, Math.max(0, (x - e0) / (e1 - e0))); return u * u * (3 - 2 * u); };
+  const S = F.sources.map((s, si) => {
+    let a = s.seed | 0; const rnd = () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+    const R = s.D / 2, fl = [], ball = !!s.path;
+    for (let k = 0; k < s.n; k++) {
+      // the first flamelet stands at the centre; the rest on a ring, the outer ones shorter (a ball's crowd its core)
+      const q = 2 * Math.PI * (k / Math.max(1, s.n - 1) + 0.13 * rnd()), r = k === 0 ? 0 : R * (ball ? 0.25 : 0.45 + 0.4 * rnd());
+      const eddies = []; for (let j = 0; j < 5; j++) eddies.push([0.6 + 2.6 * rnd(), 2 * Math.PI * rnd(), 2 * Math.PI * rnd(), 2 * Math.PI * rnd()]);
+      fl.push({ dx: r * Math.cos(q), dy: r * Math.sin(q), dz: ball ? R * 0.25 * (rnd() - 0.5) : 0, tall: ball ? 1 - 0.2 * rnd() : 1 - 0.38 * (r / Math.max(R, 1e-9)) - 0.1 * rnd(), ph: 2 * Math.PI * rnd(), eddies });
+    }
+    // `pace` (art direction, not physics): a slower puff reads calmer on screen than a real torch's ~6 Hz
+    const puff = s.lam ? 0 : (s.pace || 1) * 1.5 / Math.sqrt(Math.max(s.D, 0.02));
+    // the burnt gas rises on its buoyancy: a candle's at an effective 28 m/s², a big fire's slower (mixing)
+    const gp = s.lam ? 28 : 18, wmax = 3 * Math.sqrt(G * Math.max(s.L, 0.03));
+    const P = s.path, T = P ? Math.hypot(P.to[0] - P.from[0], P.to[1] - P.from[1], P.to[2] - P.from[2]) / P.speed : 0;
+    return { s, si, fl, puff, gp, wmax, own: s.lam ? 0 : 0.2 * Math.sqrt(G * s.D), ball, T };
+  });
+  // grass fires, after the standing ones: a fire's front, its flamelets spaced along it
+  for (const g of F.spread || []) {
+    let a = g.seed | 0; const rnd = () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+    const U = (F.wind ? F.wind.speed : 0) * g.phi, dir = F.wind ? F.wind.dir : 0, Um = 0.5 * U * 2.237;   // mid-flame wind, mph
+    const Rh = g.rate * (1 + 2.2 * Math.pow(U, 1.3)), LB = Math.min(8, Math.max(1, 0.936 * Math.exp(0.2566 * Um) + 0.461 * Math.exp(-0.1548 * Um) - 0.397));
+    const q = Math.sqrt(LB * LB - 1), HB = (LB + q) / Math.max(1e-9, LB - q), byram = (R) => 0.0775 * Math.pow(18000 * 0.25 * R, 0.46);
+    const fl = []; for (let k = 0; k < g.n; k++) { const eddies = []; for (let j = 0; j < 5; j++) eddies.push([0.6 + 2.6 * rnd(), 2 * Math.PI * rnd(), 2 * Math.PI * rnd(), 2 * Math.PI * rnd()]); fl.push({ j: k + 0.4 * (rnd() - 0.5), dx: 0, dy: 0, dz: 0, tall: 0.8 + 0.2 * rnd(), ph: 2 * Math.PI * rnd(), eddies }); }
+    const Lh = byram(Rh), D = 1.4;
+    S.push({ s: { kind: 'grass', at: g.at, D, L: Lh, n: g.n, lam: false, light: 6 + 10 * Lh, embers: 30, smoke: 10, soot: 0.85, phi: g.phi, seed: g.seed }, si: S.length, fl, puff: 1.5 / Math.sqrt(D),
+      gp: 18, wmax: 3 * Math.sqrt(G * Lh), own: 0.2 * Math.sqrt(G * D), ball: false, T: 0,
+      spread: { Rh, Rb: Rh / HB, LB, ux: Math.cos(dir), uy: Math.sin(dir), start: g.start, tEnd: g.extent / Rh, Lh, byram, extent: g.extent } });
+  }
+  // a grass fire's front now: its ellipse (centre, half-length along the wind, half-breadth), how far its head has
+  // gone, and how hard it still burns (1 while it runs, dying over a few seconds once it has run its course)
+  function frontAt(S1, t) {
+    const g = S1.spread, tau = t - g.start; if (tau < 0) return null;
+    const tc = Math.min(tau, g.tEnd), head = g.Rh * tc, back = g.Rb * tc, a = Math.max(0.05, (head + back) / 2), off = (head - back) / 2;
+    return { tau, head, a, b: a / g.LB, cx: S1.s.at[0] + g.ux * off, cy: S1.s.at[1] + g.uy * off, k: tau < g.tEnd ? Math.min(1, tau / 2 + 0.2) : Math.exp(-(tau - g.tEnd) / 5) };
+  }
+  // the point of the front at parameter angle φ (0 = the head), the ground's height under it, and the flame there
+  function frontPoint(S1, fr, phi) {
+    const g = S1.spread, c = Math.cos(phi), sn = Math.sin(phi), x = fr.cx + fr.a * c * g.ux - fr.b * sn * g.uy, y = fr.cy + fr.a * c * g.uy + fr.b * sn * g.ux;
+    const r = Math.hypot(x - S1.s.at[0], y - S1.s.at[1]), R = fr.head > 1e-6 ? (g.Rh * r) / fr.head : g.Rh;
+    return [x, y, groundAt ? groundAt(x, y) : S1.s.at[2], g.byram(Math.max(R, 0.02))];
+  }
+  const take = (S1, p, t) => { if (!air || !(S1.s.phi > 0) || !p) return [0, 0, 0]; const u = air(p[0], p[1], p[2], t); return [S1.s.phi * u[0], S1.s.phi * u[1], S1.s.phi * u[2]]; };
+  // a fireball's flight: where it is (null between casts), and how long since it landed (−1 in flight)
+  function flight(S1, t) {
+    const P = S1.s.path, tt = t - P.delay; if (tt < 0) return null;
+    const n = Math.floor(tt / P.every), tau = tt - n * P.every;
+    if (tau > S1.T + BURST) return null;
+    const u = Math.min(1, tau / S1.T);
+    return { tau, n, burst: tau >= S1.T ? tau - S1.T : -1, p: [0, 1, 2].map((c) => P.from[c] + (P.to[c] - P.from[c]) * u + (c === 2 ? P.arc * 4 * u * (1 - u) : 0)) };
+  }
+  const centreOf = (S1, t) => { if (S1.spread) { const fr = frontAt(S1, t); return fr ? frontPoint(S1, fr, 0).slice(0, 3) : null; } return S1.ball ? (flight(S1, t) || { p: null }).p : S1.s.at; };
+  function intensity(S1, t) {
+    const s = S1.s; let k = 1;
+    if (S1.spread) { const fr = frontAt(S1, t); return fr ? fr.k : 0; }
+    const L = s.life;
+    if (L) {
+      const t0 = L.start || 0;
+      if (t < t0) return 0;
+      if (L.kindle > 0) k *= 1 - Math.exp(-3 * (t - t0) / L.kindle);
+      if (Number.isFinite(L.out) && t > L.out) k *= Math.exp(-3 * (t - L.out) / Math.max(0.1, L.die || 4));
+    }
+    const Fl = s.flares;
+    if (Fl) {
+      const off = Fl.every * 0.5, n = Math.floor((t - off) / Fl.every), tau = t - off - n * Fl.every - Fl.every * 0.35 * hash(S1.si * 53 + 7, n);
+      if (tau >= 0) k *= 1 + Fl.strength * (tau < 0.15 ? tau / 0.15 : Math.exp(-(tau - 0.15) / 0.8));
+    }
+    if (S1.ball) {
+      const f = flight(S1, t); if (!f) return 0;
+      if (f.burst >= 0) k *= (1 + 3 * Math.exp(-f.burst / 0.12)) * Math.exp(-f.burst / 0.3);
+    } else if (!s.lam) {
+      // the bellows: wind at the bed feeds a fire it does not blow out, a little, up to a point
+      const u = take(S1, s.at, t); k *= 1 + 0.07 * Math.min(6, Math.hypot(u[0], u[1]));
+    }
+    return k;
+  }
+  // a flamelet's length now: its share of the fire, lifted by the puff (all of a fire puffs together, each flamelet
+  // a little out of step) and by its own eddies
+  const lengthOf = (S1, f, t) => {
+    const s = S1.s; if (s.lam) return s.L;
+    const w = 2 * Math.PI * S1.puff * t;
+    return s.L * f.tall * (1 + 0.24 * Math.sin(w + 0.35 * f.ph) + 0.08 * Math.sin(2.3 * w + f.ph) + 0.06 * Math.sin(0.37 * w + 2 * f.ph));
+  };
+  function baseAir(S1, f, base, t) {
+    const u = take(S1, base, t), m = Math.hypot(u[0], u[1], u[2]), k = 0.33 * m + S1.own;
+    if (!(k > 0)) return u;
+    let x = 0, y = 0, z = 0;
+    for (const [fr, p, q, r] of f.eddies) { const w = 2 * Math.PI * fr * Math.max(1, S1.puff) * t; x += Math.sin(w + p); y += Math.sin(1.07 * w + q); z += Math.sin(0.93 * w + r); }
+    return [u[0] + 0.45 * k * x, u[1] + 0.45 * k * y, u[2] + 0.3 * k * z];
+  }
+  function flames(i, t) {
+    const S1 = S[i], s = S1.s, out = [], kNow = intensity(S1, t), fNow = S1.ball ? flight(S1, t) : null;
+    const front = S1.spread ? frontAt(S1, t) : null;
+    for (const f of S1.fl) {
+      if (!(kNow > 0.03) || (S1.ball && !fNow) || (S1.spread && !front)) { out.push(null); continue; }
+      // a grass fire's flamelet stands on its front at its own angle (the head first), as tall as the fire there
+      const fp = S1.spread ? frontPoint(S1, front, (2 * Math.PI * f.j) / S1.s.n) : null;
+      if (fp && burnable && !burnable(fp[0], fp[1])) { out.push(null); continue; }
+      const L = (fp ? fp[3] * f.tall * (1 + 0.2 * Math.sin(2 * Math.PI * S1.puff * t + f.ph)) : lengthOf(S1, f, t)) * Math.sqrt(kNow);
+      if (fp && L < 0.08) { out.push(null); continue; }
+      // where the gas let go `age` ago left from: a standing fire's bed, or the ball where it was then (no earlier
+      // than this cast's launch)
+      const since = S1.ball ? fNow.tau : Infinity;
+      const baseAt = (age) => { if (fp) return [fp[0], fp[1], fp[2]]; if (!S1.ball) return [s.at[0] + f.dx, s.at[1] + f.dy, s.at[2]]; const g = flight(S1, t - Math.min(age, since)); const p = g ? g.p : fNow.p; return [p[0] + f.dx, p[1] + f.dy, p[2] + f.dz]; };
+      const aMax = S1.ball ? 0.28 : Math.sqrt((2 * L) / S1.gp), dg = aMax / GN, cum = new Float64Array(3 * (GN + 1)), tw = S1.wmax / S1.gp, base0 = baseAt(0);
+      for (let g = 0; g < GN; g++) { const u = baseAir(S1, f, base0, t - (g + 0.5) * dg); for (let c = 0; c < 3; c++) cum[3 * (g + 1) + c] = cum[3 * g + c] + u[c] * dg; }
+      // a ball's gas is young and fast-cooling: it rises less in its short life than a standing flame's
+      const rise = (age) => (S1.ball ? 0.35 : 1) * (age < tw ? 0.5 * S1.gp * age * age : 0.5 * S1.gp * tw * tw + S1.wmax * (age - tw));
+      const path = new Float64Array(3 * MS), arc = new Float64Array(MS);
+      for (let k = 0; k < MS; k++) {
+        const age = aMax * Math.sqrt(k / (MS - 1)), gi = Math.min(GN - 1e-9, age / dg), g0 = Math.floor(gi), fg = gi - g0, b = baseAt(age);
+        for (let c = 0; c < 3; c++) path[3 * k + c] = b[c] + cum[3 * g0 + c] + fg * (cum[3 * g0 + 3 + c] - cum[3 * g0 + c]);
+        path[3 * k + 2] += rise(age);
+        if (k) arc[k] = arc[k - 1] + Math.hypot(path[3 * k] - path[3 * k - 3], path[3 * k + 1] - path[3 * k - 2], path[3 * k + 2] - path[3 * k - 1]);
+      }
+      // a bent flame is carried sideways, not stretched: it ends about L along its own arc
+      const Larc = Math.min(arc[MS - 1], L) || 1e-9, pts = new Float64Array(3 * NP), rad = new Float64Array(NP);
+      // a grass fire's flamelets are as wide as their share of the front (and no wider than tall)
+      const wk = Math.pow(kNow, 0.3), Rm = fp ? Math.min(0.55 * L, (0.6 * Math.PI * (front.a + front.b)) / s.n + 0.15) : (s.lam ? 0.0044 * (s.L / 0.03) ** 0.6 : (0.62 * s.D) / Math.sqrt(s.n) + 0.08 * L) * wk;
+      // a landed ball swells as it bursts (to about three and a half times across in a fifth of a second) and fades
+      const Rb = (s.D / 2) * wk * (fNow && fNow.burst >= 0 ? 1 + 2.5 * (1 - Math.exp(-fNow.burst / 0.08)) : 1);
+      for (let k = 0, j = 0; k < NP; k++) {
+        const want = (Larc * k) / (NP - 1);
+        while (j < MS - 2 && arc[j + 1] < want) j++;
+        const fr0 = Math.min(1, Math.max(0, (want - arc[j]) / Math.max(1e-12, arc[j + 1] - arc[j])));
+        for (let c = 0; c < 3; c++) pts[3 * k + c] = path[3 * j + c] + fr0 * (path[3 * j + 3 + c] - path[3 * j + c]);
+        const fr = k / (NP - 1), peak = s.lam ? 0.28 : 0.18;
+        // a ball is round where it is and tapers down its tail; a standing flame is a teardrop
+        rad[k] = S1.ball ? Rb * (0.18 + 0.82 * Math.pow(1 - fr, 1.6))
+          : Rm * (fr < peak ? 0.5 + 0.5 * Math.sin((fr / peak) * Math.PI / 2) : Math.pow(Math.cos(((fr - peak) / (1 - peak)) * Math.PI / 2), s.lam ? 0.85 : 0.7));
+      }
+      out.push({ pts, rad, L });
+    }
+    return out;
+  }
+  // the light follows the flames: the fire's flame length now over its mean, sharpened a little, times how hard it burns
+  function light(i, t) {
+    const S1 = S[i], k = intensity(S1, t); if (!(k > 0)) return 0;
+    if (S1.s.lam) return k * (1 + 0.02 * Math.sin(2 * Math.PI * 9.1 * t + S1.si));
+    if (S1.spread) { const fr = frontAt(S1, t); return k * Math.min(4, Math.sqrt(1 + fr.head / 4)) * (1 + 0.12 * Math.sin(2 * Math.PI * S1.puff * t)); }
+    let a = 0, b = 0; for (const f of S1.fl) { a += lengthOf(S1, f, t); b += S1.s.L * f.tall; }
+    return k * Math.pow(a / b, 1.4);
+  }
+  // embers: each slot is relaunched every `period` seconds from the bed, rises on the plume (slowing as it leaves it),
+  // drifts with the air at its launch and wanders; it glows, cooling, for its life. A harder fire fills more slots.
+  // A fireball sheds them along its flight.
+  function emberAt(S1, k, t) {
+    const s = S1.s, P = (S1.ball ? 0.35 : 0.9) + (S1.ball ? 0.5 : 2.2) * hash(S1.si * 131 + k, 1), off = P * hash(S1.si * 131 + k, 2), n = Math.floor((t - off) / P), t0 = off + n * P, age = t - t0;
+    const r = (j) => hash(S1.si * 131 + k + 977 * j, n * 7 + 3);
+    const life = (0.5 + 1.6 * r(1)) * Math.sqrt(Math.max(s.L, 0.2) / 0.8);
+    if (!(age >= 0 && age < life)) return null;
+    const k0 = intensity(S1, t0); if (!(k < s.embers * Math.min(3, k0))) return null;
+    let c0 = centreOf(S1, t0); if (!c0) return null;
+    if (S1.spread) { const fr = frontAt(S1, t0); const fp = frontPoint(S1, fr, 2 * Math.PI * hash(S1.si * 17 + k, n * 3 + 1)); if (burnable && !burnable(fp[0], fp[1])) return null; c0 = fp.slice(0, 3); }
+    if (S1.ball && flight(S1, t0).burst >= 0) return null;   // a landed ball's sparks are its shell (below)
+    const q = 2 * Math.PI * r(2), rr = 0.4 * s.D * Math.sqrt(r(3)), x0 = c0[0] + rr * Math.cos(q), y0 = c0[1] + rr * Math.sin(q), z0 = c0[2] + (S1.ball ? 0 : 0.2 * s.L * r(4));
+    const u = take(S1, [x0, y0, z0], t0), w0 = (S1.ball ? 0.4 : (1.2 + 1.8 * r(5)) * 2.2) * Math.sqrt(Math.max(s.L, 0.2) / 0.8), tau = 0.45, sway = 0.12 * s.D + 0.05;
+    const at = (a1) => [x0 + 0.85 * u[0] * a1 + sway * Math.sin(5.1 * a1 + 6 * r(6)) * a1, y0 + 0.85 * u[1] * a1 + sway * Math.cos(4.3 * a1 + 6 * r(7)) * a1, z0 + w0 * tau * (1 - Math.exp(-a1 / tau)) + 0.25 * a1 + 0.5 * u[2] * a1];
+    const p = at(age), pp = at(Math.max(0, age - 0.035));
+    return [p[0], p[1], p[2], pp[0], pp[1], pp[2], Math.exp(-age / (0.55 * life))];
+  }
+  // a burst throws its whole shell at once: every slot leaves the landing point at the moment of impact
+  function shell(S1, t) {
+    const out = [], P = S1.s.path, tt = t - P.delay; if (tt < 0) return out;
+    const n = Math.floor(tt / P.every), b = tt - n * P.every - S1.T; if (!(b >= 0 && b < BURST)) return out;
+    for (let k = 0; k < 3 * S1.s.embers; k++) {
+      const r = (j) => hash(S1.si * 191 + k + 613 * j, n * 11 + 5), life = 0.35 + 0.5 * r(1); if (b > life) continue;
+      const q = 2 * Math.PI * r(2), c = 0.2 + 0.8 * r(3), sq = Math.sqrt(1 - c * c), v = 4 + 6 * r(4), tau = 0.22;
+      const at = (a1) => { const e = tau * (1 - Math.exp(-a1 / tau)); return [P.to[0] + v * sq * Math.cos(q) * e, P.to[1] + v * sq * Math.sin(q) * e, P.to[2] + v * c * e - 2 * a1 * a1]; };
+      const p = at(b), pp = at(Math.max(0, b - 0.03)); out.push(p[0], p[1], p[2], pp[0], pp[1], pp[2], Math.exp(-b / (0.5 * life)));
+    }
+    return out;
+  }
+  function embers(i, t) { const S1 = S[i], out = []; if (!F.embers) return out; for (let k = 0; k < 3 * S1.s.embers; k++) { const e = emberAt(S1, k, t); if (e) out.push(...e); } if (S1.ball) out.push(...shell(S1, t)); return out; }
+  // smoke: a puff let go every 1/rate seconds from the flame tops, rising (slowing) and drifting with the air of its
+  // middle age, swelling as it mixes, thinning out over a few seconds; as thick as the fire was hard when it left
+  function smoke(i, t) {
+    const S1 = S[i], s = S1.s, out = []; if (!F.smoke || !(s.smoke > 0)) return out;
+    const life = 4.5, rate = s.smoke, j1 = Math.floor(t * rate);
+    for (let j = j1; j > j1 - life * rate; j--) {
+      const t0 = j / rate, age = t - t0; if (age < 0 || age > life) continue;
+      let c0 = centreOf(S1, t0), k0 = c0 ? intensity(S1, t0) : 0; if (!(k0 > 0.05)) continue;
+      if (S1.spread) { const fr = frontAt(S1, t0); c0 = frontPoint(S1, fr, (hash(S1.si * 29 + 3, j) - 0.5) * 2.2).slice(0, 3); }
+      const h = (m) => hash(S1.si * 31 + 5, j * 13 + m), z0 = c0[2] + (S1.ball ? 0 : 0.95 * s.L);
+      const u = take(S1, [c0[0], c0[1], z0 + 0.5], t0 + 0.5 * age), rise = (0.6 + 0.6 * Math.sqrt(s.L)) * 1.2 * (1 - Math.exp(-age / 1.2)) + 0.12 * age;
+      out.push(c0[0] + u[0] * age + 0.15 * s.D * (h(1) - 0.5) * (1 + 2 * age), c0[1] + u[1] * age + 0.15 * s.D * (h(2) - 0.5) * (1 + 2 * age), z0 + rise + 0.3 * u[2] * age,
+        0.4 * s.D + 0.12 + (0.18 + 0.25 * s.D) * age, Math.min(1, 0.5 * Math.min(2, k0)) * (1 - Math.exp(-age / 0.35)) * Math.exp(-age / 1.6));
+    }
+    return out;
+  }
+  // a grass fire's burnt ground, for the page: [cx, cy, a, b, ux, uy, band, k] (the band of embers behind the front, in
+  // metres: what burned in the last dozen seconds), or null before it is lit
+  function burn(i, t) { const S1 = S[i]; if (!S1 || !S1.spread) return null; const fr = frontAt(S1, t); if (!fr) return null; const g = S1.spread; return [fr.cx, fr.cy, fr.a, fr.b, g.ux, g.uy, Math.max(0.4, g.Rh * 12), fr.k]; }
+  return { NP, flames, light, intensity: (i, t) => intensity(S[i], t), centre: (i, t) => centreOf(S[i], t), embers, smoke, burn, src: (i) => S[i].s, N: S.length, NS: F.sources.length };
+}
+const {config,parts,limbs}={"config":{"embers":true,"smoke":true,"light":1,"sources":[{"kind":"campfire","at":[0,0,0.1],"D":0.55,"L":0.8,"n":7,"lam":false,"light":12,"embers":30,"smoke":9,"soot":0.85,"phi":1,"baked":false,"seed":17}]},"parts":[{"shape":"stone","at":[0.451940284302623,0.052678073469559515,0.03],"r":0.0996328460611403,"scale":[1.2,1,0.6],"rotZ":0.11603620338755155,"mat":"stone"},{"shape":"stone","at":[0.35881608773917284,0.27977851093240563,0.03],"r":0.09827361573465168,"scale":[1.2,1,0.6],"rotZ":0.6622563975727781,"mat":"stone"},{"shape":"stone","at":[0.18276671429657732,0.4166789269272365,0.03],"r":0.128041137449909,"scale":[1.2,1,0.6],"rotZ":1.1574401614802177,"mat":"stone"},{"shape":"stone","at":[-0.08644183837201941,0.44671334049798167,0.03],"r":0.11732254532165826,"scale":[1.2,1,0.6],"rotZ":1.7619402029013491,"mat":"stone"},{"shape":"stone","at":[-0.3127978928276012,0.33042772014861665,0.03],"r":0.12416893099201842,"scale":[1.2,1,0.6],"rotZ":2.3287928844347765,"mat":"stone"},{"shape":"stone","at":[-0.44995212489865366,0.0675876120245892,0.03],"r":0.1052477788273245,"scale":[1.2,1,0.6],"rotZ":2.9924966740441516,"mat":"stone"},{"shape":"stone","at":[-0.43103051571977735,-0.14573158380509965,0.03],"r":0.09992747717536986,"scale":[1.2,1,0.6],"rotZ":3.467627402373753,"mat":"stone"},{"shape":"stone","at":[-0.25913744767659264,-0.373995699456105,0.03],"r":0.1269437664281577,"scale":[1.2,1,0.6],"rotZ":4.106451565402245,"mat":"stone"},{"shape":"stone","at":[-0.042024742647740004,-0.45305509709680036,0.03],"r":0.11418200427200645,"scale":[1.2,1,0.6],"rotZ":4.619895082282364,"mat":"stone"},{"shape":"stone","at":[0.23659337995821766,-0.38864967845084664,0.03],"r":0.12349696208024397,"scale":[1.2,1,0.6],"rotZ":5.259222897550253,"mat":"stone"},{"shape":"stone","at":[0.40444329367902593,-0.20844812831508278,0.03],"r":0.12043113688472658,"scale":[1.2,1,0.6],"rotZ":5.80729753685755,"mat":"stone"},{"shape":"cyl","a":[0.3119684462516901,0.09110811458539975,0.02],"b":[-0.05234930613307359,0.06049421581759486,0.36000000000000004],"r0":0.06,"r1":0.045,"seg":10,"mat":"wood"},{"shape":"cyl","a":[0.03572554497160917,0.3230304713745772,0.02],"b":[-0.07596254742918103,-0.025093652346149697,0.36000000000000004],"r0":0.06,"r1":0.045,"seg":10,"mat":"char"},{"shape":"cyl","a":[-0.26892316409898703,0.18249748439633162,0.02],"b":[-0.013300423126080667,-0.07888661955406137,0.36000000000000004],"r0":0.06,"r1":0.045,"seg":10,"mat":"wood"},{"shape":"cyl","a":[-0.2566565167165834,-0.199380120440605,0.02],"b":[0.07091756996619115,-0.03702294248287651,0.36000000000000004],"r0":0.06,"r1":0.045,"seg":10,"mat":"char"},{"shape":"cyl","a":[0.22266224517661523,-0.23674147201728069,0.02],"b":[0.03018048550880119,0.07408871907688135,0.36000000000000004],"r0":0.06,"r1":0.045,"seg":10,"mat":"wood"},{"shape":"coal","at":[0,0,0.03],"r":0.24750000000000003}],"limbs":[null,[0,1,0,0.38,0.5],[0,0.6145,-0.3753,0.2356,0.5],[-0.2535,0.6145,0.2767,0.2356,0.5],[-0.2577,0.3426,-0.2913,0.1461,0.5],[0.1178,0.5048,0.0056,0.1461,0.5],[-0.3794,0.3525,0.0231,0.1461,0.5],[-0.0246,0.333,0.3965,0.1461,0.5],[-0.256,0.2716,-0.0047,0.0906,0.5],[0.0303,0.2895,-0.2338,0.0906,0.5],[-0.0644,0.3374,0.1459,0.0906,0.5],[0.2558,0.2714,-0.0147,0.0906,0.5],[-0.3111,0.1319,0.1585,0.0906,0.5],[-0.0702,0.3665,0.0046,0.0906,0.5],[-0.1543,0.1127,0.3206,0.0906,0.5],[0.1848,0.244,0.2136,0.0906,0.5],[-0.0925,0.2204,0.1229,0.0562,0.5],[-0.1101,0.2019,-0.1391,0.0562,0.5],[0.077,0.2563,-0.024,0.0562,0.5],[0.0584,0.1031,-0.2411,0.0562,0.5],[0.0272,0.1744,0.2026,0.0562,0.5],[0.004,0.2655,-0.0419,0.0562,0.5],[0.1892,0.1446,0.1245,0.0562,0.5],[0.1718,0.1461,-0.1461,0.0562,0.5],[-0.1442,0.0399,0.2232,0.0562,0.5],[-0.1454,0.2248,0.024,0.0562,0.5],[0.0232,0.2352,0.1279,0.0562,0.5],[0.0008,0.2343,-0.1316,0.0562,0.5],[-0.0295,-0.0228,0.2662,0.0562,0.5],[-0.0473,0.2226,0.143,0.0562,0.5],[0.1651,0.0585,0.2039,0.0562,0.5],[0.1328,0.2336,0.0006,0.0562,0.5]]};
+
+function windField(W) {
+  let a = W.seed | 0; const rnd = () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const N = 64, noise = new Uint8Array(N * N * 4);
+  for (let i = 0; i < N * N; i++) { noise[4 * i] = Math.floor(rnd() * 256); noise[4 * i + 1] = Math.floor(rnd() * 256); noise[4 * i + 2] = Math.floor(rnd() * 256); noise[4 * i + 3] = 255; }
+  const tex = (u, v, ch) => {
+    const x = u - 0.5, y = v - 0.5, x0 = Math.floor(x), y0 = Math.floor(y), fx = x - x0, fy = y - y0;
+    const g = (i, j) => noise[((((y0 + j) % N) + N) % N * N + ((((x0 + i) % N) + N) % N)) * 4 + ch] / 255 * 2 - 1;
+    return (g(0, 0) * (1 - fx) + g(1, 0) * fx) * (1 - fy) + (g(0, 1) * (1 - fx) + g(1, 1) * fx) * fy;
+  };
+  const dx = Math.cos(W.dir), dy = Math.sin(W.dir), L2 = Math.log((2 + W.z0) / W.z0);
+  function at(x, y, z, t) {
+    if (!(W.speed > 0)) return [0, 0, 0];
+    const e = t / W.evolve, qa = (x * dx + y * dy - W.speed * t) / (2 * W.scale), qb = (dx * y - dy * x) / W.scale;
+    const ua = qa + 0.37 * e, va = qb - 0.23 * e, ub = qa * 2.03 - 0.51 * e + 0.5, vb = qb * 2.03 + 0.61 * e + 0.5;
+    const n = (ch) => 0.7 * tex(ua, va, ch) + 0.3 * tex(ub, vb, ch);
+    const prof = Math.log((Math.max(z, 0) + W.z0) / W.z0) / L2, s = W.speed * prof * Math.max(0, 1 + 2 * W.gust * n(0)), th = W.veer * W.gust * n(1);
+    const c = Math.cos(th), si = Math.sin(th);
+    // the updraught: turbulence reaches the ground (half of it at the surface), so a gust can loft a leaf
+    return [s * (dx * c - dy * si), s * (dx * si + dy * c), 0.35 * W.speed * W.gust * (0.5 + 0.5 * Math.min(1, prof)) * n(2)];
+  }
+  return { N, noise, at };
+}
+function debrisKernel(D, at, groundAt) {
+  const KINDS = [{ tau: 0.3, settle: 0.9, lift: 1.2 }, { tau: 0.04, settle: 0.12, lift: 0.6 }, { tau: 0.25, settle: 0.5, lift: 0.7 }];
+  let a = (D.seed ^ 0x5bd1e995) | 0; const rnd = () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const NP = D.petals || 0, n = D.leaves + D.dust + NP, R = D.radius, f = () => new Float64Array(n), carpetEnd = D.leaves + D.dust + Math.round(0.4 * NP);
+  const S = { n, kind: new Uint8Array(n), held: new Uint8Array(n), x: f(), y: f(), z: f(), gz: f(), vx: f(), vy: f(), vz: f(), spin: f(), du: f(), dv: f(), rest: f() };   // gz: the ground under it, read once a move
+  for (let i = 0; i < n; i++) {
+    S.kind[i] = i < D.leaves ? 0 : i < D.leaves + D.dust ? 1 : 2; const r = R * Math.sqrt(rnd()), q = 2 * Math.PI * rnd();
+    S.du[i] = r * Math.cos(q); S.dv[i] = r * Math.sin(q); S.spin[i] = 2 * Math.PI * rnd(); if (S.kind[i] === 2) S.held[i] = 1;
+  }
+  let crowns = [];
+  const lay = (i, x, y) => { S.x[i] = x; S.y[i] = y; S.z[i] = S.gz[i] = groundAt(x, y); S.vx[i] = 0; S.vy[i] = 0; S.vz[i] = 0; };
+  const under = (i) => { const c = crowns[Math.floor(rnd() * crowns.length)], r = 1.3 * c[3] * Math.sqrt(rnd()), q = 2 * Math.PI * rnd(); lay(i, c[0] + r * Math.cos(q), c[1] + r * Math.sin(q)); S.held[i] = 0; };
+  const hold = (i) => { S.held[i] = 1; S.vx[i] = 0; S.vy[i] = 0; S.vz[i] = 0; };
+  S.place = (cx, cy) => { for (let i = 0; i < n; i++) if (S.kind[i] !== 2) lay(i, cx + S.du[i], cy + S.dv[i]); };
+  // a crown's [5] is its height above its own ground, read once
+  S.setSources = (list) => { const first = !crowns.length && list.length; crowns = list.map((c) => [...c, c[2] - groundAt(c[0], c[1])]); if (first) for (let i = D.leaves + D.dust; i < carpetEnd; i++) under(i); };
+  S.step = (dt, t, cx, cy) => {
+    for (let i = 0; i < n; i++) {
+      const K = S.kind[i], P = KINDS[K];
+      if (S.held[i]) {                                       // a petal on its tree: a gust in a crown lets it go
+        if (!crowns.length || !(D.phi > 0)) continue;
+        const c = crowns[Math.floor(rnd() * crowns.length)], u = at(c[0], c[1], c[5], t), w = D.phi * Math.hypot(u[0], u[1]);
+        if (rnd() < dt * 0.2 * Math.max(0, w - 3)) {
+          const q = 2 * Math.PI * rnd(), r = c[3] * Math.sqrt(rnd());
+          S.x[i] = c[0] + r * Math.cos(q); S.y[i] = c[1] + r * Math.sin(q); S.z[i] = c[2] + c[4] * (2 * rnd() - 1); S.gz[i] = groundAt(S.x[i], S.y[i]);
+          S.vx[i] = 0.3 * D.phi * u[0]; S.vy[i] = 0.3 * D.phi * u[1]; S.vz[i] = 0; S.held[i] = 0;
+        }
+        continue;
+      }
+      const ex = S.x[i] - cx, ey = S.y[i] - cy;
+      if (ex * ex + ey * ey > R * R) {                       // out of reach: in again at the mirror, or at its own spot if that is out too
+        if (K === 2) { if (i < carpetEnd && crowns.length) under(i); else hold(i); continue; }
+        if (ex * ex + ey * ey < 4 * R * R) lay(i, cx - ex * 0.98, cy - ey * 0.98); else lay(i, cx + S.du[i], cy + S.dv[i]);
+        continue;
+      }
+      const g = S.z[i] <= S.gz[i] + 1e-6;
+      let ux = 0, uy = 0, uz = 0;
+      if (D.phi > 0) { const u = at(S.x[i], S.y[i], Math.max(0.05, S.z[i] - S.gz[i]), t); ux = D.phi * u[0]; uy = D.phi * u[1]; uz = D.phi * u[2]; }
+      if (g) {
+        const uh = Math.hypot(ux, uy);
+        if (uh > P.lift) { S.vz[i] = Math.min(3, 1.5 * (uh - P.lift) + Math.max(0, uz)); S.vx[i] = 0.5 * ux; S.vy[i] = 0.5 * uy; }
+        else {
+          const k = Math.exp(-dt / 0.15); S.vx[i] *= k; S.vy[i] *= k; S.vz[i] = 0;
+          if (Math.abs(S.vx[i]) + Math.abs(S.vy[i]) > 1e-3) { S.x[i] += S.vx[i] * dt; S.y[i] += S.vy[i] * dt; S.z[i] = S.gz[i] = groundAt(S.x[i], S.y[i]); } else { S.vx[i] = 0; S.vy[i] = 0; }
+          // a fallen petal lies a while, then is a petal on a tree again (the carpet's stay)
+          if (K === 2 && i >= carpetEnd && (S.rest[i] += dt) > 12 + 18 * ((i * 0.618034) % 1)) { S.rest[i] = 0; hold(i); }
+          continue;
+        }
+      }
+      if (K === 2) {                                         // a petal swings as it falls: a flutter about its path
+        const sp = S.spin[i]; ux += 0.35 * Math.sin(1.7 * sp + i); uy += 0.35 * Math.cos(1.3 * sp + i); uz += 0.25 * Math.sin(2.1 * sp);
+      }
+      const k = dt / P.tau;
+      S.vx[i] = (S.vx[i] + k * ux) / (1 + k); S.vy[i] = (S.vy[i] + k * uy) / (1 + k); S.vz[i] = (S.vz[i] + k * (uz - P.settle)) / (1 + k);
+      S.x[i] += S.vx[i] * dt; S.y[i] += S.vy[i] * dt; S.z[i] += S.vz[i] * dt;
+      const gz = S.gz[i] = groundAt(S.x[i], S.y[i]);
+      if (S.z[i] <= gz) { S.z[i] = gz; S.vz[i] = 0; S.vx[i] *= 0.5; S.vy[i] *= 0.5; S.rest[i] = 0; }
+      S.spin[i] += dt * (3 + 2 * Math.hypot(S.vx[i], S.vy[i]));
+    }
+  };
+  return S;
+}
+const K=fireKernel(config,()=>[0,0,0]),$=id=>document.getElementById(id);
+const W=480,H=566,pi=Math.PI,T=pi*2,{sin,cos,exp,sqrt,floor,min,max}=Math;
+let seed=731;
+function rnd(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
+const clamp=x=>max(0,min(1,x)),smooth=x=>clamp(x)**2*(3-2*clamp(x));
+// Seeded gust field in metres. A travelling envelope provides a calm
+// interval for comparison. A second pulse arrives six seconds later.
+let strength=1,direction=1;
+const wind=windField({speed:5,dir:0,seed:27,gust:.22,scale:2.2,evolve:6,veer:.26,z0:.009});
+function air(x,y,z,t){
+  const local=t-4.35-direction*x/2.1;
+  if(local<0)return [0,0,0];
+  const phase=((local%6)+6)%6;
+  const gate=smooth((phase-1.1)/1.35)*smooth((4.8-phase)/1.7);
+  const u=wind.at(direction*x,y,z,t);
+  return [direction*u[0]*strength*gate,u[1]*strength*gate,u[2]*strength*gate];
+}
+const moving=fireKernel({...config,sources:config.sources.map(s=>({...s,phi:.27}))},air);
+const debrisConfig={seed:31,phi:1.15,leaves:106,dust:0,petals:0,radius:1.98};
+function newLeaves(){
+  const s=debrisKernel(debrisConfig,air,()=>0);s.place(0,0);return s;
+}
+const rest=newLeaves();
+let leaves=newLeaves(),steps=0;
+function advance(t){
+  const target=max(0,Math.round((t-4.35)*60));
+  if(target<steps){leaves=newLeaves();steps=0}
+  while(steps<target)leaves.step(1/60,4.35+(++steps)/60,0,0);
+}
+function leafLayer(L,near){
+  for(let i=0;i<L.n;i++){
+    const x=L.x[i],y=L.y[i],z=L.z[i];
+    if((y>.38)!==near || Math.abs(x)>1.06 || (z<.02 && x*x+y*y<.39))continue;
+    const X=240+x*245,Y=405+y*77-z*245;
+    if(Y>499)continue;
+    const f=L.spin[i],k=z>.004?sin(f)*.8:.16;
+    c.save();c.translate(X,Y);c.rotate(k);
+    const r=4+i%5,lit=clamp((1.5-Math.abs(x))*.7+z);
+    c.globalAlpha=clamp((500-Y)/35)*(.5+.48*lit);
+    const w=r*(.14+.26*Math.abs(cos(1.8*f)));
+    poly([[-r,0],[-1,-w],[r,-.6],[1,w]],['#c17a2e','#e09c43','#b84316','#df6520'][i%4]);
+    line(-r,0,r,-.6,.85,'#ffd380b0');c.restore();
+  }
+}
+// Local gust samples drive anchored grass blades and pliable pine tips.
+// Three delayed samples approximate bending lag and rebound.
+const tufts=[],boughs=[];
+function initPlants(){
+  for(let i=0;i<100;i++){
+    const x=rnd()*480,y=332+rnd()*146;
+    if(Math.hypot(x-240,(y-402)*2.45)<163)continue;
+    tufts.push([x,y,Array.from({length:10},()=>[rnd()*23-11,13+rnd()*50,rnd()-.5,rnd()])]);
+  }
+  for(const [x,y,sign,r] of [[0,64,1,123],[480,107,-1,118],[0,229,1,85],[480,241,-1,69],[0,148,1,60],[480,26,-1,72]]){
+    const twigs=Array.from({length:17},(_,i)=>[.12+.88*i/17,r*(.16+.21*rnd()),rnd()-.5]);
+    boughs.push([x,y,sign,r,twigs]);
+  }
+}
+function plants(t,live){
+  for(const [x,y,sign,r,twigs] of boughs){
+    const at=dt=>air((x-240)/245,-.42,(405-y)/245,t-dt)[0];
+    const bend=live?(.53*at(.08)+.63*at(.31)-.16*at(.59)):0;
+    const point=u=>[x+sign*r*u+u*u*2.2*bend,y+r*(.26*u+.12*sin(u*pi))-.042*sign*r*bend*u*u];
+    for(const [u,len,jit] of twigs){
+      const [a,b]=point(u),[px,py]=point(u-.07);
+      line(px,py,a,b,5*(1-u)+1.8,'#101922');
+      const dx=sign*len*.43+bend*3.8,dy=len*(.74+jit*.4)-sign*bend*1.7;
+      line(a,b,a+dx,b+dy,2,'#12252a');
+      for(let n=0;n<12;n++){
+        const v=n/12,w=(1-v)*len*.34+3;
+        const q=a+v*dx,h=b+v*dy;
+        for(const side of [-1,1])line(q,h,q+side*w+dx*.25,h+dy*.31+sin(n)*3,1.55,side===sign?'#253c3c':'#0a181f');
+      }
+    }
+  }
+  for(const [x,y,blades] of tufts){
+    const at=dt=>air((x-240)/245,(y-405)/77,.14,t-dt)[0];
+    const gust=live?(.8*at(0)+.5*at(.09)-.3*at(.23)):0;
+    
+    for(const [dx,h,lean,tone] of blades){
+      const a=lean+.97*Math.tanh(.49*gust);
+      const px=x+dx,tx=px+h*sin(a),ty=y-h*cos(a);
+      const mx=px+h*.2*sin(a),my=y-h*.56;
+      const colour=tone>.78?'#936038':tone>.5?'#48543a':'#192823';
+      poly([[px-1.6,y],[mx-1.4,my],[tx,ty],[mx+1.4,my],[px+1.6,y]],colour);
+      if(tone>.72){
+        line(tx,ty,tx+7*sin(a),ty-7*cos(a),2.3,'#dd9c52');
+        line(mx,my,tx,ty,.8,'#d68d48');
+      }
+    }
+  }
+}
+
+function canvas(w,h,el=document.createElement('canvas')){el.width=w;el.height=h;return el}
+const main=canvas(3*W,H,$('scene')).getContext('2d'),top=canvas(3*W,H,$('front')).getContext('2d');
+const bg=canvas(W,H),fore=canvas(W,H);
+let c=bg.getContext('2d',{willReadFrequently:true});
+function poly(pts,color){c.fillStyle=color;c.beginPath();for(const p of pts)c.lineTo(...p);c.closePath();c.fill()}
+function line(x,y,u,v,w,color){c.strokeStyle=color;c.lineWidth=w;c.beginPath();c.moveTo(x,y);c.lineTo(u,v);c.stroke()}
+function ellipse(x,y,w,h,color){c.fillStyle=color;c.beginPath();c.ellipse(x,y,w,h,0,0,T);c.fill()}
+function ramp(g,...cols){cols.forEach((s,i)=>g.addColorStop(i/(cols.length-1),s));return g}
+function halo(x,y,r,col,k=1){c.save();c.translate(x,y);c.scale(1,k);ellipse(0,0,r,r,ramp(c.createRadialGradient(0,0,0,0,0,r),col,col.slice(0,7)+'38',col.slice(0,7)+'00'));c.restore()}
+function pine(x,y,h,col){
+  line(x,y,x,y-h,h*.016,col);
+  for(let i=0;i<32;i++){
+    const j=i/34,Y=y-h*(1-j*.85);
+    for(let side of [-1,1]){
+      const reach=side*(.02+.18*j)*h*(.6+.4*rnd());
+      poly([[x,Y-h*.06],[x+reach,Y+h*.04],[x+reach*.48,Y+h*.025],[x+reach*.65,Y+h*.055],[x,Y+h*.024]],col);
+      for(let n=0;n<7;n++){
+        const u=n/7;
+        line(x+reach*u,Y+h*(u*.057-.025),x+reach*(u+.22),Y+h*(u*.075+.012+rnd()*.023),1.7,col);
+      }
+    }
+  }
+}
+function clearing(){
+  c.fillStyle=ramp(c.createLinearGradient(0,0,0,375),'#0f2335','#427088','#283e4b');c.fillRect(0,0,W,H);
+  for(let i=0;i<160;i++)ellipse(rnd()*W,rnd()*150,rnd(),.8,'#dbeaff55');
+  for(let j=0;j<3;j++){
+    const col=['#2a4a60','#1b3648','#112735'][j];
+    for(let i=0;i<22;i++)pine(rnd()*W,285+j*22,80+rnd()*165+j*49,col);
+    c.fillStyle=ramp(c.createLinearGradient(0,65,0,310),'#557c9600','#69919754');c.fillRect(0,0,W,320);
+  }
+  for(const [x,w,y] of [[19,40,353],[112,16,320],[364,17,325],[434,48,361],[66,25,347],[323,9,304],[391,11,331]]){
+    const u=x+(rnd()-.5)*68;
+    const g=ramp(c.createLinearGradient(x-w,0,x+w,0),'#0a141c','#101f28','#091921');
+    poly([[x-w,y],[u-w*.36,0],[u+w*.36,0],[x+w,y]],g);
+    for(let k=0;k<28;k++){
+      let f=rnd(),a=x+(u-x)*f;
+      line(a,y*(1-f),a+(rnd()-.5)*148,y*(1-f)-30-rnd()*51,w*.12,'#101f28');
+    }
+  }
+  c.fillStyle=ramp(c.createLinearGradient(0,282,0,H),'#17293700','#151f26','#0b1017');c.fillRect(0,282,W,H-282);
+  for(let i=0;i<18000;i++){
+    const x=rnd()*W,y=312+254*rnd(),d=Math.hypot(x-240,(y-403)*2.8);
+    const l=rnd()*max(0,1-d/275);
+    ellipse(x,y,rnd()*3,.3+rnd(),`rgba(${40+l*155},${51+l*43},${55-l*20},${rnd()*.66})`);
+  }
+  for(let i=0;i<2600;i++){
+    const x=rnd()*W,y=315+rnd()*184,d=Math.hypot(x-240,(y-402)*2.4);
+    if(d<166)continue;
+    const h=rnd()**2*33;
+    line(x,y,x+(rnd()-.5)*h,y-h,1+rnd(),rnd()<.17?'#75533788':'#0a191fce');
+  }
+  for(let x of [0,480])halo(x,260,180,'#03101d99',2);
+  ellipse(240,412,157,36,'#080d16ac');
+  halo(240,398,235,'#ec6312a0',.39);
+}
+const project=([x,y,z])=>[240+245*x,405-245*z+77*y];
+function rock(p){
+  const [x,y]=project(p.at),r=246*p.r,ring=[];
+  for(let i=0;i<8;i++){let a=i*T/8;ring.push([x+cos(a)*r*(.98+.27*rnd()),y+sin(a)*r*(.54+.22*rnd())])}
+  ellipse(x,y+r*.5,r*1.32,r*.43,'#090e13c0');
+  const tip=[x+(240-x)*.055,y-r*.31];
+  for(let i=0;i<8;i++){
+    const a=ring[i],b=ring[(i+1)%8],lit=clamp(.2+(y-a[1])/r*.7+(240-x)*(a[0]-x)/r*.004);
+    const k=(.5+rnd()*.6)*lit;
+    poly([a,b,tip],`rgb(${28+173*k},${31+72*k},${39+25*k})`);
+  }
+}
+function log(p){
+  let [x,y]=project(p.a),[a,b]=project(p.b),L=Math.hypot(a-x,b-y);
+  c.save();c.translate(x,y);c.rotate(Math.atan2(b-y,a-x));
+  poly([[0,-15],[L,-11],[L,11],[0,15]],ramp(c.createLinearGradient(0,-15,0,15),'#e78033','#55301e','#211a1b','#170e0c','#c24212'));
+  for(let i=0;i<105;i++){
+    let u=rnd()*L,v=(rnd()-.5)*(29-u/L*9);
+    line(u,v,min(L,u+3+rnd()*25),v+rnd()*2-1,1+rnd()*2,rnd()<.84?'#100f16a6':'#ff672584');
+  }
+  for(let i=0;i<8;i++){let u=rnd()*L;line(u,-11,u+2,9,1.6,'#180f10bf')}
+  ellipse(0,0,9,15,'#180f0f');ellipse(-1,0,7.5,12.3,'#754128');
+  for(let i=0;i<4;i++)ellipse(-2,0,6-i*1.4,10-i*2.2,i%2?'#613820':'#42261c');
+  c.restore();
+}
+clearing();
+const stones=parts.filter(p=>p.shape==='stone'),logs=parts.filter(p=>p.shape==='cyl');
+stones.filter(p=>p.at[1]<0).forEach(rock);
+for(let i=0;i<380;i++){
+  const a=rnd()*T,r=sqrt(rnd())*94;
+  ellipse(240+cos(a)*r,402+sin(a)*r*.31,rnd()*8,1+rnd()*4,['#381817','#ff550c','#ffac21','#180e10'][i%4]);
+}
+logs.filter(p=>p.a[1]<0).forEach(log);
+c=fore.getContext('2d');logs.filter(p=>p.a[1]>=0).forEach(log);stones.filter(p=>p.at[1]>=0).forEach(rock);
+// Project all three treatments into identical heat and soot grids.
+// Each kernel sample retains its original vertical travel and birth time.
+initPlants();
+const nx=480,ny=432,N=nx*ny,grid=new Float32Array(N*6),noise=new Float32Array(65536);
+for(let j=0;j<5;j++){
+  const m=8<<j,table=Float32Array.from({length:m*m},()=>rnd()-.5);
+  for(let y=0;y<256;y++)for(let x=0;x<256;x++){
+    const u=x*m/256,v=y*m/256,i=floor(u),k=floor(v),a=smooth(u-i),b=smooth(v-k);
+    const q=(s,t)=>table[((k+t)%m)*m+(i+s)%m];
+    noise[y*256+x]+=((1-b)*((1-a)*q(0,0)+a*q(1,0))+b*((1-a)*q(0,1)+a*q(1,1)))*1.28**(-j);
+  }
+}
+function splat(base,X,Y,r,ry,e){
+
+  const left=max(0,floor(X-r)),right=min(nx,X+r);
+  for(let y=max(0,floor(Y-ry));y<min(ny,Y+ry);y++){
+    const h=1-((y-Y)/ry)**2;
+    for(let x=left;x<right;x++){
+      const k=h-((x-X)/r)**2;
+      if(k>0)grid[base+y*nx+x]+=k*k*e;
+    }
+  }
+}
+const twist=.58,levels=3;
+// Taiji circulation around a travelling centre. Each pair keeps a
+// stable route through the plant's binary forks, as in study 04.
+function flow(col,kind,id,x,y,z,t){
+  if(!col||!twist)return [x,y,z];
+  const h=max(0,z-.1),u=min(1,h/1.18),r=Math.hypot(x,y);
+  const gain=col===1?1:[1,.64,.32][kind];
+  const a=T*twist*gain*u*(1+.29*(1-2*smooth((r-.07)/.22)));
+  const wave=T*(.95*h-.62*t),k=absTwist()*gain*smooth(h/.47);
+  let X=x*cos(a)-y*sin(a)+.108*k*sin(wave),Y=x*sin(a)+y*cos(a)+.07*k*cos(wave);
+  if(col===2){
+    let node=1;
+    for(let l=0;l<levels;l++){
+      node=2*node+((id>>l)&1);
+      const [dx,,dz,radius,turns]=limbs[node];
+      const f=smooth((h-.19-.15*l)/.22);
+      const band=.285+.104*sin(T*(.65*t-.12*l));
+      const probe=.285+.08*dx/(.72**(l+1));
+      const gate=.3+.7*max(0,1-((probe-band)/.13)**2);
+      const w=f*gate*k*(kind===1?1.65:1);
+      const b=wave*.53+T*turns*w*radius/.38;
+      X+=.245*w*(dx*cos(b)-dz*sin(b));
+      Y+=.245*w*(dx*sin(b)+dz*cos(b));
+    }
+  }
+  return [X,Y,z];
+}
+const absTwist=()=>min(1,Math.abs(twist));
+// Twist only the still-air offset. Rotating the entire wind displacement
+// would send smoke back upwind. Preserve the kernel's gust displacement.
+function material(col,t,flames,smoke,embers,still){
+  function carried(kind,id,p,base,time){
+    const q=flow(2,kind,id,...base,time);
+    return project(q.map((v,i)=>v+(p[i]-base[i])));
+  }
+  const base=2*col*N;
+  c=top;c.save();c.translate(col*W,0);c.beginPath();c.rect(0,0,W,H);c.clip();
+
+  for(const [id,f] of flames.entries()){
+
+    for(let i=0;i<f.rad.length-1;i++){
+      for(let j=0;j<4;j++){
+        const v=j/4,age=(i+v)/11,lerp=(a,b)=>a+(b-a)*v;
+        const point=[0,1,2].map(d=>lerp(f.pts[3*i+d],f.pts[3*i+3+d]));
+        const src=still.flames[id].pts;
+        const anchor=[0,1,2].map(d=>lerp(src[3*i+d],src[3*i+3+d]));
+        const [X,Y]=carried(0,id,point,anchor,t);
+        const width=lerp(f.rad[i],f.rad[i+1])*165;
+        splat(base,X,Y,width+1,13+width*.37,(1-age*.52)*.21);
+
+      }
+    }
+
+  }
+  for(let j=0;j<smoke.length;j+=5){
+    const [x,y,z,r,e]=smoke.slice(j,j+5);
+    const id=(floor(t*9)-j/5)&15;
+    const [X,Y]=carried(1,id,[x,y,z],still.smoke.slice(j,j+3),t);
+    const w=132*r;
+    splat(base+N,X,Y,w,w*.97,e*.79);
+  }
+  c.drawImage(fore,0,0);
+  c.save();c.globalCompositeOperation='source-atop';
+  c.globalAlpha=clamp(.5*(col?moving:K).light(0,t));halo(240,335,110,'#ff681c8a',.75);c.restore();
+  c.globalCompositeOperation='lighter';
+  for(let j=0;j<embers.length;j+=7){
+    const [x,y,z,u,v,w,e]=embers.slice(j,j+7);
+    // A shared ember route stays continuous when the kernel compacts live sparks.
+    const id=5;
+    // The kernel compacts live sparks and wind can change their count.
+    // The lifetime factor is independent of wind and matches surviving
+    // sparks in this single-source kernel. New sparks keep raw trajectories.
+    const index=still.byLife.get(e);
+    const [X,Y]=index===undefined?project([x,y,z]):carried(2,id,[x,y,z],still.embers.slice(index,index+3),t);
+    const [A,B]=index===undefined?project([u,v,w]):carried(2,id,[u,v,w],still.embers.slice(index+3,index+6),t-.035);
+    c.globalAlpha=clamp(e*1.5)*smooth(Y/50);
+    if(Y<0)continue;
+    line(X,Y,X+(A-X)*.42,Y+(B-Y)*.42,1.45,'#ff9844');
+    ellipse(X,Y,1.15,1.25,'#ffdf7c');
+    halo(X,Y,5,'#fd641a90');
+  }
+  c.globalAlpha=1;
+  c.globalCompositeOperation='source-over';
+  leafLayer(col===2?leaves:rest,true);
+  c.restore();
+}
+// Identical advected noise and heat palette in both rendering paths.
+function software(surface){
+  const ctx=surface.getContext('2d'),tile=canvas(nx,ny),g=tile.getContext('2d'),im=g.createImageData(nx,ny),data=im.data;
+  const n=(x,y)=>noise[((y&255)<<8)+(x&255)];
+  return t=>{
+    ctx.clearRect(0,0,3*W,H);
+    const a=floor(t*186),b=floor(t*99),d=floor(t*32);
+    for(let col=0;col<3;col++){
+      for(let y=0;y<ny;y++)for(let x=0;x<nx;x++){
+        const i=y*nx+x,off=i*4;
+        const q=n(x,y+a),s=n(x>>1,(y>>1)+b),v=n(x+100,y+d);
+        const dx=floor(10*q+18*s),dy=floor(16*v);
+        const p=2*col*N+min(ny-1,max(0,y+dy))*nx+min(nx-1,max(0,x+dx));
+        const heat=grid[p]*max(0,1+1.18*q+.69*s)*clamp(min(x,nx-x)/23);
+        const fog=grid[p+N]*max(0,1+v*1.6+s)*clamp(y/92)*clamp(min(x,nx-x)/42);
+        const shine=clamp((y-130)/140);
+        const red=clamp(heat*2.8),green=clamp((heat-.14)*1.22),blue=clamp((heat-.55)*.57);
+        data[off]=255*red+fog*(100+125*shine);
+        data[off+1]=255*green+fog*110;
+        data[off+2]=225*blue+fog*(130-53*shine);
+        data[off+3]=255;
+      }
+      g.putImageData(im,0,0);ctx.drawImage(tile,col*W,0);
+    }
+  };
+}
+const shader=`
+@group(0) @binding(0) var<storage,read> grid:array<f32>;
+@group(0) @binding(1) var<storage,read> noise:array<f32>;
+@group(0) @binding(2) var<uniform> shift:vec4i;
+fn n(x:i32,y:i32)->f32{return noise[(y&255)*256+(x&255)];}
+@vertex fn vs(@builtin(vertex_index) i:u32)->@builtin(position) vec4f{
+  return vec4f(array<vec2f,3>(vec2f(-1,-1),vec2f(3,-1),vec2f(-1,3))[i],0,1);
+}
+@fragment fn fs(@builtin(position) pos:vec4f)->@location(0) vec4f{
+  let x=i32(pos.x)%480;let y=i32(pos.y);
+  if(x<0||x>=480||y>=432){return vec4f(0,0,0,1);}
+  let q=n(x,y+shift.x);let s=n(x/2,y/2+shift.y);let v=n(x+100,y+shift.z);
+  let p=414720*(i32(pos.x)/480)+480*clamp(y+i32(floor(16.*v)),0,431)+clamp(x+i32(floor(10.*q+18.*s)),0,479);
+  let h=grid[p]*max(0.,1.+1.18*q+.69*s)*saturate(f32(min(x,480-x))/23.);
+  let fog=grid[p+207360]*max(0.,1.+v*1.6+s)*saturate(f32(y)/92.)*saturate(f32(min(x,480-x))/42.);
+  let shine=saturate((f32(y)-130.)/140.);
+  let rgb=saturate(vec3f(h*2.8,(h-.14)*1.22,(h-.55)*.57))*vec3f(255,255,225);
+  return vec4f((rgb+fog*vec3f(100.+125.*shine,110.,130.-53.*shine))/255.,1.);
+}`;
+async function webgpu(){
+  const adapter=await navigator.gpu?.requestAdapter();
+  if(!adapter)return;
+  const device=await adapter.requestDevice(),surface=$('fire').cloneNode(false);
+  const ctx=surface.getContext('webgpu'),format=navigator.gpu.getPreferredCanvasFormat();
+  ctx.configure({device,format});
+  device.pushErrorScope('validation');
+  const module=device.createShaderModule({code:shader});
+  const pipe=device.createRenderPipeline({layout:'auto',vertex:{module,entryPoint:'vs'},fragment:{module,entryPoint:'fs',targets:[{format}]}});
+  const buffers=[grid.byteLength,noise.byteLength,16].map((size,i)=>device.createBuffer({size,usage:GPUBufferUsage.COPY_DST|(i===2?GPUBufferUsage.UNIFORM:GPUBufferUsage.STORAGE)}));
+  const bind=device.createBindGroup({layout:pipe.getBindGroupLayout(0),entries:buffers.map((buffer,binding)=>({binding,resource:{buffer}}))});
+  device.queue.writeBuffer(buffers[1],0,noise);
+  function render(t){
+    device.queue.writeBuffer(buffers[0],0,grid);
+    device.queue.writeBuffer(buffers[2],0,new Int32Array([floor(t*186),floor(t*99),floor(t*32),0]));
+    const enc=device.createCommandEncoder(),p=enc.beginRenderPass({colorAttachments:[{view:ctx.getCurrentTexture().createView(),clearValue:[0,0,0,1],loadOp:'clear',storeOp:'store'}]});
+    p.setPipeline(pipe);p.setBindGroup(0,bind);p.draw(3);p.end();device.queue.submit([enc.finish()]);
+  }
+  render(time);
+  const error=await device.popErrorScope();if(error)throw error;
+  await device.queue.onSubmittedWorkDone();
+  fallback.replaceWith(surface);shade=render;$('state').textContent='WEBGPU';draw(time);
+  device.lost.then(()=>{surface.replaceWith(fallback);shade=cpu;$('state').textContent='CANVAS';draw(time)});
+}
+const fallback=canvas(3*W,H,$('fire')),cpu=software(fallback),params=new URLSearchParams(location.search);
+let time=4.35,shade=cpu,running=!params.has('still'),last=performance.now(),frame;
+function draw(t){
+  advance(t);
+  $('amount').value=Math.round(100*strength)+'%';
+  $('meter').textContent=Math.abs(air(0,0,1,t)[0]).toFixed(1)+' m/s at 1 m';
+  grid.fill(0);top.clearRect(0,0,W*3,H);
+  const sample=k=>({flames:k.flames(0,t),smoke:k.smoke(0,t),embers:k.embers(0,t)});
+  const still=sample(K),gust=sample(moving);
+  still.byLife=new Map();
+  for(let i=0;i<still.embers.length;i+=7)still.byLife.set(still.embers[i+6],i);
+  for(let col=0;col<3;col++){
+    const {flames,smoke,embers}=col?gust:still;
+    const intensity=(col?moving:K).light(0,t);
+    c=main;c.save();c.translate(col*W,0);c.beginPath();c.rect(0,0,W,H);c.clip();
+    c.drawImage(bg,0,0);plants(t,col===2);leafLayer(col===2?leaves:rest,false);c.globalCompositeOperation='lighter';
+    c.globalAlpha=clamp(.49*intensity);halo(240,324,226,'#e44a0c91');halo(240,398,218,'#f97512c0',.35);
+    c.restore();material(col,t,flames,smoke,embers,still);
+  }
+  shade(t);
+}
+function tick(now){
+  if(!running)return;
+  time+=min(.09,max(0,(now-last)/1000))*Number($('speed').value);
+  last=now;draw(time);frame=requestAnimationFrame(tick);
+}
+$('play').onclick=()=>{
+  running=!running;$('play').textContent=running?'Pause':'Play';last=performance.now();
+  if(running)frame=requestAnimationFrame(tick);else cancelAnimationFrame(frame);
+};
+function reset(){
+  leaves=newLeaves();steps=0;time=4.35;last=performance.now();draw(time);
+}
+$('replay').onclick=()=>{reset();if(!running)$('play').click()};
+$('reverse').onclick=()=>{
+  direction*=-1;$('reverse').textContent=direction>0?'Wind →':'Wind ←';
+  reset();if(!running)$('play').click();
+};
+$('strength').oninput=()=>{
+  strength=+$('strength').value;
+  time=4.35+(time-4.35)%6;leaves=newLeaves();steps=0;draw(time);
+};
+draw(time);
+if(running)frame=requestAnimationFrame(tick);else $('play').textContent='Play';
+if(!params.has('canvas'))webgpu().catch(e=>console.warn(e.message));
+})();
+</script>

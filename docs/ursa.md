@@ -124,9 +124,9 @@ conflated, the eyes gate is never claimed by the system, and every gate advises 
 
 ## Non-claims
 
-- **Not a fidelity rival.** Mojulo's games run on its own engine ([runtime.md](runtime.md)), made for the games its
-  rails make, not a general-purpose one. It feeds Godot, Unity, Unreal, Blender and the printer and does not compete
-  with them on fidelity: "3D" is a pipeline position.
+- **Not a comparison.** Mojulo's games run on its own engine ([runtime.md](runtime.md)), made for the games its
+  rails make, not a general-purpose one. The first-class user makes the whole thing here; Godot, Unity, Unreal, Blender
+  and the printer take the same recipe as a consequence. It is not ranked against them, for or against.
 - **Not universal in the computational sense.** The space is finite and its gaps are named; a law a scale lacks is a
   gap, never approximated. The sweep exists to measure what is not makeable.
 - **Not a cloud.** Single operator, loopback only; no tenancy, no hosted counterpart, no registry mojulo runs.
@@ -295,7 +295,8 @@ conversation leaves behind in git.
 ## Open questions
 
 1. **The expansion.** First proposed as *Universal Relational Space Algorithmic-driven engine*. Revised because
-   "universal" contradicts the named-gap design, "engine" invites the fidelity contest the substrate rules out and
+   "universal" contradicts the named-gap design, "engine" invites a ranking against other engines, which the substrate
+   rules out, and
    collides with `scene/engines/`, and the agent was absent. *Relational* survives as §4. Keep the revision, or keep
    the original words with "universal" defined narrowly in the first paragraph?
 2. **The name collision.** Blackmagic sells URSA cinema cameras, close to a media studio. Check before a paper title.

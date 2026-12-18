@@ -47,6 +47,7 @@ import { tourScript } from './channels/tour.js';
 import { syncScript } from './channels/sync.js';
 import { carriesKnock } from '../rupa/knock.js';
 import { fileURLToPath } from 'node:url';
+import { emitWorldProgramme } from '../broadcast/programme-page.js';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 
@@ -93,6 +94,7 @@ import { crystalPrintsFor, crystalLivePrints, crystalGlowPools, crystalSun } fro
 import { crystalLightChannelScript } from './channels/crystal-light.js';
 import { doorsChannelScript } from './channels/doors.js';
 import { memoryScript } from './channels/material-memory.js';
+import { worldTaijiScript } from './channels/world-taiji.js';
 import { sceneryWakeScript } from './channels/scenery-wake.js';
 import { stageSwayScript } from './channels/stage-sway.js';
 import { ambientScript } from './channels/ambient.js';
@@ -329,7 +331,11 @@ const SCREEN_ZONES_CSS = [
 /** a page whose seats join by lobby (soul.join=lobby): a pilotable world with seats that say so */
 const hasControllableSeatsLobby = (seats, entities) => !!seats && seats.join === 'lobby' && Array.isArray(seats.bodies) && (seats.bodies.length > 0 || (!!seats.crew && Object.keys(seats.crew).length > 0) || !!seats.turns) && Array.isArray(entities) && entities.some((e) => e && e.pilotable);
 
-export function emitThreeWorld({ industrialSites = [], gForce = false, industrialMask = null, mapDecor = null, cityMap = null, bagUi = null, phoneUi = null, jobStops = null, fixSites = null, operate = null, faces = [], cameras = [], viewBox = { width: 1120, height: 780 }, title = 'mojulo world', bg = '#0e1014', inline = false, cdn = false, glow = true, light = null, sky = null, textures = {}, wireframe = false, walk = false, spin = false, hud = true, chrome = true, picks = [], tracers = [], planets = [], movers = [], comets = [], fields = [], surfaces = [], heatSpheres = [], starSurfaces = [], buildups = [], transports = [], deforms = [], raymarch = null, decollide = true, capture = false, signs = [], physics = null, actions = [], entities = [], camera = null, pilot = null, spectate = null, seats = null, ai = null, colliders = null, breakables = null, breakPieces = null, loose = null, heave = null, drivers = null, rupa = null, hangar = null, match = null, shadows = null, smoke = null, wreckExplodes = null, tutorial = null, aiDifficulty = null, lock = null, commander = null, figures = {}, events = null, fog = null, ao = null, repeats = [], splats = [], audio = null, fx = null, effects = [], spriteSfx = [], marks = [], driveSurface = null, shoot = null, game = null, backdrop = null, walkers = [], cars = [], carMeshes = {}, signals = null, trafficLanes = null, trafficConstants = null, flow = null, beacons = null, xr = null, toon = null, stream = null, haze = null, strokeOverlay = null, terrain = null, crystalLight = null, fire = null, metersPerUnit = null, cutouts = null, doors = null, items = null, shallows = null, wetSand = null, softGround = null, jets = null, jetLight = null, sway = null, flicker = null, motes = null, shafts = null, wetRoad = null, weather = null, tone = null, liveGrass = null, pack = false, soft = null, pixel = null , versus = null, brawl = null, vertexContrast = null, board = null, screen = null, runner = null, roll = null, manaHud = null, courseTouch = null, mission = null, damageRing = null, briefing = null, science = null, hazeHeight = null, snowPrints = null, fauna = null, fabric = null, resample = null, creases = null, occlusion = null, lightTier = null, finish = null, hydraulics = null, flames = null, roofs = null, meet = null, court = null, turns = null, pitch = null, holo = null, match3 = null, innings = null, form = null, broadcasts = null, cone = null, formSky = null, air = null, sea = null, marine = null, soften = null, seaway = null, captureSize = null, tempo = null, keying = null, styleMeter = null, grade = null, leaves = null, knock = null, guide = null, tour = null, sync = false, footless = null, veils = null, density = null, radarMap = null, anchors = null, barriers = null, kibble = null, lesson = null, speedfx = null, heldGates = null, trees = null, explored = null, ambient = null, comms = null, calls = null, finds = null, plumes = null, shipSea = null, screens = null, near = null } = {}) {
+export function emitThreeWorld({ houseLighting = false, particleStyle = null, industrialSites = [], gForce = false, industrialMask = null, mapDecor = null, cityMap = null, bagUi = null, phoneUi = null, jobStops = null, fixSites = null, operate = null, faces = [], cameras = [], viewBox = { width: 1120, height: 780 }, title = 'mojulo world', bg = '#0e1014', inline = false, cdn = false, glow = true, light = null, sky = null, textures = {}, wireframe = false, walk = false, spin = false, reviewFrame = null, hud = true, chrome = true, picks = [], tracers = [], planets = [], movers = [], comets = [], fields = [], surfaces = [], heatSpheres = [], starSurfaces = [], buildups = [], transports = [], deforms = [], raymarch = null, decollide = true, capture = false, signs = [], physics = null, actions = [], entities = [], camera = null, pilot = null, spectate = null, seats = null, ai = null, colliders = null, breakables = null, breakPieces = null, loose = null, heave = null, drivers = null, rupa = null, hangar = null, match = null, shadows = null, smoke = null, wreckExplodes = null, tutorial = null, aiDifficulty = null, lock = null, commander = null, figures = {}, events = null, fog = null, ao = null, repeats = [], splats = [], audio = null, fx = null, effects = [], spriteSfx = [], marks = [], driveSurface = null, shoot = null, game = null, backdrop = null, walkers = [], cars = [], carMeshes = {}, signals = null, trafficLanes = null, trafficConstants = null, flow = null, beacons = null, xr = null, toon = null, stream = null, haze = null, strokeOverlay = null, terrain = null, crystalLight = null, fire = null, metersPerUnit = null, cutouts = null, doors = null, items = null, shallows = null, wetSand = null, softGround = null, jets = null, jetLight = null, sway = null, flicker = null, motes = null, shafts = null, wetRoad = null, taijiFields = undefined, weather = null, tone = null, liveGrass = null, pack = false, soft = null, pixel = null , versus = null, brawl = null, vertexContrast = null, board = null, screen = null, runner = null, roll = null, manaHud = null, courseTouch = null, mission = null, damageRing = null, briefing = null, science = null, hazeHeight = null, snowPrints = null, fauna = null, fabric = null, resample = null, creases = null, occlusion = null, lightTier = null, finish = null, hydraulics = null, flames = null, roofs = null, meet = null, court = null, turns = null, pitch = null, holo = null, match3 = null, innings = null, form = null, broadcasts = null, cone = null, formSky = null, air = null, sea = null, marine = null, soften = null, seaway = null, captureSize = null, tempo = null, keying = null, styleMeter = null, grade = null, leaves = null, knock = null, guide = null, tour = null, sync = false, footless = null, veils = null, density = null, radarMap = null, anchors = null, barriers = null, kibble = null, lesson = null, speedfx = null, heldGates = null, trees = null, explored = null, ambient = null, comms = null, calls = null, finds = null, plumes = null, shipSea = null, screens = null, near = null } = {}) {
+  if (!capture) {
+    const event = [meet, court, pitch, holo].find(channel => channel?.programme);
+    if (event) return emitWorldProgramme(event);
+  }
   // SCREEN KEYS (game/screen-keys.js): a level made for a screen never asks for a key a thumb cannot press: each key it
   // listens for that the virtual pad has no control for (its own inputs, the journal, the library, the party menu) gets a
   // button in its HUD, drawn only on a touch screen. A level with no screen, or no such key, is as it was
@@ -337,7 +343,7 @@ export function emitThreeWorld({ industrialSites = [], gForce = false, industria
   if (board && !capture) walk = false;   // a board owns the keys and the view: no walking over it
   // (a room in the form render, channels/form.js: its faces' baked light rides each mesh as `aLit`; none, none packed)
   // THE PAGE'S LIGHT, one record (scene/page-light.js): every channel below that shades or casts reads its sun from it
-  const PL = pageLight({ light, form, sky });
+  const PL = pageLight({ light, form, sky, houseLighting });
   // (on a page the form render draws the record is the page's own, `__LIGHT`, and the machine gate's probe,
   // `window.__mojSun`; a page without it carries neither: its channels' own arguments are the record's numbers)
   const sunProbe = form ? `\nconst __LIGHT = window.__mojSun = ${safeJson({ toLight: PL.toLight.map((v) => +(+v).toFixed(6)), from: PL.from, indoor: PL.indoor, ...(PL.sun ? { sun: PL.sun } : {}), ...(PL.ambient ? { ambient: PL.ambient } : {}) })};\n` : '';
@@ -728,8 +734,10 @@ export function emitThreeWorld({ industrialSites = [], gForce = false, industria
   // snow prints (a stage's snow: a footprint bed round the walker, era/snow.js). Absent ⇒ no bytes.
   const snowPrintsBlock = snowPrints && snowPrints.grid ? snowPrintsScript(snowPrints) : '';
   const shallowsBlock = shallowBodies.length ? shallowsChannelScript({ bodies: shallowBodies, floaters: shallows.floaters || [], rain: shallows.rain || 0, metersPerUnit: Number.isFinite(+metersPerUnit) && +metersPerUnit > 0 ? +metersPerUnit : 1, toLight: PL.toLight, walk: !!walk, ...(PL.from === 'land' ? { pageLit: true } : {}) }) : '';
+  const taijiBlock = worldTaijiScript(taijiFields);
+  const receivesCurrent = key => !!taijiFields?.some(f=>f.influence?.[key]>0);
   // jets (materials/jet.js): falling streams and the basins they fill; they touch water through the shallows bus
-  const jetBlock = Array.isArray(jets) && jets.length ? (shallowsBlock ? '' : aquaPatchScript()) + jetChannelScript({ jets, sky, toLight: PL.toLight, hud: !!hud, ...(jetLight ? { lit: jetLight } : {}) }) : '';
+  const jetBlock = Array.isArray(jets) && jets.length ? (shallowsBlock ? '' : aquaPatchScript()) + jetChannelScript({ current:receivesCurrent('fountain'), jets, sky, toLight: PL.toLight, hud: !!hud, ...(jetLight ? { lit: jetLight } : {}) }) : '';
   // a boat underway on live water (worlds/seaway-scene.js). Absent ⇒ no bytes.
   const seawayBlock = seaway && seaway.boat && seaway.water ? seawayChannelScript({ ...seaway, toLight: PL.toLight, ...(PL.from === 'land' ? { pageLit: true } : {}) }) : '';
   const blendBlock = blendLayers.length ? blendLayerScript(blendLayers) : '';
@@ -985,7 +993,7 @@ export function emitThreeWorld({ industrialSites = [], gForce = false, industria
   const hasEvents = (!!events && ((Array.isArray(events.reactions) && events.reactions.length > 0) || (Array.isArray(events.sequences) && events.sequences.length > 0) || (Array.isArray(events.hud) && events.hud.length > 0) || (Array.isArray(events.library) && events.library.length > 0))) || audioHears;   // (a library alone is a channel: its shelf)
   // the effect light reads the level's sky: an effect lights a night world fully, a noon one a quarter as much
   const timedDelivery = !capture && guide?.source === 'delivery' && game?.on?.dusk?.end === 'fail';
-  const eventsBlock = hasEvents ? eventsChannelScript(events, { timedDelivery, ...(events.fxLight === true ? { fxDay: fxDay(sky && Array.isArray(sky.zenith) ? sky.zenith : hexRgb255(bg)) } : {}), ...(roll && roll.items ? { rollItems: true } : {}), ...(audioHears && !capture ? { facts: true } : {}), ...(manaHud && !capture && manaHud.theme !== undefined ? { questMana: manaHud.theme ?? true, ...(manaShared ? { manaShared } : {}) } : {}) }) : '';
+  const eventsBlock = hasEvents ? eventsChannelScript(events, { timedDelivery, current: receivesCurrent('debris'), ...(events.fxLight === true ? { fxDay: fxDay(sky && Array.isArray(sky.zenith) ? sky.zenith : hexRgb255(bg)) } : {}), ...(roll && roll.items ? { rollItems: true } : {}), ...(audioHears && !capture ? { facts: true } : {}), ...(manaHud && !capture && manaHud.theme !== undefined ? { questMana: manaHud.theme ?? true, ...(manaShared ? { manaShared } : {}) } : {}) }) : '';
   // audio channel: never emitted on capture runs (headless bakes carry no sound and must stay
   // byte-identical to a muted live run); absent audio interpolates '' so no-audio worlds are
   // byte-identical to today.
@@ -1357,7 +1365,7 @@ scene.add(__eQuad${i});${fxDepth ? ` __fxQuads.push(__eQuad${i});` : ''}
     dynamic: [...new Set((chLists.movers || []).map((mv) => mv.group).filter((g) => typeof g === 'string' && !cryRig.stones.some((st) => st.group === g)))] }) : '';
   // fire (flame-depiction): live flames on their props, embers and smoke, lighting the world's basic materials. Present only
   // with a resolved `fire` (fire/fire.js resolveFire); after the terrain block so it can read the wind. Absent → zero bytes.
-  const fireBlock = fire && Array.isArray(fire.sources) && fire.sources.length ? fireChannelScript(bloomOn ? { ...fire, hot: true } : fire) : '';
+  const fireBlock = fire && Array.isArray(fire.sources) && fire.sources.length ? fireChannelScript(bloomOn ? { ...fire, hot: true } : fire, receivesCurrent('fire')) : '';
   // metal (metal-surfaces S3): emitted only when some group carries metal faces — one studio, one lookup texture and
   // one program for every metal surface on the page, the studio's dome tinted by the scene's sky when it has one.
   // Absent → zero bytes.
@@ -1388,7 +1396,7 @@ scene.add(__eQuad${i});${fxDepth ? ` __fxQuads.push(__eQuad${i});` : ''}
   #wrap{background:transparent}` : ''}
   #wrap{position:relative;width:${W}px;height:${H}px;max-width:100%;aspect-ratio:${W} / ${H};overflow:hidden}
   #wrap .mana-root{position:absolute}
-${spin ? `  /* ?spin=1 is the EMBED read (a preview pane iframes this page): fill whatever viewport
+${spin || reviewFrame ? `  /* ?spin=1 is the EMBED read (a preview pane iframes this page): fill whatever viewport
      the host gives instead of holding the authored studio pixel size — a short pane would
      otherwise clip the canvas bottom (and skew the camera aspect the fit is computed at). */
   #wrap{width:100vw;height:100vh}
@@ -1461,7 +1469,7 @@ ${SCREEN_ZONES_CSS}
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
-const GROUPS = ${safeJson(groups)};
+${particleStyle ? 'const __mojParticles = ' + safeJson(particleStyle) + ';\n' : ''}const GROUPS = ${safeJson(groups)};
 const CAMS = ${safeJson(cams)};
 const BG = ${safeJson(bg)};
 const TEXTURES = ${hasTextures ? safeJson(textures) : '{}'};${resampled ? resampleScript(resampled) : ''}${movedTex ? `\nconst __MOVED = ${safeJson(Object.fromEntries([...movedGroups].map((g) => [g, 1])))};` : ''}${cutKeys.length ? `\nconst __CUT = ${safeJson(Object.fromEntries(cutKeys.map((k) => [k, 1])))};` : ''}${softKeys.length ? `\nconst __SOFT = ${safeJson(Object.fromEntries(softKeys.map((k) => [k, 1])))};` : ''}
@@ -1481,6 +1489,8 @@ ${pixelLens ? pixelLensBlock(pixel.lens) : pixel ? `// THE PIXEL LOOK (cosmos re
 renderer.setPixelRatio(1 / ${Math.round(Number(pixel.scale))}); canvas.style.imageRendering = 'pixelated';` : pixelBudget ? `// THE PIXEL BUDGET (a game page): the screen's density capped at 1.5, then held to the frame's time: a second of slow
 // frames (over 24 ms) takes it down a quarter, to three quarters at the least; a few seconds of quick ones (under 13 ms)
 // give it back, to the cap (the pixels a frame shades are what a laptop's screen costs it, not what the eye misses)
+// (its verdict is taken at a frame's start: changing the density resizes the canvas, which empties it, so the change comes
+// before the frame is drawn and never after)
 const __dprCap = Math.min(window.devicePixelRatio || 1, ${Number.isFinite(density) && density >= 0.75 && density <= 2 ? density : 1.5});
 const __mojBudget = window.__mojBudget = { dpr: __dprCap, ms: 0, n: 0, sum: 0, since: 0, last: 0 };
 renderer.setPixelRatio(__dprCap);
@@ -1496,7 +1506,7 @@ function __budget(t) {
 }` : 'renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));'}
 
 const scene = new THREE.Scene();
-${useMask ? `const __industrialMask = ${maskExpr};\n` : ''}${worksite}${wakeBlock}${useMemory ? memoryScript(animalFigures) : ''}${wakeBlock || useMemory ? '\n' : ''}${backdropUrl ? `scene.background = null; renderer.setClearColor(0x000000, 0);   // backdrop: the page's image shows through` : `scene.background = new THREE.Color(BG);`}${airEarly}${seaEarly}${frameEarly}
+${useMask ? `const __industrialMask = ${maskExpr};\n` : ''}${worksite}${wakeBlock}${taijiBlock}${useMemory ? memoryScript(animalFigures) : ''}${wakeBlock || useMemory ? '\n' : ''}${backdropUrl ? `scene.background = null; renderer.setClearColor(0x000000, 0);   // backdrop: the page's image shows through` : `scene.background = new THREE.Color(BG);`}${airEarly}${seaEarly}${frameEarly}
 
 // One mesh per render group. Hideable groups (walls/ceiling) get a transparent material so
 // they can fade; static groups (furniture, floor, whole cities) stay opaque.
@@ -1690,7 +1700,7 @@ ${walkerFollow ? '  if (pin) __releaseWalkerFollow();\n' : ''}  const c = CAMS[i
   camera.position.set(c.pos[0], c.pos[1], c.pos[2]);
   controls.target.set(c.target[0], c.target[1], c.target[2]);
   camera.fov = ${screen ? 'screenFov(c.vfov)' : 'c.vfov'}; camera.updateProjectionMatrix();
-${spin ? `  // showcase FIT (?spin=1): the preset shots frame tight (and target high) for the studio
+${spin || reviewFrame ? `  // showcase FIT (?spin=1): the preset shots frame tight (and target high) for the studio
   // read — re-center on the SUBJECT's true bounds and back off far enough that the whole
   // machine sits in frame at this pane's aspect, keeping the preset's viewing direction.
   // The scene arrives as ONE merged mesh (floor grid included), so the subject is separated
@@ -1717,7 +1727,7 @@ ${spin ? `  // showcase FIT (?spin=1): the preset shots frame tight (and target 
     }
     if (seen) {
       const ctr = new THREE.Vector3((x0 + x1) / 2, (y0 + y1) / 2, (zMin + zMax) / 2);
-      const rad = Math.max(x1 - x0, y1 - y0, zMax - zMin) * 0.5;
+      const rad = Math.max(x1 - x0, y1 - y0, zMax - zMin) * ${reviewFrame === 'portrait' ? '0.16' : '0.5'};${reviewFrame === 'portrait' ? '\n      ctr.z = zMax - rad;' : ''}
       const dir = camera.position.clone().sub(controls.target).normalize();
       const vf = camera.fov * Math.PI / 180;
       const hf = 2 * Math.atan(Math.tan(vf / 2) * (camera.aspect || 1));
@@ -1895,13 +1905,13 @@ window.addEventListener('message', (e) => {
   else if (d.moj === '${MSG_FOCUS}') applyFocus(d.group ?? null);
 });
 try { window.parent.postMessage({ moj: '${MSG_VIEW_READY}', groups: Object.keys(meshes) }, '*'); } catch (err) { /* opaque or no parent */ }
-${sunProbe}${formBlock}${hydraulics && (Array.isArray(hydraulics.mists) || Array.isArray(hydraulics.impacts)) ? hydraulicsScript(hydraulics) : ''}${Array.isArray(flames) && flames.length ? flamesScript(flames, { hot: !!bloomOn }) : ''}${channelSetupSection('pre-runtime', setupBlocks)}
+${sunProbe}${formBlock}${hydraulics && (Array.isArray(hydraulics.mists) || Array.isArray(hydraulics.impacts)) ? hydraulicsScript(hydraulics,receivesCurrent('fountain')) : ''}${Array.isArray(flames) && flames.length ? flamesScript(flames, { hot: !!bloomOn }) : ''}${channelSetupSection('pre-runtime', setupBlocks)}
 ${channelRuntimeSection(chBlocks)}${manaHudBlock}${walkersBlock}${rigPreviewBlock}${strokeOverlayBlock}${carsBlock}${carPaintBlock}${flowBlock}${cabPoolBlock}${jobStopsBlock}${fixSitesBlock}${operateBlock}${mapBlock}${bagBlock}${treesBlock}${phoneBlock}${beaconsBlock}${xrBlock}${streamBlock}${terrainBlock}${crystalLightBlock}${doorsBlock}${swayBlock}${ambientBlock}${flickerBlock}${screensBlock}${motesBlock}${shaftsBlock}${faunaBlock}${faunaPetBlock}${mountRideBlock}${wetRoadBlock}${airBlock}${seaBlock}${marineBlock}${weatherBlock}${toneBlock}${fabricBlock}${leafBlock}${grassBlock}${mapDecor ? mapDecorScript(mapDecor) : ''}${fireBlock}${shallowsBlock}${seawayBlock}${jetBlock}${wetSandBlock}${softGroundBlock}${guide && Array.isArray(guide.steps) ? guideScript(guide, guideMana ? { host: true } : {}) : ''}${Array.isArray(finds) && finds.length && !capture ? findRevealScript(finds) : ''}${Array.isArray(plumes) && plumes.length && !capture ? plumeScript(plumes) : ''}${comms && comms.lines && !capture ? commsScript(comms) : ''}${calls && calls.calls && !capture ? callsScript(calls) : ''}${guideMana ? guideManaScript(manaHud.theme ?? null, manaShared ? { shared: manaShared } : {}) : ''}${events && events.grammar ? hudGrammarScript(events.grammar, events.hud) : ''}${hasTour ? tourScript(tour, { capture }) : ''}${sync === true ? syncScript() : ''}${snowPrintsBlock}${scienceBlock}${formLandBlock}${skyBlock2}${coneBlock}${kibbleOn ? hullKibbleScript(kibbleOn) : ''}
 // Frozen-frame deep link: ?t=<ms> renders ONE static frame at that simulation time (every animated
 // channel stepped to t) instead of running the rAF loop — a deterministic still/thumbnail that doesn't
 // depend on how long the page has been open (and doesn't fight headless virtual-time budgets). Orbit
 // still works: the camera re-renders on control change. No ?t → the normal live loop, unchanged.
-${fxNorm ? 'let stepFx = () => {};\n' : ''}${spriteSfxList.length ? 'let stepSpriteSfx = () => {};\n' : ''}${marksList.length ? 'let stepMarks = () => {};\n' : ''}${shootBlock ? 'let stepShoot = () => {}, __shClock = (t) => t;\n' : ''}${shootSetBlock ? 'let stepShootSet = () => {}, __shSetShot = 0, __shSetT = null;\n' : ''}${versusBlock ? 'let stepFight = () => {};\n' : ''}${brawlBlock ? 'let stepBrawlPage = () => {};\n' : ''}${boardBlock ? 'let stepBoard = () => {};\n' : ''}${meetBlock ? 'let stepContest = () => {};\n' : ''}${courtBlock ? 'let stepCourt = () => {};\n' : ''}${turnsBlock ? 'let stepTurnSport = () => {};\n' : ''}${pitchBlock ? 'let stepPitch = () => {};\n' : ''}${holoBlock ? 'let stepHolo = () => {};\n' : ''}${match3Block ? 'let stepMatch3 = () => {};\n' : ''}${inningsBlock ? 'let stepInnings = () => {};\n' : ''}${broadcastsBlock ? 'let stepBroadcasts = () => {};\n' : ''}function __mojStep(t) { ${mojStepCalls()}${weatherBlock ? ' stepWeather(t);' : ''}${walkersBlock ? ' stepWalkers(t);' : ''}${useMemory ? ' {const w=window.__mojCtrl?.world;window.__mojMemory.tick(w?.time ?? t/1000,w);}' : ''}${useWake ? ' {const w=window.__mojCtrl?.world;window.__mojWake.tick(w?.time ?? t/1000,w);}' : ''}${rigPreviewBlock ? ' stepRigPreview(t);' : ''}${carsBlock ? ' stepCars(t);' : ''}${mapDecor ? ' stepMapDecor(t);' : ''}${worksite ? ' __site.sample(t);' : ''}${flowBlock ? ' stepFlow(t);' : ''}${beaconsBlock ? ' stepBeacons(t);' : ''}${crystalLightBlock ? ' stepCrystalLight(t);' : ''}${doorsBlock ? ' stepDoors(t);' : ''}${shallowsBlock ? ' stepShallows(t);' : ''}${seawayBlock ? ' stepSeaway(t);' : ''}${jetBlock ? ' stepJets(t);' : ''}${wetSandBlock ? ' stepWetSand(t);' : ''}${softGroundBlock ? ' stepSoftGround(t);' : ''}${snowPrintsBlock ? ' stepSnowPrints(t);' : ''}${fireBlock ? ' stepFire(t);' : ''}${scienceBlock ? ' stepScience(t);' : ''}${fxNorm ? ' stepFx(t);' : ''}${spriteSfxList.length ? ' stepSpriteSfx(t);' : ''}${marksList.length ? ' stepMarks(t);' : ''}${shootBlock ? ' stepShoot(t);' : ''}${shootSetBlock ? ' stepShootSet(t);' : ''}${versusBlock ? ' stepFight(t);' : ''}${brawlBlock ? ' stepBrawlPage(t);' : ''}${boardBlock ? ' stepBoard(t);' : ''}${meetBlock ? ' stepContest(t);' : ''}${courtBlock ? ' stepCourt(t);' : ''}${turnsBlock ? ' stepTurnSport(t);' : ''}${pitchBlock ? ' stepPitch(t);' : ''}${holoBlock ? ' stepHolo(t);' : ''}${match3Block ? ' stepMatch3(t);' : ''}${inningsBlock ? ' stepInnings(t);' : ''}${broadcastsBlock ? ' stepBroadcasts(t);' : ''} }
+${fxNorm ? 'let stepFx = () => {};\n' : ''}${spriteSfxList.length ? 'let stepSpriteSfx = () => {};\n' : ''}${marksList.length ? 'let stepMarks = () => {};\n' : ''}${shootBlock ? 'let stepShoot = () => {}, __shClock = (t) => t;\n' : ''}${shootSetBlock ? 'let stepShootSet = () => {}, __shSetShot = 0, __shSetT = null;\n' : ''}${versusBlock ? 'let stepFight = () => {};\n' : ''}${brawlBlock ? 'let stepBrawlPage = () => {};\n' : ''}${boardBlock ? 'let stepBoard = () => {};\n' : ''}${meetBlock ? 'let stepContest = () => {};\n' : ''}${courtBlock ? 'let stepCourt = () => {};\n' : ''}${turnsBlock ? 'let stepTurnSport = () => {};\n' : ''}${pitchBlock ? 'let stepPitch = () => {};\n' : ''}${holoBlock ? 'let stepHolo = () => {};\n' : ''}${match3Block ? 'let stepMatch3 = () => {};\n' : ''}${inningsBlock ? 'let stepInnings = () => {};\n' : ''}${broadcastsBlock ? 'let stepBroadcasts = () => {};\n' : ''}function __mojStep(t) { ${mojStepCalls(taijiBlock ? '{const w=window.__mojCtrl?.world;stepWorldTaiji(w?.time ?? t/1000,w);}' : '')}${weatherBlock ? ' stepWeather(t);' : ''}${walkersBlock ? ' stepWalkers(t);' : ''}${useMemory ? ' {const w=window.__mojCtrl?.world;window.__mojMemory.tick(w?.time ?? t/1000,w);}' : ''}${useWake ? ' {const w=window.__mojCtrl?.world;window.__mojWake.tick(w?.time ?? t/1000,w);}' : ''}${rigPreviewBlock ? ' stepRigPreview(t);' : ''}${carsBlock ? ' stepCars(t);' : ''}${mapDecor ? ' stepMapDecor(t);' : ''}${worksite ? ' __site.sample(t);' : ''}${flowBlock ? ' stepFlow(t);' : ''}${beaconsBlock ? ' stepBeacons(t);' : ''}${crystalLightBlock ? ' stepCrystalLight(t);' : ''}${doorsBlock ? ' stepDoors(t);' : ''}${shallowsBlock ? ' stepShallows(t);' : ''}${seawayBlock ? ' stepSeaway(t);' : ''}${jetBlock ? ' stepJets(t);' : ''}${wetSandBlock ? ' stepWetSand(t);' : ''}${softGroundBlock ? ' stepSoftGround(t);' : ''}${snowPrintsBlock ? ' stepSnowPrints(t);' : ''}${fireBlock ? ' stepFire(t);' : ''}${scienceBlock ? ' stepScience(t);' : ''}${fxNorm ? ' stepFx(t);' : ''}${spriteSfxList.length ? ' stepSpriteSfx(t);' : ''}${marksList.length ? ' stepMarks(t);' : ''}${shootBlock ? ' stepShoot(t);' : ''}${shootSetBlock ? ' stepShootSet(t);' : ''}${versusBlock ? ' stepFight(t);' : ''}${brawlBlock ? ' stepBrawlPage(t);' : ''}${boardBlock ? ' stepBoard(t);' : ''}${meetBlock ? ' stepContest(t);' : ''}${courtBlock ? ' stepCourt(t);' : ''}${turnsBlock ? ' stepTurnSport(t);' : ''}${pitchBlock ? ' stepPitch(t);' : ''}${holoBlock ? ' stepHolo(t);' : ''}${match3Block ? ' stepMatch3(t);' : ''}${inningsBlock ? ' stepInnings(t);' : ''}${broadcastsBlock ? ' stepBroadcasts(t);' : ''} }
 ${channelSetupSection('post-step', setupBlocks)}${fog ? `
 // ---- effects layer: volumetric fog composited over the rasterized world ----
 const __fogU = { uCamPos:{value:new THREE.Vector3()}, uCamBasis:{value:new THREE.Matrix3()}, uRes:{value:new THREE.Vector2()}, uTime:{value:0}, uFov:{value:1}, ${fogExtras} };
@@ -2184,7 +2194,8 @@ if (_capture) {
   // (__pauseOffset rebases __mojStep's clock so movers/effects don't jump the gap).
   if (__mojPaused) { if (__pausedAt === null) __pausedAt = t; ${prePass}renderer.render(scene, camera); return; }
   if (__pausedAt !== null) { __pauseOffset += t - __pausedAt; __pausedAt = null; walkPrevT = t; }
-  const dt = walkPrevT ? Math.min((t - walkPrevT) / 1000, 0.05) : 0; walkPrevT = t;${hasControllable ? `
+  const dt = walkPrevT ? Math.min((t - walkPrevT) / 1000, 0.05) : 0; walkPrevT = t;${pixelBudget ? `
+  __budget(t);   // (before the frame is drawn: a density changed after it empties the frame just drawn, and the page shows that)` : ''}${hasControllable ? `
   const __cA = performance.now();   // (what a frame costs, by side: channels/controllable/index.js __mojCost)` : ''}
   ${xrBlock ? 'if (__xrOn) __xrStep(dt);\n  else ' : ''}if (walkOn) stepWalk(dt);
   else {
@@ -2194,8 +2205,7 @@ if (_capture) {
   __mojStep(${shootBlock ? '__shClock(t - __pauseOffset)' : 't - __pauseOffset'});${hasControllable ? `
   const __cB = performance.now();` : ''}
   updateCutaway(); ${splitScreen ? `__splitViews(() => { ${prePass}renderer.render(scene, camera); });   // (a view a seat: channels/controllable/index.js)` : `${prePass}renderer.render(scene, camera);`}${hasControllable ? `
-  window.__mojCost.tick(__cB - __cA, performance.now() - __cB);` : ''}${pixelBudget ? `
-  __budget(t);` : ''}
+  window.__mojCost.tick(__cB - __cA, performance.now() - __cB);` : ''}
 });${compileAhead ? `
 // COMPILED AHEAD: a game's world is whole by here, so its shaders are built before its first frame and off the page's
 // thread, where that frame built every one on the thread at once and a slow driver held the page past the browser's

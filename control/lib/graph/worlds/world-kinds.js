@@ -108,7 +108,8 @@ import { heroSkinPaint, heroHidden } from '@/lib/graph/epidermis/dermal-hero';
 /** a hero wearing the realistic skin: the realistic body, or the realistic head on the lofted body (fighter wiring) */
 const realisticSkinned = (hero) => hero?.form === 'realistic' || (hero?.head === 'relational' && !!hero);
 import { heroRelief, reliefOnRecord } from '@/lib/graph/epidermis/dermal-relief';
-import { clothChart, clothOnRecord } from '@/lib/graph/epidermis/cloth-relief';
+import { dressedPagePaint, figureCloth } from '@/lib/graph/epidermis/figure-cloth';
+import { clothOnRecord } from '@/lib/graph/epidermis/cloth-relief';
 import { outfitLanguage } from '@/lib/graph/outfit/expand';
 import { beastCoverStyleOf, beastCoatOf, coverMap } from '@/lib/graph/beast/cover';
 import { beastCoatPaint, coatRelief } from '@/lib/graph/beast/coat-atlas';
@@ -485,6 +486,10 @@ async function attachCityCars(scene) {
   delete scene.junctions; delete scene.trafficSeed; delete scene.trafficRegion; delete scene.trafficTurns;
   delete scene.carLanes;   // consumed
   return scene;
+}
+
+export function playsBodyOffsets(hero) {
+  return hero?.form === 'realistic' && hero.physique?.laws >= 90;
 }
 
 export const WORLD_KINDS = {
@@ -959,10 +964,14 @@ export const WORLD_KINDS = {
       // World page as in an export (the page's own sizes, PAGE_SKIN: the body's a size down, the head's where the face's
       // detail is; the payload a PNG), so the page shows the skin's tone, its grain, its lips, marks and fine lines, not one flat colour. Absent a
       // realistic hero with a head's fit, as before
-      // (THE CLOTH PAGE, realistic laws 13: the clothes' chart for the lit skinned export alone, the one whose relief bakes:
-      // epidermis/cloth-relief.js. Any other export, the page, a hero minted before: none, byte-identical)
-      const clothLit = light.flat && ctx.face && !character && m.hero?.form === 'realistic' && reliefOnRecord(m.hero) && clothOnRecord(m.hero);
-      const heroSkin = !facePaint0 && !skinPaint && !character && realisticSkinned(m.hero) && m.recipe?.headFit ? heroSkinPaint(mesh, m.recipe, { ...(m.recipe.dermis ? { dermis: m.recipe.dermis } : {}), ...(light.flat || ctx.face ? {} : PAGE_SKIN), ...(clothLit ? { cloth: clothChart(mesh, m.recipe, { language: outfitLanguage(m.hero.outfit) }) } : {}) }) : null;
+      // Preserve the historical lit export. New realistic figures share a
+      // patterned cloth page across the static preview, clips and exports.
+      const useSkin = !facePaint0 && !skinPaint && !character && realisticSkinned(m.hero) && m.recipe?.headFit;
+      const clothLit = light.flat && ctx.face && reliefOnRecord(m.hero);
+      const shareCloth = useSkin && clothOnRecord(m.hero) && m.hero.physique?.laws >= 91;
+      const chart = useSkin && (shareCloth || (clothLit && clothOnRecord(m.hero)))
+        ? figureCloth(mesh, m.recipe, outfitLanguage(m.hero.outfit), clothLit) : null;
+      const heroSkin = useSkin ? heroSkinPaint(mesh, m.recipe, { ...(m.recipe.dermis ? { dermis: m.recipe.dermis } : {}), ...(light.flat || ctx.face ? {} : PAGE_SKIN), ...(chart ? { cloth: chart } : {}) }) : null;
       // THE COAT'S PATTERN (beast/coat-atlas.js): a beast-kin's markings solved in a biped's anatomy, painted in colour into
       // an atlas over its coat at texel density; carried as the realistic skin is. A beast with no pattern: none, as before
       const beastCoat = !facePaint0 && !skinPaint && !heroSkin && !character && m.hero?.beast?.pattern ? beastCoatPaint(mesh, m.recipe, m.hero) : null;
@@ -973,7 +982,8 @@ export const WORLD_KINDS = {
       // ring ids for coat-atlas.js to map)
       // (and a hero's XENO appliances, lib/graph/xeno, on any head: the same coated parts)
       const lockCoat = m.hero ? hairCoatPaint(mesh, m.recipe) : null;
-      const pagePaint = lockCoat ? composePaints([lockCoat, facePaint]) : facePaint;
+      const staticPaint = shareCloth && chart ? dressedPagePaint(mesh, facePaint) : facePaint;
+      const pagePaint = lockCoat ? composePaints([lockCoat, staticPaint]) : staticPaint;
       const faces = character
         ? characterLitFaces(shown, m.recipe, { pieces: litPieces, group: rigged || motioned ? 'body' : null, hairInk: !!ink, ...(pagePaint ? { paint: pagePaint } : {}) })
         : layeredFaces(shown, m.recipe, { light: figLight, seat, group: rigged || motioned ? 'body' : null, ...(stand ? { dz: restDz, rest: mesh } : {}), ...(smooth ? { normals: smooth } : {}), ...(tint ? { tint } : {}), ...(baked ? { cornerTint: true } : {}), ...(fields ? { fields } : {}), ...(cellTint ? { cellTint } : {}), ...(pagePaint ? { paint: pagePaint } : {}) });
@@ -1243,10 +1253,8 @@ export const WORLD_KINDS = {
         // the recipe PALETTE colours the plain pack as it colours the static faces (group → palette, else tint), so a
         // palette-only group (the detailed head, horns, a pinned tile, an adornment) keeps its colour in a clip frame.
         const palette = m.recipe.palette && typeof m.recipe.palette === 'object' ? m.recipe.palette : null;
-        // THE CORRECTIVES (a sliced recipe's, the realistic body's: body-relational-correctives.js), only when the export
-        // asks for blend shapes (ctx.face, as the face): morph targets on the rest, their drivers, each clip key's weights.
-        // The World page never asks, so its payload is the one before them. Absent ⇒ byte-identical.
-        const correctives = ctx.face && Array.isArray(m.recipe.correctives) && m.recipe.correctives.length ? m.recipe.correctives : null;
+        // Law 90 plays the export's body targets even without a facial animation track.
+        const correctives = (ctx.face || playsBodyOffsets(m.hero)) && Array.isArray(m.recipe.correctives) && m.recipe.correctives.length ? m.recipe.correctives : null;
         // THE REALISTIC BODY LIT BY AN ENGINE (the flat light: the lit export): its pack carries the studio weld's normals per
         // corner and no baked shade, so the engine's light shades one smooth skin, once. Any other figure as before.
         // (and a beast-kin on the tiered body, beast/tiered.js: its coat lit by the engine over its cover's maps, below; and a

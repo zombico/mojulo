@@ -12,6 +12,8 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { getSolidVocabCatalog } from '@/lib/graph/solid-vocab/loader';
 import { profileEditMisses } from '@/lib/mcp/plugin-profile';
 import { PROFILE_CARD_EDITS, profiledCard } from '@/lib/mcp/plugin-profile-cards';
+import { updateSketchHandler } from './sketches.js';
+import { SketchRepository } from '@/lib/db/repositories/sketches';
 import { getSolidVocabHandler, mintSolidHandler } from './mint-solid.js';
 
 const bytes = (s) => Buffer.byteLength(s, 'utf8');
@@ -27,8 +29,10 @@ describe('the workbench card', () => {
     // 77_434 with the solid ladder's `ask` paragraph under Spec shape; 77_821 with a frame's `teardown` (the spec line
     // and its sentence after `explode` in `frames`); 77_685 with the retired Godot runtime's crystal-rig sentence cut (`light`).
     // The hard-surface option fragment now lives in `finishes`, not among the base worked examples.
+    // RBrush adds a cord, a patch to that cord and a lantern in the brush section.
     // The vehicle branch adds a street-art section with one complete signboard recipe.
-    expect(bytes(card.body)).toBe(84_326);
+    // Physical winding pitch and matched union measurement and export examples.
+    expect(bytes(card.body)).toBe(89_009);
     expect(createHash('sha256').update(card.body).digest('hex').slice(0, 16)).toBe(BODY_SHA);
     // and the marks are the only lines the file adds
     const raw = readFileSync(join(process.cwd(), 'lib/graph/solid-vocab/workbench.md'), 'utf8');
@@ -40,7 +44,7 @@ describe('the workbench card', () => {
   it('splits into a short base and its deeper families, each line in exactly one place', () => {
     expect(Object.keys(card.sections)).toEqual([
       'street-art', 'lofts', 'fields', 'expr', 'rocks', 'crystals', 'light', 'domain-ops', 'frames', 'furniture', 'upholstery',
-      'drapes', 'reliefs', 'shells', 'cuts', 'finishes', 'composition', 'movers',
+      'drapes', 'reliefs', 'shells', 'cuts', 'finishes', 'composition', 'movers', 'brush',
     ]);
     expect(bytes(card.base)).toBeLessThan(BASE_CAP);
     expect(bytes(card.base)).toBeLessThan(bytes(card.body) / 3);
@@ -124,12 +128,16 @@ describe('the workbench card under the plugin profile', () => {
 });
 
 // Every worked example on the card, in the base or in a section, mints as written. The blocks are the card's own JS
-// literals: a whole `{ kind, title, spec }`, a JSON spec, or a `key: value, …` spec fragment.
+// literals: a whole `{ kind, title, spec }`, a JSON spec, a follow-up patch, or a `key: value, …` spec fragment.
 const BLOCK = /```(json)?\n([\s\S]*?)\n```/g;
 function examples(text) {
   const out = [];
   for (const [, json, src] of text.matchAll(BLOCK)) {
-    if (json) { out.push(JSON.parse(src)); continue; }
+    if (json) {
+      const example = JSON.parse(src);
+      out.push(example.kind === 'workbench' ? example.spec : example);
+      continue;
+    }
     const t = src.trim();
     if (/^\{\s*lathes\?:/.test(t)) continue;                                            // the spec's shape, not an example
     if (/^\{ id: 'gyroid'/.test(t)) {                                                    // one term: the slab it cuts
@@ -158,19 +166,30 @@ describe('the worked examples', () => {
     }
   }, 60_000);
 
-  it('every section example mints', async () => {
-    let n = 0;
+  it('mints each section recipe and applies edits to the preceding recipe', async () => {
+    let n = 0, edits = 0;
     for (const [name, s] of Object.entries(card.sections)) {
+      let ref;
       for (const [i, spec] of examples(s.body).entries()) {
+        if (spec.patch) {
+          expect(ref, `${name} edit needs a preceding recipe`).toBeDefined();
+          await updateSketchHandler({ ref, patch: spec.patch });
+          const sweep = SketchRepository.getByRef(ref).manifest.sweeps.find(part => part.id === spec.patch[0].id);
+          expect(sweep.brush).toEqual(spec.patch[0].brush);
+          edits += 1;
+          continue;
+        }
+        ref = `wb_${name}_${i}`;
         n += 1;
-        const r = await mintSolidHandler({ kind: 'workbench', title: `${name} ${i}`, ref: `wb_${name}_${i}`, spec });
+        const r = await mintSolidHandler({ kind: 'workbench', title: `${name} ${i}`, ref, spec });
         expect(r.ok, `${name} example ${i}`).toBe(true);
       }
     }
-    expect(n).toBe(14);
+    expect(n).toBe(16);
+    expect(edits).toBe(1);
   }, 240_000);
 });
 
 // sha256 of the card's body: '8967727614d0f567' at the ladder (git show HEAD:…/workbench.md before it); re-pinned on
 // merging 1006-furniture-collisions, whose furniture-section edits are the only change. Re-pin only on a deliberate text edit.
-const BODY_SHA = '9e32bf85e4df639f';
+const BODY_SHA = '9ed4ddb88212afc2';

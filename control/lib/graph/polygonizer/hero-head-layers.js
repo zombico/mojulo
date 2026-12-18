@@ -21,12 +21,13 @@ import { validateRig, bindLayered } from './station-loft-rig.js';
 import { surfaceLocalOffset } from './surface-pin.js';
 import { relationalHeadChart, STAND_M } from '../epidermis/dermal-head.js';
 import { pierce, JEWEL_METALS, JEWEL_GEMS } from '../epidermis/dermal-jewel.js';
-import { readScalp, growBodyHair, bladeOf, HAIR_LADDER } from '../epidermis/dermal-hair.js';
+import { isLayeredCut, readScalp, growBodyHair, bladeOf, HAIR_LADDER } from '../epidermis/dermal-hair.js';
 import { depictHair, stripMesh, capMesh, HAIR_RAMP } from '../epidermis/hair-depict.js';
 import { lockHair, lockStrands, beardShell, LOCK_FADE } from '../epidermis/hair-locks.js';
-import { readDermis, hairMeanOf, hairColourOf as hairColourOfDermis, linHex, GREY_HAIR as GREY, CLIPPER } from '../epidermis/dermal-map.js';
+import { beardDrape, isFullBeard } from '../epidermis/dermal-volume.js';
+import { readDermis, beardStyleOf, hairMeanOf, hairColourOf as hairColourOfDermis, linHex, GREY_HAIR as GREY, CLIPPER } from '../epidermis/dermal-map.js';
 import { growEpidermis, readEpidermis } from '../epidermis/epidermis.js';
-import { LASH_CELL0, LASH_PAGE } from '../epidermis/hair-strands.js';
+import { LOCK_CELL0, LASH_CELL0, LASH_PAGE } from '../epidermis/hair-strands.js';
 import { streamOf } from '../city/plan/dice.js';
 import { simplifyMesh } from './skin-net.js';
 
@@ -250,7 +251,7 @@ function hangWeights(recipe, M, toHero, seal = null) {
  * the hero's neck and shoulders. ONE colour, `Hair`: the hair's as the eye averages it (its grey a lighter whole, never
  * flecks); `HairStreak` only where the groom asks for a streak. Deterministic.
  */
-export function heroLockHair(recipe, dermis, scalp, { level = 'L1', budget = false, stylize, seal = false, textured = false } = {}) {
+export function heroLockHair(recipe, dermis, scalp, { level = 'L1', budget = false, stylize, seal = false, textured = false, layeredLocks = false } = {}) {
   const fit = recipe.headFit;
   if (!fit || !scalp || !faceSkinOf(recipe)[0]) return { parts: {}, palette: {}, counts: null };
   const { sex, k, ty, men, relations, eyes } = fit, D = readDermis(dermis), S = readScalp(scalp);
@@ -260,8 +261,8 @@ export function heroLockHair(recipe, dermis, scalp, { level = 'L1', budget = fal
   // (realistic laws 14: the hair SEALED against the neck and the body, HAIR_SEAL)
   const sealed = seal ? sealSkin(recipe) : null;
   // (`textured`: the locks drawn with the lock page's hair, hair-strands.js lockPage; one flat colour before)
-  const H = lockHair(relationalHeadChart(head, { cells: CELLS }), D, S, { level, centre, stylize, colliders: bodyColliders(recipe, toChart, sealed), seal: !!sealed, uv: textured, flush: textured });
-  const cap = budget ? leanCoat(H.cap, HEAD_BUDGET[level]?.coat) : H.cap;
+  const H = lockHair(relationalHeadChart(head, { cells: CELLS }), D, S, { level, centre, stylize, colliders: bodyColliders(recipe, toChart, sealed), seal: !!sealed, uv: textured, flush: textured, layeredLocks });
+  const cap = budget ? leanCoat(H.cap, layeredLocks && isLayeredCut(S) && level === 'L1' ? 1900 : HEAD_BUDGET[level]?.coat) : H.cap;
   if (!H.mesh && !cap && !H.cards) return { parts: {}, palette: {}, counts: H.counts };
   const [skinName, visage] = faceSkinOf(recipe), compiled = compileLayered({ parts: { [skinName]: visage }, dials: {}, creases: {} }).parts[skinName];
   const pin = visagePin(visage, compiled, 'head', [head.landmarks.n.x * k, head.landmarks.n.y * k + ty, head.landmarks.n.z * k + men], skinName);
@@ -273,6 +274,8 @@ export function heroLockHair(recipe, dermis, scalp, { level = 'L1', budget = fal
     // (the cards' strands undyed, the mass's colour: dermal-hero.js heroSkinPaint reads `strands`)
     ...(H.cards ? { hairCards: { ...pinMesh(frame, toHero, H.cards, pin, 'Hair', hang(H.cards)), strands: 'plain' } } : {}),
   };
+  const strength = S.sway ?? (S.stylize > 0.5 ? 0.72 : 0);
+  if (strength && H.mesh?.follow?.length) parts.hair.hairFollow = { strength, ranges: H.mesh.follow };
   const palette = { Hair: linHex(hairMeanOf(D)), ...(H.streak ? { HairStreak: linHex(H.streak) } : {}) };
   // (`clip` the clipped hair the skin's paint shades, dermal-texture.js)
   return { parts, palette, counts: H.counts, ...(H.clip ? { clip: H.clip } : {}) };
@@ -329,13 +332,19 @@ function browTwin(st, centre, die) {
 /** the shortest hair (m) a painted face's beard grows a flow from: shorter is its coat's, on the skin's page */
 export const BEARD_FLOW_MIN = 0.016;
 export const LASH_RIBBON = Object.freeze({ per: 12, overlap: 2, stations: 4, pad: 0.0003, tone: 0.35 });
-export function lashRibbon(strands, R = LASH_RIBBON) {
+export function lashRibbon(strands, R = LASH_RIBBON, lidRoll = false) {
   const at = (pts, f) => { const x = f * (pts.length - 1), i = Math.min(pts.length - 2, Math.floor(x)), u = x - i; return [0, 1, 2].map((a) => pts[i][a] + (pts[i + 1][a] - pts[i][a]) * u); };
   const groups = new Map();
   for (const st of strands) { const k = `${st.groom}|${Math.sign(st.pts[0][0])}`; (groups.get(k) || groups.set(k, []).get(k)).push(st); }
   const blades = [];
   for (const [, G] of [...groups].sort(([a], [b]) => (a < b ? -1 : 1))) {
     G.sort((a, b) => a.pts[0][0] - b.pts[0][0]);
+    if (lidRoll) for (let i = 0; i < G.length; i++) {
+      const st = G[i], root = st.pts[0];
+      const u = (root[0] < 0 ? G.length - 1 - i : i) / Math.max(1, G.length - 1);
+      const scale = (st.groom === 'lashLow' ? 0.68 : 0.94) * (0.16 + 0.84 * Math.min(1, u / 0.48));
+      G[i] = { ...st, pts: st.pts.map(p => p.map((v, a) => root[a] + scale * (v - root[a]))) };
+    }
     for (let i0 = 0; i0 < G.length - R.overlap; i0 += R.per - R.overlap) {
       const g = G.slice(i0, i0 + R.per);
       if (g.length < 2) break;
@@ -364,7 +373,7 @@ function clumps(strands, cell) {
  * split at the lip line whole, so its halves meet; a full beard's hang as flows out of it; each moustache half and each
  * brow a mass along it with the dial's strokes on it; no root band. Deterministic.
  */
-export function heroFaceHair(recipe, dermis, { type = 'straight', epidermis = null, level = 'L1', budget = false, cards: asCards = false, locks = null, faceHairPaint = false, lashCards = false, beardCoat = false } = {}) {
+export function heroFaceHair(recipe, dermis, { type = 'straight', epidermis = null, level = 'L1', budget = false, cards: asCards = false, locks = null, faceHairPaint = false, lashCards = false, beardCoat = false, fullBeard = false } = {}) {
   const fit = recipe.headFit;
   if (!fit || !faceSkinOf(recipe)[0]) return { parts: {}, palette: {} };
   const { sex, k, ty, men, relations, eyes } = fit, D = readDermis(dermis);
@@ -375,7 +384,11 @@ export function heroFaceHair(recipe, dermis, { type = 'straight', epidermis = nu
   const greyed = (g) => { const c = hairColourOfDermis(D); return c.map((v, i) => v + (GREY[i] - v) * Math.min(1, (D.grey ?? 0) * g)); }, mean = (g) => linHex(greyed(g));
   // the BEARD's locks, a card a cell, split at the lip line
   if (D.beardStyle) {
-    const bchart = relationalHeadChart(head, { cells: CELLS }), B = growBodyHair(bchart, D, { share: 1, tracts: ['beard'], type });
+    const draped = fullBeard && locks && isFullBeard(D);
+    const point = p => [p.x * STAND_M, p.y * STAND_M, p.z * STAND_M];
+    const drape = draped ? beardDrape({ chin: point(L.me), corner: point(L.chR), jaw: point(L.goR), lengths: beardStyleOf(D.beardStyle).lengths }) : null;
+    const groom = draped ? { ...D, fullBeard: true } : D;
+    const bchart = relationalHeadChart(head, { cells: CELLS }), B = growBodyHair(bchart, groom, { share: 1, tracts: ['beard'], type });
     const lip = L.stomion.z * STAND_M - 0.002, cards = { head: [], jaw: [] }, moustacheX = Math.abs(L.chR.x) * STAND_M * 1.5, noseZ = L.sn.z * STAND_M + 0.002;
     // (the beard a lawn as the scalp is: a wedge a cell, along the lock rooted nearest its middle)
     // (on the hat's ladder: a rung's cell the wider by 1/√keep, so its wedges as much wider; the outline's three cells)
@@ -390,7 +403,8 @@ export function heroFaceHair(recipe, dermis, { type = 'straight', epidermis = nu
     // BEARD_FLOW_MIN grows a flow or the moustache's band; a short beard is its coat alone, never shards)
     const longEnough = (st) => !beardCoat || st.pts.slice(1).reduce((t, p, i) => t + Math.hypot(...sub3(p, st.pts[i])), 0) >= BEARD_FLOW_MIN;
     for (const st of clumped) {
-      if (!longEnough(st)) continue;
+      // The continuous shell carries the full silhouette, including the lip.
+      if (draped || !longEnough(st)) continue;
       const bone = st.pts[0][2] < lip ? 'jaw' : 'head';
       if (locks) guides[bone].push({ pts: st.pts }); else cards[bone].push(bladeOf(st, cell * FACE_CARD.beardWidth, FACE_CARD.beardStations, R.turn));
     }
@@ -417,18 +431,28 @@ export function heroFaceHair(recipe, dermis, { type = 'straight', epidermis = nu
     // at the lip line as the beard is, the chin's riding the jaw; under `locks` sculpted whole, its edge smoothed, then
     // split by its faces, so the two meet)
     // (a clipper's beard, a stubble, under CLIPPER.shell mm: no coat, the skin's paint its shadow)
-    const whole = locks ? capMesh(bchart, D, { tract: 'beard', group: 'Beard', min: CLIPPER.shell, height: under, edge: FACE_COAT.edge, smoothEdge: LOCK_FADE.smooth }) : null;
+    const whole = locks ? capMesh(bchart, groom, { tract: 'beard', group: 'Beard', min: CLIPPER.shell, height: under, drape, edge: draped ? 0.012 : FACE_COAT.edge, smoothEdge: LOCK_FADE.smooth }) : null;
     // (simplified whole, the two halves' budget, before it is split: its seam the same on both)
-    const leanWhole = consistent(whole && Bg ? leanCoat({ vertices: whole.vertices, faces: whole.faces, groups: whole.groups, closure: whole.closure }, 2 * Bg.beardCoat) : whole);
+    const leanWhole = consistent(whole && Bg ? leanCoat({ vertices: whole.vertices, faces: whole.faces, groups: whole.groups, closure: whole.closure }, (draped ? 2.8 : 2) * Bg.beardCoat) : whole);
     for (const [bone, name, near, where] of [['head', 'hairBeardCoat', at(L.n), (p) => p[2] >= lip], ['jaw', 'hairBeardCoatJaw', at(L.pg), (p) => p[2] < lip]]) {
       const cp = visagePin(visage, compiled, bone, near, skinName); if (!cp) continue;
       // (where a moustache's mass lies, no coat under it: the coat's few faces there are fragments)
       const coat = locks ? splitMesh(leanWhole, (c) => where(c) && !(hasMo && moZone(c))) : ((c) => (Bg ? leanCoat(c, Bg.beardCoat) : c))(capMesh(bchart, D, { tract: 'beard', group: 'BeardRoot', min: FACE_CARD.coatMin, where }));
+      // The hanging chin extends past the skin projection. Its own cylindrical
+      // coordinates use the existing opaque lock strip on both sides of the jaw seam.
+      if (coat && draped) {
+        const base = point(L.me), hinge = point(L.goR), root = point(L.porionR);
+        const length = Math.max(0.01, root[2] - base[2] + 0.05);
+        coat.uv = coat.vertices.map(([x, y, z]) => {
+          const u = 0.5 + Math.atan2(x, y - hinge[1]) / (1.35 * Math.PI);
+          return [Math.max(0.02, Math.min(0.98, u)), Math.max(0.02, Math.min(0.98, (root[2] - z) / length)), LOCK_CELL0];
+        });
+      }
       if (coat) parts[name] = pinMesh(pinFrame(compiled, cp), toHero, coat, cp, locks ? 'Beard' : 'BeardRoot', locks ? {} : { volume });
     }
     // (the root the tip's colour darkened, its grey and all: a greying beard greys at the root too, never grey flecks on black)
     // (under `locks` one colour: the beard's mean, its grey a lighter whole)
-    if (parts.hairBeard || parts.hairBeardJaw || (locks && (parts.hairBeardCoat || parts.hairBeardCoatJaw))) { palette.Beard = mean(1.3); if (!locks) palette.BeardRoot = linHex(greyed(1.3).map((v) => v * BEARD_ROOT)); }
+    if (parts.hairBeard || parts.hairBeardJaw || (locks && (parts.hairBeardCoat || parts.hairBeardCoatJaw))) { palette.Beard = draped ? linHex(greyed(1.3).map(v => Math.min(1, 2.1 * v))) : mean(1.3); if (!locks) palette.BeardRoot = linHex(greyed(1.3).map((v) => v * BEARD_ROOT)); }
   }
   // the BROWS and the LASHES, a card a hair (the epidermis's strands, in the head's own units)
   if (epidermis) {
@@ -445,7 +469,7 @@ export function heroFaceHair(recipe, dermis, { type = 'straight', epidermis = nu
     // (`lashCards`, the seated head: the lashes a RIBBON of alpha cards, lashRibbon, their line the skin's paint; a blade a
     // lash before)
     const lashStrands = E.strands.filter((st) => /^lash/.test(st.groom) && st.pts.length > 1);
-    const lashes = lashCards ? lashRibbon(lashStrands.map((st) => ({ pts: st.pts.map(M), groom: st.groom }))) : lashStrands.map((st) => bladeOf({ pts: st.pts.map(M) }, FACE_CARD.lash, FACE_CARD.lashStations, 20));
+    const lashes = lashCards ? lashRibbon(lashStrands.map((st) => ({ pts: st.pts.map(M), groom: st.groom })), LASH_RIBBON, relations?.lidRoll) : lashStrands.map((st) => bladeOf({ pts: st.pts.map(M) }, FACE_CARD.lash, FACE_CARD.lashStations, 20));
     const pin = visagePin(visage, compiled, 'head', at(L.n), skinName);
     if (pin) {
       const frame = pinFrame(compiled, pin);

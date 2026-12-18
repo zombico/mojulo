@@ -6,16 +6,18 @@
 //           `frames` entry's joint code places and counts the fittings (../construction/furniture-joints.js);
 //   scad    a need solved by `mj_*` cuts or printed parts, or designed from scratch off the library's kit: an
 //           OpenSCAD source places them;
+//   tooling a standalone assembly with an explicit CLI job and measured geometry checks
 //   none    bought and fitted by hand (a T-nut, a gearmotor, foam tape), or from scratch with nothing to call.
 // The bill of materials is one list in the furniture report's and the instruction manual's shape (`code`, `label`,
 // `count`, plus `tool`, `buy`, `provenance`, `standard`, `for`). A line the frame will place is the plan's estimate:
 // the frame's own report replaces it at mint. Deterministic: the same needs give the same plan, byte for byte.
+import { toolingJob } from './tooling.js';
 import { FUNCTIONS, TAGS, resolve } from './index.js';
 import { hardwarePart, toolOf } from '../construction/hardware.js';
 import { placementOf, placeError } from './place.js';
 
-export const FABRICATOR_VERSION = 'fabricator-v0.5.0';
-export const EXECUTORS = Object.freeze(['frames', 'scad', 'none']);
+export const FABRICATOR_VERSION = 'fabricator-v0.6.0';
+export const EXECUTORS = Object.freeze(['frames', 'scad', 'tooling', 'none']);
 
 const SHARED = ['host', 'loadN', 'cycles', 'access'];
 
@@ -47,6 +49,7 @@ function withDefaults(need, spec) {
 
 /** Who carries a resolution out. */
 function executorOf(r) {
+  if (r.executor) return r.executor;
   const wood = r.capabilities.host === 'wood';
   if (wood && r.joint) return 'frames';
   if (r.parts.some((p) => p.route !== 'buy')) return 'scad';
@@ -59,6 +62,8 @@ function executorOf(r) {
  * z = 0 DOWN into the material, so each is translated to the face it enters (and rotated for a side face).
  */
 export const WHERE = Object.freeze({
+  mj_pin_hole: 'through the aligned shaft and hub, at the top face of their common blank',
+  mj_drop_pin: 'a separate loose pin, print with the grip on the bed',
   mj_heatset_hole: 'in the part the screw threads INTO, entering from the face the other part sits on; depth includes 2 mm past the screw tip',
   mj_tapped_hole: 'in the part the screw threads INTO, entering from the mating face; depth includes 2 mm past the screw tip',
   mj_counterbore: 'through the part the screw HEAD bears on, entering from its outer face; `depth` is the whole hole, the head recess is the screw head\'s height unless `head_depth` says otherwise',
@@ -96,6 +101,7 @@ export function fabricationPlan(spec) {
   const err = needsError(spec && spec.needs);
   if (err) throw new Error(err);
   const bom = new Map();
+  const tooling = [];
   const cuts = [];
   const joints = [];
   const kit = new Set();
@@ -111,6 +117,10 @@ export function fabricationPlan(spec) {
     const count = raw.count ?? 1;
     const r = resolve(need);
     const executor = executorOf(r);
+    if (executor === 'tooling') {
+      tooling.push(toolingJob(r,need,id,count));
+      notices.add('Untested printed cover with loose pin. Verify fit, mounting and stability. No load rating or seal.');
+    }
     // A fitting a frame joint places is counted by the frame (its fittings follow the contact's length), so the plan
     // names it per joint and leaves the count to the mint.
     const framed = executor === 'frames' && !!r.joint;
@@ -152,6 +162,7 @@ export function fabricationPlan(spec) {
   const suggestions = [...new Map(suggested.filter((sg) => !has(sg)).map((sg) => [JSON.stringify({ ...sg, from: undefined, why: undefined }), sg])).values()];
   return {
     version: FABRICATOR_VERSION,
+    ...(tooling.length ? {tooling} : {}),
     executors: EXECUTORS.filter((e) => e !== 'none' && needs.some((n) => n.executor === e)),
     needs,
     bom: [...bom.values()].sort((a, b) => a.part.localeCompare(b.part) || String(a.code).localeCompare(String(b.code))),
@@ -214,6 +225,8 @@ export function planChanges(before, after) {
     const o = was.get(id);
     if (!o) needs.push({ need: id, added: n.strategy });
     else if (o.strategy !== n.strategy) needs.push({ need: id, from: o.strategy, to: n.strategy });
+    else if (n.executor === 'tooling' && JSON.stringify(before.tooling?.find(j => j.need === id)?.request) !==
+      JSON.stringify(after.tooling?.find(j => j.need === id)?.request)) needs.push({ need: id, toolingChanged: true });
     else if (sizeKey(o.sizing) !== sizeKey(n.sizing)) needs.push({ need: id, size: { from: sizeKey(o.sizing) ?? 'by load class', to: sizeKey(n.sizing) } });
   }
   for (const [id, o] of was) if (!now.has(id)) needs.push({ need: id, removed: o.strategy });

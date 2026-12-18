@@ -156,3 +156,21 @@ describe('measure_solid — a repeat in the same session names the earlier readi
     expect((await measureSolidHandler({ ref: 'ms_again' })).same_as).toBeUndefined();
   }, 120_000);
 });
+
+it('matches explicit union measurements across both print exports', async () => {
+  const ref = 'ms_union_pair';
+  const offset = { ...CYLINDER, axisFrom: { x: 2, y: 0, z: 0 }, axisTo: { x: 2, y: 0, z: 6 } };
+  SketchRepository.create({ ref, title: 'pair', manifest: { kind: 'workbench', units: 'cm', lathes: [CYLINDER, offset] } });
+  const args = { ref, target_mm: 120, union: true };
+  const m = await measureSolidHandler(args);
+  expect(m.union).toMatchObject({ applied: true, components: 1 });
+  for (const format of ['stl', '3mf']) {
+    const e = await exportModelHandler({ ...args, format, write: false });
+    expect(e.union.components).toBe(m.volume.components);
+    expect(e.union.volume_mm3).toBe(m.volume.volume_mm3);
+    expect(e.size_mm).toEqual(m.size_mm);
+    expect(e.closure).toEqual(m.closure);
+    expect(e.print_measure).toEqual(m.print_measure);
+    expect(e.print_advisories).toEqual(m.print_advisories);
+  }
+});

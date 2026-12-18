@@ -1,0 +1,31 @@
+{
+  "id": "science/relativistic",
+  "title": "Black hole",
+  "ref": "sk_horizon",
+  "params": {
+    "model": {
+      "system": "light",
+      "laws": [
+        {
+          "law": "schwarzschild",
+          "mass": "10 M☉"
+        },
+        {
+          "law": "observer",
+          "distance": "30 Rs",
+          "inclination": "80°"
+        },
+        {
+          "law": "disk",
+          "inner": "3 Rs",
+          "outer": "12 Rs"
+        }
+      ]
+    },
+    "dress": {
+      "sky": "stars",
+      "hottest": 7600,
+      "exposure": 1.45
+    }
+  }
+}

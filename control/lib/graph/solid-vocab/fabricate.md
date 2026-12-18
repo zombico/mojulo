@@ -135,3 +135,15 @@ Give a need the points it happens at, and its cuts are written into the source f
 - **Placing finished parts in a scene** is the `assembler` kind. It takes workbench parts only and chooses no hardware.
 - **A multi-part scad object** stays one row: `parts` for its pieces, `mechanism` for what moves, and the plan's `bom` for what is bought.
 - **Will the part around the hardware hold:** the rigidity sensor on the scad card (the fabricator sizes the hardware, not your walls and ribs), and the furniture report for frames.
+
+## Printable hardware and tooling
+
+Use the existing fabricator first. Check its strategy, inventory, provenance, fit tables and strength checks before adding parts. Each new explicit interface keeps the ordinary resolver defaults for unrelated jobs. With `print-only`, the resolver skips strategies with purchased components and reports unmet needs as gaps. Review any tools, existing host surfaces and fixture assumptions separately.
+
+- For a removable cover, try `fabricate_solid({host:"printed",tags:["print-only"],needs:[{function:"catch",id:"lid",tags:["quarter-turn"],diametral:0.6}]})`. The `tooling` executor returns a planned assembly. Save each `fabrication.tooling[].request` separately. Run `mojulo script print-latch request.json parts`, then `mojulo script print-bed parts/bed.json plate`. For the fit gauges use `parts/trial.json` and a new output directory. The thumb knob, locating cover, receiver and loose pin are printed. The mount uses M4 normal clearance plus 0.10 mm on the diameter. The mounting fixture is external.
+- For transverse retention on an upright trial, use `{function:"retain",tags:["cross-pin"],shaftD:10,grip:13,pinD:6,diametral:0.6}`. The SCAD executor supplies a common bore and a separate gravity pin in 4, 6 or 8 mm diameter. Grip is the combined path through the aligned shaft and hub. Put the cut through both members and separate them before printing. Check remaining material and room for the offset grip. The pin can fall out when inverted.
+- For clearance holes on an existing metric fixture, use `{function:"mount",tags:["clearance-mount"],size:"M4",holeFit:"normal",grip:5,at:[[10,10,5]],part:"base"}`. Set count to the number of points. The cut uses the ISO table and adds no purchased fastener.
+
+Use one fit convention per need. `clearance` is the per-side distance in mm. `diametral` is twice that distance. A named `fit` reads the mechanical library with optional diametral `fitAdd`. A running fit of 0.30 mm corresponds to 0.15 mm per side. Print a gauge on the target machine before committing to a batch.
+
+The same hashed parts and counts can feed a mould study. Add an explicit mould layout and ports to design.json and run `mojulo script mould parts/design.json tool`. Ordinary planning creates no meshes or machine files. These mechanisms are simulations without physical validation or load ratings.

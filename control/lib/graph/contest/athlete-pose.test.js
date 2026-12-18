@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { athleteNodes, athleteBase, strideStick, swingStick } from './athlete-pose.js';
+import { contestGesture, athleteNodes, athleteBase, strideStick, swingStick } from './athlete-pose.js';
 import { figureSegments } from '../versus/versus-figure.js';
 
 // a small rig in the layered hero's names and frame (metres, z up, facing +y): longer legs than the stick's
@@ -66,5 +66,27 @@ describe('athlete pose: a character on a sport\'s stick', () => {
     const bowl = swingStick({ at: [0, 0], face: 0, along: 0, swing: -0.8, both: false });
     expect(bowl.wristL).not.toEqual(bowl.wristR);
     expect(bowl.wristR[0]).toBeLessThan(bowl.shoulderR[0]);
+  });
+});
+
+describe('contest gestures', () => {
+  const stick = strideStick({ at: [4, -3] }), face = [0, 1];
+  it('keeps the same foot contacts and never mutates the source pose', () => {
+    const before = JSON.stringify(stick), rest = athleteNodes(base, stick);
+    for (const cue of ['bow', 'direct', 'guard', 'salute', 'win', 'recover']) {
+      expect(contestGesture(stick, face, cue, 0)).toBe(stick);
+      const posed = athleteNodes(base, contestGesture(stick, face, cue, 1));
+      for (const k of ['ankleL', 'ankleR', 'toeL', 'toeR']) {
+        for (let i = 0; i < 3; i++) expect(posed[k][i]).toBeCloseTo(rest[k][i], 5);
+      }
+    }
+    expect(JSON.stringify(stick)).toBe(before);
+  });
+  it('distinguishes a two-arm victory, one-arm salute and recovery', () => {
+    const pose = (cue, bold) => athleteNodes(base, contestGesture(stick, face, cue, 1, bold));
+    expect(pose('win', true).wristL[2]).toBeGreaterThan(base.headTop[2]);
+    expect(pose('win', false).wristL[2]).toBeLessThan(base.shoulderL[2]);
+    expect(pose('win', false).wristR[2]).toBeGreaterThan(base.headTop[2]);
+    expect(pose('recover').wristR[2]).toBeLessThan(base.shoulderR[2]);
   });
 });

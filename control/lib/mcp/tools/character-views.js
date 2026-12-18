@@ -101,6 +101,7 @@ export function withCaptureViews(handler, opts) {
 export function withReferenceViews(handler, opts) {
   return async (input, ctx) => {
     const out = await handler(input, ctx);
+    if (out?.review || input?.readout === 'design') return out;
     const hero = out?.ref ? SketchRepository.getByRef(out.ref)?.manifest?.hero : null;
     if (!hero?.reference) return out;
     return withDrawnViews(out, await drawCharacterViews(out.ref, referenceViews(hero), opts));

@@ -35,7 +35,8 @@ function renderCard(verb) {
     '```json',
     JSON.stringify({ sfx: [{ verb, on: 'pickup-1' }, { verb, at: [4, 0, 0], color, params: {} }] }, null, 2),
     '```',
-    'Anchor a layer with on (entity id) or at (world coordinates).',
+    'Set at to world coordinates or use on to resolve an entity position when building the scene.',
+    'For a look that follows a moving actor read get_play_vocab({id:"play-elements"}).',
   ].join('\n');
   return { id: `sfx-${verb}`, name: `SFX: ${verb}`, summary: v.summary, when: v.when, body };
 }

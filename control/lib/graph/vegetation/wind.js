@@ -176,7 +176,9 @@ export function debrisKernel(D, at, groundAt) {
       }
       const g = S.z[i] <= S.gz[i] + 1e-6;
       let ux = 0, uy = 0, uz = 0;
-      if (D.phi > 0) { const u = at(S.x[i], S.y[i], Math.max(0.05, S.z[i] - S.gz[i]), t); ux = D.phi * u[0]; uy = D.phi * u[1]; uz = D.phi * u[2]; }
+      if (D.phi > 0) { const u = at(S.x[i], S.y[i], Math.max(0.05, S.z[i] - S.gz[i]), t);
+        if (D.current && K < 2) D.current(u, S.x[i], S.y[i], S.z[i], K);
+        ux = D.phi * u[0]; uy = D.phi * u[1]; uz = D.phi * u[2]; }
       if (g) {
         const uh = Math.hypot(ux, uy);
         if (uh > P.lift) { S.vz[i] = Math.min(3, 1.5 * (uh - P.lift) + Math.max(0, uz)); S.vx[i] = 0.5 * ux; S.vy[i] = 0.5 * uy; }

@@ -1,3 +1,4 @@
+import { lightMapSource } from './light-profile.js';
 import { safeJson } from '../emit-util.js';
 import { windField, debrisKernel } from '../../vegetation/wind.js';
 
@@ -68,7 +69,7 @@ gl_Position = projectionMatrix * mvPosition;
 `;
 
 // the debris' page code: the kernel inlined, a fixed 60 Hz step on the wind's clock, leaves as tumbling quads, dust aloft as points
-const debrisPage = `  const DB = (${debrisKernel.toString()})({ ...WIND.debris, seed: WIND.seed }, WF.at, (x, y) => { const g = TW.kernel.groundAt(x, y), w = TW.cfg.water; return w && g < w.z ? w.z : g; });
+const debrisPage = `  const DB = (${debrisKernel.toString()})({ ...WIND.debris, seed: WIND.seed, current: window.__mojTaijiWind }, WF.at, (x, y) => { const g = TW.kernel.groundAt(x, y), w = TW.cfg.water; return w && g < w.z ? w.z : g; });
   DB.place(camera.position.x, camera.position.y);
   const leafGeo = new THREE.PlaneGeometry(0.1, 0.065);
   const leaves = new THREE.InstancedMesh(leafGeo, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }), Math.max(1, WIND.debris.leaves)); leaves.count = WIND.debris.leaves; leaves.frustumCulled = false; leaves.userData.g = 'debris'; leaves.raycast = function () {};
@@ -92,7 +93,7 @@ const debrisPage = `  const DB = (${debrisKernel.toString()})({ ...WIND.debris, 
     return out;
   }
   const dustPos = new Float32Array(3 * Math.max(1, WIND.debris.dust)), dustGeo = new THREE.BufferGeometry(); dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
-  const dust = new THREE.Points(dustGeo, new THREE.PointsMaterial({ color: 0xcdb990, size: 0.05, sizeAttenuation: true, transparent: true, opacity: 0.7, depthWrite: false })); dust.frustumCulled = false; dust.userData.g = 'debris'; scene.add(dust);
+  const dust = new THREE.Points(dustGeo, new THREE.PointsMaterial({ map: ${lightMapSource(true)}, color: 0xcdb990, size: 0.091, sizeAttenuation: true, transparent: true, opacity: 0.7, depthWrite: false })); dust.frustumCulled = false; dust.userData.g = 'debris'; scene.add(dust);
   const M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), P3 = new THREE.Vector3(), ONE = new THREE.Vector3(1, 1, 1);
   let simT = null; const DT = 1 / 60;
   function stepDebris(t) {

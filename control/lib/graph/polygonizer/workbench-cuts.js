@@ -73,6 +73,9 @@ function registry(manifest) {
 function uncuttable(entry) {
   const { kind, spec } = entry;
   if (!CUTTABLE_KINDS.includes(kind)) return `a ${kind} has no field twin — cuts reach lathes, solid extrudes, sweeps and fields`;
+  if ((kind === 'lathe' || kind === 'sweep') && spec.brush !== undefined && spec.brush?.pressure !== 0) {
+    return 'a brushed monomer has no cut field twin. Remove brush or keep it on a separate uncut part';
+  }
   if (kind === 'extrude') {
     if (Number.isFinite(spec.wallThickness) && spec.wallThickness > 0) return 'a shelled extrude (`wallThickness`) has no field twin — cut the solid prism, then hollow it with a `shell` term, or author it as a `fields` monomer';
     if (spec.endProfile !== undefined) return 'a tapered extrude (`endProfile`) has no field twin — author it as a `fields` monomer';

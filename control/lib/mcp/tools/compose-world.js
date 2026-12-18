@@ -1,3 +1,4 @@
+import { vexarSchema } from './vexar-schema.js';
 /**
  * compose_world / list_world_themes — the generic world-composer entry point.
  *
@@ -23,10 +24,12 @@ import { checkScienceSetting, SETTING_OF_THEME } from '@/lib/graph/science-world
 import { resolveWorldAudio } from '@/lib/graph/beats/beats-world';
 import { parseFieldSpec, mintFieldSpec } from '@/lib/graph/beats/field-cue';
 import { suggestScore, levelScoreContext } from '@/lib/graph/beats/score-suggest';
+import { readWorldTaiji } from '@/lib/graph/effects/world-taiji.js';
 import { validateFire } from '@/lib/graph/fire/fire';
 import { validateStructures } from '@/lib/graph/fractal-structure';
 import { readPuddles } from '@/lib/graph/scene/channels/puddles.js';
 import { readWeather } from '@/lib/graph/weather/weather';
+import { readVexar } from '@/lib/graph/scene/vexar-recipe';
 import { readCreases } from '@/lib/graph/scene/channels/creases';
 import { resolveWorldScene } from '@/lib/graph/worlds/world-scene';
 import { SketchRepository } from '@/lib/db/repositories/sketches';
@@ -166,8 +169,11 @@ export function composeWorld({ base = 'city', theme = 'earth-temperate', seed, o
     try { readCreases(slots.creases); } catch (err) { throw new Error(`compose_world: overrides.${err.message}. Manual: get_view_vocab({ id: 'creases' }).`); }
     creases = slots.creases;
   }
+  readWorldTaiji(slots.taijiFields, 'overrides.taijiFields');
   readPuddles(slots.puddles, 'overrides.puddles');
-  const params = b.adapt(slots);
+  const { vexar, ...baseSlots } = slots;
+  readVexar(vexar);
+  const params = b.adapt(baseSlots);
   // Only spread top-level fields the caller actually set, so an
   // overrides-supplied seed/title isn't clobbered by `undefined`.
   const top = {};
@@ -176,6 +182,11 @@ export function composeWorld({ base = 'city', theme = 'earth-temperate', seed, o
   if (ref !== undefined) top.ref = ref;
   if (folderRef !== undefined) top.folderRef = folderRef;
   const result = b.mint({ ...params, ...top });
+  if (vexar !== undefined && result?.ref) {
+    const stored = SketchRepository.getByRef(result.ref);
+    SketchRepository.update({ ref: result.ref, manifest: { ...stored.manifest, vexar } });
+    if (result.recipe) result.recipe.vexar = vexar;
+  }
   if (audio && result && result.ref && !(result.recipe && result.recipe.audio)) {
     const stored = SketchRepository.getByRef(result.ref);
     if (stored) {
@@ -188,6 +199,13 @@ export function composeWorld({ base = 'city', theme = 'earth-temperate', seed, o
     if (stored) {
       SketchRepository.update({ ref: result.ref, manifest: { ...stored.manifest, puddles: slots.puddles } });
       if (result.recipe && typeof result.recipe === 'object') result.recipe.puddles = slots.puddles;
+    }
+  }
+  if (slots.taijiFields !== undefined && result?.ref) {
+    const stored = SketchRepository.getByRef(result.ref);
+    if (stored) {
+      SketchRepository.update({ ref: result.ref, manifest: { ...stored.manifest, taijiFields: slots.taijiFields } });
+      if (result.recipe && typeof result.recipe === 'object') result.recipe.taijiFields = slots.taijiFields;
     }
   }
   if (weather && result && result.ref && !(result.recipe && result.recipe.weather)) {
@@ -232,7 +250,7 @@ export function composeWorld({ base = 'city', theme = 'earth-temperate', seed, o
   // consumes structurally. Advisory only: some bases legitimately lower a key into
   // another shape (mode → kind, gates → mezzanine), so this is a nudge toward the
   // parameter manual, never a refusal.
-  const STRUCTURAL_KEYS = new Set(['mode', 'building', 'layout', 'theme', 'title', 'ref', 'folder_ref', 'gates', 'line_b', 'explode', 'audio', 'fire', 'weather', 'structures', 'science', 'creases', 'plan']);
+  const STRUCTURAL_KEYS = new Set(['mode', 'building', 'layout', 'theme', 'title', 'ref', 'folder_ref', 'gates', 'line_b', 'explode', 'audio', 'fire', 'weather', 'structures', 'science', 'creases', 'vexar', 'plan']);
   // A theme adapter LOWERS its slot objects ({ context, asset, material, style } for 'city') onto
   // the recipe's top level — `context.depth` is stored as `depth`, `asset.monument` as
   // `landmark` — so a flat "is the key in the recipe" check flagged `context` on every themed
@@ -357,7 +375,7 @@ export function registerComposeWorldTools() {
         },
         theme: { type: 'string', description: "A theme pack id (the world's FLAVOR). See get_view_vocab({ themes: true }). Defaults to 'earth-temperate' (identity)." },
         seed: { type: 'integer', description: 'Deterministic seed — same base+theme+seed → same world.' },
-        overrides: { type: 'object', description: "The base's own knobs, deep-merged over the theme pack's slots (for 'city': { context?, asset?, material?, style? }; for identity bases: the base's mint params per its view-vocab card, e.g. { mode: 'airport' } for transport-hub, { entities, idioms } for action)." },
+        overrides: { type: 'object', properties: { vexar: vexarSchema }, additionalProperties: true, description: "Deep-merge base knobs over theme slots. See the base view-vocab card. City takes context, asset, material and style. Use taijiFields for spiral currents (weather card) and vexar for World styling." },
         title: { type: 'string', description: 'Optional title for the resulting sketch artifact.' },
         ref: { type: 'string', description: 'Optional stable sketch ref.' },
         folder_ref: { type: 'string', description: 'Optional sketch folder to file under.' },

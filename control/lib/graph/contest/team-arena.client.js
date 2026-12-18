@@ -275,7 +275,7 @@ function placeBodies() {
       const x = P.x, y = P.y + OY, speed = Math.hypot(P.vx, P.vy);
       if (F.at) F.phase += (Math.hypot(x - F.at[0], y - F.at[1]) / STRIDE) * 2 * Math.PI;
       F.at = [x, y];
-      placeAthlete(F.A, strideStick({ at: [x, y], heading: P.facing, phase: F.phase, speed }), { face: [Math.cos(P.facing), Math.sin(P.facing)] });
+      placeAthlete(F.A, strideStick({ at: [x, y], heading: P.facing, phase: F.phase, speed }), { face: [Math.cos(P.facing), Math.sin(P.facing)], frame: TV.f, result: S.over && (S.winner === P.side ? 'win' : 'recover') });
       F.ring.position.set(x, y, 0.02); F.ring.visible = S.active[P.side] === P.id && (P.side === 'a' ? 0 : 1) < ctx.players;
       continue;
     }

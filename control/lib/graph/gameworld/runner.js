@@ -1133,7 +1133,7 @@ function sportAthletes(G, Q, ref, tradition = null) {
   // the setting's drawing tradition, the concept's when it names one (anime | western), the world's kit's otherwise
   const inSetting = () => (tradition ? { ...settingOfGame(G, Q), tradition } : settingOfGame(G, Q));
   const T = Q.teams ?? null;
-  const slots = sportSlots(Q), steps = [], name = G.name ?? G.id, seed = Number.isInteger(G.seed) ? G.seed : 1;
+  const slots = Q.goal === 'tabletop' ? { n: 2 } : sportSlots(Q), steps = [], name = G.name ?? G.id, seed = Number.isInteger(G.seed) ? G.seed : 1;
   let thesis = null;
   const stepOf = (key, F) => {
     const mint = { kind: 'layered', via: 'hero', title: `${name} ${key}`, spec: F.spec, ...(F.toon ? { toon: F.toon } : {}) };
@@ -1191,7 +1191,7 @@ function sportAthletes(G, Q, ref, tradition = null) {
     refs = [];
     let k = 0;
     ['a', 'b'].forEach((side, s) => {
-      const kit = { sport, colours: [T?.[s]?.colour ?? SIDE_KITS[side], SIDE_SECOND[side], SIDE_TRIM[side]], ...own(s) }, rank = [], brief = T?.[s]?.mascot;
+      const kit = { sport, ...(!Q.kits && !SPORT_KITS[sport]?.whites ? { pattern: s ? 'yoke' : 'sides' } : {}), colours: [T?.[s]?.colour ?? SIDE_KITS[side], SIDE_SECOND[side], SIDE_TRIM[side]], ...own(s) }, rank = [], brief = T?.[s]?.mascot;
       for (let i = 0; i < faces; i++) rank.push(roll(k++, { kit, ...(brief ? { brief } : {}), ...(rank.length && form !== 'mascot' && !brief ? { uniform: rank[0].F.spec } : {}) }));
       const keeper = keeperAt >= 0 ? roll(k++, { kit: { sport: sport === 'soccer' ? 'keeper' : sport, colours: [KEEPER_SHIRT[side], SIDE_TRIM[side], SIDE_SECOND[side]] } }).ref : null;
       for (let i = 0, f = 0; i < per; i++) refs.push(i === keeperAt ? keeper : rank[f++ % rank.length].ref);
@@ -1203,7 +1203,10 @@ function sportAthletes(G, Q, ref, tradition = null) {
     // played in whites wears them whoever plays, the side's colour its trim), its mascot brief for its player; lanes
     // and seats each in their own)
     const sideColour = (k) => (slots.sides ? T?.[k]?.colour ?? SIDE_KITS['ab'[k]] : null), whites = SPORT_KITS[sport]?.whites ? SPORT_KITS[sport].colours : null;
-    const sideKit = (k) => (!sideColour(k) ? {} : { colours: whites ? [whites[0], whites[1], sideColour(k)] : [sideColour(k)] });
+    const sideKit = (k) => (sport === 'track' && !Q.kits ? {
+      colours: [Q.broadcast?.sides?.[k] ?? LANE_KITS[k % LANE_KITS.length], '#182238', '#f5f7ff'],
+      pattern: k % 2 ? 'band' : 'sides', trim: ['hem', 'shortsStripe'],
+    } : !sideColour(k) ? {} : { colours: whites ? [whites[0], whites[1], sideColour(k)] : [sideColour(k)] });
     const pool = Array.from({ length: Math.min(ATHLETE_POOL, slots.n) }, (_, k) => roll(k, { kit: { sport, ...sideKit(k), ...own(k) }, ...(T?.[k]?.mascot ? { brief: T[k].mascot } : {}) }).ref);
     refs = Array.from({ length: slots.n }, (_, i) => pool[i % pool.length]);
     says = `${pool.length} ${form ? `${form} ` : ''}${pool.length === 1 ? 'athlete' : 'athletes'} in ${sport} kit${slots.n > pool.length ? ` over ${slots.n} ${Q.goal === 'meet' ? 'lanes' : 'seats'}` : ''}`;
@@ -1380,10 +1383,12 @@ function quickSteps(world, G, ref, lookup) {
   // hosted level's contract; the game plays it in the shell. No hero, no trail: the pieces are the game's
   if (Q.goal === 'tabletop') {
     const title = G.name ?? G.id, seed = Number.isInteger(G.seed) ? G.seed : 1;
-    const arenas = tabletopArenas(Q, { title, seed, ...shellUi(G) }).map((a) => ({ ...a, key: `level-arena-${a.id}`, ref: childRef(ref, `level-arena-${a.id}`) }));
+    // Use the same creator jobs as the track. An adopted ref never re-mints its owner.
+    const cast = Q.duelists ? sportAthletes(G, { ...Q, athletes: Q.duelists }, ref) : { refs: null, steps: [] };
+    const arenas = tabletopArenas(Q, { title, seed, characters: cast.refs, ...shellUi(G) }).map((a) => ({ ...a, key: `level-arena-${a.id}`, ref: childRef(ref, `level-arena-${a.id}`) }));
     const levels = arenas.map((a) => ({ key: a.key, ref: a.ref, ready: true, order: { title: a.manifest.title, manifest: a.manifest }, print: fingerprint(a.manifest) }));
     const game = { title, store: quickStore(Q), levels: arenas.map((a) => ({ ref: a.ref, title: a.name })), allow_unaudited: true, shell: 'play', ...(Q.theme || paletteTheme(G) ? { theme: Q.theme ?? paletteTheme(G) } : {}), ...(G.screen ? { screen: G.screen } : {}), ...credited(world, G, { own: false }) };
-    return [...levels, { key: 'game', ref: childRef(ref, 'game'), ready: true, order: game, print: fingerprint(game) }];
+    return [...cast.steps, ...levels, { key: 'game', ref: childRef(ref, 'game'), ready: true, order: game, print: fingerprint(game) }];
   }
   // a brawl (brawl/): one level, its street carrying the brawl and the hosted level's contract; the game plays it in the
   // shell. A beat-em-up and a run & gun are the one structure: what differs is in the level's room

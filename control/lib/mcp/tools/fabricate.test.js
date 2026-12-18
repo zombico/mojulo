@@ -187,3 +187,12 @@ describe('fabricate_solid', () => {
     await expect(mintSolidHandler({ kind: 'scad', via: 'fabricate', spec: { needs: NEEDS } })).rejects.toThrow(/has no via 'fabricate'/);
   });
 });
+
+it('returns a standalone tooling request without minting a visual row', async () => {
+  const result = await fabricateSolidHandler({host:'printed', tags:['print-only'],
+    needs:[{function:'catch',id:'lid',tags:['quarter-turn'],diametral:0.6}]});
+  expect(result.minted).toBe(false);
+  expect(result.fabrication.tooling[0].request).toMatchObject({units:'mm',id:'lid',clearance:0.3});
+  expect(result.next).toContain('script print-latch');
+  expect(result.fabrication.bom).toEqual([]);
+});

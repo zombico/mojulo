@@ -38,7 +38,7 @@ export const FPS = 60;
 const DT = 1 / FPS;
 export const STRIDE = 2.2;          // metres a sprint stride covers: the cycle's phase advances by the ground
 export const SET_AT = 60;           // frames of "on your marks" before the set
-export const HURDLE = Object.freeze({ band: [2.4, 0.9], auto: 1.6, air: 0.38, keep: 0.96, clip: 0.45, stumble: 0.5, height: 0.914 });
+export const HURDLE = Object.freeze({ band: [2.4, 0.9], auto: 1.6, lossPerMetre: 0.12, air: 0.38, keep: 0.96, clip: 0.45, stumble: 0.5, height: 0.914 });
 const MASH_WINDOW = 60;             // frames the press rate is read over
 const STUMBLE_DECEL = 6;            // m/s² a stumbling runner sheds
 const JUMP_FROM = 3;                // metres before the board a jump may be taken from
@@ -122,6 +122,7 @@ export function stepMeet(S, pads, ctx) {
   // the referee: the set after the marks, then the clock (the gun fires on the kernel's delay, the race clock from it)
   if (S.K.phase === 'ready' && S.f === SET_AT) fact(S, ctx, { kind: 'set' });
   if (S.K.phase === 'set' || S.K.phase === 'live') fact(S, ctx, { kind: 'tick', dt: DT });
+  let crossings;
   for (let i = 0; i < S.r.length; i++) {
     const r = S.r[i];
     if (r.done || r.dq) continue;
@@ -134,6 +135,8 @@ export function stepMeet(S, pads, ctx) {
       continue;
     }
     if (S.K.phase !== 'live' || lane.state !== 'running') continue;
+    // The starter may fire between frames. Only the part after the gun is live.
+    const dt = E.measure === 'time' ? S.K.tickSeconds : DT;
     if (ctl.press) r.presses.push(S.f);
     while (r.presses.length && r.presses[0] <= S.f - MASH_WINDOW) r.presses.shift();
     // the target speed by the register: the stride's form, or the mash
@@ -148,16 +151,24 @@ export function stepMeet(S, pads, ctx) {
       target = ctl.run ? R.top * (ctl.form ?? r.form) : 0;
     } else target = R.top * Math.min(1, (r.presses.length / (MASH_WINDOW / FPS)) / R.full);
     if (r.stumble > 0) { r.stumble = Math.max(0, r.stumble - DT); r.v = Math.max(0, r.v - STUMBLE_DECEL * DT); }
-    else r.v += (target - r.v) * (1 - Math.exp(-DT / R.tau));
+    else r.v += (target - r.v) * (1 - Math.exp(-dt / R.tau));
     // the body along its line: in the air it keeps its speed and its stride; on the ground the stride runs with the ground
     const x0 = r.x;
-    r.x += r.v * DT;
+    r.x += r.v * dt;
     if (r.air > 0) { r.air = Math.max(0, r.air - DT); if (r.air === 0 && r.hop) land(S, ctx, r); }
-    else r.stride += (r.v * DT) / STRIDE;
+    else r.stride += (r.v * dt) / STRIDE;
     if (r.done || r.dq) continue;
     if (E.kind === 'hurdles') hurdles(S, ctx, r, ctl, x0, R);
-    if (E.measure === 'time') { if (r.x >= E.distance) { fact(S, ctx, { kind: 'finish', who: r.id }); r.done = true; r.t = S.K.lanes[r.id].t; } }
-    else longJump(S, ctx, r, ctl, R);
+    if (E.measure !== 'time') longJump(S, ctx, r, ctl, R);
+    else if (r.x >= E.distance) {
+      crossings ??= [];
+      crossings.push({ r, fraction: x0 >= E.distance ? 0 : (E.distance - x0) / (r.x - x0) });
+    }
+  }
+  // The first finish call drives the broadcast. Process crossings in track time.
+  if (crossings) for (const { r, fraction } of crossings.sort((a, b) => a.fraction - b.fraction)) {
+    fact(S, ctx, { kind: 'finish', who: r.id, fraction });
+    r.done = true; r.t = S.K.lanes[r.id].t;
   }
   if (S.K.phase === 'over' && !S.over) { S.over = true; S.placings = S.K.placings; }
   return S;
@@ -167,8 +178,17 @@ function hurdles(S, ctx, r, ctl, x0, R) {
   const E = ctx.event, h = E.hurdles[r.next];
   if (h === undefined) return;
   const inBand = r.x >= h - HURDLE.band[0] && r.x <= h - HURDLE.band[1];
-  const take = R.hurdle === 'auto' ? r.x >= h - HURDLE.auto : ctl.jump;
-  if (r.air === 0 && r.jumpedAt !== h && inBand && take) { r.air = HURDLE.air; r.v *= HURDLE.keep; r.jumpedAt = h; S.calls.push({ kind: 'hop', who: r.id, hurdle: r.next, f: S.f }); }
+  // The assisted player keeps a safe takeoff. Each CPU already has a seeded
+  // preferred takeoff distance. Leave a step of clearance at either edge.
+  const automatic = R.hurdle === 'auto';
+  const target = r.lane < ctx.players ? HURDLE.auto : Math.max(HURDLE.band[1] + 0.2, Math.min(HURDLE.band[0] - 0.2, S.cpu[r.lane].hop));
+  const take = automatic ? r.x >= h - target : ctl.jump;
+  if (r.air === 0 && r.jumpedAt !== h && inBand && take) {
+    r.air = HURDLE.air;
+    const error = Math.abs(h - r.x - HURDLE.auto);
+    r.v *= HURDLE.keep - (automatic ? HURDLE.lossPerMetre * error : 0);
+    r.jumpedAt = h; S.calls.push({ kind: 'hop', who: r.id, hurdle: r.next, f: S.f });
+  }
   if (x0 < h && r.x >= h) {
     if (r.jumpedAt === h && r.air > 0) r.next += 1;
     else { r.v *= HURDLE.clip; r.stumble = HURDLE.stumble; r.air = 0; r.clips += 1; r.next += 1; S.calls.push({ kind: 'clip', who: r.id, hurdle: r.next - 1, f: S.f }); }

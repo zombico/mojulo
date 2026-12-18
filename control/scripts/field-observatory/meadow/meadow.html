@@ -1,0 +1,14 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meadow · Mojulo</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f3e9;color:#20382f;font:14px system-ui}header,footer,nav{display:flex;align-items:center;flex-wrap:wrap;gap:7px}header,footer{padding:20px 2.2vw;justify-content:space-between}small,#info{font:12px monospace;letter-spacing:.1em;text-transform:uppercase;color:#576b56}h1,h2{margin:4px 0;font:42px Georgia;letter-spacing:-.035em}h2{font-size:clamp(21px,1.7vw,30px)}select,button{font:inherit;color:inherit;border:1px solid #bbc0ab;background:none;padding:9px 13px;cursor:pointer;border-radius:5px}button:hover,button[aria-pressed=true]{background:#254e3b;color:white}main{position:relative;display:grid;grid-template-columns:repeat(4,1fr);border-block:1px solid #cdd0be}section{padding:17px 1.45vw;border-right:1px solid #cdd0be;cursor:zoom-in}canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}article{height:clamp(350px,32vw,690px);margin:15px -1.45vw;background:linear-gradient(#73a9c7,#fdf2cf 49%,#d4d7b4)}p{margin:0;line-height:1.45;max-width:38ch;color:#55634f}.solo{grid-template-columns:1fr}.solo article{height:61vh}.solo section{cursor:zoom-out}.solo p{max-width:none}#error{color:maroon}footer{color:#55634f}
+@media(max-width:950px){main{grid-template-columns:repeat(2,1fr)}article{height:56vw}section{padding-block:10px}button{padding:6px}header{padding:12px}h1{font-size:32px}p{font-size:12px}}
+</style>
+<header><div><small>Mojulo &nbsp; / &nbsp; Field observatory &nbsp; · &nbsp; Seed 41</small><h1>Oak meadow</h1></div><nav><button aria-pressed="true">Meadow</button><button>Grass level</button><button>Overlook</button><button>Canopy</button><button>Trunk</button><select id="species" aria-label="Leaf material"></select><button id="leaf">Original leaves</button><button id="wind">Play wind</button><button id="all">All four</button></nav></header>
+<main>
+<section><small>A &nbsp; / &nbsp; Scatter</small><h2>Open field</h2><article></article><p>Seeded placement of oak, meadow grass, poppy and daisy.</p></section>
+<section><small>B &nbsp; / &nbsp; Ikebana</small><h2>Grove & clearing</h2><article></article><p>Grouped trees and flower drifts leave a winding opening.</p></section>
+<section><small>C &nbsp; / &nbsp; Taiji + RBrush</small><h2>Twisted growth</h2><article></article><p>Taiji turns the trunk and limbs. Grass bends in patches.</p></section>
+<section><small>D &nbsp; / &nbsp; Light + wind</small><h2>Passing breeze</h2><article></article><p>Canopy shade and warm light. Play wind to send a gust through all layers here.</p></section>
+<canvas></canvas></main><footer><span id="info">Growing meadow…</span><span>Choose a panel to enlarge it. Select again to compare.</span></footer><div id="error"></div>
+<script>window.groups=/*groups*/;/*code*/</script>

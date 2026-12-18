@@ -2,9 +2,9 @@
 {
   "id": "numerical-experiment-notebook",
   "name": "Numerical experiment notebook",
-  "summary": "Run a quantitative physics question as a parameter sweep over the SI-honest science views, keep every run in a stash as a reproducible experiment, and cook a finding whose every number is read back from a recipe.",
-  "valueHook": "Turn 'what happens to X as I vary Y?' into a lab notebook: every run reproducible from its recipe, every number in real units, read back from the recipe before it is written down.",
-  "version": 2,
+  "summary": "Run a quantitative physics question as a parameter sweep over supported science views or pulsar geometry, keep every run in a stash as a reproducible experiment, and cook a finding whose every number is read back from a recipe.",
+  "valueHook": "Turn 'what happens to X as I vary Y?' into a lab notebook: every run reproducible from its recipe, every number in declared units, read back from the recipe before it is written down.",
+  "version": 8,
   "category": "research-science",
   "tier": "design",
   "parameters": [
@@ -34,6 +34,92 @@ ref, a view becomes a citable, re-runnable experiment: the notebook holds the po
 holds the conditions, and the numbers are recomputed from it on every read. Nobody designed the
 stash as a lab bench; the primitives compose that way, and this catalyst is the composition
 written down.
+
+## Design a notebook in one call
+
+Start with `run_experiment_sweep({design:{}})` to list the supported relationships.
+Choose a lab by matching the requested change, measurement and fixed conditions.
+The question is a teaching prompt. Never use it to imply a change the model cannot make.
+Use the ordinary tools below if the question falls outside the catalog.
+
+```json
+{"design":{"lab":"projectile","question":"Can different angles give the same range?","prediction":"30° and 60° will tie.","values":[30,45,60],"baseline":30,"preview":true}}
+```
+
+Preview returns the plan without writing runs. Omit preview to run. The baseline must
+be a selected value. Results include signed changes from that run, the chart, source
+references, stash and cooked finding. The runner replays every recipe before publishing.
+The three existing domain-specific notebook builders use this same runner.
+Projectiles use equal launch and landing heights, speed 18 m/s, gravity 9.8 m/s² and no drag.
+
+## Biology Studio
+
+For a connected biology lesson, read `get_exhibit({hall:'life',detail:true})` or `run_experiment_sweep({design:{lab:'biology'}})`. Read the question and the types of evidence before choosing a route. For a new question, follow each study's next list and select 2–6 distinct steps. Allow 10–120 whole minutes. The audience is secondary biology.
+
+```json
+{"design":{"lab":"biology","steps":["plant","leaf","energy"],"question":"When does carbon dioxide leave a leaf?","minutes":25,"preview":true}}
+```
+
+Check the preview and the model limits. Submit the returned call object to publish. Share student.html for offline exploration, handout.html for printing and studio.html for editing. The teacher index contains answers. Keep recipe.json for replay. An authored illustration supplies context, not measured evidence.
+
+## Teach a class
+
+Translate the audience, time budget and learning objective into `design.lesson`. Choose 2–8 settings and a question the model can answer. Preview with `design.preview: true` before running if the teacher wants to review the plan.
+
+```js
+run_experiment_sweep({design:{lab:'projectile', values:[30,45,60], baseline:30,
+  lesson:{band:'secondary', className:'Grade 11 Physics', minutes:30,
+    objective:'Compare the flight times of two launches with equal range.'}}})
+```
+
+Keep the full lesson folder for the teacher. Open index.html to teach from the timed plan and switch between exhibit settings. Share only student.html with learners. It includes an offline notebook and a way to download responses. Use the notebook for quantitative readings.
+
+## Double-slit interference
+
+Use the quantum plane for a question about the distance between slits and the gap between
+bright peaks. The science/quantum hydrogen starter models a different system.
+
+```json
+{"base":{"kind":"quantum-view","scenario":"double-slit"},"param":"separation","values":[3,3.75,4.5,5.25,6,6.75],"outcome":"fringeSpacing"}
+```
+
+Use 2–12 distinct center separations in the range 3–6.75 nm. Keep the same 2 eV
+electron packet, 1 nm apertures and seed. Read get_exhibit({ref}).observed.fringes.spacing
+and check held. The gap is dimensionless in sin θ. Compare 3 and 6 nm with the ideal
+λ/d prediction. The solver measures peaks on its far-field curve. The detections are
+seeded samples from that curve and carry no independent evidence.
+
+## Two images of a distant source
+
+For a question about lens mass and the angular gap between images, gather each run and
+the chart as below. Use this sweep for the controlled light world.
+
+```json
+{"base":{"kind":"relativistic-view","scenario":"lens-pair"},"param":"mass","values":[5,8,11,14,17,20],"outcome":"imageSeparation"}
+```
+
+Use 2–12 distinct masses from 5 to 20 solar masses. The static observer stays at a
+Schwarzschild coordinate radius of 900 km. The distant source is 6° off axis. There
+is no disk or spin. Read get_exhibit({ref}).observed.imageSeparation.value in degrees
+and check held before citing it. The gap between the two direct images differs from the
+single-ray sky separation. Holding radius fixed in Rs instead would rescale the observer
+distance with mass. Never infer observed flux or a real object's mass from this scene.
+
+## Observer geometry
+
+For “Which observer gets the closest alignment with a pulsar pole?”, use the same notebook steps
+below. Run this sweep in step 2 and gather each table ref and the chart.sketch_ref.
+
+```json
+{"base":{"kind":"pulsar-view","scenario":"oblique"},"param":"inclination","values":[0,15,35,55,74,88],"outcome":"peakAlignment"}
+```
+
+Choose 2–12 distinct angles from 0 to 88 degrees. Keep one scenario throughout.
+Read each ref with get_exhibit. At tier geometry the series uses rotation phase in degrees,
+and peakAlignment is the maximum absolute axis dot product over one turn, independent of
+sample stride. Compare the best sampled observer with the model obliquity. A peak alone
+cannot establish variability. Inspect the phase curve too. Do not infer observed flux,
+detectability, period in seconds or instrument sensitivity.
 
 ## The honesty boundary (read before promising anything)
 

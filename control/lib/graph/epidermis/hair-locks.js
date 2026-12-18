@@ -47,6 +47,7 @@
  */
 import { dermisAt, CLIPPER } from './dermal-map.js';
 import { growScalp, partDistance } from './dermal-hair.js';
+import { isLayeredCut } from './dermal-hair.js';
 import { capMesh, hairClass, HAT_CAP } from './hair-depict.js';
 import { overlapHair } from './hair-score.js';
 import { LOCK_CELL0, LOCK_PAGE } from './hair-strands.js';
@@ -247,8 +248,9 @@ function gather(feats, k) {
  * With `M.uv` each point's place on the LOCK PAGE (hair-strands.js lockPage): [round its ring, mirrored so the ring's seam
  * never jumps, along its spine root to tip, its cell], a lock its own cell.
  */
-function loftLock(M, spine, { width, thick, grooves = 0, depth = 0, ring = 8, outAt, group, clear, twist = 0, rail = null, round = false, tipOut = 0 }) {
+function loftLock(M, spine, { width, thick, grooves = 0, depth = 0, ring = 8, outAt, group, clear, twist = 0, rail = null, round = false, tipOut = 0, flex = 0 }) {
   const N = spine.length - 1, base = M.vertices.length, rows = [];
+  if (flex > 0) (M.follow ??= []).push([base, N + 1, ring, flex]);
   const cell = M.uv ? LOCK_CELL0 + ((M.lofted = (M.lofted ?? 0) + 1) * 5 + 1) % LOCK_PAGE.cells : 0;
   for (let i = 0; i <= N; i++) {
     const u = i / N, t = unit(sub(spine[Math.min(N, i + 1)], spine[Math.max(0, i - 1)])), o0 = outAt(i, t);
@@ -365,16 +367,100 @@ function noise3(p, s) {
   return v;
 }
 
+// Use the fitted pinna on each side. Coordinates are in metres, +Y forward.
+// Sweep the curtain and its tip cards together, then leave a narrow temple lock out.
+function tuckSides(chart, S, mesh, cards, clear) {
+  const medium = S.style === 'medium-layered';
+  for (const sign of [-1, 1]) {
+    if (S.earTuck !== 'both' && S.earTuck !== (sign > 0 ? 'right' : 'left')) continue;
+    const ear = chart.vertices.filter((p, i) => sign * p[0] > 0 && chart.samples[i]?.feature === 'ear');
+    if (!ear.length) continue;
+    const edge = (axis, dir) => dir * Math.max(...ear.map(p => dir * p[axis]));
+    const top = edge(2, 1), front = edge(1, 1), back = edge(1, -1), outer = edge(0, sign) * sign;
+    // Signed clearance in metres. The default drapes over the top of the helix.
+    const height = top - edge(2, -1);
+    const rim = top + (S.earClearance ?? -0.14 * height);
+    const sweep = p => {
+      const x = sign * p[0], y = p[1], drop = rim - p[2];
+      const w = (S.tuckStrength ?? 1) * smooth(outer - 0.048, outer - 0.019, x) * smooth(-0.023, 0.012, drop)
+        * (1 - smooth(front + 0.038, front + 0.072, y));
+      if (!w || y < back - 0.045) return p;
+      const push = 0.018 * Math.log1p(Math.exp((y - back - 0.001) / 0.018));
+      return clear([p[0] - sign * w * 0.006, y - w * push, p[2]]);
+    };
+    mesh.vertices = mesh.vertices.map(sweep);
+    if (cards) cards.vertices = cards.vertices.map(sweep);
+    const length = S.templeLength ?? (medium ? 0.094 : 0.151);
+    const width = S.templeWidth ?? (medium ? 0.014 : 0.018);
+    // Share the root and bend, then separate the fine edges at different heights.
+    // Keep the requested length on the central lock and the overall spread near width.
+    for (const [side, reach, share] of [[0, 1, 0.59], [-1, 0.78, 0.32], [1, 0.9, 0.28]]) {
+      const steps = side ? 6 : 8;
+      const spine = Array.from({ length: steps + 1 }, (_, i) => {
+        const u = i / steps, t = u * reach, bend = Math.sin(Math.PI * t);
+        const split = smooth(0.08, 0.76, u);
+        // Let the lower third return toward the cheek, with a lighter curl on the edges.
+        const curl = smooth(0.44, 1, u) * Math.min(0.011, length * 0.073);
+        const offset = side * width * (0.12 + 0.27 * split);
+        return clear([sign * (outer - 0.009 + 0.006 * bend - 0.004 * t + side * 0.0014 * split - 0.42 * curl),
+          front + 0.01 - 0.015 * (1 - smooth(0, 0.34, t)) + 0.014 * bend
+            + (medium ? -0.003 : 0.012) * t + offset + curl * (1 - 0.18 * side) - 0.004 * Math.sin(Math.PI * u) * split,
+          top + 0.034 - length * t]);
+      });
+      const taper = u => (0.54 + 0.46 * smooth(0, 0.28, u)) * (1 - 0.83 * smooth(0.43, 1, u));
+      loftLock(mesh, spine, { flex: 0.28, width: u => width * share * taper(u),
+        thick: u => Math.min(0.0045, width * share * 0.62) * taper(u), ring: side ? 4 : 6,
+        outAt: () => [sign, 0, 0], group: () => LOCK_GROUPS.mass, clear });
+    }
+  }
+}
+
+// Smooth loose guides before applying shoulder and skin clearance.
+function drapeGuide(path, centre, layer) {
+  const last = path.length - 1;
+  return path.map((p, i) => {
+    if (!i) return p;
+    const u = i / last, prev = path[i - 1], next = path[Math.min(last, i + 1)];
+    const q = p.map((x, j) => x + (prev[j] + next[j] - 2 * x) * (i === last ? 0.09 : 0.23));
+    const side = q[0] - centre[0], front = q[1] - centre[1], drop = centre[2] - q[2];
+    const cheek = smooth(0.038, 0.07, Math.abs(side)) * smooth(-0.04, 0.018, front);
+    const fall = smooth(-0.04, 0.055, drop) * smooth(0, 0.55, u);
+    const curl = Math.sin(Math.PI * smooth(-0.025, 0.14, drop));
+    q[0] -= Math.sign(side) * cheek * fall * (0.004 + 0.005 * layer) * curl;
+    q[1] += cheek * fall * (0.009 + 0.009 * layer) * (0.4 + 0.6 * curl);
+    // Alternate the bend at the hem without displacing the roots or the whole cut.
+    const swing = fall * smooth(0.64, 1, u) * (layer - 0.5) * 0.017;
+    const radius = Math.max(0.04, Math.hypot(side, front));
+    q[0] -= swing * front / radius;
+    q[1] += swing * side / radius;
+    q[2] += fall * smooth(0.58, 1, u) * (0.003 + 0.012 * layer) * (0.4 + 0.6 * cheek);
+    return q;
+  });
+}
+
 /**
  * THE LOCK HAIR on a head: the groom `S` (readScalp's) on `chart` with dermis `D`, at the ladder's `level`, `stylize` the
  * dial, `centre` the head's middle (a lock's top faces away from it), `colliders` surfaces the hair falls outside.
  */
-export function lockHair(chart, D, S, { level = 'L1', centre = [0, 0, 0], stylize = HAIR_STYLIZE, colliders = [], maps = false, seal = false, uv = false, flush = false } = {}) {
-  const s = readStylize(stylize), St = lockStyleAt(s), R = LOCK_RUNG[level] ?? LOCK_RUNG.L1, cls = lockClass(S);
+export function lockHair(chart, D, S, { level = 'L1', centre = [0, 0, 0], stylize = HAIR_STYLIZE, colliders = [], maps = false, seal = false, uv = false, flush = false, layeredLocks = false } = {}) {
+  // Keep the wide sections rounded. Narrow trailing locks can use fewer
+  // radial samples and follow the same guide with fewer stations.
+  const graduated = isLayeredCut(S) && hairClass(S) === 'long';
+  const economy = graduated && level === 'L1';
+  const s = readStylize(S.stylize ?? stylize), St = lockStyleAt(s), R = LOCK_RUNG[level] ?? LOCK_RUNG.L1, cls = lockClass(S);
   // (the head's skin, then what the hero gives the hair to fall over: its neck, its shoulders, its back)
   // (a lock lies over the shell, never under it: the shell would hide it)
   const lockGap = LOCK_SHELL.height + HAIR_CLEAR.gap;
   const skin = surfaceClear(chart), body = colliders.map((C) => surfaceClear(C, 0.06)), clear = (p) => body.reduce((q, B) => B.out(q, HAIR_CLEAR.body), skin.out(p, lockGap));
+  // Scalp-only art direction leaves the face and other grooms on their own dial.
+  const sculpt = smooth(0.5, 1, S.stylize ?? 0);
+  if (sculpt) {
+    // Shorter side guides need more independent roots to cover the temples.
+    if (S.style === 'medium-layered') St.locks = Math.max(St.locks, 28);
+    St.cover += 0.23 * sculpt;
+    St.thick += 0.005 * sculpt;
+    St.depth *= 1 - 0.35 * sculpt;
+  }
   const counts = { class: cls, level, stylize: s, locks: 0, cards: 0 };
   // ── the guides (the comb's; a buzz has none: it lies on the scalp) ──
   const G = S.length < 0.02 && !S.ties.length ? null : growScalp(chart, D, S, { colliders: ['head'], strands: false });
@@ -409,7 +495,14 @@ export function lockHair(chart, D, S, { level = 'L1', centre = [0, 0, 0], styliz
     };
     // (`flush`, the painted face's hair: a crop's shell rises over HAIR_FLUSH.edge from its edge, so its front lies down on
     // the forehead into the painted fringe; over 6 mm it stood as a lip, a step and a shadow at the hairline)
-    cap = shellMesh(chart, D, S, heightAt, { edge: cls === 'coil' ? 0.02 : flush ? HAIR_FLUSH.edge : 0.006, where: shelled });
+    // Blend the back and sides of a painted short cut into the neck over a longer run.
+    const taper = flush && D.sex === 'male' && chart.samples.some((a) => a?.marks?.cropFlow);
+    const profile = taper ? (p) => {
+      const rear = Math.max(0, Math.min(1, (0.035 - p[1]) / 0.11));
+      const low = Math.max(0, Math.min(1, (0.19 - p[2]) / 0.08));
+      return heightAt(p) * (1 - 0.58 * rear * low);
+    } : heightAt;
+    cap = shellMesh(chart, D, S, profile, { edge: taper ? 0.026 : cls === 'coil' ? 0.02 : flush ? HAIR_FLUSH.edge : 0.006, where: shelled });
     // (`flush`: the fringe is the skin's paint, dermal-texture.js HAIR_FRINGE; the fade's cards drew small dark combs on it)
     const fc = flush ? [] : fadeCards(cap, skin, onClipped), fade = fc.length ? cardMesh(fc, (p) => skin.out(skin.out(p, LOCK_FADE.gap), LOCK_FADE.gap)) : null;
     if (cls === 'cropped' || cls === 'coil' || !guides.length) return { mesh: null, cards: fade, cap: bare(cap), locks: [], ...(clip ? { clip } : {}), counts: { ...counts, shell: cap?.faces.length ?? 0, fade: fade ? fc.length : 0 } };
@@ -476,15 +569,23 @@ export function lockHair(chart, D, S, { level = 'L1', centre = [0, 0, 0], styliz
       if (trail) trailers++;
       const Ls = members.map((i) => arcOf(cutOf(paths[i])).at(-1)), Lm = Ls.reduce((a, b) => a + b, 0) / Ls.length;
       const tied = guides[members[0]].tie !== undefined;
-      const n = Math.max(3, Math.min(R.stations, Math.ceil(Lm / R.seg)));
+      const n = Math.max(3, Math.min(economy ? 9 : R.stations, Math.ceil(Lm / R.seg)));
       let rs = members.map((i) => resample(cutOf(paths[i]), n));
+      const loose = layeredLocks && hairClass(S) === 'long' && !tied && !trail;
+      if (loose) {
+        const layer = hash(members[0], members.length, 45, S.seed ?? 1);
+        rs = rs.map((path) => drapeGuide(path, centre, layer));
+      }
       // (a standing flow's guides laid along the comb, each its own: its section lies on the head as they do)
       if (stands && members.lie) rs = rs.map((P) => layDown(P, centre, LOCK_SECTION.under));
       let spine = rs[0].map((_, j) => scl(rs.reduce((a, P) => add(a, P[j]), [0, 0, 0]), 1 / rs.length));
       const core = spine;
       // (a lying flow's trailer rides its flow's edge, as its flow lies: never its own guide flaring off it)
       const ride = trail && !stands ? flowGeom.get(members.flow) : null;
-      if (ride) spine = rideEdge(ride, members.side);
+      if (ride) {
+        spine = rideEdge(ride, members.side);
+        if (economy && spine.length > 6) spine = resample(spine, 5);
+      }
       // (standing hair as an anime SECTION, less spiky: laid down along the comb by `LOCK_SECTION.lie`, its length kept, so
       // it shingles over the next and lifts toward its tip)
       const stand = stands && trail;
@@ -531,6 +632,37 @@ export function lockHair(chart, D, S, { level = 'L1', centre = [0, 0, 0], styliz
         const h = [spine[i][0] - q[0], spine[i][1] - q[1]], hl = Math.hypot(h[0], h[1]), hmax = LOCK_HANG_STEP[0] * Math.abs(spine[i][2] - q[2]) + LOCK_HANG_STEP[1];
         if (hl > hmax) spine[i] = [q[0] + (h[0] * hmax) / hl, q[1] + (h[1] * hmax) / hl, spine[i][2]];
       }
+      // Draw the graduated sides toward the nape below ear level before enforcing skin clearance.
+      if (graduated && S.style === 'medium-layered') spine = spine.map(([x, y, z]) => {
+        const fall = Math.min(1, Math.max(0, (centre[2] - z - 0.012) / 0.066));
+        return [x - (x - centre[0]) * 0.26 * fall, y, z];
+      });
+      // Graduate the broad rear locks before their finer edge strands follow them.
+      // A lifted outer layer ends earlier while the lower layer fills the neckline.
+      const layerRear = graduated && loose && !cutEnd;
+      const rear = layerRear ? smooth(0, 0.055, centre[1] - spine.at(-1)[1]) : 0;
+      if (layerRear) {
+        const rank = hash(members[0], members.length, 62, S.seed ?? 1);
+        const lift = Math.min(0.042, Lm * 0.19) * rear * rank;
+        spine = spine.map(([x, y, z], i) => {
+          const u = i / (spine.length - 1), rise = z - centre[2];
+          const crown = smooth(0.036, 0.096, rise);
+          const partX = centre[0] + (S.part === 'side' ? -0.55 * Math.max(0, y - centre[1]) : 0);
+          const d = x - partX;
+          const part = S.part === 'none' ? 0 : crown * smooth(-0.025, 0.018, y - centre[1])
+            * (1 - smooth(0.004, 0.035, Math.abs(d)));
+          const hem = smooth(0.55, 1, u) * smooth(0, 0.07, -rise);
+          const arc = Math.sin(Math.PI * u);
+          return [x + part * 0.004 * Math.tanh(d / 0.009) + rear * hem * (rank - 0.5) * 0.015,
+            y - rear * (rank * 0.009 * arc - 0.006 * hem),
+            z + lift * hem + crown * (0.006 * rank * arc - 0.002 * part)];
+        });
+      }
+      if (sculpt && !tied && !trail) {
+        // Ease the angular changes between guide samples, retaining the root and the cut line.
+        spine = spine.map((p, i) => !i || i === spine.length - 1 ? p :
+          add(p, scl(sub(add(spine[i - 1], spine[i + 1]), scl(p, 2)), 0.24 * sculpt)));
+      }
       spine = spine.map(clear);
       // (a lying flow's root, walked or reached back along its first tangent, laid round the head at its first guide point's height: a
       // straight reach off a curved crown stands up off it)
@@ -545,7 +677,12 @@ export function lockHair(chart, D, S, { level = 'L1', centre = [0, 0, 0], styliz
       const wBase = stand ? Math.max(w0, LOCK_SECTION.base * Lm * wide) : w0;
       // (a lock's width is its members' spread where they gather tighter than its root: a tie, a parting)
       const spread = !tied ? null : rs[0].map((_, j) => { let m = 0; for (const P of rs) m = Math.max(m, len(sub(P[j], spine[j]))); return 2 * m + spacing; });
-      const widthAt = (u) => { const j = Math.min(n, Math.round(u * n)); return Math.min(wBase * profile(along(u), St, { point: stand }), tied ? Math.max(spacing, spread[j] * 1.1) : Infinity); };
+      const section = (u) => {
+        const base = profile(along(u), St, { point: stand }) * (loose && !cutEnd ? 1 - 0.48 * smooth(0.6, 0.97, u) : 1);
+        // Leave a rounded fan at the hem instead of converging to one vertex.
+        return lerp(base, 0.93 - 0.61 * smooth(0.78, 1, u), rear * smooth(0.38, 0.83, u));
+      };
+      const widthAt = (u) => { const j = Math.min(n, Math.round(u * n)); return Math.min(wBase * section(u), tied ? Math.max(spacing, spread[j] * 1.1) : Infinity); };
       // (a flow volumized with the rounds: its thickness its width's share, the width grown; a trailer as the dial's)
       const flat = tied ? St.flat * 0.6 : stand ? LOCK_SECTION.flat : members.lie && stands ? LOCK_SECTION.underFlat * wide : St.flat;
       // (a lock's streak: the groom's dye where most of its guides carry one, from where along it starts; never a grey fleck)
@@ -564,7 +701,7 @@ export function lockHair(chart, D, S, { level = 'L1', centre = [0, 0, 0], styliz
       const rail = rs.length < 2 || stand ? null : (i, x, A) => {
         const j = Math.max(0, Math.min(n, i - pre)), d = sub(spine[i], core[j]), t = unit(sub(spine[Math.min(N1, i + 1)], spine[Math.max(0, i - 1)])), o = unit(cross(A, t));
         const pts = rs.map((P) => sub(add(P[j], d), spine[i])).map((q) => [dot(q, A), dot(q, o)]);
-        const xs = pts.map((q) => q[0]), x0 = Math.min(...xs), x1 = Math.max(...xs), lo = x0 - margin(i), hi = x1 + margin(i), X = (lo + hi) / 2 + ((x * (hi - lo)) / 2) * profile(along(i / N1), St, {});
+        const xs = pts.map((q) => q[0]), x0 = Math.min(...xs), x1 = Math.max(...xs), lo = x0 - margin(i), hi = x1 + margin(i), X = (lo + hi) / 2 + ((x * (hi - lo)) / 2) * section(i / N1);
         // (past its outermost guides straight on along the arc's slope there: an arc extrapolated curls off the head)
         // (its slope at most `LOCK_RAIL.slope`, its rise off the row's middle at most the arc's own bound: never a chopstick)
         const f = parabola(pts), e = 1e-4, Xc = Math.max(x0, Math.min(x1, X)), slope = Math.max(-LOCK_RAIL.slope, Math.min(LOCK_RAIL.slope, (f(Xc + e) - f(Xc - e)) / (2 * e)));
@@ -580,7 +717,8 @@ export function lockHair(chart, D, S, { level = 'L1', centre = [0, 0, 0], styliz
       // (its thickness its width's share, at most the dial's `thick`: volume, never a slab)
       // (`flush`: a lock's root thinner and swelling the longer, so the locks' front lies on the forehead, HAIR_FLUSH.root)
       const lockThick = (u) => Math.min(St.thick, widthAt(u) * flat) * (flush ? HAIR_FLUSH.root[0] + (1 - HAIR_FLUSH.root[0]) * smooth(0, HAIR_FLUSH.root[1], u) : 0.25 + 0.75 * smooth(0, 0.3, u));
-      loftLock(M, spine, { width: widthAt, thick: lockThick, grooves: R.ring >= 8 ? St.grooves : 0, depth: St.depth, ring: R.ring, outAt, group, clear, rail });
+      const ring = economy ? (trail ? 4 : sculpt > 0.5 ? 10 : 8) : R.ring;
+      loftLock(M, spine, { flex: !tied && !stand && !cutEnd ? 0.54 * smooth(0.055, 0.17, centre[2] - spine.at(-1)[2] + 0.05) : 0, width: widthAt, thick: lockThick, grooves: ring >= 8 ? St.grooves : 0, depth: St.depth, ring, outAt, group, clear, rail });
       if (!trail) { locks.push({ guides: members.length, length: Lm, width: w0 }); flowGeom.set(members, { spine, rail, thick: lockThick, widthAt, outAt, cutEnd }); }
       // the TIP CARDS (the dial's share), on from the lock's last third (the hairline is the fade's)
       if (St.cards > 0) {
@@ -599,7 +737,7 @@ export function lockHair(chart, D, S, { level = 'L1', centre = [0, 0, 0], styliz
       const rad = (u) => rr[Math.min(n, Math.round(u * n))] * (T.kind === 'tail' ? tailEnd(u, St) : 1);
       const outAt = (i, t) => unit(perp(sub(spine[i], centre), t), unit(perp([0, 0, 1], t), [0, 1, 0]));
       // (the core: round, the tail's own radius; a rope's twist a groove spiralling round it)
-      loftLock(M, spine, { width: (u) => 2 * rad(u), thick: (u) => 2 * rad(u) * (rope ? 0.85 : 0.8), grooves: rope ? 1 : 0, depth: rope ? St.depth * 0.8 : 0, ring: T.kind === 'loc' || T.kind === 'row' ? 6 : Math.max(6, R.ring), outAt, group: () => LOCK_GROUPS.mass, clear, twist: turns, round: rope });
+      loftLock(M, spine, { flex: T.kind === 'bun' || T.kind === 'row' ? 0 : 0.95, width: (u) => 2 * rad(u), thick: (u) => 2 * rad(u) * (rope ? 0.85 : 0.8), grooves: rope ? 1 : 0, depth: rope ? St.depth * 0.8 : 0, ring: T.kind === 'loc' || T.kind === 'row' ? 6 : Math.max(6, R.ring), outAt, group: () => LOCK_GROUPS.mass, clear, twist: turns, round: rope });
       // (a ponytail's and a bun's locks round the core: the dial's few chunky or many fine)
       if (!rope) {
         const k = Math.max(3, Math.round(lerp(9, 4, s) * (level === 'L0' ? 0.6 : 1)));
@@ -608,7 +746,7 @@ export function lockHair(chart, D, S, { level = 'L1', centre = [0, 0, 0], styliz
           const lspine = spine.map((p, i) => { const t = unit(sub(spine[Math.min(n, i + 1)], spine[Math.max(0, i - 1)])), o = outAt(i, t), A = unit(cross(t, o)); return clear(add(p, add(scl(A, Math.cos(th) * ro * rad(i / n)), scl(o, Math.sin(th) * ro * rad(i / n))))); });
           const lw = (u) => 2 * rad(u) * Math.sin(Math.PI / k) * 2;
           const louts = (i, t) => unit(perp(sub(lspine[i], spine[i]), t), outAt(i, t));
-          loftLock(M, lspine, { width: lw, thick: (u) => lw(u) * St.flat * 1.2, grooves: R.ring >= 8 ? St.grooves : 0, depth: St.depth, ring: R.ring, outAt: louts, group: () => LOCK_GROUPS.mass, clear });
+          loftLock(M, lspine, { flex: T.kind === 'bun' ? 0 : 0.95, width: lw, thick: (u) => lw(u) * St.flat * 1.2, grooves: R.ring >= 8 ? St.grooves : 0, depth: St.depth, ring: R.ring, outAt: louts, group: () => LOCK_GROUPS.mass, clear });
           if (St.cards > 0 && T.kind === 'tail' && hash(q, k, 13, S.seed ?? 1) < St.cards) cards.push(...tipCards(lspine, { widthAt: lw, thick: (u) => lw(u) * St.flat * 1.2, outAt: louts, clear, L: arcOf(lspine).at(-1), St, group: LOCK_GROUPS.mass }));
         }
       }
@@ -630,6 +768,7 @@ export function lockHair(chart, D, S, { level = 'L1', centre = [0, 0, 0], styliz
   if (overlap) counts.overlap = { open: overlap.open, worst: overlap.worst, split: overlap.split, passes: overlap.passes, rounds: round };
   // (the locks' cards laid off the head as the locks are; the fade's on the skin, its ends over it)
   const fade = flush ? [] : fadeCards(cap, skin, onClipped), C = joinCards(cardMesh(cards.filter(Boolean), (p) => clear(clear(p))), cardMesh(fade, (p) => skin.out(skin.out(p, LOCK_FADE.gap), LOCK_FADE.gap)));
+  if (graduated && S.earTuck && S.earTuck !== 'none') tuckSides(chart, S, M, C, clear);
   counts.fade = fade.length;
   cap = bare(cap);
   counts.cards = cards.filter(Boolean).length;

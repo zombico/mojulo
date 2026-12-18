@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="en"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Weave · Mojulo</title>
+<style>
+*{box-sizing:border-box}body{background:#050c10;color:#f6efdc;margin:0;min-height:100vh;display:grid;place-items:center;font:16px Arial,sans-serif}
+main{width:min(100vw,160vh);aspect-ratio:1.6;position:relative;container-type:inline-size;overflow:hidden;background:radial-gradient(ellipse 38% 70% at 66% 44%,#27454b,#0e2029 62%,#081219)}
+canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:none}canvas:active{cursor:grabbing}
+header,footer{position:absolute;left:4%;width:92%;display:flex;align-items:center;justify-content:space-between}
+header{top:4.5%;pointer-events:none}small,header,footer,nav,button{font:.94cqw ui-monospace,monospace;letter-spacing:.09em}header,small{color:#d8b581}header b{letter-spacing:.24em;color:#f7e2b9;font-size:1.14cqw}
+aside{position:absolute;left:5.5%;top:16%;width:29%;pointer-events:none}h1,h2{font:normal 5.15cqw Georgia,serif;margin:0;letter-spacing:-.052em}h2{font-size:2.52cqw;letter-spacing:-.03em;margin:.65cqw 0 1.1cqw}
+p{font:1.34cqw/1.55 Arial,sans-serif;color:#c4d3d3;margin:0}hr{height:1px;background:#bd9b6855;border:0;margin:2.3cqw 0;width:91%}
+nav{position:absolute;bottom:14.8%;left:5.5%;width:89%;display:flex;gap:1cqw}
+button{color:#b8c8c9;background:none;border:none;cursor:pointer;padding:.7cqw .9cqw;letter-spacing:.04em}
+nav button{border-top:1px solid #547079;text-align:left;width:20%;font:1.35cqw Georgia,serif}
+nav button.on{color:#ffd99a;border-color:#ffd99a}nav i{font:1cqw monospace;color:#d1ac76;margin-right:.9cqw}
+footer{bottom:4%;left:5%;width:90%;gap:1cqw}footer button{border:1px solid #426169;border-radius:2cqw}button:hover,button:focus-visible{background:#29464f;color:white}input{flex:1;accent-color:#dfba81;height:1.3cqw}
+#play{color:#081219;background:#e3c08c;width:8cqw}output{color:#a9bec2}#help{position:absolute;bottom:25%;left:5.5%;color:#91aaae;font-size:1cqw;pointer-events:none}
+</style>
+<main>
+<canvas id="art" width="1440" height="900" aria-label="Rotatable sculpture of an adult figure assembled from grains"></canvas>
+<header><b>M O J U L O</b><span>FORM &amp; MOTION &nbsp; / &nbsp; EXHIBIT 07</span></header>
+<aside><h1>The Weave</h1><p>One skeleton, a body in layers.</p><hr><small id="tag"></small><h2 id="heading"></h2><p id="words"></p></aside>
+<small id="help">DRAG TO TURN &nbsp; · &nbsp; SCROLL TO ZOOM</small>
+<nav id="stops" aria-label="Exhibit stops"></nav>
+<footer><button id="play">Pause</button><button id="restart">Replay</button><input id="scrub" type=range min=0 max=24 step=.01 value=0 aria-label="Exhibit time"><output id="clock"></output><button id="zoom">Detail</button><button id="reset">Front</button></footer>
+</main>
+<script>
+(()=>{
+const {joints:J,fields:F,bones}=/*data*/;
+const $=id=>document.getElementById(id),art=$('art'),ctx=art.getContext('2d');
+const {sin,cos,sqrt,abs,exp,floor,min,max,PI,hypot}=Math,T=PI*2,cl=x=>min(1,max(0,x)),smo=x=>cl(x)**2*(3-2*cl(x));
+let state=47;function rand(){state=(Math.imul(state,1664525)+1013904223)>>>0;return state/4294967296}
+const add=(a,b)=>a.map((v,i)=>v+b[i]),sub=(a,b)=>a.map((v,i)=>v-b[i]),mul=(a,k)=>a.map(v=>v*k),mix=(a,b,t)=>add(a,mul(sub(b,a),t));
+const unit=a=>mul(a,1/(hypot(...a)||1)),cross=([a,b,c],[x,y,z])=>[b*z-c*y,c*x-a*z,a*y-b*x];
+const palette=[[231,212,174],[255,182,66],[75,220,212],[163,52,32],[216,116,65],[237,194,140],[191,124,69],[41,91,91],[66,41,28],[35,29,27],[238,179,80],[129,58,38],[230,211,173]];
+const stride=14,grains=new Float32Array(1400000*stride);
+let count=0,layer=0,joint=0,tw=1;
+function grain(p,n,mat,h=1,axis=[0,p[1],0],u=.5){
+ const i=count++*stride;
+ if(i>=grains.length)throw Error('Grain capacity');
+ const phase=rand();
+ grains.set([...p,...n,mat,h*(.86+.24*rand()),joint,axis[0],axis[2],phase,tw,
+   layer===0?-1:layer===1?2.1+u*2.85+phase*.42:layer===2?6.4+p[1]*.0013+u*1.25+phase*.62:12+p[1]*.00195+phase*.83],i);
+}
+// A ring profile runs bottom to top. Extra stations define the silhouette.
+// Normals follow the shaped surface. Fibre coordinates also drive the winding.
+function form(rows,mat,opt={}){
+ const {step=3.6,spin=tw,groove=0,axis=null,shape=null}=opt;
+ for(let k=0;k<rows.length-1;k++){
+  const a=rows[k],b=rows[k+1],len=hypot(...sub(a,b)),m=max(1,Math.ceil(len/step));
+  for(let i=0;i<m;i++){
+   const t=i/m,[y,x,z,w,d]=mix(a,b,t),n=max(8,Math.ceil(T*max(w,d)/step)),u=(y-rows[0][0])/(rows.at(-1)[0]-rows[0][0]||1);
+   const shift=rand();
+   for(let j=0;j<n;j++){
+    const angle=T*(j+shift)/n,cs=cos(angle),sn=sin(angle),f=(angle-spin*T*u)*19;
+    const q=[x+w*cs,y,z+d*sn];
+    if(shape)shape(q,angle,u);
+    const slope=((b[1]-a[1])*cs+(b[2]-a[2])*sn+(b[3]-a[3])*cs*cs+(b[4]-a[4])*sn*sn)/(b[0]-a[0]||1);
+    const norm=unit([cs*d/max(w,1),-slope,sn]);
+    grain(q,norm,mat,1+groove*(sin(f)*.55+sin(2.2*f)*.36),axis||[x,y,z],u);
+   }
+  }
+ }
+}
+function oval(p,w,h,d,mat,opt={}){
+ const rows=[];for(let i=0;i<=14;i++){const a=PI*(i/14-.5);rows.push([p[1]+h*sin(a),p[0],p[2],w*cos(a),d*cos(a)])}form(rows,mat,opt);
+}
+function tube(path,radius,mat,grainSize=3.2){
+ let U=null;
+ for(let j=1;j<path.length;j++){
+  const a=path[j-1],b=path[j],D=unit(sub(b,a)),l=hypot(...sub(b,a));
+  U=unit(cross(D,U?cross(U,D):abs(D[2])>.95?[0,1,0]:[0,0,1]));
+  const V=cross(D,U),m=max(1,Math.ceil(l/grainSize));
+  for(let k=0;k<m;k++){
+   const u=(j-1+k/m)/(path.length-1),r=typeof radius==='function'?radius(u):radius;
+   const p=mix(a,b,k/m),n=max(5,Math.ceil(T*r/grainSize)),shift=rand();
+   for(let i=0;i<n;i++){
+    const angle=T*(i+shift)/n,N=add(mul(U,cos(angle)),mul(V,sin(angle)));
+    grain(add(p,mul(N,r)),N,mat,.97,p,u);
+   }
+  }
+ }
+}
+function curve(n,fn){return Array.from({length:n+1},(_,i)=>fn(i/n))}
+const ball=(p,r,mat=0)=>oval(p,r,r,r,mat);
+const longBone=(a,b,r)=>{tube([a,b],u=>r*(.77+1.1*abs(2*u-1)**5),0);ball(a,r*1.38);ball(b,r*1.38)};
+function skull(){
+ for(const encoded of Object.values(bones)){
+  const bytes=Uint8Array.from(atob(encoded),v=>v.charCodeAt(0)),v=new DataView(bytes.buffer);
+  for(let i=0;i<v.byteLength;i+=9){
+   const p=[0,1,2].map(k=>v.getInt16(i+k*2,true)/32);
+   grain([p[0]*.84,1680+p[1]*.84,p[2]*.79],unit([6,7,8].map(k=>v.getInt8(i+k))),0);
+  }
+ }
+}
+joint=1;skull();joint=0;
+for(let i=0;i<24;i++){
+ const y=960+i*26,z=-43-20*sin(i*.21);
+ oval([0,y,z],i>19?15:22,12,19,0);
+ tube([[0,y,z],[0,y-9,z-27]],6,0);
+}
+tube([[0,1230,86],[0,1415,93]],13,0);
+for(const s of [-1,1]){
+ for(let k=0;k<11;k++){
+  const y=1446-k*22,w=92+58*sin((k+1)*PI/14);
+  tube(curve(30,t=>[s*(13+(w-13)*sin(t*(k>8?2.35:PI))),y-39*t-25*sin(PI*t),-68+157*(1-cos(t*PI))*.5]),u=>5+2*sin(u*PI),0,2.8);
+ }
+ tube([[0,1414,89],[s*78,1435,95],[s*163,1461,28],[s*193,1454,0]],9,0);
+ oval([s*82,1365,-77],56,79,13,0);
+ oval([s*77,1007,-36],67,67,23,0);
+ tube([[0,978,-52],[s*112,992,-35],[s*90,928,0],[s*50,875,32],[0,902,62]],18,0);
+ tube([[0,901,62],[s*94,952,12]],14,0);
+}
+function hands(s,w,skin){
+ const mat=skin?6:0;
+ if(skin)oval(add(w,[s*10,-43,2]),33,58,20,mat);
+ for(let f=0;f<5;f++){
+  const x=s*(f-1.5)*14;
+  let q=add(w,[x*.3,-10,0]);
+  const root=add(w,[x,-78,6]);
+  if(!skin)longBone(q,root,4.2);
+  q=root;
+  if(f===4)q=add(w,[-s*21,-20,10]);
+  for(let j=0;j<3;j++){
+   const p=add(q,[f===4?-s*9:s*(f-1.5)*1.9,-[30,22,16][j]*(f===3?.73:f===4?.82:1),f===4?7:6-j*7]);
+   if(skin){tube([q,p],7.8-j*.7,6,2.4);ball(p,7.5-j*.65,6)}else longBone(q,p,3.9-j*.45);
+   q=p;
+  }
+ }
+}
+function limbs(s){
+ const side=s<0?'L':'R',get=k=>J[k+side],A=get('shoulder'),B=get('elbow'),C=get('wrist'),D=get('hip'),E=get('knee'),G=get('ankle');
+ const j=s<0?2:4;
+ if(!layer){
+  joint=j;longBone(A,B,17);ball(A,30);
+  joint=j+1;
+  for(let m of [-1,1])longBone(add(B,[m*10,0,0]),add(C,[m*13,0,0]),9);
+  hands(s,C,false);
+  joint=0;longBone(D,E,21);ball(E,33);oval(add(E,[0,0,34]),22,24,12,0);
+  longBone(E,G,17);longBone(add(E,[s*27,-18,0]),add(G,[s*17,-4,0]),7);
+  oval([G[0],48,-10],31,36,46,0);
+  for(let i=-2;i<=2;i++){
+   const a=[G[0]+i*16,25,100],b=add(a,[s*7,0,43-i*s*3]);
+   longBone(G,a,7);longBone(a,b,6);
+  }
+ }else if(layer===1){
+  for(let k=0;k<4;k++){
+   const field=F[(s<0?0:2)+(k%2)+(k>=2?4:0)];
+   joint=k>=2?0:j+k;tw=field.twist;
+   for(let h=0;h<2;h++){
+    for(let m=0;m<7;m++){
+     const path=field.paths[h].map((p,i)=>{
+      const mid=mix(field.paths[0][i],field.paths[1][i],.5),q=sub(p,mid),theta=(m-3)*.16;
+      return add(mid,[2*q[0]*cos(theta)-2*q[2]*sin(theta),2*q[1],2*q[0]*sin(theta)+2*q[2]*cos(theta)]);
+     });
+     tube(path,2.8,h?1:2,2.6);
+    }
+   }
+  }
+ }else{
+  function segment(a,b,width,depth,offset,mat,profile,spin){
+   tw=spin;
+   form(profile.map(([u,g,dx=0,dz=0])=>{const [x,y,z]=mix(a,b,u);return [y,x+s*(offset[0]+dx),z+offset[1]+dz,width*g,depth*g]}).reverse(),mat,{groove:layer===2?.32:.04,spin,step:3.55,shape:(p,a,u)=>{
+    const bulge=(layer===2?4:2.5)*cos(2*(a-spin*T*u))*sin(PI*u);
+    p[0]+=bulge*cos(a);p[2]+=bulge*sin(a);
+   }});
+  }
+  const base=s<0?0:2,flex=[[0,.1],[.14,.63],[.42,1],[.64,.93],[.9,.4],[1,.08]];
+  joint=j;
+  if(layer===2){
+   segment(A,B,38,30,[1,28],3,flex,F[base].twist);segment(A,B,42,35,[6,-25],11,flex,-F[base].twist);
+   oval(add(A,[s*6,-19,0]),58,84,65,4,{groove:.32});
+  }else segment(A,B,58,64,[0,0],6,[[-.16,.1,-6],[-.1,.75,-5],[.04,1.1],[.23,1.02],[.38,.86],[.58,.86,0,3],[.8,.68],[1,.62],[1.06,.36]],F[base].twist);
+  joint=j+1;
+  if(layer===2){
+   for(let h=-1;h<=1;h++)segment(B,C,23,31,[h*20,h===0?19:-4],h===0?4:3,[[0,.35],[.2,1],[.43,.9],[.8,.37],[1,.12]],F[base+1].twist*.45);
+   tube([mix(B,C,.42),C],10,5);
+  }else segment(B,C,43,46,[0,0],6,[[-.06,.4],[.04,.89],[.22,1.04],[.4,.95],[.76,.68],[1,.57],[1.05,.41]],F[base+1].twist);
+  if(layer===3)hands(s,C,true);
+  joint=0;
+  if(layer===2){
+   for(let h=-1;h<=1;h++)segment(D,E,41,46,[h*36,h===0?31:6],h===0?4:3,flex,F[base+4].twist*.42);
+   segment(D,E,60,46,[0,-38],11,flex,-.32*s);
+   for(const h of [-1,1])segment(E,G,31,40,[h*21,-24],3,[[0,.12],[.18,.87],[.32,1],[.58,.68],[.86,.17],[1,.07]],F[base+5].twist*.4);
+   segment(E,G,24,23,[s*10,21],4,flex,.22*s);
+   tube([add(mix(E,G,.55),[0,0,-33]),add(G,[0,0,-25])],10,5);
+  }else{
+   segment(D,E,85,89,[0,0],6,[[-.13,.27],[.06,1.03],[.28,1.02,0,4],[.5,.92,0,10],[.78,.68],[.95,.55],[1.06,.39]],.28*s);
+   oval(add(E,[0,0,30]),32,39,21,6);segment(E,G,53,58,[0,0],6,[[-.08,.44],[.02,.84],[.18,.99,0,-9],[.33,1.12,0,-11],[.53,.93,0,-9],[.78,.62],[1,.56],[1.1,.49]],.26*s);
+   form([[3,G[0],44,44,109],[23,G[0],45,48,114],[42,G[0],38,45,98],[68,G[0],7,35,58],[100,G[0],0,26,23]],6);
+   for(let f=0;f<5;f++)oval([G[0]+s*(f-2)*17,18,145-f*4],11,14,23,6);
+  }
+ }
+ joint=0;
+}
+for(const s of [-1,1])limbs(s);
+const first=count;layer=1;
+for(const s of [-1,1])limbs(s);
+for(let i=8;i<12;i++)for(let h=0;h<2;h++){
+ tw=F[i].twist;
+ const path=F[i].paths[h];
+ for(let m=0;m<7;m++)tube(path.map((q,k)=>{
+  const mid=mix(path[k],F[i].paths[1-h][k],.5);
+  return add(mid,mul(sub(q,mid),(i===10?.96:1.8)+.1*m));
+ }),2.75,1+h,2.8);
+}
+const cut=[0,count];
+for(layer=2;layer<=3;layer++){
+ const bronze=layer===3,m=bronze?6:3;
+ tw=F[11].twist;
+ form([[887,0,-9,122,76],[1000,0,-5,148,101],[1100,0,0,124,92],[1190,0,-5,134,97],[1320,0,-7,175,114],[1400,0,-6,184,111],[1465,0,-9,174,85],[1490,0,-10,125,73],[1540,0,-11,58,59],[1630,0,-11,51,53]],bronze?6:11,{groove:bronze?.04:.28});
+ for(const s of [-1,1]){
+  limbs(s);
+  tw=s*F[8].twist;
+  const opt={groove:bronze?.04:.4};
+  oval([s*87,1379,bronze?52:78],85,66,bronze?62:55,m,opt);
+  oval([s*88,1380,-74],92,105,49,m,opt);
+  for(let k=0;k<4;k++)oval([s*36,1278-65*k,bronze?72-k*2:87-k*2],40,38,bronze?31:36,k%2?m:bronze?6:4,opt);
+  for(let i=0;i<3;i++)tube([[s*(150-i*9),1314-i*47,44],[s*85,1214-i*55,75]],u=>4+(bronze?7:20)*sin(PI*u),bronze?6:4);
+  tube([[s*54,1630,3],[s*38,1530,41],[s*15,1469,65]],u=>7+6*sin(u*PI),bronze?6:5);
+  tube([[s*8,1452,78],[s*95,1464,71],[s*187,1470,26]],bronze?8:11,bronze?6:5);
+ }
+ // Wrapped linen, raised hem and narrow gold selvedge
+ const cloth=[[740,0,0,191,111],[788,0,0,194,118],[907,0,-6,190,124],[981,0,-5,164,117],[1030,0,0,148,109]];
+ form(cloth,7,{shape:(p,a,u)=>{p[2]*=1+.63*cos(a)**2;p[1]+=22*cos(a)*(1-u);p[2]+=6*sin(16*a+4*u)}});
+ for(const [y,w,d] of [[751,192,113],[1003,161,117],[1023,153,115]])tube(curve(100,a=>[w*cos(T*a),y+(y<800?22:6)*cos(T*a),d*sin(T*a)*(1+.63*cos(T*a)**2)+(y<800?6*sin(16*T*a):0)]),4,10);
+ cut.push(count);
+}
+layer=3;joint=1;tw=.34;
+form([[1563,0,56,14,21],[1572,0,41,38,47],[1597,0,16,59,72],[1630,0,4,68,85],[1664,0,4,77,88],[1679,0,1,75,80],[1696,0,0,77,94],[1737,0,-3,77,87],[1770,0,-6,58,68],[1791,0,-8,8,10]],6,{step:2});
+form([[1635,0,90,10,9],[1644,0,98,15,18],[1652,0,100,10,19],[1699,0,84,9,9]],6,{step:1.6});
+for(let s of [-1,1]){
+ oval([s*77,1647,0],13,26,15,6);
+ oval([s*28,1677,81],16,6,6,9,{step:1.7});
+ oval([s*28,1676,84],12,4,5,10,{step:1.6});
+ ball([s*27,1677,89],4,9);
+ tube([[s*8,1691,90],[s*33,1696,86],[s*56,1690,64]],6,8,1.8);
+ tube([[0,1611,89],[s*8,1613,91],[s*25,1609,83]],4,11,1.7);
+ tube([[0,1607,91],[s*24,1608,83]],2,9,1.4);
+}
+oval([0,1602,88],19,5,6,6,{step:2});
+oval([0,1734,-20],85,65,92,8);
+for(let i=0;i<22;i++){
+ const a=T*i/22;
+ tube(curve(16,u=>{const f=a+.64*u,r=cos(1.55*u);return [83*r*cos(f),1691+41*sin(a)+(114-41*sin(a))*sin(1.55*u),-7+94*r*sin(f)]}),u=>12-7*u,8);
+}
+cut[3]=count;
+const W=820,H=721,panel=document.createElement('canvas');panel.width=W;panel.height=H;
+const pen=panel.getContext('2d'),img=pen.createImageData(W,H),pixels=new Uint32Array(img.data.buffer),depth=new Float32Array(W*H);
+let turn=0,mag=1,auto=true;
+const offsets=[-5,5,-5*W,5*W,-9*W-8,-9*W+8];
+function paint(t,selected,progress,parts,chosen){
+ const pose=selected?0:smo((t-18.4)/3.1),yaw=turn+(auto?.27*sin(t*.31)-.19+.77*pose:0),C=cos(yaw),S=sin(yaw),scale=.358*mag,
+ cx=407-93*pose,cy=697+(mag-1)*644,ax=cos(.77*pose),ay=sin(.77*pose),ex=cos(-2.12*pose),ey=sin(-2.12*pose),hx=cos(.51*pose),hy=sin(.51*pose);
+ pixels.fill(0);depth.fill(-1e5);
+ const r=mag>1.5?3:mag>1.08?2:1;
+ const end=(t<2.1?first:t<6.4?cut[1]:t<12?cut[2]:count)*stride;
+ ctx.clearRect(0,0,1440,900);ctx.save();ctx.translate(935,369);
+ ctx.strokeStyle='#caae723c';ctx.lineWidth=1;
+ for(const rad of [289,304]){ctx.beginPath();ctx.arc(0,0,rad,0,T);ctx.stroke()}
+ for(let i=0;i<120;i++){ctx.beginPath();ctx.moveTo(305,0);ctx.lineTo(i%5?309:317,0);ctx.stroke();ctx.rotate(T/120)}
+ ctx.beginPath();ctx.ellipse(0,326,208,22,0,0,T);ctx.fillStyle='#010c136b';ctx.fill();ctx.stroke();ctx.restore();
+ const ranges=selected?selected.map(k=>[parts[k].start*stride,parts[k].end*stride,k]):[[(t>17.8?cut[2]:0)*stride,end,-1]];
+ for(const [lo,hi,id] of ranges){
+ const alpha=!selected||chosen.size===1?255:id===0?65:id===10?41:205;
+ for(let i=lo;i<hi;i+=stride){
+  if(!selected&&i===first*stride&&t>11.1)i=cut[1]*stride;
+  const birth=selected?-1:grains[i+13],age=t-birth,phase=grains[i+11];
+  if(!selected&&(age<0||birth<12&&t>16.4+phase*1.35||birth>0&&birth<6&&t>9.3+phase*1.8))continue;
+  let x=grains[i],y=grains[i+1],z=grains[i+2],nx=grains[i+3],ny=grains[i+4],nz=grains[i+5];
+  const j=grains[i+8],q=selected?1-smo((progress-(1800-y)/2250-phase*.06)/.14):birth<0?0:1-smo(age/1.38);
+  if(selected&&q===1)continue;
+  if(q){
+   const a=grains[i+9],b=grains[i+10],spin=grains[i+12],f=q*(spin*T+Math.sign(spin)*1.7),c=cos(f),s=sin(f),xx=x-a,zz=z-b,
+   l=q*(85+165*phase),angle=f+phase*4.2;
+   x=a+c*xx-s*zz+l*cos(angle);z=b+s*xx+c*zz+l*sin(angle);y-=q*(80+phase*163);
+  }
+  if(pose&&j===1){let u=x;x=hx*u+hy*z;z=hx*z-hy*u;u=nx;nx=hx*u+hy*nz;nz=hx*nz-hy*u}
+  if(pose&&j>=4){
+   if(j===5){
+    let v=y-J.elbowR[1];y=J.elbowR[1]+ex*v-ey*z;z=ey*v+ex*z;v=ny;ny=ex*v-ey*nz;nz=ey*v+ex*nz;
+   }
+   const u=x-J.shoulderR[0],v=y-J.shoulderR[1],n=nx;
+   x=J.shoulderR[0]+ax*u-ay*v;y=J.shoulderR[1]+ay*u+ax*v;nx=ax*n-ay*ny;ny=ay*n+ax*ny;
+  }
+  const X=floor(cx+scale*(C*x+S*z)),Y=floor(cy-scale*y),Z=C*z-S*x;
+  if(X<r||Y<r||X>=W-r||Y>=H-r)continue;
+  const p=Y*W+X;
+  if(depth[p]>Z+12)continue;
+  const u=nx*C+nz*S,v=nz*C-nx*S,mat=grains[i+6],rgb=palette[mat],
+  light=(.27+.82*max(0,.58*v+.64*ny-.5*u)+.29*max(0,-ny)) *grains[i+7],
+  rim=max(0,u*.94-v*.31+.17*ny)**3,spec=max(0,.878*v+.37*ny-.3*u)**25*(mat===6?108:48),
+  glow=mat===1||mat===2?.48:0,
+  col=(l,k,g)=>min(255,floor(l*(light+glow)+spec+k*rim+q*g)),
+  color=(alpha<<24)|(col(rgb[2],161,82)<<16)|(col(rgb[1],135,156)<<8)|col(rgb[0],68,221);
+  const size=q>.35?0:r;
+  for(let k=-size;k<=size;k++)for(let m=-size;m<=size;m++){
+   const o=p+k*W+m;if(depth[o]<Z){depth[o]=Z;pixels[o]=color}
+  }
+ }
+ if(selected){pen.putImageData(img,0,0);ctx.drawImage(panel,528,0);pixels.fill(0);depth.fill(-1e5)}
+ }
+ if(selected)return;
+ for(let p=W*9;p<depth.length-W*9;p++){
+  const z=depth[p];if(z<-9999)continue;
+  let shade=0;
+  for(const offset of offsets){
+   const d=depth[p+offset]-z;if(d>10&&d<180)shade+=.091;
+  }
+  if(shade){const k=4*p;for(let c=0;c<3;c++)img.data[k+c]*=1-shade}
+ }
+ pen.putImageData(img,0,0);ctx.drawImage(panel,528,0);
+}
+const stops=[
+ [0,0,'Skeleton','The frame','The joints set the proportions. Turn the figure to see the spine behind the ribs and the two bones in each forearm.'],
+ [2.1,6.39,'Taiji','Opposite turns','Follow gold and turquoise from shoulder to wrist. Each pair winds around one bone axis. The other arm reverses the turn.'],
+ [6.4,11.98,'Muscle','Bundles of fibres','Copper gathers along the limbs. The same turns guide the grain of the muscle groups, narrowing toward the joints.'],
+ [12,18.35,'Surface','Cast in bronze','Bronze settles over the muscle groups. Look for the ridges of the collarbones and the paired forms of the chest beneath the finish.'],
+ [18.4,23.9,'Motion','The gesture','The shoulder lifts, the elbow bends and the head turns. The bronze follows the joints that began the study.']
+];
+if(parent!==window)document.querySelector('header').style.visibility='hidden';
+const params=new URLSearchParams(location.search),send=moj=>{if(parent!==window)parent.postMessage({moj},'*')};
+const inside=params.has('room')?params.get('room')==='within':document.title.includes('Within');
+document.title=(inside?'Within':'The Weave')+' · Mojulo';
+const other=document.createElement('button');
+other.textContent=inside?'The Weave ↗':'Within ↗';
+other.onclick=()=>{params.set('room',inside?'weave':'within');location.search=params.toString()};
+if(parent===window)document.querySelector('footer').append(other);
+if(inside){
+/*inside*/
+return;
+}
+let t=0,running=!params.has('still'),last=performance.now(),active=-1;
+function update(){
+ const k=stops.findLastIndex(x=>t>=x[0]);
+ if(active!==k){
+  active=k;$('heading').textContent=stops[k][3];$('words').textContent=stops[k][4];$('tag').textContent='0'+(k+1)+'  /  05     ·     STUDY IN FORM';
+  Array.from($('stops').children).forEach((b,i)=>b.classList.toggle('on',i===k));
+ }
+ $('clock').textContent=t.toFixed(1)+' / 24 s';$('scrub').value=t;$('play').textContent=running?'Pause':t===24?'Replay':'Play';paint(t);
+}
+function seek(time,go=false){t=min(24,max(0,time));running=go;last=performance.now();update()}
+stops.forEach(([start,time,label],i)=>{const b=document.createElement('button');b.innerHTML='<i>0'+(i+1)+'</i>'+label;b.onclick=()=>seek(time);$('stops').append(b)});
+$('scrub').oninput=e=>seek(+e.target.value);
+$('play').onclick=()=>seek(t===24?0:t,!running);
+$('restart').onclick=()=>{mag=1;auto=true;turn=0;seek(0,true)};
+$('reset').onclick=()=>{mag=1;turn=0;auto=false;update()};
+$('zoom').onclick=()=>{mag=mag===1?2.23:1;update()};
+let drag=null;
+art.onpointerdown=e=>{drag=e.clientX;art.setPointerCapture(e.pointerId)};
+art.onpointermove=e=>{if(drag!==null){turn+=(e.clientX-drag)*8/art.clientWidth;drag=e.clientX;update()}};
+art.onlostpointercapture=()=>drag=null;
+art.onwheel=e=>{e.preventDefault();mag=min(2.4,max(1,mag-e.deltaY*.002));update()}; 
+document.onpointerdown=()=>send('tour-touch');
+window.addEventListener('message',e=>{if(e.source!==parent)return;if(e.data?.moj==='tour-play')seek(0,true);if(e.data?.moj==='tour-stop')seek(t)});
+function tick(now){if(running){t=min(24,t+max(0,now-last)/1000);if(t===24){running=false;send('tour-end')}update()}last=now;requestAnimationFrame(tick)}
+window.exhibit={seek,count,cut};seek(0,running);send('tour-ready');requestAnimationFrame(tick);
+})();
+</script></html>

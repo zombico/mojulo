@@ -4,7 +4,7 @@
   "name": "Create a hero — a human character on the ring grammar: silhouette, colour, face, hair, detail, adornment",
   "summary": "The human register of the creature loop. A HERO is a ring plan on the vajra rest skeleton: joints from a cast word, rings along them, one style register for every ring, a palette by group, and a head worn as an include whose face and hair are data on the detail core. The loop nails the COLOURED SILHOUETTE in one art style first, then the face and the hair, then the body detail and the adornment by word (the dragon's passes with the hero's parameters: a clothed body, a kit whose every signature the ledger must justify), then locks.",
   "valueHook": "Turn a sentence into a rigged, watertight human character that reads at thumbnail size in one consistent art style — low-poly, round, chamfered or boxy — with an expressive face and a hairstyle, that plays its clips on the World page and exports skinned, by editing numbers instead of sculpting.",
-  "version": 1,
+  "version": 2,
   "category": "substrate",
   "tier": "judge",
   "requires": {
@@ -126,6 +126,18 @@ through `create_character({ as: 'hero', spec: { cast, register, tune } })`; its 
             mentor / kid / stoic; face and hair traits; poses), then add or peel ONE word with
             `set /hero/look`, and fine-tune on top with `/hero/face/<control>`. For a shonen lead's energy set `/hero/genki` (0 … 1):
             one amount over the body, the face, the hair, the expression and the stand (the layered manual: GENKI).
+            For permanent anime markings use `faceMarks: ['scar-eye-left', 'cheek-stripes']` or a
+            mark like `{ motif: 'diamond', anchor: 'forehead', colour: '#b73852', scale: 0.8 }`.
+            Marks switch on the painted face. Replace `/hero/faceMarks` with [] to clear them.
+            For on-model changes give the anime hero a `henshin` map keyed by local names. Each entry can
+            set palette slots (Skin for all exposed skin), hair, expression, eye/brow sculpt, eyeEffect
+            (ring, slit, star, halo, flare) and a complete faceMarks list. Omitted controls inherit from base.
+            Select with `henshinState` and restore with `base`. Eye effects and marks enable painted faces
+            throughout. See docs/anime-face-principles.md for one-eye effects and the timed reveal.
+            For local anatomy changes add formWarps to the named appearance. Set horns, chinSpikes,
+            browRidges and ears independently from 0 to 1. Palette Horn colours horns and the chin spike.
+            Start at get_solid_vocab({ id: "layered", section: "hero-anime" }) for modern-anime, physiques,
+            eyes, arrangements, named changes and review. Read hero.design before revising the same ref.
             The head's CAST is `animeStyle`, Shonen High by default (`shonen-high`, high-school-sized and
             action-themed; `z-fighter`, a grown martial hero; `school-kid-hero`, a schoolkid), under the look and the
             own words; any game fields any cast (the layered manual: ANIME HEAD CASTS).
@@ -202,6 +214,15 @@ through `create_character({ as: 'hero', spec: { cast, register, tune } })`; its 
             bolder or drop the adornment; and `hero.dress.clearance`: nothing sinks into the body at
             a dial extreme you will use. One accent colour; asymmetry tells the story.
 
+            For a Sand armor study, retain the actor's scale, stance, weapon hand and signature
+            from the current recipe. Keep the joint and garment plan. Split rigid shells at
+            bends. Group unique plates by material, mirror pairs and order one orthographic
+            atlas with the sheet command in scripts/praetor-sand/README.md. Give the face,
+            heraldry and weapon the
+            clearest silhouettes. Fit moving cloth and suspended accessories separately.
+            Compare a matched view, reverse and guard before requesting a missing profile.
+            The standalone Sand player is a visual study. Keep the combat rig as the authority.
+
 8. LOOK     measure_solid({ ref }) → closure per part, size, the EXPOSURE ledger: both eyes must
             `reads` from the frontal and a three-quarter view, the hair from the back; anything
             `buried` is moved, not shipped.
@@ -214,7 +235,7 @@ through `create_character({ as: 'hero', spec: { cast, register, tune } })`; its 
             / `wave`. Play `walk` and `wave` on the World page; the feet stay planted, the pauldron
             stays on the torso while the arm moves beneath it, the bracer rides its forearm.
             export_model({ ref, format: 'glb', skinned: true, clips: '_all' }) ships it.
-            STAND: `/hero/gesture` → `relaxed` (the anime hero's default), `hand-on-hip`, `guard`,
+            STAND: `/hero/gesture` → `relaxed` (the anime hero's default), `proud`, `reserved`, `hand-on-hip`, `guard`,
             pose words or a list; `rest` for none. Read `hero.gesture` before accepting: the
             hand clearance and the free sole within a few millimetres; judge the silhouette at
             256 px ¾, not the numbers alone.
@@ -248,6 +269,8 @@ into the patch).
 Paste `hero.plan.json` after it. The worker's answer is the plan; mint it with `plan_audit`.
 
 ## Art direction — the read the numbers serve
+
+For a hero staged in a World, read get_catalyst({id:"vexar",stage:"portrait"}) for Cels facial drawing. Keep these settings on the World sketch and preserve the hero geometry.
 
 1. **Primary masses first.** Three head/body ratios and shoulder widths in silhouette, front / profile /
    three-quarter, before a face dial moves. Long intentional planes come from the register and `e`, not from

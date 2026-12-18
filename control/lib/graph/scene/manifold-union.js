@@ -109,7 +109,7 @@ function shellToManifold(wasm, positions, colors) {
  * `faces`: the unioned solid as the standard face list (triangles padded to
  * [a,b,c,c] quads with per-corner `cornerFills`), ready for facesToStl / 3mf.
  * `stats`: { shells, unioned, non_manifold: [{ name, error }], volume, genus,
- * triangles, vertices } — volume in cubic world units; `unioned` counts the closed
+ * triangles, vertices, components } — volume in cubic world units; `unioned` counts the closed
  * COMPONENTS fed to the union (a shell decomposes into its connected parts first).
  */
 export async function unionShells(shells) {
@@ -121,15 +121,20 @@ export async function unionShells(shells) {
   const parts = [];
   const nonManifold = [];
   for (const s of shells) {
-    if (!s || !s.positions || !s.positions.length) continue;
+    if (!s?.positions?.length || s.positions.length % 9) {
+      nonManifold.push({ name: s?.name || 'shell', error: 'invalid triangle buffer' });
+      continue;
+    }
     const r = shellToManifold(wasm, s.positions, s.colors || null);
     if (!r.manifold) { nonManifold.push({ name: s.name || 'shell', error: r.error }); continue; }
     // A shell (the base set especially) is usually SEVERAL closed components that overlap —
     // a multi-component mesh is "manifold" without resolving its overlaps (volumes just add),
     // so split into connected components first; the union below resolves them for real.
     const comps = r.manifold.decompose();
-    if (comps.length <= 1) parts.push({ name: s.name, m: r.manifold });
-    else {
+    if (comps.length <= 1) {
+      for (const c of comps) c.delete();
+      parts.push({ name: s.name, m: r.manifold });
+    } else {
       comps.forEach((c, i) => parts.push({ name: `${s.name}#${i}`, m: c }));
       r.manifold.delete();
     }
@@ -164,7 +169,13 @@ export async function unionShells(shells) {
       if (!flat) face.cornerFills = fills;
       faces.push(face);
     }
+    // Count output surface components separately from the number fed to CSG.
+    // A closed internal cavity can also have its own boundary.
+    const boundaries = result.decompose();
+    const components = boundaries.length;
+    for (const boundary of boundaries) boundary.delete();
     const stats = {
+      components,
       shells: shells.length,
       unioned: parts.length,
       non_manifold: nonManifold,

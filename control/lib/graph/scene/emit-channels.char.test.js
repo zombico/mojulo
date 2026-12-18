@@ -1,3 +1,11 @@
+// Integration 2026-12-17: action-hero and kitchen-sink include both the pre-draw budget and the revised moment lighting.
+// Re-pinned 2026-12-17 (the pixel budget's verdict before the draw): the 16 fixtures played live that carry the budget
+// (controllable, controllable-lock, action-hero, controllable-shadows, cast-shadows, live-shadows-actors,
+// live-shadows-both, controllable-smoke, controllable-figure, controllable-hangar, seat-lobby, fx, shoot-live,
+// toon-ink-controllable, toon-ink-fx, kitchen-sink). Their loop calls `__budget(t)` before the frame's render, not
+// after it, and the budget's block says why; checked by diff on a played page: the call moved, its comment, nothing else.
+// Re-pinned seven pages for the sky star and sprite light profiles and the moment channel embedded by action-hero and the kitchen sinks.
+// Re-pinned the 18 controllable pages for planted walkers keeping their stride through braking.
 // Re-pinned 2026-12-15 for the 18 pages embedding the shared controllable runtime.
 // Guard gamepad reads and suspend hostile actions when the frame director holds control.
 // Re-pinned 2026-12-14 for frame wingmen. Only mission embeds the changed sceneThings radar filter.
@@ -1239,6 +1247,9 @@ const sha = (s) => createHash('sha256').update(s).digest('hex');
 // plays as it did. The eighteen fixtures that embed the controllable runtime re-pinned with it.
 // Re-pinned 2026-12-05 (1129-rc merged into 1204-galaxy-boy-fix): every fixture that embeds the controllable or the
 // mana-ui runtime. Each page carries both sides' changes at once, each said above; neither changes how a fixture plays.
+// Re-pinned 2026-12-17 after comparing all 93 generated pages. Five contest pages embed
+// shared finish precision, tie handling and athlete reactions. Holo embeds the revised
+// board, charge display and camera. The other 87 pages match the consolidated branch.
 describe('emitThreeWorld characterization (byte-level pin over the fixture matrix)', () => {
   it.each(EMIT_FIXTURES.map(([name]) => name))('%s emits byte-identically', (name) => {
     const [, opts] = EMIT_FIXTURES.find(([n]) => n === name);

@@ -98,7 +98,7 @@ describe('the stats of a turn sport and a meet', () => {
     const race = { r: [{ id: 'r1' }, { id: 'r2' }], ...log({ kind: 'gun' }, { kind: 'finish', who: 'r2', t: 10.123 }, { kind: 'finish', who: 'r1', t: 10.5 }, { kind: 'over', placings: [{ who: 'r2', place: 1 }, { who: 'r1', place: 2 }] }) };
     const st = contestStats(race, 'meet');
     expect(st.rows.map((r) => r.id)).toEqual(['time', 'place']);
-    expect(val(st, 'time')).toEqual({ r1: 10.5, r2: 10.12 }); expect(val(st, 'place')).toEqual({ r1: 2, r2: 1 });
+    expect(val(st, 'time')).toEqual({ r1: 10.5, r2: 10.123 }); expect(val(st, 'place')).toEqual({ r1: 2, r2: 1 });
     expect(contestStats({ ...race, calls: [...race.calls, { kind: 'clip', who: 'r1', f: 1 }] }, 'meet').rows.map((r) => r.id)).toContain('clips');
     const jump = { r: [{ id: 'r1' }], ...log({ kind: 'takeoff', who: 'r1', v: 9 }, { kind: 'mark', who: 'r1', value: 6.1, foul: false }, { kind: 'mark', who: 'r1', value: 7, foul: true }) };
     const sj = contestStats(jump, 'meet');

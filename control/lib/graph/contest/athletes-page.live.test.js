@@ -3,6 +3,7 @@
 // and plays on without a page error; given none, it draws its own figures. MOJULO_SHOTS=<dir> keeps a frame of each.
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { join } from 'node:path';
+import { holoArenaData } from '../tabletop/holo-arena.js';
 import { meetArenaData } from './meet-arena.js';
 import { matchArenaData } from './match-arena.js';
 import { turnsArenaData } from './turn-arena.js';
@@ -20,7 +21,8 @@ beforeAll(async () => {
   try { exe = await resolveChromium({ allowFetch: false }); } catch { return; }
   browser = await launchChromium({ executablePath: exe, headless: true, args: CHROMIUM_WEBGL_ARGS });
   // two characters as create_character's hero door makes them: the default male and female heroes
-  bodies = { him: await characterBody({ kind: 'layered', hero: heroRecord({ cast: 'male' }) }), her: await characterBody({ kind: 'layered', hero: heroRecord({ cast: 'female' }) }) };
+  const make = (cast) => characterBody({ kind: 'layered', hero: heroRecord({ cast }) }, { fight: [] });
+  bodies = { him: await make('male'), her: await make('female') };
 }, 120000);
 afterAll(async () => { if (browser) await browser.close().catch(() => {}); });
 
@@ -33,7 +35,7 @@ async function play(key, probe, data, seconds, name) {
   await page.waitForFunction((p) => window[p] && window[p].phase !== undefined, { timeout: 20000 }, probe);
   await page.evaluate(([p, s]) => window[p].run(s), [probe, seconds]);
   await new Promise((r) => setTimeout(r, 400));
-  const athletes = await page.evaluate((p) => window[p].athletes(), probe);
+  const athletes = await page.evaluate((p) => p === '__mojHolo' ? window[p].characters() : window[p].athletes(), probe);
   if (SHOTS) await page.screenshot({ path: join(SHOTS, `athletes-${name}.png`) });
   await page.close();
   return { athletes, errors };
@@ -61,3 +63,36 @@ describe('the sports\' athletes on the World page', () => {
     expect(out.athletes).toBe(0);
   }, 120000);
 });
+
+it('the same creator bodies take the two seats at the board, in seat order', async () => {
+  if (!browser) return;
+  const characters = ['her', 'him'];
+  const data = holoArenaData({ game: 'checkers', characters, players: 0 }, { bodies });
+  const out = await play('holo', '__mojHolo', data, 4, 'duelists');
+  expect(out.errors).toEqual([]);
+  expect(out.athletes).toEqual(characters);
+}, 120000);
+
+it('keeps creator bodies in the directed page as well as the native World', async () => {
+  if (!browser) return;
+  const { meetManifest } = await import('./meet-arena.js');
+  const { holoManifest } = await import('../tabletop/holo-arena.js');
+  const { worldProgramme } = await import('../broadcast/world-programme.js');
+  const seats = ['her', 'him'];
+  for (const [key, make, data, words, expected] of [
+    ['meet', meetManifest, meetArenaData, { event: 'hurdles', lanes: 3, athletes: seats }, 3],
+    ['holo', holoManifest, holoArenaData, { game: 'chess', characters: seats }, seats],
+  ]) {
+    const spec = { ...words, venue: 'olympic', players: 0, broadcast: { direction: 'anime' } };
+    const payload = { [key]: data(spec, { bodies }) };
+    payload[key].programme = worldProgramme(make(spec), payload);
+    // Sample the isolated host inside the test only. A broken decoder quietly falls back to sticks.
+    const html = emitThreeWorld({ ...payload, inline: true }).replace('frame(prev)', 'window.drawn = active.api.characters?.() ?? active.api.athletes();frame(prev)');
+    const page = await browser.newPage();
+    try {
+      await page.setContent(html, { waitUntil: 'domcontentloaded' });
+      await page.waitForFunction(() => window.drawn !== undefined, { timeout: 30000 });
+      expect(await page.evaluate(() => window.drawn)).toEqual(expected);
+    } finally { await page.close(); }
+  }
+}, 120000);

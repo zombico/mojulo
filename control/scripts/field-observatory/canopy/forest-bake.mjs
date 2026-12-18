@@ -1,0 +1,8 @@
+import {build} from 'vite';
+import {readFile,writeFile} from 'node:fs/promises';
+import {fileURLToPath} from 'node:url';
+const local=f=>fileURLToPath(new URL(f,import.meta.url));
+const [result]=await build({configFile:false,publicDir:false,build:{write:false,minify:false,lib:{
+  entry:local('forest.js'),name:'Forest',formats:['iife']}}});
+await writeFile(process.argv[2]||'Forest.html',(await readFile(local('forest.html'),'utf8'))
+ .replace('/*code*/',()=>result.output[0].code.replaceAll('</script','<\\/script')));

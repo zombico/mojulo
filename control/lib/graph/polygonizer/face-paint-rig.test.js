@@ -19,6 +19,59 @@ const rig = paintFaceRig(female.m, female.mesh, paint);
 const groupOf = (t) => (t.startsWith('blink') ? `eye${t.at(-1)}` : t.startsWith('brow') ? `brow${t.at(-1)}` : 'mouth');
 
 describe('the painted face in motion', () => {
+  it('selects one named mouth tile while keeping the earlier painted vocabulary intact', () => {
+    expect(rig.K.mouthDrawings).toBeUndefined();
+    const { m, mesh } = built({ cast: 'female', look: 'heroine', animeStyle: 'modern-anime', painterly: true });
+    const modern = paintFaceRig(m, mesh, facePaintOf(mesh, m.recipe.palette));
+    const { meta, targets, K } = modern;
+    expect(Math.max(modern.pack.atlas.w, modern.pack.atlas.h)).toBeLessThanOrEqual(4096);
+    const mouths = w => targets.filter((name, i) => name.startsWith('mouthDrawn') && w[i]);
+    const vowels = ['a', 'i', 'u', 'e', 'o'].map(v => 'mouth.' + v);
+    expect(new Set(vowels.map(n => K.mouthDrawings[n])).size).toBe(5);
+    for (const name of vowels) {
+      const w = faceWeights({ ...faceState({ smile: 1 }), mouth: name }, K);
+      expect(mouths(w)).toEqual([meta.drawings.articulation[name]]);
+    }
+    for (const side of ['L', 'R']) {
+      const w = faceWeights({ ...faceState({}), mouth: 'mouth.smirk', mouthSide: side }, K);
+      expect(mouths(w)).toEqual([K.mouthDrawings['mouth.smirk' + side]]);
+    }
+    expect(mouths(meta.words.neutral)).toEqual([]);
+    expect(mouths(meta.words.delighted)).toEqual([K.mouthDrawings['mouth.beam']]);
+    expect(mouths(meta.words.angry)).toEqual([K.mouthDrawings['mouth.clench']]);
+    expect(rig.K.upperDrawings).toBeUndefined();
+    const upper = meta.drawings.upper;
+    const active = w => targets.filter((_, i) => w[i]);
+    expect(active(meta.words.suspicious)).toEqual(expect.arrayContaining([
+      upper['brows.low'].L, upper['brows.raised'].R,
+    ]));
+    const wink = faceWeights({ ...faceState({}), eyeL: 1, lids: { L: 'lids.wide', R: 'lids.sad' } }, K);
+    expect(active(wink)).toEqual(expect.arrayContaining(['blinkDrawn100L', upper['lids.sad'].R]));
+    expect(active(wink)).not.toContain(upper['lids.wide'].L);
+    const knots = K.eyeKnots.flatMap(eyeL => [-1, 0, 1].map(brow => faceWeights({ ...faceState({ brow }), eyeL }, K)));
+    expect(rig.K.gazeDrawings).toBeUndefined();
+    const gaze = K.gazeDrawings;
+    expect(Object.keys(gaze)).toHaveLength(5);
+    expect(meta.words['gaze.ahead']).toEqual(meta.words.neutral);
+    for (const [name, eyes] of Object.entries(gaze)) {
+      expect(active(meta.words[name])).toEqual([eyes.L.open, eyes.R.open]);
+    }
+    const left = gaze['gaze.left'];
+    expect(active(meta.words.suspicious)).toEqual(expect.arrayContaining([
+      left.L[upper['lids.squint'].L], left.R.open, upper['brows.raised'].R,
+    ]));
+    const turn = eyeL => faceWeights({ ...faceState({}), gaze: 'gaze.left', eyeL, mouth: 'mouth.a' }, K);
+    expect(active(turn(0.5))).toEqual(expect.arrayContaining([left.L.blinkDrawn50L, left.R.open, K.mouthDrawings['mouth.a']]));
+    expect(active(turn(1))).toEqual(expect.arrayContaining(['blinkDrawn100L', left.R.open]));
+    expect(active(turn(1))).not.toContain(left.L.open);
+    for (const w of [...Object.values(meta.words), wink, ...knots, ...K.eyeKnots.map(turn)]) {
+      for (const group of modern.pack.regions) {
+        const visible = group.states.filter(st => st.deltas.reduce((v, [i, k]) => v + w[i] * k, +st.rest) === 1);
+        expect(visible).toHaveLength(1);
+      }
+    }
+  }, 300000);
+
   it('a target per drawing: each eye at every knot past open, each brow and the mouth at every drawing a word or the face draws', () => {
     expect(new Set(rig.targets).size).toBe(rig.targets.length);
     for (const s of ['L', 'R']) expect(rig.targets.filter((t) => t.startsWith('blinkDrawn') && t.endsWith(s))).toEqual(['10', '12', '18', '20', '50', '100'].map((k) => `blinkDrawn${k}${s}`));

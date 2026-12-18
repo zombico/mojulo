@@ -3,7 +3,7 @@
  *
  * ★ DEFAULT lighting for curved-surface / sticker rendering in this codebase.
  *   New tessellated-surface work shades through vexar's shadeHex unless a spike
- *   is specifically demonstrating an alternative (imperfect-cel / field-cel for
+ *   is specifically demonstrating an alternative (see Vexar Cels for
  *   the stylized cel look). Chosen for the smooth, matte "lit object" read that
  *   the per-normal-on-dense-parametric-surface approach gives on compound forms.
  *
@@ -30,6 +30,7 @@
  *     No self-shadowing (a torus hole won't get a cast shadow).
  */
 
+import { resolveHouseLight, houseRgb } from './house-light.js';
 export const VEXAR_VERSION = 'vexar-v0.1.0';
 
 // ---- vector math (exported: lighting needs them, callers reuse them) -------
@@ -91,6 +92,10 @@ export function makeLight({ direction = [0.4, 0.5, -0.76], ambient = 0.46, diffu
   return light;
 }
 export const DEFAULT_LIGHT = makeLight();
+/** Explicitly opt new compositions into a shared linear-light response. */
+export function houseLight(source=DEFAULT_LIGHT, overrides={}) {
+  return resolveHouseLight(source, overrides);
+}
 // FLAT_LIGHT — the UNSHADED (flat-albedo) light. ambient 1 + diffuse 0 ⇒ litFactor ≡ 1
 // for EVERY normal (see litFactor below), so shadeHex/shadeFace return the base albedo
 // UNCHANGED — no Lambert directional term, no ambient darkening. This is the mechanism
@@ -178,7 +183,7 @@ export const CHARACTER_LIGHT_UNLIT = Object.freeze(['Iris', 'Pupil', 'Sclera', '
 /** per-group thresholds by default: hair steps higher, so the locks read as a few lit shapes rather than one lit dome
  *  (at 0.40 about three quarters of the hair is lit at the three-quarter view, with shade shapes under the locks) */
 const CHARACTER_THRESHOLDS = Object.freeze({ Hair: 0.40 });
-const TOON_LIGHT_KEYS = ['toLight', 'threshold', 'thresholds', 'shade', 'unlit', 'highlight', 'strands', 'soft'];
+const TOON_LIGHT_KEYS = ['toLight', 'threshold', 'thresholds', 'shade', 'unlit', 'highlight', 'strands', 'soft', 'bounce'];
 /** the STRANDS (station-loft-shade.js): lines drawn INSIDE a group's mass in its own tone darkened — never the ink's
  *  black — anchoring the shape: `count` lines about the head's vertical axis (spaced a little unevenly), each `width` (m)
  *  wide, rising from the group's lowest edge (a bob's hem) to a height staggered across `reach` (shares of the head's
@@ -214,6 +219,7 @@ export function toonLightErrors(l) {
     errs.push('toon.light.toLight: [x, y, z] pointing TOWARD the light in character space (+y front, +z up), not zero');
   }
   if (l.threshold !== undefined && !inStep(l.threshold)) errs.push('toon.light.threshold: the N·L step, a number in [-1, 1]');
+  if (l.bounce !== undefined && !(Number.isFinite(l.bounce) && l.bounce >= 0 && l.bounce <= 1)) errs.push('toon.light.bounce: reflected light strength in [0, 1]');
   if (l.soft !== undefined && !(Number.isFinite(l.soft) && l.soft >= 0 && l.soft <= 1)) errs.push('toon.light.soft: the width of the edge between the light and the shade, in N·L, a number in [0, 1] (0: the hard step)');
   if (l.thresholds !== undefined) {
     if (!isPlain(l.thresholds)) errs.push('toon.light.thresholds: { <palette group>: a number in [-1, 1] }');
@@ -275,6 +281,7 @@ export function resolveToonLight(l) {
     thresholds: { ...CHARACTER_THRESHOLDS, ...(o.thresholds || {}) },
     shade: { ...(o.shade || {}) },
     unlit: [...(o.unlit ?? CHARACTER_LIGHT_UNLIT)],
+    ...(o.bounce ? { bounce: o.bounce } : {}),
     ...(o.soft ? { soft: o.soft } : {}),
     ...(o.highlight !== undefined ? { highlight: resolveHighlight(o.highlight) } : {}),
     ...(o.strands !== undefined && o.strands !== false ? { strands: Object.fromEntries(Object.entries(o.strands).filter(([, s]) => s !== false).map(([g, s]) => [g, { ...STRAND_DEFAULTS, ...(s === true ? {} : s), reach: [...((s === true ? null : s.reach) ?? STRAND_DEFAULTS.reach)] }])) } : {}),
@@ -290,6 +297,7 @@ export function litFactor(normal, light = DEFAULT_LIGHT) {
 /** Scale a flat fill by the Lambert factor — the per-cell shade. A CAST light (castLightFactor) shades per channel. */
 export function shadeHex(hex, normal, light = DEFAULT_LIGHT) {
   if (light.flat) return hex; // FLAT_LIGHT: raw albedo, no directional term
+  if (light.house) return rgbToHex(houseRgb(hexToRgb(hex), normal, light));
   if (light.cast) { const f = castLightFactor(normal, light); return rgbToHex(hexToRgb(hex).map((v, k) => v * f[k])); }
   return scaleHex(hex, litFactor(normal, light));
 }
@@ -341,6 +349,7 @@ export function shadeFace(corners, hex, { light = DEFAULT_LIGHT, inside = null }
 export function shadeHexMat(hex, normal, material, { light = DEFAULT_LIGHT, viewFrom = null, at = null } = {}) {
   if (light.flat) return hex; // FLAT_LIGHT: raw albedo — skip the material's normal-dependent response
   if (!material) return shadeHex(hex, normal, light);
+  if (light.house) return rgbToHex(houseRgb(hexToRgb(hex), normal, light, material, viewFrom && at ? sub3(viewFrom,at) : null));
   let lam = Math.max(0, dot3(normal, light.toLight));
   if (material.cel) lam = Math.round(lam * material.cel) / material.cel;
   let f = (material.ambient ?? light.ambient) + (material.diffuse ?? light.diffuse) * lam;

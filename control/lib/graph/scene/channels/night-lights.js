@@ -1,3 +1,4 @@
+import { fineSource } from './light-profile.js';
 // In-page script (part of the terrain channel, channels/terrain-lod.js): THE GROUND'S LIGHTS AT NIGHT (skyscape/
 // night-lights.js): a runway's edges, thresholds and approach bars, its taxiway's blue edges and green lead-on lines,
 // its PAPI (each lamp white or red by the eye's elevation from it, by day too), the red beacons on the mast and the
@@ -31,12 +32,14 @@ void main() {
     blink = smoothstep(0.1, 0.4, dot(to.xy / hz, color.yz));
     gl_PointSize = max(2.4, info.x * uPxPerM / d);
   }
+  gl_PointSize *= 2.5;
   vA = blink * clamp(info.x * uPxPerM / d / 1.6, 0.35, 1.0);
   gl_Position = projectionMatrix * mvPosition;
   #include <logdepthbuf_vertex>
   #include <fog_vertex>
 }`;
 const LIGHT_FRAG = `
+uniform float fine;
 varying vec3 vCol; varying float vA;
 #include <common>
 #include <fog_pars_fragment>
@@ -44,8 +47,8 @@ varying vec3 vCol; varying float vA;
 void main() {
   #include <logdepthbuf_fragment>
   vec2 q = gl_PointCoord * 2.0 - 1.0; float r = dot(q, q); if (r > 1.0) discard;
-  float a = vA * (1.0 - r) * (1.0 - r);
-  vec3 c = vCol * a;
+  float a = vA*(1.-r)*(1.-r)*(.57*exp(-(36.+50.*fine)*r)+.29*exp(-12.*r)+.14*exp(-2.*r));
+  vec3 c = vCol;
   #ifdef USE_FOG
   c *= exp(-fogDensity * fogDensity * 0.25 * vFogDepth * vFogDepth);
   #endif
@@ -60,7 +63,7 @@ export function nightLightsScript() {
   const NL = TERRAIN.lights, dec = (b) => { const s = atob(b), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return new Float32Array(u.buffer); };
   const clock = () => (window.__mojClock != null ? window.__mojClock : performance.now()) / 1000;
   const mkMat = () => new THREE.ShaderMaterial({ vertexShader: ${JSON.stringify(LIGHT_VERT)}, fragmentShader: ${JSON.stringify(LIGHT_FRAG)}, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: true,
-    uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { uTime: { value: 0 }, uPxPerM: { value: 800 } }]) });
+    uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { fine: { value: ${fineSource} }, uTime: { value: 0 }, uPxPerM: { value: 800 } }]) });
   const pxPerM = (cam) => (typeof renderer !== 'undefined' ? renderer.domElement.height : 760) / (2 * Math.tan((cam.fov || 60) * Math.PI / 360));
   const out = window.__mojLights = { points: NL.n, cars: 0 };
   // the fixed lights

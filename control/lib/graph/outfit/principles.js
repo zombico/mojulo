@@ -62,7 +62,19 @@
 // part) lifts them over its own heights only, the cloth falling back in under its hem. Version 3 took the tail's flared
 // hem for the hips, and the cloth held out from it to the hem: an apron over an open vest stood off the legs as a board,
 // a knee coat over a waistcoat belled from the waist. Everything else is version 3's.
-export const OUTFIT_LAWS_VERSION = 4;
+// Version 5 gives new modern anime shirts a continuous cloth front over their painted lining.
+// Version 6 joins close modern anime trouser legs to their seat at a shared pelvic ring.
+// Version 7 supports the gusset, knee fold and boot opening on those trousers.
+// Version 8 carries the rounded seat into the rear panels of close trousers.
+// Version 9 carries a shared centre seam from the hip to the lower seat.
+// Version 10 gives the first free trouser band room for a raised thigh.
+// Version 11 rounds the side profile of joined trousers.
+// Version 12 joins the default woven straight trousers over the anime hip.
+// Versions 13–18 belong to the separate tailoring studies. Do not reinterpret those recipes here.
+// Version 19 follows the bust under close anime tops before subsequent layers are fitted.
+// Version 20 rolls the fitted front into the shoulder instead of ending at the armhole.
+export const OUTFIT_LAWS_VERSION = 20;
+export const supportsOutfitLaws = v => Number.isInteger(v) && ((v >= 1 && v <= 12) || (v >= 19 && v <= OUTFIT_LAWS_VERSION));
 
 export const OUTFIT_DIALS = Object.freeze({
   stylize: 'realism 0 → stylized 1: one proportion curve for the whole outfit (law 8)',

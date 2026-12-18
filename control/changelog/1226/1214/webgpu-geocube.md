@@ -56,3 +56,18 @@ The far trees. The converter writes a tree's crown twice more, a quarter and a s
 seeded draw and each grown to cover what the dropped ones did, and its wood once more without its twigs; a shrub
 has none. The page picks one a tree by how big it stands on the screen and fades between two by a dither
 (`far=0`, every tree whole; `far_at=`, the sizes they change at).
+
+A corner's own alpha. A blended shape whose corners carry an alpha (a painted contact shadow, a shaft of light, moss
+thinning out at its edge) keeps it: the converter writes it where a cliff's soil share goes, and the page fades the
+shape by it. Water's look is for water lying flat; a blended shape that shares its material and stands (a light
+shaft) is drawn as painted. The painted jungle stage draws with its shadows soft and its shafts of light clear.
+
+The understory, arranged. Between the grass and the trees the converter now writes ferns and wildflowers
+(`understory.mjs`: a fern grown from the rock flora's, mojulo's wildflowers with a rosette at the foot), their greens
+one harmony solved from the pack's own leaves and grass, a role a colour. The page stands them on the card in
+arrangements after ikebana, not scattered: from one root, three principals of three heights (the tallest near
+upright, the second leaning out to one side, the third low and forward), an odd count of fillers round them with
+the tall behind, one bloom at the foot, and a side left open; the side turns over from one arrangement to the
+next. Under a tree's crown the arrangement is the wood's (ferns), in the open the glade's (a spire, an umbel, a
+daisy). JavaScript runs the same rule in integers first and the two counts agree (`under=`, the arrangements
+against the pack's own, 0 none; `under_reach=`, metres they are drawn to).

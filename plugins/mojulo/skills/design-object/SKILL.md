@@ -21,7 +21,7 @@ From mojulo's routing cards: which call the ask goes to, and where it forks.
 
 **Render an everyday object or mechanical part** (`mint_solid`)
 
-→ `mint_solid({ kind: 'workbench', spec })`: a polygomer of lathes, extrudes, sweeps, lofts, shells and `fields` (bores, pockets, blends, sculpted bumps) → a measured object at `/world` + preset shots at `/scene`. Form accuracy over mood. Assemble finished parts into one worldspace → kind `assembler`. Rebuilding a COMPLEX object from a dreamed/concept image, segment by segment → `get_catalyst({ id: 'reconstruct-from-dream' })`. A spinning convex solid in CSS-3D → kind `solid-turntable`; a vehicle-family instance → kind `vehicle`. Materials-handling feasibility verdicts → `verify_machina`. A part whose value is its FIT (threads, toleranced holes, gears, an enclosure with screw posts) → kind `scad` and its `mj_*` library; which standard parts it takes → `fabricate_solid`. Only STEP, GD&T or a constraint solver is a B-rep handoff (`translate_modeler_lingo({ lingo: 'precision cad' })`). Manual: `get_solid_vocab({ id: 'workbench' })`. Full family → `get_creative_toolset({ form: 'object' })`.
+→ `mint_solid({ kind: 'workbench', spec })`: a polygomer of lathes, extrudes, sweeps, lofts, shells and `fields` (bores, pockets, blends, sculpted bumps) → a measured object at `/world` + preset shots at `/scene`. Twisted lantern, coil or fluting → workbench section `brush`. Assemble finished parts into one worldspace → kind `assembler`. Rebuilding a COMPLEX object from a dreamed/concept image, segment by segment → `get_catalyst({ id: 'reconstruct-from-dream' })`. A spinning convex solid in CSS-3D → kind `solid-turntable`; a vehicle-family instance → kind `vehicle`. Materials-handling feasibility verdicts → `verify_machina`. A part whose value is its FIT (threads, toleranced holes, gears, an enclosure with screw posts) → kind `scad` and its `mj_*` library; which standard parts it takes → `fabricate_solid`. Only STEP, GD&T or a constraint solver is a B-rep handoff (`translate_modeler_lingo({ lingo: 'precision cad' })`). Manual: `get_solid_vocab({ id: 'workbench' })`. Full family → `get_creative_toolset({ form: 'object' })`.
 
 **Write a hard-edged part in OpenSCAD** (`mint_solid`)
 
@@ -30,6 +30,8 @@ From mojulo's routing cards: which call the ask goes to, and where it forks.
 **Solve a physical object from standard parts** (`fabricate_solid`)
 
 → `fabricate_solid({ needs: [{ function, … }], host? })` — each need names a job (`fasten`, `thread`, `locate`, `hinge`, `slide`, `spin`, `drive`, `transmit`, `retain`, `seal`, `catch`, `mount`, `enclose`, `store`, `frame`), solved from standard parts first, from scratch last. The first call returns the plan: who carries each need out (an OpenSCAD `source`, or a workbench `frames` entry for wood joinery), the bill of materials, the cuts and joints to place, the notices. The second call, with the `source` or the `frames`, mints the row with the plan beside it. Another owner's system (a branded board, mount or brick) is bought or fitted, never reproduced. Placing finished visual parts together is `mint_solid` kind `assembler`, not this. Manual: `get_solid_vocab({ id: 'fabricate' })`. Full family → `get_creative_toolset({ form: 'object' })`.
+
+For printed hardware, use `catch` with `quarter-turn`, `retain` with `cross-pin`, or `mount` with `clearance-mount`. Review interfaces before building. See printable hardware in the fabricate manual.
 
 **Bring in a 3D object made elsewhere (a prop or scenery, from a file)** (`mint_solid`)
 

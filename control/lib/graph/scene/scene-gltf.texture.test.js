@@ -130,3 +130,38 @@ describe('facesToGlb — texture transport', () => {
     expect(json.accessors[prim.attributes.POSITION].count).toBe(8);
   });
 });
+
+describe('bare metal tile handoff', () => {
+  function tile(key, pbr, handoff = true) {
+    const json = parseGlb(facesToGlb({
+      faces: [quad({ texture: key, uv: UV, ...(pbr ? { pbr } : {}) })],
+      textures: { [key]: PNG_URL },
+    }, { lit: true, handoff }).bytes);
+    return json.materials[texPrim(json, key).material].pbrMetallicRoughness;
+  }
+
+  it('reads the brushed and mill finishes only for exposed structural metal', () => {
+    const trim = tile('steel-strut'), duct = tile('hull-plate');
+    expect(trim.metallicFactor).toBe(1);
+    expect(duct.metallicFactor).toBe(1);
+    expect(trim.roughnessFactor).toBeLessThan(duct.roughnessFactor);
+    expect(tile('metal-corroded').metallicFactor).toBe(0);
+    expect(tile('steel-strut', null, false).metallicFactor).toBe(0);
+  });
+
+  it('keeps explicit paint over structural steel', () => {
+    expect(tile('steel-strut', [0, 0.61])).toMatchObject({ metallicFactor: 0, roughnessFactor: 0.61 });
+  });
+});
+
+it('keeps fabric metadata, dye and emission on a form instance', () => {
+  const set = {
+    name: 'test-cover', fabric: 'velvet', color: [0.1, 0.3, 0.2], emissive: [0.1, 0, 0],
+    positions: new Float32Array([0,0,0,1,0,0,0,1,0]), transforms: [{ translation: [0,0,0] }],
+  };
+  const g = parseGlb(facesToGlb({}, { lit: true, handoff: true, instances: [set] }).bytes);
+  const mat = g.materials.find(m => m.name === set.name);
+  expect(mat.extras.mojulo.fabric).toBe('velvet');
+  expect(mat.pbrMetallicRoughness.baseColorFactor.slice(0,3)).toEqual(set.color);
+  expect(mat.emissiveFactor).toEqual(set.emissive);
+});

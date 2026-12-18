@@ -3,7 +3,7 @@
   "id": "variations",
   "name": "Variations of a design, in passes",
   "summary": "n visual takes on anything already made, from a concept in words: colour, size, silhouette, surface treatment, detail; freshly rolled so no two orders look alike, routed to the department that owns it, worked pass after pass.",
-  "when": "\"give me five versions of this sword\", \"show me some alternatives for this chair\", \"palette-swap this monster into elemental versions\", \"make a few faction liveries of the jeep\", \"spin out variants of this prop so I can pick\", \"a kaleidoscope of takes on my boss\", \"more like the second one, less like the third\"",
+  "when": "\"try different finishes and colours on this lamp\", \"give me five versions of this sword\", \"show me some alternatives for this chair\", \"palette-swap this monster into elemental versions\", \"make a few faction liveries of the jeep\", \"spin out variants of this prop so I can pick\", \"a kaleidoscope of takes on my boss\", \"more like the second one, less like the third\"",
   "entry": "run_experiment_sweep"
 }
 ---

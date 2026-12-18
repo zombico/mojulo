@@ -26,7 +26,8 @@
  *     and none is pressed in past 3 mm (a hole's digits, which go in by design, aside).
  * Pure and deterministic.
  */
-import { handBox, closeOn, reachDigit, straightOf, setOf, digitGeometry, primDistance, primSurface, grasp, FINGERS, DIGITS } from './hero-digits.js';
+import { handBox, closeOn, reachDigit, straightOf, setOf, digitGeometry, primDistance, primSurface, grasp } from './hero-digits.js';
+import { FINGERS, DIGITS } from './hero-digit-names.js';
 import { BALLS } from '../contest/ball-card.js';
 import { HAND_POSES } from './station-loft-rig.js';
 

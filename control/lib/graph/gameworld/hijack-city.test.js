@@ -64,8 +64,10 @@ describe('Hijack City', () => {
     expect(() => readGameworld({ ...W, style: { ...W.style, clouds: 'drizzly' } })).toThrow(/style\.clouds/);
     expect(() => readGameworld({ ...W, style: { ...W.style, air: 'smog' } })).toThrow(/style\.air/);
     expect(() => readGameworld({ ...W, style: { ...W.style, finish: { glow: 1 } } })).toThrow(/style\.finish/);
-    // (two stages read whole, each a city played two rings wide: `round: 2`)
-  }, 90_000);
+    // (two stages read whole, each a city played two rings wide, `round: 2`: its doors found for its interiors. Some 40 s
+    // on a CI shard and past 90 s on a loaded one, so its ceiling is held well clear of both: what it reads is the
+    // manifest, never the runner's speed)
+  }, 240_000);
 
   it('its hero wears streetwear with tapered trousers, not wide, and runs compact: an athlete\'s run, its arms swung short', () => {
     const H = readGameworld(hijackCityWorld()).characters.hero;

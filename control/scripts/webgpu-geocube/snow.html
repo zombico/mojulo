@@ -1,0 +1,13 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Snowfall · Mojulo</title>
+<style>
+*{box-sizing:border-box}body{background:#101c2c;color:#edf5ff;font:15px system-ui;margin:0}main{max-width:1360px;padding:28px 4vw;margin:auto}header,nav,footer,section{display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap}small,output{font:12px monospace;letter-spacing:.11em;text-transform:uppercase;color:#bcd0e8}h1{font:normal clamp(34px,4vw,62px) Georgia;margin:14px 0 6px}p{color:#bfd0e3;line-height:1.5;margin:0 0 15px}button{background:#1b2b40;border:1px solid #425268;border-radius:5px;color:#e1efff;padding:9px 14px;font:inherit;cursor:pointer}button:hover,.on{background:#dbebf7;color:#14233a}#blast{background:#f5bb76;color:#312313;border-color:transparent}nav{margin:15px 0}canvas{display:block;width:100%}figure{position:relative;margin:0;overflow:hidden;border-radius:8px}#front{position:absolute;inset:0;pointer-events:none}#land{cursor:crosshair}footer{padding:14px 0 6px}#profile{background:#17273b;border-radius:6px}#error{color:#ffbb81}#key{margin-top:10px;font-size:14px} [hidden]{display:none}@media(max-width:770px){button{font-size:13px;padding:7px}main{padding:16px}small,output{font-size:10px}}
+</style><main>
+<header><small>MOJULO　 /　 RUPA FIELD STUDIES　 03</small><div><button class="on" id="field">01　Snow bed</button> <button id="city">02　City street</button></div></header>
+<h1 id="title">First tracks</h1><p id="intro"></p>
+<nav><div id="levels"><button>Dusting · 3 cm</button> <button class="on">Cover · 15 cm</button> <button>Deep · 45 cm</button></div><div><button id="walk">Walk</button> <button id="drive">Tyre tracks</button> <button id="blast">Blast</button> <button id="fall">+3 cm snow</button> <button id="clear">Reset</button></div></nav>
+<div id="error"></div>
+<figure><canvas id="shops" width="1440" height="344" hidden></canvas><canvas id="land" width="1440" height="648"></canvas><canvas id="front" width="1440" height="648"></canvas></figure>
+<footer><small id="line"></small><output id="mass"></output></footer>
+<canvas id="profile" width="1440" height="102"></canvas>
+<p id="key">White shows loose snow. Blue shows packed snow. The gold line marks the original hard surface. Click the snow to move the blast and cross-section.</p>
+</main><script>/*BUNDLE*/</script></html>

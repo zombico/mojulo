@@ -10,6 +10,8 @@
 //
 // cfg: holoArenaData's (tabletop/holo-arena.js): { game, players, level, seed, G, L, board, kinds, duelists, wire, … }
 
+import { athleteLib } from './contest.js';
+import { graphSource } from '../../contest/match-arena.js';
 import { safeJson } from '../emit-util.js';
 import { buildTabletop } from '../../tabletop/tabletop-kernel.js';
 import { buildTabletopMind } from '../../tabletop/tabletop-mind.js';
@@ -17,14 +19,23 @@ import { holoClientSource } from '../../tabletop/holo-arena.js';
 import { holoManaPage } from '../../tabletop/holo-ui.js';
 import { boardUiKit } from '../../board/board-ui.js';
 
-export function holoChannelScript(cfg) {
+export function holoChannelScript(cfg, { playback = false } = {}) {
   return `
 // ── holo: the board game in its hologram arena ──
 {
 const HOLO_ARENA = ${safeJson(cfg)};
 const HOLO_T = (${buildTabletop.toString()})();
 const HOLO_M = (${buildTabletopMind.toString()})(HOLO_T);${cfg.ui ? `\nconst HOLO_UI = (${holoManaPage.toString()})(HOLO_ARENA.ui, ${boardUiKit()});` : ''}
-${holoClientSource()}
-stepHolo = stepHoloArena;
+${athleteLib(cfg)}${holoClientSource()}
+${cfg.bodies && cfg.characters ? graphSource('tabletop/duelists.client.js') : 'stepHolo = stepHoloArena;'}${playback ? `
+window.__mojHolo.resultReason = () => seen.at(-1) === 'end' ? ended?.reason : null;
+window.__mojHolo.cue = clip => {
+  if (hosted || nPlayers) throw Error('Replay requires an isolated exhibition');
+  S = structuredClone(clip.before);
+  ended = null; phase = 'play'; banner = null; line = clip.history.slice();
+  sync();
+  play(clip.move);
+  thinkAt = -Infinity;
+};` : ''}
 }`;
 }

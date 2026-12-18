@@ -1,3 +1,4 @@
+import {directed} from '../broadcast/production.js';
 /**
  * world-scene — the single kind → `assemble*Scene` dispatch seam.
  *
@@ -45,7 +46,7 @@ import { composeCloudDeck } from '@/lib/graph/effects/effects-clouds';
 import { resolveWorldAudio } from '@/lib/graph/beats/beats-world';
 import { composeLandscapeRaymarch } from '@/lib/graph/landscape/painted-landscape-raymarch';
 import { renderFigureWorldFrames } from '@/lib/graph/polygonizer/figure-render';
-import { WORLD_KINDS, ROOM_FALLBACK, resolveWrapTextures } from '@/lib/graph/worlds/world-kinds';
+import { WORLD_KINDS, ROOM_FALLBACK, playsBodyOffsets, resolveWrapTextures } from '@/lib/graph/worlds/world-kinds';
 import { bookWorldKind } from '@/lib/graph/views/recipe-book/registry';
 import { ensureBookLoaded } from '@/lib/graph/views/recipe-book/loader';
 import { collectFaceTextures } from '@/lib/graph/landscape/surface-textures';
@@ -57,6 +58,10 @@ import { normalizeJets } from '@/lib/graph/materials/jet';
 import { resamplePlans, firstReading } from '@/lib/graph/matte-paint/detail';
 import { ensureExactKernel } from '@/lib/graph/polygonizer/field-exact';
 import { resolveFaceMaterials, weatherRigParts } from '@/lib/graph/materials/procedural-material';
+import { automaticHouse } from '../scene/house-defaults.js';
+import { readVexar } from '../scene/vexar-recipe.js';
+import { depictBakedWorld } from '../scene/vexar-baked.js';
+import { worldHouseLight } from '../scene/house-world.js';
 import { FLAT_LIGHT, resolveToon } from '@/lib/graph/polygonizer/vexar';
 import { resolveLookSpec, applyLook } from '@/lib/graph/era/look';
 import { synthesizeLevel, mergeEventManifests, deriveLevelPlayer } from '@/lib/graph/game/level-synth';
@@ -389,9 +394,9 @@ export async function heroFigure(name, spec, { exchange = null, swing = null, sw
     if (!body) throw new Error(`figures.${name}: the hero has no rig with clips to play`);
   }
   // (of what the lit read brings for a skinned export, the page keeps the maps its cast material reads, the normal map
-  // and the roughness; each corner's tangent, the parallax's depth and the correctives are an engine's, left off)
+  // and the roughness; each corner's tangent, the parallax's depth and legacy corrective drivers stay export-only)
   const { preview, embodies, held, ...pack0 } = body;
-  const pack1 = lit && (pack0.normalTex || pack0.ormTex) ? (({ correctives: _c, depthTex: _d, ...rest }) => ({ ...rest, parts: rest.parts.map((q) => (q && q.tan ? (({ tan: _t, ...r }) => r)(q) : q)) }))(pack0) : pack0;
+  const pack1 = lit && (pack0.normalTex || pack0.ormTex) ? (({ correctives: _c, depthTex: _d, ...rest }) => ({ ...rest, ...(playsBodyOffsets(manifest?.hero) && _c ? { correctives: _c } : {}), parts: rest.parts.map((q) => (q && q.tan ? (({ tan: _t, ...r }) => r)(q) : q)) }))(pack0) : pack0;
   // (and its face's rows as the page reads them: in 16-bit steps, said once and only where they move, exactly;
   // figures/morph-sparse.js. The lit read brings them as an export's floats)
   const { quantMorph, sparseMorph } = lit && pack1.parts.some((q) => q && q.morph && q.morph.d) ? await import('@/lib/graph/figures/morph-sparse.js') : {};
@@ -617,6 +622,12 @@ export async function resolveWorldScene(sketch, viewOpts = {}) {
   // gen-7 nor an ask: the recipe's own values, and every byte as it was
   // THE ERA IS THE READ'S (era/eras.js: an era is a render of the same recipe, as the engine is): `era` on the read or
   // the export, the cube's own by default, the recipe never written by it. Absent ⇒ the cube's, every byte as it was
+  const vexar = readVexar(sketch.manifest.vexar);
+  // Style alone leaves the ordinary house gate intact. A boolean pins the
+  // house policy. Explicit view settings always take precedence.
+  if (typeof vexar === 'boolean' && viewOpts.houseLighting === undefined) {
+    viewOpts = { ...viewOpts, houseLighting: vexar };
+  }
   const readCube = sceneCubeReader();
   const era = viewOpts.era !== undefined ? readEra(viewOpts.era) : geocubeEraOf(sketch.manifest, { readCube });
   // NO FLAT BUILDING POLYGONS (era/solid.js): the recipe's `solid` (stamped at mint on a world that builds), or every
@@ -650,7 +661,7 @@ export async function resolveWorldScene(sketch, viewOpts = {}) {
     live: !!viewOpts.live,
     // FLAT_LIGHT when unshaded, else undefined → each object-kind assembler falls back to
     // its own default key (WORKBENCH_LIGHT etc.), so the shaded path is byte-identical.
-    light: unshaded ? FLAT_LIGHT : viewOpts.light,
+    light: unshaded ? FLAT_LIGHT : viewOpts.houseLighting ? worldHouseLight(sketch.manifest, viewOpts, readCube) : viewOpts.light,
     // Kinds that shade their OWN faces (fractal-city) read this to emit RAW ALBEDO for a clean
     // GI bake — plain lighting + FLAT_LIGHT, no baked diffusion/moonlight/shadows.
     unshaded,
@@ -673,7 +684,10 @@ export async function resolveWorldScene(sketch, viewOpts = {}) {
     // the T-pose export (rest: 'tpose'): the flat figure rebuilds its rest on the T armature; nothing else reads it
     tpose: viewOpts.tpose === true,
   };
+  // Renderer channels stay outside strict geometry schemas.
+  if (vexar !== undefined) { manifest = { ...manifest }; delete manifest.vexar; }
   const payload = await desc.resolve(manifest, ctx);
+  if (payload && ctx.light?.house && !payload.form && !payload.light) payload.light = ctx.light;
   // the World's ink channel reads it; stills ignore it. A resolver that sets its own `toon` keeps it (the layered kind's
   // character ink — its default outline over the manifest's dial); no other kind sets one, so this is ctx.toon for them.
   // The character light is the resolver's input, baked into the faces, never a page dial: it stays off the payload.
@@ -1197,6 +1211,15 @@ export async function resolveWorldScene(sketch, viewOpts = {}) {
   // living water a painted sheet cannot be, and gen-7's grow on from here; its river and its lake stay painted. A still's
   // paint and the exports: the painted water. Either way the plan and its tags are the builder's, never a page's
   if (payload && payload.waterworks) {
+    // Keep a sloped river's own ribbon in field exports. Treating it as
+    // isekai:water makes the land reader stretch a flat sea across every bend.
+    if (viewOpts.onWaterworks) {
+      viewOpts.onWaterworks(payload.waterworks);
+      const rivers = new Set(payload.waterworks.filter(w => w.form === 'river').map(w => w.id));
+      const drops = new Set(payload.waterworks.filter(w => w.form === 'falls').map(w => w.id));
+      if (rivers.size || drops.size) payload.faces = payload.faces.map(f => rivers.has(f.waterBody) ? { ...f, group: 'water' }
+        : drops.has(f.waterBody) ? { ...f, fallSource: f.waterBody } : f);
+    }
     const live = liveBodies(payload.waterworks, ERAS[era]?.surface);
     const W = !unshaded && viewOpts.paint !== true && live.length ? lowerWaterworks(live, { sky: payload.sky, bg: payload.bg }) : null;
     const drawn = new Set(W ? W.drawn : []);
@@ -1493,8 +1516,9 @@ export async function resolveWorldScene(sketch, viewOpts = {}) {
     if (typeof fxs !== 'boolean' && !(fxs && typeof fxs === 'object' && !Array.isArray(fxs))) throw new Error('fxStyle is true (every beam and explosion raised to the effects\' style floor, by rule), false, or { register?, flavor?, …dials } (the floor composed for the game: scene/juice-style.js)');
     if (fxs === true && out) return { ...out, fxStyle: true };
     if (!fxs) return out;
-    const { readJuiceStyle, fidelityOfRead } = await import('@/lib/graph/scene/juice-style.js');
+    const { readJuiceStyle, fidelityOfRead, particleDirection } = await import('@/lib/graph/scene/juice-style.js');
     const S = readJuiceStyle(fxs);
+    if (payload) payload.particleStyle = particleDirection(S, era, sketch.manifest.seed);
     if (!out) return out;
     // (a floor at the era's fidelity is drawn at the read's: the sixth generation's paint, the seventh's form)
     out = { ...out, fxStyle: S.fidelity ? { ...S, fidelity: fidelityOfRead(S.fidelity, era) } : S };
@@ -2725,6 +2749,11 @@ export async function resolveWorldScene(sketch, viewOpts = {}) {
     if (layers.length) payload.spriteSfx = layers;
   }
 
+  if (payload && sketch.manifest.taijiFields !== undefined) {
+    const { readWorldTaiji } = await import('../effects/world-taiji.js');
+    readWorldTaiji(sketch.manifest.taijiFields);
+    payload.taijiFields = sketch.manifest.taijiFields;
+  }
   // generic, opt-in WEATHER channel: the world's sky (weather/weather.js). A manifest may carry `weather` (a climate's
   // name, or { climate, dwell?, blend?, start?, surface? }): the page eases its fog, falls rain, snow, dust or petals
   // round the camera and lights the storms, every moment a pure function of the world clock and the seed (the
@@ -3050,7 +3079,8 @@ export async function resolveWorldScene(sketch, viewOpts = {}) {
   // kind's body, the level wire's names; the page's holo channel plays it. Absent ⇒ nothing (scene/channels/holo.js).
   if (payload && sketch.manifest.holo && typeof sketch.manifest.holo === 'object') {
     const { holoArenaData } = await import('@/lib/graph/tabletop/holo-arena.js');
-    payload.holo = holoArenaData(sketch.manifest.holo);
+    const { athleteBodies } = await import('@/lib/graph/contest/athletes.js');
+    payload.holo = holoArenaData(sketch.manifest.holo, { bodies: await athleteBodies(sketch.manifest.holo.characters) });
   }
   // a match-3 lifted onto a slab of minerals (match3/match3-stage.js): the level, the board on the stage, each stone's
   // body and its optics, the level wire's names; the page's match3 channel plays it. Absent ⇒ nothing (scene/channels/match3.js).
@@ -3166,6 +3196,16 @@ export async function resolveWorldScene(sketch, viewOpts = {}) {
   if (payload && payload.physicalTrees !== undefined) delete payload.physicalTrees;
   if (payload && payload.physicalGround !== undefined) delete payload.physicalGround;
   if (payload && payload.physicalRing !== undefined) delete payload.physicalRing;
+  if (payload && ['meet','court','pitch','holo'].some(k=>directed(sketch.manifest?.[k]?.broadcast))) {
+    const { worldProgramme } = await import('@/lib/graph/broadcast/world-programme.js');
+    const { SketchRepository } = await import('@/lib/db/repositories/sketches');
+    const programme = worldProgramme(sketch.manifest, payload, ref => SketchRepository.getByRef(ref));
+    if (programme) payload[programme.type].programme = programme;
+  }
+  if (payload && !unshaded) Object.assign(payload, automaticHouse(sketch.manifest, viewOpts, payload));
+  if (payload && vexar?.depiction && !viewOpts.unshaded && !viewOpts.handoff && !viewOpts.paint) {
+    depictBakedWorld(payload, kind, vexar);
+  }
   return { payload, kind };
 }
 

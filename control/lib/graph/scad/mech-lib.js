@@ -20,12 +20,12 @@
  * one) swept on a sheared grid, so the flanks are exact planes between rows and the seam closes.
  */
 
-export const MECH_LIB_VERSION = 5;
+export const MECH_LIB_VERSION = 6;
 
 /** Does a (comment-stripped) source call the library? An identifier starting `mj_` is the trigger. */
 export const usesMechLib = (bare) => /(^|[^A-Za-z0-9_])mj_[A-Za-z0-9_]/.test(String(bare));
 
-export const MECH_LIB_SOURCE = String.raw`// ── mojulo mechanical library v4 (prepended by mojulo; call mj_* — edit your source, not this) ──
+export const MECH_LIB_SOURCE = String.raw`// ── mojulo mechanical library v6 (prepended by mojulo; call mj_* — edit your source, not this) ──
 // ISO metric coarse: [name, d, pitch, hex AF (ISO 4032/4017), hex head k, nut m, socket dk, socket k,
 //   hex key, countersunk dk (ISO 10642), clearance close/normal/loose (ISO 273), heat-set hole]
 MJ_ISO = [
@@ -59,6 +59,21 @@ module mj_circle_out(d) { n = mj__n(d); circle(d = d / cos(180 / n), $fn = n); }
 module mj_hole(d, depth, fit = "press", over = 1) {
   dd = d + mj_fit(fit); n = mj__n(dd);
   translate([0, 0, -depth]) cylinder(d = dd / cos(180 / n), h = depth + over, $fn = n);
+}
+
+// Loose gravity pin, printed grip down. Shaft diameter, grip width, depth, height and offset.
+MJ_DROP_PINS = [[4, 12, 10, 4, 3], [6, 16, 14, 6, 4.5], [8, 20, 18, 8, 5.5]];
+module mj_drop_pin(d, reach) {
+  rows = [for (p = MJ_DROP_PINS) if (p[0] == d) p];
+  assert(len(rows) == 1 && reach > 0, "expected 4, 6 or 8 mm pin with positive reach");
+  p = rows[0];
+  translate([p[4] - p[1]/2, -p[2]/2, 0]) cube([p[1], p[2], p[3]]);
+  translate([0, 0, p[3]]) cylinder(d=d, h=reach, $fn=80);
+}
+// A resolved diameter already includes the printer adjustment, so apply it exactly once.
+module mj_pin_hole(d, depth, diametral) {
+  assert(d > 0 && depth > 0 && diametral > 0);
+  translate([0,0,-depth-1]) linear_extrude(depth+2) mj_circle_out(d+diametral);
 }
 
 // ── threads ──────────────────────────────────────────────────────────────────────────────────

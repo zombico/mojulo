@@ -100,7 +100,14 @@ describe('the stand owns its base: stance and stagger', () => {
     for (const word of Object.keys(GESTURE_PRESETS)) for (const cast of ['male', 'female']) {
       expect(resolveGesture(word, cast)).toEqual(GESTURE_PRESETS[word][cast]);
       expect(resolveGesture(word, cast, { core: 'streamlined' })).toEqual(GESTURE_PRESETS[word][cast]);
-      const s = resolveGesture(word, cast, { core: 'structured' }), F = STRUCTURED_STANDS[word].free;
+      const s = resolveGesture(word, cast, { core: 'structured' });
+      if (GESTURE_PRESETS[word][cast].support === 'both') {
+        // A stand authored with both feet planted needs no free-leg substitution.
+        expect(s).toEqual(GESTURE_PRESETS[word][cast]);
+        expect(s.stance).toBeGreaterThan(0);
+        continue;
+      }
+      const F = STRUCTURED_STANDS[word].free;
       expect(s.support).toBe('both'); expect(s.stance).toBe(STRUCTURED_STANDS[word].legs.stance);
       for (const k of [`hip${F}`, `knee${F}`]) expect(s[k]).toBeUndefined();
       for (const k of ['shL', 'shR', 'head', 'spine']) if (GESTURE_PRESETS[word][cast][k]) expect(s[k]).toEqual(GESTURE_PRESETS[word][cast][k]);   // the body, arms and head kept

@@ -38,6 +38,7 @@ import { withProgram } from '@/lib/graph/era/programs';
 import { resolveGame } from '@/lib/graph/game/game-resolve';
 import { auditLevel } from '@/lib/graph/game/game-audit';
 import { resolveWorldScene } from '@/lib/graph/worlds/world-scene';
+import { readWorldTaiji } from '@/lib/graph/effects/world-taiji.js';
 import { WORLD_KINDS } from '@/lib/graph/worlds/world-kinds';
 import { planWorkbench, persistedLedger } from '@/lib/graph/worlds/workbench';
 import { SketchRevisionRepository, REVISIONED_KINDS } from '@/lib/db/repositories/sketch-revisions';
@@ -364,6 +365,13 @@ function expandSceneWords(m, existing) {
   try { S = sceneOfWords(m.words, { seed: Number.isInteger(m.seed) ? m.seed : 1 }); } catch (err) { throw new Error(`Invalid world manifest (kind 'geocube'): ${err.message}`); }
   const prior = existing?.kind === 'geocube' && existing.words !== undefined ? existing : null;
   const out = { ...m, brief: S.brief };
+  // Re-read only a word-derived treatment. Keep hand-edited role maps,
+  // portraits and explicit opt-outs across changes of place or time.
+  const previous = prior?.vexar && sceneOfWords(prior.words).vexar;
+  if (m.vexar === undefined || (previous && JSON.stringify(previous) === JSON.stringify(m.vexar))) {
+    if (S.vexar) out.vexar = S.vexar;
+    else delete out.vexar;
+  }
   for (const k of SCENE_KEYS) {
     const edited = m[k] !== undefined && !(prior && JSON.stringify(prior[k]) === JSON.stringify(m[k]));
     if (edited) continue;
@@ -731,6 +739,7 @@ async function prepareWorldRecipe({ manifest, ref, title, existingSketch, patch,
   // a geocube's trail its own seed, a new island
   manifest = newTrailSeed(manifest, ref ?? existingSketch?.ref, existingSketch?.manifest ?? null);
   // a world's UI direction (playscape/ui/direction.js): the same gate for its play block's UI, filled here and stored
+  if (manifest?.taijiFields !== undefined) readWorldTaiji(manifest.taijiFields);
   manifest = resolvePlayUi(manifest);
   // a scene's recorded lines (playscape/ui/scenes.js `voice`): each WAV saved where mojulo keeps its outcomes and timed,
   // so the line's face says it and its page plays it (face-acting/recordings.js bindSceneVoices); none, the same manifest

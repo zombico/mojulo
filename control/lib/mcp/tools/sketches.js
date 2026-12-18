@@ -1,3 +1,4 @@
+import { vexarSchema } from './vexar-schema.js';
 /**
  * create_sketch — operator agent mints a flow-charty diagram on demand.
  *
@@ -94,13 +95,14 @@ export function registerSketchTools() {
     description:
       "Mint a sketch → `{ ok, ref, url }` (hand the URL off via the host). `manifest.kind`: `store` / `mall` / `restaurant`, `historic`" +
       PAINTED_KINDS_CLAUSE +
-      ". `manifest.recipe`: a scene/figure illustration family (knobs via sketch_what_possible). Else hand-built `marks[]` / `stations[]` + `edges[]`; a plain flow or data chart is lighter via mint_diagram; a house is mint_building. Also restores an exported world recipe. Read the card first: get_sketch_vocab({ id }) or semantic_search({ kinds: ['sketch_vocab'] }). Iterate with update_sketch.",
+      ". `manifest.recipe` selects an illustration family (sketch_what_possible). Or use marks[] / stations[] + edges[]. For charts use mint_diagram, houses mint_building. Restores exported worlds. Read get_sketch_vocab({id}) or semantic_search({kinds:['sketch_vocab']}). Style Worlds with manifest.vexar or GeoCube words. Iterate via update_sketch.",
     inputSchema: {
       type: 'object',
       properties: {
         title: { type: 'string', description: 'Short title shown in the page header.' },
         manifest: {
           type: 'object',
+          properties: { vexar: vexarSchema },
           additionalProperties: true,
           description:
             "The recipe. Diagrams take title + viewBox { width, height } and stations[] / marks[] (cards: mark-primitives, construction-marks, edge-notation, grid-layout). A kind or a recipe takes its card's shape instead.",
@@ -124,7 +126,7 @@ export function registerSketchTools() {
   registerTool(withPluginProfile({
     name: 'update_sketch',
     description:
-      "Revise an existing sketch in place — rename it, patch or replace its manifest — same ref. The ITERATE surface for every sketch-stored recipe: diagrams, worlds, solids/figures, edifices, views, image-outcomes, kind:'game'. Each kind pays its own gate (diagrams as `create_sketch`; world/solid kinds resolve through the world registry; games create_game's structural gate, new levels unaudited). Beats/voice refuse and point at their domain tools. Prefer `patch` (set/remove/add ops by monomer `id` or JSON Pointer `path`; `readout:'changed'` returns only what moved) over a FULL `manifest` replace. Layered: `strokes` + op 'solve' (get_solid_vocab layered). Re-mint only for a side-by-side variant.",
+      "Revise a sketch at the same ref. Rename, patch or replace diagrams, worlds, solids/figures, edifices, views, image-outcomes, kind:'game'. Each kind validates its recipe. Games use create_game checks (new levels unaudited). Beats/voice refuse and point at their domain tools. Patch World styling at /vexar. Use patch by monomer id or JSON Pointer path and readout:'changed'. Layered: `strokes` + op 'solve' (get_solid_vocab layered). Re-mint only for a side-by-side variant.",
     inputSchema: {
       type: 'object',
       properties: {
@@ -138,8 +140,9 @@ export function registerSketchTools() {
         },
         manifest: {
           type: 'object',
+          properties: { vexar: vexarSchema },
           description:
-            'Full replacement manifest (same shape as create_sketch). Omit to leave the manifest unchanged. When provided it overwrites the previous manifest whole — for a targeted edit send `patch` instead (exclusive with `manifest`).',
+            'Replace the entire manifest as in create_sketch. Mutually exclusive with patch.',
         },
         patch: {
           type: 'array',
@@ -159,25 +162,25 @@ export function registerSketchTools() {
             required: ['op'],
           },
           description:
-            "Ordered ops applied to the STORED manifest, then gated exactly like a `manifest` replacement (exclusive with it). `{ op:'set', id, ...keys }` shallow-merges keys into the monomer with that `id` (a key set to null deletes it); `{ op:'set', path, value }` replaces the value at a JSON Pointer (the last segment is created if absent); `{ op:'remove', id | path }`; `{ op:'add', into, entry }`. Ids resolve across every monomer array (an ambiguous id is refused); unnamed monomers are reachable by `path` only. Removing a monomer a `cuts` or `movers` entry still names is refused. The stored row is the resolved manifest; the ops ride the archived revision as its diff.",
+            "Ordered ops on the stored manifest, validated together. set by id shallow-merges keys (null deletes), set by path replaces value (final key may be new). remove takes id or path. add takes into and entry. Use paths for unnamed or ambiguous monomers. Remove cuts and movers references first. Archived revisions keep the ops.",
         },
         readout: {
           type: 'string',
           enum: ['changed', 'summary', 'full'],
           description:
-            "Shape of `stats` on a workbench edit: 'changed' (default with `patch`) — only the parts the patch touched or whose bounds / closure moved, `removed` parts, and NEW warnings (ones already on the previous revision collapse to one counted line); 'summary' — counts, size, ledger, warnings, no parts; 'full' (default with `manifest`) — the whole readout.",
+            "Workbench stats. changed (patch default) reports touched, moved or removed parts and new warnings. summary gives counts, size, ledger and warnings. full (manifest default) includes all parts.",
         },
         folder_ref: {
           type: 'string',
           description:
-            'Optional folder ref to move the sketch into. Pass an empty string or null to move it back to root. Omit to leave the folder unchanged.',
+            'Move to folder ref. Empty string or null returns to root.',
         },
         note: { type: 'string', description: 'Revision note (solid kinds keep history).' },
         bucket: {
           type: 'string',
           enum: ['diagram', 'illustration'],
           description:
-            "Optional concern override — pin this sketch into 'diagram' (Sketches) or 'illustration' (Maker). Pass null to drop back to the kind-derived bucket. Omit to leave it unchanged. Reclassifying is purely a concern move; the sketch is the same primitive either way.",
+            "Override the concern only. diagram goes to Sketches, illustration to Maker. Null restores the kind default.",
         },
       },
       required: ['ref'],
@@ -394,10 +397,10 @@ export function registerSketchTools() {
           type: 'string',
           // ('blender' and 'unreal' are `engine` now: the handler still takes them as formats, for the calls that name them;
           // `format: 'blender'` is the Blender art pack, which forge_motion's film builds on)
-          enum: ['glb', 'stl', '3mf', 'usda', 'usdz', 'scad', 'html', 'bundle', 'ifc', 'sheets', 'schedules', 'dxf', 'svg', 'bom'],
+          enum: ['glb', 'stl', '3mf', 'usda', 'usdz', 'scad', 'html', 'webgpu', 'bundle', 'ifc', 'sheets', 'schedules', 'dxf', 'svg', 'bom'],
           default: 'glb',
           description:
-            "'glb' (default): vertex colours, group nodes, unlit. 'stl': print triangles, no colour, mm assumed. '3mf': slicer-preferred print package — mm declared in-file, colours, repeats as instanced objects. 'usda'/'usdz': OpenUSD (DCCs, AR Quick Look) at true scale; usdz = one file. 'scad': an OpenSCAD PROGRAM, not a mesh — a scad row's own source verbatim; a workbench recipe transpiled term by term into OpenSCAD solids and booleans, and a term with no equivalent bakes to polyhedron() and the result's coverage ledger names it. 'bundle': one deterministic zip of world.html + model.glb (+ model.stl for literal kinds) + recipe.json + README.md. 'ifc': a house (floorplan with storeys) as an IFC4 building model for BIM tools. 'sheets'/'schedules': a building's drawing set (SVG per sheet) / its schedules (CSV + JSON). 'dxf'/'svg': a scad row as a flat drawing for a laser or CNC (a 2D program as written, a `slice_z` cut, or the outline). 'bom': a fabricated or furniture row's bill of materials, bom.csv + bom.md.",
+            "'webgpu' exports a standalone HTML scene. GeoCube path recipes accept cube.environment with seasonCycle, surfaceMemory, deformation and water {simulation: 'local', impacts, spray: 'high'|'low'|'off'} for a river ford. cube.seasonCycle still enables weather alone. 'glb' (default): vertex colours, group nodes, unlit. 'stl': print triangles, no colour, mm assumed. '3mf': slicer-preferred print package — mm declared in-file, colours, repeats as instanced objects. 'usda'/'usdz': OpenUSD (DCCs, AR Quick Look) at true scale; usdz = one file. 'scad': an OpenSCAD PROGRAM, not a mesh — a scad row's own source verbatim; a workbench recipe transpiled term by term into OpenSCAD solids and booleans, and a term with no equivalent bakes to polyhedron() and the result's coverage ledger names it. 'bundle': one deterministic zip of world.html + model.glb (+ model.stl for literal kinds) + recipe.json + README.md. 'ifc': a house (floorplan with storeys) as an IFC4 building model for BIM tools. 'sheets'/'schedules': a building's drawing set (SVG per sheet) / its schedules (CSV + JSON). 'dxf'/'svg': a scad row as a flat drawing for a laser or CNC (a 2D program as written, a `slice_z` cut, or the outline). 'bom': a fabricated or furniture row's bill of materials, bom.csv + bom.md.",
         },
         engine: {
           type: 'string',

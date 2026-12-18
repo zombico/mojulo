@@ -1,0 +1,14 @@
+[
+  {
+    "id": "space/galaxy", "title": "Spiral galaxy", "ref": "sk_stellar_galaxy",
+    "params": { "scenario": "oblique", "inclination": 60, "exposure": 1.5 }
+  },
+  {
+    "id": "space/star-birth", "title": "Star birth", "ref": "sk_stellar_birth",
+    "params": { "scenario": "protostar", "inclination": 80, "exposure": 1.7 }
+  },
+  {
+    "id": "science/plasma-globe", "title": "Plasma globe", "ref": "sk_stellar_globe",
+    "params": { "scenario": "neon-argon", "inclination": 32, "exposure": 1.9 }
+  }
+]

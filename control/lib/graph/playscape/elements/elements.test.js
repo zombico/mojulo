@@ -154,17 +154,33 @@ describe('the page', () => {
 
 describe('fire: one layer, a size and a colour', () => {
   const entities = [{ id: 'hero', rule: { type: 'walk', eye: 0.85 }, transform: { pos: [0, 0, 0.85] }, body: { type: 'mesh', shape: 'box', size: [0.5, 0.5, 1.7] } }];
-  it('each status whose look burns is one fire source on its body: small licks from the top, big engulfs from the feet', async () => {
+  it('each status whose look burns is one fire source on its body: fitted combustion and blaze rise from the feet', async () => {
     const { bodyFires } = await import('./body-fire.js');
     const play = { cues: [{ id: 'a', when: { start: true }, then: [
       { status: { who: 'hero', is: 'burning', look: 'fire' } }, { status: { who: 'hero', is: 'witchfire', look: 'fire', color: 'copper' } },
       { status: { who: 'hero', is: 'pyre', look: { fire: { size: 3.5, color: '#66ff88' } } } }, { status: { who: 'ghost', is: 'burning', look: 'fire' } }, { status: { who: 'hero', is: 'shielded', look: 'ring' } },
     ] }] };
     expect(bodyFires(play, entities)).toEqual([
-      { kind: 'brazier', at: [0, 0, 0], size: 1.5, follow: 'hero', el: 'burning', key: '', rise: 0.85 },
-      { kind: 'brazier', at: [0, 0, 0], size: 1.5, color: 'copper', follow: 'hero', el: 'witchfire', key: 'copper', rise: 0.85 },
+      { kind: 'brazier', at: [0, 0, 0], size: 1.5, follow: 'hero', el: 'burning', key: '', rise: 0, fullFigure: true },
+      { kind: 'brazier', at: [0, 0, 0], size: 1.5, color: 'copper', follow: 'hero', el: 'witchfire', key: 'copper', rise: 0, fullFigure: true },
       { kind: 'campfire', at: [0, 0, 0], size: 3.5, color: '#66ff88', follow: 'hero', el: 'pyre', key: '', rise: 0 },
     ]);
+  });
+
+  it('keeps combustion rooted through the full figure with one source', async () => {
+    const { bodyFires } = await import('./body-fire.js');
+    const { fireKernel, resolveFire } = await import('../../fire/fire.js');
+    const fires = bodyFires(null, [{ id: 'hero', body: { born: { statuses: { fire: {} } } } }]);
+    expect(fires).toHaveLength(1);
+    const cfg = resolveFire({}, fires), K = fireKernel(cfg);
+    expect(cfg.sources[0]).toMatchObject({ n: 5, rise: 0, fullFigure: true });
+    for (let j = 0; j < 100; j++) {
+      const flames = K.flames(0, j * .034);
+      expect(flames.every(f => f.pts[2] === 0)).toBe(true);
+      expect(Math.max(...flames.map(f => f.pts.at(-1)))).toBeGreaterThan(1.7);
+    }
+    expect(readLook({fire: {size: 1.5}}, 'custom').fire).toEqual({size: 1.5});
+    expect(() => readLook({fire: {fullFigure: 2}}, 'custom')).toThrow();
   });
 
   it('the fire channel carries a body\'s fire with no prop; a page without one is unchanged', async () => {

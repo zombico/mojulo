@@ -74,6 +74,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--text")
     ap.add_argument("--file")
+    ap.add_argument("--batch", help="JSON jobs with text, voice and speed. --out names a new output directory.")
     ap.add_argument(
         "--voice", default="jf_alpha",
         help="a stock voice id, or a blend 'id:w,id:w' (weights normalized; "
@@ -101,6 +102,25 @@ def main():
         print(json.dumps({"ok": True, "model": MODEL_TAG, "voices": sorted(kokoro.get_voices())}, indent=2))
         return
 
+    if args.batch:
+        if not args.out or args.text or args.file or args.timings is not None:
+            ap.error("--batch requires --out DIR and no --text, --file or --timings")
+        jobs = json.loads(Path(args.batch).read_text(encoding="utf-8"))["jobs"]
+        directory = Path(args.out)
+        directory.mkdir(parents=True, exist_ok=False)
+        for i, job in enumerate(jobs):
+            take = argparse.Namespace(text=job["text"], file=None, voice=job["voice"],
+                                      speed=float(job["speed"]), out=directory / f"{i}.wav", timings=None)
+            result = render(kokoro, take, False)
+            result.update(text=take.text, file=take.out.name)
+            result.pop("path")
+            (directory / f"{i}.json").write_text(json.dumps(result), encoding="utf-8")
+            print(json.dumps(result), flush=True)
+        return
+    print(json.dumps(render(kokoro, args, timed)))
+
+
+def render(kokoro, args, timed):
     text = args.text
     if text is None and args.file:
         text = Path(args.file).read_text(encoding="utf-8").strip()
@@ -163,7 +183,7 @@ def main():
             "voice": args.voice, "speed": args.speed, "model": MODEL_TAG,
             "phonemes": [{"p": s.phoneme, "t": round(s.start, 4), "dur": round(s.end - s.start, 4)} for s in spoken],
         }, ensure_ascii=False, indent=1), encoding="utf-8")
-    print(json.dumps({
+    return {
         "ok": True,
         "path": str(out_path),
         "bytes": out_path.stat().st_size,
@@ -174,7 +194,7 @@ def main():
         "speed": args.speed,
         "model": MODEL_TAG,
         **({"timings": str(timings_path)} if timings_path else {}),
-    }))
+    }
 
 
 if __name__ == "__main__":

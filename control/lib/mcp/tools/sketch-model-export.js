@@ -7,6 +7,7 @@
 
 
 import path from 'node:path';
+import { stlWarnings } from '@/lib/graph/scene/stl-warnings';
 import { promises as fs } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { SketchRepository } from '@/lib/db/repositories/sketches';
@@ -21,13 +22,14 @@ import { facesToGlb } from '@/lib/graph/scene/scene-gltf';
 import { tposeRig, withProfileJoints } from '@/lib/graph/figures/rig-tpose';
 import { isHumanoidRig, humanoidBonesFor } from '@/lib/graph/polygonizer/figure-humanoid-map';
 import { godotBoneMapTres, godotBoneMapFile, godotHumanoidImport, GODOT_POST_IMPORT_FILE, GODOT_POST_IMPORT_GD } from '@/lib/graph/scene/godot-humanoid';
-import { facesToStl, isPrintableFace, printableShells, applyTransform } from '@/lib/graph/scene/scene-stl';
-import { unionShells, shellsToInstances } from '@/lib/graph/scene/manifold-union';
+import { facesToStl, isPrintableFace } from '@/lib/graph/scene/scene-stl';
+import { preparePrint } from '@/lib/graph/scene/prepare-print';
 import { fieldGrid } from '@/lib/graph/polygonizer/field-faces';
 import { EXPR_GRAMMAR_VERSION } from '@/lib/graph/polygonizer/field-expr';
 import { FIELD_DOMAIN_OPS } from '@/lib/graph/polygonizer/field-terms';
 import { expandWorkbenchProgram, hasCodeProgram } from '@/lib/graph/worlds/workbench-program';
 import { withEquipment } from '@/lib/graph/equipment/expand';
+import { expandRBrush } from '@/lib/graph/polygonizer/rbrush-generator';
 import { lowerCuts } from '@/lib/graph/polygonizer/workbench-cuts';
 import { facesTo3mf } from '@/lib/graph/scene/scene-3mf';
 import { facesToUsda, facesToUsdz } from '@/lib/graph/scene/scene-usd';
@@ -1016,6 +1018,9 @@ function buildModelReadme({ sketch, ref, kind, format, hash, exported, clips, pr
     ...(print
       ? [
         '',
+        ...(format === 'stl' && print.warnings?.length
+          ? ['## STL warnings', '', ...print.warnings.map(w => '- ' + w), '', 'Geometry checks only. Verify in your slicer.', '']
+          : []),
         '## Print notes',
         '',
         `- profile: ${print.profile} — ${{
@@ -1030,7 +1035,9 @@ function buildModelReadme({ sketch, ref, kind, format, hash, exported, clips, pr
             ? 'closed — no significant open rims in the printable set'
             : `${print.closure.holes} open rim${print.closure.holes === 1 ? '' : 's'}, widest ≈${print.closure.widest}${print.units ? ` ${print.units}` : ' world units'} — the slicer's mesh repair must union these`)
           : `not audited (${print.closure.reason})`}`,
-        '- the audit is advisory: intersecting shells still ship and slicers union them on import.',
+        print.union?.applied ? `- union output: ${print.union.components} connected surface component(s).`
+          : print.union ? `- union not applied: ${print.union.reason}.`
+          : '- the audit is advisory: overlapping shells may need slicer repair.',
         ...(print.ledger
           ? [`- ledger at last mint/edit: ${print.ledger.faces} faces, recipe ${print.ledger.recipe_bytes} bytes, per-monomer lint ${print.ledger.closed ? 'closed' : 'open'}${print.ledger.closed && print.closure.audited && !print.closure.closed ? ' — the whole-object audit above finds open rims the per-monomer lint excused (a declared-open monomer: caps:false / openFace, or an overlap seam)' : ''}`]
           : []),
@@ -1158,9 +1165,9 @@ async function exportModel(input, context = {}) {
   if (typeof write !== 'boolean') {
     throw new Error('`write` must be a boolean if provided');
   }
-  const FORMATS = ['glb', 'stl', '3mf', 'usda', 'usdz', 'scad', 'html', 'bundle', 'ifc', 'sheets', 'schedules', 'blender', 'unreal', ...SCAD_2D_FORMATS, 'bom'];
+  const FORMATS = ['glb', 'stl', '3mf', 'usda', 'usdz', 'scad', 'html', 'webgpu', 'bundle', 'ifc', 'sheets', 'schedules', 'blender', 'unreal', ...SCAD_2D_FORMATS, 'bom'];
   if (!FORMATS.includes(format)) {
-    throw new Error("`format` must be one of 'glb', 'stl', '3mf', 'usda', 'usdz', 'scad', 'html', 'bundle', 'ifc', 'sheets', 'schedules', 'blender', 'unreal', 'dxf', 'svg', 'bom' if provided");
+    throw new Error("`format` must be one of 'glb', 'stl', '3mf', 'usda', 'usdz', 'scad', 'html', 'webgpu', 'bundle', 'ifc', 'sheets', 'schedules', 'blender', 'unreal', 'dxf', 'svg', 'bom' if provided");
   }
   if (('slice_z' in input || 'part' in input) && !SCAD_2D_FORMATS.includes(format)) throw new Error("`slice_z` and `part` apply to `format: 'dxf' | 'svg'` only");
   // Only an EXPLICIT `cdn` on a non-html format is a mistake worth throwing on — the default must
@@ -1169,6 +1176,22 @@ async function exportModel(input, context = {}) {
   // an engine is the handoff of a world (its assets, animation and level), not a format of its faces: dispatched before
   // every format's leg, so a `format` beside it (any, the bundle's and the building's among them) is refused there
   if ('engine' in input) return engineExport(input);
+  if (format === 'webgpu') {
+    const sketch = SketchRepository.getByRef(ref);
+    if (!sketch?.manifest) throw new Error('A saved scene recipe is required for WebGPU export');
+    const { webgpuPage } = await import('../../graph/scene/webgpu-page.js');
+    const { bytes, kind, stats } = await webgpuPage(sketch);
+    const result = { ok: true, ref, kind, format, bytes: bytes.length, stats };
+    if (write) {
+      const dir = outcomeDirFor(ref), name = 'world.webgpu.html', file = path.join(dir, name);
+      await fs.mkdir(dir, { recursive: true });
+      await fs.writeFile(file, bytes);
+      await fs.writeFile(path.join(dir, 'recipe.json'), JSON.stringify(sketch.manifest, null, 2) + '\n');
+      Object.assign(result, { path: file, dir, download_url: outcomeUrlFor(ref) + name });
+      attachHandoff(result, context, {kind:'page', name, path:file, dir, bytes:bytes.length, download_url:result.download_url, recipe:'recipe.json', inlineScripts:true});
+    }
+    return result;
+  }
   // bundle is the legs zipped: it always writes (a folder product, like export_game).
   if (format === 'bundle') return bundleExport(input, context);
   // ifc is the building model, not the World's faces: it reads the house the recipe builds.
@@ -1229,7 +1252,7 @@ async function exportModel(input, context = {}) {
   if (rest !== 'authored' && rest !== 'tpose') throw new Error("`rest` is 'authored' (the figure's own stand, the default) or 'tpose'");
   if (rest === 'tpose' && !humanoid) throw new Error("`rest: 'tpose'` needs `humanoid: true` (and `skinned: true`) — the T-pose is the VRM humanoid's rest");
   // union: a true CSG union of the printable shells via
-  // Manifold before the print file is written — one solid with a measured volume instead of
+  // Manifold before the print file is written — a measured set of components instead of
   // overlapping shells the slicer must repair. Opt-in; absent the package it reports and ships plain.
   if (union !== false && union !== true) throw new Error('`union` must be a boolean if provided');
   if (union && !isPrint) throw new Error("`union: true` applies to the print formats ('stl' | '3mf') only");
@@ -1271,17 +1294,7 @@ async function exportModel(input, context = {}) {
   let unionResult = null;
   let printSeen = null;   // the session's reading of this same recipe and params, when it has one (print-readings.js)
   if (union && payload) {
-    const shells = printableShells(payload);
-    if (shells) {
-      const r = await unionShells(shellsToInstances(shells, applyTransform));
-      if (r.faces) {
-        // the unioned solid replaces the printable set (already instanced; no repeats left)
-        payload = { faces: r.faces };
-        unionResult = { applied: true, ...r.stats };
-      } else {
-        unionResult = { applied: false, reason: r.reason, ...(r.stats || {}) };
-      }
-    }
+    ({ payload, result: unionResult } = await preparePrint(payload, { union }));
   }
 
   // Scale strategy by print profile — see resolvePrintScale (shared with measure_solid).
@@ -1316,7 +1329,7 @@ async function exportModel(input, context = {}) {
               // lower inside the transpiler. The payload is the fallback for a kind that has
               // no workbench manifest to read (decision 6: nothing refuses the format).
               ? scadExport({
-                manifest: hasCodeProgram(sketch.manifest) ? expandWorkbenchProgram(sketch.manifest).manifest : withEquipment(sketch.manifest),
+                manifest: hasCodeProgram(sketch.manifest) ? expandWorkbenchProgram(sketch.manifest).manifest : expandRBrush(withEquipment(sketch.manifest)),
                 payload,
                 title: sketch.title || sketch.manifest.title || ref,
                 ref,
@@ -1386,7 +1399,7 @@ async function exportModel(input, context = {}) {
   }
   // parts-booleans B1: a `cuts[]` recipe ships as the field it lowers to — the ledger reads the
   // lowered manifest, so the cut part is counted, and names each cut (`field_solids.cuts`).
-  ledgerManifest = lowerCuts(ledgerManifest);
+  ledgerManifest = lowerCuts(sketch.manifest.kind === 'workbench' ? expandRBrush(ledgerManifest) : ledgerManifest);
   const fieldSpecs = Array.isArray(ledgerManifest.fields) ? ledgerManifest.fields : [];
   if (fieldSpecs.length) {
     // field-exact: an `exact: true` entry composed through Manifold has no grid and no rounding —
@@ -1583,7 +1596,7 @@ async function exportModel(input, context = {}) {
     }[profile];
     const unionLine = !unionResult ? ''
       : unionResult.applied
-        ? ` Manifold union: ${unionResult.unioned} shell${unionResult.unioned === 1 ? '' : 's'} → ONE solid, volume ${result.union.volume_mm3} mm³, genus ${unionResult.genus}${unionResult.non_manifold.length ? `; left out as non-manifold: ${unionResult.non_manifold.map((n) => n.name).join(', ')}` : ''}.`
+        ? ` Manifold union: ${unionResult.unioned} shell${unionResult.unioned === 1 ? '' : 's'} → ${unionResult.components} connected surface component${unionResult.components === 1 ? '' : 's'}, volume ${result.union.volume_mm3} mm³, genus ${unionResult.genus}.`
         : ` Union NOT applied: ${unionResult.reason}.`;
     result.printer = printer;
     if (sketch.manifest.ledger && typeof sketch.manifest.ledger === 'object') result.ledger = sketch.manifest.ledger; // G6: what the last mint/edit measured
@@ -1594,7 +1607,7 @@ async function exportModel(input, context = {}) {
     result.print_advisories = printAdvisories({ manifest: sketch.manifest, scale, sizeMm: result.size_mm, printer, measure: result.print_measure });
     // A measure_solid (or print export) of this same recipe, scale, printer and union this session: name it instead of
     // reading the numbers out again. The README beside the file keeps the full measure either way.
-    const readKey = readingKey(ref, sketch.manifest, { scale, printer, union: !!union });
+    const readKey = readingKey(ref, sketch.manifest, { scale, printer, union: !!unionResult?.applied });
     printSeen = lastReading(context?.mcpSessionId, readKey);
     keepReading(context?.mcpSessionId, readKey, { tool: `export_model (${format})`, size_mm: result.size_mm, scale, closure: closureLine, advisories: result.print_advisories.map((a) => `${a.kind} — ${a.detail}`) });
     const measureNote = printSeen
@@ -1606,14 +1619,21 @@ async function exportModel(input, context = {}) {
     result.note = (format === '3mf'
       ? `${profileLine} 3MF for slicers (PrusaSlicer / Bambu / Orca / Cura): millimetres declared in the file, baked colours as `
         + `${result.colors} basematerial${result.colors === 1 ? '' : 's'}${result.color_bits ? ` (palette quantized to ${result.color_bits} bits/channel)` : ''}, `
-        + `${result.objects} object${result.objects === 1 ? '' : 's'} placed by ${result.items} build item${result.items === 1 ? '' : 's'} (repeats stay instanced), `
-        + `water/decals/studio grid omitted, z-up (scale ${scaleNote}; prints ${result.size_mm.join(' × ')} mm). Shells are separate objects, not a boolean union — `
-        + 'the slicer merges them on import. '
+        + `${result.objects} object${result.objects === 1 ? '' : 's'} placed by ${result.items} build item${result.items === 1 ? '' : 's'} ${unionResult?.applied ? '(union baked)' : '(repeats stay instanced)'}, `
+        + `water/decals/studio grid omitted, z-up (scale ${scaleNote}; prints ${result.size_mm.join(' × ')} mm). `
+        + (unionResult?.applied ? '' : 'Overlapping shells may need slicer repair. ')
         + closureLine
       : `${profileLine} STL is bare triangle soup for slicers: colour/groups dropped, water/decals/studio grid omitted, `
-        + `repeats expanded, z-up, units read as mm (scale ${scaleNote}; prints ${result.size_mm.join(' × ')} mm). Not guaranteed manifold — `
-        + "intersecting shells survive; let the slicer's mesh repair union them on import. "
+        + `repeats expanded, z-up, units read as mm (scale ${scaleNote}; prints ${result.size_mm.join(' × ')} mm). `
+        + (unionResult?.applied ? '' : 'Overlapping shells may need slicer repair. ')
         + closureLine) + unionLine + advisoryNote;
+    if (format === 'stl') {
+      const warnings = stlWarnings(result);
+      if (warnings.length) {
+        result.stl_warnings = warnings;
+        result.note = 'STL warnings (geometry only) — ' + warnings.join(' ') + ' ' + result.note;
+      }
+    }
     if (strict) {
       const reasons = [];
       if (result.closure.audited && !result.closure.closed) reasons.push(`closure: ${result.closure.holes} open rim${result.closure.holes === 1 ? '' : 's'}, widest ≈${result.closure.widest}`);
@@ -1673,7 +1693,7 @@ async function exportModel(input, context = {}) {
       path.join(dir, 'README.md'),
       buildModelReadme({
         sketch, ref, kind: kind ?? sketch.manifest.kind, format, hash, exported, clips, fileName,
-        ...(isPrint ? { print: { profile, scale, scaleNote, sizeMm: result.size_mm, closure: result.closure, units, advisories: result.print_advisories, measure: result.print_measure, printer, ledger: result.ledger ?? null } } : {}),
+        ...(isPrint ? { print: { profile, scale, scaleNote, union: unionResult, sizeMm: result.size_mm, closure: result.closure, units, advisories: result.print_advisories, warnings: result.stl_warnings, measure: result.print_measure, printer, ledger: result.ledger ?? null } } : {}),
       }),
     );
     result.path = file;

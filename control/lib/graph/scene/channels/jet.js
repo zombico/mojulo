@@ -1,3 +1,4 @@
+import { bendJet } from './taiji-materials.js';
 import { safeJson } from '../emit-util.js';
 import { NECK_GLSL, basinStep, fallAeration, jetAt, jetGrowth, jetHitTime, jetNeck, jetOmega, jetProfile, jumpRadius, sheetProfile } from '../../materials/jet.js';
 
@@ -132,7 +133,14 @@ function litShaders(lit) {
     jump: JUMP_MAIN.replace('vec3(0.95, 0.97, 0.98), ring)', `${L} * vec3(0.95, 0.97, 0.98), ring)`),
   };
 }
-export function jetChannelScript({ jets, toLight = [0.4, 0.3, 0.8], sky = null, hud = true, lit = null }) {
+export function jetChannelScript({ jets, toLight = [0.4, 0.3, 0.8], sky = null, hud = true, lit = null, current=false }) {
+  const offset = `
+  if(uSheet<.5 && tau>0. && tau<uTauEnd) {
+    float q=16.*tau/uTauEnd;
+    int i=min(15,int(q));
+    transformed.xy+=mix(uTjBend[i],uTjBend[i+1],q-float(i));
+  }
+  `;
   const LS = Array.isArray(lit) && lit.length === 3 ? litShaders(lit) : null;
   const zen = sky && sky.zenith ? sky.zenith.map((c) => (c / 255) ** 2.2) : [0.25, 0.42, 0.68];
   const hor = sky && sky.horizon ? sky.horizon.map((c) => (c / 255) ** 2.2) : [0.7, 0.78, 0.84];
@@ -142,7 +150,7 @@ let stepJets = () => {};
 {
 ${FNS}
   const JETS = ${safeJson(jets)}, SUN = new THREE.Vector3(...${safeJson(toLight)}).normalize(), ZEN = new THREE.Vector3(...${safeJson(zen)}), HOR = new THREE.Vector3(...${safeJson(hor)});
-  const VERT = ${safeJson(VERT)}, VERT_MAIN = ${safeJson(VERT_MAIN)}, FRAG = ${safeJson(LS ? LS.frag : FRAG)}, FRAG_MAIN = ${safeJson(LS ? LS.main : FRAG_MAIN)}, JUMP_FRAG = ${safeJson(JUMP_FRAG)}, JUMP_MAIN = ${safeJson(LS ? LS.jump : JUMP_MAIN)};
+  const VERT = ${safeJson(current?'uniform vec2 uTjBend[17];\n'+VERT:VERT)}, VERT_MAIN = ${safeJson(current?VERT_MAIN.replace('vJP = transformed;',offset+'vJP = transformed;'):VERT_MAIN)}, FRAG = ${safeJson(LS ? LS.frag : FRAG)}, FRAG_MAIN = ${safeJson(LS ? LS.main : FRAG_MAIN)}, JUMP_FRAG = ${safeJson(JUMP_FRAG)}, JUMP_MAIN = ${safeJson(LS ? LS.jump : JUMP_MAIN)};
   const RINGS = ${RINGS}, SEGS = ${SEGS}, COLS = ${COLS}, APP = ${APP}, DT = 1 / 120;
   let seed = 0x0fa0ce7;
   const rnd = () => { seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
@@ -158,7 +166,7 @@ ${FNS}
     geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3));
     for (const [k, a] of Object.entries({ aTau, aTh, aR, aAmp, aAer })) geo.setAttribute(k, new THREE.BufferAttribute(a, 1));
     geo.setIndex(idx);
-    const U = { uP0: { value: new THREE.Vector3(...cfg.at) }, uU0: { value: new THREE.Vector3() }, uG: { value: 9.8 * L }, uTauEnd: { value: 0 }, uOm: { value: 0 }, uJT: { value: 0 }, uRough: { value: 0 }, uSheet: { value: sheet ? 1 : 0 },
+    const U = { ${current?'uTjBend:{value:new Float32Array(34)}, ':''}uP0: { value: new THREE.Vector3(...cfg.at) }, uU0: { value: new THREE.Vector3() }, uG: { value: 9.8 * L }, uTauEnd: { value: 0 }, uOm: { value: 0 }, uJT: { value: 0 }, uRough: { value: 0 }, uSheet: { value: sheet ? 1 : 0 },
       uApp: { value: new THREE.Vector3(1, 0, 0) }, uLayer: { value: 0 }, uStreak: { value: 0 }, uStreakK: { value: new THREE.Vector2(1, 1) },
       uZen: { value: ZEN }, uHor: { value: HOR }, uSun: { value: SUN }, uAer: { value: 0 }, uTint: { value: new THREE.Vector3(0.93, 0.98, 1.0) } };
     // a sheet blends (its frayed fingers and tattered edges are soft); a tube is solid
@@ -284,7 +292,7 @@ ${FNS}
         w.setLevel(cfg.into, cfg.basin.floor + (s.h > 0 ? s.h * L : -0.0005 * L));
       }
       const hit = landing(s, s.tauMax);
-      s.U.uTauEnd.value = hit.tau;
+      s.U.uTauEnd.value = hit.tau;${current?'if(!s.sheet && s.mesh.visible) ('+bendJet.toString()+')(s.U.uTjBend.value,window.__mojTaijiWind,jetAt,j,cfg.at,L,hit.tau);':''}
       // on a dry floor or a thin layer the stream spreads into a hydraulic jump; once the layer drowns it, it plunges
       const Rj = j.regime === 'jet' || j.regime === 'aerated' ? jumpRadius(j.Q, hit.depth) * L : 0, jr = s.sheet ? 0.5 * L : jetAt(j, hit.tau).r * L;
       if (s.mist) stepMist(s, hit, T);

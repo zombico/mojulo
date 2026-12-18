@@ -35,6 +35,8 @@
  * Manual: lib/graph/solid-vocab/layered.md. Reference recipe: docs/examples/dragon-layered; reference plan:
  * docs/examples/dragon-body/seed-recipe.mjs.
  */
+import { cervicalRig } from '@/lib/graph/polygonizer/cervical-chain';
+import { fitFacialPlanes, fitNape, orbitalSpacing } from '@/lib/graph/polygonizer/facial-planes';
 import { SketchRepository } from '@/lib/db/repositories/sketches';
 import { validateHeroName, readHeroName, validateEmblem, heroFieldPaint } from '@/lib/graph/polygonizer/hero-emblem';
 import { validateHeroReference, heroReferenceRecord, heroReferenceReadout } from '@/lib/reference/hero-reference';
@@ -47,6 +49,7 @@ import { warmScenePng } from '@/lib/graph/scene/scene-png-warm';
 import { compileLayered, resolveLayeredDials, pinFrame } from '@/lib/graph/polygonizer/station-loft';
 import { expandPlan } from '@/lib/graph/polygonizer/station-loft-plan';
 import { coreMeasures, coreAdvice } from '@/lib/graph/polygonizer/hero-core-measures';
+import { heroTape, tankGrade } from '@/lib/graph/polygonizer/hero-sizing.js';
 import { dressSilhouette } from '@/lib/graph/polygonizer/dress-silhouette';
 import { outlineMeasures, outlineCritic } from '@/lib/graph/polygonizer/dress-outline';
 import { validateStylism, styledHero, stylismLedger, STYLISM_LAWS_VERSION } from '@/lib/graph/stylism';
@@ -55,11 +58,13 @@ import { headgearErrors, wearHeadgear } from '@/lib/graph/headgear/wear.js';
 import { HEADWEAR, headwearOf } from '@/lib/graph/headgear/realistic.js';
 import { withHeadgear } from '@/lib/graph/headgear/cards.js';
 import { readSilhouette, silhouetteAdvice, cohesionAdvice } from '@/lib/graph/stylism/silhouette';
-import { heroPlan, planScale, castOf, lawCast, FORM_BODY, formBodied, formBodyPole, bustCeilingError, isBuiltCast, HERO_LAWS_VERSION, ANIME_FRAME, isAnimeFrame, readsHeroLaws, takesLegSet, takesArmLength, castPole, castLabel, validateBuiltCast, HERO_BUILD_NAMES, HERO_BUILDS, PROPORTION_WORDS, HERO_CASTS, HERO_CORES, DEFAULT_CORE, REGISTERS, BODY_DEFAULTS, PALETTE as HERO_PALETTE, TUNE_KEYS, TUNE_AGGREGATE_KEYS, HERO_MOVE_NAMES, resolveTune, storedTune, validateTune, tuneWarnings } from '@/lib/graph/polygonizer/hero-form';
+import { heroPlan, planScale, castOf, lawCast, FORM_BODY, formBodied, formBodyPole, bustCeilingError, isBuiltCast, HERO_LAWS_VERSION, ANIME_FRAME, isAnimeFrame, readsHeroLaws, takesLegSet, takesArmLength, castPole, castLabel, validateBuiltCast, HERO_BUILD_NAMES, PROPORTION_WORDS, HERO_CASTS, HERO_CORES, DEFAULT_CORE, REGISTERS, BODY_DEFAULTS, PALETTE as HERO_PALETTE, TUNE_KEYS, TUNE_AGGREGATE_KEYS, HERO_MOVE_NAMES, resolveTune, storedTune, validateTune, tuneWarnings } from '@/lib/graph/polygonizer/hero-form';
 import { humanoidPlan, PALETTE as HUMANOID_PALETTE } from '@/lib/graph/polygonizer/humanoid-plan';
 import { humanoidAnchors, EXPRESSIONS, westernExpressionErrors, HEAD_PRESETS, FACE_KEYS, FACE_AGGREGATE_KEYS, FACE_MOVE_NAMES, resolveFace, validateFace, faceWarnings } from '@/lib/graph/polygonizer/humanoid-head';
 import { HAIR_KEYS, HAIR_STYLE_NAMES, resolveHair, validateHair, hairWarnings, withGrownFall } from '@/lib/graph/polygonizer/humanoid-hair';
-import { validateCast, resolveCast, CAST_KEYS, CAST_PRESET_NAMES } from '@/lib/graph/polygonizer/figure-cast';
+import { validateCast, CAST_PRESET_NAMES } from '@/lib/graph/polygonizer/figure-cast';
+import { fitOutfit } from '@/lib/graph/outfit/fit';
+import { fitDressShoes } from '@/lib/graph/footwear/dress-last';
 import { isOutfitBuild, outfitReadout, outfitTones, outfitLanguage, outfitPieces, OUTFIT_LAWS_VERSION } from '@/lib/graph/outfit/expand';
 import { headOf as helmetOf } from '@/lib/graph/headgear/helmets';
 import { DETAIL_WORDS, KIT_WORDS, validateDress, validateDressPaint, PAINT_WORDS, validateOutfit, OUTFIT_WORDS, dressPlan, kitPalette, dressContext, libraryFeet, libraryHands } from '@/lib/graph/polygonizer/hero-dress';
@@ -87,12 +92,20 @@ import { justify } from '@/lib/graph/polygonizer/station-loft-adorn';
 import { layeredClearance } from '@/lib/graph/polygonizer/station-loft-clearance';
 import { layeredLegibility } from '@/lib/graph/polygonizer/station-loft-legibility';
 import { fitEvidence } from '@/lib/graph/polygonizer/humanoid-head-fit';
+import { henshinErrors, henshinAppearance, prepareHenshin } from '@/lib/graph/polygonizer/anime-henshin';
+import { faceMarkErrors, resolveFaceMarks } from '@/lib/graph/polygonizer/anime-marks';
 import { ANIME_FACE, ANIME_HAIR, ANIME_FACE_KEYS, ANIME_HAIR_KEYS, ANIME_POSES, ANIME_PRESETS, resolveAnimeFace, validateAnimeFace, animeFaceWarnings, resolveAnimeHair, validateAnimeHair, animeHairWarnings, resolveAnimeExpression, validateAnimeExpression, animeExpressionWarnings, animeCoverageWarnings, animeFaceZoneWarnings, ANIME_HAIR_BASE, ANIME_HAIR_FORM_WORDS } from '@/lib/graph/polygonizer/anime-head';
-import { ANIME_HAIR_STYLES } from '@/lib/graph/polygonizer/anime-head';
+import { ANIME_HAIR_STYLES, ANIME_HAIR_MOVES } from '@/lib/graph/polygonizer/anime-head';
 import { validateGenki, genkiStand } from '@/lib/graph/polygonizer/anime-genki';
 import { ANIME_STYLE_NAMES, validateAnimeStyle, resolveAnimeStyle, animeStyleOf } from '@/lib/graph/polygonizer/anime-styles';
 import { muscleShirt, validateMuscleShirt } from '@/lib/graph/musculature';
 import { densify, grainOf } from '@/lib/graph/musculature/passes';
+import { balanceAnimeSeat } from '@/lib/graph/polygonizer/anime-body-contours';
+import { withAnimeKnees } from '@/lib/graph/polygonizer/anime-knee';
+import { withAnimeWrists } from '@/lib/graph/polygonizer/anime-wrist';
+import { withAnimeShoulders } from '@/lib/graph/polygonizer/anime-shoulder';
+import { joinAnimeElbows, rotorAnimeElbows } from '@/lib/graph/polygonizer/anime-elbow';
+import { withAnimeNeck } from '@/lib/graph/polygonizer/anime-neck';
 import { ANIME_BODY_NAMES, validateAnimeBody, resolveAnimeBody, animePoleOf, animeBodyStamped, animeBodyStyle } from '@/lib/graph/polygonizer/anime-bodies';
 import { LOOK_TABLES, validateLook, resolveLook, composeAnime, heroHeadPole as headPoleOf, animeHeroEffective as animeEffective, animeFaceBase, animeSculptBase, animeBodySmooth, castHeadPole as castHeadPoleOf, heroFeatureAdvice, heroHairPole } from '@/lib/graph/polygonizer/anime-looks';
 import { ANIME_SCULPT, ANIME_SCULPT_KEYS, SCULPT_SHAPE_KEYS, validateAnimeSculpt, resolveAnimeSculpt, sparseSculpt, animeSculptWarnings, describeAnimeSculpt } from '@/lib/graph/polygonizer/anime-sculpt';
@@ -104,9 +117,20 @@ import { formSlice, physique as physiqueBuild, PHYSIQUES, PHYSIQUE_DIALS } from 
 import { cervicalNeck, roundOut, maleHips, withHipSpan, throatLine, flatBelly, fitNeck, HEAD_NECK, HAND_SIZE } from '@/lib/graph/polygonizer/body-relational-builds';
 import { envelopeParts } from '@/lib/graph/polygonizer/body-relational-envelope';
 import { bodyPartMap } from '@/lib/graph/polygonizer/body-relational-map';
+import { tuckCollar } from '@/lib/graph/polygonizer/body-relational-field';
+import { fitRealisticLayers } from "@/lib/graph/polygonizer/realistic-tailoring.js";
+import { fitNeckBase, anchorCrew } from '@/lib/graph/polygonizer/neck-stitch.js';
+import { fitChestWall, balanceRibsAndHips } from '@/lib/graph/polygonizer/chest-wall.js';
+import { shapeChest, shapeUpperBack, shapeShoulders, carryWeight } from '@/lib/graph/polygonizer/upper-body.js';
+import { fitWaist } from '@/lib/graph/polygonizer/waist-stitch.js';
+import { fitFigureContinuity } from '@/lib/graph/polygonizer/figure-continuity.js';
+import { settleArmFold } from '@/lib/graph/polygonizer/body-relational-correctives.js';
+import { shoulderOffsets } from '@/lib/graph/polygonizer/shoulder-stitch.js';
+import { hipOffsets } from '@/lib/graph/polygonizer/hip-support.js';
 import { fieldGarment, FIELD_GARMENTS } from '@/lib/graph/polygonizer/body-relational-garment';
 import { fitPlates, fieldPlates, wornPieces } from '@/lib/graph/polygonizer/body-relational-armour';
 import { FOOTWEAR, FOOTWEAR_TONES, readTones } from '@/lib/graph/footwear';
+import { fitHighHeels } from '@/lib/graph/footwear/heel-last';
 import { footwearAuthored } from '@/lib/graph/footwear/adapters/authored';
 import { footwear } from '@/lib/graph/footwear/adapters/realistic';
 import { SUITS } from '@/lib/graph/plating';
@@ -116,6 +140,7 @@ import { handwear } from '@/lib/graph/handwear/adapters/realistic';
 import { handwearAuthored } from '@/lib/graph/handwear/adapters/authored';
 import { loosePants, LOOSE_GARMENTS } from '@/lib/graph/polygonizer/body-relational-drape';
 import { giJacket, LOOSE_TOPS } from '@/lib/graph/polygonizer/body-relational-gi';
+import { fittedFront, fittedBack, clearShortsHip } from '@/lib/graph/polygonizer/fitted-front';
 import { wearPieces } from '@/lib/graph/polygonizer/body-relational-wear';
 import { kitPieces } from '@/lib/graph/polygonizer/body-relational-kit';
 import { authoredKit } from '@/lib/graph/polygonizer/authored-kit';
@@ -123,7 +148,8 @@ import { placeSurfaceOffset, surfaceLocalOffset } from '@/lib/graph/polygonizer/
 import { relationalHeadRecipe, HEAD_BASE } from '@/lib/graph/polygonizer/hero-relational-head';
 import { ONE_SKIN_RUNGS } from '@/lib/graph/polygonizer/hero-one-skin';
 import { heroJewellery, heroHair, heroLockHair, heroFaceHair } from '@/lib/graph/polygonizer/hero-head-layers';
-import { readScalp, hairLevel } from '@/lib/graph/epidermis/dermal-hair';
+import { isLayeredCut, readScalp, hairLevel } from '@/lib/graph/epidermis/dermal-hair';
+import { hairClass } from '@/lib/graph/epidermis/hair-depict';
 import { heroDermisSpec } from '@/lib/graph/epidermis/dermal-hero';
 import { composeFace, FACE_BUCKETS, FACE_SHAPES, FACE_FEATURES, FACE_AGE, POLE_19_TUNE, POLE_19 } from '@/lib/graph/polygonizer/face-compose';
 import { readAncestry, ancestryIris } from '@/lib/graph/epidermis/dermal-looks';
@@ -143,7 +169,7 @@ import { ARMORY_VERSION } from '@/lib/graph/equipment/armory';
 import { validateAttach, attachRecord, attachMounts, attachReadout } from '@/lib/graph/polygonizer/hero-attach';
 import { isSwing, SWING_HAND, heroSwing } from '@/lib/graph/polygonizer/hero-swing';
 import { expandEquipment } from '@/lib/graph/equipment/expand';
-import { GESTURE_CLIP, GESTURE_WORDS, GESTURE_KEYS, STRUCTURED_SWING_BASE, heroGesture, validateGesture, resolveGesture, withGestureClip, gestureWord, standPose, poseLayered, gestureClearance, validateHeroClips, withHeroClips, heroClipSeconds, CLIP_KEYS } from '@/lib/graph/polygonizer/hero-gesture';
+import { GESTURE_CLIP, GESTURE_WORDS, GESTURE_KEYS, STRUCTURED_SWING_BASE, heroGesture, validateGesture, resolveGesture, withAnimeIdle, withGestureClip, gestureWord, standPose, poseLayered, gestureClearance, validateHeroClips, withHeroClips, heroClipSeconds, CLIP_KEYS } from '@/lib/graph/polygonizer/hero-gesture';
 import { validateHeroMotion, motionPlan, locomotionClips } from '../../graph/polygonizer/hero-motion.js';
 import { legGirths } from '../../graph/polygonizer/hero-stride.js';
 import { targetError, readTarget, RESOLUTIONS, FRAMINGS, DEFAULT_TARGET } from '../../graph/era/target.js';
@@ -156,12 +182,14 @@ import { heroTarget, heroEra } from '../../graph/era/cast-light.js';
 import { castSpend } from '../../graph/era/cast-spend.js';
 import { facePaintDense } from '../../graph/polygonizer/face-paint.js';
 import { lookReadout } from '../../graph/era/looks.js';
-import { noseDialErrors, NOSE_DEFAULTS } from '../../graph/polygonizer/anime-nose.js';
+import { noseDialErrors, paintedNose } from '../../graph/polygonizer/anime-nose.js';
 import { tieredChest, tieredJoints, tieredSockets, tieredFace, tieredPole, tieredGarments, tieredKit, TIERED_FACE } from '../../graph/polygonizer/tiered-form.js';
 import { drawnPlan } from '../../graph/polygonizer/creature-drawn.js';
-import { compileOutfit, OUTFIT_KIND_NAMES, uOfStation, pieceChannels } from '../../graph/polygonizer/outfit-plan.js';
+import { compileOutfit, detachedSleeveErrors, waistFallErrors, OUTFIT_KIND_NAMES, uOfStation, pieceChannels } from '../../graph/polygonizer/outfit-plan.js';
 import { tierKit } from '../../graph/polygonizer/adorn-tier.js';
 import { styleMeasures, styleCritic, chestMeasures, chestCritic } from '../../graph/polygonizer/hero-style-critic.js';
+import { childCoding, REALISTIC_BODY_VERSION, withFigureDefaults } from '../../graph/polygonizer/figure-defaults.js';
+export { CHILD_CODED_CASTS } from '../../graph/polygonizer/figure-defaults.js';
 import { stampHero, withDefaultWalk, withDefaultForm } from '../../graph/polygonizer/motion-stamp.js';
 import { withHandShapes } from '../../graph/polygonizer/hero-digits.js';
 import { servoRead } from '../../graph/polygonizer/hero-servo.js';
@@ -258,17 +286,18 @@ export function expandLayeredManifest(manifest, { from = 'auto' } = {}) {
   const plan = manifest.hero && from !== 'plan' ? heroPlanOf(hero) : manifest.plan;
   // a hand shape or a digit given joint by joint in a clip (hero-digits.js withHandShapes) is solved on the recipe's own rig,
   // both sides built: a stand, a door clip and a swing's keys alike; none named ⇒ the recipe as it was
-  const recipe = withHandShapes(heldIdle(expandHeroAwarePlan(plan, hero ? wornHero(hero) : hero, hero ? null : manifest.geocube), hero));
+  const visible = henshinAppearance(hero);
+  const recipe = withHandShapes(heldIdle(expandHeroAwarePlan(plan, visible ? wornHero(visible) : visible, hero ? null : manifest.geocube), visible));
   const known = new Set(Object.keys(recipe.dials || {}));
   const dials = Object.fromEntries(Object.entries(manifest.dials || {}).filter(([k]) => known.has(k)));
   return { ...manifest, ...(hero ? { hero } : {}), plan, recipe, dials: resolveLayeredDials(recipe.dials || {}, dials) };
 }
-/** A recipe whose walk keeps the legs clear as they pass (hero-gaits.js HERO_WALK `swingClear`) carries the body's leg
- * girths on that gait (hero-stride.js legGirths), read off the recipe as built (the realistic body's own legs), so every
- * reader compiles the same walk. Any other recipe: as it was. */
+/** Carry the built leg radii on each gait that solves clearance, so
+ * every reader plans the same foot spacing and swing. */
 function withLegGirths(recipe) {
   const L = recipe?.locomotion; if (!L || !recipe.rig) return recipe;
-  const wants = Object.entries(L).filter(([, g]) => Number.isFinite(g?.spec?.walk?.swingClear));
+  const wants = Object.entries(L).filter(([, g]) => Number.isFinite(g?.spec?.walk?.swingClear)
+    || (g?.spec?.sprint?.trackFeet && Number.isFinite(g.spec.sprint.swingClear)));
   if (!wants.length) return recipe;
   const girths = legGirths(recipe, validateRig(recipe.rig)); if (!girths) return recipe;
   return { ...recipe, locomotion: { ...L, ...Object.fromEntries(wants.map(([n, g]) => [n, { ...g, girths }])) } };
@@ -292,6 +321,13 @@ export function kittedHero(hero) {
 /** The hero as worn: its sport's kit, then its headgear word, each lowered into the words the passes read (the record
  * keeps the words alone), and the xeno make-up's bald cap. None ⇒ the hero as it is. */
 export const wornHero = (hero) => xenoWorn(wearHeadgear(kittedHero(hero)));
+function expandRealisticWardrobe(full, hero) {
+  const recipe = withSkin(withHeadwear(realisticExpand(full, hero), hero), hero);
+  if (!hero.outfit?.tailoring) return recipe;
+  const { outfit, language, value, fit } = fitOutfit(styledHero(hero).outfit, hero.outfit.tailoring);
+  return { ...fitDressShoes(recipe), tailoring: { version: 1, outfit: { style: outfit.style ?? 'casual' }, language, value, fit } };
+}
+
 /** expandPlan, except that an armour's head piece (a helm, a kabuto, a theme's helm) on the anime head refuses by
  * name: the piece is addressed on the landmark cranium, which the anime head does not carry. */
 function expandHeroAwarePlan(plan, hero, geocube = null) {
@@ -303,7 +339,20 @@ function expandHeroAwarePlan(plan, hero, geocube = null) {
   // a STATUE (statue/expand.js): the expanded recipe cut to its format, carved in its material, its surface tagged
   if (hero?.statue) return statueRecipeOf(expandAware(plan, hero), plan, hero);
   // (an undead's heavy arm, its bared flesh and its loss on their sides, undead/tiered-layers.js; absent, the recipe as it was)
-  return withLoftedHead(withMuscleShirt(withBodySmooth(withLegGirths(withDressMaterials(hero?.undead ? undeadRecipe(expandAware(plan, hero), hero) : expandAware(plan, hero), hero, plan, geocube)), hero), hero), hero);
+  const expanded = hero?.undead ? undeadRecipe(expandAware(plan, hero), hero) : expandAware(plan, hero);
+  const armFit = hero?.animeElbows === 'rotor' ? rotorAnimeElbows(expanded) : hero?.animeElbows ? joinAnimeElbows(expanded) : expanded;
+  const dressed = withDressMaterials(armFit, hero, plan, geocube);
+  const fitted = withLoftedHead(withMuscleShirt(withBodySmooth(withLegGirths(withAnimeNeck(dressed, hero)), hero), hero), hero);
+  // Segment after tailoring so the garments see the same neck landmarks.
+  const segmented = hero?.animeNeck === 'segmented' && hero.head === 'anime' && hero.form !== 'realistic'
+    ? { ...fitted, rig: cervicalRig(fitted.rig) } : fitted;
+  const shoulders = hero?.animeShoulders ? withAnimeShoulders(segmented) : segmented;
+  const wrists = hero?.animeWrists ? withAnimeWrists(shoulders) : shoulders;
+  const knees = hero?.animeKnees ? withAnimeKnees(wrists) : wrists;
+  if (!hero?.animePelvis) return knees;
+  const balanced = hero.animeStyle === 'modern-anime' && castOf(hero.cast, 'anime')?.silhouette === 'female'
+    ? balanceAnimeSeat(knees) : knees;
+  return { ...balanced, rig: { ...balanced.rig, pelvicRoll: true } };
 }
 /** THE REALISTIC HEAD ON THE LOFTED BODY (fighter wiring): a lofted hero (the tiered body, a codename's, under its muscle
  * shirt) wearing `head: 'relational'` has it swapped in on the body as it stands, after the shirt has carried the neck
@@ -356,7 +405,18 @@ function realisticBuild(hero) {
   // flat, with a navel, FLAT_BELLY)
   const R18 = laws >= 18 ? { ...R14, handsTo: HAND_SIZE[name] } : R14;
   const R20 = laws >= 20 ? flatBelly(R18, name) : R18;
-  return laws >= 21 ? headNeckOf(R20, hero, name) : R20;
+  const R21 = laws >= 21 ? headNeckOf(R20, hero, name) : R20;
+  // Opt-in while the fitted garment edge still clips in deep hip flexion.
+  if (laws >= 78) return {
+    ...R21, collarRelief: true, jointContours: true, hipContinuity: true, sharedHip: laws >= 79,
+    ...(laws >= 80 ? { kneeCalf: true } : {}),
+    ...(laws >= 81 ? { ankleRelief: true } : {}),
+    ...(laws >= 82 ? { heelBlend: true, toeOverlap: true } : {}),
+    ...(laws >= 83 ? { footProfile: true } : {}),
+    ...(laws >= 84 ? { sharedAnkle: true } : {}),
+  };
+  if (laws >= 77) return { ...R21, collarRelief: true, jointContours: true };
+  return laws >= 34 ? { ...R21, collarRelief: true } : R21;
 }
 /** realistic laws 21 (body-relational-builds.js HEAD_NECK): the person's own head size and neck length on the build's
  * tune, rolled off the face's seed on their own dice; the neck's width with the head's (its scale × the face's breadth
@@ -398,7 +458,9 @@ function realisticRecipe(recipe, hero) {
   const K = structuredClone(kept), parts = Object.fromEntries(Object.entries(recipe.parts).filter(([k]) => !K.removed.includes(k)));
   const S = { ...recipe, parts: { ...parts, ...K.parts }, rig: K.rig, dials: K.dials, ...(K.correctives ? { correctives: K.correctives } : {}) };
   // (the relational head, `head: 'relational'`, swapped in on the sliced body: hero-relational-head.js)
-  return hero.head === 'relational' ? relationalHeadWorn(S, hero) : S;
+  const waist = realisticLawsOf(hero) >= 89 ? fitWaist(S, B.physique?.weight) : S;
+  const body = realisticLawsOf(hero) >= 90 ? fitFigureContinuity(waist) : waist;
+  return hero.head === 'relational' ? relationalHeadWorn(body, hero, B.physique) : body;
 }
 /** the realistic laws a hero reads: the realistic body's stamped on its physique, a lofted body wearing the realistic
  * head its own stamp (`headLaws`, fighter wiring), else 1 */
@@ -406,7 +468,7 @@ export const realisticLawsOf = (hero) => (hero.physique && typeof hero.physique 
 /** THE RELATIONAL HEAD WORN on a body that carries the landmark head's plan (the realistic body's slice, or the lofted
  * body under its muscle shirt): the head swapped in, its piercings, its scalp, its face's hair, under the hero's
  * realistic laws (realisticLawsOf) */
-function relationalHeadWorn(S, hero) {
+function relationalHeadWorn(S, hero, physique) {
   // (realistic laws 2: the head as ONE SKIN, hero-one-skin.js; laws 1 the pieces)
   // (and under laws 2 the head's whole BUDGET by its size on screen: the skin, the globes, the hair's coats, the beard
   // and the brows on the target's rung; a hero drawn for no target its skin whole: hero-one-skin.js ONE_SKIN_RUNGS,
@@ -415,7 +477,23 @@ function relationalHeadWorn(S, hero) {
   // (and under laws 5 its fit keeps the neck's column, so the normal bake can rebuild the skin's own field; under laws 10
   // the ear raised to the canon; under laws 11 the lids rest on the globes: head-relational-eye.js SEAT)
   // (under laws 22 a hero with no face of its own wears the male base's tune, hero-relational-head.js HEAD_BASE)
-  const face = realisticFaceOf(hero), H = relationalHeadOn(S, femaleOf(hero) ? 'female' : 'male', face, { oneSkin: one, rung: one && hero.target ? heroHairLevel(hero) : null, column: one && laws >= 5, seat: one && laws >= 11 && (laws >= 14 ? 2 : true), teeth: one && laws >= 12, ...headLawFlags(laws), base: laws >= 22 });
+  const { bulk = 0, tone = 0, weight = 0 } = physique || {};
+  const definition = Math.max(0.35, Math.min(1.65, 1 + 0.24 * bulk + 0.35 * tone - 0.52 * weight));
+  const face = realisticFaceOf(hero), built = relationalHeadOn(S, femaleOf(hero) ? 'female' : 'male', face, { oneSkin: one, rung: one && hero.target ? heroHairLevel(hero) : null, column: one && laws >= 5, seat: one && laws >= 11 && (laws >= 14 ? 2 : true), teeth: one && laws >= 12, ...headLawFlags(laws), age: hero.face?.age, jawNeck: laws >= 32, neckContour: laws >= 35 ? definition : laws >= 33, base: laws >= 22 });
+  const mass = laws >= 88 ? Math.max(0, weight) : 0;
+  const chest = laws >= 87 ? shapeChest(built, femaleOf(hero), definition, mass) : built;
+  const trunk = laws >= 90 && one ? shapeUpperBack(chest, definition) : chest;
+  const joined = laws >= 85 && one ? fitNeckBase(trunk, laws >= 86 ? definition : 0) : laws >= 34 && one ? { ...built, parts: { ...built.parts, torso: tuckCollar(built.parts.torso, laws >= 35) } } : built;
+  const massFit = carryWeight(joined, mass);
+  const shoulders = laws >= 90 && one ? { ...shapeShoulders(massFit, definition), rig: { ...cervicalRig(massFit.rig), directionalBlades: true, overheadArc: true } } : massFit;
+  const weighted = laws >= 91 && one && femaleOf(hero) ? fitWaist(balanceRibsAndHips(fitChestWall(shoulders, mass)), 0, true) : shoulders;
+  const skin = weighted.parts.headSkin;
+  const mesh = laws >= 90 && skin?.mesh ? fitNape(fitFacialPlanes(skin.mesh, weighted.headFit, weighted.parts.globeL?.mesh), weighted.rig) : null;
+  const fitted = mesh && mesh !== skin.mesh
+    ? { ...weighted, parts: { ...weighted.parts, headSkin: { ...skin, mesh } } } : weighted;
+  const H = laws >= 31 && built.headFit ? { ...fitted, headFit: { ...built.headFit, eyePaint: true } } : fitted;
+  if (mass) HEAD_OF.set(H, JSON.stringify([wornHead(built), 'weight88', mass]));
+  if (fitted !== weighted) HEAD_OF.set(H, JSON.stringify([wornHead(H), 'nape90']));
   // THE FACE'S PIERCINGS on its head (hero-head-layers.js): the composed face's, pinned to the visage, their metals'
   // colours under the palette's own
   if (!face || !H.headFit) return H;
@@ -433,7 +511,9 @@ function relationalHeadWorn(S, hero) {
   // (under laws 7 its blades as ALPHA CARDS on the strand texture, hair-depict.js stripMesh `card`: the grass hat before)
   // (under laws 10 the hair as LOCKS, one colour, its register the face's `stylize`: hair-locks.js; the blades before)
   // (the seated head, laws 14, one skin: the locks drawn with the lock page's hair, hair-strands.js lockPage)
-  const scalpHair = scalp ? (laws >= 10 ? lockHairOf(H, dermis, scalp, level, hero.face?.stylize, laws >= 14, one && laws >= 14) : hairOf(H, dermis, scalp, level, one, laws >= 7)) : null;
+  const layeredCut = laws >= 57 && isLayeredCut(scalp);
+  const layeredLocks = one && laws >= 45 && (femaleOf(hero) || layeredCut) && !!scalp && hairClass(readScalp(scalp)) === 'long';
+  const scalpHair = scalp ? (laws >= 10 ? lockHairOf(H, dermis, scalp, level, hero.face?.stylize, laws >= 14, one && laws >= 14, layeredLocks) : hairOf(H, dermis, scalp, level, one, laws >= 7)) : null;
   if (scalpHair) wear(scalpHair);
   // (realistic laws 10: hair a clipper took under its shell, the scalp's and a stubble's, is the skin's paint, its shadow
   // by its length: dermal-texture.js `clip`; the recipe carries where, the hero's skin paint reads it)
@@ -446,8 +526,8 @@ function relationalHeadWorn(S, hero) {
   // the hero's skin paint reads it, as it reads `hairClip`; the lock's mass before, a band that read as a plank. The lashes
   // a ribbon of alpha cards, their line the same paint: hero-head-layers.js lashRibbon)
   const faceHairPaint = one && laws >= 14;
-  if (faceHairPaint) out = { ...out, faceHairPaint: { epidermis, lashLine: true, beard: true, scalp: true } };
-  wear(faceHairOf(H, dermis, { type: scalp ? readScalp(scalp).type : 'straight', epidermis, level, ...(one ? { budget: true } : {}), ...(laws >= 10 ? { locks: { stylize: hero.face?.stylize ?? null } } : laws >= 7 ? { cards: true } : {}), ...(faceHairPaint ? { faceHairPaint: true, lashCards: true, beardCoat: true } : {}) }));
+  if (faceHairPaint) out = { ...out, faceHairPaint: { epidermis, lashLine: true, beard: true, scalp: true, ...(laws >= 48 ? { skinFinish: true } : {}), ...(laws >= 62 ? { gameSkin: true } : {}), ...(laws >= 63 ? { skinScatter: true } : {}), ...(laws >= 64 ? { microSkin: true } : {}), ...(laws >= 90 ? { skinGrain: true } : {}), ...(laws >= 65 ? { paintedLashRoots: true } : {}), ...(laws >= 49 ? { lipFinish: true } : {}), ...(laws >= 51 ? { groomFinish: true } : {}), ...(laws >= 52 ? { jawBeard: true } : {}), ...(laws >= 55 ? { beardGrain: true } : {}), ...(laws >= 56 ? { fullBeard: true } : {}), ...(scalp?.stylize > 0.5 ? { scalpStylize: scalp.stylize } : {}), ...(layeredLocks && out.parts.hair ? { layeredLocks: true } : {}) } };
+  wear(faceHairOf(H, dermis, { type: scalp ? readScalp(scalp).type : 'straight', epidermis, level, ...(one ? { budget: true } : {}), ...(laws >= 10 ? { locks: { stylize: hero.face?.stylize ?? null } } : laws >= 7 ? { cards: true } : {}), ...(faceHairPaint ? { faceHairPaint: true, lashCards: true, beardCoat: true, ...(laws >= 56 ? { fullBeard: true } : {}) } : {}) }));
   if (laws >= 19) {
     wear({ parts: {}, palette: { Iris: ancestryIris({ id: face.ancestry, sex: femaleOf(hero) ? 'female' : 'male', seed: hero.face.seed ?? 1 }).hex } });
     // (and the skin's islands joined at their seams, the lips' cut and the nostrils', dermal-texture.js faceUVs `joined`)
@@ -503,10 +583,10 @@ function hairOf(S, dermis, scalp, level, budget = false, cards = false) {
   return H;
 }
 /** a head's lock hair (realistic laws 10; sealed against the neck and the body under laws 14), kept as its blades are */
-function lockHairOf(S, dermis, scalp, level, stylize, seal = false, textured = false) {
-  const key = JSON.stringify(['locks', wornHead(S), dermis, scalp, level, stylize ?? null, ...(seal ? ['seal'] : []), ...(textured ? ['textured'] : [])]);
+function lockHairOf(S, dermis, scalp, level, stylize, seal = false, textured = false, layeredLocks = false) {
+  const key = JSON.stringify(['locks', wornHead(S), dermis, scalp, level, stylize ?? null, ...(seal ? ['seal'] : []), ...(textured ? ['textured'] : []), ...(layeredLocks ? ['layeredLocks-v2'] : [])]);
   let H = HAIRS.get(key);
-  if (!H) { H = keptOnDisk('hair', key, () => heroLockHair(S, dermis, scalp, { level, budget: true, stylize, seal, textured })); HAIRS.set(key, H); if (HAIRS.size > 16) HAIRS.delete(HAIRS.keys().next().value); }
+  if (!H) { H = keptOnDisk('hair', key, () => heroLockHair(S, dermis, scalp, { level, budget: true, stylize, seal, textured, layeredLocks })); HAIRS.set(key, H); if (HAIRS.size > 16) HAIRS.delete(HAIRS.keys().next().value); }
   return H;
 }
 /** THE HAIR'S RUNG (dermal-hair.js HAIR_LADDER, the grass's ladder): by the head's height on screen under the hero's
@@ -527,30 +607,78 @@ function jewelleryOf(S, piercings) {
 /** realistic laws 23, HER BROW'S CORNER INTO HER FOREHEAD (head-relational.js `temple`), by sex: absent, none (his brow
  * stands under a forehead that holds out over it, and from 3/4 his far edge was already one line) */
 const TEMPLE_LAW = Object.freeze({ female: Object.freeze({ temple: 1 }) });
-function lawRelations(rel, sex, { ear = false, even = false, squeeze = false, periorbital = false, temple = false } = {}) {
+function lawRelations(rel, sex, { ear = false, even = false, squeeze = false, periorbital = false, lidRoll = false, templeFrame = false, cheekPlane = false, cropFlow = false, earRelief = false, restLids = false, chinSweep = false, chinShape = false, lipShape = false, maleNose = false, maleJowl = false, lidDetail = false, lipSupport = false, frontal = false, contours = false, orbital = false, planes = false, temple = false } = {}) {
   // (`ear`, realistic laws 10: the ear raised to the canon, head-relational.js EAR_RAISE, over the face's own relations)
   const r1 = ear ? raisedEar(rel, sex) : rel, r2 = even ? evenFace(r1, sex) : r1;
   // (`squeeze`, realistic laws 15: the squint slides the brow's mass down, relational-face-rig.js SQUINT_SQUEEZE)
   // (`periorbital`, realistic laws 16: the skin beside each eye brought forward to the canthus, head-relational.js)
   const r3 = squeeze || periorbital ? { ...(r2 ?? {}), ...(squeeze ? { squeeze: 1 } : {}), ...(periorbital ? { periorbital: 1 } : {}) } : r2;
   // (`temple`, realistic laws 23: her brow's outer end carried up into her forehead, TEMPLE_LAW)
-  return temple && TEMPLE_LAW[sex] ? { ...(r3 ?? {}), ...TEMPLE_LAW[sex] } : r3;
+  return surfaceRelations(r3, sex, temple, planes, orbital, contours, frontal, lipSupport, lidRoll, templeFrame, cheekPlane, cropFlow, earRelief, restLids, chinSweep, chinShape, lipShape, maleNose, maleJowl, lidDetail);
+}
+
+// Apply the same surface rules to authored faces, fitted faces and the pinned bases.
+function surfaceRelations(rel, sex, temple, planes, orbital, contours, frontal, lipSupport, lidRoll, templeFrame, cheekPlane, cropFlow, earRelief, restLids, chinSweep, chinShape, lipShape, maleNose, maleJowl, lidDetail) {
+  const r = temple && TEMPLE_LAW[sex] ? { ...rel, ...TEMPLE_LAW[sex] } : rel;
+  const face = planes ? { ...r, facialPlanes: 1 } : r;
+  const seated = orbital ? { ...face, orbitalWrap: 1 } : face;
+  const skin = contours ? { ...seated, facialContours: 1 } : seated;
+  const forehead = frontal && sex === 'female' ? { ...skin, frontalPlane: 1 } : skin;
+  const supported = lipSupport ? { ...forehead, lowerLipSupport: 1 } : forehead;
+  const lids = lidDetail ? { ...supported, lidDetail: 1 } : supported;
+  const detailed = lipShape ? { ...lids, lipShape: 1, ...(chinShape ? { chinShape: 1 } : {}), ...(chinSweep ? { chinSweep: 1 } : {}), ...(lidRoll ? { lidRoll: 1 } : {}), ...(templeFrame && sex === 'female' ? { templeFrame: 1 } : {}), ...(cheekPlane && sex === 'female' ? { cheekPlane: 1 } : {}), ...(cropFlow && sex === 'male' ? { cropFlow: 1 } : {}), ...(earRelief ? { earRelief: 1 } : {}), ...(restLids ? { restLids: 1 } : {}) } : lids;
+  if (sex !== 'male' || !maleJowl) return detailed;
+  return { ...detailed, maleJowl: maleJowl === 2 ? 2 : 1, ...(maleNose ? { maleNose: 1 } : {}) };
+}
+// Follow the inherited cheek trait, independently of eye shape and skin tone.
+// The full adjustment holds through 24 and fades smoothly to zero at 38.
+function youngJowlWeight(face, age) {
+  if (!face || !Number.isFinite(age) || age >= 38) return 0;
+  const applies = (bucket) => Number(bucket === 'east-asian' || bucket === 'north-asian');
+  const { hybrid, mixed } = face;
+  const trait = hybrid?.traits.cheeks;
+  const parent = hybrid ?? mixed;
+  const share = !parent ? applies(face.bucket) : trait && !trait.startsWith('blend ')
+    ? applies(trait) : applies(parent.of) * (1 - parent.share) + applies(parent.with) * parent.share;
+  const t = Math.min(1, (38 - age) / 14);
+  return share * t * t * (3 - 2 * t);
 }
 /** which of the laws' relations a head under these realistic laws takes (lawRelations) */
-const headLawFlags = (laws) => ({ ear: laws >= 10, even: laws >= 14, squeeze: laws >= 15, periorbital: laws >= 16, temple: laws >= 23 });
-function relationalHeadOn(S, sex, face = null, { oneSkin = false, rung = null, column = false, ear = false, seat = false, teeth = false, even = false, squeeze = false, periorbital = false, temple = false, base = false } = {}) {
+const headLawFlags = (laws) => ({ eyeContact: laws >= 90, neckPath: laws >= 76, neckSmooth: laws >= 75, femaleContour: laws >= 74, youthJowl: laws >= 73, foldedLids: laws >= 72, drawJowl: laws >= 70, balanceLowerFace: laws >= 71, foreheadLift: laws >= 69, easeMalar: laws >= 68, outerOrbitTaper: laws >= 67, cheekTension: laws >= 66, profile: laws >= 61, bevelJowl: laws >= 60, balanceJaw: laws >= 59, projectEyes: laws >= 58, ear: laws >= 10, even: laws >= 14, squeeze: laws >= 15, periorbital: laws >= 16, temple: laws >= 23, planes: laws >= 24, orbital: laws >= 25, contours: laws >= 26, frontal: laws >= 27, lipSupport: laws >= 29, lidRoll: laws >= 50, templeFrame: laws >= 47, cheekPlane: laws >= 46, cropFlow: laws >= 44, earRelief: laws >= 43, restLids: laws >= 42, chinSweep: laws >= 41, chinShape: laws >= 40, lipShape: laws >= 39, maleNose: laws >= 38, maleJowl: laws >= 37 ? 2 : laws >= 36, lidDetail: laws >= 30 });
+function relationalHeadOn(S, sex, face = null, { age = null, eyeContact = false, neckPath = false, neckSmooth = false, femaleContour = false, youthJowl = false, foldedLids = false, drawJowl = false, balanceLowerFace = false, foreheadLift = false, easeMalar = false, outerOrbitTaper = false, cheekTension = false, profile = false, bevelJowl = false, balanceJaw = false, projectEyes = false, oneSkin = false, rung = null, column = false, ear = false, seat = false, teeth = false, even = false, squeeze = false, periorbital = false, lidRoll = false, templeFrame = false, cheekPlane = false, cropFlow = false, earRelief = false, restLids = false, chinSweep = false, chinShape = false, lipShape = false, maleNose = false, maleJowl = false, lidDetail = false, lipSupport = false, frontal = false, contours = false, orbital = false, planes = false, temple = false, jawNeck = false, neckContour = false, base = false } = {}) {
   const own0 = face ? { relations: face.relations, eyes: face.eyes, ...(face.tune ? { tune: face.tune } : {}) } : {};
-  const rel = lawRelations(own0.relations, sex, { ear, even, squeeze, periorbital, temple }), own1 = rel === own0.relations ? own0 : { ...own0, relations: rel };
+  const rel = lawRelations(own0.relations, sex, { ear, even, squeeze, periorbital, temple, planes, orbital, contours, frontal, lipSupport, lidRoll, templeFrame, cheekPlane, cropFlow, earRelief, restLids, chinSweep, chinShape, lipShape, maleNose, maleJowl, lidDetail }), own1 = rel === own0.relations ? own0 : { ...own0, relations: rel };
   // (`base`, realistic laws 22, hero-relational-head.js HEAD_BASE: a head with no face wears its sex's base whole, its
   // relations and its tune; a face with no tune of its own wears the base's tune)
   const B = base ? HEAD_BASE[sex] : null;
   // (laws 23 lays its relations on the base too: TEMPLE_LAW)
-  const own = B && !face ? { relations: temple && TEMPLE_LAW[sex] ? { ...B.relations, ...TEMPLE_LAW[sex] } : B.relations, tune: B.tune } : B && !own1.tune ? { ...own1, tune: B.tune } : own1;
-  const key = JSON.stringify([S.parts.neck, S.parts.cranium, S.parts.jaw, S.rig.joints, sex, own, oneSkin, rung, ...(column ? ['column'] : []), ...(seat ? [seat === true ? 'seat' : `seat${seat}`] : []), ...(teeth ? ['teeth'] : [])]);
+  const fitted = B && !face ? { relations: surfaceRelations(B.relations, sex, temple, planes, orbital, contours, frontal, lipSupport, lidRoll, templeFrame, cheekPlane, cropFlow, earRelief, restLids, chinSweep, chinShape, lipShape, maleNose, maleJowl, lidDetail), tune: B.tune } : B && !own1.tune ? { ...own1, tune: B.tune } : own1;
+  // Preserve the natural fold on mature faces. Taper support by up to
+  // 20% above ordinary fullness. All distances are fractions of head height.
+  const fullness = Math.min(1, Math.max(0, (fitted.relations?.cheeks ?? 0) / 0.65));
+  const youth = youthJowl ? youngJowlWeight(face, age) * (1 - 0.25 * fullness) : 0;
+  const own = projectEyes ? { ...fitted, relations: {
+    ...(eyeContact && seat === 2 ? { eyeContact: 3, supportedFold: 1, ...orbitalSpacing(sex) } : {}),
+    // Follow the blended medial fold, preserving both globe centres and the canthi.
+    ...(foldedLids && sex === 'female' && fitted.relations?.tent > 0 ? { foldContour: Math.min(1, fitted.relations.tent) } : {}),
+    ...(neckSmooth ? { neckSmooth: 1 } : {}),
+    ...(femaleContour && sex === 'female' ? { cheekBlend: 1, earAdvance: 0.011 } : {}),
+    ...(youth ? { youthJowl: youth } : {}),
+    ...(drawJowl ? { jowlPull: 0.017 * (1 - 0.45 * (face?.dermis?.lines ?? 0)) * (1 - 0.3 * fullness) } : {}),
+    ...(balanceLowerFace ? { jawRetreat: 0.011, cheekSupport: 0.0105 * (1 - 0.2 * Math.max(0, 2 * fullness - 1)) } : {}),
+    ...(foreheadLift && sex === 'female' ? { foreheadLift: 1 } : {}),
+    // Fuller cheek pads hide more of the ridge. Limit the adjustment
+    // on lean faces, where the bone already lies close to the surface.
+    ...(easeMalar && sex === 'female' ? { malarSetback: 0.008 + 0.01 * Math.min(1, Math.max(0, (fitted.relations?.cheeks ?? 0) / 0.45)) } : {}),
+    ...(outerOrbitTaper && sex === 'female' ? { outerOrbitTaper: 1 } : {}),
+    ...(cheekTension ? { cheekTension: 1 } : {}), ...(profile ? {
+    earDrop: sex === 'male' ? 4 / 230 : 0, earProfile: 1, lipAdvance: 0.009,
+  } : {}), ...(bevelJowl ? { jowlBevel: sex === 'male' ? 0.012 : 0.008 } : {}), ...(balanceJaw ? { jawBalance: sex === 'male' ? 1 : 0.7 } : {}), globeProjection: sex === 'male' ? 0.0076 : 0.0056, ...fitted.relations } } : fitted;
+  const key = JSON.stringify([S.parts.neck, S.parts.cranium, S.parts.jaw, S.rig.joints, sex, own, oneSkin, rung, ...(column ? ['column'] : []), ...(seat ? [seat === true ? 'seat' : `seat${seat}`] : []), ...(teeth ? ['teeth'] : []), ...(jawNeck ? ['jawNeck32'] : []), ...(typeof neckContour === 'number' ? [neckPath ? 'neck76' : 'neck35', neckContour] : neckContour ? ['neckContour'] : [])]);
   let d = HEADS.get(key);
   if (d) { HEADS.delete(key); HEADS.set(key, d); }
   else d = keptOnDisk('head', key, () => {
-    const opts = { ...(rung ? { oneSkin: ONE_SKIN_RUNGS[rung] } : {}), ...(column ? { column: true } : {}) };
+    const opts = { ...(rung ? { oneSkin: ONE_SKIN_RUNGS[rung] } : {}), ...(column ? { column: true } : {}), ...(jawNeck ? { jawNeck: true } : {}), ...(neckContour ? { neckContour, neckPath } : {}) };
     const r = relationalHeadRecipe(S, { sex, ...own, oneSkin, ...(seat ? { seat } : {}), ...(teeth ? { teeth: true } : {}), ...(Object.keys(opts).length ? { opts } : {}) });
     return {
       parts: Object.fromEntries(Object.entries(r.parts).filter(([k, p]) => JSON.stringify(p) !== JSON.stringify(S.parts[k]))),
@@ -588,8 +716,13 @@ export function planMaterialsErrors(m) {
  * and its plan's `materials` standing where a hero's armour card does. Absent: the recipe as it was. */
 function withDressMaterials(recipe, hero, plan = null, geocube = null) {
   const G = hero ? hero.geocube : geocube;
-  if (!G) return recipe;
-  const M = readGeocube(G).materials;
+  // An outfit can carry its finish into a neutral fitting studio. Scene
+  // overrides still win, including an explicit opt-out.
+  const own = isOutfitBuild(hero?.outfit) ? hero.outfit.materials : undefined;
+  if (!G && !own) return recipe;
+  const scene = G ? readGeocube(G).materials : undefined;
+  const M = scene === false || !own ? scene : scene === undefined ? own :
+    { ...(own === true ? {} : own), ...(scene === true ? {} : scene) };
   if (M === undefined || M === false) return recipe;
   // a creature's groups are painted by its parts' tints (no palette): those are its tones
   const tones = hero ? recipe.palette || {} : recipeTones(recipe);
@@ -676,6 +809,20 @@ function realisticExpand(plan, hero) {
     // (under realistic laws 8 the kit HUGS: a belt one mass fitted to what is worn at its height, body-relational-kit.js)
     const laws = (hero.physique && typeof hero.physique === 'object' ? hero.physique.laws : undefined) ?? 1;
     wear = wearPieces(S, RS, B, bodyPartMap(S, RS, B), plan.garments || [], plan.adorn || [], Array.isArray(plan.paint) ? plan.paint : [], plan.tailoring && { ...plan.tailoring, over: femaleOf(hero) ? 'left' : 'right' }, { hug: laws >= 8 });
+    if (!femaleOf(hero) && isOutfitBuild(hero.outfit)) {
+      if (hero.outfit.language?.top?.fit === 'fitted') {
+        wear.parts = fittedBack(wear.parts, S.rig);
+        if (laws >= 17 && hero.outfit.language.top.sleeve === 'none' && wear.parts.top_body?.garment && S.parts.torso?.sockets) {
+          wear.parts.top_body = { ...wear.parts.top_body, fittedArmholes: true };
+        }
+      }
+      if (fittedShorts(hero.outfit)) wear.parts = clearShortsHip(wear.parts, S.parts, S.rig);
+      wear.parts = fittedFront(wear.parts, S.rig, hero.outfit.pouchVolume);
+    }
+    wear.parts = anchorCrew(wear.parts, S.rig);
+    if (laws >= 91 && hero.form === 'realistic' && hero.outfit?.language?.top?.neckline === 'scoop' && wear.parts.top_body) {
+      wear.parts.top_body = { ...wear.parts.top_body, fittedArmholes: false, scoopTank: true };
+    }
     // what the expander placed on a worn piece (a row of buttons, an embroidered emblem, a painted trim) moved to the cloth
     // it is now (its alias), its stations' `u` shifted where the piece was merged (and turned, `k`, on a skirt carried
     // down from its coat: its hem the lowest `u`) and a limb's `run` taken as its `u`; with no window of its own, the
@@ -829,7 +976,10 @@ function realisticExpand(plan, hero) {
     // (a tone of another group, the leather's shade, read against the palette as it now stands)
     R.palette = readTones(R.palette);
     // (heeled shoes: the rig stands every pose in them)
-    if (W.stance) R.rig = { ...R.rig, stance: W.stance };
+    if (W.stance) {
+      R.rig = { ...R.rig, stance: W.stance };
+      Object.assign(R, fitHighHeels(R, w));
+    }
   }
   for (const w of handWords) { const B = realisticBuild(hero), RS = validateRig(S.rig); wearHands(R, hero, handwear(S, RS, B, bodyPartMap(S, RS, B), w, { id: w })); }
   if (shells?.tones) R.palette = { ...shells.tones, ...(R.palette || {}) };
@@ -845,6 +995,7 @@ function realisticExpand(plan, hero) {
   if (S.correctives) R.correctives = garmentCorrectives(S.correctives, R.parts);
   // (under realistic laws 17 the tailor's cloth carries them too, by the skin nearest it: carriedCorrectives)
   if (R.correctives && ((hero.physique && typeof hero.physique === 'object' ? hero.physique.laws : undefined) ?? 1) >= 17) R.correctives = carriedCorrectives(R.correctives, R);
+  if (wear && hero.physique?.laws >= 90) R.parts = fitRealisticLayers(R.parts, R.rig);
   // (a down hood's LINING, shown where it lies folded on the back: its cloth's colour a shade down, unless the operator names it)
   for (const g of Object.values(R.parts)) if (typeof g.group === 'string' && g.group.endsWith(LINING) && !hero.palette?.[g.group]) { const c = R.palette?.[g.group.slice(0, -LINING.length)]; if (typeof c === 'string' && /^#[0-9a-f]{6}$/i.test(c)) R.palette = { ...R.palette, [g.group]: shadeHex(c, LINING_SHADE) }; }
   return R;
@@ -895,17 +1046,18 @@ function carriedCorrectives(C, R) {
     for (let x = -2; x <= 2; x++) for (let y = -2; y <= 2; y++) for (let z = -2; z <= 2; z++) for (const [sid, q] of grid.get(`${g[0] + x},${g[1] + y},${g[2] + z}`) ?? []) { const dd = Math.hypot(q[0] - p[0], q[1] - p[1], q[2] - p[2]); if (dd < CARRY.far) list.push([dd, sid]); }
     if (list.length) near.set(id, list.sort((a, b) => a[0] - b[0]).slice(0, CARRY.k));
   }
-  return C.map((c) => {
-    const d = { ...c.d };
+  const carried = C.map((c) => {
+    const offsets = hipOffsets(mesh,c), d = { ...offsets };
     for (const [id, list] of near) {
       if (d[id]) continue;
       let W = 0; const o = [0, 0, 0];
-      for (const [dd, sid] of list) { const w = 1 / (dd + 0.002); W += w; const q = c.d[sid]; if (q) for (let i = 0; i < 3; i++) o[i] += q[i] * w; }
+      for (const [dd, sid] of list) { const w = 1 / (dd + 0.002); W += w; const q = offsets[sid]; if (q) for (let i = 0; i < 3; i++) o[i] += q[i] * w; }
       if (!W || (!o[0] && !o[1] && !o[2])) continue;
       d[id] = o.map((v) => Math.round((v / W) * 1e6) / 1e6);
     }
-    return { ...c, d };
+    return { ...c, d: shoulderOffsets(mesh,c,d,R.rig) };
   });
+  return settleArmFold(mesh, R, carried);
 }
 /** a handwear word's parts worn on the recipe `R` (in place): each riding its segment's dials, the card's tones over the
  * palette's defaults (the operator's own over all, a tone of another group read), and a mitten's grip held at rest (the
@@ -925,7 +1077,7 @@ function wearHands(R, hero, W) {
 /** the AUTHORED body's wearables: the handwear words on its hands (lib/graph/handwear, the authored adapter) */
 function authoredWear(R, hero) {
   const words = Array.isArray(hero?.outfit) ? hero.outfit : typeof hero?.outfit === 'string' ? [hero.outfit] : [];
-  const handWords = words.filter((w) => HANDWEAR[w]);
+  const handWords = [...words.filter((w) => HANDWEAR[w]), ...libraryHands(hero?.outfit)];
   if (handWords.length && R.rig?.hands) for (const w of handWords) wearHands(R, hero, handwearAuthored(R, validateRig(R.rig), w, { id: w }));
   // the FOOTWEAR library's cards on the bare foot the plan kept for them (lib/graph/footwear, the authored adapter)
   for (const w of libraryFeet(hero?.outfit)) { const W = footwearAuthored(R, validateRig(R.rig), w, { id: w }); if (W) wearFeet(R, hero, W, w); }
@@ -957,7 +1109,7 @@ function expandAware(plan, hero) {
   // (a hero's kit on the game body made as pieces on its cloth before the kernel bakes the rest: authored-kit.js; an
   // armour build's straps and ridges are its plates' own, stacked over them by the kernel)
   // (and the XENO MAKE-UP's appliances last, on the head the expansion made: lib/graph/xeno; none ⇒ the recipe as made)
-  try { const full = drawnPlan(compileOutfit(plan, { rounds: bodyRoundsOf(hero) })); return withXeno(hero?.form === 'realistic' ? withSkin(withHeadwear(realisticExpand(full, hero), hero), hero) : authoredWear(creatureHeadOn(expandPlan(full, hero && !isArmorBuild(hero.adorn) ? { kit: authoredKit } : {}), plan?.creatureHead), hero), hero); } catch (err) {
+  try { const full = drawnPlan(compileOutfit(plan, { rounds: bodyRoundsOf(hero) })); return withXeno(hero?.form === 'realistic' ? expandRealisticWardrobe(full, hero) : authoredWear(creatureHeadOn(expandPlan(full, hero && !isArmorBuild(hero.adorn) ? { kit: authoredKit } : {}), plan?.creatureHead), hero), hero); } catch (err) {
     if (hero?.head === 'anime' && isArmorBuild(hero.adorn) && /off cranium/.test(err.message)) {
       throw new Error("hero refused: adorn: this armour's head piece (a helm, a kabuto, or a theme's helm) is not fitted to the anime head yet; wear it with head 'landmark' or 'none', or choose a plate style with no head piece");
     }
@@ -996,6 +1148,14 @@ function stampCodename(hero) {
   return animeBodyStamped(hero) ? hero : { ...hero, animeBodyResolved: resolveAnimeBody(hero.animeBody, animePoleOf(hero), animeBodyStyle(hero)) };
 }
 export function normalizeHero(hero) {
+  if (hero?.henshin !== undefined || hero?.henshinState !== undefined) hero = prepareHenshin(hero);
+  // A direct /hero/faceMarks edit follows the same paint path as a mint.
+  if (hero?.faceMarks !== undefined) {
+    const marks = resolveFaceMarks(hero.faceMarks);
+    if (marks.length && hero.head !== 'anime') throw new Error("faceMarks: requires head 'anime'");
+    if (marks.length) hero = { ...hero, faceMarks: marks, painterly: hero.painterly || true };
+    else { const { faceMarks: _marks, ...rest } = hero; hero = rest; }
+  }
   // a worn object patched in by its ref is copied in as at mint (a stamp already standing for its ref is kept); an
   // emptied list drops the field
   if (hero && hero.attach !== undefined) { const a = hero.attach === null ? null : attachRecord(hero.attach, { lookup: attachLookup }); if (a) hero = { ...hero, attach: a }; else { const { attach: _a, ...rest } = hero; hero = rest; } }
@@ -1117,9 +1277,21 @@ export const STREAMLINED_DEPRECATED = "the streamlined core (core: 'streamlined'
  * mounds beside the mouth flatter, head-relational.js `midfaceFlat`), her faces rolled over it; 23: HER BROW'S CORNER
  * INTO HER FOREHEAD (TEMPLE_LAW: head-relational.js `temple`, a fill over the frontal bone's side from above the brow's
  * outer end up and in to the forehead, her profile kept), where laws 1 to 22 stood the side of her eye and her brow's corner ~10 mm proud of her forehead's side,
- * which turned back within 2 cm above them, so from 3/4 her far edge read as an L */
-export const REALISTIC_LAWS_VERSION = 23;
-export const HERO_FIELDS = ['cast', 'register', 'tune', 'body', 'girth', 'headScale', 'scale', 'palette', 'head', 'face', 'hair', 'expression', 'headPreset', 'look', 'proportions', 'detail', 'adorn', 'paint', 'outfit', 'gesture', 'sculpt', 'clips', 'blink', 'gear', 'core', 'statue', 'genki', 'motion', 'target', 'geocube', 'form', 'physique', 'skin', 'painterly', 'stylism', 'laws', 'headLaws', 'kit', 'headgear', 'name', 'emblem', 'undead', 'beast', 'perform', 'emote', 'acting', 'animeStyle', 'animeBody', 'muscleShirt', 'attach', 'reference', 'xenoHeaddress', 'xenoSpecies', 'stocking'];
+ * which turned back within 2 cm above them, so from 3/4 her far edge read as an L.
+ * 24: landmark-relative tissue blending below the eyes, beside the mouth and above the outer brow (facialPlanes).
+ * 25: seat the globe and both lid margins deeper and blend the lower lid into the orbit (orbitalWrap).
+ * 26: round the upper fold, nasal sidewalls and upper lip and filter local skin normals (facialContours).
+ * 27: broaden the female frontal plane and taper the temple above the outer brow.
+ * 28: ease extreme rolled mouth spans relative to cheekbone width.
+ * 29: soften the fold from lower lip to chin on both bases.
+ * 30: taper lid margins and blend the socket into the cheek.
+ * 31: paint the globe and lower lid on the realistic skin atlas.
+ * 32: fit the upper neck behind the jaw angles.
+ * 33: carry the neck muscles up to the jaw and incline the throat.
+ * 34: carry the neck into the clavicles and upper trapezius. */
+export const REALISTIC_LAWS_VERSION = 77;
+const MAX_REALISTIC_PHYSIQUE_LAWS = REALISTIC_BODY_VERSION;
+export const HERO_FIELDS = ['cast', 'register', 'tune', 'body', 'girth', 'headScale', 'scale', 'palette', 'head', 'face', 'hair', 'expression', 'headPreset', 'look', 'proportions', 'detail', 'adorn', 'paint', 'outfit', 'gesture', 'sculpt', 'clips', 'blink', 'gear', 'core', 'statue', 'genki', 'motion', 'target', 'geocube', 'form', 'physique', 'skin', 'painterly', 'animeFlow', 'animeNeck', 'animeElbows', 'animeShoulders', 'animeWrists', 'animeKnees', 'animePelvis', 'faceMarks', 'henshin', 'henshinState', 'stylism', 'laws', 'headLaws', 'kit', 'headgear', 'name', 'emblem', 'undead', 'beast', 'perform', 'emote', 'acting', 'animeStyle', 'animeBody', 'muscleShirt', 'attach', 'reference', 'xenoHeaddress', 'xenoSpecies', 'stocking'];
 /** what the hero door takes beside a hero's own words: the mint's (the layered kind's top-level keys) and `vibe` */
 /** A named hero's name is its own on this machine: refused when another hero (any ref but `ref`) holds it, as names are
  * compared (case and spacing aside), naming the hero that holds it. */
@@ -1180,34 +1352,14 @@ const headOf = (hero) => hero.head ?? 'landmark';
 const jawedHead = (hero) => headOf(hero) === 'landmark' || headOf(hero) === 'relational' || !!hero.head?.joints?.jawHinge || (!!hero.beast && !!beastHeadOf(hero));
 const isHex = (v) => typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v);
 /** a hero whose cast reads female (a statue card drapes and paints by silhouette) */
+const fittedShorts = outfit => {
+  const bottom = outfitLanguage(outfit)?.bottom;
+  return bottom?.fit === 'skin' && bottom.leg === 'short';
+};
 const femaleOf = (hero) => castOf(hero.cast, hero.proportions ?? (hero.head === 'anime' ? 'anime' : 'hero'))?.silhouette === 'female';
 /** the cast word a stand's preset entry is read for (hero-gesture.js castEntry): the build form's build, whose body the
  * preset's arm swing was tuned to clear, else its pole; any other cast as given */
 const gestureCast = (cast) => (isBuiltCast(cast) ? (cast.build && cast.build !== 'canonical' ? cast.build : castPole(cast)) : cast);
-
-/** the figure casts that read as a child (figure-cast.js) and the anime look that says so (anime-looks.js `kid`) */
-// the child-coded words are the builds that carry a child's body (hero-form.js HERO_BUILDS `child`): one list, not two
-export const CHILD_CODED_CASTS = Object.freeze(HERO_BUILD_NAMES.filter((b) => HERO_BUILDS[b].child));
-const CHILD_CODED_LOOKS = Object.freeze(['kid']);
-/** why a cast is child-coded, read off the RESOLVED cast, or null: the word, the build form's build, a preset a list or a
- * dial map names (figure-cast resolveCast's `from`), or dials equal to a child-coded preset's */
-function childCast(cast) {
-  if (cast === undefined || cast === null) return null;
-  if (typeof cast === 'string') return CHILD_CODED_CASTS.includes(cast) ? `the '${cast}' cast` : null;
-  if (isBuiltCast(cast)) return CHILD_CODED_CASTS.includes(cast.build) ? `the '${cast.build}' build` : null;
-  if (validateCast(cast).length) return null;   // a malformed cast is refused by name on its own
-  const R = resolveCast(cast), named = (R.from ?? '').split('+').find((w) => CHILD_CODED_CASTS.includes(w));
-  if (named) return `the cast on '${named}'`;
-  const same = CHILD_CODED_CASTS.find((w) => { const C = resolveCast(w); return CAST_KEYS.every((k) => R[k] === C[k]); });
-  return same ? `the cast resolving to '${same}'` : null;
-}
-/** why a hero spec is child-coded (its resolved cast, or a look word), or null */
-function childCoding(spec) {
-  const cast = childCast(spec.cast); if (cast) return cast;
-  const looks = spec.look === undefined || spec.look === null ? [] : Array.isArray(spec.look) ? spec.look : [spec.look];
-  const kid = looks.find((w) => CHILD_CODED_LOOKS.includes(w));
-  return kid ? `the '${kid}' look` : null;
-}
 
 /** THE REALISTIC BODY DEPICTS ADULTS. A child-coded hero asked of it (`childCoding`: a child or chibi figure cast, or
  * the anime 'kid' look) is that cast's stylized western figure instead, the authored body, its colours keyed the same:
@@ -1254,6 +1406,26 @@ export function validateHeroSpec(spec, { staleScale = false } = {}) {
   }
   errs.push(...validateTune(spec.tune));
   errs.push(...validateGenki(spec));
+  if (spec.animeNeck !== undefined && (![true, false, 'segmented'].includes(spec.animeNeck) || (spec.animeNeck &&
+      (spec.head !== 'anime' || spec.form === 'realistic' || childCoding(spec) || !animeFrameOf({ ...spec, laws:spec.laws ?? HERO_LAWS_VERSION }) || spec.statue))))
+    errs.push('animeNeck: true, false or segmented for an adult structured anime figure with anime proportions and hero laws 22 or later');
+  if (spec.animeElbows !== undefined && (![true, false, 'rotor'].includes(spec.animeElbows) || (spec.animeElbows &&
+      (spec.head !== 'anime' || spec.form === 'realistic' || childCoding(spec) || !animeFrameOf({ ...spec, laws:spec.laws ?? HERO_LAWS_VERSION }) || spec.statue))))
+    errs.push('animeElbows: true, false or rotor for an adult structured anime figure with anime proportions and hero laws 22 or later');
+  if (spec.animeShoulders !== undefined && (typeof spec.animeShoulders !== 'boolean' || (spec.animeShoulders &&
+      (spec.head !== 'anime' || spec.form === 'realistic' || childCoding(spec) || !animeFrameOf({ ...spec, laws:spec.laws ?? HERO_LAWS_VERSION }) || spec.statue))))
+    errs.push('animeShoulders: a boolean for an adult structured anime figure with anime proportions and hero laws 22 or later');
+  if (spec.animeWrists !== undefined && (typeof spec.animeWrists !== 'boolean' || (spec.animeWrists &&
+      (spec.head !== 'anime' || spec.form === 'realistic' || childCoding(spec) || !animeFrameOf({ ...spec, laws:spec.laws ?? HERO_LAWS_VERSION }) || spec.statue))))
+    errs.push('animeWrists: a boolean for an adult structured anime figure with anime proportions and hero laws 22 or later');
+  if (spec.animeKnees !== undefined && (typeof spec.animeKnees !== 'boolean' || (spec.animeKnees &&
+      (spec.head !== 'anime' || spec.form === 'realistic' || childCoding(spec) || !animeFrameOf({ ...spec, laws:spec.laws ?? HERO_LAWS_VERSION }) || spec.statue))))
+    errs.push('animeKnees: a boolean for an adult structured anime figure with anime proportions and hero laws 22 or later');
+  if (spec.animePelvis !== undefined && (typeof spec.animePelvis !== 'boolean' || (spec.animePelvis &&
+      (spec.head !== 'anime' || spec.form === 'realistic' || childCoding(spec) || !animeFrameOf({ ...spec, laws:spec.laws ?? HERO_LAWS_VERSION }) || spec.statue))))
+    errs.push('animePelvis: a boolean for an adult structured anime figure with anime proportions and hero laws 22 or later');
+  if (spec.animeFlow !== undefined && (typeof spec.animeFlow !== 'boolean' || (spec.animeFlow && (spec.head !== 'anime' || spec.form === 'realistic' || (spec.laws ?? HERO_LAWS_VERSION) < 23))))
+    errs.push('animeFlow: a boolean for an anime hero with cloth laws 23 or later');
   errs.push(...validateHeroMotion(spec.motion));
   if (spec.body !== undefined) {
     if (!spec.body || typeof spec.body !== 'object' || Array.isArray(spec.body)) errs.push(`body: an object of radii in metres (have ${Object.keys(BODY_DEFAULTS).join(', ')}); for PERCENTAGES of the cast use tune`);
@@ -1271,6 +1443,7 @@ export function validateHeroSpec(spec, { staleScale = false } = {}) {
     errs.push(`head: 'landmark' (the fitted landmark head, the default), 'anime' (the Anime Form Studio's head), 'relational' (the relational head, on the realistic body), 'none' (a blank head trunk), or a baked head include { parts, dials?, creases?, palette?, joints, bind } (docs/examples/hero-head baked.json)`);
   }
   if (spec.head === 'anime') {
+    errs.push(...faceMarkErrors(spec.faceMarks));
     errs.push(...validateAnimeFace(spec.face));
     if (spec.hair !== 'none') errs.push(...validateAnimeHair(spec.hair));
     errs.push(...validateAnimeExpression(spec.expression));
@@ -1289,15 +1462,29 @@ export function validateHeroSpec(spec, { staleScale = false } = {}) {
     if (spec.headPreset !== undefined && !HEAD_PRESETS[spec.headPreset]) errs.push(`headPreset: one of ${Object.keys(HEAD_PRESETS).join(', ')} (the head's pole and fit; defaults to the cast when it is male / female, else male)`);
   }
   errs.push(...validateDress({ detail: spec.detail, adorn: spec.adorn }));
+  errs.push(...henshinErrors(spec));
+  if (spec.faceMarks != null && spec.head !== 'anime') errs.push("faceMarks: requires head 'anime'");
   errs.push(...validateDressPaint(spec.paint));
   errs.push(...validateOutfit(spec.outfit));
+  if (spec.outfit?.tailoring !== undefined && (!isOutfitBuild(spec.outfit) || spec.form !== 'realistic'))
+    errs.push('outfit.tailoring requires a realistic hero and an outfit build');
+  const tank = spec.outfit?.language?.top;
+  if (tank?.neckline === 'scoop' && (spec.form !== 'realistic' || !(spec.physique?.laws >= 91) ||
+      tank.fit !== 'fitted' || tank.sleeve !== 'none' || tank.collar || (tank.hem ?? 'hip') !== 'hip' ||
+      spec.outfit.language.dress || spec.outfit.language.outer)) {
+    errs.push("outfit.language.top.neckline 'scoop' requires a realistic figure (laws 91+), fitted sleeveless hip top without collar, dress or outer layer");
+  }
   errs.push(...validateStylism(spec.stylism));
   errs.push(...readKit(spec.kit));
   // the HEADGEAR word (headgear/wear.js): a card the hero's body is fitted for, and the hero wearing it a hero the door takes
   const hg = headgearErrors(spec.headgear, spec);
   errs.push(...hg);
   if (!hg.length && spec.headgear !== undefined && spec.headgear !== null) errs.push(...validateHeroSpec(wearHeadgear(spec), { staleScale }).map((e) => `headgear '${spec.headgear}': ${e}`));
-  if (isOutfitBuild(spec.outfit)) for (const [i, P] of outfitPieces(spec.outfit).entries()) if (P && typeof P.kind === 'string' && !OUTFIT_KIND_NAMES.includes(P.kind)) errs.push(`outfit.pieces[${i}].kind: '${P.kind}' is not a piece (${OUTFIT_KIND_NAMES.join(', ')})`);
+  if (isOutfitBuild(spec.outfit)) for (const [i, P] of outfitPieces(spec.outfit).entries()) {
+    if (P && typeof P.kind === 'string' && !OUTFIT_KIND_NAMES.includes(P.kind)) errs.push(`outfit.pieces[${i}].kind: '${P.kind}' is not a piece (${OUTFIT_KIND_NAMES.join(', ')})`);
+    errs.push(...waistFallErrors(P, 'outfit.pieces[' + i + ']'));
+    if (P?.kind === 'detachedSleeve') errs.push(...detachedSleeveErrors(P, 'outfit.pieces[' + i + ']'));
+  }
   // the hand's words (wrist, fingers) on a hero whose hand has them: the structured core
   const hands = (spec.core ?? DEFAULT_CORE) === 'structured';
   errs.push(...validateGesture(spec.gesture, 'gesture', { hands }));
@@ -1307,7 +1494,7 @@ export function validateHeroSpec(spec, { staleScale = false } = {}) {
   // `seconds` only on the anime head
   const landmark = spec.head === undefined || spec.head === 'landmark', relational = spec.head === 'relational' || (spec.form === 'realistic' && spec.head === undefined);
   // (and the channels its worn pieces add: the wings' beat, outfit-plan.js pieceChannels)
-  errs.push(...validateHeroClips(spec.clips, { jaw: jawedHead(spec), face: spec.head === 'anime', western: landmark || relational, expression: landmark, hands, channels: isOutfitBuild(spec.outfit) ? pieceChannels(outfitPieces(spec.outfit)) : [] }));
+  errs.push(...validateHeroClips(spec.clips, { animeFlow: spec.animeFlow, jaw: jawedHead(spec), face: spec.head === 'anime', western: landmark || relational, expression: landmark, hands, channels: isOutfitBuild(spec.outfit) ? pieceChannels(outfitPieces(spec.outfit)) : [] }));
   if (spec.blink !== undefined && spec.blink !== null) {
     if (spec.head !== 'anime' && !landmark) errs.push(`blink: the ambient blink is the anime or the landmark head's (head: 'anime' | 'landmark')`);
     else if (typeof spec.blink !== 'boolean') errs.push('blink: false turns the hero\'s ambient blink off (true is the default and not stored)');
@@ -1408,7 +1595,7 @@ export const FACE_ETHNICITIES = Object.freeze(Object.keys(FACE_BUCKETS));
 /** the ethnicities a roll draws from when none is named: every base population, and the mixed */
 const BASE_ETHNICITIES = Object.keys(FACE_BUCKETS).filter((k) => FACE_BUCKETS[k].ancestry);
 export const ROLLED_ETHNICITIES = Object.freeze([...BASE_ETHNICITIES, 'mixed']);
-const FACE_WORDS = ['seed', 'ethnicity', 'want', 'character', 'accent', 'nose', 'beauty', 'age', 'fit', 'scalp', 'stylize', 'forehead', 'ears', 'brow'];
+const FACE_WORDS = ['seed', 'ethnicity', 'want', 'character', 'accent', 'nose', 'beauty', 'age', 'fit', 'scalp', 'stylize', 'forehead', 'ears', 'brow', 'supportedFold'];
 /** the realistic face's direct shapes, each −1 … 1 over the rolled face (absent, the roll as it was): `forehead` the
  * frontal bulb forward (+, toward the brow's line in three-quarter view) or back (−), by up to FACE_FOREHEAD_REACH head heights (~9 mm);
  * `ears` the ear's size, × (1 + FACE_EARS_REACH · ears) about its middle (head-relational.js earPart's `earSize`); `brow`
@@ -1416,6 +1603,7 @@ const FACE_WORDS = ['seed', 'ethnicity', 'want', 'character', 'accent', 'nose', 
  * (~1.4 mm, as the deep-set eye's) and its radius by FACE_BROW_REACH.radius */
 const FACE_FOREHEAD_REACH = 0.04, FACE_EARS_REACH = 0.3, FACE_BROW_REACH = Object.freeze({ projection: 0.006, radius: 0.25 });
 function shapedRelations(rel, f) {
+  if (f.supportedFold) rel = { ...rel, supportedFold: 1 };
   if (f.forehead === undefined && f.ears === undefined && f.brow === undefined) return rel;
   return { ...rel, ...(f.brow !== undefined ? { browProjection: (rel.browProjection ?? RELATIONS.browProjection) + FACE_BROW_REACH.projection * f.brow, brow: Math.max(0.3, (rel.brow ?? RELATIONS.brow) + FACE_BROW_REACH.radius * f.brow) } : {}), ...(f.forehead !== undefined ? { forehead: (rel.forehead ?? 0) + FACE_FOREHEAD_REACH * f.forehead } : {}), ...(f.ears !== undefined ? { earSize: 1 + FACE_EARS_REACH * f.ears } : {}) };
 }
@@ -1446,6 +1634,7 @@ function realisticFaceErrors(f) {
   if (f.character !== undefined && !(Array.isArray(f.character) && f.character.length === 2 && f.character.every((v) => Number.isFinite(v) && v >= -1 && v <= 1))) errs.push('face.character: [soft −1 … angular 1, delicate −1 … strong 1]');
   if (f.accent !== undefined && f.accent !== false && !FACE_SHAPES[f.accent]) errs.push(`face.accent: false or a feature (${FACE_FEATURES.join(', ')})`);
   if (f.nose !== undefined && !(Number.isFinite(f.nose) && f.nose >= -1 && f.nose <= 1)) errs.push('face.nose: −1 (short and flat) … 1 (long and pointed)');
+  if (f.supportedFold !== undefined && typeof f.supportedFold !== 'boolean') errs.push('face.supportedFold must be a boolean');
   if (f.forehead !== undefined && !(Number.isFinite(f.forehead) && f.forehead >= -1 && f.forehead <= 1)) errs.push('face.forehead: −1 (sloping back from the brow) … 1 (full, forward over the brow)');
   if (f.brow !== undefined && !(Number.isFinite(f.brow) && f.brow >= -1 && f.brow <= 1)) errs.push('face.brow: −1 (a soft, flat brow ridge) … 1 (a strong one), over the rolled face\'s');
   if (f.ears !== undefined && !(Number.isFinite(f.ears) && f.ears >= -1 && f.ears <= 1)) errs.push('face.ears: −1 (small) … 1 (large), the ear\'s size over the rolled face\'s');
@@ -1462,7 +1651,7 @@ const FACES = new Map();
 /** The realistic hero's composed face (composeFace's: relations, eyes, dermis, picks …), or null when it wears none. */
 export function realisticFaceOf(hero) {
   if (hero?.head !== 'relational' || !hero.face || typeof hero.face !== 'object') return null;
-  const f = hero.face, sex = femaleOf(hero) ? 'female' : 'male', laws = realisticLawsOf(hero), key = JSON.stringify([sex, f, laws >= 22 ? 22 : laws >= 19 ? 19 : 0]);
+  const f = hero.face, sex = femaleOf(hero) ? 'female' : 'male', laws = realisticLawsOf(hero), key = JSON.stringify([sex, f, laws >= 28 ? 28 : laws >= 22 ? 22 : laws >= 19 ? 19 : 0]);
   if (FACES.has(key)) return FACES.get(key);
   const e = f.ethnicity ?? 'western';
   const C = composeFace({ sex, seed: f.seed ?? 1, ...(Array.isArray(e) ? { parents: Object.fromEntries(e.map((x) => [x, 1])) } : { bucket: e }), beauty: f.beauty ?? HERO_FACE.beauty,
@@ -1485,6 +1674,14 @@ function faceSkin(hero) {
   const { from: _f, ...anc } = readAncestry({ id: C.ancestry, sex: femaleOf(hero) ? 'female' : 'male', seed: hero.face.seed ?? 1 }).dermis;
   const rolled = Object.fromEntries(Object.entries({ ...anc, ...C.dermis }).filter(([k]) => k in DERMIS_DIALS && k !== 'sex'));
   if (hero.palette?.Skin) delete rolled.tone;
+  // Keep explicitly styled beards and older recipes on their original outline.
+  if (realisticLawsOf(hero) >= 53 && !femaleOf(hero) && !hero.skin?.beardStyle && !rolled.beardStyle) {
+    rolled.beardCut = 'auto';
+    if (realisticLawsOf(hero) >= 54) {
+      rolled.moustacheCut = 'auto';
+      rolled.beardConnection = 'auto';
+    }
+  }
   return { ...hero, skin: { ...rolled, ...(hero.skin || {}) } };
 }
 /** THE FACE ROLLED AT MINT: a realistic hero minted wears a face, its words stamped so it rebuilds as it was. What is not
@@ -1550,7 +1747,7 @@ function realisticErrors(spec) {
     if (typeof p !== 'string' && (typeof p !== 'object' || Array.isArray(p))) errs.push(`physique: a word (${Object.keys(PHYSIQUES).join(' | ')}) or { from?, ${PHYSIQUE_DIALS.join(', ')} } (each −1 to 1, 0 the athletic base)`);
     else {
       try { physiqueBuild('norrin', typeof p === 'string' ? p : Object.keys(dials).length ? dials : 'athletic'); } catch (e) { errs.push(`physique: ${e.message.replace(/^body-relational: /, '')}`); }
-      if (laws !== undefined && !(Number.isInteger(laws) && laws >= 1 && laws <= REALISTIC_LAWS_VERSION)) errs.push(`physique.laws: ${laws} is unknown — this kernel carries the realistic laws 1 … ${REALISTIC_LAWS_VERSION} (stamped at mint; leave it out)`);
+      if (laws !== undefined && !(Number.isInteger(laws) && laws >= 1 && laws <= MAX_REALISTIC_PHYSIQUE_LAWS)) errs.push(`physique.laws: ${laws} is unknown — this kernel carries the realistic laws 1 … ${MAX_REALISTIC_PHYSIQUE_LAWS} (stamped at mint; leave it out)`);
     }
   }
   if (spec.cast !== undefined && spec.cast !== 'male' && spec.cast !== 'female') errs.push("cast: the realistic body is built for 'male' or 'female' (its builds, norrin and shalla); dial it with physique (it depicts adults: a child or chibi cast asked of it is that cast's stylized figure, its colours kept)");
@@ -1604,7 +1801,16 @@ export function heroRecord(spec, { staleScale = false } = {}) {
     // the graphic face: SPARSE (the words that differ from the base; absent when none, so the default is read at plan
     // time and never stored); `false` (the studio's face) is stored
     if (spec.sculpt !== undefined && spec.sculpt !== null) { const sc = sparseSculpt(resolveAnimeSculpt(spec.sculpt)); if (sc !== null) hero.sculpt = sc; }
+    const marks = resolveFaceMarks(spec.faceMarks);
+    if (marks.length) { hero.faceMarks = marks; hero.painterly = true; }
     // the painterly look (face-paint.js, the soft ramp): stored only when on
+    if (spec.animeShoulders) hero.animeShoulders = true;
+    if (spec.animeWrists) hero.animeWrists = true;
+    if (spec.animeKnees) hero.animeKnees = true;
+    if (spec.animePelvis) hero.animePelvis = true;
+    if (spec.animeElbows) hero.animeElbows = spec.animeElbows;
+    if (spec.animeNeck) hero.animeNeck = spec.animeNeck;
+    if (spec.animeFlow) hero.animeFlow = true;
     if (spec.painterly === true) hero.painterly = true;
     else if (spec.painterly && typeof spec.painterly === 'object') hero.painterly = { ...(spec.painterly.nose ? { nose: { ...spec.painterly.nose } } : {}) };
   }
@@ -1656,6 +1862,10 @@ export function heroRecord(spec, { staleScale = false } = {}) {
   const attach = attachRecord(spec.attach, { lookup: attachLookup }); if (attach) hero.attach = attach;
   // an armour build is stamped with the laws it was minted under, so a later refinement never moves a stored suit
   if (isArmorBuild(hero.adorn) && hero.adorn.laws === undefined) hero.adorn = { ...hero.adorn, laws: ARMOR_LAWS_VERSION };
+  if (hero.form === 'realistic' && !femaleOf(hero) && isOutfitBuild(hero.outfit)
+    && hero.outfit.pouchVolume === undefined && fittedShorts(hero.outfit)) {
+    hero.outfit = { ...hero.outfit, pouchVolume: 0.55 };
+  }
   if (isOutfitBuild(hero.outfit) && hero.outfit.laws === undefined) hero.outfit = { ...hero.outfit, laws: OUTFIT_LAWS_VERSION };
   // the stylism tuner's words (lib/graph/stylism/), stamped with the laws they resolve under; absent ⇒ no key
   if (spec.stylism) hero.stylism = spec.stylism.laws === undefined ? { ...spec.stylism, laws: STYLISM_LAWS_VERSION } : { ...spec.stylism };
@@ -1670,6 +1880,7 @@ export function heroRecord(spec, { staleScale = false } = {}) {
     const hair = hero.head === 'landmark' && spec.hair === undefined ? statueHair(hero.statue, { female: femaleOf(hero) }) : undefined;
     if (hair !== undefined) hero.hair = resolveHair(hair);
   }
+  if (spec.henshin != null) return prepareHenshin({ ...hero, henshin: structuredClone(spec.henshin), henshinState: spec.henshinState });
   return hero;
 }
 
@@ -1685,7 +1896,9 @@ function dressedHero(hero) {
   return statueHero(hero, { female: femaleOf(hero), structured: (hero.core ?? DEFAULT_CORE) === 'structured' });
 }
 export function heroPlanOf(hero) {
-  hero = dressedHero(hero);
+  hero = dressedHero(henshinAppearance(hero));
+  // Apply the relative size on a transient plan. Reopening a saved hero must never compound it.
+  if (hero.outfit?.tailoring) hero = { ...hero, outfit: fitOutfit(hero.outfit, hero.outfit.tailoring).outfit };
   // the door's clips merge over the form's own (hero-gesture.js withHeroClips); the stand rides as a one-key `gesture`
   // clip listed first; the anime hero's default is read here, so a /hero/head switch takes it on or drops it; neither ⇒
   // the plan as it was
@@ -1698,7 +1911,10 @@ export function heroPlanOf(hero) {
   if (swing && (hero.core ?? DEFAULT_CORE) === 'structured') swing = { ...swing, keys: swing.keys.map((k) => ({ ...STRUCTURED_SWING_BASE, ...k, crouch: Math.max(k.crouch ?? 0, STRUCTURED_SWING_BASE.crouch) })) };
   if (swing) { const p = withGestureClip(own, swing.keys[0]); return withLocomotion(hero, gripHands(p.rig ? { ...p, clips: { [GESTURE_CLIP]: p.clips[GESTURE_CLIP], [swing.word]: swing.keys, ...Object.fromEntries(Object.entries(p.clips).filter(([k]) => k !== GESTURE_CLIP)) } } : p, hero)); }
   // genki moves the resolved stand (the stance, the chest, the chin); a swing's keys are its own and stay as they are
-  return withLocomotion(hero, gripHands(withGestureClip(own, genkiStand(resolveGesture(heroGesture(hero), gestureCast(hero.cast), { core: hero.core ?? DEFAULT_CORE }), hero)), hero));
+  const stand = genkiStand(resolveGesture(heroGesture(hero), gestureCast(hero.cast), { core: hero.core ?? DEFAULT_CORE }), hero);
+  const animated = hero.head === 'anime' && hero.animeStyleResolved?.idleVersion === 1 && animeFrameOf(hero) && !childCoding(hero)
+    ? withAnimeIdle(own, hero, stand) : own;
+  return withLocomotion(hero, gripHands(withGestureClip(animated, stand), hero));
 }
 /** The DESIGNED pieces an outfit build carries (`outfit.pieces`, an Egocube's designed dress: mantle, pauldron, sash,
  * bracers …), worn over the cut on the hero's own landmarks (outfit-plan.js compileOutfit, as a creature wears them), in
@@ -1833,7 +2049,12 @@ function tieredFormPlan(hero) {
   // shoulders balled: undead/tiered.js, beast/tiered.js, beast/legs.js, beast/topology.js: a digitigrade kin's hock and
   // its second arms' elbows bridged with the knee; its tail and its second arms welded to the trunk by the generic
   // socket, its hands and claws and its own head on the neck (beast/head.js), on the body as it ends)
-  return beastStyle(beastHead(serpentCoil(beastHands(beastDetail(beastSockets(tieredSockets(tieredJoints(tieredChest(beastTopology(beastLegs(beastFlesh(beastTone(undeadFlesh(heroFormPlanOf(tieredFace({ ...hero, body: { ...(hero.body ?? {}), bust: 0 } }, pole)), hero), hero), hero), hero), hero), tieredBust(hero)), beastJoints(hero), { respace: (hero.laws ?? 1) >= 7 }), { web: (hero.laws ?? 1) >= 10 ? 3 : (hero.laws ?? 1) >= 9 ? 2 : (hero.laws ?? 1) >= 8 ? 1 : 0, clavicle: animeFrameOf(hero) && ANIME_FRAME.clavicle }), hero), hero), hero), hero), hero), hero);
+  // The anime rotors need the original limb ends. A second tiered
+  // bridge shortens those ends before they can meet at the fold.
+  const shared = [];
+  if (hero.animeKnees) shared.push('kneeBridgeR');
+  if (hero.animeElbows) shared.push('elbowBridgeR');
+  return beastStyle(beastHead(serpentCoil(beastHands(beastDetail(beastSockets(tieredSockets(tieredJoints(tieredChest(beastTopology(beastLegs(beastFlesh(beastTone(undeadFlesh(heroFormPlanOf(tieredFace({ ...hero, body: { ...(hero.body ?? {}), bust: 0 } }, pole)), hero), hero), hero), hero), hero), tieredBust(hero)), beastJoints(hero), { shared, respace: (hero.laws ?? 1) >= 7 }), { web: (hero.laws ?? 1) >= 10 ? 3 : (hero.laws ?? 1) >= 9 ? 2 : (hero.laws ?? 1) >= 8 ? 1 : 0, clavicle: animeFrameOf(hero) && ANIME_FRAME.clavicle }), hero), hero), hero), hero), hero), hero);
 }
 /** whether a hero wears the anime frame (hero-form.js ANIME_FRAME: hero laws 21, the anime proportions, the structured core) */
 const animeFrameOf = (hero) => isAnimeFrame({ laws: hero.laws ?? 1, proportions: hero.proportions ?? (hero.head === 'anime' ? 'anime' : 'hero'), core: hero.core ?? DEFAULT_CORE });
@@ -1875,7 +2096,7 @@ function heroFormPlanOf(hero) {
   }
   if (hero.head === 'anime') {
     const eff = animeEffective(hero);   // the look's stamp, the own layer on top, the hair base under them
-    return humanoidPlan({ preset: cast, ...common, tune: eff.tune, ...(eff.chest ? { chest: eff.chest } : {}), head: 'anime', face: eff.face, hair: eff.hair, expression: eff.expression, sculpt: eff.sculpt, palette: { ...ANIME_HERO_PALETTE[heroHairPole(hero)], ...(hero.palette ?? {}) }, ...(hero.painterly ? { facePaint: { dense: facePaintDense(heroTarget(hero)), nose: { ...NOSE_DEFAULTS, ...(hero.painterly.nose ?? {}) } } } : {}), ...(hero.headPreset || heroHairPole(hero) !== headPoleOf(hero) ? { headPreset: headPoleOf(hero) } : {}), ...(hero.proportions ? { proportions: hero.proportions } : {}), ...dress });
+    return humanoidPlan({ preset: cast, ...common, tune: eff.tune, ...(eff.chest ? { chest: eff.chest } : {}), head: 'anime', bodyContour: hero.animeStyleResolved?.bodyContour, hat: hero.animeHat, eyewear: hero.animeEyewear, faceMarks: hero.faceMarks, eyeEffect: hero.eyeEffect, formWarps: hero.formWarps, hairLift: hero.hairLift, face: eff.face, hair: eff.hair, fringeVersion: eff.fringeVersion, rearHairVersion: eff.rearHairVersion, expression: eff.expression, sculpt: eff.sculpt, palette: { ...ANIME_HERO_PALETTE[heroHairPole(hero)], ...(hero.palette ?? {}) }, ...(hero.painterly ? { facePaint: { dense: facePaintDense(heroTarget(hero)), ...paintedNose(eff.sculpt, hero.painterly?.nose) } } : {}), ...(hero.headPreset || heroHairPole(hero) !== headPoleOf(hero) ? { headPreset: headPoleOf(hero) } : {}), ...(hero.proportions ? { proportions: hero.proportions } : {}), ...dress });
   }
   // the blank trunk and a baked include take `proportions` too (the anime casts), as the two worn heads do
   const plan = heroPlan({ cast, ...common, scale: hero.scale, palette: hero.palette || dress.adorn || isOutfitBuild(dress.outfit) ? { ...HERO_PALETTE, ...kitPalette(dress.adorn), ...outfitTones(dress.outfit), ...(hero.palette || {}) } : HERO_PALETTE, head: hero.head === 'none' ? null : hero.head, ...(hero.proportions ? { proportions: hero.proportions } : {}), ...((hero.detail === 'swimsuit' && !childCoding(hero)) || hero.beast ? { bare: true } : {}) });
@@ -2078,10 +2299,44 @@ function clipsReadout(hero, recipe) {
   return { plays: Object.keys(recipe?.clips || {}), authored: names.filter((n) => hero.clips[n] !== false), ...(removed.length ? { removed } : {}), ...(Object.keys(seconds).length ? { seconds } : {}), ...(face.length ? { face } : {}) };
 }
 
+// The stored record keeps resolved hair controls. Only name a cut when
+// those controls match it exactly, independent of ties and fasteners.
+const cutKey = ({ arrangement, fastener, ...shape }) => JSON.stringify(shape);
+const cutNames = new Map(Object.entries(ANIME_HAIR_MOVES).filter(([, v]) => v.hair.style)
+  .map(([name]) => [cutKey(resolveAnimeHair(name)), name]));
+
+// Read resolved appearance and actual clip availability. The design summary
+// is derived on read, so an old stamp never acquires a newer default idle.
+export function animeDesign(hero, recipe) {
+  const active = henshinAppearance(hero), eff = animeEffective(active);
+  const hair = eff.hair === 'none' ? { style: 'none' } : eff.hair;
+  const cut = active.hair && active.hair !== 'none' && cutNames.get(cutKey(resolveAnimeHair(active.hair)));
+  const clips = recipe?.clips ?? {}, motion = recipe?.locomotion ?? {};
+  const gaits = ['walk', 'jog', 'sprint'];
+  const posture = gestureWord(heroGesture(hero));
+  const seconds = heroClipSeconds(hero, clips)?.idle;
+  const idle = !clips.idle ? null : hero.clips?.idle ? 'authored'
+    : hero.animeStyleResolved?.idleVersion === 1 && clips.idle[0]?.shift ? posture : 'standard';
+  const outfit = hero.outfit;
+  return {
+    identity: { style: hero.animeStyle ?? null, body: hero.animeBody ?? null, hair: cut || eff.hairCut || hair.style, family: hair.style,
+      ...(hair.fastener ? { fastener: hair.fastener } : {}), ...(hair.arrangement ? { arrangement: hair.arrangement } : {}),
+      ...(eff.sculpt?.eyeStyle ? { eyes: eff.sculpt.eyeStyle } : {}) },
+    performance: { posture, idle, ...(idle ? { idleSeconds: seconds } : {}),
+      ...(hero.animeFlow ? { animeFlow: true } : {}),
+      locomotion: gaits.filter(k => motion[k] || clips[k]),
+      actions: Object.keys(motion).filter(k => !gaits.includes(k)) },
+    wardrobe: { style: isOutfitBuild(outfit) ? (typeof outfit.style === 'object' ? 'custom' : outfit.style ?? 'casual')
+      : typeof outfit === 'string' ? outfit : outfit ? 'custom' : null, headgear: hero.headgear ?? null },
+    transformation: { active: hero.henshinState ?? 'base', states: Object.keys(hero.henshin ?? {}) },
+  };
+}
+
 /** The hero readout that rides the mint and every `/hero` edit: cast, register, the tune with its trail, metres, the
  * stand, the door's clips, the budget, advice. `mesh` is the compiled figure the row shows (its dials and channels);
  * `dressMesh` the one the dress ledgers read (the door's is compiled at rest, as it always was; default `mesh`). */
 export function heroReadout(hero, plan, stats, extraWarnings = [], { mesh, recipe, dressMesh = mesh } = {}) {
+  const activeMarks = henshinAppearance(hero).faceMarks;
   const movedOf = (r) => Object.fromEntries(Object.entries(r || {}).filter(([, v]) => v !== 1));
   const kind = headOf(hero), landmark = kind === 'landmark', anime = kind === 'anime';
   const inc = plan.include?.find((i) => i.name === 'head');
@@ -2103,6 +2358,7 @@ export function heroReadout(hero, plan, stats, extraWarnings = [], { mesh, recip
   const stand = gestureReadout(hero, mesh, recipe); warnings.push(...gestureWarnings(stand, stats?.layered?.dials));
   // the midsection measured (hero-core-measures.js) for the design loop's critic; its advice joins the warnings on the
   // structured core (the default: its bands are its contract), and stays in `core.advice` on a streamlined hero
+  const tape = (anime || hero.form === "realistic") && !hero.statue && !hero.beast ? heroTape(mesh, recipe?.rig) : null;
   const coreM = coreMeasures(plan, mesh), coreBody = castOf(hero.cast, hero.proportions ?? (anime ? 'anime' : 'hero'))?.silhouette === 'female' ? 'female' : 'male';
   // (an anime cast reads the core in its own canon, its `coreBands` in place of the body's: anime-styles.js; over the form
   // body's own, hero-form.js FORM_BODY)
@@ -2127,7 +2383,7 @@ export function heroReadout(hero, plan, stats, extraWarnings = [], { mesh, recip
     head: landmark ? 'landmark' : typeof hero.head === 'string' ? hero.head : 'include', ...(hero.genki ? { genki: hero.genki } : {}),
     ...(hero.reference ? { reference: heroReferenceReadout(hero.reference) } : {}), ...(hero.xenoHeaddress || hero.xenoSpecies ? { xeno: xenoReadout(hero, recipe) } : {}), ...(hero.xenoSpecies ? { xenoSpecies: speciesReadout(hero) } : {}),
     ...((F) => (F ? { realisticFace: F } : {}))(faceReadout(hero)),
-    ...(anime ? { base: headPoleOf(hero), ...(hero.animeStyle ? { animeStyle: hero.animeStyle } : {}), proportions: hero.proportions ?? 'anime', ...(inc?.faceMeasures ? (() => { const fm = faceMeasures(hero, plan); return { headsTall: Math.round((inc.shift[2] + fm.crown_z) / fm.head_m * 100) / 100 }; })() : {}), face: animeFace, ...(hero.faceFrom ? { faceFrom: hero.faceFrom } : {}), faceMoved: ((B) => Object.fromEntries(Object.entries(animeFace).filter(([k, v]) => v !== B[k])))(animeFaceBase(hero)),
+    ...(anime ? { design: animeDesign(hero, recipe ?? plan), base: headPoleOf(hero), ...(hero.animeStyle ? { animeStyle: hero.animeStyle } : {}), proportions: hero.proportions ?? 'anime', ...(inc?.faceMeasures ? (() => { const fm = faceMeasures(hero, plan); return { headsTall: Math.round((inc.shift[2] + fm.crown_z) / fm.head_m * 100) / 100 }; })() : {}), face: animeFace, ...(hero.faceFrom ? { faceFrom: hero.faceFrom } : {}), faceMoved: ((B) => Object.fromEntries(Object.entries(animeFace).filter(([k, v]) => v !== B[k])))(animeFaceBase(hero)),
       sculpt: eff.sculpt === false ? false : sparseSculpt(eff.sculpt) ?? {},
       // hairMoved: what moved off the hair base the door applied (its form, and its cut when worn), the look's moves included
       hair, hairMoved: hair.style === 'none' ? {} : (() => { const B = animeHairBaseOf(hero, eff); const lockMoved = Object.keys(hair.locks || {}).filter((n) => JSON.stringify(hair.locks[n]) !== JSON.stringify(B.locks[n])); return { ...Object.fromEntries(ANIME_HAIR_KEYS.filter((k) => hair[k] !== B[k]).map((k) => [k, hair[k]])), ...(lockMoved.length ? { locks: lockMoved } : {}) }; })(),
@@ -2140,6 +2396,7 @@ export function heroReadout(hero, plan, stats, extraWarnings = [], { mesh, recip
     ...(recipe?.statue ? { statue: recipe.statue } : {}),
     ...(stand ? { gesture: stand } : {}),
     ...(core ? { core } : {}),
+    ...(tape ? { sizing: { unit: "cm", tape, tank: tankGrade(tape) } } : {}),
     ...(clips ? { clips } : {}),
     ...(hero.attach && recipe?.rig ? { attach: attachReadout(attachMounts(hero, validateRig(recipe.rig)), validateRig(recipe.rig)) } : {}),
     ...(hero.gear && recipe?.rig ? { gear: (() => { const R = validateRig(recipe.rig), head = mesh ? headGirth(mesh, recipe, R) : null, mounts = gearMounts(hero, R, { head }); const out = gearReadout(mounts, R);
@@ -2158,6 +2415,8 @@ export function heroReadout(hero, plan, stats, extraWarnings = [], { mesh, recip
       ...(coreBody === 'female' && !childCoding(hero) ? ((cm) => (cm ? { chest: { measures: cm, ...chestCritic(cm) } } : {}))(chestMeasures(plan, mesh, sm.head_m)) : {}) } } : {}))(mesh ? styleMeasures(plan, mesh) : null),
     // the carried gear is drawn beside the figure's mesh (hero-gear.js): the spend counts it as its own region
     ...(mesh && heroTarget(hero) ? { spend: castSpend(mesh, plan, heroTarget(hero), { gear: (hero.gear || hero.attach) && recipe?.rig ? gearTriangles([...gearMounts(hero, validateRig(recipe.rig)), ...attachMounts(hero, validateRig(recipe.rig))]) : null }) } : {}),
+    ...(hero.henshin ? { henshin: Object.keys(hero.henshin), henshinState: hero.henshinState ?? 'base' } : {}),
+    ...(activeMarks ? { faceMarks: activeMarks } : {}),
     // the painterly look (era/looks.js): its conventions built and still planned
     ...(hero.painterly ? { painterly: lookReadout('painterly-toon') } : {}),
     ...(budget && heroTarget(hero) ? { density: { ...castDensityReadout(plan, heroTarget(hero), budget.triangles), era: heroEra(hero), ...(hero.geocube ? { geocube: readGeocube(hero.geocube).id } : {}),
@@ -2188,7 +2447,8 @@ export async function createLayeredHeroHandler(input) {
   // (an undead's or a beast-kin's words come before the default walk, so its own walk is the one stamped: undead/tiered.js,
   // beast/tiered.js; heroRecord lays
   // them again, a no-op over what it laid)
-  const hero = heroRecord(stampHero(withDefaultWalk(beastWords(undeadWords(withRolledFace(withGrownHair(withDefaultForm(heroSpec))))))));
+  const formed = withFigureDefaults(withDefaultForm(heroSpec));
+  const hero = heroRecord(stampHero(withDefaultWalk(beastWords(undeadWords(withRolledFace(withGrownHair(formed)))))));
   // a named hero's name is its own on this machine; the row is titled by it unless the call names a title
   if (hero.name) assertHeroNameFree(hero.name, input.ref);
   let plan;
@@ -2245,7 +2505,7 @@ export async function createLayeredPlanHandler(input, internal = {}) {
   const cubeErrs = creatureCubeErrors(input);
   if (cubeErrs.length) throw new Error(`layered refused:\n - ${cubeErrs.join('\n - ')}`);
   let recipe;
-  try { recipe = expandHeroAwarePlan(input.plan, input.hero, input.hero ? null : input.geocube); }
+  try { recipe = expandHeroAwarePlan(input.plan, henshinAppearance(input.hero), input.hero ? null : input.geocube); }
   catch (err) { throw new Error(`${err.message} — manual: get_solid_vocab({ id: 'layered' }).`); }
   return createLayeredHandler({ ...input, recipe, ...(provenance ? { provenance } : {}) }, internal);
 }

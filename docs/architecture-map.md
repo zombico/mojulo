@@ -41,7 +41,7 @@ Pointers only; each target carries its own design notes.
   one jump every feel template tunes, the event bus the mechanics lower onto, navigation, mana-ui, three.js drawing; one
   source for Node and the page, `worlds/controllable/compose.js`), what sits on top, where an agent extends it and its
   gaps today: [docs/runtime.md](runtime.md). "Mojulo ships a lightweight game engine": unnamed on purpose (a part
-  is named by what it is; the whole is mojulo), not a fidelity rival and not general-purpose.
+  is named by what it is; the whole is mojulo), not general-purpose and not ranked against any other.
 - The realistic hero body (`form: 'realistic'`, the form field's slice): [docs/realistic-body.md](realistic-body.md).
   Its garments: the construction in [body-relational-tailor.js](../control/lib/graph/polygonizer/body-relational-tailor.js), the
   principles a silhouette is read by in [docs/garment-principles.md](garment-principles.md); skill: `/garment-design`.
@@ -316,6 +316,7 @@ Pointers only; each target carries its own design notes.
   own shader, so they light nothing else; one key a page). Its clients: a fight's and a brawl's bodies under a register,
   the hero a player pilots on a form page, a vehicle's form body. It is light only: a body moves as its client moves it.
   [docs/hero-form-light.md](hero-form-light.md).
+- [2D animation planning](../control/lib/graph/animation2d/README.md) takes an order and a production bible, then plans shared drawings and 3D passes. Run `control/scripts/animation2d.mjs` for the plan or book.
 - The animation studio (a FILM of scenes: one cast, sets, a look, an edit; a sketch of kind `film`, its page its book):
   [film/](../control/lib/graph/film/) (the recipe, its departments and their waves, the readout, the book), the door
   `forge_motion`'s `film` and `subject.screenplay` ([tools/film.js](../control/lib/mcp/tools/film.js),

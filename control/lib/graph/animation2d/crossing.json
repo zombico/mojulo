@@ -1,0 +1,326 @@
+{
+  "version": 1,
+  "order": {
+    "title": "Westwind · The crossing",
+    "fps": 24,
+    "from": "Westwind",
+    "for": "Courtyard sequence",
+    "deliver": "Three shots",
+    "events": [
+      {
+        "id": "cross",
+        "frames": 192,
+        "notes": "She crosses the court and passes the setting sun. Keep screen direction and walk phase through both cuts.",
+        "place": "court",
+        "shots": [
+          {
+            "start": 0,
+            "camera": "top",
+            "light": {
+              "mode": "rim",
+              "from": [
+                -1,
+                -1
+              ],
+              "color": "#ffd47b",
+              "width": 3,
+              "strength": 0.72
+            }
+          },
+          {
+            "start": 51,
+            "camera": "threeQuarter",
+            "views": {
+              "courier": {
+                "walk-01": "angled-01",
+                "walk-02": "angled-02",
+                "walk-03": "angled-03",
+                "walk-04": "angled-04",
+                "walk-05": "angled-05",
+                "walk-06": "angled-06",
+                "walk-07": "angled-07",
+                "walk-08": "angled-08"
+              }
+            },
+            "light": {
+              "mode": "rim",
+              "from": [
+                -0.35,
+                -1
+              ],
+              "to": [
+                0.65,
+                -1
+              ],
+              "color": "#ffcd77",
+              "width": 4,
+              "strength": 0.85
+            }
+          },
+          {
+            "start": 108,
+            "camera": "profile",
+            "place": "valley",
+            "views": {
+              "courier": {
+                "walk-01": "profile",
+                "walk-02": "profile",
+                "walk-03": "profile",
+                "walk-04": "profile",
+                "walk-05": "profile",
+                "walk-06": "profile",
+                "walk-07": "profile",
+                "walk-08": "profile"
+              }
+            },
+            "light": {
+              "mode": "back",
+              "from": [
+                0.61,
+                0.26
+              ],
+              "to": [
+                0.16,
+                0.21
+              ],
+              "width": 7,
+              "color": "#ffce79",
+              "strength": 1,
+              "fill": 0.48,
+              "radius": 0.38
+            }
+          }
+        ],
+        "tracks": {
+          "courier": [
+            [0, "walk-01"],
+            [3, "walk-02"],
+            [6, "walk-03"],
+            [9, "walk-04"],
+            [12, "walk-05"],
+            [15, "walk-06"],
+            [18, "walk-07"],
+            [21, "walk-08"],
+            [24, "walk-01"],
+            [27, "walk-02"],
+            [30, "walk-03"],
+            [33, "walk-04"],
+            [36, "walk-05"],
+            [39, "walk-06"],
+            [42, "walk-07"],
+            [45, "walk-08"],
+            [48, "walk-01"],
+            [51, "walk-02"],
+            [54, "walk-03"],
+            [57, "walk-04"],
+            [60, "walk-05"],
+            [63, "walk-06"],
+            [66, "walk-07"],
+            [69, "walk-08"],
+            [72, "walk-01"],
+            [75, "walk-02"],
+            [78, "walk-03"],
+            [81, "walk-04"],
+            [84, "walk-05"],
+            [87, "walk-06"],
+            [90, "walk-07"],
+            [93, "walk-08"],
+            [96, "walk-01"],
+            [99, "walk-02"],
+            [102, "walk-03"],
+            [105, "walk-04"],
+            [108, "walk-05"],
+            [111, "walk-06"],
+            [114, "walk-07"],
+            [117, "walk-08"],
+            [120, "walk-01"],
+            [123, "walk-02"],
+            [126, "walk-03"],
+            [129, "walk-04"],
+            [132, "walk-05"],
+            [135, "walk-06"],
+            [138, "walk-07"],
+            [141, "walk-08"],
+            [144, "walk-01"],
+            [147, "walk-02"],
+            [150, "walk-03"],
+            [153, "walk-04"],
+            [156, "walk-05"],
+            [159, "walk-06"],
+            [162, "walk-07"],
+            [165, "walk-08"],
+            [168, "walk-01"],
+            [171, "walk-02"],
+            [174, "walk-03"],
+            [177, "walk-04"],
+            [180, "walk-05"],
+            [183, "walk-06"],
+            [186, "walk-07"],
+            [189, "walk-08"]
+          ]
+        }
+      }
+    ]
+  },
+  "bible": {
+    "finish": "Bold ink and hard cel shadows. Transparent character. Separate light accents.",
+    "cast": {
+      "courier": {
+        "revision": "deco",
+        "identity": "Adult sky courier with vermilion scarf, midnight uniform, gold wings and black ponytail.",
+        "views": {
+          "walk-01": {
+            "brief": "Crown view, walking up. Pose 1"
+          },
+          "angled-01": {
+            "brief": "High three-quarter walk facing screen right. Pose 1"
+          },
+          "walk-02": {
+            "brief": "Crown view, walking up. Pose 2"
+          },
+          "angled-02": {
+            "brief": "High three-quarter walk facing screen right. Pose 2"
+          },
+          "walk-03": {
+            "brief": "Crown view, walking up. Pose 3"
+          },
+          "angled-03": {
+            "brief": "High three-quarter walk facing screen right. Pose 3"
+          },
+          "walk-04": {
+            "brief": "Crown view, walking up. Pose 4"
+          },
+          "angled-04": {
+            "brief": "High three-quarter walk facing screen right. Pose 4"
+          },
+          "walk-05": {
+            "brief": "Crown view, walking up. Pose 5"
+          },
+          "angled-05": {
+            "brief": "High three-quarter walk facing screen right. Pose 5"
+          },
+          "walk-06": {
+            "brief": "Crown view, walking up. Pose 6"
+          },
+          "angled-06": {
+            "brief": "High three-quarter walk facing screen right. Pose 6"
+          },
+          "walk-07": {
+            "brief": "Crown view, walking up. Pose 7"
+          },
+          "angled-07": {
+            "brief": "High three-quarter walk facing screen right. Pose 7"
+          },
+          "walk-08": {
+            "brief": "Crown view, walking up. Pose 8"
+          },
+          "angled-08": {
+            "brief": "High three-quarter walk facing screen right. Pose 8"
+          },
+          "profile": {
+            "brief": "Left profile for mirrored close-up. Reserve the hair tie and collar for animated tails."
+          }
+        }
+      }
+    },
+    "places": {
+      "court": {
+        "revision": "v1",
+        "mode": "3d",
+        "ref": "westwind-court",
+        "brief": "Maple court with red columns."
+      },
+      "valley": {
+        "revision": "v1",
+        "mode": "paint",
+        "brief": "A city on the cliffs at sunset."
+      }
+    },
+    "inventory": {
+      "courier/deco/walk-01": {
+        "status": "approved",
+        "ref": "walk/walk-01.png"
+      },
+      "courier/deco/angled-01": {
+        "status": "approved",
+        "ref": "iso.png#0"
+      },
+      "courier/deco/walk-02": {
+        "status": "approved",
+        "ref": "walk/walk-02.png"
+      },
+      "courier/deco/angled-02": {
+        "status": "approved",
+        "ref": "iso.png#1"
+      },
+      "courier/deco/walk-03": {
+        "status": "approved",
+        "ref": "walk/walk-03.png"
+      },
+      "courier/deco/angled-03": {
+        "status": "approved",
+        "ref": "iso.png#2"
+      },
+      "courier/deco/walk-04": {
+        "status": "approved",
+        "ref": "walk/walk-04.png"
+      },
+      "courier/deco/angled-04": {
+        "status": "approved",
+        "ref": "iso.png#3"
+      },
+      "courier/deco/walk-05": {
+        "status": "approved",
+        "ref": "walk/walk-05.png"
+      },
+      "courier/deco/angled-05": {
+        "status": "approved",
+        "ref": "iso.png#4"
+      },
+      "courier/deco/walk-06": {
+        "status": "approved",
+        "ref": "walk/walk-06.png"
+      },
+      "courier/deco/angled-06": {
+        "status": "approved",
+        "ref": "iso.png#5"
+      },
+      "courier/deco/walk-07": {
+        "status": "approved",
+        "ref": "walk/walk-07.png"
+      },
+      "courier/deco/angled-07": {
+        "status": "approved",
+        "ref": "iso.png#6"
+      },
+      "courier/deco/walk-08": {
+        "status": "approved",
+        "ref": "walk/walk-08.png"
+      },
+      "courier/deco/angled-08": {
+        "status": "approved",
+        "ref": "iso.png#7"
+      },
+      "courier/deco/profile": {
+        "status": "approved",
+        "ref": "portrait.png"
+      },
+      "place/court/v1/3d/top": {
+        "status": "approved",
+        "ref": "procedural/court/top"
+      },
+      "place/court/v1/3d/threeQuarter": {
+        "status": "approved",
+        "ref": "procedural/court/threeQuarter"
+      },
+      "place/valley/v1/paint": {
+        "status": "approved",
+        "ref": "valley.png"
+      }
+    },
+    "motion": [
+      "Eight poses, three frames per drawing. Continue through the cut.",
+      "The close-up uses a procedural blink, scarf and ponytail."
+    ]
+  }
+}

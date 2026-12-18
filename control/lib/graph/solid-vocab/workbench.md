@@ -5,7 +5,7 @@
   "family": "object",
   "entry": "mint_solid",
   "summary": "Mint a measured OBJECT study at literal scale — an everyday object built as a polygomer of lathes / extrudes / sweeps / lofts / fields / drapes / reliefs / shells on a measured studio grid — with fields for cuts, bores, pockets, blended masses, and sculpted bumps/dents.",
-  "when": "Reach for this on 'render an object / a mechanical part / an everyday object from primitives / a turntable of a <object> / block out a <object> in solids / a geodesic dome / a soccer-ball or faceted shell / a d20 / panels and ports on each face / a boat hull or tapering form (loft) / a hole, bore, pocket, boolean cut, blended mass, bump or dent (fields)'."
+  "when": "Reach for this on 'render an object / a mechanical part / an everyday object from primitives / a turntable of a <object> / RBrush, twisted lantern, coil, branching bloom, braided cord or fluted vase / block out a <object> in solids / a geodesic dome / a soccer-ball or faceted shell / a d20 / panels and ports on each face / a boat hull or tapering form (loft) / a hole, bore, pocket, boolean cut, blended mass, bump or dent (fields)'."
 }
 ---
 
@@ -719,3 +719,83 @@ Returns `{ ok, ref, worldUrl, sceneUrl, url, stats }` — `stats.parts[]` report
 - `grid: false` (top level) — drop the measured floor and grid for a bare product shot. The scale cue is the default.
 <!-- /section -->
 
+
+<!-- section: brush | RBrush | Taiji coil, lantern, bloom, twisted cord, fluted glass, wood grain and lathe or sweep relief -->
+## RBrush on a part
+
+For physical winding, set a positive `pitch` on the generator in recipe units per
+revolution. A 40 mm high coil with pitch 20 makes two turns, like height 4 and
+pitch 2 in cm. Convert all lengths together, including explicit thickness (tube
+radius). Pitch overrides the flow's turn rate, lift and shear for winding only.
+The field still needs positive lift. Branch inlets blend into their parents.
+Omit pitch for the original flow-driven form.
+
+For a joined print, overlap ribs with a collar. Compare `measure_solid({ref,union:true})`
+with `export_model({ref,format:'3mf',union:true})` at the same scale and printer.
+Inspect `union.applied` and `union.components`. The latter counts connected surfaces,
+including separate internal boundaries. Separate ribs can all be closed. A partial
+union keeps the original inputs and reports rejected shells. For moving assemblies
+preserve separation and check the individual parts instead of globally fusing them.
+
+
+For a braided cord, start with a sweep. For a lamp shade or a turned post, start with a lathe. Choose one visible part, give it an id, and keep contacts and neighbouring fittings plain. The brush modifies the local radius before mesh export. It does not create separate strands or change the centreline.
+
+```json
+{"kind":"workbench","title":"Cord","spec":{"sweeps":[{"id":"cord","path":[[0,0,0],[0,0,6]],"radius":0.35,"brush":"braided-cord"}]}}
+```
+
+To restyle one part, pass its stored ref and this patch to `update_sketch`. Supply the whole brush on each change.
+
+```json
+{"patch":[{"op":"set","id":"cord","brush":{"preset":"braided-cord","turns":1,"hand":-1,"seed":27}}]}
+```
+
+| Preset | Use |
+|---|---|
+| braided-cord | rope or piped trim |
+| fluted-glass | glass shade or carved column |
+| wood-grain | shallow fibres along a shaft |
+| hand-thrown-ceramic | transverse pottery rings |
+| weathered-stone | irregular surface relief |
+| silk-lock | fine strand bundles |
+
+Use a preset string or an object with optional preset and overrides. Raw load choices are flute, wood, stone, clay and tissue. Pressure (0–0.35) is a fraction of local radius, tapering to zero at both ends. Set pressure to 0 for the original geometry. Turns (−2 to 2) follow the path. Hand (1 or −1) reflects the local brush pattern. Variation (0–1) controls irregularity. Alignment (0–1) runs from transverse to longitudinal. Reuse an integer seed for repeatable marks. Detail is standard or fine.
+
+Brushing can raise mesh density. Inspect close-up and at game scale. Keep clearance for the maximum radial change and inspect tight bends. Above 16,384 faces per part, reduce turns or density. Apply cuts to separate unbrushed parts. This option is independent of sketch rBrush ink and fire.
+### Generate a form from a current
+
+Use `spec.rbrush` to create geometry directly. This example for `mint_solid`
+makes a lantern whose eight ribs widen around the middle. Its field is inline,
+so it produces a solid with no animated dust.
+
+```json
+{"kind":"workbench","title":"Lantern","spec":{"rbrush":[{"id":"shade","form":"lantern","ribs":8,"field":{"at":[0,0,0],"radius":1.5,"height":5,"turns":0.24,"lift":1.5,"chirality":"left","seed":17},"brush":"fluted-glass"}]}}
+```
+
+To show moving tracers over the form, put the current in `spec.taijiFields`
+with its own id and refer to that id in `field`. The geometry follows the
+current's axis, angular speed and shear. Its profile determines the radius
+at each height. Animated particles sample the full volume independently.
+A current must have a fixed `at` and positive `lift`. See the weather view
+card for `branches`, `band` and `width`.
+
+| Form | Profile | Default ribs |
+| --- | --- | --- |
+| coil | Constant winding radius | 3 |
+| lantern | Narrow ends, wide middle | 9 |
+| bloom | Opens outward like a petal | 5 |
+
+Each entry needs a unique `id`, a `form` and a `field`. Optional controls
+include `ribs` (1–16), `thickness` (tube radius in world units at the root),
+`phase` (-1 to 1 turns), `variation` (0–1), `tint` (#rrggbb) and `brush`
+as above. Set brush pressure to zero to keep the path smooth. Changing
+chirality reverses the path and the default relief hand. An explicit brush
+hand overrides relief alone.
+
+Edit the generator or its referenced field through `update_sketch` with the
+revised manifest. The row stores the recipe. Generated sweeps share a render
+group named after the generator and appear in GLB exports. Each child starts
+at the parent tip. Their caps can overlap. For fabrication, inspect and fuse
+the separate shells. The per-recipe limits are 32 generated sweeps and
+110,000 generated faces. A branched field uses one sweep per rib per segment.
+<!-- /section -->

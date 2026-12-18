@@ -18,6 +18,9 @@ are in `control/lib/graph/polygonizer/hero-realistic.test.js`; the slice's own i
 | `body-relational-envelope.js` | the envelope the segment dress is fitted to (each ring over its hull, hollows filled) |
 | `body-relational-map.js` | `bodyPartMap`: each skin point's body part (`BODY_PARTS`) and the muscle most under it |
 | `body-relational-vec.js` | the vector helpers |
+| `chest-wall.js` | her chest wall, obliques and the balance of ribs to hips (realistic laws 91): `fitChestWall`, `balanceRibsAndHips` |
+| `waist-stitch.js` | `fitWaist`: the torso and the pelvis on one shared waist ring |
+| `hero-sizing.js` | `heroTape` (the tape measure on the readout), `tankGrade`, `draftTank` |
 
 The door: `control/lib/mcp/tools/layered.js` (`realisticRecipe`, `realisticBuild`, `realisticTune`, `realisticErrors`,
 `REALISTIC_LAWS_VERSION`). The eyes lane: `/body-study --form norrin|shalla --physique <word|json>`; the door's own hero
@@ -182,6 +185,38 @@ centred.
 Held by tests: `face-compose.test.js` checks a face against the same face under laws 21, and
 `face-compose.deep.test.js` holds the table to the sampler and the rolled average to the base.
 
+## Her chest wall and waist (realistic laws 91)
+
+A woman minted under laws 91 has her trunk fitted once more after the shoulders, before any clothing copies its
+rings (`chest-wall.js`, called from the door's `relationalHeadWorn`). `fitChestWall` sets the side of the rib cage
+between the armpit and the lower ribs, spreads the shoulder correctives' pull down that side, keeping the fold at the front of the armpit on the rib side of
+the joint and letting it go as the arm reaches overhead, eases the short turn from under the breast into the ribs (`softenLowerChest`) and lays
+the oblique's line from the side ribs toward the front of the waist, fading as the build carries weight
+(`fitObliques`). `balanceRibsAndHips` then broadens the turn at the waist and rounds the crest of the hip, moving the
+torso, the pelvis and both thighs sideways by the same amount so their shared points stay together. Last,
+`fitWaist(…, 0, true)` joins the torso and the pelvis on one waist ring for a build that carries no weight (a heavier
+build was already joined under laws 89), keeping the navel's hollow. Lengths are taken from the body's own shoulder
+span, rib width and hip width, never from a fixed size. A man's body is unchanged by laws 91, and so is every hero
+minted before: `physique.laws` is stamped at creation and an older record keeps its number.
+
+Held by tests: `chest-wall.test.js`, `waist-stitch.test.js`.
+
+## The tape on the readout
+
+The hero readout (`heroReadout` in `layered.js`) carries `sizing` for a realistic or anime hero that is neither a
+statue nor a beast-kin: `{ unit: 'cm', tape, tank }`. `tape` is `heroTape(mesh, rig)`: a taut tape round the trunk at
+rest (a convex wrap of the torso, the pelvis and the thighs, so it spans the sternum and leaves out the arms, the hair
+and everything worn), read at the bust, the waist and the hip as `girth`, each one's `drop` below the base of the neck,
+the `length` to the hip and the shoulder `crest` (its half width and its drop). The bust is read at the bust's own tip
+where the rig has one, and otherwise at the fullest girth between the lower ribs and the pectoral, short of the armpit.
+The waist is the narrowest girth in its band, the hip the fullest. `tank` is `tankGrade(tape)`: each girth graded on its
+own to the next 4 cm with at least 4 cm of room, as `code` (bust-waist-hip), `finished` and `ease`. It is a measurement
+to design clothes against, not a fit: nothing in the outfit compiler reads it yet. `draftTank` drafts a sleeveless
+top's front and back from the same tape (`pattern-slopers.js`); nothing calls it yet. The cotton study
+(`scripts/figure-cotton/`) shows the grade beside its figures.
+
+Held by tests: `hero-sizing.test.js`.
+
 ## The correctives
 
 `recipe.correctives`: a list of `{ id, driver: { joint, to, from, full }, d }`.
@@ -265,6 +300,10 @@ other). The tube is unrolled from the point of each ring that faces straight bac
 slot's share of the turn eased along the tube, so a stripe runs straight down past the folds the tailor laid in the
 rings. Lapels, ties and belts are charted as ribbons (their cloth and their pattern, no seams). A garment painted on the
 skin (`fit: 'skin'`) is the skin's page's, and carries none of it yet; nor does a hat, which the outfit has no word for.
+A pattern of lines (`plaid`, `gingham`, the stripes) bends across the front of a fitted top: it is measured round each
+ring from the back and along by the ring, so where the girth changes between the waist and the bust the lines drift,
+and they dip where a ring dips. A pattern with no lines (`tweed`) is the one to show there for now; measuring the front
+from its own centre and the rows by height is not done yet.
 
 ## Not yet
 
