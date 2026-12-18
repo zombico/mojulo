@@ -71,8 +71,11 @@ These last changes have not been through a run of their own.
 
 ## Open, not addressed
 
-- **Length.** All three drafts run two to three times the maker's own seven lines. Nothing in an order budgets how
-  many lines a scene may take. A line budget on the block is the obvious next control.
+- **Length.** All three drafts run two to three times the maker's own seven lines, and nothing in an order budgeted
+  how many lines a scene may take. A block now carries `seconds` and `lines`, solved on the scene's clock before the
+  words and counted on the scene as played after. Set to seven lines and 45 s on the fixed run's film, the readout
+  says the hold-up is 35 s and six lines over and that its lines take 53.9 s, its crosses 11.8 s and the rest 14.3 s.
+  No run has yet written a scene to a budget.
 - **A person's beat list and a block are different things.** Eight numbered beats had to be condensed to an in, a turn
   and an out by the agent, and a proposed beat list has no field of its own; it lives in the agent's message.
 - **A scene written elsewhere has no context-only home.** The prologue's earlier scenes had to go on the sheets as

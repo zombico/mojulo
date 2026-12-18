@@ -617,6 +617,12 @@ agent's or the person's. It hands the writer one scene's worth of what the film 
   for is a note, kept and never played.
 - **One scene at a time.** Only the first unwritten event is briefed. Write it and the next read briefs the next. A
   later one says only what its block waits on, so every block can be settled before the first line is written.
+- **The budget is solved** (`budget.js`). A block's `seconds` and `lines` are how long the scene may run and how
+  many lines it may take. A scene's clock is a plain sum (a line its read and the gap after it, a cross, a turn, a
+  look, a wait), so it is solved both ways. Before the words the clock is probed with the scene's own cast and the
+  seconds become the words and lines the writer may spend, an estimate (`doctor.budget`). After them the scene as
+  played is counted exactly and set against the budget (`over-budget`): how far over, where the seconds go, the
+  lines that cost most.
 - **Read back.** `film: { ref, read: 'scripts' }` returns every script in the cut's order and every sheet
   (`filmWords`): what the joins are mended from.
 

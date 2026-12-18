@@ -170,6 +170,11 @@ control: 'beats'
   beat of the order's dramaturgy. One scene is briefed at a time; write it and the next read briefs the next. A later
   unwritten event says only what its block waits on (`step`), so every block can be settled before the first line.
   Patch a sheet at `/cast/<who>/sheet` and a block at `/order/events/<n>/block`.
+- **A scene's budget.** `block.seconds` (how long the scene may run) and `block.lines` (how many spoken lines it may
+  take) are the person's to give. The brief solves them on the scene's own clock for its cast (`doctor.budget`: about
+  how many words and lines the time buys, and what a wait, a look, a turn and a cross spend). Once written the scene
+  as played is counted exactly: past its budget it is advised (`over-budget`: how far over, how the seconds split
+  between its lines, its crosses and the rest, and its dearest lines). Nothing is refused.
 - **Reading the words back.** `film: { ref, read: 'scripts' }` answers the readout with `scripts` (each scene's
   script in the cut's order; an unwritten one has none) and `sheets` (each part's whole sheet, its points numbered
   as `shows` names them). A plain `{ ref }` read carries neither.

@@ -31,7 +31,7 @@ Give each speaker a sheet of loose points, more than a scene shows: who they are
 
 ## @collapse
 
-Turn the ideas into events, a scene each. The person's own beats stay whole in an event's notes. Give each a block: in (true as it opens), turn (the one thing that changes), out (true as it closes), each up to 240 letters. One turn a scene. A scene of theirs with two stays one: block the turn its lines serve and say so. Each out is the next in. Read 'shows'.
+Turn the ideas into events, a scene each. The person's own beats stay whole in an event's notes. Give each a block: in (true as it opens), turn (the one thing that changes), out (true as it closes), each up to 240 letters. One turn a scene. A scene of theirs with two stays one: block the turn its lines serve and say so. Each out is the next in. Their limit: block.seconds or block.lines. Read 'shows'.
 
 ## @shows
 
@@ -43,7 +43,7 @@ Send forge_motion({film:{order:{cast,places,events,control}}}). cast.<who> is a 
 
 ## @doctor
 
-Read forge_motion({film:{ref}}). The first unwritten advice carries doctor, one scene's brief; later ones say what their block waits on. Follow doctor.step. write: say the open parts of the block, then the lines. settle: get the person's yes on the block first. theirs: hand them the brief. Patch as doctor.try says. Read 'lines'.
+Read forge_motion({film:{ref}}). The first unwritten advice carries doctor, one scene's brief; later ones say what their block waits on. Follow doctor.step. write: say the open parts of the block, then the lines, under doctor.budget if it has one. settle: get the person's yes on the block first. theirs: hand them the brief. Patch as doctor.try says. Read 'lines'.
 
 ## @lines
 

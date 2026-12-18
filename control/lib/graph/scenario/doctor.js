@@ -23,6 +23,10 @@
  *                                        (actor/coverage.js, camera-styles.js, notes.js, screenplay.js), said before the
  *                                        scene is written, not after; `faces` the words a line's face can be, where the
  *                                        style gives a face a shot (face-acting/emotions.js: any other word is a note)
+ *     budget?: { seconds, lines, words, a, from, costs, says }
+ *                                        what the block's `seconds` or `lines` buy, solved on the scene's own clock
+ *                                        for this cast (budget.js): an estimate before the words, counted exactly once
+ *                                        they are written (the readout's `over-budget` advice)
  *     drama?: { type, level, seconds, opens?, delays?, resolves?, pending?, withhold? },
  *                                        its beat of the order's dramaturgy (film/dramaturgy.js), where there is one
  *     grammar, method, try }             where the screenplay's grammar is, the stage of the method for this step
@@ -49,6 +53,7 @@ import { EMOTION_NAMES } from '../face-acting/emotions.js';
 import { sceneOrder } from '../film/film.js';
 import { pickPoints, sheetErrors, readSheet } from './sheet.js';
 import { blockStep, blockOpen, BLOCK_PARTS } from './block.js';
+import { speechCosts, solveBudget } from './budget.js';
 
 const OPENS = {
   wide: 'it opens wide on everyone: the room is seen before the first line, so the first line need not place it',
@@ -116,6 +121,7 @@ export function doctorBrief(F, id) {
       drama = { type: B.type, level: B.level, seconds: B.seconds, ...Object.fromEntries(['opens', 'delays', 'resolves', 'pending'].filter((k) => B[k].length).map((k) => [k, B[k]])), ...(B.withhold ? { withhold: true } : {}) };
     } catch { drama = null; }
   }
+  const budget = solveBudget(block, speechCosts(Object.fromEntries(E.who.map((w) => [w, { ...F.cast[w], ...S.cast?.[w] }]))));
   const said = Object.fromEntries(BLOCK_PARTS.filter((k) => !open.includes(k)).map((k) => [k, block[k].trim()]));
   // (a written neighbour gives the lines the join is made to: the last it says, or the first)
   const lines = (e) => (isDraft(F, e.id) ? [] : String(F.scenes.find((x) => x.id === e.id)?.script ?? '').split('\n').map((l) => l.trim()).filter(Boolean));
@@ -132,6 +138,7 @@ export function doctorBrief(F, id) {
     block: said, open,
     ...(before ? { before } : {}), ...(after ? { after } : {}),
     parts, camera: cameraNotes(S.camera ?? F.camera),
+    ...(budget ? { budget } : {}),
     ...(drama ? { drama } : {}),
     grammar: "get_motion_vocab({ id: 'scene-film' })",
     method: `get_catalyst({ id: 'draft-doctor', stage: '${STAGE[step]}' })`,

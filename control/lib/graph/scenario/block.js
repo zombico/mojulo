@@ -4,13 +4,15 @@
  * have one job, and two blocks join where one's `out` is the next one's `in`.
  *
  *   block: { in?: '<what is true going in>', turn?: '<the one thing that changes>', out?: '<what is true coming out>',
- *            shows?: { <who>: [<n>, …] }, agreed?: true }
+ *            shows?: { <who>: [<n>, …] }, seconds?: <n>, lines?: <n>, agreed?: true }
  *
  * Kept on an order's event (film/order.js) beside the client's notes: the notes are what was asked for, the block what
  * the scene will do about it. `agreed` is the person's yes to the in, the turn and the out, said before the words are
  * written; nothing else sets it (beats they hand over as settled are that yes, and they are told how the block reads them). `shows` names the points of each part's sheet (sheet.js) this scene is made of, by
  * their place on the sheet counted from 1: what the turn reveals, uses or hides behind. They are always in the scene's
- * brief; a sheet's secret is shown nowhere else.
+ * brief; a sheet's secret is shown nowhere else. `seconds` and `lines` are the scene's budget, how long it may run and
+ * how many spoken lines it may take: the person's to give, solved into what the writer may spend and counted against
+ * the scene as played (budget.js).
  *
  * CONTROL — how much of the writing the person keeps, a word on the order (CONTROLS):
  *   notes   they gave the notes; the block and the words are written for them, and they see the board (the default)
@@ -27,13 +29,14 @@
  */
 export const CONTROLS = Object.freeze(['notes', 'beats', 'words']);
 export const BLOCK_PARTS = Object.freeze(['in', 'turn', 'out']);
-export const BLOCK = Object.freeze({ says: 240 });
-const BLOCK_KEYS = [...BLOCK_PARTS, 'shows', 'agreed'];
+/** the longest a part of a block is said in (letters); the least and most its seconds and its lines may be */
+export const BLOCK = Object.freeze({ says: 240, seconds: [2, 600], lines: [1, 60] });
+const BLOCK_KEYS = [...BLOCK_PARTS, 'shows', 'seconds', 'lines', 'agreed'];
 const isPlain = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 
 /** Error lines for an event's block (see the header) */
 export function blockErrors(B, at = 'block', sheets = null) {
-  if (!isPlain(B)) return [`${at}: { in?, turn?, out?, shows?, agreed? }: what is true going in, the one thing that turns, what is true coming out`];
+  if (!isPlain(B)) return [`${at}: { in?, turn?, out?, shows?, seconds?, lines?, agreed? }: what is true going in, the one thing that turns, what is true coming out`];
   const errs = [], extra = Object.keys(B).filter((k) => !BLOCK_KEYS.includes(k));
   if (extra.length) errs.push(`${at}: a block takes ${BLOCK_KEYS.join(', ')} (not ${extra.join(', ')})`);
   for (const k of BLOCK_PARTS) if (B[k] !== undefined && (typeof B[k] !== 'string' || !B[k].trim() || B[k].length > BLOCK.says)) errs.push(`${at}.${k}: words, up to ${BLOCK.says} letters`);
@@ -46,6 +49,8 @@ export function blockErrors(B, at = 'block', sheets = null) {
       else if (v.some((k) => k > sheets[w])) errs.push(`${at}.shows.${w}: ${w}'s sheet has ${sheets[w]} points (not ${v.filter((k) => k > sheets[w]).join(', ')})`);
     }
   }
+  if (B.seconds !== undefined && !(Number.isFinite(B.seconds) && B.seconds >= BLOCK.seconds[0] && B.seconds <= BLOCK.seconds[1])) errs.push(`${at}.seconds: how long the scene may run, ${BLOCK.seconds[0]} to ${BLOCK.seconds[1]} seconds`);
+  if (B.lines !== undefined && !(Number.isInteger(B.lines) && B.lines >= BLOCK.lines[0] && B.lines <= BLOCK.lines[1])) errs.push(`${at}.lines: how many spoken lines the scene may take, ${BLOCK.lines[0]} to ${BLOCK.lines[1]}`);
   if (B.agreed !== undefined && B.agreed !== true) errs.push(`${at}.agreed: true once the person has said yes to the in, the turn and the out (else leave it out)`);
   if (B.agreed === true && blockOpen(B).length) errs.push(`${at}.agreed: the person agrees to a whole block; its ${blockOpen(B).join(' and ')} ${blockOpen(B).length === 1 ? 'is' : 'are'} not said yet`);
   return errs;

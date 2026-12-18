@@ -2,9 +2,12 @@ import { describe, it, expect } from 'vitest';
 import { sheetErrors, readSheet, pickPoints, SHEET, SHEET_KINDS } from './sheet.js';
 import { blockErrors, controlErrors, blockStep, blockOpen, CONTROLS } from './block.js';
 import { doctorBrief, cameraNotes, filmWords } from './doctor.js';
+import { speechCosts, solveBudget, spendOf, overBudget, BUDGET } from './budget.js';
+import { actScene } from '../actor/scene.js';
 import { filmOfOrder, orderErrors, orderBriefErrors } from '../film/order.js';
 import { filmErrors, sceneStamp, sceneScreenplay } from '../film/film.js';
 import { filmReadout } from '../film/readout.js';
+import { ADVICE_HOME } from '../film/departments.js';
 import { filmBookHtml } from '../film/book.js';
 import { CAMERA_STYLES } from '../actor/camera-styles.js';
 import { LONG_TAKE } from '../actor/notes.js';
@@ -245,5 +248,73 @@ describe('the scenario doctor', () => {
     expect(doctorBrief(F, 'reckoning').drama).toMatchObject({ type: 'reveal', resolves: ['the-deed'] });
     expect(doctorBrief(filmOfOrder(ORDER), 'arrival').drama).toBeUndefined();
     expect(D.parts[0].shows).toEqual(pickPoints(ADA, { seed: 3, key: 'arrival|ada' }));
+  });
+});
+
+describe('a scene\'s budget', () => {
+  const MARKS = { here: [0, 0], there: [0, 1.4], door: [3, 0.5] }, CAST = { ada: { mark: 'here' }, jon: { mark: 'there' } };
+  const TALK = 'ADA: You sold it. I know you did.\nJON: I had no choice.\nJon waits 2 seconds.\nADA (worried): Who bought it?\nJon crosses to the door.\nJON: A man from the ferries. He paid in cash.';
+
+  it('is the person\'s to give on the block: seconds or lines, in range', () => {
+    expect(blockErrors({ seconds: 30, lines: 7 })).toEqual([]);
+    expect(blockErrors({ seconds: 0 })[0]).toMatch(/seconds: how long the scene may run/);
+    expect(blockErrors({ lines: 2.5 })[0]).toMatch(/lines: how many spoken lines/);
+  });
+
+  it('solves the time before the words, on the cast\'s own clock: more seconds buy more words, the same cast the same answer', () => {
+    const costs = speechCosts({ ada: {}, jon: { style: 'thespian' } });
+    expect(costs.word).toBeGreaterThan(0);
+    expect(costs.sentence).toBeGreaterThan(0);
+    expect(speechCosts({ ada: {}, jon: { style: 'thespian' } })).toEqual(costs);
+    // a part the clock cannot play as given is probed as a plain reader, never thrown
+    expect(speechCosts({ ada: { register: 'no-such-register' } })).toEqual(speechCosts({ a: {}, b: {} }));
+    const b30 = solveBudget({ seconds: 30 }, costs), b60 = solveBudget({ seconds: 60 }, costs);
+    expect(b30).toMatchObject({ seconds: 30, from: 'seconds' });
+    expect(b60.words).toBeGreaterThan(b30.words);
+    expect(b30.says).toMatch(/30 s buys about \d+ words/);
+    // a line cap alone is turned into the time it will take; both given, the words are spread over the lines
+    expect(solveBudget({ lines: 7 }, costs)).toMatchObject({ lines: 7, words: 7 * BUDGET.line, from: 'lines' });
+    expect(solveBudget({ seconds: 30, lines: 5 }, costs)).toMatchObject({ lines: 5, from: 'both', a: Math.round(b30.words / 5) });
+    expect(solveBudget({}, costs)).toBeNull();
+    // the estimate is of the clock it will be counted on: a scene written to it plays within a fifth of the time
+    const S = actScene({ cast: CAST, marks: MARKS, script: TALK }), spend = spendOf(S);
+    const guess = solveBudget({ seconds: spend.speech + speechCosts({ ada: {}, jon: {} }).pad }, speechCosts({ ada: {}, jon: {} }));
+    expect(Math.abs(guess.words - spend.words) / spend.words).toBeLessThan(0.2);
+  });
+
+  it('counts the scene as played exactly: its lines, its crosses and the rest add up to its seconds', () => {
+    const S = actScene({ cast: CAST, marks: MARKS, script: TALK }), spend = spendOf(S);
+    expect(spend).toMatchObject({ seconds: S.seconds, lines: 4 });
+    expect(spend.speech + spend.moves + spend.rest).toBeCloseTo(S.seconds, 1);
+    expect(spend.moves).toBeGreaterThan(0);
+    expect(spend.rest).toBeGreaterThan(2);
+    expect(spend.each.map((L) => L.who)).toEqual(['ada', 'jon', 'ada', 'jon']);
+    // within its budget nothing is said; past it, by how much, and the dearest lines to cut
+    expect(overBudget({ seconds: S.seconds + 1, lines: 4 }, S)).toBeNull();
+    expect(overBudget({}, S)).toBeNull();
+    const O = overBudget({ seconds: S.seconds - 5, lines: 3 }, S);
+    expect(O).toMatchObject({ over: 5, extra: 1 });
+    expect(O.cut).toBeGreaterThanOrEqual(1);
+    expect(O.dearest[0].seconds).toBe(Math.max(...spend.each.map((L) => L.seconds)));
+  });
+
+  it('briefs the budget with the scene and advises a written scene that runs past it', () => {
+    const O = { ...ORDER, events: [{ ...ORDER.events[0], block: { ...ORDER.events[0].block, seconds: 10 } }, ...ORDER.events.slice(1)] };
+    const D = unwritten(O)[0].doctor;
+    expect(D.budget).toMatchObject({ seconds: 10, from: 'seconds' });
+    expect(D.budget.words).toBeGreaterThan(5);
+    expect(unwritten(ORDER)[0].doctor.budget).toBeUndefined();
+    // written, and played by the door: over its seconds it is said, with where the time goes; inside them, nothing
+    const F = filmOfOrder(O), W = { ...F, scenes: F.scenes.map((S) => (S.id === 'arrival' ? { ...S, marks: MARKS, script: TALK } : S)) };
+    const S = actScene({ cast: CAST, marks: MARKS, script: TALK });
+    const R = filmReadout(W, { ...played(W), arrival: { plan: { S, coverage: { shots: [] }, notes: [] } } }, {});
+    const A = R.advice.find((a) => a.id === 'over-budget');
+    expect(S.seconds).toBeGreaterThan(10.5);
+    expect(A).toMatchObject({ scene: 'arrival', spend: { lines: 4 } });
+    expect(A.says).toMatch(/plays [\d.]+ s against its 10 s/);
+    expect(A.try).toMatch(/cut about \d+ lines? \(its dearest: .*\/order\/events\/0\/block\/seconds/);
+    expect(ADVICE_HOME['over-budget']).toBe('script');
+    const roomy = { ...W, order: { ...W.order, events: W.order.events.map((E) => (E.id === 'arrival' ? { ...E, block: { ...E.block, seconds: 120 } } : E)) } };
+    expect(filmReadout(roomy, { ...played(roomy), arrival: { plan: { S, coverage: { shots: [] }, notes: [] } } }, {}).advice.some((a) => a.id === 'over-budget')).toBe(false);
   });
 });

@@ -23,6 +23,7 @@ import { orderReadout, isDraft } from './order.js';
 import { proposeLocation } from './location.js';
 import { doctorBrief, blockAsk } from '../scenario/doctor.js';
 import { blockStep } from '../scenario/block.js';
+import { overBudget } from '../scenario/budget.js';
 
 const r3 = (v) => Math.round(v * 1000) / 1000;
 
@@ -67,6 +68,19 @@ export function filmReadout(F, played, { approvals = {}, made = {}, ref = null, 
     const doctor = doctorBrief(F, E.id);
     briefed = E.id;
     advice.push({ id: 'unwritten', scene: E.id, says: `scene ${E.id} is not written yet. The client's notes: ${E.notes}`, try: `${doctor.step === 'write' ? 'write it from the doctor\'s brief' : doctor.step === 'settle' ? 'settle its block with the person first' : 'the lines are the person\'s: hand them the doctor\'s brief'}: ${doctor.try}`, doctor });
+  }
+  // THE BUDGET (scenario/budget.js): a written scene set against the seconds and lines its block allows, counted on
+  // the scene as played: what is over, where the time goes, and the lines that cost most
+  for (const [i, E] of (F.order?.events ?? []).entries()) {
+    const S = played[E.id]?.plan?.S, O = S && !isDraft(F, E.id) ? overBudget(E.block, S) : null;
+    if (!O) continue;
+    const { spend } = O, s = (n) => (n === 1 ? '' : 's');
+    advice.push({
+      id: 'over-budget', scene: E.id,
+      says: `scene ${E.id} ${O.over ? `plays ${spend.seconds} s against its ${E.block.seconds} s, ${O.over} s over` : ''}${O.over && O.extra ? ', and ' : ''}${O.extra ? `has ${spend.lines} lines against its ${E.block.lines}` : ''}. Its ${spend.lines} line${s(spend.lines)} take ${spend.speech} s, its crosses ${spend.moves} s, the rest (waits, looks, turns, the lead and tail) ${spend.rest} s.`,
+      try: `cut about ${O.cut} line${s(O.cut)} (its dearest: ${O.dearest.map((L) => `line ${L.n}, ${L.seconds} s: ${L.who.toUpperCase()}: ${L.says}`).join('; ')}), or the waits and crosses; or ask the person for the time: film: { ref, patch: [{ op: 'set', path: '/order/events/${i}/block/${O.over ? 'seconds' : 'lines'}', value: ${O.over ? Math.ceil(spend.seconds) : spend.lines} }] }`,
+      spend,
+    });
   }
   // (the person settles this film's beats: a scene with lines and no agreed block went past them)
   if (F.order?.control === 'beats') for (const [i, E] of F.order.events.entries()) {
