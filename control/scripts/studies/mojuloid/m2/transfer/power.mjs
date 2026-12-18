@@ -1,8 +1,11 @@
 import {readFileSync as read,writeFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
-import {rated,peak} from '../grip/rail.mjs'
+import {rail as makeRail} from '../grip/rail.mjs'
 import {rcStep} from '../../../../../lib/graph/product/transient.js'
-const dir='out/transfer/'
+const sensed=process.argv.includes('--sensors')
+const dir=sensed?'out/perception/':'out/transfer/'
+const sensorW=sensed?2*.96+2:0
+const peak=makeRail(1,sensorW),rated=makeRail(.4,sensorW)
 function replay(r,buf,openV,scale){
   const {dt,axes}=r,n=axes.length
   let bus=openV,minV=bus,peakA=0,sourceJ=0,residual=0,brakeJ=0
@@ -11,7 +14,7 @@ function replay(r,buf,openV,scale){
   assert(Number.isInteger(count))
   for(let i=0;i<count;i++){
     const t=i*dt
-    const rail=(t>=1&&t<=1.7)||(t>=12.4&&t<=13.9)?peak:rated
+    const rail=(t>=1&&t<=(sensed?2.45:1.7))||(t>=12.4&&t<=13.9)?peak:rated
     const watts={L:0,R:0,arms:0}
     axes.forEach((axis,j)=>{
       const torque=buf.readDoubleLE((2*n*i+j)*8)
@@ -38,7 +41,7 @@ function replay(r,buf,openV,scale){
     trace:openV===48.1&&scale===1?trace:undefined}
 }
 const trials=[]
-for(const name of ['base','shared','slick','boost']){
+for(const name of (sensed?['standard','corrected','fixed','marginal','limit','dropout']:['base','shared','slick','boost'])){
   const [main,fine]=['','-fine'].map(ext=>{
     const r=JSON.parse(read(dir+name+ext+'.json'))
     const b=read(dir+r.name+'.bin')
@@ -49,10 +52,11 @@ for(const name of ['base','shared','slick','boost']){
       r.minGripN>5&&r.clearanceMm>50&&r.finalSupportN>9*r.kg&&r.finalGripN<1&&
       Math.abs(r.travelMm-750)<5&&r.finalSpeed<.03&&!r.nominal.flags.length&&
       r.rmsNm.every((v,j)=>v<=(r.axes[j].startsWith('wrist')?1.6:40))
+    if(sensed){r.destinationErrorMm=r.travelMm-750;r.travelMm-=r.offsetMm}
     console.log(r.name,r.success,r.steps,r.reason,r.nominal.avgW,r.nominal.peakA,r.nominal.minV,r.highLoss.peakA,r.low.minV)
     return r
   })
-  delete fine.frames;delete fine.nominal.trace
+  delete fine.frames;delete fine.observations;delete fine.nominal.trace
   main.fine=fine
   trials.push(main)
 }
