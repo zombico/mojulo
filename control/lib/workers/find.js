@@ -7,8 +7,8 @@
  * `found` means a file is at that path; the script that uses it still runs its own check (a launch, `-version`).
  * Nothing here launches a program. Plain Node, no `@/` imports, so a script imports it without the loader.
  *
- * The generators an agent drives (an image model, an image-to-mesh service, a speech model) are not here: mojulo never
- * calls one. Their work arrives through render_handoff and bind_voice_sample.
+ * Generators are not auto-discovered. An agent can supply recordings or image and mesh handoffs.
+ * Animation Studio can also use a voice worker explicitly configured on the host for narration renders.
  */
 import { existsSync, readdirSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';

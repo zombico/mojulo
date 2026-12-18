@@ -1,0 +1,24 @@
+{
+ "production":"science",
+ "title":"The Crossing","fps":24,"seconds":45,
+ "shots":[
+ {"at":0,"scene":"lung","move":"orbit","heading":"The Crossing","extent":[4.1,2.8],"angle":[-0.58,0.12]},
+ {"at":6,"scene":"lung","move":"cutaway","heading":"Alveolus","extent":[1.43,0.87],"angle":[-0.54,0.12]},
+ {"at":12,"scene":"wall","move":"isolate","heading":"Diffusion"},
+ {"at":21,"scene":"blood","move":"follow","heading":"Hemoglobin"},
+ {"at":31,"scene":"tissue","move":"release","heading":"Delivery"},
+ {"at":39,"scene":"end","move":"compare","heading":"What if?"}
+ ],
+ "lines":[
+ [1,5.7,"How does oxygen from a single breath reach a working muscle?"],
+ [6.4,11.7,"Each tiny air sac in your lungs is wrapped in a network of blood vessels."],
+ [12.3,16.2,"Here, oxygen pressure is higher in the air sac."],
+ [16.6,20.8,"So more oxygen crosses into the blood than crosses back."],
+ [21.6,25.9,"Inside red blood cells, oxygen binds to hemoglobin."],
+ [26.3,30.8,"The heart pumps this oxygen-rich blood out to your muscles."],
+ [31.4,34.9,"Working muscles use oxygen to release energy from food."],
+ [35.1,38.9,"As oxygen leaves the blood, hemoglobin releases more."],
+ [39.4,44.5,"What if we doubled the area available for exchange?"]
+ ],
+ "mix":{"score":0.26,"air":0.19,"pulse":0.22,"tones":0.19,"voice":0.83}
+}
