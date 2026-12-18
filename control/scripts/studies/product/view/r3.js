@@ -1,3 +1,5 @@
+import {cooking} from './r3-cook.js'
+import {slots} from '../r3-thermal.mjs'
 import * as T from 'three/webgpu'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js'
@@ -112,11 +114,11 @@ async function studio(){
  const vent=group(full.top);vent.position.set(0,162,-55)
  ring(vent,8,9.6,-9,9,base);ring(vent,9,14,0,1.5,alloy);const grill=new T.Shape()
  grill.absarc(0,0,13.3,0,2*pi,false)
- for(let j=-1;j<=1;j++){
-   const slot=new T.Path(),w=j===0?6:4.6,y=j*4.3
-   slot.moveTo(-w,y-1.18);slot.lineTo(w,y-1.18)
-   slot.absarc(w,y,1.18,-pi/2,pi/2);slot.lineTo(-w,y+1.18)
-   slot.absarc(-w,y,1.18,pi/2,1.5*pi);grill.holes.push(slot)
+ for(const {half:w,y,radius:r} of slots){
+   const slot=new T.Path()
+   slot.moveTo(-w,y-r);slot.lineTo(w,y-r)
+   slot.absarc(w,y,r,-pi/2,pi/2);slot.lineTo(-w,y+r)
+   slot.absarc(-w,y,r,pi/2,1.5*pi);grill.holes.push(slot)
  }
  mesh(vent,new T.ExtrudeGeometry(grill,{depth:1,bevelEnabled:false}),base,0,1.5,0).rotation.x=-pi/2
  // Subdivide the display face before bending it around the cylinder.
@@ -163,10 +165,11 @@ async function studio(){
  const colors=[['Oat',0xe9dac5],['Juniper',0x425749],['Ink',0x303339]]
  let mode=0,finish=0,amount=0,offset=0,play=false,dirty=true
  const rows=items=>items.map(([k,v])=>'<div class="line">'+k+'<strong>'+v+'</strong></div>').join('')
+ const cook=cooking({section,half,vent,texture,rows})
  function home(){
    const scale=Math.max(1,1.17/camera.aspect)
-   orbit.target.set(0,mode===1?178:101,0)
-   camera.position.copy(orbit.target).addScaledVector([new V(.22,.35,1),new V(.2,.43,1),new V(.02,.075,1),new V(-.71,.72,1)][mode].normalize(),[604,1015,590,650][mode]*scale)
+   orbit.target.set(0,mode===1?178:mode===4?121:101,0)
+   camera.position.copy(orbit.target).addScaledVector([new V(.22,.35,1),new V(.2,.43,1),new V(.02,.075,1),new V(-.71,.72,1),new V(.13,.275,1)][mode].normalize(),[604,1015,590,650,631][mode]*scale)
    orbit.update();dirty=true
  }
  function color(i){
@@ -200,7 +203,8 @@ async function studio(){
  function choose(i){
    mode=i;play=false;amount=0;offset=0
    Array.from($('modes').children).forEach((b,j)=>b.classList.toggle('on',j===i))
-   half.visible=i===2;whole.visible=!half.visible;floor.visible=i!==2
+   cook.hide();$('stage').classList.toggle('cook',i===4)
+   half.visible=i===2||i===4;whole.visible=!half.visible;floor.visible=i!==2
    $('tag').textContent=['01 / Industrial design','02 / Service study','03 / Fit check','04 / Product graph'][i]
    $('heading').textContent=['The everyday cooker','Lift, rinse, return','Does the pot seat?','Lianjiang'][i]
    $('intro').textContent=['A compact, vented rice cooker for a small kitchen. One dial, a lift-off lid and a removable bowl.','The vent, lid and pot separate from the electrical base. The motion shows the proposed cleaning order.','Move the heater relative to the housing rim. The orange section shows the vessel in its seat.','The rice-cooker library supplies 13 part definitions. Expand a task to inspect its design questions.'][i]
@@ -225,6 +229,8 @@ async function studio(){
      }
      $('delta').oninput=()=>{offset=+$('delta').value;fit()}
      panel.querySelectorAll('button').forEach((b,j)=>b.onclick=()=>{offset=(j-1)*4;fit()});fit()
+   }else if(i===4){
+     cook.show()
    }else{
      const parts=study.product.parts
      panel.innerHTML=study.tasks.map(t=>'<details class="task"><summary>'+t.topic+'</summary><p>'+t.sequence.join(' → ')+'</p><p><b>Risk</b> · '+t.failure+'</p><p>'+t.check+'</p></details>').join('')
@@ -233,7 +239,7 @@ async function studio(){
    service();home()
  }
  $('download').onclick=()=>{
-   const data={...study,selection:{finish:colors[finish][0],offset,fit:seating(offset)}}
+   const data={...study,...(mode===4?{thermal:cook.record()}:{}),selection:{finish:colors[finish][0],offset:mode===4?cook.record().offset:offset,fit:seating(mode===4?cook.record().offset:offset)}}
    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.download='R3.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
  }
  Array.from($('modes').children).forEach((b,i)=>b.onclick=()=>choose(i))
@@ -243,10 +249,11 @@ async function studio(){
    renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(w,h,false)
    camera.aspect=w/h;camera.updateProjectionMatrix();home()
  }
- new ResizeObserver(resize).observe($('stage'));resize();choose(0)
+ new ResizeObserver(resize).observe($('stage'));resize();choose(location.hash==='#design'?0:4)
  let before=0
  function draw(now){
    if(play){amount=Math.min(1,amount+Math.min(550,now-before)/6500);if(amount===1)play=false;service()}
+   if(mode===4&&cook.tick(now))dirty=true
    before=now
    if(dirty){renderer.render(scene,camera);dirty=false;$('load').hidden=true}
    requestAnimationFrame(draw)
