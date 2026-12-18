@@ -36,3 +36,15 @@ it('keeps context for a new session and avoids repeating the brief on a run', ()
   const workshop = { step: 'workshop', why: 'page limit' };
   expect(studioReadout({ ...current, next: [workshop] }).workshop).toEqual(workshop);
 });
+
+it('offers a credit replay without replacing review or claiming a partial build is playable', () => {
+  const delivery = { bound: true, guided: true, checkCredit: true };
+  const full = { ref: 'post', next: [{ step: 'review', parts: ['level'] }] };
+  const view = compile => studioReadout({ ...full, compile: { delivery, ...compile } });
+  expect(view({ make: 1 })).toMatchObject({ stage: 'build', review: ['level'],
+    suggestion: { id: 'create-level', stage: 'consequence' } });
+  for (const change of [{ held: { level: 'edited' } }, { blockers: [{ says: 'missing' }] },
+    { delivery: { bound: true, guided: true } }]) {
+    expect(view(change).suggestion).toBeUndefined();
+  }
+});
