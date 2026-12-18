@@ -59,6 +59,7 @@ export function compileMould(M, design, bodies) {
   });
   const tool = familyMould(M, entries, plan);
   const report = {
+    ...(design.fabrication ? {fabrication:design.fabrication} : {}),
     notice, units:'mm', bom:index.bom, placements:order, ports:tool.ports, audit:tool.audit,
     status:tool.audit.sampled_clear && tool.audit.cast_clear ? 'sampled-clear' : 'review',
     physical_validation:'untested',

@@ -26,6 +26,10 @@ import { planScad, persistedScadLedger } from '@/lib/graph/scad/scad-render';
 const NEEDS_KEYS = ['needs', 'host', 'loadN', 'cycles', 'access', 'tags'];
 
 const nextFor = (plan) => {
+  const jobs = plan.tooling?.length
+    ? 'Save each fabrication.tooling[].request as its own JSON file. Run mojulo script print-latch request.json parts, then mojulo script print-bed parts/bed.json plate in fresh output directories. Verify the slice and test the fit independently. '
+    : '';
+  if (jobs && plan.needs.every(n => n.executor === 'tooling')) return jobs.trim();
   const how = [];
   if (plan.executors.includes('frames')) how.push('`frames`: a workbench frames entry (members as boxes), writing each planned `joints` row as a frame joint between the two members it joins; the frame places and counts the fittings');
   if (plan.executors.includes('scad') && plan.placement) how.push('`bodies`: each part\'s shape');
@@ -43,12 +47,12 @@ const nextFor = (plan) => {
   if (plan.placement) notes.push(`Placed: ${plan.placement.placed.map((x) => `${x.need} ${x.call.replace(/\(.*/, '')} ×${x.n} in ${x.part}`).join(', ')}. Pass \`bodies: { <part>: '<its OpenSCAD shape>' }\` (${[...new Set(plan.placement.placed.map((x) => x.part))].join(', ')}) and the source is written for you; or in your own source cut each part with fab_cuts("<part>") inside its difference() and add fab_adds("<part>") to its union.${plan.placement.manual.length ? ` By hand: ${plan.placement.manual.map((x) => `${x.need} ${x.call} (${x.why})`).join('; ')}.` : ''}`);
   else if (plan.executors.includes('scad')) notes.push('Each cut says `where` it goes; or give a need `at` points (with `axis` and `parts`) and the cuts are written for you.');
   else notes.push('Each cut says `where` it goes.');
-  return `Call fabricate_solid again with the same needs and ${how.join('; or ')}. One executor per row: mint the other's needs as their own row. The bom is what to buy; carry the notices with the object. ${notes.join(' ')}`;
+  return jobs + `Call fabricate_solid again with the same needs and ${how.join('; or ')}. One executor per row: mint the other's needs as their own row. The bom is what to buy; carry the notices with the object. ${notes.join(' ')}`;
 };
 
 /** The fabrication readout every mint and re-plan returns beside the row's own stats. */
 function readout(plan, fabrication, ref, elsewhere, extra = {}) {
-  return { ...fabrication, ...(ref ? { export: `export_model({ ref: '${ref}', format: 'bom' })` } : {}), notices: plan.notices, gaps: plan.gaps, elsewhere,
+  return { ...fabrication, ...(plan.tooling ? { tooling: plan.tooling } : {}), ...(ref ? { export: `export_model({ ref: '${ref}', format: 'bom' })` } : {}), notices: plan.notices, gaps: plan.gaps, elsewhere,
     overlaps: plan.overlaps, suggestions: plan.suggestions, ...(plan.placement ? { placement: { placed: plan.placement.placed, manual: plan.placement.manual } } : {}), ...extra };
 }
 
@@ -61,7 +65,9 @@ function advise(plan, executor, warnings, { unplaced, placement }) {
   if (plan.placement?.manual.length) warnings.push(`fabricate: placed by hand — ${plan.placement.manual.map((m) => `${m.need} ${m.call} (${m.why})`).join('; ')}`);
   if (plan.overlaps.length) warnings.push(`fabricate: counted twice — ${plan.overlaps.map((o) => o.why).join('; ')}`);
   const elsewhere = plan.needs.filter((n) => n.executor !== executor && n.executor !== 'none').map((n) => `${n.id} (${n.executor})`);
-  if (elsewhere.length) warnings.push(`fabricate: ${elsewhere.join(', ')} ${elsewhere.length === 1 ? 'is' : 'are'} planned for the other executor — mint ${elsewhere.length === 1 ? 'it' : 'them'} as ${elsewhere.length === 1 ? 'its' : 'their'} own row`);
+  if (plan.tooling?.length) warnings.push('Run the standalone tooling requests separately with mojulo script print-latch.');
+  const otherRows = elsewhere.filter(row => !row.endsWith('(tooling)'));
+  if (otherRows.length) warnings.push(`fabricate: ${otherRows.join(', ')} ${otherRows.length === 1 ? 'is' : 'are'} planned for the other executor — mint ${otherRows.length === 1 ? 'it' : 'them'} as ${otherRows.length === 1 ? 'its' : 'their'} own row`);
   return elsewhere;
 }
 
@@ -196,7 +202,7 @@ export function registerFabricateTools() {
     inputSchema: {
       type: 'object',
       properties: {
-        needs: { type: 'array', items: { type: 'object' }, description: '[{ function, id?, count?, … }], one per job.' },
+        needs: { type: 'array', items: { type: 'object' }, description: '[{ function, id?, count?, … }], one per job. For a standalone printed latch use function catch with tags [quarter-turn]. For a transverse drop pin use retain with tags [cross-pin], shaftD and grip. For existing metric mounting points use function mount with tags [clearance-mount], size and grip.' },
         host: { type: 'string', description: 'printed | wood | metal | sheet | extrusion.' },
         tags: { type: 'array', items: { type: 'string' } },
         source: { type: 'string', description: 'OpenSCAD program (second call).' },

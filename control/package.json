@@ -107,6 +107,8 @@
     "scripts/recipes.mjs",
     "scripts/view.mjs",
     "scripts/mould.mjs",
+    "scripts/print-bed.mjs",
+    "scripts/print-latch.mjs",
     "public/vendor/**"
   ],
   "scripts": {

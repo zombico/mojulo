@@ -17,6 +17,10 @@
 //               owner's interface drawing is vendored ('published') so it may be fitted;
 //   licence     for an open row: the licence and attribution kept with what is made.
 export const INVENTORY = Object.freeze(Object.fromEntries([
+  { id: 'turn-receiver', label: 'quarter-turn receiver with stops and mounting feet', provenance: 'own', component: 'receiver' },
+  { id: 'turn-cover', label: 'removable cover with locating pegs', provenance: 'own', component: 'cover' },
+  { id: 'turn-knob', label: 'thumb knob with integral shaft and crossbar', provenance: 'own', component: 'knob' },
+  { id: 'drop-pin', print: 'mj_drop_pin', fit: 'mj_pin_hole', label: 'loose anti-rotation pin with grip', provenance: 'own', component: 'pin' },
   // ── fasteners ──
   { id: 'socket-bolt', label: 'socket head cap screw', provenance: 'standard', standard: 'ISO 4762', buy: 'socket head cap screw, metric, in the grade the line names', hardware: 'M3x10-socket', fit: 'mj_counterbore', print: 'mj_bolt' },
   { id: 'hex-bolt', label: 'hex head bolt', provenance: 'standard', standard: 'ISO 4017', buy: 'hex head bolt, metric, 8.8', hardware: 'M6x30-hex', fit: 'mj_clearance_hole', print: 'mj_bolt' },

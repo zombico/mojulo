@@ -1,6 +1,6 @@
 // A part is a definition. A physical occurrence has a stable ID, independent
 // of its coordinates in any one assembly, mould, or other layout.
-export function partsIndex({ version, units, parts, instances }) {
+export function partsIndex({ version, units, parts, instances, fabrication }) {
   if (version !== 1 || units !== 'mm') throw Error('Expected version 1 and explicit mm units');
   function index(rows, kind) {
     if (!Array.isArray(rows) || !rows.length) throw Error('Missing ' + kind);
@@ -17,6 +17,14 @@ export function partsIndex({ version, units, parts, instances }) {
   for (const { id, part } of instances) {
     if (!definitions.has(part)) throw Error(id + ' refers to unknown part ' + part);
     counts.set(part, (counts.get(part) || 0) + 1);
+  }
+  if (fabrication?.job) {
+    const components=index(fabrication.job.components,'planned component');
+    if (components.size!==definitions.size) throw Error('Part definitions differ from fabrication plan');
+    for(const [id,component] of components) {
+      if(definitions.get(id)?.inventory!==component.part || counts.get(id)!==component.quantity)
+        throw Error('Part identity or count differs from fabrication plan for '+id);
+    }
   }
   const bom = Array.from(counts, ([part, quantity]) => ({ part, quantity }));
   return { definitions, occurrences, bom };

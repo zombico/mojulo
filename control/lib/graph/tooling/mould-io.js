@@ -22,12 +22,16 @@ export function readMaster(wasm, bytes) {
   return solid;
 }
 
-export function toolingStl(body) {
+export function solidFaces(body) {
   const {vertProperties:v,triVerts:t,numProp:n}=body.getMesh();
   const faces=[];
   for(let i=0;i<t.length;i+=3){
     const corners=[0,1,2,2].map(j=>Array.from(v.slice(n*t[i+j],n*t[i+j]+3)));
     faces.push({corners,fill:'#cccccc'});
   }
-  return facesToStl({faces},{scale:1,generator:'Mojulo simulation only. Untested. Independent testing required.'}).bytes;
+  return faces;
+}
+
+export function toolingStl(body) {
+  return facesToStl({faces:solidFaces(body)},{scale:1,generator:'Mojulo simulation only. Untested. Independent testing required.'}).bytes;
 }
