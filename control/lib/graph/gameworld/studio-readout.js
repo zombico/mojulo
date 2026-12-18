@@ -37,6 +37,13 @@ export function studioReadout(full, world = {}, { ran = false } = {}) {
     if (delivery) out.delivery = { level: delivery.level, bound: delivery.bound, guided: delivery.guided,
       required: delivery.required, dusk: delivery.dusk, exit: delivery.exit };
   }
+  if (delivery?.checkCredit && !C.held && !C.blockers?.length) {
+    out.suggestion = {
+      id: 'create-level', stage: 'consequence',
+      reason: 'The plan has two couriers and one bag. Delivery zones watch the lead.',
+      check: 'Confirm who may deliver. Try each courier at the same door in fresh rounds, then revisit. Check receipts against that rule.',
+    };
+  }
   if (audits) out.walk = { proved: audits.proved, of: audits.of };
   if (full.goalposts?.next) out.focus = full.goalposts.next.chapter;
   return out;

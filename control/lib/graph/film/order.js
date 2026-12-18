@@ -11,7 +11,7 @@
  *                                                                    place asked for in words: the sets
  *       events: [{ id, notes: '<what happens>', place?: <a place's id>, who?: [<who>], props?, script? }],
  *       dramaturgy?: { arc?, seed?, duration?, performance?, blocking?, impactFrames? }, events can carry moment
- *       look?: 'film' | 'anime', deliver?: 'animatic' | 'film' }
+ *       look?: studio register, deliver?: 'animatic' | 'film' }
  *     An event is one scene. Its `notes` are the client's words for what happens; its `script`, where the client wrote
  *     one, is the scene's screenplay as given. Without dramaturgy an event with notes only is UNWRITTEN: its scene holds the notes in
  *     place of a screenplay and does not play until the script department writes it from them (advice `unwritten`).
@@ -34,8 +34,9 @@ import { stageOrder } from '../shoot/blocking.js';
 import { direct } from '../shoot/director.js';
 import { READ_PAD } from '../persona/read.js';
 export const DELIVERIES = Object.freeze(['animatic', 'film']);
+import { studioLook } from '../scene/studio-looks.js';
 export const ORDER_KEYS = Object.freeze(['title', 'from', 'for', 'cast', 'places', 'events', 'look', 'deliver', 'dramaturgy']);
-export const EVENT_KEYS = Object.freeze(['id', 'notes', 'place', 'who', 'props', 'script', 'cinematic', 'moment']);
+export const EVENT_KEYS = Object.freeze(['id', 'notes', 'place', 'who', 'look', 'props', 'script', 'cinematic', 'moment']);
 export const BRIEF_KEYS = Object.freeze(['from', 'for', 'deliver', 'events', 'dramaturgy']);
 // (`filmed`: its Blender pack is made, no video yet; `shot`: filmed in mojulo, a video; `rendered`: Blender's render)
 export const ORDER_STATES = Object.freeze(['unwritten', 'written', 'boarded', 'approved', 'cut', 'filmed', 'shot', 'rendered']);
@@ -56,6 +57,7 @@ export function orderErrors(O) {
   }
   // (a place is a world the client has, by ref, or one asked for in words: film.js setErrors reads it as a film's set)
   if (O.places !== undefined && (!isPlain(O.places) || Object.entries(O.places).some(([id, V]) => !WORD.test(id) || !(typeof V === 'string' ? V : isPlain(V))))) errs.push('places: { <id>: <a stored world\'s ref> | { words } | { cube, show } }: the client\'s geocubes, levels and rooms, or a place asked for, each named by a word');
+  if (O.look !== undefined) try { studioLook(O.look); } catch (e) { errs.push(e.message); }
   if (O.deliver !== undefined && !DELIVERIES.includes(O.deliver)) errs.push(`deliver: ${DELIVERIES.join(' | ')} (what the client wants back: the boards cut as a video, or the film, shot in mojulo or rendered in Blender)`);
   for (const k of ['from', 'for', 'title']) if (O[k] !== undefined && (typeof O[k] !== 'string' || !O[k].trim())) errs.push(`${k}: words`);
   if (!Array.isArray(O.events) || !O.events.length) errs.push('events: [{ id, notes: \'<what happens>\', place?, who? }], one at least: each is a scene of the cutscene');
@@ -72,7 +74,8 @@ export function orderErrors(O) {
       if (typeof E.notes !== 'string' || !E.notes.trim()) errs.push(`${at}.notes: what happens, in the client's words`);
       if (E.moment !== undefined && O.dramaturgy === undefined) errs.push(at + ': moment needs order.dramaturgy');
       if (E.cinematic !== undefined) {
-        if (E.script !== undefined) errs.push(at + ': cinematic replaces script');
+        if (E.look !== undefined) try { studioLook(E.look); } catch (e) { errs.push(at + '.' + e.message); }
+      if (E.script !== undefined) errs.push(at + ': cinematic replaces script');
         try { direct(E.cinematic, E.who ?? Object.keys(O.cast ?? {})); } catch (e) { errs.push(at + ': ' + e.message); }
       }
       if (E.script !== undefined && (typeof E.script !== 'string' || !E.script.trim())) errs.push(`${at}.script: the scene's screenplay, where the client wrote one`);
@@ -106,7 +109,7 @@ export function filmOfOrder(O, { kindOf = () => 'hero' } = {}) {
     ...(O.places && Object.keys(O.places).length ? { sets: O.places } : {}),
     ...(O.look ? { look: O.look } : {}),
     scenes: O.events.map((E, i) => ({
-      id: E.id, ...(E.place !== undefined ? { set: E.place } : {}), cast: Object.fromEntries(events[i].who.map((w) => [w, {}])),
+      id: E.id, ...(E.look !== undefined ? { look: E.look } : {}), ...(E.place !== undefined ? { set: E.place } : {}), cast: Object.fromEntries(events[i].who.map((w) => [w, {}])),
       ...(E.props ? { props: E.props } : {}), ...(E.cinematic ? {
         cinematic: E.cinematic,
         ...(E.cinematic.blocking ? stageOrder(E.cinematic, events[i].who) : { script: events[i].who[0] + ' waits ' + ((E.cinematic.duration ?? 8) - READ_PAD.lead - READ_PAD.tail).toFixed(3) + ' seconds.' }),

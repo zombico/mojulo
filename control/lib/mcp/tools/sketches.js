@@ -402,7 +402,7 @@ export function registerSketchTools() {
           enum: ['glb', 'stl', '3mf', 'usda', 'usdz', 'scad', 'html', 'webgpu', 'bundle', 'ifc', 'sheets', 'schedules', 'dxf', 'svg', 'bom'],
           default: 'glb',
           description:
-            "'webgpu' exports a standalone HTML scene. A realistic hero with sandSurface and an outfit opens the joined Sand skin viewer with body idle and resting face. GeoCube path recipes accept cube.environment with seasonCycle, surfaceMemory, deformation and water {simulation: 'local', impacts, spray: 'high'|'low'|'off'} for a river ford. cube.seasonCycle still enables weather alone. 'glb' (default): vertex colours, group nodes, unlit. 'stl': print triangles, no colour, mm assumed. '3mf': slicer-preferred print package — mm declared in-file, colours, repeats as instanced objects. 'usda'/'usdz': OpenUSD (DCCs, AR Quick Look) at true scale; usdz = one file. 'scad': an OpenSCAD PROGRAM, not a mesh — a scad row's own source verbatim; a workbench recipe transpiled term by term into OpenSCAD solids and booleans, and a term with no equivalent bakes to polyhedron() and the result's coverage ledger names it. 'bundle': one deterministic zip of world.html + model.glb (+ model.stl for literal kinds) + recipe.json + README.md. 'ifc': a house (floorplan with storeys) as an IFC4 building model for BIM tools. 'sheets'/'schedules': a building's drawing set (SVG per sheet) / its schedules (CSV + JSON). 'dxf'/'svg': a scad row as a flat drawing for a laser or CNC (a 2D program as written, a `slice_z` cut, or the outline). 'bom': a fabricated or furniture row's bill of materials, bom.csv + bom.md.",
+            "'webgpu': HTML; clothed realistic hero + built-in sandSurface: joined skin. GeoCube cube.environment: seasonCycle, surfaceMemory, deformation, water {simulation: 'local', impacts, spray: 'high'|'low'|'off'}; cube.seasonCycle: weather. 'glb' (default): unlit vertex colours/group nodes. 'stl': triangles, no colour, mm. '3mf': slicer package, mm, colours, instances. 'usda'/'usdz': true-scale OpenUSD for DCC/AR (usdz one file). 'scad': OpenSCAD source or workbench solids/booleans; unsupported terms bake to polyhedron() and appear in coverage. 'bundle': deterministic zip: world.html, model.glb (+ STL for literal kinds), recipe.json, README.md. 'ifc': storeyed floorplan to IFC4 BIM. 'sheets'/'schedules': building drawings (SVG) / schedules (CSV + JSON). 'dxf'/'svg': laser/CNC drawing of SCAD 2D source, slice_z or outline. 'bom': fabricated/furniture bill of materials, bom.csv + bom.md.",
         },
         engine: {
           type: 'string',
@@ -424,6 +424,12 @@ export function registerSketchTools() {
         part: { type: 'string', description: "dxf/svg only: which of the scad row's `parts` to draw." },
         fire_t: { type: 'number', description: "engine 'blender' only: the instant (s) of a world's `fire` to pack; omit for when it reads best." },
         fire_detail: { type: 'number', description: "engine 'blender' only: finer flame voxels (1 default, 2 for a close shot)." },
+        sand: {
+          type: 'object', additionalProperties: false, required: ['portrait'],
+          description: 'Silent HTML: persona read, performance or emote; fitted uses saved sandSurface. body: clothed rehearsal; scene/actor: blocking.',
+          properties: { portrait: { type: 'string', enum: ['jonah', 'lin', 'mira', 'fitted'] }, take: { type: 'string' },
+            body: { type: 'boolean' }, actor: { type: 'string' }, scene: { type: 'object', required: ['cast','script'], properties: { cast: { type: 'object' }, marks: { type: 'object' }, script: { type: 'string' }, seed: { type: 'integer' } }, additionalProperties: false } },
+        },
         cdn: {
           type: 'boolean',
           default: false,

@@ -300,7 +300,7 @@ export function registerCreateCharacterTools() {
     timeoutMs: RENDER_TOOL_TIMEOUT_MS,
     description:
       "Make a rigged CHARACTER for play, print or animation. Choose `as` and `spec`. "
-      + "Hero ('hero') takes cast, register, tune, face, hair and adorn. For a clothed realistic hero use spec.sandSurface {plate: 'erik', grain: true} and export_model format 'webgpu' for the joined skin viewer. For anime set spec.head to 'anime' "
+      + "Hero ('hero') takes cast, register, tune, face, hair and adorn. For anime set spec.head to 'anime' "
       + "and read get_solid_vocab({ id: 'layered', section: 'hero-anime' }). "
       + "Use 'creature' for invented bodies (plan or layered recipe), 'animal' for species or archetype, "
       + "'mascot' for head-heavy cartoons (brief, facets, tune), 'persona' for a hero who reads scripts. "
@@ -321,7 +321,7 @@ export function registerCreateCharacterTools() {
         entry: { type: 'string' },
         rig: { type: 'string', enum: ['auto'] },
         licence: {},
-        spec: { type: 'object', description: "Optional spec.sandSurface {plate: ama | erik | ren | leela | nora | rafi, quality?: portrait | preview, grain?: boolean} uses the hero face and hair. The body's own knobs, per its card (`layered` for hero and creature, `animal` for animal)." },
+        spec: { type: 'object', description: "Body: `layered` (hero/creature), `animal`; adult sandSurface: fit-sand-surface catalyst; joined WebGPU: built-in plate." },
         title: { type: 'string', description: 'Title for the resulting sketch artifact.' },
         ref: { type: 'string', description: 'Optional stable sketch ref.' },
         folder_ref: { type: 'string', description: 'Optional sketch folder to file under.' },

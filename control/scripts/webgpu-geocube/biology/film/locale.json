@@ -1,0 +1,46 @@
+{
+"names":["English","Français","Español"],
+"title":["The Crossing","La Traversée","El Cruce"],
+"lines":[
+["Comment l’oxygène d’une inspiration atteint-il un muscle en plein effort ?","¿Cómo llega el oxígeno de una sola respiración a un músculo en acción?"],
+["Chaque alvéole pulmonaire est entourée d’un réseau de vaisseaux sanguins.","Una red de vasos sanguíneos rodea cada alvéolo de los pulmones."],
+["Ici, la pression partielle en oxygène est plus élevée dans l’alvéole.","Aquí, la presión parcial de oxígeno es mayor en el alvéolo."],
+["Plus d’oxygène passe donc dans le sang qu’il n’en ressort.","Por eso entra más oxígeno en la sangre del que sale."],
+["Dans les globules rouges, l’oxygène se fixe à l’hémoglobine.","En los glóbulos rojos, el oxígeno se une a la hemoglobina."],
+["Le cœur propulse ce sang riche en oxygène vers les muscles.","El corazón bombea esta sangre rica en oxígeno hacia los músculos."],
+["Les muscles utilisent l’oxygène pour tirer de l’énergie des aliments.","Los músculos usan oxígeno para obtener energía de los alimentos."],
+["Quand l’oxygène quitte le sang, l’hémoglobine en libère davantage.","Al salir oxígeno de la sangre, la hemoglobina libera más."],
+["Et si on doublait la surface disponible pour les échanges ?","¿Qué pasaría si duplicáramos la superficie de intercambio?"]
+],
+"sound":{"0":["[Soft music, a rush of air]","[Musique douce, souffle]","[Música suave, un soplo]"],"4":["[Heartbeat and chimes]","[Battements de cœur et carillons]","[Latidos y campanillas]"],"8":["[Music fades]","[La musique s’estompe]","[La música se desvanece]"]},
+"shots":[
+["The lung","Le poumon","El pulmón"],
+["Cutaway","En coupe","En corte"],
+["Diffusion","Diffusion","Difusión"],
+["Hemoglobin","Hémoglobine","Hemoglobina"],
+["Delivery","Vers le muscle","Entrega"],
+["Your experiment","Votre expérience","Tu experimento"]],
+"visual":[
+["A branching airway ends in a cluster of pink air sacs.","Une voie respiratoire se ramifie en petites poches roses.","Una vía respiratoria se ramifica y termina en pequeños sacos rosados."],
+["A cutaway shows air inside the sac and blood in the capillaries outside.","La coupe montre l’air dans l’alvéole et le sang dans les capillaires autour.","El corte muestra aire en el alvéolo y sangre en los capilares que lo rodean."],
+["Oxygen partial pressure is 12 kPa above the wall and 6 kPa below. More dots cross downward into blood.","La pression partielle en oxygène est de 12 kPa au-dessus de la paroi et de 6 kPa en dessous. Plus de points descendent vers le sang.","La presión parcial de oxígeno es de 12 kPa arriba y 6 kPa abajo. Más puntos descienden hacia la sangre."],
+["Blue dots approach a red blood cell. Each chime marks half a model unit of net oxygen transfer into blood.","Des points bleus approchent d’un globule rouge. Chaque son indique une demi-unité de transfert net d’oxygène vers le sang dans le modèle.","Puntos azules se acercan a un glóbulo rojo. Cada tono indica media unidad de transferencia neta de oxígeno a la sangre en el modelo."],
+["Oxygen moves from the blood across the vessel wall into muscle tissue.","L’oxygène traverse la paroi du vaisseau vers le tissu musculaire.","El oxígeno atraviesa la pared del vaso y llega al tejido muscular."],
+["Double the area. Keep both pressures and the wall thickness fixed. Does the transfer rate double?","Doublez la surface sans changer les pressions ni l’épaisseur. Le débit de transfert double-t-il ?","Duplica la superficie sin cambiar las presiones ni el grosor. ¿Se duplica la tasa de transferencia?"]
+],
+"ui":{
+"language":["Language","Langue","Idioma"],"film":["Film","Film","Película"],"lab":["Experiment","Expérience","Experimento"],
+"cc":["Captions","Sous-titres","Subtítulos"],"off":["Off","Sans","Desactivados"],
+"speed":["Speed","Vitesse","Velocidad"],"voice":["Narration","Narration","Narración"],
+"none":["Music only","Sans voix","Sin voz"],"guide":["Synthetic","Synthèse","Sintética"],
+"local":["My recording","Mon enregistrement","Mi grabación"],"volume":["Voice level","Volume de la voix","Volumen de voz"],
+"access":["Narration and downloads","Narration et fichiers","Narración y descargas"],
+"details":["Use a 45-second recording starting at zero. Your audio stays in this tab, one file per language. Download the timed script to record your own voice.","Utilisez un enregistrement de 45 secondes débutant à zéro. Un fichier par langue, conservé dans cet onglet uniquement. Téléchargez le texte minuté pour enregistrer votre voix.","Usa una grabación de 45 segundos desde el inicio. El audio queda en esta pestaña, un archivo por idioma. Descarga el guion con tiempos para grabar tu voz."],
+"add":["Load voice","Charger une voix","Cargar voz"],"invalid":["Choose playable audio about 45 seconds long.","Choisissez un fichier audio lisible d’environ 45 secondes.","Elige audio compatible de unos 45 segundos."],
+"script":["Timed script","Texte minuté","Guion con tiempos"],"transcript":["Transcript","Transcription","Transcripción"],
+"visual":["Visual description","Description visuelle","Descripción visual"],"read":["Read without playback","Lire sans lecture vidéo","Leer sin reproducir"],
+"next":["Try the experiment","Faire l’expérience","Hacer el experimento"],"back":["Back to film","Retour au film","Volver a la película"],
+"credit":["Authored by Astra · Research initiated and approved by Mojulo’s creator","Une création d’Astra · Recherche lancée et approuvée par le créateur de Mojulo","Una obra de Astra · Investigación iniciada y aprobada por el creador de Mojulo"],
+"skip":["Skip to transcript","Aller à la transcription","Ir a la transcripción"],
+"area":["Area","Surface","Superficie"],"thickness":["Thickness","Épaisseur","Grosor"],"air":["Air","Air","Aire"],"blood":["Blood","Sang","Sangre"],"reset":["Reset","Réinitialiser","Restablecer"],"play":["Play","Lecture","Reproducir"],"pause":["Pause","Pause","Pausa"],"wall":["Barrier","Paroi","Barrera"],"rate":["Relative transfer rate","Débit relatif","Tasa relativa"],"equal":["No net transfer","Aucun transfert net","Sin transferencia neta"],"formula":["Relative rate = area × (air oxygen pressure − 6 kPa) ÷ (6 kPa × thickness). This model holds blood oxygen pressure fixed. Values are illustrative.","Débit relatif = surface × (pression en oxygène de l’air − 6 kPa) ÷ (6 kPa × épaisseur). La pression en oxygène du sang reste fixe. Valeurs illustratives.","Tasa relativa = superficie × (presión de oxígeno del aire − 6 kPa) ÷ (6 kPa × grosor). La presión de oxígeno de la sangre es fija. Valores ilustrativos."]
+}}

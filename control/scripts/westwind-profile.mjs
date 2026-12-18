@@ -1,3 +1,4 @@
+import { drawSurface } from '../lib/graph/animation2d/drawing.js';
 import { lightCel } from '../lib/graph/animation2d/lighting.js';
 export function profileShot({ createCanvas, Path2D }, sprites) {
   const W = 1920,
@@ -115,6 +116,7 @@ export function profileShot({ createCanvas, Path2D }, sprites) {
     }
     g.fillStyle = '#ffd69028';
     g.fillRect(0, 0, W, H);
+    drawSurface(g, view, 'vista');
     breath = Math.cos((f * Math.PI) / 6) * 12;
     draw(f);
     ctx.resetTransform();
@@ -142,6 +144,7 @@ export function profileShot({ createCanvas, Path2D }, sprites) {
       lightCel(pixels, { ...view.light, from }, { accent });
       ctx.putImageData(pixels, 0, 0);
     }
+    drawSurface(ctx, view, 'cast');
     g.save();
     g.translate(anchor + 1.27 * 895, -83);
     g.scale(-1.27, 1.27);

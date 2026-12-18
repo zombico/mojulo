@@ -50,6 +50,7 @@
   "bin": {
     "mojulo": "./scripts/mcp-stdio.mjs",
     "mojulo-config": "./scripts/mcp-config.mjs",
+    "mojulo-sand": "./scripts/sand-build.mjs",
     "mojulo-ui": "./scripts/mcp-ui.mjs",
     "mojulo-app-runtime": "./bin/app-runtime.mjs",
     "mojulo-daemons": "./bin/daemons.mjs"
@@ -82,6 +83,7 @@
     "scripts/webgpu-geocube/whitecap-view.js",
     "scripts/webgpu-geocube/whitecap.wgsl",
     "scripts/webgpu-geocube/pack.mjs",
+    "scripts/webgpu-geocube/plank.mjs",
     "scripts/webgpu-geocube/page.mjs",
     "scripts/webgpu-geocube/coast.mjs",
     "scripts/webgpu-geocube/lounge-shapes.mjs",
@@ -89,6 +91,7 @@
     "scripts/webgpu-geocube/room-light.mjs",
     "scripts/webgpu-geocube/understory.mjs",
     "scripts/mcp-stdio.mjs",
+    "scripts/sand-build.mjs",
     "scripts/spikes/jericho/cast.json",
     "scripts/mcp-stdio-loader.mjs",
     "scripts/register-loader.mjs",
@@ -113,6 +116,9 @@
     "scripts/mould.mjs",
     "scripts/print-bed.mjs",
     "scripts/print-latch.mjs",
+    "scripts/gripper-study.mjs",
+    "scripts/cartesian-sort.mjs",
+    "scripts/arm-sort.mjs",
     "public/vendor/**"
   ],
   "scripts": {

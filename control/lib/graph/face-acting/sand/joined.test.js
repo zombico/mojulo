@@ -28,3 +28,10 @@ it('escapes embedded values and keeps the standalone player offline',()=>{
   expect(page).not.toContain('/*PAYLOAD*/');
   expect(page).not.toContain('https://');
 });
+
+it('keeps registered and custom fitted portraits available to the standalone Sand export',()=>{
+  const plate='local-'+'a'.repeat(64);
+  const hero=heroRecord({cast:'female',form:'realistic',head:'landmark',sandSurface:{plate,seed:0,hair:'bob'}});
+  expect(hero.sandSurface).toMatchObject({version:1,plate,seed:0,hair:'bob'});
+  expect(()=>joinedSurface(hero.sandSurface)).toThrow(/built-in/);
+});

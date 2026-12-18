@@ -1,0 +1,701 @@
+{
+  "version": 1,
+  "title": "Sun Warden / first construction",
+  "height": 2080,
+  "center": [
+    0,
+    960,
+    0
+  ],
+  "spacing": 5,
+  "motion": "biped",
+  "parts": {
+    "chest": {
+      "size": [
+        478,
+        535,
+        309
+      ],
+      "material": "steel",
+      "gilded": true
+    },
+    "shoulder": {
+      "size": [
+        237,
+        238,
+        262
+      ],
+      "material": "steel",
+      "gilded": true
+    },
+    "belt": {
+      "size": [
+        425,
+        259,
+        312
+      ],
+      "material": "leather",
+      "gilded": true
+    },
+    "arm": {
+      "size": [
+        97,
+        352,
+        97
+      ],
+      "material": "bone",
+      "gilded": false
+    },
+    "bracer": {
+      "size": [
+        137,
+        282,
+        141
+      ],
+      "material": "steel",
+      "gilded": true
+    },
+    "hand": {
+      "size": [
+        119,
+        182,
+        123
+      ],
+      "material": "leather",
+      "gilded": true
+    },
+    "thigh": {
+      "size": [
+        132,
+        484,
+        125
+      ],
+      "material": "bone",
+      "gilded": false
+    },
+    "knee": {
+      "size": [
+        151,
+        165,
+        120
+      ],
+      "material": "steel",
+      "gilded": true
+    },
+    "shin": {
+      "size": [
+        150,
+        387,
+        154
+      ],
+      "material": "steel",
+      "gilded": true
+    },
+    "boot": {
+      "size": [
+        153,
+        158,
+        298
+      ],
+      "material": "leather",
+      "gilded": true
+    },
+    "mail": {
+      "size": [
+        230,
+        137,
+        211
+      ],
+      "material": "mail",
+      "gilded": false
+    },
+    "cloth": {
+      "size": [
+        161,
+        429,
+        30
+      ],
+      "material": "velvet",
+      "gilded": false
+    },
+    "skull": {
+      "size": [
+        188,
+        218,
+        248
+      ],
+      "material": "bone",
+      "spacing": 2.5
+    },
+    "jaw": {
+      "size": [
+        170,
+        108,
+        144
+      ],
+      "material": "bone",
+      "spacing": 2.5
+    }
+  },
+  "rig": [
+    {
+      "part": "belt",
+      "id": "belt0",
+      "parentId": null,
+      "s": 0,
+      "at": [
+        0,
+        0,
+        0
+      ],
+      "offset": [
+        0,
+        16,
+        0
+      ],
+      "apart": [
+        0,
+        0,
+        0
+      ],
+      "role": "pelvis"
+    },
+    {
+      "part": "cloth",
+      "id": "cloth0",
+      "parentId": "belt0",
+      "s": 0,
+      "at": [
+        0,
+        78,
+        151
+      ],
+      "offset": [
+        0,
+        -212,
+        9
+      ],
+      "apart": [
+        0,
+        -55,
+        330
+      ],
+      "role": "drape"
+    },
+    {
+      "part": "chest",
+      "id": "chest0",
+      "parentId": "belt0",
+      "s": 0,
+      "at": [
+        0,
+        64,
+        0
+      ],
+      "offset": [
+        0,
+        249,
+        0
+      ],
+      "apart": [
+        0,
+        134,
+        0
+      ],
+      "role": "torso"
+    },
+    {
+      "part": "mail",
+      "id": "mail0",
+      "parentId": "chest0",
+      "s": 0,
+      "at": [
+        0,
+        484,
+        0
+      ],
+      "offset": [
+        0,
+        19,
+        0
+      ],
+      "apart": [
+        0,
+        128,
+        0
+      ]
+    },
+    {
+      "part": "skull",
+      "id": "skull0",
+      "parentId": "mail0",
+      "s": 0,
+      "at": [
+        0,
+        49,
+        0
+      ],
+      "offset": [
+        0,
+        148,
+        18
+      ],
+      "apart": [
+        0,
+        139,
+        0
+      ],
+      "role": "head"
+    },
+    {
+      "part": "jaw",
+      "id": "jaw0",
+      "parentId": "skull0",
+      "s": 0,
+      "at": [
+        0,
+        97,
+        24
+      ],
+      "offset": [
+        0,
+        -60,
+        40
+      ],
+      "apart": [
+        0,
+        -60,
+        176
+      ],
+      "role": "jaw"
+    },
+    {
+      "part": "shoulder",
+      "id": "shoulder-1",
+      "parentId": "chest0",
+      "s": -1,
+      "at": [
+        -249,
+        398,
+        0
+      ],
+      "offset": [
+        -33,
+        7,
+        0
+      ],
+      "apart": [
+        -195,
+        22,
+        0
+      ],
+      "role": "shoulder"
+    },
+    {
+      "part": "arm",
+      "id": "arm-1",
+      "parentId": "chest0",
+      "s": -1,
+      "at": [
+        -251,
+        390,
+        0
+      ],
+      "offset": [
+        0,
+        -158,
+        0
+      ],
+      "apart": [
+        -118,
+        -110,
+        0
+      ],
+      "role": "upperArm"
+    },
+    {
+      "part": "bracer",
+      "id": "bracer-1",
+      "parentId": "arm-1",
+      "s": -1,
+      "at": [
+        0,
+        -315,
+        0
+      ],
+      "offset": [
+        0,
+        -138,
+        0
+      ],
+      "apart": [
+        -78,
+        -82,
+        0
+      ],
+      "role": "forearm"
+    },
+    {
+      "part": "hand",
+      "id": "hand-1",
+      "parentId": "bracer-1",
+      "s": -1,
+      "at": [
+        0,
+        -245,
+        0
+      ],
+      "offset": [
+        0,
+        -72,
+        0
+      ],
+      "apart": [
+        -87,
+        -109,
+        0
+      ],
+      "role": "hand"
+    },
+    {
+      "part": "thigh",
+      "id": "thigh-1",
+      "parentId": "belt0",
+      "s": -1,
+      "at": [
+        -118,
+        -8,
+        0
+      ],
+      "offset": [
+        0,
+        -211,
+        0
+      ],
+      "apart": [
+        -96,
+        -137,
+        0
+      ],
+      "role": "thigh"
+    },
+    {
+      "part": "knee",
+      "id": "knee-1",
+      "parentId": "thigh-1",
+      "s": -1,
+      "at": [
+        0,
+        -431,
+        0
+      ],
+      "offset": [
+        0,
+        0,
+        59
+      ],
+      "apart": [
+        -123,
+        -60,
+        220
+      ],
+      "role": "knee"
+    },
+    {
+      "part": "shin",
+      "id": "shin-1",
+      "parentId": "thigh-1",
+      "s": -1,
+      "at": [
+        0,
+        -431,
+        0
+      ],
+      "offset": [
+        0,
+        -211,
+        0
+      ],
+      "apart": [
+        -22,
+        -123,
+        0
+      ],
+      "role": "shin"
+    },
+    {
+      "part": "boot",
+      "id": "boot-1",
+      "parentId": "shin-1",
+      "s": -1,
+      "at": [
+        0,
+        -368,
+        0
+      ],
+      "offset": [
+        0,
+        -47,
+        67
+      ],
+      "apart": [
+        -28,
+        -138,
+        0
+      ],
+      "role": "foot",
+      "sole": 79
+    },
+    {
+      "part": "shoulder",
+      "id": "shoulder1",
+      "parentId": "chest0",
+      "s": 1,
+      "at": [
+        249,
+        398,
+        0
+      ],
+      "offset": [
+        33,
+        7,
+        0
+      ],
+      "apart": [
+        195,
+        22,
+        0
+      ],
+      "role": "shoulder"
+    },
+    {
+      "part": "arm",
+      "id": "arm1",
+      "parentId": "chest0",
+      "s": 1,
+      "at": [
+        251,
+        390,
+        0
+      ],
+      "offset": [
+        0,
+        -158,
+        0
+      ],
+      "apart": [
+        118,
+        -110,
+        0
+      ],
+      "role": "upperArm"
+    },
+    {
+      "part": "bracer",
+      "id": "bracer1",
+      "parentId": "arm1",
+      "s": 1,
+      "at": [
+        0,
+        -315,
+        0
+      ],
+      "offset": [
+        0,
+        -138,
+        0
+      ],
+      "apart": [
+        78,
+        -82,
+        0
+      ],
+      "role": "forearm"
+    },
+    {
+      "part": "hand",
+      "id": "hand1",
+      "parentId": "bracer1",
+      "s": 1,
+      "at": [
+        0,
+        -245,
+        0
+      ],
+      "offset": [
+        0,
+        -72,
+        0
+      ],
+      "apart": [
+        87,
+        -109,
+        0
+      ],
+      "role": "hand"
+    },
+    {
+      "part": "thigh",
+      "id": "thigh1",
+      "parentId": "belt0",
+      "s": 1,
+      "at": [
+        118,
+        -8,
+        0
+      ],
+      "offset": [
+        0,
+        -211,
+        0
+      ],
+      "apart": [
+        96,
+        -137,
+        0
+      ],
+      "role": "thigh"
+    },
+    {
+      "part": "knee",
+      "id": "knee1",
+      "parentId": "thigh1",
+      "s": 1,
+      "at": [
+        0,
+        -431,
+        0
+      ],
+      "offset": [
+        0,
+        0,
+        59
+      ],
+      "apart": [
+        123,
+        -60,
+        220
+      ],
+      "role": "knee"
+    },
+    {
+      "part": "shin",
+      "id": "shin1",
+      "parentId": "thigh1",
+      "s": 1,
+      "at": [
+        0,
+        -431,
+        0
+      ],
+      "offset": [
+        0,
+        -211,
+        0
+      ],
+      "apart": [
+        22,
+        -123,
+        0
+      ],
+      "role": "shin"
+    },
+    {
+      "part": "boot",
+      "id": "boot1",
+      "parentId": "shin1",
+      "s": 1,
+      "at": [
+        0,
+        -368,
+        0
+      ],
+      "offset": [
+        0,
+        -47,
+        67
+      ],
+      "apart": [
+        28,
+        -138,
+        0
+      ],
+      "role": "foot",
+      "sole": 79
+    }
+  ],
+  "sheets": [
+    {
+      "file": "initial.png",
+      "columns": 4,
+      "rows": 4,
+      "pixels": 512,
+      "gutter": 48,
+      "key": "alpha",
+      "style": "Weathered dark steel, aged gold sun ornament and crimson velvet. Matching fantasy knight costume pieces, each shown separately.",
+      "cards": [
+        {
+          "id": "chest",
+          "subject": "ornate steel breastplate with golden sunburst"
+        },
+        {
+          "id": "shoulder",
+          "subject": "one domed shoulder pauldron"
+        },
+        {
+          "id": "belt",
+          "subject": "wide gilded leather belt with burgundy skirt"
+        },
+        {
+          "id": "arm",
+          "subject": "one bare upper arm bone in aged ivory"
+        },
+        {
+          "id": "bracer",
+          "subject": "one long forearm bracer"
+        },
+        {
+          "id": "hand",
+          "subject": "one closed gauntlet"
+        },
+        {
+          "id": "thigh",
+          "subject": "one long bare thigh bone in aged ivory"
+        },
+        {
+          "id": "knee",
+          "subject": "one knee cap guard"
+        },
+        {
+          "id": "shin",
+          "subject": "one lower leg greave"
+        },
+        {
+          "id": "boot",
+          "subject": "one sabaton boot"
+        },
+        {
+          "id": "mail",
+          "subject": "a hanging rectangular chain mail skirt"
+        },
+        {
+          "id": "cloth",
+          "subject": "a burgundy split tabard panel"
+        },
+        {
+          "id": "skull",
+          "subject": "Ivory cranium with eye sockets and upper teeth only, no lower jaw"
+        },
+        {
+          "id": "jaw",
+          "subject": "Separate ivory mandible with lower teeth, open top, no cranium"
+        }
+      ]
+    }
+  ],
+  "origin": [
+    0,
+    974,
+    0
+  ]
+}

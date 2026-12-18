@@ -42,7 +42,6 @@ import { validateHeroName, readHeroName, validateEmblem, heroFieldPaint } from '
 import { validateHeroReference, heroReferenceRecord, heroReferenceReadout } from '@/lib/reference/hero-reference';
 import { validateHairCoat, hairCoatsIn } from '@/lib/graph/polygonizer/hair-coat';
 import { validateXenoHeaddress, validateXenoSpecies, speciesReadout, wornHeaddress, withXeno, xenoReadout, xenoWorn } from '@/lib/graph/xeno';
-import { joinedSurface } from '@/lib/graph/face-acting/sand/surface';
 import { performanceErrors } from '@/lib/graph/face-acting/perform';
 import { emoteClipErrors } from '@/lib/graph/face-acting/emotes';
 import { resolveToon, toonLightErrors } from '@/lib/graph/polygonizer/vexar';
@@ -189,6 +188,7 @@ import { drawnPlan } from '../../graph/polygonizer/creature-drawn.js';
 import { compileOutfit, detachedSleeveErrors, waistFallErrors, OUTFIT_KIND_NAMES, uOfStation, pieceChannels } from '../../graph/polygonizer/outfit-plan.js';
 import { tierKit } from '../../graph/polygonizer/adorn-tier.js';
 import { styleMeasures, styleCritic, chestMeasures, chestCritic } from '../../graph/polygonizer/hero-style-critic.js';
+import { surfaceRecipe } from '../../graph/face-acting/sand/surface.js';
 import { childCoding, REALISTIC_BODY_VERSION, withFigureDefaults } from '../../graph/polygonizer/figure-defaults.js';
 export { CHILD_CODED_CASTS } from '../../graph/polygonizer/figure-defaults.js';
 import { stampHero, withDefaultWalk, withDefaultForm } from '../../graph/polygonizer/motion-stamp.js';
@@ -1292,7 +1292,7 @@ export const STREAMLINED_DEPRECATED = "the streamlined core (core: 'streamlined'
  * 34: carry the neck into the clavicles and upper trapezius. */
 export const REALISTIC_LAWS_VERSION = 77;
 const MAX_REALISTIC_PHYSIQUE_LAWS = REALISTIC_BODY_VERSION;
-export const HERO_FIELDS = ['cast', 'register', 'tune', 'body', 'girth', 'headScale', 'scale', 'palette', 'head', 'face', 'hair', 'expression', 'headPreset', 'look', 'proportions', 'detail', 'adorn', 'paint', 'outfit', 'gesture', 'sculpt', 'clips', 'blink', 'gear', 'core', 'statue', 'genki', 'motion', 'target', 'geocube', 'form', 'physique', 'skin', 'painterly', 'animeFlow', 'animeNeck', 'animeElbows', 'animeShoulders', 'animeWrists', 'animeKnees', 'animePelvis', 'faceMarks', 'henshin', 'henshinState', 'stylism', 'laws', 'headLaws', 'kit', 'headgear', 'name', 'emblem', 'undead', 'beast', 'perform', 'emote', 'acting', 'animeStyle', 'animeBody', 'muscleShirt', 'attach', 'reference', 'xenoHeaddress', 'xenoSpecies', 'stocking', 'sandSurface'];
+export const HERO_FIELDS = ['sandSurface', 'cast', 'register', 'tune', 'body', 'girth', 'headScale', 'scale', 'palette', 'head', 'face', 'hair', 'expression', 'headPreset', 'look', 'proportions', 'detail', 'adorn', 'paint', 'outfit', 'gesture', 'sculpt', 'clips', 'blink', 'gear', 'core', 'statue', 'genki', 'motion', 'target', 'geocube', 'form', 'physique', 'skin', 'painterly', 'animeFlow', 'animeNeck', 'animeElbows', 'animeShoulders', 'animeWrists', 'animeKnees', 'animePelvis', 'faceMarks', 'henshin', 'henshinState', 'stylism', 'laws', 'headLaws', 'kit', 'headgear', 'name', 'emblem', 'undead', 'beast', 'perform', 'emote', 'acting', 'animeStyle', 'animeBody', 'muscleShirt', 'attach', 'reference', 'xenoHeaddress', 'xenoSpecies', 'stocking'];
 /** what the hero door takes beside a hero's own words: the mint's (the layered kind's top-level keys) and `vibe` */
 /** A named hero's name is its own on this machine: refused when another hero (any ref but `ref`) holds it, as names are
  * compared (case and spacing aside), naming the hero that holds it. */
@@ -1384,6 +1384,10 @@ export function adultsOnly(spec) {
 export function validateHeroSpec(spec, { staleScale = false } = {}) {
   spec = adultsOnly(spec);
   const errs = [];
+  if (spec.sandSurface != null) {
+    try { surfaceRecipe(spec.sandSurface); } catch (e) { errs.push(e.message); }
+    if (childCoding(spec) || spec.form !== 'realistic') errs.push('sandSurface requires a realistic adult hero');
+  }
   // the named hero's identity (hero-emblem.js): its name and its emblem, a mark pasted as SVG paths
   errs.push(...validateHeroName(spec.name), ...validateEmblem(spec.emblem));
   // a hero made from a picture carries its read's stamp (lib/reference/hero-reference.js): data, never a gate
@@ -1849,10 +1853,6 @@ export function heroRecord(spec, { staleScale = false } = {}) {
   if (spec.clips && typeof spec.clips === 'object' && Object.keys(spec.clips).length) hero.clips = spec.clips;
   // the door's motion (hero-motion.js), stored AS GIVEN and sparse: absent when none (an empty object stores nothing)
   if (spec.motion && typeof spec.motion === 'object' && Object.keys(spec.motion).length) hero.motion = spec.motion;
-  if (spec.sandSurface != null) {
-    if (hero.head !== 'relational') throw Error("sandSurface requires form: 'realistic' with a relational head");
-    hero.sandSurface = joinedSurface(spec.sandSurface);
-  }
   if (spec.perform && typeof spec.perform === 'object' && Object.keys(spec.perform).length) hero.perform = spec.perform;
   if (spec.acting === 'full' || spec.acting === 'basic') hero.acting = spec.acting;
   if (spec.muscleShirt !== undefined && spec.muscleShirt !== null) hero.muscleShirt = structuredClone(spec.muscleShirt);
@@ -1885,6 +1885,7 @@ export function heroRecord(spec, { staleScale = false } = {}) {
     const hair = hero.head === 'landmark' && spec.hair === undefined ? statueHair(hero.statue, { female: femaleOf(hero) }) : undefined;
     if (hair !== undefined) hero.hair = resolveHair(hair);
   }
+  if (spec.sandSurface != null) hero.sandSurface = surfaceRecipe(spec.sandSurface);
   if (spec.henshin != null) return prepareHenshin({ ...hero, henshin: structuredClone(spec.henshin), henshinState: spec.henshinState });
   return hero;
 }

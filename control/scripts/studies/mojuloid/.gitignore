@@ -1,0 +1,5 @@
+out/
+__pycache__/
+view/node_modules/
+*.stp
+*.step

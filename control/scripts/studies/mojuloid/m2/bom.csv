@@ -1,0 +1,12 @@
+id,quantity,strategy,component,eachG,review,source
+roll,2,buy,RobStride 04,1420,Revision thermal duty moment capacity and cable exit,https://torquemicro.com/collections/robstride-motor/products/robstride-04-motor
+pitch,2,buy,RobStride 04,1420,Revision radial and axial loads and backlash,https://torquemicro.com/collections/robstride-motor/products/robstride-04-motor
+carrier,1,make,Pelvic rear plate,355.595,6 mm assumed aluminium blank and open torso interface,carrier.step
+yokeL,1,make,Left roll-to-pitch bracket,177.959,One-piece concept needs corner radii and fatigue assessment,yokeL.step
+yokeR,1,make,Right roll-to-pitch bracket,177.959,Check mirrored tooling access and edge distances,yokeR.step
+tabL,1,make,Left thigh interface,97.809,Loose pin clearance and open distal end,tabL.step
+tabR,1,make,Right thigh interface,97.809,Loose pin clearance and open distal end,tabR.step
+rear,40,buy,MISUMI CB4-10,,Nominal thread projection only,https://uk.misumi-ec.com/vona2/detail/110100141750/?HissuCode=CB4-10
+face,36,buy,MISUMI CB5-12,,Confirm head size tool access and engagement,https://vn.misumi-ec.com/vona2/detail/110300239070/?HissuCode=CB5-12
+loom,1,open,Moving loom,,48 V class harness and data path need verified pinouts and protection,
+support,,open,Additional support bearings,,Check cantilever envelope before choosing single or double support,

@@ -464,6 +464,7 @@ export async function forgeMotionHandler(input) {
     const others = Object.keys(input).filter((k) => k !== 'film');
     if (others.length) throw new Error(`\`film\` is a call of its own (not with ${others.join(', ')}): get_motion_vocab({ id: 'film-studio' })`);
     const { filmHandler } = await import('@/lib/mcp/tools/film');
+    if (input.film?.narration !== undefined && pluginProfileActive()) throw new Error(pluginProfileNotice('forge_motion film.narration'));
     return filmHandler(input.film);
   }
   if (input && typeof input === 'object' && input.shoot !== undefined) {
@@ -993,7 +994,7 @@ export function registerMotionTools() {
             note: { type: 'string', description: 'Revision note.' },
           },
         },
-        film: { type: 'object', additionalProperties: true, description: "A FILM of scenes (the animation studio): { write } | { order: a client's characters, places, events with optional moment and order-level dramaturgy { arc, seed, duration } } | { ref, patch | approve | run: storyboard|animatic|film|blender | deliver } | { ordered_by }; get_motion_vocab({ id: 'film-studio' })." },
+        film: { type: 'object', additionalProperties: true, description: pluginProfileActive() ? "A FILM of scenes (the animation studio). Set look on film or scene to film, anime, world, cels, afterglow, continuous, animation, pigment, sculpt or ensemble. { write } | { order: a client's characters, places, events with optional moment and order-level dramaturgy { arc, seed, duration } } | { ref, patch | approve | run: storyboard|animatic|film|blender | deliver } | { ordered_by }; get_motion_vocab({ id: 'film-studio' })." : "Animation Studio. Set look on film or scene to film, anime, world, cels, afterglow, continuous, animation, pigment, sculpt or ensemble. { write } | { order } | { narration: { mode: preview|render, timeline, dubs? } } | { ref, narration | patch | approve | run: storyboard|animatic|film|blender | deliver } | { ordered_by }; get_motion_vocab({ id: 'film-studio' })." },
         title: { type: 'string', description: 'Title for the motion project + artifact (defaults from the recipe when re-forging).' },
         recipe: { type: 'object', description: 'RE-FORGE: a stored recipe.json, optionally edited — replaces subject+shot. Both ticks and waypoints present replays the ticks; delete shot.ticks to recompile edited waypoints.' },
         recipe_ref: { type: 'string', description: 'RE-FORGE: an existing motion ref (mo_…) — re-renders its recipe.json as a NEW shot.' },

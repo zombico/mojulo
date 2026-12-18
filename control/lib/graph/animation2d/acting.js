@@ -24,7 +24,12 @@ export function actingTracks(event) {
   const tracks = event.acting ?? {};
   if (typeof tracks !== 'object' || Array.isArray(tracks)) throw Error('Expected actor tracks');
   for (const [actor, list] of Object.entries(tracks)) {
-    if (!Object.hasOwn(event.tracks ?? {}, actor) || !Array.isArray(list) || !list.length || list[0]?.frame !== 0)
+    if (
+      (!Object.hasOwn(event.tracks ?? {}, actor) && !event.rigs?.some((r) => r.who === actor)) ||
+      !Array.isArray(list) ||
+      !list.length ||
+      list[0]?.frame !== 0
+    )
       throw Error('Expected actor and first cue at zero');
     list.forEach((cue, i) => {
       if (!Number.isSafeInteger(cue?.frame) || cue.frame >= event.frames || (i && cue.frame <= list[i - 1].frame))

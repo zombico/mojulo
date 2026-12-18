@@ -69,6 +69,7 @@ export const E2E = [
   'lib/graph/cycle-shelf/cycle-ride.live.test.js',
   'lib/mcp/tools/export-model.realistic.test.js',
   'lib/mcp/tools/export-model.persona.test.js',
+  'lib/mcp/tools/export-model.sand.test.js',
   'lib/mcp/tools/export-model.beast.test.js',
   'lib/mcp/tools/export-model.anime.test.js',
   'lib/graph/board/board-page.live.test.js',
