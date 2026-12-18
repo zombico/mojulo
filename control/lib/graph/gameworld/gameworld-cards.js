@@ -866,7 +866,12 @@ function systemsCard() {
 // QUICK_LEVERS (and its card), never more bytes on the index: the agent that knows the goal reads one card.
 const HERO_WORDS = '{ <hero-door words> }';
 // the TV graphics a sport is shown in (broadcast/broadcast-package.js), one lever on both sport goals
-const BROADCAST_LEVER = ['  broadcast: network | stadium | arcade | clean | { package?, sides?, names?, closeups?, accent? }   TV graphics'];
+const EXHIBITION = [
+  '  players:0 and broadcast:{ direction:"realistic"|"anime"|"arcade", highlights:true, crowd:"adaptive"|"still",',
+  '    commentary:true } for track, tennis, soccer or holo chess. For saved Kokoro calls use commentary:{voice:{ref}}.',
+  '  venue:{preset:"olympic", parts:{roof:"dome", screens:2, crowd:0.75}} mixes venue components.',
+];
+const BROADCAST_LEVER = [...EXHIBITION, '  broadcast: network | stadium | arcade | clean | { package?, sides?, names?, closeups?, accent? }   TV graphics'];
 const QUICK_LEVERS = {
   reach: () => ['  climb: true   the exit is the climb\'s top (without it, the trail\'s end)'],
   collect: () => ['  pickup: \'<word>\'   what lies along the way, one lower-case word (coin, key, star, gem, shell…)'],
@@ -910,6 +915,9 @@ const QUICK_LEVERS = {
   tabletop: () => [
     '  game: chess | checkers | a game of moves written out in the tabletop kernel\'s words (get_game_vocab({ id: \'tabletop\' }))',
     '  players: 0 (an exhibition) | 1 (you against the computer) | 2 (hot-seat)   level: easy | fair | hard   human: the player you are',
+    ...EXHIBITION,
+    '  duelists: two creator characters in seat order. Reuse athletes from a meet or contest via [{ ref }, { ref }],',
+    '    or give a hero spec or { mascot, kit? } per seat. The podiums follow edits. Omit for the board alone.',
     '  lift: holo (the default): the board projected between two podiums, each piece a hologram of its body; a move glides, a capture',
     '    is an attack and a piece destroyed, a promotion a pillar of light, CHECK and the end on the banners; the life points fall with',
     '    each piece lost and mate takes them to zero. The kernel is the referee; a euro, tile, card or round game stays on its own page',

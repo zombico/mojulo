@@ -16,6 +16,7 @@ import { TEAM_SPORT_IDS, resolveSport, sportDialsOf, sportKeyOf } from './sports
 import { TEAM_REGISTER_IDS } from './team-sim.js';
 import { MIND_LEVEL_IDS } from './contest-mind.js';
 import { ARENA_KITS } from '../versus/versus-arena.js';
+import { exhibitionOnly } from '../broadcast/production.js';
 import { readBroadcast, broadcastData, SIDE_KITS as BROADCAST_SIDE_KITS } from '../broadcast/broadcast-package.js';
 import { MSG_READY, MSG_INIT, MSG_OUTCOME, CONTRACT_VERSION } from '../game/level-contract.js';
 import { readAthletes } from './athletes.js';
@@ -57,6 +58,7 @@ export function readTeam(spec = {}) {
   if (M.crowd !== undefined && M.crowd !== false && !isObj(M.crowd)) fail('crowd is false or { rows?, fill? }');
   if (M.title !== undefined && typeof M.title !== 'string') fail('title is a string');
   const athletes = readAthletes(M.athletes, TEAM_ATHLETES, fail);   // side a's in its roles' order, then side b's
+  exhibitionOnly(M, M.sport === 'soccer', fail);
   const broadcast = M.broadcast === undefined ? undefined : readBroadcast(M.broadcast, 'team');
   return { sport: sportKeyOf(M.sport), players: M.players, register: M.register, level: M.level, ...(M.periods !== undefined ? { periods: M.periods } : {}), ...(M.seconds !== undefined ? { seconds: M.seconds } : {}), seed: M.seed, kit: M.kit, ...(M.look ? { look: M.look } : {}), crowd: M.crowd === false ? false : { rows: 3, fill: 0.8, ...(M.crowd ?? {}) }, ...(M.title ? { title: M.title } : {}), ...(athletes ? { athletes } : {}), ...(broadcast ? { broadcast } : {}), ...(M.venue ? { venue: readVenue(M.venue, fail) } : {}) };
 }

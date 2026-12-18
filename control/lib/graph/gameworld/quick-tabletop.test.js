@@ -39,3 +39,13 @@ describe('the tabletop goal', () => {
     expect(c.body).toMatch(/lift: holo/);
   });
 });
+
+it('adopts a saved athlete and mints only the inline duelist before the board', () => {
+  const quick = { goal: 'tabletop', game: 'chess', duelists: [{ ref: 'runner' }, { cast: 'female', head: 'anime' }] };
+  const steps = runSteps(quickWorld({ id: 'duel', quick }), { ref: 'gw_duel' });
+  expect(steps.map((s) => s.key)).toEqual(['athlete', 'level-arena-arena', 'game']);
+  expect(steps[0].order.mint).toMatchObject({ via: 'hero', spec: quick.duelists[1] });
+  expect(steps[1].order.manifest.holo.characters).toEqual(['runner', steps[0].ref]);
+  expect(() => readQuick({ ...quick, duelists: [{ ref: 'one' }] })).toThrow(/duelists/);
+  expect(() => readQuick({ ...quick, duelists: [{ ref: 'one' }, { ref: '../two' }] })).toThrow(/duelists\[1\]/);
+});

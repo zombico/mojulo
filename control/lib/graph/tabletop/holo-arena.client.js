@@ -34,7 +34,7 @@ const HA = HOLO_ARENA, HT = HOLO_T, HM = HOLO_M, HL = HA.L, CELL = HA.board.cell
 const hosted = window.parent !== window;
 const FONT = '"Avenir Next", "Segoe UI", system-ui, sans-serif';
 const LP_START = 4000;
-const PIECE_SCALE = 1.6;   // a hologram stands taller than a token: its body in cells, times this, times the cell
+const PIECE_SCALE = 1.22;   // a hologram stands taller than a token: its body in cells, times this, times the cell
 
 // ── the overlay and the camera ───────────────────────────────────────────────────────────────────────────────
 
@@ -89,16 +89,16 @@ const pane = (i) => {
 };
 HL.cells.forEach((c, i) => {
   const dark = HL.shape === 'square' ? (c.v[0] + c.v[1]) % 2 === 0 : (((c.v[0] - c.v[1]) % 3) + 3) % 3 === 0;
-  const P = new THREE.Mesh(pane(i), additive(dark ? 0x0d3a52 : 0x1d7fa6, dark ? 0.5 : 0.38));
+  const P = new THREE.Mesh(pane(i), new THREE.MeshBasicMaterial({ color: dark ? 0x0c1830 : 0x1c3353, side: THREE.DoubleSide }));
   const [x, y, z] = cellAt(i);
   P.position.set(x, y, z); P.userData.cell = i; P.userData.base = P.material.opacity;
   dressing.add(P); cellPanes.push(P);
   const pts = c.k.map((k) => HL.corners[k].at).map((p) => new THREE.Vector3(p[0] - c.at[0], p[1] - c.at[1], 0.004));
-  const E = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: 0x7fe9ff, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false }));
+  const E = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: 0x7fe9ff, transparent: true, opacity: 0.29, blending: THREE.AdditiveBlending, depthWrite: false }));
   E.position.set(x, y, z); dressing.add(E); cellLines.push(E);
 });
 // the scan: a bar of light sweeping across the board
-const scan = new THREE.Mesh(new THREE.PlaneGeometry(reach * 2, 0.12), additive(0x9ff3ff, 0.35));
+const scan = new THREE.Mesh(new THREE.PlaneGeometry(HL.size[0], 0.045), additive(0x9ff3ff, 0.19));
 scan.position.set(C0[0], C0[1], C0[2] + 0.01); dressing.add(scan);
 // the podiums: behind each duelist's own side, lit in its colour
 const podiums = HA.duelists.map((p, s) => {
@@ -118,11 +118,88 @@ const podiums = HA.duelists.map((p, s) => {
 
 // ── the holograms ────────────────────────────────────────────────────────────────────────────────────────────
 
+// The projector carries two bands of charge. Their sweep follows displayed
+// LP, so a capture drains the correct side only when its destruction plays.
+const chargeBands = [];
+const deck = new THREE.Group();
+deck.position.set(C0[0], C0[1], 0);
+dressing.add(deck);
+function deckArc(r, width, start, span, z, material, segments = 120) {
+  const mesh = new THREE.Mesh(new THREE.RingGeometry(r - width, r, segments, 1, start, span), material);
+  mesh.position.z = z;
+  deck.add(mesh);
+  return mesh;
+}
+const steel = new THREE.MeshBasicMaterial({color: 0x18263e});
+const hub = new THREE.MeshBasicMaterial({color: 0x080f22});
+deckArc(reach + 1.18, 1.08, 0, Math.PI * 2, 0.03, steel);
+deckArc(reach + 1.02, 0.65, 0, Math.PI * 2, 0.04, hub);
+const ticks = [];
+for (let i = 0; i < 120; i++) {
+  const a = Math.PI * i / 60;
+  for (const r of [reach + 0.32, reach + (i % 5 ? 0.22 : 0.12)]) ticks.push(r * Math.cos(a), r * Math.sin(a), 0.052);
+}
+deck.add(new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(ticks,3)),
+  new THREE.LineBasicMaterial({color: 0x718da9})));
+const emblems = [];
+for (let s = 0; s < 2; s++) {
+  const {back, g} = podiums[s], color = colourOf(s);
+  const start = back - 1.43;
+  const band = deckArc(reach + 0.87, 0.31, start, 2.86, 0.06, additive(color, 0.85));
+  const rim = deckArc(reach + 1.18, 0.04, start, 2.86, 0.065, additive(color, 1));
+  chargeBands.push({band, rim});
+  for (const [radius,z,material] of [[1.55,0.045,steel],[1.42,0.055,hub],[1.33,0.065,additive(color,0.8)]]) {
+    const pad = new THREE.Mesh(new THREE.RingGeometry(radius-0.12,radius,8),material);
+    pad.position.z = z; g.add(pad);
+  }
+  for (const side of [-1,1]) {
+    const strip = new THREE.Mesh(new THREE.BoxGeometry(0.056,0.94,0.95),additive(color,0.9));
+    strip.position.set(side*0.78,0,0.56); g.add(strip);
+  }
+  // Two displays set into the projector apron. Flat and out of the
+  // raycaster's target list, even when the seats change ends.
+  if (HA.artwork) {
+    const w = Math.max(0, Math.min(2.65, reach + 0.2 - HL.size[0]/2));
+    const x = (HL.size[0]/2 + w/2 + 0.12) * (s ? 1 : -1);
+    const mount = new THREE.Mesh(new THREE.PlaneGeometry(w,w),new THREE.MeshBasicMaterial({color: 0xffffff}));
+    mount.position.set(x,0,C0[2]); mount.visible=false; deck.add(mount);
+    emblems.push(mount);
+  }
+}
+if (HA.artwork) {
+  const atlas = new THREE.TextureLoader().load(HA.artwork, () => {
+    const crest = atlas.clone();
+    crest.colorSpace = THREE.SRGBColorSpace;
+    crest.repeat.set(0.494,0.494); crest.offset.set(0.003,0.003);
+    crest.needsUpdate=true;
+    for (const {g} of podiums) {
+      const sign = new THREE.Mesh(new THREE.PlaneGeometry(0.94,0.94), new THREE.MeshBasicMaterial({map:crest}));
+      sign.rotation.x = Math.PI/2; sign.rotateY(Math.PI); sign.position.set(0,0.455,0.55); g.add(sign);
+    }
+    emblems.forEach((m,s) => {
+      const map = atlas.clone();
+      map.colorSpace = THREE.SRGBColorSpace;
+      map.repeat.set(-0.494,0.494); map.offset.set((s ? 0.5 : 1)-0.003,0.503);
+      map.needsUpdate = true;
+      m.material.map=map; m.material.needsUpdate=true; m.visible=true;
+    });
+  });
+}
+function updateDeck() {
+  chargeBands.forEach(({band,rim},s) => {
+    const fraction = Math.min(1, Math.max(0,lpShown[s]/LP_START));
+    band.geometry.setDrawRange(0, Math.round(120*fraction)*6);
+    const live = S && !ended && S.side === s;
+    rim.material.opacity = live ? 1 : 0.32;
+    band.material.opacity = live ? 0.92 + 0.08*Math.sin(now*3) : 0.52;
+  });
+}
+
 const HOLO_VERT = 'varying vec3 vN; varying vec3 vW;\nvoid main() { vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; vN = normalize(mat3(modelMatrix) * normal); gl_Position = projectionMatrix * viewMatrix * w; }';
 const HOLO_FRAG = 'uniform vec3 uColor; uniform float uTime; uniform float uAlpha; uniform float uBase; uniform float uTop; uniform float uReveal;\nvarying vec3 vN; varying vec3 vW;\n'
   + 'void main() {\n  float cut = uBase + (uTop - uBase) * uReveal;\n  if (vW.z > cut) discard;\n'
   + '  vec3 V = normalize(cameraPosition - vW); float fres = pow(1.0 - abs(dot(normalize(vN), V)), 2.0);\n'
-  + '  float scan = 0.7 + 0.3 * sin((vW.z - uBase) * 70.0 - uTime * 7.0);\n  float edge = smoothstep(0.06, 0.0, cut - vW.z) * step(uReveal, 0.999);\n'
+  + '  float scan = 0.7 + 0.3 * sin((vW.z - uBase) * 70.0 - uTime * 7.0);\n  float edge = (1.0 - smoothstep(0.0, 0.06, cut - vW.z)) * step(uReveal, 0.999);\n'
   + '  float a = ((0.24 + 0.8 * fres) * scan + edge) * uAlpha;\n  gl_FragColor = vec4(uColor * (0.55 + 1.3 * fres + 2.0 * edge), a);\n}';
 function holoMaterial(color) {
   return new THREE.ShaderMaterial({
@@ -165,7 +242,11 @@ function makeHolo(kind, side) {
   scene.add(group, glow);
   return { kind, side, group, glow, mat, edgeMat, top: B.top, pos: [0, 0, 0], yaw: 0 };
 }
-function dropHolo(H) { if (H) scene.remove(H.group, H.glow); }
+function dropHolo(H) {
+  if (!H) return;
+  scene.remove(H.group, H.glow);
+  H.mat.dispose(); H.edgeMat.dispose(); H.glow.material.dispose();
+}
 function placeHolo(H, x, y, z) {
   H.pos = [x, y, z];
   H.group.position.set(x, y, z); H.group.rotation.z = H.yaw;
@@ -177,18 +258,24 @@ const faceYaw = (side) => wayAngle(HA.duelists[side].facing) - Math.PI / 2;
 
 // effects: beams, pillars, sparks (each with its life and its own update)
 const effects = [];
+function removeEffect(...objects) {
+  for (const obj of objects) {
+    scene.remove(obj);
+    obj.geometry.dispose(); obj.material.dispose();
+  }
+}
 function beamFx(a, b, color, life) {
   const v = new THREE.Vector3(b[0] - a[0], b[1] - a[1], b[2] - a[2]), len = v.length() || 0.01;
   const m = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 1, 10, 1, true), additive(color, 1));
   m.position.set((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2);
   m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), v.normalize());
   scene.add(m);
-  effects.push({ t: 0, life, step: (u) => { m.scale.set(1 + 2 * Math.sin(Math.PI * u), len * Math.min(1, u * 3), 1 + 2 * Math.sin(Math.PI * u)); m.material.opacity = 0.9 * (1 - u); }, end: () => scene.remove(m) });
+  effects.push({ t: 0, life, step: (u) => { m.scale.set(1 + 2 * Math.sin(Math.PI * u), len * Math.min(1, u * 3), 1 + 2 * Math.sin(Math.PI * u)); m.material.opacity = 0.9 * (1 - u); }, end: () => removeEffect(m) });
 }
 function pillarFx(at, color, life) {
   const m = new THREE.Mesh(new THREE.CylinderGeometry(CELL * 0.38, CELL * 0.46, 6, 24, 1, true).rotateX(Math.PI / 2), additive(color, 0.5));
   m.position.set(at[0], at[1], at[2] + 3); scene.add(m);
-  effects.push({ t: 0, life, step: (u) => { m.material.opacity = 0.55 * Math.sin(Math.PI * u); m.scale.set(1 - 0.4 * u, 1 - 0.4 * u, 1); }, end: () => scene.remove(m) });
+  effects.push({ t: 0, life, step: (u) => { m.material.opacity = 0.55 * Math.sin(Math.PI * u); m.scale.set(1 - 0.4 * u, 1 - 0.4 * u, 1); }, end: () => removeEffect(m) });
 }
 function shatterFx(H) {
   const pts = [], vel = [];
@@ -212,15 +299,20 @@ function shatterFx(H) {
     for (let i = 0; i < base.length; i += 3) { const k = u * 0.9; a.array[i] = base[i] + vel[i] * k; a.array[i + 1] = base[i + 1] + vel[i + 1] * k; a.array[i + 2] = base[i + 2] + vel[i + 2] * k - 2.5 * k * k; }
     a.needsUpdate = true; P.material.opacity = 1 - u;
     flash.scale.setScalar(1 + 12 * u); flash.material.opacity = 0.9 * (1 - u);
-  }, end: () => scene.remove(P, flash) });
+  }, end: () => removeEffect(P, flash) });
 }
 // the lit cells: where the selected piece may go (a capture red), the selection, the last move
 const marks = [];
 function markCells(list) {
-  for (const m of marks) scene.remove(m);
+  for (const m of marks) { scene.remove(m); m.geometry.dispose(); m.material.dispose(); }
   marks.length = 0;
   for (const [cell, color] of list) {
-    const r = new THREE.Mesh(new THREE.RingGeometry(CELL * 0.3, CELL * 0.4, 32), additive(color, 0.85)), [x, y, z] = cellAt(cell);
+    // A small solid target for a quiet move, four corners for a capture
+    // and a white halo for the source. Shape carries the cue without hue.
+    const quiet = color === 0x5cff8a, attack = color === 0xff4f7a;
+    const geo = quiet ? new THREE.CircleGeometry(CELL*0.15,24)
+      : new THREE.RingGeometry(CELL*0.4,CELL*0.49,attack ? 4 : 36);
+    const r = new THREE.Mesh(geo, additive(color, 0.95)), [x,y,z] = cellAt(cell);
     r.position.set(x, y, z + 0.012); scene.add(r); marks.push(r);
   }
 }
@@ -245,7 +337,8 @@ const nameOf = (s) => (nPlayers === 0 ? `CPU ${s + 1}` : isHuman(s) ? (nPlayers 
 function begin(params = {}) {
   lastParams = params;
   for (const k of Object.keys(holos)) { dropHolo(holos[k]); delete holos[k]; }
-  queue.length = 0; beat = null; markCells([]);
+  for (const fx of effects.splice(0)) fx.end();
+  queue.length = 0; beat = null; insert = null; markCells([]);
   nPlayers = params.players ?? HA.players; level = params.level ?? HA.level; seed = params.seed ?? HA.seed;
   S = HT.start(K); line = []; sel = -1; ended = null;
   for (let s = 0; s < 2; s++) startValue[s] = armyOf(S, s);
@@ -291,7 +384,22 @@ function computer() {
 
 // a beat's start and its frames (u 0 → 1)
 const lerp = (a, b, u) => a + (b - a) * u;
+// An insert covers the beam and its aftermath as one shot. Snapshot coordinates
+// before destruction removes the victim meshes. Never move a human's picking view.
+let insert = null, direction = 'realistic';
 function startBeat(B) {
+  if (nPlayers === 0 && !tactical && !reducedCamera) {
+    if (B.kind === 'attack') {
+      const targets = B.victims.map(q => holos[q]?.pos).filter(Boolean);
+      insert = { name: 'Capture', points: [cellAt(B.from), ...targets], until: now + B.dur + .75 };
+    } else if (B.kind === 'promote') {
+      insert = { name: 'Promotion', points: [cellAt(B.at)], until: now + B.dur };
+    } else if (B.kind === 'check') {
+      const king = S.pieces.find(p => p.at >= 0 && p.side === S.side && HA.kinds[p.kind].royal);
+      if (king) insert = { name: 'Check', points: [cellAt(king.at)], until: now + .8 };
+    } else if (B.kind === 'end') insert = null;
+    if (insert) insert.points = insert.points.map(p => p.slice());
+  }
   if (B.kind === 'summon') {
     for (const A of B.army) {
       const H = holos[A.p] = makeHolo(A.piece.kind, A.piece.side), [x, y, z] = cellAt(A.at);
@@ -321,7 +429,7 @@ function startBeat(B) {
   else if (B.kind === 'end') {
     const w = B.end.winner;
     if (w !== null && w !== undefined) lp[1 - w] = 0;
-    banner = { text: w === null || w === undefined ? `DRAW · ${B.end.reason}` : `${nameOf(w)} ${nameOf(w) === 'YOU' ? 'WIN' : 'WINS'} · ${B.end.reason}`, left: 1e9, color: w === null || w === undefined ? '#fff' : HA.duelists[w].colour };
+    banner = { text: w === null || w === undefined ? 'DRAW' : `${nameOf(w)} ${nameOf(w) === 'YOU' ? 'WIN' : 'WINS'}`, left: 1e9, color: w === null || w === undefined ? '#fff' : HA.duelists[w].colour };
   }
 }
 function stepBeat(B, u) {
@@ -360,7 +468,8 @@ function endBeat(B) {
 }
 // every hologram where the state says, no beat between (after a probe's run)
 function sync() {
-  queue.length = 0; beat = null; lpTarget(S);
+  for (const fx of effects.splice(0)) fx.end();
+  queue.length = 0; beat = null; insert = null; lpTarget(S);
   for (const k of Object.keys(holos)) { const P = S.pieces[k]; if (!P || P.at < 0 || P.kind !== holos[k].kind) { dropHolo(holos[k]); delete holos[k]; } }
   S.pieces.forEach((P, i) => {
     if (P.at < 0) return;
@@ -435,6 +544,7 @@ function lightSelection() {
 // a choice not made: a press on the board, or Escape, puts the picker away (the press then picks as any other)
 wrap.addEventListener('pointerdown', (ev) => { if ((ev.target.closest && ev.target.closest('button')) || (UI && UI.busy())) return; picker.style.display = 'none'; click(cellUnder(ev)); });
 window.addEventListener('keydown', (e) => {
+  if (e.code === 'KeyV' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && !UI?.busy()) tactical = !tactical;
   if (UI) return;   // the arena's UI has the keys (the controls layer's hosts)
   if (e.code === 'Escape') picker.style.display = 'none';
   if (e.code === 'Enter' && phase === 'over') begin(lastParams || {});
@@ -443,25 +553,71 @@ window.addEventListener('keydown', (e) => {
 // ── the frame ────────────────────────────────────────────────────────────────────────────────────────────────
 
 const cam = { yaw: null, focus: [C0[0], C0[1], C0[2]], dist: reach + HA.board.podium + 6.5 };
+let tactical = false;
+const motionQuery = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+let reducedCamera = motionQuery?.matches;
+function activeInsert() {
+  return !nPlayers && !tactical && !motionQuery?.matches && insert && now < insert.until ? insert : null;
+}
 function frameCamera(dt) {
+  reducedCamera = motionQuery?.matches;
+  const cut = activeInsert();
   const seat = nPlayers === 2 ? S.side : nPlayers === 1 ? human : 0;
-  const want = podiums[seat].back + (nPlayers === 0 ? 0.35 * Math.sin(now * 0.12) : 0);
-  if (cam.yaw === null) cam.yaw = want;
-  let dy = want - cam.yaw; while (dy > Math.PI) dy -= 2 * Math.PI; while (dy < -Math.PI) dy += 2 * Math.PI;
-  cam.yaw += dy * Math.min(1, dt * 2.2);
-  // a beat draws the eye toward where it happens
-  const B = beat, at = B && (B.b || (B.at !== undefined && B.at >= 0 ? cellAt(B.at) : B.kind === 'summon' && B.army.length === 1 ? cellAt(B.army[0].at) : null)), f = at ? [lerp(C0[0], at[0], 0.35), lerp(C0[1], at[1], 0.35), C0[2]] : C0;
-  for (let i = 0; i < 3; i++) cam.focus[i] += (f[i] - cam.focus[i]) * Math.min(1, dt * 2);
-  const d = cam.dist * (B && B.kind !== 'summon' ? 0.92 : 1);
-  camera.position.set(cam.focus[0] + Math.cos(cam.yaw) * d, cam.focus[1] + Math.sin(cam.yaw) * d, C0[2] + d * 0.72);
-  camera.lookAt(cam.focus[0], cam.focus[1], cam.focus[2] + 0.4);
-  if (camera.fov !== 46) { camera.fov = 46; camera.updateProjectionMatrix(); }
+  const auto = !tactical && !reducedCamera && nPlayers === 0;
+  const want = podiums[seat].back + (auto ? 0.28 * Math.sin(now * 0.12) : 0);
+  if (cam.yaw === null || reducedCamera) cam.yaw = want;
+  let dy = want - cam.yaw;
+  while (dy > Math.PI) dy -= 2*Math.PI;
+  while (dy < -Math.PI) dy += 2*Math.PI;
+  cam.yaw += dy * Math.min(1,dt*3);
+  const opening = beat || queue[0];
+  const u = opening?.kind === 'summon' && !line.length && !reducedCamera && !tactical
+    ? 1 - Math.min(1,(opening.t || 0)/opening.dur) : 0;
+  const intro = u*u*(3-2*u);
+  const yaw = cam.yaw + intro*Math.PI*0.42;
+  const B = beat, at = B && (B.b || (B.kind === 'move' ? cellAt(B.to) : B.at !== undefined && B.at >= 0 ? cellAt(B.at) : null));
+  const focus = cam.focus;
+  const framing = cut ? cut.points.flatMap(p => [-1,1].flatMap(x => [-1,1].map(y =>
+    ({at:[p[0]-C0[0]+x*CELL*1.65,p[1]-C0[1]+y*CELL*1.65]})))) : HL.corners;
+  for (let i=0;i<2;i++) {
+    const target = C0[i] + (at && !reducedCamera && !tactical ? (at[i]-C0[i])*0.15 : 0);
+    focus[i] = cut ? cut.points.reduce((sum,p)=>sum+p[i],0)/cut.points.length
+      : focus[i]+(target-focus[i])*Math.min(1,dt*4);
+  }
+  focus[2] = C0[2] + CELL*0.3;
+  const aspect = camera.aspect || OW/OH;
+  for (const m of emblems) {
+    m.visible = !!m.material.map && aspect >= 1.32 && !tactical && Math.abs(Math.sin(cam.yaw)) > 0.92;
+    m.rotation.z = cam.yaw + Math.PI/2;
+  }
+  const elevation = cut ? (direction === "anime" ? .56 : direction === "arcade" ? 1.18 : .85) : tactical ? 1.46 : (aspect < 1 ? 1.04 : 0.73) - intro*0.32;
+  const ca = Math.cos(yaw), sa = Math.sin(yaw), ce = Math.cos(elevation), se = Math.sin(elevation);
+  // Solve the near-side perspective constraint at every corner, including
+  // non-square boards. Reserve space for the scoreboard and status line.
+  const tan = Math.tan(23*Math.PI/180);
+  let distance = CELL * 4;
+  for (const corner of framing) {
+    const x = corner.at[0]+C0[0]-focus[0], y = corner.at[1]+C0[1]-focus[1];
+    const along = ca*x + sa*y, across = sa*x - ca*y;
+    for (const z of [-CELL*0.3, CELL*0.85]) {
+      const height = z*ce - along*se, depth = along*ce + z*se;
+      distance = Math.max(distance,depth+Math.abs(across)/(tan*aspect*0.91),
+        depth+Math.abs(height)/(tan*(height>0 ? 0.68 : 0.72)));
+    }
+  }
+  // Pull back immediately on resize or rotation, ease back toward the action.
+  cam.dist = cut ? distance : Math.max(distance, cam.dist + (distance-cam.dist)*Math.min(1,dt*4));
+  const d = cam.dist;
+  camera.position.set(focus[0]+ca*d*ce,focus[1]+sa*d*ce,focus[2]+d*se);
+  camera.lookAt(...focus);
+  if (camera.fov !== 46) { camera.fov=46; camera.updateProjectionMatrix(); }
+  camera.updateMatrixWorld();
 }
 function text(str, x, y, size, color, align = 'center', weight = 800) { g2.font = `${weight} ${size}px ${FONT}`; g2.textAlign = align; g2.textBaseline = 'middle'; g2.fillStyle = color; g2.fillText(str, x, y); }
 function outlined(str, x, y, size, color) { g2.font = `900 ${size}px ${FONT}`; g2.textAlign = 'center'; g2.textBaseline = 'middle'; g2.lineWidth = Math.max(3, size / 9); g2.strokeStyle = '#000'; g2.lineJoin = 'round'; g2.strokeText(str, x, y); g2.fillStyle = color; g2.fillText(str, x, y); }
 const PANEL_Y = 52;   // below the page's own buttons
 function lpPanel(s, x, align) {
-  const w = 250, top = PANEL_Y, left = align === 'left' ? x : x - w, col = HA.duelists[s].colour, live = S && !ended && S.side === s;
+  const w = Math.min(250, OW/2-22), top = OH<480 ? 6 : PANEL_Y, left = align === 'left' ? x : x - w, col = HA.duelists[s].colour, live = S && !ended && S.side === s;
   g2.fillStyle = 'rgba(4,12,20,0.72)'; g2.fillRect(left, top, w, 64);
   g2.fillStyle = col; g2.fillRect(left, top, 4, 64);
   text(`${live ? '▶ ' : ''}${nameOf(s)}`, align === 'left' ? left + 14 : left + w - 14, top + 16, 15, col, align, 800);
@@ -475,10 +631,14 @@ function draw(dt) {
   if (!S) { if (UI) UI.show({ title: HA.title, seats: [], status: '', banner: 'GET READY' }); else outlined('GET READY', OW / 2, OH / 2, 40, '#fff'); return; }
   frameCamera(dt);
   for (let s = 0; s < 2; s++) { const d = lp[s] - lpShown[s]; lpShown[s] += Math.abs(d) < 1 ? d : d * Math.min(1, dt * 4); }
-  const status = ended ? (phase === 'over' && !hosted ? 'press Enter to duel again' : '') : queue.length || beat ? (line.length ? line[line.length - 1] : '') : isHuman(S.side) ? (S.chain >= 0 ? 'jump again' : `${nameOf(S.side)}: your move`) : `${nameOf(S.side)} is thinking…`;
+  updateDeck();
+  const from = sel >= 0 ? HL.cells[sel].name : '';
+  const targets = sel >= 0 ? [...new Set(legal.filter(m=>m.from===sel).map(m=>HL.cells[m.to].name))] : [];
+  const choice = from && targets.length ? from + ' → ' + targets.slice(0,5).join(' · ') + (targets.length > 5 ? ' …' : '') : '';
+  const status = ended ? (phase === 'over' && !hosted ? `${HA.ends?.[ended.reason] || 'Game over'} · ${line.length} moves · Enter to replay` : '') : queue.length || beat ? (line.length ? line[line.length - 1] : '') : isHuman(S.side) ? (S.chain >= 0 ? 'jump again' : choice || `${nameOf(S.side)}: your move`) : `${nameOf(S.side)} is thinking…`;
   if (UI) { UI.show({ title: HA.title, seats: [0, 1].map((n) => ({ name: nameOf(n), lp: Math.round(lpShown[n]), max: LP_START, live: !ended && S.side === n })), status, banner: banner ? banner.text : '' }); return; }
   lpPanel(0, 16, 'left'); lpPanel(1, OW - 16, 'right');
-  text(HA.title, OW / 2, 26, 15, 'rgba(220,250,255,0.85)', 'center', 700);
+  if (OH>=480 || OW>840) text(HA.title, OW / 2, 26, 15, 'rgba(220,250,255,0.85)', 'center', 700);
   if (status) text(status, OW / 2, OH - 26, 15, '#dff9ff', 'center', 600);
   if (banner) outlined(banner.text, OW / 2, OH * 0.28, 48, banner.color);
 }
@@ -495,7 +655,7 @@ function stepHoloArena(t) {
   if (beat) { beat.t += dt; const u = Math.min(1, beat.t / beat.dur); stepBeat(beat, u); if (u >= 1) { endBeat(beat); beat = null; if (sel >= 0) lightSelection(); } }
   for (let i = effects.length - 1; i >= 0; i--) { const E = effects[i]; E.t += dt; const u = Math.min(1, E.t / E.life); E.step(u); if (u >= 1) { E.end(); effects.splice(i, 1); } }
   for (const H of Object.values(holos)) H.mat.uniforms.uTime.value = now;
-  scan.position.y = C0[1] + Math.sin(now * 0.6) * reach * 0.9;
+  scan.position.y = C0[1] + Math.sin(now * 0.6) * HL.size[1] * 0.5;
   for (const [i, P] of cellPanes.entries()) P.material.opacity = P.userData.base * (0.85 + 0.15 * Math.sin(now * 2 + i * 0.37));
   podiums.forEach((P, s) => { P.rim.material.opacity = S && !ended && S.side === s ? 0.65 + 0.35 * Math.sin(now * 5) : 0.35; });
   if (banner && (banner.left -= dt) <= 0) banner = null;
@@ -519,6 +679,8 @@ if (UI) {
 }
 
 window.__mojHolo = {
+  get shot() { return activeInsert()?.name || (tactical ? 'Tactical' : 'Arena'); },
+  direction(style) { if (['realistic','anime','arcade'].includes(style)) direction = style; },
   get state() { return S; }, get phase() { return phase; }, get line() { return line.slice(); },
   // the beat on stage now (summon, attack, destroy, move, promote, convert, check, end), and every beat begun so far
   get beat() { return beat ? beat.kind : null; }, get seen() { return seen.slice(); },
@@ -526,6 +688,15 @@ window.__mojHolo = {
   // beat is dropped, so a driver waits on this, never on a clock: a slow frame makes a beat take longer)
   get ready() { return phase === 'play' && !ended && !queue.length && !beat && !!S && isHuman(S.side); },
   lp: () => lp.slice(),
+  view: (mode) => {
+    if (mode === 'tactical' || mode === 'arena') tactical = mode === 'tactical';
+    return tactical ? 'tactical' : 'arena';
+  },
+  // Public cell centres projected into CSS pixels for overlays and pointer tests.
+  points: () => HL.cells.map((c,i) => {
+    const p = new THREE.Vector3(...cellAt(i)).project(camera);
+    return {name:c.name, x:(1+p.x)*OW/2, y:(1-p.y)*OH/2};
+  }),
   // a cell clicked as the pointer would, by its name ('E2')
   click: (name) => click(HL.cells.findIndex((c) => c.name === name)),
   holograms: () => Object.keys(holos).length,
@@ -537,7 +708,11 @@ window.__mojHolo = {
       computer();
     }
     sync();
-    if (ended) { if (ended.winner !== null && ended.winner !== undefined) lp[1 - ended.winner] = lpShown[1 - ended.winner] = 0; phase = 'over'; finish(); }
+    if (ended) {
+      startBeat({ kind: 'end', end: ended });
+      lpShown[0] = lp[0]; lpShown[1] = lp[1];
+      phase = 'over'; finish();
+    }
     return S;
   },
 };

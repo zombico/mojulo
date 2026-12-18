@@ -22,18 +22,26 @@ export const MEET_PAGE_MODULES = Object.freeze(['contest-kernel.js', 'meet-sim.j
 // arena's client: the versus rig and figure (the segments a bone rides), the athlete's pose and its meshes. Without
 // bodies none of it is added, and the arena draws its stick figures.
 export const ATHLETE_PAGE_MODULES = Object.freeze(['versus/versus-rig.js', 'versus/versus-figure.js', 'contest/athlete-pose.js', 'contest/athlete.client.js']);
-const athleteLib = (cfg) => (cfg && cfg.bodies ? `${ATHLETE_PAGE_MODULES.map(graphSource).join('\n')}\n` : '');
+export const athleteLib = (cfg) => (cfg && cfg.bodies ? `${ATHLETE_PAGE_MODULES.map(graphSource).join('\n')}\n` : '');
 // the page's modules with the athletes' just before the client (the last)
 const withAthletes = (mods, source, cfg) => `${mods.slice(0, -1).map(source).join('\n')}\n${athleteLib(cfg)}${source(mods[mods.length - 1])}`;
 
-export function meetChannelScript(cfg) {
+export function meetChannelScript(cfg, { playback = false } = {}) {
   const lib = withAthletes(MEET_PAGE_MODULES, contestSource, cfg);
   return `
 // ── meet: the athletic event on this track ──
 {
 const MEET_ARENA = ${safeJson(cfg)};
 ${lib}
-stepContest = stepMeetArena;
+stepContest = stepMeetArena;${playback ? `
+window.__mojMeet.present = (frame, solo) => {
+  frame.r.forEach((r,i) => {
+    const body = bodies[i], visible = !solo || solo === r.id;
+    body.group.visible = visible;
+    if (body.shadow) body.shadow.visible = visible;
+    if (visible) poseLane(body, frame.over ? {...r,v:0,stride:0} : r, TK.lanesY[r.lane], frame);
+  });
+};` : ''}
 }`;
 }
 

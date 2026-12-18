@@ -61,3 +61,9 @@ describe('the guard: every module that reads files beside it is declared', () =>
     expect([...declared].filter((f) => !fs.existsSync(path.join(CONTROL, f)))).toEqual([]);
   });
 });
+
+it('selects directed export coverage for a change to the arena template or its bundled session', () => {
+  for (const file of ['lib/graph/stadium/olympic-arena.html', 'lib/graph/broadcast/session.js']) {
+    expect(selectTests([file], { graph: G }).tests).toContain('lib/graph/broadcast/production.test.js');
+  }
+});

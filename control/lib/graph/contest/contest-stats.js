@@ -165,7 +165,7 @@ function stMeet(S) {
   const ids = (S.r ?? []).map((r) => r.id), v = {}, add = (row, id, n = 1) => { v[row] ??= {}; v[row][id] = (v[row][id] ?? 0) + n; }, max = (row, id, n) => { v[row] ??= {}; v[row][id] = Math.max(v[row][id] ?? 0, n); };
   const jump = S.calls.some((c) => c.kind === 'mark' || c.kind === 'takeoff'), hurdles = S.calls.some((c) => c.kind === 'hop' || c.kind === 'clip');
   for (const c of S.calls) {
-    if (c.kind === 'finish') { v.time ??= {}; v.time[c.who] = Math.round(c.t * 100) / 100; }
+    if (c.kind === 'finish') { v.time ??= {}; v.time[c.who] = Math.round(c.t * 1000) / 1000; }
     if (c.kind === 'clip') add('clips', c.who);
     if (c.kind === 'mark') { if (c.foul) add('fouls', c.who); else max('best', c.who, Math.round(c.value * 100) / 100); }
     if (c.kind === 'takeoff') max('runup', c.who, stKmh(c.v));
@@ -202,7 +202,7 @@ export function statFormat(row, v) {
   if (v === null || v === undefined) return '–';
   if (row.unit === 'pct') return `${v}%`;
   if (row.unit === 'kmh') return v ? `${v} km/h` : '–';
-  if (row.unit === 's') return v ? v.toFixed(2) : '–';
+  if (row.unit === 's') return v ? v.toFixed(row.id === 'time' ? 3 : 2) : '–';
   if (row.unit === 'm') return v ? `${v.toFixed(2)} m` : '–';
   if (row.id === 'toPar') return v === 0 ? 'E' : v > 0 ? `+${v}` : String(v);
   return String(v);

@@ -1247,6 +1247,9 @@ const sha = (s) => createHash('sha256').update(s).digest('hex');
 // plays as it did. The eighteen fixtures that embed the controllable runtime re-pinned with it.
 // Re-pinned 2026-12-05 (1129-rc merged into 1204-galaxy-boy-fix): every fixture that embeds the controllable or the
 // mana-ui runtime. Each page carries both sides' changes at once, each said above; neither changes how a fixture plays.
+// Re-pinned 2026-12-17 after comparing all 93 generated pages. Five contest pages embed
+// shared finish precision, tie handling and athlete reactions. Holo embeds the revised
+// board, charge display and camera. The other 87 pages match the consolidated branch.
 describe('emitThreeWorld characterization (byte-level pin over the fixture matrix)', () => {
   it.each(EMIT_FIXTURES.map(([name]) => name))('%s emits byte-identically', (name) => {
     const [, opts] = EMIT_FIXTURES.find(([n]) => n === name);

@@ -1,3 +1,4 @@
+import {directed} from '../broadcast/production.js';
 /**
  * world-scene — the single kind → `assemble*Scene` dispatch seam.
  *
@@ -3065,7 +3066,8 @@ export async function resolveWorldScene(sketch, viewOpts = {}) {
   // kind's body, the level wire's names; the page's holo channel plays it. Absent ⇒ nothing (scene/channels/holo.js).
   if (payload && sketch.manifest.holo && typeof sketch.manifest.holo === 'object') {
     const { holoArenaData } = await import('@/lib/graph/tabletop/holo-arena.js');
-    payload.holo = holoArenaData(sketch.manifest.holo);
+    const { athleteBodies } = await import('@/lib/graph/contest/athletes.js');
+    payload.holo = holoArenaData(sketch.manifest.holo, { bodies: await athleteBodies(sketch.manifest.holo.characters) });
   }
   // a match-3 lifted onto a slab of minerals (match3/match3-stage.js): the level, the board on the stage, each stone's
   // body and its optics, the level wire's names; the page's match3 channel plays it. Absent ⇒ nothing (scene/channels/match3.js).
@@ -3181,6 +3183,12 @@ export async function resolveWorldScene(sketch, viewOpts = {}) {
   if (payload && payload.physicalTrees !== undefined) delete payload.physicalTrees;
   if (payload && payload.physicalGround !== undefined) delete payload.physicalGround;
   if (payload && payload.physicalRing !== undefined) delete payload.physicalRing;
+  if (payload && ['meet','court','pitch','holo'].some(k=>directed(sketch.manifest?.[k]?.broadcast))) {
+    const { worldProgramme } = await import('@/lib/graph/broadcast/world-programme.js');
+    const { SketchRepository } = await import('@/lib/db/repositories/sketches');
+    const programme = worldProgramme(sketch.manifest, payload, ref => SketchRepository.getByRef(ref));
+    if (programme) payload[programme.type].programme = programme;
+  }
   return { payload, kind };
 }
 

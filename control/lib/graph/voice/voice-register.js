@@ -12,7 +12,7 @@
  * - A **bank** is a calibrated voice space for one language/register family
  *   (jp-female is the first implementation, not the concept). A bank names
  *   its **poles** — stock Kokoro embeddings pinned, by the operator's ears,
- *   to the ends of each axis — and a **depth anchor** (a cross-gender
+ *   to the ends of each axis — and a **depth anchor** (an
  *   embedding blended in at a bounded share to darken timbre).
  * - The **axes** are the operator-facing knobs, in operator terms:
  *     confidence ∈ [0,1] — meek ("chihaya") → authoritative ("motoko");
@@ -39,6 +39,13 @@ export const KIND_VOICE_REGISTER = 'voice-register';
 const WEIGHT_EPSILON = 0.0005;
 
 export const VOICE_BANKS = {
+  // Provisional English broadcast poles. Keep the default register unchanged.
+  'en-male': {
+    language: 'en',
+    poles: { meek: 'am_fenrir', authority: 'am_michael' },
+    depth: { anchor: 'am_onyx', ceiling: 0.25 },
+    calibrated: false,
+  },
   'jp-female': {
     language: 'ja',
     poles: {

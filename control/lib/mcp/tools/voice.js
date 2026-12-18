@@ -175,9 +175,8 @@ resolution is a pure lerp, so same manifest → same blend → same waveform.
 
 - \`bank\` — a calibrated voice space for one language/register family.
   Banks today: ${Object.keys(VOICE_BANKS).map((b) => `\`${b}\``).join(', ')} (the scheme is
-  language-agnostic; jp-female is the first implementation, en/zh banks are
-  planned). A bank pins **poles** (stock Kokoro embeddings assigned to axis
-  ends by the operator's ears) and a **depth anchor** (a cross-gender
+  language-agnostic. en-male is a provisional English bank for commentary). A bank pins **poles** (stock Kokoro embeddings assigned to axis
+  ends by the operator's ears) and a **depth anchor** (an
   embedding with a bounded ceiling share).
 - \`axes.confidence\` ∈ [0,1] — meek → authoritative (the operator's
   chihaya → motoko framing). A lerp between the bank's poles. Default 0.5.

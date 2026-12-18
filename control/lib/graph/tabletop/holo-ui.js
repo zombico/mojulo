@@ -46,7 +46,7 @@ export function holoUiSpec(ui = {}) {
     { use: 'stack', props: { dir: 'row', gap: 'normal', align: dir === 'rtl' ? 'end' : 'start' }, children: dir === 'rtl'
       ? [{ use: 'text', props: { value: B(`d${n}.lp`), role: 'numeral' } }, { use: 'badge', props: { value: B(`d${n}.name`), side: n, turn: B(`d${n}.live`), variant: 'strong' } }]
       : [{ use: 'badge', props: { value: B(`d${n}.name`), side: n, turn: B(`d${n}.live`), variant: 'strong' } }, { use: 'text', props: { value: B(`d${n}.lp`), role: 'numeral' } }] },
-    { use: 'bar', props: { value: B(`d${n}.lp`), max: B(`d${n}.max`), variant: 'hp', size: 'thin', figures: false, dir } },
+    { use: 'bar', props: { value: B(`d${n}.lp`), max: B(`d${n}.max`), variant: 'hp', side: n, size: 'thin', figures: false, dir } },
   ] });
   const hud = { use: 'hud', children: [
     { use: 'region', props: { at: 'top' }, when: B('on'), children: [{ use: 'stack', props: { dir: 'row', gap: 'loose', align: 'center', fill: true }, children: [corner(0, 'ltr'), txt(B('title'), 'label'), corner(1, 'rtl')] }] },
@@ -67,7 +67,14 @@ export function holoUiData(ui = {}, { colours = [] } = {}) {
   const theme = { from: themeOf(ui.theme === undefined ? 'modern' : ui.theme), transition: 'none', backdrop: 'none', ...(colours.length ? { sides: colours.slice(0, 8) } : {}) };
   readTheme(theme);
   const menu = manaControls(), board = manaControls({ scheme: SCHEMES.board, accept: [] });
-  return { spec: holoUiSpec(ui), css: `${manaCss(SCOPE)}\n${themeCss(theme, SCOPE)}`, glyphs: manaGlyphs([SCHEMES.menu, SCHEMES.board]), menu: { keys: menu.keys, pad: menu.pad }, board: { keys: board.keys, pad: board.pad } };
+  return { spec: holoUiSpec(ui), css: `${manaCss(SCOPE)}\n${themeCss(theme, SCOPE)}
+${SCOPE} .mana-region[data-at=top] .mana-bar{min-width:0;width:100%}
+${SCOPE} .mana-region[data-at=top] .mana-track{min-width:0}
+@media(max-width:560px){
+  ${SCOPE} .mana-region[data-at=top]>.mana-stack>.mana-text{display:none}
+  ${SCOPE} .mana-region[data-at=top] .mana-stack[data-dir=row]{gap:6px}
+  ${SCOPE} .mana-region[data-at=top] .mana-badge{white-space:nowrap}
+}`, glyphs: manaGlyphs([SCHEMES.menu, SCHEMES.board]), menu: { keys: menu.keys, pad: menu.pad }, board: { keys: board.keys, pad: board.pad } };
 }
 
 /** The page's code (inlined with toString(); references nothing but its arguments and the DOM). */
