@@ -1,0 +1,10 @@
+*.wav
+*.mp4
+The-Crossing.html
+frames/
+lab/
+voice/
+speech.txt
+access/
+takes/
+guide-*.json
