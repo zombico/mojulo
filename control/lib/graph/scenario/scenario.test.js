@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { sheetErrors, readSheet, pickPoints, SHEET, SHEET_KINDS } from './sheet.js';
 import { blockErrors, controlErrors, blockStep, blockOpen, CONTROLS } from './block.js';
-import { doctorBrief, cameraNotes } from './doctor.js';
+import { doctorBrief, cameraNotes, filmWords } from './doctor.js';
 import { filmOfOrder, orderErrors, orderBriefErrors } from '../film/order.js';
 import { filmErrors, sceneStamp, sceneScreenplay } from '../film/film.js';
 import { filmReadout } from '../film/readout.js';
@@ -47,6 +47,19 @@ describe('a character sheet', () => {
     // a short sheet shows what it has
     expect(pickPoints(['One thing.'], { key: 'x' })).toEqual([{ n: 1, says: 'One thing.' }]);
   });
+
+  it('always shows the points a block names, and a secret nowhere else', () => {
+    const KRAIT = [{ says: 'An English accent.', kind: 'speech' }, { says: 'The inserts unlock the walker bay.', kind: 'secret' }, { says: 'Wants the card.', kind: 'want' }, 'Aviator sunglasses.', { says: 'The key wipes itself.', kind: 'secret' }, 'A cocky grin.', 'Sleeps badly.', 'Collects knives.'];
+    // on the dice alone no secret is ever thrown, whatever the block
+    for (const key of ['a', 'b', 'c', 'd', 'e', 'f']) expect(pickPoints(KRAIT, { seed: 3, key }).some((P) => P.kind === 'secret')).toBe(false);
+    // named, they are shown and marked, and the dice add their colour beside them
+    const shown = pickPoints(KRAIT, { seed: 3, key: 'a', show: [2, 5] });
+    expect(shown.filter((P) => P.named).map((P) => P.n)).toEqual([2, 5]);
+    expect(shown.filter((P) => !P.named)).toHaveLength(SHEET.shown);
+    expect(shown.filter((P) => !P.named).map((P) => P.kind)).toEqual(expect.arrayContaining(['want', 'speech']));
+    // a named point is never thrown a second time; a place past the sheet's end shows nothing
+    expect(new Set(pickPoints(KRAIT, { key: 'a', show: [3, 3, 99] }).map((P) => P.n)).size).toBe(1 + SHEET.shown);
+  });
 });
 
 describe('a block and the control over it', () => {
@@ -57,6 +70,12 @@ describe('a block and the control over it', () => {
     expect(blockErrors({ in: 'a', agreed: true })[0]).toMatch(/turn and out are not said/);
     expect(blockErrors({ beat: 'x' })[0]).toMatch(/not beat/);
     expect(blockErrors({ agreed: false })[0]).toMatch(/leave it out/);
+    // the points it names: places on each part's sheet, read against the sheets where they are known
+    expect(blockErrors({ shows: { ada: [2, 5] } }, 'block', { ada: 6, jon: 0 })).toEqual([]);
+    expect(blockErrors({ shows: { ada: [0] } })[0]).toMatch(/place on the sheet from 1/);
+    expect(blockErrors({ shows: { ada: [9] } }, 'block', { ada: 6 })[0]).toMatch(/ada's sheet has 6 points \(not 9\)/);
+    expect(blockErrors({ shows: { jon: [1] } }, 'block', { ada: 6, jon: 0 })[0]).toMatch(/jon has no sheet yet/);
+    expect(blockErrors({ shows: { eve: [1] } }, 'block', { ada: 6 })[0]).toMatch(/'eve' is not in this scene/);
     expect(controlErrors('mine')[0]).toContain(CONTROLS.join(' | '));
   });
 
@@ -109,11 +128,16 @@ describe('an order carries them', () => {
 });
 
 describe('the scenario doctor', () => {
-  it('briefs the first unwritten event, one block at a time, and leaves the rest as they were advised', () => {
+  it('briefs the first unwritten event, one block at a time; a later one says only what its block waits on', () => {
     const A = unwritten(ORDER);
     expect(A.map((a) => [a.scene, !!a.doctor])).toEqual([['arrival', true], ['reckoning', false]]);
     expect(A[0].says).toMatch(/Ada finds Jon waiting/);
-    expect(A[1].try).toMatch(/^write its screenplay from the notes/);
+    expect(A[1]).toMatchObject({ step: 'write', says: expect.stringMatching(/briefed once arrival is written/) });
+    expect(A[1].try).toMatch(/its block can be said now.*\/order\/events\/1\/block.*its lines wait for its brief/);
+    // under the person's control a later scene is never offered for writing
+    expect(unwritten({ ...ORDER, control: 'beats' })[1]).toMatchObject({ step: 'settle', try: expect.stringMatching(/on their yes, and not before/) });
+    expect(unwritten({ ...ORDER, control: 'words' })[1].try).toMatch(/the lines are the person's/);
+    for (const c of ['beats', 'words']) expect(unwritten({ ...ORDER, control: c })[1].try).not.toMatch(/script/);
     // once the first is written, the next read briefs the next
     const F = filmOfOrder(ORDER), W = { ...F, scenes: F.scenes.map((S) => (S.id === 'arrival' ? { ...S, script: 'ADA: You sold it.\nJON (ashamed): I did.' } : S)) };
     expect(filmReadout(W, played(W), {}).advice.filter((a) => a.doctor).map((a) => a.scene)).toEqual(['reckoning']);
@@ -134,18 +158,52 @@ describe('the scenario doctor', () => {
     expect(jon.sheet).toMatch(/\/cast\/jon\/sheet/);
     expect(D.try).toMatch(/\/order\/events\/0\/block.*\/scenes\/0\/script/);
     expect(D.grammar).toMatch(/scene-film/);
+    expect(D.method).toBe("get_catalyst({ id: 'draft-doctor', stage: 'lines' })");
     // the second scene's brief joins to the first one's out
     const F = filmOfOrder(ORDER);
     expect(doctorBrief(F, 'reckoning').before).toEqual({ id: 'arrival', notes: ORDER.events[0].notes, out: 'She knows Jon sold it.' });
     expect(() => doctorBrief(F, 'nowhere')).toThrow(/not an event/);
+    // a written neighbour gives the lines the join is made to: the last it says before, the first it says after
+    const W = { ...F, scenes: F.scenes.map((S) => (S.id === 'arrival' ? { ...S, script: 'ADA: One.\n\nJON: Two.\nADA: Three.\nJon turns to Ada.\nJON: Four.' } : S)) };
+    const R = doctorBrief(W, 'reckoning');
+    expect(R.before.ends).toEqual(['ADA: Three.', 'Jon turns to Ada.', 'JON: Four.']);
+    expect(R.after).toEqual({ id: 'parting', notes: 'Ada leaves.', begins: ['ADA: Goodbye.'] });
+  });
+
+  it('shows the points the block names, marked, so what the turn is made of is never held back', () => {
+    const O = { ...ORDER, events: [{ ...ORDER.events[0], block: { ...ORDER.events[0].block, shows: { ada: [5] } } }, ...ORDER.events.slice(1)] };
+    const ada = unwritten(O)[0].doctor.parts.find((P) => P.who === 'ada');
+    expect(ada.shows.find((P) => P.named)).toMatchObject({ n: 5, says: 'Afraid of deep water.' });
+    expect(ada.shows).toHaveLength(1 + SHEET.shown);
+    expect(unwritten(O)[0].doctor.says).toMatch(/name it in the block's shows and read again/);
+    // a place past the sheet's end, or a part with no sheet, is refused with the order, by name
+    expect(orderErrors({ ...ORDER, events: [{ ...ORDER.events[0], block: { shows: { ada: [99] } } }] }).join()).toMatch(/ada's sheet has \d+ points \(not 99\)/);
+    expect(orderErrors({ ...ORDER, events: [{ ...ORDER.events[0], block: { shows: { jon: [1] } } }] }).join()).toMatch(/jon has no sheet yet/);
+    const F = filmOfOrder(O);
+    expect(filmErrors({ ...F, cast: { ...F.cast, ada: { ...F.cast.ada, sheet: ADA.slice(0, 2) } } }).join()).toMatch(/order\.events\[0\]\.block\.shows\.ada/);
+  });
+
+  it('reads back everything written: the scripts in the cut\'s order and each sheet, numbered as a block names its points', () => {
+    const F = filmOfOrder(ORDER), W = filmWords(F);
+    expect(W.scripts).toEqual([{ scene: 'arrival', written: false }, { scene: 'reckoning', written: false }, { scene: 'parting', written: true, script: 'ADA: Goodbye.' }]);
+    expect(Object.keys(W.sheets)).toEqual(['ada']);
+    expect(W.sheets.ada[1]).toEqual({ n: 2, says: 'Wants the deed back.', kind: 'want', basis: 'stated' });
+    expect(W.sheets.ada).toHaveLength(ADA.length);
   });
 
   it('gives the person the control they asked for: the beats settled first, or the lines left to them', () => {
     const beats = unwritten({ ...ORDER, control: 'beats' })[0];
     expect(beats.doctor.step).toBe('settle');
     expect(beats.try).toMatch(/^settle its block with the person first/);
-    expect(beats.doctor.try).toMatch(/agreed: true/);
+    expect(beats.doctor.try).toMatch(/^on the person's yes, and not before: .*agreed: true/);
     expect(beats.doctor.try).not.toMatch(/script/);
+    expect(beats.doctor.method).toMatch(/stage: 'collapse'/);
+    // lines written past the person are said, never refused: under beats a written scene whose block they never agreed
+    const F = filmOfOrder({ ...ORDER, control: 'beats' }), W = { ...F, scenes: F.scenes.map((S) => (S.id === 'arrival' ? { ...S, script: 'ADA: You sold it.' } : S)) };
+    const past = filmReadout(W, played(W), {}).advice.filter((a) => a.id === 'unsettled');
+    expect(past.map((a) => a.scene)).toEqual(['arrival', 'parting']);
+    expect(past[0].try).toMatch(/\/order\/events\/0\/block.*agreed: true.*Lines they wrote themselves stand/);
+    expect(filmReadout(filmOfOrder(ORDER), played(filmOfOrder(ORDER)), {}).advice.some((a) => a.id === 'unsettled')).toBe(false);
     const agreed = { ...ORDER, control: 'beats', events: [{ ...ORDER.events[0], block: { in: 'a', turn: 'b', out: 'c', agreed: true } }, ...ORDER.events.slice(1)] };
     expect(unwritten(agreed)[0].doctor).toMatchObject({ step: 'write', open: [] });
     const words = unwritten({ ...ORDER, control: 'words' })[0];
@@ -165,6 +223,10 @@ describe('the scenario doctor', () => {
     expect(classical.writes.some((w) => w.includes(`${LONG_TAKE} s`))).toBe(true);
     expect(oner.writes.some((w) => w.includes(`${LONG_TAKE} s`))).toBe(false);
     expect(verite.writes[0]).toMatch(/no establishing wide/);
+    // where a face takes a shot the words that are faces are listed; a style that saves no shot for one lists none
+    expect(classical.faces).toEqual(expect.arrayContaining(['worried', 'smug']));
+    expect(verite.faces).toBeUndefined();
+    expect(classical.writes.join(' ')).toMatch(/is a note: kept, never played/);
     // every style of the shelf has its words (one case a procedure: each distinct choice a card makes is said)
     for (const k of ['establish', 'dialogue', 'turn', 'cross']) for (const v of new Set(CAMERA_STYLES.map((C) => C[k]))) {
       const C = CAMERA_STYLES.find((x) => x[k] === v);

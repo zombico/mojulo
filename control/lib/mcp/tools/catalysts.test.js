@@ -866,7 +866,7 @@ describe('staged catalyst reads', () => {
   it('pages the draft doctor in the words the film door reads: its controls, its steps, a sheet\'s kinds and bases', async () => {
     const { CONTROLS, blockStep, BLOCK_PARTS } = await import('../../graph/scenario/block.js');
     const { SHEET_KINDS, SHEET_BASES } = await import('../../graph/scenario/sheet.js');
-    const id = 'draft-doctor', stages = ['start', 'control', 'sheet', 'collapse', 'order', 'doctor', 'lines', 'suture', 'scenes', 'game', 'read'];
+    const id = 'draft-doctor', stages = ['start', 'control', 'sheet', 'collapse', 'shows', 'order', 'doctor', 'lines', 'suture', 'scenes', 'game', 'read'];
     const full = await getCatalystHandler({ id });
     expect([...full.body.matchAll(/^## @([a-z-]+)$/gm)].map(m => m[1])).toEqual(stages);
     const pages = {};

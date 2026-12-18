@@ -598,18 +598,27 @@ agent's or the person's. It hands the writer one scene's worth of what the film 
   board's stamp.
 - **A block** (`block.js`). One scene as an input and an output: `in` what is true as it opens, `turn` the one thing
   that changes, `out` what is true as it closes. It sits on an order's event beside the client's notes. Two scenes
-  join where one's `out` is the next one's `in`.
+  join where one's `out` is the next one's `in`. Its `shows` names the sheet points the scene is made of, by their
+  place on each part's sheet: what the turn reveals, uses or hides behind.
 - **Control**. An order's `control` says how much of the writing the person keeps: `notes` (they see the board),
-  `beats` (they agree each block before its lines: `block.agreed`, set on their yes and by nothing else) or `words`
-  (the lines are theirs, and they are handed the brief).
+  `beats` (they agree each block before its lines: `block.agreed`, set on their yes and by nothing else; beats handed over as settled are that yes) or `words`
+  (the lines are theirs, and they are handed the brief). Nothing is refused: under `beats`, lines written on a block
+  the person never agreed are advised (`unsettled`).
 - **The brief** (`doctor.js`, the film readout's first `unwritten` advice, `doctor`). The block and what is still
-  open; the events either side; each character's few points for this scene, a want and a way of speaking first and
-  the rest on seeded dice, so another scene shows other points of the same sheet; and the camera.
+  open; the events either side, with the lines a written one ends on or begins with; each character's points for
+  this scene; and the camera. The points are the ones the block names, always, and beside them colour thrown on
+  seeded dice (a want and ways of speaking first), so another scene shows other points of the same sheet. A `secret`
+  is never thrown: it is shown only where a block names it.
 - **The camera is said before the words.** The brief's `camera.writes` turns the scene's camera style (its card,
   `actor/camera-styles.js`) and the director's notes (`actor/notes.js`) into rules for the writer: which line earns
   the close-up, what a cross does to the cut, how long a line may run, where a slow motion may sit. They are the
   same rules the coverage shoots by and the notes advise on, read from the same tables, said first instead of after.
-- **One scene at a time.** Only the first unwritten event is briefed. Write it and the next read briefs the next.
+  `camera.faces` lists the words a line's face can be, and the rules say that action the screenplay has no direction
+  for is a note, kept and never played.
+- **One scene at a time.** Only the first unwritten event is briefed. Write it and the next read briefs the next. A
+  later one says only what its block waits on, so every block can be settled before the first line is written.
+- **Read back.** `film: { ref, read: 'scripts' }` returns every script in the cut's order and every sheet
+  (`filmWords`): what the joins are mended from.
 
 The method around it, from a pile of ideas to scenes that join, is the `draft-doctor` catalyst. A talk scene in a
 level takes the sheets and is written the same way; the readout briefs only a film's scenes today.

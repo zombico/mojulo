@@ -48,6 +48,9 @@ const WORD = /^[a-z][a-z0-9_-]{0,31}$/;
 const PART_KEYS = ['persona', 'hero', 'register', 'style', 'role', 'height', 'sheet'];
 const isPlain = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 
+/** How many points each part in an event has on its sheet (0 with none): what a block's `shows` is read against */
+const sheetSizes = (cast, who) => (isPlain(cast) ? Object.fromEntries((Array.isArray(who) ? who : Object.keys(cast)).filter((w) => typeof w === 'string' && Object.hasOwn(cast, w)).map((w) => [w, Array.isArray(cast[w]?.sheet) ? cast[w].sheet.length : 0])) : null);
+
 /** Error lines for an ask (see the header) */
 export function orderErrors(O) {
   const shape = 'an order is { cast: { <who>: <ref> }, places?: { <id>: <ref> }, events: [{ id, notes, place?, who? }], from?, for?, look?, deliver? }';
@@ -78,7 +81,7 @@ export function orderErrors(O) {
       else seen.add(E.id);
       if (typeof E.notes !== 'string' || !E.notes.trim()) errs.push(`${at}.notes: what happens, in the client's words`);
       if (E.moment !== undefined && O.dramaturgy === undefined) errs.push(at + ': moment needs order.dramaturgy');
-      if (E.block !== undefined) errs.push(...blockErrors(E.block, `${at}.block`));
+      if (E.block !== undefined) errs.push(...blockErrors(E.block, `${at}.block`, sheetSizes(O.cast, E.who)));
       if (E.cinematic !== undefined) {
         if (E.script !== undefined) errs.push(at + ': cinematic replaces script');
         try { direct(E.cinematic, E.who ?? Object.keys(O.cast ?? {})); } catch (e) { errs.push(at + ': ' + e.message); }
@@ -133,7 +136,7 @@ export function orderBriefErrors(B, F) {
   if (extra.length) errs.push(`order takes ${BRIEF_KEYS.join(', ')} (not ${extra.join(', ')})`);
   if (!DELIVERIES.includes(B.deliver)) errs.push(`order.deliver: ${DELIVERIES.join(' | ')}`);
   errs.push(...controlErrors(B.control, 'order.control'));
-  if (Array.isArray(B.events)) B.events.forEach((E, i) => { if (isPlain(E) && E.block !== undefined) errs.push(...blockErrors(E.block, `order.events[${i}].block`)); });
+  if (Array.isArray(B.events)) B.events.forEach((E, i) => { if (isPlain(E) && E.block !== undefined) errs.push(...blockErrors(E.block, `order.events[${i}].block`, sheetSizes(F?.cast, E.who))); });
   if (!Array.isArray(B.events) || !B.events.length || B.events.some((E) => !isPlain(E) || typeof E.id !== 'string' || typeof E.notes !== 'string' || !Array.isArray(E.who))) errs.push('order.events: [{ id, notes, place?, who }], the client\'s events');
   else { const ids = new Set((Array.isArray(F?.scenes) ? F.scenes : []).map((S) => S?.id)); for (const E of B.events) if (!ids.has(E.id)) errs.push(`order.events: event '${E.id}' has no scene (a scene of that id plays it)`); }
   if (!errs.length && B.dramaturgy !== undefined) {

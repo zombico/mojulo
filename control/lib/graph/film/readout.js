@@ -21,7 +21,8 @@ import { DEPARTMENTS, ADVICE_HOME, departmentWaves, departmentStates } from './d
 import { sceneOrder, sceneStamp } from './film.js';
 import { orderReadout, isDraft } from './order.js';
 import { proposeLocation } from './location.js';
-import { doctorBrief } from '../scenario/doctor.js';
+import { doctorBrief, blockAsk } from '../scenario/doctor.js';
+import { blockStep } from '../scenario/block.js';
 
 const r3 = (v) => Math.round(v * 1000) / 1000;
 
@@ -55,11 +56,22 @@ export function filmReadout(F, played, { approvals = {}, made = {}, ref = null, 
   // (a film made to order: an event the client gave as notes only still plays its holding screenplay)
   // The first of them in the order carries the scenario doctor's brief (scenario/doctor.js): one block is written at a
   // time, from what this scene needs and no more; the next read briefs the next
-  let briefed = false;
+  let briefed = null;
   for (const E of F.order?.events ?? []) if (isDraft(F, E.id)) {
-    const doctor = briefed ? null : doctorBrief(F, E.id);
-    briefed = true;
-    advice.push({ id: 'unwritten', scene: E.id, says: `scene ${E.id} is not written yet. The client's notes: ${E.notes}`, try: doctor ? `${doctor.step === 'write' ? 'write it from the doctor\'s brief' : doctor.step === 'settle' ? 'settle its block with the person first' : 'the lines are the person\'s: hand them the doctor\'s brief'}: ${doctor.try}` : `write its screenplay from the notes: film: { ref, patch: [{ op: 'set', path: '/scenes/${F.scenes.findIndex((s) => s.id === E.id)}/script', value: 'NAME: the line …' }] }`, ...(doctor ? { doctor } : {}) });
+    if (briefed) {
+      // (a later one says only what its block waits on: every block can be settled before the first line is written)
+      const ask = blockAsk(F, E.id);
+      advice.push({ id: 'unwritten', scene: E.id, says: `scene ${E.id} is not written yet: it is briefed once ${briefed} is written, a scene at a time. The client's notes: ${E.notes}`, step: ask.step, try: ask.try });
+      continue;
+    }
+    const doctor = doctorBrief(F, E.id);
+    briefed = E.id;
+    advice.push({ id: 'unwritten', scene: E.id, says: `scene ${E.id} is not written yet. The client's notes: ${E.notes}`, try: `${doctor.step === 'write' ? 'write it from the doctor\'s brief' : doctor.step === 'settle' ? 'settle its block with the person first' : 'the lines are the person\'s: hand them the doctor\'s brief'}: ${doctor.try}`, doctor });
+  }
+  // (the person settles this film's beats: a scene with lines and no agreed block went past them)
+  if (F.order?.control === 'beats') for (const [i, E] of F.order.events.entries()) {
+    if (isDraft(F, E.id) || E.directed || F.scenes.find((s) => s.id === E.id)?.cinematic || blockStep('beats', E.block) !== 'settle') continue;
+    advice.push({ id: 'unsettled', scene: E.id, says: `scene ${E.id} has lines, but the person settles this film's beats and its in, turn and out were never agreed`, try: `say its block back to them; on their yes: film: { ref, patch: [{ op: 'set', path: '/order/events/${i}/block', value: { in: '…', turn: '…', out: '…', agreed: true } }] }. Lines they wrote themselves stand as written` });
   }
   // THE SET DEPARTMENT'S LOCATION JOB (film/location.js): a scene with no set plays on a bare stage; where its words
   // name a place (a client's notes on the event, else its script), the place is proposed, with the hour they name

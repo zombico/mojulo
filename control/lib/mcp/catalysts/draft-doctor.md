@@ -23,39 +23,43 @@ Keep four things apart: who the people are, what each scene does, its lines, how
 
 ## @control
 
-Ask the person once how much of the writing they keep. notes: they give notes and see the board. beats: they agree each scene's in, turn and out before its lines. words: the lines are theirs and you only brief. That is the order's control. Unsure? notes. Read 'sheet'.
+Ask the person once how much of the writing they keep. notes: they give notes and see the board. beats: they agree each scene's in, turn and out before its lines. words: the lines are theirs and you only brief. That is the order's control. Unsure? notes. Beats they hand you as settled are agreed already. Read 'sheet'.
 
 ## @sheet
 
-Give each speaker a sheet of 8 to 20 loose points, far more than a scene shows: backstory, likes, a habit, a fear, a secret. Include a want and a way of speaking (kind want, speech). basis stated is the person's own words: never rewrite it. inferred is yours. Shape: film-studio card. Read 'collapse'.
+Give each speaker a sheet of loose points, more than a scene shows: who they are, never what happens. The person's material first (basis stated: their words, never rewritten). Then your readings (inferred): a want, two ways of speaking (kind want, speech), habits, a fear. Invent no history for a character that is theirs: a short sheet is fine. Shape: film-studio card. Read 'collapse'.
 
 ## @collapse
 
-Turn the pile of ideas into events, a scene each. Give each its notes and a block: in (true as it opens), turn (the one thing that changes), out (true as it closes). One turn a scene: a second turn is a second event. Each out is the next in. Set aside ideas no block needs. Read 'order'.
+Turn the ideas into events, a scene each. The person's own beats stay whole in an event's notes. Give each a block: in (true as it opens), turn (the one thing that changes), out (true as it closes), each up to 240 letters. One turn a scene. A scene of theirs with two stays one: block the turn its lines serve and say so. Each out is the next in. Read 'shows'.
+
+## @shows
+
+Add block.shows: {<who>:[n]}, the sheet points this scene is made of, n counted from 1 on that sheet: what its turn reveals, uses or hides behind. They are always in the brief. A secret is shown only where a block names it. The doctor adds a want, ways of speaking and a few more on the dice. A scene already written is an event with its script: never rewritten, it gives the next its before. Read 'order'.
 
 ## @order
 
-Send forge_motion({film:{order:{cast,places,events,control}}}). cast.<who> is a ref or {persona|hero,sheet}. An event is {id,notes,block,who,place}. Keep the film ref. Choose the camera before the words: patch /camera (classical, verite, oner and more on the film-studio card). Read 'doctor'.
+Send forge_motion({film:{order:{cast,places,events,control}}}). cast.<who> is a ref or {persona|hero,sheet}. An event is {id,notes,block,who?,place?}. No dramaturgy yet: with it an unwritten event plays silent and is never briefed. Keep the film ref. Choose the camera before the words: patch /camera (classical, verite, oner and more on the film-studio card). Read 'doctor'.
 
 ## @doctor
 
-Read forge_motion({film:{ref}}). The first unwritten advice carries doctor, one scene's brief. Follow doctor.step. write: say the open parts of the block, then the lines. settle: get the person's yes on the block first. theirs: hand them the brief. Patch as doctor.try says. Read 'lines'.
+Read forge_motion({film:{ref}}). The first unwritten advice carries doctor, one scene's brief; later ones say what their block waits on. Follow doctor.step. write: say the open parts of the block, then the lines. settle: get the person's yes on the block first. theirs: hand them the brief. Patch as doctor.try says. Read 'lines'.
 
 ## @lines
 
-Write to doctor.camera.writes. Show only each part's shows points. One line with a face, NAME (emotion):, on the turn. A cross where the scene changes. Nobody states their feeling or the block. Let two wants collide. Short lines. A speech point shapes how they talk: it is never a catchphrase. Grammar: scene-film card. Reread for the next scene. Read 'suture'.
+Write to doctor.camera.writes: it says if a line takes a face, NAME (emotion):, and camera.faces lists those words. Named shows points are the scene's matter, the rest colour. A missing point: name it in block.shows, read again. Nobody says how they feel. Let two wants collide. Few lines, short. A speech point shapes how they talk: never a catchphrase. Reread for the next scene. Read 'suture'.
 
 ## @suture
 
-When every event is written, read the scripts in order as one. Mend only the joins: the last lines of a scene and the first of the next. Each out must be seen or heard before the next in relies on it. Cut a line that repeats the scene before. Leave agreed blocks and stated lines alone. Read 'scenes'.
+When every event is written, read forge_motion({film:{ref,read:'scripts'}}): every script in order, and the sheets. Mend only the joins: the last lines of a scene and the first of the next. Each out must be seen or heard before the next in relies on it. Cut a line that repeats the scene before. Leave agreed blocks and stated lines alone. Read 'scenes'.
 
 ## @scenes
 
-Join the scenes to what surrounds them. Film: edit.order, and order.dramaturgy with each event's moment (opens, resolves) so a question raised is answered. Game: the flow's cinematic step for the film, and the flags a story moment sets and a later one reads (gameworld-story card). Read 'read'.
+Join the scenes to what surrounds them. Film: edit.order; now that every event is written, patch /order/dramaturgy and each event's moment (opens, resolves) so a question raised is answered. Game: the flow's cinematic step for the film, and the flags a story moment sets and a later one reads (gameworld-story card). Read 'read'.
 
 ## @game
 
-A talk scene in a level is a story moment whose beats hold a script (gameworld-story and ui-scenes cards). Keep sheets at characters.cast.<id>.sheet and characters.hero.sheet. Make the block yourself: in, turn, out, three points a speaker. A choice, a wait or a shot between two scripts is the join. Read 'lines'.
+A talk scene in a level is a story moment whose beats hold a script (gameworld-story and ui-scenes cards). Keep sheets at characters.cast.<id>.sheet and characters.hero.sheet. No brief comes here: make the block yourself (in, turn, out) and pick the points it is made of, a few a speaker. A choice, a wait or a shot between two scripts is the join. Read 'lines'.
 
 ## @read
 

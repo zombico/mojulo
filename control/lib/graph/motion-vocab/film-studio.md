@@ -135,7 +135,7 @@ Notes alone make a thin scene. An order may hand over three more things, each op
 
 ```
 cast:    { ada: { persona: 'sk_…', sheet: ['Grew up on the ferries.', { says: 'Wants the deed back.', kind: 'want', basis: 'stated' }] } },
-events:  [{ id: 'arrival', notes: '…', block: { in: 'Ada thinks the deed is safe.', turn: 'Jon says he sold it.', out: 'She knows, and will not forgive it.' } }],
+events:  [{ id: 'arrival', notes: '…', block: { in: 'Ada thinks the deed is safe.', turn: 'Jon says he sold it.', out: 'She knows, and will not forgive it.', shows: { ada: [2] } } }],
 control: 'beats'
 ```
 
@@ -146,19 +146,33 @@ control: 'beats'
   question), `inferred` (your reading, theirs to overrule). A sheet is played by nothing: a board's approval never
   goes stale with it.
 - **A block** (`events[].block`): the scene as an input and an output. `in` what is true as it opens, `turn` the one
-  thing that changes, `out` what is true as it closes. One scene's `out` is the next one's `in`.
+  thing that changes, `out` what is true as it closes, each up to 240 letters. One scene's `out` is the next one's
+  `in`. The person's own beat list stays whole in the event's `notes`; the block is what the scene does about it.
+  `shows: { <who>: [n, …] }` names the points of each part's sheet the scene is made of, by their place on the sheet
+  counted from 1: what the turn reveals, uses or hides behind. They are always in the scene's brief. A `secret` is
+  shown nowhere else.
 - **`control`**: how much of the writing the person keeps. `notes` (the default): they gave the notes, the block and
   the lines are written for them, they see the board. `beats`: they agree each scene's in, turn and out before a line
-  is written (`block.agreed: true`, set on their yes and by nothing else). `words`: the lines are theirs; hand them the
-  brief and keep what they write as written.
+  is written (`block.agreed: true`, set on their yes and by nothing else; beats they hand over as settled are that
+  yes, and you tell them how your block reads them). `words`: the lines are theirs; hand them the
+  brief and keep what they write as written. Under `beats` a scene with lines and no agreed block is advised
+  (`unsettled`). Give an order no `dramaturgy` while a person keeps control: with it an event with no script is
+  directed as a silent scene and is never briefed. Patch it in once the scenes are written.
 - **The doctor's brief.** The readout's first `unwritten` advice carries `doctor`: what that one scene is written
   from. Its `step` says what the scene waits on (`write`, `settle` with the person, `theirs`), `says` what to do.
   `block` and `open` are the in, turn and out as far as they are said. `before` and `after` are the events either
-  side, the joins to hold. `parts` gives each character's few points for this scene (`shows`; `holds` counts the ones
-  kept back), `camera` how the scene will be shot and what that asks of the writing (which line earns the close-up,
-  what a cross does to the cut, how long a line may run), `drama` its beat of the order's dramaturgy. One scene is
-  briefed at a time; write it and the next read briefs the next. Patch a sheet at `/cast/<who>/sheet` and a block at
-  `/order/events/<n>/block`.
+  side, the joins to hold: where one is written, the lines it `ends` on or `begins` with. `parts` gives each
+  character's points for this scene (`shows`: the ones the block names are marked `named`, the others are colour
+  thrown on the dice, a want and ways of speaking first; `holds` counts the ones kept back). `camera` is how the
+  scene will be shot and what that asks of the writing (which line earns the close-up, what a cross does to the cut,
+  how long a line may run, that action with no direction of its own is a note and is not played), and `camera.faces`
+  the words a line's face can be: any other word in the parentheses is a note and takes no close-up. `drama` is its
+  beat of the order's dramaturgy. One scene is briefed at a time; write it and the next read briefs the next. A later
+  unwritten event says only what its block waits on (`step`), so every block can be settled before the first line.
+  Patch a sheet at `/cast/<who>/sheet` and a block at `/order/events/<n>/block`.
+- **Reading the words back.** `film: { ref, read: 'scripts' }` answers the readout with `scripts` (each scene's
+  script in the cut's order; an unwritten one has none) and `sheets` (each part's whole sheet, its points numbered
+  as `shows` names them). A plain `{ ref }` read carries neither.
 - The whole method, from a pile of ideas to scenes that join: `get_catalyst({ id: 'draft-doctor', stage: 'start' })`.
 
 ## Approve, then run

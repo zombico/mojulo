@@ -13,17 +13,21 @@
  *
  *   sheetErrors(v, at)     → error lines (empty = valid)
  *   readSheet(v, at)       → [{ says, kind?, basis? }], or throws, teaching
- *   pickPoints(sheet, { seed, key, n }) → [{ n, says, kind?, basis? }]: the few points ONE block shows, the rest held
- *                          back: a want and a way of speaking where the sheet has them, then others on the seed's
- *                          dice; `n` each point's place on the sheet, counted from 1. The same sheet, seed and key give
- *                          the same points; another key (another block) gives others
+ *   pickPoints(sheet, { seed, key, show }) → [{ n, says, kind?, basis?, named? }]: the points ONE block shows, the
+ *                          rest held back. `show` is the places (counted from 1) the block names, block.js `shows`:
+ *                          what the scene is made of, always shown and marked `named`. To them the dice add colour:
+ *                          a want, up to SHEET.speech ways of speaking, then others until SHEET.shown are added. A
+ *                          `secret` is never thrown: it is shown only where a block names it. `n` is each point's
+ *                          place on the sheet. The same sheet, seed and key give the same points; another key (another
+ *                          block) gives others
  *
  * Pure and deterministic.
  */
 import { streamOf } from '../city/plan/dice.js';
 
-/** the most points a sheet holds, the longest point (letters), the points one block shows */
-export const SHEET = Object.freeze({ points: 60, says: 240, shown: 3 });
+/** the most points a sheet holds, the longest point (letters), the points the dice add to a block's own, the ways of
+ *  speaking among them */
+export const SHEET = Object.freeze({ points: 60, says: 240, shown: 4, speech: 2 });
 export const SHEET_KINDS = Object.freeze(['want', 'fear', 'speech', 'habit', 'like', 'dislike', 'past', 'bond', 'trait', 'secret']);
 export const SHEET_BASES = Object.freeze(['stated', 'asked', 'inferred']);
 const POINT_KEYS = ['says', 'kind', 'basis'];
@@ -55,12 +59,15 @@ export function readSheet(v, at = 'sheet') {
 }
 
 /** The points one block shows (see the header) */
-export function pickPoints(sheet, { seed = 0, key = '', n = SHEET.shown } = {}) {
+export function pickPoints(sheet, { seed = 0, key = '', show = [] } = {}) {
   const points = readSheet(sheet).map((P, i) => ({ n: i + 1, ...P }));
-  const roll = streamOf(seed, 'sheet', key), left = [...points], out = [];
-  const take = (pool) => { const P = pool[Math.floor(roll() * pool.length)]; left.splice(left.indexOf(P), 1); out.push(P); };
-  // (a die is thrown for each kind whether or not the sheet holds it, so adding a want never moves the others)
-  for (const kind of ['want', 'speech']) { const pool = left.filter((P) => P.kind === kind); if (pool.length && out.length < n) take(pool); else roll(); }
-  while (out.length < n && left.length) take(left);
+  const named = [...new Set(show)].filter((k) => Number.isInteger(k) && k >= 1 && k <= points.length);
+  const out = named.map((k) => ({ ...points[k - 1], named: true }));
+  const roll = streamOf(seed, 'sheet', key), left = points.filter((P) => !named.includes(P.n) && P.kind !== 'secret');
+  let added = 0;
+  const take = (pool) => { const P = pool[Math.floor(roll() * pool.length)]; left.splice(left.indexOf(P), 1); out.push(P); added += 1; };
+  // (a die is thrown for each of these whether or not the sheet holds one, so adding a want never moves the others)
+  for (const kind of ['want', ...Array(SHEET.speech).fill('speech')]) { const pool = left.filter((P) => P.kind === kind); if (pool.length) take(pool); else roll(); }
+  while (added < SHEET.shown && left.length) take(left);
   return out.sort((a, b) => a.n - b.n);
 }
