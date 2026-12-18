@@ -7,7 +7,7 @@ import yokeR from '../../out/yokeR.stl'
 import cfg from '../../design.json'
 import spec from '../../../rs04.json'
 const $=id=>document.getElementById(id),pi=Math.PI
-export async function assemble(){
+export async function assemble(withHips=true){
   const R=new T.WebGPURenderer({canvas:$('art'),antialias:true,alpha:true})
   await R.init()
   $('api').textContent=R.backend.isWebGPUBackend?'WebGPU':'WebGL 2'
@@ -63,7 +63,7 @@ export async function assemble(){
     return mesh(scene,new STLLoader().parse(bytes.slice().buffer),mat(color,.46))
   }
   part(adapter,0x2c6770);part(frame,0x92a5ae);part(riser,0x506877)
-  for(const k of [1,-1]){
+  if(withHips)for(const k of [1,-1]){
     drive(true,k).housing.position.set(Rx,k*H,0)
     drive(false,k).housing.position.set(0,k*P,0)
     part(k>0?yokeL:yokeR,0xdd813c)
