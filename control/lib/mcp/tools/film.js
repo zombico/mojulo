@@ -30,9 +30,10 @@
  *
  * A scene's recorded lines and dubs are bound when written (scene-voice.js): the row keeps them bound.
  */
-import { mkdirSync, writeFileSync, existsSync, readFileSync } from 'node:fs';
+import { statSync, mkdirSync, writeFileSync, existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
+import { sceneLook } from '@/lib/graph/scene/studio-looks.js';
 import { readFilm, sceneScreenplay, sceneOrder, sceneStamp, setRef, setAsk, isRoomAsk, FILM_KIND, isFilmKind, FILM_MANUAL } from '@/lib/graph/film/film.js';
 import { filmReadout, orderStamp } from '@/lib/graph/film/readout.js';
 import { reflowFilm } from '@/lib/graph/film/dramaturgy.js';
@@ -208,21 +209,22 @@ async function writeCut(run, cut, { title, fps, frameAligned }) {
   const { animaticSegments, animaticFrameSvg } = await import('@/lib/graph/actor/storyboard.js');
   const { encodeStitchMp4 } = await import('@/lib/motion/encode-mp4');
   const clips = [], placed = [];
+  const selectable = cut.some(c => c.sound?.audio || Object.keys(c.sound?.dubs ?? {}).length);
   let at = 0;
   for (const c of cut) {
     const segs = frameAligned(animaticSegments(c.board), fps), len = segs.reduce((a, g) => a + g.seconds, 0);
-    for (const g of segs) clips.push({ frameSvgs: [animaticFrameSvg(c.board, g, { width: 640, height: 360 })], fps: 1 / g.seconds, title });
+    for (const g of segs) clips.push({ frameSvgs: [animaticFrameSvg(c.board, selectable ? { ...g, caption: '' } : g, { width: 640, height: 360 })], fps: 1 / g.seconds, title });
     placed.push({ ...c, at, len });
     at += len;
   }
   const mp4 = path.join(run.dir, 'motion.mp4'), enc = await encodeStitchMp4(clips, mp4, { fps, width: 960, bg: '#000000' });
-  const tracks = await cutSound(run, placed, at, mp4, { fps, seconds: enc.durationSec });
-  return { mp4: `${run.url}motion.mp4`, seconds: r3(at), bytes: enc.bytes, scenes: placed.map((p) => ({ id: p.id, at: r3(p.at), seconds: r3(p.len) })), ...(tracks ? { tracks } : {}) };
+  const tracks = await cutSound(run, placed, at, mp4, { title, fps, seconds: enc.durationSec });
+  return { mp4: `${run.url}motion.mp4`, seconds: r3(at), bytes: tracks ? statSync(mp4).size : enc.bytes, scenes: placed.map((p) => ({ id: p.id, at: r3(p.at), seconds: r3(p.len) })), ...(tracks ? { tracks } : {}) };
 }
 
 /** A cut's sound: each scene's track at its place (`placed`: [{ id, at, len, dir, sound, plan, prep }]), a dub's falling
  * back to the scene's own voice, then silence; the captions joined the same way; muxed into `mp4` as tagged tracks */
-async function cutSound(run, placed, at, mp4, { fps, seconds }) {
+async function cutSound(run, placed, at, mp4, { title, fps, seconds }) {
   const { voiceCaptions, screenClock, VOICE_RATE, muxSound } = await import('@/lib/mcp/tools/scene-voice.js');
   const { decodeWav } = await import('@/lib/graph/face-acting/recordings.js');
   const { writeWavMono } = await import('@/lib/graph/beats/beats-song-dsp.js');
@@ -239,8 +241,10 @@ async function cutSound(run, placed, at, mp4, { fps, seconds }) {
     }
     return writeWavMono(out, VOICE_RATE);
   };
+  const languages = {};
   const captions = (locale) => {
     const cues = placed.flatMap((p) => voiceCaptions(p.plan.S, p.plan.coverage, { fps, dub: locale ? p.prep.screenplay.dub?.[locale] ?? null : null, screen: screenClock(p.plan.S, p.plan.coverage, fps) }).cues.map((q) => ({ ...q, start: r3(q.start + p.at), end: r3(Math.min(q.end, p.len) + p.at) })));
+    languages[locale ?? 'en'] = cues;
     return { srt: srt(cues), vtt: vtt(cues) };
   };
   const sound = {};
@@ -254,8 +258,16 @@ async function cutSound(run, placed, at, mp4, { fps, seconds }) {
       sound.dubs[L] = { audio: `voice.${L}.wav`, captions: `captions.${L}.srt` };
     }
     if (!locales.length) delete sound.dubs;
+    const chapters = placed.map(p => ({ start:r3(p.at), end:r3(p.at+p.len), text:p.id }));
+    writeFileSync(path.join(run.dir, 'chapters.vtt'), vtt(chapters));
+    writeFileSync(path.join(run.dir, 'transcript.json'), JSON.stringify({seconds, fps, chapters, languages}, null, 2));
   }
-  return Object.keys(sound).length ? muxSound(mp4, sound, { dir: run.dir, seconds }) : null;
+  if (!Object.keys(sound).length) return null;
+  const tracks = await muxSound(mp4, sound, { dir: run.dir, seconds });
+  const { narrationPlayer } = await import('@/lib/graph/film/narration-player.js');
+  const audio = { ...(sound.audio ? { en:{audio:sound.audio,captions:sound.captions} } : {}), ...sound.dubs };
+  writeFileSync(path.join(run.dir, 'listen.html'), narrationPlayer({title, languages, audio}));
+  return { ...tracks, player:run.url+'listen.html', transcript: run.url+'transcript.json', chapters: run.url+'chapters.vtt' };
 }
 
 /** cut.py — constant text: the scenes' renders joined in the film's order in Blender's sequencer, their sound with them */
@@ -340,11 +352,13 @@ async function runBlender(row, F, played, ids) {
     if (scenes[id]?.stamp === stamp && scenes[id]?.pack === SCENE_PACK_REV && existsSync(path.join(dir, 'scene.json'))) { out[id] = { kept: true }; continue; }
     if (Date.now() - t0 > budget) { pending.push(id); continue; }
     const film = await writeSceneFilm({ outDir: dir, screenplay: sceneScreenplay(F, id), getRow, title: packTitle(`${title} ${id}`), style: F.style ?? null, grain: F.grain ?? null, grade: F.grade ?? null, fps, prepared: P.prep, cache, render: F.render ?? null });
+    // Include direction in the pack hash so a changed look expires rendered frames.
+    writeFileSync(path.join(dir, 'studio-look.json'), JSON.stringify({ look: sceneLook(F, F.scenes.find(s => s.id === id)) }));
     scenes[id] = { stamp, pack: SCENE_PACK_REV, at: new Date().toISOString() };
     out[id] = { actors: Object.fromEntries(Object.entries(film.actors).map(([w, A]) => [w, { seconds: A.seconds, plays: A.plays }])), files: film.files.length };
   }
   const order = sceneOrder(F);
-  writeFileSync(path.join(run.dir, 'film.json'), `${JSON.stringify({ source: 'mojulo', title, fps, look: F.look ?? 'film', order }, null, 2)}\n`);
+  writeFileSync(path.join(run.dir, 'film.json'), `${JSON.stringify({ source: 'mojulo', title, fps, look: F.look ?? 'film', sceneLooks: Object.fromEntries(F.scenes.map(s => [s.id, sceneLook(F,s)])), order }, null, 2)}\n`);
   writeFileSync(path.join(run.dir, 'cut.py'), cutPy());
   writeFileSync(path.join(run.dir, 'FILM.md'), `# ${title} — a mojulo film for Blender\n\n${order.length} scenes, each its own Blender film pack under \`scenes/<id>/blender/\` (its SCENE.md says how to build and render it). Build each, render each (\`film_render.py -- --preset draft\` or \`final\`), then join them:\n\n    <blender> -b --python cut.py -- --preset draft\n\n${order.map((id) => `- ${id}: ${scenes[id] ? `made ${scenes[id].at}` : pending.includes(id) ? 'pending (the next run makes it)' : 'not made'}`).join('\n')}\n\nThe look is ${F.look ?? 'film'}: \`look.py -- --look ${F.look ?? 'film'}\` in each scene.\n`);
   await fileRun(row, run, title, { scenes: order, pending });
@@ -369,7 +383,7 @@ async function runNative(row, F, played, ids) {
     mkdirSync(dir, { recursive: true });
     // (each scene's video is silent: the cut lays the film's sound, scene by scene, as the animatic's is laid)
     // (a take too long for what is left of the budget is shot as far as it goes: its frames stay, the next call goes on)
-    const N = await writeNativeFilm({ dir, prepared: P.prep, plan: P.plan, getRow, title: packTitle(`${title} ${id}`), fps, mux: false, stamp, budgetMs: Math.max(NATIVE_FLOOR_MS, budget - (Date.now() - t0)) });
+    const N = await writeNativeFilm({ dir, look: sceneLook(F, F.scenes.find(s => s.id === id)), prepared: P.prep, plan: P.plan, getRow, title: packTitle(`${title} ${id}`), fps, mux: false, stamp, budgetMs: Math.max(NATIVE_FLOOR_MS, budget - (Date.now() - t0)) });
     for (const a of N.advice) advice.push({ ...a, scene: id });
     if (N.pending) { pending.push(id); out[id] = { pending: N.pending, took: N.took }; continue; }
     writeFileSync(record(id), `${JSON.stringify({ stamp, rev: NATIVE_REV, seconds: N.seconds, frames: N.frames, fps, shots: N.shots, ...(N.sound ? { sound: N.sound } : {}) }, null, 2)}\n`);
@@ -388,7 +402,7 @@ async function runNative(row, F, played, ids) {
     writeFileSync(list, placed.map((p) => `file '${path.join('scenes', p.id, 'film.mp4')}'`).join('\n') + '\n');
     // (the scenes are one encode: joined without another)
     await runFfmpeg(await resolveFfmpeg(), ['-y', '-f', 'concat', '-safe', '0', '-i', list, '-c', 'copy', '-movflags', '+faststart', mp4]);
-    const tracks = await cutSound(run, placed, at, mp4, { fps, seconds: at });
+    const tracks = await cutSound(run, placed, at, mp4, { title, fps, seconds: at });
     cut = { mp4: `${run.url}motion.mp4`, file: mp4, seconds: r3(at), scenes: placed.map((p) => ({ id: p.id, at: r3(p.at), seconds: r3(p.len) })), ...(tracks ? { tracks } : {}) };
   }
   await fileRun(row, run, title, { scenes: order, pending, ...(cut ? { durationSec: cut.seconds, fps } : {}) });
@@ -398,7 +412,15 @@ async function runNative(row, F, played, ids) {
 /** forge_motion's `film` argument (see the header) */
 export async function filmHandler(arg) {
   if (!isPlain(arg)) throw new Error(`film: { write } | { order } | { ref, patch } | { ref, approve } | { ref, run } | { ref, deliver } | { ordered_by } | { ref } (${FILM_MANUAL})`);
+  if (isPlain(arg.narration) && arg.narration.timeline !== undefined) {
+    if (Object.keys(arg).length !== 1) throw Error('A timed narration takes no other film arguments');
+    const { narrateTimeline } = await import('@/lib/mcp/tools/film-narration.js');
+    return narrateTimeline(arg.narration);
+  }
   const { SketchRepository, getRow, outcomeUrlFor, outcomeDirFor } = await store();
+  if (arg.narration !== undefined && (!arg.ref || Object.keys(arg).some(k => !['ref','narration','run'].includes(k)) ||
+      (arg.run !== undefined && (!FILM_RUNS.includes(arg.run) || arg.narration?.mode !== 'render'))))
+    throw Error('film.narration requires a saved film ref. Only render may include a run.');
   // ── a client asking what it has ordered: every film made to its order, and how far each has got ──
   if (arg.ordered_by !== undefined) {
     if (typeof arg.ordered_by !== 'string' || !arg.ordered_by) throw new Error('film: ordered_by is the client\'s ref (the game or gameworld that ordered)');
@@ -416,7 +438,7 @@ export async function filmHandler(arg) {
     delete arg.order;
   }
   const { applyManifestPatch } = await import('@/lib/mcp/tools/manifest-patch.js');
-  const extra = Object.keys(arg).filter((k) => !['ref', 'write', 'patch', 'approve', 'run', 'scenes', 'title', 'deliver'].includes(k));
+  const extra = Object.keys(arg).filter((k) => !['ref', 'write', 'patch', 'approve', 'run', 'scenes', 'title', 'deliver', 'narration'].includes(k));
   if (extra.length) throw new Error(`film takes ref, write, order, patch, approve, run, deliver, ordered_by, scenes, title (not ${extra.join(', ')}; ${FILM_MANUAL})`);
   if (arg.write !== undefined && arg.patch !== undefined) throw new Error('film: write or patch, not both');
   let row = arg.ref ? getRow(arg.ref) : null;
@@ -471,6 +493,20 @@ export async function filmHandler(arg) {
     if (row) { SketchRepository.update({ ref: row.ref, manifest, ...(arg.title ? { title } : {}) }); did.push(arg.write !== undefined ? 'rewritten' : 'patched'); }
     else { row = SketchRepository.create({ title, manifest }); did.push('written'); }
     row = getRow(row.ref);
+  }
+  let narration;
+  if (arg.narration !== undefined) {
+    const { narrateFilm } = await import('@/lib/mcp/tools/film-narration.js');
+    const { film, report } = await narrateFilm(row.manifest.film, arg.narration);
+    narration = report;
+    if (report.mode === 'preview') return { ok:true, ref:row.ref, narration };
+    if (JSON.stringify(getRow(row.ref)?.manifest) !== JSON.stringify(row.manifest))
+      throw Error('Film changed during synthesis. Read it again before applying narration.');
+    if (report.cues.some(c => c.action === 'synthesize')) {
+      SketchRepository.update({ ref:row.ref, manifest:{ ...row.manifest, film } });
+      row = getRow(row.ref);
+      did.push('narrated');
+    }
   }
   const F = row.manifest.film;
   // ── approve ──
@@ -542,6 +578,7 @@ export async function filmHandler(arg) {
   }
   const readout = filmReadout(F, played, { sets: setsOf(F, getRow), approvals: row.manifest.approvals ?? {}, made: row.manifest.made ?? {}, ref: row.ref, progress });
   return {
+    ...(narration ? { narration } : {}),
     ...(progress ? { render: progress } : {}),
     ok: true, ref: row.ref, url: `/sketches/${encodeURIComponent(row.ref)}`, ...(did.length ? { did } : {}), ...(ran ? { ran } : {}), ...(delivery ? { delivery } : {}),
     ...readout,

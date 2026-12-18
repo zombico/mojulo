@@ -4,21 +4,9 @@ import { gzipSync } from 'node:zlib';
 import { join } from 'node:path';
 import { writeFileSync } from 'node:fs';
 
-export function reduceLight(src, [w, h, d]) {
-  const dst = Buffer.alloc(w * h * d / 2);
-  let i = 0;
-  for (let z = 0; z < d; z += 2) for (let y = 0; y < h; y += 2) for (let x = 0; x < w; x += 2) {
-    let r = 0, g = 0, b = 0, a = 0;
-    for (let j = 0; j < 8; j++) {
-      const k = 4 * (x + (j & 1) + w * (y + ((j >> 1) & 1) + h * (z + (j >> 2))));
-      r += src[k]; g += src[k+1]; b += src[k+2]; a += src[k+3];
-    }
-    // Four occupied children form a sheet spanning a whole parent cell.
-    const opacity = Math.min(255, a / 4), scale = a ? opacity / a : 0;
-    dst[i++] = Math.round(r * scale); dst[i++] = Math.round(g * scale);
-    dst[i++] = Math.round(b * scale); dst[i++] = Math.round(opacity);
-  }
-  return dst;
+import { reduceLight as reduceGrid } from '../../lib/graph/scene/room-grid.js';
+export function reduceLight(src, size) {
+  return reduceGrid(src,size,Buffer.alloc(src.length/8));
 }
 
 function point(v, j, row) {

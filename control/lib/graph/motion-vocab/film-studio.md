@@ -61,7 +61,9 @@ forge_motion({ film: { write: {
   a land in the scene's own words for a field, a lake or a trail; a room for a lounge, a bedroom, a study or a scene
   "inside"; and the hour they name. It proposes; take it, change
   it (the preset is only a starting look), or leave the scene on its stage.
-- `look`: `film` | `anime`. `grade`, and `grain` (`twos`), cover the whole film.
+- Set `look` on a film or order. Override it on a scene or order event. For example, use `"look":"cels"` on the film and `"look":"world"` on the establishing scene to inherit the set's Vexar recipe.
+  Native film draws Cels actors against an Afterglow set. `afterglow` uses gentler bands throughout. `animation`, `pigment`, `sculpt` and `continuous` apply one treatment throughout. `ensemble` assigns animation to actors, sculpt to props and pigment to scenery.
+  Keep `film` (default) or `anime` for legacy behaviour. Blender uses anime for Cels, Afterglow, animation and ensemble, and film for the other new choices. Native baked colour has no WebGPU portrait buffers. Grade and grain cover the whole film.
 - `camera`: the film's camera style (classical | verite | planimetric | still | oner | kinetic | observational, the
   `scene-film` card), and a scene's own `camera` over it. The Camera department owns both.
 - `render: { light: 'setups', dof, motion_blur, samples }` sets the Blender render for every scene (the `scene-film`
@@ -287,3 +289,12 @@ See the `aftermath` level of `scripts/spikes/jericho/world.json` for the complet
 Set `handsFree: true` on a gameworld scene to let the pilot's acting clips control both arms during directed shots. A shot can override the scene default. Returning to gameplay restores the held prop without changing inventory.
 
 For a roll-on cargo conversion, set `ground.building.cargoBay` to the id of an `attackSub` machine in a sea pen with `harbor: true`. Keep `rampOpen: true` on each shot during boarding. Allow 1.65 seconds to lower the door before entry and another 1.65 to seal it once the passenger clears the threshold. The ramp is visual geometry. Author a glide through its marks, then move both actors by the same displacement on the same clock. The conversion uses a 56 m hull inside the supply ship’s 70 m footprint. Surface the carrier and bring its stern to the quay before opening. The local hinge is 27.3 m toward the quay and 9.85 m above the keel. The open lip is 33.173 m toward the quay and 11.5 m above the keel. The passenger in Aftermath folds to roughly 6 m wide and 5 m high before crossing the 7.92 m wide hatch and ramp.
+
+## Narration and dubs
+
+On a source or npm host, preview a saved film with `forge_motion({film:{ref,narration:{}}})`.
+Use `narration:{mode:'render',voice:'af_heart',cast:{ben:'am_michael'},dubs:{fr:{voice:'ff_siwis',lines:{meet:['Bonjour.','Salut.']}}}}`
+with one translated line per turn by scene. A configured local worker renders the takes.
+Add `run:'animatic'` alongside narration for a cut with selectable captions. For fixed footage use
+`film:{narration:{mode:'render',timeline:{seconds:4,cues:[{start:0,end:4,text:'A light appears.'}]}}}`.
+See docs/Animation-Studio-Narration.md for setup and language tracks.

@@ -44,7 +44,7 @@ const unit = (v) => { const l = Math.hypot(v[0], v[1], v[2]); return l > 1e-9 ? 
 // a lamp set far off along the sun's way (form/sun-light.js, era/stage.js): its place is its direction
 const farLamp = (lights) => { const l = Array.isArray(lights) ? lights.find((x) => x && x.radius > 1e8 && vec3(x.at)) : null; return l ? unit(l.at) : null; };
 
-export function pageLight({ light = null, form = null, sky = null } = {}) {
+export function pageLight({ light = null, form = null, sky = null, houseLighting = false } = {}) {
   const land = form && form.land, town = form && form.town, room = form && form.room;
   const skyOf = (s) => (s && Array.isArray(s.zenith) && Array.isArray(s.horizon) ? { zenith: s.zenith, horizon: s.horizon } : null);
   const painted = skyOf(land && land.sky) || skyOf(sky);
@@ -54,7 +54,7 @@ export function pageLight({ light = null, form = null, sky = null } = {}) {
   if (town && farLamp(town.lights)) return out(farLamp(town.lights), 'town', lit(town));
   if (room && room.sun && farLamp(room.lights)) return out(farLamp(room.lights), 'stage', lit(room));
   if (light && vec3(light.toLight)) return out(light.toLight, 'baked');
-  return out(DEFAULT_LIGHT.toLight, 'default');
+  return out(DEFAULT_LIGHT.toLight, houseLighting ? 'house' : 'default');
 }
 
 export function shadowToLight(record, shadows = null) {

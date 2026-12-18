@@ -13,6 +13,8 @@ import { lightCel } from '../lib/graph/animation2d/lighting.js';
 import { parallelCamera } from '../lib/graph/animation2d/composite.js';
 import { profileShot } from './westwind-profile.mjs';
 
+import { drawCel, platePainter } from '../lib/graph/animation2d/drawing.js';
+const paintPlate = platePainter(createCanvas);
 const W = 1920,
   H = 816;
 function courtyard(camera, plan, sprites) {
@@ -406,7 +408,7 @@ function courtyard(camera, plan, sprites) {
       a = PI / 2 - R;
     const view = frameLayers(plan, 'cross', f),
       body = sprites[view.cast[0].drawings[0].key];
-    const plate = (canvas) => (ctx) => ctx.drawImage(canvas, 0, 0);
+    const plate = (canvas, role = 'room') => (ctx) => ctx.drawImage(paintPlate(canvas, view, role), 0, 0);
     function actor(ctx) {
       if (angled) {
         const cel = createCanvas(384, 512),
@@ -420,7 +422,7 @@ function courtyard(camera, plan, sprites) {
           cam.plane(u + (i - ox) * m, v + (j - oy) * m, Math.min(1.8, Math.max(0.025, (440 - j) * 0.00425)));
         shade(pixels, point);
         lightCel(pixels, view.light, { visible: (i, j) => stage.visible(point(i, j)) });
-        p.putImageData(pixels, 0, 0);
+        p.putImageData(drawCel(pixels, view), 0, 0);
         ctx.drawImage(cel, u - ox * m, v - oy * m, 384 * m, 512 * m);
         return;
       }
@@ -436,7 +438,7 @@ function courtyard(camera, plan, sprites) {
       ];
       shade(pixels, point);
       lightCel(pixels, view.light, { visible: (i, j) => stage.visible(point(i, j)) });
-      p.putImageData(pixels, 0, 0);
+      p.putImageData(drawCel(pixels, view), 0, 0);
       ctx.translate(u, v);
       ctx.rotate(a);
       ctx.drawImage(cel, -sz * 0.5, -sz * 0.4, sz, sz);
@@ -517,11 +519,11 @@ function courtyard(camera, plan, sprites) {
         { depth: 0, draw: plate(floor) },
         { depth: 1, draw: shadow },
         { depth: 2, draw: actor },
-        { depth: classic ? 3 : 0.5, draw: plate(back) },
-        ...(!classic ? [{ depth: 3, draw: plate(near) }] : []),
+        { depth: classic ? 3 : 0.5, draw: plate(back, 'vista') },
+        ...(!classic ? [{ depth: 3, draw: plate(near, 'props') }] : []),
         { depth: 3.5, draw: drifting },
-        { depth: 4, draw: plate(front) },
-        { depth: 5, draw: plate(finish) },
+        { depth: 4, draw: plate(front, 'props') },
+        { depth: 5, draw: (ctx) => ctx.drawImage(finish, 0, 0) },
       ],
       { frame: f, camera: cam },
     );

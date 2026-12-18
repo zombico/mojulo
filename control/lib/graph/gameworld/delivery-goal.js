@@ -37,7 +37,7 @@ export function deliveryRules(d, ends) {
 }
 
 // Only compare explicit decisions against planned orders. A power's name is never evidence of a handoff.
-export function deliveryPlan(world, steps) {
+export function deliveryPlan(world, steps, { studio = false } = {}) {
   const L = deliveryLevel(world), d = L?.goal?.deliver;
   if (!L || (!d && !asksDelivery(world))) return {};
   const [level] = Object.keys(world.levels);
@@ -58,7 +58,12 @@ export function deliveryPlan(world, steps) {
     && step.when?.var === receipt && step.when.gte === required
     && stops.every((s) => step.radius === s.radius && step.near.some((q) => q.v === 'delivered-' + s.id && q.say
       && s.at.every((v, i) => v === q.at[i])));
+  // A planned second body establishes a question, never the creator's credit policy.
+  const second = manifest?.seats?.bodies?.[0];
+  const checkCredit = studio && bound && guided && world.intent?.cube?.soul?.contest === 'co-op'
+    && manifest.seats?.bodies?.length === 1 && second && manifest.entities?.some(e => e.id === second && e.pilotable);
   return { delivery: { level, bound, guided, stops: stops.map((s) => s.id), parcels, required, dusk, exit,
+    ...(checkCredit ? { checkCredit: true } : {}),
     ...(!bound ? { next: `Check levels.${level}.goal.deliver against the planned rules. For a standalone glyph map use { stops: { cottage: 'H', shop: 'S' }, before: 'dusk' } with your own unique building glyphs.` } : {}) } };
 }
 
