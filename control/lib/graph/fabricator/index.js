@@ -97,6 +97,15 @@ const moduleFor = ({ need, caps, sized }) => need.module ?? sized?.module ?? { l
 const faceFor = ({ sized }, face) => sized?.face ?? face;
 const motorSizing = ({ need }) => sizeStepper(need);
 const gearSizing = (teeth, face) => ({ need }) => (need.module ? null : sizeGear(need, { teeth, face }));
+function rackCalls(ctx) {
+  const {pinionTeeth:z=20,rackTeeth:n=20,rackHeight:h=8,face=6,bore=0,backlash=.1}=ctx.need;
+  const m=moduleFor(ctx),f=faceFor(ctx,face);
+  if (![z,n].every(v=>Number.isSafeInteger(v)&&v>0) || ![m,h,f,bore,backlash].every(Number.isFinite)
+      || z<17 || m<=0 || f<=0 || h<=1.25*m || bore<0 || bore>=m*(z-2.5) || backlash<0 || backlash>=m)
+    throw Error('Invalid twin-rack dimensions or unsupported tooth count');
+  return {gear:`mj_spur_gear(${m}, ${z}, ${f}, ${bore}, 20, 0, false, ${backlash})`,
+    rack:`mj_rack(${m}, ${n}, ${f}, ${h}, 20, ${backlash})`};
+}
 const oringCs = (d) => (d <= 20 ? 1.78 : d <= 60 ? 2.62 : 3.53);
 const SLIDES = [250, 300, 350, 400, 450, 500, 550];
 const pinD = ({ caps }) => ({ light: 3, medium: 4, heavy: 6 }[caps.load]);
@@ -233,6 +242,12 @@ export const STRATEGIES = Object.freeze({
     mint('drive', [], 'a hand crank or a spring: no motor bought'),
   ],
   transmit: [
+    { id:'twin-rack', explicit:true, line:'opposed racks driven by one pinion', needs:{axes:['linear']}, when:['twin-rack'],
+      sizing:({need})=>gearSizing(need.pinionTeeth??20,need.face??6)({need}),
+      uses:[
+        {part:'spur-gear',route:'print',call:c=>rackCalls(c).gear},
+        {part:'rack',route:'print',qty:2,call:c=>rackCalls(c).rack}
+      ] },
     { id: 'worm', sizing: gearSizing(30, 6), line: 'a worm on the input driving a wheel, self-locking', needs: { axes: ['crossed'] },
       uses: [{ part: 'worm-set', route: 'print', call: (c) => `mj_worm(${moduleFor(c)}, 20, ${10 * moduleFor(c)})` }, { part: 'spur-gear', route: 'print', call: (c) => `mj_spur_gear(${moduleFor(c)}, 30, ${faceFor(c, 6)})` }] },
     { id: 'bevel', sizing: gearSizing(20, 6), line: 'a bevel pair turning the motion through 90°', needs: { axes: ['intersecting'] },
