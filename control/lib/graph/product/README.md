@@ -39,3 +39,27 @@ change is resistive heat. loopProbe adapts Field Observatory midpoint integratio
 to circular filaments in free space. It sums signed fields before computing
 local energy density B² / (2 μ₀). Local density is in J/m³, not total joules.
 Neither function infers a motor winding or inductance from external geometry.
+
+## Candidate integration
+
+Run `node scripts/studies/product/integration.mjs > integration.json` from control.
+Catalog URLs and observed tolerances are in candidates.js. The battery and
+module use XT60, but mating, polarity, distribution, protection and harness
+clearance require review. The PM02 has no built-in branch distribution.
+Controller output demand is checked at nominal regulator voltage. A missing
+controller minimum input is unresolved. Assumed main-bus limits on its
+branch are separate from the controller's regulated input.
+
+The transient study uses one ideal shunt capacitor, a linear open-circuit
+voltage curve, charge counting and a single pack thermal mass with linear
+cooling. Only internal resistance heats this mass. Currents are held constant
+at the interval mean voltage with finer steps after each demand change.
+Flags compare mean branch inputs to assumed limits. This does not simulate
+PWM, startup, ESR, temperature feedback, protection or shutdown. A review
+case continues the hypothetical demand. Do not use it as an operating limit.
+
+The layout search checks axis-aligned boxes with a sampled, piecewise-linear
+approximation to the craft shelf shell. The allowance expands the boxes
+along each axis for the shell check and sets a pairwise separation threshold.
+It is not a wall thickness or a certified fit. Stacked proposals use a fixed
+board orientation. Only the three candidate volumes are included.
