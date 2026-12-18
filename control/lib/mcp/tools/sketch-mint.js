@@ -365,6 +365,13 @@ function expandSceneWords(m, existing) {
   try { S = sceneOfWords(m.words, { seed: Number.isInteger(m.seed) ? m.seed : 1 }); } catch (err) { throw new Error(`Invalid world manifest (kind 'geocube'): ${err.message}`); }
   const prior = existing?.kind === 'geocube' && existing.words !== undefined ? existing : null;
   const out = { ...m, brief: S.brief };
+  // Re-read only a word-derived treatment. Keep hand-edited role maps,
+  // portraits and explicit opt-outs across changes of place or time.
+  const previous = prior?.vexar && sceneOfWords(prior.words).vexar;
+  if (m.vexar === undefined || (previous && JSON.stringify(previous) === JSON.stringify(m.vexar))) {
+    if (S.vexar) out.vexar = S.vexar;
+    else delete out.vexar;
+  }
   for (const k of SCENE_KEYS) {
     const edited = m[k] !== undefined && !(prior && JSON.stringify(prior[k]) === JSON.stringify(m[k]));
     if (edited) continue;

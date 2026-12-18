@@ -1,0 +1,10 @@
+import {build} from 'esbuild';
+import {readFileSync as read,writeFileSync as write} from 'node:fs';
+import {fileURLToPath} from 'node:url';
+import {join,dirname} from 'node:path';
+const root=dirname(fileURLToPath(import.meta.url)),src=process.argv[2]||'../d4-study';
+const data=JSON.parse(read(join(src,'assembly.json')));
+data.boards=JSON.parse(read(join(src,'boards.json')));
+const bundle=await build({entryPoints:[join(root,'board.js')],bundle:true,write:false,minify:true});
+const license=read(join(root,'node_modules/three/LICENSE'),'utf8');
+write(process.argv[3]||'D4-Boards.html',read(join(root,'board.html'),'utf8')+'<!--'+license+'--><script>const D4='+JSON.stringify(data).replaceAll('<','\\u003c')+';'+bundle.outputFiles[0].text.replaceAll('</script','<\\/script')+'</script></html>');

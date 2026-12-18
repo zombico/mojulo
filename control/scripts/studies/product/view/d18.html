@@ -1,0 +1,40 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mojulo · D18 / Drive study</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#1b2429;background:#faf9f5;font:14px system-ui,sans-serif}
+header,nav,.row,footer{display:flex;align-items:center;justify-content:space-between;gap:6px}
+header{padding:14px 3%;border-bottom:1px solid #d9d8d3}header strong{letter-spacing:5px}
+button{cursor:pointer;border:0;color:inherit;background:#eaeae6;font:600 13px system-ui;padding:9px 15px;border-radius:30px}
+button.on{background:#202c30;color:white}button:hover{box-shadow:0 0 0 2px #d99143}
+header button{background:none}#home{border:1px solid #c8c9c5}
+main{display:grid;grid-template-columns:minmax(0,1fr) 342px;height:calc(100dvh - 68px)}
+section{position:relative;overflow:hidden;background:radial-gradient(ellipse at 43% 25%,#edf0ef,#cbd2d0 70%,#b3bdbd)}
+canvas{display:block;width:100%;height:100%;touch-action:none}article{position:absolute;top:5%;left:5%;pointer-events:none}
+small,output,em,#api{font:11px ui-monospace,monospace;letter-spacing:1px;text-transform:uppercase}
+#api{position:absolute;top:5%;right:4%}h1{font-size:clamp(46px,6vw,86px);letter-spacing:-5px;line-height:1;margin:7px 0}
+footer{position:absolute;bottom:4%;width:91%;left:5%;font-size:12px}aside{overflow:auto;padding:25px}
+h2{margin:6px 0 14px;letter-spacing:-1px;font-size:27px;font-weight:550}p{line-height:1.55;font-size:13px;color:#515c60}
+aside nav button{flex:1}em{color:#9a511c}input{width:100%;accent-color:#a55722;margin:7px 0 9px}
+.row{font-size:13px;margin:5px 0}aside nav{margin:8px 0 12px}hr{border:0;border-top:1px solid #d6d8d5;margin:15px 0}
+#play{background:#ffae37;color:#201e19}#message{background:#e6eae4;padding:12px;border-radius:8px;font-size:13px;line-height:1.5}
+#message.warn{background:#ffe5cc}#report{font-variant-numeric:tabular-nums}#report b{font-weight:600}
+summary{cursor:pointer;font-weight:600}#load{position:absolute;left:5%;bottom:10%}
+@media(max-width:820px){main{display:block}section{height:54dvh;min-height:365px}header{flex-wrap:wrap}header nav{order:3;width:100%}header button{padding:8px 10px}aside{padding:18px}footer{font-size:10px}small,#api{font-size:10px}}
+</style><body>
+<header><strong>MOJULO</strong><nav id="views"><button class="on">Drilling</button><button>Exploded</button><button>Components</button></nav><button id="home">Reset view</button></header>
+<main><section><canvas id="art"></canvas><article><small>03 &nbsp; / &nbsp; Portable tools</small><h1>D18</h1></article><div id="api"></div>
+<footer><span>Drag to orbit &nbsp; / &nbsp; Scroll to zoom</span><small>Yongkang &nbsp; 永康</small></footer><div id="load">Preparing assembly…</div></section>
+<aside><em id="tag">01 / Operating study</em><h2 id="title">Cut a 36 mm board</h2>
+<div id="panel">
+<nav id="wood"><button class="on">Pine</button><button>Oak</button></nav>
+<nav id="gear"><button class="on">1 · Torque</button><button>2 · Speed</button></nav>
+<div id="sliders"></div>
+<div id="message"></div>
+<nav><button id="play">Run cut</button><button id="reset">Reset</button></nav>
+<div class="row"><label for="time">Replay</label><output id="clock"></output></div>
+<input id="time" type="range" min="0" max="1000" value="0">
+<div id="report"></div>
+<details><summary>Try a failure case</summary><p>Set the clutch to 0.3 Nm to see slip. For a stall, select oak, gear 2, 80 N and a 3.5 Nm clutch. Compare the spindle speed and current.</p></details>
+</div><div id="other" hidden></div>
+<hr><p>Concept simulation only. Assumed feed, motor and cooling curves. No supplier selection or safety rating. Independent testing required.</p>
+</aside></main>
