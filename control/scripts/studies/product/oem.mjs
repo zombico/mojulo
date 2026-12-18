@@ -1,5 +1,12 @@
-// Read one product family or list the lightweight directory.
-import { oemDirectory, openOemShelf } from '../../../lib/graph/fabricator/oem/index.js';
+// Full shelf by name, compact model context with --brief <family> [topics...].
+import { oemDirectory, openOemShelf, primeOem } from '../../../lib/graph/fabricator/oem/index.js';
 
-const name = process.argv.slice(2).join(' ');
-console.log(JSON.stringify(name ? await openOemShelf(name) : oemDirectory(), null, 2));
+const args = process.argv.slice(2);
+let result;
+if (args[0] === '--brief') {
+  const [, product, ...topics] = args;
+  result = await primeOem({ product, topics: topics.length ? topics : undefined });
+} else {
+  result = args.length ? await openOemShelf(args.join(' ')) : oemDirectory();
+}
+console.log(JSON.stringify(result, null, 2));

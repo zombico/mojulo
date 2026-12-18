@@ -29,3 +29,50 @@ export function build() {
       'Supplier specifications, compliance review and physical testing required'],
   };
 }
+
+// Design questions for the vented concept. Keep rules next to the associated parts.
+export const knowledge = {
+  assembly: {
+    parts: ['body', 'plate', 'sensor', 'pot', 'lid', 'vent', 'base'],
+    sequence: ['Locate the pot against the heater and sensor', 'Reserve the lid and steam path',
+      'Plan base access around these interfaces'],
+    failure: 'A pot can sit on the housing rim before it reaches the sensor.',
+    check: 'Show the contact stack in section and identify the tolerances needed to verify seating.',
+  },
+  materials: {
+    parts: ['pot', 'lid', 'vent', 'barrier', 'body'],
+    sequence: ['Map food, steam, hot and touch surfaces', 'Request grades and coating data per zone'],
+    failure: 'A housing material can be mistakenly assigned to a food-contact surface.',
+    check: 'List missing food-contact, cleaning and temperature evidence by part and market.',
+  },
+  tooling: {
+    parts: ['body', 'base', 'panel', 'cord'],
+    sequence: ['Choose a housing split around base access', 'Mark pull directions, ribs, bosses and cord exit'],
+    failure: 'A recessed panel or cable exit can trap the mould core.',
+    check: 'Review undercuts and wall transitions in section before proposing tooling.',
+  },
+  service: {
+    parts: ['lid', 'pot', 'vent', 'base', 'harness'],
+    sequence: ['Separate daily cleaning from technician access', 'Trace pot lift and vent removal with the base closed'],
+    failure: 'Condensation can reach the controls during lid removal.',
+    check: 'Show the cleaning path, drainage and the boundary around electrical parts.',
+  },
+  power: {
+    parts: ['cord', 'harness', 'controller', 'plate', 'sensor', 'cutoff', 'barrier'],
+    sequence: ['Identify target market and supply', 'Request heater, controller and protection ratings'],
+    failure: 'A failed temperature sensor can invalidate the normal heating control.',
+    check: 'Keep independent protection and isolation review open for a qualified appliance engineer.',
+  },
+  sourcing: {
+    parts: ['pot', 'plate', 'sensor', 'lid', 'vent'],
+    sequence: ['Request capacity and pot profile', 'Compare compatible vessel, heater and lid sets'],
+    failure: 'Equal nominal capacity does not establish matching rim or bottom geometry.',
+    check: 'Ask for mating drawings and tolerances before selecting a supplier set.',
+  },
+  validation: {
+    parts: ['pot', 'vent', 'sensor', 'cutoff', 'cord'],
+    sequence: ['Separate simulated checks from physical evidence', 'Assign unresolved tests to qualified reviewers'],
+    failure: 'Normal cooking can conceal faults involving steam, sensor loss or cord retention.',
+    check: 'Return a test matrix covering normal use, cleaning and fault conditions with evidence still needed.',
+  },
+};

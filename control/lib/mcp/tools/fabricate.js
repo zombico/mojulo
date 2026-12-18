@@ -16,6 +16,7 @@
 import { registerTool } from '@/lib/mcp/server';
 import { mintScad } from '@/lib/mcp/tools/scad';
 import { createWorkbenchHandler } from '@/lib/mcp/tools/workbench';
+import { OEM_TOPICS, primeOem } from '../../graph/fabricator/oem/index.js';
 import { DEFAULT_LOAD_N } from '@/lib/graph/fabricator/sizing';
 import { fabricationPlan, planModules, unplacedModules, unplacedJoints, mintedBom, planChanges, EXECUTORS } from '@/lib/graph/fabricator/plan';
 import { withPlacement } from '@/lib/graph/fabricator/place';
@@ -146,6 +147,10 @@ export function sourceFromBodies(bodies, plan) {
 
 export async function fabricateSolidHandler(input) {
   if (!input || typeof input !== 'object') throw new Error('fabricate_solid needs { needs: [{ function, … }], host?, source? | frames? }.');
+  if (input.oem !== undefined) {
+    if (Object.keys(input).some(k => k !== 'oem')) throw Error('Pass oem alone for a read-only brief.');
+    return { ok: true, phase: 'brief', minted: false, brief: await primeOem(input.oem) };
+  }
   const { source: sourceIn, frames, bodies, title, ref, folder_ref: folderRef, ...rest } = input;
   const knobs = Object.fromEntries(Object.entries(rest).filter(([k]) => !NEEDS_KEYS.includes(k)));
   const hasBodies = bodies !== undefined;
@@ -195,11 +200,19 @@ export function registerFabricateTools() {
   registerTool({
     name: 'fabricate_solid',
     description:
-      'Plan standard parts, cuts and joints from `needs`. Add `bodies`, OpenSCAD `source` or workbench `frames` to mint. '
+      'Pass oem alone for a product design brief. Plan standard parts, cuts and joints from `needs`. Add `bodies`, OpenSCAD `source` or workbench `frames` to mint. '
       + "Use `ref` to re-plan, assembler for scene placement. See get_solid_vocab({ id: 'fabricate' }).",
     inputSchema: {
       type: 'object',
       properties: {
+        oem: {
+          type: 'object', required: ['product'], additionalProperties: false,
+          properties: {
+            product: { type: 'string', description: 'rice-cooker or drone' },
+            topics: { type: 'array', minItems: 1, maxItems: 3, uniqueItems: true,
+              items: { type: 'string', enum: [...OEM_TOPICS] } },
+          },
+        },
         needs: { type: 'array', items: { type: 'object' }, description: '[{ function, id?, count?, tags? }]. Printed hardware tags: quarter-turn, cross-pin, clearance-mount.' },
         host: { type: 'string', description: 'printed | wood | metal | sheet | extrusion.' },
         tags: { type: 'array', items: { type: 'string' } },
