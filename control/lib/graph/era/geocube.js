@@ -1348,7 +1348,7 @@ export function geocubeContrastOf(manifest, { value = false, readCube = readGeoc
 
 // the cube a world manifest is painted by: a stage's `geocube`, the geocube kind's `cube`, a city's `paint.geocube`
 // (a glyph map's cube is its level's: level/grid-scene.js lowers every tile under it)
-const cubeSpecOf = (m) => (m.kind === 'geocube' ? m.cube : m.kind === 'city' ? m.paint?.geocube : m.kind === 'map' && m.level?.grid ? m.level.geocube : m.geocube);
+export const cubeSpecOf = (m) => (m.kind === 'geocube' ? m.cube : m.kind === 'city' ? m.paint?.geocube : m.kind === 'map' && m.level?.grid ? m.level.geocube : m.geocube);
 
 /**
  * The crease pass's terms (scene/channels/creases.js) the REGISTER of the cube a world manifest is painted by asks for:

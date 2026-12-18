@@ -4,7 +4,7 @@
   "name": "Create a hero — a human character on the ring grammar: silhouette, colour, face, hair, detail, adornment",
   "summary": "The human register of the creature loop. A HERO is a ring plan on the vajra rest skeleton: joints from a cast word, rings along them, one style register for every ring, a palette by group, and a head worn as an include whose face and hair are data on the detail core. The loop nails the COLOURED SILHOUETTE in one art style first, then the face and the hair, then the body detail and the adornment by word (the dragon's passes with the hero's parameters: a clothed body, a kit whose every signature the ledger must justify), then locks.",
   "valueHook": "Turn a sentence into a rigged, watertight human character that reads at thumbnail size in one consistent art style — low-poly, round, chamfered or boxy — with an expressive face and a hairstyle, that plays its clips on the World page and exports skinned, by editing numbers instead of sculpting.",
-  "version": 1,
+  "version": 2,
   "category": "substrate",
   "tier": "judge",
   "requires": {
@@ -269,6 +269,8 @@ into the patch).
 Paste `hero.plan.json` after it. The worker's answer is the plan; mint it with `plan_audit`.
 
 ## Art direction — the read the numbers serve
+
+For a hero staged in a World, read get_catalyst({id:"vexar",stage:"portrait"}) for Cels facial drawing. Keep these settings on the World sketch and preserve the hero geometry.
 
 1. **Primary masses first.** Three head/body ratios and shoulder widths in silhouette, front / profile /
    three-quarter, before a face dial moves. Long intentional planes come from the register and `e`, not from

@@ -1,3 +1,4 @@
+import { vexarSchema } from './vexar-schema.js';
 /**
  * create_sketch — operator agent mints a flow-charty diagram on demand.
  *
@@ -94,13 +95,14 @@ export function registerSketchTools() {
     description:
       "Mint a sketch → `{ ok, ref, url }` (hand the URL off via the host). `manifest.kind`: `store` / `mall` / `restaurant`, `historic`" +
       PAINTED_KINDS_CLAUSE +
-      ". `manifest.recipe`: a scene/figure illustration family (knobs via sketch_what_possible). Else hand-built `marks[]` / `stations[]` + `edges[]`; a plain flow or data chart is lighter via mint_diagram; a house is mint_building. Also restores an exported world recipe. Read the card first: get_sketch_vocab({ id }) or semantic_search({ kinds: ['sketch_vocab'] }). Iterate with update_sketch.",
+      ". `manifest.recipe`: a scene/figure illustration family (knobs via sketch_what_possible). Else hand-built `marks[]` / `stations[]` + `edges[]`; a plain flow or data chart is lighter via mint_diagram; a house is mint_building. Also restores an exported world recipe. Read the card first: get_sketch_vocab({ id }) or semantic_search({ kinds: ['sketch_vocab'] }). Iterate with update_sketch. World styling via manifest.vexar or geocube words ('coastal town at sunset in modern anime style'). See get_catalyst({id:'vexar'}).",
     inputSchema: {
       type: 'object',
       properties: {
         title: { type: 'string', description: 'Short title shown in the page header.' },
         manifest: {
           type: 'object',
+          properties: { vexar: vexarSchema },
           additionalProperties: true,
           description:
             "The recipe. Diagrams take title + viewBox { width, height } and stations[] / marks[] (cards: mark-primitives, construction-marks, edge-notation, grid-layout). A kind or a recipe takes its card's shape instead.",
@@ -124,7 +126,7 @@ export function registerSketchTools() {
   registerTool(withPluginProfile({
     name: 'update_sketch',
     description:
-      "Revise an existing sketch in place — rename it, patch or replace its manifest — same ref. The ITERATE surface for every sketch-stored recipe: diagrams, worlds, solids/figures, edifices, views, image-outcomes, kind:'game'. Each kind pays its own gate (diagrams as `create_sketch`; world/solid kinds resolve through the world registry; games create_game's structural gate, new levels unaudited). Beats/voice refuse and point at their domain tools. Prefer `patch` (set/remove/add ops by monomer `id` or JSON Pointer `path`; `readout:'changed'` returns only what moved) over a FULL `manifest` replace. Layered: `strokes` + op 'solve' (get_solid_vocab layered). Re-mint only for a side-by-side variant.",
+      "Revise an existing sketch in place — rename it, patch or replace its manifest — same ref. The ITERATE surface for every sketch-stored recipe: diagrams, worlds, solids/figures, edifices, views, image-outcomes, kind:'game'. Each kind pays its own gate (diagrams as `create_sketch`; world/solid kinds resolve through the world registry; games create_game's structural gate, new levels unaudited). Beats/voice refuse and point at their domain tools. World art direction lives at /vexar (get_catalyst({id:'vexar'})). Prefer `patch` (set/remove/add ops by monomer `id` or JSON Pointer `path`; `readout:'changed'` returns only what moved) over a FULL `manifest` replace. Layered: `strokes` + op 'solve' (get_solid_vocab layered). Re-mint only for a side-by-side variant.",
     inputSchema: {
       type: 'object',
       properties: {
@@ -138,6 +140,7 @@ export function registerSketchTools() {
         },
         manifest: {
           type: 'object',
+          properties: { vexar: vexarSchema },
           description:
             'Full replacement manifest (same shape as create_sketch). Omit to leave the manifest unchanged. When provided it overwrites the previous manifest whole — for a targeted edit send `patch` instead (exclusive with `manifest`).',
         },

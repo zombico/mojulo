@@ -65,6 +65,12 @@ export function sceneOfWords(words, { seed = 1 } = {}) {
   // what each word decided in the scene: what it gave way to, and the words nothing read
   const read = P.read.map(({ word, decides }) => ({ word, decides: decides.map((d) => (gives(d) ? `${d} (a game's: gave way)` : d === 'outside.cliff' && !open ? `outside.cliff (gave way to ${cliffWord})` : d)) }));
   for (const [w, says] of [[cubeWord, 'geocube'], [hourWord, 'hour']]) if (w && !read.some((r) => r.word === w)) read.push({ word: w, decides: [says] });
-  const unread = P.unread.filter((w) => !lookup(CUBE_WORDS, w) && !lookup(HOUR_OF_WORDS, w));
-  return { cube, show: 'path', ...(hour !== undefined ? { hour } : {}), ...(lowered?.clouds ? { clouds: lowered.clouds } : {}), ...(Object.keys(path).length ? { trail: path } : {}), ...(camera ? { camera } : {}), ...(sea ? { sea } : {}), brief: { read, unread } };
+  const style = P.words.find(w => ['anime', 'afterglow', 'cels', 'imperfect-cel'].includes(w));
+  const town = P.words.includes('town');
+  if (town) read.push({ word: 'town', decides: ['show'] });
+  if (style) read.push({ word: style, decides: ['vexar.depiction'] });
+  const unread = P.unread.filter((w) => w !== style && w !== 'town' && !lookup(CUBE_WORDS, w) && !lookup(HOUR_OF_WORDS, w));
+  const drawing = style ? { vexar: { depiction: ['anime', 'afterglow'].includes(style) ? 'afterglow' : 'cels' } } : {};
+  if (town) return { cube, show: 'geotown', ...drawing, ...(hour !== undefined ? { hour } : {}), brief: { read, unread } };
+  return { cube, show: 'path', ...drawing, ...(hour !== undefined ? { hour } : {}), ...(lowered?.clouds ? { clouds: lowered.clouds } : {}), ...(Object.keys(path).length ? { trail: path } : {}), ...(camera ? { camera } : {}), ...(sea ? { sea } : {}), brief: { read, unread } };
 }

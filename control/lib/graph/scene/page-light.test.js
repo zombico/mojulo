@@ -46,6 +46,8 @@ describe('the page\'s light', () => {
     const plain = emitThreeWorld(payload), P = read(plain);
     expect(lightAgrees([P.spec, P.shadow, BAKED])).toBe(true);
     expect(plain).not.toContain('__mojSun');
+    const house = read(emitThreeWorld({ ...payload, light: null, houseLighting: true }));
+    expect(lightAgrees([house.spec, house.shadow, DEFAULT_LIGHT.toLight])).toBe(true);
     // (with a town's baked buildings: both along its sun, whatever the baked light says)
     const formed = emitThreeWorld({ ...payload, form: { town: { lights: [far(SUN)], ambient: [0.2, 0.3, 0.5], fall: 2, sun: { ground: [0.3, 0.3, 0.3] }, maps: {} } } }), F = read(formed);
     expect(lightAgrees([F.spec, F.shadow, SUN])).toBe(true);
