@@ -37,13 +37,15 @@ describe('export_model union', () => {
     expect(stl.union.volume_mm3).toBeLessThan(2 * one);
     expect(stl.closure.closed).toBe(true);
     expect(stl.note).toContain('Manifold union');
-    expect(stl.note).toContain('ONE solid');
+    expect(stl.union.components).toBe(1);
+    expect(stl.note).toContain('1 connected surface component');
     expect(stl.triangles).toBeGreaterThan(0);
     expect(stl.size_mm[2]).toBeCloseTo(80, 1); // 0..8 cm tall at ×10
     expect(readFileSync(stl.path).length).toBe(84 + stl.triangles * 50);
 
     const mf = await exportModelHandler({ ref: 'sk_union_two', format: '3mf', union: true, write: false });
     expect(mf.union.applied).toBe(true);
+    expect(mf.union.components).toBe(1);
     expect(mf.objects).toBe(1); // one shell now
   });
 

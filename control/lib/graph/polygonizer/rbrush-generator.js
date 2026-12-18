@@ -9,7 +9,7 @@ const profiles = {
   lantern: { ribs:9, thickness:.048, preset:'fluted-glass', radial:t=>.22+.70*Math.sin(Math.PI*t)**.78 },
   bloom:   { ribs:5, thickness:.052, preset:'silk-lock', radial:t=>.10+.82*Math.sin(Math.PI*t*.77)**2 },
 };
-const options = new Set(['id','form','field','ribs','thickness','brush','tint','variation','phase']);
+const options = new Set(['id','form','field','ribs','thickness','brush','tint','variation','phase','pitch']);
 const tau = 2*Math.PI;
 
 export function expandRBrush(manifest) {
@@ -29,6 +29,10 @@ export function expandRBrush(manifest) {
     used.add(g.id);
     if (typeof g.form!=='string' || !Object.hasOwn(profiles,g.form)) fail('form must be coil, lantern or bloom');
     const profile=profiles[g.form];
+    // A physical pitch is axial travel per revolution, in recipe units.
+    // Override angular speed and shear on this generator only, leaving the current intact.
+    const {pitch}=g;
+    if (pitch!==undefined && (!Number.isFinite(pitch)||pitch<=0)) fail('pitch must be positive');
     const {ribs=profile.ribs,variation=.12,phase=0,tint='#d4a464'}=g;
     if (!Number.isInteger(ribs)||ribs<1||ribs>16) fail('ribs must be 1–16');
     if (!Number.isFinite(variation)||variation<0||variation>1) fail('variation must be 0–1');
@@ -52,8 +56,10 @@ export function expandRBrush(manifest) {
     const tips=new Map();
     segments.forEach(({node,base,u,v,w,parent,turns},s)=>{
       const hand=node.chirality==='left'?-1:1;
-      const steps=Math.max(28,Math.ceil(20*node.turns*(1+node.shear)*node.height/node.lift));
-      if (steps>224) fail('too many turns for the segment length; lower turns or increase lift');
+      const steps=Math.max(28,Math.ceil(pitch===undefined
+        ? 20*node.turns*(1+node.shear)*node.height/node.lift
+        : 20*node.height/pitch));
+      if (steps>224) fail(pitch===undefined?'too many turns for the segment length; lower turns or increase lift':'increase pitch for this segment length');
       const ends=[];
       for (let i=0;i<ribs;i++) {
         const id=g.id+'-'+s+'-'+i;
@@ -67,7 +73,9 @@ export function expandRBrush(manifest) {
         for (let j=0;j<=steps;j++) {
           const t=j/steps;
           const radial=q=>profile.radial(q)*(1+.08*variation*jitter*Math.sin(Math.PI*q));
-          if (j) angle+=taijiRate(turns,radial(t-.5/steps),node.shear,node.band,node.width)*node.height/(node.lift*steps);
+          if (j) angle+=pitch===undefined
+            ? taijiRate(turns,radial(t-.5/steps),node.shear,node.band,node.width)*node.height/(node.lift*steps)
+            : hand*tau*node.height/(pitch*steps);
           const r=node.radius*radial(t), x=r*Math.cos(angle), y=r*Math.sin(angle);
           const p=base.map((b,k)=>src.at[k]+b+t*node.height*w[k]+x*u[k]+y*v[k]);
           if (previous && t<.25) {

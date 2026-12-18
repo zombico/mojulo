@@ -61,6 +61,8 @@ const RULES = Object.freeze({
   'breather-vent': { mj_hole: INTO },
   'o-ring': { mj_oring_groove: INTO },
   magnet: { mj_hole: PAIR },
+  'cross-pin': { mj_pin_hole: INTO },
+  'clearance-mount': { mj_clearance_hole: INTO },
   vesa: { mj_vesa: INTO },
   't-slot': { mj_counterbore: INTO },
   rpi: { mj_board_standoffs: ADD },

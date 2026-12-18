@@ -43,6 +43,12 @@ export function bomOf(manifest) {
       made.set(c.call, line);
     }
     lines.push(...made.values());
+    // Different jobs can have different panel dimensions even for identical inventory IDs.
+    for (const job of fab.plan.tooling || []) for (const component of job.components) {
+      const row = INVENTORY[component.part];
+      lines.push({ kind: 'print', count: component.quantity, code: component.part, label: row.label,
+        grade: null, standard: null, buy: null, tool: null, provenance: row.provenance, for: [job.need] });
+    }
   }
   const cutList = reports.flatMap((r) => r.furniture?.cutList || []).map((g) => ({ material: g.material, thickMm: g.thickMm, sheetMm: g.sheetMm, sheets: g.sheets, parts: g.parts.length }));
   for (const g of cutList) lines.push({ kind: 'sheet', count: g.sheets, code: null, label: `${g.material} sheet ${g.thickMm} mm, ${g.sheetMm.join(' × ')} mm (${g.parts} parts)`, grade: null, standard: null, buy: null, tool: null, provenance: null, for: [] });
@@ -81,7 +87,7 @@ export function bomMarkdown(bom, { title, ref } = {}) {
   if (bom.unplaced?.length) out.push(`> The source no longer calls ${bom.unplaced.map((u) => `\`${u}\``).join(', ')}: the parts bought for it may not be needed. Re-plan with \`fabricate_solid({ ref${ref ? `: '${ref}'` : ''} })\` and export again.`, '');
   if (bought.length) out.push('## Buy', '', ...table(bought, [['#', (l) => l.item], ['Count', (l) => l.count ?? 'counted by the frame'], ['Part', (l) => l.label],
     ['Code', (l) => l.code], ['Grade', (l) => l.grade], ['Standard', (l) => l.standard], ['Ask for', (l) => l.buy], ['For', (l) => (l.for || []).join(', ')]]), '');
-  if (printed.length) out.push('## Print', '', ...table(printed, [['#', (l) => l.item], ['Count', (l) => l.count], ['Part', (l) => l.label], ['Call', (l) => `\`${l.code}\``], ['For', (l) => l.for.join(', ')]]), '');
+  if (printed.length) out.push('## Print', '', ...table(printed, [['#', (l) => l.item], ['Count', (l) => l.count], ['Part', (l) => l.label], ['Code or call', (l) => `\`${l.code}\``], ['For', (l) => l.for.join(', ')]]), '');
   if (sheets.length) out.push('## Cut', '', ...table(sheets, [['#', (l) => l.item], ['Sheets', (l) => l.count], ['Stock', (l) => l.label]]), '');
   if (bom.tools.length) out.push('## Tools', '', ...bom.tools.map((t) => `- ${md(t)}`), '');
   if (bom.gaps.length) out.push('## Designed from scratch', '', ...bom.gaps.map((g) => `- ${md(g.need)} (${md(g.function)}): ${md(g.why)}`), '');

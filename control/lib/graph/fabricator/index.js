@@ -24,7 +24,7 @@ import { CAPABILITIES, capabilitiesOf } from './capabilities.js';
 import { TAGS, tagsOf } from './tags.js';
 import { INVENTORY } from './inventory.js';
 import { PROVENANCE, ROUTES, permits, noticesOf } from './provenance.js';
-import { ISO_SIZES, NEMA } from './mech-tables.js';
+import { ISO_SIZES, NEMA, mountHole, mechanicalFit, DROP_PINS } from './mech-tables.js';
 import { sizeBolt, sizeBearing, sizeStepper, sizeGear } from './sizing.js';
 
 export { CAPABILITIES, capabilitiesOf, TAGS, tagsOf, INVENTORY, PROVENANCE, ROUTES, permits };
@@ -250,6 +250,19 @@ export const STRATEGIES = Object.freeze({
     mint('transmit', ['mj_gear2d', 'mj_gear_meshed'], 'a linkage, cam or cable when no gear or belt reaches'),
   ],
   retain: [
+    { id: 'cross-pin', explicit: true, line: 'a loose vertical pin through an aligned shaft and hub, for upright trials only',
+      needs: {host:['printed'], load:['light'], shaft:['mid','large']}, when:['cross-pin'], unless:['hidden','waterproof'],
+      uses: [
+        { part:'drop-pin', route:'fit', call:({need})=>{
+          const {pinD=6,grip,shaftD}=need;
+          const {diametral}=mechanicalFit(need);
+          if (!Number.isFinite(pinD) || !DROP_PINS[pinD] || !Number.isFinite(grip) || !Number.isFinite(shaftD) ||
+              grip<shaftD || diametral<=0 || shaftD<=pinD+diametral) return null;
+          return 'mj_pin_hole('+pinD+', '+grip+', '+diametral+')';
+        }},
+        { part:'drop-pin', route:'print', call:({need})=>'mj_drop_pin('+(need.pinD??6)+', '+(need.grip+1)+')' }
+      ],
+      principle:'Align the transverse hole through both members. Verify remaining wall, fit and removal by hand. Gravity seats the pin. No rating for torque or pullout.' },
     { id: 'key', line: 'a parallel key in a shaft and hub keyway, for torque', needs: { load: ['heavy'], shaft: ['mid', 'large'] },
       uses: [{ part: 'parallel-key', route: 'buy', code: null }, { part: 'parallel-key', route: 'fit', call: ({ need }) => (need.shaftD <= 58 ? `mj_keyway_hub(${need.shaftD}, 10)` : null) }] },
     { id: 'circlip', line: 'a retaining ring in a shaft groove', needs: { shaft: ['mid', 'large'] }, when: ['serviceable'],
@@ -274,6 +287,10 @@ export const STRATEGIES = Object.freeze({
     mint('seal', ['mj_molded_shell'], 'a labyrinth lip and a drip edge: keeps splashes out, never immersion'),
   ],
   catch: [
+    { id: 'quarter-turn', explicit: true, line: 'a printed removable cover with a quarter-turn crossbar and loose pin',
+      needs: { host: ['printed'], load: ['light'] }, when: ['quarter-turn'], unless: ['hidden', 'waterproof'],
+      executor: 'tooling', covers: ['locate'],
+      uses: ['turn-receiver','turn-cover','turn-knob','drop-pin'].map(part => ({ part, route: 'print' })) },
     { id: 'magnet', line: 'neodymium discs pressed into pockets on both faces', unless: ['print-only'],
       uses: [{ part: 'magnet-disc', route: 'buy', code: null, qty: 2 }, { part: 'magnet-disc', route: 'fit', call: () => 'mj_hole(6, 3, "press")', qty: 2 }] },
     { id: 'snap', line: 'a printed detent that clicks over a bump', needs: { host: ['printed'] }, when: ['print-only'],
@@ -281,6 +298,13 @@ export const STRATEGIES = Object.freeze({
     mint('catch'),
   ],
   mount: [
+    { id: 'clearance-mount', explicit: true, line: 'metric through holes for an existing mounting fixture', needs: { to: ['none'] }, when: ['clearance-mount'],
+      uses: [{ part: 'hex-bolt', route: 'fit', call: ({need}) => {
+        const {size='M4', grip=5, holeFit='normal'}=need;
+        mountHole(size, holeFit);
+        if (!Number.isFinite(grip) || grip<=0) throw Error('Expected positive grip for the mounting hole');
+        return 'mj_clearance_hole("'+size+'", '+grip+', "'+holeFit+'")';
+      } }] },
     { id: 'vesa', line: 'the VESA hole square, for a display arm or wall plate', needs: { to: ['vesa'] },
       uses: [{ part: 'vesa-pattern', route: 'fit', call: ({ need }) => `mj_vesa(${need.vesa ?? 100}, 5)` }, { part: 'socket-bolt', route: 'buy', code: ({ need }) => ((need.vesa ?? 100) === 200 ? 'M6x12-socket' : 'M4x10-socket'), qty: 4 }] },
     { id: 't-slot', line: 'T-nuts in the extrusion\'s slot, socket bolts through the part', needs: { to: ['t-slot'] },
@@ -404,8 +428,19 @@ function walk(need) {
   const ctx = { need, caps, tags };
   const out = [];
   const refused = [];
+  // Explicit interfaces must not silently fall back to unrelated stock hardware.
+  const requested = list.find(s => s.explicit && s.when.some(tag => tags.has(tag)));
   for (const s of list) {
-    if (!qualifies(s, caps, tags)) continue;
+    if (requested && s !== requested && !s.id.startsWith('mint-')) continue;
+    if (!qualifies(s, caps, tags)) {
+      if (s === requested) refused.push({strategy:s.id, why:'Incompatible host, load, interface or tags'});
+      continue;
+    }
+    // Honour the procurement constraint even when a row lacks an explicit exclusion.
+    if (tags.has('print-only') && s.uses?.some(u => u.route === 'buy')) {
+      refused.push({strategy:s.id, why:'print-only excludes purchased components'});
+      continue;
+    }
     // A sized strategy whose every stock size fails the strength check is passed over for a stronger one.
     const sized = s.sizing ? s.sizing(ctx) : null;
     if (sized?.fail) { refused.push({ strategy: s.id, why: sized.fail }); continue; }
@@ -421,7 +456,7 @@ const routeOf = (s, parts) => (parts.length ? [...new Set(parts.map((p) => p.rou
 
 function present(need, { s, parts, sized }, caps, tags) {
   const notices = [...new Set(parts.flatMap((p) => noticesOf(INVENTORY[p.part])))];
-  return { function: need.function, strategy: s.id, line: s.line, route: routeOf(s, parts), parts, joint: s.joint || null, covers: s.covers || [], suggest: s.suggest ? s.suggest({ need }) : [], kit: s.kit || [],
+  return { ...(s.executor ? { executor: s.executor } : {}), function: need.function, strategy: s.id, line: s.line, route: routeOf(s, parts), parts, joint: s.joint || null, covers: s.covers || [], suggest: s.suggest ? s.suggest({ need }) : [], kit: s.kit || [],
     principle: s.principle || null, why: whyOf(s, caps, tags), notices, sizing: sized || null };
 }
 

@@ -40,3 +40,17 @@ it('limits cost and rejects bad controls before mint',()=>{
   expect(()=>run({ribs:16},{branches:[{axis:[1,1,1]},{axis:[0,0,1]}]})).toThrow(/32/);
   expect(()=>expandRBrush({rbrush:[gen],taijiFields:[field],lathes:[{id:'cage-0-0'}]})).toThrow(/collision/);
 });
+
+it('uses axial pitch in recipe units without modifying the source flow',()=>{
+  const a=run({pitch:2,ribs:1,variation:0});
+  const b=run({pitch:20,ribs:1,variation:0},{radius:10,height:40,lift:5,turns:2,shear:.7});
+  expect(a[0].path).toHaveLength(41);
+  expect(a[0].path[20][0]).toBeCloseTo(a[0].path[0][0],8);
+  expect(a[0].path[20][2]).toBeCloseTo(2);
+  expect(b[0].path.length).toBe(a[0].path.length);
+  a[0].path.forEach((p,i)=>p.forEach((x,j)=>expect(b[0].path[i][j]).toBeCloseTo(x*10,8)));
+  expect(b[0].radius).toBeCloseTo(a[0].radius*10,8);
+  const left=run({pitch:2},{chirality:'left'});
+  expect(left[0].path[5][1]).toBeLessThan(0);
+  for(const pitch of [0,-1,Infinity,.001])expect(()=>run({pitch})).toThrow(/pitch/);
+});

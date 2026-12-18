@@ -32,6 +32,7 @@ import { existsSync, readdirSync, statSync } from 'node:fs';
 import { spawn, spawnSync } from 'node:child_process';
 import { register } from 'node:module';
 import path from 'node:path';
+import { inspectPrintPaths } from '../lib/graph/scene/print-paths.js';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { resolveMojuloPaths } from './mojulo-paths.mjs';
 
@@ -71,7 +72,7 @@ if (args.ref) {
   try { exported = await exportModelHandler(input); } catch (e) { fail(e?.message ?? String(e)); }
   if (!exported.ok) fail(exported.reason || 'sketch has no printable geometry');
   file = exported.path;
-  log(`exported ${file} — ${exported.size_mm.join(' × ')} mm, profile ${exported.print_profile}, closure ${exported.closure.audited ? (exported.closure.closed ? 'closed' : `${exported.closure.holes} open rim(s)`) : 'not audited'}${exported.union ? (exported.union.applied ? `, union → 1 solid (genus ${exported.union.genus})` : `, union not applied (${exported.union.reason})`) : ''}`);
+  log(`exported ${file} — ${exported.size_mm.join(' × ')} mm, profile ${exported.print_profile}, closure ${exported.closure.audited ? (exported.closure.closed ? 'closed' : `${exported.closure.holes} open rim(s)`) : 'not audited'}${exported.union ? (exported.union.applied ? `, union → ${exported.union.components} connected surface(s) (genus ${exported.union.genus})` : `, union not applied (${exported.union.reason})`) : ''}`);
 } else {
   file = path.resolve(args['3mf']);
   if (!existsSync(file)) fail(`no such file: ${file}`);
@@ -196,9 +197,12 @@ if (args['no-gate']) {
   const sliceLog = path.join(dir, 'slice.log');
   await fs.writeFile(sliceLog, `$ ${slicer.bin} --export-gcode ${load.join(' ')} ${supports.join(' ')} ${place.join(' ')} --output ${gcodePath} ${file}\n\n${slice.out}\n${slice.err}`);
   let gcodeParsed = null;
+  let paths = null;
   if (!slice.timedOut && slice.code === 0 && existsSync(gcodePath)) {
     const g = await fs.readFile(gcodePath, 'utf8');
     gcodeParsed = parseGcodeHeader(g);
+    paths = inspectPrintPaths(g, { log: slice.out + '\n' + slice.err, sizeZ: infoParsed?.size_mm?.[2] ?? exported?.size_mm?.[2] });
+    if (paths.issues.length) log('toolpath review: ' + paths.issues.join(', '));
   }
   const summary = summarizePrintGate({ info: infoParsed, gcode: gcodeParsed, exportSizeMm: exported?.size_mm ?? null });
   gate = {
@@ -211,6 +215,7 @@ if (args['no-gate']) {
     gcode: gcodeParsed ? gcodePath : null,
     log: sliceLog,
     center_mm: center,
+    paths,
     reason: summary.sliced ? null : (slice.timedOut ? 'timeout' : sliceFailureReason(slice.out + slice.err)),
     ...summary,
   };
@@ -242,5 +247,5 @@ process.stdout.write(`${JSON.stringify({
   gate_path: gatePath,
   declared: stamp.declared,
   gate,
-  eyes_gate: `open ${file} in your slicer: ${exported?.union?.applied ? 'one solid lands' : 'the shells land'} at ${exported ? exported.size_mm.join(' × ') + ' mm' : 'the declared size'}${exported?.union?.applied ? '' : ' as separate objects; merge'}, orient, hollow, and add supports there — fitness to print is yours to judge`,
+  eyes_gate: `Inspect the part count, scale, first layer, bridges and support removal in your slicer. Check fit and strength on a physical print.`,
 }, null, 2)}\n`);
