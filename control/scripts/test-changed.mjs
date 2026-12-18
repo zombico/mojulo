@@ -29,6 +29,7 @@ import { CONTROL, importGraph, testsReaching, isTest } from './test-graph.mjs';
 
 /** Sources read as text, and the modules (or tests) that read them: a change to one is a change to its readers. */
 export const TEXT_READERS = Object.freeze([
+  { reads: /^lib\/graph\/jigsaw-sand\/viewer\.html$/, by: ['lib/graph/jigsaw-sand/compile.js'], why: 'the Sand compiler embeds the viewer in each standalone assembly' },
   // The standalone gallery and directed World share an inline browser import map.
   // The production test runs the CLI loader in a child process outside the import graph.
   {

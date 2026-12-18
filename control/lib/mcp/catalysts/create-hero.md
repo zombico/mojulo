@@ -214,6 +214,15 @@ through `create_character({ as: 'hero', spec: { cast, register, tune } })`; its 
             bolder or drop the adornment; and `hero.dress.clearance`: nothing sinks into the body at
             a dial extreme you will use. One accent colour; asymmetry tells the story.
 
+            For a Sand armor study, retain the actor's scale, stance, weapon hand and signature
+            from the current recipe. Keep the joint and garment plan. Split rigid shells at
+            bends. Group unique plates by material, mirror pairs and order one orthographic
+            atlas with the sheet command in scripts/praetor-sand/README.md. Give the face,
+            heraldry and weapon the
+            clearest silhouettes. Fit moving cloth and suspended accessories separately.
+            Compare a matched view, reverse and guard before requesting a missing profile.
+            The standalone Sand player is a visual study. Keep the combat rig as the authority.
+
 8. LOOK     measure_solid({ ref }) → closure per part, size, the EXPOSURE ledger: both eyes must
             `reads` from the frontal and a three-quarter view, the hair from the back; anything
             `buried` is moved, not shipped.
