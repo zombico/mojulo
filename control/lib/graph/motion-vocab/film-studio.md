@@ -61,7 +61,9 @@ forge_motion({ film: { write: {
   a land in the scene's own words for a field, a lake or a trail; a room for a lounge, a bedroom, a study or a scene
   "inside"; and the hour they name. It proposes; take it, change
   it (the preset is only a starting look), or leave the scene on its stage.
-- `look`: `film` | `anime`. `grade`, and `grain` (`twos`), cover the whole film.
+- Set `look` on a film or order. Override it on a scene or order event. For example, use `"look":"cels"` on the film and `"look":"world"` on the establishing scene to inherit the set's Vexar recipe.
+  Native film draws Cels actors against an Afterglow set. `afterglow` uses gentler bands throughout. `animation`, `pigment`, `sculpt` and `continuous` apply one treatment throughout. `ensemble` assigns animation to actors, sculpt to props and pigment to scenery.
+  Keep `film` (default) or `anime` for legacy behaviour. Blender uses anime for Cels, Afterglow, animation and ensemble, and film for the other new choices. Native baked colour has no WebGPU portrait buffers. Grade and grain cover the whole film.
 - `camera`: the film's camera style (classical | verite | planimetric | still | oner | kinetic | observational, the
   `scene-film` card), and a scene's own `camera` over it. The Camera department owns both.
 - `render: { light: 'setups', dof, motion_blur, samples }` sets the Blender render for every scene (the `scene-film`
