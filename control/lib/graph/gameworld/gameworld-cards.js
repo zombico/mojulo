@@ -1563,9 +1563,10 @@ export function quickGoalCardById(id) {
 function storyCard() {
   return lines(
     'THE CAST AND THE STORY — people other than the hero, and the moments they are in, written apart from the levels.',
-    'characters.cast: { <id>: { name?, looks?, motion?, actor? } }: each a looks and a motion page, as the hero has (no',
+    'characters.cast: { <id>: { name?, looks?, motion?, actor?, sheet? } }: each a looks and a motion page, as the hero has (no',
     '  actions, adornment or gear: the player\'s), made after the hero at <ref>-cast-<id>. actor (theirs, the hero\'s):',
-    '  how they act a script, { style?, role?, register? } (ui-scenes).',
+    '  how they act a script, { style?, role?, register? } (ui-scenes). sheet (theirs, the hero\'s): what is known of',
+    '  them, as points [\'…\' | { says, kind?, basis? }], written before their lines: get_catalyst({id:"draft-doctor",stage:"start"}).',
     'characters.casting: { scale?, n?, anchor?: { brief?, facets? }, cast?, factions?, bodies?, seed? }: the people ROLLED',
     '  for the game, against the hero (anchor), in the world\'s setting. scale is how complete a game: hero | rival |',
     '  party (n besides the hero) | journey (a mastermind, its lieutenant and troops, a mentor, a rival, a party); absent,',

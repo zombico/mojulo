@@ -5,6 +5,7 @@
  * It advises and never refuses: a scene whose script will not play is said, by name, and the film reads on.
  *
  *   filmReadout(F, played, { approvals?, made?, ref? }) → { title, scenes, departments, waves, advice, next, approved }
+ *     (an order's first unwritten event is advised with the scenario doctor's brief, `doctor`: scenario/doctor.js)
  *     played  { <scene id>: { plan?: { S, coverage, notes }, set?, advice?: [], error?: <message> } }
  *     approvals  { <scene id>: { board: <stamp>, at } } (the person's, per scene: actor's eyes gate)
  *     sets    [{ id, ref, kind?, show?, asked?, read?, unread? }]: each set's world, and what a place asked for in words
@@ -20,6 +21,7 @@ import { DEPARTMENTS, ADVICE_HOME, departmentWaves, departmentStates } from './d
 import { sceneOrder, sceneStamp } from './film.js';
 import { orderReadout, isDraft } from './order.js';
 import { proposeLocation } from './location.js';
+import { doctorBrief } from '../scenario/doctor.js';
 
 const r3 = (v) => Math.round(v * 1000) / 1000;
 
@@ -51,7 +53,14 @@ export function filmReadout(F, played, { approvals = {}, made = {}, ref = null, 
     };
   });
   // (a film made to order: an event the client gave as notes only still plays its holding screenplay)
-  for (const E of F.order?.events ?? []) if (isDraft(F, E.id)) advice.push({ id: 'unwritten', scene: E.id, says: `scene ${E.id} is not written yet. The client's notes: ${E.notes}`, try: `write its screenplay from the notes: film: { ref, patch: [{ op: 'set', path: '/scenes/${F.scenes.findIndex((s) => s.id === E.id)}/script', value: 'NAME: the line …' }] }` });
+  // The first of them in the order carries the scenario doctor's brief (scenario/doctor.js): one block is written at a
+  // time, from what this scene needs and no more; the next read briefs the next
+  let briefed = false;
+  for (const E of F.order?.events ?? []) if (isDraft(F, E.id)) {
+    const doctor = briefed ? null : doctorBrief(F, E.id);
+    briefed = true;
+    advice.push({ id: 'unwritten', scene: E.id, says: `scene ${E.id} is not written yet. The client's notes: ${E.notes}`, try: doctor ? `${doctor.step === 'write' ? 'write it from the doctor\'s brief' : doctor.step === 'settle' ? 'settle its block with the person first' : 'the lines are the person\'s: hand them the doctor\'s brief'}: ${doctor.try}` : `write its screenplay from the notes: film: { ref, patch: [{ op: 'set', path: '/scenes/${F.scenes.findIndex((s) => s.id === E.id)}/script', value: 'NAME: the line …' }] }`, ...(doctor ? { doctor } : {}) });
+  }
   // THE SET DEPARTMENT'S LOCATION JOB (film/location.js): a scene with no set plays on a bare stage; where its words
   // name a place (a client's notes on the event, else its script), the place is proposed, with the hour they name
   F.scenes.forEach((S, i) => {

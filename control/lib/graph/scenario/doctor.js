@@ -1,0 +1,108 @@
+/**
+ * THE SCENARIO DOCTOR — the brief one scene is written from. An order's event arrives as the client's notes; the
+ * doctor collapses what the film already knows around those notes into one block's worth of instructions, so whoever
+ * writes the lines (the agent, or the person) holds only what this scene needs: its in, turn and out (block.js), the
+ * few points each character shows of a sheet that holds many more (sheet.js), how the scene will be shot, where it
+ * sits among the others, and where to write it. It writes no line: the words are the writer's.
+ *
+ *   doctorBrief(F, id) → {
+ *     scene, notes,                      the event and the client's words for it
+ *     control, step, says,               how much the person keeps (block.js CONTROLS), what this scene waits on
+ *                                        (write | settle | theirs) and what to do about it, in a sentence
+ *     block: { in?, turn?, out? }, open, the block as far as it is said, and which parts are not
+ *     before?, after?,                   the events either side: { id, notes, out? | in? }, the joins to hold
+ *     parts: [{ who, style?, status?, register?, shows: [{ n, says, kind?, basis? }], holds } | { who, …, sheet: 'none' }]
+ *                                        each character in it: how it plays, the points this scene shows (`n` its
+ *                                        place on cast.<who>.sheet) and how many it holds back
+ *     camera: { style, shoots, writes }, the scene's camera style (its own, else the film's, else classical), how it
+ *                                        covers a scene, and what that asks of the writing: each line of `writes` is a
+ *                                        rule of the coverage or one of the director's notes (actor/coverage.js,
+ *                                        camera-styles.js, notes.js), said before the scene is written, not after
+ *     drama?: { type, level, seconds, opens?, delays?, resolves?, pending?, withhold? },
+ *                                        its beat of the order's dramaturgy (film/dramaturgy.js), where there is one
+ *     grammar, try }                     where the screenplay's grammar is, and the patch that keeps the work
+ *
+ * The same film gives the same brief; the points a scene shows are thrown on the dramaturgy's seed (0 without one)
+ * and the event's id, so another scene shows other points of the same sheet.
+ *
+ * Pure and deterministic.
+ */
+import { cameraStyleOf } from '../actor/camera-styles.js';
+import { LONG_TAKE, STATIC, CLOSE_LINES } from '../actor/notes.js';
+import { composeDrama } from '../film/dramaturgy.js';
+import { pickPoints, sheetErrors } from './sheet.js';
+import { blockStep, blockOpen, BLOCK_PARTS } from './block.js';
+
+const OPENS = {
+  wide: 'it opens wide on everyone: the room is seen before the first line, so the first line need not place it',
+  none: 'no establishing wide: it opens on the first speaker, so the first line places the scene',
+};
+const LINE = {
+  over: 'a line is shot over the listener\'s shoulder: the listener is in frame, so give them something to hold or do',
+  single: 'a line is a clean single on its speaker: the listener is off screen until they answer',
+  two: 'the two are held in one frame and a line is no cut: let an exchange run, short lines back and forth',
+};
+const TURN = {
+  close: 'a line with a face of its own (NAME (emotion): …) takes the close-up: give the block\'s turn that line, and no other line a face',
+  push: 'a line with a face of its own (NAME (emotion): …) takes a push in: give the block\'s turn that line, and no other line a face',
+  same: 'no shot is saved for the turn: carry it in the words or in a move, not in a face',
+};
+const MOVE = {
+  wide: 'a cross goes back to the wide: move someone where the scene changes, so the cut marks it',
+  follow: 'a cross is followed in a single: a move belongs to whoever makes it, so give it to the one who turns the scene',
+  hold: 'a cross is no cut: movement reads small here, so keep it to what the block needs',
+};
+
+/** What a camera style asks of the writing (see the header) */
+export function cameraNotes(style) {
+  const C = cameraStyleOf(style) ?? cameraStyleOf('classical'), quiet = new Set(C.quiet);
+  const writes = [OPENS[C.establish], LINE[C.dialogue], TURN[C.turn], MOVE[C.cross], 'shots change as lines begin: a new speaker is a cut'];
+  if (!quiet.has('long-take')) writes.push(`a line held over ${LONG_TAKE} s is advised against: break it with the listener's answer or a direction`);
+  if (C.react) writes.push(`a line over ${C.react} s is cut to its listener: write what they do while they hear it`);
+  if (!quiet.has('no-close')) writes.push(`over ${CLOSE_LINES} lines with no line of a face of its own is advised against`);
+  writes.push(`a scene over ${STATIC} s where no one moves is advised against: a cross or a turn at the block's turn`);
+  writes.push('slow motion and a freeze slow the picture, never a line: put them on a move, a look or a silence');
+  return { style: C.id, shoots: C.says, writes };
+}
+
+const SAYS = {
+  write: (id, open) => `Write scene ${id} as one block. ${open.length ? `First say its ${open.join(', ')} in a line each (what is true going in, the one thing that turns, what is true coming out), then its lines.` : 'Its in, turn and out are said: write its lines to them.'} Each part wants one thing here and shows only the points given: the rest of a sheet is known and never said. Write to the camera's notes, and end where the next scene can begin.`,
+  settle: (id) => `The person settles this film's beats before its words. Say scene ${id}'s in, turn and out back to them in a line each, with what you would change, and wait for their yes; then keep the block (try) and read again. Write no line yet.`,
+  theirs: (id) => `The lines of this film are the person's. Hand them this brief for scene ${id} (the block, each part's points, the camera's notes) and write nothing in their place; keep what they write as they wrote it.`,
+};
+
+/** The brief one scene is written from (see the header) */
+export function doctorBrief(F, id) {
+  const events = F.order?.events ?? [], i = events.findIndex((e) => e.id === id), n = F.scenes.findIndex((s) => s.id === id);
+  if (i < 0 || n < 0) throw new Error(`doctor: '${id}' is not an event of this film's order (${events.map((e) => e.id).join(', ') || 'it was not made to an order'})`);
+  const E = events[i], S = F.scenes[n], control = F.order.control ?? 'notes', block = E.block ?? {}, open = blockOpen(block), step = blockStep(control, block);
+  const seed = F.order.dramaturgy?.seed ?? 0;
+  const parts = E.who.map((w) => {
+    const P = { ...F.cast[w], ...S.cast?.[w] }, sheet = F.cast[w]?.sheet;
+    const plays = { ...(typeof P.style === 'string' ? { style: P.style } : {}), ...(P.role?.status ? { status: P.role.status } : {}), ...(typeof P.register === 'string' ? { register: P.register } : {}) };
+    if (!sheet || sheetErrors(sheet).length) return { who: w, ...plays, sheet: `none: write ${w}'s points first (film: { ref, patch: [{ op: 'set', path: '/cast/${w}/sheet', value: ['…'] }] })` };
+    const shows = pickPoints(sheet, { seed, key: `${E.id}|${w}` });
+    return { who: w, ...plays, shows, holds: sheet.length - shows.length };
+  });
+  let drama = null;
+  if (F.order.dramaturgy) {
+    try {
+      const B = composeDrama(F.order.dramaturgy, events).beats[i];
+      drama = { type: B.type, level: B.level, seconds: B.seconds, ...Object.fromEntries(['opens', 'delays', 'resolves', 'pending'].filter((k) => B[k].length).map((k) => [k, B[k]])), ...(B.withhold ? { withhold: true } : {}) };
+    } catch { drama = null; }
+  }
+  const said = Object.fromEntries(BLOCK_PARTS.filter((k) => !open.includes(k)).map((k) => [k, block[k].trim()]));
+  const side = (e, k) => (e ? { id: e.id, notes: e.notes, ...(typeof e.block?.[k] === 'string' ? { [k]: e.block[k].trim() } : {}) } : null);
+  const before = side(events[i - 1], 'out'), after = side(events[i + 1], 'in');
+  const keep = `{ op: 'set', path: '/order/events/${i}/block', value: { in: '…', turn: '…', out: '…'${step === 'settle' ? ', agreed: true' : ''} } }`;
+  const words = `{ op: 'set', path: '/scenes/${n}/script', value: 'NAME: the line …' }`;
+  return {
+    scene: id, notes: E.notes, control, step, says: SAYS[step](id, open),
+    block: said, open,
+    ...(before ? { before } : {}), ...(after ? { after } : {}),
+    parts, camera: cameraNotes(S.camera ?? F.camera),
+    ...(drama ? { drama } : {}),
+    grammar: "get_motion_vocab({ id: 'scene-film' })",
+    try: `film: { ref, patch: [${step === 'settle' ? keep : step === 'theirs' ? words : open.length ? `${keep}, ${words}` : words}] }`,
+  };
+}

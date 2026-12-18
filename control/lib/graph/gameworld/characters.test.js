@@ -42,6 +42,16 @@ describe('the character book', () => {
     bad({ direction: d, hero: { looks: { base: { ref: 'x', rev: 0, print: 'zz' } } } }, /pinned base version/);
   });
 
+  it('a character\'s sheet: loose points on the hero or a cast member, read, kept, and taught when malformed', () => {
+    const d = { tradition: 'anime' }, sheet = ['Grew up on the ferries.', { says: 'Wants the deed back.', kind: 'want', basis: 'stated' }];
+    const G = readGameworld(W({ direction: d, hero: { sheet }, cast: { mayor: { name: 'Mayor Ilse', sheet: ['Never says please.'] } } }));
+    expect(G.characters.hero.sheet).toEqual([{ says: 'Grew up on the ferries.' }, { says: 'Wants the deed back.', kind: 'want', basis: 'stated' }]);
+    expect(G.characters.cast.mayor.sheet).toEqual([{ says: 'Never says please.' }]);
+    expect(readGameworld(W({ direction: d, cast: { mayor: { name: 'Mayor Ilse' } } })).characters.cast.mayor).toEqual({ name: 'Mayor Ilse' });
+    expect(() => readGameworld(W({ direction: d, cast: { mayor: { sheet: 'stern' } } }))).toThrow(/cast\.mayor\.sheet: a character's sheet/);
+    expect(() => readGameworld(W({ direction: d, hero: { sheet: [{ says: 'x', kind: 'mood' }] } }))).toThrow(/hero\.sheet\[0\]\.kind/);
+  });
+
   it('reads each looks element as its own page; the hair page may be the hair itself', () => {
     const G = readGameworld(W({ direction: { tradition: 'anime' }, hero: { looks: { body: { cast: 'female', tune: 'lithe' }, head: { look: ['heroine'], genki: 0.4 }, hair: 'twin-tails', colour: { palette: { Hair: '#d04a3a' } }, underlayer: null } } }));
     expect(G.characters.hero.looks).toEqual({ body: { cast: 'female', tune: 'lithe' }, head: { look: ['heroine'], genki: 0.4 }, hair: { hair: 'twin-tails' }, colour: { palette: { Hair: '#d04a3a' } }, underlayer: null });

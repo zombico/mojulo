@@ -863,6 +863,29 @@ describe('staged catalyst reads', () => {
     }
   });
 
+  it('pages the draft doctor in the words the film door reads: its controls, its steps, a sheet\'s kinds and bases', async () => {
+    const { CONTROLS, blockStep, BLOCK_PARTS } = await import('../../graph/scenario/block.js');
+    const { SHEET_KINDS, SHEET_BASES } = await import('../../graph/scenario/sheet.js');
+    const id = 'draft-doctor', stages = ['start', 'control', 'sheet', 'collapse', 'order', 'doctor', 'lines', 'suture', 'scenes', 'game', 'read'];
+    const full = await getCatalystHandler({ id });
+    expect([...full.body.matchAll(/^## @([a-z-]+)$/gm)].map(m => m[1])).toEqual(stages);
+    const pages = {};
+    for (const stage of stages) {
+      const page = pages[stage] = await getCatalystHandler({ id, stage });
+      expect(page).toMatchObject({ id, stage, origin: 'curated' });
+      expect(page.body).not.toContain('## @');
+      expect(Buffer.byteLength(JSON.stringify(page, null, 2) + '\n'), stage).toBeLessThanOrEqual(512);
+      // every stage but the last hands on to one that exists
+      for (const [, next] of page.body.matchAll(/Read '([a-z-]+)'/g)) expect(stages).toContain(next);
+    }
+    for (const c of CONTROLS) expect(pages.control.body).toContain(`${c}:`);
+    for (const k of BLOCK_PARTS) expect(pages.collapse.body).toContain(k);
+    // (each step the door can answer with, found by asking it: a control a step at least)
+    for (const step of new Set(CONTROLS.map((c) => blockStep(c, null)))) expect(pages.doctor.body).toContain(`${step}:`);
+    for (const w of ['want', 'speech']) { expect(SHEET_KINDS).toContain(w); expect(pages.sheet.body).toContain(w); }
+    for (const w of ['stated', 'inferred']) { expect(SHEET_BASES).toContain(w); expect(pages.sheet.body).toContain(w); }
+  });
+
   it('resolves a local revision before paging and refuses ambiguous names', async () => {
     const id = 'local-studio';
     const recipe = { id, name: 'Local studio', summary: 'Two tasks', category: 'digest',

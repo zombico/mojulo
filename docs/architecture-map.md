@@ -325,6 +325,12 @@ Pointers only; each target carries its own design notes.
   `film/order.js`); craft in [docs/cinematics.md](cinematics.md). A camera directed in words (a shoot plan's
   framing and moves, `shoot/`; a scene's camera style, `actor/camera-styles.js`) and looked at on a contact sheet:
   `/direct`.
+- The scenario doctor (what a scene is written from; it writes no line): [scenario/](../control/lib/graph/scenario/)
+  (`sheet.js` a character's sheet, loose points and the few one scene shows; `block.js` a scene's in, turn and out, and
+  `control`, how much of the writing the person keeps; `doctor.js` the brief for one unwritten event of an order, with
+  the camera style's rules said before the words). Kept on a film's or an order's cast and events (`film/order.js`), a
+  game book's hero and cast (`gameworld/characters.js`); read in the film readout's `unwritten` advice. The method is
+  the `draft-doctor` catalyst; craft in [docs/cinematics.md](cinematics.md#the-scenario-doctor).
 - The game's colour: [gameworld/colour.js](../control/lib/graph/gameworld/colour.js) (the bridge from a game to the colour
   theorist: its cast read as figures on its ground, `color-theorist/figures.js`, kept in their hue families; the ways it
   could be oriented, `color-theorist/directions.js`, each a patch; the colour book, `/bible?book=colour`; a new kind of

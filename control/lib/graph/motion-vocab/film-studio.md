@@ -109,7 +109,8 @@ film: { order: {
   scene in the order given. The brief is kept in the film (`order`) and shown at the top of its book.
 - **An event is the client's notes on what happens.** Where the client wrote a `script`, the scene plays it as given.
   An event with notes only is `unwritten`: the script department is advised to write its screenplay from the notes
-  (`film: { ref, patch: [{ op: 'set', path: '/scenes/<n>/script', value }] }`). It does not play until then.
+  (`film: { ref, patch: [{ op: 'set', path: '/scenes/<n>/script', value }] }`). It does not play until then. The
+  first unwritten event's advice carries the scenario doctor's brief (`doctor`, below): write that scene from it.
 - **The readout's `order`** says each event's state (`unwritten`, `written`, `boarded`, `approved`, `cut`, `filmed`:
   its Blender pack made, `shot`: filmed in mojulo, `rendered`: Blender's render), which events the client is still
   `waiting` for, and whether it is `ready`: every event cut into the animatic, or, where the order asked for the
@@ -127,6 +128,38 @@ film: { order: {
   `assets/cutscenes/`. A film with no video yet is passed over and named in `cutscenes_missing`.
 - Everything else is the film's own: its departments advise, its boards are approved by the person, its runs are the
   same.
+
+### A better order: sheets, blocks and control
+
+Notes alone make a thin scene. An order may hand over three more things, each optional, each kept in the film:
+
+```
+cast:    { ada: { persona: 'sk_…', sheet: ['Grew up on the ferries.', { says: 'Wants the deed back.', kind: 'want', basis: 'stated' }] } },
+events:  [{ id: 'arrival', notes: '…', block: { in: 'Ada thinks the deed is safe.', turn: 'Jon says he sold it.', out: 'She knows, and will not forgive it.' } }],
+control: 'beats'
+```
+
+- **A sheet** (`cast.<who>.sheet`, a film's part too): what is known of the character, as loose points, up to 60:
+  backstory, likes, habits, a fear, how they talk. Most never reach a scene; they are for whoever writes the lines.
+  A point is its words, or `{ says, kind?, basis? }`. `kind`: want | fear | speech | habit | like | dislike | past |
+  bond | trait | secret. `basis`: `stated` (the person's own words, never rewritten), `asked` (their answer to a
+  question), `inferred` (your reading, theirs to overrule). A sheet is played by nothing: a board's approval never
+  goes stale with it.
+- **A block** (`events[].block`): the scene as an input and an output. `in` what is true as it opens, `turn` the one
+  thing that changes, `out` what is true as it closes. One scene's `out` is the next one's `in`.
+- **`control`**: how much of the writing the person keeps. `notes` (the default): they gave the notes, the block and
+  the lines are written for them, they see the board. `beats`: they agree each scene's in, turn and out before a line
+  is written (`block.agreed: true`, set on their yes and by nothing else). `words`: the lines are theirs; hand them the
+  brief and keep what they write as written.
+- **The doctor's brief.** The readout's first `unwritten` advice carries `doctor`: what that one scene is written
+  from. Its `step` says what the scene waits on (`write`, `settle` with the person, `theirs`), `says` what to do.
+  `block` and `open` are the in, turn and out as far as they are said. `before` and `after` are the events either
+  side, the joins to hold. `parts` gives each character's few points for this scene (`shows`; `holds` counts the ones
+  kept back), `camera` how the scene will be shot and what that asks of the writing (which line earns the close-up,
+  what a cross does to the cut, how long a line may run), `drama` its beat of the order's dramaturgy. One scene is
+  briefed at a time; write it and the next read briefs the next. Patch a sheet at `/cast/<who>/sheet` and a block at
+  `/order/events/<n>/block`.
+- The whole method, from a pile of ideas to scenes that join: `get_catalyst({ id: 'draft-doctor', stage: 'start' })`.
 
 ## Approve, then run
 
