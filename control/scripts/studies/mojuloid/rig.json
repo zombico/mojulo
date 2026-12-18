@@ -1,0 +1,33 @@
+{
+  "height": 1.65,
+  "ankle": 0.065,
+  "hip": 0.17417582417582417,
+  "shoulder": 0.22642857142857142,
+  "thigh": 0.3831868131868131,
+  "shin": 0.4081999122578874,
+  "upper": 0.3165259255487606,
+  "fore": 0.27039359223705633,
+  "chest": 0.539945054945055,
+  "neck": 0.539945054945055,
+  "head": 0.2612637362637363,
+  "limits": {
+    "neck": 45,
+    "head": 45,
+    "headNeck": 90,
+    "shoulder": 180,
+    "armRoll": 110,
+    "elbow": 150,
+    "coreTwist": 35,
+    "coreBend": 25,
+    "hip": 62,
+    "hipRoll": 45,
+    "pelvis": 20,
+    "hinge": 80,
+    "shoulders": 30,
+    "knee": 150,
+    "wrist": 70,
+    "wristTwist": 120,
+    "neckTurn": 35,
+    "headTurn": 45
+  }
+}
