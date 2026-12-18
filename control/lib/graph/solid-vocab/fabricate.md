@@ -148,6 +148,10 @@ Use one fit convention per need. `clearance` is the per-side distance in mm. `di
 
 The same hashed parts and counts can feed a mould study. Add an explicit mould layout and ports to design.json and run `mojulo script mould parts/design.json tool`. Ordinary planning creates no meshes or machine files. These mechanisms are simulations without physical validation or load ratings.
 
+For opposed slides use a linear transmit need tagged `twin-rack`. The OEM plan
+emits one spur gear and two matching racks. For the pick composer, see
+[the gripper study](../tooling/gripper.md) for packaging and motion checks.
+
 ## Product design studies
 
 Pass only one read-only request. Neither form writes a row or issues machine instructions.
