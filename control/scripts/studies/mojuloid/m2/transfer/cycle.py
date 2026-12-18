@@ -23,7 +23,7 @@ drop=12.0
 end=15.
 L=0.75
 # Outboard rails leave a clear lane between the two supports.
-def model(kg,mu,dt):
+def model(kg,mu,dt,instrumented=False):
     xml,H=study.package_torso(stride.build(0,lean,dt),lean,sweep.apply)
     tree=ET.fromstring(xml)
     source=ET.fromstring(contact.contact_xml(kg,mu,dt))
@@ -39,6 +39,10 @@ def model(kg,mu,dt):
         donor=arm.find('body')
         fore.append(donor.findall('geom')[-1])
         wrist=donor.find('body')
+        if instrumented:
+            # Reserve optical head, cable, bridge buttons and brackets per hand.
+            ET.SubElement(wrist,'geom',type='box',mass='.125',size='.014 .012 .02',
+                          pos='.058 0 -.195',contype='0',conaffinity='0')
         fore.append(wrist)
         j=wrist.find('joint');j.attrib.update(armature='.006',damping='.1')
         ET.SubElement(tree.find('actuator'),'motor',name=j.get('name'),joint=j.get('name'),ctrlrange='-5.5 5.5')
@@ -60,11 +64,12 @@ def schedule(t):
     x=reach+L*s(walk_start,7)
     return beta,dz,x
 
-def plan(m,H,kg):
+def plan(m,H,kg,pickupOffset=0.,stance=0.):
     ts,W,feet,zmp,preview=stride.support_path(6,1.,.15,.09,.46,.108)
     N=round(end/B)+1
     ix=np.clip(np.arange(N)-round(walk_start/B),0,len(ts)-1)
     W,feet,zmp=W[ix],feet[ix],zmp[ix]
+    zmp[:,0]+=stance
     ref=mj.MjData(m);a,b=contact.A,contact.F
     l1,l2=contact.rig['thigh'],contact.rig['shin']
     J=np.zeros((3,m.nv))
@@ -79,7 +84,7 @@ def plan(m,H,kg):
                 t=i*B
                 # Keep wrist reach fixed during gait. Blend onto stationary rack coordinates at each end.
                 blend=stride.smooth((t-2.2)/.9)-stride.smooth((t-10.9)/.9)
-                wx=x*(1-blend)+(pt[0]+.36)*blend
+                wx=(x+(pickupOffset if t<6 else 0))*(1-blend)+(pt[0]+.36)*blend
                 dx=wx-pt[0]-contact.X
                 down=height+contact.Z-(deck+.18+.225+dz)
                 elbow=math.acos((dx*dx+down*down-a*a-b*b)/(2*a*b))
@@ -108,7 +113,7 @@ def plan(m,H,kg):
             F=f[:3];M=ref.xmat[1].reshape(3,3)@f[3:6]+np.cross(q[i,:3],F)
             xy=np.array([-M[1],M[0]])/F[2];cop.append(xy)
             for j,side in enumerate('LR'):
-                pos=np.r_[feet[i,j,:2]+[.025,0]+xy-zmp[i],0.]
+                pos=np.r_[feet[i,j,:2]+[.025+stance,0]+xy-zmp[i],0.]
                 mj.mj_jac(m,ref,J,None,pos,m.body('ankle'+side).id)
                 f-=J.T@(F*W[i,j])
             ff.append(f[6:26]-ref.qfrc_passive[6:26])
@@ -118,10 +123,19 @@ def plan(m,H,kg):
         q,v,ff,cop=solve(com);com+=preview(zmp-cop)
     return q,v,ff,feet
 
-def run(name,kg,mu,target,dt):
-    m,H=model(kg,mu,dt)
-    q,v,ff,feet=plan(m,H,kg)
+def run(name,kg,mu,target,dt,sensors=None,out=out):
+    m,H=model(kg,mu,dt,sensors is not None)
+    if sensors:
+        policy=sensors.policy
+        if policy.reason:raise ValueError(policy.reason)
+        estimate=policy.mass
+        planner,_=model(estimate,.3,dt,True)
+        q,v,ff,feet=plan(planner,H,estimate,policy.offset/1000,.007)
+    else:
+        estimate=kg
+        q,v,ff,feet=plan(m,H,kg)
     d=mj.MjData(m);d.qpos[:]=q[0];d.qpos[-7:]=[reach,0,deck+.07,1,0,0,0]
+    if sensors:d.qpos[-7]+=sensors.trueOffset
     slides=[14,15,24,25];d.qpos[np.array(slides)+1]=0
     mj.mj_forward(m,d)
     idx=m.actuator_trnid[:,0]-1
@@ -151,15 +165,28 @@ def run(name,kg,mu,target,dt):
         tau=interp(ff)+kp*(goal[7:27]-d.qpos[7:27])+kd*(speed[6:26]-d.qvel[6:26])
         shift=np.clip(1.9*(d.qpos[:2]-goal[:2])+.49*(d.qvel[:2]-speed[:2]),[-.072,-.043],[.072,.043])
         for j in range(2):
-            F=(m.body_subtreemass[1]+kg*schedule(t)[0])*9.81*support[j]
+            F=(m.body_subtreemass[1]+estimate*schedule(t)[0])*9.81*support[j]
             tau[10*j+3]+=F*shift[0]
             tau[10*j+4]-=F*shift[1]
         d.ctrl[:]=tau[idx]
-        normal=forces[2:6]
-        if t>drop and sum(forces[8:])>kg*7:placed=True
+        if sensors:
+            if tick%round(.005/dt)==0:
+                sensors.read(t,m,d,forces)
+                if policy.reason:
+                    reason=policy.reason
+                    break
+            normal=sensors.packet.pads
+            engaged,placed=policy.engaged,policy.placed
+        else:
+            normal=forces[2:6]
+            if t>drop and sum(forces[8:])>kg*7:placed=True
         if 1.05<t<drop+1.2 and not placed:
-            engaged=engaged or min(normal)>.3
-            if engaged:effort=np.clip(effort+.018*(target-np.mean(normal))*dt/.001,40,140)
+            if sensors:
+                if engaged and tick%round(.005/dt)==0:
+                    effort=np.clip(effort+np.clip(.65*(policy.target-effort)+.08*(policy.target-np.mean(normal)),-14,14),40,138)
+            else:
+                engaged=engaged or min(normal)>.3
+                if engaged:effort=np.clip(effort+.018*(target-np.mean(normal))*dt/.001,40,140)
             d.qfrc_applied[slides]=effort if engaged else 1.4
         else:d.qfrc_applied[slides]=np.where(d.qpos[np.array(slides)+1]>.00005,-1.4,0)
         mj.mj_step(m,d)
@@ -182,14 +209,14 @@ def run(name,kg,mu,target,dt):
                 if off[j]>.08:land.append('LR'[j])
                 off[j]=0
         if 2.6<t<drop:
-            minGrip=min(minGrip,min(normal))
+            minGrip=min(minGrip,min(forces[2:6]))
             minHeight=min(minHeight,d.qpos[-5]-deck-.07)
         data.append([d.actuator_force.copy(),d.actuator_velocity.copy()])
         if tick%round(.02/dt)==0:
             frames.append([t,*d.qpos,*forces])
         if d.qpos[2]<.6 or d.qpos[-5]<.4:reason='fall'
-        elif 1.6<t<2.5 and deck+.07+schedule(t)[1]-d.qpos[-5]>.008:reason='lost grip'
-        elif t>=2.5 and t<drop and (d.qpos[-5]<deck+.115 or sum(normal)<10):reason='lost grip'
+        elif not sensors and 1.6<t<2.5 and deck+.07+schedule(t)[1]-d.qpos[-5]>.008:reason='lost grip'
+        elif not sensors and t>=2.5 and t<drop and (d.qpos[-5]<deck+.115 or sum(normal)<10):reason='lost grip'
         elif t>=drop+1.15 and not placed:reason='no destination support'
         if reason:break
     a=np.array(data)
@@ -200,7 +227,11 @@ def run(name,kg,mu,target,dt):
         minGripN=float(minGrip) if minGrip<1e6 else None,clearanceMm=float(minHeight*1000) if minHeight<1e6 else None,
         travelMm=float((d.qpos[-7]-reach)*1000),finalSpeed=float(np.linalg.norm(d.qvel[:3])),
         finalSupportN=float(sum(forces[8:])),finalGripN=float(sum(normal)))
+    if sensors:
+        summary.update(massEstimate=estimate,offsetEstimate=policy.offset,offsetMm=1000*sensors.trueOffset,
+                       events=policy.events,adaptive=policy.adaptive,finalTarget=policy.target)
     print(summary,flush=True)
+    if sensors:summary['observations']=sensors.history
     summary['frames']=np.round(frames,6).tolist()
     (out/(name+'.json')).write_text(json.dumps(summary))
 
