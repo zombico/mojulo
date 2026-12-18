@@ -31,6 +31,7 @@ emitted template (from `<script type="module">` onward)._
 | `decodeF32`, `decodeU8` | base64 → typed-array decoders for packed payloads |
 | `wireframeOn` | live wireframe-mode flag (tracers dim their focus alpha off it) |
 | `_capture` | capture-run flag — `const`, defined immediately BEFORE the game splice anchor; only game (and later blocks) may read it |
+| `__mojParticles` | Optional module constant from resolved particleStyle. Channels guard with typeof and use their own defaults when absent. |
 | `window.__mojClock` | the pinned overlay clock (set by `frame()`/`step()`) — effects/fx timing |
 | `__mojStep(t)` | the assembled runtime stepper — blocks never call it; they ride their registry slot |
 

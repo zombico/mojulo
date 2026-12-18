@@ -118,13 +118,13 @@ function figure(color, slot) {
   ink.scale.set(1.12, 1.12, 1.03); scene.add(body, ink, head);
   return { body, ink, head };
 }
-function placeFigure(F, x, y, face) {
+function placeFigure(F, x, y, face, side) {
   if (F.A) {
     const sx = x, sy = y + OY;
     const speed = F.at ? Math.hypot(sx - F.at[0], sy - F.at[1]) * BAT_FPS : 0;
     if (F.at) F.phase += (Math.hypot(sx - F.at[0], sy - F.at[1]) / STRIDE) * 2 * Math.PI;
     F.at = [sx, sy];
-    placeAthlete(F.A, strideStick({ at: [sx, sy], heading: face, phase: F.phase, speed }), { face: [Math.cos(face), Math.sin(face)] });
+    placeAthlete(F.A, strideStick({ at: [sx, sy], heading: face, phase: F.phase, speed }), { face: [Math.cos(face), Math.sin(face)], frame: TV.f, result: S.over && (S.winner === side ? 'win' : 'recover') });
     return;
   }
   F.body.position.set(x, y + OY, 0.55); F.ink.position.copy(F.body.position); F.head.position.set(x, y + OY, 1.27);
@@ -204,9 +204,9 @@ function placeBodies() {
   // waiting by the side
   for (let i = 0; i < n; i++) {
     const F = figures[sideIx(field) * n + i], fd = S.fielders[i];
-    if (F && fd) placeFigure(F, fd.x, fd.y, -Math.PI / 2);
+    if (F && fd) placeFigure(F, fd.x, fd.y, -Math.PI / 2, field);
     const B = figures[sideIx(bat) * n + i];
-    if (B) placeFigure(B, i === 0 ? -0.7 : (BASES ? -24 : -FT.fence + 4) + i * 1.2, i === 0 ? 0 : (BASES ? -4 : -2), Math.PI / 2);
+    if (B) placeFigure(B, i === 0 ? -0.7 : (BASES ? -24 : -FT.fence + 4) + i * 1.2, i === 0 ? 0 : (BASES ? -4 : -2), Math.PI / 2, bat);
   }
 }
 function frameCamera() {

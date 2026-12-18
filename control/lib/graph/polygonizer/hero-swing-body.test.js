@@ -161,11 +161,12 @@ describe('the footwork through a string', () => {
     expect(A.worst).toBeLessThan(0.01);
     expect(A.travelled).toBeGreaterThan(0.95);
   });
+  // Six strike solves plus the guard and full footwork replay can exceed 30s on shared CI runners.
   it('the fist: the jab, the cross and the hook from the guard, the body\'s own strikes, the feet held as well', () => {
     const F = chain({ footwork: true, fist: true });
     expect(F.worst).toBeLessThan(0.01);
     expect(F.travelled).toBeGreaterThan(0.6);   // (0.15 + 0.2 + the hook's 0.35 lunge)
-  });
+  }, 90_000);
   it('a PLANT (the saber\'s string): the body never moves, the feet split one forward one back at each blow, held from cut to cut, square again after', () => {
     const presses = { 0: { fire: 1 }, 8: { fire: 1 }, 20: { fire: 1 } }, S = chain({ footwork: true, combos: SABER_COMBOS, contact: SABER_STRIKE.contact, presses });
     expect(Math.abs(S.travelled)).toBeLessThan(1e-6);

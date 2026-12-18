@@ -278,7 +278,8 @@ export const WHY_WORDS = Object.freeze({
 // ── the recipe's word ────────────────────────────────────────────────────────────────────────────────────────
 
 const fail = (where, m) => { throw new Error(`${where}: broadcast ${m}`); };
-const KEYS = ['package', 'sides', 'names', 'closeups', 'accent', 'stats'];
+import { productionKeys, readProduction, directed } from './production.js';
+const KEYS = [...productionKeys, 'package', 'sides', 'names', 'closeups', 'accent', 'stats'];
 /**
  * What each contest's coverage counts and when (contest/contest-stats.js rows; a row the sport has not is skipped):
  * `panel` the rows of the stats panel at a break (`at`: changeover | period | round), `strap` the rows a lower third's
@@ -303,6 +304,8 @@ export function readBroadcast(v, where = 'contest') {
   if (typeof v === 'string') v = { package: v };
   if (!isObj(v)) fail(where, `is a package (${BROADCAST_PACKAGE_IDS.join(', ')}) or { ${KEYS.join(', ')} }`);
   for (const k of Object.keys(v)) if (!KEYS.includes(k)) fail(where, `has no '${k}' (${KEYS.join(', ')})`);
+  readProduction(v, message => fail(where, message));
+  if (directed(v) && ['turns','innings'].includes(where)) fail(where, 'directed coverage supports track, tennis, soccer and holo chess');
   if (v.package !== undefined && !BROADCAST_PACKAGES[v.package]) fail(where, `package '${v.package}' is one of ${BROADCAST_PACKAGE_IDS.join(', ')}`);
   if (v.sides !== undefined && !(Array.isArray(v.sides) && v.sides.length >= 1 && v.sides.length <= 8 && v.sides.every((c) => typeof c === 'string' && HEX.test(c)))) fail(where, 'sides is 1 to 8 colours, each \'#rrggbb\' (the sides, lanes or seats in order)');
   if (v.names !== undefined && !(Array.isArray(v.names) && v.names.length <= 8 && v.names.every((n) => typeof n === 'string' && n.length >= 1 && n.length <= 18))) fail(where, 'names is up to 8 names, each 1 to 18 characters (the players in order)');

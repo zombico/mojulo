@@ -19,7 +19,7 @@
  * seed over the course's own), and posts the OUTCOME at the end: success when a player's seat won (or no player holds
  * a seat: an exhibition), fail otherwise, the totals as stats. On its own it starts at once and runs again on start.
  */
-/* global TURNS_ARENA, THREE, scene, camera, controls, wrap, newTurns, stepTurns, turnContext, turnsDisplay, targetOf, clubOf, TPAD, TURN_FPS, athleteRig, placeAthlete, swingStick, newBroadcast, tvNames, tvAdvance, tvCall, tvOpen, tvBoard, tvPanel, tvCut, tvStrap, tvShot, tvDraw, contestStats, statPanel, statLine, statCompact */
+/* global TURNS_ARENA, THREE, scene, camera, controls, wrap, newTurns, stepTurns, turnContext, turnsDisplay, targetOf, clubOf, TPAD, TURN_FPS, athleteRig, strideStick, placeAthlete, swingStick, newBroadcast, tvNames, tvAdvance, tvCall, tvOpen, tvBoard, tvPanel, tvCut, tvStrap, tvShot, tvDraw, contestStats, statPanel, statLine, statCompact */
 
 const TA = TURNS_ARENA, CO = TA.course, SP = TA.sport;
 const hosted = window.parent !== window;
@@ -118,7 +118,21 @@ let stance = null;
 const BACKSWING = { drive: 2.4, iron: 2.1, putt: 0.7, roll: 1.3 };
 function placeSeat() {
   for (const A of Object.values(seatBodies)) A.group.visible = A.shadow.visible = false;
-  if (!ATH || S.over) return;
+  if (!ATH) return;
+  if (S.over) {
+    // Frame the winners around the final ball, keeping tied seats level.
+    const ids = S.winner ? [S.winner] : S.K.tied || [];
+    const ball = S.sim.bodies[0].position;
+    ids.forEach((id, k) => {
+      const i = seatIx(id);
+      if (!ATH.has(i)) return;
+      const A = seatBodies[i] || (seatBodies[i] = ATH.make(i));
+      const at = [ball[0] + (k - (ids.length - 1) / 2) * 1.2, ball[1] + OY + 0.8];
+      placeAthlete(A, strideStick({ at, heading: -Math.PI / 2 }), { face: [0, -1], frame: TV.f, result: 'win' });
+      A.group.visible = A.shadow.visible = true;
+    });
+    return;
+  }
   const i = Number(S.K.turn.slice(1)) - 1;
   if (!ATH.has(i)) return;
   const A = seatBodies[i] || (seatBodies[i] = ATH.make(i));

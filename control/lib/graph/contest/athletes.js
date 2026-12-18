@@ -2,7 +2,7 @@
  * THE ATHLETES — the people a sport is played by, each a character made with create_character (a sketch ref), carried on
  * the arena's key beside the play: a lane's runner, a side's player, a seat's golfer or bowler. The arena stores the
  * refs, never the bodies: like a versus roster, a sport follows its characters' edits, packed again wherever the page is
- * served (world-scene.js: each character's rig bones and rigid parts, versus-character.js characterBody). On the page a
+ * served (world-scene.js: each character's rig bones and skinned parts, versus-character.js characterBody). On the page a
  * slot with a body plays in it (athlete-pose.js, athlete.client.js); a slot without one, a ref the store has lost or a
  * rig the figure cannot stand up, is the arena's stick figure. Absent, nothing is added anywhere.
  *
@@ -36,7 +36,7 @@ export function readAthletes(v, most, fail) {
 export async function athleteBodies(refs) {
   if (!Array.isArray(refs) || !refs.some((r) => typeof r === 'string')) return null;
   const { characterBodies } = await import('../versus/versus-character.js');
-  const bodies = await characterBodies(refs.filter((r) => typeof r === 'string').map((character) => ({ character })));
+  const bodies = await characterBodies(refs.filter((r) => typeof r === 'string').map((character) => ({ character })), { poseOnly: true });
   return bodies && Object.fromEntries(Object.entries(bodies).map(([ref, b]) => [ref, atStature(b)]));
 }
 

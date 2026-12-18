@@ -63,3 +63,14 @@ it('renders a stored actor in the practice room without changing its record', as
   expect((await stat(review.path)).size).toBeGreaterThan(10000);
   expect(SketchRepository.getByRef(ref).manifest).toEqual(before);
 },90000);
+
+it('rehearses a Temple recipe without sketch writes or campaign mutation', async () => {
+  const rehearse={study:'temple',temple:{rail:'ebon-spirits'}};
+  const result=await designGameHandler({rehearse});
+  expect(result.saved).toBe(false);
+  expect(result.report.frames).toBe(124);
+  expect((await stat(result.path)).size).toBeGreaterThan(1000);
+  await expect(designGameHandler({rehearse,ref:'hero'})).rejects.toThrow(/practice rig/);
+  await expect(designGameHandler({rehearse:{study:'temple',temple:{weapon:'unknown'}}})).rejects.toThrow(/Temple/);
+  await expect(designGameHandler({rehearse:{study:'movement',temple:{}}})).rejects.toThrow(/Temple/);
+});

@@ -158,15 +158,32 @@ const T = (${buildTabletop.toString()})();
 const M = (${buildTabletopMind.toString()})(T);
 ${opts.ui ? tableUiScript() : `const TV = (${broadcastDomClient.toString()})(DATA.tv);
 const UI = null;`}
-(${tabletopClient.toString()})(DATA, T, M, TV, UI);
+(${tabletopClient.toString()})(DATA, T, M, TV, UI, ${replayMoves.toString()});
 </script>
 </body></html>
 `;
 }
 
+/** Reconstruct a move game from the dealt recipe. Resolve each recorded action
+ * against the current legal set, including its route and promotion. Never apply
+ * a stored move directly. A clocked replay needs the elapsed time of each ply. */
+export function replayMoves(T, K, line) {
+  let S = T.start(K), last = null;
+  for (const entry of line) {
+    const legal = T.legal(K, S);
+    if (S.over || T.outcome(K, S, legal) || entry.s !== S.side) throw new Error('tabletop replay: unexpected turn');
+    const m = legal.find((candidate) => JSON.stringify(candidate) === entry.action);
+    if (!m) throw new Error('tabletop replay: illegal move');
+    if (S.clock && !(Number.isFinite(entry.ms) && entry.ms >= 0)) throw new Error('tabletop replay: invalid elapsed time');
+    S = T.apply(K, S, m, S.clock ? { ms: entry.ms } : undefined);
+    last = m;
+  }
+  return { S, last };
+}
+
 /* The page's own code: runs in the browser, references only its arguments and the DOM. TV is the broadcast
    (broadcast-dom.js): the seats, the calls, the result. */
-export function tabletopClient(D, T, M, TV, UI) {
+export function tabletopClient(D, T, M, TV, UI, replay = replayMoves) {
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const K = T.compile(D.L, D.G), me = K.sideOf[D.human];
@@ -227,13 +244,13 @@ export function tabletopClient(D, T, M, TV, UI) {
     setTimeout(() => { if (ended) TV.result({ title, sub: why, tone: won === me ? 'gold' : 'neutral', rows, again: reset }); }, 1400);
   }
   function play(m) {
-    const ms = performance.now() - turnStart;
+    const mover = S.side, ms = S.clock ? performance.now() - turnStart : undefined;
+    const action = JSON.stringify(m);
     S = T.apply(K, S, m, S.clock ? { ms: ms } : undefined);
     turnStart = performance.now();
-    const mover = m.p >= 0 ? S.pieces[m.p].side : -1;
-    line.push({ name: m.name, side: mover >= 0 ? K.players[mover].id : '', s: mover, got: (m.cap || []).map((q) => S.pieces[q].kind) });
+    line.push({ action, ms, name: m.name, side: K.players[mover].id, s: mover, got: (m.cap || []).map((q) => S.pieces[q].kind) });
     last = m; sel = S.chain >= 0 && S.side === me ? S.pieces[S.chain].at : -1; fresh = true;
-    if (mover >= 0) callMove(m, mover);
+    callMove(m, mover);
     after();
   }
   function computer() {
@@ -356,7 +373,7 @@ export function tabletopClient(D, T, M, TV, UI) {
     const canPass = !S.over && S.side === me && !busy && legal.some((m) => m.p < 0 && !m.drop);
     if (UI) {
       // the table's parts: the prompt and what can be done now, the game so far, the table's menu
-      const noUndo = busy || !line.length;
+      const noUndo = busy || !line.some((x) => x.s === me);
       UI.show({
         prompt: end ? 'Final' : status(),
         actions: (canPass ? [{ name: 'Pass', key: 'P', run: pass }] : []).concat([{ name: 'Undo', key: 'U', disabled: noUndo, why: busy ? 'The computer is thinking' : 'Nothing to take back', run: undo }]),
@@ -368,7 +385,7 @@ export function tabletopClient(D, T, M, TV, UI) {
     } else {
       $('moves').innerHTML = line.map((x) => '<li>' + esc((x.side ? x.side + ' ' : '') + x.name) + '</li>').join('');
       $('moves').scrollTop = 1e6;
-      $('undo').disabled = busy || !line.length;
+      $('undo').disabled = busy || !line.some((x) => x.s === me);
       $('pass').style.display = canPass ? '' : 'none';
     }
     clocks();
@@ -396,17 +413,14 @@ export function tabletopClient(D, T, M, TV, UI) {
   const LEVELS = Object.keys(M.LEVELS);
   function pass() { const m = legal.find((x) => x.p < 0 && !x.drop); if (m && !busy && S.side === me) play(m); }
   function undo() {
-    if (busy || !line.length) return;
+    if (busy || !line.some((x) => x.s === me)) return;
     // replay all but the person's last turn (and the computer's answer to it)
-    const names = line.map((x) => x.name), keep = [];
-    let s = T.start(K), cut = names.length;
-    const sides = [];
-    for (const n of names) { const m = T.legal(K, s).find((x) => x.name === n); sides.push(s.side); s = T.apply(K, s, m); }
-    while (cut > 0 && sides[cut - 1] !== me) cut--;
-    while (cut > 0 && sides[cut - 1] === me) cut--;
-    S = T.start(K);
-    for (const n of names.slice(0, cut)) { const m = T.legal(K, S).find((x) => x.name === n); S = T.apply(K, S, m); keep.push({ name: n, side: K.players[sides[keep.length]].id, s: sides[keep.length], got: (m.cap || []).map((q) => S.pieces[q].kind) }); last = m; }
-    line = keep; sel = -1; if (!cut) last = null; turnStart = performance.now(); ended = false; TV.clear();
+    let cut = line.length;
+    while (cut > 0 && line[cut - 1].s !== me) cut--;
+    while (cut > 0 && line[cut - 1].s === me) cut--;
+    const keep = line.slice(0, cut);
+    ({ S, last } = replay(T, K, keep));
+    line = keep; sel = -1; turnStart = performance.now(); ended = false; TV.clear();
     after();
   }
   function seatCursor() {

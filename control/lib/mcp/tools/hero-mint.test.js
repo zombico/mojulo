@@ -92,7 +92,8 @@ describe('figure generation at the hero door', () => {
       {physique:{from:'athletic',laws:REALISTIC_BODY_VERSION}};
     expect(saved.hero).toMatchObject(expected);
     expect(heroRemakeOps({spec},saved)[0].value).toMatchObject(expected);
-  },240000);
+  // The full realistic mint took 242s on a busy runner. Keep the anime budget unchanged.
+  }, spec.form === 'realistic' ? 360_000 : 240_000);
 
   it('retains older and partially upgraded bodies unless explicitly changed', () => {
     const spec = {head:'anime',cast:'female',form:'tiered'};

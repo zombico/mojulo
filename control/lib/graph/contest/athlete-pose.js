@@ -48,15 +48,24 @@ const ATH_TRUNK = ['pelvisHub', 'navel', 'neckHub', 'headBase', 'headTop', 'shou
 /** The character's rest skeleton (`base`, characterBase's) posed by the stick, facing `face` ([x, y] on the floor). */
 export function athleteNodes(base, stick, { face = [0, 1], lift = 0, ground = 0 } = {}) {
   const V = athV;
-  const up = V.unit(V.sub(stick.neck, stick.pelvis)) || [0, 0, 1];
-  const f0 = [face[0], face[1], 0];
-  const fwd = V.unit(V.sub(f0, V.mul(up, V.dot(f0, up)))) || V.unit(V.cross(up, [1, 0, 0])) || [0, 1, 0];
-  const right = V.cross(fwd, up);
-  // the rest frame's x, y, z onto the posed trunk's right, front and up
-  const T = (o) => V.add(V.add(V.mul(right, o[0]), V.mul(fwd, o[1])), V.mul(up, o[2]));
+  const frame = (neck) => {
+    const up = V.unit(V.sub(neck, stick.pelvis)) || [0, 0, 1];
+    const f0 = [face[0], face[1], 0];
+    const fwd = V.unit(V.sub(f0, V.mul(up, V.dot(f0, up)))) || V.unit(V.cross(up, [1, 0, 0])) || [0, 1, 0];
+    const right = V.cross(fwd, up);
+    return (o) => V.add(V.add(V.mul(right, o[0]), V.mul(fwd, o[1])), V.mul(up, o[2]));
+  };
+  const T = frame(stick.supportNeck || stick.neck);
   const P0 = base.pelvisHub, P = [stick.pelvis[0], stick.pelvis[1], P0[2]];
   const N = {};
   for (const k of ATH_TRUNK) N[k] = V.add(P, T(V.sub(base[k], P0)));
+  // Bend at the waist, keeping the original pelvis and feet under the gesture.
+  if (stick.supportNeck) {
+    const upper = frame(stick.neck);
+    for (const k of ['neckHub', 'headBase', 'headTop', 'shoulderL', 'shoulderR']) {
+      N[k] = V.add(N.navel, upper(V.sub(base[k], base.navel)));
+    }
+  }
   // a limb bone laid along the stick's from where the chain reached, at the character's own length
   const lay = (a, b) => {
     const d = V.unit(V.sub(stick[b], stick[a])) || V.unit(T(V.sub(base[b], base[a]))) || [0, 0, -1];
@@ -134,4 +143,39 @@ export function swingStick({ at, face = Math.PI / 2, along = 0, swing = 0, both 
     st[`wrist${S}`] = h;
   }
   return st;
+}
+
+/** Staged upper-body directions in the performer's frame. Leave foot contacts,
+ * the original stick and the character's proportions to the pose solver. */
+export function contestGesture(stick, face, cue, amount, bold = false) {
+  if (!(amount > 0)) return stick;
+  const u = Math.min(1, amount), mix = u * u * (3 - 2 * u);
+  const out = { ...stick, supportNeck: stick.supportNeck || stick.neck };
+  const offset = (a, forward, across, up) => [
+    a[0] + forward * face[0] + across * face[1],
+    a[1] + forward * face[1] - across * face[0], a[2] + up,
+  ];
+  const blend = (key, target) => stick[key].map((v, i) => v + mix * (target[i] - v));
+  const lean = { bow: 0.24, recover: 0.16, salute: -0.04, win: -0.07, direct: 0.12, guard: 0.05 }[cue];
+  if (lean === undefined) return stick;
+  out.neck = blend('neck', offset(stick.pelvis, lean, 0, 0.58));
+  for (const side of ATH_SIDES) {
+    const sign = side === 'R' ? 1 : -1;
+    // Forward, outward and up for upper arm, then forearm. Keep elbows
+    // away from the ribs even when the wrist crosses the sternum.
+    let arm = [0.02, 0.05, -0.29, 0.08, 0, -0.27];
+    if (cue === 'win' && (bold || sign > 0)) arm = [0.08, 0.19, 0.22, -0.04, 0.04, 0.27];
+    if (cue === 'recover') arm = [0.05, 0.08, -0.28, 0.09, -0.09, -0.24];
+    if (cue === 'salute' && sign > 0) arm = [0.15, 0.22, 0.04, 0, -0.1, 0.26];
+    if (cue === 'bow' && sign > 0) arm = [0.17, 0.02, -0.23, 0, -0.23, 0.16];
+    if (cue === 'guard' && sign > 0) arm = [0.15, 0.06, -0.25, 0.06, -0.16, 0.21];
+    if (cue === 'direct') {
+      if (sign > 0) arm = [0.28, 0.08, bold ? 0.08 : -0.1, 0.27, -0.05, -0.04];
+      else if (bold) arm = [-0.12, 0.22, -0.15, 0.08, 0.14, -0.19];
+    }
+    const elbow = offset(stick['shoulder' + side], arm[0], sign * arm[1], arm[2]);
+    out['elbow' + side] = blend('elbow' + side, elbow);
+    out['wrist' + side] = blend('wrist' + side, offset(elbow, arm[3], sign * arm[4], arm[5]));
+  }
+  return out;
 }

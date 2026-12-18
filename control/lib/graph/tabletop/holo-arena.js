@@ -33,6 +33,8 @@ import { lattice } from '../polygonizer/lattice.js';
 import { ARENA_KITS } from '../versus/versus-arena.js';
 import { MSG_READY, MSG_INIT, MSG_OUTCOME, CONTRACT_VERSION } from '../game/level-contract.js';
 import { readVenue, venueManifest } from '../stadium/venue.js';
+import { END_WORDS } from '../broadcast/broadcast-dom.js';
+import { ATHLETE_REF } from '../contest/athletes.js';
 import { readHoloUi, holoUiData } from './holo-ui.js';
 
 const SRC = moduleDir(import.meta.url, 'lib/graph/tabletop');
@@ -55,7 +57,8 @@ const r3 = (v) => Math.round(v * 1000) / 1000;
 const even = (v) => 2 * Math.ceil(v / 2);   // the stage's rooms sit on a one-metre grid: even metres keep the centre whole
 const fail = (m) => { throw new Error(`holo: ${m}`); };
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
-const KEYS = ['game', 'human', 'players', 'level', 'seed', 'kit', 'look', 'crowd', 'title', 'venue', 'ui'];
+import { readProduction, productionKeys, exhibitionOnly } from '../broadcast/production.js';
+const KEYS = ['broadcast', 'game', 'human', 'players', 'level', 'seed', 'kit', 'look', 'crowd', 'title', 'venue', 'ui', 'characters'];
 
 /** The game the kernel plays, dealt, and the family it is: only a game of moves is lifted yet. */
 function holoGame(H) {
@@ -80,11 +83,22 @@ export function readHolo(spec = {}) {
   if (H.crowd !== undefined && H.crowd !== false && !isObj(H.crowd)) fail('crowd is false or { rows?, fill? }');
   if (H.title !== undefined && typeof H.title !== 'string') fail('title is a string');
   if (H.ui !== undefined && H.ui !== false) { const bad = readHoloUi(H.ui); if (bad.length) fail(bad.join('; ').replace(/^holo\./, '')); }
+  if (H.characters !== undefined && (!Array.isArray(H.characters) || H.characters.length !== 2 ||
+    ![0, 1].every((i) => typeof H.characters[i] === 'string' && ATHLETE_REF.test(H.characters[i])))) {
+    fail('characters takes two create_character refs in board seat order');
+  }
+  if (H.broadcast !== undefined) {
+    if (!isObj(H.broadcast) || !Object.keys(H.broadcast).every(k=>productionKeys.includes(k))) fail('broadcast takes '+productionKeys.join(', '));
+    readProduction(H.broadcast,fail);
+    exhibitionOnly(H,H.game==='chess',fail);
+  }
   const { G, K } = holoGame(H);
   if (K.players.length !== 2) fail(`the holo arena seats two duelists; ${G.title ?? 'the game'} has ${K.players.length} players`);
   const human = H.human ?? K.players[0].id;
   if (K.sideOf[human] === undefined) fail(`human '${human}' is not a player (${K.players.map((p) => p.id).join(', ')})`);
   return {
+    ...(H.broadcast ? { broadcast: H.broadcast } : {}),
+    ...(H.characters ? { characters: [...H.characters] } : {}),
     game: H.game, ...(H.human !== undefined ? { human: H.human } : {}), players: H.players, level: H.level, seed: H.seed, kit: H.kit,
     ...(H.look ? { look: H.look } : {}), crowd: H.crowd === false ? false : { rows: 3, fill: 0.7, ...(H.crowd ?? {}) }, ...(H.title ? { title: H.title } : {}),
     ...(H.venue ? { venue: readVenue(H.venue, fail) } : {}),
@@ -132,7 +146,7 @@ function shapeTree(ref) {
 }
 
 /** The page's data: the game dealt, its board on the stage, each kind's body and value, the players, the wire. */
-export function holoArenaData(v = {}) {
+export function holoArenaData(v = {}, { bodies = null, artwork = null } = {}) {
   const H = readHolo(v), { G, K } = holoGame(H), B = holoBoard(H, G);
   const kinds = Object.fromEntries(Object.entries(G.pieces || {}).map(([kind, P]) => [kind, {
     name: P.name ?? kind, shape: shapeTree(P.shape ?? HOLO_FALLBACK), value: typeof P.value === 'number' ? P.value : 1, ...(P.royal ? { royal: true } : {}),
@@ -141,8 +155,10 @@ export function holoArenaData(v = {}) {
   const duelists = K.players.map((p, s) => ({ id: p.id, facing: p.facing, colour: HOLO_COLOURS[s] }));
   const { ui: _ui, ...own } = H;   // the arena's `ui` is said once, resolved, below
   return {
-    ...own, title: H.title ?? `${G.title ?? 'board game'}`, human: H.human ?? K.players[0].id,
-    G, L: B.L, board: { cell: B.cell, centre: B.centre, room: B.room, podium: B.podium }, kinds, duelists, wire: HOLO_WIRE,
+    // Optional resolved broadcast atlas, never a URL fetched by the arena.
+    ...(typeof artwork === 'string' && /^data:image\/(png|webp|jpeg);base64,/.test(artwork) ? { artwork } : {}),
+    ...own, ...(H.characters && bodies ? { bodies } : {}), title: H.title ?? `${G.title ?? 'board game'}`, human: H.human ?? K.players[0].id,
+    G, L: B.L, board: { cell: B.cell, centre: B.centre, room: B.room, podium: B.podium }, kinds, duelists, ends: END_WORDS, wire: HOLO_WIRE,
     // the arena's parts drawn by the game UI runtime (holo-ui.js), its sides the duelists' lights
     // (unless the arena says `ui: false`: its own canvas overlay, as before the runtime)
     ...(H.ui !== false ? { ui: holoUiData(H.ui ?? {}, { colours: duelists.map((d) => d.colour) }) } : {}),
