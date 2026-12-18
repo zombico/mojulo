@@ -88,8 +88,13 @@ export function solveBudget(block, costs) {
 
 const wordsOf = (text) => (String(text).replace(/\[pause[^\]]*\]|\*/g, ' ').match(/[A-Za-z0-9']+/g) ?? []).length;
 
-/** A played scene's account (see the header). `S` is the scene as acted (actor/scene.js actScene) */
+/** A played scene's account (see the header). `S` is the scene as acted (actor/scene.js actScene), or several: the
+ * scripts of one game moment, counted as one scene, its lines numbered through */
 export function spendOf(S) {
+  if (Array.isArray(S)) {
+    const P = S.map(spendOf), sum = (k) => r2(P.reduce((x, Q) => x + Q[k], 0));
+    return { seconds: sum('seconds'), lines: sum('lines'), words: sum('words'), speech: sum('speech'), moves: sum('moves'), rest: sum('rest'), each: P.flatMap((Q) => Q.each).map((L, i) => ({ ...L, n: i + 1 })) };
+  }
   const each = S.turns.map((T, i) => ({ n: i + 1, who: T.who, seconds: r2(T.hold), says: T.text.length > 48 ? `${T.text.slice(0, 47)}…` : T.text }));
   const speech = r2(S.turns.reduce((s, T) => s + T.hold, 0));
   const moves = r2(Object.values(S.actors ?? {}).reduce((s, A) => s + (A.walks ?? []).reduce((x, W) => x + (W.end - W.start), 0), 0));

@@ -631,8 +631,18 @@ agent's or the person's. It hands the writer one scene's worth of what the film 
 - **Read back.** `film: { ref, read: 'scripts' }` returns every script in the cut's order and every sheet
   (`filmWords`): what the joins are mended from.
 
-The method around it, from a pile of ideas to scenes that join, is the `draft-doctor` catalyst. A talk scene in a
-level takes the sheets and is written the same way; the readout briefs only a film's scenes today.
+- **A game's moments are briefed too** (`moment.js`). A talk scene in a level is a story moment
+  (`gameworld/story.js`). One with the person's `notes` and no beats is to write: it is placed as the others are, lays
+  nothing in its level, and `design_game`'s readout carries its brief at `story.write`, the first in full and the
+  others as what their block waits on. A moment takes a `block` and its own `control`, as an order's event does. The
+  brief is a film scene's with three differences. Its joins are flags, since a game's scenes are not in a row: the
+  moments that set a flag it waits on come before it, the ones that wait on a flag it sets come after, and what
+  starts it is said in words. Its marks are its stage's places. Its camera is the level's own coverage (classical).
+  Once written, a moment with a block is counted on its stage against the block's seconds and lines, along its
+  longest way through its answers, since the player takes one answer of a choice; in play a line also holds for the
+  player's press, so the count is the least it runs. A game has no total running time, so nothing is shared out.
+
+The method around it, from a pile of ideas to scenes that join, is the `draft-doctor` catalyst.
 
 ## Where to look
 

@@ -27,6 +27,12 @@
  *                                                own after); the GAME's slots ('opening' before the title, 'prologue'
  *                                                after New Game, 'ending' after the first full clear) are staged by the
  *                                                game's flow on the moment's level's page (game/flow.js), one each
+ *     notes?, block?, control?                   the writing of it (scenario/moment.js): `notes` what happens, in the
+ *                                                person's words; `block` its in, turn and out and what they may cost
+ *                                                (scenario/block.js); `control` how much of the writing the person
+ *                                                keeps (notes | beats | words). A moment with notes and no beats is
+ *                                                TO WRITE: it lays nothing in its level, and the readout carries the
+ *                                                brief it is written from. None of the three reaches a scene
  *   }]
  *
  * A place is one of the stage's places by name (start, exit, pocket, pocket-2…, landmark…) or a kind, which takes the
@@ -38,7 +44,9 @@
  *
  *   quests: [{ id, name?, starts?, steps: [{ log?, done: '<flag>', moments?: [moment id] }] }]
  *
- *   readStory(S, where)          → the moments, their shape read (throws, teaching, on a malformed moment)
+ *   readStory(S, { characters? }) → the moments, their shape read (throws, teaching, on a malformed moment); with the
+ *                                  world's characters, a block's `shows` is held to the sheets it names
+ *   toWrite(m)                   → whether a moment is still to write (notes, and no beats, slides or cinematic)
  *   readGameQuests(Q, story)     → the quests, read; a step's moments must be the story's, each in one step at most
  *   questGates(quests)           → { <moment id>: [condition] } the waits the quests put on their moments
  *   levelQuests(quests)          → the quests as a level reads them (play.quests: no moments)
@@ -49,7 +57,12 @@
  *                                  bound: [{ id, level, node, place? }], unplaced: [{ id, why }],
  *                                  unset: [{ quest, step, flag }] (a step's flag that no moment or answer sets: a cue may),
  *                                  notes?: [{ id, script, notes: [{ id, says, why, try }] }] (each script's director's
- *                                  notes as it is blocked on its stage, actor/notes.js: advice, never a refusal) }
+ *                                  notes as it is blocked on its stage, actor/notes.js: advice, never a refusal),
+ *                                  open?: [{ id, level, node, place?, places, stands } | { id, epoch, slot }] (the
+ *                                  moments to write, G.toWrite, placed as the others are and laid nowhere: the marks a
+ *                                  script there may name, and where each of its people would stand),
+ *                                  acted?: [{ id, script, scene }] (each script of a moment with a block, as acted on
+ *                                  its stage: what its budget is counted on, scenario/budget.js) }
  *                                `layout`: levels.js' { stageEnds, stageSpots, stageLane, buildingEnds?, buildingSpots? }
  *                                (a building's places: its start, its goal room, its boss's spot, its rooms) (handed in: levels.js reads
  *                                the world, which reads this)
@@ -62,11 +75,16 @@ import { lowerScript, scriptsIn } from '../playscape/ui/scene-script.js';
 import { directorsNotes } from '../actor/notes.js';
 import { coverScene } from '../actor/coverage.js';
 import { readSlides } from '../game/flow.js';
+import { blockErrors, controlErrors, BLOCK } from '../scenario/block.js';
 
 const ID = /^[a-z][a-z0-9-]*$/;
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 const err = (m) => new Error(`gameworld: story${m}`);
-const MOMENT_KEYS = ['id', 'who', 'where', 'stand', 'when', 'if', 'sets', 'once', 'beats', 'slides', 'cinematic'];
+const MOMENT_KEYS = ['id', 'who', 'where', 'stand', 'when', 'if', 'sets', 'once', 'beats', 'slides', 'cinematic', 'notes', 'block', 'control'];
+/** A moment still to write: the person's notes for it, and no beats (nor slides, nor a cinematic) yet. */
+export const toWrite = (m) => isObj(m) && m.beats === undefined && m.slides === undefined && m.cinematic === undefined && typeof m.notes === 'string';
+// (what stands for the beats of a moment to write while its when, conditions and flags are read as a scene's)
+const UNWRITTEN = Object.freeze([{ wait: 1 }]);
 const SCENE_KEYS = ['id', 'when', 'if', 'sets', 'once', 'beats'];
 
 /** A moment's scene: the scene keys, with the cast's names for the box. */
@@ -97,7 +115,7 @@ export function storyScene(m, cast = {}) {
 }
 
 /** The moments, their shape read. Binding (does the level, the place, the cast member exist?) is bindStory's, and never throws. */
-export function readStory(S) {
+export function readStory(S, { characters = null } = {}) {
   if (S === undefined) return [];
   if (!Array.isArray(S)) throw err(' is a list of moments { id, who?, where, stand?, when, beats, if?, sets? }');
   const seen = new Set(), gameSlot = {};
@@ -109,6 +127,19 @@ export function readStory(S) {
     if (seen.has(m.id)) throw err(`${at}.id '${m.id}' appears twice`);
     seen.add(m.id);
     if (m.who !== undefined && !(Array.isArray(m.who) && m.who.every((w) => typeof w === 'string' && ID.test(w)))) throw err(`${at}.who is a list of cast ids (['mayor'])`);
+    // THE WRITING OF IT (scenario/moment.js): the person's notes, the block and how much they keep. A slideshow and a
+    // cinematic are not written as scenes are
+    if (m.notes !== undefined && !(typeof m.notes === 'string' && m.notes.trim() && m.notes.length <= BLOCK.says)) throw err(`${at}.notes is what happens, in the person's words, up to ${BLOCK.says} letters`);
+    for (const k of ['notes', 'block', 'control']) if (m[k] !== undefined && (m.slides !== undefined || m.cinematic !== undefined)) throw err(`${at}.${k} is for a moment written as a scene (beats): a slideshow and a cinematic are not`);
+    if (m.block !== undefined) {
+      const sheets = characters ? Object.fromEntries(['hero', ...(m.who ?? [])].map((w) => [w, (w === 'hero' ? characters.hero?.sheet : characters.cast?.[w]?.sheet)?.length ?? 0])) : null;
+      const bad = blockErrors(m.block, `${at}.block`, sheets, (w) => (w === 'hero' ? 'characters.hero.sheet' : `characters.cast.${w}.sheet`));
+      if (bad.length) throw err(bad[0]);
+      if (m.block.weight !== undefined) throw err(`${at}.block.weight shares out a film's running time: a game has none, so say the moment's own seconds or lines`);
+    }
+    const ctl = controlErrors(m.control, `${at}.control`);
+    if (ctl.length) throw err(ctl[0]);
+    if (m.beats === undefined && m.slides === undefined && m.cinematic === undefined && m.notes === undefined) throw err(`${at} has beats, or notes: what happens, for a moment still to write (the readout then carries its brief)`);
     const slot = m.when?.slot, epoch = m.where?.epoch;
     if (slot !== undefined && (Object.keys(m.when).length !== 1 || ![...LEVEL_SLOTS, ...EPOCH_SLOTS, ...GAME_SLOTS].includes(slot))) throw err(`${at}.when.slot is ${[...LEVEL_SLOTS, ...EPOCH_SLOTS, ...GAME_SLOTS].map((x) => `'${x}'`).join(', ')}, alone in when: the story slot it plays in`);
     if (GAME_SLOTS.includes(slot) && gameSlot[slot]) throw err(`${at}.when.slot '${slot}': the game has one ${slot}, and '${gameSlot[slot]}' is it`);
@@ -142,7 +173,8 @@ export function readStory(S) {
     const won = m.when?.won;
     if (won !== undefined && (Object.keys(m.when).length !== 1 || !(typeof won === 'string' && ID.test(won)))) throw err(`${at}.when.won is a fight's beat id (a planned map's scenario, level/map-sketch.js), alone in when: the moment starts as that fight is won`);
     // the scene itself, read as a scene is (its beats, conditions and flags teach as scenes do)
-    try { readScenes({ scenes: [storyScene(m)] }); } catch (e) { throw err(`${at}${e.message.replace(/^play\.scenes\[0\]/, '')}`); }
+    // (one to write is read with a wait standing for its beats, so its when, its conditions and its flags teach now)
+    try { readScenes({ scenes: [toWrite(m) ? { ...storyScene(m), beats: UNWRITTEN } : storyScene(m)] }); } catch (e) { throw err(`${at}${e.message.replace(/^play\.scenes\[0\]/, '')}`); }
     return { ...m };
   });
 }
@@ -213,9 +245,11 @@ export function storyActors(G) {
 /** Bind the moments to the stages as laid. `castRefs`: { <cast id>: the ref of its made figure }. */
 export function bindStory(G, stages, { castRefs = {}, layout, epochs = null } = {}) {
   const { stageEnds, stageSpots, stageLane } = layout;
+  // (the moments to write, G.toWrite, are placed as the others are and laid nowhere: `open`)
   const moments = G.story ?? [], cast = G.characters?.cast ?? {}, gates = questGates(G.quests);
-  const byStage = {}, byEpoch = {}, bound = [], unplaced = [], notes = [], actors = storyActors(G) ?? {};
-  for (const m of moments) {
+  const byStage = {}, byEpoch = {}, bound = [], unplaced = [], notes = [], open = [], acted = [], actors = storyActors(G) ?? {};
+  for (const m of [...moments, ...(G.toWrite ?? [])]) {
+    const unwritten = toWrite(m);
     // (a slideshow is the game's flow's to play, over the game: bound to no stage, game-flow.js storyCinematics)
     if (m.slides !== undefined) continue;
     // an epoch's moment: its map's begin, or its last level's end
@@ -223,6 +257,7 @@ export function bindStory(G, stages, { castRefs = {}, layout, epochs = null } = 
       if (!epochs?.length) { unplaced.push({ id: m.id, why: 'an epoch\'s moment is a tactics book\'s (battles: { on: \'board\' }): this book has no epochs' }); continue; }
       const e = m.where.epoch, k = Number.isInteger(e) ? e - 1 : epochs.findIndex((x) => x.name.toLowerCase() === String(e).trim().toLowerCase());
       if (!epochs[k]) { unplaced.push({ id: m.id, why: `no epoch ${Number.isInteger(e) ? e : `'${e}'`} (epochs: ${epochs.map((x, j) => `${j + 1} ${x.name}`).join(', ')})` }); continue; }
+      if (unwritten) { open.push({ id: m.id, epoch: epochs[k].name, slot: m.when.slot }); continue; }
       let scene = storyScene(m, cast);
       if (gates[m.id]) scene = { ...scene, if: [...[].concat(scene.if ?? []), ...gates[m.id]] };
       ((byEpoch[k] ||= { begin: [], end: [] })[m.when.slot]).push(scene);
@@ -267,6 +302,10 @@ export function bindStory(G, stages, { castRefs = {}, layout, epochs = null } = 
       stands.push({ id: w, at, heading: r3(h + Math.PI) });
     });
     if (lost) { unplaced.push({ id: m.id, why: lost }); continue; }
+    if (unwritten) {
+      open.push({ id: m.id, level: stage.level, node: stage.node, ...(place ? { place: place.id } : {}), places: spots.map((x) => x.id), stands: Object.fromEntries((m.who ?? []).map((w) => [w, m.stand?.[w] ?? place?.id ?? 'beside the start'])) });
+      continue;
+    }
     // its scripts, blocked on this stage as the page will (scene-script.js): the hero at the start, the moment's people
     // at their stands, the stage's places as marks; a name or a mark the stage lacks leaves the moment unplaced
     const scripts = scriptsIn(m.beats);
@@ -278,6 +317,7 @@ export function bindStory(G, stages, { castRefs = {}, layout, epochs = null } = 
       if (bad) { unplaced.push({ id: m.id, why: `its script on ${stage.level}/${stage.node}: ${bad.replace(/^(script|screenplay|scene): /, '')}` }); continue; }
       // THE DIRECTOR'S NOTES (actor/notes.js) on each script as it is blocked here: advice with its fix, never a refusal
       lowered.forEach((L, k) => { const N = directorsNotes(L.scene, coverScene(L.scene)); if (N.length) notes.push({ id: m.id, script: k, notes: N.map(({ id, says, why, try: fix }) => ({ id, says, why, try: fix })) }); });
+      if (m.block !== undefined) lowered.forEach((L, k) => acted.push({ id: m.id, script: k, scene: L.scene }));
     }
     const key = `${stage.level}/${stage.node}`, slot = (byStage[key] ||= { scenes: [], cast: [] });
     // reach: the moment starts as the hero comes to it (its place, or where its first person stands)
@@ -305,10 +345,10 @@ export function bindStory(G, stages, { castRefs = {}, layout, epochs = null } = 
   }
   // a step's flag that nothing in the story sets (a moment's sets, an answer's): a cue may set it; said, not refused
   // (and the battles' boss's fall, battles.sets: the flag its pack's win sets)
-  const sets = new Set([...readScenes({ scenes: moments.filter((m) => m.slides === undefined).map((m) => storyScene(m)) }).flatMap((sc) => [...sc.sets, ...answers(sc.beats)]), ...(typeof G.battles?.sets === 'string' ? [G.battles.sets] : [])]);
+  const sets = new Set([...readScenes({ scenes: moments.filter((m) => m.slides === undefined).map((m) => storyScene(m)) }).flatMap((sc) => [...sc.sets, ...answers(sc.beats)]), ...(typeof G.battles?.sets === 'string' ? [G.battles.sets] : []), ...(G.toWrite ?? []).flatMap((m) => m.sets ?? [])]);
   const unset = [];
   for (const q of G.quests ?? []) q.steps.forEach((s, j) => { if (!sets.has(s.done) && s.on === undefined) unset.push({ quest: q.id, step: j + 1, flag: s.done }); });
-  return { byStage, byEpoch, bound, unplaced, ...(G.quests ? { unset } : {}), ...(notes.length ? { notes } : {}) };
+  return { byStage, byEpoch, bound, unplaced, ...(G.quests ? { unset } : {}), ...(notes.length ? { notes } : {}), ...(open.length ? { open } : {}), ...(acted.length ? { acted } : {}) };
 }
 const answers = (beats) => beats.flatMap((b) => (b.kind === 'choose' ? b.choose.options.flatMap((o) => [...o.sets, ...answers(o.beats)]) : []));
 

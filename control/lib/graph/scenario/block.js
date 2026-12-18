@@ -6,8 +6,8 @@
  *   block: { in?: '<what is true going in>', turn?: '<the one thing that changes>', out?: '<what is true coming out>',
  *            shows?: { <who>: [<n>, …] }, seconds?: <n>, lines?: <n>, weight?: <n>, agreed?: true }
  *
- * Kept on an order's event (film/order.js) beside the client's notes: the notes are what was asked for, the block what
- * the scene will do about it. `agreed` is the person's yes to the in, the turn and the out, said before the words are
+ * Kept on an order's event (film/order.js) beside the client's notes, and on a game's story moment (gameworld/story.js)
+ * beside the person's: the notes are what was asked for, the block what the scene will do about it. `agreed` is the person's yes to the in, the turn and the out, said before the words are
  * written; nothing else sets it (beats they hand over as settled are that yes, and they are told how the block reads them). `shows` names the points of each part's sheet (sheet.js) this scene is made of, by
  * their place on the sheet counted from 1: what the turn reveals, uses or hides behind. They are always in the scene's
  * brief; a sheet's secret is shown nowhere else. `seconds` and `lines` are the scene's budget, how long it may run and
@@ -15,13 +15,14 @@
  * the scene as played (budget.js). Where the order gives the whole film a time (`order.seconds`), a scene with no
  * seconds of its own takes a share of it, and `weight` leans that share beside the other scenes' (1 where unsaid).
  *
- * CONTROL — how much of the writing the person keeps, a word on the order (CONTROLS):
+ * CONTROL — how much of the writing the person keeps, a word on the order, or on a game's moment (CONTROLS):
  *   notes   they gave the notes; the block and the words are written for them, and they see the board (the default)
  *   beats   they settle each block's in, turn and out before its words are written
  *   words   the lines are theirs: they are handed the brief and write them; nothing is written for them
  *
- *   blockErrors(B, at, sheets?) → error lines (empty = valid); `sheets` { <who>: <points on its sheet> } for the parts
- *                             in the scene, where known: a place past the end of a sheet is then said
+ *   blockErrors(B, at, sheets?, home?) → error lines (empty = valid); `sheets` { <who>: <points on its sheet> } for the
+ *                             parts in the scene, where known: a place past the end of a sheet is then said (`home`
+ *                             (who) → where that part's sheet is kept, for the message)
  *   controlErrors(v, at)      → error lines
  *   filmSecondsErrors(v, at)  → error lines for an order's `seconds`, the whole film's time
  *   blockStep(control, block) → 'theirs' (the person writes it) | 'settle' (ask for the block's yes first) | 'write'
@@ -37,7 +38,7 @@ const BLOCK_KEYS = [...BLOCK_PARTS, 'shows', 'seconds', 'lines', 'weight', 'agre
 const isPlain = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 
 /** Error lines for an event's block (see the header) */
-export function blockErrors(B, at = 'block', sheets = null) {
+export function blockErrors(B, at = 'block', sheets = null, home = (w) => `cast.${w}.sheet`) {
   if (!isPlain(B)) return [`${at}: { in?, turn?, out?, shows?, seconds?, lines?, weight?, agreed? }: what is true going in, the one thing that turns, what is true coming out`];
   const errs = [], extra = Object.keys(B).filter((k) => !BLOCK_KEYS.includes(k));
   if (extra.length) errs.push(`${at}: a block takes ${BLOCK_KEYS.join(', ')} (not ${extra.join(', ')})`);
@@ -47,7 +48,7 @@ export function blockErrors(B, at = 'block', sheets = null) {
     if (!isPlain(B.shows) || Object.values(B.shows).some((v) => !Array.isArray(v) || !v.length || v.some((k) => !Number.isInteger(k) || k < 1) || new Set(v).size !== v.length)) errs.push(shape);
     else if (sheets) for (const [w, v] of Object.entries(B.shows)) {
       if (!Object.hasOwn(sheets, w)) errs.push(`${at}.shows.${w}: '${w}' is not in this scene (${Object.keys(sheets).join(', ')})`);
-      else if (!sheets[w]) errs.push(`${at}.shows.${w}: ${w} has no sheet yet (cast.${w}.sheet)`);
+      else if (!sheets[w]) errs.push(`${at}.shows.${w}: ${w} has no sheet yet (${home(w)})`);
       else if (v.some((k) => k > sheets[w])) errs.push(`${at}.shows.${w}: ${w}'s sheet has ${sheets[w]} points (not ${v.filter((k) => k > sheets[w]).join(', ')})`);
     }
   }

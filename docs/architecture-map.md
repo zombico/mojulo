@@ -328,8 +328,10 @@ Pointers only; each target carries its own design notes.
 - The scenario doctor (what a scene is written from; it writes no line): [scenario/](../control/lib/graph/scenario/)
   (`sheet.js` a character's sheet, loose points and the few one scene shows; `block.js` a scene's in, turn and out, and
   `control`, how much of the writing the person keeps; `doctor.js` the brief for one unwritten event of an order, with
-  the camera style's rules said before the words). Kept on a film's or an order's cast and events (`film/order.js`), a
-  game book's hero and cast (`gameworld/characters.js`); read in the film readout's `unwritten` advice. The method is
+  the camera style's rules said before the words (`camera-notes.js`); `budget.js` a block's seconds and lines solved on
+  the scene's clock; `moment.js` the same brief for a game's story moment still to write). Kept on a film's or an
+  order's cast and events (`film/order.js`), a game book's hero, cast (`gameworld/characters.js`) and story moments
+  (`gameworld/story.js`); read in the film readout's `unwritten` advice and `design_game`'s `story.write`. The method is
   the `draft-doctor` catalyst; craft in [docs/cinematics.md](cinematics.md#the-scenario-doctor).
 - The game's colour: [gameworld/colour.js](../control/lib/graph/gameworld/colour.js) (the bridge from a game to the colour
   theorist: its cast read as figures on its ground, `color-theorist/figures.js`, kept in their hue families; the ways it

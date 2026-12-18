@@ -71,6 +71,7 @@ import { praetorLook } from './ebon-levels.js';
 import { styleMeterOfGame } from './style-meter.js';
 import { gameStages, stageLevelOrder, gameStore, gameLevels, gameLinks, mapPlan, stageEnds, buildingEnds, buildingSpots, stageSpots, stageLane, stageTitle, sheathedSpec, heldSpecs } from './levels.js';
 import { bindStory } from './story.js';
+import { storyBriefs } from '../scenario/moment.js';
 import { storyCinematics, flowToRefs } from './game-flow.js';
 import { withSetup, setupArt } from './setup.js';
 import { FIGHT_REGISTERS } from '../versus/versus-levels.js';
@@ -788,15 +789,19 @@ const cityRefsOf = (stages, refs, s) => (s.section === 'city' ? { cityRefs: Obje
 
 /** The story bound to the world as it lays now: { bound: [{ id, level, node, place? }], unplaced: [{ id, why }],
  * unset? (with quests: the steps whose flag nothing in the story sets), notes? (the director's notes on its scripts, as
- * each is blocked on its stage) }, or null when the world has no story and no quests. What design_game and the bible
- * report. */
+ * each is blocked on its stage), open? (the moments still to write, placed and laid nowhere), write? and advice? (the
+ * scenario doctor's, scenario/moment.js: the brief the next moment is written from, and what a written moment's block
+ * says of it) }, or null when the world has no story and no quests. What design_game and the bible report. */
 export function storyReport(world, { ref = 'gw' } = {}) {
   const G = laidCasting(readGameworld(world));
   if (!G.story && !G.quests) return null;
   const castRefs = Object.fromEntries(Object.keys(G.characters?.cast ?? {}).map((id) => [id, childRef(ref, `cast-${id}`)]));
   const stages = gameStages(world), epochs = G.battles?.on === 'board' ? bookEpochs(G, stages) : [];
-  const { bound, unplaced, unset, notes } = bindStory(G, stages, { castRefs, layout: { stageEnds, stageSpots, stageLane, buildingEnds, buildingSpots }, epochs: epochs.length && epochs.every((e) => e.at.length <= MAP_DOTS) ? epochs : null });
-  return { bound, unplaced, ...(unset ? { unset } : {}), ...(notes ? { notes } : {}) };
+  const { bound, unplaced, unset, notes, open, acted } = bindStory(G, stages, { castRefs, layout: { stageEnds, stageSpots, stageLane, buildingEnds, buildingSpots }, epochs: epochs.length && epochs.every((e) => e.at.length <= MAP_DOTS) ? epochs : null });
+  // THE WRITING (scenario/moment.js): the moments still to write, the first with the brief it is written from, and what
+  // a written moment's block says of it (its beats never agreed, its budget passed); none where no moment asks
+  const writing = open || acted ? storyBriefs(G, { open, acted, order: (Array.isArray(world.story) ? world.story : []).map((m) => m?.id) }) : null;
+  return { bound, unplaced, ...(unset ? { unset } : {}), ...(notes ? { notes } : {}), ...(open ? { open } : {}), ...(writing ?? {}) };
 }
 
 /** LEVEL GOALS (a level's `goal`, world.js): each stage its goal's mechanics and its cast (quick.js levelGoalMechanics,

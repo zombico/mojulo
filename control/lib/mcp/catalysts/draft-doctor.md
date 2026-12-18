@@ -59,7 +59,7 @@ Join the scenes to what surrounds them. Film: edit.order; now that every event i
 
 ## @game
 
-A talk scene in a level is a story moment whose beats hold a script (gameworld-story and ui-scenes cards). Keep sheets at characters.cast.<id>.sheet and characters.hero.sheet. No brief comes here: make the block yourself (in, turn, out) and pick the points it is made of, a few a speaker. A choice, a wait or a shot between two scripts is the join. Read 'lines'.
+A talk scene in a level is a story moment (gameworld-story card). Sheets: characters.hero.sheet, characters.cast.<id>.sheet. Give the moment notes and no beats and read design_game: story.write holds its brief, with block and control as a film's. Its joins are flags, what it waits on and what it sets. The words are beats: [{ script }]; what the player decides is a choice between two scripts. Read 'lines'.
 
 ## @read
 
