@@ -18,7 +18,7 @@
  * player holds a lane: an exhibition), fail otherwise, the placings as stats. On its own it starts at once and runs
  * again on start.
  */
-/* global MEET_ARENA, THREE, scene, camera, controls, wrap, newMeet, stepMeet, meetContext, meetLanes, PAD, HURDLE, FPS, athleteRig, placeAthlete, newBroadcast, tvNames, tvAdvance, tvCall, tvPlate, tvOpen, tvBoard, tvCut, tvShot, tvDraw, contestStats, statLine, statCompact */
+/* global MEET_ARENA, THREE, scene, camera, controls, wrap, newMeet, stepMeet, meetContext, meetLanes, PAD, HURDLE, FPS, athleteRig, placeAthlete, contestGesture, newBroadcast, tvNames, tvAdvance, tvCall, tvPlate, tvOpen, tvBoard, tvCut, tvShot, tvDraw, contestStats, statLine, statCompact */
 
 const MA = MEET_ARENA, TK = MA.track;
 // the lanes' athletes in their own bodies, when the track carries them (athlete.client.js inlined before this)
@@ -148,7 +148,7 @@ function poseRunner(B, r, laneY, S) {
   }
   const shoulderZ = hipZ + 0.52, shX = x + 0.52 * Math.sin(lean), shoulder = (side) => [shX, y + side * 0.17, shoulderZ * Math.cos(lean) + hipZ * (1 - Math.cos(lean))];
   for (const [S2, side] of [['L', -1], ['R', 1]]) {
-    const sh = shoulder(side), a = (air ? 0.4 : moving ? -0.9 * Math.sin(s) * (S2 === 'L' ? 1 : -1) : 0.1) + (r.done && r.t !== null ? 2.6 : 0);
+    const sh = shoulder(side), a = (air ? 0.4 : moving ? -0.9 * Math.sin(s) * (S2 === 'L' ? 1 : -1) : 0.1) + (B.trunk && S.over && S.placings.some((p) => p.who === r.id && p.place === 1) ? 2.6 : 0);
     const elbow = [sh[0] + arm * Math.sin(a), sh[1], sh[2] - arm * Math.cos(a)];
     const wrist = [elbow[0] + fore * Math.sin(a + (moving ? 1.3 : 0.3)), elbow[1], elbow[2] - fore * Math.cos(a + (moving ? 1.3 : 0.3))];
     joints[`shoulder${S2}`] = sh; joints[`elbow${S2}`] = elbow; joints[`wrist${S2}`] = wrist;
@@ -170,7 +170,13 @@ function poseLane(B, r, laneY, S) {
   if (!B.athlete) return poseRunner(B, r, laneY, S);
   const stick = { joints: null };
   poseRunner(stick, r, laneY, S);
-  placeAthlete(B, stick.joints, { face: [1, 0], lift: stick.hop });
+  const face = [1, 0];
+  const winner = S.over && S.placings.some((p) => p.who === r.id && p.place === 1);
+  // Stagger the greeting within the existing marks call. Never delay the gun.
+  const t = (S.f - 2 * r.lane) / 44;
+  const joints = S.K.phase === 'ready' && t > 0 && t < 1
+    ? contestGesture(stick.joints, face, B.bold ? 'salute' : 'bow', Math.sin(Math.PI * t)) : stick.joints;
+  placeAthlete(B, joints, { face, lift: stick.hop, frame: TV.f, result: S.over && (winner ? 'win' : 'recover') });
 }
 
 // ── the meet ─────────────────────────────────────────────────────────────────────────────────────────────────
@@ -208,12 +214,17 @@ const withStats = (line, who, rows) => { const extra = STATS && rows && rows.len
 const playerRunning = () => S.r.some((r, i) => i < ctx.players && !r.done && !r.dq);
 function readCalls() {
   for (; calls < S.calls.length; calls++) {
-    const c = S.calls[calls], q = tvCall(TV, c, NAMES);
+    const c = S.calls[calls];
+    // A millisecond can span two frames. Wait until this mark can no longer
+    // be matched before declaring a sole winner on the broadcast.
+    if (c.kind === 'finish' && !S.over && S.K.t < c.t + 0.0005) break;
+    const tied = c.kind === 'finish' && S.r.some((r) => r.id !== c.who && r.t === c.t);
+    const q = tvCall(TV, c.kind === 'finish' ? { ...c, tied, precision: 3 } : c, NAMES);
     if (c.kind === 'over') {
       const rows = S.placings.map((p) => { const i = runnerIx(p.who); return { place: p.place ?? null, name: laneName(i), color: i, note: withStats(`lane ${S.r[i].lane + 1}`, p.who, STATS && STATS.board), value: p.dq ? 'DQ' : MA.event.measure === 'time' ? fmt(p.value) : p.value === null ? 'NM' : `${p.value.toFixed(2)} m` }; });
       tvBoard(TV, { title: `${EVENT_TITLE} · result`, rows, foot: hosted ? null : 'press start to run again' });
     }
-    if (!q || !q.cut || playerRunning()) continue;
+    if (tied || !q || !q.cut || playerRunning()) continue;
     const i = runnerIx(c.who);
     if (i < 0) continue;
     const r = S.r[i];
@@ -253,7 +264,7 @@ function frameCamera() {
   camera.lookAt(look[0], look[1], look[2]);
   tvShot(TV, camera, look);
 }
-const fmt = (t) => (t === null || t === undefined ? '—' : t.toFixed(2));
+const fmt = (t) => (t === null || t === undefined ? '—' : t.toFixed(3));
 const KEYS_HINT = ['F run · G hop', 'J run · K hop', 'Z run · X hop', ', run · . hop'];
 function feedOf() {
   const lanes = meetLanes(S), timed = MA.event.measure === 'time', running = S.K.phase === 'running' || S.K.phase === 'live' || lanes.some((L) => L.state === 'running');

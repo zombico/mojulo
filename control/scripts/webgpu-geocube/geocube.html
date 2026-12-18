@@ -12,6 +12,16 @@
   .avenue button{background:transparent;border:0;border-radius:6px;padding:2px 10px;font:inherit;font-weight:500}
   .avenue [data-cam]{color:#bdcfd5;font-size:12px}
   .avenue button.on,.avenue button:hover{color:#192332;background:#f0cf91}
+  .seasonal #bar,.seasonal #hud{display:none}
+  #precip{position:fixed;inset:0;pointer-events:none}
+  #seasons{position:fixed;inset:0;pointer-events:none;font:14px system-ui;color:#fff;background:linear-gradient(#0c1b2966,transparent 28%,transparent 72%,#09182199)}
+  #seasons div{margin:3vmin;text-shadow:0 1px 6px #122333}
+  #seasons small{font:11px monospace;letter-spacing:2px}
+  #seasons strong{display:block;font:normal clamp(28px,5vw,58px) Georgia;margin:4px 0}
+  #seasons section{pointer-events:auto;position:absolute;bottom:44px;left:50%;transform:translateX(-50%);width:max-content;max-width:92%;padding:6px;text-align:center;background:#132028eb;border-radius:10px}
+  #seasons button{background:transparent;border:0;font:500 13px system-ui;padding:7px 10px;text-transform:capitalize}
+  #seasons button.on,#seasons button:hover{background:#f2d7a7;color:#132028}
+  #seasons aside{position:absolute;bottom:14px;width:100%;text-align:center;font-size:12px}
 </style>
 <canvas id="c"></canvas>
 <div id="hud">loading</div>
@@ -82,6 +92,9 @@ const SC = await (await packAsset(BASE + 'scene.json')).json(), F = SC.field, E 
 const SBIN = await (await packAsset(BASE + 'scene.bin')).arrayBuffer(); stats.loadedBytes += SBIN.byteLength;
 const fpng = (f) => png(BASE + f);
 const GR = F ? F.grounds : [], NG = GR.length, MAPS = F?.stones ? Object.keys(F.stones.maps) : [];
+const landDress = F?.dressing;
+const layerIndex = id => GR.findIndex(g => g.id === id && g.base);
+const pathLayer = layerIndex('path'), clayLayer = layerIndex('clay');
 const ROCK = GR.findIndex((g) => g.id === 'rock' && g.base);
 if (NG > 8 || MAPS.length > 4) throw new Error('more grounds or stone maps than the page reads');
 const { nx, ny, dx, x0, y0, z0, z1 } = F || { nx: 2, ny: 2, dx: 1, x0: 0, y0: 0, z0: 0, z1: 1 };
@@ -128,6 +141,15 @@ if (F) {
     for (let m = 0; m < SM.length; m++) stoneMap[d * 4 + m] = SM[m].data[s * SM[m].ch];
   }
 }
+// The eighth weight and the colour alpha are free in seven-layer GeoCube fields.
+if (landDress) {
+  const trail = atob(landDress.trail), shore = atob(landDress.shore);
+  if (NG > 7 || trail.length !== nx*ny || shore.length !== nx*ny) throw Error('Invalid terrain masks');
+  for(let k=0;k<nx*ny;k++){
+    colour[k*4+3]=trail.charCodeAt(k);
+    weightsB[k*4+3]=shore.charCodeAt(k);
+  }
+}
 const fieldAt = (x, y) => {
   const fx = Math.min(nx - 1.001, Math.max(0, (x - x0) / dx)), fy = Math.min(ny - 1.001, Math.max(0, (y - y0) / dx));
   const i = Math.floor(fx), j = Math.floor(fy), u = fx - i, v = fy - j, a = j * nx + i;
@@ -139,6 +161,9 @@ const fieldAt = (x, y) => {
 // (dials, for finding the ceiling: ?k= candidates a field cell's side, ?per_m2= tufts a square metre at full cover,
 // ?blades= blades a tuft, ?tall= and ?wide= a blade's size against the page's own, ?reach= metres the grass is drawn to)
 const DIAL = (k, d) => (Number.isFinite(parseFloat(QS.get(k))) ? parseFloat(QS.get(k)) : d);
+// One quality control for the sky, suspended dust and incandescent tips.
+const FINENESS = Math.max(0, Math.min(1, DIAL('fineness', SC.particleStyle?.fineness ?? .8)));
+const DUST_COUNT = Math.max(0, Math.min(96, Math.round(DIAL('dust', 27 * (SC.particleStyle?.density ?? 1)))));
 const K = Math.max(1, Math.round(DIAL('k', 2))), CELL = dx / K, cx = F ? (nx - 1) * K : 0, cy = F ? (ny - 1) * K : 0, REACH = DIAL('reach', 70);
 const PER_M2 = F?.grass ? DIAL('per_m2', F.grass.per_m2) : 0;
 const ACCEPT = F?.grass ? Math.min(65536, Math.round(PER_M2 * CELL * CELL * 65536)) : 0;
@@ -191,6 +216,16 @@ const underMap = new Uint8Array(nx * ny * 2), uSlots = new Uint32Array(UN ? UN.s
 if (UN) {
   const on = UN.on.map((id) => GR.findIndex((g) => g.id === id)).filter((i) => i >= 0), shade = GR.findIndex((g) => g.id === UN.shade), W = (d, i) => (i < 4 ? weightsA[d * 4 + i] : weightsB[d * 4 + i - 4]);
   for (let d = 0; d < nx * ny; d++) { underMap[d * 2] = Math.min(255, on.reduce((a, i) => a + W(d, i), 0)); underMap[d * 2 + 1] = shade >= 0 ? W(d, shade) : 0; }
+  // Reject whole arrangements whose jittered root or outer stems can reach
+  // wet ground. Both the CPU count and compute pass read this same map.
+  if (landDress) {
+    const guard=Math.ceil((.35*UA+Math.max(...UN.sets.flatMap(set=>set.stems.map(st=>st.r?.[1]??0))))/dx);
+    for(let k=0;k<nx*ny;k++)if(weightsB[k*4+3]>=105){
+      const i=k%nx,j=Math.floor(k/nx);
+      for(let y=Math.max(0,j-guard);y<=Math.min(ny-1,j+guard);y++)
+        for(let x=Math.max(0,i-guard);x<=Math.min(nx-1,i+guard);x++)underMap[2*(y*nx+x)]=0;
+    }
+  }
   // (a tree's shade is the wood's ground too: under its crown, fading to its edge)
   for (const d of SC.draws) { const m = SC.meshes[d.mesh]; if (!/^form:flora:.*:wood/.test(m.name) || !(SC.materials[m.material].sway >= 4)) continue;
     for (let i = 0; i < d.count; i++) { const o = (d.first + i) * 12, R = UN.under ?? 5, gx = (ROWS[o] - F.x0) / dx, gy = (ROWS[o + 1] - F.y0) / dx, k = Math.ceil(R / dx);
@@ -669,11 +704,23 @@ function floorModel(kind){
 
 const region=basin && QS.get('region')!=='0' && cityRegion(SC,SBIN,basin);
 if(region)stats.region={routes:region.routes,homes:region.homes,trees:region.trees,byKind:region.plants.map(a=>a.length/8),groundAndBuildingTriangles:region.data.length/18};
+const motion=FX && !coast && landDress?.motion;
+const groundKit=null;
+const terrainOptions=null;
+let localDepth,localRuntime;
+const cascade=motion?.fall;
+const unified=!!motion?.mouths?.length||!!cascade;
+const seasonDefault=false;
+const cycle=groundKit && landDress && !coast && pathLayer>=0 && (QS.has('seasons')?QS.get('seasons')!=='0':seasonDefault) ? groundKit.cycle():null;
+const soil=groundKit && landDress && pathLayer>=0 && groundKit.soil(cycle);
 const U_WGSL = /* wgsl */`
 struct U {
   vp: mat4x4f, right: vec4f, up: vec4f, fwd: vec4f, eye: vec4f,
   sun: vec4f, sunCol: vec4f, amb: vec4f, zen: vec4f, hor: vec4f, haze: vec4f, grass: vec4f,
   field: vec4f, dims: vec4u, misc: vec4u, light: mat4x4f, extra: vec4f, more: vec4f, air: vec4f, room: vec4f, climate: vec4f,
+  ${motion?'impact:vec4f, response:array<vec4f,32>,':''}
+  ${soil?'soil:vec4f, tracks:array<vec4f,32>, vortices:array<vec4f,5>,':''}
+  ${cycle?'season:vec4f,':''}
 };
 struct Inst { p: vec4f, q: vec4f, s: vec4f };
 fn turn(q: vec4f, v: vec3f) -> vec3f { return v + 2.0 * cross(q.xyz, cross(q.xyz, v) + q.w * v); }
@@ -909,6 +956,22 @@ fn windBend(root: vec3f, H0: f32, sc: f32, local: vec3f, tk: vec4f, tk2: vec2f) 
   let fl = tk2.y * min(1.0, r) * s * s * sin(T * (7.0 + 4.0 * fract(ph * 0.159)) + ph);
   return vec3f(d * (dv.x + fl) + vec2f(-d.y, d.x) * 0.6 * fl, dv.y);
 }
+${motion?`
+${unified?`
+fn connectedCell(cell:vec2u)->f32 {
+  let row=u.response[cell.y].zw;
+  let bits=u32(select(row.x,row.y,cell.x>=16u));
+  return f32((bits >> (cell.x & 15u)) & 1u);
+}`:''}
+fn localWake(p:vec2f)->vec3f {
+  let delta=p-u.impact.xy;
+  let radius=length(delta);
+  if(radius>=u.impact.z){return vec3f(0.);}
+  let d=radius*31./u.impact.z;
+  let i=min(30u,u32(d));
+  let w=mix(u.response[i].xy,u.response[i+1u].xy,d-f32(i));
+  return vec3f(delta/max(.04,radius)*w.y,w.x);
+}`:''}
 const L_ROCK = ${ROCK}; const L_SCREE = ${GR.findIndex((g) => g.id === 'scree' && g.base)}; const L_SOIL = ${GR.findIndex((g) => g.id === 'soil' && g.base)};
 @group(0) @binding(0) var<uniform> u: U;
 @group(0) @binding(1) var colourT: texture_2d<f32>;
@@ -1001,6 +1064,47 @@ fn lamped(p: vec3f, n: vec3f) -> vec3f {
   return l;
 }
 
+// Gaussian core, scattered shoulder, diffuse skirt. Keep a continuous
+// profile at every quality, with no hard cutoff at billboard boundaries.
+const FINENESS: f32 = ${FINENESS.toFixed(4)};
+fn softPoint(d: f32, fine: f32, dust: bool) -> f32 {
+  let edge = max(0.0, 1.0-d);
+  if (dust) { return edge*edge*(0.64*exp(-4.0*d)+0.36*exp(-(1.0+6.0*fine)*d)); }
+  return edge*edge*(0.57*exp(-(36.0+50.0*fine)*d)+0.29*exp(-12.0*d)+0.14*exp(-2.0*d));
+}
+// Stable per-lamp seeds. Only the visible population scales with quality.
+// The first six slots are reserved for rising embers on actual torches.
+struct Fleck { @builtin(position) clip: vec4f, @location(0) uv: vec2f, @location(1) tint: vec3f, @location(2) dust: f32 };
+@vertex fn fleckV(@builtin(vertex_index) i:u32, @builtin(instance_index) ii:u32,
+                  @location(0) source:vec4f, @location(1) energy:vec4f) -> Fleck {
+  let j = i/6u;
+  let ember = j<6u;
+  let activeEmber = j<${Math.min(6,Math.round(6*(SC.particleStyle?.sparks ?? 1)))}u;
+  let h = hash(109u*ii+j+311u);
+  let a = f01(h);
+  let b = f01(h >> 16u);
+  let c = f01(hash(h));
+  let t = u.extra.y * ${Number(SC.particleStyle?.rate ?? 1).toFixed(4)};
+  let life = fract(a + t*(0.32+0.61*b));
+  let drift = vec3f(0.11*sin(0.56*t+7.0*a),0.09*cos(t*0.73+8.0*b),0.16*sin(t*0.37+7.0*c));
+  let delta = select((vec3f(a,b,c)-0.5+drift)*min(2.4,source.w),
+    vec3f(sin(life*6.0+8.0*c)*0.16*life,cos(life*5.0+5.0*b)*0.13*life,life*(0.44+0.6*c)),ember);
+  let centre = source.xyz + delta;
+  let distanceK = 1.0-smoothstep(7.0,21.0,distance(u.eye.xyz,centre));
+  let power = select((0.035+0.10*b*b)/(1.0+dot(delta,delta)*4.0),
+     smoothstep(0.0,0.13,life)*(1.0-smoothstep(0.19,0.94,life))*energy.w*select(0.0,1.0,activeEmber),ember);
+  let uv = array<vec2f,6>(vec2f(-1,-1),vec2f(1,-1),vec2f(-1,1),vec2f(-1,1),vec2f(1,-1),vec2f(1,1))[i%6u];
+  let radius = select(0.012+0.024*c,0.028+0.033*b,ember);
+  var o:Fleck;
+  o.uv = uv;
+  o.clip = u.vp*vec4f(centre+radius*(u.right.xyz*uv.x+u.up.xyz*uv.y*select(1.0,1.65,ember)),1.0);
+  o.tint = select(min(energy.rgb,vec3f(2.0)),vec3f(3.7,1.04,0.18),ember)*power*distanceK;
+  o.dust = select(1.0,0.0,ember);
+  return o;
+}
+@fragment fn fleckF(v:Fleck) -> @location(0) vec4f {
+  return vec4f(v.tint*softPoint(dot(v.uv,v.uv),FINENESS,v.dust>0.5),0.0);
+}
 struct Flame { @builtin(position) clip: vec4f, @location(0) uv: vec2f, @location(1) phase: f32 };
 @vertex fn flameV(@builtin(vertex_index) i: u32, @builtin(instance_index) ii: u32, @location(0) centre: vec3f) -> Flame {
   let uv = array<vec2f,6>(vec2f(-1,-1),vec2f(1,-1),vec2f(-1,1),vec2f(-1,1),vec2f(1,-1),vec2f(1,1))[i];
@@ -1018,7 +1122,7 @@ struct Flame { @builtin(position) clip: vec4f, @location(0) uv: vec2f, @location
   let h = (v.uv.y+0.60)/(1.04+0.09*sin(1.7*t)+0.045*cos(3.5*t));
   let x = v.uv.x - 0.105*h*sin(6.5*h-t) - 0.06*h*sin(12.0*h+t*2.7);
   let d = length(vec2f(x*3.4*(1.0+max(h,0.0)),(h-0.42)*1.83));
-  let glow = exp(-5.7*length(v.uv+vec2f(0,0.18)));
+  let glow = softPoint(dot(v.uv+vec2f(0,0.18),v.uv+vec2f(0,0.18)),FINENESS,false);
   let edge = 1.0-smoothstep(0.68,1.02,d);
   let core = 1.0-smoothstep(0.12,0.74,d);
   let c = vec3f(1,0.31,0.042)*(glow*1.4+edge*2.5) + vec3f(5.8,3.4,0.78)*core;
@@ -1248,10 +1352,18 @@ fn groveWorld(v:GroveInput)->vec3f {
   let d = normalize(u.fwd.xyz + u.right.xyz * v.uv.x * u.right.w + u.up.xyz * v.uv.y * u.up.w);
   var c = skyAt(u, d);
   ${basin ? `c=beyond(d,c);` : ''}
+  let footprint = min(1.0,length(fwidth(d))*220.0);
   if ((u.misc.w & 1u) == 1u) {                       // a night: stars, a cell of the sphere each, fewer toward the horizon
     let g = d * 220.0; let i = vec3i(floor(g)); let f = fract(g) - 0.5;
     let h = hash(u32(i.x * 73856093) ^ u32(i.y * 19349663) ^ u32(i.z * 83492791));
-    c += vec3f(0.9, 0.95, 1.0) * step(0.994, f01(h)) * f01(h >> 16u) * smoothstep(0.38, 0.05, length(f)) * smoothstep(0.02, 0.3, d.z) * 1.6;
+    if (f01(h)>${(1-.006*(SC.particleStyle?.density ?? 1)).toFixed(6)}) {
+      let mag = f01(h >> 16u);
+      let tone = mix(vec3f(0.78,0.86,1.0),vec3f(1.0,0.89,0.76),f01(hash(h)));
+      let r2 = dot(f,f)*4.0;
+      let width = 1.0 + 3.0*footprint*footprint;
+      let profile = softPoint(r2/width,FINENESS,false)*(1.0-smoothstep(0.48,1.0,r2))/width;
+      c += tone*profile*(0.36+5.6*mag*mag)*smoothstep(0.02,0.3,d.z);
+    }
   }
   return shown(c);
 }
@@ -1292,27 +1404,207 @@ fn fb(p: vec2f) -> f32 { return 0.55 * vn(p) + 0.3 * vn(p * 2.03 + 17.0) + 0.15 
   return vec4f(shown(c).rgb, a);
 }
 
+// Optional field studies. grass.w holds the display choice, never the plant seed.
+fn gravelSkin(p:vec2f, density:f32, raw:vec3f, stone:vec3f, aa:f32)->vec3f{
+  let cell=floor(p);
+  let spin=h21(cell+47.);
+  let rad=.11+.24*h21(cell+6.);
+  let q=fract(p)-.5+.24*(vec2f(spin,h21(cell))-.5);
+  let axis=vec2f(cos(6.28*spin),sin(6.28*spin));
+  let d=vec2f(dot(axis,q),dot(vec2f(-axis.y,axis.x),q)*1.39);
+  let rim=length(d)+.04*abs(d.x+d.y);
+  let k=step(h21(cell+13.),density)*(1.-smoothstep(.23,.85,aa));
+  let bevel=clamp(.78-dot(q,vec2f(.86,1.2))/rad,.32,1.56);
+  let ink=stone*(.6+.68*h21(cell+2.))*bevel;
+  let shade=1.-.48*k*(1.-smoothstep(rad,rad+.09,length(d-.045)));
+  return mix(raw*shade,ink,k*(1.-smoothstep(rad-.05,rad+.026,rim)));
+}
+fn weatherRock(c:vec3f,p:vec3f,n:vec3f,share:f32)->vec3f{
+  ${landDress ? `
+  let ledge=smoothstep(.5,.85,n.z)*(.55+.45*vn(p.xy/1.2+p.z*.7+63.));
+  let soil=mix(c,c*vec3f(.82,.69,.54),share*ledge*.7);
+  let m=vn(p.xy/1.8+p.z*.6+81.)*.7+vn(p.xy/.5+7.)*.3;
+  let moss=${(landDress.moss||0).toFixed(5)}*smoothstep(.3,.75,n.z)*smoothstep(.3,.6,m);
+  if(u.grass.w>0.){
+    let pitted=fb(p.xy*5.+p.z*.8);
+    let strata=sin(p.z*37.+p.x*2.4+3.*fb(p.xy*.7));
+    let rust=u.grass.w>2.5;
+    let rain=u.grass.w==2.;
+    let patina=select(vec3f(.56,.72,.80),vec3f(1.17,.56,.29),rust);
+    let slab=c*patina*(.6+.12*strata+.60*pitted)*select(1.,.42,rain);
+    let colony=smoothstep(.37,.71,m+.22*(pitted-.5))*smoothstep(.14,.85,n.z);
+    let cover=select(select(.42,.94,rain),.07,rust);
+    return mix(soil,mix(slab,vec3f(.095,.16,.027)*(.35+pitted),colony*cover),share);
+  }
+  return mix(soil,${v3(landDress.under||[.08,.13,.04])}*(.38+.42*m),share*min(1.,moss*1.6));`:'return c;'}
+}
+// @reach-shader
 // the land: the field's grid, each ground's tile about its mean on the field's solved colour
+${cascade?`
+struct SprayV { @builtin(position) clip:vec4f, @location(0) uv:vec2f, @location(1) state:vec3f };
+@vertex fn sprayV(@builtin(vertex_index) vi:u32,@builtin(instance_index) ii:u32)->SprayV {
+  let seed=hash(ii+398u);
+  let mist=ii<62u;
+  // Each launch gets a fresh deterministic velocity. Allow the complete
+  // ballistic flight before reusing a slot. Stagger births across the sheet.
+  let slot=select(1.23,2.65,mist);
+  let epoch=u.extra.y/slot+f01(seed);
+  let birth=hash(seed+u32(floor(epoch)));
+  let rnd=vec3f(f01(birth),f01(hash(birth)),f01(hash(birth+42u)));
+  let foot=${v3(cascade.landing)};
+  let dt=fract(epoch)*slot;
+  let boost=select(0.,1.,u.impact.w<0. && -u.impact.w/${motion.brook.toFixed(5)}>=dt && -u.impact.w/${motion.brook.toFixed(5)}<dt+.36);
+  let speed=1.65+3.0*rnd.z+1.25*boost;
+  let age=min(1.,select(dt*4.9/speed,dt/slot,mist));
+  let a=4.3*(rnd.x-.5);
+  let dir=vec2f(cos(a),sin(a));
+  let z=select(speed*dt-4.9*dt*dt,age*(1.1+2.3*rnd.z),mist);
+  let drift=select((dir*(.8+1.8*f01(hash(birth+19u)))+vec2f(.48,0.))*dt,age*(dir*1.72+vec2f(1.25,.2)),mist);
+  let centre=foot+vec3f(vec2f(.25,(rnd.y-.5)*${(cascade.half*1.83).toFixed(4)})+drift,.07+z);
+  let radius=select(.009+.014*rnd.z,.55+age*1.43,mist);
+  let q=array(vec2f(-1,-1),vec2f(1,-1),vec2f(-1,1),vec2f(1,-1),vec2f(1,1),vec2f(-1,1))[vi];
+  let pos=centre+radius*(u.right.xyz*q.x+u.up.xyz*q.y*select(1.75,.87,mist));
+  var o:SprayV;
+  o.clip=u.vp*vec4f(pos,1.);o.uv=q;
+  o.state=vec3f(sin(3.14159*age),rnd.x,select(0.,1.,mist));return o;
+}
+@fragment fn sprayF(i:SprayV)->@location(0) vec4f {
+  let rad=dot(i.uv,i.uv);
+  let haze=fb(i.uv*2.1+i.state.y*37.-u.extra.y*.26);
+  let opacity=select(.85*(1.-smoothstep(.1,.94,rad)),.135*max(0.,1.-rad)*haze,i.state.z>.5);
+  return vec4f(.82,.94,1.,opacity*i.state.x);
+}`:''}
+
 @vertex fn landV(@location(0) p: vec3f, @location(1) n: vec3f) -> V {
   var o: V; o.clip = u.vp * vec4f(p, 1.0); o.world = p; o.n = n;
   o.uv = (p.xy - u.field.xy) / (u.field.z * vec2f(f32(u.dims.x - 1u), f32(u.dims.y - 1u))); return o;
 }
 @vertex fn landShadowV(@location(0) p: vec3f) -> @builtin(position) vec4f { return u.light * vec4f(p, 1.0); }
 @fragment fn landF(v: V) -> @location(0) vec4f {
-  let solved = pow(textureSample(colourT, smp, v.uv).rgb, vec3f(2.2));
-  let wa = textureSample(weightsA, smp, v.uv); let wb = textureSample(weightsB, smp, v.uv);
-  let w = array<f32, 8>(wa.r, wa.g, wa.b, wa.a, wb.r, wb.g, wb.b, wb.a);
+  let uv=(v.uv*(vec2f(u.dims.xy)-1.0)+0.5)/vec2f(u.dims.xy);
+  let groundSample=textureSample(colourT,smp,uv);
+  let solved=pow(groundSample.rgb,vec3f(2.2));
+  let wa = textureSample(weightsA, smp, uv); let wb = textureSample(weightsB, smp, uv);
+  var w = array<f32, 8>(wa.r, wa.g, wa.b, wa.a, wb.r, wb.g, wb.b, wb.a);
   let gx = dpdx(v.world); let gy = dpdy(v.world); let N = normalize(v.n);
+  var trailShare=0.0;
+  var gravel=0.0;
+  var damp=0.0;
+  var worn=0.0;
+  ${landDress && pathLayer>=0 ? `
+  let p=v.world.xy;
+  let pd=groundSample.a*${(landDress.reach+landDress.sdIn).toFixed(5)}-${landDress.sdIn.toFixed(5)};
+  let scatter=vn(p/0.9+3.7)*0.65+vn(p/0.22+8.1)*0.35-0.5;
+  let feather=0.35+0.55*vn(p/1.6+1.3);
+  let level=smoothstep(0.6,0.85,N.z);
+  trailShare=(1.-smoothstep(-0.25,feather,pd+scatter*0.75))*level;
+  let natural=1.-w[${pathLayer}];
+  for(var j=0;j<${NG};j++){w[j]*=(1.-trailShare)/max(0.001,natural);}
+  if(natural<0.001){trailShare=1.;}
+  let core=1.-smoothstep(-0.7,-0.1,pd+scatter*0.6);
+  let mottling=0.7*vn(p/1.6+91.)+0.3*vn(p/0.55+13.);
+  let clayK=clamp(${(landDress.clay||0).toFixed(5)}*(1.+2.2*(mottling-0.5))*mix(0.25,1.,core)+core*0.35,0.,1.);
+  w[${pathLayer}]=trailShare;
+  ${clayLayer>=0 ? `w[${clayLayer}]=clayK*trailShare; w[${pathLayer}]-=w[${clayLayer}];` : ''}
+  let patches=${v3(landDress.patches)};
+  worn=patches.x*smoothstep(.55,.77,fb(p*.58+20.))*trailShare;
+  damp=patches.y*smoothstep(.56,.76,fb(p*.72+37.))*trailShare;
+  let verge=(pd-0.45)/0.7;
+  gravel=level*(${landDress.rubble.toFixed(5)}*select(exp(-verge*verge),.15,pd<.05)+patches.z*trailShare*smoothstep(.56,.75,fb(p*.61+71.)));
+  ` : ''}
   var a = vec3f(0.0); var sum = 0.0; var lean = vec3f(0.0); var orm = vec2f(0.0);
   for (var i = 0; i < ${G8}; i++) {
     if (w[i] < 0.004) { continue; }
     var t: Tile; t.c = vec3f(1.0); t.n = vec3f(0.0); t.o = vec2f(1.0, 0.92);
     if (G_MEAN[i].a > 0.5) { t = tile(i, v.world, N, gx, gy); }
-    a += w[i] * t.c * mix(solved, G_OWN[i].rgb, G_OWN[i].a); lean += w[i] * t.n; orm += w[i] * t.o; sum += w[i];
+    var pigment=mix(solved, G_OWN[i].rgb, G_OWN[i].a);
+    ${landDress && clayLayer>=0 ? `if(i==${clayLayer}){pigment=${v3(landDress.clayBase)};}` : ''}
+    a += w[i] * t.c * pigment; lean += w[i] * t.n; orm += w[i] * t.o; sum += w[i];
   }
   let has = step(0.01, sum); let inv = 1.0 / max(sum, 0.001);
   a = mix(solved, a * inv, has); orm = mix(vec2f(1.0, 0.92), orm * inv, has);
+  ${landDress ? `
+  let grit=vn(v.world.xy*23.);
+  let shore=smoothstep(.04,.40,wb.a+.12*(grit-.5))*(1.-trailShare);
+  let soaked=smoothstep(.32,.56,wb.a+.08*(grit-.5));
+  a=mix(a,mix(vec3f(.37,.28,.16),vec3f(.095,.073,.046),soaked)*(.67+.61*grit),shore);
+  gravel=max(gravel,shore*(1.-soaked)*.45);
+  ${layerIndex('scree')>=0 ? `
+  if(gravel>.001){
+    let shingle=tile(L_SCREE,v.world,N,gx,gy);
+    let chips=smoothstep(.71,.88,vn(v.world.xy*12.)+.37*gravel)*min(1.,gravel*2.);
+    a=mix(a,shingle.c*vec3f(.22,.19,.15),chips);
+    lean=mix(lean,shingle.n,chips);
+  }` : ''}
+  a*=1.+.18*worn-.35*damp;
+  orm.y=mix(orm.y,.32,max(damp,soaked));
+  if (u.grass.w>0.) {
+    let rain=u.grass.w==2.;
+    let rust=u.grass.w==3.;
+    let q=v.world.xy;
+    let close=1.-smoothstep(10.,34.,length(v.world-u.eye.xyz));
+    let detail=fb(q*4.6);
+    let wash=fb(q*vec2f(1.35,.65)+vec2f(detail*.67,0.));
+    let soil=select(select(vec3f(.77,.90,.90),vec3f(.35,.43,.40),rain),vec3f(1.24,.70,.35),rust);
+    let verge=4.*trailShare*(1.-trailShare);
+    let sediment=smoothstep(.03,.52,wb.a+.24*(detail-.5));
+    let mineral=select(vec3f(.36,.36,.31),vec3f(.48,.24,.11),rust);
+    let bank=sediment*(1.-trailShare*.42);
+    a*=mix(select(vec3f(.77,1.,.79),vec3f(1.32,.99,.57),rust),soil,trailShare);
+    a=mix(a,mineral*(.56+.62*wash),bank*.82);
+    a*=.65+.53*detail+.19*grit;
+    // Capillary darkening follows local water height. Depressions also
+    // collect sky reflections after rain, away from the main channel.
+    let dampEdge=smoothstep(.17,.65,wb.a+.14*(detail-.5));
+    let pools=select(0.,smoothstep(.53,.66,wash+.06*grit)*trailShare,rain)${soil?'*smoothstep(.36,.76,u.soil.x)':''};
+    let wetness=max(dampEdge,pools);
+    a*=1.-.57*wetness;
+    orm.y=mix(orm.y,.14,wetness);
+    let reflected=reflect(normalize(v.world-u.eye.xyz),vec3f(0.,0.,1.));
+    a=mix(a,mix(u.hor.rgb,u.zen.rgb,abs(reflected.z))*.64,pools*.64);
+    let scatterK=clamp(.025+.56*bank+.52*verge+.39*gravel+.28*(detail-.5),0.,.95);
+    let footprint=max(length(gx),length(gy));
+    if(close>.001){
+      let gravel1=gravelSkin(q*9.6,scatterK*.88,a,mineral*.77,footprint*9.6);
+      let gravel2=gravelSkin(vec2f(q.x+q.y,q.y-q.x)*2.4,scatterK*select(.6,.95,rust),gravel1,mineral,footprint*3.4);
+      a=mix(a,gravel2,close);
+    }
+  }
+  ` : ''}
+  ${soil?`
+  let clayShare=${clayLayer>=0?'w['+clayLayer+']':'0.'};
+  let bare=clamp(trailShare+${layerIndex('soil')>=0?'w['+layerIndex('soil')+']':'0.'},0.,1.);
+  let moisture=clamp(u.soil.x-(1.-clayShare)*.26,0.,1.);
+  let film=smoothstep(.04,.80,moisture+.08*(grit-.5))*bare;
+  let hollow=smoothstep(.63,.74,fb(v.world.xy*1.47)+.04*grit);
+  let pool=film*hollow*smoothstep(.62,.85,u.soil.x);
+  a=mix(a,u.hor.rgb*.68,pool*.75);
+  a*=1.-.58*film;
+  orm.y=mix(orm.y,.18,film);
+  ${cycle?`
+  let blanket=smoothstep(.01,.82,u.season.x+.35*(fb(v.world.xy*1.4)-.5)+.09*(grit-.5))*smoothstep(.41,.85,N.z)*(1.-smoothstep(.32,.64,wb.a))*smoothstep(.0,.08,u.season.x);
+  a=mix(a,vec3f(.72,.81,.93)*(.84+.17*grit+.12*fb(v.world.xy*6.)),blanket);
+  orm.y=mix(orm.y,.78,blanket);`:''}
+  if(u.soil.z>0. && distance(v.world,u.eye.xyz)<22. && wb.a<.61){
+    for(var index=0u;index<u32(u.soil.z);index++){
+      let mark=u.tracks[index];
+      let delta=v.world.xy-mark.xy;
+      if(dot(delta,delta)>.0324){continue;}
+      let facing=vec2f(cos(mark.z),sin(mark.z));
+      let foot=vec2f(dot(delta,facing),dot(delta,vec2f(-facing.y,facing.x)));
+      let toe=length((foot-vec2f(.052,0.))/vec2f(.099,.062));
+      let heel=length((foot+vec2f(.097,0.))/vec2f(.055,.05));
+      let edge=min(toe,heel)+.14*(grit-.5);
+      let k=abs(mark.w)*select(1.,bare,mark.w>0.);
+      let tread=.85+.15*sin(foot.x*174.+grit);
+      let cut=(1.-smoothstep(.78,1.08,edge))*k${cycle?'*(1.-.43*blanket)':''};
+      let rim=(1.-smoothstep(.0,.23,abs(edge-1.13)))*k*step(0.,mark.w);
+      a=a*(1.-cut*.87*tread)+vec3f(.046,.026,.012)*rim;
+      orm.y=mix(orm.y,.09,cut);
+    }
+  }`:''}
   let n = normalize(N + lean * inv * has);
+  ${landDress && ROCK>=0 ? `a=weatherRock(a,v.world,n,w[${ROCK}]);` : ''}
   // (under the water line the land takes the water's shade, deeper the darker)
   let wet = clamp((u.extra.z - v.world.z) * 0.45, 0.0, 0.85) * step(-9000.0, u.extra.z);
   a = mix(a, a * vec3f(0.25, 0.55, 0.6), wet);
@@ -1521,13 +1813,20 @@ fn patina(p:vec3f, normal:vec3f, edge:f32, pixel:f32) -> vec4f {
   ` : ''}
 
   var n = normalize(v.n); if (!front) { n = -n; }
+  ${cycle?`
+  if(mat.r.y>0.){
+    let leaf=smoothstep(.0,.08,a.g-a.r*.85);
+    a=mix(a,a*vec3f(2.5,.75,.36),u.season.y*leaf);
+    a=mix(a,vec3f(.64,.74,.88),smoothstep(.23,.89,n.z)*u.season.x);
+  }`:''}
   if (mat.t.w > 0.5) {                               // rock: the land's rock on it, by its own colours; a cliff's scree and soil where it has them
     let S = mat.t.w; let P = v.world * S; let X = gx * S; let Y = gy * S; let N = n;
     var t = tile(L_ROCK, P, N, X, Y); var ws = v.k.x * step(0.0, f32(L_SCREE)); var wo = v.k.y * step(0.0, f32(L_SOIL));
     var c = t.c * (1.0 - ws - wo); var ln = t.n * (1.0 - ws - wo); var o = t.o * (1.0 - ws - wo);
     if (ws > 0.004) { let q = tile(L_SCREE, P, N, X, Y); c += q.c * ws; ln += q.n * ws; o += q.o * ws; }
     if (wo > 0.004) { let q = tile(L_SOIL, P, N, X, Y); c += q.c * wo; ln += q.n * wo; o += q.o * wo; }
-    n = normalize(N + ln); a = v.c * c;
+    n = normalize(N + ln); a = weatherRock(v.c*c,v.world,n,max(0.,1.-ws-wo));
+    ${cycle?'a=mix(a,vec3f(.71,.79,.92),smoothstep(.43,.86,n.z)*u.season.x);':''}
     let sh = lit(v.world, N) * step(0.0, dot(N, u.sun.xyz));
     let l = u.amb.rgb * o.x + u.sunCol.rgb * u.sun.w * max(dot(n, u.sun.xyz), 0.0) * sh + lamped(v.world, n);
     return vec4f(shown(hazed(u, a * l + u.sunCol.rgb * u.sun.w * glint(n, v.world, o.y) * sh * o.x, v.world)).rgb, 1.0);
@@ -1924,13 +2223,37 @@ fn patina(p:vec3f, normal:vec3f, edge:f32, pixel:f32) -> vec4f {
     let horizon=smoothstep(.0,.055,e.z)*(1.-smoothstep(1100.,1900.,distance(u.eye.xyz,v.world)));
     return vec4f(shown(mix(u.hor.rgb,hazed(u,water,v.world),horizon)).rgb,1.);`}
   }` : ''}
-  if (mat.f.w > 0.5 && abs(G.z) > 0.9) {             // water lying flat: the sky on it by the angle it is seen at, the sun's glint
+  if (mat.f.w > 0.5 && (${unified?'true':'abs(G.z) > 0.9 || mat.f.w > 1.5'})) {             // water lying flat: the sky on it by the angle it is seen at, the sun's glint
     let e = normalize(u.eye.xyz - v.world); let t = u.extra.y;
+    // @reach-clip
     let r = vec2f(sin(v.world.x * 1.7 + t * 1.3) + sin(v.world.y * 2.3 - t * 1.1 + v.world.x * 0.6), sin(v.world.y * 1.9 + t * 1.2) + sin(v.world.x * 2.6 + t * 0.9 - v.world.y * 0.5));
-    let wn = normalize(vec3f(r * 0.035, 1.0));
+    ${motion?`
+    let gust=${WIND?'windAt(v.world.xy,.4,t)':'vec2f(0.)'};
+    var wake=localWake(v.world.xy).z;
+    ${unified?`
+    if(wake!=0.){
+      let coord=clamp(15.*(v.world.xy-u.impact.xy)/u.impact.z+15.,vec2f(0.),vec2f(30.));
+      let cell=vec2u(coord);
+      let sub=fract(coord);
+      let low=mix(connectedCell(cell),connectedCell(cell+vec2u(1,0)),sub.x);
+      let high=mix(connectedCell(cell+vec2u(0,1)),connectedCell(cell+vec2u(1,1)),sub.x);
+      wake*=smoothstep(.06,.94,mix(low,high,sub.y));
+    }`:''}
+    let gustRipple=gust*.012*sin(dot(v.world.xy,W_DIR)*10.-t*6.);
+    let slope=select(0.,sin(${unified?'dot(v.world.xy,normalize(v.uv+vec2f(.00001)))':'v.uv.y'}*2.1-t*${(motion.speed*2.1).toFixed(4)})*.042,any(v.uv!=vec2f(0.)));
+    let wn=normalize(vec3f(r*.035+gustRipple+vec2f(wake+slope),1.));`:
+    'let wn = normalize(vec3f(r * 0.035, 1.0));'}
     let fr = 0.03 + 0.97 * pow(1.0 - max(dot(wn, e), 0.0), 5.0);
     let rd = reflect(-e, wn);
-    let deep = a * (u.amb.rgb + u.sunCol.rgb * u.sun.w * 0.5 * max(u.sun.z, 0.0));
+    var waterBase=a;
+    ${landDress ? `
+    let bankUV=((v.world.xy-u.field.xy)/u.field.z+0.5)/vec2f(u.dims.xy);
+    let depthCode=textureSampleLevel(weightsB,roomSampler,bankUV,0.).a;
+    let edgeNoise=vn(v.world.xy*8.+r*.35);
+    let shallows=smoothstep(.20,.46,depthCode)*(1.-smoothstep(.6,.96,depthCode+.065*edgeNoise));
+    waterBase=mix(a,vec3f(.33,.31,.16)*(.76+.43*edgeNoise),.64*shallows);
+    ` : ''}
+    let deep = waterBase * (u.amb.rgb + u.sunCol.rgb * u.sun.w * 0.5 * max(u.sun.z, 0.0));
     var surfaceSky = skyAt(u, vec3f(rd.xy, abs(rd.z)));
     var weight = fr;
     ${SC.moatZ != null ? `
@@ -1941,7 +2264,153 @@ fn patina(p:vec3f, normal:vec3f, edge:f32, pixel:f32) -> vec4f {
       surfaceSky = mix(surfaceSky,bank.rgb,bank.a);
       weight = 0.29+0.58*fr;
     }` : ''}
-    let c = mix(deep, surfaceSky, weight) + u.sunCol.rgb * u.extra.w * pow(max(dot(rd, u.sun.xyz), 0.0), 220.0) * 3.0 * lit(v.world, wn);
+    ${landDress ? `
+    let ford=mat.f.w>1.5;
+    if(u.grass.w>0. || ford || ${unified}){
+      let rain=u.grass.w==2.;
+      let rust=u.grass.w==3.;
+      // Across the trail the current runs toward +X. Keep the banks
+      // stationary while ripples and broken highlights travel downstream.
+      ${motion?`
+      let channel=${unified?'v.world.xy':'select(v.world.xy,v.uv,any(v.uv!=vec2f(0.)))'};
+      var q=select(channel,vec2f(v.world.y,v.world.x),ford);
+
+      ${soil?`
+      for(var j=0u;j<u32(u.soil.w);j++){
+        let e=u.vortices[j];
+        let dp=v.world.xy-e.xy;
+        let radius=length(dp)/e.z;
+        if(radius>=1.){continue;}
+        let fade=1.-smoothstep(.28,1.,radius);
+        let rate=mix(${groundKit.rate(3,0,.65,.55,.38).toFixed(4)},${groundKit.rate(3,1,.65,.55,.38).toFixed(4)},smoothstep(.17,.93,radius));
+        // Turn the sampling coordinates without outlining vortex arms.
+        let bend=.22+.44*vn(dp*.67+vec2f(t*.31,-t*.18));
+        q+=fade*vec2f(-dp.y,dp.x)*e.w*rate*bend;
+      }`:''}
+      let speed=select(${motion.speed.toFixed(4)},${motion.brook.toFixed(4)},ford);
+      let travel=q.y-t*speed+1.7*wake+dot(gustRipple,vec2f(1.));
+      let flash=clamp(abs(wake)*7.5${soil?'+u.soil.y*.22*smoothstep(.78,.96,vn(floor(v.world.xy*30.)+floor(t*11.)))':''},0.,1.);
+      `:`
+      let q=select(v.world.xy,vec2f(v.world.y,-v.world.x),ford);
+      let travel=q.y+t*select(1.08,1.85,rain);
+      let flash=0.;`}
+      ${unified?`
+      // Velocity is interpolated along the welded surface. Crossfade two
+      // short advection intervals to avoid stretching the join over time.
+      let phase=fract(t*.83+.42*vn(q*.33));
+      let phaseB=fract(phase+.5);
+      let blend=abs(phase*2.-1.);
+      let wander=vn(q*.77-vec2f(.36,.23)*t)-.5;
+      let anchor=q+gustRipple+vec2f(wake*.93)+vec2f(-v.uv.y,v.uv.x)*(.085*wander);
+      let p0=anchor-v.uv*(phase-.5)*.37;
+      let p1=anchor-v.uv*(phaseB-.5)*.37;
+      let curl=mix(fb(p0*1.83),fb(p1*1.83),blend);
+      let eddy=mix(vn(p0*4.4+curl),vn(p1*4.4+curl),blend);
+      let ripple=sin(curl*11.+eddy*5.+dot(v.world.xy,vec2f(2.3,1.5))-t*1.3);
+      let sheen=mix(vn(p0*10.+ripple),vn(p1*10.+ripple),blend);
+      `:`
+      let curl=fb(vec2f(q.x*2.2,travel*1.7));
+      let eddy=vn(vec2f(q.x*6.+curl*2.3,travel*4.1));
+      let ripple=sin(travel*18.+curl*9.+eddy*4.+q.x*3.);
+      let sheen=vn(vec2f(q.x*8.,travel*24.+ripple));`}
+      let crest=smoothstep(.66,.93,sheen+.13*ripple);
+      let depth=smoothstep(.48,.98,depthCode+.14*(eddy-.5));
+      let bed=select(select(vec3f(.23,.41,.26),vec3f(.12,.19,.14),rain),vec3f(.39,.32,.17),rust);
+      let pool=select(select(vec3f(.009,.18,.177),vec3f(.017,.065,.069),rain),vec3f(.024,.15,.18),rust);
+      let tint=mix(bed,pool,depth)*(.78+.36*curl+.10*ripple);
+      let mirrorShare=.06+.13*sheen+.3*fr+.17*crest;
+      let glints=pow(max(.0,ripple),12.)*smoothstep(.67,.87,eddy);
+      let foam=(1.-smoothstep(.0,.12,abs(depthCode-.60+.074*(curl-.5))))*smoothstep(.29,.64,eddy);
+      if(ford){
+        var across=1.;
+        ${(landDress.fords||[]).map(([y,w])=>`across=min(across,abs(v.world.y - (${y.toFixed(5)}))/${w.toFixed(5)});`).join('\n        ')}
+        let bars=fb(v.world.xy*vec2f(1.55,2.8));
+        let edge=across+.36*(bars-.38)+.16*(edgeNoise-.5);
+        let cover=(1.-smoothstep(.69,.99,edge))*smoothstep(.36,.66,depthCode);
+        let shoal=smoothstep(.28,.88,edge);
+        let stream=mix(pool,bed,.13+.61*shoal)*(.8+.4*curl);
+        let lace=smoothstep(.61,.88,eddy)*(.1+.45*shoal);
+        let glimmer=mix(stream,surfaceSky,.13+.19*sheen+.34*fr)+vec3f(crest*.42+glints*.62+lace+flash*.85);
+        let outCol=shown(hazed(u,glimmer*(.68+.32*lit(v.world,wn)),v.world));
+        return vec4f(outCol.rgb,cover*(.82-.37*shoal+.16*crest));
+      }
+      ${unified?`
+      ${cascade?`
+      let lip=${v3(cascade.lip)};
+      let foot=${v3(cascade.landing)};
+      let fallWidth=${cascade.half.toFixed(5)};
+      let dz=max(0.,lip.z-v.world.z);
+      let clock=sqrt(dz/4.9);
+      let acrossFall=(v.world.y-lip.y)/fallWidth;
+      let front=v.world.x-foot.x+min(0.,u.impact.w)+.22*(curl-.5);
+      let surge=select(0.,exp(-front*front*3.)*exp(-.38*acrossFall*acrossFall),u.impact.w<0.&&v.world.x>=foot.x);
+      let wave=exp(-pow(abs(clock-u.impact.w)*9.,2.))*step(.001,u.impact.w);
+      if(v.world.x>=lip.x-.001 && v.world.x<foot.x && abs(acrossFall)<1.05 && v.world.z>foot.z){
+        let drift=clock-t;
+        let braid=fb(vec2f(acrossFall*3.8,drift*2.2));
+        let coord=vec2f(acrossFall*13.+(braid-.5)*(1.3+clock),drift*7.+braid);
+        let strand=fb(coord)+.32*vn(coord*vec2f(3.7,1.3));
+        let fine=vn(coord*vec2f(7.5,2.4));
+        let air=smoothstep(.08,1.,dz/${cascade.breakup.toFixed(4)});
+        let split=smoothstep(.56,.88,strand+.25*(fine-.45));
+        let spray=clamp(.12+.55*air+.46*split+.17*wave,0.,1.);
+        let water=mix(vec3f(.028,.24,.29),vec3f(.73,.94,1.),spray);
+        let gloss=vec3f(.44)*smoothstep(.77,.96,fine)*(.52+air);
+        let foam=(water*(.53+.58*strand)+gloss+vec3f(.57*wave))*(.68+.32*lit(v.world,wn));
+        let fringe=1.-smoothstep(.72,.99,abs(acrossFall)+.27*(.58-strand));
+        return vec4f(shown(hazed(u,foam,v.world)).rgb,fringe*(.68+.31*split));
+      }
+      `:''}
+      let fringe=fb(v.world.xy*vec2f(2.,3.5));
+      var opacity=smoothstep(.51,.71,depthCode+.14*(fringe-.5)+.06*(edgeNoise-.5));
+      // @reach-opacity
+      // Feather the ribbon sides outside the mouth. Both contributions
+      // use a union so neither bank draws a line through the junction.
+      ${(motion.mouths??[]).map(([start,x,y,w])=>`{
+        let feeder=1.-smoothstep(${(x-2.5).toFixed(4)},${(x-1.1).toFixed(4)},v.world.x);
+        let across=abs(v.world.y-(${y.toFixed(4)}))/${w.toFixed(4)};
+        if(v.world.x>=(${start.toFixed(4)}) && across<1.01){
+          opacity*=1.-feeder*smoothstep(.68,1.,across+.18*(fringe-.4));
+        }
+      }`).join('')}
+
+      ${cascade?`
+      let outlet=${cascade.end.toFixed(4)};
+      let basin=1.-smoothstep(outlet-2.,outlet,v.world.x);
+      let dp=v.world.xy-foot.xy;
+      // Foam travels in broken streaks from the width of the sheet.
+      let plume=vec2f(dp.x-t*1.48,dp.y+.48*(curl-.5));
+      let froth=fb(plume*vec2f(.93,2.4)+.37*eddy);
+      let churn=(1.-smoothstep(.25,3.8,abs(dp.x)+1.35*(curl-.5)))*
+        (1.-smoothstep(.57,1.23,abs(dp.y)/fallWidth+.36*(eddy-.5)));
+      let white=churn*(.19+.86*smoothstep(.24,.76,froth+.22*(eddy-.5)))+
+        .32*exp(-.29*abs(dp.x))*smoothstep(.62,.86,froth)*step(0.,dp.x);
+      opacity=mix(opacity,smoothstep(.49,.66,depthCode+.11*(fringe-.5)),basin);
+      if(v.world.x<lip.x){opacity=max(opacity,.89*(1.-smoothstep(.34,.71,abs(v.world.y-lip.y))));}
+      if(dp.x>=0.){opacity=max(opacity,churn*.98);}
+      if(dp.x>=0.&&v.world.x<outlet){
+        let cx=${cascade.pool[0].toFixed(4)};
+        let side=select((outlet-v.world.x)/(outlet-cx),dp.x/(cx-foot.x),v.world.x<cx);
+        let width=mix(select(${motion.crossings.find(c=>Math.abs(c[2]-cascade.lip[1])<.001)[3].toFixed(4)},fallWidth,v.world.x<cx),${cascade.r.toFixed(4)},pow(max(0.,sin(1.5708*side)),2.));
+        opacity*=1.-smoothstep(.74,1.,abs(dp.y)/width+.22*(fringe-.39));
+      }
+      if(basin>.0){
+        let body=mix(bed,pool,.35+.65*depth)*(.85+.3*curl);
+        let glass=mix(body,surfaceSky,.12+.25*fr+.1*sheen);
+        let wash=mix(glass,vec3f(.74,.92,.96),clamp(white,0.,1.))+vec3f(.16*flash+.32*surge)*(.5+froth);
+        return vec4f(shown(hazed(u,wash*(.74+.26*lit(v.world,wn)),v.world)).rgb,opacity*(.76+.22*depth));
+      }
+      `:''}
+      let shallow=mix(bed,pool,.38+.62*depth)*(.86+.28*curl+.08*ripple);
+      let surface=mix(shallow,surfaceSky,.11+.12*sheen+.32*fr+.08*crest);
+      let sparkle=vec3f(glints*.36+foam*.19+flash*.46${cascade?'+.42*surge':''});
+      let result=shown(hazed(u,(surface+sparkle)*(.69+.31*lit(v.world,wn)),v.world));
+      return vec4f(result.rgb,opacity*(.69+.28*depth+.08*crest));
+      `:`
+      let colour=mix(tint,surfaceSky,mirrorShare)+vec3f(glints*.52+foam*.43+flash*.85);
+      return shown(hazed(u,colour*(.68+.32*lit(v.world,wn)),v.world));`}
+    }` : ''}
+    let c = mix(deep, surfaceSky, weight) + ${motion?"vec3f(abs(wake)*4.) + ":""}u.sunCol.rgb * u.extra.w * pow(max(dot(rd, u.sun.xyz), 0.0), 220.0) * 3.0 * lit(v.world, wn);
     return vec4f(shown(hazed(u, c, v.world)).rgb, mix(mat.t.x, 1.0, fr) * va);
   }
   if (mat.f.y > 0.5 || mat.f.w > 0.5) { return vec4f(shown(hazed(u, a, v.world)).rgb, mat.t.x * tx.a * va); }                       // unlit: as painted
@@ -2049,18 +2518,19 @@ const BLADE = array<vec2f, 9>(vec2f(-1, 0), vec2f(1, 0), vec2f(-.7, .5), vec2f(1
   let s0 = hash(bitcast<u32>(t.w) + b * 7919u); let s1 = hash(s0); let s2 = hash(s1);
   let yaw = f01(s0) * 6.2832; let dir = vec2f(cos(yaw), sin(yaw));
   let far = 1.0 - smoothstep(0.7 * u.field.w, u.field.w, distance(t.xyz, u.eye.xyz));
-  let h = (0.26 + 0.4 * f01(s0 >> 16u)) * (0.75 + 0.5 * f01(bitcast<u32>(t.w) >> 8u)) * far * ${TALL.toFixed(3)};
+  let h = (0.26 + 0.4 * f01(s0 >> 16u)) * (0.75 + 0.5 * f01(bitcast<u32>(t.w) >> 8u)) * far * ${TALL.toFixed(3)}${cycle?'*(1.-.8*u.season.x)':''};
   let w = (0.018 + 0.02 * f01(s1)) * ${WIDE.toFixed(3)};
-  let wind = ${WIND ? '0.0' : 'sin(u.extra.y * 1.7 + t.x * 0.35 + t.y * 0.27 + f01(s2) * 6.0) * 0.07'};
+  let wind = ${WIND || motion ? '0.0' : 'sin(u.extra.y * 1.7 + t.x * 0.35 + t.y * 0.27 + f01(s2) * 6.0) * 0.07'};
   let lean = 0.2 + 0.5 * f01(s1 >> 16u) + wind;
   let foot = t.xyz + vec3f(dir * (0.02 + 0.13 * f01(s2 >> 16u)), 0.0);
   var p = foot + vec3f(-dir.y, dir.x, 0.0) * q.x * w + vec3f(dir * lean * q.y * q.y * h, q.y * h);
   ${WIND ? 'p += windBend(t.xyz, max(h, 0.05), 1.0, vec3f(f01(s0) , f01(s1), q.y * h), T_TUFT, T_TUFT2);' : ''}
+  ${motion?'p+=vec3f(localWake(foot.xy).xy*(q.y*q.y*h*.98),0.);':''}
   var o: V; o.clip = u.vp * vec4f(p, 1.0); o.world = p; o.uv = q;
   o.c = u.grass.rgb * (0.82 + 0.36 * f01(s2)); o.k = vec2f(litHard(t.xyz + vec3f(0.0, 0.0, 0.15), vec3f(0.0, 0.0, 1.0)), 0.0); return o;
 }
 @fragment fn grassF(v: V) -> @location(0) vec4f {
-  let a = v.c * mix(0.3, 1.12, v.uv.y);
+  let a = ${cycle?'mix(v.c,vec3f(.6,.71,.8),u.season.x*.81)':'v.c'} * mix(0.3, 1.12, v.uv.y);
   let l = u.amb.rgb * 0.95 + u.sunCol.rgb * u.sun.w * (0.32 + 0.3 * u.sun.z) * v.k.x;
   return shown(hazed(u, a * l, v.world));
 }` });
@@ -2162,7 +2632,7 @@ const MATS = await Promise.all(SC.materials.map(async (m) => {
   });
   const emission = (m.emissive || [0, 0, 0]).map(v => v * (p?.emissiveStrength ?? 1));
   return device.createBindGroup({ layout: matLayout, entries: [
-  { binding: 0, resource: { buffer: buffer(new Float32Array([m.leaf ? 1 : 0, m.unlit ? 1 : 0, m.cutoff, m.water ? 1 : 0, m.blend ? m.alpha : 1, m.tex ? 1 : 0, m.cloud ? 1 : 0, m.rock && RELIEF && ROCK >= 0 ? +m.rock : 0, m.normal && RELIEF ? 1 : 0, m.sway || 0, m.under ? UREACH : 0, isFloor(m) ? 1 : 0,
+  { binding: 0, resource: { buffer: buffer(new Float32Array([m.leaf ? 1 : 0, m.unlit ? 1 : 0, m.cutoff, m.name==="water:ford" ? 2 : m.water ? 1 : 0, m.blend ? m.alpha : 1, m.tex ? 1 : 0, m.cloud ? 1 : 0, m.rock && RELIEF && ROCK >= 0 ? +m.rock : 0, m.normal && RELIEF ? 1 : 0, m.sway || 0, m.under ? UREACH : 0, isFloor(m) ? 1 : 0,
     p?.metallic ?? 0, p?.roughness ?? 1, p?.occlusionStrength ?? 1, p?.normalScale ?? 1, ...emission, p ? 1 : 0, finishOf(m), q?.cuts.length ?? 0, q?.metres ?? 0, m.bank ? (m.name.startsWith('geocity:sand:') ? -3 : -1) : m.lake ? -2 : q?.joint ?? 0, ...cuts]), GPUBufferUsage.UNIFORM) } },
   { binding: 1, resource: (await matTexture(m.tex)).createView() }, { binding: 2, resource: matS },
   { binding: 3, resource: (await matTexture(RELIEF ? m.normal : null, 'rgba8unorm', flatN)).createView() }, { binding: 4, resource: (await matTexture(RELIEF ? (p ? p.occlusion : m.orm) : null, 'rgba8unorm')).createView() },
@@ -2176,7 +2646,7 @@ const countB = device.createBuffer({ size: 4, usage: GPUBufferUsage.STORAGE | GP
 const stoneCountB = device.createBuffer({ size: NC * VARS * 4, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_SRC });
 const drawB = device.createBuffer({ size: 16, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.INDIRECT | GPUBufferUsage.COPY_DST | GPUBufferUsage.COPY_SRC });
 const readB = device.createBuffer({ size: 64 + NC * VARS * 4, usage: GPUBufferUsage.MAP_READ | GPUBufferUsage.COPY_DST });
-const UB = new ArrayBuffer(432), Uf = new Float32Array(UB), Uu = new Uint32Array(UB);
+const UB = new ArrayBuffer((motion?960:432)+(soil?608:0)+(cycle?16:0)), Uf = new Float32Array(UB), Uu = new Uint32Array(UB);
 const uniB = device.createBuffer({ size: UB.byteLength, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
 const CB = new ArrayBuffer(NC * 32), Cf = new Float32Array(CB), Cu = new Uint32Array(CB);
 CLASSES.forEach((c, i) => { Cu.set([stoneAccept[i], stoneBy[i], c.variants.length, i * VARS], i * 8); Cf.set([c.r[0], c.r[1], c.lift, 0], i * 8 + 4); });
@@ -2256,11 +2726,12 @@ const MESH_BUF = [{ arrayStride: 28, attributes: [{ shaderLocation: 0, offset: 0
 const LAND_BUF = [{ arrayStride: 24, attributes: [{ shaderLocation: 0, offset: 0, format: 'float32x3' }, { shaderLocation: 1, offset: 12, format: 'float32x3' }] }];
 const VF = GPUShaderStage.VERTEX | GPUShaderStage.FRAGMENT;
 const meshL0 = device.createBindGroupLayout({ entries: [
+  ...(landDress ? [{binding:9,visibility:GPUShaderStage.FRAGMENT,texture:{}}] : []),
   { binding: 21, visibility: GPUShaderStage.FRAGMENT, texture: { viewDimension: '3d' } },
   { binding: 22, visibility: GPUShaderStage.FRAGMENT, sampler: {} },
   { binding: 20, visibility: GPUShaderStage.FRAGMENT, texture: {} }, { binding: 0, visibility: VF, buffer: {} }, { binding: 5, visibility: GPUShaderStage.FRAGMENT, texture: { sampleType: 'depth' } }, { binding: 6, visibility: GPUShaderStage.FRAGMENT, sampler: { type: 'comparison' } }, { binding: 10, visibility: GPUShaderStage.VERTEX, buffer: { type: 'read-only-storage' } }, { binding: 12, visibility: GPUShaderStage.FRAGMENT, buffer: {} },
   ...[7, 13, 14].map((b) => ({ binding: b, visibility: GPUShaderStage.FRAGMENT, texture: { viewDimension: '2d-array' } })), { binding: 11, visibility: GPUShaderStage.FRAGMENT, sampler: {} },
-  { binding: 16, visibility: GPUShaderStage.VERTEX, texture: {} }, { binding: 17, visibility: GPUShaderStage.VERTEX, texture: { viewDimension: '3d' } }, { binding: 18, visibility: GPUShaderStage.VERTEX, sampler: {} }, { binding: 19, visibility: GPUShaderStage.VERTEX, buffer: { type: 'read-only-storage' } }] });
+  { binding: 16, visibility: VF, texture: {} }, { binding: 17, visibility: GPUShaderStage.VERTEX, texture: { viewDimension: '3d' } }, { binding: 18, visibility: VF, sampler: {} }, { binding: 19, visibility: GPUShaderStage.VERTEX, buffer: { type: 'read-only-storage' } }] });
 const castL0 = device.createBindGroupLayout({ entries: [{ binding: 0, visibility: VF, buffer: {} }, { binding: 10, visibility: GPUShaderStage.VERTEX, buffer: { type: 'read-only-storage' } }] });
 const DEPTH = (write) => ({ format: 'depth24plus', depthWriteEnabled: write, depthCompare: 'less-equal' });
 const BLEND = { color: { srcFactor: 'src-alpha', dstFactor: 'one-minus-src-alpha' }, alpha: { srcFactor: 'one', dstFactor: 'one-minus-src-alpha' } };
@@ -2268,6 +2739,8 @@ const pipe = (vs, fs, buffers = [], write = true, blend = false) => device.creat
 const meshPipe = (blend, reflected = false) => device.createRenderPipeline({ layout: device.createPipelineLayout({ bindGroupLayouts: [meshL0, matLayout] }), vertex: { module: drawModule, entryPoint: 'meshV', buffers: MESH_BUF }, fragment: { module: drawModule, entryPoint: 'meshF', targets: [{ format: TARGET, ...(blend ? { blend: { color: { srcFactor: 'src-alpha', dstFactor: 'one-minus-src-alpha' }, alpha: { srcFactor: 'one', dstFactor: 'one-minus-src-alpha' } } } : {}) }] }, primitive: { topology: 'triangle-list', cullMode: 'none', frontFace: reflected ? 'cw' : 'ccw' }, depthStencil: DEPTH(!blend), multisample: { count: reflected ? 1 : SAMPLES, alphaToCoverageEnabled: false } });
 const SHADOW_DEPTH = { format: 'depth32float', depthWriteEnabled: true, depthCompare: 'less', depthBias: 2, depthBiasSlopeScale: 2.5 };
 const skyP = pipe('skyV', 'skyF', [], false), landP = F && pipe('landV', 'landF', LAND_BUF), grassP = ACCEPT && pipe('grassV', 'grassF'), meshP = meshPipe(false), clearP = meshPipe(true);
+const sprayP=!terrainOptions?.patch && cascade && pipe('sprayV','sprayF',[],false,true);
+const sprayG=sprayP&&bind(sprayP,{0:B(uniB)});
 const regionP=region && pipe('regionV','regionF',[{arrayStride:24,attributes:[
   {shaderLocation:0,offset:0,format:'float32x3'},{shaderLocation:1,offset:12,format:'float32x3'}]}],true,true);
 const regionB=region && buffer(region.data,GPUBufferUsage.VERTEX);
@@ -2478,6 +2951,7 @@ function drawRegion(pass,shadow){
 const skyG = bind(skyP, { 0: B(uniB) });
 const landG = F && bind(landP, { 0: B(uniB), 1: colourT.createView(), 2: linearS, 5: shadowV, 6: shadowS, 7: tilesT.createView(), 8: weightsAT.createView(), 9: weightsBT.createView(), 11: tileS, 13: tilesNT.createView(), 14: tilesOT.createView() });
 const meshGroup = (uniform, reflection) => device.createBindGroup({ layout: meshL0, entries: [
+  ...(landDress ? [{binding:9,resource:weightsBT.createView()}] : []),
   { binding: 21, resource: lightGrid.createView() }, { binding: 22, resource: linearS },
   { binding: 20, resource: reflection.createView() }, { binding: 0, resource: B(uniform) }, { binding: 5, resource: shadowV }, { binding: 6, resource: shadowS }, { binding: 10, resource: B(instB) }, { binding: 12, resource: B(lampB) }, { binding: 7, resource: tilesT.createView() }, { binding: 13, resource: tilesNT.createView() }, { binding: 14, resource: tilesOT.createView() }, { binding: 11, resource: tileS },
   { binding: 16, resource: windNT.createView() }, { binding: 17, resource: windBT.createView() }, { binding: 18, resource: tileS }, { binding: 19, resource: B(seenB) }] });
@@ -2514,6 +2988,32 @@ function flamePass(uniform,count) {
   const group = bind(pipe,{0:B(uniform)});
   return p => { p.setPipeline(pipe); p.setBindGroup(0,group); p.setVertexBuffer(0,flameVB); p.draw(6,stats.torches); };
 }
+// Lamp dust shares one instanced draw. Skip candles and disabled emitters
+// for the ember slots. Field dust never alters lighting or gameplay.
+function fleckPass() {
+  const rows = [];
+  for (const l of SC.lights.slice(0,stats.lamps)) {
+    if (!(l.intensity>0 && l.range>0)) continue;
+    const torch=flameCentres.some((x,i)=>i%3===0 && i>=3*(SC.candles?.length??0) &&
+      x===l.at[0] && flameCentres[i+1]===l.at[1] && flameCentres[i+2]===l.at[2]);
+    if (!DUST_COUNT && !torch) continue;
+    rows.push(...l.at,l.range,...l.color.map(c=>c*l.intensity),torch?1:0);
+  }
+  if (!rows.length) return ()=>{};
+  const vb=buffer(new Float32Array(rows),GPUBufferUsage.VERTEX);
+  const pipeline=device.createRenderPipeline({layout:'auto',
+    vertex:{module:drawModule,entryPoint:'fleckV',buffers:[{arrayStride:32,stepMode:'instance',
+      attributes:[{shaderLocation:0,offset:0,format:'float32x4'},{shaderLocation:1,offset:16,format:'float32x4'}]}]},
+    fragment:{module:drawModule,entryPoint:'fleckF',targets:[{format:TARGET,blend:{
+      color:{srcFactor:'one',dstFactor:'one'},alpha:{srcFactor:'zero',dstFactor:'one'}}}]},
+    depthStencil:DEPTH(false),multisample:{count:SAMPLES}});
+  const group=bind(pipeline,{0:B(uniB)});
+  return pass=>{pass.setPipeline(pipeline);pass.setBindGroup(0,group);pass.setVertexBuffer(0,vb);
+    pass.draw(6*(6+DUST_COUNT),rows.length/8);};
+}
+const drawFlecks=fleckPass();
+stats.fineness=FINENESS;
+stats.dustPerLamp=DUST_COUNT;
 const flames = flamePass(uniB,SAMPLES), mirrorFlames = mirrorB && flamePass(mirrorB,1);
 const reflectedDraws = mirrorB && SOLID.filter(d => !isFloor(SC.materials[d.material]) && (coast ? /^geocity:(tower$|midrise:|podium:|quay|sand:|riprap:|waterfront-|shed-|wall:|deck|kiosk|worship)/.test(d.name) : !d.far));
 function reflectedView(encoder) {
@@ -2882,6 +3382,302 @@ if(region){
   const toggle=button('Outskirts',true);
   toggle.onclick=()=>{regionOn=!regionOn;toggle.classList.toggle('on',regionOn);refreshShadows();};
 }
+// One bounded Vayo pulse. A crossing triggers it once, even at a low frame rate.
+let tickWake;
+if(motion){
+  const decode=spec=>({...spec,bytes:Int8Array.from(atob(spec.data),c=>c.charCodeAt(0))});
+  const waves={step:decode(motion.step),burst:decode(motion.burst)};
+  const point=()=>{
+    const [a,b,y]=motion.crossings[0]??[];
+    if(y===undefined)return motion.line[Math.floor(motion.line.length/2)].slice(0,2);
+    const j=Math.round((y-y0)/dx);
+    let best=Infinity,x=(a+b)*.5;
+    for(let i=0;i<nx;i++){
+      const p=x0+i*dx,score=colour[4*(i+j*nx)+3];
+      if(p>=a && p<=b && score<best){best=score;x=p;}
+    }
+    return [x,y];
+  };
+  const target=point();
+  stats.current={speed:motion.speed,brook:motion.brook,target,joins:motion.mouths?.length??0};
+  if(motion.mouths?.length){
+    const [,x,y]=motion.mouths[0],z=fieldAt(x,y);
+    CAMS.Join={at:[x-3.7,y-4.6,z+4.1],look:[x+.5,y,z],yfov:.99};
+    if(!CAMS.asked&&QS.get('cam')==='Join')setCam('Join');
+    stats.current.mouth=[x-.65,y];
+    const pulse=button('Pulse',false);pulse.dataset.join='';
+    pulse.onclick=()=>fire('burst',stats.current.mouth,performance.now());
+  }
+  let active,inside=false,released,landed=false;
+  const reach=cascade?groundKit.reach(cascade.landing,motion.mouths,dx,wetCell):0;
+  if(cascade){
+    const [x,y,z]=cascade.landing,h=cascade.lip[2]-z;
+    CAMS.Cascade={at:[x+h*1.21,y-h*.69,z+h*.47],look:[x-.55,y,z+h*.39],yfov:1.04};
+    CAMS.Basin={at:[x+9,y-4,z+3.4],look:[x,y,z+1.9],yfov:.95};
+    if(!CAMS.asked&&(!QS.has('cam')||['Cascade','Basin'].includes(QS.get('cam'))))setCam(QS.get('cam')||'Cascade');
+    stats.current.flight=cascade.flight;
+    stats.current.spillReach=reach;
+    const release=button('Release',false);release.dataset.release='';
+    release.onclick=()=>{released=performance.now();landed=false;};
+    if(QS.get('wake')==='falls')released=null;
+  }
+  function fire(kind,at,now){
+    active={spec:waves[kind],at,now};
+    if(unified){
+      const connected=groundKit.contact(at,active.spec.reach,(x,y)=>{
+        if(cascade&&(at[0]<cascade.landing[0])!==(x<cascade.landing[0]))return false;
+        return wetCell(x,y);
+      });
+      for(let i=0;i<32;i++){
+        Uf[114+i*4]=connected[2*i];Uf[115+i*4]=connected[2*i+1];
+      }
+    }
+    stats.current.last=kind;
+  }
+  for(const kind of ['step','burst']){
+    const b=button(kind==='step'?'Wade':'Burst',false);
+    b.dataset.wake=kind;
+    b.onclick=()=>{fire(kind,target,performance.now());};
+  }
+  function wetCell(x,y){
+    const i=Math.round((x-x0)/dx),j=Math.round((y-y0)/dx);
+    return localDepth?.(x,y)??(i>=0&&j>=0&&i<nx&&j<ny&&weightsB[4*(j*nx+i)+3]>=153);
+  }
+  if(stats.current.mouth&&QS.get('wake')==='join')fire('burst',stats.current.mouth,null);
+  if(['step','burst'].includes(QS.get('wake')))fire(QS.get('wake'),target,null);
+  tickWake=now=>{
+    const wet=unified?walking&&wetCell(...eye)&&Math.abs(eye[2]-fieldAt(eye[0],eye[1])-1.7)<.45:walking && motion.crossings.some(([a,b,y,w])=>eye[0]>=a && eye[0]<=b && Math.abs(eye[1]-y)<.86*w && Math.abs(eye[2]-fieldAt(eye[0],eye[1])-1.7)<.45);
+    if(wet&&!inside)fire('step',eye.slice(0,2),now);
+    inside=wet;
+    Uf[111]=0;
+    if(released!==undefined){
+      if(released===null)released=now-1000*DIAL('age',.5);
+      const elapsed=(now-released)*.001;
+      if(elapsed>=cascade.flight){
+        const [x,y]=cascade.landing;
+        if(!landed){
+          fire('burst',[x+.5,y],released+cascade.flight*1000);
+          landed=true;
+        }
+        const distance=(elapsed-cascade.flight)*motion.brook;
+        if(distance<reach)Uf[111]=-distance;
+        else {
+          if(reach)fire('step',[x+reach,y],released+(cascade.flight+reach/motion.brook)*1000);
+          released=undefined;
+        }
+      }else Uf[111]=elapsed;
+    }
+    if(!active)return;
+    const {spec,at}=active;
+    if(active.now===null)active.now=now-1000*Math.max(0,DIAL('age',.4));
+    const f=Math.max(0,(now-active.now)*.001*spec.fps),k=Math.floor(f);
+    if(k>=spec.frames-1){active=null;Uf[110]=0;return;}
+    Uf.set([...at,spec.reach],108);
+    const sample=i=>(spec.bytes[i]+(f-k)*(spec.bytes[i+64]-spec.bytes[i]))/127;
+    for(let i=0;i<32;i++){
+      const o=k*64+2*i;
+      Uf[112+i*4]=sample(o)*.32;
+      Uf[113+i*4]=sample(o+1);
+    }
+  };
+}
+// Live comparison, same mesh, camera, maps and wind in every treatment.
+// Walk the actual signed-distance trail for a reproducible inspection pass.
+let tickSoil;
+if(soil){
+  const off=motion?240:108;
+  const dirt=layerIndex('soil');
+  const cell=(x,y)=>{
+    const i=Math.round((x-x0)/dx),j=Math.round((y-y0)/dx);
+    return i<0||j<0||i>=nx||j>=ny?-1:j*nx+i;
+  };
+  const path=k=>colour[k*4+3]/255*(landDress.reach+landDress.sdIn)-landDress.sdIn;
+  const ground=(x,y)=>{
+    const k=cell(x,y);
+    if(k<0)return {water:false,clay:0,soft:0};
+    const pd=path(k);
+    const core=Math.max(0,Math.min(1,-pd/.7));
+    const clay=Math.min(1,(landDress.clay??0)*(.25+.75*core)+core*.35);
+    const water=localDepth?.(x,y)??(weightsB[k*4+3]>=153);
+    const share=dirt<0?0:(dirt<4?weightsA:weightsB)[k*4+(dirt&3)]/255;
+    return {water,clay,soft:pd<0?1:share};
+  };
+  const anchor=motion?.crossings[0]?.[2]??y0+ny*dx*.5;
+  const route=[];
+  let previous;
+  for(let j=Math.round((anchor-y0)/dx);j>=0&&route.length<19;j--){
+    let best=0,x;
+    for(let i=0;i<nx;i++){
+      const v=path(j*nx+i);
+      if(v<best){best=v;x=x0+i*dx;}
+    }
+    if(x===undefined)break;
+    if(previous!==undefined&&Math.abs(previous-x)>dx*4)break;
+    previous=x;
+    route.push([x,y0+j*dx,0]);
+  }
+  function tracks(){
+    soil.walk(null,0,ground);
+    for(let i=0;i<route.length;i++){
+      const [x,y]=route[i],a=route[Math.max(i-1,0)],b=route[Math.min(i+1,route.length-1)];
+      soil.walk([(a[0]+2*x+b[0])*.25,y,0],.21,ground);
+    }
+    soil.walk(null,0,ground);
+  }
+  const rainButton=button('Rain',false),stop=button('Stop rain',false);
+  const inspect=button('Tracks',false);
+  rainButton.onclick=()=>soil.weather('rain');
+  stop.onclick=()=>soil.weather('stop');
+  inspect.onclick=tracks;
+  const dry=button('Dry +10s',false);
+  dry.onclick=()=>{soil.weather('stop');soil.tick(10);};
+  const basins=[];
+  if(motion){
+    for(const d of SC.draws){
+      if(!SC.meshes[d.mesh].name.startsWith('form:stones:'))continue;
+      for(let i=d.first;i<d.first+d.count;i++){
+        const x=ROWS[12*i],y=ROWS[12*i+1],size=Math.max(ROWS[12*i+8],ROWS[12*i+9]);
+        if(size<.11)continue;
+        const ford=motion.crossings.find(([a,b,v,w])=>x>=a&&x<=b&&Math.abs(y-v)<w);
+        if(!ford)continue;
+        basins.push([x+size*1.7,y,Math.min(1.5,size*4.7),y<ford[2]?1:-1]);
+      }
+    }
+    basins.sort((a,b)=>b[2]-a[2]);
+  }
+  let eddies=QS.get('eddies')!=='0',spin=-Infinity;
+  if(motion){
+    const flow=button('Eddies',eddies);
+    flow.onclick=()=>{eddies=!eddies;flow.classList.toggle('on',eddies);};
+    button('Spiral',false).onclick=()=>{spin=performance.now();};
+    if(QS.has('spin'))spin=null;
+  }
+  let seasonalFrame;
+  if(cycle){
+    const box=document.createElement('div');
+    box.id='seasons';
+    box.innerHTML='<div><small>MOJULO　 /　 FIELD JOURNAL</small><strong></strong><output></output></div><section></section><aside>WASD to walk　 ·　 Drag to look　 ·　 Shift to run</aside>';
+    const strip=box.querySelector('section'),status=box.querySelector('output');
+    document.body.classList.add('seasonal');
+    const sky=document.createElement('canvas');
+    sky.id='precip';sky.width=1280;sky.height=720;
+    document.body.append(sky);
+    if(QS.get('hud')!=='0')document.body.append(box);
+    const ctx=sky.getContext('2d');
+    function control(name,fn){
+      const b=document.createElement('button');b.textContent=name;b.onclick=fn;strip.append(b);
+      return b;
+    }
+    const phaseButtons=['Autumn','Winter','Thaw'].map(name=>control(name,()=>cycle.select(name)));
+    const loop=control('Cycle',()=>cycle.cycle());
+    const hold=control('Hold',()=>cycle.pause());
+    control('+5 s',()=>{if(cycle.state.paused)cycle.pause();soil.tick(5);});
+    if(terrainOptions?.surfaceMemory!==false)control('Tracks',tracks);
+    if(route.length>5){
+      const start=route[Math.min(12,route.length-1)],end=route[0];
+      CAMS.Footpath={at:[start[0]-1.1,start[1],fieldAt(...start)+1.7],look:[end[0],end[1],fieldAt(...end)+.1],yfov:.95};
+      control('Trail',()=>setCam('Footpath'));
+      if(!CAMS.asked&&!QS.has('cam'))setCam(cascade?'Cascade':unified?'Join':'Footpath');
+    }
+    if(cascade){
+      control('Falls',()=>setCam('Cascade'));
+      control('Basin',()=>setCam('Basin'));
+      control('Release',()=>bar.querySelector('[data-release]').click());
+    }
+    if(motion?.mouths?.length){
+      control('Join',()=>setCam('Join'));
+      control('Pulse',()=>bar.querySelector('[data-join]').click());
+    }
+    if(!cascade)for(const name of Object.keys(CAMS).filter(n=>n!=='Join'&&n!=='Footpath'&&n!=='asked').slice(0,3)){
+      control(name,()=>setCam(name));
+    }
+    const requested=QS.get('season');
+    if(['Autumn','Winter','Thaw'].includes(requested))cycle.select(requested);
+    soil.tick(Math.max(0,Math.min(60,DIAL('elapsed',2))));
+    if(QS.has('hold'))cycle.pause();
+    let weatherTime=0;
+    seasonalFrame=(state,dt)=>{
+      const {snow,temperature,wet,phase,auto,rain,flakes,paused}=state;
+      if(!paused)weatherTime+=dt;
+      const cover=snow/.15,fall=phase==='Autumn'?Math.min(1,state.elapsed*.3):0;
+      Uf.set([cover,fall,wet,Number(flakes)],off+152);
+      Uf.set([.29+.11*cover,.35+.12*cover,.39+.19*cover],40);
+      Uf.set([.63+.15*cover,.71+.13*cover,.8+.1*cover,.016+.015*cover],52);
+      Uf.set([.24+.15*cover,.38+.12*cover,.51+.19*cover],44);
+      Uf.set([.65+.15*cover,.73+.12*cover,.81+.12*cover],48);
+      Uf[35]=originalSun*(.8-.23*wet+.15*cover);
+      Uf[56]*=1+.9*fall;Uf[57]*=1-.26*fall;
+      box.querySelector('strong').textContent=phase==='Autumn'?'Autumn rain':phase==='Winter'?'Winter':'Spring thaw';
+      status.textContent=Math.round(temperature)+' °C　 /　 '+Math.round(snow*100)+' cm snow　 /　 '+Math.round(wet*100)+'% soil moisture';
+      phaseButtons.forEach(b=>b.classList.toggle('on',b.textContent===phase));
+      loop.classList.toggle('on',auto);hold.textContent=paused?'Resume':'Hold';
+      ctx.clearRect(0,0,1280,720);
+      if(rain||flakes){
+        ctx.strokeStyle=rain?'#c0daf459':'#f0f8ffcb';
+        for(let i=1;i<=3;i++){
+          ctx.lineWidth=rain?i*.46:i*1.2;ctx.lineCap='round';ctx.beginPath();
+          for(let j=0;j<125;j++){
+            const a=(j+137*i)*175.346;
+            const x=(a*43+weatherTime*i*26+(flakes?Math.sin(a+weatherTime)*14:0))%1280;
+            const y=(a*17+weatherTime*i*(rain?476:51))%720;
+            ctx.moveTo(x,y);ctx.lineTo(x+(rain?2:.2),y+(rain?i*6:1));
+          }
+          ctx.stroke();
+        }
+      }
+      stats.seasons={...state,position:[...eye],history:soil.marks.length};
+    };
+  }
+  const originalSun=Uf[35];
+  let lastSoil,first=true;
+  tickSoil=(now,dt)=>{
+    if(first){
+      first=false;
+      if(QS.has('rain')){soil.weather('rain');soil.tick(2);}
+      if(QS.has('tracks'))tracks();
+      if(QS.has('dry')){soil.weather('stop');soil.tick(Math.max(0,DIAL('dry',0)));}
+    }
+    const seconds=Math.max(0,(now-(lastSoil??now))*.001);
+    soil.tick(cycle?Math.min(seconds,.5):seconds);lastSoil=now;
+    if(cycle)seasonalFrame(cycle.state,Math.min(seconds,.5));
+    const grounded=walking&&Math.abs(eye[2]-fieldAt(eye[0],eye[1])-1.7)<.18;
+    if(terrainOptions?.surfaceMemory!==false)soil.walk(grounded?eye:null,dt,ground);
+    rainButton.classList.toggle('on',soil.raining);
+    stop.textContent=soil.raining?'Stop rain':soil.wet>0?'Drying '+Math.round(100*soil.wet)+'%':'Dry';
+    const visible=terrainOptions?.surfaceMemory===false?[]:soil.nearby(eye);
+    Uf.set([soil.wet,Number(soil.raining),visible.length,0],off);
+    visible.forEach((m,i)=>Uf.set([m.x,m.y,m.heading,m.strength*(1-m.buried/.095)*Math.min(1,m.left*2.4)*(m.transfer?-1:1)],off+4+i*4));
+    if(spin===null)spin=now-700;
+    const age=(now-spin)*.001,force=Math.max(0,Math.min(1,age*3,(4-age)*.65));
+    const sources=eddies?basins.slice(0,4):[];
+    if(force>0)sources.push([...stats.current.target,2.3*force,1]);
+    Uf[off+3]=sources.length;
+    sources.forEach((e,i)=>Uf.set(e,off+132+i*4));
+    stats.soil={moisture:soil.wet,prints:visible.length,eddies:sources.length};
+  };
+}
+let terrainLook=0;
+const looks=['Original','Jade','After rain','Ochre'];
+if (landDress && !coast) {
+  const base=Uf.slice(), swatches=[];
+  const choose=(i,redraw=true)=>{
+    if(soil && i===2)soil.weather('wet');
+    terrainLook=i;
+    stats.terrainLook=looks[i];
+    swatches.forEach((b,j)=>b.classList.toggle('on',j===i));
+    for (const j of [35,36,37,38,40,41,42,52,53,54,55]) Uf[j]=base[j];
+    const tint=[[1,1,1],[.93,1.03,1.03],[.53,.65,.78],[1.16,.84,.59]][i];
+    for(let k=0;k<3;k++)Uf[36+k]*=tint[k];
+    if(i===2){Uf[35]*=.59;Uf.set([.27,.39,.47],40);Uf.set([.46,.61,.65,.028],52);}
+    if(i===3){Uf.set([.35,.26,.25],40);Uf.set([.96,.62,.34,.015],52);}
+    if(redraw && QS.has('still'))requestAnimationFrame(frame);
+  };
+  looks.forEach((v,i)=>{
+    const b=button(v,false);swatches.push(b);b.dataset.terrain=v;b.onclick=()=>choose(i);
+  });
+  bar.appendChild(document.createElement('br'));
+  choose(Math.max(0,looks.indexOf(QS.get('terrain'))),false);
+}
 for (const name of Object.keys(CAMS)) button(name, SC.avenue && name===camName).dataset.cam = name;
 document.querySelectorAll('button[data-cam]').forEach((b) => b.addEventListener('click', () => {setCam(b.dataset.cam);if(SC.avenue)document.querySelectorAll('[data-cam]').forEach(s=>s.classList.toggle('on',s===b));}));
 document.querySelectorAll('button[data-pack]').forEach((b) => b.addEventListener('click', () => { QS.set('pack', b.dataset.pack); QS.set('cam', camName); location.search = QS.toString(); }));
@@ -2916,6 +3712,7 @@ function size() {
   }
   depthTex = device.createTexture({ size: [w, h], format: 'depth24plus', sampleCount: SAMPLES, usage: GPUTextureUsage.RENDER_ATTACHMENT });
 }
+// @reach-init
 // @taiji-init
 function frame(now) {
   if (QS.has("still")) now = last = 4350;
@@ -2924,7 +3721,7 @@ function frame(now) {
   moveCourses?.(dt);
   updateTrees(dt);
   const f = [Math.cos(yaw) * Math.cos(pitch), Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch)], r = norm(cross(f, [0, 0, 1])), up = cross(r, f);
-  const sp = (keys.has('shift') ? 9 : 3.5) * dt, fl = F ? norm([f[0], f[1], 0]) : f;
+  const sp = (keys.has('shift') ? 9 : 3.5) * dt * (cycle?cycle.state.pace:1), fl = F ? norm([f[0], f[1], 0]) : f;
   if (keys.has('w')) for (let c = 0; c < 3; c++) eye[c] += fl[c] * sp; if (keys.has('s')) for (let c = 0; c < 3; c++) eye[c] -= fl[c] * sp;
   if (keys.has('d')) for (let c = 0; c < 3; c++) eye[c] += r[c] * sp; if (keys.has('a')) for (let c = 0; c < 3; c++) eye[c] -= r[c] * sp;
   if (keys.has('e')) eye[2] += sp; if (keys.has('q')) eye[2] -= sp;
@@ -2933,7 +3730,12 @@ function frame(now) {
   const view = [r[0], up[0], -f[0], 0, r[1], up[1], -f[1], 0, r[2], up[2], -f[2], 0, -dot(r, eye), -dot(up, eye), dot(f, eye), 1];
   const proj = [1 / (t * asp), 0, 0, 0, 0, 1 / t, 0, 0, 0, 0, far / (near - far), -1, 0, 0, near * far / (near - far), 0];
   for (let c = 0; c < 4; c++) for (let rw = 0; rw < 4; rw++) { let s = 0; for (let k = 0; k < 4; k++) s += proj[k * 4 + rw] * view[c * 4 + k]; Uf[c * 4 + rw] = s; }
-  Uf.set([...r, t * asp], 16); Uf.set([...up, t], 20); Uf.set([...f, 0], 24); Uf.set([...eye, 0], 28); Uf.set([...grassCol, 0], 56); Uf[89] = now / 1000;
+  Uf.set([...r, t * asp], 16); Uf.set([...up, t], 20); Uf.set([...f, 0], 24); Uf.set([...eye, 0], 28); Uf.set([...grassCol, terrainLook], 56);
+  if(terrainLook===3){Uf[56]*=1.84;Uf[57]*=.82;Uf[58]*=.43;}
+  if(terrainLook===2){Uf[56]*=.46;Uf[57]*=.75;Uf[58]*=.68;}
+  Uf[89] = now / 1000;
+  tickWake?.(now);
+  tickSoil?.(now,dt);
   // Keep long sightlines legible in the quarter overview. Preserve street haze below roof height.
   if(SC.commons?.kind==='quarter')Uf[55]=E.haze.density*Math.min(1,12/Math.max(12,eye[2]));
   if(region)Uf[39]=Number(understory);
@@ -2944,6 +3746,7 @@ function frame(now) {
   if (CULL) { stats.seen = cullRuns(eye, f, r, up, t * asp, t); stats.drawn = DRAWS.reduce((a, d) => a + d.bins.reduce((q, b, L) => q + d.levels[Math.min(L, d.levels.length - 1)].indexCount / 3 * b.n, 0), 0) + (F ? idx.length / 3 : 0); }
   device.queue.writeBuffer(drawB, 0, new Uint32Array([VERTS, 0, 0, 0]));
   const e = device.createCommandEncoder();
+  localRuntime?.update(dt,now);
 // @taiji-compute
   if (ACCEPT) { const c = e.beginComputePass(); c.setPipeline(cullP); c.setBindGroup(0, cullG); c.dispatchWorkgroups(Math.ceil(Uu[69] / 64)); c.end(); }
   const read = !reading && n % 20 === 0;
@@ -2958,7 +3761,12 @@ function frame(now) {
   if(regionOn && understory)drawUnderstory(p);
   if (ACCEPT) { p.setPipeline(grassP); p.setBindGroup(0, grassG); p.drawIndirect(drawB, 0); }
   if (CLEAR.length) { p.setPipeline(clearP); p.setBindGroup(0, meshG); drawMeshes(p, CLEAR, true); }
+  localRuntime?.draw(p);
+  if(sprayP&&Math.hypot(eye[0]-cascade.landing[0],eye[1]-cascade.landing[1])<60){
+    p.setPipeline(sprayP);p.setBindGroup(0,sprayG);p.draw(6,362);
+  }
 // @taiji-draw
+  drawFlecks(p);
   flames(p);
   p.end();
   for (const s of postG) { const q = e.beginRenderPass({ colorAttachments: [{ view: (s.to || ctx.getCurrentTexture()).createView(), loadOp: s.add ? 'load' : 'clear', storeOp: 'store' }], ...(!s.to && TIMED && read ? { timestampWrites: { querySet: qset, endOfPassWriteIndex: 1 } } : {}) }); q.setPipeline(s.P); q.setBindGroup(0, s.G); q.draw(3); q.end(); }

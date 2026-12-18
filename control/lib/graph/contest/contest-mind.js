@@ -187,8 +187,10 @@ export function courtMind(M, S, who, ctx, sim) {
   // the stick toward a court point, in the player's frame, at the level's pace; easing in over the last metre
   const toward = (tx, ty) => { const d = own([tx - P.x, ty - P.y]); const n = Math.hypot(d[0], d[1]); if (n < 0.15) return [0, 0]; const k = (Math.min(1, n) * L.pace) / n; return [d[0] * k, d[1] * k]; };
   const dt = 1 / 60;
-  // a new rally: a fresh aim, the reaction armed, the serve's wait
-  if (M.rallyOf !== S.rallies) { M.rallyOf = S.rallies; M.aim = mindDice(M) < 0.5 ? -1 : 1; M.react = L.react; M.wait = L.serveWait; M.landing = null; M.read = -1; }
+  // A receiver can anticipate the diagonal service box on the heavy, slow-starting
+  // tennis body. After the serve, each change of direction costs full reaction time.
+  const tennis = ctx.sport.id === 'tennis';
+  if (M.rallyOf !== S.rallies) { M.rallyOf = S.rallies; M.aim = mindDice(M) < 0.5 ? -1 : 1; M.react = tennis && ctx.register === 'realistic' ? L.react * 0.5 : L.react; M.wait = L.serveWait; M.landing = null; M.read = -1; }
   // the serve: wait, then strike toward the box the point names
   if (S.K.phase === 'serve' && S.ball.held === who && S.dead === 0) {
     M.wait = Math.max(0, M.wait - dt);
@@ -222,8 +224,15 @@ export function courtMind(M, S, who, ctx, sim) {
   // the swing, begun so its strike meets the ball: where the ball will be when the swing reaches its strike (its line
   // flown on, the gravity counted) must be on my side, in reach and low enough, and the ball coming (or dying beside me)
   const lead = body.swing * 0.5, g = -S.sim.gravity[2];
-  const bx = ball.position[0] + ball.velocity[0] * lead, by = ball.position[1] + ball.velocity[1] * lead, bz = ball.position[2] + ball.velocity[2] * lead - 0.5 * g * lead * lead;
-  const dist = Math.hypot(bx - P.x, by - P.y), approaching = ball.velocity[1] * sign < 0.5;
+  let bx = ball.position[0] + ball.velocity[0] * lead, by = ball.position[1] + ball.velocity[1] * lead, bz = ball.position[2] + ball.velocity[2] * lead - 0.5 * g * lead * lead;
+  // Prefer the sampled crossing when it coincides with contact (including a bounce).
+  if (tennis && M.landing?.cross && Math.abs(M.landing.t - (S.f - M.read) * dt - lead) <= dt) {
+    [bx, by, bz] = M.landing.cross;
+  }
+  // The feet keep moving through the wind-up. Count only existing momentum,
+  // decayed by the same time constant as the body.
+  const glide = tennis ? body.tau * (1 - Math.exp(-lead / body.tau)) : 0;
+  const dist = Math.hypot(bx - P.x - P.vx * glide, by - P.y - P.vy * glide), approaching = ball.velocity[1] * sign < 0.5;
   const swing = by * sign < 0 && dist <= body.reach * 0.9 && bz < 2.4 && (!ctx.sport.bed || bz > ctx.sport.bed.height) && approaching && !P.swing && S.ball.held === null;
   if (swing && ctx.sport.slip) {
     // the arcade's unforced error: once a ball, the level's share of the sport's slip lets it go by
@@ -232,8 +241,11 @@ export function courtMind(M, S, who, ctx, sim) {
     if (M.slipped) return { x: stick[0], y: stick[1], b: 0 };
   }
   if (swing) {
-    // the aim: a third of the spread toward its chosen side (a rally, not a winner every ball), the level's wobble on it
-    const aimX = mclamp(M.aim * 0.3 + (mindDice(M) - 0.5) * L.wobble, -1, 1);
+    // Against quick receivers the same central exchange can repeat indefinitely.
+    // After three returns attack the unguarded half with a wider angle.
+    const attack = tennis && S.ball.hits >= 3;
+    const target = attack ? (S.p.find((p) => p.side !== side).x * sign >= 0 ? -1 : 1) : M.aim * 0.3;
+    const aimX = mclamp(target + (mindDice(M) - 0.5) * L.wobble, -1, 1);
     // the depth: three quarters of the far court, the stick read off the arc that lands there
     const verb = (bx - P.x) * sign >= 0 ? ctx.sport.strokes.fore : ctx.sport.strokes.back;
     const aimY = mclamp(aimStick(ctx, S, verb, [bx, by, Math.max(0.3, bz)], [bx + aimX * 2, sign * court.halfL * 0.75]) + (mindDice(M) - 0.5) * L.wobble, -1, 1);

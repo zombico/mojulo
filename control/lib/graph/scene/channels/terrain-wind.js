@@ -1,3 +1,4 @@
+import { lightMapSource } from './light-profile.js';
 import { safeJson } from '../emit-util.js';
 import { windField, debrisKernel } from '../../vegetation/wind.js';
 
@@ -92,7 +93,7 @@ const debrisPage = `  const DB = (${debrisKernel.toString()})({ ...WIND.debris, 
     return out;
   }
   const dustPos = new Float32Array(3 * Math.max(1, WIND.debris.dust)), dustGeo = new THREE.BufferGeometry(); dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
-  const dust = new THREE.Points(dustGeo, new THREE.PointsMaterial({ color: 0xcdb990, size: 0.05, sizeAttenuation: true, transparent: true, opacity: 0.7, depthWrite: false })); dust.frustumCulled = false; dust.userData.g = 'debris'; scene.add(dust);
+  const dust = new THREE.Points(dustGeo, new THREE.PointsMaterial({ map: ${lightMapSource(true)}, color: 0xcdb990, size: 0.091, sizeAttenuation: true, transparent: true, opacity: 0.7, depthWrite: false })); dust.frustumCulled = false; dust.userData.g = 'debris'; scene.add(dust);
   const M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), P3 = new THREE.Vector3(), ONE = new THREE.Vector3(1, 1, 1);
   let simT = null; const DT = 1 / 60;
   function stepDebris(t) {

@@ -66,6 +66,7 @@ import { STATE_NAMES } from '../../weather/weather.js';
 import { regionOf, HUD_REGIONS } from './regions.js';
 import { SCORE_MOODS } from '../../beats/field-score.js';
 import { CLUB_MOODS } from '../../beats/club-score.js';
+import { orchestrate } from '../../vfx-shelf/orchestration.js';
 import { CAST_WHEN, CAST_THEN, readCastWhen, readCastEffect, castFire, lowerCastEffect } from './cast.js';
 import { itemKey, lowerMove, NOWHERE } from './items.js';
 import { readLooks } from '../elements/elements.js';
@@ -319,7 +320,7 @@ export function effectContext(play, phases = (play && play.phases) || ['playing'
 }
 
 /** The cues of a play block, read; shape errors throw and teach. */
-export function readCues(play, phases = (play && play.phases) || ['playing']) {
+export function readCues(play, phases = (play && play.phases) || ['playing'], fxStyle) {
   const list = play && play.cues;
   if (list === undefined) return [];
   if (!Array.isArray(list)) throw new Error('play.cues is a list of { id, when, then, until?, once? }');
@@ -331,7 +332,18 @@ export function readCues(play, phases = (play && play.phases) || ['playing']) {
     if (seen.has(c.id)) throw new Error(`play.cues: two cues called '${c.id}'`);
     seen.add(c.id);
     const when = readWhen(c.when, `${where}.when`, ctx);
-    const then = (Array.isArray(c.then) ? c.then : [c.then]).map((t, k) => readEffect(t, `${where}.then${Array.isArray(c.then) ? `[${k}]` : ''}`, ctx));
+    const then = (Array.isArray(c.then) ? c.then : [c.then]).flatMap((t, k) => {
+      const path = where + '.then' + (Array.isArray(c.then) ? '[' + k + ']' : '');
+      if (!isObj(t) || !Object.hasOwn(t, 'vfx')) return [readEffect(t, path, ctx)];
+      if (Object.keys(t).length !== 1 || !isObj(t.vfx) || !t.vfx.who) throw Error(path + ' needs a vfx score with who');
+      const request = { ...t.vfx };
+      if (isObj(fxStyle) && (request.style === undefined || isObj(request.style)))
+        request.style = { ...fxStyle, ...request.style };
+      const {bindings} = orchestrate(request);
+      return bindings.map(({then, cue, at}) => ({
+        ...readEffect(then, path + '.' + cue, ctx), beat: { slot: k, cue, at },
+      }));
+    });
     if (!then.length) throw new Error(`${where}.then is one effect or a list of them`);
     if (then.filter((t) => t.kind === 'weather').length > 1) throw new Error(`${where}.then forces one weather: a cue that changes the sky twice is two cues`);
     let until = null;
@@ -492,10 +504,34 @@ export function lowerEffects(ts, on, frag, { phases = ['playing'], menuIds = new
 const tidy = (frag) => { for (const k of Object.keys(frag)) if (Array.isArray(frag[k]) ? !frag[k].length : !Object.keys(frag[k]).length) delete frag[k]; return frag; };
 export { emptyFrag, tidy };
 
+// Wait from the common trigger, never from a rounded previous frame.
+// One live sequence per cue slot until its last dispatch. Native tails
+// finish independently. Ordinary bus listeners can follow every beat.
+function scheduleBeats(effects, id, on, frag, places) {
+  const slots = new Map();
+  for (const t of effects) if (t.beat) {
+    const {slot, cue, at} = t.beat;
+    const prefix = 'vfx:' + id + ':' + slot;
+    const start = prefix + ':begin', type = prefix + ':' + cue;
+    slots.set(prefix, Math.max(slots.get(prefix) || 0, at));
+    // Bus siblings sort by canonical event data. Preserve authored order on a hitch.
+    const beatOrder = String(Math.round(at * 1000)).padStart(9, '0');
+    if (at) frag.sequences.push({ id: type, scope: prefix, trigger: {on:start},
+      steps: [{await:{timer:at}}, {do:'emit', type, beatOrder}] });
+    else frag.reactions.push({on:start, do:'emit', type});
+    lowerCastEffect(t, type, frag, places);
+  }
+  for (const [prefix, last] of slots) {
+    const steps = [{do:'emit', type:prefix + ':begin'}];
+    if (last) steps.push({await:{timer:last}});
+    frag.sequences.push({id:prefix, scope:prefix, trigger:{on}, steps});
+  }
+}
+
 /** A play block's cues → one events fragment the bus runs unchanged (compose-ready), or null when it has none. */
-export function lowerCues(play, { anchors = [], player = null, places = anchors } = {}) {
+export function lowerCues(play, { anchors = [], player = null, places = anchors, fxStyle } = {}) {
   const phases = (play && play.phases) || ['playing'];
-  const cues = readCues(play, phases);
+  const cues = readCues(play, phases, fxStyle);
   if (!cues.length) return null;
   const { menuIds, loots } = effectContext(play, phases), frag = emptyFrag();
   const add = (f) => { for (const k of ['sources', 'reactions', 'watches', 'initial', 'timers']) frag[k].push(...f[k]); };
@@ -521,7 +557,8 @@ export function lowerCues(play, { anchors = [], player = null, places = anchors 
     // a use at a place ends, as a near does, when the figure walks off it (what it opened closes)
     const used = !c.until && c.when.kind === 'use' ? usePlace(c.when, zone, anchors) : null;
     if (used) frag.reactions.push({ on: 'exit', match: { zone: used.zone }, do: 'emit', type: end });
-    lowerEffects(c.then, on, frag, { phases, menuIds, loots, places, end: c.until || used ? end : null, ttl: c.until && c.until.kind === 'ttl' ? c.until.ttl : null });
+    scheduleBeats(c.then, c.id, on, frag, places);
+    lowerEffects(c.then.filter(t => !t.beat), on, frag, { phases, menuIds, loots, places, end: c.until || used ? end : null, ttl: c.until && c.until.kind === 'ttl' ? c.until.ttl : null });
   }
   // two cues on one place share its zone (one enter, one exit); the first prompt given is its word
   const byZone = new Map();

@@ -97,7 +97,7 @@
  *                    a carry game's: { kind: 'tackle', who, at } (the carrier brought down) | { kind: 'pass', who, from, to }
  *                    | { kind: 'incomplete', at } (the ball down, nobody holding it) | { kind: 'try', who, at } |
  *                    { kind: 'convert', side, good }
- *     facts (meet):  { kind: 'set' } | { kind: 'tick', dt } | { kind: 'press', who } | { kind: 'finish', who } |
+ *     facts (meet):  { kind: 'set' } | { kind: 'tick', dt } | { kind: 'press', who } | { kind: 'finish', who, fraction? } |
  *                    { kind: 'mark', who, value, foul? }
  *     facts (turns): { kind: 'shot', who } (the ball struck: a stroke, a roll) | { kind: 'rest', at } (strokes: where it
  *                    came to rest) | { kind: 'rest', standing } (pins: how many still stand)
@@ -763,7 +763,13 @@ export function buildContest() {
     const list = runners(S).map((id) => ({ who: id, lane: S.lanes[id].lane, value: S.lanes[id].state === 'dq' ? null : C.event.measure === 'time' ? S.lanes[id].t : S.lanes[id].best, dq: S.lanes[id].state === 'dq' }));
     const ranked = list.filter((x) => x.value !== null).sort((x, y) => (better(C, x.value, y.value) ? -1 : better(C, y.value, x.value) ? 1 : x.lane - y.lane));
     const rest = list.filter((x) => x.value === null).sort((x, y) => x.lane - y.lane);
-    S.placings = [...ranked, ...rest].map((x, i) => ({ ...x, place: x.value === null ? null : i + 1 }));
+    // The lane stabilizes display order only. Equal marks share competition rank (1, 1, 3).
+    let place = 0;
+    S.placings = [...ranked, ...rest].map((x, i) => {
+      if (x.value === null) return { ...x, place: null };
+      if (!i || ranked[i - 1].value !== x.value) place = i + 1;
+      return { ...x, place };
+    });
     S.phase = 'over';
     calls.push({ kind: 'over', placings: clone(S.placings) });
   }
@@ -781,9 +787,10 @@ export function buildContest() {
     if (k === 'tick') {
       if (!isPos(f.dt)) fail('a tick fact carries dt, seconds');
       if (S.phase !== 'set' && S.phase !== 'live') return;
+      S.tickSeconds = f.dt;
       S.t += f.dt;
       if (S.phase === 'set' && S.t >= S.gunAt) {
-        S.phase = 'live'; S.t -= S.gunAt;   // the race clock runs from the gun; the tick's remainder past it counts
+        S.phase = 'live'; S.t -= S.gunAt; S.tickSeconds = S.t;   // the race clock runs from the gun; the tick's remainder past it counts
         for (const id of runners(S)) if (S.lanes[id].state === 'set') S.lanes[id].state = 'running';
         S.last = { kind: 'gun' }; calls.push({ kind: 'gun' });
         if (!runners(S).some((id) => S.lanes[id].state === 'running')) finishMeet(C, S, calls);
@@ -800,8 +807,14 @@ export function buildContest() {
     if (k === 'finish') {
       const L = lane(f.who);
       if (S.phase !== 'live' || L.state !== 'running' || E.measure !== 'time') return;
-      L.state = 'done'; L.t = S.t; L.best = S.t;
-      calls.push({ kind: 'finish', who: f.who, t: S.t });
+      // The simulation supplies only the fraction of the current tick travelled.
+      // Keep the clock authoritative and quantize once at official millisecond precision.
+      const u = f.fraction;
+      if (u !== undefined && (!Number.isFinite(u) || u < 0 || u > 1)) fail('finish fraction must be between 0 and 1');
+      L.state = 'done';
+      L.t = u === undefined ? S.t : Math.round((S.t - (1 - u) * S.tickSeconds) * 1000) / 1000;
+      L.best = L.t;
+      calls.push({ kind: 'finish', who: f.who, t: L.t });
       if (!runners(S).some((id) => S.lanes[id].state === 'running')) finishMeet(C, S, calls);
       return;
     }

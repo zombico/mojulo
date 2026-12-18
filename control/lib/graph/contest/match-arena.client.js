@@ -185,7 +185,7 @@ function posePlayer(B, P) {
   const neck = [x, y, shoulderZ + 0.08], head = [x, y + s * 0.03, neck[2] + 0.16];
   if (B.athlete) {
     // its own body on the stick's pose, facing the net; the racquet on along its own forearm from its own wrist
-    const N = placeAthlete(B, { ...J, pelvis: [x, y, hipZ], neck }, { face: [0, s] });
+    const N = placeAthlete(B, { ...J, pelvis: [x, y, hipZ], neck }, { face: [0, s], frame: TV.f, result: S.over && (S.winner === P.side ? 'win' : 'recover') });
     const w = N.wristR, e = N.elbowR, d = [w[0] - e[0], w[1] - e[1], w[2] - e[2]], n = Math.hypot(d[0], d[1], d[2]) || 1, h = N.hand || 0.09;
     const g = [w[0] + (d[0] / n) * h, w[1] + (d[1] / n) * h, w[2] + (d[2] / n) * h];
     seg(B.racquet, g, [g[0] + (d[0] / n) * RQ, g[1] + (d[1] / n) * RQ, g[2] + (d[2] / n) * RQ], LIMB_R * 0.6);

@@ -37,13 +37,14 @@ const LIVE = new Set(['shadows', 'occlusion', 'creases', 'lightTier']);
 
 /** The page inputs no era changes: what a world is and does, how the page is drawn, what it sounds like. */
 export const NEUTRAL_INPUTS = Object.freeze([
-  'cameras', 'viewBox', 'title', 'bg', 'inline', 'cdn', 'sky', 'wireframe', 'walk', 'spin', 'hud', 'chrome', 'reviewFrame', 'picks', 'tracers', 'planets',
+  // Selects the fallback light source across eras. Live shadows and occlusion are marked separately.
+  'houseLighting', 'cameras', 'viewBox', 'title', 'bg', 'inline', 'cdn', 'sky', 'wireframe', 'walk', 'spin', 'hud', 'chrome', 'reviewFrame', 'picks', 'tracers', 'planets',
   'movers', 'comets', 'fields', 'heatSpheres', 'starSurfaces', 'buildups', 'transports', 'deforms', 'raymarch', 'decollide',
   'capture', 'captureSize', 'signs', 'physics', 'actions', 'entities', 'camera', 'pilot', 'spectate', 'seats', 'ai', 'colliders', 'breakables',
   'breakPieces', 'loose', 'heave', 'drivers', 'rupa', 'hangar', 'match', 'smoke', 'wreckExplodes', 'tutorial', 'aiDifficulty', 'lock', 'commander', 'events', 'fog',
   'audio', 'fx', 'effects', 'spriteSfx', 'marks', 'driveSurface', 'shoot', 'game', 'backdrop', 'cars', 'signals',
   'trafficLanes', 'trafficConstants', 'flow', 'beacons', 'xr', 'stream', 'haze', 'crystalLight', 'fire', 'metersPerUnit', 'cutouts', 'doors',
-  'items', 'jets', 'jetLight', 'sway', 'flicker', 'motes', 'shafts', 'weather', 'taijiFields', 'pack', 'pixel', 'versus', 'brawl', 'board', 'screen', 'runner', 'roll', 'manaHud', 'courseTouch', 'tempo', 'keying', 'styleMeter', 'grade',
+  'items', 'jets', 'jetLight', 'sway', 'flicker', 'motes', 'particleStyle', 'shafts', 'weather', 'taijiFields', 'pack', 'pixel', 'versus', 'brawl', 'board', 'screen', 'runner', 'roll', 'manaHud', 'courseTouch', 'tempo', 'keying', 'styleMeter', 'grade',
   'science', 'hazeHeight', 'fauna', 'meet', 'court', 'turns', 'pitch', 'holo', 'match3', 'innings', 'broadcasts', 'mission', 'damageRing', 'briefing', 'cone', 'formSky', 'air', 'sea', 'marine', 'soften',
   'knock', 'guide', 'tour', 'sync', 'footless', 'finish', 'hydraulics', 'flames', 'roofs',
   // (tall grass's sight, the pixel budget's cap, the radar's map, a building's stairs for the follow camera; glass and

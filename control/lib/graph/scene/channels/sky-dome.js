@@ -1,3 +1,4 @@
+import { lightMapSource } from './light-profile.js';
 import { safeJson } from '../emit-util.js';
 import { spaceBackdropScript, onPlanetSource } from './space-backdrop.js';
 
@@ -65,7 +66,7 @@ ${d.clouds ? `  // the painted cloud band (matte-paint/sky.js): a ring inside th
 ` : ''}${d.backdrop && d.backdrop.planets && d.backdrop.planets.length ? `  const __onPlanet = ${onPlanetSource};
 ` : ''}  if (SKY.stars > 0 && (SKY.space || SKY.day < 0.5)) {
     const nightF = SKY.space ? 1 : Math.min(1, (0.5 - SKY.day) / 0.5);  // space stars are always on
-    const N = Math.round((SKY.space ? 2000 : 900) * SKY.stars * nightF);
+    const N = Math.round((SKY.space ? 2000 : 900) * SKY.stars * nightF * (typeof __mojParticles === 'undefined' ? 1 : __mojParticles.density));
     let s = SKY.seed >>> 0 || 1; const rnd = () => ((s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296);
     const sp = new Float32Array(N * 3), sc = new Float32Array(N * 3);
     for (let i = 0; i < N; i++) {
@@ -74,13 +75,13 @@ ${d.clouds ? `  // the painted cloud band (matte-paint/sky.js): a ring inside th
       const rr = R * 0.985, cr = Math.cos(el);${d.backdrop && d.backdrop.planets && d.backdrop.planets.length ? `
       const __hid = __onPlanet([cr * Math.cos(az), cr * Math.sin(az), Math.sin(el)]);   // (behind a planet: dark)` : ''}
       sp[i*3] = SKY.center[0] + rr*cr*Math.cos(az); sp[i*3+1] = SKY.center[1] + rr*cr*Math.sin(az); sp[i*3+2] = SKY.center[2] + rr*Math.sin(el);
-      const b = 0.6 + 0.4 * rnd(); sc[i*3] = b; sc[i*3+1] = b; sc[i*3+2] = b * (0.9 + 0.1 * rnd());${d.backdrop && d.backdrop.planets && d.backdrop.planets.length ? `
+      const b = .12 + .88 * rnd() ** 3; sc[i*3] = b; sc[i*3+1] = b; sc[i*3+2] = b * (0.9 + 0.1 * rnd());${d.backdrop && d.backdrop.planets && d.backdrop.planets.length ? `
       if (__hid) sc[i*3] = sc[i*3+1] = sc[i*3+2] = 0;` : ''}
     }
     const sg = new THREE.BufferGeometry();
     sg.setAttribute('position', new THREE.BufferAttribute(sp, 3));
     sg.setAttribute('color', new THREE.BufferAttribute(sc, 3));
-    const stars = new THREE.Points(sg, new THREE.PointsMaterial({ size: 1.8, sizeAttenuation: false, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+    const stars = new THREE.Points(sg, new THREE.PointsMaterial({ map: ${lightMapSource()}, size: 7.2, sizeAttenuation: false, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
     stars.renderOrder = -1;
     scene.add(stars);${d.follow ? `
     __skyFollow(stars, [0, 0, 0]);` : ''}

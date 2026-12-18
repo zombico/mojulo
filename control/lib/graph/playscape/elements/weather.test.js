@@ -148,7 +148,7 @@ describe('the page', () => {
 describe('the shake, run', () => {
   // the few THREE pieces a shake-only page touches
   class V { constructor(x = 0, y = 0, z = 0) { this.set(x, y, z); } set(x, y, z) { this.x = x; this.y = y; this.z = z; return this; } add(v) { return this.set(this.x + v.x, this.y + v.y, this.z + v.z); } sub(v) { return this.set(this.x - v.x, this.y - v.y, this.z - v.z); } lengthSq() { return this.x * this.x + this.y * this.y + this.z * this.z; } copy(v) { return this.set(v.x, v.y, v.z); } toArray() { return [this.x, this.y, this.z]; } }
-  const THREE = { Vector3: V, CanvasTexture: class {} };
+  const THREE = { Vector3: V, DataTexture: class {}, CanvasTexture: class {} };
   it('moves the camera for the draw and puts it back after; dies away; none once it is over', async () => {
     const { momentScript } = await import('../../scene/channels/moment-channel.js');
     const ctx = new Proxy({}, { get: (o, k) => (k in o ? o[k] : () => ({ addColorStop() {} })), set: (o, k, v) => { o[k] = v; return true; } });

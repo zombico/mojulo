@@ -1,0 +1,72 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Splitwater · Mojulo</title>
+<style>
+*{box-sizing:border-box}body{background:#101b1b;color:#edf1e6;font:15px system-ui;margin:0}main{width:min(1160px,95vw);margin:3vh auto}
+header,footer,nav,section{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+small,label{font:11px monospace;letter-spacing:.14em;color:#b2c9bf;text-transform:uppercase}h1{font:normal clamp(32px,4vw,58px) Georgia;margin:4px 0 10px}
+figure{position:relative;margin:4px 0 14px}canvas{display:block;width:100%;border-radius:8px}aside{position:absolute;top:4%;left:2%;color:white;background:#10211fd9;padding:12px;border-radius:6px;line-height:1.65;font-variant-numeric:tabular-nums}
+section{justify-content:flex-start;gap:5px}label{margin-right:8px}button{background:#223636;color:inherit;padding:10px 14px;border:1px solid #3d5150;border-radius:6px;font:inherit;cursor:pointer}button:hover{border-color:#c4ded1}button[aria-pressed=true]{color:#142824;background:#b8e6d6}footer{margin:16px 0;color:#bccec7;font-size:14px}
+#mass{font:13px monospace} @media(max-width:700px){aside,button{font-size:11px;padding:6px}label{font-size:9px}footer{font-size:12px}}
+</style>
+<main><header><div><small>Mojulo &nbsp; / &nbsp; Rupa field studies</small><h1>Splitwater</h1></div><div id="mass"></div></header>
+<figure><canvas width="1280" height="720"></canvas><aside id="read">Preparing the valley…</aside></figure>
+<nav><section id="stone"><label>Boulder</label></section><section id="tap"><label>Spring</label></section><section><button id="pause">Pause</button><button id="reset">Start dry</button></section></nav>
+<footer><span>Move the boulder and watch the current divide. The two readings measure flow past its centre line.</span><small>14.4 × 8.1 m &nbsp; / &nbsp; downhill →</small></footer></main>
+<script type="text/plain" id="wgsl">
+struct Info { size:vec2f, time:f32, stone:f32 }
+@group(0) @binding(0) var<storage,read> cells:array<vec4f>;
+@group(0) @binding(1) var<uniform> info:Info;
+@vertex fn vert(@builtin(vertex_index) i:u32)->@builtin(position) vec4f{
+ return vec4f(array(vec2f(-1,-1),vec2f(3,-1),vec2f(-1,3))[i],0,1);
+}
+fn random(p:vec2f)->f32{
+ var a=fract(vec3f(p.xyx)*vec3f(.1031,.103,.0973));
+ a+=dot(a,a.yzx+33.33);
+ return fract((a.x+a.y)*a.z);
+}
+fn n(p:vec2f)->f32{
+ let k=floor(p);let f=fract(p);let s=f*f*(3.-2.*f);
+ return mix(mix(random(k),random(k+vec2f(1,0)),s.x),mix(random(k+vec2f(0,1)),random(k+1.),s.x),s.y);
+}
+fn cell(p:vec2i)->vec4f{
+ let k=clamp(p,vec2i(0),vec2i(95,53));return cells[k.x+96*k.y];
+}
+fn sampleAt(p:vec2f)->vec4f{
+ let i=vec2i(floor(p));let f=fract(p);
+ return mix(mix(cell(i),cell(i+vec2i(1,0)),f.x),mix(cell(i+vec2i(0,1)),cell(i+1),f.x),f.y);
+}
+@fragment fn frag(@builtin(position) pixel:vec4f)->@location(0) vec4f{
+ let uv=pixel.xy/info.size;
+ let p=uv*vec2f(14.4,8.1);
+ let g=p/.15-.5;
+ let a=sampleAt(g);
+ let b=sampleAt(g+vec2f(.6,0));let c=sampleAt(g+vec2f(0,.6));
+ let large=n(p*1.3);let grain=n(p*61.);let lichen=n(p*8.+large*3.);
+ let detail=.46*large+.31*lichen+.23*grain;
+ let rock=p-vec2f(6.075,4.05+info.stone);
+ let r=length(vec2f(rock.x*.87+rock.y*.11,rock.y));
+ let stone=1.-smoothstep(.94,1.05,r+.13*(lichen-.5));
+ let normal=normalize(vec3f(a.x-b.x,a.x-c.x,.09));
+ let light=dot(normal,normalize(vec3f(-.54,-.66,.75)));
+ let shade=1.-.47*(1.-smoothstep(.66,1.25,length(rock-vec2f(.43,.41))));
+ let meadow=smoothstep(1.15,2.25,abs(p.y-4.05)+1.95*(large-.5)+.54*lichen);
+ let sand=mix(vec3f(.39,.29,.2),vec3f(.84,.71,.49),detail);
+ let grass=mix(vec3f(.12,.21,.14),vec3f(.63,.66,.29),detail*detail*1.55);
+ let ground=mix(mix(sand,grass,meadow),mix(vec3f(.24,.23,.22),vec3f(.78,.76,.69),detail),stone);
+ let slope=.56+.63*light+.32*(grain-.5)+.16*(lichen-.5);
+ let bank=ground*slope*mix(shade,1.,stone)*(1.-.28*smoothstep(.0002,.005,a.y));
+ let depth=smoothstep(.004,.158,a.y);
+ let flow=a.zw;
+ let speed=length(flow);
+ let t=info.time;
+ let phase=fract(t*.75);let other=fract(phase+.5);
+ let scale=vec2f(5.,10.);
+ let foam=mix(n((p-flow*(phase-.5)*.56)*scale+large),n((p-flow*(other-.5)*.56)*scale+large),abs(phase*2.-1.));
+ let ripple=n(p*vec2f(12.,24.)+foam*1.85-t*.56);
+ let crest=smoothstep(.67,.96,foam*.64+ripple*.36)*min(1.,speed*.65);
+ let water=mix(vec3f(.24,.63,.59),vec3f(.025,.22,.275),depth)+.15*(foam-.5)+.085*(ripple-.5);
+ let wet=smoothstep(.002,.015,a.y+.003*(grain-.5))*(1.-stone);
+ let colour=mix(bank,(water+.55*crest)*shade,wet*(.69+.3*depth));
+ return vec4f(colour*(1.-.27*dot(uv-.5,uv-.5)),1.);
+}
+</script><script>/*APP*/</script></html>

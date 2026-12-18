@@ -1,0 +1,19 @@
+{
+  "id": "robstride-04",
+  "maker": "RobStride",
+  "model": "04",
+  "status": "review",
+  "manual": "https://www.robstride.com/assets/product_manual_robStride04-37549d59.pdf",
+  "supplier": "https://torquemicro.com/collections/robstride-motor/products/robstride-04-motor",
+  "drawing": "https://torquemicro.com/cdn/shop/files/ROBSTRIDE04_instalation_drawing_d0b27912-46b1-4a78-b11e-6eeee0590ff0.pdf?v=10106249865726153248",
+  "step": "https://torquemicro.com/cdn/shop/files/ROBSTRIDE_04_Motor_44b22629-a869-4024-bfac-fc266d358b39.stp?v=16460458302392860642",
+  "sha256": "ee72ba3acca0cc1f8d145640323cce8a1844b435a4268c22acb29955ec1c2f51",
+  "massG": 1420, "ratedV": 48, "ratedNm": 40, "peakNm": 120, "ratedRpm": 167,
+  "diameterMm": 120,
+  "interfaces": [
+    {"id":"housing","z":-14,"pitchMm":106,"deg":[-159,-123,-87,-51,-15,21,57,93,129,165],"thread":"M4","depthMm":6,"holeMm":4.5,"plateMm":6,"screw":"CB4-10","lengthMm":10,"headMm":7},
+    {"id":"output","z":25.5,"pitchMm":36,"deg":[-165,-135,-75,-45,-15,45,75,105,165],"thread":"M5","depthMm":6.5,"holeMm":5.5,"plateMm":8,"screw":"CB5-12","lengthMm":12,"headMm":8.5}
+  ],
+  "pins":{"pitchMm":35.86,"deg":[-105,15,135],"holeMm":6.5},
+  "cableDeg":75
+}

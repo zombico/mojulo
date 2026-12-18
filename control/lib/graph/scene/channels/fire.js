@@ -60,11 +60,12 @@ ${follow ? `// BODY FIRES (playscape elements: burning, blaze): a source with \`
 // feet each step while the body carries that status in that colour (off[i]); off, it is nowhere, as a fireball is
 // between casts. A standing fire's off[i] stays undefined and passes through untouched.
 function __fireFollow(K) {
-  const off = new Array(K.N), mv = (a, st, n) => { if (!a) return a; const o = a.slice(); for (let j = 0; j < o.length; j++) if (j % st < n) o[j] += off.cur[j % st % 3]; return o; };
+  const off = new Array(K.N), mv = (a, st, n) => { if (!a) return a; const o = a.slice(); for (let j = 0; j < o.length; j++) if (j % st < n) o[j] = o[j] * (off.cur[3] ?? 1) + off.cur[j % st % 3];
+    else if (st === 5 && j % st === 3 && off.cur[3]) o[j] *= off.cur[3]; return o; };
   const at = (i, fn) => (off[i] === undefined ? fn() : off[i] ? (off.cur = off[i], 1) && fn(true) : null);
   return { ...K, off,
     centre: (i, t) => at(i, (m) => { const c = K.centre(i, t); return m && c ? mv(c, 3, 3) : c; }),
-    flames: (i, t) => off[i] === null ? K.flames(i, t).map(() => null) : at(i, (m) => K.flames(i, t).map((f) => (m && f ? { ...f, pts: mv(f.pts, 3, 3) } : f))),
+    flames: (i, t) => off[i] === null ? K.flames(i, t).map(() => null) : at(i, (m) => K.flames(i, t).map((f) => (m && f ? { ...f, pts: mv(f.pts, 3, 3), ...(off.cur[3] ? { rad: f.rad.map(r => r * off.cur[3]), L: f.L * off.cur[3] } : {}) } : f))),
     embers: (i, t) => (off[i] === null ? [] : at(i, (m) => (m ? mv(K.embers(i, t), 7, 6) : K.embers(i, t)))),
     smoke: (i, t) => (off[i] === null ? [] : at(i, (m) => (m ? mv(K.smoke(i, t), 5, 3) : K.smoke(i, t)))) };
 }
@@ -287,6 +288,14 @@ function __fireGutter(i, fl, T) {
       const p = e.transform.pos, r = e.rule || {}, b = e.body || {}, h = Array.isArray(b.size) ? b.size[2] : Number.isFinite(b.radius) ? 2 * b.radius : Number.isFinite(r.eye) ? r.eye / 0.93 : 1.7;
       const foot = p[2] - (Number.isFinite(r.eye) ? r.eye : Array.isArray(b.size) ? b.size[2] / 2 : Number.isFinite(b.radius) ? b.radius : 0);
       __fireK.off[i] = [p[0], p[1], foot + ${lifted ? '(s.lift != null ? s.lift : s.rise * h)' : 's.rise * h'}];
+      if (s.fullFigure && h > 0) {
+        // Scale the draw bounds, light and halo alongside the local plume.
+        // Keep the simulation's reference dimensions immutable across frames.
+        const src = __fireK.src(i), fit = 1.42 * h / src.L;
+        __fireK.off[i][3] = fit;
+        if (s === src) __fireAll[i] = { ...src, L: src.L * fit, D: src.D * fit };
+        else { s.L = src.L * fit; s.D = src.D * fit; }
+      }
     } }` : ''}
 ${gusts ? `  // ON THE FLOW: how hard each fire's air strains it (0–1: its flame lifts off its bed and gutters); a block's the physics
   // reckons, a fire the physics does not hold (a torch, a candle) by the same law, and blown out past its limit it stays out

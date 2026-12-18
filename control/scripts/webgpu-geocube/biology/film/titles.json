@@ -1,0 +1,23 @@
+{
+"01   /   THE LUNG":["01   /   LE POUMON","01   /   EL PULMÓN"],
+"02   /   CUTAWAY":["02   /   EN COUPE","02   /   EN CORTE"],
+"03   /   GAS EXCHANGE":["03   /   ÉCHANGES GAZEUX","03   /   INTERCAMBIO GASEOSO"],
+"04   /   IN TRANSIT":["04   /   TRANSPORT","04   /   EN TRÁNSITO"],
+"05   /   MUSCLE":["05   /   MUSCLE","05   /   MÚSCULO"],
+"The":["La","El"],"Crossing":["Traversée","Cruce"],
+"The journey of oxygen":["Le voyage de l’oxygène","El viaje del oxígeno"],
+"Alveolus":["Alvéole","Alvéolo"],"Air inside":["De l’air à l’intérieur","Aire en el interior"],
+"Blood in the surrounding":["Du sang dans les","Sangre en los capilares"],"capillaries":["capillaires tout autour","que lo rodean"],
+"AIR SAC":["ALVÉOLE","ALVÉOLO"],"BLOOD":["SANG","SANGRE"],
+"OXYGEN PARTIAL PRESSURE  /  MODEL":["PRESSION PARTIELLE EN OXYGÈNE  /  MODÈLE","PRESIÓN PARCIAL DE OXÍGENO  /  MODELO"],
+"Net movement ↓":["Flux net ↓","Flujo neto ↓"],
+"Hemoglobin":["Hémoglobine","Hemoglobina"],"Oxygen carrier in red cells":["Transporte l’oxygène dans les globules rouges","Transporta oxígeno en los glóbulos rojos"],
+"SONIFICATION   ·   One chime per half unit of oxygen entering blood.":["Un son par demi-unité d’oxygène entrant dans le sang.","Un tono por cada media unidad de oxígeno que entra en la sangre."],
+"Delivery":["Livraison","Entrega"],"Blood":["Sang","Sangre"],"Muscle tissue":["Tissu musculaire","Tejido muscular"],
+"T R Y   T H E   E X P E R I M E N T":["À   V O U S   D E   J O U E R","H A Z   E L   E X P E R I M E N T O"],
+"Twice the surface area.":["Deux fois plus de surface.","El doble de superficie."],
+"Twice the transfer rate?":["Deux fois plus de transfert par seconde ?","¿El doble de transferencia por segundo?"],
+"Keep pressure and wall thickness fixed.":["Gardez les pressions et l’épaisseur constantes.","Mantén constantes las presiones y el grosor de la pared."],
+"Journey of a Breath   /   Gas exchange":["Le voyage d’un souffle   /   Échanges gazeux","El viaje de una respiración   /   Intercambio gaseoso"],
+"Authored by Astra   ·   Research initiated and approved by Mojulo’s creator":["Une création d’Astra   ·   Recherche lancée et approuvée par le créateur de Mojulo","Una obra de Astra   ·   Investigación iniciada y aprobada por el creador de Mojulo"]
+}

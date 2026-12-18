@@ -27,6 +27,7 @@
  * is now just one renderer of this primitive.
  */
 
+import { shoulderRhythm } from './shoulder-rhythm.js';
 import { SM } from '../../util/math-scope.js';
 
 // ─── Vector helpers (exported; the renderer shares them) ───────────────
@@ -411,12 +412,10 @@ const crossV = (a, b) => ({ x: a.y * b.z - a.z * b.y, y: a.z * b.x - a.x * b.z, 
 const unitV = (a) => { const l = SM.hypot(a.x, a.y, a.z) || 1; return scaleV(a, 1 / l); };
 /** v turned about the unit `k` by `a` radians (Rodrigues) */
 const rotVec = (v, k, a) => { const c = SM.cos(a), s = SM.sin(a), kv = crossV(k, v), d = dotV(k, v); return addV(addV(scaleV(v, c), scaleV(kv, s)), scaleV(k, d * (1 - c))); };
-const GIRDLE_MAX = 25;   // degrees: the clavicle's elevation at full raise
 /** the scapula's points (a rig's: station-loft-rig.js), the blade's upward rotation per degree of raise past 30 and its
  * most (Inman's rhythm: about 60 of the 180 the arm rises) */
 export const SCAPULA_POINTS = ['scapulaAcr', 'scapulaSup', 'scapulaInf'];
-const SCAPULA_RHYTHM = 0.4, SCAPULA_MAX = 60;   // (0.4: 60 of the 150 past the first 30)
-export const CLAVICLE_IN = 0.375;   // the clavicle's inner end: this share of the way along the shoulder line toward the other
+export const CLAVICLE_IN = shoulderRhythm(0).inner;   // the clavicle's inner end: this share of the way along the shoulder line toward the other
 
 export function articulate(dof = {}, base = null) {
   const m = restFrom(base);
@@ -486,7 +485,7 @@ export function articulate(dof = {}, base = null) {
   if (dof.shR) swivelSub(m, ARMS_R, 'shoulderR', dof.shR.yaw || 0, dof.shR.pitch || 0, L.shoulder);
   // THE SHOULDER GIRDLE RISES WITH THE ARM (`dof.girdle`: a rig that has collarbones, station-loft-rig.js): past 30° of
   // raise the shoulder lifts with the arm, a third of the further raise (the scapulohumeral rhythm, the scapula and
-  // the clavicle taking about one degree in three), at most GIRDLE_MAX — the clavicle turning up about its inner end, the
+  // the clavicle taking about one degree in three), at most 25 degrees — the clavicle turning up about its inner end, the
   // arm carried up with it, its direction its own. `girdle<S>` keeps where the shoulder sat (the chest's own line).
   if (dof.girdle) for (const S of ['L', 'R']) m[`girdle${S}`] = { ...m[`shoulder${S}`] };
   if (dof.girdle) for (const S of ['L', 'R']) {
@@ -497,17 +496,17 @@ export function articulate(dof = {}, base = null) {
     const f = B && G0 && O0 && Math.abs(O0.x - G0.x) > 1e-9 ? (B.x - G0.x) / (O0.x - G0.x) : CLAVICLE_IN;
     const piv = addV(m[`girdle${S}`], scaleV(subV(O, m[`girdle${S}`]), f)); m[`clavicle${S}`] = piv;
     const down = unitV(subV(m.navel, m.neckHub)), d = unitV(subV(el, sh));
-    const raise = SM.acos(Math.max(-1, Math.min(1, dotV(d, down)))) * 180 / Math.PI, g = Math.min(GIRDLE_MAX, Math.max(0, (raise - 30) / 3));
+    const raise = SM.acos(Math.max(-1, Math.min(1, dotV(d, down)))) * 180 / Math.PI, g = shoulderRhythm(raise).clavicle;
     const arm = [`shoulder${S}`, ...(S === 'L' ? ARMS_L : ARMS_R)];
     // THE SCAPULA (a rig's blade: its acromion and two angles): the blade turns upward, past the first 30 degrees of
-    // raise one degree to the humerus's two and a half (SCAPULA_RHYTHM, at most SCAPULA_MAX), about the normal of its own
+    // raise one degree to the humerus's two and a half (at most 60 degrees), about the normal of its own
     // plane through the middle of its spine (between the spine's root and the acromion, where the turn's axis runs late
     // in a raise), and the glenoid rides it: the shoulder rises because the blade turns, the arm carried with it, and
     // the collarbone's lift follows from where the joint now is. Turned about the acromion, the inferior angle swept
     // out of the body at the side; a rig without a blade lifts the shoulder by the collarbone alone, as before
     const A = m[`scapulaAcr${S}`], Sp = m[`scapulaSup${S}`], I = m[`scapulaInf${S}`];
     if (A && Sp && I) {
-      const sig = Math.min(SCAPULA_MAX, Math.max(0, (raise - 30) * SCAPULA_RHYTHM)); if (sig <= 0) continue;
+      const sig = shoulderRhythm(raise).scapula; if (sig <= 0) continue;
       const P = scaleV(addV(A, Sp), 0.5); let n = unitV(crossV(subV(Sp, A), subV(I, A)));
       // (the turn's sense: the inferior angle swings away from the midline)
       if (rotVec(subV(I, P), n, 1e-3).x * Math.sign(I.x || 1) < subV(I, P).x * Math.sign(I.x || 1)) n = scaleV(n, -1);

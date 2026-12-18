@@ -680,14 +680,11 @@ function colourCard() {
 
 function juiceCard() {
   return lines(
-    'THE JUICE — how the game\'s effects (attacks, blasts, puffs, a battle\'s beats) are drawn and timed:',
-    'juice: \'auto\' | false | { register?, look?, flavor?, …dials }. Each level carries it as fxStyle, the effects\' floor composed',
-    'from two halves. REGISTER is the look, anime | western: the character book\'s direction, else the kit\'s pole as the',
-    'colour theorist leaves it (banded is anime, material is western). FLAVOR is the time, the game type\'s animation:',
-    'the feel\'s template, else the genre\'s. A word left out is the game\'s own. Absent, the effects stay as they were.',
-    'The characters near an effect take its rim light (the look\'s kind: a soft glow, a cel band, a thin line; the game',
-    'type\'s strength), and a status\'s coat the look\'s rim; rim: 0 turns it off.',
-    'A composed world writes \'auto\'; design_game\'s readout suggests one (a `juice` step) for a world that writes none.',
+    "THE JUICE — Studio writes juice: 'auto'. Every level inherits fxStyle. Use false to opt out.",
+    "REGISTER follows the character book or kit (anime or western). FLAVOR follows feel or genre.",
+    "Override only requested dials in juice: { register?, look?, flavor?, fidelity?, …dials }.",
+    "The look and era set fineness. Density controls dust and stars. Sparks and rate follow game direction.",
+    "A character takes the look's rim and the genre's strength. Set rim: 0 to disable.",
     'TEMPO, the world clock: \'auto\' | false | finisher | kill-cam | impact | bullet | { moments: [{ on, scale, hold }] }:',
     'slows the world on strike, down:foe, last-down, dodge; a moment\'s cam and look take the camera and the grade.',
     'GRADE, the look over every frame: \'auto\' (anime vivid, western film) | false | film | noir | bleach | vivid | pastel.',
@@ -869,7 +866,12 @@ function systemsCard() {
 // QUICK_LEVERS (and its card), never more bytes on the index: the agent that knows the goal reads one card.
 const HERO_WORDS = '{ <hero-door words> }';
 // the TV graphics a sport is shown in (broadcast/broadcast-package.js), one lever on both sport goals
-const BROADCAST_LEVER = ['  broadcast: network | stadium | arcade | clean | { package?, sides?, names?, closeups?, accent? }   TV graphics'];
+const EXHIBITION = [
+  '  players:0 and broadcast:{ direction:"realistic"|"anime"|"arcade", highlights:true, crowd:"adaptive"|"still",',
+  '    commentary:true } for track, tennis, soccer or holo chess. For saved Kokoro calls use commentary:{voice:{ref}}.',
+  '  venue:{preset:"olympic", parts:{roof:"dome", screens:2, crowd:0.75}} mixes venue components.',
+];
+const BROADCAST_LEVER = [...EXHIBITION, '  broadcast: network | stadium | arcade | clean | { package?, sides?, names?, closeups?, accent? }   TV graphics'];
 const QUICK_LEVERS = {
   reach: () => ['  climb: true   the exit is the climb\'s top (without it, the trail\'s end)'],
   collect: () => ['  pickup: \'<word>\'   what lies along the way, one lower-case word (coin, key, star, gem, shell…)'],
@@ -913,6 +915,9 @@ const QUICK_LEVERS = {
   tabletop: () => [
     '  game: chess | checkers | a game of moves written out in the tabletop kernel\'s words (get_game_vocab({ id: \'tabletop\' }))',
     '  players: 0 (an exhibition) | 1 (you against the computer) | 2 (hot-seat)   level: easy | fair | hard   human: the player you are',
+    ...EXHIBITION,
+    '  duelists: two creator characters in seat order. Reuse athletes from a meet or contest via [{ ref }, { ref }],',
+    '    or give a hero spec or { mascot, kit? } per seat. The podiums follow edits. Omit for the board alone.',
     '  lift: holo (the default): the board projected between two podiums, each piece a hologram of its body; a move glides, a capture',
     '    is an attack and a piece destroyed, a promotion a pillar of light, CHECK and the end on the banners; the life points fall with',
     '    each piece lost and mate takes them to zero. The kernel is the referee; a euro, tile, card or round game stays on its own page',

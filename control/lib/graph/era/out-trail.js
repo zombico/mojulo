@@ -607,7 +607,7 @@ export function streamFaces(site, st) {
     for (let i = 0; i < n; i++) {
       const xa = mix(x0, x1, i / n), xb = mix(x0, x1, (i + 1) / n);
       out.push({ corners: [[xa, y - w, z(xa)], [xb, y - w, z(xb)], [xb, y + w, z(xb)], [xa, y + w, z(xa)]].map((p) => p.map(r5)), normal: [0, 0, 1], water: true,
-        fill: f0, cornerAlpha: [a0, a0, a0, a0].map(r5), group: 'trail:water' });
+        fill: f0, cornerAlpha: [a0, a0, a0, a0].map(r5), group: 'trail:water', ford: true });
     }
   }
   return out;
