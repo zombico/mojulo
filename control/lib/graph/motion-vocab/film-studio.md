@@ -175,6 +175,12 @@ control: 'beats'
   how many words and lines the time buys, and what a wait, a look, a turn and a cross spend). Once written the scene
   as played is counted exactly: past its budget it is advised (`over-budget`: how far over, how the seconds split
   between its lines, its crosses and the rest, and its dearest lines). Nothing is refused.
+- **The film's time.** `order.seconds` is how long the whole film may run, shared among its scenes and solved
+  again each time one is written. A written scene has spent what it plays; an unwritten one with `block.seconds`
+  holds them; the rest share what is left, each by its `block.weight` (1 where unsaid). So a scene that ran long
+  leaves the next less. The share is the brief's budget (`doctor.budget.from: 'film'`), the split is on the readout
+  (`order.time`), and a film past its time, or with nothing left for a scene still to write, is advised
+  (`over-time`, with the scenes furthest past the share they would have had).
 - **Reading the words back.** `film: { ref, read: 'scripts' }` answers the readout with `scripts` (each scene's
   script in the cut's order; an unwritten one has none) and `sheets` (each part's whole sheet, its points numbered
   as `shows` names them). A plain `{ ref }` read carries neither.

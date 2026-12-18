@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { sheetErrors, readSheet, pickPoints, SHEET, SHEET_KINDS } from './sheet.js';
 import { blockErrors, controlErrors, blockStep, blockOpen, CONTROLS } from './block.js';
 import { doctorBrief, cameraNotes, filmWords } from './doctor.js';
-import { speechCosts, solveBudget, spendOf, overBudget, BUDGET } from './budget.js';
+import { speechCosts, solveBudget, spendOf, overBudget, splitTime, BUDGET } from './budget.js';
 import { actScene } from '../actor/scene.js';
 import { filmOfOrder, orderErrors, orderBriefErrors } from '../film/order.js';
 import { filmErrors, sceneStamp, sceneScreenplay } from '../film/film.js';
@@ -316,5 +316,71 @@ describe('a scene\'s budget', () => {
     expect(ADVICE_HOME['over-budget']).toBe('script');
     const roomy = { ...W, order: { ...W.order, events: W.order.events.map((E) => (E.id === 'arrival' ? { ...E, block: { ...E.block, seconds: 120 } } : E)) } };
     expect(filmReadout(roomy, { ...played(roomy), arrival: { plan: { S, coverage: { shots: [] }, notes: [] } } }, {}).advice.some((a) => a.id === 'over-budget')).toBe(false);
+  });
+});
+
+describe('a film\'s time, shared among its scenes', () => {
+  // three events: the first two to write, the last the client's own script
+  const TIMED = { ...ORDER, seconds: 60 };
+  const write = (F, id, script) => ({ ...F, scenes: F.scenes.map((S) => (S.id === id ? { ...S, script } : S)) });
+
+  it('is the order\'s to give, in range, and kept with the film', () => {
+    expect(orderErrors(TIMED)).toEqual([]);
+    expect(orderErrors({ ...ORDER, seconds: 1 }).join()).toMatch(/seconds: how long the whole film may run/);
+    expect(filmOfOrder(TIMED).order.seconds).toBe(60);
+    expect(filmErrors({ ...filmOfOrder(TIMED), order: { ...filmOfOrder(TIMED).order, seconds: 'long' } }).join()).toMatch(/order\.seconds/);
+    expect(blockErrors({ weight: 2 })).toEqual([]);
+    expect(blockErrors({ weight: 0 })[0]).toMatch(/weight: how the scene's share/);
+    expect(splitTime(filmOfOrder(ORDER))).toBeNull();
+  });
+
+  it('gives a written scene what it plays, a scene with seconds of its own those, and shares the rest by weight', () => {
+    const F = filmOfOrder(TIMED);
+    // (parting is written by the client and plays 6 s: 54 s are left, shared evenly by the two to write)
+    const even = splitTime(F, { parting: 6 });
+    expect(even).toMatchObject({ seconds: 60, spent: 6, held: 0, left: 54 });
+    expect(even.scenes.map((R) => [R.id, R.state, R.seconds])).toEqual([['arrival', 'open', 27], ['reckoning', 'open', 27], ['parting', 'spent', 6]]);
+    expect(even.over).toBeUndefined();
+    // a weight leans the share; seconds of its own are held and never shared
+    const lean = splitTime(filmOfOrder({ ...TIMED, events: [{ ...ORDER.events[0], block: { weight: 2 } }, ...ORDER.events.slice(1)] }), { parting: 6 });
+    expect(lean.scenes.slice(0, 2).map((R) => R.seconds)).toEqual([36, 18]);
+    const held = splitTime(filmOfOrder({ ...TIMED, events: [{ ...ORDER.events[0], block: { seconds: 40 } }, ...ORDER.events.slice(1)] }), { parting: 6 });
+    expect(held).toMatchObject({ held: 40, left: 14 });
+    expect(held.scenes.map((R) => [R.state, R.seconds])).toEqual([['held', 40], ['open', 14], ['spent', 6]]);
+    // solved again as scenes are written: one that ran long leaves the next less, one that ran short more
+    const long = splitTime(write(F, 'arrival', 'ADA: You sold it.'), { arrival: 40, parting: 6 });
+    expect(long.scenes.find((R) => R.id === 'reckoning')).toMatchObject({ state: 'open', seconds: 14 });
+    expect(long.scenes.find((R) => R.id === 'arrival')).toMatchObject({ state: 'spent', seconds: 40, fair: 20 });
+    expect(splitTime(write(F, 'arrival', 'ADA: You sold it.'), { arrival: 10, parting: 6 }).scenes.find((R) => R.id === 'reckoning').seconds).toBe(44);
+    // past the whole it is said by how much, and an open scene has nothing
+    const over = splitTime(write(F, 'arrival', 'ADA: You sold it.'), { arrival: 70, parting: 6 });
+    expect(over).toMatchObject({ over: 16, left: -16 });
+    expect(over.scenes.find((R) => R.id === 'reckoning').seconds).toBe(0);
+  });
+
+  it('briefs an unwritten scene with its share of what is left, and says when the film is over or a scene is starved', () => {
+    const F = filmOfOrder(TIMED), rows = (W, secs) => Object.fromEntries(W.scenes.map((S) => [S.id, secs[S.id] !== undefined ? { plan: { S: actScene({ cast: { ada: {}, jon: {} }, script: 'ADA: Go.' }), coverage: { shots: [] }, notes: [] } } : { error: 'not played here' }]));
+    const D = doctorBrief(F, 'arrival', { played: { parting: 6 } });
+    expect(D.budget).toMatchObject({ seconds: 27, from: 'film', film: { seconds: 60, spent: 6, left: 54, open: 2 } });
+    expect(D.budget.says).toMatch(/The film has 60 s.*This scene's share is 27 s\. 27 s buys about \d+ words/);
+    // a scene with seconds of its own is briefed with those, not a share
+    const own = doctorBrief(filmOfOrder({ ...TIMED, events: [{ ...ORDER.events[0], block: { seconds: 12 } }, ...ORDER.events.slice(1)] }), 'arrival', { played: { parting: 6 } });
+    expect(own.budget).toMatchObject({ seconds: 12, from: 'seconds' });
+    // nothing left: the brief says so and asks for no line
+    const W = write(F, 'arrival', 'ADA: You sold it.');
+    const starved = doctorBrief(W, 'reckoning', { played: { arrival: 58, parting: 6 } });
+    expect(starved.budget).toMatchObject({ from: 'film', seconds: 0 });
+    expect(starved.budget.says).toMatch(/Nothing is left for this one/);
+    expect(starved.budget.words).toBeUndefined();
+    // the readout carries the split on the order and advises the film once it is past its time
+    const R = filmReadout(W, rows(W, { arrival: 1, parting: 1 }), {});
+    expect(R.order.time).toMatchObject({ seconds: 60 });
+    expect(R.advice.some((a) => a.id === 'over-time')).toBe(false);
+    const tight = { ...W, order: { ...W.order, seconds: 3 } }, T = filmReadout(tight, rows(tight, { arrival: 1, parting: 1 }), {});
+    const A = T.advice.find((a) => a.id === 'over-time');
+    expect(A.says).toMatch(/against its 3 s, [\d.]+ s over, and nothing is left for reckoning, still to write/);
+    expect(A.try).toMatch(/\/order\/seconds/);
+    expect(ADVICE_HOME['over-time']).toBe('script');
+    expect(filmBookHtml({ film: W, readout: R })).toMatch(/60 s for the whole film/);
   });
 });

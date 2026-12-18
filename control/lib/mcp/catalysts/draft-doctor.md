@@ -39,7 +39,7 @@ Add block.shows: {<who>:[n]}, the sheet points this scene is made of, n counted 
 
 ## @order
 
-Send forge_motion({film:{order:{cast,places,events,control}}}). cast.<who> is a ref or {persona|hero,sheet}. An event is {id,notes,block,who?,place?}. No dramaturgy yet: with it an unwritten event plays silent and is never briefed. Keep the film ref. Choose the camera before the words: patch /camera (classical, verite, oner and more on the film-studio card). Read 'doctor'.
+Send forge_motion({film:{order:{cast,places,events,control,seconds}}}). cast.<who> is a ref or {persona|hero,sheet}. An event: {id,notes,block,who?,place?}. seconds is the whole film's time, shared among scenes; block.weight leans a share. No dramaturgy yet: it directs unwritten events silent, unbriefed. Keep the ref. Choose the camera before the words: patch /camera (styles: film-studio card). Read 'doctor'.
 
 ## @doctor
 

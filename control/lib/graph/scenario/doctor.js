@@ -5,7 +5,8 @@
  * few points each character shows of a sheet that holds many more (sheet.js), how the scene will be shot, where it
  * sits among the others, and where to write it. It writes no line: the words are the writer's.
  *
- *   doctorBrief(F, id) → {
+ *   doctorBrief(F, id, { played? }) → {      (`played` { <scene id>: seconds }: what the written scenes play, so a
+ *                                        film's time is shared from what is really left)
  *     scene, notes,                      the event and the client's words for it
  *     control, step, says,               how much the person keeps (block.js CONTROLS), what this scene waits on
  *                                        (write | settle | theirs) and what to do about it, in a sentence
@@ -23,10 +24,12 @@
  *                                        (actor/coverage.js, camera-styles.js, notes.js, screenplay.js), said before the
  *                                        scene is written, not after; `faces` the words a line's face can be, where the
  *                                        style gives a face a shot (face-acting/emotions.js: any other word is a note)
- *     budget?: { seconds, lines, words, a, from, costs, says }
+ *     budget?: { seconds, lines?, words?, a?, from, costs?, film?, says }
  *                                        what the block's `seconds` or `lines` buy, solved on the scene's own clock
  *                                        for this cast (budget.js): an estimate before the words, counted exactly once
- *                                        they are written (the readout's `over-budget` advice)
+ *                                        they are written (the readout's `over-budget` advice). Where the block gives
+ *                                        no seconds and the order gives the film a time, the seconds are the scene's
+ *                                        share of what is left of it (`from: 'film'`, `film` the split it came from)
  *     drama?: { type, level, seconds, opens?, delays?, resolves?, pending?, withhold? },
  *                                        its beat of the order's dramaturgy (film/dramaturgy.js), where there is one
  *     grammar, method, try }             where the screenplay's grammar is, the stage of the method for this step
@@ -52,8 +55,8 @@ import { isDraft } from '../film/order.js';
 import { EMOTION_NAMES } from '../face-acting/emotions.js';
 import { sceneOrder } from '../film/film.js';
 import { pickPoints, sheetErrors, readSheet } from './sheet.js';
-import { blockStep, blockOpen, BLOCK_PARTS } from './block.js';
-import { speechCosts, solveBudget } from './budget.js';
+import { blockStep, blockOpen, BLOCK_PARTS, BLOCK } from './block.js';
+import { speechCosts, solveBudget, splitTime } from './budget.js';
 
 const OPENS = {
   wide: 'it opens wide on everyone: the room is seen before the first line, so the first line need not place it',
@@ -102,7 +105,7 @@ const SAYS = {
 };
 
 /** The brief one scene is written from (see the header) */
-export function doctorBrief(F, id) {
+export function doctorBrief(F, id, { played = {} } = {}) {
   const events = F.order?.events ?? [], i = events.findIndex((e) => e.id === id), n = F.scenes.findIndex((s) => s.id === id);
   if (i < 0 || n < 0) throw new Error(`doctor: '${id}' is not an event of this film's order (${events.map((e) => e.id).join(', ') || 'it was not made to an order'})`);
   const E = events[i], S = F.scenes[n], control = F.order.control ?? 'notes', block = E.block ?? {}, open = blockOpen(block), step = blockStep(control, block);
@@ -121,7 +124,16 @@ export function doctorBrief(F, id) {
       drama = { type: B.type, level: B.level, seconds: B.seconds, ...Object.fromEntries(['opens', 'delays', 'resolves', 'pending'].filter((k) => B[k].length).map((k) => [k, B[k]])), ...(B.withhold ? { withhold: true } : {}) };
     } catch { drama = null; }
   }
-  const budget = solveBudget(block, speechCosts(Object.fromEntries(E.who.map((w) => [w, { ...F.cast[w], ...S.cast?.[w] }]))));
+  // (the scene's own seconds first; else its share of what is left of the film's)
+  const costs = speechCosts(Object.fromEntries(E.who.map((w) => [w, { ...F.cast[w], ...S.cast?.[w] }])));
+  const split = block.seconds === undefined ? splitTime(F, played) : null, row = split?.scenes.find((R) => R.id === id && R.state === 'open');
+  let budget = solveBudget(block, costs);
+  if (row) {
+    const open = split.scenes.filter((R) => R.state === 'open').length, film = { seconds: split.seconds, spent: split.spent, held: split.held, left: split.left, open };
+    const how = `The film has ${split.seconds} s: the scenes written have spent ${split.spent} s${split.held ? ` and ${split.held} s are held by scenes with a time of their own` : ''}, which ${split.left < 0 ? `is ${-split.left} s past it, with` : `leaves ${split.left} s for`} ${open} scene${open === 1 ? '' : 's'} still to write.`;
+    if (row.seconds < BLOCK.seconds[0]) budget = { seconds: row.seconds, from: 'film', film, says: `${how} Nothing is left for this one: cut in the scenes written (the readout says which ran past their share), or ask the person for the time. Write no line into a scene with no time.` };
+    else { const B = solveBudget({ ...block, seconds: row.seconds }, costs); budget = { ...B, from: 'film', film, says: `${how} This scene's share is ${row.seconds} s. ${B.says}` }; }
+  }
   const said = Object.fromEntries(BLOCK_PARTS.filter((k) => !open.includes(k)).map((k) => [k, block[k].trim()]));
   // (a written neighbour gives the lines the join is made to: the last it says, or the first)
   const lines = (e) => (isDraft(F, e.id) ? [] : String(F.scenes.find((x) => x.id === e.id)?.script ?? '').split('\n').map((l) => l.trim()).filter(Boolean));

@@ -10,3 +10,4 @@
 - Say what a later unwritten event's block waits on instead of offering it for writing, and advise `unsettled` where a scene has lines on a block the person never agreed.
 - Add `film: { ref, read: 'scripts' }`: every script in the cut's order and every sheet, read back.
 - Add a scene's budget to its block: `seconds` (how long it may run) and `lines` (how many spoken lines). The brief solves it on the scene's own clock for its cast, into about how many words and lines the time buys; a written scene is counted as played and advised where it runs over (`over-budget`), with where its seconds go and its dearest lines.
+- Add a film's whole time to an order (`seconds`), shared among its scenes and solved again as each is written: a written scene has spent what it plays, a scene with seconds of its own holds them, the rest share what is left by `block.weight`. The next scene is briefed with its share, and a film past its time is advised (`over-time`).

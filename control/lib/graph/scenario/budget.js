@@ -21,9 +21,21 @@
  *   overBudget(block, S)           → { over?, extra?, spend, cut } | null: how far a played scene is past its block's
  *                                    seconds (`over`) or lines (`extra`), and how many lines would bring it back
  *
+ * THE FILM'S TIME — one total for the whole film (`order.seconds`), shared among its scenes and solved again each
+ * time one is written. A scene written has SPENT what it plays. An unwritten scene with seconds of its own HOLDS
+ * them. The rest are OPEN and share what is left, each by its block's `weight` (1 where unsaid): so a scene that ran
+ * long leaves the ones after it less, and one that ran short leaves them more. A scene's FAIR share is what it would
+ * have had before a word was written: what a written scene is measured against when the film runs over.
+ *
+ *   splitTime(F, played)           → { seconds, spent, held, left, over?, scenes: [{ id, state: 'spent' | 'held' |
+ *                                    'open', seconds, fair, weight? }] } | null (no `order.seconds`). `played`
+ *                                    { <scene id>: its seconds as played } for the scenes that play; a written scene
+ *                                    with none is counted at its fair share
+ *
  * Pure and deterministic.
  */
 import { actScene, TURN, LOOK, WALK } from '../actor/scene.js';
+import { isDraft } from '../film/order.js';
 
 /** how far past its seconds a scene plays before it is said; the shape short dialogue takes (words a sentence, words
  *  a line: what the scripts of scripts/spikes/draft-doctor ran to) */
@@ -96,4 +108,23 @@ export function overBudget(block, S) {
   let cut = 0, saved = 0;
   while (saved < over && cut < dear.length) { saved += dear[cut].seconds; cut += 1; }
   return { ...(over ? { over } : {}), ...(extra ? { extra } : {}), spend, cut: Math.max(cut, extra), dearest: dear.slice(0, 3) };
+}
+
+/** A film's whole time shared among its scenes (see the header) */
+export function splitTime(F, played = {}) {
+  const total = F.order?.seconds;
+  if (total === undefined) return null;
+  const events = F.order.events, weight = (E) => E.block?.weight ?? 1, own = (E) => E.block?.seconds;
+  // (fair: every scene unwritten, the ones with seconds of their own taking them first)
+  const ownSum = events.reduce((s, E) => s + (own(E) ?? 0), 0), freeW = events.reduce((s, E) => s + (own(E) === undefined ? weight(E) : 0), 0);
+  const fair = (E) => r2(own(E) ?? (Math.max(0, total - ownSum) * weight(E)) / freeW);
+  const rows = events.map((E) => {
+    if (!isDraft(F, E.id)) return { id: E.id, state: 'spent', seconds: r2(played[E.id] ?? fair(E)), fair: fair(E) };
+    if (own(E) !== undefined) return { id: E.id, state: 'held', seconds: own(E), fair: fair(E) };
+    return { id: E.id, state: 'open', weight: weight(E), fair: fair(E) };
+  });
+  const sum = (state) => r2(rows.reduce((s, R) => s + (R.state === state ? R.seconds : 0), 0));
+  const spent = sum('spent'), held = sum('held'), left = r2(total - spent - held), openW = rows.reduce((s, R) => s + (R.state === 'open' ? R.weight : 0), 0);
+  for (const R of rows) if (R.state === 'open') R.seconds = r2((Math.max(0, left) * R.weight) / openW);
+  return { seconds: total, spent, held, left, ...(spent + held > total + BUDGET.slack ? { over: r2(spent + held - total) } : {}), scenes: rows };
 }

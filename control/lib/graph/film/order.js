@@ -37,11 +37,11 @@ import { stageOrder } from '../shoot/blocking.js';
 import { direct } from '../shoot/director.js';
 import { READ_PAD } from '../persona/read.js';
 import { sheetErrors } from '../scenario/sheet.js';
-import { blockErrors, controlErrors } from '../scenario/block.js';
+import { blockErrors, controlErrors, filmSecondsErrors } from '../scenario/block.js';
 export const DELIVERIES = Object.freeze(['animatic', 'film']);
-export const ORDER_KEYS = Object.freeze(['title', 'from', 'for', 'cast', 'places', 'events', 'look', 'deliver', 'dramaturgy', 'control']);
+export const ORDER_KEYS = Object.freeze(['title', 'from', 'for', 'cast', 'places', 'events', 'look', 'deliver', 'dramaturgy', 'control', 'seconds']);
 export const EVENT_KEYS = Object.freeze(['id', 'notes', 'place', 'who', 'props', 'script', 'cinematic', 'moment', 'block']);
-export const BRIEF_KEYS = Object.freeze(['from', 'for', 'deliver', 'events', 'dramaturgy', 'control']);
+export const BRIEF_KEYS = Object.freeze(['from', 'for', 'deliver', 'events', 'dramaturgy', 'control', 'seconds']);
 // (`filmed`: its Blender pack is made, no video yet; `shot`: filmed in mojulo, a video; `rendered`: Blender's render)
 export const ORDER_STATES = Object.freeze(['unwritten', 'written', 'boarded', 'approved', 'cut', 'filmed', 'shot', 'rendered']);
 const WORD = /^[a-z][a-z0-9_-]{0,31}$/;
@@ -65,7 +65,7 @@ export function orderErrors(O) {
   }
   // (a place is a world the client has, by ref, or one asked for in words: film.js setErrors reads it as a film's set)
   if (O.places !== undefined && (!isPlain(O.places) || Object.entries(O.places).some(([id, V]) => !WORD.test(id) || !(typeof V === 'string' ? V : isPlain(V))))) errs.push('places: { <id>: <a stored world\'s ref> | { words } | { cube, show } }: the client\'s geocubes, levels and rooms, or a place asked for, each named by a word');
-  errs.push(...controlErrors(O.control));
+  errs.push(...controlErrors(O.control), ...filmSecondsErrors(O.seconds));
   if (O.deliver !== undefined && !DELIVERIES.includes(O.deliver)) errs.push(`deliver: ${DELIVERIES.join(' | ')} (what the client wants back: the boards cut as a video, or the film, shot in mojulo or rendered in Blender)`);
   for (const k of ['from', 'for', 'title']) if (O[k] !== undefined && (typeof O[k] !== 'string' || !O[k].trim())) errs.push(`${k}: words`);
   if (!Array.isArray(O.events) || !O.events.length) errs.push('events: [{ id, notes: \'<what happens>\', place?, who? }], one at least: each is a scene of the cutscene');
@@ -125,7 +125,7 @@ export function filmOfOrder(O, { kindOf = () => 'hero' } = {}) {
       } : { script: E.script ?? draftScript(E.notes) }),
     })),
     edit: { order: O.events.map((E) => E.id) },
-    order: { ...(O.dramaturgy ? { dramaturgy: O.dramaturgy } : {}), ...(O.from ? { from: O.from } : {}), ...(O.for ? { for: O.for } : {}), deliver: O.deliver ?? 'animatic', ...(O.control ? { control: O.control } : {}), events },
+    order: { ...(O.dramaturgy ? { dramaturgy: O.dramaturgy } : {}), ...(O.from ? { from: O.from } : {}), ...(O.for ? { for: O.for } : {}), deliver: O.deliver ?? 'animatic', ...(O.control ? { control: O.control } : {}), ...(O.seconds !== undefined ? { seconds: O.seconds } : {}), events },
   });
 }
 
@@ -135,7 +135,7 @@ export function orderBriefErrors(B, F) {
   const errs = [], extra = Object.keys(B).filter((k) => !BRIEF_KEYS.includes(k));
   if (extra.length) errs.push(`order takes ${BRIEF_KEYS.join(', ')} (not ${extra.join(', ')})`);
   if (!DELIVERIES.includes(B.deliver)) errs.push(`order.deliver: ${DELIVERIES.join(' | ')}`);
-  errs.push(...controlErrors(B.control, 'order.control'));
+  errs.push(...controlErrors(B.control, 'order.control'), ...filmSecondsErrors(B.seconds, 'order.seconds'));
   if (Array.isArray(B.events)) B.events.forEach((E, i) => { if (isPlain(E) && E.block !== undefined) errs.push(...blockErrors(E.block, `order.events[${i}].block`, sheetSizes(F?.cast, E.who))); });
   if (!Array.isArray(B.events) || !B.events.length || B.events.some((E) => !isPlain(E) || typeof E.id !== 'string' || typeof E.notes !== 'string' || !Array.isArray(E.who))) errs.push('order.events: [{ id, notes, place?, who }], the client\'s events');
   else { const ids = new Set((Array.isArray(F?.scenes) ? F.scenes : []).map((S) => S?.id)); for (const E of B.events) if (!ids.has(E.id)) errs.push(`order.events: event '${E.id}' has no scene (a scene of that id plays it)`); }
@@ -171,5 +171,5 @@ export function orderReadout(F, scenes, { made = {}, progress = null } = {}) {
   });
   const reached = (s) => ORDER_STATES.indexOf(s) >= ORDER_STATES.indexOf(want);
   const waiting = events.filter((e) => !reached(e.state)).map((e) => e.id);
-  return { ...(B.from ? { from: B.from } : {}), ...(B.for ? { for: B.for } : {}), deliver: B.deliver, ...(B.control ? { control: B.control } : {}), events, waiting, ready: waiting.length === 0 };
+  return { ...(B.from ? { from: B.from } : {}), ...(B.for ? { for: B.for } : {}), deliver: B.deliver, ...(B.control ? { control: B.control } : {}), ...(B.seconds !== undefined ? { seconds: B.seconds } : {}), events, waiting, ready: waiting.length === 0 };
 }

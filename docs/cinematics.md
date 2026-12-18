@@ -623,6 +623,11 @@ agent's or the person's. It hands the writer one scene's worth of what the film 
   seconds become the words and lines the writer may spend, an estimate (`doctor.budget`). After them the scene as
   played is counted exactly and set against the budget (`over-budget`): how far over, where the seconds go, the
   lines that cost most.
+- **The film's time is shared** (`budget.js` `splitTime`). An order's `seconds` is one total for the whole film. A
+  written scene has spent what it plays, an unwritten one with seconds of its own holds them, and the rest share
+  what is left by their blocks' `weight`. It is solved again at every read, so the brief of the next scene is given
+  what is really left, and a film past its time is advised with the scenes that ran furthest past their share
+  (`over-time`).
 - **Read back.** `film: { ref, read: 'scripts' }` returns every script in the cut's order and every sheet
   (`filmWords`): what the joins are mended from.
 
