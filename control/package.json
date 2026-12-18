@@ -109,6 +109,9 @@
     "scripts/mould.mjs",
     "scripts/print-bed.mjs",
     "scripts/print-latch.mjs",
+    "scripts/gripper-study.mjs",
+    "scripts/cartesian-sort.mjs",
+    "scripts/arm-sort.mjs",
     "public/vendor/**"
   ],
   "scripts": {

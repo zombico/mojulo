@@ -1,0 +1,5 @@
+{
+ "pickup": -99, "home": 0,
+ "bins":[{"id":"A","x":-22,"maxWidth":26},{"id":"B","x":37,"maxWidth":34},{"id":"C","x":96,"maxWidth":42}],
+ "items":[{"id":"01","size":[40,32,36],"grams":100},{"id":"02","size":[24,28,32],"grams":60},{"id":"03","size":[32,30,38],"grams":80}]
+}

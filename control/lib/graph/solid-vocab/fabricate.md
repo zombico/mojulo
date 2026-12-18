@@ -147,3 +147,7 @@ Use the existing fabricator first. Check its strategy, inventory, provenance, fi
 Use one fit convention per need. `clearance` is the per-side distance in mm. `diametral` is twice that distance. A named `fit` reads the mechanical library with optional diametral `fitAdd`. A running fit of 0.30 mm corresponds to 0.15 mm per side. Print a gauge on the target machine before committing to a batch.
 
 The same hashed parts and counts can feed a mould study. Add an explicit mould layout and ports to design.json and run `mojulo script mould parts/design.json tool`. Ordinary planning creates no meshes or machine files. These mechanisms are simulations without physical validation or load ratings.
+
+For opposed slides use a linear transmit need tagged `twin-rack`. The OEM plan
+emits one spur gear and two matching racks. For the pick composer, see
+[the gripper study](../tooling/gripper.md) for packaging and motion checks.
