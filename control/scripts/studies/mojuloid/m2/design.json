@@ -1,0 +1,8 @@
+{
+  "halfTrackMm": 102,
+  "pitchInsetMm": 32,
+  "rollSeatX": -115,
+  "densityKgM3": 2700,
+  "allowanceKg": 0.65,
+  "candidate": "../rs04.json"
+}

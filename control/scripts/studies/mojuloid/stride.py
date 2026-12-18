@@ -16,7 +16,7 @@ def build(kg,lean,dt):
 def smooth(u):
     u=min(1,max(0,u))
     return u**3*(10-15*u+6*u*u)
-def plan(m,kg,lean,n=6,T=1.,step=.115,track=.106,ds=.46):
+def plan(m,kg,lean,n=6,T=1.,step=.115,track=.106,ds=.46,hip_spacing=s):
     # Mid-stance pressure transfers, followed by a level-foot swing.
     N=round((4.4+n*T+ds*T)/B)+1
     ts=np.arange(N)*B
@@ -48,7 +48,7 @@ def plan(m,kg,lean,n=6,T=1.,step=.115,track=.106,ds=.46):
     def ik(xy,ft):
         ref.qpos[:7]=[*xy,height,cos(lean/2),0,-sin(lean/2),0]
         for i,sign in enumerate([1,-1]):
-            dx,dy,dz=ft[i]-[xy[0],xy[1]+sign*s,height]
+            dx,dy,dz=ft[i]-[xy[0],xy[1]+sign*hip_spacing,height]
             roll=atan2(dy,-dz);v=hypot(dy,dz)
             knee=acos((dx*dx+v*v-l1*l1-l2*l2)/(2*l1*l2))
             pitch=-atan2(dx,v)-atan2(l2*sin(knee),l1+l2*cos(knee))
@@ -90,12 +90,19 @@ def plan(m,kg,lean,n=6,T=1.,step=.115,track=.106,ds=.46):
         com+=preview(zmp-cop)
     return ts,q,v,ff,W,feet
 plans={}
-def run(kg=5,control=True,adaptive=True,dt=.002,push=0,onset=3.24,gain=.35,decay=.18,sample=None,**options):
+def run(kg=5,control=True,adaptive=True,dt=.002,push=0,onset=3.24,gain=.35,decay=.18,sample=None,package=None,**options):
     lean=.09
-    m=mj.MjModel.from_xml_string(build(kg,lean,dt));d=mj.MjData(m)
+    xml=build(kg,lean,dt)
+    if package is not None:
+        xml,options["hip_spacing"]=package(xml,lean)
+    m=mj.MjModel.from_xml_string(xml);d=mj.MjData(m)
+    supported_kg=sum(m.body_mass) if package is not None else 44+kg
     key=(kg,lean,dt,tuple(sorted(options.items())))
-    if key not in plans:plans[key]=plan(m,kg,lean,**options)
-    ts,q,v,ff,W,feet=plans[key]
+    if package is None:
+        if key not in plans:plans[key]=plan(m,kg,lean,**options)
+        ts,q,v,ff,W,feet=plans[key]
+    else:
+        ts,q,v,ff,W,feet=plan(m,kg,lean,**options)
     d.qpos[:]=q[0];mj.mj_forward(m,d)
     idx=m.actuator_trnid[:,0]-1
     kp=np.array([1900,1800,1700,2200,1750,380,290]*2)
@@ -129,7 +136,7 @@ def run(kg=5,control=True,adaptive=True,dt=.002,push=0,onset=3.24,gain=.35,decay
             err=d.qpos[:2]-goal[:2];de=d.qvel[:2]-speed[:2]
             shift=np.clip(1.9*err+.49*de,[-.072,-.043],[.072,.043])
             for j in range(2):
-                F=(44+kg)*9.81*support[j]
+                F=supported_kg*9.81*support[j]
                 tau[7*j+3]+=F*shift[0]
                 tau[7*j+4]-=F*shift[1]
         d.xfrc_applied[1,1]=push if round(onset/dt)<=tick<round((onset+.1)/dt) else 0

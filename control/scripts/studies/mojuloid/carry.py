@@ -3,7 +3,7 @@ from pathlib import Path
 import numpy as np
 import mujoco as mj
 from xml.etree.ElementTree import Element,SubElement as add,tostring
-r=json.load(open('rig.json'))
+r=json.loads(Path(__file__).with_name('rig.json').read_text())
 a,b=r['upper'],r['fore']
 w,s=r['shoulder'],r['hip']
 z=r['ankle']+r['thigh']+r['shin']
