@@ -63,3 +63,50 @@ approximation to the craft shelf shell. The allowance expands the boxes
 along each axis for the shell check and sets a pairwise separation threshold.
 It is not a wall thickness or a certified fit. Stacked proposals use a fixed
 board orientation. Only the three candidate volumes are included.
+
+### Enclosure and exploded view
+
+From control with manifold-3d installed, give the exporter a fresh directory.
+
+```sh
+node scripts/studies/product/enclosure.mjs /tmp/d4-study
+cd scripts/studies/product/view
+npm install
+node build.mjs /tmp/d4-study D4-Enclosure.html
+```
+
+Open the offline HTML in a WebGPU browser. Append `?gl` to request WebGL 2.
+Service plays the lid, loaded carrier and battery removal sequence.
+Tooling displays each shell between its core and cavity.
+
+`solveEnclosure` searches section heights against padded module boxes.
+The shell follows the craft shelf station profile with a neutral seam and
+a brushed crown. Post positions and carrier dimensions assume the D4 stack.
+Check the returned collisions and service report before using a result.
+Use a short-lived WASM process for export and release returned solids.
+D4 Pro enclosure fit study | mm, Z up, seam at Z=0
+
+Open D4-Enclosure.html offline. Select Service and press Play to see the
+removal order. The airframe and board details are illustrations. Only the
+three casing parts are fabrication candidates. Electrical values are
+precomputed scenario estimates, independent of the geometry.
+
+upper.stl, lower.stl and bridge.stl share assembly coordinates. The two
+3MF layouts contain these same three parts on 220 x 220 mm beds. Shells
+are seam down, bridge feet down. Check overhangs, supports, bridging,
+bed clips and brim space in your slicer. Only 5 mm nominal end margins.
+No slicing, printer profile, toolpaths or physical fit tests included.
+
+The 2.2 mm inset is along section axes and varies in normal thickness.
+0.7 mm clearance applies to component boxes against the empty interior.
+The pads and runners intentionally touch components. The 3.3 mm bores
+are alignment studies. Fastening, board and battery restraint, real plug
+positions, wire bend radii, cooling and airframe mounts remain unresolved.
+The 90 mm vertical battery sweep assumes the lid, bridge and electronics
+have been removed and cables disconnected. Check actual components.
+
+study-*.stl are exploratory tooling halves, lower master rotated 180 degrees
+around X. Six axial separation samples only. No draft analysis, shrinkage,
+tool tolerances, gates, ejection, heat, pressure or flow validation.
+See report.json for results and assembly.json for viewer inputs.
+Simulation only. Independently test before use. No flight or production approval.
