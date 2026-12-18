@@ -319,7 +319,7 @@ export function registerCreateCharacterTools() {
         entry: { type: 'string' },
         rig: { type: 'string', enum: ['auto'] },
         licence: {},
-        spec: { type: 'object', description: "The body's own knobs, per its card (`layered` for hero and creature, `animal` for animal). For fitted adult realistic heroes, see the fit-sand-surface catalyst for sandSurface." },
+        spec: { type: 'object', description: "Body knobs: `layered` (hero/creature), `animal`; for adult realistic sandSurface see fit-sand-surface catalyst." },
         title: { type: 'string', description: 'Title for the resulting sketch artifact.' },
         ref: { type: 'string', description: 'Optional stable sketch ref.' },
         folder_ref: { type: 'string', description: 'Optional sketch folder to file under.' },
