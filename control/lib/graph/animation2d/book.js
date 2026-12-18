@@ -25,16 +25,17 @@ ${list(
   Object.entries(bible.cast),
   ([name, c]) => `<section><b>${h(name)} · ${h(c.revision)}</b><p>${h(c.identity)}</p>
 <details><summary>Model sheet and registration</summary>${list(c.parts ?? [], (p) => `<p><b>${h(p.part)}</b> &nbsp; ${h(p.design)}. ${h(p.rule)}</p>`)}
-${list(Object.entries(c.views), ([k, v]) => `<p><b>${h(k)}</b> &nbsp; ${h(v.brief)}</p>`)}</details></section>`,
+${list(Object.entries(c.views??{}), ([k, v]) => `<p><b>${h(k)}</b> &nbsp; ${h(v.brief)}</p>`)}</details></section>`,
 )}
 ${list(bible.motion ?? [], (m) => `<p>${h(m)}</p>`)}
 <h2>02 / Exposure sheets</h2>
 ${list(plan.events, (e, i) => {
   const src = order.events[i];
-  return `<section><small>${h(e.id)} / ${src.frames} frames / ${h(src.camera)} / ${h(src.place)}</small>
+  return `<section><small>${h(e.id)} / ${src.frames} frames / ${h(src.camera)} / ${h(src.place)}${e.look ? ' · '+h(e.look) : ''}</small>
 <p>${h(src.notes)}</p>${list(src.lines ?? [], (l) => `<p><code>[${h(l.start)}, ${h(l.end)})</code> &nbsp; ${h(l.text)}</p>`)}
 <b>${e.assetsReady ? 'Inventory covered' : 'Waiting for ' + h(e.waiting.join(', '))}</b>
-${e.shots ? list(e.shots, (s) => `<p><code>[${s.start}, ${s.end})</code> &nbsp; <b>${h(s.camera)}</b> · ${h(s.place ?? 'No plate')} · ${h(s.light?.mode ?? 'Unlit cel')}</p>`) : ''}
+${e.shots ? list(e.shots, (s) => `<p><code>[${s.start}, ${s.end})</code> &nbsp; <b>${h(s.camera)}</b>${s.rigRegister?' · rig '+h(s.rigRegister):''} · ${h(s.place ?? 'No plate')} · ${h(s.light?.mode ?? 'Unlit cel')}${s.look ? ' · '+h(s.look) : ''}</p>`) : ''}
+${list(e.rigs??[], r=>`<p><code>[${r.start}, ${r.end})</code> ${h(r.who)} · ${h(r.clip)} · ${h(r.register??e.rigRegister??r.native??'cel')} · ${h(r.ref)}</p>`)}
 <details><summary>${e.exposures.length} holds</summary>${list(e.exposures, (x) => `<p><code>[${x.start}, ${x.end}) &nbsp; ${h(x.layers.join(' + '))}</code></p>`)}</details></section>`;
 })}
 <h2>03 / Asset desk</h2>

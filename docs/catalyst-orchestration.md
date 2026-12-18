@@ -319,3 +319,5 @@ This result supports reducing bespoke instructions for locating existing rules a
 [Study 32](cosmos-resonances.md) inventories the existing Cosmos combinations and compares declared intent with compiled companions.
 
 [Studies 33–36 handoff](catalyst-handoff-33-36.md) covers branch experiments, evidence collection, rail detection and fresh-session evaluation.
+
+[Follow-up evidence and evaluation plan for Studies 33–36](catalyst-studies-33-36.md)

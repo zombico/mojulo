@@ -16,7 +16,7 @@ def build(kg,lean,dt):
 def smooth(u):
     u=min(1,max(0,u))
     return u**3*(10-15*u+6*u*u)
-def plan(m,kg,lean,n=6,T=1.,step=.115,track=.106,ds=.46,hip_spacing=s,ankle_height=r['ankle']):
+def support_path(n,T,step,track,ds,ankle_height):
     # Mid-stance pressure transfers, followed by a level-foot swing.
     N=round((4.4+n*T+ds*T)/B)+1
     ts=np.arange(N)*B
@@ -41,6 +41,11 @@ def plan(m,kg,lean,n=6,T=1.,step=.115,track=.106,ds=.46,hip_spacing=s,ankle_heig
     def preview(pressure):
         v=np.arange(-250,251)*B;K=np.exp(-abs(v)*math.sqrt(9.81/.85));K/=K.sum()
         return np.stack([np.convolve(np.pad(c,250,mode='edge'),K,'valid') for c in pressure.T],axis=1)
+    return ts,W,feet,zmp,preview
+
+def plan(m,kg,lean,n=6,T=1.,step=.115,track=.106,ds=.46,hip_spacing=s,ankle_height=r['ankle']):
+    ts,W,feet,zmp,preview=support_path(n,T,step,track,ds,ankle_height)
+    N=len(ts)
     ref=mj.MjData(m)
     l1,l2=r['thigh'],r['shin']
     height=.791+(ankle_height-r['ankle'])
