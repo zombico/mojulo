@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Vexar · House lighting</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #111517;
+      color: #f3eee5;
+      font:
+        15px/1.45 system-ui,
+        sans-serif;
+    }
+    main {
+      max-width: 1660px;
+      width: 94%;
+      margin: auto;
+      padding: 24px 0 48px;
+    }
+    header,
+    section,
+    nav,
+    footer,
+    .bar,
+    figcaption {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    header {
+      border-bottom: 1px solid #374143;
+      padding-bottom: 18px;
+    }
+    small,
+    b,
+    figcaption {
+      font:
+        600 11px/1.4 ui-monospace,
+        monospace;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+    }
+    b,
+    .lit {
+      color: #f5c481;
+    }
+    small,
+    figcaption,
+    footer {
+      color: #a6b5b5;
+    }
+    h1 {
+      font:
+        normal clamp(30px, 3.5vw, 53px)/1.05 Georgia,
+        serif;
+      letter-spacing: -0.035em;
+      margin: 6px 0 0;
+    }
+    nav {
+      justify-content: start;
+      gap: 6px;
+      margin: 19px 0 24px;
+    }
+    button {
+      font: inherit;
+      font-size: 14px;
+      border-radius: 6px;
+      border: 1px solid #384042;
+      padding: 8px 13px;
+      color: #d0d9d9;
+      background: #1a2022;
+      cursor: pointer;
+    }
+    button:hover {
+      border-color: #e5c292;
+    }
+    button[aria-pressed='true'] {
+      background: #f4cc92;
+      color: #171d1e;
+      border-color: transparent;
+    }
+    h2 {
+      font:
+        normal 25px/1.2 Georgia,
+        serif;
+      margin: 6px 0;
+    }
+    .bar {
+      justify-content: start;
+      gap: 5px;
+    }
+    article {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin: 14px 0 18px;
+    }
+    figure {
+      margin: 0;
+      position: relative;
+    }
+    figcaption {
+      padding: 0 0 8px;
+    }
+    img {
+      display: block;
+      width: 100%;
+      aspect-ratio: 1.6;
+      border-radius: 5px;
+    }
+    p {
+      margin: 5px 0 15px;
+      max-width: 920px;
+      color: #d4dada;
+    }
+    footer {
+      border-top: 1px solid #384042;
+      padding-top: 15px;
+      font-size: 13px;
+    }
+    #wipe {
+      position: relative;
+      max-width: 1100px;
+      margin: 16px auto;
+    }
+    #over {
+      position: absolute;
+      inset: 0;
+      clip-path: inset(0 0 0 50%);
+    }
+    #line {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 2px;
+      background: #fff;
+    }
+    #line:before {
+      content: '↔';
+      font-size: 21px;
+      color: #202526;
+      background: white;
+      padding: 2px 7px;
+      border-radius: 20px;
+      position: absolute;
+      top: 50%;
+      transform: translate(-50%, -50%);
+    }
+    input {
+      position: absolute;
+      inset: 0;
+      cursor: ew-resize;
+      width: 100%;
+      margin: 0;
+      height: 100%;
+      opacity: 0;
+    }
+    #wipe:focus-within {
+      outline: 2px solid #f4cc92;
+    }
+    #wipe b {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      background: #141718d9;
+      padding: 6px 10px;
+      border-radius: 3px;
+      color: white;
+    }
+    #wipe b + b {
+      right: 12px;
+      left: auto;
+      color: #f4cc92;
+    }
+    [hidden] {
+      display: none !important;
+    }
+    details {
+      color: #a6b5b5;
+      margin-top: 14px;
+      font-size: 13px;
+    }
+    summary {
+      cursor: pointer;
+    }
+    @media (max-width: 720px) {
+      article {
+        grid-template-columns: 1fr;
+      }
+      button {
+        padding: 7px 9px;
+        font-size: 13px;
+      }
+      nav {
+        margin: 14px 0;
+      }
+      main {
+        padding-top: 16px;
+      }
+    }
+  </style>
+  <main>
+    <header>
+      <div>
+        <b>MOJULO &nbsp; / &nbsp; VEXAR</b>
+        <h1>House lighting</h1>
+      </div>
+      <small>09 studies &nbsp; · &nbsp; No light settings in the recipes</small>
+    </header>
+    <nav aria-label="Scenes"></nav>
+    <section>
+      <div>
+        <small id="kind"></small>
+        <h2></h2>
+      </div>
+      <div class="bar"><button id="pair">Side by side</button><button id="slide">Wipe</button></div>
+    </section>
+    <article>
+      <figure>
+        <figcaption id="old"></figcaption>
+        <img />
+      </figure>
+      <figure>
+        <figcaption id="fresh" class="lit"></figcaption>
+        <img />
+      </figure>
+    </article>
+    <div id="wipe" hidden>
+      <img /><img id="over" />
+      <div id="line"></div>
+      <b>Before</b><b>After</b><input type="range" value="50" aria-label="Comparison boundary" />
+    </div>
+    <p id="note"></p>
+    <footer>
+      <div class="bar">
+        <button id="prev" aria-label="Previous">←</button><button id="next" aria-label="Next">→</button
+        ><small id="index"></small>
+      </div>
+      <span id="method"></span>
+    </footer>
+    <details>
+      <summary>How the comparisons were made</summary>
+      <p>
+        The first seven pairs use the World page renderer. The original has the automatic pass disabled. The new
+        preview inherits house lighting. Each pair uses the same geometry, material inputs and camera. The figure
+        and town shots use a static pose and omit interactive walkers. The studio grid, model facets and room
+        details are part of the original scenes.
+      </p>
+      <p>
+        The final two pairs are WebGPU studies. Both use the same studio light. The left uses the direct renderer
+        with ambient fill and cast shadows. The right adds the live room field, including indirect colour and
+        contact visibility. The wolf is a surface sampling of the layered mesh. These are still captures, so there
+        is no device or GPU requirement for this viewer.
+      </p>
+    </details>
+  </main>
+  <script>
+    const plates=/*plates*/;
+    const $=s=>document.querySelector(s);
+    let at=0;
+    function show(i){
+     at=(i+plates.length)%plates.length;
+     const p=plates[at];
+     [...$('nav').children].forEach((b,j)=>b.setAttribute('aria-pressed',j===at));
+     $('#kind').textContent=p.field?'WebGPU · Field study':'World · Default preview';
+     $('h2').textContent=p.title+'  /  '+p.sub;
+     $('#index').textContent=String(at+1).padStart(2,'0')+'  /  09';
+     $('#old').textContent=p.field?'Before · Direct + ambient':'Before · Original';
+     $('#fresh').textContent=p.field?'After · Room field':'After · Automatic house lighting';
+     $('#note').textContent=p.note;
+     $('#method').textContent=p.field?'Same studio light and samples · Field off / on':'Same recipe and camera · Automatic pass off / on';
+     document.querySelectorAll('img').forEach((im,j)=>{im.src=p.images[j%2];im.alt=p.title+(j%2?' after':' before')});
+    }
+    plates.forEach((p,i)=>{const b=document.createElement('button');b.textContent=p.title;b.onclick=()=>show(i);$('nav').append(b)});
+    function mode(w){$('article').hidden=w;$('#wipe').hidden=!w;$('#pair').setAttribute('aria-pressed',!w);$('#slide').setAttribute('aria-pressed',w)}
+    $('#pair').onclick=()=>mode(false);$('#slide').onclick=()=>mode(true);
+    $('#prev').onclick=()=>show(at-1);$('#next').onclick=()=>show(at+1);
+    $('input').oninput=e=>{const x=e.target.value+'%';$('#line').style.left=x;$('#over').style.clipPath='inset(0 0 0 '+x+')'};
+    document.onkeydown=e=>{if(e.target.tagName==='INPUT')return;if(e.key==='ArrowRight')show(at+1);if(e.key==='ArrowLeft')show(at-1)};
+    show(0);mode(false);
+  </script>
+</html>

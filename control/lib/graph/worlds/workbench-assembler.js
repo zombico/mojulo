@@ -105,7 +105,12 @@ function bakeOriented(item, baseLight = WORKBENCH_LIGHT, index = null) {
   // (the unshaded light's `flat` marker kept on the relit copy: without it a material face's own ambient and diffuse
   // come back, normal-dependent, and a mirrored or turned part bakes shaded where its twin is raw albedo)
   const relit = isIdentity ? null : makeLight({ direction: matVec(transpose(A), baseLight.dir), ambient: baseLight.ambient, diffuse: baseLight.diffuse, bands: baseLight.bands });
-  const light = isIdentity ? baseLight : baseLight.flat ? { ...relit, flat: true } : relit;
+  // House channels and ground must rotate with the world when baking in part coordinates.
+  const light = isIdentity ? baseLight : baseLight.house ? {
+    ...baseLight,dir:relit.dir,toLight:relit.toLight,
+    up:matVec(transpose(A),baseLight.up??[0,0,1]),
+    ...(baseLight.fillToLight?{fillToLight:matVec(transpose(A),baseLight.fillToLight)}:{}),
+  } : baseLight.flat ? { ...relit, flat: true } : relit;
   const s = Number.isFinite(item.scale) ? item.scale : 1;
   return lowerObjectFaces(source, light).map((f) => {
     const out = {
