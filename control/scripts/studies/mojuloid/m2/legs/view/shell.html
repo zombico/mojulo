@@ -1,0 +1,55 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mojuloid M2 · Lower assembly</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f5f0;color:#212830;font:14px system-ui}
+header,nav,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:6px}
+header{padding:15px 3%;border-bottom:1px solid #ddd}strong{letter-spacing:5px}
+button{background:transparent;border:1px solid #c5ccc9;color:inherit;border-radius:20px;padding:9px 15px;font:600 13px system-ui;cursor:pointer}
+.active{background:#233435;color:white}main{height:calc(100dvh - 69px);display:grid;grid-template-columns:minmax(0,1fr) 330px}
+section{position:relative;background:radial-gradient(ellipse at 60% 25%,#eef2ef,#bdc9ca);overflow:hidden}
+canvas{display:block;width:100%;height:100%;touch-action:none}article{position:absolute;top:5%;left:5%;pointer-events:none}
+small,output{font:11px monospace;letter-spacing:1px;text-transform:uppercase}h1{font-size:37px;letter-spacing:-1.5px;margin:5px 0}
+footer{position:absolute;bottom:4%;left:5%;width:90%;font-size:12px}aside{padding:25px;overflow:auto}
+p{line-height:1.5;color:#50585a;font-size:13px}.row{font-size:13px;margin:12px 0}input{width:100%;accent-color:#b4551e}
+aside small{color:#a04b20}h2{margin:5px 0 10px;font-size:24px;letter-spacing:-1px}hr{border:0;border-top:1px solid #d1d6d4;margin:18px 0}
+.note{background:#ece6d9;padding:12px;border-radius:7px}a{color:#295757}i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:8px}
+@media(max-width:800px){main{display:block}section{height:52vh;min-height:360px}header{flex-wrap:wrap}nav{order:3;width:100%}button{padding:7px 10px}h1{font-size:26px}}
+</style><body>
+<style>
+section{background:radial-gradient(ellipse at 52% 36%,#f7f7f2,#c0cece 86%)}
+.pad{display:grid;grid-template-columns:1fr 1fr;gap:3px;width:45%;text-align:center}
+.pad span{border-radius:5px;padding:10px 2px;background:#e0e6e5;font:12px monospace}
+.pad span:nth-child(-n+2){border-radius:16px 16px 5px 5px}
+h1{font-size:32px}#play{width:100%}#inspect{display:none}
+@media(max-width:800px){h1{font-size:20px}header button{padding:7px}article{top:3%;left:3%}aside nav{order:initial}}
+</style><body>
+<header><strong>MOJULO</strong><nav><button class="active">Assembly</button><button>Carry</button><button>Push</button><button>Sole</button></nav><button id="reset">Reset view</button></header>
+<main><section><canvas id="art"></canvas><article><small>M2 &nbsp; / &nbsp; 02</small><h1>Lower body</h1></article>
+<footer><span>Orbit · Drag &nbsp; / &nbsp; Zoom · Scroll</span><small id="api">Loading…</small></footer></section>
+<aside><small>MOJULOID &nbsp; / &nbsp; Design study</small><h2 id="title">Hip to ground</h2>
+<div id="info"><p>Ten RobStride 04 candidates drive the pelvis, knees and two-axis ankles. Select Carry to see the 10 kg payload trial.</p>
+<div class="row">Joint spacing at hips<b>204 mm</b></div>
+<div class="row">Knee to ankle<b>408.2 mm</b></div>
+<div class="row">Ankle axis height<b>108 mm</b></div>
+<div class="row">Estimated robot mass<b id="mass"></b></div>
+<p>Steel-grey thigh links and teal shins use the K1 bolt patterns. Each orange ankle bracket carries a forefoot roll motor.</p></div>
+<div id="motion" hidden>
+<label class="row" for="time">Replay <output id="clock"></output></label>
+<input id="time" type="range" min="0" max="542" value="0"><button id="play">Pause</button>
+<hr><small>Ground contact · N</small>
+<div class="row"><b>Left</b><b>Toes ↑</b><b>Right</b></div>
+<div class="row"><div class="pad"></div><div class="pad"></div></div>
+<div class="row"><output id="fl"></output>Heel<output id="fr"></output></div>
+<p id="status"></p></div>
+<div id="inspect"><label class="row" for="spread">Separation <output id="gap"></output></label>
+<input id="spread" type="range" min="0" max="100" value="75">
+<p>Right foot · four compression buttons and four stainless load discs between the carrier and removable tread.</p>
+<div class="row">Button candidate<b>FUTEK LLB250</b></div>
+<div class="row">Package<b>Ø12.7 × 3.91 mm</b></div>
+<div class="row">Tread<b>250 × 122 × 6 mm</b></div>
+<p>Six recessed holes per tread. Screw retention and disc seating require review. <a href="https://www.futek.com/store/oem-sensors-and-instruments/load-button/miniature-load-button-llb250/fsh03928">Sensor data</a></p></div>
+<hr><small>10 kg simulation · 2 ms step</small>
+<div class="row">No push<b>6 steps · 0.736 m</b></div>
+<div class="row">Push at 3.24 s<b>Extra right contact</b></div>
+<div class="row">Push at 3.12 s<b>Fall at 5.10 s</b></div>
+<p class="note">Lower assembly shown. Torso and pinned load are included in the simulation. Contact zones show floor reactions, not measured sensor outputs. Hardware, strength and wiring remain unverified.</p>
+<p><a id="doc">Drawing</a> &nbsp; / &nbsp; <a id="supplier">Supplier</a> &nbsp; / &nbsp; <a id="manual">Manual</a></p></aside></main>

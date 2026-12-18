@@ -1,0 +1,8 @@
+id,qty,strategy,reference,nominal_mass_g_each,review,source
+drive,1,buy,RobStride 04,1420,Confirm revision and radial axial moment ratings,https://torquemicro.com/collections/robstride-motor/products/robstride-04-motor
+housing,1,make,K1 housing coupon,98.99,6 mm assumed aluminium plate and cable relief,housing.step
+output,1,make,K1 output coupon,73.49,8 mm blank with 3 mm face relief and loose pin holes,output.step
+rear-screw,10,buy,MISUMI CB4-10,,Confirm actual head envelope thread depth and retention,https://uk.misumi-ec.com/vona2/detail/110100141750/?HissuCode=CB4-10
+face-screw,9,buy,MISUMI CB5-12,,Confirm thread strength tool access and tolerances,https://vn.misumi-ec.com/vona2/detail/110300239070/?HissuCode=CB5-12
+support,,open,Outboard support bearing,,Requires combined load and alignment review,
+loom,,open,Power and data harness,,Verify connectors and service loop on actual hardware,

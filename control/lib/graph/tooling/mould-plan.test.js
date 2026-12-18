@@ -1,6 +1,6 @@
 import { it, expect } from 'vitest';
 import { loadManifold } from '../scene/manifold-union.js';
-import { compileMould } from './mould-plan.js';
+import { compileMould, compilePowderDie } from './mould-plan.js';
 import { readMaster, toolingStl } from './mould-io.js';
 import { partsIndex, placements } from './parts.js';
 
@@ -62,4 +62,27 @@ it('rejects invalid files and multiple disconnected parts in one definition',asy
   const wasm=await loadManifold(), cube=wasm.Manifold.cube([5,5,5]);
   expect(()=>readMaster(wasm,Buffer.from('bad'))).toThrow(/STL/);
   expect(()=>readMaster(wasm,toolingStl(cube.add(cube.translate([10,0,0]))))).toThrow(/connected/);
+});
+it('compiles the powder layout from the same parts list and leaves the design alone',async()=>{
+  const d=structuredClone(design);
+  d.layouts.powder={die:[80,50,30],clearance:.02,liftSamples:[0,.5,2,8],powder:{apparent:3,green:6.9,pressure:600},
+    placements:[{id:'A',at:[-18,0,0]},{id:'B',at:[18,4,0],yaw:90}]};
+  const original=structuredClone(d);
+  const {Manifold:M}=await loadManifold();
+  const bodies=new Map([['pad',M.cube([14,8,4],true)]]);
+  const {report,tool}=compilePowderDie(M,d,bodies);
+  expect(report).toMatchObject({process:'powder compaction',status:'sampled-clear',bom:[{part:'pad',quantity:2}],physical_validation:'untested'});
+  expect(report.punches.map(p=>[p.file,p.owner])).toEqual([['upper-1','A'],['lower-1','A'],['upper-2','B'],['lower-2','B']]);
+  expect(report.punches[0]).not.toHaveProperty('body');
+  expect(tool.punches[0].body.volume()).toBeGreaterThan(0);
+  expect(report.audit.cavities[1]).toMatchObject({centre_mm:[expect.closeTo(18),expect.closeTo(4)],fill_mm:expect.closeTo(9.2)});
+  expect(report.audit.load_centre_mm).toEqual([expect.closeTo(0),expect.closeTo(2)]);
+  expect(report.audit.press_kN).toBeCloseTo(2*14*8*.6);
+  expect(d).toEqual(original);
+  const bad=change=>{const c=structuredClone(d);change(c.layouts.powder);return ()=>compilePowderDie(M,c,bodies);};
+  expect(bad(p=>{p.placements[0].at[2]=1;})).toThrow(/use z 0/);
+  expect(bad(p=>{p.powder.green=2;})).toThrow(/green above apparent/);
+  expect(bad(p=>{p.sizeChange={sinter:-3};})).toThrow(/fractions/);
+  expect(bad(p=>{p.die=[80,50];})).toThrow(/die/);
+  expect(()=>compilePowderDie(M,design,bodies)).toThrow(/Missing powder layout/);
 });
