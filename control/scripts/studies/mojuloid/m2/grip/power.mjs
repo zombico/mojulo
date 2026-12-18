@@ -1,17 +1,9 @@
 import {readFileSync as read,writeFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
-import {solveBus} from '../../../../../lib/graph/product/electrical.js'
 import {rcStep} from '../../../../../lib/graph/product/transient.js'
 const dir='out/grip/'
 const runs=JSON.parse(read(dir+'contact.json'))
-function rail(current){
-  return solveBus({openV:24,internalOhm:.02,maxA:4.2},[
-    {id:'compute',outputW:40,loopOhm:.06,minV:19,maxV:54,maxA:4.2},
-    {id:'fans',outputW:2.16,loopOhm:.15,minV:22,maxV:26.4,maxA:1},
-    ...['L','R'].map(id=>({id,outputW:24*current,loopOhm:.08,minV:21.6,maxV:26.4,maxA:1.2}))
-  ])
-}
-const rated=rail(.4),peak=rail(1)
+import {rated,peak} from "./rail.mjs"
 function screen(row){
   const data=read(dir+row.name+'.bin')
   let bus=48.1,sourceJ=0,peakA=0,residual=0

@@ -13,7 +13,7 @@ start,end=.29,.415
 base=.245
 reach=.225
 bench=base-reach-.180
-def model(kg,mu,dt):
+def contact_xml(kg,mu,dt):
     arms=tabs=''
     for side,k in zip('LR',[1,-1]):
         fingers=''
@@ -52,7 +52,10 @@ def model(kg,mu,dt):
           <freejoint/><geom name="bin" type="box" size=".09 .26 .07" mass="{kg*.96}"/>{tabs}
         </body>
       </worldbody><equality>{equal}</equality></mujoco>'''
-    return mj.MjModel.from_xml_string(xml)
+    return xml
+
+def model(kg,mu,dt):
+    return mj.MjModel.from_xml_string(contact_xml(kg,mu,dt))
 def smooth(t,b,d):
     p=min(1,max(0,(t-b)/d))
     return p**3*(10-15*p+6*p*p)
