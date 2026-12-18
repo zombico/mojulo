@@ -1173,6 +1173,33 @@ async function exportModel(input, context = {}) {
   // Only an EXPLICIT `cdn` on a non-html format is a mistake worth throwing on — the default must
   // stay silent for every mesh leg.
   if ('cdn' in input && format !== 'html') throw new Error("`cdn` applies to `format: 'html'` only");
+  if ('sand' in input) {
+    if (format !== 'html' || 'engine' in input || cdnInput || clips != null || skinned || lit || scaleInput != null || targetMm != null || quantize || humanoid || union || strict || printerInput != null || rest !== 'authored')
+      throw new Error("sand requires standalone format 'html' without mesh, engine or CDN options");
+    const sketch = SketchRepository.getByRef(ref);
+    if (!sketch?.manifest) throw new Error(`No manifest for sketch '${ref}'`);
+    const { sandPage } = await import('../../graph/face-acting/sand.js');
+    const fitted = input.sand?.portrait === 'fitted';
+    if (!fitted && (input.sand?.body || input.sand?.scene || input.sand?.actor))
+      throw Error('A Sand rehearsal requires portrait fitted');
+    const { html, sand } = fitted
+      ? await (await import('../../graph/face-acting/sand/export.js')).exportFitted(sketch.manifest, input.sand, id => SketchRepository.getByRef(id)?.manifest)
+      : sandPage(sketch.manifest, input.sand);
+    const bytes = Buffer.byteLength(html);
+    const result = { ok: true, eligible: true, ref, kind: sketch.manifest.kind, format, bytes, sand };
+    if (write) {
+      const dir = outcomeDirFor(ref), name = `sand-${sand.portrait}-${sand.take}${sand.body ? '-body' : ''}.html`;
+      await fs.mkdir(dir, { recursive: true });
+      result.path = path.join(dir, name);
+      await fs.writeFile(result.path, html);
+      result.dir = dir;
+      result.download_url = outcomeUrlFor(ref) + name;
+      attachHandoff(result, context, { kind: 'page', name, path: result.path, dir, bytes, download_url: result.download_url, inlineScripts: true });
+      result.where = { form: 'download', largest: bytes, fits: result.fits.fits, budget: result.fits.budget,
+        against: result.fits.against, tell: `Open ${name} in a WebGL 2 browser. The portrait plays offline.` };
+    }
+    return result;
+  }
   // an engine is the handoff of a world (its assets, animation and level), not a format of its faces: dispatched before
   // every format's leg, so a `format` beside it (any, the bundle's and the building's among them) is refused there
   if ('engine' in input) return engineExport(input);

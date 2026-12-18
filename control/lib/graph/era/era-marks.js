@@ -28,7 +28,7 @@ const markRow = (era) => (mark, how) => Object.freeze({ [era]: mark, ...(how ? {
 
 /** The page inputs that hold light in their colour, or are the live light over it: the form render replaces each. */
 export const SURFACE_INPUTS = Object.freeze([
-  'faces', 'repeats', 'textures', 'resample', 'leaves', 'surfaces', 'terrain', 'figures', 'walkers', 'carMeshes', 'splats', 'liveGrass',
+  'faces', 'repeats', 'textures', 'surfaceFields', 'resample', 'leaves', 'surfaces', 'terrain', 'figures', 'walkers', 'carMeshes', 'splats', 'liveGrass',
   'fabric', 'tone', 'toon', 'vertexContrast', 'strokeOverlay', 'ao', 'light', 'glow', 'soft', 'wetSand', 'wetRoad',
   'shallows', 'seaway', 'softGround', 'snowPrints', 'shadows', 'occlusion', 'creases', 'lightTier',
 ]);
@@ -79,13 +79,14 @@ const FORMED = new Set(['faces', 'textures']);
 const PAINT_HOW = 'drawn as paint, its light in its colour, under the live light: the form render does not draw it yet';
 const FORM_HOW = { form: 'the land as material under the cube\'s light (form/land-read.js, channels/form-land.js): a geocube\'s island or trail; a room\'s tiles as material over its light solved from its palette and baked with its shadows, the nearest lamps lighting its relief (form/room-form.js, form/room-light.js, channels/form.js)' };
 const LIVE_HOW = 'the live light darkening paint: the form render will light material with it';
+const SURFACE_FIELD_HOW = 'the wide-plank field falls back to the original painted tile when the form renderer owns the material';
 const g6 = markRow('gen-6'), g7 = markRow('gen-7');
 
 /** Each era's marks over every World page input: { [era]: { [input]: row } }. */
 export const ERA_PAGE_MARKS = Object.freeze({
   'gen-6': Object.freeze(Object.fromEntries([...SURFACE_INPUTS, ...NEUTRAL_INPUTS, ...FORM_INPUTS].map((k) => [k, g6('built')]))),
   'gen-7': Object.freeze(Object.fromEntries([
-    ...SURFACE_INPUTS.map((k) => [k, g7('approximated', LIVE.has(k) ? LIVE_HOW : PAINT_HOW)]),
+    ...SURFACE_INPUTS.map((k) => [k, g7('approximated', k === 'surfaceFields' ? SURFACE_FIELD_HOW : LIVE.has(k) ? LIVE_HOW : PAINT_HOW)]),
     ...NEUTRAL_INPUTS.map((k) => [k, Object.freeze({ 'gen-7': 'built', neutral: true })]),
     ...FORM_INPUTS.map((k) => [k, g7('built', FORM_HOW[k])]),
   ])),
@@ -102,6 +103,7 @@ export function eraReading(payload, era) {
   const marks = ERA_PAGE_MARKS[era], out = { era, surface: ERAS[era].surface, approximated: [], absent: [] }, formed = carried(payload?.form);
   for (const [input, row] of Object.entries(marks)) {
     if (row[era] === 'built' || !carried(payload?.[input]) || (formed && FORMED.has(input))) continue;
+    if (input === 'surfaceFields' && payload.surfaceFields?.widePlank !== true) continue;
     // (the figures: one that carries the cast rig or a form body is drawn as form, lit by the renderer; a bank of only
     // those is built, and one with some says which are still paint)
     if (input === 'figures' && ERAS[era].surface === 'form') {

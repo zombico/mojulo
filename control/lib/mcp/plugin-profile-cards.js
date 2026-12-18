@@ -142,6 +142,17 @@ export const PROFILE_CARD_EDITS = Object.freeze({
     },
   },
   catalyst: {
+    'create-sand-asset': {
+      body: [
+        ['For several new pieces continue to batch before requesting images.', 'For several new pieces continue to batch with existing reference images.'],
+        ['Run mojulo-sand sheet plan.json before requesting artwork. Send one prompt per sheet to an external image worker. Build from the returned PNG and inspect a turnaround before requesting profiles.', 'Use supplied PNG sheets, build and inspect a turnaround before adding any supplied profiles.'],
+      ],
+    },
+    'assemble-sand-figure': {
+      body: [
+        ['Run mojulo-sand sheet plan.json. Supply each prompt once. Keep its PNG beside the plan.', 'Use supplied PNG sheets beside the plan, matching the declared card order.'],
+      ],
+    },
     'creature-from-sheet': {
       body: [[" The creature\nloop's own card (`creature-from-plan`) holds the ring-plan forms and the art direction; this card adds the sheet.", '']],
     },

@@ -29,6 +29,9 @@ import { CONTROL, importGraph, testsReaching, isTest } from './test-graph.mjs';
 
 /** Sources read as text, and the modules (or tests) that read them: a change to one is a change to its readers. */
 export const TEXT_READERS = Object.freeze([
+  { reads: /^lib\/graph\/face-acting\/sand\/(plates\.json|[^/]+\.txt|fitted\.html)$/, by: ['lib/graph/face-acting/sand/bake.js'], why: 'the fitted portrait reads its plate catalogue, pigments and HTML player' },
+  { reads: /^lib\/graph\/face-acting\/sand\/(jonah|lin|mira)\.json$/, by: ['lib/graph/face-acting/sand/pack.js'], why: 'the head packer reuses donor ear geometry' },
+  { reads: /^lib\/graph\/face-acting\/sand\/((jonah|lin|mira)\.json|atlas\.txt|player\.html)$/, by: ['lib/graph/face-acting/sand.js'], why: 'the offline portrait embeds a selected mesh, atlas and player' },
   { reads: /^lib\/graph\/jigsaw-sand\/viewer\.html$/, by: ['lib/graph/jigsaw-sand/compile.js'], why: 'the Sand compiler embeds the viewer in each standalone assembly' },
   // The standalone gallery and directed World share an inline browser import map.
   // The production test runs the CLI loader in a child process outside the import graph.
