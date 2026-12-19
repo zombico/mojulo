@@ -1,0 +1,505 @@
+{
+  "crossing": [
+    {
+      "steps": 10,
+      "airborne": false,
+      "wet": [
+        [
+          1.14,
+          0.105
+        ],
+        [
+          1.71,
+          -0.105
+        ],
+        [
+          2.28,
+          0.105
+        ],
+        [
+          2.85,
+          -0.105
+        ]
+      ],
+      "injected": [
+        [
+          1.14,
+          0.105
+        ],
+        [
+          1.71,
+          -0.105
+        ],
+        [
+          2.28,
+          0.105
+        ],
+        [
+          2.85,
+          -0.105
+        ]
+      ],
+      "dryActor": 0,
+      "stationaryObserver": 0
+    },
+    {
+      "steps": 60,
+      "airborne": false,
+      "wet": [
+        [
+          1.14,
+          0.105
+        ],
+        [
+          1.71,
+          -0.105
+        ],
+        [
+          2.28,
+          0.105
+        ],
+        [
+          2.85,
+          -0.105
+        ]
+      ],
+      "injected": [
+        [
+          1.14,
+          0.105
+        ],
+        [
+          1.71,
+          -0.105
+        ],
+        [
+          2.28,
+          0.105
+        ],
+        [
+          2.85,
+          -0.105
+        ]
+      ],
+      "dryActor": 0,
+      "stationaryObserver": 0
+    },
+    {
+      "steps": 60,
+      "airborne": true,
+      "wet": [],
+      "injected": [],
+      "dryActor": 0,
+      "stationaryObserver": 0
+    }
+  ],
+  "matter": {
+    "samples": {
+      "earth": {
+        "heel": -0.0059999999999999915,
+        "toe": -0.004199999999999995,
+        "conserved": true
+      },
+      "clay": {
+        "heel": -0.0706,
+        "toe": -0.05399999999999999,
+        "conserved": true
+      },
+      "sand": {
+        "heel": -0.029600000000000015,
+        "toe": -0.022199999999999998,
+        "conserved": true
+      },
+      "water": {
+        "heel": 0,
+        "toe": 0,
+        "conserved": true
+      }
+    },
+    "from": "gothic-night",
+    "inferred": {
+      "matter": "stone",
+      "why": "its tile is stone-brick"
+    },
+    "explicit": {
+      "matter": "concrete",
+      "why": "the cube says so"
+    },
+    "wind": {
+      "at2": 5,
+      "at10": 7.181472629363387,
+      "back": 5
+    }
+  },
+  "relevance": [
+    {
+      "focusY": 23,
+      "selectedAtStepFive": true,
+      "wetXs": [
+        1.14,
+        1.71,
+        2.28,
+        2.85
+      ]
+    },
+    {
+      "focusY": 25,
+      "selectedAtStepFive": false,
+      "wetXs": [
+        1.14
+      ]
+    }
+  ],
+  "placement": {
+    "base": {
+      "markers": [
+        {
+          "name": "entity:walker-A",
+          "role": "pilot",
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "entity:walker-B",
+          "role": "thing",
+          "at": [
+            4,
+            0,
+            0
+          ]
+        }
+      ],
+      "poses": [
+        {
+          "mesh": "hero:body",
+          "at": [
+            1,
+            0,
+            0
+          ]
+        }
+      ],
+      "skipped": 0,
+      "tracks": [
+        "hero"
+      ],
+      "spawn": [
+        1,
+        0,
+        0
+      ],
+      "retainedIds": []
+    },
+    "renameA": {
+      "samePage": true,
+      "markers": [
+        {
+          "name": "entity:person-C",
+          "role": "pilot",
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "entity:walker-B",
+          "role": "thing",
+          "at": [
+            4,
+            0,
+            0
+          ]
+        }
+      ],
+      "poses": [
+        {
+          "mesh": "hero:body",
+          "at": [
+            1,
+            0,
+            0
+          ]
+        }
+      ],
+      "skipped": 0,
+      "tracks": [
+        "hero"
+      ],
+      "spawn": [
+        1,
+        0,
+        0
+      ],
+      "retainedIds": []
+    },
+    "moveA": {
+      "samePage": false,
+      "markers": [
+        {
+          "name": "entity:walker-A",
+          "role": "pilot",
+          "at": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "entity:walker-B",
+          "role": "thing",
+          "at": [
+            4,
+            0,
+            0
+          ]
+        }
+      ],
+      "poses": [
+        {
+          "mesh": "hero:body",
+          "at": [
+            2,
+            0,
+            0
+          ]
+        }
+      ],
+      "skipped": 0,
+      "tracks": [
+        "hero"
+      ],
+      "spawn": [
+        2,
+        0,
+        0
+      ],
+      "retainedIds": []
+    },
+    "moveB": {
+      "samePage": true,
+      "markers": [
+        {
+          "name": "entity:walker-A",
+          "role": "pilot",
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "entity:walker-B",
+          "role": "thing",
+          "at": [
+            6,
+            0,
+            0
+          ]
+        }
+      ],
+      "poses": [
+        {
+          "mesh": "hero:body",
+          "at": [
+            1,
+            0,
+            0
+          ]
+        }
+      ],
+      "skipped": 0,
+      "tracks": [
+        "hero"
+      ],
+      "spawn": [
+        1,
+        0,
+        0
+      ],
+      "retainedIds": []
+    },
+    "switchPilot": {
+      "samePage": false,
+      "markers": [
+        {
+          "name": "entity:walker-A",
+          "role": "thing",
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "entity:walker-B",
+          "role": "pilot",
+          "at": [
+            4,
+            0,
+            0
+          ]
+        }
+      ],
+      "poses": [
+        {
+          "mesh": "hero:body",
+          "at": [
+            1,
+            0,
+            0
+          ]
+        }
+      ],
+      "skipped": 0,
+      "tracks": [
+        "hero"
+      ],
+      "spawn": [
+        4,
+        0,
+        0
+      ],
+      "retainedIds": []
+    },
+    "reverse": {
+      "samePage": false,
+      "markers": [
+        {
+          "name": "entity:walker-B",
+          "role": "thing",
+          "at": [
+            4,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "entity:walker-A",
+          "role": "pilot",
+          "at": [
+            1,
+            0,
+            0
+          ]
+        }
+      ],
+      "poses": [
+        {
+          "mesh": "hero:body",
+          "at": [
+            4,
+            0,
+            0
+          ]
+        }
+      ],
+      "skipped": 0,
+      "tracks": [
+        "hero"
+      ],
+      "spawn": [
+        1,
+        0,
+        0
+      ],
+      "retainedIds": []
+    },
+    "differentKeys": {
+      "samePage": false,
+      "markers": [
+        {
+          "name": "entity:walker-A",
+          "role": "pilot",
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "entity:walker-B",
+          "role": "thing",
+          "at": [
+            4,
+            0,
+            0
+          ]
+        }
+      ],
+      "poses": [
+        {
+          "mesh": "hero:body",
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "mesh": "second:body",
+          "at": [
+            4,
+            0,
+            0
+          ]
+        }
+      ],
+      "skipped": 0,
+      "tracks": [
+        "hero",
+        "second"
+      ],
+      "spawn": [
+        1,
+        0,
+        0
+      ],
+      "retainedIds": []
+    }
+  },
+  "fieldWithCast": {
+    "route": "webgpuPage with explicit extraFigures and cast",
+    "terrain": {
+      "nx": 233,
+      "ny": 246,
+      "rivers": 1
+    },
+    "poses": [
+      {
+        "mesh": "dummy:body",
+        "at": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "mesh": "visitor:body",
+        "at": [
+          1,
+          2,
+          3
+        ]
+      }
+    ],
+    "skipped": 1,
+    "tracks": [
+      "dummy",
+      "visitor"
+    ],
+    "grounds": [
+      "rock",
+      "scree",
+      "soil",
+      "sand",
+      "path",
+      "undergrowth",
+      "clay"
+    ],
+    "hasEntityTable": false
+  }
+}

@@ -1,5 +1,7 @@
 # Mojulo 4.0 · Challenger graphics plan
 
+Scope update · [Engine plan](Engine-4.md). Keep 03A as the visual control. World Study 00 and the two-person threshold take priority over the switchboard transfer experiment.
+
 Decision, 19 December 2026. Accelerate the existing Mojulo WebGPU export. Keep GeoCube, Rupa, authored assets, camera, animation, lighting and export work. Freestyle can change how an agent chooses and composes them. A deterministic handoff preserves relationships, physical consequences and edit history across agents. Two coasts can look different.
 
 ## Release bar
@@ -55,4 +57,4 @@ The 20 parts have 162,844 vertices, 147,876 triangles and 12 stamps. Through the
 
 A one-metre translation of the west frame along Y moved all four instance rows and material origins together. The floor mask moved from 5 to 6 m. At 60 simulated steps per second the forward stop moved from 2.877 to 3.885 m. Vertex and index bytes, lamps and cameras stayed fixed. Undo reproduced scene.json and scene.bin. This checks data and clearance. Review the moved assembly in context for pipe continuity and new contact before treating it as a finished edit.
 
-The next gate is the switchboard. Reuse the profile with its own construction and masks. Preserve the historical bake as a reference while testing a fresh contact bake. Do not claim a general graphics upgrade from this single scene.
+The deferred graphics transfer gate is the switchboard. Reuse the profile with its own construction and masks. Preserve the historical bake as a reference while testing a fresh contact bake. Do not claim a general graphics upgrade from this single scene.
