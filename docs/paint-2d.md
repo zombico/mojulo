@@ -78,3 +78,45 @@ paper. Compare across columns on the same row. Coverage counts cells above
 0.05 deposited units before transport relative to the fresh column.
 These are artistic transfer rules. The model has no solvent evaporation while
 idle, exchange between tips, mixed-colour reservoirs or physical bristle bending.
+
+## Form, then light
+
+The paint above holds its light in its colour: every mark is a colour somebody chose.
+[form.js](../control/lib/graph/paint-2d/form.js) and
+[light.js](../control/lib/graph/paint-2d/light.js) are the other way round. A mark says what
+a thing is, and one light decides what it looks like. Nothing in a form plate is a colour as seen.
+
+```js
+const S = newScene({ w: 1200, h: 750, horizon: 470, eye: 2.6 });
+S.ground({ albedo: '#b3694a' });
+const butte = S.stand(outline, { albedo: '#a8523a', distance: 2600, round: .85, bevel: 70, name: 'butte' });
+S.face(butte, slope, { facing: { az: 68, tilt: 8 } });
+S.water(bank, { albedo: '#22303a' });
+const picture = resolveLight(S, { at: [760, 396] });      // or { az, el }
+```
+
+| Mark | What it states |
+| --- | --- |
+| `ground`, `water` | the plane the eye stands on; distance follows from height in the picture |
+| `stand` | a thing at one distance: from its foot, or said. `round` swells a flat shape into a form |
+| `face` | a plane within a standing thing, turned by `az` about the vertical and `tilt` to the sky |
+| `mark` | a change of matter only: a stratum, a stain |
+| `glow` | something that is light: a moon, a star, a window |
+
+A light is where the source stands (`at` in the picture, or `az` and `el`), its `power` and the
+air's `turbidity`. The rest follows: the sun's colour and the sky's from the sun's height, a
+face lit by how it turns, a shadow where something stands between a point and the sun, the sky
+and the lit ground filling what the sun misses, distance fading into the sky behind it, water
+mirroring what is above the horizon. `key` or `exposure` is the eye's choice and is the only
+thing set per light. The same plate under another light changes no mark.
+
+`node scripts/light-study/render.mjs OUT` from control renders one desert plate under the lights
+in its `LIGHTS` table and prints a reading for each: the lit and shaded value of every named
+thing, how much of it the sun reaches, and the picture's share of dark, middle and light. That
+reading is the machine gate. Whether the picture is good is for a person looking at it.
+
+It runs in Node with no browser and gives the same bytes on a repeat run. The coefficients are
+art-directed on physical shapes, not a measured atmosphere. Limits: a standing thing is a flat
+card, turned to the light to cast its shadow; shadows fall on ground and water, on another
+thing only as a card; one light, no light bounced between standing things; edges are hard, and
+no brush mark is laid yet over the lit picture.
