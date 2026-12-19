@@ -45,7 +45,7 @@ function rayTri(o, d, a, b, c) {
 }
 // Quad = two tris; a TRIANGLE occluder (3 corners — e.g. a hip/gable roof slope) is just the
 // first tri (no c[3]). Without this guard a tri face crashes the bake on c[3].
-const rayQuad = (o, d, c) => c.length < 4 ? rayTri(o, d, c[0], c[1], c[2]) : Math.min(rayTri(o, d, c[0], c[1], c[2]), rayTri(o, d, c[0], c[2], c[3]));
+export const rayQuad = (o, d, c) => c.length < 4 ? rayTri(o, d, c[0], c[1], c[2]) : Math.min(rayTri(o, d, c[0], c[1], c[2]), rayTri(o, d, c[0], c[2], c[3]));
 
 // N ray directions in a cone of half-angle `coneDeg` about `axis` (fibonacci, deterministic).
 function coneDirs(axis, coneDeg, n) {

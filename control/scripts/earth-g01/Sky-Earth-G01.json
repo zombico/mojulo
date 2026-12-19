@@ -1,0 +1,17 @@
+{
+  "status":"Proposed study interchange. No production binding.",
+  "sky":{
+    "units":"m","axes":["x right","y up","z upstream"],"seed":1745,
+    "source":{"archive":"Sky-S02C.zip","sha256":"1dea0fd1535100000cf89902e015155ce10e6b224382925dca1d885363cabe0b","mode":"shared"},
+    "surface":{"required":["stable material-point id","reference position before relief","initial sculpted position","surface connectivity and seam correspondence","solid side or inward direction","material id per region"],"G01":"surface.mjs registers 92,283 samples in frozen generation order. Never use array order as a durable id across remeshing."},
+    "fabric":{"file":"src/bedrock.js","parameters":"src/shared.json#/contract/geology","required":["bed and joint coordinates in material space","provenance of inferred weaknesses"],"units":"dimensionless prior"},
+    "intent":{"route":"src/shared.json#/route","limitsM":[-33,107],"radiusM":0.31,"eyeM":1.65,"landmarks":["arch","split block","roof"],"acceptance":"src/principles.py P0–P5","onConflict":"Report world coordinates before any remedy. No erosion mask."}
+  },
+  "earth":{
+    "requires":["physical material lookup or declared proxy","source trajectories and duration","initial state and time step"],
+    "returns":["sample id","tick","held water depth","damage measure and first threshold tick","permanent displacement vector","revised collider and support","cause and units","violations"],
+    "records":"records/{dry,native,single,near,far}.json.gz",
+    "calibration":"Uncalibrated. G01 uses Rupa sandstone as a proxy for the limestone subject."
+  },
+  "graphics":{"reads":["revised positions and normals","optional diagnostic fields keyed by sample id","Sky camera and clay treatment"],"writesPhysicalState":false}
+}
