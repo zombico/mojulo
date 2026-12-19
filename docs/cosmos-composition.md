@@ -1,8 +1,26 @@
 # One editable world, many ways in
 
-**Decision · 19 December 2026 · research branch.** Adopt one shared world as the design constraint. Evaluate Freestyle as the default authoring experience through five studies. Keep current behaviour available while we measure it. No runtime switch ships with this record.
+**Decision · 19 December 2026 · research branch.** Adopt one shared world as the design constraint. Evaluate Freestyle as the default authoring experience through the studies below. Keep current behaviour available while we measure it. No runtime switch ships with this record.
 
 Base [Steel Serpents](https://github.com/zombico/mojulo/commit/4d6e0e449013ac8aaa760c5f81f0709770afc7d5). Discovery evidence [surface coherence](https://github.com/zombico/mojulo/commit/575d0f74924b0462d00d94a816083a5490c930aa). The latter is a reference, not a merged dependency. Its two routing evaluations were still outstanding. The 03A study and Challenger-Doodads.patch are external specimens. Track their source revisions before benchmarking. Do not assume the helpers ship in this checkout.
+
+## Mojulo 4.0 thesis — there is no engine
+
+Can a specialist leave behind enough knowledge, instruments and feedback for an unfamiliar agent to do competent work, then for another to continue it without a private conversation? This is the test of transferable expertise. Game creation is the first application.
+
+The visiting agent supplies judgment. Small, outcome-oriented Markdown catalysts describe techniques, examples, counterexamples and how to inspect the result. Deterministic operations own geometry, constraints, measurement, state transitions and export. Persist the decisions the author accepted. Distill workflow recipes where they encode advice. Preserve manifests that reproduce saved work and generators that earn their cost through scale or precision.
+
+**Agent independence.** No required model, provider, proprietary memory, native image generator or particular chat host. Publish the same inspectable inputs, edits, diagnostics and project data through CLI and MCP. Record capabilities used. Separate access to the instruments from the quality of each agent's judgment.
+
+**Runtime independence.** Target a standalone WebGPU experience with the required simulation, Mana-UI, game logic, shaders and assets included. A clean browser on supported hardware must run it offline without an installed Mojulo version, agent or inference service. Keep a separately editable source project with schema, provenance and migration information. Bundled code still needs maintenance. Test play and save, not just rendering.
+
+**The image ladder.** Make compose, render, inspect, revise and preserve a repeatable authoring operation. Investigate Rendrant as a first-class drawing instrument through MCP and CLI. Test CPU rendering without image generation, object IDs, depth, material provenance and targeted edits. Let vision agents inspect frames and text agents query structured evidence. Judge painterly quality independently.
+
+## Fresh-agent handoff is the acceptance test
+
+Freeze the repository, ordinary-language task, allowed tools and withheld edit before the first run. Author A gets the task and public workspace only. End that session. Editor B gets the saved project, the same public tools and a new request. No transcripts, private notes, coaching or hidden service state. Permit normal project metadata available to any future editor. A separate verifier must reload, replay, compare the intended delta and check untouched relationships. Repeat with another provider and reverse roles before claiming portability.
+
+Score discovery, valid construction, shared identity, scoped edit, reload, visual inspection and independent execution separately. An ambiguous or unsupported request should yield a precise gap. A plausible explanation, matching style or successful JSON edit alone cannot pass. Archive failures as fixtures. Include a guided baseline and an unfamiliar domain.
 
 ## The first interaction
 
@@ -54,13 +72,24 @@ Distinguish required constraints from optional evidence. A pipe needs an endpoin
 
 For a pump move, trace affected ports, pipes, supports, contact, nearby clearance and navigation. Recompute dependencies that actually changed. Preserve the number plate in local space. Compare with a full rebuild from the same accepted inputs. Include a blocked move and an undo. Never depend on a hard-coded world position for contact.
 
-## Five studies and their exit conditions
+## Study order and exit conditions
 
-1. **Inventory and baseline.** Trace one request from ordinary words through routing, catalysts, cube checks, domain expansion, placement, pack, save and replay. Identify each duplicate decision or coordinate conversion. Classify each step as retain, move to a concept, derive, or retire. Record what the current flow cannot complete. Freeze prompts, source revisions, seeds, cameras and budgets before comparison.
-2. **Explain 03A.** Recover its anchors, construction, finish, wear and inspection views. Separate the industrial vocabulary from reusable relationships. Document each hand adjustment and its owner. Keep the original as a visual control.
-3. **Finish the hall.** Compose the other three pumps with distinct identities and a shared service system. Run the move, conflict and undo cases above. Compare matched approach, close and oblique frames and walk the route.
-4. **Adjacent room.** Give a fresh session only the saved world and an unseen maintenance-room request. Continue a service through the wall. Verify the opening, endpoints, style, scale and play route agree from both sides. Reject a second independent copy of the connection.
-5. **Transfer.** Compose a monastery kitchen from the same operations. Try hearth, flue, fuel, working clearances and soot. Allow new vocabulary and parts. Record any new orchestration code as a transfer cost. Check for industrial assumptions leaking through.
+00. **Distillation.** Trace an ordinary request, classify what to keep, express as knowledge, derive or retire, and attempt a blind handoff. Record a reproducible failure before redesigning a workflow.
+01. **Mandala.** Establish one editable world with Rupa. Inventory the available fields. Ask for coastal rain, softer soil except stone, then elapsed drying time. Prove region scope, time units, replay, undo and a blocked edit across a fresh session. Explicitly report unsupported effects.
+02. **Rendrant.** Compose a CPU drawing, inspect a named surface, revise it and prove unrelated regions survived. Review the ladder visually.
+03. **Parity.** Repeat the handoff with different agent capabilities, CLI and MCP. Record which steps depend on vision, tools or prior vocabulary.
+04. **Freestyle.** Compare the following matched trials against guided authoring using the same primitives and saved state.
+05. **Steel Serpents.** Complete trials B through D below and demonstrate a playable route.
+06. **Independence.** Cold-start the exported experience offline, exercise input, simulation, HUD, save and reload. Separately reopen the authoring project.
+07. **Transfer.** Run trial E with fresh agents. Count new concepts and new code separately.
+
+## Matched trials
+
+A. **Inventory and baseline.** Trace one request from ordinary words through routing, catalysts, cube checks, domain expansion, placement, pack, save and replay. Identify each duplicate decision or coordinate conversion. Classify each step as retain, move to a concept, derive, or retire. Record what the current flow cannot complete. Freeze prompts, source revisions, seeds, cameras and budgets before comparison.
+B. **Explain 03A.** Recover its anchors, construction, finish, wear and inspection views. Separate the industrial vocabulary from reusable relationships. Document each hand adjustment and its owner. Keep the original as a visual control.
+C. **Finish the hall.** Compose the other three pumps with distinct identities and a shared service system. Run the move, conflict and undo cases above. Compare matched approach, close and oblique frames and walk the route.
+D. **Adjacent room.** Give a fresh session only the saved world and an unseen maintenance-room request. Continue a service through the wall. Verify the opening, endpoints, style, scale and play route agree from both sides. Reject a second independent copy of the connection.
+E. **Transfer.** Compose a monastery kitchen from the same operations. Try hearth, flue, fuel, working clearances and soot. Allow new vocabulary and parts. Record any new orchestration code as a transfer cost. Check for industrial assumptions leaking through.
 
 ## Small test set
 
@@ -84,6 +113,6 @@ Run the same tasks with the current studio and Freestyle using the same model, t
 - Runtime measures include frame time, draw calls, geometry and memory at the same camera and resolution.
 - Architecture measures include distinct entry points, duplicated decisions, executable branches and concept bytes loaded. Count complexity moved into prose too.
 
-Promote Freestyle only after the held-out rooms and edits preserve play, visual quality and saved work, reduce median authoring cost and remove duplicated decisions within agreed compilation and runtime budgets. Set numerical tolerances from Study 1 before tuning. For each retired step, name the surviving owner and the regression test. Keep a reversible default switch and read existing saves. If a step still protects a unique outcome, retain it.
+Promote Freestyle only after the held-out rooms and edits preserve play, visual quality and saved work, reduce median authoring cost and remove duplicated decisions within agreed compilation and runtime budgets. Set numerical tolerances from trial A before tuning. For each retired step, name the surviving owner and the regression test. Keep a reversible default switch and read existing saves. If a step still protects a unique outcome, retain it.
 
 **Open questions.** Which existing record can own cross-room edges with the smallest change? Which authored overrides are already durable? How little context can a fresh session load and still make the right edit? Answer these before introducing any new schema, service or tool.
