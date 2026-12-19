@@ -2,7 +2,7 @@
 // Keep this function self-contained so standalone pages can embed it.
 export function createLocalShadowMap({
   device, lights, vertices, indices, instances, draws,
-  resolution = 192, stride = 28, positionOffset = 0, indexFormat = 'uint32',
+  dynamic = false, resolution = 192, stride = 28, positionOffset = 0, indexFormat = 'uint32',
 }) {
   const layers = lights.length * 6
   if (!layers || layers > device.limits.maxTextureArrayLayers ||
@@ -51,30 +51,40 @@ export function createLocalShadowMap({
   const uniforms = device.createBuffer({ size: poses.byteLength, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST })
   try {
     device.queue.writeBuffer(uniforms, 0, poses)
-    const encoder = device.createCommandEncoder()
     const layout = pipeline.getBindGroupLayout(0)
-    for (let layer = 0; layer < layers; layer++) {
-      const view = texture.createView({ dimension: '2d', baseArrayLayer: layer, arrayLayerCount: 1 })
-      const pass = encoder.beginRenderPass({ colorAttachments: [], depthStencilAttachment: {
-        view, depthClearValue: 1, depthLoadOp: 'clear', depthStoreOp: 'store',
-      } })
-      const entries = [{ binding: 0, resource: { buffer: uniforms, offset: layer * step, size: 16 } }]
-      if (instances) entries.push({ binding: 1, resource: { buffer: instances } })
-      pass.setPipeline(pipeline)
-      pass.setBindGroup(0, device.createBindGroup({ layout, entries }))
-      pass.setVertexBuffer(0, vertices)
-      pass.setIndexBuffer(indices, indexFormat)
-      for (const d of draws)
-        pass.drawIndexed(d.indexCount, d.count ?? 1, d.firstIndex ?? 0, d.baseVertex ?? 0, d.first ?? 0)
-      pass.end()
+    const faces = Array.from({length:layers},(_,layer)=>{
+      const view = texture.createView({ dimension:'2d', baseArrayLayer:layer, arrayLayerCount:1 })
+      const entries = [{ binding:0, resource:{ buffer:uniforms, offset:layer*step, size:16 } }]
+      if(instances) entries.push({binding:1,resource:{buffer:instances}})
+      return {view,group:device.createBindGroup({layout,entries})}
+    })
+    function refresh(){
+      const encoder = device.createCommandEncoder()
+      for (const {view,group} of faces) {
+        const pass = encoder.beginRenderPass({colorAttachments:[],depthStencilAttachment:{
+          view,depthClearValue:1,depthLoadOp:'clear',depthStoreOp:'store',
+        }})
+        pass.setPipeline(pipeline)
+        pass.setBindGroup(0,group)
+        pass.setVertexBuffer(0, vertices)
+        pass.setIndexBuffer(indices, indexFormat)
+        for (const d of draws) if(!d.hidden)
+          pass.drawIndexed(d.indexCount,d.count??1,d.firstIndex??0,d.baseVertex??0,d.first??0)
+        pass.end()
+      }
+      device.queue.submit([encoder.finish()])
     }
-    device.queue.submit([encoder.finish()])
-    return { texture, view: texture.createView({ dimension: '2d-array' }), destroy: () => texture.destroy() }
+    refresh()
+    const view=texture.createView({dimension:'2d-array'})
+    if(!dynamic) uniforms.destroy()
+    return {texture,view,...(dynamic?{refresh}:{}),destroy(){
+      if(dynamic) uniforms.destroy()
+      texture.destroy()
+    }}
   } catch (error) {
+    uniforms.destroy()
     texture.destroy()
     throw error
-  } finally {
-    uniforms.destroy()
   }
 }
 
@@ -138,7 +148,7 @@ ${start}`)
   const group = 'const meshGroup = (uniform, reflection) => device.createBindGroup({ layout: meshL0, entries: ['
   replace(group, `
 const pointMap = pointCount && (${createLocalShadowMap.toString()})({
-  device, lights: SC.lights.slice(0, pointCount).map(l => l.at), resolution: ${resolution},
+  device, lights: SC.lights.slice(0, pointCount).map(l => l.at), resolution: ${resolution}, dynamic: ${options.dynamic===true},
   vertices: meshVB, indices: meshIB, instances: instB,
   draws: SOLID.filter(d => {
     const m = SC.materials[d.material];

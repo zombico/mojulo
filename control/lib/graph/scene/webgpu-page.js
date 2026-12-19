@@ -1,3 +1,4 @@
+import {figureParticipants} from './participants.js';
 import {bakeAssembly} from './webgpu-assembly.js';
 import {readEnvironment} from '../era/environment.js';
 import {localWaterPlan} from './local-water.js';
@@ -32,6 +33,9 @@ export async function webgpuPage(sketch, {cast,extraFigures}={}) {
     const { blackHolePage } = await import("../science-worlds/relativistic/black-hole-page.js");
     return blackHolePage(sketch);
   }
+  const walk=m?.participantWorld;
+  if(walk!==undefined && (m.kind!=='controllable'||!walk||cast||extraFigures))
+    throw Error('participantWorld requires a controllable level without a cast override');
   let rivers;
   const terrain=m?.kind==='geocube' ? {
     preferField:true,
@@ -76,8 +80,8 @@ export async function webgpuPage(sketch, {cast,extraFigures}={}) {
       if(!field?.dressing||!field.grounds.some(g=>g.id==='path'))throw Error('seasonCycle requires a dressed GeoCube trail in the WebGPU export');
       stats.terrain.seasonCycle=true;
     }
-    const shadows=assembly ? {maxLights:stats.localLights,resolution:320} : undefined;
-    writePage(root,'World',target,hooks,seasons,env,shadows,assembly);
+    const shadows=walk ? {maxLights:walk.lamps.length,resolution:256,dynamic:true} : assembly ? {maxLights:stats.localLights,resolution:320} : undefined;
+    writePage(root,'World',target,hooks,seasons,env,shadows,assembly,!!walk);
     return {kind:level.kind,stats,bytes:await readFile(target)};
   } finally {
     await rm(root,{recursive:true,force:true});
@@ -91,7 +95,8 @@ export async function webgpuPage(sketch, {cast,extraFigures}={}) {
       await mkdir(dirname(path),{recursive:true});
       await writeFile(path,data);
     }
-    const stats=await bakePack(join(root,'mojulo'),'World',root,{roomLight:true,cast});
+    const participants=figureParticipants(level.payload,level.level);
+    const stats=await bakePack(join(root,'mojulo'),'World',root,{roomLight:!walk,cast,participants,walk});
     if(level.field)stats.terrain={nx:level.field.nx,ny:level.field.ny,rivers:rivers?.filter(p=>p.form==='river').length??0};
     return {level,stats};
   }

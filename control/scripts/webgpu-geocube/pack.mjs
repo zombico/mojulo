@@ -1,3 +1,5 @@
+import {packWalk} from '../../lib/graph/scene/participant-world.js';
+import {placementTable} from '../../lib/graph/scene/participants.js';
 import {riverUV,waterVelocity} from './channel.mjs';
 // bake-pack.mjs <pack>/mojulo <name> [<out>] [--room-light] [--wide-plank]  ->  <out>/geocube.html and <out>/packs/<name>/{scene.bin, scene.json, field/…, tex/…}
 // (<out>: ./webgpu-geocube unless said). A research spike: mojulo's geocubes drawn by WebGPU with nothing between, fed
@@ -25,7 +27,8 @@ import { packCast, actorViewer, smoothCorners } from '../../lib/graph/scene/webg
 import { standSkin } from '../../lib/graph/scene/webgpu-skin.js';
 import {bakeCity} from './coast.mjs';
 
-export async function bakePack(PACK, NAME, destination, {roomLight=false, widePlank=false,cast}={}) {
+export async function bakePack(PACK, NAME, destination, {roomLight=false, widePlank=false,cast,participants=[],walk}={}) {
+const placements=placementTable(participants,cast);
 const readPlank = widePlank ? (await import('./plank.mjs')).packedPlank : null;
 if (!/^[a-zA-Z0-9_-]+$/.test(NAME)) throw Error('Expected a simple pack name');
 const ROOT = path.resolve(destination || 'webgpu-geocube'), OUT = path.join(ROOT, 'packs', NAME);
@@ -219,13 +222,21 @@ G.nodes.forEach((nd, ni) => {
       mesh.lods = indices.length - f0 >= 3 && indices.length - f0 < count ? [whole, { firstIndex: f0, indexCount: indices.length - f0, baseVertex: base }] : null;
       if (!mesh.lods) { indices.length = f0; delete mesh.lods; }
     }
+    if(walk && [walk.floorGroup,walk.gate?.group].includes(name)){
+      if(Math.abs(q[3])<.99999||s.some(x=>x<=0))throw Error('Expected axis-aligned participant geometry');
+      mesh.extent=[lo.map((x,i)=>x*s[i]+t[i]),hi.map((x,i)=>x*s[i]+t[i])];
+    }
     meshes.push(mesh);
     if (scattered) { if (pi === 0) stoneVariants.set(name, meshes.length - 1); return; }
     if (copied) { draws.push({ mesh: meshes.length - 1, set: name }); return; }
-    draws.push({ mesh: meshes.length - 1, first: rows.length, count: 1 });
-    rows.push([t[0], t[1], t[2], 0, q[0], q[1], q[2], q[3], s[0], s[1], s[2], 0]);
-    const still = Math.abs(q[3]) > 0.9999, R = mesh.r * Math.max(...s);
-    if (!far && !M.water) for (let c = 0; c < 3; c++) { bounds.min[c] = Math.min(bounds.min[c], still ? lo[c] * s[c] + t[c] : t[c] - R); bounds.max[c] = Math.max(bounds.max[c], still ? hi[c] * s[c] + t[c] : t[c] + R); }
+    const copies=walk?.proxyGroup===name && !skin ? placements.proxy(rows.length) :
+      placements.place(skin?.figure,rows.length,t,q);
+    draws.push({mesh:meshes.length-1,first:rows.length,count:copies.length});
+    for(const {t,q} of copies){
+      rows.push([t[0], t[1], t[2], 0, q[0], q[1], q[2], q[3], s[0], s[1], s[2], 0]);
+      const still = Math.abs(q[3]) > 0.9999, R = mesh.r * Math.max(...s);
+      if (!far && !M.water) for (let c = 0; c < 3; c++) { bounds.min[c] = Math.min(bounds.min[c], still ? lo[c] * s[c] + t[c] : t[c] - R); bounds.max[c] = Math.max(bounds.max[c], still ? hi[c] * s[c] + t[c] : t[c] + R); }
+    }
   });
 });
 // --- the copies list: a set's rows once, every primitive of its mesh drawn at them
@@ -296,7 +307,9 @@ if (field) {
 // (the air's kinds and their measures, mojulo's own: channels/atmosphere.js)
 const where = field || !lights.length ? 'outside' : 'inside';
 const air = Object.fromEntries(Object.entries(ATMOSPHERE.kinds).map(([k, v]) => [k, { ...v[where], glow: v.glow, contrast: ATMOSPHERE.contrast }]));
+const roster=placements.report();
 const out = {
+  ...(participants.length?{participants:roster.participants}:{}),
   performance:packCast(OUT,cast,skins),
   ...(skins.size ? { figures: [...skins.values()].map(({ figure, clip }) => ({ figure, clip })) } : {}),
   clouds, air, wind, understory: under,
@@ -307,6 +320,7 @@ const out = {
   cameras: (HO.markers || []).filter((m) => m.kind === 'camera').map((m) => ({ name: m.name.replace('camera:', ''), at: m.at, look: m.look, yfov: m.yfov })),
   spawn: (HO.markers || []).find((m) => m.kind === 'spawn')?.at || null,
 };
+if(walk)packWalk(out,walk);
 bakeCity(out,V,indices,OUT);
 if (roomLight && !out.coast) {
   const volume = await bakeRoom(out, V, indices, rows, OUT);
@@ -319,5 +333,5 @@ writeFileSync(path.join(ROOT, 'geocube.html'),actorViewer(readFileSync(path.join
 const INDEX = path.join(ROOT, 'packs', 'index.json'), names = existsSync(INDEX) ? JSON.parse(readFileSync(INDEX, 'utf8')) : [];
 if (!names.includes(NAME)) names.push(NAME);
 writeFileSync(INDEX, JSON.stringify(names));
-return { name: NAME, vertices: V.length / 28, triangles: indices.length / 3, meshes: meshes.length, materials: materials.length, textures: images.size, draws: out.draws.length, instances: rows.length, lights: lights.length, field: field ? `${field.nx}x${field.ny}` : null, grass: !!field?.grass, stones: field?.stones?.classes.length || 0, roomLight: !!out.roomLight, shorelineSegments: out.coast?.segments, water: field?.water ?? out.coast?.z, sceneMB: +((V.length + I32.length + INST.length) / 1048576).toFixed(2), skipped: skipped.length, ...(out.figures ? { figures: out.figures } : {}), cams: out.cameras.map((c) => c.name).join(',') };
+return { ...(participants.length?{participants:roster.report}:{}), name: NAME, vertices: V.length / 28, triangles: indices.length / 3, meshes: meshes.length, materials: materials.length, textures: images.size, draws: out.draws.length, instances: rows.length, lights: out.lights.length, field: field ? `${field.nx}x${field.ny}` : null, grass: !!field?.grass, stones: field?.stones?.classes.length || 0, roomLight: !!out.roomLight, shorelineSegments: out.coast?.segments, water: field?.water ?? out.coast?.z, sceneMB: +((V.length + I32.length + INST.length) / 1048576).toFixed(2), skipped: skipped.length, ...(out.figures ? { figures: out.figures } : {}), cams: out.cameras.map((c) => c.name).join(',') };
 }
