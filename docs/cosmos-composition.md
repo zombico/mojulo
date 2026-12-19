@@ -1,0 +1,89 @@
+# One editable world, many ways in
+
+**Decision · 19 December 2026 · research branch.** Adopt one shared world as the design constraint. Evaluate Freestyle as the default authoring experience through five studies. Keep current behaviour available while we measure it. No runtime switch ships with this record.
+
+Base [Steel Serpents](https://github.com/zombico/mojulo/commit/4d6e0e449013ac8aaa760c5f81f0709770afc7d5). Discovery evidence [surface coherence](https://github.com/zombico/mojulo/commit/575d0f74924b0462d00d94a816083a5490c930aa). The latter is a reference, not a merged dependency. Its two routing evaluations were still outstanding. The 03A study and Challenger-Doodads.patch are external specimens. Track their source revisions before benchmarking. Do not assume the helpers ship in this checkout.
+
+## The first interaction
+
+“Give me a seawater intake hall with four pumps. I need to sneak through while the west pump is being repaired.”
+
+Start with the smallest editable scene that answers the request. Let the author enter through a room, object, rule, camera or existing game. Then try “Move the broken one a metre toward the door. Keep my route and the chipped number plate.”
+
+A useful result either preserves the route or explains the precise conflict before applying the move. The same pump should be identifiable in the brief, inspection view, collision geometry, saved level and page export. A fresh agent should be able to resume from the project without the conversation.
+
+## What owns what
+
+- **Concepts in Markdown** carry intent, examples, tradeoffs, relations and ways to judge a result. Reuse the routing card and catalyst readers. Index a small summary in the creator's language. Retrieve the relevant sections on demand. Keep the project's own brief distinct from reusable studio knowledge.
+- **Cosmos Cube** describes the requested capabilities and their compatibility. Reuse the six facets, makeability checks and known gaps. A possible combination is a suggestion until the author or a rule chooses it.
+- **GeoCube** supplies the look and domains. Preserve explicit local overrides. Existing levels copy the cube. Record the source revision and preview a rebase explicitly to avoid silently restyling saved work.
+- **The existing editable level** owns concrete entities, transforms, anchors, relations, overrides and seeds. Inventory what it can already store before adding fields. Use stable IDs and one declared coordinate frame with units. Convert axes only at boundaries. Keep hierarchy for ownership and edges for relationships across rooms. Avoid a parallel scene database.
+- **Runtime and exporters** consume a resolved revision. Rupa, lighting, renderers and gameplay can retain specialized data. Each derived result must identify its source revision and entity. Report unsupported paths honestly. A WebGPU view alone cannot prove play.
+
+Markdown can propose an edit. Validate the resulting operations, show conflicts and apply one revision. Undo restores the prior revision. A prose change alone never moves an accepted object. Regeneration preserves authored overrides and deletions. Conflicts leave the last valid state intact.
+
+## Freestyle and the old studio
+
+Give the agent an outcome, a few applicable concepts and access to existing operations. Let it choose the sequence, inspect the result and stop when the request is satisfied. Keep the guided sequence available for creators who ask for it. Both modes must edit the same project. A prop edit should not require starting a new game or completing unrelated chapters.
+
+Prefer a short concept over an additional orchestrator when the choice needs judgment. Prefer code for invariants, geometry, state transitions and repeatable checks. Keep one implementation of each operation across CLI and MCP. Reuse existing entry points first.
+
+### Example concept excerpt
+
+> **A machine under repair**  
+> Someone has to reach the failed part, see what they are doing and leave with it. Find the access face and reserve the working space before dressing the floor. Follow connections to the next real endpoint. If an outlet is unknown, mark it unresolved. A disconnected line may be intentional. Ask what evidence of repair would be visible from the player's approach. Leave the escape route clear.
+
+That paragraph should work for many machines. Port locations, minimum clearance, available parts and the identity of the broken pump belong to the project or primitive. Test the concept with a different machine before promoting it. Only load a specialist procedure when needed.
+
+## Composition order
+
+Work at any resolution from world, district, building and room through assembly, object, component, detail and surface. Use the following dependency order when relevant. It need not become ten agent calls.
+
+1. Intent and gameplay constraints
+2. Structure, circulation and openings
+3. Function and access
+4. Connectivity and endpoints
+5. Construction and attachment
+6. Occupation and signs of use
+7. History, damage and repair
+8. Surface response
+9. Light, contact and readability
+10. Validation in the intended view and in play
+
+Distinguish required constraints from optional evidence. A pipe needs an endpoint or an explicit open termination. A toolbox is optional. Resolve shared requirements once, bound expansion by scope and budget, and report unresolved cycles. Keep empty space available for movement and emphasis.
+
+For a pump move, trace affected ports, pipes, supports, contact, nearby clearance and navigation. Recompute dependencies that actually changed. Preserve the number plate in local space. Compare with a full rebuild from the same accepted inputs. Include a blocked move and an undo. Never depend on a hard-coded world position for contact.
+
+## Five studies and their exit conditions
+
+1. **Inventory and baseline.** Trace one request from ordinary words through routing, catalysts, cube checks, domain expansion, placement, pack, save and replay. Identify each duplicate decision or coordinate conversion. Classify each step as retain, move to a concept, derive, or retire. Record what the current flow cannot complete. Freeze prompts, source revisions, seeds, cameras and budgets before comparison.
+2. **Explain 03A.** Recover its anchors, construction, finish, wear and inspection views. Separate the industrial vocabulary from reusable relationships. Document each hand adjustment and its owner. Keep the original as a visual control.
+3. **Finish the hall.** Compose the other three pumps with distinct identities and a shared service system. Run the move, conflict and undo cases above. Compare matched approach, close and oblique frames and walk the route.
+4. **Adjacent room.** Give a fresh session only the saved world and an unseen maintenance-room request. Continue a service through the wall. Verify the opening, endpoints, style, scale and play route agree from both sides. Reject a second independent copy of the connection.
+5. **Transfer.** Compose a monastery kitchen from the same operations. Try hearth, flue, fuel, working clearances and soot. Allow new vocabulary and parts. Record any new orchestration code as a transfer cost. Check for industrial assumptions leaking through.
+
+## Small test set
+
+Paths relative to `control/`. Keep the broader release suite until equivalent coverage is demonstrated. These are the first research checks.
+
+| Question | Existing evidence or proposed test |
+| --- | --- |
+| Can a stranger find the right operation? | `lib/mcp/routing-cards/routing-eval.fixture.js` with both `routing-eval.integration.test.js` and `../tools/body-routing-eval.integration.test.js`. Include unseen paraphrases and near misses. Score the selected mode and the resulting edit too. |
+| Can it actually run from an install? | `scripts/package-files.test.js` and `lib/mcp/tools/catalysts.test.js`. Add a packaged smoke test following a concept's referenced command. |
+| Does the request make sense? | `lib/graph/cosmos/cosmos.test.js` for known values, missing capabilities, conflicts and determinism. Add a domain override round trip. |
+| Can a creator resume? | `lib/graph/gameworld/goalposts.test.js` for existing progress. Add guided to Freestyle to guided with the same saved IDs, choices and approvals. |
+| Did only the right things change? | New scene tests for a valid move, blocked move, undo, persistent deletion, incremental versus full resolution and cross-room references. Compare canonical entities and transforms across consumers. |
+| Does it hold up visually? | Challenger patch tests for packed evidence and contact once available. Human review of matched views for silhouette, construction, connections, finish, identity, history, lighting, readable routes and deliberate empty space. Keep visual judgment separate from mesh checks. |
+
+## How to decide what survives
+
+Run the same tasks with the current studio and Freestyle using the same model, tools, inputs, machine and quality target. Include short edits and full rooms. Repeat with fresh sessions and report failures alongside medians.
+
+- Authoring measures include context loaded, total tokens, calls, manual corrections, elapsed time and bespoke code.
+- Compilation measures include cold and edit time, changed entities, invalidated work and cache reuse.
+- Runtime measures include frame time, draw calls, geometry and memory at the same camera and resolution.
+- Architecture measures include distinct entry points, duplicated decisions, executable branches and concept bytes loaded. Count complexity moved into prose too.
+
+Promote Freestyle only after the held-out rooms and edits preserve play, visual quality and saved work, reduce median authoring cost and remove duplicated decisions within agreed compilation and runtime budgets. Set numerical tolerances from Study 1 before tuning. For each retired step, name the surviving owner and the regression test. Keep a reversible default switch and read existing saves. If a step still protects a unique outcome, retain it.
+
+**Open questions.** Which existing record can own cross-room edges with the smallest change? Which authored overrides are already durable? How little context can a fresh session load and still make the right edit? Answer these before introducing any new schema, service or tool.
