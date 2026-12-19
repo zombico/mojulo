@@ -22,7 +22,7 @@ export function packWalk(scene,spec){
     return {rows,box:rect([min[0],max[0],min[1],max[1]]),bottom:min[2],top:max[2]};
   }
   check(spec?.version===1 && scene.participants?.length && scene.participants.length<=12,'expected v1 and 1–12 rig owners');
-  check(scene.participants.every(p=>p.rows.length&&p.at[2]===0),'walkers require a packed rig at z=0');
+  check(scene.participants.every(p=>p.rows.length&&(p.at[2]===0||spec.flight)),'walkers require a packed rig at z=0');
   const bounds=rect(spec.bounds), blocks=(spec.blocks??[]).map(rect);
   const radius=spec.radius??.32,height=spec.height??1.85;
   check(Number.isFinite(radius)&&radius>=.1&&radius<=2&&Number.isFinite(height)&&height>0&&height<=10,'invalid body envelope');
@@ -38,6 +38,60 @@ export function packWalk(scene,spec){
   if(spec.sunIntensity!=null){
     check(Number.isFinite(spec.sunIntensity)&&spec.sunIntensity>=0&&spec.sunIntensity<=10,'invalid sun');
     scene.environment.sun={...scene.environment.sun,intensity:spec.sunIntensity};
+  }
+  // Each material is shared by all faces of its named group.
+  for(const f of spec.finishes??[]){
+    const matches=scene.materials.filter(m=>m.name===f.group&&m.surface?.version===1);
+    check(typeof f.group==='string'&&matches.length,'unknown finish group '+f.group);
+    for(const key of ['roughness','metallic']){
+      if(f[key]==null)continue;
+      check(Number.isFinite(f[key])&&f[key]>=0&&f[key]<=1,'invalid '+key);
+      for(const m of matches)m.surface[key]=f[key];
+    }
+    if(f.finish!=null){
+      check(['aggregate','paintedMetal'].includes(f.finish),'unknown surface response');
+      for(const m of matches)m.surface.finish=f.finish;
+    }
+    if(f.emission){
+      check(vector(f.emission).every(n=>n>=0&&n<=32),'invalid emission');
+      for(const m of matches)m.emissive=f.emission;
+    }
+  }
+  if(spec.sky){
+    const {zenith,horizon,ambient}=spec.sky;
+    check([zenith,horizon].every(c=>typeof c==='string'&&/^#[a-f0-9]{6}$/i.test(c)),'invalid sky');
+    check(vector(ambient).every(n=>n>=0&&n<=1),'invalid ambient');
+    Object.assign(scene.environment,{sky:{zenith,horizon},background:horizon,ambient});
+  }
+  const initialGap=g.initialGap??0;
+  check(Number.isFinite(initialGap)&&initialGap>=0&&initialGap<=g.lift,'invalid initial gap');
+  gate.initialGap=initialGap;
+  // Ascending strip ending on a wider deck. Project the run onto a signed axis.
+  let run=null;
+  if(spec.flight){
+    const {groups,direction,maxStep=.22}=spec.flight;
+    check(['+x','-x','+y','-y'].includes(direction),'invalid stair direction');
+    check(Array.isArray(groups)&&groups.length>=2&&groups.length<=128&&new Set(groups).size===groups.length,'invalid support list');
+    check(Number.isFinite(maxStep)&&maxStep>0&&maxStep<=.4,'invalid step limit');
+    const axis=direction[1]==='x'?0:1,sign=direction[0]==='+'?1:-1;
+    const surfaces=groups.map(name=>{
+      check(name!=='floor'&&![spec.floorGroup,g.group,spec.proxyGroup].includes(name),'support must be separate');
+      const {box,top,bottom}=extent(name);
+      const [a,b]=box.slice(2*axis,2*axis+2).map(v=>sign*v);
+      const [l,r]=box.slice(2-2*axis,4-2*axis);
+      return {name,start:Math.min(a,b),end:Math.max(a,b),l,r,top,bottom};
+    });
+    const first=surfaces[0],last=surfaces.at(-1);
+    check(first.r-first.l>2*radius&&last.end-last.start>2*radius,'narrow flight or landing');
+    for(const [i,s] of surfaces.entries()){
+      const prev=surfaces[i-1],rise=s.top-(prev?.top??0);
+      check(rise>=0&&rise<=maxStep+.0001&&(s===last||rise>0),'unreachable step '+s.name);
+      check(s.end-s.start>=.1&&s.top>=s.bottom&&s.top>0,'invalid support '+s.name);
+      if(prev)check(Math.abs(prev.end-s.start)<.0001,'disconnected step '+s.name);
+      if(s!==last)check(Math.abs(s.l-first.l)<.0001&&Math.abs(s.r-first.r)<.0001,'inconsistent flight width');
+      else check(s.l<=first.l+.0001&&s.r>=first.r-.0001,'landing misses flight');
+    }
+    run={axis,sign,surfaces};
   }
   const occupied=new Set(scene.participants.flatMap(p=>p.rows.concat(p.proxyRows)));
   check(gate.rows.every(i=>!occupied.has(i)),'gate overlaps body rows');
@@ -56,23 +110,55 @@ export function packWalk(scene,spec){
       Number.isFinite(range)&&range>0&&range<100,'invalid lamp');
     return {at:vector(at),color,intensity,range};
   });
-  const profile={bounds,blocks,pool,gate,radius,height,floor};
+  const profile={bounds,blocks,pool,gate,radius,height,floor,run};
   scene.participants.forEach(p=>{
     const [x,y]=p.at;
-    check(fits(profile,scene.participants,p,x,y,0),'invalid initial clearance for '+p.id);
+    const hit={};
+    check(fits(profile,scene.participants,p,x,y,initialGap,hit)&&Math.abs(hit.z-p.at[2])<.001,'invalid initial clearance for '+p.id);
+    p.support=hit.support;
   });
   scene.participantWorld=profile;
   scene.bounds.max[2]+=gate.lift;
 }
 
-// Keep one simulation owner per ID regardless of camera, visibility or control.
-// The shared Rupa memory receives accepted motion, including stationary ticks.
-export function fits({bounds,radius,blocks,gate,height},people,who,x,y,z){
+// A participant may enter a different sheet only through an adjoining edge.
+// Resolve the candidate contact before checking headroom and body overlap.
+export function fits({bounds,radius,blocks,gate,height,run},people,who,x,y,gap,hit={}){
   const [l,r,b,t]=bounds;
   const inside=([a,b,c,d])=>Math.hypot(x-Math.max(a,Math.min(x,b)),y-Math.max(c,Math.min(y,d)))<radius;
-  return x>=l+radius&&x<=r-radius&&y>=b+radius&&y<=t-radius&&
-    !blocks.some(inside)&&(z>=height||!inside(gate.box))&&
-    !people.some(p=>p!==who&&Math.hypot((p.transform?.pos??p.at)[0]-x,(p.transform?.pos??p.at)[1]-y)<2*radius);
+  if(x<l+radius||x>r-radius||y<b+radius||y>t-radius||blocks.some(inside))return false;
+  let z=0,support='floor';
+  if(run){
+    const {axis,sign,surfaces}=run;
+    const pos=who.transform?.pos??who.at;
+    const u=sign*(axis?y:x),v=axis?x:y,old=sign*pos[axis];
+    const first=surfaces[0],deck=surfaces[surfaces.length-1];
+    const lane=v>=first.l+radius&&v<=first.r-radius;
+    const upper=who.support!=null?who.support!=='floor':pos[2]>0;
+    const entry=old<=first.start&&u>=first.start&&lane;
+    if((upper||entry)&&u>=first.start){
+      if(u>=deck.start){
+        if(u>deck.end-radius||v<deck.l+radius||v>deck.r-radius||(!lane&&u<deck.start+radius))return false;
+        z=deck.top;support=deck.name;
+      }else{
+        if(!lane)return false;
+        const tread=surfaces.find(s=>u<s.end);
+        z=tread.top;support=tread.name;
+      }
+    }else{
+      // Side stringers enclose the run. The open space below the deck is usable.
+      if(u>first.start-radius&&u<deck.start+radius&&v>first.l-radius&&v<first.r+radius&&
+         !(lane&&u<first.start))return false;
+      if(u>deck.start-radius&&u<deck.end+radius&&v>deck.l-radius&&v<deck.r+radius&&deck.bottom<height)return false;
+    }
+  }
+  if(inside(gate.box)&&z+height>gap&&z<gap+gate.top)return false;
+  if(people.some(p=>{
+    const q=p.transform?.pos??p.at;
+    return p!==who&&Math.abs(q[2]-z)<height&&Math.hypot(q[0]-x,q[1]-y)<2*radius;
+  }))return false;
+  hit.z=z;hit.support=support;
+  return true;
 }
 
 export function mountParticipants(scene,rows,memory,stride,actors,fits){
@@ -85,10 +171,21 @@ export function mountParticipants(scene,rows,memory,stride,actors,fits){
   const marks=memory(stride,{},subjects,[]);
   let selected=people.findIndex(p=>p.role==='pilot');
   if(selected<0)selected=0;
-  let open=false,z=0,time=0,blocked=false,proxy=false;
+  let z=gate.initialGap??0,open=z>0,moving=false,time=0,blocked=false,proxy=false;
   const base=gate.rows.map(i=>rows[12*i+2]);
-  const occupied=()=>people.some(p=>!fits(scene.participantWorld,[p],p,...p.transform.pos.slice(0,2),0));
-  const allowed=(x,y,p)=>fits(scene.participantWorld,people,p,x,y,z);
+  function occupied(){
+    const [l,r,b,t]=gate.box;
+    return people.some(({transform:{pos:[x,y,h]}})=>h<gate.top+gate.lift&&
+      Math.hypot(x-Math.max(l,Math.min(x,r)),y-Math.max(b,Math.min(y,t)))<scene.participantWorld.radius);
+  }
+  gate.rows.forEach((r,k)=>{rows[12*r+2]=base[k]+z;});
+  const allowed=(x,y,p,hit)=>fits(scene.participantWorld,people,p,x,y,z,hit);
+  function move(p,x,y){
+    const hit={};
+    if(!allowed(x,y,p,hit))return;
+    const pos=p.transform.pos;
+    pos[0]=x;pos[1]=y;pos[2]=hit.z;p.support=hit.support;
+  }
   function update(p){
     for(const i of [...p.rows,...(p.proxyRows??[])]){
       const a=(p.heading+p.yawOffset)*.5;
@@ -109,8 +206,8 @@ export function mountParticipants(scene,rows,memory,stride,actors,fits){
       const h=dt/n;
       time+=h;
       if(blocked&&!occupied())blocked=false;
-      if(!open&&occupied()){open=true;blocked=true;}
-      const next=Math.max(0,Math.min(gate.lift,z+(open?1:-1)*h*gate.lift*1.55));
+      if(moving&&!open&&occupied()){open=true;blocked=true;}
+      const next=!moving?z:Math.max(0,Math.min(gate.lift,z+(open?1:-1)*h*gate.lift*1.55));
       if(next!==z){
         z=next;
         gate.rows.forEach((r,k)=>{rows[12*r+2]=base[k]+z;});
@@ -121,8 +218,8 @@ export function mountParticipants(scene,rows,memory,stride,actors,fits){
         const [oldX,oldY]=pos,heading=p.heading;
         const speed=h*2.45/Math.max(1,Math.hypot(x,y));
         const nx=pos[0]+x*speed,ny=pos[1]+y*speed;
-        if(allowed(nx,pos[1],p))pos[0]=nx;
-        if(allowed(pos[0],ny,p))pos[1]=ny;
+        if(x)move(p,nx,pos[1]);
+        if(y)move(p,pos[0],ny);
         p.heading=Math.atan2(y,x);
         if(pos[0]!==oldX||pos[1]!==oldY||heading!==p.heading){update(p);changed=true;}
       }
@@ -134,6 +231,6 @@ export function mountParticipants(scene,rows,memory,stride,actors,fits){
     get time(){return time;},get pilot(){return people[selected].id;},
     get gate(){return {z,open,blocked,clear:z>=height};},
     switch(){selected=(selected+1)%people.length;},
-    toggle(){blocked=open&&occupied();if(!blocked)open=!open;},
+    toggle(){blocked=open&&occupied();if(!blocked){open=!open;moving=true;}},
     get proxy(){return proxy;},swap(){proxy=!proxy;}};
 }

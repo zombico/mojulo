@@ -1,3 +1,4 @@
+import {northReach} from '../../../scripts/north-reach.mjs';
 import {expect,it} from 'vitest';
 import {webgpuPage} from './webgpu-page.js';
 import {mountParticipants,fits} from './participant-world.js';
@@ -80,3 +81,67 @@ it('rejects unsupported floor and missing proxy geometry at export',async()=>{
   await expect(exported(m=>{m.participantWorld.bounds[1]=65;})).rejects.toThrow(/support/);
   await expect(exported(m=>{m.participantWorld.proxyGroup='missing';})).rejects.toThrow(/proxy/);
 },30000);
+
+const reach=(opts={},edit=()=>{})=>exported(m=>{
+  Object.assign(m,northReach({detail:false,...opts}));
+  edit(m);
+});
+
+it('uses all treads in order and preserves the lower participant and its marks',async()=>{
+  const {world:w,rows}=await reach();
+  const [a,b]=w.people;
+  w.step(2,0,1);
+  const marks=w.marks.filter(m=>m.kind==='wet');
+  expect(marks.length).toBeGreaterThan(0);
+  w.switch();
+  const path=new Set();
+  for(let i=0;i<240;i++){
+    w.step(1/60,0,1);
+    path.add(b.support);
+  }
+  w.step(.30/2.45,0,1); // Remaining 30 cm to the centre of the landing.
+  expect([...path]).toEqual(['floor',...Array.from({length:26},(_,i)=>'tread'+i),'landing']);
+  w.swap();w.step(4.65/2.45,-1,0);
+  expect(b.transform.pos[0]).toBeCloseTo(a.transform.pos[0]);
+  expect(b.transform.pos[1]).toBeCloseTo(a.transform.pos[1],6);
+  expect(a.transform.pos[2]).toBe(0);
+  expect(b.transform.pos[2]).toBe(5);
+  for(const row of [...b.rows,...b.proxyRows])expect(rows[12*row+2]).toBe(5);
+  expect(w.marks).toEqual(marks);
+  w.step(.6,0,-1);
+  expect(b.support).toBe('landing');
+  w.step(4.65/2.45,1,0);w.step(4.2,0,-1);
+  expect(b.support).toBe('floor');
+  expect(b.transform.pos[2]).toBe(0);
+},60000);
+
+it('uses edited heights, supports two people at one XY and parks a partially raised shutter',async()=>{
+  const {world:w,scene,rows}=await reach({rise:4.5,gap:1.4},m=>{
+    m.entities.forEach((e,i)=>{e.transform.pos=[0,-1.1,i*4.5];});
+  });
+  expect(w.people.map(p=>p.support)).toEqual(['floor','landing']);
+  w.step(2,0,1);
+  expect(w.people[0].transform.pos[1]).toBeLessThan(0);
+  expect(w.gate.z).toBe(1.4);
+  expect(rows[scene.participantWorld.gate.rows[0]*12+2]).toBeCloseTo(1.4);
+  w.toggle();w.step(1,0,0);w.toggle();w.step(1,0,1);
+  expect(w.people[0].transform.pos[1]).toBeGreaterThan(0);
+},60000);
+
+it('rejects broken joints, impossible steps, unsupported spawns and invalid gate travel',async()=>{
+  await expect(reach({steps:15})).rejects.toThrow(/unreachable step/);
+  await expect(reach({},m=>{
+    for(const f of m.faces)if(f.group==='tread3')f.corners=f.corners.map(([x,y,z])=>[x,y+.05,z]);
+  })).rejects.toThrow(/disconnected step/);
+  await expect(reach({},m=>{m.entities[1].transform.pos=[0,-4,5];})).rejects.toThrow(/clearance/);
+  await expect(reach({gap:12})).rejects.toThrow(/initial gap/);
+},60000);
+
+it('rejects walking under a low soffit or through the side of a stair',async()=>{
+  const {world:w}=await reach({rise:1.7,steps:12},m=>{m.entities[1].transform.pos=[3,-6,0];});
+  w.step(3,0,1);
+  expect(w.people[0].transform.pos[1]).toBeLessThan(-2.3);
+  w.switch();w.step(2,1,0);
+  expect(w.people[1].transform.pos[0]).toBeLessThan(3.5);
+  expect(w.people[1].support).toBe('floor');
+},60000);
