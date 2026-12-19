@@ -1,0 +1,42 @@
+{
+  "origin": "Folder 12",
+  "module": "core/appliance.mjs",
+  "sha256": "e7928fd1fc7f52265c08ddce86b9f46ecebdfa0dd18fcfef4be346edb3e1e777",
+  "credit": "Franz Ombico",
+  "tools": "Mojulo appliance studies with OpenAI ChatGPT / Codex assistance in simulation, implementation and testing",
+  "primitives": {
+    "screen": {"purpose":"Check finite measurements against inclusive ranges","Folder 12":"folder.mjs","Groundskeeper 01":"yard-01.mjs","Groundskeeper 13":"core/changeover.mjs"},
+    "handoff": {"purpose":"Check measurements and both sides of a transfer","Folder 12":"folder.mjs","Groundskeeper 01":"yard-01.mjs"},
+    "reserve": {"purpose":"Schedule exclusive resources","Folder 12":"folder.mjs","Groundskeeper 01":"yard-01.mjs"},
+    "polarWrist": {"purpose":"Compensate for the offset collector grip","Folder 12":"model.mjs"},
+    "recall": {"purpose":"Retrieve a verified simulation procedure for an exact state","Folder 12":"memory.mjs"}
+  },
+  "studies": {
+    "folder": {
+      "name":"Folder 12",
+      "title":"Laundry Folder",
+      "revision":"12",
+      "stage":"Simulation with saved cloth replay",
+      "direction":"Three-arm appliance, folding during the turn, gravity alignment, independent collection and two-axis wrist orientation",
+      "evidence":"Five saved transfers passed the placement checks. None met the 260 mm footprint target. One garment mesh, three starting angles. No hardware validation.",
+      "components":[
+        {"id":"fold","parent":"Folder side-fold studies","role":"Paired arm scheduling and acceptance tests","files":["folder.mjs","arm.mjs","cycle.cpp","world.hpp"]},
+        {"id":"collector","parent":"Folder wrist and compression studies","role":"Collector pose and verified procedure lookup","files":["model.mjs","memory.mjs"]}
+      ]
+    },
+    "groundskeeper": {
+      "name":"Groundskeeper 13",
+      "title":"Groundskeeper",
+      "revision":"13",
+      "stage":"Kinematic simulation",
+      "direction":"Low L-shaped contact, separate release and transport, bag-oriented collection",
+      "evidence":"Profile and interlock checks only. Leaf paths are scripted. No physical collection rate established.",
+      "components":[
+        {"id":"yard","parent":"Groundskeeper 01","role":"Historical lane scheduling and outcome checks","files":["yard-01.mjs"]},
+        {"id":"head","parent":"Groundskeeper 11 fixed comb","role":"Reversible tool changeover and motion","files":["core/changeover.mjs","core/stroke.mjs"]},
+        {"id":"pickup","parent":"Groundskeeper 12","role":"Partition adjacent lanes by transport and bag cost","files":["core/pickup.mjs"]},
+        {"id":"dispatch","parent":"Groundskeeper 13","role":"Standalone material state policy","files":["core/dispatch.mjs"]}
+      ]
+    }
+  }
+}
