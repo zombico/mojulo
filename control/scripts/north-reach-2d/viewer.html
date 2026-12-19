@@ -46,7 +46,7 @@ nav button span small{display:none}.caption{min-height:154px}.work{margin-top:14
 <main>
 <header><div><small>Mojulo &nbsp; / &nbsp; Paint 2D &nbsp; · &nbsp; Study <span id="study">01</span></small><h1>North Reach</h1></div>
 <div class="controls"><button id="prev" aria-label="Previous pass">←</button><button id="next" aria-label="Next pass">→</button>
-<button id="detail" hidden>Detail</button><button id="base" hidden>Original</button><button id="play">Play</button><button id="split" aria-pressed="false">Compare</button></div></header>
+<button id="ridge" hidden>Ridge</button><button id="sail" hidden>Sail</button><button id="detail" hidden>Detail</button><button id="base" hidden>Original</button><button id="play">Play</button><button id="split" aria-pressed="false">Compare</button></div></header>
 <div class="work"><section>
 <figure><img id="current" alt="North Reach, a mountain lake at sunset"><div id="under" hidden style="position:absolute;inset:0"><img id="last" alt="Previous pass"></div>
 <div id="rule" hidden></div><figcaption hidden><span></span><span></span></figcaption>
@@ -57,8 +57,16 @@ nav button span small{display:none}.caption{min-height:154px}.work{margin-top:14
 <script>
 const passes=/*PASSES*/, el=id=>document.getElementById(id), q=s=>document.querySelector(s);
 const end=passes.length-1, review=Array.isArray(passes[0][3]);
-let detail=false,base=false;
+let detail=false,base=false,focusArea=null;
 if(review){el("study").textContent="02 · Review";el("detail").hidden=el("base").hidden=false}
+const edgeStudy=/*EDGE_STUDY*/false;
+if(edgeStudy){
+ el('detail').hidden=true;
+ for(const id of ['ridge','sail']){
+  el(id).hidden=false;
+  el(id).onclick=()=>{stop();focusArea=focusArea===id?null:id;show(active)};
+ }
+}
 let active=end, timer=null, split=false;
 const number=i=>String(i+1).padStart(2,'0');
 function stop(){clearInterval(timer);timer=null;el('play').textContent='Play'}
@@ -72,8 +80,9 @@ function show(index){
  const [label,title,text]=passes[active],src=passes[active].at(-2);
  const prev=base?0:active-1;
  if(review){
-  const [x,y]=passes[active][3];
-  for(const img of [el("current"),el("last")]){img.style.transformOrigin=x+"% "+y+"%";img.style.transform=detail?"scale(2.7)":"none"}
+  const [x,y,zoom]=focusArea==='ridge'?[46,14,2.85]:focusArea==='sail'?[72,73,4.15]:passes[active][3];
+  if(edgeStudy)for(const id of ['ridge','sail'])el(id).setAttribute('aria-pressed',String(focusArea===id));
+  for(const img of [el("current"),el("last")]){img.style.transformOrigin=x+"% "+y+"%";img.style.transform=zoom?"scale("+zoom+")":detail?"scale(2.7)":"none"}
   el("base").disabled=!active;
   el("base").setAttribute("aria-pressed",String(base&&split));
   el("detail").setAttribute("aria-pressed",String(detail));
@@ -83,7 +92,7 @@ function show(index){
  el('prev').disabled=active===0;el('next').disabled=active===end;
  el('split').disabled=active===0;
  if(!active)split=false;
- el('split').setAttribute('aria-pressed',String(split));
+ el('split').setAttribute('aria-pressed',String(split&&!base));
  for(const x of [el("under"),el("slide"),el('rule'),q('figcaption')])x.hidden=!split;
  if(split){
   el('last').src=passes[prev].at(-2);

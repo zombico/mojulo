@@ -25,3 +25,15 @@ Detail enlarges the area under discussion. Original compares the selected frame 
 Run `MOJULO_CHROMIUM=/path/to/chromium node scripts/north-reach-2d/render.mjs soft-out --soft` to start with the reviewed painting and replay five additional passes.
 
 The shared softBrush takes an ImageData layer and a picture scale. Use dab for a single oval or stroke for a path of [x,y] pairs. Flow and hardness range from 0 to 1. Angle is in radians. Aspect is the ratio of the second radius to the first. Spacing is a fraction of the radius. Omit colour to sample the starting pixel or supply [r,g,b] in bytes. Pickup mixes in local colour at each dab. This wet brush carries colour within a stroke independently of the finite dry-brush reservoir. Flush the layer with putImageData when finished.
+
+## Lost and found edges
+
+From control with dependencies installed, run
+
+```sh
+MOJULO_CHROMIUM=/path/to/chromium node scripts/north-reach-2d/render.mjs edges-out --edges
+```
+
+The output contains five PNGs, North-Reach-Passes.html and Replay.html. The first PNG should match the last frame of --soft when rendered in the same environment. The two ridge passes and two sail passes use locally chosen colour, broken pressure strokes and the shared soft brush. They demonstrate artistic placement, with the choices recorded in edges.js.
+
+In the viewer, Ridge and Sail lock the crop across passes. Click the same button again for the whole painting. Original compares with the soft-brush version. Compare uses the previous frame. Try the final frame with Original selected and sweep the slider across each crop.

@@ -5,3 +5,5 @@ Paint 2D gains reusable canvas marks, washes, clipped edges and finite-charge br
 The second study records a visual review with local corrections, a rejected ridge trial, detail views and comparison against the original painting.
 
 A soft brush with adjustable falloff, oval tips and local colour pickup supports five further painting passes over the reviewed landscape.
+
+The lost and found edges study lets you inspect the mountain and sail at fixed magnification through four local painting passes.
