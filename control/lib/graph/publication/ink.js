@@ -21,16 +21,16 @@ export function readInk(value) {
 // A limited pore volume fills progressively. More binder slows penetration
 // but protects pigment left on the surface. Deeper pigment is less visible
 // at first and less exposed later. The two pools sum to the original load.
-export function settleInk({ capacity, damage }, { load, binder, exposure }) {
+export function settleInk({ capacity, damage }, { load, binder, exposure }, deposit) {
   const absorbed = new Float32Array(capacity.length);
   const surviving = new Float32Array(capacity.length);
   const opacity = new Float32Array(capacity.length);
   for (let i = 0; i < capacity.length; i++) {
-    const c = capacity[i];
-    const inside = c > 0 ? -c * Math.expm1(-load * (1 - .7 * binder) / c) : 0;
+    const c = capacity[i], amount = deposit ? deposit[i] : load;
+    const inside = c > 0 ? -c * Math.expm1(-amount * (1 - .7 * binder) / c) : 0;
     const dose = exposure * (1 + damage[i]);
     const deep = inside * Math.exp(-.19 * dose);
-    const surface = (load - inside) * Math.exp(-dose * (2.9 - 2.45 * binder));
+    const surface = (amount - inside) * Math.exp(-dose * (2.9 - 2.45 * binder));
     absorbed[i] = inside;
     surviving[i] = deep + surface;
     opacity[i] = -Math.expm1(-4 * (.72 * deep + surface));

@@ -163,3 +163,33 @@ The reader masks the whole typeset layer, including figures, using the rotated g
 on facing leaves. The print edition restores a fraction of the matching paper over
 the marks to keep PDF text selectable. Each output adds one embedded PNG for ink.
 Only the interactive study recomputes pigment in the browser.
+
+### Wet strokes on a fixed plate
+
+Run `node scripts/publication-capillary.mjs Capillary-Study.html` from control with
+sharp and opentype.js installed. Open the result offline. **Uniform flow** replaces
+the left control with the same mean transfer rate in every direction. **Show spread**
+highlights pigment deposited in cells that had zero original coverage, with fourfold
+display contrast. **2× detail** centres the compass and the stems of the lettering.
+
+For a custom plate, register an alpha array to the full paper field, one value
+from 0 to 1 per cell in row order. Use the normalised recipes from readParchment
+and readInk. The returned opacity array is ready for compositing.
+
+```js
+const sheet = paperField(parchment, { fibres: true });
+const wet = wickInk(sheet, coverage, ink, { wetness: .8, steps: 32 });
+const { opacity } = settleInk(sheet, ink, wet.mass);
+```
+
+The solver moves mobile pigment across horizontal and vertical bonds. It uses
+the squared axis components of the drawn fibres, local pore capacity, binder
+and wetness. Drying immobilises pigment. Absorption and exposure follow transport.
+The model conserves mass through the transport phase. The difference between the
+two distributions is half the sum of absolute cell differences divided by the
+initial load. It measures redistribution without counting a transfer twice.
+
+The demo uses a 400 × 224 crop, single-colour stroke coverage and a fixed
+simulation grid. This is an artistic approximation of wicking. Its scale depends
+on sample spacing. Live, reflowable publication text still uses vertical transfer
+because its final stroke coordinates depend on the reader's layout.
