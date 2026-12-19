@@ -178,7 +178,7 @@ function inGrid(f, idx, axis, from) {
   if (idx < 0 || idx >= f.nx * f.ny) return false;
   return axis === 0 ? Math.floor(idx / f.nx) === Math.floor(from / f.nx) : true;
 }
-function barrierPass(f, m, dt, t, events) {
+export function barrierPass(f, m, dt, t, events) {
   const d = f.fluid.d, A = f.cell * f.cell;
   for (const b of f.bars) {
     if (b.broken || b.up < 0 || b.down < 0) continue;
@@ -288,4 +288,11 @@ export function stepVessels(netIn, { seconds = 1, ground = null, maxDt = 0.02 } 
   }
   delete net.byId;
   return { net, ground: g, jets: [...jets.values()], events };
+}
+
+// Standalone worlds use the exact same pressure, opening and failure laws.
+// Capture the constants used by the functions, not a second implementation.
+export function liquidStepperSource(){
+  return `(()=>{const G=${G},MU_BASE=${MU_BASE},pressure=${pressure},flowOf=${flowOf};
+    return {advance:${advanceLiquid},pass:${barrierPass}};})()`;
 }

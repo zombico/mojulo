@@ -1,3 +1,4 @@
+import {prepareApron} from '../rupa/apron.js';
 // Initial interaction profile for level floors in world metres (Z up).
 // All input is data. Validate before packing, never interpolate recipe text.
 export function packWalk(scene,spec){
@@ -111,6 +112,25 @@ export function packWalk(scene,spec){
     return {at:vector(at),color,intensity,range};
   });
   const profile={bounds,blocks,pool,gate,radius,height,floor,run};
+  if(spec.apron){
+    const plan=prepareApron(spec.apron);
+    const {west,north,nx,ny,cell,column,height,thickness}=plan;
+    const x=west+cell*column;
+    check(west>=bounds[0]&&west+(nx-1)*cell<=bounds[1]&&north-(ny-1)*cell>=bounds[2]&&north<=bounds[3],'tray outside floor');
+    plan.panels=Array.from({length:ny},(_,j)=>{
+      const {box,bottom,top,rows}=extent('divider-'+j);
+      const expected=[x-thickness/2,x+thickness/2,north-(j+.5)*cell,north-(j-.5)*cell];
+      check(Math.abs(bottom)<.001&&Math.abs(top-height)<.001&&box.every((v,i)=>Math.abs(v-expected[i])<.001),'divider mismatch');
+      return {box,rows};
+    });
+    const sheet=scene.meshes.find(m=>m.name==='tray-water');
+    check(sheet&&sheet.vertices===nx*ny,'expected sampled water mesh');
+    sheet.far=true;
+    const material=scene.materials[sheet.material];
+    material.castsLocal=false;
+    material.surface.finish='tray';
+    profile.apron=plan;
+  }
   scene.participants.forEach(p=>{
     const [x,y]=p.at;
     const hit={};
@@ -123,7 +143,7 @@ export function packWalk(scene,spec){
 
 // A participant may enter a different sheet only through an adjoining edge.
 // Resolve the candidate contact before checking headroom and body overlap.
-export function fits({bounds,radius,blocks,gate,height,run},people,who,x,y,gap,hit={}){
+export function fits({bounds,radius,blocks,gate,height,run,apron},people,who,x,y,gap,hit={}){
   const [l,r,b,t]=bounds;
   const inside=([a,b,c,d])=>Math.hypot(x-Math.max(a,Math.min(x,b)),y-Math.max(c,Math.min(y,d)))<radius;
   if(x<l+radius||x>r-radius||y<b+radius||y>t-radius||blocks.some(inside))return false;
@@ -153,6 +173,7 @@ export function fits({bounds,radius,blocks,gate,height,run},people,who,x,y,gap,h
     }
   }
   if(inside(gate.box)&&z+height>gap&&z<gap+gate.top)return false;
+  if(apron&&z<apron.height&&apron.panels.some(panel=>!panel.down&&inside(panel.box)))return false;
   if(people.some(p=>{
     const q=p.transform?.pos??p.at;
     return p!==who&&Math.abs(q[2]-z)<height&&Math.hypot(q[0]-x,q[1]-y)<2*radius;
@@ -161,14 +182,47 @@ export function fits({bounds,radius,blocks,gate,height,run},people,who,x,y,gap,h
   return true;
 }
 
-export function mountParticipants(scene,rows,memory,stride,actors,fits){
+export function mountParticipants(scene,rows,memory,stride,actors,fits,makeApron){
   const {gate,pool,height}=scene.participantWorld;
   const people=scene.participants.map(p=>({...p,grounded:true,transform:{pos:[...p.at]}}));
   const [x0,x1,y0,y1]=pool;
   const world={rupa:{pools:[{min:[x0,y0,-.05],max:[x1,y1,.035]}]}};
+  const tray=scene.participantWorld.apron;
+  const water=tray?makeApron(tray):null;
+  let refresh=false;
+  // Reuse Rupa's ground water and foot-plant hooks. Like the shoreline,
+  // the liquid surface owns its disturbance, so no fixed pool stamps silt.
+  const host={};
+  if(water){
+    world.rupa.pools=[];
+    host.__mojGround={
+      waterAt(x,y){const p=water.at(x,y);return p&&p.depth>=water.limit?p.z:null;},
+      plant(f){
+        if(!water.poolAt(f.x,f.y,f.z))return false;
+        water.onPlant(f);
+        return true;
+      }
+    };
+  }
+  const panelBase=tray?.panels.map(p=>p.rows.map(r=>rows[r*12+2]));
+  function syncPanels(){
+    water.state.field.bars.forEach((bar,i)=>{
+      const p=tray.panels[i];
+      p.down=!!bar.broken;
+      p.rows.forEach((r,k)=>{rows[r*12+2]=panelBase[i][k]-(p.down?tray.height+.02:0);});
+    });
+  }
+  function resetTray(options){
+    // Do not restore a panel inside an occupant.
+    if(people.some(({transform:{pos:[x,y,z]}})=>z<tray.height&&tray.panels.some(({box:[l,r,b,t]})=>
+      Math.hypot(x-Math.max(l,Math.min(x,r)),y-Math.max(b,Math.min(y,t)))<scene.participantWorld.radius)))return false;
+    water.reset(options);
+    syncPanels();refresh=true;
+    return true;
+  }
   // Query each body as the focus so render proximity cannot erase sole state.
   const subjects=()=>people.flatMap(body=>actors({pilotId:'self',byId:{self:body}}));
-  const marks=memory(stride,{},subjects,[]);
+  let marks=memory(stride,host,subjects,[]);
   let selected=people.findIndex(p=>p.role==='pilot');
   if(selected<0)selected=0;
   let z=gate.initialGap??0,open=z>0,moving=false,time=0,blocked=false,proxy=false;
@@ -200,11 +254,12 @@ export function mountParticipants(scene,rows,memory,stride,actors,fits){
   marks.tick(0,world);
   function step(dt,x,y){
     // Split large frames to avoid crossing a closed barrier in a single step.
-    let changed=false;
+    let changed=refresh;refresh=false;
     const n=Math.ceil(dt*60);
     for(let i=0;i<n;i++){
       const h=dt/n;
       time+=h;
+      if(water?.step(h)){syncPanels();changed=true;}
       if(blocked&&!occupied())blocked=false;
       if(moving&&!open&&occupied()){open=true;blocked=true;}
       const next=!moving?z:Math.max(0,Math.min(gate.lift,z+(open?1:-1)*h*gate.lift*1.55));
@@ -227,7 +282,21 @@ export function mountParticipants(scene,rows,memory,stride,actors,fits){
     }
     return changed;
   }
-  return {step,marks:marks.marks,people,
+  // Explicit test restart only. Ordinary changes of controller or view never do this.
+  function restart(options){
+    selected=Math.max(0,people.findIndex(p=>p.role==='pilot'));
+    time=0;blocked=false;moving=false;proxy=false;
+    z=gate.initialGap??0;open=z>0;
+    gate.rows.forEach((r,k)=>{rows[12*r+2]=base[k]+z;});
+    people.forEach((p,i)=>{
+      p.transform.pos=[...p.at];p.support=scene.participants[i].support;
+      p.heading=scene.participants[i].heading;update(p);
+    });
+    if(water)resetTray(options);
+    marks=memory(stride,host,subjects,[]);
+    marks.tick(0,world);refresh=true;
+  }
+  return {step,get marks(){return marks.marks;},people,water,resetTray,restart,
     get time(){return time;},get pilot(){return people[selected].id;},
     get gate(){return {z,open,blocked,clear:z>=height};},
     switch(){selected=(selected+1)%people.length;},

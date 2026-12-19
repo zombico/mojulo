@@ -81,7 +81,7 @@ export async function webgpuPage(sketch, {cast,extraFigures}={}) {
       stats.terrain.seasonCycle=true;
     }
     const shadows=walk ? {maxLights:walk.lamps.length,resolution:256,dynamic:true} : assembly ? {maxLights:stats.localLights,resolution:320} : undefined;
-    writePage(root,'World',target,hooks,seasons,env,shadows,assembly,!!walk);
+    writePage(root,'World',target,hooks,seasons,env,shadows,assembly,walk);
     return {kind:level.kind,stats,bytes:await readFile(target)};
   } finally {
     await rm(root,{recursive:true,force:true});

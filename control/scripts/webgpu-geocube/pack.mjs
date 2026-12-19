@@ -222,7 +222,7 @@ G.nodes.forEach((nd, ni) => {
       mesh.lods = indices.length - f0 >= 3 && indices.length - f0 < count ? [whole, { firstIndex: f0, indexCount: indices.length - f0, baseVertex: base }] : null;
       if (!mesh.lods) { indices.length = f0; delete mesh.lods; }
     }
-    if(walk && ([walk.floorGroup,walk.gate?.group].includes(name)||walk.flight?.groups?.includes(name))){
+    if(walk && ([walk.floorGroup,walk.gate?.group].includes(name)||walk.flight?.groups?.includes(name)||(walk.apron&&name.startsWith('divider-')))){
       if(Math.abs(q[3])<.99999||s.some(x=>x<=0))throw Error('Expected axis-aligned participant geometry');
       mesh.extent=[lo.map((x,i)=>x*s[i]+t[i]),hi.map((x,i)=>x*s[i]+t[i])];
     }

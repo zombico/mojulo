@@ -1,3 +1,5 @@
+import {apronSource} from '../rupa/apron.js';
+import {withTray} from './tray-viewer.js';
 import {mountParticipants,fits} from './participant-world.js';
 import {mountMemoryRuntime,mountStride} from '../rupa/material-memory.js';
 import {sceneryActors} from '../rupa/actors.js';
@@ -82,7 +84,7 @@ const floor=`
     if(abs(v.world.z-steps[34].x)<.105){a=mix(a,vec3f(1.,.48,.073),1.-smoothstep(.015,.028,abs(length(xy-cursor.xy)-.48)));}
   }`;
 
-export function withParticipants(viewer){
+export function withParticipants(viewer,hasTray=false){
   function patch(key,value){
     if(!viewer.includes(key))throw Error('Missing participant hook '+key);
     viewer=viewer.replace(key,()=>value);
@@ -90,7 +92,7 @@ export function withParticipants(viewer){
   function before(k,v){patch(k,v+'\n'+k);}
   function after(k,v){patch(k,k+'\n'+v);}
   before('const SAMPLES = 4, TARGET =',`
-const walkers=(${mountParticipants})(SC,ROWS,${mountMemoryRuntime},${mountStride},${sceneryActors},${fits});
+const walkers=(${mountParticipants})(SC,ROWS,${mountMemoryRuntime},${mountStride},${sceneryActors},${fits}${hasTray?","+apronSource():""});
 const blockRows=new Set(walkers.people.flatMap(p=>p.proxyRows));
 const figureRows=new Set(walkers.people.flatMap(p=>p.rows));
 const traces=new Float32Array(67*4),traceB=buffer(traces,GPUBufferUsage.UNIFORM);
@@ -122,5 +124,5 @@ const advanceParticipants=(${controls})(walkers,keys,button,stats,changed=>{
   patch('SC.avenue && name===camName','name===camName');
   patch('if(SC.avenue)document.querySelectorAll','document.querySelectorAll');
   patch('if (aisleWalk) {','if (SC.participantWorld) {advanceParticipants(dt);} else if (aisleWalk) {');
-  return viewer;
+  return hasTray?withTray(viewer):viewer;
 }
