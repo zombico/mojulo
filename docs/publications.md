@@ -193,3 +193,45 @@ The demo uses a 400 × 224 crop, single-colour stroke coverage and a fixed
 simulation grid. This is an artistic approximation of wicking. Its scale depends
 on sample spacing. Live, reflowable publication text still uses vertical transfer
 because its final stroke coordinates depend on the reader's layout.
+
+## Paper and drawing media
+
+Generate the interactive paired proof from control with
+`node scripts/publication-materials.mjs Paper-and-Pigment.html`. The generator uses
+the same optional workers as the capillary study. The exported HTML works offline.
+Select the same medium on both sides to isolate the paper, or the same paper to
+isolate the medium. Each panel exposes its recipe for the publication root.
+
+```json
+{
+  "parchment": { "stock": "blue", "seed": 38, "wear": 0.45 },
+  "ink": { "medium": "gold", "exposure": 0.35 }
+}
+```
+
+| Stock | Surface | Suggested medium |
+| --- | --- | --- |
+| parchment | Warm grain and edge stains | gall |
+| laid | Wire and chain lines, stronger sizing | carbon |
+| mulberry | Long fibres and open pores | indigo |
+| coldpress | Clustered hollows, pronounced tooth | graphite or charcoal |
+| kraft | Brown sheet with coarse fibres | vermilion or carbon |
+| blue | Dark, densely sized board | chalk or gold |
+
+Stock sets the default sizing. The medium sets load and binder. Explicit values
+override these defaults. Omit both names to keep the original material behaviour.
+The panel flags low-contrast pairs for visual review. These are artistic presets.
+
+Iron gall, carbon ink and indigo wash use the liquid absorption model. Vermilion
+gouache covers hollows. Graphite, charcoal and white chalk catch on high points
+and stay dry. Shell gold uses the local surface slope under a fixed light.
+The study reports pigment beyond the source, pigment inside the sheet, and the
+amount retained after exposure as fractions of the initial load. For surface
+media, missing pigment may have failed to adhere. The figures overlap.
+
+Books apply the material colour to type and bake the local pickup and fading
+of a full deposit. Lateral flow requires a fixed mark and remains in the studies.
+For single-colour SVG figures, add `data-ink="mono"` on the root and mark paper
+cutouts with `data-ground=""` on the relevant filled elements. The example dial
+uses both. Explicit SVG fill and stroke attributes then follow the named medium.
+Keep multicolour illustrations unmarked.

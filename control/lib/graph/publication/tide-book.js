@@ -13,12 +13,12 @@ function dial() {
     const x = 8 + random() * 512;
     return `<path d="M${x} ${110 + i * 4}h${2 + random() * 54}"/>`;
   }));
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 308" fill="none" stroke="#503722" stroke-width="1.1">
+  return `<svg data-ink="mono" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 308" fill="none" stroke="#503722" stroke-width="1.1">
     <g opacity=".7">${sea}</g>
-    <g transform="translate(300 155)" fill="#fffdf5">
+    <g transform="translate(300 155)" data-ground="" fill="#fffdf5">
     <circle r="132"/><circle r="129"/><circle r="122"/>${ticks}<circle r="111"/>
     <circle r="74" stroke="#a24d2a"/><circle r="71"/>${points}
-    <circle r="28"/><circle r="24" fill="#422d1c"/><path fill="#fff8dc" d="M-6 -20A21 21 0 1 1 -6 20Q22 0 -6 -20"/>
+    <circle r="28"/><circle r="24" fill="#422d1c"/><path data-ground="" fill="#fff8dc" d="M-6 -20A21 21 0 1 1 -6 20Q22 0 -6 -20"/>
     </g><g fill="#77311f" stroke="none" font-size="21" text-anchor="middle">
     <text x="300" y="19">N</text><text x="300" y="306">S</text><text x="150" y="162">W</text><text x="450" y="162">E</text></g></svg>`;
 }

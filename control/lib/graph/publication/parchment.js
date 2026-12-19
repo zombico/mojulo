@@ -1,5 +1,6 @@
 // Flat analogue of the actor sand tattoo. Accumulate grains in page coordinates,
 // bake once, keep light, type and illustrations independent of the stock.
+import { STOCKS, MEDIA } from './materials.js';
 import { inkCss } from './ink.js';
 import { mulberry32 } from '../city/plan/dice.js';
 import { encodePng } from '../landscape/surface-textures.js';
@@ -8,18 +9,22 @@ export function readParchment(value) {
   if (value === undefined || value === false) return null;
   const spec = value === true ? {} : value;
   if (!spec || typeof spec !== 'object' || Array.isArray(spec) ||
-      Object.keys(spec).some(k => !['seed', 'wear', 'sizing'].includes(k))) {
-    throw Error('publication: parchment takes true, false or { seed, wear, sizing }');
+      Object.keys(spec).some(k => !['seed', 'wear', 'sizing', 'stock'].includes(k))) {
+    throw Error('publication: parchment takes true, false or { seed, wear, sizing, stock }');
   }
   const { seed = 1, wear = 0.55 } = spec;
   if (!Number.isInteger(seed) || seed < 0 || seed > 0xffffffff) throw Error('publication: parchment.seed is a uint32');
   if (!Number.isFinite(wear) || wear < 0 || wear > 1) throw Error('publication: parchment.wear is 0 to 1');
-  const { sizing } = spec;
+  const { sizing, stock } = spec;
+  if (stock !== undefined && (typeof stock !== 'string' || !Object.hasOwn(STOCKS, stock))) {
+    throw Error('publication: parchment.stock takes ' + Object.keys(STOCKS).join(', '));
+  }
   if (sizing !== undefined && (!Number.isFinite(sizing) || sizing < 0 || sizing > 1)) throw Error('publication: parchment.sizing is 0 to 1');
-  return { seed, wear, ...(sizing === undefined ? {} : { sizing }) };
+  return { seed, wear, ...(stock ? { stock } : {}), ...(sizing === undefined ? {} : { sizing }) };
 }
 
-export function paperField({ seed, wear, sizing = .25 }, { fibres = false } = {}) {
+export function paperGrain({ seed, wear, stock = 'parchment', sizing = STOCKS[stock].sizing }, { fibres = false } = {}) {
+  const profile = STOCKS[stock];
   const random = mulberry32(seed), w = 448, h = 608;
   const density = new Float32Array(w * h);
   // Only wet proofs need the directional weights of the original fibre deposits.
@@ -47,8 +52,8 @@ export function paperField({ seed, wear, sizing = .25 }, { fibres = false } = {}
     }
   }
   for (let i = 0; i < 3600; i++) {
-    const x = w * random(), y = h * random(), a = random() * Math.PI, load = (random() - .5) * 18;
-    const length = 3 + random() * 12;
+    const x = w * random(), y = h * random(), a = random() * Math.PI, load = (random() - .5) * 18 * profile.fibre;
+    const length = (3 + random() * 12) * profile.length;
     for (let k = 0; k < length; k++) deposit(x + k * Math.cos(a), y + k * Math.sin(a), 1.1, load, Math.cos(a) ** 2);
   }
   // Uneven handling and water collecting at the outer edges.
@@ -58,30 +63,45 @@ export function paperField({ seed, wear, sizing = .25 }, { fibres = false } = {}
       4 + random() ** 2 * 64, random() * 22 * wear);
   }
   const capacity = new Float32Array(w * h), damage = new Float32Array(w * h);
-  const rgb = Buffer.alloc(w * h * 3);
+  const rgb = new Uint8Array(w * h * 3), relief = new Float32Array(w * h);
+  // Short clustered deposits make the hollows of a cold-pressed sheet.
+  if (stock === 'coldpress') {
+    for (let k = 0; k < 23000; k++) deposit(random() * w, random() * h, 1.6 + random() * 3, (random() - .5) * 24);
+  }
   for (let i = 0; i < density.length; i++) {
     const x = i % w, y = Math.floor(i / w);
     const edge = Math.min(x, w - x - 1, y, h - y - 1);
-    const d = density[i] + (random() - .5) * 10;
+    // Laid and chain lines follow the wire screen that formed the sheet.
+    const wire = stock === 'laid' ? (y % 6 === 0 ? 7 : y % 6 === 1 ? -5 : 0) + (x % 78 < 2 ? 6 : 0) : 0;
+    const d = density[i] + (random() - .5) * 10 + wire;
+    relief[i] = Math.tanh((d - 2) / 6) * profile.tooth;
     const stain = wear * (9 + 30 * Math.exp(-edge / 11) + 25 * Math.exp(-edge / 2));
     // Dark clumps hold more pigment. Surface sizing closes the pores.
     // A worn edge also exposes more of the deposited pigment.
-    capacity[i] = (1 - sizing) * 1.65 / (1 + Math.exp(-(d - 3) / 2.4));
+    capacity[i] = (1 - sizing) * 1.65 * profile.pores / (1 + Math.exp(-(d - 3) / 2.4));
     damage[i] = wear * Math.exp(-edge / 24);
-    const tone = Math.max(-6, Math.min(78, 2 * Math.round((d * (.6 + wear) + stain) / 2)));
-    rgb[3 * i] = 249 - tone;
-    rgb[3 * i + 1] = 239 - 1.34 * tone;
-    rgb[3 * i + 2] = 211 - 1.68 * tone;
+    const tone = Math.max(-6, Math.min(78, 2 * Math.round((d * (.6 + wear) * profile.grain + stain * profile.age) / 2)));
+    for (let c = 0; c < 3; c++) {
+      const falloff = stock === 'parchment' ? [1, 1.34, 1.68][c] : 1;
+      rgb[3 * i + c] = Math.max(0, Math.min(255, profile.base[c] - falloff * tone));
+    }
   }
-  return { w, h, rgb, capacity, damage, alongX, alongY, url: `url(data:image/png;base64,${encodePng(rgb, w, h).toString('base64')})` };
+  return { w, h, rgb, capacity, damage, alongX, alongY, relief, stock };
+}
+
+export function paperField(spec, options) {
+  const field = paperGrain(spec, options);
+  const rgb = Buffer.from(field.rgb.buffer);
+  const url = `url(data:image/png;base64,${encodePng(rgb, field.w, field.h).toString('base64')})`;
+  return { ...field, rgb, url };
 }
 
 // Reader and press are usually exported together. Keep only the last bake.
 let recent;
 function stockSheet(spec) {
-  const { seed, wear, sizing } = readParchment(spec);
-  if (recent?.seed !== seed || recent.wear !== wear || recent.sizing !== sizing) {
-    recent = { seed, wear, sizing, ...paperField({ seed, wear, sizing }) };
+  const { seed, wear, sizing, stock } = readParchment(spec);
+  if (recent?.seed !== seed || recent.wear !== wear || recent.sizing !== sizing || recent.stock !== (stock ?? 'parchment')) {
+    recent = { seed, wear, sizing, ...paperField({ seed, wear, sizing, stock }) };
   }
   return recent;
 }
@@ -89,11 +109,19 @@ function stockSheet(spec) {
 export function parchmentCss(spec, printStyle, pigment) {
   if (!spec) return '';
   const sheet = stockSheet(spec);
+  const dark = sheet.stock === 'blue';
+  const color = pigment?.medium && MEDIA[pigment.medium].color;
+  const mono = color || dark ? `
+figure.plate svg[data-ink=mono]{mix-blend-mode:normal;stroke:var(--ink)}
+svg[data-ink=mono] [stroke]:not([stroke=none]){stroke:var(--ink)}
+svg[data-ink=mono] [fill]:not([fill=none]):not([data-ground]){fill:var(--ink)}
+svg[data-ink=mono] [data-ground]{fill:var(--paper)}` : '';
+  const palette = dark ? ':root{--ink:#fff5e1;--muted:#eee1c6;--rule:#cbb98c;--accent:#ffda91;--paper:#293950}figure.plate svg,.illustration svg{mix-blend-mode:normal}' : sheet.stock === 'parchment' ? '' : ':root{--paper:rgb(' + STOCKS[sheet.stock].base.join(',') + ')}';
   const ink = `
 :root{--stock:${sheet.url}}
 ${pigment ? inkCss(sheet, pigment, printStyle) : ''}
 :root{--paper:#f1dfb9;--ink:#332316;--muted:#66462f;--accent:#88331e;--rule:#ac8050;--tint:#bf873523}
-figure.plate svg,.illustration svg{mix-blend-mode:multiply}
+figure.plate svg,.illustration svg{mix-blend-mode:multiply}${palette}${mono}${color ? `:root{--ink:${color};--muted:${color};--accent:${color}}` : ''}
 .title h1{max-width:95%;margin:0 auto .28em;text-wrap:balance}
 .title .sub{font-size:1.15em;text-wrap:balance}
 .title .mark{font-size:.78em;letter-spacing:.16em}
