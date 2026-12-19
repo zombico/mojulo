@@ -33,7 +33,7 @@ Divide at joints. Reuse existing parts and mirror pairs. For acting humans use c
 
 ## @batch
 
-Use assemble-sand-figure at sheet. Run mojulo-sand sheet plan.json before requesting artwork. Send one prompt per sheet to an external image worker. Build from the returned PNG and inspect a turnaround before requesting profiles. Continue to review.
+Use assemble-sand-figure at sheet. Run mojulo script sand-build sheet plan.json before requesting artwork. Send one prompt per sheet to an external image worker. Build from the returned PNG and inspect a turnaround before requesting profiles. Continue to review.
 
 ## @mass
 

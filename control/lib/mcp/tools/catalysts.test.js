@@ -920,12 +920,12 @@ describe('Sand production stages',()=>{
     closeDb();getDb();
     for(const [id,stage,term] of [
       ['create-sand-asset','mass','orthographic'],
-      ['create-sand-asset','batch','mojulo-sand sheet'],
+      ['create-sand-asset','batch','mojulo script sand-build sheet'],
       ['assemble-sand-figure','sheet','cards'],
       ['assemble-sand-figure','queue','16 cards'],
       ['assemble-sand-figure','repair','fix.png'],
       ['assemble-sand-figure','biped','sole'],
-      ['assemble-sand-figure','build','mojulo-sand'],
+      ['assemble-sand-figure','build','mojulo script sand-build'],
       ['fit-sand-surface','start','sandSurface'],
       ['bake-sand-surface','compare','restKey'],
       ['direct-sand-performance','scene','anika']

@@ -43,7 +43,7 @@ Add sheets to the plan. Each entry looks like {"file":"parts.png","columns":2,"p
 
 ## @queue
 
-Group up to 16 cards per sheet. Set style, optional palette and key alpha or blue. Run mojulo-sand sheet plan.json. Supply each prompt once. Keep its PNG beside the plan. Continue to mount, then inspect cells in the build report.
+Group up to 16 cards per sheet. Set style, optional palette and key alpha or blue. Run mojulo script sand-build sheet plan.json. Supply each prompt once. Keep its PNG beside the plan. Continue to mount, then inspect cells in the build report.
 
 ## @repair
 
@@ -59,7 +59,7 @@ Choose motion biped. Set origin and give moving mounts a role. Use pelvis, drape
 
 ## @build
 
-Run mojulo-sand plan.json result.html --ladder with sharp available. In a checkout run node scripts/sand-build.mjs from control instead. Allowed materials are steel, gold, bone, velvet, leather and mail. Add gilded true for estimated gold trim. Continue to check.
+Run mojulo script sand-build plan.json result.html --ladder with sharp available. In a checkout run node scripts/sand-build.mjs from control instead. Allowed materials are steel, gold, bone, velvet, leather and mail. Add gilded true for estimated gold trim. Continue to check.
 
 ## @check
 

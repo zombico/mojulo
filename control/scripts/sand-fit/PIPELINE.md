@@ -1,6 +1,6 @@
 # Sand Studio
 
-Run commands from control with the project dependencies installed, including sharp. In the distribution the CLI is mojulo-sand. The example paths below assume the source kit is unpacked in an adjacent directory named examples.
+Run commands from control with the project dependencies installed, including sharp. In the distribution the command is `mojulo script sand-build` (the `mojulo-sand` bin runs the same script). The example paths below assume the source kit is unpacked in an adjacent directory named examples.
 
 ## A fitted performance
 

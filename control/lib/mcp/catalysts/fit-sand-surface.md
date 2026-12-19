@@ -43,7 +43,7 @@ Use direct-sand-performance for playback. Inspect temples, lids, lip closure and
 
 ## @register
 
-For a new reference, choose one front-facing adult and a square crop. Choose a built-in profile for the underlying proportions. Read coordinates before running `mojulo-sand register plate.json` locally. Use the resulting local ID in sandSurface.plate. The hero stores the ID. The local plate file and exported HTML contain the cropped face. Keep these private unless sharing is intended.
+For a new reference, choose one front-facing adult and a square crop. Choose a built-in profile for the underlying proportions. Read coordinates before running `mojulo script sand-build register plate.json` locally. Use the resulting local ID in sandSurface.plate. The hero stores the ID. The local plate file and exported HTML contain the cropped face. Keep these private unless sharing is intended.
 
 ## @coordinates
 

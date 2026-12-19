@@ -270,6 +270,12 @@ export const FIXTURE = [
   ['wrap my finished racer as a program I can double-click on my laptop', 'export_game'],
   // the engine handoff: a level for a team's engine, its assets and markers, not the game (export_model's `engine`)
   ['hand this level to our godot team so they can wire it up', 'export_model'],
+  // a world, a room or an object taken away as one page (export_model's `html` and `webgpu`; the world-page card)
+  ['I want to email my courtyard to my sister so she can wander around it in her browser', 'export_model'],
+  ['give me the crispest version of this room for my retina display', 'export_model'],
+  // a realistic hero's fitted skin and face, played close to the camera (create_character's `sandSurface`; the
+  // character-closeup card). The person never says Sand: that is mojulo's word for it.
+  ['my lead has to hold up in a tight shot of her face, freckles and all', 'create_character'],
   ['stamp my exported model so people can tell I made it', 'sign_asset'],
   ['is this glb really the one I exported, or has someone changed it', 'verify_asset'],
   // (historic places left the routing eval in 1015, deemphasized; they came back in 1110 as the exhibit doors' history
