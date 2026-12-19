@@ -76,3 +76,9 @@ Next test whether an incoming agent can choose a useful scope without seeing the
 [Experiment, results and reproduction](study03.md) · [Recorded metrics](study03.json)
 
 Two deterministic drivers operate against the board and the tidal mill under a common metered host. No language model participates.
+
+## Study 04 · Choose and preview an edit
+
+[Experiment and limitations](study04.md) · [Episode data](study04.csv) · [Summary](study04.json)
+
+A bounded planner follows incoming relationships in the coastal drawers, tests actions in a scratch world and applies the first successful plan to a second world. The frozen PCB supplies a separate entry-ranking benchmark.

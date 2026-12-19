@@ -1,0 +1,27 @@
+// Authored diagnostics, frozen before ranking. Each key has one reference card.
+export const extra = {
+  weather:'Make the sky stormy with fog and snow',
+  animal:'Let me play a raccoon that steals sandwiches',
+  house:'Draw a floor plan for a small apartment',
+  interior:'Furnish the bedroom with a rug and a desk',
+  'audio-beats':'Give my trailer a drum beat and a melody',
+  'motion-camera':'Orbit the cathedral from above',
+  'share-game':'Export a playable version for my brother',
+  'stitch-film':'Put three shots together into a single film',
+  'diagram-chart':'Graph the population by year',
+  'exhibit-science':'Build an interactive science exhibit about magnets',
+  palette:'Pick a colour palette for a desert town',
+  geocube:'Give the level a look inspired by ice caves',
+  voice:'Make a gravelly voice for the announcer',
+  vehicle:'Build a delivery truck',
+  'import-model':'Bring this GLB into the scene',
+  'photo-reference':'Use my photograph as a reference',
+  'motion-traversal':'Verify the walk from the station to the pier',
+  'game-design':'Design the rules of a two player game',
+  'revise-character':'Change the outfit of the character I made yesterday',
+  'oem-drone':'Which parts do I need for a drone?',
+  'motion-deck':'Turn this into a presentation with slides',
+  'carved-wordmark':'Carve my studio name in solid stone',
+  'level-ground':'Raise a hillside on the ground grid',
+  'exhibit-history':'Teach a class about ancient Rome'
+};

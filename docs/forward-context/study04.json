@@ -1,0 +1,160 @@
+{
+  "board": "d0c4624f13faaf3583faddc1e8aaece7df3fbac332efc34ad620882351bc2203",
+  "ranking": [
+    {
+      "set": "previous",
+      "method": "original",
+      "n": 12,
+      "correct": 5,
+      "top3": 9,
+      "abstain": 0,
+      "bytes": 15813
+    },
+    {
+      "set": "previous",
+      "method": "keys",
+      "n": 12,
+      "correct": 2,
+      "top3": 3,
+      "abstain": 7,
+      "bytes": 2191
+    },
+    {
+      "set": "previous",
+      "method": "titles",
+      "n": 12,
+      "correct": 7,
+      "top3": 8,
+      "abstain": 1,
+      "bytes": 5170
+    },
+    {
+      "set": "additional",
+      "method": "original",
+      "n": 24,
+      "correct": 13,
+      "top3": 16,
+      "abstain": 0,
+      "bytes": 34821
+    },
+    {
+      "set": "additional",
+      "method": "keys",
+      "n": 24,
+      "correct": 8,
+      "top3": 10,
+      "abstain": 9,
+      "bytes": 6863
+    },
+    {
+      "set": "additional",
+      "method": "titles",
+      "n": 24,
+      "correct": 15,
+      "top3": 16,
+      "abstain": 3,
+      "bytes": 10071
+    }
+  ],
+  "coast": {
+    "minima": {
+      "dry8": 3,
+      "pool8": 2,
+      "loaded8": 1,
+      "rain3-8": 1,
+      "rain6-8": 1,
+      "rain10-8": null,
+      "dry14": 3,
+      "pool14": 2,
+      "loaded14": 1,
+      "rain3-14": 1,
+      "rain6-14": 1,
+      "rain10-14": null
+    },
+    "scores": [
+      {
+        "mode": "all",
+        "solved": 6,
+        "previews": 166,
+        "bytes": 15864,
+        "incorrect": 0,
+        "commits": 6,
+        "exhausted": 6
+      },
+      {
+        "mode": "reversed",
+        "solved": 8,
+        "previews": 155,
+        "bytes": 16705,
+        "incorrect": 0,
+        "commits": 8,
+        "exhausted": 4
+      },
+      {
+        "mode": "literal",
+        "solved": 0,
+        "previews": 6,
+        "bytes": 3948,
+        "incorrect": 0,
+        "commits": 0,
+        "exhausted": 0
+      },
+      {
+        "mode": "parents",
+        "solved": 8,
+        "previews": 54,
+        "bytes": 10627,
+        "incorrect": 0,
+        "commits": 8,
+        "exhausted": 0
+      },
+      {
+        "mode": "upstream",
+        "solved": 10,
+        "previews": 80,
+        "bytes": 14628,
+        "incorrect": 0,
+        "commits": 10,
+        "exhausted": 0
+      },
+      {
+        "mode": "without-contact",
+        "solved": 4,
+        "previews": 36,
+        "bytes": 6903,
+        "incorrect": 0,
+        "commits": 4,
+        "exhausted": 0
+      },
+      {
+        "mode": "without-water",
+        "solved": 8,
+        "previews": 54,
+        "bytes": 10387,
+        "incorrect": 0,
+        "commits": 8,
+        "exhausted": 0
+      },
+      {
+        "mode": "without-roof",
+        "solved": 6,
+        "previews": 50,
+        "bytes": 10899,
+        "incorrect": 0,
+        "commits": 6,
+        "exhausted": 0
+      },
+      {
+        "mode": "without-soil",
+        "solved": 10,
+        "previews": 80,
+        "bytes": 13950,
+        "incorrect": 0,
+        "commits": 10,
+        "exhausted": 0
+      }
+    ]
+  },
+  "episodes": 216,
+  "replay": "7420e35221177baca8feae532d53c33778cf0c1b05b7e0f4fcb04bbaaad23473"
+}

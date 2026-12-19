@@ -25,7 +25,7 @@ export function meter(execute, steps, bytes, ceiling) {
   return {ask,record};
 }
 
-const prompts = {
+export const prompts = {
   weather:'Bring rain to the valley at dusk',
   geocube:'Shape the landscape of my first level',
   animal:'Make a fox to play as',
