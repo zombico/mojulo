@@ -1,3 +1,4 @@
+import {roleViewer} from '../../lib/graph/scene/webgpu-roles.js';
 import {withDepiction} from '../../lib/graph/scene/webgpu-depiction.js';
 import {moveInAisle} from '../../lib/graph/scene/inspection/aisle.js';
 import {withParticipants} from '../../lib/graph/scene/participant-viewer.js';
@@ -32,9 +33,15 @@ for (const name of names) {
 let viewer = actorViewer(readFileSync(new URL('./geocube.html', import.meta.url), 'utf8'));
 viewer = withLocalShadows(viewer, localShadows);
 if(walk)viewer=withParticipants(viewer,!!walk.apron,walk.independentStudy===true);
+if(walk?.roleDepiction && walk.depictionStudy!==true)throw Error('Role direction requires the depiction study');
 if(walk?.depictionStudy===true){
   if(!walk.apron||!walk.independentStudy||!localShadows)throw Error("Depiction study requires an independent tray and local lighting");
-  viewer=withDepiction(viewer);
+  let direction;
+  if(walk.roleDepiction){
+    const scene=JSON.parse(Buffer.from(files['packs/'+names[0]+'/scene.json'],'base64'));
+    direction=roleViewer(scene,walk.roleDepiction);
+  }
+  viewer=withDepiction(viewer,direction);
 }
 if(inspection){
   if(!localShadows) throw Error('Inspection requires local lighting');

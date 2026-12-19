@@ -65,7 +65,7 @@ function depictionUI(plans,initial,select,hud){
   };
 }
 
-export function withDepiction(viewer){
+export function withDepiction(viewer,roleStudy){
   function patch(key,value){
     if(!viewer.includes(key))throw Error('Missing depiction hook '+key);
     viewer=viewer.replace(key,()=>value);
@@ -77,12 +77,14 @@ export function withDepiction(viewer){
     participantClock.advance(300,i=>({y:i>=150?1:0}));
     stats.attachedAt=participantClock.tick;
   }else if(delayed)await`);
-  patch("label.textContent=delayed?'02F  /  WEBGPU':'02E  /  RUPA'","label.textContent='02H  /  WORLD'");
+  patch("label.textContent=delayed?'02F  /  WEBGPU':'02E  /  RUPA'",roleStudy?"label.textContent='02I  /  WORLD'":"label.textContent='02H  /  WORLD'");
   // Forward the rest position alongside the displaced surface. No extra mesh bytes.
   patch('@location(5) @interpolate(flat) fd: vec2f };',
     '@location(5) @interpolate(flat) fd: vec2f, @location(6) restMark: vec3f };');
   after('o.world = I.p.xyz + turn(I.q, p * I.s.xyz * nr);','  o.restMark=p*I.s.xyz;');
   before('@fragment fn meshF(',pigmentWGSL);
+  after('streamDepth();meter.update();','describeFrame(stats.worldTick,stats.apron,walkers.marks.length,meter.paused);');
+  if(roleStudy)return roleStudy(viewer);
   before('const finishOf = m => {',`
 const rigRows=new Set(SC.participants.flatMap(p=>p.rows.concat(p.proxyRows)));
 const rigSurfaces=new Set(SC.draws.filter(d=>rigRows.has(d.first)).map(d=>SC.materials[SC.meshes[d.mesh].material]));`);
@@ -96,7 +98,6 @@ const describeFrame=(${depictionUI})(drawPlans,QS.get('plan'),plan=>{
   if(FX)device.queue.writeBuffer(inspectB,4,new Float32Array([depictionMode]));
 },QS.get('hud')!=='0');`);
   after('traces[136]=at[2];','  traces[137]=depictionMode;');
-  after('streamDepth();meter.update();','describeFrame(stats.worldTick,stats.apron,walkers.marks.length,meter.paused);');
   patch('stats.reflect = reflect && eye[2] > floorZ;', 'stats.reflect = depictionMode!==1 && reflect && eye[2] > floorZ;');
   // Preserve the actual mark mask independently of the underlying pigmentation.
   after('let G = n;', '  let drawing=steps[34].y; var imprint=1.;');

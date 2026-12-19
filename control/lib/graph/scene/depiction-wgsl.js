@@ -24,11 +24,7 @@ fn paintD(c:vec3f,mark:vec3f,normal:vec3f,pixel:f32)->vec3f{
 }
 `;
 
-// Called before display encoding. markPos uses the object's rest frame.
-export const depictionWGSL = `
-struct Treatment { planes:array<vec4f,4>, wipe:vec4f, eyes:vec4f, nose:vec4f, cheeks:vec4f, hair:vec4f }
-@group(0) @binding(10) var<uniform> treatment:Treatment;
-${pigmentWGSL}fn depict(c:vec3f,paint:vec3f,n:vec3f,view:vec3f,vis:f32,rough:f32,metal:f32,
+export const roleWGSL = `fn depict(c:vec3f,paint:vec3f,n:vec3f,view:vec3f,vis:f32,rough:f32,metal:f32,
  event:vec3f,mark:vec3f,rest:vec3f,pixel:f32,role:i32)->vec4f{
  let w=treatment.planes[role];
  if(all(w==vec4f(0))){return vec4f(c,0.);}
@@ -69,3 +65,9 @@ ${pigmentWGSL}fn depict(c:vec3f,paint:vec3f,n:vec3f,view:vec3f,vis:f32,rough:f32
  return vec4f(max(rgb,vec3f(0)),ink);
 }
 `;
+
+// Called before display encoding. markPos uses the object's rest frame.
+export const depictionWGSL = `
+struct Treatment { planes:array<vec4f,4>, wipe:vec4f, eyes:vec4f, nose:vec4f, cheeks:vec4f, hair:vec4f }
+@group(0) @binding(10) var<uniform> treatment:Treatment;
+${pigmentWGSL}${roleWGSL}`;
