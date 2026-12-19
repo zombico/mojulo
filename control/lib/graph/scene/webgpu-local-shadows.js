@@ -142,7 +142,7 @@ const pointMap = pointCount && (${createLocalShadowMap.toString()})({
   vertices: meshVB, indices: meshIB, instances: instB,
   draws: SOLID.filter(d => {
     const m = SC.materials[d.material];
-    return d.first < SC.instances && !m.water && !m.cloud && !m.unlit && !m.sway && !m.cutoff && !m.leaf;
+    return d.first < SC.instances && m.castsLocal !== false && !m.water && !m.cloud && !m.unlit && !m.sway && !m.cutoff && !m.leaf;
   })
 });
 ${group}

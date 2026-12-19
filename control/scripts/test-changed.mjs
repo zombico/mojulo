@@ -29,6 +29,7 @@ import { CONTROL, importGraph, testsReaching, isTest } from './test-graph.mjs';
 
 /** Sources read as text, and the modules (or tests) that read them: a change to one is a change to its readers. */
 export const TEXT_READERS = Object.freeze([
+  { reads: /^(scripts\/webgpu-geocube\/geocube\.html|lib\/graph\/scene\/inspection\/inspection-(surface|finish)\.wgsl)$/, by: ['scripts/webgpu-geocube/page.mjs'], why: 'GeoCube embeds its viewer and inspection shaders' },
   { reads: /^lib\/graph\/jigsaw-sand\/viewer\.html$/, by: ['lib/graph/jigsaw-sand/compile.js'], why: 'the Sand compiler embeds the viewer in each standalone assembly' },
   { reads: /^lib\/graph\/face-acting\/sand\/(plates\.json|[^/]+\.txt|fitted\.html|sand-hair\.js|fitted-gpu\.js)$/, by: ['lib/graph/face-acting/sand/bake.js'], why: 'the fitted Sand compiler embeds its plate catalog, texture, viewer and shader helpers' },
   { reads: /^lib\/graph\/face-acting\/sand\/(sand-hair|hybrid-groom|guide-groom|short-groom)\.js$|^lib\/graph\/face-acting\/sand\/joined\.html$/, by: ['lib/graph/face-acting/sand/joined.js'], why: 'the joined Sand WebGPU page embeds its selected groom and viewer' },
