@@ -33,10 +33,11 @@ for (const name of names) {
 }
 let viewer = actorViewer(readFileSync(new URL('./geocube.html', import.meta.url), 'utf8'));
 viewer = withLocalShadows(viewer, localShadows);
-const earth=walk?.earthStudy===true;
+const memory=walk?.earthStudy==='memory';
+const earth=memory||walk?.earthStudy===true;
 if(earth&&(!walk.depictionStudy||walk.roleDepiction?.axes!==true||walk.roleDepiction.adaptive||walk.roleDepiction.initial!==undefined))
   throw Error('Earth study requires fixed Challenger, fine form and full light');
-if(walk)viewer=withParticipants(viewer,!!walk.apron,walk.independentStudy===true,earth?earthMeter():undefined);
+if(walk)viewer=withParticipants(viewer,!!walk.apron,walk.independentStudy===true,earth?earthMeter(memory):undefined);
 if(walk?.roleDepiction && walk.depictionStudy!==true)throw Error('Role direction requires the depiction study');
 if(walk?.depictionStudy===true){
   if(!walk.apron||!walk.independentStudy||!localShadows)throw Error("Depiction study requires an independent tray and local lighting");

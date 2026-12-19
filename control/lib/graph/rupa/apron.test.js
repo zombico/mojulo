@@ -78,3 +78,21 @@ it('the wet field controls the same path after the old pool is removed',()=>{
   wet.step(10,0,0);
   expect(wet.marks).toHaveLength(0);
 });
+
+it('drains the volume once, keeps the failed divider and cannot restart flow from residual momentum',()=>{
+  const tray=run({depth:.1272},4),prior=tray.report();
+  expect(prior.failed).toBe(32);
+  expect(tray.drainAll()).toBeCloseTo(prior.input,12);
+  expect(tray.drainAll()).toBe(0);
+  tray.step(1/60);
+  const after=tray.report();
+  expect(after.drained).toBeCloseTo(prior.input,12);
+  expect(after.volume).toBe(0);
+  expect(after.time).toBeGreaterThan(prior.time);
+  expect(after.breach).toEqual(prior.breach);
+  expect(after.failed).toBe(32);
+  expect(tray.state.field.fluid.q.every(q=>q===0)).toBe(true);
+  tray.reset({depth:0});
+  expect(tray.report().failed).toBe(0);
+  expect(tray.report().drained).toBeUndefined();
+});

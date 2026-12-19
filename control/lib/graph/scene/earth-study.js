@@ -12,9 +12,26 @@ export function earthInput(trial,tick){
   return {y:tick>=150?1:0,...(trial.at===tick?{addDepth:.0002}:{})};
 }
 
+// All trials repeat the same stride commands. Wait pauses mid-crossing
+// without teleporting the actor. A drain at t runs before step t+1.
+export const memoryTrials=[
+  {id:'dry',label:'Never flooded',options:{depth:0}},
+  {id:'during',label:'Drain at 4 s',options:{},drain:240},
+  {id:'brief',label:'One tick',options:{},drain:1},
+  {id:'before',label:'Drain at 2.5 s',options:{},drain:150},
+  {id:'after',label:'Drain at 6 s',options:{},drain:360},
+  {id:'wait',label:'4 s + pause',options:{},drain:240,pause:360}
+];
+export function memoryInput(trial,tick){
+  const walkTick=tick-(trial.pause?Math.min(trial.pause,Math.max(0,tick-trial.drain)):0);
+  const resting=trial.pause&&tick>=trial.drain&&tick<trial.drain+trial.pause;
+  return {y:!resting&&walkTick>=150&&walkTick<360?1:0,
+    ...(tick===trial.drain?{drainTray:true}:{})};
+}
+
 // Only the study panel writes trial inputs. The WebGPU materials, lights,
 // geometry projection, shadows and footprint code are the existing paths.
-function earthPanel(walkers,stats,hud,trials,command){
+function earthPanel(walkers,stats,hud,trials,command,memory){
   const tray=document.createElement('section');
   tray.id='tray';document.body.append(tray);
   const root=document.createElement('section');
@@ -38,6 +55,10 @@ function earthPanel(walkers,stats,hud,trials,command){
   document.head.append(style);
   root.innerHTML='<header><span>EARTH  /  02L · FRESH WATER</span><button>Hide</button></header><nav></nav><label>Time<input type="range" min="0" max="360" step="1" value="360"><strong></strong></label><output></output>';
   const hide=root.querySelector('button'),slider=root.querySelector('input');
+  if(memory){
+    slider.max='1320';slider.value='420';
+    root.querySelector('header span').textContent='EARTH  /  02M · MATERIAL MEMORY';
+  }
   hide.onclick=()=>{root.classList.toggle('small');hide.textContent=root.classList.contains('small')?'Earth ▴':'Hide';hide.blur();};
   const info=root.querySelector('output'),time=root.querySelector('strong');
   let current=trials[1],dirty=true;
@@ -55,7 +76,7 @@ function earthPanel(walkers,stats,hud,trials,command){
     if(['KeyC','KeyL','Space'].includes(e.code))e.stopImmediatePropagation();
   },true);
   function reset(){
-    walkers.restart({depth:.127,...current.options});
+    walkers.restart({depth:memory ? .1272 : .127,...current.options});
     walkers.walkTo(+slider.value,i=>command(current,i));
     buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.trial===current.id)));
     stats.trial=current.id;
@@ -67,12 +88,15 @@ function earthPanel(walkers,stats,hud,trials,command){
     const {tick,report,marks}=walkers.revision;
     stats.worldTick=tick;stats.apron=structuredClone(report);
     time.textContent=(tick/60).toFixed(2)+' s';
-    const label=(report.head*1000).toFixed(1)+' mm · '+report.failed+' tipped · '+
+    const label=memory?
+      (report.volume*1000).toFixed(1)+' L free · '+((report.drained??0)*1000).toFixed(1)+' L drained · '+
+      report.failed+' tipped · '+report.plants+' wet steps · '+marks.length+' prints':
+      (report.head*1000).toFixed(1)+' mm · '+report.failed+' tipped · '+
       (report.downstream*1000).toFixed(2)+' L across · '+report.plants+' wet steps · '+marks.length+' prints';
     if(info.textContent!==label)info.textContent=label;
   }};
 }
 
-export function earthMeter(){
-  return `(${earthPanel})(walkers,stats,QS.get('hud')!=='0',${JSON.stringify(trials)},${earthInput})`;
+export function earthMeter(memory=false){
+  return `(${earthPanel})(walkers,stats,QS.get('hud')!=='0',${JSON.stringify(memory?memoryTrials:trials)},${memory?memoryInput:earthInput},${memory})`;
 }

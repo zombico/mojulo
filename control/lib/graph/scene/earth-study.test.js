@@ -39,11 +39,16 @@ it('preserves the 02J asset payload and shader sources and rejects auto directio
   const before=await page();
   walk.earthStudy=true;
   const after=await page();
+  walk.earthStudy="memory";
+  const memory=await page();
   for(const [start,end] of [[')(...',');'],['const U_WGSL','const buffer ='],['const SAMPLES = 4','const meter=']]){
     const part=s=>s.split(start)[1].split(end)[0];
     expect(part(after).length).toBeGreaterThan(10000);
     expect(part(after)===part(before)).toBe(true);
+    expect(part(memory)===part(before)).toBe(true);
   }
+  expect(memory).toContain('function memoryInput(');
+  expect(after).not.toContain('function memoryInput(');
   expect(after).toContain('function earthPanel(');
   expect(before).not.toContain('function earthPanel(');
   walk.roleDepiction.adaptive=true;

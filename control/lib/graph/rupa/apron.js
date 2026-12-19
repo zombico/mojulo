@@ -1,6 +1,6 @@
 // Optional finite test tray. Geometry in metres, head above the slab.
 // Rupa indexes rows southward here, so its second coordinate is minus world Y.
-import {barrier,advanceLiquid,barrierPass,liquidStepperSource} from './fluid.js';
+import {withdrawLiquid,barrier,advanceLiquid,barrierPass,liquidStepperSource} from './fluid.js';
 import {resolveMatter} from './matter.js';
 import {liquidLook} from './liquid-look.js';
 import {surface,displace} from './water-impact.js';
@@ -34,11 +34,11 @@ export function mountApron(plan,engine,sample,push){
   const n=nx*ny,area=cell*cell,h=new Float64Array(n),d=new Float64Array(n),q=new Float64Array(4*n);
   const field={nx,ny,cell,h,fluid:{d,q}};
   const state={field,west,north};
-  let concrete,liquid,joined,time,breach,displaced,added,plants;
+  let concrete,liquid,joined,time,breach,displaced,added,plants,drained;
   const limit=.001;
   function reset({sea=false,bonded=false,reinforced=false,depth=head,viscosity}={}){
     if(!Number.isFinite(depth)||depth<0||depth>.5)throw Error('Bad head');
-    time=0;breach=null;displaced=0;plants=0;added=0;
+    time=0;drained=0;breach=null;displaced=0;plants=0;added=0;
     liquid={...liquids[+sea]};
     if(viscosity!==undefined){
       if(!Number.isFinite(viscosity)||viscosity<=0)throw Error('Bad viscosity');
@@ -55,6 +55,12 @@ export function mountApron(plan,engine,sample,push){
     for(let j=0;j<ny;j++)for(let i=0;i<column;i++)d[j*nx+i]+=depth;
     added+=depth;
     return true;
+  }
+  function drainAll(){
+    const taken=engine.withdraw(d,area,Array.from(d.keys()),Infinity);
+    q.fill(0);
+    drained+=taken;
+    return taken;
   }
   function step(dt){
     const {events}=engine.advance(field,liquid,dt,1/60,engine.pass);
@@ -80,12 +86,12 @@ export function mountApron(plan,engine,sample,push){
     return {time,liquid:liquid.id,density:liquid.density,viscosity:liquid.viscosity,
       concrete:concrete.id,bond:joined?concrete.bond:0,head:added,breach,
       failed:field.bars.filter(b=>b.broken).length,
-      input:added*column*ny*area,volume:total*area,downstream:downstream*area,
+      input:added*column*ny*area,...(drained?{drained}:{}),volume:total*area,downstream:downstream*area,
       wetArea:wet*area,peak,displaced,plants};
   }
   reset();
-  return {state,step,report,reset,fill,at,poolAt,onPlant,limit,get look(){return liquid.look;}};
+  return {state,step,report,reset,fill,drainAll,at,poolAt,onPlant,limit,get look(){return liquid.look;}};
 }
 
-export const apronRuntime=plan=>mountApron(plan,{advance:advanceLiquid,pass:barrierPass},surface,displace);
+export const apronRuntime=plan=>mountApron(plan,{advance:advanceLiquid,pass:barrierPass,withdraw:withdrawLiquid},surface,displace);
 export const apronSource=()=>`plan=>{const surface=${surface};return (${mountApron})(plan,${liquidStepperSource()},surface,${displace});}`;

@@ -66,3 +66,28 @@ it('uses the same input tick sequence at every cadence',()=>{
     expect(moves).toEqual(Array.from({length:360},(_,i)=>[1/60,i>=150?1:0]));
   }
 });
+
+it('a drain preserves wet soles and existing marks, then ordinary time expires them',()=>{
+  const clock=runWorld(fixture());
+  clock.restart({depth:.1272});
+  clock.advance(240,walk);
+  expect(clock.read().report.plants).toBeGreaterThan(0);
+  expect(clock.read().marks.length).toBe(0);
+  clock.advance(120,i=>({...walk(i),drainTray:i===240?true:undefined}));
+  const r=clock.read();
+  expect(r.report.volume).toBe(0);
+  expect(r.marks.length).toBeGreaterThan(0);
+  expect(r.marks.every(m=>m.born>4)).toBe(true);
+  clock.advance(1,()=>({drainTray:true}));
+  expect(clock.read().marks).toEqual(r.marks);
+  clock.advance(600);
+  expect(clock.read().marks).toEqual([]);
+  expect(clock.read().report.failed).toBe(32);
+});
+
+it('rejects an ambiguous fill and drain without changing the revision',()=>{
+  const clock=runWorld(fixture());
+  const before=clock.read(true);
+  expect(()=>clock.advance(1,()=>({drainTray:true,addDepth:.01}))).toThrow('Invalid tray drain');
+  expect(clock.read(true)).toEqual(before);
+});
