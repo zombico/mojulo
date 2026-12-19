@@ -3,6 +3,18 @@
 **Decision · 19 December 2026**
 World composition and character construction are parallel tracks. They meet at the first placement of a body. The World track owns this plan. Freestyle stays independent. The experiment here is whether the Engine can **originate** an editable place more reliably through its existing procedures.
 
+## Earth · accepted research direction after 02K
+
+Earth is the bottom-up Engine track. Start with existing Rupa relationships and find which visible consequences follow when an agent changes a physical fact. Sky works down from the intended image, decomposing it into an explanation of form, surface and light. Both tracks can describe the same place. Keep them independent until we can compare those explanations against a shared world observation.
+
+1. Name the physical input, units and time of intervention. Trace the existing relationship and its consumers before adding a rule.
+2. Hold camera, style, optical bindings, lighting, display transform and the participant commands fixed. Disable adaptive drawing for the control. Use the standard WebGPU export.
+3. Compare the histories of identical commands with and without graphics. For different physical commands, verify the common prefix and explain where the histories diverge.
+4. Distinguish a simulated outcome from the existing rule that draws it, an authored lookup and a missing link. Report failures and negative controls alongside successful changes. Never add a condition-specific visual cue to make a study pass.
+5. Compare the results with Sky's requested appearance. Mark artistic overrides explicitly and leave the physical history under coprocessor ownership.
+
+02L starts with North Reach. Change load, application time and barrier resistance while holding the liquid's optical identity fixed. Determine what the solver already supplies to the seven graphics responsibilities. Defer cost allocation until we know which visible consequences the drawing plan must preserve.
+
 ## The promise
 
 From a brief or reference, get the scale, construction, play, illumination and surrounding world close enough in the first procedural pass that the next conversation can be about taste. Preserve what the creator accepts through the next revision. A working door and a convincing photograph of a door are two different tests.
