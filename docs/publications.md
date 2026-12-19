@@ -99,3 +99,30 @@ bestiary and the grimoire are made from the lorecube's sample manual and tree.
   `design_game`, the bibles and the table RPG's game book do not make one yet.
 - A book is found by a flag; there is no item, no place on a shelf in the world, and no page of a book that unlocks.
 - Publications are not a department: they join no chapter of the game book yet.
+
+## Parchment
+
+Add `"parchment": true` to a publication or specify the grain seed and the amount of wear.
+For a complete example run `node scripts/publication.mjs out tideBook --pdf` from control
+(omit the PDF flag to skip Chromium). A minimal recipe follows.
+
+```json
+{
+  "kind": "notebook",
+  "title": "The Drowned Bell",
+  "parchment": { "seed": 38, "wear": 0.8 },
+  "chapters": [{ "title": "Soundings", "blocks": [
+    { "p": "Pay out the lead by hand.", "drop": true },
+    { "margin": "Leave room for the return passage." }
+  ] }]
+}
+```
+
+The seed is an unsigned 32-bit integer (default 1). Wear runs from 0 for clean stock to
+1 for pronounced stains and dark edges (default 0.55). The option supplies a warm ink
+palette over the chosen style’s type and format. Omit it or set it to false for the original style.
+
+The compiler deposits grains and fibres directly in two dimensions and embeds a single
+PNG in each output. Facing leaves rotate the same sheet. The grain repeats on later turns.
+Text, diagrams and plates remain separate. There is no image worker or runtime canvas.
+For browser printing enable background graphics. The PDF command enables them automatically.
