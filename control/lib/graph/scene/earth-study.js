@@ -29,6 +29,18 @@ export function memoryInput(trial,tick){
     ...(tick===trial.drain?{drainTray:true}:{})};
 }
 
+export const retentionTrials=[
+  {id:'off',label:'Storage off',options:{retain:false},drain:240},
+  {id:'hold',label:'Drain at 4 s',options:{},drain:240},
+  {id:'short',label:'Drain at 1 s',options:{},drain:60},
+  {id:'walk',label:'Walk at 7 s',options:{},drain:240,start:420},
+  {id:'control',label:'Walk · storage off',options:{retain:false},drain:240,start:420}
+];
+export function retentionInput(trial,tick){
+  return {y:tick>=trial.start&&tick<trial.start+210?1:0,
+    ...(tick===trial.drain?{drainTray:true}:{})};
+}
+
 // Only the study panel writes trial inputs. The WebGPU materials, lights,
 // geometry projection, shadows and footprint code are the existing paths.
 function earthPanel(walkers,stats,hud,trials,command,memory){
@@ -55,7 +67,10 @@ function earthPanel(walkers,stats,hud,trials,command,memory){
   document.head.append(style);
   root.innerHTML='<header><span>EARTH  /  02L · FRESH WATER</span><button>Hide</button></header><nav></nav><label>Time<input type="range" min="0" max="360" step="1" value="360"><strong></strong></label><output></output>';
   const hide=root.querySelector('button'),slider=root.querySelector('input');
-  if(memory){
+  if(memory==='retention'){
+    slider.max='2760';slider.value='600';
+    root.querySelector('header span').textContent='EARTH  /  02N · RETAINED WATER';
+  }else if(memory){
     slider.max='1320';slider.value='420';
     root.querySelector('header span').textContent='EARTH  /  02M · MATERIAL MEMORY';
   }
@@ -88,7 +103,9 @@ function earthPanel(walkers,stats,hud,trials,command,memory){
     const {tick,report,marks}=walkers.revision;
     stats.worldTick=tick;stats.apron=structuredClone(report);
     time.textContent=(tick/60).toFixed(2)+' s';
-    const label=memory?
+    const label=memory==='retention'?
+      (report.volume*1000).toFixed(1)+' L free · '+report.retained.map(r=>r.matter+' '+(r.volume*1000).toFixed(2)+' L').join(' · ')+
+      ' · '+report.dampPlants+' damp steps · '+marks.length+' prints':memory?
       (report.volume*1000).toFixed(1)+' L free · '+((report.drained??0)*1000).toFixed(1)+' L drained · '+
       report.failed+' tipped · '+report.plants+' wet steps · '+marks.length+' prints':
       (report.head*1000).toFixed(1)+' mm · '+report.failed+' tipped · '+
@@ -98,5 +115,6 @@ function earthPanel(walkers,stats,hud,trials,command,memory){
 }
 
 export function earthMeter(memory=false){
+  if(memory==='retention')return `(${earthPanel})(walkers,stats,QS.get('hud')!=='0',${JSON.stringify(retentionTrials)},${retentionInput},'retention')`;
   return `(${earthPanel})(walkers,stats,QS.get('hud')!=='0',${JSON.stringify(memory?memoryTrials:trials)},${memory?memoryInput:earthInput},${memory})`;
 }

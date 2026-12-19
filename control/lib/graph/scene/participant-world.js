@@ -197,8 +197,13 @@ export function createWorld(scene,memory,stride,actors,fits,makeApron){
     world.rupa.pools=[];
     host.__mojGround={
       waterAt(x,y){const p=water.at(x,y);return p&&p.depth>=water.limit?p.z:null;},
+      dampAt(x,y,z){return Math.abs(z)<=.001&&water.damp(x,y);},
       plant(f){
-        if(!water.poolAt(f.x,f.y,f.z))return false;
+        if(!water.poolAt(f.x,f.y,f.z)){
+          if(!this.dampAt(f.x,f.y,f.z))return false;
+          water.bed.touch();
+          return true;
+        }
         water.onPlant(f);
         return true;
       }

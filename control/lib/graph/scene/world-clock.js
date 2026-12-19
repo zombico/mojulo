@@ -29,6 +29,7 @@ export function tickClock(world,onTick){
     if(water){
       r.report=water.report();
       r.depth=water.state.field.fluid.d;
+      if(water.state.held)r.held=water.state.held;
       if(audit)r.field=water.state.field;
     }
     return structuredClone(r);

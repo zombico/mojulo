@@ -1,3 +1,5 @@
+import {WS_DARK} from '../materials/shore-moisture.js';
+
 // Standalone tray instruments. The display reads the solver, never selects an outcome.
 function instruments(walkers,stats,hud,delayed){
   const bar=document.createElement('section'),info=document.createElement('div');
@@ -63,7 +65,7 @@ function instruments(walkers,stats,hud,delayed){
   }};
 }
 
-export function withTray(viewer,meterSource){
+export function withTray(viewer,meterSource,retain=false){
   function patch(k,v){
     if(!viewer.includes(k))throw Error('Missing tray hook '+k);
     viewer=viewer.replace(k,()=>v);
@@ -109,6 +111,23 @@ function streamDepth(){
     }
 `+viewer.slice(j);
   patch('if(wetFloor){rough=.16;}','if(wetFloor){rough=basin[1].w;}');
+  if(retain){
+    // A second plane in the existing uniform, distinct from free depth.
+    patch('new Float32Array(4108)','new Float32Array(8204)');
+    patch('basin: array<vec4f,1027>', 'basin: array<vec4f,2051>');
+    after('samples.set(w.depth,12);','samples.set(w.held,4108);');
+    after('var surfaceShift=0.;',`
+  if(ground && !wetFloor){
+    let cell=round((v.world.xy-basin[0].xy)*vec2f(1.,-1.)/basin[0].z);
+    if(all(cell>=vec2f(0.)) && cell.x<basin[0].w && cell.y<basin[2].y){
+      let k=u32(cell.y)*u32(basin[0].w)+u32(cell.x);
+      let held=basin[1027u+k/4u][k%4u];
+      let damp=held/(held+.00015);
+      a*=1.-${WS_DARK}*damp;
+      surfaceShift-=.25*damp;
+    }
+  }`);
+  }
   patch('const advanceParticipants=',`const meter=${meterSource??`(${instruments})(walkers,stats,QS.get('hud')!=='0',delayed)`};
 const advanceParticipants=`);
   patch('advanceParticipants(worldSeconds);','advanceParticipants(meter.paused?0:worldSeconds);');
