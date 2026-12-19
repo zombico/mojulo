@@ -1,19 +1,7 @@
-import { readFileSync } from 'node:fs';
-import { createHash } from 'node:crypto';
-import { runInNewContext } from 'node:vm';
 import assert from 'node:assert/strict';
 import { forwardContext, compare } from './forward.mjs';
-
-// Only the archived study, through its public API declaration. No renderer.
-const html = readFileSync(process.argv[2], 'utf8');
-assert.equal(createHash('sha256').update(html).digest('hex'),
-  'abbecafba3573ebc0d82a3663cc3066735aa15ad30e147f2125538a619caa085');
-const core = html.split('<script>')[1].split('\nconst add=')[0];
-const world = runInNewContext(core + '\nwindow.world', {
-  document: { documentElement: {}, querySelector: () => ({ textContent: 'null' }) },
-  window: {}, location: { search: '?paused' }, sync() {}, onerror: null,
-  onunhandledrejection: null, URLSearchParams, structuredClone
-});
+import { simulator } from './simulator.mjs';
+const world = simulator(process.argv[2])();
 const sample = () => forwardContext({ op:'observe', x:5, z:3 }, world);
 const save = () => JSON.stringify(world.state());
 const initial = save(), before = sample();

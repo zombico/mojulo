@@ -70,3 +70,9 @@ Weather and GeoCube shared 3,966 reachable files. The world resolver ranked seve
 Recall lists recorded run names and counts of recorded function names per file. Water contact appeared in Signal Point and GeoCube. The resolver had no observation in the four recordings. An empty result leaves execution unknown. The board includes existing authored routing cards. No new paths or destinations were encoded in the reader.
 
 Next test whether an incoming agent can choose a useful scope without seeing the folder name or receiving the expected destination. Measure bytes read and wrong turns. The checks here exercise software, with no independent agent trial yet.
+
+## Study 03 · Metasimulation
+
+[Experiment, results and reproduction](study03.md) · [Recorded metrics](study03.json)
+
+Two deterministic drivers operate against the board and the tidal mill under a common metered host. No language model participates.
