@@ -1,0 +1,100 @@
+[
+  [
+    [
+      {
+        "op": "rain",
+        "region": "coast",
+        "on": true
+      },
+      {
+        "op": "wait",
+        "ticks": 40
+      },
+      {
+        "op": "rain",
+        "region": "coast",
+        "on": false
+      },
+      {
+        "op": "boot",
+        "x": 1.5,
+        "z": 5
+      }
+    ]
+  ],
+  [
+    [
+      {
+        "op": "soft",
+        "region": "coast",
+        "value": 0.42
+      },
+      {
+        "op": "boot",
+        "x": 1.5,
+        "z": 5.5
+      }
+    ]
+  ],
+  [
+    [
+      {
+        "op": "rain",
+        "region": "coast",
+        "on": false
+      },
+      {
+        "op": "rain",
+        "region": "inland",
+        "on": false
+      },
+      {
+        "op": "wait",
+        "ticks": 120
+      }
+    ]
+  ],
+  [
+    [
+      {
+        "op": "soft",
+        "region": "inland",
+        "value": 0.2
+      },
+      {
+        "op": "move",
+        "id": "pavilion",
+        "x": 0,
+        "z": 0
+      }
+    ]
+  ],
+  [
+    "undo",
+    [
+      {
+        "op": "move",
+        "id": "pavilion",
+        "x": 6,
+        "z": 11
+      },
+      {
+        "op": "wait",
+        "ticks": 20
+      }
+    ]
+  ],
+  [
+    [
+      {
+        "op": "rain",
+        "region": "coast",
+        "on": true
+      },
+      {
+        "op": "wait",
+        "ticks": 20
+      }
+    ]
+  ]
+]
