@@ -149,7 +149,11 @@ describe('the rail\'s cards', () => {
     // painted backdrop behind every trail and what it holds, one line; 6179 bytes before, 6378 with it)
     // (2026-12-05, 1205-steel-serpents-spotter: gameworld-world 6400 → 6656: the candidate's pixel lens (1205-pixelizer-
     // revitalize) wrote style.pixel's object form into the card's style line, 6559 bytes, red on 1129-rc itself)
-    const CEIL = { 'gameworld-producer': 4864, 'gameworld-studio': 4608, 'gameworld-feel': 4608, 'gameworld-guide': 4864, 'gameworld-world': 6656, 'gameworld-foes': 6016, 'gameworld-wcd': 5632, 'gameworld-battles': 6272, 'gameworld-next': 5760, 'gameworld-interface': 4992, 'gameworld-actions': 4608, 'gameworld-story': 4480 };
+    // (2026-12-18, 1218-draft-doctor: gameworld-story 4480 → 4736: a character's `sheet`, the points its lines are written
+    // from, and the draft doctor's catalyst, one line; 4469 bytes before, 4662 with it)
+    // (4736 → 5120 the same day: a moment TO WRITE, its notes, block and control, and where its brief is read, three
+    // lines; the next step of 128 that holds them)
+    const CEIL = { 'gameworld-producer': 4864, 'gameworld-studio': 4608, 'gameworld-feel': 4608, 'gameworld-guide': 4864, 'gameworld-world': 6656, 'gameworld-foes': 6016, 'gameworld-wcd': 5632, 'gameworld-battles': 6272, 'gameworld-next': 5760, 'gameworld-interface': 4992, 'gameworld-actions': 4608, 'gameworld-story': 5120 };
     for (const c of cards.values()) expect(Buffer.byteLength(c.body), c.id).toBeLessThan(CEIL[c.id] ?? 4096);
   });
 

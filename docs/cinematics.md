@@ -500,7 +500,8 @@ core as one forged alone (`film.js` `sceneScreenplay`).
 - **A film made to order** (`film/order.js`, the door's `order`, `deliver` and `ordered_by`): a client studio's
   characters, places and event notes written as a film (`filmOfOrder`), the brief kept in the recipe's `order`. An
   event with notes and no script holds the notes in its scene (`draftScript`) and reads `unwritten`, advised in the
-  script department, until it is written. `orderReadout` derives each event's state from the film's stamps and runs.
+  script department, until it is written (the first of them with the scenario doctor's brief, below). `orderReadout`
+  derives each event's state from the film's stamps and runs.
   `deliver` records the hand-back in the row's `made.delivered` (the film, its book, the animatic and its file, the
   rendered cut where there is one), stamped by every scene's stamp so a later change reads as not current.
   `ordered_by` finds a client's films by `order.from`.
@@ -582,6 +583,66 @@ then this department directs it (`playscape/ui/scene-script.js`), lowered at bui
   blocking's clock and the takes are played in it. The story's report (`design_game`'s `story.notes`, the bible's
   moment cards) carries each script's director's notes as it is blocked on its stage: advice with its fix, never a
   refusal.
+
+## The scenario doctor
+
+A scene written from notes alone is thin, and every character in it talks alike. The scenario doctor
+(`control/lib/graph/scenario/`) is what a scene is written from. It writes no line: the words are the writer's, the
+agent's or the person's. It hands the writer one scene's worth of what the film already knows, and no more.
+
+- **A character's sheet** (`sheet.js`). Loose points about a character: backstory, likes, a habit, a fear, how they
+  talk. Up to 60, each its words or `{ says, kind?, basis? }`. Most never reach a scene: the sheet is for whoever
+  writes the character to know them, so a line in one scene does not contradict the next. `basis` says whose a point
+  is: `stated` the person's own words, `asked` their answer, `inferred` the agent's reading. A sheet sits on a film's
+  part, an order's, and a game book's hero and cast. Nothing plays from it, so it reaches no screenplay and no
+  board's stamp.
+- **A block** (`block.js`). One scene as an input and an output: `in` what is true as it opens, `turn` the one thing
+  that changes, `out` what is true as it closes. It sits on an order's event beside the client's notes. Two scenes
+  join where one's `out` is the next one's `in`. Its `shows` names the sheet points the scene is made of, by their
+  place on each part's sheet: what the turn reveals, uses or hides behind.
+- **Control**. An order's `control` says how much of the writing the person keeps: `notes` (they see the board),
+  `beats` (they agree each block before its lines: `block.agreed`, set on their yes and by nothing else; beats handed over as settled are that yes) or `words`
+  (the lines are theirs, and they are handed the brief). Nothing is refused: under `beats`, lines written on a block
+  the person never agreed are advised (`unsettled`).
+- **The brief** (`doctor.js`, the film readout's first `unwritten` advice, `doctor`). The block and what is still
+  open; the events either side, with the lines a written one ends on or begins with; each character's points for
+  this scene; and the camera. The points are the ones the block names, always, and beside them colour thrown on
+  seeded dice (a want and ways of speaking first), so another scene shows other points of the same sheet. A `secret`
+  is never thrown: it is shown only where a block names it.
+- **The camera is said before the words.** The brief's `camera.writes` turns the scene's camera style (its card,
+  `actor/camera-styles.js`) and the director's notes (`actor/notes.js`) into rules for the writer: which line earns
+  the close-up, what a cross does to the cut, how long a line may run, where a slow motion may sit. They are the
+  same rules the coverage shoots by and the notes advise on, read from the same tables, said first instead of after.
+  `camera.faces` lists the words a line's face can be, and the rules say that action the screenplay has no direction
+  for is a note, kept and never played.
+- **One scene at a time.** Only the first unwritten event is briefed. Write it and the next read briefs the next. A
+  later one says only what its block waits on, so every block can be settled before the first line is written.
+- **The budget is solved** (`budget.js`). A block's `seconds` and `lines` are how long the scene may run and how
+  many lines it may take. A scene's clock is a plain sum (a line its read and the gap after it, a cross, a turn, a
+  look, a wait), so it is solved both ways. Before the words the clock is probed with the scene's own cast and the
+  seconds become the words and lines the writer may spend, an estimate (`doctor.budget`). After them the scene as
+  played is counted exactly and set against the budget (`over-budget`): how far over, where the seconds go, the
+  lines that cost most.
+- **The film's time is shared** (`budget.js` `splitTime`). An order's `seconds` is one total for the whole film. A
+  written scene has spent what it plays, an unwritten one with seconds of its own holds them, and the rest share
+  what is left by their blocks' `weight`. It is solved again at every read, so the brief of the next scene is given
+  what is really left, and a film past its time is advised with the scenes that ran furthest past their share
+  (`over-time`).
+- **Read back.** `film: { ref, read: 'scripts' }` returns every script in the cut's order and every sheet
+  (`filmWords`): what the joins are mended from.
+
+- **A game's moments are briefed too** (`moment.js`). A talk scene in a level is a story moment
+  (`gameworld/story.js`). One with the person's `notes` and no beats is to write: it is placed as the others are, lays
+  nothing in its level, and `design_game`'s readout carries its brief at `story.write`, the first in full and the
+  others as what their block waits on. A moment takes a `block` and its own `control`, as an order's event does. The
+  brief is a film scene's with three differences. Its joins are flags, since a game's scenes are not in a row: the
+  moments that set a flag it waits on come before it, the ones that wait on a flag it sets come after, and what
+  starts it is said in words. Its marks are its stage's places. Its camera is the level's own coverage (classical).
+  Once written, a moment with a block is counted on its stage against the block's seconds and lines, along its
+  longest way through its answers, since the player takes one answer of a choice; in play a line also holds for the
+  player's press, so the count is the least it runs. A game has no total running time, so nothing is shared out.
+
+The method around it, from a pile of ideas to scenes that join, is the `draft-doctor` catalyst.
 
 ## Where to look
 

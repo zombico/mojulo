@@ -65,7 +65,8 @@ export function reviewParts(world) {
   for (const R of levels) parts.push({ id: `level:${R.id}`, name: R.name, content: { style: R.style, built: R.built, level: R.level, town: R.town, ...(R.building ? { building: R.building } : {}), ...(R.geotown ? { geotown: R.geotown } : {}), ...(R.geocity ? { geocity: R.geocity } : {}) } });
   // the cast and the story (story.js), reviewed as the world's other pages; a world without them has neither part
   if (G.characters?.cast) parts.push({ id: 'cast', name: 'The cast', content: G.characters.cast });
-  if (G.story) parts.push({ id: 'story', name: 'The story', content: G.story });
+  // (the moments still to write are the story's too: a world with none reads as it always did)
+  if (G.story) parts.push({ id: 'story', name: 'The story', content: G.toWrite ? [...G.story, ...G.toWrite] : G.story });
   if (G.quests) parts.push({ id: 'quests', name: 'The quests', content: G.quests });
   // the interface's look, as the interface department, the art direction and the colour theorist leave it: where its
   // words and its colours came from, the words that make it, its colours, and what they read like (advice, never a refusal)

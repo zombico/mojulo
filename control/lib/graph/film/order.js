@@ -9,9 +9,12 @@
  *       cast:   { <who>: <ref> | { persona? | hero?, register?, style?, role?, height? } },   the client's characters
  *       places: { <id>: <a stored world's ref> | { words } | { cube, show } },   its geocubes, levels, rooms, or a
  *                                                                    place asked for in words: the sets
- *       events: [{ id, notes: '<what happens>', place?: <a place's id>, who?: [<who>], props?, script? }],
+ *       events: [{ id, notes: '<what happens>', place?: <a place's id>, who?: [<who>], props?, script?, block? }],
  *       dramaturgy?: { arc?, seed?, duration?, performance?, blocking?, impactFrames? }, events can carry moment
- *       look?: studio register, deliver?: 'animatic' | 'film' }
+ *       look?: studio register, deliver?: 'animatic' | 'film', control?: 'notes' | 'beats' | 'words' }
+ *     A character may come with its SHEET (cast.<who>.sheet, scenario/sheet.js: what is known of it, as points); an
+ *     event with its BLOCK (scenario/block.js: its in, turn and out); the order with how much of the writing the
+ *     person keeps (`control`). The scenario doctor (scenario/doctor.js) briefs an unwritten event from them.
  *     An event is one scene. Its `notes` are the client's words for what happens; its `script`, where the client wrote
  *     one, is the scene's screenplay as given. Without dramaturgy an event with notes only is UNWRITTEN: its scene holds the notes in
  *     place of a screenplay and does not play until the script department writes it from them (advice `unwritten`).
@@ -23,7 +26,7 @@
  *   orderBriefErrors(B, F) → error lines for the brief a film keeps (film.js filmErrors)
  *   draftScript(notes)     → what stands for the screenplay of an event nobody has written yet
  *   isDraft(F, id)         → whether a scene still plays its holding screenplay
- *   orderReadout(F, scenes, { made, progress }) → { from?, for?, deliver, events: [{ id, notes, scene, state }],
+ *   orderReadout(F, scenes, { made, progress }) → { from?, for?, deliver, control?, events: [{ id, notes, scene, state, block? }],
  *     waiting: [<event id>], ready } where state is unwritten | written | boarded | approved | cut | filmed | rendered
  *     and `ready` says every event has reached what the client asked to have back
  *
@@ -33,16 +36,21 @@ import { composeDrama, reflowFilm } from './dramaturgy.js';
 import { stageOrder } from '../shoot/blocking.js';
 import { direct } from '../shoot/director.js';
 import { READ_PAD } from '../persona/read.js';
+import { sheetErrors } from '../scenario/sheet.js';
+import { blockErrors, controlErrors, filmSecondsErrors } from '../scenario/block.js';
 export const DELIVERIES = Object.freeze(['animatic', 'film']);
 import { studioLook } from '../scene/studio-looks.js';
-export const ORDER_KEYS = Object.freeze(['title', 'from', 'for', 'cast', 'places', 'events', 'look', 'deliver', 'dramaturgy']);
-export const EVENT_KEYS = Object.freeze(['id', 'notes', 'place', 'who', 'look', 'props', 'script', 'cinematic', 'moment']);
-export const BRIEF_KEYS = Object.freeze(['from', 'for', 'deliver', 'events', 'dramaturgy']);
+export const ORDER_KEYS = Object.freeze(['title', 'from', 'for', 'cast', 'places', 'events', 'look', 'deliver', 'dramaturgy', 'control', 'seconds']);
+export const EVENT_KEYS = Object.freeze(['id', 'notes', 'place', 'who', 'look', 'props', 'script', 'cinematic', 'moment', 'block']);
+export const BRIEF_KEYS = Object.freeze(['from', 'for', 'deliver', 'events', 'dramaturgy', 'control', 'seconds']);
 // (`filmed`: its Blender pack is made, no video yet; `shot`: filmed in mojulo, a video; `rendered`: Blender's render)
 export const ORDER_STATES = Object.freeze(['unwritten', 'written', 'boarded', 'approved', 'cut', 'filmed', 'shot', 'rendered']);
 const WORD = /^[a-z][a-z0-9_-]{0,31}$/;
-const PART_KEYS = ['persona', 'hero', 'register', 'style', 'role', 'height'];
+const PART_KEYS = ['persona', 'hero', 'register', 'style', 'role', 'height', 'sheet'];
 const isPlain = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
+
+/** How many points each part in an event has on its sheet (0 with none): what a block's `shows` is read against */
+const sheetSizes = (cast, who) => (isPlain(cast) ? Object.fromEntries((Array.isArray(who) ? who : Object.keys(cast)).filter((w) => typeof w === 'string' && Object.hasOwn(cast, w)).map((w) => [w, Array.isArray(cast[w]?.sheet) ? cast[w].sheet.length : 0])) : null);
 
 /** Error lines for an ask (see the header) */
 export function orderErrors(O) {
@@ -54,9 +62,11 @@ export function orderErrors(O) {
   else for (const [w, C] of Object.entries(O.cast)) {
     if (!WORD.test(w)) errs.push(`cast.${w}: a part's name is the name the script writes, lower case (a word)`);
     if (typeof C === 'string' ? !C : !isPlain(C) || Object.keys(C).some((k) => !PART_KEYS.includes(k))) errs.push(`cast.${w}: a character's ref, or { ${PART_KEYS.join('?, ')}? }`);
+    else if (isPlain(C) && C.sheet !== undefined) errs.push(...sheetErrors(C.sheet, `cast.${w}.sheet`));
   }
   // (a place is a world the client has, by ref, or one asked for in words: film.js setErrors reads it as a film's set)
   if (O.places !== undefined && (!isPlain(O.places) || Object.entries(O.places).some(([id, V]) => !WORD.test(id) || !(typeof V === 'string' ? V : isPlain(V))))) errs.push('places: { <id>: <a stored world\'s ref> | { words } | { cube, show } }: the client\'s geocubes, levels and rooms, or a place asked for, each named by a word');
+  errs.push(...controlErrors(O.control), ...filmSecondsErrors(O.seconds));
   if (O.look !== undefined) try { studioLook(O.look); } catch (e) { errs.push(e.message); }
   if (O.deliver !== undefined && !DELIVERIES.includes(O.deliver)) errs.push(`deliver: ${DELIVERIES.join(' | ')} (what the client wants back: the boards cut as a video, or the film, shot in mojulo or rendered in Blender)`);
   for (const k of ['from', 'for', 'title']) if (O[k] !== undefined && (typeof O[k] !== 'string' || !O[k].trim())) errs.push(`${k}: words`);
@@ -73,6 +83,7 @@ export function orderErrors(O) {
       else seen.add(E.id);
       if (typeof E.notes !== 'string' || !E.notes.trim()) errs.push(`${at}.notes: what happens, in the client's words`);
       if (E.moment !== undefined && O.dramaturgy === undefined) errs.push(at + ': moment needs order.dramaturgy');
+      if (E.block !== undefined) errs.push(...blockErrors(E.block, `${at}.block`, sheetSizes(O.cast, E.who)));
       if (E.cinematic !== undefined) {
         if (E.look !== undefined) try { studioLook(E.look); } catch (e) { errs.push(at + '.' + e.message); }
       if (E.script !== undefined) errs.push(at + ': cinematic replaces script');
@@ -101,6 +112,7 @@ export function filmOfOrder(O, { kindOf = () => 'hero' } = {}) {
   const cast = Object.fromEntries(Object.entries(O.cast).map(([w, C]) => [w, typeof C === 'string' ? { [kindOf(C) === 'persona' ? 'persona' : 'hero']: C } : C]));
   const all = Object.keys(cast);
   const events = O.events.map((E) => ({ id: E.id, notes: E.notes.trim(), ...(E.place !== undefined ? { place: E.place } : {}), who: E.who ?? all,
+    ...(E.block !== undefined ? { block: E.block } : {}),
     ...(O.dramaturgy ? { directed: E.script === undefined && E.cinematic === undefined, ...(E.moment ? { moment: E.moment } : {}) } : {}),
   }));
   return reflowFilm({
@@ -116,7 +128,7 @@ export function filmOfOrder(O, { kindOf = () => 'hero' } = {}) {
       } : { script: E.script ?? draftScript(E.notes) }),
     })),
     edit: { order: O.events.map((E) => E.id) },
-    order: { ...(O.dramaturgy ? { dramaturgy: O.dramaturgy } : {}), ...(O.from ? { from: O.from } : {}), ...(O.for ? { for: O.for } : {}), deliver: O.deliver ?? 'animatic', events },
+    order: { ...(O.dramaturgy ? { dramaturgy: O.dramaturgy } : {}), ...(O.from ? { from: O.from } : {}), ...(O.for ? { for: O.for } : {}), deliver: O.deliver ?? 'animatic', ...(O.control ? { control: O.control } : {}), ...(O.seconds !== undefined ? { seconds: O.seconds } : {}), events },
   });
 }
 
@@ -126,6 +138,8 @@ export function orderBriefErrors(B, F) {
   const errs = [], extra = Object.keys(B).filter((k) => !BRIEF_KEYS.includes(k));
   if (extra.length) errs.push(`order takes ${BRIEF_KEYS.join(', ')} (not ${extra.join(', ')})`);
   if (!DELIVERIES.includes(B.deliver)) errs.push(`order.deliver: ${DELIVERIES.join(' | ')}`);
+  errs.push(...controlErrors(B.control, 'order.control'), ...filmSecondsErrors(B.seconds, 'order.seconds'));
+  if (Array.isArray(B.events)) B.events.forEach((E, i) => { if (isPlain(E) && E.block !== undefined) errs.push(...blockErrors(E.block, `order.events[${i}].block`, sheetSizes(F?.cast, E.who))); });
   if (!Array.isArray(B.events) || !B.events.length || B.events.some((E) => !isPlain(E) || typeof E.id !== 'string' || typeof E.notes !== 'string' || !Array.isArray(E.who))) errs.push('order.events: [{ id, notes, place?, who }], the client\'s events');
   else { const ids = new Set((Array.isArray(F?.scenes) ? F.scenes : []).map((S) => S?.id)); for (const E of B.events) if (!ids.has(E.id)) errs.push(`order.events: event '${E.id}' has no scene (a scene of that id plays it)`); }
   if (!errs.length && B.dramaturgy !== undefined) {
@@ -156,9 +170,9 @@ export function orderReadout(F, scenes, { made = {}, progress = null } = {}) {
     else if (made.animatic && made.storyboard?.scenes?.[E.id]?.stamp === stamp && stamp) state = 'cut';
     else if (row?.board === 'approved') state = 'approved';
     else if (made.storyboard?.scenes?.[E.id]?.stamp === stamp && stamp) state = 'boarded';
-    return { id: E.id, notes: E.notes, ...(E.place ? { place: E.place } : {}), who: E.who, scene: E.id, state };
+    return { id: E.id, notes: E.notes, ...(E.place ? { place: E.place } : {}), who: E.who, scene: E.id, state, ...(E.block ? { block: E.block } : {}) };
   });
   const reached = (s) => ORDER_STATES.indexOf(s) >= ORDER_STATES.indexOf(want);
   const waiting = events.filter((e) => !reached(e.state)).map((e) => e.id);
-  return { ...(B.from ? { from: B.from } : {}), ...(B.for ? { for: B.for } : {}), deliver: B.deliver, events, waiting, ready: waiting.length === 0 };
+  return { ...(B.from ? { from: B.from } : {}), ...(B.for ? { for: B.for } : {}), deliver: B.deliver, ...(B.control ? { control: B.control } : {}), ...(B.seconds !== undefined ? { seconds: B.seconds } : {}), events, waiting, ready: waiting.length === 0 };
 }

@@ -527,10 +527,13 @@ ${briefText(world.brief) ? `<details class="brief" open><summary>${Array.isArray
   const where = (b) => `${b.level} · ${b.node}${b.place ? ` · ${b.place}` : ''}`;
   // (a script's director's notes, as it is blocked on its stage: advice with its fix, actor/notes.js)
   const notesOf = (id) => { const N = (told?.notes ?? []).filter((n) => n.id === id).flatMap((n) => n.notes); return N.length ? `<ul class="muted">${N.map((x) => `<li>${esc(x.says)} <em>${esc(x.try)}</em></li>`).join('')}</ul>` : ''; };
-  const momentHtml = told ? (G.story ?? []).map((m) => {
+  const momentHtml = told ? [...(G.story ?? []), ...(G.toWrite ?? [])].map((m) => {
     // (a game slot's slideshow: its slides, played over the game by the flow)
     if (m.slides) return `<article class="card"><div class="card-h"><span class="eyebrow">Slides · the ${esc(m.when.slot)}</span><h3>${esc(m.id)}</h3></div><ol class="muted">${m.slides.map((x) => `<li>${esc(x.say)}</li>`).join('')}</ol></article>`;
     const b = told.bound.find((x) => x.id === m.id), u = told.unplaced.find((x) => x.id === m.id);
+    // (a moment still to write, scenario/moment.js: the person's notes and its block as far as it is said)
+    const o = !u && told.open?.find((x) => x.id === m.id);
+    if (o) return `<article class="card open"><div class="card-h"><span class="eyebrow">To write · ${esc(o.epoch !== undefined ? `${o.epoch} · ${o.slot}` : where(o))}</span><h3>${esc(m.id)}</h3></div><p class="muted">${esc((m.who ?? []).map((w) => cast?.[w]?.name ?? w).join(', ') || 'the hero')}${m.control ? ` · the person keeps the ${esc(m.control)}` : ''}</p><p>${esc(m.notes)}</p>${m.block ? `<ul class="muted">${['in', 'turn', 'out'].filter((k) => m.block[k]).map((k) => `<li>${k}: ${esc(m.block[k])}</li>`).join('')}${m.block.seconds !== undefined || m.block.lines !== undefined ? `<li>up to ${[m.block.seconds !== undefined ? `${m.block.seconds} s` : '', m.block.lines !== undefined ? `${m.block.lines} lines` : ''].filter(Boolean).join(' / ')}</li>` : ''}</ul>` : ''}</article>`;
     return `<article class="card${u ? ' open' : ''}"><div class="card-h"><span class="eyebrow">${u ? 'Unplaced' : `Bound · ${esc(where(b))}`}</span><h3>${esc(m.id)}</h3></div><p class="muted">${esc((m.who ?? []).map((w) => cast?.[w]?.name ?? w).join(', ') || 'the hero')}${m.sets?.length ? ` · sets ${esc(m.sets.join(', '))}` : ''}</p>${u ? `<p class="muted">${esc(u.why)}</p>` : ''}${notesOf(m.id)}</article>`;
   }).join('') : '';
   // the quests: each step, the moments that wait on the one before, and a step whose flag nothing in the story sets

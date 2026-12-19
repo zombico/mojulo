@@ -1563,9 +1563,10 @@ export function quickGoalCardById(id) {
 function storyCard() {
   return lines(
     'THE CAST AND THE STORY — people other than the hero, and the moments they are in, written apart from the levels.',
-    'characters.cast: { <id>: { name?, looks?, motion?, actor? } }: each a looks and a motion page, as the hero has (no',
+    'characters.cast: { <id>: { name?, looks?, motion?, actor?, sheet? } }: each a looks and a motion page, as the hero has (no',
     '  actions, adornment or gear: the player\'s), made after the hero at <ref>-cast-<id>. actor (theirs, the hero\'s):',
-    '  how they act a script, { style?, role?, register? } (ui-scenes).',
+    '  how they act a script, { style?, role?, register? } (ui-scenes). sheet (theirs, the hero\'s): what is known of',
+    '  them, as points [\'…\' | { says, kind?, basis? }], written before their lines: get_catalyst({id:"draft-doctor",stage:"start"}).',
     'characters.casting: { scale?, n?, anchor?: { brief?, facets? }, cast?, factions?, bodies?, seed? }: the people ROLLED',
     '  for the game, against the hero (anchor), in the world\'s setting. scale is how complete a game: hero | rival |',
     '  party (n besides the hero) | journey (a mastermind, its lieutenant and troops, a mentor, a rival, a party); absent,',
@@ -1589,6 +1590,9 @@ function storyCard() {
     'A beat may be a CHOICE (the answer sets its flags; a later moment reads them: if: { flag }) or a SCRIPT, a',
     '  screenplay the cinematics department blocks, shoots and acts: write the words; the readout\'s story.notes are',
     '  its director\'s. Both: ui-scenes.',
+    'TO WRITE: a moment with notes (what happens, in the person\'s words) and no beats lays nothing; the readout\'s',
+    '  story.write holds the brief it is written from. block?: { in, turn, out, shows?, seconds?, lines?, agreed? };',
+    '  control?: notes | beats | words, how much of the writing the person keeps. get_catalyst({id:"draft-doctor",stage:"game"}).',
     'A CUTSCENE TO ORDER from the animation studio: hand it this game\'s characters, places and what happens,',
     '  forge_motion({ film: { order: { from: <this ref>, for, cast, places, events: [{ id, notes }] } } }); it hands',
     '  the cutscene back ({ film: { ordered_by: <this ref> } } finds it). get_motion_vocab({ id: \'film-studio\' }).',

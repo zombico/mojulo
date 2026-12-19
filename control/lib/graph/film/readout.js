@@ -5,6 +5,7 @@
  * It advises and never refuses: a scene whose script will not play is said, by name, and the film reads on.
  *
  *   filmReadout(F, played, { approvals?, made?, ref? }) → { title, scenes, departments, waves, advice, next, approved }
+ *     (an order's first unwritten event is advised with the scenario doctor's brief, `doctor`: scenario/doctor.js)
  *     played  { <scene id>: { plan?: { S, coverage, notes }, set?, advice?: [], error?: <message> } }
  *     approvals  { <scene id>: { board: <stamp>, at } } (the person's, per scene: actor's eyes gate)
  *     sets    [{ id, ref, kind?, show?, asked?, read?, unread? }]: each set's world, and what a place asked for in words
@@ -21,6 +22,9 @@ import { sceneLook } from '../scene/studio-looks.js';
 import { sceneOrder, sceneStamp } from './film.js';
 import { orderReadout, isDraft } from './order.js';
 import { proposeLocation } from './location.js';
+import { doctorBrief, blockAsk } from '../scenario/doctor.js';
+import { blockStep, BLOCK } from '../scenario/block.js';
+import { overBudget, splitTime, BUDGET } from '../scenario/budget.js';
 
 const r3 = (v) => Math.round(v * 1000) / 1000;
 
@@ -52,7 +56,54 @@ export function filmReadout(F, played, { approvals = {}, made = {}, ref = null, 
     };
   });
   // (a film made to order: an event the client gave as notes only still plays its holding screenplay)
-  for (const E of F.order?.events ?? []) if (isDraft(F, E.id)) advice.push({ id: 'unwritten', scene: E.id, says: `scene ${E.id} is not written yet. The client's notes: ${E.notes}`, try: `write its screenplay from the notes: film: { ref, patch: [{ op: 'set', path: '/scenes/${F.scenes.findIndex((s) => s.id === E.id)}/script', value: 'NAME: the line …' }] }` });
+  // The first of them in the order carries the scenario doctor's brief (scenario/doctor.js): one block is written at a
+  // time, from what this scene needs and no more; the next read briefs the next
+  const playedSeconds = Object.fromEntries(scenes.filter((s) => typeof s.seconds === 'number').map((s) => [s.id, s.seconds]));
+  let briefed = null;
+  for (const E of F.order?.events ?? []) if (isDraft(F, E.id)) {
+    if (briefed) {
+      // (a later one says only what its block waits on: every block can be settled before the first line is written)
+      const ask = blockAsk(F, E.id);
+      advice.push({ id: 'unwritten', scene: E.id, says: `scene ${E.id} is not written yet: it is briefed once ${briefed} is written, a scene at a time. The client's notes: ${E.notes}`, step: ask.step, try: ask.try });
+      continue;
+    }
+    const doctor = doctorBrief(F, E.id, { played: playedSeconds });
+    briefed = E.id;
+    advice.push({ id: 'unwritten', scene: E.id, says: `scene ${E.id} is not written yet. The client's notes: ${E.notes}`, try: `${doctor.step === 'write' ? 'write it from the doctor\'s brief' : doctor.step === 'settle' ? 'settle its block with the person first' : 'the lines are the person\'s: hand them the doctor\'s brief'}: ${doctor.try}`, doctor });
+  }
+  // THE BUDGET (scenario/budget.js): a written scene set against the seconds and lines its block allows, counted on
+  // the scene as played: what is over, where the time goes, and the lines that cost most
+  for (const [i, E] of (F.order?.events ?? []).entries()) {
+    const S = played[E.id]?.plan?.S, O = S && !isDraft(F, E.id) ? overBudget(E.block, S) : null;
+    if (!O) continue;
+    const { spend } = O, s = (n) => (n === 1 ? '' : 's');
+    advice.push({
+      id: 'over-budget', scene: E.id,
+      says: `scene ${E.id} ${O.over ? `plays ${spend.seconds} s against its ${E.block.seconds} s, ${O.over} s over` : ''}${O.over && O.extra ? ', and ' : ''}${O.extra ? `has ${spend.lines} lines against its ${E.block.lines}` : ''}. Its ${spend.lines} line${s(spend.lines)} take ${spend.speech} s, its crosses ${spend.moves} s, the rest (waits, looks, turns, the lead and tail) ${spend.rest} s.`,
+      try: `cut about ${O.cut} line${s(O.cut)} (its dearest: ${O.dearest.map((L) => `line ${L.n}, ${L.seconds} s: ${L.who.toUpperCase()}: ${L.says}`).join('; ')}), or the waits and crosses; or ask the person for the time: film: { ref, patch: [{ op: 'set', path: '/order/events/${i}/block/${O.over ? 'seconds' : 'lines'}', value: ${O.over ? Math.ceil(spend.seconds) : spend.lines} }] }`,
+      spend,
+    });
+  }
+  // THE FILM'S TIME (scenario/budget.js splitTime): one total shared among the scenes. Past it, how far, and the
+  // written scenes furthest past the share they would have had; nothing left for a scene still to write is said too
+  const time = splitTime(F, playedSeconds);
+  if (time) {
+    const open = time.scenes.filter((R) => R.state === 'open'), starved = open.filter((R) => R.seconds < BLOCK.seconds[0]);
+    if (time.over || starved.length) {
+      const past = time.scenes.filter((R) => R.state === 'spent' && R.seconds > R.fair + BUDGET.slack).sort((a, b) => (b.seconds - b.fair) - (a.seconds - a.fair)).slice(0, 3);
+      advice.push({
+        id: 'over-time',
+        says: `${time.over ? `the film's scenes take ${Math.round((time.spent + time.held) * 100) / 100} s against its ${time.seconds} s, ${time.over} s over` : `the film's ${time.seconds} s are spent (${time.spent} s written, ${time.held} s held)`}${starved.length ? `${time.over ? ', and' : ':'} nothing is left for ${starved.map((R) => R.id).join(', ')}, still to write` : ''}.${past.length ? ` Furthest past their share: ${past.map((R) => `${R.id} (${R.seconds} s against ${R.fair} s)`).join(', ')}.` : ''}`,
+        try: `cut in ${past.length ? past.map((R) => R.id).join(', ') : 'the scenes written'}; or ask the person for the time: film: { ref, patch: [{ op: 'set', path: '/order/seconds', value: ${Math.ceil(time.spent + time.held + starved.length * BLOCK.seconds[0])} }] }`,
+        time,
+      });
+    }
+  }
+  // (the person settles this film's beats: a scene with lines and no agreed block went past them)
+  if (F.order?.control === 'beats') for (const [i, E] of F.order.events.entries()) {
+    if (isDraft(F, E.id) || E.directed || F.scenes.find((s) => s.id === E.id)?.cinematic || blockStep('beats', E.block) !== 'settle') continue;
+    advice.push({ id: 'unsettled', scene: E.id, says: `scene ${E.id} has lines, but the person settles this film's beats and its in, turn and out were never agreed`, try: `say its block back to them; on their yes: film: { ref, patch: [{ op: 'set', path: '/order/events/${i}/block', value: { in: '…', turn: '…', out: '…', agreed: true } }] }. Lines they wrote themselves stand as written` });
+  }
   // THE SET DEPARTMENT'S LOCATION JOB (film/location.js): a scene with no set plays on a bare stage; where its words
   // name a place (a client's notes on the event, else its script), the place is proposed, with the hour they name
   F.scenes.forEach((S, i) => {
@@ -106,7 +157,7 @@ export function filmReadout(F, played, { approvals = {}, made = {}, ref = null, 
   const brief = orderReadout(F, scenes, { made, progress });
   if (brief?.ready && made.delivered?.stamp !== orderStamp(F)) next.push({ department: 'render', says: `the order is ready to hand back${brief.from ? ` to ${brief.from}` : ''}`, try: 'film: { ref, deliver: true }' });
   return {
-    ...(drama ? { dramaturgy: drama } : {}), ...(ref ? { ref } : {}), title: F.title ?? null, ...(sets?.length ? { sets } : {}), ...(brief ? { order: { ...brief, ...(made.delivered ? { delivered: { at: made.delivered.at, current: made.delivered.stamp === orderStamp(F) } } : {}) } } : {}), scenes, departments, waves, advice: advice.map((a) => ({ ...a, department: ADVICE_HOME[a.id] ?? 'script' })),
+    ...(drama ? { dramaturgy: drama } : {}), ...(ref ? { ref } : {}), title: F.title ?? null, ...(sets?.length ? { sets } : {}), ...(brief ? { order: { ...brief, ...(time ? { time } : {}), ...(made.delivered ? { delivered: { at: made.delivered.at, current: made.delivered.stamp === orderStamp(F) } } : {}) } } : {}), scenes, departments, waves, advice: advice.map((a) => ({ ...a, department: ADVICE_HOME[a.id] ?? 'script' })),
     next, approved, ...(ref ? { book: `/api/sketches/${encodeURIComponent(ref)}/bible?book=film` } : {}),
   };
 }

@@ -29,12 +29,14 @@ import { cameraStyleErrors } from '../actor/camera-styles.js';
 import { createHash } from 'node:crypto';
 import { renderErrors } from './render-plan.js';
 import { orderBriefErrors } from './order.js';
+import { sheetErrors } from '../scenario/sheet.js';
 
 import { studioLooks, studioLook, sceneLook } from '../scene/studio-looks.js';
 export const FILM_KIND = 'film';
 export const isFilmKind = (kind) => kind === FILM_KIND;
 export const FILM_KEYS = Object.freeze(['title', 'cast', 'sets', 'look', 'grade', 'grain', 'style', 'camera', 'render', 'scenes', 'edit', 'order']);
-export const FILM_PART_KEYS = Object.freeze(['persona', 'hero', 'register', 'style', 'role', 'height']);
+// (`sheet`: what is known of the character, as points (scenario/sheet.js): read by whoever writes it, played by nothing)
+export const FILM_PART_KEYS = Object.freeze(['persona', 'hero', 'register', 'style', 'role', 'height', 'sheet']);
 export const SCENE_KEYS = Object.freeze(['id', 'look', 'set', 'cast', 'marks', 'props', 'hour', 'weather', 'clouds', 'wind', 'life', 'script', 'voice', 'dub', 'seed', 'camera', 'cinematic']);
 export const SCENE_PART_KEYS = Object.freeze(['mark', 'register', 'style', 'role', 'height']);
 export const CUTS = Object.freeze(['cut', 'fade']);
@@ -99,6 +101,7 @@ export function filmErrors(F) {
     const bad = Object.keys(C).filter((k) => !FILM_PART_KEYS.includes(k));
     if (bad.length) errs.push(`cast.${w}: a film's part takes ${FILM_PART_KEYS.join(', ')} (not ${bad.join(', ')}; a mark is a scene's)`);
     if (C.persona !== undefined && C.hero !== undefined) errs.push(`cast.${w}: a persona or a hero, not both`);
+    if (C.sheet !== undefined) errs.push(...sheetErrors(C.sheet, `cast.${w}.sheet`));
   }
   if (F.sets !== undefined) {
     if (!isPlain(F.sets)) errs.push('sets: { <id>: <a stored world\'s ref> | { words } | { cube, show } }');
@@ -166,7 +169,8 @@ const sceneOf = (F, id) => {
 /** A scene's screenplay: the film's parts under the scene's words, its set the film's world */
 export function sceneScreenplay(F, id) {
   const S = sceneOf(F, id);
-  const cast = Object.fromEntries(Object.entries(S.cast).map(([w, C]) => [w, { ...F.cast[w], ...C }]));
+  // (a part's sheet is the writer's: it is no part of what plays, so it never reaches a screenplay or a board's stamp)
+  const cast = Object.fromEntries(Object.entries(S.cast).map(([w, C]) => { const { sheet: _, ...part } = F.cast[w]; return [w, { ...part, ...C }]; }));
   return {
     cast, script: S.script,
     ...(S.marks ? { marks: S.marks } : {}),

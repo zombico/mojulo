@@ -41,11 +41,13 @@
  *       motion?,                                 // the feel (hero-vibe.js): vibe words, axes, custom clips
  *       actions?,                                // what it can do (actions.js)
  *       adornment?,                              // the equipment the main loop calls for (adornment.js)
+ *       sheet?,                                  // what is known of the hero, as points (scenario/sheet.js): the
+ *                                              // writer's, for its lines; a cast member's the same
  *     },
  *     costar?: { ref, name, variant? },          // a second hero the player may play in the hero's place (a run and
  *                                              // gun's pair): adopted by ref, its name the screens say, the feel's
  *                                              // variant it plays; a level stands both, the player picks who goes
- *     cast?: { <id>: { name?, looks?, motion? } }, // the other people: each a looks and a motion page, as the hero's,
+ *     cast?: { <id>: { name?, looks?, motion?, sheet? } }, // the other people: each a looks and a motion page, as the hero's,
  *                                              // styled by the same direction (no actions, adornment or gear: those
  *                                              // are the player's); placed in levels by the story (story.js)
  *     casting?: { scale?, n?, anchor?, cast?, factions?, bodies?, seed? },   // the people ROLLED as one cast for the
@@ -68,6 +70,7 @@ import { readCastRequest, castOfScale, SCALES } from '../egocube/cast.js';
 import { readFolk } from '../folk/folk.js';
 import { SKIN_SHADINGS } from '../color-theorist/adapters.js';
 import { readBodyWord } from './game-bodies.js';
+import { readSheet } from '../scenario/sheet.js';
 
 /** Western and anime: the two traditions every character and world is tuned to; a hero is drawn in one of them. */
 export const TRADITIONS = Object.freeze({
@@ -121,7 +124,7 @@ const NOT_LOOKS = Object.freeze({
  * the systems numbered from the actions (mechanics.js): their stats and their HUD.
  * They share the world's `review` field with the world's own parts. */
 export const CHARACTER_PART_IDS = Object.freeze(['characters:direction', ...Object.keys(LOOKS_ELEMENTS).map((k) => `hero:${k}`), 'hero:base', 'hero:motion', 'hero:actions', 'hero:adornment', 'equipment', 'mechanics:stats', 'mechanics:hud']);
-const HERO_KEYS = ['ref', 'name', 'called', 'looks', 'motion', 'actions', 'adornment', 'actor', 'wardrobe'];
+const HERO_KEYS = ['ref', 'name', 'called', 'looks', 'motion', 'actions', 'adornment', 'actor', 'wardrobe', 'sheet'];
 const KEYS = ['direction', 'hero', 'costar', 'cast', 'casting', 'folk'];
 // the CO-STAR's page: a second hero the player may play in the hero's place (a run and gun's pair)
 const COSTAR_KEYS = ['ref', 'name', 'variant'];
@@ -237,8 +240,10 @@ function glowOf(g, at) {
   return { colour: o.colour.toLowerCase(), size: o.size ?? GLOW_SIZE.default };
 }
 const actorOf = (A, at) => { try { return readActorDials(A, at); } catch (e) { throw err(e.message); } };
+// sheet: what is known of the character, as points (scenario/sheet.js): the writer's, read by whoever writes its lines
+const sheetOf = (v, at) => { try { return readSheet(v, at); } catch (e) { throw err(e.message); } };
 const CAST_ID = /^[a-z][a-z0-9-]{0,23}$/;
-const CAST_KEYS = ['name', 'looks', 'motion', 'joins', 'actor', 'glow', 'leaves'];
+const CAST_KEYS = ['name', 'looks', 'motion', 'joins', 'actor', 'glow', 'leaves', 'sheet'];
 /** a GLOW member's light: its colour, and the orb's radius on the field (m) */
 export const GLOW_SIZE = Object.freeze({ min: 0.03, max: 0.3, default: 0.09 });
 /** The cast: the other people, each { name?, looks?, motion? }. Their looks take the hero's pages but no pinned base. */
@@ -263,7 +268,8 @@ function readCast(c) {
     const looks = m.looks === undefined ? undefined : readLooks(m.looks);
     // actor: how they act a script (playscape/ui/scene-script.js: style, role, register), carried to the page
     const actor = m.actor === undefined ? undefined : actorOf(m.actor, `${at}.actor`);
-    out[id] = { ...(m.name !== undefined ? { name: m.name.trim() } : {}), ...(looks ? { looks } : {}), ...(m.motion !== undefined ? { motion: readMotion(m.motion) } : {}), ...(m.joins ? { joins: m.joins } : {}), ...(actor ? { actor } : {}), ...(glow ? { glow } : {}), ...(m.leaves ? { leaves: m.leaves } : {}) };
+    const sheet = m.sheet === undefined ? undefined : sheetOf(m.sheet, `${at}.sheet`);
+    out[id] = { ...(m.name !== undefined ? { name: m.name.trim() } : {}), ...(looks ? { looks } : {}), ...(m.motion !== undefined ? { motion: readMotion(m.motion) } : {}), ...(m.joins ? { joins: m.joins } : {}), ...(actor ? { actor } : {}), ...(glow ? { glow } : {}), ...(m.leaves ? { leaves: m.leaves } : {}), ...(sheet ? { sheet } : {}) };
   }
   return out;
 }
@@ -309,7 +315,7 @@ export function readCharacters(C) {
     if (!isObj(C.hero)) throw err(`hero is { ${HERO_KEYS.join(', ')} }`);
     for (const k of Object.keys(C.hero)) {
       if (!HERO_KEYS.includes(k)) throw err(`hero.${k} is not part of the hero's page (${HERO_KEYS.join(', ')})${NOT_LOOKS[k] ? `; ${NOT_LOOKS[k]}` : LOOKS_ELEMENTS[k] ? `; ${k} is a looks page (hero.looks.${k})` : ''}`);
-      if (k !== 'looks' && k !== 'ref' && k !== 'name' && k !== 'called' && C.hero[k] !== undefined && !isObj(C.hero[k])) throw err(`hero.${k} is an object`);
+      if (k !== 'looks' && k !== 'ref' && k !== 'name' && k !== 'called' && k !== 'sheet' && C.hero[k] !== undefined && !isObj(C.hero[k])) throw err(`hero.${k} is an object`);
     }
     if (C.hero.ref !== undefined && !(typeof C.hero.ref === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(C.hero.ref))) throw err('hero.ref is the sketch ref of a hero made with create_character (the run adopts it and makes none)');
     out.hero = {};
@@ -330,6 +336,7 @@ export function readCharacters(C) {
     if (C.hero.actions !== undefined) out.hero.actions = readActions(C.hero.actions);
     if (C.hero.adornment !== undefined) out.hero.adornment = readAdornment(C.hero.adornment);
     if (C.hero.actor !== undefined) out.hero.actor = actorOf(C.hero.actor, 'hero.actor');
+    if (C.hero.sheet !== undefined) out.hero.sheet = sheetOf(C.hero.sheet, 'hero.sheet');
     // (the outfits the player may dress the hero in, cosmetic: hero-wardrobe.js)
     if (C.hero.wardrobe !== undefined) out.hero.wardrobe = readHeroWardrobe(C.hero.wardrobe, (m) => err(`hero.${m}`));
   }

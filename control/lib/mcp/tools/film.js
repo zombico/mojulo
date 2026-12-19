@@ -11,6 +11,8 @@
  *   film: { ref, deliver: true }                      the cutscene handed back to who ordered it, as it stands
  *   film: { ordered_by: <the client's ref> }          every film that client ordered, and how far each has got
  *   film: { ref, patch: [{ op: 'set' | 'remove', path, value? }] }   edited at JSON Pointers ('/scenes/1/script')
+ *   film: { ref, read: 'scripts' }                    the readout with everything written beside it (scenario/doctor.js
+ *                                                     filmWords): each scene's script in the cut's order, each sheet
  *   film: { ref, approve: { <scene id>: 'board' | null } }   the person's approval of a scene's board, stamped by what
  *                                                     the board is drawn from (film.js sceneStamp); null withdraws it
  *   film: { ref, run: 'storyboard' | 'animatic' | 'film' | 'blender', scenes?: [<id>] }
@@ -38,6 +40,7 @@ import { readFilm, sceneScreenplay, sceneOrder, sceneStamp, setRef, setAsk, isRo
 import { filmReadout, orderStamp } from '@/lib/graph/film/readout.js';
 import { reflowFilm } from '@/lib/graph/film/dramaturgy.js';
 import { filmOfOrder } from '@/lib/graph/film/order.js';
+import { filmWords } from '@/lib/graph/scenario/doctor.js';
 import { filmBookHtml } from '@/lib/graph/film/book.js';
 import { packStamp } from '@/lib/graph/film/pack-stamp.js';
 
@@ -438,8 +441,9 @@ export async function filmHandler(arg) {
     delete arg.order;
   }
   const { applyManifestPatch } = await import('@/lib/mcp/tools/manifest-patch.js');
-  const extra = Object.keys(arg).filter((k) => !['ref', 'write', 'patch', 'approve', 'run', 'scenes', 'title', 'deliver', 'narration'].includes(k));
-  if (extra.length) throw new Error(`film takes ref, write, order, patch, approve, run, deliver, ordered_by, scenes, title (not ${extra.join(', ')}; ${FILM_MANUAL})`);
+  const extra = Object.keys(arg).filter((k) => !['ref', 'write', 'patch', 'approve', 'run', 'scenes', 'title', 'deliver', 'narration', 'read'].includes(k));
+  if (extra.length) throw new Error(`film takes ref, write, order, patch, approve, run, deliver, read, ordered_by, scenes, title (not ${extra.join(', ')}; ${FILM_MANUAL})`);
+  if (arg.read !== undefined && arg.read !== 'scripts') throw new Error("film: read is 'scripts' (each scene's script in the cut's order and each part's sheet, beside the readout)");
   if (arg.write !== undefined && arg.patch !== undefined) throw new Error('film: write or patch, not both');
   let row = arg.ref ? getRow(arg.ref) : null;
   if (arg.ref && (!row || !isFilmKind(row.manifest?.kind))) throw new Error(`film: '${arg.ref}' is ${row ? `a ${row.manifest?.kind ?? 'sketch'}` : 'no sketch'}, not a film (film: { write } makes one)`);
@@ -582,6 +586,7 @@ export async function filmHandler(arg) {
     ...(progress ? { render: progress } : {}),
     ok: true, ref: row.ref, url: `/sketches/${encodeURIComponent(row.ref)}`, ...(did.length ? { did } : {}), ...(ran ? { ran } : {}), ...(delivery ? { delivery } : {}),
     ...readout,
+    ...(arg.read === 'scripts' ? filmWords(F) : {}),
     message: `Film ${row.ref}${did.length ? ` (${did.join(', ')})` : ''}: ${readout.scenes.length} scenes, ${readout.departments.filter((D) => D.state === 'advised').length} departments with advice.`
       + (ran ? ` Ran ${ran.run}${ran.cut ? `: the cut ${ran.cut.mp4} (${ran.cut.seconds} s)` : ran.page ? `: ${ran.page}` : ran.film_md ? `: ${ran.film_md}` : ''}${ran.pending ? `; ${ran.pending.length} scene(s) pending (run again)` : ''}.` : '')
       + ` The book: ${readout.book}.${readout.next[0] ? ` Next: ${readout.next[0].try}` : ''}`,
