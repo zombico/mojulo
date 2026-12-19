@@ -10,6 +10,19 @@ A visiting agent supplies judgment. Mojulo brings relevant concepts, relations, 
 
 The [PCB](cosmos-composition/pcb/) is the evidence map of the inherited implementation. It can inform a new arrangement without obliging a reconstruction to copy today's module boundaries. Treat the original as an executable reference. Preserve observable behaviour and saved work where required. Judge each proposed reconstruction by replaying the same specimens and blind handoffs. A more attractive graph is insufficient.
 
+### Interpret the board for the recipient
+
+Start every reconstruction handoff at L1. The map of the implementation stays internal. Give the recipient an interpretation in the vocabulary of their job, including relevant relationships, constraints, observed failures and a test of success. The same facts can yield a different brief for a designer, a simulator author or a reconstruction agent.
+
+| Level | Purpose | Disclosure |
+| --- | --- | --- |
+| L0 | Pinned file inventory, relations and observations | Internal evidence, never the opening payload |
+| L1 | What the recipient must accomplish and preserve | [World reconstruction brief](cosmos-composition/l1/reconstruct.md) |
+| L2 | Contracts, counterexamples and acceptance checks | Open for one responsibility at a time |
+| L3 | Exact implementation and tests | Follow pinned source references on demand |
+
+This extends the separation of routing, vocabulary and disclosure in forward_context. The routing index can remain stable while the interpretation changes. Keep the difference between proposals and measurements explicit in every register. Preserve the distinction between an advisory finding and an edit that was refused. Never infer behaviour from an import. Each inferred responsibility must lead back to evidence or be labelled as a design goal. The [interpretation board](cosmos-composition/l1/) is a view for reviewers. Hand an agent the L1 brief alone.
+
 ### There is no engine
 
 Can a specialist leave behind enough knowledge, instruments and feedback for an unfamiliar agent to do competent work, then for another to continue it without a private conversation? This is the test of transferable expertise. Game creation is the first application.
