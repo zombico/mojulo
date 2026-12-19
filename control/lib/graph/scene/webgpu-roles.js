@@ -1,3 +1,4 @@
+import {addAdaptive} from "./webgpu-adaptive.js";
 import {addAxes,resolveAxes} from './webgpu-axes.js';
 import {depiction,ensemble,roles} from './depiction.js';
 import {roleWGSL} from './depiction-wgsl.js';
@@ -147,9 +148,10 @@ const mesh=roleWGSL.replace('treatment.planes[role]','u.planes[role]')
   .replaceAll('u.source.xyz','u.sun.xyz').replaceAll('u.key.rgb','u.sunCol.rgb')
   .replaceAll('u.ambient.rgb','u.amb.rgb').replace('let up=.5+.5*n.y','let up=.5+.5*n.z');
 
-export function roleViewer(scene,{props,initial,axes=false}){
+export function roleViewer(scene,{props,initial,axes=false,adaptive=false}){
   const slots=roleBindings(scene,props);
   const config=directions(initial);
+  if(adaptive&&axes===false)throw Error("Adaptive direction requires role axes");
   if(axes!==false){config.axes=resolveAxes(axes);config.startStyle=initial!==undefined;}
   return viewer=>{
     function patch(key,value){
@@ -186,6 +188,7 @@ const advanceParticipants=`);
   let chalk=vec3f(.64,.63,.58)*(.9-.45*d.z);
   return shown(c*(1.-dot(w.xyz,vec3f(1)))+w.x*poster+w.y*wash+w.z*chalk);`);
     if(config.axes)addAxes(patch);
+    if(adaptive)addAdaptive(patch);
     return viewer;
   };
 }
