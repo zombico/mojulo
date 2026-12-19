@@ -1,6 +1,5 @@
 // Standalone tray instruments. The display reads the solver, never selects an outcome.
-function instruments(walkers,stats,hud){
-  const water=walkers.water;
+function instruments(walkers,stats,hud,delayed){
   const bar=document.createElement('section'),info=document.createElement('div');
   bar.id='tray';bar.style.display=hud?'':'none';
   const style=document.createElement('style');
@@ -10,19 +9,18 @@ function instruments(walkers,stats,hud){
   #tray div{margin:5px 0 0;color:#a4def1;font-variant-numeric:tabular-nums} #tray b{margin:0 9px;letter-spacing:1px}`;
   document.head.append(style);
   document.querySelectorAll('#bar button:not([data-cam])').forEach(b=>b.hidden=true);
-  const label=document.createElement('b');label.textContent='02E  /  RUPA';bar.append(label);
+  const label=document.createElement('b');label.textContent=delayed?'02F  /  WEBGPU':'02E  /  RUPA';bar.append(label);
   function control(name,fn){
     const b=document.createElement('button');
     b.textContent=name;b.onclick=()=>{fn();b.blur();};bar.append(b);return b;
   }
-  let restored=false,paused=false,choice=0,extra=0,testing=false;
+  let restored=false,paused=delayed,choice=delayed?1:0,extra=0,testing=false;
   const presets=[['Fresh · loose',{}],['Sea · loose',{sea:true}],['Sea · bonded',{sea:true,bonded:true}],
     ['Sea · reinforced',{sea:true,reinforced:true}]];
   function replay(){
-    restored=true;walkers.restart(presets[choice][1]);
-    if(extra)water.fill(extra);
+    restored=true;walkers.restart(presets[choice][1],extra);
     if(testing){
-      for(let i=0;i<Math.round(+slider.value*60);i++)walkers.step(1/60,0,i>=150?1:0);
+      walkers.walkTo(Math.round(+slider.value*60));
     }
     refresh();
   }
@@ -32,11 +30,16 @@ function instruments(walkers,stats,hud){
     slider.hidden=!testing;
     pause.textContent=paused?'Resume':'Pause';
   }
+  if(delayed){
+    const next=control('+1 tick',()=>walkers.walkTo(walkers.revision.tick+1));
+    const finish=control('Finish walk',()=>walkers.walkTo(360));
+    bar.updateWalk=()=>{next.hidden=finish.hidden=!paused||testing||walkers.revision.tick>=360;};
+  }
   const buttons=presets.map(([name],i)=>control(name,()=>{
     choice=i;extra=0;paused=testing;replay();
   }));
   control('+20 mm',()=>{
-    if(water.report().head+.02>0.5)return;
+    if(walkers.revision.report.head+.02>0.5)return;
     extra+=.02;replay();
   });
   const test=control('Walk test',()=>{
@@ -51,9 +54,11 @@ function instruments(walkers,stats,hud){
   bar.append(info,slider);document.body.append(bar);
   refresh();
   return {takeRestore(){const r=restored;restored=false;return r;},get paused(){return paused;},update(){
-    const r=stats.apron=water.report();
-    const outcome=r.failed?r.failed+' / '+water.state.field.ny+' '+r.breach.how:'Holding';
-    info.textContent=[testing?r.time.toFixed(1)+' s':'Live',outcome,(r.head*1000).toFixed(1)+' mm loaded',Math.round(1000*r.downstream)+' L across',
+    bar.updateWalk?.();
+    stats.worldTick=walkers.revision.tick;
+    const r=stats.apron=structuredClone(walkers.revision.report);
+    const outcome=r.failed?r.failed+' / '+walkers.revision.panels.length+' '+r.breach.how:'Holding';
+    info.textContent=[paused?'Tick '+stats.worldTick+' · '+r.time.toFixed(2)+' s':'Live',outcome,(r.head*1000).toFixed(1)+' mm loaded',Math.round(1000*r.downstream)+' L across',
         r.wetArea.toFixed(2)+' m² wet across',r.plants+' wet contacts',walkers.marks.filter(m=>m.kind==='wet').length+' prints'].join('   ·   ');
   }};
 }
@@ -74,10 +79,10 @@ const samples=new Float32Array(4108);
 samples.set([trayPlan.west,trayPlan.north,trayPlan.cell,trayPlan.nx]);
 const trayBuffer=buffer(samples,GPUBufferUsage.UNIFORM);
 function streamDepth(){
-  const w=walkers.water;
-  samples.set([...w.look.tint,w.look.rough],4);
-  samples.set([w.limit,trayPlan.ny,0,0],8);
-  samples.set(w.state.field.fluid.d,12);
+  const w=walkers.revision,look=trayPlan.liquids.find(l=>l.id===w.report.liquid).look;
+  samples.set([...look.tint,look.rough],4);
+  samples.set([.001,trayPlan.ny,0,0],8);
+  samples.set(w.depth,12);
   device.queue.writeBuffer(trayBuffer,0,samples);
 }`);
   after('const finishOf = m => {',"if(m.surface?.finish==='tray')return -3;");
@@ -104,9 +109,9 @@ function streamDepth(){
     }
 `+viewer.slice(j);
   patch('if(wetFloor){rough=.16;}','if(wetFloor){rough=basin[1].w;}');
-  patch('const advanceParticipants=',`const meter=(${instruments})(walkers,stats,QS.get('hud')!=='0');
+  patch('const advanceParticipants=',`const meter=(${instruments})(walkers,stats,QS.get('hud')!=='0',delayed);
 const advanceParticipants=`);
-  patch('advanceParticipants(dt);','advanceParticipants(meter.paused?0:dt);');
+  patch('advanceParticipants(worldSeconds);','advanceParticipants(meter.paused?0:worldSeconds);');
   patch('if(changed){syncBodies();','if(meter.takeRestore()||changed){syncBodies();');
   after('device.queue.writeBuffer(traceB,0,traces);','streamDepth();meter.update();');
   return viewer;

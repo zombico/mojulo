@@ -182,7 +182,7 @@ export function fits({bounds,radius,blocks,gate,height,run,apron},people,who,x,y
   return true;
 }
 
-export function mountParticipants(scene,rows,memory,stride,actors,fits,makeApron){
+export function createWorld(scene,memory,stride,actors,fits,makeApron){
   const {gate,pool,height}=scene.participantWorld;
   const people=scene.participants.map(p=>({...p,grounded:true,transform:{pos:[...p.at]}}));
   const [x0,x1,y0,y1]=pool;
@@ -204,13 +204,8 @@ export function mountParticipants(scene,rows,memory,stride,actors,fits,makeApron
       }
     };
   }
-  const panelBase=tray?.panels.map(p=>p.rows.map(r=>rows[r*12+2]));
   function syncPanels(){
-    water.state.field.bars.forEach((bar,i)=>{
-      const p=tray.panels[i];
-      p.down=!!bar.broken;
-      p.rows.forEach((r,k)=>{rows[r*12+2]=panelBase[i][k]-(p.down?tray.height+.02:0);});
-    });
+    water.state.field.bars.forEach((bar,i)=>{tray.panels[i].down=!!bar.broken;});
   }
   function resetTray(options){
     // Do not restore a panel inside an occupant.
@@ -225,14 +220,12 @@ export function mountParticipants(scene,rows,memory,stride,actors,fits,makeApron
   let marks=memory(stride,host,subjects,[]);
   let selected=people.findIndex(p=>p.role==='pilot');
   if(selected<0)selected=0;
-  let z=gate.initialGap??0,open=z>0,moving=false,time=0,blocked=false,proxy=false;
-  const base=gate.rows.map(i=>rows[12*i+2]);
+  let z=gate.initialGap??0,open=z>0,moving=false,time=0,blocked=false;
   function occupied(){
     const [l,r,b,t]=gate.box;
     return people.some(({transform:{pos:[x,y,h]}})=>h<gate.top+gate.lift&&
       Math.hypot(x-Math.max(l,Math.min(x,r)),y-Math.max(b,Math.min(y,t)))<scene.participantWorld.radius);
   }
-  gate.rows.forEach((r,k)=>{rows[12*r+2]=base[k]+z;});
   const allowed=(x,y,p,hit)=>fits(scene.participantWorld,people,p,x,y,z,hit);
   function move(p,x,y){
     const hit={};
@@ -240,16 +233,8 @@ export function mountParticipants(scene,rows,memory,stride,actors,fits,makeApron
     const pos=p.transform.pos;
     pos[0]=x;pos[1]=y;pos[2]=hit.z;p.support=hit.support;
   }
-  function update(p){
-    for(const i of [...p.rows,...(p.proxyRows??[])]){
-      const a=(p.heading+p.yawOffset)*.5;
-      rows.set(p.transform.pos,i*12);
-      rows.set([0,0,Math.sin(a),Math.cos(a)],i*12+4);
-    }
-  }
   for(const p of people){
     if(!allowed(p.at[0],p.at[1],p))throw Error('Invalid initial clearance for '+p.id);
-    update(p);
   }
   marks.tick(0,world);
   function step(dt,x,y){
@@ -265,7 +250,6 @@ export function mountParticipants(scene,rows,memory,stride,actors,fits,makeApron
       const next=!moving?z:Math.max(0,Math.min(gate.lift,z+(open?1:-1)*h*gate.lift*1.55));
       if(next!==z){
         z=next;
-        gate.rows.forEach((r,k)=>{rows[12*r+2]=base[k]+z;});
         changed=true;
       }
       const p=people[selected],pos=p.transform.pos;
@@ -276,7 +260,7 @@ export function mountParticipants(scene,rows,memory,stride,actors,fits,makeApron
         if(x)move(p,nx,pos[1]);
         if(y)move(p,pos[0],ny);
         p.heading=Math.atan2(y,x);
-        if(pos[0]!==oldX||pos[1]!==oldY||heading!==p.heading){update(p);changed=true;}
+        if(pos[0]!==oldX||pos[1]!==oldY||heading!==p.heading){changed=true;}
       }
       marks.tick(time,world);
     }
@@ -285,12 +269,11 @@ export function mountParticipants(scene,rows,memory,stride,actors,fits,makeApron
   // Explicit test restart only. Ordinary changes of controller or view never do this.
   function restart(options){
     selected=Math.max(0,people.findIndex(p=>p.role==='pilot'));
-    time=0;blocked=false;moving=false;proxy=false;
+    time=0;blocked=false;moving=false;
     z=gate.initialGap??0;open=z>0;
-    gate.rows.forEach((r,k)=>{rows[12*r+2]=base[k]+z;});
     people.forEach((p,i)=>{
       p.transform.pos=[...p.at];p.support=scene.participants[i].support;
-      p.heading=scene.participants[i].heading;update(p);
+      p.heading=scene.participants[i].heading;
     });
     if(water)resetTray(options);
     marks=memory(stride,host,subjects,[]);
@@ -301,5 +284,51 @@ export function mountParticipants(scene,rows,memory,stride,actors,fits,makeApron
     get gate(){return {z,open,blocked,clear:z>=height};},
     switch(){selected=(selected+1)%people.length;},
     toggle(){blocked=open&&occupied();if(!blocked){open=!open;moving=true;}},
-    get proxy(){return proxy;},swap(){proxy=!proxy;}};
+    get panels(){return tray?.panels.map(p=>!!p.down)??[];}};
+}
+
+// Legacy caller interface for direct scene tests and consumers of the packed row API.
+// The solver never receives the buffer. New hosts use a clock and bind a view separately.
+export function mountParticipants(scene,rows,memory,stride,actors,fits,makeApron){
+  const world=createWorld(structuredClone({participants:scene.participants,participantWorld:scene.participantWorld}),
+    memory,stride,actors,fits,makeApron);
+  let proxy=false;
+  world.swap=()=>{proxy=!proxy;};
+  Object.defineProperty(world,'proxy',{get:()=>proxy});
+  if(rows){
+    const draw=bindPose(scene,rows);
+    draw(world);
+    for(const key of ['step','resetTray','restart']){
+      const run=world[key];
+      world[key]=(...args)=>{
+        const changed=run(...args);
+        if(key==='restart')proxy=false;
+        if(changed||key==='restart')draw(world);
+        return changed;
+      };
+    }
+  }
+  return world;
+}
+
+// Capture rest heights once, even when the first observation is after a breach.
+export function bindPose(scene,rows){
+  const {gate,apron}=scene.participantWorld;
+  const offsets=part=>part.rows.map(r=>[12*r+2,rows[12*r+2]]);
+  const shutter=offsets(gate), panels=apron?.panels.map(offsets);
+  const rigs=new Map(scene.participants.map(p=>[p.id,p]));
+  return revision=>{
+    for(const [i,z] of shutter)rows[i]=z+revision.gate.z;
+    const down=revision.panels;
+    panels?.forEach((panel,j)=>{
+      for(const [i,z] of panel)rows[i]=z-(down[j]?apron.height+.02:0);
+    });
+    for(const p of revision.people){
+      const rig=rigs.get(p.id),a=(p.heading+rig.yawOffset)*.5;
+      for(const i of [...rig.rows,...(rig.proxyRows??[])]){
+        rows.set(p.transform.pos,i*12);
+        rows.set([0,0,Math.sin(a),Math.cos(a)],i*12+4);
+      }
+    }
+  };
 }

@@ -1,6 +1,8 @@
 import {apronSource} from '../rupa/apron.js';
 import {withTray} from './tray-viewer.js';
-import {mountParticipants,fits} from './participant-world.js';
+import {worldDefinition,tickClock} from './world-clock.js';
+import {beforeGraphics,observeWorld} from './world-attachment.js';
+import {createWorld,bindPose,fits} from './participant-world.js';
 import {mountMemoryRuntime,mountStride} from '../rupa/material-memory.js';
 import {sceneryActors} from '../rupa/actors.js';
 
@@ -84,20 +86,30 @@ const floor=`
     if(abs(v.world.z-steps[34].x)<.105){a=mix(a,vec3f(1.,.48,.073),1.-smoothstep(.015,.028,abs(length(xy-cursor.xy)-.48)));}
   }`;
 
-export function withParticipants(viewer,hasTray=false){
+export function withParticipants(viewer,hasTray=false,study=false){
   function patch(key,value){
     if(!viewer.includes(key))throw Error('Missing participant hook '+key);
     viewer=viewer.replace(key,()=>value);
   }
   function before(k,v){patch(k,v+'\n'+k);}
   function after(k,v){patch(k,k+'\n'+v);}
+  const check="if (!navigator.gpu) { say('no WebGPU in this browser'); throw new Error('no WebGPU'); }";
+  patch(check,'');
+  before("const SBIN = await (await packAsset(BASE + 'scene.bin')).arrayBuffer();",`
+const participantClock=(${tickClock})((${createWorld})((${worldDefinition})(SC),${mountMemoryRuntime},${mountStride},${sceneryActors},${fits}${hasTray?","+apronSource():""}),
+  QS.has('auditWorld')?r=>window.onWorldTick?.(r):null);
+const delayed=${hasTray?"QS.has('headless')"+(study?" || !QS.has('live')":""):"false"};
+if(delayed)await (${beforeGraphics})(participantClock,stats);
+${check}`);
   before('const SAMPLES = 4, TARGET =',`
-const walkers=(${mountParticipants})(SC,ROWS,${mountMemoryRuntime},${mountStride},${sceneryActors},${fits}${hasTray?","+apronSource():""});
-const blockRows=new Set(walkers.people.flatMap(p=>p.proxyRows));
-const figureRows=new Set(walkers.people.flatMap(p=>p.rows));
+const walkers=(${observeWorld})(participantClock);
+const projectPose=(${bindPose})(SC,ROWS);
+const blockRows=new Set(SC.participants.flatMap(p=>p.proxyRows));
+const figureRows=new Set(SC.participants.flatMap(p=>p.rows));
 const traces=new Float32Array(67*4),traceB=buffer(traces,GPUBufferUsage.UNIFORM);
 traces.set(SC.participantWorld.pool);
 function syncBodies(){
+  projectPose(walkers.revision);
   for(const d of DRAWS)if(blockRows.has(d.first)||figureRows.has(d.first))d.hidden=blockRows.has(d.first)!==walkers.proxy;
   device.queue.writeBuffer(instB,0,ROWS);
 }
@@ -123,6 +135,8 @@ const advanceParticipants=(${controls})(walkers,keys,button,stats,changed=>{
 },castPlayer);`);
   patch('SC.avenue && name===camName','name===camName');
   patch('if(SC.avenue)document.querySelectorAll','document.querySelectorAll');
-  patch('if (aisleWalk) {','if (SC.participantWorld) {advanceParticipants(dt);} else if (aisleWalk) {');
+  before('const c0 = performance.now(), dt = Math.min(0.1, (now - last) / 1000);',
+    'const worldSeconds=Math.max(0,(now-last)/1000);');
+  patch('if (aisleWalk) {','if (SC.participantWorld) {advanceParticipants(worldSeconds);} else if (aisleWalk) {');
   return hasTray?withTray(viewer):viewer;
 }

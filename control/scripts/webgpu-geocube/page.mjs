@@ -30,7 +30,7 @@ for (const name of names) {
 }
 let viewer = actorViewer(readFileSync(new URL('./geocube.html', import.meta.url), 'utf8'));
 viewer = withLocalShadows(viewer, localShadows);
-if(walk)viewer=withParticipants(viewer,!!walk.apron);
+if(walk)viewer=withParticipants(viewer,!!walk.apron,walk.independentStudy===true);
 if(inspection){
   if(!localShadows) throw Error('Inspection requires local lighting');
   viewer=viewer.replace('// @inspection-motion',()=>moveInAisle.toString());

@@ -69,3 +69,7 @@ Strict physical consistency means that a cheaper view cannot silently change who
 **03 · Transfer.** Repeat with a different construction and material vocabulary, then test weather and a lighting change. An independent author should be able to ask for a wider opening or a less gritty room without rebuilding the scene. Promote only relationships that materially reduce repeat work or a measured error.
 
 Record elapsed time to first play, agent turns, tool calls, hand-authored fixes, broken relationships, missing features and corrective passes. Separate structural fixes from artistic adjustments. Measure visual alignment at matched lenses, approach and unseen viewpoints. Record cold setup, memory, frame costs and adapter separately from authoring cost. Compare medians over repeated trials. Human art review and mechanical checks each have their own result. A faster render cannot compensate for a lost actor.
+
+## 02F · Independent world execution
+
+Adopt [the logical PCB boundary](World-Study-02F.md) for the Engine track. The coprocessor advances an identifiable world from commands and simulation ticks. Graphics reads a revision and chooses a view, representation and lighting. It may attach late or remain absent. Rendering has no authority over elapsed simulation time, collision, contacts or material history. This is a logical contract across CPU and GPU work. Test equality of physical history under different observers before promoting a new connection.
