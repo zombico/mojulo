@@ -317,7 +317,7 @@ export function bindStory(G, stages, { castRefs = {}, layout, epochs = null } = 
       if (bad) { unplaced.push({ id: m.id, why: `its script on ${stage.level}/${stage.node}: ${bad.replace(/^(script|screenplay|scene): /, '')}` }); continue; }
       // THE DIRECTOR'S NOTES (actor/notes.js) on each script as it is blocked here: advice with its fix, never a refusal
       lowered.forEach((L, k) => { const N = directorsNotes(L.scene, coverScene(L.scene)); if (N.length) notes.push({ id: m.id, script: k, notes: N.map(({ id, says, why, try: fix }) => ({ id, says, why, try: fix })) }); });
-      if (m.block !== undefined) lowered.forEach((L, k) => acted.push({ id: m.id, script: k, scene: L.scene }));
+      if (m.block !== undefined || m.control === 'beats') lowered.forEach((L, k) => acted.push({ id: m.id, script: k, scene: L.scene }));
     }
     const key = `${stage.level}/${stage.node}`, slot = (byStage[key] ||= { scenes: [], cast: [] });
     // reach: the moment starts as the hero comes to it (its place, or where its first person stands)

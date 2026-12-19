@@ -35,6 +35,7 @@
 import { statSync, mkdirSync, writeFileSync, existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
+import { sceneLook } from '@/lib/graph/scene/studio-looks.js';
 import { readFilm, sceneScreenplay, sceneOrder, sceneStamp, setRef, setAsk, isRoomAsk, FILM_KIND, isFilmKind, FILM_MANUAL } from '@/lib/graph/film/film.js';
 import { filmReadout, orderStamp } from '@/lib/graph/film/readout.js';
 import { reflowFilm } from '@/lib/graph/film/dramaturgy.js';
@@ -354,11 +355,13 @@ async function runBlender(row, F, played, ids) {
     if (scenes[id]?.stamp === stamp && scenes[id]?.pack === SCENE_PACK_REV && existsSync(path.join(dir, 'scene.json'))) { out[id] = { kept: true }; continue; }
     if (Date.now() - t0 > budget) { pending.push(id); continue; }
     const film = await writeSceneFilm({ outDir: dir, screenplay: sceneScreenplay(F, id), getRow, title: packTitle(`${title} ${id}`), style: F.style ?? null, grain: F.grain ?? null, grade: F.grade ?? null, fps, prepared: P.prep, cache, render: F.render ?? null });
+    // Include direction in the pack hash so a changed look expires rendered frames.
+    writeFileSync(path.join(dir, 'studio-look.json'), JSON.stringify({ look: sceneLook(F, F.scenes.find(s => s.id === id)) }));
     scenes[id] = { stamp, pack: SCENE_PACK_REV, at: new Date().toISOString() };
     out[id] = { actors: Object.fromEntries(Object.entries(film.actors).map(([w, A]) => [w, { seconds: A.seconds, plays: A.plays }])), files: film.files.length };
   }
   const order = sceneOrder(F);
-  writeFileSync(path.join(run.dir, 'film.json'), `${JSON.stringify({ source: 'mojulo', title, fps, look: F.look ?? 'film', order }, null, 2)}\n`);
+  writeFileSync(path.join(run.dir, 'film.json'), `${JSON.stringify({ source: 'mojulo', title, fps, look: F.look ?? 'film', sceneLooks: Object.fromEntries(F.scenes.map(s => [s.id, sceneLook(F,s)])), order }, null, 2)}\n`);
   writeFileSync(path.join(run.dir, 'cut.py'), cutPy());
   writeFileSync(path.join(run.dir, 'FILM.md'), `# ${title} — a mojulo film for Blender\n\n${order.length} scenes, each its own Blender film pack under \`scenes/<id>/blender/\` (its SCENE.md says how to build and render it). Build each, render each (\`film_render.py -- --preset draft\` or \`final\`), then join them:\n\n    <blender> -b --python cut.py -- --preset draft\n\n${order.map((id) => `- ${id}: ${scenes[id] ? `made ${scenes[id].at}` : pending.includes(id) ? 'pending (the next run makes it)' : 'not made'}`).join('\n')}\n\nThe look is ${F.look ?? 'film'}: \`look.py -- --look ${F.look ?? 'film'}\` in each scene.\n`);
   await fileRun(row, run, title, { scenes: order, pending });
@@ -383,7 +386,7 @@ async function runNative(row, F, played, ids) {
     mkdirSync(dir, { recursive: true });
     // (each scene's video is silent: the cut lays the film's sound, scene by scene, as the animatic's is laid)
     // (a take too long for what is left of the budget is shot as far as it goes: its frames stay, the next call goes on)
-    const N = await writeNativeFilm({ dir, prepared: P.prep, plan: P.plan, getRow, title: packTitle(`${title} ${id}`), fps, mux: false, stamp, budgetMs: Math.max(NATIVE_FLOOR_MS, budget - (Date.now() - t0)) });
+    const N = await writeNativeFilm({ dir, look: sceneLook(F, F.scenes.find(s => s.id === id)), prepared: P.prep, plan: P.plan, getRow, title: packTitle(`${title} ${id}`), fps, mux: false, stamp, budgetMs: Math.max(NATIVE_FLOOR_MS, budget - (Date.now() - t0)) });
     for (const a of N.advice) advice.push({ ...a, scene: id });
     if (N.pending) { pending.push(id); out[id] = { pending: N.pending, took: N.took }; continue; }
     writeFileSync(record(id), `${JSON.stringify({ stamp, rev: NATIVE_REV, seconds: N.seconds, frames: N.frames, fps, shots: N.shots, ...(N.sound ? { sound: N.sound } : {}) }, null, 2)}\n`);

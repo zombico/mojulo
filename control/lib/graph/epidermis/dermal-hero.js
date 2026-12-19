@@ -159,7 +159,7 @@ function matchThroat(mesh, head, body) {
 }
 
 /** The realistic hero's skin: its pages and each face's page and UVs (see the head of this file). */
-export function heroDermis(mesh, recipe, { sex = recipe.headFit?.sex ?? 'male', dermis = null, page = 2048, headPage = 1024 } = {}) {
+export function heroDermis(mesh, recipe, { sex = recipe.headFit?.sex ?? 'male', dermis = null, page = 2048, headPage = 1024, sand = false } = {}) {
   const baseDermis = dermis && Object.isFrozen(dermis) && 'seed' in dermis ? dermis : readDermis(dermis || { from: sex, ...BODY_DERMIS[sex] });
   const D = recipe.faceHairPaint?.fullBeard && isFullBeard(baseDermis) ? Object.freeze({ ...baseDermis, fullBeard: true }) : baseDermis;
   const partOf = (vi) => mesh.provenance[vi].part, groupOf = (fi) => mesh.groups[fi];
@@ -167,7 +167,7 @@ export function heroDermis(mesh, recipe, { sex = recipe.headFit?.sex ?? 'male', 
   // the body's islands only where its skin shows: a part painted another group (the suit's Top, the feet's Shoes) or a
   // point under what it wears takes no texel
   const covered = coveredSkin(mesh, recipe), shown = (vi) => recipe.parts[partOf(vi)]?.group === 'Skin' && !covered?.[vi];
-  const body = bodyDermis(mesh, recipe, { dermis: D, sex, page, ...(head ? { neck: neckTone(head.chart, D) } : {}), shown });
+  const body = bodyDermis(mesh, recipe, { dermis: D, sex, page, sand, ...(head ? { neck: neckTone(head.chart, D) } : {}), shown });
   if (head && recipe.rig?.segmentedNeck && recipe.parts.neck?.sharedRim) matchThroat(mesh, head, body);
   // (the BEARD'S COAT on the skin's page, the recipe's `faceHairPaint.beard`: each of its points takes the place of the
   // skin's point nearest it, so the coat shows the beard the skin is painted with, its streaks, its colour, where it
@@ -243,7 +243,7 @@ export function coveredSkin(mesh, recipe, { reach = 0.08, cell = 0.03 } = {}) {
 /** the minted head read back into its own frame (`recipe.headFit`): its field with the ears (`H`) and without (`plain`),
  * `stand` a hero point in the head's frame, and `shown(v)`: a head point on its surface (an ear on the ear's), not let
  * down inside it under another part */
-function headFrame(mesh, recipe) {
+export function headFrame(mesh, recipe) {
   const { sex, k, ty, men, relations, eyes } = recipe.headFit, own = { ...(relations ? { relations } : {}), ...(eyes ? { eyes } : {}), ...(recipe.headFit.seat ? { seat: recipe.headFit.seat } : {}) };
   const tune = recipe.headFit.tune ?? HEAD_TUNES[sex];
   const H = relationalHead({ sex, tune, ...own });

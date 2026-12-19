@@ -30,6 +30,7 @@
  * Pure and deterministic: no dice outside the seeds, no clock. Faces whose corners lie on different parts, or off the
  * skin, take the white texel at the page's corner.
  */
+import { bodyMarks } from './sand-body.js';
 import { stubbleAt } from './dermal-stubble.js';
 import { dermisAt, dermalDetail, hairMeanOf, freckle, seedOf, toSrgb, DIRT_COLOUR, CLIPPER, clipCover, sideburnOf, headXY, headHairline } from './dermal-map.js';
 import { browAt } from './dermal-brow.js';
@@ -224,7 +225,7 @@ export function bodyFinishAt(A, D, lerp, mmPerTexel) {
  * masks being smooth, bilinear between; the fine detail per texel (`texel(px, py)` the texel's own address). `flowSign`
  * −1 where the rectangle's u runs against `around` (its hair's flow turned to match). `mpt` the texel's millimetres.
  */
-export function paintIsland(P, r, D, mpt, { grid: gridAt, texel, scalp = true, scalpPaint = 0.8, flowSign = 1, tone = null, softHair = false, clip = null, brows = null, groomFinish = false, beardStreaks = false, scalpStreaks = false, bodyFinish = false }) {
+export function paintIsland(P, r, D, mpt, { grid: gridAt, texel, scalp = true, scalpPaint = 0.8, flowSign = 1, tone = null, softHair = false, clip = null, brows = null, groomFinish = false, beardStreaks = false, scalpStreaks = false, sand = false, bodyFinish = false }) {
   const { N, albedo, rough, trans, hair, fuzz, detail, classIndex, hairLin } = P;
   const gw = Math.ceil(r.w / STEP) + 1, gh = Math.ceil(r.h / STEP) + 1, grid = new Array(gw * gh);
   for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) grid[j * gw + i] = dermisAt(gridAt(i, j), D, { detail: false });
@@ -340,10 +341,12 @@ export function paintIsland(P, r, D, mpt, { grid: gridAt, texel, scalp = true, s
     if (det?.lift) col = col.map((x) => x * (1 + ink * FOLD_INK.lift * det.lift));
     if (D.dirt > 0) col = mixc(col, DIRT_COLOUR, D.dirt * 0.35 * Math.max(0, vnoise(A.around * A.girth * 1000 / 9, A.along * A.length * 1000 / 9, D.seed + 81) - 0.35) / 0.65);
     if (det?.paint) col = mixc(col, det.paint.slice(0, 3), det.paint[3]);
+    const marks = sand ? bodyMarks(A, D, near.hair, mpt, sand) : null;
+    if (marks) col = col.map((v, k) => v * marks.gain[k]);
     const o = (r.y + py) * N + r.x + px;
     for (let k = 0; k < 3; k++) albedo[o * 4 + k] = byte(toSrgb(col[k]));
     if (P.fold && det?.slope) { const e = (g) => Math.round(128 + 127 * Math.max(-1, Math.min(1, g / FOLD_SLOPE))); P.fold[o * 4] = e(det.slope[0]); P.fold[o * 4 + 1] = e(det.slope[1]); P.fold[o * 4 + 2] = byte(det.crease); }
-    rough[o] = byte(lerp((s) => s.roughness) + (grain?.rough ?? 0) + (lip?.sheen ?? 0) - (bw?.roll && bw.wet ? 0.18 * bw.wet : 0));
+    rough[o] = byte(lerp((s) => s.roughness) + (marks?.rough ?? 0) + (grain?.rough ?? 0) + (lip?.sheen ?? 0) - (bw?.roll && bw.wet ? 0.18 * bw.wet : 0));
     trans[o] = byte(lerp((s) => s.translucency));
     fuzz[o] = byte(lerp((s) => s.fuzz));
     // (`softHair`: a terminal tract's density blended across its edge, not cut where the nearest sample turns vellus)

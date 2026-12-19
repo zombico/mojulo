@@ -167,3 +167,20 @@ describe('the book', () => {
     expect(html).toMatch(/up to 6 lines/);
   });
 });
+
+describe('the answer that leads to a moment', () => {
+  const offer = { ...WELCOME, sets: [], beats: [{ choose: { who: 'mayor', say: 'Stay?', options: [
+    { say: 'Yes.', sets: ['stayed'], beats: [{ script: 'MAYOR: Welcome.' }] },
+    { say: 'No.', sets: ['left'], beats: [{ script: 'MAYOR: Goodbye.' }] },
+  ] } }] };
+  const ending = (flag, m = offer) => storyReport(W([m, { ...TALK, beats: undefined, notes: 'A reply.', if: [{ flag }] }])).write[0].doctor.before.from[0].ends;
+  it('quotes only the answer that sets the flag, or a shared ending after the choice', () => {
+    expect(ending('stayed')).toEqual(['MAYOR: Welcome.']);
+    expect(ending('left')).toEqual(['MAYOR: Goodbye.']);
+    expect(ending('stayed', { ...offer, beats: [...offer.beats, { script: 'HERO: Wait.' }] })).toEqual(['HERO: Wait.']);
+    expect(ending('met-mayor', { ...offer, sets: ['met-mayor'] })).toBeUndefined();
+  });
+  it('advises on unapproved lines even when the whole block is absent', () => {
+    expect(storyReport(W([{ ...TALK, control: 'beats' }])).advice).toContainEqual(expect.objectContaining({ id: 'unsettled' }));
+  });
+});

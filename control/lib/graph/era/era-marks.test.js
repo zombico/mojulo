@@ -74,6 +74,14 @@ describe('a payload read in an era', () => {
     expect(inputs({ repeats: [baked] }).some((x) => x.input === 'repeats')).toBe(false);
     expect(eraReading({ repeats: [paint] }, 'gen-6').approximated).toEqual([]);
   });
+  it('names the opt-in wide-plank field fallback in form era, not a disabled option', () => {
+    const fields = { form: {}, surfaceFields: { widePlank: true } };
+    expect(eraReading(fields, 'gen-7').approximated).toEqual([
+      { input: 'surfaceFields', how: expect.stringMatching(/original painted tile/) },
+    ]);
+    expect(eraReading({ ...fields, surfaceFields: { widePlank: false } }, 'gen-7').approximated).toEqual([]);
+    expect(eraReading(fields, 'gen-6').approximated).toEqual([]);
+  });
   it('teaches an era it does not know', () => {
     expect(() => eraReading(payload, 'gen-9')).toThrow(/not an era \(gen-6, gen-7\)/);
     expect(() => eraReading(payload, 7)).toThrow(/era is a string/);

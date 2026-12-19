@@ -460,7 +460,7 @@ async function compileReadout(ref, world, { check = false, studio = false } = {}
   const report = walkReport(W, steps), walk = report ? { ...(report.plan ? { plan: report.plan } : {}), ...(check && report.unwalked ? { unwalked: report.unwalked } : {}) } : null;
   const levels = steps.filter((s) => s.key.startsWith('level-')).length;
   const held = studio && Object.entries(actions).filter(([, action]) => ['taken', 'edited', 'adopt'].includes(action));
-  return { ...(held?.length ? { held: Object.fromEntries(held) } : {}), ...deliveryPlan(W, steps), ...compileCheck(steps, { actions, row: (r) => SketchRepository.getByRef(r), budgetMs: runBudgetMs(), plannedBeats: plays?.planned.length ?? 0 }), ...(walk && Object.keys(walk).length ? { walk: { levels, ...walk } } : {}) };
+  return { ...(held?.length ? { held: Object.fromEntries(held) } : {}), ...deliveryPlan(W, steps, { studio }), ...compileCheck(steps, { actions, row: (r) => SketchRepository.getByRef(r), budgetMs: runBudgetMs(), plannedBeats: plays?.planned.length ?? 0 }), ...(walk && Object.keys(walk).length ? { walk: { levels, ...walk } } : {}) };
 }
 
 // the sport game's laws said when they hold too (gameworld/runner.js sportLaws, sportStyle)
@@ -1797,7 +1797,7 @@ export function registerDesignGameTools() {
       properties: {
         ref: { type: 'string' },
         title: { type: 'string' },
-        rehearse: { type:'object', description:'{study,actor?,direct?,temple?}. For combat try {study:"temple",temple:{weapon:"axe"}}.' },
+        rehearse: { type:'object', description:'{study,actor?,direct?}' },
         world: { type:'object', description:'Game recipe including optional infiltration player profile. When the creator explicitly has no materials, set world.intake to "none" to skip the intake question. Silence leaves it open.' },
         patch: { type: 'array', items: { type: 'object' }, description: 'JSON Pointer ops.' },
         approve: { anyOf: [{ type: 'string' }, { type: 'array', items: { type: 'string' } }], description: 'Part id(s).' },

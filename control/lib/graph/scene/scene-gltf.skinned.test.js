@@ -180,3 +180,20 @@ describe('facesToGlb skinned — a painted figure whose atlas has edges (the her
     }
   });
 });
+
+it('preserves indexed float crowd triangles and normalizes byte skin weights', async () => {
+  const { parseGlb: decode, readAccessor } = await import('./scene-gltf-read.js');
+  const b64 = a => Buffer.from(a.buffer).toString('base64');
+  const part = {
+    pos: b64(Float32Array.of(0,0,0, 1,0,0, 1,1,0, 0,1,0)),
+    col: b64(new Uint8Array(12).fill(128)), n: 4, faces: 2,
+    idx: b64(Uint16Array.of(0,1,2, 2,3,0)),
+    jnt: b64(Uint8Array.from([0,1,0,0, 0,1,0,0, 0,1,0,0, 0,1,0,0])),
+    wgt: b64(Uint8Array.from([127,127,0,0, 128,128,0,0, 255,0,0,0, 0,255,0,0])), wq: 8,
+  };
+  const walker = { rig:true, crowd:true, bones:fig.bones, parts:fig.bones.map((_,i)=>i===0?part:null), clips:{} };
+  const { json, bin } = decode(facesToGlb({figures:{walker}}, {clips:'_all',skinned:true}).bytes);
+  const prim = json.meshes[json.nodes.find(n=>n.skin===0).mesh].primitives[0];
+  expect(readAccessor(json,bin,prim.indices)).toEqual([0,1,2,2,3,0]);
+  expect(readAccessor(json,bin,prim.attributes.WEIGHTS_0)).toEqual([.5,.5,0,0, .5,.5,0,0, 1,0,0,0, 0,1,0,0]);
+});

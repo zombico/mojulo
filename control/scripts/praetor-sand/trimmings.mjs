@@ -1,3 +1,4 @@
+import {forgeRegalia} from './regalia.mjs';
 import {extremities,eye} from './extremities.mjs';
 import {forge} from './harness.mjs';
 // Analytic adornments use the same 16 byte grain format as the fitted plates.
@@ -18,7 +19,8 @@ function mantleNormal(a,t){
  const down=add(mantlePoint(a,t+.001),mantlePoint(a,t-.001),-1);
  return unit(cross(down,across));
 }
-export function trimmings(tubes={}){
+export function trimmings(tubes={},sheetParts,style){
+ const reed=style==="reed";
  let list=[],seed=19;
  function grain(p,n,colour,r,tag){
    const b=Buffer.alloc(16),shade=.82+.34*((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
@@ -55,7 +57,7 @@ export function trimmings(tubes={}){
        const edge=1-Math.abs(a);
        const trim=edge<.019||Math.abs(edge-.055)<.006||(!cape&&Math.abs(h-hem+25)<3)||
          (cape&&Math.abs(edge-.091)<.02*(1+cos(h*.049))&&sin(h*.049)>.1);
-       const col=trim?[133,90,47]:(cape?[65,32,92]:[54,26,76]).map(x=>x*c);
+       const col=trim?[133,90,47]:(reed?[26,89,82]:cape?[65,32,92]:[54,26,76]).map(x=>x*c);
        const z=35+98*t+17*cos(f);
        grain(cape?mantlePoint(a,t):[a*width,-h,z],cape?mantleNormal(a,t):unit([1.35*sin(f),.08,1]),col,cape?7.8:6.2,trim?1:3);
      }
@@ -74,6 +76,11 @@ export function trimmings(tubes={}){
   for(let j=0;j<32;j++)tube(link(j),link(j+1),7,7,silver,4.5);
  }
  ring(eye,[0,0,1],24,30);
+ if(reed){
+  tube(grip(-660),grip(-220),18,18,[119,62,33]);
+  tube(grip(309),grip(826),18,16,[119,62,33]);
+  for(const z of [-660,-475,-285,362,545,720,816])tube(grip(z),grip(z+15),22,22,gold);
+ }
  const haft=flush();
  ring([0,0,0],[1,0,0],18,34);
  const link=flush(),centre=[0,0,0];
@@ -96,5 +103,10 @@ export function trimmings(tubes={}){
   for(const [a,b,r,t,color] of sections)tube([0,0,a],[0,0,b],r,t,color);
   out[part]=flush();
  }
+ // Each mold owns its finish. Replacing one slot must not reseed its siblings.
+ if(sheetParts)Object.assign(out,forgeRegalia(grain,flush,sheetParts,id=>{
+  seed=19;
+  for(const c of id)seed=(Math.imul(seed,31)+c.charCodeAt(0))>>>0;
+ },style));
  return out;
 }

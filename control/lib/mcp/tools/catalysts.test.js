@@ -900,3 +900,40 @@ describe('staged catalyst reads', () => {
     await expect(getCatalystHandler({ id, stage: 'first' })).rejects.toThrow(/duplicate/);
   });
 });
+
+describe('Sand rehearsal guidance', () => {
+  it('separates the supported portrait export from checkout studies', async () => {
+    closeDb(); getDb();
+    const read = stage => getCatalystHandler({ id: 'create-sand-hero', stage });
+    for (const stage of ['start','take','fit','review','rehearse','handoff']) {
+      const page = await read(stage);
+      expect(page.body).not.toContain('## @');
+      expect(Buffer.byteLength(JSON.stringify(page,null,2))).toBeLessThanOrEqual(512);
+    }
+    expect((await read('take')).body).toContain('export_model');
+    expect((await read('rehearse')).body).toContain('rehearse.mjs');
+  });
+});
+
+describe('Sand production stages',()=>{
+  it('returns the construction and fitted actor entries in small independent reads',async()=>{
+    closeDb();getDb();
+    for(const [id,stage,term] of [
+      ['create-sand-asset','mass','orthographic'],
+      ['create-sand-asset','batch','mojulo-sand sheet'],
+      ['assemble-sand-figure','sheet','cards'],
+      ['assemble-sand-figure','queue','16 cards'],
+      ['assemble-sand-figure','repair','fix.png'],
+      ['assemble-sand-figure','biped','sole'],
+      ['assemble-sand-figure','build','mojulo-sand'],
+      ['fit-sand-surface','start','sandSurface'],
+      ['bake-sand-surface','compare','restKey'],
+      ['direct-sand-performance','scene','anika']
+    ]){
+      const page=await getCatalystHandler({id,stage});
+      expect(page.body).toContain(term);
+      expect(page.body).not.toContain('## @');
+      expect(Buffer.byteLength(JSON.stringify(page,null,2))).toBeLessThanOrEqual(512);
+    }
+  });
+});

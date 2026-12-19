@@ -22,6 +22,22 @@
   #seasons button{background:transparent;border:0;font:500 13px system-ui;padding:7px 10px;text-transform:capitalize}
   #seasons button.on,#seasons button:hover{background:#f2d7a7;color:#132028}
   #seasons aside{position:absolute;bottom:14px;width:100%;text-align:center;font-size:12px}
+  #performance{position:fixed;inset:0;pointer-events:none;color:#fff9ee;font:14px system-ui,sans-serif;background:linear-gradient(#111b2c88,transparent 22%,transparent 80%,#0e16245c)}
+  #performance header{display:flex;justify-content:space-between;align-items:flex-start;margin:clamp(14px,3vw,38px);gap:8px}
+  #performance small{font:600 10px system-ui;letter-spacing:2px;text-shadow:0 1px 6px #1118}
+  #performance h1{font:normal clamp(24px,3vw,44px) Georgia;margin:5px 0;text-shadow:0 2px 10px #17203666}
+  #performance nav,#performance footer{pointer-events:auto;border:1px solid #fffae830;background:#101b27e8;box-shadow:0 5px 22px #09142233;display:flex;align-items:center;padding:5px;border-radius:24px}
+  #performance button,#performance select{font:500 13px system-ui;cursor:pointer;border:none;color:#fff9ee;background:transparent;padding:8px 14px;border-radius:18px}
+  #performance option{color:#182434}
+  #performance button[aria-pressed=true],#performance footer button{background:#f7c67a;color:#142033}
+  #performance button:hover{background:#fff5dc;color:#142033}
+  #performance footer{position:absolute;bottom:4%;left:50%;transform:translateX(-50%);width:min(92vw,580px);gap:12px;padding:7px}
+  #performance footer button{width:76px}
+  #performance input{flex:1;min-width:38px;accent-color:#f7c67a;cursor:ew-resize}
+  #performance output{font:12px ui-monospace,monospace;white-space:nowrap}
+  #performance aside{position:absolute;right:3%;top:17%;display:grid;gap:6px;background:#101b27e8;border-radius:18px;padding:6px;pointer-events:auto}
+  #performance aside input{width:86px;margin:4px auto}
+  @media(max-width:560px){#performance aside{top:24%}#performance header{flex-direction:column}#performance select{width:78px}#performance footer{gap:4px}#performance button,#performance select{padding:6px 9px}#performance small{font-size:9px}}
 </style>
 <canvas id="c"></canvas>
 <div id="hud">loading</div>
@@ -254,8 +270,20 @@ const fallback = adapter.info?.isFallbackAdapter || /swiftshader/i.test(adapter.
 const TIMED = !fallback && adapter.features.has('timestamp-query');
 const device = await adapter.requestDevice({ requiredFeatures: TIMED ? ['timestamp-query'] : [] });
 device.addEventListener('uncapturederror', (e) => { stats.gpuError = e.error.message; say('GPU error: ' + e.error.message); });
-const ctx = canvas.getContext('webgpu'), format = navigator.gpu.getPreferredCanvasFormat();
-ctx.configure({ device, format, alphaMode: 'opaque' });
+// Software adapters can compute and rasterize without a GPU-backed compositor.
+const readback=SC.performance && (fallback || QS.has('readback'));
+const ctx=canvas.getContext(readback?'2d':'webgpu');
+const format=readback?'rgba8unorm':navigator.gpu.getPreferredCanvasFormat();
+if(!readback)ctx.configure({device,format,alphaMode:'opaque'});
+async function presentFrame(target,copy,w,h,stride){
+  try{
+    await copy.mapAsync(GPUMapMode.READ);
+    const data=new Uint8Array(copy.getMappedRange()),image=ctx.createImageData(w,h);
+    for(let y=0;y<h;y++)image.data.set(data.subarray(y*stride,y*stride+4*w),y*4*w);
+    ctx.putImageData(image,0,0);
+    copy.unmap();
+  }finally{copy.destroy();target.destroy()}
+}
 
 const volume = SURFACES && SC.roomLight?.version === 1 ? SC.roomLight : null;
 const lightGrid = device.createTexture({ dimension: '3d', size: volume?.size || [1,1,1],
@@ -907,12 +935,43 @@ const FAR = CULL && QS.get('far') !== '0', FAR_AT = (QS.get('far_at') || '0.8,0.
 // --- draw
 const BLADES = Math.max(1, Math.round(DIAL('blades', 6))), TALL = DIAL('tall', 1), WIDE = DIAL('wide', 1), VERTS = BLADES * 9, SHADOW = E.sun ? (fallback && E.gardenStudy ? 2048 : E.shadowSize === 4096 ? 4096 : fallback ? 1024 : 4096) : 1, LAMPS = Math.max(32, Math.min(128, SC.lights.length)), G8 = Math.max(1, NG);
 const v3 = (a) => `vec3f(${a.map((x) => x.toFixed(5)).join(', ')})`, arr = (t, f) => `array<${t}, ${G8}>(${Array.from({ length: G8 }, (_, i) => f(GR[i])).join(', ')})`;
+const PLANKS = SC.materials.some(m => m.plank);
+const plankWGSL = /* wgsl */`
+fn woodStep(h: u32, x: u32) -> u32 {
+  return (h ^ (x + 0x9e3779b9u + (h << 6u) + (h >> 2u))) * 0x01000193u;
+}
+fn woodHash(x: u32, y: u32) -> f32 {
+  let h = woodStep(woodStep(0x811c9dc5u, x), y);
+  let k = (h ^ (h >> 15u)) * 0x2c1b3c6du;
+  return f32(k ^ (k >> 12u)) / 4294967296.0;
+}
+fn woodJoint(x: f32, w: f32, footprint: f32) -> f32 {
+  let d = abs(fract(x - w * 0.5 + 0.5) - 0.5);
+  return clamp((0.5 * (w + footprint) - d) / footprint, 0.0, min(1.0, w / footprint));
+}
+fn woodRGB(rgb: u32) -> vec3f {
+  return vec3f(vec3u(rgb >> 16u, (rgb >> 8u) & 255u, rgb & 255u)) / 255.0;
+}
+fn widePlank(uv: vec2f, footprint: vec2f, a: f32, b: f32) -> vec3f {
+  let fw = max(vec2f(0.000001), footprint * vec2f(1.0, 12.0));
+  let y = fract(uv.y) * 12.0;
+  let row = u32(floor(y)); let id = row * 31u; let seed = f32(id);
+  let x = fract(uv.x + 0.9 * woodHash(row, 7u));
+  let seam = 1.0 - 0.38 * max(woodJoint(fract(y), 0.035, fw.y), woodJoint(x, 0.012, fw.x));
+  let grain = 0.92 + 0.08 * sin(fract(y) * 37.0 + seed * 11.0 + sin(x * 3.0 + seed) * 2.0)
+    * (1.0 - smoothstep(0.05, 0.20, fw.y)) + 0.03 * sin(x * 0.7 + seed * 5.0);
+  let c = mix(woodRGB(u32(a)), woodRGB(u32(b)), 0.25 * woodHash(id, 9u))
+    * (0.86 + 0.24 * woodHash(id, 3u)) * seam * grain;
+  return select(pow((c + 0.055) / 1.055, vec3f(2.4)), c / 12.92, c <= vec3f(0.04045));
+}
+`;
 const drawModule = device.createShaderModule({ code: U_WGSL + /* wgsl */`
 const G_M = ${arr('f32', (g) => (g ? g.metres : 1).toFixed(3))};
 const G_MEAN = ${arr('vec4f', (g) => (g ? `vec4f(${g.mean.map((x) => x.toFixed(5)).join(', ')}, ${g.base ? '1.0' : '0.0'})` : 'vec4f(1.0)'))};
 const G_OWN = ${arr('vec4f', (g) => (g ? `vec4f(${lin(hex(g.colour)).map((x) => x.toFixed(5)).join(', ')}, ${g.tint === 'own' ? '1.0' : '0.0'})` : 'vec4f(0.0)'))};
 struct Lamp { p: vec4f, c: vec4f };
-struct Mat { f: vec4f, t: vec4f, r: vec4f, factors: vec4f, emission: vec4f, finish: vec4f, cuts: array<vec4f,16> };
+${PLANKS ? plankWGSL : ''}
+struct Mat { f: vec4f, t: vec4f, r: vec4f, factors: vec4f, emission: vec4f, finish: vec4f, cuts: array<vec4f,16> ${PLANKS ? ', plank: vec4f' : ''} };
 @group(0) @binding(16) var windNoise: texture_2d<f32>;
 @group(0) @binding(17) var windBendT: texture_3d<f32>;
 @group(0) @binding(18) var windS: sampler;
@@ -1613,6 +1672,49 @@ struct SprayV { @builtin(position) clip:vec4f, @location(0) uv:vec2f, @location(
   return shown(hazed(u, a * l + u.sunCol.rgb * u.sun.w * glint(n, v.world, orm.y) * sh * orm.x, v.world));
 }
 
+// One 16-byte Sand record per instance. The first vertex selects the
+// mount. Paired pauldrons can therefore read exactly the same grain range.
+@group(0) @binding(24) var<storage,read> mounts:array<mat4x4f>;
+const corners=array<vec2f,6>(vec2f(-1,-1),vec2f(1,-1),vec2f(-1,1),vec2f(-1,1),vec2f(1,-1),vec2f(1,1));
+fn grainCentre(g:vec4u,i:u32)->vec3f{
+  let local=vec3f(unpack2x16snorm(g.x),unpack2x16snorm(g.y).x)*1.02396875;
+  return (mounts[i/6u]*vec4f(local,1)).xyz;
+}
+struct Grain {
+  @builtin(position) clip:vec4f, @location(0) world:vec3f, @location(1) normal:vec3f,
+  @location(2) pigment:vec3f, @location(3) uv:vec2f, @location(4) finish:vec2f
+};
+@vertex fn grainV(@builtin(vertex_index) i:u32,@location(0) g:vec4u)->Grain{
+  let p=grainCentre(g,i);
+  let n=normalize((mounts[i/6u]*vec4f(unpack4x8snorm(g.w).xyz,0)).xyz);
+  let a=unpack4x8unorm(g.z);
+  let q=corners[i%6u];
+  let radius=max(a.y*.031875,distance(u.eye.xyz,p)*.00115);
+  let v=p+radius*(q.x*u.right.xyz+q.y*u.up.xyz);
+  let tag=(g.z>>16u)&255u;
+  return Grain(u.vp*vec4f(v,1),p,n,pow(vec3f(unpack4x8unorm(g.y).zw,a.x),vec3f(2.2)),q,
+    vec2f(select(.81,.29,tag<2u||tag==5u),f32(g.w>>24u)/255.));
+}
+@fragment fn grainF(v:Grain)->@location(0) vec4f{
+  if(dot(v.uv,v.uv)>1.){discard;}
+  let n=normalize(v.normal);
+  let sun=u.sunCol.rgb*u.sun.w*lit(v.world,n)*max(dot(n,u.sun.xyz),0.);
+  let tint=mix(v.pigment,vec3f(1),.32);
+  let light=u.amb.rgb+sun+lamped(v.world,n);
+  let rim=pow(1.-abs(dot(n,normalize(u.eye.xyz-v.world))),3.);
+  let c=v.pigment*light+tint*(glint(n,v.world,v.finish.x)*sun+rim*u.amb.rgb*.38)+v.finish.y*vec3f(3.,1.1,.12);
+  return shown(hazed(u,c,v.world));
+}
+@vertex fn grainShadow(@builtin(vertex_index) i:u32,@location(0) g:vec4u)->SV{
+  let p=grainCentre(g,i);
+  let q=corners[i%6u];
+  let clip=u.light*vec4f(p,1);
+  let r=unpack4x8unorm(g.z).y*.031875;
+  let scale=vec2f(length(vec3f(u.light[0].x,u.light[1].x,u.light[2].x)),length(vec3f(u.light[0].y,u.light[1].y,u.light[2].y)));
+  return SV(clip+vec4f(q*r*scale,0,0),q);
+}
+@fragment fn grainMask(v:SV){if(dot(v.uv,v.uv)>1.){discard;}}
+
 // the meshes: each drawn at its copies, with its own material
 @vertex fn meshV(@location(0) p: vec3f, @location(1) n: vec4f, @location(2) c: vec4f, @location(3) uv: vec2f, @builtin(instance_index) ii: u32) -> V {
   let sv = select(seen[ii], ii, u.eye.w < 0.0); let I = inst[sv & 0x3fffffu]; var o: V; o.fd = vec2f(f32(sv >> 24u) / 255.0, f32((sv >> 22u) & 1u));
@@ -1795,6 +1897,7 @@ fn patina(p:vec3f, normal:vec3f, edge:f32, pixel:f32) -> vec4f {
     if ((v.fd.y < 0.5 && nz < v.fd.x) || (v.fd.y > 0.5 && nz >= v.fd.x)) { discard; }
   }
   var a = v.c * tx.rgb;
+  ${PLANKS ? 'if (mat.plank.z > 0.5) { a = v.c * widePlank(v.uv, abs(ux) + abs(uy), mat.plank.x, mat.plank.y); }' : ''}
   ${coast ? `
   if (mat.finish.w == -1. || mat.finish.w == -3.) {
     let h=v.world.z-u.more.y;
@@ -2545,7 +2648,7 @@ for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
 }
 { let k = 0; for (let j = 0; j < ny - 1; j++) for (let i = 0; i < nx - 1; i++) { const a = j * nx + i; idx.set([a, a + 1, a + nx, a + 1, a + nx + 1, a + nx], k); k += 6; } }
 const landB = buffer(land, GPUBufferUsage.VERTEX), idxB = buffer(idx, GPUBufferUsage.INDEX);
-const meshVB = buffer(new Uint8Array(SBIN, 0, SC.vertexBytes), GPUBufferUsage.VERTEX), meshIB = buffer(new Uint8Array(SBIN, SC.vertexBytes, SC.indexBytes), GPUBufferUsage.INDEX);
+const meshVB = buffer(new Uint8Array(SBIN, 0, SC.vertexBytes), GPUBufferUsage.VERTEX | (SC.performance?.count ? GPUBufferUsage.STORAGE : 0)), meshIB = buffer(new Uint8Array(SBIN, SC.vertexBytes, SC.indexBytes), GPUBufferUsage.INDEX);
 // (the instances: the pack's own, then room for the stones the GPU strews, then for the understory it arranges)
 const INSTN = UNDER0 + USHAPES * UCAP, instData = new Float32Array(INSTN * 12);
 instData.set(ROWS);
@@ -2633,7 +2736,7 @@ const MATS = await Promise.all(SC.materials.map(async (m) => {
   const emission = (m.emissive || [0, 0, 0]).map(v => v * (p?.emissiveStrength ?? 1));
   return device.createBindGroup({ layout: matLayout, entries: [
   { binding: 0, resource: { buffer: buffer(new Float32Array([m.leaf ? 1 : 0, m.unlit ? 1 : 0, m.cutoff, m.name==="water:ford" ? 2 : m.water ? 1 : 0, m.blend ? m.alpha : 1, m.tex ? 1 : 0, m.cloud ? 1 : 0, m.rock && RELIEF && ROCK >= 0 ? +m.rock : 0, m.normal && RELIEF ? 1 : 0, m.sway || 0, m.under ? UREACH : 0, isFloor(m) ? 1 : 0,
-    p?.metallic ?? 0, p?.roughness ?? 1, p?.occlusionStrength ?? 1, p?.normalScale ?? 1, ...emission, p ? 1 : 0, finishOf(m), q?.cuts.length ?? 0, q?.metres ?? 0, m.bank ? (m.name.startsWith('geocity:sand:') ? -3 : -1) : m.lake ? -2 : q?.joint ?? 0, ...cuts]), GPUBufferUsage.UNIFORM) } },
+    p?.metallic ?? 0, p?.roughness ?? 1, p?.occlusionStrength ?? 1, p?.normalScale ?? 1, ...emission, p ? 1 : 0, finishOf(m), q?.cuts.length ?? 0, q?.metres ?? 0, m.bank ? (m.name.startsWith('geocity:sand:') ? -3 : -1) : m.lake ? -2 : q?.joint ?? 0, ...cuts, ...(PLANKS ? [m.plank?.[0] ?? 0, m.plank?.[1] ?? 0, m.plank ? 1 : 0, 0] : [])]), GPUBufferUsage.UNIFORM) } },
   { binding: 1, resource: (await matTexture(m.tex)).createView() }, { binding: 2, resource: matS },
   { binding: 3, resource: (await matTexture(RELIEF ? m.normal : null, 'rgba8unorm', flatN)).createView() }, { binding: 4, resource: (await matTexture(RELIEF ? (p ? p.occlusion : m.orm) : null, 'rgba8unorm')).createView() },
   { binding: 5, resource: (await matTexture(coast?.map && m.lake ? coast.map.file : RELIEF && p ? p.metallicRoughness : null, 'rgba8unorm')).createView() }] });
@@ -2665,7 +2768,7 @@ Uf.set([...lin(hex(E.sky?.zenith || bg)), 0], 44); Uf.set([...lin(hex(E.sky?.hor
 Uf.set([...lin(hex(E.haze?.color || bg)), E.haze?.density || 0], 52);
 Uf.set([x0, y0, dx, REACH], 60); Uu.set([nx, ny, cx, cy], 64); Uu.set([K, 0, ACCEPT, E.key === 'moon' ? 1 : 0], 68);
 shadowView(L);
-function shadowView(L) { const lx = norm(cross([0, 0, 1], L)), ly = cross(L, lx), lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9], Bn = SC.bounds;
+function shadowView(L) { const lx = norm(cross([0, 0, 1], L)), ly = cross(L, lx), lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9], Bn = SC.performance?.shadowBounds??SC.bounds;
   for (const X of [Bn.min[0], Bn.max[0]]) for (const Y of [Bn.min[1], Bn.max[1]]) for (const Z of [Bn.min[2] - 1, Bn.max[2] + 2]) [lx, ly, L].forEach((a, i) => { const v = dot(a, [X, Y, Z]); lo[i] = Math.min(lo[i], v); hi[i] = Math.max(hi[i], v); });
   const hx = (hi[0] - lo[0]) / 2, hy = (hi[1] - lo[1]) / 2, rg = hi[2] - lo[2], mx = (hi[0] + lo[0]) / 2, my = (hi[1] + lo[1]) / 2;
   // (how many of the map's texels a shadow's edge widens by, for each unit of the map's depth between the caster and the point: the sun a disc, not a point)
@@ -3033,7 +3136,7 @@ function reflectedView(encoder) {
   });
   pass.setPipeline(mirrorPipe);
   pass.setBindGroup(0, mirrorGroup);
-  drawMeshes(pass, reflectedDraws);
+  drawMeshes(pass, reflectedDraws); castPlayer?.reflection?.(pass);
   mirrorFlames(pass);
   pass.end();
 }
@@ -3045,16 +3148,135 @@ let renewed=QS.get('renew')!=='0';
 const districtVisible=d=>SC.commons?(d.name.startsWith('original:')?!renewed:d.name.startsWith('renewed:')?renewed:true):!SC.district || (d.name.startsWith('skyline:')?skylineOn:d.name.startsWith('works:')?detailOn:d.name.startsWith('prior:')?!detailOn:d.name.startsWith('upgrade:')?detailOn:d.name==='district:tree'?!detailOn:true);
 const drawMeshes = (p, list, shown = false) => { p.setVertexBuffer(0, meshVB); p.setIndexBuffer(meshIB, 'uint32'); let m = -1; for (const d of list) { if(!districtVisible(d))continue; if (d.material !== m) { m = d.material; p.setBindGroup(1, MATS[m]); } if (!shown) { p.drawIndexed(d.indexCount, d.count, d.firstIndex, d.baseVertex, d.first); continue; } d.bins.forEach((b, L) => { const v = d.levels[Math.min(L, d.levels.length - 1)]; if (b.n) p.drawIndexed(v.indexCount, b.n, v.firstIndex, v.baseVertex, b.at); }); } };
 
+// @actor-samplers
+// Mesh and Sand actors share the frame clock. Skin into the exact stream
+// used by depth, mirrors and colour. Packed UV and pigment stay untouched.
+async function makeCast(show){
+  const storage=GPUBufferUsage.STORAGE;
+  async function asset(file,usage){
+    const data=await (await packAsset(BASE+file)).arrayBuffer();
+    stats.loadedBytes+=data.byteLength;
+    return buffer(new Uint8Array(data),usage);
+  }
+  let skin,skinGroup,rest,paletteB;
+  const palette=new Float32Array(show.count*16);
+  if(show.count){
+    rest=await asset('skin.bin',storage);
+    paletteB=buffer(palette,storage);
+    const module=device.createShaderModule({code:`
+      struct BindVertex { p:vec4f, n:vec4f, joints:vec4f, weights:vec4f };
+      @group(0) @binding(0) var<storage,read> rest:array<BindVertex>;
+      @group(0) @binding(1) var<storage,read> bones:array<mat4x4f>;
+      @group(0) @binding(2) var<storage,read_write> vertices:array<u32>;
+      @compute @workgroup_size(64) fn deform(@builtin(global_invocation_id) id:vec3u){
+        if(id.x>=arrayLength(&rest)){return;}
+        let v=rest[id.x];let j=vec4u(v.joints);let w=v.weights;
+        let m=bones[j.x]*w.x+bones[j.y]*w.y+bones[j.z]*w.z+bones[j.w]*w.w;
+        let p=m*vec4f(v.p.xyz,1.);
+        let n=normalize((m*vec4f(v.n.xyz,0.)).xyz);
+        let dst=u32(v.p.w)*7u;
+        let bits=bitcast<vec3u>(p.xyz/p.w);
+        vertices[dst]=bits.x;vertices[dst+1]=bits.y;vertices[dst+2]=bits.z;
+        vertices[dst+3]=pack4x8snorm(vec4f(n,0));
+      }`});
+    skin=device.createComputePipeline({layout:'auto',compute:{module,entryPoint:'deform'}});
+    skinGroup=bind(skin,{0:B(rest),1:B(paletteB),2:B(meshVB)});
+  }
+  const sand=show.sand.map(a=>({...a,sampler:createPerformance(a.plan,shoulderRhythm)}));
+  const draws=sand.flatMap(a=>a.draws);
+  const transforms=new Float32Array(16*draws.length);
+  let grains,mountB,main,depth,reflection;
+  if(draws.length){
+    grains=await asset('grains.bin',GPUBufferUsage.VERTEX);
+    mountB=buffer(transforms,storage);
+    const make=(uniform,shadow,samples)=>{
+      const pipeline=device.createRenderPipeline({
+        layout:'auto',vertex:{module:drawModule,entryPoint:shadow?'grainShadow':'grainV',
+          buffers:[{arrayStride:16,stepMode:'instance',attributes:[{shaderLocation:0,offset:0,format:'uint32x4'}]}]},
+        fragment:{module:drawModule,entryPoint:shadow?'grainMask':'grainF',targets:shadow?[]:[{format:TARGET}]},
+        depthStencil:shadow?SHADOW_DEPTH:DEPTH(true),multisample:{count:samples}
+      });
+      const group=bind(pipeline,{0:B(uniform),24:B(mountB),...(shadow?{}:{5:shadowV,6:shadowS,12:B(lampB)})});
+      return pass=>{
+        pass.setPipeline(pipeline);pass.setBindGroup(0,group);
+        pass.setVertexBuffer(0,grains);
+        for(let i=0;i<draws.length;i++)pass.draw(6,draws[i].count,i*6,draws[i].offset/16);
+      };
+    };
+    main=make(uniB,false,SAMPLES);
+    depth=make(uniB,true,1);
+    if(mirrorB)reflection=make(mirrorB,false,1);
+  }
+  let turn=0;
+  function pose(t){
+    if(skin){
+      let start=0;
+      for(const track of show.tracks){
+        sampleSkin(track,t,palette.subarray(start),trsMatrix,mul4);
+        // Rotate the joint palette about the actor's own origin, before placement.
+        if(turn){
+          const c=Math.cos(turn),s=Math.sin(turn);
+          for(let i=start;i<start+track.joints.length*16;i+=4){
+            const x=palette[i],y=palette[i+1];
+            palette[i]=c*x-s*y;palette[i+1]=s*x+c*y;
+          }
+        }
+        start+=track.joints.length*16;
+      }
+      device.queue.writeBuffer(paletteB,0,palette);
+      const enc=device.createCommandEncoder(),pass=enc.beginComputePass();
+      pass.setPipeline(skin);pass.setBindGroup(0,skinGroup);
+      pass.dispatchWorkgroups(Math.ceil(rest.size/4096));pass.end();
+      device.queue.submit([enc.finish()]);
+    }
+    let j=0;
+    for(const a of sand){
+      const rows=a.sampler.sample(a.action,t);
+      const c=Math.cos(a.yaw+turn),s=Math.sin(a.yaw+turn);
+      for(const {id} of a.draws){
+        const {rotation:r,position:p}=rows[id];
+        // Right/up/front millimetres to right-handed Z-up world metres.
+        for(let k=0;k<3;k++){
+          transforms[j++]=-c*r[k]-s*r[k+6];transforms[j++]=-s*r[k]+c*r[k+6];
+          transforms[j++]=r[k+3];transforms[j++]=0;
+        }
+        transforms[j++]=a.at[0]-(c*p[0]+s*p[2])*.001;
+        transforms[j++]=a.at[1]+(c*p[2]-s*p[0])*.001;
+        transforms[j++]=a.at[2]+p[1]*.001;transforms[j++]=1;
+      }
+    }
+    if(mountB)device.queue.writeBuffer(mountB,0,transforms);
+    stats.actorTime=t;
+  }
+  let time=Math.min(show.duration,Math.max(0,Number(QS.get('time'))||0)),playing=!QS.has('still')&&!QS.has('time');
+  let lastTime=-1,previous;
+  function seek(t){
+    time=Math.max(0,Math.min(show.duration,t));
+    if(time===lastTime)return;
+    pose(time);lastTime=time;refreshShadows();
+  }
+  return {main,depth,reflection,seek,
+    rotate(angle){turn=angle;lastTime=-1;seek(time)},
+    get time(){return time},get playing(){return playing},
+    play(on){playing=on;previous=undefined},
+    update(now){
+      if(playing&&previous!==undefined)seek((time+Math.min(.1,(now-previous)*.001))%show.duration);
+      previous=now;
+    }
+  };
+}
+const castPlayer=SC.performance?await makeCast(SC.performance):null;
+
 // Static scenes keep a single depth pass. Articulated trees share their
 // updated vertex buffer with shadows, reflections and the colour pass.
 function refreshShadows()
 { const e = device.createCommandEncoder(), p = e.beginRenderPass({ colorAttachments: [], depthStencilAttachment: { view: shadowV, depthClearValue: 1, depthLoadOp: 'clear', depthStoreOp: 'store' } });
   if(regionOn){updateCanopy();if(SUN)drawRegion(p,true);}
   if (F && SUN) { p.setPipeline(landSP); p.setBindGroup(0, bind(landSP, { 0: B(uniB) })); p.setVertexBuffer(0, landB); p.setIndexBuffer(idxB, 'uint32'); p.drawIndexed(idx.length); }
-  if (SUN) { p.setPipeline(meshSP); p.setBindGroup(0, castG); drawMeshes(p, CAST); }
+  if (SUN) { p.setPipeline(meshSP); p.setBindGroup(0, castG); drawMeshes(p, CAST); castPlayer?.depth?.(p); }
   p.end(); device.queue.submit([e.finish()]); }
 
-refreshShadows();
+if(castPlayer)castPlayer.seek(castPlayer.time);else refreshShadows();
 const treeMotion = null;
 let branchStrength=1,branchFlex=1,branchPaused=false,branchDirty=false;
 function updateTrees(dt){
@@ -3067,8 +3289,8 @@ function updateTrees(dt){
 }
 
 // --- the camera: the level's own, then yours (drag to look, WASD to move, Q and E down and up where there is no field to walk)
-const CAMS = Object.fromEntries(SC.cameras.map((c) => [c.name, c]));
-if (!SC.cameras.length) CAMS.spawn = { at: [SC.spawn[0], SC.spawn[1], SC.spawn[2] + 1.7], look: [SC.spawn[0], SC.spawn[1] + 5, SC.spawn[2] + 1.5] };
+const CAMS = Object.fromEntries([...(SC.performance?.views??[]),...SC.cameras].map((c) => [c.name, c]));
+if (!Object.keys(CAMS).length && SC.spawn) CAMS.spawn = { at: [SC.spawn[0], SC.spawn[1], SC.spawn[2] + 1.7], look: [SC.spawn[0], SC.spawn[1] + 5, SC.spawn[2] + 1.5] };
 let YFOV = 0.9, eye, yaw, pitch, walking = false, camName;
 const setCam = (name) => { camName = CAMS[name] ? name : Object.keys(CAMS)[0]; const c = CAMS[camName], d = c.look.map((v, i) => v - c.at[i]); eye = [...c.at]; yaw = Math.atan2(d[1], d[0]); pitch = Math.atan2(d[2], Math.hypot(d[0], d[1])); YFOV = c.yfov || 0.9; walking = false; };
 // (a camera of your own, as the level's are said: ?at=x,y,z&look=x,y,z&yfov=radians; ?res=WxH fixes the canvas's pixels,
@@ -3685,6 +3907,89 @@ const keys = new Set();
 addEventListener('keydown', (e) => { keys.add(e.key.toLowerCase()); if ('wasd'.includes(e.key.toLowerCase())) walking = true; }); addEventListener('keyup', (e) => keys.delete(e.key.toLowerCase()));
 canvas.addEventListener('pointermove', (e) => { if (e.buttons & 1) { yaw -= e.movementX * 0.004; pitch = Math.max(-1.4, Math.min(1.4, pitch - e.movementY * 0.004)); } });
 
+// Optional performance controls. The simulation and every view share a
+// clock. Paused frames can still be inspected with the free camera.
+function performanceControls(){
+  const show=SC.performance;
+  if(!show?.title||!castPlayer||QS.get('hud')==='0')return;
+  document.title=show.title;
+  const ui=document.createElement('section');
+  ui.id='performance';
+  ui.innerHTML=`<header><div><small>MOJULO &nbsp; / &nbsp; PERFORMANCE</small><h1></h1></div><nav aria-label="Camera"></nav></header>
+    <footer><button type="button"></button><input type="range" min="0" step=".001" aria-label="Performance time">
+    <output></output><select aria-label="Jump to cue"><option disabled selected>Jump to cue</option></select></footer>`;
+  const title=ui.querySelector('h1'),toggle=ui.querySelector('button'),slider=ui.querySelector('input');
+  const time=ui.querySelector('output'),jump=ui.querySelector('select');
+  title.textContent=show.title;
+  slider.max=show.duration;
+  const cams=[];
+  for(const view of show.views??[]){
+    const b=document.createElement('button');
+    b.textContent=view.name;
+    b.onclick=()=>{setCam(view.name);frameActor();refresh()};
+    b.dataset.name=view.name;
+    ui.querySelector('nav').append(b);cams.push(b);
+  }
+  let close=false;
+  function frameActor(){
+    const v=CAMS[camName];
+    if(!v?.head)return;
+    setCam(camName);
+    if(close){
+      eye=[v.look[0],-1.6,v.head];
+      pitch=0;
+      YFOV=v.portrait??.38;
+    }
+  }
+  if(show.views?.some(v=>v.head)){
+    const panel=document.createElement('aside');
+    panel.innerHTML='<button>Portrait</button><button>Rotate</button><input type="range" aria-label="Turntable angle" min="-180" max="180" value="0"><button>Reset</button>';
+    const [portrait,spin,reset]=panel.querySelectorAll('button');
+    const angle=panel.querySelector('input');
+    let rotating=false,degrees=0;
+    function rotate(value){
+      degrees=value;angle.value=value;
+      castPlayer.rotate(value*Math.PI/180);
+    }
+    function auto(on){rotating=on;spin.setAttribute('aria-pressed',String(on))}
+    portrait.onclick=()=>{
+      if(!CAMS[camName].head)setCam(show.views.find(v=>v.head).name);
+      close=!close;
+      portrait.setAttribute('aria-pressed',String(close));
+      frameActor();refresh();
+    };
+    reset.onclick=()=>{
+      auto(false);rotate(0);close=false;portrait.setAttribute('aria-pressed','false');
+      setCam(camName);refresh();
+    };
+    spin.onclick=()=>auto(!rotating);
+    angle.oninput=()=>{auto(false);rotate(+angle.value)};
+    ui.append(panel);
+    advanceTurntable=dt=>{if(rotating)rotate((degrees+dt*30+540)%360-180)};
+  }
+  function refresh(){
+    toggle.textContent=castPlayer.playing?'Pause':'Play';
+    slider.value=castPlayer.time;
+    time.textContent=castPlayer.time.toFixed(2)+' / '+show.duration.toFixed(2)+' s';
+    for(const b of cams)b.setAttribute('aria-pressed',String(camName===b.dataset.name));
+  }
+  function scrub(t){castPlayer.play(false);castPlayer.seek(+t);refresh()}
+  toggle.onclick=()=>{castPlayer.play(!castPlayer.playing);refresh()};
+  slider.oninput=()=>scrub(slider.value);
+  for(const [at,label] of show.marks??[])jump.add(new Option(label,at));
+  jump.hidden=jump.length===1;
+  jump.onchange=()=>{scrub(jump.value);jump.selectedIndex=0};
+  addEventListener('keydown',e=>{
+    if(e.code==='Space'&&!e.repeat&&e.target===document.body){e.preventDefault();toggle.click()}
+  });
+  document.body.append(ui);
+  bar.hidden=true;hud.hidden=true;
+  refresh();
+  return refresh;
+}
+let advanceTurntable;
+const syncPerformance=performanceControls();
+
 const qset = TIMED && device.createQuerySet({ type: 'timestamp', count: 2 }), qB = TIMED && device.createBuffer({ size: 16, usage: GPUBufferUsage.QUERY_RESOLVE | GPUBufferUsage.COPY_SRC });
 let colourTex, depthTex, hdrTex, glowTex = [], postG = [], last = performance.now(), frames = 0, fpsT = last, fps = 0, visibleN = 0, reading = false, n = 0, slow = 0, gpuMs = 0, cpuMs = 0;
 function size() {
@@ -3720,6 +4025,7 @@ function frame(now) {
   const c0 = performance.now(), dt = Math.min(0.1, (now - last) / 1000); if (n > 30) slow = Math.max(slow, now - last); last = now; size();
   moveCourses?.(dt);
   updateTrees(dt);
+  castPlayer?.update(now);advanceTurntable?.(dt);syncPerformance?.();
   const f = [Math.cos(yaw) * Math.cos(pitch), Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch)], r = norm(cross(f, [0, 0, 1])), up = cross(r, f);
   const sp = (keys.has('shift') ? 9 : 3.5) * dt * (cycle?cycle.state.pace:1), fl = F ? norm([f[0], f[1], 0]) : f;
   if (keys.has('w')) for (let c = 0; c < 3; c++) eye[c] += fl[c] * sp; if (keys.has('s')) for (let c = 0; c < 3; c++) eye[c] -= fl[c] * sp;
@@ -3752,11 +4058,13 @@ function frame(now) {
   const read = !reading && n % 20 === 0;
   if (stats.reflect) reflectedView(e);
   if (PUFFS) sortPuffs(eye, now / 1000);
-  const p = e.beginRenderPass({ colorAttachments: [{ view: colourTex.createView(), resolveTarget: (FX ? hdrTex : ctx.getCurrentTexture()).createView(), loadOp: 'clear', storeOp: 'discard', clearValue: [0, 0, 0, 1] }], depthStencilAttachment: { view: depthTex.createView(), depthClearValue: 1, depthLoadOp: 'clear', depthStoreOp: 'discard' }, ...(TIMED && read ? { timestampWrites: { querySet: qset, beginningOfPassWriteIndex: 0, ...(FX ? {} : { endOfPassWriteIndex: 1 }) } } : {}) });
+  const w=canvas.width,h=canvas.height;
+  const target=readback?device.createTexture({size:[w,h],format,usage:GPUTextureUsage.RENDER_ATTACHMENT|GPUTextureUsage.COPY_SRC}):ctx.getCurrentTexture();
+  const p = e.beginRenderPass({ colorAttachments: [{ view: colourTex.createView(), resolveTarget: (FX ? hdrTex : target).createView(), loadOp: 'clear', storeOp: 'discard', clearValue: [0, 0, 0, 1] }], depthStencilAttachment: { view: depthTex.createView(), depthClearValue: 1, depthLoadOp: 'clear', depthStoreOp: 'discard' }, ...(TIMED && read ? { timestampWrites: { querySet: qset, beginningOfPassWriteIndex: 0, ...(FX ? {} : { endOfPassWriteIndex: 1 }) } } : {}) });
   p.setPipeline(skyP); p.setBindGroup(0, skyG); p.draw(3);
   if (PUFFS) { p.setPipeline(cloudP); p.setBindGroup(0, cloudG); p.draw(6, NPUFF); }
   if (F) { p.setPipeline(landP); p.setBindGroup(0, landG); p.setVertexBuffer(0, landB); p.setIndexBuffer(idxB, 'uint32'); p.drawIndexed(idx.length); }
-  p.setPipeline(meshP); p.setBindGroup(0, meshG); drawMeshes(p, SOLID, true);
+  p.setPipeline(meshP); p.setBindGroup(0, meshG); drawMeshes(p, SOLID, true); castPlayer?.main?.(p);
   if(regionOn)drawRegion(p,false);
   if(regionOn && understory)drawUnderstory(p);
   if (ACCEPT) { p.setPipeline(grassP); p.setBindGroup(0, grassG); p.drawIndirect(drawB, 0); }
@@ -3769,7 +4077,10 @@ function frame(now) {
   drawFlecks(p);
   flames(p);
   p.end();
-  for (const s of postG) { const q = e.beginRenderPass({ colorAttachments: [{ view: (s.to || ctx.getCurrentTexture()).createView(), loadOp: s.add ? 'load' : 'clear', storeOp: 'store' }], ...(!s.to && TIMED && read ? { timestampWrites: { querySet: qset, endOfPassWriteIndex: 1 } } : {}) }); q.setPipeline(s.P); q.setBindGroup(0, s.G); q.draw(3); q.end(); }
+  for (const s of postG) { const q = e.beginRenderPass({ colorAttachments: [{ view: (s.to || target).createView(), loadOp: s.add ? 'load' : 'clear', storeOp: 'store' }], ...(!s.to && TIMED && read ? { timestampWrites: { querySet: qset, endOfPassWriteIndex: 1 } } : {}) }); q.setPipeline(s.P); q.setBindGroup(0, s.G); q.draw(3); q.end(); }
+  const stride=Math.ceil(w/64)*256;
+  const copy=readback&&device.createBuffer({size:stride*h,usage:GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ});
+  if(readback)e.copyTextureToBuffer({texture:target},{buffer:copy,bytesPerRow:stride},[w,h]);
   if (read) { e.copyBufferToBuffer(drawB, 0, readB, 0, 16); if (TIMED) { e.resolveQuerySet(qset, 0, 2, qB, 0); e.copyBufferToBuffer(qB, 0, readB, 16, 16); } }
   device.queue.submit([e.finish()]);
   if (read) { reading = true; readB.mapAsync(GPUMapMode.READ).then(() => { const a = readB.getMappedRange().slice(0, 32); visibleN = new Uint32Array(a)[1]; if (TIMED) { const q = new BigUint64Array(a, 16, 2); const ms = Number(q[1] - q[0]) / 1e6; if (ms > 0 && ms < 1000) gpuMs = gpuMs ? gpuMs * 0.8 + ms * 0.2 : ms; } readB.unmap(); reading = false; }); }
@@ -3788,7 +4099,10 @@ function frame(now) {
     `${fps.toFixed(0)} frames a second at ${canvas.width} x ${canvas.height}` + (gpuMs ? `; the GPU's share ${gpuMs.toFixed(2)} ms` : ''),
     `first frame ${(stats.firstFrameMs || 0).toFixed(0)} ms, ${(stats.loadedBytes / 1048576).toFixed(2)} MB loaded`,
     F ? 'drag to look, WASD to walk' : 'drag to look, WASD to fly, Q and E down and up'].filter(Boolean).join('\n'));
-  if (!QS.has("still")) requestAnimationFrame(frame);
+  if(readback){
+    window.presented=presentFrame(target,copy,w,h,stride);
+    if(!QS.has("still"))window.presented.then(()=>requestAnimationFrame(frame));
+  }else if(!QS.has("still"))requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
 </script>

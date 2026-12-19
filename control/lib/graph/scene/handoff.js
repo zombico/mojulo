@@ -731,7 +731,7 @@ export function listedRepeats(repeats) {
   return out;
 }
 
-export async function resolveHandoff(sketch, { preferField = false, onWaterworks, prepareField, prepareInterior, what = 'level', land: landAs = 'mesh', clouds = true, leaves = 1, budget = 1, copies = 'nodes', stones: stonesAs = 'placed' } = {}) {
+export async function resolveHandoff(sketch, { preferField = false, onWaterworks, prepareField, prepareInterior, extraFigures, what = 'level', land: landAs = 'mesh', clouds = true, leaves = 1, budget = 1, copies = 'nodes', stones: stonesAs = 'placed' } = {}) {
   if (!(Number.isInteger(budget) && budget >= 1 && budget <= HANDOFF_BUDGET_MOST)) throw new Error(`handoff: budget is a whole multiple of the plants' budget, 1 to ${HANDOFF_BUDGET_MOST} (got '${budget}')`);
   if (!HANDOFF_COPIES.includes(copies)) throw new Error(`handoff: copies is ${HANDOFF_COPIES.join(' | ')} (got '${copies}')`);
   if (!(Number.isInteger(leaves) && leaves >= 1 && leaves <= HANDOFF_LEAVES_MOST)) throw new Error(`handoff: leaves is a whole multiple of a crown's clumps, 1 to ${HANDOFF_LEAVES_MOST} (got '${leaves}')`);
@@ -740,7 +740,12 @@ export async function resolveHandoff(sketch, { preferField = false, onWaterworks
   if (!HANDOFF_LANDS.includes(landAs)) throw new Error(`handoff: land is ${HANDOFF_LANDS.join(' | ')} (got '${landAs}')`);
   const { payload: source, kind } = await resolveWorldScene(sketch, { unshaded: true, era: HANDOFF_ERA, handoff: true, onWaterworks, ...(budget > 1 ? { floraBudget: budget } : {}) });
   const detail = kind === 'interior' && source && prepareInterior ? prepareInterior(source, sketch.manifest) : null;
-  const payload = detail?.payload ?? source;
+  const baseScene = detail?.payload ?? source;
+  if (extraFigures) for (const name of Object.keys(extraFigures)) {
+    if (Object.hasOwn(baseScene?.figures ?? {}, name)) throw Error('Duplicate level figure ' + name);
+  }
+  const payload = extraFigures && baseScene
+    ? { ...baseScene, figures: { ...baseScene.figures, ...extraFigures } } : baseScene;
   if (!payload) throw new Error(`handoff: '${sketch?.ref ?? sketch?.title ?? '?'}' resolves to no scene`);
   const land = payload.form?.land ?? null, hides = new Set(landHides(land));
   // (`land: 'field'`: the form render's land leaves as its field, heights and grounds for an engine's own terrain

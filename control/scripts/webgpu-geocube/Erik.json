@@ -1,0 +1,32 @@
+{
+    "as": "hero",
+    "title": "Erik Skin",
+    "spec": {
+        "cast": "male",
+        "form": "realistic",
+        "face": {
+            "age": 54,
+            "scalp": "short",
+            "seed": 553,
+            "ethnicity": "western"
+        },
+        "skin": {
+            "beard": 0.18,
+            "stubble": 0.6,
+            "beardStyle": "stubble"
+        },
+        "palette": {
+            "Hair": "#7e7163",
+            "Iris": "#46555a"
+        },
+        "outfit": {
+            "type": "outfit",
+            "style": "flight"
+        },
+        "sandSurface": {
+            "plate": "erik",
+            "quality": "portrait",
+            "grain": true
+        }
+    }
+}

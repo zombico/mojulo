@@ -1,3 +1,4 @@
+import { RENDER_TOOL_TIMEOUT_MS } from '../telemetry.js';
 /**
  * create_character — the Characters ring's door (3.1.0).
  *
@@ -296,6 +297,7 @@ async function updatePersona(row, { ref, spec, target, geocube, patch, title, no
 export function registerCreateCharacterTools() {
   registerTool({
     name: 'create_character',
+    timeoutMs: RENDER_TOOL_TIMEOUT_MS,
     description:
       "Make a rigged CHARACTER for play, print or animation. Choose `as` and `spec`. "
       + "Hero ('hero') takes cast, register, tune, face, hair and adorn. For anime set spec.head to 'anime' "
@@ -319,7 +321,7 @@ export function registerCreateCharacterTools() {
         entry: { type: 'string' },
         rig: { type: 'string', enum: ['auto'] },
         licence: {},
-        spec: { type: 'object', description: "The body's own knobs, per its card (`layered` for hero and creature, `animal` for animal)." },
+        spec: { type: 'object', description: "Body: `layered` (hero/creature), `animal`; adult sandSurface: fit-sand-surface catalyst; joined WebGPU: built-in plate." },
         title: { type: 'string', description: 'Title for the resulting sketch artifact.' },
         ref: { type: 'string', description: 'Optional stable sketch ref.' },
         folder_ref: { type: 'string', description: 'Optional sketch folder to file under.' },

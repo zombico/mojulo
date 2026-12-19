@@ -6,18 +6,19 @@ import {planSheets,fitCuts} from '../lib/graph/jigsaw-sand/sheets.js';
 import {foreground} from '../lib/graph/jigsaw-sand/field.js';
 
 const planning=process.argv[2]==='sheet';
-const [source,out,flag]=process.argv.slice(planning?3:2);
-if(planning&&out)throw Error('Expected one JSON file for sheet');
+const register=process.argv[2]==='register';
+const [source,out,flag]=process.argv.slice(register||planning?3:2);
+if((planning||register)&&out)throw Error('Expected one JSON file for sheet or register');
 if(flag && !['--ladder','--packed'].includes(flag))throw Error('Expected --ladder or --packed');
-if(!source||(!planning&&!out?.endsWith('.html')))throw Error('Usage: mojulo-sand sheet plan.json | mojulo-sand plan.json result.html [--ladder|--packed]');
+if(!source||(!register&&!planning&&!out?.endsWith('.html')))throw Error('Usage: mojulo-sand sheet plan.json | mojulo-sand register plate.json | mojulo-sand plan.json result.html [--ladder|--packed]');
 const sourcePlan=JSON.parse(await readFile(source,'utf8')),root=await realpath(dirname(source));
-const {recipe:plan,sheets:requests}=(planning||sourcePlan.sheets)
+const {recipe:plan,sheets:requests}=!register&&(planning||sourcePlan.sheets)
   ?planSheets(sourcePlan):{recipe:sourcePlan,sheets:[]};
 if(planning){
   console.log(JSON.stringify(requests,null,2));
 }
 const dir=resolve(dirname(out??source),'.sand-cache');
-if(!planning)await mkdir(dir,{recursive:true});
+if(!register&&!planning)await mkdir(dir,{recursive:true});
 const safe=async name=>{
   const path=await realpath(resolve(root,name));
   if(!path.startsWith(root+sep))throw Error('Image or block outside recipe directory');
@@ -90,7 +91,11 @@ if(!planning&&requests.length){
   }
   if(invalid.length)throw Error('Repair these slots or override their views with local files: '+invalid.join(', '));
 }
-if(!planning&&flag==='--ladder'){
+if(register){
+  const {registerPlate}=await import('../lib/graph/face-acting/sand/registration.js');
+  const result=await registerPlate(plan,await image(plan));
+  console.log(JSON.stringify(result));
+}else if(!planning&&flag==='--ladder'){
   for(const level of ['mass','structure']){
     const stage=structuredClone(plan);
     for(const p of Object.values(stage.parts)){
@@ -104,4 +109,4 @@ if(!planning&&flag==='--ladder'){
     await build(stage,out.slice(0,-5)+'-'+level+'.html');
   }
 }
-if(!planning)await build(plan,out);
+if(!register&&!planning)await build(plan,out);

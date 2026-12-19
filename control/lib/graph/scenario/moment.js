@@ -65,7 +65,34 @@ function startsOf(m) {
 }
 // every script's text in a moment's beats, and every flag its answers set, inside choices too
 const walk = (beats, fn) => { for (const b of beats ?? []) { if (!isObj(b)) continue; fn(b); if (isObj(b.choose) && Array.isArray(b.choose.options)) for (const o of b.choose.options) { if (Array.isArray(o?.sets)) fn({ sets: o.sets }); walk(o?.beats, fn); } } };
-const scriptsOf = (m) => { const out = []; walk(m.beats, (b) => { if (typeof b.script === 'string') out.push(b.script); }); return out; };
+// Keep separate endings for paths that supply a requested flag and paths that do not.
+// At a fork, disagreeing scripts become unknown until a shared script replaces them.
+// This keeps at most two states even through a long sequence of choices.
+function joinScript(m, edge, flags) {
+  const begins = edge === 'in';
+  const grants = (sets) => sets?.some((f) => flags.includes(f));
+  function merge(out, hit, line) {
+    out.set(hit, out.has(hit) && out.get(hit) !== line ? null : line);
+  }
+  function visit(beats, states) {
+    for (const b of beats ?? []) {
+      if (!isObj(b)) continue;
+      if (typeof b.script === 'string') {
+        for (const [hit, line] of states) if (!begins || line === undefined) states.set(hit, b.script);
+      }
+      if (!Array.isArray(b.choose?.options)) continue;
+      const next = new Map();
+      for (const option of b.choose.options) {
+        const branch = new Map();
+        for (const [hit, line] of states) merge(branch, hit || !!grants(option.sets), line);
+        for (const [hit, line] of visit(option.beats, branch)) merge(next, hit, line);
+      }
+      states = next;
+    }
+    return states;
+  }
+  return visit(m.beats, new Map([[begins || !!grants(m.sets), undefined]])).get(true);
+}
 const setsOf = (m) => { const out = new Set(m.sets ?? []); walk(m.beats, (b) => { for (const f of b.sets ?? []) out.add(f); }); return [...out]; };
 // the flags a moment waits on: its own conditions' and its quest step's
 function gatesOf(quests) {
@@ -120,7 +147,7 @@ export function momentBrief(G, id, { placed = null, order = [] } = {}) {
   // THE JOINS: by flags (see the header). A written neighbour gives the lines the join is made to
   const gates = gatesOf(G.quests), needs = needsOf(m, gates), sets = setsOf(m);
   const side = (x, k, flags) => {
-    const S = scriptsOf(x), L = S.length ? linesOf(k === 'out' ? S[S.length - 1] : S[0]) : [], edge = k === 'out' ? L.slice(-JOIN) : L.slice(0, JOIN);
+    const L = linesOf(joinScript(x, k, flags)), edge = k === 'out' ? L.slice(-JOIN) : L.slice(0, JOIN);
     return { id: x.id, [k === 'out' ? 'sets' : 'needs']: flags, ...(x.notes ? { notes: x.notes } : {}), ...(typeof x.block?.[k] === 'string' ? { [k]: x.block[k].trim() } : {}), ...(edge.length ? { [k === 'out' ? 'ends' : 'begins']: edge } : {}) };
   };
   const from = all.filter((x) => x.id !== id).map((x) => [x, setsOf(x).filter((f) => needs.includes(f))]).filter(([, f]) => f.length).slice(0, JOINS).map(([x, f]) => side(x, 'out', f));
@@ -158,7 +185,7 @@ export function storyBriefs(G, { open = [], acted = [], order = [] } = {}) {
   });
   const advice = [], s = (n) => (n === 1 ? '' : 's');
   for (const m of G.story ?? []) {
-    if (m.block === undefined || m.slides !== undefined) continue;
+    if ((m.block === undefined && m.control !== 'beats') || m.slides !== undefined) continue;
     const i = Math.max(0, order.indexOf(m.id)), every = acted.filter((a) => a.id === m.id).sort((a, b) => a.script - b.script).map((a) => a.scene);
     // (counted on its longest way through its answers: a script under an answer not taken is not played)
     const way = longestWay(m.beats, every.map((S) => S.seconds)), scenes = way.map((k) => every[k]).filter(Boolean), forked = scenes.length < every.length;

@@ -48,13 +48,16 @@ import { lifeErrors, hasLife, flowLife, walkLife, carLife, carFaces, lifeFaces, 
 import { NATIVE, nativeShots, castTravel, stageFaces, nativeSet, nativeUnread } from '@/lib/graph/film/native.js';
 import { sceneActOf } from '@/lib/graph/actor/act.js';
 import { directorsNotes } from '@/lib/graph/actor/notes.js';
-import { sceneFilmFiles, LOOKS } from '@/lib/graph/actor/scene-film.js';
+import { drawFilmFigure } from '@/lib/graph/film/drawing.js';
+import { studioLooks, studioDirection, blenderLook } from '@/lib/graph/scene/studio-looks.js';
+import { depictBakedWorld } from '@/lib/graph/scene/vexar-baked.js';
+import { sceneFilmFiles } from '@/lib/graph/actor/scene-film.js';
 import { BASELINE } from '@/lib/graph/actor/baseline.js';
 import { styleErrors } from '@/lib/graph/actor/style.js';
 import { readGrade } from '@/lib/graph/scene/channels/grade.js';
 import { isPersonaKind } from '@/lib/graph/persona/persona.js';
 
-export { LOOKS };
+export { studioLooks as LOOKS };
 export const SCENE_CAST_KEYS = Object.freeze(['persona', 'hero', 'register', 'style', 'role', 'mark', 'height']);
 export const SCREENPLAY_KEYS = Object.freeze(['cast', 'marks', 'props', 'script', 'seed', 'world_ref', 'hour', 'weather', 'clouds', 'wind', 'life', 'voice', 'dub', 'camera', 'cinematic']);
 /** THE SCENE'S HOUR: the time of day a scene is shot at, whatever hour its set was made at (a number from 0 up to 24,
@@ -782,7 +785,7 @@ export const NATIVE_REV = 1;
  * is spent and stay on disk under the scene's `stamp`; the same call again goes on from the next frame (the page's
  * picture at a frame is its clock's alone). Until every frame is shot: → { pending: { frames, of }, cast, advice, took }
  */
-export async function writeNativeFilm({ dir, prepared: P, plan, getRow, title = 'scene', fps = NATIVE.fps, width = NATIVE.width, height = NATIVE.height, hero = null, file = 'film.mp4', mux = true, budgetMs = null, stamp = null, contact = null, log = () => {} }) {
+export async function writeNativeFilm({ dir, look = 'film', prepared: P, plan, getRow, title = 'scene', fps = NATIVE.fps, width = NATIVE.width, height = NATIVE.height, hero = null, file = 'film.mp4', mux = true, budgetMs = null, stamp = null, contact = null, log = () => {} }) {
   if (!Number.isFinite(fps) || fps < 1 || fps > 120) throw new Error('fps: a frame rate, 1 to 120');
   const { S, coverage, heroes, sources } = plan, took = {}, advice = [];
   const clockOf = (label, t0) => { took[label] = Math.round((Date.now() - t0) / 100) / 10; log(`${label}: ${took[label]} s`); };
@@ -793,11 +796,19 @@ export async function writeNativeFilm({ dir, prepared: P, plan, getRow, title = 
   // THE SET: the world as its own page reads it, asked for the scene's weather (any world's) and, a geocube, its hour
   // and clouds; a scene with no set is played on a bare stage
   let t0 = Date.now(), page, reads = [];
+  const worldRow = P.set?.ref ? getRow(P.set.ref) : null;
+  const drawing = studioDirection(look, worldRow?.manifest.vexar);
   if (P.set?.ref) {
-    const world = getRow(P.set.ref), ask = nativeSet(world.manifest, { hour: P.set.hour, weather: P.set.weather, clouds: P.set.clouds });
+    const world = worldRow, ask = nativeSet(world.manifest, { hour: P.set.hour, weather: P.set.weather, clouds: P.set.clouds });
     reads = ask.reads;
-    page = !ask.reads.length && P.set.page ? P.set.page : (await resolveWorldScene(ask.reads.length ? { ...world, manifest: ask.manifest } : world)).payload;
-  } else page = { faces: stageFaces(S), title };
+    // Override a set's drawing before resolving, so an already styled page is never graded twice.
+    const override = drawing?.depiction && look !== 'world';
+    if (override) ask.manifest = { ...ask.manifest, vexar: drawing };
+    page = !override && !ask.reads.length && P.set.page ? P.set.page : (await resolveWorldScene({ ...world, manifest: ask.manifest })).payload;
+  } else {
+    page = { faces: stageFaces(S), title };
+    if (drawing?.depiction) depictBakedWorld(page, 'stage', drawing);
+  }
   advice.push(...nativeUnread(P.set, { props: P.kept?.props ?? null, hour: P.set?.hour, clouds: P.set?.clouds, wind: P.set?.wind }));
   const units = Number.isFinite(page.metersPerUnit) && page.metersPerUnit > 0 ? page.metersPerUnit : 1, floor = P.set?.floor ?? 0, relief = P.set?.relief ?? null;
   const lift = (x, y) => (relief ? heightAt(relief, x, y) : 0);
@@ -818,7 +829,7 @@ export async function writeNativeFilm({ dir, prepared: P, plan, getRow, title = 
     const mute = whos.filter((w) => !fig.face?.tracks?.[`take-${w}`]);
     if (mute.length) advice.push({ id: 'native-face', says: `${mute.join(', ')}: the face does not play its lines in the film shot in mojulo (the realistic hero's does; this one keeps its own blink)`, try: 'cast a realistic hero in the part, or make the Blender film (run: \'blender\'), where this face performs' });
     const name = `film-cast-${++n}`;
-    figures[name] = { ...fig, preview: whos.map((w) => ({ clips: [`take-${w}`], period: S.seconds, travel: castTravel(S.actors[w].root, { seconds: S.seconds, units, floor, lift, clock }) })) };
+    figures[name] = { ...drawFilmFigure(fig, drawing), preview: whos.map((w) => ({ clips: [`take-${w}`], period: S.seconds, travel: castTravel(S.actors[w].root, { seconds: S.seconds, units, floor, lift, clock }) })) };
     for (const w of whos) cast[w] = { plays: sources[w], figure: name };
     clockOf(`cast ${whos.join(', ')}`, t0);
   }
@@ -972,7 +983,7 @@ export async function forgeScreenplay({ title, subject, shot, exportFormat, tagR
   const extra = Object.keys(P).filter((k) => !SCREENPLAY_PARAMS.includes(k));
   if (extra.length) throw new Error(`a screenplay's shot.params are ${SCREENPLAY_PARAMS.join(', ')} (not ${extra.join(', ')}; ${MANUAL})`);
   const look = P.look ?? 'film';
-  if (!LOOKS.includes(look)) throw new Error(`shot.params.look: ${LOOKS.join(' | ')}`);
+  if (!studioLooks.includes(look) && look !== 'imperfect-cel') throw new Error(`shot.params.look: ${studioLooks.join(' | ')}`);
   const fps = S.fps ?? 24;
   const getRow = (r) => SketchRepository.getByRef(r);
   // (refused before anything is written: the script, the cast and its refs, the set, the recordings)
@@ -990,7 +1001,7 @@ export async function forgeScreenplay({ title, subject, shot, exportFormat, tagR
   // (`contact`: the film shot in mojulo at a few frames a shot, its contact sheet, instead of the whole take)
   if (P.contact !== undefined && P.contact !== false && form !== 'film') throw new Error(`shot.params.contact is the film shot in mojulo at a few frames a shot: export: 'film' (not '${form}'; ${MANUAL})`);
   const contact = P.contact === undefined || P.contact === false ? null : (P.contact === true ? 3 : Math.max(1, Math.min(3, Math.round(+P.contact) || 3)));
-  const native = form === 'film' ? await writeNativeFilm({ dir, prepared: prep, plan, getRow, title: packTitle(title), fps, hero: P.hero ?? null, file: 'motion.mp4', contact }) : null;
+  const native = form === 'film' ? await writeNativeFilm({ dir, look, prepared: prep, plan, getRow, title: packTitle(title), fps, hero: P.hero ?? null, file: 'motion.mp4', contact }) : null;
   if (native) prep.advice.push(...native.advice.filter((a) => !sound?.advice?.includes(a)));
   const recipe = {
     motion_ref: ref, title, subject: { screenplay: prep.kept },
@@ -1046,7 +1057,7 @@ export async function forgeScreenplay({ title, subject, shot, exportFormat, tagR
         files: film.files.length,
         scene_md: `${url}blender/SCENE.md`,
         look,
-        command: `node scripts/export-scene-blender.mjs --build ${filmDir} --look ${look}`,
+        command: `node scripts/export-scene-blender.mjs --build ${filmDir} --look ${blenderLook(look)}`,
         render: 'then: <blender> -b film.blend --python film_render.py -- --preset draft (EEVEE) | final (Cycles)',
         note: 'Each actor a skinned GLB with its act and face take, the coverage\'s cameras cut at markers, the look built in Blender. Blender runs on the operator\'s machine; mojulo did not launch it.',
       },

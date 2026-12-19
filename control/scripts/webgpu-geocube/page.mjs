@@ -1,3 +1,4 @@
+import { actorViewer } from '../../lib/graph/scene/webgpu-cast.js';
 import {waterRuntime} from '../../lib/graph/rupa/water-field.js';
 import {kitSource} from './soil.mjs';
 // Bundle selected baked packs with the shared viewer, using the same asset keys.
@@ -24,7 +25,7 @@ for (const name of names) {
     if (!Object.hasOwn(files, 'packs/' + name + '/scene.' + ext)) throw Error('Incomplete pack ' + name);
   }
 }
-let viewer = readFileSync(new URL('./geocube.html', import.meta.url), 'utf8');
+let viewer = actorViewer(readFileSync(new URL('./geocube.html', import.meta.url), 'utf8'));
 if(environment){
   const {patch}=environment;
   viewer=viewer.replace('const terrainOptions=null;',()=> 'const terrainOptions='+JSON.stringify(environment)+';');

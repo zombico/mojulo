@@ -42,6 +42,7 @@ import {
 } from './sketch-mint.js';
 import { getSketchVocabHandler, getStyleVocabHandler } from './sketch-vocab.js';
 import { withArtBoard } from './art-board-result.js';
+import { RENDER_TOOL_TIMEOUT_MS } from '../telemetry.js';
 import { withPlayBoard } from './play-board-result.js';
 import { diffSketchesHandler } from './sketch-diff-tool.js';
 import {
@@ -349,6 +350,7 @@ export function registerSketchTools() {
 
   registerTool(withPluginProfile({
     name: 'export_model',
+    timeoutMs: RENDER_TOOL_TIMEOUT_MS,
     description:
       "Export a stored sketch's traversable 3D World as a binary glTF (.glb) for Blender, three.js or Quick Look. Pass the sketch `ref`. Works for the World kinds (cities, hubs, rooms, terrain, workbench/assembler studies, `manji-tree` polygomers, vehicles, science views, posed figures, carved wordmarks, turntable solids); flat diagrams and charts have no exportable geometry and return `{ ok:false, eligible:false }` with pointers to /scene and /svg. Fidelity: light BAKED into the geometry, the mesh UNLIT (KHR_materials_unlit + vertex colours): it looks like the live World from any camera, no lighting setup downstream. Glow billboards and the sky drop; gradients collapse to one colour; animation exports at its static pose. `format: 'stl'` is the 3D-PRINTING handoff: a binary STL for slicers — shape only (colour/textures dropped; water/decals/studio grid omitted; repeats expanded; z-up). Sizing: literal kinds (workbench/assembler/carved-solid/turntable/vehicle) derive mm from `units`; worlds, views, and figures print as MINIATURES fit to `target_mm` (default 120). Honest triangle soup, not guaranteed-manifold — results report an advisory `closure` audit + printed size. Returns `{ ok, ref, kind, format, url, bytes, vertices, triangles }` (+ `nodes` for glb), plus an on-disk `path` when `write` is true (the default). The `url` (`/api/sketches/<ref>/model.glb` or `.stl`) regenerates deterministically on each request — hand it to the operator to download. Rig worlds: pass `clips` (names array or '_all') to bake figure/unit/vehicle rig clips into glTF animations (own clip lengths). `format: 'html'` writes `world.html`, the live page, self-contained (opens from file://, contacts no server); `cdn: true` writes `world.cdn.html` with three.js off the pinned jsdelivr CDN, the form a page door running a CSP executes. `format: 'bundle'` zips page + mesh (+ STL for literal kinds) + recipe + README into `<ref>.zip`, the one file every host's handoff door accepts. Every written result carries `handoff` (this host's next move: artifact, PR, file card, or the dashboard) and `fits` (against the host's byte limit). `engine` hands a world to a team's engine (Godot, Unity, Unreal, Blender): its assets, materials and level, re-handed under their scene.",
     inputSchema: {
@@ -400,7 +402,7 @@ export function registerSketchTools() {
           enum: ['glb', 'stl', '3mf', 'usda', 'usdz', 'scad', 'html', 'webgpu', 'bundle', 'ifc', 'sheets', 'schedules', 'dxf', 'svg', 'bom'],
           default: 'glb',
           description:
-            "'webgpu' exports a standalone HTML scene. GeoCube path recipes accept cube.environment with seasonCycle, surfaceMemory, deformation and water {simulation: 'local', impacts, spray: 'high'|'low'|'off'} for a river ford. cube.seasonCycle still enables weather alone. 'glb' (default): vertex colours, group nodes, unlit. 'stl': print triangles, no colour, mm assumed. '3mf': slicer-preferred print package — mm declared in-file, colours, repeats as instanced objects. 'usda'/'usdz': OpenUSD (DCCs, AR Quick Look) at true scale; usdz = one file. 'scad': an OpenSCAD PROGRAM, not a mesh — a scad row's own source verbatim; a workbench recipe transpiled term by term into OpenSCAD solids and booleans, and a term with no equivalent bakes to polyhedron() and the result's coverage ledger names it. 'bundle': one deterministic zip of world.html + model.glb (+ model.stl for literal kinds) + recipe.json + README.md. 'ifc': a house (floorplan with storeys) as an IFC4 building model for BIM tools. 'sheets'/'schedules': a building's drawing set (SVG per sheet) / its schedules (CSV + JSON). 'dxf'/'svg': a scad row as a flat drawing for a laser or CNC (a 2D program as written, a `slice_z` cut, or the outline). 'bom': a fabricated or furniture row's bill of materials, bom.csv + bom.md.",
+            "'webgpu': HTML; clothed realistic hero + built-in sandSurface: joined skin. GeoCube cube.environment: seasonCycle, surfaceMemory, deformation, water {simulation: 'local', impacts, spray: 'high'|'low'|'off'}; cube.seasonCycle: weather. 'glb' (default): unlit vertex colours/group nodes. 'stl': triangles, no colour, mm. '3mf': slicer package, mm, colours, instances. 'usda'/'usdz': true-scale OpenUSD for DCC/AR (usdz one file). 'scad': OpenSCAD source or workbench solids/booleans; unsupported terms bake to polyhedron() and appear in coverage. 'bundle': deterministic zip: world.html, model.glb (+ STL for literal kinds), recipe.json, README.md. 'ifc': storeyed floorplan to IFC4 BIM. 'sheets'/'schedules': building drawings (SVG) / schedules (CSV + JSON). 'dxf'/'svg': laser/CNC drawing of SCAD 2D source, slice_z or outline. 'bom': fabricated/furniture bill of materials, bom.csv + bom.md.",
         },
         engine: {
           type: 'string',
@@ -422,6 +424,12 @@ export function registerSketchTools() {
         part: { type: 'string', description: "dxf/svg only: which of the scad row's `parts` to draw." },
         fire_t: { type: 'number', description: "engine 'blender' only: the instant (s) of a world's `fire` to pack; omit for when it reads best." },
         fire_detail: { type: 'number', description: "engine 'blender' only: finer flame voxels (1 default, 2 for a close shot)." },
+        sand: {
+          type: 'object', additionalProperties: false, required: ['portrait'],
+          description: 'Silent HTML: persona read, performance or emote; fitted uses saved sandSurface. body: clothed rehearsal; scene/actor: blocking.',
+          properties: { portrait: { type: 'string', enum: ['jonah', 'lin', 'mira', 'fitted'] }, take: { type: 'string' },
+            body: { type: 'boolean' }, actor: { type: 'string' }, scene: { type: 'object', required: ['cast','script'], properties: { cast: { type: 'object' }, marks: { type: 'object' }, script: { type: 'string' }, seed: { type: 'integer' } }, additionalProperties: false } },
+        },
         cdn: {
           type: 'boolean',
           default: false,

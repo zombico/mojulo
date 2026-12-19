@@ -18,6 +18,7 @@
  */
 import { composeDrama, followsPlan } from './dramaturgy.js';
 import { DEPARTMENTS, ADVICE_HOME, departmentWaves, departmentStates } from './departments.js';
+import { sceneLook } from '../scene/studio-looks.js';
 import { sceneOrder, sceneStamp } from './film.js';
 import { orderReadout, isDraft } from './order.js';
 import { proposeLocation } from './location.js';
@@ -36,7 +37,7 @@ export function filmReadout(F, played, { approvals = {}, made = {}, ref = null, 
   const scenes = order.map((id) => {
     const P = played[id] ?? {}, stamp = sceneStamp(F, id), A = approvals[id];
     const approval = A ? (A.board === stamp ? 'approved' : 'stale') : 'open';
-    const row = { id, stamp, ...(F.scenes.find((s) => s.id === id).set ? { set: F.scenes.find((s) => s.id === id).set } : {}), board: approval };
+    const row = { id, stamp, look: sceneLook(F, F.scenes.find(s => s.id === id)), ...(F.scenes.find((s) => s.id === id).set ? { set: F.scenes.find((s) => s.id === id).set } : {}), board: approval };
     // (an event of an order nobody has written yet is said below, as unwritten, with the client's notes)
     if (P.error && isDraft(F, id)) return { ...row, unwritten: true };
     if (P.error) { advice.push({ id: 'scene-refused', scene: id, says: `scene ${id} does not play: ${P.error}`, try: 'mend the scene\'s script or cast (the message names what it takes)' }); return { ...row, error: P.error }; }

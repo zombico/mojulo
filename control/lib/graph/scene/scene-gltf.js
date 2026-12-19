@@ -27,6 +27,7 @@
 import { aquaWaterBodies } from '../materials/aqua-export.js';
 import { breathBones } from '../face-acting/breath.js';
 import { headBones } from '../face-acting/head.js';
+import { denseMorph } from '../figures/morph-sparse.js';
 import { faceListToMesh, decollideFaces, collectWaterMesh, collectShadowDecals, faceColorLinear, plainFaces } from '../figures/face-mesh.js';
 import { shineOptics } from '../polygonizer/crystal-shine.js';
 import { resolveMetalSurface } from '../materials/metal-surface.js';
@@ -152,8 +153,8 @@ function restNormals(pos, idx) {
 // Decode one packed rig part (rig-bake.js) into GLB-ready arrays, with every vertex re-expressed
 // relative to the bone's REST HEAD — the runtime poses parts as M = T(head)·R(q)·T(-restHead)
 // (channels/controllable __syncRigEntity), which decomposes exactly into glTF node TRS once the
-// mesh is bone-local: translation = head_k, rotation = q_k. Two encodings ride the same shape:
-// legacy float32 triangle soup (part.pos) and the indexed+quantized form (part.q, packRigMesh).
+// mesh is bone-local: translation = head_k, rotation = q_k. The encodings are
+// float32 triangles (indexed for crowds) and the indexed+quantized form (part.q, packRigMesh).
 // Colours are normalized-uint8 linear values (rig-bake b64u8) → float COLOR_0, the same linear
 // space as the baked face colours. Per-vertex specular (spec/spec8) has no glTF-unlit analog and
 // is deliberately dropped, like the World's other screen embellishments. A vehicle's part in the form render
@@ -184,7 +185,22 @@ function decodeRigPart(part0, restHead) {
     positions[i + 1] = raw[i + 1] - restHead[1];
     positions[i + 2] = raw[i + 2] - restHead[2];
   }
-  return { positions, colors, indices: null, vertexCount: raw.length / 3, triangleCount: raw.length / 9 };
+  const vertexCount = raw.length / 3;
+  const indices = part.idx ? (vertexCount > 65535 ? b64ToU32(part.idx) : b64ToU16(part.idx)) : null;
+  return { positions, colors, indices, vertexCount, triangleCount: indices ? indices.length / 3 : vertexCount / 3 };
+}
+
+// Crowd figures quantize each influence separately. Restore a unit sum
+// before writing floats, even when rounded bytes add to 254 or 256.
+function rigWeights(part) {
+  if (part.wq !== 8) return b64ToF32(part.wgt);
+  const bytes = b64ToBytes(part.wgt), weights = new Float32Array(bytes.length);
+  for (let i = 0; i < bytes.length; i += 4) {
+    const total = bytes[i] + bytes[i+1] + bytes[i+2] + bytes[i+3];
+    if (!total) throw Error('Invalid crowd skin weights');
+    for (let k = 0; k < 4; k++) weights[i+k] = bytes[i+k] / total;
+  }
+  return weights;
 }
 
 // Weld + degenerate-drop for a triangle-soup node (GLB export hygiene — external-agent GLB
@@ -868,11 +884,15 @@ class GlbBuilder {
     // figure's normal map on the paint's UVs, its corners' TANGENT beside their NORMAL, so an engine lights the relief in
     // the basis it was baked in. Absent ⇒ byte-identical.
     const relief = this.lit && tex !== null && fig.normalTex && fig.parts.some(Boolean) && fig.parts.every((p) => !p || (typeof p.nrm === 'string' && typeof p.tan === 'string'));
-    const ntex = relief ? this.imageFromDataUrl(fig.normalTex.url) : null;
+    // The WebGPU level shader builds the tangent basis from screen derivatives.
+    // Its compact hero packs retain UVs and normals but omit tangent streams.
+    const derivatives = !parents && this.lit && tex !== null && fig.derivativeFrame === true &&
+      fig.normalTex && fig.parts.every(p=>!p || (p.nrm && p.uv));
+    const ntex = relief || derivatives ? this.imageFromDataUrl(fig.normalTex.url) : null;
     // THE CLOTH (epidermis/cloth-relief.js, the pack's `ormTex`, realistic laws 13): the relief's ORM on the same UVs, its
     // skin texels SKIN_ROUGH, the material's roughness the export's over it. Absent ⇒ byte-identical.
     // A standalone skin roughness map uses the paint UVs without a tangent frame.
-    const otex = (relief || (this.lit && tex !== null && fig.ormTex?.skin)) && fig.ormTex ? this.imageFromDataUrl(fig.ormTex.url) : null;
+    const otex = (relief || derivatives || (this.lit && tex !== null && fig.ormTex?.skin)) && fig.ormTex ? this.imageFromDataUrl(fig.ormTex.url) : null;
     // THE PARALLAX (the pack's `depthTex`): glTF has no height channel, so the depth map rides as a texture the material's
     // extras name (`mojulo.relief`: its index, its depth in m, the UVs a metre spans), for Unreal's master and the hero-live
     // viewer to march. Absent ⇒ byte-identical.
@@ -949,7 +969,7 @@ class GlbBuilder {
     // the realistic body's weld) writes those instead of the triangles' own
     // (the engine skeleton writes them too when the figure carries its relief: rig-tpose.js re-rests them with the mesh)
     const carried = this.lit && (!parents || ntex !== null) && fig.parts.every((p) => !p || typeof p.nrm === 'string') && fig.parts.some(Boolean) ? [] : null;
-    const tangents = carried && (ntex !== null || ctex) ? [] : null;
+    const tangents = carried && (relief || ctex) ? [] : null;
     fig.bones.forEach((bone, bi) => {
       const part = fig.parts[bi];
       if (!part) return;
@@ -957,7 +977,7 @@ class GlbBuilder {
       const base = pos.length / 3;
       // AUTHORED weights (station-loft-rig.js): a part carrying `jnt` (u8 ×4 per vertex, bone indices) and
       // `wgt` (f32 ×4 per vertex) binds by declaration; the capsule heuristic below is only for parts without.
-      const authored = typeof part.jnt === 'string' && typeof part.wgt === 'string' ? { jnt: b64ToBytes(part.jnt), wgt: b64ToF32(part.wgt) } : null;
+      const authored = typeof part.jnt === 'string' && typeof part.wgt === 'string' ? { jnt: b64ToBytes(part.jnt), wgt: rigWeights(part) } : null;
       if (authored && (authored.jnt.length !== d.vertexCount * 4 || authored.wgt.length !== d.vertexCount * 4)) throw new Error(`skinned export: rig '${name}' part ${bone.id} authored weights do not match its vertices`);
       for (let i = 0; i < d.positions.length; i += 3) {
         // decodeRigPart is bone-local (pos − restHead); rest world re-adds it
@@ -986,7 +1006,8 @@ class GlbBuilder {
       else for (let i = 0; i < d.vertexCount; i++) idx.push(base + i);
       if (inkParts) inkParts.push({ base, count: d.vertexCount, indices: d.indices || null, ...(Number.isInteger(part.inkFaces) ? { inkFaces: part.inkFaces } : {}), ...(part.ranges ? { ranges: part.ranges } : {}) });
       if (faceT && part.morph) {
-        const mi = b64ToU32(part.morph.i), md = b64ToF32(part.morph.d), W = (1 + faceT) * 3;
+        const morph = denseMorph(part.morph), mi = b64ToU32(morph.i), W = (1 + faceT) * 3;
+        const md = morph.q ? Float32Array.from(new Int16Array(b64ToBytes(morph.q).buffer), x => x * morph.s) : b64ToF32(morph.d);
         if (md.length !== mi.length * W) throw new Error(`skinned export: rig '${name}' part ${bone.id} face rows do not match their vertices`);
         for (let k = 0; k < mi.length; k++) { morphAt.push(base + mi[k]); morphRow.push(md.subarray(k * W, k * W + W)); }
       }

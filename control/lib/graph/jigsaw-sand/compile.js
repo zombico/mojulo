@@ -1,3 +1,4 @@
+import {adornBlock} from './adorn.js';
 import {fitWardrobe,wardrobeOf} from './wardrobe.js';
 import {fabricFrame} from './fabric.js';
 import {bakeLower} from './vajra-lower.js';
@@ -97,20 +98,8 @@ export async function assemble(plan,{image,block,cache=new Map()}){
           await cache.set(key,result);
         }
         ({bytes,scores}=result);
-        // Optional emissive ellipses on the front surface, in normalized image space.
-        if(p.lights?.length){
-          bytes=Buffer.from(bytes);
-          for(let i=0;i<bytes.length;i+=16){
-            if(bytes.readInt8(i+14)<=0||bytes.readInt16LE(i+4)<=0)continue;
-            const u=.5+bytes.readInt16LE(i)/(32*p.size[0]),v=.5-bytes.readInt16LE(i+2)/(32*p.size[1]);
-            if(p.lights.some(([x,y,w,h])=>((u-x)/w)**2+((v-y)/h)**2<=1)){
-              bytes.set([255,160,37],i+6);
-              bytes[i+11]=151;
-              bytes[i+15]=255;
-            }
-          }
-        }
       }
+      bytes=adornBlock(bytes,p,plan.height);
       const labels={};
       // Grade a private copy after fitting so a shared cached hull stays reusable.
       if(plan.finish==='ebon')bytes=blacken(bytes);

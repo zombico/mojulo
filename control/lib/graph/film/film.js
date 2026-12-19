@@ -5,7 +5,7 @@
  *
  *   THE RECIPE: { title?, cast: { <who>: { persona? | hero?, register?, style?, role?, height? } },
  *     sets?: { <id>: <a stored world's ref> | { words, seed? } | { cube, show, seed? } } (a place asked for is made
- *       into a geocube once by the door, its `ref` kept beside the words), look?: 'film' | 'anime', grade?, grain?, style?,
+ *       into a geocube once by the door, its `ref` kept beside the words), look?: studio register, grade?, grain?, style?,
  *     render?: { light?: 'setups' | 'world', dof?: <an f-stop>, motion_blur?, samples? } (film/render-plan.js),
  *     scenes: [{ id, set?, cast: { <who>: { mark?, register?, style?, role?, height? } }, marks?, props?, hour?, script,
  *       voice?, dub?, seed? }] (`hour`: the time of day the scene is shot at, whatever its set's own),
@@ -31,15 +31,16 @@ import { renderErrors } from './render-plan.js';
 import { orderBriefErrors } from './order.js';
 import { sheetErrors } from '../scenario/sheet.js';
 
+import { studioLooks, studioLook, sceneLook } from '../scene/studio-looks.js';
 export const FILM_KIND = 'film';
 export const isFilmKind = (kind) => kind === FILM_KIND;
 export const FILM_KEYS = Object.freeze(['title', 'cast', 'sets', 'look', 'grade', 'grain', 'style', 'camera', 'render', 'scenes', 'edit', 'order']);
 // (`sheet`: what is known of the character, as points (scenario/sheet.js): read by whoever writes it, played by nothing)
 export const FILM_PART_KEYS = Object.freeze(['persona', 'hero', 'register', 'style', 'role', 'height', 'sheet']);
-export const SCENE_KEYS = Object.freeze(['id', 'set', 'cast', 'marks', 'props', 'hour', 'weather', 'clouds', 'wind', 'life', 'script', 'voice', 'dub', 'seed', 'camera', 'cinematic']);
+export const SCENE_KEYS = Object.freeze(['id', 'look', 'set', 'cast', 'marks', 'props', 'hour', 'weather', 'clouds', 'wind', 'life', 'script', 'voice', 'dub', 'seed', 'camera', 'cinematic']);
 export const SCENE_PART_KEYS = Object.freeze(['mark', 'register', 'style', 'role', 'height']);
 export const CUTS = Object.freeze(['cut', 'fade']);
-export const FILM_LOOKS = Object.freeze(['film', 'anime']);
+export const FILM_LOOKS = studioLooks;
 const WORD = /^[a-z][a-z0-9_-]{0,31}$/;
 const isPlain = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 export const FILM_MANUAL = "manual: get_motion_vocab({ id: 'film-studio' })";
@@ -106,7 +107,7 @@ export function filmErrors(F) {
     if (!isPlain(F.sets)) errs.push('sets: { <id>: <a stored world\'s ref> | { words } | { cube, show } }');
     else for (const [id, V] of Object.entries(F.sets)) errs.push(...setErrors(id, V));
   }
-  if (F.look !== undefined && !FILM_LOOKS.includes(F.look)) errs.push(`look: ${FILM_LOOKS.join(' | ')}`);
+  if (F.look !== undefined && F.look !== 'imperfect-cel' && !FILM_LOOKS.includes(F.look)) errs.push(`look: ${FILM_LOOKS.join(' | ')}`);
   errs.push(...cameraStyleErrors(F.camera));
   errs.push(...renderErrors(F.render));
   if (!Array.isArray(F.scenes) || !F.scenes.length) errs.push('scenes: [{ id, cast: { <who>: { mark? } }, script }], one at least');
@@ -115,6 +116,9 @@ export function filmErrors(F) {
     F.scenes.forEach((S, i) => {
       const at = `scenes[${i}]`;
       if (!isPlain(S)) { errs.push(`${at}: { id, set?, cast, marks?, props?, script, voice?, dub?, seed? }`); return; }
+      if (S.look !== undefined) {
+        try { studioLook(S.look); } catch (err) { errs.push(at + '.' + err.message); }
+      }
       const bad = Object.keys(S).filter((k) => !SCENE_KEYS.includes(k));
       if (bad.length) errs.push(`${at}: a scene takes ${SCENE_KEYS.join(', ')} (not ${bad.join(', ')})`);
       if (typeof S.id !== 'string' || !WORD.test(S.id)) errs.push(`${at}.id: a word (lower case letters, digits, - and _)`);
@@ -194,5 +198,6 @@ const canon = (v) => (Array.isArray(v) ? `[${v.map(canon).join(',')}]` : isPlain
 
 /** What a scene's board is drawn from, hashed (see the header) */
 export function sceneStamp(F, id) {
-  return createHash('sha256').update(canon({ sp: sceneScreenplay(F, id), style: F.style ?? null, grain: F.grain ?? null })).digest('hex').slice(0, 12);
+  const look = sceneLook(F, sceneOf(F, id));
+  return createHash('sha256').update(canon({ ...(look !== 'film' ? { look } : {}), sp: sceneScreenplay(F, id), style: F.style ?? null, grain: F.grain ?? null })).digest('hex').slice(0, 12);
 }
