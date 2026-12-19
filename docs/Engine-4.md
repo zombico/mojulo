@@ -73,3 +73,9 @@ Record elapsed time to first play, agent turns, tool calls, hand-authored fixes,
 ## 02F · Independent world execution
 
 Adopt [the logical PCB boundary](World-Study-02F.md) for the Engine track. The coprocessor advances an identifiable world from commands and simulation ticks. Graphics reads a revision and chooses a view, representation and lighting. It may attach late or remain absent. Rendering has no authority over elapsed simulation time, collision, contacts or material history. This is a logical contract across CPU and GPU work. Test equality of physical history under different observers before promoting a new connection.
+
+## 02G · Graphics ownership
+
+Adopt [logical PCB revision 01](Engine-4-PCB.json) and the [graphics trace](World-Study-02G.md). G has seven responsibilities. Form controls visible geometry and LOD. Surface places pigment and wear. Material response determines how light interacts with the surface. Illumination supplies light. Visibility governs occlusion, shadows and reflections. Medium describes light along the path through the environment. Capture chooses the view and output transform.
+
+These are ownership boundaries. One shader may serve multiple responsibilities. Compile an explicit drawing plan from accepted direction, available bindings and quality constraints. Preserve the distinction between what is packed, bound, executed and measured. Keep the G side of the world boundary read-only. Change the appearance at a held revision before testing the same tick commands in motion.

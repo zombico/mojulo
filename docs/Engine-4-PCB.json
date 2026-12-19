@@ -1,0 +1,104 @@
+{
+  "name": "Mojulo 4.0",
+  "revision": "01",
+  "status": "accepted",
+  "scope": "Engine track · logical ownership",
+  "sections": [
+    {
+      "id": "C",
+      "name": "World coprocessor",
+      "inputs": [
+        "world",
+        "instruction",
+        "elapsed_time"
+      ],
+      "outputs": [
+        "next_world"
+      ],
+      "modules": [
+        "simulation clock",
+        "motion and support",
+        "matter and contact history"
+      ]
+    },
+    {
+      "id": "G",
+      "name": "Graphics",
+      "inputs": [
+        "next_world",
+        "drawing_plan",
+        "view"
+      ],
+      "outputs": [
+        "frame"
+      ],
+      "target": "WebGPU",
+      "modules": [
+        {
+          "id": "form",
+          "owns": "Silhouette, topology and visual LOD"
+        },
+        {
+          "id": "surface",
+          "owns": "Pigment, grain, wear and markings"
+        },
+        {
+          "id": "material_response",
+          "owns": "Roughness, reflectance and transmission"
+        },
+        {
+          "id": "illumination",
+          "owns": "Sun, lamps, emission and indirect light"
+        },
+        {
+          "id": "visibility",
+          "owns": "Occlusion, shadows and reflection"
+        },
+        {
+          "id": "medium",
+          "owns": "Atmosphere, fog and suspended matter"
+        },
+        {
+          "id": "capture",
+          "owns": "Lens, exposure, tone and output transform"
+        }
+      ],
+      "plan": {
+        "inputs": [
+          "accepted_art_direction",
+          "available_bindings",
+          "quality_constraints"
+        ],
+        "evidence": [
+          "available",
+          "packed",
+          "bound",
+          "executed",
+          "measured"
+        ],
+        "require": [
+          "owner",
+          "inputs",
+          "consumer",
+          "fallback",
+          "review",
+          "invariants"
+        ]
+      }
+    }
+  ],
+  "connections": [
+    {
+      "source": "C.next_world",
+      "destination": "G.next_world",
+      "access": "read-only"
+    }
+  ],
+  "invariants": [
+    "C can run without G.",
+    "Rendering a view leaves its world revision unchanged.",
+    "Drawing plans cannot write simulation state.",
+    "Match tick commands when comparing physical histories.",
+    "An unavailable effect is reported explicitly."
+  ]
+}
