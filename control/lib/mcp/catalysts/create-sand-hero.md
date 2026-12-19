@@ -35,7 +35,7 @@ Match time, light and camera. Check lid contact, temples, cheek projection, chin
 
 ## @rehearse
 
-Read direct-sand-performance for the fitted body path. The original Lin comparison remains in scripts/sand-fit/rehearse.mjs. Inspect the walk, neckline and captions. Continue to handoff.
+Read direct-sand-performance for the fitted body path. In a source checkout the original Lin comparison is scripts/sand-fit/rehearse.mjs. Inspect the walk, neckline and captions. Continue to handoff.
 
 ## @handoff
 

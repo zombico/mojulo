@@ -52,7 +52,10 @@ export const USAGE = `Usage:
   mojulo script <name> [args]  run a shipped worker script from the package root:
                                recipes --out|--in <dir>, pack-data / unpack-data <file> (carry the
                                work to the next session), view (games and levels without the
-                               dashboard), bake-world-gi | blender-bake | export-blender (Blender)
+                               dashboard), bake-world-gi | blender-bake | export-blender (Blender),
+                               visual-gate (a handoff against the page), mould | print-bed |
+                               print-latch (print tooling), gripper-study | cartesian-sort |
+                               arm-sort (machine studies), sand-build (figures from image sheets)
 
   [args] forms (combinable; flags win over --json):
     --json <v>       arguments as inline JSON object, @file.json, or - (stdin)

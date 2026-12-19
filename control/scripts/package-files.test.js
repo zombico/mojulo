@@ -53,6 +53,15 @@ describe('package.json files covers what the shipped scripts run', () => {
     expect(names.length).toBeGreaterThan(0);
     for (const name of names) expect(shipped, name).toContain(`scripts/${name}.mjs`);
   });
+
+  // The usage error lists the allowlist; `mojulo --help` is where an agent in a shell reads what a script is for.
+  // A command added to the list and not to the help is one only its author knows about.
+  it('names every `mojulo script` command in the CLI help', () => {
+    const commands = read('scripts/mcp-stdio.mjs').match(/const SCRIPT_COMMANDS = \[([^\]]*)\]/)[1];
+    const names = [...commands.matchAll(/'([\w-]+)'/g)].map((m) => m[1]);
+    const help = read('scripts/mcp-cli.mjs').match(/mojulo script <name> \[args\][\s\S]*?\n\n/)[0];
+    expect(names.filter((name) => !new RegExp(`(^|[^\\w-])${name}([^\\w-]|$)`).test(help))).toEqual([]);
+  });
 });
 
 // A lib module that imports above lib/ (or reads a file there by path) works from a checkout and

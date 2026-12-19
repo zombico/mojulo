@@ -217,9 +217,8 @@ through `create_character({ as: 'hero', spec: { cast, register, tune } })`; its 
             For a Sand armor study, retain the actor's scale, stance, weapon hand and signature
             from the current recipe. Keep the joint and garment plan. Split rigid shells at
             bends. Group unique plates by material, mirror pairs and order one orthographic
-            atlas with the sheet command in scripts/praetor-sand/README.md. Give the face,
-            heraldry and weapon the
-            clearest silhouettes. Fit moving cloth and suspended accessories separately.
+            atlas with `mojulo script sand-build sheet plan.json` (the `assemble-sand-figure`
+            catalyst, stage `sheet`). Give the face, heraldry and weapon the clearest silhouettes. Fit moving cloth and suspended accessories separately.
             Compare a matched view, reverse and guard before requesting a missing profile.
             The standalone Sand player is a visual study. Keep the combat rig as the authority.
 

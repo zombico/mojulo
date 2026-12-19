@@ -7,10 +7,14 @@ import {foreground} from '../lib/graph/jigsaw-sand/field.js';
 
 const planning=process.argv[2]==='sheet';
 const register=process.argv[2]==='register';
-const [source,out,flag]=process.argv.slice(register||planning?3:2);
+// Paths are the caller's: `mojulo script sand-build` runs this from the package root and says where it was called
+// (MOJULO_INVOKE_CWD), as the other script commands read it; run as its own bin, that is the working directory.
+const [given,givenOut,flag]=process.argv.slice(register||planning?3:2);
+const from=process.env.MOJULO_INVOKE_CWD||process.cwd();
+const source=given&&resolve(from,given),out=givenOut&&resolve(from,givenOut);
 if((planning||register)&&out)throw Error('Expected one JSON file for sheet or register');
 if(flag && !['--ladder','--packed'].includes(flag))throw Error('Expected --ladder or --packed');
-if(!source||(!register&&!planning&&!out?.endsWith('.html')))throw Error('Usage: mojulo-sand sheet plan.json | mojulo-sand register plate.json | mojulo-sand plan.json result.html [--ladder|--packed]');
+if(!source||(!register&&!planning&&!out?.endsWith('.html')))throw Error('Usage: mojulo script sand-build sheet plan.json | … register plate.json | … plan.json result.html [--ladder|--packed] (also the mojulo-sand bin)');
 const sourcePlan=JSON.parse(await readFile(source,'utf8')),root=await realpath(dirname(source));
 const {recipe:plan,sheets:requests}=!register&&(planning||sourcePlan.sheets)
   ?planSheets(sourcePlan):{recipe:sourcePlan,sheets:[]};
