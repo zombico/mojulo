@@ -145,7 +145,6 @@ fn coastView(d:vec3f,sky:vec3f)->vec3f{
 `;
 
 export function addAxes(patch){
-  patch("label.textContent='02I  /  WORLD'","label.textContent='02J  /  WORLD'");
   patch('planes:array<vec4f,4>,','planes:array<vec4f,4>, form:vec4f, capture:vec4f,');
   patch('(cycle?16:0)+64','(cycle?16:0)+96');
   patch('@fragment fn skyF(',shore+'\n@fragment fn skyF(');

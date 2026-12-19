@@ -65,7 +65,7 @@ function depictionUI(plans,initial,select,hud){
   };
 }
 
-export function withDepiction(viewer,roleStudy){
+export function withDepiction(viewer,roleStudy,study=roleStudy?"02I":"02H"){
   function patch(key,value){
     if(!viewer.includes(key))throw Error('Missing depiction hook '+key);
     viewer=viewer.replace(key,()=>value);
@@ -77,7 +77,7 @@ export function withDepiction(viewer,roleStudy){
     participantClock.advance(300,i=>({y:i>=150?1:0}));
     stats.attachedAt=participantClock.tick;
   }else if(delayed)await`);
-  patch("label.textContent=delayed?'02F  /  WEBGPU':'02E  /  RUPA'",roleStudy?"label.textContent='02I  /  WORLD'":"label.textContent='02H  /  WORLD'");
+  if(study)patch("label.textContent=delayed?'02F  /  WEBGPU':'02E  /  RUPA'",`label.textContent='${study}  /  WORLD'`);
   // Forward the rest position alongside the displaced surface. No extra mesh bytes.
   patch('@location(5) @interpolate(flat) fd: vec2f };',
     '@location(5) @interpolate(flat) fd: vec2f, @location(6) restMark: vec3f };');

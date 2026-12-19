@@ -59,8 +59,8 @@ export function observeWorld(clock){
     get proxy(){return proxy;},swap(){proxy=!proxy;},
     toggle(){clock.toggle();publish();},switch(){clock.switch();publish();},
     restart(options,extra){clock.restart(options,extra);proxy=false;publish();dirty=true;},
-    walkTo(tick){
-      clock.advance(tick-clock.tick,i=>({y:i>=150?1:0}));
+    walkTo(tick,commands){
+      clock.advance(tick-clock.tick,commands??(i=>({y:i>=150?1:0})));
       publish();dirty=true;
     },
     step(dt,x,y){

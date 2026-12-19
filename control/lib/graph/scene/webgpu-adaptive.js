@@ -168,7 +168,6 @@ function cameraControl(probe,resolve,stats,bar,form,capture,roles,update,setDist
 }
 
 export function addAdaptive(patch){
-  patch("label.textContent='02J  /  WORLD'","label.textContent='02K  /  WORLD'");
   patch("'02J ▴'","'02K ▴'");
   patch('const describeFrame=',`
 let adaptView;

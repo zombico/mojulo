@@ -86,7 +86,7 @@ const floor=`
     if(abs(v.world.z-steps[34].x)<.105){a=mix(a,vec3f(1.,.48,.073),1.-smoothstep(.015,.028,abs(length(xy-cursor.xy)-.48)));}
   }`;
 
-export function withParticipants(viewer,hasTray=false,study=false){
+export function withParticipants(viewer,hasTray=false,study=false,meterSource){
   function patch(key,value){
     if(!viewer.includes(key))throw Error('Missing participant hook '+key);
     viewer=viewer.replace(key,()=>value);
@@ -98,7 +98,7 @@ export function withParticipants(viewer,hasTray=false,study=false){
   before("const SBIN = await (await packAsset(BASE + 'scene.bin')).arrayBuffer();",`
 const participantClock=(${tickClock})((${createWorld})((${worldDefinition})(SC),${mountMemoryRuntime},${mountStride},${sceneryActors},${fits}${hasTray?","+apronSource():""}),
   QS.has('auditWorld')?r=>window.onWorldTick?.(r):null);
-const delayed=${hasTray?"QS.has('headless')"+(study?" || !QS.has('live')":""):"false"};
+const delayed=${hasTray&&!meterSource?"QS.has('headless')"+(study?" || !QS.has('live')":""):"false"};
 if(delayed)await (${beforeGraphics})(participantClock,stats);
 ${check}`);
   before('const SAMPLES = 4, TARGET =',`
@@ -138,5 +138,5 @@ const advanceParticipants=(${controls})(walkers,keys,button,stats,changed=>{
   before('const c0 = performance.now(), dt = Math.min(0.1, (now - last) / 1000);',
     'const worldSeconds=Math.max(0,(now-last)/1000);');
   patch('if (aisleWalk) {','if (SC.participantWorld) {advanceParticipants(worldSeconds);} else if (aisleWalk) {');
-  return hasTray?withTray(viewer):viewer;
+  return hasTray?withTray(viewer,meterSource):viewer;
 }

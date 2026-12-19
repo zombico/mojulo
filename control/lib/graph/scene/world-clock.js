@@ -37,7 +37,8 @@ export function tickClock(world,onTick){
     if(!Number.isSafeInteger(count)||count<0)throw Error('Expected a nonnegative tick count');
     let changed=false;
     for(let i=0;i<count;i++){
-      const {x=0,y=0,switchPilot,toggleGate}=input?.(tick)??{};
+      const {x=0,y=0,switchPilot,toggleGate,addDepth}=input?.(tick)??{};
+      if(addDepth!==undefined&&!world.water?.fill(addDepth))throw Error('Invalid tray addition');
       if(switchPilot)world.switch();
       if(toggleGate)world.toggle();
       changed=world.step(1/60,x,y)||changed;

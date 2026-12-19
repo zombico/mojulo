@@ -63,7 +63,7 @@ function instruments(walkers,stats,hud,delayed){
   }};
 }
 
-export function withTray(viewer){
+export function withTray(viewer,meterSource){
   function patch(k,v){
     if(!viewer.includes(k))throw Error('Missing tray hook '+k);
     viewer=viewer.replace(k,()=>v);
@@ -109,7 +109,7 @@ function streamDepth(){
     }
 `+viewer.slice(j);
   patch('if(wetFloor){rough=.16;}','if(wetFloor){rough=basin[1].w;}');
-  patch('const advanceParticipants=',`const meter=(${instruments})(walkers,stats,QS.get('hud')!=='0',delayed);
+  patch('const advanceParticipants=',`const meter=${meterSource??`(${instruments})(walkers,stats,QS.get('hud')!=='0',delayed)`};
 const advanceParticipants=`);
   patch('advanceParticipants(worldSeconds);','advanceParticipants(meter.paused?0:worldSeconds);');
   patch('if(changed){syncBodies();','if(meter.takeRestore()||changed){syncBodies();');
