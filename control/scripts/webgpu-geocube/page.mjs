@@ -1,3 +1,4 @@
+import { withLocalShadows } from '../../lib/graph/scene/webgpu-local-shadows.js';
 import { actorViewer } from '../../lib/graph/scene/webgpu-cast.js';
 import {waterRuntime} from '../../lib/graph/rupa/water-field.js';
 import {kitSource} from './soil.mjs';
@@ -5,7 +6,7 @@ import {kitSource} from './soil.mjs';
 import { readFileSync, writeFileSync, readdirSync, lstatSync } from 'node:fs';
 import { join } from 'node:path';
 
-export function writePage(root,selection,output,taiji = {},seasons=false,environment){
+export function writePage(root,selection,output,taiji = {},seasons=false,environment,localShadows){
 const names = [...new Set((selection || "").split(","))];
 if (!output || names.some(name => !/^[\w-]+$/.test(name))) throw Error('usage: node standalone.mjs <root> <pack-name[,other]> <output.html>');
 const files = { 'packs/index.json': Buffer.from(JSON.stringify(names)).toString('base64') };
@@ -26,6 +27,7 @@ for (const name of names) {
   }
 }
 let viewer = actorViewer(readFileSync(new URL('./geocube.html', import.meta.url), 'utf8'));
+viewer = withLocalShadows(viewer, localShadows);
 if(environment){
   const {patch}=environment;
   viewer=viewer.replace('const terrainOptions=null;',()=> 'const terrainOptions='+JSON.stringify(environment)+';');
