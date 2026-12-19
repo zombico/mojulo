@@ -95,7 +95,7 @@ export function readerHtml(P, opts) {
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(C.title)}</title><meta name="generator" content="mojulo"><meta name="publication" content="${esc(C.kind)}">
-<style>${pressCss(S, C.title)}${PUBLICATION_CSS}${READER_CSS}${parchmentCss(C.parchment)}</style></head>
+<style>${pressCss(S, C.title)}${PUBLICATION_CSS}${READER_CSS}${parchmentCss(C.parchment, undefined, C.ink)}</style></head>
 <body><main class="rd"><div class="rd-book"><div class="rd-clip"><div class="rd-leaves book"${C.reads === 'rtl' ? ' data-reads="rtl"' : ''}>
 ${body}
 </div></div></div>

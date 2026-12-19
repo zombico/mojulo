@@ -1,5 +1,6 @@
 // Flat analogue of the actor sand tattoo. Accumulate grains in page coordinates,
 // bake once, keep light, type and illustrations independent of the stock.
+import { inkCss } from './ink.js';
 import { mulberry32 } from '../city/plan/dice.js';
 import { encodePng } from '../landscape/surface-textures.js';
 
@@ -7,16 +8,18 @@ export function readParchment(value) {
   if (value === undefined || value === false) return null;
   const spec = value === true ? {} : value;
   if (!spec || typeof spec !== 'object' || Array.isArray(spec) ||
-      Object.keys(spec).some(k => !['seed', 'wear'].includes(k))) {
-    throw Error('publication: parchment takes true, false or { seed, wear }');
+      Object.keys(spec).some(k => !['seed', 'wear', 'sizing'].includes(k))) {
+    throw Error('publication: parchment takes true, false or { seed, wear, sizing }');
   }
   const { seed = 1, wear = 0.55 } = spec;
   if (!Number.isInteger(seed) || seed < 0 || seed > 0xffffffff) throw Error('publication: parchment.seed is a uint32');
   if (!Number.isFinite(wear) || wear < 0 || wear > 1) throw Error('publication: parchment.wear is 0 to 1');
-  return { seed, wear };
+  const { sizing } = spec;
+  if (sizing !== undefined && (!Number.isFinite(sizing) || sizing < 0 || sizing > 1)) throw Error('publication: parchment.sizing is 0 to 1');
+  return { seed, wear, ...(sizing === undefined ? {} : { sizing }) };
 }
 
-function bake({ seed, wear }) {
+export function paperField({ seed, wear, sizing = .25 }) {
   const random = mulberry32(seed), w = 448, h = 608;
   const density = new Float32Array(w * h);
   // A compact, soft footprint lets adjacent deposits merge into a tide mark.
@@ -45,35 +48,41 @@ function bake({ seed, wear }) {
     deposit(side < 2 ? side * w : random() * w, side < 2 ? random() * h : (side - 2) * h,
       4 + random() ** 2 * 64, random() * 22 * wear);
   }
+  const capacity = new Float32Array(w * h), damage = new Float32Array(w * h);
   const rgb = Buffer.alloc(w * h * 3);
   for (let i = 0; i < density.length; i++) {
     const x = i % w, y = Math.floor(i / w);
     const edge = Math.min(x, w - x - 1, y, h - y - 1);
     const d = density[i] + (random() - .5) * 10;
     const stain = wear * (9 + 30 * Math.exp(-edge / 11) + 25 * Math.exp(-edge / 2));
+    // Dark clumps hold more pigment. Surface sizing closes the pores.
+    // A worn edge also exposes more of the deposited pigment.
+    capacity[i] = (1 - sizing) * 1.65 / (1 + Math.exp(-(d - 3) / 2.4));
+    damage[i] = wear * Math.exp(-edge / 24);
     const tone = Math.max(-6, Math.min(78, 2 * Math.round((d * (.6 + wear) + stain) / 2)));
     rgb[3 * i] = 249 - tone;
     rgb[3 * i + 1] = 239 - 1.34 * tone;
     rgb[3 * i + 2] = 211 - 1.68 * tone;
   }
-  return encodePng(rgb, w, h).toString('base64');
+  return { w, h, rgb, capacity, damage, url: `url(data:image/png;base64,${encodePng(rgb, w, h).toString('base64')})` };
 }
 
 // Reader and press are usually exported together. Keep only the last bake.
 let recent;
-function stockUrl(spec) {
-  const { seed, wear } = readParchment(spec);
-  if (recent?.seed !== seed || recent.wear !== wear) {
-    recent = { seed, wear, url: `url(data:image/png;base64,${bake({ seed, wear })})` };
+function stockSheet(spec) {
+  const { seed, wear, sizing } = readParchment(spec);
+  if (recent?.seed !== seed || recent.wear !== wear || recent.sizing !== sizing) {
+    recent = { seed, wear, sizing, ...paperField({ seed, wear, sizing }) };
   }
-  return recent.url;
+  return recent;
 }
 
-export function parchmentCss(spec, printStyle) {
+export function parchmentCss(spec, printStyle, pigment) {
   if (!spec) return '';
-  const stock = stockUrl(spec);
+  const sheet = stockSheet(spec);
   const ink = `
-:root{--stock:${stock}}
+:root{--stock:${sheet.url}}
+${pigment ? inkCss(sheet, pigment, printStyle) : ''}
 :root{--paper:#f1dfb9;--ink:#332316;--muted:#66462f;--accent:#88331e;--rule:#ac8050;--tint:#bf873523}
 figure.plate svg,.illustration svg{mix-blend-mode:multiply}
 .title h1{max-width:95%;margin:0 auto .28em;text-wrap:balance}

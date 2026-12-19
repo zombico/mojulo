@@ -8,7 +8,7 @@
  *   compilePublication(P)  → { title, kind, style, chapters: [{ id, title?, kind, body }] } the blocks set once, for
  *                          both: a plate is drawn once however many ways the book is read
  *
- *   P: { kind, title, subtitle?, by?, style?, cover?, reads?, parchment?, chapters: [{ id?, title?, blocks: [block] }] }
+ *   P: { kind, title, subtitle?, by?, style?, cover?, reads?, parchment?, ink?, chapters: [{ id?, title?, blocks: [block] }] }
  *     cover   its front (cover.js): true, or { props, plate, tagline, archetype, palette }; shown on its first page and
  *             on a level's shelf
  *     reads   'ltr' (the default) or 'rtl': which way its pages turn (a manga reads right to left)
@@ -38,6 +38,7 @@
 import { bookHtml, esc, heading, para, aside, facts, statBlock, rollTable, keyed, plate as pressPlate, lines } from '../book/book-press.js';
 import { readBookStyle } from '../book/book-style.js';
 import { drawnPlate, readPlate } from '../book/drawn-plate.js';
+import { readInk } from './ink.js';
 import { parchmentCss, readParchment } from './parchment.js';
 import { readCover, publicationCover } from './cover.js';
 
@@ -132,9 +133,10 @@ export function readPublication(P) {
   if (!PUBLICATION_KINDS[P.kind]) throw fail(`kind is one of ${PUBLICATION_KIND_IDS.join(', ')}`);
   if (!words(P.title)) throw fail('title is the book\'s name, in words');
   for (const k of ['subtitle', 'by']) if (P[k] !== undefined && !words(P[k])) throw fail(`${k} is words`);
-  for (const k of Object.keys(P)) if (!['kind', 'title', 'subtitle', 'by', 'style', 'cover', 'reads', 'parchment', 'chapters'].includes(k)) throw fail(`${k} is not part of a publication (kind, title, subtitle, by, style, cover, reads, parchment, chapters)`);
+  for (const k of Object.keys(P)) if (!['kind', 'title', 'subtitle', 'by', 'style', 'cover', 'reads', 'parchment', 'ink', 'chapters'].includes(k)) throw fail(`${k} is not part of a publication (kind, title, subtitle, by, style, cover, reads, parchment, ink, chapters)`);
   readCover(P.cover);
   readParchment(P.parchment);
+  if (readInk(P.ink) && !P.parchment) throw fail('ink requires parchment: true or a parchment recipe');
   if (P.reads !== undefined && !['ltr', 'rtl'].includes(P.reads)) throw fail("reads is 'ltr' or 'rtl': which way its pages turn");
   if (P.style !== undefined) { try { readBookStyle(P.style); } catch (e) { throw fail(`style: ${e.message}`); } }
   if (!Array.isArray(P.chapters) || !P.chapters.length) throw fail('chapters is a non-empty list of { id?, title?, blocks }');
@@ -195,7 +197,8 @@ export function compilePublication(P, { res } = {}) {
   const cover = publicationCover(P, { faces: readBookStyle(style).stacks });
   const front = cover ? `<figure class="cover">${cover}</figure>` : `<h1>${esc(P.title)}</h1>${P.subtitle ? `<p class="sub">${esc(P.subtitle)}</p>` : ''}${P.by ? `<p class="mark">${esc(P.by)}</p>` : ''}`;
   return {
-    title: P.title, kind: P.kind, style, ...(P.parchment ? { parchment: readParchment(P.parchment) } : {}), ...(P.reads === 'rtl' ? { reads: 'rtl' } : {}),
+    title: P.title, kind: P.kind, style, ...(P.parchment ? { parchment: readParchment(P.parchment) } : {}), ...(P.ink ? { ink: readInk(P.ink) } : {}),
+    ...(P.reads === 'rtl' ? { reads: 'rtl' } : {}),
     chapters: [
       { id: 'title', kind: 'title', body: front },
       ...P.chapters.map((c, i) => ({ id: c.id ?? `c${i + 1}`, ...(c.title ? { title: c.title } : {}), kind: 'flow', body: setBlocks(c.blocks, ctx) })),
@@ -230,5 +233,5 @@ export const PUBLICATION_CSS = [
 /** The publication on the press: one self-contained page that reads on a screen and prints as a book. */
 export function publicationBook(P, opts) {
   const C = compiled(P, opts);
-  return bookHtml({ title: C.title, style: C.style, chapters: C.chapters }).replace('</style>', `${PUBLICATION_CSS}${parchmentCss(C.parchment, C.parchment && readBookStyle(C.style))}</style>`);
+  return bookHtml({ title: C.title, style: C.style, chapters: C.chapters }).replace('</style>', `${PUBLICATION_CSS}${parchmentCss(C.parchment, C.parchment && readBookStyle(C.style), C.ink)}</style>`);
 }
