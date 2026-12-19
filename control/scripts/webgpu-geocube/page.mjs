@@ -1,3 +1,4 @@
+import {withDepiction} from '../../lib/graph/scene/webgpu-depiction.js';
 import {moveInAisle} from '../../lib/graph/scene/inspection/aisle.js';
 import {withParticipants} from '../../lib/graph/scene/participant-viewer.js';
 import { withLocalShadows } from '../../lib/graph/scene/webgpu-local-shadows.js';
@@ -31,6 +32,10 @@ for (const name of names) {
 let viewer = actorViewer(readFileSync(new URL('./geocube.html', import.meta.url), 'utf8'));
 viewer = withLocalShadows(viewer, localShadows);
 if(walk)viewer=withParticipants(viewer,!!walk.apron,walk.independentStudy===true);
+if(walk?.depictionStudy===true){
+  if(!walk.apron||!walk.independentStudy||!localShadows)throw Error("Depiction study requires an independent tray and local lighting");
+  viewer=withDepiction(viewer);
+}
 if(inspection){
   if(!localShadows) throw Error('Inspection requires local lighting');
   viewer=viewer.replace('// @inspection-motion',()=>moveInAisle.toString());

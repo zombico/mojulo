@@ -1,8 +1,5 @@
-// Called before display encoding. markPos uses the object's rest frame.
-export const depictionWGSL = `
-struct Treatment { planes:array<vec4f,4>, wipe:vec4f, eyes:vec4f, nose:vec4f, cheeks:vec4f, hair:vec4f }
-@group(0) @binding(10) var<uniform> treatment:Treatment;
-fn lumD(c:vec3f)->f32{return dot(c,vec3f(.24,.66,.1));}
+// Shared projected pigment treatment. Supply fibreNoise and a rest position in metres.
+export const pigmentWGSL = `fn lumD(c:vec3f)->f32{return dot(c,vec3f(.24,.66,.1));}
 fn chroma(c:vec3f,gain:f32)->vec3f{
  return max(vec3f(0),mix(vec3f(lumD(c)),c,gain));
 }
@@ -25,7 +22,13 @@ fn paintD(c:vec3f,mark:vec3f,normal:vec3f,pixel:f32)->vec3f{
  let stain=mix(vec3f(.92,.91,1.19),vec3f(1.11,1.02,.9),smoothstep(.12,.74,v));
  return tone*stain+paper*(.022+.042*max(0.,tooth))+.009*vec3f(.3,.42,1.);
 }
-fn depict(c:vec3f,paint:vec3f,n:vec3f,view:vec3f,vis:f32,rough:f32,metal:f32,
+`;
+
+// Called before display encoding. markPos uses the object's rest frame.
+export const depictionWGSL = `
+struct Treatment { planes:array<vec4f,4>, wipe:vec4f, eyes:vec4f, nose:vec4f, cheeks:vec4f, hair:vec4f }
+@group(0) @binding(10) var<uniform> treatment:Treatment;
+${pigmentWGSL}fn depict(c:vec3f,paint:vec3f,n:vec3f,view:vec3f,vis:f32,rough:f32,metal:f32,
  event:vec3f,mark:vec3f,rest:vec3f,pixel:f32,role:i32)->vec4f{
  let w=treatment.planes[role];
  if(all(w==vec4f(0))){return vec4f(c,0.);}
