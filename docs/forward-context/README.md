@@ -38,3 +38,35 @@ At (5, 3), moving the roof in dry weather changed cover without changing direct 
 ## Boundary and next experiment
 
 This branch leaves the installed MCP and CLI untouched. Six hand-authored addresses cover one experiment. The brief, source and saved state can remain independent of this reader. To test transfer, give a fresh caller a second study and ask which observed changes persist after the cause is removed. Track wrong turns, bytes retrieved, unsupported claims and successful edits against the existing orientation tool. Keep expected results outside the starting context.
+
+## Study 02 · Navigate the frozen PCB
+
+Use the JSON with observations or the standalone HTML from [Study 00.5](https://github.com/zombico/mojulo/tree/c958d4738ac6347f26221d1b22204abf8c8737c0/docs/cosmos-composition/pcb). The original HTML embeds the data in one declaration. The reader parses that declaration without running the viewer. The snapshot is an external input. Unset PCB to return to the six coastal addresses.
+
+```sh
+export PCB=/path/to/Mojulo-PCB.html
+node cli.mjs
+node cli.mjs locate "Why is there rain in my world?"
+node cli.mjs inspect card:weather
+node cli.mjs meet card:weather card:geocube
+node cli.mjs meet card:weather card:geocube control/lib/graph/worlds/
+node cli.mjs trace card:weather world-scene.js
+node cli.mjs trace card:geocube world-scene.js
+BUDGET=512 node cli.mjs out world-scene.js
+node cli.mjs in tool:compose_world
+node cli.mjs recall water-contact.js
+node --test *.test.mjs
+unset PCB
+```
+
+In a long-lived host, import readPCB and openPCB from pcb.mjs. Call openPCB(readPCB(text)) once and reuse the returned function with requests like `{op:'meet',id:'card:weather',to:'card:geocube',focus:'control/lib/graph/worlds/'}`. IDs are local to the returned revision. Use full paths for ambiguous suffixes. For any paged result pass its numeric next as OFFSET (JS offset) with the same request until next is null. The 1,600-byte default covers compact JSON excluding the CLI newline. Increase BUDGET when one row cannot fit. The host reads the full snapshot even for small replies.
+
+### What the reader learned
+
+On 3b688c9e, the 515-byte opening response summarizes 10,693 files, 8,818 reported modules, 108 cards and 169 declarations. The snapshot records 216 scan gaps. Of 33,863 links, the reader follows 17,930 card entries, imports, dynamic imports and re-exports after excluding test origins. It skips mentions, text reads and lowering references. Locate ranks matched English tokens by rarity with a preference for cards and exact addresses. It cannot infer missing concepts such as footprints from filenames alone.
+
+Weather and GeoCube shared 3,966 reachable files. The world resolver ranked seventh by combined hops with file ID breaking ties. Limiting candidates to the worlds directory put it first among 118. The prefix filters destinations only. Weather reaches it through compose-world in two steps. GeoCube takes three via sketches and sketch-mint. Its 292 outgoing references reach 229 distinct files. These paths describe source dependencies. They cannot establish that two operations used the same world revision.
+
+Recall lists recorded run names and counts of recorded function names per file. Water contact appeared in Signal Point and GeoCube. The resolver had no observation in the four recordings. An empty result leaves execution unknown. The board includes existing authored routing cards. No new paths or destinations were encoded in the reader.
+
+Next test whether an incoming agent can choose a useful scope without seeing the folder name or receiving the expected destination. Measure bytes read and wrong turns. The checks here exercise software, with no independent agent trial yet.
