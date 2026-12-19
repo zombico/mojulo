@@ -74,7 +74,7 @@ For a pump move, trace affected ports, pipes, supports, contact, nearby clearanc
 
 ## Study order and exit conditions
 
-00. **Distillation.** Trace an ordinary request, classify what to keep, express as knowledge, derive or retire, and attempt a blind handoff. Record a reproducible failure before redesigning a workflow.
+00. **[Distillation](cosmos-composition/README.md) — pilot complete, source edit passed, shared world unproved.** Trace an ordinary request, classify what to keep, express as knowledge, derive or retire, and attempt a blind handoff. Record a reproducible failure before redesigning a workflow.
 01. **Mandala.** Establish one editable world with Rupa. Inventory the available fields. Ask for coastal rain, softer soil except stone, then elapsed drying time. Prove region scope, time units, replay, undo and a blocked edit across a fresh session. Explicitly report unsupported effects.
 02. **Rendrant.** Compose a CPU drawing, inspect a named surface, revise it and prove unrelated regions survived. Review the ladder visually.
 03. **Parity.** Repeat the handoff with different agent capabilities, CLI and MCP. Record which steps depend on vision, tools or prior vocabulary.
