@@ -19,3 +19,9 @@ The snapshots are cumulative. Edit the pass descriptions in passes.json alongsid
 Run `MOJULO_CHROMIUM=/path/to/chromium node scripts/north-reach-2d/render.mjs review-out --review` for the second study. The opening frame is the original final painting. The third frame is a rejected trial. The fourth resumes from the second. The review records decisions made while inspecting rendered images in the session. Replay executes those decisions without running a model.
 
 Detail enlarges the area under discussion. Original compares the selected frame to the first. Compare uses the previous frame.
+
+## Soft brushes
+
+Run `MOJULO_CHROMIUM=/path/to/chromium node scripts/north-reach-2d/render.mjs soft-out --soft` to start with the reviewed painting and replay five additional passes.
+
+The shared softBrush takes an ImageData layer and a picture scale. Use dab for a single oval or stroke for a path of [x,y] pairs. Flow and hardness range from 0 to 1. Angle is in radians. Aspect is the ratio of the second radius to the first. Spacing is a fraction of the radius. Omit colour to sample the starting pixel or supply [r,g,b] in bytes. Pickup mixes in local colour at each dab. This wet brush carries colour within a stroke independently of the finite dry-brush reservoir. Flush the layer with putImageData when finished.
