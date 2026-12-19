@@ -4,7 +4,13 @@
 
 Base [Steel Serpents](https://github.com/zombico/mojulo/commit/4d6e0e449013ac8aaa760c5f81f0709770afc7d5). Discovery evidence [surface coherence](https://github.com/zombico/mojulo/commit/575d0f74924b0462d00d94a816083a5490c930aa). The latter is a reference, not a merged dependency. Its two routing evaluations were still outstanding. The 03A study and Challenger-Doodads.patch are external specimens. Track their source revisions before benchmarking. Do not assume the helpers ship in this checkout.
 
-## Mojulo 4.0 thesis — there is no engine
+## Mojulo 4.0 thesis — a conceptual coprocessor
+
+A visiting agent supplies judgment. Mojulo brings relevant concepts, relations, executable operations, persistent state and observations within reach of that agent. The measure of proximity is what an unfamiliar agent can discover, exercise, inspect and continue with a small amount of context. Additional intelligence should be able to reuse the same instruments without a provider-specific redesign.
+
+The [PCB](cosmos-composition/pcb/) is the evidence map of the inherited implementation. It can inform a new arrangement without obliging a reconstruction to copy today's module boundaries. Treat the original as an executable reference. Preserve observable behaviour and saved work where required. Judge each proposed reconstruction by replaying the same specimens and blind handoffs. A more attractive graph is insufficient.
+
+### There is no engine
 
 Can a specialist leave behind enough knowledge, instruments and feedback for an unfamiliar agent to do competent work, then for another to continue it without a private conversation? This is the test of transferable expertise. Game creation is the first application.
 
@@ -75,6 +81,7 @@ For a pump move, trace affected ports, pipes, supports, contact, nearby clearanc
 ## Study order and exit conditions
 
 00. **[Distillation](cosmos-composition/README.md) — pilot complete, source edit passed, shared world unproved.** Trace an ordinary request, classify what to keep, express as knowledge, derive or retire, and attempt a blind handoff. Record a reproducible failure before redesigning a workflow.
+00.5. **[PCB](cosmos-composition/pcb/).** Inventory the reference revision, label relationships by evidence and overlay real runs. Freeze the original before drawing competing arrangements. Test which decisions a fresh agent can reconstruct from the map and specimens.
 01. **Mandala.** Establish one editable world with Rupa. Inventory the available fields. Ask for coastal rain, softer soil except stone, then elapsed drying time. Prove region scope, time units, replay, undo and a blocked edit across a fresh session. Explicitly report unsupported effects.
 02. **Rendrant.** Compose a CPU drawing, inspect a named surface, revise it and prove unrelated regions survived. Review the ladder visually.
 03. **Parity.** Repeat the handoff with different agent capabilities, CLI and MCP. Record which steps depend on vision, tools or prior vocabulary.
