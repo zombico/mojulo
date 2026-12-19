@@ -235,3 +235,9 @@ For single-colour SVG figures, add `data-ink="mono"` on the root and mark paper
 cutouts with `data-ground=""` on the relevant filled elements. The example dial
 uses both. Explicit SVG fill and stroke attributes then follow the named medium.
 Keep multicolour illustrations unmarked.
+
+## Paint a plate
+
+A block `{ painting: recipe, caption: 'The crossing' }` accepts a standalone
+[Paint 2D session](paint-2d.md). The press and reader share the compiled plate.
+The brush state belongs to the drawing and does not carry between independent blocks.

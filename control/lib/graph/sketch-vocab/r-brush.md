@@ -75,3 +75,11 @@ For browser-sustainable double-dot strokes that preserve the center gap, set
 `print.mode:"stamp"` and `print.mergeMode:"component-trace"`: each dot lane
 merges into one retained trace polygon while both traces share one
 `rBrushStrokeId`.
+
+## Persistent pigment
+
+For a raster painting that carries tip charges across gestures, use the shared
+Paint 2D API in `lib/graph/paint-2d/index.js` or run
+`node scripts/paint-2d.mjs drawing.json drawing.png brush.json` from control.
+See docs/paint-2d.md for the ordered stroke and dip recipe. This is a separate
+paint operation using the same envelope as vector rBrush.

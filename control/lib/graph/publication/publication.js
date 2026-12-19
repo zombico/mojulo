@@ -38,6 +38,8 @@
 import { bookHtml, esc, heading, para, aside, facts, statBlock, rollTable, keyed, plate as pressPlate, lines } from '../book/book-press.js';
 import { readBookStyle } from '../book/book-style.js';
 import { drawnPlate, readPlate } from '../book/drawn-plate.js';
+import { readPainting } from '../paint-2d/index.js';
+import { bakePainting } from '../paint-2d/bake.js';
 import { readInk } from './ink.js';
 import { parchmentCss, readParchment } from './parchment.js';
 import { readCover, publicationCover } from './cover.js';
@@ -54,13 +56,13 @@ export const PUBLICATION_KIND_IDS = Object.freeze(Object.keys(PUBLICATION_KINDS)
 
 export const BLOCKS = Object.freeze({
   h: 'a heading', p: 'a paragraph', note: 'a boxed note', margin: 'a marginal remark', facts: '[[label, value]]', stat: '{ name, pairs, note? }',
-  table: '{ rows: [[left, right]], head?, title? }', entry: '{ n, title, blocks }', plate: 'a drawn plate spec', figure: 'an <svg> another tool made',
+  table: '{ rows: [[left, right]], head?, title? }', entry: '{ n, title, blocks }', painting: 'a 2D brush recipe', plate: 'a drawn plate spec', figure: 'an <svg> another tool made',
   specimen: '{ name, epithet?, plate? | figure?, traits?, body? }', panels: '[{ plate? | figure?, caption?, says? }], a comic\'s page', lines: 'ruled lines, a count',
 });
 /** How a comic page's panels are laid: how many across each row holds. */
 export const PANEL_LAYOUTS = Object.freeze({ full: [1], halves: [1, 1], thirds: [1, 1, 1], strip: [3], split: [1, 2], grid: [2, 2], splash: [1, 3] });
 export const PANEL_LAYOUT_IDS = Object.freeze(Object.keys(PANEL_LAYOUTS));
-const BLOCK_EXTRAS = { p: ['drop'], note: ['label'], plate: ['caption', 'span'], figure: ['caption', 'span'], panels: ['layout'] };
+const BLOCK_EXTRAS = { p: ['drop'], note: ['label'], painting: ['caption', 'span'], plate: ['caption', 'span'], figure: ['caption', 'span'], panels: ['layout'] };
 
 const fail = (m) => new Error(`publication: ${m}`);
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -95,6 +97,7 @@ function readBlocks(blocks, at, depth = 0) {
       if (!(isObj(v) && (words(v.n) || Number.isFinite(v.n)) && words(v.title))) throw fail(`${here}.entry is { n, title, blocks }`);
       readBlocks(v.blocks, `${here}.entry.blocks`, 1);
     }
+    if (kind === 'painting') readPainting(v);
     if (kind === 'plate') { try { readPlate(v); } catch (e) { throw fail(`${here}.${e.message}`); } }
     if (kind === 'figure') readFigure(v, here);
     if (kind === 'specimen') {
@@ -166,6 +169,11 @@ function setBlocks(blocks, ctx) {
     if (b.stat !== undefined) return statBlock(b.stat.name, b.stat.pairs, { note: b.stat.note });
     if (b.table !== undefined) return rollTable(b.table.head ?? '', b.table.rows, { title: b.table.title });
     if (b.entry !== undefined) return keyed(b.entry.n, b.entry.title, setBlocks(b.entry.blocks, ctx));
+    if (b.painting !== undefined) {
+      const { png, w, h } = bakePainting(b.painting);
+      const picture = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" style="mix-blend-mode:normal"><image width="${w}" height="${h}" href="data:image/png;base64,${png.toString('base64')}"/></svg>`;
+      return pressPlate(picture, { caption: b.caption, span: !!b.span });
+    }
     if (b.plate !== undefined) return drawnPlate({ finish: ctx.finish, ...b.plate }, { style: ctx.style, caption: b.caption, span: !!b.span, id: `pl${++ctx.plates}`, ...(ctx.res ? { res: ctx.res } : {}) });
     if (b.figure !== undefined) return pressPlate(bare(b.figure), { caption: b.caption, span: !!b.span });
     const picture = (x) => (x.plate !== undefined
