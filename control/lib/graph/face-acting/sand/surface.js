@@ -16,3 +16,14 @@ export function surfaceRecipe(input) {
   if(typeof grain!=='boolean'||!['preview','portrait'].includes(quality)) throw Error('Use boolean grain and preview or portrait quality');
   return {version,plate,...Object.fromEntries(keys.filter(k=>input[k]!==undefined).map(k=>[k,input[k]])),grain,quality};
 }
+
+// The joined viewer takes its anatomy and hair from the saved hero.
+export function joinedSurface(input) {
+  const surface = surfaceRecipe(input);
+  if (!plates.includes(surface.plate)) throw Error('Choose a built-in Sand plate from ' + plates.join(', '));
+  for (const key of Object.keys(surface)) {
+    if (!['version','plate','quality','grain'].includes(key))
+      throw Error('Set ' + key + ' on the hero face or palette, outside sandSurface');
+  }
+  return surface;
+}

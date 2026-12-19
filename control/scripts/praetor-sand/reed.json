@@ -1,0 +1,9 @@
+{
+  "title": "Reed Keeper",
+  "weapon": "baton",
+  "regalia": {
+    "style": "reed",
+    "stylize": 0.58,
+    "motifs": {"breast":"chevron","guard":"band","greave":"band"}
+  }
+}

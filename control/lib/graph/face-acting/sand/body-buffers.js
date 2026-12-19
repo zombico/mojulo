@@ -32,6 +32,28 @@ export function bodyBuffers(mesh,recipe,skin,options){
      indices.push(used.get(key));
    }
 }
+// The original jaw owns the last neck rings. When replacing that jaw,
+ // continue the neck into the fitted skull in the neck bone's rest frame.
+ const neck=recipe.rig.bones.findIndex(b=>b.id==='neck');
+ const base=recipe.rig.joints.headBase?.at;
+ if(dermis && neck>=0 && base){
+   const start=pos.length/3,cols=64;
+   const rings=[[-108,64,61,-6],[-80,58,57,-6],[-54,52,52,-4],
+     [-30,49,49,-4],[-8,48,48,-6],[16,50,51,-8],[42,52,52,-8]];
+   for(const [row,[z,rx,ry,dy]] of rings.entries()){
+     for(let j=0;j<cols;j++){
+       const a=2*Math.PI*j/cols;
+       const tendon=1+.035*Math.cos(4*a+z*.015);
+       pos.push(base[0]+rx*Math.sin(a)*tendon*.001,base[1]+(ry*Math.cos(a)*tendon+dy)*.001,base[2]+z*.001);
+       weights.push(1,0,0,0);joints.push(neck,0,0,0);
+       colors.push(-2,0,0);
+       if(row){
+         const k=start+row*cols+j,l=start+row*cols+(j+1)%cols;
+         indices.push(k-cols,k,l,l,l-cols,k-cols);
+       }
+     }
+   }
+ }
 const paint={};
 if(dermis){
   const {albedo,page,pageH}=dermis.maps;
@@ -44,7 +66,9 @@ if(dermis){
   }
   const mode=hist.indexOf(Math.max(...hist))||160;
   for(let i=0;i<map.length;i++)map[i]=Math.round(128*Math.min(1.2,Math.max(.65,map[i]/mode)));
-  Object.assign(paint,{map:pack(map),page,pageH});
+  // Uncharted seam corners reference the white tile.
+  for(let i=0;i<map.length;i++)if(albedo[4*i+1]===255)map[i]=128;
+  Object.assign(paint,{map:pack(map),rough:pack(dermis.maps.roughness),page,pageH});
 }
 return {...paint,pos:pack(new Float32Array(pos)),indices:pack(new Uint32Array(indices)),colors:pack(new (dermis?Float32Array:Uint8Array)(colors)),weights:pack(new Float32Array(weights)),joints:pack(new Uint16Array(joints))};
 }

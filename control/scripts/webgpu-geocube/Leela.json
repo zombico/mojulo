@@ -1,0 +1,11 @@
+{
+  "as":"hero",
+  "title":"Leela — long waves",
+  "spec":{
+    "cast":"female","form":"realistic",
+    "face":{"age":44,"scalp":{"style":"long","type":"wavy","part":"centre"},"seed":795,"ethnicity":"dravidian"},
+    "palette":{"Hair":"#39231d","Iris":"#462719","Outer":"#214b50","Rib":"#143337"},
+    "outfit":{"type":"outfit","style":"flight"},
+    "sandSurface":{"plate":"leela","quality":"portrait","grain":true}
+  }
+}

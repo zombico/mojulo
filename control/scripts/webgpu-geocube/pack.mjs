@@ -8,7 +8,7 @@ import {riverUV,waterVelocity} from './channel.mjs';
 //               its indices (u32), and the instances (place, turn, scale: 12 floats each)
 //   scene.json  the meshes, their materials, the draws (a mesh at a run of instances), the lamps, the cameras, the
 //               level's light, and the field's record where the pack has one (its images copied beside)
-// Not carried: the figure (a skinned body). Pure: the pack's bytes, no clock; the sky's clouds by mojulo's own seeded dice.
+// Skinned figures enter the shared vertex stream at clock zero. Pure: the pack's bytes, no clock; the sky's clouds by mojulo's own seeded dice.
 import { readFileSync, writeFileSync, copyFileSync, mkdirSync, existsSync, rmSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -21,9 +21,11 @@ import { bakeRoom } from './room-light.mjs';
 import { windField, windPageChannel, resolveTerrainWind, WIND_TAKERS } from '../../lib/graph/vegetation/wind.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
+import { packCast, actorViewer, smoothCorners } from '../../lib/graph/scene/webgpu-cast.js';
+import { standSkin } from '../../lib/graph/scene/webgpu-skin.js';
 import {bakeCity} from './coast.mjs';
 
-export async function bakePack(PACK, NAME, destination, {roomLight=false, widePlank=false}={}) {
+export async function bakePack(PACK, NAME, destination, {roomLight=false, widePlank=false,cast}={}) {
 const readPlank = widePlank ? (await import('./plank.mjs')).packedPlank : null;
 if (!/^[a-zA-Z0-9_-]+$/.test(NAME)) throw Error('Expected a simple pack name');
 const ROOT = path.resolve(destination || 'webgpu-geocube'), OUT = path.join(ROOT, 'packs', NAME);
@@ -35,8 +37,25 @@ const HO = G.scenes[0].extras?.['moj:handoff'] || {}, F = H.field || null;
 const current=F?.dressing?.motion;
 const flowUV=current?.mouths||current?.fall?waterVelocity(current):riverUV(current?.line);
 
-const SIZE = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4 };
+const SIZE = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4, MAT4: 16 };
 function read(i) {
+  const acc = G.accessors[i];
+  // scene-gltf emits sparse expression and joint-correction targets.
+  if (acc.bufferView == null || acc.sparse) {
+    const width = SIZE[acc.type], out = new Float64Array(acc.count * width);
+    if (acc.bufferView != null) throw Error('Expected zero-based morph target');
+    if (acc.sparse) {
+      const { count, indices, values } = acc.sparse;
+      const offset = a => (G.bufferViews[a.bufferView].byteOffset || 0) + (a.byteOffset || 0);
+      const ids = offset(indices), data = offset(values);
+      if (indices.componentType !== 5125 || acc.componentType !== 5126) throw Error('Unexpected handoff morph encoding');
+      for (let j = 0; j < count; j++) {
+        const id = BIN.readUInt32LE(ids + j * 4);
+        for (let k = 0; k < width; k++) out[id * width + k] = BIN.readFloatLE(data + 4 * (j * width + k));
+      }
+    }
+    return out;
+  }
   const a = G.accessors[i], v = G.bufferViews[a.bufferView], n = SIZE[a.type], at = (v.byteOffset || 0) + (a.byteOffset || 0);
   const [bytes, get, norm] = a.componentType === 5126 ? [4, (o) => BIN.readFloatLE(o), 1] : a.componentType === 5125 ? [4, (o) => BIN.readUInt32LE(o), 1] : a.componentType === 5123 ? [2, (o) => BIN.readUInt16LE(o), a.normalized ? 65535 : 1] : [1, (o) => BIN.readUInt8(o), a.normalized ? 255 : 1];
   const stride = v.byteStride || bytes * n, out = new Float64Array(a.count * n);
@@ -59,6 +78,10 @@ const image = (ti) => {
   return images.get(src);
 };
 
+const skins = new Map(), stands={...H.stands};
+for(const [id,spec] of Object.entries(cast?.mesh??{})){
+  if(spec.clip)stands[id]=id+':'+spec.clip;
+}
 const plantH = new Map();
 const leafSum = [0, 0, 0, 0];                                       // the crowns' colours, summed: the pack's own leaf green
 const chunks = [], indices = [], meshes = [], materials = [], matAt = new Map(), skipped = [];
@@ -93,13 +116,29 @@ G.nodes.forEach((nd, ni) => {
   }
   if (nd.mesh == null) return;
   const name = nd.name.replace(/:0$/, '');
-  if (parent.get(ni) !== root || nd.skin != null) { skipped.push(nd.name); return; }
+  let transform = nd, skin;
+  if (nd.skin != null && parent.get(parent.get(ni)) === root) {
+    const wrapper = parent.get(ni);
+    if(cast?.omit?.includes(G.skins[nd.skin].name.replace(/:skin$/,'')))return;
+    if (!skins.has(nd.skin)) skins.set(nd.skin, standSkin(G, read, parent, wrapper, nd.skin, stands));
+    skin = skins.get(nd.skin);
+    const prop = nd.extras?.['moj:prop'];
+    if (prop && !prop.clips.includes(skin.clip)) return;
+    transform = G.nodes[wrapper];
+    const placement = cast?.mesh?.[skin.figure];
+    if(placement){
+      const {at,yaw}=placement;
+      transform={...transform,...(at?{translation:at}:{}),...(yaw!=null?{rotation:[0,0,Math.sin(yaw/2),Math.cos(yaw/2)]}:{})};
+    }
+  } else if (parent.get(ni) !== root || nd.skin != null) { skipped.push(nd.name); return; }
   const copied = sets.get(name), scattered = stoneVariants.has(name);
   if (!copied && !scattered && templates.some((t) => name.startsWith(t)) && F) { skipped.push(nd.name); return; }   // a set's shape nothing places here (the grass tuft: the page grows its own)
   const prims = G.meshes[nd.mesh].primitives;
   prims.forEach((p, pi) => {
     const mat = G.materials[p.material], f = mat.pbrMetallicRoughness?.baseColorFactor || [1, 1, 1, 1];
     const P = read(p.attributes.POSITION), N = p.attributes.NORMAL != null ? read(p.attributes.NORMAL) : null, C = p.attributes.COLOR_0 != null ? read(p.attributes.COLOR_0) : null, T = p.attributes.TEXCOORD_0 != null ? read(p.attributes.TEXCOORD_0) : null;
+    if(N && skin && cast?.mesh?.[skin.figure]?.smooth)smoothCorners(P,N);
+    const bind = skin?.deform(ni, p, P, N);
     // (a cliff's blend of grounds, a share a vertex: the rock's, the scree's, the soil's; the two spare bytes carry the last two)
     const SP = mat.extras?.mojulo?.terrain && p.attributes._SPLAT != null ? read(p.attributes._SPLAT) : null;
     const cs = C ? SIZE[G.accessors[p.attributes.COLOR_0].type] : 0, I = p.indices != null ? read(p.indices) : null, count = I ? I.length : P.length / 3;
@@ -119,14 +158,27 @@ G.nodes.forEach((nd, ni) => {
         const uv=flowUV(P[v*3],P[v*3+1]);
         if(uv){buf.writeFloatLE(uv[0],20);buf.writeFloatLE(uv[1],24);}
       }
-      const key = buf.toString('latin1');
+      const key = bind ? v : buf.toString('latin1');
       let at = seen.get(key);
       if (at == null) { at = seen.size; seen.set(key, at); mine.push(Buffer.from(buf)); }
       indices.push(at);
     }
+    if(bind){
+      // Welding by posed position loses coincident vertices on different joints.
+      const data=new Float32Array(seen.size*16);
+      for(const [v,i] of seen){
+        const k=16*i;
+        data.set(bind.positions.subarray(v*3,v*3+3),k);
+        data[k+3]=base+i;
+        data.set(bind.normals?.subarray(v*3,v*3+3)??[0,0,1],k+4);
+        data.set(bind.joints.subarray(v*4,v*4+4),k+8);
+        data.set(bind.weights.subarray(v*4,v*4+4),k+12);
+      }
+      skin.blocks.push(data);
+    }
     chunks.push(Buffer.concat(mine)); vertexCount += seen.size;
     const mi = material(p.material, name), M = materials[mi];
-    const t = nd.translation || [0, 0, 0], q = nd.rotation || [0, 0, 0, 1], s = nd.scale || [1, 1, 1];
+    const t = transform.translation || [0, 0, 0], q = transform.rotation || [0, 0, 0, 1], s = transform.scale || [1, 1, 1];
     const far = Math.max(hi[0] - lo[0], hi[1] - lo[1]) * Math.max(s[0], s[1]) > 300 || M.cloud;
     // (a plant's height, its wood's and its crown's together: what the wind bends it over)
     const plant = /^form:flora:\d+:[^:]+/.exec(name)?.[0]; if (plant) plantH.set(plant, Math.max(plantH.get(plant) || 0, hi[2]));
@@ -245,10 +297,12 @@ if (field) {
 const where = field || !lights.length ? 'outside' : 'inside';
 const air = Object.fromEntries(Object.entries(ATMOSPHERE.kinds).map(([k, v]) => [k, { ...v[where], glow: v.glow, contrast: ATMOSPHERE.contrast }]));
 const out = {
+  performance:packCast(OUT,cast,skins),
+  ...(skins.size ? { figures: [...skins.values()].map(({ figure, clip }) => ({ figure, clip })) } : {}),
   clouds, air, wind, understory: under,
   title: H.title, vertexBytes: V.length, indexBytes: I32.length, instanceBytes: INST.length, instances: rows.length,
   meshes, materials, draws: draws.filter((d) => d.count), lights, bounds, field, sea: H.sea?.read || null,
-  environment: HO.environment || {},
+  environment: {...HO.environment,...cast?.lighting},
   ...(HO.particleStyle ? { particleStyle: HO.particleStyle } : {}),
   cameras: (HO.markers || []).filter((m) => m.kind === 'camera').map((m) => ({ name: m.name.replace('camera:', ''), at: m.at, look: m.look, yfov: m.yfov })),
   spawn: (HO.markers || []).find((m) => m.kind === 'spawn')?.at || null,
@@ -261,9 +315,9 @@ if (roomLight && !out.coast) {
 writeFileSync(path.join(OUT, 'scene.bin'), Buffer.concat([V, I32, INST]));
 writeFileSync(path.join(OUT, 'scene.json'), JSON.stringify(out));
 // (the page beside the packs, and the list of them it offers)
-copyFileSync(path.join(HERE, 'geocube.html'), path.join(ROOT, 'geocube.html'));
+writeFileSync(path.join(ROOT, 'geocube.html'),actorViewer(readFileSync(path.join(HERE,'geocube.html'),'utf8')));
 const INDEX = path.join(ROOT, 'packs', 'index.json'), names = existsSync(INDEX) ? JSON.parse(readFileSync(INDEX, 'utf8')) : [];
 if (!names.includes(NAME)) names.push(NAME);
 writeFileSync(INDEX, JSON.stringify(names));
-return { name: NAME, vertices: V.length / 28, triangles: indices.length / 3, meshes: meshes.length, materials: materials.length, textures: images.size, draws: out.draws.length, instances: rows.length, lights: lights.length, field: field ? `${field.nx}x${field.ny}` : null, grass: !!field?.grass, stones: field?.stones?.classes.length || 0, roomLight: !!out.roomLight, shorelineSegments: out.coast?.segments, water: field?.water ?? out.coast?.z, sceneMB: +((V.length + I32.length + INST.length) / 1048576).toFixed(2), skipped: skipped.length, cams: out.cameras.map((c) => c.name).join(',') };
+return { name: NAME, vertices: V.length / 28, triangles: indices.length / 3, meshes: meshes.length, materials: materials.length, textures: images.size, draws: out.draws.length, instances: rows.length, lights: lights.length, field: field ? `${field.nx}x${field.ny}` : null, grass: !!field?.grass, stones: field?.stones?.classes.length || 0, roomLight: !!out.roomLight, shorelineSegments: out.coast?.segments, water: field?.water ?? out.coast?.z, sceneMB: +((V.length + I32.length + INST.length) / 1048576).toFixed(2), skipped: skipped.length, ...(out.figures ? { figures: out.figures } : {}), cams: out.cameras.map((c) => c.name).join(',') };
 }

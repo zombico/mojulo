@@ -3,6 +3,22 @@
 body{margin:0;background:#151618;color:#efe6d7;font:15px system-ui}main{margin:2.5vw auto;width:min(94vw,1740px)}header,nav,footer{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}h1{font:42px Georgia;margin:0}small{font:13px monospace;letter-spacing:2px;color:#dfa980}nav{justify-content:flex-start;margin:24px 0 16px}select,button{padding:7px 12px;background:#242529;color:inherit;border:1px solid #64615b;border-radius:18px;font:inherit}input,select,button{accent-color:#dca87e;vertical-align:middle;cursor:pointer}canvas{display:block;width:100%;cursor:grab;touch-action:none;background:#27272a}section{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;margin:14px 0}article{font:26px Georgia}article select{display:block;margin:8px auto;font:15px system-ui}footer,details{font-size:13px;color:#bdb5a9;margin-top:15px}output{display:inline-block;width:38px} @media(max-width:700px){input{width:90px}article{font-size:18px}article select{font-size:12px;padding:5px;max-width:28vw}h1{font-size:28px}nav{gap:10px}}
 </style>
 <style>main{max-width:960px}canvas{border-radius:8px}#clock{flex:1}nav{margin:14px 0}#caption{text-align:center;min-height:2.5em;white-space:pre-line;font:22px Georgia;margin:12px 0}label{white-space:nowrap}#play{min-width:86px}</style>
+<style>
+body{background:#0e141a;color:#f2ecdf}
+main{margin:18px auto 26px;width:min(95vw,960px,calc((100vh - 240px)*1.39));min-width:min(95vw,540px)}
+canvas{border-radius:12px}
+h1{font-size:clamp(24px,3.5vw,38px)}
+header small{font:11px system-ui;letter-spacing:1.5px;color:#e3bb89}
+nav{margin:12px 0;gap:12px;font:13px system-ui}
+nav label{display:inline-flex;gap:6px;align-items:center}
+button,select{background:#202b35;border-color:#374452}
+#play{background:#ebc394;color:#1e2630;border:none;font-weight:bold}
+#caption:empty{display:none}
+#zoom{order:-1}
+input[type=range]{width:105px}
+#clock{min-width:90px}
+#time{font:12px ui-monospace,monospace}
+</style>
 <main><header><h1 id="title">Performance</h1> <select hidden aria-label="Actor" id="actor"></select><small id="credit">MOJULO    /    SAND</small></header>
 <nav><button id="play">Play</button><input aria-label="Time" type="range" min="0" step="any" value="0" id="clock"><span id="time"></span></nav>
 <header style="margin:0 0 10px"><small>SURFACE　<span id=stats1></span></small></header><canvas width=960 height=690></canvas>
@@ -13,12 +29,15 @@ body{margin:0;background:#151618;color:#efe6d7;font:15px system-ui}main{margin:2
 window.addEventListener('error',e=>document.getElementById('status').textContent=e.message);
 </script>
 <script type=module>
-const $=id=>document.getElementById(id),cv=document.querySelector('canvas'),gl=cv.getContext('webgl2',{antialias:false,stencil:true,preserveDrawingBuffer:true});
+const $=id=>document.getElementById(id);
+let cv=document.querySelector('canvas');
+const gl=cv.getContext('webgl2',{antialias:false,stencil:true,preserveDrawingBuffer:true,premultipliedAlpha:false});
+/*FITTED_GPU*/
 if(!gl)throw Error('WebGL 2 is required for this portrait.');
 
 const {actor,track,cues,orbitData,texture,tattoo,fibres,rig,title}=/*SAND_PAYLOAD*/;
 const actors=[actor],orbit=[orbitData],maps=[tattoo],skinRecipes=[actor.stats],cast=[];let subject=0,packed;
-$('title').textContent=title;
+$('title').textContent=actor.name+'  /  '+title;
 if(!actor.grain){$('grain').checked=false;$('grain').disabled=true;}
 const img=new Image();img.src='data:image/jpeg;base64,'+texture;await img.decode();
 const unpack=s=>{let r=atob(s),a=new Uint8Array(r.length);for(let i=0;i<r.length;i++)a[i]=r.charCodeAt(i);return a};
@@ -290,7 +309,7 @@ float au(int i,float x){return mix(facialAU[i].x,facialAU[i].y,smoothstep(-8.,8.
 float bell(float a){return exp(-a*a);}
 uniform vec4 mouth;uniform float baseLine;uniform vec3 socket;uniform vec4 lidProfile;uniform float refined;uniform vec4 life;uniform float detail;uniform vec3 pose;uniform float original;
 uniform vec4 ctrl;uniform float dots;uniform int style;
-uniform sampler2D bodyMap;uniform vec4 framing;in vec3 P,N,C,rest;in float K,J;out vec4 outColor;
+uniform sampler2D bodyMap;uniform vec4 framing;in vec3 P,N,C,rest;in float K,J;layout(location=0) out vec4 outColor;layout(location=1) out vec4 fragmentDepth;
 float hash(vec3 v){vec3 p=fract(v*.1031);p+=dot(p,p.yzx+33.33);return fract((p.x+p.y)*p.z);}
 vec2 tri(vec2 a){return abs(fract(a*.5)*4.-2.)-1.;}
 uniform vec4 sourceEye;  // atlas x, y, half pupil span and nostril line
@@ -349,6 +368,8 @@ float grainInk(vec3 q,float part){
  return texture(tattooMap,at/vec2(1024.,768.)).r-128./255.;
 }
 void main(){
+float depth=gl_FragCoord.z*255.;
+fragmentDepth=vec4(floor(depth)/255.,fract(depth),0.,1.);
 if(K>11.5){
    vec2 st=gl_FragCoord.xy/vec2(960.,690.);
    vec2 world=P.xy*vec2(960./690.,1.)/framing.z-framing.xy;
@@ -369,7 +390,7 @@ if(K>11.5){
    bool skin=C.r<0.;
    vec3 col=C;
    if(skin){
-     float gain=texture(bodyMap,C.gb).r*255./128.;
+     float gain=C.r< -1.5?.88:texture(bodyMap,C.gb).r*255./128.;
      col=mix(skinTone,cheekTone,.58)*gain;
    }
    if(clay>.5)col=vec3(.78,.72,.65);
@@ -755,7 +776,7 @@ function buffer(){
  return {va,b,ib}
 }
 function upload(mesh,a,f){gl.bindVertexArray(mesh.va);gl.bindBuffer(gl.ARRAY_BUFFER,mesh.b);gl.bufferData(gl.ARRAY_BUFFER,a,gl.STATIC_DRAW);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,f,gl.STATIC_DRAW);mesh.size=f.length}
-let seed=11;function rand(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
+
 // The lip centreline is measured in the source atlas, left to right at 5px intervals.
 
 const lips=actors.map(a=>[a.marks.chR[0]]);
@@ -815,222 +836,16 @@ async function load(i){
  let mesh=buffer();upload(mesh,v.subarray(0,n*10),f);cast[i]=({v,f,mesh,n,tex,hair:buffer(),r:unpack(packed[2]),style:-1})
  }
 
-let radii;
-const pi=Math.PI,{sin,cos,abs,sqrt,atan2,hypot,max,min}=Math;
-function scalp(a,e){
- const x=(a*96/pi+384)%192,y=Math.min(95.999,max(0,e*96/pi+48)),i=x|0,j=y|0,s=x-i,t=y-j,k=j*192+i,l=j*192+(i+1)%192;
- return .5*((1-t)*(radii[k]*(1-s)+radii[l]*s)+t*(radii[k+192]*(1-s)+radii[l+192]*s))
-}
-function hairline(a,mode,spec){
- const {abs,sin,cos,exp}=Math;
- const seed=spec.seed*.13,u=abs(a),parted=mode===1||mode===2;
- const recede=spec.hairRecession??Math.max(0,Math.min(1,(spec.age-28)/43))*(parted?.4:1);
- const peak=spec.hairPeak??(mode===0?1.4:2.1);
- const heights=[77,78,81,80,69,49,35,12,18,23,8,-19,-34,-39];
- const angles=[0,.18,.41,.60,.78,.93,1.06,1.18,1.32,1.55,1.88,2.14,2.63,Math.PI];
- let j=1;while(j<angles.length-1&&u>angles[j])j++;
- const t=(u-angles[j-1])/(angles[j]-angles[j-1]);
- const h=heights[j-1]+(heights[j]-heights[j-1])*t;
- const temple=exp(-(((u-.68)/.32)**2));
- return h+(parted?-4:0)*exp(-u*u)+recede*(5*exp(-u*u)+11*temple)
-   -peak*exp(-(((a-.033*sin(seed))/.12)**2))
-   +1.55*sin(7*a+seed)+.96*sin(17*a-seed)+.53*cos(39*a+seed)+.32*sin(73*a);
-}
-function latitude(a,height,scalp){
- let lo=-1.25,hi=1.53;
- for(let n=0;n<12;n++){
-   const e=(lo+hi)/2;
-   if(10+scalp(a,e)*Math.sin(e)<height)lo=e;else hi=e;
- }
- return (lo+hi)/2;
-}
-function hairVolume(mode,spec,scalp,rand,vertex,triangle,point,finishMass=()=>{}){
- const {sin,cos,abs,PI,exp,sqrt,max,min}=Math;
- const parted=mode===1||mode===2,curly=mode===0||mode===4;
- const phase=spec.seed*.31,part=mode===1?-.17:.035;
- const smooth=t=>{t=min(1,max(0,t));return t*t*(3-2*t)};
- const line=a=>hairline(a,mode,spec);
- // A continuous shell with raised lobes on either side of the part.
- // Taper into skin at the roots and clear the upper ear.
- function dome(a,e,low){
-   const x=sin(a)*cos(e),y=cos(a)*cos(e),z=sin(e);
-   const depth=(e-low)*95;
-   const rise=smooth(depth/17);
-   const split=parted?exp(-(((x-part)/.047)**2))*smooth((y+.68)*2):0;
-   const ridge=sin(x*22+z*6+phase)+.58*sin(y*19+x*7+phase);
-   const fullness=curly?1.35+9*max(0,z)**3:parted?6+4*z+y:4+5*z+2*y;
-   const crown=1.7*sin(x*9+y*3+phase)*cos(z*5);
-   const height=max(1,fullness+ridge*(curly?1.45:1)+crown)*(1-.58*split);
-   const R=scalp(a,e)-1.15+rise*(height+1.6);
-   const g=(.53+.16*rise+.055*ridge)*(1-.34*split);
-   return [x*R,y*R,z*R+10,x,y,z,g,rise,1];
- }
- function grid(cols,rows,sample){
-
-   for(let i=0;i<=cols;i++){
-     const column=sample(i/cols);
-     for(let j=0;j<=rows;j++){
-       const h=vertex(...column(j/rows)),stride=rows+1;
-       if(i&&j){triangle(h-stride-1,h-stride,h);triangle(h-stride-1,h,h-1)}
-
-     }
-   }
-
- }
- grid(104,19,t=>{
-   const a=(t*2-1)*PI,low=latitude(a,line(a)+2,scalp);
-   return v=>dome(a,low+(PI/2-low)*v,low);
- });
- // Back and side locks share a wavy sheet underneath the individual strands.
- if(parted)for(const side of [-1,1])grid(38,17,t=>{
-   const a=.92+t*(PI-.92),phi=side*a;
-   const wave=mode===2?1:.25;
-   return v=>{
-     const e=max(0,1.1-v*2.6),f=max(0,(v-1.1/2.6)/(1-1.1/2.6));
-     const flow=a*22+phase+f*4;
-     const R=scalp(phi,e)+11+2.2*sin(flow)+1.1*cos(2.7*flow);
-     const radius=R*cos(e)+wave*8*sin(f*10+a*2)*f+wave*7*f;
-     const end=(mode===2?-174:-69)+10*cos(13*a)+13*(1.4-a);
-     return [radius*sin(phi)+side*3*f,radius*cos(phi)+12*f,10+R*sin(e)+(end-10)*f,
-       sin(phi),cos(phi),sin(e),.56+.12*sin(flow),f,2];
-   }
- });
- finishMass();
- // Irregular little families of fine hairs bridge the visible leading edge.
- for(let group=0;group<148;group++){
-   const root=(rand()*2-1)*1.36;
-   const slope=parted?Math.sign(root-part)*.13:.048+.092*sin(root*6+phase);
-   for(let strand=0;strand<3;strand++){
-     const a=root+.034*(rand()-.5),e=latitude(a,line(a)+rand()*7-2.5,scalp);
-     const len=(curly?.055:.115)*(.32+rand()),drift=slope*(.5+rand()*.65);
-     const g=.63+.7*rand(),w=.11+.2*rand();
-     for(let j=0;j<=5;j++){
-       const t=j/5,b=a+drift*t,h=e+len*t;
-       const R=scalp(b,h)-.52+sin(2.75*t)*(1.3+t*1.8)+t*3.1;
-       const x=sin(b)*cos(h),y=cos(b)*cos(h),z=sin(h);
-       point(j,x*R,y*R,z*R+10,x,y,z,cos(b),-sin(b),-.22,w*(.42+.62*sin(PI*t)),g,t,true);
-     }
-   }
- }
-}
-function finishLocks(mode,spec,scalp,point,rand){
- const {sin,cos}=Math;
- const phase=spec.seed*.31,wavy=mode===2;
- if(mode===1||wavy)for(const side of [-1,1])for(let h=0;h<42;h++){
-   const base=.93+(h+rand())/42*2.17;
-   const curl=(rand()-.5)*(wavy?17:10),drop=rand()*11;
-   for(let k=0;k<4;k++){
-     const a=base+(rand()-.5)*.061,phi=side*a,fx=sin(phi),fy=cos(phi);
-     const reach=drop+rand()*9,spread=(rand()-.5)*6,shine=.59+.63*rand();
-     const end=(wavy?-174:-69)+10*cos(13*a)+13*(1.4-a);
-     for(let j=0;j<=7;j++){
-       const t=j/7,f=(wavy?.72:.58)+(wavy?.28:.42)*t;
-       const flow=a*22+phase+f*4;
-       const R=scalp(phi,0)+11+2.2*sin(flow)+1.1*cos(2.7*flow);
-       const rad=R+(wavy?1:.25)*(8*sin(f*10+a*2)*f+7*f)-1.6+3*t+curl*t*t;
-       const x=rad*fx+side*3*f+fy*spread*t*t;
-       const y=rad*fy+12*f-fx*spread*t*t;
-       const z=10+(end-10)*f-reach*t*t;
-       point(j,x,y,z,fx,fy,0,fy,-fx,0,.41*(1-.97*t*t),shine,t);
-     }
-   }
- }
- // Small, swept-back temple locks. Keep them above the ear.
- for(const side of [-1,1])for(let h=0;h<32;h++){
-   const root=side*(.79+rand()*.39),len=6+rand()*11;
-   const low=latitude(root,hairline(root,mode,spec)+4+rand()*5,scalp);
-   const drift=.05+rand()*.12,shade=.55+rand()*.46;
-   for(let j=0;j<=6;j++){
-     const t=j/6,b=root+side*drift*t,e=low-t*len*.009;
-     const r=scalp(b,e)-.72+2.4*sin(t*2.25)+t;
-     const x=sin(b)*cos(e),y=cos(b)*cos(e),z=sin(e);
-     point(j,x*r,y*r,10+z*r,x,y,z,cos(b),-sin(b),.12,.26*(1-.98*t*t),shade,t,true);
-   }
- }
-}
-function boundary(a){
- let u=abs(a),x=[0,.26,.61,.88,1.04,1.19,1.38,1.62,1.91,2.18,2.6,3.15],y=[68,72,79,69,46,14,19,26,11,-24,-38,-44];
- for(let j=1;j<x.length;j++)if(u<=x[j]){
- let f=(u-x[j-1])/(x[j]-x[j-1]);return y[j-1]+(y[j]-y[j-1])*f*f*(3-2*f)+1.7*sin(a*12)+1.15*sin(a*25)+.72*sin(49*a)
- }}
-
-const arr=new Float32Array(1150000),indices=new Uint32Array(350000);
-function groom(i,mode,tips){const cheap=true;
- let original=cast[i];
+/*SAND_HAIR*/
+function groom(i,mode,tips){
+ const original=cast[i];
  if(tips&&!original.reduced)original.reduced={hair:buffer(),r:original.r,style:-1};
- const spec=actors[i].spec;
- const line=a=>cheap?hairline(a,mode,spec):boundary(a);
- let strands=0;
- let person=tips?original.reduced:original;if(person.style==mode)return person;person.style=mode;radii=person.r;seed=1291+mode*371+spec.seed*55;
- let k=0,idx=0;
- function point(j,x,y,z,nx,ny,nz,dx,dy,dz,w,g,t,root=false){
- if(tips)w*=(mode===0||mode===4)?1.12-.87*Math.pow(t,10):1-.93*Math.pow(t,5);if(!j)strands++;let h=k/10;
- for(let m of [-w,w]){arr[k++]=x+m*dx;arr[k++]=y+m*dy;arr[k++]=z+m*dz;arr[k++]=nx;arr[k++]=ny;arr[k++]=nz;arr[k++]=g;arr[k++]=t;arr[k++]=root?-1:0;arr[k++]=4}
- if(j){indices[idx++]=h-2;indices[idx++]=h-1;indices[idx++]=h;indices[idx++]=h;indices[idx++]=h-1;indices[idx++]=h+1}
- }
-
- function vertex(...data){const h=k/10;arr.set(data,k);k+=9;arr[k++]=4;return h}
- function triangle(a,b,c){indices[idx++]=a;indices[idx++]=b;indices[idx++]=c}
- if(cheap&&mode!==5)hairVolume(mode,spec,scalp,rand,vertex,triangle,point,()=>{person.massCount=idx});
- else person.massCount=0;
- if(mode!=5)for(let h=0;h<(tips?(mode===0?3910:mode===4?3050:1480):(mode===0?5050:3850));h++){
- let a=(rand()*2-1)*pi,e=Math.asin(rand()*1.84-.84),r=scalp(a,e),lim=line(a);
- let dist=r*sin(e)+10-lim;if(dist<rand()*6-2)continue;
- let x=sin(a)*cos(e),y=cos(a)*cos(e),z=sin(e),front=max(0,y),top=max(0,z),back=max(0,-y);
- let vx=.46*front+.17*sin(a*9+e*5)+.25*(rand()-.5),vy=-.96,vz=.58*front-.72*back-.49*abs(x)+.17*rand();
- if(mode==1||mode==2){
- let part=mode==1?-.17:.03;
- let sg=x>part?1:-1;
- vx=sg*.90+.08*sin(5*a);vy=-.58+.08*sin(a);vz=-.64*abs(x)+.37;
- }
- let d=x*vx+y*vy+z*vz;vx-=x*d;vy-=y*d;vz-=z*d;
- let mag=hypot(vx,vy,vz)||1;vx/=mag;vy/=mag;vz/=mag;
- let bx=y*vz-z*vy,by=z*vx-x*vz,bz=x*vy-y*vx;
- let vol=.7+rand()*.5,w=.52+rand()*.49,g=.54+rand()*.81+.14*sin(a*25);
- let phase=rand()*2*pi;
- if(mode==0||mode==4){
- let full=mode==4,fade=max(.08,min(1,dist/32)),length=full?(18+16*top+6*sin(a*6+e*7))*vol:(2+22*top*top+1.7*rand())*vol;
- length*=.13+.87*fade;if(cheap)length=length*1.05+2.2*fade;let curl=(full?5.6:3.2)*min(1,length/12);
- for(let j=0;j<=11;j++){
- let t=j/11,ph=phase+t*10.5,q=curl*sin(ph),b=curl*cos(ph),R=r-1+t*length+1.45*sin(t*5+phase);
- point(j,x*R+q*bx+b*vx,y*R+q*by+b*vy,z*R+q*bz+b*vz+10,x+bx*sin(ph)*.56,y+by*sin(ph)*.56,z+bz*sin(ph)*.56,bx*cos(ph)+vx*sin(ph),by*cos(ph)+vy*sin(ph),bz*cos(ph)+vz*sin(ph),w*(1-.78*t*t),g*(.72+.29*t),t)}
- }else{
- if(cheap&&abs(a)>1.05&&abs(a)<1.8&&dist<6)continue;let len=(.34+.38*front+.16*top+.23*rand()),rise=(6+5*front+5*top+3*rand())*vol;
- for(let j=0;j<=7;j++){
- let t=j/7,v=t*len,c=cos(v),s=sin(v),b=.024*sin(7*t+phase)*t+.057*t*sin(a*7+5*e);
- let X=x*c+vx*s+bx*b,Y=y*c+vy*s+by*b,Z=z*c+vz*s+bz*b,R=scalp(atan2(X,Y),atan2(Z,hypot(X,Y)))+rise*sqrt(sin(t*2.7))-1.3+1.75*t;
- point(j,X*R,Y*R,10+Z*R,X,Y,Z,bx,by,bz,w*(1-.94*t*t)*.76*min(1,.04+3*t),g*(.71+.28*t+.065*sin(7*t+phase)),t)}
- }}
- if(mode==1||mode==2)for(let h=0;h<(tips?285:720);h++){
- let side=rand()<.5?-1:1,a=.84+rand()*2.305,phi=side*a,wavy=mode==2,phase=rand()*6.28;
- let gap=rand(),rise=(wavy?12:8)+gap*13,fx=sin(phi),fy=cos(phi);
- let start=.86+rand()*.56,end=(wavy?-202:-80)+18*(1.45-a)+rand()*(wavy?44:15);
- let wide=.38+rand()*.76,g=.59+.61*rand()+.16*cos(23*a);
- for(let j=0;j<=17;j++){
- let t=j/17,e=max(0,start-t*2.45),fall=max(0,(t-start/2.45)/(1-start/2.45));
- let wave=(wavy?12:3)*sin(fall*11+2.3*a+.43*gap)*min(1,fall*3);
- if(!wavy)wave+=6*sin(fall*pi)-8*fall**4;
-
- let R=scalp(phi,e)+rise*min(1,t*9)-1.0,rad=R*cos(e)+wave+fall*(wavy?11:-3);
- let xx=rad*fx+side*fall*3,yy=rad*fy+fall*(wavy?14:5)+3*sin(6*t+phase)*t+(wavy?11*sin(fall*10+a*2)*fall:0),zz=10+R*sin(e)+(end-10)*fall;
- point(j,xx,yy,zz,fx*cos(e)+.22*sin(17*t+a*3),fy*cos(e)+.1*sin(8*t+phase),sin(e)+.1*cos(t*12+a),fy,-fx,.07,wide*(1-.94*t**7),g*(.93+.12*cos(t*19+phase)),t)}
- }
- if(mode==1||mode==2)for(let h=0;h<(tips?202:520);h++){
- let side=rand()<.5?-1:1,split=mode==1?-.15:.04,m=rand(),phase=rand()*pi*2,part=split+.05*(rand()-.5);
- let gain=.67+.66*rand(),depth=rand(),a0=cheap?.58+m*.76:.28+m*.96+.08*(rand()-.5),flow=mode==1?1:0;
- for(let j=0;j<=14;j++){
- let t=j/14,arc=t*(1.36+.32*depth),x=side*sin(arc)+part*cos(arc),y=cos(a0)*cos(arc)+.29*t,z=sin(a0)*cos(arc)+.16*cos(arc)-.13*sin(arc)*sin(arc)+.073*sin(5*t+phase)*t;
- let length=hypot(x,y,z);x/=length;y/=length;z/=length;
- let e=atan2(z,hypot(x,y)),a=atan2(x,y);
- let r=scalp(a,e)+(cheap?6*min(1,t*10)*(1-t):0)+(10+depth*10)*sin(t*3.08)+max(0,2+t*4-m*3)+.9*sin(t*9+phase);
- let xx=x*r,yy=y*r,zz=z*r+10;
- let w=.45*(1-.97*t**4)*min(1,.12+4*t);
- point(j,xx,yy,zz,x,y,z,0,-z,y,w,gain*(.76+.3*sin(t*pi)+.065*sin(6*t+phase)),t)
- }}
- if(tips&&mode!==5)finishLocks(mode,spec,scalp,point,rand);
- if(k>arr.length||idx>indices.length)throw Error("Geometry capacity");
- upload(person.hair,arr.subarray(0,k),indices.subarray(0,idx));
- person.strands=strands;person.triangles=idx/3;return person;
+ const person=tips?original.reduced:original;
+ if(person.style===mode)return person;
+ const {vertices,indices,strands,massCount}=sandHair(mode,actors[i].spec,person.r,tips);
+ upload(person.hair,vertices,indices);
+ Object.assign(person,{style:mode,strands,massCount,triangles:indices.length/3});
+ return person;
 }
 const profiles=actors.map(a=>a.profile);
 function fit(person,profile){
@@ -1115,7 +930,8 @@ function readFrame(take,seconds){
 }
 
 async function mountBody(rig){
- $('zoom').innerHTML='<option>Tracking</option><option>Full body</option><option>Portrait</option>';
+ $('zoom').innerHTML='<option>Tracking</option><option>Full body</option><option>Portrait</option><option>Hand</option><option>Eyes</option><option>Neckline</option>';
+ $('zoom').selectedIndex=2;
   const raw=async (key,Type)=>new Type(await decode(rig[key]));
  const positions=await raw('pos',Float32Array), weights=await raw('weights',Float32Array), joints=await raw('joints',Uint16Array);
  const colors=await raw('colors',Float32Array), listening=await raw('keys',Float32Array);
@@ -1135,6 +951,14 @@ async function mountBody(rig){
    verts[i*10+9]=11;
  }
  const triangles=await raw('indices',Uint32Array);upload(body,verts,triangles);
+ let gpu=null;
+ if(typeof fittedGpu==='function'){
+   try{gpu=await fittedGpu({gl,canvas:cv,rig,raw,actor,positions,colors,weights,joints,triangles})}
+   catch(e){gl.bindFramebuffer(gl.FRAMEBUFFER,null);console.warn('Using Sand reference renderer',e)}
+ }
+ if(!gpu)$('credit').textContent='SAND  /  WEBGL 2';
+ if(gpu)cv=gpu.page;
+ let frame,turn;
  const stride=rig.bones*12,matrix=new Float32Array(stride);
  function block(t,orbit){
 
@@ -1142,6 +966,7 @@ async function mountBody(rig){
    const at=min(t*rig.hz,roots.length-1),i=Math.floor(at),j=Math.ceil(at),u=at-i;
    const [x,y,yaw,hx,hy,hz]=roots[i].map((a,k)=>a+(roots[j][k]-a)*u);
    for(let k=0;k<stride;k++)matrix[k]=keys[i*stride+k]*(1-u)+keys[j*stride+k]*u;
+   if(!gpu){
    for(let v=0;v<positions.length/3;v++){
      const a=positions[3*v],b=positions[3*v+1],c=positions[3*v+2];
      let X=0,Y=0,Z=0;
@@ -1169,17 +994,22 @@ async function mountBody(rig){
      verts[k]/=norm;verts[k+1]/=norm;verts[k+2]/=norm;
    }
    gl.bindBuffer(gl.ARRAY_BUFFER,body.b);gl.bufferSubData(gl.ARRAY_BUFFER,0,verts);
+   }
    const angle=(yaw+orbit)*pi/180, mode=$('zoom').selectedIndex;
    const f=mode===2?1:mode===1?0:min(1,max(0,(t-2.68)/2.75)),push=f*f*(3-2*f);
    const east=hx*cos(angle)+hy*sin(angle),depth=hy*cos(angle)-hx*sin(angle);
    gl.uniform1f(loc('bodyYaw'),angle);
    gl.uniform3f(loc('anchor'),east,hz+.056,depth);
    const scale=1/((1-Math.min(.25,.16*y))*(1-push)/.99+push/4.1);
-   gl.uniform4f(loc('framing'),.48*Math.tanh(x)*(1-push)-east*push,-.86*(1-push)-(hz+.006)*push,scale,t);
+   turn=angle;
+   const hand=east+.287*cos(angle)+.064*sin(angle);
+   frame=mode===3?[-hand,-.776,6.2,t]:mode===4?[-east,-hz-.066,10.2,t]:
+     mode===5?[-east,-hz+.04,5.3,t]:[.48*Math.tanh(x)*(1-push)-east*push,-.845*(1-push)-(hz+.024)*push,scale*.94,t];
+   gl.uniform4fv(loc('framing'),frame);
    return yaw+orbit;
  }
 
- return {stage,body,block};
+ return {stage,body,block,gpu,present(){gpu?.draw(matrix,frame,turn,+$('light').value*pi/180,$('clay').checked)}};
 }
 const model=rig?await mountBody(rig):null;
 let activeState,headAngles,regarding;
@@ -1204,7 +1034,7 @@ function render(){
  gl.uniform3fv(loc('skinTone'),actor.tone.map(v=>v/255));
  gl.uniform3fv(loc('hairTone'),actor.tint.map(v=>v/255));
  gl.clearColor(.135,.135,.145,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
- if(model)yaw=model.block(seconds,yaw);
+ if(model){yaw=model.block(seconds,yaw);model.gpu?.begin()}
  gl.uniform4f(ctrl,(yaw-headAngles[0])*pi/180,$('light').value*pi/180,$('zoom').selectedIndex,1);
  gl.uniform3f(loc('pose'),max(-1,min(1,-regarding[0]/17.65)),max(-1,min(1,regarding[1]/8.5)),0);
  let detail=!orig;
@@ -1235,7 +1065,7 @@ function render(){
  const mm=1*orbit[subject].setback;
  gl.uniform1f(loc('setback'),mm);
  $('depth').textContent=true ? $('relief').value+'%' : mm.toFixed(1)+' mm';
- if((!model&&![0,4,5].includes($('zoom').selectedIndex))||$('clay').checked)$('stats'+side).textContent='Hair hidden';if(model) for(const part of [model.stage,model.body]){gl.bindVertexArray(part.va);gl.drawElements(gl.TRIANGLES,part.size,gl.UNSIGNED_INT,0)}
+ if((!model&&![0,4,5].includes($('zoom').selectedIndex))||$('clay').checked)$('stats'+side).textContent='Hair hidden';if(model&&!model.gpu) for(const part of [model.stage,model.body]){gl.bindVertexArray(part.va);gl.drawElements(gl.TRIANGLES,part.size,gl.UNSIGNED_INT,0)}
  for(let m of [person.mesh]){
   gl.bindVertexArray(m.va);gl.drawElements(gl.TRIANGLES,m.size,gl.UNSIGNED_SHORT,0);
  }
@@ -1251,6 +1081,7 @@ function render(){
  gl.drawElements(gl.TRIANGLES,patch.size,gl.UNSIGNED_SHORT,0);gl.disable(gl.BLEND);
 }
 }
+model?.present();
 }
 let frame=0,seconds=0;
 $('clock').max=track.seconds;
@@ -1298,7 +1129,16 @@ async function choose(i){
 }
 $('actor').onchange=()=>choose(+$('actor').value)
 await choose(0);
+if(model){
+ const names=['Rest','Surprise','Settle','Smile'];
+ const nav=document.createElement('nav');
+ [0,1.6,2.8,4.2].forEach((time,i)=>{
+   const b=document.createElement('button');
+   b.textContent=names[i];b.onclick=()=>{pause();seek(time)};nav.append(b);
+ });
+ if(track.seconds===6 && title==='attention')$('caption').after(nav);
+}
 document.querySelectorAll('[data-frame]').forEach(btn=>btn.onclick=()=>{pause();seek(+btn.dataset.frame/track.fps)});
- window.rehearsal={seek,gl,track,rig};
+ window.rehearsal={seek,gl,track,rig,gpu:!!model?.gpu};
 
 </script>

@@ -9,8 +9,8 @@ export function listeningStand(R, standOf) {
   });
   // Preserve the rig's arm spacing, then let the free side hang a little forward.
   return {...base,
-    shL:{...base.shL,pitch:-4,yaw:base.shL.yaw+2.4},elbowL:11,
-    shR:{...base.shR,pitch:-2,yaw:base.shR.yaw-2.2},elbowR:19,
+    shL:{...base.shL,pitch:-4,yaw:base.shL.yaw+7.4},elbowL:11,
+    shR:{...base.shR,pitch:-2,yaw:base.shR.yaw-8.2},elbowR:19,
     wristL:{...base.wristL,flex:3,twist:-5},
     wristR:{...base.wristR,flex:5,twist:8}};
 }

@@ -15,8 +15,12 @@ import {handoffUnrealFiles} from './handoff-unreal.js';
 import {bakePack} from '../../../scripts/webgpu-geocube/pack.mjs';
 import {writePage} from '../../../scripts/webgpu-geocube/page.mjs';
 
-export async function webgpuPage(sketch) {
+export async function webgpuPage(sketch, {cast,extraFigures}={}) {
   const m = sketch.manifest;
+  if (m?.kind === 'layered' && m.hero?.sandSurface) {
+    const {joinedWebGPU} = await import('../face-acting/sand/joined.js');
+    return joinedWebGPU(m);
+  }
   if (['galaxy-view', 'star-birth-view', 'plasma-globe-view', 'lightning-storm-view',
     'pulsar-view', 'atmosphere-view'].includes(m?.kind) ||
     (m?.kind === 'saturn-view' && !m.gallery && (m.planet ?? 'saturn') === 'saturn')) {
@@ -46,7 +50,9 @@ export async function webgpuPage(sketch) {
       if(mouths)field.dressing.motion.mouths=mouths;
     },
   } : {};
-  const level=await resolveHandoff(sketch,{...terrain,what:'level',copies:'list',prepareInterior});
+  if(extraFigures)extraFigures=Object.fromEntries(Object.entries(extraFigures).map(([name,fig])=>
+    [name,fig.normalTex ? {...fig,derivativeFrame:true} : fig]));
+  const level=await resolveHandoff(sketch,{...terrain,what:'level',copies:'list',prepareInterior,extraFigures});
   const root=await mkdtemp(join(tmpdir(),'mojulo-webgpu-'));
   try {
     for(const {file,data} of handoffUnrealFiles(level,{title:sketch.title})){
@@ -55,7 +61,7 @@ export async function webgpuPage(sketch) {
       await mkdir(dirname(path),{recursive:true});
       await writeFile(path,data);
     }
-    const stats=await bakePack(join(root,'mojulo'),'World',root,{roomLight:true});
+    const stats=await bakePack(join(root,'mojulo'),'World',root,{roomLight:true,cast});
     if(level.field)stats.terrain={nx:level.field.nx,ny:level.field.ny,rivers:rivers?.filter(p=>p.form==='river').length??0};
     const target=join(root,'world.webgpu.html');
     const {hooks, report} = taijiViewer(level.payload.taijiFields);

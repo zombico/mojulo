@@ -48,7 +48,10 @@ export function fittedPage(surface,performance,rig=null) {
   const {key,...baked}=bakeSurface(surface);
   const payload={...baked,track,cues,rig,title:take.replaceAll('_',' ')};
   const json=JSON.stringify(payload).replaceAll('<','\\u003c');
-  const html=asset('fitted.html').replace('/*SAND_PAYLOAD*/',()=>json);
+  const html=asset('fitted.html')
+    .replace('/*SAND_HAIR*/',()=>asset('sand-hair.js').replace('export function','function'))
+    .replace('/*FITTED_GPU*/',()=>rig?asset('fitted-gpu.js').replace('export async function','async function'):'')
+    .replace('/*SAND_PAYLOAD*/',()=>json);
   return {html,sand:{portrait:'fitted',take,source,seconds:track.seconds,fps:track.fps,
     frames:track.frames,captions:cues.length,silent:true,plate:surface.plate,
     restKey:key,tattooBytes:Buffer.byteLength(baked.tattoo,'base64'),body:!!rig}};

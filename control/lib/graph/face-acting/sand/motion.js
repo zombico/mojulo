@@ -25,7 +25,7 @@ export function scenePerformance(scene,who){
 export function bindBody(recipe,dials,options){
   const mesh=compileLayered(recipe,dials),R=validateRig(recipe.rig);
   const skin=bindLayered(mesh,recipe,R);
-  const dermis=bodyDermis(mesh,recipe,{sex:options.sex,sand:true,page:options.surface.quality==='preview'?512:1024});
+  const dermis=bodyDermis(mesh,recipe,{sex:options.sex,sand:true,page:options.surface.quality==='preview'?512:2048});
   return {rig:recipe.rig,geometry:bodyBuffers(mesh,recipe,skin,{...options,dermis})};
 }
 
