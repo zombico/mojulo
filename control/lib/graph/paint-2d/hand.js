@@ -8,17 +8,20 @@
 //                   round form with flats: the light then falls in facets and the corners are lines
 //   in the picture  no shape of value is finer than the tool, and the whole drawing wanders a
 //                   little, as a line does that is drawn and not ruled
+// And before any of it, a hand may arrange the whole picture (arrange.js): where it stands, how it
+// divides the sheet, where the chief thing sits and how far the rest may be carried to suit it.
 // A hand states proportions, never metres: the same row redraws a church and a jar.
 import { composeFieldTerms, shapeFromSpec } from '../polygonizer/field-terms.js';
+import { readArrangement } from './arrange.js';
 
 export const HANDS = Object.freeze({
   plain: Object.freeze({ says: 'the form as it was built' }),
-  broad: Object.freeze({ says: 'says less: nothing smaller than its brush', omit: 5, tool: 4 }),
-  hewn: Object.freeze({ says: 'cut in planes, small things left out', planes: 18, omit: 4, tool: 3 }),
+  broad: Object.freeze({ says: 'says less: nothing smaller than its brush, under a wide sky', omit: 5, tool: 4, arrange: Object.freeze({ horizon: .64, seat: .36, licence: .2, clear: .012 }) }),
+  hewn: Object.freeze({ says: 'cut in planes, looked down on from far back', planes: 18, omit: 4, tool: 3, arrange: Object.freeze({ high: 3, press: 1.5, horizon: .3, seat: .6, fill: .66, licence: .12, clear: .012 }) }),
   soft: Object.freeze({ says: 'swollen and hand-made, as if of clay', swell: .012, rough: .008, omit: 4, wander: 1.2 }),
-  leaning: Object.freeze({ says: 'drawn up tall, narrowing and leaning', tall: 1.14, taper: .74, lean: 9, twist: .012, wander: 2.4 }),
+  leaning: Object.freeze({ says: 'drawn up tall, narrowing and leaning, from a low seat', tall: 1.14, taper: .74, lean: 9, twist: .012, wander: 2.4, arrange: Object.freeze({ high: .65, horizon: .72, seat: .56, fill: .72, licence: .15, clear: .012 }) }),
 });
-const KEYS = ['says', 'tall', 'taper', 'lean', 'twist', 'swell', 'rough', 'omit', 'planes', 'tool', 'wander'];
+const KEYS = ['says', 'tall', 'taper', 'lean', 'twist', 'swell', 'rough', 'omit', 'planes', 'tool', 'wander', 'arrange'];
 
 export function readHand(hand) {
   const row = hand === undefined || hand === null ? HANDS.plain : typeof hand === 'string' ? HANDS[hand] : hand;
@@ -26,7 +29,7 @@ export function readHand(hand) {
   const { tall = 1, taper = 1, lean = 0, twist = 0, swell = 0, rough = 0, omit = 0, planes = 0, tool = 0, wander = 0 } = row;
   if (!(tall > .2 && tall < 5) || !(taper > .1 && taper < 5) || !(Math.abs(lean) < 45) || !(Math.abs(twist) < .5) || !(swell >= 0 && swell < .5) || !(rough >= 0 && rough < .5) ||
       !(omit >= 0) || ![0, 6, 14, 18, 26].includes(planes) || !(tool >= 0 && tool <= 12) || !(wander >= 0 && wander <= 12)) throw Error('hand: tall, taper, lean (degrees), twist (turns), swell, rough, omit, planes (6, 14, 18 or 26), tool and wander are out of range');
-  return { tall, taper, lean, twist, swell, rough, omit, planes, tool, wander };
+  return { tall, taper, lean, twist, swell, rough, omit, planes, tool, wander, arrange: readArrangement(row.arrange) };
 }
 // Whether a hand changes the solid's field at all, and so needs a careful walk.
 export const warps = hand => hand.tall !== 1 || hand.taper !== 1 || hand.lean !== 0 || hand.twist !== 0 || hand.swell > 0 || hand.rough > 0;

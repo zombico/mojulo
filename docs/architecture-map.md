@@ -80,7 +80,8 @@ Pointers only; each target carries its own design notes.
   [solid.js](../control/lib/graph/paint-2d/solid.js) (field-term solids traced onto the plate, casting as solids),
   [numbers.js](../control/lib/graph/paint-2d/numbers.js) (the drawing and the numbered pots read off the plate),
   [styles.js](../control/lib/graph/paint-2d/styles.js) (the numbered drawing filled as kit, wash, oil, ink or block),
-  [hand.js](../control/lib/graph/paint-2d/hand.js) (how a style restates the form: in the solid, on the plate, in the picture); studies in
+  [hand.js](../control/lib/graph/paint-2d/hand.js) (how a style restates the form: in the solid, on the plate, in the picture),
+  [arrange.js](../control/lib/graph/paint-2d/arrange.js) (a hand's arrangement of the whole picture: standpoint, seat and licence, settled before the trace); studies in
   `control/scripts/light-study/`: [docs/paint-2d.md](paint-2d.md).
 - Recipe book: [views/recipe-book/](../control/lib/graph/views/recipe-book/). Vocab cards: `*-vocab/` dirs.
 - Retail: [retail/](../control/lib/graph/retail/) (concept cards → the `store` / `mall` kinds; a new store is a card, not code).

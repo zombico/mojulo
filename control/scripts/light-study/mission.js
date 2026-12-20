@@ -4,6 +4,8 @@
 // Nothing here says what colour anything looks. The light is chosen afterwards.
 import { newScene, GROUND } from '../../lib/graph/paint-2d/form.js';
 import { standSolid } from '../../lib/graph/paint-2d/solid.js';
+import { arrange } from '../../lib/graph/paint-2d/arrange.js';
+import { readHand } from '../../lib/graph/paint-2d/hand.js';
 import { edge } from '../../lib/graph/paint-2d/operations.js';
 import { mulberry32 } from '../../lib/graph/city/plan/dice.js';
 
@@ -43,10 +45,40 @@ export function church() {
   return { terms, matters };
 }
 
-// A `hand` (hand.js) restates every solid before it is stood: the recipe stays the same.
+// The recipe: what stands where, in metres, and the view it was written for. A `hand` (hand.js)
+// first arranges it (arrange.js: where it stands, where the church sits, what is carried across),
+// then restates every solid as it is stood. The recipe stays the same.
 export function mission({ scale = 2, hand } = {}) {
-  const W = 960, H = 600, Y = 318;
-  const S = newScene({ w: W, h: H, horizon: Y, eye: 1.65, scale });
+  const W = 960, H = 600;
+  const { terms, matters } = church();
+  // Water jars turned on a lathe: a foot, a belly, a neck, a lip, eased from one to the next.
+  const turned = (marks, n = 20) => Array.from({ length: n + 1 }, (_, i) => {
+    const t = i / n, q = Math.max(1, marks.findIndex(m => m[0] >= t)), [t0, r0] = marks[q - 1], [t1, r1] = marks[q], u = (t - t0) / (t1 - t0);
+    return { t, radius: r0 + (r1 - r0) * u * u * (3 - 2 * u) };
+  });
+  const profile = turned([[0, .13], [.1, .22], [.42, .33], [.74, .2], [.88, .13], [1, .2]]);
+  const jar = (at, size, albedo, name) => ({ kind: 'jars', terms: [add('jar', { kind: 'lathe', axisFrom: [0, 0, 0], axisTo: [0, 0, .62], profile })], at, size, albedo, name });
+  // Stones: a squashed ball with a rough skin.
+  const stone = (at, radii, seed, albedo = '#77706c') => ({ kind: 'stones', terms: [add('stone', { kind: 'ellipsoid', center: [0, 0, radii[2] * .55], radii }), { op: 'displace', noise: { amplitude: .22 * radii[2], scale: radii[0] * .9, octaves: 3, seed } }], at, turn: seed * 37, albedo, care: .6, name: '' });
+  const set = [
+    { kind: 'mission', chief: true, terms, at: [4.8, 41], turn: 38, albedo: '#c79f7b', matters, name: 'church' },
+    // The yard wall, with a gate in it, and the oven in front of it.
+    { kind: 'wall', terms: [
+      add('wall', box([0, 0, .6], [14, .7, 1.3], .3)),
+      cut('gate', box([-2.2, 0, .9], [1.9, 2, 2.4], .25)),
+      add('post-a', box([-3.4, 0, .85], [.75, .9, 1.75], .3), .15),
+      add('post-b', box([-1, 0, .85], [.75, .9, 1.75], .3), .15),
+    ], at: [-4.5, 20], turn: 5, albedo: '#bd9470', name: 'wall' },
+    { kind: 'oven', terms: [
+      add('dome', { kind: 'ellipsoid', center: [0, 0, .5], radii: [1.15, 1.15, 1.2] }),
+      add('lip', { kind: 'sphere', center: [0, 1.02, .5], radius: .42 }, .25),
+      cut('mouth', { kind: 'capsule', a: [0, 1.7, .42], b: [0, .5, .42], radius: .27 }),
+    ], at: [-3.1, 11.8], turn: 28, albedo: '#b98d68', matters: { mouth: '#2a1f1a' }, name: 'oven' },
+    jar([-.9, 9.6], 1.25, '#9a5433', 'jar'), jar([-.2, 10.5], .95, '#a7653f', 'small jar'), jar([-3.3, 8.9], 1.1, '#8d4a30', 'left jar'),
+    stone([2.6, 8.4], [.62, .45, .36], 3), stone([3.5, 9.3], [.34, .3, .22], 5), stone([-8.6, 13.2], [.8, .6, .5], 8), stone([7.5, 13], [.55, .5, .34], 11, '#6c6663'),
+  ];
+  const plan = arrange({ w: W, h: H, horizon: 318, eye: 1.65, focal: W }, set, readHand(hand).arrange);
+  const S = newScene({ ...plan.view, scale }), Y = S.horizon;
   const rnd = mulberry32(2219), R = (a, b) => a + rnd() * (b - a), pick = a => a[Math.floor(rnd() * a.length)];
   const quad = (x, y, dx, dy, r) => { const s = r / (Math.hypot(dx, dy) || 1), a = -dy * s, b = dx * s; return [[x, y], [x + dx * .27 + a, y + dy * .27 + b], [x + dx, y + dy], [x + dx * .63 - a, y + dy * .63 - b]]; };
 
@@ -55,39 +87,18 @@ export function mission({ scale = 2, hand } = {}) {
     const d = rnd() ** 1.4, y = Y + 2 + d * (H - Y);
     S.mark('ground', quad(R(-40, W + 40), y, R(8, 30) * (.4 + 2.2 * d), R(-1, 1), R(.3, 1.2) * (.5 + 2 * d)), { albedo: pick(['#c9a57e', '#96704f', '#7d5c44', '#d2b48c', '#a07a58']), alpha: R(.12, .4) });
   }
-  // Far mesas, flat: two ranges of rock, the nearer one redder.
-  const range = (pts, rough, albedo, distance, name) => S.stand(edge(pts, rough, rnd, 3), { albedo, distance, base: Y, name, shadow: false, round: .25, bevel: 8 });
-  const far = range([[-20, Y], [-20, 286], [60, 280], [150, 262], [262, 260], [300, 282], [420, 288], [520, 276], [640, 270], [700, 252], [820, 250], [860, 274], [980, 280], [980, Y]], .035, '#8a6a5c', 9000, 'far range');
-  const near = range([[-20, Y], [-20, 300], [40, 296], [90, 282], [210, 280], [250, 300], [330, 304], [330, Y]], .03, '#9c5d44', 3200, 'red mesa');
+  // Far mesas, flat: two ranges of rock, the nearer one redder. They were written on the sheet as
+  // built (horizon 318), so the plan says where each is seen from where the hand stands.
+  const range = (pts, rough, albedo, distance, name) => S.stand(plan.card(edge(pts, rough, rnd, 3), distance), { albedo, distance: distance + plan.back, base: plan.row(318, distance), name, shadow: false, round: .25, bevel: 8 * plan.lens });
+  const far = range([[-20, 318], [-20, 286], [60, 280], [150, 262], [262, 260], [300, 282], [420, 288], [520, 276], [640, 270], [700, 252], [820, 250], [860, 274], [980, 280], [980, 318]], .035, '#8a6a5c', 9000, 'far range');
+  const near = range([[-20, 318], [-20, 300], [40, 296], [90, 282], [210, 280], [250, 300], [330, 304], [330, 318]], .03, '#9c5d44', 3200, 'red mesa');
 
-  const { terms, matters } = church();
-  const mission = standSolid(S, terms, { at: [4.8, 41], turn: 38, albedo: '#c79f7b', matters, name: 'church', hand });
-  // The yard wall, with a gate in it, and the oven in front of it.
-  const wall = standSolid(S, [
-    add('wall', box([0, 0, .6], [14, .7, 1.3], .3)),
-    cut('gate', box([-2.2, 0, .9], [1.9, 2, 2.4], .25)),
-    add('post-a', box([-3.4, 0, .85], [.75, .9, 1.75], .3), .15),
-    add('post-b', box([-1, 0, .85], [.75, .9, 1.75], .3), .15),
-  ], { at: [-4.5, 20], turn: 5, albedo: '#bd9470', name: 'wall', hand });
-  const oven = standSolid(S, [
-    add('dome', { kind: 'ellipsoid', center: [0, 0, .5], radii: [1.15, 1.15, 1.2] }),
-    add('lip', { kind: 'sphere', center: [0, 1.02, .5], radius: .42 }, .25),
-    cut('mouth', { kind: 'capsule', a: [0, 1.7, .42], b: [0, .5, .42], radius: .27 }),
-  ], { at: [-3.1, 11.8], turn: 28, albedo: '#b98d68', matters: { mouth: '#2a1f1a' }, name: 'oven', hand });
-  // Water jars turned on a lathe: a foot, a belly, a neck, a lip, eased from one to the next.
-  const turned = (marks, n = 20) => Array.from({ length: n + 1 }, (_, i) => {
-    const t = i / n, q = Math.max(1, marks.findIndex(m => m[0] >= t)), [t0, r0] = marks[q - 1], [t1, r1] = marks[q], u = (t - t0) / (t1 - t0);
-    return { t, radius: r0 + (r1 - r0) * u * u * (3 - 2 * u) };
-  });
-  const profile = turned([[0, .13], [.1, .22], [.42, .33], [.74, .2], [.88, .13], [1, .2]]);
-  const jar = (at, size, albedo, name) => standSolid(S, [add('jar', { kind: 'lathe', axisFrom: [0, 0, 0], axisTo: [0, 0, .62], profile })], { at, size, albedo, name, hand });
-  const jars = [jar([-.9, 9.6], 1.25, '#9a5433', 'jar'), jar([-.2, 10.5], .95, '#a7653f', 'small jar'), jar([-3.3, 8.9], 1.1, '#8d4a30', 'left jar')];
-  // Stones: a squashed ball with a rough skin.
-  const stone = (at, radii, seed, albedo = '#77706c') => standSolid(S, [add('stone', { kind: 'ellipsoid', center: [0, 0, radii[2] * .55], radii }), { op: 'displace', noise: { amplitude: .22 * radii[2], scale: radii[0] * .9, octaves: 3, seed } }], { at, turn: seed * 37, albedo, care: .6, name: '', hand });
-  const stones = [stone([2.6, 8.4], [.62, .45, .36], 3), stone([3.5, 9.3], [.34, .3, .22], 5), stone([-8.6, 13.2], [.8, .6, .5], 8), stone([7.5, 13], [.55, .5, .34], 11, '#6c6663')];
+  const stood = { mission: [], wall: [], oven: [], jars: [], stones: [] };
+  for (const { kind, chief, terms: recipe, ...how } of plan.placings) stood[kind].push(standSolid(S, recipe, { ...how, hand }));
 
   // Words for a learned score (score.js): what each thing is made of.
-  S.words = new Map([[GROUND, 'ground'], ...[far, near, ...stones].map(t => [t.id, 'rock'])]);
-  S.things = { far, near, mission, wall, oven, jars, stones };
+  S.words = new Map([[GROUND, 'ground'], ...[far, near, ...stood.stones].map(t => [t.id, 'rock'])]);
+  S.things = { far, near, mission: stood.mission[0], wall: stood.wall[0], oven: stood.oven[0], jars: stood.jars, stones: stood.stones };
+  S.plan = plan;
   return S;
 }

@@ -437,7 +437,60 @@ ball has few faces and no false outline, shapes are no finer than the tool, and 
 wander as one. Whether a sheet reads as a watercolour or a print, and whether a hand reads as a
 style or as an error, is for a person looking. Limits: a hand restates solids only, so a drawn
 shape keeps its outline and takes only the tool and the wander; proportions are restated one
-solid at a time, about each solid's own middle, so a hand does not recompose the picture or move
-things nearer each other; a restated plate is traced again, and a warped field is walked more
-carefully and takes longer; hatching is straight within a shape; the wash is one layer, with no
-glaze over a dry one; the numbers follow the light exactly and do not compose.
+solid at a time, about each solid's own middle; a restated plate is traced again, and a warped
+field is walked more carefully and takes longer; hatching is straight within a shape; the wash is
+one layer, with no glaze over a dry one; the numbers follow the light exactly and do not compose.
+
+### Arrangement
+
+A hand may also arrange the whole picture, before anything is traced.
+[arrange.js](../control/lib/graph/paint-2d/arrange.js) takes the recipe as placings (what
+`standSolid` takes: terms, `at`, `turn`, `size`) and the view it was written for, and returns the
+view to make the scene with and the placings to stand. Everything it does is done in the world:
+the eye moves, the lens changes, a thing is carried across the ground. The plate is traced after,
+so every overlap, every face and every shadow belongs to the picture as arranged, and nothing in
+the picture is stretched or pasted.
+
+| Part | What a hand says | What happens |
+| --- | --- | --- |
+| the standpoint | `high`: the eye, as a multiple of the built one; `press`: the distance to the chief thing, as a multiple; `fill`: the share of the sheet the chief takes, across or down, whichever is tighter; `horizon`: how far down the sheet it lies | the painter stands elsewhere and crops. `press` steps back and lengthens the lens by as much, so the chief holds its size and far things grow against near ones. Nothing in the world moves. A thing walked past is left out and named |
+| the licence | `seat`: where the chief sits across the sheet; `licence`: how far across the sheet a lesser thing may be carried; `clear`: how near two outlines may run | the chief is carried across the ground at its own distance. The lesser things then weigh against it (the middle of all the masses is drawn towards the sheet's middle), a thing the sheet's edge would cut is brought on, and of two outlines a hair apart the lesser is carried the least way that overlaps plainly or stands plainly clear |
+
+```js
+const plan = arrange({ w, h, horizon, eye }, set, readHand(hand).arrange);
+const S = newScene({ ...plan.view, scale });
+for (const { terms, ...how } of plan.placings) standSolid(S, terms, { ...how, hand });
+plan.card(points, distance);   // a drawn card, written on the built sheet, as seen from the new standpoint
+plan.far(at);                  // a place in the sky (a sun put on the sheet) likewise
+plan.built; plan.reads;        // what was measured before and after; plan.moved, in metres
+```
+
+The masses are measured, not guessed. A field's stated box is loose (a blend, a warp and a cut
+all pad it; the mission church's is twice its outline), so each solid's surface is found by
+asking the field, and its reach on the sheet read from that: on the study it lands within a
+sample of the traced silhouette. Every word of an arrangement is a share of the sheet or a
+multiple of what was built, so one row arranges any recipe; the horizon gives way before the
+chief's head or foot is cut. One placing is marked `chief` (else the largest on the sheet is
+taken), and `fixed` keeps a thing out of the licence. `plan.reads` says where the chief sits and
+how much it fills, where the horizon lies, how far the masses' middle is from the sheet's
+(`lever`), how many outlines run a hair apart, what the edge cuts and what was left out.
+
+`broad` now lowers the horizon for a wide sky and seats the church to the left; `hewn` looks
+down from three times the height and half as far again, with a long lens, the way a woodblock
+view stacks its ground; `leaning` sits low and close under the church. `plain` and `soft` say
+nothing, and a hand that says nothing gives the recipe's own view and placings back untouched.
+The study writes `arranged-<hand>.png` (the recipe's boxes in grey, the hand's in ink, the chief
+in red) beside each hand's drawing.
+
+What is measured: that an arrangement which says nothing returns the same placings and the same
+bytes; that the measured box of a solid agrees with its traced silhouette; that the standpoint
+moves the eye and nothing in the world; that pressing holds the chief and shrinks what stood
+nearer; that the chief reaches its seat at its own distance; that a lesser thing is brought on
+the sheet, cleared of a near outline and weighed against the chief without leaving its licence;
+that a fixed thing stays. Whether an arrangement is a better picture is for a person looking.
+Limits: the masses are boxes on the sheet, so an outline is its box's side and a diagonal thing
+weighs as its box; only a tangent between upright sides is seen, not one with the horizon or
+between a head and a foot; the painter does not walk round the chief or turn their head, because
+a drawn card is only as wide as it was drawn (a lens shorter than the built one would show its
+ends); a drawn card is never moved by licence; a lesser thing is carried, never resized; ground
+marks are scattered again under the new horizon and do not follow the things.
