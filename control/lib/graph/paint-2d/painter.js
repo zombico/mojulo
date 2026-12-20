@@ -9,6 +9,7 @@ import { linToOklab, oklabToLin } from '../color-theorist/oklab.js';
 import { newBrush, dragBrush } from './reservoir.js';
 import { paperGrain } from './paper.js';
 import { fitSand } from './sand.js';
+import { directEmphasis } from './emphasis.js';
 import { bear } from './photo.js';
 import { mulberry32 } from '../city/plan/dice.js';
 
@@ -50,9 +51,12 @@ export function massMotif(picture, massing = MASSING) {
   return lab;
 }
 
-export function paintPicture(scene, picture, { seed = 1, layers = LAYERS, massing = MASSING, tooth = .22, accents = 500, impasto = .12, sand = null } = {}) {
+export function paintPicture(scene, picture, { seed = 1, layers = LAYERS, massing = MASSING, tooth = .22, accents = 500, impasto = .12, emphasis = null, sand = null } = {}) {
   const { w, h, seen } = picture, n = w * h, rnd = mulberry32(seed), R = (a, b) => a + rnd() * (b - a);
   const motif = massMotif(picture, massing);
+  if (Array.isArray(emphasis)) {
+    for (const pass of emphasis) directEmphasis(scene, seen, motif, pass);
+  } else if (emphasis != null) directEmphasis(scene, seen, motif, emphasis);
   // Which way a stroke runs: along the band of equal light where the form turns, else with the
   // thing's own grain (the ground lies flat, a tall thing stands, a sky sweeps).
   const soft = new Float32Array(n), tmp = new Float32Array(n), br = 4;

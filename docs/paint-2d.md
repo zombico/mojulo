@@ -393,6 +393,40 @@ Limits: one painter's habits (direct painting, dark to light), no glazing or scu
 palette knife. Thin things are drawn with a liner where the picture still asks for them, and
 the finest particulars are left to the sand above.
 
+### Directing emphasis without image input
+
+Pick a visible stander by unique name or numeric id from `scene.standers`. Hold the
+plate and seed fixed. Decide what the subject should do against its neighbours
+before picking a treatment. For example, try a cool silhouette against sky.
+
+```js
+import { readEmphasis } from './lib/graph/paint-2d/emphasis.js';
+
+for (const emphasis of [null, { subject: 'spire', lift: -.8, warmth: -.55, quiet: .45 }]) {
+  const painting = paintPicture(scene, picture, { seed: 5, emphasis });
+  console.log(['spire', 'butte'].map(name => readEmphasis(scene, picture, painting, name)));
+}
+```
+
+All three controls default to zero. Positive `lift` lightens the subject and negative
+darkens it. Positive `warmth` moves toward orange and negative toward blue. Both run
+from −1 to 1. Raising `quiet` from 0 to 1 compresses the rest of the scene toward
+its mean lightness and reduces its chroma. These choices change the massed motif
+before the brush moves. They leave the scene, lighting and cast shadows in place.
+Colour may clip at extremes and brush strokes can cross an outline.
+
+Read the finished RGB against the original visible outline. `deltaL` is mean
+OKLab lightness inside minus outside. For a silhouette seek a negative value
+and stronger `separation` (mean OKLab distance across the edge) than nearby
+competitors. For a glow try a warm lift. If the subject disappears into bright sky,
+compare a darker take. A colour difference can survive even when lightness matches.
+`pixels` counts visible pixels and `pairs` counts valid crossings. Thin or hidden
+forms may yield zero pairs and null measurements. These numbers cannot predict
+where a person looks or whether a painting works.
+
+From control run `node scripts/light-study/emphasis.mjs /tmp/mesa` for four PNGs
+and one JSON line per take. The study uses a single sample per pixel without sand.
+
 ## By the numbers
 
 A printed kit is a drawing with a number in every shape. [numbers.js](../control/lib/graph/paint-2d/numbers.js)
@@ -589,3 +623,31 @@ and it only rises; the painter does not walk round the chief or turn their head,
 a drawn card is only as wide as it was drawn (a lens shorter than the built one would show its
 ends); a drawn card is never moved by licence; a lesser thing is carried, never resized; ground
 marks are scattered again under the new horizon and do not follow the things.
+
+## Text-only direction study
+
+From control, run `node scripts/light-study/direction.mjs /tmp/draft 0` for the first
+three briefs and their readings. Replace 0 with 1 or 2 to replay later decisions.
+Use `all --replay --reveal` for every take with a fresh seed at double resolution
+and PNGs. The recipes in `scripts/light-study/direction.json` record choices made
+from text. The script replays those choices. It does not make new decisions.
+
+For a separate local correction, pass an ordered array such as
+`emphasis: [{ subject: 'church', quiet: .64 }, { subject: 'oven', lift: -.55 }]`.
+Every pass reads the current motif before painting. A later quiet affects earlier
+subjects too. Memory takes 3 and 4 compare a local correction with its omission.
+
+## Study 3 • Waiting
+
+From control, run `node scripts/from-memory/wait.mjs /tmp/waiting 4 43` for the
+text readings. Append `--reveal` to write all four PNGs. Seed 87 checks a second
+brush variation. The portrait uses no asset or reference image. The director
+authored the paths and clusters of marks directly. Changing the seed changes
+the brushwork while preserving the pose.
+
+Each named sample reports mean, minimum and maximum brightness followed by
+mean absolute brightness change over one design unit. The names represent
+intended positions. Recognition and expression still need a viewer. The first
+blind run used the readings to separate the nose from the doorjamb and give
+the eye more local contrast than the beard. A useful next experiment is to
+vary the repeated sharp tips and lose some edges while keeping the gaze.
