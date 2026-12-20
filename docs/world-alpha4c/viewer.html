@@ -1,0 +1,49 @@
+<!doctype html><html lang=en><meta charset=utf-8>
+<meta name=viewport content="width=device-width,initial-scale=1"><title>Bellwater · Afterlight</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;background:#0d1420;color:#f4edde;max-width:1580px;padding:3vh 3vw;font:14px/1.5 system-ui}
+header,nav,footer,.bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+small{color:#d7ad74;font:12px monospace;letter-spacing:.14em}h1{font:normal clamp(34px,4vw,58px) Georgia;margin:5px 0}
+p,footer{color:#aabdd4}button,select{color:inherit;background:#182438;font:inherit;padding:8px 12px;border:1px solid #344660;border-radius:6px;cursor:pointer}
+button:hover,[aria-pressed=true]{background:#29374d;color:#ffd992;border-color:#ebbf7c}#choices{display:flex;gap:5px;flex-wrap:wrap}
+#grid{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:12px 0}#grid button{padding:0;border:0;overflow:hidden;cursor:zoom-in}
+img{width:100%;display:block;aspect-ratio:16/9}h2{text-align:center;font:normal clamp(15px,1.6vw,24px) Georgia;margin:5px 0}
+#grid button:hover{outline:1px solid #efc382}dialog{width:min(1100px,96vw);background:#101b2c;color:inherit;border:1px solid #43566d;padding:10px;border-radius:8px}
+dialog::backdrop{background:#040914ed}dialog img{margin-bottom:10px}#status{font-variant-numeric:tabular-nums}
+@media(max-width:680px){button,select{padding:7px;font-size:13px}#grid{gap:2px}body{padding:14px 2vw}}
+</style>
+<header><div><small>MOJULO　/　BELLWATER　 04C</small><h1>Afterlight</h1></div>
+<button id=reveal>Reveal the process</button></header>
+<p>A boat is missing. The market stays open until a signal comes from the tower. The water carries the answer home.</p>
+<nav><div id=choices></div><span id=status></span></nav>
+<section id=grid><h2>I　The vigil</h2><h2>II　The signal</h2><h2>III　The answer</h2></section>
+<footer><span>Market · Span · Cut, from top to bottom</span><span>← → Compare treatments　 /　 Click any image to enlarge</span></footer>
+<p id=guide></p>
+<dialog><img id=large alt="Selected frame"><div class=bar><button id=prev>← Previous</button><span id=label></span><button id=next>Next →</button><button id=close>Close</button></div></dialog>
+<script>
+const data=/*DATA*/, $=q=>document.querySelector(q),dialog=$('dialog')
+const order=['draft','blind',data.final]
+for(let i=2;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}
+const title=k=>({draft:'First draft',blind:'Unseen revision'}[k]||k.toUpperCase())+(k===data.final?' ★':'')
+let current=order[0],revealed=false,cell=0
+const items=()=>revealed?Object.keys(data.seq):order
+const name=k=>revealed?title(k):'Study '+(order.indexOf(k)+1)
+const tiles=Array.from({length:9},(_,i)=>{
+ let b=document.createElement('button');b.innerHTML='<img alt="">';b.onclick=()=>{cell=i;show();dialog.showModal()};$('#grid').append(b);return b
+})
+function show(){
+ const keys=items()
+ $('#choices').replaceChildren(...keys.map(k=>{let b=document.createElement('button');b.textContent=name(k);b.setAttribute('aria-pressed',k===current);b.onclick=()=>{current=k;show()};return b}))
+ const parent=data.parents[current]
+ $('#status').textContent=revealed?((parent?'From '+title(parent)+'　':'')+data.costs[current].toFixed(2)+' / 8 units'):'Blind review　·　3 treatments'
+ $('#guide').textContent=revealed?'★ Director’s selection. A–C revise the first draft. D–F revise '+title(data.parents.d)+'. The unseen revision was written before viewing any renders.':'Which version makes the final light feel like a private answer? The order is shuffled on each visit.'
+ tiles.forEach((b,i)=>{const alt=['Market','Span','Cut'][Math.floor(i/3)]+' · '+['Vigil','Signal','Answer'][i%3];b.firstChild.alt=alt;b.firstChild.src=data.pool[data.seq[current][i]]})
+ $('#large').src=tiles[cell].firstChild.src
+ $('#label').textContent=name(current)+' · '+tiles[cell].firstChild.alt
+}
+function step(n){let a=items();current=a[(a.indexOf(current)+n+a.length)%a.length];show()}
+$('#reveal').onclick=()=>{revealed=!revealed;if(!revealed&&!order.includes(current))current=data.final;$('#reveal').textContent=revealed?'Back to three':'Reveal the process';show()}
+$('#prev').onclick=()=>step(-1);$('#next').onclick=()=>step(1);$('#close').onclick=()=>dialog.close()
+onkeydown=e=>{if(e.key==='ArrowLeft')step(-1);if(e.key==='ArrowRight')step(1)}
+show()
+</script></html>
