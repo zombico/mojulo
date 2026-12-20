@@ -1,0 +1,56 @@
+<!doctype html><html lang=en><meta charset=utf-8>
+<meta name=viewport content="width=device-width,initial-scale=1"><title>Bellwater · Changes</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;background:#0d1420;color:#f4edde;max-width:1580px;padding:3vh 3vw;font:14px/1.5 system-ui}
+header,nav,footer,.bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+small{color:#d7ad74;font:12px monospace;letter-spacing:.14em}h1{font:normal clamp(34px,4vw,58px) Georgia;margin:5px 0}
+p,footer{color:#aabdd4}button,select{color:inherit;background:#182438;font:inherit;padding:8px 12px;border:1px solid #344660;border-radius:6px;cursor:pointer}
+button:hover,[aria-pressed=true]{background:#29374d;color:#ffd992;border-color:#ebbf7c}#choices{display:flex;gap:5px;flex-wrap:wrap}
+#grid{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:12px 0}#grid button{padding:0;border:0;overflow:hidden;cursor:zoom-in}
+img{width:100%;display:block;aspect-ratio:16/9}h2{text-align:center;font:normal clamp(15px,1.6vw,24px) Georgia;margin:5px 0}
+#grid button:hover{outline:1px solid #efc382}dialog{width:min(1100px,96vw);background:#101b2c;color:inherit;border:1px solid #43566d;padding:10px;border-radius:8px}
+dialog::backdrop{background:#040914ed}dialog img{margin-bottom:10px}#status{font-variant-numeric:tabular-nums}
+@media(max-width:680px){button,select{padding:7px;font-size:13px}#grid{gap:2px}body{padding:14px 2vw}}
+#stages{display:flex;gap:6px;flex-wrap:wrap}#why{max-width:90ch;color:#efcf98}#grid button.changed{outline:2px solid #edb46d;outline-offset:-2px}
+</style>
+<header><div><small>MOJULO　/　BELLWATER　 04E</small><h1>When the town changes</h1></div>
+<div id=choices></div></header>
+<p>The market keeps vigil for a missing boat. The tower signals and the water brings the answer home.</p>
+<nav><div id=stages></div><label><input type=checkbox id=mark> Outline new renders</label></nav>
+<p id=why></p>
+<section id=grid><h2>I　The vigil</h2><h2>II　The signal</h2><h2>III　The answer</h2></section>
+<footer><span>Market · Span · Cut, top to bottom</span><span>← → Compare stages　 /　 Select a frame to enlarge</span></footer>
+<p id=stats></p>
+<dialog><img id=large alt="Selected frame"><div class=bar><button id=prev>← Previous</button><span id=label></span><button id=next>Next →</button><button id=close>Close</button></div></dialog>
+<script>
+const data=/*DATA*/, $=q=>document.querySelector(q),dialog=$('dialog')
+const names={dread:'Dread',tower:'Hidden tower',cloth:'Blue awning',water:'Bright water',cliff:'Cliff',provider:'New weave'}
+const stages=['Original','Changed world or brief','Director’s response']
+let current='dread',stage=2,cell=0
+function group(selector,labels,change){
+ return labels.map((label,i)=>{let b=document.createElement('button');b.textContent=label;b.onclick=()=>{change(i);show()};$(selector).append(b);return b})
+}
+const options=group('#choices',Object.values(names),i=>current=Object.keys(names)[i])
+const modes=group('#stages',stages,i=>stage=i)
+const tiles=Array.from({length:9},(_,i)=>{
+ let b=document.createElement('button');b.innerHTML='<img alt="">';b.onclick=()=>{cell=i;show();dialog.showModal()};$('#grid').append(b);return b
+})
+function show(){
+ options.forEach((b,i)=>b.setAttribute('aria-pressed',Object.keys(names)[i]===current))
+ modes.forEach((b,i)=>b.setAttribute('aria-pressed',stage===i))
+ const c=data.cases[current],seq=data.sequence[stage===0?'original':current+(stage===1?'before':'after')]
+ const changes=stage===2?c.review:stage===1?c.fresh:[]
+ $('#why').textContent=stage===0?'The original commission asks for private relief.':stage===1?(current==='dread'?'The answer must now convey private dread. The world is unchanged.':'The original direction is applied to the altered town.'):(c.status==='open'?'Unresolved':c.status==='keep'?'Retained':'Revised')+' · '+c.why
+ $('#stats').textContent=c.stale.length+' of 9 frames stale under 4D　 /　 '+c.fresh.length+' rebuilt for the world　 /　 '+c.review.length+' additional renders for direction'
+ tiles.forEach((b,i)=>{let view=['market','span','cut'][Math.floor(i/3)]
+ b.classList.toggle('changed',$('#mark').checked&&changes.includes(view+(i%3)))
+ b.firstChild.alt=view+' · '+['Vigil','Signal','Answer'][i%3];b.firstChild.src=data.pool[seq[i]]})
+ $('#large').src=tiles[cell].firstChild.src
+ $('#label').textContent=stages[stage]+' · '+tiles[cell].firstChild.alt
+}
+function step(n){stage=(stage+n+3)%3;show()}
+$('#prev').onclick=()=>step(-1);$('#next').onclick=()=>step(1);$('#close').onclick=()=>dialog.close()
+$('#mark').onchange=show
+onkeydown=e=>{if(e.key==='ArrowLeft')step(-1);if(e.key==='ArrowRight')step(1)}
+show()
+</script></html>

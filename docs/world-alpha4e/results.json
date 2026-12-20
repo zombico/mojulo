@@ -1,0 +1,339 @@
+{
+ "cloth": {
+  "new": [
+   "market0",
+   "market1",
+   "market2",
+   "cut0",
+   "cut1",
+   "cut2"
+  ],
+  "changed": [
+   "market0",
+   "market1",
+   "market2",
+   "cut0",
+   "cut1",
+   "cut2"
+  ],
+  "hashes": {
+   "market0": "c410e30589a60ad1ea1fc592dbee827f2731390b212fb3a94d43d5b4c77937ed",
+   "market1": "aedb9611d95f8d06ba36bd6c622ff88e3885b5c065277638608fa6241c23415d",
+   "market2": "c27d7d2444512bb2941a4690150e17b79bf640f14d3f1a99f1e6ad11df411a6d",
+   "span0": "83535d31717527d41db8874313795b3feaf881b8b432a76409c6876fd60fcb50",
+   "span1": "0bc77c16f1269752a8386d2e4eb5cc65ed96afd27c2a6736f7d567ba2c18ee39",
+   "span2": "fa9ac97cde79c8a30f50f9a9da855c26ccca5f4e0dbb733bbe17605593de95a7",
+   "cut0": "df1cbd9e2ab53edaad2d6e7cacdfb4af51331d3b689c1a090a60553aadfe798a",
+   "cut1": "50e16affa0f94d3f22b6c2f52b8fe2dae951f1d3cab5434c7418b10518f29a97",
+   "cut2": "5740deaa5e6088e96aff4cd818c607e78e4576c04e1bc25ec7dddcfbba934f51"
+  },
+  "legacyNew": 0,
+  "stale4d": [
+   "market0",
+   "market1",
+   "market2",
+   "cut0",
+   "cut1",
+   "cut2"
+  ],
+  "cost": 7.9875,
+  "review": {
+   "new": [
+    "market0",
+    "market1",
+    "market2",
+    "cut0",
+    "cut1",
+    "cut2"
+   ],
+   "changed": [
+    "market0",
+    "market1",
+    "market2",
+    "cut0",
+    "cut1",
+    "cut2"
+   ],
+   "hashes": {
+    "market0": "37bc0c13a14805d439b4118f1708e56125460ab679b7ee637062270e46070335",
+    "market1": "1c85f2ee74becec60351ff7b242be1a8d45d0c471ac7bb6632e0734df57f08c2",
+    "market2": "1f86c65884421ecb0fbf1cd6e7c4d07ed8b0fab67d4521ffd4f20bcd75d1f62c",
+    "span0": "83535d31717527d41db8874313795b3feaf881b8b432a76409c6876fd60fcb50",
+    "span1": "0bc77c16f1269752a8386d2e4eb5cc65ed96afd27c2a6736f7d567ba2c18ee39",
+    "span2": "fa9ac97cde79c8a30f50f9a9da855c26ccca5f4e0dbb733bbe17605593de95a7",
+    "cut0": "a3692912534e1ec8d9027a19ea6886f7706a332b36332f3305f6623eea141602",
+    "cut1": "01bf6289a12155f614f13460298c12b87a3213746fd5a7497eb8a22d05b76572",
+    "cut2": "7e57aad7cb8ac0651e68274001ee544d7ffd40de773e3574ac1e5644bbbb9885"
+   }
+  }
+ },
+ "tower": {
+  "new": [
+   "span0",
+   "span1",
+   "span2",
+   "cut0",
+   "cut1",
+   "cut2"
+  ],
+  "changed": [
+   "span0",
+   "span1",
+   "span2",
+   "cut0",
+   "cut1",
+   "cut2"
+  ],
+  "hashes": {
+   "market0": "1051663bf6c64d7cde7cc7dcdb7612a04fd0e208cd377ec8a5a1f5fbf7574a3f",
+   "market1": "ccdbe58a15f71ff202d993eda89f3e6c755d07b3944fa2d5a30f8e211c30d6ae",
+   "market2": "21a8a4a67519a399ce0799a2c71aa9667e12aad654be5925e951447083340d20",
+   "span0": "172deb832e8c23042d9c18ce564fead78c2167ace9d3589e025292557311c2cb",
+   "span1": "8137a340d599e5a1dd1a170a392a817f82c34ff7ff293b3955ab120449a47936",
+   "span2": "77e4f0eb035a389461afd36aac17d92adadccc80e6690b493e0656097ba66fbf",
+   "cut0": "87739bfb86e7c0ae1e422b9d297acc42396d9395cf26fef91f8426f7a2725e5e",
+   "cut1": "f138c34a3cf346ab988deb23c108df61459f0a640f711f87f773a0870d58bdd5",
+   "cut2": "e0c245b26449dbd1b3b5e13c920eb18f1fb23e55c33f944f6d88e4f38d3a91dd"
+  },
+  "legacyNew": 0,
+  "stale4d": [
+   "span0",
+   "span1",
+   "span2",
+   "cut0",
+   "cut1",
+   "cut2"
+  ],
+  "cost": 7.9925,
+  "review": {
+   "new": [],
+   "changed": [],
+   "hashes": {
+    "market0": "1051663bf6c64d7cde7cc7dcdb7612a04fd0e208cd377ec8a5a1f5fbf7574a3f",
+    "market1": "ccdbe58a15f71ff202d993eda89f3e6c755d07b3944fa2d5a30f8e211c30d6ae",
+    "market2": "21a8a4a67519a399ce0799a2c71aa9667e12aad654be5925e951447083340d20",
+    "span0": "172deb832e8c23042d9c18ce564fead78c2167ace9d3589e025292557311c2cb",
+    "span1": "8137a340d599e5a1dd1a170a392a817f82c34ff7ff293b3955ab120449a47936",
+    "span2": "77e4f0eb035a389461afd36aac17d92adadccc80e6690b493e0656097ba66fbf",
+    "cut0": "87739bfb86e7c0ae1e422b9d297acc42396d9395cf26fef91f8426f7a2725e5e",
+    "cut1": "f138c34a3cf346ab988deb23c108df61459f0a640f711f87f773a0870d58bdd5",
+    "cut2": "e0c245b26449dbd1b3b5e13c920eb18f1fb23e55c33f944f6d88e4f38d3a91dd"
+   }
+  }
+ },
+ "water": {
+  "new": [
+   "market0",
+   "market1",
+   "market2",
+   "cut0",
+   "cut1",
+   "cut2"
+  ],
+  "changed": [
+   "market0",
+   "market1",
+   "market2",
+   "cut0",
+   "cut1",
+   "cut2"
+  ],
+  "hashes": {
+   "market0": "8262f482efe76eb91658366d4042964e3c29b960a0596809dcd4c879aedf6b5c",
+   "market1": "1b6f07fd1961816ba4cd46ca503fa76feb1e7feaed41d3417687a87ae064dc24",
+   "market2": "13f3a03bc7e32d0f89478767cd33c41b89dbc39574845ab74033a06ca26e0a03",
+   "span0": "83535d31717527d41db8874313795b3feaf881b8b432a76409c6876fd60fcb50",
+   "span1": "0bc77c16f1269752a8386d2e4eb5cc65ed96afd27c2a6736f7d567ba2c18ee39",
+   "span2": "fa9ac97cde79c8a30f50f9a9da855c26ccca5f4e0dbb733bbe17605593de95a7",
+   "cut0": "39e61e866dab27d54d10e957bc484df6041bfb5a665fb2b091410da04e465c9f",
+   "cut1": "4c239956ad92ce1dc5817b7976ec5633aa5dfd6db1cbe386946aa07aa84759f8",
+   "cut2": "09d0fc3e3d0068beaa815f3048902fdf44d7ffe19748afadf3aad75b9c774f3d"
+  },
+  "legacyNew": 0,
+  "stale4d": [
+   "market0",
+   "market1",
+   "market2",
+   "cut0",
+   "cut1",
+   "cut2"
+  ],
+  "cost": 7.9325,
+  "review": {
+   "new": [
+    "market0",
+    "market1",
+    "market2",
+    "span0",
+    "span1",
+    "cut0",
+    "cut1",
+    "cut2"
+   ],
+   "changed": [
+    "market0",
+    "market1",
+    "market2",
+    "span0",
+    "span1",
+    "cut0",
+    "cut1",
+    "cut2"
+   ],
+   "hashes": {
+    "market0": "309b4c015d55b23a9732eabcf0683b6b1a6af07566f7f831714f2c3a848e35e7",
+    "market1": "8e7344d46c76479ecaa4cbab0831899a21d0811e54cf0982e7b532b0eb5b2065",
+    "market2": "5d0ab337e8e5db3860f90e4ff604a24f308ed25d4bd4155251e65c601346646e",
+    "span0": "ded4a9573ad14bc0fba25726deb4d9b396e0e7a1a8d35dfa0f036f606edb2b9c",
+    "span1": "71fc146860260a71786d54c8e7371cc85771280190ffc08ccab14b02bcc22a0e",
+    "span2": "fa9ac97cde79c8a30f50f9a9da855c26ccca5f4e0dbb733bbe17605593de95a7",
+    "cut0": "778091d86a8436a943735adeb85093c234fb4c1ac607c042cacd24d1e4973449",
+    "cut1": "93a7111104e90c19e14a6e164ca37267d5c7a0efe8440723d5f300900ecb0949",
+    "cut2": "fbf4ecbdeddd7bfa0d3f14c479f00d8020d85cda144a5bb020c2f2d59ee9af29"
+   }
+  }
+ },
+ "cliff": {
+  "new": [
+   "market0",
+   "market1",
+   "market2",
+   "cut0",
+   "cut1",
+   "cut2"
+  ],
+  "changed": [
+   "market0",
+   "market1",
+   "market2",
+   "cut0",
+   "cut1",
+   "cut2"
+  ],
+  "hashes": {
+   "market0": "c397efd3867f2aca663dc046073576910e82a590e6f9fc8ecfc914437c2c8c53",
+   "market1": "6d21d4cc27002055bb7a5c36f0bdfbb8a80ec00cf9a8a5c70b82e104b54b306a",
+   "market2": "0ef232697d5d363f3c1471710ad3891a85e407c40dcdbcf673c04d64092e64f7",
+   "span0": "83535d31717527d41db8874313795b3feaf881b8b432a76409c6876fd60fcb50",
+   "span1": "0bc77c16f1269752a8386d2e4eb5cc65ed96afd27c2a6736f7d567ba2c18ee39",
+   "span2": "fa9ac97cde79c8a30f50f9a9da855c26ccca5f4e0dbb733bbe17605593de95a7",
+   "cut0": "4a771a72efbd2e8b01691920fd4a5a669667b82fac2e5cf7b399876d88b48911",
+   "cut1": "c4d44445c651ccf6be312ed67f41ca90e873cf81d31d471ad72423161af5d6d5",
+   "cut2": "bd7f471a93ca8213f0057dc66d819b8d510de002f43c17fe2644945d33702411"
+  },
+  "legacyNew": 0,
+  "stale4d": [
+   "market0",
+   "market1",
+   "market2",
+   "cut0",
+   "cut1",
+   "cut2"
+  ],
+  "cost": 7.9925,
+  "review": {
+   "new": [],
+   "changed": [],
+   "hashes": {
+    "market0": "c397efd3867f2aca663dc046073576910e82a590e6f9fc8ecfc914437c2c8c53",
+    "market1": "6d21d4cc27002055bb7a5c36f0bdfbb8a80ec00cf9a8a5c70b82e104b54b306a",
+    "market2": "0ef232697d5d363f3c1471710ad3891a85e407c40dcdbcf673c04d64092e64f7",
+    "span0": "83535d31717527d41db8874313795b3feaf881b8b432a76409c6876fd60fcb50",
+    "span1": "0bc77c16f1269752a8386d2e4eb5cc65ed96afd27c2a6736f7d567ba2c18ee39",
+    "span2": "fa9ac97cde79c8a30f50f9a9da855c26ccca5f4e0dbb733bbe17605593de95a7",
+    "cut0": "4a771a72efbd2e8b01691920fd4a5a669667b82fac2e5cf7b399876d88b48911",
+    "cut1": "c4d44445c651ccf6be312ed67f41ca90e873cf81d31d471ad72423161af5d6d5",
+    "cut2": "bd7f471a93ca8213f0057dc66d819b8d510de002f43c17fe2644945d33702411"
+   }
+  }
+ },
+ "dread": {
+  "new": [],
+  "changed": [],
+  "hashes": {
+   "market0": "1051663bf6c64d7cde7cc7dcdb7612a04fd0e208cd377ec8a5a1f5fbf7574a3f",
+   "market1": "ccdbe58a15f71ff202d993eda89f3e6c755d07b3944fa2d5a30f8e211c30d6ae",
+   "market2": "21a8a4a67519a399ce0799a2c71aa9667e12aad654be5925e951447083340d20",
+   "span0": "83535d31717527d41db8874313795b3feaf881b8b432a76409c6876fd60fcb50",
+   "span1": "0bc77c16f1269752a8386d2e4eb5cc65ed96afd27c2a6736f7d567ba2c18ee39",
+   "span2": "fa9ac97cde79c8a30f50f9a9da855c26ccca5f4e0dbb733bbe17605593de95a7",
+   "cut0": "25a7ebb7516160061219f6ca51990afb06098d1c444a51fa49afb196932d2622",
+   "cut1": "73b9d55fa5344de859eeeb27d17b9e6fa88549c5d48adc453508a019d2f730c4",
+   "cut2": "167eab8cde3d24171c83d565c418e06ddd707c4e33fe329703194063f00c7d4d"
+  },
+  "legacyNew": 0,
+  "stale4d": [],
+  "cost": 7.885,
+  "review": {
+   "new": [
+    "market2",
+    "span2",
+    "cut2"
+   ],
+   "changed": [
+    "market2",
+    "span2",
+    "cut2"
+   ],
+   "hashes": {
+    "market0": "1051663bf6c64d7cde7cc7dcdb7612a04fd0e208cd377ec8a5a1f5fbf7574a3f",
+    "market1": "ccdbe58a15f71ff202d993eda89f3e6c755d07b3944fa2d5a30f8e211c30d6ae",
+    "market2": "4b496ac62898872d643b77b462aa16b7385a41c8c0f52d3f00be16228f5ebb02",
+    "span0": "83535d31717527d41db8874313795b3feaf881b8b432a76409c6876fd60fcb50",
+    "span1": "0bc77c16f1269752a8386d2e4eb5cc65ed96afd27c2a6736f7d567ba2c18ee39",
+    "span2": "97a7ab8e9ba06391a533793715725073d4b90ab6d0afa840dde652fcecf0f0bf",
+    "cut0": "25a7ebb7516160061219f6ca51990afb06098d1c444a51fa49afb196932d2622",
+    "cut1": "73b9d55fa5344de859eeeb27d17b9e6fa88549c5d48adc453508a019d2f730c4",
+    "cut2": "91356e099853b4e227e530eb12f724bc3cfb349d56a917e64b94983b9282cb20"
+   }
+  }
+ },
+ "provider": {
+  "new": [
+   "market0",
+   "cut0"
+  ],
+  "changed": [
+   "market0",
+   "cut0"
+  ],
+  "hashes": {
+   "market0": "e07fff56f2872f95547e386017933c3c4206db4c8f88cea2ab5db1e1437be602",
+   "market1": "ccdbe58a15f71ff202d993eda89f3e6c755d07b3944fa2d5a30f8e211c30d6ae",
+   "market2": "21a8a4a67519a399ce0799a2c71aa9667e12aad654be5925e951447083340d20",
+   "span0": "83535d31717527d41db8874313795b3feaf881b8b432a76409c6876fd60fcb50",
+   "span1": "0bc77c16f1269752a8386d2e4eb5cc65ed96afd27c2a6736f7d567ba2c18ee39",
+   "span2": "fa9ac97cde79c8a30f50f9a9da855c26ccca5f4e0dbb733bbe17605593de95a7",
+   "cut0": "d9c6b394851eaf410f998991c64b887b65b017a78552005caa47c555446246b5",
+   "cut1": "73b9d55fa5344de859eeeb27d17b9e6fa88549c5d48adc453508a019d2f730c4",
+   "cut2": "167eab8cde3d24171c83d565c418e06ddd707c4e33fe329703194063f00c7d4d"
+  },
+  "legacyNew": 0,
+  "stale4d": [
+   "market0",
+   "cut0"
+  ],
+  "cost": 7.96,
+  "review": {
+   "new": [
+    "market0",
+    "cut0"
+   ],
+   "changed": [
+    "market0",
+    "cut0"
+   ],
+   "hashes": {
+    "market0": "5c7405a21e449433616316afd4c95fcf2ea402c7b78a84fa73dd46674f1dc5ef",
+    "market1": "ccdbe58a15f71ff202d993eda89f3e6c755d07b3944fa2d5a30f8e211c30d6ae",
+    "market2": "21a8a4a67519a399ce0799a2c71aa9667e12aad654be5925e951447083340d20",
+    "span0": "83535d31717527d41db8874313795b3feaf881b8b432a76409c6876fd60fcb50",
+    "span1": "0bc77c16f1269752a8386d2e4eb5cc65ed96afd27c2a6736f7d567ba2c18ee39",
+    "span2": "fa9ac97cde79c8a30f50f9a9da855c26ccca5f4e0dbb733bbe17605593de95a7",
+    "cut0": "be62f1d422ec563fcd00f982ffc22633c58b5099cb2fdf858af3e31be1e6b6e2",
+    "cut1": "73b9d55fa5344de859eeeb27d17b9e6fa88549c5d48adc453508a019d2f730c4",
+    "cut2": "167eab8cde3d24171c83d565c418e06ddd707c4e33fe329703194063f00c7d4d"
+   }
+  }
+ }
+}
