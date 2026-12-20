@@ -9,6 +9,7 @@ import { linToOklab, oklabToLin } from '../color-theorist/oklab.js';
 import { newBrush, dragBrush } from './reservoir.js';
 import { paperGrain } from './paper.js';
 import { fitSand } from './sand.js';
+import { bear } from './photo.js';
 import { mulberry32 } from '../city/plan/dice.js';
 
 const toLinear = v => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4;
@@ -222,7 +223,8 @@ export function paintPicture(scene, picture, { seed = 1, layers = LAYERS, massin
   // motif. It is spent on the few passages that need it and the rest stays as the brush left it.
   let fit = null;
   if (sand?.n) {
-    fit = fitSand({ w, h, target: motif, canvas, seed, ...sand });
+    // The pool is scored against the motif, or against the motif bearing a photograph's particulars.
+    fit = fitSand({ w, h, canvas, seed, ...sand, target: sand.particulars ? bear(motif, sand.particulars) : motif });
     canvas.set(fit.canvas);
     for (const g of fit.grains) height[Math.min(h - 1, Math.floor(g.y)) * w + Math.min(w - 1, Math.floor(g.x))] += .5;
   }

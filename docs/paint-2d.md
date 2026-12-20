@@ -159,9 +159,51 @@ Three things keep it a painting and not a copy:
 `paintPicture(scene, picture, { sand: { n } })` runs it after the brush. The light study prints
 the score for the strokes alone, for the even seating and for each re-seating, and writes
 `<light>-pool.png`: the grains laid in each tile. The same plate sends its pool to different
-places under different lights. Limits: the target is the lit motif, not anything from outside
-the picture, so the sand can only recover what the plate already holds; the score is colour
-distance a place at a time, with no sense of what matters in the picture.
+places under different lights. Limits: scored against the lit motif alone, the sand can only
+recover what the plate already holds (the next section gives it a photograph); the score is
+colour distance a place at a time, with no sense of what matters in the picture.
+
+## A photograph beside the plate
+
+A plate is built from what somebody understood: a few masses, a ground, a light. What it lacks is
+what nobody would think to state: where this rock is jointed, how these blades cross. A
+photograph has exactly that, and [photo.js](../control/lib/graph/paint-2d/photo.js) lets the sand
+be scored against it. The order is the sand-photo page's
+(`control/scripts/webgpu-geocube/sand-photo.html`): construction first, the photograph second.
+
+| Step | Call | What the photograph gives |
+| --- | --- | --- |
+| Outlines | `skyline(photo)`, `cutOut(photo, box, { greener, darker })` | where the sky ends over each column; a near plant's shape, keyed by how its colour differs from the ground |
+| Light | `fitLight(build, photo)` | the sun's place and the eye's key under which the plate's masses stand nearest the photograph's, searched on a small plate |
+| Matter | `fitMatter(scene, picture, photo)` | each thing's colour, scaled until its lit mass matches the photograph's |
+| Particulars | `particulars(photo, owner)` | the photograph over its own blur, the blur kept inside each thing: a ratio, 1 where a place is as its surroundings, below 1 in a crack |
+
+`paintPicture(scene, picture, { sand: { n, particulars } })` then scores the pool against the
+massed motif times that ratio (`bear`). So the masses, the values and the edges stay the plate's
+and the light's, and only the particulars are the photograph's. That is why the plate can be lit
+again: under another sun the same joints and blades are painted on masses the new light made.
+The ratio fades to 1 at a thing's edge, in the sky and on water, and in any box the reading
+leaves out, so an outline is never traced from the photograph twice and a parked car stays out
+of the picture.
+
+`node scripts/light-study/photo.mjs <photograph> <reading.json> <out-dir>` (from `control/`) runs
+it: the photograph, the fitted plate, the painting three ways (brush alone, sand scored against
+the plate, sand scored against the photograph), the pool maps and two relightings. A reading
+(`scripts/light-study/readings/`) is the understanding, in the photograph's pixels: the horizon,
+the eye, the ground, and each thing with its distance and how it takes its outline (`points`
+drawn, a `span` of the skyline, or a `cut` by colour). The photograph itself is not kept in the
+repository; the reading names its source.
+
+Limits, as seen in the study:
+
+- Somebody still reads the photograph into a plate. The fit finds the light and the matter, not
+  the things.
+- The particulars carry the photograph's own light. Lit from the other side, a crack is still
+  drawn where the photograph's sun left it dark, though the mass around it is lit anew.
+- The light fit is coarse and the sky is not scored, so the fitted sky is the model's, not the
+  photograph's; a small change to the reading can move the sun and the key it finds.
+- One flat ground. Slopes at a butte's foot are faces somebody guessed, and under a low side
+  light they read as guessed.
 
 ## The painter
 

@@ -1,0 +1,23 @@
+{
+  "source": "Wikimedia Commons, File:Monument Valley USA Mittens and Merrick Butte 2009.jpg, public domain. The photograph is not kept in the repository.",
+  "size": [1200, 900],
+  "horizon": 484,
+  "eye": 70,
+  "focal": 1557,
+  "ground": "#a06a52",
+  "marks": [
+    { "albedo": "#b8703f", "alpha": 1, "points": [[0, 588], [300, 578], [560, 562], [720, 550], [900, 554], [1200, 562], [1200, 900], [0, 900]] }
+  ],
+  "things": [
+    { "name": "far mesas", "points": [[0, 480], [1200, 478], [1200, 494], [0, 496]], "distance": 30000, "albedo": "#9c6a58", "shadow": false },
+    { "name": "east mitten", "span": [470, 580], "feet": [[452, 525], [652, 527]], "distance": 5500, "albedo": "#a5604a", "apron": 469, "round": 0.5, "bevel": 8 },
+    { "name": "west mitten", "span": [100, 345], "feet": [[12, 530], [440, 532]], "distance": 2300, "albedo": "#a5604a", "apron": 447, "round": 0.5, "bevel": 12 },
+    { "name": "merrick butte", "span": [868, 1018], "feet": [[818, 533], [1094, 535]], "distance": 2800, "albedo": "#a5604a", "apron": 478, "round": 0.5, "bevel": 12,
+      "faces": [{ "points": [[868, 370], [916, 370], [916, 478], [868, 478]], "facing": { "az": -72, "tilt": 0 } }] },
+    { "name": "dry grass", "points": [[720, 566], [800, 551], [900, 553], [932, 566], [900, 580], [740, 582]], "distance": 60, "albedo": "#b09a5c", "facing": { "az": 0, "tilt": 40 } },
+    { "name": "small yucca", "cut": { "box": [60, 620, 175, 700], "greener": 0.86 }, "distance": 12, "albedo": "#8a8a48", "facing": { "az": 0, "tilt": 35 } },
+    { "name": "yucca", "cut": { "box": [200, 540, 860, 900], "greener": 0.86 }, "distance": 3, "albedo": "#7f8a3c", "facing": { "az": 0, "tilt": 35 } },
+    { "name": "scrub", "cut": { "box": [790, 640, 1200, 900], "greener": 0.79 }, "distance": 4, "albedo": "#5b5136", "facing": { "az": 0, "tilt": 30 } }
+  ],
+  "leave": [[1168, 538, 1200, 578]]
+}
