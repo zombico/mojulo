@@ -77,7 +77,7 @@ function surround(light, groundAlbedo, shade) {
 }
 
 export function resolveLight(scene, spec, { key = .18, exposure, bloom = .35, wrap = .12, ripples = 1, seed = 1, tooth = 0 } = {}) {
-  const { W, H, scale, w, h, horizon, eye, focal, albedo, normal, emit, dist, owner, thin, standers } = scene;
+  const { W, H, scale, w, h, horizon, eye, focal, albedo, normal, emit, dist, owner, thin, standers, shade, nook } = scene;
   const light = readLight(scene, spec), { L, sun } = light, N = W * H;
   const hdr = new Float32Array(3 * N), lit = new Uint8Array(N), cx = w / 2;
   const casters = standers.filter(s => s.shadow && s.mw && s.mh).map(s => ({ ...s, X: ((s.x0 + s.mw / 2) / scale - w / 2) * s.Z / focal }));
@@ -115,7 +115,7 @@ export function resolveLight(scene, spec, { key = .18, exposure, bloom = .35, wr
     for (let c = 0; c < 3; c++) mean[c] += albedo[3 * k + c];
     count++;
     const j = Math.floor(k / W), y = (j + .5) / scale, x = (k % W + .5) / scale;
-    if (count % 7 === 0) { probes++; shaded += 1 - seen((x - cx) * dist[k] / focal, 0, dist[k], -1); }
+    if (count % 7 === 0) { probes++; shaded += 1 - seen((x - cx) * dist[k] / focal, 0, dist[k], -1) * (shade ? shade((x - cx) * dist[k] / focal, 0, dist[k], 0, 1, 0, L, light.soft) : 1); }
   }
   const cube = surround(light, count ? mean.map(v => v / count) : [.2, .2, .2], probes ? shaded / probes : 0);
   const v = [0, 0, 0], col = [0, 0, 0], horizonSky = [0, 0, 0];
@@ -138,10 +138,13 @@ export function resolveLight(scene, spec, { key = .18, exposure, bloom = .35, wr
         const Z = dist[k], X = (x - cx) * Z / focal, Y = kind === GROUND ? 0 : eye - (y - horizon) * Z / focal;
         const nx = normal[3 * k], ny = normal[3 * k + 1], nz = normal[3 * k + 2];
         const facing = (nx * L[0] + ny * L[1] + nz * L[2] + wrap) / (1 + wrap);
-        const open = facing > 0 ? seen(X, Y, Z, kind) : 0;
+        // A solid (solid.js) answers for itself what a card can only stand in for: what it puts
+        // between a point and the sun, and how much of the sky a nook beside it can see.
+        const open = facing > 0 ? seen(X, Y, Z, kind) * (shade ? shade(X, Y, Z, nx, ny, nz, L, light.soft) : 1) : 0;
+        const nooked = nook ? nook(X, Y, Z, nx, ny, nz) : 1;
         lit[k] = open > .5 ? 1 : 0;
         for (let c = 0; c < 3; c++) {
-          const around = nx * nx * cube[(nx > 0 ? 0 : 3) + c] + ny * ny * cube[(ny > 0 ? 6 : 9) + c] + nz * nz * cube[(nz > 0 ? 12 : 15) + c];
+          const around = (nx * nx * cube[(nx > 0 ? 0 : 3) + c] + ny * ny * cube[(ny > 0 ? 6 : 9) + c] + nz * nz * cube[(nz > 0 ? 12 : 15) + c]) * nooked;
           col[c] = albedo[3 * k + c] / Math.PI * (around + sun[c] * Math.max(0, facing) * open);
           // A thin thing between the eye and the sun passes light through: a cloud's bright rim.
           if (thin[k]) col[c] += thin[k] * sun[c] / Math.PI * (.15 + 2.5 * Math.max(0, dot(view, L)) ** 10);
@@ -161,7 +164,7 @@ export function resolveLight(scene, spec, { key = .18, exposure, bloom = .35, wr
     const wob = ripple(x / (14 + 60 * near), y / (1.2 + 5 * near), seed) * ripples;
     const mi = clamp(Math.round(i + wob * 26 * near * scale), 0, W - 1), mj = clamp(Math.round(Yh - drop * (1 + wob * 1.6) - 1), 0, Math.ceil(Yh) - 1);
     const view = unit([(x - cx) / focal, (horizon - y) / focal, 1]), cos = clamp(-view[1] + wob * .08, 0, 1), F = .02 + .98 * (1 - cos) ** 5;
-    const Z = dist[k], open = seen((x - cx) * Z / focal, 0, Z, -1);
+    const Z = dist[k], open = seen((x - cx) * Z / focal, 0, Z, -1) * (shade ? shade((x - cx) * Z / focal, 0, Z, 0, 1, 0, L, light.soft) : 1);
     lit[k] = open > .5 ? 1 : 0;
     for (let c = 0; c < 3; c++) {
       const body = albedo[3 * k + c] / Math.PI * (cube[6 + c] + sun[c] * L[1] * open);

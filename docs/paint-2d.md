@@ -116,9 +116,45 @@ thing, how much of it the sun reaches, and the picture's share of dark, middle a
 reading is the machine gate. Whether the picture is good is for a person looking at it.
 
 It runs in Node with no browser and gives the same bytes on a repeat run. The coefficients are
-art-directed on physical shapes, not a measured atmosphere. Limits: a standing thing is a flat
+art-directed on physical shapes, not a measured atmosphere. Limits: a drawn thing is a flat
 card, turned to the light to cast its shadow; shadows fall on ground and water, on another
 thing only as a card; one light, no light bounced between standing things; edges are hard.
+A solid (below) is not a card and has none of the card's limits.
+
+## Solids on the plate
+
+A drawn shape guesses which way it faces. A solid knows. mojulo's 3D primitives are distance
+fields ([field-terms.js](../control/lib/graph/polygonizer/field-terms.js): a sphere, a box, a
+capsule, a round cone, a lathe, an extrude, a sweep, and the ways of joining and cutting them),
+and [solid.js](../control/lib/graph/paint-2d/solid.js) stands one on the plate's ground:
+
+```js
+const church = standSolid(S, [
+  { id: 'nave', op: 'add', shape: { kind: 'box', center: [0, -4, 3.25], size: [8, 16, 6.5], round: .35 } },
+  { id: 'buttress', op: 'add', blend: .5, shape: { kind: 'roundCone', a: [4.3, 6.3, .2], b: [4.2, 5.5, 5.4], ra: 2, rb: .85 } },
+  { id: 'door', op: 'subtract', shape: { kind: 'box', center: [0, 5.2, 1.55], size: [1.9, .7, 3.1] } },
+], { at: [4.2, 36], turn: 38, albedo: '#c79f7b', matters: { door: '#4a3626' }, name: 'church' });
+```
+
+The terms are the recipe a `mint_solid` field takes, in metres, in the solid's own space (x and y
+on the floor, z up, its front towards +y). `at` is where it stands (across, and away from the
+eye), `turn` swings it about the vertical, `size` scales it, `lift` raises it. The plate's eye
+walks each ray until the field says it has arrived, and writes what it finds into the same plate
+a drawn shape fills: the true face (the way the field grows), the true distance, and the named
+part it landed on. A part may have its own matter (`matters`). Nothing is turned into polygons.
+Drawn shapes and solids share a plate: the nearer covers the farther, whichever was made first.
+
+The field also answers the light. What stands between a point and the sun is one more walk
+towards the sun, and because a distance field knows how nearly a ray grazed what it passed, one
+ray gives a shadow that is sharp at the caster's foot and soft far from it. How much sky a point
+sees is read a short way out along its face, so the foot of a wall, a corner and a doorway are
+darker than the open. A solid shades itself, other solids, drawn shapes and the ground.
+
+`care` (1 by default) shortens the walk's steps for a field that is only a bound, such as a
+displaced one. A plate with no solid on it resolves to the same bytes as before. Limits: a solid
+must stand wholly in front of the eye; a mesh (a character, an imported model) is not a field and
+is not read yet; light is still not bounced from one thing to another; a plate of many terms
+takes seconds to trace, and each light a few more.
 
 ## Sand on the plate
 
@@ -313,3 +349,57 @@ light paint is thicker than shadow paint. Whether it reads as painted is for a p
 Limits: one painter's habits (direct painting, dark to light), no glazing or scumbling, no
 palette knife. Thin things are drawn with a liner where the picture still asks for them, and
 the finest particulars are left to the sand above.
+
+## By the numbers
+
+A printed kit is a drawing with a number in every shape. [numbers.js](../control/lib/graph/paint-2d/numbers.js)
+reads both off the plate and its light, never off a finished picture:
+
+| Call | What it gives |
+| --- | --- |
+| `drawLines(scene)` | the drawing: an outline where one thing stands in front of another or of itself, a feature where a face turns sharply or one named part meets the next |
+| `numberPicture(scene, picture, { paints, step, apart, least })` | the numbers: which pot each sample takes, the pots, the shapes and where a numeral sits in each |
+| `numberSheet(numbers)` | the sheet as printed: the drawing, the numerals and the pots below |
+| `flatPicture(numbers)` | every shape filled flat from its pot |
+
+The drawing is the plate's alone. An outline inside a solid is found by asking whether the next
+sample lies on this sample's face: if it stands off by more than `jump` of its distance, the two
+are different surfaces. A smooth form has no line inside it; a box has its corners. The lines do
+not change with the light.
+
+The numbers are the light's. Each thing's lit side and shadow side is cut into steps of value
+(`step`, in OKLab lightness) and each step is one mix. The nearest mixes are stirred together
+until the kit holds no more than `paints` pots and no two could be mistaken (`apart`), so a colour
+that falls in two places is mixed once. A shape under `least` samples joins the neighbour it
+borders most. Pot 1 is the lightest. Another light gives other numbers on the same drawing.
+
+### Styles
+
+A style is a hand and a medium: how many pots it allows itself, and what it does inside a shape
+and at its edge. [styles.js](../control/lib/graph/paint-2d/styles.js) keeps them as rows of
+`STYLES`, and `paintByNumbers(scene, picture, { style, seed })` numbers the plate for a style and
+fills it.
+
+| Style | What it does with a numbered shape |
+| --- | --- |
+| `kit` | fills it flat from its pot, strokes all one way, a little over or under the printed line, which shows through |
+| `wash` | glazes it on white paper: steps of value run together within a passage, pigment gathers at the passage's drying edge and in the paper's hollows, the lightest lights are left as paper, the pencil shows |
+| `oil` | hands the flat fill to the painter above as its motif |
+| `ink` | leaves it white or hatches it: more sets of lines, closer together, for a darker pot, each set running round the form |
+| `block` | prints it as one of a few flat blocks, each a little out of register, under a sky wiped from full ink to almost none, with a key block of the drawing printed last |
+
+Every style is given the same things: the numbers, a sheet with a tooth, and for each shape the
+way a mark runs in it (round the form where it turns, flat along the ground, down a wall). A new
+style is a row with a `lay` of its own. The seed is the hand.
+
+`node scripts/light-study/numbers.mjs OUT [light] [style]` builds an adobe mission out of solids
+([mission.js](../control/scripts/light-study/mission.js)), writes `drawing.png`, and for each light
+the lit plate, `<light>-sheet.png` and `<light>-<style>.png`.
+
+What is measured: a solid's faces and distances, its shadow and its nook; that outlines follow
+silhouettes and a smooth form has no inner line; that a kit keeps to its pots, stands near the
+lit picture and leaves no shape too small; that every style keeps the order of the values and
+repeats byte for byte on one seed. Whether a sheet reads as a watercolour or a print is for a
+person looking. Limits: styles fill and edge a shape but do not redraw it, so a style cannot
+simplify or exaggerate a form; hatching is straight within a shape; the wash is one layer, with
+no glaze over a dry one; the numbers follow the light exactly and do not compose.
