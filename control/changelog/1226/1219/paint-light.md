@@ -1,3 +1,5 @@
 ### Form, then light, for Paint 2D
 
 A picture can now be painted as form and lit afterwards. Each mark states a matter, the way it faces and how far it stands. One light then decides every colour: the sun and sky take their colour from the sun's height, faces are lit by how they turn, standing things shade the ground, distance fades into the sky and water mirrors it. The light study renders one desert plate at dusk, in low side light, in the afternoon and by the moon, and prints a value reading for each. Run `node scripts/light-study/render.mjs OUT` from control.
+
+The lit plate can now be painted. A painter lays real brush strokes over it on a toned ground: lights and shadows massed into few values, shadows thin and joined, colour broken stroke by stroke, edges lost where values are close and found where they are not, the big brush first and the small one only where the picture still asks. The seed is the hand, so one seed repeats and another paints the same motif differently. The light study writes a painted sheet beside each lit one.

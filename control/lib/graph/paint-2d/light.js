@@ -197,6 +197,8 @@ export function resolveLight(scene, spec, { key = .18, exposure, bloom = .35, wr
   const film = x => clamp(x * (2.51 * x + .03) / (x * (2.43 * x + .59) + .14), 0, 1);
   const encode = x => x <= .0031308 ? 12.92 * x : 1.055 * x ** (1 / 2.4) - .055;
   const rgb = new Uint8ClampedArray(3 * w * h), value = new Float32Array(w * h), per = scale * scale;
+  // What a painter needs of the motif beside its colour: what each sample belongs to, and whether the sun reaches it.
+  const parts = { owner: new Uint16Array(w * h), lit: new Uint8Array(w * h) };
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
     const acc = [0, 0, 0];
     for (let b = 0; b < scale; b++) for (let a = 0; a < scale; a++) {
@@ -206,8 +208,9 @@ export function resolveLight(scene, spec, { key = .18, exposure, bloom = .35, wr
     const grain = tooth ? (hash(x, y, seed + 7) - .5) * tooth : 0, at = y * w + x;
     for (let c = 0; c < 3; c++) rgb[3 * at + c] = 255 * encode(acc[c] / per) + grain;
     value[at] = encode(luma(acc[0] / per, acc[1] / per, acc[2] / per));
+    parts.owner[at] = owner[y * scale * W + x * scale]; parts.lit[at] = lit[y * scale * W + x * scale];
   }
-  return { w, h, rgb, value, gain, light, reads: readValues(scene, value, lit) };
+  return { w, h, rgb, value, gain, light, seen: parts, reads: readValues(scene, value, lit) };
 }
 
 // The machine's read of the lit picture, in displayed value (0 black to 1 white): for each standing

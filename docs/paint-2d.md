@@ -118,5 +118,33 @@ reading is the machine gate. Whether the picture is good is for a person looking
 It runs in Node with no browser and gives the same bytes on a repeat run. The coefficients are
 art-directed on physical shapes, not a measured atmosphere. Limits: a standing thing is a flat
 card, turned to the light to cast its shadow; shadows fall on ground and water, on another
-thing only as a card; one light, no light bounced between standing things; edges are hard, and
-no brush mark is laid yet over the lit picture.
+thing only as a card; one light, no light bounced between standing things; edges are hard.
+
+## The painter
+
+The lit plate is a motif, not a painting. [painter.js](../control/lib/graph/paint-2d/painter.js)
+paints it: `paintPicture(scene, picture, { seed })` lays brush strokes on a toned ground and
+returns the picture, the stroke count and the paint's height. Light here is what a painter does
+about it, not a measure of it:
+
+| Decision | What the painter does |
+| --- | --- |
+| Massing | each thing's lit side and shaded side are drawn towards one value each (`MASSING`) |
+| Quiet shadow | every shadow leans towards one shadow colour, and is laid thin |
+| Broken colour | a stroke is a few ribbons a shade apart; the lights vary more than the shadows |
+| Wet into wet | a stroke takes up some of the paint it crosses |
+| Lost and found | a stroke ends where the colour changes by more than its `stop`; a smaller change is painted through |
+| Big to small | each brush in `LAYERS` is picked up only where the canvas still stands off the motif |
+| Cutting in | the brush is set down inside its colour, so its side meets the edge |
+| Dark to light | each layer works from its darks to its lights; the few accents go on last, loaded |
+| Body | paint in the light stands up, and its ridges catch a little of the room's light |
+
+Every stroke is a real brush from [reservoir.js](../control/lib/graph/paint-2d/reservoir.js): it
+holds a finite charge, runs dry and catches on the ground's tooth. The seed is the hand: one seed
+gives the same bytes, another gives another painting of the same motif. The light study writes
+`<light>-painted.png` beside each lit plate.
+
+What is measured: the painting nears the motif, a lit side stays apart from its shaded side, and
+light paint is thicker than shadow paint. Whether it reads as painted is for a person looking.
+Limits: one painter's habits (direct painting, dark to light), no glazing or scumbling, no
+palette knife, and thin things are drawn with a liner where the picture still asks for them.
