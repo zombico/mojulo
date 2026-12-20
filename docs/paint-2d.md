@@ -651,3 +651,26 @@ intended positions. Recognition and expression still need a viewer. The first
 blind run used the readings to separate the nose from the doorjamb and give
 the eye more local contrast than the beard. A useful next experiment is to
 vary the repeated sharp tips and lose some edges while keeping the gaze.
+
+## Study 4 • Bay at the wall
+
+From control, run `node scripts/from-memory/horse.mjs /tmp/bay 4 61` for the
+text readings and add `--reveal` for the PNG of each stage. A bay horse's head
+stands in profile at a sunlit wall in last light, painted with the same loaded
+brush and no asset, mesh or reference image. The stages are masses, drawing,
+coat and evening.
+
+`readings.mjs` is the director's instrument here. `sample` reports an area's
+brightness, its edge and its warmth; `stands` says how one area stands against
+another in light and in warmth; and `--map` prints the whole sheet as rows of
+letters, darker letters for darker paint, so a director without eyes can check
+where a shape landed and not only how bright a named spot is. The first blind
+run showed by the map that the mane's sample lay on lit wall, and by `stands`
+that the head stood dark and warm on a cool sky.
+
+The text did not catch everything. The first reveal showed a strip of wall
+between the neck and the throat that read as two legs, a mane of shards and a
+jaw like a strap; each area's numbers had been as intended. Two revisions were
+made after looking and are in the script as it stands. A reading that would
+catch such a gap, such as the count of separate dark shapes inside a thing's
+outline, is the next instrument to try.
