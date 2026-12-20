@@ -88,3 +88,9 @@ A bounded planner follows incoming relationships in the coastal drawers, tests a
 [Paired results and replay](study05.md) · [Scores](study05.json) · [Action budget sweep](study05-curve.csv)
 
 The same M1 driver uses seven scheduling policies over the same measured world responses. The test separates completion, plan length, total work and simulated decision rounds.
+
+## Study 06 · Preserve routes and decisions
+
+[Methods, limits and reproduction](study06.md) · [Measurements](study06.json)
+
+The routing index retains the exact reference path from every registered entry card. The source archive keeps alternative paths, direct relationships, evidence and unobserved gaps. A second experiment tests which distinctions the M1 controller actually uses.

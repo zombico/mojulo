@@ -1,0 +1,154 @@
+{
+  "revision": "3b688c9ed04730010c71e4558fd048bda4c17d35",
+  "graph": {
+    "files": 10693,
+    "entryCards": 70,
+    "routingEdges": 17930,
+    "scc": {
+      "components": 10257,
+      "largest": 323,
+      "cyclicGroups": 23,
+      "covers": 8207
+    },
+    "views": {
+      "reach": {
+        "edges": 9009,
+        "reachable": 277620,
+        "unreachable": 470820,
+        "changedDistance": 244752,
+        "changedWitness": 249915,
+        "shortestEdgesMissing": 4781,
+        "maxExtraHops": 9,
+        "allNonSelfPairs": 4022045
+      },
+      "canonical": {
+        "edges": 6311,
+        "reachable": 277620,
+        "unreachable": 470820,
+        "changedDistance": 0,
+        "changedWitness": 0,
+        "shortestEdgesMissing": 2975,
+        "maxExtraHops": 0
+      },
+      "shortest": {
+        "edges": 9286,
+        "reachable": 277620,
+        "unreachable": 470820,
+        "changedDistance": 0,
+        "changedWitness": 0,
+        "shortestEdgesMissing": 0,
+        "maxExtraHops": 0
+      }
+    },
+    "allEdgeRecords": 33863
+  },
+  "stored": {
+    "source": {
+      "json": 2325188,
+      "brotli": 314235
+    },
+    "routing": {
+      "json": 1390648,
+      "brotli": 203333
+    },
+    "canonical": {
+      "json": 810560,
+      "brotli": 120121
+    },
+    "shortest": {
+      "json": 952183,
+      "brotli": 142624
+    },
+    "reach": {
+      "json": 935000,
+      "brotli": 141331
+    }
+  },
+  "signals": [
+    {
+      "variant": "original",
+      "episodes": 2016,
+      "pass": 1552,
+      "optimal": 1482,
+      "incorrect": 0,
+      "changed": 0,
+      "differentWinner": 0,
+      "previews": 14601,
+      "replyBytes": 1300204,
+      "framedBytes": 1322800
+    },
+    {
+      "variant": "fields",
+      "episodes": 2016,
+      "pass": 1552,
+      "optimal": 1482,
+      "incorrect": 0,
+      "changed": 0,
+      "differentWinner": 0,
+      "previews": 14601,
+      "replyBytes": 442607,
+      "framedBytes": 465203
+    },
+    {
+      "variant": "ternary",
+      "episodes": 2016,
+      "pass": 1552,
+      "optimal": 1482,
+      "incorrect": 0,
+      "changed": 0,
+      "differentWinner": 0,
+      "previews": 14601,
+      "replyBytes": 363058,
+      "framedBytes": 385654,
+      "digitArrayBytes": 37197
+    },
+    {
+      "variant": "binary",
+      "episodes": 2016,
+      "pass": 1531,
+      "optimal": 1461,
+      "incorrect": 0,
+      "changed": 362,
+      "differentWinner": 21,
+      "previews": 26313,
+      "replyBytes": 892891,
+      "framedBytes": 934441
+    },
+    {
+      "variant": "prune",
+      "episodes": 2016,
+      "pass": 1089,
+      "optimal": 1089,
+      "incorrect": 0,
+      "changed": 1036,
+      "differentWinner": 535,
+      "previews": 9597,
+      "replyBytes": 141561,
+      "framedBytes": 156483
+    },
+    {
+      "variant": "ungrouped",
+      "episodes": 2016,
+      "pass": 1519,
+      "optimal": 1457,
+      "incorrect": 0,
+      "changed": 288,
+      "differentWinner": 39,
+      "previews": 14258,
+      "replyBytes": 354849,
+      "framedBytes": 377687
+    },
+    {
+      "variant": "drop-control",
+      "episodes": 2016,
+      "pass": 1350,
+      "optimal": 1280,
+      "incorrect": 554,
+      "changed": 492,
+      "differentWinner": 554,
+      "previews": 9836,
+      "replyBytes": 297856,
+      "framedBytes": 313028
+    }
+  ]
+}
