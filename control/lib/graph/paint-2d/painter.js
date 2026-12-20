@@ -214,11 +214,9 @@ export function paintPicture(scene, picture, { seed = 1, layers = LAYERS, massin
     if (inside) marks.push([Math.abs(best), bx, by]);
   }
   marks.sort((a, b) => b[0] - a[0] || a[2] - b[2] || a[1] - b[1]);
-  const touch = { size: 4, bands: 1, load: 2.5, pressure: .95, body: 5, thick: 1.6, pickup: .05 };
-  for (const [, x, y] of marks.slice(0, accents)) {
-    const k = y * w + x, g = grain(x, y), l = R(2, 5);
-    lay([[x - g[0] * l, y - g[1] * l], [x + g[0] * l, y + g[1] * l]], touch, [motif[3 * k], motif[3 * k + 1], motif[3 * k + 2]], .004);
-  }
+  // A touch is drawn, not dotted: it runs along the thing it states for as far as that thing goes.
+  const touch = { size: 3.2, reach: 14, stop: .07, bands: 1, load: 2.5, pressure: .95, body: 5, thick: 1.6, pickup: .05 };
+  for (const [, x, y] of marks.slice(0, accents)) stroke(x, y, touch);
   // The painting is an object: thick paint catches the room's light on one side of each ridge.
   // Thin paint lies in the sheet's tooth and shows none.
   const ridge = new Float32Array(n);

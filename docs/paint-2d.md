@@ -120,6 +120,27 @@ art-directed on physical shapes, not a measured atmosphere. Limits: a standing t
 card, turned to the light to cast its shadow; shadows fall on ground and water, on another
 thing only as a card; one light, no light bounced between standing things; edges are hard.
 
+## Sand on the plate
+
+A polygon states a shape somebody drew. [sand.js](../control/lib/graph/paint-2d/sand.js) states
+what no outline can, with the rule of the digital sand page
+(`control/scripts/webgpu-geocube/sand.html`): a pool of grains is a budget that never grows, a
+grain has a seat, and its place, size, facing and matter follow from the seat. Grains are form,
+so the light decides what each one looks like and a relight changes none of them.
+
+| Call | What the grains do |
+| --- | --- |
+| `seatSand(scene, { n, size, sheds })` | lie on the ground at world size, so grit is thick near the eye and thins to tone with distance; a share lies as rubble at the feet of the things in `sheds`, in their matter |
+| `wearFace(scene, thing, { n, beds })` | run down a standing thing's face, each keeping to the deepest way below it and cutting as it goes, more through a soft bed than a hard one; the ways join into gullies, hard beds stand proud as ledges, and what was cut heaps at the foot no steeper than it can lie |
+
+Nothing in a worn face is placed: a gully is where the grains went. Call both after everything
+standing is on the plate. The light study's plate takes `sand: false` to leave them out.
+
+Limits: a grain turns the surface and its matter but does not move the outline or throw its own
+shadow; the wear is on the face a thing shows, not through its depth; and the pool is spent by
+rule, not yet moved by scoring the picture against anything, which is the other half of the
+sand page's rule.
+
 ## The painter
 
 The lit plate is a motif, not a painting. [painter.js](../control/lib/graph/paint-2d/painter.js)

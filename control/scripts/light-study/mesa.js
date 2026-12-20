@@ -3,9 +3,10 @@
 import { newScene } from '../../lib/graph/paint-2d/form.js';
 import { edge } from '../../lib/graph/paint-2d/operations.js';
 import { strokeEnvelope } from '../../lib/graph/paint-2d/reservoir.js';
+import { seatSand, wearFace } from '../../lib/graph/paint-2d/sand.js';
 import { mulberry32 } from '../../lib/graph/city/plan/dice.js';
 
-export function mesa({ scale = 2 } = {}) {
+export function mesa({ scale = 2, sand = true } = {}) {
   const W = 1200, H = 750, Y = 470;
   const S = newScene({ w: W, h: H, horizon: Y, eye: 2.6, scale });
   const rnd = mulberry32(4117), R = (a, b) => a + rnd() * (b - a), pick = a => a[Math.floor(rnd() * a.length)];
@@ -58,9 +59,10 @@ export function mesa({ scale = 2 } = {}) {
   }
 
   // The middle distance. Without it the ground has nothing standing on it to throw a shadow.
+  const boulders = [];
   const boulder = (x, y, w, h) => { const p = []; for (let i = 0; i < 18; i++) { const t = i / 18 * 6.2832; p.push([x + w / 2 * Math.cos(t) * R(.8, 1.1), y - h / 2 + h / 2 * Math.sin(t) * R(.8, 1.1)]); } return p; };
   for (const [x, y, w, h] of [[330, 512, 46, 22], [455, 498, 30, 13], [860, 505, 40, 17], [1010, 540, 64, 30], [150, 560, 70, 34], [760, 590, 52, 26], [1120, 500, 30, 12]]) {
-    S.stand(boulder(x, y, w, h), { albedo: '#9c5a42', base: y, round: .9, name: x === 1010 ? 'boulder' : '' });
+    boulders.push(S.stand(boulder(x, y, w, h), { albedo: '#9c5a42', base: y, round: .9, name: x === 1010 ? 'boulder' : '' }));
   }
   const saguaros = [[420, 548, 150, 17, [[1, 478, 24, 44, 10]]], [700, 520, 86, 10, [[-1, 480, 13, 22, 6]]], [960, 596, 168, 19, [[-1, 512, 27, 52, 11], [1, 536, 26, 40, 11]]], [1150, 532, 94, 11, []], [70, 524, 70, 9, []]];
   for (const [x, base, height, w, arms] of saguaros) {
@@ -91,6 +93,13 @@ export function mesa({ scale = 2 } = {}) {
   for (let i = 0; i < 320; i++) { const x = R(880, 1200); blades.push(quad(x, 748 - (x - 880) * .11 + R(-6, 6), R(-5, 6), -R(8, 24), R(.5, 1.3))); }
   S.stand(blades, { albedo: '#8a7a48', base: 756 });
 
+  // Sand: what no outline states. Grains run down the rock faces and cut them, what they cut lies at
+  // the feet, and loose grit covers the near ground, thinning to tone with distance.
+  if (sand) {
+    [butte, mesaRock, spire, stub].forEach((rock, i) => wearFace(S, rock, { n: 24000, seed: 11 + i }));
+    boulders.forEach((rock, i) => wearFace(S, rock, { n: 1500, seed: 31 + i, beds: 4, apron: .1 }));
+    seatSand(S, { n: 90000, seed: 7, sheds: [butte, mesaRock, spire, stub, ...boulders] });
+  }
   // Things that are light: stars and a crescent. They are in every version; the exposure decides
   // whether the eye can see them.
   for (let i = 0; i < 330; i++) {
