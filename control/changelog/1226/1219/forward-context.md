@@ -7,3 +7,5 @@ Agents can now search the saved PCB, follow routing cards into source files and 
 A repeatable test now measures which entry tools a simple reader finds on the frozen board and whether a controller recovers from rejected moves in a simulated rainstorm. Neither trial calls a model.
 
 The next study compares entry search on 36 requests and removes individual coastal relationships to measure which ones a deterministic planner uses. Each proposed edit runs in a disposable copy of the tidal mill before a verified plan is applied.
+
+Study 05 compares seven ways to schedule the same coastal experiments. It records search work, simulated rounds and the plans that passed an independent check.

@@ -82,3 +82,9 @@ Two deterministic drivers operate against the board and the tidal mill under a c
 [Experiment and limitations](study04.md) · [Episode data](study04.csv) · [Summary](study04.json)
 
 A bounded planner follows incoming relationships in the coastal drawers, tests actions in a scratch world and applies the first successful plan to a second world. The frozen PCB supplies a separate entry-ranking benchmark.
+
+## Study 05 · Schedule the same computation
+
+[Paired results and replay](study05.md) · [Scores](study05.json) · [Action budget sweep](study05-curve.csv)
+
+The same M1 driver uses seven scheduling policies over the same measured world responses. The test separates completion, plan length, total work and simulated decision rounds.

@@ -129,3 +129,5 @@ export function runCourse(fresh,log) {
   }
   return {minima,scores};
 }
+
+export {cases, read, grade, make, oracle};
