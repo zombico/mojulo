@@ -94,3 +94,9 @@ The same M1 driver uses seven scheduling policies over the same measured world r
 [Methods, limits and reproduction](study06.md) · [Measurements](study06.json)
 
 The routing index retains the exact reference path from every registered entry card. The source archive keeps alternative paths, direct relationships, evidence and unobserved gaps. A second experiment tests which distinctions the M1 controller actually uses.
+
+## Study 07 · Variable resolution
+
+[Protocol, measurements and reproduction](study07.md) · [Scores](study07.json)
+
+After a goal is resolved, which checks can stay with the simulator, which facts should travel with a preview, and when does the controller need to ask for more?

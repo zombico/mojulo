@@ -11,3 +11,5 @@ The next study compares entry search on 36 requests and removes individual coast
 Study 05 compares seven ways to schedule the same coastal experiments. It records search work, simulated rounds and the plans that passed an independent check.
 
 Study 06 tests smaller maps against the original routes and direct relationships, then checks how much of a simulated world a planner must see to reproduce its decisions.
+
+Study 07 measures when an agent needs more evidence about a mark on the ground. It checks that each new preview starts with a compact observation and compares the cost of opening a drawer with checking the entire objective at the source.
