@@ -8,9 +8,12 @@
 //   its particulars: what each place is against its own surroundings, which the sand's pool is
 //     then scored against. The masses stay the plate's and the light's, so the plate can be lit
 //     another way and keep what the photograph knew about the rock.
+// Particulars are a picture under one sun. To be lit by another they are read for what made
+// them (`readRelief`): colour is matter, a narrow dark gap is a hollow that no sun reaches, and
+// the rest, where the photograph's sun fell, is relief, raised on the plate for the light to light.
 // Nothing here decodes a file: a photograph arrives as bytes at the picture's own size.
 import { linToOklab, oklabToLin } from '../color-theorist/oklab.js';
-import { resolveLight } from './light.js';
+import { resolveLight, readLight } from './light.js';
 import { SKY, WATER } from './form.js';
 
 const toLinear = v => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4;
@@ -154,4 +157,171 @@ export function bear(target, ratio) {
     out[k] = lab[0]; out[k + 1] = lab[1]; out[k + 2] = lab[2];
   }
   return out;
+}
+
+const luma = (a, k) => .2126 * a[k] + .7152 * a[k + 1] + .0722 * a[k + 2];
+const seen = (rgb, k) => .2126 * toLinear(rgb[k]) + .7152 * toLinear(rgb[k + 1]) + .0722 * toLinear(rgb[k + 2]);
+const FLOOR = .25;
+// The two ways along a surface that a step right and a step down in the picture take, and how
+// much of the light lies along each. A surface seen edge on (the ground) is given a floor.
+function along(n, L) {
+  const nz = n[2] > -FLOOR ? -FLOOR : n[2], ax = -n[0] / nz, ay = n[1] / nz, lx = Math.hypot(1, ax), ly = Math.hypot(1, ay);
+  const tx = [1 / lx, 0, ax / lx], ty = [0, -1 / ly, ay / ly];
+  return { tx, ty, g: [tx[0] * L[0] + tx[2] * L[2], ty[1] * L[1] + ty[2] * L[2]] };
+}
+
+// Relief raised on the plate: each normal is leaned by the height's slope (the height is in
+// picture samples). Returns the normals as they were, to put back (`scene.normal.set(kept)`).
+export function emboss(scene, height, { depth = 1, steep = .7 } = {}) {
+  const { W, H, w, h, scale, normal, owner } = scene, kept = Float32Array.from(normal), up = new Float32Array(W * H);
+  if (height.length !== w * h) throw Error('photo: a height is one number a sample of the picture');
+  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+    const u = Math.min(w - 1, Math.max(0, (i + .5) / scale - .5)), v = Math.min(h - 1, Math.max(0, (j + .5) / scale - .5)), x = Math.min(w - 2, Math.floor(u)), y = Math.min(h - 2, Math.floor(v)), fx = u - x, fy = v - y, k = y * w + x;
+    up[j * W + i] = (height[k] * (1 - fx) + height[k + 1] * fx) * (1 - fy) + (height[k + w] * (1 - fx) + height[k + w + 1] * fx) * fy;
+  }
+  for (let j = 1; j < H - 1; j++) for (let i = 1; i < W - 1; i++) {
+    const k = j * W + i, own = owner[k];
+    if (own === SKY || own === WATER || owner[k - 1] !== own || owner[k + 1] !== own || owner[k - W] !== own || owner[k + W] !== own) continue;
+    let hx = (up[k + 1] - up[k - 1]) / 2 * scale * depth, hy = (up[k + W] - up[k - W]) / 2 * scale * depth;
+    if (!hx && !hy) continue;
+    // No slope is leaned further than `steep`: loose ground holds no more, and a guess should not.
+    const lean = Math.hypot(hx, hy), held = steep * Math.tanh(lean / steep) / lean;
+    hx *= held; hy *= held;
+    const n = [kept[3 * k], kept[3 * k + 1], kept[3 * k + 2]], { tx, ty } = along(n, [0, 0, 0]);
+    const m = [n[0] - hx * tx[0], n[1] - hy * ty[1], n[2] - hx * tx[2] - hy * ty[2]], len = Math.hypot(...m);
+    for (let c = 0; c < 3; c++) normal[3 * k + c] = m[c] / len;
+  }
+  return kept;
+}
+
+// What made the particulars. `picture` is the plate under the light the photograph was fitted
+// to (`light`); `ratio` is `particulars`. Three things come apart:
+//   matter: the colour of the ratio, and all of it where the photograph's sun did not fall;
+//   cavity: a dark gap narrower than `gap` across, dark against both its sides: a joint, the
+//     space between blades. It is dark under any sun;
+//   height: the rest, where the sun fell. Brighter means turned to that sun, so the slope along
+//     the sun's way over the surface is known and is summed into a height, forgetting as it goes.
+//     Across the sun's way a sun tells nothing; there the darker is taken to lie deeper.
+// How deep to raise it is fitted thing by thing: the depth at which the plate, raised and lit
+// by that same sun, gives that thing's particulars back best. `things` says how well each does
+// (`agrees`, 1 is wholly); under `holds` a thing is not read as relief. A surface the sun meets
+// nearly square on (under `least` of it along the surface) tells no slope either.
+export function readRelief(scene, picture, ratio, light, { eye = {}, gap = 2, reach = 14, hold = .86, most = 6, holds = .2, least = .3, across = 4, deep = 2.5, span = [.4, 2.4] } = {}) {
+  const { w, h, scale, W, normal } = scene, N = w * h, { owner, lit } = picture.seen, { L } = readLight(scene, light);
+  if (ratio.length !== 3 * N) throw Error('photo: particulars are three numbers a sample of the picture');
+  const tone = new Float32Array(N), wide = new Float32Array(N), closed = new Float32Array(N), matter = new Float32Array(3 * N), cavity = new Float32Array(N).fill(1), rest = new Float32Array(N), raw = new Float32Array(N), height = new Float32Array(N);
+  for (let k = 0; k < N; k++) tone[k] = luma(ratio, 3 * k);
+  // A closing: the brightest within `gap`, then the darkest of those. A narrow dark gap is filled.
+  const sweep = (from, to, pick) => {
+    const mid = new Float32Array(N);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { let v = from[y * w + x]; for (let o = -gap; o <= gap; o++) { const i = x + o; if (i >= 0 && i < w) v = pick(v, from[y * w + i]); } mid[y * w + x] = v; }
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { let v = mid[y * w + x]; for (let o = -gap; o <= gap; o++) { const j = y + o; if (j >= 0 && j < h) v = pick(v, mid[j * w + x]); } to[y * w + x] = v; }
+  };
+  sweep(tone, wide, Math.max); sweep(wide, closed, Math.min);
+  const dir = new Float32Array(2 * N);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const k = y * w + x, t = Math.max(1e-3, tone[k]);
+    cavity[k] = Math.min(1, t / Math.max(t, closed[k]));
+    rest[k] = t / cavity[k];
+    const p = 3 * (Math.min(scene.H - 1, Math.floor((y + .5) * scale)) * W + Math.min(W - 1, Math.floor((x + .5) * scale)));
+    const { g } = along([normal[p], normal[p + 1], normal[p + 2]], L), len = Math.hypot(g[0], g[1]), sunlit = lit[k] && len > least;
+    if (sunlit) { dir[2 * k] = g[0] / len; dir[2 * k + 1] = g[1] / len; }
+    // Where the sun did not fall there is no way to tell a slope: light and dark there are matter.
+    for (let c = 0; c < 3; c++) matter[3 * k + c] = ratio[3 * k + c] / t * (sunlit ? 1 : rest[k]);
+  }
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const k = y * w + x, gx = dir[2 * k], gy = dir[2 * k + 1];
+    if (!gx && !gy) continue;
+    // Behind this place along the sun's way and ahead of it: what lies behind was climbed, what lies ahead is still to fall.
+    let sum = 0;
+    for (const side of [1, -1]) for (let t = 1, weight = hold; t <= reach; t++, weight *= hold) {
+      const i = Math.round(x - side * t * gx), j = Math.round(y - side * t * gy);
+      if (i < 0 || j < 0 || i >= w || j >= h) break;
+      const q = j * w + i;
+      if (owner[q] !== owner[k] || !(dir[2 * q] || dir[2 * q + 1])) break;
+      sum -= side * (rest[q] - 1) * weight / 2;
+    }
+    raw[k] = sum;
+  }
+  // The sum runs one way, so neighbouring lines know nothing of each other and the slope across
+  // the sun's way is not told at all. Across it the lines are averaged, so that what is left
+  // there is not their disagreement.
+  const joined = new Float32Array(N);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const k = y * w + x, gx = dir[2 * k], gy = dir[2 * k + 1];
+    if (!gx && !gy) continue;
+    let s = raw[k], count = 1;
+    for (const side of [1, -1]) for (let t = 1; t <= across; t++) {
+      const i = Math.round(x - side * t * gy), j = Math.round(y + side * t * gx);
+      if (i < 0 || j < 0 || i >= w || j >= h) break;
+      const q = j * w + i;
+      if (owner[q] !== owner[k] || !(dir[2 * q] || dir[2 * q + 1])) break;
+      s += raw[q]; count++;
+    }
+    joined[k] = s / count;
+  }
+  const soften = (from, to) => {
+    for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
+      const k = y * w + x;
+      let s = 0, count = 0;
+      for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) { const q = k + j * w + i; if (owner[q] === owner[k]) { s += from[q]; count++; } }
+      to[k] = s / count;
+    }
+  };
+  soften(joined, height);
+  // Across the sun's way there is only a painter's reading to go on: what is broadly darker than
+  // the rock about it lies deeper, a chimney between two ribs. It is an assumption, not a
+  // measure (`deep` says how far to trust it), and it is all there is where no sun fell.
+  const dark = new Float32Array(N), hollow = new Float32Array(N);
+  for (let k = 0; k < N; k++) if (owner[k] !== SKY && owner[k] !== WATER) dark[k] = Math.min(.6, Math.max(-.6, rest[k] - 1));
+  soften(dark, hollow); soften(hollow, dark);
+  // Thing by thing, the plate is raised, lit by the photograph's own sun and held against the
+  // particulars. That fits how deep each thing's relief is, and says whether it is relief at all.
+  const plain = resolveLight(scene, light, { ...eye, bloom: 0 }), kept = emboss(scene, height), raised = resolveLight(scene, light, { ...eye, bloom: 0, exposure: plain.gain });
+  scene.normal.set(kept);
+  const things = new Map();
+  for (let k = 0; k < N; k++) {
+    if (!(dir[2 * k] || dir[2 * k + 1])) continue;
+    const a = rest[k] - 1, b = (seen(raised.rgb, 3 * k) + .002) / (seen(plain.rgb, 3 * k) + .002) - 1, m = things.get(owner[k]) ?? things.set(owner[k], { ab: 0, aa: 0, bb: 0 }).get(owner[k]);
+    m.ab += a * b; m.aa += a * a; m.bb += b * b;
+  }
+  let ab = 0, aa = 0, bb = 0;
+  for (const m of things.values()) {
+    m.agrees = m.aa && m.bb ? m.ab / Math.sqrt(m.aa * m.bb) : 0;
+    m.depth = m.agrees >= holds ? Math.min(most, m.ab / m.bb) : 0;
+    if (m.depth) { ab += m.depth * m.ab; aa += m.aa; bb += m.depth * m.depth * m.bb; }
+  }
+  for (let k = 0; k < N; k++) {
+    const m = things.get(owner[k]);
+    if (!m) continue;
+    height[k] *= m.depth;
+  }
+  for (let k = 0; k < N; k++) height[k] += deep * dark[k];
+  // What the relief does not account for is matter: a dark band of rock is dark under any sun.
+  // So the relief at its fitted depth is lit once more by the photograph's sun, and what is left
+  // of the particulars when its shading is taken out stays where it is. Lit that same way again,
+  // the three parts give the particulars back whole.
+  emboss(scene, height);
+  const own = resolveLight(scene, light, { ...eye, bloom: 0, exposure: plain.gain });
+  scene.normal.set(kept);
+  for (let k = 0; k < N; k++) {
+    if (!(dir[2 * k] || dir[2 * k + 1])) continue;
+    const shade = Math.min(span[1], Math.max(span[0], (seen(own.rgb, 3 * k) + .002) / (seen(plain.rgb, 3 * k) + .002)));
+    for (let c = 0; c < 3; c++) matter[3 * k + c] *= rest[k] / shade;
+  }
+  return { matter, cavity, height, things: new Map([...things].map(([own, m]) => [own, { depth: m.depth, agrees: m.agrees }])), agrees: aa && bb ? ab / Math.sqrt(aa * bb) : 0 };
+}
+
+// The plate lit another way, with what the photograph knew: the plain picture to paint, and the
+// particulars as this light makes them. The relief is raised, lit and taken down again, so its
+// slopes catch the new sun on their other side; matter and hollows are as they were.
+export function relight(scene, relief, light, eye = {}, { span = [.4, 1.8] } = {}) {
+  const picture = resolveLight(scene, light, eye), kept = emboss(scene, relief.height), raised = resolveLight(scene, light, { ...eye, exposure: picture.gain });
+  scene.normal.set(kept);
+  const N = picture.w * picture.h, out = new Float32Array(3 * N);
+  for (let k = 0; k < N; k++) {
+    const shade = Math.min(span[1], Math.max(span[0], (seen(raised.rgb, 3 * k) + .002) / (seen(picture.rgb, 3 * k) + .002)));
+    for (let c = 0; c < 3; c++) out[3 * k + c] = shade * relief.matter[3 * k + c] * relief.cavity[k];
+  }
+  return { picture, particulars: out };
 }

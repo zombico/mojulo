@@ -180,15 +180,38 @@ be scored against it. The order is the sand-photo page's
 
 `paintPicture(scene, picture, { sand: { n, particulars } })` then scores the pool against the
 massed motif times that ratio (`bear`). So the masses, the values and the edges stay the plate's
-and the light's, and only the particulars are the photograph's. That is why the plate can be lit
-again: under another sun the same joints and blades are painted on masses the new light made.
-The ratio fades to 1 at a thing's edge, in the sky and on water, and in any box the reading
-leaves out, so an outline is never traced from the photograph twice and a parked car stays out
-of the picture.
+and the light's, and only the particulars are the photograph's. The ratio fades to 1 at a
+thing's edge, in the sky and on water, and in any box the reading leaves out, so an outline is
+never traced from the photograph twice and a parked car stays out of the picture.
+
+### Lit by another sun
+
+Particulars are a picture under one sun. Carried as they are to another light, a rib keeps its
+bright side where the photograph's sun put it. So before the plate is lit again they are read
+for what made them, `readRelief(scene, picture, ratio, light)`:
+
+| Part | How it is told | Under another sun |
+| --- | --- | --- |
+| Matter | the ratio's colour; all of it where the photograph's sun did not fall; and whatever the relief leaves unexplained | stays |
+| Cavity | a dark gap narrower than `gap`, dark against both its sides: a joint, the space between blades | stays dark |
+| Height | where the sun fell, brighter is turned to it, so the slope along the sun's way is known and summed into a height | raised on the plate and lit |
+
+The depth of each thing's relief is fitted: the plate is raised, lit by the photograph's own sun
+and held against that thing's particulars (`things` gives each its `depth` and how well it
+`agrees`). A thing whose relief does not give its particulars back is not read as relief, and
+neither is a surface the sun met nearly square on. `relight(scene, relief, light, eye)` raises
+the height on the plate's normals (`emboss`), lights it, takes it down and returns the plain
+picture with the particulars as the new light makes them. Lit again by the photograph's own sun
+the three parts give the particulars back whole, which the study prints.
+
+A sun tells the slope along its own way and nothing across it. Across it the reading is a
+painter's: what is broadly darker lies deeper (`deep`). That is an assumption, and it is what
+gives a cliff photographed under a high sun its ribs when the sun is brought round to the side.
 
 `node scripts/light-study/photo.mjs <photograph> <reading.json> <out-dir>` (from `control/`) runs
 it: the photograph, the fitted plate, the painting three ways (brush alone, sand scored against
-the plate, sand scored against the photograph), the pool maps and two relightings. A reading
+the plate, sand scored against the photograph), the pool maps, the relief and cavity read from
+it, and three relightings, each beside the same light with the particulars left unread. A reading
 (`scripts/light-study/readings/`) is the understanding, in the photograph's pixels: the horizon,
 the eye, the ground, and each thing with its distance and how it takes its outline (`points`
 drawn, a `span` of the skyline, or a `cut` by colour). The photograph itself is not kept in the
@@ -198,8 +221,11 @@ Limits, as seen in the study:
 
 - Somebody still reads the photograph into a plate. The fit finds the light and the matter, not
   the things.
-- The particulars carry the photograph's own light. Lit from the other side, a crack is still
-  drawn where the photograph's sun left it dark, though the mass around it is lit anew.
+- The relief is a reading, not a survey. Lit by the photograph's own sun it accounts for about
+  half of what the rock and the ground show; the rest stays as matter, right or wrong. Slopes
+  across the photograph's sun are assumed, not told. Relief leans normals and casts no shadow.
+- Plants are not read as relief: their blades keep the photograph's light under any sun.
+- Under a low sun the near ground is busy: every twig's shadow was read as a slope.
 - The light fit is coarse and the sky is not scored, so the fitted sky is the model's, not the
   photograph's; a small change to the reading can move the sun and the key it finds.
 - One flat ground. Slopes at a butte's foot are faces somebody guessed, and under a low side

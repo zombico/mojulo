@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { newScene } from './form.js';
 import { resolveLight } from './light.js';
 import { paintPicture } from './painter.js';
-import { readPhoto, skyline, cutOut, fitLight, fitMatter, particulars, bear } from './photo.js';
+import { readPhoto, skyline, cutOut, fitLight, fitMatter, particulars, bear, emboss, readRelief, relight } from './photo.js';
 
 // A plate with one block of rock, its right side turned to the right.
 function plate(width, albedo = '#a05a40') {
@@ -65,5 +65,39 @@ describe('a photograph beside a form plate', () => {
     const on = p => p.rgb[at(64, 40)] + p.rgb[at(65, 44)] + p.rgb[at(64, 50)];
     expect(fed.sand.laid).toBeGreaterThan(plain.sand.laid);
     expect(on(fed)).toBeLessThan(on(plain) - 30);
+  });
+
+  it('reads particulars for what made them, so another sun lights the relief from its own side and leaves a hollow dark', () => {
+    // The truth: a wall with one upright rib raised on it and one narrow joint, lit from the left.
+    const w = 160, h = 100, at = (x, y) => 3 * (y * w + x);
+    const wall = () => { const S = newScene({ w, h, horizon: 50, eye: 2, focal: w, scale: 1 }); S.ground({ albedo: '#b0704c' }); S.stand([[30, 10], [130, 10], [130, 80], [30, 80]], { albedo: '#a05a40', name: 'wall' }); return S; };
+    const truth = wall(), rib = Float32Array.from({ length: w * h }, (_, k) => 3 * Math.exp(-(((k % w - 70) / 4) ** 2)));
+    emboss(truth, rib);
+    const left = { az: -120, el: 35 }, right = { az: 120, el: 35 }, eye = { key: .18, bloom: 0 }, rgb = Uint8Array.from(resolveLight(truth, left, eye).rgb);
+    for (let y = 20; y < 70; y++) for (const x of [110, 111]) for (let c = 0; c < 3; c++) rgb[at(x, y) + c] *= .45;
+    const S = wall(), before = Float32Array.from(S.normal), lit = resolveLight(S, left, eye), ratio = particulars(readPhoto(rgb, w, h), lit.seen.owner);
+    const relief = readRelief(S, lit, ratio, left, { eye });
+    expect(Array.from(S.normal)).toEqual(Array.from(before));
+    // The joint is a hollow, the rib is height, and the wall's relief gives its particulars back.
+    expect(relief.cavity[40 * w + 110]).toBeLessThan(.75);
+    expect(relief.cavity[40 * w + 70]).toBeGreaterThan(.95);
+    expect(relief.height[40 * w + 70]).toBeGreaterThan(relief.height[40 * w + 60] + .3);
+    expect(relief.height[40 * w + 70]).toBeGreaterThan(relief.height[40 * w + 80] + .3);
+    const thing = relief.things.get(lit.seen.owner[40 * w + 70]);
+    expect(thing.agrees).toBeGreaterThan(.5);
+    expect(thing.depth).toBeGreaterThan(0);
+    // Lit again by the same sun the parts are the particulars; by the other, the rib's flanks change places.
+    const same = relight(S, relief, left, eye).particulars, other = relight(S, relief, right, eye).particulars;
+    let off = 0;
+    for (let k = 0; k < same.length; k++) off += Math.abs(same[k] - ratio[k]);
+    expect(off / same.length).toBeLessThan(.01);
+    const flank = (p, x) => (p[at(x, 36)] + p[at(x, 40)] + p[at(x, 44)]) / 3;
+    expect(flank(same, 66)).toBeGreaterThan(flank(same, 74) + .2);
+    expect(flank(other, 74)).toBeGreaterThan(flank(other, 66) + .2);
+    expect(other[at(110, 40)]).toBeLessThan(.8);
+    expect(same[at(110, 40)]).toBeLessThan(.8);
+    expect(Array.from(S.normal)).toEqual(Array.from(before));
+    expect(() => readRelief(S, lit, ratio.subarray(3), left)).toThrow(/photo/);
+    expect(() => emboss(S, rib.subarray(1))).toThrow(/photo/);
   });
 });
