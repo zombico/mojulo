@@ -88,6 +88,16 @@ Adopt [the logical PCB boundary](World-Study-02F.md) for the Engine track. The c
 
 ## 02G · Graphics ownership
 
-Adopt [logical PCB revision 01](Engine-4-PCB.json) and the [graphics trace](World-Study-02G.md). G has seven responsibilities. Form controls visible geometry and LOD. Surface places pigment and wear. Material response determines how light interacts with the surface. Illumination supplies light. Visibility governs occlusion, shadows and reflections. Medium describes light along the path through the environment. Capture chooses the view and output transform.
+Revision 01 established the seven responsibilities of graphics. See the [current PCB](Engine-4-PCB.json) and [graphics trace](World-Study-02G.md). Form controls visible geometry and LOD. Surface places pigment and wear. Material response determines how light interacts with the surface. Illumination supplies light. Visibility governs occlusion, shadows and reflections. Medium describes light along the path through the environment. Capture chooses the view and output transform.
 
 These are ownership boundaries. One shader may serve multiple responsibilities. Compile an explicit drawing plan from accepted direction, available bindings and quality constraints. Preserve the distinction between what is packed, bound, executed and measured. Keep the G side of the world boundary read-only. Change the appearance at a held revision before testing the same tick commands in motion.
+
+## Revision 02 · Sky, Earth and graphics
+
+Adopt [PCB revision 02](Engine-4-PCB.json) for the Engine. This is a division of authority. The [relationship audit](Earth-Relations.md) records which parts actually run together. Freestyle remains independent.
+
+- **Sky** authors the initial world and the desired composition. It supplies stable identity, dimensions, material assignments and priors, participants, routes, preservation tests and separate art direction. Sky can sculpt an overhang or propose an explicit edit to an existing place.
+- **Earth** operates the world coprocessor. It advances material and participant relationships. If erosion creates an overhang, Earth owns its new support and collision, its material ledger and the resulting revision. A route failure is evidence to return to Sky. Reinforcement, relocation or accepting the failure is a separate decision.
+- **Graphics** observes a revision through the seven responsibilities. It can depict an overhang at any visual LOD. Changing the camera, shader or drawing plan cannot replace the physical geometry or advance time.
+
+A physical lamp and its captured light, stored moisture and apparent gloss, suspended mass and optical haze each have different owners. Resolve any material inferred from appearance once at authoring and preserve its provenance. Repainting alone cannot silently repeat that inference. For an edit, identify the prior revision, affected IDs, units, effective tick and handling of displaced material and retained history. Fail explicitly if a binding cannot preserve these. The contract is ahead of the adapters.
