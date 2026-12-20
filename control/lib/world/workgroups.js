@@ -1,3 +1,4 @@
+import {partitions} from './partitions.js'
 import {immutableData} from './contracts.js'
 
 function check(ok, code) {
@@ -41,7 +42,10 @@ export function dispatch(owner, instruction, kernel) {
   }
   check(allowed.size === writes.length, 'SCOPE')
 
-  const {count, expand, evaluate, verify} = kernel.prepare(params, resources)
+  const shared = kernel.stages === undefined ? null : partitions(kernel.stages, budget.entriesPerStage)
+  const {count, expand, evaluate, verify} = shared
+    ? kernel.prepare(params, resources, shared.read)
+    : kernel.prepare(params, resources)
   check(Number.isSafeInteger(count) && count >= 0 && count <= budget.lanes, 'CAPACITY')
   check([expand,evaluate,verify].every(fn => typeof fn === 'function'), 'KERNEL')
   const {width, finalists} = budget
@@ -78,6 +82,7 @@ export function dispatch(owner, instruction, kernel) {
   }
   check(owner.snapshot().revision === revision, 'STALE')
   const receipt = immutableData({command, groups, evaluated:count, eligible,
-    rejected:count-eligible, attempts, winner:winner?.lane ?? null})
+    rejected:count-eligible, attempts, winner:winner?.lane ?? null,
+    ...(shared ? {stages:shared.report()} : {})})
   return Object.freeze({view:winner?.view, receipt})
 }
