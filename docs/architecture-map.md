@@ -75,7 +75,8 @@ Pointers only; each target carries its own design notes.
 - Paint 2D's form, light and paint: [paint-2d/form.js](../control/lib/graph/paint-2d/form.js) (the form plate),
   [light.js](../control/lib/graph/paint-2d/light.js) (one light over it), [painter.js](../control/lib/graph/paint-2d/painter.js)
   (brush strokes over the lit motif), [sand.js](../control/lib/graph/paint-2d/sand.js) (grains as form, and a pool moved
-  by score), [photo.js](../control/lib/graph/paint-2d/photo.js) (a photograph beside the plate); studies in
+  by score), [photo.js](../control/lib/graph/paint-2d/photo.js) (a photograph beside the plate),
+  [score.js](../control/lib/graph/paint-2d/score.js) (a score learned from photographs, by word and world size); studies in
   `control/scripts/light-study/`: [docs/paint-2d.md](paint-2d.md).
 - Recipe book: [views/recipe-book/](../control/lib/graph/views/recipe-book/). Vocab cards: `*-vocab/` dirs.
 - Retail: [retail/](../control/lib/graph/retail/) (concept cards → the `store` / `mall` kinds; a new store is a card, not code).

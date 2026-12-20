@@ -231,6 +231,59 @@ Limits, as seen in the study:
 - One flat ground. Slopes at a butte's foot are faces somebody guessed, and under a low side
   light they read as guessed.
 
+## A score learned from photographs
+
+A photograph beside a plate is an answer for that plate alone: somebody has to read it into a
+plate, and its detail is one place's. [score.js](../control/lib/graph/paint-2d/score.js) uses
+photographs the other way, as lessons. What is taken from them is how a matter looks at each
+scale, and the plate that is given the detail need never have been photographed.
+
+This is the shape of the early diffusion models, at the size of a table. A photograph is halved
+and halved again; each level over the one above it is a band, the particulars of that scale;
+patches of each band are kept with the patch of the band above that they sat on. Asked for
+particulars, the score runs coarse to fine from a plate that has none: at each place the kept
+patches are weighed by how well they fit the band above and the neighbours already laid, and the
+seeded dice draw one of the best. Weighing every example by its fit is what a denoiser trained
+on a finite set comes to when it sees only a small window; there is no network, and one seed
+repeats.
+
+The plate conditions it twice, with what a plate already knows:
+
+- A word for each thing's matter (`kinds(owner)`): a lesson is a photograph of one word. Tell
+  the ground another word and the same plate is given that word's grain instead; a thing with no
+  word is given none.
+- Its size in the world. Each band is filed by the metres one of its samples spans, and a thing's
+  distance says which bands apply. So the ground's detail fines out towards the horizon, and a
+  thing nearer or farther than any lesson of its word is left plain (`stretch` octaves of grace,
+  and a scale with fewer than `few` patches counts as untaught).
+
+| Call | What it does |
+| --- | --- |
+| `learn(score, photo, { word, scale, mask })` | one lesson: `scale` is metres a sample (one number, or one a sample from a plate's distances); `mask` marks the samples that are the word |
+| `packScore(score)`, `readScore(bytes)` | the score as bytes and back |
+| `imagine(score, scene, picture, { kinds, seed })` | particulars for the plate, as `particulars` gives a photograph's |
+| `readHollows(picture, ratio)` | their hollows and height with no sun known, for `relight` |
+
+`node scripts/light-study/learn.mjs scripts/light-study/lessons.json <photograph-dir> <out.score>`
+(from `control/`) learns a score. `lessons.json` names each photograph's source, its word and its
+size; a lesson with a `reading` takes words and distances from that reading's plate. Neither the
+photographs nor the score are kept in the repository. `node scripts/light-study/render.mjs
+<out-dir> all <out.score>` then imagines particulars for the mesa plate once and lights them
+under each light (`<light>-learned.png`, and `<light>-imagined.png` for the motif before paint);
+`bare` leaves the plate's own grains out so the score is seen alone.
+
+Limits, as seen in the study:
+
+- It knows only its lessons, and there are few. Sand on the ground reads as sand; rock a few
+  kilometres off gains grain and the hint of joints, far short of what one photograph of that
+  rock gives, because the lessons at that scale are a small hazy part of one picture.
+- It imagines texture, not structure. A patch sees eight samples; nothing places a crack where
+  the form wants one, as the plate's own worn gullies do. Told `playa`, the ground changes grain
+  but does not come out as cracked mud: the cracks are wider than a patch.
+- The sizes in the lessons file are estimates by eye. An octave out is within `stretch`.
+- The lessons carry their own suns. Read for hollows and height the imagined detail answers a
+  new light, but that reading is an assumption (see above).
+
 ## The painter
 
 The lit plate is a motif, not a painting. [painter.js](../control/lib/graph/paint-2d/painter.js)

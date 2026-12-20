@@ -5,53 +5,20 @@
 // light and the matter are fitted to it, and the sand's pool is scored against its particulars.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import sharp from 'sharp';
-import { newScene } from '../../lib/graph/paint-2d/form.js';
 import { resolveLight } from '../../lib/graph/paint-2d/light.js';
 import { paintPicture } from '../../lib/graph/paint-2d/painter.js';
-import { readPhoto, skyline, cutOut, fitLight, fitMatter, particulars, readRelief, relight } from '../../lib/graph/paint-2d/photo.js';
+import { readPhoto, fitLight, fitMatter, particulars, readRelief, relight } from '../../lib/graph/paint-2d/photo.js';
 import { encodePng } from '../../lib/graph/landscape/surface-textures.js';
+import { plateOf } from './reading.js';
 
 const [,, file, readingFile, out = 'photo-out'] = process.argv;
 if (!file || !readingFile) { console.error('usage: node scripts/light-study/photo.mjs <photograph> <reading.json> <out-dir>'); process.exit(1); }
 const reading = JSON.parse(readFileSync(readingFile, 'utf8')), [w, h] = reading.size, POOL = 60000;
 mkdirSync(out, { recursive: true });
-const photo = readPhoto(await sharp(file).resize(w, h, { fit: 'fill' }).removeAlpha().raw().toBuffer(), w, h), line = skyline(photo);
+const photo = readPhoto(await sharp(file).resize(w, h, { fit: 'fill' }).removeAlpha().raw().toBuffer(), w, h);
 const save = (name, rgb, pw = w, ph = h) => writeFileSync(`${out}/${name}.png`, encodePng(Buffer.from(rgb.buffer ?? rgb), pw, ph));
 
-const cuts = new Map();
-// The plate at any width: the reading's numbers scaled, the outlines from the photograph's skyline.
-function plate(width) {
-  const s = width / w, at = ([x, y]) => [x * s, y * s], S = newScene({ w: width, h: Math.round(h * s), horizon: reading.horizon * s, eye: reading.eye, focal: reading.focal * s, scale: width === w ? 2 : 1 });
-  S.ground({ albedo: reading.ground });
-  for (const m of reading.marks ?? []) S.mark('ground', m.points.map(at), { albedo: m.albedo, alpha: m.alpha ?? 1 });
-  for (const t of [...reading.things].sort((a, b) => b.distance - a.distance)) {
-    let points = t.points;
-    if (t.span) {
-      // Up the left foot, along the photograph's skyline, down to the right foot.
-      points = [t.feet[0]];
-      for (let x = t.span[0]; x <= t.span[1]; x += 2) if (line[x] < reading.horizon - 2) points.push([x, line[x]]);
-      points.push(t.feet[1]);
-    }
-    if (t.cut) {
-      // Cut from the photograph: one thin strip for each run of each row the plate will sample.
-      const mask = cuts.get(t.name) ?? cuts.set(t.name, cutOut(photo, t.cut.box, t.cut)).get(t.name), [x0, y0, x1, y1] = t.cut.box, tall = 1 / s;
-      points = [];
-      for (let y = y0; y < y1; y += tall) for (let x = x0, from = -1; x <= x1; x++) {
-        const on = x < x1 && mask[Math.floor(y) * w + x];
-        if (on && from < 0) from = x;
-        if (!on && from >= 0) { points.push([[from, y], [x, y], [x, y + tall], [from, y + tall]]); from = -1; }
-      }
-    }
-    const flat = t.cut ? points.flat() : points, base = Math.max(...flat.map(p => p[1])), thing = S.stand(t.cut ? points.map(part => part.map(at)) : points.map(at), { albedo: t.albedo, distance: t.distance, base: base * s, facing: t.facing, round: t.round ?? 0, bevel: t.bevel && t.bevel * s, shadow: t.shadow ?? true, name: t.name });
-    if (t.apron) {
-      // Below the cliff the rock's own rubble lies back at the angle it can hold, falling away to each side.
-      const [l, r] = t.feet, strips = 12, wide = (r[0] - l[0]) / strips;
-      for (let i = 0; i < strips; i++) S.face(thing, [[l[0] + i * wide, t.apron], [l[0] + (i + 1) * wide, t.apron], [l[0] + (i + 1) * wide, base + 2], [l[0] + i * wide, base + 2]].map(at), { facing: { az: -48 + 96 * (i + .5) / strips, tilt: 52 } });
-    }
-    for (const f of t.faces ?? []) S.face(thing, f.points.map(at), { facing: f.facing });
-  }
-  return S;
-}
+const plate = plateOf(reading, photo);
 
 let t = performance.now();
 const found = fitLight(plate, photo);

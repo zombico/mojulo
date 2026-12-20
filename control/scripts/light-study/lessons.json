@@ -1,0 +1,11 @@
+{
+  "note": "The photographs a score is learned from. None is kept in the repository: each is named by its source, and a lesson says only what it shows and how large. `metres` is what one sample spans at the width given; `box` keeps the part that is the word.",
+  "lessons": [
+    { "file": "coconino.jpg", "source": "Wikimedia Commons, File:Cliff face in cross-bedded Coconino Sandstone, Grand Canyon.jpg, public domain", "width": 800, "word": "rock", "metres": 0.0075, "box": [313, 13, 787, 373] },
+    { "file": "zion.jpg", "source": "Wikimedia Commons, File:Zion canyons big bend cliffs red.jpg, public domain", "width": 960, "word": "rock", "metres": 0.15, "box": [0, 0, 960, 380] },
+    { "file": "gypsum.jpg", "source": "Wikimedia Commons, File:Ripples in gypsum sand (GeoDIL number - 1693).jpg, CC0", "width": 1280, "word": "ground", "metres": 0.0003 },
+    { "file": "ripples.jpg", "source": "Wikimedia Commons, File:Ripples in the Sand (55016492889).jpg, public domain", "width": 1280, "word": "ground", "metres": 0.012, "box": [0, 600, 1280, 960] },
+    { "file": "playa.jpg", "source": "Wikimedia Commons, File:Dried up salt lake surface.jpg, public domain", "width": 1280, "word": "playa", "metres": 0.006, "box": [0, 640, 1280, 853] },
+    { "file": "mittens.jpg", "source": "Wikimedia Commons, File:Monument Valley USA Mittens and Merrick Butte 2009.jpg, public domain", "reading": "readings/mittens.json" }
+  ]
+}

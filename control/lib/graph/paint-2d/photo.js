@@ -194,6 +194,22 @@ export function emboss(scene, height, { depth = 1, steep = .7 } = {}) {
   return kept;
 }
 
+// A closing is two sweeps: the brightest within `gap`, then the darkest of those. A narrow dark gap is filled.
+function sweep(from, to, pick, w, h, gap) {
+  const mid = new Float32Array(w * h);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { let v = from[y * w + x]; for (let o = -gap; o <= gap; o++) { const i = x + o; if (i >= 0 && i < w) v = pick(v, from[y * w + i]); } mid[y * w + x] = v; }
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { let v = mid[y * w + x]; for (let o = -gap; o <= gap; o++) { const j = y + o; if (j >= 0 && j < h) v = pick(v, mid[j * w + x]); } to[y * w + x] = v; }
+}
+// Each place as the mean of itself and its neighbours of the same thing.
+function soften(from, to, w, h, owner) {
+  for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
+    const k = y * w + x;
+    let s = 0, count = 0;
+    for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) { const q = k + j * w + i; if (owner[q] === owner[k]) { s += from[q]; count++; } }
+    to[k] = s / count;
+  }
+}
+
 // What made the particulars. `picture` is the plate under the light the photograph was fitted
 // to (`light`); `ratio` is `particulars`. Three things come apart:
 //   matter: the colour of the ratio, and all of it where the photograph's sun did not fall;
@@ -211,13 +227,7 @@ export function readRelief(scene, picture, ratio, light, { eye = {}, gap = 2, re
   if (ratio.length !== 3 * N) throw Error('photo: particulars are three numbers a sample of the picture');
   const tone = new Float32Array(N), wide = new Float32Array(N), closed = new Float32Array(N), matter = new Float32Array(3 * N), cavity = new Float32Array(N).fill(1), rest = new Float32Array(N), raw = new Float32Array(N), height = new Float32Array(N);
   for (let k = 0; k < N; k++) tone[k] = luma(ratio, 3 * k);
-  // A closing: the brightest within `gap`, then the darkest of those. A narrow dark gap is filled.
-  const sweep = (from, to, pick) => {
-    const mid = new Float32Array(N);
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { let v = from[y * w + x]; for (let o = -gap; o <= gap; o++) { const i = x + o; if (i >= 0 && i < w) v = pick(v, from[y * w + i]); } mid[y * w + x] = v; }
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { let v = mid[y * w + x]; for (let o = -gap; o <= gap; o++) { const j = y + o; if (j >= 0 && j < h) v = pick(v, mid[j * w + x]); } to[y * w + x] = v; }
-  };
-  sweep(tone, wide, Math.max); sweep(wide, closed, Math.min);
+  sweep(tone, wide, Math.max, w, h, gap); sweep(wide, closed, Math.min, w, h, gap);
   const dir = new Float32Array(2 * N);
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
     const k = y * w + x, t = Math.max(1e-3, tone[k]);
@@ -260,21 +270,13 @@ export function readRelief(scene, picture, ratio, light, { eye = {}, gap = 2, re
     }
     joined[k] = s / count;
   }
-  const soften = (from, to) => {
-    for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
-      const k = y * w + x;
-      let s = 0, count = 0;
-      for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) { const q = k + j * w + i; if (owner[q] === owner[k]) { s += from[q]; count++; } }
-      to[k] = s / count;
-    }
-  };
-  soften(joined, height);
+  soften(joined, height, w, h, owner);
   // Across the sun's way there is only a painter's reading to go on: what is broadly darker than
   // the rock about it lies deeper, a chimney between two ribs. It is an assumption, not a
   // measure (`deep` says how far to trust it), and it is all there is where no sun fell.
   const dark = new Float32Array(N), hollow = new Float32Array(N);
   for (let k = 0; k < N; k++) if (owner[k] !== SKY && owner[k] !== WATER) dark[k] = Math.min(.6, Math.max(-.6, rest[k] - 1));
-  soften(dark, hollow); soften(hollow, dark);
+  soften(dark, hollow, w, h, owner); soften(hollow, dark, w, h, owner);
   // Thing by thing, the plate is raised, lit by the photograph's own sun and held against the
   // particulars. That fits how deep each thing's relief is, and says whether it is relief at all.
   const plain = resolveLight(scene, light, { ...eye, bloom: 0 }), kept = emboss(scene, height), raised = resolveLight(scene, light, { ...eye, bloom: 0, exposure: plain.gain });
@@ -312,16 +314,46 @@ export function readRelief(scene, picture, ratio, light, { eye = {}, gap = 2, re
   return { matter, cavity, height, things: new Map([...things].map(([own, m]) => [own, { depth: m.depth, agrees: m.agrees }])), agrees: aa && bb ? ab / Math.sqrt(aa * bb) : 0 };
 }
 
+// The same parts for particulars whose sun is not known (a score's, imagined for a plate). No
+// slope can be told, so only the painter's reading is left: a narrow dark gap is a hollow and
+// what is broadly darker lies deeper (`deep`). The light and dark stay as matter too (`keep`, all
+// of it unless said): a sun square on the surface then shows the particulars as they were
+// imagined, and a sun from the side adds the relief's own lights and shadows to them.
+export function readHollows(picture, ratio, { gap = 2, deep = 2.5, keep = 1 } = {}) {
+  const { w, h, seen: { owner } } = picture, N = w * h;
+  if (ratio.length !== 3 * N) throw Error('photo: particulars are three numbers a sample of the picture');
+  const tone = new Float32Array(N), wide = new Float32Array(N), closed = new Float32Array(N), matter = new Float32Array(3 * N), cavity = new Float32Array(N), dark = new Float32Array(N), height = new Float32Array(N);
+  for (let k = 0; k < N; k++) tone[k] = Math.max(1e-3, luma(ratio, 3 * k));
+  sweep(tone, wide, Math.max, w, h, gap); sweep(wide, closed, Math.min, w, h, gap);
+  for (let k = 0; k < N; k++) {
+    cavity[k] = Math.min(1, tone[k] / Math.max(tone[k], closed[k]));
+    const rest = tone[k] / cavity[k];
+    dark[k] = owner[k] === SKY || owner[k] === WATER ? 0 : Math.min(.6, Math.max(-.6, rest - 1));
+    for (let c = 0; c < 3; c++) matter[3 * k + c] = ratio[3 * k + c] / tone[k] * rest ** keep;
+  }
+  soften(dark, height, w, h, owner); soften(height, dark, w, h, owner);
+  for (let k = 0; k < N; k++) height[k] = deep * dark[k];
+  return { matter, cavity, height };
+}
+
 // The plate lit another way, with what the photograph knew: the plain picture to paint, and the
 // particulars as this light makes them. The relief is raised, lit and taken down again, so its
 // slopes catch the new sun on their other side; matter and hollows are as they were.
-export function relight(scene, relief, light, eye = {}, { span = [.4, 1.8] } = {}) {
-  const picture = resolveLight(scene, light, eye), kept = emboss(scene, relief.height), raised = resolveLight(scene, light, { ...eye, exposure: picture.gain });
+export function relight(scene, relief, light, eye = {}, { span = [.4, 1.8], through = false } = {}) {
+  const picture = resolveLight(scene, light, eye), kept = emboss(scene, relief.height), { W, H, w, scale, albedo } = scene, N = picture.w * picture.h, out = new Float32Array(3 * N);
+  // `through`: matter and hollows are laid on the plate too, so the air between dims them as it
+  // dims the thing. A photograph's parts were measured through its own air and are not laid twice.
+  const plain = through && Float32Array.from(albedo);
+  if (through) for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+    const k = 3 * (j * W + i), p = Math.floor(j / scale) * w + Math.floor(i / scale);
+    for (let c = 0; c < 3; c++) albedo[k + c] = Math.min(1, albedo[k + c] * relief.matter[3 * p + c] * relief.cavity[p]);
+  }
+  const raised = resolveLight(scene, light, { ...eye, exposure: picture.gain });
   scene.normal.set(kept);
-  const N = picture.w * picture.h, out = new Float32Array(3 * N);
-  for (let k = 0; k < N; k++) {
-    const shade = Math.min(span[1], Math.max(span[0], (seen(raised.rgb, 3 * k) + .002) / (seen(picture.rgb, 3 * k) + .002)));
-    for (let c = 0; c < 3; c++) out[3 * k + c] = shade * relief.matter[3 * k + c] * relief.cavity[k];
+  if (through) albedo.set(plain);
+  for (let k = 0; k < N; k++) for (let c = 0; c < 3; c++) {
+    const lit = through ? (toLinear(raised.rgb[3 * k + c]) + .002) / (toLinear(picture.rgb[3 * k + c]) + .002) : (seen(raised.rgb, 3 * k) + .002) / (seen(picture.rgb, 3 * k) + .002);
+    out[3 * k + c] = through ? Math.min(2.4, Math.max(span[0], lit)) : Math.min(span[1], Math.max(span[0], lit)) * relief.matter[3 * k + c] * relief.cavity[k];
   }
   return { picture, particulars: out };
 }

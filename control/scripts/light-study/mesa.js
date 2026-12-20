@@ -1,6 +1,6 @@
 // Mesa, painted as form. Nothing here says what colour a thing looks: each mark gives a matter, a
 // facing and a distance. The light is chosen afterwards, in render.mjs, and may be changed freely.
-import { newScene } from '../../lib/graph/paint-2d/form.js';
+import { newScene, GROUND } from '../../lib/graph/paint-2d/form.js';
 import { edge } from '../../lib/graph/paint-2d/operations.js';
 import { strokeEnvelope } from '../../lib/graph/paint-2d/reservoir.js';
 import { seatSand, wearFace } from '../../lib/graph/paint-2d/sand.js';
@@ -32,7 +32,7 @@ export function mesa({ scale = 2, sand = true } = {}) {
 
   // Standing rock, by distance. Each is one matter, rounded, with a few planes turned by hand.
   const farRange = [[0, 432], [80, 420], [150, 426], [240, 407], [330, 414], [420, 400], [470, 404], [520, 427], [600, 434], [700, 430], [800, 438], [900, 422], [980, 428], [1080, 410], [1200, 417], [1200, 471], [0, 471]];
-  S.stand(rough(farRange, .04), { albedo: '#8c5a48', distance: 42000, shadow: false, name: 'far range' });
+  const range = S.stand(rough(farRange, .04), { albedo: '#8c5a48', distance: 42000, shadow: false, name: 'far range' });
   const strata = (thing, x0, x1, top, n) => {
     for (let i = 0; i < n; i++) S.mark(thing, quad(R(x0, x1), R(top, Y), R(8, 60), R(-1.2, 1.2), R(.4, 2.2)), { albedo: pick(['#7a3628', '#c06a48', '#8f4530', '#d48a5e', '#5e2a22']), alpha: R(.2, .6) });
   };
@@ -91,7 +91,7 @@ export function mesa({ scale = 2, sand = true } = {}) {
   const blades = [];
   for (let i = 0; i < 520; i++) { const x = R(0, 520); blades.push(quad(x, 690 + x * .11 + R(-4, 8), R(-5, 6), -R(8, 26), R(.5, 1.3))); }
   for (let i = 0; i < 320; i++) { const x = R(880, 1200); blades.push(quad(x, 748 - (x - 880) * .11 + R(-6, 6), R(-5, 6), -R(8, 24), R(.5, 1.3))); }
-  S.stand(blades, { albedo: '#8a7a48', base: 756 });
+  const grass = S.stand(blades, { albedo: '#8a7a48', base: 756 });
 
   // Sand: what no outline states. Grains run down the rock faces and cut them, what they cut lies at
   // the feet, and loose grit covers the near ground, thinning to tone with distance.
@@ -112,5 +112,7 @@ export function mesa({ scale = 2, sand = true } = {}) {
   for (let i = 0; i <= 32; i++) { const t = phi + alpha + i / 32 * (2 * Math.PI - 2 * alpha); moon.push([mx + mr * Math.cos(t), my + mr * Math.sin(t)]); }
   for (let i = 0; i <= 32; i++) { const t = phi + Math.PI + beta - i / 32 * 2 * beta; moon.push([nx + nr * Math.cos(t), ny + nr * Math.sin(t)]); }
   S.glow('sky', moon, [.04, .04, .037]);
+  // The word for each thing's matter, by owner: what a learned score files its lessons under.
+  S.words = new Map([[GROUND, 'ground'], [grass.id, 'grass'], ...[range, butte, mesaRock, spire, stub, ...boulders].map(t => [t.id, 'rock'])]);
   return S;
 }
