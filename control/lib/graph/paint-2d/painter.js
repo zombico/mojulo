@@ -224,7 +224,24 @@ export function paintPicture(scene, picture, { seed = 1, layers = LAYERS, massin
   let fit = null;
   if (sand?.n) {
     // The pool is scored against the motif, or against the motif bearing a photograph's particulars.
-    fit = fitSand({ w, h, canvas, seed, ...sand, target: sand.particulars ? bear(motif, sand.particulars) : motif });
+    let target = sand.particulars ? bear(motif, sand.particulars) : motif;
+    // Massing is a choice about the big shapes, and it quiets everything inside them, the grain of
+    // a wall with the rest. With `keep`, the pool is scored against the motif's masses bearing the
+    // lit picture's own fine detail instead: what lies finer than a brush is the sand's to state,
+    // at the strength the plate stated it.
+    if (sand.keep > 0) {
+      const plain = massMotif(picture, { light: 1, shade: 1, join: 0, chroma: 1 }), R = Math.max(2, Math.round(w / 240)), fine = new Float32Array(3 * n), row = new Float32Array(3 * n);
+      const coarse = from => {
+        for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) for (let c = 0; c < 3; c++) { let sum = 0; for (let o = -R; o <= R; o++) sum += from[3 * (y * w + clamp(x + o, 0, w - 1)) + c]; row[3 * (y * w + x) + c] = sum / (2 * R + 1); }
+        for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) for (let c = 0; c < 3; c++) { let sum = 0; for (let o = -R; o <= R; o++) sum += row[3 * (clamp(y + o, 0, h - 1) * w + x) + c]; fine[3 * (y * w + x) + c] = sum / (2 * R + 1); }
+        return fine;
+      };
+      const out = Float32Array.from(target);
+      coarse(plain); for (let k = 0; k < 3 * n; k++) out[k] += sand.keep * (plain[k] - fine[k]);
+      coarse(target); for (let k = 0; k < 3 * n; k++) out[k] -= sand.keep * (target[k] - fine[k]);
+      target = out;
+    }
+    fit = fitSand({ w, h, canvas, seed, ...sand, target });
     canvas.set(fit.canvas);
     for (const g of fit.grains) height[Math.min(h - 1, Math.floor(g.y)) * w + Math.min(w - 1, Math.floor(g.x))] += .5;
   }

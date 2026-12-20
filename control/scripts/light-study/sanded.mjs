@@ -6,7 +6,9 @@
 // from the lit one. And because the picture is a recipe, a larger one is not an enlargement: the
 // same recipe is read again on a sheet `sheet` times the size, so every grain is smaller against
 // the picture and says more. From control:
-//   node scripts/light-study/sanded.mjs <out-dir> [light|all] [sheet]
+//   node scripts/light-study/sanded.mjs <out-dir> [light|all] [sheet] [keep]
+// `keep` (1 unless said) is how much of the plate's fine detail the pool is scored against, past
+// the painter's massing: 0 is the massed motif alone.
 // Writes, for each light, <light>-sketch.png (the bare plate lit, at the usual size),
 // <light>-sanded.png (the sanded plate lit, at `sheet` times the size) and <light>-painted.png
 // (that picture brushed and then covered by the scored pool).
@@ -16,7 +18,7 @@ import { paintPicture } from '../../lib/graph/paint-2d/painter.js';
 import { encodePng } from '../../lib/graph/landscape/surface-textures.js';
 import { mission, LIGHTS } from './mission.js';
 
-const [out = 'sanded-out', lightArg, sheetArg = '2'] = process.argv.slice(2), sheet = Number(sheetArg);
+const [out = 'sanded-out', lightArg, sheetArg = '2', keepArg = '1'] = process.argv.slice(2), sheet = Number(sheetArg), KEEP = Number(keepArg);
 const lights = Object.keys(LIGHTS).filter(l => !lightArg || lightArg === 'all' || lightArg === l);
 if (!lights.length || !Number.isInteger(sheet) || sheet < 1 || sheet > 3) throw Error(`nothing to cover: lights are ${Object.keys(LIGHTS).join(', ')}; a sheet is 1, 2 or 3`);
 mkdirSync(out, { recursive: true });
@@ -30,7 +32,7 @@ for (const name of lights) {
   png(`${name}-sketch`, resolveLight(sketch, ...on(sketch)));
   const lit = resolveLight(scene, ...on(scene));
   png(`${name}-sanded`, lit);
-  const painted = paintPicture(scene, lit, { seed: 38, sand: { n: 60000 * sheet * sheet } });
+  const painted = paintPicture(scene, lit, { seed: 38, sand: { n: 60000 * sheet * sheet, keep: KEEP } });
   png(`${name}-painted`, painted);
   console.log(`${name}: brushed in ${painted.strokes} strokes, then ${painted.sand.laid} of ${painted.sand.pool} grains laid; stands off by ${painted.sand.score.map(v => v.toFixed(4)).join(' ')} (strokes alone, the even seating, then each re-seating), ${Math.round(performance.now() - t)} ms`);
 }

@@ -235,6 +235,13 @@ places under different lights. Limits: scored against the lit motif alone, the s
 recover what the plate already holds (the next section gives it a photograph); the score is
 colour distance a place at a time, with no sense of what matters in the picture.
 
+The painter masses the motif, and massing quiets everything inside a shape, the grain of a wall
+with the rest. `sand: { n, keep }` scores the pool against the motif's masses bearing the lit
+picture's own fine detail (what lies finer than a brush), `keep` of it: at 1 the sand states the
+plate's grain at the strength the plate stated it, and the brush still decides the big shapes.
+Unsaid, the pool is scored against the massed motif as before. The sand study
+(`sanded.mjs <out> [light] [sheet] [keep]`) keeps all of it unless told otherwise.
+
 ## A photograph beside the plate
 
 A plate is built from what somebody understood: a few masses, a ground, a light. What it lacks is

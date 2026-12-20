@@ -66,4 +66,21 @@ describe('a painter in front of a lit motif', () => {
     for (let k = 0; k < a.w * a.h; k++) off += Math.abs(luma(a.rgb, k) - luma(c.rgb, k));
     expect(off / (a.w * a.h)).toBeLessThan(.04);
   });
+
+  it('keeps what sand states through the paint when asked: the pool is scored against the plate\'s own fine detail', async () => {
+    const { seatSand } = await import('./sand.js'), S = newScene({ w: 160, h: 100, horizon: 30, eye: 2, scale: 1 });
+    S.ground({ albedo: '#b0704c' });
+    seatSand(S, { n: 2500, seed: 3, size: [.15, .8] });
+    const picture = resolveLight(S, { az: -80, el: 25 }, { exposure: 3, bloom: 0 });
+    // A painter who masses hard: inside a shape nearly everything is drawn to one value.
+    const massing = { light: .2, shade: .2, join: .3, chroma: 1 };
+    const plain = paintPicture(S, picture, { seed: 4, massing, sand: { n: 3000 } }), none = paintPicture(S, picture, { seed: 4, massing, sand: { n: 3000, keep: 0 } }), kept = paintPicture(S, picture, { seed: 4, massing, sand: { n: 3000, keep: 1 } });
+    // Unsaid, nothing changes.
+    expect(Buffer.from(none.rgb.buffer).equals(Buffer.from(plain.rgb.buffer))).toBe(true);
+    // What each sample is beside its neighbours, over the near ground: the plate's grain, and how
+    // far the painted grain stands from it.
+    const fine = (rgb, k) => { let sum = 0; for (let j = -3; j <= 3; j++) for (let i = -3; i <= 3; i++) sum += luma(rgb, k + j * 160 + i); return luma(rgb, k) - sum / 49; };
+    const off = rgb => { let q = 0, n = 0; for (let y = 60; y < 96; y++) for (let x = 4; x < 156; x++) { const k = y * 160 + x; q += (fine(rgb, k) - fine(picture.rgb, k)) ** 2; n++; } return Math.sqrt(q / n); };
+    expect(off(kept.rgb)).toBeLessThan(.9 * off(plain.rgb));
+  });
 });
