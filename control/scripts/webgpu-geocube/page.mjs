@@ -11,7 +11,7 @@ import {kitSource} from './soil.mjs';
 import { readFileSync, writeFileSync, readdirSync, lstatSync } from 'node:fs';
 import { join } from 'node:path';
 
-export function writePage(root,selection,output,taiji = {},seasons=false,environment,localShadows,inspection=false,walk=false){
+export function writePage(root,selection,output,taiji = {},seasons=false,environment,localShadows,inspection=false,walk=false,transformViewer){
 const names = [...new Set((selection || "").split(","))];
 if (!output || names.some(name => !/^[\w-]+$/.test(name))) throw Error('usage: node standalone.mjs <root> <pack-name[,other]> <output.html>');
 const files = { 'packs/index.json': Buffer.from(JSON.stringify(names)).toString('base64') };
@@ -32,6 +32,7 @@ for (const name of names) {
   }
 }
 let viewer = actorViewer(readFileSync(new URL('./geocube.html', import.meta.url), 'utf8'));
+if (transformViewer) viewer = transformViewer(viewer);
 viewer = withLocalShadows(viewer, localShadows);
 const memory=walk?.earthStudy==='retention'?'retention':walk?.earthStudy==='memory';
 if(memory==='retention'&&!walk.apron?.retention)throw Error('Missing retention bed');

@@ -1,0 +1,33 @@
+{
+  "Reference": {
+    "luma": [
+      23.11,
+      62.17,
+      155.86
+    ]
+  },
+  "D10": {
+    "luma": [
+      57.7,
+      93.66,
+      164.95
+    ],
+    "meanAbsoluteCellDifference": 27.33
+  },
+  "Materials": {
+    "luma": [
+      43.18,
+      76.31,
+      138.07
+    ],
+    "meanAbsoluteCellDifference": 11.17
+  },
+  "D13": {
+    "luma": [
+      34.28,
+      66.1,
+      139.21
+    ],
+    "meanAbsoluteCellDifference": 11.35
+  }
+}

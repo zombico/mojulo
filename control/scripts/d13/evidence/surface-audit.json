@@ -1,0 +1,14 @@
+{
+  "triangles": 3808,
+  "patches": 2553,
+  "contactSamples": 876577,
+  "materials": {
+    "crate": 78,
+    "timber": 252,
+    "floor-finish": 7,
+    "masonry": 788,
+    "roof-panel": 12,
+    "tray": 120,
+    "fruit": 1296
+  }
+}
