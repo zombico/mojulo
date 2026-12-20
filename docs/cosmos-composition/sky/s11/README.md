@@ -1,0 +1,9 @@
+# Sky S11 · The packing house
+
+Open Sky-S11.html offline in a WebGL2 browser. Start on Cargo in the roof cutaway. Walk inside moves to the quay, facing the door. Hold W to cross. Select Views → Inside for an interior camera. Use Plan, Area colours and the slider to compare 2–4 modules per side. Choose Harbour to see the full S10 site. Press R for the local cutaway. If Sealed is selected the building stays closed until Shell or Walk inside is selected.
+
+The eastern building was chosen because neither door has an inherited market counter across its approach. The centre line stays at x = 113 m. A single 48 m² shell contains 4.1904 m² of walls and 0.72 m² of thresholds, with 43.0896 m² of inner floor. The 12 m² through route includes both thresholds. The remaining side bays total 31.8096 m².
+
+Each module pair takes 2 m² of floor and adds 4 m² of nominal shelf and bench area. Crates use 0.49 m² each, trays 0.25 m². Uprights take 0.072² m² each at the lower two levels. Open shelf area includes gaps, without accounting for reach, load capacity or packing efficiency. The cutaway hides upper structure and retains wall collision. Other warehouses stay solid. Collision uses a 30 cm radius on the inherited floor function. The roof and window openings are schematic. No structural engineering or general 3D collision claims.
+
+Run python build.py for an offline build. Three.js is vendored with its MIT license and a local import alias for core. The inherited ground.json is already included. Optional regeneration uses python geo.py with GEOS 3.13.1. To run check.py install Python Playwright and set the Chromium executable path in that file. audit.js checks disjoint ground claims, bounds, ledger arithmetic, the passage grid, actual movement in both directions, side stops and the S10 quay lane. audit.json includes all 15 variants. check.py also tests a keyboard crossing in the browser.

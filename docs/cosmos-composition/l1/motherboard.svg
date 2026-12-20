@@ -1,0 +1,263 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="board" viewBox="0 0 1400 1000" role="group" aria-label="Mojulo 4.0 reconstruction brief for a connected, editable world">
+<defs><pattern id="p" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.1" fill="#cfdbd4"/></pattern><pattern id="brass" width="14" height="14" patternUnits="userSpaceOnUse"><rect width="7" height="14" fill="#ba9060"/></pattern></defs>
+<rect width="1400" height="1000" fill="#f2f4ed"/><rect x="16" y="16" width="1368" height="968" rx="24" fill="url(#p)" stroke="#c1cfc8"/>
+<circle cx="39" cy="39" r="9" fill="#c4cebe"/>
+<circle cx="39" cy="39" r="5" fill="#75897d"/>
+<circle cx="39" cy="961" r="9" fill="#c4cebe"/>
+<circle cx="39" cy="961" r="5" fill="#75897d"/>
+<circle cx="1361" cy="39" r="9" fill="#c4cebe"/>
+<circle cx="1361" cy="39" r="5" fill="#75897d"/>
+<circle cx="1361" cy="961" r="9" fill="#c4cebe"/>
+<circle cx="1361" cy="961" r="5" fill="#75897d"/>
+<text x="68" y="64" fill="#117666" font-size="17" font-weight="700" font-family="monospace" text-anchor="start">MOJULO   /   4.0     +     CONCEPTUAL COPROCESSOR</text>
+<text x="1331" y="64" fill="#485f5d" font-size="17" font-weight="600" font-family="monospace" text-anchor="end">L1    /    RECONSTRUCTION BRIEF</text>
+<text x="65" y="122" fill="#113630" font-size="48" font-weight="700" font-family="Arial, sans-serif" text-anchor="start">Build one world another agent can continue.</text>
+<text x="68" y="161" fill="#485f5d" font-size="24" font-weight="400" font-family="Arial, sans-serif" text-anchor="start">A rainy coast at dawn. A dry inspection room. One doorway the player can cross in both directions.</text>
+<path d="M68 187H1332" stroke="#a7bbb0" fill="none" stroke-width="2" stroke-linejoin="round"/>
+<path d="M434 309H452l24 24h70" stroke="#117666" fill="none" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="452" cy="309" r="4" fill="#117666"/>
+<path d="M434 322H452l24 24h70" stroke="#117666" fill="none" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="452" cy="322" r="4" fill="#117666"/>
+<path d="M434 335H452l24 24h70" stroke="#117666" fill="none" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="452" cy="335" r="4" fill="#117666"/>
+<path d="M434 568H452l24 -24h70" stroke="#b9804e" fill="none" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="452" cy="568" r="4" fill="#b9804e"/>
+<path d="M434 581H452l24 -24h70" stroke="#b9804e" fill="none" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="452" cy="581" r="4" fill="#b9804e"/>
+<path d="M434 594H452l24 -24h70" stroke="#b9804e" fill="none" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="452" cy="594" r="4" fill="#b9804e"/>
+<path d="M966 309H948l-24 24h-70" stroke="#117666" fill="none" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="948" cy="309" r="4" fill="#117666"/>
+<path d="M966 322H948l-24 24h-70" stroke="#117666" fill="none" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="948" cy="322" r="4" fill="#117666"/>
+<path d="M966 335H948l-24 24h-70" stroke="#117666" fill="none" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="948" cy="335" r="4" fill="#117666"/>
+<path d="M966 568H948l-24 -24h-70" stroke="#b9804e" fill="none" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="948" cy="568" r="4" fill="#b9804e"/>
+<path d="M966 581H948l-24 -24h-70" stroke="#b9804e" fill="none" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="948" cy="581" r="4" fill="#b9804e"/>
+<path d="M966 594H948l-24 -24h-70" stroke="#b9804e" fill="none" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="948" cy="594" r="4" fill="#b9804e"/>
+<path d="M627 665v80" stroke="#345d9f" fill="none" stroke-width="3" stroke-linejoin="round"/>
+<path d="M645 665v80" stroke="#345d9f" fill="none" stroke-width="3" stroke-linejoin="round"/>
+<path d="M663 665v80" stroke="#345d9f" fill="none" stroke-width="3" stroke-linejoin="round"/>
+<path d="M681 665v80" stroke="#345d9f" fill="none" stroke-width="3" stroke-linejoin="round"/>
+<path d="M699 665v80" stroke="#345d9f" fill="none" stroke-width="3" stroke-linejoin="round"/>
+<path d="M717 665v80" stroke="#345d9f" fill="none" stroke-width="3" stroke-linejoin="round"/>
+<path d="M735 665v80" stroke="#345d9f" fill="none" stroke-width="3" stroke-linejoin="round"/>
+<path d="M753 665v80" stroke="#345d9f" fill="none" stroke-width="3" stroke-linejoin="round"/>
+<path d="M771 665v80" stroke="#345d9f" fill="none" stroke-width="3" stroke-linejoin="round"/>
+<text x="466" y="290" fill="#485f5d" font-size="13" font-weight="600" font-family="monospace" text-anchor="middle">EDIT</text>
+<text x="935" y="290" fill="#485f5d" font-size="13" font-weight="600" font-family="monospace" text-anchor="middle">EFFECT</text>
+<text x="465" y="630" fill="#485f5d" font-size="13" font-weight="600" font-family="monospace" text-anchor="middle">JOIN</text>
+<text x="934" y="630" fill="#485f5d" font-size="13" font-weight="600" font-family="monospace" text-anchor="middle">CHECK</text>
+<g class="part" data-i="1" tabindex="0" role="button" aria-label="Interpret the request">
+<rect x="56" y="250" width="6" height="8" fill="#bd9f73" rx="1" stroke="none"/>
+<rect x="434" y="250" width="6" height="8" fill="#bd9f73" rx="1" stroke="none"/>
+<rect x="56" y="268" width="6" height="8" fill="#bd9f73" rx="1" stroke="none"/>
+<rect x="434" y="268" width="6" height="8" fill="#bd9f73" rx="1" stroke="none"/>
+<rect x="56" y="286" width="6" height="8" fill="#bd9f73" rx="1" stroke="none"/>
+<rect x="434" y="286" width="6" height="8" fill="#bd9f73" rx="1" stroke="none"/>
+<rect x="56" y="304" width="6" height="8" fill="#bd9f73" rx="1" stroke="none"/>
+<rect x="434" y="304" width="6" height="8" fill="#bd9f73" rx="1" stroke="none"/>
+<rect x="56" y="322" width="6" height="8" fill="#bd9f73" rx="1" stroke="none"/>
+<rect x="434" y="322" width="6" height="8" fill="#bd9f73" rx="1" stroke="none"/>
+<rect x="56" y="340" width="6" height="8" fill="#bd9f73" rx="1" stroke="none"/>
+<rect x="434" y="340" width="6" height="8" fill="#bd9f73" rx="1" stroke="none"/>
+<rect x="56" y="358" width="6" height="8" fill="#bd9f73" rx="1" stroke="none"/>
+<rect x="434" y="358" width="6" height="8" fill="#bd9f73" rx="1" stroke="none"/>
+<rect x="56" y="376" width="6" height="8" fill="#bd9f73" rx="1" stroke="none"/>
+<rect x="434" y="376" width="6" height="8" fill="#bd9f73" rx="1" stroke="none"/>
+<rect x="56" y="394" width="6" height="8" fill="#bd9f73" rx="1" stroke="none"/>
+<rect x="434" y="394" width="6" height="8" fill="#bd9f73" rx="1" stroke="none"/>
+<rect x="62" y="220" width="372" height="213" fill="#fffef8" rx="12" stroke="#94aa9e"/>
+<rect x="80" y="239" width="40" height="26" fill="#b94822" rx="5" stroke="none"/>
+<text x="100" y="258" fill="#f7fcf7" font-size="16" font-weight="700" font-family="monospace" text-anchor="middle">01</text>
+<text x="132" y="258" fill="#b94822" font-size="16" font-weight="600" font-family="monospace" text-anchor="start">INTENT</text>
+<text x="82" y="302" fill="#113630" font-size="26" font-weight="700" font-family="Arial, sans-serif" text-anchor="start">Interpret the request</text>
+<text x="82" y="336" fill="#485f5d" font-size="19" font-weight="400" font-family="Arial, sans-serif" text-anchor="start">Identify what the person means.</text>
+<text x="82" y="362" fill="#485f5d" font-size="19" font-weight="400" font-family="Arial, sans-serif" text-anchor="start">Separate guesses from instructions.</text>
+<text x="82" y="388" fill="#485f5d" font-size="19" font-weight="400" font-family="Arial, sans-serif" text-anchor="start">Flag anything that has no effect.</text>
+<text x="82" y="414" fill="#b94822" font-size="15" font-weight="600" font-family="monospace" text-anchor="start">WORDS → PROPOSED EDIT</text>
+</g>
+<g class="part" data-i="3" tabindex="0" role="button" aria-label="Connect the spaces">
+<rect x="56" y="503" width="6" height="8" fill="#bd9f73" rx="1" stroke="none"/>
+<rect x="434" y="503" width="6" height="8" fill="#bd9f73" rx="1" stroke="none"/>
+<rect x="56" y="521" width="6" height="8" fill="#bd9f73" rx="1" stroke="none"/>
+<rect x="434" y="521" width="6" height="8" fill="#bd9f73" rx="1" stroke="none"/>
+<rect x="56" y="539" width="6" height="8" fill="#bd9f73" rx="1" stroke="none"/>
+<rect x="434" y="539" width="6" height="8" fill="#bd9f73" rx="1" stroke="none"/>
+<rect x="56" y="557" width="6" height="8" fill="#bd9f73" rx="1" stroke="none"/>
+<rect x="434" y="557" width="6" height="8" fill="#bd9f73" rx="1" stroke="none"/>
+<rect x="56" y="575" width="6" height="8" fill="#bd9f73" rx="1" stroke="none"/>
+<rect x="434" y="575" width="6" height="8" fill="#bd9f73" rx="1" stroke="none"/>
+<rect x="56" y="593" width="6" height="8" fill="#bd9f73" rx="1" stroke="none"/>
+<rect x="434" y="593" width="6" height="8" fill="#bd9f73" rx="1" stroke="none"/>
+<rect x="56" y="611" width="6" height="8" fill="#bd9f73" rx="1" stroke="none"/>
+<rect x="434" y="611" width="6" height="8" fill="#bd9f73" rx="1" stroke="none"/>
+<rect x="56" y="629" width="6" height="8" fill="#bd9f73" rx="1" stroke="none"/>
+<rect x="434" y="629" width="6" height="8" fill="#bd9f73" rx="1" stroke="none"/>
+<rect x="56" y="647" width="6" height="8" fill="#bd9f73" rx="1" stroke="none"/>
+<rect x="434" y="647" width="6" height="8" fill="#bd9f73" rx="1" stroke="none"/>
+<rect x="62" y="473" width="372" height="213" fill="#fffef8" rx="12" stroke="#94aa9e"/>
+<rect x="80" y="492" width="40" height="26" fill="#b94822" rx="5" stroke="none"/>
+<text x="100" y="511" fill="#f7fcf7" font-size="16" font-weight="700" font-family="monospace" text-anchor="middle">03</text>
+<text x="132" y="511" fill="#b94822" font-size="16" font-weight="600" font-family="monospace" text-anchor="start">STRUCTURE</text>
+<text x="82" y="555" fill="#113630" font-size="26" font-weight="700" font-family="Arial, sans-serif" text-anchor="start">Connect the spaces</text>
+<text x="82" y="589" fill="#485f5d" font-size="19" font-weight="400" font-family="Arial, sans-serif" text-anchor="start">Share the wall finish. Preserve the</text>
+<text x="82" y="615" fill="#485f5d" font-size="19" font-weight="400" font-family="Arial, sans-serif" text-anchor="start">painted door. Align the floor, scale</text>
+<text x="82" y="641" fill="#485f5d" font-size="19" font-weight="400" font-family="Arial, sans-serif" text-anchor="start">and walking route at the threshold.</text>
+<text x="82" y="667" fill="#b94822" font-size="15" font-weight="600" font-family="monospace" text-anchor="start">ONE OPENING · TWO SIDES</text>
+</g>
+<g class="part" data-i="4" tabindex="0" role="button" aria-label="Apply physical effects">
+<rect x="960" y="250" width="6" height="8" fill="#bd9f73" rx="1" stroke="none"/>
+<rect x="1338" y="250" width="6" height="8" fill="#bd9f73" rx="1" stroke="none"/>
+<rect x="960" y="268" width="6" height="8" fill="#bd9f73" rx="1" stroke="none"/>
+<rect x="1338" y="268" width="6" height="8" fill="#bd9f73" rx="1" stroke="none"/>
+<rect x="960" y="286" width="6" height="8" fill="#bd9f73" rx="1" stroke="none"/>
+<rect x="1338" y="286" width="6" height="8" fill="#bd9f73" rx="1" stroke="none"/>
+<rect x="960" y="304" width="6" height="8" fill="#bd9f73" rx="1" stroke="none"/>
+<rect x="1338" y="304" width="6" height="8" fill="#bd9f73" rx="1" stroke="none"/>
+<rect x="960" y="322" width="6" height="8" fill="#bd9f73" rx="1" stroke="none"/>
+<rect x="1338" y="322" width="6" height="8" fill="#bd9f73" rx="1" stroke="none"/>
+<rect x="960" y="340" width="6" height="8" fill="#bd9f73" rx="1" stroke="none"/>
+<rect x="1338" y="340" width="6" height="8" fill="#bd9f73" rx="1" stroke="none"/>
+<rect x="960" y="358" width="6" height="8" fill="#bd9f73" rx="1" stroke="none"/>
+<rect x="1338" y="358" width="6" height="8" fill="#bd9f73" rx="1" stroke="none"/>
+<rect x="960" y="376" width="6" height="8" fill="#bd9f73" rx="1" stroke="none"/>
+<rect x="1338" y="376" width="6" height="8" fill="#bd9f73" rx="1" stroke="none"/>
+<rect x="960" y="394" width="6" height="8" fill="#bd9f73" rx="1" stroke="none"/>
+<rect x="1338" y="394" width="6" height="8" fill="#bd9f73" rx="1" stroke="none"/>
+<rect x="966" y="220" width="372" height="213" fill="#fffef8" rx="12" stroke="#94aa9e"/>
+<rect x="984" y="239" width="40" height="26" fill="#117666" rx="5" stroke="none"/>
+<text x="1004" y="258" fill="#f7fcf7" font-size="16" font-weight="700" font-family="monospace" text-anchor="middle">04</text>
+<text x="1036" y="258" fill="#117666" font-size="16" font-weight="600" font-family="monospace" text-anchor="start">PHYSICS</text>
+<text x="986" y="302" fill="#113630" font-size="26" font-weight="700" font-family="Arial, sans-serif" text-anchor="start">Apply physical effects</text>
+<text x="986" y="336" fill="#485f5d" font-size="19" font-weight="400" font-family="Arial, sans-serif" text-anchor="start">Rain wets exposed ground. Shelter</text>
+<text x="986" y="362" fill="#485f5d" font-size="19" font-weight="400" font-family="Arial, sans-serif" text-anchor="start">blocks direct rain. A wet boot can</text>
+<text x="986" y="388" fill="#485f5d" font-size="19" font-weight="400" font-family="Arial, sans-serif" text-anchor="start">still carry water into the room.</text>
+<text x="986" y="414" fill="#117666" font-size="15" font-weight="600" font-family="monospace" text-anchor="start">EXPOSURE × MATERIAL × TIME</text>
+</g>
+<g class="part" data-i="5" tabindex="0" role="button" aria-label="Explain the result">
+<rect x="960" y="503" width="6" height="8" fill="#bd9f73" rx="1" stroke="none"/>
+<rect x="1338" y="503" width="6" height="8" fill="#bd9f73" rx="1" stroke="none"/>
+<rect x="960" y="521" width="6" height="8" fill="#bd9f73" rx="1" stroke="none"/>
+<rect x="1338" y="521" width="6" height="8" fill="#bd9f73" rx="1" stroke="none"/>
+<rect x="960" y="539" width="6" height="8" fill="#bd9f73" rx="1" stroke="none"/>
+<rect x="1338" y="539" width="6" height="8" fill="#bd9f73" rx="1" stroke="none"/>
+<rect x="960" y="557" width="6" height="8" fill="#bd9f73" rx="1" stroke="none"/>
+<rect x="1338" y="557" width="6" height="8" fill="#bd9f73" rx="1" stroke="none"/>
+<rect x="960" y="575" width="6" height="8" fill="#bd9f73" rx="1" stroke="none"/>
+<rect x="1338" y="575" width="6" height="8" fill="#bd9f73" rx="1" stroke="none"/>
+<rect x="960" y="593" width="6" height="8" fill="#bd9f73" rx="1" stroke="none"/>
+<rect x="1338" y="593" width="6" height="8" fill="#bd9f73" rx="1" stroke="none"/>
+<rect x="960" y="611" width="6" height="8" fill="#bd9f73" rx="1" stroke="none"/>
+<rect x="1338" y="611" width="6" height="8" fill="#bd9f73" rx="1" stroke="none"/>
+<rect x="960" y="629" width="6" height="8" fill="#bd9f73" rx="1" stroke="none"/>
+<rect x="1338" y="629" width="6" height="8" fill="#bd9f73" rx="1" stroke="none"/>
+<rect x="960" y="647" width="6" height="8" fill="#bd9f73" rx="1" stroke="none"/>
+<rect x="1338" y="647" width="6" height="8" fill="#bd9f73" rx="1" stroke="none"/>
+<rect x="966" y="473" width="372" height="213" fill="#fffef8" rx="12" stroke="#94aa9e"/>
+<rect x="984" y="492" width="40" height="26" fill="#117666" rx="5" stroke="none"/>
+<text x="1004" y="511" fill="#f7fcf7" font-size="16" font-weight="700" font-family="monospace" text-anchor="middle">05</text>
+<text x="1036" y="511" fill="#117666" font-size="16" font-weight="600" font-family="monospace" text-anchor="start">OBSERVATION</text>
+<text x="986" y="555" fill="#113630" font-size="26" font-weight="700" font-family="Arial, sans-serif" text-anchor="start">Explain the result</text>
+<text x="986" y="589" fill="#485f5d" font-size="19" font-weight="400" font-family="Arial, sans-serif" text-anchor="start">Show the same view before and after.</text>
+<text x="986" y="615" fill="#485f5d" font-size="19" font-weight="400" font-family="Arial, sans-serif" text-anchor="start">Trace visible changes to their cause.</text>
+<text x="986" y="641" fill="#485f5d" font-size="19" font-weight="400" font-family="Arial, sans-serif" text-anchor="start">Report human review separately.</text>
+<text x="986" y="667" fill="#117666" font-size="15" font-weight="600" font-family="monospace" text-anchor="start">MEASURE + INSPECT</text>
+</g>
+<g class="part" data-i="2" tabindex="0" role="button" aria-label="Keep one editable world">
+<rect x="489" y="260" width="19" height="9" fill="#c4a06f" rx="1" stroke="none"/>
+<rect x="489" y="278" width="19" height="9" fill="#c4a06f" rx="1" stroke="none"/>
+<rect x="489" y="296" width="19" height="9" fill="#c4a06f" rx="1" stroke="none"/>
+<rect x="489" y="314" width="19" height="9" fill="#c4a06f" rx="1" stroke="none"/>
+<rect x="489" y="332" width="19" height="9" fill="#c4a06f" rx="1" stroke="none"/>
+<rect x="489" y="350" width="19" height="9" fill="#c4a06f" rx="1" stroke="none"/>
+<rect x="489" y="368" width="19" height="9" fill="#c4a06f" rx="1" stroke="none"/>
+<rect x="489" y="386" width="19" height="9" fill="#c4a06f" rx="1" stroke="none"/>
+<rect x="489" y="404" width="19" height="9" fill="#c4a06f" rx="1" stroke="none"/>
+<rect x="489" y="422" width="19" height="9" fill="#c4a06f" rx="1" stroke="none"/>
+<rect x="489" y="440" width="19" height="9" fill="#c4a06f" rx="1" stroke="none"/>
+<rect x="489" y="458" width="19" height="9" fill="#c4a06f" rx="1" stroke="none"/>
+<rect x="489" y="476" width="19" height="9" fill="#c4a06f" rx="1" stroke="none"/>
+<rect x="489" y="494" width="19" height="9" fill="#c4a06f" rx="1" stroke="none"/>
+<rect x="489" y="512" width="19" height="9" fill="#c4a06f" rx="1" stroke="none"/>
+<rect x="489" y="530" width="19" height="9" fill="#c4a06f" rx="1" stroke="none"/>
+<rect x="489" y="548" width="19" height="9" fill="#c4a06f" rx="1" stroke="none"/>
+<rect x="489" y="566" width="19" height="9" fill="#c4a06f" rx="1" stroke="none"/>
+<rect x="489" y="584" width="19" height="9" fill="#c4a06f" rx="1" stroke="none"/>
+<rect x="489" y="602" width="19" height="9" fill="#c4a06f" rx="1" stroke="none"/>
+<rect x="489" y="620" width="19" height="9" fill="#c4a06f" rx="1" stroke="none"/>
+<rect x="489" y="638" width="19" height="9" fill="#c4a06f" rx="1" stroke="none"/>
+<rect x="489" y="656" width="19" height="9" fill="#c4a06f" rx="1" stroke="none"/>
+<rect x="892" y="260" width="19" height="9" fill="#c4a06f" rx="1" stroke="none"/>
+<rect x="892" y="278" width="19" height="9" fill="#c4a06f" rx="1" stroke="none"/>
+<rect x="892" y="296" width="19" height="9" fill="#c4a06f" rx="1" stroke="none"/>
+<rect x="892" y="314" width="19" height="9" fill="#c4a06f" rx="1" stroke="none"/>
+<rect x="892" y="332" width="19" height="9" fill="#c4a06f" rx="1" stroke="none"/>
+<rect x="892" y="350" width="19" height="9" fill="#c4a06f" rx="1" stroke="none"/>
+<rect x="892" y="368" width="19" height="9" fill="#c4a06f" rx="1" stroke="none"/>
+<rect x="892" y="386" width="19" height="9" fill="#c4a06f" rx="1" stroke="none"/>
+<rect x="892" y="404" width="19" height="9" fill="#c4a06f" rx="1" stroke="none"/>
+<rect x="892" y="422" width="19" height="9" fill="#c4a06f" rx="1" stroke="none"/>
+<rect x="892" y="440" width="19" height="9" fill="#c4a06f" rx="1" stroke="none"/>
+<rect x="892" y="458" width="19" height="9" fill="#c4a06f" rx="1" stroke="none"/>
+<rect x="892" y="476" width="19" height="9" fill="#c4a06f" rx="1" stroke="none"/>
+<rect x="892" y="494" width="19" height="9" fill="#c4a06f" rx="1" stroke="none"/>
+<rect x="892" y="512" width="19" height="9" fill="#c4a06f" rx="1" stroke="none"/>
+<rect x="892" y="530" width="19" height="9" fill="#c4a06f" rx="1" stroke="none"/>
+<rect x="892" y="548" width="19" height="9" fill="#c4a06f" rx="1" stroke="none"/>
+<rect x="892" y="566" width="19" height="9" fill="#c4a06f" rx="1" stroke="none"/>
+<rect x="892" y="584" width="19" height="9" fill="#c4a06f" rx="1" stroke="none"/>
+<rect x="892" y="602" width="19" height="9" fill="#c4a06f" rx="1" stroke="none"/>
+<rect x="892" y="620" width="19" height="9" fill="#c4a06f" rx="1" stroke="none"/>
+<rect x="892" y="638" width="19" height="9" fill="#c4a06f" rx="1" stroke="none"/>
+<rect x="892" y="656" width="19" height="9" fill="#c4a06f" rx="1" stroke="none"/>
+<rect x="500" y="226" width="400" height="454" fill="#113630" rx="20" stroke="none"/>
+<rect x="510" y="236" width="380" height="434" fill="none" rx="13" stroke="#4c7e74"/>
+<text x="533" y="272" fill="#94ebce" font-size="17" font-weight="700" font-family="monospace" text-anchor="start">02   /   SHARED STATE</text>
+<text x="532" y="316" fill="#f7fcf7" font-size="33" font-weight="700" font-family="Arial, sans-serif" text-anchor="start">One editable world</text>
+<text x="532" y="351" fill="#dcf2e9" font-size="21" font-weight="400" font-family="Arial, sans-serif" text-anchor="start">Keep identities, connections, time</text>
+<text x="532" y="379" fill="#dcf2e9" font-size="21" font-weight="400" font-family="Arial, sans-serif" text-anchor="start">and exceptions across every edit.</text>
+<rect x="531" y="405" width="338" height="148" fill="#0b2c29" rx="8" stroke="none"/>
+<path d="M553 419l-5 10" stroke="#72cfc8" fill="none" stroke-width="2" stroke-linejoin="round"/>
+<path d="M557 437l-5 10" stroke="#72cfc8" fill="none" stroke-width="2" stroke-linejoin="round"/>
+<path d="M561 455l-5 10" stroke="#72cfc8" fill="none" stroke-width="2" stroke-linejoin="round"/>
+<path d="M575 419l-5 10" stroke="#72cfc8" fill="none" stroke-width="2" stroke-linejoin="round"/>
+<path d="M579 437l-5 10" stroke="#72cfc8" fill="none" stroke-width="2" stroke-linejoin="round"/>
+<path d="M583 455l-5 10" stroke="#72cfc8" fill="none" stroke-width="2" stroke-linejoin="round"/>
+<path d="M597 419l-5 10" stroke="#72cfc8" fill="none" stroke-width="2" stroke-linejoin="round"/>
+<path d="M601 437l-5 10" stroke="#72cfc8" fill="none" stroke-width="2" stroke-linejoin="round"/>
+<path d="M605 455l-5 10" stroke="#72cfc8" fill="none" stroke-width="2" stroke-linejoin="round"/>
+<path d="M619 419l-5 10" stroke="#72cfc8" fill="none" stroke-width="2" stroke-linejoin="round"/>
+<path d="M623 437l-5 10" stroke="#72cfc8" fill="none" stroke-width="2" stroke-linejoin="round"/>
+<path d="M627 455l-5 10" stroke="#72cfc8" fill="none" stroke-width="2" stroke-linejoin="round"/>
+<path d="M641 419l-5 10" stroke="#72cfc8" fill="none" stroke-width="2" stroke-linejoin="round"/>
+<path d="M645 437l-5 10" stroke="#72cfc8" fill="none" stroke-width="2" stroke-linejoin="round"/>
+<path d="M649 455l-5 10" stroke="#72cfc8" fill="none" stroke-width="2" stroke-linejoin="round"/>
+<path d="M663 419l-5 10" stroke="#72cfc8" fill="none" stroke-width="2" stroke-linejoin="round"/>
+<path d="M667 437l-5 10" stroke="#72cfc8" fill="none" stroke-width="2" stroke-linejoin="round"/>
+<path d="M671 455l-5 10" stroke="#72cfc8" fill="none" stroke-width="2" stroke-linejoin="round"/>
+<rect x="544" y="507" width="156" height="9" fill="#bc8253" rx="0" stroke="none"/>
+<rect x="700" y="507" width="156" height="9" fill="#a6c9bf" rx="0" stroke="none"/>
+<path d="M703 470V427H854V506" stroke="#e0ece4" fill="none" stroke-width="5" stroke-linejoin="round"/>
+<path d="M561 489H835m-12 -8l12 8 -12 8M573 481l-12 8 12 8" stroke="#ffbd79" fill="none" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="703" cy="489" r="5" fill="#ffbd79"/>
+<text x="556" y="540" fill="#8fd9ce" font-size="14" font-weight="700" font-family="monospace" text-anchor="start">OUTSIDE</text>
+<text x="769" y="540" fill="#d9eae5" font-size="14" font-weight="700" font-family="monospace" text-anchor="start">INSIDE</text>
+<text x="532" y="591" fill="#f7fcf7" font-size="20" font-weight="400" font-family="Arial, sans-serif" text-anchor="start">Save the accepted change. A fresh</text>
+<text x="532" y="618" fill="#f7fcf7" font-size="20" font-weight="400" font-family="Arial, sans-serif" text-anchor="start">agent can reopen, undo and replay it.</text>
+<text x="532" y="651" fill="#ffbe86" font-size="16" font-weight="700" font-family="monospace" text-anchor="start">TARGET   /   STILL TO PROVE</text>
+</g><g class="part" data-i="6" tabindex="0" role="button" aria-label="Deliver an independent experience">
+<rect x="62" y="730" width="1276" height="104" fill="#e6edf9" rx="12" stroke="#91abca"/>
+<text x="86" y="766" fill="#345d9f" font-size="17" font-weight="700" font-family="monospace" text-anchor="start">06   /   DELIVERY</text>
+<text x="86" y="805" fill="#113630" font-size="28" font-weight="700" font-family="Arial, sans-serif" text-anchor="start">Export for WebGPU</text>
+<path d="M395 750v64" stroke="#a1b7d0" fill="none" stroke-width="2" stroke-linejoin="round"/>
+<text x="423" y="769" fill="#113630" font-size="22" font-weight="600" font-family="Arial, sans-serif" text-anchor="start">Keep editable source. Run the experience offline in a supported browser.</text>
+<text x="423" y="802" fill="#485f5d" font-size="21" font-weight="400" font-family="Arial, sans-serif" text-anchor="start">Prove that a player can walk through, save and resume without the authoring tools.</text>
+</g>
+<text x="67" y="881" fill="#b94822" font-size="16" font-weight="700" font-family="monospace" text-anchor="start">HANDOFF TEST    /    PROJECT ONLY</text>
+<text x="67" y="920" fill="#113630" font-size="25" font-weight="600" font-family="Arial, sans-serif" text-anchor="start">“Soften the soil, leave the stone alone and change the wall finish. Keep the painted door.”</text>
+<text x="67" y="954" fill="#485f5d" font-size="20" font-weight="400" font-family="Arial, sans-serif" text-anchor="start">Compare both sides after a downpour. Undo, reopen and replay. A blocked edit must leave the project intact.</text>
+</svg>

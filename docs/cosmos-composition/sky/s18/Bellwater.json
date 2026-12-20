@@ -1,0 +1,214 @@
+{
+  "name": "Bellwater Cut",
+  "status": "S17 interpreted layout, no collision mesh",
+  "frame": "metres XYZ east up south. Origin below bridge crown at bank level.",
+  "source": "C.png 1536x1024. Pixel anchors manually interpreted. Stair turn from A and B.",
+  "pixelsPerMetre": 32,
+  "nodes": {
+    "trail": [
+      -16.90625,
+      0,
+      13.125
+    ],
+    "bend": [
+      -15.5,
+      0,
+      11.8125
+    ],
+    "approach": [
+      -10.75,
+      0,
+      10.8125
+    ],
+    "corner": [
+      -7.84375,
+      0,
+      8.8125
+    ],
+    "market": [
+      -7.34375,
+      0,
+      0.0
+    ],
+    "west": [
+      -5.9375,
+      0,
+      0.0
+    ],
+    "crown": [
+      0.0,
+      0.42,
+      0.0
+    ],
+    "east": [
+      5.9375,
+      0,
+      0.0
+    ],
+    "around": [
+      8.625,
+      0,
+      -2.21875
+    ],
+    "north": [
+      13.6875,
+      0,
+      -3.5625
+    ],
+    "foot": [
+      20.90625,
+      0,
+      -1.03125
+    ],
+    "elbow": [
+      20.90625,
+      2.88,
+      -7.0625
+    ],
+    "terrace": [
+      15.59375,
+      5.4,
+      -10.34375
+    ],
+    "bell": [
+      19.75,
+      5.4,
+      -10.34375
+    ]
+  },
+  "edges": [
+    {
+      "start": "trail",
+      "end": "bend",
+      "lengthM": 1.9236,
+      "widthM": 1.25,
+      "kind": "path"
+    },
+    {
+      "start": "bend",
+      "end": "approach",
+      "lengthM": 4.8541,
+      "widthM": 1.25,
+      "kind": "path"
+    },
+    {
+      "start": "approach",
+      "end": "corner",
+      "lengthM": 3.5279,
+      "widthM": 1.25,
+      "kind": "path"
+    },
+    {
+      "start": "corner",
+      "end": "market",
+      "lengthM": 8.8267,
+      "widthM": 1.25,
+      "kind": "path"
+    },
+    {
+      "start": "market",
+      "end": "west",
+      "lengthM": 1.4062,
+      "widthM": 1.25,
+      "kind": "path"
+    },
+    {
+      "start": "west",
+      "end": "crown",
+      "lengthM": 5.9375,
+      "widthM": 1.35,
+      "kind": "bridge",
+      "grade": 0.0707
+    },
+    {
+      "start": "crown",
+      "end": "east",
+      "lengthM": 5.9375,
+      "widthM": 1.35,
+      "kind": "bridge",
+      "grade": 0.0707
+    },
+    {
+      "start": "east",
+      "end": "around",
+      "lengthM": 3.485,
+      "widthM": 1.25,
+      "kind": "path"
+    },
+    {
+      "start": "around",
+      "end": "north",
+      "lengthM": 5.2378,
+      "widthM": 1.25,
+      "kind": "path"
+    },
+    {
+      "start": "north",
+      "end": "foot",
+      "lengthM": 7.6497,
+      "widthM": 1.25,
+      "kind": "path"
+    },
+    {
+      "start": "foot",
+      "end": "elbow",
+      "lengthM": 6.0312,
+      "widthM": 1.5,
+      "kind": "stairs",
+      "risers": 16,
+      "riseM": 0.18,
+      "goingM": 0.27695,
+      "landingDepthM": 1.6
+    },
+    {
+      "start": "elbow",
+      "end": "terrace",
+      "lengthM": 6.2441,
+      "widthM": 1.5,
+      "kind": "stairs",
+      "risers": 14,
+      "riseM": 0.18,
+      "goingM": 0.33172,
+      "landingDepthM": 1.6
+    },
+    {
+      "start": "terrace",
+      "end": "bell",
+      "lengthM": 4.1562,
+      "widthM": 1.25,
+      "kind": "path"
+    }
+  ],
+  "planter": {
+    "centerXZ": [
+      12.6875,
+      1.03125
+    ],
+    "radiusM": 1.96875
+  },
+  "probeCandidates": {
+    "marketUnderRoof": [
+      335,
+      550
+    ],
+    "openPlaza": [
+      1260,
+      700
+    ]
+  },
+  "probeUnits": "C image pixels, validate on actual surfaces before use",
+  "checks": {
+    "minRouteEdgeToPlanterM": 1.59,
+    "bridgeSpanM": 11.875,
+    "projectedRouteLengthM": 65.22
+  },
+  "unverified": [
+    "support",
+    "headroom",
+    "stair junctions",
+    "overhang depth",
+    "rain access",
+    "collision",
+    "full route traversal"
+  ]
+}

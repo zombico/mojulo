@@ -1,0 +1,366 @@
+{
+  "scopeNote": "Selected footprints only. Teal is unassigned context. Green means clear. Yellow marks stall zones. Facade slots are trials, not locked positions.",
+  "fingersXZ": [
+    [
+      79,
+      84.5,
+      2,
+      13
+    ],
+    [
+      90,
+      84.5,
+      2,
+      13
+    ],
+    [
+      101,
+      84.5,
+      2,
+      13
+    ],
+    [
+      112,
+      84.5,
+      2,
+      13
+    ]
+  ],
+  "parent": "tide-07",
+  "scope": "Proposed input adapter. Region dimensions read from S07 harbour recipe. S08 walk reservation supplied separately. No new ImageGen measurement.",
+  "frame": {
+    "axes": [
+      "east",
+      "south"
+    ],
+    "units": "m",
+    "rectangle": "x z width depth",
+    "origin": [
+      36,
+      68
+    ],
+    "viewBox": {
+      "width": 1600,
+      "height": 1000
+    },
+    "pxPerMetre": 16
+  },
+  "block": {
+    "id": "quay",
+    "label": "Small town main street",
+    "extends": "small-town-main-street",
+    "scale": "small-town",
+    "purpose": "choose conceptual block layout before visionPane lowering",
+    "seeds": [
+      "axis-spine",
+      "seal-grid",
+      "nested-frames"
+    ],
+    "topology": {
+      "streets": "single-main-spine",
+      "parcels": "shallow-shopfronts",
+      "landmarks": "porch-sign-civic-node"
+    },
+    "variationKnobs": [
+      "storefrontWidth",
+      "porchDepth",
+      "signRhythm",
+      "civicSetback"
+    ],
+    "variation": {
+      "mode": "deterministic-variation",
+      "density": "small-town",
+      "streetRhythm": "single-spine-shopfront-repeat",
+      "parcelRhythm": "shallow-varied-shopfronts",
+      "landmarkBias": "civic-terminator",
+      "seed": "small-town-main-street:small-town"
+    },
+    "layoutContract": {
+      "spines": [
+        "quay-walk"
+      ],
+      "parcelBands": [
+        "frontage",
+        "mooring"
+      ],
+      "anchors": [
+        "west",
+        "east",
+        "port-light"
+      ],
+      "collisionGroups": [
+        "walk",
+        "stalls",
+        "bollards"
+      ]
+    },
+    "loweringHint": {
+      "target": "visionPane",
+      "rule": "use this block layout to choose nearEdge, parcel bands, anchors, and feature rhythms before visible road/floor lowering"
+    }
+  },
+  "protected": {
+    "deck": [
+      78.5,
+      78,
+      43,
+      10
+    ],
+    "facades": [
+      {
+        "xz": [
+          76,
+          78,
+          8,
+          6
+        ],
+        "frontZ": 84,
+        "proposedSlots": [
+          {
+            "conceptId": "facade.allocated-balcony",
+            "slot": {
+              "u": 0,
+              "v": 0,
+              "w": 0.18,
+              "h": 0.16
+            }
+          },
+          {
+            "conceptId": "facade.storefront-podium",
+            "slot": {
+              "u": 0.2,
+              "v": 0,
+              "w": 0.48,
+              "h": 0.28
+            }
+          }
+        ],
+        "unplaced": []
+      },
+      {
+        "xz": [
+          87,
+          78,
+          8,
+          6
+        ],
+        "frontZ": 84,
+        "proposedSlots": [
+          {
+            "conceptId": "facade.allocated-balcony",
+            "slot": {
+              "u": 0,
+              "v": 0,
+              "w": 0.18,
+              "h": 0.16
+            }
+          },
+          {
+            "conceptId": "facade.storefront-podium",
+            "slot": {
+              "u": 0.2,
+              "v": 0,
+              "w": 0.48,
+              "h": 0.28
+            }
+          }
+        ],
+        "unplaced": []
+      },
+      {
+        "xz": [
+          98,
+          78,
+          8,
+          6
+        ],
+        "frontZ": 84,
+        "proposedSlots": [
+          {
+            "conceptId": "facade.allocated-balcony",
+            "slot": {
+              "u": 0,
+              "v": 0,
+              "w": 0.18,
+              "h": 0.16
+            }
+          },
+          {
+            "conceptId": "facade.storefront-podium",
+            "slot": {
+              "u": 0.2,
+              "v": 0,
+              "w": 0.48,
+              "h": 0.28
+            }
+          }
+        ],
+        "unplaced": []
+      },
+      {
+        "xz": [
+          109,
+          78,
+          8,
+          6
+        ],
+        "frontZ": 84,
+        "proposedSlots": [
+          {
+            "conceptId": "facade.allocated-balcony",
+            "slot": {
+              "u": 0,
+              "v": 0,
+              "w": 0.18,
+              "h": 0.16
+            }
+          },
+          {
+            "conceptId": "facade.storefront-podium",
+            "slot": {
+              "u": 0.2,
+              "v": 0,
+              "w": 0.48,
+              "h": 0.28
+            }
+          }
+        ],
+        "unplaced": []
+      }
+    ],
+    "portLightXYZ": [
+      55,
+      2.76,
+      121
+    ],
+    "moleCentreXZ": [
+      [
+        55,
+        121
+      ],
+      [
+        58.4271995195391,
+        120.90938700937134
+      ],
+      [
+        61.837612617567586,
+        120.63799185986758
+      ],
+      [
+        65.21453509245887,
+        120.1871438447935
+      ],
+      [
+        68.54142677964157,
+        119.55905121749853
+      ],
+      [
+        71.80199256531711,
+        118.75679037535302
+      ],
+      [
+        74.98026219991894,
+        117.7842907915554
+      ],
+      [
+        78.06066852038674,
+        116.6463157685745
+      ],
+      [
+        81.0281236981233,
+        115.3484391074964
+      ],
+      [
+        83.86809313917121,
+        113.89701780754962
+      ],
+      [
+        86.56666667464685,
+        112.29916092952607
+      ],
+      [
+        89.11062669274048,
+        110.56269477560491
+      ],
+      [
+        91.48751287857212,
+        108.6961245561284
+      ],
+      [
+        93.68568324480756,
+        106.70859273108603
+      ],
+      [
+        95.69437115410655,
+        104.60983423035005
+      ],
+      [
+        97.50373805410683,
+        102.4101287719939
+      ],
+      [
+        99.10492166664875,
+        100.12025051223836
+      ],
+      [
+        100.49007939520916,
+        97.75141527363972
+      ],
+      [
+        101.65242673793527,
+        95.3152256099967
+      ],
+      [
+        102.58627051813119,
+        92.82361397704776
+      ],
+      [
+        103.28703676943455,
+        90.28878428730891
+      ],
+      [
+        103.75129313910146,
+        87.72315213531647
+      ]
+    ],
+    "width": 5.3,
+    "walkXZ": [
+      80,
+      85.56,
+      40,
+      2
+    ],
+    "clearHeight": 2.4
+  },
+  "editable": {
+    "marketXZ": [
+      [
+        87,
+        84,
+        8,
+        1.56
+      ],
+      [
+        98,
+        84,
+        8,
+        1.56
+      ]
+    ],
+    "kerbXZ": [
+      78.5,
+      87.56,
+      43,
+      0.44
+    ]
+  },
+  "camera": {
+    "eye": [
+      120,
+      5.05,
+      86.56
+    ],
+    "heading": "west",
+    "horizontalFov": 90
+  }
+}

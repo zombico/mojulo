@@ -1,0 +1,92 @@
+[
+  [
+    {
+      "title": "Signal Point · Coastal approach",
+      "manifest": {
+        "kind": "geocube",
+        "cube": {
+          "from": "theatre-grey",
+          "era": "gen-7"
+        },
+        "show": "path",
+        "seed": 27,
+        "hour": "dawn",
+        "weather": "rain",
+        "clouds": "weather",
+        "trail": {
+          "run": 12,
+          "ground": {
+            "water": {
+              "coast": true
+            }
+          }
+        }
+      }
+    },
+    {
+      "title": "Signal Point · Inspection room",
+      "manifest": {
+        "kind": "geocube",
+        "cube": {
+          "from": "theatre-grey",
+          "era": "gen-7",
+          "inside": {
+            "bones": "research-lab",
+            "size": [
+              8,
+              10,
+              4
+            ],
+            "accentWall": "+y"
+          }
+        },
+        "show": "room"
+      }
+    }
+  ],
+  [
+    {
+      "title": "Signal Point · Coastal approach",
+      "manifest": {
+        "kind": "geocube",
+        "cube": {
+          "from": "theatre-grey",
+          "era": "gen-7"
+        },
+        "show": "path",
+        "seed": 27,
+        "hour": "dusk",
+        "weather": "rain",
+        "clouds": "weather",
+        "trail": {
+          "run": 12,
+          "ground": {
+            "water": {
+              "coast": true
+            }
+          }
+        }
+      }
+    },
+    {
+      "title": "Signal Point · Inspection room",
+      "manifest": {
+        "kind": "geocube",
+        "cube": {
+          "from": "theatre-grey",
+          "era": "gen-7",
+          "inside": {
+            "bones": "research-lab",
+            "size": [
+              8,
+              10,
+              4
+            ],
+            "accentWall": "+y"
+          }
+        },
+        "show": "room"
+      }
+    }
+  ]
+]

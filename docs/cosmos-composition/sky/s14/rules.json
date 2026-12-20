@@ -1,0 +1,24 @@
+{
+  "source": "Mojulo 3.3.0 / lib/graph/construction/circulation.js / DESIGN_RULES.metric",
+  "units": "m",
+  "passage": 0.9,
+  "door": 0.8,
+  "stairWidth": 0.8,
+  "maxRise": 0.2,
+  "minGoing": 0.23,
+  "concerns": {
+    "passage": "the free width a walkway keeps between walls, furniture and fixtures",
+    "door": "a doorway's clear width",
+    "door-approach": "the floor kept free in front of a doorway on each side, to come through it",
+    "stair-width": "a flight's clear width between its balustrades",
+    "riser": "a step's rise, at most",
+    "going": "a step's going (its tread, nosing to nosing), at least",
+    "landing": "a half landing's depth along the climb, at least a flight's width",
+    "stair-foot": "the clear floor before a stair's first step, where it is come to square",
+    "stair-head": "the clear floor past a stair's last step, where it is left",
+    "stair-door": "how far a doorway keeps from a stair's foot and head, so no one steps through a door onto a flight",
+    "headroom": "the clear height over a flight and its landings",
+    "guard": "a rail round a hole in a floor and along a flight's open sides, its height",
+    "well": "the gap between a switchback's two flights"
+  }
+}

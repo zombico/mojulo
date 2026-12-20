@@ -1,0 +1,24 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Bellwater Cut · Sky 19</title>
+<style>
+*{box-sizing:border-box}body{background:#e1d5c4;color:#243730;font:14px system-ui;margin:0;overflow:hidden}#world,#ref{position:fixed;inset:0;width:100%;height:100%;touch-action:none}#ref{object-fit:contain;background:#efe8d9;pointer-events:none}.bar{display:flex;gap:3px;align-items:center;padding:5px;background:#fffdf4f5;border:1px solid #e2d7c5;border-radius:11px;box-shadow:0 5px 18px #462b1420}header,footer{position:fixed;left:20px;right:20px;display:flex;gap:9px;justify-content:space-between;align-items:flex-start;pointer-events:none}header{top:18px}footer .bar:first-child{overflow:auto}footer{bottom:18px;align-items:flex-end}header>*,footer>*{pointer-events:auto}button,select{font:600 13px system-ui;color:inherit;border:0;background:none;cursor:pointer;white-space:nowrap;padding:10px 13px;border-radius:7px}button:hover,select:hover{background:#eae2d6}button.on{background:#1e4540;color:white}.label{padding:10px 17px;display:block}small{font:600 10px monospace;letter-spacing:1.6px;color:#935628}h1{font:normal 25px Georgia;margin:2px 0}.tools{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}#hint{position:fixed;bottom:84px;left:20px;background:#203c36e6;color:white;padding:9px 13px;border-radius:8px;pointer-events:none;font-size:12px}aside{position:fixed;top:86px;right:20px;width:296px;max-height:calc(100% - 180px);overflow:auto;padding:18px;background:#fffdf5f7;border-radius:12px;line-height:1.5}#map{width:100%}#pad{position:fixed;bottom:87px;right:20px;display:none}#pad button{width:42px;height:42px;touch-action:none}#pad button:first-child{display:block;margin:auto}#readout{font:11px monospace}h2{font:24px Georgia;margin:5px 0}p{margin:9px 0}#rows div{display:flex;justify-content:space-between;border-bottom:1px solid #ddd5c6;padding:4px 0}
+@media(max-width:1090px){footer{display:block;left:8px;right:8px;bottom:8px}footer .bar{overflow:auto;margin-top:5px}footer .bar:last-child{display:none}header{left:8px;right:8px;top:8px}.label{display:none}#hint{bottom:67px;left:8px;font-size:11px;max-width:60%}.tools{gap:4px}button{padding:8px}aside{top:104px;right:8px}#pad{bottom:75px;right:8px}}
+@media(pointer:coarse){#pad.active{display:block}}
+@media(max-width:640px){header{display:block}.tools{justify-content:flex-start}header button{font-size:12px;padding:6px 7px}aside{top:147px;max-height:calc(100% - 224px)}} </style>
+<canvas id=world></canvas><img hidden id=ref src="CLAY_REFERENCE">
+<header><div class="bar label"><small id=version>SKY 19 &nbsp; / &nbsp; SCULPTURE</small><h1>Bellwater Cut</h1></div><div class=tools><div class=bar><button id=old>S18</button><button class=on id=new>S19</button></div>
+<div class=bar><button id=orbit>Orbit</button><button id=walk>Walk</button><button id=fly>Fly</button></div>
+<div class=bar><button id=tour>▶ Tour</button><button id=compare>Reference</button><button id=falls>Falls</button><button id=rain>Rain</button><button id=info>Plan</button></div></div></header>
+<div id=hint></div><div id=pad class=bar><button data-key=w>↑</button><button data-key=a>←</button><button data-key=s>↓</button><button data-key=d>→</button></div>
+<footer><div class=bar id=views></div><div class=bar><button id=water>▶ Lower trail</button><button id=reset>Reset</button></div></footer>
+<aside id=rainPanel hidden><small>Vertical rain · Change from S18</small><h2>Where shelter moved</h2>
+<div class=bar><button id=test0>Final</button><button id=test1>Deep lip</button></div>
+<canvas width=510 height=350 style="width:100%;margin-top:10px" id=changes></canvas>
+<b style="color:#a9461d">■ Sheltered</b> &nbsp; <b style="color:#00648c">■ Exposed</b>
+<p id=stats></p><p>Deep lip shows the rejected test on this map only. Each 25 cm square shows the larger change across all heights. Unchanged cells are unmarked.</p><small>Earth D09 · 117 receivers</small></aside>
+<aside id=panel hidden><small>MANDALA &nbsp; / &nbsp; S17 → S19</small><h2>Two paths</h2><canvas id=map width=510 height=350></canvas><div id=readout></div>
+<p>Gold climbs to the bell. Blue descends to the arch. Press B to switch sculptures at the current camera. Navigation always follows S19.</p>
+<div class=bar><button id=low>▶ Lower trail</button><button id=air>Overhead</button></div>
+<p>Gross support area in m². These figures include occupied surfaces and overlapping landings.</p><div id=rows></div><p>Walk with WASD or arrows. Drag to look. Shift speeds up. In Fly use Q and E for height. Press R to reset.</p></aside>
+<script type=importmap>IMPORTS</script><script type=module>
+import * as T from 'three'
+const audit=false

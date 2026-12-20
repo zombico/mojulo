@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mojulo 4.0 · Reconstruction brief</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:16px/1.48 system-ui;color:#133832;background:#f2f4ed}header{display:flex;flex-wrap:wrap;gap:10px;padding:12px 22px;align-items:center;background:#123731;color:white}header span{font:13px monospace;color:#b3e6d7;flex:1;min-width:200px}button{cursor:pointer;background:#fffef7;border:1px solid #95ada7;padding:9px 14px;border-radius:7px;font:600 14px system-ui;color:#103932}button:hover{background:#d3f8ed}main{display:grid;grid-template-columns:minmax(0,1fr) clamp(335px,28vw,465px);align-items:center}section{overflow:auto}svg{display:block;width:100%;max-height:calc(100vh - 67px)}aside{height:calc(100vh - 67px);background:#fffef8;padding:26px;overflow:auto;border-left:1px solid #baccc5}h1{line-height:1.13;letter-spacing:-.7px;font-size:28px;margin:15px 0}h2,small{font:600 13px monospace;letter-spacing:1px;color:#127161}h2{margin-top:26px}p{color:#38524e}article{background:#f1f4ed;border-radius:8px;padding:15px 17px;margin:18px 0}article p{margin:6px 0}article small{color:#a64122}details{border-top:1px solid #bccac3;padding:14px 0}summary{cursor:pointer;font-weight:650}a,code,pre{word-break:break-word;white-space:pre-wrap;font:13px/1.5 monospace}a{color:#175599;display:block;margin-top:18px}code{display:block;background:#edf1ee;padding:7px;margin:7px 0}.part{cursor:pointer}.part:hover,.part:focus,.chosen{filter:drop-shadow(0 3px 5px #0b725955)}.chosen>rect[rx="12"],.chosen>rect[rx="20"]{stroke:#db6234;stroke-width:4}dialog{width:min(760px,95vw);border:none;border-radius:12px;padding:25px;background:#fffef8;color:#113630}dialog::backdrop{background:#092b29bb}pre{font-size:15px}nav{display:flex;gap:6px;flex-wrap:wrap}nav button{padding:6px 9px}nav button[aria-pressed=true]{background:#123731;color:white}@media(max-width:870px){main{display:block}aside{height:auto}svg{min-width:790px}}
+</style>
+<header><span>WORLD AUTHORING &nbsp; / &nbsp; Select a responsibility to inspect it</span><button id="open">Read L1 brief</button><button id="save">Save Markdown ↓</button></header>
+<main><section><!--BOARD--></section><aside><nav></nav><div id="panel"></div></aside></main>
+<dialog><form method="dialog"><button>Close</button></form><pre></pre></dialog>
+<script>
+const {cards,brief,rev}=/*PAYLOAD*/;
+const $=q=>document.querySelector(q);
+const esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+const parts=[...document.querySelectorAll('.part')];
+function choose(n){
+ const c=cards[n-1];
+ for(const el of parts) el.classList.toggle('chosen',+el.dataset.i===n);
+ $('nav').innerHTML=cards.map((x,i)=>'<button aria-label="'+x.heading+'" aria-pressed="'+(i+1===n)+'" onclick="choose('+(i+1)+')">0'+(i+1)+'</button>').join('');
+ $('#panel').innerHTML='<h2>L2 / CONTRACT 0'+n+'</h2><h1>'+c.heading+'</h1><p>'+c.contract+'</p><article><small>'+c.status.toUpperCase()+'</small><p>'+c.finding+'</p></article><h2>ACCEPTANCE CHECK</h2><p>'+c.test+'</p><details><summary>L3 · Inspect source evidence</summary><p>Reference revision '+rev.slice(0,7)+'. These excerpts establish individual facts. The combined behaviour remains a design goal.</p>'+c.refs.map(([p,l,s])=>'<a href="https://github.com/zombico/mojulo/blob/'+rev+'/'+p+'#L'+l+'" target="_blank" rel="noopener">'+p+' · L'+l+' ↗</a><code>'+esc(s)+'</code>').join('')+'</details>';
+ $('aside').scrollTop=0;
+}
+for(let el of parts){
+ el.onclick=()=>{choose(+el.dataset.i);if(innerWidth<=870)$('aside').scrollIntoView()};
+ el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();el.onclick()}}
+}
+$('pre').textContent=brief;
+$('#open').onclick=()=>$('dialog').showModal();
+$('#save').onclick=()=>{let a=document.createElement('a');a.download='Mojulo-L1.md';a.href=URL.createObjectURL(new Blob([brief],{type:'text/markdown;charset=utf-8'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+choose(2);
+</script></html>

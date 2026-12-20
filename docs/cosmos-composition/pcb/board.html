@@ -1,0 +1,968 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" /><title>
+    Mojulo • Architecture PCB
+  </title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #09141b;
+      color: #edf5f0;
+      font:
+        14px system-ui,
+        sans-serif;
+      --mint: #8ff2cb;
+      --rule: #263941;
+      --dim: #9cb2bb;
+      --gold: #ffb16d;
+    }
+    header,
+    .line,
+    nav,
+    footer {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    header {
+      padding: 15px 2%;
+      border-bottom: 1px solid var(--rule);
+    }
+    b {
+      font-weight: 600;
+    }
+    .brand {
+      font-size: 22px;
+      letter-spacing: -1px;
+      font-weight: 700;
+    }
+    .mark {
+      color: var(--gold);
+      font-size: 22px;
+    }
+    small,
+    .tag,
+    button,
+    select,
+    input,
+    footer,
+    .mono {
+      font:
+        12px/1.45 ui-monospace,
+        monospace;
+    }
+    .tag,
+    small,
+    footer {
+      color: var(--dim);
+    }
+    .tag {
+      text-transform: uppercase;
+      letter-spacing: 1.4px;
+    }
+    .grow {
+      flex: 1;
+    }
+    button,
+    select,
+    input {
+      padding: 8px 11px;
+      background: #10212b;
+      border: 1px solid #2c434f;
+      color: #d7e6eb;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    button:hover,
+    button.on,
+    select:focus,
+    input:focus {
+      background: #193b3c;
+      border-color: #589f90;
+      color: var(--mint);
+    }
+    a {
+      color: var(--mint);
+      text-decoration: none;
+    }
+    a:hover {
+      text-decoration: underline;
+    }
+    main {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) clamp(345px, 29vw, 465px);
+      height: calc(100dvh - 70px);
+    }
+    section {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+    nav {
+      padding: 14px 18px 5px;
+      gap: 6px;
+    }
+    #stage {
+      flex: 1;
+      min-height: 0;
+      position: relative;
+      overflow: hidden;
+      background: radial-gradient(ellipse, #11263777, transparent 72%);
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+    footer {
+      padding: 10px 18px;
+      border-top: 1px solid var(--rule);
+    }
+    aside {
+      border-left: 1px solid var(--rule);
+      padding: 20px;
+      overflow: auto;
+      background: #0c1922;
+    }
+    #query {
+      width: 100%;
+      padding: 11px;
+      cursor: text;
+    }
+    h1 {
+      margin: 8px 0;
+      font-size: 26px;
+      font-weight: 550;
+      letter-spacing: -0.9px;
+      overflow-wrap: anywhere;
+    }
+    h3 {
+      font-weight: 500;
+      font-size: 15px;
+      margin: 19px 0 8px;
+    }
+    p {
+      line-height: 1.55;
+      color: #b1c4cc;
+      font-size: 13px;
+    }
+    #detail {
+      padding-top: 20px;
+    }
+    #results {
+      max-height: 320px;
+      overflow: auto;
+    }
+    .row {
+      display: flex;
+      width: 100%;
+      text-align: left;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border: 0;
+      border-bottom: 1px solid #20313c;
+      border-radius: 0;
+      background: none;
+      padding: 9px 3px;
+      overflow-wrap: anywhere;
+    }
+    .row span {
+      min-width: 0;
+    }
+    .row small {
+      display: block;
+      font-size: 11px;
+    }
+    .row b {
+      color: var(--mint);
+    }
+    .stat {
+      border-left: 2px solid #436471;
+      padding: 0 10px;
+      flex: 1;
+      font-size: 21px;
+      font-variant-numeric: tabular-nums;
+    }
+    .stat small {
+      display: block;
+      font-size: 10px;
+      letter-spacing: 1px;
+    }
+    .metrics {
+      display: flex;
+      margin: 17px 0 21px;
+    }
+    hr {
+      border: 0;
+      border-bottom: 1px solid var(--rule);
+      margin: 16px 0;
+    }
+    .note {
+      border: 1px solid #314951;
+      border-radius: 8px;
+      background: #0f222c;
+      padding: 12px;
+      margin: 12px 0;
+      overflow-wrap: anywhere;
+    }
+    .note p {
+      margin: 4px 0;
+    }
+    .hot {
+      color: var(--gold);
+    }
+    .path {
+      font-size: 11px;
+      overflow-wrap: anywhere;
+    }
+    #tip {
+      pointer-events: none;
+      position: absolute;
+      background: #071119ee;
+      color: #f2faf7;
+      border: 1px solid #45716e;
+      border-radius: 5px;
+      padding: 8px;
+      font: 12px monospace;
+      max-width: 320px;
+      overflow-wrap: anywhere;
+    }
+    #tip:empty {
+      display: none;
+    }
+    #zoom {
+      position: absolute;
+      right: 12px;
+      bottom: 10px;
+    }
+    #zoom button {
+      font-size: 16px;
+    }
+    #detail a {
+      overflow-wrap: anywhere;
+    }
+    details {
+      padding: 10px 0;
+      color: #a5c0c8;
+    }
+    summary {
+      cursor: pointer;
+    }
+    .sub {
+      color: var(--dim);
+      font-size: 12px;
+    }
+    @media (max-width: 850px) {
+      main {
+        display: block;
+        height: auto;
+      }
+      section {
+        height: max(520px, 85dvh);
+      }
+      aside {
+        border-left: none;
+        border-top: 1px solid var(--rule);
+      }
+      header .tag {
+        display: none;
+      }
+      header {
+        gap: 6px;
+      }
+      nav {
+        padding: 8px;
+      }
+      footer {
+        font-size: 11px;
+      }
+      header button {
+        font-size: 11px;
+        padding: 6px;
+      }
+    }
+  </style>
+  <header>
+    <span class="mark">◉</span><span class="brand">Mojulo</span
+    ><span class="tag"> / &nbsp; Conceptual coprocessor &nbsp; / &nbsp; Study 00.5</span>
+    <div class="grow"></div>
+    <a class="mono" id="rev" target="_blank"></a><button id="image">Map PNG ↓</button
+    ><button id="save">Graph JSON ↓</button><button id="home">Reset</button>
+  </header>
+  <main>
+    <section>
+      <nav id="tabs"></nav>
+      <div id="stage">
+        <canvas
+          id="board"
+          aria-label="Repository graph. Select a sector, zoom and click a file, or use search."
+        ></canvas>
+        <div id="tip"></div>
+        <div id="zoom">
+          <button id="minus">−</button> <button id="fit">Fit</button> <button id="plus">+</button>
+        </div>
+      </div>
+      <footer><span id="legend"></span><span class="grow"></span><span>Scroll to zoom · drag to pan</span></footer>
+    </section>
+    <aside>
+      <div class="line">
+        <button id="back">←</button
+        ><input
+          style="flex: 1"
+          type="search"
+          id="query"
+          placeholder="Find a tool, card or file…"
+          aria-label="Find a tool, card or file"
+        />
+      </div>
+      <div id="results"></div>
+      <div id="detail"></div>
+    </aside>
+  </main>
+  <script>
+    const data = __GRAPH__;
+    const $ = (s) => document.getElementById(s),
+      F = data.files,
+      E = data.edges,
+      R = data.runs,
+      fmt = (n) => n.toLocaleString('en-US'),
+      esc = (s) => String(s).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;'),
+      base = 'https://github.com/zombico/mojulo/blob/' + data.rev + '/',
+      short = (p) => p.split('/').at(-1),
+      isTest = (p) => /\.test\.[cm]?jsx?$/.test(p),
+      file = (p) => F.indexOf(p);
+    $('rev').href = base.replace('blob', 'tree');
+    $('rev').textContent = data.rev.slice(0, 8) + ' ↗';
+    const groups = [
+      ['Tools', 'ffb06c', /^control\/lib\/mcp\/tools\//],
+      ['Knowledge', 'ffd57a', /\/mcp\/(routing-cards|catalysts)\//],
+      ['MCP', 'ff9d73', /^control\/lib\/mcp\//],
+      ['CLI + scripts', 'ef836c', /^control\/(scripts|bin)\//],
+      ['App + UI', 'ef92b5', /^control\/(app|components|book|lib\/mana-ui)\//],
+      ['Platform', 'e0a9f5', /^control\/(?!lib\/graph\/)/],
+      ['Cosmos', 'c3a7fc', /\/graph\/cosmos\//],
+      ['Gameworld', 'b09fff', /\/graph\/gameworld\//],
+      ['Game', '9faefe', /\/graph\/(game|level|versus|contest|foes|brawl|shoot|tabletop|board)\//],
+      ['Playscape', '7bbdff', /\/graph\/playscape\//],
+      ['Worlds', '71d8ff', /\/graph\/worlds\//],
+      ['Era', '65e5ec', /\/graph\/era\//],
+      ['Rupa + fields', '62edcf', /\/graph\/(rupa|weather|effects)\//],
+      ['Places', '77e3aa', /\/graph\/(historic|city|geocity|geotown|construction|roads|local-meru|skyscape)\//],
+      ['Scene', '99e881', /\/graph\/scene\//],
+      ['Polygonizer', 'c4e984', /\/graph\/polygonizer\//],
+      [
+        'Figures',
+        'e6de79',
+        /\/graph\/(face-acting|outfit|epidermis|figures|mount|fauna|bugs|jigsaw-sand|equipment)\//,
+      ],
+      ['Views + sound', 'fbd989', /\/graph\/(views|beats|sfx-shelf|image-outcomes|pixelizer)\//],
+      ['Other graph', 'ced5c3', /^control\/lib\/graph\//],
+      ['Docs + root', '91aeb9', /.*/],
+    ].map(([name, c, re], i) => ({ name, c: '#' + c, re, i, ids: [] }));
+    const G = F.map((p, i) => {
+      let g = groups.find((x) => x.re.test(p));
+      g.ids.push(i);
+      return g.i;
+    });
+    const cards = new Map(data.cards.map(([i, ...a]) => [i, a])),
+      names = F.map((p, i) => p + ' ' + (cards.get(i) || []).join(' '));
+    for (const [t, p] of data.declarations) names[file(p)] += ' ' + t;
+    const tabs = ['All links', 'Imports', 'Knowledge', 'Tests', 'Runtime', 'Gaps'],
+      cv = $('board'),
+      ctx = cv.getContext('2d'),
+      tau = Math.PI * 2,
+      pts = [],
+      stack = [];
+    let mode = 0,
+      run = 0,
+      choice = -1,
+      sector = -1,
+      edges = [],
+      active = new Set(),
+      matrix = [],
+      width,
+      height,
+      unit,
+      scale = 1,
+      ox = 0,
+      oy = 0,
+      direction = 0,
+      over = -1,
+      drag;
+    const code = (k) => ['import', 'dynamic', 're-export', 'require'].includes(k);
+    function lens() {
+      const obs = R[run].observed;
+      edges = E.filter(
+        ([a, b, k]) =>
+          [
+            true,
+            code(k) && !isTest(F[a]),
+            ['mentions', 'entry', 'lowers'].includes(k),
+            isTest(F[a]),
+            code(k) && a in obs && b in obs,
+            false,
+          ][mode],
+      );
+      active =
+        mode === 5
+          ? new Set(data.gaps.map((x) => file(x[0])))
+          : mode === 4
+            ? new Set(Object.keys(obs).map(Number))
+            : new Set(edges.flatMap((e) => [e[0], e[1]]));
+      matrix = groups.map(() => groups.map(() => 0));
+      for (let [a, b] of edges) matrix[G[a]][G[b]]++;
+      let start = -Math.PI / 2,
+        weights = groups.map((g) => Math.sqrt(g.ids.length) + 9),
+        sum = weights.reduce((a, b) => a + b, 0);
+      for (let g of groups) {
+        let span = (tau * weights[g.i]) / sum;
+        g.a = start + 0.012;
+        g.b = start + span - 0.012;
+        g.mid = (g.a + g.b) / 2;
+        start += span;
+        let cols = Math.max(1, Math.floor(((g.b - g.a) * 270) / 4.75)),
+          rows = Math.ceil(g.ids.length / cols);
+        g.ids.forEach((id, k) => {
+          let r = 245 + (70 * (Math.floor(k / cols) + 0.5)) / rows,
+            a = g.a + (((k % cols) + 0.5) * (g.b - g.a)) / cols;
+          pts[id] = [r * Math.cos(a), r * Math.sin(a), Math.min(1.8, 26 / rows)];
+        });
+      }
+      $('tabs').innerHTML =
+        tabs
+          .map(
+            (t, i) => '<button data-mode="' + i + '" class="' + (mode === i ? 'on' : '') + '">' + t + '</button>',
+          )
+          .join('') +
+        (mode === 4
+          ? '<select id="runs">' +
+            R.map(
+              (r, i) => '<option value="' + i + '" ' + (i === run ? 'selected' : '') + '>' + r.name + '</option>',
+            ).join('') +
+            '</select>'
+          : '');
+      if ($('runs'))
+        $('runs').onchange = (e) => {
+          run = +e.target.value;
+          choose(-1, -1, false);
+        };
+      $('legend').textContent =
+        mode === 5
+          ? 'Amber · unresolved source'
+          : mode === 4
+            ? 'Lit · loaded   /   Amber · named hit'
+            : fmt(edges.length) + ' records   /   ' + fmt(active.size) + ' linked files';
+    }
+    function draw() {
+      const c = ctx,
+        dpr = cv.width / width;
+      c.setTransform(dpr, 0, 0, dpr, 0, 0);
+      c.fillStyle = '#09151d';
+      c.fillRect(0, 0, width, height);
+      c.fillStyle = '#1a2b35';
+      for (let x = 10; x < width; x += 18) for (let y = 10; y < height; y += 18) c.fillRect(x, y, 1, 1);
+      c.translate(width / 2 + ox, height / 2 + oy);
+      c.scale(unit * scale, unit * scale);
+      const xy = (a, r) => [Math.cos(a) * r, Math.sin(a) * r],
+        arc = (r, a, b, col, w) => {
+          c.beginPath();
+          c.arc(0, 0, r, a, b);
+          c.strokeStyle = col;
+          c.lineWidth = w;
+          c.stroke();
+        };
+      for (let r of [65, 125, 180, 223, 241, 319, 334]) arc(r, 0, tau, '#233944', 0.8);
+      for (let i = 0; i < 240; i++) {
+        let a = (tau * i) / 240;
+        c.beginPath();
+        c.moveTo(...xy(a, 323));
+        c.lineTo(...xy(a, i % 5 ? 326 : 331));
+        c.strokeStyle = '#425863';
+        c.lineWidth = 1;
+        c.stroke();
+      }
+      let focus = choice >= 0 ? G[choice] : sector >= 0 ? sector : over;
+      const related = new Set(),
+        links = choice >= 0 ? edges.filter(([a, b]) => a === choice || b === choice) : [];
+      for (let [a, b] of links) {
+        related.add(a);
+        related.add(b);
+      }
+      let arcs = [];
+      for (let g of groups)
+        for (let h of groups) {
+          const n = matrix[g.i][h.i];
+          if (g === h || !n || choice >= 0 || (focus >= 0 && g.i !== focus && h.i !== focus)) continue;
+          arcs.push([g, h, n]);
+        }
+      for (let [g, h, n] of arcs.sort((a, b) => a[2] - b[2])) {
+        let a = g.a + (g.b - g.a) * (0.1 + (0.8 * (h.i + 0.5)) / groups.length),
+          b = h.a + (h.b - h.a) * (0.1 + (0.8 * (g.i + 0.5)) / groups.length);
+        c.beginPath();
+        c.moveTo(...xy(a, 232));
+        c.bezierCurveTo(...xy(a, 110), ...xy(b, 110), ...xy(b, 232));
+        c.strokeStyle = g.c;
+        c.globalAlpha = focus >= 0 ? 0.66 : Math.min(0.56, 0.075 + Math.log2(n + 1) * 0.048);
+        c.lineWidth = Math.min(10, 0.65 + Math.sqrt(n) * 0.32);
+        c.stroke();
+      }
+      c.globalAlpha = 1;
+      if (choice >= 0)
+        for (let [a, b] of links) {
+          let [x, y] = pts[a],
+            [u, v] = pts[b],
+            m = G[a] === G[b] ? 0.74 : 0.29;
+          c.beginPath();
+          c.moveTo(x, y);
+          c.bezierCurveTo(x * m, y * m, u * m, v * m, u, v);
+          c.strokeStyle = a === choice ? '#ffb16d' : '#72f2cf';
+          c.lineWidth = 1.4;
+          c.globalAlpha = links.length > 90 ? 0.24 : 0.68;
+          c.stroke();
+        }
+      c.globalAlpha = 1;
+      for (const g of groups) {
+        const lit = focus < 0 || focus === g.i;
+        arc(233, g.a, g.b, g.c + (lit ? 'ed' : '5a'), lit ? 7 : 3);
+        arc(239, g.a, g.b, g.c + '65', 1);
+        for (let i of g.ids) {
+          let [x, y, r] = pts[i],
+            hot = choice >= 0 ? related.has(i) || i === choice : active.has(i);
+          c.fillStyle = hot
+            ? (mode === 5 || (mode === 4 && R[run].observed[i]?.length) ? '#ffb16d' : g.c) +
+              (lit || choice >= 0 ? 'f0' : '65')
+            : '#233743';
+          if (choice === i) {
+            c.beginPath();
+            c.arc(x, y, 6, 0, tau);
+            c.fillStyle = 'white';
+            c.fill();
+          } else c.fillRect(x - r, y - r, r * 2, r * 2);
+        }
+        const [x, y] = xy(g.mid, 348),
+          side = x > 0 ? 1 : -1;
+        c.beginPath();
+        c.moveTo(...xy(g.mid, 333));
+        c.lineTo(x, y);
+        c.lineTo(x + side * 10, y);
+        c.strokeStyle = g.c;
+        c.lineWidth = 1;
+        c.stroke();
+        c.textAlign = side > 0 ? 'left' : 'right';
+        c.fillStyle = lit ? g.c : '#9aafb9';
+        c.font = '600 15px system-ui';
+        c.fillText(g.name, x + side * 14, y + 1);
+        c.font = '12px monospace';
+        c.fillStyle = '#91aab5';
+        c.fillText(
+          fmt(g.ids.filter((i) => active.has(i)).length) + ' / ' + fmt(g.ids.length),
+          x + side * 14,
+          y + 16,
+        );
+      }
+      if (choice < 0) {
+        c.beginPath();
+        c.arc(0, 0, 69, 0, tau);
+        c.fillStyle = '#0a1821f8';
+        c.fill();
+        arc(68, 0, tau, '#71948f', 1.2);
+        c.textAlign = 'center';
+        c.fillStyle = '#86e8cb';
+        c.font = '12px monospace';
+        c.fillText(
+          focus >= 0 ? groups[focus].name.toUpperCase() : mode === 0 ? 'MOJULO' : tabs[mode].toUpperCase(),
+          0,
+          -22,
+        );
+        c.font = '600 30px system-ui';
+        c.fillStyle = '#eef5f1';
+        c.fillText(fmt(focus >= 0 ? groups[focus].ids.length : mode === 0 ? F.length : active.size), 0, 10);
+        c.font = '11px monospace';
+        c.fillStyle = '#adc4c9';
+        c.fillText(focus >= 0 || !mode ? 'TRACKED FILES' : 'FOCUS FILES', 0, 31);
+      }
+    }
+
+    function link(i, l = 1) {
+      return (
+        '<a target="_blank" rel="noopener" class="mono" href="' + base + F[i] + '#L' + l + '">L' + l + ' ↗</a>'
+      );
+    }
+    function row(i, b = '', sub = '', name = '') {
+      return (
+        '<button class="row" data-file="' +
+        i +
+        '"><span>' +
+        esc(name || short(F[i])) +
+        '<small>' +
+        esc(sub || F[i].replace('control/lib/', '').split('/').slice(0, -1).join('/')) +
+        '</small></span><b>' +
+        esc(b) +
+        '</b></button>'
+      );
+    }
+    const stats = (...v) =>
+      '<div class="metrics">' +
+      v.map(([n, t]) => '<div class="stat">' + fmt(n) + '<small>' + t + '</small></div>').join('') +
+      '</div>';
+    const title = (a, b) => '<div class="tag">' + esc(a) + '</div><h1>' + esc(b) + '</h1>';
+    function toWorld(i) {
+      const end = file('control/lib/graph/worlds/world-scene.js');
+      if (end === i || end < 0 || mode !== 0) return '';
+      const queue = [i],
+        via = new Map([[i, null]]),
+        adj = new Map();
+      for (const edge of E) {
+        if (!code(edge[2]) && edge[2] !== 'entry') continue;
+        if (!adj.has(edge[0])) adj.set(edge[0], []);
+        adj.get(edge[0]).push(edge);
+      }
+      for (let j of queue) {
+        if (j === end) break;
+        for (let edge of adj.get(j) || [])
+          if (!via.has(edge[1])) {
+            via.set(edge[1], edge);
+            queue.push(edge[1]);
+          }
+      }
+      if (!via.has(end)) return '';
+      let chain = [];
+      for (let j = end; j !== i;) {
+        let e = via.get(j);
+        chain.unshift(e);
+        j = e[0];
+      }
+      return (
+        '<div class="note"><div class="tag">Shortest route to world scene</div>' +
+        chain
+          .map(
+            ([a, b, k, l]) =>
+              '<div class="line"><div class="grow">' +
+              row(b, '', k + ' from ' + short(F[a])) +
+              '</div>' +
+              link(a, l) +
+              '</div>',
+          )
+          .join('') +
+        '<small>File path via entry and imports. Calls can differ.</small></div>'
+      );
+    }
+    function detail() {
+      let s = '',
+        counts = new Map(),
+        pick = choice >= 0 ? (i) => i === choice : sector >= 0 ? (i) => G[i] === sector : (i) => true;
+      const relevant = edges.filter(([a, b]) => pick(a) || pick(b));
+      if (choice >= 0) {
+        let i = choice,
+          info = cards.get(i),
+          out = relevant.filter((e) => e[0] === i),
+          inc = relevant.filter((e) => e[1] === i);
+        s =
+          title(groups[G[i]].name + ' / ' + tabs[mode], short(F[i])) +
+          '<a class="mono path" target="_blank" href="' +
+          base +
+          F[i] +
+          '">' +
+          esc(F[i]) +
+          ' ↗</a>';
+        if (info) s += '<p>' + esc(info[1]) + '</p>';
+        s += stats(
+          [out.length, 'OUTGOING'],
+          [inc.length, 'INCOMING'],
+          [new Set(relevant.flatMap((e) => e.slice(0, 2)).filter((x) => x !== i)).size, 'PEERS'],
+        );
+        s += toWorld(i);
+        const defs = data.declarations.filter((x) => x[1] === F[i]);
+        if (defs.length)
+          s +=
+            '<details open><summary>Registered names · ' +
+            defs.length +
+            '</summary>' +
+            defs.map(([n, p, l]) => '<div class="mono">' + esc(n) + ' ' + link(i, l) + '</div>').join('') +
+            '</details>';
+        for (let r of R)
+          if (i in r.observed)
+            s +=
+              '<div class="note"><b>' +
+              r.name +
+              ' · loaded</b><p>' +
+              esc(r.observed[i].join(', ') || 'No named function hit recorded') +
+              '</p></div>';
+        for (let [p, k, l, t] of data.gaps)
+          if (p === F[i]) s += '<p class="hot">' + esc(k + ' ' + (t || '')) + ' ' + link(i, l) + '</p>';
+        s +=
+          '<div class="line"><button data-dir="0" class="' +
+          (!direction ? 'on' : '') +
+          '">↗ Out · ' +
+          out.length +
+          '</button><button data-dir="1" class="' +
+          (direction ? 'on' : '') +
+          '">↙ In · ' +
+          inc.length +
+          '</button></div><p>Orange leaves this file. Mint enters it. Line links open the evidence.</p>';
+        for (let [a, b, k, l, v] of direction ? inc : out) {
+          let j = direction ? a : b;
+          s +=
+            '<div class="line"><div class="grow">' +
+            row(j, '', k + ' · ' + (k === 'reads' ? 'selector declaration' : v || F[j])) +
+            '</div>' +
+            link(k === 'reads' ? file('control/scripts/test-changed.mjs') : a, l) +
+            '</div>';
+        }
+      } else {
+        let g = groups[sector],
+          tot = sector < 0 ? F.length : g.ids.length,
+          n = sector < 0 ? active.size : g.ids.filter((i) => active.has(i)).length;
+        s += title(
+          'Reference board  /  ' + tabs[mode],
+          g
+            ? g.name
+            : [
+                'Mojulo PCB',
+                'Module imports',
+                'Concepts & tools',
+                'Test dependencies',
+                'Observed modules',
+                'Unresolved records',
+              ][mode],
+        );
+        if (mode === 4) {
+          let r = R[run],
+            hits = Object.entries(r.observed).filter(([i, a]) => pick(+i) && a.length);
+          s +=
+            stats([r.pass, 'TESTS · RUN'], [n, 'LOADED'], [hits.length, 'NAMED HITS']) +
+            '<p>Amber marks files with a named function hit. Lines are static dependencies between loaded files. V8 coverage cannot tell us which function called another.</p>';
+          for (let p of r.roots) if (pick(file(p))) s += row(file(p), 'root');
+        } else if (mode === 5) {
+          let missing = data.gaps.filter((e) => pick(file(e[0])));
+          s +=
+            stats([missing.length, 'RECORDS'], [n, 'FILES']) +
+            '<p>Computed expressions and unlocated local targets stay open. Generated assets can be absent from Git.</p>';
+          for (let [p, k, l, v] of missing) s += row(file(p), 'L' + l, k + ' ' + (v || ''));
+        } else {
+          s += stats([tot, 'FILES'], [n, 'LINKED'], [relevant.length, 'RECORDS']);
+          s +=
+            '<p>' +
+            [
+              'Each pad is one tracked file. Ribbons join sectors and take the source colour. Width grows with record count. Select a sector or zoom into a pad.',
+              'Static imports, re-exports and literal dynamic imports from non-test files. A declared import can be conditional.',
+              'Cards point to files that register their entry tools. Catalyst mentions are textual evidence only. Cosmos facets point to declared implementations.',
+              'Connections originating in test files. These are source references, not pass results.',
+            ][mode] +
+            '</p>';
+        }
+        if (mode !== 5) {
+          if (!g && mode === 0)
+            s +=
+              '<div class="note"><div class="tag hot">Start a trace</div>' +
+              row(file('control/lib/graph/worlds/world-scene.js'), '→', 'Shared world resolver') +
+              row(file('control/lib/mcp/routing-cards/weather.md'), '→', 'Routing card → tool') +
+              row(file('control/lib/mcp/routing-cards/geocube.md'), '→', 'GeoCube → shared resolver') +
+              row(file('control/scripts/mcp-stdio.mjs'), '→', 'CLI and MCP entry') +
+              '</div>';
+          for (let [a, b] of relevant) {
+            for (let i of [a, b]) if (pick(i)) counts.set(i, (counts.get(i) || 0) + 1);
+          }
+          s += '<h3>' + (g ? 'Sector files' : 'Most connected files') + ' <small>· incident records</small></h3>';
+          const ids = g ? g.ids.slice() : [...counts.keys()];
+          ids.sort((a, b) => (counts.get(b) || 0) - (counts.get(a) || 0) || a - b);
+          s += ids
+            .slice(0, g ? ids.length : 12)
+            .map((i) => row(i, counts.get(i) || 0))
+            .join('');
+        }
+        if (!g)
+          s +=
+            '<details><summary>How to read this board</summary><p>Groups are directory rules chosen for display. Grey pads have no records in this view. Loops within a sector appear in file detail. Imports, declared text readers, routes, mentions and Cosmos lowerings are different kinds of evidence. Tool names identify registration sites, not host availability.</p><p>Search paths, names or tools. A coloured line opens no code until you choose a file. Graph JSON includes the inventory, external counts, diagnostics and test-selector differences.</p></details>';
+      }
+      $('detail').innerHTML = s;
+    }
+    function choose(i = -1, g = -1, push = true) {
+      if (push) stack.push([choice, sector, mode, run, direction]);
+      choice = i;
+      sector = g;
+      over = -1;
+      direction = 0;
+      $('query').value = '';
+      $('results').innerHTML = '';
+      $('tip').textContent = '';
+      lens();
+      detail();
+      draw();
+      document.querySelector('aside').scrollTop = 0;
+      if (innerWidth <= 850 && push) document.querySelector('aside').scrollIntoView();
+    }
+    function resize() {
+      width = cv.clientWidth;
+      height = cv.clientHeight;
+      let d = Math.max(1.5, window.devicePixelRatio);
+      cv.width = Math.round(width * d);
+      cv.height = Math.round(height * d);
+      unit = Math.min(width / 1020, height / 760);
+      draw();
+    }
+    function fit() {
+      scale = 1;
+      ox = oy = 0;
+      draw();
+    }
+    function zoom(z, x = 0, y = 0) {
+      let s = Math.min(16, Math.max(0.65, scale * z));
+      ox = x - ((x - ox) * s) / scale;
+      oy = y - ((y - oy) * s) / scale;
+      scale = s;
+      draw();
+    }
+    function hit(e) {
+      let x = (e.offsetX - width / 2 - ox) / (unit * scale),
+        y = (e.offsetY - height / 2 - oy) / (unit * scale),
+        r = Math.hypot(x, y),
+        a = Math.atan2(y, x);
+      if (a < -Math.PI / 2) a += tau;
+      if (r < 220) return [-1, -1];
+      let g = groups.find((t) => a >= t.a - 0.012 && a <= t.b + 0.012);
+      if (r > 330) {
+        let dist = Infinity;
+        for (let t of groups) {
+          let u = Math.cos(t.mid) * 348,
+            v = Math.sin(t.mid) * 348,
+            d = Math.hypot(Math.max(0, Math.abs(x - u - Math.sign(u) * 52) - 52), y - v);
+          if (d < dist) {
+            dist = d;
+            g = t;
+          }
+        }
+        if (dist > 24) return [-1, -1];
+      }
+      if (!g) return [-1, -1];
+      let i = -1,
+        best = 6;
+      if (r >= 242 && r < 318 && scale > 1.25)
+        for (let j of g.ids) {
+          let d = Math.hypot(x - pts[j][0], y - pts[j][1]);
+          if (d < best) {
+            best = d;
+            i = j;
+          }
+        }
+      return [i, g.i];
+    }
+    cv.onpointerdown = (e) => {
+      drag = [e.clientX, e.clientY, ox, oy];
+      cv.setPointerCapture(e.pointerId);
+    };
+    cv.onpointermove = (e) => {
+      if (drag) {
+        ox = drag[2] + e.clientX - drag[0];
+        oy = drag[3] + e.clientY - drag[1];
+        draw();
+        return;
+      }
+      let [i, g] = hit(e);
+      cv.style.cursor = g < 0 ? 'grab' : 'pointer';
+      if (over !== g) {
+        over = g;
+        draw();
+      }
+      $('tip').textContent =
+        i >= 0 ? F[i] : g >= 0 ? groups[g].name + ' · ' + groups[g].ids.length + ' files' : '';
+      $('tip').style.left = Math.max(0, Math.min(e.offsetX + 12, width - 320)) + 'px';
+      $('tip').style.top = Math.max(0, e.offsetY - 45) + 'px';
+    };
+    cv.onpointerleave = () => {
+      over = -1;
+      $('tip').textContent = '';
+      draw();
+    };
+    cv.onpointercancel = () => (drag = null);
+    cv.onpointerup = (e) => {
+      if (drag && Math.hypot(e.clientX - drag[0], e.clientY - drag[1]) < 5) {
+        let [i, g] = hit(e);
+        choose(i, i < 0 ? g : -1);
+      }
+      drag = null;
+    };
+    cv.onwheel = (e) => {
+      e.preventDefault();
+      zoom(Math.exp(-e.deltaY * 0.0016), e.offsetX - width / 2, e.offsetY - height / 2);
+    };
+    $('fit').onclick = fit;
+    $('plus').onclick = () => zoom(1.5);
+    $('minus').onclick = () => zoom(1 / 1.5);
+    $('home').onclick = () => {
+      mode = run = 0;
+      stack.length = 0;
+      choose(-1, -1, false);
+      fit();
+    };
+    $('back').onclick = () => {
+      let [i, g, m, r, d] = stack.pop() || [-1, -1, mode, run, 0];
+      mode = m;
+      run = r;
+      choose(i, g, false);
+      direction = d;
+      detail();
+    };
+    document.onclick = (e) => {
+      const el = e.target.closest('button');
+      if (!el) return;
+      let a = el.dataset;
+      if (a.mode !== undefined) {
+        stack.push([choice, sector, mode, run, direction]);
+        mode = +a.mode;
+        choose(-1, -1, false);
+        fit();
+      }
+      if (a.file !== undefined) {
+        choose(+a.file);
+        fit();
+      }
+      if (a.dir !== undefined) {
+        direction = +a.dir;
+        detail();
+      }
+    };
+    $('query').oninput = (e) => {
+      let q = e.target.value.trim().toLowerCase();
+      if (!q) {
+        $('results').innerHTML = '';
+        return;
+      }
+      const tools = data.declarations
+        .filter(([t]) => t.includes(q))
+        .slice(0, 10)
+        .map(([t, p, l]) => row(file(p), 'L' + l, p, t));
+      $('results').innerHTML =
+        tools.join('') +
+          names
+            .map((s, i) => (s.toLowerCase().includes(q) ? i : -1))
+            .filter((i) => i >= 0)
+            .slice(0, 70)
+            .map((i) => row(i))
+            .join('') || '<p>No match</p>';
+    };
+    $('image').onclick = () => {
+      let a = document.createElement('a');
+      a.download = 'Mojulo-PCB.png';
+      a.href = cv.toDataURL();
+      a.click();
+    };
+    $('save').onclick = () => {
+      let a = document.createElement('a');
+      a.download = 'mojulo-pcb-' + data.rev.slice(0, 7) + '.json';
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: 'application/json' }));
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+    };
+    lens();
+    detail();
+    new ResizeObserver(resize).observe(cv);
+    resize();
+  </script>
+</html>
