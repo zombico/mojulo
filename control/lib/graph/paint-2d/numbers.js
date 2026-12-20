@@ -16,13 +16,13 @@ const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 // neighbouring faces, in degrees, that counts as an edge; `jump` is how far a sample may stand
 // off the face beside it, as a share of its distance, before the two are different surfaces.
 export function drawLines(scene, { crease = 28, jump = .004 } = {}) {
-  const { W, H, w, h, scale, horizon, eye, focal, owner, dist, normal, part } = scene, cx = w / 2;
+  const { W, H, w, h, scale, horizon, focal, owner, dist, normal, part } = scene, cx = w / 2, lie = scene.lie ?? normal;
   if (!(crease > 0 && crease < 180) || !(jump > 0)) throw Error('numbers: lines take a crease in degrees and a jump above 0');
   const outline = new Float32Array(w * h), feature = new Float32Array(w * h), turn = Math.cos(crease * Math.PI / 180);
   const solid = new Set(scene.standers.filter(s => s.solid).map(s => s.id));
   // The distance at which the ray through sample (i, j) meets the plane of sample k's face.
   const meets = (k, i, j) => {
-    const ki = k % W, kj = (k - ki) / W, Z = dist[k], nx = normal[3 * k], ny = normal[3 * k + 1], nz = normal[3 * k + 2];
+    const ki = k % W, kj = (k - ki) / W, Z = dist[k], nx = lie[3 * k], ny = lie[3 * k + 1], nz = lie[3 * k + 2];
     const X = ((ki + .5) / scale - cx) / focal * Z, Y = (horizon - (kj + .5) / scale) / focal * Z;
     const under = nx * ((i + .5) / scale - cx) / focal + ny * (horizon - (j + .5) / scale) / focal + nz;
     return Math.abs(under) < 1e-6 ? Infinity : (nx * X + ny * Y + nz * Z) / under;
@@ -75,10 +75,11 @@ export function insideDepth(plane, w, h) {
 
 // The numbers. `paints` is how many pots the kit may hold; `step` is the change of lightness
 // (OKLab) that makes a new value; `apart` is how close two mixes may be before one pot serves for
-// both; `least` is the smallest shape, in samples, worth a number of its own.
-export function numberPicture(scene, picture, { paints = 24, step = .055, apart = .03, least = 36, lines } = {}) {
+// both; `least` is the smallest shape, in samples, worth a number of its own; `tool` is the width
+// of what fills it, below which no shape of value is kept.
+export function numberPicture(scene, picture, { paints = 24, step = .055, apart = .03, least = 36, tool = 0, lines } = {}) {
   const { w, h, rgb, seen } = picture, n = w * h;
-  if (!Number.isInteger(paints) || paints < 2 || paints > 255 || !(step > 0) || !(apart >= 0) || !(least >= 1)) throw Error('numbers: a kit takes 2 to 255 paints, a step, a distance apart and a least shape');
+  if (!Number.isInteger(paints) || paints < 2 || paints > 255 || !(step > 0) || !(apart >= 0) || !(least >= 1) || !(tool >= 0 && tool <= 12)) throw Error('numbers: a kit takes 2 to 255 paints, a step, a distance apart, a least shape and a tool of 0 to 12');
   const lab = new Float32Array(3 * n), of = new Int32Array(n), mixes = [], byKey = new Map();
   for (let k = 0; k < n; k++) {
     const c = linToOklab([toLinear(rgb[3 * k]), toLinear(rgb[3 * k + 1]), toLinear(rgb[3 * k + 2])]);
@@ -113,7 +114,36 @@ export function numberPicture(scene, picture, { paints = 24, step = .055, apart 
   const order = live.slice().sort((p, q) => mean(mixes[q])[0] - mean(mixes[p])[0] || p - q), pot = new Map(order.map((m, i) => [m, i]));
   const number = new Uint16Array(n);
   for (let k = 0; k < n; k++) number[k] = pot.get(home(of[k]));
-  // A shape too small to paint is given to the neighbour it shares the longest border with.
+  // A tool of some width cannot make a shape of value finer than itself: within one thing, each
+  // sample takes the pot most of its neighbourhood takes. Silhouettes are the drawing's and stay.
+  if (tool > 0) {
+    const r = Math.ceil(tool), was = number.slice(), votes = new Uint32Array(order.length);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const k = y * w + x, own = seen.owner[k];
+      votes.fill(0);
+      for (let b = -r; b <= r; b++) for (let a = -r; a <= r; a++) {
+        const i = x + a, j = y + b;
+        if (i < 0 || j < 0 || i >= w || j >= h || a * a + b * b > tool * tool || seen.owner[j * w + i] !== own) continue;
+        votes[was[j * w + i]]++;
+      }
+      let to = was[k];
+      for (let p = 0; p < votes.length; p++) if (votes[p] > votes[to]) to = p;
+      number[k] = to;
+    }
+  }
+  const made = shapesOf(number, w, h, least, seen.owner);
+  const kit = order.map((m, i) => {
+    const c = mean(mixes[m]);
+    return { lab: c, rgb: oklabToLin(c).map(v => Math.round(clamp(encode(clamp(v, 0, 1)), 0, 255))), share: made.share[i] ?? 0 };
+  });
+  return { w, h, number, region: made.region, regions: made.regions, paints: kit, inner: made.inner, lines: lines ?? drawLines(scene) };
+}
+
+// The shapes of a plane of numbers: which shape each sample is in, and for each shape its pot, its
+// area and where a numeral sits. A shape under `least` samples is first given to the neighbour it
+// shares the longest border with.
+function shapesOf(number, w, h, least, owner) {
+  const n = w * h;
   let region, regions;
   const label = () => {
     region = new Int32Array(n).fill(-1); regions = [];
@@ -150,19 +180,39 @@ export function numberPicture(scene, picture, { paints = 24, step = .055, apart 
   }
   label();
   // Where a numeral sits: the deepest sample of its shape.
-  const inner = insideDepth(number, w, h);
-  const share = new Float64Array(order.length);
+  const inner = insideDepth(number, w, h), share = [];
   const shapes = regions.map(r => {
     let at = r.cells[0];
     for (const k of r.cells) if (inner[k] > inner[at]) at = k;
-    share[r.paint] += r.cells.length / n;
-    return { paint: r.paint, area: r.cells.length, at: [at % w, Math.floor(at / w)], room: inner[at], owner: seen.owner[at] };
+    share[r.paint] = (share[r.paint] ?? 0) + r.cells.length / n;
+    return { paint: r.paint, area: r.cells.length, at: [at % w, Math.floor(at / w)], room: inner[at], owner: owner[at] };
   });
-  const kit = order.map((m, i) => {
-    const c = mean(mixes[m]);
-    return { lab: c, rgb: oklabToLin(c).map(v => Math.round(clamp(encode(clamp(v, 0, 1)), 0, 255))), share: share[i] };
-  });
-  return { w, h, number, region, regions: shapes, paints: kit, inner, lines: lines ?? drawLines(scene) };
+  return { region, regions: shapes, inner, share };
+}
+
+// The drawing wanders, as a line does that is drawn and not ruled: every plane of the numbered
+// picture (the pots, the lines, what each sample belongs to and whether the sun reaches it) is read
+// a little off its place, by one slow drift, so fills and lines move together. `from` says where
+// each sample was read from, for whoever needs the plate under it.
+export function wanderNumbers(numbers, seen, { wander = 2, seed = 1, least = 1 } = {}) {
+  const { w, h, lines } = numbers, n = w * h;
+  if (!(wander >= 0) || !Number.isInteger(seed)) throw Error('numbers: a wander is a distance in samples and a seed');
+  const hash = (i, j, s) => { let v = Math.imul(i, 374761393) ^ Math.imul(j, 668265263) ^ Math.imul(s, 2246822519); v = Math.imul(v ^ v >>> 13, 1274126177); return ((v ^ v >>> 16) >>> 0) / 4294967296; };
+  const drift = (x, y, s) => {
+    const i = Math.floor(x), j = Math.floor(y), u = x - i, v = y - j, a = u * u * (3 - 2 * u), b = v * v * (3 - 2 * v);
+    return (hash(i, j, s) * (1 - a) + hash(i + 1, j, s) * a) * (1 - b) + (hash(i, j + 1, s) * (1 - a) + hash(i + 1, j + 1, s) * a) * b - .5;
+  };
+  const from = new Int32Array(n), number = new Uint16Array(n), owner = new Uint16Array(n), lit = new Uint8Array(n), outline = new Float32Array(n), feature = new Float32Array(n);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const dx = wander * (1.6 * drift(x / 95, y / 95, seed + 11) + .6 * drift(x / 31, y / 31, seed + 12)), dy = wander * (1.6 * drift(x / 95, y / 95, seed + 13) + .6 * drift(x / 31, y / 31, seed + 14));
+    const q = Math.min(h - 1, Math.max(0, Math.round(y + dy))) * w + Math.min(w - 1, Math.max(0, Math.round(x + dx))), k = y * w + x;
+    from[k] = q; number[k] = numbers.number[q]; owner[k] = seen.owner[q]; lit[k] = seen.lit[q]; outline[k] = lines.outline[q]; feature[k] = lines.feature[q];
+  }
+  const made = shapesOf(number, w, h, least, owner);
+  return {
+    numbers: { ...numbers, number, region: made.region, regions: made.regions, inner: made.inner, lines: { w, h, outline, feature }, from },
+    seen: { owner, lit },
+  };
 }
 
 // The picture the numbers alone make: every shape filled flat with its pot.

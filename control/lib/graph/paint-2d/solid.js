@@ -9,11 +9,20 @@
 // towards +y), and stood on the plate's ground by `at`, `turn` and `size`: at no turn it faces the eye.
 import { composeFieldTerms } from '../polygonizer/field-terms.js';
 import { matter } from './form.js';
+import { readHand, restate, warps, planeSet } from './hand.js';
 
 const STEPS = 200;
 
-export function standSolid(scene, terms, { at = [0, 10], turn = 0, size = 1, lift = 0, albedo = '#888888', matters = {}, name = '', shadow = true, care = 1 } = {}) {
-  const field = Array.isArray(terms) ? composeFieldTerms(terms) : terms;
+// A `hand` (hand.js) restates the solid before it is read: its proportions, the parts it leaves
+// out and the planes its faces are cut to. It needs the recipe, so the terms as a list.
+export function standSolid(scene, terms, { at = [0, 10], turn = 0, size = 1, lift = 0, albedo = '#888888', matters = {}, name = '', shadow = true, care = 1, hand } = {}) {
+  const how = readHand(hand), cuts = how.planes ? planeSet(how.planes) : null;
+  if (hand !== undefined && Array.isArray(terms) && Array.isArray(at) && at[1] > 0 && size > 0) {
+    terms = restate(terms, how, size * scene.focal / at[1]);
+    if (warps(how)) care = Math.min(care, .6);
+  }
+  let field = Array.isArray(terms) ? composeFieldTerms(terms) : terms;
+  if (hand !== undefined && warps(how) && typeof field?.d === 'function') field = { ...field, bounds: fit(field) };
   if (typeof field?.d !== 'function' || !field.bounds || !Array.isArray(at) || !(at[1] > 0) || !Number.isFinite(at[0]) || !Number.isFinite(turn) ||
       !(size > 0) || !Number.isFinite(lift) || !(care > 0 && care <= 1)) throw Error('solid: a solid takes field terms, at [x, distance], a turn, a size above 0 and a care of 0 to 1');
   const { W, H, scale, w, horizon, eye, focal, dist, owner, thin } = scene, cx = w / 2;
@@ -98,7 +107,18 @@ export function standSolid(scene, terms, { at = [0, 10], turn = 0, size = 1, lif
         const f = field.d(p);
         g[0] += s[0] * f; g[1] += s[1] * f; g[2] += s[2] * f;
       }
-      const gl = Math.hypot(g[0], g[1], g[2]) || 1, nk = 3 * k;
+      let gl = Math.hypot(g[0], g[1], g[2]) || 1;
+      const nk = 3 * k;
+      // Where any face has been cut to a plane, the plate also keeps how each surface truly lies:
+      // the drawing asks that, not the cut, whether two samples are one surface.
+      if (cuts && !scene.lie) scene.lie = scene.normal.slice();
+      if (scene.lie) { scene.lie[nk] = -(co * g[0] - si * g[1]) / gl; scene.lie[nk + 1] = g[2] / gl; scene.lie[nk + 2] = -(si * g[0] + co * g[1]) / gl; }
+      if (cuts) {
+        // Cut to the nearest plane the hand allows, in the solid's own axes: a box keeps its faces.
+        let best = -Infinity, to = cuts[0];
+        for (const c of cuts) { const along = c[0] * g[0] + c[1] * g[1] + c[2] * g[2]; if (along > best + 1e-9 * gl) { best = along; to = c; } }
+        g[0] = to[0]; g[1] = to[1]; g[2] = to[2]; gl = 1;
+      }
       scene.normal[nk] = -(co * g[0] - si * g[1]) / gl; scene.normal[nk + 1] = g[2] / gl; scene.normal[nk + 2] = -(si * g[0] + co * g[1]) / gl;
       let part = -1, least = Infinity;
       for (let n = 0; n < named.length; n++) {
@@ -115,10 +135,31 @@ export function standSolid(scene, terms, { at = [0, 10], turn = 0, size = 1, lif
   // It casts as a solid (below), never as a card: `shadow` here is the card's.
   const thing = { id, name, Z: at[1], x0: i0, y0: j0, mw, mh, mask, shadow: false, solid: true };
   scene.standers.push(thing);
+  if (hand !== undefined) scene.hand = hand;
   (scene.solids ??= []).push({ id, d, lo, hi, care, casts: Boolean(shadow) });
   scene.shade ??= (X, Y, Z, nx, ny, nz, L, soft) => shade(scene, X, Y, Z, nx, ny, nz, L, soft);
   scene.nook ??= (X, Y, Z, nx, ny, nz) => nook(scene, X, Y, Z, nx, ny, nz);
   return thing;
+}
+
+// A warped field knows where it is only loosely. Its box is found again by asking the field: a
+// cell whose middle stands farther from the surface than the cell reaches holds none of it.
+function fit(field, cells = 20, rounds = 2) {
+  let { min, max } = field.bounds;
+  const p = { x: 0, y: 0, z: 0 };
+  for (let round = 0; round < rounds; round++) {
+    const step = [(max.x - min.x) / cells, (max.y - min.y) / cells, (max.z - min.z) / cells], reach = 1.5 * Math.hypot(...step) / 2;
+    const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
+    for (let i = 0; i < cells; i++) for (let j = 0; j < cells; j++) for (let k = 0; k < cells; k++) {
+      p.x = min.x + (i + .5) * step[0]; p.y = min.y + (j + .5) * step[1]; p.z = min.z + (k + .5) * step[2];
+      const c = [p.x, p.y, p.z];
+      if (field.d(p) > reach) continue;
+      for (let a = 0; a < 3; a++) { lo[a] = Math.min(lo[a], c[a] - step[a]); hi[a] = Math.max(hi[a], c[a] + step[a]); }
+    }
+    if (!(lo[0] <= hi[0])) break;
+    min = { x: Math.max(min.x, lo[0]), y: Math.max(min.y, lo[1]), z: Math.max(min.z, lo[2]) }; max = { x: Math.min(max.x, hi[0]), y: Math.min(max.y, hi[1]), z: Math.min(max.z, hi[2]) };
+  }
+  return { min, max };
 }
 
 // What stands between a point and the sun: 1 open, 0 shut. One ray is enough, because a distance

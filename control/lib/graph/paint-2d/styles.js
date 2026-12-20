@@ -8,7 +8,8 @@
 //   block  a woodblock print: a few flat blocks, a graded sky, a key block printed last
 // A new style is a row of STYLES. Pure and deterministic: every accident is a hashed sample.
 import { oklabToLin } from '../color-theorist/oklab.js';
-import { numberPicture, flatPicture, drawLines, inked, insideDepth } from './numbers.js';
+import { numberPicture, wanderNumbers, flatPicture, drawLines, inked, insideDepth } from './numbers.js';
+import { readHand } from './hand.js';
 import { paintPicture } from './painter.js';
 import { paperGrain } from './paper.js';
 import { STOCKS, MEDIA } from './materials.js';
@@ -37,7 +38,7 @@ function ground(scene, picture, numbers, seed, stock) {
   }
   const sums = new Float64Array(2 * regions.length);
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-    const k = y * w + x, q = y * scale * W + x * scale, px = normal[3 * q], py = -normal[3 * q + 1], m = Math.hypot(px, py);
+    const k = y * w + x, f = numbers.from ? numbers.from[k] : k, q = Math.floor(f / w) * scale * W + (f % w) * scale, px = normal[3 * q], py = -normal[3 * q + 1], m = Math.hypot(px, py);
     const [lx, ly] = owner[q] === SKY ? [.985, -.17] : m > .2 ? [-py / m, px / m] : [0, 1];
     sums[2 * region[k]] += lx * lx - ly * ly; sums[2 * region[k] + 1] += 2 * lx * ly;
   }
@@ -179,20 +180,27 @@ function block(c) {
   return finish(lin, n);
 }
 
+// `hand` is the hand a style usually draws with (hand.js). A hand restates the solids, so it is
+// given where the plate is built; the plate remembers it, and the picture's share of it (the tool's
+// width, the line's wander) is applied here.
 export const STYLES = Object.freeze({
-  kit: Object.freeze({ says: 'the sheet as sold, filled pot by pot', paints: 24, step: .055, least: 36, stock: 'laid', lay: kit }),
-  wash: Object.freeze({ says: 'watercolour on cold-pressed paper', paints: 18, step: .07, least: 60, stock: 'coldpress', lay: wash }),
-  oil: Object.freeze({ says: 'oil, worked up from the numbers', paints: 24, step: .055, least: 36, stock: 'coldpress', lay: oil }),
-  ink: Object.freeze({ says: 'pen, with hatching for value', paints: 8, step: .09, least: 90, stock: 'laid', lay: ink }),
-  block: Object.freeze({ says: 'a woodblock print', paints: 10, step: .09, least: 90, stock: 'mulberry', lay: block }),
+  kit: Object.freeze({ says: 'the sheet as sold, filled pot by pot', hand: 'plain', paints: 24, step: .055, least: 36, stock: 'laid', lay: kit }),
+  wash: Object.freeze({ says: 'watercolour on cold-pressed paper', hand: 'broad', paints: 18, step: .07, least: 60, stock: 'coldpress', lay: wash }),
+  oil: Object.freeze({ says: 'oil, worked up from the numbers', hand: 'plain', paints: 24, step: .055, least: 36, stock: 'coldpress', lay: oil }),
+  ink: Object.freeze({ says: 'pen, with hatching for value', hand: 'leaning', paints: 8, step: .09, least: 90, stock: 'laid', lay: ink }),
+  block: Object.freeze({ says: 'a woodblock print', hand: 'hewn', paints: 10, step: .09, least: 90, stock: 'mulberry', lay: block }),
 });
 
 // Paint a lit plate by numbers, in a style. `lines` passes a drawing already made (drawLines), so
-// several styles of one plate share it; `numbers` passes a kit already numbered.
-export function paintByNumbers(scene, picture, { style = 'kit', seed = 1, lines, numbers } = {}) {
+// several styles of one plate share it; `numbers` passes a kit already numbered; `hand` says whose
+// hand it is when the plate does not (a plate of drawn shapes only).
+export function paintByNumbers(scene, picture, { style = 'kit', seed = 1, lines, numbers, hand } = {}) {
   const row = typeof style === 'string' ? STYLES[style] : style;
   if (!row || typeof row.lay !== 'function' || !Number.isInteger(seed) || seed < 0) throw Error('styles: a style is ' + Object.keys(STYLES).join(', ') + ' or a row of its own, and a seed is a whole number');
-  const kit = numbers ?? numberPicture(scene, picture, { paints: row.paints, step: row.step, least: row.least, ...(row.apart === undefined ? {} : { apart: row.apart }), lines: lines ?? drawLines(scene) });
-  const rgb = row.lay(ground(scene, picture, kit, seed, row.stock ?? 'laid'));
+  const how = readHand(hand ?? scene.hand);
+  let kit = numbers ?? numberPicture(scene, picture, { paints: row.paints, step: row.step, least: row.least, tool: how.tool, ...(row.apart === undefined ? {} : { apart: row.apart }), lines: lines ?? drawLines(scene) });
+  let seen = picture.seen;
+  if (how.wander > 0) ({ numbers: kit, seen } = wanderNumbers(kit, seen, { wander: how.wander, seed, least: row.least ?? 1 }));
+  const rgb = row.lay(ground(scene, { ...picture, seen }, kit, seed, row.stock ?? 'laid'));
   return { w: picture.w, h: picture.h, rgb, numbers: kit };
 }

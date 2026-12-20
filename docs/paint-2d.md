@@ -390,16 +390,54 @@ fills it.
 
 Every style is given the same things: the numbers, a sheet with a tooth, and for each shape the
 way a mark runs in it (round the form where it turns, flat along the ground, down a wall). A new
-style is a row with a `lay` of its own. The seed is the hand.
+style is a row with a `lay` of its own. One seed repeats; another fills the same sheet differently.
 
-`node scripts/light-study/numbers.mjs OUT [light] [style]` builds an adobe mission out of solids
-([mission.js](../control/scripts/light-study/mission.js)), writes `drawing.png`, and for each light
-the lit plate, `<light>-sheet.png` and `<light>-<style>.png`.
+### Hands
+
+A medium decides what happens inside a shape. A hand decides what the shapes are.
+[hand.js](../control/lib/graph/paint-2d/hand.js) lets a style restate the form, at the three
+places a form is stated, each where the statement is true:
+
+| Where | What a hand says | Why there |
+| --- | --- | --- |
+| in the solid | `tall`, `taper`, `lean`, `twist`, `swell`, `rough`: proportions, appended to the recipe in the field's own operators; `omit`: a part thinner than this many samples is left out | the plate is traced from the restated solid, so the light, the cast shadow and the nook are the redrawn form's own |
+| on the plate | `planes`: each face is cut to the nearest of a few planes along the solid's own axes, corners and edges | the light then falls in facets and their corners are lines of the drawing, the way a carver or a painter blocking in turns a round form |
+| in the picture | `tool`: no shape of value is finer than this; `wander`: the whole drawing is read a little off its place by one slow drift | a wide tool cannot make a small shape, and a drawn line is not a ruled one; fills and lines move together |
+
+```js
+const church = standSolid(S, terms, { at: [4.8, 41], turn: 38, hand: 'leaning' });
+const picture = resolveLight(S, light);
+const sheet = paintByNumbers(S, picture, { style: 'ink' });   // the plate remembers its hand
+```
+
+`HANDS` holds `plain` (the form as built), `broad` (leaves out what is smaller than its brush),
+`hewn` (cut in planes), `soft` (swollen and rough, as if of clay) and `leaning` (drawn up tall,
+narrowing and leaning, with a wandering line). A hand states proportions, never metres, so one
+row redraws a church and a jar; a long low thing narrows and leans less than an upright one, so
+a wall stays a wall. The recipe is not changed: a hand is a reading of it, and `plain` reads it
+to the same bytes as no hand. Each row of `STYLES` names the hand it usually draws with.
+
+Where faces are cut to planes the plate also keeps how each surface truly lies (`scene.lie`),
+and the drawing asks that whether two samples are one surface, so a cut makes corners and never
+a false outline. A restated field knows its own extent only loosely; its box is found again by
+asking the field.
+
+`node scripts/light-study/numbers.mjs OUT [light] [style] [hand]` builds an adobe mission out of
+solids ([mission.js](../control/scripts/light-study/mission.js)). With no hand named, each style
+draws with its own hand and writes `<light>-<style>.png`; with a hand (or `all`), every style
+asked for is drawn by it and writes `<light>-<style>-<hand>.png`. Each hand has a plate of its
+own: its drawing, and for each light its lit picture and printed sheet.
 
 What is measured: a solid's faces and distances, its shadow and its nook; that outlines follow
 silhouettes and a smooth form has no inner line; that a kit keeps to its pots, stands near the
 lit picture and leaves no shape too small; that every style keeps the order of the values and
-repeats byte for byte on one seed. Whether a sheet reads as a watercolour or a print is for a
-person looking. Limits: styles fill and edge a shape but do not redraw it, so a style cannot
-simplify or exaggerate a form; hatching is straight within a shape; the wash is one layer, with
-no glaze over a dry one; the numbers follow the light exactly and do not compose.
+repeats byte for byte on one seed; that a taller hand rises from the same foot and throws a
+longer shadow, a leaning one carries the top and leaves the foot, a thin part is left out, a cut
+ball has few faces and no false outline, shapes are no finer than the tool, and fills and lines
+wander as one. Whether a sheet reads as a watercolour or a print, and whether a hand reads as a
+style or as an error, is for a person looking. Limits: a hand restates solids only, so a drawn
+shape keeps its outline and takes only the tool and the wander; proportions are restated one
+solid at a time, about each solid's own middle, so a hand does not recompose the picture or move
+things nearer each other; a restated plate is traced again, and a warped field is walked more
+carefully and takes longer; hatching is straight within a shape; the wash is one layer, with no
+glaze over a dry one; the numbers follow the light exactly and do not compose.
