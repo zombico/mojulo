@@ -1,13 +1,26 @@
 // An adobe mission, built of solids. Every thing that stands near is one of mojulo's 3D primitives
 // (a box, a round cone, a sphere, a capsule, a lathe), written in metres in its own space and stood
-// on the plate's ground. Only the far mesas are drawn flat: at that distance a thing is its outline.
+// on the plate's ground. The horse is not a solid but a mesh, the face list mojulo's animal builder
+// makes, read onto the same plate (mesh.js). Only the far mesas are drawn flat: at that distance a
+// thing is its outline.
 // Nothing here says what colour anything looks. The light is chosen afterwards.
 import { newScene, GROUND } from '../../lib/graph/paint-2d/form.js';
 import { standSolid } from '../../lib/graph/paint-2d/solid.js';
+import { standFaces } from '../../lib/graph/paint-2d/mesh.js';
+import { seatSand, wearFace } from '../../lib/graph/paint-2d/sand.js';
+import { animalWorldFaces } from '../../lib/graph/polygonizer/figure-render.js';
+import { ZOO_BUILDS } from '../../lib/graph/polygonizer/figure-animal-build.js';
 import { arrange } from '../../lib/graph/paint-2d/arrange.js';
 import { readHand } from '../../lib/graph/paint-2d/hand.js';
 import { edge } from '../../lib/graph/paint-2d/operations.js';
 import { mulberry32 } from '../../lib/graph/city/plan/dice.js';
+
+// The lights the study is seen by. A light's `at` is a place on the sheet as built.
+export const LIGHTS = {
+  afternoon: [{ az: -118, el: 30 }, {}],
+  evening: [{ az: 112, el: 11 }, {}],
+  against: [{ at: [236, 258] }, { key: .13 }],
+};
 
 const add = (id, shape, blend) => ({ id, op: 'add', shape, ...(blend ? { blend } : {}) });
 const cut = (id, shape) => ({ id, op: 'subtract', shape });
@@ -48,8 +61,12 @@ export function church() {
 // The recipe: what stands where, in metres, and the view it was written for. A `hand` (hand.js)
 // first arranges it (arrange.js: where it stands, where the church sits, what is carried across),
 // then restates every solid as it is stood. The recipe stays the same.
-export function mission({ scale = 2, hand } = {}) {
-  const W = 960, H = 600;
+// `sheet` draws the same recipe on a sheet that many times the size: nothing is enlarged, every
+// solid, face and grain is read again at the new size. `sand` (sand.js) lets grains state what no
+// outline does: the far rock worn into beds and gullies, rubble at the feet of what stands, grit
+// over the near ground.
+export function mission({ scale = 2, hand, sheet = 1, sand = false } = {}) {
+  const W = 960 * sheet, H = 600 * sheet, built = 318 * sheet;
   const { terms, matters } = church();
   // Water jars turned on a lathe: a foot, a belly, a neck, a lip, eased from one to the next.
   const turned = (marks, n = 20) => Array.from({ length: n + 1 }, (_, i) => {
@@ -76,30 +93,37 @@ export function mission({ scale = 2, hand } = {}) {
     ], at: [-3.1, 11.8], turn: 28, albedo: '#b98d68', matters: { mouth: '#2a1f1a' }, name: 'oven' },
     jar([-.9, 9.6], 1.25, '#9a5433', 'jar'), jar([-.2, 10.5], .95, '#a7653f', 'small jar'), jar([-3.3, 8.9], 1.1, '#8d4a30', 'left jar'),
     stone([2.6, 8.4], [.62, .45, .36], 3), stone([3.5, 9.3], [.34, .3, .22], 5), stone([-8.6, 13.2], [.8, .6, .5], 8), stone([7.5, 13], [.55, .5, .34], 11, '#6c6663'),
+    // A horse stands by the church, head to the door. Its faces come coloured and already lit, so
+    // each joined piece (the body, a hoof, a lock of the mane) is read as one matter.
+    { kind: 'horse', faces: animalWorldFaces(ZOO_BUILDS.horse).faces, at: [6.6, 18], turn: -70, albedo: '#7a4d2e', fills: 'piece', name: 'horse' },
   ];
   // Each placing carries the hand, so the arrangement measures the solids as they will be restated.
-  const plan = arrange({ w: W, h: H, horizon: 318, eye: 1.65, focal: W }, hand === undefined ? set : set.map(p => ({ ...p, hand })), readHand(hand).arrange);
+  const plan = arrange({ w: W, h: H, horizon: built, eye: 1.65, focal: W }, hand === undefined ? set : set.map(p => ({ ...p, hand })), readHand(hand).arrange);
   const S = newScene({ ...plan.view, scale }), Y = S.horizon;
   const rnd = mulberry32(2219), R = (a, b) => a + rnd() * (b - a), pick = a => a[Math.floor(rnd() * a.length)];
   const quad = (x, y, dx, dy, r) => { const s = r / (Math.hypot(dx, dy) || 1), a = -dy * s, b = dx * s; return [[x, y], [x + dx * .27 + a, y + dy * .27 + b], [x + dx, y + dy], [x + dx * .63 - a, y + dy * .63 - b]]; };
 
   S.ground({ albedo: '#b08a66' });
   for (let i = 0; i < 2400; i++) {
-    const d = rnd() ** 1.4, y = Y + 2 + d * (H - Y);
-    S.mark('ground', quad(R(-40, W + 40), y, R(8, 30) * (.4 + 2.2 * d), R(-1, 1), R(.3, 1.2) * (.5 + 2 * d)), { albedo: pick(['#c9a57e', '#96704f', '#7d5c44', '#d2b48c', '#a07a58']), alpha: R(.12, .4) });
+    const d = rnd() ** 1.4, y = Y + 2 * sheet + d * (H - Y);
+    S.mark('ground', quad(R(-40 * sheet, W + 40 * sheet), y, R(8, 30) * (.4 + 2.2 * d) * sheet, R(-1, 1) * sheet, R(.3, 1.2) * (.5 + 2 * d) * sheet), { albedo: pick(['#c9a57e', '#96704f', '#7d5c44', '#d2b48c', '#a07a58']), alpha: R(.12, .4) });
   }
   // Far mesas, flat: two ranges of rock, the nearer one redder. They were written on the sheet as
   // built (horizon 318), so the plan says where each is seen from where the hand stands.
-  const range = (pts, rough, albedo, distance, name) => S.stand(plan.card(edge(pts, rough, rnd, 3), distance), { albedo, distance: distance + plan.back, base: plan.row(318, distance), name, shadow: false, round: .25, bevel: 8 * plan.lens });
+  const range = (pts, rough, albedo, distance, name) => S.stand(plan.card(edge(pts, rough, rnd, 3).map(q => [q[0] * sheet, q[1] * sheet]), distance), { albedo, distance: distance + plan.back, base: plan.row(built, distance), name, shadow: false, round: .25, bevel: 8 * sheet * plan.lens });
   const far = range([[-20, 318], [-20, 286], [60, 280], [150, 262], [262, 260], [300, 282], [420, 288], [520, 276], [640, 270], [700, 252], [820, 250], [860, 274], [980, 280], [980, 318]], .035, '#8a6a5c', 9000, 'far range');
   const near = range([[-20, 318], [-20, 300], [40, 296], [90, 282], [210, 280], [250, 300], [330, 304], [330, 318]], .03, '#9c5d44', 3200, 'red mesa');
 
-  const stood = { mission: [], wall: [], oven: [], jars: [], stones: [] };
-  for (const { kind, chief, terms: recipe, ...how } of plan.placings) stood[kind].push(standSolid(S, recipe, how));
+  const stood = { mission: [], wall: [], oven: [], jars: [], stones: [], horse: [] };
+  for (const { kind, chief, terms: recipe, faces, ...how } of plan.placings) stood[kind].push(faces ? standFaces(S, faces, how) : standSolid(S, recipe, how));
 
+  if (sand) {
+    [far, near].forEach((rock, i) => wearFace(S, rock, { n: 12000 * sheet * sheet, seed: 11 + i }));
+    seatSand(S, { n: 90000 * sheet * sheet, seed: 7, sheds: [stood.mission[0], stood.wall[0], stood.oven[0], ...stood.stones] });
+  }
   // Words for a learned score (score.js): what each thing is made of.
   S.words = new Map([[GROUND, 'ground'], ...[far, near, ...stood.stones].map(t => [t.id, 'rock'])]);
-  S.things = { far, near, mission: stood.mission[0], wall: stood.wall[0], oven: stood.oven[0], jars: stood.jars, stones: stood.stones };
+  S.things = { far, near, mission: stood.mission[0], wall: stood.wall[0], oven: stood.oven[0], jars: stood.jars, stones: stood.stones, horse: stood.horse[0] };
   S.plan = plan;
   return S;
 }

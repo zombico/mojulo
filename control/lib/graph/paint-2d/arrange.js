@@ -21,6 +21,7 @@
 // Every word is a share of the sheet or a multiple of what was built, never metres or samples.
 import { composeFieldTerms } from '../polygonizer/field-terms.js';
 import { readHand, restate, warps } from './hand.js';
+import { readFaces } from './mesh.js';
 
 const KEYS = ['high', 'press', 'horizon', 'seat', 'fill', 'licence', 'clear', 'cover'];
 const clamp = (v, lo, hi) => v < lo ? lo : v > hi ? hi : v;
@@ -49,6 +50,13 @@ function surfaceOf(p) {
     return { pts: Float64Array.from(pts), nrm: new Float64Array(pts.length), field: null };
   }
   const how = p.hand === undefined ? null : readHand(p.hand), { tall, taper, lean, twist, swell, rough } = how ?? {};
+  if (p.faces) {
+    // A mesh (mesh.js) is its own surface: its points, thinned to a few thousand, each with the
+    // rounded normal of the faces about it and the group it belongs to.
+    const mesh = readFaces(p.faces, how && warps(how) ? { hand: { tall, taper, lean, twist, swell, rough } } : {}), n = mesh.points.length / 3, every = Math.ceil(n / 6000), pts = [], nrm = [], part = [];
+    for (let v = 0; v < n; v += every) { pts.push(mesh.points[3 * v], mesh.points[3 * v + 1], mesh.points[3 * v + 2]); nrm.push(mesh.round[3 * v], mesh.round[3 * v + 1], mesh.round[3 * v + 2]); part.push(mesh.of[v] + 1); }
+    return { pts: Float64Array.from(pts), nrm: Float64Array.from(nrm), field: null, part: Int32Array.from(part) };
+  }
   const field = composeFieldTerms(how && warps(how) ? restate(p.terms, { tall, taper, lean, twist, swell, rough }) : p.terms), q = { x: 0, y: 0, z: 0 }, pts = [], nrm = [], T = [[1, 1, 1], [1, -1, -1], [-1, 1, -1], [-1, -1, 1]];
   let { min, max } = field.bounds;
   for (const cells of [12, 12, 12, 28]) {
@@ -75,7 +83,7 @@ function surfaceOf(p) {
 // parts, and a part weighs as the root of its surface: the wall is worth more than the door in it,
 // but a hidden door is not outvoted by the wall left showing round it.
 function worthOf(surf) {
-  const n = surf.pts.length / 3, named = (surf.field?.parts ?? []).filter(q => q.op === 'add' || q.op === 'subtract'), part = new Int32Array(n), count = new Float64Array(named.length + 1), q = { x: 0, y: 0, z: 0 };
+  const n = surf.pts.length / 3, named = (surf.field?.parts ?? []).filter(q => q.op === 'add' || q.op === 'subtract'), part = surf.part ?? new Int32Array(n), count = new Float64Array(surf.part ? Math.max(...surf.part) + 1 : named.length + 1), q = { x: 0, y: 0, z: 0 };
   for (let k = 0; k < n; k++) {
     let least = Infinity;
     for (let j = 0; j < named.length; j++) { q.x = surf.pts[3 * k]; q.y = surf.pts[3 * k + 1]; q.z = surf.pts[3 * k + 2]; const f = Math.abs(named[j].term.d(q)); if (f < least) { least = f; part[k] = j + 1; } }
@@ -143,13 +151,13 @@ function seenBox(view, p, pts) {
 }
 
 // `view` is the scene as built ({ w, h, horizon, eye, focal }); a placing is what standSolid takes
-// ({ terms, at, turn, size, lift, ... }) with `chief: true` on the thing the picture is of (else the
+// ({ terms, at, turn, size, lift, ... }) or what standFaces takes ({ faces, at, ... }), with `chief: true` on the thing the picture is of (else the
 // largest on the sheet) and `fixed: true` on a thing no licence may move. Returns the view to make
 // the scene with, the placings to stand, and what was measured before and after.
 export function arrange(view, placings, arrangement) {
   const a = readArrangement(arrangement), { w, h } = view ?? {}, f0 = view?.focal ?? w;
   if (!(w > 0 && h > 0 && view.horizon > 0 && view.horizon < h && view.eye > 0 && f0 > 0) || !Array.isArray(placings) ||
-      placings.some(p => !p || !Array.isArray(p.at) || !(p.at[1] > 0) || !Number.isFinite(p.at[0]) || !(p.box || Array.isArray(p.terms)))) throw Error('arrange: takes a view of w, h, horizon and eye, and placings of field terms with at [x, distance]');
+      placings.some(p => !p || !Array.isArray(p.at) || !(p.at[1] > 0) || !Number.isFinite(p.at[0]) || !(p.box || Array.isArray(p.terms) || Array.isArray(p.faces)))) throw Error('arrange: takes a view of w, h, horizon and eye, and placings of field terms or faces with at [x, distance]');
   const built = { w, h, horizon: view.horizon, eye: view.eye, focal: f0 }, surfs = placings.map(surfaceOf), boxes = surfs.map(s => s.pts), m = .03 * h, hair = .012 * w, band = h / 100;
   const onSheet = r => Math.max(0, Math.min(r.x1, w) - Math.max(r.x0, 0)) * Math.max(0, Math.min(r.y1, h) - Math.max(r.y0, 0));
   const fillOf = r => Math.max((r.x1 - r.x0) / w, (r.y1 - r.y0) / h);

@@ -136,10 +136,17 @@ export function standSolid(scene, terms, { at = [0, 10], turn = 0, size = 1, lif
   const thing = { id, name, Z: at[1], x0: i0, y0: j0, mw, mh, mask, shadow: false, solid: true };
   scene.standers.push(thing);
   if (hand !== undefined) scene.hand = hand;
-  (scene.solids ??= []).push({ id, d, lo, hi, care, casts: Boolean(shadow) });
+  castAs(scene, { id, d, lo, hi, care, casts: Boolean(shadow) });
+  return thing;
+}
+
+// Whatever can say how far a point stands from it answers the light as a solid does: `d` in metres
+// over the world, inside the box `lo` to `hi`. A stand-in that knows its surface only roughly (a
+// mesh read into a grid, mesh.js) names a `skin`: the light then asks from that far off its face.
+export function castAs(scene, solid) {
+  (scene.solids ??= []).push(solid);
   scene.shade ??= (X, Y, Z, nx, ny, nz, L, soft) => shade(scene, X, Y, Z, nx, ny, nz, L, soft);
   scene.nook ??= (X, Y, Z, nx, ny, nz) => nook(scene, X, Y, Z, nx, ny, nz);
-  return thing;
 }
 
 // A warped field knows where it is only loosely. Its box is found again by asking the field: a
@@ -167,10 +174,11 @@ function fit(field, cells = 20, rounds = 2) {
 // happened, against the sun's own half width, is how much of the disc was covered.
 function shade(scene, X, Y, Z, nx, ny, nz, L, soft) {
   const fine = Z / (scene.focal * scene.scale), lift = 2 * fine, k = 1 / Math.tan(Math.max(soft, 1e-4));
-  const ox = X + nx * lift, oy = Y + ny * lift, oz = Z + nz * lift, o = [ox, oy, oz];
+  const near = [X + nx * lift, Y + ny * lift, Z + nz * lift];
   let open = 1;
   for (const s of scene.solids) {
     if (!s.casts) continue;
+    const o = s.skin > lift ? [X + nx * s.skin, Y + ny * s.skin, Z + nz * s.skin] : near, ox = o[0], oy = o[1], oz = o[2];
     let t = 0, end = Infinity;
     for (let c = 0; c < 3 && t < end; c++) {
       if (Math.abs(L[c]) < 1e-12) { if (o[c] < s.lo[c] || o[c] > s.hi[c]) end = -1; continue; }

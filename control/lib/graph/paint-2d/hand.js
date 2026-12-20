@@ -63,6 +63,50 @@ export function restate(terms, hand, across = 1) {
   return said;
 }
 
+// The same proportions said of a mesh (mesh.js), which has no field to restate: its points are
+// moved as the field operators above move a solid's surface, in the same order. `points` and
+// `normals` are x, y, z runs in the mesh's own space (z up); a new run is returned.
+const lattice = (x, y, z) => { let n = Math.imul(x, 374761393) ^ Math.imul(y, 668265263) ^ Math.imul(z, 2147483647); n = Math.imul(n ^ (n >>> 13), 1274126177); return ((n ^ (n >>> 16)) >>> 0) / 4294967295 * 2 - 1; };
+function bumps(x, y, z) {
+  const i = Math.floor(x), j = Math.floor(y), k = Math.floor(z), ease = t => t * t * (3 - 2 * t), u = ease(x - i), v = ease(y - j), w = ease(z - k);
+  let sum = 0;
+  for (let c = 0; c < 8; c++) sum += lattice(i + (c & 1), j + (c >> 1 & 1), k + (c >> 2)) * (c & 1 ? u : 1 - u) * (c & 2 ? v : 1 - v) * (c & 4 ? w : 1 - w);
+  return sum;
+}
+export function restatePoints(points, normals, hand) {
+  const h = readHand(hand);
+  if (!warps(h)) return points;
+  const out = Float64Array.from(points), n = out.length / 3, span = () => {
+    const b = [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity];
+    for (let k = 0; k < out.length; k++) { const c = k % 3; if (out[k] < b[c]) b[c] = out[k]; if (out[k] > b[c + 3]) b[c + 3] = out[k]; }
+    return b;
+  };
+  const b = span(), height = Math.max(1e-6, b[5] - Math.max(0, b[2])), slender = Math.sqrt(Math.min(1, height / Math.max(1e-6, b[3] - b[0], b[4] - b[1])));
+  if (h.swell > 0 || h.rough > 0) for (let k = 0; k < n; k++) {
+    const grain = .22 * height, push = h.swell * height + (h.rough > 0 ? h.rough * height * bumps(out[3 * k] / grain, out[3 * k + 1] / grain, out[3 * k + 2] / grain) : 0);
+    for (let c = 0; c < 3; c++) out[3 * k + c] += normals[3 * k + c] * push;
+  }
+  if (h.tall !== 1) for (let k = 0; k < n; k++) { out[3 * k] /= Math.sqrt(h.tall); out[3 * k + 1] /= Math.sqrt(h.tall); out[3 * k + 2] *= h.tall; }
+  if (h.taper !== 1 || h.twist !== 0) {
+    const s = span(), lo = s[2], L = Math.max(s[5] - lo, 1e-9), to = 1 + (h.taper - 1) * slender, rate = h.twist * slender * Math.PI * 2 / L;
+    for (let k = 0; k < n; k++) {
+      const t = Math.max(0, Math.min(1, (out[3 * k + 2] - lo) / L)), sc = 1 + (to - 1) * t, x = out[3 * k] * sc, y = out[3 * k + 1] * sc, a = rate * (out[3 * k + 2] - lo), c = Math.cos(a), si = Math.sin(a);
+      out[3 * k] = x * c - y * si; out[3 * k + 1] = x * si + y * c;
+    }
+  }
+  if (h.lean !== 0) {
+    // The field bends its space; a point is carried the other way, found by a few rounds.
+    const bend = h.lean * slender * Math.PI / 180 / (height * h.tall);
+    for (let k = 0; k < n; k++) {
+      const qx = out[3 * k], qz = out[3 * k + 2];
+      let z = qz;
+      for (let round = 0; round < 8; round++) z = Math.cos(bend * z) * qz + Math.sin(bend * z) * qx;
+      out[3 * k] = -Math.sin(bend * z) * qz + Math.cos(bend * z) * qx; out[3 * k + 2] = z;
+    }
+  }
+  return out;
+}
+
 // The few ways a cut face may look: along the solid's own axes, then its corners, then its edges.
 export function planeSet(planes) {
   const set = [];

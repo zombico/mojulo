@@ -152,9 +152,36 @@ darker than the open. A solid shades itself, other solids, drawn shapes and the 
 
 `care` (1 by default) shortens the walk's steps for a field that is only a bound, such as a
 displaced one. A plate with no solid on it resolves to the same bytes as before. Limits: a solid
-must stand wholly in front of the eye; a mesh (a character, an imported model) is not a field and
-is not read yet; light is still not bounced from one thing to another; a plate of many terms
-takes seconds to trace, and each light a few more.
+must stand wholly in front of the eye; light is still not bounced from one thing to another; a
+plate of many terms takes seconds to trace, and each light a few more.
+
+## Meshes on the plate
+
+Most of what mojulo makes is not a distance field but a face list: an animal, a figure, a plant,
+a chair, each a run of flat faces (`{ corners, group, outNormal, doubleSided, fill }`, in metres,
+z up, its front towards +y). [mesh.js](../control/lib/graph/paint-2d/mesh.js) reads one onto the
+plate by the words a solid takes:
+
+```js
+import { animalWorldFaces } from '../polygonizer/figure-render.js';
+import { ZOO_BUILDS } from '../polygonizer/figure-animal-build.js';
+
+const horse = standFaces(S, animalWorldFaces(ZOO_BUILDS.horse).faces,
+  { at: [6.6, 18], turn: -70, albedo: '#7a4d2e', fills: 'piece', name: 'horse' });
+```
+
+| What | How a mesh says it |
+| --- | --- |
+| The form | Corners that share a place are welded, and every face is drawn to the plate's own samples, the nearer covering the farther, among solids and drawn shapes alike. Faces that meet at less than `crease` degrees are one rounded surface, so a body of flat faces turns smoothly in the light; a sharper meeting stays an edge. The plate also keeps how each flat face truly lies, which is what the drawing asks when it looks for an outline. A face seen from behind shows its other side, so the open end of a shell is not a hole. |
+| The matter | `albedo` for the whole, `matters` for a `group` by name (a group is a named part, as a solid's is). A face list is often written already coloured: `fills: true` takes each face's `fill`, and `fills: 'piece'` gives each joined piece (a body, a hoof, a lock of a mane) one matter, that of its best-lit faces, which is the way to read a list that was written already lit. |
+| The light | A mesh cannot say how far a point stands from it, so a stand-in is read from it once: a grid of distances to its faces (`cells` along its longest side). The stand-in answers the light as a solid does, so a mesh casts on itself, on solids and on the ground, solids cast on it, and a nook beside it is darker. |
+| The hand | A hand restates a mesh as it restates a solid: the same proportions carried by its points, a named group too thin for the tool left out, its faces cut to the hand's planes. A placing with `faces` is arranged with the rest ([Arrangement](#arrangement)). |
+
+A plate with no mesh on it resolves to the same bytes as before. Limits: the stand-in is a skin
+about a cell thick and not a body, so a part much thinner than a cell casts fatter than it is and
+shadow detail finer than a cell is lost; `fills: 'piece'` reads matter from a lit colour, which is
+a guess; a mesh must stand wholly in front of the eye; nothing here poses a figure, the list is
+read as it is given.
 
 ## Sand on the plate
 
@@ -174,6 +201,13 @@ standing is on the plate. The light study's plate takes `sand: false` to leave t
 
 Limits: a grain turns the surface and its matter but does not move the outline or throw its own
 shadow; and the wear is on the face a thing shows, not through its depth.
+
+A plate of solids and meshes is a base sketch: flat faces, a rough stand-in for shadow, ground
+with nothing lying on it. `control/scripts/light-study/sanded.mjs` covers it and carries it up
+in size. The mission is read again on a sheet twice as large (a recipe is drawn again, never
+enlarged), the far rock is worn and the ground seated with grit and rubble on that plate, and
+the lit picture is brushed and then covered by the scored pool below. It writes the bare sketch,
+the sanded plate lit, and the painted picture, for each light.
 
 ### The pool moved by score
 
@@ -422,7 +456,7 @@ and the drawing asks that whether two samples are one surface, so a cut makes co
 a false outline. A restated field knows its own extent only loosely; its box is found again by
 asking the field.
 
-`node scripts/light-study/numbers.mjs OUT [light] [style] [hand]` builds an adobe mission out of
+`node scripts/light-study/numbers.mjs OUT [light] [style] [hand]` builds an adobe mission, with a horse read from a mesh, out of
 solids ([mission.js](../control/scripts/light-study/mission.js)). With no hand named, each style
 draws with its own hand and writes `<light>-<style>.png`; with a hand (or `all`), every style
 asked for is drawn by it and writes `<light>-<style>-<hand>.png`. Each hand has a plate of its

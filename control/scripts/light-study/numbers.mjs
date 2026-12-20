@@ -11,13 +11,8 @@ import { drawLines, numberPicture, numberSheet } from '../../lib/graph/paint-2d/
 import { STYLES, paintByNumbers } from '../../lib/graph/paint-2d/styles.js';
 import { HANDS } from '../../lib/graph/paint-2d/hand.js';
 import { encodePng } from '../../lib/graph/landscape/surface-textures.js';
-import { mission } from './mission.js';
+import { mission, LIGHTS } from './mission.js';
 
-export const LIGHTS = {
-  afternoon: [{ az: -118, el: 30 }, {}],
-  evening: [{ az: 112, el: 11 }, {}],
-  against: [{ at: [236, 258] }, { key: .13 }],
-};
 const [out = 'numbers-out', lightArg, styleArg, handArg] = process.argv.slice(2);
 const lights = Object.keys(LIGHTS).filter(l => !lightArg || lightArg === 'all' || lightArg === l);
 const styles = Object.keys(STYLES).filter(s => !styleArg || styleArg === 'all' || styleArg === s);
