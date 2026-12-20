@@ -1,0 +1,222 @@
+[
+  {
+    "stable": false,
+    "mode": "fixed",
+    "latency": 0,
+    "mean": 0.47520138888888885,
+    "passes": 0,
+    "events": 0,
+    "bytes": 90,
+    "exhausted": 0
+  },
+  {
+    "stable": false,
+    "mode": "poll",
+    "latency": 0,
+    "mean": 0.7013819444444445,
+    "passes": 0,
+    "events": 6,
+    "bytes": 120,
+    "exhausted": 200
+  },
+  {
+    "stable": false,
+    "mode": "local",
+    "latency": 0,
+    "mean": 0.9106319444444444,
+    "passes": 183,
+    "events": 3,
+    "bytes": 90,
+    "exhausted": 0
+  },
+  {
+    "stable": false,
+    "mode": "irq",
+    "latency": 0,
+    "mean": 0.9106319444444444,
+    "passes": 183,
+    "events": 3,
+    "bytes": 105,
+    "exhausted": 0
+  },
+  {
+    "stable": false,
+    "mode": "irq",
+    "latency": 1,
+    "mean": 0.9069097222222222,
+    "passes": 163,
+    "events": 3,
+    "bytes": 105,
+    "exhausted": 0
+  },
+  {
+    "stable": false,
+    "mode": "irq",
+    "latency": 2,
+    "mean": 0.9034652777777777,
+    "passes": 136,
+    "events": 3,
+    "bytes": 105,
+    "exhausted": 0
+  },
+  {
+    "stable": false,
+    "mode": "irq",
+    "latency": 3,
+    "mean": 0.8997847222222223,
+    "passes": 106,
+    "events": 3,
+    "bytes": 105,
+    "exhausted": 0
+  },
+  {
+    "stable": false,
+    "mode": "irq",
+    "latency": 4,
+    "mean": 0.8962986111111112,
+    "passes": 69,
+    "events": 3,
+    "bytes": 105,
+    "exhausted": 0
+  },
+  {
+    "stable": false,
+    "mode": "irq",
+    "latency": 8,
+    "mean": 0.8815763888888889,
+    "passes": 3,
+    "events": 3,
+    "bytes": 105,
+    "exhausted": 0
+  },
+  {
+    "stable": false,
+    "mode": "irq",
+    "latency": 16,
+    "mean": 0.8529097222222223,
+    "passes": 0,
+    "events": 3,
+    "bytes": 105,
+    "exhausted": 0
+  },
+  {
+    "stable": false,
+    "mode": "irq",
+    "latency": 32,
+    "mean": 0.7951736111111111,
+    "passes": 0,
+    "events": 3,
+    "bytes": 105,
+    "exhausted": 0
+  },
+  {
+    "stable": true,
+    "mode": "fixed",
+    "latency": 0,
+    "mean": 0.9337152777777777,
+    "passes": 200,
+    "events": 0,
+    "bytes": 90,
+    "exhausted": 0
+  },
+  {
+    "stable": true,
+    "mode": "poll",
+    "latency": 0,
+    "mean": 0.9337152777777777,
+    "passes": 200,
+    "events": 6,
+    "bytes": 120,
+    "exhausted": 200
+  },
+  {
+    "stable": true,
+    "mode": "local",
+    "latency": 0,
+    "mean": 0.9337152777777777,
+    "passes": 200,
+    "events": 0,
+    "bytes": 90,
+    "exhausted": 0
+  },
+  {
+    "stable": true,
+    "mode": "irq",
+    "latency": 0,
+    "mean": 0.9337152777777777,
+    "passes": 200,
+    "events": 0,
+    "bytes": 90,
+    "exhausted": 0
+  },
+  {
+    "stable": true,
+    "mode": "irq",
+    "latency": 1,
+    "mean": 0.9337152777777777,
+    "passes": 200,
+    "events": 0,
+    "bytes": 90,
+    "exhausted": 0
+  },
+  {
+    "stable": true,
+    "mode": "irq",
+    "latency": 2,
+    "mean": 0.9337152777777777,
+    "passes": 200,
+    "events": 0,
+    "bytes": 90,
+    "exhausted": 0
+  },
+  {
+    "stable": true,
+    "mode": "irq",
+    "latency": 3,
+    "mean": 0.9337152777777777,
+    "passes": 200,
+    "events": 0,
+    "bytes": 90,
+    "exhausted": 0
+  },
+  {
+    "stable": true,
+    "mode": "irq",
+    "latency": 4,
+    "mean": 0.9337152777777777,
+    "passes": 200,
+    "events": 0,
+    "bytes": 90,
+    "exhausted": 0
+  },
+  {
+    "stable": true,
+    "mode": "irq",
+    "latency": 8,
+    "mean": 0.9337152777777777,
+    "passes": 200,
+    "events": 0,
+    "bytes": 90,
+    "exhausted": 0
+  },
+  {
+    "stable": true,
+    "mode": "irq",
+    "latency": 16,
+    "mean": 0.9337152777777777,
+    "passes": 200,
+    "events": 0,
+    "bytes": 90,
+    "exhausted": 0
+  },
+  {
+    "stable": true,
+    "mode": "irq",
+    "latency": 32,
+    "mean": 0.9337152777777777,
+    "passes": 200,
+    "events": 0,
+    "bytes": 90,
+    "exhausted": 0
+  }
+]

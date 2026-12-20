@@ -1,0 +1,44 @@
+[
+  {
+    "ticks": 120,
+    "seconds": 6,
+    "mean": 0.930875,
+    "passes": 179
+  },
+  {
+    "ticks": 240,
+    "seconds": 12,
+    "mean": 0.9037708333333333,
+    "passes": 119
+  },
+  {
+    "ticks": 360,
+    "seconds": 18,
+    "mean": 0.8774861111111111,
+    "passes": 49
+  },
+  {
+    "ticks": 480,
+    "seconds": 24,
+    "mean": 0.8540416666666667,
+    "passes": 8
+  },
+  {
+    "ticks": 600,
+    "seconds": 30,
+    "mean": 0.83225,
+    "passes": 0
+  },
+  {
+    "ticks": 1200,
+    "seconds": 60,
+    "mean": 0.7494375,
+    "passes": 0
+  },
+  {
+    "ticks": 2400,
+    "seconds": 120,
+    "mean": 0.6519020833333333,
+    "passes": 0
+  }
+]

@@ -1,0 +1,12 @@
+{
+ "version": "mandala-observation/1",
+ "tickMs":50,
+ "origin":[5,3],
+ "anchors":[[5,3],[6,-12],[6,11]],
+ "pads":{"C":[5,3],"I":[6,-12]},
+ "weatherProbes":{"C":[12,10],"I":[12,-10]},
+ "scope":["directRain","covered","tick","roofX","roofZ","softness","material"],
+ "optional":["localColumnWater","soleTransfer"],
+ "excluded":["lateralFlow","fullSaveRoundTrip","collision","rendering"],
+ "transferSeed":510819
+}

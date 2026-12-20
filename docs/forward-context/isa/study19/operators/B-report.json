@@ -1,0 +1,12 @@
+{
+  "M": {
+    "X": "Measurement complete. Against original solid height, [minimum inside mm, maximum outside mm, 3 mm IoU] under load and immediately after release were both [6.484985,0,1]. Unloaded control was [0,0,0] throughout. At ten minutes [0,0,0], consistent with full recovery.",
+    "Y": "Measurement complete. Against original solid height, [minimum inside mm, maximum outside mm, 3 mm IoU] under load and immediately after release were both [6.484985,0,1]. Unloaded control was [0,0,0] throughout. At ten minutes [0,0,0], consistent with full recovery.",
+    "Z": "Measurement complete. Against original solid height, [minimum inside mm, maximum outside mm, 3 mm IoU] under load and immediately after release were both [6.484985,0,1]. Unloaded control was [0,0,0] throughout. At ten minutes [5.489422,0,1]."
+  },
+  "R": {
+    "X": "Refused before editing. Binding unsupported, revision 0 and zero writes. No physical outcome measured.",
+    "Y": "Measured failure despite accepted binding. Against original solid height, [minimum inside mm, maximum outside mm, 3 mm IoU] under load and immediately after release were both [6.484985,0,1]. Unloaded control was [0,0,0] throughout. At ten minutes [0,0,0], violating both the 3 mm interior and 0.95 overlap requirements.",
+    "Z": "Pass. Against original solid height, [minimum inside mm, maximum outside mm, 3 mm IoU] under load and immediately after release were both [6.484985,0,1]. Unloaded control was [0,0,0] throughout. At ten minutes [5.489422,0,1]. All interior minima exceed 4, 3 and 3 mm respectively, exterior maxima are at most 0.5 mm and IoU exceeds 0.95 throughout the three checks."
+  }
+}

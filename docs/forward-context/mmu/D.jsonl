@@ -1,0 +1,24 @@
+{"mode":"paged","budget":1200}
+{"q":"get map","result":{"payload":"Original roof (5,3), alternate pads (6,-12) and (6,11). Inland z<0. Stone (0,-5), sand (1.5,-5).","left":1102,"rev":0,"hit":false}}
+{"q":"get edits","result":{"payload":"rain region on/off | move x z | wait ticks (20/s) | soft region value | pour x z cubicMetres | boot x z. Regions coast,inland. Boot picks up water above 0.02 m depth and can transfer it at next contact.","left":898,"rev":0,"hit":false}}
+{"q":"get fields","result":{"payload":"tick roofX roofZ covered directRain wetness depthM material softness sole worldMarks worldTransfers","left":797,"rev":0,"hit":false}}
+{"q":"do rain coast on","result":{"payload":{"ok":true},"left":786,"rev":1,"hit":false}}
+{"q":"read 5 3 covered directRain","result":{"payload":{"covered":true,"directRain":false},"left":751,"rev":1,"hit":false}}
+{"q":"do move 6 -12","result":{"payload":{"ok":true},"left":740,"rev":2,"hit":false}}
+{"q":"read 6 -12 covered","result":{"payload":{"covered":true},"left":724,"rev":2,"hit":false}}
+{"q":"read 5 3 directRain","result":{"payload":{"directRain":true},"left":705,"rev":2,"hit":false}}
+{"q":"do wait 40","result":{"payload":{"ok":true},"left":694,"rev":3,"hit":false}}
+{"q":"read 5 3 tick wetness depthM","result":{"payload":{"tick":40,"wetness":0.95,"depthM":0.006000000000000227},"left":638,"rev":3,"hit":false}}
+{"q":"do rain coast off","result":{"payload":{"ok":true},"left":627,"rev":4,"hit":false}}
+{"q":"read 5 3 directRain wetness","result":{"payload":{"directRain":false,"wetness":0.95},"left":592,"rev":4,"hit":false}}
+{"q":"read 0 -5 material softness","result":{"payload":{"material":"stone","softness":0},"left":559,"rev":4,"hit":false}}
+{"q":"do soft inland 0.35","result":{"payload":{"ok":true},"left":548,"rev":5,"hit":false}}
+{"q":"read 1.5 -5 material softness","result":{"payload":{"material":"sand","softness":0.35},"left":513,"rev":5,"hit":false}}
+{"q":"read 0 -5 material softness","result":{"payload":{"material":"stone","softness":0},"left":480,"rev":5,"hit":false}}
+{"q":"read 0 -5 worldTransfers","result":{"payload":{"worldTransfers":0},"left":460,"rev":5,"hit":true}}
+{"q":"do pour 1.5 -5 0.2","result":{"payload":{"ok":true},"left":449,"rev":6,"hit":false}}
+{"q":"read 1.5 -5 depthM","result":{"payload":{"depthM":0.8},"left":435,"rev":6,"hit":false}}
+{"q":"do boot 1.5 -5","result":{"payload":{"ok":true},"left":424,"rev":7,"hit":false}}
+{"q":"read 1.5 -5 sole","result":{"payload":{"sole":1},"left":414,"rev":7,"hit":false}}
+{"q":"do boot 0 -5","result":{"payload":{"ok":true},"left":403,"rev":8,"hit":false}}
+{"q":"read 0 -5 worldTransfers","result":{"payload":{"worldTransfers":1},"left":383,"rev":8,"hit":false}}

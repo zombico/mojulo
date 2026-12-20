@@ -1,0 +1,92 @@
+[
+  {
+    "id": "A",
+    "k": "M",
+    "bytes": 390,
+    "missing": [],
+    "extra": [],
+    "program": true,
+    "good": "retained",
+    "limited": "recovered",
+    "false": "recovered"
+  },
+  {
+    "id": "A",
+    "k": "R",
+    "bytes": 390,
+    "missing": [],
+    "extra": [],
+    "program": true,
+    "good": "retained",
+    "limited": "refused",
+    "false": "recovered"
+  },
+  {
+    "id": "B",
+    "k": "M",
+    "bytes": 457,
+    "missing": [],
+    "extra": [
+      "yield/1"
+    ],
+    "program": true,
+    "limited": "recovered",
+    "false": "recovered",
+    "good": "retained"
+  },
+  {
+    "id": "B",
+    "k": "R",
+    "bytes": 457,
+    "missing": [],
+    "extra": [],
+    "program": true,
+    "limited": "refused",
+    "false": "recovered",
+    "good": "retained"
+  },
+  {
+    "id": "C",
+    "k": "M",
+    "bytes": 729,
+    "missing": [],
+    "extra": [],
+    "program": true,
+    "false": "recovered",
+    "good": "retained",
+    "limited": "recovered"
+  },
+  {
+    "id": "C",
+    "k": "R",
+    "bytes": 729,
+    "missing": [],
+    "extra": [],
+    "program": true,
+    "false": "recovered",
+    "good": "retained",
+    "limited": "refused"
+  },
+  {
+    "id": "D",
+    "k": "M",
+    "bytes": 796,
+    "missing": [],
+    "extra": [],
+    "program": true,
+    "limited": "recovered",
+    "good": "retained",
+    "false": "recovered"
+  },
+  {
+    "id": "D",
+    "k": "R",
+    "bytes": 796,
+    "missing": [],
+    "extra": [],
+    "program": true,
+    "limited": "refused",
+    "good": "retained",
+    "false": "recovered"
+  }
+]

@@ -1,0 +1,35 @@
+[
+  {
+    "ok": true,
+    "revision": 0,
+    "left": 180
+  },
+  {
+    "ok": true,
+    "revision": 1,
+    "value": {
+      "committed": true
+    },
+    "left": 162
+  },
+  {
+    "ok": true,
+    "revision": 2,
+    "value": {
+      "committed": true
+    },
+    "left": 144
+  },
+  {
+    "ok": true,
+    "revision": 2,
+    "value": {
+      "tick": 40,
+      "covered": false,
+      "directRain": true,
+      "wetness": 0.95,
+      "depthM": 0.006
+    },
+    "left": 69
+  }
+]

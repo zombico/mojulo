@@ -1,0 +1,190 @@
+{
+  "rev": "3b688c9ed04730010c71e4558fd048bda4c17d35",
+  "board": "d0c4624f13faaf3583faddc1e8aaece7df3fbac332efc34ad620882351bc2203",
+  "navigation": {
+    "m0": {
+      "cards": 70,
+      "reachablePairs": 277620,
+      "distinctTargets": 3966,
+      "smallest": 3966,
+      "deepest": 9
+    },
+    "m1": [
+      {
+        "titles": true,
+        "ceiling": 384,
+        "compact": false,
+        "set": "title",
+        "n": 70,
+        "card": 65,
+        "tool": 65,
+        "abstain": 5,
+        "bytes": 46207,
+        "calls": 140
+      },
+      {
+        "titles": true,
+        "ceiling": 384,
+        "compact": false,
+        "set": "request",
+        "n": 12,
+        "card": 5,
+        "tool": 5,
+        "abstain": 1,
+        "bytes": 7820,
+        "calls": 24
+      },
+      {
+        "titles": true,
+        "ceiling": 1200,
+        "compact": false,
+        "set": "title",
+        "n": 70,
+        "card": 70,
+        "tool": 70,
+        "abstain": 0,
+        "bytes": 105480,
+        "calls": 140
+      },
+      {
+        "titles": true,
+        "ceiling": 1200,
+        "compact": false,
+        "set": "request",
+        "n": 12,
+        "card": 5,
+        "tool": 5,
+        "abstain": 0,
+        "bytes": 15813,
+        "calls": 24
+      },
+      {
+        "titles": true,
+        "ceiling": 384,
+        "compact": true,
+        "set": "title",
+        "n": 70,
+        "card": 70,
+        "tool": 70,
+        "abstain": 0,
+        "bytes": 26681,
+        "calls": 140
+      },
+      {
+        "titles": true,
+        "ceiling": 384,
+        "compact": true,
+        "set": "request",
+        "n": 12,
+        "card": 5,
+        "tool": 5,
+        "abstain": 0,
+        "bytes": 4603,
+        "calls": 24
+      },
+      {
+        "titles": false,
+        "ceiling": 384,
+        "compact": false,
+        "set": "title",
+        "n": 70,
+        "card": 33,
+        "tool": 40,
+        "abstain": 8,
+        "bytes": 70348,
+        "calls": 215
+      },
+      {
+        "titles": false,
+        "ceiling": 384,
+        "compact": false,
+        "set": "request",
+        "n": 12,
+        "card": 2,
+        "tool": 2,
+        "abstain": 7,
+        "bytes": 12782,
+        "calls": 39
+      },
+      {
+        "titles": false,
+        "ceiling": 1200,
+        "compact": false,
+        "set": "title",
+        "n": 70,
+        "card": 35,
+        "tool": 42,
+        "abstain": 6,
+        "bytes": 110749,
+        "calls": 145
+      },
+      {
+        "titles": false,
+        "ceiling": 1200,
+        "compact": false,
+        "set": "request",
+        "n": 12,
+        "card": 2,
+        "tool": 2,
+        "abstain": 7,
+        "bytes": 19338,
+        "calls": 23
+      },
+      {
+        "titles": false,
+        "ceiling": 384,
+        "compact": true,
+        "set": "title",
+        "n": 70,
+        "card": 33,
+        "tool": 40,
+        "abstain": 8,
+        "bytes": 55254,
+        "calls": 215
+      },
+      {
+        "titles": false,
+        "ceiling": 384,
+        "compact": true,
+        "set": "request",
+        "n": 12,
+        "card": 2,
+        "tool": 2,
+        "abstain": 7,
+        "bytes": 11566,
+        "calls": 39
+      }
+    ]
+  },
+  "storm": [
+    {
+      "steps": 1,
+      "n": 18,
+      "feasible": 15,
+      "passed": 7,
+      "rejections": 11,
+      "actions": 18,
+      "bytes": 558
+    },
+    {
+      "steps": 3,
+      "n": 18,
+      "feasible": 15,
+      "passed": 11,
+      "rejections": 27,
+      "actions": 38,
+      "bytes": 1294
+    },
+    {
+      "steps": 5,
+      "n": 18,
+      "feasible": 15,
+      "passed": 15,
+      "rejections": 35,
+      "actions": 50,
+      "bytes": 1686
+    }
+  ],
+  "trials": 546,
+  "replay": "8476635b5b9d78f3c305d5ea22f7f5d81d188191a275beb478e25deaf986914e"
+}

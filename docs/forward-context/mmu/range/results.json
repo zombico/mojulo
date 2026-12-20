@@ -1,0 +1,127 @@
+{
+  "rain": "IIIIIIIIIIIIIIIIIIIIIIIIIIIIIIICCCCIIIIIIIIIIIICCCCCCCCCCCCCCIIIIIIIIIIIIICCCCCCIIIIIIIIIIIIIIIIIIIIICCCCCCCCCIIIIICCCCC",
+  "pilot": {
+    "A": {
+      "plan": "IIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIICCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCIIIIIIIIIIIIIIIIIIII",
+      "trace": "111111111111111111111111111111100001111111111110000000000000100000000000001111110000000000000000000010000000001111100000",
+      "moves": 3,
+      "protected": 56
+    },
+    "B": {
+      "plan": "IIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIII",
+      "trace": "111111111111111111111111111111100001111111111110000000000000011111111111110000001111111111111111111110000000001111100000",
+      "moves": 1,
+      "protected": 82
+    },
+    "C": {
+      "plan": "IIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIICCCCIIIIIIIIIIIICCCCCCCCCCCCCCIIIIIIIIIIIIICCCCCCIIIIIIIIIIIIIIIIIIIIICCCCCCCCCIIIIICCCC",
+      "trace": "111111111111111111111111111111101110111111111110111111111111101111111111110111110111111111111111111110111111110111101111",
+      "moves": 10,
+      "protected": 111
+    },
+    "D": {
+      "plan": "IIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIICCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCIIIIIIIIIIIIIIIIIIII",
+      "trace": "111111111111111111111111111111100001111111111110000000000000100000000000001111110000000000000000000010000000001111100000",
+      "moves": 3,
+      "protected": 56
+    }
+  },
+  "sweep": [
+    {
+      "h": 1,
+      "mean": 0.930875,
+      "passes": 179,
+      "theory": 0.9333333333333333
+    },
+    {
+      "h": 2,
+      "mean": 0.901125,
+      "passes": 124,
+      "theory": 0.9044444444444445
+    },
+    {
+      "h": 3,
+      "mean": 0.8750833333333333,
+      "passes": 70,
+      "theory": 0.8781234567901235
+    },
+    {
+      "h": 4,
+      "mean": 0.8487083333333333,
+      "passes": 39,
+      "theory": 0.8541135802469136
+    },
+    {
+      "h": 5,
+      "mean": 0.8267916666666667,
+      "passes": 31,
+      "theory": 0.8321854156378601
+    },
+    {
+      "h": 6,
+      "mean": 0.805375,
+      "passes": 20,
+      "theory": 0.8121339112940101
+    },
+    {
+      "h": 8,
+      "mean": 0.7672083333333334,
+      "passes": 11,
+      "theory": 0.7769465478067368
+    },
+    {
+      "h": 10,
+      "mean": 0.7395416666666667,
+      "passes": 13,
+      "theory": 0.7473029922820925
+    },
+    {
+      "h": 12,
+      "mean": 0.7109583333333334,
+      "passes": 6,
+      "theory": 0.7222007618358283
+    },
+    {
+      "h": 15,
+      "mean": 0.690125,
+      "passes": 7,
+      "theory": 0.6913402643958476
+    },
+    {
+      "h": 20,
+      "mean": 0.635625,
+      "passes": 7,
+      "theory": 0.6532125769102823
+    },
+    {
+      "h": 24,
+      "mean": 0.614625,
+      "passes": 4,
+      "theory": 0.6310502783396638
+    },
+    {
+      "h": 30,
+      "mean": 0.617125,
+      "passes": 4,
+      "theory": 0.6068531179826026
+    },
+    {
+      "h": 40,
+      "mean": 0.5774583333333333,
+      "passes": 4,
+      "theory": 0.5809845962226234
+    },
+    {
+      "h": 60,
+      "mean": 0.558125,
+      "passes": 3,
+      "theory": 0.5541565541859689
+    },
+    {
+      "h": 120,
+      "mean": 0.5262916666666667,
+      "passes": 2,
+      "theory": 0.527083332389374
+    }
+  ]
+}

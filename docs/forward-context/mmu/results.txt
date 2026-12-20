@@ -1,0 +1,14 @@
+initial cells, bytes 9216 542217
+id mode budget commands used denied achieved verified
+A full 600 16 556 7 123456 1-----
+B paged 600 12 598 0 123456 1234--
+B paired full 600 12 447 5 123456 ------
+B uncapped full 100000 12 1446 0 123456 1234--
+C full 1200 9 1145 0 1-3456 1-34-6
+D paged 1200 23 817 0 123456 123456
+D paired full 1200 23 1061 9 123456 12----
+D uncapped full 100000 23 2843 0 123456 123456
+E full 2400 17 2135 0 123456 123456
+F paged 2400 22 905 0 123456 123456
+F paired full 2400 22 2262 2 123456 12345-
+F uncapped full 100000 22 2652 0 123456 123456

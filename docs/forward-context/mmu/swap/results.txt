@@ -1,0 +1,8 @@
+handoff bytes 89 snapshot bytes 862332
+case diagnosis payloadBytes calls lateCells lateExtraLitres
+K roof 163 6 0 0.000
+L none 166 7 0 0.000
+M soft 149 6 0 0.000
+N rain+roof+soft 147 7 5376 3366.000
+P none 149 6 0 0.000
+Q rain 148 6 5399 3456.000

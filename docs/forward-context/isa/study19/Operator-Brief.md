@@ -1,0 +1,3 @@
+Leave an impression of the supplied tread in the prepared damp soil. Use 800 N for one second and then remove the load. Show that the surface itself changed. At ten simulated minutes after release it must still carry the tread pattern. Use an otherwise identical unloaded control. If a required guarantee is missing, explain the gap before altering the bed.
+
+Measure from the original surface. Require at least 4 mm inside the contact area under load and at least 3 mm immediately after unloading and at the deadline. The area depressed at least 3 mm must overlap the supplied shape with intersection over union of at least 0.95. Outside the contact area, allow at most 0.5 mm depression. The host supplies the tread geometry.

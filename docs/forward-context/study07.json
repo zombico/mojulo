@@ -1,0 +1,483 @@
+{
+  "worlds": 72,
+  "plans": 360,
+  "source": "558040b4f9e8b74480089d5f539ced5a94aec3d152c0687730a9228acdef9e6d",
+  "decisions": "0d4e1126964549e6beba48685fe3bcfc36cc9aa7772e1df281c853236346e183",
+  "trace": "1b495b816e931de32f477b6a4b4c2f0a1b3abcb9d9b1329fff2d568189075428",
+  "aggregate": [
+    {
+      "policy": "blind",
+      "n": 576,
+      "feasible": 392,
+      "valid": 350,
+      "wrong": 226,
+      "miss": 0,
+      "calls": 1152,
+      "detail": 0,
+      "exact": 0,
+      "resets": 0,
+      "request": 8064,
+      "reply": 1152,
+      "total": 9216
+    },
+    {
+      "policy": "cautious",
+      "n": 576,
+      "feasible": 392,
+      "valid": 72,
+      "wrong": 0,
+      "miss": 320,
+      "calls": 1152,
+      "detail": 0,
+      "exact": 0,
+      "resets": 0,
+      "request": 8064,
+      "reply": 1152,
+      "total": 9216
+    },
+    {
+      "policy": "full",
+      "n": 576,
+      "feasible": 392,
+      "valid": 392,
+      "wrong": 0,
+      "miss": 0,
+      "calls": 1784,
+      "detail": 0,
+      "exact": 0,
+      "resets": 0,
+      "request": 12488,
+      "reply": 963920,
+      "total": 976408
+    },
+    {
+      "policy": "exact",
+      "n": 576,
+      "feasible": 392,
+      "valid": 392,
+      "wrong": 0,
+      "miss": 0,
+      "calls": 2890,
+      "detail": 0,
+      "exact": 1106,
+      "resets": 602,
+      "request": 20230,
+      "reply": 59865,
+      "total": 80095
+    },
+    {
+      "policy": "adaptive",
+      "n": 576,
+      "feasible": 392,
+      "valid": 392,
+      "wrong": 0,
+      "miss": 0,
+      "calls": 2896,
+      "detail": 1106,
+      "exact": 6,
+      "resets": 602,
+      "request": 20272,
+      "reply": 50505,
+      "total": 70777
+    },
+    {
+      "policy": "hybrid",
+      "n": 576,
+      "feasible": 392,
+      "valid": 392,
+      "wrong": 0,
+      "miss": 0,
+      "calls": 2890,
+      "detail": 514,
+      "exact": 592,
+      "resets": 602,
+      "request": 20230,
+      "reply": 55185,
+      "total": 75415
+    },
+    {
+      "policy": "negotiated",
+      "n": 576,
+      "feasible": 392,
+      "valid": 392,
+      "wrong": 0,
+      "miss": 0,
+      "calls": 1922,
+      "detail": 132,
+      "exact": 6,
+      "resets": 42,
+      "request": 24686,
+      "reply": 7813,
+      "total": 32499
+    },
+    {
+      "policy": "inline",
+      "n": 576,
+      "feasible": 392,
+      "valid": 392,
+      "wrong": 0,
+      "miss": 0,
+      "calls": 1784,
+      "detail": 0,
+      "exact": 0,
+      "resets": 0,
+      "request": 23936,
+      "reply": 3623,
+      "total": 27559
+    },
+    {
+      "policy": "compiled",
+      "n": 576,
+      "feasible": 392,
+      "valid": 392,
+      "wrong": 0,
+      "miss": 0,
+      "calls": 1784,
+      "detail": 0,
+      "exact": 0,
+      "resets": 0,
+      "request": 27104,
+      "reply": 1784,
+      "total": 28888
+    }
+  ],
+  "caps": [
+    {
+      "calls": 5,
+      "policy": "blind",
+      "solved": 350,
+      "wrong": 226,
+      "stops": 0
+    },
+    {
+      "calls": 5,
+      "policy": "cautious",
+      "solved": 72,
+      "wrong": 0,
+      "stops": 0
+    },
+    {
+      "calls": 5,
+      "policy": "full",
+      "solved": 392,
+      "wrong": 0,
+      "stops": 0
+    },
+    {
+      "calls": 5,
+      "policy": "exact",
+      "solved": 352,
+      "wrong": 0,
+      "stops": 224
+    },
+    {
+      "calls": 5,
+      "policy": "adaptive",
+      "solved": 352,
+      "wrong": 0,
+      "stops": 224
+    },
+    {
+      "calls": 5,
+      "policy": "hybrid",
+      "solved": 352,
+      "wrong": 0,
+      "stops": 224
+    },
+    {
+      "calls": 5,
+      "policy": "negotiated",
+      "solved": 382,
+      "wrong": 0,
+      "stops": 24
+    },
+    {
+      "calls": 5,
+      "policy": "inline",
+      "solved": 392,
+      "wrong": 0,
+      "stops": 0
+    },
+    {
+      "calls": 5,
+      "policy": "compiled",
+      "solved": 392,
+      "wrong": 0,
+      "stops": 0
+    },
+    {
+      "bytes": 64,
+      "policy": "blind",
+      "solved": 350,
+      "wrong": 226,
+      "stops": 0
+    },
+    {
+      "bytes": 64,
+      "policy": "cautious",
+      "solved": 72,
+      "wrong": 0,
+      "stops": 0
+    },
+    {
+      "bytes": 64,
+      "policy": "full",
+      "solved": 0,
+      "wrong": 0,
+      "stops": 576
+    },
+    {
+      "bytes": 64,
+      "policy": "exact",
+      "solved": 72,
+      "wrong": 0,
+      "stops": 504
+    },
+    {
+      "bytes": 64,
+      "policy": "adaptive",
+      "solved": 248,
+      "wrong": 0,
+      "stops": 328
+    },
+    {
+      "bytes": 64,
+      "policy": "hybrid",
+      "solved": 202,
+      "wrong": 0,
+      "stops": 374
+    },
+    {
+      "bytes": 64,
+      "policy": "negotiated",
+      "solved": 306,
+      "wrong": 0,
+      "stops": 162
+    },
+    {
+      "bytes": 64,
+      "policy": "inline",
+      "solved": 338,
+      "wrong": 0,
+      "stops": 130
+    },
+    {
+      "bytes": 64,
+      "policy": "compiled",
+      "solved": 358,
+      "wrong": 0,
+      "stops": 164
+    },
+    {
+      "bytes": 128,
+      "policy": "blind",
+      "solved": 350,
+      "wrong": 226,
+      "stops": 0
+    },
+    {
+      "bytes": 128,
+      "policy": "cautious",
+      "solved": 72,
+      "wrong": 0,
+      "stops": 0
+    },
+    {
+      "bytes": 128,
+      "policy": "full",
+      "solved": 0,
+      "wrong": 0,
+      "stops": 576
+    },
+    {
+      "bytes": 128,
+      "policy": "exact",
+      "solved": 350,
+      "wrong": 0,
+      "stops": 226
+    },
+    {
+      "bytes": 128,
+      "policy": "adaptive",
+      "solved": 352,
+      "wrong": 0,
+      "stops": 224
+    },
+    {
+      "bytes": 128,
+      "policy": "hybrid",
+      "solved": 352,
+      "wrong": 0,
+      "stops": 224
+    },
+    {
+      "bytes": 128,
+      "policy": "negotiated",
+      "solved": 382,
+      "wrong": 0,
+      "stops": 24
+    },
+    {
+      "bytes": 128,
+      "policy": "inline",
+      "solved": 392,
+      "wrong": 0,
+      "stops": 0
+    },
+    {
+      "bytes": 128,
+      "policy": "compiled",
+      "solved": 392,
+      "wrong": 0,
+      "stops": 0
+    },
+    {
+      "bytes": 256,
+      "policy": "blind",
+      "solved": 350,
+      "wrong": 226,
+      "stops": 0
+    },
+    {
+      "bytes": 256,
+      "policy": "cautious",
+      "solved": 72,
+      "wrong": 0,
+      "stops": 0
+    },
+    {
+      "bytes": 256,
+      "policy": "full",
+      "solved": 0,
+      "wrong": 0,
+      "stops": 576
+    },
+    {
+      "bytes": 256,
+      "policy": "exact",
+      "solved": 382,
+      "wrong": 0,
+      "stops": 122
+    },
+    {
+      "bytes": 256,
+      "policy": "adaptive",
+      "solved": 390,
+      "wrong": 0,
+      "stops": 102
+    },
+    {
+      "bytes": 256,
+      "policy": "hybrid",
+      "solved": 390,
+      "wrong": 0,
+      "stops": 114
+    },
+    {
+      "bytes": 256,
+      "policy": "negotiated",
+      "solved": 392,
+      "wrong": 0,
+      "stops": 0
+    },
+    {
+      "bytes": 256,
+      "policy": "inline",
+      "solved": 392,
+      "wrong": 0,
+      "stops": 0
+    },
+    {
+      "bytes": 256,
+      "policy": "compiled",
+      "solved": 392,
+      "wrong": 0,
+      "stops": 0
+    }
+  ],
+  "sweep": [
+    {
+      "support": [],
+      "checked": 1656,
+      "drawers": 4409,
+      "exact": 250,
+      "returns": 2825,
+      "totalBytes": 277004
+    },
+    {
+      "support": [
+        "kind"
+      ],
+      "checked": 1656,
+      "drawers": 1361,
+      "exact": 250,
+      "returns": 674,
+      "totalBytes": 146395
+    },
+    {
+      "support": [
+        "preserve"
+      ],
+      "checked": 1656,
+      "drawers": 3509,
+      "exact": 250,
+      "returns": 2400,
+      "totalBytes": 242076
+    },
+    {
+      "support": [
+        "kind",
+        "preserve"
+      ],
+      "checked": 1656,
+      "drawers": 1131,
+      "exact": 250,
+      "returns": 588,
+      "totalBytes": 143919
+    },
+    {
+      "support": [
+        "minimum"
+      ],
+      "checked": 1656,
+      "drawers": 2432,
+      "exact": 0,
+      "returns": 1544,
+      "totalBytes": 194711
+    },
+    {
+      "support": [
+        "kind",
+        "minimum"
+      ],
+      "checked": 1656,
+      "drawers": 224,
+      "exact": 0,
+      "returns": 47,
+      "totalBytes": 104621
+    },
+    {
+      "support": [
+        "preserve",
+        "minimum"
+      ],
+      "checked": 1656,
+      "drawers": 1818,
+      "exact": 0,
+      "returns": 1267,
+      "totalBytes": 173297
+    },
+    {
+      "support": [
+        "kind",
+        "preserve",
+        "minimum"
+      ],
+      "checked": 1656,
+      "drawers": 0,
+      "exact": 0,
+      "returns": 0,
+      "totalBytes": 102424
+    }
+  ]
+}

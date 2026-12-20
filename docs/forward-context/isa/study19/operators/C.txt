@@ -1,0 +1,16 @@
+bed/1 Required address domain for every access.
+edit/1 Required for patch and load commands.
+clock/1 Read the tick and advance time.
+height/1 Read solid elevation at a cell.
+contact/1 Select a surface patch.
+load/1 Supply normal force. Needs contact/1.
+yield/1 Pressure can deform this bed. Needs load/1.
+retention/1 Certifies residual deformation at the specified deadline. Needs yield/1.
+bed/1 provides cell.index.xz, soil.fixture
+edit/1 provides atomic.batch
+clock/1 provides advance.ticks, tick.observation
+height/1 provides solid.height.observation
+contact/1 provides contact.area
+load/1 provides normal.force, pressure
+yield/1 provides solid.displacement.above.yield
+retention/1 provides residual.displacement.fixture.600s

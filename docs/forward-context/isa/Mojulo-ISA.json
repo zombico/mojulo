@@ -1,0 +1,20 @@
+{
+  "status": "candidate 0.1",
+  "core": "mojulo/1",
+  "required": {
+    "DESCRIBE": "Return this endpoint's supported core, profiles, resources and limits.",
+    "BIND": "Require an exact core and named profile majors. Grant only the requested subset.",
+    "READ": "Project fields at one address from one committed revision without mutation."
+  },
+  "extensions": {
+    "edit/1": {"instructions":["APPLY"],"meaning":"Commit one nonempty ordered batch at an expected revision, or none."},
+    "clock/1": {"instructions":["ADVANCE"],"meaning":"Commit a positive integral number of declared ticks at an expected revision."},
+    "bytes/1": {"instructions":[],"meaning":"Charge UTF-8 JSON payload bytes after projection and normalization, before delivery or commit."},
+    "mandala/1": {"instructions":[],"meaning":"Mandala point addresses, pavilion, regional rain and softness."},
+    "water/1": {"instructions":[],"meaning":"Local depth in metres rounded to 1e-9 m and wetness in [0,1]. No transport guarantee."},
+    "lateral/1": {"instructions":[],"requires":["water/1"],"meaning":"Surface water can cross adjacent cells. Must pass the specified wet-neighbor probe."}
+  },
+  "errors":["INVALID","VERSION","UNSUPPORTED","UNBOUND","STALE","BUDGET","REJECTED","UNKNOWN"],
+  "implementationFreedom":["solver","storage","cache","transport","model","graphics API","scheduling algorithm"],
+  "unassigned":["interrupt delivery","controller installation","rendering","portable saves","source discovery","cross-provider deterministic replay"]
+}

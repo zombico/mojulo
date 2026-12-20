@@ -1,0 +1,114 @@
+{
+  "mmu01": {
+    "A": {
+      "commands": 16,
+      "exact": 16,
+      "same": 16,
+      "used": 556,
+      "oldUsed": 556
+    },
+    "B": {
+      "commands": 12,
+      "exact": 9,
+      "same": 11,
+      "used": 583,
+      "oldUsed": 598
+    },
+    "C": {
+      "commands": 9,
+      "exact": 5,
+      "same": 7,
+      "used": 1115,
+      "oldUsed": 1145
+    },
+    "D": {
+      "commands": 23,
+      "exact": 9,
+      "same": 22,
+      "used": 802,
+      "oldUsed": 817
+    },
+    "E": {
+      "commands": 17,
+      "exact": 8,
+      "same": 15,
+      "used": 2105,
+      "oldUsed": 2135
+    },
+    "F": {
+      "commands": 22,
+      "exact": 9,
+      "same": 21,
+      "used": 890,
+      "oldUsed": 905
+    }
+  },
+  "mmu02": {
+    "K": 5,
+    "L": 6,
+    "M": 5,
+    "N": 6,
+    "P": 5,
+    "Q": 5
+  },
+  "mmu03": {
+    "A": 56,
+    "B": 82,
+    "C": 111,
+    "D": 56
+  },
+  "mmu04": {
+    "fixed": 353,
+    "poll": 543,
+    "irq": 653,
+    "local": 653
+  },
+  "live": {
+    "base": {
+      "hits": 653,
+      "bytes": 105,
+      "calls": [
+        {
+          "t": 144,
+          "packet": "S0024",
+          "response": "F"
+        },
+        {
+          "t": 329,
+          "packet": "F4420",
+          "response": "S"
+        },
+        {
+          "t": 537,
+          "packet": "S0024",
+          "response": "F"
+        }
+      ]
+    },
+    "transfer": {
+      "hits": 661,
+      "bytes": 105,
+      "calls": [
+        {
+          "t": 120,
+          "packet": "S1024",
+          "response": "F"
+        },
+        {
+          "t": 335,
+          "packet": "F4420",
+          "response": "S"
+        },
+        {
+          "t": 561,
+          "packet": "S0024",
+          "response": "F"
+        }
+      ]
+    }
+  },
+  "flow": {
+    "old": 0.028327018338584094,
+    "new": 0
+  }
+}

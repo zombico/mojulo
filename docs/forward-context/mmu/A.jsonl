@@ -1,0 +1,17 @@
+{"mode":"full","budget":600}
+{"q":"get map","result":{"payload":"Original roof (5,3), alternate pads (6,-12) and (6,11). Inland z<0. Stone (0,-5), sand (1.5,-5).","left":502,"rev":0,"hit":false}}
+{"q":"get edits","result":{"payload":"rain region on/off | move x z | wait ticks (20/s) | soft region value | pour x z cubicMetres | boot x z. Regions coast,inland. Boot picks up water above 0.02 m depth and can transfer it at next contact.","left":298,"rev":0,"hit":false}}
+{"q":"do rain coast on","result":{"payload":{"ok":true},"left":287,"rev":1,"hit":false}}
+{"q":"read 5 3","result":{"payload":{"x":5,"z":3,"tick":0,"seconds":0,"roofX":5,"roofZ":3,"covered":true,"directRain":false,"wetness":0,"depthM":0,"material":"sand","softness":0.84,"sole":0,"worldMarks":0,"worldTransfers":0},"left":99,"rev":1,"hit":false}}
+{"q":"do move 6 -12","result":{"payload":{"ok":true},"left":88,"rev":2,"hit":false}}
+{"q":"read 6 -12","result":{"denied":true,"left":88,"rev":2}}
+{"q":"read 5 3","result":{"denied":true,"left":88,"rev":2}}
+{"q":"do wait 40","result":{"payload":{"ok":true},"left":77,"rev":3,"hit":false}}
+{"q":"read 5 3","result":{"denied":true,"left":77,"rev":3}}
+{"q":"do rain coast off","result":{"payload":{"ok":true},"left":66,"rev":4,"hit":false}}
+{"q":"read 5 3","result":{"denied":true,"left":66,"rev":4}}
+{"q":"do soft inland 0.35","result":{"payload":{"ok":true},"left":55,"rev":5,"hit":false}}
+{"q":"read 1.5 -5","result":{"denied":true,"left":55,"rev":5}}
+{"q":"read 0 -5","result":{"denied":true,"left":55,"rev":5}}
+{"q":"do pour 1.5 -5 0.1;boot 1.5 -5;boot 0 -5","result":{"payload":{"ok":true},"left":44,"rev":6,"hit":false}}
+{"q":"read 0 -5","result":{"denied":true,"left":44,"rev":6}}
