@@ -63,9 +63,17 @@ function spread(f, at, volume, radius) {
   }
   if (!ks.length) { const [i, j] = cellOf(f, at[0], at[1]); ks.push(j * f.nx + i); }
   if (volume >= 0) { for (const k of ks) f.fluid.d[k] += volume / A / ks.length; return volume; }
-  const have = ks.reduce((s, k) => s + f.fluid.d[k], 0) * A, take = Math.min(-volume, have);
-  if (have > 0) for (const k of ks) f.fluid.d[k] -= (f.fluid.d[k] * A / have) * take / A;
-  return -take;
+  return -withdrawLiquid(f.fluid.d, A, ks, -volume);
+}
+
+// Shared by a drain footprint and the full tray. Exact emptying leaves no
+// floating-point film. The owner clears momentum when no liquid remains.
+export function withdrawLiquid(depth, area, cells, requested) {
+  const have = cells.reduce((s, k) => s + depth[k], 0) * area;
+  const take = Math.min(requested, have);
+  if (have > 0) for (const k of cells)
+    depth[k] = take === have ? 0 : depth[k] - (depth[k] * area / have) * take / area;
+  return take;
 }
 
 export function pour(field, { at, volume, liquid = 'water', radius } = {}) {
@@ -178,7 +186,7 @@ function inGrid(f, idx, axis, from) {
   if (idx < 0 || idx >= f.nx * f.ny) return false;
   return axis === 0 ? Math.floor(idx / f.nx) === Math.floor(from / f.nx) : true;
 }
-function barrierPass(f, m, dt, t, events) {
+export function barrierPass(f, m, dt, t, events) {
   const d = f.fluid.d, A = f.cell * f.cell;
   for (const b of f.bars) {
     if (b.broken || b.up < 0 || b.down < 0) continue;
@@ -288,4 +296,11 @@ export function stepVessels(netIn, { seconds = 1, ground = null, maxDt = 0.02 } 
   }
   delete net.byId;
   return { net, ground: g, jets: [...jets.values()], events };
+}
+
+// Standalone worlds use the exact same pressure, opening and failure laws.
+// Capture the constants used by the functions, not a second implementation.
+export function liquidStepperSource(){
+  return `(()=>{const G=${G},MU_BASE=${MU_BASE},pressure=${pressure},flowOf=${flowOf};
+    return {advance:${advanceLiquid},pass:${barrierPass},withdraw:${withdrawLiquid}};})()`;
 }

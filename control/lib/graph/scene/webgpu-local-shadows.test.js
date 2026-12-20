@@ -26,7 +26,7 @@ describe('local light shadows', () => {
       expect(() => createLocalShadowMap({ device, lights })).toThrow(/dimensions|finite/)
   })
 
-  it('projects each light into six aligned faces and preserves indexed instance ranges', () => {
+  it.each([false,true])('projects each light into six aligned faces and preserves indexed instance ranges (dynamic %s)', dynamic => {
     vi.stubGlobal('GPUTextureUsage', { RENDER_ATTACHMENT: 1, TEXTURE_BINDING: 2 })
     vi.stubGlobal('GPUBufferUsage', { UNIFORM: 1, COPY_DST: 2 })
     try {
@@ -43,7 +43,7 @@ describe('local light shadows', () => {
       }
       const lights = [[2, 4, 6], [-3, 8, 1]]
       const instances = {}
-      const map = createLocalShadowMap({ device, lights, instances, resolution: 128,
+      const map = createLocalShadowMap({ device, lights, instances, dynamic, resolution: 128,
         draws: [{ indexCount: 36, count: 3, firstIndex: 10, baseVertex: 8, first: 7 }] })
       expect(device.createTexture.mock.calls[0][0].size).toEqual([128, 128, 12])
       const poses = device.queue.writeBuffer.mock.calls[0][2]
@@ -56,9 +56,16 @@ describe('local light shadows', () => {
         expect(pass.drawIndexed.mock.calls[i]).toEqual([36, 3, 10, 8, 7])
       }
       expect(device.queue.submit).toHaveBeenCalledTimes(1)
-      expect(uniforms.destroy).toHaveBeenCalledTimes(1)
+      expect(uniforms.destroy).toHaveBeenCalledTimes(dynamic ? 0 : 1)
+      if(dynamic){
+        map.refresh()
+        expect(pass.drawIndexed).toHaveBeenCalledTimes(24)
+        expect(device.createBindGroup).toHaveBeenCalledTimes(12)
+        expect(device.createTexture).toHaveBeenCalledTimes(1)
+      }
       expect(texture.destroy).not.toHaveBeenCalled()
       map.destroy()
+      expect(uniforms.destroy).toHaveBeenCalledTimes(1)
       expect(texture.destroy).toHaveBeenCalledTimes(1)
     } finally {
       vi.unstubAllGlobals()

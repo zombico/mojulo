@@ -271,7 +271,7 @@ const TIMED = !fallback && adapter.features.has('timestamp-query');
 const device = await adapter.requestDevice({ requiredFeatures: TIMED ? ['timestamp-query'] : [] });
 device.addEventListener('uncapturederror', (e) => { stats.gpuError = e.error.message; say('GPU error: ' + e.error.message); });
 // Software adapters can compute and rasterize without a GPU-backed compositor.
-const readback=SC.performance && (fallback || QS.has('readback'));
+const readback=(SC.performance || SC.aisleRig) && (fallback || QS.has('readback'));
 const ctx=canvas.getContext(readback?'2d':'webgpu');
 const format=readback?'rgba8unorm':navigator.gpu.getPreferredCanvasFormat();
 if(!readback)ctx.configure({device,format,alphaMode:'opaque'});
@@ -935,6 +935,9 @@ const FAR = CULL && QS.get('far') !== '0', FAR_AT = (QS.get('far_at') || '0.8,0.
 // --- draw
 const BLADES = Math.max(1, Math.round(DIAL('blades', 6))), TALL = DIAL('tall', 1), WIDE = DIAL('wide', 1), VERTS = BLADES * 9, SHADOW = E.sun ? (fallback && E.gardenStudy ? 2048 : E.shadowSize === 4096 ? 4096 : fallback ? 1024 : 4096) : 1, LAMPS = Math.max(32, Math.min(128, SC.lights.length)), G8 = Math.max(1, NG);
 const v3 = (a) => `vec3f(${a.map((x) => x.toFixed(5)).join(', ')})`, arr = (t, f) => `array<${t}, ${G8}>(${Array.from({ length: G8 }, (_, i) => f(GR[i])).join(', ')})`;
+// @inspection-motion
+const inspection = SC.aisleRig;
+const aisleWalk = inspection && QS.get('fly') !== '1' && inspection.walk;
 const PLANKS = SC.materials.some(m => m.plank);
 const plankWGSL = /* wgsl */`
 fn woodStep(h: u32, x: u32) -> u32 {
@@ -971,7 +974,7 @@ const G_MEAN = ${arr('vec4f', (g) => (g ? `vec4f(${g.mean.map((x) => x.toFixed(5
 const G_OWN = ${arr('vec4f', (g) => (g ? `vec4f(${lin(hex(g.colour)).map((x) => x.toFixed(5)).join(', ')}, ${g.tint === 'own' ? '1.0' : '0.0'})` : 'vec4f(0.0)'))};
 struct Lamp { p: vec4f, c: vec4f };
 ${PLANKS ? plankWGSL : ''}
-struct Mat { f: vec4f, t: vec4f, r: vec4f, factors: vec4f, emission: vec4f, finish: vec4f, cuts: array<vec4f,16> ${PLANKS ? ', plank: vec4f' : ''} };
+struct Mat { f: vec4f, t: vec4f, r: vec4f, factors: vec4f, emission: vec4f, finish: vec4f, cuts: array<vec4f,16> ${PLANKS ? ', plank: vec4f' : ''} ${inspection ? ', part: vec4f, flange: vec4f, pads: array<vec4f,3>, aisle: vec4f, areas: array<vec4f,8>' : ''} };
 @group(0) @binding(16) var windNoise: texture_2d<f32>;
 @group(0) @binding(17) var windBendT: texture_3d<f32>;
 @group(0) @binding(18) var windS: sampler;
@@ -1864,6 +1867,7 @@ fn patina(p:vec3f, normal:vec3f, edge:f32, pixel:f32) -> vec4f {
   let loss = edge*smoothstep(0.44,0.74,0.39*grit+0.24*grain+0.37*mottle+0.08*damp);
   return vec4f(damp,salt,carbon,loss);
 }
+// @inspection-surface
 @fragment fn meshF(v: V, @builtin(front_facing) front: bool) -> @location(0) vec4f {
   let gx = dpdx(v.world); let gy = dpdy(v.world); let ux = dpdx(v.uv); let uy = dpdy(v.uv);
   let tx = textureSample(matT, matS, v.uv); var tn = textureSample(matN, matS, v.uv).xyz * 2.0 - 1.0; var orm = textureSample(matO, matS, v.uv).rg;
@@ -1943,6 +1947,7 @@ fn patina(p:vec3f, normal:vec3f, edge:f32, pixel:f32) -> vec4f {
     }
   }
   let G = n;
+  // @inspection-finish
   if (mat.r.x > 0.5 && (!stone || detail)) {                               // its own normal map: the frame it lies in, off how the face and its map run across the screen
     let p2 = cross(gy, n); let p1 = cross(n, gx);
     let T = p2 * ux.x + p1 * uy.x; let Bt = p2 * ux.y + p1 * uy.y; let m = max(dot(T, T), dot(Bt, Bt));
@@ -2736,7 +2741,8 @@ const MATS = await Promise.all(SC.materials.map(async (m) => {
   const emission = (m.emissive || [0, 0, 0]).map(v => v * (p?.emissiveStrength ?? 1));
   return device.createBindGroup({ layout: matLayout, entries: [
   { binding: 0, resource: { buffer: buffer(new Float32Array([m.leaf ? 1 : 0, m.unlit ? 1 : 0, m.cutoff, m.name==="water:ford" ? 2 : m.water ? 1 : 0, m.blend ? m.alpha : 1, m.tex ? 1 : 0, m.cloud ? 1 : 0, m.rock && RELIEF && ROCK >= 0 ? +m.rock : 0, m.normal && RELIEF ? 1 : 0, m.sway || 0, m.under ? UREACH : 0, isFloor(m) ? 1 : 0,
-    p?.metallic ?? 0, p?.roughness ?? 1, p?.occlusionStrength ?? 1, p?.normalScale ?? 1, ...emission, p ? 1 : 0, finishOf(m), q?.cuts.length ?? 0, q?.metres ?? 0, m.bank ? (m.name.startsWith('geocity:sand:') ? -3 : -1) : m.lake ? -2 : q?.joint ?? 0, ...cuts, ...(PLANKS ? [m.plank?.[0] ?? 0, m.plank?.[1] ?? 0, m.plank ? 1 : 0, 0] : [])]), GPUBufferUsage.UNIFORM) } },
+    p?.metallic ?? 0, p?.roughness ?? 1, p?.occlusionStrength ?? 1, p?.normalScale ?? 1, ...emission, p ? 1 : 0, finishOf(m), q?.cuts.length ?? 0, q?.metres ?? 0, m.bank ? (m.name.startsWith('geocity:sand:') ? -3 : -1) : m.lake ? -2 : q?.joint ?? 0, ...cuts, ...(PLANKS ? [m.plank?.[0] ?? 0, m.plank?.[1] ?? 0, m.plank ? 1 : 0, 0] : []),
+    ...(inspection ? [...m.inspection, ...inspection.aisle, ...inspection.areas.flat()] : [])]), GPUBufferUsage.UNIFORM) } },
   { binding: 1, resource: (await matTexture(m.tex)).createView() }, { binding: 2, resource: matS },
   { binding: 3, resource: (await matTexture(RELIEF ? m.normal : null, 'rgba8unorm', flatN)).createView() }, { binding: 4, resource: (await matTexture(RELIEF ? (p ? p.occlusion : m.orm) : null, 'rgba8unorm')).createView() },
   { binding: 5, resource: (await matTexture(coast?.map && m.lake ? coast.map.file : RELIEF && p ? p.metallicRoughness : null, 'rgba8unorm')).createView() }] });
@@ -2874,7 +2880,7 @@ stats.puffs = NPUFF; stats.clouds = CLOUD ? CLOUD_KIND : 'none';
 // down a chain of halved copies and back up, laid over the picture; then the picture brought to the screen's range
 // Keep detail on surfaces close to hot lamps. Compress the brightest channel
 // and scale the others together so stone retains the lamp's colour.
-const roomTone = SURFACES && SC.materials.some(finishOf) && QS.get('tone') !== '0';
+const roomTone = SURFACES && (inspection || SC.materials.some(finishOf)) && QS.get('tone') !== '0';
 const inspectB = FX && device.createBuffer({ size: 16, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
 const postModule = device.createShaderModule({ code: /* wgsl */`
 @group(0) @binding(0) var t: texture_2d<f32>; @group(0) @binding(1) var s: sampler; @group(0) @binding(2) var g: texture_2d<f32>;
@@ -2886,7 +2892,7 @@ fn four(uv: vec2f, k: f32) -> vec3f { let e = k / vec2f(textureDimensions(t)); r
 @fragment fn down(o: O) -> @location(0) vec4f { return vec4f(four(o.uv, 1.0), 1.0); }
 @fragment fn up(o: O) -> @location(0) vec4f { return vec4f(four(o.uv, 0.75), 1.0); }
 @fragment fn last(o: O) -> @location(0) vec4f {
-  let c = textureSampleLevel(t, s, o.uv, 0.0).rgb + textureSampleLevel(g, s, o.uv, 0.0).rgb * ${DIAL('glow', roomTone ? 0.055 : 0.14).toFixed(3)};
+  let c = textureSampleLevel(t, s, o.uv, 0.0).rgb + textureSampleLevel(g, s, o.uv, 0.0).rgb * ${DIAL('glow', roomTone ? (inspection ? 0.11 : 0.055) : 0.14).toFixed(3)};
   if (inspection.x > 0.5) {
     let hdr = max(vec3f(0),textureSampleLevel(t,s,o.uv,0.0).rgb + 0.025*textureSampleLevel(g,s,o.uv,0.0).rgb);
     let exposed = hdr * 3.0;
@@ -4028,10 +4034,15 @@ function frame(now) {
   castPlayer?.update(now);advanceTurntable?.(dt);syncPerformance?.();
   const f = [Math.cos(yaw) * Math.cos(pitch), Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch)], r = norm(cross(f, [0, 0, 1])), up = cross(r, f);
   const sp = (keys.has('shift') ? 9 : 3.5) * dt * (cycle?cycle.state.pace:1), fl = F ? norm([f[0], f[1], 0]) : f;
-  if (keys.has('w')) for (let c = 0; c < 3; c++) eye[c] += fl[c] * sp; if (keys.has('s')) for (let c = 0; c < 3; c++) eye[c] -= fl[c] * sp;
-  if (keys.has('d')) for (let c = 0; c < 3; c++) eye[c] += r[c] * sp; if (keys.has('a')) for (let c = 0; c < 3; c++) eye[c] -= r[c] * sp;
-  if (keys.has('e')) eye[2] += sp; if (keys.has('q')) eye[2] -= sp;
-  if (walking && F && !keys.has('e') && !keys.has('q')) eye[2] = Math.max(fieldAt(eye[0], eye[1]), F.water ?? -1e6) + 1.7;
+  if (aisleWalk) {
+    if (walking) moveInAisle(eye, yaw, keys, dt, aisleWalk);
+    stats.aisle = {view:camName,at:[...eye],yaw,pitch};
+  } else {
+    if (keys.has('w')) for (let c = 0; c < 3; c++) eye[c] += fl[c] * sp; if (keys.has('s')) for (let c = 0; c < 3; c++) eye[c] -= fl[c] * sp;
+    if (keys.has('d')) for (let c = 0; c < 3; c++) eye[c] += r[c] * sp; if (keys.has('a')) for (let c = 0; c < 3; c++) eye[c] -= r[c] * sp;
+    if (keys.has('e')) eye[2] += sp; if (keys.has('q')) eye[2] -= sp;
+    if (walking && F && !keys.has('e') && !keys.has('q')) eye[2] = Math.max(fieldAt(eye[0], eye[1]), F.water ?? -1e6) + 1.7;
+  }
   const asp = canvas.width / canvas.height, t = Math.tan(YFOV / 2), near = 0.1, far = region ? Math.max(3200,basin.size*3.5) : 2000;
   const view = [r[0], up[0], -f[0], 0, r[1], up[1], -f[1], 0, r[2], up[2], -f[2], 0, -dot(r, eye), -dot(up, eye), dot(f, eye), 1];
   const proj = [1 / (t * asp), 0, 0, 0, 0, 1 / t, 0, 0, 0, 0, far / (near - far), -1, 0, 0, near * far / (near - far), 0];
@@ -4039,7 +4050,7 @@ function frame(now) {
   Uf.set([...r, t * asp], 16); Uf.set([...up, t], 20); Uf.set([...f, 0], 24); Uf.set([...eye, 0], 28); Uf.set([...grassCol, terrainLook], 56);
   if(terrainLook===3){Uf[56]*=1.84;Uf[57]*=.82;Uf[58]*=.43;}
   if(terrainLook===2){Uf[56]*=.46;Uf[57]*=.75;Uf[58]*=.68;}
-  Uf[89] = now / 1000;
+  Uf[89] = inspection && QS.has('still') ? inspection.time : now / 1000;
   tickWake?.(now);
   tickSoil?.(now,dt);
   // Keep long sightlines legible in the quarter overview. Preserve street haze below roof height.
@@ -4098,7 +4109,7 @@ function frame(now) {
     `${(stats.triangles / 1e6).toFixed(2)} M triangles a frame`,
     `${fps.toFixed(0)} frames a second at ${canvas.width} x ${canvas.height}` + (gpuMs ? `; the GPU's share ${gpuMs.toFixed(2)} ms` : ''),
     `first frame ${(stats.firstFrameMs || 0).toFixed(0)} ms, ${(stats.loadedBytes / 1048576).toFixed(2)} MB loaded`,
-    F ? 'drag to look, WASD to walk' : 'drag to look, WASD to fly, Q and E down and up'].filter(Boolean).join('\n'));
+    (F || aisleWalk) ? 'drag to look, WASD to walk' : 'drag to look, WASD to fly, Q and E down and up'].filter(Boolean).join('\n'));
   if(readback){
     window.presented=presentFrame(target,copy,w,h,stride);
     if(!QS.has("still"))window.presented.then(()=>requestAnimationFrame(frame));

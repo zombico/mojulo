@@ -1,3 +1,4 @@
+// Earth 02N · action-hero embeds the optional damp contact query in material memory. Its fixture has no retention bed.
 // Integration 2026-12-17: action-hero and kitchen-sink include both the pre-draw budget and the revised moment lighting.
 // Re-pinned 2026-12-17 (the pixel budget's verdict before the draw): the 16 fixtures played live that carry the budget
 // (controllable, controllable-lock, action-hero, controllable-shadows, cast-shadows, live-shadows-actors,

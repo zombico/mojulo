@@ -1,0 +1,156 @@
+{
+  "name": "Mojulo 4.0",
+  "revision": "02",
+  "status": "accepted",
+  "scope": "Engine track · logical ownership",
+  "sections": [
+    {
+      "id": "S",
+      "name": "Sky",
+      "phase": "authoring",
+      "owns": "Sculpture, manifestation, composition, initial material assignments and preservation intent",
+      "inputs": [
+        "creative_intent",
+        "reference",
+        "approved_edits"
+      ],
+      "outputs": [
+        "world_spec",
+        "accepted_art_direction",
+        "preservation_tests"
+      ]
+    },
+    {
+      "id": "C",
+      "name": "World coprocessor",
+      "inputs": [
+        "world",
+        "instruction",
+        "elapsed_time",
+        "world_spec",
+        "preservation_tests"
+      ],
+      "outputs": [
+        "next_world",
+        "violations"
+      ],
+      "modules": [
+        "simulation clock",
+        "motion and support",
+        "matter and contact history",
+        "structural change and collision",
+        "physical transport and exchange",
+        "preservation checks"
+      ],
+      "track": "Earth",
+      "owns": "Physical state, participants, behaviour, relationships and accumulated consequences"
+    },
+    {
+      "id": "G",
+      "name": "Graphics",
+      "inputs": [
+        "next_world",
+        "drawing_plan",
+        "view",
+        "accepted_art_direction"
+      ],
+      "outputs": [
+        "frame"
+      ],
+      "target": "WebGPU",
+      "modules": [
+        {
+          "id": "form",
+          "owns": "Visible representation, render topology and visual LOD"
+        },
+        {
+          "id": "surface",
+          "owns": "Pigment, grain, markings and visible expression of wear"
+        },
+        {
+          "id": "material_response",
+          "owns": "Roughness, reflectance and transmission"
+        },
+        {
+          "id": "illumination",
+          "owns": "Depiction of sun, lamps, emission and indirect light"
+        },
+        {
+          "id": "visibility",
+          "owns": "Occlusion, shadows and reflection"
+        },
+        {
+          "id": "medium",
+          "owns": "Optical effects of atmosphere, fog and suspended matter"
+        },
+        {
+          "id": "capture",
+          "owns": "Lens, exposure, tone and output transform"
+        }
+      ],
+      "plan": {
+        "inputs": [
+          "accepted_art_direction",
+          "available_bindings",
+          "quality_constraints"
+        ],
+        "evidence": [
+          "available",
+          "packed",
+          "bound",
+          "executed",
+          "measured"
+        ],
+        "require": [
+          "owner",
+          "inputs",
+          "consumer",
+          "fallback",
+          "review",
+          "invariants"
+        ]
+      },
+      "owns": "Read-only depiction of an observed world revision"
+    }
+  ],
+  "connections": [
+    {
+      "source": "S.world_spec",
+      "destination": "C.world_spec",
+      "access": "initialization or explicit edit"
+    },
+    {
+      "source": "S.preservation_tests",
+      "destination": "C.preservation_tests",
+      "access": "read-only"
+    },
+    {
+      "source": "S.accepted_art_direction",
+      "destination": "G.accepted_art_direction",
+      "access": "read-only"
+    },
+    {
+      "source": "C.next_world",
+      "destination": "C.world",
+      "access": "next tick"
+    },
+    {
+      "source": "C.next_world",
+      "destination": "G.next_world",
+      "access": "read-only"
+    }
+  ],
+  "invariants": [
+    "C can run without G.",
+    "Rendering a view leaves its world revision unchanged.",
+    "Drawing plans cannot write simulation state.",
+    "Match tick commands when comparing physical histories.",
+    "An unavailable effect is reported explicitly.",
+    "Sky is an authoring boundary. A running world requires no authoring session.",
+    "Record explicit physical edits against a world revision. Preserve unaffected identity and history.",
+    "Earth owns changes to support, collision, material inventories and participant state. Keep physical interventions separate from art direction.",
+    "Report preservation violations before a repair. A new physical intervention is an explicit input.",
+    "Visual LOD, exposure and style cannot change physical material, simulation exposure or collision."
+  ],
+  "evidence": "Earth-Relations.md"
+}

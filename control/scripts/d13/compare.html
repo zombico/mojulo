@@ -1,0 +1,30 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Earth D13 · Packing house</title>
+<style>
+*{box-sizing:border-box}body{background:#161917;color:#ede8dc;font:15px/1.5 system-ui;margin:0 auto;padding:3vh 4vw;max-width:1610px}header,nav,footer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}b,small{color:#dec598;font:600 12px monospace;letter-spacing:1.5px}h1{font:normal clamp(28px,4vw,46px) Georgia;margin:4px 0 14px}select,button{background:#282e2b;color:inherit;border:1px solid #525950;padding:9px;border-radius:6px;font:inherit;cursor:pointer}main{position:relative;aspect-ratio:16/9;margin:14px 0;--x:48%;touch-action:pan-y;cursor:ew-resize}img{position:absolute;width:100%;height:100%;pointer-events:none}#left{clip-path:inset(0 calc(100% - var(--x)) 0 0)}i{position:absolute;top:0;height:100%;left:var(--x);border-left:2px solid white;filter:drop-shadow(0 1px 2px #222)}i:after{content:'↔';position:absolute;top:50%;background:#fff;color:#222;border-radius:50%;padding:4px 9px;transform:translate(-50%,-50%)}input{accent-color:#e6c487;flex:1;min-width:36px;width:60px}p{max-width:800px;color:#cdcfc5}button:hover{background:#465046}select{max-width:100%}</style>
+<header><b>MOJULO &nbsp; / &nbsp; EARTH D13</b><small>WEBGPU &nbsp; · &nbsp; 60 s</small></header><h1>After the rain</h1>
+<nav><select id=test aria-label="Comparison"><option>01　Full pass</option><option>02　Materials alone</option><option>03　Lighting and reflection</option><option>04　Generated reference</option><option>05　Wet original and dry copy</option><option>06　Water retention</option><option>07　Roof restored</option></select>
+<select id=scene aria-label="Camera"><option>Cargo</option><option>Window</option><option>Landing</option></select></nav>
+<main><img id=right alt="Finished surface"><img id=left alt="Control"><i></i></main>
+<footer><button id=a></button><input type=range min=0 max=100 value=48 aria-label="Reveal control"><button id=b></button></footer><p></p>
+<script>
+const pics=PICTURES_HERE
+const $=q=>document.querySelector(q),test=$('#test'),scene=$('#scene'),stage=$('main'),slider=$('input')
+function load(){
+ const t=test.selectedIndex
+ for(let o of scene.options)o.disabled=t>=3&&o.index!==(t===4?2:0)
+ if(scene.selectedOptions[0].disabled)scene.selectedIndex=t===4?2:0
+ const cam=scene.value
+ const shot=(m,c=0,s=4)=>pics[cam+'-'+c+'-'+s+'-'+m+'-0']
+ $('#left').src=[shot(5),shot(5),shot(6),pics.ref,shot(0,1),shot(1),shot(0)][t]
+ $('#right').src=t===6?shot(0,2,5):shot(t===1?6:0)
+ $('#a').textContent=['D10','D10','Materials','Reference','Dry copy','Retention','Move · 60 s'][t]
+ $('#b').textContent=['D13','Materials','D13','WebGPU','Original','D13','Roof · 80 s'][t]
+ $('small').textContent=t===3?'IMAGEGEN × WEBGPU':t===6?'WEBGPU · TWO HISTORIES':'WEBGPU · 60 s'
+ $('p').textContent=['Drag to compare the original finish and D13 on the same geometry. Switch cameras to inspect the wall and the lid from closer in.','Both sides use the D10 lighting. Look at the iron corners, worn rails, pores and chipped mortar. These are procedural surface details.','Both sides use the same D13 materials. The right side adds directional window light, contact contrast, atmosphere and a planar reflection on the wet paving.','Left is the generated art target. Right is the WebGPU capture. Small changes in the reference geometry are visible at the seams. The renderer uses no pixels from the reference.','Both crates occupy the same spot at the same time. Only the original brings 3 mm of retained water from the shelf.','Cyan shows stored moisture. The material controls its visible sheen. The bright bands of covered stone remain dry.','Two independent histories. On the right the roof was restored at 60 s and the crate stayed on the rack. After another 20 s under shelter the lid retains 2 mm.'][t]
+ set(48)
+}
+function set(x){slider.value=x;stage.style.setProperty('--x',slider.value+'%')}
+stage.onpointerdown=e=>{stage.setPointerCapture(e.pointerId);drag(e)}
+function drag(e){if(stage.hasPointerCapture(e.pointerId))set(100*(e.clientX-stage.getBoundingClientRect().left)/stage.clientWidth)}
+stage.onpointermove=drag;slider.oninput=()=>set(slider.value);$('#a').onclick=()=>set(100);$('#b').onclick=()=>set(0);scene.onchange=test.onchange=load;load()
+</script></html>

@@ -109,7 +109,7 @@ export function mountMemoryRuntime(strider,host,actors,animals){
       // The beach has its own swash and silt solver. Transfer wetness without
       // overlaying a second water effect on it.
       const sea=sand?.waterAt?.(x,y,born);
-      if(sea!=null && sea>z)wetUntil=born+5;
+      if((sea!=null && sea>z)||sand?.dampAt?.(x,y,z))wetUntil=born+5;
       const pressed=snow?.plant?.(f,now)||sand?.plant?.(f,now);
       if(pressed)return;
       const ground=host.__mojTerrain?.kernel?.groundAt?.(x,y);

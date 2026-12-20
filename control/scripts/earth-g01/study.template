@@ -1,0 +1,106 @@
+<!doctype html><html lang="en"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Earth G01 · Limestone gorge</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f1e9;color:#1c3436;font:15px/1.45 system-ui}main{max-width:1420px;margin:auto;padding:24px 3vw}header,small,.tag,output{font:12px/1.5 monospace;text-transform:uppercase;letter-spacing:.075em}header,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}header{padding-bottom:12px;border-bottom:1px solid #acb4ad}h1,h2{font:normal 40px/1.03 Georgia;margin:20px 0 8px}p{margin:8px 0 14px;color:#455955;max-width:780px}h2{font-size:25px}nav{justify-content:start;gap:5px}button,select{font:inherit;background:transparent;color:inherit;border:1px solid #9dada6;border-radius:5px;padding:7px 12px;cursor:pointer}button[aria-pressed=true]{background:#163f40;border-color:#163f40;color:white}button:hover{border-color:#183e3e}.grid{display:grid;grid-template-columns:1.42fr 1fr;gap:22px;margin:18px 0}section{min-width:0}figure{margin:10px 0;position:relative;overflow:hidden;aspect-ratio:1672/941;background:#ddd9ce;cursor:ew-resize;touch-action:none}img{width:100%;position:absolute;inset:0}#boundary{height:100%;position:absolute;left:50%;width:2px;background:#125d56}#boundary:before{content:'↔';position:absolute;top:48%;left:-15px;border-radius:50%;background:#184b48;color:white;padding:5px 9px}label{display:flex;align-items:center;gap:9px}input{flex:1;accent-color:#165c54;min-width:50px}.tag{position:absolute;top:10px;left:10px;background:#163635e6;color:white;padding:5px 9px;border-radius:3px}.end{left:auto;right:10px}.panel{background:#122f33;color:#f2f5ea;padding:15px;border-radius:6px}.panel select{background:#183a3d;font-size:14px}canvas{display:block;width:100%;cursor:crosshair;margin:12px 0 6px;touch-action:none}output{display:block;min-height:55px;color:#f7cd97;text-transform:none;letter-spacing:0}.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;border-block:1px solid #bac3b9;padding:14px 0}strong{font:27px Georgia;display:block}.muted{color:#a6c8c0;letter-spacing:0;text-transform:none}.note{font-size:14px}a{color:#174b46}footer{margin:20px 0;font:13px/1.65 system-ui;color:#506461} @media(max-width:850px){.grid{grid-template-columns:1fr}.metrics{grid-template-columns:1fr 1fr}h1{font-size:33px}button{padding:6px 8px;font-size:13px}main{padding:15px}output{min-height:80px}}
+</style>
+<main>
+<header><b>MOJULO &nbsp; / &nbsp; EARTH G01</b><span>SKY S02C &nbsp; · &nbsp; SEED 1745</span></header>
+<h1>Where does the gorge recede?</h1>
+<p>Move the spray upstream and compare the same rock after twelve wet–dry cycles. All surfaces have dried. Recession is an experimental proxy. The clay shader is Sky’s original.</p>
+<nav id=trials><button>Spray at 9 m</button><button>Spray at 55 m</button><button>One long soak</button><button>Retention alone</button><button>Dry control</button></nav>
+<div class=grid>
+<section>
+<nav id=cameras><button>Entrance</button><button>Arch approach</button><button id=field>Loss only</button><button id=flip>Show baseline</button></nav>
+<figure><img alt="After exposure" id=changed><img alt="Frozen baseline" id=base><span id=boundary></span><span class=tag id=l>Before</span><span class="tag end" id=r>After</span></figure>
+<label>After<input type=range min=0 max=100 value=25 aria-label="Baseline coverage">Before</label>
+<p class=note id=reading></p></section>
+<section class=panel>
+<div class=row><small>Surface field</small><select aria-label="Surface data"><option>Permanent loss</option><option>Exposure</option><option>Joint prior</option><option>Bed prior</option><option>Failure onset</option><option>Final moisture</option></select></div>
+<canvas width=900 height=510></canvas><small class=muted id=scale></small>
+<output></output>
+<small class=muted>Unfolded by upstream distance. Select a sample to inspect. The horizontal strips are separate surface charts.</small>
+</section></div>
+<div class=metrics></div>
+<h2 id=finding></h2><p id=meaning></p>
+<footer>Route audit &nbsp; / &nbsp; 1,401 centreline samples · 140 m each way · 9 lateral checks · 0 missing supports · 0 blocked coordinates.<br>Waterline band ±0.3 m. The static river supplies no flow. The test uses Rupa sandstone as a strength proxy. No fracture propagation or limestone dissolution is simulated.</footer>
+</main>
+<script>
+const images=PICTURES, data=FIELD_DATA, report=REPORT_DATA;
+for(const k in images){
+ const raw=atob(images[k].split(',')[1]),bytes=new Uint8Array(raw.length);
+ for(let j=0;j<bytes.length;j++)bytes[j]=raw.charCodeAt(j);
+ images[k]=URL.createObjectURL(new Blob([bytes],{type:'image/png'}))
+}
+const el=s=>document.querySelector(s), canvas=el('canvas'),g=canvas.getContext('2d'),range=el('input');
+let run='near',cam='0',index=0,points=[];
+const names=['near','far','single','native','dry'];
+function split(x){
+ range.value=x;el('#base').style.clipPath='inset(0 '+(100-x)+'% 0 0)';el('#boundary').style.left=x+'%';
+ el('#l').hidden=x<22;el('#r').hidden=x>78;el('#flip').textContent=x==100?'Show result':'Show baseline';
+}
+range.oninput=()=>split(+range.value);
+el('#flip').onclick=()=>split(+range.value===100?0:100)
+function slide(e){if(projected)return;const b=el('figure').getBoundingClientRect();split(Math.round(100*Math.min(1,Math.max(0,(e.clientX-b.left)/b.width))))}
+el('figure').onpointerdown=e=>{e.target.setPointerCapture(e.pointerId);slide(e)};
+el('figure').onpointermove=e=>{if(e.buttons)slide(e)};
+const fields=['0 to 30 proxy mm · brighter means more loss','0 to 1 · incident spray fraction','0 to 1 · inherited joint weight, clipped','0 to 1 · inherited bedding weight, clipped','First crossing · brighter means earlier','0 mm held at tick 576 on all samples'];
+function values(a){
+ const k=run==='far'?10:7,changed=run==='near'||run==='far';
+ const weight=run==='dry'?0:a[k],step=changed?a[k+1]:0,loss=changed?a[k+2]:0;
+ return [loss/30,weight,a[6],a[5],step?1-step/640:0,0,step,loss]
+}
+function probe(i){
+ const a=data[i],v=values(a);
+ el('output').textContent='#'+i+' · '+['Wall','Shelf','Face'][a[0]]+' · xyz ('+a.slice(2,5).join(', ')+') m  /  Source '+v[1].toFixed(3)+' · failure '+(v[6]?'step '+v[6]:'none')+' · loss '+v[7].toFixed(2)+' proxy mm';
+}
+const colours=Array.from({length:256},(_,i)=>'rgb('+(70+185*i/255)+','+(97+114*i/255)+','+(95+30*i/255)+')');
+function draw(){
+ const mode=el('select').selectedIndex;
+ const centre=run==='far'?55:9;
+ const low=centre-12,hi=centre+12;
+ g.fillStyle='#122f33';g.fillRect(0,0,900,510);points=[];
+ let best=-1,peak=-1,river=[];
+ g.font='20px monospace';
+ for(let [j,txt] of ['Wall','Shelf','Face'].entries()){
+  g.fillStyle='#b9d6cd';g.fillText(txt,0,[118,290,420][j])
+ }
+ for(let i=0;i<data.length;i++){
+  const a=data[i],kind=a[0],z=a[4];
+  if(z<low||z>hi)continue;
+  const x=101+(z-low)*32.5,y=kind===0?18+(17-a[3])*9:kind===1?224+a[1]*2:362+a[1]*5;
+  const v=values(a),q=Math.min(1,v[mode]);if(v[7]>peak){best=i;peak=v[7]}
+  points.push([x,y,i]);
+  g.fillStyle=q?colours[Math.round(q*255)]:'#2b4b4e';
+  g.fillRect(x-2,y-1,kind===0?4:6.6,kind===2?5.2:2.2);
+  if(kind===2&&Math.abs(a[3])<.16){river.push([x,y])}
+ }
+ g.fillStyle='#74bbcf';for(const [x,y] of river)g.fillRect(x,y,3,2);
+ g.fillStyle='#b9d6cd';g.textAlign='center';for(let j=0;j<5;j++)g.fillText((low+6*j)+' m',101+j*195,496);g.textAlign='start';
+ el('#scale').textContent=fields[mode]+' · blue marks river height';
+ probe(best);
+}
+canvas.onpointermove=canvas.onpointerdown=e=>{
+ const b=canvas.getBoundingClientRect(),x=(e.clientX-b.left)/b.width*900,y=(e.clientY-b.top)/b.height*510;
+ let min=Infinity,k;for(const [u,v,i] of points){const d=(u-x)**2+(v-y)**2;if(d<min){min=d;k=i}}probe(k)
+};
+el('select').onchange=draw;
+let projected=false;
+el('#field').onclick=()=>{projected=!projected;show()}
+function show(){
+ const s=report.stats[run],i=names.indexOf(run),active=i<2;
+ el('#base').src=images['dry'+cam];el('#changed').src=images[(active?run:'dry')+cam];
+ el('#reading').textContent=cam==='2'&&run==='near'?'The entrance changes are behind this camera. Both arch frames are identical.':active?'Drag the divider or toggle the full frame. Recession is shown at its modelled size.':'No permanent change. The matched dry frame represents both sides.';
+ el('.metrics').innerHTML=[[s.n.toLocaleString(),'Changed samples'],[(s.max*1000).toFixed(2)+' mm','Max proxy loss'],[s.z===null?'—':s.z.toFixed(2)+' m','Loss-weighted z'],['0 mm','Final moisture']].map(([a,b])=>'<div><strong>'+a+'</strong><small>'+b+'</small></div>').join('');
+ el('#field').setAttribute('aria-pressed',projected);
+ for(const a of ['#flip','label','#base','#boundary','#l','#r'])el(a).style.display=projected?'none':'';
+ if(projected){
+   el('#changed').src=images[active?'loss'+run+cam:'lossnear2'];
+   el('#reading').textContent='Loss projected on the original surface. Black = 0, white = 30 proxy mm. '+(!active?'No loss.':cam==='2'&&run==='near'?'All affected geometry is behind this camera.':'');
+ }
+ el('#finding').textContent=['The wall and shelf both respond.','Wear moves, but the wall stays intact.','Equal dose, different history.','Retention alone removes no rock.','The baseline holds.'][i];
+ el('#meaning').textContent=['The new fatigue rule selects 920 wall, 592 shelf and 153 edge samples. Removing joint and bedding weakness still leaves 1,190 crossings. Sky supplied the pattern of weakness.','The source moved 46 m upstream. Only the shelf and its face crossed the threshold. No waterline sample failed in either run.','One 48-second pulse supplies the same incident dose as twelve four-second pulses. The store saturates once. This model counts completed drying excursions.','The original water store fills and empties. Persistent geometry change requires the added failure and removal model.','Every existing groove predates this run. No exposure and no loss.'][i];
+ document.querySelectorAll('#trials button').forEach((b,k)=>b.setAttribute('aria-pressed',i===k));
+ document.querySelectorAll('#cameras button:not([id])').forEach((b,k)=>b.setAttribute('aria-pressed',+cam===k*2));draw();split(+range.value)
+}
+document.querySelectorAll('#trials button').forEach((b,i)=>b.onclick=()=>{run=names[i];show()});
+document.querySelectorAll('#cameras button:not([id])').forEach((b,i)=>b.onclick=()=>{cam=String(i*2);show()});show()
+</script></html>

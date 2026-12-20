@@ -1,3 +1,8 @@
+import {earthMeter} from '../../lib/graph/scene/earth-study.js';
+import {roleViewer} from '../../lib/graph/scene/webgpu-roles.js';
+import {withDepiction} from '../../lib/graph/scene/webgpu-depiction.js';
+import {moveInAisle} from '../../lib/graph/scene/inspection/aisle.js';
+import {withParticipants} from '../../lib/graph/scene/participant-viewer.js';
 import { withLocalShadows } from '../../lib/graph/scene/webgpu-local-shadows.js';
 import { actorViewer } from '../../lib/graph/scene/webgpu-cast.js';
 import {waterRuntime} from '../../lib/graph/rupa/water-field.js';
@@ -6,7 +11,7 @@ import {kitSource} from './soil.mjs';
 import { readFileSync, writeFileSync, readdirSync, lstatSync } from 'node:fs';
 import { join } from 'node:path';
 
-export function writePage(root,selection,output,taiji = {},seasons=false,environment,localShadows){
+export function writePage(root,selection,output,taiji = {},seasons=false,environment,localShadows,inspection=false,walk=false,transformViewer){
 const names = [...new Set((selection || "").split(","))];
 if (!output || names.some(name => !/^[\w-]+$/.test(name))) throw Error('usage: node standalone.mjs <root> <pack-name[,other]> <output.html>');
 const files = { 'packs/index.json': Buffer.from(JSON.stringify(names)).toString('base64') };
@@ -27,7 +32,35 @@ for (const name of names) {
   }
 }
 let viewer = actorViewer(readFileSync(new URL('./geocube.html', import.meta.url), 'utf8'));
+if (transformViewer) viewer = transformViewer(viewer);
 viewer = withLocalShadows(viewer, localShadows);
+const memory=walk?.earthStudy==='retention'?'retention':walk?.earthStudy==='memory';
+if(memory==='retention'&&!walk.apron?.retention)throw Error('Missing retention bed');
+const earth=memory||walk?.earthStudy===true;
+if(earth&&(!walk.depictionStudy||walk.roleDepiction?.axes!==true||walk.roleDepiction.adaptive||walk.roleDepiction.initial!==undefined))
+  throw Error('Earth study requires fixed Challenger, fine form and full light');
+if(walk)viewer=withParticipants(viewer,!!walk.apron,walk.independentStudy===true,earth?earthMeter(memory):undefined,!!walk.apron?.retention);
+if(walk?.roleDepiction && walk.depictionStudy!==true)throw Error('Role direction requires the depiction study');
+if(walk?.depictionStudy===true){
+  if(!walk.apron||!walk.independentStudy||!localShadows)throw Error("Depiction study requires an independent tray and local lighting");
+  let direction;
+  if(walk.roleDepiction){
+    const scene=JSON.parse(Buffer.from(files['packs/'+names[0]+'/scene.json'],'base64'));
+    direction=roleViewer(scene,walk.roleDepiction);
+  }
+  const study=earth?null:walk.roleDepiction?.adaptive?'02K':walk.roleDepiction?.axes?'02J':undefined;
+  viewer=withDepiction(viewer,direction,study);
+}
+if(inspection){
+  if(!localShadows) throw Error('Inspection requires local lighting');
+  viewer=viewer.replace('// @inspection-motion',()=>moveInAisle.toString());
+  for(const slot of ['surface','finish']){
+    const key='// @inspection-'+slot;
+    if(!viewer.includes(key))throw Error('Missing inspection hook '+slot);
+    const shader=readFileSync(new URL('../../lib/graph/scene/inspection/inspection-'+slot+'.wgsl',import.meta.url),'utf8');
+    viewer=viewer.replace(key,()=>shader);
+  }
+}
 if(environment){
   const {patch}=environment;
   viewer=viewer.replace('const terrainOptions=null;',()=> 'const terrainOptions='+JSON.stringify(environment)+';');
