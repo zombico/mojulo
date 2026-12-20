@@ -1,0 +1,1242 @@
+{
+ "j": {
+  "draft": {
+   "*": [
+    -3,
+    -2,
+    0.91,
+    0.96,
+    0.09,
+    0.1
+   ],
+   "south": [
+    9,
+    5,
+    1.14,
+    1.08,
+    0.14,
+    0.26
+   ],
+   "middle": [
+    17,
+    7,
+    1.2,
+    1.08,
+    0.12,
+    0.24
+   ],
+   "north": [
+    11,
+    3,
+    1.12,
+    1.04,
+    0.13,
+    0.23
+   ],
+   "arcade": [
+    6,
+    6,
+    1.15,
+    1.13,
+    0.22,
+    0.22
+   ],
+   "stock": [
+    8,
+    7,
+    1.19,
+    1.16,
+    0.24,
+    0.35
+   ],
+   "roof undercroft": [
+    -10,
+    -4,
+    0.81,
+    1.04,
+    0.13,
+    0.22
+   ],
+   "market": [
+    2,
+    4,
+    0.96,
+    1.06,
+    0.13,
+    0.26
+   ],
+   "bridge": [
+    8,
+    3,
+    0.9,
+    0.94,
+    0.12,
+    0.22
+   ],
+   "plaza ascent terrace": [
+    9,
+    5,
+    1.05,
+    1.02,
+    0.13,
+    0.15
+   ],
+   "belfry": [
+    24,
+    10,
+    1.25,
+    1.22,
+    0.29,
+    0.19
+   ],
+   "cascade": [
+    5,
+    -5,
+    0.79,
+    0.79,
+    0.01,
+    0.04
+   ],
+   "river": [
+    -5,
+    -8,
+    1.06,
+    0.85,
+    0.02,
+    0.07
+   ],
+   "karst lip": [
+    5,
+    -6,
+    0.75,
+    0.77,
+    0.03,
+    0.06
+   ],
+   "buttress apron": [
+    -8,
+    -5,
+    0.91,
+    0.93,
+    0.08,
+    0.16
+   ],
+   "bank": [
+    -6,
+    -3,
+    0.83,
+    0.93,
+    0.11,
+    0.18
+   ]
+  },
+  "draftNote": "Pool golden light under the middle canopy and sharpen the crates to draw visitors into the market. Cool, softened cliffs and a shaded river frame a pale bridge. Repeat the market gold in a crisp, luminous tower above the crossing.",
+  "final": {
+   "*": [
+    -3,
+    -2,
+    0.91,
+    0.96,
+    0.09,
+    0.1
+   ],
+   "south": [
+    9,
+    5,
+    1.14,
+    1.08,
+    0.14,
+    0.26
+   ],
+   "middle": [
+    13,
+    5,
+    1.13,
+    1.08,
+    0.12,
+    0.24
+   ],
+   "north": [
+    11,
+    3,
+    1.12,
+    1.04,
+    0.13,
+    0.23
+   ],
+   "arcade": [
+    6,
+    6,
+    1.15,
+    1.13,
+    0.22,
+    0.22
+   ],
+   "stock": [
+    8,
+    7,
+    1.19,
+    1.16,
+    0.24,
+    0.35
+   ],
+   "roof undercroft": [
+    -10,
+    -4,
+    0.81,
+    1.04,
+    0.13,
+    0.22
+   ],
+   "bridge": [
+    8,
+    3,
+    0.9,
+    0.94,
+    0.1,
+    0.14
+   ],
+   "plaza": [
+    5,
+    2,
+    1.1,
+    1.04,
+    0.12,
+    0.16
+   ],
+   "ascent terrace": [
+    10,
+    4,
+    0.99,
+    1.02,
+    0.13,
+    0.15
+   ],
+   "belfry": [
+    18,
+    7,
+    1.16,
+    1.18,
+    0.24,
+    0.19
+   ],
+   "cascade": [
+    5,
+    -5,
+    0.79,
+    0.79,
+    0.01,
+    0.04
+   ],
+   "river": [
+    -5,
+    -8,
+    1.06,
+    0.85,
+    0.02,
+    0.07
+   ],
+   "karst lip": [
+    5,
+    -6,
+    0.75,
+    0.77,
+    0.03,
+    0.06
+   ],
+   "buttress apron": [
+    -8,
+    -5,
+    0.91,
+    0.93,
+    0.08,
+    0.16
+   ],
+   "bank": [
+    -6,
+    -3,
+    0.83,
+    0.93,
+    0.11,
+    0.18
+   ]
+  },
+  "finalNote": "Temper the brightest gold to preserve folds and tower detail. Keep the crates richly textured, then let the eye rest on quieter bridge planks. A slightly richer plaza sets off the maple before the steps pick up the light toward the bell."
+ },
+ "q": {
+  "draft": {
+   "*": [
+    -6,
+    -2,
+    1.06,
+    1.06,
+    0.12,
+    0.17
+   ],
+   "karst lip buttress apron": [
+    -17,
+    -8,
+    1.09,
+    0.88,
+    0.06,
+    0.1
+   ],
+   "south north": [
+    4,
+    7,
+    1.23,
+    0.94,
+    0.18,
+    0.78
+   ],
+   "middle": [
+    10,
+    2,
+    1.16,
+    1,
+    0.15,
+    0.7
+   ],
+   "arcade": [
+    22,
+    9,
+    1.42,
+    1.13,
+    0.21,
+    0.41
+   ],
+   "stock": [
+    25,
+    8,
+    1.45,
+    1.25,
+    0.22,
+    0.53
+   ],
+   "roof": [
+    4,
+    -4,
+    0.92,
+    1.15,
+    0.13,
+    0.26
+   ],
+   "market": [
+    1,
+    4,
+    1,
+    1.03,
+    0.1,
+    0.44
+   ],
+   "bridge": [
+    7,
+    0,
+    0.82,
+    1.05,
+    0.14,
+    0.27
+   ],
+   "plaza": [
+    2,
+    3,
+    1.22,
+    1.1,
+    0.11,
+    0.34
+   ],
+   "ascent terrace": [
+    9,
+    5,
+    1.1,
+    1.12,
+    0.18,
+    0.25
+   ],
+   "belfry": [
+    28,
+    11,
+    1.44,
+    1.31,
+    0.26,
+    0.39
+   ],
+   "cascade": [
+    5,
+    -5,
+    1,
+    1.08,
+    0.04,
+    0.2
+   ],
+   "river": [
+    -12,
+    -7,
+    1.22,
+    1,
+    0.05,
+    0.19
+   ]
+  },
+  "draftNote": "Cool the gorge into blue shadow. Let patterned ochre cloth and warmer wood draw visitors into the stalls, then ease the texture across the pale bridge. Give the tower the strongest golden light against the darkened rock.",
+  "final": {
+   "*": [
+    -6,
+    -2,
+    1.06,
+    1.06,
+    0.1,
+    0.08
+   ],
+   "karst lip buttress apron": [
+    -17,
+    -8,
+    1.09,
+    0.88,
+    0.06,
+    0.1
+   ],
+   "south north": [
+    4,
+    7,
+    1.23,
+    0.94,
+    0.18,
+    0.46
+   ],
+   "middle": [
+    10,
+    2,
+    1.16,
+    1,
+    0.15,
+    0.39
+   ],
+   "arcade": [
+    17,
+    8,
+    1.32,
+    1.13,
+    0.21,
+    0.41
+   ],
+   "stock": [
+    25,
+    8,
+    1.45,
+    1.25,
+    0.22,
+    0.53
+   ],
+   "roof": [
+    4,
+    -4,
+    0.92,
+    1.15,
+    0.13,
+    0.26
+   ],
+   "market": [
+    1,
+    4,
+    1,
+    1.03,
+    0.1,
+    0.44
+   ],
+   "bridge": [
+    7,
+    0,
+    0.82,
+    1.05,
+    0.14,
+    0.27
+   ],
+   "plaza": [
+    2,
+    3,
+    1.22,
+    1.1,
+    0.11,
+    0.34
+   ],
+   "ascent terrace": [
+    9,
+    5,
+    1.1,
+    1.12,
+    0.18,
+    0.25
+   ],
+   "belfry": [
+    21,
+    8,
+    1.35,
+    1.31,
+    0.26,
+    0.39
+   ],
+   "cascade": [
+    5,
+    -5,
+    1,
+    1.08,
+    0.04,
+    0.2
+   ],
+   "river": [
+    -12,
+    -5,
+    1.08,
+    1,
+    0.05,
+    0.19
+   ]
+  },
+  "finalNote": "Soften the awning stripes to reveal the pottery and lanterns beneath them. Deepen the timber and temper the turquoise water. Preserve the glow of the belfry while returning some blue to its roof and detail to the sunlit stone."
+ },
+ "m": {
+  "draft": {
+   "*": [
+    0,
+    -2,
+    0.92,
+    1,
+    0.04,
+    0.07
+   ],
+   "karst": [
+    -5,
+    -9,
+    0.78,
+    0.8,
+    0,
+    0.025
+   ],
+   "bank apron buttress lip": [
+    -4,
+    -4,
+    0.97,
+    0.96,
+    0.035,
+    0.13
+   ],
+   "river": [
+    -7,
+    -9,
+    1.04,
+    0.91,
+    0,
+    0.08
+   ],
+   "cascade": [
+    -9,
+    -3,
+    0.86,
+    0.9,
+    0,
+    0
+   ],
+   "roof": [
+    6,
+    1,
+    0.94,
+    1.09,
+    0.09,
+    0.32
+   ],
+   "arcade": [
+    24,
+    8,
+    1.18,
+    1.23,
+    0.12,
+    0.21
+   ],
+   "stock": [
+    22,
+    9,
+    1.15,
+    1.22,
+    0.15,
+    0.38
+   ],
+   "south north": [
+    23,
+    5,
+    1.04,
+    1.15,
+    0.115,
+    0.4
+   ],
+   "middle": [
+    22,
+    1,
+    0.91,
+    1.1,
+    0.11,
+    0.38
+   ],
+   "market plaza": [
+    9,
+    6,
+    1,
+    1.07,
+    0.07,
+    0.22
+   ],
+   "bridge": [
+    10,
+    5,
+    0.92,
+    0.95,
+    0.055,
+    0.14
+   ],
+   "maple": [
+    10,
+    4,
+    1.1,
+    1.02,
+    0.035,
+    0.08
+   ],
+   "ascent terrace": [
+    9,
+    6,
+    1,
+    1.12,
+    0.07,
+    0.13
+   ],
+   "belfry": [
+    30,
+    15,
+    1.32,
+    1.3,
+    0.18,
+    0.19
+   ]
+  },
+  "draftNote": "Warm light under the eaves reveals goods and lanterns. Alternating saffron and honey cloth leads to a quieter crossing. Cool, softly textured cliffs set off the maple and a last glint of gold on the tower.",
+  "final": {
+   "*": [
+    0,
+    -2,
+    0.92,
+    1,
+    0.04,
+    0.07
+   ],
+   "karst": [
+    -5,
+    -6,
+    0.78,
+    0.8,
+    0,
+    0.025
+   ],
+   "bank apron buttress lip": [
+    -4,
+    -4,
+    0.97,
+    0.96,
+    0.035,
+    0.13
+   ],
+   "river": [
+    -7,
+    -9,
+    1.04,
+    0.91,
+    0,
+    0.08
+   ],
+   "cascade": [
+    -9,
+    -3,
+    0.86,
+    0.9,
+    0,
+    0
+   ],
+   "roof": [
+    6,
+    1,
+    0.94,
+    1.09,
+    0.09,
+    0.32
+   ],
+   "arcade": [
+    24,
+    8,
+    1.18,
+    1.23,
+    0.12,
+    0.21
+   ],
+   "stock": [
+    22,
+    9,
+    1.15,
+    1.22,
+    0.15,
+    0.38
+   ],
+   "south north": [
+    23,
+    5,
+    1.04,
+    1.15,
+    0.075,
+    0.17
+   ],
+   "middle": [
+    22,
+    1,
+    0.91,
+    1.1,
+    0.07,
+    0.14
+   ],
+   "market plaza": [
+    9,
+    6,
+    1,
+    1.07,
+    0.07,
+    0.22
+   ],
+   "bridge": [
+    10,
+    5,
+    0.92,
+    0.91,
+    0.045,
+    0.085
+   ],
+   "maple": [
+    10,
+    4,
+    1.1,
+    1.02,
+    0.035,
+    0.08
+   ],
+   "ascent terrace": [
+    9,
+    6,
+    1,
+    1.12,
+    0.07,
+    0.13
+   ],
+   "belfry": [
+    30,
+    15,
+    1.32,
+    1.3,
+    0.18,
+    0.19
+   ]
+  },
+  "finalNote": "Reduce the busy cloth pattern so the receding awnings read as broad bands of light. Ease the blue in the cliffs and soften the bridge grain to let the eye rest before the warm ascent and bright bell tower."
+ },
+ "t": {
+  "draft": {
+   "*": [
+    -6,
+    -3,
+    1,
+    1.12,
+    0.16,
+    0.22
+   ],
+   "karst": [
+    -16,
+    -8,
+    1.15,
+    0.82,
+    0.05,
+    0.08
+   ],
+   "bank apron": [
+    -8,
+    -5,
+    1.13,
+    1.08,
+    0.12,
+    0.25
+   ],
+   "lip buttress": [
+    -4,
+    1,
+    1.1,
+    1.12,
+    0.14,
+    0.35
+   ],
+   "river": [
+    -12,
+    0,
+    0.94,
+    0.68,
+    0.02,
+    0.22
+   ],
+   "cascade": [
+    1,
+    3,
+    0.8,
+    0.94,
+    0.1,
+    0.1
+   ],
+   "belfry": [
+    25,
+    12,
+    1.42,
+    1.6,
+    0.55,
+    0.42
+   ],
+   "terrace ascent": [
+    6,
+    5,
+    1.16,
+    1.22,
+    0.23,
+    0.28
+   ],
+   "maple": [
+    10,
+    4,
+    1.3,
+    1.14,
+    0.22,
+    0.36
+   ],
+   "bridge plaza market": [
+    4,
+    1,
+    0.84,
+    1.14,
+    0.22,
+    0.42
+   ],
+   "arcade stock": [
+    24,
+    9,
+    1.34,
+    1.68,
+    0.4,
+    0.72
+   ],
+   "roof": [
+    7,
+    5,
+    0.8,
+    1.34,
+    0.22,
+    0.55
+   ],
+   "south north": [
+    13,
+    4,
+    1.14,
+    1.2,
+    0.34,
+    0.96
+   ],
+   "middle": [
+    20,
+    0,
+    1.06,
+    1.18,
+    0.33,
+    0.93
+   ]
+  },
+  "draftNote": "Warm patterned cloth and lit timber should draw attention to the goods under the eaves. Cool, softened rock and ripples give the crossing space. A brighter tower with crisp edges carries the market gold up past the maple.",
+  "final": {
+   "*": [
+    -6,
+    -3,
+    1,
+    1.12,
+    0.16,
+    0.22
+   ],
+   "karst": [
+    -15,
+    -7,
+    1.11,
+    0.85,
+    0.04,
+    0.03
+   ],
+   "bank apron": [
+    -7,
+    -4,
+    1.11,
+    1.07,
+    0.11,
+    0.12
+   ],
+   "lip buttress": [
+    -4,
+    1,
+    1.1,
+    1.12,
+    0.14,
+    0.17
+   ],
+   "river": [
+    -12,
+    0,
+    0.94,
+    0.68,
+    0.02,
+    0.22
+   ],
+   "cascade": [
+    1,
+    3,
+    0.8,
+    0.94,
+    0.1,
+    0.1
+   ],
+   "belfry": [
+    23,
+    9,
+    1.35,
+    1.61,
+    0.51,
+    0.26
+   ],
+   "terrace ascent": [
+    6,
+    5,
+    1.16,
+    1.22,
+    0.23,
+    0.28
+   ],
+   "maple": [
+    6,
+    3,
+    1.19,
+    1.13,
+    0.21,
+    0.17
+   ],
+   "bridge plaza market": [
+    4,
+    1,
+    0.88,
+    1.09,
+    0.17,
+    0.28
+   ],
+   "arcade stock": [
+    19,
+    7,
+    1.29,
+    1.63,
+    0.37,
+    0.36
+   ],
+   "roof": [
+    6,
+    4,
+    0.91,
+    1.31,
+    0.19,
+    0.29
+   ],
+   "south north": [
+    13,
+    3,
+    1.09,
+    1.16,
+    0.28,
+    0.48
+   ],
+   "middle": [
+    17,
+    0,
+    1.03,
+    1.12,
+    0.26,
+    0.37
+   ]
+  },
+  "finalNote": "The stripes dominated the wares from across the gorge. Softer bands, finer wood grain and deeper timber shadows keep the stalls inviting. Quieter stone and a slightly less fiery maple let the sunlit arch stand out along the crossing."
+ },
+ "h": {
+  "draft": {
+   "karst": [
+    -12,
+    -6,
+    0.82,
+    0.67,
+    0,
+    0
+   ],
+   "lip buttress apron": [
+    -7,
+    -4,
+    0.95,
+    0.82,
+    0,
+    0.08
+   ],
+   "bank": [
+    -4,
+    -2,
+    0.86,
+    0.83,
+    0.04,
+    0.1
+   ],
+   "cascade": [
+    -9,
+    0,
+    1,
+    0.86,
+    0,
+    0
+   ],
+   "river": [
+    -7,
+    -2,
+    0.87,
+    0.9,
+    0,
+    0.16
+   ],
+   "water_stair undercroft": [
+    -10,
+    -5,
+    0.68,
+    0.86,
+    0,
+    0
+   ],
+   "roof": [
+    4,
+    4,
+    0.86,
+    1.06,
+    0.12,
+    0.23
+   ],
+   "arcade stock": [
+    24,
+    8,
+    1.28,
+    1.32,
+    0.27,
+    0.65
+   ],
+   "south north": [
+    14,
+    4,
+    1.09,
+    1.15,
+    0.18,
+    0.7
+   ],
+   "middle": [
+    17,
+    1,
+    1.08,
+    1.14,
+    0.14,
+    0.64
+   ],
+   "market": [
+    4,
+    2,
+    1,
+    1.11,
+    0.1,
+    0.4
+   ],
+   "bridge": [
+    5,
+    2,
+    0.93,
+    0.9,
+    0.07,
+    0.22
+   ],
+   "plaza": [
+    1,
+    0,
+    0.91,
+    0.92,
+    0,
+    0.1
+   ],
+   "maple": [
+    7,
+    2,
+    1.13,
+    0.88,
+    0.06,
+    0.08
+   ],
+   "ascent terrace": [
+    6,
+    4,
+    1.07,
+    1.13,
+    0.16,
+    0.15
+   ],
+   "belfry": [
+    25,
+    6,
+    1.45,
+    1.54,
+    0.47,
+    0.36
+   ]
+  },
+  "draftNote": "Let the maple and cloth register first as paired pools of autumn color. Draw the eye deeper with a bright, finely outlined bell tower. Keep the cliffs broad and soft, reserving the smallest discoveries for the lanterns, tabletops and fabric.",
+  "final": {
+   "karst": [
+    -12,
+    -6,
+    0.82,
+    0.67,
+    0,
+    0
+   ],
+   "lip buttress apron": [
+    -7,
+    -4,
+    0.95,
+    0.82,
+    0,
+    0.08
+   ],
+   "bank": [
+    -4,
+    -2,
+    0.86,
+    0.83,
+    0.04,
+    0.1
+   ],
+   "cascade": [
+    -9,
+    0,
+    1,
+    0.86,
+    0,
+    0
+   ],
+   "river": [
+    -7,
+    -2,
+    0.87,
+    0.9,
+    0,
+    0.16
+   ],
+   "water_stair undercroft": [
+    -9,
+    -2,
+    0.84,
+    0.86,
+    0,
+    0
+   ],
+   "roof": [
+    4,
+    4,
+    0.86,
+    1.06,
+    0.12,
+    0.23
+   ],
+   "arcade stock": [
+    26,
+    7,
+    1.24,
+    1.24,
+    0.21,
+    0.43
+   ],
+   "south north": [
+    14,
+    4,
+    1.09,
+    1.15,
+    0.12,
+    0.38
+   ],
+   "middle": [
+    17,
+    1,
+    1.08,
+    1.14,
+    0.11,
+    0.33
+   ],
+   "market": [
+    4,
+    2,
+    1,
+    1.11,
+    0.1,
+    0.4
+   ],
+   "bridge": [
+    5,
+    2,
+    0.93,
+    0.9,
+    0.07,
+    0.22
+   ],
+   "plaza": [
+    1,
+    0,
+    0.91,
+    0.92,
+    0,
+    0.1
+   ],
+   "maple": [
+    6,
+    1,
+    1.08,
+    0.88,
+    0.06,
+    0.08
+   ],
+   "ascent terrace": [
+    6,
+    4,
+    1.07,
+    1.13,
+    0.16,
+    0.15
+   ],
+   "belfry": [
+    18,
+    4,
+    1.32,
+    1.42,
+    0.38,
+    0.24
+   ]
+  },
+  "finalNote": "The stripes overwhelmed the pottery and lanterns, especially on the receding stalls. Soften their contrast and the grain of the wood to let the goods emerge in warm shade. Temper the golden tower so its arch remains legible against the mist."
+ }
+}
