@@ -11,8 +11,9 @@
 //   the licence      `seat` carries the chief across to its place on the sheet. `licence` is how
 //                    far across the sheet a lesser thing may then be carried: the lesser things
 //                    weigh against the chief, one that stands before the chief is carried off it,
-//                    a thing the sheet's edge would cut is brought on, and with `clear` no two
-//                    outlines are left running closer than that.
+//                    the lesser things are untangled from each other, a thing the sheet's edge
+//                    would cut is brought on, and with `clear` no two outlines are left running
+//                    closer than that.
 // The chief is kept clear: how much of its seen surface nearer things hide is measured, the seat
 // takes the side of the sheet where that is less, and no later step may hide more of it. If more
 // is still hidden than `cover` allows (unsaid, what the recipe as built hides), the standpoint
@@ -70,7 +71,7 @@ function surfaceOf(p) {
   if (!pts.length) throw Error('arrange: a placing has no surface to see');
   return { pts: Float64Array.from(pts), nrm: Float64Array.from(nrm), field };
 }
-// What each point of the chief's surface is worth when it is hidden. A recipe names the chief's
+// What each point of a thing's surface is worth when it is hidden. A recipe names a thing's
 // parts, and a part weighs as the root of its surface: the wall is worth more than the door in it,
 // but a hidden door is not outvoted by the wall left showing round it.
 function worthOf(surf) {
@@ -82,7 +83,7 @@ function worthOf(surf) {
   }
   return Float64Array.from(part, j => 1 / Math.sqrt(count[j]));
 }
-// The chief as the eye has it: the points of its surface that face the eye and lie on the sheet.
+// A thing as the eye has it: the points of its surface that face the eye and lie on the sheet.
 function facing(view, p, surf, worth) {
   const { w, h, horizon, eye, focal } = view, a = (p.turn ?? 0) * Math.PI / 180, co = Math.cos(a), si = Math.sin(a), size = p.size ?? 1, lift = p.lift ?? 0, { pts, nrm } = surf;
   const x = [], y = [], z = [], worths = [];
@@ -159,16 +160,21 @@ export function arrange(view, placings, arrangement) {
   let chief = placings.findIndex(p => p.chief);
   if (chief < 0) chief = before.reduce((best, r, i) => onSheet(r) > onSheet(before[best]) ? i : best, 0);
   const nameOf = (p, i) => p.name || p.kind || 'thing ' + i;
-  const worth = placings.length ? worthOf(surfs[chief]) : null;
-  // The share of the chief's seen surface that nearer things stand in front of.
-  function covered(v, list, out) {
-    const F = facing(v, list[chief], surfs[chief], worth), mark = new Uint8Array(F.x.length);
-    let hid = 0;
-    list.forEach((p, i) => { if (i !== chief && !out[i]) hid += hiddenBy(F, spansOf(v, p, boxes[i], band), band, 0, mark); });
-    return F.total ? hid / F.total : 0;
+  const worths = surfs.map(worthOf);
+  // The share of each thing's seen surface that nearer things stand in front of.
+  function hiddenOf(v, list, out) {
+    const spans = list.map((p, i) => out[i] ? null : spansOf(v, p, boxes[i], band));
+    return list.map((p, i) => {
+      if (out[i]) return 0;
+      const F = facing(v, p, surfs[i], worths[i]), mark = new Uint8Array(F.x.length);
+      let hid = 0;
+      spans.forEach((S, j) => { if (S && j !== i) hid += hiddenBy(F, S, band, 0, mark); });
+      return F.total ? hid / F.total : 0;
+    });
   }
+  const covered = (v, list, out) => list.length ? hiddenOf(v, list, out)[chief] : 0;
   function read(v, list, rects, out) {
-    const here = rects.map((r, i) => !out[i]), c = rects[chief];
+    const here = rects.map((r, i) => !out[i]), c = rects[chief], hidden = hiddenOf(v, list, out), rest = hidden.filter((_, i) => i !== chief && here[i] && onSheet(rects[i]) > 0);
     let lever = 0, weight = 0, tangents = 0;
     const cut = [];
     rects.forEach((r, i) => {
@@ -180,8 +186,8 @@ export function arrange(view, placings, arrangement) {
     });
     return {
       chief: placings.length ? nameOf(list[chief], chief) : '', seat: c ? (c.x0 + c.x1) / 2 / w : .5, fill: c ? fillOf(c) : 0, horizon: v.horizon / h,
-      covered: placings.length ? covered(v, list, out) : 0, lever: weight ? lever / (weight * w) : 0, tangents, cut, left: list.map(nameOf).filter((_, i) => out[i]),
-      rects: rects.map((r, i) => ({ name: nameOf(list[i], i), x0: r.x0, y0: r.y0, x1: r.x1, y1: r.y1, out: Boolean(out[i]) })),
+      covered: placings.length ? hidden[chief] : 0, tangled: rest.length ? rest.reduce((sum, share) => sum + share, 0) / rest.length : 0, lever: weight ? lever / (weight * w) : 0, tangents, cut, left: list.map(nameOf).filter((_, i) => out[i]),
+      rects: rects.map((r, i) => ({ name: nameOf(list[i], i), x0: r.x0, y0: r.y0, x1: r.x1, y1: r.y1, covered: hidden[i], out: Boolean(out[i]) })),
     };
   }
   const none = placings.map(() => false), asBuilt = read(built, placings, before, none);
@@ -235,7 +241,7 @@ export function arrange(view, placings, arrangement) {
     if (weight > 0) { const d = clamp(-lever / weight, -reach, reach); for (const i of lesser) { off[i] = d; place(i); } }
     // A lesser thing that stands before the chief is carried off it: to where it hides least, and of
     // places that hide alike, the nearest.
-    const F = facing(v, said[chief], surfs[chief], worth);
+    const F = facing(v, said[chief], surfs[chief], worths[chief]);
     if (F.total > 0) for (const i of lesser) {
       const S = spansOf(v, said[i], boxes[i], band), r = seen(i), tried = [[0, hiddenBy(F, S, band)]];
       if (!(tried[0][1] > 0)) continue;
@@ -245,6 +251,34 @@ export function arrange(view, placings, arrangement) {
       }
       const least = Math.min(...tried.map(t => t[1])), to = tried.find(t => t[1] <= least + .005 * F.total)[0];
       if (to) { off[i] += to; place(i); }
+    }
+    // Then the lesser things are untangled from each other, the smallest first. Each is carried to
+    // where the least is hidden of it and by it, taking every other thing's hidden share in turn, so
+    // a jar leaves the oven's mouth and a post does not sprout from behind a dome. An overlap that
+    // hides little of either is left: it is how the picture says which is nearer. Nothing here may
+    // hide more of the chief.
+    const about = said.map((_, i) => i).filter(i => !out[i]), order = lesser.filter(i => onSheet(seen(i)) > 0).sort((p, q) => onSheet(seen(p)) - onSheet(seen(q)) || p - q);
+    const Fs = said.map((p, i) => out[i] ? null : facing(v, p, surfs[i], worths[i])), Ss = said.map((p, i) => out[i] ? null : spansOf(v, p, boxes[i], band));
+    for (let round = 0; round < 2; round++) for (const i of order) {
+      const r = seen(i), mine = Fs[i], before = F.total > 0 ? hiddenBy(F, Ss[i], band) : 0;
+      const cost = s => {
+        let c = 0;
+        for (const j of about) {
+          if (j === i) continue;
+          if (j !== chief && Fs[j].total > 0) c += hiddenBy(Fs[j], Ss[i], band, s) / Fs[j].total;
+          if (mine.total > 0) c += hiddenBy(mine, Ss[j], band, -s) / mine.total;
+        }
+        return c;
+      };
+      const tried = [[0, cost(0)]];
+      if (!(tried[0][1] > 0)) continue;
+      for (let n = 1; n <= 24; n++) for (const s of [n * reach / 12, -n * reach / 12]) {
+        if (Math.abs(off[i] + s) > reach || (r.x0 >= m && r.x0 + s < m) || (r.x1 <= w - m && r.x1 + s > w - m)) continue;
+        if (F.total > 0 && hiddenBy(F, Ss[i], band, s) > before + .005 * F.total) continue;
+        tried.push([s, cost(s)]);
+      }
+      const least = Math.min(...tried.map(t => t[1])), to = tried.find(t => t[1] <= least + .01)[0];
+      if (to) { off[i] += to; place(i); Fs[i] = facing(v, said[i], surfs[i], worths[i]); Ss[i] = spansOf(v, said[i], boxes[i], band); }
     }
     // What the edge of the sheet would cut is brought on, if it was on the sheet at all, unless
     // bringing it on would hide more of the chief: a thing may run off the sheet before that.

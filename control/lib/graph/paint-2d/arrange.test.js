@@ -128,6 +128,25 @@ describe('an arrangement settles the picture before it is traced', () => {
     expect(hidden(3)).toBeGreaterThan(0);
   });
 
+  it('untangles the lesser things from each other, the chief first', () => {
+    // A hut with a door, and a post standing between the eye and the door.
+    const house = [{ id: 'walls', op: 'add', shape: { kind: 'box', center: [0, 0, 1.25], size: [4, 2, 2.5] } }, { id: 'door', op: 'subtract', shape: { kind: 'box', center: [1, 1, .9], size: [.9, .6, 1.8] } }];
+    const yard = [{ name: 'tower', chief: true, terms: box('tower', [3, 3, 9]), at: [2, 30] }, { name: 'hut', terms: house, at: [-3, 12] }, { name: 'post', terms: box('post', [.5, .5, 1.6]), at: [-4 * 9 / 11, 9] }];
+    const strict = arrange(view, yard, { horizon: .5 }), free = arrange(view, yard, { horizon: .5, licence: .2 });
+    const hidden = (plan, name) => rect(plan.reads, name).covered;
+    expect(hidden(strict, 'hut')).toBeGreaterThan(.1);
+    expect(strict.reads.tangled).toBeCloseTo((hidden(strict, 'hut') + hidden(strict, 'post')) / 2, 9);
+    expect(strict.moved).toEqual([]);
+    // With licence the post leaves the door, and stays within the licence.
+    expect(hidden(free, 'hut')).toBeLessThan(hidden(strict, 'hut') * .5);
+    expect(free.reads.tangled).toBeLessThan(strict.reads.tangled);
+    expect(Math.abs(rect(free.reads, 'post').x0 - rect(strict.reads, 'post').x0)).toBeLessThanOrEqual(.2 * view.w + 1);
+    // The chief stays first: untangling the rest hides no more of it.
+    expect(free.reads.covered).toBeLessThanOrEqual(strict.reads.covered + .006);
+    // A thing standing alone hides nothing and is hidden by nothing.
+    expect(hidden(arrange(view, set()), 'hut')).toBe(0);
+  });
+
   it('lets the standpoint give way before the chief is hidden', () => {
     // A low wall runs across the front of the tower. From a lower seat it hides more of the tower's foot.
     const yard = [{ name: 'tower', chief: true, terms: box('tower', [3, 3, 9]), at: [2, 30] }, { name: 'wall', terms: box('wall', [16, .5, 1.4]), at: [0, 12] }];

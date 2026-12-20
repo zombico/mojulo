@@ -454,7 +454,7 @@ the picture is stretched or pasted.
 | Part | What a hand says | What happens |
 | --- | --- | --- |
 | the standpoint | `high`: the eye, as a multiple of the built one; `press`: the distance to the chief thing, as a multiple; `fill`: the share of the sheet the chief takes, across or down, whichever is tighter; `horizon`: how far down the sheet it lies | the painter stands elsewhere and crops. `press` steps back and lengthens the lens by as much, so the chief holds its size and far things grow against near ones. Nothing in the world moves. A thing walked past is left out and named |
-| the licence | `seat`: where the chief sits across the sheet; `licence`: how far across the sheet a lesser thing may be carried; `clear`: how near two outlines may run | the chief is carried across the ground at its own distance, to the seat said or to the same distance from the other side if it is plainly clearer there. The lesser things then weigh against it (the middle of all the masses is drawn towards the sheet's middle), one that stands before the chief is carried to where it hides least, a thing the sheet's edge would cut is brought on unless that would hide the chief again, and of two outlines a hair apart the lesser is carried the least way that overlaps plainly or stands plainly clear |
+| the licence | `seat`: where the chief sits across the sheet; `licence`: how far across the sheet a lesser thing may be carried; `clear`: how near two outlines may run | the chief is carried across the ground at its own distance, to the seat said or to the same distance from the other side if it is plainly clearer there. The lesser things then weigh against it (the middle of all the masses is drawn towards the sheet's middle), one that stands before the chief is carried to where it hides least, the lesser things are untangled from each other, a thing the sheet's edge would cut is brought on unless that would hide the chief again, and of two outlines a hair apart the lesser is carried the least way that overlaps plainly or stands plainly clear |
 
 ```js
 const plan = arrange({ w, h, horizon, eye }, set, readHand(hand).arrange);
@@ -472,7 +472,8 @@ sample of the traced silhouette. Every word of an arrangement is a share of the 
 multiple of what was built, so one row arranges any recipe; the horizon gives way before the
 chief's head or foot is cut. One placing is marked `chief` (else the largest on the sheet is
 taken), and `fixed` keeps a thing out of the licence. `plan.reads` says where the chief sits and
-how much it fills, where the horizon lies, how much of the chief is covered, how far the masses'
+how much it fills, where the horizon lies, how much of the chief is covered and how much the
+lesser things hide of each other (`tangled`), how far the masses'
 middle is from the sheet's (`lever`), how many outlines run a hair apart, what the edge cuts and
 what was left out.
 
@@ -484,6 +485,14 @@ more than the door in it, but a hidden door is not outvoted by the wall left sho
 Keeping clear comes before the other aims of the licence: the seat takes the clearer side, a
 lesser thing is carried off the chief from wherever the weighing left it, and a thing may run
 off the sheet before it is brought back in front of the chief.
+
+The lesser things are then untangled from each other by the same measure. Every thing's hidden
+share is taken as the chief's is (`plan.reads.rects[i].covered`; `tangled` is the mean over the
+lesser things on the sheet). Each lesser thing in turn, the smallest first, is carried to where
+the least is hidden of it and by it, so a jar leaves the oven's mouth and a gate post is not
+left sprouting from behind a dome. Because a small named part weighs more than its size, an
+overlap that hides only plain wall costs little and is left: an overlap is how a picture says
+which thing is nearer. Nothing in this step may hide more of the chief.
 
 The standpoint gives way last. `cover` is the share of the chief that may stay hidden; unsaid,
 it is what the recipe as built hides, so an arrangement never hides more of the chief than the
@@ -505,7 +514,10 @@ the recipe as built covers 8% of the church; `broad` leaves 2% covered (its said
 left, would have put the oven before the door, so it took the right) and `hewn` under 1%.
 `leaning` draws the church taller, and that church as built is 6% covered; from its low seat the
 yard wall hid more, so the eye rose by a tenth and the church is 7% covered, within the half
-point the rule allows. `plain` and
+point the rule allows. The lesser things hide 8% of each other as built; `broad` leaves 6% and
+`hewn` 1%. `leaning` leaves 9% against 7% for its own solids as built: from close and low the
+oven stands large before the yard wall and its gate, and the licence cannot carry either clear
+of the other. `plain` and
 `soft` say nothing, and a hand that says nothing gives the recipe's own view and placings back
 untouched.
 The study writes `arranged-<hand>.png` (the recipe's boxes in grey, the hand's in ink, the chief
@@ -519,14 +531,17 @@ the sheet, cleared of a near outline and weighed against the chief without leavi
 that a thing before the chief hides some of it and the same thing aside hides none, that the
 seat takes the clearer side, that licence carries the thing off the chief, that a cut thing is
 not brought back in front of it, and that a hidden door counts for more than as much plain
-wall; that a low seat behind a wall gives way and the eye rises no more than it must, that a
+wall; that a post before a hut's door is carried off it without hiding more of the chief; that a low
+seat behind a wall gives way and the eye rises no more than it must, that a
 said `cover` raises it until the chief is that clear, and that the horizon rises with it; that a
 solid is measured as its hand restates it; that a fixed thing stays. Whether an arrangement is a better picture is for a person
 looking. Limits: the masses are boxes on the sheet for weighing and for tangents, so an outline
 is its box's side and a diagonal thing weighs as its box; only a tangent between upright sides
 is seen, not one with the horizon or between a head and a foot; a nearer thing hides as its
 reach across in each band, so a gateway hides like the wall it is in, and what the chief hides
-of itself is counted as seen; only the eye's height gives way, not the distance or the lens,
+of itself is counted as seen; untangling carries one thing at a time across the sheet, never
+two together and never in depth, and the standpoint does not give way for the lesser things;
+only the eye's height gives way, not the distance or the lens,
 and it only rises; the painter does not walk round the chief or turn their head, because
 a drawn card is only as wide as it was drawn (a lens shorter than the built one would show its
 ends); a drawn card is never moved by licence; a lesser thing is carried, never resized; ground
