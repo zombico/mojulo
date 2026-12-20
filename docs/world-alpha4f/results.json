@@ -1,0 +1,1291 @@
+{
+ "totals": {
+  "always": {
+   "calls": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32
+   ],
+   "missed": [],
+   "stale": [],
+   "extra": [
+    1,
+    2,
+    3,
+    4,
+    6,
+    7,
+    9,
+    14,
+    16,
+    23,
+    25,
+    26,
+    31
+   ],
+   "recover": []
+  },
+  "periodic": {
+   "calls": [
+    4,
+    8,
+    12,
+    16,
+    20,
+    24,
+    28,
+    32
+   ],
+   "missed": [
+    5,
+    10,
+    11,
+    13,
+    15,
+    17,
+    18,
+    19,
+    21,
+    22,
+    27,
+    29,
+    30
+   ],
+   "stale": [
+    5,
+    6,
+    7,
+    10,
+    11,
+    13,
+    14,
+    15,
+    17,
+    18,
+    19,
+    21,
+    22,
+    23,
+    27,
+    29,
+    30,
+    31
+   ],
+   "extra": [
+    4,
+    28,
+    32
+   ],
+   "recover": [
+    16
+   ]
+  },
+  "inputs": {
+   "calls": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    17,
+    18,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32
+   ],
+   "missed": [
+    15,
+    19
+   ],
+   "stale": [
+    15,
+    16,
+    19
+   ],
+   "extra": [
+    2,
+    3,
+    4,
+    6,
+    7,
+    9,
+    23,
+    25,
+    26,
+    31
+   ],
+   "recover": []
+  },
+  "relations": {
+   "calls": [
+    6,
+    8,
+    10,
+    12,
+    15,
+    17,
+    18,
+    19,
+    20,
+    21,
+    23,
+    24,
+    27,
+    28,
+    29,
+    30,
+    32
+   ],
+   "missed": [
+    5,
+    11,
+    13,
+    22
+   ],
+   "stale": [
+    5,
+    11,
+    13,
+    14,
+    22
+   ],
+   "extra": [],
+   "recover": [
+    6,
+    23
+   ]
+  },
+  "guard": {
+   "calls": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    15,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32
+   ],
+   "missed": [],
+   "stale": [],
+   "extra": [
+    2,
+    3,
+    4,
+    6,
+    7,
+    9,
+    23,
+    25,
+    26,
+    31
+   ],
+   "recover": []
+  }
+ },
+ "unchecked": {
+  "inputs": {
+   "calls": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    18,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    31,
+    32
+   ],
+   "missed": [
+    15,
+    17,
+    19,
+    30
+   ],
+   "stale": [
+    15,
+    16,
+    17,
+    19,
+    30
+   ],
+   "extra": [
+    2,
+    3,
+    4,
+    6,
+    7,
+    9,
+    23,
+    25,
+    26
+   ],
+   "recover": [
+    31
+   ]
+  },
+  "relations": {
+   "calls": [
+    6,
+    8,
+    10,
+    12,
+    15,
+    18,
+    19,
+    20,
+    21,
+    23,
+    24,
+    27,
+    28,
+    29,
+    31,
+    32
+   ],
+   "missed": [
+    5,
+    11,
+    13,
+    17,
+    22,
+    30
+   ],
+   "stale": [
+    5,
+    11,
+    13,
+    14,
+    17,
+    22,
+    30
+   ],
+   "extra": [],
+   "recover": [
+    6,
+    23,
+    31
+   ]
+  }
+ },
+ "phases": [
+  {
+   "calls": [
+    4,
+    8,
+    12,
+    16,
+    20,
+    24,
+    28,
+    32
+   ],
+   "missed": [
+    5,
+    10,
+    11,
+    13,
+    15,
+    17,
+    18,
+    19,
+    21,
+    22,
+    27,
+    29,
+    30
+   ],
+   "stale": [
+    5,
+    6,
+    7,
+    10,
+    11,
+    13,
+    14,
+    15,
+    17,
+    18,
+    19,
+    21,
+    22,
+    23,
+    27,
+    29,
+    30,
+    31
+   ],
+   "extra": [
+    4,
+    28,
+    32
+   ],
+   "recover": [
+    16
+   ]
+  },
+  {
+   "calls": [
+    1,
+    5,
+    9,
+    13,
+    17,
+    21,
+    25,
+    29
+   ],
+   "missed": [
+    8,
+    10,
+    11,
+    12,
+    15,
+    18,
+    19,
+    20,
+    22,
+    24,
+    27,
+    28,
+    30,
+    32
+   ],
+   "stale": [
+    8,
+    10,
+    11,
+    12,
+    15,
+    16,
+    18,
+    19,
+    20,
+    22,
+    23,
+    27,
+    30,
+    31,
+    32
+   ],
+   "extra": [
+    1,
+    25
+   ],
+   "recover": [
+    9
+   ]
+  },
+  {
+   "calls": [
+    2,
+    6,
+    10,
+    14,
+    18,
+    22,
+    26,
+    30
+   ],
+   "missed": [
+    5,
+    8,
+    11,
+    12,
+    13,
+    15,
+    17,
+    19,
+    20,
+    21,
+    24,
+    27,
+    28,
+    29,
+    32
+   ],
+   "stale": [
+    5,
+    8,
+    9,
+    11,
+    12,
+    13,
+    15,
+    16,
+    17,
+    19,
+    20,
+    21,
+    24,
+    25,
+    27,
+    29,
+    32
+   ],
+   "extra": [
+    2
+   ],
+   "recover": [
+    6,
+    14,
+    26
+   ]
+  },
+  {
+   "calls": [
+    3,
+    7,
+    11,
+    15,
+    19,
+    23,
+    27,
+    31
+   ],
+   "missed": [
+    5,
+    8,
+    10,
+    12,
+    13,
+    17,
+    18,
+    20,
+    21,
+    22,
+    24,
+    28,
+    29,
+    30,
+    32
+   ],
+   "stale": [
+    5,
+    6,
+    8,
+    9,
+    10,
+    12,
+    13,
+    14,
+    17,
+    18,
+    20,
+    21,
+    22,
+    24,
+    25,
+    26,
+    28,
+    29,
+    30,
+    32
+   ],
+   "extra": [
+    3
+   ],
+   "recover": [
+    7,
+    23,
+    31
+   ]
+  }
+ ],
+ "randomMean": {
+  "calls": 17,
+  "missed": 8.935,
+  "stale": 10.26,
+  "extra": 5.221,
+  "recover": 2.055
+ },
+ "decisions": [
+  {
+   "t": 1,
+   "metrics": {
+    "middle": 50.68928527832031,
+    "weave": 2.5619921684265137,
+    "source": 5768,
+    "water": 105.00787353515625,
+    "stair": 7.189985752105713,
+    "bridge": 118.12090301513672
+   },
+   "flags": [],
+   "retried": false,
+   "wakes": {
+    "always": true,
+    "periodic": false,
+    "inputs": false,
+    "relations": false
+   }
+  },
+  {
+   "t": 2,
+   "metrics": {
+    "middle": 50.4383659362793,
+    "weave": 2.5682036876678467,
+    "source": 5768,
+    "water": 105.00787353515625,
+    "stair": 7.189985752105713,
+    "bridge": 118.12090301513672
+   },
+   "flags": [],
+   "retried": false,
+   "wakes": {
+    "always": true,
+    "periodic": false,
+    "inputs": true,
+    "relations": false
+   }
+  },
+  {
+   "t": 3,
+   "metrics": {
+    "middle": 50.4383659362793,
+    "weave": 2.5682036876678467,
+    "source": 5768,
+    "water": 110.00787353515625,
+    "stair": 7.189985752105713,
+    "bridge": 118.12090301513672
+   },
+   "flags": [],
+   "retried": false,
+   "wakes": {
+    "always": true,
+    "periodic": false,
+    "inputs": true,
+    "relations": false
+   }
+  },
+  {
+   "t": 4,
+   "metrics": {
+    "middle": 50.4383659362793,
+    "weave": 2.5682036876678467,
+    "source": 5768,
+    "water": 117.00787353515625,
+    "stair": 7.189985752105713,
+    "bridge": 118.12090301513672
+   },
+   "flags": [],
+   "retried": false,
+   "wakes": {
+    "always": true,
+    "periodic": true,
+    "inputs": true,
+    "relations": false
+   }
+  },
+  {
+   "t": 5,
+   "metrics": {
+    "middle": 50.4383659362793,
+    "weave": 2.5682036876678467,
+    "source": 5768,
+    "water": 126.00787353515625,
+    "stair": 7.189985752105713,
+    "bridge": 118.12090301513672
+   },
+   "flags": [],
+   "retried": false,
+   "wakes": {
+    "always": true,
+    "periodic": false,
+    "inputs": true,
+    "relations": false
+   }
+  },
+  {
+   "t": 6,
+   "metrics": {
+    "middle": 50.4383659362793,
+    "weave": 2.5682036876678467,
+    "source": 5768,
+    "water": 140.00787353515625,
+    "stair": 7.189985752105713,
+    "bridge": 118.12090301513672
+   },
+   "flags": [
+    "water"
+   ],
+   "retried": false,
+   "wakes": {
+    "always": true,
+    "periodic": false,
+    "inputs": true,
+    "relations": true
+   }
+  },
+  {
+   "t": 7,
+   "metrics": {
+    "middle": 50.4383659362793,
+    "weave": 2.5682036876678467,
+    "source": 5768,
+    "water": 153.0078887939453,
+    "stair": 7.189985752105713,
+    "bridge": 118.12090301513672
+   },
+   "flags": [
+    "water"
+   ],
+   "retried": false,
+   "wakes": {
+    "always": true,
+    "periodic": false,
+    "inputs": true,
+    "relations": false
+   }
+  },
+  {
+   "t": 8,
+   "metrics": {
+    "middle": -106.63217163085938,
+    "weave": 2.5682036876678467,
+    "source": 5768,
+    "water": 153.0078887939453,
+    "stair": 7.189985752105713,
+    "bridge": 118.12090301513672
+   },
+   "flags": [
+    "cloth",
+    "water"
+   ],
+   "retried": false,
+   "wakes": {
+    "always": true,
+    "periodic": true,
+    "inputs": true,
+    "relations": true
+   }
+  },
+  {
+   "t": 9,
+   "metrics": {
+    "middle": -106.62666320800781,
+    "weave": 2.5619921684265137,
+    "source": 5768,
+    "water": 153.0078887939453,
+    "stair": 7.189985752105713,
+    "bridge": 118.12090301513672
+   },
+   "flags": [
+    "cloth",
+    "water"
+   ],
+   "retried": false,
+   "wakes": {
+    "always": true,
+    "periodic": false,
+    "inputs": true,
+    "relations": false
+   }
+  },
+  {
+   "t": 10,
+   "metrics": {
+    "middle": -106.62666320800781,
+    "weave": 2.5619921684265137,
+    "source": 5768,
+    "water": 105.00787353515625,
+    "stair": 7.189985752105713,
+    "bridge": 118.12090301513672
+   },
+   "flags": [
+    "cloth"
+   ],
+   "retried": false,
+   "wakes": {
+    "always": true,
+    "periodic": false,
+    "inputs": true,
+    "relations": true
+   }
+  },
+  {
+   "t": 11,
+   "metrics": {
+    "middle": -106.67529296875,
+    "weave": 2.845913887023926,
+    "source": 5768,
+    "water": 105.00787353515625,
+    "stair": 7.189985752105713,
+    "bridge": 118.12090301513672
+   },
+   "flags": [
+    "cloth"
+   ],
+   "retried": false,
+   "wakes": {
+    "always": true,
+    "periodic": false,
+    "inputs": true,
+    "relations": false
+   }
+  },
+  {
+   "t": 12,
+   "metrics": {
+    "middle": 50.766326904296875,
+    "weave": 2.845913887023926,
+    "source": 5768,
+    "water": 105.00787353515625,
+    "stair": 7.189985752105713,
+    "bridge": 118.12090301513672
+   },
+   "flags": [],
+   "retried": false,
+   "wakes": {
+    "always": true,
+    "periodic": true,
+    "inputs": true,
+    "relations": true
+   }
+  },
+  {
+   "t": 13,
+   "metrics": {
+    "middle": 50.68928527832031,
+    "weave": 2.5619921684265137,
+    "source": 5768,
+    "water": 105.00787353515625,
+    "stair": 7.189985752105713,
+    "bridge": 118.12090301513672
+   },
+   "flags": [],
+   "retried": false,
+   "wakes": {
+    "always": true,
+    "periodic": false,
+    "inputs": true,
+    "relations": false
+   }
+  },
+  {
+   "t": 14,
+   "metrics": {
+    "middle": 50.68928527832031,
+    "weave": 2.5619921684265137,
+    "source": 5768,
+    "water": 105.00787353515625,
+    "stair": 7.189985752105713,
+    "bridge": 118.12090301513672
+   },
+   "flags": [],
+   "retried": false,
+   "wakes": {
+    "always": true,
+    "periodic": false,
+    "inputs": false,
+    "relations": false
+   }
+  },
+  {
+   "t": 15,
+   "metrics": {
+    "middle": 50.68928527832031,
+    "weave": 2.5619921684265137,
+    "source": 5768,
+    "water": 105.00787353515625,
+    "stair": 7.189985752105713,
+    "bridge": 118.12090301513672
+   },
+   "flags": [
+    "commission"
+   ],
+   "retried": false,
+   "wakes": {
+    "always": true,
+    "periodic": false,
+    "inputs": false,
+    "relations": true
+   }
+  },
+  {
+   "t": 16,
+   "metrics": {
+    "middle": 50.68928527832031,
+    "weave": 2.5619921684265137,
+    "source": 5768,
+    "water": 105.00787353515625,
+    "stair": 7.189985752105713,
+    "bridge": 118.12090301513672
+   },
+   "flags": [
+    "commission"
+   ],
+   "retried": false,
+   "wakes": {
+    "always": true,
+    "periodic": true,
+    "inputs": false,
+    "relations": false
+   }
+  },
+  {
+   "t": 17,
+   "metrics": {
+    "middle": 50.68928527832031,
+    "weave": 2.5619921684265137,
+    "source": 0,
+    "water": 105.00787353515625,
+    "stair": 7.193418979644775,
+    "bridge": 118.12090301513672
+   },
+   "flags": [
+    "commission",
+    "signal"
+   ],
+   "retried": true,
+   "wakes": {
+    "always": true,
+    "periodic": false,
+    "inputs": true,
+    "relations": true
+   }
+  },
+  {
+   "t": 18,
+   "metrics": {
+    "middle": 50.68928527832031,
+    "weave": 2.5619921684265137,
+    "source": 0,
+    "water": 153.0078887939453,
+    "stair": 7.193418979644775,
+    "bridge": 118.12090301513672
+   },
+   "flags": [
+    "commission",
+    "signal",
+    "water"
+   ],
+   "retried": false,
+   "wakes": {
+    "always": true,
+    "periodic": false,
+    "inputs": true,
+    "relations": true
+   }
+  },
+  {
+   "t": 19,
+   "metrics": {
+    "middle": 50.68928527832031,
+    "weave": 2.5619921684265137,
+    "source": 0,
+    "water": 153.0078887939453,
+    "stair": 7.193418979644775,
+    "bridge": 118.12090301513672
+   },
+   "flags": [
+    "signal",
+    "water"
+   ],
+   "retried": false,
+   "wakes": {
+    "always": true,
+    "periodic": false,
+    "inputs": false,
+    "relations": true
+   }
+  },
+  {
+   "t": 20,
+   "metrics": {
+    "middle": 50.68928527832031,
+    "weave": 2.5619921684265137,
+    "source": 5768,
+    "water": 153.0078887939453,
+    "stair": 7.189985752105713,
+    "bridge": 118.12090301513672
+   },
+   "flags": [
+    "water"
+   ],
+   "retried": false,
+   "wakes": {
+    "always": true,
+    "periodic": true,
+    "inputs": true,
+    "relations": true
+   }
+  },
+  {
+   "t": 21,
+   "metrics": {
+    "middle": 50.68928527832031,
+    "weave": 2.5619921684265137,
+    "source": 5768,
+    "water": 105.00787353515625,
+    "stair": 7.189985752105713,
+    "bridge": 118.12090301513672
+   },
+   "flags": [],
+   "retried": false,
+   "wakes": {
+    "always": true,
+    "periodic": false,
+    "inputs": true,
+    "relations": true
+   }
+  },
+  {
+   "t": 22,
+   "metrics": {
+    "middle": 50.68928527832031,
+    "weave": 2.5619921684265137,
+    "source": 5768,
+    "water": 105.00787353515625,
+    "stair": -28.770700454711914,
+    "bridge": 118.12090301513672
+   },
+   "flags": [],
+   "retried": false,
+   "wakes": {
+    "always": true,
+    "periodic": false,
+    "inputs": true,
+    "relations": false
+   }
+  },
+  {
+   "t": 23,
+   "metrics": {
+    "middle": 50.68928527832031,
+    "weave": 2.5619921684265137,
+    "source": 5768,
+    "water": 105.00787353515625,
+    "stair": -99.7635498046875,
+    "bridge": 118.12090301513672
+   },
+   "flags": [
+    "stair"
+   ],
+   "retried": false,
+   "wakes": {
+    "always": true,
+    "periodic": false,
+    "inputs": true,
+    "relations": true
+   }
+  },
+  {
+   "t": 24,
+   "metrics": {
+    "middle": 50.68928527832031,
+    "weave": 2.5619921684265137,
+    "source": 5768,
+    "water": 105.00787353515625,
+    "stair": 7.189985752105713,
+    "bridge": 118.12090301513672
+   },
+   "flags": [],
+   "retried": false,
+   "wakes": {
+    "always": true,
+    "periodic": true,
+    "inputs": true,
+    "relations": true
+   }
+  },
+  {
+   "t": 25,
+   "metrics": {
+    "middle": 50.4383659362793,
+    "weave": 2.5682036876678467,
+    "source": 5768,
+    "water": 105.00787353515625,
+    "stair": 7.189985752105713,
+    "bridge": 118.12090301513672
+   },
+   "flags": [],
+   "retried": false,
+   "wakes": {
+    "always": true,
+    "periodic": false,
+    "inputs": true,
+    "relations": false
+   }
+  },
+  {
+   "t": 26,
+   "metrics": {
+    "middle": 50.4383659362793,
+    "weave": 2.5682036876678467,
+    "source": 5768,
+    "water": 105.00787353515625,
+    "stair": 7.189985752105713,
+    "bridge": 128.1208953857422
+   },
+   "flags": [],
+   "retried": false,
+   "wakes": {
+    "always": true,
+    "periodic": false,
+    "inputs": true,
+    "relations": false
+   }
+  },
+  {
+   "t": 27,
+   "metrics": {
+    "middle": 50.4383659362793,
+    "weave": 2.5682036876678467,
+    "source": 5768,
+    "water": 105.00787353515625,
+    "stair": 7.189985752105713,
+    "bridge": 203.11904907226562
+   },
+   "flags": [
+    "bridge"
+   ],
+   "retried": false,
+   "wakes": {
+    "always": true,
+    "periodic": false,
+    "inputs": true,
+    "relations": true
+   }
+  },
+  {
+   "t": 28,
+   "metrics": {
+    "middle": 50.4383659362793,
+    "weave": 2.5682036876678467,
+    "source": 5768,
+    "water": 105.00787353515625,
+    "stair": 7.189985752105713,
+    "bridge": 118.12090301513672
+   },
+   "flags": [],
+   "retried": false,
+   "wakes": {
+    "always": true,
+    "periodic": true,
+    "inputs": true,
+    "relations": true
+   }
+  },
+  {
+   "t": 29,
+   "metrics": {
+    "middle": -106.63273620605469,
+    "weave": 2.866403579711914,
+    "source": 5768,
+    "water": 105.00787353515625,
+    "stair": 7.189985752105713,
+    "bridge": 118.12090301513672
+   },
+   "flags": [
+    "cloth"
+   ],
+   "retried": false,
+   "wakes": {
+    "always": true,
+    "periodic": false,
+    "inputs": true,
+    "relations": true
+   }
+  },
+  {
+   "t": 30,
+   "metrics": {
+    "middle": 50.68928527832031,
+    "weave": 2.5619921684265137,
+    "source": 5768,
+    "water": 105.00787353515625,
+    "stair": 7.189985752105713,
+    "bridge": 118.12090301513672
+   },
+   "flags": [
+    "commission"
+   ],
+   "retried": true,
+   "wakes": {
+    "always": true,
+    "periodic": false,
+    "inputs": true,
+    "relations": true
+   }
+  },
+  {
+   "t": 31,
+   "metrics": {
+    "middle": 50.68928527832031,
+    "weave": 2.5619921684265137,
+    "source": 5768,
+    "water": 87.00787353515625,
+    "stair": 7.189985752105713,
+    "bridge": 118.12090301513672
+   },
+   "flags": [
+    "commission"
+   ],
+   "retried": false,
+   "wakes": {
+    "always": true,
+    "periodic": false,
+    "inputs": true,
+    "relations": false
+   }
+  },
+  {
+   "t": 32,
+   "metrics": {
+    "middle": 50.68928527832031,
+    "weave": 2.5619921684265137,
+    "source": 5768,
+    "water": 105.00787353515625,
+    "stair": 7.189985752105713,
+    "bridge": 118.12090301513672
+   },
+   "flags": [],
+   "retried": false,
+   "wakes": {
+    "always": true,
+    "periodic": true,
+    "inputs": true,
+    "relations": true
+   }
+  }
+ ],
+ "changes": [
+  5,
+  8,
+  10,
+  11,
+  12,
+  13,
+  15,
+  17,
+  18,
+  19,
+  20,
+  21,
+  22,
+  24,
+  27,
+  28,
+  29,
+  30,
+  32
+ ],
+ "new": [
+  9,
+  0,
+  6,
+  6,
+  6,
+  6,
+  6,
+  6,
+  6,
+  6,
+  6,
+  2,
+  2,
+  0,
+  0,
+  0,
+  0,
+  6,
+  6,
+  0,
+  3,
+  0,
+  6,
+  6,
+  0,
+  0,
+  9,
+  9,
+  0,
+  6,
+  0,
+  6,
+  0
+ ]
+}

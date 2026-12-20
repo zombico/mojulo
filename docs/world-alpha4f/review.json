@@ -1,0 +1,10 @@
+{
+ "0":[], "1":[], "2":[], "3":[], "4":[],
+ "5":["water"],"6":["water"],"7":["water"],
+ "8":["cloth","water"],"9":["cloth","water"],"10":["cloth"],
+ "11":["cloth","weave"],"12":["weave"],"13":[], "14":[],
+ "15":["commission"],"16":["commission"],"17":["commission","signal"],
+ "18":["commission","signal","water"],"19":["signal","water"],"20":["water"],"21":[],
+ "22":["stair"],"23":["stair"],"24":[], "25":[], "26":[], "27":["bridge"],"28":[],
+ "29":["cloth","weave"],"30":["commission"],"31":["commission"],"32":[]
+}
