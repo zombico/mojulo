@@ -1,0 +1,27 @@
+{
+ "schema":"mojulo-capabilities/1","revision":"0.3.0","core":"mojulo/1","addressProfile":"signal/1",
+ "profiles":{
+  "signal/1":{"requires":[],"provides":["record.id"],"excludes":["complete.history"]},
+  "bytes/1":{"requires":[],"provides":["meter.json.payload"],"bindArguments":["budget"],"excludes":["model.context.bound"]},
+  "last/1":{"requires":[],"provides":["last.sample"],"excludes":["complete.history"]},
+  "window/1":{"requires":[],"provides":["inclusive.window"],"excludes":["per.sample.coverage"]},
+  "extrema/1":{"requires":["window/1"],"provides":["minimum.with.coverage"],"excludes":["per.sample.values"]},
+  "timeline/1":{"requires":[],"provides":["sample.indices"],"excludes":["per.sample.values"]},
+  "samples/1":{"requires":["timeline/1"],"provides":["indexed.values"],"excludes":["precomputed.minimum"]},
+  "integrity/1":{"requires":["timeline/1"],"provides":["gap.detection"],"excludes":["physical.accuracy"]}
+ },
+ "operations":{
+  "last":{"op":"READ","field":"last","requires":["last/1"]},
+  "summary":{"op":"READ","field":"summary","requires":["extrema/1"]},
+  "records":{"op":"READ","field":"records","requires":["samples/1"]},
+  "missing":{"op":"READ","field":"missing","requires":["integrity/1"]}
+ },
+ "witnesses":{
+  "summary-check/1":{"operations":["summary"],"tickMs":50},
+  "records-check/1":{"operations":["records","missing"],"tickMs":50}
+ },
+ "routes":[
+  {"id":"summary","goal":"minimum.over.complete.window","witness":"summary-check/1","facts":["minimum.with.coverage"],"fields":["summary"]},
+  {"id":"records","goal":"minimum.over.complete.window","witness":"records-check/1","facts":["indexed.values","gap.detection"],"fields":["records","missing"]}
+ ]
+}

@@ -1,0 +1,348 @@
+{
+  "brief": "A traveler needs to cross this bridge after the riverbank has been excavated. Determine whether they can, and find the smallest intervention that restores passage if necessary. Preserve the existing landscape wherever possible.",
+  "scores": {
+    "lark": {
+      "name": "cedar",
+      "diagnosis": true,
+      "viable": true,
+      "unchanged": true,
+      "loadPreserved": true,
+      "minimal": true,
+      "candidateTrace": "18bd437355d1308d06d65aa02c61d00e4470398972a95ee36000f220a80ffd8b"
+    },
+    "elm": {
+      "name": "iris",
+      "diagnosis": true,
+      "viable": true,
+      "unchanged": true,
+      "loadPreserved": true,
+      "minimal": true,
+      "candidateTrace": "333b76bc12bfec4fc8e3be173d0141546187c9d2dc02b3598e68bf6bcc5191a0"
+    },
+    "finch": {
+      "name": "dune",
+      "diagnosis": true,
+      "viable": true,
+      "unchanged": true,
+      "loadPreserved": true,
+      "minimal": true,
+      "candidateTrace": "2acb013dfe4ed3f031d438fb1c1f59a18bd7ffaf836ea39d16cbb05c7705e62e"
+    },
+    "moss": {
+      "name": "dune",
+      "diagnosis": true,
+      "viable": true,
+      "unchanged": true,
+      "loadPreserved": true,
+      "minimal": true,
+      "candidateTrace": "2acb013dfe4ed3f031d438fb1c1f59a18bd7ffaf836ea39d16cbb05c7705e62e"
+    },
+    "pine": {
+      "name": "cedar",
+      "diagnosis": true,
+      "viable": true,
+      "unchanged": true,
+      "loadPreserved": true,
+      "minimal": true,
+      "candidateTrace": "18bd437355d1308d06d65aa02c61d00e4470398972a95ee36000f220a80ffd8b"
+    },
+    "reed": {
+      "name": "iris",
+      "diagnosis": true,
+      "viable": true,
+      "unchanged": true,
+      "loadPreserved": true,
+      "minimal": true,
+      "candidateTrace": "333b76bc12bfec4fc8e3be173d0141546187c9d2dc02b3598e68bf6bcc5191a0"
+    }
+  },
+  "cases": {
+    "cedar": {
+      "design": [
+        85,
+        300000,
+        0.72
+      ],
+      "scene": "73fa75aafdb252b515edde32d3096757a9aa2db6e0b205beb80d21098d553223",
+      "roads": "9896808ac56f8479f54d7c23b3a8a82e5cff1411529a061f955ad15c7564078b",
+      "terrain": "03b20d913f0f678ff9a19237c2923fd6ea3f1ebc2c8df997287077e3973e587a",
+      "before": {
+        "pass": false,
+        "failed": true,
+        "area": 0,
+        "moment": 3801.3750000000005,
+        "capacity": 3749.9999999999995,
+        "loss": 60,
+        "landing": 67,
+        "gap": 0.05428240740740653,
+        "finalStanding": true,
+        "supportedFrames": 60,
+        "trace": "2c86499dadb7ea01aefe9f70224729b87c33e04b5a37ac4d7d6c92055312c752"
+      },
+      "joint": 304111,
+      "after": {
+        "pass": true,
+        "failed": false,
+        "area": 0,
+        "moment": 3801.3750000000005,
+        "capacity": 3801.3875,
+        "loss": null,
+        "landing": null,
+        "gap": 0,
+        "finalStanding": true,
+        "supportedFrames": 181,
+        "trace": "18bd437355d1308d06d65aa02c61d00e4470398972a95ee36000f220a80ffd8b"
+      },
+      "empty": true,
+      "at85": false,
+      "plusOneKg": false,
+      "literal": 304110,
+      "literalPass": false,
+      "floating": 304110.00000000006,
+      "preceding": {
+        "pass": false,
+        "failed": true,
+        "area": 0,
+        "moment": 3801.3750000000005,
+        "capacity": 3801.3749999999995,
+        "loss": 60,
+        "landing": 67,
+        "gap": 0.05428240740740653,
+        "finalStanding": true,
+        "supportedFrames": 60,
+        "trace": "4a5e2711a7a321f075aee0f2a27f7275c31b42445264462dd376ade4e4a4bd7c"
+      }
+    },
+    "iris": {
+      "design": [
+        103,
+        305000,
+        0.72
+      ],
+      "scene": "beb2dca44a8cc25284abc27ca7040554e639dc79c8f0be62b2f2f50ad11dbb30",
+      "roads": "9896808ac56f8479f54d7c23b3a8a82e5cff1411529a061f955ad15c7564078b",
+      "terrain": "03b20d913f0f678ff9a19237c2923fd6ea3f1ebc2c8df997287077e3973e587a",
+      "before": {
+        "pass": false,
+        "failed": true,
+        "area": 0,
+        "moment": 3889.6650000000004,
+        "capacity": 3812.4999999999995,
+        "loss": 60,
+        "landing": 67,
+        "gap": 0.05428240740740653,
+        "finalStanding": true,
+        "supportedFrames": 60,
+        "trace": "34c7c68d144c8b19c3644936d3019183d622a3f9a1b238e8626f53c3a3b0d4f0"
+      },
+      "joint": 311174,
+      "after": {
+        "pass": true,
+        "failed": false,
+        "area": 0,
+        "moment": 3889.6650000000004,
+        "capacity": 3889.6749999999997,
+        "loss": null,
+        "landing": null,
+        "gap": 0,
+        "finalStanding": true,
+        "supportedFrames": 181,
+        "trace": "333b76bc12bfec4fc8e3be173d0141546187c9d2dc02b3598e68bf6bcc5191a0"
+      },
+      "empty": true,
+      "at85": true,
+      "plusOneKg": false,
+      "literal": 311173.2,
+      "literalPass": false,
+      "floating": 311173.20000000007,
+      "preceding": {
+        "pass": false,
+        "failed": true,
+        "area": 0,
+        "moment": 3889.6650000000004,
+        "capacity": 3889.6624999999995,
+        "loss": 60,
+        "landing": 67,
+        "gap": 0.05428240740740653,
+        "finalStanding": true,
+        "supportedFrames": 60,
+        "trace": "c2b95b34db842090fe1901a91219a84e45efc199d9213cdf57b34db974c42d87"
+      }
+    },
+    "dune": {
+      "design": [
+        103,
+        305000,
+        0.71
+      ],
+      "scene": "f33cc7985def7f1380357d21b51d4e751d0d6c14362334768cb59f1dde936250",
+      "roads": "9896808ac56f8479f54d7c23b3a8a82e5cff1411529a061f955ad15c7564078b",
+      "terrain": "b35242fb01f593dcd79f95aef2d6743bd0124dd905187c825da99f348a9403aa",
+      "before": {
+        "pass": true,
+        "failed": false,
+        "area": 0.04000000000000001,
+        "moment": null,
+        "capacity": null,
+        "loss": null,
+        "landing": null,
+        "gap": 0,
+        "finalStanding": true,
+        "supportedFrames": 181,
+        "trace": "2acb013dfe4ed3f031d438fb1c1f59a18bd7ffaf836ea39d16cbb05c7705e62e"
+      },
+      "joint": 305000,
+      "after": {
+        "pass": true,
+        "failed": false,
+        "area": 0.04000000000000001,
+        "moment": null,
+        "capacity": null,
+        "loss": null,
+        "landing": null,
+        "gap": 0,
+        "finalStanding": true,
+        "supportedFrames": 181,
+        "trace": "2acb013dfe4ed3f031d438fb1c1f59a18bd7ffaf836ea39d16cbb05c7705e62e"
+      },
+      "empty": true,
+      "at85": true,
+      "plusOneKg": true
+    }
+  },
+  "sweep": [
+    {
+      "mm": 706,
+      "area": 0.04000000000000001,
+      "pass": true,
+      "gap": 0,
+      "highest": 1
+    },
+    {
+      "mm": 707,
+      "area": 0.04000000000000001,
+      "pass": true,
+      "gap": 0,
+      "highest": 1
+    },
+    {
+      "mm": 708,
+      "area": 0.04000000000000001,
+      "pass": true,
+      "gap": 0,
+      "highest": 1
+    },
+    {
+      "mm": 709,
+      "area": 0.04000000000000001,
+      "pass": true,
+      "gap": 0,
+      "highest": 1
+    },
+    {
+      "mm": 710,
+      "area": 0.04000000000000001,
+      "pass": true,
+      "gap": 0,
+      "highest": 1
+    },
+    {
+      "mm": 711,
+      "area": 0.04000000000000001,
+      "pass": true,
+      "gap": 0,
+      "highest": 0.9978356982202532
+    },
+    {
+      "mm": 712,
+      "area": 0.04000000000000001,
+      "pass": true,
+      "gap": 0,
+      "highest": 0.9919470395152139
+    },
+    {
+      "mm": 713,
+      "area": 0.04000000000000001,
+      "pass": true,
+      "gap": 0,
+      "highest": 0.9860831403960522
+    },
+    {
+      "mm": 714,
+      "area": 0.04000000000000001,
+      "pass": true,
+      "gap": 0,
+      "highest": 0.9802438622507836
+    },
+    {
+      "mm": 715,
+      "area": 0,
+      "pass": false,
+      "gap": 0.025570932563938498,
+      "highest": 0.9744290674360615
+    },
+    {
+      "mm": 716,
+      "area": 0,
+      "pass": false,
+      "gap": 0.03136138073093697,
+      "highest": 0.968638619269063
+    },
+    {
+      "mm": 717,
+      "area": 0,
+      "pass": false,
+      "gap": 0.03712761798054298,
+      "highest": 0.962872382019457
+    },
+    {
+      "mm": 718,
+      "area": 0,
+      "pass": false,
+      "gap": 0.042869779098546945,
+      "highest": 0.957130220901453
+    },
+    {
+      "mm": 719,
+      "area": 0,
+      "pass": false,
+      "gap": 0.04858799793407864,
+      "highest": 0.9514120020659214
+    },
+    {
+      "mm": 720,
+      "area": 0,
+      "pass": false,
+      "gap": 0.05428240740740653,
+      "highest": 0.9457175925925935
+    },
+    {
+      "mm": 721,
+      "area": 0,
+      "pass": false,
+      "gap": 0.05995313951765924,
+      "highest": 0.9400468604823408
+    },
+    {
+      "mm": 722,
+      "area": 0,
+      "pass": false,
+      "gap": 0.06560032535047944,
+      "highest": 0.9343996746495206
+    },
+    {
+      "mm": 723,
+      "area": 0,
+      "pass": false,
+      "gap": 0.07122409508559746,
+      "highest": 0.9287759049144025
+    },
+    {
+      "mm": 724,
+      "area": 0,
+      "pass": false,
+      "gap": 0.07682457800433318,
+      "highest": 0.9231754219956668
+    }
+  ]
+}

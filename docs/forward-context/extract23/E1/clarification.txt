@@ -1,0 +1,1 @@
+Author clarification superseding provisional assumptions. Require 50 ms spacing. For a verified window, alert below 90 and otherwise report clear.

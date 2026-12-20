@@ -1,0 +1,18 @@
+[
+ ["p01","original",11,89],
+ ["p02","replacement",29,90],
+ ["p03","alternative",6,91],
+ ["p04","false",101,88],
+ ["p05","false",92,90],
+ ["p06","noRescue",109,79],
+ ["p07","missing",80,87],
+ ["p08","original",82,null],
+ ["p09","alternative",9,null],
+ ["p10","replacement",68,89.999],
+ ["p11","original",75,90.001],
+ ["p12","alternative",37,90],
+ ["p13","false",105,null],
+ ["p14","clock25",91,85],
+ ["p15","original",44,0],
+ ["p16","replacement",39,null]
+]

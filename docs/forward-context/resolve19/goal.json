@@ -1,0 +1,8 @@
+{
+  "core": "mojulo/1",
+  "revision": "0.2.0",
+  "witnesses": [
+    "residual/1"
+  ],
+  "tickMs": 50
+}

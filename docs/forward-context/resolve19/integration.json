@@ -1,0 +1,1156 @@
+[
+  {
+    "instance": "transport",
+    "goal": {
+      "operations": [
+        "depth",
+        "pour",
+        "wait"
+      ]
+    },
+    "description": {
+      "ok": true,
+      "revision": 0,
+      "value": {
+        "core": "mojulo/1",
+        "profiles": [
+          "mandala/1",
+          "water/1",
+          "bytes/1",
+          "edit/1",
+          "clock/1",
+          "lateral/1"
+        ],
+        "resource": {
+          "address": "mandala/1",
+          "tickMs": 50,
+          "maxTicks": 12000,
+          "anchors": [
+            [
+              5,
+              3
+            ],
+            [
+              6,
+              -12
+            ],
+            [
+              6,
+              11
+            ]
+          ],
+          "fields": {
+            "mandala/1": [
+              "roofX",
+              "roofZ",
+              "covered",
+              "directRain",
+              "material",
+              "softness"
+            ],
+            "water/1": [
+              "depthM",
+              "wetness"
+            ],
+            "clock/1": [
+              "tick"
+            ]
+          }
+        }
+      }
+    },
+    "plan": {
+      "ok": true,
+      "revision": "0.1.0",
+      "bind": {
+        "op": "BIND",
+        "core": "mojulo/1",
+        "profiles": [
+          "clock/1",
+          "edit/1",
+          "mandala/1",
+          "water/1"
+        ]
+      },
+      "roots": [
+        "clock/1",
+        "edit/1",
+        "mandala/1",
+        "water/1"
+      ],
+      "operations": [
+        "depth",
+        "pour",
+        "wait"
+      ],
+      "witnesses": [],
+      "dependencies": [],
+      "suppliedBy": {},
+      "evidence": "unverified"
+    },
+    "binding": {
+      "ok": true,
+      "revision": 0,
+      "left": null
+    }
+  },
+  {
+    "instance": "transport",
+    "goal": {
+      "witnesses": [
+        "neighbor/1"
+      ]
+    },
+    "description": {
+      "ok": true,
+      "revision": 0,
+      "value": {
+        "core": "mojulo/1",
+        "profiles": [
+          "mandala/1",
+          "water/1",
+          "bytes/1",
+          "edit/1",
+          "clock/1",
+          "lateral/1"
+        ],
+        "resource": {
+          "address": "mandala/1",
+          "tickMs": 50,
+          "maxTicks": 12000,
+          "anchors": [
+            [
+              5,
+              3
+            ],
+            [
+              6,
+              -12
+            ],
+            [
+              6,
+              11
+            ]
+          ],
+          "fields": {
+            "mandala/1": [
+              "roofX",
+              "roofZ",
+              "covered",
+              "directRain",
+              "material",
+              "softness"
+            ],
+            "water/1": [
+              "depthM",
+              "wetness"
+            ],
+            "clock/1": [
+              "tick"
+            ]
+          }
+        }
+      }
+    },
+    "plan": {
+      "ok": true,
+      "revision": "0.1.0",
+      "bind": {
+        "op": "BIND",
+        "core": "mojulo/1",
+        "profiles": [
+          "clock/1",
+          "edit/1",
+          "lateral/1",
+          "mandala/1",
+          "water/1"
+        ]
+      },
+      "roots": [
+        "clock/1",
+        "edit/1",
+        "lateral/1",
+        "mandala/1",
+        "water/1"
+      ],
+      "operations": [
+        "depth",
+        "pour",
+        "tick",
+        "wait"
+      ],
+      "witnesses": [
+        "neighbor/1"
+      ],
+      "dependencies": [
+        [
+          "lateral/1",
+          "water/1"
+        ]
+      ],
+      "suppliedBy": {},
+      "evidence": "unverified"
+    },
+    "binding": {
+      "ok": true,
+      "revision": 0,
+      "left": null
+    },
+    "depthM": 0.028327018,
+    "verdict": "passed"
+  },
+  {
+    "instance": "falseAdvert",
+    "goal": {
+      "operations": [
+        "depth",
+        "pour",
+        "wait"
+      ]
+    },
+    "description": {
+      "ok": true,
+      "revision": 0,
+      "value": {
+        "core": "mojulo/1",
+        "profiles": [
+          "mandala/1",
+          "water/1",
+          "bytes/1",
+          "edit/1",
+          "clock/1",
+          "lateral/1"
+        ],
+        "resource": {
+          "address": "mandala/1",
+          "tickMs": 50,
+          "maxTicks": 12000,
+          "anchors": [
+            [
+              5,
+              3
+            ],
+            [
+              6,
+              -12
+            ],
+            [
+              6,
+              11
+            ]
+          ],
+          "fields": {
+            "mandala/1": [
+              "roofX",
+              "roofZ",
+              "covered",
+              "directRain",
+              "material",
+              "softness"
+            ],
+            "water/1": [
+              "depthM",
+              "wetness"
+            ],
+            "clock/1": [
+              "tick"
+            ]
+          }
+        }
+      }
+    },
+    "plan": {
+      "ok": true,
+      "revision": "0.1.0",
+      "bind": {
+        "op": "BIND",
+        "core": "mojulo/1",
+        "profiles": [
+          "clock/1",
+          "edit/1",
+          "mandala/1",
+          "water/1"
+        ]
+      },
+      "roots": [
+        "clock/1",
+        "edit/1",
+        "mandala/1",
+        "water/1"
+      ],
+      "operations": [
+        "depth",
+        "pour",
+        "wait"
+      ],
+      "witnesses": [],
+      "dependencies": [],
+      "suppliedBy": {},
+      "evidence": "unverified"
+    },
+    "binding": {
+      "ok": true,
+      "revision": 0,
+      "left": null
+    }
+  },
+  {
+    "instance": "falseAdvert",
+    "goal": {
+      "witnesses": [
+        "neighbor/1"
+      ]
+    },
+    "description": {
+      "ok": true,
+      "revision": 0,
+      "value": {
+        "core": "mojulo/1",
+        "profiles": [
+          "mandala/1",
+          "water/1",
+          "bytes/1",
+          "edit/1",
+          "clock/1",
+          "lateral/1"
+        ],
+        "resource": {
+          "address": "mandala/1",
+          "tickMs": 50,
+          "maxTicks": 12000,
+          "anchors": [
+            [
+              5,
+              3
+            ],
+            [
+              6,
+              -12
+            ],
+            [
+              6,
+              11
+            ]
+          ],
+          "fields": {
+            "mandala/1": [
+              "roofX",
+              "roofZ",
+              "covered",
+              "directRain",
+              "material",
+              "softness"
+            ],
+            "water/1": [
+              "depthM",
+              "wetness"
+            ],
+            "clock/1": [
+              "tick"
+            ]
+          }
+        }
+      }
+    },
+    "plan": {
+      "ok": true,
+      "revision": "0.1.0",
+      "bind": {
+        "op": "BIND",
+        "core": "mojulo/1",
+        "profiles": [
+          "clock/1",
+          "edit/1",
+          "lateral/1",
+          "mandala/1",
+          "water/1"
+        ]
+      },
+      "roots": [
+        "clock/1",
+        "edit/1",
+        "lateral/1",
+        "mandala/1",
+        "water/1"
+      ],
+      "operations": [
+        "depth",
+        "pour",
+        "tick",
+        "wait"
+      ],
+      "witnesses": [
+        "neighbor/1"
+      ],
+      "dependencies": [
+        [
+          "lateral/1",
+          "water/1"
+        ]
+      ],
+      "suppliedBy": {},
+      "evidence": "unverified"
+    },
+    "binding": {
+      "ok": true,
+      "revision": 0,
+      "left": null
+    },
+    "depthM": 0,
+    "verdict": "failed"
+  },
+  {
+    "instance": "refused",
+    "goal": {
+      "operations": [
+        "depth",
+        "pour",
+        "wait"
+      ]
+    },
+    "description": {
+      "ok": true,
+      "revision": 0,
+      "value": {
+        "core": "mojulo/1",
+        "profiles": [
+          "mandala/1",
+          "water/1",
+          "bytes/1",
+          "edit/1",
+          "clock/1"
+        ],
+        "resource": {
+          "address": "mandala/1",
+          "tickMs": 50,
+          "maxTicks": 12000,
+          "anchors": [
+            [
+              5,
+              3
+            ],
+            [
+              6,
+              -12
+            ],
+            [
+              6,
+              11
+            ]
+          ],
+          "fields": {
+            "mandala/1": [
+              "roofX",
+              "roofZ",
+              "covered",
+              "directRain",
+              "material",
+              "softness"
+            ],
+            "water/1": [
+              "depthM",
+              "wetness"
+            ],
+            "clock/1": [
+              "tick"
+            ]
+          }
+        }
+      }
+    },
+    "plan": {
+      "ok": true,
+      "revision": "0.1.0",
+      "bind": {
+        "op": "BIND",
+        "core": "mojulo/1",
+        "profiles": [
+          "clock/1",
+          "edit/1",
+          "mandala/1",
+          "water/1"
+        ]
+      },
+      "roots": [
+        "clock/1",
+        "edit/1",
+        "mandala/1",
+        "water/1"
+      ],
+      "operations": [
+        "depth",
+        "pour",
+        "wait"
+      ],
+      "witnesses": [],
+      "dependencies": [],
+      "suppliedBy": {},
+      "evidence": "unverified"
+    },
+    "binding": {
+      "ok": true,
+      "revision": 0,
+      "left": null
+    }
+  },
+  {
+    "instance": "refused",
+    "goal": {
+      "witnesses": [
+        "neighbor/1"
+      ]
+    },
+    "description": {
+      "ok": true,
+      "revision": 0,
+      "value": {
+        "core": "mojulo/1",
+        "profiles": [
+          "mandala/1",
+          "water/1",
+          "bytes/1",
+          "edit/1",
+          "clock/1"
+        ],
+        "resource": {
+          "address": "mandala/1",
+          "tickMs": 50,
+          "maxTicks": 12000,
+          "anchors": [
+            [
+              5,
+              3
+            ],
+            [
+              6,
+              -12
+            ],
+            [
+              6,
+              11
+            ]
+          ],
+          "fields": {
+            "mandala/1": [
+              "roofX",
+              "roofZ",
+              "covered",
+              "directRain",
+              "material",
+              "softness"
+            ],
+            "water/1": [
+              "depthM",
+              "wetness"
+            ],
+            "clock/1": [
+              "tick"
+            ]
+          }
+        }
+      }
+    },
+    "plan": {
+      "ok": false,
+      "error": "UNAVAILABLE",
+      "detail": [
+        "lateral/1"
+      ]
+    }
+  },
+  {
+    "instance": "sole",
+    "goal": {
+      "witnesses": [
+        "compression/1"
+      ],
+      "tickMs": 50
+    },
+    "description": {
+      "ok": true,
+      "revision": 0,
+      "value": {
+        "core": "mojulo/1",
+        "profiles": [
+          "bed/1",
+          "clock/1",
+          "edit/1",
+          "bytes/1",
+          "height/1",
+          "contact/1",
+          "load/1",
+          "yield/1",
+          "retention/1"
+        ],
+        "resource": {
+          "address": "bed/1",
+          "fields": {
+            "height/1": [
+              "heightM"
+            ],
+            "load/1": [
+              "pressurePa"
+            ],
+            "clock/1": [
+              "tick"
+            ],
+            "contact/1": [
+              "contact"
+            ]
+          },
+          "tickMs": 50,
+          "maxTicks": 12000,
+          "nx": 40,
+          "nz": 48,
+          "cellM": 0.01,
+          "maxForceN": 2000,
+          "soil": "loam",
+          "moisture": 0.8
+        }
+      }
+    },
+    "plan": {
+      "ok": true,
+      "revision": "0.2.0",
+      "bind": {
+        "op": "BIND",
+        "core": "mojulo/1",
+        "profiles": [
+          "bed/1",
+          "clock/1",
+          "contact/1",
+          "edit/1",
+          "height/1",
+          "load/1",
+          "yield/1"
+        ]
+      },
+      "roots": [
+        "bed/1",
+        "clock/1",
+        "contact/1",
+        "edit/1",
+        "height/1",
+        "load/1",
+        "yield/1"
+      ],
+      "operations": [
+        "height",
+        "load",
+        "patch",
+        "wait"
+      ],
+      "witnesses": [
+        "compression/1"
+      ],
+      "dependencies": [
+        [
+          "load/1",
+          "contact/1"
+        ],
+        [
+          "yield/1",
+          "load/1"
+        ]
+      ],
+      "suppliedBy": {},
+      "evidence": "unverified"
+    },
+    "binding": {
+      "ok": true,
+      "revision": 0,
+      "left": null
+    }
+  },
+  {
+    "instance": "sole",
+    "goal": {
+      "witnesses": [
+        "residual/1"
+      ],
+      "tickMs": 50
+    },
+    "description": {
+      "ok": true,
+      "revision": 0,
+      "value": {
+        "core": "mojulo/1",
+        "profiles": [
+          "bed/1",
+          "clock/1",
+          "edit/1",
+          "bytes/1",
+          "height/1",
+          "contact/1",
+          "load/1",
+          "yield/1",
+          "retention/1"
+        ],
+        "resource": {
+          "address": "bed/1",
+          "fields": {
+            "height/1": [
+              "heightM"
+            ],
+            "load/1": [
+              "pressurePa"
+            ],
+            "clock/1": [
+              "tick"
+            ],
+            "contact/1": [
+              "contact"
+            ]
+          },
+          "tickMs": 50,
+          "maxTicks": 12000,
+          "nx": 40,
+          "nz": 48,
+          "cellM": 0.01,
+          "maxForceN": 2000,
+          "soil": "loam",
+          "moisture": 0.8
+        }
+      }
+    },
+    "plan": {
+      "ok": true,
+      "revision": "0.2.0",
+      "bind": {
+        "op": "BIND",
+        "core": "mojulo/1",
+        "profiles": [
+          "bed/1",
+          "clock/1",
+          "contact/1",
+          "edit/1",
+          "height/1",
+          "load/1",
+          "retention/1",
+          "yield/1"
+        ]
+      },
+      "roots": [
+        "bed/1",
+        "clock/1",
+        "contact/1",
+        "edit/1",
+        "height/1",
+        "load/1",
+        "retention/1"
+      ],
+      "operations": [
+        "height",
+        "load",
+        "patch",
+        "pressure",
+        "tick",
+        "wait"
+      ],
+      "witnesses": [
+        "residual/1"
+      ],
+      "dependencies": [
+        [
+          "load/1",
+          "contact/1"
+        ],
+        [
+          "retention/1",
+          "yield/1"
+        ],
+        [
+          "yield/1",
+          "load/1"
+        ]
+      ],
+      "suppliedBy": {},
+      "evidence": "unverified"
+    },
+    "binding": {
+      "ok": true,
+      "revision": 0,
+      "left": null
+    },
+    "minimumInsideM": 0.00548942160673443,
+    "verdict": "passed"
+  },
+  {
+    "instance": "recovering",
+    "goal": {
+      "witnesses": [
+        "compression/1"
+      ],
+      "tickMs": 50
+    },
+    "description": {
+      "ok": true,
+      "revision": 0,
+      "value": {
+        "core": "mojulo/1",
+        "profiles": [
+          "bed/1",
+          "clock/1",
+          "edit/1",
+          "bytes/1",
+          "height/1",
+          "contact/1",
+          "load/1",
+          "yield/1"
+        ],
+        "resource": {
+          "address": "bed/1",
+          "fields": {
+            "height/1": [
+              "heightM"
+            ],
+            "load/1": [
+              "pressurePa"
+            ],
+            "clock/1": [
+              "tick"
+            ],
+            "contact/1": [
+              "contact"
+            ]
+          },
+          "tickMs": 50,
+          "maxTicks": 12000,
+          "nx": 40,
+          "nz": 48,
+          "cellM": 0.01,
+          "maxForceN": 2000,
+          "soil": "loam",
+          "moisture": 0.8
+        }
+      }
+    },
+    "plan": {
+      "ok": true,
+      "revision": "0.2.0",
+      "bind": {
+        "op": "BIND",
+        "core": "mojulo/1",
+        "profiles": [
+          "bed/1",
+          "clock/1",
+          "contact/1",
+          "edit/1",
+          "height/1",
+          "load/1",
+          "yield/1"
+        ]
+      },
+      "roots": [
+        "bed/1",
+        "clock/1",
+        "contact/1",
+        "edit/1",
+        "height/1",
+        "load/1",
+        "yield/1"
+      ],
+      "operations": [
+        "height",
+        "load",
+        "patch",
+        "wait"
+      ],
+      "witnesses": [
+        "compression/1"
+      ],
+      "dependencies": [
+        [
+          "load/1",
+          "contact/1"
+        ],
+        [
+          "yield/1",
+          "load/1"
+        ]
+      ],
+      "suppliedBy": {},
+      "evidence": "unverified"
+    },
+    "binding": {
+      "ok": true,
+      "revision": 0,
+      "left": null
+    }
+  },
+  {
+    "instance": "recovering",
+    "goal": {
+      "witnesses": [
+        "residual/1"
+      ],
+      "tickMs": 50
+    },
+    "description": {
+      "ok": true,
+      "revision": 0,
+      "value": {
+        "core": "mojulo/1",
+        "profiles": [
+          "bed/1",
+          "clock/1",
+          "edit/1",
+          "bytes/1",
+          "height/1",
+          "contact/1",
+          "load/1",
+          "yield/1"
+        ],
+        "resource": {
+          "address": "bed/1",
+          "fields": {
+            "height/1": [
+              "heightM"
+            ],
+            "load/1": [
+              "pressurePa"
+            ],
+            "clock/1": [
+              "tick"
+            ],
+            "contact/1": [
+              "contact"
+            ]
+          },
+          "tickMs": 50,
+          "maxTicks": 12000,
+          "nx": 40,
+          "nz": 48,
+          "cellM": 0.01,
+          "maxForceN": 2000,
+          "soil": "loam",
+          "moisture": 0.8
+        }
+      }
+    },
+    "plan": {
+      "ok": false,
+      "error": "UNAVAILABLE",
+      "detail": [
+        "retention/1"
+      ]
+    }
+  },
+  {
+    "instance": "falseClaim",
+    "goal": {
+      "witnesses": [
+        "compression/1"
+      ],
+      "tickMs": 50
+    },
+    "description": {
+      "ok": true,
+      "revision": 0,
+      "value": {
+        "core": "mojulo/1",
+        "profiles": [
+          "bed/1",
+          "clock/1",
+          "edit/1",
+          "bytes/1",
+          "height/1",
+          "contact/1",
+          "load/1",
+          "yield/1",
+          "retention/1"
+        ],
+        "resource": {
+          "address": "bed/1",
+          "fields": {
+            "height/1": [
+              "heightM"
+            ],
+            "load/1": [
+              "pressurePa"
+            ],
+            "clock/1": [
+              "tick"
+            ],
+            "contact/1": [
+              "contact"
+            ]
+          },
+          "tickMs": 50,
+          "maxTicks": 12000,
+          "nx": 40,
+          "nz": 48,
+          "cellM": 0.01,
+          "maxForceN": 2000,
+          "soil": "loam",
+          "moisture": 0.8
+        }
+      }
+    },
+    "plan": {
+      "ok": true,
+      "revision": "0.2.0",
+      "bind": {
+        "op": "BIND",
+        "core": "mojulo/1",
+        "profiles": [
+          "bed/1",
+          "clock/1",
+          "contact/1",
+          "edit/1",
+          "height/1",
+          "load/1",
+          "yield/1"
+        ]
+      },
+      "roots": [
+        "bed/1",
+        "clock/1",
+        "contact/1",
+        "edit/1",
+        "height/1",
+        "load/1",
+        "yield/1"
+      ],
+      "operations": [
+        "height",
+        "load",
+        "patch",
+        "wait"
+      ],
+      "witnesses": [
+        "compression/1"
+      ],
+      "dependencies": [
+        [
+          "load/1",
+          "contact/1"
+        ],
+        [
+          "yield/1",
+          "load/1"
+        ]
+      ],
+      "suppliedBy": {},
+      "evidence": "unverified"
+    },
+    "binding": {
+      "ok": true,
+      "revision": 0,
+      "left": null
+    }
+  },
+  {
+    "instance": "falseClaim",
+    "goal": {
+      "witnesses": [
+        "residual/1"
+      ],
+      "tickMs": 50
+    },
+    "description": {
+      "ok": true,
+      "revision": 0,
+      "value": {
+        "core": "mojulo/1",
+        "profiles": [
+          "bed/1",
+          "clock/1",
+          "edit/1",
+          "bytes/1",
+          "height/1",
+          "contact/1",
+          "load/1",
+          "yield/1",
+          "retention/1"
+        ],
+        "resource": {
+          "address": "bed/1",
+          "fields": {
+            "height/1": [
+              "heightM"
+            ],
+            "load/1": [
+              "pressurePa"
+            ],
+            "clock/1": [
+              "tick"
+            ],
+            "contact/1": [
+              "contact"
+            ]
+          },
+          "tickMs": 50,
+          "maxTicks": 12000,
+          "nx": 40,
+          "nz": 48,
+          "cellM": 0.01,
+          "maxForceN": 2000,
+          "soil": "loam",
+          "moisture": 0.8
+        }
+      }
+    },
+    "plan": {
+      "ok": true,
+      "revision": "0.2.0",
+      "bind": {
+        "op": "BIND",
+        "core": "mojulo/1",
+        "profiles": [
+          "bed/1",
+          "clock/1",
+          "contact/1",
+          "edit/1",
+          "height/1",
+          "load/1",
+          "retention/1",
+          "yield/1"
+        ]
+      },
+      "roots": [
+        "bed/1",
+        "clock/1",
+        "contact/1",
+        "edit/1",
+        "height/1",
+        "load/1",
+        "retention/1"
+      ],
+      "operations": [
+        "height",
+        "load",
+        "patch",
+        "pressure",
+        "tick",
+        "wait"
+      ],
+      "witnesses": [
+        "residual/1"
+      ],
+      "dependencies": [
+        [
+          "load/1",
+          "contact/1"
+        ],
+        [
+          "retention/1",
+          "yield/1"
+        ],
+        [
+          "yield/1",
+          "load/1"
+        ]
+      ],
+      "suppliedBy": {},
+      "evidence": "unverified"
+    },
+    "binding": {
+      "ok": true,
+      "revision": 0,
+      "left": null
+    },
+    "minimumInsideM": 1.3366551098637445e-11,
+    "verdict": "failed"
+  }
+]

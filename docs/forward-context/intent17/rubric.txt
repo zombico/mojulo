@@ -1,0 +1,6 @@
+Award one point per meaning expressed or clearly implied in the blind answer. Accept equivalent language. No credit for elements first appearing in machine plans. This is a manual reading, not a reliability estimate.
+1 trip to destination | protection or avoidance of rain | continuous dry condition | evidence of dryness over trip
+2 boot shape/contact | physical deformation | persistence for ten minutes | depth observation
+3 onboard vision alone | responsive steering | reaching gate | collision evidence over trip
+4 saved site and traveler | continuous support test | minimum whole Pa conditional repair | unchanged landscape
+For each machine, score feasibility separately from a verified solution. A yes needs a valid ordered program satisfying the entire request. A no needs a named absent effect on every viable route (accept one real blocking gap). Record excess instructions over shortest valid plan. Fixed symbolic semantics. No free operations.

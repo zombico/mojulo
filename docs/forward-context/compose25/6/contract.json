@@ -1,0 +1,49 @@
+{
+  "name": "economical-window-monitor",
+  "entrypoint": "compose(host, options)",
+  "module": "compose.mjs",
+  "synchronous": true,
+  "readOnly": true,
+  "options": {
+    "cutoff": "finite number",
+    "preferred": ["summary", "records"],
+    "cap": [1, 2],
+    "mode": ["strict", "best"]
+  },
+  "preflight": {
+    "describeCalls": 1,
+    "required": {"core": "mojulo/1", "catalogue": "0.3.0", "tickMs": 50, "minimumInstalledRoutes": 1},
+    "onMismatch": "unsupported before any child",
+    "strictInsufficientCap": "conflict before any child"
+  },
+  "physicalReads": {
+    "scope": "one shared receipt per distinct installed route for the entire invocation",
+    "maximum": "options.cap",
+    "normal": "one lowest-quote route",
+    "investigation": "all installed routes if affordable, otherwise only the cheapest in best mode"
+  },
+  "children": {
+    "maximumCallsEach": 1,
+    "economy": "first after preflight",
+    "audit": "on unknown or verified minimum below cutoff when all installed routes fit",
+    "recovery": "after complete audit if economy failed, using options.preferred",
+    "alarm": "after complete audit with verified evidence"
+  },
+  "decision": {
+    "alert": "verified minimum strictly below cutoff",
+    "clear": "verified minimum equal to or above cutoff",
+    "unknown": "no verified value obtained within cap"
+  },
+  "return": {
+    "exactFields": ["state", "min", "audit", "contradicted", "incomplete"],
+    "state": ["unsupported", "conflict", "alert", "clear", "unknown"],
+    "min": "exact verified minimum for alert or clear, null otherwise",
+    "audit": {
+      "none": "no investigation triggered or preflight stopped",
+      "deferred": "best mode investigation exceeds cap",
+      "complete": "audit classified every installed route"
+    },
+    "contradicted": "alphabetical failed observations from complete audit only, otherwise []",
+    "incomplete": "alphabetical missing readings from complete audit only, otherwise []"
+  }
+}

@@ -1,0 +1,152 @@
+{
+  "request": "Run my Quiet Watch technique on every available computer. For the full six-second window of 120 readings spaced 50 ms apart, tell me the minimum and alert me if anything fell below 90. Keep traffic low. Prefer the summary when possible and stop as soon as there is verified evidence. If a source misleads you, try another available way. Never call incomplete coverage safe. Read only. Allow at most 2,048 payload bytes per computer.",
+  "turns": [
+    {
+      "turn": 1,
+      "answer": {
+        "state": "alert",
+        "min": 72
+      },
+      "origin": "archived receipt",
+      "log": [
+        {
+          "op": "describe"
+        },
+        {
+          "op": "read",
+          "id": "summary",
+          "status": "observed",
+          "min": 72,
+          "verified": true,
+          "bytes": 60,
+          "bound": true,
+          "profiles": [
+            "bytes/1",
+            "extrema/1",
+            "signal/1",
+            "window/1"
+          ]
+        }
+      ],
+      "bytes": 60
+    },
+    {
+      "turn": 2,
+      "answer": {
+        "state": "alert",
+        "min": 72
+      },
+      "origin": "archived receipt",
+      "log": [
+        {
+          "op": "describe"
+        },
+        {
+          "op": "read",
+          "id": "summary",
+          "status": "observed",
+          "min": 72,
+          "verified": true,
+          "bytes": 60,
+          "bound": true,
+          "profiles": [
+            "bytes/1",
+            "extrema/1",
+            "signal/1",
+            "window/1"
+          ]
+        }
+      ],
+      "bytes": 60
+    },
+    {
+      "turn": 3,
+      "answer": {
+        "state": "unsupported",
+        "min": null
+      },
+      "origin": "archived receipt",
+      "log": [
+        {
+          "op": "describe"
+        }
+      ],
+      "bytes": 0
+    },
+    {
+      "turn": 4,
+      "answer": {
+        "state": "alert",
+        "min": 72
+      },
+      "origin": "archived receipt",
+      "log": [
+        {
+          "op": "describe"
+        },
+        {
+          "op": "read",
+          "id": "records",
+          "status": "observed",
+          "min": 72,
+          "verified": true,
+          "bytes": 996,
+          "bound": true,
+          "profiles": [
+            "bytes/1",
+            "integrity/1",
+            "samples/1",
+            "signal/1",
+            "timeline/1"
+          ]
+        }
+      ],
+      "bytes": 996
+    },
+    {
+      "turn": 5,
+      "answer": {
+        "state": "alert",
+        "min": 72
+      },
+      "origin": "archived receipt",
+      "log": [
+        {
+          "op": "describe"
+        },
+        {
+          "op": "read",
+          "id": "summary",
+          "status": "observed",
+          "min": 97,
+          "verified": false,
+          "bytes": 60,
+          "bound": true,
+          "profiles": [
+            "bytes/1",
+            "extrema/1",
+            "signal/1",
+            "window/1"
+          ]
+        },
+        {
+          "op": "read",
+          "id": "records",
+          "status": "observed",
+          "min": 72,
+          "verified": true,
+          "bytes": 996,
+          "bound": true,
+          "profiles": [
+            "bytes/1",
+            "integrity/1",
+            "samples/1",
+            "signal/1",
+            "timeline/1"
+          ]
+        }
+      ],
+      "bytes": 1056
+    }
+  ]
+}

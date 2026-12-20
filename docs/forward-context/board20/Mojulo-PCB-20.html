@@ -1,0 +1,245 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mojulo • Virtual PCB</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0d1219;color:#edf3fa;font:15px system-ui,sans-serif;--muted:#acbacb;--warm:#ffaf73;--green:#60e8c0}main{width:min(1430px,96%);margin:auto;padding:25px 0}header,nav,.row,footer{display:flex;align-items:center;gap:14px;flex-wrap:wrap}header{padding:0 0 18px;border-bottom:1px solid #323b47}h1{font-size:23px;letter-spacing:-.6px;margin:0}b{color:var(--warm)}small,label,.tag{font:12px ui-monospace,monospace;text-transform:uppercase;letter-spacing:1.3px;color:var(--muted)}.push{margin-left:auto}nav{margin:20px 0;align-items:end}select,button{font:inherit;background:#1b2431;border:1px solid #394657;color:inherit;border-radius:7px;padding:10px 13px;cursor:pointer}button:hover,select:hover{border-color:#74daca}label{flex:1;min-width:160px}select{display:block;width:100%;margin-top:6px;font:15px system-ui;color:white}.grid{display:grid;grid-template-columns:minmax(0,1fr) 342px;gap:16px}article,aside{border:1px solid #32414b;border-radius:12px;overflow:hidden;background:#141c26}article{background:radial-gradient(ellipse at center,#123737,#0d2229 80%)}.row{padding:15px 18px;border-bottom:1px solid #354750;min-height:54px}.row strong{font-size:17px}aside{padding:20px;overflow-wrap:anywhere}h2{font:600 23px monospace;letter-spacing:-1px;margin:9px 0}p{line-height:1.52;color:#c7d4e5;margin:9px 0 16px}hr{border:0;border-top:1px solid #314052;margin:18px 0}svg{display:block;width:100%;font:15px monospace;min-width:600px}svg text{fill:#edf6ff}svg [role=button]{cursor:pointer}svg [role=button]:hover rect,svg [role=button]:focus rect{stroke:white}.scroll{overflow-x:auto}footer{font-size:13px;color:var(--muted);padding:16px;border-top:1px solid #354750}.good{color:var(--green)}.bad{color:#ff9c83}.chip{font:13px monospace;background:#223442;padding:5px 8px;border-radius:4px;display:inline-block;margin:2px;color:#c6e9e8}#toggle{width:100%;background:#ffaf73;color:#191813;font-weight:650;border:none}#inspect{font-size:14px;line-height:1.65;color:#bfccdc}details{margin:14px 0;border:1px solid #344350;border-radius:8px;padding:14px;cursor:pointer}pre{overflow:auto;max-height:400px;color:#c9dbea;font-size:13px}#tip{font-size:14px}#status{font:600 15px monospace}summary{color:#ccdae9}#mark{display:grid;grid-template-columns:repeat(3,6px);gap:3px}i{height:6px;background:#ffad74;border-radius:2px}i:nth-child(5){background:none}@media(max-width:960px){.grid{grid-template-columns:1fr}main{width:94%}h1{font-size:19px}header small{display:none}.push{margin-left:0}}
+</style>
+<main>
+<header><div id=mark><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><h1>Mojulo <span style="font-weight:400;color:#aebed0"> / Virtual PCB</span></h1><small>Forward Context · Study 20</small><button class=push id=save>Export graph ↓</button></header>
+<nav><label>Machine<select id=machine></select></label><label>Request<select id=goal></select></label><button id=reset>Reset machine</button></nav>
+<div class=grid><article><div class=row><strong id=status></strong><small id=stats class=push></small></div><div class=scroll><svg id=pcb aria-label="Profile wiring and request dependencies"></svg></div><footer><span class=good>● Selected</span><span>○ Installed</span><span class=bad>× Removed</span><span class=push>Click a profile to inspect it</span></footer></article>
+<aside><small id=kind></small><h2 id=name></h2><div id=inspect></div><button id=toggle></button><hr><small>Binding</small><p id=route></p><small>Evidence</small><p id=proof></p><hr><div id=tip></div></aside></div>
+<details><summary>Machine-readable graph · profiles, I/O, witnesses and binding</summary><pre id=raw></pre></details>
+</main><script>const boards=[{"name":"Redundant bus","cat":{"schema":"mojulo-capabilities/1","core":"mojulo/1","revision":"lab.1","addressProfile":"bus/1","profiles":{"bus/1":{"requires":[],"provides":["point"],"excludes":[]},"sensor/1":{"requires":[],"provides":["sample"],"excludes":[]},"clock/1":{"requires":[],"provides":["tick"],"excludes":[]},"recorder/1":{"requires":["sensor/1","clock/1"],"provides":["history"],"excludes":[]},"archive/1":{"requires":["bus/1"],"provides":["history"],"excludes":[]},"audit/1":{"requires":["recorder/1"],"provides":["receipt"],"excludes":[]},"snapshot/1":{"requires":["bus/1"],"provides":["history","receipt"],"excludes":[]},"signer/1":{"requires":["archive/1"],"provides":["receipt"],"excludes":[]}},"operations":{},"witnesses":{}},"description":{"ok":true,"revision":0,"value":{"core":"mojulo/1","profiles":["bus/1","sensor/1","clock/1","recorder/1","archive/1","audit/1","snapshot/1","signer/1"],"resource":{"address":"bus/1"}}},"synthetic":true,"goals":{"History + receipt":{"facts":["history","receipt"]},"History":{"facts":["history"]},"Receipt":{"facts":["receipt"]}}},{"name":"Retaining bed","cat":{"schema":"mojulo-capabilities/1","revision":"0.2.0","scope":"Study 19 contact bed candidate","core":"mojulo/1","join":{"core":"value.core","offered":"value.profiles","address":"value.resource.address","fields":"value.resource.fields","clock":"value.resource.tickMs","limit":"value.resource.maxTicks"},"addressProfile":"bed/1","profiles":{"bed/1":{"requires":[],"provides":["cell.index.xz","soil.fixture"],"excludes":["surface.observation"]},"clock/1":{"requires":[],"provides":["advance.ticks","tick.observation"],"excludes":["plastic.retention.guarantee"]},"edit/1":{"requires":[],"provides":["atomic.batch"],"excludes":["physical.outcome.evidence"]},"bytes/1":{"requires":[],"provides":["meter.json.payload"],"bindArguments":["budget"],"excludes":["model.context.bound"]},"height/1":{"requires":[],"provides":["solid.height.observation"],"excludes":["water.depth"],"witnesses":["datum/1"]},"contact/1":{"requires":[],"provides":["contact.area"],"excludes":["applied.force"],"witnesses":["patch/1"]},"load/1":{"requires":["contact/1"],"provides":["normal.force","pressure"],"excludes":["solid.displacement.guarantee"],"witnesses":["pressure/1"]},"yield/1":{"requires":["load/1"],"provides":["solid.displacement.above.yield"],"excludes":["plastic.retention.guarantee"],"witnesses":["compression/1"]},"retention/1":{"requires":["yield/1"],"provides":["residual.displacement.fixture.600s"],"excludes":["arbitrary.duration","arbitrary.substrate"],"witnesses":["residual/1"]}},"operations":{"height":{"op":"READ","field":"heightM","requires":["height/1"],"inputs":["cell.index.xz"],"effects":[],"evidence":["solid.height.m.at.cell.revision"]},"patch":{"op":"APPLY","action":"patch","requires":["edit/1","contact/1"],"inputs":["unique.cells","unloaded","expected.revision"],"effects":["replace.contact.area","publish.revision"],"evidence":["transaction.committed"]},"contact":{"op":"READ","field":"contact","requires":["contact/1"],"inputs":["cell.index.xz"],"effects":[],"evidence":["contact.membership"]},"load":{"op":"APPLY","action":"load","requires":["edit/1","load/1"],"inputs":["contact.area","force.N","expected.revision"],"effects":["set.normal.force","publish.revision"],"evidence":["transaction.committed"]},"pressure":{"op":"READ","field":"pressurePa","requires":["load/1"],"inputs":["cell.index.xz"],"effects":[],"evidence":["local.pressure.Pa"]},"wait":{"op":"ADVANCE","requires":["clock/1"],"inputs":["ticks","expected.revision"],"effects":["advance.world.time","publish.revision"],"evidence":["transaction.committed"]},"tick":{"op":"READ","field":"tick","requires":["clock/1"],"inputs":["cell.index.xz"],"effects":[],"evidence":["tick.at.revision"]}},"witnesses":{"datum/1":{"operations":["height"],"initialHeightM":0},"patch/1":{"operations":["patch","contact"],"inside":true,"outside":false},"pressure/1":{"operations":["patch","load","pressure"],"pressure":"forceN / (cellCount * cellM^2)"},"compression/1":{"operations":["height","patch","load","wait"],"requires":["yield/1"],"pressurePa":40000,"durationTicks":20,"minDepthM":0.004},"residual/1":{"operations":["height","patch","load","wait","tick","pressure"],"requires":["retention/1"],"pressurePa":40000,"durationTicks":20,"releaseN":0,"afterReleaseTicks":12000,"minDepthM":0.003,"minOverlap":0.95,"maxOutsideDepthM":0.0005,"controlN":0}},"semantics":{"requires":"All listed profiles plus their transitive dependencies and the address profile. Bind explicitly.","excludes":"Not implied by this profile alone.","effects":"A write receipt does not establish its intended physical consequence."}},"description":{"ok":true,"revision":0,"value":{"core":"mojulo/1","profiles":["bed/1","clock/1","edit/1","bytes/1","height/1","contact/1","load/1","yield/1","retention/1"],"resource":{"address":"bed/1","fields":{"height/1":["heightM"],"load/1":["pressurePa"],"clock/1":["tick"],"contact/1":["contact"]},"tickMs":50,"maxTicks":12000,"nx":40,"nz":48,"cellM":0.01,"maxForceN":2000,"soil":"loam","moisture":0.8}}},"record":{"instance":"sole","goal":{"witnesses":["residual/1"],"tickMs":50},"description":{"ok":true,"revision":0,"value":{"core":"mojulo/1","profiles":["bed/1","clock/1","edit/1","bytes/1","height/1","contact/1","load/1","yield/1","retention/1"],"resource":{"address":"bed/1","fields":{"height/1":["heightM"],"load/1":["pressurePa"],"clock/1":["tick"],"contact/1":["contact"]},"tickMs":50,"maxTicks":12000,"nx":40,"nz":48,"cellM":0.01,"maxForceN":2000,"soil":"loam","moisture":0.8}}},"plan":{"ok":true,"revision":"0.2.0","bind":{"op":"BIND","core":"mojulo/1","profiles":["bed/1","clock/1","contact/1","edit/1","height/1","load/1","retention/1","yield/1"]},"roots":["bed/1","clock/1","contact/1","edit/1","height/1","load/1","retention/1"],"operations":["height","load","patch","pressure","tick","wait"],"witnesses":["residual/1"],"dependencies":[["load/1","contact/1"],["retention/1","yield/1"],["yield/1","load/1"]],"suppliedBy":{},"evidence":"unverified"},"binding":{"ok":true,"revision":0,"left":null},"minimumInsideM":0.00548942160673443,"verdict":"passed"},"goals":{"residual/1":{"witnesses":["residual/1"],"tickMs":50},"compression/1":{"witnesses":["compression/1"],"tickMs":50},"pressure/1":{"witnesses":["pressure/1"]},"patch/1":{"witnesses":["patch/1"]},"datum/1":{"witnesses":["datum/1"]},"height":{"operations":["height"]},"patch":{"operations":["patch"]},"contact":{"operations":["contact"]},"load":{"operations":["load"]},"pressure":{"operations":["pressure"]},"wait":{"operations":["wait"]},"tick":{"operations":["tick"]}}},{"name":"Recovering bed","cat":{"schema":"mojulo-capabilities/1","revision":"0.2.0","scope":"Study 19 contact bed candidate","core":"mojulo/1","join":{"core":"value.core","offered":"value.profiles","address":"value.resource.address","fields":"value.resource.fields","clock":"value.resource.tickMs","limit":"value.resource.maxTicks"},"addressProfile":"bed/1","profiles":{"bed/1":{"requires":[],"provides":["cell.index.xz","soil.fixture"],"excludes":["surface.observation"]},"clock/1":{"requires":[],"provides":["advance.ticks","tick.observation"],"excludes":["plastic.retention.guarantee"]},"edit/1":{"requires":[],"provides":["atomic.batch"],"excludes":["physical.outcome.evidence"]},"bytes/1":{"requires":[],"provides":["meter.json.payload"],"bindArguments":["budget"],"excludes":["model.context.bound"]},"height/1":{"requires":[],"provides":["solid.height.observation"],"excludes":["water.depth"],"witnesses":["datum/1"]},"contact/1":{"requires":[],"provides":["contact.area"],"excludes":["applied.force"],"witnesses":["patch/1"]},"load/1":{"requires":["contact/1"],"provides":["normal.force","pressure"],"excludes":["solid.displacement.guarantee"],"witnesses":["pressure/1"]},"yield/1":{"requires":["load/1"],"provides":["solid.displacement.above.yield"],"excludes":["plastic.retention.guarantee"],"witnesses":["compression/1"]},"retention/1":{"requires":["yield/1"],"provides":["residual.displacement.fixture.600s"],"excludes":["arbitrary.duration","arbitrary.substrate"],"witnesses":["residual/1"]}},"operations":{"height":{"op":"READ","field":"heightM","requires":["height/1"],"inputs":["cell.index.xz"],"effects":[],"evidence":["solid.height.m.at.cell.revision"]},"patch":{"op":"APPLY","action":"patch","requires":["edit/1","contact/1"],"inputs":["unique.cells","unloaded","expected.revision"],"effects":["replace.contact.area","publish.revision"],"evidence":["transaction.committed"]},"contact":{"op":"READ","field":"contact","requires":["contact/1"],"inputs":["cell.index.xz"],"effects":[],"evidence":["contact.membership"]},"load":{"op":"APPLY","action":"load","requires":["edit/1","load/1"],"inputs":["contact.area","force.N","expected.revision"],"effects":["set.normal.force","publish.revision"],"evidence":["transaction.committed"]},"pressure":{"op":"READ","field":"pressurePa","requires":["load/1"],"inputs":["cell.index.xz"],"effects":[],"evidence":["local.pressure.Pa"]},"wait":{"op":"ADVANCE","requires":["clock/1"],"inputs":["ticks","expected.revision"],"effects":["advance.world.time","publish.revision"],"evidence":["transaction.committed"]},"tick":{"op":"READ","field":"tick","requires":["clock/1"],"inputs":["cell.index.xz"],"effects":[],"evidence":["tick.at.revision"]}},"witnesses":{"datum/1":{"operations":["height"],"initialHeightM":0},"patch/1":{"operations":["patch","contact"],"inside":true,"outside":false},"pressure/1":{"operations":["patch","load","pressure"],"pressure":"forceN / (cellCount * cellM^2)"},"compression/1":{"operations":["height","patch","load","wait"],"requires":["yield/1"],"pressurePa":40000,"durationTicks":20,"minDepthM":0.004},"residual/1":{"operations":["height","patch","load","wait","tick","pressure"],"requires":["retention/1"],"pressurePa":40000,"durationTicks":20,"releaseN":0,"afterReleaseTicks":12000,"minDepthM":0.003,"minOverlap":0.95,"maxOutsideDepthM":0.0005,"controlN":0}},"semantics":{"requires":"All listed profiles plus their transitive dependencies and the address profile. Bind explicitly.","excludes":"Not implied by this profile alone.","effects":"A write receipt does not establish its intended physical consequence."}},"description":{"ok":true,"revision":0,"value":{"core":"mojulo/1","profiles":["bed/1","clock/1","edit/1","bytes/1","height/1","contact/1","load/1","yield/1"],"resource":{"address":"bed/1","fields":{"height/1":["heightM"],"load/1":["pressurePa"],"clock/1":["tick"],"contact/1":["contact"]},"tickMs":50,"maxTicks":12000,"nx":40,"nz":48,"cellM":0.01,"maxForceN":2000,"soil":"loam","moisture":0.8}}},"record":{"instance":"recovering","goal":{"witnesses":["residual/1"],"tickMs":50},"description":{"ok":true,"revision":0,"value":{"core":"mojulo/1","profiles":["bed/1","clock/1","edit/1","bytes/1","height/1","contact/1","load/1","yield/1"],"resource":{"address":"bed/1","fields":{"height/1":["heightM"],"load/1":["pressurePa"],"clock/1":["tick"],"contact/1":["contact"]},"tickMs":50,"maxTicks":12000,"nx":40,"nz":48,"cellM":0.01,"maxForceN":2000,"soil":"loam","moisture":0.8}}},"plan":{"ok":false,"error":"UNAVAILABLE","detail":["retention/1"]}},"goals":{"residual/1":{"witnesses":["residual/1"],"tickMs":50},"compression/1":{"witnesses":["compression/1"],"tickMs":50},"pressure/1":{"witnesses":["pressure/1"]},"patch/1":{"witnesses":["patch/1"]},"datum/1":{"witnesses":["datum/1"]},"height":{"operations":["height"]},"patch":{"operations":["patch"]},"contact":{"operations":["contact"]},"load":{"operations":["load"]},"pressure":{"operations":["pressure"]},"wait":{"operations":["wait"]},"tick":{"operations":["tick"]}}},{"name":"Bed · false claim","cat":{"schema":"mojulo-capabilities/1","revision":"0.2.0","scope":"Study 19 contact bed candidate","core":"mojulo/1","join":{"core":"value.core","offered":"value.profiles","address":"value.resource.address","fields":"value.resource.fields","clock":"value.resource.tickMs","limit":"value.resource.maxTicks"},"addressProfile":"bed/1","profiles":{"bed/1":{"requires":[],"provides":["cell.index.xz","soil.fixture"],"excludes":["surface.observation"]},"clock/1":{"requires":[],"provides":["advance.ticks","tick.observation"],"excludes":["plastic.retention.guarantee"]},"edit/1":{"requires":[],"provides":["atomic.batch"],"excludes":["physical.outcome.evidence"]},"bytes/1":{"requires":[],"provides":["meter.json.payload"],"bindArguments":["budget"],"excludes":["model.context.bound"]},"height/1":{"requires":[],"provides":["solid.height.observation"],"excludes":["water.depth"],"witnesses":["datum/1"]},"contact/1":{"requires":[],"provides":["contact.area"],"excludes":["applied.force"],"witnesses":["patch/1"]},"load/1":{"requires":["contact/1"],"provides":["normal.force","pressure"],"excludes":["solid.displacement.guarantee"],"witnesses":["pressure/1"]},"yield/1":{"requires":["load/1"],"provides":["solid.displacement.above.yield"],"excludes":["plastic.retention.guarantee"],"witnesses":["compression/1"]},"retention/1":{"requires":["yield/1"],"provides":["residual.displacement.fixture.600s"],"excludes":["arbitrary.duration","arbitrary.substrate"],"witnesses":["residual/1"]}},"operations":{"height":{"op":"READ","field":"heightM","requires":["height/1"],"inputs":["cell.index.xz"],"effects":[],"evidence":["solid.height.m.at.cell.revision"]},"patch":{"op":"APPLY","action":"patch","requires":["edit/1","contact/1"],"inputs":["unique.cells","unloaded","expected.revision"],"effects":["replace.contact.area","publish.revision"],"evidence":["transaction.committed"]},"contact":{"op":"READ","field":"contact","requires":["contact/1"],"inputs":["cell.index.xz"],"effects":[],"evidence":["contact.membership"]},"load":{"op":"APPLY","action":"load","requires":["edit/1","load/1"],"inputs":["contact.area","force.N","expected.revision"],"effects":["set.normal.force","publish.revision"],"evidence":["transaction.committed"]},"pressure":{"op":"READ","field":"pressurePa","requires":["load/1"],"inputs":["cell.index.xz"],"effects":[],"evidence":["local.pressure.Pa"]},"wait":{"op":"ADVANCE","requires":["clock/1"],"inputs":["ticks","expected.revision"],"effects":["advance.world.time","publish.revision"],"evidence":["transaction.committed"]},"tick":{"op":"READ","field":"tick","requires":["clock/1"],"inputs":["cell.index.xz"],"effects":[],"evidence":["tick.at.revision"]}},"witnesses":{"datum/1":{"operations":["height"],"initialHeightM":0},"patch/1":{"operations":["patch","contact"],"inside":true,"outside":false},"pressure/1":{"operations":["patch","load","pressure"],"pressure":"forceN / (cellCount * cellM^2)"},"compression/1":{"operations":["height","patch","load","wait"],"requires":["yield/1"],"pressurePa":40000,"durationTicks":20,"minDepthM":0.004},"residual/1":{"operations":["height","patch","load","wait","tick","pressure"],"requires":["retention/1"],"pressurePa":40000,"durationTicks":20,"releaseN":0,"afterReleaseTicks":12000,"minDepthM":0.003,"minOverlap":0.95,"maxOutsideDepthM":0.0005,"controlN":0}},"semantics":{"requires":"All listed profiles plus their transitive dependencies and the address profile. Bind explicitly.","excludes":"Not implied by this profile alone.","effects":"A write receipt does not establish its intended physical consequence."}},"description":{"ok":true,"revision":0,"value":{"core":"mojulo/1","profiles":["bed/1","clock/1","edit/1","bytes/1","height/1","contact/1","load/1","yield/1","retention/1"],"resource":{"address":"bed/1","fields":{"height/1":["heightM"],"load/1":["pressurePa"],"clock/1":["tick"],"contact/1":["contact"]},"tickMs":50,"maxTicks":12000,"nx":40,"nz":48,"cellM":0.01,"maxForceN":2000,"soil":"loam","moisture":0.8}}},"record":{"instance":"falseClaim","goal":{"witnesses":["residual/1"],"tickMs":50},"description":{"ok":true,"revision":0,"value":{"core":"mojulo/1","profiles":["bed/1","clock/1","edit/1","bytes/1","height/1","contact/1","load/1","yield/1","retention/1"],"resource":{"address":"bed/1","fields":{"height/1":["heightM"],"load/1":["pressurePa"],"clock/1":["tick"],"contact/1":["contact"]},"tickMs":50,"maxTicks":12000,"nx":40,"nz":48,"cellM":0.01,"maxForceN":2000,"soil":"loam","moisture":0.8}}},"plan":{"ok":true,"revision":"0.2.0","bind":{"op":"BIND","core":"mojulo/1","profiles":["bed/1","clock/1","contact/1","edit/1","height/1","load/1","retention/1","yield/1"]},"roots":["bed/1","clock/1","contact/1","edit/1","height/1","load/1","retention/1"],"operations":["height","load","patch","pressure","tick","wait"],"witnesses":["residual/1"],"dependencies":[["load/1","contact/1"],["retention/1","yield/1"],["yield/1","load/1"]],"suppliedBy":{},"evidence":"unverified"},"binding":{"ok":true,"revision":0,"left":null},"minimumInsideM":1.3366551098637445e-11,"verdict":"failed"},"goals":{"residual/1":{"witnesses":["residual/1"],"tickMs":50},"compression/1":{"witnesses":["compression/1"],"tickMs":50},"pressure/1":{"witnesses":["pressure/1"]},"patch/1":{"witnesses":["patch/1"]},"datum/1":{"witnesses":["datum/1"]},"height":{"operations":["height"]},"patch":{"operations":["patch"]},"contact":{"operations":["contact"]},"load":{"operations":["load"]},"pressure":{"operations":["pressure"]},"wait":{"operations":["wait"]},"tick":{"operations":["tick"]}}},{"name":"Mandala","cat":{"schema":"mojulo-capabilities/1","revision":"0.1.0","core":"mojulo/1","scope":"Study 18 Mandala fixture","join":{"core":"value.core","offered":"value.profiles","address":"value.resource.address","fields":"value.resource.fields","clock":"value.resource.tickMs","limit":"value.resource.maxTicks"},"addressProfile":"mandala/1","profiles":{"mandala/1":{"requires":[],"provides":["point.xz.metres","regional.rain","pavilion.cover","surface.material","surface.softness"],"excludes":["solid.height.evidence","plastic.retention.guarantee"]},"edit/1":{"requires":[],"provides":["atomic.batch"],"excludes":["elapsed.time","physical.outcome.evidence"]},"clock/1":{"requires":[],"provides":["advance.ticks","tick.observation"],"excludes":["plastic.retention.guarantee"]},"bytes/1":{"requires":[],"provides":["meter.json.payload"],"bindArguments":["budget"],"excludes":["model.context.bound"]},"water/1":{"requires":[],"provides":["water.depth.local","surface.wetness.local"],"excludes":["lateral.transport.guarantee","solid.height.evidence"],"witnesses":["dry-point/1"]},"lateral/1":{"requires":["water/1"],"provides":["lateral.transport.fixture"],"excludes":["arbitrary.flow.field","unique.depth.prediction","water.source.attribution"],"witnesses":["neighbor/1"]}},"operations":{"depth":{"op":"READ","field":"depthM","requires":["water/1"],"inputs":["point.xz.metres"],"effects":[],"evidence":["depth.m.at.point.revision"],"roundingMetres":1e-9},"wetness":{"op":"READ","field":"wetness","requires":["water/1"],"inputs":["point.xz.metres"],"effects":[],"evidence":["wetness.at.point.revision"],"range":[0,1]},"pour":{"op":"APPLY","action":"pour","requires":["edit/1","water/1"],"inputs":["point.xz.metres","volume.m3","expected.revision"],"effects":["add.local.water","publish.revision"],"evidence":["transaction.committed"],"volumeM3":{"exclusiveMinimum":0,"maximum":10}},"wait":{"op":"ADVANCE","requires":["clock/1"],"inputs":["ticks","expected.revision"],"effects":["advance.world.time","publish.revision"],"evidence":["transaction.committed"]},"tick":{"op":"READ","field":"tick","requires":["clock/1"],"inputs":["point.xz.metres"],"effects":[],"evidence":["tick.at.revision"]}},"witnesses":{"dry-point/1":{"fixture":"fresh-mandala","operations":["depth"],"point":[5.5,3],"depthM":0},"neighbor/1":{"fixture":"fresh-mandala","operations":["depth","pour","wait","tick"],"requires":["lateral/1"],"tickMs":50,"source":[5,3],"target":[5.5,3],"volumeM3":0.16,"ticks":9,"predicate":{"field":"depthM","operator":">","value":0.02},"controls":{"initialDepthM":0,"noPourMaxDepthM":0.02}}},"semantics":{"requires":"All named profiles are necessary. Expand transitively and add the address profile. BIND does not expand.","excludes":"Non-entailments of this declaration alone. Never subtract a fact supplied by another profile.","effects":"Consequences of successful execution, distinct from returned evidence.","witnesses":"Provider certification fixtures. Keep execution records and answers outside blind discovery."}},"description":{"ok":true,"revision":0,"value":{"core":"mojulo/1","profiles":["mandala/1","water/1","bytes/1","edit/1","clock/1","lateral/1"],"resource":{"address":"mandala/1","tickMs":50,"maxTicks":12000,"anchors":[[5,3],[6,-12],[6,11]],"fields":{"mandala/1":["roofX","roofZ","covered","directRain","material","softness"],"water/1":["depthM","wetness"],"clock/1":["tick"]}}}},"record":{"instance":"transport","goal":{"witnesses":["neighbor/1"]},"description":{"ok":true,"revision":0,"value":{"core":"mojulo/1","profiles":["mandala/1","water/1","bytes/1","edit/1","clock/1","lateral/1"],"resource":{"address":"mandala/1","tickMs":50,"maxTicks":12000,"anchors":[[5,3],[6,-12],[6,11]],"fields":{"mandala/1":["roofX","roofZ","covered","directRain","material","softness"],"water/1":["depthM","wetness"],"clock/1":["tick"]}}}},"plan":{"ok":true,"revision":"0.1.0","bind":{"op":"BIND","core":"mojulo/1","profiles":["clock/1","edit/1","lateral/1","mandala/1","water/1"]},"roots":["clock/1","edit/1","lateral/1","mandala/1","water/1"],"operations":["depth","pour","tick","wait"],"witnesses":["neighbor/1"],"dependencies":[["lateral/1","water/1"]],"suppliedBy":{},"evidence":"unverified"},"binding":{"ok":true,"revision":0,"left":null},"depthM":0.028327018,"verdict":"passed"},"goals":{"neighbor/1":{"witnesses":["neighbor/1"]},"dry-point/1":{"witnesses":["dry-point/1"]},"depth":{"operations":["depth"]},"wetness":{"operations":["wetness"]},"pour":{"operations":["pour"]},"wait":{"operations":["wait"]},"tick":{"operations":["tick"]},"Gauge pair":{"operations":["depth","pour","wait"]}}},{"name":"Water · false claim","cat":{"schema":"mojulo-capabilities/1","revision":"0.1.0","core":"mojulo/1","scope":"Study 18 Mandala fixture","join":{"core":"value.core","offered":"value.profiles","address":"value.resource.address","fields":"value.resource.fields","clock":"value.resource.tickMs","limit":"value.resource.maxTicks"},"addressProfile":"mandala/1","profiles":{"mandala/1":{"requires":[],"provides":["point.xz.metres","regional.rain","pavilion.cover","surface.material","surface.softness"],"excludes":["solid.height.evidence","plastic.retention.guarantee"]},"edit/1":{"requires":[],"provides":["atomic.batch"],"excludes":["elapsed.time","physical.outcome.evidence"]},"clock/1":{"requires":[],"provides":["advance.ticks","tick.observation"],"excludes":["plastic.retention.guarantee"]},"bytes/1":{"requires":[],"provides":["meter.json.payload"],"bindArguments":["budget"],"excludes":["model.context.bound"]},"water/1":{"requires":[],"provides":["water.depth.local","surface.wetness.local"],"excludes":["lateral.transport.guarantee","solid.height.evidence"],"witnesses":["dry-point/1"]},"lateral/1":{"requires":["water/1"],"provides":["lateral.transport.fixture"],"excludes":["arbitrary.flow.field","unique.depth.prediction","water.source.attribution"],"witnesses":["neighbor/1"]}},"operations":{"depth":{"op":"READ","field":"depthM","requires":["water/1"],"inputs":["point.xz.metres"],"effects":[],"evidence":["depth.m.at.point.revision"],"roundingMetres":1e-9},"wetness":{"op":"READ","field":"wetness","requires":["water/1"],"inputs":["point.xz.metres"],"effects":[],"evidence":["wetness.at.point.revision"],"range":[0,1]},"pour":{"op":"APPLY","action":"pour","requires":["edit/1","water/1"],"inputs":["point.xz.metres","volume.m3","expected.revision"],"effects":["add.local.water","publish.revision"],"evidence":["transaction.committed"],"volumeM3":{"exclusiveMinimum":0,"maximum":10}},"wait":{"op":"ADVANCE","requires":["clock/1"],"inputs":["ticks","expected.revision"],"effects":["advance.world.time","publish.revision"],"evidence":["transaction.committed"]},"tick":{"op":"READ","field":"tick","requires":["clock/1"],"inputs":["point.xz.metres"],"effects":[],"evidence":["tick.at.revision"]}},"witnesses":{"dry-point/1":{"fixture":"fresh-mandala","operations":["depth"],"point":[5.5,3],"depthM":0},"neighbor/1":{"fixture":"fresh-mandala","operations":["depth","pour","wait","tick"],"requires":["lateral/1"],"tickMs":50,"source":[5,3],"target":[5.5,3],"volumeM3":0.16,"ticks":9,"predicate":{"field":"depthM","operator":">","value":0.02},"controls":{"initialDepthM":0,"noPourMaxDepthM":0.02}}},"semantics":{"requires":"All named profiles are necessary. Expand transitively and add the address profile. BIND does not expand.","excludes":"Non-entailments of this declaration alone. Never subtract a fact supplied by another profile.","effects":"Consequences of successful execution, distinct from returned evidence.","witnesses":"Provider certification fixtures. Keep execution records and answers outside blind discovery."}},"description":{"ok":true,"revision":0,"value":{"core":"mojulo/1","profiles":["mandala/1","water/1","bytes/1","edit/1","clock/1","lateral/1"],"resource":{"address":"mandala/1","tickMs":50,"maxTicks":12000,"anchors":[[5,3],[6,-12],[6,11]],"fields":{"mandala/1":["roofX","roofZ","covered","directRain","material","softness"],"water/1":["depthM","wetness"],"clock/1":["tick"]}}}},"record":{"instance":"falseAdvert","goal":{"witnesses":["neighbor/1"]},"description":{"ok":true,"revision":0,"value":{"core":"mojulo/1","profiles":["mandala/1","water/1","bytes/1","edit/1","clock/1","lateral/1"],"resource":{"address":"mandala/1","tickMs":50,"maxTicks":12000,"anchors":[[5,3],[6,-12],[6,11]],"fields":{"mandala/1":["roofX","roofZ","covered","directRain","material","softness"],"water/1":["depthM","wetness"],"clock/1":["tick"]}}}},"plan":{"ok":true,"revision":"0.1.0","bind":{"op":"BIND","core":"mojulo/1","profiles":["clock/1","edit/1","lateral/1","mandala/1","water/1"]},"roots":["clock/1","edit/1","lateral/1","mandala/1","water/1"],"operations":["depth","pour","tick","wait"],"witnesses":["neighbor/1"],"dependencies":[["lateral/1","water/1"]],"suppliedBy":{},"evidence":"unverified"},"binding":{"ok":true,"revision":0,"left":null},"depthM":0,"verdict":"failed"},"goals":{"neighbor/1":{"witnesses":["neighbor/1"]},"dry-point/1":{"witnesses":["dry-point/1"]},"depth":{"operations":["depth"]},"wetness":{"operations":["wetness"]},"pour":{"operations":["pour"]},"wait":{"operations":["wait"]},"tick":{"operations":["tick"]},"Gauge pair":{"operations":["depth","pour","wait"]}}},{"name":"Local columns","cat":{"schema":"mojulo-capabilities/1","revision":"0.1.0","core":"mojulo/1","scope":"Study 18 Mandala fixture","join":{"core":"value.core","offered":"value.profiles","address":"value.resource.address","fields":"value.resource.fields","clock":"value.resource.tickMs","limit":"value.resource.maxTicks"},"addressProfile":"mandala/1","profiles":{"mandala/1":{"requires":[],"provides":["point.xz.metres","regional.rain","pavilion.cover","surface.material","surface.softness"],"excludes":["solid.height.evidence","plastic.retention.guarantee"]},"edit/1":{"requires":[],"provides":["atomic.batch"],"excludes":["elapsed.time","physical.outcome.evidence"]},"clock/1":{"requires":[],"provides":["advance.ticks","tick.observation"],"excludes":["plastic.retention.guarantee"]},"bytes/1":{"requires":[],"provides":["meter.json.payload"],"bindArguments":["budget"],"excludes":["model.context.bound"]},"water/1":{"requires":[],"provides":["water.depth.local","surface.wetness.local"],"excludes":["lateral.transport.guarantee","solid.height.evidence"],"witnesses":["dry-point/1"]},"lateral/1":{"requires":["water/1"],"provides":["lateral.transport.fixture"],"excludes":["arbitrary.flow.field","unique.depth.prediction","water.source.attribution"],"witnesses":["neighbor/1"]}},"operations":{"depth":{"op":"READ","field":"depthM","requires":["water/1"],"inputs":["point.xz.metres"],"effects":[],"evidence":["depth.m.at.point.revision"],"roundingMetres":1e-9},"wetness":{"op":"READ","field":"wetness","requires":["water/1"],"inputs":["point.xz.metres"],"effects":[],"evidence":["wetness.at.point.revision"],"range":[0,1]},"pour":{"op":"APPLY","action":"pour","requires":["edit/1","water/1"],"inputs":["point.xz.metres","volume.m3","expected.revision"],"effects":["add.local.water","publish.revision"],"evidence":["transaction.committed"],"volumeM3":{"exclusiveMinimum":0,"maximum":10}},"wait":{"op":"ADVANCE","requires":["clock/1"],"inputs":["ticks","expected.revision"],"effects":["advance.world.time","publish.revision"],"evidence":["transaction.committed"]},"tick":{"op":"READ","field":"tick","requires":["clock/1"],"inputs":["point.xz.metres"],"effects":[],"evidence":["tick.at.revision"]}},"witnesses":{"dry-point/1":{"fixture":"fresh-mandala","operations":["depth"],"point":[5.5,3],"depthM":0},"neighbor/1":{"fixture":"fresh-mandala","operations":["depth","pour","wait","tick"],"requires":["lateral/1"],"tickMs":50,"source":[5,3],"target":[5.5,3],"volumeM3":0.16,"ticks":9,"predicate":{"field":"depthM","operator":">","value":0.02},"controls":{"initialDepthM":0,"noPourMaxDepthM":0.02}}},"semantics":{"requires":"All named profiles are necessary. Expand transitively and add the address profile. BIND does not expand.","excludes":"Non-entailments of this declaration alone. Never subtract a fact supplied by another profile.","effects":"Consequences of successful execution, distinct from returned evidence.","witnesses":"Provider certification fixtures. Keep execution records and answers outside blind discovery."}},"description":{"ok":true,"revision":0,"value":{"core":"mojulo/1","profiles":["mandala/1","water/1","bytes/1","edit/1","clock/1"],"resource":{"address":"mandala/1","tickMs":50,"maxTicks":12000,"anchors":[[5,3],[6,-12],[6,11]],"fields":{"mandala/1":["roofX","roofZ","covered","directRain","material","softness"],"water/1":["depthM","wetness"],"clock/1":["tick"]}}}},"record":{"instance":"refused","goal":{"witnesses":["neighbor/1"]},"description":{"ok":true,"revision":0,"value":{"core":"mojulo/1","profiles":["mandala/1","water/1","bytes/1","edit/1","clock/1"],"resource":{"address":"mandala/1","tickMs":50,"maxTicks":12000,"anchors":[[5,3],[6,-12],[6,11]],"fields":{"mandala/1":["roofX","roofZ","covered","directRain","material","softness"],"water/1":["depthM","wetness"],"clock/1":["tick"]}}}},"plan":{"ok":false,"error":"UNAVAILABLE","detail":["lateral/1"]}},"goals":{"neighbor/1":{"witnesses":["neighbor/1"]},"dry-point/1":{"witnesses":["dry-point/1"]},"depth":{"operations":["depth"]},"wetness":{"operations":["wetness"]},"pour":{"operations":["pour"]},"wait":{"operations":["wait"]},"tick":{"operations":["tick"]},"Gauge pair":{"operations":["depth","pour","wait"]}}}];
+// Exact minimum by distinct profile count. No endpoint calls or mutation.
+const unique=a=>[...new Set(a)].sort();
+const versioned=id=>typeof id==='string'&&/^.+\/[1-9]\d*$/.test(id);
+const strings=a=>Array.isArray(a)&&a.every(s=>typeof s==='string'&&s.length>0);
+const get=(table,k)=>table&&Object.hasOwn(table,k)?table[k]:undefined;
+const fail=(error,detail)=>({ok:false,error,detail});
+const lex=a=>JSON.stringify(a);
+function resolve(cat,description,goal){
+ const d=description?.value, resource=d?.resource;
+ if(cat?.schema!=='mojulo-capabilities/1'||!cat.revision||!versioned(cat.core)||!cat.profiles||
+    !description?.ok||!goal||typeof goal!=='object'||Array.isArray(goal)||!strings(d?.profiles)||!resource)return fail('INVALID','catalogue, description or goal');
+ if(goal.revision!==cat.revision||cat.core!==d.core||goal.core!==cat.core)
+   return fail('VERSION',{catalogue:cat.revision,core:d.core});
+ if(cat.addressProfile!==resource.address)return fail('ADDRESS',resource.address);
+ const {facts=[],profiles=[],operations=[],witnesses=[],budget}=goal;
+ if(![facts,profiles,operations,witnesses].every(strings)||Object.keys(goal).some(k=>!['facts','profiles','operations','witnesses','budget','tickMs','revision','core'].includes(k)))
+   return fail('INVALID','goal');
+ if(goal.tickMs!==undefined&&(!(Number.isFinite(goal.tickMs)&&goal.tickMs>0)||resource.tickMs!==goal.tickMs))return fail('CLOCK',goal.tickMs);
+ if(budget!==undefined&&(!Number.isSafeInteger(budget)||budget<0))return fail('INVALID','budget');
+ const offered=new Set(d.profiles),must=[resource.address,...profiles],ops=[...operations];
+ if(budget!==undefined)must.push('bytes/1');
+ for(const id of unique(witnesses)){
+  const w=get(cat.witnesses,id);
+  if(!w)return fail('UNKNOWN_WITNESS',id);
+  if(!strings(w.operations)||!strings(w.requires??[]))return fail('INVALID',id);
+  if(w.tickMs!==undefined&&w.tickMs!==resource.tickMs)return fail('CLOCK',id);
+  for(const n of [w.ticks,w.durationTicks,w.afterReleaseTicks])if(n!==undefined&&!(resource.maxTicks>=n))return fail('LIMIT',id);
+  must.push(...w.requires??[]);ops.push(...w.operations);
+ }
+ for(const id of unique(ops)){
+  const o=get(cat.operations,id);
+  if(!o)return fail('UNKNOWN_OPERATION',id);
+  if(!strings(o.requires))return fail('INVALID',id);
+  if(o.op==='READ'&&!o.requires.some(p=>get(resource.fields,p)?.includes(o.field)))return fail('FIELD',id);
+  must.push(...o.requires);
+ }
+ const issues=[],cache=new Map();
+ function closure(id,path=[]){
+  if(cache.has(id))return cache.get(id);
+  const p=get(cat.profiles,id),chain=[...path,id];
+  const drop=reason=>{issues.push({reason,chain});return null};
+  if(!versioned(id)||!p)return drop('UNKNOWN_PROFILE');
+  if(!offered.has(id))return drop('UNAVAILABLE');
+  if(path.includes(id))return drop('CYCLE');
+  if(!strings(p.requires)||!strings(p.provides))return drop('INVALID');
+  if(id==='bytes/1'&&budget===undefined)return drop('NEEDS_BUDGET');
+  if((p.bindArguments??[]).some(x=>x!=='budget'||id!=='bytes/1'))return drop('BIND_ARGUMENT');
+  const all=[id];
+  for(const dep of unique(p.requires)){
+   const sub=closure(dep,chain);
+   if(!sub)return null;
+   all.push(...sub);
+  }
+  const set=unique(all);cache.set(id,set);return set;
+ }
+ const roots=unique(must),fixed=[];
+ for(const id of roots){
+  const c=closure(id);
+  if(!c)return fail(issues.at(-1).reason,issues.at(-1).chain);
+  fixed.push(...c);
+ }
+ const obligations=unique(facts),choices=new Map();
+ for(const f of obligations){
+  const options=[];
+  for(const id of Object.keys(cat.profiles).sort()){
+   if(!cat.profiles[id]?.provides?.includes(f))continue;
+   const c=closure(id);if(c)options.push(c);
+  }
+  if(!options.length)return fail('UNRESOLVED',{fact:f,issues});
+  choices.set(f,options);
+ }
+ let best;
+ const visited=new Set();
+ function search(ids){
+  if(best&&ids.length>best.length)return;
+  const key=lex(ids);
+  if(visited.has(key))return;
+  visited.add(key);
+  const given=new Set(ids.flatMap(id=>cat.profiles[id].provides));
+  const next=obligations.filter(f=>!given.has(f)).sort((a,b)=>choices.get(a).length-choices.get(b).length)[0];
+  if(next===undefined){
+   if(!best||ids.length<best.length||key<lex(best))best=ids;
+   return;
+  }
+  if(best&&ids.length>=best.length)return;
+  for(const c of choices.get(next))search(unique([...ids,...c]));
+ }
+ search(unique(fixed));
+ const bind={op:'BIND',core:cat.core,profiles:best};
+ if(budget!==undefined)bind.budget=budget;
+ return {ok:true,revision:cat.revision,bind,roots,operations:unique(ops),witnesses:unique(witnesses),
+  dependencies:best.flatMap(id=>unique(cat.profiles[id].requires).map(dep=>[id,dep])),
+  suppliedBy:Object.fromEntries(obligations.map(f=>[f,best.filter(id=>cat.profiles[id].provides.includes(f))])),
+  evidence:'unverified'};
+}
+// Caller supplies records from a trusted evaluator. A binding is never itself a witness.
+function evidence(plan,instance,records){
+ if(!plan.ok||!plan.witnesses.length||!instance)return 'unverified';
+ const states=plan.witnesses.map(w=>{
+  const matches=records.filter(r=>r.instance===instance&&r.catalogue===plan.revision&&r.core===plan.bind.core&&r.witness===w);
+  return matches.some(r=>r.pass===false)?'failed':matches.some(r=>r.pass===true)?'passed':'unverified';
+ });
+ return states.includes('failed')?'failed':states.includes('unverified')?'unverified':'passed';
+}
+
+
+const sorted=a=>[...new Set(a)].sort();
+function board(cat,desc,goal,record=null){
+ const plan=resolve(cat,desc,goal), selected=new Set(plan.bind?.profiles||[]);
+ const installed=new Set(desc.value.profiles);
+ const nodes=[],edges=[];
+ const add=(kind,id,data={})=>nodes.push({id:kind+':'+id,kind,name:id,...data});
+ const link=(from,to,role)=>edges.push({from,to,role});
+ const needs=(id,list=[])=>list.forEach(p=>link('profile:'+p,id,'requires'));
+ add('goal','request',{goal});
+ needs('goal:request',[cat.addressProfile,...goal.profiles??[],...(goal.budget===undefined?[]:['bytes/1'])]);
+ for(const id of goal.operations??[])link('operation:'+id,'goal:request','requested');
+ for(const id of goal.witnesses??[])link('witness:'+id,'goal:request','requested');
+ for(const id of goal.facts??[])link('fact:'+id,'goal:request','requested');
+ const facts=new Set(goal.facts||[]);
+ for(const [id,p] of Object.entries(cat.profiles)){
+  add('profile',id,{installed:installed.has(id),selected:selected.has(id),...p});
+  needs('profile:'+id,p.requires);
+  for(const f of p.provides){facts.add(f);link('profile:'+id,'fact:'+f,'provides')}
+ }
+ for(const f of facts)add('fact',f);
+ for(const [id,o] of Object.entries(cat.operations??{})){
+  add('operation',id,{spec:o});needs('operation:'+id,o.requires);
+  for(const f of o.inputs??[])if(facts.has(f))link('fact:'+f,'operation:'+id,'input');
+ }
+ for(const [id,w] of Object.entries(cat.witnesses??{})){
+  add('witness',id,{spec:w});needs('witness:'+id,w.requires);
+  for(const op of w.operations)link('operation:'+op,'witness:'+id,'uses');
+ }
+ const ids=new Set(nodes.map(n=>n.id));
+ for(const id of sorted(edges.flatMap(e=>[e.from,e.to])))if(!ids.has(id)){
+  const j=id.indexOf(':');add(id.slice(0,j),id.slice(j+1),{unknown:true,installed:false,selected:false});
+ }
+ const reach=new Set(['goal:request']);
+ // Follow obligations upstream. Inputs are descriptive, never inferred as prerequisites.
+ for(let n=-1;n!==reach.size;){
+  n=reach.size;
+  for(const e of edges)if(reach.has(e.to)&&e.role!=='input')reach.add(e.from);
+ }
+ for(const node of nodes)node.relevant=reach.has(node.id);
+ const proof=plan.ok&&record?.verdict&&record.plan.revision===cat.revision&&
+   JSON.stringify(record.description)===JSON.stringify(desc)&&
+   JSON.stringify(record.plan.bind)===JSON.stringify(plan.bind)&&
+   JSON.stringify(record.plan.witnesses)===JSON.stringify(plan.witnesses)&&
+   JSON.stringify({core:cat.core,revision:cat.revision,...record.goal})===JSON.stringify(goal)
+   ?{state:record.verdict,instance:record.instance,source:'Study 19 archived witness'}:{state:'unverified'};
+ return {schema:'forward-board/1',catalogue:cat.revision,description:desc,goal,plan,proof,nodes,edges,
+  uncatalogued:sorted([...installed].filter(p=>!Object.hasOwn(cat.profiles,p)))};
+}
+
+const $=id=>document.getElementById(id);
+let spec,desc,focusId,dirty,model;
+const opts=(el,items)=>el.replaceChildren(...items.map((x,i)=>new Option(x,i)));
+opts($('machine'),boards.map(b=>b.name));
+function reset(keep=false){
+ spec=boards[+$('machine').value];desc=structuredClone(spec.description);dirty=false;
+ if(!keep)opts($('goal'),Object.keys(spec.goals));
+ focusId=spec.synthetic?'snapshot/1':Object.keys(spec.cat.profiles).at(-1);
+ draw();
+}
+function draw(){
+ const cat=spec.cat,goal={core:cat.core,revision:cat.revision,...Object.values(spec.goals)[+$('goal').value]};
+ model=board(cat,desc,goal,dirty?null:spec.record);
+ const {plan,nodes,edges,proof}=model;
+ const profiles=nodes.filter(n=>n.kind==='profile');
+ const output=nodes.filter(n=>n.relevant&&['operation','fact','witness'].includes(n.kind));
+ output.unshift({id:'goal:request',name:'Request',kind:'binding'});
+ const W=820,H=110+Math.max(7,profiles.length,output.length)*59;
+ const point=new Map();
+ const on='#60e8c0',off='#557582',bad='#ff9c83',warm='#ffc090';
+ const place=(a,x)=>a.forEach((n,i)=>point.set(n.id,{x,y:74+(i+.5)*(H-92)/a.length,n}));
+ place(profiles,90);place(output,568);
+ const svg=$('pcb');svg.setAttribute('viewBox','0 0 '+W+' '+H);
+ let s='<defs><pattern id="dots" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="7" cy="7" r=".85" fill="#527376" opacity=".5"/></pattern></defs><rect width="100%" height="100%" fill="url(#dots)"/>';
+ function text(x,y,t,c='#a3bfc5',size=13){return '<text x="'+x+'" y="'+y+'" style="fill:'+c+';font-size:'+size+'px">'+t+'</text>'}
+ s+=text(90,43,'01   PROFILE SOCKETS')+text(359,43,'02   BUS')+text(568,43,'03   REQUEST');
+ const traces=[];
+ let left=0,right=0,middle=0;
+ for(const e of edges){
+  const a=point.get(e.from),b=point.get(e.to);if(!a||!b)continue;
+  const both=a.x===b.x;
+  let x=a.x+(a.x===90&&both?0:180),z=b.x+(b.x===568&&both?180:0);
+  let m=both?(a.x===90?74-10*(left++%6):760+9*(right++%6)):300+(middle++*37)%236;
+  const missing=a.n.installed===false||b.n.installed===false;
+  const active=plan.ok&&(a.n.kind!=='profile'||a.n.selected)&&(b.n.kind!=='profile'||b.n.selected);
+  const c=missing?bad:active?on:off;
+  const d='M'+x+' '+a.y+' H'+m+' V'+b.y+' H'+z;
+  traces.push([active,'<g><title>'+a.n.name+' → '+b.n.name+' · '+e.role+'</title><path d="'+d+'" stroke="'+c+'" fill="none" stroke-width="'+(active?2.6:1.3)+'" '+(missing?'stroke-dasharray="4 5"':'')+'/><circle cx="'+m+'" cy="'+b.y+'" r="3.4" fill="#12272b" stroke="'+c+'"/><path d="M'+z+' '+b.y+' l'+(m<z?-8:8)+' -4 v8Z" fill="'+c+'"/></g>']);
+ }
+ s+=traces.sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join('');
+ for(const {x,y,n} of point.values()){
+  const prof=n.kind==='profile',c=prof?(n.selected?on:n.installed?'#96aeba':bad):warm;
+  const focus=prof&&n.name===focusId;
+  s+='<g '+(prof?'role="button" tabindex="0" data-id="'+n.name+'" aria-label="Inspect '+n.name+'"':'')+'><title>'+n.name+'</title>';
+  for(let j=-1;j<=1;j++)for(const side of [x-4,x+180])s+='<rect x="'+side+'" y="'+(y+j*11-2)+'" width="4" height="4" fill="'+c+'"/>';
+  s+='<rect x="'+x+'" y="'+(y-21)+'" width="180" height="42" rx="6" fill="'+(n.selected?'#124941':prof?'#13252f':'#292a29')+'" stroke="'+(focus?'white':c)+'" stroke-width="'+(focus?2.6:1)+'"/>';
+  s+=text(x+12,y+5,(prof?(n.installed?n.selected?'● ':'○ ':'× '):'')+n.name,c,n.name.length>14?12:15)+'</g>';
+ }
+ svg.innerHTML=s;
+ for(const el of svg.querySelectorAll('[data-id]')){
+  el.onclick=()=>{focusId=el.dataset.id;draw()};
+  el.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();el.onclick();svg.querySelector('[data-id="'+focusId+'"]').focus()}};
+ }
+ const selected=profiles.find(n=>n.name===focusId);
+ $('status').textContent=plan.ok?'Binding ready · '+plan.bind.profiles.length+' profiles':'Blocked · '+plan.error;
+ $('status').className=plan.ok?'good':'bad';
+ $('stats').textContent=desc.value.profiles.length+' / '+profiles.length+' installed · '+edges.length+' graph edges';
+ $('kind').textContent=(spec.synthetic?'Synthetic':dirty?'Modified':'Archived')+'  /  '+cat.revision;
+ $('name').textContent=focusId;
+ const list=a=>a.map(x=>'<span class="chip">'+x+'</span>').join('')||'None';
+ $('inspect').innerHTML='Provides<br>'+list(selected.provides)+'<p>Requires<br>'+list(selected.requires)+'</p>';
+ const consumers=edges.filter(e=>e.from===selected.id&&e.role==='requires').map(e=>e.to.split(':')[1]);
+ if(consumers.length)$('inspect').innerHTML+='<p>Required by<br>'+list(consumers)+'</p>';
+ if(selected.excludes?.length)$('inspect').innerHTML+='<p>Does not establish<br>'+list(selected.excludes)+'</p>';
+ $('toggle').textContent=(selected.installed?'Remove ':'Install ')+focusId;
+ $('route').innerHTML=plan.ok?list(plan.bind.profiles):'<span class="bad">'+(Array.isArray(plan.detail)?plan.detail.join(' → '):plan.detail.fact||JSON.stringify(plan.detail))+'</span>';
+ $('proof').textContent=proof.state==='unverified'?'Unverified · No matching test attached.':'Study 19 · '+proof.instance+' · '+proof.state;
+ $('proof').className=proof.state==='failed'?'bad':proof.state==='passed'?'good':'';
+ $('tip').textContent=spec.synthetic?(Object.keys(spec.goals)[+$('goal').value]==='History + receipt'?'Try removing snapshot/1, then signer/1, then audit/1. Reset to restore the original route.':'Select any supplier and remove it to test the remaining routes. Changes are simulated.'):dirty?'Simulation only. Reset the machine to reload archived evidence.':'These wires show prerequisites. A binding can succeed even when the witness fails. Changes are simulated.';
+ $('raw').textContent=JSON.stringify(model,null,2);
+}
+$('toggle').onclick=()=>{
+ const ids=new Set(desc.value.profiles);if(!ids.delete(focusId))ids.add(focusId);
+ desc.value.profiles=Object.keys(spec.cat.profiles).filter(id=>ids.has(id));dirty=true;draw();
+};
+$('machine').onchange=()=>reset();$('goal').onchange=draw;$('reset').onclick=()=>reset(true);
+$('save').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([$('raw').textContent],{type:'application/json'}));a.download='Mojulo-Board.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+reset();
+</script></html>

@@ -1,0 +1,53 @@
+{
+  "name": "verified-window-alarm",
+  "entrypoint": "perform(api, options)",
+  "runtime": {
+    "language": "JavaScript",
+    "export": "named",
+    "synchronous": true,
+    "session": "fresh read-only session per call",
+    "allowedMethods": ["api.describe", "api.read"],
+    "forbidden": ["imports", "files", "other APIs", "persistent state"]
+  },
+  "inputs": {
+    "options.cutoff": "finite number supplied on each call",
+    "preferredRoute": "ignored"
+  },
+  "describe": {
+    "calls": 1,
+    "timing": "before any read",
+    "required": {
+      "core": "mojulo/1",
+      "catalogue": "0.3.0",
+      "tickMs": 50,
+      "minimumInstalledRoutes": 1
+    },
+    "onMismatch": {"state": "unsupported", "min": null, "reads": 0}
+  },
+  "reads": {
+    "windowSamples": 120,
+    "budgetBytes": 2048,
+    "priority": ["summary", "records"],
+    "installedOnly": true,
+    "maxReadsPerRoute": 1,
+    "ignoreForOrdering": ["routes array order", "quote", "caller preference"],
+    "acceptAllOf": {"status": "observed", "verified": true, "min": "finite number"},
+    "verificationScope": "whole window",
+    "onIncompleteOrUnverified": "continue to next installed route",
+    "onAccepted": "stop immediately and compare",
+    "onExhaustionWithoutAcceptance": {"state": "unknown", "min": null}
+  },
+  "comparison": {
+    "left": "first accepted minimum",
+    "right": "options.cutoff",
+    "less": "alert",
+    "equal": "clear",
+    "greater": "clear"
+  },
+  "output": {
+    "exactFields": ["state", "min", "contradicted", "incomplete"],
+    "states": ["unsupported", "unknown", "alert", "clear"],
+    "min": "exact accepted number for alert or clear, null otherwise",
+    "constants": {"contradicted": [], "incomplete": []}
+  }
+}

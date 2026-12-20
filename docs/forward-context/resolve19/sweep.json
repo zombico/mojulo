@@ -1,0 +1,21 @@
+{
+  "seed": 192026,
+  "count": 10000,
+  "solved": 4107,
+  "impossible": 5893,
+  "tiedMinima": 837,
+  "errors": {
+    "UNRESOLVED": 4612,
+    "UNAVAILABLE": 642,
+    "CYCLE": 446,
+    "UNKNOWN_PROFILE": 193
+  },
+  "sizes": {
+    "2": 1647,
+    "3": 1758,
+    "4": 516,
+    "5": 143,
+    "6": 34,
+    "7": 9
+  }
+}

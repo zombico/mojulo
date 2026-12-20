@@ -1,0 +1,49 @@
+{
+  "name": "monitor-verified-window",
+  "entrypoint": "compose(host, options)",
+  "module": "compose.mjs",
+  "synchronous": true,
+  "readOnly": true,
+  "options": {
+    "cutoff": "finite number",
+    "preferred": ["summary", "records"],
+    "cap": [1, 2],
+    "mode": ["strict", "best"]
+  },
+  "preflight": {
+    "describeCalls": 1,
+    "required": {"core": "mojulo/1", "catalogue": "0.3.0", "tickMs": 50, "minimumInstalledRoutes": 1},
+    "onMismatch": "unsupported",
+    "strictWhenDistinctRoutesExceedCap": "conflict",
+    "readsOnFailure": 0
+  },
+  "host": {
+    "methods": ["host.describe", "host.call"],
+    "maxCallsPerChild": 1,
+    "childInputs": "unchanged options, window and full route set",
+    "physicalReads": "one per distinct accessed route shared across children, at most options.cap",
+    "windowSamples": 120
+  },
+  "procedure": {
+    "initial": "economy selects the cheapest installed route and attempts it once",
+    "verifiedAtOrAboveCutoff": {"state": "clear", "audit": "none", "stop": true},
+    "suspicious": ["verified below cutoff", "unknown"],
+    "bestWithInsufficientCapacityOnSuspicion": {"audit": "deferred", "verifiedLow": "alert", "unresolved": "unknown", "stop": true},
+    "fullInvestigation": {
+      "verifiedLow": ["audit", "alarm"],
+      "unknown": ["recovery", "audit", "alarm"],
+      "recovery": "preferred installed route first, then fallback",
+      "decision": "alarm compares the verified minimum to cutoff, with equality clear",
+      "audit": "complete"
+    }
+  },
+  "output": {
+    "exactFields": ["state", "min", "audit", "contradicted", "incomplete"],
+    "states": ["alert", "clear", "unknown", "unsupported", "conflict"],
+    "min": "exact verified whole-window minimum from economy or recovery for alert and clear, otherwise null",
+    "audit": ["none", "complete", "deferred"],
+    "defaultAudit": "none",
+    "contradicted": "sorted audit list of unverified observations when complete, otherwise []",
+    "incomplete": "sorted audit list of incomplete routes when complete, otherwise []"
+  }
+}

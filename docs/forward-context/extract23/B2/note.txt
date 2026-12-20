@@ -1,0 +1,3 @@
+I assume the evaluator uses the replay bounds of 60 bytes for summary and 996 bytes for records. The API cannot guarantee these bounds or enforce a cap in advance. I charge actual byte counts and stop with unknown if a count is missing, invalid or exceeds the remaining budget. Strict enforcement without confirmed bounds would require skipping both reads.
+
+I assume compatibility requires mojulo/1, catalogue 0.3.0, a 50 ms interval and at least one recognized route. I rely on the host to verify all 120 readings and return the reduced minimum for records.

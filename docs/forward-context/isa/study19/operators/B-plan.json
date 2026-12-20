@@ -1,0 +1,47 @@
+{
+  "M": {
+    "profiles": [
+      "bed/1",
+      "edit/1",
+      "clock/1",
+      "height/1",
+      "contact/1",
+      "load/1",
+      "yield/1"
+    ],
+    "steps": [
+      "scan",
+      "patch",
+      "load 800",
+      "wait 20",
+      "scan",
+      "load 0",
+      "scan",
+      "wait 12000",
+      "scan"
+    ]
+  },
+  "R": {
+    "profiles": [
+      "bed/1",
+      "edit/1",
+      "clock/1",
+      "height/1",
+      "contact/1",
+      "load/1",
+      "yield/1",
+      "retention/1"
+    ],
+    "steps": [
+      "scan",
+      "patch",
+      "load 800",
+      "wait 20",
+      "scan",
+      "load 0",
+      "scan",
+      "wait 12000",
+      "scan"
+    ]
+  }
+}

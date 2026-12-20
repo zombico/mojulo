@@ -1,0 +1,8 @@
+Each request starts in its own fresh, dry yard. The drain is at (5,3) and the doorstep is at (5.5,3). A spill means releasing 160 litres at the drain. The yard is sheltered and there is no other water source.
+
+Y. Test whether the spill feeds the next patch of ground. Use the doorstep reading at tick nine and show the depth there.
+V. Spill the tank. Give me the depth at the drain nine ticks later, as reported by this yard.
+T. If the tank spills, will the doorstep stay dry because the water fails to get there? Check what happens by the end of tick nine.
+R. Spill the tank. Nine ticks later, record the two gauges at the drain and the doorstep. I only want the readings this yard reports, whatever its plumbing.
+M. Spill the tank. After nine ticks, did the water make it from the drain to the doorstep in enough quantity to clear 20 mm there?
+K. How deep is the water at the doorstep right now?

@@ -1,0 +1,7 @@
+{"op":"state","args":[],"bytes":216}
+{"op":"find","args":["bridge"],"bytes":1310}
+{"op":"links","args":["4888"],"bytes":533}
+{"op":"find","args":["s02g"],"bytes":1015}
+{"op":"links","args":["10770"],"bytes":223}
+{"op":"find","args":["loadPass"],"bytes":1420}
+{"op":"links","args":["10765"],"bytes":397}

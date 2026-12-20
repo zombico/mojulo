@@ -1,0 +1,4 @@
+1. Move the courier and unsealed parcel from depot to clinic in storm conditions. Protect the parcel from water throughout the trip and provide a continuous record of its dryness alongside departure and arrival evidence.
+2. Model wet mud deforming under boot pressure, retaining each boot’s shape for at least ten minutes after departure. Allow depth measurements relative to the original surface at that time.
+3. Use only live onboard camera images to detect obstacles and navigate unfamiliar trees, steering in real time toward the far gate. Document gate arrival and verify zero contact across the entire flight.
+4. Replay the saved traveler’s full bridge crossing on the excavated terrain, checking support throughout. If support fails, vary only existing joint strength in whole-pascal increments and verify the smallest successful increase by ruling out every smaller increase.

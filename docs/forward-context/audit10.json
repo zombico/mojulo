@@ -1,0 +1,13 @@
+{
+  "before": 11,
+  "after": 24,
+  "multiple": 9,
+  "checks": 43,
+  "necessary": 14,
+  "removable": [
+    [
+      6,
+      "strong"
+    ]
+  ]
+}

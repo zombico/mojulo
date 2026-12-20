@@ -1,0 +1,5 @@
+Each session is independent. I assume exact core and catalogue matches and at least one recognized installed route are required. I ignore tickMs because the sample count does not specify a cadence.
+
+I try summary before records, once each when installed. I discard any result that lacks observed status, strict verification or a finite numeric minimum. Exhausting the installed routes without an accepted result gives unknown with null.
+
+I assume 72 always triggers an alert. The supplied examples establish no threshold or clear condition, so I provisionally return unknown with the accepted minimum for every other value.

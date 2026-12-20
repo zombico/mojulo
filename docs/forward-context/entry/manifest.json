@@ -1,0 +1,4 @@
+{
+ "rain":{"goal":"Keep the rainy pad sheltered for 720 ticks.","needs":{"core":"mojulo/1","revision":"0.1.0","facts":["pavilion.cover","regional.rain","atomic.batch","advance.ticks"],"operations":["tick"],"tickMs":50,"budget":65536},"limit":"Direct rain only. Moving the roof costs no time."},
+ "depth":{"goal":"Read water depth in metres at [5,3].","needs":{"core":"mojulo/1","revision":"0.1.0","operations":["depth"],"budget":128},"limit":"A local depth cannot establish lateral transport."}
+}

@@ -1,0 +1,64 @@
+import {bed,cat} from './provider.mjs';
+import {grid,sole,ring} from './fixtures.mjs';
+import assert from 'node:assert/strict';
+import {writeFileSync} from 'node:fs';
+const spec=cat.witnesses['residual/1'];
+const needs=Object.keys(cat.profiles).filter(p=>p!=='bytes/1');
+const bind=profiles=>({op:'BIND',core:cat.core,profiles});
+const read=(address,...fields)=>({op:'READ',address,fields});
+const apply=(at,...actions)=>({op:'APPLY',at,actions});
+const step=(at,ticks)=>({op:'ADVANCE',at,ticks});
+const summary={},maps={};
+function run(name,patch,pa,options={},requireRetention=true){
+ const ask=bed(options)(),records=[];
+ const send=q=>{const r=ask(q);records.push({q,r});assert(r.ok);return r};
+ const desc=send({op:'DESCRIBE'}).value.resource;
+ const force=Math.round(pa*patch.length*desc.cellM**2*1e9)/1e9;
+ send(bind(needs.filter(p=>requireRetention||p!=='retention/1')));
+ const scan=()=>grid.map(a=>{const r=ask(read(a,'heightM'));assert(r.ok&&Number.isFinite(r.value.heightM));return r.value.heightM});
+ const start=scan();assert(start.every(v=>v===0));
+ send(apply(0,['patch',patch],['load',force]));
+ const inside=send(read(patch[0],'pressurePa','contact')).value;
+ assert(inside.contact&&Math.abs(inside.pressurePa-pa)<1e-7);
+ assert.deepEqual(send(read([0,0],'contact','pressurePa')).value,{contact:false,pressurePa:0});
+ send(step(1,20));
+ const loaded=scan();
+ send(apply(2,['load',0]));
+ const release=send(read(patch[0],'tick','pressurePa')).value;
+ assert.deepEqual(release,{tick:20,pressurePa:0});
+ const free=scan();
+ send(step(3,12000));
+ const end=send(read(patch[0],'tick','pressurePa')).value;
+ assert.equal(end.pressurePa,0);assert.equal((end.tick-release.tick)*desc.tickMs,600000);
+ const late=scan();
+ const mask=new Set(patch.map(([x,z])=>x+40*z));
+ function measure(z){
+  const d=start.map((v,i)=>v-z[i]);
+  const inner=d.filter((_,i)=>mask.has(i)),outer=d.filter((_,i)=>!mask.has(i));
+  const count=a=>a.filter(v=>v>=spec.minDepthM).length;
+  return {minimumInsideMm:Math.min(...inner)*1000,maxOutsideMm:Math.max(...outer)*1000,
+    iou:count(inner)/(inner.length+count(outer))};
+ }
+ const rows=[loaded,free,late].map(measure);
+ const pass=rows[0].minimumInsideMm>=4&&rows.every(r=>r.minimumInsideMm>=3&&r.iou>=.95&&r.maxOutsideMm<=.5);
+ summary[name]={cells:patch.length,force,pa,loaded:rows[0],released:rows[1],late:rows[2],pass};
+ maps[name]={patch,start,loaded,free,late,records};
+ return pass;
+}
+const rejected=bed({retains:false})()(bind(needs));
+assert.deepEqual(rejected,{ok:false,error:'UNSUPPORTED',revision:0});
+summary.refused=rejected;
+assert(run('sole',sole,40000));
+assert(run('ring',ring,40000));
+assert(!run('wide',grid.filter(([x,z])=>x>=5&&x<35&&z>=10&&z<35),800/(750*.0001)));
+assert.equal(Math.round(summary.wide.force),800);
+assert(!run('unloaded',sole,0));
+assert(!run('belowYield',sole,10000));
+assert(!run('recovering',sole,40000,{retains:false},false));
+assert(!run('falseClaim',sole,40000,{retains:false,advertise:true}));
+for(const id of ['unloaded','belowYield','wide'])assert(maps[id].late.every(v=>v===0));
+assert.deepEqual(maps.sole.free,maps.recovering.free);
+assert.deepEqual(maps.sole.free,maps.sole.loaded);
+writeFileSync('summary.json',JSON.stringify(summary,null,2)+'\n');
+writeFileSync('evidence.json',JSON.stringify(maps)+'\n');
+console.table(Object.entries(summary).slice(1).map(([name,r])=>({name,N:r.force,mm:r.released.minimumInsideMm,late:r.late.minimumInsideMm,iou:r.late.iou,pass:r.pass})));

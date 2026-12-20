@@ -1,0 +1,47 @@
+{
+  "name": "monitor-verified-window",
+  "entrypoint": "compose(host, options)",
+  "module": "compose.mjs",
+  "synchronous": true,
+  "readOnly": true,
+  "allowedMethods": ["host.describe", "host.call"],
+  "options": {
+    "cutoff": "finite number",
+    "preferred": ["summary", "records"],
+    "cap": [1, 2],
+    "mode": ["strict", "best"]
+  },
+  "preflight": {
+    "describeCalls": 1,
+    "required": {"core": "mojulo/1", "catalogue": "0.3.0", "tickMs": 50, "minimumInstalledRoutes": 1},
+    "mismatch": "unsupported before child calls",
+    "strictInsufficientCapacity": "conflict before child calls"
+  },
+  "budget": {
+    "unit": "distinct physical route read per window",
+    "limit": "options.cap",
+    "fullCoverageCost": "number of distinct installed routes",
+    "sharedReceipts": true,
+    "maxCallsPerChild": 1
+  },
+  "flow": {
+    "initial": "economy chooses the cheapest installed route once",
+    "verifiedAtOrAboveCutoff": {"state": "clear", "audit": "none"},
+    "suspicious": ["verified below cutoff", "unknown"],
+    "bestInsufficientCapacityWhenSuspicious": {"audit": "deferred", "verifiedBelow": "alert", "inconclusive": "unknown"},
+    "fullInvestigationWhenSuspicious": [
+      "audit all installed routes",
+      "recovery in preferred order only if initial state was unknown",
+      "alarm compares the first whole-window verified minimum in summary then records order"
+    ],
+    "comparison": {"below": "alert", "equalOrAbove": "clear", "noVerifiedMinimum": "unknown"}
+  },
+  "output": {
+    "exactFields": ["state", "min", "audit", "contradicted", "incomplete"],
+    "state": ["alert", "clear", "unknown", "unsupported", "conflict"],
+    "min": "exact verified number for alert or clear, otherwise null",
+    "audit": ["none", "complete", "deferred"],
+    "defaultAudit": "none",
+    "lists": "Forward both sorted audit lists only after complete coverage. Otherwise return two empty arrays."
+  }
+}

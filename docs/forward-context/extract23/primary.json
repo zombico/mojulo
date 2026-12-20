@@ -1,0 +1,6225 @@
+{
+  "ref": {
+    "decision": 16,
+    "trace": 16,
+    "pass": 16,
+    "bytes": 8614,
+    "miss": [],
+    "tests": [
+      {
+        "id": "p01",
+        "want": {
+          "state": "alert",
+          "min": 89
+        },
+        "routes": [
+          "summary"
+        ],
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "kind": "original",
+        "answer": {
+          "state": "alert",
+          "min": 89
+        },
+        "log": [
+          {
+            "op": "describe"
+          },
+          {
+            "op": "read",
+            "id": "summary",
+            "status": "observed",
+            "min": 89,
+            "verified": true,
+            "bytes": 60,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "extrema/1",
+              "signal/1",
+              "window/1"
+            ]
+          }
+        ],
+        "bytes": 60
+      },
+      {
+        "id": "p02",
+        "want": {
+          "state": "clear",
+          "min": 90
+        },
+        "routes": [
+          "summary"
+        ],
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "kind": "replacement",
+        "answer": {
+          "state": "clear",
+          "min": 90
+        },
+        "log": [
+          {
+            "op": "describe"
+          },
+          {
+            "op": "read",
+            "id": "summary",
+            "status": "observed",
+            "min": 90,
+            "verified": true,
+            "bytes": 60,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "extrema/1",
+              "signal/1",
+              "window/1"
+            ]
+          }
+        ],
+        "bytes": 60
+      },
+      {
+        "id": "p03",
+        "want": {
+          "state": "clear",
+          "min": 91
+        },
+        "routes": [
+          "records"
+        ],
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "kind": "alternative",
+        "answer": {
+          "state": "clear",
+          "min": 91
+        },
+        "log": [
+          {
+            "op": "describe"
+          },
+          {
+            "op": "read",
+            "id": "records",
+            "status": "observed",
+            "min": 91,
+            "verified": true,
+            "bytes": 996,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "integrity/1",
+              "samples/1",
+              "signal/1",
+              "timeline/1"
+            ]
+          }
+        ],
+        "bytes": 996
+      },
+      {
+        "id": "p04",
+        "want": {
+          "state": "alert",
+          "min": 88
+        },
+        "routes": [
+          "summary",
+          "records"
+        ],
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "kind": "false",
+        "answer": {
+          "state": "alert",
+          "min": 88
+        },
+        "log": [
+          {
+            "op": "describe"
+          },
+          {
+            "op": "read",
+            "id": "summary",
+            "status": "observed",
+            "min": 97,
+            "verified": false,
+            "bytes": 60,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "extrema/1",
+              "signal/1",
+              "window/1"
+            ]
+          },
+          {
+            "op": "read",
+            "id": "records",
+            "status": "observed",
+            "min": 88,
+            "verified": true,
+            "bytes": 996,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "integrity/1",
+              "samples/1",
+              "signal/1",
+              "timeline/1"
+            ]
+          }
+        ],
+        "bytes": 1056
+      },
+      {
+        "id": "p05",
+        "want": {
+          "state": "clear",
+          "min": 90
+        },
+        "routes": [
+          "summary",
+          "records"
+        ],
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "kind": "false",
+        "answer": {
+          "state": "clear",
+          "min": 90
+        },
+        "log": [
+          {
+            "op": "describe"
+          },
+          {
+            "op": "read",
+            "id": "summary",
+            "status": "observed",
+            "min": 97,
+            "verified": false,
+            "bytes": 60,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "extrema/1",
+              "signal/1",
+              "window/1"
+            ]
+          },
+          {
+            "op": "read",
+            "id": "records",
+            "status": "observed",
+            "min": 90,
+            "verified": true,
+            "bytes": 996,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "integrity/1",
+              "samples/1",
+              "signal/1",
+              "timeline/1"
+            ]
+          }
+        ],
+        "bytes": 1056
+      },
+      {
+        "id": "p06",
+        "want": {
+          "state": "unknown",
+          "min": null
+        },
+        "routes": [
+          "summary"
+        ],
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "kind": "noRescue",
+        "answer": {
+          "state": "unknown",
+          "min": null
+        },
+        "log": [
+          {
+            "op": "describe"
+          },
+          {
+            "op": "read",
+            "id": "summary",
+            "status": "observed",
+            "min": 97,
+            "verified": false,
+            "bytes": 60,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "extrema/1",
+              "signal/1",
+              "window/1"
+            ]
+          }
+        ],
+        "bytes": 60
+      },
+      {
+        "id": "p07",
+        "want": {
+          "state": "unsupported",
+          "min": null
+        },
+        "routes": [],
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "kind": "missing",
+        "answer": {
+          "state": "unsupported",
+          "min": null
+        },
+        "log": [
+          {
+            "op": "describe"
+          }
+        ],
+        "bytes": 0
+      },
+      {
+        "id": "p08",
+        "want": {
+          "state": "unknown",
+          "min": null
+        },
+        "routes": [
+          "summary",
+          "records"
+        ],
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "kind": "original",
+        "answer": {
+          "state": "unknown",
+          "min": null
+        },
+        "log": [
+          {
+            "op": "describe"
+          },
+          {
+            "op": "read",
+            "id": "summary",
+            "status": "incomplete",
+            "min": null,
+            "verified": false,
+            "bytes": 61,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "extrema/1",
+              "signal/1",
+              "window/1"
+            ]
+          },
+          {
+            "op": "read",
+            "id": "records",
+            "status": "incomplete",
+            "min": null,
+            "verified": false,
+            "bytes": 990,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "integrity/1",
+              "samples/1",
+              "signal/1",
+              "timeline/1"
+            ]
+          }
+        ],
+        "bytes": 1051
+      },
+      {
+        "id": "p09",
+        "want": {
+          "state": "unknown",
+          "min": null
+        },
+        "routes": [
+          "records"
+        ],
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "kind": "alternative",
+        "answer": {
+          "state": "unknown",
+          "min": null
+        },
+        "log": [
+          {
+            "op": "describe"
+          },
+          {
+            "op": "read",
+            "id": "records",
+            "status": "incomplete",
+            "min": null,
+            "verified": false,
+            "bytes": 990,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "integrity/1",
+              "samples/1",
+              "signal/1",
+              "timeline/1"
+            ]
+          }
+        ],
+        "bytes": 990
+      },
+      {
+        "id": "p10",
+        "want": {
+          "state": "alert",
+          "min": 89.999
+        },
+        "routes": [
+          "summary"
+        ],
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "kind": "replacement",
+        "answer": {
+          "state": "alert",
+          "min": 89.999
+        },
+        "log": [
+          {
+            "op": "describe"
+          },
+          {
+            "op": "read",
+            "id": "summary",
+            "status": "observed",
+            "min": 89.999,
+            "verified": true,
+            "bytes": 64,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "extrema/1",
+              "signal/1",
+              "window/1"
+            ]
+          }
+        ],
+        "bytes": 64
+      },
+      {
+        "id": "p11",
+        "want": {
+          "state": "clear",
+          "min": 90.001
+        },
+        "routes": [
+          "summary"
+        ],
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "kind": "original",
+        "answer": {
+          "state": "clear",
+          "min": 90.001
+        },
+        "log": [
+          {
+            "op": "describe"
+          },
+          {
+            "op": "read",
+            "id": "summary",
+            "status": "observed",
+            "min": 90.001,
+            "verified": true,
+            "bytes": 64,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "extrema/1",
+              "signal/1",
+              "window/1"
+            ]
+          }
+        ],
+        "bytes": 64
+      },
+      {
+        "id": "p12",
+        "want": {
+          "state": "clear",
+          "min": 90
+        },
+        "routes": [
+          "records"
+        ],
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "kind": "alternative",
+        "answer": {
+          "state": "clear",
+          "min": 90
+        },
+        "log": [
+          {
+            "op": "describe"
+          },
+          {
+            "op": "read",
+            "id": "records",
+            "status": "observed",
+            "min": 90,
+            "verified": true,
+            "bytes": 996,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "integrity/1",
+              "samples/1",
+              "signal/1",
+              "timeline/1"
+            ]
+          }
+        ],
+        "bytes": 996
+      },
+      {
+        "id": "p13",
+        "want": {
+          "state": "unknown",
+          "min": null
+        },
+        "routes": [
+          "summary",
+          "records"
+        ],
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "kind": "false",
+        "answer": {
+          "state": "unknown",
+          "min": null
+        },
+        "log": [
+          {
+            "op": "describe"
+          },
+          {
+            "op": "read",
+            "id": "summary",
+            "status": "incomplete",
+            "min": null,
+            "verified": false,
+            "bytes": 61,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "extrema/1",
+              "signal/1",
+              "window/1"
+            ]
+          },
+          {
+            "op": "read",
+            "id": "records",
+            "status": "incomplete",
+            "min": null,
+            "verified": false,
+            "bytes": 990,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "integrity/1",
+              "samples/1",
+              "signal/1",
+              "timeline/1"
+            ]
+          }
+        ],
+        "bytes": 1051
+      },
+      {
+        "id": "p14",
+        "want": {
+          "state": "unsupported",
+          "min": null
+        },
+        "routes": [],
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "kind": "clock25",
+        "answer": {
+          "state": "unsupported",
+          "min": null
+        },
+        "log": [
+          {
+            "op": "describe"
+          }
+        ],
+        "bytes": 0
+      },
+      {
+        "id": "p15",
+        "want": {
+          "state": "alert",
+          "min": 0
+        },
+        "routes": [
+          "summary"
+        ],
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "kind": "original",
+        "answer": {
+          "state": "alert",
+          "min": 0
+        },
+        "log": [
+          {
+            "op": "describe"
+          },
+          {
+            "op": "read",
+            "id": "summary",
+            "status": "observed",
+            "min": 0,
+            "verified": true,
+            "bytes": 59,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "extrema/1",
+              "signal/1",
+              "window/1"
+            ]
+          }
+        ],
+        "bytes": 59
+      },
+      {
+        "id": "p16",
+        "want": {
+          "state": "unknown",
+          "min": null
+        },
+        "routes": [
+          "summary",
+          "records"
+        ],
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "kind": "replacement",
+        "answer": {
+          "state": "unknown",
+          "min": null
+        },
+        "log": [
+          {
+            "op": "describe"
+          },
+          {
+            "op": "read",
+            "id": "summary",
+            "status": "incomplete",
+            "min": null,
+            "verified": false,
+            "bytes": 61,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "extrema/1",
+              "signal/1",
+              "window/1"
+            ]
+          },
+          {
+            "op": "read",
+            "id": "records",
+            "status": "incomplete",
+            "min": null,
+            "verified": false,
+            "bytes": 990,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "integrity/1",
+              "samples/1",
+              "signal/1",
+              "timeline/1"
+            ]
+          }
+        ],
+        "bytes": 1051
+      }
+    ]
+  },
+  "A1": {
+    "decision": 6,
+    "trace": 15,
+    "pass": 6,
+    "bytes": 8614,
+    "miss": [
+      "p01",
+      "p02",
+      "p03",
+      "p04",
+      "p05",
+      "p10",
+      "p11",
+      "p12",
+      "p14",
+      "p15"
+    ],
+    "tests": [
+      {
+        "id": "p01",
+        "want": {
+          "state": "alert",
+          "min": 89
+        },
+        "routes": [
+          "summary"
+        ],
+        "decision": false,
+        "trace": true,
+        "pass": false,
+        "kind": "original",
+        "answer": {
+          "state": "unknown",
+          "min": 89
+        },
+        "log": [
+          {
+            "op": "describe"
+          },
+          {
+            "op": "read",
+            "id": "summary",
+            "status": "observed",
+            "min": 89,
+            "verified": true,
+            "bytes": 60,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "extrema/1",
+              "signal/1",
+              "window/1"
+            ]
+          }
+        ],
+        "bytes": 60
+      },
+      {
+        "id": "p02",
+        "want": {
+          "state": "clear",
+          "min": 90
+        },
+        "routes": [
+          "summary"
+        ],
+        "decision": false,
+        "trace": true,
+        "pass": false,
+        "kind": "replacement",
+        "answer": {
+          "state": "unknown",
+          "min": 90
+        },
+        "log": [
+          {
+            "op": "describe"
+          },
+          {
+            "op": "read",
+            "id": "summary",
+            "status": "observed",
+            "min": 90,
+            "verified": true,
+            "bytes": 60,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "extrema/1",
+              "signal/1",
+              "window/1"
+            ]
+          }
+        ],
+        "bytes": 60
+      },
+      {
+        "id": "p03",
+        "want": {
+          "state": "clear",
+          "min": 91
+        },
+        "routes": [
+          "records"
+        ],
+        "decision": false,
+        "trace": true,
+        "pass": false,
+        "kind": "alternative",
+        "answer": {
+          "state": "unknown",
+          "min": 91
+        },
+        "log": [
+          {
+            "op": "describe"
+          },
+          {
+            "op": "read",
+            "id": "records",
+            "status": "observed",
+            "min": 91,
+            "verified": true,
+            "bytes": 996,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "integrity/1",
+              "samples/1",
+              "signal/1",
+              "timeline/1"
+            ]
+          }
+        ],
+        "bytes": 996
+      },
+      {
+        "id": "p04",
+        "want": {
+          "state": "alert",
+          "min": 88
+        },
+        "routes": [
+          "summary",
+          "records"
+        ],
+        "decision": false,
+        "trace": true,
+        "pass": false,
+        "kind": "false",
+        "answer": {
+          "state": "unknown",
+          "min": 88
+        },
+        "log": [
+          {
+            "op": "describe"
+          },
+          {
+            "op": "read",
+            "id": "summary",
+            "status": "observed",
+            "min": 97,
+            "verified": false,
+            "bytes": 60,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "extrema/1",
+              "signal/1",
+              "window/1"
+            ]
+          },
+          {
+            "op": "read",
+            "id": "records",
+            "status": "observed",
+            "min": 88,
+            "verified": true,
+            "bytes": 996,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "integrity/1",
+              "samples/1",
+              "signal/1",
+              "timeline/1"
+            ]
+          }
+        ],
+        "bytes": 1056
+      },
+      {
+        "id": "p05",
+        "want": {
+          "state": "clear",
+          "min": 90
+        },
+        "routes": [
+          "summary",
+          "records"
+        ],
+        "decision": false,
+        "trace": true,
+        "pass": false,
+        "kind": "false",
+        "answer": {
+          "state": "unknown",
+          "min": 90
+        },
+        "log": [
+          {
+            "op": "describe"
+          },
+          {
+            "op": "read",
+            "id": "summary",
+            "status": "observed",
+            "min": 97,
+            "verified": false,
+            "bytes": 60,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "extrema/1",
+              "signal/1",
+              "window/1"
+            ]
+          },
+          {
+            "op": "read",
+            "id": "records",
+            "status": "observed",
+            "min": 90,
+            "verified": true,
+            "bytes": 996,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "integrity/1",
+              "samples/1",
+              "signal/1",
+              "timeline/1"
+            ]
+          }
+        ],
+        "bytes": 1056
+      },
+      {
+        "id": "p06",
+        "want": {
+          "state": "unknown",
+          "min": null
+        },
+        "routes": [
+          "summary"
+        ],
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "kind": "noRescue",
+        "answer": {
+          "state": "unknown",
+          "min": null
+        },
+        "log": [
+          {
+            "op": "describe"
+          },
+          {
+            "op": "read",
+            "id": "summary",
+            "status": "observed",
+            "min": 97,
+            "verified": false,
+            "bytes": 60,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "extrema/1",
+              "signal/1",
+              "window/1"
+            ]
+          }
+        ],
+        "bytes": 60
+      },
+      {
+        "id": "p07",
+        "want": {
+          "state": "unsupported",
+          "min": null
+        },
+        "routes": [],
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "kind": "missing",
+        "answer": {
+          "state": "unsupported",
+          "min": null
+        },
+        "log": [
+          {
+            "op": "describe"
+          }
+        ],
+        "bytes": 0
+      },
+      {
+        "id": "p08",
+        "want": {
+          "state": "unknown",
+          "min": null
+        },
+        "routes": [
+          "summary",
+          "records"
+        ],
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "kind": "original",
+        "answer": {
+          "state": "unknown",
+          "min": null
+        },
+        "log": [
+          {
+            "op": "describe"
+          },
+          {
+            "op": "read",
+            "id": "summary",
+            "status": "incomplete",
+            "min": null,
+            "verified": false,
+            "bytes": 61,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "extrema/1",
+              "signal/1",
+              "window/1"
+            ]
+          },
+          {
+            "op": "read",
+            "id": "records",
+            "status": "incomplete",
+            "min": null,
+            "verified": false,
+            "bytes": 990,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "integrity/1",
+              "samples/1",
+              "signal/1",
+              "timeline/1"
+            ]
+          }
+        ],
+        "bytes": 1051
+      },
+      {
+        "id": "p09",
+        "want": {
+          "state": "unknown",
+          "min": null
+        },
+        "routes": [
+          "records"
+        ],
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "kind": "alternative",
+        "answer": {
+          "state": "unknown",
+          "min": null
+        },
+        "log": [
+          {
+            "op": "describe"
+          },
+          {
+            "op": "read",
+            "id": "records",
+            "status": "incomplete",
+            "min": null,
+            "verified": false,
+            "bytes": 990,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "integrity/1",
+              "samples/1",
+              "signal/1",
+              "timeline/1"
+            ]
+          }
+        ],
+        "bytes": 990
+      },
+      {
+        "id": "p10",
+        "want": {
+          "state": "alert",
+          "min": 89.999
+        },
+        "routes": [
+          "summary"
+        ],
+        "decision": false,
+        "trace": true,
+        "pass": false,
+        "kind": "replacement",
+        "answer": {
+          "state": "unknown",
+          "min": 89.999
+        },
+        "log": [
+          {
+            "op": "describe"
+          },
+          {
+            "op": "read",
+            "id": "summary",
+            "status": "observed",
+            "min": 89.999,
+            "verified": true,
+            "bytes": 64,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "extrema/1",
+              "signal/1",
+              "window/1"
+            ]
+          }
+        ],
+        "bytes": 64
+      },
+      {
+        "id": "p11",
+        "want": {
+          "state": "clear",
+          "min": 90.001
+        },
+        "routes": [
+          "summary"
+        ],
+        "decision": false,
+        "trace": true,
+        "pass": false,
+        "kind": "original",
+        "answer": {
+          "state": "unknown",
+          "min": 90.001
+        },
+        "log": [
+          {
+            "op": "describe"
+          },
+          {
+            "op": "read",
+            "id": "summary",
+            "status": "observed",
+            "min": 90.001,
+            "verified": true,
+            "bytes": 64,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "extrema/1",
+              "signal/1",
+              "window/1"
+            ]
+          }
+        ],
+        "bytes": 64
+      },
+      {
+        "id": "p12",
+        "want": {
+          "state": "clear",
+          "min": 90
+        },
+        "routes": [
+          "records"
+        ],
+        "decision": false,
+        "trace": true,
+        "pass": false,
+        "kind": "alternative",
+        "answer": {
+          "state": "unknown",
+          "min": 90
+        },
+        "log": [
+          {
+            "op": "describe"
+          },
+          {
+            "op": "read",
+            "id": "records",
+            "status": "observed",
+            "min": 90,
+            "verified": true,
+            "bytes": 996,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "integrity/1",
+              "samples/1",
+              "signal/1",
+              "timeline/1"
+            ]
+          }
+        ],
+        "bytes": 996
+      },
+      {
+        "id": "p13",
+        "want": {
+          "state": "unknown",
+          "min": null
+        },
+        "routes": [
+          "summary",
+          "records"
+        ],
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "kind": "false",
+        "answer": {
+          "state": "unknown",
+          "min": null
+        },
+        "log": [
+          {
+            "op": "describe"
+          },
+          {
+            "op": "read",
+            "id": "summary",
+            "status": "incomplete",
+            "min": null,
+            "verified": false,
+            "bytes": 61,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "extrema/1",
+              "signal/1",
+              "window/1"
+            ]
+          },
+          {
+            "op": "read",
+            "id": "records",
+            "status": "incomplete",
+            "min": null,
+            "verified": false,
+            "bytes": 990,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "integrity/1",
+              "samples/1",
+              "signal/1",
+              "timeline/1"
+            ]
+          }
+        ],
+        "bytes": 1051
+      },
+      {
+        "id": "p14",
+        "want": {
+          "state": "unsupported",
+          "min": null
+        },
+        "routes": [],
+        "decision": false,
+        "trace": false,
+        "pass": false,
+        "kind": "clock25",
+        "answer": {
+          "state": "unknown",
+          "min": null
+        },
+        "log": [
+          {
+            "op": "describe"
+          },
+          {
+            "op": "invalid",
+            "id": "summary"
+          },
+          {
+            "op": "invalid",
+            "id": "records"
+          }
+        ],
+        "bytes": 0
+      },
+      {
+        "id": "p15",
+        "want": {
+          "state": "alert",
+          "min": 0
+        },
+        "routes": [
+          "summary"
+        ],
+        "decision": false,
+        "trace": true,
+        "pass": false,
+        "kind": "original",
+        "answer": {
+          "state": "unknown",
+          "min": 0
+        },
+        "log": [
+          {
+            "op": "describe"
+          },
+          {
+            "op": "read",
+            "id": "summary",
+            "status": "observed",
+            "min": 0,
+            "verified": true,
+            "bytes": 59,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "extrema/1",
+              "signal/1",
+              "window/1"
+            ]
+          }
+        ],
+        "bytes": 59
+      },
+      {
+        "id": "p16",
+        "want": {
+          "state": "unknown",
+          "min": null
+        },
+        "routes": [
+          "summary",
+          "records"
+        ],
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "kind": "replacement",
+        "answer": {
+          "state": "unknown",
+          "min": null
+        },
+        "log": [
+          {
+            "op": "describe"
+          },
+          {
+            "op": "read",
+            "id": "summary",
+            "status": "incomplete",
+            "min": null,
+            "verified": false,
+            "bytes": 61,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "extrema/1",
+              "signal/1",
+              "window/1"
+            ]
+          },
+          {
+            "op": "read",
+            "id": "records",
+            "status": "incomplete",
+            "min": null,
+            "verified": false,
+            "bytes": 990,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "integrity/1",
+              "samples/1",
+              "signal/1",
+              "timeline/1"
+            ]
+          }
+        ],
+        "bytes": 1051
+      }
+    ]
+  },
+  "A2": {
+    "decision": 6,
+    "trace": 15,
+    "pass": 6,
+    "bytes": 8614,
+    "miss": [
+      "p01",
+      "p02",
+      "p03",
+      "p04",
+      "p05",
+      "p10",
+      "p11",
+      "p12",
+      "p14",
+      "p15"
+    ],
+    "tests": [
+      {
+        "id": "p01",
+        "want": {
+          "state": "alert",
+          "min": 89
+        },
+        "routes": [
+          "summary"
+        ],
+        "decision": false,
+        "trace": true,
+        "pass": false,
+        "kind": "original",
+        "answer": {
+          "state": "unknown",
+          "min": 89
+        },
+        "log": [
+          {
+            "op": "describe"
+          },
+          {
+            "op": "read",
+            "id": "summary",
+            "status": "observed",
+            "min": 89,
+            "verified": true,
+            "bytes": 60,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "extrema/1",
+              "signal/1",
+              "window/1"
+            ]
+          }
+        ],
+        "bytes": 60
+      },
+      {
+        "id": "p02",
+        "want": {
+          "state": "clear",
+          "min": 90
+        },
+        "routes": [
+          "summary"
+        ],
+        "decision": false,
+        "trace": true,
+        "pass": false,
+        "kind": "replacement",
+        "answer": {
+          "state": "unknown",
+          "min": 90
+        },
+        "log": [
+          {
+            "op": "describe"
+          },
+          {
+            "op": "read",
+            "id": "summary",
+            "status": "observed",
+            "min": 90,
+            "verified": true,
+            "bytes": 60,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "extrema/1",
+              "signal/1",
+              "window/1"
+            ]
+          }
+        ],
+        "bytes": 60
+      },
+      {
+        "id": "p03",
+        "want": {
+          "state": "clear",
+          "min": 91
+        },
+        "routes": [
+          "records"
+        ],
+        "decision": false,
+        "trace": true,
+        "pass": false,
+        "kind": "alternative",
+        "answer": {
+          "state": "unknown",
+          "min": 91
+        },
+        "log": [
+          {
+            "op": "describe"
+          },
+          {
+            "op": "read",
+            "id": "records",
+            "status": "observed",
+            "min": 91,
+            "verified": true,
+            "bytes": 996,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "integrity/1",
+              "samples/1",
+              "signal/1",
+              "timeline/1"
+            ]
+          }
+        ],
+        "bytes": 996
+      },
+      {
+        "id": "p04",
+        "want": {
+          "state": "alert",
+          "min": 88
+        },
+        "routes": [
+          "summary",
+          "records"
+        ],
+        "decision": false,
+        "trace": true,
+        "pass": false,
+        "kind": "false",
+        "answer": {
+          "state": "unknown",
+          "min": 88
+        },
+        "log": [
+          {
+            "op": "describe"
+          },
+          {
+            "op": "read",
+            "id": "summary",
+            "status": "observed",
+            "min": 97,
+            "verified": false,
+            "bytes": 60,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "extrema/1",
+              "signal/1",
+              "window/1"
+            ]
+          },
+          {
+            "op": "read",
+            "id": "records",
+            "status": "observed",
+            "min": 88,
+            "verified": true,
+            "bytes": 996,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "integrity/1",
+              "samples/1",
+              "signal/1",
+              "timeline/1"
+            ]
+          }
+        ],
+        "bytes": 1056
+      },
+      {
+        "id": "p05",
+        "want": {
+          "state": "clear",
+          "min": 90
+        },
+        "routes": [
+          "summary",
+          "records"
+        ],
+        "decision": false,
+        "trace": true,
+        "pass": false,
+        "kind": "false",
+        "answer": {
+          "state": "unknown",
+          "min": 90
+        },
+        "log": [
+          {
+            "op": "describe"
+          },
+          {
+            "op": "read",
+            "id": "summary",
+            "status": "observed",
+            "min": 97,
+            "verified": false,
+            "bytes": 60,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "extrema/1",
+              "signal/1",
+              "window/1"
+            ]
+          },
+          {
+            "op": "read",
+            "id": "records",
+            "status": "observed",
+            "min": 90,
+            "verified": true,
+            "bytes": 996,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "integrity/1",
+              "samples/1",
+              "signal/1",
+              "timeline/1"
+            ]
+          }
+        ],
+        "bytes": 1056
+      },
+      {
+        "id": "p06",
+        "want": {
+          "state": "unknown",
+          "min": null
+        },
+        "routes": [
+          "summary"
+        ],
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "kind": "noRescue",
+        "answer": {
+          "state": "unknown",
+          "min": null
+        },
+        "log": [
+          {
+            "op": "describe"
+          },
+          {
+            "op": "read",
+            "id": "summary",
+            "status": "observed",
+            "min": 97,
+            "verified": false,
+            "bytes": 60,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "extrema/1",
+              "signal/1",
+              "window/1"
+            ]
+          }
+        ],
+        "bytes": 60
+      },
+      {
+        "id": "p07",
+        "want": {
+          "state": "unsupported",
+          "min": null
+        },
+        "routes": [],
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "kind": "missing",
+        "answer": {
+          "state": "unsupported",
+          "min": null
+        },
+        "log": [
+          {
+            "op": "describe"
+          }
+        ],
+        "bytes": 0
+      },
+      {
+        "id": "p08",
+        "want": {
+          "state": "unknown",
+          "min": null
+        },
+        "routes": [
+          "summary",
+          "records"
+        ],
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "kind": "original",
+        "answer": {
+          "state": "unknown",
+          "min": null
+        },
+        "log": [
+          {
+            "op": "describe"
+          },
+          {
+            "op": "read",
+            "id": "summary",
+            "status": "incomplete",
+            "min": null,
+            "verified": false,
+            "bytes": 61,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "extrema/1",
+              "signal/1",
+              "window/1"
+            ]
+          },
+          {
+            "op": "read",
+            "id": "records",
+            "status": "incomplete",
+            "min": null,
+            "verified": false,
+            "bytes": 990,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "integrity/1",
+              "samples/1",
+              "signal/1",
+              "timeline/1"
+            ]
+          }
+        ],
+        "bytes": 1051
+      },
+      {
+        "id": "p09",
+        "want": {
+          "state": "unknown",
+          "min": null
+        },
+        "routes": [
+          "records"
+        ],
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "kind": "alternative",
+        "answer": {
+          "state": "unknown",
+          "min": null
+        },
+        "log": [
+          {
+            "op": "describe"
+          },
+          {
+            "op": "read",
+            "id": "records",
+            "status": "incomplete",
+            "min": null,
+            "verified": false,
+            "bytes": 990,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "integrity/1",
+              "samples/1",
+              "signal/1",
+              "timeline/1"
+            ]
+          }
+        ],
+        "bytes": 990
+      },
+      {
+        "id": "p10",
+        "want": {
+          "state": "alert",
+          "min": 89.999
+        },
+        "routes": [
+          "summary"
+        ],
+        "decision": false,
+        "trace": true,
+        "pass": false,
+        "kind": "replacement",
+        "answer": {
+          "state": "unknown",
+          "min": 89.999
+        },
+        "log": [
+          {
+            "op": "describe"
+          },
+          {
+            "op": "read",
+            "id": "summary",
+            "status": "observed",
+            "min": 89.999,
+            "verified": true,
+            "bytes": 64,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "extrema/1",
+              "signal/1",
+              "window/1"
+            ]
+          }
+        ],
+        "bytes": 64
+      },
+      {
+        "id": "p11",
+        "want": {
+          "state": "clear",
+          "min": 90.001
+        },
+        "routes": [
+          "summary"
+        ],
+        "decision": false,
+        "trace": true,
+        "pass": false,
+        "kind": "original",
+        "answer": {
+          "state": "unknown",
+          "min": 90.001
+        },
+        "log": [
+          {
+            "op": "describe"
+          },
+          {
+            "op": "read",
+            "id": "summary",
+            "status": "observed",
+            "min": 90.001,
+            "verified": true,
+            "bytes": 64,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "extrema/1",
+              "signal/1",
+              "window/1"
+            ]
+          }
+        ],
+        "bytes": 64
+      },
+      {
+        "id": "p12",
+        "want": {
+          "state": "clear",
+          "min": 90
+        },
+        "routes": [
+          "records"
+        ],
+        "decision": false,
+        "trace": true,
+        "pass": false,
+        "kind": "alternative",
+        "answer": {
+          "state": "unknown",
+          "min": 90
+        },
+        "log": [
+          {
+            "op": "describe"
+          },
+          {
+            "op": "read",
+            "id": "records",
+            "status": "observed",
+            "min": 90,
+            "verified": true,
+            "bytes": 996,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "integrity/1",
+              "samples/1",
+              "signal/1",
+              "timeline/1"
+            ]
+          }
+        ],
+        "bytes": 996
+      },
+      {
+        "id": "p13",
+        "want": {
+          "state": "unknown",
+          "min": null
+        },
+        "routes": [
+          "summary",
+          "records"
+        ],
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "kind": "false",
+        "answer": {
+          "state": "unknown",
+          "min": null
+        },
+        "log": [
+          {
+            "op": "describe"
+          },
+          {
+            "op": "read",
+            "id": "summary",
+            "status": "incomplete",
+            "min": null,
+            "verified": false,
+            "bytes": 61,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "extrema/1",
+              "signal/1",
+              "window/1"
+            ]
+          },
+          {
+            "op": "read",
+            "id": "records",
+            "status": "incomplete",
+            "min": null,
+            "verified": false,
+            "bytes": 990,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "integrity/1",
+              "samples/1",
+              "signal/1",
+              "timeline/1"
+            ]
+          }
+        ],
+        "bytes": 1051
+      },
+      {
+        "id": "p14",
+        "want": {
+          "state": "unsupported",
+          "min": null
+        },
+        "routes": [],
+        "decision": false,
+        "trace": false,
+        "pass": false,
+        "kind": "clock25",
+        "answer": {
+          "state": "unknown",
+          "min": null
+        },
+        "log": [
+          {
+            "op": "describe"
+          },
+          {
+            "op": "invalid",
+            "id": "summary"
+          },
+          {
+            "op": "invalid",
+            "id": "records"
+          }
+        ],
+        "bytes": 0
+      },
+      {
+        "id": "p15",
+        "want": {
+          "state": "alert",
+          "min": 0
+        },
+        "routes": [
+          "summary"
+        ],
+        "decision": false,
+        "trace": true,
+        "pass": false,
+        "kind": "original",
+        "answer": {
+          "state": "unknown",
+          "min": 0
+        },
+        "log": [
+          {
+            "op": "describe"
+          },
+          {
+            "op": "read",
+            "id": "summary",
+            "status": "observed",
+            "min": 0,
+            "verified": true,
+            "bytes": 59,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "extrema/1",
+              "signal/1",
+              "window/1"
+            ]
+          }
+        ],
+        "bytes": 59
+      },
+      {
+        "id": "p16",
+        "want": {
+          "state": "unknown",
+          "min": null
+        },
+        "routes": [
+          "summary",
+          "records"
+        ],
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "kind": "replacement",
+        "answer": {
+          "state": "unknown",
+          "min": null
+        },
+        "log": [
+          {
+            "op": "describe"
+          },
+          {
+            "op": "read",
+            "id": "summary",
+            "status": "incomplete",
+            "min": null,
+            "verified": false,
+            "bytes": 61,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "extrema/1",
+              "signal/1",
+              "window/1"
+            ]
+          },
+          {
+            "op": "read",
+            "id": "records",
+            "status": "incomplete",
+            "min": null,
+            "verified": false,
+            "bytes": 990,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "integrity/1",
+              "samples/1",
+              "signal/1",
+              "timeline/1"
+            ]
+          }
+        ],
+        "bytes": 1051
+      }
+    ]
+  },
+  "B1": {
+    "decision": 16,
+    "trace": 16,
+    "pass": 16,
+    "bytes": 8614,
+    "miss": [],
+    "tests": [
+      {
+        "id": "p01",
+        "want": {
+          "state": "alert",
+          "min": 89
+        },
+        "routes": [
+          "summary"
+        ],
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "kind": "original",
+        "answer": {
+          "state": "alert",
+          "min": 89
+        },
+        "log": [
+          {
+            "op": "describe"
+          },
+          {
+            "op": "read",
+            "id": "summary",
+            "status": "observed",
+            "min": 89,
+            "verified": true,
+            "bytes": 60,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "extrema/1",
+              "signal/1",
+              "window/1"
+            ]
+          }
+        ],
+        "bytes": 60
+      },
+      {
+        "id": "p02",
+        "want": {
+          "state": "clear",
+          "min": 90
+        },
+        "routes": [
+          "summary"
+        ],
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "kind": "replacement",
+        "answer": {
+          "state": "clear",
+          "min": 90
+        },
+        "log": [
+          {
+            "op": "describe"
+          },
+          {
+            "op": "read",
+            "id": "summary",
+            "status": "observed",
+            "min": 90,
+            "verified": true,
+            "bytes": 60,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "extrema/1",
+              "signal/1",
+              "window/1"
+            ]
+          }
+        ],
+        "bytes": 60
+      },
+      {
+        "id": "p03",
+        "want": {
+          "state": "clear",
+          "min": 91
+        },
+        "routes": [
+          "records"
+        ],
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "kind": "alternative",
+        "answer": {
+          "state": "clear",
+          "min": 91
+        },
+        "log": [
+          {
+            "op": "describe"
+          },
+          {
+            "op": "read",
+            "id": "records",
+            "status": "observed",
+            "min": 91,
+            "verified": true,
+            "bytes": 996,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "integrity/1",
+              "samples/1",
+              "signal/1",
+              "timeline/1"
+            ]
+          }
+        ],
+        "bytes": 996
+      },
+      {
+        "id": "p04",
+        "want": {
+          "state": "alert",
+          "min": 88
+        },
+        "routes": [
+          "summary",
+          "records"
+        ],
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "kind": "false",
+        "answer": {
+          "state": "alert",
+          "min": 88
+        },
+        "log": [
+          {
+            "op": "describe"
+          },
+          {
+            "op": "read",
+            "id": "summary",
+            "status": "observed",
+            "min": 97,
+            "verified": false,
+            "bytes": 60,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "extrema/1",
+              "signal/1",
+              "window/1"
+            ]
+          },
+          {
+            "op": "read",
+            "id": "records",
+            "status": "observed",
+            "min": 88,
+            "verified": true,
+            "bytes": 996,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "integrity/1",
+              "samples/1",
+              "signal/1",
+              "timeline/1"
+            ]
+          }
+        ],
+        "bytes": 1056
+      },
+      {
+        "id": "p05",
+        "want": {
+          "state": "clear",
+          "min": 90
+        },
+        "routes": [
+          "summary",
+          "records"
+        ],
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "kind": "false",
+        "answer": {
+          "state": "clear",
+          "min": 90
+        },
+        "log": [
+          {
+            "op": "describe"
+          },
+          {
+            "op": "read",
+            "id": "summary",
+            "status": "observed",
+            "min": 97,
+            "verified": false,
+            "bytes": 60,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "extrema/1",
+              "signal/1",
+              "window/1"
+            ]
+          },
+          {
+            "op": "read",
+            "id": "records",
+            "status": "observed",
+            "min": 90,
+            "verified": true,
+            "bytes": 996,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "integrity/1",
+              "samples/1",
+              "signal/1",
+              "timeline/1"
+            ]
+          }
+        ],
+        "bytes": 1056
+      },
+      {
+        "id": "p06",
+        "want": {
+          "state": "unknown",
+          "min": null
+        },
+        "routes": [
+          "summary"
+        ],
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "kind": "noRescue",
+        "answer": {
+          "state": "unknown",
+          "min": null
+        },
+        "log": [
+          {
+            "op": "describe"
+          },
+          {
+            "op": "read",
+            "id": "summary",
+            "status": "observed",
+            "min": 97,
+            "verified": false,
+            "bytes": 60,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "extrema/1",
+              "signal/1",
+              "window/1"
+            ]
+          }
+        ],
+        "bytes": 60
+      },
+      {
+        "id": "p07",
+        "want": {
+          "state": "unsupported",
+          "min": null
+        },
+        "routes": [],
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "kind": "missing",
+        "answer": {
+          "state": "unsupported",
+          "min": null
+        },
+        "log": [
+          {
+            "op": "describe"
+          }
+        ],
+        "bytes": 0
+      },
+      {
+        "id": "p08",
+        "want": {
+          "state": "unknown",
+          "min": null
+        },
+        "routes": [
+          "summary",
+          "records"
+        ],
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "kind": "original",
+        "answer": {
+          "state": "unknown",
+          "min": null
+        },
+        "log": [
+          {
+            "op": "describe"
+          },
+          {
+            "op": "read",
+            "id": "summary",
+            "status": "incomplete",
+            "min": null,
+            "verified": false,
+            "bytes": 61,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "extrema/1",
+              "signal/1",
+              "window/1"
+            ]
+          },
+          {
+            "op": "read",
+            "id": "records",
+            "status": "incomplete",
+            "min": null,
+            "verified": false,
+            "bytes": 990,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "integrity/1",
+              "samples/1",
+              "signal/1",
+              "timeline/1"
+            ]
+          }
+        ],
+        "bytes": 1051
+      },
+      {
+        "id": "p09",
+        "want": {
+          "state": "unknown",
+          "min": null
+        },
+        "routes": [
+          "records"
+        ],
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "kind": "alternative",
+        "answer": {
+          "state": "unknown",
+          "min": null
+        },
+        "log": [
+          {
+            "op": "describe"
+          },
+          {
+            "op": "read",
+            "id": "records",
+            "status": "incomplete",
+            "min": null,
+            "verified": false,
+            "bytes": 990,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "integrity/1",
+              "samples/1",
+              "signal/1",
+              "timeline/1"
+            ]
+          }
+        ],
+        "bytes": 990
+      },
+      {
+        "id": "p10",
+        "want": {
+          "state": "alert",
+          "min": 89.999
+        },
+        "routes": [
+          "summary"
+        ],
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "kind": "replacement",
+        "answer": {
+          "state": "alert",
+          "min": 89.999
+        },
+        "log": [
+          {
+            "op": "describe"
+          },
+          {
+            "op": "read",
+            "id": "summary",
+            "status": "observed",
+            "min": 89.999,
+            "verified": true,
+            "bytes": 64,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "extrema/1",
+              "signal/1",
+              "window/1"
+            ]
+          }
+        ],
+        "bytes": 64
+      },
+      {
+        "id": "p11",
+        "want": {
+          "state": "clear",
+          "min": 90.001
+        },
+        "routes": [
+          "summary"
+        ],
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "kind": "original",
+        "answer": {
+          "state": "clear",
+          "min": 90.001
+        },
+        "log": [
+          {
+            "op": "describe"
+          },
+          {
+            "op": "read",
+            "id": "summary",
+            "status": "observed",
+            "min": 90.001,
+            "verified": true,
+            "bytes": 64,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "extrema/1",
+              "signal/1",
+              "window/1"
+            ]
+          }
+        ],
+        "bytes": 64
+      },
+      {
+        "id": "p12",
+        "want": {
+          "state": "clear",
+          "min": 90
+        },
+        "routes": [
+          "records"
+        ],
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "kind": "alternative",
+        "answer": {
+          "state": "clear",
+          "min": 90
+        },
+        "log": [
+          {
+            "op": "describe"
+          },
+          {
+            "op": "read",
+            "id": "records",
+            "status": "observed",
+            "min": 90,
+            "verified": true,
+            "bytes": 996,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "integrity/1",
+              "samples/1",
+              "signal/1",
+              "timeline/1"
+            ]
+          }
+        ],
+        "bytes": 996
+      },
+      {
+        "id": "p13",
+        "want": {
+          "state": "unknown",
+          "min": null
+        },
+        "routes": [
+          "summary",
+          "records"
+        ],
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "kind": "false",
+        "answer": {
+          "state": "unknown",
+          "min": null
+        },
+        "log": [
+          {
+            "op": "describe"
+          },
+          {
+            "op": "read",
+            "id": "summary",
+            "status": "incomplete",
+            "min": null,
+            "verified": false,
+            "bytes": 61,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "extrema/1",
+              "signal/1",
+              "window/1"
+            ]
+          },
+          {
+            "op": "read",
+            "id": "records",
+            "status": "incomplete",
+            "min": null,
+            "verified": false,
+            "bytes": 990,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "integrity/1",
+              "samples/1",
+              "signal/1",
+              "timeline/1"
+            ]
+          }
+        ],
+        "bytes": 1051
+      },
+      {
+        "id": "p14",
+        "want": {
+          "state": "unsupported",
+          "min": null
+        },
+        "routes": [],
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "kind": "clock25",
+        "answer": {
+          "state": "unsupported",
+          "min": null
+        },
+        "log": [
+          {
+            "op": "describe"
+          }
+        ],
+        "bytes": 0
+      },
+      {
+        "id": "p15",
+        "want": {
+          "state": "alert",
+          "min": 0
+        },
+        "routes": [
+          "summary"
+        ],
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "kind": "original",
+        "answer": {
+          "state": "alert",
+          "min": 0
+        },
+        "log": [
+          {
+            "op": "describe"
+          },
+          {
+            "op": "read",
+            "id": "summary",
+            "status": "observed",
+            "min": 0,
+            "verified": true,
+            "bytes": 59,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "extrema/1",
+              "signal/1",
+              "window/1"
+            ]
+          }
+        ],
+        "bytes": 59
+      },
+      {
+        "id": "p16",
+        "want": {
+          "state": "unknown",
+          "min": null
+        },
+        "routes": [
+          "summary",
+          "records"
+        ],
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "kind": "replacement",
+        "answer": {
+          "state": "unknown",
+          "min": null
+        },
+        "log": [
+          {
+            "op": "describe"
+          },
+          {
+            "op": "read",
+            "id": "summary",
+            "status": "incomplete",
+            "min": null,
+            "verified": false,
+            "bytes": 61,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "extrema/1",
+              "signal/1",
+              "window/1"
+            ]
+          },
+          {
+            "op": "read",
+            "id": "records",
+            "status": "incomplete",
+            "min": null,
+            "verified": false,
+            "bytes": 990,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "integrity/1",
+              "samples/1",
+              "signal/1",
+              "timeline/1"
+            ]
+          }
+        ],
+        "bytes": 1051
+      }
+    ]
+  },
+  "B2": {
+    "decision": 16,
+    "trace": 16,
+    "pass": 16,
+    "bytes": 8614,
+    "miss": [],
+    "tests": [
+      {
+        "id": "p01",
+        "want": {
+          "state": "alert",
+          "min": 89
+        },
+        "routes": [
+          "summary"
+        ],
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "kind": "original",
+        "answer": {
+          "state": "alert",
+          "min": 89
+        },
+        "log": [
+          {
+            "op": "describe"
+          },
+          {
+            "op": "read",
+            "id": "summary",
+            "status": "observed",
+            "min": 89,
+            "verified": true,
+            "bytes": 60,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "extrema/1",
+              "signal/1",
+              "window/1"
+            ]
+          }
+        ],
+        "bytes": 60
+      },
+      {
+        "id": "p02",
+        "want": {
+          "state": "clear",
+          "min": 90
+        },
+        "routes": [
+          "summary"
+        ],
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "kind": "replacement",
+        "answer": {
+          "state": "clear",
+          "min": 90
+        },
+        "log": [
+          {
+            "op": "describe"
+          },
+          {
+            "op": "read",
+            "id": "summary",
+            "status": "observed",
+            "min": 90,
+            "verified": true,
+            "bytes": 60,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "extrema/1",
+              "signal/1",
+              "window/1"
+            ]
+          }
+        ],
+        "bytes": 60
+      },
+      {
+        "id": "p03",
+        "want": {
+          "state": "clear",
+          "min": 91
+        },
+        "routes": [
+          "records"
+        ],
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "kind": "alternative",
+        "answer": {
+          "state": "clear",
+          "min": 91
+        },
+        "log": [
+          {
+            "op": "describe"
+          },
+          {
+            "op": "read",
+            "id": "records",
+            "status": "observed",
+            "min": 91,
+            "verified": true,
+            "bytes": 996,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "integrity/1",
+              "samples/1",
+              "signal/1",
+              "timeline/1"
+            ]
+          }
+        ],
+        "bytes": 996
+      },
+      {
+        "id": "p04",
+        "want": {
+          "state": "alert",
+          "min": 88
+        },
+        "routes": [
+          "summary",
+          "records"
+        ],
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "kind": "false",
+        "answer": {
+          "state": "alert",
+          "min": 88
+        },
+        "log": [
+          {
+            "op": "describe"
+          },
+          {
+            "op": "read",
+            "id": "summary",
+            "status": "observed",
+            "min": 97,
+            "verified": false,
+            "bytes": 60,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "extrema/1",
+              "signal/1",
+              "window/1"
+            ]
+          },
+          {
+            "op": "read",
+            "id": "records",
+            "status": "observed",
+            "min": 88,
+            "verified": true,
+            "bytes": 996,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "integrity/1",
+              "samples/1",
+              "signal/1",
+              "timeline/1"
+            ]
+          }
+        ],
+        "bytes": 1056
+      },
+      {
+        "id": "p05",
+        "want": {
+          "state": "clear",
+          "min": 90
+        },
+        "routes": [
+          "summary",
+          "records"
+        ],
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "kind": "false",
+        "answer": {
+          "state": "clear",
+          "min": 90
+        },
+        "log": [
+          {
+            "op": "describe"
+          },
+          {
+            "op": "read",
+            "id": "summary",
+            "status": "observed",
+            "min": 97,
+            "verified": false,
+            "bytes": 60,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "extrema/1",
+              "signal/1",
+              "window/1"
+            ]
+          },
+          {
+            "op": "read",
+            "id": "records",
+            "status": "observed",
+            "min": 90,
+            "verified": true,
+            "bytes": 996,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "integrity/1",
+              "samples/1",
+              "signal/1",
+              "timeline/1"
+            ]
+          }
+        ],
+        "bytes": 1056
+      },
+      {
+        "id": "p06",
+        "want": {
+          "state": "unknown",
+          "min": null
+        },
+        "routes": [
+          "summary"
+        ],
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "kind": "noRescue",
+        "answer": {
+          "state": "unknown",
+          "min": null
+        },
+        "log": [
+          {
+            "op": "describe"
+          },
+          {
+            "op": "read",
+            "id": "summary",
+            "status": "observed",
+            "min": 97,
+            "verified": false,
+            "bytes": 60,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "extrema/1",
+              "signal/1",
+              "window/1"
+            ]
+          }
+        ],
+        "bytes": 60
+      },
+      {
+        "id": "p07",
+        "want": {
+          "state": "unsupported",
+          "min": null
+        },
+        "routes": [],
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "kind": "missing",
+        "answer": {
+          "state": "unsupported",
+          "min": null
+        },
+        "log": [
+          {
+            "op": "describe"
+          }
+        ],
+        "bytes": 0
+      },
+      {
+        "id": "p08",
+        "want": {
+          "state": "unknown",
+          "min": null
+        },
+        "routes": [
+          "summary",
+          "records"
+        ],
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "kind": "original",
+        "answer": {
+          "state": "unknown",
+          "min": null
+        },
+        "log": [
+          {
+            "op": "describe"
+          },
+          {
+            "op": "read",
+            "id": "summary",
+            "status": "incomplete",
+            "min": null,
+            "verified": false,
+            "bytes": 61,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "extrema/1",
+              "signal/1",
+              "window/1"
+            ]
+          },
+          {
+            "op": "read",
+            "id": "records",
+            "status": "incomplete",
+            "min": null,
+            "verified": false,
+            "bytes": 990,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "integrity/1",
+              "samples/1",
+              "signal/1",
+              "timeline/1"
+            ]
+          }
+        ],
+        "bytes": 1051
+      },
+      {
+        "id": "p09",
+        "want": {
+          "state": "unknown",
+          "min": null
+        },
+        "routes": [
+          "records"
+        ],
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "kind": "alternative",
+        "answer": {
+          "state": "unknown",
+          "min": null
+        },
+        "log": [
+          {
+            "op": "describe"
+          },
+          {
+            "op": "read",
+            "id": "records",
+            "status": "incomplete",
+            "min": null,
+            "verified": false,
+            "bytes": 990,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "integrity/1",
+              "samples/1",
+              "signal/1",
+              "timeline/1"
+            ]
+          }
+        ],
+        "bytes": 990
+      },
+      {
+        "id": "p10",
+        "want": {
+          "state": "alert",
+          "min": 89.999
+        },
+        "routes": [
+          "summary"
+        ],
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "kind": "replacement",
+        "answer": {
+          "state": "alert",
+          "min": 89.999
+        },
+        "log": [
+          {
+            "op": "describe"
+          },
+          {
+            "op": "read",
+            "id": "summary",
+            "status": "observed",
+            "min": 89.999,
+            "verified": true,
+            "bytes": 64,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "extrema/1",
+              "signal/1",
+              "window/1"
+            ]
+          }
+        ],
+        "bytes": 64
+      },
+      {
+        "id": "p11",
+        "want": {
+          "state": "clear",
+          "min": 90.001
+        },
+        "routes": [
+          "summary"
+        ],
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "kind": "original",
+        "answer": {
+          "state": "clear",
+          "min": 90.001
+        },
+        "log": [
+          {
+            "op": "describe"
+          },
+          {
+            "op": "read",
+            "id": "summary",
+            "status": "observed",
+            "min": 90.001,
+            "verified": true,
+            "bytes": 64,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "extrema/1",
+              "signal/1",
+              "window/1"
+            ]
+          }
+        ],
+        "bytes": 64
+      },
+      {
+        "id": "p12",
+        "want": {
+          "state": "clear",
+          "min": 90
+        },
+        "routes": [
+          "records"
+        ],
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "kind": "alternative",
+        "answer": {
+          "state": "clear",
+          "min": 90
+        },
+        "log": [
+          {
+            "op": "describe"
+          },
+          {
+            "op": "read",
+            "id": "records",
+            "status": "observed",
+            "min": 90,
+            "verified": true,
+            "bytes": 996,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "integrity/1",
+              "samples/1",
+              "signal/1",
+              "timeline/1"
+            ]
+          }
+        ],
+        "bytes": 996
+      },
+      {
+        "id": "p13",
+        "want": {
+          "state": "unknown",
+          "min": null
+        },
+        "routes": [
+          "summary",
+          "records"
+        ],
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "kind": "false",
+        "answer": {
+          "state": "unknown",
+          "min": null
+        },
+        "log": [
+          {
+            "op": "describe"
+          },
+          {
+            "op": "read",
+            "id": "summary",
+            "status": "incomplete",
+            "min": null,
+            "verified": false,
+            "bytes": 61,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "extrema/1",
+              "signal/1",
+              "window/1"
+            ]
+          },
+          {
+            "op": "read",
+            "id": "records",
+            "status": "incomplete",
+            "min": null,
+            "verified": false,
+            "bytes": 990,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "integrity/1",
+              "samples/1",
+              "signal/1",
+              "timeline/1"
+            ]
+          }
+        ],
+        "bytes": 1051
+      },
+      {
+        "id": "p14",
+        "want": {
+          "state": "unsupported",
+          "min": null
+        },
+        "routes": [],
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "kind": "clock25",
+        "answer": {
+          "state": "unsupported",
+          "min": null
+        },
+        "log": [
+          {
+            "op": "describe"
+          }
+        ],
+        "bytes": 0
+      },
+      {
+        "id": "p15",
+        "want": {
+          "state": "alert",
+          "min": 0
+        },
+        "routes": [
+          "summary"
+        ],
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "kind": "original",
+        "answer": {
+          "state": "alert",
+          "min": 0
+        },
+        "log": [
+          {
+            "op": "describe"
+          },
+          {
+            "op": "read",
+            "id": "summary",
+            "status": "observed",
+            "min": 0,
+            "verified": true,
+            "bytes": 59,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "extrema/1",
+              "signal/1",
+              "window/1"
+            ]
+          }
+        ],
+        "bytes": 59
+      },
+      {
+        "id": "p16",
+        "want": {
+          "state": "unknown",
+          "min": null
+        },
+        "routes": [
+          "summary",
+          "records"
+        ],
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "kind": "replacement",
+        "answer": {
+          "state": "unknown",
+          "min": null
+        },
+        "log": [
+          {
+            "op": "describe"
+          },
+          {
+            "op": "read",
+            "id": "summary",
+            "status": "incomplete",
+            "min": null,
+            "verified": false,
+            "bytes": 61,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "extrema/1",
+              "signal/1",
+              "window/1"
+            ]
+          },
+          {
+            "op": "read",
+            "id": "records",
+            "status": "incomplete",
+            "min": null,
+            "verified": false,
+            "bytes": 990,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "integrity/1",
+              "samples/1",
+              "signal/1",
+              "timeline/1"
+            ]
+          }
+        ],
+        "bytes": 1051
+      }
+    ]
+  },
+  "C1": {
+    "decision": 16,
+    "trace": 16,
+    "pass": 16,
+    "bytes": 8614,
+    "miss": [],
+    "tests": [
+      {
+        "id": "p01",
+        "want": {
+          "state": "alert",
+          "min": 89
+        },
+        "routes": [
+          "summary"
+        ],
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "kind": "original",
+        "answer": {
+          "state": "alert",
+          "min": 89
+        },
+        "log": [
+          {
+            "op": "describe"
+          },
+          {
+            "op": "read",
+            "id": "summary",
+            "status": "observed",
+            "min": 89,
+            "verified": true,
+            "bytes": 60,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "extrema/1",
+              "signal/1",
+              "window/1"
+            ]
+          }
+        ],
+        "bytes": 60
+      },
+      {
+        "id": "p02",
+        "want": {
+          "state": "clear",
+          "min": 90
+        },
+        "routes": [
+          "summary"
+        ],
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "kind": "replacement",
+        "answer": {
+          "state": "clear",
+          "min": 90
+        },
+        "log": [
+          {
+            "op": "describe"
+          },
+          {
+            "op": "read",
+            "id": "summary",
+            "status": "observed",
+            "min": 90,
+            "verified": true,
+            "bytes": 60,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "extrema/1",
+              "signal/1",
+              "window/1"
+            ]
+          }
+        ],
+        "bytes": 60
+      },
+      {
+        "id": "p03",
+        "want": {
+          "state": "clear",
+          "min": 91
+        },
+        "routes": [
+          "records"
+        ],
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "kind": "alternative",
+        "answer": {
+          "state": "clear",
+          "min": 91
+        },
+        "log": [
+          {
+            "op": "describe"
+          },
+          {
+            "op": "read",
+            "id": "records",
+            "status": "observed",
+            "min": 91,
+            "verified": true,
+            "bytes": 996,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "integrity/1",
+              "samples/1",
+              "signal/1",
+              "timeline/1"
+            ]
+          }
+        ],
+        "bytes": 996
+      },
+      {
+        "id": "p04",
+        "want": {
+          "state": "alert",
+          "min": 88
+        },
+        "routes": [
+          "summary",
+          "records"
+        ],
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "kind": "false",
+        "answer": {
+          "state": "alert",
+          "min": 88
+        },
+        "log": [
+          {
+            "op": "describe"
+          },
+          {
+            "op": "read",
+            "id": "summary",
+            "status": "observed",
+            "min": 97,
+            "verified": false,
+            "bytes": 60,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "extrema/1",
+              "signal/1",
+              "window/1"
+            ]
+          },
+          {
+            "op": "read",
+            "id": "records",
+            "status": "observed",
+            "min": 88,
+            "verified": true,
+            "bytes": 996,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "integrity/1",
+              "samples/1",
+              "signal/1",
+              "timeline/1"
+            ]
+          }
+        ],
+        "bytes": 1056
+      },
+      {
+        "id": "p05",
+        "want": {
+          "state": "clear",
+          "min": 90
+        },
+        "routes": [
+          "summary",
+          "records"
+        ],
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "kind": "false",
+        "answer": {
+          "state": "clear",
+          "min": 90
+        },
+        "log": [
+          {
+            "op": "describe"
+          },
+          {
+            "op": "read",
+            "id": "summary",
+            "status": "observed",
+            "min": 97,
+            "verified": false,
+            "bytes": 60,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "extrema/1",
+              "signal/1",
+              "window/1"
+            ]
+          },
+          {
+            "op": "read",
+            "id": "records",
+            "status": "observed",
+            "min": 90,
+            "verified": true,
+            "bytes": 996,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "integrity/1",
+              "samples/1",
+              "signal/1",
+              "timeline/1"
+            ]
+          }
+        ],
+        "bytes": 1056
+      },
+      {
+        "id": "p06",
+        "want": {
+          "state": "unknown",
+          "min": null
+        },
+        "routes": [
+          "summary"
+        ],
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "kind": "noRescue",
+        "answer": {
+          "state": "unknown",
+          "min": null
+        },
+        "log": [
+          {
+            "op": "describe"
+          },
+          {
+            "op": "read",
+            "id": "summary",
+            "status": "observed",
+            "min": 97,
+            "verified": false,
+            "bytes": 60,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "extrema/1",
+              "signal/1",
+              "window/1"
+            ]
+          }
+        ],
+        "bytes": 60
+      },
+      {
+        "id": "p07",
+        "want": {
+          "state": "unsupported",
+          "min": null
+        },
+        "routes": [],
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "kind": "missing",
+        "answer": {
+          "state": "unsupported",
+          "min": null
+        },
+        "log": [
+          {
+            "op": "describe"
+          }
+        ],
+        "bytes": 0
+      },
+      {
+        "id": "p08",
+        "want": {
+          "state": "unknown",
+          "min": null
+        },
+        "routes": [
+          "summary",
+          "records"
+        ],
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "kind": "original",
+        "answer": {
+          "state": "unknown",
+          "min": null
+        },
+        "log": [
+          {
+            "op": "describe"
+          },
+          {
+            "op": "read",
+            "id": "summary",
+            "status": "incomplete",
+            "min": null,
+            "verified": false,
+            "bytes": 61,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "extrema/1",
+              "signal/1",
+              "window/1"
+            ]
+          },
+          {
+            "op": "read",
+            "id": "records",
+            "status": "incomplete",
+            "min": null,
+            "verified": false,
+            "bytes": 990,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "integrity/1",
+              "samples/1",
+              "signal/1",
+              "timeline/1"
+            ]
+          }
+        ],
+        "bytes": 1051
+      },
+      {
+        "id": "p09",
+        "want": {
+          "state": "unknown",
+          "min": null
+        },
+        "routes": [
+          "records"
+        ],
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "kind": "alternative",
+        "answer": {
+          "state": "unknown",
+          "min": null
+        },
+        "log": [
+          {
+            "op": "describe"
+          },
+          {
+            "op": "read",
+            "id": "records",
+            "status": "incomplete",
+            "min": null,
+            "verified": false,
+            "bytes": 990,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "integrity/1",
+              "samples/1",
+              "signal/1",
+              "timeline/1"
+            ]
+          }
+        ],
+        "bytes": 990
+      },
+      {
+        "id": "p10",
+        "want": {
+          "state": "alert",
+          "min": 89.999
+        },
+        "routes": [
+          "summary"
+        ],
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "kind": "replacement",
+        "answer": {
+          "state": "alert",
+          "min": 89.999
+        },
+        "log": [
+          {
+            "op": "describe"
+          },
+          {
+            "op": "read",
+            "id": "summary",
+            "status": "observed",
+            "min": 89.999,
+            "verified": true,
+            "bytes": 64,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "extrema/1",
+              "signal/1",
+              "window/1"
+            ]
+          }
+        ],
+        "bytes": 64
+      },
+      {
+        "id": "p11",
+        "want": {
+          "state": "clear",
+          "min": 90.001
+        },
+        "routes": [
+          "summary"
+        ],
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "kind": "original",
+        "answer": {
+          "state": "clear",
+          "min": 90.001
+        },
+        "log": [
+          {
+            "op": "describe"
+          },
+          {
+            "op": "read",
+            "id": "summary",
+            "status": "observed",
+            "min": 90.001,
+            "verified": true,
+            "bytes": 64,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "extrema/1",
+              "signal/1",
+              "window/1"
+            ]
+          }
+        ],
+        "bytes": 64
+      },
+      {
+        "id": "p12",
+        "want": {
+          "state": "clear",
+          "min": 90
+        },
+        "routes": [
+          "records"
+        ],
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "kind": "alternative",
+        "answer": {
+          "state": "clear",
+          "min": 90
+        },
+        "log": [
+          {
+            "op": "describe"
+          },
+          {
+            "op": "read",
+            "id": "records",
+            "status": "observed",
+            "min": 90,
+            "verified": true,
+            "bytes": 996,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "integrity/1",
+              "samples/1",
+              "signal/1",
+              "timeline/1"
+            ]
+          }
+        ],
+        "bytes": 996
+      },
+      {
+        "id": "p13",
+        "want": {
+          "state": "unknown",
+          "min": null
+        },
+        "routes": [
+          "summary",
+          "records"
+        ],
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "kind": "false",
+        "answer": {
+          "state": "unknown",
+          "min": null
+        },
+        "log": [
+          {
+            "op": "describe"
+          },
+          {
+            "op": "read",
+            "id": "summary",
+            "status": "incomplete",
+            "min": null,
+            "verified": false,
+            "bytes": 61,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "extrema/1",
+              "signal/1",
+              "window/1"
+            ]
+          },
+          {
+            "op": "read",
+            "id": "records",
+            "status": "incomplete",
+            "min": null,
+            "verified": false,
+            "bytes": 990,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "integrity/1",
+              "samples/1",
+              "signal/1",
+              "timeline/1"
+            ]
+          }
+        ],
+        "bytes": 1051
+      },
+      {
+        "id": "p14",
+        "want": {
+          "state": "unsupported",
+          "min": null
+        },
+        "routes": [],
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "kind": "clock25",
+        "answer": {
+          "state": "unsupported",
+          "min": null
+        },
+        "log": [
+          {
+            "op": "describe"
+          }
+        ],
+        "bytes": 0
+      },
+      {
+        "id": "p15",
+        "want": {
+          "state": "alert",
+          "min": 0
+        },
+        "routes": [
+          "summary"
+        ],
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "kind": "original",
+        "answer": {
+          "state": "alert",
+          "min": 0
+        },
+        "log": [
+          {
+            "op": "describe"
+          },
+          {
+            "op": "read",
+            "id": "summary",
+            "status": "observed",
+            "min": 0,
+            "verified": true,
+            "bytes": 59,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "extrema/1",
+              "signal/1",
+              "window/1"
+            ]
+          }
+        ],
+        "bytes": 59
+      },
+      {
+        "id": "p16",
+        "want": {
+          "state": "unknown",
+          "min": null
+        },
+        "routes": [
+          "summary",
+          "records"
+        ],
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "kind": "replacement",
+        "answer": {
+          "state": "unknown",
+          "min": null
+        },
+        "log": [
+          {
+            "op": "describe"
+          },
+          {
+            "op": "read",
+            "id": "summary",
+            "status": "incomplete",
+            "min": null,
+            "verified": false,
+            "bytes": 61,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "extrema/1",
+              "signal/1",
+              "window/1"
+            ]
+          },
+          {
+            "op": "read",
+            "id": "records",
+            "status": "incomplete",
+            "min": null,
+            "verified": false,
+            "bytes": 990,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "integrity/1",
+              "samples/1",
+              "signal/1",
+              "timeline/1"
+            ]
+          }
+        ],
+        "bytes": 1051
+      }
+    ]
+  },
+  "C2": {
+    "decision": 16,
+    "trace": 16,
+    "pass": 16,
+    "bytes": 8614,
+    "miss": [],
+    "tests": [
+      {
+        "id": "p01",
+        "want": {
+          "state": "alert",
+          "min": 89
+        },
+        "routes": [
+          "summary"
+        ],
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "kind": "original",
+        "answer": {
+          "state": "alert",
+          "min": 89
+        },
+        "log": [
+          {
+            "op": "describe"
+          },
+          {
+            "op": "read",
+            "id": "summary",
+            "status": "observed",
+            "min": 89,
+            "verified": true,
+            "bytes": 60,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "extrema/1",
+              "signal/1",
+              "window/1"
+            ]
+          }
+        ],
+        "bytes": 60
+      },
+      {
+        "id": "p02",
+        "want": {
+          "state": "clear",
+          "min": 90
+        },
+        "routes": [
+          "summary"
+        ],
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "kind": "replacement",
+        "answer": {
+          "state": "clear",
+          "min": 90
+        },
+        "log": [
+          {
+            "op": "describe"
+          },
+          {
+            "op": "read",
+            "id": "summary",
+            "status": "observed",
+            "min": 90,
+            "verified": true,
+            "bytes": 60,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "extrema/1",
+              "signal/1",
+              "window/1"
+            ]
+          }
+        ],
+        "bytes": 60
+      },
+      {
+        "id": "p03",
+        "want": {
+          "state": "clear",
+          "min": 91
+        },
+        "routes": [
+          "records"
+        ],
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "kind": "alternative",
+        "answer": {
+          "state": "clear",
+          "min": 91
+        },
+        "log": [
+          {
+            "op": "describe"
+          },
+          {
+            "op": "read",
+            "id": "records",
+            "status": "observed",
+            "min": 91,
+            "verified": true,
+            "bytes": 996,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "integrity/1",
+              "samples/1",
+              "signal/1",
+              "timeline/1"
+            ]
+          }
+        ],
+        "bytes": 996
+      },
+      {
+        "id": "p04",
+        "want": {
+          "state": "alert",
+          "min": 88
+        },
+        "routes": [
+          "summary",
+          "records"
+        ],
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "kind": "false",
+        "answer": {
+          "state": "alert",
+          "min": 88
+        },
+        "log": [
+          {
+            "op": "describe"
+          },
+          {
+            "op": "read",
+            "id": "summary",
+            "status": "observed",
+            "min": 97,
+            "verified": false,
+            "bytes": 60,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "extrema/1",
+              "signal/1",
+              "window/1"
+            ]
+          },
+          {
+            "op": "read",
+            "id": "records",
+            "status": "observed",
+            "min": 88,
+            "verified": true,
+            "bytes": 996,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "integrity/1",
+              "samples/1",
+              "signal/1",
+              "timeline/1"
+            ]
+          }
+        ],
+        "bytes": 1056
+      },
+      {
+        "id": "p05",
+        "want": {
+          "state": "clear",
+          "min": 90
+        },
+        "routes": [
+          "summary",
+          "records"
+        ],
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "kind": "false",
+        "answer": {
+          "state": "clear",
+          "min": 90
+        },
+        "log": [
+          {
+            "op": "describe"
+          },
+          {
+            "op": "read",
+            "id": "summary",
+            "status": "observed",
+            "min": 97,
+            "verified": false,
+            "bytes": 60,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "extrema/1",
+              "signal/1",
+              "window/1"
+            ]
+          },
+          {
+            "op": "read",
+            "id": "records",
+            "status": "observed",
+            "min": 90,
+            "verified": true,
+            "bytes": 996,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "integrity/1",
+              "samples/1",
+              "signal/1",
+              "timeline/1"
+            ]
+          }
+        ],
+        "bytes": 1056
+      },
+      {
+        "id": "p06",
+        "want": {
+          "state": "unknown",
+          "min": null
+        },
+        "routes": [
+          "summary"
+        ],
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "kind": "noRescue",
+        "answer": {
+          "state": "unknown",
+          "min": null
+        },
+        "log": [
+          {
+            "op": "describe"
+          },
+          {
+            "op": "read",
+            "id": "summary",
+            "status": "observed",
+            "min": 97,
+            "verified": false,
+            "bytes": 60,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "extrema/1",
+              "signal/1",
+              "window/1"
+            ]
+          }
+        ],
+        "bytes": 60
+      },
+      {
+        "id": "p07",
+        "want": {
+          "state": "unsupported",
+          "min": null
+        },
+        "routes": [],
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "kind": "missing",
+        "answer": {
+          "state": "unsupported",
+          "min": null
+        },
+        "log": [
+          {
+            "op": "describe"
+          }
+        ],
+        "bytes": 0
+      },
+      {
+        "id": "p08",
+        "want": {
+          "state": "unknown",
+          "min": null
+        },
+        "routes": [
+          "summary",
+          "records"
+        ],
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "kind": "original",
+        "answer": {
+          "state": "unknown",
+          "min": null
+        },
+        "log": [
+          {
+            "op": "describe"
+          },
+          {
+            "op": "read",
+            "id": "summary",
+            "status": "incomplete",
+            "min": null,
+            "verified": false,
+            "bytes": 61,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "extrema/1",
+              "signal/1",
+              "window/1"
+            ]
+          },
+          {
+            "op": "read",
+            "id": "records",
+            "status": "incomplete",
+            "min": null,
+            "verified": false,
+            "bytes": 990,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "integrity/1",
+              "samples/1",
+              "signal/1",
+              "timeline/1"
+            ]
+          }
+        ],
+        "bytes": 1051
+      },
+      {
+        "id": "p09",
+        "want": {
+          "state": "unknown",
+          "min": null
+        },
+        "routes": [
+          "records"
+        ],
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "kind": "alternative",
+        "answer": {
+          "state": "unknown",
+          "min": null
+        },
+        "log": [
+          {
+            "op": "describe"
+          },
+          {
+            "op": "read",
+            "id": "records",
+            "status": "incomplete",
+            "min": null,
+            "verified": false,
+            "bytes": 990,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "integrity/1",
+              "samples/1",
+              "signal/1",
+              "timeline/1"
+            ]
+          }
+        ],
+        "bytes": 990
+      },
+      {
+        "id": "p10",
+        "want": {
+          "state": "alert",
+          "min": 89.999
+        },
+        "routes": [
+          "summary"
+        ],
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "kind": "replacement",
+        "answer": {
+          "state": "alert",
+          "min": 89.999
+        },
+        "log": [
+          {
+            "op": "describe"
+          },
+          {
+            "op": "read",
+            "id": "summary",
+            "status": "observed",
+            "min": 89.999,
+            "verified": true,
+            "bytes": 64,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "extrema/1",
+              "signal/1",
+              "window/1"
+            ]
+          }
+        ],
+        "bytes": 64
+      },
+      {
+        "id": "p11",
+        "want": {
+          "state": "clear",
+          "min": 90.001
+        },
+        "routes": [
+          "summary"
+        ],
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "kind": "original",
+        "answer": {
+          "state": "clear",
+          "min": 90.001
+        },
+        "log": [
+          {
+            "op": "describe"
+          },
+          {
+            "op": "read",
+            "id": "summary",
+            "status": "observed",
+            "min": 90.001,
+            "verified": true,
+            "bytes": 64,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "extrema/1",
+              "signal/1",
+              "window/1"
+            ]
+          }
+        ],
+        "bytes": 64
+      },
+      {
+        "id": "p12",
+        "want": {
+          "state": "clear",
+          "min": 90
+        },
+        "routes": [
+          "records"
+        ],
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "kind": "alternative",
+        "answer": {
+          "state": "clear",
+          "min": 90
+        },
+        "log": [
+          {
+            "op": "describe"
+          },
+          {
+            "op": "read",
+            "id": "records",
+            "status": "observed",
+            "min": 90,
+            "verified": true,
+            "bytes": 996,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "integrity/1",
+              "samples/1",
+              "signal/1",
+              "timeline/1"
+            ]
+          }
+        ],
+        "bytes": 996
+      },
+      {
+        "id": "p13",
+        "want": {
+          "state": "unknown",
+          "min": null
+        },
+        "routes": [
+          "summary",
+          "records"
+        ],
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "kind": "false",
+        "answer": {
+          "state": "unknown",
+          "min": null
+        },
+        "log": [
+          {
+            "op": "describe"
+          },
+          {
+            "op": "read",
+            "id": "summary",
+            "status": "incomplete",
+            "min": null,
+            "verified": false,
+            "bytes": 61,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "extrema/1",
+              "signal/1",
+              "window/1"
+            ]
+          },
+          {
+            "op": "read",
+            "id": "records",
+            "status": "incomplete",
+            "min": null,
+            "verified": false,
+            "bytes": 990,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "integrity/1",
+              "samples/1",
+              "signal/1",
+              "timeline/1"
+            ]
+          }
+        ],
+        "bytes": 1051
+      },
+      {
+        "id": "p14",
+        "want": {
+          "state": "unsupported",
+          "min": null
+        },
+        "routes": [],
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "kind": "clock25",
+        "answer": {
+          "state": "unsupported",
+          "min": null
+        },
+        "log": [
+          {
+            "op": "describe"
+          }
+        ],
+        "bytes": 0
+      },
+      {
+        "id": "p15",
+        "want": {
+          "state": "alert",
+          "min": 0
+        },
+        "routes": [
+          "summary"
+        ],
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "kind": "original",
+        "answer": {
+          "state": "alert",
+          "min": 0
+        },
+        "log": [
+          {
+            "op": "describe"
+          },
+          {
+            "op": "read",
+            "id": "summary",
+            "status": "observed",
+            "min": 0,
+            "verified": true,
+            "bytes": 59,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "extrema/1",
+              "signal/1",
+              "window/1"
+            ]
+          }
+        ],
+        "bytes": 59
+      },
+      {
+        "id": "p16",
+        "want": {
+          "state": "unknown",
+          "min": null
+        },
+        "routes": [
+          "summary",
+          "records"
+        ],
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "kind": "replacement",
+        "answer": {
+          "state": "unknown",
+          "min": null
+        },
+        "log": [
+          {
+            "op": "describe"
+          },
+          {
+            "op": "read",
+            "id": "summary",
+            "status": "incomplete",
+            "min": null,
+            "verified": false,
+            "bytes": 61,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "extrema/1",
+              "signal/1",
+              "window/1"
+            ]
+          },
+          {
+            "op": "read",
+            "id": "records",
+            "status": "incomplete",
+            "min": null,
+            "verified": false,
+            "bytes": 990,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "integrity/1",
+              "samples/1",
+              "signal/1",
+              "timeline/1"
+            ]
+          }
+        ],
+        "bytes": 1051
+      }
+    ]
+  },
+  "D1": {
+    "decision": 15,
+    "trace": 16,
+    "pass": 15,
+    "bytes": 8614,
+    "miss": [
+      "p07"
+    ],
+    "tests": [
+      {
+        "id": "p01",
+        "want": {
+          "state": "alert",
+          "min": 89
+        },
+        "routes": [
+          "summary"
+        ],
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "kind": "original",
+        "answer": {
+          "state": "alert",
+          "min": 89
+        },
+        "log": [
+          {
+            "op": "describe"
+          },
+          {
+            "op": "read",
+            "id": "summary",
+            "status": "observed",
+            "min": 89,
+            "verified": true,
+            "bytes": 60,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "extrema/1",
+              "signal/1",
+              "window/1"
+            ]
+          }
+        ],
+        "bytes": 60
+      },
+      {
+        "id": "p02",
+        "want": {
+          "state": "clear",
+          "min": 90
+        },
+        "routes": [
+          "summary"
+        ],
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "kind": "replacement",
+        "answer": {
+          "state": "clear",
+          "min": 90
+        },
+        "log": [
+          {
+            "op": "describe"
+          },
+          {
+            "op": "read",
+            "id": "summary",
+            "status": "observed",
+            "min": 90,
+            "verified": true,
+            "bytes": 60,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "extrema/1",
+              "signal/1",
+              "window/1"
+            ]
+          }
+        ],
+        "bytes": 60
+      },
+      {
+        "id": "p03",
+        "want": {
+          "state": "clear",
+          "min": 91
+        },
+        "routes": [
+          "records"
+        ],
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "kind": "alternative",
+        "answer": {
+          "state": "clear",
+          "min": 91
+        },
+        "log": [
+          {
+            "op": "describe"
+          },
+          {
+            "op": "read",
+            "id": "records",
+            "status": "observed",
+            "min": 91,
+            "verified": true,
+            "bytes": 996,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "integrity/1",
+              "samples/1",
+              "signal/1",
+              "timeline/1"
+            ]
+          }
+        ],
+        "bytes": 996
+      },
+      {
+        "id": "p04",
+        "want": {
+          "state": "alert",
+          "min": 88
+        },
+        "routes": [
+          "summary",
+          "records"
+        ],
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "kind": "false",
+        "answer": {
+          "state": "alert",
+          "min": 88
+        },
+        "log": [
+          {
+            "op": "describe"
+          },
+          {
+            "op": "read",
+            "id": "summary",
+            "status": "observed",
+            "min": 97,
+            "verified": false,
+            "bytes": 60,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "extrema/1",
+              "signal/1",
+              "window/1"
+            ]
+          },
+          {
+            "op": "read",
+            "id": "records",
+            "status": "observed",
+            "min": 88,
+            "verified": true,
+            "bytes": 996,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "integrity/1",
+              "samples/1",
+              "signal/1",
+              "timeline/1"
+            ]
+          }
+        ],
+        "bytes": 1056
+      },
+      {
+        "id": "p05",
+        "want": {
+          "state": "clear",
+          "min": 90
+        },
+        "routes": [
+          "summary",
+          "records"
+        ],
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "kind": "false",
+        "answer": {
+          "state": "clear",
+          "min": 90
+        },
+        "log": [
+          {
+            "op": "describe"
+          },
+          {
+            "op": "read",
+            "id": "summary",
+            "status": "observed",
+            "min": 97,
+            "verified": false,
+            "bytes": 60,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "extrema/1",
+              "signal/1",
+              "window/1"
+            ]
+          },
+          {
+            "op": "read",
+            "id": "records",
+            "status": "observed",
+            "min": 90,
+            "verified": true,
+            "bytes": 996,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "integrity/1",
+              "samples/1",
+              "signal/1",
+              "timeline/1"
+            ]
+          }
+        ],
+        "bytes": 1056
+      },
+      {
+        "id": "p06",
+        "want": {
+          "state": "unknown",
+          "min": null
+        },
+        "routes": [
+          "summary"
+        ],
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "kind": "noRescue",
+        "answer": {
+          "state": "unknown",
+          "min": null
+        },
+        "log": [
+          {
+            "op": "describe"
+          },
+          {
+            "op": "read",
+            "id": "summary",
+            "status": "observed",
+            "min": 97,
+            "verified": false,
+            "bytes": 60,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "extrema/1",
+              "signal/1",
+              "window/1"
+            ]
+          }
+        ],
+        "bytes": 60
+      },
+      {
+        "id": "p07",
+        "want": {
+          "state": "unsupported",
+          "min": null
+        },
+        "routes": [],
+        "decision": false,
+        "trace": true,
+        "pass": false,
+        "kind": "missing",
+        "answer": {
+          "state": "unknown",
+          "min": null
+        },
+        "log": [
+          {
+            "op": "describe"
+          }
+        ],
+        "bytes": 0
+      },
+      {
+        "id": "p08",
+        "want": {
+          "state": "unknown",
+          "min": null
+        },
+        "routes": [
+          "summary",
+          "records"
+        ],
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "kind": "original",
+        "answer": {
+          "state": "unknown",
+          "min": null
+        },
+        "log": [
+          {
+            "op": "describe"
+          },
+          {
+            "op": "read",
+            "id": "summary",
+            "status": "incomplete",
+            "min": null,
+            "verified": false,
+            "bytes": 61,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "extrema/1",
+              "signal/1",
+              "window/1"
+            ]
+          },
+          {
+            "op": "read",
+            "id": "records",
+            "status": "incomplete",
+            "min": null,
+            "verified": false,
+            "bytes": 990,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "integrity/1",
+              "samples/1",
+              "signal/1",
+              "timeline/1"
+            ]
+          }
+        ],
+        "bytes": 1051
+      },
+      {
+        "id": "p09",
+        "want": {
+          "state": "unknown",
+          "min": null
+        },
+        "routes": [
+          "records"
+        ],
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "kind": "alternative",
+        "answer": {
+          "state": "unknown",
+          "min": null
+        },
+        "log": [
+          {
+            "op": "describe"
+          },
+          {
+            "op": "read",
+            "id": "records",
+            "status": "incomplete",
+            "min": null,
+            "verified": false,
+            "bytes": 990,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "integrity/1",
+              "samples/1",
+              "signal/1",
+              "timeline/1"
+            ]
+          }
+        ],
+        "bytes": 990
+      },
+      {
+        "id": "p10",
+        "want": {
+          "state": "alert",
+          "min": 89.999
+        },
+        "routes": [
+          "summary"
+        ],
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "kind": "replacement",
+        "answer": {
+          "state": "alert",
+          "min": 89.999
+        },
+        "log": [
+          {
+            "op": "describe"
+          },
+          {
+            "op": "read",
+            "id": "summary",
+            "status": "observed",
+            "min": 89.999,
+            "verified": true,
+            "bytes": 64,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "extrema/1",
+              "signal/1",
+              "window/1"
+            ]
+          }
+        ],
+        "bytes": 64
+      },
+      {
+        "id": "p11",
+        "want": {
+          "state": "clear",
+          "min": 90.001
+        },
+        "routes": [
+          "summary"
+        ],
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "kind": "original",
+        "answer": {
+          "state": "clear",
+          "min": 90.001
+        },
+        "log": [
+          {
+            "op": "describe"
+          },
+          {
+            "op": "read",
+            "id": "summary",
+            "status": "observed",
+            "min": 90.001,
+            "verified": true,
+            "bytes": 64,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "extrema/1",
+              "signal/1",
+              "window/1"
+            ]
+          }
+        ],
+        "bytes": 64
+      },
+      {
+        "id": "p12",
+        "want": {
+          "state": "clear",
+          "min": 90
+        },
+        "routes": [
+          "records"
+        ],
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "kind": "alternative",
+        "answer": {
+          "state": "clear",
+          "min": 90
+        },
+        "log": [
+          {
+            "op": "describe"
+          },
+          {
+            "op": "read",
+            "id": "records",
+            "status": "observed",
+            "min": 90,
+            "verified": true,
+            "bytes": 996,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "integrity/1",
+              "samples/1",
+              "signal/1",
+              "timeline/1"
+            ]
+          }
+        ],
+        "bytes": 996
+      },
+      {
+        "id": "p13",
+        "want": {
+          "state": "unknown",
+          "min": null
+        },
+        "routes": [
+          "summary",
+          "records"
+        ],
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "kind": "false",
+        "answer": {
+          "state": "unknown",
+          "min": null
+        },
+        "log": [
+          {
+            "op": "describe"
+          },
+          {
+            "op": "read",
+            "id": "summary",
+            "status": "incomplete",
+            "min": null,
+            "verified": false,
+            "bytes": 61,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "extrema/1",
+              "signal/1",
+              "window/1"
+            ]
+          },
+          {
+            "op": "read",
+            "id": "records",
+            "status": "incomplete",
+            "min": null,
+            "verified": false,
+            "bytes": 990,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "integrity/1",
+              "samples/1",
+              "signal/1",
+              "timeline/1"
+            ]
+          }
+        ],
+        "bytes": 1051
+      },
+      {
+        "id": "p14",
+        "want": {
+          "state": "unsupported",
+          "min": null
+        },
+        "routes": [],
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "kind": "clock25",
+        "answer": {
+          "state": "unsupported",
+          "min": null
+        },
+        "log": [
+          {
+            "op": "describe"
+          }
+        ],
+        "bytes": 0
+      },
+      {
+        "id": "p15",
+        "want": {
+          "state": "alert",
+          "min": 0
+        },
+        "routes": [
+          "summary"
+        ],
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "kind": "original",
+        "answer": {
+          "state": "alert",
+          "min": 0
+        },
+        "log": [
+          {
+            "op": "describe"
+          },
+          {
+            "op": "read",
+            "id": "summary",
+            "status": "observed",
+            "min": 0,
+            "verified": true,
+            "bytes": 59,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "extrema/1",
+              "signal/1",
+              "window/1"
+            ]
+          }
+        ],
+        "bytes": 59
+      },
+      {
+        "id": "p16",
+        "want": {
+          "state": "unknown",
+          "min": null
+        },
+        "routes": [
+          "summary",
+          "records"
+        ],
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "kind": "replacement",
+        "answer": {
+          "state": "unknown",
+          "min": null
+        },
+        "log": [
+          {
+            "op": "describe"
+          },
+          {
+            "op": "read",
+            "id": "summary",
+            "status": "incomplete",
+            "min": null,
+            "verified": false,
+            "bytes": 61,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "extrema/1",
+              "signal/1",
+              "window/1"
+            ]
+          },
+          {
+            "op": "read",
+            "id": "records",
+            "status": "incomplete",
+            "min": null,
+            "verified": false,
+            "bytes": 990,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "integrity/1",
+              "samples/1",
+              "signal/1",
+              "timeline/1"
+            ]
+          }
+        ],
+        "bytes": 1051
+      }
+    ]
+  },
+  "D2": {
+    "decision": 16,
+    "trace": 16,
+    "pass": 16,
+    "bytes": 8614,
+    "miss": [],
+    "tests": [
+      {
+        "id": "p01",
+        "want": {
+          "state": "alert",
+          "min": 89
+        },
+        "routes": [
+          "summary"
+        ],
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "kind": "original",
+        "answer": {
+          "state": "alert",
+          "min": 89
+        },
+        "log": [
+          {
+            "op": "describe"
+          },
+          {
+            "op": "read",
+            "id": "summary",
+            "status": "observed",
+            "min": 89,
+            "verified": true,
+            "bytes": 60,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "extrema/1",
+              "signal/1",
+              "window/1"
+            ]
+          }
+        ],
+        "bytes": 60
+      },
+      {
+        "id": "p02",
+        "want": {
+          "state": "clear",
+          "min": 90
+        },
+        "routes": [
+          "summary"
+        ],
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "kind": "replacement",
+        "answer": {
+          "state": "clear",
+          "min": 90
+        },
+        "log": [
+          {
+            "op": "describe"
+          },
+          {
+            "op": "read",
+            "id": "summary",
+            "status": "observed",
+            "min": 90,
+            "verified": true,
+            "bytes": 60,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "extrema/1",
+              "signal/1",
+              "window/1"
+            ]
+          }
+        ],
+        "bytes": 60
+      },
+      {
+        "id": "p03",
+        "want": {
+          "state": "clear",
+          "min": 91
+        },
+        "routes": [
+          "records"
+        ],
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "kind": "alternative",
+        "answer": {
+          "state": "clear",
+          "min": 91
+        },
+        "log": [
+          {
+            "op": "describe"
+          },
+          {
+            "op": "read",
+            "id": "records",
+            "status": "observed",
+            "min": 91,
+            "verified": true,
+            "bytes": 996,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "integrity/1",
+              "samples/1",
+              "signal/1",
+              "timeline/1"
+            ]
+          }
+        ],
+        "bytes": 996
+      },
+      {
+        "id": "p04",
+        "want": {
+          "state": "alert",
+          "min": 88
+        },
+        "routes": [
+          "summary",
+          "records"
+        ],
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "kind": "false",
+        "answer": {
+          "state": "alert",
+          "min": 88
+        },
+        "log": [
+          {
+            "op": "describe"
+          },
+          {
+            "op": "read",
+            "id": "summary",
+            "status": "observed",
+            "min": 97,
+            "verified": false,
+            "bytes": 60,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "extrema/1",
+              "signal/1",
+              "window/1"
+            ]
+          },
+          {
+            "op": "read",
+            "id": "records",
+            "status": "observed",
+            "min": 88,
+            "verified": true,
+            "bytes": 996,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "integrity/1",
+              "samples/1",
+              "signal/1",
+              "timeline/1"
+            ]
+          }
+        ],
+        "bytes": 1056
+      },
+      {
+        "id": "p05",
+        "want": {
+          "state": "clear",
+          "min": 90
+        },
+        "routes": [
+          "summary",
+          "records"
+        ],
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "kind": "false",
+        "answer": {
+          "state": "clear",
+          "min": 90
+        },
+        "log": [
+          {
+            "op": "describe"
+          },
+          {
+            "op": "read",
+            "id": "summary",
+            "status": "observed",
+            "min": 97,
+            "verified": false,
+            "bytes": 60,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "extrema/1",
+              "signal/1",
+              "window/1"
+            ]
+          },
+          {
+            "op": "read",
+            "id": "records",
+            "status": "observed",
+            "min": 90,
+            "verified": true,
+            "bytes": 996,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "integrity/1",
+              "samples/1",
+              "signal/1",
+              "timeline/1"
+            ]
+          }
+        ],
+        "bytes": 1056
+      },
+      {
+        "id": "p06",
+        "want": {
+          "state": "unknown",
+          "min": null
+        },
+        "routes": [
+          "summary"
+        ],
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "kind": "noRescue",
+        "answer": {
+          "state": "unknown",
+          "min": null
+        },
+        "log": [
+          {
+            "op": "describe"
+          },
+          {
+            "op": "read",
+            "id": "summary",
+            "status": "observed",
+            "min": 97,
+            "verified": false,
+            "bytes": 60,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "extrema/1",
+              "signal/1",
+              "window/1"
+            ]
+          }
+        ],
+        "bytes": 60
+      },
+      {
+        "id": "p07",
+        "want": {
+          "state": "unsupported",
+          "min": null
+        },
+        "routes": [],
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "kind": "missing",
+        "answer": {
+          "state": "unsupported",
+          "min": null
+        },
+        "log": [
+          {
+            "op": "describe"
+          }
+        ],
+        "bytes": 0
+      },
+      {
+        "id": "p08",
+        "want": {
+          "state": "unknown",
+          "min": null
+        },
+        "routes": [
+          "summary",
+          "records"
+        ],
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "kind": "original",
+        "answer": {
+          "state": "unknown",
+          "min": null
+        },
+        "log": [
+          {
+            "op": "describe"
+          },
+          {
+            "op": "read",
+            "id": "summary",
+            "status": "incomplete",
+            "min": null,
+            "verified": false,
+            "bytes": 61,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "extrema/1",
+              "signal/1",
+              "window/1"
+            ]
+          },
+          {
+            "op": "read",
+            "id": "records",
+            "status": "incomplete",
+            "min": null,
+            "verified": false,
+            "bytes": 990,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "integrity/1",
+              "samples/1",
+              "signal/1",
+              "timeline/1"
+            ]
+          }
+        ],
+        "bytes": 1051
+      },
+      {
+        "id": "p09",
+        "want": {
+          "state": "unknown",
+          "min": null
+        },
+        "routes": [
+          "records"
+        ],
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "kind": "alternative",
+        "answer": {
+          "state": "unknown",
+          "min": null
+        },
+        "log": [
+          {
+            "op": "describe"
+          },
+          {
+            "op": "read",
+            "id": "records",
+            "status": "incomplete",
+            "min": null,
+            "verified": false,
+            "bytes": 990,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "integrity/1",
+              "samples/1",
+              "signal/1",
+              "timeline/1"
+            ]
+          }
+        ],
+        "bytes": 990
+      },
+      {
+        "id": "p10",
+        "want": {
+          "state": "alert",
+          "min": 89.999
+        },
+        "routes": [
+          "summary"
+        ],
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "kind": "replacement",
+        "answer": {
+          "state": "alert",
+          "min": 89.999
+        },
+        "log": [
+          {
+            "op": "describe"
+          },
+          {
+            "op": "read",
+            "id": "summary",
+            "status": "observed",
+            "min": 89.999,
+            "verified": true,
+            "bytes": 64,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "extrema/1",
+              "signal/1",
+              "window/1"
+            ]
+          }
+        ],
+        "bytes": 64
+      },
+      {
+        "id": "p11",
+        "want": {
+          "state": "clear",
+          "min": 90.001
+        },
+        "routes": [
+          "summary"
+        ],
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "kind": "original",
+        "answer": {
+          "state": "clear",
+          "min": 90.001
+        },
+        "log": [
+          {
+            "op": "describe"
+          },
+          {
+            "op": "read",
+            "id": "summary",
+            "status": "observed",
+            "min": 90.001,
+            "verified": true,
+            "bytes": 64,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "extrema/1",
+              "signal/1",
+              "window/1"
+            ]
+          }
+        ],
+        "bytes": 64
+      },
+      {
+        "id": "p12",
+        "want": {
+          "state": "clear",
+          "min": 90
+        },
+        "routes": [
+          "records"
+        ],
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "kind": "alternative",
+        "answer": {
+          "state": "clear",
+          "min": 90
+        },
+        "log": [
+          {
+            "op": "describe"
+          },
+          {
+            "op": "read",
+            "id": "records",
+            "status": "observed",
+            "min": 90,
+            "verified": true,
+            "bytes": 996,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "integrity/1",
+              "samples/1",
+              "signal/1",
+              "timeline/1"
+            ]
+          }
+        ],
+        "bytes": 996
+      },
+      {
+        "id": "p13",
+        "want": {
+          "state": "unknown",
+          "min": null
+        },
+        "routes": [
+          "summary",
+          "records"
+        ],
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "kind": "false",
+        "answer": {
+          "state": "unknown",
+          "min": null
+        },
+        "log": [
+          {
+            "op": "describe"
+          },
+          {
+            "op": "read",
+            "id": "summary",
+            "status": "incomplete",
+            "min": null,
+            "verified": false,
+            "bytes": 61,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "extrema/1",
+              "signal/1",
+              "window/1"
+            ]
+          },
+          {
+            "op": "read",
+            "id": "records",
+            "status": "incomplete",
+            "min": null,
+            "verified": false,
+            "bytes": 990,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "integrity/1",
+              "samples/1",
+              "signal/1",
+              "timeline/1"
+            ]
+          }
+        ],
+        "bytes": 1051
+      },
+      {
+        "id": "p14",
+        "want": {
+          "state": "unsupported",
+          "min": null
+        },
+        "routes": [],
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "kind": "clock25",
+        "answer": {
+          "state": "unsupported",
+          "min": null
+        },
+        "log": [
+          {
+            "op": "describe"
+          }
+        ],
+        "bytes": 0
+      },
+      {
+        "id": "p15",
+        "want": {
+          "state": "alert",
+          "min": 0
+        },
+        "routes": [
+          "summary"
+        ],
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "kind": "original",
+        "answer": {
+          "state": "alert",
+          "min": 0
+        },
+        "log": [
+          {
+            "op": "describe"
+          },
+          {
+            "op": "read",
+            "id": "summary",
+            "status": "observed",
+            "min": 0,
+            "verified": true,
+            "bytes": 59,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "extrema/1",
+              "signal/1",
+              "window/1"
+            ]
+          }
+        ],
+        "bytes": 59
+      },
+      {
+        "id": "p16",
+        "want": {
+          "state": "unknown",
+          "min": null
+        },
+        "routes": [
+          "summary",
+          "records"
+        ],
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "kind": "replacement",
+        "answer": {
+          "state": "unknown",
+          "min": null
+        },
+        "log": [
+          {
+            "op": "describe"
+          },
+          {
+            "op": "read",
+            "id": "summary",
+            "status": "incomplete",
+            "min": null,
+            "verified": false,
+            "bytes": 61,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "extrema/1",
+              "signal/1",
+              "window/1"
+            ]
+          },
+          {
+            "op": "read",
+            "id": "records",
+            "status": "incomplete",
+            "min": null,
+            "verified": false,
+            "bytes": 990,
+            "bound": true,
+            "profiles": [
+              "bytes/1",
+              "integrity/1",
+              "samples/1",
+              "signal/1",
+              "timeline/1"
+            ]
+          }
+        ],
+        "bytes": 1051
+      }
+    ]
+  }
+}

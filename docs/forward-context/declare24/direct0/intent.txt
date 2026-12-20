@@ -1,0 +1,1 @@
+Keep the window alarm. Let me give it any numerical cutoff each time. Alert strictly below it and clear otherwise. Get the first verified minimum using the historical route preference and fallback.

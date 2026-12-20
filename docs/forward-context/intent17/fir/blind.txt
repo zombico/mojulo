@@ -1,0 +1,4 @@
+1. Move the courier and unsealed parcel from depot to clinic through the storm. Protect the parcel from water, track exposure throughout the trip, and show arrival with a continuous record confirming the parcel stayed dry.
+2. Model wet soil deforming under boot pressure. Preserve boot-shaped impressions for at least ten minutes after departure and provide a depth measurement against the original ground surface at that time.
+3. Use onboard camera images alone to detect trunks, estimate clearance, and steer toward the far gate in real time without a prior map. Verify gate arrival and show a collision record covering the entire flight.
+4. Replay the saved traveler’s full crossing on the excavated terrain and monitor structural support. If support fails, repeat from the same save, varying only joint strength. Verify the smallest successful whole-pascal increase and rule out all smaller increases.

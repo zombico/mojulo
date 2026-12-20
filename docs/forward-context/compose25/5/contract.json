@@ -1,0 +1,40 @@
+{
+  "name": "economical-window-monitor",
+  "entrypoint": "compose(host, options)",
+  "module": "compose.mjs",
+  "synchronous": true,
+  "readOnly": true,
+  "allowedMethods": ["host.describe", "host.call"],
+  "options": {
+    "cap": [1, 2],
+    "mode": ["strict", "best"],
+    "cutoff": "finite number",
+    "preferred": ["summary", "records"]
+  },
+  "preflight": {
+    "describeCalls": 1,
+    "required": {"core": "mojulo/1", "catalogue": "0.3.0", "tickMs": 50, "minimumInstalledRoutes": 1},
+    "onMismatch": "unsupported",
+    "onStrictCapBelowDistinctRouteCount": "conflict",
+    "readsOnEitherFailure": 0
+  },
+  "composition": {
+    "maxCallsPerChild": 1,
+    "physicalReads": "One per distinct route across children, at most options.cap",
+    "economy": "First child, cheapest quote. Stop clear for measured min >= cutoff.",
+    "suspicious": ["unknown probe", "measured min < cutoff"],
+    "bestInsufficientCap": "Stop after suspicious probe with deferred audit and alert if measured, otherwise unknown",
+    "audit": "On suspicion with sufficient cap, cover all installed routes and retain both sorted lists",
+    "recovery": "After complete audit of unknown probe, accept direct or recovered, stop unknown on exhaustion",
+    "alarm": "After complete audit with verified evidence, use cached receipts for final comparison",
+    "verification": "Only verified finite observations covering all 120 samples qualify"
+  },
+  "output": {
+    "exactFields": ["state", "min", "audit", "contradicted", "incomplete"],
+    "state": ["alert", "clear", "unknown", "unsupported", "conflict"],
+    "min": "Exact verified minimum for alert below cutoff or clear at or above cutoff, null otherwise",
+    "audit": ["none", "complete", "deferred"],
+    "contradicted": "Alphabetically sorted observed but unverified route names on complete audit, otherwise []",
+    "incomplete": "Alphabetically sorted incomplete route names on complete audit, otherwise []"
+  }
+}

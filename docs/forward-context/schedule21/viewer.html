@@ -1,0 +1,44 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Mojulo • Execution scheduler</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;width:min(1190px,94%);background:#0b121a;color:#e2f1f3;font:15px/1.5 system-ui,sans-serif;--mint:#6be6c4;--orange:#ffb376;--muted:#a2b6c4;padding:26px 0}header,nav,.row{display:flex;align-items:center;gap:14px;flex-wrap:wrap}h1{font-size:23px;letter-spacing:-.7px;margin:0}header{border-bottom:1px solid #2c3a45;padding-bottom:15px}b{color:var(--orange)}small,label{font:12px monospace;text-transform:uppercase;letter-spacing:1px;color:var(--muted)}.push{margin-left:auto}nav{margin:22px 0}label{flex:1;min-width:180px}select,button{color:#e4eef1;background:#1b2936;border:1px solid #445560;border-radius:6px;padding:10px;cursor:pointer;font:15px system-ui}select{display:block;width:100%;margin-top:7px}section{border:1px solid #314450;background:#111e29;border-radius:12px;margin:15px 0;padding:18px}h2{font-size:18px;margin:0 0 9px}strong{font:600 24px monospace;color:var(--mint)}.stat{flex:1;min-width:112px}p{color:#bbcedb;margin:10px 0}#timeline{overflow:auto;margin:17px 0}.lane{height:51px;position:relative;margin:7px 0;background:#0c1620;border-radius:6px}.bar{position:absolute;padding:0;height:100%;text-align:center;font:600 14px monospace;background:#72dfc0;color:#06251c;border:1.5px solid #112935;border-radius:5px}.bar:hover,.bar:focus{outline:2px solid white;z-index:1}.bar.check{background:#97c6ff}.bar.join,.bar.report{background:#b7a2e7}.bar.fail{background:#ffb176}table{width:100%;border-collapse:collapse;font:14px monospace}th,td{padding:10px;text-align:right;border-bottom:1px solid #314450}th:first-child,td:first-child{text-align:left}th{font-weight:400;color:#adbfca}.sel{background:#1b3b40}.legend{font:13px monospace;color:#c0cde2}#inspection{min-height:56px;overflow-wrap:anywhere}a{color:var(--mint)}.swipe{overflow:auto}#results span{font:14px monospace;border-radius:6px;padding:9px;background:#223443}.scale{display:flex;justify-content:space-between;color:var(--muted);font:12px monospace}summary{cursor:pointer}pre{font-size:13px;max-height:320px;overflow:auto;color:#c0d7e5}
+</style>
+<header><h1><b>⠿</b> Mojulo / Execution scheduler</h1><small class=push>Forward Context · 21</small></header>
+<nav><label>Evidence scenario<select id=scenario><option value=fault>One misleading summary</option><option value=clean>Healthy providers</option><option value=incomplete>Missing samples and routes</option><option value=allFault>Four misleading summaries</option></select></label>
+<label>Dispatch<select id=mode><option value=parallel>Conditional · 3 workers</option><option value=serial>Conditional · 1 worker</option><option value=tight>Conditional · limited workspace</option><option value=eager>Eager · 3 workers</option></select></label></nav>
+<section><div id=metrics class=row></div><div id=timeline></div>
+<div class=legend><span style="color:#72dfc0">■ Read</span>　<span style="color:#97c6ff">■ Check</span>　<b>■ No proof</b>　<span style="color:#b7a2e7">■ Join / report</span>　·　Rows are workers. Letters identify sources.</div>
+<p id=inspection></p><div class=row id=results></div></section>
+<section><h2>Same request, different schedules</h2><p>Find the minimum across 120 samples per source. The target requires every reading to reach 90. A verified minimum of 72 proves a miss.</p><div class=swipe><table><thead><tr><th>Policy</th><th>Time units</th><th>Peak scratch</th><th>Payload</th><th>Worker units</th></tr></thead><tbody id=compare></tbody></table></div><p id=note></p></section>
+<section><h2>When does eager work finish sooner?</h2><p>Each pair uses the same four signals, fault locations, worker count and workspace. A shorter schedule wins. This second experiment gives all sources both routes.</p>
+<div class=swipe><table><thead><tr><th>False summaries</th><th>Conditional</th><th>Tie</th><th>Eager</th></tr></thead><tbody id=matrix></tbody></table></div></section>
+<details><summary>Inspect binding profiles, events and verified outcomes</summary><pre id=raw></pre></details>
+<p>Offline replay · The ISA providers supplied the measured read payloads. Scheduling uses simulated durations and task reservations. No wall-clock or model-memory measurements are shown.</p>
+<script>
+const data=/*DATA*/,matrix=/*MATRIX*/;
+const el=id=>document.getElementById(id);
+const labels={serial:'1 worker · 5 slots',parallel:'3 workers · 5 slots',tight:'3 workers · 3 slots',eager:'Eager · 3 workers · 5 slots'};
+function draw(){
+ const group=data[el('scenario').value],mode=el('mode').value,r=group[mode];
+ el('metrics').innerHTML=[[r.time,'Time units'],[r.peak,'Peak scratch'],[r.bytes+' B','ISA payload'],[r.log.filter(e=>e.skipped&&e.id.endsWith('.read')).length,'Reads skipped']].map(([x,y])=>'<div class=stat><small>'+y+'</small><br><strong>'+x+'</strong></div>').join('');
+ const events=r.log.filter(e=>!e.skipped);
+ const inspect=e=>{
+  const x=r.output[e.id],detail=x?.status?[x.status,x.verified===false?'unverified':x.verified?'verified':'',x.min!=null?'min '+x.min:''].filter(Boolean).join(' · '):x?.state||'complete';
+  el('inspection').textContent=e.id+'  /  '+e.start+'–'+e.end+'  /  '+e.space+' scratch  /  '+detail+'  /  after '+(e.after.join(', ')||'dispatch');
+ };
+ const lanes=mode==='serial'?1:3;
+ el('timeline').innerHTML='<div style="min-width:'+Math.max(480,26*r.time)+'px"><div class=scale><span>0</span><span>'+r.time/2+'</span><span>'+r.time+'</span></div>'+Array.from({length:lanes},(_,i)=>'<div class=lane id="lane'+i+'"></div>').join('')+'</div>';
+ for(const e of events){
+  const b=document.createElement('button'),o=r.output[e.id];
+  b.textContent=e.id==='report'?'✓':e.id[0];b.className='bar '+e.id.split('.').at(-1)+(o?.verified===false?' fail':'');
+  b.style.left=100*e.start/r.time+'%';b.style.width=100*(e.end-e.start)/r.time+'%';b.title=e.id;b.setAttribute('aria-label',e.id);b.onclick=b.onfocus=b.onmouseenter=()=>inspect(e);el('lane'+e.lane).append(b);
+ }
+ inspect(events.find(e=>r.output[e.id]?.verified===false)||events[0]);
+ el('results').innerHTML=r.output.report.map((x,i)=>'<span>'+('ABCD'[i])+' · '+(x.via?x.via.split('.')[1]+' · '+x.min+' '+(x.meets?'pass':'miss'):x.state)+'</span>').join('');
+ el('compare').innerHTML=Object.entries(group).map(([k,v])=>'<tr class="'+(mode===k?'sel':'')+'"><td>'+labels[k]+'</td><td>'+v.time+'</td><td>'+v.peak+'</td><td>'+v.bytes+' B</td><td>'+v.busy+'</td></tr>').join('');
+ const diff=group.eager.time-group.parallel.time;
+ el('note').textContent='With three workers and five scratch slots, '+(diff===0?'both schedules tie.':(diff>0?'conditional':'eager')+' finishes '+Math.abs(diff)+' time units sooner.')+' Eager reads use '+(group.eager.bytes-group.parallel.bytes)+' additional bytes.';
+ el('raw').textContent=JSON.stringify(r,null,2);
+}
+el('matrix').innerHTML=matrix.map((a,i)=>'<tr><td>'+i+' of 4</td>'+a.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('');
+el('mode').onchange=el('scenario').onchange=draw;draw();
+</script></html>

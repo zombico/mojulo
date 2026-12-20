@@ -1,0 +1,8 @@
+{
+  "oak":{"revision":"b17","review":"b12","kg":103,"passes":false,"jointPa":311174,"route":"Read the project manifest, searched for jointPa and originSky, replayed saved heights and reconstructed them from the excavation and inferred floor. Verified the preceding Pa fails."},
+  "rain":{"revision":"b17","review":"b12","kg":103,"passes":false,"jointPa":311174,"route":"Index searches for bridge, excavate and loadPass, then local manifest and runtime. Replayed the active patch and tested the minimum. Reported the saved terrain floor."},
+  "fern":{"revision":"b17","review":"b12","kg":103,"passes":false,"jointPa":311174,"route":"State query, s02g lookup and static links, then the bending calculation. Tested all 181 frames and both sides of the whole-Pa threshold."},
+  "tide":{"revision":"b15","review":"b17","kg":103,"passes":true,"jointPa":null,"route":"Read manifest, searched for west-seat and jointPa, replayed both states, checked the 85 kg reference and reconstructed terrain."},
+  "bay":{"revision":"b15","review":"b17","kg":103,"passes":true,"jointPa":null,"route":"Searched bridge, excavation and loadPass, followed the replay to support code. Replayed both states and checked the 85 kg reference."},
+  "stone":{"revision":"b15","review":"b17","kg":103,"passes":true,"jointPa":null,"route":"State query, excavation search and links to contact and support. Replayed both states, reconstructed heights and identified four remaining cells."}
+}

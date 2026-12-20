@@ -1,0 +1,1171 @@
+{
+  "summary": {
+    "goal": {
+      "core": "mojulo/1",
+      "revision": "0.3.0",
+      "fact": "minimum.over.complete.window",
+      "count": 120,
+      "threshold": 90,
+      "budget": 2048
+    },
+    "epoch": "b8de50e5-fe94-4009-9703-b07feb3aa270",
+    "at": 0,
+    "attempts": [
+      {
+        "id": "summary",
+        "ok": true,
+        "revision": "0.3.0",
+        "bind": {
+          "op": "BIND",
+          "core": "mojulo/1",
+          "profiles": [
+            "bytes/1",
+            "extrema/1",
+            "signal/1",
+            "window/1"
+          ],
+          "budget": 2048
+        },
+        "roots": [
+          "bytes/1",
+          "extrema/1",
+          "signal/1"
+        ],
+        "operations": [
+          "summary"
+        ],
+        "witnesses": [
+          "summary-check/1"
+        ],
+        "dependencies": [
+          [
+            "extrema/1",
+            "window/1"
+          ]
+        ],
+        "suppliedBy": {
+          "minimum.with.coverage": [
+            "extrema/1"
+          ]
+        },
+        "evidence": "unverified",
+        "reasons": {
+          "signal/1": [
+            {
+              "kind": "address",
+              "source": "signal/1",
+              "path": [
+                "signal/1"
+              ]
+            }
+          ],
+          "extrema/1": [
+            {
+              "kind": "observation",
+              "source": "summary",
+              "path": [
+                "extrema/1"
+              ]
+            },
+            {
+              "kind": "guarantee",
+              "source": "extrema/1",
+              "path": [
+                "extrema/1"
+              ]
+            }
+          ],
+          "window/1": [
+            {
+              "kind": "observation",
+              "source": "summary",
+              "path": [
+                "extrema/1",
+                "window/1"
+              ]
+            },
+            {
+              "kind": "guarantee",
+              "source": "extrema/1",
+              "path": [
+                "extrema/1",
+                "window/1"
+              ]
+            }
+          ],
+          "bytes/1": [
+            {
+              "kind": "accounting",
+              "source": "budget",
+              "path": [
+                "bytes/1"
+              ]
+            }
+          ]
+        },
+        "fields": [
+          "summary"
+        ]
+      },
+      {
+        "id": "records",
+        "ok": false,
+        "error": "FIELD",
+        "detail": "missing"
+      }
+    ],
+    "selected": {
+      "id": "summary",
+      "ok": true,
+      "revision": "0.3.0",
+      "bind": {
+        "op": "BIND",
+        "core": "mojulo/1",
+        "profiles": [
+          "bytes/1",
+          "extrema/1",
+          "signal/1",
+          "window/1"
+        ],
+        "budget": 2048
+      },
+      "roots": [
+        "bytes/1",
+        "extrema/1",
+        "signal/1"
+      ],
+      "operations": [
+        "summary"
+      ],
+      "witnesses": [
+        "summary-check/1"
+      ],
+      "dependencies": [
+        [
+          "extrema/1",
+          "window/1"
+        ]
+      ],
+      "suppliedBy": {
+        "minimum.with.coverage": [
+          "extrema/1"
+        ]
+      },
+      "evidence": "unverified",
+      "reasons": {
+        "signal/1": [
+          {
+            "kind": "address",
+            "source": "signal/1",
+            "path": [
+              "signal/1"
+            ]
+          }
+        ],
+        "extrema/1": [
+          {
+            "kind": "observation",
+            "source": "summary",
+            "path": [
+              "extrema/1"
+            ]
+          },
+          {
+            "kind": "guarantee",
+            "source": "extrema/1",
+            "path": [
+              "extrema/1"
+            ]
+          }
+        ],
+        "window/1": [
+          {
+            "kind": "observation",
+            "source": "summary",
+            "path": [
+              "extrema/1",
+              "window/1"
+            ]
+          },
+          {
+            "kind": "guarantee",
+            "source": "extrema/1",
+            "path": [
+              "extrema/1",
+              "window/1"
+            ]
+          }
+        ],
+        "bytes/1": [
+          {
+            "kind": "accounting",
+            "source": "budget",
+            "path": [
+              "bytes/1"
+            ]
+          }
+        ]
+      },
+      "fields": [
+        "summary"
+      ]
+    },
+    "reason": null,
+    "result": {
+      "bound": true,
+      "bytes": 60,
+      "status": "observed",
+      "min": 72,
+      "meets": false
+    },
+    "verdict": "passed"
+  },
+  "records": {
+    "goal": {
+      "core": "mojulo/1",
+      "revision": "0.3.0",
+      "fact": "minimum.over.complete.window",
+      "count": 120,
+      "threshold": 90,
+      "budget": 2048
+    },
+    "epoch": "9849ac18-fef7-4df0-82f9-423e04103d6f",
+    "at": 0,
+    "attempts": [
+      {
+        "id": "summary",
+        "ok": false,
+        "error": "FIELD",
+        "detail": "summary"
+      },
+      {
+        "id": "records",
+        "ok": true,
+        "revision": "0.3.0",
+        "bind": {
+          "op": "BIND",
+          "core": "mojulo/1",
+          "profiles": [
+            "bytes/1",
+            "integrity/1",
+            "samples/1",
+            "signal/1",
+            "timeline/1"
+          ],
+          "budget": 2048
+        },
+        "roots": [
+          "bytes/1",
+          "integrity/1",
+          "samples/1",
+          "signal/1"
+        ],
+        "operations": [
+          "missing",
+          "records"
+        ],
+        "witnesses": [
+          "records-check/1"
+        ],
+        "dependencies": [
+          [
+            "integrity/1",
+            "timeline/1"
+          ],
+          [
+            "samples/1",
+            "timeline/1"
+          ]
+        ],
+        "suppliedBy": {
+          "gap.detection": [
+            "integrity/1"
+          ],
+          "indexed.values": [
+            "samples/1"
+          ]
+        },
+        "evidence": "unverified",
+        "reasons": {
+          "signal/1": [
+            {
+              "kind": "address",
+              "source": "signal/1",
+              "path": [
+                "signal/1"
+              ]
+            }
+          ],
+          "integrity/1": [
+            {
+              "kind": "observation",
+              "source": "missing",
+              "path": [
+                "integrity/1"
+              ]
+            },
+            {
+              "kind": "guarantee",
+              "source": "integrity/1",
+              "path": [
+                "integrity/1"
+              ]
+            }
+          ],
+          "timeline/1": [
+            {
+              "kind": "observation",
+              "source": "missing",
+              "path": [
+                "integrity/1",
+                "timeline/1"
+              ]
+            },
+            {
+              "kind": "observation",
+              "source": "records",
+              "path": [
+                "samples/1",
+                "timeline/1"
+              ]
+            },
+            {
+              "kind": "guarantee",
+              "source": "integrity/1",
+              "path": [
+                "integrity/1",
+                "timeline/1"
+              ]
+            },
+            {
+              "kind": "guarantee",
+              "source": "samples/1",
+              "path": [
+                "samples/1",
+                "timeline/1"
+              ]
+            }
+          ],
+          "samples/1": [
+            {
+              "kind": "observation",
+              "source": "records",
+              "path": [
+                "samples/1"
+              ]
+            },
+            {
+              "kind": "guarantee",
+              "source": "samples/1",
+              "path": [
+                "samples/1"
+              ]
+            }
+          ],
+          "bytes/1": [
+            {
+              "kind": "accounting",
+              "source": "budget",
+              "path": [
+                "bytes/1"
+              ]
+            }
+          ]
+        },
+        "fields": [
+          "records",
+          "missing"
+        ]
+      }
+    ],
+    "selected": {
+      "id": "records",
+      "ok": true,
+      "revision": "0.3.0",
+      "bind": {
+        "op": "BIND",
+        "core": "mojulo/1",
+        "profiles": [
+          "bytes/1",
+          "integrity/1",
+          "samples/1",
+          "signal/1",
+          "timeline/1"
+        ],
+        "budget": 2048
+      },
+      "roots": [
+        "bytes/1",
+        "integrity/1",
+        "samples/1",
+        "signal/1"
+      ],
+      "operations": [
+        "missing",
+        "records"
+      ],
+      "witnesses": [
+        "records-check/1"
+      ],
+      "dependencies": [
+        [
+          "integrity/1",
+          "timeline/1"
+        ],
+        [
+          "samples/1",
+          "timeline/1"
+        ]
+      ],
+      "suppliedBy": {
+        "gap.detection": [
+          "integrity/1"
+        ],
+        "indexed.values": [
+          "samples/1"
+        ]
+      },
+      "evidence": "unverified",
+      "reasons": {
+        "signal/1": [
+          {
+            "kind": "address",
+            "source": "signal/1",
+            "path": [
+              "signal/1"
+            ]
+          }
+        ],
+        "integrity/1": [
+          {
+            "kind": "observation",
+            "source": "missing",
+            "path": [
+              "integrity/1"
+            ]
+          },
+          {
+            "kind": "guarantee",
+            "source": "integrity/1",
+            "path": [
+              "integrity/1"
+            ]
+          }
+        ],
+        "timeline/1": [
+          {
+            "kind": "observation",
+            "source": "missing",
+            "path": [
+              "integrity/1",
+              "timeline/1"
+            ]
+          },
+          {
+            "kind": "observation",
+            "source": "records",
+            "path": [
+              "samples/1",
+              "timeline/1"
+            ]
+          },
+          {
+            "kind": "guarantee",
+            "source": "integrity/1",
+            "path": [
+              "integrity/1",
+              "timeline/1"
+            ]
+          },
+          {
+            "kind": "guarantee",
+            "source": "samples/1",
+            "path": [
+              "samples/1",
+              "timeline/1"
+            ]
+          }
+        ],
+        "samples/1": [
+          {
+            "kind": "observation",
+            "source": "records",
+            "path": [
+              "samples/1"
+            ]
+          },
+          {
+            "kind": "guarantee",
+            "source": "samples/1",
+            "path": [
+              "samples/1"
+            ]
+          }
+        ],
+        "bytes/1": [
+          {
+            "kind": "accounting",
+            "source": "budget",
+            "path": [
+              "bytes/1"
+            ]
+          }
+        ]
+      },
+      "fields": [
+        "records",
+        "missing"
+      ]
+    },
+    "reason": null,
+    "result": {
+      "bound": true,
+      "bytes": 996,
+      "status": "observed",
+      "min": 72,
+      "meets": false
+    },
+    "verdict": "passed"
+  },
+  "both": {
+    "goal": {
+      "core": "mojulo/1",
+      "revision": "0.3.0",
+      "fact": "minimum.over.complete.window",
+      "count": 120,
+      "threshold": 90,
+      "budget": 2048
+    },
+    "epoch": "53f12767-ec7b-4e0c-a1b2-25e3dc647e48",
+    "at": 0,
+    "attempts": [
+      {
+        "id": "summary",
+        "ok": true,
+        "revision": "0.3.0",
+        "bind": {
+          "op": "BIND",
+          "core": "mojulo/1",
+          "profiles": [
+            "bytes/1",
+            "extrema/1",
+            "signal/1",
+            "window/1"
+          ],
+          "budget": 2048
+        },
+        "roots": [
+          "bytes/1",
+          "extrema/1",
+          "signal/1"
+        ],
+        "operations": [
+          "summary"
+        ],
+        "witnesses": [
+          "summary-check/1"
+        ],
+        "dependencies": [
+          [
+            "extrema/1",
+            "window/1"
+          ]
+        ],
+        "suppliedBy": {
+          "minimum.with.coverage": [
+            "extrema/1"
+          ]
+        },
+        "evidence": "unverified",
+        "reasons": {
+          "signal/1": [
+            {
+              "kind": "address",
+              "source": "signal/1",
+              "path": [
+                "signal/1"
+              ]
+            }
+          ],
+          "extrema/1": [
+            {
+              "kind": "observation",
+              "source": "summary",
+              "path": [
+                "extrema/1"
+              ]
+            },
+            {
+              "kind": "guarantee",
+              "source": "extrema/1",
+              "path": [
+                "extrema/1"
+              ]
+            }
+          ],
+          "window/1": [
+            {
+              "kind": "observation",
+              "source": "summary",
+              "path": [
+                "extrema/1",
+                "window/1"
+              ]
+            },
+            {
+              "kind": "guarantee",
+              "source": "extrema/1",
+              "path": [
+                "extrema/1",
+                "window/1"
+              ]
+            }
+          ],
+          "bytes/1": [
+            {
+              "kind": "accounting",
+              "source": "budget",
+              "path": [
+                "bytes/1"
+              ]
+            }
+          ]
+        },
+        "fields": [
+          "summary"
+        ]
+      },
+      {
+        "id": "records",
+        "ok": true,
+        "revision": "0.3.0",
+        "bind": {
+          "op": "BIND",
+          "core": "mojulo/1",
+          "profiles": [
+            "bytes/1",
+            "integrity/1",
+            "samples/1",
+            "signal/1",
+            "timeline/1"
+          ],
+          "budget": 2048
+        },
+        "roots": [
+          "bytes/1",
+          "integrity/1",
+          "samples/1",
+          "signal/1"
+        ],
+        "operations": [
+          "missing",
+          "records"
+        ],
+        "witnesses": [
+          "records-check/1"
+        ],
+        "dependencies": [
+          [
+            "integrity/1",
+            "timeline/1"
+          ],
+          [
+            "samples/1",
+            "timeline/1"
+          ]
+        ],
+        "suppliedBy": {
+          "gap.detection": [
+            "integrity/1"
+          ],
+          "indexed.values": [
+            "samples/1"
+          ]
+        },
+        "evidence": "unverified",
+        "reasons": {
+          "signal/1": [
+            {
+              "kind": "address",
+              "source": "signal/1",
+              "path": [
+                "signal/1"
+              ]
+            }
+          ],
+          "integrity/1": [
+            {
+              "kind": "observation",
+              "source": "missing",
+              "path": [
+                "integrity/1"
+              ]
+            },
+            {
+              "kind": "guarantee",
+              "source": "integrity/1",
+              "path": [
+                "integrity/1"
+              ]
+            }
+          ],
+          "timeline/1": [
+            {
+              "kind": "observation",
+              "source": "missing",
+              "path": [
+                "integrity/1",
+                "timeline/1"
+              ]
+            },
+            {
+              "kind": "observation",
+              "source": "records",
+              "path": [
+                "samples/1",
+                "timeline/1"
+              ]
+            },
+            {
+              "kind": "guarantee",
+              "source": "integrity/1",
+              "path": [
+                "integrity/1",
+                "timeline/1"
+              ]
+            },
+            {
+              "kind": "guarantee",
+              "source": "samples/1",
+              "path": [
+                "samples/1",
+                "timeline/1"
+              ]
+            }
+          ],
+          "samples/1": [
+            {
+              "kind": "observation",
+              "source": "records",
+              "path": [
+                "samples/1"
+              ]
+            },
+            {
+              "kind": "guarantee",
+              "source": "samples/1",
+              "path": [
+                "samples/1"
+              ]
+            }
+          ],
+          "bytes/1": [
+            {
+              "kind": "accounting",
+              "source": "budget",
+              "path": [
+                "bytes/1"
+              ]
+            }
+          ]
+        },
+        "fields": [
+          "records",
+          "missing"
+        ]
+      }
+    ],
+    "selected": {
+      "id": "summary",
+      "ok": true,
+      "revision": "0.3.0",
+      "bind": {
+        "op": "BIND",
+        "core": "mojulo/1",
+        "profiles": [
+          "bytes/1",
+          "extrema/1",
+          "signal/1",
+          "window/1"
+        ],
+        "budget": 2048
+      },
+      "roots": [
+        "bytes/1",
+        "extrema/1",
+        "signal/1"
+      ],
+      "operations": [
+        "summary"
+      ],
+      "witnesses": [
+        "summary-check/1"
+      ],
+      "dependencies": [
+        [
+          "extrema/1",
+          "window/1"
+        ]
+      ],
+      "suppliedBy": {
+        "minimum.with.coverage": [
+          "extrema/1"
+        ]
+      },
+      "evidence": "unverified",
+      "reasons": {
+        "signal/1": [
+          {
+            "kind": "address",
+            "source": "signal/1",
+            "path": [
+              "signal/1"
+            ]
+          }
+        ],
+        "extrema/1": [
+          {
+            "kind": "observation",
+            "source": "summary",
+            "path": [
+              "extrema/1"
+            ]
+          },
+          {
+            "kind": "guarantee",
+            "source": "extrema/1",
+            "path": [
+              "extrema/1"
+            ]
+          }
+        ],
+        "window/1": [
+          {
+            "kind": "observation",
+            "source": "summary",
+            "path": [
+              "extrema/1",
+              "window/1"
+            ]
+          },
+          {
+            "kind": "guarantee",
+            "source": "extrema/1",
+            "path": [
+              "extrema/1",
+              "window/1"
+            ]
+          }
+        ],
+        "bytes/1": [
+          {
+            "kind": "accounting",
+            "source": "budget",
+            "path": [
+              "bytes/1"
+            ]
+          }
+        ]
+      },
+      "fields": [
+        "summary"
+      ]
+    },
+    "reason": null,
+    "result": {
+      "bound": true,
+      "bytes": 60,
+      "status": "observed",
+      "min": 72,
+      "meets": false
+    },
+    "verdict": "passed"
+  },
+  "last": {
+    "goal": {
+      "core": "mojulo/1",
+      "revision": "0.3.0",
+      "fact": "minimum.over.complete.window",
+      "count": 120,
+      "threshold": 90,
+      "budget": 2048
+    },
+    "epoch": "15821aa3-718b-4ec8-9215-6f4d968efbef",
+    "at": 0,
+    "attempts": [
+      {
+        "id": "summary",
+        "ok": false,
+        "error": "FIELD",
+        "detail": "summary"
+      },
+      {
+        "id": "records",
+        "ok": false,
+        "error": "FIELD",
+        "detail": "missing"
+      }
+    ],
+    "selected": null,
+    "reason": "NO_ROUTE",
+    "result": {
+      "status": "unsupported",
+      "bound": false
+    },
+    "verdict": "unverified"
+  },
+  "falseOffer": {
+    "goal": {
+      "core": "mojulo/1",
+      "revision": "0.3.0",
+      "fact": "minimum.over.complete.window",
+      "count": 120,
+      "threshold": 90,
+      "budget": 2048
+    },
+    "epoch": "58d79a56-940f-492f-b971-0c1c700602b7",
+    "at": 0,
+    "attempts": [
+      {
+        "id": "summary",
+        "ok": true,
+        "revision": "0.3.0",
+        "bind": {
+          "op": "BIND",
+          "core": "mojulo/1",
+          "profiles": [
+            "bytes/1",
+            "extrema/1",
+            "signal/1",
+            "window/1"
+          ],
+          "budget": 2048
+        },
+        "roots": [
+          "bytes/1",
+          "extrema/1",
+          "signal/1"
+        ],
+        "operations": [
+          "summary"
+        ],
+        "witnesses": [
+          "summary-check/1"
+        ],
+        "dependencies": [
+          [
+            "extrema/1",
+            "window/1"
+          ]
+        ],
+        "suppliedBy": {
+          "minimum.with.coverage": [
+            "extrema/1"
+          ]
+        },
+        "evidence": "unverified",
+        "reasons": {
+          "signal/1": [
+            {
+              "kind": "address",
+              "source": "signal/1",
+              "path": [
+                "signal/1"
+              ]
+            }
+          ],
+          "extrema/1": [
+            {
+              "kind": "observation",
+              "source": "summary",
+              "path": [
+                "extrema/1"
+              ]
+            },
+            {
+              "kind": "guarantee",
+              "source": "extrema/1",
+              "path": [
+                "extrema/1"
+              ]
+            }
+          ],
+          "window/1": [
+            {
+              "kind": "observation",
+              "source": "summary",
+              "path": [
+                "extrema/1",
+                "window/1"
+              ]
+            },
+            {
+              "kind": "guarantee",
+              "source": "extrema/1",
+              "path": [
+                "extrema/1",
+                "window/1"
+              ]
+            }
+          ],
+          "bytes/1": [
+            {
+              "kind": "accounting",
+              "source": "budget",
+              "path": [
+                "bytes/1"
+              ]
+            }
+          ]
+        },
+        "fields": [
+          "summary"
+        ]
+      },
+      {
+        "id": "records",
+        "ok": false,
+        "error": "FIELD",
+        "detail": "missing"
+      }
+    ],
+    "selected": {
+      "id": "summary",
+      "ok": true,
+      "revision": "0.3.0",
+      "bind": {
+        "op": "BIND",
+        "core": "mojulo/1",
+        "profiles": [
+          "bytes/1",
+          "extrema/1",
+          "signal/1",
+          "window/1"
+        ],
+        "budget": 2048
+      },
+      "roots": [
+        "bytes/1",
+        "extrema/1",
+        "signal/1"
+      ],
+      "operations": [
+        "summary"
+      ],
+      "witnesses": [
+        "summary-check/1"
+      ],
+      "dependencies": [
+        [
+          "extrema/1",
+          "window/1"
+        ]
+      ],
+      "suppliedBy": {
+        "minimum.with.coverage": [
+          "extrema/1"
+        ]
+      },
+      "evidence": "unverified",
+      "reasons": {
+        "signal/1": [
+          {
+            "kind": "address",
+            "source": "signal/1",
+            "path": [
+              "signal/1"
+            ]
+          }
+        ],
+        "extrema/1": [
+          {
+            "kind": "observation",
+            "source": "summary",
+            "path": [
+              "extrema/1"
+            ]
+          },
+          {
+            "kind": "guarantee",
+            "source": "extrema/1",
+            "path": [
+              "extrema/1"
+            ]
+          }
+        ],
+        "window/1": [
+          {
+            "kind": "observation",
+            "source": "summary",
+            "path": [
+              "extrema/1",
+              "window/1"
+            ]
+          },
+          {
+            "kind": "guarantee",
+            "source": "extrema/1",
+            "path": [
+              "extrema/1",
+              "window/1"
+            ]
+          }
+        ],
+        "bytes/1": [
+          {
+            "kind": "accounting",
+            "source": "budget",
+            "path": [
+              "bytes/1"
+            ]
+          }
+        ]
+      },
+      "fields": [
+        "summary"
+      ]
+    },
+    "reason": null,
+    "result": {
+      "bound": true,
+      "bytes": 60,
+      "status": "observed",
+      "min": 97,
+      "meets": true
+    },
+    "verdict": "failed"
+  },
+  "wrongClock": {
+    "goal": {
+      "core": "mojulo/1",
+      "revision": "0.3.0",
+      "fact": "minimum.over.complete.window",
+      "count": 120,
+      "threshold": 90,
+      "budget": 2048
+    },
+    "epoch": "4f699368-2d98-44e1-841c-a3f69e9bc0eb",
+    "at": 0,
+    "attempts": [
+      {
+        "id": "summary",
+        "ok": false,
+        "error": "CLOCK",
+        "detail": "summary-check/1"
+      },
+      {
+        "id": "records",
+        "ok": false,
+        "error": "CLOCK",
+        "detail": "records-check/1"
+      }
+    ],
+    "selected": null,
+    "reason": "NO_ROUTE",
+    "result": {
+      "status": "unsupported",
+      "bound": false
+    },
+    "verdict": "unverified"
+  }
+}

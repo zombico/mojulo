@@ -1,0 +1,5 @@
+Each session is independent. I require exact core and catalogue matches and at least one recognized route. I assume no cadence restriction because the window size does not establish tickMs.
+
+I try summary before records and read each installed route at most once. Only observed, verified, finite numeric minima count. I assume rejected results permit fallback and exhausted routes mean unknown with no minimum.
+
+The only demonstrated alert value is 72. I report unknown with the accepted minimum for every other value because the receipts establish neither a threshold nor a clear condition.

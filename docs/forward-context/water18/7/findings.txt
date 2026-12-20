@@ -1,0 +1,6 @@
+Y. P declined the test, so spread is unknown. Q confirmed the spill reached the doorstep, with 28.327018 mm at tick nine.
+V. At tick nine the drain read 640 mm on P and 96.111564 mm on Q.
+T. P declined the test, so dryness is unknown. On Q the doorstep was wet at every tick from one through nine.
+R. At tick nine P reported 640 mm at the drain and 0 mm at the doorstep. Q reported 96.111564 mm and 28.327018 mm respectively.
+M. P declined the test, so the result is unknown. On Q the doorstep reached 28.327018 mm at tick nine, exceeding 20 mm.
+K. Both P and Q reported 0 mm at the doorstep before any spill.

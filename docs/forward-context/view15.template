@@ -1,0 +1,46 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The last four cells · Mojulo Study 15</title>
+<style>
+*{box-sizing:border-box}body{background:#f7f5ec;color:#193c3b;font:16px/1.5 system-ui;margin:0}main{max-width:1050px;margin:auto;padding:clamp(18px,4vw,52px)}h1{font:clamp(37px,6vw,62px)/1.05 Georgia;margin:12px 0}h2{font:29px Georgia;margin:5px 0}small,.tag{font:600 12px monospace;letter-spacing:1px}p{max-width:750px}nav{display:flex;gap:7px;flex-wrap:wrap;margin:24px 0}button,select{font:inherit;border:1px solid #91a49c;border-radius:6px;background:#fffdf6;color:inherit;padding:8px 12px;cursor:pointer}button[aria-pressed=true]{background:#193c3b;color:white}article{display:grid;grid-template-columns:1fr 1fr;gap:30px}aside{padding:22px;background:#173633;border-radius:10px;color:#f5f4ea}#grid{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;width:85%;max-width:300px;margin:16px auto}#grid i{aspect-ratio:1;border-radius:2px}#legend{font-size:14px;text-align:center}#legend strong{color:#f8cb56}label{display:block;margin:12px 0;font-size:15px}input{width:100%;accent-color:#276a61}select{width:100%;margin-top:4px}output{float:right;font-weight:650}.metrics{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:16px 0;border-block:1px solid #b9c7bc;font-size:14px}b{display:block;font-size:22px;font-weight:550}#status{font-size:32px}footer{font-size:13px;color:#48655e;margin-top:26px}#why{font-size:15px}#note{color:#ceded9;font-size:14px;margin:10px 0 0} @media(max-width:680px){article{grid-template-columns:1fr}aside{padding:16px}#grid{max-width:220px}}
+</style>
+<main>
+<small>MOJULO &nbsp; / &nbsp; STUDY 15 &nbsp; / &nbsp; EARTH</small>
+<h1>The last four cells</h1>
+<p>Can the west seat still carry the traveler after excavation? Choose a saved scene or compare a 714 mm cut with a 715 mm cut. Watch the corners under the slab.</p>
+<nav id="presets"></nav>
+<article><aside>
+<small>UNDER THE SEAT &nbsp; / &nbsp; PLAN VIEW</small>
+<div id="grid" role="img" aria-label="Terrain underneath the west seat"></div>
+<div id="legend"><strong>■ Bearing</strong> &nbsp; ■ Near surface &nbsp; <span style="color:#8fa69c">■ Deep cut</span></div>
+<p id="note"></p></aside>
+<section><small>RECORDED SOLVER RESULT</small><h2 id="status" aria-live="polite"></h2>
+<label>Excavation radius <output id="radius"></output><input aria-label="Radius in millimetres" type="range" min="706" max="724" step="1" id="mm" value="710"></label>
+<label>Traveler and gear<select id="kg"><option value="85">85 kg</option><option value="86">86 kg</option><option value="103" selected>103 kg</option><option value="104">104 kg</option></select></label>
+<label>Joint strength<select id="pa"><option value="300000">300,000 Pa</option><option value="304110">304,110 Pa</option><option value="304111">304,111 Pa</option><option value="305000" selected>305,000 Pa</option><option value="311173">311,173 Pa</option><option value="311174">311,174 Pa</option></select></label>
+<div class="metrics"><div>Bearing area<b id="bearing"></b></div><div>Seat drop<b id="gap"></b></div><div>Demand<b id="demand"></b></div><div>Capacity<b id="capacity"></b></div></div>
+<p id="why"></p>
+</section></article>
+<footer>456 precomputed replays · 181 frames each · 10 cm grid · 20 mm contact tolerance. Demand and capacity refer to the unsupported slab’s bending check. With ground contact, that calculation is inactive. This is a simulation of the west seat. It cannot certify a real bridge or a complete crossing.</footer>
+</main>
+<script>
+const data=DATA_15;
+const el=id=>document.getElementById(id);
+const scenarios=[['Cedar',720,85,300000],['Iris',720,103,305000],['Dune',710,103,305000],['Cedar repaired',720,85,304111],['Iris repaired',720,103,311174]];
+function show(){
+ const mm=+el('mm').value,kg=+el('kg').value,pa=+el('pa').value,row=data[mm],s=row[kg+'-'+pa];
+ const write=(id,v)=>el(id).textContent=v;
+ write('radius',mm+' mm');write('status',s.pass?'Seat holds':'Support fails');el('status').style.color=s.pass?'#206856':'#a33a20';
+ write('bearing',s.area.toFixed(2)+' m²');write('gap',(1000*s.gap).toFixed(2)+' mm');
+ for(const [k,v] of [['demand',s.moment],['capacity',s.capacity]])write(k,v===null?'Inactive':v.toFixed(3)+' N·m');
+ const count=row.heights.filter(z=>1-z<=.02).length;
+ el('grid').innerHTML=row.heights.map(z=>'<i title="'+((1-z)*1000).toFixed(3)+' mm below slab" style="background:'+(1-z<=.02?'#f8cb56':'hsl(167 18% '+(33+(z-.6)*139)+'%)')+'"></i>').join('');
+ el('grid').setAttribute('aria-label',count+' of 120 cells within the bearing tolerance');
+ write('note',count+' of 120 cells count as support. The highest ground is '+((1-Math.max(...row.heights))*1000).toFixed(2)+' mm below the original slab.');
+ const margin=s.capacity-s.moment;
+ write('why',count?'The model counts the four corners as contact. They keep the seat supported throughout the replay.':Math.abs(margin)<1e-8?'The displayed values round to equality. In the solver, floating-point demand exceeds capacity by a tiny amount. Try 304,111 Pa.':s.pass?'The joint alone holds the seat with '+margin.toFixed(4)+' N·m to spare. Compare the result at another load.':'Demand exceeds capacity by '+(-margin).toFixed(4)+' N·m. Support is lost at tick '+s.loss+'.');
+ [...el('presets').children].forEach((b,i)=>b.setAttribute('aria-pressed',String([mm,kg,pa].every((x,k)=>x===scenarios[i][k+1]))));
+}
+for(const [name,m,k,p] of scenarios){const b=document.createElement('button');b.textContent=name;b.onclick=()=>{el('mm').value=m;el('kg').value=k;el('pa').value=p;show()};el('presets').append(b)}
+for(const id of ['mm','kg','pa'])el(id).oninput=show;
+show();
+</script></html>

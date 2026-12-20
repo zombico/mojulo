@@ -1,0 +1,43 @@
+{
+  "ok": true,
+  "revision": 0,
+  "value": {
+    "core": "mojulo/1",
+    "profiles": [
+      "bed/1",
+      "clock/1",
+      "edit/1",
+      "bytes/1",
+      "height/1",
+      "contact/1",
+      "load/1",
+      "yield/1",
+      "retention/1"
+    ],
+    "resource": {
+      "address": "bed/1",
+      "fields": {
+        "height/1": [
+          "heightM"
+        ],
+        "load/1": [
+          "pressurePa"
+        ],
+        "clock/1": [
+          "tick"
+        ],
+        "contact/1": [
+          "contact"
+        ]
+      },
+      "tickMs": 50,
+      "maxTicks": 12000,
+      "nx": 40,
+      "nz": 48,
+      "cellM": 0.01,
+      "maxForceN": 2000,
+      "soil": "loam",
+      "moisture": 0.8
+    }
+  }
+}

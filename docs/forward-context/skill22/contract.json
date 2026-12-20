@@ -1,0 +1,6 @@
+{
+ "id":"quiet-watch","version":"1.0.0","core":"mojulo/1","catalogue":"0.3.0",
+ "fact":"minimum.over.complete.window","count":120,"tickMs":50,"threshold":90,
+ "budget":2048,"readOnly":true,"routes":["summary","records"],
+ "onFailedWitness":"try next unused route","onNoRoute":"unsupported","onExhausted":"unknown"
+}

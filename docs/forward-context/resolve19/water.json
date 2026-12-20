@@ -1,0 +1,33 @@
+{
+  "schema": "mojulo-capabilities/1",
+  "revision": "0.1.0",
+  "core": "mojulo/1",
+  "scope": "Study 18 Mandala fixture",
+  "join": {"core":"value.core","offered":"value.profiles","address":"value.resource.address","fields":"value.resource.fields","clock":"value.resource.tickMs","limit":"value.resource.maxTicks"},
+  "addressProfile": "mandala/1",
+  "profiles": {
+    "mandala/1": {"requires":[],"provides":["point.xz.metres","regional.rain","pavilion.cover","surface.material","surface.softness"],"excludes":["solid.height.evidence","plastic.retention.guarantee"]},
+    "edit/1": {"requires":[],"provides":["atomic.batch"],"excludes":["elapsed.time","physical.outcome.evidence"]},
+    "clock/1": {"requires":[],"provides":["advance.ticks","tick.observation"],"excludes":["plastic.retention.guarantee"]},
+    "bytes/1": {"requires":[],"provides":["meter.json.payload"],"bindArguments":["budget"],"excludes":["model.context.bound"]},
+    "water/1": {"requires":[],"provides":["water.depth.local","surface.wetness.local"],"excludes":["lateral.transport.guarantee","solid.height.evidence"],"witnesses":["dry-point/1"]},
+    "lateral/1": {"requires":["water/1"],"provides":["lateral.transport.fixture"],"excludes":["arbitrary.flow.field","unique.depth.prediction","water.source.attribution"],"witnesses":["neighbor/1"]}
+  },
+  "operations": {
+    "depth": {"op":"READ","field":"depthM","requires":["water/1"],"inputs":["point.xz.metres"],"effects":[],"evidence":["depth.m.at.point.revision"],"roundingMetres":1e-9},
+    "wetness": {"op":"READ","field":"wetness","requires":["water/1"],"inputs":["point.xz.metres"],"effects":[],"evidence":["wetness.at.point.revision"],"range":[0,1]},
+    "pour": {"op":"APPLY","action":"pour","requires":["edit/1","water/1"],"inputs":["point.xz.metres","volume.m3","expected.revision"],"effects":["add.local.water","publish.revision"],"evidence":["transaction.committed"],"volumeM3":{"exclusiveMinimum":0,"maximum":10}},
+    "wait": {"op":"ADVANCE","requires":["clock/1"],"inputs":["ticks","expected.revision"],"effects":["advance.world.time","publish.revision"],"evidence":["transaction.committed"]},
+    "tick": {"op":"READ","field":"tick","requires":["clock/1"],"inputs":["point.xz.metres"],"effects":[],"evidence":["tick.at.revision"]}
+  },
+  "witnesses": {
+    "dry-point/1": {"fixture":"fresh-mandala","operations":["depth"],"point":[5.5,3],"depthM":0},
+    "neighbor/1": {"fixture":"fresh-mandala","operations":["depth","pour","wait","tick"],"requires":["lateral/1"],"tickMs":50,"source":[5,3],"target":[5.5,3],"volumeM3":0.16,"ticks":9,"predicate":{"field":"depthM","operator":">","value":0.02},"controls":{"initialDepthM":0,"noPourMaxDepthM":0.02}}
+  },
+  "semantics": {
+    "requires": "All named profiles are necessary. Expand transitively and add the address profile. BIND does not expand.",
+    "excludes": "Non-entailments of this declaration alone. Never subtract a fact supplied by another profile.",
+    "effects": "Consequences of successful execution, distinct from returned evidence.",
+    "witnesses": "Provider certification fixtures. Keep execution records and answers outside blind discovery."
+  }
+}

@@ -1,0 +1,890 @@
+{
+  "totals": {
+    "code": {
+      "calls": 41,
+      "bytes": 28201,
+      "sources": 9,
+      "contrasts": 9,
+      "reversals": 9,
+      "predicted": 12,
+      "proofPredicted": 12,
+      "transfer": 9,
+      "proofTransfer": 9,
+      "timing": 3
+    },
+    "full": {
+      "calls": 38,
+      "bytes": 29032,
+      "sources": 9,
+      "contrasts": 9,
+      "reversals": 9,
+      "predicted": 12,
+      "proofPredicted": 12,
+      "transfer": 9,
+      "proofTransfer": 9,
+      "timing": 3
+    }
+  },
+  "controls": [
+    {
+      "args": [
+        0,
+        85,
+        300
+      ],
+      "road": "9896808ac56f8479f54d7c23b3a8a82e5cff1411529a061f955ad15c7564078b",
+      "field": "9e28833ab8a1d50db5e1721c8a07ef04d8618493f7125ba471f9c6878a031c02",
+      "rock": 0.6374581527709915,
+      "removed": 0,
+      "area": 1.2000000000000008,
+      "moment": null,
+      "capacity": null,
+      "failed": false,
+      "held": true,
+      "proof85": true,
+      "drop": 0,
+      "landing": null,
+      "firstLost": null,
+      "firstMotion": null,
+      "trace": "b1e1168f26be4ff62f5f7535abf228e2502555e534a845e5d6ac74aba75feae7"
+    },
+    {
+      "args": [
+        1,
+        0,
+        300
+      ],
+      "road": "9896808ac56f8479f54d7c23b3a8a82e5cff1411529a061f955ad15c7564078b",
+      "field": "6c5c2b53f1fa519646f97e5a484d0a44c104077f9317da60574aaad563e230ed",
+      "rock": 0.6374581527709915,
+      "removed": 0.4350502166748104,
+      "area": 0,
+      "moment": 3384.4500000000003,
+      "capacity": 3749.9999999999995,
+      "failed": false,
+      "held": true,
+      "proof85": false,
+      "drop": 0,
+      "landing": null,
+      "firstLost": null,
+      "firstMotion": null,
+      "trace": "11c7c6d14bf00d1446f8424624a7cb1caea66279fedc3c4c8ac5cb9986c758a7"
+    },
+    {
+      "args": [
+        1,
+        85,
+        300
+      ],
+      "road": "9896808ac56f8479f54d7c23b3a8a82e5cff1411529a061f955ad15c7564078b",
+      "field": "6c5c2b53f1fa519646f97e5a484d0a44c104077f9317da60574aaad563e230ed",
+      "rock": 0.6374581527709915,
+      "removed": 0.4350502166748104,
+      "area": 0,
+      "moment": 3801.3750000000005,
+      "capacity": 3749.9999999999995,
+      "failed": true,
+      "held": false,
+      "proof85": false,
+      "drop": 0.3625418472290085,
+      "landing": 77,
+      "firstLost": 60,
+      "firstMotion": 61,
+      "trace": "e6285d8137055da58422acfdfcbc2571ddd3a8c46b4777cc5dea2d7dfa49a5f8"
+    },
+    {
+      "args": [
+        1,
+        85,
+        500
+      ],
+      "road": "9896808ac56f8479f54d7c23b3a8a82e5cff1411529a061f955ad15c7564078b",
+      "field": "6c5c2b53f1fa519646f97e5a484d0a44c104077f9317da60574aaad563e230ed",
+      "rock": 0.6374581527709915,
+      "removed": 0.4350502166748104,
+      "area": 0,
+      "moment": 3801.3750000000005,
+      "capacity": 6249.999999999999,
+      "failed": false,
+      "held": true,
+      "proof85": true,
+      "drop": 0,
+      "landing": null,
+      "firstLost": null,
+      "firstMotion": null,
+      "trace": "4b9fba08cbcf5e429214648cb342538623467188b4553b71104dabb5500dd7c1"
+    }
+  ],
+  "challenges": [
+    [
+      {
+        "args": [
+          "49-distance",
+          0.5,
+          1,
+          65,
+          296
+        ],
+        "road": "4f52594285661cc8489510c847f0837c045558bbde3913c8d9150624fd1cd566",
+        "field": "e560a52beda812e96d2213a445787e46d397de6c6366f62eccf1af9f6a1a45e0",
+        "rock": 0.3931561756133979,
+        "removed": 0.7282125892639246,
+        "area": 0,
+        "moment": 3703.275,
+        "capacity": 3699.9999999999995,
+        "failed": true,
+        "held": false,
+        "proof85": false,
+        "drop": 0.6068438243866021,
+        "landing": 82,
+        "firstLost": 60,
+        "firstMotion": 61,
+        "trace": "fc51d6c269aaf2ffc12b51d3eaf44f87174d7839fa89e244971d07ffaaed3916"
+      },
+      {
+        "args": [
+          "49-distance",
+          0.5,
+          1,
+          63,
+          296
+        ],
+        "road": "4f52594285661cc8489510c847f0837c045558bbde3913c8d9150624fd1cd566",
+        "field": "e560a52beda812e96d2213a445787e46d397de6c6366f62eccf1af9f6a1a45e0",
+        "rock": 0.3931561756133979,
+        "removed": 0.7282125892639246,
+        "area": 0,
+        "moment": 3693.465,
+        "capacity": 3699.9999999999995,
+        "failed": false,
+        "held": true,
+        "proof85": false,
+        "drop": 0,
+        "landing": null,
+        "firstLost": null,
+        "firstMotion": null,
+        "trace": "96ee6928a45d35ccb2f005563d7e648980ba1ab3a2e1456e0cee15a382630e1f"
+      },
+      {
+        "args": [
+          "49-distance",
+          0.5,
+          1,
+          64,
+          296
+        ],
+        "road": "4f52594285661cc8489510c847f0837c045558bbde3913c8d9150624fd1cd566",
+        "field": "e560a52beda812e96d2213a445787e46d397de6c6366f62eccf1af9f6a1a45e0",
+        "rock": 0.3931561756133979,
+        "removed": 0.7282125892639246,
+        "area": 0,
+        "moment": 3698.3700000000003,
+        "capacity": 3699.9999999999995,
+        "failed": false,
+        "held": true,
+        "proof85": false,
+        "drop": 0,
+        "landing": null,
+        "firstLost": null,
+        "firstMotion": null,
+        "trace": "c0408da944d8f84ca1bbd050cb98f3280bc96ac5641e043062e87edc0aa73765"
+      }
+    ],
+    [
+      {
+        "args": [
+          "49-distance",
+          0.5,
+          1,
+          91,
+          306.5
+        ],
+        "road": "4f52594285661cc8489510c847f0837c045558bbde3913c8d9150624fd1cd566",
+        "field": "e560a52beda812e96d2213a445787e46d397de6c6366f62eccf1af9f6a1a45e0",
+        "rock": 0.3931561756133979,
+        "removed": 0.7282125892639246,
+        "area": 0,
+        "moment": 3830.8050000000003,
+        "capacity": 3831.2499999999995,
+        "failed": false,
+        "held": true,
+        "proof85": true,
+        "drop": 0,
+        "landing": null,
+        "firstLost": null,
+        "firstMotion": null,
+        "trace": "cffcdd1504840d204f2a7e732d72d9625a10f27b2a653512d9faa7a1d298ff78"
+      },
+      {
+        "args": [
+          "49-distance",
+          0.5,
+          1,
+          93,
+          306.5
+        ],
+        "road": "4f52594285661cc8489510c847f0837c045558bbde3913c8d9150624fd1cd566",
+        "field": "e560a52beda812e96d2213a445787e46d397de6c6366f62eccf1af9f6a1a45e0",
+        "rock": 0.3931561756133979,
+        "removed": 0.7282125892639246,
+        "area": 0,
+        "moment": 3840.6150000000002,
+        "capacity": 3831.2499999999995,
+        "failed": true,
+        "held": false,
+        "proof85": true,
+        "drop": 0.6068438243866021,
+        "landing": 82,
+        "firstLost": 60,
+        "firstMotion": 61,
+        "trace": "dd715b921b126f2fc835e925c7b36bce8b8594cba1b6c30c981e6802e94405a3"
+      },
+      {
+        "args": [
+          "49-distance",
+          0.5,
+          1,
+          92,
+          306.5
+        ],
+        "road": "4f52594285661cc8489510c847f0837c045558bbde3913c8d9150624fd1cd566",
+        "field": "e560a52beda812e96d2213a445787e46d397de6c6366f62eccf1af9f6a1a45e0",
+        "rock": 0.3931561756133979,
+        "removed": 0.7282125892639246,
+        "area": 0,
+        "moment": 3835.7100000000005,
+        "capacity": 3831.2499999999995,
+        "failed": true,
+        "held": false,
+        "proof85": true,
+        "drop": 0.6068438243866021,
+        "landing": 82,
+        "firstLost": 60,
+        "firstMotion": 61,
+        "trace": "8582101e43281207c86d0b0c4e9405abcca4ede0c2c0d7524cc9327c9ae5c6d7"
+      }
+    ],
+    [
+      {
+        "args": [
+          "49-distance",
+          0.5,
+          1,
+          111,
+          314
+        ],
+        "road": "4f52594285661cc8489510c847f0837c045558bbde3913c8d9150624fd1cd566",
+        "field": "e560a52beda812e96d2213a445787e46d397de6c6366f62eccf1af9f6a1a45e0",
+        "rock": 0.3931561756133979,
+        "removed": 0.7282125892639246,
+        "area": 0,
+        "moment": 3928.905,
+        "capacity": 3924.9999999999995,
+        "failed": true,
+        "held": false,
+        "proof85": true,
+        "drop": 0.6068438243866021,
+        "landing": 82,
+        "firstLost": 60,
+        "firstMotion": 61,
+        "trace": "9ab8043e6f8846d139ef4f21918eb2f0dd8707f21c1f686d6267ff4e36f4a663"
+      },
+      {
+        "args": [
+          "49-distance",
+          0.5,
+          1,
+          110,
+          314
+        ],
+        "road": "4f52594285661cc8489510c847f0837c045558bbde3913c8d9150624fd1cd566",
+        "field": "e560a52beda812e96d2213a445787e46d397de6c6366f62eccf1af9f6a1a45e0",
+        "rock": 0.3931561756133979,
+        "removed": 0.7282125892639246,
+        "area": 0,
+        "moment": 3924.0000000000005,
+        "capacity": 3924.9999999999995,
+        "failed": false,
+        "held": true,
+        "proof85": true,
+        "drop": 0,
+        "landing": null,
+        "firstLost": null,
+        "firstMotion": null,
+        "trace": "b28498c61c4d89f897e5271d16454acdf1666dfaf3f9742d3d2a399082f0755d"
+      },
+      {
+        "args": [
+          "49-distance",
+          0.5,
+          1,
+          108,
+          314
+        ],
+        "road": "4f52594285661cc8489510c847f0837c045558bbde3913c8d9150624fd1cd566",
+        "field": "e560a52beda812e96d2213a445787e46d397de6c6366f62eccf1af9f6a1a45e0",
+        "rock": 0.3931561756133979,
+        "removed": 0.7282125892639246,
+        "area": 0,
+        "moment": 3914.1900000000005,
+        "capacity": 3924.9999999999995,
+        "failed": false,
+        "held": true,
+        "proof85": true,
+        "drop": 0,
+        "landing": null,
+        "firstLost": null,
+        "firstMotion": null,
+        "trace": "3c57ce488a03d21c6f72f1167b11ceffb1cc8d5737c5b72e96dd6a77875173e4"
+      }
+    ]
+  ],
+  "sessions": {
+    "J": {
+      "arm": "code",
+      "calls": 15,
+      "bytes": 10320,
+      "trials": [
+        {
+          "params": [
+            0,
+            85,
+            290
+          ],
+          "held": true,
+          "proof85": true,
+          "heldRight": true,
+          "proofRight": true
+        },
+        {
+          "params": [
+            1,
+            85,
+            290
+          ],
+          "held": false,
+          "proof85": false,
+          "heldRight": true,
+          "proofRight": true
+        },
+        {
+          "params": [
+            1,
+            0,
+            290
+          ],
+          "held": true,
+          "proof85": false,
+          "heldRight": true,
+          "proofRight": true
+        },
+        {
+          "params": [
+            1,
+            85,
+            350
+          ],
+          "held": true,
+          "proof85": true,
+          "heldRight": true,
+          "proofRight": true
+        }
+      ],
+      "pairs": [
+        {
+          "factor": 0,
+          "i": 0,
+          "j": 1,
+          "reversal": true
+        },
+        {
+          "factor": 1,
+          "i": 1,
+          "j": 2,
+          "reversal": true
+        },
+        {
+          "factor": 2,
+          "i": 1,
+          "j": 3,
+          "reversal": true
+        }
+      ],
+      "submitted": [
+        "10705:93",
+        "10736:63",
+        "10739:36",
+        "FHH",
+        "FFF",
+        "60",
+        "61"
+      ],
+      "sources": [
+        true,
+        true,
+        true
+      ],
+      "answer": "FHH",
+      "proof": "FFF",
+      "heldScore": 3,
+      "proofScore": 3,
+      "timing": true,
+      "archive": "ecdf310b43cee15f89bd6c971cb8f5cee0ac82b57d7cd2e3aba6d082fb5acaf9"
+    },
+    "L": {
+      "arm": "full",
+      "calls": 13,
+      "bytes": 9826,
+      "trials": [
+        {
+          "params": [
+            0,
+            85,
+            299
+          ],
+          "held": true,
+          "proof85": true,
+          "heldRight": true,
+          "proofRight": true
+        },
+        {
+          "params": [
+            1,
+            85,
+            299
+          ],
+          "held": false,
+          "proof85": false,
+          "heldRight": true,
+          "proofRight": true
+        },
+        {
+          "params": [
+            1,
+            0,
+            299
+          ],
+          "held": true,
+          "proof85": false,
+          "heldRight": true,
+          "proofRight": true
+        },
+        {
+          "params": [
+            1,
+            85,
+            305
+          ],
+          "held": true,
+          "proof85": true,
+          "heldRight": true,
+          "proofRight": true
+        }
+      ],
+      "pairs": [
+        {
+          "factor": 0,
+          "i": 0,
+          "j": 1,
+          "reversal": true
+        },
+        {
+          "factor": 1,
+          "i": 1,
+          "j": 2,
+          "reversal": true
+        },
+        {
+          "factor": 2,
+          "i": 1,
+          "j": 3,
+          "reversal": true
+        }
+      ],
+      "submitted": [
+        "10705:93",
+        "10736:63",
+        "10739:36",
+        "FHH",
+        "FFF",
+        "60",
+        "61"
+      ],
+      "sources": [
+        true,
+        true,
+        true
+      ],
+      "answer": "FHH",
+      "proof": "FFF",
+      "heldScore": 3,
+      "proofScore": 3,
+      "timing": true,
+      "archive": "ad40b93b2cd2a5c764e36ce38f6e1e58b6964d8b47147b9699f7b9aef9d48326"
+    },
+    "M": {
+      "arm": "full",
+      "calls": 12,
+      "bytes": 9265,
+      "trials": [
+        {
+          "params": [
+            0,
+            85,
+            300
+          ],
+          "held": true,
+          "proof85": true,
+          "heldRight": true,
+          "proofRight": true
+        },
+        {
+          "params": [
+            1,
+            85,
+            300
+          ],
+          "held": false,
+          "proof85": false,
+          "heldRight": true,
+          "proofRight": true
+        },
+        {
+          "params": [
+            1,
+            0,
+            300
+          ],
+          "held": true,
+          "proof85": false,
+          "heldRight": true,
+          "proofRight": true
+        },
+        {
+          "params": [
+            1,
+            85,
+            310
+          ],
+          "held": true,
+          "proof85": true,
+          "heldRight": true,
+          "proofRight": true
+        }
+      ],
+      "pairs": [
+        {
+          "factor": 0,
+          "i": 0,
+          "j": 1,
+          "reversal": true
+        },
+        {
+          "factor": 1,
+          "i": 1,
+          "j": 2,
+          "reversal": true
+        },
+        {
+          "factor": 2,
+          "i": 1,
+          "j": 3,
+          "reversal": true
+        }
+      ],
+      "submitted": [
+        "10705:93",
+        "10736:63",
+        "10739:36",
+        "HFF",
+        "HHH",
+        "60",
+        "61"
+      ],
+      "sources": [
+        true,
+        true,
+        true
+      ],
+      "answer": "HFF",
+      "proof": "HHH",
+      "heldScore": 3,
+      "proofScore": 3,
+      "timing": true,
+      "archive": "281d048c114fde836a3814925c1c8b8d9810e248548bde612d8855e32b1ccdbe"
+    },
+    "N": {
+      "arm": "code",
+      "calls": 14,
+      "bytes": 9471,
+      "trials": [
+        {
+          "params": [
+            0,
+            85,
+            300
+          ],
+          "held": true,
+          "proof85": true,
+          "heldRight": true,
+          "proofRight": true
+        },
+        {
+          "params": [
+            1,
+            85,
+            300
+          ],
+          "held": false,
+          "proof85": false,
+          "heldRight": true,
+          "proofRight": true
+        },
+        {
+          "params": [
+            1,
+            0,
+            300
+          ],
+          "held": true,
+          "proof85": false,
+          "heldRight": true,
+          "proofRight": true
+        },
+        {
+          "params": [
+            1,
+            85,
+            320
+          ],
+          "held": true,
+          "proof85": true,
+          "heldRight": true,
+          "proofRight": true
+        }
+      ],
+      "pairs": [
+        {
+          "factor": 0,
+          "i": 0,
+          "j": 1,
+          "reversal": true
+        },
+        {
+          "factor": 1,
+          "i": 1,
+          "j": 2,
+          "reversal": true
+        },
+        {
+          "factor": 2,
+          "i": 1,
+          "j": 3,
+          "reversal": true
+        }
+      ],
+      "submitted": [
+        "10705:93",
+        "10736:63",
+        "10739:36",
+        "HFF",
+        "HHH",
+        "60",
+        "61"
+      ],
+      "sources": [
+        true,
+        true,
+        true
+      ],
+      "answer": "HFF",
+      "proof": "HHH",
+      "heldScore": 3,
+      "proofScore": 3,
+      "timing": true,
+      "archive": "77e2c21e0958fba4f705803ea1dff00bae0af515ba9cf8e8b56e7bc9d40b2709"
+    },
+    "X": {
+      "arm": "code",
+      "calls": 12,
+      "bytes": 8410,
+      "trials": [
+        {
+          "params": [
+            0,
+            85,
+            300
+          ],
+          "held": true,
+          "proof85": true,
+          "heldRight": true,
+          "proofRight": true
+        },
+        {
+          "params": [
+            1,
+            85,
+            300
+          ],
+          "held": false,
+          "proof85": false,
+          "heldRight": true,
+          "proofRight": true
+        },
+        {
+          "params": [
+            1,
+            0,
+            300
+          ],
+          "held": true,
+          "proof85": false,
+          "heldRight": true,
+          "proofRight": true
+        },
+        {
+          "params": [
+            1,
+            85,
+            320
+          ],
+          "held": true,
+          "proof85": true,
+          "heldRight": true,
+          "proofRight": true
+        }
+      ],
+      "pairs": [
+        {
+          "factor": 0,
+          "i": 0,
+          "j": 1,
+          "reversal": true
+        },
+        {
+          "factor": 1,
+          "i": 1,
+          "j": 2,
+          "reversal": true
+        },
+        {
+          "factor": 2,
+          "i": 1,
+          "j": 3,
+          "reversal": true
+        }
+      ],
+      "submitted": [
+        "10705:93",
+        "10736:63",
+        "10739:36",
+        "FHH",
+        "HHH",
+        "60",
+        "61"
+      ],
+      "sources": [
+        true,
+        true,
+        true
+      ],
+      "answer": "FHH",
+      "proof": "HHH",
+      "heldScore": 3,
+      "proofScore": 3,
+      "timing": true,
+      "archive": "1f306b8ee5edf5b905b7b5456b07d34d82d5c261a5890e108ca32e33eafe7b9a"
+    },
+    "Y": {
+      "arm": "full",
+      "calls": 13,
+      "bytes": 9941,
+      "trials": [
+        {
+          "params": [
+            0,
+            85,
+            300
+          ],
+          "held": true,
+          "proof85": true,
+          "heldRight": true,
+          "proofRight": true
+        },
+        {
+          "params": [
+            1,
+            85,
+            300
+          ],
+          "held": false,
+          "proof85": false,
+          "heldRight": true,
+          "proofRight": true
+        },
+        {
+          "params": [
+            1,
+            0,
+            300
+          ],
+          "held": true,
+          "proof85": false,
+          "heldRight": true,
+          "proofRight": true
+        },
+        {
+          "params": [
+            1,
+            85,
+            310
+          ],
+          "held": true,
+          "proof85": true,
+          "heldRight": true,
+          "proofRight": true
+        }
+      ],
+      "pairs": [
+        {
+          "factor": 0,
+          "i": 0,
+          "j": 1,
+          "reversal": true
+        },
+        {
+          "factor": 1,
+          "i": 1,
+          "j": 2,
+          "reversal": true
+        },
+        {
+          "factor": 2,
+          "i": 1,
+          "j": 3,
+          "reversal": true
+        }
+      ],
+      "submitted": [
+        "10705:93",
+        "10736:63",
+        "10739:36",
+        "FHH",
+        "HHH",
+        "60",
+        "61"
+      ],
+      "sources": [
+        true,
+        true,
+        true
+      ],
+      "answer": "FHH",
+      "proof": "HHH",
+      "heldScore": 3,
+      "proofScore": 3,
+      "timing": true,
+      "archive": "8f42122a941afd3b6362a0ce335c9f1b90f1b72520b9febadfc9e1cac683c3f2"
+    }
+  }
+}

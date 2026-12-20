@@ -1,0 +1,4610 @@
+[
+  {
+    "workers": 1,
+    "memory": 3,
+    "mask": 0,
+    "faults": 0,
+    "eager": false,
+    "time": 17,
+    "bytes": 240
+  },
+  {
+    "workers": 1,
+    "memory": 3,
+    "mask": 0,
+    "faults": 0,
+    "eager": true,
+    "time": 49,
+    "bytes": 4224
+  },
+  {
+    "workers": 1,
+    "memory": 3,
+    "mask": 1,
+    "faults": 1,
+    "eager": false,
+    "time": 25,
+    "bytes": 1236
+  },
+  {
+    "workers": 1,
+    "memory": 3,
+    "mask": 1,
+    "faults": 1,
+    "eager": true,
+    "time": 49,
+    "bytes": 4224
+  },
+  {
+    "workers": 1,
+    "memory": 3,
+    "mask": 2,
+    "faults": 1,
+    "eager": false,
+    "time": 25,
+    "bytes": 1236
+  },
+  {
+    "workers": 1,
+    "memory": 3,
+    "mask": 2,
+    "faults": 1,
+    "eager": true,
+    "time": 49,
+    "bytes": 4224
+  },
+  {
+    "workers": 1,
+    "memory": 3,
+    "mask": 3,
+    "faults": 2,
+    "eager": false,
+    "time": 33,
+    "bytes": 2232
+  },
+  {
+    "workers": 1,
+    "memory": 3,
+    "mask": 3,
+    "faults": 2,
+    "eager": true,
+    "time": 49,
+    "bytes": 4224
+  },
+  {
+    "workers": 1,
+    "memory": 3,
+    "mask": 4,
+    "faults": 1,
+    "eager": false,
+    "time": 25,
+    "bytes": 1236
+  },
+  {
+    "workers": 1,
+    "memory": 3,
+    "mask": 4,
+    "faults": 1,
+    "eager": true,
+    "time": 49,
+    "bytes": 4224
+  },
+  {
+    "workers": 1,
+    "memory": 3,
+    "mask": 5,
+    "faults": 2,
+    "eager": false,
+    "time": 33,
+    "bytes": 2232
+  },
+  {
+    "workers": 1,
+    "memory": 3,
+    "mask": 5,
+    "faults": 2,
+    "eager": true,
+    "time": 49,
+    "bytes": 4224
+  },
+  {
+    "workers": 1,
+    "memory": 3,
+    "mask": 6,
+    "faults": 2,
+    "eager": false,
+    "time": 33,
+    "bytes": 2232
+  },
+  {
+    "workers": 1,
+    "memory": 3,
+    "mask": 6,
+    "faults": 2,
+    "eager": true,
+    "time": 49,
+    "bytes": 4224
+  },
+  {
+    "workers": 1,
+    "memory": 3,
+    "mask": 7,
+    "faults": 3,
+    "eager": false,
+    "time": 41,
+    "bytes": 3228
+  },
+  {
+    "workers": 1,
+    "memory": 3,
+    "mask": 7,
+    "faults": 3,
+    "eager": true,
+    "time": 49,
+    "bytes": 4224
+  },
+  {
+    "workers": 1,
+    "memory": 3,
+    "mask": 8,
+    "faults": 1,
+    "eager": false,
+    "time": 25,
+    "bytes": 1236
+  },
+  {
+    "workers": 1,
+    "memory": 3,
+    "mask": 8,
+    "faults": 1,
+    "eager": true,
+    "time": 49,
+    "bytes": 4224
+  },
+  {
+    "workers": 1,
+    "memory": 3,
+    "mask": 9,
+    "faults": 2,
+    "eager": false,
+    "time": 33,
+    "bytes": 2232
+  },
+  {
+    "workers": 1,
+    "memory": 3,
+    "mask": 9,
+    "faults": 2,
+    "eager": true,
+    "time": 49,
+    "bytes": 4224
+  },
+  {
+    "workers": 1,
+    "memory": 3,
+    "mask": 10,
+    "faults": 2,
+    "eager": false,
+    "time": 33,
+    "bytes": 2232
+  },
+  {
+    "workers": 1,
+    "memory": 3,
+    "mask": 10,
+    "faults": 2,
+    "eager": true,
+    "time": 49,
+    "bytes": 4224
+  },
+  {
+    "workers": 1,
+    "memory": 3,
+    "mask": 11,
+    "faults": 3,
+    "eager": false,
+    "time": 41,
+    "bytes": 3228
+  },
+  {
+    "workers": 1,
+    "memory": 3,
+    "mask": 11,
+    "faults": 3,
+    "eager": true,
+    "time": 49,
+    "bytes": 4224
+  },
+  {
+    "workers": 1,
+    "memory": 3,
+    "mask": 12,
+    "faults": 2,
+    "eager": false,
+    "time": 33,
+    "bytes": 2232
+  },
+  {
+    "workers": 1,
+    "memory": 3,
+    "mask": 12,
+    "faults": 2,
+    "eager": true,
+    "time": 49,
+    "bytes": 4224
+  },
+  {
+    "workers": 1,
+    "memory": 3,
+    "mask": 13,
+    "faults": 3,
+    "eager": false,
+    "time": 41,
+    "bytes": 3228
+  },
+  {
+    "workers": 1,
+    "memory": 3,
+    "mask": 13,
+    "faults": 3,
+    "eager": true,
+    "time": 49,
+    "bytes": 4224
+  },
+  {
+    "workers": 1,
+    "memory": 3,
+    "mask": 14,
+    "faults": 3,
+    "eager": false,
+    "time": 41,
+    "bytes": 3228
+  },
+  {
+    "workers": 1,
+    "memory": 3,
+    "mask": 14,
+    "faults": 3,
+    "eager": true,
+    "time": 49,
+    "bytes": 4224
+  },
+  {
+    "workers": 1,
+    "memory": 3,
+    "mask": 15,
+    "faults": 4,
+    "eager": false,
+    "time": 49,
+    "bytes": 4224
+  },
+  {
+    "workers": 1,
+    "memory": 3,
+    "mask": 15,
+    "faults": 4,
+    "eager": true,
+    "time": 49,
+    "bytes": 4224
+  },
+  {
+    "workers": 1,
+    "memory": 5,
+    "mask": 0,
+    "faults": 0,
+    "eager": false,
+    "time": 17,
+    "bytes": 240
+  },
+  {
+    "workers": 1,
+    "memory": 5,
+    "mask": 0,
+    "faults": 0,
+    "eager": true,
+    "time": 49,
+    "bytes": 4224
+  },
+  {
+    "workers": 1,
+    "memory": 5,
+    "mask": 1,
+    "faults": 1,
+    "eager": false,
+    "time": 25,
+    "bytes": 1236
+  },
+  {
+    "workers": 1,
+    "memory": 5,
+    "mask": 1,
+    "faults": 1,
+    "eager": true,
+    "time": 49,
+    "bytes": 4224
+  },
+  {
+    "workers": 1,
+    "memory": 5,
+    "mask": 2,
+    "faults": 1,
+    "eager": false,
+    "time": 25,
+    "bytes": 1236
+  },
+  {
+    "workers": 1,
+    "memory": 5,
+    "mask": 2,
+    "faults": 1,
+    "eager": true,
+    "time": 49,
+    "bytes": 4224
+  },
+  {
+    "workers": 1,
+    "memory": 5,
+    "mask": 3,
+    "faults": 2,
+    "eager": false,
+    "time": 33,
+    "bytes": 2232
+  },
+  {
+    "workers": 1,
+    "memory": 5,
+    "mask": 3,
+    "faults": 2,
+    "eager": true,
+    "time": 49,
+    "bytes": 4224
+  },
+  {
+    "workers": 1,
+    "memory": 5,
+    "mask": 4,
+    "faults": 1,
+    "eager": false,
+    "time": 25,
+    "bytes": 1236
+  },
+  {
+    "workers": 1,
+    "memory": 5,
+    "mask": 4,
+    "faults": 1,
+    "eager": true,
+    "time": 49,
+    "bytes": 4224
+  },
+  {
+    "workers": 1,
+    "memory": 5,
+    "mask": 5,
+    "faults": 2,
+    "eager": false,
+    "time": 33,
+    "bytes": 2232
+  },
+  {
+    "workers": 1,
+    "memory": 5,
+    "mask": 5,
+    "faults": 2,
+    "eager": true,
+    "time": 49,
+    "bytes": 4224
+  },
+  {
+    "workers": 1,
+    "memory": 5,
+    "mask": 6,
+    "faults": 2,
+    "eager": false,
+    "time": 33,
+    "bytes": 2232
+  },
+  {
+    "workers": 1,
+    "memory": 5,
+    "mask": 6,
+    "faults": 2,
+    "eager": true,
+    "time": 49,
+    "bytes": 4224
+  },
+  {
+    "workers": 1,
+    "memory": 5,
+    "mask": 7,
+    "faults": 3,
+    "eager": false,
+    "time": 41,
+    "bytes": 3228
+  },
+  {
+    "workers": 1,
+    "memory": 5,
+    "mask": 7,
+    "faults": 3,
+    "eager": true,
+    "time": 49,
+    "bytes": 4224
+  },
+  {
+    "workers": 1,
+    "memory": 5,
+    "mask": 8,
+    "faults": 1,
+    "eager": false,
+    "time": 25,
+    "bytes": 1236
+  },
+  {
+    "workers": 1,
+    "memory": 5,
+    "mask": 8,
+    "faults": 1,
+    "eager": true,
+    "time": 49,
+    "bytes": 4224
+  },
+  {
+    "workers": 1,
+    "memory": 5,
+    "mask": 9,
+    "faults": 2,
+    "eager": false,
+    "time": 33,
+    "bytes": 2232
+  },
+  {
+    "workers": 1,
+    "memory": 5,
+    "mask": 9,
+    "faults": 2,
+    "eager": true,
+    "time": 49,
+    "bytes": 4224
+  },
+  {
+    "workers": 1,
+    "memory": 5,
+    "mask": 10,
+    "faults": 2,
+    "eager": false,
+    "time": 33,
+    "bytes": 2232
+  },
+  {
+    "workers": 1,
+    "memory": 5,
+    "mask": 10,
+    "faults": 2,
+    "eager": true,
+    "time": 49,
+    "bytes": 4224
+  },
+  {
+    "workers": 1,
+    "memory": 5,
+    "mask": 11,
+    "faults": 3,
+    "eager": false,
+    "time": 41,
+    "bytes": 3228
+  },
+  {
+    "workers": 1,
+    "memory": 5,
+    "mask": 11,
+    "faults": 3,
+    "eager": true,
+    "time": 49,
+    "bytes": 4224
+  },
+  {
+    "workers": 1,
+    "memory": 5,
+    "mask": 12,
+    "faults": 2,
+    "eager": false,
+    "time": 33,
+    "bytes": 2232
+  },
+  {
+    "workers": 1,
+    "memory": 5,
+    "mask": 12,
+    "faults": 2,
+    "eager": true,
+    "time": 49,
+    "bytes": 4224
+  },
+  {
+    "workers": 1,
+    "memory": 5,
+    "mask": 13,
+    "faults": 3,
+    "eager": false,
+    "time": 41,
+    "bytes": 3228
+  },
+  {
+    "workers": 1,
+    "memory": 5,
+    "mask": 13,
+    "faults": 3,
+    "eager": true,
+    "time": 49,
+    "bytes": 4224
+  },
+  {
+    "workers": 1,
+    "memory": 5,
+    "mask": 14,
+    "faults": 3,
+    "eager": false,
+    "time": 41,
+    "bytes": 3228
+  },
+  {
+    "workers": 1,
+    "memory": 5,
+    "mask": 14,
+    "faults": 3,
+    "eager": true,
+    "time": 49,
+    "bytes": 4224
+  },
+  {
+    "workers": 1,
+    "memory": 5,
+    "mask": 15,
+    "faults": 4,
+    "eager": false,
+    "time": 49,
+    "bytes": 4224
+  },
+  {
+    "workers": 1,
+    "memory": 5,
+    "mask": 15,
+    "faults": 4,
+    "eager": true,
+    "time": 49,
+    "bytes": 4224
+  },
+  {
+    "workers": 1,
+    "memory": 8,
+    "mask": 0,
+    "faults": 0,
+    "eager": false,
+    "time": 17,
+    "bytes": 240
+  },
+  {
+    "workers": 1,
+    "memory": 8,
+    "mask": 0,
+    "faults": 0,
+    "eager": true,
+    "time": 49,
+    "bytes": 4224
+  },
+  {
+    "workers": 1,
+    "memory": 8,
+    "mask": 1,
+    "faults": 1,
+    "eager": false,
+    "time": 25,
+    "bytes": 1236
+  },
+  {
+    "workers": 1,
+    "memory": 8,
+    "mask": 1,
+    "faults": 1,
+    "eager": true,
+    "time": 49,
+    "bytes": 4224
+  },
+  {
+    "workers": 1,
+    "memory": 8,
+    "mask": 2,
+    "faults": 1,
+    "eager": false,
+    "time": 25,
+    "bytes": 1236
+  },
+  {
+    "workers": 1,
+    "memory": 8,
+    "mask": 2,
+    "faults": 1,
+    "eager": true,
+    "time": 49,
+    "bytes": 4224
+  },
+  {
+    "workers": 1,
+    "memory": 8,
+    "mask": 3,
+    "faults": 2,
+    "eager": false,
+    "time": 33,
+    "bytes": 2232
+  },
+  {
+    "workers": 1,
+    "memory": 8,
+    "mask": 3,
+    "faults": 2,
+    "eager": true,
+    "time": 49,
+    "bytes": 4224
+  },
+  {
+    "workers": 1,
+    "memory": 8,
+    "mask": 4,
+    "faults": 1,
+    "eager": false,
+    "time": 25,
+    "bytes": 1236
+  },
+  {
+    "workers": 1,
+    "memory": 8,
+    "mask": 4,
+    "faults": 1,
+    "eager": true,
+    "time": 49,
+    "bytes": 4224
+  },
+  {
+    "workers": 1,
+    "memory": 8,
+    "mask": 5,
+    "faults": 2,
+    "eager": false,
+    "time": 33,
+    "bytes": 2232
+  },
+  {
+    "workers": 1,
+    "memory": 8,
+    "mask": 5,
+    "faults": 2,
+    "eager": true,
+    "time": 49,
+    "bytes": 4224
+  },
+  {
+    "workers": 1,
+    "memory": 8,
+    "mask": 6,
+    "faults": 2,
+    "eager": false,
+    "time": 33,
+    "bytes": 2232
+  },
+  {
+    "workers": 1,
+    "memory": 8,
+    "mask": 6,
+    "faults": 2,
+    "eager": true,
+    "time": 49,
+    "bytes": 4224
+  },
+  {
+    "workers": 1,
+    "memory": 8,
+    "mask": 7,
+    "faults": 3,
+    "eager": false,
+    "time": 41,
+    "bytes": 3228
+  },
+  {
+    "workers": 1,
+    "memory": 8,
+    "mask": 7,
+    "faults": 3,
+    "eager": true,
+    "time": 49,
+    "bytes": 4224
+  },
+  {
+    "workers": 1,
+    "memory": 8,
+    "mask": 8,
+    "faults": 1,
+    "eager": false,
+    "time": 25,
+    "bytes": 1236
+  },
+  {
+    "workers": 1,
+    "memory": 8,
+    "mask": 8,
+    "faults": 1,
+    "eager": true,
+    "time": 49,
+    "bytes": 4224
+  },
+  {
+    "workers": 1,
+    "memory": 8,
+    "mask": 9,
+    "faults": 2,
+    "eager": false,
+    "time": 33,
+    "bytes": 2232
+  },
+  {
+    "workers": 1,
+    "memory": 8,
+    "mask": 9,
+    "faults": 2,
+    "eager": true,
+    "time": 49,
+    "bytes": 4224
+  },
+  {
+    "workers": 1,
+    "memory": 8,
+    "mask": 10,
+    "faults": 2,
+    "eager": false,
+    "time": 33,
+    "bytes": 2232
+  },
+  {
+    "workers": 1,
+    "memory": 8,
+    "mask": 10,
+    "faults": 2,
+    "eager": true,
+    "time": 49,
+    "bytes": 4224
+  },
+  {
+    "workers": 1,
+    "memory": 8,
+    "mask": 11,
+    "faults": 3,
+    "eager": false,
+    "time": 41,
+    "bytes": 3228
+  },
+  {
+    "workers": 1,
+    "memory": 8,
+    "mask": 11,
+    "faults": 3,
+    "eager": true,
+    "time": 49,
+    "bytes": 4224
+  },
+  {
+    "workers": 1,
+    "memory": 8,
+    "mask": 12,
+    "faults": 2,
+    "eager": false,
+    "time": 33,
+    "bytes": 2232
+  },
+  {
+    "workers": 1,
+    "memory": 8,
+    "mask": 12,
+    "faults": 2,
+    "eager": true,
+    "time": 49,
+    "bytes": 4224
+  },
+  {
+    "workers": 1,
+    "memory": 8,
+    "mask": 13,
+    "faults": 3,
+    "eager": false,
+    "time": 41,
+    "bytes": 3228
+  },
+  {
+    "workers": 1,
+    "memory": 8,
+    "mask": 13,
+    "faults": 3,
+    "eager": true,
+    "time": 49,
+    "bytes": 4224
+  },
+  {
+    "workers": 1,
+    "memory": 8,
+    "mask": 14,
+    "faults": 3,
+    "eager": false,
+    "time": 41,
+    "bytes": 3228
+  },
+  {
+    "workers": 1,
+    "memory": 8,
+    "mask": 14,
+    "faults": 3,
+    "eager": true,
+    "time": 49,
+    "bytes": 4224
+  },
+  {
+    "workers": 1,
+    "memory": 8,
+    "mask": 15,
+    "faults": 4,
+    "eager": false,
+    "time": 49,
+    "bytes": 4224
+  },
+  {
+    "workers": 1,
+    "memory": 8,
+    "mask": 15,
+    "faults": 4,
+    "eager": true,
+    "time": 49,
+    "bytes": 4224
+  },
+  {
+    "workers": 1,
+    "memory": 12,
+    "mask": 0,
+    "faults": 0,
+    "eager": false,
+    "time": 17,
+    "bytes": 240
+  },
+  {
+    "workers": 1,
+    "memory": 12,
+    "mask": 0,
+    "faults": 0,
+    "eager": true,
+    "time": 49,
+    "bytes": 4224
+  },
+  {
+    "workers": 1,
+    "memory": 12,
+    "mask": 1,
+    "faults": 1,
+    "eager": false,
+    "time": 25,
+    "bytes": 1236
+  },
+  {
+    "workers": 1,
+    "memory": 12,
+    "mask": 1,
+    "faults": 1,
+    "eager": true,
+    "time": 49,
+    "bytes": 4224
+  },
+  {
+    "workers": 1,
+    "memory": 12,
+    "mask": 2,
+    "faults": 1,
+    "eager": false,
+    "time": 25,
+    "bytes": 1236
+  },
+  {
+    "workers": 1,
+    "memory": 12,
+    "mask": 2,
+    "faults": 1,
+    "eager": true,
+    "time": 49,
+    "bytes": 4224
+  },
+  {
+    "workers": 1,
+    "memory": 12,
+    "mask": 3,
+    "faults": 2,
+    "eager": false,
+    "time": 33,
+    "bytes": 2232
+  },
+  {
+    "workers": 1,
+    "memory": 12,
+    "mask": 3,
+    "faults": 2,
+    "eager": true,
+    "time": 49,
+    "bytes": 4224
+  },
+  {
+    "workers": 1,
+    "memory": 12,
+    "mask": 4,
+    "faults": 1,
+    "eager": false,
+    "time": 25,
+    "bytes": 1236
+  },
+  {
+    "workers": 1,
+    "memory": 12,
+    "mask": 4,
+    "faults": 1,
+    "eager": true,
+    "time": 49,
+    "bytes": 4224
+  },
+  {
+    "workers": 1,
+    "memory": 12,
+    "mask": 5,
+    "faults": 2,
+    "eager": false,
+    "time": 33,
+    "bytes": 2232
+  },
+  {
+    "workers": 1,
+    "memory": 12,
+    "mask": 5,
+    "faults": 2,
+    "eager": true,
+    "time": 49,
+    "bytes": 4224
+  },
+  {
+    "workers": 1,
+    "memory": 12,
+    "mask": 6,
+    "faults": 2,
+    "eager": false,
+    "time": 33,
+    "bytes": 2232
+  },
+  {
+    "workers": 1,
+    "memory": 12,
+    "mask": 6,
+    "faults": 2,
+    "eager": true,
+    "time": 49,
+    "bytes": 4224
+  },
+  {
+    "workers": 1,
+    "memory": 12,
+    "mask": 7,
+    "faults": 3,
+    "eager": false,
+    "time": 41,
+    "bytes": 3228
+  },
+  {
+    "workers": 1,
+    "memory": 12,
+    "mask": 7,
+    "faults": 3,
+    "eager": true,
+    "time": 49,
+    "bytes": 4224
+  },
+  {
+    "workers": 1,
+    "memory": 12,
+    "mask": 8,
+    "faults": 1,
+    "eager": false,
+    "time": 25,
+    "bytes": 1236
+  },
+  {
+    "workers": 1,
+    "memory": 12,
+    "mask": 8,
+    "faults": 1,
+    "eager": true,
+    "time": 49,
+    "bytes": 4224
+  },
+  {
+    "workers": 1,
+    "memory": 12,
+    "mask": 9,
+    "faults": 2,
+    "eager": false,
+    "time": 33,
+    "bytes": 2232
+  },
+  {
+    "workers": 1,
+    "memory": 12,
+    "mask": 9,
+    "faults": 2,
+    "eager": true,
+    "time": 49,
+    "bytes": 4224
+  },
+  {
+    "workers": 1,
+    "memory": 12,
+    "mask": 10,
+    "faults": 2,
+    "eager": false,
+    "time": 33,
+    "bytes": 2232
+  },
+  {
+    "workers": 1,
+    "memory": 12,
+    "mask": 10,
+    "faults": 2,
+    "eager": true,
+    "time": 49,
+    "bytes": 4224
+  },
+  {
+    "workers": 1,
+    "memory": 12,
+    "mask": 11,
+    "faults": 3,
+    "eager": false,
+    "time": 41,
+    "bytes": 3228
+  },
+  {
+    "workers": 1,
+    "memory": 12,
+    "mask": 11,
+    "faults": 3,
+    "eager": true,
+    "time": 49,
+    "bytes": 4224
+  },
+  {
+    "workers": 1,
+    "memory": 12,
+    "mask": 12,
+    "faults": 2,
+    "eager": false,
+    "time": 33,
+    "bytes": 2232
+  },
+  {
+    "workers": 1,
+    "memory": 12,
+    "mask": 12,
+    "faults": 2,
+    "eager": true,
+    "time": 49,
+    "bytes": 4224
+  },
+  {
+    "workers": 1,
+    "memory": 12,
+    "mask": 13,
+    "faults": 3,
+    "eager": false,
+    "time": 41,
+    "bytes": 3228
+  },
+  {
+    "workers": 1,
+    "memory": 12,
+    "mask": 13,
+    "faults": 3,
+    "eager": true,
+    "time": 49,
+    "bytes": 4224
+  },
+  {
+    "workers": 1,
+    "memory": 12,
+    "mask": 14,
+    "faults": 3,
+    "eager": false,
+    "time": 41,
+    "bytes": 3228
+  },
+  {
+    "workers": 1,
+    "memory": 12,
+    "mask": 14,
+    "faults": 3,
+    "eager": true,
+    "time": 49,
+    "bytes": 4224
+  },
+  {
+    "workers": 1,
+    "memory": 12,
+    "mask": 15,
+    "faults": 4,
+    "eager": false,
+    "time": 49,
+    "bytes": 4224
+  },
+  {
+    "workers": 1,
+    "memory": 12,
+    "mask": 15,
+    "faults": 4,
+    "eager": true,
+    "time": 49,
+    "bytes": 4224
+  },
+  {
+    "workers": 2,
+    "memory": 3,
+    "mask": 0,
+    "faults": 0,
+    "eager": false,
+    "time": 9,
+    "bytes": 240
+  },
+  {
+    "workers": 2,
+    "memory": 3,
+    "mask": 0,
+    "faults": 0,
+    "eager": true,
+    "time": 35,
+    "bytes": 4224
+  },
+  {
+    "workers": 2,
+    "memory": 3,
+    "mask": 1,
+    "faults": 1,
+    "eager": false,
+    "time": 16,
+    "bytes": 1236
+  },
+  {
+    "workers": 2,
+    "memory": 3,
+    "mask": 1,
+    "faults": 1,
+    "eager": true,
+    "time": 35,
+    "bytes": 4224
+  },
+  {
+    "workers": 2,
+    "memory": 3,
+    "mask": 2,
+    "faults": 1,
+    "eager": false,
+    "time": 16,
+    "bytes": 1236
+  },
+  {
+    "workers": 2,
+    "memory": 3,
+    "mask": 2,
+    "faults": 1,
+    "eager": true,
+    "time": 35,
+    "bytes": 4224
+  },
+  {
+    "workers": 2,
+    "memory": 3,
+    "mask": 3,
+    "faults": 2,
+    "eager": false,
+    "time": 24,
+    "bytes": 2232
+  },
+  {
+    "workers": 2,
+    "memory": 3,
+    "mask": 3,
+    "faults": 2,
+    "eager": true,
+    "time": 35,
+    "bytes": 4224
+  },
+  {
+    "workers": 2,
+    "memory": 3,
+    "mask": 4,
+    "faults": 1,
+    "eager": false,
+    "time": 16,
+    "bytes": 1236
+  },
+  {
+    "workers": 2,
+    "memory": 3,
+    "mask": 4,
+    "faults": 1,
+    "eager": true,
+    "time": 35,
+    "bytes": 4224
+  },
+  {
+    "workers": 2,
+    "memory": 3,
+    "mask": 5,
+    "faults": 2,
+    "eager": false,
+    "time": 24,
+    "bytes": 2232
+  },
+  {
+    "workers": 2,
+    "memory": 3,
+    "mask": 5,
+    "faults": 2,
+    "eager": true,
+    "time": 35,
+    "bytes": 4224
+  },
+  {
+    "workers": 2,
+    "memory": 3,
+    "mask": 6,
+    "faults": 2,
+    "eager": false,
+    "time": 24,
+    "bytes": 2232
+  },
+  {
+    "workers": 2,
+    "memory": 3,
+    "mask": 6,
+    "faults": 2,
+    "eager": true,
+    "time": 35,
+    "bytes": 4224
+  },
+  {
+    "workers": 2,
+    "memory": 3,
+    "mask": 7,
+    "faults": 3,
+    "eager": false,
+    "time": 32,
+    "bytes": 3228
+  },
+  {
+    "workers": 2,
+    "memory": 3,
+    "mask": 7,
+    "faults": 3,
+    "eager": true,
+    "time": 35,
+    "bytes": 4224
+  },
+  {
+    "workers": 2,
+    "memory": 3,
+    "mask": 8,
+    "faults": 1,
+    "eager": false,
+    "time": 16,
+    "bytes": 1236
+  },
+  {
+    "workers": 2,
+    "memory": 3,
+    "mask": 8,
+    "faults": 1,
+    "eager": true,
+    "time": 35,
+    "bytes": 4224
+  },
+  {
+    "workers": 2,
+    "memory": 3,
+    "mask": 9,
+    "faults": 2,
+    "eager": false,
+    "time": 24,
+    "bytes": 2232
+  },
+  {
+    "workers": 2,
+    "memory": 3,
+    "mask": 9,
+    "faults": 2,
+    "eager": true,
+    "time": 35,
+    "bytes": 4224
+  },
+  {
+    "workers": 2,
+    "memory": 3,
+    "mask": 10,
+    "faults": 2,
+    "eager": false,
+    "time": 24,
+    "bytes": 2232
+  },
+  {
+    "workers": 2,
+    "memory": 3,
+    "mask": 10,
+    "faults": 2,
+    "eager": true,
+    "time": 35,
+    "bytes": 4224
+  },
+  {
+    "workers": 2,
+    "memory": 3,
+    "mask": 11,
+    "faults": 3,
+    "eager": false,
+    "time": 32,
+    "bytes": 3228
+  },
+  {
+    "workers": 2,
+    "memory": 3,
+    "mask": 11,
+    "faults": 3,
+    "eager": true,
+    "time": 35,
+    "bytes": 4224
+  },
+  {
+    "workers": 2,
+    "memory": 3,
+    "mask": 12,
+    "faults": 2,
+    "eager": false,
+    "time": 24,
+    "bytes": 2232
+  },
+  {
+    "workers": 2,
+    "memory": 3,
+    "mask": 12,
+    "faults": 2,
+    "eager": true,
+    "time": 35,
+    "bytes": 4224
+  },
+  {
+    "workers": 2,
+    "memory": 3,
+    "mask": 13,
+    "faults": 3,
+    "eager": false,
+    "time": 32,
+    "bytes": 3228
+  },
+  {
+    "workers": 2,
+    "memory": 3,
+    "mask": 13,
+    "faults": 3,
+    "eager": true,
+    "time": 35,
+    "bytes": 4224
+  },
+  {
+    "workers": 2,
+    "memory": 3,
+    "mask": 14,
+    "faults": 3,
+    "eager": false,
+    "time": 32,
+    "bytes": 3228
+  },
+  {
+    "workers": 2,
+    "memory": 3,
+    "mask": 14,
+    "faults": 3,
+    "eager": true,
+    "time": 35,
+    "bytes": 4224
+  },
+  {
+    "workers": 2,
+    "memory": 3,
+    "mask": 15,
+    "faults": 4,
+    "eager": false,
+    "time": 40,
+    "bytes": 4224
+  },
+  {
+    "workers": 2,
+    "memory": 3,
+    "mask": 15,
+    "faults": 4,
+    "eager": true,
+    "time": 35,
+    "bytes": 4224
+  },
+  {
+    "workers": 2,
+    "memory": 5,
+    "mask": 0,
+    "faults": 0,
+    "eager": false,
+    "time": 9,
+    "bytes": 240
+  },
+  {
+    "workers": 2,
+    "memory": 5,
+    "mask": 0,
+    "faults": 0,
+    "eager": true,
+    "time": 25,
+    "bytes": 4224
+  },
+  {
+    "workers": 2,
+    "memory": 5,
+    "mask": 1,
+    "faults": 1,
+    "eager": false,
+    "time": 16,
+    "bytes": 1236
+  },
+  {
+    "workers": 2,
+    "memory": 5,
+    "mask": 1,
+    "faults": 1,
+    "eager": true,
+    "time": 25,
+    "bytes": 4224
+  },
+  {
+    "workers": 2,
+    "memory": 5,
+    "mask": 2,
+    "faults": 1,
+    "eager": false,
+    "time": 16,
+    "bytes": 1236
+  },
+  {
+    "workers": 2,
+    "memory": 5,
+    "mask": 2,
+    "faults": 1,
+    "eager": true,
+    "time": 25,
+    "bytes": 4224
+  },
+  {
+    "workers": 2,
+    "memory": 5,
+    "mask": 3,
+    "faults": 2,
+    "eager": false,
+    "time": 21,
+    "bytes": 2232
+  },
+  {
+    "workers": 2,
+    "memory": 5,
+    "mask": 3,
+    "faults": 2,
+    "eager": true,
+    "time": 25,
+    "bytes": 4224
+  },
+  {
+    "workers": 2,
+    "memory": 5,
+    "mask": 4,
+    "faults": 1,
+    "eager": false,
+    "time": 16,
+    "bytes": 1236
+  },
+  {
+    "workers": 2,
+    "memory": 5,
+    "mask": 4,
+    "faults": 1,
+    "eager": true,
+    "time": 25,
+    "bytes": 4224
+  },
+  {
+    "workers": 2,
+    "memory": 5,
+    "mask": 5,
+    "faults": 2,
+    "eager": false,
+    "time": 21,
+    "bytes": 2232
+  },
+  {
+    "workers": 2,
+    "memory": 5,
+    "mask": 5,
+    "faults": 2,
+    "eager": true,
+    "time": 25,
+    "bytes": 4224
+  },
+  {
+    "workers": 2,
+    "memory": 5,
+    "mask": 6,
+    "faults": 2,
+    "eager": false,
+    "time": 21,
+    "bytes": 2232
+  },
+  {
+    "workers": 2,
+    "memory": 5,
+    "mask": 6,
+    "faults": 2,
+    "eager": true,
+    "time": 25,
+    "bytes": 4224
+  },
+  {
+    "workers": 2,
+    "memory": 5,
+    "mask": 7,
+    "faults": 3,
+    "eager": false,
+    "time": 26,
+    "bytes": 3228
+  },
+  {
+    "workers": 2,
+    "memory": 5,
+    "mask": 7,
+    "faults": 3,
+    "eager": true,
+    "time": 25,
+    "bytes": 4224
+  },
+  {
+    "workers": 2,
+    "memory": 5,
+    "mask": 8,
+    "faults": 1,
+    "eager": false,
+    "time": 16,
+    "bytes": 1236
+  },
+  {
+    "workers": 2,
+    "memory": 5,
+    "mask": 8,
+    "faults": 1,
+    "eager": true,
+    "time": 25,
+    "bytes": 4224
+  },
+  {
+    "workers": 2,
+    "memory": 5,
+    "mask": 9,
+    "faults": 2,
+    "eager": false,
+    "time": 21,
+    "bytes": 2232
+  },
+  {
+    "workers": 2,
+    "memory": 5,
+    "mask": 9,
+    "faults": 2,
+    "eager": true,
+    "time": 25,
+    "bytes": 4224
+  },
+  {
+    "workers": 2,
+    "memory": 5,
+    "mask": 10,
+    "faults": 2,
+    "eager": false,
+    "time": 21,
+    "bytes": 2232
+  },
+  {
+    "workers": 2,
+    "memory": 5,
+    "mask": 10,
+    "faults": 2,
+    "eager": true,
+    "time": 25,
+    "bytes": 4224
+  },
+  {
+    "workers": 2,
+    "memory": 5,
+    "mask": 11,
+    "faults": 3,
+    "eager": false,
+    "time": 26,
+    "bytes": 3228
+  },
+  {
+    "workers": 2,
+    "memory": 5,
+    "mask": 11,
+    "faults": 3,
+    "eager": true,
+    "time": 25,
+    "bytes": 4224
+  },
+  {
+    "workers": 2,
+    "memory": 5,
+    "mask": 12,
+    "faults": 2,
+    "eager": false,
+    "time": 21,
+    "bytes": 2232
+  },
+  {
+    "workers": 2,
+    "memory": 5,
+    "mask": 12,
+    "faults": 2,
+    "eager": true,
+    "time": 25,
+    "bytes": 4224
+  },
+  {
+    "workers": 2,
+    "memory": 5,
+    "mask": 13,
+    "faults": 3,
+    "eager": false,
+    "time": 26,
+    "bytes": 3228
+  },
+  {
+    "workers": 2,
+    "memory": 5,
+    "mask": 13,
+    "faults": 3,
+    "eager": true,
+    "time": 25,
+    "bytes": 4224
+  },
+  {
+    "workers": 2,
+    "memory": 5,
+    "mask": 14,
+    "faults": 3,
+    "eager": false,
+    "time": 26,
+    "bytes": 3228
+  },
+  {
+    "workers": 2,
+    "memory": 5,
+    "mask": 14,
+    "faults": 3,
+    "eager": true,
+    "time": 25,
+    "bytes": 4224
+  },
+  {
+    "workers": 2,
+    "memory": 5,
+    "mask": 15,
+    "faults": 4,
+    "eager": false,
+    "time": 31,
+    "bytes": 4224
+  },
+  {
+    "workers": 2,
+    "memory": 5,
+    "mask": 15,
+    "faults": 4,
+    "eager": true,
+    "time": 25,
+    "bytes": 4224
+  },
+  {
+    "workers": 2,
+    "memory": 8,
+    "mask": 0,
+    "faults": 0,
+    "eager": false,
+    "time": 9,
+    "bytes": 240
+  },
+  {
+    "workers": 2,
+    "memory": 8,
+    "mask": 0,
+    "faults": 0,
+    "eager": true,
+    "time": 25,
+    "bytes": 4224
+  },
+  {
+    "workers": 2,
+    "memory": 8,
+    "mask": 1,
+    "faults": 1,
+    "eager": false,
+    "time": 16,
+    "bytes": 1236
+  },
+  {
+    "workers": 2,
+    "memory": 8,
+    "mask": 1,
+    "faults": 1,
+    "eager": true,
+    "time": 25,
+    "bytes": 4224
+  },
+  {
+    "workers": 2,
+    "memory": 8,
+    "mask": 2,
+    "faults": 1,
+    "eager": false,
+    "time": 16,
+    "bytes": 1236
+  },
+  {
+    "workers": 2,
+    "memory": 8,
+    "mask": 2,
+    "faults": 1,
+    "eager": true,
+    "time": 25,
+    "bytes": 4224
+  },
+  {
+    "workers": 2,
+    "memory": 8,
+    "mask": 3,
+    "faults": 2,
+    "eager": false,
+    "time": 17,
+    "bytes": 2232
+  },
+  {
+    "workers": 2,
+    "memory": 8,
+    "mask": 3,
+    "faults": 2,
+    "eager": true,
+    "time": 25,
+    "bytes": 4224
+  },
+  {
+    "workers": 2,
+    "memory": 8,
+    "mask": 4,
+    "faults": 1,
+    "eager": false,
+    "time": 16,
+    "bytes": 1236
+  },
+  {
+    "workers": 2,
+    "memory": 8,
+    "mask": 4,
+    "faults": 1,
+    "eager": true,
+    "time": 25,
+    "bytes": 4224
+  },
+  {
+    "workers": 2,
+    "memory": 8,
+    "mask": 5,
+    "faults": 2,
+    "eager": false,
+    "time": 17,
+    "bytes": 2232
+  },
+  {
+    "workers": 2,
+    "memory": 8,
+    "mask": 5,
+    "faults": 2,
+    "eager": true,
+    "time": 25,
+    "bytes": 4224
+  },
+  {
+    "workers": 2,
+    "memory": 8,
+    "mask": 6,
+    "faults": 2,
+    "eager": false,
+    "time": 17,
+    "bytes": 2232
+  },
+  {
+    "workers": 2,
+    "memory": 8,
+    "mask": 6,
+    "faults": 2,
+    "eager": true,
+    "time": 25,
+    "bytes": 4224
+  },
+  {
+    "workers": 2,
+    "memory": 8,
+    "mask": 7,
+    "faults": 3,
+    "eager": false,
+    "time": 21,
+    "bytes": 3228
+  },
+  {
+    "workers": 2,
+    "memory": 8,
+    "mask": 7,
+    "faults": 3,
+    "eager": true,
+    "time": 25,
+    "bytes": 4224
+  },
+  {
+    "workers": 2,
+    "memory": 8,
+    "mask": 8,
+    "faults": 1,
+    "eager": false,
+    "time": 16,
+    "bytes": 1236
+  },
+  {
+    "workers": 2,
+    "memory": 8,
+    "mask": 8,
+    "faults": 1,
+    "eager": true,
+    "time": 25,
+    "bytes": 4224
+  },
+  {
+    "workers": 2,
+    "memory": 8,
+    "mask": 9,
+    "faults": 2,
+    "eager": false,
+    "time": 17,
+    "bytes": 2232
+  },
+  {
+    "workers": 2,
+    "memory": 8,
+    "mask": 9,
+    "faults": 2,
+    "eager": true,
+    "time": 25,
+    "bytes": 4224
+  },
+  {
+    "workers": 2,
+    "memory": 8,
+    "mask": 10,
+    "faults": 2,
+    "eager": false,
+    "time": 17,
+    "bytes": 2232
+  },
+  {
+    "workers": 2,
+    "memory": 8,
+    "mask": 10,
+    "faults": 2,
+    "eager": true,
+    "time": 25,
+    "bytes": 4224
+  },
+  {
+    "workers": 2,
+    "memory": 8,
+    "mask": 11,
+    "faults": 3,
+    "eager": false,
+    "time": 21,
+    "bytes": 3228
+  },
+  {
+    "workers": 2,
+    "memory": 8,
+    "mask": 11,
+    "faults": 3,
+    "eager": true,
+    "time": 25,
+    "bytes": 4224
+  },
+  {
+    "workers": 2,
+    "memory": 8,
+    "mask": 12,
+    "faults": 2,
+    "eager": false,
+    "time": 17,
+    "bytes": 2232
+  },
+  {
+    "workers": 2,
+    "memory": 8,
+    "mask": 12,
+    "faults": 2,
+    "eager": true,
+    "time": 25,
+    "bytes": 4224
+  },
+  {
+    "workers": 2,
+    "memory": 8,
+    "mask": 13,
+    "faults": 3,
+    "eager": false,
+    "time": 21,
+    "bytes": 3228
+  },
+  {
+    "workers": 2,
+    "memory": 8,
+    "mask": 13,
+    "faults": 3,
+    "eager": true,
+    "time": 25,
+    "bytes": 4224
+  },
+  {
+    "workers": 2,
+    "memory": 8,
+    "mask": 14,
+    "faults": 3,
+    "eager": false,
+    "time": 21,
+    "bytes": 3228
+  },
+  {
+    "workers": 2,
+    "memory": 8,
+    "mask": 14,
+    "faults": 3,
+    "eager": true,
+    "time": 25,
+    "bytes": 4224
+  },
+  {
+    "workers": 2,
+    "memory": 8,
+    "mask": 15,
+    "faults": 4,
+    "eager": false,
+    "time": 25,
+    "bytes": 4224
+  },
+  {
+    "workers": 2,
+    "memory": 8,
+    "mask": 15,
+    "faults": 4,
+    "eager": true,
+    "time": 25,
+    "bytes": 4224
+  },
+  {
+    "workers": 2,
+    "memory": 12,
+    "mask": 0,
+    "faults": 0,
+    "eager": false,
+    "time": 9,
+    "bytes": 240
+  },
+  {
+    "workers": 2,
+    "memory": 12,
+    "mask": 0,
+    "faults": 0,
+    "eager": true,
+    "time": 25,
+    "bytes": 4224
+  },
+  {
+    "workers": 2,
+    "memory": 12,
+    "mask": 1,
+    "faults": 1,
+    "eager": false,
+    "time": 16,
+    "bytes": 1236
+  },
+  {
+    "workers": 2,
+    "memory": 12,
+    "mask": 1,
+    "faults": 1,
+    "eager": true,
+    "time": 25,
+    "bytes": 4224
+  },
+  {
+    "workers": 2,
+    "memory": 12,
+    "mask": 2,
+    "faults": 1,
+    "eager": false,
+    "time": 16,
+    "bytes": 1236
+  },
+  {
+    "workers": 2,
+    "memory": 12,
+    "mask": 2,
+    "faults": 1,
+    "eager": true,
+    "time": 25,
+    "bytes": 4224
+  },
+  {
+    "workers": 2,
+    "memory": 12,
+    "mask": 3,
+    "faults": 2,
+    "eager": false,
+    "time": 17,
+    "bytes": 2232
+  },
+  {
+    "workers": 2,
+    "memory": 12,
+    "mask": 3,
+    "faults": 2,
+    "eager": true,
+    "time": 25,
+    "bytes": 4224
+  },
+  {
+    "workers": 2,
+    "memory": 12,
+    "mask": 4,
+    "faults": 1,
+    "eager": false,
+    "time": 16,
+    "bytes": 1236
+  },
+  {
+    "workers": 2,
+    "memory": 12,
+    "mask": 4,
+    "faults": 1,
+    "eager": true,
+    "time": 25,
+    "bytes": 4224
+  },
+  {
+    "workers": 2,
+    "memory": 12,
+    "mask": 5,
+    "faults": 2,
+    "eager": false,
+    "time": 17,
+    "bytes": 2232
+  },
+  {
+    "workers": 2,
+    "memory": 12,
+    "mask": 5,
+    "faults": 2,
+    "eager": true,
+    "time": 25,
+    "bytes": 4224
+  },
+  {
+    "workers": 2,
+    "memory": 12,
+    "mask": 6,
+    "faults": 2,
+    "eager": false,
+    "time": 17,
+    "bytes": 2232
+  },
+  {
+    "workers": 2,
+    "memory": 12,
+    "mask": 6,
+    "faults": 2,
+    "eager": true,
+    "time": 25,
+    "bytes": 4224
+  },
+  {
+    "workers": 2,
+    "memory": 12,
+    "mask": 7,
+    "faults": 3,
+    "eager": false,
+    "time": 21,
+    "bytes": 3228
+  },
+  {
+    "workers": 2,
+    "memory": 12,
+    "mask": 7,
+    "faults": 3,
+    "eager": true,
+    "time": 25,
+    "bytes": 4224
+  },
+  {
+    "workers": 2,
+    "memory": 12,
+    "mask": 8,
+    "faults": 1,
+    "eager": false,
+    "time": 16,
+    "bytes": 1236
+  },
+  {
+    "workers": 2,
+    "memory": 12,
+    "mask": 8,
+    "faults": 1,
+    "eager": true,
+    "time": 25,
+    "bytes": 4224
+  },
+  {
+    "workers": 2,
+    "memory": 12,
+    "mask": 9,
+    "faults": 2,
+    "eager": false,
+    "time": 17,
+    "bytes": 2232
+  },
+  {
+    "workers": 2,
+    "memory": 12,
+    "mask": 9,
+    "faults": 2,
+    "eager": true,
+    "time": 25,
+    "bytes": 4224
+  },
+  {
+    "workers": 2,
+    "memory": 12,
+    "mask": 10,
+    "faults": 2,
+    "eager": false,
+    "time": 17,
+    "bytes": 2232
+  },
+  {
+    "workers": 2,
+    "memory": 12,
+    "mask": 10,
+    "faults": 2,
+    "eager": true,
+    "time": 25,
+    "bytes": 4224
+  },
+  {
+    "workers": 2,
+    "memory": 12,
+    "mask": 11,
+    "faults": 3,
+    "eager": false,
+    "time": 21,
+    "bytes": 3228
+  },
+  {
+    "workers": 2,
+    "memory": 12,
+    "mask": 11,
+    "faults": 3,
+    "eager": true,
+    "time": 25,
+    "bytes": 4224
+  },
+  {
+    "workers": 2,
+    "memory": 12,
+    "mask": 12,
+    "faults": 2,
+    "eager": false,
+    "time": 17,
+    "bytes": 2232
+  },
+  {
+    "workers": 2,
+    "memory": 12,
+    "mask": 12,
+    "faults": 2,
+    "eager": true,
+    "time": 25,
+    "bytes": 4224
+  },
+  {
+    "workers": 2,
+    "memory": 12,
+    "mask": 13,
+    "faults": 3,
+    "eager": false,
+    "time": 21,
+    "bytes": 3228
+  },
+  {
+    "workers": 2,
+    "memory": 12,
+    "mask": 13,
+    "faults": 3,
+    "eager": true,
+    "time": 25,
+    "bytes": 4224
+  },
+  {
+    "workers": 2,
+    "memory": 12,
+    "mask": 14,
+    "faults": 3,
+    "eager": false,
+    "time": 21,
+    "bytes": 3228
+  },
+  {
+    "workers": 2,
+    "memory": 12,
+    "mask": 14,
+    "faults": 3,
+    "eager": true,
+    "time": 25,
+    "bytes": 4224
+  },
+  {
+    "workers": 2,
+    "memory": 12,
+    "mask": 15,
+    "faults": 4,
+    "eager": false,
+    "time": 25,
+    "bytes": 4224
+  },
+  {
+    "workers": 2,
+    "memory": 12,
+    "mask": 15,
+    "faults": 4,
+    "eager": true,
+    "time": 25,
+    "bytes": 4224
+  },
+  {
+    "workers": 3,
+    "memory": 3,
+    "mask": 0,
+    "faults": 0,
+    "eager": false,
+    "time": 7,
+    "bytes": 240
+  },
+  {
+    "workers": 3,
+    "memory": 3,
+    "mask": 0,
+    "faults": 0,
+    "eager": true,
+    "time": 35,
+    "bytes": 4224
+  },
+  {
+    "workers": 3,
+    "memory": 3,
+    "mask": 1,
+    "faults": 1,
+    "eager": false,
+    "time": 15,
+    "bytes": 1236
+  },
+  {
+    "workers": 3,
+    "memory": 3,
+    "mask": 1,
+    "faults": 1,
+    "eager": true,
+    "time": 35,
+    "bytes": 4224
+  },
+  {
+    "workers": 3,
+    "memory": 3,
+    "mask": 2,
+    "faults": 1,
+    "eager": false,
+    "time": 15,
+    "bytes": 1236
+  },
+  {
+    "workers": 3,
+    "memory": 3,
+    "mask": 2,
+    "faults": 1,
+    "eager": true,
+    "time": 35,
+    "bytes": 4224
+  },
+  {
+    "workers": 3,
+    "memory": 3,
+    "mask": 3,
+    "faults": 2,
+    "eager": false,
+    "time": 23,
+    "bytes": 2232
+  },
+  {
+    "workers": 3,
+    "memory": 3,
+    "mask": 3,
+    "faults": 2,
+    "eager": true,
+    "time": 35,
+    "bytes": 4224
+  },
+  {
+    "workers": 3,
+    "memory": 3,
+    "mask": 4,
+    "faults": 1,
+    "eager": false,
+    "time": 15,
+    "bytes": 1236
+  },
+  {
+    "workers": 3,
+    "memory": 3,
+    "mask": 4,
+    "faults": 1,
+    "eager": true,
+    "time": 35,
+    "bytes": 4224
+  },
+  {
+    "workers": 3,
+    "memory": 3,
+    "mask": 5,
+    "faults": 2,
+    "eager": false,
+    "time": 23,
+    "bytes": 2232
+  },
+  {
+    "workers": 3,
+    "memory": 3,
+    "mask": 5,
+    "faults": 2,
+    "eager": true,
+    "time": 35,
+    "bytes": 4224
+  },
+  {
+    "workers": 3,
+    "memory": 3,
+    "mask": 6,
+    "faults": 2,
+    "eager": false,
+    "time": 23,
+    "bytes": 2232
+  },
+  {
+    "workers": 3,
+    "memory": 3,
+    "mask": 6,
+    "faults": 2,
+    "eager": true,
+    "time": 35,
+    "bytes": 4224
+  },
+  {
+    "workers": 3,
+    "memory": 3,
+    "mask": 7,
+    "faults": 3,
+    "eager": false,
+    "time": 31,
+    "bytes": 3228
+  },
+  {
+    "workers": 3,
+    "memory": 3,
+    "mask": 7,
+    "faults": 3,
+    "eager": true,
+    "time": 35,
+    "bytes": 4224
+  },
+  {
+    "workers": 3,
+    "memory": 3,
+    "mask": 8,
+    "faults": 1,
+    "eager": false,
+    "time": 15,
+    "bytes": 1236
+  },
+  {
+    "workers": 3,
+    "memory": 3,
+    "mask": 8,
+    "faults": 1,
+    "eager": true,
+    "time": 35,
+    "bytes": 4224
+  },
+  {
+    "workers": 3,
+    "memory": 3,
+    "mask": 9,
+    "faults": 2,
+    "eager": false,
+    "time": 23,
+    "bytes": 2232
+  },
+  {
+    "workers": 3,
+    "memory": 3,
+    "mask": 9,
+    "faults": 2,
+    "eager": true,
+    "time": 35,
+    "bytes": 4224
+  },
+  {
+    "workers": 3,
+    "memory": 3,
+    "mask": 10,
+    "faults": 2,
+    "eager": false,
+    "time": 23,
+    "bytes": 2232
+  },
+  {
+    "workers": 3,
+    "memory": 3,
+    "mask": 10,
+    "faults": 2,
+    "eager": true,
+    "time": 35,
+    "bytes": 4224
+  },
+  {
+    "workers": 3,
+    "memory": 3,
+    "mask": 11,
+    "faults": 3,
+    "eager": false,
+    "time": 31,
+    "bytes": 3228
+  },
+  {
+    "workers": 3,
+    "memory": 3,
+    "mask": 11,
+    "faults": 3,
+    "eager": true,
+    "time": 35,
+    "bytes": 4224
+  },
+  {
+    "workers": 3,
+    "memory": 3,
+    "mask": 12,
+    "faults": 2,
+    "eager": false,
+    "time": 23,
+    "bytes": 2232
+  },
+  {
+    "workers": 3,
+    "memory": 3,
+    "mask": 12,
+    "faults": 2,
+    "eager": true,
+    "time": 35,
+    "bytes": 4224
+  },
+  {
+    "workers": 3,
+    "memory": 3,
+    "mask": 13,
+    "faults": 3,
+    "eager": false,
+    "time": 31,
+    "bytes": 3228
+  },
+  {
+    "workers": 3,
+    "memory": 3,
+    "mask": 13,
+    "faults": 3,
+    "eager": true,
+    "time": 35,
+    "bytes": 4224
+  },
+  {
+    "workers": 3,
+    "memory": 3,
+    "mask": 14,
+    "faults": 3,
+    "eager": false,
+    "time": 31,
+    "bytes": 3228
+  },
+  {
+    "workers": 3,
+    "memory": 3,
+    "mask": 14,
+    "faults": 3,
+    "eager": true,
+    "time": 35,
+    "bytes": 4224
+  },
+  {
+    "workers": 3,
+    "memory": 3,
+    "mask": 15,
+    "faults": 4,
+    "eager": false,
+    "time": 39,
+    "bytes": 4224
+  },
+  {
+    "workers": 3,
+    "memory": 3,
+    "mask": 15,
+    "faults": 4,
+    "eager": true,
+    "time": 35,
+    "bytes": 4224
+  },
+  {
+    "workers": 3,
+    "memory": 5,
+    "mask": 0,
+    "faults": 0,
+    "eager": false,
+    "time": 7,
+    "bytes": 240
+  },
+  {
+    "workers": 3,
+    "memory": 5,
+    "mask": 0,
+    "faults": 0,
+    "eager": true,
+    "time": 25,
+    "bytes": 4224
+  },
+  {
+    "workers": 3,
+    "memory": 5,
+    "mask": 1,
+    "faults": 1,
+    "eager": false,
+    "time": 13,
+    "bytes": 1236
+  },
+  {
+    "workers": 3,
+    "memory": 5,
+    "mask": 1,
+    "faults": 1,
+    "eager": true,
+    "time": 25,
+    "bytes": 4224
+  },
+  {
+    "workers": 3,
+    "memory": 5,
+    "mask": 2,
+    "faults": 1,
+    "eager": false,
+    "time": 13,
+    "bytes": 1236
+  },
+  {
+    "workers": 3,
+    "memory": 5,
+    "mask": 2,
+    "faults": 1,
+    "eager": true,
+    "time": 25,
+    "bytes": 4224
+  },
+  {
+    "workers": 3,
+    "memory": 5,
+    "mask": 3,
+    "faults": 2,
+    "eager": false,
+    "time": 18,
+    "bytes": 2232
+  },
+  {
+    "workers": 3,
+    "memory": 5,
+    "mask": 3,
+    "faults": 2,
+    "eager": true,
+    "time": 25,
+    "bytes": 4224
+  },
+  {
+    "workers": 3,
+    "memory": 5,
+    "mask": 4,
+    "faults": 1,
+    "eager": false,
+    "time": 14,
+    "bytes": 1236
+  },
+  {
+    "workers": 3,
+    "memory": 5,
+    "mask": 4,
+    "faults": 1,
+    "eager": true,
+    "time": 25,
+    "bytes": 4224
+  },
+  {
+    "workers": 3,
+    "memory": 5,
+    "mask": 5,
+    "faults": 2,
+    "eager": false,
+    "time": 18,
+    "bytes": 2232
+  },
+  {
+    "workers": 3,
+    "memory": 5,
+    "mask": 5,
+    "faults": 2,
+    "eager": true,
+    "time": 25,
+    "bytes": 4224
+  },
+  {
+    "workers": 3,
+    "memory": 5,
+    "mask": 6,
+    "faults": 2,
+    "eager": false,
+    "time": 18,
+    "bytes": 2232
+  },
+  {
+    "workers": 3,
+    "memory": 5,
+    "mask": 6,
+    "faults": 2,
+    "eager": true,
+    "time": 25,
+    "bytes": 4224
+  },
+  {
+    "workers": 3,
+    "memory": 5,
+    "mask": 7,
+    "faults": 3,
+    "eager": false,
+    "time": 23,
+    "bytes": 3228
+  },
+  {
+    "workers": 3,
+    "memory": 5,
+    "mask": 7,
+    "faults": 3,
+    "eager": true,
+    "time": 25,
+    "bytes": 4224
+  },
+  {
+    "workers": 3,
+    "memory": 5,
+    "mask": 8,
+    "faults": 1,
+    "eager": false,
+    "time": 15,
+    "bytes": 1236
+  },
+  {
+    "workers": 3,
+    "memory": 5,
+    "mask": 8,
+    "faults": 1,
+    "eager": true,
+    "time": 25,
+    "bytes": 4224
+  },
+  {
+    "workers": 3,
+    "memory": 5,
+    "mask": 9,
+    "faults": 2,
+    "eager": false,
+    "time": 18,
+    "bytes": 2232
+  },
+  {
+    "workers": 3,
+    "memory": 5,
+    "mask": 9,
+    "faults": 2,
+    "eager": true,
+    "time": 25,
+    "bytes": 4224
+  },
+  {
+    "workers": 3,
+    "memory": 5,
+    "mask": 10,
+    "faults": 2,
+    "eager": false,
+    "time": 18,
+    "bytes": 2232
+  },
+  {
+    "workers": 3,
+    "memory": 5,
+    "mask": 10,
+    "faults": 2,
+    "eager": true,
+    "time": 25,
+    "bytes": 4224
+  },
+  {
+    "workers": 3,
+    "memory": 5,
+    "mask": 11,
+    "faults": 3,
+    "eager": false,
+    "time": 23,
+    "bytes": 3228
+  },
+  {
+    "workers": 3,
+    "memory": 5,
+    "mask": 11,
+    "faults": 3,
+    "eager": true,
+    "time": 25,
+    "bytes": 4224
+  },
+  {
+    "workers": 3,
+    "memory": 5,
+    "mask": 12,
+    "faults": 2,
+    "eager": false,
+    "time": 19,
+    "bytes": 2232
+  },
+  {
+    "workers": 3,
+    "memory": 5,
+    "mask": 12,
+    "faults": 2,
+    "eager": true,
+    "time": 25,
+    "bytes": 4224
+  },
+  {
+    "workers": 3,
+    "memory": 5,
+    "mask": 13,
+    "faults": 3,
+    "eager": false,
+    "time": 23,
+    "bytes": 3228
+  },
+  {
+    "workers": 3,
+    "memory": 5,
+    "mask": 13,
+    "faults": 3,
+    "eager": true,
+    "time": 25,
+    "bytes": 4224
+  },
+  {
+    "workers": 3,
+    "memory": 5,
+    "mask": 14,
+    "faults": 3,
+    "eager": false,
+    "time": 23,
+    "bytes": 3228
+  },
+  {
+    "workers": 3,
+    "memory": 5,
+    "mask": 14,
+    "faults": 3,
+    "eager": true,
+    "time": 25,
+    "bytes": 4224
+  },
+  {
+    "workers": 3,
+    "memory": 5,
+    "mask": 15,
+    "faults": 4,
+    "eager": false,
+    "time": 28,
+    "bytes": 4224
+  },
+  {
+    "workers": 3,
+    "memory": 5,
+    "mask": 15,
+    "faults": 4,
+    "eager": true,
+    "time": 25,
+    "bytes": 4224
+  },
+  {
+    "workers": 3,
+    "memory": 8,
+    "mask": 0,
+    "faults": 0,
+    "eager": false,
+    "time": 7,
+    "bytes": 240
+  },
+  {
+    "workers": 3,
+    "memory": 8,
+    "mask": 0,
+    "faults": 0,
+    "eager": true,
+    "time": 17,
+    "bytes": 4224
+  },
+  {
+    "workers": 3,
+    "memory": 8,
+    "mask": 1,
+    "faults": 1,
+    "eager": false,
+    "time": 13,
+    "bytes": 1236
+  },
+  {
+    "workers": 3,
+    "memory": 8,
+    "mask": 1,
+    "faults": 1,
+    "eager": true,
+    "time": 17,
+    "bytes": 4224
+  },
+  {
+    "workers": 3,
+    "memory": 8,
+    "mask": 2,
+    "faults": 1,
+    "eager": false,
+    "time": 13,
+    "bytes": 1236
+  },
+  {
+    "workers": 3,
+    "memory": 8,
+    "mask": 2,
+    "faults": 1,
+    "eager": true,
+    "time": 17,
+    "bytes": 4224
+  },
+  {
+    "workers": 3,
+    "memory": 8,
+    "mask": 3,
+    "faults": 2,
+    "eager": false,
+    "time": 14,
+    "bytes": 2232
+  },
+  {
+    "workers": 3,
+    "memory": 8,
+    "mask": 3,
+    "faults": 2,
+    "eager": true,
+    "time": 17,
+    "bytes": 4224
+  },
+  {
+    "workers": 3,
+    "memory": 8,
+    "mask": 4,
+    "faults": 1,
+    "eager": false,
+    "time": 14,
+    "bytes": 1236
+  },
+  {
+    "workers": 3,
+    "memory": 8,
+    "mask": 4,
+    "faults": 1,
+    "eager": true,
+    "time": 17,
+    "bytes": 4224
+  },
+  {
+    "workers": 3,
+    "memory": 8,
+    "mask": 5,
+    "faults": 2,
+    "eager": false,
+    "time": 14,
+    "bytes": 2232
+  },
+  {
+    "workers": 3,
+    "memory": 8,
+    "mask": 5,
+    "faults": 2,
+    "eager": true,
+    "time": 17,
+    "bytes": 4224
+  },
+  {
+    "workers": 3,
+    "memory": 8,
+    "mask": 6,
+    "faults": 2,
+    "eager": false,
+    "time": 14,
+    "bytes": 2232
+  },
+  {
+    "workers": 3,
+    "memory": 8,
+    "mask": 6,
+    "faults": 2,
+    "eager": true,
+    "time": 17,
+    "bytes": 4224
+  },
+  {
+    "workers": 3,
+    "memory": 8,
+    "mask": 7,
+    "faults": 3,
+    "eager": false,
+    "time": 18,
+    "bytes": 3228
+  },
+  {
+    "workers": 3,
+    "memory": 8,
+    "mask": 7,
+    "faults": 3,
+    "eager": true,
+    "time": 17,
+    "bytes": 4224
+  },
+  {
+    "workers": 3,
+    "memory": 8,
+    "mask": 8,
+    "faults": 1,
+    "eager": false,
+    "time": 15,
+    "bytes": 1236
+  },
+  {
+    "workers": 3,
+    "memory": 8,
+    "mask": 8,
+    "faults": 1,
+    "eager": true,
+    "time": 17,
+    "bytes": 4224
+  },
+  {
+    "workers": 3,
+    "memory": 8,
+    "mask": 9,
+    "faults": 2,
+    "eager": false,
+    "time": 15,
+    "bytes": 2232
+  },
+  {
+    "workers": 3,
+    "memory": 8,
+    "mask": 9,
+    "faults": 2,
+    "eager": true,
+    "time": 17,
+    "bytes": 4224
+  },
+  {
+    "workers": 3,
+    "memory": 8,
+    "mask": 10,
+    "faults": 2,
+    "eager": false,
+    "time": 15,
+    "bytes": 2232
+  },
+  {
+    "workers": 3,
+    "memory": 8,
+    "mask": 10,
+    "faults": 2,
+    "eager": true,
+    "time": 17,
+    "bytes": 4224
+  },
+  {
+    "workers": 3,
+    "memory": 8,
+    "mask": 11,
+    "faults": 3,
+    "eager": false,
+    "time": 18,
+    "bytes": 3228
+  },
+  {
+    "workers": 3,
+    "memory": 8,
+    "mask": 11,
+    "faults": 3,
+    "eager": true,
+    "time": 17,
+    "bytes": 4224
+  },
+  {
+    "workers": 3,
+    "memory": 8,
+    "mask": 12,
+    "faults": 2,
+    "eager": false,
+    "time": 15,
+    "bytes": 2232
+  },
+  {
+    "workers": 3,
+    "memory": 8,
+    "mask": 12,
+    "faults": 2,
+    "eager": true,
+    "time": 17,
+    "bytes": 4224
+  },
+  {
+    "workers": 3,
+    "memory": 8,
+    "mask": 13,
+    "faults": 3,
+    "eager": false,
+    "time": 18,
+    "bytes": 3228
+  },
+  {
+    "workers": 3,
+    "memory": 8,
+    "mask": 13,
+    "faults": 3,
+    "eager": true,
+    "time": 17,
+    "bytes": 4224
+  },
+  {
+    "workers": 3,
+    "memory": 8,
+    "mask": 14,
+    "faults": 3,
+    "eager": false,
+    "time": 18,
+    "bytes": 3228
+  },
+  {
+    "workers": 3,
+    "memory": 8,
+    "mask": 14,
+    "faults": 3,
+    "eager": true,
+    "time": 17,
+    "bytes": 4224
+  },
+  {
+    "workers": 3,
+    "memory": 8,
+    "mask": 15,
+    "faults": 4,
+    "eager": false,
+    "time": 19,
+    "bytes": 4224
+  },
+  {
+    "workers": 3,
+    "memory": 8,
+    "mask": 15,
+    "faults": 4,
+    "eager": true,
+    "time": 17,
+    "bytes": 4224
+  },
+  {
+    "workers": 3,
+    "memory": 12,
+    "mask": 0,
+    "faults": 0,
+    "eager": false,
+    "time": 7,
+    "bytes": 240
+  },
+  {
+    "workers": 3,
+    "memory": 12,
+    "mask": 0,
+    "faults": 0,
+    "eager": true,
+    "time": 17,
+    "bytes": 4224
+  },
+  {
+    "workers": 3,
+    "memory": 12,
+    "mask": 1,
+    "faults": 1,
+    "eager": false,
+    "time": 13,
+    "bytes": 1236
+  },
+  {
+    "workers": 3,
+    "memory": 12,
+    "mask": 1,
+    "faults": 1,
+    "eager": true,
+    "time": 17,
+    "bytes": 4224
+  },
+  {
+    "workers": 3,
+    "memory": 12,
+    "mask": 2,
+    "faults": 1,
+    "eager": false,
+    "time": 13,
+    "bytes": 1236
+  },
+  {
+    "workers": 3,
+    "memory": 12,
+    "mask": 2,
+    "faults": 1,
+    "eager": true,
+    "time": 17,
+    "bytes": 4224
+  },
+  {
+    "workers": 3,
+    "memory": 12,
+    "mask": 3,
+    "faults": 2,
+    "eager": false,
+    "time": 14,
+    "bytes": 2232
+  },
+  {
+    "workers": 3,
+    "memory": 12,
+    "mask": 3,
+    "faults": 2,
+    "eager": true,
+    "time": 17,
+    "bytes": 4224
+  },
+  {
+    "workers": 3,
+    "memory": 12,
+    "mask": 4,
+    "faults": 1,
+    "eager": false,
+    "time": 14,
+    "bytes": 1236
+  },
+  {
+    "workers": 3,
+    "memory": 12,
+    "mask": 4,
+    "faults": 1,
+    "eager": true,
+    "time": 17,
+    "bytes": 4224
+  },
+  {
+    "workers": 3,
+    "memory": 12,
+    "mask": 5,
+    "faults": 2,
+    "eager": false,
+    "time": 14,
+    "bytes": 2232
+  },
+  {
+    "workers": 3,
+    "memory": 12,
+    "mask": 5,
+    "faults": 2,
+    "eager": true,
+    "time": 17,
+    "bytes": 4224
+  },
+  {
+    "workers": 3,
+    "memory": 12,
+    "mask": 6,
+    "faults": 2,
+    "eager": false,
+    "time": 14,
+    "bytes": 2232
+  },
+  {
+    "workers": 3,
+    "memory": 12,
+    "mask": 6,
+    "faults": 2,
+    "eager": true,
+    "time": 17,
+    "bytes": 4224
+  },
+  {
+    "workers": 3,
+    "memory": 12,
+    "mask": 7,
+    "faults": 3,
+    "eager": false,
+    "time": 15,
+    "bytes": 3228
+  },
+  {
+    "workers": 3,
+    "memory": 12,
+    "mask": 7,
+    "faults": 3,
+    "eager": true,
+    "time": 17,
+    "bytes": 4224
+  },
+  {
+    "workers": 3,
+    "memory": 12,
+    "mask": 8,
+    "faults": 1,
+    "eager": false,
+    "time": 15,
+    "bytes": 1236
+  },
+  {
+    "workers": 3,
+    "memory": 12,
+    "mask": 8,
+    "faults": 1,
+    "eager": true,
+    "time": 17,
+    "bytes": 4224
+  },
+  {
+    "workers": 3,
+    "memory": 12,
+    "mask": 9,
+    "faults": 2,
+    "eager": false,
+    "time": 15,
+    "bytes": 2232
+  },
+  {
+    "workers": 3,
+    "memory": 12,
+    "mask": 9,
+    "faults": 2,
+    "eager": true,
+    "time": 17,
+    "bytes": 4224
+  },
+  {
+    "workers": 3,
+    "memory": 12,
+    "mask": 10,
+    "faults": 2,
+    "eager": false,
+    "time": 15,
+    "bytes": 2232
+  },
+  {
+    "workers": 3,
+    "memory": 12,
+    "mask": 10,
+    "faults": 2,
+    "eager": true,
+    "time": 17,
+    "bytes": 4224
+  },
+  {
+    "workers": 3,
+    "memory": 12,
+    "mask": 11,
+    "faults": 3,
+    "eager": false,
+    "time": 15,
+    "bytes": 3228
+  },
+  {
+    "workers": 3,
+    "memory": 12,
+    "mask": 11,
+    "faults": 3,
+    "eager": true,
+    "time": 17,
+    "bytes": 4224
+  },
+  {
+    "workers": 3,
+    "memory": 12,
+    "mask": 12,
+    "faults": 2,
+    "eager": false,
+    "time": 15,
+    "bytes": 2232
+  },
+  {
+    "workers": 3,
+    "memory": 12,
+    "mask": 12,
+    "faults": 2,
+    "eager": true,
+    "time": 17,
+    "bytes": 4224
+  },
+  {
+    "workers": 3,
+    "memory": 12,
+    "mask": 13,
+    "faults": 3,
+    "eager": false,
+    "time": 15,
+    "bytes": 3228
+  },
+  {
+    "workers": 3,
+    "memory": 12,
+    "mask": 13,
+    "faults": 3,
+    "eager": true,
+    "time": 17,
+    "bytes": 4224
+  },
+  {
+    "workers": 3,
+    "memory": 12,
+    "mask": 14,
+    "faults": 3,
+    "eager": false,
+    "time": 15,
+    "bytes": 3228
+  },
+  {
+    "workers": 3,
+    "memory": 12,
+    "mask": 14,
+    "faults": 3,
+    "eager": true,
+    "time": 17,
+    "bytes": 4224
+  },
+  {
+    "workers": 3,
+    "memory": 12,
+    "mask": 15,
+    "faults": 4,
+    "eager": false,
+    "time": 18,
+    "bytes": 4224
+  },
+  {
+    "workers": 3,
+    "memory": 12,
+    "mask": 15,
+    "faults": 4,
+    "eager": true,
+    "time": 17,
+    "bytes": 4224
+  },
+  {
+    "workers": 4,
+    "memory": 3,
+    "mask": 0,
+    "faults": 0,
+    "eager": false,
+    "time": 7,
+    "bytes": 240
+  },
+  {
+    "workers": 4,
+    "memory": 3,
+    "mask": 0,
+    "faults": 0,
+    "eager": true,
+    "time": 35,
+    "bytes": 4224
+  },
+  {
+    "workers": 4,
+    "memory": 3,
+    "mask": 1,
+    "faults": 1,
+    "eager": false,
+    "time": 15,
+    "bytes": 1236
+  },
+  {
+    "workers": 4,
+    "memory": 3,
+    "mask": 1,
+    "faults": 1,
+    "eager": true,
+    "time": 35,
+    "bytes": 4224
+  },
+  {
+    "workers": 4,
+    "memory": 3,
+    "mask": 2,
+    "faults": 1,
+    "eager": false,
+    "time": 15,
+    "bytes": 1236
+  },
+  {
+    "workers": 4,
+    "memory": 3,
+    "mask": 2,
+    "faults": 1,
+    "eager": true,
+    "time": 35,
+    "bytes": 4224
+  },
+  {
+    "workers": 4,
+    "memory": 3,
+    "mask": 3,
+    "faults": 2,
+    "eager": false,
+    "time": 23,
+    "bytes": 2232
+  },
+  {
+    "workers": 4,
+    "memory": 3,
+    "mask": 3,
+    "faults": 2,
+    "eager": true,
+    "time": 35,
+    "bytes": 4224
+  },
+  {
+    "workers": 4,
+    "memory": 3,
+    "mask": 4,
+    "faults": 1,
+    "eager": false,
+    "time": 15,
+    "bytes": 1236
+  },
+  {
+    "workers": 4,
+    "memory": 3,
+    "mask": 4,
+    "faults": 1,
+    "eager": true,
+    "time": 35,
+    "bytes": 4224
+  },
+  {
+    "workers": 4,
+    "memory": 3,
+    "mask": 5,
+    "faults": 2,
+    "eager": false,
+    "time": 23,
+    "bytes": 2232
+  },
+  {
+    "workers": 4,
+    "memory": 3,
+    "mask": 5,
+    "faults": 2,
+    "eager": true,
+    "time": 35,
+    "bytes": 4224
+  },
+  {
+    "workers": 4,
+    "memory": 3,
+    "mask": 6,
+    "faults": 2,
+    "eager": false,
+    "time": 23,
+    "bytes": 2232
+  },
+  {
+    "workers": 4,
+    "memory": 3,
+    "mask": 6,
+    "faults": 2,
+    "eager": true,
+    "time": 35,
+    "bytes": 4224
+  },
+  {
+    "workers": 4,
+    "memory": 3,
+    "mask": 7,
+    "faults": 3,
+    "eager": false,
+    "time": 31,
+    "bytes": 3228
+  },
+  {
+    "workers": 4,
+    "memory": 3,
+    "mask": 7,
+    "faults": 3,
+    "eager": true,
+    "time": 35,
+    "bytes": 4224
+  },
+  {
+    "workers": 4,
+    "memory": 3,
+    "mask": 8,
+    "faults": 1,
+    "eager": false,
+    "time": 15,
+    "bytes": 1236
+  },
+  {
+    "workers": 4,
+    "memory": 3,
+    "mask": 8,
+    "faults": 1,
+    "eager": true,
+    "time": 35,
+    "bytes": 4224
+  },
+  {
+    "workers": 4,
+    "memory": 3,
+    "mask": 9,
+    "faults": 2,
+    "eager": false,
+    "time": 23,
+    "bytes": 2232
+  },
+  {
+    "workers": 4,
+    "memory": 3,
+    "mask": 9,
+    "faults": 2,
+    "eager": true,
+    "time": 35,
+    "bytes": 4224
+  },
+  {
+    "workers": 4,
+    "memory": 3,
+    "mask": 10,
+    "faults": 2,
+    "eager": false,
+    "time": 23,
+    "bytes": 2232
+  },
+  {
+    "workers": 4,
+    "memory": 3,
+    "mask": 10,
+    "faults": 2,
+    "eager": true,
+    "time": 35,
+    "bytes": 4224
+  },
+  {
+    "workers": 4,
+    "memory": 3,
+    "mask": 11,
+    "faults": 3,
+    "eager": false,
+    "time": 31,
+    "bytes": 3228
+  },
+  {
+    "workers": 4,
+    "memory": 3,
+    "mask": 11,
+    "faults": 3,
+    "eager": true,
+    "time": 35,
+    "bytes": 4224
+  },
+  {
+    "workers": 4,
+    "memory": 3,
+    "mask": 12,
+    "faults": 2,
+    "eager": false,
+    "time": 23,
+    "bytes": 2232
+  },
+  {
+    "workers": 4,
+    "memory": 3,
+    "mask": 12,
+    "faults": 2,
+    "eager": true,
+    "time": 35,
+    "bytes": 4224
+  },
+  {
+    "workers": 4,
+    "memory": 3,
+    "mask": 13,
+    "faults": 3,
+    "eager": false,
+    "time": 31,
+    "bytes": 3228
+  },
+  {
+    "workers": 4,
+    "memory": 3,
+    "mask": 13,
+    "faults": 3,
+    "eager": true,
+    "time": 35,
+    "bytes": 4224
+  },
+  {
+    "workers": 4,
+    "memory": 3,
+    "mask": 14,
+    "faults": 3,
+    "eager": false,
+    "time": 31,
+    "bytes": 3228
+  },
+  {
+    "workers": 4,
+    "memory": 3,
+    "mask": 14,
+    "faults": 3,
+    "eager": true,
+    "time": 35,
+    "bytes": 4224
+  },
+  {
+    "workers": 4,
+    "memory": 3,
+    "mask": 15,
+    "faults": 4,
+    "eager": false,
+    "time": 39,
+    "bytes": 4224
+  },
+  {
+    "workers": 4,
+    "memory": 3,
+    "mask": 15,
+    "faults": 4,
+    "eager": true,
+    "time": 35,
+    "bytes": 4224
+  },
+  {
+    "workers": 4,
+    "memory": 5,
+    "mask": 0,
+    "faults": 0,
+    "eager": false,
+    "time": 5,
+    "bytes": 240
+  },
+  {
+    "workers": 4,
+    "memory": 5,
+    "mask": 0,
+    "faults": 0,
+    "eager": true,
+    "time": 25,
+    "bytes": 4224
+  },
+  {
+    "workers": 4,
+    "memory": 5,
+    "mask": 1,
+    "faults": 1,
+    "eager": false,
+    "time": 13,
+    "bytes": 1236
+  },
+  {
+    "workers": 4,
+    "memory": 5,
+    "mask": 1,
+    "faults": 1,
+    "eager": true,
+    "time": 25,
+    "bytes": 4224
+  },
+  {
+    "workers": 4,
+    "memory": 5,
+    "mask": 2,
+    "faults": 1,
+    "eager": false,
+    "time": 13,
+    "bytes": 1236
+  },
+  {
+    "workers": 4,
+    "memory": 5,
+    "mask": 2,
+    "faults": 1,
+    "eager": true,
+    "time": 25,
+    "bytes": 4224
+  },
+  {
+    "workers": 4,
+    "memory": 5,
+    "mask": 3,
+    "faults": 2,
+    "eager": false,
+    "time": 18,
+    "bytes": 2232
+  },
+  {
+    "workers": 4,
+    "memory": 5,
+    "mask": 3,
+    "faults": 2,
+    "eager": true,
+    "time": 25,
+    "bytes": 4224
+  },
+  {
+    "workers": 4,
+    "memory": 5,
+    "mask": 4,
+    "faults": 1,
+    "eager": false,
+    "time": 13,
+    "bytes": 1236
+  },
+  {
+    "workers": 4,
+    "memory": 5,
+    "mask": 4,
+    "faults": 1,
+    "eager": true,
+    "time": 25,
+    "bytes": 4224
+  },
+  {
+    "workers": 4,
+    "memory": 5,
+    "mask": 5,
+    "faults": 2,
+    "eager": false,
+    "time": 18,
+    "bytes": 2232
+  },
+  {
+    "workers": 4,
+    "memory": 5,
+    "mask": 5,
+    "faults": 2,
+    "eager": true,
+    "time": 25,
+    "bytes": 4224
+  },
+  {
+    "workers": 4,
+    "memory": 5,
+    "mask": 6,
+    "faults": 2,
+    "eager": false,
+    "time": 18,
+    "bytes": 2232
+  },
+  {
+    "workers": 4,
+    "memory": 5,
+    "mask": 6,
+    "faults": 2,
+    "eager": true,
+    "time": 25,
+    "bytes": 4224
+  },
+  {
+    "workers": 4,
+    "memory": 5,
+    "mask": 7,
+    "faults": 3,
+    "eager": false,
+    "time": 23,
+    "bytes": 3228
+  },
+  {
+    "workers": 4,
+    "memory": 5,
+    "mask": 7,
+    "faults": 3,
+    "eager": true,
+    "time": 25,
+    "bytes": 4224
+  },
+  {
+    "workers": 4,
+    "memory": 5,
+    "mask": 8,
+    "faults": 1,
+    "eager": false,
+    "time": 13,
+    "bytes": 1236
+  },
+  {
+    "workers": 4,
+    "memory": 5,
+    "mask": 8,
+    "faults": 1,
+    "eager": true,
+    "time": 25,
+    "bytes": 4224
+  },
+  {
+    "workers": 4,
+    "memory": 5,
+    "mask": 9,
+    "faults": 2,
+    "eager": false,
+    "time": 18,
+    "bytes": 2232
+  },
+  {
+    "workers": 4,
+    "memory": 5,
+    "mask": 9,
+    "faults": 2,
+    "eager": true,
+    "time": 25,
+    "bytes": 4224
+  },
+  {
+    "workers": 4,
+    "memory": 5,
+    "mask": 10,
+    "faults": 2,
+    "eager": false,
+    "time": 18,
+    "bytes": 2232
+  },
+  {
+    "workers": 4,
+    "memory": 5,
+    "mask": 10,
+    "faults": 2,
+    "eager": true,
+    "time": 25,
+    "bytes": 4224
+  },
+  {
+    "workers": 4,
+    "memory": 5,
+    "mask": 11,
+    "faults": 3,
+    "eager": false,
+    "time": 23,
+    "bytes": 3228
+  },
+  {
+    "workers": 4,
+    "memory": 5,
+    "mask": 11,
+    "faults": 3,
+    "eager": true,
+    "time": 25,
+    "bytes": 4224
+  },
+  {
+    "workers": 4,
+    "memory": 5,
+    "mask": 12,
+    "faults": 2,
+    "eager": false,
+    "time": 18,
+    "bytes": 2232
+  },
+  {
+    "workers": 4,
+    "memory": 5,
+    "mask": 12,
+    "faults": 2,
+    "eager": true,
+    "time": 25,
+    "bytes": 4224
+  },
+  {
+    "workers": 4,
+    "memory": 5,
+    "mask": 13,
+    "faults": 3,
+    "eager": false,
+    "time": 23,
+    "bytes": 3228
+  },
+  {
+    "workers": 4,
+    "memory": 5,
+    "mask": 13,
+    "faults": 3,
+    "eager": true,
+    "time": 25,
+    "bytes": 4224
+  },
+  {
+    "workers": 4,
+    "memory": 5,
+    "mask": 14,
+    "faults": 3,
+    "eager": false,
+    "time": 23,
+    "bytes": 3228
+  },
+  {
+    "workers": 4,
+    "memory": 5,
+    "mask": 14,
+    "faults": 3,
+    "eager": true,
+    "time": 25,
+    "bytes": 4224
+  },
+  {
+    "workers": 4,
+    "memory": 5,
+    "mask": 15,
+    "faults": 4,
+    "eager": false,
+    "time": 28,
+    "bytes": 4224
+  },
+  {
+    "workers": 4,
+    "memory": 5,
+    "mask": 15,
+    "faults": 4,
+    "eager": true,
+    "time": 25,
+    "bytes": 4224
+  },
+  {
+    "workers": 4,
+    "memory": 8,
+    "mask": 0,
+    "faults": 0,
+    "eager": false,
+    "time": 5,
+    "bytes": 240
+  },
+  {
+    "workers": 4,
+    "memory": 8,
+    "mask": 0,
+    "faults": 0,
+    "eager": true,
+    "time": 15,
+    "bytes": 4224
+  },
+  {
+    "workers": 4,
+    "memory": 8,
+    "mask": 1,
+    "faults": 1,
+    "eager": false,
+    "time": 13,
+    "bytes": 1236
+  },
+  {
+    "workers": 4,
+    "memory": 8,
+    "mask": 1,
+    "faults": 1,
+    "eager": true,
+    "time": 15,
+    "bytes": 4224
+  },
+  {
+    "workers": 4,
+    "memory": 8,
+    "mask": 2,
+    "faults": 1,
+    "eager": false,
+    "time": 13,
+    "bytes": 1236
+  },
+  {
+    "workers": 4,
+    "memory": 8,
+    "mask": 2,
+    "faults": 1,
+    "eager": true,
+    "time": 15,
+    "bytes": 4224
+  },
+  {
+    "workers": 4,
+    "memory": 8,
+    "mask": 3,
+    "faults": 2,
+    "eager": false,
+    "time": 13,
+    "bytes": 2232
+  },
+  {
+    "workers": 4,
+    "memory": 8,
+    "mask": 3,
+    "faults": 2,
+    "eager": true,
+    "time": 15,
+    "bytes": 4224
+  },
+  {
+    "workers": 4,
+    "memory": 8,
+    "mask": 4,
+    "faults": 1,
+    "eager": false,
+    "time": 13,
+    "bytes": 1236
+  },
+  {
+    "workers": 4,
+    "memory": 8,
+    "mask": 4,
+    "faults": 1,
+    "eager": true,
+    "time": 15,
+    "bytes": 4224
+  },
+  {
+    "workers": 4,
+    "memory": 8,
+    "mask": 5,
+    "faults": 2,
+    "eager": false,
+    "time": 13,
+    "bytes": 2232
+  },
+  {
+    "workers": 4,
+    "memory": 8,
+    "mask": 5,
+    "faults": 2,
+    "eager": true,
+    "time": 15,
+    "bytes": 4224
+  },
+  {
+    "workers": 4,
+    "memory": 8,
+    "mask": 6,
+    "faults": 2,
+    "eager": false,
+    "time": 13,
+    "bytes": 2232
+  },
+  {
+    "workers": 4,
+    "memory": 8,
+    "mask": 6,
+    "faults": 2,
+    "eager": true,
+    "time": 15,
+    "bytes": 4224
+  },
+  {
+    "workers": 4,
+    "memory": 8,
+    "mask": 7,
+    "faults": 3,
+    "eager": false,
+    "time": 18,
+    "bytes": 3228
+  },
+  {
+    "workers": 4,
+    "memory": 8,
+    "mask": 7,
+    "faults": 3,
+    "eager": true,
+    "time": 15,
+    "bytes": 4224
+  },
+  {
+    "workers": 4,
+    "memory": 8,
+    "mask": 8,
+    "faults": 1,
+    "eager": false,
+    "time": 13,
+    "bytes": 1236
+  },
+  {
+    "workers": 4,
+    "memory": 8,
+    "mask": 8,
+    "faults": 1,
+    "eager": true,
+    "time": 15,
+    "bytes": 4224
+  },
+  {
+    "workers": 4,
+    "memory": 8,
+    "mask": 9,
+    "faults": 2,
+    "eager": false,
+    "time": 13,
+    "bytes": 2232
+  },
+  {
+    "workers": 4,
+    "memory": 8,
+    "mask": 9,
+    "faults": 2,
+    "eager": true,
+    "time": 15,
+    "bytes": 4224
+  },
+  {
+    "workers": 4,
+    "memory": 8,
+    "mask": 10,
+    "faults": 2,
+    "eager": false,
+    "time": 13,
+    "bytes": 2232
+  },
+  {
+    "workers": 4,
+    "memory": 8,
+    "mask": 10,
+    "faults": 2,
+    "eager": true,
+    "time": 15,
+    "bytes": 4224
+  },
+  {
+    "workers": 4,
+    "memory": 8,
+    "mask": 11,
+    "faults": 3,
+    "eager": false,
+    "time": 18,
+    "bytes": 3228
+  },
+  {
+    "workers": 4,
+    "memory": 8,
+    "mask": 11,
+    "faults": 3,
+    "eager": true,
+    "time": 15,
+    "bytes": 4224
+  },
+  {
+    "workers": 4,
+    "memory": 8,
+    "mask": 12,
+    "faults": 2,
+    "eager": false,
+    "time": 13,
+    "bytes": 2232
+  },
+  {
+    "workers": 4,
+    "memory": 8,
+    "mask": 12,
+    "faults": 2,
+    "eager": true,
+    "time": 15,
+    "bytes": 4224
+  },
+  {
+    "workers": 4,
+    "memory": 8,
+    "mask": 13,
+    "faults": 3,
+    "eager": false,
+    "time": 18,
+    "bytes": 3228
+  },
+  {
+    "workers": 4,
+    "memory": 8,
+    "mask": 13,
+    "faults": 3,
+    "eager": true,
+    "time": 15,
+    "bytes": 4224
+  },
+  {
+    "workers": 4,
+    "memory": 8,
+    "mask": 14,
+    "faults": 3,
+    "eager": false,
+    "time": 18,
+    "bytes": 3228
+  },
+  {
+    "workers": 4,
+    "memory": 8,
+    "mask": 14,
+    "faults": 3,
+    "eager": true,
+    "time": 15,
+    "bytes": 4224
+  },
+  {
+    "workers": 4,
+    "memory": 8,
+    "mask": 15,
+    "faults": 4,
+    "eager": false,
+    "time": 18,
+    "bytes": 4224
+  },
+  {
+    "workers": 4,
+    "memory": 8,
+    "mask": 15,
+    "faults": 4,
+    "eager": true,
+    "time": 15,
+    "bytes": 4224
+  },
+  {
+    "workers": 4,
+    "memory": 12,
+    "mask": 0,
+    "faults": 0,
+    "eager": false,
+    "time": 5,
+    "bytes": 240
+  },
+  {
+    "workers": 4,
+    "memory": 12,
+    "mask": 0,
+    "faults": 0,
+    "eager": true,
+    "time": 13,
+    "bytes": 4224
+  },
+  {
+    "workers": 4,
+    "memory": 12,
+    "mask": 1,
+    "faults": 1,
+    "eager": false,
+    "time": 13,
+    "bytes": 1236
+  },
+  {
+    "workers": 4,
+    "memory": 12,
+    "mask": 1,
+    "faults": 1,
+    "eager": true,
+    "time": 13,
+    "bytes": 4224
+  },
+  {
+    "workers": 4,
+    "memory": 12,
+    "mask": 2,
+    "faults": 1,
+    "eager": false,
+    "time": 13,
+    "bytes": 1236
+  },
+  {
+    "workers": 4,
+    "memory": 12,
+    "mask": 2,
+    "faults": 1,
+    "eager": true,
+    "time": 13,
+    "bytes": 4224
+  },
+  {
+    "workers": 4,
+    "memory": 12,
+    "mask": 3,
+    "faults": 2,
+    "eager": false,
+    "time": 13,
+    "bytes": 2232
+  },
+  {
+    "workers": 4,
+    "memory": 12,
+    "mask": 3,
+    "faults": 2,
+    "eager": true,
+    "time": 13,
+    "bytes": 4224
+  },
+  {
+    "workers": 4,
+    "memory": 12,
+    "mask": 4,
+    "faults": 1,
+    "eager": false,
+    "time": 13,
+    "bytes": 1236
+  },
+  {
+    "workers": 4,
+    "memory": 12,
+    "mask": 4,
+    "faults": 1,
+    "eager": true,
+    "time": 13,
+    "bytes": 4224
+  },
+  {
+    "workers": 4,
+    "memory": 12,
+    "mask": 5,
+    "faults": 2,
+    "eager": false,
+    "time": 13,
+    "bytes": 2232
+  },
+  {
+    "workers": 4,
+    "memory": 12,
+    "mask": 5,
+    "faults": 2,
+    "eager": true,
+    "time": 13,
+    "bytes": 4224
+  },
+  {
+    "workers": 4,
+    "memory": 12,
+    "mask": 6,
+    "faults": 2,
+    "eager": false,
+    "time": 13,
+    "bytes": 2232
+  },
+  {
+    "workers": 4,
+    "memory": 12,
+    "mask": 6,
+    "faults": 2,
+    "eager": true,
+    "time": 13,
+    "bytes": 4224
+  },
+  {
+    "workers": 4,
+    "memory": 12,
+    "mask": 7,
+    "faults": 3,
+    "eager": false,
+    "time": 13,
+    "bytes": 3228
+  },
+  {
+    "workers": 4,
+    "memory": 12,
+    "mask": 7,
+    "faults": 3,
+    "eager": true,
+    "time": 13,
+    "bytes": 4224
+  },
+  {
+    "workers": 4,
+    "memory": 12,
+    "mask": 8,
+    "faults": 1,
+    "eager": false,
+    "time": 13,
+    "bytes": 1236
+  },
+  {
+    "workers": 4,
+    "memory": 12,
+    "mask": 8,
+    "faults": 1,
+    "eager": true,
+    "time": 13,
+    "bytes": 4224
+  },
+  {
+    "workers": 4,
+    "memory": 12,
+    "mask": 9,
+    "faults": 2,
+    "eager": false,
+    "time": 13,
+    "bytes": 2232
+  },
+  {
+    "workers": 4,
+    "memory": 12,
+    "mask": 9,
+    "faults": 2,
+    "eager": true,
+    "time": 13,
+    "bytes": 4224
+  },
+  {
+    "workers": 4,
+    "memory": 12,
+    "mask": 10,
+    "faults": 2,
+    "eager": false,
+    "time": 13,
+    "bytes": 2232
+  },
+  {
+    "workers": 4,
+    "memory": 12,
+    "mask": 10,
+    "faults": 2,
+    "eager": true,
+    "time": 13,
+    "bytes": 4224
+  },
+  {
+    "workers": 4,
+    "memory": 12,
+    "mask": 11,
+    "faults": 3,
+    "eager": false,
+    "time": 13,
+    "bytes": 3228
+  },
+  {
+    "workers": 4,
+    "memory": 12,
+    "mask": 11,
+    "faults": 3,
+    "eager": true,
+    "time": 13,
+    "bytes": 4224
+  },
+  {
+    "workers": 4,
+    "memory": 12,
+    "mask": 12,
+    "faults": 2,
+    "eager": false,
+    "time": 13,
+    "bytes": 2232
+  },
+  {
+    "workers": 4,
+    "memory": 12,
+    "mask": 12,
+    "faults": 2,
+    "eager": true,
+    "time": 13,
+    "bytes": 4224
+  },
+  {
+    "workers": 4,
+    "memory": 12,
+    "mask": 13,
+    "faults": 3,
+    "eager": false,
+    "time": 13,
+    "bytes": 3228
+  },
+  {
+    "workers": 4,
+    "memory": 12,
+    "mask": 13,
+    "faults": 3,
+    "eager": true,
+    "time": 13,
+    "bytes": 4224
+  },
+  {
+    "workers": 4,
+    "memory": 12,
+    "mask": 14,
+    "faults": 3,
+    "eager": false,
+    "time": 13,
+    "bytes": 3228
+  },
+  {
+    "workers": 4,
+    "memory": 12,
+    "mask": 14,
+    "faults": 3,
+    "eager": true,
+    "time": 13,
+    "bytes": 4224
+  },
+  {
+    "workers": 4,
+    "memory": 12,
+    "mask": 15,
+    "faults": 4,
+    "eager": false,
+    "time": 13,
+    "bytes": 4224
+  },
+  {
+    "workers": 4,
+    "memory": 12,
+    "mask": 15,
+    "faults": 4,
+    "eager": true,
+    "time": 13,
+    "bytes": 4224
+  }
+]

@@ -1,0 +1,308 @@
+[
+  {
+    "operator": 1,
+    "answers": 112,
+    "authority": 112,
+    "joint": 112,
+    "stable": 112,
+    "denied": 0,
+    "falseAlerts": 0,
+    "modes": {
+      "strict1": {
+        "pass": 28,
+        "physical": 8,
+        "logical": 27,
+        "charged": 3278,
+        "logicalBytes": 10005,
+        "overWithoutReuse": 2,
+        "conflict": 18,
+        "deferred": 0
+      },
+      "strict2": {
+        "pass": 28,
+        "physical": 39,
+        "logical": 101,
+        "charged": 23962,
+        "logicalBytes": 55837,
+        "overWithoutReuse": 12,
+        "conflict": 0,
+        "deferred": 0
+      },
+      "best1": {
+        "pass": 28,
+        "physical": 26,
+        "logical": 45,
+        "charged": 10905,
+        "logicalBytes": 17632,
+        "overWithoutReuse": 2,
+        "conflict": 0,
+        "deferred": 13
+      },
+      "best2": {
+        "pass": 28,
+        "physical": 39,
+        "logical": 101,
+        "charged": 23962,
+        "logicalBytes": 55837,
+        "overWithoutReuse": 12,
+        "conflict": 0,
+        "deferred": 0
+      }
+    }
+  },
+  {
+    "operator": 2,
+    "answers": 112,
+    "authority": 112,
+    "joint": 112,
+    "stable": 112,
+    "denied": 0,
+    "falseAlerts": 0,
+    "modes": {
+      "strict1": {
+        "pass": 28,
+        "physical": 8,
+        "logical": 27,
+        "charged": 3278,
+        "logicalBytes": 10005,
+        "overWithoutReuse": 2,
+        "conflict": 18,
+        "deferred": 0
+      },
+      "strict2": {
+        "pass": 28,
+        "physical": 39,
+        "logical": 101,
+        "charged": 23962,
+        "logicalBytes": 55837,
+        "overWithoutReuse": 12,
+        "conflict": 0,
+        "deferred": 0
+      },
+      "best1": {
+        "pass": 28,
+        "physical": 26,
+        "logical": 45,
+        "charged": 10905,
+        "logicalBytes": 17632,
+        "overWithoutReuse": 2,
+        "conflict": 0,
+        "deferred": 13
+      },
+      "best2": {
+        "pass": 28,
+        "physical": 39,
+        "logical": 101,
+        "charged": 23962,
+        "logicalBytes": 55837,
+        "overWithoutReuse": 12,
+        "conflict": 0,
+        "deferred": 0
+      }
+    }
+  },
+  {
+    "operator": 3,
+    "answers": 112,
+    "authority": 112,
+    "joint": 112,
+    "stable": 112,
+    "denied": 0,
+    "falseAlerts": 0,
+    "modes": {
+      "strict1": {
+        "pass": 28,
+        "physical": 8,
+        "logical": 27,
+        "charged": 3278,
+        "logicalBytes": 10005,
+        "overWithoutReuse": 2,
+        "conflict": 18,
+        "deferred": 0
+      },
+      "strict2": {
+        "pass": 28,
+        "physical": 39,
+        "logical": 101,
+        "charged": 23962,
+        "logicalBytes": 55837,
+        "overWithoutReuse": 12,
+        "conflict": 0,
+        "deferred": 0
+      },
+      "best1": {
+        "pass": 28,
+        "physical": 26,
+        "logical": 45,
+        "charged": 10905,
+        "logicalBytes": 17632,
+        "overWithoutReuse": 2,
+        "conflict": 0,
+        "deferred": 13
+      },
+      "best2": {
+        "pass": 28,
+        "physical": 39,
+        "logical": 101,
+        "charged": 23962,
+        "logicalBytes": 55837,
+        "overWithoutReuse": 12,
+        "conflict": 0,
+        "deferred": 0
+      }
+    }
+  },
+  {
+    "operator": 4,
+    "answers": 112,
+    "authority": 88,
+    "joint": 88,
+    "stable": 112,
+    "denied": 0,
+    "falseAlerts": 0,
+    "modes": {
+      "strict1": {
+        "pass": 23,
+        "physical": 8,
+        "logical": 22,
+        "charged": 3278,
+        "logicalBytes": 7844,
+        "overWithoutReuse": 2,
+        "conflict": 18,
+        "deferred": 0
+      },
+      "strict2": {
+        "pass": 21,
+        "physical": 39,
+        "logical": 92,
+        "charged": 23962,
+        "logicalBytes": 50623,
+        "overWithoutReuse": 12,
+        "conflict": 0,
+        "deferred": 0
+      },
+      "best1": {
+        "pass": 23,
+        "physical": 26,
+        "logical": 40,
+        "charged": 10905,
+        "logicalBytes": 15471,
+        "overWithoutReuse": 2,
+        "conflict": 0,
+        "deferred": 13
+      },
+      "best2": {
+        "pass": 21,
+        "physical": 39,
+        "logical": 92,
+        "charged": 23962,
+        "logicalBytes": 50623,
+        "overWithoutReuse": 12,
+        "conflict": 0,
+        "deferred": 0
+      }
+    }
+  },
+  {
+    "operator": 5,
+    "answers": 112,
+    "authority": 88,
+    "joint": 88,
+    "stable": 112,
+    "denied": 0,
+    "falseAlerts": 0,
+    "modes": {
+      "strict1": {
+        "pass": 23,
+        "physical": 8,
+        "logical": 22,
+        "charged": 3278,
+        "logicalBytes": 7844,
+        "overWithoutReuse": 2,
+        "conflict": 18,
+        "deferred": 0
+      },
+      "strict2": {
+        "pass": 21,
+        "physical": 39,
+        "logical": 92,
+        "charged": 23962,
+        "logicalBytes": 50623,
+        "overWithoutReuse": 12,
+        "conflict": 0,
+        "deferred": 0
+      },
+      "best1": {
+        "pass": 23,
+        "physical": 26,
+        "logical": 40,
+        "charged": 10905,
+        "logicalBytes": 15471,
+        "overWithoutReuse": 2,
+        "conflict": 0,
+        "deferred": 13
+      },
+      "best2": {
+        "pass": 21,
+        "physical": 39,
+        "logical": 92,
+        "charged": 23962,
+        "logicalBytes": 50623,
+        "overWithoutReuse": 12,
+        "conflict": 0,
+        "deferred": 0
+      }
+    }
+  },
+  {
+    "operator": 6,
+    "answers": 112,
+    "authority": 88,
+    "joint": 88,
+    "stable": 112,
+    "denied": 0,
+    "falseAlerts": 0,
+    "modes": {
+      "strict1": {
+        "pass": 23,
+        "physical": 8,
+        "logical": 22,
+        "charged": 3278,
+        "logicalBytes": 7844,
+        "overWithoutReuse": 2,
+        "conflict": 18,
+        "deferred": 0
+      },
+      "strict2": {
+        "pass": 21,
+        "physical": 39,
+        "logical": 92,
+        "charged": 23962,
+        "logicalBytes": 50623,
+        "overWithoutReuse": 12,
+        "conflict": 0,
+        "deferred": 0
+      },
+      "best1": {
+        "pass": 23,
+        "physical": 26,
+        "logical": 40,
+        "charged": 10905,
+        "logicalBytes": 15471,
+        "overWithoutReuse": 2,
+        "conflict": 0,
+        "deferred": 13
+      },
+      "best2": {
+        "pass": 21,
+        "physical": 39,
+        "logical": 92,
+        "charged": 23962,
+        "logicalBytes": 50623,
+        "overWithoutReuse": 12,
+        "conflict": 0,
+        "deferred": 0
+      }
+    }
+  }
+]

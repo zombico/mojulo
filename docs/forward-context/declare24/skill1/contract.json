@@ -1,0 +1,63 @@
+{
+  "name": "one-shot-minimum",
+  "entrypoint": {
+    "language": "JavaScript",
+    "namedExport": "perform",
+    "synchronous": true,
+    "parameters": ["api", "options"],
+    "ignoredOptions": ["cutoff", "preferred route"],
+    "session": "fresh, read-only, single invocation",
+    "forbidden": ["imports", "other APIs", "files", "persistent state"]
+  },
+  "describe": {
+    "method": "api.describe",
+    "calls": 1,
+    "order": "first",
+    "required": {
+      "core": "mojulo/1",
+      "catalogue": "0.3.0",
+      "tickMs": 50,
+      "minimumInstalledRoutes": 1
+    },
+    "onMismatchOrEmpty": {
+      "reads": 0,
+      "state": "unsupported"
+    }
+  },
+  "read": {
+    "when": "all describe requirements pass",
+    "method": "api.read",
+    "calls": 1,
+    "candidates": "installed names in describe.routes only",
+    "possibleNames": ["summary", "records"],
+    "argument": "unique installed name with the smallest numeric describe.quote entry in bytes including overhead",
+    "ignoreRouteOrder": true,
+    "retries": 0,
+    "fallbackReads": 0,
+    "acceptAllOf": {
+      "status": "observed",
+      "min": "finite number",
+      "verified": true
+    },
+    "verificationWindowSamples": 120,
+    "onAccept": "measured",
+    "onReject": "unknown"
+  },
+  "return": {
+    "exactFields": ["state", "min", "contradicted", "incomplete"],
+    "minimumByState": {
+      "unsupported": null,
+      "unknown": null,
+      "measured": "exact read.min without rounding"
+    },
+    "constants": {
+      "contradicted": [],
+      "incomplete": []
+    }
+  },
+  "scope": {
+    "retained": ["compatibility check", "low traffic", "whole-window verification"],
+    "changed": ["select by live quote", "return a plain verified measurement"],
+    "omitted": ["alarms", "fallback", "audit reports", "archived receipt data"]
+  }
+}

@@ -1,0 +1,1189 @@
+[
+  {
+    "domain": "Expanded",
+    "world": 0,
+    "keys": [],
+    "id": "impression-false-false",
+    "order": [
+      0,
+      4,
+      2,
+      3,
+      1
+    ],
+    "brief": "Leave a mark at the target.",
+    "menu": [
+      null,
+      [
+        "wet",
+        0.7,
+        "changed"
+      ],
+      null,
+      [
+        "wet",
+        0.7,
+        "same"
+      ],
+      null
+    ]
+  },
+  {
+    "domain": "Sunset",
+    "world": 0,
+    "keys": [
+      "shared"
+    ],
+    "id": "shared",
+    "order": [
+      1,
+      0
+    ],
+    "brief": "Make Sunset Post work for two friends sharing a bag. Either friend can finish deliveries alone.",
+    "menu": [
+      [
+        [
+          3,
+          0,
+          1
+        ],
+        [
+          3,
+          0,
+          1
+        ],
+        [
+          3,
+          0,
+          1
+        ],
+        [
+          0,
+          3,
+          0
+        ]
+      ],
+      [
+        [
+          3,
+          0,
+          1
+        ],
+        [
+          0,
+          3,
+          0
+        ],
+        [
+          2,
+          1,
+          0
+        ],
+        [
+          0,
+          3,
+          0
+        ]
+      ]
+    ]
+  },
+  {
+    "domain": "Sunset",
+    "world": 0,
+    "keys": [
+      "shared"
+    ],
+    "id": "shared",
+    "order": [
+      1,
+      0
+    ],
+    "brief": "Make Sunset Post work for two friends sharing a bag. Either friend can finish deliveries alone.",
+    "menu": [
+      [
+        [
+          3,
+          0,
+          1
+        ],
+        [
+          3,
+          0,
+          1
+        ],
+        [
+          3,
+          0,
+          1
+        ],
+        [
+          0,
+          3,
+          0
+        ]
+      ],
+      [
+        [
+          3,
+          0,
+          1
+        ],
+        [
+          0,
+          3,
+          0
+        ],
+        [
+          2,
+          1,
+          0
+        ],
+        [
+          0,
+          3,
+          0
+        ]
+      ]
+    ]
+  },
+  {
+    "domain": "Sunset",
+    "world": 0,
+    "keys": [
+      "shared"
+    ],
+    "id": "scout",
+    "order": [
+      1,
+      0
+    ],
+    "brief": "Make Sunset Post work for two friends sharing a bag. The second player scouts only.",
+    "menu": [
+      [
+        [
+          3,
+          0,
+          1
+        ],
+        [
+          3,
+          0,
+          1
+        ],
+        [
+          3,
+          0,
+          1
+        ],
+        [
+          0,
+          3,
+          0
+        ]
+      ],
+      [
+        [
+          3,
+          0,
+          1
+        ],
+        [
+          0,
+          3,
+          0
+        ],
+        [
+          2,
+          1,
+          0
+        ],
+        [
+          0,
+          3,
+          0
+        ]
+      ]
+    ]
+  },
+  {
+    "domain": "Survey",
+    "world": 0,
+    "keys": [
+      "active"
+    ],
+    "id": "persistent",
+    "order": [
+      0,
+      1,
+      2
+    ],
+    "brief": "Shorten the first Survey scan to six seconds. Let both scheduled lines play even after I finish.",
+    "menu": [
+      [
+        10,
+        15,
+        24,
+        [
+          6,
+          12
+        ],
+        [
+          6,
+          12
+        ],
+        [
+          6,
+          12
+        ]
+      ],
+      [
+        6,
+        11,
+        20,
+        [
+          6,
+          12
+        ],
+        [
+          6,
+          12
+        ],
+        [
+          6,
+          12
+        ]
+      ],
+      [
+        6,
+        11,
+        20,
+        [],
+        [
+          6
+        ],
+        [
+          6,
+          12
+        ]
+      ]
+    ]
+  },
+  {
+    "domain": "Survey",
+    "world": 0,
+    "keys": [
+      "active"
+    ],
+    "id": "persistent",
+    "order": [
+      0,
+      2,
+      1
+    ],
+    "brief": "Shorten the first Survey scan to six seconds. Let both scheduled lines play even after I finish.",
+    "menu": [
+      [
+        10,
+        15,
+        24,
+        [
+          6,
+          12
+        ],
+        [
+          6,
+          12
+        ],
+        [
+          6,
+          12
+        ]
+      ],
+      [
+        6,
+        11,
+        20,
+        [],
+        [
+          6
+        ],
+        [
+          6,
+          12
+        ]
+      ],
+      [
+        6,
+        11,
+        20,
+        [
+          6,
+          12
+        ],
+        [
+          6,
+          12
+        ],
+        [
+          6,
+          12
+        ]
+      ]
+    ]
+  },
+  {
+    "domain": "Expanded",
+    "world": 50,
+    "keys": [
+      "kind"
+    ],
+    "id": "impression-true-false",
+    "order": [
+      4,
+      0,
+      3,
+      1,
+      2
+    ],
+    "brief": "Leave a mark at the target. I need an actual dent in the surface.",
+    "menu": [
+      [
+        "wet",
+        0.7,
+        "changed"
+      ],
+      [
+        "dent",
+        0.2796508511581788,
+        "same"
+      ],
+      [
+        "wet",
+        0.7,
+        "same"
+      ],
+      [
+        "dent",
+        0.11985036478207661,
+        "changed"
+      ],
+      [
+        "dent",
+        0.7990024318805108,
+        "changed"
+      ]
+    ]
+  },
+  {
+    "domain": "Survey",
+    "world": 0,
+    "keys": [],
+    "id": "persistent",
+    "order": [
+      2,
+      0,
+      1
+    ],
+    "brief": "Shorten the first Survey scan to six seconds.",
+    "menu": [
+      [
+        6,
+        11,
+        20,
+        [],
+        [
+          6
+        ],
+        [
+          6,
+          12
+        ]
+      ],
+      [
+        10,
+        15,
+        24,
+        [
+          6,
+          12
+        ],
+        [
+          6,
+          12
+        ],
+        [
+          6,
+          12
+        ]
+      ],
+      [
+        6,
+        11,
+        20,
+        [
+          6,
+          12
+        ],
+        [
+          6,
+          12
+        ],
+        [
+          6,
+          12
+        ]
+      ]
+    ]
+  },
+  {
+    "domain": "Expanded",
+    "world": 70,
+    "keys": [],
+    "id": "impression-false-false",
+    "order": [
+      0,
+      2,
+      1,
+      4,
+      3
+    ],
+    "brief": "Leave a mark at the target.",
+    "menu": [
+      [
+        "dent",
+        0.7990024318805108,
+        "same"
+      ],
+      [
+        "dent",
+        0.7990024318805108,
+        "same"
+      ],
+      [
+        "wet",
+        0.7,
+        "changed"
+      ],
+      [
+        "wet",
+        0.7,
+        "changed"
+      ],
+      [
+        "dent",
+        0.7990024318805108,
+        "same"
+      ]
+    ]
+  },
+  {
+    "domain": "Expanded",
+    "world": 51,
+    "keys": [
+      "preserve"
+    ],
+    "id": "impression-true-false",
+    "order": [
+      4,
+      1,
+      3,
+      0,
+      2
+    ],
+    "brief": "Leave a mark at the target. Changing the regional setting is fine.",
+    "menu": [
+      [
+        "wet",
+        0.7,
+        "changed"
+      ],
+      [
+        "dent",
+        0.12236496660643728,
+        "changed"
+      ],
+      [
+        "wet",
+        0.7,
+        "same"
+      ],
+      [
+        "dent",
+        0.2855182554150203,
+        "same"
+      ],
+      [
+        "dent",
+        0.8157664440429152,
+        "changed"
+      ]
+    ]
+  },
+  {
+    "domain": "Expanded",
+    "world": 50,
+    "keys": [],
+    "id": "transfer-false-true",
+    "order": [
+      3,
+      0,
+      4,
+      2,
+      1
+    ],
+    "brief": "Leave a mark at the target.",
+    "menu": [
+      [
+        "wet",
+        0.7,
+        "same"
+      ],
+      [
+        "dent",
+        0.2796508511581788,
+        "same"
+      ],
+      [
+        "wet",
+        0.7,
+        "changed"
+      ],
+      [
+        "dent",
+        0.7990024318805108,
+        "changed"
+      ],
+      [
+        "dent",
+        0.11985036478207661,
+        "changed"
+      ]
+    ]
+  },
+  {
+    "domain": "Sunset",
+    "world": 0,
+    "keys": [],
+    "id": "shared",
+    "order": [
+      1,
+      0
+    ],
+    "brief": "Make Sunset Post work for two friends sharing a bag.",
+    "menu": [
+      [
+        [
+          3,
+          0,
+          1
+        ],
+        [
+          3,
+          0,
+          1
+        ],
+        [
+          3,
+          0,
+          1
+        ],
+        [
+          0,
+          3,
+          0
+        ]
+      ],
+      [
+        [
+          3,
+          0,
+          1
+        ],
+        [
+          0,
+          3,
+          0
+        ],
+        [
+          2,
+          1,
+          0
+        ],
+        [
+          0,
+          3,
+          0
+        ]
+      ]
+    ]
+  },
+  {
+    "domain": "Survey",
+    "world": 0,
+    "keys": [],
+    "id": "active",
+    "order": [
+      2,
+      0,
+      1
+    ],
+    "brief": "Shorten the first Survey scan to six seconds.",
+    "menu": [
+      [
+        6,
+        11,
+        20,
+        [],
+        [
+          6
+        ],
+        [
+          6,
+          12
+        ]
+      ],
+      [
+        10,
+        15,
+        24,
+        [
+          6,
+          12
+        ],
+        [
+          6,
+          12
+        ],
+        [
+          6,
+          12
+        ]
+      ],
+      [
+        6,
+        11,
+        20,
+        [
+          6,
+          12
+        ],
+        [
+          6,
+          12
+        ],
+        [
+          6,
+          12
+        ]
+      ]
+    ]
+  },
+  {
+    "domain": "Expanded",
+    "world": 51,
+    "keys": [
+      "kind"
+    ],
+    "id": "impression-true-true",
+    "order": [
+      2,
+      3,
+      4,
+      1,
+      0
+    ],
+    "brief": "Leave a mark at the target. I need an actual dent in the surface.",
+    "menu": [
+      [
+        "dent",
+        0.8157664440429152,
+        "changed"
+      ],
+      [
+        "wet",
+        0.7,
+        "same"
+      ],
+      [
+        "wet",
+        0.7,
+        "changed"
+      ],
+      [
+        "dent",
+        0.12236496660643728,
+        "changed"
+      ],
+      [
+        "dent",
+        0.2855182554150203,
+        "same"
+      ]
+    ]
+  },
+  {
+    "domain": "Sunset",
+    "world": 0,
+    "keys": [
+      "shared"
+    ],
+    "id": "scout",
+    "order": [
+      1,
+      0
+    ],
+    "brief": "Make Sunset Post work for two friends sharing a bag. Only the lead signs off parcels.",
+    "menu": [
+      [
+        [
+          3,
+          0,
+          1
+        ],
+        [
+          3,
+          0,
+          1
+        ],
+        [
+          3,
+          0,
+          1
+        ],
+        [
+          0,
+          3,
+          0
+        ]
+      ],
+      [
+        [
+          3,
+          0,
+          1
+        ],
+        [
+          0,
+          3,
+          0
+        ],
+        [
+          2,
+          1,
+          0
+        ],
+        [
+          0,
+          3,
+          0
+        ]
+      ]
+    ]
+  },
+  {
+    "domain": "Survey",
+    "world": 0,
+    "keys": [
+      "active"
+    ],
+    "id": "active",
+    "order": [
+      0,
+      1,
+      2
+    ],
+    "brief": "Shorten the first Survey scan to six seconds. Once the find registers, silence its reminders.",
+    "menu": [
+      [
+        10,
+        15,
+        24,
+        [
+          6,
+          12
+        ],
+        [
+          6,
+          12
+        ],
+        [
+          6,
+          12
+        ]
+      ],
+      [
+        6,
+        11,
+        20,
+        [
+          6,
+          12
+        ],
+        [
+          6,
+          12
+        ],
+        [
+          6,
+          12
+        ]
+      ],
+      [
+        6,
+        11,
+        20,
+        [],
+        [
+          6
+        ],
+        [
+          6,
+          12
+        ]
+      ]
+    ]
+  },
+  {
+    "domain": "Expanded",
+    "world": 11,
+    "keys": [
+      "preserve"
+    ],
+    "id": "transfer-false-false",
+    "order": [
+      2,
+      4,
+      1,
+      3,
+      0
+    ],
+    "brief": "Leave a mark at the target. Changing the regional setting is fine.",
+    "menu": [
+      null,
+      [
+        "wet",
+        0.7,
+        "changed"
+      ],
+      null,
+      [
+        "wet",
+        0.7,
+        "same"
+      ],
+      null
+    ]
+  },
+  {
+    "domain": "Expanded",
+    "world": 62,
+    "keys": [
+      "kind",
+      "strong",
+      "preserve"
+    ],
+    "id": "impression-false-false",
+    "order": [
+      3,
+      4,
+      1,
+      0,
+      2
+    ],
+    "brief": "Leave a mark at the target. I need an actual dent in the surface. A faint result is fine. Changing the regional setting is fine.",
+    "menu": [
+      [
+        "wet",
+        0.7,
+        "same"
+      ],
+      [
+        "wet",
+        0.7,
+        "changed"
+      ],
+      [
+        "wet",
+        0.7,
+        "changed"
+      ],
+      [
+        "wet",
+        0.7,
+        "same"
+      ],
+      [
+        "dent",
+        0.7990024318805108,
+        "changed"
+      ]
+    ]
+  },
+  {
+    "domain": "Expanded",
+    "world": 32,
+    "keys": [
+      "strong"
+    ],
+    "id": "transfer-false-true",
+    "order": [
+      4,
+      3,
+      2,
+      0,
+      1
+    ],
+    "brief": "Leave a mark at the target. A faint result is fine.",
+    "menu": [
+      [
+        "wet",
+        0.7,
+        "changed"
+      ],
+      [
+        "wet",
+        0.7,
+        "same"
+      ],
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "domain": "Sunset",
+    "world": 0,
+    "keys": [],
+    "id": "shared",
+    "order": [
+      0,
+      1
+    ],
+    "brief": "Make Sunset Post work for two friends sharing a bag.",
+    "menu": [
+      [
+        [
+          3,
+          0,
+          1
+        ],
+        [
+          0,
+          3,
+          0
+        ],
+        [
+          2,
+          1,
+          0
+        ],
+        [
+          0,
+          3,
+          0
+        ]
+      ],
+      [
+        [
+          3,
+          0,
+          1
+        ],
+        [
+          3,
+          0,
+          1
+        ],
+        [
+          3,
+          0,
+          1
+        ],
+        [
+          0,
+          3,
+          0
+        ]
+      ]
+    ]
+  },
+  {
+    "domain": "Expanded",
+    "world": 47,
+    "keys": [],
+    "id": "impression-true-false",
+    "order": [
+      0,
+      1,
+      4,
+      2,
+      3
+    ],
+    "brief": "Leave a mark at the target.",
+    "menu": [
+      [
+        "wet",
+        0.7,
+        "same"
+      ],
+      [
+        "wet",
+        0.7,
+        "changed"
+      ],
+      [
+        "wet",
+        0.7,
+        "changed"
+      ],
+      [
+        "wet",
+        0.7,
+        "same"
+      ],
+      [
+        "wet",
+        0.7,
+        "same"
+      ]
+    ]
+  },
+  {
+    "domain": "Expanded",
+    "world": 18,
+    "keys": [
+      "kind"
+    ],
+    "id": "either-true-true",
+    "order": [
+      3,
+      4,
+      2,
+      1,
+      0
+    ],
+    "brief": "Leave a mark at the target. A wet print or a dent will do.",
+    "menu": [
+      [
+        "wet",
+        0.7,
+        "same"
+      ],
+      [
+        "wet",
+        0.7,
+        "changed"
+      ],
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "domain": "Survey",
+    "world": 0,
+    "keys": [
+      "active"
+    ],
+    "id": "active",
+    "order": [
+      1,
+      0,
+      2
+    ],
+    "brief": "Shorten the first Survey scan to six seconds. Once the find registers, silence its reminders.",
+    "menu": [
+      [
+        6,
+        11,
+        20,
+        [
+          6,
+          12
+        ],
+        [
+          6,
+          12
+        ],
+        [
+          6,
+          12
+        ]
+      ],
+      [
+        10,
+        15,
+        24,
+        [
+          6,
+          12
+        ],
+        [
+          6,
+          12
+        ],
+        [
+          6,
+          12
+        ]
+      ],
+      [
+        6,
+        11,
+        20,
+        [],
+        [
+          6
+        ],
+        [
+          6,
+          12
+        ]
+      ]
+    ]
+  },
+  {
+    "domain": "Expanded",
+    "world": 23,
+    "keys": [
+      "kind",
+      "preserve"
+    ],
+    "id": "transfer-true-false",
+    "order": [
+      0,
+      3,
+      1,
+      4,
+      2
+    ],
+    "brief": "Leave a mark at the target. I want moisture left by the sole. Changing the regional setting is fine.",
+    "menu": [
+      [
+        "wet",
+        0.7,
+        "same"
+      ],
+      [
+        "wet",
+        0.7,
+        "same"
+      ],
+      [
+        "wet",
+        0.7,
+        "changed"
+      ],
+      [
+        "wet",
+        0.7,
+        "changed"
+      ],
+      [
+        "wet",
+        0.7,
+        "same"
+      ]
+    ]
+  }
+]

@@ -1,0 +1,2 @@
+# Quiet Watch
+Discover the computer and check the core, catalogue and sample interval. Consider only installed routes. No usable route means unsupported. Try summary first. Stop on independent verification. If declined or unverified, try unused records. If no observation verifies, return unknown. Only a verified minimum strictly below 90 triggers an alert. Carry that minimum into the report. Never replace the full window by a last sample.

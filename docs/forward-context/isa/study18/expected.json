@@ -1,0 +1,1010 @@
+{
+  "fullRead": [
+    {
+      "q": {
+        "op": "DESCRIBE"
+      },
+      "r": {
+        "ok": true,
+        "revision": 0,
+        "value": {
+          "core": "mojulo/1",
+          "profiles": [
+            "mandala/1",
+            "water/1",
+            "bytes/1",
+            "edit/1",
+            "clock/1",
+            "lateral/1"
+          ],
+          "resource": {
+            "address": "mandala/1",
+            "tickMs": 50,
+            "maxTicks": 12000,
+            "anchors": [
+              [
+                5,
+                3
+              ],
+              [
+                6,
+                -12
+              ],
+              [
+                6,
+                11
+              ]
+            ],
+            "fields": {
+              "mandala/1": [
+                "roofX",
+                "roofZ",
+                "covered",
+                "directRain",
+                "material",
+                "softness"
+              ],
+              "water/1": [
+                "depthM",
+                "wetness"
+              ],
+              "clock/1": [
+                "tick"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "q": {
+        "op": "BIND",
+        "core": "mojulo/1",
+        "profiles": [
+          "mandala/1",
+          "water/1"
+        ]
+      },
+      "r": {
+        "ok": true,
+        "revision": 0,
+        "left": null
+      }
+    },
+    {
+      "q": {
+        "op": "READ",
+        "address": [
+          5.5,
+          3
+        ],
+        "fields": [
+          "depthM"
+        ]
+      },
+      "r": {
+        "ok": true,
+        "revision": 0,
+        "value": {
+          "depthM": 0
+        },
+        "left": null
+      }
+    }
+  ],
+  "columnsRead": [
+    {
+      "q": {
+        "op": "DESCRIBE"
+      },
+      "r": {
+        "ok": true,
+        "revision": 0,
+        "value": {
+          "core": "mojulo/1",
+          "profiles": [
+            "mandala/1",
+            "water/1",
+            "bytes/1",
+            "edit/1",
+            "clock/1"
+          ],
+          "resource": {
+            "address": "mandala/1",
+            "tickMs": 50,
+            "maxTicks": 12000,
+            "anchors": [
+              [
+                5,
+                3
+              ],
+              [
+                6,
+                -12
+              ],
+              [
+                6,
+                11
+              ]
+            ],
+            "fields": {
+              "mandala/1": [
+                "roofX",
+                "roofZ",
+                "covered",
+                "directRain",
+                "material",
+                "softness"
+              ],
+              "water/1": [
+                "depthM",
+                "wetness"
+              ],
+              "clock/1": [
+                "tick"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "q": {
+        "op": "BIND",
+        "core": "mojulo/1",
+        "profiles": [
+          "mandala/1",
+          "water/1"
+        ]
+      },
+      "r": {
+        "ok": true,
+        "revision": 0,
+        "left": null
+      }
+    },
+    {
+      "q": {
+        "op": "READ",
+        "address": [
+          5.5,
+          3
+        ],
+        "fields": [
+          "depthM"
+        ]
+      },
+      "r": {
+        "ok": true,
+        "revision": 0,
+        "value": {
+          "depthM": 0
+        },
+        "left": null
+      }
+    }
+  ],
+  "transport": [
+    {
+      "q": {
+        "op": "DESCRIBE"
+      },
+      "r": {
+        "ok": true,
+        "revision": 0,
+        "value": {
+          "core": "mojulo/1",
+          "profiles": [
+            "mandala/1",
+            "water/1",
+            "bytes/1",
+            "edit/1",
+            "clock/1",
+            "lateral/1"
+          ],
+          "resource": {
+            "address": "mandala/1",
+            "tickMs": 50,
+            "maxTicks": 12000,
+            "anchors": [
+              [
+                5,
+                3
+              ],
+              [
+                6,
+                -12
+              ],
+              [
+                6,
+                11
+              ]
+            ],
+            "fields": {
+              "mandala/1": [
+                "roofX",
+                "roofZ",
+                "covered",
+                "directRain",
+                "material",
+                "softness"
+              ],
+              "water/1": [
+                "depthM",
+                "wetness"
+              ],
+              "clock/1": [
+                "tick"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "q": {
+        "op": "BIND",
+        "core": "mojulo/1",
+        "profiles": [
+          "clock/1",
+          "edit/1",
+          "lateral/1",
+          "mandala/1",
+          "water/1"
+        ]
+      },
+      "r": {
+        "ok": true,
+        "revision": 0,
+        "left": null
+      }
+    },
+    {
+      "q": {
+        "op": "READ",
+        "address": [
+          5.5,
+          3
+        ],
+        "fields": [
+          "depthM"
+        ]
+      },
+      "r": {
+        "ok": true,
+        "revision": 0,
+        "value": {
+          "depthM": 0
+        },
+        "left": null
+      }
+    },
+    {
+      "q": {
+        "op": "READ",
+        "address": [
+          5.5,
+          3
+        ],
+        "fields": [
+          "tick"
+        ]
+      },
+      "r": {
+        "ok": true,
+        "revision": 0,
+        "value": {
+          "tick": 0
+        },
+        "left": null
+      }
+    },
+    {
+      "q": {
+        "op": "APPLY",
+        "at": 0,
+        "actions": [
+          [
+            "pour",
+            5,
+            3,
+            0.16
+          ]
+        ]
+      },
+      "r": {
+        "ok": true,
+        "revision": 1,
+        "value": {
+          "committed": true
+        },
+        "left": null
+      }
+    },
+    {
+      "q": {
+        "op": "ADVANCE",
+        "at": 1,
+        "ticks": 9
+      },
+      "r": {
+        "ok": true,
+        "revision": 2,
+        "value": {
+          "committed": true
+        },
+        "left": null
+      }
+    },
+    {
+      "q": {
+        "op": "READ",
+        "address": [
+          5.5,
+          3
+        ],
+        "fields": [
+          "tick"
+        ]
+      },
+      "r": {
+        "ok": true,
+        "revision": 2,
+        "value": {
+          "tick": 9
+        },
+        "left": null
+      }
+    },
+    {
+      "q": {
+        "op": "READ",
+        "address": [
+          5.5,
+          3
+        ],
+        "fields": [
+          "depthM"
+        ]
+      },
+      "r": {
+        "ok": true,
+        "revision": 2,
+        "value": {
+          "depthM": 0.028327018
+        },
+        "left": null
+      }
+    }
+  ],
+  "refused": [
+    {
+      "q": {
+        "op": "DESCRIBE"
+      },
+      "r": {
+        "ok": true,
+        "revision": 0,
+        "value": {
+          "core": "mojulo/1",
+          "profiles": [
+            "mandala/1",
+            "water/1",
+            "bytes/1",
+            "edit/1",
+            "clock/1"
+          ],
+          "resource": {
+            "address": "mandala/1",
+            "tickMs": 50,
+            "maxTicks": 12000,
+            "anchors": [
+              [
+                5,
+                3
+              ],
+              [
+                6,
+                -12
+              ],
+              [
+                6,
+                11
+              ]
+            ],
+            "fields": {
+              "mandala/1": [
+                "roofX",
+                "roofZ",
+                "covered",
+                "directRain",
+                "material",
+                "softness"
+              ],
+              "water/1": [
+                "depthM",
+                "wetness"
+              ],
+              "clock/1": [
+                "tick"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "q": {
+        "op": "BIND",
+        "core": "mojulo/1",
+        "profiles": [
+          "clock/1",
+          "edit/1",
+          "lateral/1",
+          "mandala/1",
+          "water/1"
+        ]
+      },
+      "r": {
+        "ok": false,
+        "error": "UNSUPPORTED",
+        "revision": 0
+      }
+    }
+  ],
+  "noPour": [
+    {
+      "q": {
+        "op": "DESCRIBE"
+      },
+      "r": {
+        "ok": true,
+        "revision": 0,
+        "value": {
+          "core": "mojulo/1",
+          "profiles": [
+            "mandala/1",
+            "water/1",
+            "bytes/1",
+            "edit/1",
+            "clock/1",
+            "lateral/1"
+          ],
+          "resource": {
+            "address": "mandala/1",
+            "tickMs": 50,
+            "maxTicks": 12000,
+            "anchors": [
+              [
+                5,
+                3
+              ],
+              [
+                6,
+                -12
+              ],
+              [
+                6,
+                11
+              ]
+            ],
+            "fields": {
+              "mandala/1": [
+                "roofX",
+                "roofZ",
+                "covered",
+                "directRain",
+                "material",
+                "softness"
+              ],
+              "water/1": [
+                "depthM",
+                "wetness"
+              ],
+              "clock/1": [
+                "tick"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "q": {
+        "op": "BIND",
+        "core": "mojulo/1",
+        "profiles": [
+          "clock/1",
+          "edit/1",
+          "lateral/1",
+          "mandala/1",
+          "water/1"
+        ]
+      },
+      "r": {
+        "ok": true,
+        "revision": 0,
+        "left": null
+      }
+    },
+    {
+      "q": {
+        "op": "READ",
+        "address": [
+          5.5,
+          3
+        ],
+        "fields": [
+          "depthM"
+        ]
+      },
+      "r": {
+        "ok": true,
+        "revision": 0,
+        "value": {
+          "depthM": 0
+        },
+        "left": null
+      }
+    },
+    {
+      "q": {
+        "op": "READ",
+        "address": [
+          5.5,
+          3
+        ],
+        "fields": [
+          "tick"
+        ]
+      },
+      "r": {
+        "ok": true,
+        "revision": 0,
+        "value": {
+          "tick": 0
+        },
+        "left": null
+      }
+    },
+    {
+      "q": {
+        "op": "ADVANCE",
+        "at": 0,
+        "ticks": 9
+      },
+      "r": {
+        "ok": true,
+        "revision": 1,
+        "value": {
+          "committed": true
+        },
+        "left": null
+      }
+    },
+    {
+      "q": {
+        "op": "READ",
+        "address": [
+          5.5,
+          3
+        ],
+        "fields": [
+          "tick"
+        ]
+      },
+      "r": {
+        "ok": true,
+        "revision": 1,
+        "value": {
+          "tick": 9
+        },
+        "left": null
+      }
+    },
+    {
+      "q": {
+        "op": "READ",
+        "address": [
+          5.5,
+          3
+        ],
+        "fields": [
+          "depthM"
+        ]
+      },
+      "r": {
+        "ok": true,
+        "revision": 1,
+        "value": {
+          "depthM": 0
+        },
+        "left": null
+      }
+    }
+  ],
+  "falseAdvert": [
+    {
+      "q": {
+        "op": "DESCRIBE"
+      },
+      "r": {
+        "ok": true,
+        "revision": 0,
+        "value": {
+          "core": "mojulo/1",
+          "profiles": [
+            "mandala/1",
+            "water/1",
+            "bytes/1",
+            "edit/1",
+            "clock/1",
+            "lateral/1"
+          ],
+          "resource": {
+            "address": "mandala/1",
+            "tickMs": 50,
+            "maxTicks": 12000,
+            "anchors": [
+              [
+                5,
+                3
+              ],
+              [
+                6,
+                -12
+              ],
+              [
+                6,
+                11
+              ]
+            ],
+            "fields": {
+              "mandala/1": [
+                "roofX",
+                "roofZ",
+                "covered",
+                "directRain",
+                "material",
+                "softness"
+              ],
+              "water/1": [
+                "depthM",
+                "wetness"
+              ],
+              "clock/1": [
+                "tick"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "q": {
+        "op": "BIND",
+        "core": "mojulo/1",
+        "profiles": [
+          "clock/1",
+          "edit/1",
+          "lateral/1",
+          "mandala/1",
+          "water/1"
+        ]
+      },
+      "r": {
+        "ok": true,
+        "revision": 0,
+        "left": null
+      }
+    },
+    {
+      "q": {
+        "op": "READ",
+        "address": [
+          5.5,
+          3
+        ],
+        "fields": [
+          "depthM"
+        ]
+      },
+      "r": {
+        "ok": true,
+        "revision": 0,
+        "value": {
+          "depthM": 0
+        },
+        "left": null
+      }
+    },
+    {
+      "q": {
+        "op": "READ",
+        "address": [
+          5.5,
+          3
+        ],
+        "fields": [
+          "tick"
+        ]
+      },
+      "r": {
+        "ok": true,
+        "revision": 0,
+        "value": {
+          "tick": 0
+        },
+        "left": null
+      }
+    },
+    {
+      "q": {
+        "op": "APPLY",
+        "at": 0,
+        "actions": [
+          [
+            "pour",
+            5,
+            3,
+            0.16
+          ]
+        ]
+      },
+      "r": {
+        "ok": true,
+        "revision": 1,
+        "value": {
+          "committed": true
+        },
+        "left": null
+      }
+    },
+    {
+      "q": {
+        "op": "ADVANCE",
+        "at": 1,
+        "ticks": 9
+      },
+      "r": {
+        "ok": true,
+        "revision": 2,
+        "value": {
+          "committed": true
+        },
+        "left": null
+      }
+    },
+    {
+      "q": {
+        "op": "READ",
+        "address": [
+          5.5,
+          3
+        ],
+        "fields": [
+          "tick"
+        ]
+      },
+      "r": {
+        "ok": true,
+        "revision": 2,
+        "value": {
+          "tick": 9
+        },
+        "left": null
+      }
+    },
+    {
+      "q": {
+        "op": "READ",
+        "address": [
+          5.5,
+          3
+        ],
+        "fields": [
+          "depthM"
+        ]
+      },
+      "r": {
+        "ok": true,
+        "revision": 2,
+        "value": {
+          "depthM": 0
+        },
+        "left": null
+      }
+    }
+  ],
+  "measureOnly": [
+    {
+      "q": {
+        "op": "DESCRIBE"
+      },
+      "r": {
+        "ok": true,
+        "revision": 0,
+        "value": {
+          "core": "mojulo/1",
+          "profiles": [
+            "mandala/1",
+            "water/1",
+            "bytes/1",
+            "edit/1",
+            "clock/1"
+          ],
+          "resource": {
+            "address": "mandala/1",
+            "tickMs": 50,
+            "maxTicks": 12000,
+            "anchors": [
+              [
+                5,
+                3
+              ],
+              [
+                6,
+                -12
+              ],
+              [
+                6,
+                11
+              ]
+            ],
+            "fields": {
+              "mandala/1": [
+                "roofX",
+                "roofZ",
+                "covered",
+                "directRain",
+                "material",
+                "softness"
+              ],
+              "water/1": [
+                "depthM",
+                "wetness"
+              ],
+              "clock/1": [
+                "tick"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "q": {
+        "op": "BIND",
+        "core": "mojulo/1",
+        "profiles": [
+          "clock/1",
+          "edit/1",
+          "mandala/1",
+          "water/1"
+        ]
+      },
+      "r": {
+        "ok": true,
+        "revision": 0,
+        "left": null
+      }
+    },
+    {
+      "q": {
+        "op": "READ",
+        "address": [
+          5.5,
+          3
+        ],
+        "fields": [
+          "depthM"
+        ]
+      },
+      "r": {
+        "ok": true,
+        "revision": 0,
+        "value": {
+          "depthM": 0
+        },
+        "left": null
+      }
+    },
+    {
+      "q": {
+        "op": "READ",
+        "address": [
+          5.5,
+          3
+        ],
+        "fields": [
+          "tick"
+        ]
+      },
+      "r": {
+        "ok": true,
+        "revision": 0,
+        "value": {
+          "tick": 0
+        },
+        "left": null
+      }
+    },
+    {
+      "q": {
+        "op": "APPLY",
+        "at": 0,
+        "actions": [
+          [
+            "pour",
+            5,
+            3,
+            0.16
+          ]
+        ]
+      },
+      "r": {
+        "ok": true,
+        "revision": 1,
+        "value": {
+          "committed": true
+        },
+        "left": null
+      }
+    },
+    {
+      "q": {
+        "op": "ADVANCE",
+        "at": 1,
+        "ticks": 9
+      },
+      "r": {
+        "ok": true,
+        "revision": 2,
+        "value": {
+          "committed": true
+        },
+        "left": null
+      }
+    },
+    {
+      "q": {
+        "op": "READ",
+        "address": [
+          5.5,
+          3
+        ],
+        "fields": [
+          "tick"
+        ]
+      },
+      "r": {
+        "ok": true,
+        "revision": 2,
+        "value": {
+          "tick": 9
+        },
+        "left": null
+      }
+    },
+    {
+      "q": {
+        "op": "READ",
+        "address": [
+          5.5,
+          3
+        ],
+        "fields": [
+          "depthM"
+        ]
+      },
+      "r": {
+        "ok": true,
+        "revision": 2,
+        "value": {
+          "depthM": 0
+        },
+        "left": null
+      }
+    }
+  ]
+}

@@ -1,4 +1,17 @@
-# forward_context 4 · Study 01
+# Forward Context 4.0 research
+
+Start with the [agent interface](entry/README.md), its [interactive preview](entry/Forward-Context-4.html) or the [Rain Pavilion recording](start/Rain-Pavilion.html). Run Node 24 from this directory.
+
+~~~sh
+cd entry
+node fc.mjs
+node --test test.mjs
+~~~
+
+The preview uses the Study 19 resolver, the reference ISA and a snapshot of the memory and interrupt adapters. The installed Mojulo CLI and MCP are unchanged. The [virtual PCB](board20/README.md) and [composition results](compose25/README.md) explain the earlier experiments.
+
+## Study 01
+
 
 Can a new caller find a possible cause, distinguish a previous finding from a current measurement and inspect a change without owning the simulation?
 
@@ -106,3 +119,109 @@ After a goal is resolved, which checks can stay with the simulator, which facts 
 [Decision and evidence](study08.md) · [Measurements](study08.json)
 
 Compare the checks needed to distinguish archived edits with the checks needed to catch isolated faults. Measure conditional delivery separately from removing a requirement.
+
+## Study 09 · How few questions?
+
+[Decision and evidence](study09.md) · [Measurements](study09.json)
+
+Compare identifying the full intent with selecting a compatible edit. Check how omitted combinations of requirements can make an apparently sufficient question tree fail.
+
+## Study 10 · First live M2 pilot
+
+[Report](study10.md) · [Decisions](study10.json) · [Counterfactual audit](audit10.json)
+
+A language model chooses questions and preview indices. Check the selected action against every interpretation still consistent with the exchange.
+
+## Study 11 · Cold start
+
+[Report](study11.md) · [Scores](study11.json) · [Vocabulary probe](vocabulary11.json)
+
+Four fresh operators navigate the PCB and coastal graph, then choose among the same previews. An edit can be justified even when the operator has located the wrong source file.
+
+## Study 12 · Names and relationships
+
+[Report](study12.md) · [Results](study12.json)
+
+Six cold starts compare searchable addresses, behavioral checks and their combination. Only scenarios with verified routes release previews.
+
+## Study 13 · Automatic source discovery
+
+[Report](study13.md) · [Scores](study13.json) · [Search diagnostics](probe13.json)
+
+Six fresh agents recover exact implementation lines and values from two previously untested compositions. The index builder runs independently of the tasks and answer key.
+
+## Study 14 · Crossing experiments
+
+[Report](study14.md) · [Measurements](study14.json)
+
+Can a fresh operator trace a change from terrain to load failure, design controlled trials and predict a second site? Six recorded sessions use the same frozen source index as Study 13.
+
+## Study 15 · A natural-language crossing request
+
+[Report](study15.md) · [Agent answers](answers15.json) · [Verification](study15.json)
+
+Six fresh agents received a project copy and a natural-language brief. Independent replay checks diagnosis, minimum joint changes and when to leave the scene alone.
+
+## Study 16 · Repository navigation and stale reports
+
+[Report](study16.md) · [Decisions](answers16.json) · [Replay](study16.json)
+
+Six fresh agents navigated a full path inventory with sparse local source and on-demand reads. Each condition included one stale pass and one stale failure.
+
+## Study 17 · From intent to capability
+
+[Report and replay instructions](intent17/README.md) · [Scored decisions](intent17/results.json)
+
+Eight agents inferred requirements before seeing their machine catalogues. Four additional agents checked a wording ambiguity separately.
+
+## Study 18 · Local water and transport
+
+[Report](water18/README.md) · [Programs and results](water18/results.json)
+
+Eight agents supplied 48 programs executed on both candidate ISA providers. The portable study includes the reference runtime.
+
+## Study 19 · Minimum profile resolution
+
+[Report and replay](resolve19/README.md) · [Generated machines](resolve19/sweep.json) · [Live bindings](resolve19/integration.json)
+
+One resolver joins versioned guarantees to installed profiles and keeps evidence separate.
+
+## Study 20 · Generated virtual PCB
+
+[Report](board20/README.md) · [Offline inspector](board20/Mojulo-PCB-20.html) · [Example graph](board20/Board-20.json)
+
+The inspector and JSON export expose the same resolved graph.
+
+## Study 21 · Evidence scheduling
+
+[Report](schedule21/README.md) · [Offline timeline](schedule21/Mojulo-Scheduler-21.html)
+
+The scheduler tests bounded fallback and speculative reads using the ISA branch's Study 21 routes.
+
+## Study 22 · Portability of authored techniques
+
+[Report](skill22/README.md) · [Quiet Watch](skill22/SKILL.md) · [Scores](skill22/results.json)
+
+Eight fresh operators ran a read-only technique across five virtual computers. A follow-up changed the author's threshold.
+
+## Study 23 · Extracted techniques
+
+[Report](extract23/README.md) · [Recovered technique](extract23/C/SKILL.md)
+
+Fresh extractors and separate operators tested how much of Quiet Watch survives receipt-only and intent-preserving histories.
+
+## Study 24 · Generalization by declaration
+
+[Report](declare24/README.md) · [Four techniques](declare24/Four-Techniques-24.html)
+
+Four author declarations over identical receipts produced distinct read strategies. Separate operators implemented each Skill.
+
+## Study 25 · Quiet Watch
+
+[Report](compose25/README.md) · [Trace viewer](compose25/Mojulo-Composition-25.html)
+
+Six compositions agreed on all outputs. The short brief left responsibility for unresolved audits open.
+
+## First integrated boot
+
+[Rain Pavilion](start/README.md) combines the MMU, interrupt engine and ISA in a standalone replay. The pinned dependencies are included here.

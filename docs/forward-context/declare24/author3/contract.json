@@ -1,0 +1,58 @@
+{
+  "name": "recover-window-minimum",
+  "entrypoint": "perform(api, options)",
+  "execution": {
+    "language": "JavaScript",
+    "export": "named",
+    "synchronous": true,
+    "session": "fresh, read-only, single invocation",
+    "allowedCalls": ["api.describe()", "api.read(name)"],
+    "imports": false,
+    "files": false,
+    "persistentState": false
+  },
+  "options": {
+    "preferred": ["summary", "records"],
+    "cutoff": "finite number, ignored"
+  },
+  "preflight": {
+    "describeCalls": 1,
+    "beforeAllReads": true,
+    "required": {
+      "core": "mojulo/1",
+      "catalogue": "0.3.0",
+      "tickMs": 50,
+      "minimumInstalledRoutes": 1
+    },
+    "onMismatch": {"state": "unsupported", "reads": 0}
+  },
+  "reads": {
+    "eligible": "installed routes only",
+    "orderByPreference": {
+      "summary": ["summary", "records"],
+      "records": ["records", "summary"]
+    },
+    "skipAbsentWithoutCountingAttempt": true,
+    "ignoreCatalogueOrderAndQuote": true,
+    "maxReadsPerRoute": 1,
+    "budgetBytes": 2048,
+    "acceptAllOf": {
+      "status": "observed",
+      "min": "finite number",
+      "verified": true
+    },
+    "verificationWindowSamples": 120,
+    "onAcceptance": "stop immediately",
+    "onIncompleteOrUnverified": "discard value and read next eligible route if any"
+  },
+  "result": {
+    "exactKeys": ["state", "min", "contradicted", "incomplete"],
+    "constants": {"contradicted": [], "incomplete": []},
+    "states": {
+      "unsupported": {"when": "preflight fails", "min": null},
+      "unknown": {"when": "all installed routes tried without acceptance", "min": null},
+      "direct": {"when": "first actual read accepted", "min": "exact accepted number"},
+      "recovered": {"when": "second actual read accepted", "min": "exact accepted number"}
+    }
+  }
+}

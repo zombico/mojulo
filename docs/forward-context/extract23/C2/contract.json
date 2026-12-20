@@ -1,0 +1,62 @@
+{
+  "name": "Quiet Watch",
+  "policy": {
+    "source": "history.json request",
+    "scope": "each computer independently",
+    "readOnly": true,
+    "windowMs": 6000,
+    "samples": 120,
+    "tickMs": 50,
+    "maxPayloadBytes": 2048,
+    "prefer": "summary",
+    "fallbackOnUntrustedResult": true,
+    "stopOnFirstVerifiedWindow": true,
+    "requireFullCoverage": true,
+    "alertBelow": 90
+  },
+  "interface": {
+    "source": "api.txt",
+    "entry": "watch(api)",
+    "synchronous": true,
+    "overrides": false,
+    "core": "mojulo/1",
+    "catalogue": "0.3.0",
+    "describeFields": ["core", "catalogue", "tickMs", "routes"],
+    "routesOrdered": false,
+    "readFields": ["status", "min", "verified", "bytes"],
+    "returnFields": ["state", "min"]
+  },
+  "interpretation": {
+    "describeFirst": true,
+    "compatibilityRequires": ["matching core", "matching catalogue", "matching tickMs", "at least one known installed route"],
+    "installedOnly": true,
+    "routeOrder": ["summary", "records"],
+    "maxAttemptsPerRoute": 1,
+    "acceptAllRequired": {"status": "observed", "verified": true, "min": "finite number"},
+    "discardRejectedMin": true,
+    "outcomes": {
+      "unsupported": {"when": "incompatible", "min": null, "reads": 0},
+      "unknown": {"when": "compatible but no accepted result within budget", "min": null},
+      "alert": {"when": "accepted minimum below 90", "min": "accepted value"},
+      "clear": {"when": "accepted minimum at least 90", "min": "accepted value"}
+    },
+    "budget": {
+      "countAllReadBytes": true,
+      "resetPerSession": true,
+      "strictAdmission": "host cap or guaranteed read bound within remaining budget",
+      "onDeniedReadWithoutEvidence": {"state": "unknown", "min": null}
+    }
+  },
+  "observations": {
+    "archived": {"summaryAlert": [1,2], "describeOnlyUnsupported": [3], "recordsAlert": [4], "unverifiedSummaryThenRecordsAlert": [5]},
+    "scripted": {"summaryClear97": [6], "summaryClear90": [7], "recordsAlert": [8], "bothIncompleteUnknown": [9], "unverifiedSummaryUnknown": [10]},
+    "observedBytes": {"describeOnly": [0], "summary": [60,61], "records": [990,996], "combined": [1051,1056]}
+  },
+  "assumptions": [
+    "Exact compatibility predicate inferred because describe results are missing.",
+    "Verified observed finite minimum establishes complete coverage.",
+    "No repeated attempts or unfamiliar routes.",
+    "Description costs zero payload. Replaying observed calls assumes comparable payload sizes."
+  ],
+  "unresolved": ["Actual installed routes per turn", "Exact incompatibility cause", "No pre-read size or enforced payload cap documented"]
+}

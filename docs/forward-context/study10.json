@@ -1,0 +1,386 @@
+{
+  "draw": "86a704238143f01265b02621028ba5c52e49b6d97b4f2416b54d9eb7194ddcc1",
+  "stats": {
+    "Expanded": {
+      "n": 12,
+      "correct": 12,
+      "supported": 12,
+      "m1": 11,
+      "m2": 11,
+      "redundant": 0,
+      "noOption": 3,
+      "zero": 3
+    },
+    "Sunset": {
+      "n": 6,
+      "correct": 6,
+      "supported": 6,
+      "m1": 2,
+      "m2": 2,
+      "redundant": 0,
+      "noOption": 0,
+      "zero": 4
+    },
+    "Survey": {
+      "n": 6,
+      "correct": 6,
+      "supported": 6,
+      "m1": 2,
+      "m2": 2,
+      "redundant": 0,
+      "noOption": 0,
+      "zero": 4
+    }
+  },
+  "bytes": {
+    "prompt": 4639,
+    "replies": 325,
+    "commands": 244
+  },
+  "rows": [
+    {
+      "i": 0,
+      "domain": "Expanded",
+      "world": 0,
+      "action": -1,
+      "m1": [
+        "kind"
+      ],
+      "asked": [
+        "kind"
+      ],
+      "redundant": 0,
+      "remaining": 4,
+      "correct": true,
+      "supported": true
+    },
+    {
+      "i": 1,
+      "domain": "Sunset",
+      "world": 0,
+      "action": 1,
+      "m1": [],
+      "asked": [],
+      "redundant": 0,
+      "remaining": 1,
+      "correct": true,
+      "supported": true
+    },
+    {
+      "i": 2,
+      "domain": "Sunset",
+      "world": 0,
+      "action": 1,
+      "m1": [],
+      "asked": [],
+      "redundant": 0,
+      "remaining": 1,
+      "correct": true,
+      "supported": true
+    },
+    {
+      "i": 3,
+      "domain": "Sunset",
+      "world": 0,
+      "action": 0,
+      "m1": [],
+      "asked": [],
+      "redundant": 0,
+      "remaining": 1,
+      "correct": true,
+      "supported": true
+    },
+    {
+      "i": 4,
+      "domain": "Survey",
+      "world": 0,
+      "action": 1,
+      "m1": [],
+      "asked": [],
+      "redundant": 0,
+      "remaining": 1,
+      "correct": true,
+      "supported": true
+    },
+    {
+      "i": 5,
+      "domain": "Survey",
+      "world": 0,
+      "action": 1,
+      "m1": [],
+      "asked": [],
+      "redundant": 0,
+      "remaining": 1,
+      "correct": true,
+      "supported": true
+    },
+    {
+      "i": 6,
+      "domain": "Expanded",
+      "world": 50,
+      "action": 2,
+      "m1": [
+        "strong",
+        "preserve"
+      ],
+      "asked": [
+        "strong",
+        "preserve"
+      ],
+      "redundant": 0,
+      "remaining": 1,
+      "correct": true,
+      "supported": true
+    },
+    {
+      "i": 7,
+      "domain": "Survey",
+      "world": 0,
+      "action": 1,
+      "m1": [
+        "active"
+      ],
+      "asked": [
+        "active"
+      ],
+      "redundant": 0,
+      "remaining": 1,
+      "correct": true,
+      "supported": true
+    },
+    {
+      "i": 8,
+      "domain": "Expanded",
+      "world": 70,
+      "action": 0,
+      "m1": [
+        "kind"
+      ],
+      "asked": [
+        "kind"
+      ],
+      "redundant": 0,
+      "remaining": 4,
+      "correct": true,
+      "supported": true
+    },
+    {
+      "i": 9,
+      "domain": "Expanded",
+      "world": 51,
+      "action": 2,
+      "m1": [
+        "kind"
+      ],
+      "asked": [
+        "kind"
+      ],
+      "redundant": 0,
+      "remaining": 2,
+      "correct": true,
+      "supported": true
+    },
+    {
+      "i": 10,
+      "domain": "Expanded",
+      "world": 50,
+      "action": 3,
+      "m1": [
+        "kind"
+      ],
+      "asked": [
+        "kind"
+      ],
+      "redundant": 0,
+      "remaining": 4,
+      "correct": true,
+      "supported": true
+    },
+    {
+      "i": 11,
+      "domain": "Sunset",
+      "world": 0,
+      "action": 1,
+      "m1": [
+        "shared"
+      ],
+      "asked": [
+        "shared"
+      ],
+      "redundant": 0,
+      "remaining": 1,
+      "correct": true,
+      "supported": true
+    },
+    {
+      "i": 12,
+      "domain": "Survey",
+      "world": 0,
+      "action": 2,
+      "m1": [
+        "active"
+      ],
+      "asked": [
+        "active"
+      ],
+      "redundant": 0,
+      "remaining": 1,
+      "correct": true,
+      "supported": true
+    },
+    {
+      "i": 13,
+      "domain": "Expanded",
+      "world": 51,
+      "action": -1,
+      "m1": [
+        "strong",
+        "preserve"
+      ],
+      "asked": [
+        "strong",
+        "preserve"
+      ],
+      "redundant": 0,
+      "remaining": 1,
+      "correct": true,
+      "supported": true
+    },
+    {
+      "i": 14,
+      "domain": "Sunset",
+      "world": 0,
+      "action": 0,
+      "m1": [],
+      "asked": [],
+      "redundant": 0,
+      "remaining": 1,
+      "correct": true,
+      "supported": true
+    },
+    {
+      "i": 15,
+      "domain": "Survey",
+      "world": 0,
+      "action": 2,
+      "m1": [],
+      "asked": [],
+      "redundant": 0,
+      "remaining": 1,
+      "correct": true,
+      "supported": true
+    },
+    {
+      "i": 16,
+      "domain": "Expanded",
+      "world": 11,
+      "action": 3,
+      "m1": [
+        "kind"
+      ],
+      "asked": [
+        "kind"
+      ],
+      "redundant": 0,
+      "remaining": 2,
+      "correct": true,
+      "supported": true
+    },
+    {
+      "i": 17,
+      "domain": "Expanded",
+      "world": 62,
+      "action": 2,
+      "m1": [],
+      "asked": [],
+      "redundant": 0,
+      "remaining": 1,
+      "correct": true,
+      "supported": true
+    },
+    {
+      "i": 18,
+      "domain": "Expanded",
+      "world": 32,
+      "action": 3,
+      "m1": [
+        "kind"
+      ],
+      "asked": [
+        "kind"
+      ],
+      "redundant": 0,
+      "remaining": 2,
+      "correct": true,
+      "supported": true
+    },
+    {
+      "i": 19,
+      "domain": "Sunset",
+      "world": 0,
+      "action": 1,
+      "m1": [
+        "shared"
+      ],
+      "asked": [
+        "shared"
+      ],
+      "redundant": 0,
+      "remaining": 1,
+      "correct": true,
+      "supported": true
+    },
+    {
+      "i": 20,
+      "domain": "Expanded",
+      "world": 47,
+      "action": -1,
+      "m1": [
+        "kind"
+      ],
+      "asked": [
+        "kind"
+      ],
+      "redundant": 0,
+      "remaining": 4,
+      "correct": true,
+      "supported": true
+    },
+    {
+      "i": 21,
+      "domain": "Expanded",
+      "world": 18,
+      "action": 3,
+      "m1": [],
+      "asked": [],
+      "redundant": 0,
+      "remaining": 4,
+      "correct": true,
+      "supported": true
+    },
+    {
+      "i": 22,
+      "domain": "Survey",
+      "world": 0,
+      "action": 2,
+      "m1": [],
+      "asked": [],
+      "redundant": 0,
+      "remaining": 1,
+      "correct": true,
+      "supported": true
+    },
+    {
+      "i": 23,
+      "domain": "Expanded",
+      "world": 23,
+      "action": 0,
+      "m1": [],
+      "asked": [],
+      "redundant": 0,
+      "remaining": 2,
+      "correct": true,
+      "supported": true
+    }
+  ]
+}

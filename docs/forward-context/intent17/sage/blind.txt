@@ -1,0 +1,4 @@
+1. Guide the courier from depot to clinic with the parcel unsealed. Protect it from storm water throughout the trip, monitor wetness continuously, and show a time-stamped record covering departure through arrival.
+2. Model boot contact deforming wet soil. Preserve each boot-shaped depression for at least ten minutes after departure and let the user measure its depth relative to the original surface.
+3. Use only onboard camera images to steer the drone around unfamiliar trees in real time and reach the far gate. Independently record the entire flight, gate arrival, and any contact to verify collision-free passage.
+4. Replay the saved traveler’s full crossing on the excavated terrain, checking support throughout. If it fails, vary only existing joint strength, resetting the save between trials. Verify the smallest successful whole-pascal increase and rule out all smaller increases.

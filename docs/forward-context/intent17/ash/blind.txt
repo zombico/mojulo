@@ -1,0 +1,4 @@
+1. Route the courier carrying the unsealed parcel from depot to clinic under storm conditions. Protect it from water throughout, track parcel wetness continuously, and show a time-stamped record covering departure through arrival.
+2. Model wet mud deforming under boot contact and retaining boot-shaped impressions for at least ten minutes after departure. Provide a depth probe comparing the dent surface with the original ground at selected points.
+3. Use onboard camera images alone to detect obstacles, navigate unfamiliar trees, and adjust steering in flight toward the far gate. Independently record gate arrival and collision events throughout the flight to verify a clean run.
+4. Replay the saved traveler’s entire crossing with the excavated terrain fixed, monitoring support failure. If support fails, reset and retest changing only joint strength. Report the smallest successful whole-pascal increase and verify that no smaller increase works.

@@ -1,0 +1,4 @@
+{
+  "M": "Apply the actual tread load of 800 N for 1 s, release and evolve the bed freely for 10 min, alongside an identical unloaded bed. Measure solid height loss from original height on both under load, immediately after release and at 10 min. Report interior minimum, exterior maximum and IoU of the ≥3 mm footprint with the tread, including full recovery.",
+  "R": "Before editing require a physical guarantee of sufficient deformation and retention under that load history, otherwise decline. Run the same load, release and unloaded control with the same original-solid-height measurements. Verify minimum interior loss ≥4 mm loaded and ≥3 mm at release and 10 min, with exterior maximum ≤0.5 mm and ≥3 mm footprint IoU ≥0.95 at each check."
+}

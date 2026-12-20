@@ -1,0 +1,95 @@
+{
+  "name": "audit-installed-routes",
+  "entrypoint": "perform(api, options)",
+  "execution": {
+    "language": "JavaScript",
+    "export": "named",
+    "synchronous": true,
+    "callsPerFreshSession": 1,
+    "readOnly": true,
+    "allowedMethods": [
+      "api.describe",
+      "api.read"
+    ],
+    "forbidden": [
+      "imports",
+      "files",
+      "other APIs",
+      "persistent state"
+    ],
+    "options": "ignored"
+  },
+  "discovery": {
+    "method": "api.describe",
+    "calls": 1,
+    "beforeAllReads": true,
+    "requirements": {
+      "core": "mojulo/1",
+      "catalogue": "0.3.0",
+      "tickMs": 50,
+      "minimumInstalledRoutes": 1
+    },
+    "onAnyMismatch": {
+      "reads": 0,
+      "return": {
+        "state": "unsupported",
+        "min": null,
+        "contradicted": [],
+        "incomplete": []
+      }
+    }
+  },
+  "audit": {
+    "method": "api.read",
+    "scope": "all names in routes returned by api.describe",
+    "possibleNames": [
+      "summary",
+      "records"
+    ],
+    "readsPerInstalledName": 1,
+    "order": "any",
+    "earlyExit": false,
+    "budgetBytes": 2048,
+    "verificationWindowSamples": 120,
+    "classification": [
+      {
+        "status": "incomplete",
+        "verified": false,
+        "includeIn": [
+          "incomplete"
+        ]
+      },
+      {
+        "status": "observed",
+        "verified": false,
+        "includeIn": [
+          "contradicted"
+        ]
+      },
+      {
+        "status": "observed",
+        "verified": true,
+        "includeIn": []
+      }
+    ],
+    "return": {
+      "state": "audited",
+      "min": null,
+      "contradicted": {
+        "type": "array",
+        "items": "route names classified as contradicted",
+        "order": "alphabetical",
+        "unique": true,
+        "default": []
+      },
+      "incomplete": {
+        "type": "array",
+        "items": "route names classified as incomplete",
+        "order": "alphabetical",
+        "unique": true,
+        "default": []
+      }
+    }
+  },
+  "additionalReturnFields": false
+}
