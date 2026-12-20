@@ -10,8 +10,11 @@
 //                    the world moves: this is only where the painter stands and what they crop.
 //   the licence      `seat` carries the chief across to its place on the sheet. `licence` is how
 //                    far across the sheet a lesser thing may then be carried: the lesser things
-//                    weigh against the chief, a thing the sheet's edge would cut is brought on, and
-//                    with `clear` no two outlines are left running closer than that.
+//                    weigh against the chief, one that stands before the chief is carried off it,
+//                    a thing the sheet's edge would cut is brought on, and with `clear` no two
+//                    outlines are left running closer than that.
+// The chief is kept clear: how much of its seen surface nearer things hide is measured, the seat
+// takes the side of the sheet where that is less, and no later step may hide more of it.
 // Every word is a share of the sheet or a multiple of what was built, never metres or samples.
 import { composeFieldTerms } from '../polygonizer/field-terms.js';
 
@@ -38,9 +41,9 @@ function surfaceOf(p) {
   if (p.box) {
     const { min, max } = p.box, pts = [];
     for (const x of [min.x, max.x]) for (const y of [min.y, max.y]) for (const z of [min.z, max.z]) pts.push(x, y, z);
-    return Float64Array.from(pts);
+    return { pts: Float64Array.from(pts), nrm: new Float64Array(pts.length), field: null };
   }
-  const field = composeFieldTerms(p.terms), q = { x: 0, y: 0, z: 0 }, pts = [], T = [[1, 1, 1], [1, -1, -1], [-1, 1, -1], [-1, -1, 1]];
+  const field = composeFieldTerms(p.terms), q = { x: 0, y: 0, z: 0 }, pts = [], nrm = [], T = [[1, 1, 1], [1, -1, -1], [-1, 1, -1], [-1, -1, 1]];
   let { min, max } = field.bounds;
   for (const cells of [12, 12, 28]) {
     const step = [(max.x - min.x) / cells, (max.y - min.y) / cells, (max.z - min.z) / cells], reach = Math.hypot(...step) / 2, last = cells === 28;
@@ -55,12 +58,68 @@ function surfaceOf(p) {
       const e = reach * .05, g = [0, 0, 0];
       for (const t of T) { q.x = c[0] + t[0] * e; q.y = c[1] + t[1] * e; q.z = c[2] + t[2] * e; const f = field.d(q); for (let n = 0; n < 3; n++) g[n] += t[n] * f; }
       const gl = Math.hypot(...g) || 1;
-      pts.push(c[0] - d * g[0] / gl, c[1] - d * g[1] / gl, c[2] - d * g[2] / gl);
+      pts.push(c[0] - d * g[0] / gl, c[1] - d * g[1] / gl, c[2] - d * g[2] / gl); nrm.push(g[0] / gl, g[1] / gl, g[2] / gl);
     }
     if (!last && lo[0] <= hi[0]) { min = { x: Math.max(min.x, lo[0]), y: Math.max(min.y, lo[1]), z: Math.max(min.z, lo[2]) }; max = { x: Math.min(max.x, hi[0]), y: Math.min(max.y, hi[1]), z: Math.min(max.z, hi[2]) }; }
   }
   if (!pts.length) throw Error('arrange: a placing has no surface to see');
-  return Float64Array.from(pts);
+  return { pts: Float64Array.from(pts), nrm: Float64Array.from(nrm), field };
+}
+// What each point of the chief's surface is worth when it is hidden. A recipe names the chief's
+// parts, and a part weighs as the root of its surface: the wall is worth more than the door in it,
+// but a hidden door is not outvoted by the wall left showing round it.
+function worthOf(surf) {
+  const n = surf.pts.length / 3, named = (surf.field?.parts ?? []).filter(q => q.op === 'add' || q.op === 'subtract'), part = new Int32Array(n), count = new Float64Array(named.length + 1), q = { x: 0, y: 0, z: 0 };
+  for (let k = 0; k < n; k++) {
+    let least = Infinity;
+    for (let j = 0; j < named.length; j++) { q.x = surf.pts[3 * k]; q.y = surf.pts[3 * k + 1]; q.z = surf.pts[3 * k + 2]; const f = Math.abs(named[j].term.d(q)); if (f < least) { least = f; part[k] = j + 1; } }
+    count[part[k]]++;
+  }
+  return Float64Array.from(part, j => 1 / Math.sqrt(count[j]));
+}
+// The chief as the eye has it: the points of its surface that face the eye and lie on the sheet.
+function facing(view, p, surf, worth) {
+  const { w, h, horizon, eye, focal } = view, a = (p.turn ?? 0) * Math.PI / 180, co = Math.cos(a), si = Math.sin(a), size = p.size ?? 1, lift = p.lift ?? 0, { pts, nrm } = surf;
+  const x = [], y = [], z = [], worths = [];
+  let total = 0;
+  for (let n = 0; n < pts.length; n += 3) {
+    const lx = pts[n], ly = pts[n + 1], X = p.at[0] - (co * lx - si * ly) * size, Y = lift + pts[n + 2] * size, Z = p.at[1] - (si * lx + co * ly) * size;
+    if (!(Z > .05) || Y < 0 || X * -(co * nrm[n] - si * nrm[n + 1]) + (Y - eye) * nrm[n + 2] + Z * -(si * nrm[n] + co * nrm[n + 1]) > 0) continue;
+    const sx = w / 2 + focal * X / Z, sy = horizon + focal * (eye - Y) / Z;
+    if (sx < 0 || sx > w || sy < 0 || sy > h) continue;
+    x.push(sx); y.push(sy); z.push(Z); worths.push(worth[n / 3]); total += worth[n / 3];
+  }
+  return { x, y, z, worth: worths, total };
+}
+// A thing's outline, as how far across it reaches in each narrow band down the sheet.
+function spansOf(view, p, pts, band) {
+  const { w, horizon, eye, focal } = view, a = (p.turn ?? 0) * Math.PI / 180, co = Math.cos(a), si = Math.sin(a), size = p.size ?? 1, lift = p.lift ?? 0, seen = new Map();
+  for (let n = 0; n < pts.length; n += 3) {
+    const lx = pts[n], ly = pts[n + 1], X = p.at[0] - (co * lx - si * ly) * size, Y = Math.max(0, lift + pts[n + 2] * size), Z = p.at[1] - (si * lx + co * ly) * size;
+    if (!(Z > .05)) continue;
+    const x = w / 2 + focal * X / Z, b = Math.floor((horizon + focal * (eye - Y) / Z) / band), span = seen.get(b);
+    if (!span) seen.set(b, [x, x]); else { if (x < span[0]) span[0] = x; if (x > span[1]) span[1] = x; }
+  }
+  if (!seen.size) return { b0: 0, lo: [], hi: [], Z: p.at[1] };
+  const b0 = Math.min(...seen.keys()), b1 = Math.max(...seen.keys()), lo = [], hi = [];
+  // A band no point fell in lies between two that hold some: it reaches as far as they do between them.
+  for (let b = b0, last = b0; b <= b1; b++) {
+    if (seen.has(b)) { last = b; lo.push(seen.get(b)[0]); hi.push(seen.get(b)[1]); continue; }
+    let next = b; while (!seen.has(next)) next++;
+    const t = (b - last) / (next - last), p0 = seen.get(last), p1 = seen.get(next);
+    lo.push(p0[0] + (p1[0] - p0[0]) * t); hi.push(p0[1] + (p1[1] - p0[1]) * t);
+  }
+  return { b0, lo, hi, Z: p.at[1] };
+}
+// How much of the chief one thing hides when carried `s` across the sheet from where its spans were read.
+function hiddenBy(F, S, band, s = 0, mark = null) {
+  let hid = 0;
+  for (let k = 0; k < F.x.length; k++) {
+    const b = Math.floor(F.y[k] / band) - S.b0;
+    if (b < 0 || b >= S.lo.length || S.Z >= F.z[k] || F.x[k] < S.lo[b] + s || F.x[k] > S.hi[b] + s) continue;
+    if (mark) { if (!mark[k]) { mark[k] = 1; hid += F.worth[k]; } } else hid += F.worth[k];
+  }
+  return hid;
 }
 // A placing as the eye sees it: its reach across and down the sheet, and its nearest point. What
 // lies under the ground is not seen.
@@ -85,7 +144,7 @@ export function arrange(view, placings, arrangement) {
   const a = readArrangement(arrangement), { w, h } = view ?? {}, f0 = view?.focal ?? w;
   if (!(w > 0 && h > 0 && view.horizon > 0 && view.horizon < h && view.eye > 0 && f0 > 0) || !Array.isArray(placings) ||
       placings.some(p => !p || !Array.isArray(p.at) || !(p.at[1] > 0) || !Number.isFinite(p.at[0]) || !(p.box || Array.isArray(p.terms)))) throw Error('arrange: takes a view of w, h, horizon and eye, and placings of field terms with at [x, distance]');
-  const built = { w, h, horizon: view.horizon, eye: view.eye, focal: f0 }, boxes = placings.map(surfaceOf), m = .03 * h, hair = .012 * w;
+  const built = { w, h, horizon: view.horizon, eye: view.eye, focal: f0 }, surfs = placings.map(surfaceOf), boxes = surfs.map(s => s.pts), m = .03 * h, hair = .012 * w, band = h / 100;
   const onSheet = r => Math.max(0, Math.min(r.x1, w) - Math.max(r.x0, 0)) * Math.max(0, Math.min(r.y1, h) - Math.max(r.y0, 0));
   const fillOf = r => Math.max((r.x1 - r.x0) / w, (r.y1 - r.y0) / h);
   // Two outlines that run a hair apart, or just touch, where the eye cannot tell which is in front.
@@ -95,6 +154,14 @@ export function arrange(view, placings, arrangement) {
   let chief = placings.findIndex(p => p.chief);
   if (chief < 0) chief = before.reduce((best, r, i) => onSheet(r) > onSheet(before[best]) ? i : best, 0);
   const nameOf = (p, i) => p.name || p.kind || 'thing ' + i;
+  const worth = placings.length ? worthOf(surfs[chief]) : null;
+  // The share of the chief's seen surface that nearer things stand in front of.
+  function covered(v, list, out) {
+    const F = facing(v, list[chief], surfs[chief], worth), mark = new Uint8Array(F.x.length);
+    let hid = 0;
+    list.forEach((p, i) => { if (i !== chief && !out[i]) hid += hiddenBy(F, spansOf(v, p, boxes[i], band), band, 0, mark); });
+    return F.total ? hid / F.total : 0;
+  }
   function read(v, list, rects, out) {
     const here = rects.map((r, i) => !out[i]), c = rects[chief];
     let lever = 0, weight = 0, tangents = 0;
@@ -108,7 +175,7 @@ export function arrange(view, placings, arrangement) {
     });
     return {
       chief: placings.length ? nameOf(list[chief], chief) : '', seat: c ? (c.x0 + c.x1) / 2 / w : .5, fill: c ? fillOf(c) : 0, horizon: v.horizon / h,
-      lever: weight ? lever / (weight * w) : 0, tangents, cut, left: list.map(nameOf).filter((_, i) => out[i]),
+      covered: placings.length ? covered(v, list, out) : 0, lever: weight ? lever / (weight * w) : 0, tangents, cut, left: list.map(nameOf).filter((_, i) => out[i]),
       rects: rects.map((r, i) => ({ name: nameOf(list[i], i), x0: r.x0, y0: r.y0, x1: r.x1, y1: r.y1, out: Boolean(out[i]) })),
     };
   }
@@ -133,8 +200,18 @@ export function arrange(view, placings, arrangement) {
   const out = said.map((_, i) => !(seen(i).near > .3));
   const honest = said.map(p => p.at.slice());
 
-  // The licence. First the chief to its seat, across the ground at its own distance.
-  if (a.seat !== undefined) for (let n = 0; n < 4; n++) { const r = seen(chief); said[chief].at[0] += (a.seat * w - (r.x0 + r.x1) / 2) * said[chief].at[1] / v.focal; }
+  // The licence. First the chief to its seat, across the ground at its own distance. A seat is as
+  // far from one side of the sheet as from the other: the side said, unless the chief is plainly
+  // clearer of what stands before it on the other.
+  if (a.seat !== undefined) {
+    const sit = seat => { for (let n = 0; n < 4; n++) { const r = seen(chief); said[chief].at[0] += (seat * w - (r.x0 + r.x1) / 2) * said[chief].at[1] / v.focal; } };
+    sit(a.seat);
+    if (a.seat !== .5) {
+      const there = said[chief].at[0], hid = covered(v, said, out);
+      sit(1 - a.seat);
+      if (!(covered(v, said, out) < hid - .02)) said[chief].at[0] = there;
+    }
+  }
   const lesser = said.map((_, i) => i).filter(i => i !== chief && !said[i].fixed && !out[i]);
   if (a.licence > 0 && lesser.length) {
     // A lesser thing is carried across the sheet (`off`, in sheet units) and, to bring its foot on,
@@ -146,8 +223,28 @@ export function arrange(view, placings, arrangement) {
     said.forEach((_, i) => { if (!out[i]) { const r = seen(i); lever += onSheet(r) * ((r.x0 + r.x1) / 2 - w / 2); } });
     for (const i of lesser) weight += onSheet(seen(i));
     if (weight > 0) { const d = clamp(-lever / weight, -reach, reach); for (const i of lesser) { off[i] = d; place(i); } }
-    // What the edge of the sheet would cut is brought on, if it was on the sheet at all.
+    // A lesser thing that stands before the chief is carried off it: to where it hides least, and of
+    // places that hide alike, the nearest.
+    const F = facing(v, said[chief], surfs[chief], worth);
+    if (F.total > 0) for (const i of lesser) {
+      const S = spansOf(v, said[i], boxes[i], band), r = seen(i), tried = [[0, hiddenBy(F, S, band)]];
+      if (!(tried[0][1] > 0)) continue;
+      for (let n = 1; n <= 24; n++) for (const s of [n * reach / 12, -n * reach / 12]) {
+        if (Math.abs(off[i] + s) > reach || (r.x0 >= m && r.x0 + s < m) || (r.x1 <= w - m && r.x1 + s > w - m)) continue;
+        tried.push([s, hiddenBy(F, S, band, s)]);
+      }
+      const least = Math.min(...tried.map(t => t[1])), to = tried.find(t => t[1] <= least + .005 * F.total)[0];
+      if (to) { off[i] += to; place(i); }
+    }
+    // What the edge of the sheet would cut is brought on, if it was on the sheet at all, unless
+    // bringing it on would hide more of the chief: a thing may run off the sheet before that.
+    const hides = i => F.total > 0 ? hiddenBy(F, spansOf(v, said[i], boxes[i], band), band) : 0;
     const keep = i => {
+      const was = [off[i], deep[i]], hid = hides(i);
+      bring(i);
+      if (hides(i) > hid + .005 * F.total) { [off[i], deep[i]] = was; place(i); }
+    };
+    const bring = i => {
       for (let n = 0; n < 2; n++) {
         let r = seen(i);
         if (r.x1 <= 0 || r.x0 >= w || r.y0 >= h) return;

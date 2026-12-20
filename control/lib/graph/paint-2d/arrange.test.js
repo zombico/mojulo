@@ -33,6 +33,7 @@ describe('an arrangement settles the picture before it is traced', () => {
     expect(plan.card(points, 900)).toBe(points);
     expect([plan.row(80, 900), plan.lens, plan.back, plan.moved.length]).toEqual([80, 1, 0, 0]);
     expect(plan.reads).toEqual(plan.built);
+    expect(plan.built.covered).toBe(0);
     expect(readArrangement({})).toBe(null);
     expect(readArrangement({ clear: .02 })).toBe(null);
     expect(readHand('plain').arrange).toBe(null);
@@ -68,7 +69,7 @@ describe('an arrangement settles the picture before it is traced', () => {
   });
 
   it('seats the chief across the ground at its own distance', () => {
-    const s = set(), plan = arrange(view, s, { seat: .3 });
+    const s = set([-3, 6]), plan = arrange(view, s, { seat: .3 });
     expect(plan.reads.seat).toBeCloseTo(.3, 3);
     expect(plan.moved.map(m => m.name)).toEqual(['tower']);
     expect(plan.moved[0].back).toBe(0);
@@ -98,6 +99,33 @@ describe('an arrangement settles the picture before it is traced', () => {
     heavy[1].fixed = true;
     expect(arrange(view, heavy, { horizon: .5, licence: .25 }).moved.map(m => m.name)).toEqual(['post']);
     expect(arrange(view, s, { horizon: .5, licence: .3, clear: .03 }).reads).toEqual(free.reads);
+  });
+
+  it('keeps the chief clear of what stands before it', () => {
+    // A hut before the tower's foot hides some of it; the same hut to one side hides none.
+    const before = set([2, 12]), aside = set([-5, 12]);
+    expect(arrange(view, before).built.covered).toBeGreaterThan(.05);
+    expect(arrange(view, aside).built.covered).toBe(0);
+    // A seat is as far from one side as from the other: the side said, unless the chief is plainly
+    // clearer on the other. Here the hut stands where the seat said would put the tower.
+    const said = arrange(view, set([-2.5, 12]).slice(0, 2), { seat: .3 }), other = arrange(view, set([5, 12]).slice(0, 2), { seat: .3 });
+    expect(said.reads.seat).toBeCloseTo(.7, 3);
+    expect(said.reads.covered).toBe(0);
+    expect(other.reads.seat).toBeCloseTo(.3, 3);
+    // With licence, the thing in the way is carried off the chief, and no farther than the licence.
+    const strict = arrange(view, before, { horizon: .5 }), free = arrange(view, before, { horizon: .5, licence: .2 });
+    expect(strict.reads.covered).toBeGreaterThan(.05);
+    expect(free.reads.covered).toBeLessThan(strict.reads.covered * .5);
+    expect(Math.abs(rect(free.reads, 'hut').x0 - rect(strict.reads, 'hut').x0)).toBeLessThanOrEqual(.2 * view.w + 1);
+    // A thing the edge cuts is not brought on if that would put it back in front of the chief.
+    const wide = [before[0], { name: 'wall', terms: box('wall', [16, .5, 2]), at: [-5, 12] }], kept = arrange(view, wide, { horizon: .5, licence: .25 });
+    expect(kept.reads.cut).toContain('wall');
+    expect(kept.reads.covered).toBeLessThan(kept.built.covered);
+    // A part weighs as the root of its surface: a small door hidden counts for more than as much plain wall.
+    const front = [{ id: 'wall', op: 'add', shape: { kind: 'box', center: [0, 0, 3], size: [12, 2, 6] } }, { id: 'door', op: 'subtract', shape: { kind: 'box', center: [3, 1, 1], size: [1.2, 1, 2] } }];
+    const hidden = x => arrange(view, [{ name: 'hall', chief: true, terms: front, at: [0, 30] }, { name: 'post', terms: box('post', [.9, .4, 1.9]), at: [x * 22 / 30, 22] }]).built.covered;
+    expect(hidden(-3)).toBeGreaterThan(hidden(3) * 1.5);
+    expect(hidden(3)).toBeGreaterThan(0);
   });
 
   it('says where a drawn card and a place in the sky are seen from the new standpoint', () => {

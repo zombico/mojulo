@@ -39,7 +39,7 @@ function thumbnail(plan) {
   for (const r of plan.reads.rects) if (!r.out) box(r, r.name === plan.reads.chief ? [170, 60, 40] : [37, 55, 68], 2);
   return rgb;
 }
-const measured = r => `${r.chief} sits ${r.seat.toFixed(2)} across and fills ${r.fill.toFixed(2)}, horizon ${r.horizon.toFixed(2)} down, lever ${r.lever.toFixed(3)}, ${r.tangents} outlines a hair apart, cut by the edge [${r.cut.join(', ')}]${r.left.length ? ', left out [' + r.left.join(', ') + ']' : ''}`;
+const measured = r => `${r.chief} sits ${r.seat.toFixed(2)} across and fills ${r.fill.toFixed(2)}, horizon ${r.horizon.toFixed(2)} down, ${(100 * r.covered).toFixed(0)}% of it covered, lever ${r.lever.toFixed(3)}, ${r.tangents} outlines a hair apart, cut by the edge [${r.cut.join(', ')}]${r.left.length ? ', left out [' + r.left.join(', ') + ']' : ''}`;
 
 for (const hand of [...new Set(jobs.map(j => j.hand))]) {
   let t = performance.now();
