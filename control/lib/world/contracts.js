@@ -169,3 +169,6 @@ export function createWorld({world, epoch, resources, validate}) {
 export function surfaceAddress({physicalRevision, stateKey}) {
   return JSON.stringify(['surface', key(physicalRevision), key(stateKey)])
 }
+
+// Share the same canonical, immutable JSON boundary with instruction dispatch.
+export {data as immutableData}

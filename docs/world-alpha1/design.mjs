@@ -80,5 +80,9 @@ export function design({cap, measurements}, confirm = () => ({ok:true})) {
     }})
   }
 
-  return {solve, market}
+  // Expose the same local constraints to alternate enumeration strategies.
+  function space(goals) {
+    return {pools:catalogue.map((rows,i) => rows.filter(x => local(x, goals[i]))), joint}
+  }
+  return {solve, market, space}
 }
