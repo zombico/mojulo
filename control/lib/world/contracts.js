@@ -126,10 +126,9 @@ export function createWorld({world, epoch, resources, validate}) {
     return equal(value, read(view, resource, Object.keys(value)).value)
   }
 
-  function publish(view) {
-    requireThat(!busy, 'REENTRANT')
+  // Speculative resources only. Publication still requires the validator.
+  function preview(view) {
     current(view)
-    requireThat(view.changes.length > 0, 'EMPTY')
     const next = {...prime}
     const touched = new Set()
     for (const {resource, field, value} of view.changes) {
@@ -138,7 +137,13 @@ export function createWorld({world, epoch, resources, validate}) {
       touched.add(resource)
     }
     for (const id of touched) Object.freeze(next[id])
-    Object.freeze(next)
+    return Object.freeze(next)
+  }
+
+  function publish(view) {
+    requireThat(!busy, 'REENTRANT')
+    const next = preview(view)
+    requireThat(view.changes.length > 0, 'EMPTY')
     busy = true
     try {
       const verdict = validate(next)
@@ -156,7 +161,7 @@ export function createWorld({world, epoch, resources, validate}) {
     }
   }
 
-  return Object.freeze({snapshot, fork, compose, read, matches, publish})
+  return Object.freeze({snapshot, fork, compose, read, matches, preview, publish})
 }
 
 // S19 state keys identify surfaces only inside their physical export.
