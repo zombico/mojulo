@@ -100,3 +100,9 @@ The routing index retains the exact reference path from every registered entry c
 [Protocol, measurements and reproduction](study07.md) · [Scores](study07.json)
 
 After a goal is resolved, which checks can stay with the simulator, which facts should travel with a preview, and when does the controller need to ask for more?
+
+## Study 08 · How much catalyst does M1 need?
+
+[Decision and evidence](study08.md) · [Measurements](study08.json)
+
+Compare the checks needed to distinguish archived edits with the checks needed to catch isolated faults. Measure conditional delivery separately from removing a requirement.

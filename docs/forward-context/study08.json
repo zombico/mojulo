@@ -1,0 +1,296 @@
+{
+  "fixture": "558040b4f9e8b74480089d5f539ced5a94aec3d152c0687730a9228acdef9e6d",
+  "persistence": {
+    "original": [
+      {
+        "x": 2,
+        "z": 8,
+        "yaw": -0.13,
+        "foot": -1,
+        "strength": 0.671162042779629,
+        "transfer": false,
+        "life": 19.17605836513226,
+        "left": 1
+      }
+    ],
+    "edited": [
+      {
+        "x": 2,
+        "z": 8,
+        "yaw": -0.13,
+        "foot": -1,
+        "strength": 0.671162042779629,
+        "transfer": false,
+        "life": 19.17605836513226,
+        "left": 1
+      }
+    ],
+    "aged": [
+      {
+        "x": 2,
+        "z": 8,
+        "yaw": -0.13,
+        "foot": -1,
+        "strength": 0.671162042779629,
+        "transfer": false,
+        "life": 19.17605836513226,
+        "left": 0.9843749999999998
+      }
+    ]
+  },
+  "Sunset": {
+    "tasks": 2,
+    "A": 3681,
+    "B": 123,
+    "excerpt": "Confirm who may deliver. Try each courier at the same door in fresh rounds, then revisit. Check receipts against that rule.",
+    "observed": {
+      "base": {
+        "rows": 4,
+        "fp": 2,
+        "fn": 0,
+        "choices": 4,
+        "wrong": 2,
+        "miss": 0,
+        "reads": 0,
+        "bytes": 0
+      },
+      "full": {
+        "rows": 4,
+        "fp": 0,
+        "fn": 0,
+        "choices": 4,
+        "wrong": 0,
+        "miss": 0,
+        "reads": 12,
+        "bytes": 118
+      },
+      "conditional": {
+        "rows": 4,
+        "fp": 0,
+        "fn": 0,
+        "choices": 4,
+        "wrong": 0,
+        "miss": 0,
+        "reads": 8,
+        "bytes": 118
+      },
+      "minimum": [
+        [
+          "second"
+        ],
+        [
+          "mixed"
+        ]
+      ],
+      "omissions": {
+        "second": 0,
+        "mixed": 0,
+        "stranger": 0
+      }
+    },
+    "augmented": {
+      "base": {
+        "rows": 10,
+        "fp": 8,
+        "fn": 0,
+        "choices": 10,
+        "wrong": 8,
+        "miss": 0,
+        "reads": 0,
+        "bytes": 0
+      },
+      "full": {
+        "rows": 10,
+        "fp": 0,
+        "fn": 0,
+        "choices": 10,
+        "wrong": 0,
+        "miss": 0,
+        "reads": 30,
+        "bytes": 118
+      },
+      "conditional": {
+        "rows": 10,
+        "fp": 0,
+        "fn": 0,
+        "choices": 10,
+        "wrong": 0,
+        "miss": 0,
+        "reads": 20,
+        "bytes": 118
+      },
+      "minimum": [
+        [
+          "second",
+          "mixed",
+          "stranger"
+        ]
+      ],
+      "omissions": {
+        "second": 2,
+        "mixed": 2,
+        "stranger": 2
+      }
+    }
+  },
+  "Survey": {
+    "tasks": 2,
+    "A": 3319,
+    "B": 175,
+    "excerpt": "For a shorter scan check rule, gauge, dialogue and delayed reminders.\nTry immediate success, interruption and delay. Verify the next task, shared state and untouched chapters.",
+    "observed": {
+      "base": {
+        "rows": 6,
+        "fp": 2,
+        "fn": 0,
+        "choices": 6,
+        "wrong": 3,
+        "miss": 0,
+        "reads": 0,
+        "bytes": 0
+      },
+      "full": {
+        "rows": 6,
+        "fp": 0,
+        "fn": 0,
+        "choices": 6,
+        "wrong": 0,
+        "miss": 0,
+        "reads": 32,
+        "bytes": 269
+      },
+      "conditional": {
+        "rows": 6,
+        "fp": 0,
+        "fn": 0,
+        "choices": 6,
+        "wrong": 0,
+        "miss": 0,
+        "reads": 28,
+        "bytes": 269
+      },
+      "minimum": [
+        [
+          "nowCue"
+        ],
+        [
+          "pauseCue"
+        ]
+      ],
+      "omissions": {
+        "pause": 0,
+        "late": 0,
+        "t9": 0,
+        "t12": 0,
+        "progress": 0,
+        "nowCue": 0,
+        "pauseCue": 0,
+        "lateCue": 0
+      }
+    },
+    "augmented": {
+      "base": {
+        "rows": 22,
+        "fp": 18,
+        "fn": 0,
+        "choices": 22,
+        "wrong": 19,
+        "miss": 0,
+        "reads": 0,
+        "bytes": 0
+      },
+      "full": {
+        "rows": 22,
+        "fp": 0,
+        "fn": 0,
+        "choices": 22,
+        "wrong": 0,
+        "miss": 0,
+        "reads": 160,
+        "bytes": 269
+      },
+      "conditional": {
+        "rows": 22,
+        "fp": 0,
+        "fn": 0,
+        "choices": 22,
+        "wrong": 0,
+        "miss": 0,
+        "reads": 100,
+        "bytes": 269
+      },
+      "minimum": [
+        [
+          "pause",
+          "late",
+          "t9",
+          "t12",
+          "progress",
+          "nowCue",
+          "pauseCue",
+          "lateCue"
+        ]
+      ],
+      "omissions": {
+        "pause": 2,
+        "late": 2,
+        "t9": 2,
+        "t12": 2,
+        "progress": 2,
+        "nowCue": 2,
+        "pauseCue": 2,
+        "lateCue": 2
+      }
+    }
+  },
+  "Mandala": {
+    "tasks": 576,
+    "A": 3473,
+    "B": 217,
+    "excerpt": "T is sole moisture, stride is metres since last step, foot ±1.\nmarks [{x,z,yaw,foot,strength,transfer,life,left}]. Life in seconds, left is a fraction.\nTry a boot in the pool then one on the path for a sole transfer.",
+    "observed": {
+      "base": {
+        "rows": 2880,
+        "fp": 1146,
+        "fn": 0,
+        "choices": 2880,
+        "wrong": 1396,
+        "miss": 0,
+        "reads": 0,
+        "bytes": 0
+      },
+      "full": {
+        "rows": 2880,
+        "fp": 0,
+        "fn": 0,
+        "choices": 2880,
+        "wrong": 0,
+        "miss": 0,
+        "reads": 3102,
+        "bytes": 17424
+      },
+      "conditional": {
+        "rows": 2880,
+        "fp": 0,
+        "fn": 0,
+        "choices": 2880,
+        "wrong": 0,
+        "miss": 0,
+        "reads": 2320,
+        "bytes": 13644
+      },
+      "minimum": [
+        [
+          "kind",
+          "strength",
+          "changed"
+        ]
+      ],
+      "omissions": {
+        "kind": 658,
+        "strength": 50,
+        "changed": 282
+      }
+    }
+  }
+}
