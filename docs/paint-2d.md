@@ -137,9 +137,31 @@ Nothing in a worn face is placed: a gully is where the grains went. Call both af
 standing is on the plate. The light study's plate takes `sand: false` to leave them out.
 
 Limits: a grain turns the surface and its matter but does not move the outline or throw its own
-shadow; the wear is on the face a thing shows, not through its depth; and the pool is spent by
-rule, not yet moved by scoring the picture against anything, which is the other half of the
-sand page's rule.
+shadow; and the wear is on the face a thing shows, not through its depth.
+
+### The pool moved by score
+
+`fitSand({ w, h, target, canvas, n })` is the other half of the sand page's rule, for paint. The
+painting is scored a tile at a time against the motif. Tiles that match badly are given more of
+the pool, so smaller grains; tiles that match well give theirs up; the pool never grows. A
+grain's seat gives the rest: its colour is the motif's there, it lies along whatever runs through
+its seat and is round where nothing does, and its size is the room its tile's share leaves it.
+
+Three things keep it a painting and not a copy:
+
+- Only a particular counts. A place is weighed by how much the motif itself varies there, so a
+  flat passage painted in broken colour scores as right and gets no sand. Near enough is right
+  too: under `slack` a place lacks nothing, however idle the pool is.
+- A grain is laid only if the picture is nearer the motif with it than without. One too big for
+  what it sits on is tried at half the size, then withheld. The pool is a budget, not a quota.
+- The seating kept is the best one found, and the rounds end when a re-seating no longer helps.
+
+`paintPicture(scene, picture, { sand: { n } })` runs it after the brush. The light study prints
+the score for the strokes alone, for the even seating and for each re-seating, and writes
+`<light>-pool.png`: the grains laid in each tile. The same plate sends its pool to different
+places under different lights. Limits: the target is the lit motif, not anything from outside
+the picture, so the sand can only recover what the plate already holds; the score is colour
+distance a place at a time, with no sense of what matters in the picture.
 
 ## The painter
 
@@ -168,4 +190,5 @@ gives the same bytes, another gives another painting of the same motif. The ligh
 What is measured: the painting nears the motif, a lit side stays apart from its shaded side, and
 light paint is thicker than shadow paint. Whether it reads as painted is for a person looking.
 Limits: one painter's habits (direct painting, dark to light), no glazing or scumbling, no
-palette knife, and thin things are drawn with a liner where the picture still asks for them.
+palette knife. Thin things are drawn with a liner where the picture still asks for them, and
+the finest particulars are left to the sand above.

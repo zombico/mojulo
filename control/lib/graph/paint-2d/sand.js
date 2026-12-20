@@ -6,6 +6,7 @@
 // ground thinning to tone with distance, rubble lying at the foot of what shed it, a cliff face
 // broken into blocks. Grains are form, not colour: the light decides what each one looks like.
 import { mulberry32 } from '../city/plan/dice.js';
+import { linToOklab, oklabToLin } from '../color-theorist/oklab.js';
 import { GROUND } from './form.js';
 
 const unit = v => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; };
@@ -186,4 +187,123 @@ export function wearFace(scene, thing, { n = 20000, seed = 1, beds = 12, depth =
     dome(scene, id, x0 + i + .5, y0 + y - r * .4, r, r * (.5 + .4 * rnd()), [0, 1, 2].map(c => Math.min(1, mean[c] / count * tone)), rnd() * 6.2832);
   }
   return { pool: n, rested };
+}
+
+// The other half of the rule: the pool is moved by score. A picture (`canvas`, linear RGB) is
+// scored a tile at a time against what it is meant to be (`target`, OKLab). Tiles that match
+// badly are given more of the pool, so smaller grains; tiles that match well give theirs up. The
+// pool never grows. A grain's seat is a place in the picture, and the seat gives the rest: its
+// colour is the target's there, it lies along whatever runs through its seat (a crack, an edge)
+// and is round where nothing does, and its size is the room its tile's share leaves it.
+// Round 0 is the even seating; each later round re-seats from the scores of the one before.
+export function fitSand({ w, h, target, canvas, n = 12000, tile = 16, rounds = 5, seed = 1, room = .8, least = .6, most = 2.6, body = .92, gain = .7, detail = .02, slack = .006 }) {
+  if (!Number.isInteger(n) || n < 0 || !Number.isInteger(tile) || tile < 4 || !Number.isInteger(rounds) || rounds < 0 || target.length !== 3 * w * h || canvas.length !== 3 * w * h || !(least > 0 && most >= least)) throw Error('sand: a fit takes a target and a canvas of one size, a count, a tile of 4 or more and rounds');
+  const N = w * h, cols = Math.ceil(w / tile), rows = Math.ceil(h / tile), T = cols * rows;
+  const off = (rgb, k) => { const c = linToOklab([rgb[3 * k], rgb[3 * k + 1], rgb[3 * k + 2]]); return Math.hypot(c[0] - target[3 * k], c[1] - target[3 * k + 1], c[2] - target[3 * k + 2]); };
+  // What counts is a particular the target has and the picture lacks. A flat passage painted in
+  // broken colour is not wrong, so a place is weighed by how much the target itself varies there.
+  const weigh = new Float32Array(N), mid = new Float32Array(3 * N), tmp = new Float32Array(3 * N), R = 3;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) for (let c = 0; c < 3; c++) { let sum = 0; for (let o = -R; o <= R; o++) sum += target[3 * (y * w + Math.min(w - 1, Math.max(0, x + o))) + c]; tmp[3 * (y * w + x) + c] = sum / (2 * R + 1); }
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) for (let c = 0; c < 3; c++) { let sum = 0; for (let o = -R; o <= R; o++) sum += tmp[3 * (Math.min(h - 1, Math.max(0, y + o)) * w + x) + c]; mid[3 * (y * w + x) + c] = sum / (2 * R + 1); }
+  for (let k = 0; k < N; k++) { const d = Math.hypot(target[3 * k] - mid[3 * k], target[3 * k + 1] - mid[3 * k + 1], target[3 * k + 2] - mid[3 * k + 2]); weigh[k] = d * d / (d * d + detail * detail); }
+  // Near enough is right: under `slack` a place lacks nothing, however idle the pool is.
+  const lack = (rgb, k) => Math.max(0, weigh[k] * off(rgb, k) - slack);
+  // Where the picture without sand lacks one: a tile's grains go to its worst places.
+  const bare = new Float32Array(N);
+  for (let k = 0; k < N; k++) bare[k] = lack(canvas, k) ** 2;
+  // What runs through each place: the target's structure, as a direction and how strongly it holds.
+  const lie = new Float32Array(2 * N), hold = new Float32Array(N), L = (x, y) => target[3 * (Math.min(h - 1, Math.max(0, y)) * w + Math.min(w - 1, Math.max(0, x)))];
+  const jxx = new Float32Array(N), jyy = new Float32Array(N), jxy = new Float32Array(N);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const gx = (L(x + 1, y) - L(x - 1, y)) / 2, gy = (L(x, y + 1) - L(x, y - 1)) / 2, k = y * w + x; jxx[k] = gx * gx; jyy[k] = gy * gy; jxy[k] = gx * gy; }
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    let a = 0, b = 0, c = 0;
+    for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) { const k = Math.min(h - 1, Math.max(0, y + j)) * w + Math.min(w - 1, Math.max(0, x + i)); a += jxx[k]; b += jyy[k]; c += jxy[k]; }
+    const k = y * w + x, spread = Math.hypot(a - b, 2 * c), angle = .5 * Math.atan2(2 * c, a - b) + Math.PI / 2;
+    lie[2 * k] = Math.cos(angle); lie[2 * k + 1] = Math.sin(angle); hold[k] = a + b > 1e-7 ? spread / (a + b) : 0;
+  }
+  const tileOf = (x, y) => Math.floor(y / tile) * cols + Math.floor(x / tile);
+  function score(rgb) {
+    const sum = new Float64Array(T), count = new Float64Array(T);
+    let all = 0;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const e = lack(rgb, y * w + x), t = tileOf(x, y); sum[t] += e; count[t]++; all += e; }
+    for (let t = 0; t < T; t++) sum[t] /= count[t];
+    return { tiles: sum, mean: all / N };
+  }
+  // A whole number of grains for every tile, the pool's total kept exactly.
+  function deal(share) {
+    const whole = new Int32Array(T), rest = [];
+    let total = 0, given = 0;
+    for (let t = 0; t < T; t++) total += share[t];
+    for (let t = 0; t < T; t++) { const want = total ? share[t] / total * n : n / T; whole[t] = Math.floor(want); given += whole[t]; rest.push([want - whole[t], t]); }
+    rest.sort((a, b) => b[0] - a[0] || a[1] - b[1]);
+    for (let i = 0; i < n - given; i++) whole[rest[i % T][1]]++;
+    return whole;
+  }
+  function seat(whole) {
+    const grains = [];
+    for (let t = 0; t < T; t++) {
+      const count = whole[t];
+      if (!count) continue;
+      const x0 = (t % cols) * tile, y0 = Math.floor(t / cols) * tile, tw = Math.min(tile, w - x0), th = Math.min(tile, h - y0), rnd = mulberry32((seed * 7919 + t * 104729) >>> 0);
+      let total = 0;
+      for (let j = 0; j < th; j++) for (let i = 0; i < tw; i++) total += bare[(y0 + j) * w + x0 + i] + 1e-9;
+      // Evenly through the tile's wrongness: no two grains of a tile crowd the same fault.
+      const r = Math.min(most, Math.max(least, room * Math.sqrt(tw * th / (Math.PI * count))));
+      let at = 0, run = 0, next = (rnd() / count) * total;
+      for (let g = 0, j = 0, i = 0; g < count; g++) {
+        while (at < tw * th - 1 && run + bare[(y0 + j) * w + x0 + i] + 1e-9 < next) { run += bare[(y0 + j) * w + x0 + i] + 1e-9; at++; i = at % tw; j = Math.floor(at / tw); }
+        const k = (y0 + j) * w + x0 + i, strong = hold[k];
+        grains.push({ x: x0 + i + rnd(), y: y0 + j + rnd(), k, lie: [lie[2 * k], lie[2 * k + 1]], along: r * (1 + 1.8 * strong), across: Math.max(.5, r * (1 - .45 * strong)), tile: t });
+        next += total / count;
+      }
+    }
+    // Darks first and lights over them, as the brush worked.
+    grains.sort((a, b) => target[3 * a.k] - target[3 * b.k] || a.k - b.k);
+    return grains;
+  }
+  // A grain is laid only if the picture is nearer the target with it than without. One too big
+  // for what it sits on is tried again at half the size, and if that does not help it is withheld:
+  // the pool is a budget, not a quota.
+  function draw(grains) {
+    const out = Float32Array.from(canvas), at = [], alpha = [], laid = [];
+    for (const g of grains) {
+      const col = oklabToLin([target[3 * g.k], target[3 * g.k + 1], target[3 * g.k + 2]]).map(v => Math.max(0, v)), ux = lie[2 * g.k], uy = lie[2 * g.k + 1];
+      for (let scale = 1, tries = 0; tries < 2; tries++, scale /= 2) {
+        const along = Math.max(.5, g.along * scale), across = Math.max(.45, g.across * scale), reach = Math.ceil(along * 1.6);
+        at.length = 0; alpha.length = 0;
+        let before = 0, after = 0;
+        for (let j = Math.max(0, Math.floor(g.y - reach)); j <= Math.min(h - 1, Math.ceil(g.y + reach)); j++) for (let i = Math.max(0, Math.floor(g.x - reach)); i <= Math.min(w - 1, Math.ceil(g.x + reach)); i++) {
+          const dx = i + .5 - g.x, dy = j + .5 - g.y, p = (dx * ux + dy * uy) / along, q = (-dx * uy + dy * ux) / across, d = p * p + q * q;
+          if (d > 2.5) continue;
+          // A soft disc: full at its middle, gone by its rim.
+          const a = body * Math.exp(-1.6 * d * d), k = j * w + i, mixed = [0, 1, 2].map(c => out[3 * k + c] + (col[c] - out[3 * k + c]) * a), lab = linToOklab(mixed);
+          before += lack(out, k);
+          after += Math.max(0, weigh[k] * Math.hypot(lab[0] - target[3 * k], lab[1] - target[3 * k + 1], lab[2] - target[3 * k + 2]) - slack);
+          at.push(k); alpha.push(a);
+        }
+        if (after >= before) continue;
+        for (let q = 0; q < at.length; q++) for (let c = 0; c < 3; c++) out[3 * at[q] + c] += (col[c] - out[3 * at[q] + c]) * alpha[q];
+        laid.push({ ...g, along, across });
+        break;
+      }
+    }
+    return { out, laid };
+  }
+  const share = new Float64Array(T).fill(1), trace = [score(canvas).mean];
+  let whole = deal(share), done = draw(seat(whole)), best = null;
+  for (let round = 0; ; round++) {
+    const told = score(done.out);
+    trace.push(told.mean);
+    // The seating kept is the best one found; the rounds end when a re-seating no longer helps.
+    if (best && told.mean >= best.mean) break;
+    best = { mean: told.mean, done, whole };
+    if (round >= rounds) break;
+    // A tile that still stands off is given more; one that sits well gives up some of its own.
+    for (let t = 0; t < T; t++) share[t] = Math.max(1e-4, whole[t] + .25) * ((told.tiles[t] + 1e-4) / (told.mean + 1e-4)) ** gain;
+    whole = deal(share); done = draw(seat(whole));
+  }
+  // Where the pool went: what each tile was dealt, and what of that was laid.
+  const tiles = new Int32Array(T);
+  for (const g of best.done.laid) tiles[g.tile]++;
+  return { canvas: best.done.out, grains: best.done.laid, pool: n, dealt: best.whole, tiles, cols, rows, score: trace };
 }

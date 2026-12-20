@@ -1,7 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { newScene, GROUND } from './form.js';
 import { resolveLight } from './light.js';
-import { seatSand, wearFace } from './sand.js';
+import { seatSand, wearFace, fitSand } from './sand.js';
+import { linToOklab } from '../color-theorist/oklab.js';
 
 // A small plate: sand, and one block of rock in the middle distance.
 function plate() {
@@ -68,5 +69,40 @@ describe('digital sand on a form plate', () => {
     expect(() => seatSand(S, { n: -1 })).toThrow(/sand/);
     expect(() => seatSand(S, { size: [.3, .1] })).toThrow(/sand/);
     expect(() => wearFace(S, rock, { beds: 0 })).toThrow(/sand/);
+  });
+
+  // A target with one particular in it: a thin dark line across a plain field. The canvas is the
+  // field without the line, its right half painted in broken colour.
+  function study() {
+    const w = 96, h = 64, target = new Float32Array(3 * w * h), canvas = new Float32Array(3 * w * h), field = [.5, .32, .22], dark = [.08, .05, .04];
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const k = y * w + x, on = x < 48 && Math.abs(y - 10 - x * .8) < 1.2, lab = linToOklab(on ? dark : field), broken = x >= 48 ? 1 + .12 * (((x >> 2) + (y >> 2)) % 2 ? 1 : -1) : 1;
+      for (let c = 0; c < 3; c++) { target[3 * k + c] = lab[c]; canvas[3 * k + c] = field[c] * broken; }
+    }
+    return { w, h, target, canvas };
+  }
+
+  it('moves the pool by score: grains go to the particular the picture lacks, lie along it, and leave broken colour alone', () => {
+    const fit = fitSand({ ...study(), n: 400, tile: 16, rounds: 4, seed: 2 });
+    expect(fit.dealt.reduce((a, b) => a + b, 0)).toBe(400);
+    expect(fit.tiles.reduce((a, b) => a + b, 0)).toBe(fit.grains.length);
+    expect(fit.grains.length).toBeLessThanOrEqual(400);
+    expect(fit.grains.length).toBeGreaterThan(40);
+    const onLine = fit.grains.filter(g => g.x < 50 && Math.abs(g.y - 10 - g.x * .8) < 4).length;
+    expect(onLine / fit.grains.length).toBeGreaterThan(.9);
+    expect(fit.grains.filter(g => g.x >= 56).length).toBe(0);
+    const along = fit.grains.reduce((sum, g) => sum + Math.abs(g.lie[0] * .781 + g.lie[1] * .625), 0) / fit.grains.length;
+    expect(along).toBeGreaterThan(.85);
+  });
+
+  it('scores better re-seated than seated evenly, and never lays a grain that does not help', () => {
+    const fit = fitSand({ ...study(), n: 400, tile: 16, rounds: 4, seed: 2 }), [alone, even, ...later] = fit.score;
+    expect(even).toBeLessThan(alone);
+    expect(Math.min(...later)).toBeLessThan(even * .8);
+    const none = fitSand({ ...study(), n: 0 });
+    expect(Buffer.compare(Buffer.from(none.canvas.buffer), Buffer.from(study().canvas.buffer))).toBe(0);
+    const again = fitSand({ ...study(), n: 400, tile: 16, rounds: 4, seed: 2 });
+    expect(Buffer.compare(Buffer.from(fit.canvas.buffer), Buffer.from(again.canvas.buffer))).toBe(0);
+    expect(() => fitSand({ ...study(), tile: 2 })).toThrow(/sand/);
   });
 });

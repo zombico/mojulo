@@ -8,6 +8,7 @@
 import { linToOklab, oklabToLin } from '../color-theorist/oklab.js';
 import { newBrush, dragBrush } from './reservoir.js';
 import { paperGrain } from './paper.js';
+import { fitSand } from './sand.js';
 import { mulberry32 } from '../city/plan/dice.js';
 
 const toLinear = v => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4;
@@ -48,7 +49,7 @@ export function massMotif(picture, massing = MASSING) {
   return lab;
 }
 
-export function paintPicture(scene, picture, { seed = 1, layers = LAYERS, massing = MASSING, tooth = .22, accents = 500, impasto = .12 } = {}) {
+export function paintPicture(scene, picture, { seed = 1, layers = LAYERS, massing = MASSING, tooth = .22, accents = 500, impasto = .12, sand = null } = {}) {
   const { w, h, seen } = picture, n = w * h, rnd = mulberry32(seed), R = (a, b) => a + rnd() * (b - a);
   const motif = massMotif(picture, massing);
   // Which way a stroke runs: along the band of equal light where the form turns, else with the
@@ -217,6 +218,14 @@ export function paintPicture(scene, picture, { seed = 1, layers = LAYERS, massin
   // A touch is drawn, not dotted: it runs along the thing it states for as far as that thing goes.
   const touch = { size: 3.2, reach: 14, stop: .07, bands: 1, load: 2.5, pressure: .95, body: 5, thick: 1.6, pickup: .05 };
   for (const [, x, y] of marks.slice(0, accents)) stroke(x, y, touch);
+  // Sand: a fixed pool of small touches, moved to wherever the picture still stands off from the
+  // motif. It is spent on the few passages that need it and the rest stays as the brush left it.
+  let fit = null;
+  if (sand?.n) {
+    fit = fitSand({ w, h, target: motif, canvas, seed, ...sand });
+    canvas.set(fit.canvas);
+    for (const g of fit.grains) height[Math.min(h - 1, Math.floor(g.y)) * w + Math.min(w - 1, Math.floor(g.x))] += .5;
+  }
   // The painting is an object: thick paint catches the room's light on one side of each ridge.
   // Thin paint lies in the sheet's tooth and shows none.
   const ridge = new Float32Array(n);
@@ -231,5 +240,5 @@ export function paintPicture(scene, picture, { seed = 1, layers = LAYERS, massin
     const relief = 1 + clamp((b - a) * impasto, -.05, .06);
     for (let c = 0; c < 3; c++) rgb[3 * k + c] = encode(clamp(canvas[3 * k + c] * relief, 0, 1));
   }
-  return { w, h, rgb, strokes, height };
+  return { w, h, rgb, strokes, height, sand: fit && { pool: fit.pool, laid: fit.grains.length, score: fit.score, tiles: fit.tiles, cols: fit.cols, rows: fit.rows } };
 }
