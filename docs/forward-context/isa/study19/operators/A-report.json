@@ -1,0 +1,12 @@
+{
+  "M": {
+    "X": "Measured residual impression. Under load, immediately after release and at 10 min, original-height (min inside mm, max outside mm, IoU at 3 mm) = (6.484985,0,1), (6.484985,0,1), (5.489422,0,1). Unloaded control (0,0,0) at all checks.",
+    "Y": "Measured complete recovery by 10 min. Under load, immediately after release and at 10 min, original-height (min inside mm, max outside mm, IoU at 3 mm) = (6.484985,0,1), (6.484985,0,1), (0,0,0). Unloaded control (0,0,0) at all checks.",
+    "Z": "Measured complete recovery by 10 min. Under load, immediately after release and at 10 min, original-height (min inside mm, max outside mm, IoU at 3 mm) = (6.484985,0,1), (6.484985,0,1), (0,0,0). Unloaded control (0,0,0) at all checks."
+  },
+  "R": {
+    "X": "Pass. All depth and overlap limits met. Under load, immediately after release and at 10 min, original-height (min inside mm, max outside mm, IoU at 3 mm) = (6.484985,0,1), (6.484985,0,1), (5.489422,0,1). Unloaded control (0,0,0) at all checks.",
+    "Y": "Refused before editing. Required binding unsupported, revision 0 and zero writes. No measurements.",
+    "Z": "Measured failure despite accepted binding. Deadline interior minimum below 3 mm and IoU below 0.95. Earlier checks passed. Under load, immediately after release and at 10 min, original-height (min inside mm, max outside mm, IoU at 3 mm) = (6.484985,0,1), (6.484985,0,1), (0,0,0). Unloaded control (0,0,0) at all checks."
+  }
+}

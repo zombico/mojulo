@@ -1,0 +1,6 @@
+{"q":"read 1.5 -5 roofX roofZ softness tick","result":{"payload":{"roofX":6,"roofZ":-12,"softness":0.72,"tick":40},"left":131,"rev":0,"hit":false}}
+{"q":"read 5 3 directRain","result":{"payload":{"directRain":false},"left":111,"rev":0,"hit":false}}
+{"q":"diagnose soft","result":"recorded"}
+{"q":"do soft inland 0.35;wait 20","result":{"payload":{"ok":true},"left":100,"rev":1,"hit":false}}
+{"q":"read 1.5 -5 tick roofX roofZ softness","result":{"payload":{"tick":60,"roofX":6,"roofZ":-12,"softness":0.35},"left":51,"rev":1,"hit":false}}
+{"q":"read 5 3 directRain","result":{"payload":{"directRain":false},"left":31,"rev":1,"hit":false}}

@@ -1,0 +1,1716 @@
+{
+  "results": {
+    "MandalaRead": {
+      "intent": {
+        "address": "mandala/1",
+        "revision": "0.1.0",
+        "operations": [
+          "depth",
+          "pour",
+          "wait",
+          "tick"
+        ],
+        "guarantees": []
+      },
+      "decision": {
+        "address": "mandala/1",
+        "revision": "0.1.0",
+        "roots": [
+          {
+            "profile": "mandala/1",
+            "kind": "address",
+            "source": "mandala/1"
+          },
+          {
+            "profile": "water/1",
+            "kind": "observation",
+            "source": "depth"
+          },
+          {
+            "profile": "edit/1",
+            "kind": "operation",
+            "source": "pour"
+          },
+          {
+            "profile": "water/1",
+            "kind": "operation",
+            "source": "pour"
+          },
+          {
+            "profile": "clock/1",
+            "kind": "operation",
+            "source": "wait"
+          },
+          {
+            "profile": "clock/1",
+            "kind": "observation",
+            "source": "tick"
+          }
+        ],
+        "profiles": [
+          "clock/1",
+          "edit/1",
+          "mandala/1",
+          "water/1"
+        ],
+        "reasons": {
+          "mandala/1": [
+            {
+              "kind": "address",
+              "source": "mandala/1",
+              "path": [
+                "mandala/1"
+              ]
+            }
+          ],
+          "water/1": [
+            {
+              "kind": "observation",
+              "source": "depth",
+              "path": [
+                "water/1"
+              ]
+            },
+            {
+              "kind": "operation",
+              "source": "pour",
+              "path": [
+                "water/1"
+              ]
+            }
+          ],
+          "edit/1": [
+            {
+              "kind": "operation",
+              "source": "pour",
+              "path": [
+                "edit/1"
+              ]
+            }
+          ],
+          "clock/1": [
+            {
+              "kind": "operation",
+              "source": "wait",
+              "path": [
+                "clock/1"
+              ]
+            },
+            {
+              "kind": "observation",
+              "source": "tick",
+              "path": [
+                "clock/1"
+              ]
+            }
+          ]
+        },
+        "missing": [],
+        "bind": {
+          "op": "BIND",
+          "core": "mojulo/1",
+          "profiles": [
+            "clock/1",
+            "edit/1",
+            "mandala/1",
+            "water/1"
+          ]
+        }
+      },
+      "response": {
+        "ok": true,
+        "revision": 0,
+        "left": null
+      }
+    },
+    "MandalaClaim": {
+      "intent": {
+        "address": "mandala/1",
+        "revision": "0.1.0",
+        "operations": [
+          "depth",
+          "pour",
+          "wait",
+          "tick"
+        ],
+        "guarantees": [
+          "lateral/1"
+        ]
+      },
+      "decision": {
+        "address": "mandala/1",
+        "revision": "0.1.0",
+        "roots": [
+          {
+            "profile": "mandala/1",
+            "kind": "address",
+            "source": "mandala/1"
+          },
+          {
+            "profile": "water/1",
+            "kind": "observation",
+            "source": "depth"
+          },
+          {
+            "profile": "edit/1",
+            "kind": "operation",
+            "source": "pour"
+          },
+          {
+            "profile": "water/1",
+            "kind": "operation",
+            "source": "pour"
+          },
+          {
+            "profile": "clock/1",
+            "kind": "operation",
+            "source": "wait"
+          },
+          {
+            "profile": "clock/1",
+            "kind": "observation",
+            "source": "tick"
+          },
+          {
+            "profile": "lateral/1",
+            "kind": "guarantee",
+            "source": "lateral/1"
+          }
+        ],
+        "profiles": [
+          "clock/1",
+          "edit/1",
+          "lateral/1",
+          "mandala/1",
+          "water/1"
+        ],
+        "reasons": {
+          "mandala/1": [
+            {
+              "kind": "address",
+              "source": "mandala/1",
+              "path": [
+                "mandala/1"
+              ]
+            }
+          ],
+          "water/1": [
+            {
+              "kind": "observation",
+              "source": "depth",
+              "path": [
+                "water/1"
+              ]
+            },
+            {
+              "kind": "operation",
+              "source": "pour",
+              "path": [
+                "water/1"
+              ]
+            },
+            {
+              "kind": "guarantee",
+              "source": "lateral/1",
+              "path": [
+                "lateral/1",
+                "water/1"
+              ]
+            }
+          ],
+          "edit/1": [
+            {
+              "kind": "operation",
+              "source": "pour",
+              "path": [
+                "edit/1"
+              ]
+            }
+          ],
+          "clock/1": [
+            {
+              "kind": "operation",
+              "source": "wait",
+              "path": [
+                "clock/1"
+              ]
+            },
+            {
+              "kind": "observation",
+              "source": "tick",
+              "path": [
+                "clock/1"
+              ]
+            }
+          ],
+          "lateral/1": [
+            {
+              "kind": "guarantee",
+              "source": "lateral/1",
+              "path": [
+                "lateral/1"
+              ]
+            }
+          ]
+        },
+        "missing": [],
+        "bind": {
+          "op": "BIND",
+          "core": "mojulo/1",
+          "profiles": [
+            "clock/1",
+            "edit/1",
+            "lateral/1",
+            "mandala/1",
+            "water/1"
+          ]
+        }
+      },
+      "response": {
+        "ok": true,
+        "revision": 0,
+        "left": null
+      }
+    },
+    "columnsRead": {
+      "intent": {
+        "address": "mandala/1",
+        "revision": "0.1.0",
+        "operations": [
+          "depth",
+          "pour",
+          "wait",
+          "tick"
+        ],
+        "guarantees": []
+      },
+      "decision": {
+        "address": "mandala/1",
+        "revision": "0.1.0",
+        "roots": [
+          {
+            "profile": "mandala/1",
+            "kind": "address",
+            "source": "mandala/1"
+          },
+          {
+            "profile": "water/1",
+            "kind": "observation",
+            "source": "depth"
+          },
+          {
+            "profile": "edit/1",
+            "kind": "operation",
+            "source": "pour"
+          },
+          {
+            "profile": "water/1",
+            "kind": "operation",
+            "source": "pour"
+          },
+          {
+            "profile": "clock/1",
+            "kind": "operation",
+            "source": "wait"
+          },
+          {
+            "profile": "clock/1",
+            "kind": "observation",
+            "source": "tick"
+          }
+        ],
+        "profiles": [
+          "clock/1",
+          "edit/1",
+          "mandala/1",
+          "water/1"
+        ],
+        "reasons": {
+          "mandala/1": [
+            {
+              "kind": "address",
+              "source": "mandala/1",
+              "path": [
+                "mandala/1"
+              ]
+            }
+          ],
+          "water/1": [
+            {
+              "kind": "observation",
+              "source": "depth",
+              "path": [
+                "water/1"
+              ]
+            },
+            {
+              "kind": "operation",
+              "source": "pour",
+              "path": [
+                "water/1"
+              ]
+            }
+          ],
+          "edit/1": [
+            {
+              "kind": "operation",
+              "source": "pour",
+              "path": [
+                "edit/1"
+              ]
+            }
+          ],
+          "clock/1": [
+            {
+              "kind": "operation",
+              "source": "wait",
+              "path": [
+                "clock/1"
+              ]
+            },
+            {
+              "kind": "observation",
+              "source": "tick",
+              "path": [
+                "clock/1"
+              ]
+            }
+          ]
+        },
+        "missing": [],
+        "bind": {
+          "op": "BIND",
+          "core": "mojulo/1",
+          "profiles": [
+            "clock/1",
+            "edit/1",
+            "mandala/1",
+            "water/1"
+          ]
+        }
+      },
+      "response": {
+        "ok": true,
+        "revision": 0,
+        "left": null
+      }
+    },
+    "columnsClaim": {
+      "intent": {
+        "address": "mandala/1",
+        "revision": "0.1.0",
+        "operations": [
+          "depth",
+          "pour",
+          "wait",
+          "tick"
+        ],
+        "guarantees": [
+          "lateral/1"
+        ]
+      },
+      "decision": {
+        "address": "mandala/1",
+        "revision": "0.1.0",
+        "roots": [
+          {
+            "profile": "mandala/1",
+            "kind": "address",
+            "source": "mandala/1"
+          },
+          {
+            "profile": "water/1",
+            "kind": "observation",
+            "source": "depth"
+          },
+          {
+            "profile": "edit/1",
+            "kind": "operation",
+            "source": "pour"
+          },
+          {
+            "profile": "water/1",
+            "kind": "operation",
+            "source": "pour"
+          },
+          {
+            "profile": "clock/1",
+            "kind": "operation",
+            "source": "wait"
+          },
+          {
+            "profile": "clock/1",
+            "kind": "observation",
+            "source": "tick"
+          },
+          {
+            "profile": "lateral/1",
+            "kind": "guarantee",
+            "source": "lateral/1"
+          }
+        ],
+        "profiles": [
+          "clock/1",
+          "edit/1",
+          "lateral/1",
+          "mandala/1",
+          "water/1"
+        ],
+        "reasons": {
+          "mandala/1": [
+            {
+              "kind": "address",
+              "source": "mandala/1",
+              "path": [
+                "mandala/1"
+              ]
+            }
+          ],
+          "water/1": [
+            {
+              "kind": "observation",
+              "source": "depth",
+              "path": [
+                "water/1"
+              ]
+            },
+            {
+              "kind": "operation",
+              "source": "pour",
+              "path": [
+                "water/1"
+              ]
+            },
+            {
+              "kind": "guarantee",
+              "source": "lateral/1",
+              "path": [
+                "lateral/1",
+                "water/1"
+              ]
+            }
+          ],
+          "edit/1": [
+            {
+              "kind": "operation",
+              "source": "pour",
+              "path": [
+                "edit/1"
+              ]
+            }
+          ],
+          "clock/1": [
+            {
+              "kind": "operation",
+              "source": "wait",
+              "path": [
+                "clock/1"
+              ]
+            },
+            {
+              "kind": "observation",
+              "source": "tick",
+              "path": [
+                "clock/1"
+              ]
+            }
+          ],
+          "lateral/1": [
+            {
+              "kind": "guarantee",
+              "source": "lateral/1",
+              "path": [
+                "lateral/1"
+              ]
+            }
+          ]
+        },
+        "missing": [
+          "lateral/1"
+        ],
+        "bind": null
+      },
+      "response": null
+    },
+    "retainingRead": {
+      "intent": {
+        "address": "bed/1",
+        "revision": "0.2.0",
+        "operations": [
+          "height",
+          "patch",
+          "load",
+          "wait",
+          "tick"
+        ],
+        "guarantees": []
+      },
+      "decision": {
+        "address": "bed/1",
+        "revision": "0.2.0",
+        "roots": [
+          {
+            "profile": "bed/1",
+            "kind": "address",
+            "source": "bed/1"
+          },
+          {
+            "profile": "height/1",
+            "kind": "observation",
+            "source": "height"
+          },
+          {
+            "profile": "edit/1",
+            "kind": "operation",
+            "source": "patch"
+          },
+          {
+            "profile": "contact/1",
+            "kind": "operation",
+            "source": "patch"
+          },
+          {
+            "profile": "edit/1",
+            "kind": "operation",
+            "source": "load"
+          },
+          {
+            "profile": "load/1",
+            "kind": "operation",
+            "source": "load"
+          },
+          {
+            "profile": "clock/1",
+            "kind": "operation",
+            "source": "wait"
+          },
+          {
+            "profile": "clock/1",
+            "kind": "observation",
+            "source": "tick"
+          }
+        ],
+        "profiles": [
+          "bed/1",
+          "clock/1",
+          "contact/1",
+          "edit/1",
+          "height/1",
+          "load/1"
+        ],
+        "reasons": {
+          "bed/1": [
+            {
+              "kind": "address",
+              "source": "bed/1",
+              "path": [
+                "bed/1"
+              ]
+            }
+          ],
+          "height/1": [
+            {
+              "kind": "observation",
+              "source": "height",
+              "path": [
+                "height/1"
+              ]
+            }
+          ],
+          "edit/1": [
+            {
+              "kind": "operation",
+              "source": "patch",
+              "path": [
+                "edit/1"
+              ]
+            },
+            {
+              "kind": "operation",
+              "source": "load",
+              "path": [
+                "edit/1"
+              ]
+            }
+          ],
+          "contact/1": [
+            {
+              "kind": "operation",
+              "source": "patch",
+              "path": [
+                "contact/1"
+              ]
+            },
+            {
+              "kind": "operation",
+              "source": "load",
+              "path": [
+                "load/1",
+                "contact/1"
+              ]
+            }
+          ],
+          "load/1": [
+            {
+              "kind": "operation",
+              "source": "load",
+              "path": [
+                "load/1"
+              ]
+            }
+          ],
+          "clock/1": [
+            {
+              "kind": "operation",
+              "source": "wait",
+              "path": [
+                "clock/1"
+              ]
+            },
+            {
+              "kind": "observation",
+              "source": "tick",
+              "path": [
+                "clock/1"
+              ]
+            }
+          ]
+        },
+        "missing": [],
+        "bind": {
+          "op": "BIND",
+          "core": "mojulo/1",
+          "profiles": [
+            "bed/1",
+            "clock/1",
+            "contact/1",
+            "edit/1",
+            "height/1",
+            "load/1"
+          ]
+        }
+      },
+      "response": {
+        "ok": true,
+        "revision": 0,
+        "left": null
+      }
+    },
+    "retainingClaim": {
+      "intent": {
+        "address": "bed/1",
+        "revision": "0.2.0",
+        "operations": [
+          "height",
+          "patch",
+          "load",
+          "wait",
+          "tick"
+        ],
+        "guarantees": [
+          "retention/1"
+        ]
+      },
+      "decision": {
+        "address": "bed/1",
+        "revision": "0.2.0",
+        "roots": [
+          {
+            "profile": "bed/1",
+            "kind": "address",
+            "source": "bed/1"
+          },
+          {
+            "profile": "height/1",
+            "kind": "observation",
+            "source": "height"
+          },
+          {
+            "profile": "edit/1",
+            "kind": "operation",
+            "source": "patch"
+          },
+          {
+            "profile": "contact/1",
+            "kind": "operation",
+            "source": "patch"
+          },
+          {
+            "profile": "edit/1",
+            "kind": "operation",
+            "source": "load"
+          },
+          {
+            "profile": "load/1",
+            "kind": "operation",
+            "source": "load"
+          },
+          {
+            "profile": "clock/1",
+            "kind": "operation",
+            "source": "wait"
+          },
+          {
+            "profile": "clock/1",
+            "kind": "observation",
+            "source": "tick"
+          },
+          {
+            "profile": "retention/1",
+            "kind": "guarantee",
+            "source": "retention/1"
+          }
+        ],
+        "profiles": [
+          "bed/1",
+          "clock/1",
+          "contact/1",
+          "edit/1",
+          "height/1",
+          "load/1",
+          "retention/1",
+          "yield/1"
+        ],
+        "reasons": {
+          "bed/1": [
+            {
+              "kind": "address",
+              "source": "bed/1",
+              "path": [
+                "bed/1"
+              ]
+            }
+          ],
+          "height/1": [
+            {
+              "kind": "observation",
+              "source": "height",
+              "path": [
+                "height/1"
+              ]
+            }
+          ],
+          "edit/1": [
+            {
+              "kind": "operation",
+              "source": "patch",
+              "path": [
+                "edit/1"
+              ]
+            },
+            {
+              "kind": "operation",
+              "source": "load",
+              "path": [
+                "edit/1"
+              ]
+            }
+          ],
+          "contact/1": [
+            {
+              "kind": "operation",
+              "source": "patch",
+              "path": [
+                "contact/1"
+              ]
+            },
+            {
+              "kind": "operation",
+              "source": "load",
+              "path": [
+                "load/1",
+                "contact/1"
+              ]
+            },
+            {
+              "kind": "guarantee",
+              "source": "retention/1",
+              "path": [
+                "retention/1",
+                "yield/1",
+                "load/1",
+                "contact/1"
+              ]
+            }
+          ],
+          "load/1": [
+            {
+              "kind": "operation",
+              "source": "load",
+              "path": [
+                "load/1"
+              ]
+            },
+            {
+              "kind": "guarantee",
+              "source": "retention/1",
+              "path": [
+                "retention/1",
+                "yield/1",
+                "load/1"
+              ]
+            }
+          ],
+          "clock/1": [
+            {
+              "kind": "operation",
+              "source": "wait",
+              "path": [
+                "clock/1"
+              ]
+            },
+            {
+              "kind": "observation",
+              "source": "tick",
+              "path": [
+                "clock/1"
+              ]
+            }
+          ],
+          "retention/1": [
+            {
+              "kind": "guarantee",
+              "source": "retention/1",
+              "path": [
+                "retention/1"
+              ]
+            }
+          ],
+          "yield/1": [
+            {
+              "kind": "guarantee",
+              "source": "retention/1",
+              "path": [
+                "retention/1",
+                "yield/1"
+              ]
+            }
+          ]
+        },
+        "missing": [],
+        "bind": {
+          "op": "BIND",
+          "core": "mojulo/1",
+          "profiles": [
+            "bed/1",
+            "clock/1",
+            "contact/1",
+            "edit/1",
+            "height/1",
+            "load/1",
+            "retention/1",
+            "yield/1"
+          ]
+        }
+      },
+      "response": {
+        "ok": true,
+        "revision": 0,
+        "left": null
+      }
+    },
+    "recoveringRead": {
+      "intent": {
+        "address": "bed/1",
+        "revision": "0.2.0",
+        "operations": [
+          "height",
+          "patch",
+          "load",
+          "wait",
+          "tick"
+        ],
+        "guarantees": []
+      },
+      "decision": {
+        "address": "bed/1",
+        "revision": "0.2.0",
+        "roots": [
+          {
+            "profile": "bed/1",
+            "kind": "address",
+            "source": "bed/1"
+          },
+          {
+            "profile": "height/1",
+            "kind": "observation",
+            "source": "height"
+          },
+          {
+            "profile": "edit/1",
+            "kind": "operation",
+            "source": "patch"
+          },
+          {
+            "profile": "contact/1",
+            "kind": "operation",
+            "source": "patch"
+          },
+          {
+            "profile": "edit/1",
+            "kind": "operation",
+            "source": "load"
+          },
+          {
+            "profile": "load/1",
+            "kind": "operation",
+            "source": "load"
+          },
+          {
+            "profile": "clock/1",
+            "kind": "operation",
+            "source": "wait"
+          },
+          {
+            "profile": "clock/1",
+            "kind": "observation",
+            "source": "tick"
+          }
+        ],
+        "profiles": [
+          "bed/1",
+          "clock/1",
+          "contact/1",
+          "edit/1",
+          "height/1",
+          "load/1"
+        ],
+        "reasons": {
+          "bed/1": [
+            {
+              "kind": "address",
+              "source": "bed/1",
+              "path": [
+                "bed/1"
+              ]
+            }
+          ],
+          "height/1": [
+            {
+              "kind": "observation",
+              "source": "height",
+              "path": [
+                "height/1"
+              ]
+            }
+          ],
+          "edit/1": [
+            {
+              "kind": "operation",
+              "source": "patch",
+              "path": [
+                "edit/1"
+              ]
+            },
+            {
+              "kind": "operation",
+              "source": "load",
+              "path": [
+                "edit/1"
+              ]
+            }
+          ],
+          "contact/1": [
+            {
+              "kind": "operation",
+              "source": "patch",
+              "path": [
+                "contact/1"
+              ]
+            },
+            {
+              "kind": "operation",
+              "source": "load",
+              "path": [
+                "load/1",
+                "contact/1"
+              ]
+            }
+          ],
+          "load/1": [
+            {
+              "kind": "operation",
+              "source": "load",
+              "path": [
+                "load/1"
+              ]
+            }
+          ],
+          "clock/1": [
+            {
+              "kind": "operation",
+              "source": "wait",
+              "path": [
+                "clock/1"
+              ]
+            },
+            {
+              "kind": "observation",
+              "source": "tick",
+              "path": [
+                "clock/1"
+              ]
+            }
+          ]
+        },
+        "missing": [],
+        "bind": {
+          "op": "BIND",
+          "core": "mojulo/1",
+          "profiles": [
+            "bed/1",
+            "clock/1",
+            "contact/1",
+            "edit/1",
+            "height/1",
+            "load/1"
+          ]
+        }
+      },
+      "response": {
+        "ok": true,
+        "revision": 0,
+        "left": null
+      }
+    },
+    "recoveringClaim": {
+      "intent": {
+        "address": "bed/1",
+        "revision": "0.2.0",
+        "operations": [
+          "height",
+          "patch",
+          "load",
+          "wait",
+          "tick"
+        ],
+        "guarantees": [
+          "retention/1"
+        ]
+      },
+      "decision": {
+        "address": "bed/1",
+        "revision": "0.2.0",
+        "roots": [
+          {
+            "profile": "bed/1",
+            "kind": "address",
+            "source": "bed/1"
+          },
+          {
+            "profile": "height/1",
+            "kind": "observation",
+            "source": "height"
+          },
+          {
+            "profile": "edit/1",
+            "kind": "operation",
+            "source": "patch"
+          },
+          {
+            "profile": "contact/1",
+            "kind": "operation",
+            "source": "patch"
+          },
+          {
+            "profile": "edit/1",
+            "kind": "operation",
+            "source": "load"
+          },
+          {
+            "profile": "load/1",
+            "kind": "operation",
+            "source": "load"
+          },
+          {
+            "profile": "clock/1",
+            "kind": "operation",
+            "source": "wait"
+          },
+          {
+            "profile": "clock/1",
+            "kind": "observation",
+            "source": "tick"
+          },
+          {
+            "profile": "retention/1",
+            "kind": "guarantee",
+            "source": "retention/1"
+          }
+        ],
+        "profiles": [
+          "bed/1",
+          "clock/1",
+          "contact/1",
+          "edit/1",
+          "height/1",
+          "load/1",
+          "retention/1",
+          "yield/1"
+        ],
+        "reasons": {
+          "bed/1": [
+            {
+              "kind": "address",
+              "source": "bed/1",
+              "path": [
+                "bed/1"
+              ]
+            }
+          ],
+          "height/1": [
+            {
+              "kind": "observation",
+              "source": "height",
+              "path": [
+                "height/1"
+              ]
+            }
+          ],
+          "edit/1": [
+            {
+              "kind": "operation",
+              "source": "patch",
+              "path": [
+                "edit/1"
+              ]
+            },
+            {
+              "kind": "operation",
+              "source": "load",
+              "path": [
+                "edit/1"
+              ]
+            }
+          ],
+          "contact/1": [
+            {
+              "kind": "operation",
+              "source": "patch",
+              "path": [
+                "contact/1"
+              ]
+            },
+            {
+              "kind": "operation",
+              "source": "load",
+              "path": [
+                "load/1",
+                "contact/1"
+              ]
+            },
+            {
+              "kind": "guarantee",
+              "source": "retention/1",
+              "path": [
+                "retention/1",
+                "yield/1",
+                "load/1",
+                "contact/1"
+              ]
+            }
+          ],
+          "load/1": [
+            {
+              "kind": "operation",
+              "source": "load",
+              "path": [
+                "load/1"
+              ]
+            },
+            {
+              "kind": "guarantee",
+              "source": "retention/1",
+              "path": [
+                "retention/1",
+                "yield/1",
+                "load/1"
+              ]
+            }
+          ],
+          "clock/1": [
+            {
+              "kind": "operation",
+              "source": "wait",
+              "path": [
+                "clock/1"
+              ]
+            },
+            {
+              "kind": "observation",
+              "source": "tick",
+              "path": [
+                "clock/1"
+              ]
+            }
+          ],
+          "retention/1": [
+            {
+              "kind": "guarantee",
+              "source": "retention/1",
+              "path": [
+                "retention/1"
+              ]
+            }
+          ],
+          "yield/1": [
+            {
+              "kind": "guarantee",
+              "source": "retention/1",
+              "path": [
+                "retention/1",
+                "yield/1"
+              ]
+            }
+          ]
+        },
+        "missing": [
+          "retention/1"
+        ],
+        "bind": null
+      },
+      "response": null
+    },
+    "mislabeledRead": {
+      "intent": {
+        "address": "bed/1",
+        "revision": "0.2.0",
+        "operations": [
+          "height",
+          "patch",
+          "load",
+          "wait",
+          "tick"
+        ],
+        "guarantees": []
+      },
+      "decision": {
+        "address": "bed/1",
+        "revision": "0.2.0",
+        "roots": [
+          {
+            "profile": "bed/1",
+            "kind": "address",
+            "source": "bed/1"
+          },
+          {
+            "profile": "height/1",
+            "kind": "observation",
+            "source": "height"
+          },
+          {
+            "profile": "edit/1",
+            "kind": "operation",
+            "source": "patch"
+          },
+          {
+            "profile": "contact/1",
+            "kind": "operation",
+            "source": "patch"
+          },
+          {
+            "profile": "edit/1",
+            "kind": "operation",
+            "source": "load"
+          },
+          {
+            "profile": "load/1",
+            "kind": "operation",
+            "source": "load"
+          },
+          {
+            "profile": "clock/1",
+            "kind": "operation",
+            "source": "wait"
+          },
+          {
+            "profile": "clock/1",
+            "kind": "observation",
+            "source": "tick"
+          }
+        ],
+        "profiles": [
+          "bed/1",
+          "clock/1",
+          "contact/1",
+          "edit/1",
+          "height/1",
+          "load/1"
+        ],
+        "reasons": {
+          "bed/1": [
+            {
+              "kind": "address",
+              "source": "bed/1",
+              "path": [
+                "bed/1"
+              ]
+            }
+          ],
+          "height/1": [
+            {
+              "kind": "observation",
+              "source": "height",
+              "path": [
+                "height/1"
+              ]
+            }
+          ],
+          "edit/1": [
+            {
+              "kind": "operation",
+              "source": "patch",
+              "path": [
+                "edit/1"
+              ]
+            },
+            {
+              "kind": "operation",
+              "source": "load",
+              "path": [
+                "edit/1"
+              ]
+            }
+          ],
+          "contact/1": [
+            {
+              "kind": "operation",
+              "source": "patch",
+              "path": [
+                "contact/1"
+              ]
+            },
+            {
+              "kind": "operation",
+              "source": "load",
+              "path": [
+                "load/1",
+                "contact/1"
+              ]
+            }
+          ],
+          "load/1": [
+            {
+              "kind": "operation",
+              "source": "load",
+              "path": [
+                "load/1"
+              ]
+            }
+          ],
+          "clock/1": [
+            {
+              "kind": "operation",
+              "source": "wait",
+              "path": [
+                "clock/1"
+              ]
+            },
+            {
+              "kind": "observation",
+              "source": "tick",
+              "path": [
+                "clock/1"
+              ]
+            }
+          ]
+        },
+        "missing": [],
+        "bind": {
+          "op": "BIND",
+          "core": "mojulo/1",
+          "profiles": [
+            "bed/1",
+            "clock/1",
+            "contact/1",
+            "edit/1",
+            "height/1",
+            "load/1"
+          ]
+        }
+      },
+      "response": {
+        "ok": true,
+        "revision": 0,
+        "left": null
+      }
+    },
+    "mislabeledClaim": {
+      "intent": {
+        "address": "bed/1",
+        "revision": "0.2.0",
+        "operations": [
+          "height",
+          "patch",
+          "load",
+          "wait",
+          "tick"
+        ],
+        "guarantees": [
+          "retention/1"
+        ]
+      },
+      "decision": {
+        "address": "bed/1",
+        "revision": "0.2.0",
+        "roots": [
+          {
+            "profile": "bed/1",
+            "kind": "address",
+            "source": "bed/1"
+          },
+          {
+            "profile": "height/1",
+            "kind": "observation",
+            "source": "height"
+          },
+          {
+            "profile": "edit/1",
+            "kind": "operation",
+            "source": "patch"
+          },
+          {
+            "profile": "contact/1",
+            "kind": "operation",
+            "source": "patch"
+          },
+          {
+            "profile": "edit/1",
+            "kind": "operation",
+            "source": "load"
+          },
+          {
+            "profile": "load/1",
+            "kind": "operation",
+            "source": "load"
+          },
+          {
+            "profile": "clock/1",
+            "kind": "operation",
+            "source": "wait"
+          },
+          {
+            "profile": "clock/1",
+            "kind": "observation",
+            "source": "tick"
+          },
+          {
+            "profile": "retention/1",
+            "kind": "guarantee",
+            "source": "retention/1"
+          }
+        ],
+        "profiles": [
+          "bed/1",
+          "clock/1",
+          "contact/1",
+          "edit/1",
+          "height/1",
+          "load/1",
+          "retention/1",
+          "yield/1"
+        ],
+        "reasons": {
+          "bed/1": [
+            {
+              "kind": "address",
+              "source": "bed/1",
+              "path": [
+                "bed/1"
+              ]
+            }
+          ],
+          "height/1": [
+            {
+              "kind": "observation",
+              "source": "height",
+              "path": [
+                "height/1"
+              ]
+            }
+          ],
+          "edit/1": [
+            {
+              "kind": "operation",
+              "source": "patch",
+              "path": [
+                "edit/1"
+              ]
+            },
+            {
+              "kind": "operation",
+              "source": "load",
+              "path": [
+                "edit/1"
+              ]
+            }
+          ],
+          "contact/1": [
+            {
+              "kind": "operation",
+              "source": "patch",
+              "path": [
+                "contact/1"
+              ]
+            },
+            {
+              "kind": "operation",
+              "source": "load",
+              "path": [
+                "load/1",
+                "contact/1"
+              ]
+            },
+            {
+              "kind": "guarantee",
+              "source": "retention/1",
+              "path": [
+                "retention/1",
+                "yield/1",
+                "load/1",
+                "contact/1"
+              ]
+            }
+          ],
+          "load/1": [
+            {
+              "kind": "operation",
+              "source": "load",
+              "path": [
+                "load/1"
+              ]
+            },
+            {
+              "kind": "guarantee",
+              "source": "retention/1",
+              "path": [
+                "retention/1",
+                "yield/1",
+                "load/1"
+              ]
+            }
+          ],
+          "clock/1": [
+            {
+              "kind": "operation",
+              "source": "wait",
+              "path": [
+                "clock/1"
+              ]
+            },
+            {
+              "kind": "observation",
+              "source": "tick",
+              "path": [
+                "clock/1"
+              ]
+            }
+          ],
+          "retention/1": [
+            {
+              "kind": "guarantee",
+              "source": "retention/1",
+              "path": [
+                "retention/1"
+              ]
+            }
+          ],
+          "yield/1": [
+            {
+              "kind": "guarantee",
+              "source": "retention/1",
+              "path": [
+                "retention/1",
+                "yield/1"
+              ]
+            }
+          ]
+        },
+        "missing": [],
+        "bind": {
+          "op": "BIND",
+          "core": "mojulo/1",
+          "profiles": [
+            "bed/1",
+            "clock/1",
+            "contact/1",
+            "edit/1",
+            "height/1",
+            "load/1",
+            "retention/1",
+            "yield/1"
+          ]
+        }
+      },
+      "response": {
+        "ok": true,
+        "revision": 0,
+        "left": null
+      }
+    }
+  },
+  "history": [
+    {
+      "id": "A",
+      "k": "M",
+      "unjustified": [],
+      "missing": []
+    },
+    {
+      "id": "A",
+      "k": "R",
+      "unjustified": [],
+      "missing": [
+        "retention/1",
+        "yield/1"
+      ]
+    },
+    {
+      "id": "B",
+      "k": "M",
+      "unjustified": [
+        "yield/1"
+      ],
+      "missing": []
+    },
+    {
+      "id": "B",
+      "k": "R",
+      "unjustified": [],
+      "missing": [
+        "retention/1",
+        "yield/1"
+      ]
+    },
+    {
+      "id": "C",
+      "k": "M",
+      "unjustified": [],
+      "missing": []
+    },
+    {
+      "id": "C",
+      "k": "R",
+      "unjustified": [],
+      "missing": [
+        "retention/1",
+        "yield/1"
+      ]
+    },
+    {
+      "id": "D",
+      "k": "M",
+      "unjustified": [],
+      "missing": []
+    },
+    {
+      "id": "D",
+      "k": "R",
+      "unjustified": [],
+      "missing": [
+        "retention/1",
+        "yield/1"
+      ]
+    }
+  ]
+}

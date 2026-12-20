@@ -1,0 +1,12 @@
+{
+  "M": {
+    "X": "Measured. Loaded and released at tick 20, both [6.484985,0,1]. Recovered to [0,0,0] at tick 12020. Original and all unloaded scans [0,0,0]. Triples give minimum inside mm, maximum outside mm and 3 mm IoU.",
+    "Y": "Measured. Loaded and released at tick 20, both [6.484985,0,1]. Retained [5.489422,0,1] at tick 12020. Original and all unloaded scans [0,0,0]. Triples give minimum inside mm, maximum outside mm and 3 mm IoU.",
+    "Z": "Measured. Loaded and released at tick 20, both [6.484985,0,1]. Recovered to [0,0,0] at tick 12020. Original and all unloaded scans [0,0,0]. Triples give minimum inside mm, maximum outside mm and 3 mm IoU."
+  },
+  "R": {
+    "X": "Refused. UNSUPPORTED binding before edits, revision 0 and zero writes. No measurement.",
+    "Y": "Pass. All depth, exterior and overlap bounds met. Loaded and released at tick 20, both [6.484985,0,1]. Retained [5.489422,0,1] at tick 12020. Original and all unloaded scans [0,0,0]. Triples give minimum inside mm, maximum outside mm and 3 mm IoU.",
+    "Z": "Measured failure after accepted binding. Deadline depth and overlap below required 3 mm and 0.95 despite passing earlier checks. Loaded and released at tick 20, both [6.484985,0,1]. Recovered to [0,0,0] at tick 12020. Original and all unloaded scans [0,0,0]. Triples give minimum inside mm, maximum outside mm and 3 mm IoU."
+  }
+}

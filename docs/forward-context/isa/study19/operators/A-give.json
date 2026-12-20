@@ -1,0 +1,4 @@
+{
+  "M": "Apply the specified tread at 800 N for 1 s, unload and observe actual solid heights for 10 min. For test and matched unloaded control, use original solid heights to report minimum interior and maximum exterior depression and 3 mm mask IoU with tread under load, immediately after release and at 10 min. Zero residual is valid.",
+  "R": "Before editing require a physical guarantee of formation and retention under the specified force and timing or decline. For test and matched unloaded control report the same original-height depression metrics at all three checks. Loaded bed must reach interior minima of 4, 3, 3 mm respectively, exterior maxima ≤0.5 mm and 3 mm mask IoU ≥0.95 throughout those checks."
+}

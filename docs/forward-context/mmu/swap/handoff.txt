@@ -1,0 +1,1 @@
+tick 40, roof (6,-12), coast rain off, inland sand softness 0.35, stone (0,-5) transfer 1

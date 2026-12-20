@@ -1,0 +1,4 @@
+{
+  "M": "Apply and remove the supplied tread load (800 N for 1 s), allow physical recovery and measure solid heights against their original values in both test and matching unloaded beds. Under load, at release and 10 min later report minimum interior and maximum exterior depression and 3 mm depth IoU with the tread. Full recovery is a valid result.",
+  "R": "Before editing require physical support for the specified 800 N, 1 s tread loading and guaranteed retention through 10 min after unloading, or decline. Compare original-relative solid depression with an identical unloaded control. Verify interior minima ≥4, 3, 3 mm under load, just released and 10 min later respectively, exterior maxima ≤0.5 mm and 3 mm IoU ≥0.95 at each check."
+}

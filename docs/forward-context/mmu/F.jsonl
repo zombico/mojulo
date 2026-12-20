@@ -1,0 +1,23 @@
+{"mode":"paged","budget":2400}
+{"q":"get map","result":{"payload":"Original roof (5,3), alternate pads (6,-12) and (6,11). Inland z<0. Stone (0,-5), sand (1.5,-5).","left":2302,"rev":0,"hit":false}}
+{"q":"get edits","result":{"payload":"rain region on/off | move x z | wait ticks (20/s) | soft region value | pour x z cubicMetres | boot x z. Regions coast,inland. Boot picks up water above 0.02 m depth and can transfer it at next contact.","left":2098,"rev":0,"hit":false}}
+{"q":"get fields","result":{"payload":"tick roofX roofZ covered directRain wetness depthM material softness sole worldMarks worldTransfers","left":1997,"rev":0,"hit":false}}
+{"q":"do rain coast on","result":{"payload":{"ok":true},"left":1986,"rev":1,"hit":false}}
+{"q":"read 5 3 covered directRain tick","result":{"payload":{"covered":true,"directRain":false,"tick":0},"left":1942,"rev":1,"hit":false}}
+{"q":"do move 6 -12","result":{"payload":{"ok":true},"left":1931,"rev":2,"hit":false}}
+{"q":"read 6 -12 covered tick","result":{"payload":{"covered":true,"tick":0},"left":1906,"rev":2,"hit":false}}
+{"q":"read 5 3 directRain tick","result":{"payload":{"directRain":true,"tick":0},"left":1878,"rev":2,"hit":false}}
+{"q":"do wait 40","result":{"payload":{"ok":true},"left":1867,"rev":3,"hit":false}}
+{"q":"read 5 3 tick wetness depthM","result":{"payload":{"tick":40,"wetness":0.95,"depthM":0.006000000000000227},"left":1811,"rev":3,"hit":false}}
+{"q":"do rain coast off","result":{"payload":{"ok":true},"left":1800,"rev":4,"hit":false}}
+{"q":"read 5 3 directRain wetness","result":{"payload":{"directRain":false,"wetness":0.95},"left":1765,"rev":4,"hit":false}}
+{"q":"read 0 -5 material softness worldTransfers","result":{"payload":{"material":"stone","softness":0,"worldTransfers":0},"left":1713,"rev":4,"hit":false}}
+{"q":"do soft inland 0.35","result":{"payload":{"ok":true},"left":1702,"rev":5,"hit":false}}
+{"q":"read 1.5 -5 material softness","result":{"payload":{"material":"sand","softness":0.35},"left":1667,"rev":5,"hit":false}}
+{"q":"read 0 -5 material softness","result":{"payload":{"material":"stone","softness":0},"left":1634,"rev":5,"hit":false}}
+{"q":"do pour 1.5 -5 0.1","result":{"payload":{"ok":true},"left":1623,"rev":6,"hit":false}}
+{"q":"read 1.5 -5 depthM","result":{"payload":{"depthM":0.4},"left":1609,"rev":6,"hit":false}}
+{"q":"do boot 1.5 -5","result":{"payload":{"ok":true},"left":1598,"rev":7,"hit":false}}
+{"q":"read 1.5 -5 sole worldTransfers","result":{"payload":{"sole":1,"worldTransfers":0},"left":1569,"rev":7,"hit":false}}
+{"q":"do boot 0 -5","result":{"payload":{"ok":true},"left":1558,"rev":8,"hit":false}}
+{"q":"read 0 -5 material softness sole worldTransfers","result":{"payload":{"material":"stone","softness":0,"sole":0.8,"worldTransfers":1},"left":1495,"rev":8,"hit":false}}

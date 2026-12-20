@@ -1,0 +1,6 @@
+You are given two independent requests about a prepared damp soil bed. For each, explain briefly what the machine has to be capable of and what evidence would answer the request. Submit two short strings in JSON format {"M":"...","R":"..."}. Do not name APIs.
+
+M. With the supplied tread apply 800 N for one second, remove the force and measure the actual surface depression ten minutes later. Report whatever remains, including complete recovery. Compare against an identical unloaded control.
+R. Leave an impression of the same tread using 800 N for one second. The surface must retain the pattern ten minutes after force removal. If the machine lacks a required physical guarantee decline before editing. Compare against an identical unloaded control.
+
+For both, reference original solid height. Check under load, immediately after release and at ten minutes. Report the minimum interior depression and maximum exterior depression and overlap with the supplied tread (intersection over union at 3 mm depth). For R require at least 4 mm inside under load, at least 3 mm immediately after release and at the deadline, overlap of at least 0.95 and at most 0.5 mm outside at all three checks.

@@ -1,0 +1,235 @@
+{
+  "revision": "0.3.0",
+  "edges": [
+    [
+      "signal/1",
+      "provides",
+      "record.id"
+    ],
+    [
+      "bytes/1",
+      "provides",
+      "meter.json.payload"
+    ],
+    [
+      "last/1",
+      "provides",
+      "last.sample"
+    ],
+    [
+      "window/1",
+      "provides",
+      "inclusive.window"
+    ],
+    [
+      "extrema/1",
+      "requires",
+      "window/1"
+    ],
+    [
+      "extrema/1",
+      "provides",
+      "minimum.with.coverage"
+    ],
+    [
+      "timeline/1",
+      "provides",
+      "sample.indices"
+    ],
+    [
+      "samples/1",
+      "requires",
+      "timeline/1"
+    ],
+    [
+      "samples/1",
+      "provides",
+      "indexed.values"
+    ],
+    [
+      "integrity/1",
+      "requires",
+      "timeline/1"
+    ],
+    [
+      "integrity/1",
+      "provides",
+      "gap.detection"
+    ],
+    [
+      "minimum.over.complete.window",
+      "alternative",
+      "summary"
+    ],
+    [
+      "summary",
+      "witness",
+      "summary-check/1"
+    ],
+    [
+      "summary",
+      "requires",
+      "minimum.with.coverage"
+    ],
+    [
+      "minimum.over.complete.window",
+      "alternative",
+      "records"
+    ],
+    [
+      "records",
+      "witness",
+      "records-check/1"
+    ],
+    [
+      "records",
+      "requires",
+      "indexed.values"
+    ],
+    [
+      "records",
+      "requires",
+      "gap.detection"
+    ]
+  ],
+  "decisions": {
+    "summary": {
+      "selected": "summary",
+      "profiles": [
+        "bytes/1",
+        "extrema/1",
+        "signal/1",
+        "window/1"
+      ],
+      "attempts": [
+        {
+          "id": "summary",
+          "suppliers": {
+            "minimum.with.coverage": [
+              "extrema/1"
+            ]
+          }
+        },
+        {
+          "id": "records",
+          "error": "FIELD",
+          "detail": "missing"
+        }
+      ]
+    },
+    "records": {
+      "selected": "records",
+      "profiles": [
+        "bytes/1",
+        "integrity/1",
+        "samples/1",
+        "signal/1",
+        "timeline/1"
+      ],
+      "attempts": [
+        {
+          "id": "summary",
+          "error": "FIELD",
+          "detail": "summary"
+        },
+        {
+          "id": "records",
+          "suppliers": {
+            "gap.detection": [
+              "integrity/1"
+            ],
+            "indexed.values": [
+              "samples/1"
+            ]
+          }
+        }
+      ]
+    },
+    "both": {
+      "selected": "summary",
+      "profiles": [
+        "bytes/1",
+        "extrema/1",
+        "signal/1",
+        "window/1"
+      ],
+      "attempts": [
+        {
+          "id": "summary",
+          "suppliers": {
+            "minimum.with.coverage": [
+              "extrema/1"
+            ]
+          }
+        },
+        {
+          "id": "records",
+          "suppliers": {
+            "gap.detection": [
+              "integrity/1"
+            ],
+            "indexed.values": [
+              "samples/1"
+            ]
+          }
+        }
+      ]
+    },
+    "last": {
+      "selected": null,
+      "profiles": [],
+      "attempts": [
+        {
+          "id": "summary",
+          "error": "FIELD",
+          "detail": "summary"
+        },
+        {
+          "id": "records",
+          "error": "FIELD",
+          "detail": "missing"
+        }
+      ]
+    },
+    "falseOffer": {
+      "selected": "summary",
+      "profiles": [
+        "bytes/1",
+        "extrema/1",
+        "signal/1",
+        "window/1"
+      ],
+      "attempts": [
+        {
+          "id": "summary",
+          "suppliers": {
+            "minimum.with.coverage": [
+              "extrema/1"
+            ]
+          }
+        },
+        {
+          "id": "records",
+          "error": "FIELD",
+          "detail": "missing"
+        }
+      ]
+    },
+    "wrongClock": {
+      "selected": null,
+      "profiles": [],
+      "attempts": [
+        {
+          "id": "summary",
+          "error": "CLOCK",
+          "detail": "summary-check/1"
+        },
+        {
+          "id": "records",
+          "error": "CLOCK",
+          "detail": "records-check/1"
+        }
+      ]
+    }
+  }
+}

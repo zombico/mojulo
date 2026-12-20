@@ -1,0 +1,154 @@
+{
+  "refused": {
+    "ok": false,
+    "error": "UNSUPPORTED",
+    "revision": 0
+  },
+  "sole": {
+    "cells": 200,
+    "force": 800,
+    "pa": 40000,
+    "loaded": {
+      "minimumInsideMm": 6.484985375725382,
+      "maxOutsideMm": 2.3039296251160857e-14,
+      "iou": 1
+    },
+    "released": {
+      "minimumInsideMm": 6.484985375725382,
+      "maxOutsideMm": 2.3039296251160857e-14,
+      "iou": 1
+    },
+    "late": {
+      "minimumInsideMm": 5.48942160673443,
+      "maxOutsideMm": 1.95023432309485e-14,
+      "iou": 1
+    },
+    "pass": true
+  },
+  "ring": {
+    "cells": 148,
+    "force": 592,
+    "pa": 40000,
+    "loaded": {
+      "minimumInsideMm": 6.484985375725395,
+      "maxOutsideMm": 0,
+      "iou": 1
+    },
+    "released": {
+      "minimumInsideMm": 6.484985375725395,
+      "maxOutsideMm": 0,
+      "iou": 1
+    },
+    "late": {
+      "minimumInsideMm": 5.489421606734439,
+      "maxOutsideMm": 0,
+      "iou": 1
+    },
+    "pass": true
+  },
+  "wide": {
+    "cells": 750,
+    "force": 800,
+    "pa": 10666.666666666668,
+    "loaded": {
+      "minimumInsideMm": 0,
+      "maxOutsideMm": 0,
+      "iou": 0
+    },
+    "released": {
+      "minimumInsideMm": 0,
+      "maxOutsideMm": 0,
+      "iou": 0
+    },
+    "late": {
+      "minimumInsideMm": 0,
+      "maxOutsideMm": 0,
+      "iou": 0
+    },
+    "pass": false
+  },
+  "unloaded": {
+    "cells": 200,
+    "force": 0,
+    "pa": 0,
+    "loaded": {
+      "minimumInsideMm": 0,
+      "maxOutsideMm": 0,
+      "iou": 0
+    },
+    "released": {
+      "minimumInsideMm": 0,
+      "maxOutsideMm": 0,
+      "iou": 0
+    },
+    "late": {
+      "minimumInsideMm": 0,
+      "maxOutsideMm": 0,
+      "iou": 0
+    },
+    "pass": false
+  },
+  "belowYield": {
+    "cells": 200,
+    "force": 200,
+    "pa": 10000,
+    "loaded": {
+      "minimumInsideMm": 0,
+      "maxOutsideMm": 0,
+      "iou": 0
+    },
+    "released": {
+      "minimumInsideMm": 0,
+      "maxOutsideMm": 0,
+      "iou": 0
+    },
+    "late": {
+      "minimumInsideMm": 0,
+      "maxOutsideMm": 0,
+      "iou": 0
+    },
+    "pass": false
+  },
+  "recovering": {
+    "cells": 200,
+    "force": 800,
+    "pa": 40000,
+    "loaded": {
+      "minimumInsideMm": 6.484985375725382,
+      "maxOutsideMm": 2.3039296251160857e-14,
+      "iou": 1
+    },
+    "released": {
+      "minimumInsideMm": 6.484985375725382,
+      "maxOutsideMm": 2.3039296251160857e-14,
+      "iou": 1
+    },
+    "late": {
+      "minimumInsideMm": 1.3366551098637446e-8,
+      "maxOutsideMm": 4.748752892651528e-23,
+      "iou": 0
+    },
+    "pass": false
+  },
+  "falseClaim": {
+    "cells": 200,
+    "force": 800,
+    "pa": 40000,
+    "loaded": {
+      "minimumInsideMm": 6.484985375725382,
+      "maxOutsideMm": 2.3039296251160857e-14,
+      "iou": 1
+    },
+    "released": {
+      "minimumInsideMm": 6.484985375725382,
+      "maxOutsideMm": 2.3039296251160857e-14,
+      "iou": 1
+    },
+    "late": {
+      "minimumInsideMm": 1.3366551098637446e-8,
+      "maxOutsideMm": 4.748752892651528e-23,
+      "iou": 0
+    },
+    "pass": false
+  }
+}

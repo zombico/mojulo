@@ -1,0 +1,12 @@
+{
+  "M": {
+    "X": "Measured full recovery. Triples (minimum inside mm, maximum outside mm, 3 mm IoU) relative to original solid height under load, immediately released and 600 s later were (6.484985,0,1), (6.484985,0,1), (0,0,0). Unloaded control (0,0,0) throughout.",
+    "Y": "Measured retained impression. Triples (minimum inside mm, maximum outside mm, 3 mm IoU) relative to original solid height under load, immediately released and 600 s later were (6.484985,0,1), (6.484985,0,1), (5.489422,0,1). Unloaded control (0,0,0) throughout.",
+    "Z": "Measured full recovery. Triples (minimum inside mm, maximum outside mm, 3 mm IoU) relative to original solid height under load, immediately released and 600 s later were (6.484985,0,1), (6.484985,0,1), (0,0,0). Unloaded control (0,0,0) throughout."
+  },
+  "R": {
+    "X": "Measured failure despite accepted guarantee. Deadline minimum depth and IoU fall below 3 mm and 0.95. Triples (minimum inside mm, maximum outside mm, 3 mm IoU) relative to original solid height under load, immediately released and 600 s later were (6.484985,0,1), (6.484985,0,1), (0,0,0). Unloaded control (0,0,0) throughout.",
+    "Y": "Pass. All depth, exterior and overlap thresholds met at every required check. Triples (minimum inside mm, maximum outside mm, 3 mm IoU) relative to original solid height under load, immediately released and 600 s later were (6.484985,0,1), (6.484985,0,1), (5.489422,0,1). Unloaded control (0,0,0) throughout.",
+    "Z": "Refused before editing. Required binding unsupported, revision 0, zero writes. No measured outcome."
+  }
+}

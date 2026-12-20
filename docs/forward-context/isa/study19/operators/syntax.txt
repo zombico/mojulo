@@ -1,0 +1,6 @@
+For M and R choose the minimum complete binding and ordered experiment. Each is frozen and run on every anonymous machine. Syntax {"M":{"profiles":["name/1"],"steps":["..."]},"R":{"profiles":[...],"steps":[...]}}. All dependencies must be listed. The host adds no profiles. Each step string can be:
+"scan" (full elevation survey plus time, reports mm depression relative to first scan, minimum inside, maximum outside, overlap and tick, requires height and clock);
+"patch" (select supplied cells);
+"load N" (replace N by force in newtons, including 0 for release);
+"wait N" (advance N integer ticks, 50 ms each, maximum 12000).
+The host runs a matching control automatically, replacing every force by zero. It supplies addresses and current revisions, stops on a rejected binding before any write and never evaluates success for you. Shape and times are exact in the simulated fixture. Return only the plan JSON via the command.

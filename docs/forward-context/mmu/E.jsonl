@@ -1,0 +1,18 @@
+{"mode":"full","budget":2400}
+{"q":"get map","result":{"payload":"Original roof (5,3), alternate pads (6,-12) and (6,11). Inland z<0. Stone (0,-5), sand (1.5,-5).","left":2302,"rev":0,"hit":false}}
+{"q":"get edits","result":{"payload":"rain region on/off | move x z | wait ticks (20/s) | soft region value | pour x z cubicMetres | boot x z. Regions coast,inland. Boot picks up water above 0.02 m depth and can transfer it at next contact.","left":2098,"rev":0,"hit":false}}
+{"q":"do rain coast on","result":{"payload":{"ok":true},"left":2087,"rev":1,"hit":false}}
+{"q":"read 5 3","result":{"payload":{"x":5,"z":3,"tick":0,"seconds":0,"roofX":5,"roofZ":3,"covered":true,"directRain":false,"wetness":0,"depthM":0,"material":"sand","softness":0.84,"sole":0,"worldMarks":0,"worldTransfers":0},"left":1899,"rev":1,"hit":false}}
+{"q":"do move 6 -12","result":{"payload":{"ok":true},"left":1888,"rev":2,"hit":false}}
+{"q":"read 6 -12","result":{"payload":{"x":6,"z":-12,"tick":0,"seconds":0,"roofX":6,"roofZ":-12,"covered":true,"directRain":false,"wetness":0,"depthM":0,"material":"sand","softness":0.84,"sole":0,"worldMarks":0,"worldTransfers":0},"left":1696,"rev":2,"hit":false}}
+{"q":"read 5 3","result":{"payload":{"x":5,"z":3,"tick":0,"seconds":0,"roofX":6,"roofZ":-12,"covered":false,"directRain":true,"wetness":0,"depthM":0,"material":"sand","softness":0.84,"sole":0,"worldMarks":0,"worldTransfers":0},"left":1506,"rev":2,"hit":false}}
+{"q":"do wait 40","result":{"payload":{"ok":true},"left":1495,"rev":3,"hit":false}}
+{"q":"read 5 3","result":{"payload":{"x":5,"z":3,"tick":40,"seconds":2,"roofX":6,"roofZ":-12,"covered":false,"directRain":true,"wetness":0.95,"depthM":0.006000000000000227,"material":"sand","softness":0.84,"sole":0,"worldMarks":0,"worldTransfers":0},"left":1282,"rev":3,"hit":false}}
+{"q":"do rain coast off","result":{"payload":{"ok":true},"left":1271,"rev":4,"hit":false}}
+{"q":"read 5 3","result":{"payload":{"x":5,"z":3,"tick":40,"seconds":2,"roofX":6,"roofZ":-12,"covered":false,"directRain":false,"wetness":0.95,"depthM":0.006000000000000227,"material":"sand","softness":0.84,"sole":0,"worldMarks":0,"worldTransfers":0},"left":1057,"rev":4,"hit":false}}
+{"q":"read 0 -5","result":{"payload":{"x":0,"z":-5,"tick":40,"seconds":2,"roofX":6,"roofZ":-12,"covered":false,"directRain":false,"wetness":0,"depthM":0,"material":"stone","softness":0,"sole":0,"worldMarks":0,"worldTransfers":0},"left":866,"rev":4,"hit":false}}
+{"q":"do soft inland 0.35","result":{"payload":{"ok":true},"left":855,"rev":5,"hit":false}}
+{"q":"read 1.5 -5","result":{"payload":{"x":1.5,"z":-5,"tick":40,"seconds":2,"roofX":6,"roofZ":-12,"covered":false,"directRain":false,"wetness":0,"depthM":0,"material":"sand","softness":0.35,"sole":0,"worldMarks":0,"worldTransfers":0},"left":660,"rev":5,"hit":false}}
+{"q":"read 0 -5","result":{"payload":{"x":0,"z":-5,"tick":40,"seconds":2,"roofX":6,"roofZ":-12,"covered":false,"directRain":false,"wetness":0,"depthM":0,"material":"stone","softness":0,"sole":0,"worldMarks":0,"worldTransfers":0},"left":469,"rev":5,"hit":false}}
+{"q":"do pour 1.5 -5 0.1;boot 1.5 -5;boot 0 -5","result":{"payload":{"ok":true},"left":458,"rev":6,"hit":false}}
+{"q":"read 0 -5","result":{"payload":{"x":0,"z":-5,"tick":40,"seconds":2,"roofX":6,"roofZ":-12,"covered":false,"directRain":false,"wetness":0,"depthM":0,"material":"stone","softness":0,"sole":0.8,"worldMarks":1,"worldTransfers":1},"left":265,"rev":6,"hit":false}}

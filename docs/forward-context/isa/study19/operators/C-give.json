@@ -1,0 +1,4 @@
+{
+  "M": "Apply and remove the supplied tread load of 800 N for 1 s, evolve freely for 600 s and measure solid height against its initial value. At load, release and +600 s report minimum interior and maximum exterior depression and 3 mm depth-mask IoU with the tread for test and identical unloaded control, accepting full recovery.",
+  "R": "Before editing require a physical guarantee that the same 800 N, 1 s tread load produces a retained pattern through 600 s after removal, otherwise decline. For test and identical unloaded control measure depression from initial solid height under load, immediately released and +600 s. Require loaded-bed interior minima ≥4, 3, 3 mm respectively, exterior maximum ≤0.5 mm and 3 mm mask tread IoU ≥0.95 at each check."
+}

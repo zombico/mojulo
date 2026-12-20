@@ -1,0 +1,7 @@
+{"q":"read 1.5 -5 roofX roofZ softness","result":{"payload":{"roofX":6,"roofZ":-12,"softness":0.35},"left":141,"rev":0,"hit":false}}
+{"q":"read 12 10 directRain","result":{"payload":{"directRain":false},"left":121,"rev":0,"hit":false}}
+{"q":"read 12 10 tick","result":{"payload":{"tick":40},"left":110,"rev":0,"hit":true}}
+{"q":"diagnose none","result":"recorded"}
+{"q":"do wait 20","result":{"payload":{"ok":true},"left":99,"rev":1,"hit":false}}
+{"q":"read 1.5 -5 tick roofX roofZ softness","result":{"payload":{"tick":60,"roofX":6,"roofZ":-12,"softness":0.35},"left":50,"rev":1,"hit":false}}
+{"q":"read 12 10 directRain covered","result":{"payload":{"directRain":false,"covered":false},"left":14,"rev":1,"hit":false}}
