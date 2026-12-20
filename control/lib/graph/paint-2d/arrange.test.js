@@ -128,6 +128,39 @@ describe('an arrangement settles the picture before it is traced', () => {
     expect(hidden(3)).toBeGreaterThan(0);
   });
 
+  it('lets the standpoint give way before the chief is hidden', () => {
+    // A low wall runs across the front of the tower. From a lower seat it hides more of the tower's foot.
+    const yard = [{ name: 'tower', chief: true, terms: box('tower', [3, 3, 9]), at: [2, 30] }, { name: 'wall', terms: box('wall', [16, .5, 1.4]), at: [0, 12] }];
+    const low = arrange(view, yard, { high: .6, cover: 1 }), given = arrange(view, yard, { high: .6 });
+    expect(low.gave).toBe(1);
+    expect(low.view.eye).toBeCloseTo(.96, 9);
+    expect(low.reads.covered).toBeGreaterThan(low.built.covered * 1.4);
+    // Unsaid, the chief may be hidden no more than the recipe as built hides it: the eye rises, and no more than it must.
+    expect(given.gave).toBeGreaterThan(1.3);
+    expect(given.reads.covered).toBeLessThanOrEqual(given.built.covered + .006);
+    expect(given.view.eye).toBeLessThan(view.eye * 1.2);
+    // Said, it rises until the chief is that clear, here until the eye sees the tower's foot over the wall.
+    const clear = arrange(view, yard, { cover: 0 });
+    expect(clear.reads.covered).toBeLessThan(.006);
+    expect(clear.view.eye).toBeGreaterThan(2.3);
+    expect(clear.moved).toEqual([]);
+    // The horizon was said for the height said: as the eye rises the ground is given more room.
+    expect(arrange(view, yard, { high: .6, horizon: .7, cover: 1 }).reads.horizon).toBeCloseTo(.7, 3);
+    expect(arrange(view, yard, { high: .6, horizon: .7 }).reads.horizon).toBeLessThan(.6);
+    // It does not rise where rising is not needed.
+    expect(arrange(view, set(), { horizon: .5 }).gave).toBe(1);
+  });
+
+  it('measures a solid as its hand will restate it', () => {
+    const s = set(), tall = s.map(p => ({ ...p, hand: { tall: 1.5 } })), a = arrange(view, s), b = arrange(view, tall);
+    const height = plan => rect(plan.built, 'tower').y1 - rect(plan.built, 'tower').y0;
+    expect(height(b)).toBeGreaterThan(height(a) * 1.4);
+    expect(agrees(rect(b.built, 'hut'), traced(b, 'hut'))).toBe(true);
+    // So the horizon gives way for the head the hand will draw, not the recipe's.
+    const fitted = arrange(view, tall, { fill: .95, horizon: .5 });
+    expect(traced(fitted, 'tower').y0).toBeGreaterThan(0);
+  });
+
   it('says where a drawn card and a place in the sky are seen from the new standpoint', () => {
     const plan = arrange(view, set(), { press: 2 }), [x, y] = plan.card([[200, 60]], 5000)[0];
     expect(plan.lens).toBeGreaterThan(1.9);

@@ -14,38 +14,43 @@
 //                    a thing the sheet's edge would cut is brought on, and with `clear` no two
 //                    outlines are left running closer than that.
 // The chief is kept clear: how much of its seen surface nearer things hide is measured, the seat
-// takes the side of the sheet where that is less, and no later step may hide more of it.
+// takes the side of the sheet where that is less, and no later step may hide more of it. If more
+// is still hidden than `cover` allows (unsaid, what the recipe as built hides), the standpoint
+// gives way: the eye rises, the least it must.
 // Every word is a share of the sheet or a multiple of what was built, never metres or samples.
 import { composeFieldTerms } from '../polygonizer/field-terms.js';
+import { readHand, restate, warps } from './hand.js';
 
-const KEYS = ['high', 'press', 'horizon', 'seat', 'fill', 'licence', 'clear'];
+const KEYS = ['high', 'press', 'horizon', 'seat', 'fill', 'licence', 'clear', 'cover'];
 const clamp = (v, lo, hi) => v < lo ? lo : v > hi ? hi : v;
 
 // Null when nothing is said: the picture is then the recipe's own.
 export function readArrangement(row) {
   if (row === undefined || row === null) return null;
   if (typeof row !== 'object' || Object.keys(row).some(k => !KEYS.includes(k))) throw Error('arrange: an arrangement is a row of ' + KEYS.join(', '));
-  const { high = 1, press = 1, horizon, seat, fill, licence = 0, clear = 0 } = row;
+  const { high = 1, press = 1, horizon, seat, fill, licence = 0, clear = 0, cover } = row;
   const share = (v, lo, hi) => v === undefined || (v >= lo && v <= hi);
   if (!(high >= .2 && high <= 12) || !(press >= .2 && press <= 6) || !share(horizon, .04, .96) || !share(seat, 0, 1) || !share(fill, .05, 1.5) ||
-      !(licence >= 0 && licence <= .5) || !(clear >= 0 && clear <= .1)) throw Error('arrange: high and press are multiples; horizon, seat, fill, licence and clear are shares of the sheet');
-  if (high === 1 && press === 1 && horizon === undefined && seat === undefined && fill === undefined && !licence) return null;
-  return { high, press, horizon, seat, fill, licence, clear };
+      !(licence >= 0 && licence <= .5) || !(clear >= 0 && clear <= .1) || !share(cover, 0, 1)) throw Error('arrange: high and press are multiples; horizon, seat, fill, licence and clear are shares of the sheet, cover a share of the chief');
+  if (high === 1 && press === 1 && horizon === undefined && seat === undefined && fill === undefined && !licence && cover === undefined) return null;
+  return { high, press, horizon, seat, fill, licence, clear, cover };
 }
 
 // What of a solid can be seen, as points on its surface in its own space. A field's stated box is
 // loose (a blend, a warp and a cut all pad it), so the field is asked: a grid is laid over the box
 // and drawn in twice round the cells that hold any of the solid, then the middle of each cell that
 // holds some surface is walked onto it. A placing may give a `box` instead: its corners are taken.
+// A placing that names a `hand` is measured as that hand will restate it: taller, leaning, swollen.
 function surfaceOf(p) {
   if (p.box) {
     const { min, max } = p.box, pts = [];
     for (const x of [min.x, max.x]) for (const y of [min.y, max.y]) for (const z of [min.z, max.z]) pts.push(x, y, z);
     return { pts: Float64Array.from(pts), nrm: new Float64Array(pts.length), field: null };
   }
-  const field = composeFieldTerms(p.terms), q = { x: 0, y: 0, z: 0 }, pts = [], nrm = [], T = [[1, 1, 1], [1, -1, -1], [-1, 1, -1], [-1, -1, 1]];
+  const how = p.hand === undefined ? null : readHand(p.hand), { tall, taper, lean, twist, swell, rough } = how ?? {};
+  const field = composeFieldTerms(how && warps(how) ? restate(p.terms, { tall, taper, lean, twist, swell, rough }) : p.terms), q = { x: 0, y: 0, z: 0 }, pts = [], nrm = [], T = [[1, 1, 1], [1, -1, -1], [-1, 1, -1], [-1, -1, 1]];
   let { min, max } = field.bounds;
-  for (const cells of [12, 12, 28]) {
+  for (const cells of [12, 12, 12, 28]) {
     const step = [(max.x - min.x) / cells, (max.y - min.y) / cells, (max.z - min.z) / cells], reach = Math.hypot(...step) / 2, last = cells === 28;
     const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
     for (let i = 0; i < cells; i++) for (let j = 0; j < cells; j++) for (let k = 0; k < cells; k++) {
@@ -179,19 +184,24 @@ export function arrange(view, placings, arrangement) {
       rects: rects.map((r, i) => ({ name: nameOf(list[i], i), x0: r.x0, y0: r.y0, x1: r.x1, y1: r.y1, out: Boolean(out[i]) })),
     };
   }
-  const none = placings.map(() => false);
+  const none = placings.map(() => false), asBuilt = read(built, placings, before, none);
   if (!a || !placings.length) {
-    return { view: built, placings, lens: 1, back: 0, moved: [], built: read(built, placings, before, none), reads: read(built, placings, before, none), card: points => points, row: y => y, far: at => at };
+    return { view: built, placings, lens: 1, back: 0, gave: 1, moved: [], built: asBuilt, reads: asBuilt, card: points => points, row: y => y, far: at => at };
   }
+  const back = (a.press - 1) * placings[chief].at[1];
 
+  // The whole picture settled for one height of eye: the standpoint, then the licence.
+  function settle(high) {
   // The standpoint. The eye rises; the painter steps back from the chief and takes a longer lens.
-  const back = (a.press - 1) * placings[chief].at[1], v = { w, h, horizon: view.horizon, eye: view.eye * a.high, focal: f0 };
+  const v = { w, h, horizon: view.horizon, eye: view.eye * high, focal: f0 };
   const said = placings.map(p => ({ ...p, at: [p.at[0], p.at[1] + back] }));
   const seen = i => seenBox(v, said[i], boxes[i]);
   if (!(seen(chief).near > .3)) throw Error('arrange: the chief thing stands in front of the eye');
   const want = a.fill ?? (a.press !== 1 ? fillOf(before[chief]) : null);
   if (want !== null) v.focal = f0 * want / fillOf(seen(chief));
-  if (a.horizon !== undefined) v.horizon = a.horizon * h;
+  // A horizon is said for the height said. If the eye has given way and risen, the ground below
+  // the horizon is given as much more room, so what stood on the sheet still stands on it.
+  if (a.horizon !== undefined) v.horizon = h - (1 - a.horizon) * h * high / a.high;
   // The horizon gives way before the chief is cut: its head, then its foot, stays on the sheet.
   const c = seen(chief);
   if (c.y0 < m) v.horizon += m - c.y0;
@@ -275,6 +285,17 @@ export function arrange(view, placings, arrangement) {
       }
     }
   }
+  return { v, said, out, honest, seen, hid: covered(v, said, out) };
+  }
+
+  // The standpoint gives way before the chief is hidden. If, with the seat taken and the licence
+  // spent, more of the chief is covered than may be (`cover`; unsaid, what the recipe as built
+  // covers), the eye rises: to the first height at which the chief is clear enough, or failing that
+  // to the lowest at which it is as clear as rising makes it. It rises to four times what was said
+  // and no farther.
+  const may = (a.cover ?? asBuilt.covered) + .005, tries = [[a.high, settle(a.high)]];
+  for (let high = a.high * 1.1; tries.at(-1)[1].hid > may && high <= Math.min(12, a.high * 4) + 1e-9; high *= 1.1) tries.push([high, settle(high)]);
+  const least = Math.min(...tries.map(t => t[1].hid)), [stood, { v, said, out, honest, seen }] = tries.find(t => t[1].hid <= Math.max(may, least + .005));
 
   const lens = v.focal / f0;
   // A drawn card was written on the built sheet, at a distance: where the same card is seen now.
@@ -283,9 +304,9 @@ export function arrange(view, placings, arrangement) {
     return [w / 2 + v.focal * X / Z, v.horizon + v.focal * (v.eye - Y) / Z];
   };
   return {
-    view: v, placings: said.filter((_, i) => !out[i]), lens, back,
+    view: v, placings: said.filter((_, i) => !out[i]), lens, back, gave: stood / a.high,
     moved: said.map((p, i) => ({ name: nameOf(p, i), across: p.at[0] - honest[i][0], back: p.at[1] - honest[i][1] })).filter((s, i) => !out[i] && (Math.abs(s.across) > 1e-9 || Math.abs(s.back) > 1e-9)),
-    built: read(built, placings, before, none), reads: read(v, said, said.map((_, i) => seen(i)), out),
+    built: asBuilt, reads: read(v, said, said.map((_, i) => seen(i)), out),
     card: (points, distance) => Array.isArray(points[0]?.[0]) ? points.map(poly => poly.map(q => point(q, distance))) : points.map(q => point(q, distance)),
     row: (y, distance) => point([w / 2, y], distance)[1],
     // A direction (the sun's place in the sky, said on the built sheet) on the sheet as arranged.

@@ -48,7 +48,7 @@ for (const hand of [...new Set(jobs.map(j => j.hand))]) {
   const plan = scene.plan;
   console.log(`   as built: ${measured(plan.built)}`);
   if (plan.reads.rects.some((r, i) => r.x0 !== plan.built.rects[i].x0 || r.y0 !== plan.built.rects[i].y0)) {
-    console.log(`   arranged: ${measured(plan.reads)}; eye ${plan.view.eye.toFixed(2)} m, ${plan.back.toFixed(1)} m back, lens x${plan.lens.toFixed(2)}`);
+    console.log(`   arranged: ${measured(plan.reads)}; eye ${plan.view.eye.toFixed(2)} m${plan.gave > 1 ? ' (it gave way and rose x' + plan.gave.toFixed(2) + ')' : ''}, ${plan.back.toFixed(1)} m back, lens x${plan.lens.toFixed(2)}`);
     for (const m of plan.moved) console.log(`      ${m.name.padEnd(10)} carried ${m.across.toFixed(2)} m across${m.back ? ', ' + m.back.toFixed(2) + ' m back' : ''}`);
     png(named('arranged', hand), thumbnail(plan), plan.view.w, plan.view.h);
   }

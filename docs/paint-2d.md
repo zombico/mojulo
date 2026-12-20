@@ -485,14 +485,29 @@ Keeping clear comes before the other aims of the licence: the seat takes the cle
 lesser thing is carried off the chief from wherever the weighing left it, and a thing may run
 off the sheet before it is brought back in front of the chief.
 
+The standpoint gives way last. `cover` is the share of the chief that may stay hidden; unsaid,
+it is what the recipe as built hides, so an arrangement never hides more of the chief than the
+recipe did. If more is hidden with the seat taken and the licence spent, the eye rises a step
+at a time and the picture is settled again at each height, to the first at which the chief is
+clear enough; failing that, to the lowest at which it is as clear as rising makes it. It rises
+to four times the height said and no farther (`plan.gave` is how much). A horizon is said for
+the height said, so as the eye rises the ground below the horizon is given as much more room
+and what stood on the sheet still stands on it.
+
+A placing that names a `hand` is measured as that hand will restate it, so the box of a church
+drawn up taller is the taller church's, and the horizon gives way for the head the hand will
+draw.
+
 `broad` lowers the horizon for a wide sky and seats the church a third from the side; `hewn`
 looks down from three times the height and half as far again, with a long lens, the way a
 woodblock view stacks its ground; `leaning` sits low and close under the church. On the study
 the recipe as built covers 8% of the church; `broad` leaves 2% covered (its said seat, on the
 left, would have put the oven before the door, so it took the right) and `hewn` under 1%.
-`leaning` leaves 12%: from a seat lower than the yard wall the wall hides the church's foot,
-and no licence carries a wall that long out of the way. `plain` and `soft` say nothing, and a
-hand that says nothing gives the recipe's own view and placings back untouched.
+`leaning` draws the church taller, and that church as built is 6% covered; from its low seat the
+yard wall hid more, so the eye rose by a tenth and the church is 7% covered, within the half
+point the rule allows. `plain` and
+`soft` say nothing, and a hand that says nothing gives the recipe's own view and placings back
+untouched.
 The study writes `arranged-<hand>.png` (the recipe's boxes in grey, the hand's in ink, the chief
 in red) beside each hand's drawing.
 
@@ -504,13 +519,15 @@ the sheet, cleared of a near outline and weighed against the chief without leavi
 that a thing before the chief hides some of it and the same thing aside hides none, that the
 seat takes the clearer side, that licence carries the thing off the chief, that a cut thing is
 not brought back in front of it, and that a hidden door counts for more than as much plain
-wall; that a fixed thing stays. Whether an arrangement is a better picture is for a person
+wall; that a low seat behind a wall gives way and the eye rises no more than it must, that a
+said `cover` raises it until the chief is that clear, and that the horizon rises with it; that a
+solid is measured as its hand restates it; that a fixed thing stays. Whether an arrangement is a better picture is for a person
 looking. Limits: the masses are boxes on the sheet for weighing and for tangents, so an outline
 is its box's side and a diagonal thing weighs as its box; only a tangent between upright sides
 is seen, not one with the horizon or between a head and a foot; a nearer thing hides as its
 reach across in each band, so a gateway hides like the wall it is in, and what the chief hides
-of itself is counted as seen; the standpoint does not give way to keep the chief clear, only
-the seat and the licence do; the painter does not walk round the chief or turn their head, because
+of itself is counted as seen; only the eye's height gives way, not the distance or the lens,
+and it only rises; the painter does not walk round the chief or turn their head, because
 a drawn card is only as wide as it was drawn (a lens shorter than the built one would show its
 ends); a drawn card is never moved by licence; a lesser thing is carried, never resized; ground
 marks are scattered again under the new horizon and do not follow the things.

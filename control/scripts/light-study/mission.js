@@ -77,7 +77,8 @@ export function mission({ scale = 2, hand } = {}) {
     jar([-.9, 9.6], 1.25, '#9a5433', 'jar'), jar([-.2, 10.5], .95, '#a7653f', 'small jar'), jar([-3.3, 8.9], 1.1, '#8d4a30', 'left jar'),
     stone([2.6, 8.4], [.62, .45, .36], 3), stone([3.5, 9.3], [.34, .3, .22], 5), stone([-8.6, 13.2], [.8, .6, .5], 8), stone([7.5, 13], [.55, .5, .34], 11, '#6c6663'),
   ];
-  const plan = arrange({ w: W, h: H, horizon: 318, eye: 1.65, focal: W }, set, readHand(hand).arrange);
+  // Each placing carries the hand, so the arrangement measures the solids as they will be restated.
+  const plan = arrange({ w: W, h: H, horizon: 318, eye: 1.65, focal: W }, hand === undefined ? set : set.map(p => ({ ...p, hand })), readHand(hand).arrange);
   const S = newScene({ ...plan.view, scale }), Y = S.horizon;
   const rnd = mulberry32(2219), R = (a, b) => a + rnd() * (b - a), pick = a => a[Math.floor(rnd() * a.length)];
   const quad = (x, y, dx, dy, r) => { const s = r / (Math.hypot(dx, dy) || 1), a = -dy * s, b = dx * s; return [[x, y], [x + dx * .27 + a, y + dy * .27 + b], [x + dx, y + dy], [x + dx * .63 - a, y + dy * .63 - b]]; };
@@ -94,7 +95,7 @@ export function mission({ scale = 2, hand } = {}) {
   const near = range([[-20, 318], [-20, 300], [40, 296], [90, 282], [210, 280], [250, 300], [330, 304], [330, 318]], .03, '#9c5d44', 3200, 'red mesa');
 
   const stood = { mission: [], wall: [], oven: [], jars: [], stones: [] };
-  for (const { kind, chief, terms: recipe, ...how } of plan.placings) stood[kind].push(standSolid(S, recipe, { ...how, hand }));
+  for (const { kind, chief, terms: recipe, ...how } of plan.placings) stood[kind].push(standSolid(S, recipe, how));
 
   // Words for a learned score (score.js): what each thing is made of.
   S.words = new Map([[GROUND, 'ground'], ...[far, near, ...stood.stones].map(t => [t.id, 'rock'])]);
