@@ -1,0 +1,61 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Sky 09 • The harbour test</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1480px;background:#f7f5ed;color:#173942;font:16px/1.5 system-ui;padding:3vw}h1,h2,h3{font:normal  clamp(32px,4.6vw,72px)/1.08 Georgia;margin:16px 0}h2{font-size:34px}h3{font-size:24px}small,b,label{font:700 12px/1.5 system-ui;letter-spacing:.08em;text-transform:uppercase}small{color:#a5482b}p{max-width:82ch;margin:10px 0 20px}button,summary{font:600 14px system-ui;cursor:pointer;color:inherit}button{padding:10px 15px;border:1px solid #b9c8c3;background:transparent;border-radius:30px}button:hover,.on{background:#153d46;color:white}nav,.flex{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0}.grid,.four,.three{display:grid;gap:14px;grid-template-columns:repeat(2,1fr)}.four{grid-template-columns:repeat(4,1fr)}.three{grid-template-columns:repeat(3,1fr)}img{width:100%;display:block;cursor:zoom-in}figure{margin:0;position:relative}figcaption{padding:8px 0 15px;font-size:14px}svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}section,details{border-top:1px solid #b9c8c3;margin-top:22px;padding-top:18px}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:480px;overflow:auto;background:#e9ede7;padding:18px;font:14px/1.55 monospace}table{border-collapse:collapse;width:100%;text-align:left;font-size:15px}td,th{padding:10px;border-bottom:1px solid #ced6cf;vertical-align:top}th{font-size:13px}article{padding:16px;background:#ebece3}article p{margin-bottom:5px}dialog{width:97vw;padding:0;border:none;background:#142e37;max-height:96vh}dialog::backdrop{background:#061720df}dialog img{cursor:zoom-out;max-height:94vh;object-fit:contain}iframe{width:100%;height:85vh;border:0}.scroll{overflow:auto}em{font-style:normal;color:#a5482b}summary{padding-bottom:8px}.fine{font-size:14px}#tabs{position:sticky;top:0;background:#f7f5ed;z-index:5;padding:8px 0}a{color:inherit}@media(max-width:760px){.grid,.three{grid-template-columns:1fr}.four{grid-template-columns:1fr 1fr}button{padding:7px 9px;font-size:12px}td,th{padding:6px}#tabs{position:static}}
+</style>
+<small>Mojulo　 /　 Sky 09　 ·　 Ochre Sound</small>
+<h1>How much of a map survives?</h1>
+<p>One harbour, four independent paintings, one 40 m walk. The camera brought the beacon back into place. Even with all three guides, the artist pulled the fish market toward the viewer.</p>
+<nav id=tabs></nav><div id=main></div>
+<section><small>Input register　 /　 click to enlarge</small><h2>What the model saw</h2>
+<div class=three id=guides></div>
+<p>The Mandala adapter uses the S07 footprints, the S08 reserved walk, Mojulo’s Meru scale and block planner, and trial facade allocations. The PNG carries selected geometry. The model never saw the JSON or the trial slots. The zoned view is a reference image, with no enforced mask.</p>
+<details><summary>Annotated plan and exact Mandala JSON</summary><div class=grid><div id=plan></div><pre id=json></pre></div></details>
+<details><summary>All four original submitted prompts and file order</summary><div id=prompts></div></details></section>
+<section><small>Reading the evidence</small><h2>What counts as interpretation?</h2>
+<p>Each descent has four review questions. <strong>Carry</strong> means the visible cue can be used directly. <strong>Infer</strong> means a human must supply missing information. <strong>Repair</strong> means the painting conflicts with the inherited view. Counts are judgments after inspection, with equal weight per question. They measure neither labour time nor model confidence.</p>
+<p>All images are normalized to 1600 × 900. The beacon mark is the estimated roof apex, compared with (376, 358) in the frozen camera. For each awning I marked the left and right ends of its visible silhouette and compared their horizontal midpoint to the projection of the fitted S08 canvas. Positive is right. The guides reserve a broader area than the canvas. Small differences can come from perspective, occlusion and hand marking.</p>
+<p>For review I allowed 48 px of beacon drift and 48 px of horizontal awning drift, 3% of frame width. This is an exploratory tolerance. A and B only had a verbal camera brief. One draw apiece cannot rank these methods reliably. The visible lane is a cue. Only the downstream geometry was tested for clearance.</p>
+<p>The fits reuse the S08 sculpt and common illumination. I chose eight parameters per image, including colours, stripe count, pots and bollard spacing. All four keep the same stall anchors. Fish, netting, chips, salt staining and fine shadows remain art direction for a later pass. No Sand or separate lighting fit was run.</p></section>
+<dialog id=light onclick="this.close()"><img id=large></dialog>
+<script>
+const d=DATA_HERE, $=id=>document.getElementById(id),pic=(s,alt)=>'<img alt="'+alt+'" src="'+d.pics[s]+'" onclick="zoom(this)">',zoom=e=>{$('large').src=e.src;$('light').showModal()}
+let mode=-1,marks=false,view=0
+const desc=['Text only. The close sailboat frames the view. The beacon recedes to a dot against the cliffs.','The four roof masses read clearly. A large boat still fills the foreground and the mole reads almost straight.','The projected view brings back the sweeping mole and visible beacon. The market now occupies much more of the near frontage.','The strongest beacon match. The indigo canvas moves farther right and a faint extra canopy appears down the row.']
+const guideNames=['B–D　 /　 Plan · 1600 × 1000','C–D　 /　 Camera · 1600 × 901','D　 /　 Zones · 1600 × 900']
+$('guides').innerHTML=d.rows[3].inputs.map((n,i)=>'<figure>'+pic(n,n)+'<figcaption>'+guideNames[i]+'<br>'+n+'</figcaption></figure>').join('')
+$('plan').innerHTML=pic('Quay-Plan.png','Annotated map')+'<p>Analyst view only. North up. Camera at (120, 5.05, 86.56) m looking west. Green reserves 2 m width and 2.4 m headroom. Two yellow market strips run from the wall to the walk.</p>'
+$('json').textContent=JSON.stringify(d.plan,null,2)
+function prompt(r){return '<h3>'+r.id+' · '+r.name+'</h3>Attachments in order — '+(r.inputs.join(' → ')||'none')+'<pre>'+r.prompt+'</pre>'}
+$('prompts').innerHTML=d.rows.map(prompt).join('')
+function stages(r){
+let i=r.id.charCodeAt(0)-65
+return [
+[['Carry','Four main roof masses on the right. Infer the exact gaps separately.'],[i<2?'Repair':'Carry',i<2?'Restore the bend around the basin.':'The mole curves back to the light.'],[r.drift>48?'Repair':'Carry','Beacon apex displaced '+r.drift+' px.'],['Infer','The four finger piers are not individually readable. Keep their stored coordinates.']],
+[['Carry','Blue nearer, red farther.'],...r.offsets.map((v,j)=>[Math.abs(v)>48?'Repair':'Carry',(j?'Red':'Blue')+' canopy midpoint '+signed(v)+' px. Use the x = '+(j?91:102)+' m anchor.']),['Infer','Central paving reads open. Recover width and headroom from the walk contract.']],
+[['Carry','Use the visible ochre and shutter palette.'],['Carry','Keep the high-left key and cool shaded openings as lighting intent.'],['Infer','Choose repetition counts and pot sizes from the visible density.'],['Infer','Separate relief from painted wear. Reserve chipped plaster and salt for Sand.']]]
+}
+function signed(x){return (x>0?'+':'')+x}
+const titles=['01　 Layout','02　 Market & walk','03　 Finish']
+function count(s){return s.filter(a=>a[0]!='Carry').length}
+function overlay(r){
+let out='<svg viewBox="0 0 1600 900">'
+for(let [p,b,t,col] of [[d.ref[0],d.ref.slice(1),0,'#00ffe0'],[r.point,r.bands,1,'#ff6096']]){
+out+='<g fill="none" stroke="black" stroke-width="10"><circle cx="'+p[0]+'" cy="'+p[1]+'" r="16"/></g><circle fill="none" stroke="'+col+'" stroke-width="6" cx="'+p[0]+'" cy="'+p[1]+'" r="16"/>'
+b.forEach(([l,h],j)=>{let y=585+j*68+t*21;out+='<path d="M'+l+' '+y+' H'+h+'" stroke="#102129" stroke-width="14"/><path d="M'+l+' '+y+' H'+h+'" stroke="'+col+'" stroke-width="8"/>'})}
+return out+'</svg>'}
+function draw(){
+$('tabs').innerHTML=['Compare',...d.rows.map(r=>r.id+' · '+r.name)].map((s,i)=>'<button class="'+(mode==i-1?'on':'')+'" onclick="mode='+(i-1)+';view=0;draw();scrollTo(0,0)">'+s+'</button>').join('')
+let all=mode<0,rs=all?d.rows:[d.rows[mode]],r=rs[0]
+let s='<div class=flex>'+['Painting','Fitted sculpt','Walk in 3D'].slice(0,all?2:3).map((v,i)=>'<button class="'+(view===i?'on':'')+'" onclick="view='+i+';draw()">'+v+'</button>').join('')+(view===0?'<button onclick="marks=!marks;draw()">'+(marks?'Hide':'Show')+' landmark overlay</button>':'')+'</div>'
+if(marks&&!view)s+='<p>Turquoise shows the target. Pink shows the painting. Circles mark the beacon tip. Bars show horizontal spans only, indigo above terracotta.</p>'
+if(view===2)s+='<iframe id=walk title="Walk the fitted harbour"></iframe>'
+else s+='<div class="'+(all?'grid':'')+'">'+rs.map(t=>'<figure><div style="position:relative">'+pic(t.id+(view?'/fit.png':'.png'),t.name)+(marks&&!view?overlay(t):'')+'</div><figcaption><b>'+t.id+'　 '+t.name+'</b>　'+(view?t.tri.toLocaleString()+' added triangles · 1,605 / 1,605 quay supports':desc[d.rows.indexOf(t)])+'</figcaption></figure>').join('')+'</div>'
+s+='<h2>Where the handoff needs work</h2><div class=scroll><table><tr><th>Run</th><th>Beacon drift</th><th>Blue Δx</th><th>Red Δx</th><th>Layout</th><th>Market</th><th>Finish</th><th>Infer + repair</th></tr>'+rs.map(t=>{let a=stages(t);return '<tr><td>'+t.id+'</td><td>'+t.drift+' px</td>'+t.offsets.map(n=>'<td>'+signed(n)+' px</td>').join('')+a.map(x=>'<td>'+count(x)+' / 4</td>').join('')+'<td>'+a.flat().filter(x=>x[0]=='Infer').length+' + '+a.flat().filter(x=>x[0]=='Repair').length+'</td></tr>'}).join('')+'</table></div><p class=fine>Each rung counts decisions requiring inference or repair. Lower means fewer interventions. Select a run above to inspect every judgment, its exact prompt and its live walk.</p>'
+if(!all){
+s+='<div class=three>'+stages(r).map((a,i)=>'<article><b>'+titles[i]+'</b>'+a.map(([k,v])=>'<p><em>'+k+'</em> · '+v+'</p>').join('')+'</article>').join('')+'</div>'+prompt(r)+'<div class=three>'+r.inputs.map(n=>'<figure>'+pic(n,n)+'<figcaption>'+n+'</figcaption></figure>').join('')+'</div><details><summary>Fit parameters and geometry audit</summary><pre>'+JSON.stringify(Object.fromEntries(d.fits.keys.map((k,i)=>[k,d.fits.values[r.id][i]])),null,2)+'\n'+JSON.stringify(r.audit,null,2)+'</pre></details>'
+}else s+='<div class=three><article><b>Map</b><p>The plan alone left the light small. The camera introduced a strong cue for its apparent size and for the bend of the mole.</p></article><article><b>Interpretation</b><p>All four preserve the colour order. All four shift the indigo canopy right. The artist makes a foreground subject out of a middle-distance stall.</p></article><article><b>Walk</b><p>Each replay preserved 149 forms. All passed 1,605 quay and 5,765 bridge support probes with no corridor hits. These are two separate routes.</p></article></div>'
+$('main').innerHTML=s
+if(view===2)$('walk').srcdoc=d.walk[r.id].replace('INSERT_IMAGE',d.pics[r.id+'.png'])
+}
+draw()
+</script></html>

@@ -1,0 +1,60 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Sky S16 · What turns with the crate?</title>
+<style>
+*{box-sizing:border-box}body{background:#f4f2eb;color:#203833;font:15px/1.45 system-ui;margin:0}main{max-width:1050px;margin:auto;padding:28px 4%}header,nav,.row{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}header,small{font:600 11px monospace;letter-spacing:1.4px;text-transform:uppercase}header{border-bottom:1px solid #bec7bb;padding-bottom:14px}h1{font:normal clamp(31px,4vw,52px) Georgia;margin:22px 0 6px}p{margin:8px 0 16px}button{color:inherit;background:none;border:1px solid #aebcb5;border-radius:6px;padding:10px 14px;font:600 13px system-ui;cursor:pointer}button.on{background:#183e38;color:white}nav{justify-content:flex-start;margin:21px 0 14px}.pair{display:grid;grid-template-columns:1fr 1fr;gap:14px}article,aside{background:#fffefa;border:1px solid #d8ddd2;border-radius:10px;padding:18px}h2{font:normal 24px Georgia;margin:6px 0}svg{display:block;width:100%;max-height:335px;cursor:crosshair;touch-action:manipulation}code{font-size:12px}aside{margin:14px 0;background:#e4ece6}aside p{margin-bottom:0}b{font-weight:650}small{color:#5a7268}details{padding:12px 0}summary{cursor:pointer}#detail{overflow-wrap:anywhere} @media(max-width:640px){.pair{grid-template-columns:1fr}article{padding:12px}nav{gap:5px}button{padding:8px}}
+</style>
+<main><header><span>MOJULO &nbsp; / &nbsp; SKY 16</span><span>Ochre Sound &nbsp; · &nbsp; A17</span></header>
+<h1>What turns with the crate?</h1>
+<p>One lid, two marks. The arms of the blue patch make a reversed lookup visible. Select any point to follow its local address.</p>
+<nav id=menu></nav>
+<div class=row><span id=summary></span><button id=reset>Return to A17</button></div><p></p>
+<div class=pair id=pair></div>
+<aside><b id=result></b><p id=note></p></aside>
+<div class=row><span>● A &nbsp; Selected point &nbsp; · &nbsp; ○ B &nbsp; Opposite point</span><span id=uv></span></div>
+<details><summary>Inspect the surface addresses and test conditions</summary><div id=detail></div></details>
+</main>
+<script>
+const data=DATASET,$=id=>document.getElementById(id)
+const options=[['In-place turn','west','turn'],['Across the hall','west','east'],['Fresh copy','west','fresh'],['Upstairs','down','up']]
+let active=0,uv=[.55,.37]
+const fixed=n=>n.toFixed(3)
+function render(){
+ const [_,a,b]=options[active], measured=active>=2
+ $('menu').innerHTML=options.map(([label],i)=>'<button class="'+(i===active?'on':'')+'" onclick="active='+i+';render()">'+label+'</button>').join('')
+ $('summary').textContent=['Same shelf · 180° about Y','Opposite shelf · 6.10 m east + 180°','Same shelf · 180° with six new keys','Same aisle · 3.85 m up'][active]
+ $('uv').textContent='Local UV  '+uv.map(fixed).join(' / ')
+ $('pair').innerHTML=[a,b].map((name,k)=>{
+ const f=data.witnesses[name],flip=f.u[0]<0,fresh=name==='fresh'
+ const coord=([u,v])=>[flip?1-u:u,flip?v:1-v].map(n=>n*280+30)
+ const pts=[uv,uv.map(n=>1-n)]
+ const amount=([u,v])=>fresh?0:data.grid.mm[Math.min(27,Math.floor(28*v))*28+Math.min(27,Math.floor(28*u))]
+ const position=f.origin.map((n,i)=>fixed(n+uv[0]*f.u[i]+uv[1]*f.v[i])).join(' / ')
+ let field=''
+ for(let i=0;i<784&&!fresh;i++)if(data.grid.mm[i]){
+ const [x,y]=coord([(i%28+.5)/28,(Math.floor(i/28)+.5)/28])
+ field+='<rect x="'+(x-5)+'" y="'+(y-5)+'" width="10" height="10"/>'
+ }
+ return `<article><small>${k?(measured?'After · D09 measured':'After · Sky prediction'):'Before · D09 measured'}</small>
+ <h2>${({west:'West shelf',east:'East shelf',down:'Ground rack',up:'Gallery rack',fresh:'Replacement',turn:'Original turned'})[name]}</h2>
+ <svg viewBox="0 0 340 340" onclick="pick(event,${flip})" aria-label="Top view of lid, north up">
+ <text x="170" y="19" text-anchor="middle" font-family="monospace" font-size="11" fill="#476359">NORTH ↑</text>
+ <rect x="30" y="30" width="280" height="280" fill="#e7c49c" stroke="#724629" stroke-width="2"/>
+ <g fill="#338ba3" shape-rendering="crispEdges">${field}</g>
+ ${Array.from({length:6},(_,j)=>'<path stroke="#443622" opacity=".32" d="M30 '+(70+j*40)+'h280"/>').join('')}
+ <path d="M38 38h264v264H38Z" stroke="#693b24" opacity=".55" fill="none"/>
+ ${pts.map((pt,i)=>{const [x,y]=coord(pt);return '<circle cx="'+x+'" cy="'+y+'" r="6" fill="'+(i?'white':'#193933')+'" stroke="'+(i?'#193933':'white')+'" stroke-width="2"/><text x="'+(x+10)+'" y="'+(y-7)+'" font-size="13" font-weight="bold" fill="#152e2b" stroke="#fffc" stroke-width="3" paint-order="stroke">'+(i?'B':'A')+'</text>'}).join('')}
+ <text x="170" y="330" text-anchor="middle" font-size="12" font-family="monospace">${flip?'← +U   ·   +V ↓':'+U →   ·   +V ↑'}</text></svg>
+ <div class=row><b>A &nbsp; ${amount(pts[0])} mm</b><span>B &nbsp; ${amount(pts[1])} mm</span></div>
+ <code>XYZ &nbsp;${position} m</code></article>`
+ }).join('')
+ $('result').textContent=measured?'Earth D09 accepted this edit.':'Earth D09 returned REMAP_REQUIRED.'
+ $('note').textContent=['The right lid shows the proposed result. The two marks exchange world positions. The wet cells should stay at the same local addresses.','The room changes too. Sky verified the local frames of 1,488 cargo faces. Earth still needs to recompute contact and exposure.','The new keys start dry at the same pose as the turned original. Both amounts come from the Earth control.','Earth preserved the pattern when the original moved upstairs. The sample was taken before another rain or drying step.'][active]
+ $('detail').innerHTML=[a,b].map(n=>'<p><code>'+data.witnesses[n].key+'<br>'+data.witnesses[n].support+'</code></p>').join('')+'A temporary screen exposed 154 of 784 cells for three 20-second pulses. The grid is a top-down diagram of a 70 cm lid. The lines show orientation only. A and B coincide at the centre.'
+}
+function pick(e,flip){
+ const s=e.currentTarget,p=new DOMPoint(e.clientX,e.clientY).matrixTransform(s.getScreenCTM().inverse())
+ const [x,y]=[p.x,p.y].map(n=>(n-30)/280)
+ if(x<0||y<0||x>1||y>1)return
+ uv=flip?[1-x,y]:[x,1-y];render()
+}
+$('reset').onclick=()=>{uv=[.55,.37];render()};render()
+</script></html>

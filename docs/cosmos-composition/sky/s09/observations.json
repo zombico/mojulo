@@ -1,0 +1,849 @@
+{
+  "rows": [
+    {
+      "id": "A",
+      "name": "Text alone",
+      "prompt": "Create one widescreen 16:9 cinematic 3D game environment painting. First person at the east end of a pale limestone quay, eye 1.65 metres above paving, level camera facing due west along the walk, horizontal field of view 90 degrees. Four separate two-storey ochre stucco warehouses close on the right in a straight row, each eight metres wide with three metre gaps and terracotta gable roofs. Water left. Keep a straight two metre wide pedestrian lane completely clear down the middle. Two small fish stalls tucked against the two middle facades only, indigo striped canvas nearer and terracotta striped canvas farther. Weathered timber doors, deep shuttered windows, wrought iron balconies, wall lanterns, exposed masonry, red geraniums, baskets of lemons and crates. Mooring bollards and ropes confined to the outer edge. Irregular pale flagstones. Across the brilliant turquoise basin, wooden sailboats and a curving stone breakwater ending at a single small white navigation light with a vermilion conical roof. Distant red coastal cliffs and a stone viaduct beyond. Bright sea morning, high left sun raking across the facades, cool saturated shade, teal water bounce and subtle salt mist. Exquisite tactile Mediterranean detail, painterly realism, invitation to explore. No people, text, signage, graphics or borders.",
+      "inputs": [],
+      "point": [
+        270,
+        392
+      ],
+      "bands": [
+        [
+          912,
+          1122
+        ],
+        [
+          760,
+          865
+        ]
+      ],
+      "drift": 111,
+      "offsets": [
+        137,
+        -36
+      ],
+      "tri": 39172,
+      "audit": {
+        "revision": "sky-09-A",
+        "parent": "tide-07",
+        "replay": true,
+        "unchanged": 149,
+        "added": 75,
+        "counts": {
+          "fronts": 11440,
+          "balconies": 14304,
+          "stalls": 11400,
+          "edge": 2028
+        },
+        "bridge": {
+          "samples": 5765,
+          "supported": 5765,
+          "obstructions": []
+        },
+        "quay": {
+          "samples": 1605,
+          "supported": 1605,
+          "obstructions": []
+        },
+        "decisions": [
+          {
+            "id": "port/fronts",
+            "kind": "authored",
+            "depends": [
+              "added/harbour"
+            ],
+            "intent": "Seat all four facades on their original walls.",
+            "evidence": "Use a thin limewash facing to cover the schematic openings. The door recesses are relief."
+          },
+          {
+            "id": "port/balconies",
+            "kind": "authored",
+            "depends": [
+              "added/harbour"
+            ],
+            "intent": "Repeat shutter, rail and planter assemblies on the vertical plane.",
+            "evidence": "Height and count follow the existing eaves."
+          },
+          {
+            "id": "port/stalls",
+            "kind": "authored",
+            "depends": [
+              "added/harbour"
+            ],
+            "intent": "Fit a pair of striped market stalls beside the clear strip.",
+            "evidence": "Canvas and goods stay on the building side."
+          },
+          {
+            "id": "port/edge",
+            "kind": "authored",
+            "depends": [
+              "added/harbour"
+            ],
+            "intent": "Keep moorings on the outer kerb.",
+            "evidence": "The deck corners and the curved mole remain as inherited."
+          }
+        ],
+        "limits": [
+          "Quay and bridge are separate sampled routes. No clearance claim elsewhere."
+        ]
+      }
+    },
+    {
+      "id": "B",
+      "name": "Overhead plan",
+      "prompt": "Create one widescreen 16:9 cinematic 3D game environment painting. First person at the east end of a pale limestone quay, eye 1.65 metres above paving, level camera facing due west along the walk, horizontal field of view 90 degrees. Four separate two-storey ochre stucco warehouses close on the right in a straight row, each eight metres wide with three metre gaps and terracotta gable roofs. Water left. Keep a straight two metre wide pedestrian lane completely clear down the middle. Two small fish stalls tucked against the two middle facades only, indigo striped canvas nearer and terracotta striped canvas farther. Weathered timber doors, deep shuttered windows, wrought iron balconies, wall lanterns, exposed masonry, red geraniums, baskets of lemons and crates. Mooring bollards and ropes confined to the outer edge. Irregular pale flagstones. Across the brilliant turquoise basin, wooden sailboats and a curving stone breakwater ending at a single small white navigation light with a vermilion conical roof. Distant red coastal cliffs and a stone viaduct beyond. Bright sea morning, high left sun raking across the facades, cool saturated shade, teal water bounce and subtle salt mist. Exquisite tactile Mediterranean detail, painterly realism, invitation to explore. No people, text, signage, graphics or borders.\n\nImage 1 is the overhead layout, west to the left. Terracotta footprints are the four buildings, pale stone the quay and breakwater, green the clear lane, yellow the two stalls, brown the piers, red dot the beacon, teal the basin. Translate into the eye-level view. Do not show map markings.",
+      "inputs": [
+        "Quay-Guide.png"
+      ],
+      "point": [
+        268,
+        402
+      ],
+      "bands": [
+        [
+          862,
+          1042
+        ],
+        [
+          732,
+          818
+        ]
+      ],
+      "drift": 117,
+      "offsets": [
+        72,
+        -73
+      ],
+      "tri": 35420,
+      "audit": {
+        "revision": "sky-09-B",
+        "parent": "tide-07",
+        "replay": true,
+        "unchanged": 149,
+        "added": 75,
+        "counts": {
+          "fronts": 11440,
+          "balconies": 10816,
+          "stalls": 11280,
+          "edge": 1884
+        },
+        "bridge": {
+          "samples": 5765,
+          "supported": 5765,
+          "obstructions": []
+        },
+        "quay": {
+          "samples": 1605,
+          "supported": 1605,
+          "obstructions": []
+        },
+        "decisions": [
+          {
+            "id": "port/fronts",
+            "kind": "authored",
+            "depends": [
+              "added/harbour"
+            ],
+            "intent": "Seat all four facades on their original walls.",
+            "evidence": "Use a thin limewash facing to cover the schematic openings. The door recesses are relief."
+          },
+          {
+            "id": "port/balconies",
+            "kind": "authored",
+            "depends": [
+              "added/harbour"
+            ],
+            "intent": "Repeat shutter, rail and planter assemblies on the vertical plane.",
+            "evidence": "Height and count follow the existing eaves."
+          },
+          {
+            "id": "port/stalls",
+            "kind": "authored",
+            "depends": [
+              "added/harbour"
+            ],
+            "intent": "Fit a pair of striped market stalls beside the clear strip.",
+            "evidence": "Canvas and goods stay on the building side."
+          },
+          {
+            "id": "port/edge",
+            "kind": "authored",
+            "depends": [
+              "added/harbour"
+            ],
+            "intent": "Keep moorings on the outer kerb.",
+            "evidence": "The deck corners and the curved mole remain as inherited."
+          }
+        ],
+        "limits": [
+          "Quay and bridge are separate sampled routes. No clearance claim elsewhere."
+        ]
+      }
+    },
+    {
+      "id": "C",
+      "name": "Plan + camera",
+      "prompt": "Create one widescreen 16:9 cinematic 3D game environment painting. First person at the east end of a pale limestone quay, eye 1.65 metres above paving, level camera facing due west along the walk, horizontal field of view 90 degrees. Four separate two-storey ochre stucco warehouses close on the right in a straight row, each eight metres wide with three metre gaps and terracotta gable roofs. Water left. Keep a straight two metre wide pedestrian lane completely clear down the middle. Two small fish stalls tucked against the two middle facades only, indigo striped canvas nearer and terracotta striped canvas farther. Weathered timber doors, deep shuttered windows, wrought iron balconies, wall lanterns, exposed masonry, red geraniums, baskets of lemons and crates. Mooring bollards and ropes confined to the outer edge. Irregular pale flagstones. Across the brilliant turquoise basin, wooden sailboats and a curving stone breakwater ending at a single small white navigation light with a vermilion conical roof. Distant red coastal cliffs and a stone viaduct beyond. Bright sea morning, high left sun raking across the facades, cool saturated shade, teal water bounce and subtle salt mist. Exquisite tactile Mediterranean detail, painterly realism, invitation to explore. No people, text, signage, graphics or borders.\n\nImage 1 is the overhead layout, west to the left. Terracotta footprints are the four buildings, pale stone the quay and breakwater, green the clear lane, yellow the two stalls, brown the piers, red dot the beacon, teal the basin. Translate into the eye-level view. Do not show map markings.\n\nImage 2 is the exact camera view of the underlying geometry. Match its framing, perspective, silhouettes and landmark positions. Repaint with the full art direction above.",
+      "inputs": [
+        "Quay-Guide.png",
+        "Camera.png"
+      ],
+      "point": [
+        338,
+        362
+      ],
+      "bands": [
+        [
+          956,
+          1155
+        ],
+        [
+          847,
+          936
+        ]
+      ],
+      "drift": 38,
+      "offsets": [
+        175,
+        43
+      ],
+      "tri": 37368,
+      "audit": {
+        "revision": "sky-09-C",
+        "parent": "tide-07",
+        "replay": true,
+        "unchanged": 149,
+        "added": 75,
+        "counts": {
+          "fronts": 11440,
+          "balconies": 12560,
+          "stalls": 11340,
+          "edge": 2028
+        },
+        "bridge": {
+          "samples": 5765,
+          "supported": 5765,
+          "obstructions": []
+        },
+        "quay": {
+          "samples": 1605,
+          "supported": 1605,
+          "obstructions": []
+        },
+        "decisions": [
+          {
+            "id": "port/fronts",
+            "kind": "authored",
+            "depends": [
+              "added/harbour"
+            ],
+            "intent": "Seat all four facades on their original walls.",
+            "evidence": "Use a thin limewash facing to cover the schematic openings. The door recesses are relief."
+          },
+          {
+            "id": "port/balconies",
+            "kind": "authored",
+            "depends": [
+              "added/harbour"
+            ],
+            "intent": "Repeat shutter, rail and planter assemblies on the vertical plane.",
+            "evidence": "Height and count follow the existing eaves."
+          },
+          {
+            "id": "port/stalls",
+            "kind": "authored",
+            "depends": [
+              "added/harbour"
+            ],
+            "intent": "Fit a pair of striped market stalls beside the clear strip.",
+            "evidence": "Canvas and goods stay on the building side."
+          },
+          {
+            "id": "port/edge",
+            "kind": "authored",
+            "depends": [
+              "added/harbour"
+            ],
+            "intent": "Keep moorings on the outer kerb.",
+            "evidence": "The deck corners and the curved mole remain as inherited."
+          }
+        ],
+        "limits": [
+          "Quay and bridge are separate sampled routes. No clearance claim elsewhere."
+        ]
+      }
+    },
+    {
+      "id": "D",
+      "name": "Plan + camera + zones",
+      "prompt": "Create one widescreen 16:9 cinematic 3D game environment painting. First person at the east end of a pale limestone quay, eye 1.65 metres above paving, level camera facing due west along the walk, horizontal field of view 90 degrees. Four separate two-storey ochre stucco warehouses close on the right in a straight row, each eight metres wide with three metre gaps and terracotta gable roofs. Water left. Keep a straight two metre wide pedestrian lane completely clear down the middle. Two small fish stalls tucked against the two middle facades only, indigo striped canvas nearer and terracotta striped canvas farther. Weathered timber doors, deep shuttered windows, wrought iron balconies, wall lanterns, exposed masonry, red geraniums, baskets of lemons and crates. Mooring bollards and ropes confined to the outer edge. Irregular pale flagstones. Across the brilliant turquoise basin, wooden sailboats and a curving stone breakwater ending at a single small white navigation light with a vermilion conical roof. Distant red coastal cliffs and a stone viaduct beyond. Bright sea morning, high left sun raking across the facades, cool saturated shade, teal water bounce and subtle salt mist. Exquisite tactile Mediterranean detail, painterly realism, invitation to explore. No people, text, signage, graphics or borders.\n\nImage 1 is the overhead layout, west to the left. Terracotta footprints are the four buildings, pale stone the quay and breakwater, green the clear lane, yellow the two stalls, brown the piers, red dot the beacon, teal the basin. Translate into the eye-level view. Do not show map markings.\n\nImage 2 is the exact camera view of the underlying geometry. Match its framing, perspective, silhouettes and landmark positions. Repaint with the full art direction above.\n\nImage 3 is a spatial guide in that same camera. Grey preserves layout and boundaries, orange allows facade and market embellishment, green must remain completely free of props, navy locks the small beacon envelope. Render natural materials throughout. Omit all guide colours and overlays.",
+      "inputs": [
+        "Quay-Guide.png",
+        "Camera.png",
+        "Zones.png"
+      ],
+      "point": [
+        345,
+        360
+      ],
+      "bands": [
+        [
+          989,
+          1221
+        ],
+        [
+          866,
+          947
+        ]
+      ],
+      "drift": 31,
+      "offsets": [
+        225,
+        58
+      ],
+      "tri": 39508,
+      "audit": {
+        "revision": "sky-09-D",
+        "parent": "tide-07",
+        "replay": true,
+        "unchanged": 149,
+        "added": 75,
+        "counts": {
+          "fronts": 11440,
+          "balconies": 14304,
+          "stalls": 11520,
+          "edge": 2244
+        },
+        "bridge": {
+          "samples": 5765,
+          "supported": 5765,
+          "obstructions": []
+        },
+        "quay": {
+          "samples": 1605,
+          "supported": 1605,
+          "obstructions": []
+        },
+        "decisions": [
+          {
+            "id": "port/fronts",
+            "kind": "authored",
+            "depends": [
+              "added/harbour"
+            ],
+            "intent": "Seat all four facades on their original walls.",
+            "evidence": "Use a thin limewash facing to cover the schematic openings. The door recesses are relief."
+          },
+          {
+            "id": "port/balconies",
+            "kind": "authored",
+            "depends": [
+              "added/harbour"
+            ],
+            "intent": "Repeat shutter, rail and planter assemblies on the vertical plane.",
+            "evidence": "Height and count follow the existing eaves."
+          },
+          {
+            "id": "port/stalls",
+            "kind": "authored",
+            "depends": [
+              "added/harbour"
+            ],
+            "intent": "Fit a pair of striped market stalls beside the clear strip.",
+            "evidence": "Canvas and goods stay on the building side."
+          },
+          {
+            "id": "port/edge",
+            "kind": "authored",
+            "depends": [
+              "added/harbour"
+            ],
+            "intent": "Keep moorings on the outer kerb.",
+            "evidence": "The deck corners and the curved mole remain as inherited."
+          }
+        ],
+        "limits": [
+          "Quay and bridge are separate sampled routes. No clearance claim elsewhere."
+        ]
+      }
+    }
+  ],
+  "ref": [
+    [
+      376,
+      358
+    ],
+    [
+      841.3793103448276,
+      918.7261146496816
+    ],
+    [
+      826.8370607028754,
+      869.812734082397
+    ]
+  ],
+  "manual": [
+    [
+      640,
+      360,
+      108,
+      157,
+      365,
+      449,
+      304,
+      346
+    ],
+    [
+      640,
+      360,
+      107,
+      161,
+      345,
+      417,
+      293,
+      327
+    ],
+    [
+      1672,
+      941,
+      353,
+      379,
+      999,
+      1207,
+      885,
+      978
+    ],
+    [
+      1672,
+      941,
+      361,
+      376,
+      1033,
+      1276,
+      905,
+      990
+    ]
+  ],
+  "plan": {
+    "scopeNote": "Selected footprints only. Teal is unassigned context. Green means clear. Yellow marks stall zones. Facade slots are trials, not locked positions.",
+    "fingersXZ": [
+      [
+        79,
+        84.5,
+        2,
+        13
+      ],
+      [
+        90,
+        84.5,
+        2,
+        13
+      ],
+      [
+        101,
+        84.5,
+        2,
+        13
+      ],
+      [
+        112,
+        84.5,
+        2,
+        13
+      ]
+    ],
+    "parent": "tide-07",
+    "scope": "Proposed input adapter. Region dimensions read from S07 harbour recipe. S08 walk reservation supplied separately. No new ImageGen measurement.",
+    "frame": {
+      "axes": [
+        "east",
+        "south"
+      ],
+      "units": "m",
+      "rectangle": "x z width depth",
+      "origin": [
+        36,
+        68
+      ],
+      "viewBox": {
+        "width": 1600,
+        "height": 1000
+      },
+      "pxPerMetre": 16
+    },
+    "block": {
+      "id": "quay",
+      "label": "Small town main street",
+      "extends": "small-town-main-street",
+      "scale": "small-town",
+      "purpose": "choose conceptual block layout before visionPane lowering",
+      "seeds": [
+        "axis-spine",
+        "seal-grid",
+        "nested-frames"
+      ],
+      "topology": {
+        "streets": "single-main-spine",
+        "parcels": "shallow-shopfronts",
+        "landmarks": "porch-sign-civic-node"
+      },
+      "variationKnobs": [
+        "storefrontWidth",
+        "porchDepth",
+        "signRhythm",
+        "civicSetback"
+      ],
+      "variation": {
+        "mode": "deterministic-variation",
+        "density": "small-town",
+        "streetRhythm": "single-spine-shopfront-repeat",
+        "parcelRhythm": "shallow-varied-shopfronts",
+        "landmarkBias": "civic-terminator",
+        "seed": "small-town-main-street:small-town"
+      },
+      "layoutContract": {
+        "spines": [
+          "quay-walk"
+        ],
+        "parcelBands": [
+          "frontage",
+          "mooring"
+        ],
+        "anchors": [
+          "west",
+          "east",
+          "port-light"
+        ],
+        "collisionGroups": [
+          "walk",
+          "stalls",
+          "bollards"
+        ]
+      },
+      "loweringHint": {
+        "target": "visionPane",
+        "rule": "use this block layout to choose nearEdge, parcel bands, anchors, and feature rhythms before visible road/floor lowering"
+      }
+    },
+    "protected": {
+      "deck": [
+        78.5,
+        78,
+        43,
+        10
+      ],
+      "facades": [
+        {
+          "xz": [
+            76,
+            78,
+            8,
+            6
+          ],
+          "frontZ": 84,
+          "proposedSlots": [
+            {
+              "conceptId": "facade.allocated-balcony",
+              "slot": {
+                "u": 0,
+                "v": 0,
+                "w": 0.18,
+                "h": 0.16
+              }
+            },
+            {
+              "conceptId": "facade.storefront-podium",
+              "slot": {
+                "u": 0.2,
+                "v": 0,
+                "w": 0.48,
+                "h": 0.28
+              }
+            }
+          ],
+          "unplaced": []
+        },
+        {
+          "xz": [
+            87,
+            78,
+            8,
+            6
+          ],
+          "frontZ": 84,
+          "proposedSlots": [
+            {
+              "conceptId": "facade.allocated-balcony",
+              "slot": {
+                "u": 0,
+                "v": 0,
+                "w": 0.18,
+                "h": 0.16
+              }
+            },
+            {
+              "conceptId": "facade.storefront-podium",
+              "slot": {
+                "u": 0.2,
+                "v": 0,
+                "w": 0.48,
+                "h": 0.28
+              }
+            }
+          ],
+          "unplaced": []
+        },
+        {
+          "xz": [
+            98,
+            78,
+            8,
+            6
+          ],
+          "frontZ": 84,
+          "proposedSlots": [
+            {
+              "conceptId": "facade.allocated-balcony",
+              "slot": {
+                "u": 0,
+                "v": 0,
+                "w": 0.18,
+                "h": 0.16
+              }
+            },
+            {
+              "conceptId": "facade.storefront-podium",
+              "slot": {
+                "u": 0.2,
+                "v": 0,
+                "w": 0.48,
+                "h": 0.28
+              }
+            }
+          ],
+          "unplaced": []
+        },
+        {
+          "xz": [
+            109,
+            78,
+            8,
+            6
+          ],
+          "frontZ": 84,
+          "proposedSlots": [
+            {
+              "conceptId": "facade.allocated-balcony",
+              "slot": {
+                "u": 0,
+                "v": 0,
+                "w": 0.18,
+                "h": 0.16
+              }
+            },
+            {
+              "conceptId": "facade.storefront-podium",
+              "slot": {
+                "u": 0.2,
+                "v": 0,
+                "w": 0.48,
+                "h": 0.28
+              }
+            }
+          ],
+          "unplaced": []
+        }
+      ],
+      "portLightXYZ": [
+        55,
+        2.76,
+        121
+      ],
+      "moleCentreXZ": [
+        [
+          55,
+          121
+        ],
+        [
+          58.4271995195391,
+          120.90938700937134
+        ],
+        [
+          61.837612617567586,
+          120.63799185986758
+        ],
+        [
+          65.21453509245887,
+          120.1871438447935
+        ],
+        [
+          68.54142677964157,
+          119.55905121749853
+        ],
+        [
+          71.80199256531711,
+          118.75679037535302
+        ],
+        [
+          74.98026219991894,
+          117.7842907915554
+        ],
+        [
+          78.06066852038674,
+          116.6463157685745
+        ],
+        [
+          81.0281236981233,
+          115.3484391074964
+        ],
+        [
+          83.86809313917121,
+          113.89701780754962
+        ],
+        [
+          86.56666667464685,
+          112.29916092952607
+        ],
+        [
+          89.11062669274048,
+          110.56269477560491
+        ],
+        [
+          91.48751287857212,
+          108.6961245561284
+        ],
+        [
+          93.68568324480756,
+          106.70859273108603
+        ],
+        [
+          95.69437115410655,
+          104.60983423035005
+        ],
+        [
+          97.50373805410683,
+          102.4101287719939
+        ],
+        [
+          99.10492166664875,
+          100.12025051223836
+        ],
+        [
+          100.49007939520916,
+          97.75141527363972
+        ],
+        [
+          101.65242673793527,
+          95.3152256099967
+        ],
+        [
+          102.58627051813119,
+          92.82361397704776
+        ],
+        [
+          103.28703676943455,
+          90.28878428730891
+        ],
+        [
+          103.75129313910146,
+          87.72315213531647
+        ]
+      ],
+      "width": 5.3,
+      "walkXZ": [
+        80,
+        85.56,
+        40,
+        2
+      ],
+      "clearHeight": 2.4
+    },
+    "editable": {
+      "marketXZ": [
+        [
+          87,
+          84,
+          8,
+          1.56
+        ],
+        [
+          98,
+          84,
+          8,
+          1.56
+        ]
+      ],
+      "kerbXZ": [
+        78.5,
+        87.56,
+        43,
+        0.44
+      ]
+    },
+    "camera": {
+      "eye": [
+        120,
+        5.05,
+        86.56
+      ],
+      "heading": "west",
+      "horizontalFov": 90
+    }
+  },
+  "fits": {
+    "keys": [
+      "limewash",
+      "shutters",
+      "blue",
+      "red",
+      "bollardSpacingM",
+      "balconyPots",
+      "groundPotScale",
+      "canvasPanels"
+    ],
+    "values": {
+      "A": [
+        "dc9a50",
+        "2b5756",
+        "34508a",
+        "b74326",
+        4,
+        5,
+        1.45,
+        16
+      ],
+      "B": [
+        "ebba7d",
+        "553e34",
+        "334e86",
+        "bf603d",
+        5,
+        3,
+        1.26,
+        12
+      ],
+      "C": [
+        "e8ae67",
+        "203c37",
+        "526789",
+        "d84824",
+        4,
+        4,
+        1.74,
+        14
+      ],
+      "D": [
+        "f3ae62",
+        "173549",
+        "243f7c",
+        "dd5028",
+        3,
+        5,
+        1.9,
+        20
+      ]
+    }
+  }
+}
