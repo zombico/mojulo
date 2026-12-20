@@ -1,0 +1,158 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bellwater · First mist</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#eae8db;background:#0b111e;font:15px/1.5 system-ui}
+main{max-width:1350px;margin:auto;padding:3vh 3vw}header,nav,section{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header{justify-content:space-between;margin-bottom:18px}small{color:#e9b975;letter-spacing:3px;font:12px monospace}h1{font:clamp(26px,3vw,44px) Georgia;margin:4px 0}
+button,select{border:1px solid #3a4353;border-radius:6px;background:#141f30;color:inherit;font:inherit;padding:8px 14px;cursor:pointer}
+button:hover,select:hover{border-color:#edc582}#play{background:#f7c887;color:#191622;min-width:84px}canvas{display:block;width:100%;aspect-ratio:16/9;background:#152436}
+section{margin:16px 0}input{flex:1;min-width:120px;accent-color:#f8c482}output{font:14px monospace}
+p{color:#b5c1ce}#status{color:#f3cb90}summary{cursor:pointer}table{border-collapse:collapse;width:100%;font-size:14px}td,th{padding:8px;border-bottom:1px solid #283142;text-align:left} [hidden]{display:none}
+</style>
+<main><header><div><small>MOJULO &nbsp; / &nbsp; ALPHA 4</small><h1>Bellwater · First mist</h1></div>
+<nav><select id="guide" aria-label="Light behavior"><option value="lights">Three embers</option><option value="moving">Single guide</option><option value="fixed">Five fixed lights</option></select><select id="trip" aria-label="Journey"></select><button id="map">Map view</button></nav></header>
+<canvas id="scene" width="1280" height="720"></canvas><canvas id="plan" width="1280" height="720" hidden></canvas>
+<section><button id="play">Play</button><input type="range" id="time" aria-label="Walk time" min="0" value="0" step="1"><output id="clock"></output><button id="wait">Jump to stop</button></section>
+<p id="status"></p>
+<p>“It should feel as though the town has noticed you. Let the lights quietly show which way to go, including where the way turns, without making a runway or spoiling the discovery of the tower.”</p>
+<details><summary>Independent navigation checks</summary><p>Frames with at least one visible cue ahead within 45° of the next two metres. Turns compare headings over two metres each side. The final two metres are excluded. The six-second pause counts. This measures direction, leaving the experience of companionship for you to judge.</p>
+<table><thead><tr><th>Guide</th><th>Walk</th><th>Turns</th><th>Longest gap</th></tr></thead><tbody id="metrics"></tbody></table>
+<p>Playback uses recorded positions at 10 Hz with interpolation and a fixed camera following the path. The map shows all lights from above. The night palette and illumination are a viewing aid. Physical checks use the S19 collision surfaces.</p></details></main>
+<script>
+const cases=WALK_DATA
+const $=id=>document.getElementById(id)
+let c=cases[0],t=0,playing=false,prev=0,draw3D
+const clamp=(x,n)=>Math.max(0,Math.min(n,x))
+const mix=(a,b,f)=>a.map((x,i)=>x+(b[i]-x)*f)
+const color=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255)
+function setup(){
+ const gl=$('scene').getContext('webgl2',{antialias:true})
+ if(!gl)throw Error('WebGL 2 unavailable')
+ const bytes=Uint8Array.from(atob('MESH_DATA'),ch=>ch.charCodeAt(0))
+ const program=gl.createProgram()
+ function shader(kind,body){
+   const s=gl.createShader(kind)
+   gl.shaderSource(s,'#version 300 es\nprecision highp float;precision highp int;\nuniform vec3 eye, aim; uniform vec4 lamps[5];uniform vec3 colors[5];uniform int point;uniform float mist;\n'+body)
+   gl.compileShader(s)
+   if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s))
+   gl.attachShader(program,s)
+ }
+ shader(gl.VERTEX_SHADER,`
+ layout(location=0) in vec3 pos; layout(location=1) in vec3 col;layout(location=2) in vec3 normal;
+ out vec3 p,albedo,n;
+ void main(){
+  p=pos/400.;albedo=col;n=normal*2.-1.;
+  if(point>=0){p=lamps[point].xyz;albedo=colors[point];}
+  vec3 f=normalize(aim-eye),r=normalize(cross(f,vec3(0,1,0))),u=cross(r,f);
+  vec3 v=p-eye;float z=dot(v,f);
+  gl_Position=vec4(dot(v,r)*.795,dot(v,u)*1.413,z*1.001-.1,z);
+  gl_PointSize=clamp(515./max(.3,z),16.,300.);
+ }`)
+ shader(gl.FRAGMENT_SHADER,`
+ in vec3 p,albedo,n;out vec4 frag;
+ void main(){
+  float d=length(p-eye);
+  if(point>=0){
+   float a=length(gl_PointCoord-.5)*2.;
+   float power=lamps[point].w*(1.-smoothstep(mist*.82,mist,d));
+   frag=vec4((pow(albedo,vec3(2.6))*(.54*exp(-a*3.9)+1.9*exp(-a*13.))+vec3(1.,.93,.72)*(1.-smoothstep(.025,.062,a)))*power,1.);
+   return;
+  }
+  vec3 N=normalize(n);
+  if(dot(N,eye-p)<0.)N=-N;
+  float moon=max(0.,dot(N,normalize(vec3(-.42,.75,.35))));
+  vec3 shade=albedo*(vec3(.13,.21,.36)+vec3(.25,.38,.54)*moon)+vec3(.015,.028,.072);
+  for(int i=0;i<5;i++){
+    vec3 delta=lamps[i].xyz-p;
+    float a=dot(delta,delta);
+    shade+=pow(colors[i],vec3(1.65))*lamps[i].w*(.18+max(0.,dot(N,normalize(delta))))*(.15+albedo)*1.02/(.43+a);
+  }
+  float fog=1.-exp(-pow(d/(mist*2.3),1.55));
+  frag=vec4(mix(shade,vec3(.19,.285,.387)+.075*clamp((p.y-eye.y)/max(d,1.),0.,1.),fog),1.);
+ }`)
+ gl.linkProgram(program)
+ if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program))
+ gl.useProgram(program)
+ gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer())
+ gl.bufferData(gl.ARRAY_BUFFER,bytes,gl.STATIC_DRAW)
+ for(let i=0;i<3;i++){
+   gl.enableVertexAttribArray(i)
+   gl.vertexAttribPointer(i,3,i?gl.UNSIGNED_BYTE:gl.SHORT,!!i,12,[0,6,9][i])
+ }
+ const loc=k=>gl.getUniformLocation(program,k)
+ gl.clearColor(.22,.32,.44,1)
+ gl.enable(gl.DEPTH_TEST)
+ gl.blendFunc(gl.ONE,gl.ONE)
+ return (eye,aim,lights)=>{
+   gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
+   gl.uniform3fv(loc('eye'),eye);gl.uniform3fv(loc('aim'),aim)
+   gl.uniform1f(loc('mist'),c.range)
+   const v=new Float32Array(20),rgb=new Float32Array(15)
+   lights.forEach((l,i)=>{v.set([...l.position,l.intensity],4*i);rgb.set(color(l.color),3*i)})
+   gl.uniform4fv(loc('lamps[0]'),v);gl.uniform3fv(loc('colors[0]'),rgb)
+   gl.uniform1i(loc('point'),-1)
+   gl.drawArrays(gl.TRIANGLES,0,bytes.length/12)
+   gl.enable(gl.BLEND);gl.depthMask(false)
+   lights.forEach((l,i)=>{gl.uniform1i(loc('point'),i);gl.drawArrays(gl.POINTS,0,1)})
+   gl.depthMask(true);gl.disable(gl.BLEND)
+ }
+}
+function plan(eye,lights){
+ const ctx=$('plan').getContext('2d')
+ ctx.fillStyle='#101c2b';ctx.fillRect(0,0,1280,720)
+ const xy=([x,y,z])=>[585+x*24,320+z*24]
+ ctx.lineWidth=9;ctx.lineJoin='round';ctx.strokeStyle='#51677b';ctx.beginPath()
+ c.frames.forEach(f=>ctx.lineTo(...xy(f.eye)));ctx.stroke()
+ ctx.fillStyle='#a3baca';ctx.font='21px system-ui'
+ for(const [s,x,y] of [['Trail',96,600],['Market',315,289],['Bridge',555,375],['Stairs',1110,224],['Bell',1025,40]])ctx.fillText(s,x,y)
+ function dot(p,r,col){ctx.fillStyle=col;ctx.beginPath();ctx.arc(...xy(p),r,0,Math.PI*2);ctx.fill()}
+ for(const l of lights){ctx.globalAlpha=l.intensity;ctx.shadowColor=l.color;ctx.shadowBlur=22;dot(l.position,9,l.color)}
+ ctx.globalAlpha=1;ctx.shadowBlur=0;dot(eye,9,'white')
+}
+function draw(){
+ const frames=c.frames,k=Math.floor(t),f=t-k,a=frames[k],b=frames[Math.min(k+1,frames.length-1)]
+ const eye=mix(a.eye,b.eye,f)
+ const list=frame=>frame[$('guide').value]||c.fixed
+ const lights=list(a).map(l=>{
+   const next=list(b).find(m=>m.id===l.id)||l
+   return {...l,position:mix(l.position,next.position,f),intensity:l.intensity+f*(next.intensity-l.intensity)}
+ })
+ const aim=mix(a.aim,b.aim,f)
+ aim[1]+=1.45
+ if(c.length-a.s<1.6){
+   const end=frames.at(-1).eye,back=frames[frames.length-15].eye
+   for(const j of [0,2])aim[j]=eye[j]+end[j]-back[j]
+   aim[1]=eye[1]-.15
+ }
+ if($('scene').hidden)plan(eye,lights)
+ else draw3D(eye,aim,lights)
+ $('time').value=t
+ $('clock').textContent=(t/10).toFixed(1)+' / '+((frames.length-1)/10).toFixed(1)+' s'
+ $('status').textContent=(t>=c.pause&&t<c.pause+60?'Waiting':t===frames.length-1?'Arrived':'Walking')+'   ·   '+a.s.toFixed(1)+' m travelled   ·   '+c.range+' m visibility'
+}
+function stop(){playing=false;$('play').textContent='Play'}
+function tick(now){
+ if(!playing)return
+ t=clamp(t+(now-prev)/100,c.frames.length-1);prev=now;draw()
+ if(t>=c.frames.length-1)stop()
+ else requestAnimationFrame(tick)
+}
+$('guide').onchange=draw
+$('play').onclick=()=>{
+ if(playing)return stop()
+ if(t>=c.frames.length-1)t=0
+ playing=true;prev=performance.now();$('play').textContent='Pause';requestAnimationFrame(tick)
+}
+$('map').onclick=()=>{$('scene').hidden=!$('scene').hidden;$('plan').hidden=!$('scene').hidden;$('map').textContent=$('scene').hidden?'Walk view':'Map view';draw()}
+$('time').oninput=e=>{stop();t=+e.target.value;draw()}
+$('wait').onclick=()=>{stop();t=c.pause;draw()}
+cases.forEach((v,i)=>$('trip').add(new Option(v.name+' · '+v.range+' m',i)))
+$('trip').onchange=()=>{
+ stop();t=0;c=cases[+$('trip').value];$('time').max=c.frames.length-1
+ $('metrics').innerHTML=Object.entries(c.summary).map(([k,v])=>'<tr><td>'+({fixed:'Five fixed lights',moving:'Single moving light',authored:'Fresh director'})[k]+'</td><td>'+v.hit+'/'+v.tested+'</td><td>'+v.turnHit+'/'+v.turns+'</td><td>'+v.longest/10+' s</td></tr>').join('')
+ draw()
+}
+try{draw3D=setup()}catch(e){$('scene').hidden=true;$('plan').hidden=false;$('map').textContent='Map only';$('map').disabled=true;console.warn(e)}
+$('trip').onchange()
+</script></html>
