@@ -1,0 +1,40 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Earth G02 · The flood</title>
+<style>
+*{box-sizing:border-box}body{background:#f5f3eb;color:#173539;margin:0;font:15px/1.45 system-ui}main{max-width:1160px;margin:auto;padding:25px}header,nav,section,aside{display:flex;align-items:center;gap:16px;justify-content:space-between}header{margin-bottom:18px}small,label,summary{font:600 12px monospace;text-transform:uppercase;letter-spacing:1px}h1,h2{font:normal 44px Georgia;margin:4px 0}h2{font-size:24px}button,select{background:#164d4e;color:white;border:0;padding:11px 14px;border-radius:6px;cursor:pointer;font:inherit}select{font-weight:600}button:disabled,input:disabled{opacity:.4}nav{padding:12px 16px;background:#e3e6dc;border-radius:8px}input{flex:1;min-width:40px;accent-color:#164d4e}article{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:18px 0}article div{border-top:1px solid #a7b8ae;padding-top:10px}strong{display:block;font:32px Georgia}section{align-items:stretch}figure{margin:0;flex:1;min-width:0;position:relative}img{width:100%;height:100%;object-fit:cover;position:absolute;border-radius:8px}figcaption{position:absolute;bottom:10px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:center;background:#102a2acc;color:white;padding:7px 10px;font-size:13px;border-radius:5px}figcaption button{background:#fff2;padding:5px 10px}aside{background:#102d33;color:#f5f3eb;flex:1.35;padding:17px;border-radius:8px;display:block;min-width:0}canvas{display:block;width:100%;margin:10px 0}aside small{color:#addcd6}p{margin:6px 0;font-size:14px}footer{margin:18px 0;display:grid;grid-template-columns:1fr 1fr;gap:24px}summary{cursor:pointer;padding:14px 0;border-top:1px solid #bfcac1}output{min-width:55px}#legend{font:12px monospace;color:#bad2cf}#peak{font-size:14px} @media(max-width:740px){main{padding:14px}header,section{display:block}h1{font-size:35px}article,footer{grid-template-columns:1fr 1fr}strong{font-size:25px}figure{aspect-ratio:16/9;margin:12px 0}nav{gap:7px;padding:9px}label{display:none}footer{display:block}h2{margin-top:15px}select{margin-top:8px}aside{padding:12px}}
+</style><main>
+<header><div><small>Mojulo　 /　 Earth G02　 /　 Sky S02C</small><h1>What the river left behind</h1></div><select id=mode aria-label="Physical conditions"><option value=flood>Flood · downstream</option><option value=reverse>Flood · reversed</option><option value=still>Still water · raised</option><option value=passive>Flow · wear disabled</option><option value=strong>Granite resistance</option><option value=suspended>Settling disabled</option></select></header>
+<nav><button id=play>Replay</button><label for=clock>Flood history</label><input id=clock aria-label="Study time" type=range min=0 max=60 value=60><output id=stamp></output></nav>
+<article id=ledger></article>
+<section><figure><img id=scene alt="Fixed WebGPU clay view of the gorge after the downstream flood"><figcaption>Flood reference · final clay <button id=angle>View arch</button></figcaption></figure>
+<aside><small>West bank　/　Retreat in mm</small><canvas width=1100 height=205 id=bank></canvas>
+<small>Bed　/　Settled thickness in mm</small><canvas width=1100 height=315 id=bed></canvas>
+<div id=legend>Downstream −4 m　　 →　　 Upstream +68 m</div><p id=peak></p></aside></section>
+<div id=hydro style="padding-top:16px"><small>West bank　/　<span style="color:#116b76">Water level (m)</span>　·　<span style="color:#ac5126">Current speed (m/s)</span></small><canvas id=flow width=1100 height=100></canvas></div><footer><div><h2 id=reading></h2><p id=detail></p></div><div><h2>How to read the fields</h2><p>Both maps share the same river stations. Orange marks bank loss in elevation. Gold marks deposits seen from above. Pink ticks mark newly reversed bank slopes. Colour reveals small changes at fixed scales. The clay frame stays at true scale.</p></div></footer>
+<details><summary>Assumptions & sensitivity</summary><p>All volumes are uncalibrated solid equivalents. The river rises for 15 seconds, holds to 60, drains to 80 and relaxes to 120. Only the primary run has a time scrubber. The replay samples two-second intervals. The bed starts at −2 m. Sky supplied no bed survey. A new work threshold and settling rule couple Rupa current, retention and rock resistance. No new cracks or collapsed slabs.</p><p>Halving the time step changed total loss by less than 0.1%. Shifting the 1 m flow grid by half a cell changed it by 84%. Read locations as hypotheses. The bank map saturates at 40 mm and the bed at 1 mm.</p></details>
+</main><script>
+const D=DATASET,el=s=>document.getElementById(s),clock=el('clock'),mode=el('mode'),play=el('play');
+let timer,view=0;el('scene').src=D.pics[0];el('angle').onclick=()=>{view=1-view;el('scene').src=D.pics[view];el('angle').textContent=view?'View entrance':'View arch'};
+function draw(){
+ const primary=mode.value==='flood',r=primary?(D.frames[clock.value-1]||D.trials.still):D.trials[mode.value];
+ el('stamp').textContent=(primary?clock.value*2:120)+' s';clock.disabled=play.disabled=!primary;
+ el('ledger').innerHTML=['eroded','settled','moving','exported'].map((k,i)=>'<div><small>'+['Removed','Settled','Suspended','Exported'][i]+'</small><strong>'+(r[k]*1000).toFixed(2)+' L</strong></div>').join('');
+ el('hydro').hidden=!primary;
+ const ctx=el('flow').getContext('2d');ctx.clearRect(0,0,1100,100);
+ ctx.font='14px monospace';ctx.fillStyle='#39555a';
+ for(let j=0;j<=4;j+=2){ctx.fillText(j,0,84-18*j);ctx.fillRect(20,80-18*j,1080,.45)}
+ for(const [k,color] of [['stage','#116b76'],['speed','#ac5126']]){
+ ctx.strokeStyle=color;ctx.lineWidth=2;ctx.beginPath();(primary&&clock.value>0?r[k]:new Array(73).fill(0)).forEach((v,i)=>ctx.lineTo(20+15*i,80-18*v));ctx.stroke()}
+ let a=el('bank').getContext('2d'),b=el('bed').getContext('2d');
+ for(let c of [a,b]){c.clearRect(0,0,1100,340);c.fillStyle='#245056';c.font='20px monospace';for(let i=0;i<73;i++){let x=3+i*15;if(c===b)c.fillRect(x,25+(D.left[i]+9)*9,15,9*(D.right[i]-D.left[i]+1));else c.fillRect(x,20,15,166)}}
+ a.fillStyle='#8fb8bb';a.fillRect(3,133,1095,2);
+ const u=new Float64Array(D.pos.length);let count=0,lip=0;
+ for(let [i,v] of r.loss){u[i]=v;const [x,y,z]=D.pos[i];a.fillStyle='rgba(255,144,66,'+Math.min(1,.3+.7*Math.sqrt(v/40))+')';a.fillRect(8+(z+4)*15,130-y*24,4,7)}
+ for(let i=1;i<u.length;i++){if(i%20===0)continue;let d=(D.pos[i][0]-D.pos[i-1][0])*1000,e=u[i]-u[i-1]-d;if(d>=0&&e>1e-6){count++;lip=Math.max(lip,e);a.fillStyle='#ffa1c1';a.fillRect(8+(D.pos[i][2]+4)*15,0,3,18)}}
+ for(let [k,v] of r.bed){b.fillStyle='rgba(255,210,100,'+Math.min(1,Math.sqrt(v))+')';b.fillRect(3+Math.floor(k/42)*15,25+(k%42-2)*9,15,9)}
+ el('peak').textContent='Peak retreat '+Math.max(0,...u).toFixed(2)+' mm　·　Bed rise '+Math.max(0,...r.bed.map(v=>v[1])).toFixed(3)+' mm';
+ el('reading').textContent=count?count+' new local slope reversal'+(count===1?'':'s'):'No new overhangs';
+ el('detail').textContent=(count?'Largest new projection '+lip.toFixed(2)+' mm. ':'')+(r.eroded?((r.exported/r.eroded*100).toFixed(1)+'% of detached material has left the reach. '):'No material has crossed the failure threshold. ')+'A reversal compares adjacent vertices that initially sloped outward toward the toe. Existing undercuts are excluded.';
+}
+function stop(){clearInterval(timer);timer=null;play.textContent='Replay'}
+mode.onchange=()=>{stop();clock.value=60;draw()};clock.oninput=()=>{stop();draw()};play.onclick=()=>{if(timer)return stop();if(+clock.value===60)clock.value=0;draw();play.textContent='Pause';timer=setInterval(()=>{clock.value++;draw();if(+clock.value>=60)stop()},150)};draw()
+</script>
