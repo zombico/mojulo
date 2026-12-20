@@ -1,0 +1,7 @@
+# Bellwater
+
+The bridge is how the news travels. It shares the warmth of the awnings, turns pale when the tower calls, then lets the eye go. From the market that change stands in for the unseen tower. From the span a small warm stair stands in for the river. In the cut we can see both halves of the answer. I want the river to lift just enough that the stair feels like an invitation home. A second beacon would make the ending public.
+
+I keep the approved images as a fixed reference through slow changes. In each view I check the timing of those lights, their colour against the surrounding architecture or rock, their visible area and any surface newly competing for attention. Roughly two fifths of a lost pulse or half a lost silhouette warrants review. A bright rival needs less of a rise in the last panel. The cliffs, cascade and maple must hold pixel-still across the three moments. A change of requested feeling deserves a fresh reading immediately.
+
+I report a concern once, again if substantially worse, or anew after recovery. A wake implies no approval of the changed scene. The colour and visibility estimates sample every third pixel and can miss small highlights, spatial rearrangements or changes in meaning. The protected check uses every pixel across moments, but cannot separate an edit common to all moments from a changed world. The images supply no spending ledger, so I cannot certify the allowance.

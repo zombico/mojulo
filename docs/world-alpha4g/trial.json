@@ -1,0 +1,405 @@
+{
+ "digest": "13530b802d8199df3e5c39a490d255e5356ccecb2e69d2aaccb0a4b1a2a58550",
+ "authored": {
+  "calls": [
+   6,
+   8,
+   15,
+   17,
+   18,
+   19,
+   22,
+   23,
+   27,
+   29,
+   30,
+   31,
+   32
+  ],
+  "missed": [
+   5,
+   10,
+   11,
+   12,
+   13,
+   20,
+   21,
+   24,
+   28
+  ],
+  "stale": [
+   5,
+   10,
+   11,
+   12,
+   13,
+   14,
+   20,
+   21,
+   24,
+   25,
+   26,
+   28
+  ],
+  "extra": [
+   23,
+   31
+  ],
+  "recover": [
+   6
+  ]
+ },
+ "union": {
+  "calls": [
+   6,
+   8,
+   10,
+   12,
+   15,
+   17,
+   18,
+   19,
+   20,
+   21,
+   22,
+   23,
+   24,
+   27,
+   28,
+   29,
+   30,
+   31,
+   32
+  ],
+  "missed": [
+   5,
+   11,
+   13
+  ],
+  "stale": [
+   5,
+   11,
+   13,
+   14
+  ],
+  "extra": [
+   23,
+   31
+  ],
+  "recover": [
+   6
+  ]
+ },
+ "reverse": {
+  "calls": [
+   2,
+   4,
+   6,
+   10,
+   13,
+   14,
+   15,
+   19,
+   22,
+   24
+  ],
+  "missed": [
+   5,
+   7,
+   12,
+   16,
+   17,
+   21,
+   23,
+   26,
+   29
+  ],
+  "stale": [
+   5,
+   7,
+   8,
+   9,
+   12,
+   16,
+   17,
+   18,
+   21,
+   23,
+   26,
+   27,
+   28,
+   29,
+   30,
+   31,
+   32
+  ],
+  "extra": [],
+  "recover": []
+ },
+ "randomMean": {
+  "calls": 13,
+  "missed": 11.289,
+  "stale": 13.532,
+  "extra": 3.589,
+  "recover": 2.04
+ },
+ "log": [
+  {
+   "t": 1,
+   "wake": false,
+   "reasons": []
+  },
+  {
+   "t": 2,
+   "wake": false,
+   "reasons": []
+  },
+  {
+   "t": 3,
+   "wake": false,
+   "reasons": []
+  },
+  {
+   "t": 4,
+   "wake": false,
+   "reasons": []
+  },
+  {
+   "t": 5,
+   "wake": false,
+   "reasons": []
+  },
+  {
+   "t": 6,
+   "wake": true,
+   "reasons": [
+    "cut / river draws focus at 2",
+    "market / river draws focus at 2",
+    "cut / river draws focus at 0",
+    "cut / river draws focus at 1",
+    "market / river draws focus at 0",
+    "market / river draws focus at 1"
+   ]
+  },
+  {
+   "t": 7,
+   "wake": false,
+   "reasons": [
+    "cut / river draws focus at 2",
+    "market / river draws focus at 2",
+    "cut / river draws focus at 0",
+    "cut / river draws focus at 1",
+    "market / river draws focus at 0",
+    "market / river draws focus at 1"
+   ]
+  },
+  {
+   "t": 8,
+   "wake": true,
+   "reasons": [
+    "cut / river draws focus at 2",
+    "market / river draws focus at 2",
+    "cut / river draws focus at 0",
+    "cut / river draws focus at 1",
+    "cut / stalls at 0 changes colour",
+    "market / river draws focus at 0",
+    "market / river draws focus at 1",
+    "market / stalls at 0 changes colour"
+   ]
+  },
+  {
+   "t": 9,
+   "wake": false,
+   "reasons": [
+    "cut / river draws focus at 2",
+    "market / river draws focus at 2",
+    "cut / river draws focus at 0",
+    "cut / river draws focus at 1",
+    "cut / stalls at 0 changes colour",
+    "market / river draws focus at 0",
+    "market / river draws focus at 1",
+    "market / stalls at 0 changes colour"
+   ]
+  },
+  {
+   "t": 10,
+   "wake": false,
+   "reasons": [
+    "cut / stalls at 0 changes colour",
+    "market / stalls at 0 changes colour"
+   ]
+  },
+  {
+   "t": 11,
+   "wake": false,
+   "reasons": [
+    "cut / stalls at 0 changes colour",
+    "market / stalls at 0 changes colour"
+   ]
+  },
+  {
+   "t": 12,
+   "wake": false,
+   "reasons": []
+  },
+  {
+   "t": 13,
+   "wake": false,
+   "reasons": []
+  },
+  {
+   "t": 14,
+   "wake": false,
+   "reasons": []
+  },
+  {
+   "t": 15,
+   "wake": true,
+   "reasons": [
+    "ending intent changed"
+   ]
+  },
+  {
+   "t": 16,
+   "wake": false,
+   "reasons": []
+  },
+  {
+   "t": 17,
+   "wake": true,
+   "reasons": [
+    "span / belfry at 1 obscured",
+    "cut / belfry at 1 obscured"
+   ]
+  },
+  {
+   "t": 18,
+   "wake": true,
+   "reasons": [
+    "cut / river draws focus at 2",
+    "span / belfry at 1 obscured",
+    "market / river draws focus at 2",
+    "cut / belfry at 1 obscured",
+    "cut / river draws focus at 0",
+    "cut / river draws focus at 1",
+    "market / river draws focus at 0",
+    "market / river draws focus at 1"
+   ]
+  },
+  {
+   "t": 19,
+   "wake": true,
+   "reasons": [
+    "ending intent changed",
+    "cut / river draws focus at 2",
+    "span / belfry at 1 obscured",
+    "market / river draws focus at 2",
+    "cut / belfry at 1 obscured",
+    "cut / river draws focus at 0",
+    "cut / river draws focus at 1",
+    "market / river draws focus at 0",
+    "market / river draws focus at 1"
+   ]
+  },
+  {
+   "t": 20,
+   "wake": false,
+   "reasons": [
+    "cut / river draws focus at 2",
+    "market / river draws focus at 2",
+    "cut / river draws focus at 0",
+    "cut / river draws focus at 1",
+    "market / river draws focus at 0",
+    "market / river draws focus at 1"
+   ]
+  },
+  {
+   "t": 21,
+   "wake": false,
+   "reasons": []
+  },
+  {
+   "t": 22,
+   "wake": true,
+   "reasons": [
+    "cut / water stair at 2 changes colour",
+    "span / water stair at 2 changes colour"
+   ]
+  },
+  {
+   "t": 23,
+   "wake": true,
+   "reasons": [
+    "cut / water stair at 2 changes colour",
+    "span / water stair at 2 changes colour",
+    "cut / water stair at 2 recedes",
+    "span / water stair at 2 recedes"
+   ]
+  },
+  {
+   "t": 24,
+   "wake": false,
+   "reasons": []
+  },
+  {
+   "t": 25,
+   "wake": false,
+   "reasons": []
+  },
+  {
+   "t": 26,
+   "wake": false,
+   "reasons": []
+  },
+  {
+   "t": 27,
+   "wake": true,
+   "reasons": [
+    "cut / bridge draws focus at 1",
+    "span / bridge draws focus at 1",
+    "market / bridge draws focus at 1",
+    "market / bridge draws focus at 0",
+    "cut / bridge draws focus at 0",
+    "span / bridge draws focus at 0",
+    "cut / bridge draws focus at 2",
+    "span / bridge draws focus at 2",
+    "market / bridge draws focus at 2"
+   ]
+  },
+  {
+   "t": 28,
+   "wake": false,
+   "reasons": []
+  },
+  {
+   "t": 29,
+   "wake": true,
+   "reasons": [
+    "cut / stalls at 0 changes colour",
+    "market / stalls at 0 changes colour"
+   ]
+  },
+  {
+   "t": 30,
+   "wake": true,
+   "reasons": [
+    "ending intent changed"
+   ]
+  },
+  {
+   "t": 31,
+   "wake": true,
+   "reasons": [
+    "market / river at 2 recedes",
+    "cut / river at 2 recedes"
+   ]
+  },
+  {
+   "t": 32,
+   "wake": true,
+   "reasons": [
+    "ending intent changed"
+   ]
+  }
+ ]
+}

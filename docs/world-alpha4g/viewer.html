@@ -1,0 +1,67 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>Bellwater · The director’s watch</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;background:#0e1521;color:#f6eedf;max-width:1470px;padding:2.4vh 3vw;font:14px/1.5 system-ui}
+header,nav,footer,.bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:9px}
+small{color:#e8b675;font:12px monospace;letter-spacing:.13em}h1{font:normal clamp(30px,4vw,50px) Georgia;margin:6px 0}p,footer{color:#afc2d9}
+button{background:#19273c;color:inherit;border:1px solid #3b4c65;border-radius:5px;padding:7px 12px;cursor:pointer;font:inherit}
+button:hover,button:focus-visible{outline:1px solid #e4b37e}#matrix{overflow:auto;margin:12px 0}
+.track{display:grid;grid-template-columns:154px repeat(32,1fr);min-width:820px;gap:3px;margin:3px 0}
+.track button{padding:2px 0;min-height:22px;font-size:11px;border:0;border-radius:3px}
+.track button[aria-current=true]{outline:2px solid #fff;outline-offset:-2px}
+.track label{font-size:13px;color:#c7d5e6}.call{background:#62bfb1}.stale{background:#f17b68}.extra{background:#d6a867}.rest{background:#26364c}
+i{display:inline-block;width:10px;height:10px;margin-left:8px;border-radius:2px}#title{font:24px Georgia;margin:4px 0}
+#grid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}#grid button{border:0;padding:0;overflow:hidden;cursor:zoom-in}
+img{display:block;width:100%;aspect-ratio:16/9}h2{font:normal clamp(14px,2vw,22px) Georgia;text-align:center;margin:5px 0}
+#note{color:#f0c78d;min-height:22px}dialog{background:#111a2a;color:inherit;border:1px solid #526381;width:min(1020px,96vw);padding:10px}
+dialog::backdrop{background:#050912ef}.bar{margin-top:10px}footer{margin:12px 0}
+@media(max-width:650px){.track label{position:sticky;left:0;background:#0e1521}.track{grid-template-columns:130px repeat(32,1fr)}body{font-size:13px}}
+</style>
+<header><div><small>MOJULO　/　BELLWATER　 04G</small><h1>The director’s watch</h1></div>
+<div><i class=call></i> Useful review <i class=extra></i> Extra review <i class=rest></i> Safe to wait <i class=stale></i> Stale verdict</div></header>
+<p>A fresh director wrote its own wake rules after seeing only the original town. Select a column to compare its warnings, the original review and the director’s later judgment.</p>
+<div id=matrix></div>
+<nav><div id=title></div><div><button id=prev>← Earlier</button> <button id=next>Later →</button></div></nav>
+<div id=note></div><p id=detail></p><p id=judgment></p><p id=clear></p>
+<section id=grid><h2>I　Vigil</h2><h2>II　Signal</h2><h2>III　Answer</h2></section>
+<footer>Market · Span · Cut from top to bottom<span>Click to enlarge　 /　 ← → Move through updates</span></footer>
+<p>The grid scores when to ask, assuming each review supplies the 4F verdict. The separate director review shows what the author actually saw in a later batch. Both cue sets means either monitor can request review. Automatic clearing was added after scoring. Preview images are compressed.</p>
+<dialog><img id=big alt="Enlarged frame"><div class=bar><button id=back>← Earlier</button><span id=cap></span><button id=fwd>Later →</button><button id=close>Close</button></div></dialog>
+<script>
+const data=/*DATA*/, $=s=>document.querySelector(s), dialog=$('dialog')
+const labels={always:'Every update',periodic:'Every fourth',inputs:'Render inputs',relations:'4F cues',guard:'Inputs + brief',authored:'Director',union:'Both cue sets'}
+let t=10,cell=0
+let buttons=[]
+for(const a of ['steps',...Object.keys(labels)]){
+ const row=document.createElement('div');row.className='track'
+ const rec=data.results.totals[a],label=document.createElement('label')
+ label.textContent=rec?labels[a]+' · '+rec.calls.length:'Update / calls';row.append(label)
+ for(let n=1;n<=32;n++){
+  const b=document.createElement('button');b.dataset.tick=n
+  if(rec)b.className=rec.stale.includes(n)?'stale':rec.extra.includes(n)?'extra':rec.calls.includes(n)?'call':'rest'
+  else b.textContent=n
+  b.title=(labels[a]||'Update')+' '+n+' · '+(b.className||data.rows[n].label)
+  b.setAttribute('aria-label',b.title);b.onclick=()=>{t=n;show()};row.append(b);buttons.push(b)
+ }
+ $('#matrix').append(row)
+}
+const tiles=Array.from({length:9},(_,i)=>{
+ const b=document.createElement('button');b.innerHTML='<img alt="">';b.onclick=()=>{cell=i;show();dialog.showModal()};$('#grid').append(b);return b
+})
+function show(){
+ const row=data.rows[t],s=data.results.decisions[t-1],watch=data.results.totals.authored,entry=data.trial.log[t-1]
+ buttons.forEach(b=>b.setAttribute('aria-current',+b.dataset.tick===t))
+ $('#title').textContent=String(t).padStart(2,'0')+'　'+row.label
+ $('#note').textContent='Brief · private '+row.state.intent+'　 /　 Reference concerns · '+(data.review[t].join(', ')||'none')+'　 /　 New renders · '+row.new
+ $('#detail').textContent='Director’s monitor · '+(watch.calls.includes(t)?'review requested':watch.stale.includes(t)?'waited with a stale verdict':'waited safely')+'　 /　 Active cues · '+(entry.reasons.join(' · ')||'none')+(s.retried?'　 /　 Late edit detected':'')
+ $('#judgment').textContent=(entry.wake?'Director’s review':'Carried review')+' · '+(data.assessment.actual[t-1].join(', ')||'no concerns')+'　 /　 '+(data.assessment.carried.includes(t)?'Differs from reference':'Matches reference')
+ const removed=data.recovery.actual.withdrawn[t]
+ $('#clear').textContent='Exploratory automatic clearing · '+(removed?'retired '+removed.join(', ')+' without a new call':'no automatic withdrawal')+'　 /　 '+(data.recovery.actual.stale.includes(t)?'Stale':'Current')+' against 4F using the director’s own reviews'
+ tiles.forEach((b,i)=>{b.firstChild.alt=['Market','Span','Cut'][Math.floor(i/3)]+' · '+['Vigil','Signal','Answer'][i%3];b.firstChild.src=data.pool[row.keys[i]]})
+ $('#big').src=tiles[cell].firstChild.src;$('#cap').textContent=t+' · '+row.label+' · '+tiles[cell].firstChild.alt
+}
+function step(n){t=(t-1+n+32)%32+1;show()}
+$('#back').onclick=$('#prev').onclick=()=>step(-1);$('#fwd').onclick=$('#next').onclick=()=>step(1);$('#close').onclick=()=>dialog.close()
+onkeydown=e=>{if(e.key==='ArrowLeft')step(-1);if(e.key==='ArrowRight')step(1)}
+show()
+</script></html>

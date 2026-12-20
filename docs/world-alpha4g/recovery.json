@@ -1,0 +1,247 @@
+{
+ "on_clear": {
+  "calls": [
+   6,
+   8,
+   10,
+   12,
+   15,
+   17,
+   18,
+   19,
+   20,
+   21,
+   22,
+   23,
+   24,
+   27,
+   28,
+   29,
+   30,
+   31,
+   32
+  ],
+  "missed": [
+   5,
+   11,
+   13
+  ],
+  "stale": [
+   5,
+   11,
+   13,
+   14
+  ],
+  "extra": [
+   23,
+   31
+  ],
+  "recover": [
+   6
+  ]
+ },
+ "withdrawn": {
+  "10": [
+   "water"
+  ],
+  "12": [
+   "cloth"
+  ],
+  "20": [
+   "signal"
+  ],
+  "21": [
+   "water"
+  ],
+  "24": [
+   "stair"
+  ],
+  "28": [
+   "bridge"
+  ]
+ },
+ "stale": [
+  5,
+  11,
+  12
+ ],
+ "held": [
+  [],
+  [],
+  [],
+  [],
+  [],
+  [
+   "water"
+  ],
+  [
+   "water"
+  ],
+  [
+   "cloth",
+   "water"
+  ],
+  [
+   "cloth",
+   "water"
+  ],
+  [
+   "cloth"
+  ],
+  [
+   "cloth"
+  ],
+  [],
+  [],
+  [],
+  [
+   "commission"
+  ],
+  [
+   "commission"
+  ],
+  [
+   "commission",
+   "signal"
+  ],
+  [
+   "commission",
+   "signal",
+   "water"
+  ],
+  [
+   "signal",
+   "water"
+  ],
+  [
+   "water"
+  ],
+  [],
+  [
+   "stair"
+  ],
+  [
+   "stair"
+  ],
+  [],
+  [],
+  [],
+  [
+   "bridge"
+  ],
+  [],
+  [
+   "cloth",
+   "weave"
+  ],
+  [
+   "commission"
+  ],
+  [
+   "commission"
+  ],
+  []
+ ],
+ "actual": {
+  "withdrawn": {
+   "10": [
+    "water"
+   ],
+   "12": [
+    "cloth"
+   ],
+   "24": [
+    "stair"
+   ],
+   "28": [
+    "bridge"
+   ]
+  },
+  "stale": [
+   5,
+   11,
+   12,
+   19,
+   20,
+   21
+  ],
+  "held": [
+   [],
+   [],
+   [],
+   [],
+   [],
+   [
+    "water"
+   ],
+   [
+    "water"
+   ],
+   [
+    "cloth",
+    "water"
+   ],
+   [
+    "cloth",
+    "water"
+   ],
+   [
+    "cloth"
+   ],
+   [
+    "cloth"
+   ],
+   [],
+   [],
+   [],
+   [
+    "commission"
+   ],
+   [
+    "commission"
+   ],
+   [
+    "commission",
+    "signal"
+   ],
+   [
+    "commission",
+    "signal",
+    "water"
+   ],
+   [
+    "stair"
+   ],
+   [
+    "stair"
+   ],
+   [
+    "stair"
+   ],
+   [
+    "stair"
+   ],
+   [
+    "stair"
+   ],
+   [],
+   [],
+   [],
+   [
+    "bridge"
+   ],
+   [],
+   [
+    "cloth",
+    "weave"
+   ],
+   [
+    "commission"
+   ],
+   [
+    "commission"
+   ],
+   []
+  ]
+ }
+}

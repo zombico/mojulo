@@ -1,0 +1,15 @@
+{
+  "1": ["water"],
+  "2": ["cloth", "water"],
+  "3": ["commission"],
+  "4": ["signal", "commission"],
+  "5": ["water", "signal", "commission"],
+  "6": ["stair"],
+  "7": ["stair"],
+  "8": ["stair"],
+  "9": ["bridge"],
+  "10": ["cloth", "weave"],
+  "11": ["commission"],
+  "12": ["commission"],
+  "13": []
+}
