@@ -1,0 +1,105 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bellwater · Compute test</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101b20;color:#eef4ef;font:16px/1.5 system-ui}
+main{max-width:840px;margin:auto;padding:7vh 5vw}small,th{font:13px monospace;letter-spacing:1px;text-transform:uppercase;color:#92c9c5}
+h1{font:clamp(32px,6vw,54px) Georgia;margin:10px 0}p,footer{color:#b9c9cd}button{font:bold 16px system-ui;background:#ffc574;color:#15232a;padding:14px 22px;border:0;border-radius:7px;cursor:pointer}button:disabled{opacity:.55}
+table{width:100%;margin:22px 0;border-collapse:collapse}td,th{padding:15px 6px;border-bottom:1px solid #30444a;text-align:left}td:nth-child(2),th:nth-child(2){text-align:right;font-variant-numeric:tabular-nums}td:last-child,th:last-child{text-align:right}
+#status{min-height:1.6em;color:#ffc574}footer{font-size:14px}progress{width:100%;accent-color:#86dad0}
+</style>
+<main><small>Mojulo &nbsp; / &nbsp; Alpha 3G</small>
+<h1>Bellwater compute test</h1>
+<p>60 commissions · 225,047 candidates · 3 awnings per design</p>
+<button id="run">Run comparison</button><p id="status" role="status">Runs locally. No results leave this device.</p>
+<progress id="meter" value="0" max="36"></progress>
+<table><thead><tr><th>Backend</th><th>Median</th><th>Match</th></tr></thead><tbody id="rows"></tbody></table>
+<p id="adapter"></p>
+<footer>12 warm runs per backend. Lower times are faster. All paths use saved S19 rain measurements and check results against Alpha 3F. Worker and pipeline startup are excluded. GPU times include upload and readback. Keep this tab visible during the test.</footer>
+</main>
+<script>
+/* INSERT */
+const $=id=>document.getElementById(id)
+const {jobs,reference,rain,code,common}=fixture
+const canonical=value=>JSON.stringify(value,(_,item)=>
+  item && typeof item==='object' && !Array.isArray(item)
+    ?Object.fromEntries(Object.keys(item).sort().map(k=>[k,item[k]])):item)
+const expected=canonical(reference)
+function verify(result) {
+  if(canonical(result)!==expected) throw Error('Results differ from Alpha 3F')
+}
+function render(samples) {
+  $('rows').replaceChildren()
+  for(const [name,list] of Object.entries(samples)){
+    const sorted=[...list].sort((a,b)=>a-b)
+    const mid=Math.floor(sorted.length/2)
+    const ms=list.length?(sorted[mid]+sorted[Math.floor((list.length-1)/2)])/2:0
+    const tr=document.createElement('tr')
+    for(const text of [name,list.length?ms.toFixed(2)+' ms':'—',list.length?'60/60':'—']){
+      const td=document.createElement('td')
+      td.textContent=text
+      tr.append(td)
+    }
+    $('rows').append(tr)
+  }
+}
+$('run').onclick=async()=>{
+  $('run').disabled=true
+  $('meter').value=0
+  $('status').textContent='Preparing the local benchmark…'
+  $('adapter').textContent=''
+  $('rows').replaceChildren()
+  const pool=[]
+  let device,url
+  try{
+    const script=common+'\nconst rain='+JSON.stringify(rain)+
+      '\nonmessage=({data})=>{const batch=pack(rain,data);postMessage(reduce(batch,cpu(batch)))}'
+    url=URL.createObjectURL(new Blob([script],{type:'text/javascript'}))
+    for(let i=0;i<4;i++)pool.push(new Worker(url))
+    const tasks={
+      'Packed CPU':()=>{const b=pack(rain,jobs);return reduce(b,cpu(b))},
+      '4 warm workers':async()=> (await Promise.all(pool.map((worker,i)=>new Promise((resolve,reject)=>{
+        worker.onmessage=e=>resolve(e.data)
+        worker.onerror=e=>reject(Error(e.message))
+        worker.postMessage(jobs.slice(i*15,i*15+15))
+      })))).flat()
+    }
+    const adapter=await navigator.gpu?.requestAdapter()
+    if(adapter) {
+      const info=adapter.info||{}
+      $('adapter').textContent='WebGPU · '+[info.vendor,info.architecture,info.description,
+        info.isFallbackAdapter?'fallback adapter':''].filter(Boolean).join(' · ')
+      device=await adapter.requestDevice()
+      const dispatch=await createBatch(device,code)
+      tasks.WebGPU=async()=>{const b=pack(rain,jobs);return reduce(b,await gpu(b,dispatch))}
+      const b=pack(rain,jobs)
+      verify(reduce(b,await gpu(b,dispatch),true))
+    } else $('adapter').textContent='No WebGPU adapter available. CPU results only.'
+    const names=Object.keys(tasks)
+    const samples=Object.fromEntries(names.map(n=>[n,[]]))
+    $('meter').max=12*names.length
+    for(const name of names)verify(await tasks[name]())
+    for(let round=0;round<12;round++){
+      $('status').textContent='Checking round '+(round+1)+' of 12'
+      await new Promise(resolve=>requestAnimationFrame(resolve))
+      for(let k=0;k<names.length;k++){
+        const name=names[(round+k)%names.length]
+        const start=performance.now()
+        const result=await tasks[name]()
+        const elapsed=performance.now()-start
+        verify(result)
+        samples[name].push(elapsed)
+        $('meter').value++
+      }
+      render(samples)
+    }
+    $('status').textContent='All measured runs matched the reference.'
+  }catch(error){ $('status').textContent='Stopped · '+error.message }
+  finally {
+    pool.forEach(w=>w.terminate())
+    if(url)URL.revokeObjectURL(url)
+    device?.destroy()
+    $('run').disabled=false
+  }
+}
+</script></html>
