@@ -106,3 +106,51 @@ describe('digital sand on a form plate', () => {
     expect(() => fitSand({ ...study(), tile: 2 })).toThrow(/sand/);
   });
 });
+
+describe('sand on a thing itself', () => {
+  const stood = async () => {
+    const { standSolid } = await import('./solid.js'), { coatSand } = await import('./sand.js');
+    const S = newScene({ w: 160, h: 100, horizon: 40, eye: 2, scale: 2 });
+    S.ground({ albedo: '#b0704c' });
+    const block = standSolid(S, [{ id: 'block', op: 'add', shape: { kind: 'box', center: [0, 0, 1.5], size: [3, 3, 3] } }, { id: 'door', op: 'subtract', shape: { kind: 'box', center: [0, 1.5, .8], size: [.8, .6, 1.6] } }], { at: [0, 9], turn: 30, albedo: '#c0a080', matters: { door: '#201810' } });
+    return { S, block, coatSand };
+  };
+  it('turns the face and the matter of the thing it lies on, and moves neither its outline nor anything else', async () => {
+    const { S, block, coatSand } = await stood(), owner = S.owner.slice(), dist = S.dist.slice(), normal = S.normal.slice(), albedo = S.albedo.slice();
+    const told = coatSand(S, block, { n: 3000, seed: 5, size: [.05, .3], run: 3 });
+    expect(told.seated).toBeGreaterThan(0); expect(told.seated).toBeLessThanOrEqual(told.pool);
+    expect(Buffer.from(S.owner.buffer).equals(Buffer.from(owner.buffer))).toBe(true);
+    expect(Buffer.from(S.dist.buffer).equals(Buffer.from(dist.buffer))).toBe(true);
+    let turned = 0, mine = 0, elsewhere = 0, tilt = 0, dark = 0, doors = 0;
+    for (let k = 0; k < S.W * S.H; k++) {
+      const moved = S.normal[3 * k] !== normal[3 * k] || S.albedo[3 * k] !== albedo[3 * k];
+      if (S.owner[k] !== block.id) { if (moved) elsewhere++; continue; }
+      mine++; if (moved) turned++;
+      tilt = Math.max(tilt, 1 - (S.normal[3 * k] * normal[3 * k] + S.normal[3 * k + 1] * normal[3 * k + 1] + S.normal[3 * k + 2] * normal[3 * k + 2]));
+      // A named part keeps its own matter under the grains.
+      if (S.parts[S.part[k] - 1].name === 'door') { doors++; if (S.albedo[3 * k] < .05) dark++; }
+    }
+    expect(elsewhere).toBe(0); expect(turned).toBeGreaterThan(.6 * mine);
+    expect(tilt).toBeGreaterThan(.01); expect(tilt).toBeLessThan(.5);
+    expect(doors).toBeGreaterThan(20); expect(dark).toBe(doors);
+    // Form, not colour: the light finds the lumps.
+    const flat = await stood(), sun = { az: -110, el: 25 };
+    const a = resolveLight(S, sun, { bloom: 0 }), b = resolveLight(flat.S, sun, { bloom: 0 });
+    const value = (lit, own) => { const v = []; for (let k = 0; k < lit.w * lit.h; k++) if (lit.seen.owner[k] === own && lit.seen.lit[k]) v.push(lit.value[k]); return spread(v); };
+    expect(value(a, block.id)).toBeGreaterThan(value(b, flat.block.id));
+  });
+
+  it('is one fall per seed, lies only where it can be seen, and refuses what it cannot read', async () => {
+    const one = await stood(), two = await stood(), other = await stood(), none = await stood(), bare = await stood();
+    for (const p of [one, two]) p.coatSand(p.S, p.block, { n: 2000, seed: 9 });
+    other.coatSand(other.S, other.block, { n: 2000, seed: 10 });
+    expect(Buffer.from(one.S.normal.buffer).equals(Buffer.from(two.S.normal.buffer))).toBe(true);
+    expect(Buffer.from(one.S.normal.buffer).equals(Buffer.from(other.S.normal.buffer))).toBe(false);
+    // Grains too small for the plate are tone and are not seated; an empty pool changes nothing.
+    expect(none.coatSand(none.S, none.block, { n: 2000, size: [.0005, .001] }).seated).toBe(0);
+    none.coatSand(none.S, none.block, { n: 0 });
+    expect(Buffer.from(none.S.normal.buffer).equals(Buffer.from(bare.S.normal.buffer))).toBe(true);
+    expect(() => bare.coatSand(bare.S, null)).toThrow(/coat takes/);
+    expect(() => bare.coatSand(bare.S, bare.block, { run: 0 })).toThrow(/coat takes/);
+  });
+});

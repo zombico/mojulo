@@ -7,7 +7,7 @@
 import { newScene, GROUND } from '../../lib/graph/paint-2d/form.js';
 import { standSolid } from '../../lib/graph/paint-2d/solid.js';
 import { standFaces } from '../../lib/graph/paint-2d/mesh.js';
-import { seatSand, wearFace } from '../../lib/graph/paint-2d/sand.js';
+import { seatSand, wearFace, coatSand } from '../../lib/graph/paint-2d/sand.js';
 import { animalWorldFaces } from '../../lib/graph/polygonizer/figure-render.js';
 import { ZOO_BUILDS } from '../../lib/graph/polygonizer/figure-animal-build.js';
 import { arrange } from '../../lib/graph/paint-2d/arrange.js';
@@ -64,7 +64,7 @@ export function church() {
 // `sheet` draws the same recipe on a sheet that many times the size: nothing is enlarged, every
 // solid, face and grain is read again at the new size. `sand` (sand.js) lets grains state what no
 // outline does: the far rock worn into beds and gullies, rubble at the feet of what stands, grit
-// over the near ground.
+// over the near ground, and the stuff of each thing lying on its own surface.
 export function mission({ scale = 2, hand, sheet = 1, sand = false } = {}) {
   const W = 960 * sheet, H = 600 * sheet, built = 318 * sheet;
   const { terms, matters } = church();
@@ -120,6 +120,13 @@ export function mission({ scale = 2, hand, sheet = 1, sand = false } = {}) {
   if (sand) {
     [far, near].forEach((rock, i) => wearFace(S, rock, { n: 12000 * sheet * sheet, seed: 11 + i }));
     seatSand(S, { n: 90000 * sheet * sheet, seed: 7, sheds: [stood.mission[0], stood.wall[0], stood.oven[0], ...stood.stones] });
+    // And on the things themselves: mud plaster laid by hand and run by rain, a coat of hair.
+    const pool = 16000 * sheet * sheet;
+    coatSand(S, stood.mission[0], { n: 3 * pool, seed: 41, size: [.03, .32], run: 4, relief: .24, vary: .16 });
+    coatSand(S, stood.wall[0], { n: pool / 2, seed: 42, size: [.04, .3], run: 2.5, relief: .24, vary: .12 });
+    coatSand(S, stood.oven[0], { n: pool / 2, seed: 43, size: [.03, .22], run: 1.5, relief: .26, vary: .14 });
+    stood.stones.forEach((stone, i) => coatSand(S, stone, { n: pool / 8, seed: 44 + i, size: [.01, .08], relief: .4, vary: .2 }));
+    coatSand(S, stood.horse[0], { n: pool / 2, seed: 51, size: [.008, .05], run: 4, relief: .2, vary: .1 });
   }
   // Words for a learned score (score.js): what each thing is made of.
   S.words = new Map([[GROUND, 'ground'], ...[far, near, ...stood.stones].map(t => [t.id, 'rock'])]);

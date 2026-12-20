@@ -196,7 +196,9 @@ so the light decides what each one looks like and a relight changes none of them
 | `seatSand(scene, { n, size, sheds })` | lie on the ground at world size, so grit is thick near the eye and thins to tone with distance; a share lies as rubble at the feet of the things in `sheds`, in their matter |
 | `wearFace(scene, thing, { n, beds })` | run down a standing thing's face, each keeping to the deepest way below it and cutting as it goes, more through a soft bed than a hard one; the ways join into gullies, hard beds stand proud as ledges, and what was cut heaps at the foot no steeper than it can lie |
 
-Nothing in a worn face is placed: a gully is where the grains went. Call both after everything
+| `coatSand(scene, thing, { n, size, run, relief, vary })` | lie on a solid's or a mesh's own surface at world size, each a rimless lump in the surface's plane, so it is foreshortened where the face turns away; `run` draws each out down the face (a streak where rain ran down adobe, a hair of a coat). A grain turns the facing and the matter from what the thing was before any sand, so a named part keeps its matter and overlapping grains do not add up |
+
+Nothing in a worn face is placed: a gully is where the grains went. Call all three after everything
 standing is on the plate. The light study's plate takes `sand: false` to leave them out.
 
 Limits: a grain turns the surface and its matter but does not move the outline or throw its own
@@ -205,8 +207,8 @@ shadow; and the wear is on the face a thing shows, not through its depth.
 A plate of solids and meshes is a base sketch: flat faces, a rough stand-in for shadow, ground
 with nothing lying on it. `control/scripts/light-study/sanded.mjs` covers it and carries it up
 in size. The mission is read again on a sheet twice as large (a recipe is drawn again, never
-enlarged), the far rock is worn and the ground seated with grit and rubble on that plate, and
-the lit picture is brushed and then covered by the scored pool below. It writes the bare sketch,
+enlarged), the far rock is worn, the ground seated with grit and rubble, the church, wall and
+oven coated in lumped and rain-run plaster and the horse in hair on that plate, and the lit picture is brushed and then covered by the scored pool below. It writes the bare sketch,
 the sanded plate lit, and the painted picture, for each light.
 
 ### The pool moved by score

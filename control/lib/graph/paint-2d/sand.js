@@ -189,6 +189,54 @@ export function wearFace(scene, thing, { n = 20000, seed = 1, beds = 12, depth =
   return { pool: n, rested };
 }
 
+// Grains on a thing itself. A solid or a mesh (solid.js, mesh.js) states a surface and nothing of
+// what it is made of: an adobe wall is as smooth as a jar. Here grains are seated on the surface
+// the plate shows, at world size, each a low lump lying in the surface's own plane, so it is
+// foreshortened where the face turns away and smaller where the thing stands far off. `run`
+// draws each one out down the face (a streak where water ran, a hair of a coat); on a face that
+// lies flat there is no down and the grain is round. A grain turns the facing by `relief` and
+// its matter by `vary`, always from what the thing was before any sand, so grains that overlap do
+// not add up and a named part keeps its own matter. The outline and the distance are not moved.
+export function coatSand(scene, thing, { n = 20000, seed = 1, size = [.02, .2], finest = .7, run = 1, relief = .3, vary = .14 } = {}) {
+  const { W, H, w, scale, horizon, eye, focal, albedo, normal, owner, dist } = scene, id = thing?.id;
+  if (!Number.isInteger(id) || !Number.isInteger(n) || n < 0 || !(size[0] > 0 && size[1] >= size[0]) || !(finest > 0) || !(run >= 1 && run <= 12) || !(relief >= 0 && relief <= .8) || !(vary >= 0 && vary < 1)) throw Error('sand: a coat takes a standing thing, a count, a size of least and most in metres, a finest above 0, a run of 1 to 12, a relief up to .8 and a vary under 1');
+  const rnd = mulberry32(seed), F = focal * scale, cx = w / 2, mine = [];
+  for (let j = thing.y0; j < thing.y0 + thing.mh; j++) for (let i = thing.x0; i < thing.x0 + thing.mw; i++) if (owner[j * W + i] === id) mine.push(j * W + i);
+  if (!mine.length || !n) return { pool: n, seated: 0 };
+  // What the thing was before any grain lay on it.
+  const lo = thing.y0 * W, hi = Math.min(H, thing.y0 + thing.mh) * W, face = normal.slice(3 * lo, 3 * hi), stuff = albedo.slice(3 * lo, 3 * hi);
+  const place = (k, out) => { const i = k % W, j = (k - i) / W, Z = dist[k]; out[0] = ((i + .5) / scale - cx) / focal * Z; out[1] = eye + (horizon - (j + .5) / scale) / focal * Z; out[2] = Z; return out; };
+  const P = [0, 0, 0], Q = [0, 0, 0];
+  let seated = 0;
+  for (let g = 0; g < n; g++) {
+    const k = mine[Math.floor(rnd() * mine.length)], r = sized(rnd(), size), tone = 1 + vary * (2 * rnd() - 1), lean = rnd() * 6.2832, b = 3 * (k - lo);
+    place(k, P);
+    if (r * F / P[2] < finest) continue;
+    const nx = face[b], ny = face[b + 1], nz = face[b + 2];
+    // Down the face, and across it. Where the face lies flat, any way will do and nothing runs.
+    let dx = ny * nx, dy = ny * ny - 1, dz = ny * nz, long = run;
+    const dl = Math.hypot(dx, dy, dz);
+    if (dl < .2) { dx = 1 - nx * nx; dy = -nx * ny; dz = -nx * nz; long = 1; }
+    const l = Math.hypot(dx, dy, dz) || 1; dx /= l; dy /= l; dz /= l;
+    const ax = ny * dz - nz * dy, ay = nz * dx - nx * dz, az = nx * dy - ny * dx, reach = Math.ceil(r * long * F / P[2]) + 1, i0 = k % W, j0 = (k - i0) / W;
+    seated++;
+    for (let j = Math.max(thing.y0, j0 - reach); j <= Math.min(H - 1, thing.y0 + thing.mh - 1, j0 + reach); j++) for (let i = Math.max(0, i0 - reach); i <= Math.min(W - 1, i0 + reach); i++) {
+      const q = j * W + i;
+      if (owner[q] !== id) continue;
+      place(q, Q);
+      const ox = Q[0] - P[0], oy = Q[1] - P[1], oz = Q[2] - P[2], u = (ox * dx + oy * dy + oz * dz) / (r * long), v = (ox * ax + oy * ay + oz * az) / r, d = u * u + v * v;
+      // The same face only: not the wall behind a post, nor round a corner.
+      if (d > 1 || Math.abs(ox * nx + oy * ny + oz * nz) > r) continue;
+      // A lump with no rim: it dies away into the face it lies on.
+      const c = 3 * (q - lo), ease = (1 - d) * (1 - d), tilt = 2.2 * ease * relief * (1 + .25 * Math.cos(lean)), fx = face[c] + tilt * (u * dx + v * ax), fy = face[c + 1] + tilt * (u * dy + v * ay), fz = face[c + 2] + tilt * (u * dz + v * az), fl = Math.hypot(fx, fy, fz) || 1;
+      normal[3 * q] = fx / fl; normal[3 * q + 1] = fy / fl; normal[3 * q + 2] = fz / fl;
+      const shade = 1 + (tone - 1) * Math.sqrt(ease);
+      for (let m = 0; m < 3; m++) albedo[3 * q + m] = Math.min(1, stuff[c + m] * shade);
+    }
+  }
+  return { pool: n, seated };
+}
+
 // The other half of the rule: the pool is moved by score. A picture (`canvas`, linear RGB) is
 // scored a tile at a time against what it is meant to be (`target`, OKLab). Tiles that match
 // badly are given more of the pool, so smaller grains; tiles that match well give theirs up. The
