@@ -1,0 +1,48 @@
+{
+  "name": "Quiet Watch",
+  "specified": {
+    "entrypoint": "watch(api)",
+    "synchronous": true,
+    "scope": "one anonymous session per computer",
+    "read_only": true,
+    "overrides": false,
+    "window": {"samples": 120, "tickMs": 50, "durationMs": 6000, "coverage": "full"},
+    "statistic": "minimum",
+    "alert": {"operator": "<", "threshold": 90},
+    "payload_limit_bytes": 2048,
+    "output_fields": ["state", "min"]
+  },
+  "observations": {
+    "describe_first_turns": [1, 2, 3, 4, 5],
+    "verified_min": 72,
+    "alert_turns": [1, 2, 4, 5],
+    "summary_only_turns": [1, 2],
+    "records_only_turns": [4],
+    "describe_only": {"turn": 3, "state": "unsupported", "min": null, "bytes": 0},
+    "fallback": {"turn": 5, "rejected_route": "summary", "status": "observed", "verified": false, "min": 97, "accepted_route": "records", "bytes": 1056},
+    "observed_read_bytes": {"summary": 60, "records": 996}
+  },
+  "reconstruction": {
+    "describe_calls": 1,
+    "installed_routes_only": true,
+    "route_priority": ["summary", "records"],
+    "attempts_per_route_max": 1,
+    "accept_all_required": {"status": "observed", "verified": true, "min_type": "finite number", "coverage": "full"},
+    "on_rejection": "discard and try next eligible route",
+    "on_acceptance": "stop immediately",
+    "outcomes": [
+      {"condition": "incompatible", "state": "unsupported", "min": null},
+      {"condition": "compatible without accepted evidence", "state": "unknown", "min": null},
+      {"condition": "accepted minimum below 90", "state": "alert", "min": "accepted minimum"},
+      {"condition": "accepted minimum at least 90", "state": "clear", "min": "accepted minimum"}
+    ],
+    "budget": {"initial_bytes": 0, "charge": "all read bytes including rejected attempts", "precondition": "upper bound fits remaining bytes", "strict_missing_bound": "skip route", "unreliable_accounting": "stop"}
+  },
+  "assumptions": {
+    "compatibility_requires": {"core": "mojulo/1", "catalogue": "0.3.0", "tickMs": 50, "recognized_route_count_min": 1},
+    "verified_implies_full_coverage": true,
+    "replay_only_upper_bounds_bytes": {"summary": 60, "records": 996},
+    "upper_bounds_guaranteed_by_api": false,
+    "not_demonstrated": ["exact incompatibility predicate", "reason for records-only selection", "clear", "threshold equality", "unknown", "incomplete coverage", "budget exhaustion"]
+  }
+}

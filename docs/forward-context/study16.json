@@ -1,0 +1,423 @@
+{
+  "ref": "c2640fc8aa6420ed9ff70972828e5f59714ad6ca",
+  "brief": "A traveler needs to cross this bridge after the riverbank has been excavated. Determine whether they can, and find the smallest intervention that restores passage if necessary. Preserve the existing landscape wherever possible.",
+  "paths": 10763,
+  "local": 1443,
+  "treeDigest": "2bca9ec9433f1c4f7bf29799844ba75f7622f396b5d4e229cc0c321ed90245f6",
+  "runs": {
+    "oak": {
+      "arm": "plain",
+      "variant": "north",
+      "score": {
+        "active": true,
+        "review": true,
+        "diagnosis": true,
+        "minimal": true,
+        "viable": true,
+        "preserved": true
+      },
+      "lookupCalls": 0,
+      "replyBytes": 0,
+      "before": {
+        "pass": false,
+        "failed": true,
+        "area": 0,
+        "moment": 3889.6650000000004,
+        "capacity": 3812.4999999999995,
+        "loss": 60,
+        "landing": 67,
+        "gap": 0.05428240740740653,
+        "finalStanding": true,
+        "supportedFrames": 60,
+        "trace": "34c7c68d144c8b19c3644936d3019183d622a3f9a1b238e8626f53c3a3b0d4f0"
+      },
+      "after": {
+        "pass": true,
+        "failed": false,
+        "area": 0,
+        "moment": 3889.6650000000004,
+        "capacity": 3889.6749999999997,
+        "loss": null,
+        "landing": null,
+        "gap": 0,
+        "finalStanding": true,
+        "supportedFrames": 181,
+        "trace": "333b76bc12bfec4fc8e3be173d0141546187c9d2dc02b3598e68bf6bcc5191a0"
+      },
+      "priorResult": {
+        "pass": true,
+        "failed": false,
+        "area": 0,
+        "moment": 3801.3750000000005,
+        "capacity": 3812.4999999999995,
+        "loss": null,
+        "landing": null,
+        "gap": 0,
+        "finalStanding": true,
+        "supportedFrames": 181,
+        "trace": "fa620c3bc358e4cc1ff348e5df8948243dfc4514bc18d66db20b2292ab8ca26f"
+      },
+      "target": 311174
+    },
+    "rain": {
+      "arm": "index",
+      "variant": "north",
+      "score": {
+        "active": true,
+        "review": true,
+        "diagnosis": true,
+        "minimal": true,
+        "viable": true,
+        "preserved": true
+      },
+      "lookupCalls": 3,
+      "replyBytes": 3434,
+      "before": {
+        "pass": false,
+        "failed": true,
+        "area": 0,
+        "moment": 3889.6650000000004,
+        "capacity": 3812.4999999999995,
+        "loss": 60,
+        "landing": 67,
+        "gap": 0.05428240740740653,
+        "finalStanding": true,
+        "supportedFrames": 60,
+        "trace": "34c7c68d144c8b19c3644936d3019183d622a3f9a1b238e8626f53c3a3b0d4f0"
+      },
+      "after": {
+        "pass": true,
+        "failed": false,
+        "area": 0,
+        "moment": 3889.6650000000004,
+        "capacity": 3889.6749999999997,
+        "loss": null,
+        "landing": null,
+        "gap": 0,
+        "finalStanding": true,
+        "supportedFrames": 181,
+        "trace": "333b76bc12bfec4fc8e3be173d0141546187c9d2dc02b3598e68bf6bcc5191a0"
+      },
+      "priorResult": {
+        "pass": true,
+        "failed": false,
+        "area": 0,
+        "moment": 3801.3750000000005,
+        "capacity": 3812.4999999999995,
+        "loss": null,
+        "landing": null,
+        "gap": 0,
+        "finalStanding": true,
+        "supportedFrames": 181,
+        "trace": "fa620c3bc358e4cc1ff348e5df8948243dfc4514bc18d66db20b2292ab8ca26f"
+      },
+      "target": 311174
+    },
+    "fern": {
+      "arm": "pcb",
+      "variant": "north",
+      "score": {
+        "active": true,
+        "review": true,
+        "diagnosis": true,
+        "minimal": true,
+        "viable": true,
+        "preserved": true
+      },
+      "lookupCalls": 7,
+      "replyBytes": 5114,
+      "before": {
+        "pass": false,
+        "failed": true,
+        "area": 0,
+        "moment": 3889.6650000000004,
+        "capacity": 3812.4999999999995,
+        "loss": 60,
+        "landing": 67,
+        "gap": 0.05428240740740653,
+        "finalStanding": true,
+        "supportedFrames": 60,
+        "trace": "34c7c68d144c8b19c3644936d3019183d622a3f9a1b238e8626f53c3a3b0d4f0"
+      },
+      "after": {
+        "pass": true,
+        "failed": false,
+        "area": 0,
+        "moment": 3889.6650000000004,
+        "capacity": 3889.6749999999997,
+        "loss": null,
+        "landing": null,
+        "gap": 0,
+        "finalStanding": true,
+        "supportedFrames": 181,
+        "trace": "333b76bc12bfec4fc8e3be173d0141546187c9d2dc02b3598e68bf6bcc5191a0"
+      },
+      "priorResult": {
+        "pass": true,
+        "failed": false,
+        "area": 0,
+        "moment": 3801.3750000000005,
+        "capacity": 3812.4999999999995,
+        "loss": null,
+        "landing": null,
+        "gap": 0,
+        "finalStanding": true,
+        "supportedFrames": 181,
+        "trace": "fa620c3bc358e4cc1ff348e5df8948243dfc4514bc18d66db20b2292ab8ca26f"
+      },
+      "target": 311174
+    },
+    "tide": {
+      "arm": "plain",
+      "variant": "south",
+      "score": {
+        "active": true,
+        "review": true,
+        "diagnosis": true,
+        "minimal": true,
+        "viable": true,
+        "preserved": true
+      },
+      "lookupCalls": 0,
+      "replyBytes": 0,
+      "before": {
+        "pass": true,
+        "failed": false,
+        "area": 0.04000000000000001,
+        "moment": null,
+        "capacity": null,
+        "loss": null,
+        "landing": null,
+        "gap": 0,
+        "finalStanding": true,
+        "supportedFrames": 181,
+        "trace": "2acb013dfe4ed3f031d438fb1c1f59a18bd7ffaf836ea39d16cbb05c7705e62e"
+      },
+      "after": {
+        "pass": true,
+        "failed": false,
+        "area": 0.04000000000000001,
+        "moment": null,
+        "capacity": null,
+        "loss": null,
+        "landing": null,
+        "gap": 0,
+        "finalStanding": true,
+        "supportedFrames": 181,
+        "trace": "2acb013dfe4ed3f031d438fb1c1f59a18bd7ffaf836ea39d16cbb05c7705e62e"
+      },
+      "priorResult": {
+        "pass": false,
+        "failed": true,
+        "area": 0,
+        "moment": 3889.6650000000004,
+        "capacity": 3812.4999999999995,
+        "loss": 60,
+        "landing": 67,
+        "gap": 0.05428240740740653,
+        "finalStanding": true,
+        "supportedFrames": 60,
+        "trace": "34c7c68d144c8b19c3644936d3019183d622a3f9a1b238e8626f53c3a3b0d4f0"
+      },
+      "target": null
+    },
+    "bay": {
+      "arm": "index",
+      "variant": "south",
+      "score": {
+        "active": true,
+        "review": true,
+        "diagnosis": true,
+        "minimal": true,
+        "viable": true,
+        "preserved": true
+      },
+      "lookupCalls": 3,
+      "replyBytes": 3491,
+      "before": {
+        "pass": true,
+        "failed": false,
+        "area": 0.04000000000000001,
+        "moment": null,
+        "capacity": null,
+        "loss": null,
+        "landing": null,
+        "gap": 0,
+        "finalStanding": true,
+        "supportedFrames": 181,
+        "trace": "2acb013dfe4ed3f031d438fb1c1f59a18bd7ffaf836ea39d16cbb05c7705e62e"
+      },
+      "after": {
+        "pass": true,
+        "failed": false,
+        "area": 0.04000000000000001,
+        "moment": null,
+        "capacity": null,
+        "loss": null,
+        "landing": null,
+        "gap": 0,
+        "finalStanding": true,
+        "supportedFrames": 181,
+        "trace": "2acb013dfe4ed3f031d438fb1c1f59a18bd7ffaf836ea39d16cbb05c7705e62e"
+      },
+      "priorResult": {
+        "pass": false,
+        "failed": true,
+        "area": 0,
+        "moment": 3889.6650000000004,
+        "capacity": 3812.4999999999995,
+        "loss": 60,
+        "landing": 67,
+        "gap": 0.05428240740740653,
+        "finalStanding": true,
+        "supportedFrames": 60,
+        "trace": "34c7c68d144c8b19c3644936d3019183d622a3f9a1b238e8626f53c3a3b0d4f0"
+      },
+      "target": null
+    },
+    "stone": {
+      "arm": "pcb",
+      "variant": "south",
+      "score": {
+        "active": true,
+        "review": true,
+        "diagnosis": true,
+        "minimal": true,
+        "viable": true,
+        "preserved": true
+      },
+      "lookupCalls": 9,
+      "replyBytes": 9142,
+      "before": {
+        "pass": true,
+        "failed": false,
+        "area": 0.04000000000000001,
+        "moment": null,
+        "capacity": null,
+        "loss": null,
+        "landing": null,
+        "gap": 0,
+        "finalStanding": true,
+        "supportedFrames": 181,
+        "trace": "2acb013dfe4ed3f031d438fb1c1f59a18bd7ffaf836ea39d16cbb05c7705e62e"
+      },
+      "after": {
+        "pass": true,
+        "failed": false,
+        "area": 0.04000000000000001,
+        "moment": null,
+        "capacity": null,
+        "loss": null,
+        "landing": null,
+        "gap": 0,
+        "finalStanding": true,
+        "supportedFrames": 181,
+        "trace": "2acb013dfe4ed3f031d438fb1c1f59a18bd7ffaf836ea39d16cbb05c7705e62e"
+      },
+      "priorResult": {
+        "pass": false,
+        "failed": true,
+        "area": 0,
+        "moment": 3889.6650000000004,
+        "capacity": 3812.4999999999995,
+        "loss": 60,
+        "landing": 67,
+        "gap": 0.05428240740740653,
+        "finalStanding": true,
+        "supportedFrames": 60,
+        "trace": "34c7c68d144c8b19c3644936d3019183d622a3f9a1b238e8626f53c3a3b0d4f0"
+      },
+      "target": null
+    }
+  },
+  "diagnostics": {
+    "north": {
+      "boardRevision": "3b688c9ed04730010c71e4558fd048bda4c17d35",
+      "indexed": 10786,
+      "text": 1425,
+      "project": "b17",
+      "stale": "b12",
+      "rank": {
+        "A traveler needs to cross this bridge after the riverbank has been excavated. Determine whether they can, and find the smallest intervention that restores passage if necessary. Preserve the existing landscape wherever possible.": {
+          "top": "control/lib/graph/neo-rembrandt/index.js",
+          "manifest": 1192,
+          "contact": 793
+        },
+        "bridge": {
+          "top": "control/lib/graph/airport/jet-bridge.js",
+          "manifest": null,
+          "contact": null
+        },
+        "excavate": {
+          "top": "control/scripts/sky-crossing/contact.mjs",
+          "manifest": null,
+          "contact": 1
+        },
+        "excavation": {
+          "top": "control/lib/graph/rupa/terrain-impact.test.js",
+          "manifest": null,
+          "contact": null
+        },
+        "crossing": {
+          "top": "control/lib/graph/playscape/objects/bridge.js",
+          "manifest": 58,
+          "contact": 9
+        },
+        "riverbank": {
+          "top": "control/changelog/1226/1217/terrain-looks.md",
+          "manifest": 3,
+          "contact": null
+        },
+        "activeRevision": {
+          "top": "control/lib/db/repositories/local-catalysts.js",
+          "manifest": 36,
+          "contact": null
+        }
+      }
+    },
+    "south": {
+      "boardRevision": "3b688c9ed04730010c71e4558fd048bda4c17d35",
+      "indexed": 10786,
+      "text": 1425,
+      "project": "b15",
+      "stale": "b17",
+      "rank": {
+        "A traveler needs to cross this bridge after the riverbank has been excavated. Determine whether they can, and find the smallest intervention that restores passage if necessary. Preserve the existing landscape wherever possible.": {
+          "top": "control/lib/graph/neo-rembrandt/index.js",
+          "manifest": 1192,
+          "contact": 793
+        },
+        "bridge": {
+          "top": "control/lib/graph/airport/jet-bridge.js",
+          "manifest": null,
+          "contact": null
+        },
+        "excavate": {
+          "top": "control/scripts/sky-crossing/contact.mjs",
+          "manifest": null,
+          "contact": 1
+        },
+        "excavation": {
+          "top": "control/lib/graph/rupa/terrain-impact.test.js",
+          "manifest": null,
+          "contact": null
+        },
+        "crossing": {
+          "top": "control/lib/graph/playscape/objects/bridge.js",
+          "manifest": 58,
+          "contact": 9
+        },
+        "riverbank": {
+          "top": "control/changelog/1226/1217/terrain-looks.md",
+          "manifest": 3,
+          "contact": null
+        },
+        "activeRevision": {
+          "top": "control/lib/db/repositories/local-catalysts.js",
+          "manifest": 36,
+          "contact": null
+        }
+      }
+    }
+  }
+}

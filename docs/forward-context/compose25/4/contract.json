@@ -1,0 +1,39 @@
+{
+  "name": "economical-window-monitor",
+  "entrypoint": "compose.mjs#compose(host, options)",
+  "synchronous": true,
+  "readOnly": true,
+  "options": {
+    "cap": [1, 2],
+    "mode": ["strict", "best"],
+    "cutoff": "finite number",
+    "preferred": ["summary", "records"]
+  },
+  "host": {
+    "describeCalls": 1,
+    "required": {"core": "mojulo/1", "catalogue": "0.3.0", "tickMs": 50, "minimumRoutes": 1},
+    "children": ["economy", "audit", "recovery", "alarm"],
+    "maxCallsPerChild": 1,
+    "physicalReadUnit": "distinct installed route across all children",
+    "physicalReadLimit": "options.cap",
+    "windowSamples": 120
+  },
+  "policy": {
+    "preflight": ["unsupported on mismatch or empty installation", "conflict if strict and distinct route count exceeds cap"],
+    "preflightFailureReads": 0,
+    "first": "economy",
+    "investigate": ["unknown", "measured below cutoff"],
+    "otherwise": "clear with no audit",
+    "insufficientBestModeCapacityOnTrigger": "deferred with original verified alert or unknown",
+    "onTriggerWithCapacity": ["audit all routes", "recovery if economy unknown", "alarm if verified evidence available"],
+    "onFailedRecovery": "unknown with complete audit",
+    "decision": "alert iff exact verified minimum is strictly below cutoff, clear for other verified values"
+  },
+  "output": {
+    "state": ["alert", "clear", "unknown", "unsupported", "conflict"],
+    "min": "exact verified number for alert or clear, otherwise null",
+    "audit": ["none", "complete", "deferred"],
+    "contradicted": "sorted audit.contradicted if complete, else []",
+    "incomplete": "sorted audit.incomplete if complete, else []"
+  }
+}

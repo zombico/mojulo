@@ -1,0 +1,663 @@
+{
+  "Sunset": {
+    "identity": {
+      "n": 2,
+      "solved": 2,
+      "edits": 2,
+      "noOption": 0,
+      "later": 0,
+      "questions": 2,
+      "hist": [
+        0,
+        2
+      ],
+      "roots": {
+        "shared": 2
+      }
+    },
+    "first": {
+      "n": 2,
+      "solved": 2,
+      "edits": 2,
+      "noOption": 0,
+      "later": 0,
+      "questions": 2,
+      "hist": [
+        0,
+        2
+      ],
+      "roots": {
+        "shared": 2
+      }
+    },
+    "safe": {
+      "n": 2,
+      "solved": 2,
+      "edits": 2,
+      "noOption": 0,
+      "later": 0,
+      "questions": 2,
+      "hist": [
+        0,
+        2
+      ],
+      "roots": {
+        "shared": 2
+      }
+    },
+    "fixed": {
+      "n": 2,
+      "solved": 2,
+      "edits": 2,
+      "noOption": 0,
+      "later": 0,
+      "questions": 2,
+      "hist": [
+        0,
+        2
+      ],
+      "roots": {
+        "shared": 2
+      }
+    },
+    "cap0": {
+      "n": 2,
+      "solved": 0,
+      "edits": 0,
+      "noOption": 0,
+      "later": 0,
+      "questions": 0,
+      "hist": [
+        2
+      ],
+      "roots": {
+        "stop": 2
+      }
+    },
+    "cap1": {
+      "n": 2,
+      "solved": 2,
+      "edits": 2,
+      "noOption": 0,
+      "later": 0,
+      "questions": 2,
+      "hist": [
+        0,
+        2
+      ],
+      "roots": {
+        "shared": 2
+      }
+    },
+    "given-shared": {
+      "n": 2,
+      "solved": 2,
+      "edits": 2,
+      "noOption": 0,
+      "later": 0,
+      "questions": 0,
+      "hist": [
+        2
+      ],
+      "roots": {
+        "stop": 2
+      }
+    }
+  },
+  "Survey": {
+    "identity": {
+      "n": 2,
+      "solved": 2,
+      "edits": 2,
+      "noOption": 0,
+      "later": 0,
+      "questions": 2,
+      "hist": [
+        0,
+        2
+      ],
+      "roots": {
+        "active": 2
+      }
+    },
+    "first": {
+      "n": 2,
+      "solved": 2,
+      "edits": 2,
+      "noOption": 0,
+      "later": 0,
+      "questions": 2,
+      "hist": [
+        0,
+        2
+      ],
+      "roots": {
+        "active": 2
+      }
+    },
+    "safe": {
+      "n": 2,
+      "solved": 2,
+      "edits": 2,
+      "noOption": 0,
+      "later": 0,
+      "questions": 2,
+      "hist": [
+        0,
+        2
+      ],
+      "roots": {
+        "active": 2
+      }
+    },
+    "fixed": {
+      "n": 2,
+      "solved": 2,
+      "edits": 2,
+      "noOption": 0,
+      "later": 0,
+      "questions": 2,
+      "hist": [
+        0,
+        2
+      ],
+      "roots": {
+        "active": 2
+      }
+    },
+    "cap0": {
+      "n": 2,
+      "solved": 0,
+      "edits": 0,
+      "noOption": 0,
+      "later": 0,
+      "questions": 0,
+      "hist": [
+        2
+      ],
+      "roots": {
+        "stop": 2
+      }
+    },
+    "cap1": {
+      "n": 2,
+      "solved": 2,
+      "edits": 2,
+      "noOption": 0,
+      "later": 0,
+      "questions": 2,
+      "hist": [
+        0,
+        2
+      ],
+      "roots": {
+        "active": 2
+      }
+    },
+    "given-active": {
+      "n": 2,
+      "solved": 2,
+      "edits": 2,
+      "noOption": 0,
+      "later": 0,
+      "questions": 0,
+      "hist": [
+        2
+      ],
+      "roots": {
+        "stop": 2
+      }
+    }
+  },
+  "Mandala": {
+    "identity": {
+      "n": 576,
+      "solved": 576,
+      "edits": 392,
+      "noOption": 184,
+      "later": 0,
+      "questions": 1440,
+      "hist": [
+        0,
+        0,
+        288,
+        288
+      ],
+      "roots": {
+        "kind": 576
+      }
+    },
+    "first": {
+      "n": 576,
+      "solved": 576,
+      "edits": 392,
+      "noOption": 184,
+      "later": 0,
+      "questions": 648,
+      "hist": [
+        0,
+        504,
+        72
+      ],
+      "roots": {
+        "kind": 560,
+        "strong": 16
+      }
+    },
+    "safe": {
+      "n": 576,
+      "solved": 576,
+      "edits": 392,
+      "noOption": 184,
+      "later": 20,
+      "questions": 620,
+      "hist": [
+        0,
+        532,
+        44
+      ],
+      "roots": {
+        "kind": 576
+      }
+    },
+    "fixed": {
+      "n": 576,
+      "solved": 576,
+      "edits": 392,
+      "noOption": 184,
+      "later": 18,
+      "questions": 632,
+      "hist": [
+        0,
+        532,
+        32,
+        12
+      ],
+      "roots": {
+        "kind": 576
+      }
+    },
+    "cap0": {
+      "n": 576,
+      "solved": 0,
+      "edits": 0,
+      "noOption": 0,
+      "later": 0,
+      "questions": 0,
+      "hist": [
+        576
+      ],
+      "roots": {
+        "stop": 576
+      }
+    },
+    "cap1": {
+      "n": 576,
+      "solved": 532,
+      "edits": 370,
+      "noOption": 162,
+      "later": 18,
+      "questions": 576,
+      "hist": [
+        0,
+        576
+      ],
+      "roots": {
+        "kind": 576
+      }
+    },
+    "cap2": {
+      "n": 576,
+      "solved": 576,
+      "edits": 392,
+      "noOption": 184,
+      "later": 20,
+      "questions": 620,
+      "hist": [
+        0,
+        532,
+        44
+      ],
+      "roots": {
+        "kind": 576
+      }
+    },
+    "cap3": {
+      "n": 576,
+      "solved": 576,
+      "edits": 392,
+      "noOption": 184,
+      "later": 20,
+      "questions": 620,
+      "hist": [
+        0,
+        532,
+        44
+      ],
+      "roots": {
+        "kind": 576
+      }
+    },
+    "given-kind": {
+      "n": 576,
+      "solved": 576,
+      "edits": 392,
+      "noOption": 184,
+      "later": 20,
+      "questions": 44,
+      "hist": [
+        532,
+        44
+      ],
+      "roots": {
+        "stop": 532,
+        "strong": 18,
+        "preserve": 26
+      }
+    },
+    "given-strong": {
+      "n": 576,
+      "solved": 576,
+      "edits": 392,
+      "noOption": 184,
+      "later": 4,
+      "questions": 566,
+      "hist": [
+        18,
+        550,
+        8
+      ],
+      "roots": {
+        "kind": 540,
+        "preserve": 18,
+        "stop": 18
+      }
+    },
+    "given-preserve": {
+      "n": 576,
+      "solved": 576,
+      "edits": 392,
+      "noOption": 184,
+      "later": 10,
+      "questions": 588,
+      "hist": [
+        0,
+        564,
+        12
+      ],
+      "roots": {
+        "kind": 576
+      }
+    },
+    "binary-identity": {
+      "n": 576,
+      "solved": 576,
+      "edits": 392,
+      "noOption": 184,
+      "later": 0,
+      "questions": 1800,
+      "hist": [
+        0,
+        0,
+        72,
+        360,
+        144
+      ],
+      "roots": {
+        "impression": 576
+      }
+    },
+    "binary-safe": {
+      "n": 576,
+      "solved": 576,
+      "edits": 392,
+      "noOption": 184,
+      "later": 20,
+      "questions": 620,
+      "hist": [
+        0,
+        532,
+        44
+      ],
+      "roots": {
+        "impression": 528,
+        "transfer": 48
+      }
+    }
+  },
+  "Expanded": {
+    "identity": {
+      "n": 864,
+      "solved": 864,
+      "edits": 618,
+      "noOption": 246,
+      "later": 0,
+      "questions": 2592,
+      "hist": [
+        0,
+        0,
+        0,
+        864
+      ],
+      "roots": {
+        "kind": 864
+      }
+    },
+    "first": {
+      "n": 864,
+      "solved": 864,
+      "edits": 618,
+      "noOption": 246,
+      "later": 0,
+      "questions": 968,
+      "hist": [
+        0,
+        768,
+        88,
+        8
+      ],
+      "roots": {
+        "kind": 864
+      }
+    },
+    "safe": {
+      "n": 864,
+      "solved": 864,
+      "edits": 618,
+      "noOption": 246,
+      "later": 18,
+      "questions": 932,
+      "hist": [
+        0,
+        800,
+        60,
+        4
+      ],
+      "roots": {
+        "kind": 864
+      }
+    },
+    "fixed": {
+      "n": 864,
+      "solved": 864,
+      "edits": 618,
+      "noOption": 246,
+      "later": 18,
+      "questions": 964,
+      "hist": [
+        0,
+        800,
+        28,
+        36
+      ],
+      "roots": {
+        "kind": 864
+      }
+    },
+    "cap0": {
+      "n": 864,
+      "solved": 0,
+      "edits": 0,
+      "noOption": 0,
+      "later": 0,
+      "questions": 0,
+      "hist": [
+        864
+      ],
+      "roots": {
+        "stop": 864
+      }
+    },
+    "cap1": {
+      "n": 864,
+      "solved": 800,
+      "edits": 584,
+      "noOption": 216,
+      "later": 18,
+      "questions": 864,
+      "hist": [
+        0,
+        864
+      ],
+      "roots": {
+        "kind": 864
+      }
+    },
+    "cap2": {
+      "n": 864,
+      "solved": 860,
+      "edits": 616,
+      "noOption": 244,
+      "later": 18,
+      "questions": 928,
+      "hist": [
+        0,
+        800,
+        64
+      ],
+      "roots": {
+        "kind": 864
+      }
+    },
+    "cap3": {
+      "n": 864,
+      "solved": 864,
+      "edits": 618,
+      "noOption": 246,
+      "later": 18,
+      "questions": 932,
+      "hist": [
+        0,
+        800,
+        60,
+        4
+      ],
+      "roots": {
+        "kind": 864
+      }
+    },
+    "given-kind": {
+      "n": 864,
+      "solved": 864,
+      "edits": 618,
+      "noOption": 246,
+      "later": 18,
+      "questions": 68,
+      "hist": [
+        800,
+        60,
+        4
+      ],
+      "roots": {
+        "stop": 800,
+        "strong": 32,
+        "preserve": 32
+      }
+    },
+    "given-strong": {
+      "n": 864,
+      "solved": 864,
+      "edits": 618,
+      "noOption": 246,
+      "later": 2,
+      "questions": 900,
+      "hist": [
+        0,
+        828,
+        36
+      ],
+      "roots": {
+        "kind": 864
+      }
+    },
+    "given-preserve": {
+      "n": 864,
+      "solved": 864,
+      "edits": 618,
+      "noOption": 246,
+      "later": 18,
+      "questions": 892,
+      "hist": [
+        0,
+        836,
+        28
+      ],
+      "roots": {
+        "kind": 864
+      }
+    },
+    "binary-identity": {
+      "n": 864,
+      "solved": 864,
+      "edits": 618,
+      "noOption": 246,
+      "later": 0,
+      "questions": 3168,
+      "hist": [
+        0,
+        0,
+        0,
+        288,
+        576
+      ],
+      "roots": {
+        "transfer": 864
+      }
+    },
+    "binary-safe": {
+      "n": 864,
+      "solved": 864,
+      "edits": 618,
+      "noOption": 246,
+      "later": 18,
+      "questions": 932,
+      "hist": [
+        0,
+        800,
+        60,
+        4
+      ],
+      "roots": {
+        "impression": 792,
+        "transfer": 72
+      }
+    }
+  },
+  "expandedOnOriginal": {
+    "n": 576,
+    "questions": 624,
+    "hist": [
+      0,
+      532,
+      40,
+      4
+    ],
+    "wrong": 0
+  },
+  "omitted": {
+    "n": 288,
+    "correct": 286,
+    "wrong": 2,
+    "pending": 0
+  }
+}

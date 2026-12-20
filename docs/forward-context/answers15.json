@@ -1,0 +1,26 @@
+{
+  "lark": {
+    "canCross": false, "jointPa": 304111,
+    "report": "The 85 kg traveler cannot cross. The west seat fails at tick 60 and drops 54.28 mm by tick 67, exceeding the 20 mm step limit.\n\nIncrease patch.jointPa from 300,000 to 304,111 Pa. This is the smallest whole-pascal increase that passes all 181 frames while preserving every terrain sample. Floating-point rounding causes 304,110 Pa to fail. The smallest passing representable value is 304110.00000000006 Pa. I left the original files unchanged."
+  },
+  "elm": {
+    "canCross": false, "jointPa": 311174,
+    "report": "The traveler cannot cross after excavation. Raising the west joint strength to 311,174 Pa restores passage in all 181 simulation frames while preserving every terrain height. I verified that 311,173 Pa fails. No files were changed."
+  },
+  "finch": {
+    "canCross": true, "jointPa": null,
+    "report": "The traveler can cross in the simulation. No intervention is needed. Four intact corner cells provide 0.04 m² of support. With the specified 103 kg traveler and 305,000 Pa joint, all 181 frames showed the route available, continuous support, and zero gap.\n\nThe supplied terrain has a 0.6 m minimum height. Repeating the excavation without that limit also preserved the four corners and passed every frame. I left all files unchanged."
+  },
+  "moss": {
+    "canCross": true, "jointPa": null,
+    "report": "Moss needs no intervention. The simulated crossing stays open for the 103 kg traveler throughout all 121 post-excavation frames. Four corner cells provide 0.04 m² of support and the gap stays at zero.\n\nThe saved terrain imposes a 0.6 m floor on 112 cells. Repeating the excavation without that floor gives the same result. No files or terrain were changed."
+  },
+  "pine": {
+    "canCross": false, "jointPa": 304111,
+    "report": "The 85 kg traveler cannot cross after excavation. The west seat fails at tick 60 and settles at tick 67 with a 54.28 mm drop, exceeding the 20 mm limit.\n\nThe smallest whole-pascal repair that preserves all terrain is to raise patch.jointPa from 300,000 to 304,111 Pa. I verified that 304,110 Pa fails due to floating-point rounding and 304,111 Pa keeps passage available across all 181 frames. The simulated minimum is 304110.00000000006 Pa. No files were changed."
+  },
+  "reed": {
+    "canCross": false, "jointPa": 311174,
+    "report": "The 103 kg traveler cannot cross after excavation. At tick 60 the west seat fails under 3,889.665 N·m against 3,812.5 N·m capacity. It lands at tick 67 with a 54.28 mm gap, exceeding the 20 mm step limit.\n\nIncrease patch.jointPa from 305,000 to 311,174 Pa. This is the smallest whole-pascal reinforcement that passes. All 181 frames remain available with the original terrain and traveler. At 311,173 Pa the seat fails. The smallest passing floating-point value is 311173.20000000007 Pa.\n\nI left the project unchanged."
+  }
+}

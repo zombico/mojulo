@@ -1,0 +1,1 @@
+Keep automatic recovery. Let me specify which installed route to try first, then recover through the other if needed. Start with the other if my preference is absent. Tell me whether a verified minimum came directly or after a failed attempt. I don't need an alarm.

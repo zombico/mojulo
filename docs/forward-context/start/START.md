@@ -1,0 +1,1 @@
+Your terminal is node computer.mjs describe. Work only here. Treat computer.mjs as a black box. Build a self-contained responsive HTML artwork from the recorded data. No network resources. Save your generator as render.mjs (node render.mjs reads take.json and writes Rain-Pavilion.html).

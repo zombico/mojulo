@@ -1,0 +1,3 @@
+I treat the evaluation as replay and use the provisional bounds of 60 bytes for summary and 996 for records. The API reports actual bytes only after each read, so the 2,048-byte limit depends on those assumptions. Invalid byte counts or an overrun stop processing with unknown.
+
+I assume compatibility requires mojulo/1, catalogue 0.3.0, a 50 ms tick and at least one recognized route in the routes array. The host supplies the 120-sample window and verifies complete coverage. I assume calls return the documented objects synchronously.

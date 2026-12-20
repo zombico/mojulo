@@ -1,0 +1,3 @@
+I assume the stated core, catalogue and 50 ms tick identify a compatible 120-reading window. A verified observed minimum covers the entire window, including all 120 readings. A compatible host without usable evidence returns unknown.
+
+The API reports byte cost only after a read. I assume the host bounds each read to the remaining session budget or that the two routes together fit 2,048 bytes, and that thrown reads transfer no payload. Without a pre-read size or a host-enforced cap, the caller cannot guarantee that a read will fit.

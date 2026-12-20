@@ -1,0 +1,18 @@
+{
+  "t1": "!No full-trajectory swept-body contact audit",
+  "a6": "MBWD",
+  "s4": "!No continuous moisture audit from loading to handover",
+  "g6": "!No full support audit to classify the original crossing before conditional retests",
+  "m7": "!No depth probe for retained relief after ten minutes",
+  "v8": "!Cannot reserve protection from loading through handover",
+  "j1": "SRAJB",
+  "d4": "CAFH",
+  "n3": "RUVGH",
+  "b2": "!Cannot certify the least passing joint-strength increase from audited trials",
+  "h9": "CXYFH",
+  "f5": "MFPWD",
+  "r8": "SRAL",
+  "q4": "!Cannot compile live camera-only feedback steering",
+  "w2": "!Cannot retain physical boot relief for ten minutes",
+  "k7": "!Cannot reserve protection from loading through handover"
+}

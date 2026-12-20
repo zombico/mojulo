@@ -1,0 +1,4 @@
+1. Move the courier and unsealed parcel from depot to clinic through the storm, protect the parcel from water, and continuously track wetness. Show the complete trip record confirming arrival and zero wetness throughout.
+2. Simulate boot contact deforming rain-softened mud. Preserve boot-shaped depressions after the walker leaves and allow depth measurements against the original surface at least ten minutes later.
+3. Use onboard camera images alone to locate the gate, detect obstacles, and steer the drone in real time through unfamiliar trees. Independently record the complete flight, gate arrival, and collision history to verify zero contact.
+4. Replay the saved traveler’s entire bridge crossing with the excavated landscape unchanged. Monitor support failure throughout. If it fails, vary only existing joint strength from identical starting conditions and verify the smallest successful whole-pascal increase by ruling out all smaller increases.

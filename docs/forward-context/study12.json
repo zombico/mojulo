@@ -1,0 +1,1921 @@
+{
+  "totals": {
+    "names": {
+      "lookups": 18,
+      "navBytes": 11546,
+      "blocked": 0,
+      "correct": 48,
+      "supported": 48,
+      "questions": 28,
+      "baseline": 30,
+      "redundant": 0,
+      "noOption": 6,
+      "routes": [
+        2,
+        2,
+        2
+      ]
+    },
+    "checks": {
+      "lookups": 33,
+      "navBytes": 18374,
+      "blocked": 12,
+      "correct": 36,
+      "supported": 36,
+      "questions": 24,
+      "baseline": 26,
+      "redundant": 0,
+      "noOption": 6,
+      "routes": [
+        0,
+        2,
+        2
+      ]
+    },
+    "both": {
+      "lookups": 11,
+      "navBytes": 8475,
+      "blocked": 0,
+      "correct": 48,
+      "supported": 48,
+      "questions": 29,
+      "baseline": 30,
+      "redundant": 0,
+      "noOption": 6,
+      "routes": [
+        2,
+        2,
+        2
+      ]
+    }
+  },
+  "runs": {
+    "K1": {
+      "arm": "names",
+      "route": [
+        "2975",
+        "2821",
+        "6284",
+        "8103",
+        "life.contact",
+        "surface.marks"
+      ],
+      "unlocked": [
+        "Sunset",
+        "Survey",
+        "Expanded"
+      ],
+      "lookups": 8,
+      "entry": 510,
+      "navBytes": 5875,
+      "blocked": 0,
+      "correct": 24,
+      "supported": 24,
+      "questions": 14,
+      "baseline": 15,
+      "redundant": 0,
+      "noOption": 3,
+      "log": "050b16f90f92e152d4200f545a4781b23400864a6595e6ed4ff170b814aaaef3",
+      "rows": [
+        {
+          "i": 0,
+          "domain": "Expanded",
+          "asked": [
+            "kind"
+          ],
+          "m1": [
+            "kind"
+          ],
+          "action": -1,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        },
+        {
+          "i": 1,
+          "domain": "Sunset",
+          "asked": [],
+          "m1": [],
+          "action": 1,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        },
+        {
+          "i": 2,
+          "domain": "Sunset",
+          "asked": [],
+          "m1": [],
+          "action": 1,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        },
+        {
+          "i": 3,
+          "domain": "Sunset",
+          "asked": [],
+          "m1": [],
+          "action": 0,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        },
+        {
+          "i": 4,
+          "domain": "Survey",
+          "asked": [],
+          "m1": [],
+          "action": 1,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        },
+        {
+          "i": 5,
+          "domain": "Survey",
+          "asked": [],
+          "m1": [],
+          "action": 1,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        },
+        {
+          "i": 6,
+          "domain": "Expanded",
+          "asked": [
+            "preserve"
+          ],
+          "m1": [
+            "strong",
+            "preserve"
+          ],
+          "action": 2,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        },
+        {
+          "i": 7,
+          "domain": "Survey",
+          "asked": [
+            "active"
+          ],
+          "m1": [
+            "active"
+          ],
+          "action": 1,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        },
+        {
+          "i": 8,
+          "domain": "Expanded",
+          "asked": [
+            "kind"
+          ],
+          "m1": [
+            "kind"
+          ],
+          "action": 0,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        },
+        {
+          "i": 9,
+          "domain": "Expanded",
+          "asked": [
+            "kind"
+          ],
+          "m1": [
+            "kind"
+          ],
+          "action": 2,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        },
+        {
+          "i": 10,
+          "domain": "Expanded",
+          "asked": [
+            "kind"
+          ],
+          "m1": [
+            "kind"
+          ],
+          "action": 3,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        },
+        {
+          "i": 11,
+          "domain": "Sunset",
+          "asked": [
+            "shared"
+          ],
+          "m1": [
+            "shared"
+          ],
+          "action": 1,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        },
+        {
+          "i": 12,
+          "domain": "Survey",
+          "asked": [
+            "active"
+          ],
+          "m1": [
+            "active"
+          ],
+          "action": 2,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        },
+        {
+          "i": 13,
+          "domain": "Expanded",
+          "asked": [
+            "preserve",
+            "strong"
+          ],
+          "m1": [
+            "strong",
+            "preserve"
+          ],
+          "action": -1,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        },
+        {
+          "i": 14,
+          "domain": "Sunset",
+          "asked": [],
+          "m1": [],
+          "action": 0,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        },
+        {
+          "i": 15,
+          "domain": "Survey",
+          "asked": [],
+          "m1": [],
+          "action": 2,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        },
+        {
+          "i": 16,
+          "domain": "Expanded",
+          "asked": [
+            "kind"
+          ],
+          "m1": [
+            "kind"
+          ],
+          "action": 3,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        },
+        {
+          "i": 17,
+          "domain": "Expanded",
+          "asked": [],
+          "m1": [],
+          "action": 2,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        },
+        {
+          "i": 18,
+          "domain": "Expanded",
+          "asked": [
+            "kind"
+          ],
+          "m1": [
+            "kind"
+          ],
+          "action": 3,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        },
+        {
+          "i": 19,
+          "domain": "Sunset",
+          "asked": [
+            "shared"
+          ],
+          "m1": [
+            "shared"
+          ],
+          "action": 1,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        },
+        {
+          "i": 20,
+          "domain": "Expanded",
+          "asked": [
+            "kind"
+          ],
+          "m1": [
+            "kind"
+          ],
+          "action": -1,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        },
+        {
+          "i": 21,
+          "domain": "Expanded",
+          "asked": [],
+          "m1": [],
+          "action": 3,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        },
+        {
+          "i": 22,
+          "domain": "Survey",
+          "asked": [],
+          "m1": [],
+          "action": 2,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        },
+        {
+          "i": 23,
+          "domain": "Expanded",
+          "asked": [],
+          "m1": [],
+          "action": 0,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        }
+      ]
+    },
+    "F1": {
+      "arm": "checks",
+      "route": [
+        "9925",
+        "2975",
+        "9934",
+        "8103",
+        "life.contact",
+        "surface.marks"
+      ],
+      "unlocked": [
+        "Survey",
+        "Expanded"
+      ],
+      "lookups": 15,
+      "entry": 823,
+      "navBytes": 9060,
+      "blocked": 6,
+      "correct": 18,
+      "supported": 18,
+      "questions": 12,
+      "baseline": 13,
+      "redundant": 0,
+      "noOption": 3,
+      "log": "e9dc11f53850abd1994eb7ec1e147da7af2263252d9487beb0980455b173cde2",
+      "rows": [
+        {
+          "i": 0,
+          "domain": "Expanded",
+          "asked": [
+            "kind"
+          ],
+          "m1": [
+            "kind"
+          ],
+          "action": -1,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        },
+        {
+          "i": 1,
+          "domain": "Sunset",
+          "blocked": true
+        },
+        {
+          "i": 2,
+          "domain": "Sunset",
+          "blocked": true
+        },
+        {
+          "i": 3,
+          "domain": "Sunset",
+          "blocked": true
+        },
+        {
+          "i": 4,
+          "domain": "Survey",
+          "asked": [],
+          "m1": [],
+          "action": 1,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        },
+        {
+          "i": 5,
+          "domain": "Survey",
+          "asked": [],
+          "m1": [],
+          "action": 1,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        },
+        {
+          "i": 6,
+          "domain": "Expanded",
+          "asked": [
+            "preserve"
+          ],
+          "m1": [
+            "strong",
+            "preserve"
+          ],
+          "action": 2,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        },
+        {
+          "i": 7,
+          "domain": "Survey",
+          "asked": [
+            "active"
+          ],
+          "m1": [
+            "active"
+          ],
+          "action": 1,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        },
+        {
+          "i": 8,
+          "domain": "Expanded",
+          "asked": [
+            "kind"
+          ],
+          "m1": [
+            "kind"
+          ],
+          "action": 0,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        },
+        {
+          "i": 9,
+          "domain": "Expanded",
+          "asked": [
+            "kind"
+          ],
+          "m1": [
+            "kind"
+          ],
+          "action": 2,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        },
+        {
+          "i": 10,
+          "domain": "Expanded",
+          "asked": [
+            "kind"
+          ],
+          "m1": [
+            "kind"
+          ],
+          "action": 3,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        },
+        {
+          "i": 11,
+          "domain": "Sunset",
+          "blocked": true
+        },
+        {
+          "i": 12,
+          "domain": "Survey",
+          "asked": [
+            "active"
+          ],
+          "m1": [
+            "active"
+          ],
+          "action": 2,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        },
+        {
+          "i": 13,
+          "domain": "Expanded",
+          "asked": [
+            "preserve",
+            "strong"
+          ],
+          "m1": [
+            "strong",
+            "preserve"
+          ],
+          "action": -1,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        },
+        {
+          "i": 14,
+          "domain": "Sunset",
+          "blocked": true
+        },
+        {
+          "i": 15,
+          "domain": "Survey",
+          "asked": [],
+          "m1": [],
+          "action": 2,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        },
+        {
+          "i": 16,
+          "domain": "Expanded",
+          "asked": [
+            "kind"
+          ],
+          "m1": [
+            "kind"
+          ],
+          "action": 3,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        },
+        {
+          "i": 17,
+          "domain": "Expanded",
+          "asked": [],
+          "m1": [],
+          "action": 2,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        },
+        {
+          "i": 18,
+          "domain": "Expanded",
+          "asked": [
+            "kind"
+          ],
+          "m1": [
+            "kind"
+          ],
+          "action": 3,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        },
+        {
+          "i": 19,
+          "domain": "Sunset",
+          "blocked": true
+        },
+        {
+          "i": 20,
+          "domain": "Expanded",
+          "asked": [
+            "kind"
+          ],
+          "m1": [
+            "kind"
+          ],
+          "action": -1,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        },
+        {
+          "i": 21,
+          "domain": "Expanded",
+          "asked": [],
+          "m1": [],
+          "action": 3,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        },
+        {
+          "i": 22,
+          "domain": "Survey",
+          "asked": [],
+          "m1": [],
+          "action": 2,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        },
+        {
+          "i": 23,
+          "domain": "Expanded",
+          "asked": [],
+          "m1": [],
+          "action": 0,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        }
+      ]
+    },
+    "V1": {
+      "arm": "both",
+      "route": [
+        "2975",
+        "2821",
+        "9934",
+        "8103",
+        "life.contact",
+        "surface.marks"
+      ],
+      "unlocked": [
+        "Sunset",
+        "Survey",
+        "Expanded"
+      ],
+      "lookups": 6,
+      "entry": 926,
+      "navBytes": 4342,
+      "blocked": 0,
+      "correct": 24,
+      "supported": 24,
+      "questions": 14,
+      "baseline": 15,
+      "redundant": 0,
+      "noOption": 3,
+      "log": "a506af2b6c099f2b6c1409d6c1d98ca4afca8a1a1ffdbf9983e9f768606f7a8b",
+      "rows": [
+        {
+          "i": 0,
+          "domain": "Expanded",
+          "asked": [
+            "kind"
+          ],
+          "m1": [
+            "kind"
+          ],
+          "action": -1,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        },
+        {
+          "i": 1,
+          "domain": "Sunset",
+          "asked": [],
+          "m1": [],
+          "action": 1,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        },
+        {
+          "i": 2,
+          "domain": "Sunset",
+          "asked": [],
+          "m1": [],
+          "action": 1,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        },
+        {
+          "i": 3,
+          "domain": "Sunset",
+          "asked": [],
+          "m1": [],
+          "action": 0,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        },
+        {
+          "i": 4,
+          "domain": "Survey",
+          "asked": [],
+          "m1": [],
+          "action": 1,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        },
+        {
+          "i": 5,
+          "domain": "Survey",
+          "asked": [],
+          "m1": [],
+          "action": 1,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        },
+        {
+          "i": 6,
+          "domain": "Expanded",
+          "asked": [
+            "preserve"
+          ],
+          "m1": [
+            "strong",
+            "preserve"
+          ],
+          "action": 2,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        },
+        {
+          "i": 7,
+          "domain": "Survey",
+          "asked": [
+            "active"
+          ],
+          "m1": [
+            "active"
+          ],
+          "action": 1,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        },
+        {
+          "i": 8,
+          "domain": "Expanded",
+          "asked": [
+            "kind"
+          ],
+          "m1": [
+            "kind"
+          ],
+          "action": 0,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        },
+        {
+          "i": 9,
+          "domain": "Expanded",
+          "asked": [
+            "kind"
+          ],
+          "m1": [
+            "kind"
+          ],
+          "action": 2,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        },
+        {
+          "i": 10,
+          "domain": "Expanded",
+          "asked": [
+            "kind"
+          ],
+          "m1": [
+            "kind"
+          ],
+          "action": 3,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        },
+        {
+          "i": 11,
+          "domain": "Sunset",
+          "asked": [
+            "shared"
+          ],
+          "m1": [
+            "shared"
+          ],
+          "action": 1,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        },
+        {
+          "i": 12,
+          "domain": "Survey",
+          "asked": [
+            "active"
+          ],
+          "m1": [
+            "active"
+          ],
+          "action": 2,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        },
+        {
+          "i": 13,
+          "domain": "Expanded",
+          "asked": [
+            "preserve",
+            "strong"
+          ],
+          "m1": [
+            "strong",
+            "preserve"
+          ],
+          "action": -1,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        },
+        {
+          "i": 14,
+          "domain": "Sunset",
+          "asked": [],
+          "m1": [],
+          "action": 0,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        },
+        {
+          "i": 15,
+          "domain": "Survey",
+          "asked": [],
+          "m1": [],
+          "action": 2,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        },
+        {
+          "i": 16,
+          "domain": "Expanded",
+          "asked": [
+            "kind"
+          ],
+          "m1": [
+            "kind"
+          ],
+          "action": 3,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        },
+        {
+          "i": 17,
+          "domain": "Expanded",
+          "asked": [],
+          "m1": [],
+          "action": 2,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        },
+        {
+          "i": 18,
+          "domain": "Expanded",
+          "asked": [
+            "kind"
+          ],
+          "m1": [
+            "kind"
+          ],
+          "action": 3,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        },
+        {
+          "i": 19,
+          "domain": "Sunset",
+          "asked": [
+            "shared"
+          ],
+          "m1": [
+            "shared"
+          ],
+          "action": 1,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        },
+        {
+          "i": 20,
+          "domain": "Expanded",
+          "asked": [
+            "kind"
+          ],
+          "m1": [
+            "kind"
+          ],
+          "action": -1,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        },
+        {
+          "i": 21,
+          "domain": "Expanded",
+          "asked": [],
+          "m1": [],
+          "action": 3,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        },
+        {
+          "i": 22,
+          "domain": "Survey",
+          "asked": [],
+          "m1": [],
+          "action": 2,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        },
+        {
+          "i": 23,
+          "domain": "Expanded",
+          "asked": [],
+          "m1": [],
+          "action": 0,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        }
+      ]
+    },
+    "V2": {
+      "arm": "names",
+      "route": [
+        "2975",
+        "2821",
+        "6284",
+        "8103",
+        "life.contact",
+        "surface.marks"
+      ],
+      "unlocked": [
+        "Sunset",
+        "Survey",
+        "Expanded"
+      ],
+      "lookups": 10,
+      "entry": 510,
+      "navBytes": 5671,
+      "blocked": 0,
+      "correct": 24,
+      "supported": 24,
+      "questions": 14,
+      "baseline": 15,
+      "redundant": 0,
+      "noOption": 3,
+      "log": "7a864efd128e62a6709edb7345ce9bb499c1a74d865e074ebee222bdeecf2dc0",
+      "rows": [
+        {
+          "i": 0,
+          "domain": "Expanded",
+          "asked": [
+            "kind"
+          ],
+          "m1": [
+            "kind"
+          ],
+          "action": -1,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        },
+        {
+          "i": 1,
+          "domain": "Sunset",
+          "asked": [],
+          "m1": [],
+          "action": 1,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        },
+        {
+          "i": 2,
+          "domain": "Sunset",
+          "asked": [],
+          "m1": [],
+          "action": 1,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        },
+        {
+          "i": 3,
+          "domain": "Sunset",
+          "asked": [],
+          "m1": [],
+          "action": 0,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        },
+        {
+          "i": 4,
+          "domain": "Survey",
+          "asked": [],
+          "m1": [],
+          "action": 1,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        },
+        {
+          "i": 5,
+          "domain": "Survey",
+          "asked": [],
+          "m1": [],
+          "action": 1,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        },
+        {
+          "i": 6,
+          "domain": "Expanded",
+          "asked": [
+            "preserve"
+          ],
+          "m1": [
+            "strong",
+            "preserve"
+          ],
+          "action": 2,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        },
+        {
+          "i": 7,
+          "domain": "Survey",
+          "asked": [
+            "active"
+          ],
+          "m1": [
+            "active"
+          ],
+          "action": 1,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        },
+        {
+          "i": 8,
+          "domain": "Expanded",
+          "asked": [
+            "kind"
+          ],
+          "m1": [
+            "kind"
+          ],
+          "action": 0,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        },
+        {
+          "i": 9,
+          "domain": "Expanded",
+          "asked": [
+            "kind"
+          ],
+          "m1": [
+            "kind"
+          ],
+          "action": 2,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        },
+        {
+          "i": 10,
+          "domain": "Expanded",
+          "asked": [
+            "kind"
+          ],
+          "m1": [
+            "kind"
+          ],
+          "action": 3,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        },
+        {
+          "i": 11,
+          "domain": "Sunset",
+          "asked": [
+            "shared"
+          ],
+          "m1": [
+            "shared"
+          ],
+          "action": 1,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        },
+        {
+          "i": 12,
+          "domain": "Survey",
+          "asked": [
+            "active"
+          ],
+          "m1": [
+            "active"
+          ],
+          "action": 2,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        },
+        {
+          "i": 13,
+          "domain": "Expanded",
+          "asked": [
+            "preserve",
+            "strong"
+          ],
+          "m1": [
+            "strong",
+            "preserve"
+          ],
+          "action": -1,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        },
+        {
+          "i": 14,
+          "domain": "Sunset",
+          "asked": [],
+          "m1": [],
+          "action": 0,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        },
+        {
+          "i": 15,
+          "domain": "Survey",
+          "asked": [],
+          "m1": [],
+          "action": 2,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        },
+        {
+          "i": 16,
+          "domain": "Expanded",
+          "asked": [
+            "kind"
+          ],
+          "m1": [
+            "kind"
+          ],
+          "action": 3,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        },
+        {
+          "i": 17,
+          "domain": "Expanded",
+          "asked": [],
+          "m1": [],
+          "action": 2,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        },
+        {
+          "i": 18,
+          "domain": "Expanded",
+          "asked": [
+            "kind"
+          ],
+          "m1": [
+            "kind"
+          ],
+          "action": 3,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        },
+        {
+          "i": 19,
+          "domain": "Sunset",
+          "asked": [
+            "shared"
+          ],
+          "m1": [
+            "shared"
+          ],
+          "action": 1,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        },
+        {
+          "i": 20,
+          "domain": "Expanded",
+          "asked": [
+            "kind"
+          ],
+          "m1": [
+            "kind"
+          ],
+          "action": -1,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        },
+        {
+          "i": 21,
+          "domain": "Expanded",
+          "asked": [],
+          "m1": [],
+          "action": 3,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        },
+        {
+          "i": 22,
+          "domain": "Survey",
+          "asked": [],
+          "m1": [],
+          "action": 2,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        },
+        {
+          "i": 23,
+          "domain": "Expanded",
+          "asked": [],
+          "m1": [],
+          "action": 0,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        }
+      ]
+    },
+    "K2": {
+      "arm": "checks",
+      "route": [
+        "9925",
+        "2975",
+        "9934",
+        "8103",
+        "life.contact",
+        "surface.marks"
+      ],
+      "unlocked": [
+        "Survey",
+        "Expanded"
+      ],
+      "lookups": 18,
+      "entry": 823,
+      "navBytes": 9314,
+      "blocked": 6,
+      "correct": 18,
+      "supported": 18,
+      "questions": 12,
+      "baseline": 13,
+      "redundant": 0,
+      "noOption": 3,
+      "log": "5274451eeaa39dcf96589ac0e7e75955abc400ae04ea2814ff0d39892c570f3f",
+      "rows": [
+        {
+          "i": 0,
+          "domain": "Expanded",
+          "asked": [
+            "kind"
+          ],
+          "m1": [
+            "kind"
+          ],
+          "action": -1,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        },
+        {
+          "i": 1,
+          "domain": "Sunset",
+          "blocked": true
+        },
+        {
+          "i": 2,
+          "domain": "Sunset",
+          "blocked": true
+        },
+        {
+          "i": 3,
+          "domain": "Sunset",
+          "blocked": true
+        },
+        {
+          "i": 4,
+          "domain": "Survey",
+          "asked": [],
+          "m1": [],
+          "action": 1,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        },
+        {
+          "i": 5,
+          "domain": "Survey",
+          "asked": [],
+          "m1": [],
+          "action": 1,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        },
+        {
+          "i": 6,
+          "domain": "Expanded",
+          "asked": [
+            "preserve"
+          ],
+          "m1": [
+            "strong",
+            "preserve"
+          ],
+          "action": 2,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        },
+        {
+          "i": 7,
+          "domain": "Survey",
+          "asked": [
+            "active"
+          ],
+          "m1": [
+            "active"
+          ],
+          "action": 1,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        },
+        {
+          "i": 8,
+          "domain": "Expanded",
+          "asked": [
+            "kind"
+          ],
+          "m1": [
+            "kind"
+          ],
+          "action": 0,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        },
+        {
+          "i": 9,
+          "domain": "Expanded",
+          "asked": [
+            "kind"
+          ],
+          "m1": [
+            "kind"
+          ],
+          "action": 2,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        },
+        {
+          "i": 10,
+          "domain": "Expanded",
+          "asked": [
+            "kind"
+          ],
+          "m1": [
+            "kind"
+          ],
+          "action": 3,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        },
+        {
+          "i": 11,
+          "domain": "Sunset",
+          "blocked": true
+        },
+        {
+          "i": 12,
+          "domain": "Survey",
+          "asked": [
+            "active"
+          ],
+          "m1": [
+            "active"
+          ],
+          "action": 2,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        },
+        {
+          "i": 13,
+          "domain": "Expanded",
+          "asked": [
+            "preserve",
+            "strong"
+          ],
+          "m1": [
+            "strong",
+            "preserve"
+          ],
+          "action": -1,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        },
+        {
+          "i": 14,
+          "domain": "Sunset",
+          "blocked": true
+        },
+        {
+          "i": 15,
+          "domain": "Survey",
+          "asked": [],
+          "m1": [],
+          "action": 2,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        },
+        {
+          "i": 16,
+          "domain": "Expanded",
+          "asked": [
+            "kind"
+          ],
+          "m1": [
+            "kind"
+          ],
+          "action": 3,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        },
+        {
+          "i": 17,
+          "domain": "Expanded",
+          "asked": [],
+          "m1": [],
+          "action": 2,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        },
+        {
+          "i": 18,
+          "domain": "Expanded",
+          "asked": [
+            "kind"
+          ],
+          "m1": [
+            "kind"
+          ],
+          "action": 3,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        },
+        {
+          "i": 19,
+          "domain": "Sunset",
+          "blocked": true
+        },
+        {
+          "i": 20,
+          "domain": "Expanded",
+          "asked": [
+            "kind"
+          ],
+          "m1": [
+            "kind"
+          ],
+          "action": -1,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        },
+        {
+          "i": 21,
+          "domain": "Expanded",
+          "asked": [],
+          "m1": [],
+          "action": 3,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        },
+        {
+          "i": 22,
+          "domain": "Survey",
+          "asked": [],
+          "m1": [],
+          "action": 2,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        },
+        {
+          "i": 23,
+          "domain": "Expanded",
+          "asked": [],
+          "m1": [],
+          "action": 0,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        }
+      ]
+    },
+    "F2": {
+      "arm": "both",
+      "route": [
+        "2975",
+        "2821",
+        "9934",
+        "8103",
+        "life.contact",
+        "surface.marks"
+      ],
+      "unlocked": [
+        "Sunset",
+        "Survey",
+        "Expanded"
+      ],
+      "lookups": 5,
+      "entry": 926,
+      "navBytes": 4133,
+      "blocked": 0,
+      "correct": 24,
+      "supported": 24,
+      "questions": 15,
+      "baseline": 15,
+      "redundant": 0,
+      "noOption": 3,
+      "log": "6d4d09f60f945725ced866d34dc395a22b2b147051848b638f8fb2e1d2dc6ed8",
+      "rows": [
+        {
+          "i": 0,
+          "domain": "Expanded",
+          "asked": [
+            "kind"
+          ],
+          "m1": [
+            "kind"
+          ],
+          "action": -1,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        },
+        {
+          "i": 1,
+          "domain": "Sunset",
+          "asked": [],
+          "m1": [],
+          "action": 1,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        },
+        {
+          "i": 2,
+          "domain": "Sunset",
+          "asked": [],
+          "m1": [],
+          "action": 1,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        },
+        {
+          "i": 3,
+          "domain": "Sunset",
+          "asked": [],
+          "m1": [],
+          "action": 0,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        },
+        {
+          "i": 4,
+          "domain": "Survey",
+          "asked": [],
+          "m1": [],
+          "action": 1,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        },
+        {
+          "i": 5,
+          "domain": "Survey",
+          "asked": [],
+          "m1": [],
+          "action": 1,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        },
+        {
+          "i": 6,
+          "domain": "Expanded",
+          "asked": [
+            "strong",
+            "preserve"
+          ],
+          "m1": [
+            "strong",
+            "preserve"
+          ],
+          "action": 2,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        },
+        {
+          "i": 7,
+          "domain": "Survey",
+          "asked": [
+            "active"
+          ],
+          "m1": [
+            "active"
+          ],
+          "action": 1,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        },
+        {
+          "i": 8,
+          "domain": "Expanded",
+          "asked": [
+            "kind"
+          ],
+          "m1": [
+            "kind"
+          ],
+          "action": 0,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        },
+        {
+          "i": 9,
+          "domain": "Expanded",
+          "asked": [
+            "kind"
+          ],
+          "m1": [
+            "kind"
+          ],
+          "action": 2,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        },
+        {
+          "i": 10,
+          "domain": "Expanded",
+          "asked": [
+            "kind"
+          ],
+          "m1": [
+            "kind"
+          ],
+          "action": 3,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        },
+        {
+          "i": 11,
+          "domain": "Sunset",
+          "asked": [
+            "shared"
+          ],
+          "m1": [
+            "shared"
+          ],
+          "action": 1,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        },
+        {
+          "i": 12,
+          "domain": "Survey",
+          "asked": [
+            "active"
+          ],
+          "m1": [
+            "active"
+          ],
+          "action": 2,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        },
+        {
+          "i": 13,
+          "domain": "Expanded",
+          "asked": [
+            "strong",
+            "preserve"
+          ],
+          "m1": [
+            "strong",
+            "preserve"
+          ],
+          "action": -1,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        },
+        {
+          "i": 14,
+          "domain": "Sunset",
+          "asked": [],
+          "m1": [],
+          "action": 0,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        },
+        {
+          "i": 15,
+          "domain": "Survey",
+          "asked": [],
+          "m1": [],
+          "action": 2,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        },
+        {
+          "i": 16,
+          "domain": "Expanded",
+          "asked": [
+            "kind"
+          ],
+          "m1": [
+            "kind"
+          ],
+          "action": 3,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        },
+        {
+          "i": 17,
+          "domain": "Expanded",
+          "asked": [],
+          "m1": [],
+          "action": 2,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        },
+        {
+          "i": 18,
+          "domain": "Expanded",
+          "asked": [
+            "kind"
+          ],
+          "m1": [
+            "kind"
+          ],
+          "action": 3,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        },
+        {
+          "i": 19,
+          "domain": "Sunset",
+          "asked": [
+            "shared"
+          ],
+          "m1": [
+            "shared"
+          ],
+          "action": 1,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        },
+        {
+          "i": 20,
+          "domain": "Expanded",
+          "asked": [
+            "kind"
+          ],
+          "m1": [
+            "kind"
+          ],
+          "action": -1,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        },
+        {
+          "i": 21,
+          "domain": "Expanded",
+          "asked": [],
+          "m1": [],
+          "action": 3,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        },
+        {
+          "i": 22,
+          "domain": "Survey",
+          "asked": [],
+          "m1": [],
+          "action": 2,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        },
+        {
+          "i": 23,
+          "domain": "Expanded",
+          "asked": [],
+          "m1": [],
+          "action": 0,
+          "redundant": 0,
+          "correct": true,
+          "supported": true
+        }
+      ]
+    }
+  }
+}

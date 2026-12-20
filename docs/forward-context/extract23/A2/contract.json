@@ -1,0 +1,49 @@
+{
+  "scope": "Partial reconstruction of synchronous watch(api)",
+  "specified": {
+    "core": "mojulo/1",
+    "catalogue": "0.3.0",
+    "samplesPerWindow": 120,
+    "routesUnordered": true,
+    "readFields": ["status", "min", "verified", "bytes"],
+    "states": ["alert", "clear", "unsupported", "unknown"],
+    "minType": ["number", "null"],
+    "callTimePolicyOverrides": false
+  },
+  "observations": {
+    "initialOperation": "describe",
+    "descriptorValuesRecorded": false,
+    "allReadStatuses": ["observed"],
+    "receipts": [
+      {"turns":[1,2],"reads":[{"route":"summary","min":72,"verified":true}],"bytesPerTurn":60,"answer":{"state":"alert","min":72}},
+      {"turns":[3],"reads":[],"bytesPerTurn":0,"answer":{"state":"unsupported","min":null}},
+      {"turns":[4],"reads":[{"route":"records","min":72,"verified":true}],"bytesPerTurn":996,"answer":{"state":"alert","min":72}},
+      {"turns":[5],"reads":[{"route":"summary","min":97,"verified":false},{"route":"records","min":72,"verified":true}],"bytesPerTurn":1056,"answer":{"state":"alert","min":72}}
+    ]
+  },
+  "assumptions": {
+    "independentSessions": true,
+    "describeCount": 1,
+    "compatibility": {
+      "requireExactFamilyCoreAndCatalogue": true,
+      "requireAnyInstalled": ["summary","records"],
+      "applyTickMsFilter": false,
+      "failure": {"state":"unsupported","min":null,"readCount":0}
+    },
+    "selection": {
+      "installedOnly": true,
+      "priority": ["summary","records"],
+      "maxAttemptsPerRoute": 1,
+      "acceptAllRequired": {"status":"observed","verified":true,"minType":"finite number"},
+      "onRejection":"discard and advance",
+      "onAcceptance":"stop and classify",
+      "exhausted":{"state":"unknown","min":null}
+    },
+    "classification": {
+      "observedExampleGeneralizedToAllSessions":{"min":72,"state":"alert"},
+      "provisionalOtherValues":{"state":"unknown","minSource":"accepted measurement"},
+      "originalPolicyRecovered":false
+    }
+  },
+  "unresolved": ["tickMs compatibility","reason for turn 3","route availability at turn 4","alert threshold and comparison","clear conditions","units","handling of inconclusive reads beyond turn 5"]
+}

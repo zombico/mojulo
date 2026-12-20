@@ -1,0 +1,36 @@
+{
+ "schema":"mojulo-capabilities/1",
+ "revision":"0.2.0",
+ "scope":"Study 19 contact bed candidate",
+ "core":"mojulo/1",
+ "join":{"core":"value.core","offered":"value.profiles","address":"value.resource.address","fields":"value.resource.fields","clock":"value.resource.tickMs","limit":"value.resource.maxTicks"},
+ "addressProfile":"bed/1",
+ "profiles":{
+  "bed/1":{"requires":[],"provides":["cell.index.xz","soil.fixture"],"excludes":["surface.observation"]},
+  "clock/1":{"requires":[],"provides":["advance.ticks","tick.observation"],"excludes":["plastic.retention.guarantee"]},
+  "edit/1":{"requires":[],"provides":["atomic.batch"],"excludes":["physical.outcome.evidence"]},
+  "bytes/1":{"requires":[],"provides":["meter.json.payload"],"bindArguments":["budget"],"excludes":["model.context.bound"]},
+  "height/1":{"requires":[],"provides":["solid.height.observation"],"excludes":["water.depth"],"witnesses":["datum/1"]},
+  "contact/1":{"requires":[],"provides":["contact.area"],"excludes":["applied.force"],"witnesses":["patch/1"]},
+  "load/1":{"requires":["contact/1"],"provides":["normal.force","pressure"],"excludes":["solid.displacement.guarantee"],"witnesses":["pressure/1"]},
+  "yield/1":{"requires":["load/1"],"provides":["solid.displacement.above.yield"],"excludes":["plastic.retention.guarantee"],"witnesses":["compression/1"]},
+  "retention/1":{"requires":["yield/1"],"provides":["residual.displacement.fixture.600s"],"excludes":["arbitrary.duration","arbitrary.substrate"],"witnesses":["residual/1"]}
+ },
+ "operations":{
+  "height":{"op":"READ","field":"heightM","requires":["height/1"],"inputs":["cell.index.xz"],"effects":[],"evidence":["solid.height.m.at.cell.revision"]},
+  "patch":{"op":"APPLY","action":"patch","requires":["edit/1","contact/1"],"inputs":["unique.cells","unloaded","expected.revision"],"effects":["replace.contact.area","publish.revision"],"evidence":["transaction.committed"]},
+  "contact":{"op":"READ","field":"contact","requires":["contact/1"],"inputs":["cell.index.xz"],"effects":[],"evidence":["contact.membership"]},
+  "load":{"op":"APPLY","action":"load","requires":["edit/1","load/1"],"inputs":["contact.area","force.N","expected.revision"],"effects":["set.normal.force","publish.revision"],"evidence":["transaction.committed"]},
+  "pressure":{"op":"READ","field":"pressurePa","requires":["load/1"],"inputs":["cell.index.xz"],"effects":[],"evidence":["local.pressure.Pa"]},
+  "wait":{"op":"ADVANCE","requires":["clock/1"],"inputs":["ticks","expected.revision"],"effects":["advance.world.time","publish.revision"],"evidence":["transaction.committed"]},
+  "tick":{"op":"READ","field":"tick","requires":["clock/1"],"inputs":["cell.index.xz"],"effects":[],"evidence":["tick.at.revision"]}
+ },
+ "witnesses":{
+  "datum/1":{"operations":["height"],"initialHeightM":0},
+  "patch/1":{"operations":["patch","contact"],"inside":true,"outside":false},
+  "pressure/1":{"operations":["patch","load","pressure"],"pressure":"forceN / (cellCount * cellM^2)"},
+  "compression/1":{"operations":["height","patch","load","wait"],"requires":["yield/1"],"pressurePa":40000,"durationTicks":20,"minDepthM":0.004},
+  "residual/1":{"operations":["height","patch","load","wait","tick","pressure"],"requires":["retention/1"],"pressurePa":40000,"durationTicks":20,"releaseN":0,"afterReleaseTicks":12000,"minDepthM":0.003,"minOverlap":0.95,"maxOutsideDepthM":0.0005,"controlN":0}
+ },
+ "semantics":{"requires":"All listed profiles plus their transitive dependencies and the address profile. Bind explicitly.","excludes":"Not implied by this profile alone.","effects":"A write receipt does not establish its intended physical consequence."}
+}

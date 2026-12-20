@@ -1,0 +1,1 @@
+Monitor each window as cheaply as possible. If something appears suspicious, investigate it thoroughly. Recover automatically when a provider proves unreliable. Alert me only on verified evidence.

@@ -1,0 +1,59 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Study 14 · The west seat</title>
+<style>
+*{box-sizing:border-box} body{max-width:970px;margin:auto;padding:4vw;color:#203c37;background:#f7f5ed;font:16px/1.5 system-ui} h1{font:clamp(32px,5vw,54px)/1.07 Georgia;margin:12px 0}small{font:600 12px monospace;letter-spacing:1px}nav,.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}button{font:inherit;font-size:14px;background:transparent;color:inherit;border:1px solid #95a6a2;border-radius:6px;padding:8px 12px;cursor:pointer}button[aria-pressed=true],#play{background:#20483e;color:white}svg{width:100%;display:block;margin:16px 0;background:#e3ede8;border-radius:10px}input{flex:1;min-width:100px;accent-color:#216a56}#time{font:15px monospace}section{margin-top:22px;border-block:1px solid #b5c1b9;padding:14px 0;display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}b{display:block;font-size:22px}p{max-width:760px}footer{font-size:13px;color:#536860}
+</style>
+<small>MOJULO / STUDY 14 &nbsp; · &nbsp; SITE 48 DISTANCE</small>
+<h1>When does the crossing fail?</h1>
+<p>The approach roads stay fixed. Compare the same west seat under four conditions, then step from tick 60 to 61 to see when it first moves.</p>
+<nav id="controls"></nav>
+<svg viewBox="0 0 800 315" role="img" aria-label="Side section of the fixed anchor, slab and ground beneath the west seat">
+<defs><pattern id="rock" width="18" height="10" patternUnits="userSpaceOnUse"><rect width="18" height="10" fill="#415650"/><path d="M0 9H18 M9 0V9" stroke="#59716b"/></pattern></defs>
+<rect width="800" y="208.134" height="107" fill="url(#rock)"/>
+<rect id="soil" x="300" width="210" fill="#b07a4f"/>
+<path d="M0 92H300V208.134H0Z" fill="#516a64"/>
+<path d="M510 92H800V132H510Z" fill="#6f8980"/>
+<rect id="seat" x="300" width="210" height="40" fill="#cd6338"/>
+<path d="M0 92H800" stroke="#233c39" stroke-dasharray="5 6" fill="none"/>
+<g fill="white" font-size="18"><text x="50" y="189">Fixed anchor</text><text x="590" y="118">Deck datum</text><text x="345" y="294">Rock layer</text><text id="label" x="355">West seat</text></g>
+<g id="load"><path d="M405 -34V-4m-8 -9 8 9 8 -9" stroke="#203c37" stroke-width="3" fill="none"/><text x="405" y="-43" text-anchor="middle" font-size="19">85 kg</text></g>
+<text id="state" x="30" y="40" font-size="20" font-weight="600"></text>
+</svg>
+<div class="tools"><button id="play">Replay</button><button id="edit">Tick 60</button><button id="next">+1 tick</button><input aria-label="Simulation tick" id="slider" type="range" min="0" max="180" value="77"><span id="time"></span></div>
+<section><div>Seat drop<b id="drop"></b></div><div>Bearing area<b id="area"></b></div><div>85 kg check<b id="proof"></b></div><div>Joint strength<b id="joint"></b></div></section>
+<p id="note"></p>
+<footer>Recorded Earth simulation · 60 ticks/s · 3 seconds. Schematic section, dimensions exaggerated. The arrow tracks the participant’s foot height. The 85 kg check evaluates the current terrain separately. This model tests a single seat and does not certify a structure.</footer>
+<script>
+const records=DATA14;
+const el=id=>document.getElementById(id);
+let choice=2,tick=77,frame=0;
+function render(){
+ const {params,frames,result:r}=records[choice], [seat,soil,ok,feet]=frames[tick],top=92+210*(1-seat),ground=132+210*(1-soil);
+ el('seat').setAttribute('y',top);el('label').setAttribute('y',top+26);
+ el('soil').setAttribute('y',ground);el('soil').setAttribute('height',208.134-ground);
+ el('load').style.display=feet===null?'none':'block';el('load').setAttribute('transform','translate(0 '+(92+210*(1.25-feet))+')');
+ el('time').textContent=tick+' / 180';el('slider').value=tick;
+ el('drop').textContent=((1-seat)*1000).toFixed(1)+' mm';
+ el('area').textContent=(tick<60?1.2:r.area).toFixed(2)+' m²';
+ el('joint').textContent=params[2]+' kPa';
+ el('proof').textContent=tick<60||r.proof85?'Pass':'Fail';
+ el('state').textContent=ok?'Seat holds':tick===60?'Support lost':tick<r.landing?'Falling':'Landed · route closed';
+ el('note').textContent=tick<60?'Before the intervention, the ground supports the entire seat.':[
+ 'The intact ground carries the loaded seat.',
+ 'The empty seat stays in place. The separate 85 kg check fails.',
+ 'At tick 60 the joint fails. At 61 the slab begins to move. Landing at 77 does not reopen the route.',
+ 'The same excavation and participant now leave the seat in place. Only joint strength changed.'
+ ][choice];
+ [...el('controls').children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===choice)));
+}
+function stop(){cancelAnimationFrame(frame);frame=0;el('play').textContent='Replay'}
+function seek(n){stop();tick=n;render()}
+for(const [i,name] of ['Intact · 85 kg','Cut · empty','Cut · 85 kg','Reinforced · 85 kg'].entries()){
+ const b=document.createElement('button');b.textContent=name;b.onclick=()=>{choice=i;seek(tick)};el('controls').append(b)
+}
+el('edit').onclick=()=>seek(60);el('next').onclick=()=>seek(Math.min(180,tick+1));el('slider').oninput=e=>seek(+e.target.value);
+el('play').onclick=()=>{if(frame){stop();return}const start=performance.now();el('play').textContent='Pause';
+ function step(now){tick=Math.max(0,Math.min(180,Math.floor((now-start)*.06)));render();if(tick<180)frame=requestAnimationFrame(step);else stop()}
+ step(start)};
+render();
+</script></html>

@@ -1,0 +1,1 @@
+Keep the ability to spot misleading results. Audit every installed route, even after a good answer. Identify the routes that returned a number contradicted by independent verification, versus those that could not give a complete reading. Report the audit without selecting a minimum.

@@ -1,0 +1,1 @@
+Implement this Skill in operator.mjs using api.txt. Submit your first implementation without running it or requesting feedback. No imports, external sources or other files.

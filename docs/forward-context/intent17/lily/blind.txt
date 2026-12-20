@@ -1,0 +1,4 @@
+1. Move the courier and unsealed parcel from depot to clinic through the storm, protect the parcel from water, and continuously track wetness. Show a time-stamped record covering the entire trip and confirming arrival.
+2. Model rain-softened ground that deforms under boot contact and retains boot-shaped impressions. Allow depth measurements against the original surface and verify the dents remain ten minutes after departure.
+3. Use only onboard camera images to detect trunks, locate the gate, and adjust flight in real time through unfamiliar terrain. Independently log contacts throughout the flight and confirm arrival with zero collisions.
+4. Replay the saved traveler’s full bridge crossing on the excavated bank while monitoring support failures. If support fails, vary only existing joint strength and verify the smallest whole-pascal increase permitting a complete crossing, ruling out every smaller increase.

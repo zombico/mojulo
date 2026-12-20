@@ -1,0 +1,4 @@
+1. Move the courier and unsealed parcel from depot to clinic through the storm. Protect the parcel from water, track wetness throughout the trip, and show a time-stamped record confirming dry delivery.
+2. Model rain-softened ground that deforms under each boot and retains the tread and outline after unloading. Allow depth measurements against the original surface at least ten minutes after departure.
+3. Use onboard camera images alone to locate trunks and guide the drone toward the far gate. Update steering in flight and independently record contacts and gate arrival to verify a collision-free flight.
+4. Restore the excavated save and test support under the traveler throughout the crossing. If support fails, replay from identical conditions, varying only existing joint strength. Verify the smallest successful whole-pascal increase by ruling out all smaller increases.

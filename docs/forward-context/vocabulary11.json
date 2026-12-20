@@ -1,0 +1,65 @@
+[
+  {
+    "text": "parcel",
+    "target": 2821,
+    "total": 0,
+    "rank": null,
+    "first": null
+  },
+  {
+    "text": "delivery",
+    "target": 2821,
+    "total": 9,
+    "rank": null,
+    "first": "control/changelog/1226/1214/delivery-clock.md"
+  },
+  {
+    "text": "sunset post",
+    "target": 2821,
+    "total": 2,
+    "rank": null,
+    "first": "docs/images/study-27-sunset-post.jpg"
+  },
+  {
+    "text": "errand",
+    "target": 2821,
+    "total": 6,
+    "rank": 1,
+    "first": "control/lib/graph/game/errand-mechanics.js"
+  },
+  {
+    "text": "delayed events",
+    "target": 8103,
+    "total": 7,
+    "rank": null,
+    "first": "control/lib/graph/beats/mechanic-events.fixture.js"
+  },
+  {
+    "text": "radio",
+    "target": 8103,
+    "total": 0,
+    "rank": null,
+    "first": null
+  },
+  {
+    "text": "reminder",
+    "target": 8103,
+    "total": 0,
+    "rank": null,
+    "first": null
+  },
+  {
+    "text": "survey",
+    "target": 8103,
+    "total": 15,
+    "rank": null,
+    "first": "control/lib/graph/assault-frame/survey-cast.json"
+  },
+  {
+    "text": "event bus",
+    "target": 8103,
+    "total": 10,
+    "rank": 1,
+    "first": "control/lib/graph/worlds/event-bus.js"
+  }
+]

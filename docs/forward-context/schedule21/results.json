@@ -1,0 +1,6398 @@
+{
+  "clean": {
+    "serial": {
+      "time": 22,
+      "peak": 3,
+      "busy": 22,
+      "log": [
+        {
+          "id": "A.summary.read",
+          "after": [],
+          "lane": 0,
+          "space": 1,
+          "start": 0,
+          "end": 2,
+          "lock": "A"
+        },
+        {
+          "id": "B.summary.read",
+          "after": [],
+          "lane": 0,
+          "space": 1,
+          "start": 2,
+          "end": 4,
+          "lock": "B"
+        },
+        {
+          "id": "A.summary.check",
+          "after": [
+            "A.summary.read"
+          ],
+          "lane": 0,
+          "space": 1,
+          "start": 4,
+          "end": 5,
+          "lock": null
+        },
+        {
+          "id": "A.records.read",
+          "skipped": true,
+          "at": 5
+        },
+        {
+          "id": "A.records.check",
+          "skipped": true,
+          "at": 5
+        },
+        {
+          "id": "B.summary.check",
+          "after": [
+            "B.summary.read"
+          ],
+          "lane": 0,
+          "space": 1,
+          "start": 5,
+          "end": 6,
+          "lock": null
+        },
+        {
+          "id": "B.records.read",
+          "skipped": true,
+          "at": 6
+        },
+        {
+          "id": "B.records.check",
+          "skipped": true,
+          "at": 6
+        },
+        {
+          "id": "C.records.read",
+          "after": [],
+          "lane": 0,
+          "space": 3,
+          "start": 6,
+          "end": 11,
+          "lock": "C"
+        },
+        {
+          "id": "C.records.check",
+          "after": [
+            "C.records.read"
+          ],
+          "lane": 0,
+          "space": 2,
+          "start": 11,
+          "end": 14,
+          "lock": null
+        },
+        {
+          "id": "D.summary.read",
+          "after": [],
+          "lane": 0,
+          "space": 1,
+          "start": 14,
+          "end": 16,
+          "lock": "D"
+        },
+        {
+          "id": "D.summary.check",
+          "after": [
+            "D.summary.read"
+          ],
+          "lane": 0,
+          "space": 1,
+          "start": 16,
+          "end": 17,
+          "lock": null
+        },
+        {
+          "id": "A.join",
+          "after": [
+            "A.summary.check",
+            "A.records.check"
+          ],
+          "lane": 0,
+          "space": 1,
+          "start": 17,
+          "end": 18,
+          "lock": null
+        },
+        {
+          "id": "B.join",
+          "after": [
+            "B.summary.check",
+            "B.records.check"
+          ],
+          "lane": 0,
+          "space": 1,
+          "start": 18,
+          "end": 19,
+          "lock": null
+        },
+        {
+          "id": "C.join",
+          "after": [
+            "C.records.check"
+          ],
+          "lane": 0,
+          "space": 1,
+          "start": 19,
+          "end": 20,
+          "lock": null
+        },
+        {
+          "id": "D.join",
+          "after": [
+            "D.summary.check"
+          ],
+          "lane": 0,
+          "space": 1,
+          "start": 20,
+          "end": 21,
+          "lock": null
+        },
+        {
+          "id": "report",
+          "after": [
+            "A.join",
+            "B.join",
+            "C.join",
+            "D.join"
+          ],
+          "lane": 0,
+          "space": 1,
+          "start": 21,
+          "end": 22,
+          "lock": null
+        }
+      ],
+      "output": {
+        "A.summary.read": {
+          "bound": true,
+          "bytes": 60,
+          "status": "observed",
+          "min": 97,
+          "meets": true
+        },
+        "B.summary.read": {
+          "bound": true,
+          "bytes": 60,
+          "status": "observed",
+          "min": 72,
+          "meets": false
+        },
+        "A.summary.check": {
+          "verified": true,
+          "status": "observed",
+          "bytes": 60,
+          "min": 97,
+          "meets": true
+        },
+        "A.records.read": null,
+        "A.records.check": null,
+        "B.summary.check": {
+          "verified": true,
+          "status": "observed",
+          "bytes": 60,
+          "min": 72,
+          "meets": false
+        },
+        "B.records.read": null,
+        "B.records.check": null,
+        "C.records.read": {
+          "bound": true,
+          "bytes": 996,
+          "status": "observed",
+          "min": 72,
+          "meets": false
+        },
+        "C.records.check": {
+          "verified": true,
+          "status": "observed",
+          "bytes": 996,
+          "min": 72,
+          "meets": false
+        },
+        "D.summary.read": {
+          "bound": true,
+          "bytes": 60,
+          "status": "observed",
+          "min": 72,
+          "meets": false
+        },
+        "D.summary.check": {
+          "verified": true,
+          "status": "observed",
+          "bytes": 60,
+          "min": 72,
+          "meets": false
+        },
+        "A.join": {
+          "state": "verified",
+          "via": "A.summary.check",
+          "min": 97,
+          "meets": true
+        },
+        "B.join": {
+          "state": "verified",
+          "via": "B.summary.check",
+          "min": 72,
+          "meets": false
+        },
+        "C.join": {
+          "state": "verified",
+          "via": "C.records.check",
+          "min": 72,
+          "meets": false
+        },
+        "D.join": {
+          "state": "verified",
+          "via": "D.summary.check",
+          "min": 72,
+          "meets": false
+        },
+        "report": [
+          {
+            "state": "verified",
+            "via": "A.summary.check",
+            "min": 97,
+            "meets": true
+          },
+          {
+            "state": "verified",
+            "via": "B.summary.check",
+            "min": 72,
+            "meets": false
+          },
+          {
+            "state": "verified",
+            "via": "C.records.check",
+            "min": 72,
+            "meets": false
+          },
+          {
+            "state": "verified",
+            "via": "D.summary.check",
+            "min": 72,
+            "meets": false
+          }
+        ]
+      },
+      "routes": [
+        {
+          "label": "A.summary",
+          "obligation": "minimum.over.complete.window",
+          "profiles": [
+            "bytes/1",
+            "extrema/1",
+            "signal/1",
+            "window/1"
+          ],
+          "operations": [
+            "summary"
+          ],
+          "witness": "summary-check/1"
+        },
+        {
+          "label": "A.records",
+          "obligation": "minimum.over.complete.window",
+          "profiles": [
+            "bytes/1",
+            "integrity/1",
+            "samples/1",
+            "signal/1",
+            "timeline/1"
+          ],
+          "operations": [
+            "missing",
+            "records"
+          ],
+          "witness": "records-check/1"
+        },
+        {
+          "label": "B.summary",
+          "obligation": "minimum.over.complete.window",
+          "profiles": [
+            "bytes/1",
+            "extrema/1",
+            "signal/1",
+            "window/1"
+          ],
+          "operations": [
+            "summary"
+          ],
+          "witness": "summary-check/1"
+        },
+        {
+          "label": "B.records",
+          "obligation": "minimum.over.complete.window",
+          "profiles": [
+            "bytes/1",
+            "integrity/1",
+            "samples/1",
+            "signal/1",
+            "timeline/1"
+          ],
+          "operations": [
+            "missing",
+            "records"
+          ],
+          "witness": "records-check/1"
+        },
+        {
+          "label": "C.records",
+          "obligation": "minimum.over.complete.window",
+          "profiles": [
+            "bytes/1",
+            "integrity/1",
+            "samples/1",
+            "signal/1",
+            "timeline/1"
+          ],
+          "operations": [
+            "missing",
+            "records"
+          ],
+          "witness": "records-check/1"
+        },
+        {
+          "label": "D.summary",
+          "obligation": "minimum.over.complete.window",
+          "profiles": [
+            "bytes/1",
+            "extrema/1",
+            "signal/1",
+            "window/1"
+          ],
+          "operations": [
+            "summary"
+          ],
+          "witness": "summary-check/1"
+        }
+      ],
+      "bytes": 1176
+    },
+    "parallel": {
+      "time": 10,
+      "peak": 5,
+      "busy": 22,
+      "log": [
+        {
+          "id": "A.summary.read",
+          "after": [],
+          "lane": 0,
+          "space": 1,
+          "start": 0,
+          "end": 2,
+          "lock": "A"
+        },
+        {
+          "id": "B.summary.read",
+          "after": [],
+          "lane": 1,
+          "space": 1,
+          "start": 0,
+          "end": 2,
+          "lock": "B"
+        },
+        {
+          "id": "C.records.read",
+          "after": [],
+          "lane": 2,
+          "space": 3,
+          "start": 0,
+          "end": 5,
+          "lock": "C"
+        },
+        {
+          "id": "A.summary.check",
+          "after": [
+            "A.summary.read"
+          ],
+          "lane": 0,
+          "space": 1,
+          "start": 2,
+          "end": 3,
+          "lock": null
+        },
+        {
+          "id": "B.summary.check",
+          "after": [
+            "B.summary.read"
+          ],
+          "lane": 1,
+          "space": 1,
+          "start": 2,
+          "end": 3,
+          "lock": null
+        },
+        {
+          "id": "A.records.read",
+          "skipped": true,
+          "at": 3
+        },
+        {
+          "id": "A.records.check",
+          "skipped": true,
+          "at": 3
+        },
+        {
+          "id": "B.records.read",
+          "skipped": true,
+          "at": 3
+        },
+        {
+          "id": "B.records.check",
+          "skipped": true,
+          "at": 3
+        },
+        {
+          "id": "D.summary.read",
+          "after": [],
+          "lane": 0,
+          "space": 1,
+          "start": 3,
+          "end": 5,
+          "lock": "D"
+        },
+        {
+          "id": "A.join",
+          "after": [
+            "A.summary.check",
+            "A.records.check"
+          ],
+          "lane": 1,
+          "space": 1,
+          "start": 3,
+          "end": 4,
+          "lock": null
+        },
+        {
+          "id": "B.join",
+          "after": [
+            "B.summary.check",
+            "B.records.check"
+          ],
+          "lane": 1,
+          "space": 1,
+          "start": 4,
+          "end": 5,
+          "lock": null
+        },
+        {
+          "id": "C.records.check",
+          "after": [
+            "C.records.read"
+          ],
+          "lane": 0,
+          "space": 2,
+          "start": 5,
+          "end": 8,
+          "lock": null
+        },
+        {
+          "id": "D.summary.check",
+          "after": [
+            "D.summary.read"
+          ],
+          "lane": 1,
+          "space": 1,
+          "start": 5,
+          "end": 6,
+          "lock": null
+        },
+        {
+          "id": "D.join",
+          "after": [
+            "D.summary.check"
+          ],
+          "lane": 1,
+          "space": 1,
+          "start": 6,
+          "end": 7,
+          "lock": null
+        },
+        {
+          "id": "C.join",
+          "after": [
+            "C.records.check"
+          ],
+          "lane": 0,
+          "space": 1,
+          "start": 8,
+          "end": 9,
+          "lock": null
+        },
+        {
+          "id": "report",
+          "after": [
+            "A.join",
+            "B.join",
+            "C.join",
+            "D.join"
+          ],
+          "lane": 0,
+          "space": 1,
+          "start": 9,
+          "end": 10,
+          "lock": null
+        }
+      ],
+      "output": {
+        "A.summary.read": {
+          "bound": true,
+          "bytes": 60,
+          "status": "observed",
+          "min": 97,
+          "meets": true
+        },
+        "B.summary.read": {
+          "bound": true,
+          "bytes": 60,
+          "status": "observed",
+          "min": 72,
+          "meets": false
+        },
+        "A.summary.check": {
+          "verified": true,
+          "status": "observed",
+          "bytes": 60,
+          "min": 97,
+          "meets": true
+        },
+        "B.summary.check": {
+          "verified": true,
+          "status": "observed",
+          "bytes": 60,
+          "min": 72,
+          "meets": false
+        },
+        "A.records.read": null,
+        "A.records.check": null,
+        "B.records.read": null,
+        "B.records.check": null,
+        "A.join": {
+          "state": "verified",
+          "via": "A.summary.check",
+          "min": 97,
+          "meets": true
+        },
+        "C.records.read": {
+          "bound": true,
+          "bytes": 996,
+          "status": "observed",
+          "min": 72,
+          "meets": false
+        },
+        "D.summary.read": {
+          "bound": true,
+          "bytes": 60,
+          "status": "observed",
+          "min": 72,
+          "meets": false
+        },
+        "B.join": {
+          "state": "verified",
+          "via": "B.summary.check",
+          "min": 72,
+          "meets": false
+        },
+        "D.summary.check": {
+          "verified": true,
+          "status": "observed",
+          "bytes": 60,
+          "min": 72,
+          "meets": false
+        },
+        "D.join": {
+          "state": "verified",
+          "via": "D.summary.check",
+          "min": 72,
+          "meets": false
+        },
+        "C.records.check": {
+          "verified": true,
+          "status": "observed",
+          "bytes": 996,
+          "min": 72,
+          "meets": false
+        },
+        "C.join": {
+          "state": "verified",
+          "via": "C.records.check",
+          "min": 72,
+          "meets": false
+        },
+        "report": [
+          {
+            "state": "verified",
+            "via": "A.summary.check",
+            "min": 97,
+            "meets": true
+          },
+          {
+            "state": "verified",
+            "via": "B.summary.check",
+            "min": 72,
+            "meets": false
+          },
+          {
+            "state": "verified",
+            "via": "C.records.check",
+            "min": 72,
+            "meets": false
+          },
+          {
+            "state": "verified",
+            "via": "D.summary.check",
+            "min": 72,
+            "meets": false
+          }
+        ]
+      },
+      "routes": [
+        {
+          "label": "A.summary",
+          "obligation": "minimum.over.complete.window",
+          "profiles": [
+            "bytes/1",
+            "extrema/1",
+            "signal/1",
+            "window/1"
+          ],
+          "operations": [
+            "summary"
+          ],
+          "witness": "summary-check/1"
+        },
+        {
+          "label": "A.records",
+          "obligation": "minimum.over.complete.window",
+          "profiles": [
+            "bytes/1",
+            "integrity/1",
+            "samples/1",
+            "signal/1",
+            "timeline/1"
+          ],
+          "operations": [
+            "missing",
+            "records"
+          ],
+          "witness": "records-check/1"
+        },
+        {
+          "label": "B.summary",
+          "obligation": "minimum.over.complete.window",
+          "profiles": [
+            "bytes/1",
+            "extrema/1",
+            "signal/1",
+            "window/1"
+          ],
+          "operations": [
+            "summary"
+          ],
+          "witness": "summary-check/1"
+        },
+        {
+          "label": "B.records",
+          "obligation": "minimum.over.complete.window",
+          "profiles": [
+            "bytes/1",
+            "integrity/1",
+            "samples/1",
+            "signal/1",
+            "timeline/1"
+          ],
+          "operations": [
+            "missing",
+            "records"
+          ],
+          "witness": "records-check/1"
+        },
+        {
+          "label": "C.records",
+          "obligation": "minimum.over.complete.window",
+          "profiles": [
+            "bytes/1",
+            "integrity/1",
+            "samples/1",
+            "signal/1",
+            "timeline/1"
+          ],
+          "operations": [
+            "missing",
+            "records"
+          ],
+          "witness": "records-check/1"
+        },
+        {
+          "label": "D.summary",
+          "obligation": "minimum.over.complete.window",
+          "profiles": [
+            "bytes/1",
+            "extrema/1",
+            "signal/1",
+            "window/1"
+          ],
+          "operations": [
+            "summary"
+          ],
+          "witness": "summary-check/1"
+        }
+      ],
+      "bytes": 1176
+    },
+    "tight": {
+      "time": 13,
+      "peak": 3,
+      "busy": 22,
+      "log": [
+        {
+          "id": "A.summary.read",
+          "after": [],
+          "lane": 0,
+          "space": 1,
+          "start": 0,
+          "end": 2,
+          "lock": "A"
+        },
+        {
+          "id": "B.summary.read",
+          "after": [],
+          "lane": 1,
+          "space": 1,
+          "start": 0,
+          "end": 2,
+          "lock": "B"
+        },
+        {
+          "id": "D.summary.read",
+          "after": [],
+          "lane": 2,
+          "space": 1,
+          "start": 0,
+          "end": 2,
+          "lock": "D"
+        },
+        {
+          "id": "A.summary.check",
+          "after": [
+            "A.summary.read"
+          ],
+          "lane": 0,
+          "space": 1,
+          "start": 2,
+          "end": 3,
+          "lock": null
+        },
+        {
+          "id": "B.summary.check",
+          "after": [
+            "B.summary.read"
+          ],
+          "lane": 1,
+          "space": 1,
+          "start": 2,
+          "end": 3,
+          "lock": null
+        },
+        {
+          "id": "D.summary.check",
+          "after": [
+            "D.summary.read"
+          ],
+          "lane": 2,
+          "space": 1,
+          "start": 2,
+          "end": 3,
+          "lock": null
+        },
+        {
+          "id": "A.records.read",
+          "skipped": true,
+          "at": 3
+        },
+        {
+          "id": "A.records.check",
+          "skipped": true,
+          "at": 3
+        },
+        {
+          "id": "B.records.read",
+          "skipped": true,
+          "at": 3
+        },
+        {
+          "id": "B.records.check",
+          "skipped": true,
+          "at": 3
+        },
+        {
+          "id": "C.records.read",
+          "after": [],
+          "lane": 0,
+          "space": 3,
+          "start": 3,
+          "end": 8,
+          "lock": "C"
+        },
+        {
+          "id": "C.records.check",
+          "after": [
+            "C.records.read"
+          ],
+          "lane": 0,
+          "space": 2,
+          "start": 8,
+          "end": 11,
+          "lock": null
+        },
+        {
+          "id": "A.join",
+          "after": [
+            "A.summary.check",
+            "A.records.check"
+          ],
+          "lane": 1,
+          "space": 1,
+          "start": 8,
+          "end": 9,
+          "lock": null
+        },
+        {
+          "id": "B.join",
+          "after": [
+            "B.summary.check",
+            "B.records.check"
+          ],
+          "lane": 1,
+          "space": 1,
+          "start": 9,
+          "end": 10,
+          "lock": null
+        },
+        {
+          "id": "D.join",
+          "after": [
+            "D.summary.check"
+          ],
+          "lane": 1,
+          "space": 1,
+          "start": 10,
+          "end": 11,
+          "lock": null
+        },
+        {
+          "id": "C.join",
+          "after": [
+            "C.records.check"
+          ],
+          "lane": 0,
+          "space": 1,
+          "start": 11,
+          "end": 12,
+          "lock": null
+        },
+        {
+          "id": "report",
+          "after": [
+            "A.join",
+            "B.join",
+            "C.join",
+            "D.join"
+          ],
+          "lane": 0,
+          "space": 1,
+          "start": 12,
+          "end": 13,
+          "lock": null
+        }
+      ],
+      "output": {
+        "A.summary.read": {
+          "bound": true,
+          "bytes": 60,
+          "status": "observed",
+          "min": 97,
+          "meets": true
+        },
+        "B.summary.read": {
+          "bound": true,
+          "bytes": 60,
+          "status": "observed",
+          "min": 72,
+          "meets": false
+        },
+        "D.summary.read": {
+          "bound": true,
+          "bytes": 60,
+          "status": "observed",
+          "min": 72,
+          "meets": false
+        },
+        "A.summary.check": {
+          "verified": true,
+          "status": "observed",
+          "bytes": 60,
+          "min": 97,
+          "meets": true
+        },
+        "B.summary.check": {
+          "verified": true,
+          "status": "observed",
+          "bytes": 60,
+          "min": 72,
+          "meets": false
+        },
+        "D.summary.check": {
+          "verified": true,
+          "status": "observed",
+          "bytes": 60,
+          "min": 72,
+          "meets": false
+        },
+        "A.records.read": null,
+        "A.records.check": null,
+        "B.records.read": null,
+        "B.records.check": null,
+        "C.records.read": {
+          "bound": true,
+          "bytes": 996,
+          "status": "observed",
+          "min": 72,
+          "meets": false
+        },
+        "A.join": {
+          "state": "verified",
+          "via": "A.summary.check",
+          "min": 97,
+          "meets": true
+        },
+        "B.join": {
+          "state": "verified",
+          "via": "B.summary.check",
+          "min": 72,
+          "meets": false
+        },
+        "C.records.check": {
+          "verified": true,
+          "status": "observed",
+          "bytes": 996,
+          "min": 72,
+          "meets": false
+        },
+        "D.join": {
+          "state": "verified",
+          "via": "D.summary.check",
+          "min": 72,
+          "meets": false
+        },
+        "C.join": {
+          "state": "verified",
+          "via": "C.records.check",
+          "min": 72,
+          "meets": false
+        },
+        "report": [
+          {
+            "state": "verified",
+            "via": "A.summary.check",
+            "min": 97,
+            "meets": true
+          },
+          {
+            "state": "verified",
+            "via": "B.summary.check",
+            "min": 72,
+            "meets": false
+          },
+          {
+            "state": "verified",
+            "via": "C.records.check",
+            "min": 72,
+            "meets": false
+          },
+          {
+            "state": "verified",
+            "via": "D.summary.check",
+            "min": 72,
+            "meets": false
+          }
+        ]
+      },
+      "routes": [
+        {
+          "label": "A.summary",
+          "obligation": "minimum.over.complete.window",
+          "profiles": [
+            "bytes/1",
+            "extrema/1",
+            "signal/1",
+            "window/1"
+          ],
+          "operations": [
+            "summary"
+          ],
+          "witness": "summary-check/1"
+        },
+        {
+          "label": "A.records",
+          "obligation": "minimum.over.complete.window",
+          "profiles": [
+            "bytes/1",
+            "integrity/1",
+            "samples/1",
+            "signal/1",
+            "timeline/1"
+          ],
+          "operations": [
+            "missing",
+            "records"
+          ],
+          "witness": "records-check/1"
+        },
+        {
+          "label": "B.summary",
+          "obligation": "minimum.over.complete.window",
+          "profiles": [
+            "bytes/1",
+            "extrema/1",
+            "signal/1",
+            "window/1"
+          ],
+          "operations": [
+            "summary"
+          ],
+          "witness": "summary-check/1"
+        },
+        {
+          "label": "B.records",
+          "obligation": "minimum.over.complete.window",
+          "profiles": [
+            "bytes/1",
+            "integrity/1",
+            "samples/1",
+            "signal/1",
+            "timeline/1"
+          ],
+          "operations": [
+            "missing",
+            "records"
+          ],
+          "witness": "records-check/1"
+        },
+        {
+          "label": "C.records",
+          "obligation": "minimum.over.complete.window",
+          "profiles": [
+            "bytes/1",
+            "integrity/1",
+            "samples/1",
+            "signal/1",
+            "timeline/1"
+          ],
+          "operations": [
+            "missing",
+            "records"
+          ],
+          "witness": "records-check/1"
+        },
+        {
+          "label": "D.summary",
+          "obligation": "minimum.over.complete.window",
+          "profiles": [
+            "bytes/1",
+            "extrema/1",
+            "signal/1",
+            "window/1"
+          ],
+          "operations": [
+            "summary"
+          ],
+          "witness": "summary-check/1"
+        }
+      ],
+      "bytes": 1176
+    },
+    "eager": {
+      "time": 20,
+      "peak": 5,
+      "busy": 38,
+      "log": [
+        {
+          "id": "A.records.read",
+          "after": [],
+          "lane": 0,
+          "space": 3,
+          "start": 0,
+          "end": 5,
+          "lock": "A"
+        },
+        {
+          "id": "B.summary.read",
+          "after": [],
+          "lane": 1,
+          "space": 1,
+          "start": 0,
+          "end": 2,
+          "lock": "B"
+        },
+        {
+          "id": "D.summary.read",
+          "after": [],
+          "lane": 2,
+          "space": 1,
+          "start": 0,
+          "end": 2,
+          "lock": "D"
+        },
+        {
+          "id": "B.summary.check",
+          "after": [
+            "B.summary.read"
+          ],
+          "lane": 1,
+          "space": 1,
+          "start": 2,
+          "end": 3,
+          "lock": null
+        },
+        {
+          "id": "D.summary.check",
+          "after": [
+            "D.summary.read"
+          ],
+          "lane": 2,
+          "space": 1,
+          "start": 2,
+          "end": 3,
+          "lock": null
+        },
+        {
+          "id": "D.join",
+          "after": [
+            "D.summary.check"
+          ],
+          "lane": 1,
+          "space": 1,
+          "start": 3,
+          "end": 4,
+          "lock": null
+        },
+        {
+          "id": "B.records.read",
+          "after": [],
+          "lane": 0,
+          "space": 3,
+          "start": 5,
+          "end": 10,
+          "lock": "B"
+        },
+        {
+          "id": "A.summary.read",
+          "after": [],
+          "lane": 1,
+          "space": 1,
+          "start": 5,
+          "end": 7,
+          "lock": "A"
+        },
+        {
+          "id": "A.records.check",
+          "after": [
+            "A.records.read"
+          ],
+          "lane": 1,
+          "space": 2,
+          "start": 7,
+          "end": 10,
+          "lock": null
+        },
+        {
+          "id": "C.records.read",
+          "after": [],
+          "lane": 0,
+          "space": 3,
+          "start": 10,
+          "end": 15,
+          "lock": "C"
+        },
+        {
+          "id": "B.records.check",
+          "after": [
+            "B.records.read"
+          ],
+          "lane": 1,
+          "space": 2,
+          "start": 10,
+          "end": 13,
+          "lock": null
+        },
+        {
+          "id": "A.summary.check",
+          "after": [
+            "A.summary.read"
+          ],
+          "lane": 1,
+          "space": 1,
+          "start": 13,
+          "end": 14,
+          "lock": null
+        },
+        {
+          "id": "B.join",
+          "after": [
+            "B.summary.check",
+            "B.records.check"
+          ],
+          "lane": 2,
+          "space": 1,
+          "start": 13,
+          "end": 14,
+          "lock": null
+        },
+        {
+          "id": "A.join",
+          "after": [
+            "A.summary.check",
+            "A.records.check"
+          ],
+          "lane": 1,
+          "space": 1,
+          "start": 14,
+          "end": 15,
+          "lock": null
+        },
+        {
+          "id": "C.records.check",
+          "after": [
+            "C.records.read"
+          ],
+          "lane": 0,
+          "space": 2,
+          "start": 15,
+          "end": 18,
+          "lock": null
+        },
+        {
+          "id": "C.join",
+          "after": [
+            "C.records.check"
+          ],
+          "lane": 0,
+          "space": 1,
+          "start": 18,
+          "end": 19,
+          "lock": null
+        },
+        {
+          "id": "report",
+          "after": [
+            "A.join",
+            "B.join",
+            "C.join",
+            "D.join"
+          ],
+          "lane": 0,
+          "space": 1,
+          "start": 19,
+          "end": 20,
+          "lock": null
+        }
+      ],
+      "output": {
+        "B.summary.read": {
+          "bound": true,
+          "bytes": 60,
+          "status": "observed",
+          "min": 72,
+          "meets": false
+        },
+        "D.summary.read": {
+          "bound": true,
+          "bytes": 60,
+          "status": "observed",
+          "min": 72,
+          "meets": false
+        },
+        "B.summary.check": {
+          "verified": true,
+          "status": "observed",
+          "bytes": 60,
+          "min": 72,
+          "meets": false
+        },
+        "D.summary.check": {
+          "verified": true,
+          "status": "observed",
+          "bytes": 60,
+          "min": 72,
+          "meets": false
+        },
+        "D.join": {
+          "state": "verified",
+          "via": "D.summary.check",
+          "min": 72,
+          "meets": false
+        },
+        "A.records.read": {
+          "bound": true,
+          "bytes": 996,
+          "status": "observed",
+          "min": 97,
+          "meets": true
+        },
+        "A.summary.read": {
+          "bound": true,
+          "bytes": 60,
+          "status": "observed",
+          "min": 97,
+          "meets": true
+        },
+        "B.records.read": {
+          "bound": true,
+          "bytes": 996,
+          "status": "observed",
+          "min": 72,
+          "meets": false
+        },
+        "A.records.check": {
+          "verified": true,
+          "status": "observed",
+          "bytes": 996,
+          "min": 97,
+          "meets": true
+        },
+        "B.records.check": {
+          "verified": true,
+          "status": "observed",
+          "bytes": 996,
+          "min": 72,
+          "meets": false
+        },
+        "A.summary.check": {
+          "verified": true,
+          "status": "observed",
+          "bytes": 60,
+          "min": 97,
+          "meets": true
+        },
+        "B.join": {
+          "state": "verified",
+          "via": "B.summary.check",
+          "min": 72,
+          "meets": false
+        },
+        "C.records.read": {
+          "bound": true,
+          "bytes": 996,
+          "status": "observed",
+          "min": 72,
+          "meets": false
+        },
+        "A.join": {
+          "state": "verified",
+          "via": "A.summary.check",
+          "min": 97,
+          "meets": true
+        },
+        "C.records.check": {
+          "verified": true,
+          "status": "observed",
+          "bytes": 996,
+          "min": 72,
+          "meets": false
+        },
+        "C.join": {
+          "state": "verified",
+          "via": "C.records.check",
+          "min": 72,
+          "meets": false
+        },
+        "report": [
+          {
+            "state": "verified",
+            "via": "A.summary.check",
+            "min": 97,
+            "meets": true
+          },
+          {
+            "state": "verified",
+            "via": "B.summary.check",
+            "min": 72,
+            "meets": false
+          },
+          {
+            "state": "verified",
+            "via": "C.records.check",
+            "min": 72,
+            "meets": false
+          },
+          {
+            "state": "verified",
+            "via": "D.summary.check",
+            "min": 72,
+            "meets": false
+          }
+        ]
+      },
+      "routes": [
+        {
+          "label": "A.summary",
+          "obligation": "minimum.over.complete.window",
+          "profiles": [
+            "bytes/1",
+            "extrema/1",
+            "signal/1",
+            "window/1"
+          ],
+          "operations": [
+            "summary"
+          ],
+          "witness": "summary-check/1"
+        },
+        {
+          "label": "A.records",
+          "obligation": "minimum.over.complete.window",
+          "profiles": [
+            "bytes/1",
+            "integrity/1",
+            "samples/1",
+            "signal/1",
+            "timeline/1"
+          ],
+          "operations": [
+            "missing",
+            "records"
+          ],
+          "witness": "records-check/1"
+        },
+        {
+          "label": "B.summary",
+          "obligation": "minimum.over.complete.window",
+          "profiles": [
+            "bytes/1",
+            "extrema/1",
+            "signal/1",
+            "window/1"
+          ],
+          "operations": [
+            "summary"
+          ],
+          "witness": "summary-check/1"
+        },
+        {
+          "label": "B.records",
+          "obligation": "minimum.over.complete.window",
+          "profiles": [
+            "bytes/1",
+            "integrity/1",
+            "samples/1",
+            "signal/1",
+            "timeline/1"
+          ],
+          "operations": [
+            "missing",
+            "records"
+          ],
+          "witness": "records-check/1"
+        },
+        {
+          "label": "C.records",
+          "obligation": "minimum.over.complete.window",
+          "profiles": [
+            "bytes/1",
+            "integrity/1",
+            "samples/1",
+            "signal/1",
+            "timeline/1"
+          ],
+          "operations": [
+            "missing",
+            "records"
+          ],
+          "witness": "records-check/1"
+        },
+        {
+          "label": "D.summary",
+          "obligation": "minimum.over.complete.window",
+          "profiles": [
+            "bytes/1",
+            "extrema/1",
+            "signal/1",
+            "window/1"
+          ],
+          "operations": [
+            "summary"
+          ],
+          "witness": "summary-check/1"
+        }
+      ],
+      "bytes": 3168
+    }
+  },
+  "fault": {
+    "serial": {
+      "time": 30,
+      "peak": 3,
+      "busy": 30,
+      "log": [
+        {
+          "id": "A.summary.read",
+          "after": [],
+          "lane": 0,
+          "space": 1,
+          "start": 0,
+          "end": 2,
+          "lock": "A"
+        },
+        {
+          "id": "B.summary.read",
+          "after": [],
+          "lane": 0,
+          "space": 1,
+          "start": 2,
+          "end": 4,
+          "lock": "B"
+        },
+        {
+          "id": "A.summary.check",
+          "after": [
+            "A.summary.read"
+          ],
+          "lane": 0,
+          "space": 1,
+          "start": 4,
+          "end": 5,
+          "lock": null
+        },
+        {
+          "id": "A.records.read",
+          "skipped": true,
+          "at": 5
+        },
+        {
+          "id": "A.records.check",
+          "skipped": true,
+          "at": 5
+        },
+        {
+          "id": "B.summary.check",
+          "after": [
+            "B.summary.read"
+          ],
+          "lane": 0,
+          "space": 1,
+          "start": 5,
+          "end": 6,
+          "lock": null
+        },
+        {
+          "id": "B.records.read",
+          "after": [
+            "B.summary.check"
+          ],
+          "lane": 0,
+          "space": 3,
+          "start": 6,
+          "end": 11,
+          "lock": "B"
+        },
+        {
+          "id": "C.records.read",
+          "after": [],
+          "lane": 0,
+          "space": 3,
+          "start": 11,
+          "end": 16,
+          "lock": "C"
+        },
+        {
+          "id": "B.records.check",
+          "after": [
+            "B.records.read"
+          ],
+          "lane": 0,
+          "space": 2,
+          "start": 16,
+          "end": 19,
+          "lock": null
+        },
+        {
+          "id": "C.records.check",
+          "after": [
+            "C.records.read"
+          ],
+          "lane": 0,
+          "space": 2,
+          "start": 19,
+          "end": 22,
+          "lock": null
+        },
+        {
+          "id": "D.summary.read",
+          "after": [],
+          "lane": 0,
+          "space": 1,
+          "start": 22,
+          "end": 24,
+          "lock": "D"
+        },
+        {
+          "id": "D.summary.check",
+          "after": [
+            "D.summary.read"
+          ],
+          "lane": 0,
+          "space": 1,
+          "start": 24,
+          "end": 25,
+          "lock": null
+        },
+        {
+          "id": "A.join",
+          "after": [
+            "A.summary.check",
+            "A.records.check"
+          ],
+          "lane": 0,
+          "space": 1,
+          "start": 25,
+          "end": 26,
+          "lock": null
+        },
+        {
+          "id": "B.join",
+          "after": [
+            "B.summary.check",
+            "B.records.check"
+          ],
+          "lane": 0,
+          "space": 1,
+          "start": 26,
+          "end": 27,
+          "lock": null
+        },
+        {
+          "id": "C.join",
+          "after": [
+            "C.records.check"
+          ],
+          "lane": 0,
+          "space": 1,
+          "start": 27,
+          "end": 28,
+          "lock": null
+        },
+        {
+          "id": "D.join",
+          "after": [
+            "D.summary.check"
+          ],
+          "lane": 0,
+          "space": 1,
+          "start": 28,
+          "end": 29,
+          "lock": null
+        },
+        {
+          "id": "report",
+          "after": [
+            "A.join",
+            "B.join",
+            "C.join",
+            "D.join"
+          ],
+          "lane": 0,
+          "space": 1,
+          "start": 29,
+          "end": 30,
+          "lock": null
+        }
+      ],
+      "output": {
+        "A.summary.read": {
+          "bound": true,
+          "bytes": 60,
+          "status": "observed",
+          "min": 97,
+          "meets": true
+        },
+        "B.summary.read": {
+          "bound": true,
+          "bytes": 60,
+          "status": "observed",
+          "min": 97,
+          "meets": true
+        },
+        "A.summary.check": {
+          "verified": true,
+          "status": "observed",
+          "bytes": 60,
+          "min": 97,
+          "meets": true
+        },
+        "A.records.read": null,
+        "A.records.check": null,
+        "B.summary.check": {
+          "verified": false,
+          "status": "observed",
+          "bytes": 60,
+          "min": 97,
+          "meets": true
+        },
+        "B.records.read": {
+          "bound": true,
+          "bytes": 996,
+          "status": "observed",
+          "min": 72,
+          "meets": false
+        },
+        "C.records.read": {
+          "bound": true,
+          "bytes": 996,
+          "status": "observed",
+          "min": 72,
+          "meets": false
+        },
+        "B.records.check": {
+          "verified": true,
+          "status": "observed",
+          "bytes": 996,
+          "min": 72,
+          "meets": false
+        },
+        "C.records.check": {
+          "verified": true,
+          "status": "observed",
+          "bytes": 996,
+          "min": 72,
+          "meets": false
+        },
+        "D.summary.read": {
+          "bound": true,
+          "bytes": 60,
+          "status": "observed",
+          "min": 72,
+          "meets": false
+        },
+        "D.summary.check": {
+          "verified": true,
+          "status": "observed",
+          "bytes": 60,
+          "min": 72,
+          "meets": false
+        },
+        "A.join": {
+          "state": "verified",
+          "via": "A.summary.check",
+          "min": 97,
+          "meets": true
+        },
+        "B.join": {
+          "state": "verified",
+          "via": "B.records.check",
+          "min": 72,
+          "meets": false
+        },
+        "C.join": {
+          "state": "verified",
+          "via": "C.records.check",
+          "min": 72,
+          "meets": false
+        },
+        "D.join": {
+          "state": "verified",
+          "via": "D.summary.check",
+          "min": 72,
+          "meets": false
+        },
+        "report": [
+          {
+            "state": "verified",
+            "via": "A.summary.check",
+            "min": 97,
+            "meets": true
+          },
+          {
+            "state": "verified",
+            "via": "B.records.check",
+            "min": 72,
+            "meets": false
+          },
+          {
+            "state": "verified",
+            "via": "C.records.check",
+            "min": 72,
+            "meets": false
+          },
+          {
+            "state": "verified",
+            "via": "D.summary.check",
+            "min": 72,
+            "meets": false
+          }
+        ]
+      },
+      "routes": [
+        {
+          "label": "A.summary",
+          "obligation": "minimum.over.complete.window",
+          "profiles": [
+            "bytes/1",
+            "extrema/1",
+            "signal/1",
+            "window/1"
+          ],
+          "operations": [
+            "summary"
+          ],
+          "witness": "summary-check/1"
+        },
+        {
+          "label": "A.records",
+          "obligation": "minimum.over.complete.window",
+          "profiles": [
+            "bytes/1",
+            "integrity/1",
+            "samples/1",
+            "signal/1",
+            "timeline/1"
+          ],
+          "operations": [
+            "missing",
+            "records"
+          ],
+          "witness": "records-check/1"
+        },
+        {
+          "label": "B.summary",
+          "obligation": "minimum.over.complete.window",
+          "profiles": [
+            "bytes/1",
+            "extrema/1",
+            "signal/1",
+            "window/1"
+          ],
+          "operations": [
+            "summary"
+          ],
+          "witness": "summary-check/1"
+        },
+        {
+          "label": "B.records",
+          "obligation": "minimum.over.complete.window",
+          "profiles": [
+            "bytes/1",
+            "integrity/1",
+            "samples/1",
+            "signal/1",
+            "timeline/1"
+          ],
+          "operations": [
+            "missing",
+            "records"
+          ],
+          "witness": "records-check/1"
+        },
+        {
+          "label": "C.records",
+          "obligation": "minimum.over.complete.window",
+          "profiles": [
+            "bytes/1",
+            "integrity/1",
+            "samples/1",
+            "signal/1",
+            "timeline/1"
+          ],
+          "operations": [
+            "missing",
+            "records"
+          ],
+          "witness": "records-check/1"
+        },
+        {
+          "label": "D.summary",
+          "obligation": "minimum.over.complete.window",
+          "profiles": [
+            "bytes/1",
+            "extrema/1",
+            "signal/1",
+            "window/1"
+          ],
+          "operations": [
+            "summary"
+          ],
+          "witness": "summary-check/1"
+        }
+      ],
+      "bytes": 2172
+    },
+    "parallel": {
+      "time": 15,
+      "peak": 5,
+      "busy": 30,
+      "log": [
+        {
+          "id": "A.summary.read",
+          "after": [],
+          "lane": 0,
+          "space": 1,
+          "start": 0,
+          "end": 2,
+          "lock": "A"
+        },
+        {
+          "id": "B.summary.read",
+          "after": [],
+          "lane": 1,
+          "space": 1,
+          "start": 0,
+          "end": 2,
+          "lock": "B"
+        },
+        {
+          "id": "C.records.read",
+          "after": [],
+          "lane": 2,
+          "space": 3,
+          "start": 0,
+          "end": 5,
+          "lock": "C"
+        },
+        {
+          "id": "A.summary.check",
+          "after": [
+            "A.summary.read"
+          ],
+          "lane": 0,
+          "space": 1,
+          "start": 2,
+          "end": 3,
+          "lock": null
+        },
+        {
+          "id": "B.summary.check",
+          "after": [
+            "B.summary.read"
+          ],
+          "lane": 1,
+          "space": 1,
+          "start": 2,
+          "end": 3,
+          "lock": null
+        },
+        {
+          "id": "A.records.read",
+          "skipped": true,
+          "at": 3
+        },
+        {
+          "id": "A.records.check",
+          "skipped": true,
+          "at": 3
+        },
+        {
+          "id": "D.summary.read",
+          "after": [],
+          "lane": 0,
+          "space": 1,
+          "start": 3,
+          "end": 5,
+          "lock": "D"
+        },
+        {
+          "id": "A.join",
+          "after": [
+            "A.summary.check",
+            "A.records.check"
+          ],
+          "lane": 1,
+          "space": 1,
+          "start": 3,
+          "end": 4,
+          "lock": null
+        },
+        {
+          "id": "B.records.read",
+          "after": [
+            "B.summary.check"
+          ],
+          "lane": 0,
+          "space": 3,
+          "start": 5,
+          "end": 10,
+          "lock": "B"
+        },
+        {
+          "id": "C.records.check",
+          "after": [
+            "C.records.read"
+          ],
+          "lane": 1,
+          "space": 2,
+          "start": 5,
+          "end": 8,
+          "lock": null
+        },
+        {
+          "id": "D.summary.check",
+          "after": [
+            "D.summary.read"
+          ],
+          "lane": 1,
+          "space": 1,
+          "start": 8,
+          "end": 9,
+          "lock": null
+        },
+        {
+          "id": "C.join",
+          "after": [
+            "C.records.check"
+          ],
+          "lane": 2,
+          "space": 1,
+          "start": 8,
+          "end": 9,
+          "lock": null
+        },
+        {
+          "id": "D.join",
+          "after": [
+            "D.summary.check"
+          ],
+          "lane": 1,
+          "space": 1,
+          "start": 9,
+          "end": 10,
+          "lock": null
+        },
+        {
+          "id": "B.records.check",
+          "after": [
+            "B.records.read"
+          ],
+          "lane": 0,
+          "space": 2,
+          "start": 10,
+          "end": 13,
+          "lock": null
+        },
+        {
+          "id": "B.join",
+          "after": [
+            "B.summary.check",
+            "B.records.check"
+          ],
+          "lane": 0,
+          "space": 1,
+          "start": 13,
+          "end": 14,
+          "lock": null
+        },
+        {
+          "id": "report",
+          "after": [
+            "A.join",
+            "B.join",
+            "C.join",
+            "D.join"
+          ],
+          "lane": 0,
+          "space": 1,
+          "start": 14,
+          "end": 15,
+          "lock": null
+        }
+      ],
+      "output": {
+        "A.summary.read": {
+          "bound": true,
+          "bytes": 60,
+          "status": "observed",
+          "min": 97,
+          "meets": true
+        },
+        "B.summary.read": {
+          "bound": true,
+          "bytes": 60,
+          "status": "observed",
+          "min": 97,
+          "meets": true
+        },
+        "A.summary.check": {
+          "verified": true,
+          "status": "observed",
+          "bytes": 60,
+          "min": 97,
+          "meets": true
+        },
+        "B.summary.check": {
+          "verified": false,
+          "status": "observed",
+          "bytes": 60,
+          "min": 97,
+          "meets": true
+        },
+        "A.records.read": null,
+        "A.records.check": null,
+        "A.join": {
+          "state": "verified",
+          "via": "A.summary.check",
+          "min": 97,
+          "meets": true
+        },
+        "C.records.read": {
+          "bound": true,
+          "bytes": 996,
+          "status": "observed",
+          "min": 72,
+          "meets": false
+        },
+        "D.summary.read": {
+          "bound": true,
+          "bytes": 60,
+          "status": "observed",
+          "min": 72,
+          "meets": false
+        },
+        "C.records.check": {
+          "verified": true,
+          "status": "observed",
+          "bytes": 996,
+          "min": 72,
+          "meets": false
+        },
+        "D.summary.check": {
+          "verified": true,
+          "status": "observed",
+          "bytes": 60,
+          "min": 72,
+          "meets": false
+        },
+        "C.join": {
+          "state": "verified",
+          "via": "C.records.check",
+          "min": 72,
+          "meets": false
+        },
+        "B.records.read": {
+          "bound": true,
+          "bytes": 996,
+          "status": "observed",
+          "min": 72,
+          "meets": false
+        },
+        "D.join": {
+          "state": "verified",
+          "via": "D.summary.check",
+          "min": 72,
+          "meets": false
+        },
+        "B.records.check": {
+          "verified": true,
+          "status": "observed",
+          "bytes": 996,
+          "min": 72,
+          "meets": false
+        },
+        "B.join": {
+          "state": "verified",
+          "via": "B.records.check",
+          "min": 72,
+          "meets": false
+        },
+        "report": [
+          {
+            "state": "verified",
+            "via": "A.summary.check",
+            "min": 97,
+            "meets": true
+          },
+          {
+            "state": "verified",
+            "via": "B.records.check",
+            "min": 72,
+            "meets": false
+          },
+          {
+            "state": "verified",
+            "via": "C.records.check",
+            "min": 72,
+            "meets": false
+          },
+          {
+            "state": "verified",
+            "via": "D.summary.check",
+            "min": 72,
+            "meets": false
+          }
+        ]
+      },
+      "routes": [
+        {
+          "label": "A.summary",
+          "obligation": "minimum.over.complete.window",
+          "profiles": [
+            "bytes/1",
+            "extrema/1",
+            "signal/1",
+            "window/1"
+          ],
+          "operations": [
+            "summary"
+          ],
+          "witness": "summary-check/1"
+        },
+        {
+          "label": "A.records",
+          "obligation": "minimum.over.complete.window",
+          "profiles": [
+            "bytes/1",
+            "integrity/1",
+            "samples/1",
+            "signal/1",
+            "timeline/1"
+          ],
+          "operations": [
+            "missing",
+            "records"
+          ],
+          "witness": "records-check/1"
+        },
+        {
+          "label": "B.summary",
+          "obligation": "minimum.over.complete.window",
+          "profiles": [
+            "bytes/1",
+            "extrema/1",
+            "signal/1",
+            "window/1"
+          ],
+          "operations": [
+            "summary"
+          ],
+          "witness": "summary-check/1"
+        },
+        {
+          "label": "B.records",
+          "obligation": "minimum.over.complete.window",
+          "profiles": [
+            "bytes/1",
+            "integrity/1",
+            "samples/1",
+            "signal/1",
+            "timeline/1"
+          ],
+          "operations": [
+            "missing",
+            "records"
+          ],
+          "witness": "records-check/1"
+        },
+        {
+          "label": "C.records",
+          "obligation": "minimum.over.complete.window",
+          "profiles": [
+            "bytes/1",
+            "integrity/1",
+            "samples/1",
+            "signal/1",
+            "timeline/1"
+          ],
+          "operations": [
+            "missing",
+            "records"
+          ],
+          "witness": "records-check/1"
+        },
+        {
+          "label": "D.summary",
+          "obligation": "minimum.over.complete.window",
+          "profiles": [
+            "bytes/1",
+            "extrema/1",
+            "signal/1",
+            "window/1"
+          ],
+          "operations": [
+            "summary"
+          ],
+          "witness": "summary-check/1"
+        }
+      ],
+      "bytes": 2172
+    },
+    "tight": {
+      "time": 21,
+      "peak": 3,
+      "busy": 30,
+      "log": [
+        {
+          "id": "A.summary.read",
+          "after": [],
+          "lane": 0,
+          "space": 1,
+          "start": 0,
+          "end": 2,
+          "lock": "A"
+        },
+        {
+          "id": "B.summary.read",
+          "after": [],
+          "lane": 1,
+          "space": 1,
+          "start": 0,
+          "end": 2,
+          "lock": "B"
+        },
+        {
+          "id": "D.summary.read",
+          "after": [],
+          "lane": 2,
+          "space": 1,
+          "start": 0,
+          "end": 2,
+          "lock": "D"
+        },
+        {
+          "id": "A.summary.check",
+          "after": [
+            "A.summary.read"
+          ],
+          "lane": 0,
+          "space": 1,
+          "start": 2,
+          "end": 3,
+          "lock": null
+        },
+        {
+          "id": "B.summary.check",
+          "after": [
+            "B.summary.read"
+          ],
+          "lane": 1,
+          "space": 1,
+          "start": 2,
+          "end": 3,
+          "lock": null
+        },
+        {
+          "id": "D.summary.check",
+          "after": [
+            "D.summary.read"
+          ],
+          "lane": 2,
+          "space": 1,
+          "start": 2,
+          "end": 3,
+          "lock": null
+        },
+        {
+          "id": "A.records.read",
+          "skipped": true,
+          "at": 3
+        },
+        {
+          "id": "A.records.check",
+          "skipped": true,
+          "at": 3
+        },
+        {
+          "id": "B.records.read",
+          "after": [
+            "B.summary.check"
+          ],
+          "lane": 0,
+          "space": 3,
+          "start": 3,
+          "end": 8,
+          "lock": "B"
+        },
+        {
+          "id": "C.records.read",
+          "after": [],
+          "lane": 0,
+          "space": 3,
+          "start": 8,
+          "end": 13,
+          "lock": "C"
+        },
+        {
+          "id": "B.records.check",
+          "after": [
+            "B.records.read"
+          ],
+          "lane": 0,
+          "space": 2,
+          "start": 13,
+          "end": 16,
+          "lock": null
+        },
+        {
+          "id": "A.join",
+          "after": [
+            "A.summary.check",
+            "A.records.check"
+          ],
+          "lane": 1,
+          "space": 1,
+          "start": 13,
+          "end": 14,
+          "lock": null
+        },
+        {
+          "id": "D.join",
+          "after": [
+            "D.summary.check"
+          ],
+          "lane": 1,
+          "space": 1,
+          "start": 14,
+          "end": 15,
+          "lock": null
+        },
+        {
+          "id": "C.records.check",
+          "after": [
+            "C.records.read"
+          ],
+          "lane": 0,
+          "space": 2,
+          "start": 16,
+          "end": 19,
+          "lock": null
+        },
+        {
+          "id": "B.join",
+          "after": [
+            "B.summary.check",
+            "B.records.check"
+          ],
+          "lane": 1,
+          "space": 1,
+          "start": 16,
+          "end": 17,
+          "lock": null
+        },
+        {
+          "id": "C.join",
+          "after": [
+            "C.records.check"
+          ],
+          "lane": 0,
+          "space": 1,
+          "start": 19,
+          "end": 20,
+          "lock": null
+        },
+        {
+          "id": "report",
+          "after": [
+            "A.join",
+            "B.join",
+            "C.join",
+            "D.join"
+          ],
+          "lane": 0,
+          "space": 1,
+          "start": 20,
+          "end": 21,
+          "lock": null
+        }
+      ],
+      "output": {
+        "A.summary.read": {
+          "bound": true,
+          "bytes": 60,
+          "status": "observed",
+          "min": 97,
+          "meets": true
+        },
+        "B.summary.read": {
+          "bound": true,
+          "bytes": 60,
+          "status": "observed",
+          "min": 97,
+          "meets": true
+        },
+        "D.summary.read": {
+          "bound": true,
+          "bytes": 60,
+          "status": "observed",
+          "min": 72,
+          "meets": false
+        },
+        "A.summary.check": {
+          "verified": true,
+          "status": "observed",
+          "bytes": 60,
+          "min": 97,
+          "meets": true
+        },
+        "B.summary.check": {
+          "verified": false,
+          "status": "observed",
+          "bytes": 60,
+          "min": 97,
+          "meets": true
+        },
+        "D.summary.check": {
+          "verified": true,
+          "status": "observed",
+          "bytes": 60,
+          "min": 72,
+          "meets": false
+        },
+        "A.records.read": null,
+        "A.records.check": null,
+        "B.records.read": {
+          "bound": true,
+          "bytes": 996,
+          "status": "observed",
+          "min": 72,
+          "meets": false
+        },
+        "C.records.read": {
+          "bound": true,
+          "bytes": 996,
+          "status": "observed",
+          "min": 72,
+          "meets": false
+        },
+        "A.join": {
+          "state": "verified",
+          "via": "A.summary.check",
+          "min": 97,
+          "meets": true
+        },
+        "D.join": {
+          "state": "verified",
+          "via": "D.summary.check",
+          "min": 72,
+          "meets": false
+        },
+        "B.records.check": {
+          "verified": true,
+          "status": "observed",
+          "bytes": 996,
+          "min": 72,
+          "meets": false
+        },
+        "B.join": {
+          "state": "verified",
+          "via": "B.records.check",
+          "min": 72,
+          "meets": false
+        },
+        "C.records.check": {
+          "verified": true,
+          "status": "observed",
+          "bytes": 996,
+          "min": 72,
+          "meets": false
+        },
+        "C.join": {
+          "state": "verified",
+          "via": "C.records.check",
+          "min": 72,
+          "meets": false
+        },
+        "report": [
+          {
+            "state": "verified",
+            "via": "A.summary.check",
+            "min": 97,
+            "meets": true
+          },
+          {
+            "state": "verified",
+            "via": "B.records.check",
+            "min": 72,
+            "meets": false
+          },
+          {
+            "state": "verified",
+            "via": "C.records.check",
+            "min": 72,
+            "meets": false
+          },
+          {
+            "state": "verified",
+            "via": "D.summary.check",
+            "min": 72,
+            "meets": false
+          }
+        ]
+      },
+      "routes": [
+        {
+          "label": "A.summary",
+          "obligation": "minimum.over.complete.window",
+          "profiles": [
+            "bytes/1",
+            "extrema/1",
+            "signal/1",
+            "window/1"
+          ],
+          "operations": [
+            "summary"
+          ],
+          "witness": "summary-check/1"
+        },
+        {
+          "label": "A.records",
+          "obligation": "minimum.over.complete.window",
+          "profiles": [
+            "bytes/1",
+            "integrity/1",
+            "samples/1",
+            "signal/1",
+            "timeline/1"
+          ],
+          "operations": [
+            "missing",
+            "records"
+          ],
+          "witness": "records-check/1"
+        },
+        {
+          "label": "B.summary",
+          "obligation": "minimum.over.complete.window",
+          "profiles": [
+            "bytes/1",
+            "extrema/1",
+            "signal/1",
+            "window/1"
+          ],
+          "operations": [
+            "summary"
+          ],
+          "witness": "summary-check/1"
+        },
+        {
+          "label": "B.records",
+          "obligation": "minimum.over.complete.window",
+          "profiles": [
+            "bytes/1",
+            "integrity/1",
+            "samples/1",
+            "signal/1",
+            "timeline/1"
+          ],
+          "operations": [
+            "missing",
+            "records"
+          ],
+          "witness": "records-check/1"
+        },
+        {
+          "label": "C.records",
+          "obligation": "minimum.over.complete.window",
+          "profiles": [
+            "bytes/1",
+            "integrity/1",
+            "samples/1",
+            "signal/1",
+            "timeline/1"
+          ],
+          "operations": [
+            "missing",
+            "records"
+          ],
+          "witness": "records-check/1"
+        },
+        {
+          "label": "D.summary",
+          "obligation": "minimum.over.complete.window",
+          "profiles": [
+            "bytes/1",
+            "extrema/1",
+            "signal/1",
+            "window/1"
+          ],
+          "operations": [
+            "summary"
+          ],
+          "witness": "summary-check/1"
+        }
+      ],
+      "bytes": 2172
+    },
+    "eager": {
+      "time": 20,
+      "peak": 5,
+      "busy": 38,
+      "log": [
+        {
+          "id": "A.records.read",
+          "after": [],
+          "lane": 0,
+          "space": 3,
+          "start": 0,
+          "end": 5,
+          "lock": "A"
+        },
+        {
+          "id": "B.summary.read",
+          "after": [],
+          "lane": 1,
+          "space": 1,
+          "start": 0,
+          "end": 2,
+          "lock": "B"
+        },
+        {
+          "id": "D.summary.read",
+          "after": [],
+          "lane": 2,
+          "space": 1,
+          "start": 0,
+          "end": 2,
+          "lock": "D"
+        },
+        {
+          "id": "B.summary.check",
+          "after": [
+            "B.summary.read"
+          ],
+          "lane": 1,
+          "space": 1,
+          "start": 2,
+          "end": 3,
+          "lock": null
+        },
+        {
+          "id": "D.summary.check",
+          "after": [
+            "D.summary.read"
+          ],
+          "lane": 2,
+          "space": 1,
+          "start": 2,
+          "end": 3,
+          "lock": null
+        },
+        {
+          "id": "D.join",
+          "after": [
+            "D.summary.check"
+          ],
+          "lane": 1,
+          "space": 1,
+          "start": 3,
+          "end": 4,
+          "lock": null
+        },
+        {
+          "id": "B.records.read",
+          "after": [],
+          "lane": 0,
+          "space": 3,
+          "start": 5,
+          "end": 10,
+          "lock": "B"
+        },
+        {
+          "id": "A.summary.read",
+          "after": [],
+          "lane": 1,
+          "space": 1,
+          "start": 5,
+          "end": 7,
+          "lock": "A"
+        },
+        {
+          "id": "A.records.check",
+          "after": [
+            "A.records.read"
+          ],
+          "lane": 1,
+          "space": 2,
+          "start": 7,
+          "end": 10,
+          "lock": null
+        },
+        {
+          "id": "C.records.read",
+          "after": [],
+          "lane": 0,
+          "space": 3,
+          "start": 10,
+          "end": 15,
+          "lock": "C"
+        },
+        {
+          "id": "B.records.check",
+          "after": [
+            "B.records.read"
+          ],
+          "lane": 1,
+          "space": 2,
+          "start": 10,
+          "end": 13,
+          "lock": null
+        },
+        {
+          "id": "A.summary.check",
+          "after": [
+            "A.summary.read"
+          ],
+          "lane": 1,
+          "space": 1,
+          "start": 13,
+          "end": 14,
+          "lock": null
+        },
+        {
+          "id": "B.join",
+          "after": [
+            "B.summary.check",
+            "B.records.check"
+          ],
+          "lane": 2,
+          "space": 1,
+          "start": 13,
+          "end": 14,
+          "lock": null
+        },
+        {
+          "id": "A.join",
+          "after": [
+            "A.summary.check",
+            "A.records.check"
+          ],
+          "lane": 1,
+          "space": 1,
+          "start": 14,
+          "end": 15,
+          "lock": null
+        },
+        {
+          "id": "C.records.check",
+          "after": [
+            "C.records.read"
+          ],
+          "lane": 0,
+          "space": 2,
+          "start": 15,
+          "end": 18,
+          "lock": null
+        },
+        {
+          "id": "C.join",
+          "after": [
+            "C.records.check"
+          ],
+          "lane": 0,
+          "space": 1,
+          "start": 18,
+          "end": 19,
+          "lock": null
+        },
+        {
+          "id": "report",
+          "after": [
+            "A.join",
+            "B.join",
+            "C.join",
+            "D.join"
+          ],
+          "lane": 0,
+          "space": 1,
+          "start": 19,
+          "end": 20,
+          "lock": null
+        }
+      ],
+      "output": {
+        "B.summary.read": {
+          "bound": true,
+          "bytes": 60,
+          "status": "observed",
+          "min": 97,
+          "meets": true
+        },
+        "D.summary.read": {
+          "bound": true,
+          "bytes": 60,
+          "status": "observed",
+          "min": 72,
+          "meets": false
+        },
+        "B.summary.check": {
+          "verified": false,
+          "status": "observed",
+          "bytes": 60,
+          "min": 97,
+          "meets": true
+        },
+        "D.summary.check": {
+          "verified": true,
+          "status": "observed",
+          "bytes": 60,
+          "min": 72,
+          "meets": false
+        },
+        "D.join": {
+          "state": "verified",
+          "via": "D.summary.check",
+          "min": 72,
+          "meets": false
+        },
+        "A.records.read": {
+          "bound": true,
+          "bytes": 996,
+          "status": "observed",
+          "min": 97,
+          "meets": true
+        },
+        "A.summary.read": {
+          "bound": true,
+          "bytes": 60,
+          "status": "observed",
+          "min": 97,
+          "meets": true
+        },
+        "B.records.read": {
+          "bound": true,
+          "bytes": 996,
+          "status": "observed",
+          "min": 72,
+          "meets": false
+        },
+        "A.records.check": {
+          "verified": true,
+          "status": "observed",
+          "bytes": 996,
+          "min": 97,
+          "meets": true
+        },
+        "B.records.check": {
+          "verified": true,
+          "status": "observed",
+          "bytes": 996,
+          "min": 72,
+          "meets": false
+        },
+        "A.summary.check": {
+          "verified": true,
+          "status": "observed",
+          "bytes": 60,
+          "min": 97,
+          "meets": true
+        },
+        "B.join": {
+          "state": "verified",
+          "via": "B.records.check",
+          "min": 72,
+          "meets": false
+        },
+        "C.records.read": {
+          "bound": true,
+          "bytes": 996,
+          "status": "observed",
+          "min": 72,
+          "meets": false
+        },
+        "A.join": {
+          "state": "verified",
+          "via": "A.summary.check",
+          "min": 97,
+          "meets": true
+        },
+        "C.records.check": {
+          "verified": true,
+          "status": "observed",
+          "bytes": 996,
+          "min": 72,
+          "meets": false
+        },
+        "C.join": {
+          "state": "verified",
+          "via": "C.records.check",
+          "min": 72,
+          "meets": false
+        },
+        "report": [
+          {
+            "state": "verified",
+            "via": "A.summary.check",
+            "min": 97,
+            "meets": true
+          },
+          {
+            "state": "verified",
+            "via": "B.records.check",
+            "min": 72,
+            "meets": false
+          },
+          {
+            "state": "verified",
+            "via": "C.records.check",
+            "min": 72,
+            "meets": false
+          },
+          {
+            "state": "verified",
+            "via": "D.summary.check",
+            "min": 72,
+            "meets": false
+          }
+        ]
+      },
+      "routes": [
+        {
+          "label": "A.summary",
+          "obligation": "minimum.over.complete.window",
+          "profiles": [
+            "bytes/1",
+            "extrema/1",
+            "signal/1",
+            "window/1"
+          ],
+          "operations": [
+            "summary"
+          ],
+          "witness": "summary-check/1"
+        },
+        {
+          "label": "A.records",
+          "obligation": "minimum.over.complete.window",
+          "profiles": [
+            "bytes/1",
+            "integrity/1",
+            "samples/1",
+            "signal/1",
+            "timeline/1"
+          ],
+          "operations": [
+            "missing",
+            "records"
+          ],
+          "witness": "records-check/1"
+        },
+        {
+          "label": "B.summary",
+          "obligation": "minimum.over.complete.window",
+          "profiles": [
+            "bytes/1",
+            "extrema/1",
+            "signal/1",
+            "window/1"
+          ],
+          "operations": [
+            "summary"
+          ],
+          "witness": "summary-check/1"
+        },
+        {
+          "label": "B.records",
+          "obligation": "minimum.over.complete.window",
+          "profiles": [
+            "bytes/1",
+            "integrity/1",
+            "samples/1",
+            "signal/1",
+            "timeline/1"
+          ],
+          "operations": [
+            "missing",
+            "records"
+          ],
+          "witness": "records-check/1"
+        },
+        {
+          "label": "C.records",
+          "obligation": "minimum.over.complete.window",
+          "profiles": [
+            "bytes/1",
+            "integrity/1",
+            "samples/1",
+            "signal/1",
+            "timeline/1"
+          ],
+          "operations": [
+            "missing",
+            "records"
+          ],
+          "witness": "records-check/1"
+        },
+        {
+          "label": "D.summary",
+          "obligation": "minimum.over.complete.window",
+          "profiles": [
+            "bytes/1",
+            "extrema/1",
+            "signal/1",
+            "window/1"
+          ],
+          "operations": [
+            "summary"
+          ],
+          "witness": "summary-check/1"
+        }
+      ],
+      "bytes": 3168
+    }
+  },
+  "incomplete": {
+    "serial": {
+      "time": 27,
+      "peak": 3,
+      "busy": 27,
+      "log": [
+        {
+          "id": "A.summary.read",
+          "after": [],
+          "lane": 0,
+          "space": 1,
+          "start": 0,
+          "end": 2,
+          "lock": "A"
+        },
+        {
+          "id": "B.summary.read",
+          "after": [],
+          "lane": 0,
+          "space": 1,
+          "start": 2,
+          "end": 4,
+          "lock": "B"
+        },
+        {
+          "id": "A.summary.check",
+          "after": [
+            "A.summary.read"
+          ],
+          "lane": 0,
+          "space": 1,
+          "start": 4,
+          "end": 5,
+          "lock": null
+        },
+        {
+          "id": "B.summary.check",
+          "after": [
+            "B.summary.read"
+          ],
+          "lane": 0,
+          "space": 1,
+          "start": 5,
+          "end": 6,
+          "lock": null
+        },
+        {
+          "id": "A.records.read",
+          "after": [
+            "A.summary.check"
+          ],
+          "lane": 0,
+          "space": 3,
+          "start": 6,
+          "end": 11,
+          "lock": "A"
+        },
+        {
+          "id": "B.records.read",
+          "after": [
+            "B.summary.check"
+          ],
+          "lane": 0,
+          "space": 3,
+          "start": 11,
+          "end": 16,
+          "lock": "B"
+        },
+        {
+          "id": "A.records.check",
+          "after": [
+            "A.records.read"
+          ],
+          "lane": 0,
+          "space": 2,
+          "start": 16,
+          "end": 19,
+          "lock": null
+        },
+        {
+          "id": "B.records.check",
+          "after": [
+            "B.records.read"
+          ],
+          "lane": 0,
+          "space": 2,
+          "start": 19,
+          "end": 22,
+          "lock": null
+        },
+        {
+          "id": "A.join",
+          "after": [
+            "A.summary.check",
+            "A.records.check"
+          ],
+          "lane": 0,
+          "space": 1,
+          "start": 22,
+          "end": 23,
+          "lock": null
+        },
+        {
+          "id": "B.join",
+          "after": [
+            "B.summary.check",
+            "B.records.check"
+          ],
+          "lane": 0,
+          "space": 1,
+          "start": 23,
+          "end": 24,
+          "lock": null
+        },
+        {
+          "id": "C.join",
+          "after": [],
+          "lane": 0,
+          "space": 1,
+          "start": 24,
+          "end": 25,
+          "lock": null
+        },
+        {
+          "id": "D.join",
+          "after": [],
+          "lane": 0,
+          "space": 1,
+          "start": 25,
+          "end": 26,
+          "lock": null
+        },
+        {
+          "id": "report",
+          "after": [
+            "A.join",
+            "B.join",
+            "C.join",
+            "D.join"
+          ],
+          "lane": 0,
+          "space": 1,
+          "start": 26,
+          "end": 27,
+          "lock": null
+        }
+      ],
+      "output": {
+        "A.summary.read": {
+          "bound": true,
+          "bytes": 61,
+          "status": "incomplete"
+        },
+        "B.summary.read": {
+          "bound": true,
+          "bytes": 60,
+          "status": "observed",
+          "min": 97,
+          "meets": true
+        },
+        "A.summary.check": {
+          "verified": false,
+          "status": "incomplete",
+          "bytes": 61
+        },
+        "B.summary.check": {
+          "verified": false,
+          "status": "observed",
+          "bytes": 60,
+          "min": 97,
+          "meets": true
+        },
+        "A.records.read": {
+          "bound": true,
+          "bytes": 990,
+          "status": "incomplete"
+        },
+        "B.records.read": {
+          "bound": true,
+          "bytes": 996,
+          "status": "observed",
+          "min": 72,
+          "meets": false
+        },
+        "A.records.check": {
+          "verified": false,
+          "status": "incomplete",
+          "bytes": 990
+        },
+        "B.records.check": {
+          "verified": true,
+          "status": "observed",
+          "bytes": 996,
+          "min": 72,
+          "meets": false
+        },
+        "A.join": {
+          "state": "unverified"
+        },
+        "B.join": {
+          "state": "verified",
+          "via": "B.records.check",
+          "min": 72,
+          "meets": false
+        },
+        "C.join": {
+          "state": "unsupported"
+        },
+        "D.join": {
+          "state": "unsupported"
+        },
+        "report": [
+          {
+            "state": "unverified"
+          },
+          {
+            "state": "verified",
+            "via": "B.records.check",
+            "min": 72,
+            "meets": false
+          },
+          {
+            "state": "unsupported"
+          },
+          {
+            "state": "unsupported"
+          }
+        ]
+      },
+      "routes": [
+        {
+          "label": "A.summary",
+          "obligation": "minimum.over.complete.window",
+          "profiles": [
+            "bytes/1",
+            "extrema/1",
+            "signal/1",
+            "window/1"
+          ],
+          "operations": [
+            "summary"
+          ],
+          "witness": "summary-check/1"
+        },
+        {
+          "label": "A.records",
+          "obligation": "minimum.over.complete.window",
+          "profiles": [
+            "bytes/1",
+            "integrity/1",
+            "samples/1",
+            "signal/1",
+            "timeline/1"
+          ],
+          "operations": [
+            "missing",
+            "records"
+          ],
+          "witness": "records-check/1"
+        },
+        {
+          "label": "B.summary",
+          "obligation": "minimum.over.complete.window",
+          "profiles": [
+            "bytes/1",
+            "extrema/1",
+            "signal/1",
+            "window/1"
+          ],
+          "operations": [
+            "summary"
+          ],
+          "witness": "summary-check/1"
+        },
+        {
+          "label": "B.records",
+          "obligation": "minimum.over.complete.window",
+          "profiles": [
+            "bytes/1",
+            "integrity/1",
+            "samples/1",
+            "signal/1",
+            "timeline/1"
+          ],
+          "operations": [
+            "missing",
+            "records"
+          ],
+          "witness": "records-check/1"
+        }
+      ],
+      "bytes": 2107
+    },
+    "parallel": {
+      "time": 18,
+      "peak": 5,
+      "busy": 27,
+      "log": [
+        {
+          "id": "A.summary.read",
+          "after": [],
+          "lane": 0,
+          "space": 1,
+          "start": 0,
+          "end": 2,
+          "lock": "A"
+        },
+        {
+          "id": "B.summary.read",
+          "after": [],
+          "lane": 1,
+          "space": 1,
+          "start": 0,
+          "end": 2,
+          "lock": "B"
+        },
+        {
+          "id": "C.join",
+          "after": [],
+          "lane": 2,
+          "space": 1,
+          "start": 0,
+          "end": 1,
+          "lock": null
+        },
+        {
+          "id": "D.join",
+          "after": [],
+          "lane": 2,
+          "space": 1,
+          "start": 1,
+          "end": 2,
+          "lock": null
+        },
+        {
+          "id": "A.summary.check",
+          "after": [
+            "A.summary.read"
+          ],
+          "lane": 0,
+          "space": 1,
+          "start": 2,
+          "end": 3,
+          "lock": null
+        },
+        {
+          "id": "B.summary.check",
+          "after": [
+            "B.summary.read"
+          ],
+          "lane": 1,
+          "space": 1,
+          "start": 2,
+          "end": 3,
+          "lock": null
+        },
+        {
+          "id": "A.records.read",
+          "after": [
+            "A.summary.check"
+          ],
+          "lane": 0,
+          "space": 3,
+          "start": 3,
+          "end": 8,
+          "lock": "A"
+        },
+        {
+          "id": "B.records.read",
+          "after": [
+            "B.summary.check"
+          ],
+          "lane": 0,
+          "space": 3,
+          "start": 8,
+          "end": 13,
+          "lock": "B"
+        },
+        {
+          "id": "A.records.check",
+          "after": [
+            "A.records.read"
+          ],
+          "lane": 1,
+          "space": 2,
+          "start": 8,
+          "end": 11,
+          "lock": null
+        },
+        {
+          "id": "A.join",
+          "after": [
+            "A.summary.check",
+            "A.records.check"
+          ],
+          "lane": 1,
+          "space": 1,
+          "start": 11,
+          "end": 12,
+          "lock": null
+        },
+        {
+          "id": "B.records.check",
+          "after": [
+            "B.records.read"
+          ],
+          "lane": 0,
+          "space": 2,
+          "start": 13,
+          "end": 16,
+          "lock": null
+        },
+        {
+          "id": "B.join",
+          "after": [
+            "B.summary.check",
+            "B.records.check"
+          ],
+          "lane": 0,
+          "space": 1,
+          "start": 16,
+          "end": 17,
+          "lock": null
+        },
+        {
+          "id": "report",
+          "after": [
+            "A.join",
+            "B.join",
+            "C.join",
+            "D.join"
+          ],
+          "lane": 0,
+          "space": 1,
+          "start": 17,
+          "end": 18,
+          "lock": null
+        }
+      ],
+      "output": {
+        "C.join": {
+          "state": "unsupported"
+        },
+        "A.summary.read": {
+          "bound": true,
+          "bytes": 61,
+          "status": "incomplete"
+        },
+        "B.summary.read": {
+          "bound": true,
+          "bytes": 60,
+          "status": "observed",
+          "min": 97,
+          "meets": true
+        },
+        "D.join": {
+          "state": "unsupported"
+        },
+        "A.summary.check": {
+          "verified": false,
+          "status": "incomplete",
+          "bytes": 61
+        },
+        "B.summary.check": {
+          "verified": false,
+          "status": "observed",
+          "bytes": 60,
+          "min": 97,
+          "meets": true
+        },
+        "A.records.read": {
+          "bound": true,
+          "bytes": 990,
+          "status": "incomplete"
+        },
+        "A.records.check": {
+          "verified": false,
+          "status": "incomplete",
+          "bytes": 990
+        },
+        "A.join": {
+          "state": "unverified"
+        },
+        "B.records.read": {
+          "bound": true,
+          "bytes": 996,
+          "status": "observed",
+          "min": 72,
+          "meets": false
+        },
+        "B.records.check": {
+          "verified": true,
+          "status": "observed",
+          "bytes": 996,
+          "min": 72,
+          "meets": false
+        },
+        "B.join": {
+          "state": "verified",
+          "via": "B.records.check",
+          "min": 72,
+          "meets": false
+        },
+        "report": [
+          {
+            "state": "unverified"
+          },
+          {
+            "state": "verified",
+            "via": "B.records.check",
+            "min": 72,
+            "meets": false
+          },
+          {
+            "state": "unsupported"
+          },
+          {
+            "state": "unsupported"
+          }
+        ]
+      },
+      "routes": [
+        {
+          "label": "A.summary",
+          "obligation": "minimum.over.complete.window",
+          "profiles": [
+            "bytes/1",
+            "extrema/1",
+            "signal/1",
+            "window/1"
+          ],
+          "operations": [
+            "summary"
+          ],
+          "witness": "summary-check/1"
+        },
+        {
+          "label": "A.records",
+          "obligation": "minimum.over.complete.window",
+          "profiles": [
+            "bytes/1",
+            "integrity/1",
+            "samples/1",
+            "signal/1",
+            "timeline/1"
+          ],
+          "operations": [
+            "missing",
+            "records"
+          ],
+          "witness": "records-check/1"
+        },
+        {
+          "label": "B.summary",
+          "obligation": "minimum.over.complete.window",
+          "profiles": [
+            "bytes/1",
+            "extrema/1",
+            "signal/1",
+            "window/1"
+          ],
+          "operations": [
+            "summary"
+          ],
+          "witness": "summary-check/1"
+        },
+        {
+          "label": "B.records",
+          "obligation": "minimum.over.complete.window",
+          "profiles": [
+            "bytes/1",
+            "integrity/1",
+            "samples/1",
+            "signal/1",
+            "timeline/1"
+          ],
+          "operations": [
+            "missing",
+            "records"
+          ],
+          "witness": "records-check/1"
+        }
+      ],
+      "bytes": 2107
+    },
+    "tight": {
+      "time": 21,
+      "peak": 3,
+      "busy": 27,
+      "log": [
+        {
+          "id": "A.summary.read",
+          "after": [],
+          "lane": 0,
+          "space": 1,
+          "start": 0,
+          "end": 2,
+          "lock": "A"
+        },
+        {
+          "id": "B.summary.read",
+          "after": [],
+          "lane": 1,
+          "space": 1,
+          "start": 0,
+          "end": 2,
+          "lock": "B"
+        },
+        {
+          "id": "C.join",
+          "after": [],
+          "lane": 2,
+          "space": 1,
+          "start": 0,
+          "end": 1,
+          "lock": null
+        },
+        {
+          "id": "D.join",
+          "after": [],
+          "lane": 2,
+          "space": 1,
+          "start": 1,
+          "end": 2,
+          "lock": null
+        },
+        {
+          "id": "A.summary.check",
+          "after": [
+            "A.summary.read"
+          ],
+          "lane": 0,
+          "space": 1,
+          "start": 2,
+          "end": 3,
+          "lock": null
+        },
+        {
+          "id": "B.summary.check",
+          "after": [
+            "B.summary.read"
+          ],
+          "lane": 1,
+          "space": 1,
+          "start": 2,
+          "end": 3,
+          "lock": null
+        },
+        {
+          "id": "A.records.read",
+          "after": [
+            "A.summary.check"
+          ],
+          "lane": 0,
+          "space": 3,
+          "start": 3,
+          "end": 8,
+          "lock": "A"
+        },
+        {
+          "id": "B.records.read",
+          "after": [
+            "B.summary.check"
+          ],
+          "lane": 0,
+          "space": 3,
+          "start": 8,
+          "end": 13,
+          "lock": "B"
+        },
+        {
+          "id": "A.records.check",
+          "after": [
+            "A.records.read"
+          ],
+          "lane": 0,
+          "space": 2,
+          "start": 13,
+          "end": 16,
+          "lock": null
+        },
+        {
+          "id": "B.records.check",
+          "after": [
+            "B.records.read"
+          ],
+          "lane": 0,
+          "space": 2,
+          "start": 16,
+          "end": 19,
+          "lock": null
+        },
+        {
+          "id": "A.join",
+          "after": [
+            "A.summary.check",
+            "A.records.check"
+          ],
+          "lane": 1,
+          "space": 1,
+          "start": 16,
+          "end": 17,
+          "lock": null
+        },
+        {
+          "id": "B.join",
+          "after": [
+            "B.summary.check",
+            "B.records.check"
+          ],
+          "lane": 0,
+          "space": 1,
+          "start": 19,
+          "end": 20,
+          "lock": null
+        },
+        {
+          "id": "report",
+          "after": [
+            "A.join",
+            "B.join",
+            "C.join",
+            "D.join"
+          ],
+          "lane": 0,
+          "space": 1,
+          "start": 20,
+          "end": 21,
+          "lock": null
+        }
+      ],
+      "output": {
+        "C.join": {
+          "state": "unsupported"
+        },
+        "A.summary.read": {
+          "bound": true,
+          "bytes": 61,
+          "status": "incomplete"
+        },
+        "B.summary.read": {
+          "bound": true,
+          "bytes": 60,
+          "status": "observed",
+          "min": 97,
+          "meets": true
+        },
+        "D.join": {
+          "state": "unsupported"
+        },
+        "A.summary.check": {
+          "verified": false,
+          "status": "incomplete",
+          "bytes": 61
+        },
+        "B.summary.check": {
+          "verified": false,
+          "status": "observed",
+          "bytes": 60,
+          "min": 97,
+          "meets": true
+        },
+        "A.records.read": {
+          "bound": true,
+          "bytes": 990,
+          "status": "incomplete"
+        },
+        "B.records.read": {
+          "bound": true,
+          "bytes": 996,
+          "status": "observed",
+          "min": 72,
+          "meets": false
+        },
+        "A.records.check": {
+          "verified": false,
+          "status": "incomplete",
+          "bytes": 990
+        },
+        "A.join": {
+          "state": "unverified"
+        },
+        "B.records.check": {
+          "verified": true,
+          "status": "observed",
+          "bytes": 996,
+          "min": 72,
+          "meets": false
+        },
+        "B.join": {
+          "state": "verified",
+          "via": "B.records.check",
+          "min": 72,
+          "meets": false
+        },
+        "report": [
+          {
+            "state": "unverified"
+          },
+          {
+            "state": "verified",
+            "via": "B.records.check",
+            "min": 72,
+            "meets": false
+          },
+          {
+            "state": "unsupported"
+          },
+          {
+            "state": "unsupported"
+          }
+        ]
+      },
+      "routes": [
+        {
+          "label": "A.summary",
+          "obligation": "minimum.over.complete.window",
+          "profiles": [
+            "bytes/1",
+            "extrema/1",
+            "signal/1",
+            "window/1"
+          ],
+          "operations": [
+            "summary"
+          ],
+          "witness": "summary-check/1"
+        },
+        {
+          "label": "A.records",
+          "obligation": "minimum.over.complete.window",
+          "profiles": [
+            "bytes/1",
+            "integrity/1",
+            "samples/1",
+            "signal/1",
+            "timeline/1"
+          ],
+          "operations": [
+            "missing",
+            "records"
+          ],
+          "witness": "records-check/1"
+        },
+        {
+          "label": "B.summary",
+          "obligation": "minimum.over.complete.window",
+          "profiles": [
+            "bytes/1",
+            "extrema/1",
+            "signal/1",
+            "window/1"
+          ],
+          "operations": [
+            "summary"
+          ],
+          "witness": "summary-check/1"
+        },
+        {
+          "label": "B.records",
+          "obligation": "minimum.over.complete.window",
+          "profiles": [
+            "bytes/1",
+            "integrity/1",
+            "samples/1",
+            "signal/1",
+            "timeline/1"
+          ],
+          "operations": [
+            "missing",
+            "records"
+          ],
+          "witness": "records-check/1"
+        }
+      ],
+      "bytes": 2107
+    },
+    "eager": {
+      "time": 15,
+      "peak": 5,
+      "busy": 27,
+      "log": [
+        {
+          "id": "A.records.read",
+          "after": [],
+          "lane": 0,
+          "space": 3,
+          "start": 0,
+          "end": 5,
+          "lock": "A"
+        },
+        {
+          "id": "B.summary.read",
+          "after": [],
+          "lane": 1,
+          "space": 1,
+          "start": 0,
+          "end": 2,
+          "lock": "B"
+        },
+        {
+          "id": "C.join",
+          "after": [],
+          "lane": 2,
+          "space": 1,
+          "start": 0,
+          "end": 1,
+          "lock": null
+        },
+        {
+          "id": "D.join",
+          "after": [],
+          "lane": 2,
+          "space": 1,
+          "start": 1,
+          "end": 2,
+          "lock": null
+        },
+        {
+          "id": "B.summary.check",
+          "after": [
+            "B.summary.read"
+          ],
+          "lane": 1,
+          "space": 1,
+          "start": 2,
+          "end": 3,
+          "lock": null
+        },
+        {
+          "id": "B.records.read",
+          "after": [],
+          "lane": 0,
+          "space": 3,
+          "start": 5,
+          "end": 10,
+          "lock": "B"
+        },
+        {
+          "id": "A.summary.read",
+          "after": [],
+          "lane": 1,
+          "space": 1,
+          "start": 5,
+          "end": 7,
+          "lock": "A"
+        },
+        {
+          "id": "A.records.check",
+          "after": [
+            "A.records.read"
+          ],
+          "lane": 1,
+          "space": 2,
+          "start": 7,
+          "end": 10,
+          "lock": null
+        },
+        {
+          "id": "B.records.check",
+          "after": [
+            "B.records.read"
+          ],
+          "lane": 0,
+          "space": 2,
+          "start": 10,
+          "end": 13,
+          "lock": null
+        },
+        {
+          "id": "A.summary.check",
+          "after": [
+            "A.summary.read"
+          ],
+          "lane": 1,
+          "space": 1,
+          "start": 10,
+          "end": 11,
+          "lock": null
+        },
+        {
+          "id": "A.join",
+          "after": [
+            "A.summary.check",
+            "A.records.check"
+          ],
+          "lane": 1,
+          "space": 1,
+          "start": 11,
+          "end": 12,
+          "lock": null
+        },
+        {
+          "id": "B.join",
+          "after": [
+            "B.summary.check",
+            "B.records.check"
+          ],
+          "lane": 0,
+          "space": 1,
+          "start": 13,
+          "end": 14,
+          "lock": null
+        },
+        {
+          "id": "report",
+          "after": [
+            "A.join",
+            "B.join",
+            "C.join",
+            "D.join"
+          ],
+          "lane": 0,
+          "space": 1,
+          "start": 14,
+          "end": 15,
+          "lock": null
+        }
+      ],
+      "output": {
+        "C.join": {
+          "state": "unsupported"
+        },
+        "B.summary.read": {
+          "bound": true,
+          "bytes": 60,
+          "status": "observed",
+          "min": 97,
+          "meets": true
+        },
+        "D.join": {
+          "state": "unsupported"
+        },
+        "B.summary.check": {
+          "verified": false,
+          "status": "observed",
+          "bytes": 60,
+          "min": 97,
+          "meets": true
+        },
+        "A.records.read": {
+          "bound": true,
+          "bytes": 990,
+          "status": "incomplete"
+        },
+        "A.summary.read": {
+          "bound": true,
+          "bytes": 61,
+          "status": "incomplete"
+        },
+        "B.records.read": {
+          "bound": true,
+          "bytes": 996,
+          "status": "observed",
+          "min": 72,
+          "meets": false
+        },
+        "A.records.check": {
+          "verified": false,
+          "status": "incomplete",
+          "bytes": 990
+        },
+        "A.summary.check": {
+          "verified": false,
+          "status": "incomplete",
+          "bytes": 61
+        },
+        "A.join": {
+          "state": "unverified"
+        },
+        "B.records.check": {
+          "verified": true,
+          "status": "observed",
+          "bytes": 996,
+          "min": 72,
+          "meets": false
+        },
+        "B.join": {
+          "state": "verified",
+          "via": "B.records.check",
+          "min": 72,
+          "meets": false
+        },
+        "report": [
+          {
+            "state": "unverified"
+          },
+          {
+            "state": "verified",
+            "via": "B.records.check",
+            "min": 72,
+            "meets": false
+          },
+          {
+            "state": "unsupported"
+          },
+          {
+            "state": "unsupported"
+          }
+        ]
+      },
+      "routes": [
+        {
+          "label": "A.summary",
+          "obligation": "minimum.over.complete.window",
+          "profiles": [
+            "bytes/1",
+            "extrema/1",
+            "signal/1",
+            "window/1"
+          ],
+          "operations": [
+            "summary"
+          ],
+          "witness": "summary-check/1"
+        },
+        {
+          "label": "A.records",
+          "obligation": "minimum.over.complete.window",
+          "profiles": [
+            "bytes/1",
+            "integrity/1",
+            "samples/1",
+            "signal/1",
+            "timeline/1"
+          ],
+          "operations": [
+            "missing",
+            "records"
+          ],
+          "witness": "records-check/1"
+        },
+        {
+          "label": "B.summary",
+          "obligation": "minimum.over.complete.window",
+          "profiles": [
+            "bytes/1",
+            "extrema/1",
+            "signal/1",
+            "window/1"
+          ],
+          "operations": [
+            "summary"
+          ],
+          "witness": "summary-check/1"
+        },
+        {
+          "label": "B.records",
+          "obligation": "minimum.over.complete.window",
+          "profiles": [
+            "bytes/1",
+            "integrity/1",
+            "samples/1",
+            "signal/1",
+            "timeline/1"
+          ],
+          "operations": [
+            "missing",
+            "records"
+          ],
+          "witness": "records-check/1"
+        }
+      ],
+      "bytes": 2107
+    }
+  },
+  "allFault": {
+    "serial": {
+      "time": 49,
+      "peak": 3,
+      "busy": 49,
+      "log": [
+        {
+          "id": "A.summary.read",
+          "after": [],
+          "lane": 0,
+          "space": 1,
+          "start": 0,
+          "end": 2,
+          "lock": "A"
+        },
+        {
+          "id": "B.summary.read",
+          "after": [],
+          "lane": 0,
+          "space": 1,
+          "start": 2,
+          "end": 4,
+          "lock": "B"
+        },
+        {
+          "id": "C.summary.read",
+          "after": [],
+          "lane": 0,
+          "space": 1,
+          "start": 4,
+          "end": 6,
+          "lock": "C"
+        },
+        {
+          "id": "D.summary.read",
+          "after": [],
+          "lane": 0,
+          "space": 1,
+          "start": 6,
+          "end": 8,
+          "lock": "D"
+        },
+        {
+          "id": "A.summary.check",
+          "after": [
+            "A.summary.read"
+          ],
+          "lane": 0,
+          "space": 1,
+          "start": 8,
+          "end": 9,
+          "lock": null
+        },
+        {
+          "id": "B.summary.check",
+          "after": [
+            "B.summary.read"
+          ],
+          "lane": 0,
+          "space": 1,
+          "start": 9,
+          "end": 10,
+          "lock": null
+        },
+        {
+          "id": "C.summary.check",
+          "after": [
+            "C.summary.read"
+          ],
+          "lane": 0,
+          "space": 1,
+          "start": 10,
+          "end": 11,
+          "lock": null
+        },
+        {
+          "id": "D.summary.check",
+          "after": [
+            "D.summary.read"
+          ],
+          "lane": 0,
+          "space": 1,
+          "start": 11,
+          "end": 12,
+          "lock": null
+        },
+        {
+          "id": "A.records.read",
+          "after": [
+            "A.summary.check"
+          ],
+          "lane": 0,
+          "space": 3,
+          "start": 12,
+          "end": 17,
+          "lock": "A"
+        },
+        {
+          "id": "B.records.read",
+          "after": [
+            "B.summary.check"
+          ],
+          "lane": 0,
+          "space": 3,
+          "start": 17,
+          "end": 22,
+          "lock": "B"
+        },
+        {
+          "id": "C.records.read",
+          "after": [
+            "C.summary.check"
+          ],
+          "lane": 0,
+          "space": 3,
+          "start": 22,
+          "end": 27,
+          "lock": "C"
+        },
+        {
+          "id": "D.records.read",
+          "after": [
+            "D.summary.check"
+          ],
+          "lane": 0,
+          "space": 3,
+          "start": 27,
+          "end": 32,
+          "lock": "D"
+        },
+        {
+          "id": "A.records.check",
+          "after": [
+            "A.records.read"
+          ],
+          "lane": 0,
+          "space": 2,
+          "start": 32,
+          "end": 35,
+          "lock": null
+        },
+        {
+          "id": "B.records.check",
+          "after": [
+            "B.records.read"
+          ],
+          "lane": 0,
+          "space": 2,
+          "start": 35,
+          "end": 38,
+          "lock": null
+        },
+        {
+          "id": "C.records.check",
+          "after": [
+            "C.records.read"
+          ],
+          "lane": 0,
+          "space": 2,
+          "start": 38,
+          "end": 41,
+          "lock": null
+        },
+        {
+          "id": "D.records.check",
+          "after": [
+            "D.records.read"
+          ],
+          "lane": 0,
+          "space": 2,
+          "start": 41,
+          "end": 44,
+          "lock": null
+        },
+        {
+          "id": "A.join",
+          "after": [
+            "A.summary.check",
+            "A.records.check"
+          ],
+          "lane": 0,
+          "space": 1,
+          "start": 44,
+          "end": 45,
+          "lock": null
+        },
+        {
+          "id": "B.join",
+          "after": [
+            "B.summary.check",
+            "B.records.check"
+          ],
+          "lane": 0,
+          "space": 1,
+          "start": 45,
+          "end": 46,
+          "lock": null
+        },
+        {
+          "id": "C.join",
+          "after": [
+            "C.summary.check",
+            "C.records.check"
+          ],
+          "lane": 0,
+          "space": 1,
+          "start": 46,
+          "end": 47,
+          "lock": null
+        },
+        {
+          "id": "D.join",
+          "after": [
+            "D.summary.check",
+            "D.records.check"
+          ],
+          "lane": 0,
+          "space": 1,
+          "start": 47,
+          "end": 48,
+          "lock": null
+        },
+        {
+          "id": "report",
+          "after": [
+            "A.join",
+            "B.join",
+            "C.join",
+            "D.join"
+          ],
+          "lane": 0,
+          "space": 1,
+          "start": 48,
+          "end": 49,
+          "lock": null
+        }
+      ],
+      "output": {
+        "A.summary.read": {
+          "bound": true,
+          "bytes": 60,
+          "status": "observed",
+          "min": 97,
+          "meets": true
+        },
+        "B.summary.read": {
+          "bound": true,
+          "bytes": 60,
+          "status": "observed",
+          "min": 97,
+          "meets": true
+        },
+        "C.summary.read": {
+          "bound": true,
+          "bytes": 60,
+          "status": "observed",
+          "min": 97,
+          "meets": true
+        },
+        "D.summary.read": {
+          "bound": true,
+          "bytes": 60,
+          "status": "observed",
+          "min": 97,
+          "meets": true
+        },
+        "A.summary.check": {
+          "verified": false,
+          "status": "observed",
+          "bytes": 60,
+          "min": 97,
+          "meets": true
+        },
+        "B.summary.check": {
+          "verified": false,
+          "status": "observed",
+          "bytes": 60,
+          "min": 97,
+          "meets": true
+        },
+        "C.summary.check": {
+          "verified": false,
+          "status": "observed",
+          "bytes": 60,
+          "min": 97,
+          "meets": true
+        },
+        "D.summary.check": {
+          "verified": false,
+          "status": "observed",
+          "bytes": 60,
+          "min": 97,
+          "meets": true
+        },
+        "A.records.read": {
+          "bound": true,
+          "bytes": 996,
+          "status": "observed",
+          "min": 72,
+          "meets": false
+        },
+        "B.records.read": {
+          "bound": true,
+          "bytes": 996,
+          "status": "observed",
+          "min": 72,
+          "meets": false
+        },
+        "C.records.read": {
+          "bound": true,
+          "bytes": 996,
+          "status": "observed",
+          "min": 72,
+          "meets": false
+        },
+        "D.records.read": {
+          "bound": true,
+          "bytes": 996,
+          "status": "observed",
+          "min": 72,
+          "meets": false
+        },
+        "A.records.check": {
+          "verified": true,
+          "status": "observed",
+          "bytes": 996,
+          "min": 72,
+          "meets": false
+        },
+        "B.records.check": {
+          "verified": true,
+          "status": "observed",
+          "bytes": 996,
+          "min": 72,
+          "meets": false
+        },
+        "C.records.check": {
+          "verified": true,
+          "status": "observed",
+          "bytes": 996,
+          "min": 72,
+          "meets": false
+        },
+        "D.records.check": {
+          "verified": true,
+          "status": "observed",
+          "bytes": 996,
+          "min": 72,
+          "meets": false
+        },
+        "A.join": {
+          "state": "verified",
+          "via": "A.records.check",
+          "min": 72,
+          "meets": false
+        },
+        "B.join": {
+          "state": "verified",
+          "via": "B.records.check",
+          "min": 72,
+          "meets": false
+        },
+        "C.join": {
+          "state": "verified",
+          "via": "C.records.check",
+          "min": 72,
+          "meets": false
+        },
+        "D.join": {
+          "state": "verified",
+          "via": "D.records.check",
+          "min": 72,
+          "meets": false
+        },
+        "report": [
+          {
+            "state": "verified",
+            "via": "A.records.check",
+            "min": 72,
+            "meets": false
+          },
+          {
+            "state": "verified",
+            "via": "B.records.check",
+            "min": 72,
+            "meets": false
+          },
+          {
+            "state": "verified",
+            "via": "C.records.check",
+            "min": 72,
+            "meets": false
+          },
+          {
+            "state": "verified",
+            "via": "D.records.check",
+            "min": 72,
+            "meets": false
+          }
+        ]
+      },
+      "routes": [
+        {
+          "label": "A.summary",
+          "obligation": "minimum.over.complete.window",
+          "profiles": [
+            "bytes/1",
+            "extrema/1",
+            "signal/1",
+            "window/1"
+          ],
+          "operations": [
+            "summary"
+          ],
+          "witness": "summary-check/1"
+        },
+        {
+          "label": "A.records",
+          "obligation": "minimum.over.complete.window",
+          "profiles": [
+            "bytes/1",
+            "integrity/1",
+            "samples/1",
+            "signal/1",
+            "timeline/1"
+          ],
+          "operations": [
+            "missing",
+            "records"
+          ],
+          "witness": "records-check/1"
+        },
+        {
+          "label": "B.summary",
+          "obligation": "minimum.over.complete.window",
+          "profiles": [
+            "bytes/1",
+            "extrema/1",
+            "signal/1",
+            "window/1"
+          ],
+          "operations": [
+            "summary"
+          ],
+          "witness": "summary-check/1"
+        },
+        {
+          "label": "B.records",
+          "obligation": "minimum.over.complete.window",
+          "profiles": [
+            "bytes/1",
+            "integrity/1",
+            "samples/1",
+            "signal/1",
+            "timeline/1"
+          ],
+          "operations": [
+            "missing",
+            "records"
+          ],
+          "witness": "records-check/1"
+        },
+        {
+          "label": "C.summary",
+          "obligation": "minimum.over.complete.window",
+          "profiles": [
+            "bytes/1",
+            "extrema/1",
+            "signal/1",
+            "window/1"
+          ],
+          "operations": [
+            "summary"
+          ],
+          "witness": "summary-check/1"
+        },
+        {
+          "label": "C.records",
+          "obligation": "minimum.over.complete.window",
+          "profiles": [
+            "bytes/1",
+            "integrity/1",
+            "samples/1",
+            "signal/1",
+            "timeline/1"
+          ],
+          "operations": [
+            "missing",
+            "records"
+          ],
+          "witness": "records-check/1"
+        },
+        {
+          "label": "D.summary",
+          "obligation": "minimum.over.complete.window",
+          "profiles": [
+            "bytes/1",
+            "extrema/1",
+            "signal/1",
+            "window/1"
+          ],
+          "operations": [
+            "summary"
+          ],
+          "witness": "summary-check/1"
+        },
+        {
+          "label": "D.records",
+          "obligation": "minimum.over.complete.window",
+          "profiles": [
+            "bytes/1",
+            "integrity/1",
+            "samples/1",
+            "signal/1",
+            "timeline/1"
+          ],
+          "operations": [
+            "missing",
+            "records"
+          ],
+          "witness": "records-check/1"
+        }
+      ],
+      "bytes": 4224
+    },
+    "parallel": {
+      "time": 28,
+      "peak": 5,
+      "busy": 49,
+      "log": [
+        {
+          "id": "A.summary.read",
+          "after": [],
+          "lane": 0,
+          "space": 1,
+          "start": 0,
+          "end": 2,
+          "lock": "A"
+        },
+        {
+          "id": "B.summary.read",
+          "after": [],
+          "lane": 1,
+          "space": 1,
+          "start": 0,
+          "end": 2,
+          "lock": "B"
+        },
+        {
+          "id": "C.summary.read",
+          "after": [],
+          "lane": 2,
+          "space": 1,
+          "start": 0,
+          "end": 2,
+          "lock": "C"
+        },
+        {
+          "id": "D.summary.read",
+          "after": [],
+          "lane": 0,
+          "space": 1,
+          "start": 2,
+          "end": 4,
+          "lock": "D"
+        },
+        {
+          "id": "A.summary.check",
+          "after": [
+            "A.summary.read"
+          ],
+          "lane": 1,
+          "space": 1,
+          "start": 2,
+          "end": 3,
+          "lock": null
+        },
+        {
+          "id": "B.summary.check",
+          "after": [
+            "B.summary.read"
+          ],
+          "lane": 2,
+          "space": 1,
+          "start": 2,
+          "end": 3,
+          "lock": null
+        },
+        {
+          "id": "C.summary.check",
+          "after": [
+            "C.summary.read"
+          ],
+          "lane": 1,
+          "space": 1,
+          "start": 3,
+          "end": 4,
+          "lock": null
+        },
+        {
+          "id": "A.records.read",
+          "after": [
+            "A.summary.check"
+          ],
+          "lane": 2,
+          "space": 3,
+          "start": 3,
+          "end": 8,
+          "lock": "A"
+        },
+        {
+          "id": "D.summary.check",
+          "after": [
+            "D.summary.read"
+          ],
+          "lane": 0,
+          "space": 1,
+          "start": 4,
+          "end": 5,
+          "lock": null
+        },
+        {
+          "id": "B.records.read",
+          "after": [
+            "B.summary.check"
+          ],
+          "lane": 0,
+          "space": 3,
+          "start": 8,
+          "end": 13,
+          "lock": "B"
+        },
+        {
+          "id": "A.records.check",
+          "after": [
+            "A.records.read"
+          ],
+          "lane": 1,
+          "space": 2,
+          "start": 8,
+          "end": 11,
+          "lock": null
+        },
+        {
+          "id": "A.join",
+          "after": [
+            "A.summary.check",
+            "A.records.check"
+          ],
+          "lane": 1,
+          "space": 1,
+          "start": 11,
+          "end": 12,
+          "lock": null
+        },
+        {
+          "id": "C.records.read",
+          "after": [
+            "C.summary.check"
+          ],
+          "lane": 0,
+          "space": 3,
+          "start": 13,
+          "end": 18,
+          "lock": "C"
+        },
+        {
+          "id": "B.records.check",
+          "after": [
+            "B.records.read"
+          ],
+          "lane": 1,
+          "space": 2,
+          "start": 13,
+          "end": 16,
+          "lock": null
+        },
+        {
+          "id": "B.join",
+          "after": [
+            "B.summary.check",
+            "B.records.check"
+          ],
+          "lane": 1,
+          "space": 1,
+          "start": 16,
+          "end": 17,
+          "lock": null
+        },
+        {
+          "id": "D.records.read",
+          "after": [
+            "D.summary.check"
+          ],
+          "lane": 0,
+          "space": 3,
+          "start": 18,
+          "end": 23,
+          "lock": "D"
+        },
+        {
+          "id": "C.records.check",
+          "after": [
+            "C.records.read"
+          ],
+          "lane": 1,
+          "space": 2,
+          "start": 18,
+          "end": 21,
+          "lock": null
+        },
+        {
+          "id": "C.join",
+          "after": [
+            "C.summary.check",
+            "C.records.check"
+          ],
+          "lane": 1,
+          "space": 1,
+          "start": 21,
+          "end": 22,
+          "lock": null
+        },
+        {
+          "id": "D.records.check",
+          "after": [
+            "D.records.read"
+          ],
+          "lane": 0,
+          "space": 2,
+          "start": 23,
+          "end": 26,
+          "lock": null
+        },
+        {
+          "id": "D.join",
+          "after": [
+            "D.summary.check",
+            "D.records.check"
+          ],
+          "lane": 0,
+          "space": 1,
+          "start": 26,
+          "end": 27,
+          "lock": null
+        },
+        {
+          "id": "report",
+          "after": [
+            "A.join",
+            "B.join",
+            "C.join",
+            "D.join"
+          ],
+          "lane": 0,
+          "space": 1,
+          "start": 27,
+          "end": 28,
+          "lock": null
+        }
+      ],
+      "output": {
+        "A.summary.read": {
+          "bound": true,
+          "bytes": 60,
+          "status": "observed",
+          "min": 97,
+          "meets": true
+        },
+        "B.summary.read": {
+          "bound": true,
+          "bytes": 60,
+          "status": "observed",
+          "min": 97,
+          "meets": true
+        },
+        "C.summary.read": {
+          "bound": true,
+          "bytes": 60,
+          "status": "observed",
+          "min": 97,
+          "meets": true
+        },
+        "A.summary.check": {
+          "verified": false,
+          "status": "observed",
+          "bytes": 60,
+          "min": 97,
+          "meets": true
+        },
+        "B.summary.check": {
+          "verified": false,
+          "status": "observed",
+          "bytes": 60,
+          "min": 97,
+          "meets": true
+        },
+        "D.summary.read": {
+          "bound": true,
+          "bytes": 60,
+          "status": "observed",
+          "min": 97,
+          "meets": true
+        },
+        "C.summary.check": {
+          "verified": false,
+          "status": "observed",
+          "bytes": 60,
+          "min": 97,
+          "meets": true
+        },
+        "D.summary.check": {
+          "verified": false,
+          "status": "observed",
+          "bytes": 60,
+          "min": 97,
+          "meets": true
+        },
+        "A.records.read": {
+          "bound": true,
+          "bytes": 996,
+          "status": "observed",
+          "min": 72,
+          "meets": false
+        },
+        "A.records.check": {
+          "verified": true,
+          "status": "observed",
+          "bytes": 996,
+          "min": 72,
+          "meets": false
+        },
+        "A.join": {
+          "state": "verified",
+          "via": "A.records.check",
+          "min": 72,
+          "meets": false
+        },
+        "B.records.read": {
+          "bound": true,
+          "bytes": 996,
+          "status": "observed",
+          "min": 72,
+          "meets": false
+        },
+        "B.records.check": {
+          "verified": true,
+          "status": "observed",
+          "bytes": 996,
+          "min": 72,
+          "meets": false
+        },
+        "B.join": {
+          "state": "verified",
+          "via": "B.records.check",
+          "min": 72,
+          "meets": false
+        },
+        "C.records.read": {
+          "bound": true,
+          "bytes": 996,
+          "status": "observed",
+          "min": 72,
+          "meets": false
+        },
+        "C.records.check": {
+          "verified": true,
+          "status": "observed",
+          "bytes": 996,
+          "min": 72,
+          "meets": false
+        },
+        "C.join": {
+          "state": "verified",
+          "via": "C.records.check",
+          "min": 72,
+          "meets": false
+        },
+        "D.records.read": {
+          "bound": true,
+          "bytes": 996,
+          "status": "observed",
+          "min": 72,
+          "meets": false
+        },
+        "D.records.check": {
+          "verified": true,
+          "status": "observed",
+          "bytes": 996,
+          "min": 72,
+          "meets": false
+        },
+        "D.join": {
+          "state": "verified",
+          "via": "D.records.check",
+          "min": 72,
+          "meets": false
+        },
+        "report": [
+          {
+            "state": "verified",
+            "via": "A.records.check",
+            "min": 72,
+            "meets": false
+          },
+          {
+            "state": "verified",
+            "via": "B.records.check",
+            "min": 72,
+            "meets": false
+          },
+          {
+            "state": "verified",
+            "via": "C.records.check",
+            "min": 72,
+            "meets": false
+          },
+          {
+            "state": "verified",
+            "via": "D.records.check",
+            "min": 72,
+            "meets": false
+          }
+        ]
+      },
+      "routes": [
+        {
+          "label": "A.summary",
+          "obligation": "minimum.over.complete.window",
+          "profiles": [
+            "bytes/1",
+            "extrema/1",
+            "signal/1",
+            "window/1"
+          ],
+          "operations": [
+            "summary"
+          ],
+          "witness": "summary-check/1"
+        },
+        {
+          "label": "A.records",
+          "obligation": "minimum.over.complete.window",
+          "profiles": [
+            "bytes/1",
+            "integrity/1",
+            "samples/1",
+            "signal/1",
+            "timeline/1"
+          ],
+          "operations": [
+            "missing",
+            "records"
+          ],
+          "witness": "records-check/1"
+        },
+        {
+          "label": "B.summary",
+          "obligation": "minimum.over.complete.window",
+          "profiles": [
+            "bytes/1",
+            "extrema/1",
+            "signal/1",
+            "window/1"
+          ],
+          "operations": [
+            "summary"
+          ],
+          "witness": "summary-check/1"
+        },
+        {
+          "label": "B.records",
+          "obligation": "minimum.over.complete.window",
+          "profiles": [
+            "bytes/1",
+            "integrity/1",
+            "samples/1",
+            "signal/1",
+            "timeline/1"
+          ],
+          "operations": [
+            "missing",
+            "records"
+          ],
+          "witness": "records-check/1"
+        },
+        {
+          "label": "C.summary",
+          "obligation": "minimum.over.complete.window",
+          "profiles": [
+            "bytes/1",
+            "extrema/1",
+            "signal/1",
+            "window/1"
+          ],
+          "operations": [
+            "summary"
+          ],
+          "witness": "summary-check/1"
+        },
+        {
+          "label": "C.records",
+          "obligation": "minimum.over.complete.window",
+          "profiles": [
+            "bytes/1",
+            "integrity/1",
+            "samples/1",
+            "signal/1",
+            "timeline/1"
+          ],
+          "operations": [
+            "missing",
+            "records"
+          ],
+          "witness": "records-check/1"
+        },
+        {
+          "label": "D.summary",
+          "obligation": "minimum.over.complete.window",
+          "profiles": [
+            "bytes/1",
+            "extrema/1",
+            "signal/1",
+            "window/1"
+          ],
+          "operations": [
+            "summary"
+          ],
+          "witness": "summary-check/1"
+        },
+        {
+          "label": "D.records",
+          "obligation": "minimum.over.complete.window",
+          "profiles": [
+            "bytes/1",
+            "integrity/1",
+            "samples/1",
+            "signal/1",
+            "timeline/1"
+          ],
+          "operations": [
+            "missing",
+            "records"
+          ],
+          "witness": "records-check/1"
+        }
+      ],
+      "bytes": 4224
+    },
+    "tight": {
+      "time": 39,
+      "peak": 3,
+      "busy": 49,
+      "log": [
+        {
+          "id": "A.summary.read",
+          "after": [],
+          "lane": 0,
+          "space": 1,
+          "start": 0,
+          "end": 2,
+          "lock": "A"
+        },
+        {
+          "id": "B.summary.read",
+          "after": [],
+          "lane": 1,
+          "space": 1,
+          "start": 0,
+          "end": 2,
+          "lock": "B"
+        },
+        {
+          "id": "C.summary.read",
+          "after": [],
+          "lane": 2,
+          "space": 1,
+          "start": 0,
+          "end": 2,
+          "lock": "C"
+        },
+        {
+          "id": "D.summary.read",
+          "after": [],
+          "lane": 0,
+          "space": 1,
+          "start": 2,
+          "end": 4,
+          "lock": "D"
+        },
+        {
+          "id": "A.summary.check",
+          "after": [
+            "A.summary.read"
+          ],
+          "lane": 1,
+          "space": 1,
+          "start": 2,
+          "end": 3,
+          "lock": null
+        },
+        {
+          "id": "B.summary.check",
+          "after": [
+            "B.summary.read"
+          ],
+          "lane": 2,
+          "space": 1,
+          "start": 2,
+          "end": 3,
+          "lock": null
+        },
+        {
+          "id": "C.summary.check",
+          "after": [
+            "C.summary.read"
+          ],
+          "lane": 1,
+          "space": 1,
+          "start": 3,
+          "end": 4,
+          "lock": null
+        },
+        {
+          "id": "D.summary.check",
+          "after": [
+            "D.summary.read"
+          ],
+          "lane": 0,
+          "space": 1,
+          "start": 4,
+          "end": 5,
+          "lock": null
+        },
+        {
+          "id": "A.records.read",
+          "after": [
+            "A.summary.check"
+          ],
+          "lane": 0,
+          "space": 3,
+          "start": 5,
+          "end": 10,
+          "lock": "A"
+        },
+        {
+          "id": "B.records.read",
+          "after": [
+            "B.summary.check"
+          ],
+          "lane": 0,
+          "space": 3,
+          "start": 10,
+          "end": 15,
+          "lock": "B"
+        },
+        {
+          "id": "C.records.read",
+          "after": [
+            "C.summary.check"
+          ],
+          "lane": 0,
+          "space": 3,
+          "start": 15,
+          "end": 20,
+          "lock": "C"
+        },
+        {
+          "id": "D.records.read",
+          "after": [
+            "D.summary.check"
+          ],
+          "lane": 0,
+          "space": 3,
+          "start": 20,
+          "end": 25,
+          "lock": "D"
+        },
+        {
+          "id": "A.records.check",
+          "after": [
+            "A.records.read"
+          ],
+          "lane": 0,
+          "space": 2,
+          "start": 25,
+          "end": 28,
+          "lock": null
+        },
+        {
+          "id": "B.records.check",
+          "after": [
+            "B.records.read"
+          ],
+          "lane": 0,
+          "space": 2,
+          "start": 28,
+          "end": 31,
+          "lock": null
+        },
+        {
+          "id": "A.join",
+          "after": [
+            "A.summary.check",
+            "A.records.check"
+          ],
+          "lane": 1,
+          "space": 1,
+          "start": 28,
+          "end": 29,
+          "lock": null
+        },
+        {
+          "id": "C.records.check",
+          "after": [
+            "C.records.read"
+          ],
+          "lane": 0,
+          "space": 2,
+          "start": 31,
+          "end": 34,
+          "lock": null
+        },
+        {
+          "id": "B.join",
+          "after": [
+            "B.summary.check",
+            "B.records.check"
+          ],
+          "lane": 1,
+          "space": 1,
+          "start": 31,
+          "end": 32,
+          "lock": null
+        },
+        {
+          "id": "D.records.check",
+          "after": [
+            "D.records.read"
+          ],
+          "lane": 0,
+          "space": 2,
+          "start": 34,
+          "end": 37,
+          "lock": null
+        },
+        {
+          "id": "C.join",
+          "after": [
+            "C.summary.check",
+            "C.records.check"
+          ],
+          "lane": 1,
+          "space": 1,
+          "start": 34,
+          "end": 35,
+          "lock": null
+        },
+        {
+          "id": "D.join",
+          "after": [
+            "D.summary.check",
+            "D.records.check"
+          ],
+          "lane": 0,
+          "space": 1,
+          "start": 37,
+          "end": 38,
+          "lock": null
+        },
+        {
+          "id": "report",
+          "after": [
+            "A.join",
+            "B.join",
+            "C.join",
+            "D.join"
+          ],
+          "lane": 0,
+          "space": 1,
+          "start": 38,
+          "end": 39,
+          "lock": null
+        }
+      ],
+      "output": {
+        "A.summary.read": {
+          "bound": true,
+          "bytes": 60,
+          "status": "observed",
+          "min": 97,
+          "meets": true
+        },
+        "B.summary.read": {
+          "bound": true,
+          "bytes": 60,
+          "status": "observed",
+          "min": 97,
+          "meets": true
+        },
+        "C.summary.read": {
+          "bound": true,
+          "bytes": 60,
+          "status": "observed",
+          "min": 97,
+          "meets": true
+        },
+        "A.summary.check": {
+          "verified": false,
+          "status": "observed",
+          "bytes": 60,
+          "min": 97,
+          "meets": true
+        },
+        "B.summary.check": {
+          "verified": false,
+          "status": "observed",
+          "bytes": 60,
+          "min": 97,
+          "meets": true
+        },
+        "D.summary.read": {
+          "bound": true,
+          "bytes": 60,
+          "status": "observed",
+          "min": 97,
+          "meets": true
+        },
+        "C.summary.check": {
+          "verified": false,
+          "status": "observed",
+          "bytes": 60,
+          "min": 97,
+          "meets": true
+        },
+        "D.summary.check": {
+          "verified": false,
+          "status": "observed",
+          "bytes": 60,
+          "min": 97,
+          "meets": true
+        },
+        "A.records.read": {
+          "bound": true,
+          "bytes": 996,
+          "status": "observed",
+          "min": 72,
+          "meets": false
+        },
+        "B.records.read": {
+          "bound": true,
+          "bytes": 996,
+          "status": "observed",
+          "min": 72,
+          "meets": false
+        },
+        "C.records.read": {
+          "bound": true,
+          "bytes": 996,
+          "status": "observed",
+          "min": 72,
+          "meets": false
+        },
+        "D.records.read": {
+          "bound": true,
+          "bytes": 996,
+          "status": "observed",
+          "min": 72,
+          "meets": false
+        },
+        "A.records.check": {
+          "verified": true,
+          "status": "observed",
+          "bytes": 996,
+          "min": 72,
+          "meets": false
+        },
+        "A.join": {
+          "state": "verified",
+          "via": "A.records.check",
+          "min": 72,
+          "meets": false
+        },
+        "B.records.check": {
+          "verified": true,
+          "status": "observed",
+          "bytes": 996,
+          "min": 72,
+          "meets": false
+        },
+        "B.join": {
+          "state": "verified",
+          "via": "B.records.check",
+          "min": 72,
+          "meets": false
+        },
+        "C.records.check": {
+          "verified": true,
+          "status": "observed",
+          "bytes": 996,
+          "min": 72,
+          "meets": false
+        },
+        "C.join": {
+          "state": "verified",
+          "via": "C.records.check",
+          "min": 72,
+          "meets": false
+        },
+        "D.records.check": {
+          "verified": true,
+          "status": "observed",
+          "bytes": 996,
+          "min": 72,
+          "meets": false
+        },
+        "D.join": {
+          "state": "verified",
+          "via": "D.records.check",
+          "min": 72,
+          "meets": false
+        },
+        "report": [
+          {
+            "state": "verified",
+            "via": "A.records.check",
+            "min": 72,
+            "meets": false
+          },
+          {
+            "state": "verified",
+            "via": "B.records.check",
+            "min": 72,
+            "meets": false
+          },
+          {
+            "state": "verified",
+            "via": "C.records.check",
+            "min": 72,
+            "meets": false
+          },
+          {
+            "state": "verified",
+            "via": "D.records.check",
+            "min": 72,
+            "meets": false
+          }
+        ]
+      },
+      "routes": [
+        {
+          "label": "A.summary",
+          "obligation": "minimum.over.complete.window",
+          "profiles": [
+            "bytes/1",
+            "extrema/1",
+            "signal/1",
+            "window/1"
+          ],
+          "operations": [
+            "summary"
+          ],
+          "witness": "summary-check/1"
+        },
+        {
+          "label": "A.records",
+          "obligation": "minimum.over.complete.window",
+          "profiles": [
+            "bytes/1",
+            "integrity/1",
+            "samples/1",
+            "signal/1",
+            "timeline/1"
+          ],
+          "operations": [
+            "missing",
+            "records"
+          ],
+          "witness": "records-check/1"
+        },
+        {
+          "label": "B.summary",
+          "obligation": "minimum.over.complete.window",
+          "profiles": [
+            "bytes/1",
+            "extrema/1",
+            "signal/1",
+            "window/1"
+          ],
+          "operations": [
+            "summary"
+          ],
+          "witness": "summary-check/1"
+        },
+        {
+          "label": "B.records",
+          "obligation": "minimum.over.complete.window",
+          "profiles": [
+            "bytes/1",
+            "integrity/1",
+            "samples/1",
+            "signal/1",
+            "timeline/1"
+          ],
+          "operations": [
+            "missing",
+            "records"
+          ],
+          "witness": "records-check/1"
+        },
+        {
+          "label": "C.summary",
+          "obligation": "minimum.over.complete.window",
+          "profiles": [
+            "bytes/1",
+            "extrema/1",
+            "signal/1",
+            "window/1"
+          ],
+          "operations": [
+            "summary"
+          ],
+          "witness": "summary-check/1"
+        },
+        {
+          "label": "C.records",
+          "obligation": "minimum.over.complete.window",
+          "profiles": [
+            "bytes/1",
+            "integrity/1",
+            "samples/1",
+            "signal/1",
+            "timeline/1"
+          ],
+          "operations": [
+            "missing",
+            "records"
+          ],
+          "witness": "records-check/1"
+        },
+        {
+          "label": "D.summary",
+          "obligation": "minimum.over.complete.window",
+          "profiles": [
+            "bytes/1",
+            "extrema/1",
+            "signal/1",
+            "window/1"
+          ],
+          "operations": [
+            "summary"
+          ],
+          "witness": "summary-check/1"
+        },
+        {
+          "label": "D.records",
+          "obligation": "minimum.over.complete.window",
+          "profiles": [
+            "bytes/1",
+            "integrity/1",
+            "samples/1",
+            "signal/1",
+            "timeline/1"
+          ],
+          "operations": [
+            "missing",
+            "records"
+          ],
+          "witness": "records-check/1"
+        }
+      ],
+      "bytes": 4224
+    },
+    "eager": {
+      "time": 25,
+      "peak": 5,
+      "busy": 49,
+      "log": [
+        {
+          "id": "A.records.read",
+          "after": [],
+          "lane": 0,
+          "space": 3,
+          "start": 0,
+          "end": 5,
+          "lock": "A"
+        },
+        {
+          "id": "B.summary.read",
+          "after": [],
+          "lane": 1,
+          "space": 1,
+          "start": 0,
+          "end": 2,
+          "lock": "B"
+        },
+        {
+          "id": "C.summary.read",
+          "after": [],
+          "lane": 2,
+          "space": 1,
+          "start": 0,
+          "end": 2,
+          "lock": "C"
+        },
+        {
+          "id": "D.summary.read",
+          "after": [],
+          "lane": 1,
+          "space": 1,
+          "start": 2,
+          "end": 4,
+          "lock": "D"
+        },
+        {
+          "id": "B.summary.check",
+          "after": [
+            "B.summary.read"
+          ],
+          "lane": 2,
+          "space": 1,
+          "start": 2,
+          "end": 3,
+          "lock": null
+        },
+        {
+          "id": "C.summary.check",
+          "after": [
+            "C.summary.read"
+          ],
+          "lane": 2,
+          "space": 1,
+          "start": 3,
+          "end": 4,
+          "lock": null
+        },
+        {
+          "id": "D.summary.check",
+          "after": [
+            "D.summary.read"
+          ],
+          "lane": 1,
+          "space": 1,
+          "start": 4,
+          "end": 5,
+          "lock": null
+        },
+        {
+          "id": "B.records.read",
+          "after": [],
+          "lane": 0,
+          "space": 3,
+          "start": 5,
+          "end": 10,
+          "lock": "B"
+        },
+        {
+          "id": "A.summary.read",
+          "after": [],
+          "lane": 1,
+          "space": 1,
+          "start": 5,
+          "end": 7,
+          "lock": "A"
+        },
+        {
+          "id": "A.records.check",
+          "after": [
+            "A.records.read"
+          ],
+          "lane": 1,
+          "space": 2,
+          "start": 7,
+          "end": 10,
+          "lock": null
+        },
+        {
+          "id": "C.records.read",
+          "after": [],
+          "lane": 0,
+          "space": 3,
+          "start": 10,
+          "end": 15,
+          "lock": "C"
+        },
+        {
+          "id": "B.records.check",
+          "after": [
+            "B.records.read"
+          ],
+          "lane": 1,
+          "space": 2,
+          "start": 10,
+          "end": 13,
+          "lock": null
+        },
+        {
+          "id": "A.summary.check",
+          "after": [
+            "A.summary.read"
+          ],
+          "lane": 1,
+          "space": 1,
+          "start": 13,
+          "end": 14,
+          "lock": null
+        },
+        {
+          "id": "B.join",
+          "after": [
+            "B.summary.check",
+            "B.records.check"
+          ],
+          "lane": 2,
+          "space": 1,
+          "start": 13,
+          "end": 14,
+          "lock": null
+        },
+        {
+          "id": "A.join",
+          "after": [
+            "A.summary.check",
+            "A.records.check"
+          ],
+          "lane": 1,
+          "space": 1,
+          "start": 14,
+          "end": 15,
+          "lock": null
+        },
+        {
+          "id": "D.records.read",
+          "after": [],
+          "lane": 0,
+          "space": 3,
+          "start": 15,
+          "end": 20,
+          "lock": "D"
+        },
+        {
+          "id": "C.records.check",
+          "after": [
+            "C.records.read"
+          ],
+          "lane": 1,
+          "space": 2,
+          "start": 15,
+          "end": 18,
+          "lock": null
+        },
+        {
+          "id": "C.join",
+          "after": [
+            "C.summary.check",
+            "C.records.check"
+          ],
+          "lane": 1,
+          "space": 1,
+          "start": 18,
+          "end": 19,
+          "lock": null
+        },
+        {
+          "id": "D.records.check",
+          "after": [
+            "D.records.read"
+          ],
+          "lane": 0,
+          "space": 2,
+          "start": 20,
+          "end": 23,
+          "lock": null
+        },
+        {
+          "id": "D.join",
+          "after": [
+            "D.summary.check",
+            "D.records.check"
+          ],
+          "lane": 0,
+          "space": 1,
+          "start": 23,
+          "end": 24,
+          "lock": null
+        },
+        {
+          "id": "report",
+          "after": [
+            "A.join",
+            "B.join",
+            "C.join",
+            "D.join"
+          ],
+          "lane": 0,
+          "space": 1,
+          "start": 24,
+          "end": 25,
+          "lock": null
+        }
+      ],
+      "output": {
+        "B.summary.read": {
+          "bound": true,
+          "bytes": 60,
+          "status": "observed",
+          "min": 97,
+          "meets": true
+        },
+        "C.summary.read": {
+          "bound": true,
+          "bytes": 60,
+          "status": "observed",
+          "min": 97,
+          "meets": true
+        },
+        "B.summary.check": {
+          "verified": false,
+          "status": "observed",
+          "bytes": 60,
+          "min": 97,
+          "meets": true
+        },
+        "D.summary.read": {
+          "bound": true,
+          "bytes": 60,
+          "status": "observed",
+          "min": 97,
+          "meets": true
+        },
+        "C.summary.check": {
+          "verified": false,
+          "status": "observed",
+          "bytes": 60,
+          "min": 97,
+          "meets": true
+        },
+        "A.records.read": {
+          "bound": true,
+          "bytes": 996,
+          "status": "observed",
+          "min": 72,
+          "meets": false
+        },
+        "D.summary.check": {
+          "verified": false,
+          "status": "observed",
+          "bytes": 60,
+          "min": 97,
+          "meets": true
+        },
+        "A.summary.read": {
+          "bound": true,
+          "bytes": 60,
+          "status": "observed",
+          "min": 97,
+          "meets": true
+        },
+        "B.records.read": {
+          "bound": true,
+          "bytes": 996,
+          "status": "observed",
+          "min": 72,
+          "meets": false
+        },
+        "A.records.check": {
+          "verified": true,
+          "status": "observed",
+          "bytes": 996,
+          "min": 72,
+          "meets": false
+        },
+        "B.records.check": {
+          "verified": true,
+          "status": "observed",
+          "bytes": 996,
+          "min": 72,
+          "meets": false
+        },
+        "A.summary.check": {
+          "verified": false,
+          "status": "observed",
+          "bytes": 60,
+          "min": 97,
+          "meets": true
+        },
+        "B.join": {
+          "state": "verified",
+          "via": "B.records.check",
+          "min": 72,
+          "meets": false
+        },
+        "C.records.read": {
+          "bound": true,
+          "bytes": 996,
+          "status": "observed",
+          "min": 72,
+          "meets": false
+        },
+        "A.join": {
+          "state": "verified",
+          "via": "A.records.check",
+          "min": 72,
+          "meets": false
+        },
+        "C.records.check": {
+          "verified": true,
+          "status": "observed",
+          "bytes": 996,
+          "min": 72,
+          "meets": false
+        },
+        "C.join": {
+          "state": "verified",
+          "via": "C.records.check",
+          "min": 72,
+          "meets": false
+        },
+        "D.records.read": {
+          "bound": true,
+          "bytes": 996,
+          "status": "observed",
+          "min": 72,
+          "meets": false
+        },
+        "D.records.check": {
+          "verified": true,
+          "status": "observed",
+          "bytes": 996,
+          "min": 72,
+          "meets": false
+        },
+        "D.join": {
+          "state": "verified",
+          "via": "D.records.check",
+          "min": 72,
+          "meets": false
+        },
+        "report": [
+          {
+            "state": "verified",
+            "via": "A.records.check",
+            "min": 72,
+            "meets": false
+          },
+          {
+            "state": "verified",
+            "via": "B.records.check",
+            "min": 72,
+            "meets": false
+          },
+          {
+            "state": "verified",
+            "via": "C.records.check",
+            "min": 72,
+            "meets": false
+          },
+          {
+            "state": "verified",
+            "via": "D.records.check",
+            "min": 72,
+            "meets": false
+          }
+        ]
+      },
+      "routes": [
+        {
+          "label": "A.summary",
+          "obligation": "minimum.over.complete.window",
+          "profiles": [
+            "bytes/1",
+            "extrema/1",
+            "signal/1",
+            "window/1"
+          ],
+          "operations": [
+            "summary"
+          ],
+          "witness": "summary-check/1"
+        },
+        {
+          "label": "A.records",
+          "obligation": "minimum.over.complete.window",
+          "profiles": [
+            "bytes/1",
+            "integrity/1",
+            "samples/1",
+            "signal/1",
+            "timeline/1"
+          ],
+          "operations": [
+            "missing",
+            "records"
+          ],
+          "witness": "records-check/1"
+        },
+        {
+          "label": "B.summary",
+          "obligation": "minimum.over.complete.window",
+          "profiles": [
+            "bytes/1",
+            "extrema/1",
+            "signal/1",
+            "window/1"
+          ],
+          "operations": [
+            "summary"
+          ],
+          "witness": "summary-check/1"
+        },
+        {
+          "label": "B.records",
+          "obligation": "minimum.over.complete.window",
+          "profiles": [
+            "bytes/1",
+            "integrity/1",
+            "samples/1",
+            "signal/1",
+            "timeline/1"
+          ],
+          "operations": [
+            "missing",
+            "records"
+          ],
+          "witness": "records-check/1"
+        },
+        {
+          "label": "C.summary",
+          "obligation": "minimum.over.complete.window",
+          "profiles": [
+            "bytes/1",
+            "extrema/1",
+            "signal/1",
+            "window/1"
+          ],
+          "operations": [
+            "summary"
+          ],
+          "witness": "summary-check/1"
+        },
+        {
+          "label": "C.records",
+          "obligation": "minimum.over.complete.window",
+          "profiles": [
+            "bytes/1",
+            "integrity/1",
+            "samples/1",
+            "signal/1",
+            "timeline/1"
+          ],
+          "operations": [
+            "missing",
+            "records"
+          ],
+          "witness": "records-check/1"
+        },
+        {
+          "label": "D.summary",
+          "obligation": "minimum.over.complete.window",
+          "profiles": [
+            "bytes/1",
+            "extrema/1",
+            "signal/1",
+            "window/1"
+          ],
+          "operations": [
+            "summary"
+          ],
+          "witness": "summary-check/1"
+        },
+        {
+          "label": "D.records",
+          "obligation": "minimum.over.complete.window",
+          "profiles": [
+            "bytes/1",
+            "integrity/1",
+            "samples/1",
+            "signal/1",
+            "timeline/1"
+          ],
+          "operations": [
+            "missing",
+            "records"
+          ],
+          "witness": "records-check/1"
+        }
+      ],
+      "bytes": 4224
+    }
+  }
+}

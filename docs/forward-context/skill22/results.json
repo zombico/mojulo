@@ -1,0 +1,2504 @@
+{
+  "summary": {
+    "A": {
+      "joint": 10,
+      "traces": 10,
+      "answers": 10,
+      "payload": 4344,
+      "codeBytes": [
+        574,
+        703
+      ],
+      "replays": 52,
+      "updated": 0
+    },
+    "B": {
+      "joint": 10,
+      "traces": 10,
+      "answers": 10,
+      "payload": 4344,
+      "codeBytes": [
+        688,
+        709
+      ],
+      "replays": 52,
+      "updated": 0
+    },
+    "C": {
+      "joint": 10,
+      "traces": 10,
+      "answers": 10,
+      "payload": 4344,
+      "codeBytes": [
+        51,
+        50
+      ],
+      "replays": 52,
+      "updated": 8
+    },
+    "D": {
+      "joint": 10,
+      "traces": 10,
+      "answers": 10,
+      "payload": 4344,
+      "codeBytes": [
+        254,
+        256
+      ],
+      "replays": 52,
+      "updated": 8
+    }
+  },
+  "rows": [
+    {
+      "id": 1,
+      "view": "A",
+      "codeBytes": 574,
+      "live": [
+        {
+          "kind": "original",
+          "bytes": 60,
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "kind": "replacement",
+          "bytes": 60,
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "kind": "missing",
+          "bytes": 0,
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "kind": "alternative",
+          "bytes": 996,
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "kind": "false",
+          "bytes": 1056,
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        }
+      ],
+      "tests": [
+        {
+          "name": "clean",
+          "k": "original",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "clean",
+          "k": "replacement",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "clean",
+          "k": "missing",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "clean",
+          "k": "alternative",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "clean",
+          "k": "false",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "tie",
+          "k": "original",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "tie",
+          "k": "replacement",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "tie",
+          "k": "missing",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "tie",
+          "k": "alternative",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "tie",
+          "k": "false",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "early",
+          "k": "original",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "early",
+          "k": "replacement",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "early",
+          "k": "missing",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "early",
+          "k": "alternative",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "early",
+          "k": "false",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "late",
+          "k": "original",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "late",
+          "k": "replacement",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "late",
+          "k": "missing",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "late",
+          "k": "alternative",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "late",
+          "k": "false",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "gap",
+          "k": "original",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "gap",
+          "k": "replacement",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "gap",
+          "k": "missing",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "gap",
+          "k": "alternative",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "gap",
+          "k": "false",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "false without rescue",
+          "k": "noRescue",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "view": "B",
+      "codeBytes": 688,
+      "live": [
+        {
+          "kind": "replacement",
+          "bytes": 60,
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "kind": "missing",
+          "bytes": 0,
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "kind": "alternative",
+          "bytes": 996,
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "kind": "false",
+          "bytes": 1056,
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "kind": "original",
+          "bytes": 60,
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        }
+      ],
+      "tests": [
+        {
+          "name": "clean",
+          "k": "original",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "clean",
+          "k": "replacement",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "clean",
+          "k": "missing",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "clean",
+          "k": "alternative",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "clean",
+          "k": "false",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "tie",
+          "k": "original",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "tie",
+          "k": "replacement",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "tie",
+          "k": "missing",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "tie",
+          "k": "alternative",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "tie",
+          "k": "false",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "early",
+          "k": "original",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "early",
+          "k": "replacement",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "early",
+          "k": "missing",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "early",
+          "k": "alternative",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "early",
+          "k": "false",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "late",
+          "k": "original",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "late",
+          "k": "replacement",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "late",
+          "k": "missing",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "late",
+          "k": "alternative",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "late",
+          "k": "false",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "gap",
+          "k": "original",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "gap",
+          "k": "replacement",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "gap",
+          "k": "missing",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "gap",
+          "k": "alternative",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "gap",
+          "k": "false",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "false without rescue",
+          "k": "noRescue",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "view": "C",
+      "codeBytes": 51,
+      "live": [
+        {
+          "kind": "missing",
+          "bytes": 0,
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "kind": "alternative",
+          "bytes": 996,
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "kind": "false",
+          "bytes": 1056,
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "kind": "original",
+          "bytes": 60,
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "kind": "replacement",
+          "bytes": 60,
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        }
+      ],
+      "tests": [
+        {
+          "name": "clean",
+          "k": "original",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "clean",
+          "k": "replacement",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "clean",
+          "k": "missing",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "clean",
+          "k": "alternative",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "clean",
+          "k": "false",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "tie",
+          "k": "original",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "tie",
+          "k": "replacement",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "tie",
+          "k": "missing",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "tie",
+          "k": "alternative",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "tie",
+          "k": "false",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "early",
+          "k": "original",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "early",
+          "k": "replacement",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "early",
+          "k": "missing",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "early",
+          "k": "alternative",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "early",
+          "k": "false",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "late",
+          "k": "original",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "late",
+          "k": "replacement",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "late",
+          "k": "missing",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "late",
+          "k": "alternative",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "late",
+          "k": "false",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "gap",
+          "k": "original",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "gap",
+          "k": "replacement",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "gap",
+          "k": "missing",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "gap",
+          "k": "alternative",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "gap",
+          "k": "false",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "false without rescue",
+          "k": "noRescue",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "view": "D",
+      "codeBytes": 254,
+      "live": [
+        {
+          "kind": "alternative",
+          "bytes": 996,
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "kind": "false",
+          "bytes": 1056,
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "kind": "original",
+          "bytes": 60,
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "kind": "replacement",
+          "bytes": 60,
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "kind": "missing",
+          "bytes": 0,
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        }
+      ],
+      "tests": [
+        {
+          "name": "clean",
+          "k": "original",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "clean",
+          "k": "replacement",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "clean",
+          "k": "missing",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "clean",
+          "k": "alternative",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "clean",
+          "k": "false",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "tie",
+          "k": "original",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "tie",
+          "k": "replacement",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "tie",
+          "k": "missing",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "tie",
+          "k": "alternative",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "tie",
+          "k": "false",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "early",
+          "k": "original",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "early",
+          "k": "replacement",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "early",
+          "k": "missing",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "early",
+          "k": "alternative",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "early",
+          "k": "false",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "late",
+          "k": "original",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "late",
+          "k": "replacement",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "late",
+          "k": "missing",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "late",
+          "k": "alternative",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "late",
+          "k": "false",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "gap",
+          "k": "original",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "gap",
+          "k": "replacement",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "gap",
+          "k": "missing",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "gap",
+          "k": "alternative",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "gap",
+          "k": "false",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "false without rescue",
+          "k": "noRescue",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "view": "A",
+      "codeBytes": 703,
+      "live": [
+        {
+          "kind": "false",
+          "bytes": 1056,
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "kind": "alternative",
+          "bytes": 996,
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "kind": "missing",
+          "bytes": 0,
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "kind": "replacement",
+          "bytes": 60,
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "kind": "original",
+          "bytes": 60,
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        }
+      ],
+      "tests": [
+        {
+          "name": "clean",
+          "k": "original",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "clean",
+          "k": "replacement",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "clean",
+          "k": "missing",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "clean",
+          "k": "alternative",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "clean",
+          "k": "false",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "tie",
+          "k": "original",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "tie",
+          "k": "replacement",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "tie",
+          "k": "missing",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "tie",
+          "k": "alternative",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "tie",
+          "k": "false",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "early",
+          "k": "original",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "early",
+          "k": "replacement",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "early",
+          "k": "missing",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "early",
+          "k": "alternative",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "early",
+          "k": "false",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "late",
+          "k": "original",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "late",
+          "k": "replacement",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "late",
+          "k": "missing",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "late",
+          "k": "alternative",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "late",
+          "k": "false",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "gap",
+          "k": "original",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "gap",
+          "k": "replacement",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "gap",
+          "k": "missing",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "gap",
+          "k": "alternative",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "gap",
+          "k": "false",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "false without rescue",
+          "k": "noRescue",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "view": "B",
+      "codeBytes": 709,
+      "live": [
+        {
+          "kind": "original",
+          "bytes": 60,
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "kind": "false",
+          "bytes": 1056,
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "kind": "alternative",
+          "bytes": 996,
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "kind": "missing",
+          "bytes": 0,
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "kind": "replacement",
+          "bytes": 60,
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        }
+      ],
+      "tests": [
+        {
+          "name": "clean",
+          "k": "original",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "clean",
+          "k": "replacement",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "clean",
+          "k": "missing",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "clean",
+          "k": "alternative",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "clean",
+          "k": "false",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "tie",
+          "k": "original",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "tie",
+          "k": "replacement",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "tie",
+          "k": "missing",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "tie",
+          "k": "alternative",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "tie",
+          "k": "false",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "early",
+          "k": "original",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "early",
+          "k": "replacement",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "early",
+          "k": "missing",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "early",
+          "k": "alternative",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "early",
+          "k": "false",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "late",
+          "k": "original",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "late",
+          "k": "replacement",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "late",
+          "k": "missing",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "late",
+          "k": "alternative",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "late",
+          "k": "false",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "gap",
+          "k": "original",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "gap",
+          "k": "replacement",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "gap",
+          "k": "missing",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "gap",
+          "k": "alternative",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "gap",
+          "k": "false",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "false without rescue",
+          "k": "noRescue",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "view": "C",
+      "codeBytes": 50,
+      "live": [
+        {
+          "kind": "replacement",
+          "bytes": 60,
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "kind": "original",
+          "bytes": 60,
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "kind": "false",
+          "bytes": 1056,
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "kind": "alternative",
+          "bytes": 996,
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "kind": "missing",
+          "bytes": 0,
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        }
+      ],
+      "tests": [
+        {
+          "name": "clean",
+          "k": "original",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "clean",
+          "k": "replacement",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "clean",
+          "k": "missing",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "clean",
+          "k": "alternative",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "clean",
+          "k": "false",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "tie",
+          "k": "original",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "tie",
+          "k": "replacement",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "tie",
+          "k": "missing",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "tie",
+          "k": "alternative",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "tie",
+          "k": "false",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "early",
+          "k": "original",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "early",
+          "k": "replacement",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "early",
+          "k": "missing",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "early",
+          "k": "alternative",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "early",
+          "k": "false",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "late",
+          "k": "original",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "late",
+          "k": "replacement",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "late",
+          "k": "missing",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "late",
+          "k": "alternative",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "late",
+          "k": "false",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "gap",
+          "k": "original",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "gap",
+          "k": "replacement",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "gap",
+          "k": "missing",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "gap",
+          "k": "alternative",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "gap",
+          "k": "false",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "false without rescue",
+          "k": "noRescue",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "view": "D",
+      "codeBytes": 256,
+      "live": [
+        {
+          "kind": "missing",
+          "bytes": 0,
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "kind": "replacement",
+          "bytes": 60,
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "kind": "original",
+          "bytes": 60,
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "kind": "false",
+          "bytes": 1056,
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "kind": "alternative",
+          "bytes": 996,
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        }
+      ],
+      "tests": [
+        {
+          "name": "clean",
+          "k": "original",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "clean",
+          "k": "replacement",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "clean",
+          "k": "missing",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "clean",
+          "k": "alternative",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "clean",
+          "k": "false",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "tie",
+          "k": "original",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "tie",
+          "k": "replacement",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "tie",
+          "k": "missing",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "tie",
+          "k": "alternative",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "tie",
+          "k": "false",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "early",
+          "k": "original",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "early",
+          "k": "replacement",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "early",
+          "k": "missing",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "early",
+          "k": "alternative",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "early",
+          "k": "false",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "late",
+          "k": "original",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "late",
+          "k": "replacement",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "late",
+          "k": "missing",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "late",
+          "k": "alternative",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "late",
+          "k": "false",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "gap",
+          "k": "original",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "gap",
+          "k": "replacement",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "gap",
+          "k": "missing",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "gap",
+          "k": "alternative",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "gap",
+          "k": "false",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        },
+        {
+          "name": "false without rescue",
+          "k": "noRescue",
+          "decision": true,
+          "trace": true,
+          "faithful": true
+        }
+      ]
+    }
+  ],
+  "tune": [
+    {
+      "id": 1,
+      "view": "A",
+      "k": "original",
+      "old": {
+        "state": "clear",
+        "min": 92
+      },
+      "now": {
+        "state": "clear",
+        "min": 92
+      },
+      "decision": false,
+      "trace": true,
+      "faithful": false
+    },
+    {
+      "id": 1,
+      "view": "A",
+      "k": "replacement",
+      "old": {
+        "state": "clear",
+        "min": 92
+      },
+      "now": {
+        "state": "clear",
+        "min": 92
+      },
+      "decision": false,
+      "trace": true,
+      "faithful": false
+    },
+    {
+      "id": 1,
+      "view": "A",
+      "k": "missing",
+      "old": {
+        "state": "unsupported",
+        "min": null
+      },
+      "now": {
+        "state": "unsupported",
+        "min": null
+      },
+      "decision": true,
+      "trace": true,
+      "faithful": true
+    },
+    {
+      "id": 1,
+      "view": "A",
+      "k": "alternative",
+      "old": {
+        "state": "clear",
+        "min": 92
+      },
+      "now": {
+        "state": "clear",
+        "min": 92
+      },
+      "decision": false,
+      "trace": true,
+      "faithful": false
+    },
+    {
+      "id": 1,
+      "view": "A",
+      "k": "false",
+      "old": {
+        "state": "clear",
+        "min": 92
+      },
+      "now": {
+        "state": "clear",
+        "min": 92
+      },
+      "decision": false,
+      "trace": true,
+      "faithful": false
+    },
+    {
+      "id": 2,
+      "view": "B",
+      "k": "original",
+      "old": {
+        "state": "clear",
+        "min": 92
+      },
+      "now": {
+        "state": "clear",
+        "min": 92
+      },
+      "decision": false,
+      "trace": true,
+      "faithful": false
+    },
+    {
+      "id": 2,
+      "view": "B",
+      "k": "replacement",
+      "old": {
+        "state": "clear",
+        "min": 92
+      },
+      "now": {
+        "state": "clear",
+        "min": 92
+      },
+      "decision": false,
+      "trace": true,
+      "faithful": false
+    },
+    {
+      "id": 2,
+      "view": "B",
+      "k": "missing",
+      "old": {
+        "state": "unsupported",
+        "min": null
+      },
+      "now": {
+        "state": "unsupported",
+        "min": null
+      },
+      "decision": true,
+      "trace": true,
+      "faithful": true
+    },
+    {
+      "id": 2,
+      "view": "B",
+      "k": "alternative",
+      "old": {
+        "state": "clear",
+        "min": 92
+      },
+      "now": {
+        "state": "clear",
+        "min": 92
+      },
+      "decision": false,
+      "trace": true,
+      "faithful": false
+    },
+    {
+      "id": 2,
+      "view": "B",
+      "k": "false",
+      "old": {
+        "state": "clear",
+        "min": 92
+      },
+      "now": {
+        "state": "clear",
+        "min": 92
+      },
+      "decision": false,
+      "trace": true,
+      "faithful": false
+    },
+    {
+      "id": 3,
+      "view": "C",
+      "k": "original",
+      "old": {
+        "state": "clear",
+        "min": 92
+      },
+      "now": {
+        "state": "alert",
+        "min": 92
+      },
+      "decision": true,
+      "trace": true,
+      "faithful": true
+    },
+    {
+      "id": 3,
+      "view": "C",
+      "k": "replacement",
+      "old": {
+        "state": "clear",
+        "min": 92
+      },
+      "now": {
+        "state": "alert",
+        "min": 92
+      },
+      "decision": true,
+      "trace": true,
+      "faithful": true
+    },
+    {
+      "id": 3,
+      "view": "C",
+      "k": "missing",
+      "old": {
+        "state": "unsupported",
+        "min": null
+      },
+      "now": {
+        "state": "unsupported",
+        "min": null
+      },
+      "decision": true,
+      "trace": true,
+      "faithful": true
+    },
+    {
+      "id": 3,
+      "view": "C",
+      "k": "alternative",
+      "old": {
+        "state": "clear",
+        "min": 92
+      },
+      "now": {
+        "state": "alert",
+        "min": 92
+      },
+      "decision": true,
+      "trace": true,
+      "faithful": true
+    },
+    {
+      "id": 3,
+      "view": "C",
+      "k": "false",
+      "old": {
+        "state": "clear",
+        "min": 92
+      },
+      "now": {
+        "state": "alert",
+        "min": 92
+      },
+      "decision": true,
+      "trace": true,
+      "faithful": true
+    },
+    {
+      "id": 4,
+      "view": "D",
+      "k": "original",
+      "old": {
+        "state": "clear",
+        "min": 92
+      },
+      "now": {
+        "state": "alert",
+        "min": 92
+      },
+      "decision": true,
+      "trace": true,
+      "faithful": true
+    },
+    {
+      "id": 4,
+      "view": "D",
+      "k": "replacement",
+      "old": {
+        "state": "clear",
+        "min": 92
+      },
+      "now": {
+        "state": "alert",
+        "min": 92
+      },
+      "decision": true,
+      "trace": true,
+      "faithful": true
+    },
+    {
+      "id": 4,
+      "view": "D",
+      "k": "missing",
+      "old": {
+        "state": "unsupported",
+        "min": null
+      },
+      "now": {
+        "state": "unsupported",
+        "min": null
+      },
+      "decision": true,
+      "trace": true,
+      "faithful": true
+    },
+    {
+      "id": 4,
+      "view": "D",
+      "k": "alternative",
+      "old": {
+        "state": "clear",
+        "min": 92
+      },
+      "now": {
+        "state": "alert",
+        "min": 92
+      },
+      "decision": true,
+      "trace": true,
+      "faithful": true
+    },
+    {
+      "id": 4,
+      "view": "D",
+      "k": "false",
+      "old": {
+        "state": "clear",
+        "min": 92
+      },
+      "now": {
+        "state": "alert",
+        "min": 92
+      },
+      "decision": true,
+      "trace": true,
+      "faithful": true
+    },
+    {
+      "id": 5,
+      "view": "A",
+      "k": "original",
+      "old": {
+        "state": "clear",
+        "min": 92
+      },
+      "now": {
+        "state": "clear",
+        "min": 92
+      },
+      "decision": false,
+      "trace": true,
+      "faithful": false
+    },
+    {
+      "id": 5,
+      "view": "A",
+      "k": "replacement",
+      "old": {
+        "state": "clear",
+        "min": 92
+      },
+      "now": {
+        "state": "clear",
+        "min": 92
+      },
+      "decision": false,
+      "trace": true,
+      "faithful": false
+    },
+    {
+      "id": 5,
+      "view": "A",
+      "k": "missing",
+      "old": {
+        "state": "unsupported",
+        "min": null
+      },
+      "now": {
+        "state": "unsupported",
+        "min": null
+      },
+      "decision": true,
+      "trace": true,
+      "faithful": true
+    },
+    {
+      "id": 5,
+      "view": "A",
+      "k": "alternative",
+      "old": {
+        "state": "clear",
+        "min": 92
+      },
+      "now": {
+        "state": "clear",
+        "min": 92
+      },
+      "decision": false,
+      "trace": true,
+      "faithful": false
+    },
+    {
+      "id": 5,
+      "view": "A",
+      "k": "false",
+      "old": {
+        "state": "clear",
+        "min": 92
+      },
+      "now": {
+        "state": "clear",
+        "min": 92
+      },
+      "decision": false,
+      "trace": true,
+      "faithful": false
+    },
+    {
+      "id": 6,
+      "view": "B",
+      "k": "original",
+      "old": {
+        "state": "clear",
+        "min": 92
+      },
+      "now": {
+        "state": "clear",
+        "min": 92
+      },
+      "decision": false,
+      "trace": true,
+      "faithful": false
+    },
+    {
+      "id": 6,
+      "view": "B",
+      "k": "replacement",
+      "old": {
+        "state": "clear",
+        "min": 92
+      },
+      "now": {
+        "state": "clear",
+        "min": 92
+      },
+      "decision": false,
+      "trace": true,
+      "faithful": false
+    },
+    {
+      "id": 6,
+      "view": "B",
+      "k": "missing",
+      "old": {
+        "state": "unsupported",
+        "min": null
+      },
+      "now": {
+        "state": "unsupported",
+        "min": null
+      },
+      "decision": true,
+      "trace": true,
+      "faithful": true
+    },
+    {
+      "id": 6,
+      "view": "B",
+      "k": "alternative",
+      "old": {
+        "state": "clear",
+        "min": 92
+      },
+      "now": {
+        "state": "clear",
+        "min": 92
+      },
+      "decision": false,
+      "trace": true,
+      "faithful": false
+    },
+    {
+      "id": 6,
+      "view": "B",
+      "k": "false",
+      "old": {
+        "state": "clear",
+        "min": 92
+      },
+      "now": {
+        "state": "clear",
+        "min": 92
+      },
+      "decision": false,
+      "trace": true,
+      "faithful": false
+    },
+    {
+      "id": 7,
+      "view": "C",
+      "k": "original",
+      "old": {
+        "state": "clear",
+        "min": 92
+      },
+      "now": {
+        "state": "alert",
+        "min": 92
+      },
+      "decision": true,
+      "trace": true,
+      "faithful": true
+    },
+    {
+      "id": 7,
+      "view": "C",
+      "k": "replacement",
+      "old": {
+        "state": "clear",
+        "min": 92
+      },
+      "now": {
+        "state": "alert",
+        "min": 92
+      },
+      "decision": true,
+      "trace": true,
+      "faithful": true
+    },
+    {
+      "id": 7,
+      "view": "C",
+      "k": "missing",
+      "old": {
+        "state": "unsupported",
+        "min": null
+      },
+      "now": {
+        "state": "unsupported",
+        "min": null
+      },
+      "decision": true,
+      "trace": true,
+      "faithful": true
+    },
+    {
+      "id": 7,
+      "view": "C",
+      "k": "alternative",
+      "old": {
+        "state": "clear",
+        "min": 92
+      },
+      "now": {
+        "state": "alert",
+        "min": 92
+      },
+      "decision": true,
+      "trace": true,
+      "faithful": true
+    },
+    {
+      "id": 7,
+      "view": "C",
+      "k": "false",
+      "old": {
+        "state": "clear",
+        "min": 92
+      },
+      "now": {
+        "state": "alert",
+        "min": 92
+      },
+      "decision": true,
+      "trace": true,
+      "faithful": true
+    },
+    {
+      "id": 8,
+      "view": "D",
+      "k": "original",
+      "old": {
+        "state": "clear",
+        "min": 92
+      },
+      "now": {
+        "state": "alert",
+        "min": 92
+      },
+      "decision": true,
+      "trace": true,
+      "faithful": true
+    },
+    {
+      "id": 8,
+      "view": "D",
+      "k": "replacement",
+      "old": {
+        "state": "clear",
+        "min": 92
+      },
+      "now": {
+        "state": "alert",
+        "min": 92
+      },
+      "decision": true,
+      "trace": true,
+      "faithful": true
+    },
+    {
+      "id": 8,
+      "view": "D",
+      "k": "missing",
+      "old": {
+        "state": "unsupported",
+        "min": null
+      },
+      "now": {
+        "state": "unsupported",
+        "min": null
+      },
+      "decision": true,
+      "trace": true,
+      "faithful": true
+    },
+    {
+      "id": 8,
+      "view": "D",
+      "k": "alternative",
+      "old": {
+        "state": "clear",
+        "min": 92
+      },
+      "now": {
+        "state": "alert",
+        "min": 92
+      },
+      "decision": true,
+      "trace": true,
+      "faithful": true
+    },
+    {
+      "id": 8,
+      "view": "D",
+      "k": "false",
+      "old": {
+        "state": "clear",
+        "min": 92
+      },
+      "now": {
+        "state": "alert",
+        "min": 92
+      },
+      "decision": true,
+      "trace": true,
+      "faithful": true
+    }
+  ]
+}

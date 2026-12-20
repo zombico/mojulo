@@ -1,0 +1,1 @@
+Using your original briefs and observations.json only, write findings.txt with one short line per request answering for P and Q in plain language, including limitations. Values are [tick,x,z,depth in metres]. UNSUPPORTED means the binding was declined before execution. Do not edit prior files.

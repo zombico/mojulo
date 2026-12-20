@@ -1,0 +1,3 @@
+I assume compatibility requires the specified core, catalogue, 50 ms cadence and at least one known route in the routes array. I treat a verified, observed finite minimum as covering all 120 readings. Each route gets one attempt.
+
+I assume description costs zero bytes and the host keeps reads within the remaining allowance, including failed attempts. The API reports sizes only after each call, so the operator alone cannot guarantee the cap in advance. It stops with unknown on invalid or excessive charges.

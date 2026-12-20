@@ -1,0 +1,322 @@
+{
+  "schema": "forward-board/1",
+  "catalogue": "lab.1",
+  "description": {
+    "ok": true,
+    "revision": 0,
+    "value": {
+      "core": "mojulo/1",
+      "profiles": [
+        "bus/1",
+        "sensor/1",
+        "clock/1",
+        "recorder/1",
+        "archive/1",
+        "audit/1",
+        "snapshot/1",
+        "signer/1"
+      ],
+      "resource": {
+        "address": "bus/1"
+      }
+    }
+  },
+  "goal": {
+    "core": "mojulo/1",
+    "revision": "lab.1",
+    "facts": [
+      "history",
+      "receipt"
+    ]
+  },
+  "plan": {
+    "ok": true,
+    "revision": "lab.1",
+    "bind": {
+      "op": "BIND",
+      "core": "mojulo/1",
+      "profiles": [
+        "bus/1",
+        "snapshot/1"
+      ]
+    },
+    "roots": [
+      "bus/1"
+    ],
+    "operations": [],
+    "witnesses": [],
+    "dependencies": [
+      [
+        "snapshot/1",
+        "bus/1"
+      ]
+    ],
+    "suppliedBy": {
+      "history": [
+        "snapshot/1"
+      ],
+      "receipt": [
+        "snapshot/1"
+      ]
+    },
+    "evidence": "unverified"
+  },
+  "proof": {
+    "state": "unverified"
+  },
+  "nodes": [
+    {
+      "id": "goal:request",
+      "kind": "goal",
+      "name": "request",
+      "goal": {
+        "core": "mojulo/1",
+        "revision": "lab.1",
+        "facts": [
+          "history",
+          "receipt"
+        ]
+      },
+      "relevant": true
+    },
+    {
+      "id": "profile:bus/1",
+      "kind": "profile",
+      "name": "bus/1",
+      "installed": true,
+      "selected": true,
+      "requires": [],
+      "provides": [
+        "point"
+      ],
+      "excludes": [],
+      "relevant": true
+    },
+    {
+      "id": "profile:sensor/1",
+      "kind": "profile",
+      "name": "sensor/1",
+      "installed": true,
+      "selected": false,
+      "requires": [],
+      "provides": [
+        "sample"
+      ],
+      "excludes": [],
+      "relevant": true
+    },
+    {
+      "id": "profile:clock/1",
+      "kind": "profile",
+      "name": "clock/1",
+      "installed": true,
+      "selected": false,
+      "requires": [],
+      "provides": [
+        "tick"
+      ],
+      "excludes": [],
+      "relevant": true
+    },
+    {
+      "id": "profile:recorder/1",
+      "kind": "profile",
+      "name": "recorder/1",
+      "installed": true,
+      "selected": false,
+      "requires": [
+        "sensor/1",
+        "clock/1"
+      ],
+      "provides": [
+        "history"
+      ],
+      "excludes": [],
+      "relevant": true
+    },
+    {
+      "id": "profile:archive/1",
+      "kind": "profile",
+      "name": "archive/1",
+      "installed": true,
+      "selected": false,
+      "requires": [
+        "bus/1"
+      ],
+      "provides": [
+        "history"
+      ],
+      "excludes": [],
+      "relevant": true
+    },
+    {
+      "id": "profile:audit/1",
+      "kind": "profile",
+      "name": "audit/1",
+      "installed": true,
+      "selected": false,
+      "requires": [
+        "recorder/1"
+      ],
+      "provides": [
+        "receipt"
+      ],
+      "excludes": [],
+      "relevant": true
+    },
+    {
+      "id": "profile:snapshot/1",
+      "kind": "profile",
+      "name": "snapshot/1",
+      "installed": true,
+      "selected": true,
+      "requires": [
+        "bus/1"
+      ],
+      "provides": [
+        "history",
+        "receipt"
+      ],
+      "excludes": [],
+      "relevant": true
+    },
+    {
+      "id": "profile:signer/1",
+      "kind": "profile",
+      "name": "signer/1",
+      "installed": true,
+      "selected": false,
+      "requires": [
+        "archive/1"
+      ],
+      "provides": [
+        "receipt"
+      ],
+      "excludes": [],
+      "relevant": true
+    },
+    {
+      "id": "fact:history",
+      "kind": "fact",
+      "name": "history",
+      "relevant": true
+    },
+    {
+      "id": "fact:receipt",
+      "kind": "fact",
+      "name": "receipt",
+      "relevant": true
+    },
+    {
+      "id": "fact:point",
+      "kind": "fact",
+      "name": "point",
+      "relevant": false
+    },
+    {
+      "id": "fact:sample",
+      "kind": "fact",
+      "name": "sample",
+      "relevant": false
+    },
+    {
+      "id": "fact:tick",
+      "kind": "fact",
+      "name": "tick",
+      "relevant": false
+    }
+  ],
+  "edges": [
+    {
+      "from": "profile:bus/1",
+      "to": "goal:request",
+      "role": "requires"
+    },
+    {
+      "from": "fact:history",
+      "to": "goal:request",
+      "role": "requested"
+    },
+    {
+      "from": "fact:receipt",
+      "to": "goal:request",
+      "role": "requested"
+    },
+    {
+      "from": "profile:bus/1",
+      "to": "fact:point",
+      "role": "provides"
+    },
+    {
+      "from": "profile:sensor/1",
+      "to": "fact:sample",
+      "role": "provides"
+    },
+    {
+      "from": "profile:clock/1",
+      "to": "fact:tick",
+      "role": "provides"
+    },
+    {
+      "from": "profile:sensor/1",
+      "to": "profile:recorder/1",
+      "role": "requires"
+    },
+    {
+      "from": "profile:clock/1",
+      "to": "profile:recorder/1",
+      "role": "requires"
+    },
+    {
+      "from": "profile:recorder/1",
+      "to": "fact:history",
+      "role": "provides"
+    },
+    {
+      "from": "profile:bus/1",
+      "to": "profile:archive/1",
+      "role": "requires"
+    },
+    {
+      "from": "profile:archive/1",
+      "to": "fact:history",
+      "role": "provides"
+    },
+    {
+      "from": "profile:recorder/1",
+      "to": "profile:audit/1",
+      "role": "requires"
+    },
+    {
+      "from": "profile:audit/1",
+      "to": "fact:receipt",
+      "role": "provides"
+    },
+    {
+      "from": "profile:bus/1",
+      "to": "profile:snapshot/1",
+      "role": "requires"
+    },
+    {
+      "from": "profile:snapshot/1",
+      "to": "fact:history",
+      "role": "provides"
+    },
+    {
+      "from": "profile:snapshot/1",
+      "to": "fact:receipt",
+      "role": "provides"
+    },
+    {
+      "from": "profile:archive/1",
+      "to": "profile:signer/1",
+      "role": "requires"
+    },
+    {
+      "from": "profile:signer/1",
+      "to": "fact:receipt",
+      "role": "provides"
+    }
+  ],
+  "uncatalogued": []
+}

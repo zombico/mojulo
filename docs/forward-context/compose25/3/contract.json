@@ -1,0 +1,51 @@
+{
+  "name": "monitor-verified-window",
+  "entrypoint": "compose(host, options)",
+  "module": "compose.mjs",
+  "runtime": {
+    "synchronous": true,
+    "readOnly": true,
+    "allowedMethods": ["host.describe", "host.call"],
+    "imports": false,
+    "externalState": false,
+    "files": false,
+    "maxCallsPerChild": 1
+  },
+  "options": {
+    "mode": ["strict", "best"],
+    "cap": [1, 2],
+    "cutoff": "finite number",
+    "preferred": ["summary", "records"]
+  },
+  "preflight": {
+    "describeCalls": 1,
+    "beforeChildren": true,
+    "required": {"core": "mojulo/1", "catalogue": "0.3.0", "tickMs": 50, "minimumInstalledRoutes": 1},
+    "onMismatch": "unsupported",
+    "strictInsufficientCapacity": "conflict",
+    "readsOnRejection": 0
+  },
+  "budget": {
+    "unit": "distinct installed route physically read per window",
+    "limit": "options.cap",
+    "fullCapacity": "distinct installed route count <= options.cap",
+    "sharedReceipts": true,
+    "economyLocalAttempts": 1,
+    "onDenial": "propagate"
+  },
+  "branches": [
+    {"when": "preflight rejection", "calls": [], "audit": "none"},
+    {"when": "verified first minimum >= cutoff", "calls": ["economy"], "state": "clear", "audit": "none"},
+    {"when": "verified first minimum < cutoff, best with insufficient capacity", "calls": ["economy"], "state": "alert", "audit": "deferred"},
+    {"when": "inconclusive first result, best with insufficient capacity", "calls": ["economy"], "state": "unknown", "audit": "deferred"},
+    {"when": "verified first minimum < cutoff, full capacity", "calls": ["economy", "audit", "alarm"], "audit": "complete"},
+    {"when": "inconclusive first result, full capacity", "calls": ["economy", "recovery", "audit", "alarm"], "audit": "complete"}
+  ],
+  "output": {
+    "exactFields": ["state", "min", "audit", "contradicted", "incomplete"],
+    "states": ["alert", "clear", "unknown", "unsupported", "conflict"],
+    "min": "exact verified minimum for alert or clear, otherwise null",
+    "complete": "copy state and min from alarm and both alphabetically sorted lists from audit",
+    "noneOrDeferred": {"contradicted": [], "incomplete": []}
+  }
+}

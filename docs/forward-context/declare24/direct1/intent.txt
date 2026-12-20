@@ -1,0 +1,1 @@
+Keep the low traffic idea. Make this a one-shot minimum reader. Spend the fewest quoted bytes possible on a single installed route. If that attempt fails, stop. I want the verified value, no alarm.

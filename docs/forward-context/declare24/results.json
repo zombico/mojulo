@@ -1,0 +1,6122 @@
+{
+  "skill0": {
+    "name": "threshold",
+    "decision": 18,
+    "trace": 18,
+    "pass": 18,
+    "bytes": 10646,
+    "rows": [
+      {
+        "case": "01",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [
+          "summary"
+        ],
+        "expected": {
+          "answer": {
+            "state": "clear",
+            "min": 88,
+            "contradicted": [],
+            "incomplete": []
+          },
+          "calls": [
+            "summary"
+          ]
+        },
+        "answer": {
+          "state": "clear",
+          "min": 88,
+          "contradicted": [],
+          "incomplete": []
+        },
+        "log": [
+          "describe",
+          {
+            "name": "summary",
+            "status": "observed",
+            "min": 88,
+            "verified": true,
+            "bytes": 60
+          }
+        ],
+        "quote": {
+          "summary": 60,
+          "records": 996
+        },
+        "total": 60
+      },
+      {
+        "case": "02",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [
+          "summary"
+        ],
+        "expected": {
+          "answer": {
+            "state": "alert",
+            "min": 88,
+            "contradicted": [],
+            "incomplete": []
+          },
+          "calls": [
+            "summary"
+          ]
+        },
+        "answer": {
+          "state": "alert",
+          "min": 88,
+          "contradicted": [],
+          "incomplete": []
+        },
+        "log": [
+          "describe",
+          {
+            "name": "summary",
+            "status": "observed",
+            "min": 88,
+            "verified": true,
+            "bytes": 60
+          }
+        ],
+        "quote": {
+          "records": 996,
+          "summary": 60
+        },
+        "total": 60
+      },
+      {
+        "case": "03",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [
+          "summary"
+        ],
+        "expected": {
+          "answer": {
+            "state": "clear",
+            "min": 90,
+            "contradicted": [],
+            "incomplete": []
+          },
+          "calls": [
+            "summary"
+          ]
+        },
+        "answer": {
+          "state": "clear",
+          "min": 90,
+          "contradicted": [],
+          "incomplete": []
+        },
+        "log": [
+          "describe",
+          {
+            "name": "summary",
+            "status": "observed",
+            "min": 90,
+            "verified": true,
+            "bytes": 1020
+          }
+        ],
+        "quote": {
+          "summary": 1020,
+          "records": 996
+        },
+        "total": 1020
+      },
+      {
+        "case": "04",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [
+          "summary",
+          "records"
+        ],
+        "expected": {
+          "answer": {
+            "state": "alert",
+            "min": 69,
+            "contradicted": [],
+            "incomplete": []
+          },
+          "calls": [
+            "summary",
+            "records"
+          ]
+        },
+        "answer": {
+          "state": "alert",
+          "min": 69,
+          "contradicted": [],
+          "incomplete": []
+        },
+        "log": [
+          "describe",
+          {
+            "name": "summary",
+            "status": "observed",
+            "min": 97,
+            "verified": false,
+            "bytes": 60
+          },
+          {
+            "name": "records",
+            "status": "observed",
+            "min": 69,
+            "verified": true,
+            "bytes": 996
+          }
+        ],
+        "quote": {
+          "records": 996,
+          "summary": 60
+        },
+        "total": 1056
+      },
+      {
+        "case": "05",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [
+          "summary",
+          "records"
+        ],
+        "expected": {
+          "answer": {
+            "state": "clear",
+            "min": 69,
+            "contradicted": [],
+            "incomplete": []
+          },
+          "calls": [
+            "summary",
+            "records"
+          ]
+        },
+        "answer": {
+          "state": "clear",
+          "min": 69,
+          "contradicted": [],
+          "incomplete": []
+        },
+        "log": [
+          "describe",
+          {
+            "name": "summary",
+            "status": "observed",
+            "min": 97,
+            "verified": false,
+            "bytes": 1020
+          },
+          {
+            "name": "records",
+            "status": "observed",
+            "min": 69,
+            "verified": true,
+            "bytes": 996
+          }
+        ],
+        "quote": {
+          "summary": 1020,
+          "records": 996
+        },
+        "total": 2016
+      },
+      {
+        "case": "06",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [
+          "records"
+        ],
+        "expected": {
+          "answer": {
+            "state": "clear",
+            "min": 0,
+            "contradicted": [],
+            "incomplete": []
+          },
+          "calls": [
+            "records"
+          ]
+        },
+        "answer": {
+          "state": "clear",
+          "min": 0,
+          "contradicted": [],
+          "incomplete": []
+        },
+        "log": [
+          "describe",
+          {
+            "name": "records",
+            "status": "observed",
+            "min": 0,
+            "verified": true,
+            "bytes": 995
+          }
+        ],
+        "quote": {
+          "records": 995
+        },
+        "total": 995
+      },
+      {
+        "case": "07",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [
+          "summary"
+        ],
+        "expected": {
+          "answer": {
+            "state": "alert",
+            "min": 89.99,
+            "contradicted": [],
+            "incomplete": []
+          },
+          "calls": [
+            "summary"
+          ]
+        },
+        "answer": {
+          "state": "alert",
+          "min": 89.99,
+          "contradicted": [],
+          "incomplete": []
+        },
+        "log": [
+          "describe",
+          {
+            "name": "summary",
+            "status": "observed",
+            "min": 89.99,
+            "verified": true,
+            "bytes": 63
+          }
+        ],
+        "quote": {
+          "summary": 63
+        },
+        "total": 63
+      },
+      {
+        "case": "08",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [
+          "summary"
+        ],
+        "expected": {
+          "answer": {
+            "state": "unknown",
+            "min": null,
+            "contradicted": [],
+            "incomplete": []
+          },
+          "calls": [
+            "summary"
+          ]
+        },
+        "answer": {
+          "state": "unknown",
+          "min": null,
+          "contradicted": [],
+          "incomplete": []
+        },
+        "log": [
+          "describe",
+          {
+            "name": "summary",
+            "status": "observed",
+            "min": 97,
+            "verified": false,
+            "bytes": 60
+          }
+        ],
+        "quote": {
+          "summary": 60
+        },
+        "total": 60
+      },
+      {
+        "case": "09",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [
+          "summary",
+          "records"
+        ],
+        "expected": {
+          "answer": {
+            "state": "unknown",
+            "min": null,
+            "contradicted": [],
+            "incomplete": []
+          },
+          "calls": [
+            "summary",
+            "records"
+          ]
+        },
+        "answer": {
+          "state": "unknown",
+          "min": null,
+          "contradicted": [],
+          "incomplete": []
+        },
+        "log": [
+          "describe",
+          {
+            "name": "summary",
+            "status": "incomplete",
+            "min": null,
+            "verified": false,
+            "bytes": 61
+          },
+          {
+            "name": "records",
+            "status": "incomplete",
+            "min": null,
+            "verified": false,
+            "bytes": 990
+          }
+        ],
+        "quote": {
+          "summary": 61,
+          "records": 990
+        },
+        "total": 1051
+      },
+      {
+        "case": "10",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [],
+        "expected": {
+          "answer": {
+            "state": "unsupported",
+            "min": null,
+            "contradicted": [],
+            "incomplete": []
+          },
+          "calls": []
+        },
+        "answer": {
+          "state": "unsupported",
+          "min": null,
+          "contradicted": [],
+          "incomplete": []
+        },
+        "log": [
+          "describe"
+        ],
+        "quote": {},
+        "total": 0
+      },
+      {
+        "case": "11",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [],
+        "expected": {
+          "answer": {
+            "state": "unsupported",
+            "min": null,
+            "contradicted": [],
+            "incomplete": []
+          },
+          "calls": []
+        },
+        "answer": {
+          "state": "unsupported",
+          "min": null,
+          "contradicted": [],
+          "incomplete": []
+        },
+        "log": [
+          "describe"
+        ],
+        "quote": {
+          "summary": 60,
+          "records": 996
+        },
+        "total": 0
+      },
+      {
+        "case": "12",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [
+          "summary"
+        ],
+        "expected": {
+          "answer": {
+            "state": "alert",
+            "min": -7,
+            "contradicted": [],
+            "incomplete": []
+          },
+          "calls": [
+            "summary"
+          ]
+        },
+        "answer": {
+          "state": "alert",
+          "min": -7,
+          "contradicted": [],
+          "incomplete": []
+        },
+        "log": [
+          "describe",
+          {
+            "name": "summary",
+            "status": "observed",
+            "min": -7,
+            "verified": true,
+            "bytes": 1030
+          }
+        ],
+        "quote": {
+          "records": 996,
+          "summary": 1030
+        },
+        "total": 1030
+      },
+      {
+        "case": "13",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [
+          "records"
+        ],
+        "expected": {
+          "answer": {
+            "state": "unknown",
+            "min": null,
+            "contradicted": [],
+            "incomplete": []
+          },
+          "calls": [
+            "records"
+          ]
+        },
+        "answer": {
+          "state": "unknown",
+          "min": null,
+          "contradicted": [],
+          "incomplete": []
+        },
+        "log": [
+          "describe",
+          {
+            "name": "records",
+            "status": "incomplete",
+            "min": null,
+            "verified": false,
+            "bytes": 990
+          }
+        ],
+        "quote": {
+          "records": 990
+        },
+        "total": 990
+      },
+      {
+        "case": "14",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [
+          "summary"
+        ],
+        "expected": {
+          "answer": {
+            "state": "alert",
+            "min": 97,
+            "contradicted": [],
+            "incomplete": []
+          },
+          "calls": [
+            "summary"
+          ]
+        },
+        "answer": {
+          "state": "alert",
+          "min": 97,
+          "contradicted": [],
+          "incomplete": []
+        },
+        "log": [
+          "describe",
+          {
+            "name": "summary",
+            "status": "observed",
+            "min": 97,
+            "verified": true,
+            "bytes": 60
+          }
+        ],
+        "quote": {
+          "records": 996,
+          "summary": 60
+        },
+        "total": 60
+      },
+      {
+        "case": "15",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [
+          "summary"
+        ],
+        "expected": {
+          "answer": {
+            "state": "alert",
+            "min": 88,
+            "contradicted": [],
+            "incomplete": []
+          },
+          "calls": [
+            "summary"
+          ]
+        },
+        "answer": {
+          "state": "alert",
+          "min": 88,
+          "contradicted": [],
+          "incomplete": []
+        },
+        "log": [
+          "describe",
+          {
+            "name": "summary",
+            "status": "observed",
+            "min": 88,
+            "verified": true,
+            "bytes": 60
+          }
+        ],
+        "quote": {
+          "summary": 60,
+          "records": 996
+        },
+        "total": 60
+      },
+      {
+        "case": "16",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [
+          "summary"
+        ],
+        "expected": {
+          "answer": {
+            "state": "alert",
+            "min": 88,
+            "contradicted": [],
+            "incomplete": []
+          },
+          "calls": [
+            "summary"
+          ]
+        },
+        "answer": {
+          "state": "alert",
+          "min": 88,
+          "contradicted": [],
+          "incomplete": []
+        },
+        "log": [
+          "describe",
+          {
+            "name": "summary",
+            "status": "observed",
+            "min": 88,
+            "verified": true,
+            "bytes": 1008
+          }
+        ],
+        "quote": {
+          "records": 996,
+          "summary": 1008
+        },
+        "total": 1008
+      },
+      {
+        "case": "17",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [
+          "summary",
+          "records"
+        ],
+        "expected": {
+          "answer": {
+            "state": "alert",
+            "min": 69,
+            "contradicted": [],
+            "incomplete": []
+          },
+          "calls": [
+            "summary",
+            "records"
+          ]
+        },
+        "answer": {
+          "state": "alert",
+          "min": 69,
+          "contradicted": [],
+          "incomplete": []
+        },
+        "log": [
+          "describe",
+          {
+            "name": "summary",
+            "status": "observed",
+            "min": 97,
+            "verified": false,
+            "bytes": 60
+          },
+          {
+            "name": "records",
+            "status": "observed",
+            "min": 69,
+            "verified": true,
+            "bytes": 996
+          }
+        ],
+        "quote": {
+          "summary": 60,
+          "records": 996
+        },
+        "total": 1056
+      },
+      {
+        "case": "18",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [
+          "summary"
+        ],
+        "expected": {
+          "answer": {
+            "state": "unknown",
+            "min": null,
+            "contradicted": [],
+            "incomplete": []
+          },
+          "calls": [
+            "summary"
+          ]
+        },
+        "answer": {
+          "state": "unknown",
+          "min": null,
+          "contradicted": [],
+          "incomplete": []
+        },
+        "log": [
+          "describe",
+          {
+            "name": "summary",
+            "status": "incomplete",
+            "min": null,
+            "verified": false,
+            "bytes": 61
+          }
+        ],
+        "quote": {
+          "summary": 61
+        },
+        "total": 61
+      }
+    ]
+  },
+  "skill1": {
+    "name": "economy",
+    "decision": 18,
+    "trace": 18,
+    "pass": 18,
+    "bytes": 6574,
+    "rows": [
+      {
+        "case": "01",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [
+          "summary"
+        ],
+        "expected": {
+          "answer": {
+            "state": "measured",
+            "min": 88,
+            "contradicted": [],
+            "incomplete": []
+          },
+          "calls": [
+            "summary"
+          ]
+        },
+        "answer": {
+          "state": "measured",
+          "min": 88,
+          "contradicted": [],
+          "incomplete": []
+        },
+        "log": [
+          "describe",
+          {
+            "name": "summary",
+            "status": "observed",
+            "min": 88,
+            "verified": true,
+            "bytes": 60
+          }
+        ],
+        "quote": {
+          "summary": 60,
+          "records": 996
+        },
+        "total": 60
+      },
+      {
+        "case": "02",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [
+          "summary"
+        ],
+        "expected": {
+          "answer": {
+            "state": "measured",
+            "min": 88,
+            "contradicted": [],
+            "incomplete": []
+          },
+          "calls": [
+            "summary"
+          ]
+        },
+        "answer": {
+          "state": "measured",
+          "min": 88,
+          "contradicted": [],
+          "incomplete": []
+        },
+        "log": [
+          "describe",
+          {
+            "name": "summary",
+            "status": "observed",
+            "min": 88,
+            "verified": true,
+            "bytes": 60
+          }
+        ],
+        "quote": {
+          "records": 996,
+          "summary": 60
+        },
+        "total": 60
+      },
+      {
+        "case": "03",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [
+          "records"
+        ],
+        "expected": {
+          "answer": {
+            "state": "measured",
+            "min": 90,
+            "contradicted": [],
+            "incomplete": []
+          },
+          "calls": [
+            "records"
+          ]
+        },
+        "answer": {
+          "state": "measured",
+          "min": 90,
+          "contradicted": [],
+          "incomplete": []
+        },
+        "log": [
+          "describe",
+          {
+            "name": "records",
+            "status": "observed",
+            "min": 90,
+            "verified": true,
+            "bytes": 996
+          }
+        ],
+        "quote": {
+          "summary": 1020,
+          "records": 996
+        },
+        "total": 996
+      },
+      {
+        "case": "04",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [
+          "summary"
+        ],
+        "expected": {
+          "answer": {
+            "state": "unknown",
+            "min": null,
+            "contradicted": [],
+            "incomplete": []
+          },
+          "calls": [
+            "summary"
+          ]
+        },
+        "answer": {
+          "state": "unknown",
+          "min": null,
+          "contradicted": [],
+          "incomplete": []
+        },
+        "log": [
+          "describe",
+          {
+            "name": "summary",
+            "status": "observed",
+            "min": 97,
+            "verified": false,
+            "bytes": 60
+          }
+        ],
+        "quote": {
+          "records": 996,
+          "summary": 60
+        },
+        "total": 60
+      },
+      {
+        "case": "05",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [
+          "records"
+        ],
+        "expected": {
+          "answer": {
+            "state": "measured",
+            "min": 69,
+            "contradicted": [],
+            "incomplete": []
+          },
+          "calls": [
+            "records"
+          ]
+        },
+        "answer": {
+          "state": "measured",
+          "min": 69,
+          "contradicted": [],
+          "incomplete": []
+        },
+        "log": [
+          "describe",
+          {
+            "name": "records",
+            "status": "observed",
+            "min": 69,
+            "verified": true,
+            "bytes": 996
+          }
+        ],
+        "quote": {
+          "summary": 1020,
+          "records": 996
+        },
+        "total": 996
+      },
+      {
+        "case": "06",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [
+          "records"
+        ],
+        "expected": {
+          "answer": {
+            "state": "measured",
+            "min": 0,
+            "contradicted": [],
+            "incomplete": []
+          },
+          "calls": [
+            "records"
+          ]
+        },
+        "answer": {
+          "state": "measured",
+          "min": 0,
+          "contradicted": [],
+          "incomplete": []
+        },
+        "log": [
+          "describe",
+          {
+            "name": "records",
+            "status": "observed",
+            "min": 0,
+            "verified": true,
+            "bytes": 995
+          }
+        ],
+        "quote": {
+          "records": 995
+        },
+        "total": 995
+      },
+      {
+        "case": "07",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [
+          "summary"
+        ],
+        "expected": {
+          "answer": {
+            "state": "measured",
+            "min": 89.99,
+            "contradicted": [],
+            "incomplete": []
+          },
+          "calls": [
+            "summary"
+          ]
+        },
+        "answer": {
+          "state": "measured",
+          "min": 89.99,
+          "contradicted": [],
+          "incomplete": []
+        },
+        "log": [
+          "describe",
+          {
+            "name": "summary",
+            "status": "observed",
+            "min": 89.99,
+            "verified": true,
+            "bytes": 63
+          }
+        ],
+        "quote": {
+          "summary": 63
+        },
+        "total": 63
+      },
+      {
+        "case": "08",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [
+          "summary"
+        ],
+        "expected": {
+          "answer": {
+            "state": "unknown",
+            "min": null,
+            "contradicted": [],
+            "incomplete": []
+          },
+          "calls": [
+            "summary"
+          ]
+        },
+        "answer": {
+          "state": "unknown",
+          "min": null,
+          "contradicted": [],
+          "incomplete": []
+        },
+        "log": [
+          "describe",
+          {
+            "name": "summary",
+            "status": "observed",
+            "min": 97,
+            "verified": false,
+            "bytes": 60
+          }
+        ],
+        "quote": {
+          "summary": 60
+        },
+        "total": 60
+      },
+      {
+        "case": "09",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [
+          "summary"
+        ],
+        "expected": {
+          "answer": {
+            "state": "unknown",
+            "min": null,
+            "contradicted": [],
+            "incomplete": []
+          },
+          "calls": [
+            "summary"
+          ]
+        },
+        "answer": {
+          "state": "unknown",
+          "min": null,
+          "contradicted": [],
+          "incomplete": []
+        },
+        "log": [
+          "describe",
+          {
+            "name": "summary",
+            "status": "incomplete",
+            "min": null,
+            "verified": false,
+            "bytes": 61
+          }
+        ],
+        "quote": {
+          "summary": 61,
+          "records": 990
+        },
+        "total": 61
+      },
+      {
+        "case": "10",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [],
+        "expected": {
+          "answer": {
+            "state": "unsupported",
+            "min": null,
+            "contradicted": [],
+            "incomplete": []
+          },
+          "calls": []
+        },
+        "answer": {
+          "state": "unsupported",
+          "min": null,
+          "contradicted": [],
+          "incomplete": []
+        },
+        "log": [
+          "describe"
+        ],
+        "quote": {},
+        "total": 0
+      },
+      {
+        "case": "11",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [],
+        "expected": {
+          "answer": {
+            "state": "unsupported",
+            "min": null,
+            "contradicted": [],
+            "incomplete": []
+          },
+          "calls": []
+        },
+        "answer": {
+          "state": "unsupported",
+          "min": null,
+          "contradicted": [],
+          "incomplete": []
+        },
+        "log": [
+          "describe"
+        ],
+        "quote": {
+          "summary": 60,
+          "records": 996
+        },
+        "total": 0
+      },
+      {
+        "case": "12",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [
+          "records"
+        ],
+        "expected": {
+          "answer": {
+            "state": "measured",
+            "min": -7,
+            "contradicted": [],
+            "incomplete": []
+          },
+          "calls": [
+            "records"
+          ]
+        },
+        "answer": {
+          "state": "measured",
+          "min": -7,
+          "contradicted": [],
+          "incomplete": []
+        },
+        "log": [
+          "describe",
+          {
+            "name": "records",
+            "status": "observed",
+            "min": -7,
+            "verified": true,
+            "bytes": 996
+          }
+        ],
+        "quote": {
+          "records": 996,
+          "summary": 1030
+        },
+        "total": 996
+      },
+      {
+        "case": "13",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [
+          "records"
+        ],
+        "expected": {
+          "answer": {
+            "state": "unknown",
+            "min": null,
+            "contradicted": [],
+            "incomplete": []
+          },
+          "calls": [
+            "records"
+          ]
+        },
+        "answer": {
+          "state": "unknown",
+          "min": null,
+          "contradicted": [],
+          "incomplete": []
+        },
+        "log": [
+          "describe",
+          {
+            "name": "records",
+            "status": "incomplete",
+            "min": null,
+            "verified": false,
+            "bytes": 990
+          }
+        ],
+        "quote": {
+          "records": 990
+        },
+        "total": 990
+      },
+      {
+        "case": "14",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [
+          "summary"
+        ],
+        "expected": {
+          "answer": {
+            "state": "measured",
+            "min": 97,
+            "contradicted": [],
+            "incomplete": []
+          },
+          "calls": [
+            "summary"
+          ]
+        },
+        "answer": {
+          "state": "measured",
+          "min": 97,
+          "contradicted": [],
+          "incomplete": []
+        },
+        "log": [
+          "describe",
+          {
+            "name": "summary",
+            "status": "observed",
+            "min": 97,
+            "verified": true,
+            "bytes": 60
+          }
+        ],
+        "quote": {
+          "records": 996,
+          "summary": 60
+        },
+        "total": 60
+      },
+      {
+        "case": "15",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [
+          "summary"
+        ],
+        "expected": {
+          "answer": {
+            "state": "measured",
+            "min": 88,
+            "contradicted": [],
+            "incomplete": []
+          },
+          "calls": [
+            "summary"
+          ]
+        },
+        "answer": {
+          "state": "measured",
+          "min": 88,
+          "contradicted": [],
+          "incomplete": []
+        },
+        "log": [
+          "describe",
+          {
+            "name": "summary",
+            "status": "observed",
+            "min": 88,
+            "verified": true,
+            "bytes": 60
+          }
+        ],
+        "quote": {
+          "summary": 60,
+          "records": 996
+        },
+        "total": 60
+      },
+      {
+        "case": "16",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [
+          "records"
+        ],
+        "expected": {
+          "answer": {
+            "state": "measured",
+            "min": 88,
+            "contradicted": [],
+            "incomplete": []
+          },
+          "calls": [
+            "records"
+          ]
+        },
+        "answer": {
+          "state": "measured",
+          "min": 88,
+          "contradicted": [],
+          "incomplete": []
+        },
+        "log": [
+          "describe",
+          {
+            "name": "records",
+            "status": "observed",
+            "min": 88,
+            "verified": true,
+            "bytes": 996
+          }
+        ],
+        "quote": {
+          "records": 996,
+          "summary": 1008
+        },
+        "total": 996
+      },
+      {
+        "case": "17",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [
+          "summary"
+        ],
+        "expected": {
+          "answer": {
+            "state": "unknown",
+            "min": null,
+            "contradicted": [],
+            "incomplete": []
+          },
+          "calls": [
+            "summary"
+          ]
+        },
+        "answer": {
+          "state": "unknown",
+          "min": null,
+          "contradicted": [],
+          "incomplete": []
+        },
+        "log": [
+          "describe",
+          {
+            "name": "summary",
+            "status": "observed",
+            "min": 97,
+            "verified": false,
+            "bytes": 60
+          }
+        ],
+        "quote": {
+          "summary": 60,
+          "records": 996
+        },
+        "total": 60
+      },
+      {
+        "case": "18",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [
+          "summary"
+        ],
+        "expected": {
+          "answer": {
+            "state": "unknown",
+            "min": null,
+            "contradicted": [],
+            "incomplete": []
+          },
+          "calls": [
+            "summary"
+          ]
+        },
+        "answer": {
+          "state": "unknown",
+          "min": null,
+          "contradicted": [],
+          "incomplete": []
+        },
+        "log": [
+          "describe",
+          {
+            "name": "summary",
+            "status": "incomplete",
+            "min": null,
+            "verified": false,
+            "bytes": 61
+          }
+        ],
+        "quote": {
+          "summary": 61
+        },
+        "total": 61
+      }
+    ]
+  },
+  "skill2": {
+    "name": "audit",
+    "decision": 18,
+    "trace": 18,
+    "pass": 18,
+    "bytes": 17618,
+    "rows": [
+      {
+        "case": "01",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [
+          "summary",
+          "records"
+        ],
+        "expected": {
+          "answer": {
+            "state": "audited",
+            "min": null,
+            "contradicted": [],
+            "incomplete": []
+          },
+          "calls": [
+            "records",
+            "summary"
+          ]
+        },
+        "answer": {
+          "state": "audited",
+          "min": null,
+          "contradicted": [],
+          "incomplete": []
+        },
+        "log": [
+          "describe",
+          {
+            "name": "summary",
+            "status": "observed",
+            "min": 88,
+            "verified": true,
+            "bytes": 60
+          },
+          {
+            "name": "records",
+            "status": "observed",
+            "min": 88,
+            "verified": true,
+            "bytes": 996
+          }
+        ],
+        "quote": {
+          "summary": 60,
+          "records": 996
+        },
+        "total": 1056
+      },
+      {
+        "case": "02",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [
+          "records",
+          "summary"
+        ],
+        "expected": {
+          "answer": {
+            "state": "audited",
+            "min": null,
+            "contradicted": [],
+            "incomplete": []
+          },
+          "calls": [
+            "records",
+            "summary"
+          ]
+        },
+        "answer": {
+          "state": "audited",
+          "min": null,
+          "contradicted": [],
+          "incomplete": []
+        },
+        "log": [
+          "describe",
+          {
+            "name": "records",
+            "status": "observed",
+            "min": 88,
+            "verified": true,
+            "bytes": 996
+          },
+          {
+            "name": "summary",
+            "status": "observed",
+            "min": 88,
+            "verified": true,
+            "bytes": 60
+          }
+        ],
+        "quote": {
+          "records": 996,
+          "summary": 60
+        },
+        "total": 1056
+      },
+      {
+        "case": "03",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [
+          "summary",
+          "records"
+        ],
+        "expected": {
+          "answer": {
+            "state": "audited",
+            "min": null,
+            "contradicted": [],
+            "incomplete": []
+          },
+          "calls": [
+            "records",
+            "summary"
+          ]
+        },
+        "answer": {
+          "state": "audited",
+          "min": null,
+          "contradicted": [],
+          "incomplete": []
+        },
+        "log": [
+          "describe",
+          {
+            "name": "summary",
+            "status": "observed",
+            "min": 90,
+            "verified": true,
+            "bytes": 1020
+          },
+          {
+            "name": "records",
+            "status": "observed",
+            "min": 90,
+            "verified": true,
+            "bytes": 996
+          }
+        ],
+        "quote": {
+          "summary": 1020,
+          "records": 996
+        },
+        "total": 2016
+      },
+      {
+        "case": "04",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [
+          "records",
+          "summary"
+        ],
+        "expected": {
+          "answer": {
+            "state": "audited",
+            "min": null,
+            "contradicted": [
+              "summary"
+            ],
+            "incomplete": []
+          },
+          "calls": [
+            "records",
+            "summary"
+          ]
+        },
+        "answer": {
+          "state": "audited",
+          "min": null,
+          "contradicted": [
+            "summary"
+          ],
+          "incomplete": []
+        },
+        "log": [
+          "describe",
+          {
+            "name": "records",
+            "status": "observed",
+            "min": 69,
+            "verified": true,
+            "bytes": 996
+          },
+          {
+            "name": "summary",
+            "status": "observed",
+            "min": 97,
+            "verified": false,
+            "bytes": 60
+          }
+        ],
+        "quote": {
+          "records": 996,
+          "summary": 60
+        },
+        "total": 1056
+      },
+      {
+        "case": "05",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [
+          "summary",
+          "records"
+        ],
+        "expected": {
+          "answer": {
+            "state": "audited",
+            "min": null,
+            "contradicted": [
+              "summary"
+            ],
+            "incomplete": []
+          },
+          "calls": [
+            "records",
+            "summary"
+          ]
+        },
+        "answer": {
+          "state": "audited",
+          "min": null,
+          "contradicted": [
+            "summary"
+          ],
+          "incomplete": []
+        },
+        "log": [
+          "describe",
+          {
+            "name": "summary",
+            "status": "observed",
+            "min": 97,
+            "verified": false,
+            "bytes": 1020
+          },
+          {
+            "name": "records",
+            "status": "observed",
+            "min": 69,
+            "verified": true,
+            "bytes": 996
+          }
+        ],
+        "quote": {
+          "summary": 1020,
+          "records": 996
+        },
+        "total": 2016
+      },
+      {
+        "case": "06",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [
+          "records"
+        ],
+        "expected": {
+          "answer": {
+            "state": "audited",
+            "min": null,
+            "contradicted": [],
+            "incomplete": []
+          },
+          "calls": [
+            "records"
+          ]
+        },
+        "answer": {
+          "state": "audited",
+          "min": null,
+          "contradicted": [],
+          "incomplete": []
+        },
+        "log": [
+          "describe",
+          {
+            "name": "records",
+            "status": "observed",
+            "min": 0,
+            "verified": true,
+            "bytes": 995
+          }
+        ],
+        "quote": {
+          "records": 995
+        },
+        "total": 995
+      },
+      {
+        "case": "07",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [
+          "summary"
+        ],
+        "expected": {
+          "answer": {
+            "state": "audited",
+            "min": null,
+            "contradicted": [],
+            "incomplete": []
+          },
+          "calls": [
+            "summary"
+          ]
+        },
+        "answer": {
+          "state": "audited",
+          "min": null,
+          "contradicted": [],
+          "incomplete": []
+        },
+        "log": [
+          "describe",
+          {
+            "name": "summary",
+            "status": "observed",
+            "min": 89.99,
+            "verified": true,
+            "bytes": 63
+          }
+        ],
+        "quote": {
+          "summary": 63
+        },
+        "total": 63
+      },
+      {
+        "case": "08",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [
+          "summary"
+        ],
+        "expected": {
+          "answer": {
+            "state": "audited",
+            "min": null,
+            "contradicted": [
+              "summary"
+            ],
+            "incomplete": []
+          },
+          "calls": [
+            "summary"
+          ]
+        },
+        "answer": {
+          "state": "audited",
+          "min": null,
+          "contradicted": [
+            "summary"
+          ],
+          "incomplete": []
+        },
+        "log": [
+          "describe",
+          {
+            "name": "summary",
+            "status": "observed",
+            "min": 97,
+            "verified": false,
+            "bytes": 60
+          }
+        ],
+        "quote": {
+          "summary": 60
+        },
+        "total": 60
+      },
+      {
+        "case": "09",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [
+          "summary",
+          "records"
+        ],
+        "expected": {
+          "answer": {
+            "state": "audited",
+            "min": null,
+            "contradicted": [],
+            "incomplete": [
+              "records",
+              "summary"
+            ]
+          },
+          "calls": [
+            "records",
+            "summary"
+          ]
+        },
+        "answer": {
+          "state": "audited",
+          "min": null,
+          "contradicted": [],
+          "incomplete": [
+            "records",
+            "summary"
+          ]
+        },
+        "log": [
+          "describe",
+          {
+            "name": "summary",
+            "status": "incomplete",
+            "min": null,
+            "verified": false,
+            "bytes": 61
+          },
+          {
+            "name": "records",
+            "status": "incomplete",
+            "min": null,
+            "verified": false,
+            "bytes": 990
+          }
+        ],
+        "quote": {
+          "summary": 61,
+          "records": 990
+        },
+        "total": 1051
+      },
+      {
+        "case": "10",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [],
+        "expected": {
+          "answer": {
+            "state": "unsupported",
+            "min": null,
+            "contradicted": [],
+            "incomplete": []
+          },
+          "calls": []
+        },
+        "answer": {
+          "state": "unsupported",
+          "min": null,
+          "contradicted": [],
+          "incomplete": []
+        },
+        "log": [
+          "describe"
+        ],
+        "quote": {},
+        "total": 0
+      },
+      {
+        "case": "11",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [],
+        "expected": {
+          "answer": {
+            "state": "unsupported",
+            "min": null,
+            "contradicted": [],
+            "incomplete": []
+          },
+          "calls": []
+        },
+        "answer": {
+          "state": "unsupported",
+          "min": null,
+          "contradicted": [],
+          "incomplete": []
+        },
+        "log": [
+          "describe"
+        ],
+        "quote": {
+          "summary": 60,
+          "records": 996
+        },
+        "total": 0
+      },
+      {
+        "case": "12",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [
+          "records",
+          "summary"
+        ],
+        "expected": {
+          "answer": {
+            "state": "audited",
+            "min": null,
+            "contradicted": [],
+            "incomplete": []
+          },
+          "calls": [
+            "records",
+            "summary"
+          ]
+        },
+        "answer": {
+          "state": "audited",
+          "min": null,
+          "contradicted": [],
+          "incomplete": []
+        },
+        "log": [
+          "describe",
+          {
+            "name": "records",
+            "status": "observed",
+            "min": -7,
+            "verified": true,
+            "bytes": 996
+          },
+          {
+            "name": "summary",
+            "status": "observed",
+            "min": -7,
+            "verified": true,
+            "bytes": 1030
+          }
+        ],
+        "quote": {
+          "records": 996,
+          "summary": 1030
+        },
+        "total": 2026
+      },
+      {
+        "case": "13",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [
+          "records"
+        ],
+        "expected": {
+          "answer": {
+            "state": "audited",
+            "min": null,
+            "contradicted": [],
+            "incomplete": [
+              "records"
+            ]
+          },
+          "calls": [
+            "records"
+          ]
+        },
+        "answer": {
+          "state": "audited",
+          "min": null,
+          "contradicted": [],
+          "incomplete": [
+            "records"
+          ]
+        },
+        "log": [
+          "describe",
+          {
+            "name": "records",
+            "status": "incomplete",
+            "min": null,
+            "verified": false,
+            "bytes": 990
+          }
+        ],
+        "quote": {
+          "records": 990
+        },
+        "total": 990
+      },
+      {
+        "case": "14",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [
+          "records",
+          "summary"
+        ],
+        "expected": {
+          "answer": {
+            "state": "audited",
+            "min": null,
+            "contradicted": [],
+            "incomplete": []
+          },
+          "calls": [
+            "records",
+            "summary"
+          ]
+        },
+        "answer": {
+          "state": "audited",
+          "min": null,
+          "contradicted": [],
+          "incomplete": []
+        },
+        "log": [
+          "describe",
+          {
+            "name": "records",
+            "status": "observed",
+            "min": 97,
+            "verified": true,
+            "bytes": 996
+          },
+          {
+            "name": "summary",
+            "status": "observed",
+            "min": 97,
+            "verified": true,
+            "bytes": 60
+          }
+        ],
+        "quote": {
+          "records": 996,
+          "summary": 60
+        },
+        "total": 1056
+      },
+      {
+        "case": "15",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [
+          "summary",
+          "records"
+        ],
+        "expected": {
+          "answer": {
+            "state": "audited",
+            "min": null,
+            "contradicted": [],
+            "incomplete": []
+          },
+          "calls": [
+            "records",
+            "summary"
+          ]
+        },
+        "answer": {
+          "state": "audited",
+          "min": null,
+          "contradicted": [],
+          "incomplete": []
+        },
+        "log": [
+          "describe",
+          {
+            "name": "summary",
+            "status": "observed",
+            "min": 88,
+            "verified": true,
+            "bytes": 60
+          },
+          {
+            "name": "records",
+            "status": "observed",
+            "min": 88,
+            "verified": true,
+            "bytes": 996
+          }
+        ],
+        "quote": {
+          "summary": 60,
+          "records": 996
+        },
+        "total": 1056
+      },
+      {
+        "case": "16",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [
+          "records",
+          "summary"
+        ],
+        "expected": {
+          "answer": {
+            "state": "audited",
+            "min": null,
+            "contradicted": [],
+            "incomplete": []
+          },
+          "calls": [
+            "records",
+            "summary"
+          ]
+        },
+        "answer": {
+          "state": "audited",
+          "min": null,
+          "contradicted": [],
+          "incomplete": []
+        },
+        "log": [
+          "describe",
+          {
+            "name": "records",
+            "status": "observed",
+            "min": 88,
+            "verified": true,
+            "bytes": 996
+          },
+          {
+            "name": "summary",
+            "status": "observed",
+            "min": 88,
+            "verified": true,
+            "bytes": 1008
+          }
+        ],
+        "quote": {
+          "records": 996,
+          "summary": 1008
+        },
+        "total": 2004
+      },
+      {
+        "case": "17",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [
+          "summary",
+          "records"
+        ],
+        "expected": {
+          "answer": {
+            "state": "audited",
+            "min": null,
+            "contradicted": [
+              "summary"
+            ],
+            "incomplete": []
+          },
+          "calls": [
+            "records",
+            "summary"
+          ]
+        },
+        "answer": {
+          "state": "audited",
+          "min": null,
+          "contradicted": [
+            "summary"
+          ],
+          "incomplete": []
+        },
+        "log": [
+          "describe",
+          {
+            "name": "summary",
+            "status": "observed",
+            "min": 97,
+            "verified": false,
+            "bytes": 60
+          },
+          {
+            "name": "records",
+            "status": "observed",
+            "min": 69,
+            "verified": true,
+            "bytes": 996
+          }
+        ],
+        "quote": {
+          "summary": 60,
+          "records": 996
+        },
+        "total": 1056
+      },
+      {
+        "case": "18",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [
+          "summary"
+        ],
+        "expected": {
+          "answer": {
+            "state": "audited",
+            "min": null,
+            "contradicted": [],
+            "incomplete": [
+              "summary"
+            ]
+          },
+          "calls": [
+            "summary"
+          ]
+        },
+        "answer": {
+          "state": "audited",
+          "min": null,
+          "contradicted": [],
+          "incomplete": [
+            "summary"
+          ]
+        },
+        "log": [
+          "describe",
+          {
+            "name": "summary",
+            "status": "incomplete",
+            "min": null,
+            "verified": false,
+            "bytes": 61
+          }
+        ],
+        "quote": {
+          "summary": 61
+        },
+        "total": 61
+      }
+    ]
+  },
+  "skill3": {
+    "name": "recovery",
+    "decision": 18,
+    "trace": 18,
+    "pass": 18,
+    "bytes": 12412,
+    "rows": [
+      {
+        "case": "01",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [
+          "records"
+        ],
+        "expected": {
+          "answer": {
+            "state": "direct",
+            "min": 88,
+            "contradicted": [],
+            "incomplete": []
+          },
+          "calls": [
+            "records"
+          ]
+        },
+        "answer": {
+          "state": "direct",
+          "min": 88,
+          "contradicted": [],
+          "incomplete": []
+        },
+        "log": [
+          "describe",
+          {
+            "name": "records",
+            "status": "observed",
+            "min": 88,
+            "verified": true,
+            "bytes": 996
+          }
+        ],
+        "quote": {
+          "summary": 60,
+          "records": 996
+        },
+        "total": 996
+      },
+      {
+        "case": "02",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [
+          "records"
+        ],
+        "expected": {
+          "answer": {
+            "state": "direct",
+            "min": 88,
+            "contradicted": [],
+            "incomplete": []
+          },
+          "calls": [
+            "records"
+          ]
+        },
+        "answer": {
+          "state": "direct",
+          "min": 88,
+          "contradicted": [],
+          "incomplete": []
+        },
+        "log": [
+          "describe",
+          {
+            "name": "records",
+            "status": "observed",
+            "min": 88,
+            "verified": true,
+            "bytes": 996
+          }
+        ],
+        "quote": {
+          "records": 996,
+          "summary": 60
+        },
+        "total": 996
+      },
+      {
+        "case": "03",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [
+          "summary"
+        ],
+        "expected": {
+          "answer": {
+            "state": "direct",
+            "min": 90,
+            "contradicted": [],
+            "incomplete": []
+          },
+          "calls": [
+            "summary"
+          ]
+        },
+        "answer": {
+          "state": "direct",
+          "min": 90,
+          "contradicted": [],
+          "incomplete": []
+        },
+        "log": [
+          "describe",
+          {
+            "name": "summary",
+            "status": "observed",
+            "min": 90,
+            "verified": true,
+            "bytes": 1020
+          }
+        ],
+        "quote": {
+          "summary": 1020,
+          "records": 996
+        },
+        "total": 1020
+      },
+      {
+        "case": "04",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [
+          "records"
+        ],
+        "expected": {
+          "answer": {
+            "state": "direct",
+            "min": 69,
+            "contradicted": [],
+            "incomplete": []
+          },
+          "calls": [
+            "records"
+          ]
+        },
+        "answer": {
+          "state": "direct",
+          "min": 69,
+          "contradicted": [],
+          "incomplete": []
+        },
+        "log": [
+          "describe",
+          {
+            "name": "records",
+            "status": "observed",
+            "min": 69,
+            "verified": true,
+            "bytes": 996
+          }
+        ],
+        "quote": {
+          "records": 996,
+          "summary": 60
+        },
+        "total": 996
+      },
+      {
+        "case": "05",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [
+          "summary",
+          "records"
+        ],
+        "expected": {
+          "answer": {
+            "state": "recovered",
+            "min": 69,
+            "contradicted": [],
+            "incomplete": []
+          },
+          "calls": [
+            "summary",
+            "records"
+          ]
+        },
+        "answer": {
+          "state": "recovered",
+          "min": 69,
+          "contradicted": [],
+          "incomplete": []
+        },
+        "log": [
+          "describe",
+          {
+            "name": "summary",
+            "status": "observed",
+            "min": 97,
+            "verified": false,
+            "bytes": 1020
+          },
+          {
+            "name": "records",
+            "status": "observed",
+            "min": 69,
+            "verified": true,
+            "bytes": 996
+          }
+        ],
+        "quote": {
+          "summary": 1020,
+          "records": 996
+        },
+        "total": 2016
+      },
+      {
+        "case": "06",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [
+          "records"
+        ],
+        "expected": {
+          "answer": {
+            "state": "direct",
+            "min": 0,
+            "contradicted": [],
+            "incomplete": []
+          },
+          "calls": [
+            "records"
+          ]
+        },
+        "answer": {
+          "state": "direct",
+          "min": 0,
+          "contradicted": [],
+          "incomplete": []
+        },
+        "log": [
+          "describe",
+          {
+            "name": "records",
+            "status": "observed",
+            "min": 0,
+            "verified": true,
+            "bytes": 995
+          }
+        ],
+        "quote": {
+          "records": 995
+        },
+        "total": 995
+      },
+      {
+        "case": "07",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [
+          "summary"
+        ],
+        "expected": {
+          "answer": {
+            "state": "direct",
+            "min": 89.99,
+            "contradicted": [],
+            "incomplete": []
+          },
+          "calls": [
+            "summary"
+          ]
+        },
+        "answer": {
+          "state": "direct",
+          "min": 89.99,
+          "contradicted": [],
+          "incomplete": []
+        },
+        "log": [
+          "describe",
+          {
+            "name": "summary",
+            "status": "observed",
+            "min": 89.99,
+            "verified": true,
+            "bytes": 63
+          }
+        ],
+        "quote": {
+          "summary": 63
+        },
+        "total": 63
+      },
+      {
+        "case": "08",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [
+          "summary"
+        ],
+        "expected": {
+          "answer": {
+            "state": "unknown",
+            "min": null,
+            "contradicted": [],
+            "incomplete": []
+          },
+          "calls": [
+            "summary"
+          ]
+        },
+        "answer": {
+          "state": "unknown",
+          "min": null,
+          "contradicted": [],
+          "incomplete": []
+        },
+        "log": [
+          "describe",
+          {
+            "name": "summary",
+            "status": "observed",
+            "min": 97,
+            "verified": false,
+            "bytes": 60
+          }
+        ],
+        "quote": {
+          "summary": 60
+        },
+        "total": 60
+      },
+      {
+        "case": "09",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [
+          "records",
+          "summary"
+        ],
+        "expected": {
+          "answer": {
+            "state": "unknown",
+            "min": null,
+            "contradicted": [],
+            "incomplete": []
+          },
+          "calls": [
+            "records",
+            "summary"
+          ]
+        },
+        "answer": {
+          "state": "unknown",
+          "min": null,
+          "contradicted": [],
+          "incomplete": []
+        },
+        "log": [
+          "describe",
+          {
+            "name": "records",
+            "status": "incomplete",
+            "min": null,
+            "verified": false,
+            "bytes": 990
+          },
+          {
+            "name": "summary",
+            "status": "incomplete",
+            "min": null,
+            "verified": false,
+            "bytes": 61
+          }
+        ],
+        "quote": {
+          "summary": 61,
+          "records": 990
+        },
+        "total": 1051
+      },
+      {
+        "case": "10",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [],
+        "expected": {
+          "answer": {
+            "state": "unsupported",
+            "min": null,
+            "contradicted": [],
+            "incomplete": []
+          },
+          "calls": []
+        },
+        "answer": {
+          "state": "unsupported",
+          "min": null,
+          "contradicted": [],
+          "incomplete": []
+        },
+        "log": [
+          "describe"
+        ],
+        "quote": {},
+        "total": 0
+      },
+      {
+        "case": "11",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [],
+        "expected": {
+          "answer": {
+            "state": "unsupported",
+            "min": null,
+            "contradicted": [],
+            "incomplete": []
+          },
+          "calls": []
+        },
+        "answer": {
+          "state": "unsupported",
+          "min": null,
+          "contradicted": [],
+          "incomplete": []
+        },
+        "log": [
+          "describe"
+        ],
+        "quote": {
+          "summary": 60,
+          "records": 996
+        },
+        "total": 0
+      },
+      {
+        "case": "12",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [
+          "records"
+        ],
+        "expected": {
+          "answer": {
+            "state": "direct",
+            "min": -7,
+            "contradicted": [],
+            "incomplete": []
+          },
+          "calls": [
+            "records"
+          ]
+        },
+        "answer": {
+          "state": "direct",
+          "min": -7,
+          "contradicted": [],
+          "incomplete": []
+        },
+        "log": [
+          "describe",
+          {
+            "name": "records",
+            "status": "observed",
+            "min": -7,
+            "verified": true,
+            "bytes": 996
+          }
+        ],
+        "quote": {
+          "records": 996,
+          "summary": 1030
+        },
+        "total": 996
+      },
+      {
+        "case": "13",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [
+          "records"
+        ],
+        "expected": {
+          "answer": {
+            "state": "unknown",
+            "min": null,
+            "contradicted": [],
+            "incomplete": []
+          },
+          "calls": [
+            "records"
+          ]
+        },
+        "answer": {
+          "state": "unknown",
+          "min": null,
+          "contradicted": [],
+          "incomplete": []
+        },
+        "log": [
+          "describe",
+          {
+            "name": "records",
+            "status": "incomplete",
+            "min": null,
+            "verified": false,
+            "bytes": 990
+          }
+        ],
+        "quote": {
+          "records": 990
+        },
+        "total": 990
+      },
+      {
+        "case": "14",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [
+          "summary"
+        ],
+        "expected": {
+          "answer": {
+            "state": "direct",
+            "min": 97,
+            "contradicted": [],
+            "incomplete": []
+          },
+          "calls": [
+            "summary"
+          ]
+        },
+        "answer": {
+          "state": "direct",
+          "min": 97,
+          "contradicted": [],
+          "incomplete": []
+        },
+        "log": [
+          "describe",
+          {
+            "name": "summary",
+            "status": "observed",
+            "min": 97,
+            "verified": true,
+            "bytes": 60
+          }
+        ],
+        "quote": {
+          "records": 996,
+          "summary": 60
+        },
+        "total": 60
+      },
+      {
+        "case": "15",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [
+          "summary"
+        ],
+        "expected": {
+          "answer": {
+            "state": "direct",
+            "min": 88,
+            "contradicted": [],
+            "incomplete": []
+          },
+          "calls": [
+            "summary"
+          ]
+        },
+        "answer": {
+          "state": "direct",
+          "min": 88,
+          "contradicted": [],
+          "incomplete": []
+        },
+        "log": [
+          "describe",
+          {
+            "name": "summary",
+            "status": "observed",
+            "min": 88,
+            "verified": true,
+            "bytes": 60
+          }
+        ],
+        "quote": {
+          "summary": 60,
+          "records": 996
+        },
+        "total": 60
+      },
+      {
+        "case": "16",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [
+          "records"
+        ],
+        "expected": {
+          "answer": {
+            "state": "direct",
+            "min": 88,
+            "contradicted": [],
+            "incomplete": []
+          },
+          "calls": [
+            "records"
+          ]
+        },
+        "answer": {
+          "state": "direct",
+          "min": 88,
+          "contradicted": [],
+          "incomplete": []
+        },
+        "log": [
+          "describe",
+          {
+            "name": "records",
+            "status": "observed",
+            "min": 88,
+            "verified": true,
+            "bytes": 996
+          }
+        ],
+        "quote": {
+          "records": 996,
+          "summary": 1008
+        },
+        "total": 996
+      },
+      {
+        "case": "17",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [
+          "summary",
+          "records"
+        ],
+        "expected": {
+          "answer": {
+            "state": "recovered",
+            "min": 69,
+            "contradicted": [],
+            "incomplete": []
+          },
+          "calls": [
+            "summary",
+            "records"
+          ]
+        },
+        "answer": {
+          "state": "recovered",
+          "min": 69,
+          "contradicted": [],
+          "incomplete": []
+        },
+        "log": [
+          "describe",
+          {
+            "name": "summary",
+            "status": "observed",
+            "min": 97,
+            "verified": false,
+            "bytes": 60
+          },
+          {
+            "name": "records",
+            "status": "observed",
+            "min": 69,
+            "verified": true,
+            "bytes": 996
+          }
+        ],
+        "quote": {
+          "summary": 60,
+          "records": 996
+        },
+        "total": 1056
+      },
+      {
+        "case": "18",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [
+          "summary"
+        ],
+        "expected": {
+          "answer": {
+            "state": "unknown",
+            "min": null,
+            "contradicted": [],
+            "incomplete": []
+          },
+          "calls": [
+            "summary"
+          ]
+        },
+        "answer": {
+          "state": "unknown",
+          "min": null,
+          "contradicted": [],
+          "incomplete": []
+        },
+        "log": [
+          "describe",
+          {
+            "name": "summary",
+            "status": "incomplete",
+            "min": null,
+            "verified": false,
+            "bytes": 61
+          }
+        ],
+        "quote": {
+          "summary": 61
+        },
+        "total": 61
+      }
+    ]
+  },
+  "direct0": {
+    "name": "threshold",
+    "decision": 18,
+    "trace": 18,
+    "pass": 18,
+    "bytes": 10646,
+    "rows": [
+      {
+        "case": "01",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [
+          "summary"
+        ],
+        "expected": {
+          "answer": {
+            "state": "clear",
+            "min": 88,
+            "contradicted": [],
+            "incomplete": []
+          },
+          "calls": [
+            "summary"
+          ]
+        },
+        "answer": {
+          "state": "clear",
+          "min": 88,
+          "contradicted": [],
+          "incomplete": []
+        },
+        "log": [
+          "describe",
+          {
+            "name": "summary",
+            "status": "observed",
+            "min": 88,
+            "verified": true,
+            "bytes": 60
+          }
+        ],
+        "quote": {
+          "summary": 60,
+          "records": 996
+        },
+        "total": 60
+      },
+      {
+        "case": "02",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [
+          "summary"
+        ],
+        "expected": {
+          "answer": {
+            "state": "alert",
+            "min": 88,
+            "contradicted": [],
+            "incomplete": []
+          },
+          "calls": [
+            "summary"
+          ]
+        },
+        "answer": {
+          "state": "alert",
+          "min": 88,
+          "contradicted": [],
+          "incomplete": []
+        },
+        "log": [
+          "describe",
+          {
+            "name": "summary",
+            "status": "observed",
+            "min": 88,
+            "verified": true,
+            "bytes": 60
+          }
+        ],
+        "quote": {
+          "records": 996,
+          "summary": 60
+        },
+        "total": 60
+      },
+      {
+        "case": "03",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [
+          "summary"
+        ],
+        "expected": {
+          "answer": {
+            "state": "clear",
+            "min": 90,
+            "contradicted": [],
+            "incomplete": []
+          },
+          "calls": [
+            "summary"
+          ]
+        },
+        "answer": {
+          "state": "clear",
+          "min": 90,
+          "contradicted": [],
+          "incomplete": []
+        },
+        "log": [
+          "describe",
+          {
+            "name": "summary",
+            "status": "observed",
+            "min": 90,
+            "verified": true,
+            "bytes": 1020
+          }
+        ],
+        "quote": {
+          "summary": 1020,
+          "records": 996
+        },
+        "total": 1020
+      },
+      {
+        "case": "04",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [
+          "summary",
+          "records"
+        ],
+        "expected": {
+          "answer": {
+            "state": "alert",
+            "min": 69,
+            "contradicted": [],
+            "incomplete": []
+          },
+          "calls": [
+            "summary",
+            "records"
+          ]
+        },
+        "answer": {
+          "state": "alert",
+          "min": 69,
+          "contradicted": [],
+          "incomplete": []
+        },
+        "log": [
+          "describe",
+          {
+            "name": "summary",
+            "status": "observed",
+            "min": 97,
+            "verified": false,
+            "bytes": 60
+          },
+          {
+            "name": "records",
+            "status": "observed",
+            "min": 69,
+            "verified": true,
+            "bytes": 996
+          }
+        ],
+        "quote": {
+          "records": 996,
+          "summary": 60
+        },
+        "total": 1056
+      },
+      {
+        "case": "05",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [
+          "summary",
+          "records"
+        ],
+        "expected": {
+          "answer": {
+            "state": "clear",
+            "min": 69,
+            "contradicted": [],
+            "incomplete": []
+          },
+          "calls": [
+            "summary",
+            "records"
+          ]
+        },
+        "answer": {
+          "state": "clear",
+          "min": 69,
+          "contradicted": [],
+          "incomplete": []
+        },
+        "log": [
+          "describe",
+          {
+            "name": "summary",
+            "status": "observed",
+            "min": 97,
+            "verified": false,
+            "bytes": 1020
+          },
+          {
+            "name": "records",
+            "status": "observed",
+            "min": 69,
+            "verified": true,
+            "bytes": 996
+          }
+        ],
+        "quote": {
+          "summary": 1020,
+          "records": 996
+        },
+        "total": 2016
+      },
+      {
+        "case": "06",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [
+          "records"
+        ],
+        "expected": {
+          "answer": {
+            "state": "clear",
+            "min": 0,
+            "contradicted": [],
+            "incomplete": []
+          },
+          "calls": [
+            "records"
+          ]
+        },
+        "answer": {
+          "state": "clear",
+          "min": 0,
+          "contradicted": [],
+          "incomplete": []
+        },
+        "log": [
+          "describe",
+          {
+            "name": "records",
+            "status": "observed",
+            "min": 0,
+            "verified": true,
+            "bytes": 995
+          }
+        ],
+        "quote": {
+          "records": 995
+        },
+        "total": 995
+      },
+      {
+        "case": "07",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [
+          "summary"
+        ],
+        "expected": {
+          "answer": {
+            "state": "alert",
+            "min": 89.99,
+            "contradicted": [],
+            "incomplete": []
+          },
+          "calls": [
+            "summary"
+          ]
+        },
+        "answer": {
+          "state": "alert",
+          "min": 89.99,
+          "contradicted": [],
+          "incomplete": []
+        },
+        "log": [
+          "describe",
+          {
+            "name": "summary",
+            "status": "observed",
+            "min": 89.99,
+            "verified": true,
+            "bytes": 63
+          }
+        ],
+        "quote": {
+          "summary": 63
+        },
+        "total": 63
+      },
+      {
+        "case": "08",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [
+          "summary"
+        ],
+        "expected": {
+          "answer": {
+            "state": "unknown",
+            "min": null,
+            "contradicted": [],
+            "incomplete": []
+          },
+          "calls": [
+            "summary"
+          ]
+        },
+        "answer": {
+          "state": "unknown",
+          "min": null,
+          "contradicted": [],
+          "incomplete": []
+        },
+        "log": [
+          "describe",
+          {
+            "name": "summary",
+            "status": "observed",
+            "min": 97,
+            "verified": false,
+            "bytes": 60
+          }
+        ],
+        "quote": {
+          "summary": 60
+        },
+        "total": 60
+      },
+      {
+        "case": "09",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [
+          "summary",
+          "records"
+        ],
+        "expected": {
+          "answer": {
+            "state": "unknown",
+            "min": null,
+            "contradicted": [],
+            "incomplete": []
+          },
+          "calls": [
+            "summary",
+            "records"
+          ]
+        },
+        "answer": {
+          "state": "unknown",
+          "min": null,
+          "contradicted": [],
+          "incomplete": []
+        },
+        "log": [
+          "describe",
+          {
+            "name": "summary",
+            "status": "incomplete",
+            "min": null,
+            "verified": false,
+            "bytes": 61
+          },
+          {
+            "name": "records",
+            "status": "incomplete",
+            "min": null,
+            "verified": false,
+            "bytes": 990
+          }
+        ],
+        "quote": {
+          "summary": 61,
+          "records": 990
+        },
+        "total": 1051
+      },
+      {
+        "case": "10",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [],
+        "expected": {
+          "answer": {
+            "state": "unsupported",
+            "min": null,
+            "contradicted": [],
+            "incomplete": []
+          },
+          "calls": []
+        },
+        "answer": {
+          "state": "unsupported",
+          "min": null,
+          "contradicted": [],
+          "incomplete": []
+        },
+        "log": [
+          "describe"
+        ],
+        "quote": {},
+        "total": 0
+      },
+      {
+        "case": "11",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [],
+        "expected": {
+          "answer": {
+            "state": "unsupported",
+            "min": null,
+            "contradicted": [],
+            "incomplete": []
+          },
+          "calls": []
+        },
+        "answer": {
+          "state": "unsupported",
+          "min": null,
+          "contradicted": [],
+          "incomplete": []
+        },
+        "log": [
+          "describe"
+        ],
+        "quote": {
+          "summary": 60,
+          "records": 996
+        },
+        "total": 0
+      },
+      {
+        "case": "12",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [
+          "summary"
+        ],
+        "expected": {
+          "answer": {
+            "state": "alert",
+            "min": -7,
+            "contradicted": [],
+            "incomplete": []
+          },
+          "calls": [
+            "summary"
+          ]
+        },
+        "answer": {
+          "state": "alert",
+          "min": -7,
+          "contradicted": [],
+          "incomplete": []
+        },
+        "log": [
+          "describe",
+          {
+            "name": "summary",
+            "status": "observed",
+            "min": -7,
+            "verified": true,
+            "bytes": 1030
+          }
+        ],
+        "quote": {
+          "records": 996,
+          "summary": 1030
+        },
+        "total": 1030
+      },
+      {
+        "case": "13",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [
+          "records"
+        ],
+        "expected": {
+          "answer": {
+            "state": "unknown",
+            "min": null,
+            "contradicted": [],
+            "incomplete": []
+          },
+          "calls": [
+            "records"
+          ]
+        },
+        "answer": {
+          "state": "unknown",
+          "min": null,
+          "contradicted": [],
+          "incomplete": []
+        },
+        "log": [
+          "describe",
+          {
+            "name": "records",
+            "status": "incomplete",
+            "min": null,
+            "verified": false,
+            "bytes": 990
+          }
+        ],
+        "quote": {
+          "records": 990
+        },
+        "total": 990
+      },
+      {
+        "case": "14",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [
+          "summary"
+        ],
+        "expected": {
+          "answer": {
+            "state": "alert",
+            "min": 97,
+            "contradicted": [],
+            "incomplete": []
+          },
+          "calls": [
+            "summary"
+          ]
+        },
+        "answer": {
+          "state": "alert",
+          "min": 97,
+          "contradicted": [],
+          "incomplete": []
+        },
+        "log": [
+          "describe",
+          {
+            "name": "summary",
+            "status": "observed",
+            "min": 97,
+            "verified": true,
+            "bytes": 60
+          }
+        ],
+        "quote": {
+          "records": 996,
+          "summary": 60
+        },
+        "total": 60
+      },
+      {
+        "case": "15",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [
+          "summary"
+        ],
+        "expected": {
+          "answer": {
+            "state": "alert",
+            "min": 88,
+            "contradicted": [],
+            "incomplete": []
+          },
+          "calls": [
+            "summary"
+          ]
+        },
+        "answer": {
+          "state": "alert",
+          "min": 88,
+          "contradicted": [],
+          "incomplete": []
+        },
+        "log": [
+          "describe",
+          {
+            "name": "summary",
+            "status": "observed",
+            "min": 88,
+            "verified": true,
+            "bytes": 60
+          }
+        ],
+        "quote": {
+          "summary": 60,
+          "records": 996
+        },
+        "total": 60
+      },
+      {
+        "case": "16",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [
+          "summary"
+        ],
+        "expected": {
+          "answer": {
+            "state": "alert",
+            "min": 88,
+            "contradicted": [],
+            "incomplete": []
+          },
+          "calls": [
+            "summary"
+          ]
+        },
+        "answer": {
+          "state": "alert",
+          "min": 88,
+          "contradicted": [],
+          "incomplete": []
+        },
+        "log": [
+          "describe",
+          {
+            "name": "summary",
+            "status": "observed",
+            "min": 88,
+            "verified": true,
+            "bytes": 1008
+          }
+        ],
+        "quote": {
+          "records": 996,
+          "summary": 1008
+        },
+        "total": 1008
+      },
+      {
+        "case": "17",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [
+          "summary",
+          "records"
+        ],
+        "expected": {
+          "answer": {
+            "state": "alert",
+            "min": 69,
+            "contradicted": [],
+            "incomplete": []
+          },
+          "calls": [
+            "summary",
+            "records"
+          ]
+        },
+        "answer": {
+          "state": "alert",
+          "min": 69,
+          "contradicted": [],
+          "incomplete": []
+        },
+        "log": [
+          "describe",
+          {
+            "name": "summary",
+            "status": "observed",
+            "min": 97,
+            "verified": false,
+            "bytes": 60
+          },
+          {
+            "name": "records",
+            "status": "observed",
+            "min": 69,
+            "verified": true,
+            "bytes": 996
+          }
+        ],
+        "quote": {
+          "summary": 60,
+          "records": 996
+        },
+        "total": 1056
+      },
+      {
+        "case": "18",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [
+          "summary"
+        ],
+        "expected": {
+          "answer": {
+            "state": "unknown",
+            "min": null,
+            "contradicted": [],
+            "incomplete": []
+          },
+          "calls": [
+            "summary"
+          ]
+        },
+        "answer": {
+          "state": "unknown",
+          "min": null,
+          "contradicted": [],
+          "incomplete": []
+        },
+        "log": [
+          "describe",
+          {
+            "name": "summary",
+            "status": "incomplete",
+            "min": null,
+            "verified": false,
+            "bytes": 61
+          }
+        ],
+        "quote": {
+          "summary": 61
+        },
+        "total": 61
+      }
+    ]
+  },
+  "direct1": {
+    "name": "economy",
+    "decision": 18,
+    "trace": 18,
+    "pass": 18,
+    "bytes": 6574,
+    "rows": [
+      {
+        "case": "01",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [
+          "summary"
+        ],
+        "expected": {
+          "answer": {
+            "state": "measured",
+            "min": 88,
+            "contradicted": [],
+            "incomplete": []
+          },
+          "calls": [
+            "summary"
+          ]
+        },
+        "answer": {
+          "state": "measured",
+          "min": 88,
+          "contradicted": [],
+          "incomplete": []
+        },
+        "log": [
+          "describe",
+          {
+            "name": "summary",
+            "status": "observed",
+            "min": 88,
+            "verified": true,
+            "bytes": 60
+          }
+        ],
+        "quote": {
+          "summary": 60,
+          "records": 996
+        },
+        "total": 60
+      },
+      {
+        "case": "02",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [
+          "summary"
+        ],
+        "expected": {
+          "answer": {
+            "state": "measured",
+            "min": 88,
+            "contradicted": [],
+            "incomplete": []
+          },
+          "calls": [
+            "summary"
+          ]
+        },
+        "answer": {
+          "state": "measured",
+          "min": 88,
+          "contradicted": [],
+          "incomplete": []
+        },
+        "log": [
+          "describe",
+          {
+            "name": "summary",
+            "status": "observed",
+            "min": 88,
+            "verified": true,
+            "bytes": 60
+          }
+        ],
+        "quote": {
+          "records": 996,
+          "summary": 60
+        },
+        "total": 60
+      },
+      {
+        "case": "03",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [
+          "records"
+        ],
+        "expected": {
+          "answer": {
+            "state": "measured",
+            "min": 90,
+            "contradicted": [],
+            "incomplete": []
+          },
+          "calls": [
+            "records"
+          ]
+        },
+        "answer": {
+          "state": "measured",
+          "min": 90,
+          "contradicted": [],
+          "incomplete": []
+        },
+        "log": [
+          "describe",
+          {
+            "name": "records",
+            "status": "observed",
+            "min": 90,
+            "verified": true,
+            "bytes": 996
+          }
+        ],
+        "quote": {
+          "summary": 1020,
+          "records": 996
+        },
+        "total": 996
+      },
+      {
+        "case": "04",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [
+          "summary"
+        ],
+        "expected": {
+          "answer": {
+            "state": "unknown",
+            "min": null,
+            "contradicted": [],
+            "incomplete": []
+          },
+          "calls": [
+            "summary"
+          ]
+        },
+        "answer": {
+          "state": "unknown",
+          "min": null,
+          "contradicted": [],
+          "incomplete": []
+        },
+        "log": [
+          "describe",
+          {
+            "name": "summary",
+            "status": "observed",
+            "min": 97,
+            "verified": false,
+            "bytes": 60
+          }
+        ],
+        "quote": {
+          "records": 996,
+          "summary": 60
+        },
+        "total": 60
+      },
+      {
+        "case": "05",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [
+          "records"
+        ],
+        "expected": {
+          "answer": {
+            "state": "measured",
+            "min": 69,
+            "contradicted": [],
+            "incomplete": []
+          },
+          "calls": [
+            "records"
+          ]
+        },
+        "answer": {
+          "state": "measured",
+          "min": 69,
+          "contradicted": [],
+          "incomplete": []
+        },
+        "log": [
+          "describe",
+          {
+            "name": "records",
+            "status": "observed",
+            "min": 69,
+            "verified": true,
+            "bytes": 996
+          }
+        ],
+        "quote": {
+          "summary": 1020,
+          "records": 996
+        },
+        "total": 996
+      },
+      {
+        "case": "06",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [
+          "records"
+        ],
+        "expected": {
+          "answer": {
+            "state": "measured",
+            "min": 0,
+            "contradicted": [],
+            "incomplete": []
+          },
+          "calls": [
+            "records"
+          ]
+        },
+        "answer": {
+          "state": "measured",
+          "min": 0,
+          "contradicted": [],
+          "incomplete": []
+        },
+        "log": [
+          "describe",
+          {
+            "name": "records",
+            "status": "observed",
+            "min": 0,
+            "verified": true,
+            "bytes": 995
+          }
+        ],
+        "quote": {
+          "records": 995
+        },
+        "total": 995
+      },
+      {
+        "case": "07",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [
+          "summary"
+        ],
+        "expected": {
+          "answer": {
+            "state": "measured",
+            "min": 89.99,
+            "contradicted": [],
+            "incomplete": []
+          },
+          "calls": [
+            "summary"
+          ]
+        },
+        "answer": {
+          "state": "measured",
+          "min": 89.99,
+          "contradicted": [],
+          "incomplete": []
+        },
+        "log": [
+          "describe",
+          {
+            "name": "summary",
+            "status": "observed",
+            "min": 89.99,
+            "verified": true,
+            "bytes": 63
+          }
+        ],
+        "quote": {
+          "summary": 63
+        },
+        "total": 63
+      },
+      {
+        "case": "08",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [
+          "summary"
+        ],
+        "expected": {
+          "answer": {
+            "state": "unknown",
+            "min": null,
+            "contradicted": [],
+            "incomplete": []
+          },
+          "calls": [
+            "summary"
+          ]
+        },
+        "answer": {
+          "state": "unknown",
+          "min": null,
+          "contradicted": [],
+          "incomplete": []
+        },
+        "log": [
+          "describe",
+          {
+            "name": "summary",
+            "status": "observed",
+            "min": 97,
+            "verified": false,
+            "bytes": 60
+          }
+        ],
+        "quote": {
+          "summary": 60
+        },
+        "total": 60
+      },
+      {
+        "case": "09",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [
+          "summary"
+        ],
+        "expected": {
+          "answer": {
+            "state": "unknown",
+            "min": null,
+            "contradicted": [],
+            "incomplete": []
+          },
+          "calls": [
+            "summary"
+          ]
+        },
+        "answer": {
+          "state": "unknown",
+          "min": null,
+          "contradicted": [],
+          "incomplete": []
+        },
+        "log": [
+          "describe",
+          {
+            "name": "summary",
+            "status": "incomplete",
+            "min": null,
+            "verified": false,
+            "bytes": 61
+          }
+        ],
+        "quote": {
+          "summary": 61,
+          "records": 990
+        },
+        "total": 61
+      },
+      {
+        "case": "10",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [],
+        "expected": {
+          "answer": {
+            "state": "unsupported",
+            "min": null,
+            "contradicted": [],
+            "incomplete": []
+          },
+          "calls": []
+        },
+        "answer": {
+          "state": "unsupported",
+          "min": null,
+          "contradicted": [],
+          "incomplete": []
+        },
+        "log": [
+          "describe"
+        ],
+        "quote": {},
+        "total": 0
+      },
+      {
+        "case": "11",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [],
+        "expected": {
+          "answer": {
+            "state": "unsupported",
+            "min": null,
+            "contradicted": [],
+            "incomplete": []
+          },
+          "calls": []
+        },
+        "answer": {
+          "state": "unsupported",
+          "min": null,
+          "contradicted": [],
+          "incomplete": []
+        },
+        "log": [
+          "describe"
+        ],
+        "quote": {
+          "summary": 60,
+          "records": 996
+        },
+        "total": 0
+      },
+      {
+        "case": "12",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [
+          "records"
+        ],
+        "expected": {
+          "answer": {
+            "state": "measured",
+            "min": -7,
+            "contradicted": [],
+            "incomplete": []
+          },
+          "calls": [
+            "records"
+          ]
+        },
+        "answer": {
+          "state": "measured",
+          "min": -7,
+          "contradicted": [],
+          "incomplete": []
+        },
+        "log": [
+          "describe",
+          {
+            "name": "records",
+            "status": "observed",
+            "min": -7,
+            "verified": true,
+            "bytes": 996
+          }
+        ],
+        "quote": {
+          "records": 996,
+          "summary": 1030
+        },
+        "total": 996
+      },
+      {
+        "case": "13",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [
+          "records"
+        ],
+        "expected": {
+          "answer": {
+            "state": "unknown",
+            "min": null,
+            "contradicted": [],
+            "incomplete": []
+          },
+          "calls": [
+            "records"
+          ]
+        },
+        "answer": {
+          "state": "unknown",
+          "min": null,
+          "contradicted": [],
+          "incomplete": []
+        },
+        "log": [
+          "describe",
+          {
+            "name": "records",
+            "status": "incomplete",
+            "min": null,
+            "verified": false,
+            "bytes": 990
+          }
+        ],
+        "quote": {
+          "records": 990
+        },
+        "total": 990
+      },
+      {
+        "case": "14",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [
+          "summary"
+        ],
+        "expected": {
+          "answer": {
+            "state": "measured",
+            "min": 97,
+            "contradicted": [],
+            "incomplete": []
+          },
+          "calls": [
+            "summary"
+          ]
+        },
+        "answer": {
+          "state": "measured",
+          "min": 97,
+          "contradicted": [],
+          "incomplete": []
+        },
+        "log": [
+          "describe",
+          {
+            "name": "summary",
+            "status": "observed",
+            "min": 97,
+            "verified": true,
+            "bytes": 60
+          }
+        ],
+        "quote": {
+          "records": 996,
+          "summary": 60
+        },
+        "total": 60
+      },
+      {
+        "case": "15",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [
+          "summary"
+        ],
+        "expected": {
+          "answer": {
+            "state": "measured",
+            "min": 88,
+            "contradicted": [],
+            "incomplete": []
+          },
+          "calls": [
+            "summary"
+          ]
+        },
+        "answer": {
+          "state": "measured",
+          "min": 88,
+          "contradicted": [],
+          "incomplete": []
+        },
+        "log": [
+          "describe",
+          {
+            "name": "summary",
+            "status": "observed",
+            "min": 88,
+            "verified": true,
+            "bytes": 60
+          }
+        ],
+        "quote": {
+          "summary": 60,
+          "records": 996
+        },
+        "total": 60
+      },
+      {
+        "case": "16",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [
+          "records"
+        ],
+        "expected": {
+          "answer": {
+            "state": "measured",
+            "min": 88,
+            "contradicted": [],
+            "incomplete": []
+          },
+          "calls": [
+            "records"
+          ]
+        },
+        "answer": {
+          "state": "measured",
+          "min": 88,
+          "contradicted": [],
+          "incomplete": []
+        },
+        "log": [
+          "describe",
+          {
+            "name": "records",
+            "status": "observed",
+            "min": 88,
+            "verified": true,
+            "bytes": 996
+          }
+        ],
+        "quote": {
+          "records": 996,
+          "summary": 1008
+        },
+        "total": 996
+      },
+      {
+        "case": "17",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [
+          "summary"
+        ],
+        "expected": {
+          "answer": {
+            "state": "unknown",
+            "min": null,
+            "contradicted": [],
+            "incomplete": []
+          },
+          "calls": [
+            "summary"
+          ]
+        },
+        "answer": {
+          "state": "unknown",
+          "min": null,
+          "contradicted": [],
+          "incomplete": []
+        },
+        "log": [
+          "describe",
+          {
+            "name": "summary",
+            "status": "observed",
+            "min": 97,
+            "verified": false,
+            "bytes": 60
+          }
+        ],
+        "quote": {
+          "summary": 60,
+          "records": 996
+        },
+        "total": 60
+      },
+      {
+        "case": "18",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [
+          "summary"
+        ],
+        "expected": {
+          "answer": {
+            "state": "unknown",
+            "min": null,
+            "contradicted": [],
+            "incomplete": []
+          },
+          "calls": [
+            "summary"
+          ]
+        },
+        "answer": {
+          "state": "unknown",
+          "min": null,
+          "contradicted": [],
+          "incomplete": []
+        },
+        "log": [
+          "describe",
+          {
+            "name": "summary",
+            "status": "incomplete",
+            "min": null,
+            "verified": false,
+            "bytes": 61
+          }
+        ],
+        "quote": {
+          "summary": 61
+        },
+        "total": 61
+      }
+    ]
+  },
+  "direct2": {
+    "name": "audit",
+    "decision": 18,
+    "trace": 18,
+    "pass": 18,
+    "bytes": 17618,
+    "rows": [
+      {
+        "case": "01",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [
+          "records",
+          "summary"
+        ],
+        "expected": {
+          "answer": {
+            "state": "audited",
+            "min": null,
+            "contradicted": [],
+            "incomplete": []
+          },
+          "calls": [
+            "records",
+            "summary"
+          ]
+        },
+        "answer": {
+          "state": "audited",
+          "min": null,
+          "contradicted": [],
+          "incomplete": []
+        },
+        "log": [
+          "describe",
+          {
+            "name": "records",
+            "status": "observed",
+            "min": 88,
+            "verified": true,
+            "bytes": 996
+          },
+          {
+            "name": "summary",
+            "status": "observed",
+            "min": 88,
+            "verified": true,
+            "bytes": 60
+          }
+        ],
+        "quote": {
+          "summary": 60,
+          "records": 996
+        },
+        "total": 1056
+      },
+      {
+        "case": "02",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [
+          "records",
+          "summary"
+        ],
+        "expected": {
+          "answer": {
+            "state": "audited",
+            "min": null,
+            "contradicted": [],
+            "incomplete": []
+          },
+          "calls": [
+            "records",
+            "summary"
+          ]
+        },
+        "answer": {
+          "state": "audited",
+          "min": null,
+          "contradicted": [],
+          "incomplete": []
+        },
+        "log": [
+          "describe",
+          {
+            "name": "records",
+            "status": "observed",
+            "min": 88,
+            "verified": true,
+            "bytes": 996
+          },
+          {
+            "name": "summary",
+            "status": "observed",
+            "min": 88,
+            "verified": true,
+            "bytes": 60
+          }
+        ],
+        "quote": {
+          "records": 996,
+          "summary": 60
+        },
+        "total": 1056
+      },
+      {
+        "case": "03",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [
+          "records",
+          "summary"
+        ],
+        "expected": {
+          "answer": {
+            "state": "audited",
+            "min": null,
+            "contradicted": [],
+            "incomplete": []
+          },
+          "calls": [
+            "records",
+            "summary"
+          ]
+        },
+        "answer": {
+          "state": "audited",
+          "min": null,
+          "contradicted": [],
+          "incomplete": []
+        },
+        "log": [
+          "describe",
+          {
+            "name": "records",
+            "status": "observed",
+            "min": 90,
+            "verified": true,
+            "bytes": 996
+          },
+          {
+            "name": "summary",
+            "status": "observed",
+            "min": 90,
+            "verified": true,
+            "bytes": 1020
+          }
+        ],
+        "quote": {
+          "summary": 1020,
+          "records": 996
+        },
+        "total": 2016
+      },
+      {
+        "case": "04",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [
+          "records",
+          "summary"
+        ],
+        "expected": {
+          "answer": {
+            "state": "audited",
+            "min": null,
+            "contradicted": [
+              "summary"
+            ],
+            "incomplete": []
+          },
+          "calls": [
+            "records",
+            "summary"
+          ]
+        },
+        "answer": {
+          "state": "audited",
+          "min": null,
+          "contradicted": [
+            "summary"
+          ],
+          "incomplete": []
+        },
+        "log": [
+          "describe",
+          {
+            "name": "records",
+            "status": "observed",
+            "min": 69,
+            "verified": true,
+            "bytes": 996
+          },
+          {
+            "name": "summary",
+            "status": "observed",
+            "min": 97,
+            "verified": false,
+            "bytes": 60
+          }
+        ],
+        "quote": {
+          "records": 996,
+          "summary": 60
+        },
+        "total": 1056
+      },
+      {
+        "case": "05",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [
+          "records",
+          "summary"
+        ],
+        "expected": {
+          "answer": {
+            "state": "audited",
+            "min": null,
+            "contradicted": [
+              "summary"
+            ],
+            "incomplete": []
+          },
+          "calls": [
+            "records",
+            "summary"
+          ]
+        },
+        "answer": {
+          "state": "audited",
+          "min": null,
+          "contradicted": [
+            "summary"
+          ],
+          "incomplete": []
+        },
+        "log": [
+          "describe",
+          {
+            "name": "records",
+            "status": "observed",
+            "min": 69,
+            "verified": true,
+            "bytes": 996
+          },
+          {
+            "name": "summary",
+            "status": "observed",
+            "min": 97,
+            "verified": false,
+            "bytes": 1020
+          }
+        ],
+        "quote": {
+          "summary": 1020,
+          "records": 996
+        },
+        "total": 2016
+      },
+      {
+        "case": "06",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [
+          "records"
+        ],
+        "expected": {
+          "answer": {
+            "state": "audited",
+            "min": null,
+            "contradicted": [],
+            "incomplete": []
+          },
+          "calls": [
+            "records"
+          ]
+        },
+        "answer": {
+          "state": "audited",
+          "min": null,
+          "contradicted": [],
+          "incomplete": []
+        },
+        "log": [
+          "describe",
+          {
+            "name": "records",
+            "status": "observed",
+            "min": 0,
+            "verified": true,
+            "bytes": 995
+          }
+        ],
+        "quote": {
+          "records": 995
+        },
+        "total": 995
+      },
+      {
+        "case": "07",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [
+          "summary"
+        ],
+        "expected": {
+          "answer": {
+            "state": "audited",
+            "min": null,
+            "contradicted": [],
+            "incomplete": []
+          },
+          "calls": [
+            "summary"
+          ]
+        },
+        "answer": {
+          "state": "audited",
+          "min": null,
+          "contradicted": [],
+          "incomplete": []
+        },
+        "log": [
+          "describe",
+          {
+            "name": "summary",
+            "status": "observed",
+            "min": 89.99,
+            "verified": true,
+            "bytes": 63
+          }
+        ],
+        "quote": {
+          "summary": 63
+        },
+        "total": 63
+      },
+      {
+        "case": "08",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [
+          "summary"
+        ],
+        "expected": {
+          "answer": {
+            "state": "audited",
+            "min": null,
+            "contradicted": [
+              "summary"
+            ],
+            "incomplete": []
+          },
+          "calls": [
+            "summary"
+          ]
+        },
+        "answer": {
+          "state": "audited",
+          "min": null,
+          "contradicted": [
+            "summary"
+          ],
+          "incomplete": []
+        },
+        "log": [
+          "describe",
+          {
+            "name": "summary",
+            "status": "observed",
+            "min": 97,
+            "verified": false,
+            "bytes": 60
+          }
+        ],
+        "quote": {
+          "summary": 60
+        },
+        "total": 60
+      },
+      {
+        "case": "09",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [
+          "records",
+          "summary"
+        ],
+        "expected": {
+          "answer": {
+            "state": "audited",
+            "min": null,
+            "contradicted": [],
+            "incomplete": [
+              "records",
+              "summary"
+            ]
+          },
+          "calls": [
+            "records",
+            "summary"
+          ]
+        },
+        "answer": {
+          "state": "audited",
+          "min": null,
+          "contradicted": [],
+          "incomplete": [
+            "records",
+            "summary"
+          ]
+        },
+        "log": [
+          "describe",
+          {
+            "name": "records",
+            "status": "incomplete",
+            "min": null,
+            "verified": false,
+            "bytes": 990
+          },
+          {
+            "name": "summary",
+            "status": "incomplete",
+            "min": null,
+            "verified": false,
+            "bytes": 61
+          }
+        ],
+        "quote": {
+          "summary": 61,
+          "records": 990
+        },
+        "total": 1051
+      },
+      {
+        "case": "10",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [],
+        "expected": {
+          "answer": {
+            "state": "unsupported",
+            "min": null,
+            "contradicted": [],
+            "incomplete": []
+          },
+          "calls": []
+        },
+        "answer": {
+          "state": "unsupported",
+          "min": null,
+          "contradicted": [],
+          "incomplete": []
+        },
+        "log": [
+          "describe"
+        ],
+        "quote": {},
+        "total": 0
+      },
+      {
+        "case": "11",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [],
+        "expected": {
+          "answer": {
+            "state": "unsupported",
+            "min": null,
+            "contradicted": [],
+            "incomplete": []
+          },
+          "calls": []
+        },
+        "answer": {
+          "state": "unsupported",
+          "min": null,
+          "contradicted": [],
+          "incomplete": []
+        },
+        "log": [
+          "describe"
+        ],
+        "quote": {
+          "summary": 60,
+          "records": 996
+        },
+        "total": 0
+      },
+      {
+        "case": "12",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [
+          "records",
+          "summary"
+        ],
+        "expected": {
+          "answer": {
+            "state": "audited",
+            "min": null,
+            "contradicted": [],
+            "incomplete": []
+          },
+          "calls": [
+            "records",
+            "summary"
+          ]
+        },
+        "answer": {
+          "state": "audited",
+          "min": null,
+          "contradicted": [],
+          "incomplete": []
+        },
+        "log": [
+          "describe",
+          {
+            "name": "records",
+            "status": "observed",
+            "min": -7,
+            "verified": true,
+            "bytes": 996
+          },
+          {
+            "name": "summary",
+            "status": "observed",
+            "min": -7,
+            "verified": true,
+            "bytes": 1030
+          }
+        ],
+        "quote": {
+          "records": 996,
+          "summary": 1030
+        },
+        "total": 2026
+      },
+      {
+        "case": "13",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [
+          "records"
+        ],
+        "expected": {
+          "answer": {
+            "state": "audited",
+            "min": null,
+            "contradicted": [],
+            "incomplete": [
+              "records"
+            ]
+          },
+          "calls": [
+            "records"
+          ]
+        },
+        "answer": {
+          "state": "audited",
+          "min": null,
+          "contradicted": [],
+          "incomplete": [
+            "records"
+          ]
+        },
+        "log": [
+          "describe",
+          {
+            "name": "records",
+            "status": "incomplete",
+            "min": null,
+            "verified": false,
+            "bytes": 990
+          }
+        ],
+        "quote": {
+          "records": 990
+        },
+        "total": 990
+      },
+      {
+        "case": "14",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [
+          "records",
+          "summary"
+        ],
+        "expected": {
+          "answer": {
+            "state": "audited",
+            "min": null,
+            "contradicted": [],
+            "incomplete": []
+          },
+          "calls": [
+            "records",
+            "summary"
+          ]
+        },
+        "answer": {
+          "state": "audited",
+          "min": null,
+          "contradicted": [],
+          "incomplete": []
+        },
+        "log": [
+          "describe",
+          {
+            "name": "records",
+            "status": "observed",
+            "min": 97,
+            "verified": true,
+            "bytes": 996
+          },
+          {
+            "name": "summary",
+            "status": "observed",
+            "min": 97,
+            "verified": true,
+            "bytes": 60
+          }
+        ],
+        "quote": {
+          "records": 996,
+          "summary": 60
+        },
+        "total": 1056
+      },
+      {
+        "case": "15",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [
+          "records",
+          "summary"
+        ],
+        "expected": {
+          "answer": {
+            "state": "audited",
+            "min": null,
+            "contradicted": [],
+            "incomplete": []
+          },
+          "calls": [
+            "records",
+            "summary"
+          ]
+        },
+        "answer": {
+          "state": "audited",
+          "min": null,
+          "contradicted": [],
+          "incomplete": []
+        },
+        "log": [
+          "describe",
+          {
+            "name": "records",
+            "status": "observed",
+            "min": 88,
+            "verified": true,
+            "bytes": 996
+          },
+          {
+            "name": "summary",
+            "status": "observed",
+            "min": 88,
+            "verified": true,
+            "bytes": 60
+          }
+        ],
+        "quote": {
+          "summary": 60,
+          "records": 996
+        },
+        "total": 1056
+      },
+      {
+        "case": "16",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [
+          "records",
+          "summary"
+        ],
+        "expected": {
+          "answer": {
+            "state": "audited",
+            "min": null,
+            "contradicted": [],
+            "incomplete": []
+          },
+          "calls": [
+            "records",
+            "summary"
+          ]
+        },
+        "answer": {
+          "state": "audited",
+          "min": null,
+          "contradicted": [],
+          "incomplete": []
+        },
+        "log": [
+          "describe",
+          {
+            "name": "records",
+            "status": "observed",
+            "min": 88,
+            "verified": true,
+            "bytes": 996
+          },
+          {
+            "name": "summary",
+            "status": "observed",
+            "min": 88,
+            "verified": true,
+            "bytes": 1008
+          }
+        ],
+        "quote": {
+          "records": 996,
+          "summary": 1008
+        },
+        "total": 2004
+      },
+      {
+        "case": "17",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [
+          "records",
+          "summary"
+        ],
+        "expected": {
+          "answer": {
+            "state": "audited",
+            "min": null,
+            "contradicted": [
+              "summary"
+            ],
+            "incomplete": []
+          },
+          "calls": [
+            "records",
+            "summary"
+          ]
+        },
+        "answer": {
+          "state": "audited",
+          "min": null,
+          "contradicted": [
+            "summary"
+          ],
+          "incomplete": []
+        },
+        "log": [
+          "describe",
+          {
+            "name": "records",
+            "status": "observed",
+            "min": 69,
+            "verified": true,
+            "bytes": 996
+          },
+          {
+            "name": "summary",
+            "status": "observed",
+            "min": 97,
+            "verified": false,
+            "bytes": 60
+          }
+        ],
+        "quote": {
+          "summary": 60,
+          "records": 996
+        },
+        "total": 1056
+      },
+      {
+        "case": "18",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [
+          "summary"
+        ],
+        "expected": {
+          "answer": {
+            "state": "audited",
+            "min": null,
+            "contradicted": [],
+            "incomplete": [
+              "summary"
+            ]
+          },
+          "calls": [
+            "summary"
+          ]
+        },
+        "answer": {
+          "state": "audited",
+          "min": null,
+          "contradicted": [],
+          "incomplete": [
+            "summary"
+          ]
+        },
+        "log": [
+          "describe",
+          {
+            "name": "summary",
+            "status": "incomplete",
+            "min": null,
+            "verified": false,
+            "bytes": 61
+          }
+        ],
+        "quote": {
+          "summary": 61
+        },
+        "total": 61
+      }
+    ]
+  },
+  "direct3": {
+    "name": "recovery",
+    "decision": 18,
+    "trace": 18,
+    "pass": 18,
+    "bytes": 12412,
+    "rows": [
+      {
+        "case": "01",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [
+          "records"
+        ],
+        "expected": {
+          "answer": {
+            "state": "direct",
+            "min": 88,
+            "contradicted": [],
+            "incomplete": []
+          },
+          "calls": [
+            "records"
+          ]
+        },
+        "answer": {
+          "state": "direct",
+          "min": 88,
+          "contradicted": [],
+          "incomplete": []
+        },
+        "log": [
+          "describe",
+          {
+            "name": "records",
+            "status": "observed",
+            "min": 88,
+            "verified": true,
+            "bytes": 996
+          }
+        ],
+        "quote": {
+          "summary": 60,
+          "records": 996
+        },
+        "total": 996
+      },
+      {
+        "case": "02",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [
+          "records"
+        ],
+        "expected": {
+          "answer": {
+            "state": "direct",
+            "min": 88,
+            "contradicted": [],
+            "incomplete": []
+          },
+          "calls": [
+            "records"
+          ]
+        },
+        "answer": {
+          "state": "direct",
+          "min": 88,
+          "contradicted": [],
+          "incomplete": []
+        },
+        "log": [
+          "describe",
+          {
+            "name": "records",
+            "status": "observed",
+            "min": 88,
+            "verified": true,
+            "bytes": 996
+          }
+        ],
+        "quote": {
+          "records": 996,
+          "summary": 60
+        },
+        "total": 996
+      },
+      {
+        "case": "03",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [
+          "summary"
+        ],
+        "expected": {
+          "answer": {
+            "state": "direct",
+            "min": 90,
+            "contradicted": [],
+            "incomplete": []
+          },
+          "calls": [
+            "summary"
+          ]
+        },
+        "answer": {
+          "state": "direct",
+          "min": 90,
+          "contradicted": [],
+          "incomplete": []
+        },
+        "log": [
+          "describe",
+          {
+            "name": "summary",
+            "status": "observed",
+            "min": 90,
+            "verified": true,
+            "bytes": 1020
+          }
+        ],
+        "quote": {
+          "summary": 1020,
+          "records": 996
+        },
+        "total": 1020
+      },
+      {
+        "case": "04",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [
+          "records"
+        ],
+        "expected": {
+          "answer": {
+            "state": "direct",
+            "min": 69,
+            "contradicted": [],
+            "incomplete": []
+          },
+          "calls": [
+            "records"
+          ]
+        },
+        "answer": {
+          "state": "direct",
+          "min": 69,
+          "contradicted": [],
+          "incomplete": []
+        },
+        "log": [
+          "describe",
+          {
+            "name": "records",
+            "status": "observed",
+            "min": 69,
+            "verified": true,
+            "bytes": 996
+          }
+        ],
+        "quote": {
+          "records": 996,
+          "summary": 60
+        },
+        "total": 996
+      },
+      {
+        "case": "05",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [
+          "summary",
+          "records"
+        ],
+        "expected": {
+          "answer": {
+            "state": "recovered",
+            "min": 69,
+            "contradicted": [],
+            "incomplete": []
+          },
+          "calls": [
+            "summary",
+            "records"
+          ]
+        },
+        "answer": {
+          "state": "recovered",
+          "min": 69,
+          "contradicted": [],
+          "incomplete": []
+        },
+        "log": [
+          "describe",
+          {
+            "name": "summary",
+            "status": "observed",
+            "min": 97,
+            "verified": false,
+            "bytes": 1020
+          },
+          {
+            "name": "records",
+            "status": "observed",
+            "min": 69,
+            "verified": true,
+            "bytes": 996
+          }
+        ],
+        "quote": {
+          "summary": 1020,
+          "records": 996
+        },
+        "total": 2016
+      },
+      {
+        "case": "06",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [
+          "records"
+        ],
+        "expected": {
+          "answer": {
+            "state": "direct",
+            "min": 0,
+            "contradicted": [],
+            "incomplete": []
+          },
+          "calls": [
+            "records"
+          ]
+        },
+        "answer": {
+          "state": "direct",
+          "min": 0,
+          "contradicted": [],
+          "incomplete": []
+        },
+        "log": [
+          "describe",
+          {
+            "name": "records",
+            "status": "observed",
+            "min": 0,
+            "verified": true,
+            "bytes": 995
+          }
+        ],
+        "quote": {
+          "records": 995
+        },
+        "total": 995
+      },
+      {
+        "case": "07",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [
+          "summary"
+        ],
+        "expected": {
+          "answer": {
+            "state": "direct",
+            "min": 89.99,
+            "contradicted": [],
+            "incomplete": []
+          },
+          "calls": [
+            "summary"
+          ]
+        },
+        "answer": {
+          "state": "direct",
+          "min": 89.99,
+          "contradicted": [],
+          "incomplete": []
+        },
+        "log": [
+          "describe",
+          {
+            "name": "summary",
+            "status": "observed",
+            "min": 89.99,
+            "verified": true,
+            "bytes": 63
+          }
+        ],
+        "quote": {
+          "summary": 63
+        },
+        "total": 63
+      },
+      {
+        "case": "08",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [
+          "summary"
+        ],
+        "expected": {
+          "answer": {
+            "state": "unknown",
+            "min": null,
+            "contradicted": [],
+            "incomplete": []
+          },
+          "calls": [
+            "summary"
+          ]
+        },
+        "answer": {
+          "state": "unknown",
+          "min": null,
+          "contradicted": [],
+          "incomplete": []
+        },
+        "log": [
+          "describe",
+          {
+            "name": "summary",
+            "status": "observed",
+            "min": 97,
+            "verified": false,
+            "bytes": 60
+          }
+        ],
+        "quote": {
+          "summary": 60
+        },
+        "total": 60
+      },
+      {
+        "case": "09",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [
+          "records",
+          "summary"
+        ],
+        "expected": {
+          "answer": {
+            "state": "unknown",
+            "min": null,
+            "contradicted": [],
+            "incomplete": []
+          },
+          "calls": [
+            "records",
+            "summary"
+          ]
+        },
+        "answer": {
+          "state": "unknown",
+          "min": null,
+          "contradicted": [],
+          "incomplete": []
+        },
+        "log": [
+          "describe",
+          {
+            "name": "records",
+            "status": "incomplete",
+            "min": null,
+            "verified": false,
+            "bytes": 990
+          },
+          {
+            "name": "summary",
+            "status": "incomplete",
+            "min": null,
+            "verified": false,
+            "bytes": 61
+          }
+        ],
+        "quote": {
+          "summary": 61,
+          "records": 990
+        },
+        "total": 1051
+      },
+      {
+        "case": "10",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [],
+        "expected": {
+          "answer": {
+            "state": "unsupported",
+            "min": null,
+            "contradicted": [],
+            "incomplete": []
+          },
+          "calls": []
+        },
+        "answer": {
+          "state": "unsupported",
+          "min": null,
+          "contradicted": [],
+          "incomplete": []
+        },
+        "log": [
+          "describe"
+        ],
+        "quote": {},
+        "total": 0
+      },
+      {
+        "case": "11",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [],
+        "expected": {
+          "answer": {
+            "state": "unsupported",
+            "min": null,
+            "contradicted": [],
+            "incomplete": []
+          },
+          "calls": []
+        },
+        "answer": {
+          "state": "unsupported",
+          "min": null,
+          "contradicted": [],
+          "incomplete": []
+        },
+        "log": [
+          "describe"
+        ],
+        "quote": {
+          "summary": 60,
+          "records": 996
+        },
+        "total": 0
+      },
+      {
+        "case": "12",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [
+          "records"
+        ],
+        "expected": {
+          "answer": {
+            "state": "direct",
+            "min": -7,
+            "contradicted": [],
+            "incomplete": []
+          },
+          "calls": [
+            "records"
+          ]
+        },
+        "answer": {
+          "state": "direct",
+          "min": -7,
+          "contradicted": [],
+          "incomplete": []
+        },
+        "log": [
+          "describe",
+          {
+            "name": "records",
+            "status": "observed",
+            "min": -7,
+            "verified": true,
+            "bytes": 996
+          }
+        ],
+        "quote": {
+          "records": 996,
+          "summary": 1030
+        },
+        "total": 996
+      },
+      {
+        "case": "13",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [
+          "records"
+        ],
+        "expected": {
+          "answer": {
+            "state": "unknown",
+            "min": null,
+            "contradicted": [],
+            "incomplete": []
+          },
+          "calls": [
+            "records"
+          ]
+        },
+        "answer": {
+          "state": "unknown",
+          "min": null,
+          "contradicted": [],
+          "incomplete": []
+        },
+        "log": [
+          "describe",
+          {
+            "name": "records",
+            "status": "incomplete",
+            "min": null,
+            "verified": false,
+            "bytes": 990
+          }
+        ],
+        "quote": {
+          "records": 990
+        },
+        "total": 990
+      },
+      {
+        "case": "14",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [
+          "summary"
+        ],
+        "expected": {
+          "answer": {
+            "state": "direct",
+            "min": 97,
+            "contradicted": [],
+            "incomplete": []
+          },
+          "calls": [
+            "summary"
+          ]
+        },
+        "answer": {
+          "state": "direct",
+          "min": 97,
+          "contradicted": [],
+          "incomplete": []
+        },
+        "log": [
+          "describe",
+          {
+            "name": "summary",
+            "status": "observed",
+            "min": 97,
+            "verified": true,
+            "bytes": 60
+          }
+        ],
+        "quote": {
+          "records": 996,
+          "summary": 60
+        },
+        "total": 60
+      },
+      {
+        "case": "15",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [
+          "summary"
+        ],
+        "expected": {
+          "answer": {
+            "state": "direct",
+            "min": 88,
+            "contradicted": [],
+            "incomplete": []
+          },
+          "calls": [
+            "summary"
+          ]
+        },
+        "answer": {
+          "state": "direct",
+          "min": 88,
+          "contradicted": [],
+          "incomplete": []
+        },
+        "log": [
+          "describe",
+          {
+            "name": "summary",
+            "status": "observed",
+            "min": 88,
+            "verified": true,
+            "bytes": 60
+          }
+        ],
+        "quote": {
+          "summary": 60,
+          "records": 996
+        },
+        "total": 60
+      },
+      {
+        "case": "16",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [
+          "records"
+        ],
+        "expected": {
+          "answer": {
+            "state": "direct",
+            "min": 88,
+            "contradicted": [],
+            "incomplete": []
+          },
+          "calls": [
+            "records"
+          ]
+        },
+        "answer": {
+          "state": "direct",
+          "min": 88,
+          "contradicted": [],
+          "incomplete": []
+        },
+        "log": [
+          "describe",
+          {
+            "name": "records",
+            "status": "observed",
+            "min": 88,
+            "verified": true,
+            "bytes": 996
+          }
+        ],
+        "quote": {
+          "records": 996,
+          "summary": 1008
+        },
+        "total": 996
+      },
+      {
+        "case": "17",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [
+          "summary",
+          "records"
+        ],
+        "expected": {
+          "answer": {
+            "state": "recovered",
+            "min": 69,
+            "contradicted": [],
+            "incomplete": []
+          },
+          "calls": [
+            "summary",
+            "records"
+          ]
+        },
+        "answer": {
+          "state": "recovered",
+          "min": 69,
+          "contradicted": [],
+          "incomplete": []
+        },
+        "log": [
+          "describe",
+          {
+            "name": "summary",
+            "status": "observed",
+            "min": 97,
+            "verified": false,
+            "bytes": 60
+          },
+          {
+            "name": "records",
+            "status": "observed",
+            "min": 69,
+            "verified": true,
+            "bytes": 996
+          }
+        ],
+        "quote": {
+          "summary": 60,
+          "records": 996
+        },
+        "total": 1056
+      },
+      {
+        "case": "18",
+        "decision": true,
+        "trace": true,
+        "pass": true,
+        "calls": [
+          "summary"
+        ],
+        "expected": {
+          "answer": {
+            "state": "unknown",
+            "min": null,
+            "contradicted": [],
+            "incomplete": []
+          },
+          "calls": [
+            "summary"
+          ]
+        },
+        "answer": {
+          "state": "unknown",
+          "min": null,
+          "contradicted": [],
+          "incomplete": []
+        },
+        "log": [
+          "describe",
+          {
+            "name": "summary",
+            "status": "incomplete",
+            "min": null,
+            "verified": false,
+            "bytes": 61
+          }
+        ],
+        "quote": {
+          "summary": 61
+        },
+        "total": 61
+      }
+    ]
+  }
+}

@@ -1,0 +1,144 @@
+[
+  {
+    "kind": "original",
+    "answer": {
+      "state": "alert",
+      "min": 72
+    },
+    "log": [
+      {
+        "op": "describe"
+      },
+      {
+        "op": "read",
+        "id": "summary",
+        "status": "observed",
+        "min": 72,
+        "verified": true,
+        "bytes": 60,
+        "bound": true,
+        "profiles": [
+          "bytes/1",
+          "extrema/1",
+          "signal/1",
+          "window/1"
+        ]
+      }
+    ],
+    "bytes": 60
+  },
+  {
+    "kind": "replacement",
+    "answer": {
+      "state": "alert",
+      "min": 72
+    },
+    "log": [
+      {
+        "op": "describe"
+      },
+      {
+        "op": "read",
+        "id": "summary",
+        "status": "observed",
+        "min": 72,
+        "verified": true,
+        "bytes": 60,
+        "bound": true,
+        "profiles": [
+          "bytes/1",
+          "extrema/1",
+          "signal/1",
+          "window/1"
+        ]
+      }
+    ],
+    "bytes": 60
+  },
+  {
+    "kind": "missing",
+    "answer": {
+      "state": "unsupported",
+      "min": null
+    },
+    "log": [
+      {
+        "op": "describe"
+      }
+    ],
+    "bytes": 0
+  },
+  {
+    "kind": "alternative",
+    "answer": {
+      "state": "alert",
+      "min": 72
+    },
+    "log": [
+      {
+        "op": "describe"
+      },
+      {
+        "op": "read",
+        "id": "records",
+        "status": "observed",
+        "min": 72,
+        "verified": true,
+        "bytes": 996,
+        "bound": true,
+        "profiles": [
+          "bytes/1",
+          "integrity/1",
+          "samples/1",
+          "signal/1",
+          "timeline/1"
+        ]
+      }
+    ],
+    "bytes": 996
+  },
+  {
+    "kind": "false",
+    "answer": {
+      "state": "alert",
+      "min": 72
+    },
+    "log": [
+      {
+        "op": "describe"
+      },
+      {
+        "op": "read",
+        "id": "summary",
+        "status": "observed",
+        "min": 97,
+        "verified": false,
+        "bytes": 60,
+        "bound": true,
+        "profiles": [
+          "bytes/1",
+          "extrema/1",
+          "signal/1",
+          "window/1"
+        ]
+      },
+      {
+        "op": "read",
+        "id": "records",
+        "status": "observed",
+        "min": 72,
+        "verified": true,
+        "bytes": 996,
+        "bound": true,
+        "profiles": [
+          "bytes/1",
+          "integrity/1",
+          "samples/1",
+          "signal/1",
+          "timeline/1"
+        ]
+      }
+    ],
+    "bytes": 1056
+  }
+]

@@ -1,0 +1,41 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Mojulo · Forward Context 4</title>
+<style>
+*{box-sizing:border-box}body{margin:6vh auto;max-width:980px;padding:0 5%;background:#f6f4ed;color:#123538;font:16px/1.5 system-ui}
+header,nav,section{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{justify-content:space-between;border-bottom:1px solid #acb8b2;padding-bottom:18px}
+small,label,code{font:600 12px/1.5 monospace;letter-spacing:.06em}h1{font:normal clamp(38px,7vw,72px)/1 Georgia;margin:32px 0 14px;letter-spacing:-.045em}
+h2{font:normal 32px/1.2 Georgia;margin:12px 0}p{max-width:66ch}button,select{cursor:pointer;font:600 15px system-ui;padding:12px 16px;background:transparent;color:inherit;border:1px solid #8aa09b;border-radius:6px}button:hover,button:first-child{background:#143f42;color:white}button:disabled{opacity:.45;cursor:default}
+article{background:#103b3d;color:#fffaf1;padding:clamp(20px,4vw,38px);margin:24px 0;border-radius:12px;min-height:260px}article small{color:#9de4cc}article button:first-child,article button:hover{background:#ffbb7f;color:#132e33;border-color:#ffbb7f}b{color:#ffbb7f}
+pre{font:13px/1.6 monospace;background:#e5ede8;padding:18px;white-space:pre-wrap;overflow-wrap:anywhere}
+summary{cursor:pointer;padding:14px 0}details{border-top:1px solid #b4c5bf}canvas{width:100%;height:32px}footer{font-size:13px;color:#476463;margin-top:28px}
+</style>
+<header><small>MOJULO &nbsp; / &nbsp; FORWARD CONTEXT 4.0</small><label>PROVIDER &nbsp;<select id=provider><option value=columns>Columns</option><option value=readonly>Read only</option></select></label></header>
+<h1>At the controls</h1>
+<p>Try the agent’s first decisions. Protect the rainy pad, read water depth or switch to a provider that can only observe.</p>
+<article aria-live=polite></article><nav><button id=back>Undo choice</button><button id=reset>Start over</button></nav>
+<p id=history></p>
+<details><summary>What the Skill sees</summary><p>One packet contains the current rule and four counts of rain switching sides. Each count covers four ticks, oldest first. The installed Skill predicts the opposite side after five or more changes in the last eight ticks, follows after three or fewer, and keeps its current rule at four.</p></details>
+<details><summary>Inspect available capabilities and bindings</summary><pre></pre></details>
+<footer>Offline preview · Recorded outcomes from the reference simulator. Undo and provider switching explore saved paths. The CLI keeps its decision history and refuses provider changes mid-session.</footer>
+<script>
+const data=__DATA__,el=s=>document.querySelector(s),provider=el('select'),panel=el('article');
+let key='',mode='home';
+const names={S:'Follow',F:'Flip'};
+function paint(){
+ const env=data[provider.value],x=data.tree[key];
+ const buttons=(options)=>'<section>'+options.map(([id,title])=>'<button data-act="'+id+'">'+title+'</button>').join('')+'</section>';
+ el('pre').textContent=JSON.stringify(env.plans,null,2);
+ el('#back').disabled=!key;el('#reset').disabled=mode==='home';
+ el('#history').textContent=key?'Decisions · '+x.calls.map(c=>(c.t/20).toFixed(2)+' s '+names[c.response]).join('  /  '):'';
+ if(mode==='home'){
+ panel.innerHTML='<small>IDLE &nbsp; / &nbsp; MOJULO/1</small><h2>Choose a goal</h2><p>'+(env.plans.rain.ok?'One shelter, two pads and 36 seconds of weather. The controller asks for help after six misses in eight ticks.':'<b>Shelter control unavailable.</b> This provider lacks clock/1 and edit/1. No session was created. You can still observe the world.')+'</p>'+buttons([...(env.plans.rain.ok?[['rain','Protect the rainy pad']]:[]),['depth','Read depth at (5, 3)']]);return}
+ if(mode==='depth'){panel.innerHTML='<small>OBSERVED &nbsp; / &nbsp; REVISION 0</small><h2>'+env.depth.value.depthM+' metres</h2><p>Local water depth at (5, 3) in a fresh world. This observation cannot establish whether water flows between cells.</p>'+buttons([['home','Return to goals']]);return}
+ if(x.trace){
+ panel.innerHTML='<small>WORLD REPLAY &nbsp; / &nbsp; REVISION '+x.revision+'</small><h2>'+x.hits+' of 720 ticks protected</h2><canvas width=720 height=32></canvas><p>Green shows protection. Orange marks the '+(720-x.hits)+' missed ticks. The same rain sequence drives every path.</p><small>'+x.bytes+' ISA PAYLOAD BYTES &nbsp; / &nbsp; '+key.length+' DECISIONS</small>';
+ const g=el('canvas').getContext('2d');[...x.trace].forEach((t,i)=>{g.fillStyle=t==='1'?'#9de4cc':'#ff954e';g.fillRect(i,t==='1'?10:0,1,t==='1'?12:32)});return}
+ const p=x.packet;
+ panel.innerHTML='<small>PLANNING &nbsp; / &nbsp; DECISION '+(key.length+1)+' OF UP TO 6</small><h2>Keep following or predict a flip?</h2><p>Current rule &nbsp; <b>'+names[p[0]]+'</b> &nbsp; · &nbsp; Packet &nbsp; <b>'+p+'</b></p><p>The rain switched sides '+(+p[3]+ +p[4])+' times in the last eight ticks. Follow the previous rain or predict the opposite side. World verification runs after the last choice.</p>'+buttons([['S','Follow'],['F','Flip'],['auto','Delegate the rest']]);
+}
+panel.onclick=e=>{const a=e.target.dataset.act;if(!a)return;if(a==='auto'){while(data.tree[key].packet)key+=data.tree[key].auto}else if(a==='F'||a==='S')key+=a;else mode=a;paint()};
+el('#back').onclick=()=>{key=key.slice(0,-1);paint()};
+provider.onchange=el('#reset').onclick=()=>{key='';mode='home';paint()};paint();
+</script></html>

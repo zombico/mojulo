@@ -1,0 +1,12 @@
+[
+ ["19","both",43,94,90,"records",0],
+ ["20","lie",31,79,83,"summary",0],
+ ["21","lie",31,79,83,"summary",960],
+ ["22","both",64,null,90,"records",951],
+ ["23","both",8,85,85,"records",0],
+ ["24","lie",0,93,92,"records",0],
+ ["25","summary",57,6,11,"records",0],
+ ["26","records",74,null,10,"summary",0],
+ ["27","both",36,-1,0,"summary",965],
+ ["28","lieOnly",117,1,95,"summary",0]
+]

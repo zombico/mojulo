@@ -1,0 +1,6 @@
+Y. The yard must model water movement between patches and report doorstep depth at tick nine.
+V. The yard must accept the spill, advance nine ticks and report drain depth.
+T. The yard must model water movement and track whether any spill water reaches the doorstep by tick nine.
+R. The yard must accept the spill, advance nine ticks and report both gauge readings.
+M. The yard must model how much spill water reaches the doorstep and resolve whether depth exceeds 20 mm at tick nine.
+K. The yard must report the current doorstep depth.

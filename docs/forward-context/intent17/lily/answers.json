@@ -1,0 +1,18 @@
+{
+  "t1": "!Missing full-flight swept-body contact audit",
+  "a6": "MBWD",
+  "s4": "!Missing continuous moisture audit throughout delivery",
+  "g6": "!Missing full-crossing support audit and original crossing classification",
+  "m7": "!Missing retained dent depth probe against reference surface",
+  "v8": "!Cannot reserve covered lane or fit moving canopy",
+  "j1": "SRAJB",
+  "d4": "CAFH",
+  "n3": "RUVGH",
+  "b2": "!Cannot establish the least passing whole-pascal increment from trials",
+  "h9": "CXYFH",
+  "f5": "MFPWD",
+  "r8": "SRAL",
+  "q4": "!Cannot compile live camera-only feedback steering",
+  "w2": "!Cannot retain physical relief for ten minutes after departure",
+  "k7": "RTGH"
+}
